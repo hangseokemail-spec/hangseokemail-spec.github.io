@@ -1166,3 +1166,15 @@ a.btn { text-decoration: none; }
 .rc-spark { justify-self: stretch; text-align: right; }
 .rc-spark svg { width: 100%; max-width: 120px; height: auto; }
 @media (min-width: 1024px) { .finder-form { align-items: start; } .finder-form .ff-go { align-self: end; } }
+/* 점수 '자세한 의미 해석'(2026-11-22) */
+.mdoc { margin-top: 6px; }
+.mdoc > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 13px; font-weight: 650; color: var(--accent); padding: 3px 10px; border: 1px solid var(--accent); border-radius: var(--r-pill); list-style: none; }
+.mdoc > summary::-webkit-details-marker { display: none; }
+.mdoc > summary::after { content: '▾'; font-size: 11px; }
+.mdoc[open] > summary::after { content: '▴'; }
+.mdoc dl { margin: 8px 0 0; padding: 10px 12px; background: var(--bg-sunken); border-radius: var(--r-ctrl); display: grid; gap: 4px 0; font-size: 13px; line-height: 1.6; }
+.mdoc dt { font-weight: 700; color: var(--text-1); margin-top: 4px; }
+.mdoc dt:first-child { margin-top: 0; }
+.mdoc dd { margin: 0; color: var(--text-2); }
+.fx-note .fx-f { display: block; margin-top: 2px; color: var(--text-1); font-size: 13px; }
+.fx-note .mdoc { margin-top: 6px; }

@@ -3,7 +3,8 @@
 // 월 단위 계산(월말 종가로 판단·매매). 추천을 누르면 백테스트 탭이 일별 엔진으로 정밀 계산한다.
 import { loadMonthly, loadPx, assetInfo, monthEndSeries, getUniverse } from './data.js';
 import { FUND_METRICS, isFundMetric, loadFundPrep } from './fund.js';
-import { FACTORS, needsFund, rankPool, pickWeights } from './factors.js';
+import { FACTORS, needsFund, rankPool, pickWeights, FOREIGN_US } from './factors.js';
+import { metricDoc } from './metricdoc.js';
 import { ymAdd, todayYm } from './dates.js';
 
 const GROUP_CUR = { US_STOCK: 'USD', US_ETF: 'USD', KR_STOCK: 'KRW', KR_ETF: 'KRW' };
@@ -114,7 +115,7 @@ function sigLabel(c) {
 
 const fmtYmDot = (ym) => `${Math.floor(ym / 100)}.${String(ym % 100).padStart(2, '0')}`;
 const CAT_WORD = { lev: '레버리지', inv: '인버스', bond: '채권', cash: '현금성', cmdty: '원자재·금', single: '단일종목', cc: '커버드콜' };
-/** 순위 규칙: 후보 → 점수 → 담기 → 다시 고르기(팔고 사기) */
+/** 순위 규칙: 후보 → 점수 → 담기 → 리밸런싱(팔고 사기) */
 function rankSteps(c, r, n, one) {
   const steps = [];
   const stock = /STOCK/.test(r.group);
@@ -124,15 +125,25 @@ function rankSteps(c, r, n, one) {
   let cand;
   if (r.universe?.length) cand = r.universe.length <= 3 ? `${r.universe.map(keyLabel).join('·')} 중에서만 골라요.` : `${r.universe.map(keyLabel).join('·')} ${r.universe.length}개 중에서만 골라요.`;
   else if (stock) {
-    const noFund = kr ? '12월 결산이 아닌 회사·우선주' : '미국 밖 회사 TSMC·ASML 등';
+    const paper = FACTORS[r.metric] != null;
+    const FN = { ARM: 'ARM', ASML: 'ASML', BABA: '알리바바', CCJ: '카메코', NVO: '노보 노디스크', TSM: 'TSMC' };
+    const foreign = kr ? '' : [...FOREIGN_US].map((k) => FN[k] || keyLabel(k)).join('·');
+    const noFund = kr ? '12월 결산이 아닌 회사·우선주' : `미국 밖 회사 ${foreign}`;
     const scoredByFund = isFundMetric(r.metric) || FACTORS[r.metric]?.fund || r.ff?.key;
-    cand = `${gName}(지금 수집 중인 대형주) 중 ${r.metric !== 'mcap' ? '그달 말 시가총액 상위 50개만 후보로 삼아요' : '그달 말 시가총액 순위로 골라요'}.${scoredByFund ? ` 실적 공시가 없는 종목은 빠져요(${noFund}).` : r.weighting === 'rev' ? ` 분기 매출 자료가 없는 종목(${noFund})은 매출을 고른 종목들의 가운데 값으로 쳐서 담아요.` : ''} ETF·레버리지는 원래 후보에 없어요.`;
+    cand = `${gName}(지금 수집 중인 대형주) 중 ${r.metric !== 'mcap' ? '그달 말 시가총액 상위 50개만 후보로 삼아요' : '그달 말 시가총액 순위로 골라요'}.`;
+    if (paper) cand += kr ? ' 논문 기준대로 보통주만 써요(우선주 빼요).' : ` 논문 기준대로 미국 보통주만 써요(미국 밖 회사 ${foreign}는 빼요).`;
+    else if (scoredByFund) cand += ` 실적 공시가 없는 종목은 빠져요(${noFund}).`;
+    else if (!kr) cand += ` 미국 밖 회사(${foreign}, 미국 상장 ADR)도 후보예요.`;
+    if (r.weighting === 'rev' && !paper) cand += ` 분기 매출 자료가 없는 종목(${noFund})은 매출을 고른 종목들의 가운데 값으로 쳐서 담아요.`;
+    cand += ' ETF·레버리지는 개별 주식 목록에 없어요(레버리지 ETF는 ETF 규칙에서 \'레버리지 ETF도 후보에\'를 켜면 들어가요).';
   }
   else cand = `${gName}에서 골라요.`;
   if (r.excludeCats?.length) cand += ` ${r.excludeCats.map((x) => CAT_WORD[x] || x).join('·')} ETF는 빼요.`;
   if (r.exclude?.length) cand += ` ${r.exclude.map(keyLabel).join('·')}는 빼요.`;
   steps.push({ k: '후보', t: cand });
-  // 2) 점수(순위 기준)
+  // 2) 점수(순위 기준): 수식(영어 원래 표현 + 한국말)과 '자세한 의미 해석'
+  const doc = metricDoc(r);
+  if (doc) { steps.push({ k: '점수', t: `${doc.formula}. ${doc.order}로 줄을 세워요.${isFundMetric(r.metric) || FACTORS[r.metric]?.fund ? ' 실적은 공시한 날 뒤부터만 써요.' : ''}`, doc }); }
   let how;
   if (r.metric === 'mcap') how = '시가총액(주가 × 주식 수)이 큰 순서로 줄을 세워요.';
   else if (r.metric === 'mom') how = `최근 ${r.lookback}개월 수익률${r.skip ? `(바로 지난 ${r.skip}개월은 빼고)` : ''}이 높은 순서로 줄을 세워요. 배당을 다시 넣은 값으로 재요.`;
@@ -140,7 +151,7 @@ function rankSteps(c, r, n, one) {
   else if (FACTORS[r.metric]) how = `${FACTORS[r.metric].how} 근거: ${FACTORS[r.metric].paper}.`;
   else if (isFundMetric(r.metric)) how = `${FUND_METRICS[r.metric.slice(2)].label}이 높은 순서로 줄을 세워요. 실적은 공시한 날 뒤부터만 써요.`;
   else how = '';
-  if (how) steps.push({ k: '점수', t: how });
+  if (how && !doc) steps.push({ k: '점수', t: how });
   // 3) 담기(몇 %씩)
   const pct = (100 / n).toFixed(1).replace(/\.0$/, '');
   const wTxt = one ? '1위 하나에 100%를 담아요.'
@@ -148,9 +159,9 @@ function rankSteps(c, r, n, one) {
       : r.weighting === 'mcap' ? `상위 ${n}개를 시가총액에 비례해서 담아요${r.maxW ? `(한 종목 최대 ${r.maxW}%)` : ''}.`
         : `${(r.from || 1) > 1 ? `${r.from}~${r.top}위` : `상위 ${n}개`}를 한 종목에 ${pct}%씩 똑같이 담아요.`;
   steps.push({ k: '담기', t: wTxt });
-  // 4) 다시 고르기(언제 사고팔지)
+  // 4) 리밸런싱(언제 사고팔지)
   const when = REB_WORD[c.rebalance] || '매달 말';
-  steps.push({ k: '다시 고르기', t: one
+  steps.push({ k: '리밸런싱', t: one
     ? `${when}에 다시 줄을 세워 1위가 바뀌면 지금 것을 모두 팔고 새 1위를 사요. 그 사이에는 사고팔지 않아요.`
     : `${when}에 다시 줄을 세워요. 순위 밖으로 밀려난 종목은 모두 팔고, 새로 들어온 종목을 사요. 계속 남은 종목도 ${r.weighting === 'equal' || !r.weighting ? `다시 ${pct}%씩` : '새 비중대로'} 맞춰요. 그 사이에는 사고팔지 않아요.` });
   return steps;
@@ -158,7 +169,7 @@ function rankSteps(c, r, n, one) {
 
 /**
  * 규칙 → 그대로 따라 할 수 있는 행동 규칙
- * {title, short, steps:[{k:'평소'|'다시 고르기'|'비중 맞추기'|'확인'|'팔기'|'돌아오기', t}]}
+ * {title, short, steps:[{k:'평소'|'리밸런싱'|'비중 맞추기'|'확인'|'팔기'|'돌아오기', t}]}
  * 계산과 같은 뜻: 월말 종가로 판단, 백테스트 탭은 다음 거래일 종가에 거래.
  */
 export function candRule(c) {
@@ -172,7 +183,7 @@ export function candRule(c) {
     const mix = c.assets.map(([k, w]) => `${keyLabel(k)} ${w}%`).join(' · ');
     hold = /\(/.test(c.name) ? c.name : `${c.name}(${mix})`;
     steps.push({ k: '평소', t: `${mix}로 나눠 담아요.` });
-    steps.push({ k: '비중 맞추기', t: `${REB_WORD[c.rebalance] || '정해진 날'}에 비중이 처음과 달라졌으면 처음 비중으로 되돌려요.` });
+    steps.push({ k: '리밸런싱', t: `${REB_WORD[c.rebalance] || '정해진 날'}에 비중이 처음과 달라졌으면 처음 비중으로 되돌려요.` });
   } else {
     const r = c.rank || {};
     const one = r.top === 1;
@@ -212,7 +223,7 @@ export function candRule(c) {
     steps.push({ k: '지금 고른다면', t: `${fmtYmDot(c.nowYm)} 말 값으로 이 규칙을 적용하면 ${list}${c.nowPicks.length > 20 ? ` 외 ${c.nowPicks.length - 20}개` : ''}${eq ? `(각 ${(c.nowPicks[0][1] * 100).toFixed(1).replace(/\.0$/, '')}%)` : ''}를 담아요.${tm && c.nowIn === false ? ' 단, 지금은 피신 조건이라 이 종목 대신 피신처를 들고 있을 때예요.' : ''}` });
   }
   if (c.turnover != null) steps.push({ k: '거래 양', t: `1년에 평균 ${Math.round(c.turnover * 100)}%를 갈아 끼워요(연 회전율). ${c.turnover < 0.25 ? '거의 손대지 않는 편이에요.' : c.turnover < 0.6 ? '1년에 몇 번 정도 손봐요.' : c.turnover < 1.5 ? '자주 바꾸는 편이라 거래비용·세금을 생각해야 해요.' : '매우 자주 바꿔요. 거래비용·세금이 수익을 많이 깎을 수 있어요.'}` });
-  const title = tm ? `${hold} · ${tag}` : (c.kind === 'static' && c.assets.length === 1 ? `${singleLabel(c)}만 계속 들고 있기` : c.kind === 'static' ? `${hold}, ${REB_WORD[c.rebalance] || ''} 비중 맞추기` : `${hold}, ${(REB_WORD[c.rebalance] || '').replace(/\(.*\)/, '')} ${c.rank?.top === 1 ? '갈아타기' : '교체'}`);
+  const title = tm ? `${hold} · ${tag}` : (c.kind === 'static' && c.assets.length === 1 ? `${singleLabel(c)}만 계속 들고 있기` : c.kind === 'static' ? `${hold}, ${REB_WORD[c.rebalance] || ''} 리밸런싱` : `${hold}, ${(REB_WORD[c.rebalance] || '').replace(/\(.*\)/, '')} ${c.rank?.top === 1 ? '갈아타기' : '교체'}`);
   return { title, steps };
 }
 

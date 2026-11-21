@@ -14,6 +14,7 @@ import { todayYm, ymAdd, parseYm, ymToIso, dayToYm } from '../core/dates.js';
 import { aiParse, hasKey } from '../core/ai.js';
 import { FUND_METRICS, isFundMetric } from '../core/fund.js';
 import { FACTORS } from '../core/factors.js';
+import { metricDoc, metricDocHtml } from '../core/metricdoc.js';
 
 const REPO = 'hangseokemail-spec/hangseokemail-spec.github.io';
 const GROUPS = { US_STOCK: '미국 대형주', KR_STOCK: '국내 대형주', US_ETF: '미국 ETF', KR_ETF: '국내 ETF' };
@@ -650,13 +651,14 @@ function renderEditor(pf) {
     if (!fundOk && r.ff) delete r.ff;
     if (!fundOk && r.weighting === 'rev') r.weighting = 'equal';
     const fx = FACTORS[r.metric];
+    const mdoc = metricDoc(r);
     const nEx = (r.excludeCats || []).length + (r.exclude || []).length;
     box.innerHTML = `<div class="stack">
       <div class="grid2"><label class="field">고를 곳<select class="input" id="r_group">${Object.entries(GROUPS).map(([k, l]) => `<option value="${k}" ${r.group === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field">순위 기준<select class="input" id="r_metric"><optgroup label="가격으로">${Object.entries(PRICE_METRICS).map(([k, l]) => `<option value="${k}" ${r.metric === k ? 'selected' : ''}>${l}</option>`).join('')}</optgroup>
         <optgroup label="실적으로 · 높은 순(${fundOk ? (r.group === 'US_STOCK' ? '미국 공시, 2009년~' : '국내 공시, 2015년~') : 'ETF는 실적 없음'})">${Object.entries(FUND_METRICS).map(([k, v]) => `<option value="f:${k}" ${r.metric === `f:${k}` ? 'selected' : ''} ${fundOk ? '' : 'disabled'}>${v.label}</option>`).join('')}</optgroup>
         <optgroup label="팩터 · 논문에서 시장을 이긴 기준">${Object.entries(FACTORS).map(([k, v]) => `<option value="${k}" ${r.metric === k ? 'selected' : ''} ${v.fund && !fundOk ? 'disabled' : ''}>${v.label}</option>`).join('')}</optgroup></select></label></div>
-      ${fx ? `<p class="fx-note"><b>${esc(fx.short)}</b> ${esc(fx.how)} <span class="cap">근거 ${esc(fx.paper)}${fx.warn ? ` · ${esc(fx.warn)}` : ''}</span></p>` : ''}
+      ${mdoc ? `<div class="fx-note"><b>${esc(mdoc.name)}</b><span class="fx-f">${esc(mdoc.formula)}</span>${fx?.warn ? `<span class="cap">주의: ${esc(fx.warn)}</span>` : ''}${metricDocHtml(mdoc, esc)}</div>` : ''}
       <div class="grid3"><label class="field">몇 위부터<input class="input num" id="r_from" type="number" min="1" value="${r.from || 1}"></label><label class="field">몇 위까지<input class="input num" id="r_top" type="number" min="1" max="30" value="${r.top}"></label>
       <label class="field">비중<select class="input" id="r_w"><option value="equal" ${r.weighting === 'equal' ? 'selected' : ''}>같게</option><option value="mcap" ${r.weighting === 'mcap' ? 'selected' : ''}>시총 비례</option><option value="invvol" ${r.weighting === 'invvol' ? 'selected' : ''}>변동성 반비례</option><option value="rev" ${r.weighting === 'rev' ? 'selected' : ''} ${fundOk ? '' : 'disabled'}>매출 비례</option></select></label></div>
       <div class="grid3"><label class="field" ${['mom', 'lowvol'].includes(r.metric) ? '' : 'hidden'}>살펴볼 기간<div class="input-unit"><input class="input num" id="r_lb" type="number" min="2" value="${r.lookback}"><span>개월</span></div></label>
@@ -676,7 +678,7 @@ function renderEditor(pf) {
       renderSentence();
       markStale();
     };
-    $$('input, select', box).forEach((x) => x.addEventListener('change', () => { upd(); if (['r_metric', 'r_group', 'r_ffk'].includes(x.id)) renderEditor(pf); }));
+    $$('input, select', box).forEach((x) => x.addEventListener('change', () => { upd(); if (['r_metric', 'r_group', 'r_ffk', 'r_lb', 'r_skip'].includes(x.id)) renderEditor(pf); }));
     $$('#r_cats [data-cat]', box).forEach((b) => { b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); const set = new Set(r.excludeCats || []); on ? set.add(b.dataset.cat) : set.delete(b.dataset.cat); r.excludeCats = [...set]; renderSentence(); markStale(); }; });
     return;
   }

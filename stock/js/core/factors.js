@@ -107,6 +107,15 @@ export const FACTORS = {
   },
 };
 export const isFactor = (m) => typeof m === 'string' && FACTORS[m] != null;
+// 논문 팩터는 그 나라 보통주만 쓴다(Fama·French·Jegadeesh·Titman 등은 CRSP 보통주, ADR·우선주·ETF 제외).
+// 미국 목록의 미국 밖 회사(SEC 10-Q 대신 20-F·40-F를 내는 ADR) — 미국 목록에 새 ADR을 넣으면 여기에도 더한다.
+export const FOREIGN_US = new Set(['ARM', 'ASML', 'BABA', 'CCJ', 'NVO', 'TSM']);
+/** 논문 팩터 후보가 될 수 있는 보통주인지: 미국은 ADR 제외, 국내는 우선주(코드 끝이 0이 아님) 제외 */
+export function isCommonStock(group, k) {
+  if (group === 'US_STOCK') return !FOREIGN_US.has(k);
+  if (group === 'KR_STOCK') return /0$/.test(k);
+  return true;
+}
 /** 실적 DB가 필요한 순위 설정인지(순위 기준·조건·매출 비례 비중) */
 export function needsFund(r) {
   return !!(r && (isFundMetric(r.metric) || FACTORS[r.metric]?.fund || r.ff?.key || r.weighting === 'rev'));
@@ -193,12 +202,14 @@ export function factorValue(metric, t, ti, m, fd, r = {}) {
  */
 export function rankPool(t, r, m, fprep = null) {
   const parts = FACTORS[r.metric]?.parts || null;
+  const paperOnly = FACTORS[r.metric] != null; // 논문 팩터: 보통주만
   const ff = r.ff?.key && FUND_METRICS[r.ff.key] && r.ff.min != null && r.ff.min !== '' ? { key: r.ff.key, min: +r.ff.min / 100 } : null;
   const cut = fprep ? cutoffOf(t.months[m]) : 0;
   const cand = [];
   for (let ti = 0; ti < t.tickers.length; ti++) {
     if (tblVal(t, t.tr, ti, m) == null) continue;
     const k = t.tickers[ti];
+    if (paperOnly && !isCommonStock(r.group, k)) continue;
     const fd = fprep ? fundAt(fprep, k, cut) : null;
     let fv = null;
     if (ff) { fv = fd?.[ff.key] ?? null; if (fv == null || fv < ff.min) continue; }

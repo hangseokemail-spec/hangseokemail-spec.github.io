@@ -58,6 +58,15 @@ for (const k of ['x:bm', 'x:fcfy', 'x:shy', 'x:gpa', 'x:roe', 'x:ag', 'x:acc', '
   const rr = await runBacktest({ kind: 'rank', currency: 'USD', initial: 10000, start: '2013-01', end: '2025-12', rebalance: 'Q', feeBp: 10, rank: { group: 'US_STOCK', metric: k, from: 1, top: 10, weighting: 'equal' } });
   ok(rr.rankHistory.length >= 50 && rr.rankHistory.every((x) => x.picks.length === 10), `${k} 분기마다 10종목(${rr.rankHistory.length}번)`);
 }
+// 7-3) 논문 팩터는 보통주만(미국 밖 ADR 제외), 우리 규칙(모멘텀)은 미국 밖 회사도 후보
+const { FOREIGN_US } = await import('../js/core/factors.js');
+const pm = rankPool(t, { group: 'US_STOCK', metric: 'x:mom121', top: 10 }, m, null);
+const om = rankPool(t, { group: 'US_STOCK', metric: 'mom', lookback: 11, skip: 1, top: 10 }, m, null);
+ok(pm.every((x) => !FOREIGN_US.has(x.k)) && om.some((x) => FOREIGN_US.has(x.k)), `논문 모멘텀 후보 ${pm.length}개에 ADR 없음, 일반 모멘텀 후보 ${om.length}개에는 ADR 있음`);
+const { metricDoc } = await import('../js/core/metricdoc.js');
+const docs = ['mcap', 'lowvol', 'f:opm', 'f:npm', 'f:roe', ...Object.keys(FACTORS)].map((k) => metricDoc({ metric: k, lookback: 12 }));
+ok(docs.every((d) => d && d.formula && d.meaning && d.picks && d.why && d.paper), '모든 순위 기준에 수식·의미·고르는 회사·이유·근거');
+ok(/PBR/.test(metricDoc({ metric: 'x:bm' }).name) && /Net Margin\(순이익률\)/.test(metricDoc({ metric: 'f:npm' }).formula), '영어 원래 표현(한국말) 꼴');
 // 8) 전략 찾기: 연 회전율 한도를 지킨 것만 '목표 충족', 팩터 규칙 문장에 후보·점수·담기·다시 고르기·지금 고른다면·거래 양
 const f = await findStrategies({ market: 'US', targetCagr: 10, maxMdd: 25, years: 10, maxTurnover: 50 });
 ok(f.qualified.length > 0 && f.qualified.every((x) => x.turnover <= 0.5), `회전율 50% 이하만 충족(${f.qualified.length}개)`);
@@ -65,7 +74,7 @@ const fc = f.all.find((x) => x.rank?.metric === 'x:vm' && x.rebalance === 'Q' &&
 ok(!!fc, '가치+모멘텀 분기 규칙이 후보에 있음');
 const rule = candRule(fc);
 const ks = rule.steps.map((x) => x.k);
-ok(['후보', '점수', '담기', '다시 고르기', '지금 고른다면', '거래 양'].every((k) => ks.includes(k)), `규칙 단계 ${ks.join(' > ')}`);
+ok(['후보', '점수', '담기', '리밸런싱', '지금 고른다면', '거래 양'].every((k) => ks.includes(k)), `규칙 단계 ${ks.join(' > ')}`);
 ok(/10%씩/.test(rule.steps.find((x) => x.k === '담기').t), '같은 비중이면 몇 %씩인지 적음');
 console.log('예시 규칙:', rule.title);
 for (const s of rule.steps) console.log(`  [${s.k}] ${s.t}`);

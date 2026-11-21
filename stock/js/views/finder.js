@@ -2,12 +2,12 @@
 import { $, $$, store, toast, sheet } from '../ui/dom.js';
 import { fmtPct, esc, dirClass } from '../ui/format.js';
 import { mount, css, isMobile } from '../ui/charts.js';
+import { metricDocHtml } from '../core/metricdoc.js';
 import { findStrategies, candSentence, candRule, candToBacktest } from '../core/finder.js';
 import { loadUniverse } from '../core/data.js';
 
 let root = null, last = null, busy = false, picked = null;
 const DEF = { targetCagr: 10, maxMdd: 20, years: 15, market: 'US', allowLev: false, maxTurnover: 0 };
-const TURN_OPTS = [[0, '제한 없음'], [200, '200%'], [100, '100%'], [50, '50%'], [20, '20%']];
 
 export function initFinder(container) {
   root = container;
@@ -29,7 +29,7 @@ function render(opt) {
     <form class="surface finder-form" id="fForm">
       <label class="ff"><span class="lb">목표 연수익률</span><span class="ff-big"><input class="input num" id="fTarget" inputmode="decimal" value="${opt.targetCagr}"><b>%</b></span><input type="range" min="3" max="25" step="0.5" value="${opt.targetCagr}" id="fTargetR" aria-label="목표 연수익률"></label>
       <label class="ff"><span class="lb">견딜 수 있는 최대 낙폭</span><span class="ff-big"><b>−</b><input class="input num" id="fMdd" inputmode="decimal" value="${opt.maxMdd}"><b>%</b></span><input type="range" min="5" max="60" step="1" value="${opt.maxMdd}" id="fMddR" aria-label="최대 낙폭"></label>
-      <div class="ff"><span class="lb">연 회전율 한도 <button class="help" type="button" id="fTurnHelp" aria-label="연 회전율이란">?</button></span><div class="seg" id="fTurn">${TURN_OPTS.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${(+opt.maxTurnover || 0) === v}">${l}</button>`).join('')}</div><span class="cap ff-sub">${turnHint(+opt.maxTurnover || 0)}</span></div>
+      <label class="ff"><span class="lb">연 회전율 한도 <button class="help" type="button" id="fTurnHelp" aria-label="연 회전율이란">?</button></span><span class="ff-big"><input class="input num" id="fTurn" inputmode="decimal" placeholder="제한 없음" value="${+opt.maxTurnover || ''}"><b>%</b></span><span class="cap ff-sub" id="fTurnSub">${turnHint(+opt.maxTurnover || 0)}</span></label>
       <div class="ff"><span class="lb">시험 기간</span><div class="seg" id="fYears">${[5, 10, 15, 20, 30].map((y) => `<button type="button" data-v="${y}" aria-pressed="${opt.years === y}">${y}년</button>`).join('')}</div></div>
       <div class="ff"><span class="lb">시장</span><div class="seg" id="fMkt">${[['US', '미국'], ['KR', '국내'], ['ALL', '둘 다(원화)']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${opt.market === v}">${l}</button>`).join('')}</div><label class="toggle"><input type="checkbox" id="fLev" ${opt.allowLev ? 'checked' : ''}> 레버리지 ETF도 후보에</label></div>
       <div class="ff ff-go"><button class="btn primary big" type="submit" id="fGo">규칙 찾기</button><div class="progress" hidden><i></i></div><span class="cap" id="fProg"></span></div>
@@ -37,7 +37,8 @@ function render(opt) {
     <div id="fResult">${emptyHtml()}</div>`;
   const sync = (a, b) => { $(a, root).addEventListener('input', () => { $(b, root).value = $(a, root).value; }); };
   sync('#fTarget', '#fTargetR'); sync('#fTargetR', '#fTarget'); sync('#fMdd', '#fMddR'); sync('#fMddR', '#fMdd');
-  $$('.seg button', root).forEach((b) => { b.onclick = () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (b.parentElement.id === 'fTurn') $('#fTurn + .ff-sub', root).textContent = turnHint(+b.dataset.v); }; });
+  $$('.seg button', root).forEach((b) => { b.onclick = () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; });
+  $('#fTurn', root).addEventListener('input', (e) => { $('#fTurnSub', root).textContent = turnHint(+e.target.value || 0); });
   $('#fTurnHelp', root).onclick = (e) => { e.preventDefault(); toast('연 회전율 = 1년 동안 사고판 금액 ÷ 평가액(한쪽 기준). 100%면 1년에 포트폴리오 전체를 한 번 갈아 끼우는 정도예요. 낮을수록 손댈 일·거래비용·세금이 적어요.'); };
   $('#fForm', root).onsubmit = (e) => { e.preventDefault(); go(readOpt()); };
   $$('[data-ex]', root).forEach((b) => { b.onclick = () => { const [t, m] = b.dataset.ex.split(','); $('#fTarget', root).value = t; $('#fTargetR', root).value = t; $('#fMdd', root).value = m; $('#fMddR', root).value = m; go(readOpt()); }; });
@@ -49,10 +50,11 @@ function emptyHtml() {
 function readOpt() {
   const v = (id) => +$(id, root).value;
   const p = (id) => $(`${id} button[aria-pressed="true"]`, root)?.dataset.v;
-  return { targetCagr: v('#fTarget') || 10, maxMdd: Math.abs(v('#fMdd')) || 20, maxTurnover: +p('#fTurn') || 0, years: +p('#fYears') || 15, market: p('#fMkt') || 'US', allowLev: $('#fLev', root).checked };
+  return { targetCagr: v('#fTarget') || 10, maxMdd: Math.abs(v('#fMdd')) || 20, maxTurnover: Math.max(0, v('#fTurn')) || 0, years: +p('#fYears') || 15, market: p('#fMkt') || 'US', allowLev: $('#fLev', root).checked };
 }
 function turnHint(v) {
-  return { 0: '자주 바꿔도 괜찮아요', 200: '매달 바꾸는 규칙까지', 100: '1년에 전체를 한 번 바꾸는 정도까지', 50: '분기~반기에 조금씩', 20: '거의 손대지 않는 규칙만' }[v] || '';
+  if (!v) return '비우면 제한 없음 · 100% = 1년에 전체를 한 번 바꾸는 정도';
+  return v >= 150 ? '매달 바꾸는 규칙까지' : v >= 80 ? '1년에 전체를 한 번 바꾸는 정도까지' : v >= 35 ? '분기~반기에 조금씩 바꾸는 규칙까지' : '거의 손대지 않는 규칙만';
 }
 const goalText = (opt) => `연 ${opt.targetCagr}% 이상 · 낙폭 −${opt.maxMdd}% 이내${+opt.maxTurnover ? ` · 연 회전율 ${opt.maxTurnover}% 이하` : ''}`;
 
@@ -110,7 +112,7 @@ function relaxChips(opt) {
   const tl = +opt.maxTurnover ? +opt.maxTurnover / 100 : Infinity;
   const cnt = (t, m, tt = tl) => last.all.filter((x) => x.m.cagr >= t / 100 && x.m.mdd >= -m / 100 && x.turnover <= tt).length;
   const a = cnt(opt.targetCagr, m2), b = cnt(t2, opt.maxMdd);
-  const t3 = +opt.maxTurnover ? TURN_OPTS.map((x) => x[0]).filter((v) => v === 0 || v > +opt.maxTurnover).sort((x, y) => (x || 1e9) - (y || 1e9))[0] : null;
+  const t3 = +opt.maxTurnover ? [50, 100, 200, 0].find((v) => v === 0 || v > +opt.maxTurnover) : null;
   const c = t3 != null ? cnt(opt.targetCagr, opt.maxMdd, t3 ? t3 / 100 : Infinity) : 0;
   return `<div class="chips" style="margin:-4px 0 12px">${a ? `<button class="chip" type="button" data-relax="maxMdd:${m2}">낙폭 한도를 −${m2}%로 넓히면 ${a}개</button>` : ''}${b ? `<button class="chip" type="button" data-relax="targetCagr:${t2}">목표를 연 ${t2}%로 낮추면 ${b}개</button>` : ''}${c ? `<button class="chip" type="button" data-relax="maxTurnover:${t3}">회전율 한도를 ${t3 ? `${t3}%로` : '없애면'} ${c}개</button>` : ''}</div>`;
 }
@@ -129,7 +131,7 @@ function ruleBlock(c, halfY) {
   const stat = c.timing && c.nOut != null && c.timing.signal !== 'each'
     ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `피신 <b>${c.nOut}번</b>, 피신해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 피신하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '피신해 있을 때'}</span>` : ''}</p>` : '';
   return `<p class="rc-rule">${esc(r.title)}</p>
-    <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${esc(x.t)}</span></li>`).join('')}</ol>${stat}`;
+    <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
 }
 function recCard(c, i, halfY) {
   return `<article class="rec-card${c.ok ? ' ok' : ''}">
