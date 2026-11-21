@@ -13,7 +13,89 @@ export function loadHoldings() {
   h.accounts ||= []; h.holdings ||= [];
   return h;
 }
-export function saveHoldings(h) { store('ss.holdings', h); }
+export function saveHoldings(h) { store('ss.holdings', h); logHoldings(h); }
+
+// ------------------------------------------------------------------ 매일 종가로 계산한 잔액(2026-11-22)
+// 보유 수량이 바뀔 때마다 그날의 수량을 'ss.qtyLog'에 남기고(계정 암호화 저장소),
+// 시세 DB의 날마다 종가 × 그날 수량 × 그날 환율로 잔액을 다시 계산해 'ss.balanceDaily'에 넣어 둔다.
+const QLOG = 'ss.qtyLog', BAL = 'ss.balanceDaily';
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayIso = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+const isoDay = (s) => Math.round(Date.parse(`${s}T00:00:00Z`) / 864e5);
+function posOf(h) {
+  return {
+    hold: h.holdings.map((x) => [x.account, x.key, +x.qty || 0, x.cur || assetInfo(x.key)?.cur || 'KRW', +x.manualPrice || 0, +x.value || 0]),
+    cash: h.accounts.map((a) => [a.id, +a.cash?.KRW || 0, +a.cash?.USD || 0]),
+    own: h.accounts.map((a) => [a.id, a.owner || '나']),
+  };
+}
+export function logHoldings(h) {
+  if (!h?.holdings) return;
+  const log = store(QLOG) || [];
+  const pos = posOf(h);
+  const last = log[log.length - 1];
+  if (last && JSON.stringify(last.pos) === JSON.stringify(pos)) return;
+  const date = isoOf(new Date());
+  if (last?.date === date) last.pos = pos; else log.push({ date, pos });
+  store(QLOG, log.slice(-500));
+}
+/** 날마다 잔액 [{date, total, byOwner, byAccount, est}] — 첫 수량 기록 전 날은 '지금(첫 기록) 수량 그대로'라고 보고 est=true
+ * back: 첫 기록 전 며칠까지 거꾸로 계산할지(추정) */
+export async function dailyBalance(h, { back = 365 } = {}) {
+  logHoldings(h);
+  const log = store(QLOG) || [];
+  if (!log.length) return { rows: [], firstLog: null };
+  const keys = [...new Set(log.flatMap((e) => e.pos.hold.map((x) => x[1])))].filter((k) => assetInfo(k));
+  const px = new Map();
+  await Promise.all([...keys, 'FX_USDKRW'].map(async (k) => { try { px.set(k, await loadPx(k)); } catch { /* 시세 없음 */ } }));
+  const firstLog = isoDay(log[0].date), today = Math.floor(Date.now() / 864e5);
+  const from = firstLog - back;
+  const days = new Set();
+  for (const [k, p] of px) { if (k === 'FX_USDKRW') continue; for (let i = p.day.length - 1; i >= 0 && p.day[i] >= from; i--) days.add(p.day[i]); }
+  const list = [...days].filter((d) => d <= today).sort((a, b) => a - b);
+  const ptr = new Map([...px.keys()].map((k) => [k, -1]));
+  const closeAt = (k, d) => { const p = px.get(k); if (!p) return null; let i = ptr.get(k); while (i + 1 < p.day.length && p.day[i + 1] <= d) i++; ptr.set(k, i); return i >= 0 ? p.close[i] : null; };
+  // 첫 기록 날 화면에 보이던 잔액은 그 직전 거래일 종가였으므로, 그날부터를 실제 기록으로 본다
+  const anchor = list.filter((d) => d <= firstLog).pop() ?? firstLog;
+  const logDays = log.map((e) => isoDay(e.date));
+  let li = 0;
+  const rows = [];
+  for (const d of list) {
+    while (li + 1 < log.length && logDays[li + 1] <= d) li++;
+    const e = log[li], fx = closeAt('FX_USDKRW', d) || fxNow().now;
+    const own = new Map(e.pos.own);
+    const byOwner = {}, byAccount = {};
+    let total = 0, miss = 0;
+    const add = (acc, v) => { total += v; byAccount[acc] = (byAccount[acc] || 0) + v; const o = own.get(acc) || '나'; byOwner[o] = (byOwner[o] || 0) + v; };
+    for (const [acc, key, qty, cur, manual, value] of e.pos.hold) {
+      const c = closeAt(key, d);
+      const rate = cur === 'USD' ? fx : 1;
+      if (c != null) add(acc, qty * c * rate);
+      else if (manual) add(acc, qty * manual * rate);
+      else if (value) { add(acc, value); miss++; }
+    }
+    for (const [acc, krw, usd] of e.pos.cash) add(acc, krw + usd * fx);
+    rows.push({ date: dayIso(d), total: Math.round(total), byOwner, byAccount, est: d < anchor, miss });
+  }
+  // 계정 저장소에 넣어 둠(실제 기록 구간만, 날마다 한 줄)
+  const real = rows.filter((r) => !r.est).map((r) => [r.date, r.total, r.byOwner, r.byAccount]);
+  const prev = store(BAL);
+  if (real.length && JSON.stringify(prev?.rows?.at(-1)) !== JSON.stringify(real.at(-1))) store(BAL, { at: Date.now(), rows: real.slice(-1500) });
+  return { rows, firstLog: log[0].date };
+}
+/** 잔액 기준 날짜: 시장별 마지막 종가 날짜, 시세 DB에 없는 종목 */
+export function priceDates(rows) {
+  const last = { US: 0, KR: 0 }; const manual = [];
+  for (const r of rows) {
+    if (r.isCash) continue;
+    const it = assetInfo(r.key);
+    if (!it) { manual.push(r.name); continue; }
+    if (r.manualPrice) manual.push(r.name);
+    if (it.m === 'US' || it.m === 'KR') last[it.m] = Math.max(last[it.m], it.e || 0);
+  }
+  const f = (n) => (n ? `${Math.floor(n / 10000)}.${String(Math.floor(n / 100) % 100).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}` : null);
+  return { us: f(last.US), kr: f(last.KR), manual };
+}
 export const uid = () => Math.random().toString(36).slice(2, 9);
 
 let krAll = null;
@@ -245,6 +327,61 @@ export function toBacktestAssets(rows, minStartYm = null) {
   return { assets: merged.map((a) => ({ ...a, w: +(a.w * 100 / t).toFixed(2) })), skipped };
 }
 
+// ------------------------------------------------------------------ 기간별 성적(1·3·5·10년)과 기준 지수 (2026-11-22)
+export const PERIODS = [1, 3, 5, 10];
+export const BENCHES = [['SPY', 'S&P 500'], ['QQQ', '나스닥100'], ['069500', '코스피200']];
+const benchCache = new Map();
+/** 지금 비중(ws: [{key,name,w,...}])을 그대로 들고 해마다 비중을 맞췄다면, 최근 P년 연환산·최대 낙폭·변동성(원화)
+ * 그 기간 전체 시세가 없는 종목은 같은 지수 ETF로 대신 계산하고, 대신할 것도 없으면 빼고 남은 비중으로 계산한다. */
+export async function periodPerf(rowsLike, periods = PERIODS) {
+  const out = {};
+  const end = ymAdd(todayYm(), -1);
+  const total = rowsLike.reduce((t, r) => t + (r.weight || 0), 0) || 1;
+  for (const P of periods) {
+    const start = ymAdd(end, -P * 12 + 1);
+    const a = toBacktestAssets(rowsLike, ymAdd(start, -1));
+    const skippedW = rowsLike.filter((r) => a.skipped.includes(r.name)).reduce((t, r) => t + (r.weight || 0), 0);
+    if (!a.assets.length) { out[P] = null; continue; }
+    try {
+      const { m } = await quickBacktest(a.assets, P);
+      out[P] = { cagr: m.cagr, mdd: m.mdd, vol: m.vol, coverage: 1 - skippedW / total, skipped: a.skipped, proxies: a.assets.filter((x) => x.proxyFor).map((x) => `${infoOf(x.proxyFor)?.n || x.proxyFor}→${assetInfo(x.key)?.n || x.key}`) };
+    } catch (e) { console.warn('periodPerf', P, e); out[P] = null; }
+  }
+  return out;
+}
+export async function benchPerf(key = 'SPY', periods = PERIODS) {
+  const ck = `${key}|${todayYm()}`;
+  if (benchCache.has(ck)) return benchCache.get(ck);
+  const out = {};
+  for (const P of periods) {
+    try { const { m } = await quickBacktest([{ key, w: 100 }], P); out[P] = { cagr: m.cagr, mdd: m.mdd, vol: m.vol }; } catch { out[P] = null; }
+  }
+  benchCache.set(ck, out);
+  return out;
+}
+/** 업종·테마: 개별주는 업종, ETF는 무엇을 담는지(이름으로), 현금·채권은 그대로 */
+export function themeOf(key, name = '') {
+  if (key === 'CASH_KRW' || key === 'CASH_USD') return '현금';
+  const it = infoOf(key) || {};
+  const n = it.n || name || '';
+  if (it.t === 'stock' || (!it.t && it.m)) return it.m === 'KR' ? (it.g && it.g !== '국내 주식' ? it.g : '한국 주식') : !it.g || it.g === '추가' ? '기타(새로 상장)' : it.g;
+  const R = [[/채권혼합|혼합/, '주식·채권 혼합'], [/채권|국채|국고채|금리|단기|머니마켓|MMF|CD|KOFR/i, '채권·현금성'], [/반도체/, '반도체'], [/나스닥|테크|빅테크|AI|인공지능/i, '미국 기술(나스닥100 등)'], [/S&P|대형주|다우|토탈|전체/i, '미국 대형주 전체'], [/배당/, '배당주'], [/코스피|KOSPI|200|코스닥/i, '한국 대형주 전체'], [/헬스|바이오/, '헬스케어'], [/금|원자재|원유/, '원자재']];
+  if (it.m === 'US' && it.g && !['추가'].includes(it.g)) return it.g === '미국 기술' ? '미국 기술(나스닥100 등)' : it.g === '미국 대형주' ? '미국 대형주 전체' : it.g;
+  for (const [re, t] of R) if (re.test(n)) return t;
+  return 'ETF(기타)';
+}
+/** 구성 비중 묶기: by = 'theme' | 'cls' | 'country' | 'fx' → [{label, w, names}] (큰 순) */
+export function breakdown(rows, by) {
+  const m = new Map();
+  for (const r of rows) {
+    if (!(r.value > 0)) continue;
+    const lb = by === 'theme' ? themeOf(r.key, r.name) : by === 'cls' ? r.exp.cls : by === 'country' ? r.exp.country : r.exp.fx === 'USD' ? '달러' : '원화';
+    const g = m.get(lb) || { label: lb, w: 0, names: [] };
+    g.w += r.weight; g.names.push(r.name); m.set(lb, g);
+  }
+  return [...m.values()].sort((a, b) => b.w - a.w);
+}
+
 async function quickBacktest(assets, years = 3) {
   const end = ymAdd(todayYm(), -1);
   const res = await runBacktest({ kind: 'static', assets, start: ymToIso(ymAdd(end, -years * 12 + 1)), end: ymToIso(end), rebalance: 'A', currency: 'KRW', initial: 10000000 });
@@ -258,7 +395,9 @@ export async function riskCheck(view, cfg) {
   const cards = [];
   const capS = (cfg.capSingle || 20) / 100, capP = (cfg.capProduct || 25) / 100;
   const startLimit = ymAdd(todayYm(), -37);
-  const asBT = (ws) => toBacktestAssets(ws.map((x) => ({ ...rows.find((r) => r.key === x.key), weight: x.w })), startLimit);
+  const rowOf = (x) => ({ ...(rows.find((r) => r.key === x.key) || { key: x.key, name: x.name, inDb: !!assetInfo(x.key) }), weight: x.w });
+  const asBT = (ws) => toBacktestAssets(ws.map(rowOf), startLimit);
+  const perfOf = (ws) => periodPerf(ws.map(rowOf)).catch(() => ({}));
   const compare = async (after) => {
     try {
       const a = asBT(W), b = asBT(after);
@@ -334,7 +473,10 @@ export async function riskCheck(view, cfg) {
       cards.push({ id: 'R8', level: 'caution', title: `보유 종목끼리 평균 상관이 ${avgC.toFixed(2)}로 높아요`, why: '떨어질 때 함께 떨어질 가능성이 커요.', altLabel: `지금과 상관이 가장 낮은 ${assetInfo(best.key)?.n}(${best.key}, 상관 ${best.c.toFixed(2)})를 10% 편입`, after, cmp: await compare(after), diff: diffText(W, after) });
     }
   }
-  return { cards, effN, top3, usd, stress: st, avgCorr: avgC };
+  // 기간별 성적: 지금 구성 + 대안마다
+  const perfNow = await perfOf(W);
+  for (const c of cards) if (c.after) c.perf = await perfOf(c.after);
+  return { cards, effN, top3, usd, stress: st, avgCorr: avgC, perfNow };
 }
 
 function diffText(a, b) {

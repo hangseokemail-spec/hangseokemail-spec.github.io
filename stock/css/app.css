@@ -1178,3 +1178,74 @@ a.btn { text-decoration: none; }
 .mdoc dd { margin: 0; color: var(--text-2); }
 .fx-note .fx-f { display: block; margin-top: 2px; color: var(--text-1); font-size: 13px; }
 .fx-note .mdoc { margin-top: 6px; }
+
+/* 노후: 세부 항목 조정(접힘) · 해마다 매달 쓸 돈 표 (2026-11-22) */
+.rp-detail { margin-bottom: var(--sp-4); padding: 0; overflow: hidden; }
+.rp-detail > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); }
+.rp-detail > summary::-webkit-details-marker { display: none; }
+.rp-detail > summary::before { content: '▸'; color: var(--accent); font-weight: 760; width: 1em; }
+.rp-detail[open] > summary::before { content: '▾'; }
+.rp-detail > summary:hover { background: var(--bg-hover); }
+.rp-detail-t { font-size: var(--fs-section); font-weight: 760; }
+.rp-detail > summary .cap { flex: 1; min-width: 200px; }
+.rp-detail > .rp-grid { padding: 0 var(--sp-4) var(--sp-4); }
+.rp-detail .rp-card { background: var(--bg-page); }
+.rp-pen-hint { font-size: 12px; }
+.rp-pen-hint .linkbtn { font-size: 12px; }
+.rp-spend { margin-bottom: var(--sp-4); padding: var(--sp-4); }
+@media (min-width: 641px) { .rp-spend { padding: var(--sp-5); } }
+.rp-spend-head { display: flex; gap: var(--sp-3); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.rp-spend-head h2 { margin: 0; font-size: var(--fs-section); font-weight: 760; }
+.rp-spend-head p { margin: 3px 0 0; }
+.rp-spend-mode button small { font-weight: 500; color: var(--text-3); margin-left: 4px; }
+.rp-spend-sum { margin: var(--sp-3) 0 var(--sp-2); }
+.rp-spend-tbl td:first-child { white-space: nowrap; }
+.rp-spend-tbl .bad-row td { background: var(--st-bad-bg); }
+.rp-spend-more { margin-top: var(--sp-2); }
+@media (max-width: 640px) {
+  .rp-spend-tbl .tbl th, .rp-spend-tbl .tbl td { padding-left: 6px; padding-right: 6px; font-size: 13px; }
+  .rp-spend-tbl td:first-child .cap { display: block; }
+  .rp-spend-mode { width: 100%; }
+  .rp-spend-mode button { flex: 1; }
+}
+.rp2-track { margin-bottom: var(--sp-4); padding: var(--sp-5); }
+@media (max-width: 640px) { .rp2-track { padding: var(--sp-4); } }
+.rp2-track .rp-track-head h2 { margin: 0; font-size: var(--fs-section); font-weight: 760; }
+.rp2-track .track-verdict { margin-top: var(--sp-3); }
+
+/* 내 자산 · 위험 점검 표(2026-11-22): 기간별 성적 · 구성 · 집중도 */
+.perf-bench { gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-2); }
+.perf-tbl .grp th { text-align: left; background: var(--bg-sunken); font-size: var(--fs-label); font-weight: 700; color: var(--text-1); padding-top: 6px; padding-bottom: 6px; }
+.perf-tbl .grp th .cap { font-weight: 400; margin-left: 4px; }
+.perf-tbl td:first-child { white-space: nowrap; }
+.perf-tbl .diff-row td { border-top: 1px dashed var(--border); font-weight: 650; }
+.mix-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.mix-box { border: 1px solid var(--border); border-radius: var(--r-ctrl); padding: var(--sp-2) var(--sp-3); }
+.mix-box h4 { margin: 4px 0 6px; font-size: var(--fs-label); font-weight: 700; color: var(--text-2); }
+.mix-box .tbl td { padding-top: 6px; padding-bottom: 6px; }
+.chk-tbl td:nth-child(2) { white-space: nowrap; }
+.chk-tbl td:nth-child(3) { min-width: 140px; }
+.rcard .perf-tbl { margin-top: var(--sp-2); }
+.px-date { margin: 6px 0 0; }
+.bal-facts { margin-bottom: var(--sp-3); }
+@media (max-width: 640px) {
+  .perf-tbl th, .perf-tbl td { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+  .chk-tbl td:nth-child(3) { min-width: 0; }
+}
+
+/* 노후 1번 칸: 태어난 해(네 자리)가 들어가게 첫 칸을 넓게 */
+.rp-group.ages { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+.rp-group.ages #rp_birthYear { padding-right: 30px; }
+
+.m-br { display: none; }
+@media (max-width: 640px) {
+  .m-br { display: inline; }
+  .rp-spend-tbl .tbl th { white-space: normal; line-height: 1.3; }
+  .rp-spend-tbl .tbl th, .rp-spend-tbl .tbl td { padding-left: 4px; padding-right: 4px; }
+  .perf-tbl td:first-child { white-space: normal; min-width: 64px; }
+  .perf-tbl th, .perf-tbl td { padding-left: 3px; padding-right: 3px; font-size: 12px; }
+  .perf-tbl .grp th .cap { display: block; margin-left: 0; }
+  .chk-tbl th, .chk-tbl td { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  .chk-tbl td:nth-child(2) { white-space: normal; }
+}
+.rp2-track .rp-facts { margin-top: var(--sp-3); }

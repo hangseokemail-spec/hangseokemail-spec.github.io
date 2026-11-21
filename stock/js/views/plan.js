@@ -4,7 +4,7 @@ import { $, $$, store, toast, sheet, debounce, popover } from '../ui/dom.js';
 import { fmtKRW, fmtKRWShort, fmtPct, esc } from '../ui/format.js';
 import { moneyHints } from '../ui/dom.js';
 import { lineChart, css, isMobile } from '../ui/charts.js';
-import { computePlan } from '../core/plan.js';
+import { computePlan, defaultPensionYear, thisYear, yearlySpend } from '../core/plan.js';
 import { goalSummary } from '../core/goalcalc.js';
 import { loadGoal, migratePlan } from './goalcards.js';
 import { requestAssetsTotal } from './goal.js';
@@ -22,12 +22,12 @@ const allLinked = () => Object.fromEntries(LINK_KEYS.map((k) => [k, true]));
 function newPlan(name = '내 노후 계획') {
   return {
     id: `p${Date.now().toString(36)}`, name, mode: 'retire', startedAt: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
-    age: 45, retireAge: 60, endAge: 90, inflation: 2.5,
+    birthYear: thisYear() - 45, age: 45, retireAge: 60, endAge: 90, inflation: 2.5,
     initial: 100000000, monthly: 1500000, monthlyGrowth: 0, saveUntilAge: null,
     accSegs: [{ from: 1, to: null, rate: 5 }],
     decSegs: [{ from: 1, to: null, rate: 4 }],
     expenseToday: 3500000,
-    pensions: [{ kind: 'national', monthly: 1200000, startAge: 65, indexed: true, years: null }],
+    pensions: [{ kind: 'national', monthly: 1200000, startYear: defaultPensionYear('national', 45, 60).year, yearAuto: true, indexed: true, years: null }],
     events: [], legacy: 0, link: allLinked(),
     track: { owner: 'all' }, actuals: [], example: true,
   };
@@ -38,10 +38,17 @@ function migrate(p) {
   if (p.mode === 'goal') { p.retireAge = (+p.age || 45) + Math.max(1, Math.round(+p.goalYears || 20)); if (p.endAge <= p.retireAge) p.endAge = p.retireAge + 25; p.mode = 'retire'; }
   if (!p.link) p.link = p.example ? allLinked() : {};
   delete p.scale; delete p.calc;
+  // 지금 나이 대신 태어난 해를 넣는다(2026-11-22). 나이는 올해 − 태어난 해(해가 바뀌면 저절로 한 살 더)
+  if (!p.birthYear) p.birthYear = thisYear() - (+p.age || 45);
+  p.age = thisYear() - +p.birthYear;
+  // 연금 시작: 나이 → 연도(연금공단 조회 결과가 연도라서). 예전 값은 같은 해로 옮김
+  for (const x of p.pensions || []) if (!x.startYear) { x.startYear = thisYear() - (+p.age || 0) + (+x.startAge || 65); x.yearAuto = x.startYear === defaultPensionYear(x.kind, p.age, p.retireAge).year; delete x.startAge; }
   return p;
 }
 
 let P = null; // {active, list}
+let detailOpen = false; // '세부 항목 조정' 펼침(기본 접힘)
+let spendMode = 'plan', spendAll = false; // 해마다 쓸 돈 표: 계획한 생활비 | 최대로 쓰면, 10년 넘게 펼침
 let root = null, plan = null, res = null, G = null, selSeg = { phase: 'acc', i: 0 }, altPreview = null, lastStamp = null;
 
 export function initPlan(container) {
@@ -65,6 +72,7 @@ export function initPlan(container) {
   window.addEventListener('tabshown', (e) => {
     if (e.detail !== 'plan' || !root.isConnected) return;
     if (consumeUseGoal(true)) return;
+    const fresh = store('ss.plans'); if (fresh?.list?.length) { P = fresh; P.list.forEach(migrate); }
     plan = P.list[P.active];
     if (syncFromGoal(plan)) { store('ss.plans', P); render(); } else renderGoalStrip();
   });
@@ -103,6 +111,15 @@ const goalVal = (k) => (!G ? null : k === 'retireAge' ? (G.months > 0 ? +plan.ag
 const curVal = (k) => (k === 'rate' ? (plan.accSegs.length === 1 ? +plan.accSegs[0].rate : null) : +plan[k]);
 
 /** 리포트 탭용: 지금 고른 노후 계획을 목표 값에 맞춰 계산한 묶음(노후 탭을 안 열었어도 동작) */
+/** 다른 탭(리포트)에서 지금 계획을 고칠 때: 저장소의 계획을 고치고, 노후 탭이 열려 있었다면 그 값도 맞춤 */
+export function updateActivePlan(fn) {
+  const PP = store('ss.plans');
+  if (!PP?.list?.length) return;
+  const p = migrate(PP.list[PP.active || 0]);
+  fn(p);
+  store('ss.plans', PP);
+  if (P) { P = PP; P.list.forEach(migrate); plan = P.list[P.active]; }
+}
 export function reportData() {
   const PP = store('ss.plans');
   if (!PP?.list?.length) return null;
@@ -117,7 +134,7 @@ export function reportData() {
 // ------------------------------------------------------------------ 계획 기록(계획마다 최근 5회): 값을 바꾸고 3초 쉬면 한 번 남김
 const MAX_PH = 5;
 let phTimer = null;
-const INPUT_KEYS = ['age', 'retireAge', 'endAge', 'inflation', 'initial', 'monthly', 'monthlyGrowth', 'saveUntilAge', 'accSegs', 'decSegs', 'expenseToday', 'pensions', 'events', 'legacy', 'link'];
+const INPUT_KEYS = ['birthYear', 'age', 'retireAge', 'endAge', 'inflation', 'initial', 'monthly', 'monthlyGrowth', 'saveUntilAge', 'accSegs', 'decSegs', 'expenseToday', 'pensions', 'events', 'legacy', 'link'];
 function snapOf(p) { const o = {}; INPUT_KEYS.forEach((k) => { o[k] = structuredClone(p[k]); }); return o; }
 function phAll() { return store('ss.planHistory') || {}; }
 function scheduleHistory() {
@@ -156,7 +173,7 @@ function render() {
   plan = P.list[P.active];
   syncFromGoal(plan);
   root.innerHTML = `
-    <div class="view-intro"><h1>풍족한 노후를 위해</h1><p>목표 탭에서 정한 값이 기본으로 들어가 있어요. <b>1~4</b> 칸을 직접 고치면 바로 아래 그래프가 바뀌고, 그 아래 카드에서 목돈·구간 수익률·매달 쓸 돈·실제 기록을 더 넣어 볼 수 있어요.</p></div>
+    <div class="view-intro"><h1>풍족한 노후를 위해</h1><p>목표 탭에서 정한 값이 기본으로 들어가 있어요. <b>1~4</b> 칸을 고치면 바로 아래 결과가 바뀌어요. 목돈·구간 수익률 같은 자세한 조건은 ‘세부 항목 조정’을 펴서 넣으세요.</p></div>
     <div class="plan-top">
       <div class="chips scroll" id="planTabs">${P.list.map((p, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === P.active}">${esc(p.name)}</button>`).join('')}<button class="chip" type="button" id="newPlan">+ 새 계획</button></div>
       <div class="row"><button class="btn small ghost" type="button" id="renPlan">이름 바꾸기</button>${P.list.length > 1 ? '<button class="btn small ghost" type="button" id="delPlan">삭제</button>' : ''}</div>
@@ -165,8 +182,10 @@ function render() {
     ${plan.example ? `<div class="stale-bar" style="border-radius:12px;margin-bottom:12px">예시 값이에요. 내 나이와 생활비로 바꿔 보세요. <button class="btn small" type="button" id="clearEx">알겠어요</button></div>` : ''}
     <div class="goal-strip" id="goalStrip"></div>
     <section class="surface rp-input" id="planInput" aria-label="노후 계획 숫자"></section>
+    <details class="rp-detail surface" id="planDetail" ${detailOpen ? 'open' : ''}><summary><span class="rp-detail-t">세부 항목 조정</span><span class="cap">목돈 들어오고 나가기 · 구간 수익률 · 적립 늘리기·멈추기 · 남길 돈 · 꺼내 쓰는 비율 · 해마다 자산</span></summary><div class="rp-grid" id="planMore"></div></details>
     <section class="surface rp-result" id="planResult" aria-label="결과"></section>
-    <div class="rp-grid" id="planMore"></div>`;
+    <section class="surface rp-spend" id="planSpend" aria-label="은퇴 뒤 해마다 매달 쓸 돈"></section>`;
+  $('#planDetail', root).addEventListener('toggle', (e) => { detailOpen = e.target.open; });
   $$('#planTabs [data-i]', root).forEach((b) => { b.onclick = () => { P.active = +b.dataset.i; save(); render(); }; });
   $('#newPlan', root).onclick = () => {
     const s = sheet(`<h3>새 노후 계획</h3><div class="stack"><label class="field">이름<input class="input" id="np_name" value="새 계획 ${P.list.length + 1}"></label><label class="toggle"><input type="checkbox" id="np_copy" checked> 지금 계획의 나이·생활비·연금 가져오기</label><p class="cap">목표 탭 값(은퇴 나이·목돈·매달·수익률·물가)은 새 계획에도 기본으로 들어가요.</p></div><div class="actions"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>만들기</button></div>`);
@@ -174,7 +193,7 @@ function render() {
     $('[data-ok]', s.root).onclick = () => {
       const n = newPlan($('#np_name', s.root).value || '새 계획');
       n.example = false;
-      if ($('#np_copy', s.root).checked) Object.assign(n, { age: plan.age, endAge: plan.endAge, expenseToday: plan.expenseToday, pensions: structuredClone(plan.pensions), decSegs: structuredClone(plan.decSegs) });
+      if ($('#np_copy', s.root).checked) Object.assign(n, { birthYear: plan.birthYear, age: plan.age, endAge: plan.endAge, expenseToday: plan.expenseToday, pensions: structuredClone(plan.pensions), decSegs: structuredClone(plan.decSegs) });
       P.list.push(n); P.active = P.list.length - 1; save(); render(); s.close();
     };
   };
@@ -228,9 +247,9 @@ function renderInput() {
     <div class="rp-head"><h2>내 노후 계획 숫자</h2><span class="cap">칸을 눌러 바로 고치세요 · <i class="link-tag">목표</i>는 목표 탭에서 온 값</span></div>
     <div class="rp-groups">
       <fieldset class="rp-group ages"><legend><span class="n">1</span>나이</legend>
-        ${F('age', '지금 나이', p.age, '세')}
-        ${F('retireAge', '은퇴 나이', p.retireAge, '세', { link: 'retireAge', hint: `${Math.max(0, p.retireAge - p.age)}년 모으기` })}
-        ${F('endAge', '기대 수명', p.endAge, '세', { hint: `${Math.max(0, p.endAge - p.retireAge)}년 쓰기` })}
+        ${F('birthYear', '태어난 해', p.birthYear, '년', { hint: ageHint('birthYear'), attrs: 'inputmode="numeric" maxlength="4"' })}
+        ${F('retireAge', '은퇴 나이', p.retireAge, '세', { link: 'retireAge', hint: ageHint('retireAge') })}
+        ${F('endAge', '기대 수명', p.endAge, '세', { hint: ageHint('endAge') })}
       </fieldset>
       <fieldset class="rp-group"><legend><span class="n">2</span>은퇴 전 — 모으기</legend>
         ${F('initial', '지금 모은 돈', won(p.initial), '원', { link: 'initial', extra: '<button class="linkbtn rp-assets" type="button" id="fromAssets">내 자산에서</button>' })}
@@ -245,37 +264,59 @@ function renderInput() {
       <fieldset class="rp-group rp-pens"><legend><span class="n">4</span>연금 <span class="when-tag now">오늘 돈</span></legend>
         <div class="rp-penlist">${p.pensions.map((x, i) => `<div class="rp-pen">
           <div class="rp-pen-top"><select class="input" data-pen="${i}" data-f="kind" aria-label="연금 종류">${PENSION_KINDS.map(([k, l]) => `<option value="${k}" ${x.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="linkbtn" type="button" data-penmore="${i}">자세히</button><button class="x-btn" type="button" data-rmpen="${i}" aria-label="이 연금 빼기">×</button></div>
-          <div class="rp-pen-row"><div class="input-unit"><input class="input num" data-pen="${i}" data-f="monthly" data-money="KRW" inputmode="numeric" value="${won(x.monthly)}" aria-label="월액"><span>원</span></div><div class="input-unit"><input class="input num" data-pen="${i}" data-f="startAge" inputmode="numeric" value="${x.startAge}" aria-label="받기 시작 나이"><span>세부터</span></div></div>
+          <div class="rp-pen-row"><div class="input-unit"><input class="input num" data-pen="${i}" data-f="monthly" data-money="KRW" inputmode="numeric" value="${won(x.monthly)}" aria-label="월액"><span>원</span></div><div class="input-unit"><input class="input num" data-pen="${i}" data-f="startYear" inputmode="numeric" value="${x.startYear}" aria-label="받기 시작하는 해"><span>년부터</span></div></div>
+          <span class="kr-hint rp-pen-hint">${penHint(x, i)}</span>
         </div>`).join('') || '<p class="cap" style="margin:0">연금이 없으면 비워 두세요.</p>'}</div>
         <button class="btn small" type="button" id="addPen">+ 연금 추가</button>
       </fieldset>
     </div>
-    <details class="rp-more"${p.monthlyGrowth || p.saveUntilAge || p.legacy ? ' open' : ''}><summary>더 넣기 — 적립액 매년 늘리기 · 적립 일찍 멈추기 · 남길 돈</summary>
-      <div class="rp-more-grid">
-        ${F('monthlyGrowth', '적립액 매년 증가', p.monthlyGrowth, '%')}
-        ${F('saveUntilAge', '적립 멈추는 나이', p.saveUntilAge ?? '', '세', { attrs: 'placeholder="은퇴 때"' })}
-        ${F('legacy', '기대 수명 때 남길 돈', won(p.legacy), '원')}
-      </div></details>`;
+`;
   moneyHints(box);
-  const parse = (v) => +String(v).replace(/[^\d.\-]/g, '');
+  wireFields(box);
+  $$('[data-pen]', box).forEach((x) => x.addEventListener(x.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const pe = plan.pensions[+x.dataset.pen]; const f = x.dataset.f;
+    if (f === 'kind') { pe.kind = x.value; if (pe.yearAuto) pe.startYear = defaultPensionYear(pe.kind, plan.age, plan.retireAge).year; changed(true); return; }
+    pe[f] = x.value === '' ? null : parse(x.value);
+    if (f === 'startYear') { pe.yearAuto = false; const h = x.closest('.rp-pen')?.querySelector('.rp-pen-hint'); if (h) { h.innerHTML = penHint(pe, +x.dataset.pen); wirePenLaw(box); } }
+    if (f === 'monthly' && x.value.trim()) x.value = won(parse(x.value));
+    changed();
+  }));
+  wirePenLaw(box);
+  $$('[data-rmpen]', box).forEach((x) => { x.onclick = () => { plan.pensions.splice(+x.dataset.rmpen, 1); changed(true); }; });
+  $$('[data-penmore]', box).forEach((x) => { x.onclick = () => editPension(+x.dataset.penmore); });
+  $('#addPen', box).onclick = () => { plan.pensions.push({ kind: 'national', monthly: 1000000, startYear: defaultPensionYear('national', plan.age, plan.retireAge).year, yearAuto: true, indexed: true, years: null }); changed(true); };
+  $('#fromAssets', box).onclick = () => requestAssetsTotal((total, label) => { if (!total) { toast('내 자산 탭에 등록된 자산이 없어요.'); return; } plan.initial = Math.round(total); unlink('initial'); changed(true); toast(`${label} ${fmtKRW(total)}을 불러왔어요.`); });
+  $$('[data-goto]', box).forEach((b) => { b.onclick = () => { const d = $('#planDetail', root); if (d && !d.open) { d.open = true; detailOpen = true; } $(`#${b.dataset.goto}`, root)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+  wireRelink(box);
+}
+const parse = (v) => +String(v).replace(/[^\d.\-]/g, '');
+/** 연금 칸 아래: 몇 살인지 + 현행법 기본 연도(다르면 되돌리기 단추) */
+function penHint(x, i) {
+  const d = defaultPensionYear(x.kind, plan.age, plan.retireAge);
+  const ageAt = +plan.age + (+x.startYear - thisYear());
+  return `${ageAt}세부터 · 현행법 ${esc(d.why)}(${d.year}년)${+x.startYear !== d.year ? ` <button class="linkbtn" type="button" data-penlaw="${i}">${d.year}년으로</button>` : ''}`;
+}
+function wirePenLaw(box) {
+  $$('[data-penlaw]', box).forEach((b) => { b.onclick = () => { const pe = plan.pensions[+b.dataset.penlaw]; pe.startYear = defaultPensionYear(pe.kind, plan.age, plan.retireAge).year; pe.yearAuto = true; changed(true); }; });
+}
+/** 숫자 칸 공통 처리(입력 칸과 세부 항목 칸이 같이 씀) */
+function wireFields(box) {
   $$('[data-k]', box).forEach((x) => x.addEventListener('input', () => {
-    const k = x.dataset.k, v = x.value.trim();
+    let k = x.dataset.k; const v = x.value.trim();
     const val = v === '' ? (k === 'saveUntilAge' ? null : 0) : parse(v);
-    if (k === 'accRate') { plan.accSegs[0].rate = val; unlink('rate'); }
+    if (k === 'birthYear') { // 네 자리를 다 넣었을 때만 반영(입력 중 '19'를 나이 2007세로 계산하지 않게)
+      if (!(val >= 1900 && val <= thisYear())) return;
+      plan.birthYear = val; plan.age = thisYear() - val; k = 'age';
+    } else if (k === 'accRate') { plan.accSegs[0].rate = val; unlink('rate'); }
     else if (k === 'decRate') plan.decSegs[0].rate = val;
     else { plan[k] = val; if (LINK_KEYS.includes(k)) unlink(k); }
     if (MONEY_KEYS.has(k) && v) x.value = won(parse(v));
     if (k === 'age' && syncFromGoal(plan)) refreshValues();
+    // 나이·은퇴 나이가 바뀌면, 직접 고치지 않은 연금 시작 연도는 현행법 값으로 다시
+    if (k === 'age' || k === 'retireAge') { let ch = false; for (const pe of plan.pensions) if (pe.yearAuto) { const y = defaultPensionYear(pe.kind, plan.age, plan.retireAge).year; if (y !== pe.startYear) { pe.startYear = y; ch = true; } } if (ch) { $$('[data-f="startYear"]', root).forEach((el) => { const pe = plan.pensions[+el.dataset.pen]; if (pe && document.activeElement !== el) el.value = pe.startYear; }); } $$('.rp-pen-hint', root).forEach((h, i) => { if (plan.pensions[i]) h.innerHTML = penHint(plan.pensions[i], i); }); wirePenLaw($('#planInput', root)); }
     refreshHints();
     changed();
   }));
-  $$('[data-pen]', box).forEach((x) => x.addEventListener(x.tagName === 'SELECT' ? 'change' : 'input', () => { const pe = plan.pensions[+x.dataset.pen]; const f = x.dataset.f; pe[f] = f === 'kind' ? x.value : x.value === '' ? null : parse(x.value); if (f === 'monthly' && x.value.trim()) x.value = won(parse(x.value)); changed(); }));
-  $$('[data-rmpen]', box).forEach((x) => { x.onclick = () => { plan.pensions.splice(+x.dataset.rmpen, 1); changed(true); }; });
-  $$('[data-penmore]', box).forEach((x) => { x.onclick = () => editPension(+x.dataset.penmore); });
-  $('#addPen', box).onclick = () => { plan.pensions.push({ kind: 'national', monthly: 1000000, startAge: 65, indexed: true, years: null }); changed(true); };
-  $('#fromAssets', box).onclick = () => requestAssetsTotal((total, label) => { if (!total) { toast('내 자산 탭에 등록된 자산이 없어요.'); return; } plan.initial = Math.round(total); unlink('initial'); changed(true); toast(`${label} ${fmtKRW(total)}을 불러왔어요.`); });
-  $$('[data-goto]', box).forEach((b) => { b.onclick = () => $(`#${b.dataset.goto}`, root)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-  wireRelink(box);
 }
 function wireRelink(box) {
   $$('[data-relink]', box).forEach((b) => { b.onclick = (e) => { e.preventDefault(); const k = b.dataset.relink; plan.link = { ...plan.link, [k]: true }; syncFromGoal(plan); save(); renderInput(); renderGoalStrip(); compute(); }; });
@@ -292,9 +333,16 @@ function refreshValues() { // 연결 칸이 바뀌었을 때 값만 다시 씀(�
   if (plan.accSegs.length === 1) set('accRate', plan.accSegs[0].rate);
   moneyHints($('#planInput', root));
 }
+/** 나이 칸 아래 글: 실제 연도와 기간 */
+function ageHint(k) {
+  const Y = thisYear(), p = plan;
+  if (k === 'birthYear') return `올해 ${p.age}세`;
+  if (k === 'retireAge') return `${Y + (p.retireAge - p.age)}년 · ${Math.max(0, p.retireAge - p.age)}년 모으기`;
+  return `${Y + (p.endAge - p.age)}년까지 · ${Math.max(0, p.endAge - p.retireAge)}년 쓰기`;
+}
 function refreshHints() {
-  const h = (k, t) => { const x = $(`[data-k="${k}"]`, root)?.closest('.rp-f')?.querySelector('.kr-hint'); if (x) x.textContent = t; };
-  h('retireAge', `${Math.max(0, plan.retireAge - plan.age)}년 모으기`); h('endAge', `${Math.max(0, plan.endAge - plan.retireAge)}년 쓰기`);
+  const h = (k) => { const x = $(`[data-k="${k}"]`, root)?.closest('.rp-f')?.querySelector('.kr-hint'); if (x) x.textContent = ageHint(k); };
+  h('birthYear'); h('retireAge'); h('endAge');
 }
 function editPension(i) {
   const x = plan.pensions[i];
@@ -312,6 +360,7 @@ const changed = debounce((rerenderInput = false) => { plan.example = false; save
 function compute() {
   try { res = computePlan(plan); } catch (e) { console.error(e); $('#planResult', root).innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   renderResult();
+  renderSpend();
   renderMore();
 }
 const disc = (m) => Math.pow(1 + res.infl, m / 12);
@@ -347,7 +396,7 @@ function renderResult() {
       </div>
       <button class="btn small" type="button" id="toFinder">이 계획에 필요한 연 ${fmtPct(needRate())} → 투자 규칙 찾기</button>
     </div>
-    <div class="chart-tools rp-chart-tools"><div class="legend" id="planLegend"></div><span class="cap">모든 금액은 그해 통장 숫자 <button class="help" type="button" id="moneyHelp" aria-label="그해 통장 숫자와 오늘 돈 설명">?</button></span></div>
+    <div class="chart-tools rp-chart-tools"><div class="legend" id="planLegend"></div><span class="cap">모든 금액은 그해 통장 숫자 <button class="help" type="button" id="moneyHelp" aria-label="그해 통장 숫자와 오늘 돈 설명">?</button>${actualPoints().length ? ' · <a class="linkbtn" href="#report">점(실제)이 계획대로인지는 리포트에서</a>' : ''}</span></div>
     <div class="readout" id="planReadout"></div>
     <div class="chart-box"><div class="chart" id="planChart" role="img" aria-label="나이별 자산"></div></div>
     <div class="kpis rp-kpis">${kpis.map(([lb, v, c, tone]) => `<div class="kpi"><div class="lb">${esc(lb)}</div><div class="v${tone ? ` t-${tone}` : ''}">${v}</div><div class="cmp">${esc(c)}</div></div>`).join('')}</div>
@@ -444,19 +493,66 @@ function card(id, title, why, body, wide = false) {
 }
 function renderMore() {
   const box = $('#planMore', root);
-  box.innerHTML = [
-    card('lifeCard', '목돈은 언제 들어오고 나가나요?', '자녀 등록금·집·퇴직금처럼 한 번에 오가는 돈을 나이에 꽂아 두면 위 그래프에 반영돼요. 핀을 누르면 고쳐요.', lifeBar()),
-    card('segCard', '수익률을 구간마다 다르게 잡을까요?', '은퇴가 가까울수록 안전하게 굴린다면 구간마다 수익률을 다르게 넣으세요. 경계를 끌거나 숫자를 고쳐요.', '<div id="segEditor"></div>'),
-    card('incomeCard', `${plan.retireAge}세 자산으로 한 달에 얼마 쓸 수 있나요?`, '모인 돈에서 해마다 몇 %씩 꺼내 쓰면 매달 얼마가 되는지, 거꾸로 원하는 생활비엔 얼마가 필요한지 봐요.', '<div id="incomeBox" class="rp-income"></div>', true),
-    `<section class="rp-card wide rp-track" id="trackCard"><div id="trackBox"></div></section>`,
-    `<section class="rp-card wide rp-years" id="yearsCard"><header><h3>몇 살에 얼마가 있을까?</h3><p class="cap">해마다 내 자산을 ‘오늘 돈’과 ‘그해 통장 숫자’ 두 가지로 보여 줘요. 왜 둘이 다른지는 아래 그림을 보세요.</p></header>
-      <div id="moneyExplain"></div><details class="more"><summary>해마다 표 펼치기</summary><div id="yearTbl"></div></details></section>`,
-  ].join('');
+  if (!box) return;
+  if (!$('#lifeCard', box)) {
+    box.innerHTML = [
+      card('lifeCard', '목돈은 언제 들어오고 나가나요?', '자녀 등록금·집·퇴직금처럼 한 번에 오가는 돈을 나이에 꽂아 두면 결과에 반영돼요. 핀을 누르면 고쳐요.', '<div id="lifeBody"></div>'),
+      card('segCard', '수익률을 구간마다 다르게 잡을까요?', '은퇴가 가까울수록 안전하게 굴린다면 구간마다 수익률을 다르게 넣으세요. 경계를 끌거나 숫자를 고쳐요.', '<div id="segEditor"></div>'),
+      card('extraCard', '적립을 늘리거나 일찍 멈출까요?', '월급이 오르면 적립액도 해마다 늘리고, 은퇴 전에 적립을 멈출 수도 있어요. 기대 수명 때 남겨 줄 돈도 여기서 넣어요.', `<div class="rp-more-grid">
+        ${F('monthlyGrowth', '적립액 매년 증가', plan.monthlyGrowth, '%')}
+        ${F('saveUntilAge', '적립 멈추는 나이', plan.saveUntilAge ?? '', '세', { attrs: 'placeholder="은퇴 때"' })}
+        ${F('legacy', '기대 수명 때 남길 돈', won(plan.legacy), '원')}</div>`, true),
+      card('incomeCard', '<span data-ra></span>세 자산을 ‘해마다 몇 %’씩 꺼내 쓰면?', '생활비를 정하지 않고 모인 돈의 일정 비율을 꺼내 쓰는 방식이에요. 거꾸로 원하는 생활비엔 얼마가 필요한지도 봐요.', '<div id="incomeBox" class="rp-income"></div>', true),
+      `<section class="rp-card wide rp-years" id="yearsCard"><header><h3>몇 살에 얼마가 있을까?</h3><p class="cap">해마다 내 자산을 ‘오늘 돈’과 ‘그해 통장 숫자’ 두 가지로 보여 줘요. 왜 둘이 다른지는 아래 그림을 보세요.</p></header>
+        <div id="moneyExplain"></div><details class="more"><summary>해마다 표 펼치기</summary><div id="yearTbl"></div></details></section>`,
+    ].join('');
+    const ex = $('#extraCard', box); moneyHints(ex); wireFields(ex);
+  }
+  $$('[data-ra]', box).forEach((x) => { x.textContent = plan.retireAge; });
+  $('#lifeBody', box).innerHTML = lifeBar();
   wireLifeBar(box);
   renderSegEditor();
   renderIncome();
-  renderTrack();
   renderYearTable();
+}
+
+/** 은퇴 뒤 해마다(실제 연도) 매달 쓸 돈 — 결과 바로 아래 늘 보이는 표 */
+function renderSpend() {
+  const box = $('#planSpend', root);
+  if (!box) return;
+  const p = plan, infl = +p.inflation || 0;
+  const se = res.alts.find((a) => a.id === 'expense');
+  const maxExp = se ? Math.floor(se.value / 1e4) * 1e4 : null;
+  const useMax = spendMode === 'max' && maxExp != null;
+  const st = useMax ? { ...p, expenseToday: maxExp } : p;
+  const r = useMax ? computePlan({ ...st, _noAlt: true }) : res;
+  const rows = yearlySpend(st, r);
+  if (!rows.length) { box.innerHTML = ''; return; }
+  const hasEv = rows.some((x) => x.event);
+  const W = isMobile() ? fmtKRWShort : fmtKRW; // 휴대폰은 '689만'처럼 짧게
+  const depl = rows.find((x) => x.depleted);
+  const pensT = (p.pensions || []).reduce((t, x) => t + (+x.monthly || 0), 0);
+  const SHOW = 10, show = spendAll ? rows : rows.slice(0, SHOW);
+  const last = rows[rows.length - 1];
+  const pStart = rows.find((x) => x.pensionStart);
+  const afterDepl = !depl ? '' : !pensT ? '쓸 돈이 없어요' : pStart && pStart.year > depl.year ? `${pStart.year}년부터 들어오는 연금(월 ${esc(fmtKRWShort(pStart.pension))})만으로 살아야 해요` : `연금(그해 월 ${esc(fmtKRWShort(depl.pension))})만으로 살아야 해요`;
+  const sum = depl
+    ? `이대로 쓰면 <b class="t-bad">${depl.year}년(${depl.age}세)</b>에 자산이 바닥나요. 그 뒤로는 ${afterDepl}.`
+    : `${p.endAge}세(${last.year + 1}년)까지 이렇게 쓰고도 <b class="t-good">${esc(fmtKRW(last.endBalance))}</b>이 남아요${useMax && +p.legacy ? '(남길 돈)' : ''}.`;
+  box.innerHTML = `<div class="rp-spend-head"><div><h2>${p.retireAge}세 자산 ${esc(fmtKRWShort(r.lp.fvAtRetire))}으로 해마다 매달 얼마를 쓰나요?</h2>
+      <p class="cap">생활비는 물가 연 ${infl}%만큼 해마다 늘려 잡아요. 표의 금액은 모두 그해 통장 숫자이고, 오늘 돈으로는 늘 월 ${esc(fmtKRW(st.expenseToday))}어치예요.</p></div>
+      ${maxExp != null ? `<div class="seg rp-spend-mode" role="group" aria-label="생활비 기준"><button type="button" data-sm="plan" aria-pressed="${!useMax}">계획한 생활비 <small>월 ${esc(fmtKRWShort(+p.expenseToday))}</small></button><button type="button" data-sm="max" aria-pressed="${useMax}">최대로 쓰면 <small>월 ${esc(fmtKRWShort(maxExp))}</small></button></div>` : ''}</div>
+    <p class="rp-spend-sum">${sum}${useMax ? ` <span class="cap">‘최대로 쓰면’은 ${p.endAge}세에 ${+p.legacy ? `남길 돈 ${esc(fmtKRWShort(+p.legacy))}만 남기고` : '자산을 딱 다 쓰는'} 생활비예요(오늘 돈).</span>` : ''}</p>
+    <div class="tbl-wrap rp-spend-tbl"><table class="tbl"><thead><tr><th>연도</th><th class="num">한 달 생활비</th><th class="num">연금</th><th class="num">자산에서<br class="m-br"> 꺼냄</th>${hasEv ? '<th class="num">목돈</th>' : ''}<th class="num">그해 말<br class="m-br"> 자산</th></tr></thead><tbody>
+      ${show.map((x) => `<tr${x === depl ? ' class="bad-row"' : x.pensionStart ? ' class="hl-row"' : ''}><td><b>${x.year}</b> <span class="cap">${x.age}세${x.n === 0 ? ' · 은퇴' : ''}${x.pensionStart ? ' · 연금 시작' : ''}</span></td>
+        <td class="num">${W(x.expense)}</td><td class="num">${x.pension ? W(x.pension) : '<span class="faint">–</span>'}</td>
+        <td class="num">${x.depleted ? `<span class="t-bad">${x.fromAssets ? W(x.fromAssets) : '바닥'}</span>${x.short ? `<span class="sub t-bad">모자람 ${fmtKRWShort(x.short)}</span>` : ''}` : W(x.fromAssets)}</td>
+        ${hasEv ? `<td class="num">${x.event ? `<span class="t-${x.event > 0 ? 'bad' : 'good'}">${x.event > 0 ? '−' : '+'}${fmtKRWShort(Math.abs(x.event))}</span>` : '<span class="faint">–</span>'}</td>` : ''}
+        <td class="num">${W(x.endBalance)}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${rows.length > SHOW ? `<button class="btn small ghost rp-spend-more" type="button" id="spendAll">${spendAll ? '처음 10년만 보기' : `${p.endAge}세까지 ${rows.length}년 모두 보기`}</button>` : ''}`;
+  $$('[data-sm]', box).forEach((b) => { b.onclick = () => { spendMode = b.dataset.sm; renderSpend(); }; });
+  $('#spendAll', box)?.addEventListener('click', () => { spendAll = !spendAll; renderSpend(); });
 }
 
 /** 나이 띠: 모으는 기간 | 쓰는 기간 + 목돈 핀, 아래 큰 버튼 두 개 */
@@ -586,7 +682,7 @@ function renderIncome() {
 }
 
 // ------------------------------------------------------------------ 목표 vs 실제
-function actualPoints(p = plan) {
+export function actualPoints(p = plan) {
   const plan = p; // 아래 줄은 그대로(이 계획 기준)
   const start = new Date(plan.startedAt);
   const toM = (d) => { const t = new Date(d); return (t.getFullYear() - start.getFullYear()) * 12 + (t.getMonth() - start.getMonth()) + (t.getDate() - start.getDate()) / 30; };
@@ -595,7 +691,7 @@ function actualPoints(p = plan) {
   return [...snaps, ...manual].map((a) => ({ ...a, m: toM(a.date) })).filter((a) => a.m >= -0.5).sort((a, b) => a.m - b.m);
 }
 /** 계획대로 가고 있나: 금액·속도·최근 흐름으로 판정하고 도장을 찍음 */
-function trackVerdict(pts, path, p = plan, r = res) {
+export function trackVerdict(pts, path, p = plan, r = res) {
   const plan = p;
   const tone = (r) => (r >= 0.98 ? 'good' : r >= 0.9 ? 'caution' : 'bad');
   if (!pts.length) return { main: { cls: 'muted', text: '아직 기록 없음' }, cap: '내 자산 탭에 자산을 넣거나 ‘+ 실제 금액 기록’으로 넣으면, 계획대로 가고 있는지 판정해 드려요.', items: [] };
@@ -621,39 +717,6 @@ function trackVerdict(pts, path, p = plan, r = res) {
   } else items.push({ lb: '최근 흐름', cls: 'muted', text: '한 번 더 기록하면', desc: '두 번째 기록부터 늘었는지 줄었는지 보여요' });
   return { main, cap, items, behind: rate < 0.98, lastP, planned, rate, first };
 }
-let lastTrackStamp = null;
-function renderTrack() {
-  const box = $('#trackBox', root);
-  const pts = actualPoints();
-  const path = res.lp.path;
-  const owners = [...new Set((store('ss.holdings')?.accounts || []).map((a) => a.owner).filter(Boolean))];
-  const V = trackVerdict(pts, path);
-  const slam = V.main.text !== lastTrackStamp; lastTrackStamp = V.main.text;
-  let body = `<div class="track-verdict">
-      <div class="tv-main"><span class="stamp ${V.main.cls}${slam ? ' slam' : ''}">${esc(V.main.text)}</span><p>${esc(V.cap)}</p>${V.behind ? `<button class="btn small" type="button" id="rebase">지금 자산 ${esc(fmtKRWShort(V.lastP.v))}에서 계획 다시 세우기</button>` : ''}</div>
-      ${V.items.length ? `<ul class="tv-items">${V.items.map((x) => `<li><span class="tv-lb">${esc(x.lb)}</span><span class="stamp sm ${x.cls}">${esc(x.text)}</span><span class="cap">${esc(x.desc)}</span></li>`).join('')}</ul>` : ''}
-    </div>`;
-  if (pts.length) {
-    const { lastP, planned, rate, first } = V;
-    const yrs = (lastP.m - first.m) / 12;
-    const cagr = yrs > 0.25 ? Math.pow(lastP.v / first.v, 1 / yrs) - 1 : null;
-    body += `<div class="facts rp-facts"><div class="fact"><div class="lb">지금 실제 자산</div><div class="v">${fmtKRW(lastP.v)}</div><div class="cap">${lastP.date} 기록</div></div>
-      <div class="fact"><div class="lb">계획대로라면 지금 있어야 할 돈</div><div class="v">${fmtKRW(planned)}</div><div class="cap">위 그래프의 선 위 값</div></div>
-      <div class="fact"><div class="lb">계획 대비 달성률</div><div class="v ${rate >= 0.98 ? 't-good' : rate >= 0.9 ? '' : 't-bad'}">${(rate * 100).toFixed(1)}%</div><div class="cap">${rate < 1 ? `${fmtKRW(planned - lastP.v)} 모자람` : `${fmtKRW(lastP.v - planned)} 앞섬`}</div></div>
-      <div class="fact"><div class="lb">실제로 불어난 속도(연)</div><div class="v">${cagr == null ? '–' : fmtPct(cagr)}</div><div class="cap">적립 포함 · ${first.date}부터</div></div></div>`;
-  }
-  box.innerHTML = `<div class="rp-track-head"><div><h3>계획대로 가고 있나요?</h3><p class="cap">내 자산 탭의 총액이나 직접 넣은 금액이 위 그래프에 점으로 찍히고, 계획대로라면 있어야 할 돈과 비교해요 · 계획 시작 ${plan.startedAt}</p></div><span class="spacer"></span>
-      ${owners.length ? `<select class="input" id="trOwner" style="width:auto;min-height:34px"><option value="all">가족 전체</option>${owners.map((o) => `<option ${plan.track?.owner === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ''}
-      <button class="btn small" type="button" id="addActual">+ 실제 금액 기록</button></div>${body}`;
-  $('#trOwner', box)?.addEventListener('change', (e) => { plan.track = { owner: e.target.value }; save(); compute(); });
-  $('#addActual', box).onclick = () => {
-    const s = sheet(`<h3>실제 자산 기록</h3><div class="stack"><label class="field">날짜<input class="input" type="date" id="ac_d" value="${new Date().toISOString().slice(0, 10)}"></label><label class="field">금액<div class="input-unit"><input class="input num" id="ac_v" inputmode="numeric" data-money="KRW"><span>원</span></div></label><label class="field">계획 시작일 바꾸기(선택)<input class="input" type="date" id="ac_s" value="${plan.startedAt}"></label></div><div class="actions"><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>기록</button></div>`);
-    $('[data-close]', s.root).onclick = s.close;
-    $('[data-ok]', s.root).onclick = () => { const v = +$('#ac_v', s.root).value.replace(/[^\d]/g, ''); if (v) plan.actuals.push({ date: $('#ac_d', s.root).value, value: v }); plan.startedAt = $('#ac_s', s.root).value || plan.startedAt; save(); s.close(); compute(); };
-  };
-  $('#rebase', box)?.addEventListener('click', () => { const lastP = V.lastP; plan.initial = Math.round(lastP.v); plan.link = { ...plan.link, initial: false }; plan.startedAt = lastP.date; save(); renderInput(); compute(); toast('지금 자산에서 다시 출발하도록 바꿨어요.'); });
-}
-
 /** 오늘 돈 vs 그해 통장 숫자 설명(그림 + 예) — 표·그래프 도움말에서 같이 씀 */
 function moneyExplainHtml(withBars = true) {
   const yrs = Math.max(1, plan.retireAge - plan.age), infl = +plan.inflation || 0;

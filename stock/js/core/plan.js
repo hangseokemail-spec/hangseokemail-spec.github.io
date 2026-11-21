@@ -194,6 +194,28 @@ export function lifePlan(acc, ret) {
   return out;
 }
 
+// ------------------------------------------------------------------ 연금 시작 연도(2026-11-22)
+// 연금은 '받기 시작하는 해'(연금공단 조회 결과)로 넣는다. 나이는 그 해 − 태어난 해(올해 − 지금 나이).
+export const thisYear = () => new Date().getFullYear();
+export function pensionStartAge(p, age) {
+  if (p.startYear) return +age + (+p.startYear - thisYear());
+  return +p.startAge;
+}
+/** 현행법 기본 시작 연도
+ * 국민연금(국민연금법 제61조): 1952년 이전 60세, 1953~56년생 61세, 1957~60년생 62세, 1961~64년생 63세, 1965~68년생 64세, 1969년 이후 65세
+ * 공무원·사학연금(1996년 이후 임용, 공무원연금법 부칙): 퇴직 연도 2016~21년 60세, 2022~23년 61세, 2024~26년 62세, 2027~29년 63세, 2030~32년 64세, 2033년 이후 65세
+ * 군인연금: 퇴직하면 바로 · 퇴직연금·IRP·개인연금: 55세 이후 은퇴하면서 */
+export function defaultPensionYear(kind, age, retireAge) {
+  const Y = thisYear(), birth = Y - (+age || 0), retireYear = Y + Math.max(0, (+retireAge || 0) - (+age || 0));
+  const npsAge = birth <= 1952 ? 60 : birth <= 1956 ? 61 : birth <= 1960 ? 62 : birth <= 1964 ? 63 : birth <= 1968 ? 64 : 65;
+  const civilAge = retireYear <= 2021 ? 60 : retireYear <= 2023 ? 61 : retireYear <= 2026 ? 62 : retireYear <= 2029 ? 63 : retireYear <= 2032 ? 64 : 65;
+  if (kind === 'national') return { year: birth + npsAge, age: npsAge, why: `국민연금 ${birth}년생 → ${npsAge}세` };
+  if (kind === 'civil' || kind === 'teacher') return { year: Math.max(birth + civilAge, retireYear), age: civilAge, why: `${kind === 'civil' ? '공무원' : '사학'}연금 ${retireYear}년 퇴직 → ${civilAge}세` };
+  if (kind === 'military') return { year: retireYear, age: +retireAge, why: '군인연금 퇴직하면 바로' };
+  if (kind === 'retire' || kind === 'personal') { const a = Math.max(55, +retireAge || 55); return { year: birth + a, age: a, why: '55세 이후, 은퇴하면서' }; }
+  return { year: birth + 65, age: 65, why: '65세로 가정' };
+}
+
 // ------------------------------------------------------------------ 화면용 묶음 계산
 const pct = (x) => (+x || 0) / 100;
 export function segsFromUi(list) {
@@ -213,7 +235,7 @@ export function computePlan(st) {
   const acc = { initial: +st.initial || 0, monthly: +st.monthly || 0, monthlyGrowth: pct(st.monthlyGrowth), segments: accSegs, compounding: 'effective', timing: 'end', lumps: lumpsAcc, inflation: infl, saveMonths };
   const ret = {
     currentAge: +st.age, retireAge: +st.retireAge, endAge: +st.endAge, monthlyExpenseToday: +st.expenseToday || 0, inflation: infl,
-    pensions: (st.pensions || []).map((p) => ({ monthly: +p.monthly || 0, basis: 'today', startAge: +p.startAge, endAge: p.years ? +p.startAge + +p.years : null, indexed: p.indexed !== false })),
+    pensions: (st.pensions || []).map((p) => { const sa = pensionStartAge(p, st.age); return { monthly: +p.monthly || 0, basis: 'today', startAge: sa, endAge: p.years ? sa + +p.years : null, indexed: p.indexed !== false }; }),
     events: (st.events || []).filter((e) => e.age >= st.retireAge).map((e) => ({ age: +e.age, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: +e.years || 1 })),
     retireSegments: decSegs, compounding: 'effective', withdrawTiming: 'begin', legacy: +st.legacy || 0,
   };
@@ -277,11 +299,38 @@ function solveSustainableExpense(st) {
   let lo = 0, hi = Math.max(1e6, (+st.expenseToday || 0) * 4);
   const ok = (x) => {
     const r = computePlan({ ...st, expenseToday: x, _noAlt: true });
-    return r.lp.depletionAge == null;
+    return r.lp.depletionAge == null && r.lp.endBalance >= (+st.legacy || 0) - 1;
   };
   if (!ok(lo)) return null;
   for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
   return lo;
+}
+
+/** 은퇴 뒤 해마다(실제 연도) 매달 쓰는 돈: 생활비·연금·자산에서 꺼내는 돈·목돈·그해 말 자산(모두 그해 통장 숫자)
+ * 생활비는 물가만큼 해마다 한 번 오르고(계단), 연금도 물가 연동이면 같이 오른다. 자산이 바닥난 뒤엔 연금만 남는다. */
+export function yearlySpend(st, r) {
+  const lp = r.lp, rows = lp.rows || [];
+  const Mr = Math.round((+st.retireAge - +st.age) * 12);
+  const Y0 = thisYear() + Math.round(+st.retireAge - +st.age);
+  const dk = lp.depletionMonthIndex ?? null;
+  const out = [];
+  let prevPen = 0;
+  for (let n = 0; n * 12 < rows.length; n++) {
+    const ys = rows.slice(n * 12, n * 12 + 12), L = ys.length;
+    const paid = dk == null ? L : Math.max(0, Math.min(L, dk - n * 12));
+    const expense = ys[0].expense, pension = ys.reduce((t, x) => t + x.pension, 0) / L;
+    const draw = ys.slice(0, paid).reduce((t, x) => t + Math.max(0, x.expense - x.pension), 0) / L;
+    const want = ys.reduce((t, x) => t + Math.max(0, x.expense - x.pension), 0) / L;
+    const event = ys.reduce((t, x) => t + x.event, 0);
+    const bi = Mr + Math.min(12 * (n + 1), rows.length);
+    out.push({
+      n, year: Y0 + n, age: +st.retireAge + n, expense, pension, fromAssets: draw, short: Math.max(0, want - draw),
+      spendable: pension + draw, event, endBalance: bi < lp.path.length ? lp.path[bi] : 0,
+      depleted: dk != null && n * 12 + L > dk, pensionStart: pension > 0 && prevPen === 0,
+    });
+    prevPen = pension;
+  }
+  return out;
 }
 
 /** 은퇴 자산에서 매년 x%를 꺼내 쓸 때 월 수입(그때 가치·오늘 가치) */

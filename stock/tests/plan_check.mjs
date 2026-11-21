@@ -1,0 +1,49 @@
+// 노후 계산 점검(2026-11-22): 연금 시작 연도(현행법), 해마다 매달 쓸 돈 표, 최대로 쓸 수 있는 생활비
+import { computePlan, defaultPensionYear, pensionStartAge, yearlySpend, thisYear } from '../js/core/plan.js';
+
+let ok = 0, bad = 0;
+const t = (name, cond, info = '') => { if (cond) ok++; else { bad++; console.log('실패', name, info); } };
+const Y = thisYear();
+
+// 국민연금: 출생연도 구간(국민연금법 제61조)
+for (const [birth, age] of [[1955, 61], [1958, 62], [1962, 63], [1966, 64], [1969, 65], [1981, 65], [1995, 65]]) {
+  const d = defaultPensionYear('national', Y - birth, 60);
+  t(`국민연금 ${birth}년생`, d.age === age && d.year === birth + age, JSON.stringify(d));
+}
+// 공무원연금: 퇴직 연도 구간(1996년 이후 임용)
+for (const [retireYear, age] of [[2026, 62], [2028, 63], [2031, 64], [2033, 65], [2040, 65]]) {
+  const birth = retireYear - 60, d = defaultPensionYear('civil', Y - birth, 60);
+  t(`공무원연금 ${retireYear}년 퇴직`, d.age === age, JSON.stringify(d));
+}
+t('연도 → 나이', pensionStartAge({ startYear: Y + 20 }, 45) === 65);
+t('예전 나이 값', pensionStartAge({ startAge: 63 }, 45) === 63);
+
+const st = { age: 45, retireAge: 58, endAge: 90, inflation: 2.5, initial: 6e8, monthly: 3e6, monthlyGrowth: 0, accSegs: [{ from: 1, to: null, rate: 6 }], decSegs: [{ from: 1, to: null, rate: 4 }], expenseToday: 5e6, pensions: [{ kind: 'national', monthly: 1.2e6, startYear: Y + 20, indexed: true }], events: [], legacy: 0 };
+const r = computePlan(st);
+const rows = yearlySpend(st, r);
+t('표 길이 = 쓰는 기간', rows.length === 32, rows.length);
+t('첫 해 = 은퇴 연도', rows[0].year === Y + 13 && rows[0].age === 58);
+t('첫 해 생활비 = 오늘 돈 × 물가^13년', Math.abs(rows[0].expense - 5e6 * 1.025 ** 13) < 1);
+t('해마다 물가만큼 오름', Math.abs(rows[5].expense / rows[4].expense - 1.025) < 1e-9);
+const ps = rows.find((x) => x.pensionStart);
+t('연금 시작 연도', ps && ps.year === Y + 20 && ps.age === 65, ps && ps.year);
+t('연금도 물가만큼', ps && Math.abs(ps.pension - 1.2e6 * 1.025 ** 20) < 1);
+t('꺼내 쓰는 돈 = 생활비 − 연금', Math.abs(ps.fromAssets - (ps.expense - ps.pension)) < 1);
+t('마지막 해 말 잔액 = 끝 잔액', Math.abs(rows.at(-1).endBalance - r.lp.endBalance) < 1);
+
+// 바닥나는 계획
+const st2 = { ...st, initial: 5e7, monthly: 7.4e5 };
+const r2 = computePlan(st2), rows2 = yearlySpend(st2, r2);
+const d2 = rows2.findIndex((x) => x.depleted);
+t('바닥난 해 표시', d2 >= 0 && r2.lp.depletionAge != null && rows2[d2].age === r2.lp.depletionAgeYears, `${d2} ${r2.lp.depletionAgeYears}`);
+t('바닥난 뒤 꺼낼 돈 0', rows2.slice(d2 + 1).every((x) => x.fromAssets === 0 && x.endBalance === 0));
+t('모자란 돈 표시', rows2.at(-1).short > 0);
+
+// 최대로 쓸 수 있는 생활비: 남길 돈을 지킴
+const st3 = { ...st, legacy: 1e8 };
+const se = computePlan(st3).alts.find((a) => a.id === 'expense');
+const r3 = computePlan({ ...st3, expenseToday: se.value, _noAlt: true });
+t('최대 생활비 → 남길 돈만 남음', r3.lp.depletionAge == null && Math.abs(r3.lp.endBalance - 1e8) < 1e6, r3.lp.endBalance);
+
+console.log(`plan: 통과 ${ok} / 실패 ${bad}`);
+if (bad) process.exit(1);
