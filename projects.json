@@ -13,7 +13,7 @@
     {
       "id": "science",
       "name": "과학",
-      "note": "생명과학·IT 매거진과 어린이 과학 신문, 매주 금요일 저녁."
+      "note": "금요일 저녁의 생명과학·IT 매거진과 어린이 과학 신문, 그리고 언제든 펼치는 생명정보 실습 매뉴얼."
     },
     {
       "id": "question",
@@ -253,6 +253,30 @@
       },
       "read": "https://hangseokemail-spec.github.io/nova/editions/{file} 의 cover(headline·lead)와 그 머리기사 articles.*.body 전체 — 초등학생 독자에게 남길 한 가지",
       "summaryTone": "해요체(초등학생 독자용)"
+    },
+    {
+      "id": "bioinfo",
+      "name": "바이오인포 매뉴얼",
+      "kind": "수업 매뉴얼",
+      "desc": "과학고 생명과학 수업용. 웹브라우저로 따라 하는 바이오인포매틱스 탐구 20가지와 직접 조작하는 시뮬레이터",
+      "group": "always",
+      "tab": "science",
+      "url": "/bioinfo-manual/",
+      "accent": "#0b6e69",
+      "source": {
+        "type": "static",
+        "label": "4개 분류 · 시뮬레이터 15종",
+        "title": "처음 하는 교사도 따라 하는 생명정보 수업 20가지",
+        "summary": "NCBI·RCSB·Ensembl 실제 데이터로 검증한 탐구를 쓰임새부터 활동지까지 같은 순서로 따라 하게 하고, 사이트가 막혀도 시뮬레이터로 수업이 이어진다."
+      },
+      "statusText": "언제든 펼쳐 볼 수 있어요",
+      "cover": {
+        "style": "bioinfo",
+        "kicker": "생명과학 수업 매뉴얼",
+        "title": "바이오인포매틱스",
+        "sub": "실습 매뉴얼",
+        "foot": "20개 주제 · 시뮬레이터 15종 · 영상 7편"
+      }
     },
     {
       "id": "guru13f",

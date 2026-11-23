@@ -532,6 +532,46 @@
     </svg>`;
   };
 
+  // 바이오인포매틱스 실습 매뉴얼 표지: 청록 머리띠 아래 인슐린 A사슬 정렬(매뉴얼 1번 주제의 실제 서열,
+  // 소만 A8·A10이 다름 — Clustal 표기 *·:), 가상 전기영동과 계통수 작은 그림.
+  const bioinfoSVG = (c) => {
+    const rows = c.rows || [['사람', 'GIVEQCCTSICSLYQLENYCN'], ['돼지', 'GIVEQCCTSICSLYQLENYCN'], ['소', 'GIVEQCCASVCSLYQLENYCN']];
+    const ref = rows[0][1], X = 76, W = 9.2;
+    const cons = [...ref].map((ch, i) => (rows.every((r) => r[1][i] === ch) ? '*' : ':')).join('');
+    const line = (seq, y, mark) => [...seq].map((ch, i) => {
+      const diff = mark && ch !== ref[i], x = X + i * W;
+      return (diff ? `<rect x="${(x - 4.6).toFixed(1)}" y="${y - 11}" width="9.2" height="15" rx="2" fill="#fbe4ec"/>` : '') +
+        `<text x="${x.toFixed(1)}" y="${y}" text-anchor="middle" fill="${diff ? '#c2255c' : '#13201b'}" font-weight="${diff ? 700 : 500}">${ch}</text>`;
+    }).join('');
+    const seqs = rows.map(([n, s], k) => `<text x="30" y="${206 + k * 20}" fill="#5a6a64" font-size="10" font-family="Pretendard,sans-serif">${esc(n)}</text>${line(s, 206 + k * 20, k > 0)}`).join('');
+    const consRow = [...cons].map((ch, i) => `<text x="${(X + i * W).toFixed(1)}" y="268" text-anchor="middle" fill="${ch === '*' ? '#8aa39b' : '#c2255c'}">${ch}</text>`).join('');
+    const lanes = [[18, 34, 52], [22, 40], [16, 30, 44, 58], [26, 48]];
+    const gel = lanes.map((b, i) => {
+      const x = 34 + i * 26;
+      return `<rect x="${x - 7}" y="306" width="14" height="5" rx="1.5" fill="#3a4a44"/>` + b.map((yy) => `<rect x="${x - 8}" y="${305 + yy}" width="16" height="3.4" rx="1.5" fill="#3cc1b6" opacity="${(0.55 + (yy % 3) * 0.15).toFixed(2)}"/>`).join('');
+    }).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '바이오인포매틱스')} 표지">
+      <rect width="300" height="400" fill="#eef2f0"/>
+      <rect width="300" height="150" fill="#0b6e69"/>
+      <text x="22" y="38" fill="#bfe7e3" font-size="11.5" font-weight="700" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="20" y="84" fill="#fff" font-size="30" font-weight="800" letter-spacing="-1">${esc(c.title || '')}</text>
+      <text x="22" y="114" fill="#fff" font-size="20" font-weight="700">${esc(c.sub || '')}</text>
+      <text x="22" y="138" fill="#fff" fill-opacity=".38" font-size="10" font-family="'IBM Plex Mono',ui-monospace,monospace" letter-spacing="2">ATG GCC CTG TGG ATG CGC CTC CTG</text>
+      <rect x="18" y="164" width="264" height="114" rx="10" fill="#fff" stroke="#d3dcd8"/>
+      <text x="30" y="183" fill="#0b6e69" font-size="10" font-weight="700">인슐린 A사슬 정렬</text>
+      <g font-size="10.5" font-family="'IBM Plex Mono',ui-monospace,monospace">${seqs}</g>
+      <g font-size="10" font-family="'IBM Plex Mono',ui-monospace,monospace">${consRow}</g>
+      <rect x="18" y="288" width="128" height="84" rx="10" fill="#13201b"/>
+      ${gel}
+      <text x="26" y="300" fill="#e4ece8" fill-opacity=".6" font-size="8.5">가상 전기영동</text>
+      <rect x="154" y="288" width="128" height="84" rx="10" fill="#fff" stroke="#d3dcd8"/>
+      <text x="162" y="300" fill="#5a6a64" font-size="8.5">계통수</text>
+      <g stroke="#0b6e69" stroke-width="1.6" fill="none"><path d="M168 340H180M180 318V356M180 318H206M206 312V324M206 312H222M206 324H222M180 356H214M214 348V364M214 348H222M214 364H222"/></g>
+      <g fill="#13201b" font-size="8.5"><text x="226" y="315">사람</text><text x="226" y="327">침팬지</text><text x="226" y="351">생쥐</text><text x="226" y="367">닭</text></g>
+      <text x="150" y="390" fill="#5a6a64" font-size="10.5" font-weight="600" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -568,6 +608,9 @@
     } else if (st === 'omok') {
       el.className = 'cv cv-wind';
       el.innerHTML = omokSVG(c);
+    } else if (st === 'bioinfo') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = bioinfoSVG(c);
     } else if (st === 'type') {
       el.className = 'cv cv-type';
       el.innerHTML = `<div class="ty-mast">${esc(c.mast || p.name)}</div><div class="ty-q" aria-hidden="true">?</div>

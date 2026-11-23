@@ -3,6 +3,8 @@
      <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
    처음 자리는 data-pos="bottom-left | bottom-right | top-left | top-right" (기본 bottom-left),
    그 사이트의 아래쪽 단추와 겹치면 data-lift="60"처럼 그만큼(px) 올린다.
+   화면 전체를 덮는 발표 화면 같은 것이 열려 있는 동안 숨기려면 data-hide-over="#classmode"처럼 그 요소의 선택자를 준다
+   (그 요소가 보이면 단추를 숨기고, 닫히면 다시 보인다).
    읽는 사람이 단추를 꾹 눌러 끌면 원하는 자리로 옮길 수 있고, 놓으면 가까운 옆 가장자리에 붙는다.
    옮긴 자리는 이 기기에 기억된다(그 사이트 자리 + 아직 옮긴 적 없는 다른 사이트의 기본 자리).
    단추는 그림자 DOM 안에 있어서 각 사이트의 CSS와 서로 섞이지 않는다. */
@@ -17,6 +19,7 @@
   const script = document.currentScript;
   const pos = ((script && script.dataset.pos) || 'bottom-left').toLowerCase();
   const lift = Math.max(0, parseInt((script && script.dataset.lift) || '0', 10) || 0);
+  const hideOver = ((script && script.dataset.hideOver) || '').trim();
   const EDGE = 12, MOVE = 6;
 
   // 가판대 자기 자신, 그리고 다른 화면 안에 끼워 넣어진 경우에는 띄우지 않는다.
@@ -112,6 +115,21 @@
     place(false);
     host.style.visibility = 'visible';
     window.addEventListener('resize', () => place(false));
+
+    // ── data-hide-over: 지정한 요소(예: 수업 모드 화면)가 보이는 동안은 단추를 숨긴다.
+    if (hideOver) {
+      let hid = false, queued = false;
+      const check = () => {
+        queued = false;
+        let on = false;
+        try { on = [...document.querySelectorAll(hideOver)].some((el) => !el.hidden && el.getClientRects().length > 0); } catch (err) { on = false; }
+        if (on !== hid) { hid = on; host.style.display = on ? 'none' : ''; }
+      };
+      const soon = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+      new MutationObserver((list) => { if (list.some((m) => m.target !== host)) soon(); })
+        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open'] });
+      check();
+    }
 
     // ── 끌어서 옮기기: 조금이라도(6px) 움직이면 '옮기기', 그대로 떼면 '누르기'(가판대로 이동).
     let drag = null, moved = false;
