@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLP-1 약 시뮬레이터 · Seok's Question Q06</title>
+<style>
+  :root {
+    --ink: #1F2328; --ink2: #4B5563; --ink3: #6B7280; --line: #E2E5EA; --soft: #F3F5F8; --card: #FFFFFF; --paper: #FAFAF8;
+    --glp1: #3B7DD8; --gip: #3A9A5B; --gcg: #EA8A2E; --amy: #8E55B8; --warn: #9A4A00; --accent: #1B4F8F;
+    --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 22px; line-height: 1.35; margin: 6px 0 10px; }
+  h2 { font-size: 18px; margin: 18px 0 8px; }
+  .notice { background: #FFF7EA; border: 1px solid #F0D3A6; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
+  .notice b { color: var(--warn); }
+  .tabs { display: flex; gap: 6px; margin: 16px 0 0; border-bottom: 2px solid var(--line); flex-wrap: wrap; }
+  .tab { appearance: none; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink3); padding: 9px 10px 8px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; padding: 14px 12px 16px; }
+  .panel[hidden] { display: none; }
+  .lead { margin: 2px 0 10px; font-size: 15px; color: var(--ink2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .chip { appearance: none; font: inherit; font-size: 14px; border: 1.5px solid #C9CED6; background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 11px; cursor: pointer; line-height: 1.35; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: #EAF1FA; color: var(--accent); font-weight: 700; }
+  .chip small { color: var(--ink3); font-weight: 400; }
+  .info { background: var(--soft); border-radius: 8px; padding: 8px 10px; font-size: 14.5px; margin: 4px 0 10px; }
+  .info b { color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .btn { appearance: none; font: inherit; font-size: 14.5px; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .btn.stop { background: #B4432A; border-color: #B4432A; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .cvbox { position: relative; width: 100%; height: 300px; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .readout { font-size: 14.5px; margin: 8px 0 0; min-height: 3em; }
+  .readout .msg { display: block; color: var(--ink2); }
+  ul.simple { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+  ul.simple li { margin: 2px 0; }
+  .switches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px; }
+  .sw { appearance: none; font: inherit; border: 2px solid #C9CED6; background: #fff; border-radius: 10px; padding: 8px 4px; cursor: pointer; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink2); line-height: 1.3; }
+  .sw .st { display: block; font-size: 12px; font-weight: 400; color: var(--ink3); }
+  .sw[data-state="on"] { color: #fff; }
+  .sw[data-k="glp1"][data-state="on"] { background: var(--glp1); border-color: var(--glp1); }
+  .sw[data-k="gip"][data-state="on"] { background: var(--gip); border-color: var(--gip); }
+  .sw[data-k="gcg"][data-state="on"] { background: var(--gcg); border-color: var(--gcg); }
+  .sw[data-k="amy"][data-state="on"] { background: var(--amy); border-color: var(--amy); }
+  .sw[data-state="on"] .st { color: #fff; }
+  .sw[data-state="block"] { border-color: var(--gip); color: var(--gip); background: repeating-linear-gradient(45deg, #fff, #fff 6px, #E5F3EA 6px, #E5F3EA 12px); }
+  .t2grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .body svg { width: 100%; height: auto; max-width: 240px; display: block; margin: 0 auto; }
+  .organ { fill: #E9ECF0; stroke: #B9C0C9; stroke-width: 1.5; transition: fill .25s; }
+  .organ.lit { stroke-width: 2.5; }
+  .olabel { font-size: 12px; fill: var(--ink2); font-family: var(--font); }
+  .effects { font-size: 14.5px; }
+  .effects .grp { border-left: 5px solid #ccc; padding: 4px 0 4px 10px; margin: 0 0 10px; }
+  .effects .grp h3 { margin: 0 0 2px; font-size: 15px; }
+  .effects .grp ul { margin: 2px 0; padding-left: 18px; }
+  .effects .grp li { margin: 2px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 5px; padding: 0 5px; margin-right: 4px; }
+  .tag.good { background: #E7F4EC; color: #1E7A4C; }
+  .tag.bad { background: #FBEAE5; color: #A23A22; }
+  .drugnote { background: var(--soft); border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 0 0 10px; }
+  .foot { font-size: 13px; color: var(--ink3); margin-top: 22px; }
+  .foot ol { padding-left: 20px; margin: 6px 0; }
+  .foot li { margin: 3px 0; word-break: break-word; }
+  .foot a { color: var(--accent); }
+  @media (max-width: 600px) {
+    h1 { font-size: 19px; }
+    .t2grid { grid-template-columns: minmax(0, 1fr); }
+    .body svg { max-width: 200px; }
+    .cvbox { height: 250px; }
+    .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p style="margin:0 0 8px;font-size:15px"><a href="../#/q/q06" style="color:inherit">← 본문으로 돌아가기</a></p>
+  <h1>GLP-1 약은 몸에 얼마나 머물고, 어디서 일할까요?</h1>
+  <div class="notice" role="note">
+    <b>먼저 읽어 주세요.</b> 이 그림은 원리를 보여 주는 단순한 모형이에요. 실제 몸속 농도나 효과를 예측하지 않아요. 약을 어떻게 쓸지는 알려 주지 않아요. 약은 의사와 상의해서 써요.
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab1" aria-controls="p1" aria-selected="true">① 몸에 얼마나 머물까요?</button>
+    <button class="tab" role="tab" id="tab2" aria-controls="p2" aria-selected="false">② 어느 수용체를 켜면 어디서 일할까요?</button>
+  </div>
+
+  <!-- 탭 1 -->
+  <section class="panel" id="p1" role="tabpanel" aria-labelledby="tab1">
+    <p class="lead">약을 고르고 ▶를 눌러 보세요. 맞을 때마다 몸속 양이 쌓이다가 일정해지고, 끊으면 반감기(양이 절반으로 줄어드는 데 걸리는 시간)마다 절반이 돼요.</p>
+    <div class="chips" id="drugs1" aria-label="약 고르기"></div>
+    <div class="info" id="info1"></div>
+    <div class="controls">
+      <button class="btn" id="play">▶ 재생</button>
+      <button class="btn stop" id="stopdose">여기서 끊기</button>
+      <button class="btn ghost" id="skip">끝까지 보기</button>
+      <button class="btn ghost" id="reset">처음부터</button>
+    </div>
+    <div class="cvbox"><canvas id="cv" role="img" aria-label="몸속 약의 양 곡선"></canvas></div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+    <h2>이 모형에서 줄인 것</h2>
+    <ul class="simple">
+      <li>몸을 통 하나로 봤어요. 약이 몸 전체에 고르게 퍼진다고 가정했어요.</li>
+      <li>주사하거나 먹으면 바로 다 들어온다고 봤어요. 흡수에 걸리는 시간은 뺐어요.</li>
+      <li>사람마다 다른 점(몸무게, 콩팥 기능 등)은 뺐어요.</li>
+      <li>세로축은 첫 주사 직후의 양을 1로 둔 상대값이에요. 몸속 양과 효과는 비례하지 않아요.</li>
+      <li>반감기가 범위로 나온 약은 가운데 값을 썼어요. 하루 2번은 12시간마다로 그렸어요.</li>
+      <li>간격은 허가된 간격(개발 중인 약은 시험에서 쓴 간격)으로 고정했어요. 용량은 넣지 않았어요.</li>
+    </ul>
+  </section>
+
+  <!-- 탭 2 -->
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <p class="lead">수용체 스위치를 켜거나, 약 이름을 눌러 그 약이 켜는 조합을 보세요. 숫자 없이 어디서 무슨 일이 생기는지만 보여 줘요.</p>
+    <div class="chips" id="drugs2" aria-label="약 이름"></div>
+    <div class="switches" id="switches"></div>
+    <div class="t2grid">
+      <div class="body" id="body"></div>
+      <div>
+        <div class="drugnote" id="drugnote" aria-live="polite"></div>
+        <div class="effects" id="effects" aria-live="polite"></div>
+      </div>
+    </div>
+    <h2>이 그림에서 줄인 것</h2>
+    <ul class="simple">
+      <li>켜는 수용체만 보여 줘요. 약마다 수용체를 켜는 세기와 균형은 달라요.</li>
+      <li>간과 근육에는 GLP-1 수용체가 없어요. 간 지방이 줄거나 근육이 함께 빠지는 일은 덜 먹고 살이 빠져서 생겨요 [F33, F34].</li>
+      <li>몸 그림에서 콩팥과 근육은 뺐어요. 콩팥은 혈관 벽 근육에 GLP-1 수용체가 있어 약이 직접 일하는 곳이에요 [F33].</li>
+      <li>칼시토닌 수용체는 스위치에서 뺐어요. 아미크레틴과 카그릴린타이드(카그리세마의 한 성분)는 이 수용체도 켜요 [F56].</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <b>출처</b> (2026년 11월 기준)
+    <ol id="refs"></ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ---------------- 출처 ----------------
+  var REFS = {
+    H1: 'Müller TD 외, GLP-1 총설, Mol Metab 2019 — 몸속 GLP-1 반감기 1~2분. https://doi.org/10.1016/j.molmet.2019.09.010',
+    H3: 'Müller 2019(위와 같음) — 리라글루타이드 반감기 약 12~13시간.',
+    H4: 'Müller 2019(위와 같음) — 둘라글루타이드 반감기 90시간(약 3.8일).',
+    H2: 'Bray GM, 엑세나타이드, Am J Health Syst Pharm 2006 — 반감기 2.4시간. https://doi.org/10.2146/ajhp050459',
+    H5: 'FDA 위고비 허가 설명서 2026 — 반감기 약 1주. https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf',
+    H6: 'FDA 마운자로 허가 설명서 2026 — 반감기 약 5일, 주 1회로 4주 뒤 일정. https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215866Orig1s052lbl.pdf',
+    H7: 'Enebo LB 외, 카그릴린타이드, Lancet 2021 — 반감기 159~195시간. https://doi.org/10.1016/S0140-6736(21)00845-X',
+    H8: 'FDA 파운다요(오포글리프론) 허가 설명서 2026 — 반감기 29~49시간, 약 1주 뒤 일정. https://uspl.lilly.com/foundayo/foundayo.html',
+    H9: 'Véniant MM 외, 마리타이드, Nat Metab 2024 — 반감기 약 21일(14~24일). https://doi.org/10.1038/s42255-023-00966-w',
+    F33: 'Pyke C 외, Endocrinology 2014 — 사람·원숭이 조직의 GLP-1 수용체 자리. https://doi.org/10.1210/en.2013-1934',
+    F34: 'Müller 2019(위와 같음) — 골격근에는 수용체가 없고, 지방세포는 논쟁 중.',
+    F36: 'Gabery S 외, JCI Insight 2020 — 약은 혈액뇌장벽이 느슨한 곳으로 뇌에 닿아요. https://doi.org/10.1172/jci.insight.133429',
+    F37: 'Secher A 외, J Clin Invest 2014 — 배부름 신경세포는 켜고 배고픔 신경세포는 간접으로 눌러요. https://doi.org/10.1172/JCI75276',
+    F46: 'Véniant MM 외, Nat Metab 2024 — 마리타이드는 GIP 수용체를 막는 항체에 GLP-1 유사 펩타이드 두 개를 붙인 약이에요. https://doi.org/10.1038/s42255-023-00966-w',
+    F56: 'Bailey CJ 외, Peptides 2026 — 카그릴린타이드는 아밀린·칼시토닌 수용체를, 아미크레틴은 아밀린·칼시토닌·GLP-1 수용체를 켜요. https://doi.org/10.1016/j.peptides.2026.171480',
+    F38: 'Huang KP 외, Nature 2024 — 뇌간의 배부름과 혐오는 서로 다른 신경세포가 맡아요(생쥐). https://doi.org/10.1038/s41586-024-07685-6',
+    F24: 'Müller 2019 — 베타세포에서 약의 cAMP 신호는 포도당이 일으킨 인슐린 분비를 키워요.',
+    F25: 'Hussain MA, Horm Metab Res 2012 — 혈당이 높을 때만 인슐린 분비를 키워요. https://doi.org/10.1055/s-0032-1321866',
+    F41: 'STEP 1~3 분석, Diabetes Obes Metab 2022 — 오래 쓰면 위가 늦게 비워지는 정도는 뚜렷하지 않았어요. https://doi.org/10.1111/dom.14551',
+    F50: 'Wolfe MM 외, Endocr Rev 2025 — GIP는 위쪽 장 K세포에서 나오고, 수용체는 췌장·뇌·지방조직에 있어요. https://doi.org/10.1210/endrev/bnaf006',
+    F52: 'Zeigerer 2021 / Capozzi 2022 — 글루카곤은 간에서 포도당을 만들고 지방 산화와 에너지 소비를 늘려요.',
+    F53: 'Long 외, J Hepatol 2025 — 에너지 소비가 느는 효과는 비만한 생쥐에서 나타났어요.',
+    F55: 'Lutz TA, Neuropharmacology 2025 — 아밀린은 뇌간에서 한 끼의 크기를 줄여요. https://doi.org/10.1016/j.neuropharm.2025.110587',
+    F57: 'Samms RJ 외, Diabetes 2022 — GIP 수용체를 켜면 메스꺼움 같은 행동이 줄었어요(동물). https://doi.org/10.2337/db21-0848',
+    F58: 'Campbell·Drucker 2021 / Liu 2026 — GIP 수용체를 켜는 약과 막는 약이 둘 다 체중을 줄이는 까닭은 사람에서 아직 가려지지 않았어요.',
+    F66: '위고비·젭바운드 허가 설명서 2026 — 심박수가 조금 올라요.',
+    F96: '개발약·임상 담당 정리 — 아밀린 약도 메스꺼움을 일으키고 약마다 차이가 커요.',
+    W15: 'SYNCHRONIZE-1, NEJM 2026 — 서보두타이드는 부작용으로 그만둔 사람이 많았어요. https://doi.org/10.1056/NEJMoa2600751'
+  };
+  var REF_ORDER = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'F24', 'F25', 'F33', 'F34', 'F36', 'F37', 'F38', 'F41', 'F46', 'F50', 'F52', 'F53', 'F55', 'F56', 'F57', 'F58', 'F66', 'F96', 'W15'];
+  var refList = document.getElementById('refs');
+  REF_ORDER.forEach(function (k) {
+    var li = document.createElement('li');
+    var t = REFS[k], m = t.match(/https?:\/\/\S+$/);
+    li.appendChild(document.createTextNode('[' + k + '] ' + (m ? t.slice(0, m.index) : t)));
+    if (m) { var a = document.createElement('a'); a.href = m[0]; a.textContent = m[0]; a.rel = 'noopener'; li.appendChild(a); }
+    refList.appendChild(li);
+  });
+
+  // ---------------- 탭 ----------------
+  var tabs = [document.getElementById('tab1'), document.getElementById('tab2')];
+  var panels = [document.getElementById('p1'), document.getElementById('p2')];
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (u, j) { u.setAttribute('aria-selected', String(i === j)); panels[j].hidden = i !== j; });
+      if (i === 0) draw();
+    });
+  });
+
+  // ---------------- 탭 1: 반감기 모형 ----------------
+  // 시간 단위는 '시간(h)'. 반감기 값은 facts.md 반감기 표(H1~H9)만 써요. 범위는 가운데 값이에요.
+  var DRUGS = [
+    { id: 'glp1', name: '몸속 GLP-1', sub: '원래 호르몬', half: 1.5 / 60, tau: null, unit: 'min', view: 12 / 60,
+      halfText: '1~2분', tauText: '밥을 먹을 때 한 번 나와요', src: 'H1' },               // H1: 1~2분 → 가운데 1.5분
+    { id: 'exe', name: '엑세나타이드', sub: '1세대', half: 2.4, tau: 12, unit: 'hour', view: 72,
+      halfText: '2.4시간', tauText: '하루 2번', src: 'H2' },                              // H2: 2.4시간
+    { id: 'lira', name: '리라글루타이드', sub: '삭센다', half: 12.5, tau: 24, unit: 'day', view: 24 * 10,
+      halfText: '약 12~13시간', tauText: '하루 1번', src: 'H3' },                          // H3: 12~13시간 → 12.5시간
+    { id: 'dula', name: '둘라글루타이드', sub: '주 1회', half: 90, tau: 168, unit: 'week', view: 168 * 8,
+      halfText: '90시간(약 3.8일)', tauText: '주 1번', src: 'H4' },                        // H4: 90시간
+    { id: 'sema', name: '세마글루타이드 주사', sub: '위고비', half: 168, tau: 168, unit: 'week', view: 168 * 12,
+      halfText: '약 1주', tauText: '주 1번', src: 'H5' },                                  // H5: 라벨 약 1주 → 168시간
+    { id: 'tirz', name: '터제파타이드', sub: '마운자로·젭바운드', half: 120, tau: 168, unit: 'week', view: 168 * 10,
+      halfText: '약 5일', tauText: '주 1번', src: 'H6' },                                  // H6: 약 5일 → 120시간
+    { id: 'cagri', name: '카그릴린타이드', sub: '아밀린 약', half: 177, tau: 168, unit: 'week', view: 168 * 12,
+      halfText: '159~195시간(약 7~8일)', tauText: '주 1번', src: 'H7' },                    // H7: 159~195 → 177시간
+    { id: 'orfo', name: '오포글리프론 알약', sub: '파운다요', half: 39, tau: 24, unit: 'day', view: 24 * 21,
+      halfText: '29~49시간', tauText: '하루 1번', src: 'H8' },                              // H8: 29~49 → 39시간
+    { id: 'mari', name: '마리타이드', sub: '개발 중(3상)', half: 21 * 24, tau: 28 * 24, unit: 'week', view: 168 * 36,
+      halfText: '약 21일(14~24일)', tauText: '4주마다(시험에서 쓴 간격)', src: 'H9' }       // H9: 약 21일
+  ];
+  var cur = DRUGS[4];      // 처음엔 세마글루타이드 주사
+  var T = 0, stopT = null, viewEnd = cur.view, playing = false, lastTs = null;
+
+  function doses(d, upto) {
+    if (!d.tau) return [0];
+    var out = [], lim = Math.min(upto, stopT === null ? Infinity : stopT);
+    for (var t = 0; t <= lim + 1e-9; t += d.tau) out.push(t);
+    return out;
+  }
+  function amountAt(d, t) {
+    var s = 0, ds = doses(d, t);
+    for (var i = 0; i < ds.length; i++) { if (ds[i] <= t + 1e-9) s += Math.pow(0.5, (t - ds[i]) / d.half); }
+    return s;
+  }
+  function ratio(d) { return d.tau ? Math.pow(0.5, d.tau / d.half) : 0; }
+  function ssPeak(d) { return d.tau ? 1 / (1 - ratio(d)) : 1; }
+
+  function fmtT(d, h) {
+    if (d.unit === 'min') return (h * 60).toFixed(1).replace(/\.0$/, '') + '분';
+    if (d.unit === 'hour') return Math.round(h) + '시간';
+    if (d.unit === 'day') return (h / 24).toFixed(1).replace(/\.0$/, '') + '일';
+    var w = h / 168; return (w < 10 ? w.toFixed(1) : Math.round(w).toString()).replace(/\.0$/, '') + '주';
+  }
+  function fmtSpan(d, h) {   // 사람이 읽기 쉬운 기간
+    if (h < 1) { var m = h * 60; return (m < 10 ? m.toFixed(1).replace(/\.0$/, '') : Math.round(m)) + '분'; }
+    if (h < 48) return Math.round(h) + '시간';
+    if (h < 24 * 14) return Math.round(h / 24) + '일';
+    return Math.round(h / 168) + '주';
+  }
+
+  var chips1 = document.getElementById('drugs1');
+  DRUGS.forEach(function (d) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.dataset.id = d.id;
+    b.innerHTML = d.name + ' <small>' + d.sub + '</small>';
+    b.addEventListener('click', function () { cur = d; resetSim(); });
+    chips1.appendChild(b);
+  });
+
+  var info1 = document.getElementById('info1');
+  var readout = document.getElementById('readout');
+  var btnPlay = document.getElementById('play'), btnStop = document.getElementById('stopdose');
+  var btnSkip = document.getElementById('skip'), btnReset = document.getElementById('reset');
+
+  function updateInfo() {
+    chips1.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.id === cur.id)); });
+    var h = '<b>' + cur.name + '</b> · 반감기 ' + cur.halfText + ' · ' + cur.tauText + ' [' + cur.src + ']';
+    if (cur.tau) {
+      var r = ratio(cur);
+      if (r < 0.1) h += '<br>반감기가 간격보다 훨씬 짧아서, 다음에 맞기 전에 거의 다 빠져요. 몸에 쌓이지 않아요.';
+      else h += '<br>계속 맞으면 첫 주사 직후의 약 ' + ssPeak(cur).toFixed(1) + '배까지 쌓이고, 반감기의 4~5배(' +
+        fmtSpan(cur, 4 * cur.half) + '~' + fmtSpan(cur, 5 * cur.half) + ')쯤 지나면 거의 일정해져요.';
+    } else {
+      h += '<br>1~2분이면 절반이 사라져요. 그래서 이 호르몬을 그대로 약으로 쓸 수 없었어요.';
+    }
+    info1.innerHTML = h;
+    btnStop.disabled = !cur.tau || stopT !== null;
+  }
+
+  function resetSim() {
+    T = 0; stopT = null; viewEnd = cur.view; playing = false; lastTs = null;
+    btnPlay.textContent = '▶ 재생';
+    updateInfo(); draw(); updateReadout();
+  }
+  function step(ts) {
+    if (!playing) return;
+    if (lastTs === null) lastTs = ts;
+    var dt = (ts - lastTs) / 1000; lastTs = ts;
+    T = Math.min(viewEnd, T + dt * viewEnd / 12);       // 한 화면을 약 12초에
+    draw(); updateReadout();
+    if (T >= viewEnd) { playing = false; btnPlay.textContent = '▶ 재생'; return; }
+    requestAnimationFrame(step);
+  }
+  btnPlay.addEventListener('click', function () {
+    if (T >= viewEnd) T = 0;
+    playing = !playing; lastTs = null;
+    btnPlay.textContent = playing ? '❚❚ 멈춤' : '▶ 재생';
+    if (playing) requestAnimationFrame(step);
+  });
+  btnStop.addEventListener('click', function () {
+    if (!cur.tau || stopT !== null) return;
+    stopT = T;
+    viewEnd = Math.max(viewEnd, lastDose() + 4.2 * cur.half);   // 끊은 뒤 절반이 되는 모습이 보이게
+    btnStop.disabled = true;
+    if (!playing) { playing = true; lastTs = null; btnPlay.textContent = '❚❚ 멈춤'; requestAnimationFrame(step); }
+    draw(); updateReadout();
+  });
+  btnSkip.addEventListener('click', function () { playing = false; btnPlay.textContent = '▶ 재생'; T = viewEnd; draw(); updateReadout(); });
+  btnReset.addEventListener('click', resetSim);
+
+  function lastDose() { var ds = doses(cur, T); return ds[ds.length - 1]; }
+
+  function updateReadout() {
+    var a = amountAt(cur, T);
+    var s = '지금 ' + fmtT(cur, T) + ' · 몸속 양 ' + a.toFixed(2) + (cur.tau ? ' (첫 주사 직후 = 1)' : ' (막 나온 직후 = 1)');
+    var msg = '';
+    if (stopT !== null) {
+      var ld = lastDose();
+      msg = '마지막으로 맞은 뒤 ' + fmtSpan(cur, cur.half) + '마다 절반이 돼요. 점선이 ½, ¼ 높이예요.';
+    } else if (cur.tau && ratio(cur) >= 0.1 && T >= 4 * cur.half) {
+      msg = '이제 거의 일정해졌어요. 맞을 때마다 같은 높이를 오르내려요. "여기서 끊기"를 눌러 보세요.';
+    } else if (!cur.tau) {
+      msg = '세로 점선(' + fmtSpan(cur, cur.half) + ' 간격, 1~2분의 가운데 값)마다 양이 절반이 돼요.';
+    }
+    readout.innerHTML = s + (msg ? '<span class="msg">' + msg + '</span>' : '');
+    var cv = document.getElementById('cv');
+    cv.setAttribute('aria-label', cur.name + ' 몸속 양 곡선. ' + s);
+  }
+
+  // 캔버스
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  function draw() {
+    if (panels[0].hidden) return;
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var font = getComputedStyle(document.body).fontFamily;
+    var padL = 40, padR = 30, padT = 14, padB = 48;
+    var pw = W - padL - padR, ph = H - padT - padB;
+    var ymax = Math.max(1.2, ssPeak(cur) * 1.12);
+    function X(t) { return padL + t / viewEnd * pw; }
+    function Y(v) { return padT + ph - v / ymax * ph; }
+    // 거의 일정해지는 때(반감기의 4~5배)
+    if (cur.tau && ratio(cur) >= 0.1 && 5 * cur.half < viewEnd) {
+      ctx.fillStyle = 'rgba(59,125,216,0.08)';
+      ctx.fillRect(X(4 * cur.half), padT, X(5 * cur.half) - X(4 * cur.half), ph);
+      ctx.fillStyle = '#3B7DD8'; ctx.font = '12px ' + font; ctx.textAlign = 'center';
+      ctx.fillText('거의 일정', (X(4 * cur.half) + X(5 * cur.half)) / 2, padT + 12);
+    }
+    // 격자와 축
+    ctx.strokeStyle = '#E2E5EA'; ctx.lineWidth = 1; ctx.fillStyle = '#6B7280'; ctx.font = '12px ' + font;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var ystep = ymax > 2.4 ? 1 : 0.5;
+    for (var v = 0; v <= ymax + 1e-9; v += ystep) {
+      ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(padL + pw, Y(v)); ctx.stroke();
+      ctx.fillText(v.toFixed(ystep < 1 ? 1 : 0), padL - 6, Y(v));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    var unitH = { min: 1 / 60, hour: 1, day: 24, week: 168 }[cur.unit];
+    var span = viewEnd / unitH, tick = 1;
+    [1, 2, 5, 10, 20, 50].some(function (k) { tick = k; return span / k <= 8; });
+    if (cur.unit === 'hour') { tick = span > 48 ? 12 : 6; }
+    for (var u = 0; u <= span + 1e-9; u += tick) {
+      var x = X(u * unitH);
+      ctx.strokeStyle = '#EEF0F3'; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.fillText(u + ({ min: '분', hour: '시간', day: '일', week: '주' }[cur.unit]), x, padT + ph + 11);
+    }
+    ctx.strokeStyle = '#9AA3AE'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+    // 주사 표시
+    var ds = doses(cur, T);
+    ctx.fillStyle = '#1B4F8F';
+    ds.forEach(function (d) {
+      var x = X(d); ctx.beginPath(); ctx.moveTo(x, padT + ph + 1); ctx.lineTo(x - 4, padT + ph + 8); ctx.lineTo(x + 4, padT + ph + 8); ctx.closePath(); ctx.fill();
+    });
+    // 몸속 GLP-1: 반감기마다 세로 점선
+    if (!cur.tau) {
+      ctx.setLineDash([3, 4]); ctx.strokeStyle = '#B4432A'; ctx.lineWidth = 1;
+      for (var k = 1; k * cur.half < viewEnd; k++) { var xx = X(k * cur.half); ctx.beginPath(); ctx.moveTo(xx, padT); ctx.lineTo(xx, padT + ph); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+    // 끊은 뒤 ½, ¼ 표시
+    if (stopT !== null) {
+      var ld = lastDose(), peak = amountAt(cur, ld);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = '#B4432A'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(X(stopT), padT); ctx.lineTo(X(stopT), padT + ph); ctx.stroke();
+      [1, 2].forEach(function (k) {
+        var tx = ld + k * cur.half; if (tx > viewEnd) return;
+        var yy = Y(peak / Math.pow(2, k));
+        ctx.beginPath(); ctx.moveTo(X(ld), yy); ctx.lineTo(X(tx), yy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(tx), yy); ctx.lineTo(X(tx), padT + ph); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#B4432A'; ctx.font = 'bold 12px ' + font; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('끊음', X(stopT) + 4, padT + 14);
+      [1, 2].forEach(function (k) {
+        var tx = ld + k * cur.half; if (tx > viewEnd) return;
+        ctx.fillText(k === 1 ? '½' : '¼', X(tx) + 3, Y(peak / Math.pow(2, k)) - 2);
+      });
+    }
+    // 곡선
+    ctx.strokeStyle = '#3B7DD8'; ctx.lineWidth = 2.2; ctx.beginPath();
+    var n = Math.max(200, Math.min(2400, Math.round(pw * 3)));
+    var pts = [];
+    for (var i = 0; i <= n; i++) {
+      var t = T * i / n; pts.push(t);
+    }
+    ds.forEach(function (d) { if (d <= T) { pts.push(d - 1e-6); pts.push(d); } });
+    pts.sort(function (a, b) { return a - b; });
+    pts.forEach(function (t, j) {
+      if (t < 0) return;
+      var v = amountAt(cur, t), x = X(t), y = Y(v);
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    // 지금 자리
+    ctx.fillStyle = '#3B7DD8'; ctx.beginPath(); ctx.arc(X(T), Y(amountAt(cur, T)), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6B7280'; ctx.font = '12px ' + font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('▲ = 맞는(먹는) 때', padL + 4, padT + ph + 30);
+  }
+  window.addEventListener('resize', draw);
+
+  // 검증용(화면에는 쓰지 않아요)
+  window.__q05 = {
+    drugs: DRUGS,
+    amountAt: function (id, t, stopAt) { var d = DRUGS.filter(function (x) { return x.id === id; })[0]; var s0 = stopT; stopT = stopAt === undefined ? null : stopAt; var v = amountAt(d, t); stopT = s0; return v; }
+  };
+
+  // ---------------- 탭 2: 수용체 스위치 ----------------
+  var REC = [
+    { k: 'glp1', name: 'GLP-1' }, { k: 'gip', name: 'GIP' }, { k: 'gcg', name: '글루카곤' }, { k: 'amy', name: '아밀린' }
+  ];
+  var state = { glp1: 'on', gip: 'off', gcg: 'off', amy: 'off' };
+  var DRUG2 = [
+    { id: 'sema', name: '세마글루타이드', sub: '위고비', s: { glp1: 'on' }, note: '세마글루타이드(위고비의 성분)는 GLP-1 수용체 하나만 켜요. 승인된 약이에요.' },
+    { id: 'orfo', name: '오포글리프론', sub: '파운다요', s: { glp1: 'on' }, note: '오포글리프론(파운다요의 성분)은 펩타이드가 아닌 작은 분자 알약이에요. GLP-1 수용체 하나만 켜요. 승인된 약이에요.' },
+    { id: 'tirz', name: '터제파타이드', sub: '마운자로', s: { glp1: 'on', gip: 'on' }, note: '터제파타이드(마운자로·젭바운드의 성분)는 GLP-1과 GIP 두 수용체를 한 분자로 켜요. 승인된 약이에요.' },
+    { id: 'reta', name: '레타트루타이드', sub: '3상', s: { glp1: 'on', gip: 'on', gcg: 'on' }, note: '레타트루타이드는 GLP-1, GIP, 글루카곤 세 수용체를 켜요. 아직 승인 전이에요.' },
+    { id: 'survo', name: '서보두타이드', sub: '3상', s: { glp1: 'on', gcg: 'on' }, note: '서보두타이드는 GLP-1과 글루카곤 수용체를 켜요. 아직 승인 전이에요.' },
+    { id: 'cagrisema', name: '카그리세마', sub: '심사 중', s: { glp1: 'on', amy: 'on' }, note: '카그리세마는 아밀린 약(카그릴린타이드)과 세마글루타이드, 두 약을 함께 써요. 미국에서 심사 중이에요.' },
+    { id: 'ami', name: '아미크레틴', sub: '3상', s: { glp1: 'on', amy: 'on' }, note: '아미크레틴은 GLP-1과 아밀린 수용체를 한 분자로 켜고, 칼시토닌 수용체도 함께 켜요(이 그림에는 칼시토닌 스위치가 없어요). 두 약을 섞은 카그리세마와 설계가 달라요. 3상이에요 [F56].' },
+    { id: 'mari', name: '마리타이드', sub: '3상', s: { glp1: 'on', gip: 'block' }, note: '마리타이드는 GLP-1 수용체는 켜고 GIP 수용체는 막아요. 4주마다 맞는 약으로 3상이에요.' }
+  ];
+  var curDrug2 = 'sema';
+
+  var EFFECTS = {
+    glp1: { title: 'GLP-1 수용체', items: [
+      ['good', '뇌(시상하부·뇌간): 배부름 신경세포가 켜져 덜 먹고 싶어져요 [F36, F37]'],
+      ['good', '췌장: 혈당이 높을 때만 인슐린이 더 나와요. 그래서 저혈당이 드물어요 [F24, F25]'],
+      ['good', '위: 음식이 천천히 내려가요. 오래 쓰면 이 효과는 약해져요 [F41]'],
+      ['bad', '심장: 심박수가 조금 올라요 [F66]'],
+      ['bad', '뇌간: 이웃한 다른 신경세포가 켜지면 메스꺼움이 생겨요 [F38]']
+    ] },
+    gip: { title: 'GIP 수용체', items: [
+      ['good', '췌장: 밥 먹은 뒤 인슐린 반응을 키워요 [F50]'],
+      ['good', '지방조직: 수용체가 있어요 [F50]'],
+      ['good', '뇌간: 메스꺼움을 덜어 줄 수 있어요(동물 연구) [F57]']
+    ] },
+    gipBlock: { title: 'GIP 수용체를 막으면', items: [
+      ['good', 'GIP 수용체를 막는데도 살이 빠졌어요 [F46]'],
+      ['bad', '켜는 약과 막는 약이 둘 다 듣는 까닭은 사람에서 아직 가려지지 않았어요 [F58]']
+    ] },
+    gcg: { title: '글루카곤 수용체', items: [
+      ['good', '간: 지방을 태우고 에너지 소비를 늘려요. 다만 근거는 주로 동물 연구예요 [F52, F53]'],
+      ['bad', '간: 포도당을 만들어 혈당을 올릴 수 있어요. 그래서 혈당을 내리는 GLP-1과 함께 써요 [F52]'],
+      ['bad', '위장 부작용으로 약을 그만두는 사람이 많았어요(서보두타이드) [W15]']
+    ] },
+    amy: { title: '아밀린 수용체', items: [
+      ['good', '뇌간: 한 끼의 크기를 줄여요. 빠르고 짧은 배부름이에요 [F55]'],
+      ['bad', '아밀린 약도 메스꺼움을 일으키고, 약마다 차이가 커요 [F96]']
+    ] }
+  };
+  var COLORS = { glp1: '#3B7DD8', gip: '#3A9A5B', gcg: '#EA8A2E', amy: '#8E55B8' };
+  // 기관과 그 기관을 밝히는 수용체
+  var ORGANS = [
+    { id: 'brain', label: '뇌', by: ['glp1', 'gip', 'amy'] },
+    { id: 'heart', label: '심장', by: ['glp1'] },
+    { id: 'liver', label: '간', by: ['gcg'] },
+    { id: 'stomach', label: '위', by: ['glp1'] },
+    { id: 'pancreas', label: '췌장', by: ['glp1', 'gip'] },
+    { id: 'fat', label: '지방조직', by: ['gip'] }
+  ];
+  document.getElementById('body').innerHTML =
+    '<svg viewBox="0 0 210 330" role="img" aria-label="사람 몸 그림. 켜진 수용체가 일하는 기관이 밝아져요.">' +
+    '<g stroke-linecap="round" fill="none">' +
+    '<path d="M66 78 L40 178 M134 78 L160 178 M84 200 L82 318 M116 200 L118 318" stroke="#C9CED6" stroke-width="24"/>' +
+    '<path d="M66 78 L40 178 M134 78 L160 178 M84 200 L82 318 M116 200 L118 318" stroke="#F4F6F9" stroke-width="20"/>' +
+    '</g>' +
+    '<circle cx="100" cy="36" r="26" fill="#F4F6F9" stroke="#C9CED6" stroke-width="2"/>' +
+    '<rect x="91" y="60" width="18" height="12" fill="#F4F6F9"/>' +
+    '<path d="M62 74 Q100 64 138 74 Q148 140 146 206 Q100 220 54 206 Q52 140 62 74 Z" fill="#F4F6F9" stroke="#C9CED6" stroke-width="2"/>' +
+    '<ellipse class="organ" id="o-brain" cx="100" cy="33" rx="18" ry="14"/>' +
+    '<path class="organ" id="o-heart" d="M108 96c-6-7-17-3-15 6 1 7 15 15 15 15s14-8 15-15c2-9-9-13-15-6z"/>' +
+    '<path class="organ" id="o-liver" d="M66 122c10-8 32-8 44-2 4 3 1 9-4 10-12 3-26 9-36 8-7-1-9-11-4-16z"/>' +
+    '<path class="organ" id="o-stomach" d="M118 118c10-2 18 6 17 16-1 12-12 19-24 16-6-1-6-8-1-9 7-1 11-5 10-10 0-4-5-6-6-9 0-2 2-4 4-4z"/>' +
+    '<path class="organ" id="o-pancreas" d="M80 155c14-4 32-5 46-3 4 1 4 7 0 8-14 2-31 3-45 3-5 0-6-7-1-8z"/>' +
+    '<ellipse class="organ" id="o-fat" cx="100" cy="190" rx="26" ry="13"/>' +
+    '<text class="olabel" x="130" y="26">뇌</text>' +
+    '<text class="olabel" x="150" y="100">심장</text>' +
+    '<text class="olabel" x="20" y="128">간</text>' +
+    '<text class="olabel" x="152" y="132">위</text>' +
+    '<text class="olabel" x="152" y="162">췌장</text>' +
+    '<text class="olabel" x="150" y="214">지방조직</text>' +
+    '</svg>';
+
+  var swBox = document.getElementById('switches');
+  REC.forEach(function (r) {
+    var b = document.createElement('button');
+    b.className = 'sw'; b.type = 'button'; b.dataset.k = r.k;
+    b.addEventListener('click', function () {
+      state[r.k] = state[r.k] === 'on' ? 'off' : 'on';   // 막음 상태에서 누르면 켬으로
+      curDrug2 = null; render2();
+    });
+    swBox.appendChild(b);
+  });
+  var chips2 = document.getElementById('drugs2');
+  DRUG2.forEach(function (d) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.dataset.id = d.id;
+    b.innerHTML = d.name + ' <small>' + d.sub + '</small>';
+    b.addEventListener('click', function () {
+      curDrug2 = d.id;
+      REC.forEach(function (r) { state[r.k] = d.s[r.k] || 'off'; });
+      render2();
+    });
+    chips2.appendChild(b);
+  });
+
+  function render2() {
+    chips2.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.id === curDrug2)); });
+    swBox.querySelectorAll('.sw').forEach(function (b) {
+      var k = b.dataset.k, st = state[k], nm = REC.filter(function (r) { return r.k === k; })[0].name;
+      b.dataset.state = st;
+      b.setAttribute('aria-pressed', String(st === 'on'));
+      b.innerHTML = nm + '<span class="st">' + (st === 'on' ? '켬' : st === 'block' ? '막음' : '끔') + '</span>';
+      b.setAttribute('aria-label', nm + ' 수용체 ' + (st === 'on' ? '켬' : st === 'block' ? '막음' : '끔'));
+    });
+    ORGANS.forEach(function (o) {
+      var el = document.getElementById('o-' + o.id);
+      var on = o.by.filter(function (k) { return state[k] === 'on'; });
+      if (on.length) { el.style.fill = COLORS[on[0]]; el.style.fillOpacity = '0.85'; el.style.stroke = COLORS[on[0]]; el.classList.add('lit'); }
+      else { el.style.fill = ''; el.style.fillOpacity = ''; el.style.stroke = ''; el.classList.remove('lit'); }
+    });
+    var dn = document.getElementById('drugnote');
+    var d = DRUG2.filter(function (x) { return x.id === curDrug2; })[0];
+    dn.textContent = d ? d.note : '스위치로 직접 고른 조합이에요. 위의 약 이름을 누르면 실제 약의 조합으로 바뀌어요.';
+    var html = '';
+    REC.forEach(function (r) {
+      var st = state[r.k], key = st === 'block' ? 'gipBlock' : (st === 'on' ? r.k : null);
+      if (!key) return;
+      var E = EFFECTS[key];
+      html += '<div class="grp" style="border-left-color:' + COLORS[r.k] + '"><h3>' + E.title + '</h3><ul>';
+      E.items.forEach(function (it) {
+        html += '<li><span class="tag ' + it[0] + '">' + (it[0] === 'good' ? '하는 일' : '조심할 점') + '</span>' + it[1] + '</li>';
+      });
+      html += '</ul></div>';
+    });
+    if (!html) html = '<p>켜진 수용체가 없어요. 스위치를 켜 보세요.</p>';
+    document.getElementById('effects').innerHTML = html;
+  }
+
+  resetSim();
+  render2();
+})();
+</script>
+</body>
+</html>
