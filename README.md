@@ -87,7 +87,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
   요약은 결론을 맺거나("…입니다.") 질문으로 끝나는("…일까?") 완결된 한 문장으로 씁니다. 화면에서 자르지 않으므로 말줄임표로 끝나지 않게 합니다.
 - `publishAt`: 미리 올려 두고 정해진 시각에 공개하는 경우 그 필드 이름.
 - `detail`: 표지 정보가 호별 파일 안에 있을 때 그 파일 주소. 그 안의 값은 `{d.필드}`로 씁니다.
-- `cover.style`: `plain`(표지 그림 그대로) · `overlay`(그림 위에 `mast` 제호와 제목) · `paper`(종이 신문, SVG 그림. 제호가 길면 `mastSize`로 글자 크기를 줄인다 — 기본 25, 카드 너비의 %(cqw). 예: SEOKONOMY 14. 그림(`svg`·`cover`)이 없으면 큰 제목 아래 `source.deck`(부제)·`source.body`(두 단 본문)·`source.foot`(아래 줄)로 지면처럼 채운다 — SEOKONOMY는 `{reading}`·`{summary}`·`{range}`) · `type`(글자만) · `wind`(풍향계 전용) · `tower`(구구탑 전용: 탑 그림) · `guru`(구루 13F 전용: 많이 산·판 종목 막대) · `stock`(Seok's Stock 전용: S&P500 몇 배 곡선, `source.type`도 `stock`) · `gyeol`(결 전용: 한지 바탕 오행 색 물결선과 옹이 고리, `title`·`sub`·`foot`) · `modum`(모둠결 전용: 칠판에 1~4조, 조마다 역할이 고르게 섞인 학생 넷, `kicker`·`title`·`sub`·`foot`).
+- `cover.style`: `plain`(표지 그림 그대로) · `overlay`(그림 위에 `mast` 제호와 제목) · `paper`(종이 신문, SVG 그림. 제호가 길면 `mastSize`로 글자 크기를 줄인다 — 기본 25, 카드 너비의 %(cqw). 예: SEOKONOMY 14. 그림(`svg`·`cover`)이 없으면 큰 제목 아래 `source.deck`(부제)·`source.body`(두 단 본문)·`source.foot`(아래 줄)로 지면처럼 채운다 — SEOKONOMY는 `{reading}`·`{summary}`·`{range}`) · `type`(글자만) · `wind`(풍향계 전용) · `tower`(구구탑 전용: 탑 그림) · `guru`(구루 13F 전용: 많이 산·판 종목 막대) · `stock`(Seok's Stock 전용: S&P500 몇 배 곡선, `source.type`도 `stock`) · `gyeol`(결 전용: 한지 바탕 오행 색 물결선과 옹이 고리, `title`·`sub`·`foot`) · `modum`(모둠결 전용: 칠판에 1~4조, 조마다 역할이 고르게 섞인 학생 넷, `kicker`·`title`·`sub`·`foot`) · `omok`(오목 별빛 대모험 전용: 보랏빛 밤하늘과 별, 나무 오목판에 금빛으로 이어진 흑돌 다섯, `kicker`·`title`·`sub`·`foot`).
 - 구구탑에 새 층이 열리면 `projects.json`의 구구탑 `cover.reached`와 `floors`, `source.summary`를 고칩니다.
 
 ### 2) 새로 만드는 프로그램 — `hub.json` 하나만 두기

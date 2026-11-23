@@ -492,6 +492,46 @@
     </svg>`;
   };
 
+  // 오목 별빛 대모험 표지: 보랏빛 밤하늘과 별, 나무 오목판 위에 흑돌 다섯이 대각선으로 이어져 금빛으로 빛난다.
+  const omokSVG = (c) => {
+    let s = 5150;
+    const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const stars = Array.from({ length: 34 }, () => {
+      const x = (R() * 300).toFixed(1), y = (R() * 150).toFixed(1), r = (0.6 + R() * 1.3).toFixed(2), o = (0.45 + R() * 0.5).toFixed(2);
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${o}"/>`;
+    }).join('');
+    const spark = (x, y, k, col) => `<path d="M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z" fill="${col}"/>`;
+    const X0 = 58, Y0 = 168, G = 23, P = (i) => X0 + i * G;
+    let grid = '';
+    for (let i = 0; i < 9; i++) grid += `<path d="M${P(0)} ${Y0 + i * G}H${P(8)}M${P(i)} ${Y0}V${Y0 + 8 * G}"/>`;
+    const dots = [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]].map(([a, b]) => `<circle cx="${P(a)}" cy="${Y0 + b * G}" r="2.6" fill="#8A6230" opacity=".6"/>`).join('');
+    const win = [[2, 6], [3, 5], [4, 4], [5, 3], [6, 2]];
+    const black = [...win, [4, 6], [2, 3]], white = [[3, 3], [4, 5], [5, 4], [2, 4], [6, 5], [5, 6], [3, 6]];
+    const stone = ([a, b], w) => `<circle cx="${P(a)}" cy="${Y0 + b * G}" r="10" fill="url(#${w ? 'ow' : 'ob'})" stroke="${w ? '#c9c6da' : '#000'}" stroke-width=".8"/>`;
+    const [s0, s4] = [win[0], win[4]];
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '오목')} 표지">
+      <defs>
+        <linearGradient id="osky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2270"/><stop offset=".45" stop-color="#6B4FE8"/><stop offset="1" stop-color="#F4C3DC"/></linearGradient>
+        <radialGradient id="ob" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#6a6a78"/><stop offset=".55" stop-color="#1d1d24"/><stop offset="1" stop-color="#050507"/></radialGradient>
+        <radialGradient id="ow" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f0f8"/><stop offset="1" stop-color="#cfcce0"/></radialGradient>
+        <linearGradient id="owood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D597"/><stop offset="1" stop-color="#E5B56C"/></linearGradient>
+      </defs>
+      <rect width="300" height="400" fill="url(#osky)"/>
+      ${stars}${spark(246, 46, 9, '#FFE38A')}${spark(214, 86, 5, '#fff')}${spark(268, 120, 6, '#FFE38A')}
+      <text x="26" y="42" fill="#FFE38A" font-size="11.5" font-weight="700" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="24" y="96" fill="#fff" font-size="52" font-weight="900" letter-spacing="-1.5">${esc(c.title || '오목')}</text>
+      <text x="26" y="130" fill="#fff" font-size="25" font-weight="800" letter-spacing="-.5">${esc(c.sub || '')}</text>
+      <rect x="44" y="156" width="220" height="220" rx="16" fill="#3A2A86" opacity=".28"/>
+      <rect x="40" y="150" width="220" height="220" rx="16" fill="url(#owood)" stroke="#C99A4E" stroke-width="2"/>
+      <g stroke="#8A6230" stroke-opacity=".5" stroke-width="1.1">${grid}</g>${dots}
+      <path d="M${P(s0[0])} ${Y0 + s0[1] * G}L${P(s4[0])} ${Y0 + s4[1] * G}" stroke="#FFD84D" stroke-width="26" stroke-opacity=".35" stroke-linecap="round"/>
+      ${white.map((p) => stone(p, true)).join('')}${black.map((p) => stone(p, false)).join('')}
+      <path d="M${P(s0[0])} ${Y0 + s0[1] * G}L${P(s4[0])} ${Y0 + s4[1] * G}" stroke="#FFE38A" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/>
+      ${spark(P(s4[0]) + 14, Y0 + s4[1] * G - 14, 8, '#FFE38A')}
+      <text x="150" y="391" fill="#4B3A8F" font-size="11" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -525,6 +565,9 @@
     } else if (st === 'modum') {
       el.className = 'cv cv-wind';
       el.innerHTML = modumSVG(c);
+    } else if (st === 'omok') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = omokSVG(c);
     } else if (st === 'type') {
       el.className = 'cv cv-type';
       el.innerHTML = `<div class="ty-mast">${esc(c.mast || p.name)}</div><div class="ty-q" aria-hidden="true">?</div>
