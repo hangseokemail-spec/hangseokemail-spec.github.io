@@ -8,6 +8,7 @@ import { initReport } from './views/report.js';
 import { initAssets } from './views/assets.js';
 import { initFinder } from './views/finder.js';
 import { esc } from './ui/format.js';
+import { APP_VERSION, APP_BUILT, APP_NOTE } from './version.js';
 import { login, signup, backend, setBackendOverride, pingBackend, restoreSession, logout, currentUser, exportVault, importVault } from './core/auth.js';
 
 const TABS = ['assets', 'backtest', 'finder', 'goal', 'plan', 'report'];
@@ -192,3 +193,33 @@ function openSettings() {
 }
 
 main();
+
+
+// ------------------------------------------------------------------ 화면 맨 아래 버전 표시(2026-11-23)
+// 지금 화면에 실린 코드의 버전을 보여 주고, 서버의 version.json(캐시 없이)이 더 새것이면 새로고침 단추를 띄운다.
+function showVersion(latest) {
+  const el = document.getElementById('appVer');
+  if (!el) return;
+  const [d, t] = APP_BUILT.split(' ');
+  const when = `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일 ${t}`;
+  const newer = latest && latest.v !== APP_VERSION;
+  el.innerHTML = `버전 <b>${esc(APP_VERSION)}</b> · ${esc(when)} 올림${APP_NOTE ? ` · ${esc(APP_NOTE)}` : ''}`
+    + (latest == null ? '' : newer ? ` <span class="ver-new">새 버전 ${esc(latest.v)}이 있어요 <button class="linkbtn" type="button" id="verReload">새로고침</button></span>` : ' <span class="ver-ok">✓ 최신</span>');
+  document.getElementById('verReload')?.addEventListener('click', hardReload);
+}
+async function checkVersion() {
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (r.ok) showVersion(await r.json());
+  } catch { /* 오프라인이면 지금 버전만 */ }
+}
+/** 브라우저에 남은 옛 파일(10분 캐시)까지 새로 받고 다시 열기 */
+async function hardReload() {
+  const urls = new Set([location.pathname, ...performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin) && /\/stock\/(js|css)\//.test(u))]);
+  await Promise.all([...urls].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
+  location.reload();
+}
+showVersion(null);
+checkVersion();
+setInterval(checkVersion, 30 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });

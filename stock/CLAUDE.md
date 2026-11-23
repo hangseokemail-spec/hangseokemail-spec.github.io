@@ -7,6 +7,7 @@
 - 계산을 바꾸면 반드시 `node tests/run.mjs`(96개), `node tests/timing_check.mjs`, `node tests/finder_check.mjs`를 돌려 통과를 확인한다.
 - 개인 데이터는 계정별 암호화 저장소(`js/core/auth.js`)로만. 비밀번호·키 원문을 저장소에 커밋하지 않는다.
 - 커밋 전 `git pull --rebase`(시세 봇이 자주 커밋함).
+- 코드(js·css·index.html)를 바꿔 올릴 때마다 `node tests/version.mjs --bump "바뀐 것 한 줄"`로 버전을 올린다(화면 맨 아래 '버전 2026.11.23-1'). 사용자에게 보고할 때 그 버전 번호를 같이 말한다.
 
 ## GPT(Codex CLI)와 협업하기
 이 PC에는 Codex CLI(`codex`)가 있다. 두 번째 의견이 필요할 때(색·디자인 제안, 코드 검토, 다른 해법) Codex에게 물어 결과를 받아 쓴다.

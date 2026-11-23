@@ -410,6 +410,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-label); 
 .toast button { background: none; border: 0; color: var(--bg-surface); font-weight: 700; text-decoration: underline; cursor: pointer; }
 .pop { position: absolute; z-index: 40; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); padding: var(--sp-4); width: min(340px, 92vw); line-height: 1.5; font-size: var(--fs-label); }
 .footer-note { margin-top: var(--sp-8); font-size: var(--fs-caption); color: var(--text-3); text-align: center; line-height: 1.7; }
+.footer-ver { margin: 6px 0 0; font-size: var(--fs-caption); color: var(--text-3); text-align: center; }
+.footer-ver b { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.footer-ver .ver-ok { color: var(--st-good); margin-left: 4px; }
+.footer-ver .ver-new { color: var(--st-bad); margin-left: 4px; }
 input[type="month"], input[type="date"] { min-width: 0; }
 .bt-input .grid2.months { grid-template-columns: 1fr 1fr; }
 .bt-input .grid2.months .input { padding: 8px 6px; font-size: 14px; }
