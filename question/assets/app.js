@@ -6,7 +6,8 @@
   var PALETTE = ['#1F4FD8', '#D9622B', '#2E9E6A', '#8E44AD', '#C9A227', '#0E8FA6', '#6B7280'];
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
-  var app = { data: null, byId: {}, recent: [], archive: [], base: '#/', cache: {}, charts: [] };
+  var ARCH_STEP = 5; // '지난 질문' 패널에 한 번에 보여 주는 질문 수. 단추를 누를 때마다 이만큼씩 더 보인다.
+  var app = { data: null, byId: {}, recent: [], archive: [], archShown: ARCH_STEP, base: '#/', cache: {}, charts: [] };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -303,19 +304,31 @@
   }
 
   // ---------- archive panel ----------
+  // 여태까지 한 질문을 모두 보여 준다. 최근 것이 맨 위이고, 한 번에 ARCH_STEP개씩 열린다.
   function archHtml() {
-    if (!app.archive.length) {
-      return '<p class="note">아직 지난 질문이 없습니다. 질문이 여섯 개가 되면 가장 오래된 질문부터 이곳으로 옮겨지고, 질문 리스트에서도 계속 볼 수 있습니다.</p>';
+    var all = (app.data && app.data.questions) || [];
+    if (!all.length) {
+      return '<p class="note">아직 질문이 없습니다.</p>';
     }
+    var shown = all.slice(0, app.archShown), rest = all.length - shown.length;
     var h = '', month = '';
-    app.archive.forEach(function (q) {
+    shown.forEach(function (q) {
       var m = String(q.date || '').slice(0, 7);
       if (m !== month) { month = m; h += '<p class="arch-month">' + esc(m.replace('-', '년 ')) + '월</p>'; }
-      h += '<a class="arch-item" href="#/q/' + esc(q.id) + '"><span class="qmeta"><span class="qno">Q' + pad(q.no) + '</span><span>' + esc(dotDate(q.date)) + '</span><span class="pill">' + esc(catOf(q.category).name) + '</span></span><b>' + esc(q.title) + '</b></a>';
+      h += '<a class="arch-item" href="#/q/' + esc(q.id) + '"><span class="qmeta"><span class="qno">Q' + pad(q.no) + '</span><span>' + esc(dotDate(q.date)) + '</span><span class="pill">' + esc(catOf(q.category).name) + '</span>' +
+        (isRecent(q) ? '' : '<span class="pill arch">지난 질문</span>') + '</span><b>' + esc(q.title) + '</b></a>';
     });
+    if (rest > 0) {
+      h += '<button type="button" class="btn-outline arch-more" data-arch-more>' +
+        esc(Math.min(rest, ARCH_STEP)) + '개 더 보기 <span aria-hidden="true">↓</span></button>' +
+        '<p class="arch-count">' + esc(shown.length) + ' / ' + esc(all.length) + '개</p>';
+    } else if (all.length > ARCH_STEP) {
+      h += '<p class="arch-count">모두 ' + esc(all.length) + '개</p>';
+    }
     return h;
   }
   function openArch() {
+    app.archShown = ARCH_STEP;
     $('#archList').innerHTML = archHtml();
     $('#archPanel').hidden = false; $('#archScrim').hidden = false;
     $('#archBtn').setAttribute('aria-expanded', 'true');
@@ -334,6 +347,18 @@
       e.preventDefault();
       var el = document.getElementById(jump.getAttribute('data-jump'));
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    var more = t.closest('[data-arch-more]');
+    if (more) {
+      e.preventDefault();
+      app.archShown += ARCH_STEP;
+      var list = $('#archList');
+      var keep = list.scrollHeight;
+      list.innerHTML = archHtml();
+      var next = list.querySelector('[data-arch-more]');
+      if (next && next.focus) { try { next.focus({ preventScroll: true }); } catch (e2) { next.focus(); } }
+      else { var panel = $('#archPanel'); if (panel) panel.scrollTop = keep; }
       return;
     }
     var rm = t.closest('[data-readmore]');
