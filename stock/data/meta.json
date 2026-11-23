@@ -1,1 +1,33 @@
-{"updated":"2026-11-23T09:03:57Z","fetched":884,"incremental":880,"full":4,"failed":[],"files_changed":633,"tr_check_worst":[["196230",0.00891],["000990",0.0],["095610",0.0],["058610",0.0]]}
+{
+ "updated": "2026-11-23T11:25:24Z",
+ "fetched": 884,
+ "incremental": 880,
+ "full": 4,
+ "failed": [],
+ "files_changed": 633,
+ "tr_check_worst": [
+  [
+   "196230",
+   0.00891
+  ],
+  [
+   "000990",
+   0.0
+  ],
+  [
+   "095610",
+   0.0
+  ],
+  [
+   "058610",
+   0.0
+  ]
+ ],
+ "fund": {
+  "KR_STOCK": {
+   "updated": "2026-11-23T11:25:23Z",
+   "tickers": 162,
+   "nodata": 4
+  }
+ }
+}
