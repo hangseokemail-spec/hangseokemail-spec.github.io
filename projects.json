@@ -21,6 +21,11 @@
       "note": "궁금한 게 생기면 여러 학문의 눈으로 답을 찾아요."
     },
     {
+      "id": "people",
+      "name": "사람",
+      "note": "나와 우리의 결을 읽는 검사, 그리고 학생들의 결로 조를 짜는 학교판."
+    },
+    {
       "id": "play",
       "name": "놀이",
       "note": "가족이 함께 한 층씩 오르는 99층 탑."
@@ -50,7 +55,7 @@
     {
       "id": "always",
       "name": "언제든",
-      "tagline": "생각날 때 들어가 노는 곳."
+      "tagline": "생각날 때 들어가 쓰고 노는 곳."
     }
   ],
   "usMarketClosed": [
@@ -334,6 +339,53 @@
       },
       "read": "https://hangseokemail-spec.github.io/question/data/index.json 의 이 질문 answer와 https://hangseokemail-spec.github.io/question/{file} 보고서 — 질문에 대한 최종 답의 핵심",
       "summaryTone": "한다체"
+    },
+    {
+      "id": "gyeol",
+      "name": "결",
+      "kind": "성향 검사",
+      "desc": "성격검사·16유형 성향·사주를 한 번에 읽어 나만의 결 무늬와 이름을 지어 주고, 아는 사람들과 서로의 결을 맞대 보는 곳",
+      "group": "always",
+      "tab": "people",
+      "url": "/gyeol/",
+      "accent": "#b9654a",
+      "source": {
+        "type": "static",
+        "label": "7분 검사 · 54문항",
+        "title": "나의 결, 우리의 결",
+        "summary": "성격 5요인·16유형 성향·사주를 한 번에 읽어 내 결 무늬와 이름을 지어 주고, 아는 사람들과 모임 링크로 모이면 서로의 결이 어떻게 엮이는지 보여 줘요."
+      },
+      "statusText": "언제든 검사할 수 있어요",
+      "cover": {
+        "style": "gyeol",
+        "title": "결",
+        "sub": "나의 결, 우리의 결",
+        "foot": "성격 5요인 · 16유형 성향 · 사주"
+      }
+    },
+    {
+      "id": "modum",
+      "name": "모둠결",
+      "kind": "학교 조 짜기",
+      "desc": "결의 학교판. 학생이 한 번 검사하면 선생님 명부에 남아, 과목·학기가 바뀌어도 활동마다 조를 짜는 도구",
+      "group": "always",
+      "tab": "people",
+      "url": "/gyeol/modum/#/",
+      "accent": "#2d4b3f",
+      "source": {
+        "type": "static",
+        "label": "결의 학교판 · 선생님과 학생",
+        "title": "학생들의 결을 보고 조를 짜요",
+        "summary": "학생은 7분 검사를 한 번만 하고, 선생님은 명부에 남은 결로 실험·토의·프로젝트마다 센 친구 곁에 받쳐 줄 친구를 넣어 서로 메워 주는 조를 짜요."
+      },
+      "statusText": "언제든 쓸 수 있어요",
+      "cover": {
+        "style": "modum",
+        "kicker": "결의 학교판",
+        "title": "모둠결",
+        "sub": "학생들의 결을 보고 조를 짜요",
+        "foot": "검사는 한 번, 조는 활동마다"
+      }
     },
     {
       "id": "gugutop",

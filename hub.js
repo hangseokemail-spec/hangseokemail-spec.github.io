@@ -416,7 +416,83 @@
     </svg>`;
   };
 
-  const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock'].includes(p.cover && p.cover.style);
+  // 결 표지: 한지 바탕에 오행 색 물결선이 왼쪽 아래에서 오른쪽 위로 흐르고, 옹이(동심 고리)에서 휘어 돈다(결 앱의 og 그림과 같은 느낌).
+  // 늘 같은 그림이 나오도록 씨앗을 고정한 난수로 그린다.
+  const smooth = (pts) => pts.reduce((d, p, i) => {
+    if (!i) return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p3 = pts[i + 1] || p;
+    return d + `C${(p1[0] + (p[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p[1] - p0[1]) / 6).toFixed(1)} ${(p[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  }, '');
+  const gyeolSVG = (c) => {
+    let s = 20261123;
+    const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const COL = ['#E0583F', '#2E5A8C', '#C69447', '#B9654A', '#E0583F', '#5C7FA8', '#3F8F5E', '#9AA3B2', '#B9654A', '#26221D'];
+    const knots = [[196, 214, 34], [118, 300, 26], [246, 120, 24]];
+    const lines = [];
+    for (let i = 0; i < 22; i++) {
+      const y0 = 150 + i * 12.5 + (R() - 0.5) * 10, slope = 0.32 + R() * 0.22;
+      const a = 4 + R() * 12, f = 0.6 + R() * 1.1, ph = R() * 6.28, a2 = R() * 5, ph2 = R() * 6.28;
+      const pts = [];
+      for (let x = -20; x <= 320; x += 17) {
+        let y = y0 - slope * x + a * Math.sin((x / 300) * 6.28 * f + ph) + a2 * Math.sin((x / 300) * 15 + ph2);
+        for (const [kx, ky, kr] of knots) {
+          const dx = x - kx, dy = y - ky, d2 = dx * dx + dy * dy;
+          if (d2 < (kr * 3.2) ** 2) y += (dy >= 0 ? 1 : -1) * kr * 0.9 * Math.exp(-d2 / (2 * (kr * 1.15) ** 2));
+        }
+        pts.push([x, y]);
+      }
+      const w = i % 7 === 3 ? 3.2 : 0.8 + R() * 1.6, op = 0.32 + R() * 0.55;
+      lines.push(`<path d="${smooth(pts)}" stroke="${COL[i % COL.length]}" stroke-width="${w.toFixed(2)}" stroke-opacity="${op.toFixed(2)}"/>`);
+    }
+    const rings = knots.map(([x, y, r], k) => [0.32, 0.62, 0.95].map((t) =>
+      `<ellipse cx="${x}" cy="${y}" rx="${(r * t * 0.62).toFixed(1)}" ry="${(r * t * 0.36).toFixed(1)}" stroke="${k === 1 ? '#2E5A8C' : '#E0583F'}" stroke-opacity=".6" stroke-width="1.3"/>`).join('')).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '결')} 표지">
+      <defs><linearGradient id="gpaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5F0E5"/><stop offset="1" stop-color="#EDE4D2"/></linearGradient>
+        <linearGradient id="gfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3EEE2" stop-opacity=".92"/><stop offset=".62" stop-color="#F3EEE2" stop-opacity=".55"/><stop offset="1" stop-color="#F3EEE2" stop-opacity="0"/></linearGradient></defs>
+      <rect width="300" height="400" fill="url(#gpaper)"/>
+      <g fill="none" stroke-linecap="round">${lines.join('')}${rings}</g>
+      <rect x="0" y="22" width="220" height="150" fill="url(#gfade)"/>
+      <text x="24" y="122" fill="#26221D" font-family="'Noto Serif KR','AppleMyungjo',serif" font-size="98" font-weight="900" letter-spacing="-2">${esc(c.title || '결')}</text>
+      <text x="26" y="156" fill="#26221D" font-family="'Noto Serif KR','AppleMyungjo',serif" font-size="16" font-weight="900">${esc(c.sub || '')}</text>
+      <rect x="0" y="362" width="300" height="38" fill="#F2ECDF" opacity=".86"/>
+      <text x="24" y="386" fill="#6E5D3E" font-size="11" font-weight="600">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
+  // 모둠결 표지: 칠판에 분필로 1~4조를 그린다. 조마다 역할(말문·계획·아이디어·잇기·중심)이 고르게 섞인 학생 넷.
+  const modumSVG = (c) => {
+    const ROLE = { 말문: '#F2A69C', 계획: '#A9CCE6', 아이디어: '#F2D46B', 잇기: '#BFE0A8', 중심: '#EEF1E8' };
+    const teams = c.teams || [['말문', '계획', '아이디어', '잇기'], ['중심', '아이디어', '말문', '계획'], ['잇기', '중심', '계획', '아이디어'], ['말문', '잇기', '중심', '계획']];
+    const box = teams.slice(0, 4).map((t, i) => {
+      const x = 26 + (i % 2) * 128, y = 126 + Math.floor(i / 2) * 108;
+      const kids = t.slice(0, 4).map((r, j) => {
+        const cx = x + 34 + (j % 2) * 52, cy = y + 38 + Math.floor(j / 2) * 36;
+        return `<circle cx="${cx}" cy="${cy}" r="10.5" fill="${ROLE[r] || '#EEF1E8'}" fill-opacity=".9"/>
+          <path d="M${cx - 6} ${cy - 1}q3-3.4 6 0t6 0M${cx - 6} ${cy + 3.4}q3-3.4 6 0t6 0" stroke="#2D4B3F" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <text x="${cx}" y="${cy + 21}" fill="#EEF1E8" fill-opacity=".7" font-size="8.6" text-anchor="middle">${esc(r)}</text>`;
+      }).join('');
+      return `<rect x="${x}" y="${y}" width="120" height="100" rx="10" fill="none" stroke="#EEF1E8" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="5 3.5"/>
+        <text x="${x + 10}" y="${y + 18}" fill="#F2D46B" font-size="12" font-weight="800">${i + 1}조</text>${kids}`;
+    }).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '모둠결')} 표지">
+      <defs><linearGradient id="mboard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#335446"/><stop offset="1" stop-color="#233C32"/></linearGradient></defs>
+      <rect width="300" height="400" fill="#A7ACA4"/>
+      <rect x="9" y="9" width="282" height="362" rx="5" fill="url(#mboard)"/>
+      <g stroke="#EEF1E8" stroke-opacity=".06" stroke-width="16" stroke-linecap="round" fill="none"><path d="M40 330c60-14 120-10 200-22"/><path d="M190 60c30 4 60 0 84-8"/></g>
+      <text x="28" y="44" fill="#F2D46B" font-size="11.5" font-weight="700" letter-spacing="1.5">${esc(c.kicker || '')}</text>
+      <text x="26" y="84" fill="#EEF1E8" font-size="40" font-weight="800" letter-spacing="-1">${esc(c.title || '모둠결')}</text>
+      <path d="M28 94c40-5 92-5 136 0" stroke="#F2D46B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <text x="28" y="114" fill="#EEF1E8" fill-opacity=".72" font-size="12.5">${esc(c.sub || '')}</text>
+      ${box}
+      <text x="28" y="362" fill="#EEF1E8" fill-opacity=".72" font-size="11">${esc(c.foot || '')}</text>
+      <rect x="0" y="371" width="300" height="29" fill="#8E938B"/>
+      <rect x="0" y="371" width="300" height="4" fill="#B9BEB6"/>
+      <rect x="46" y="380" width="26" height="7" rx="3.5" fill="#F4F4EE"/><rect x="82" y="381" width="18" height="6" rx="3" fill="#F2D46B"/>
+      <rect x="208" y="377" width="46" height="13" rx="2.5" fill="#3B3F3C"/><rect x="208" y="377" width="46" height="5" rx="2" fill="#6E6A60"/>
+    </svg>`;
+  };
+
+  const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
     const st = (p.cover && p.cover.style) || 'plain';
@@ -443,6 +519,12 @@
     } else if (st === 'tower') {
       el.className = 'cv cv-wind';
       el.innerHTML = towerSVG(c);
+    } else if (st === 'gyeol') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = gyeolSVG(c);
+    } else if (st === 'modum') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = modumSVG(c);
     } else if (st === 'type') {
       el.className = 'cv cv-type';
       el.innerHTML = `<div class="ty-mast">${esc(c.mast || p.name)}</div><div class="ty-q" aria-hidden="true">?</div>
