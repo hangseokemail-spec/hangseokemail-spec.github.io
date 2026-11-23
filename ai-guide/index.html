@@ -16576,11 +16576,13 @@ ___
 <ol>
 <li>브라우저에서 code.visualstudio.com 을 열고 Download for Windows를 누른다. 내려받은 파일 이름이 <code>VSCodeUserSetup-…exe</code>인지 본다. 이것이 '사용자 설치판(User setup)'이다.</li>
 <li>사용자 설치판을 고른다. 공식 문서는 대부분의 사람에게 이 판을 권한다. 관리자 권한이 필요 없고 뒤에서 자동으로 업데이트된다. 컴퓨터의 모든 사용자에게 깔아야 할 때만 시스템 설치판(관리자 권한 필요)을 쓴다. ARM 노트북이면 Arm64 판을 받는다.</li>
-<li>설치 중 '추가 작업 선택' 화면에서 네 칸을 모두 켠다.
-   - Add "Open with Code" action to Windows Explorer file context menu(파일 오른쪽 클릭 메뉴에 'Code(으)로 열기')
-   - Add "Open with Code" action to Windows Explorer directory context menu(폴더 오른쪽 클릭 메뉴에 'Code(으)로 열기')
-   - Register Code as an editor for supported file types(지원 파일을 Code로 열기)
-   - Add to PATH(터미널에서 <code>code</code> 명령 쓰기, 터미널을 다시 열어야 적용)</li>
+<li>설치 중 '추가 작업 선택' 화면에서 네 칸을 모두 켠다.<ul>
+<li>Add "Open with Code" action to Windows Explorer file context menu(파일 오른쪽 클릭 메뉴에 'Code(으)로 열기')</li>
+<li>Add "Open with Code" action to Windows Explorer directory context menu(폴더 오른쪽 클릭 메뉴에 'Code(으)로 열기')</li>
+<li>Register Code as an editor for supported file types(지원 파일을 Code로 열기)</li>
+<li>Add to PATH(터미널에서 <code>code</code> 명령 쓰기, 터미널을 다시 열어야 적용)</li>
+</ul>
+</li>
 <li>설치를 마치고 VS Code를 연다.</li>
 </ol>
 <p><strong>할 일(Mac)</strong> <code>.dmg</code>(또는 <code>.zip</code>)를 내려받아 <code>Visual Studio Code.app</code>을 '응용 프로그램' 폴더로 끈다. 처음 열 때 "인터넷에서 받은 앱" 경고가 뜨면 열기를 누른다. 터미널에서 <code>code</code>를 쓰려면 VS Code 안에서 Cmd+Shift+P를 누르고 <code>Shell Command: Install 'code' command in PATH</code>를 실행한다.</p>
@@ -16772,15 +16774,19 @@ ___
 <p><strong>할 일</strong></p>
 <ol>
 <li>Ctrl+Shift+X(Mac: Cmd+Shift+X)로 확장 보기를 열고 <code>Claude Code</code>를 친다.</li>
-<li>설치 전에 세 가지를 본다.
-   - 이름: Claude Code for VS Code
-   - 게시자: Anthropic(anthropic.com)
-   - 설치 수: 2026-11-23 검색 화면 기준 약 1,225만. 이름이 비슷하고 설치 수가 적은 것은 가짜일 수 있다.</li>
+<li>설치 전에 세 가지를 본다.<ul>
+<li>이름: Claude Code for VS Code</li>
+<li>게시자: Anthropic(anthropic.com)</li>
+<li>설치 수: 2026-11-23 검색 화면 기준 약 1,225만. 이름이 비슷하고 설치 수가 적은 것은 가짜일 수 있다.</li>
+</ul>
+</li>
 <li>설치(Install)를 누른다. 목록에 안 보이면 명령 팔레트에서 <code>Developer: Reload Window</code>를 실행한다.</li>
-<li>아무 파일이나 하나 열면 편집기 오른쪽 위에 Spark 아이콘(✻ 모양)이 생긴다. 누르면 Claude 패널이 열린다. 파일이 없어도 다른 길이 있다.
-   - 오른쪽 아래 상태 표시줄의 '✻ Claude Code'
-   - 왼쪽 활동 막대의 Spark 아이콘(대화 목록)
-   - 명령 팔레트의 <code>Claude Code: Open in New Tab</code></li>
+<li>아무 파일이나 하나 열면 편집기 오른쪽 위에 Spark 아이콘(✻ 모양)이 생긴다. 누르면 Claude 패널이 열린다. 파일이 없어도 다른 길이 있다.<ul>
+<li>오른쪽 아래 상태 표시줄의 '✻ Claude Code'</li>
+<li>왼쪽 활동 막대의 Spark 아이콘(대화 목록)</li>
+<li>명령 팔레트의 <code>Claude Code: Open in New Tab</code></li>
+</ul>
+</li>
 <li>처음 열면 로그인 화면이 뜬다. Sign in → 브라우저에서 Claude 계정으로 허용 → VS Code로 돌아온다.</li>
 <li>Learn Claude Code 점검표가 뜬다. Show me로 하나씩 따라 하거나 X로 닫는다. 나중에 둘러보려면 명령 팔레트에서 <code>Claude Code: Open Walkthrough</code>를 실행한다.</li>
 <li>패널 탭을 끌어 오른쪽 보조 사이드바에 놓는다. 파일을 보면서 Claude와 이야기하기 좋다. 한 번 옮기면 그 자리를 기억한다.</li>
