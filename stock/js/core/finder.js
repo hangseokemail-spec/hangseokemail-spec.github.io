@@ -143,7 +143,7 @@ function rankSteps(c, r, n, one) {
   steps.push({ k: '후보', t: cand });
   // 2) 점수(순위 기준): 수식(영어 원래 표현 + 한국말)과 '자세한 의미 해석'
   const doc = metricDoc(r);
-  if (doc) { steps.push({ k: '점수', t: `${doc.formula}. ${doc.order}로 줄을 세워요.${isFundMetric(r.metric) || FACTORS[r.metric]?.fund ? ' 실적은 공시한 날 뒤부터만 써요.' : ''}`, doc }); }
+  if (doc) { const after = `${doc.order}로 줄을 세워요.${isFundMetric(r.metric) || FACTORS[r.metric]?.fund ? ' 실적은 공시한 날 뒤부터만 써요.' : ''}`; steps.push({ k: '점수', t: `${doc.formula}. ${after}`, fx: doc.formula, after, doc }); }
   let how;
   if (r.metric === 'mcap') how = '시가총액(주가 × 주식 수)이 큰 순서로 줄을 세워요.';
   else if (r.metric === 'mom') how = `최근 ${r.lookback}개월 수익률${r.skip ? `(바로 지난 ${r.skip}개월은 빼고)` : ''}이 높은 순서로 줄을 세워요. 배당을 다시 넣은 값으로 재요.`;

@@ -29,7 +29,7 @@ function save() { G.at = Date.now(); store('ss.goal', G); }
 function render() {
   G = loadGoal();
   root.innerHTML = `
-    <div class="view-intro"><h1>목표</h1><p>얼마를 언제까지 모을지 정하는 곳이에요. <b>1</b> 목표 금액을 정하고 <b>2</b> 모으는 방법을 고른 뒤 <b>3</b> 모이는 모습을 확인하세요. 정한 값은 <b>노후</b> 탭의 기본값이 돼요.</p></div>
+    <div class="view-intro"><h1>목표</h1><p>얼마를 언제까지 모을지 정해요. <span class="n-dot">1</span>목표 금액 → <span class="n-dot">2</span>모으는 방법 → <span class="n-dot">3</span>모이는 모습 순서로 보면 되고, 여기서 정한 값이 노후·리포트 탭의 기본값이 돼요.</p></div>
     <div id="goalCards"></div>
     <section class="gcard gpath" aria-labelledby="gpTitle">
       <div class="gtitle-row"><span class="gstep">3</span><h2 class="gtitle" id="gpTitle">돈이 모이는 모습 <small>2번대로 넣었을 때 해마다 통장 숫자</small></h2></div>

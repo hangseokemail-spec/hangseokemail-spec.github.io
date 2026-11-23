@@ -752,7 +752,8 @@ label.field > .when-tag { justify-self: start; }
 /* ================= 2026-11-21 목표 탭 / 노후 탭 분리 ================= */
 .view-intro { margin: 0 0 var(--sp-4); }
 .view-intro h1 { margin: 0 0 2px; font-size: var(--fs-title); font-weight: 760; letter-spacing: -0.01em; }
-.view-intro p { margin: 0; color: var(--text-2); font-size: var(--fs-label); max-width: 80ch; }
+.view-intro p { margin: 0; color: var(--text-2); font-size: var(--fs-label); word-break: keep-all; text-wrap: pretty; }
+.view-intro .n-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; margin-right: 3px; vertical-align: 1px; }
 .gstep { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 760; font-size: 14px; flex: none; }
 .gtitle small { font-size: var(--fs-caption); font-weight: 550; color: var(--text-3); margin-left: 4px; }
 .gtitle-row { flex-wrap: wrap; }
@@ -1249,3 +1250,74 @@ a.btn { text-decoration: none; }
   .chk-tbl td:nth-child(2) { white-space: normal; }
 }
 .rp2-track .rp-facts { margin-top: var(--sp-3); }
+
+/* 노후: 해마다 매달 쓸 돈 — 연도를 가로로, 그 아래 카드(2026-11-23) */
+.sp-block { display: grid; grid-template-columns: 92px repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-top: var(--sp-2); }
+.sp-lbs, .sp-card { display: grid; grid-template-rows: 40px 22px 22px 22px 18px; align-items: center; }
+.sp-lbs .sp-v { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.sp-card { background: var(--bg-sunken); border: 1px solid var(--border); border-radius: var(--r-ctrl); padding: 0 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.sp-card .sp-y { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+.sp-card .sp-y b { font-size: 14px; }
+.sp-card .sp-y span { font-size: 11px; color: var(--text-3); }
+.sp-card .sp-v { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.sp-tag { display: flex; gap: 3px; justify-content: flex-end; overflow: hidden; }
+.sp-tag span { font-size: 10px; line-height: 15px; padding: 0 4px; border-radius: 6px; background: var(--bg-selected); color: var(--accent); white-space: nowrap; }
+.sp-card.pen { border-color: var(--accent); }
+.sp-card.ret { border-color: var(--text-3); }
+.sp-card.dep { background: var(--st-bad-bg); border-color: var(--st-bad); }
+.sp-card.dep .sp-tag span { color: var(--st-bad); }
+@media (max-width: 640px) {
+  .sp-block { grid-template-columns: 46px repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+  .sp-lbs .sp-v { font-size: 11px; line-height: 1.1; }
+  .sp-lbs .lb-l { display: none; }
+  .sp-rest { min-height: 0; font-size: 12px; }
+  .sp-card { padding: 0 4px; }
+  .sp-card .sp-v { font-size: 12px; }
+  .sp-card .sp-y b { font-size: 13px; }
+}
+
+/* 노후: 남길 돈 → 매달 쓸 수 있는 생활비 */
+.rp-legacy { margin-bottom: var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.rp-leg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: center; }
+.rp-leg-q h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-section); font-weight: 760; }
+.rp-leg-in { display: flex; gap: var(--sp-2); align-items: center; max-width: 360px; }
+.rp-leg-in .input-unit { flex: 1; }
+.rp-leg-q .cap { margin: 6px 0 0; }
+.rp-leg-out { border-left: 3px solid var(--accent); padding-left: var(--sp-4); }
+.rp-leg-lb { font-size: var(--fs-label); color: var(--text-2); }
+.rp-leg-v { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.rp-leg-out .cap { margin: 0 0 8px; }
+@media (max-width: 760px) {
+  .rp-legacy { padding: var(--sp-4); }
+  .rp-leg { grid-template-columns: 1fr; gap: var(--sp-3); }
+  .rp-leg-out { border-left: 0; border-top: 1px solid var(--border); padding: var(--sp-3) 0 0; }
+  .rp-leg-v { font-size: 24px; }
+}
+
+/* 노후: 이렇게 바꾸면? — 무엇을 얼마에서 얼마로 */
+.rp-alts-h { margin-bottom: 8px; }
+.rp-alts-h b { font-size: var(--fs-label); margin-right: 6px; }
+.alt-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
+.alt-chip .ac-k { font-size: 11.5px; color: var(--text-3); }
+.alt-chip b { font-size: 15px; }
+.alt-chip .ac-d { font-size: 12px; color: var(--text-2); }
+
+/* 점수 수식: 나누기는 분수, 한국말 설명은 작게(2026-11-23) */
+.fx-math { margin: 6px 0 4px; }
+.fx-eq { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; font-size: 15px; line-height: 1.35; color: var(--text-1); }
+.fx-side { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.fx-op { margin: 0 .4em; color: var(--text-2); }
+.fx-eqs { font-weight: 700; }
+.fx-k { font-size: .78em; color: var(--text-3); margin-left: 1px; }
+.frac { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; margin: 0 .2em; text-align: center; }
+.frac > .fn { border-bottom: 1.5px solid currentColor; padding: 0 .35em .2em; }
+.frac > .fd { padding: .2em .35em 0; }
+.frac.sm { font-size: .8em; }
+.fx-notes { font-size: var(--fs-caption); color: var(--text-3); margin-top: 4px; }
+.fx-note .fx-math { margin-top: 4px; }
+.rc-steps .fx-math { margin: 2px 0 6px; }
+@media (max-width: 640px) { .fx-eq { font-size: 14px; } }
+
+.sp-rest { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 12px; border-radius: var(--r-ctrl); border: 1px dashed var(--st-bad); background: var(--st-bad-bg); font-size: 13px; min-height: 124px; }
+.sp-rest b { color: var(--st-bad); font-size: 14px; }
+.sp-rest span { color: var(--text-2); }

@@ -237,7 +237,7 @@ export function computePlan(st) {
     currentAge: +st.age, retireAge: +st.retireAge, endAge: +st.endAge, monthlyExpenseToday: +st.expenseToday || 0, inflation: infl,
     pensions: (st.pensions || []).map((p) => { const sa = pensionStartAge(p, st.age); return { monthly: +p.monthly || 0, basis: 'today', startAge: sa, endAge: p.years ? sa + +p.years : null, indexed: p.indexed !== false }; }),
     events: (st.events || []).filter((e) => e.age >= st.retireAge).map((e) => ({ age: +e.age, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: +e.years || 1 })),
-    retireSegments: decSegs, compounding: 'effective', withdrawTiming: 'begin', legacy: +st.legacy || 0,
+    retireSegments: decSegs, compounding: 'effective', withdrawTiming: 'begin', legacy: legacyNominal(st),
   };
   const lp = lifePlan(acc, ret);
   const gap = lp.fvAtRetire - lp.needAtRetire;
@@ -294,12 +294,17 @@ function solveRetireAge(st) {
   }
   return null;
 }
+/** 기대 수명 때 남길 돈(그해 통장 숫자). 화면은 현재 가치(legacyToday)로 받고 물가만큼 키운다 */
+export function legacyNominal(st) {
+  if (st.legacyToday != null) return (+st.legacyToday || 0) * Math.pow(1 + (+st.inflation || 0) / 100, Math.max(0, +st.endAge - +st.age));
+  return +st.legacy || 0;
+}
 function solveSustainableExpense(st) {
   if (st._noAlt) return null;
   let lo = 0, hi = Math.max(1e6, (+st.expenseToday || 0) * 4);
   const ok = (x) => {
     const r = computePlan({ ...st, expenseToday: x, _noAlt: true });
-    return r.lp.depletionAge == null && r.lp.endBalance >= (+st.legacy || 0) - 1;
+    return r.lp.depletionAge == null && r.lp.endBalance >= legacyNominal(st) - 1;
   };
   if (!ok(lo)) return null;
   for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }

@@ -2,7 +2,7 @@
 import { $, $$, store, toast, sheet } from '../ui/dom.js';
 import { fmtPct, esc, dirClass } from '../ui/format.js';
 import { mount, css, isMobile } from '../ui/charts.js';
-import { metricDocHtml } from '../core/metricdoc.js';
+import { metricDocHtml, formulaHtml } from '../core/metricdoc.js';
 import { findStrategies, candSentence, candRule, candToBacktest } from '../core/finder.js';
 import { loadUniverse } from '../core/data.js';
 
@@ -131,7 +131,7 @@ function ruleBlock(c, halfY) {
   const stat = c.timing && c.nOut != null && c.timing.signal !== 'each'
     ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `피신 <b>${c.nOut}번</b>, 피신해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 피신하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '피신해 있을 때'}</span>` : ''}</p>` : '';
   return `<p class="rc-rule">${esc(r.title)}</p>
-    <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
+    <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${x.fx ? `${formulaHtml(x.fx, esc)}${esc(x.after)}` : esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
 }
 function recCard(c, i, halfY) {
   return `<article class="rec-card${c.ok ? ' ok' : ''}">

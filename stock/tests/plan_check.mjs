@@ -1,5 +1,5 @@
 // 노후 계산 점검(2026-11-22): 연금 시작 연도(현행법), 해마다 매달 쓸 돈 표, 최대로 쓸 수 있는 생활비
-import { computePlan, defaultPensionYear, pensionStartAge, yearlySpend, thisYear } from '../js/core/plan.js';
+import { computePlan, defaultPensionYear, pensionStartAge, yearlySpend, thisYear, legacyNominal } from '../js/core/plan.js';
 
 let ok = 0, bad = 0;
 const t = (name, cond, info = '') => { if (cond) ok++; else { bad++; console.log('실패', name, info); } };
@@ -23,7 +23,7 @@ const r = computePlan(st);
 const rows = yearlySpend(st, r);
 t('표 길이 = 쓰는 기간', rows.length === 32, rows.length);
 t('첫 해 = 은퇴 연도', rows[0].year === Y + 13 && rows[0].age === 58);
-t('첫 해 생활비 = 오늘 돈 × 물가^13년', Math.abs(rows[0].expense - 5e6 * 1.025 ** 13) < 1);
+t('첫 해 생활비 = 현재 가치 × 물가^13년', Math.abs(rows[0].expense - 5e6 * 1.025 ** 13) < 1);
 t('해마다 물가만큼 오름', Math.abs(rows[5].expense / rows[4].expense - 1.025) < 1e-9);
 const ps = rows.find((x) => x.pensionStart);
 t('연금 시작 연도', ps && ps.year === Y + 20 && ps.age === 65, ps && ps.year);
@@ -44,6 +44,14 @@ const st3 = { ...st, legacy: 1e8 };
 const se = computePlan(st3).alts.find((a) => a.id === 'expense');
 const r3 = computePlan({ ...st3, expenseToday: se.value, _noAlt: true });
 t('최대 생활비 → 남길 돈만 남음', r3.lp.depletionAge == null && Math.abs(r3.lp.endBalance - 1e8) < 1e6, r3.lp.endBalance);
+
+// 남길 돈을 현재 가치로: 기대 수명 해의 통장 숫자 = 현재 가치 × 물가^(기대 수명 − 나이)
+const st4 = { ...st, legacyToday: 1e8 };
+t('남길 돈 현재 가치 → 그해 숫자', Math.abs(legacyNominal(st4) - 1e8 * 1.025 ** 45) < 1);
+const se4 = computePlan(st4).alts.find((a) => a.id === 'expense');
+const r4 = computePlan({ ...st4, expenseToday: se4.value, _noAlt: true });
+t('현재 가치 남길 돈 지키며 최대 생활비', r4.lp.depletionAge == null && Math.abs(r4.lp.endBalance - legacyNominal(st4)) < 2e6, r4.lp.endBalance);
+t('남길 돈이 크면 생활비가 줄어듦', se4.value < computePlan(st).alts.find((a) => a.id === 'expense').value);
 
 console.log(`plan: 통과 ${ok} / 실패 ${bad}`);
 if (bad) process.exit(1);

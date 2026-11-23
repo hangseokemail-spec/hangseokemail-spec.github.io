@@ -21,7 +21,7 @@ function render() {
   requestAssetsTotal((t, l) => { assets = t || 0; assetsLb = l || ''; });
   const bt = (store('ss.btHistory') || [])[0];
   const d = new Date();
-  const head = `<div class="view-intro"><h1>자산 목표 리포트</h1><p>내 자산·목표·노후·백테스트에서 정한 것을 한 장으로 모았어요. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 기준이고, 다른 탭에서 숫자를 바꾸면 여기도 바로 바뀌어요.</p></div>`;
+  const head = `<div class="view-intro"><h1>자산 목표 리포트</h1><p>내 자산·목표·노후·백테스트에서 정한 것을 ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 기준 한 장으로 모았고, 다른 탭에서 숫자를 바꾸면 여기도 바로 바뀌어요.</p></div>`;
   if (!rd) {
     root.innerHTML = `${head}<div class="rp2-empty surface"><p>아직 정한 목표나 노후 계획이 없어요.</p><div class="row"><a class="btn primary" href="#goal">목표 정하러 가기</a><a class="btn" href="#plan">노후 계획 보기</a></div></div>`;
     return;
@@ -46,15 +46,15 @@ function render() {
   const goalOk = G ? G.ratePct <= 15 : false;
   const steps = [
     { n: 1, t: '지금 가진 돈', v: assets ? fmtKRW(assets) : fmtKRW(p.initial), sub: assets ? `${esc(assetsLb || '내 자산')} 기준${Math.abs(assets - p.initial) / Math.max(1, assets) > 0.1 ? ` · 노후 계획엔 ${esc(fmtKRWShort(p.initial))}로 넣었어요` : ''}` : '노후 계획에 넣은 돈 · 내 자산 탭에 넣으면 실제 금액으로 보여요', href: '#assets' },
-    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 숫자 · 오늘 돈 ${esc(fmtKRWShort(G.today))}어치`, href: '#goal' }
+    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 숫자 · 현재 가치 ${esc(fmtKRWShort(G.today))}`, href: '#goal' }
       : { n: 2, t: '목표', v: '아직 없음', sub: '목표 탭에서 정하면 여기 나와요', href: '#goal' },
     G ? { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(G.monthly)} · 연 ${G.ratePct}%`, sub: `처음 ${esc(fmtKRWShort(G.initial))}로 시작 → ${esc(span(G.months))} 뒤 ${esc(fmtKRWShort(G.end))}`, stamp: goalOk ? ['good', '목표 달성 가능'] : ['caution', '수익률이 높아요'], href: '#goal' }
       : { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(p.monthly)}`, sub: `연 ${(needRate * 100).toFixed(1)}% 가정`, href: '#plan' },
-    { n: 4, t: `노후(${p.retireAge}세 은퇴)`, v: `${short ? '−' : '+'}${fmtKRWShort(Math.abs(res.gap))}`, vTone: short ? 'bad' : 'good', sub: `모일 돈 ${esc(fmtKRWShort(lp.fvAtRetire))} · 필요한 돈 ${esc(fmtKRWShort(lp.needAtRetire))}<br>생활비 월 ${esc(fmtKRWShort(p.expenseToday))}(오늘 돈)${pens ? ` · 연금 ${esc(fmtKRWShort(pens))}` : ''}`, stamp: short ? ['bad', depl ? `${lp.depletionAgeYears}세에 바닥` : '은퇴 때 부족'] : ['good', '여유 있어요'], href: '#plan' },
+    { n: 4, t: `노후(${p.retireAge}세 은퇴)`, v: `${short ? '−' : '+'}${fmtKRWShort(Math.abs(res.gap))}`, vTone: short ? 'bad' : 'good', sub: `모일 돈 ${esc(fmtKRWShort(lp.fvAtRetire))} · 필요한 돈 ${esc(fmtKRWShort(lp.needAtRetire))}<br>생활비 월 ${esc(fmtKRWShort(p.expenseToday))}(현재 가치)${pens ? ` · 연금 ${esc(fmtKRWShort(pens))}` : ''}`, stamp: short ? ['bad', depl ? `${lp.depletionAgeYears}세에 바닥` : '은퇴 때 부족'] : ['good', '여유 있어요'], href: '#plan' },
   ];
 
   // ---- 채우는 길(부족할 때): 이 중 하나만
-  const ACT = { monthly: (a) => ['매달 더 모으기', `월 ${fmtKRWShort(a.value)}`, `지금보다 +${fmtKRWShort(a.value - a.from)}`], rate: (a) => ['수익률 높이기', `연 ${fmtPct(needRate)}`, `지금보다 +${(a.value * 100).toFixed(1)}%p`], retire: (a) => ['은퇴 늦추기', `${a.value}세 은퇴`, `+${a.value - a.from}년`], expense: (a) => ['생활비 줄이기', `월 ${fmtKRWShort(a.value)}`, `지금 ${fmtKRWShort(a.from)}에서(오늘 돈)`] };
+  const ACT = { monthly: (a) => ['매달 더 모으기', `월 ${fmtKRWShort(a.value)}`, `지금보다 +${fmtKRWShort(a.value - a.from)}`], rate: (a) => ['수익률 높이기', `연 ${fmtPct(needRate)}`, `지금보다 +${(a.value * 100).toFixed(1)}%p`], retire: (a) => ['은퇴 늦추기', `${a.value}세 은퇴`, `+${a.value - a.from}년`], expense: (a) => ['생활비 줄이기', `월 ${fmtKRWShort(a.value)}`, `지금 ${fmtKRWShort(a.from)}에서(현재 가치)`] };
   const fixes = short || depl ? alts.filter((a) => ACT[a.id]).map((a) => ACT[a.id](a)) : [];
   // 목표와 필요한 돈이 어긋날 때
   const goalLow = G && G.target < lp.needAtRetire * 0.95;

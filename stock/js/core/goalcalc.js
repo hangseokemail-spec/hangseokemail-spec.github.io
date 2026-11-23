@@ -1,13 +1,13 @@
 // 목표·노후 맨 위 카드 계산: ① 돈의 가치 저울 ② 실행 목표(네 가지 질문)
 // 규칙은 core/plan.js와 같다: 연 수익률 r → 월 i = (1+r)^(1/12) − 1(실효 복리), 적립은 월말, 기간은 개월 단위.
-// 저울: 그해 통장 숫자 = 오늘 돈 × (1 + 물가)^기간(년).
+// 저울: 그해 통장 숫자 = 현재 가치 × (1 + 물가)^기간(년).
 
 export const MAX_MONTHS = 1200; // 100년
 
 export const growth = (infl, years) => Math.pow(1 + infl, years);
-/** 오늘 돈 → 그해 통장 숫자 */
+/** 현재 가치 → 그해 통장 숫자 */
 export function toThen(today, years, infl) { return today * growth(infl, years); }
-/** 그해 통장 숫자 → 오늘 돈 */
+/** 그해 통장 숫자 → 현재 가치 */
 export function toToday(then, years, infl) { return then / growth(infl, years); }
 
 export const monthly = (r) => Math.pow(1 + r, 1 / 12) - 1;
@@ -92,7 +92,7 @@ export function singleRatePct(P0, C, segs, n) {
   const r = solveRate({ target: segFV(P0, C, segs, n), initial: P0, monthlyAmt: C, months: n });
   return r.value != null ? Math.round(r.value * 1000) / 10 : +segs[0].rate;
 }
-/** 저울에서 가져온 목표(오늘 돈 기준)를 물가만큼 키워도 닿는 가장 짧은 기간 */
+/** 저울에서 가져온 목표(현재 가치 기준)를 물가만큼 키워도 닿는 가장 짧은 기간 */
 export function solveMonthsReal({ today, infl, initial, monthlyAmt, rate }) {
   const i = monthly(rate);
   let B = initial;

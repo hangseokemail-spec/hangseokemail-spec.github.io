@@ -90,3 +90,79 @@ export function metricDocHtml(doc, esc) {
     <dt>왜 의미가 있나</dt><dd>${esc(doc.why)}</dd>
     <dt>근거</dt><dd>${esc(doc.paper)}</dd></dl></details>`;
 }
+
+// ------------------------------------------------------------------ 수식을 수식 모양으로(2026-11-23): 나누기는 분수, 한국말 설명은 작게
+const OPS = [' + ', ' − ', ' × ', ' ÷ '];
+/** 괄호([], ()) 밖에서만 seps로 자르기 → [조각, 구분자, 조각, …] */
+function splitTop(str, seps) {
+  const out = []; let depth = 0, last = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str[i];
+    if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth = Math.max(0, depth - 1);
+    else if (depth === 0) {
+      const sep = seps.find((s) => str.startsWith(s, i));
+      if (sep) { out.push(str.slice(last, i), sep); i += sep.length - 1; last = i + 1; }
+    }
+  }
+  out.push(str.slice(last));
+  return out;
+}
+/** 맨 바깥이 한 쌍의 괄호로 싸여 있으면 [여는, 안, 닫는] */
+function wrapped(str) {
+  const o = str[0], c = o === '(' ? ')' : o === '[' ? ']' : null;
+  if (!c || str[str.length - 1] !== c) return null;
+  let d = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str[i] === '(' || str[i] === '[') d++;
+    else if (str[i] === ')' || str[i] === ']') { d--; if (d === 0 && i < str.length - 1) return null; }
+  }
+  return [o, str.slice(1, -1), c];
+}
+const FRAC_CH = { '½': [1, 2], '¼': [1, 4], '⅕': [1, 5], '⅓': [1, 3] };
+const frac = (n, d, cls = '') => `<span class="frac${cls}"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
+function term(str, esc, bare = false) {
+  const t = str.trim();
+  if (FRAC_CH[t]) return frac(...FRAC_CH[t], ' sm');
+  if (/^−[([]/.test(t)) return `−${term(t.slice(1), esc)}`;
+  const w = wrapped(t);
+  if (w && (splitTop(w[1], OPS).length > 1 || splitTop(w[1], [', ']).length > 1)) {
+    const [main, , ...tail] = splitTop(w[1], [', ']);
+    const inner = expr(main, esc) + (tail.length ? `<span class="fx-k">, ${esc(tail.filter((_, i) => i % 2 === 0).join(', '))}</span>` : '');
+    return bare ? inner : `${w[0]}${inner}${w[2]}`;
+  }
+  // 이름 뒤 한국말 괄호는 작게: Revenue(매출) → Revenue (매출). 괄호 안에 괄호가 있어도 바깥 괄호째로
+  let out = '', i = 0;
+  while (i < t.length) {
+    if (t[i] === '(') {
+      let d = 0, j = i;
+      for (; j < t.length; j++) { if (t[j] === '(') d++; else if (t[j] === ')') { d--; if (d === 0) break; } }
+      const grp = t.slice(i, j + 1);
+      const fn = /(Cov|Var|Rank|Max|Min)$/.test(t.slice(0, i)); // 함수 인자는 그대로
+      out += /[가-힣]/.test(grp) && !fn ? `<span class="fx-k">${esc(grp)}</span>` : esc(grp);
+      i = j + 1;
+    } else { out += esc(t[i]); i++; }
+  }
+  return `<span class="fx-t">${out}</span>`;
+}
+function expr(str, esc) {
+  const parts = splitTop(str.trim(), OPS);
+  const items = [parts[0]];
+  const ops = [];
+  for (let i = 1; i < parts.length; i += 2) { ops.push(parts[i].trim()); items.push(parts[i + 1]); }
+  // 나누기는 바로 앞뒤 항을 분수로
+  const html = [{ h: term(items[0], esc), i: 0 }];
+  for (let i = 0; i < ops.length; i++) {
+    if (ops[i] === '÷') { const prev = html.pop(); html.push({ h: frac(prev.frac ? prev.h : term(items[prev.i], esc, true), term(items[i + 1], esc, true)), frac: true }); }
+    else { html.push({ h: `<span class="fx-op">${ops[i]}</span>` }); html.push({ h: term(items[i + 1], esc), i: i + 1 }); }
+  }
+  return html.map((x) => x.h).join('');
+}
+/** 'A = B ÷ C − 1 · 설명' → 수식 HTML(분수) + 아래 설명 */
+export function formulaHtml(f, esc) {
+  if (!f) return '';
+  const cut = splitTop(f, [' · ', ' — ']);
+  const main = cut[0], notes = cut.slice(2).filter((_, i) => i % 2 === 0);
+  const sides = splitTop(main, [' = ']).filter((_, i) => i % 2 === 0);
+  return `<div class="fx-math"><div class="fx-eq">${sides.map((sd) => `<span class="fx-side">${expr(sd, esc)}</span>`).join('<span class="fx-op fx-eqs">=</span>')}</div>${notes.length ? `<div class="fx-notes">${esc(notes.join(' · '))}</div>` : ''}</div>`;
+}
