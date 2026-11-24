@@ -14,7 +14,7 @@ ROOT = os.path.join(HERE, "..")
 SCALE = {"매수": 2, "분할매수": 1, "관망": 0, "분할매도": -1, "매도": -2}
 NAME = {v: k for k, v in SCALE.items()}
 LABELS = ["상승 추세 중 조정", "하락 추세 중 반등", "조정이 깊어짐", "상승 추세", "하락 추세"]
-ROLE = {"A": "추세·국면", "B": "패턴·매매 가격", "C": "위험·반대 근거", "D": "최종 중재"}
+ROLE = {"A": "추세·국면", "B": "패턴·매매 가격", "C": "위험·반대 근거", "D": "의견 종합"}
 
 
 def weights():
@@ -58,7 +58,7 @@ def aggregate(votes, w=None, watch=False, market_state=None, first_seen=False):
 
 def final_from(agg, judges, d_out, levels_default):
     if d_out:
-        f = {k: d_out.get(k) for k in ("verdict", "confidence", "headline", "watch", "plan", "phase", "levels", "triggers")}
+        f = {k: d_out.get(k) for k in ("verdict", "confidence", "headline", "watch", "plan", "phase", "levels", "triggers", "review", "levels_note")}
         f["summary"] = d_out.get("summary") or d_out.get("headline")
     else:
         same = [j for j in judges.values() if j["verdict"] == agg["verdict"]] or list(judges.values())
@@ -75,9 +75,9 @@ def write_ai(tk, judges, agg, d_out, reasons, date, basis_date):
     p = os.path.join(ROOT, "data", "t", f"{tk}.json")
     data = json.load(open(p))
     final = final_from(agg, judges, d_out, {k: data["levels"][k] for k in ("buy", "stop", "sell")})
-    path = ["A·B·C 독립 판정", agg["rule"]] + (["D 중재"] if d_out else ["합의 확정" if agg["rule"] == "만장일치" else "가중 다수 채택"])
+    path = ["A·B·C 독립 판정", agg["rule"]] + (["의견 종합"] if d_out else ["합의 확정" if agg["rule"] == "만장일치" else "가중 다수 채택"])
     data["ai"] = {"date": date, "basis_date": basis_date, "basis": f"{basis_date} 종가 기준", "path": path,
-                  "flow": ["자료 묶음(코드 계산)", "A·B·C 독립 판정", f"집계: {agg['rule']} → {agg['verdict']}"] + ([f"D 중재: {' · '.join(reasons)}"] if d_out else []),
+                  "flow": ["자료 묶음(코드 계산)", "A·B·C 독립 판정", f"집계: {agg['rule']} → {agg['verdict']}"] + ([f"의견 종합: {' · '.join(reasons)}"] if d_out else []),
                   "aggregate": agg, "judges": [dict(j, judge=k, role=ROLE[k]) for k, j in judges.items()],
                   "d": d_out, "d_reasons": reasons if d_out else [], "final": final}
     v = data.get("view") or {}

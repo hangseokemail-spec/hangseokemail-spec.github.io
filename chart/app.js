@@ -65,16 +65,18 @@
     $('#h-asof').textContent = `${d.asof} 종가`;
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
     const vv = $('#h-verdict'); vv.textContent = v.verdict; vv.className = 'verdict ' + VC(v.verdict);
+    $('#h-conf').innerHTML = v.confidence != null ? '확신도 ' + confMeter(v.confidence) : '';
     const phase = v.phase_label || d.phase;
     const ph = $('#h-phase'); ph.textContent = phase;
     ph.className = 'phase-chip ' + (phase.startsWith('상승') ? 'up' : phase === '하락 추세' ? 'dn' : 'mid');
     const m = d.model;
     $('#h-src').innerHTML = v.src === 'ai'
-      ? `<b>판정자 A·B·C${d.ai && d.ai.d ? '·D' : ''} 합의</b> · ${esc(v.date)} 판정${v.confidence != null ? ` · 확신도 ${esc(v.confidence)}` : ''} · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})`
+      ? `<b>판정자 A·B·C${d.ai && d.ai.d ? ' + 의견 종합' : ' 합의'}</b> · ${esc(v.date)} 판정 · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})`
       : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '');
     $('#h-headline').textContent = v.headline || '';
     $('#h-watch').innerHTML = (v.watch || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>특별히 볼 것 없음</li>';
     renderPlan(d, v);
+    renderLadder(d);
     $('#h-odds').innerHTML = '';
     renderChart(d, v);
     renderWhy(d);
@@ -100,6 +102,27 @@
     }
     const cls = (s) => (/매수/.test(s) ? 'buy' : /매도|정리|줄이기/.test(s) ? 'sell' : /손절/.test(s) ? 'stop' : '');
     $('#h-plan').innerHTML = rows.map((r) => `<tr class="${cls(r.do)}"><td class="w">${esc(r.when)}</td><td class="a">${esc(r.do)}</td><td class="p">${r.price != null ? usd(r.price) : ''}</td><td class="d">${r.price != null ? sgn((r.price / p - 1) * 100) : ''}</td></tr>`).join('');
+  }
+
+  /* 가격 사다리: 손절 · 매수 · 현재가 · 매도를 한 줄에 */
+  function renderLadder(d) {
+    const L = levelsOf(d), p = d.price;
+    const pts = [];
+    if (L.stop != null) pts.push({ x: L.stop, k: 'stop', t: '손절' });
+    (L.buy || []).forEach((x, i) => pts.push({ x, k: 'buy', t: `매수${i + 1}` }));
+    (L.sell || []).forEach((x, i) => pts.push({ x, k: 'sell', t: `매도${i + 1}` }));
+    if (!pts.length) { $('#h-ladder').innerHTML = ''; return; }
+    const xs = [...pts.map((q) => q.x), p], lo = Math.min(...xs), hi = Math.max(...xs), pad = (hi - lo) * 0.06 || 1;
+    const X = (v) => ((v - lo + pad) / (hi - lo + 2 * pad)) * 100;
+    const buys = (L.buy || []), sells = (L.sell || []);
+    const band = (a, b, cls) => `<span class="lz ${cls}" style="left:${X(Math.min(a, b))}%;width:${Math.max(1.2, Math.abs(X(b) - X(a)))}%"></span>`;
+    let html = '';
+    if (L.stop != null) html += band(lo - pad, L.stop, 'stop');
+    if (buys.length) html += band(Math.min(...buys), Math.max(...buys), 'buy');
+    if (sells.length) html += band(Math.min(...sells), Math.max(...sells), 'sell');
+    html += pts.map((q, i) => `<span class="lp ${q.k} ${i % 2 ? 'dn' : 'up'}" style="left:${X(q.x)}%"><i></i><em>${q.t}<br>${num(q.x)}</em></span>`).join('');
+    html += `<span class="lp now" style="left:${X(p)}%"><i></i><em>지금<br>${num(p)}</em></span>`;
+    $('#h-ladder').innerHTML = `<div class="ladder">${html}</div>`;
   }
 
   /* 차트: 가격 + RSI + MACD (시간축 맞춤) */
@@ -162,10 +185,10 @@
     main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
     vol.setData(ts.map((t, i) => ({ time: t, value: c.v[i], color: c.c[i] >= (c.c[i - 1] ?? c.o[i]) ? 'rgba(224,49,49,.25)' : 'rgba(28,126,214,.25)' })));
     const L = levelsOf(d);
-    const pl = (price, color, title, style) => price != null && candle.createPriceLine({ price, color, lineWidth: 1.5, lineStyle: style, axisLabelVisible: true, title });
-    (L.buy || []).forEach((x, i) => pl(x, COL.buy, `매수${i + 1}`, 2));
-    (L.sell || []).forEach((x, i) => pl(x, COL.sell, `매도${i + 1}`, 2));
-    pl(L.stop, COL.stop, '손절', 1);
+    const pl = (price, color, title, style, w) => price != null && candle.createPriceLine({ price, color, lineWidth: w, lineStyle: style, axisLabelVisible: true, title });
+    (L.buy || []).forEach((x, i) => pl(x, COL.buy, `매수${i + 1}`, 0, 2));
+    (L.sell || []).forEach((x, i) => pl(x, COL.sell, `매도${i + 1}`, 0, 2));
+    pl(L.stop, '#000000', '손절', 2, 3);
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
     line(cr, c.rsi, '#7048e8', 1.5);
@@ -212,34 +235,61 @@
     $('#regimes').innerHTML = rows.map(([w, st, a, b]) => `<div class="rg"><div class="who">${esc(w)}</div><div class="st ${esc(st)}">${esc(st || '–')}</div><div class="nums">${esc(a)}<br>${esc(b)}</div></div>`).join('');
   }
 
-  /* 판정자 A·B·C·D */
+  /* 확신도 그림: 10칸 막대 + 숫자 + 말 */
+  function confMeter(c) {
+    if (c == null) return '';
+    const n = Math.round(c / 10), lab = c >= 70 ? '강함' : c >= 55 ? '보통' : c >= 45 ? '약함' : '매우 약함';
+    const cls = c >= 70 ? 'hi' : c >= 55 ? 'md' : 'lo';
+    return `<span class="cm ${cls}" title="확신도 ${c}/100"><span class="cm-bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><b>${c}</b><em>${lab}</em></span>`;
+  }
+  const median = (xs) => { const v = xs.filter((x) => x != null).sort((p, q) => p - q); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+
+  /* 판정자 A·B·C + 의견 종합 */
   function renderAI(d) {
     const a = d.ai, box = $('#f-ai');
     if (!a) { box.hidden = true; return; }
     box.hidden = false;
     $('#ai-date').textContent = `${a.date} 판정 · ${a.basis || ''}`;
-    $('#ai-flow').innerHTML = (a.flow || []).map((s, i) => `${i ? '<span>→</span>' : ''}<span class="badge ${/D 중재/.test(s) ? 'd' : ''}">${esc(s)}</span>`).join('');
-    const lv = (L) => (L ? `매수 ${(L.buy || []).map(usd).join(' / ') || '–'} · 손절 ${usd(L.stop)} · 매도 ${(L.sell || []).map(usd).join(' / ') || '–'}` : '');
+    $('#ai-flow').innerHTML = (a.flow || []).map((s, i) => `${i ? '<span>→</span>' : ''}<span class="badge ${/의견 종합/.test(s) ? 'd' : ''}">${esc(s)}</span>`).join('');
     $('#judges').innerHTML = a.judges.map((j) => `
       <article class="judge">
-        <div class="j-top"><div><div class="j-name">판정자 ${esc(j.judge)}</div><div class="j-role">${esc(j.role)}</div></div>
-          <div><div class="j-v ${VC(j.verdict)}">${esc(j.verdict)}</div><div class="j-conf">확신도 ${esc(j.confidence)}</div></div></div>
-        <p class="j-sum">${esc(j.summary || j.headline)}</p>
-        <p class="hint" style="margin:6px 0 0">${esc(lv(j.levels))}</p>
-        ${(j.evidence || j.counter) ? `<details class="more"><summary>근거 보기</summary>
-          <div class="j-sub">근거</div><ul class="j-list">${(j.evidence || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-          <div class="j-sub con">반대 근거</div><ul class="j-list">${(j.counter || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+        <div class="j-name">판정자 ${esc(j.judge)} <span class="j-role">${esc(j.role)}</span></div>
+        <div class="j-line"><span class="j-v ${VC(j.verdict)}">${esc(j.verdict)}</span>${confMeter(j.confidence)}</div>
+        <div class="j-sub">판단 기준</div>
+        <ol class="j-num">${(j.points || j.evidence || []).slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        <details class="more"><summary>판단 이유 자세히</summary>
+          <p class="j-sum">${esc(j.summary || j.headline || '')}</p>
+          ${j.points && (j.evidence || []).length ? `<div class="j-sub">근거 원문(자료 수치)</div><ol class="j-num small">${j.evidence.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+          ${(j.counter || []).length ? `<div class="j-sub con">반대 근거</div><ol class="j-num">${j.counter.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+          ${j.top_risk ? `<div class="j-sub con">가장 큰 위험</div><p class="j-sum">${esc(j.top_risk)}</p>` : ''}
+        </details>
       </article>`).join('');
+    // 의견 종합: 세 판정자 가격 비교 + 중앙값 + 최종
+    const J = a.judges, F = a.final || {}, FL = F.levels || {};
+    const rows = [['1차 매수', (L) => (L.buy || [])[0], 'buy'], ['2차 매수', (L) => (L.buy || [])[1], 'buy'], ['손절(종가)', (L) => L.stop, 'stop'], ['1차 매도', (L) => (L.sell || [])[0], 'sell'], ['2차 매도', (L) => (L.sell || [])[1], 'sell']];
+    const cell = (x) => (x == null ? '<td class="na">–</td>' : `<td>${num(x)}</td>`);
+    const table = `<table class="cmp"><thead><tr><th></th>${J.map((j) => `<th>${esc(j.judge)}</th>`).join('')}<th>중앙값</th><th class="fin">최종</th></tr></thead><tbody>${rows.map(([lab, f, cls]) => {
+      const vals = J.map((j) => f(j.levels || {}));
+      return `<tr class="${cls}"><th>${lab}</th>${vals.map(cell).join('')}<td class="med">${median(vals) == null ? '–' : num(median(vals))}</td><td class="fin">${f(FL) == null ? '–' : num(f(FL))}</td></tr>`;
+    }).join('')}</tbody></table>`;
     const D = a.d;
-    $('#dbox').innerHTML = D ? `<section class="dbox">
-      <div class="j-top"><div><div class="j-name">판정자 D · 최종 중재</div><div class="j-role">${esc((a.d_reasons || []).join(' · '))}</div></div>
-        <div><div class="j-v ${VC(D.verdict)}">${esc(D.verdict)}</div><div class="j-conf">확신도 ${esc(D.confidence)}</div></div></div>
-      ${D.ruling ? `<p class="j-sum">${esc(D.ruling)}</p>` : ''}
-      <details class="more"><summary>채택·기각한 근거${D.profile ? ' · 종목 프로필' : ''} 보기</summary>
-        ${D.profile ? `<div class="j-sub">종목 프로필</div><p class="j-sum">${esc(D.profile)}</p>` : ''}
-        <div class="j-sub">채택</div><ul class="j-list">${(D.adopted || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <div class="j-sub con">기각</div><ul class="j-list">${(D.rejected || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      </details></section>` : '';
+    const zone = (k) => { const v = [...J.map((j) => (j.levels || {})[k]).flat(), ...[].concat(FL[k] || [])].filter((x) => x != null); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+    const bz = zone('buy'), sz = zone('sell'), st = [...J.map((j) => (j.levels || {}).stop), FL.stop].filter((x) => x != null);
+    const auto = [bz && `매수는 <b>${num(bz[0])}~${num(bz[1])}</b> 구간`, st.length && `손절은 종가 <b>${num(Math.max(...st))}~${num(Math.min(...st))}</b> 아래(최종 ${num(FL.stop)})`, sz && `매도는 <b>${num(sz[0])}~${num(sz[1])}</b> 구간`].filter(Boolean).join(', ');
+    $('#dbox').innerHTML = `<section class="dbox">
+      <div class="j-name">의견 종합 <span class="j-role">${esc((a.d_reasons || []).join(' · ') || a.aggregate?.rule || '')}</span></div>
+      <div class="j-line"><span class="j-v ${VC(F.verdict)}">${esc(F.verdict)}</span>${confMeter(F.confidence)}</div>
+      <div class="j-sub">총평</div><p class="review">${esc((D && (D.review || D.summary)) || F.summary || F.headline || '')}</p>
+      <div class="j-sub">세 판정자의 가격 비교</div>${table}
+      <p class="lvnote"><b>어느 수준을 보면 되나</b> · ${D && D.levels_note ? esc(D.levels_note) : auto}</p>
+      ${D ? `<details class="more"><summary>종합 판단 이유 자세히</summary>
+        ${D.ruling ? `<p class="j-sum">${esc(D.ruling)}</p>` : ''}
+        ${(D.adopted || []).length ? `<div class="j-sub">받아들인 근거</div><ol class="j-num">${D.adopted.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+        ${(D.rejected || []).length ? `<div class="j-sub con">버린 근거</div><ol class="j-num">${D.rejected.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+        ${(D.triggers || []).length ? `<div class="j-sub">판정이 바뀌는 조건</div><ol class="j-num">${D.triggers.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+        ${D.profile ? `<div class="j-sub">종목 성격</div><p class="j-sum">${esc(D.profile)}</p>` : ''}
+      </details>` : ''}
+    </section>`;
   }
 
   /* 보조지표 */

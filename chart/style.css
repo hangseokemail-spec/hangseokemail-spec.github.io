@@ -85,7 +85,7 @@ h2{font-size:17px;margin:0;font-weight:750}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
 .ln{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
 .ln.ma20{border-color:#f59f00}.ln.ma50{border-color:#7950f2}.ln.ma200{border-color:#212529}
-.ln.buy{border-color:#d6336c;border-top-style:dashed}.ln.sell{border-color:#1971c2;border-top-style:dashed}.ln.stop{border-color:#495057;border-top-style:dotted}
+.ln.buy{border-color:#d6336c;border-top-width:3px}.ln.sell{border-color:#1971c2;border-top-width:3px}.ln.stop{border-color:#000;border-top:3px dashed #000}
 .g-btn{border:1px solid var(--line);background:#fff;border-radius:999px;width:20px;height:20px;font-size:12px;line-height:1;color:var(--ink2);cursor:pointer;padding:0}
 
 /* 접는 칸 */
@@ -193,3 +193,46 @@ details.more summary{cursor:pointer;font-size:12.5px;color:var(--ink2);font-weig
   .gloss dd{margin-bottom:6px}
   .ind td:nth-child(4){display:none}
 }
+
+/* v0.3: 확신도 그림 · 판정자 줄 · 가격 비교 · 가격 사다리 */
+.v-conf{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.cm{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.cm-bar{display:inline-flex;gap:2px}
+.cm-bar i{width:7px;height:16px;border-radius:2px;background:#e9ecef}
+.cm.hi .cm-bar i.on{background:#2b8a3e}.cm.md .cm-bar i.on{background:#f59f00}.cm.lo .cm-bar i.on{background:#adb5bd}
+.cm b{font-size:16px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cm em{font-style:normal;font-size:12px;color:var(--mute)}
+.judge .j-name{font-weight:800;font-size:14px}
+.judge .j-role,.dbox .j-role{font-weight:500;font-size:12px;color:var(--mute);margin-left:4px}
+.j-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 4px}
+.j-line .j-v{font-size:22px;text-align:left}
+.j-num{margin:2px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink)}
+.j-num li{margin-bottom:4px;line-height:1.5}
+.j-num li::marker{font-weight:800;color:var(--ink2)}
+.review{font-size:15px;font-weight:600;line-height:1.6;margin:2px 0 4px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:4px;background:#fff;border-radius:10px;overflow:hidden}
+.cmp th,.cmp td{padding:7px 8px;text-align:right;border-bottom:1px solid #ece6ff}
+.cmp thead th{font-size:12px;color:var(--ink2);font-weight:700;background:#faf8ff}
+.cmp tbody th{text-align:left;font-weight:700;white-space:nowrap}
+.cmp tr.buy th{color:#d6336c}.cmp tr.sell th{color:#1971c2}.cmp tr.stop th{color:#111}
+.cmp .med{color:var(--ink2);font-weight:700}
+.cmp .fin{background:#f3f0ff;font-weight:850;color:var(--d)}
+.cmp .na{color:#ced4da}
+.lvnote{font-size:14px;margin:10px 0 0;line-height:1.6}
+.lvnote b{font-weight:800}
+/* 가격 사다리 */
+.ladder{position:relative;height:78px;margin:6px 6px 8px}
+.ladder::before{content:"";position:absolute;left:0;right:0;top:38px;height:4px;background:#e9ecef;border-radius:2px}
+.lz{position:absolute;top:34px;height:12px;border-radius:6px;opacity:.9}
+.lz.buy{background:#ffdeeb}.lz.sell{background:#d0ebff}.lz.stop{background:#dee2e6}
+.lp{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:0}
+.lp i{position:absolute;left:-1.5px;top:30px;width:3px;height:20px;border-radius:2px;background:#adb5bd}
+.lp em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:1.25;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.lp.up em{top:0}.lp.dn em{top:52px}
+.lp.buy i{background:#d6336c}.lp.buy em{color:#d6336c}
+.lp.sell i{background:#1971c2}.lp.sell em{color:#1971c2}
+.lp.stop i{background:#111}.lp.stop em{color:#111}
+.lp.now i{background:#111;height:28px;top:26px;width:5px;left:-2.5px;border-radius:3px}
+.lp.now em{top:52px;color:#111;background:#fff3bf;padding:0 4px;border-radius:4px}
+.lp.now.up em{top:0}
+.j-num.small{font-size:12px;color:var(--ink2)}
