@@ -478,7 +478,7 @@
     $('#b-asof').textContent = `${IX.asof} 종가 · 매일 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
       const n = cnt((x) => x.v === v); return `<span class="bs" style="--c:${col}"><b>${n}</b>${v}</span>`; }).join('')
-      + `<span class="bs bar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="flex:${cnt((x) => x.v === v)};background:${col}"></i>`).join('')}</span>`;
+      + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, top.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`;
     $('#b-tabs').innerHTML = BTABS.map(([k, lab, f]) => `<button data-bt="${k}" class="${k === BT ? 'on' : ''}">${lab} <em>${cnt(f)}</em></button>`).join('');
     const f = BTABS.find((x) => x[0] === BT)[2];
     const list = top.filter(f);

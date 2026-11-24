@@ -306,3 +306,4 @@ details.feat>summary{cursor:pointer;display:flex;align-items:center;gap:10px;fle
   .ohlc{font-size:11px;max-width:calc(100% - 70px)}
   .mk-st{font-size:22px}
 }
+.vbar{width:100%;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--soft)}.vbar i{display:block;height:100%}
