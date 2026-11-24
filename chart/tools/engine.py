@@ -325,8 +325,8 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
         "indicators": indicator_list(df, frow, imp),
         "patterns": pats,
         "levels": lv,
-        "chart": {"t": t, "o": ser(df.open), "h": ser(h), "l": ser(l), "c": ser(c), "v": [int(z) for z in v.values[tail]],
-                  "ma20": ser(ma20), "ma50": ser(ma50), "ma200": ser(ma200), "rsi": ser(rsi), "macd": ser(m_), "macds": ser(ms), "macdh": ser(mh)},
+        # 20·50일선, RSI, MACD는 화면이 종가로 직접 계산한다(매일 올리는 파일 크기를 줄이려고). 200일선만 긴 과거가 필요해 넣는다.
+        "chart": {"t": t, "o": ser(df.open), "h": ser(h), "l": ser(l), "c": ser(c), "v": [int(z) for z in v.values[tail]], "ma200": ser(ma200)},
         "ai": None,
     }
     out["view"] = make_view_model(out, mdl, lv, price, a)
@@ -357,13 +357,24 @@ def market_state(m, px_dir):
             "breadth200": r(last.br200 * 100, 0), "vix": r(last.vix, 1), "dist25": r(last.dist25, 0), "asof": str(m.index[-1].date())}
 
 
-def run(px_dir, only=None, log=True):
+def run(px_dir, only=None, log=True, daily=False):
+    """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일은 시총 상위 100 + 요청 종목만 쓴다."""
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
+    if daily:
+        watch = set(json.load(open(os.path.join(ROOT, "db", "watch.json")))["tickers"])
+        only = [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
+        d, m = F.build(px_dir, uni, dates="last:5", min_bars=60)
+        sel = [x for x in uni if x["t"] in set(only)]
+        return _finish(px_dir, uni, sel, d, m, log=log, partial=True)
     sel = [x for x in uni if (not only or x["t"] in only)]
+    # 특징값: 시장 폭 계산은 S&P 500 전체로 하므로 전 종목 목록을 넘기되 계산은 선택 종목만
+    d, m = F.build(px_dir, uni, dates="last:5", min_bars=60) if not only else build_subset(px_dir, uni, sel)
+    return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only))
+
+
+def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
     models, meta = M.load()
     imp = meta["importance"]["up20"]["feature"]
-    # 특징값: 시장 폭 계산은 S&P 500 전체로 하므로 전 종목 목록을 넘기되 계산은 선택 종목만
-    d, m = F.build(px_dir, sel if only else uni, dates="last:5", min_bars=60) if not only else build_subset(px_dir, uni, sel)
     for tg in M.TGT:
         d["p_" + tg] = models[tg].predict(d[M.FEATS])
     last_day = d.date.max()
@@ -405,11 +416,22 @@ def run(px_dir, only=None, log=True):
                      "p_up": res["model"]["p_up"], "p_bottom": res["model"]["p_bottom"], "p_top": res["model"]["p_top"],
                      "dec": res["model"]["dec_up"], "phase": res["phase"], "atr": res["trend"]["atr14"],
                      "buy": res["levels"]["buy"], "stop": res["levels"]["stop"], "sell": res["levels"]["sell"]})
-    if not only:
-        ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index}
-        json.dump(ix, open(os.path.join(ROOT, "data", "index.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    ip = os.path.join(ROOT, "data", "index.json")
+    if partial and os.path.exists(ip):
+        old_ix = json.load(open(ip))
+        new_t = {x["t"]: x for x in index}
+        merged = [new_t.pop(x["t"], x) for x in old_ix["list"]] + list(new_t.values())
+        ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
+    else:
+        ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
+    if len(index) > 20:
+        json.dump(ix, open(ip, "w"), ensure_ascii=False, separators=(",", ":"))
         if log:
             os.makedirs(os.path.join(ROOT, "db", "log"), exist_ok=True)
+            lp = os.path.join(ROOT, "db", "log", f"{last_day.date()}.json")
+            if partial and os.path.exists(lp):  # 같은 날 전체 기록이 이미 있으면 덮지 않고 합친다
+                prev = {x["t"]: x for x in json.load(open(lp))["rows"]}
+                prev.update({x["t"]: x for x in snap}); snap = list(prev.values())
             json.dump({"date": str(last_day.date()), "model": meta["version"], "market": mkt, "rows": snap},
                       open(os.path.join(ROOT, "db", "log", f"{last_day.date()}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("완료", len(index), "기준일", last_day.date(), "시장", mkt)
@@ -437,5 +459,7 @@ def build_subset(px_dir, uni, sel):
 
 if __name__ == "__main__":
     px = sys.argv[1]
-    only = sys.argv[2:] or None
-    run(px, only)
+    if "--daily" in sys.argv:
+        run(px, daily=True)
+    else:
+        run(px, sys.argv[2:] or None)

@@ -30,7 +30,7 @@
     try {
       const ix = await getJSON('data/index.json');
       $('#tickers').innerHTML = ix.list.map((x) => `<option value="${esc(x.t)}">${esc(x.n)}${x.rk ? ` · 시총 ${x.rk}위` : ''}${x.ai ? ' · AI 판정' : ''}</option>`).join('');
-      $('#ver').textContent = `v0.2 · 판단 모델 ${ix.model || ''} · 자료 ${ix.asof}`;
+      $('#ver').textContent = `v0.3 · 판단 모델 ${ix.model || ''} · 시총 상위 100 매일 갱신(${ix.asof}) · 전 종목 매주 갱신(${ix.full_asof || ix.asof})`;
     } catch (e) {}
     renderGlossary();
   }
@@ -115,9 +115,38 @@
       localization: { locale: 'ko-KR', priceFormatter: opts.fmt || ((x) => x.toFixed(2)) },
     });
   }
+  /* 종가로 이동평균·RSI(와일더)·MACD 계산 — TA-Lib과 같은 방식 */
+  function sma(a, n) { const o = Array(a.length).fill(null); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; }
+  function ema(a, n, start = 0) {
+    const o = Array(a.length).fill(null), k = 2 / (n + 1); let s = 0, cnt = 0, prev = null;
+    for (let i = start; i < a.length; i++) {
+      if (a[i] == null) continue;
+      if (prev == null) { s += a[i]; cnt++; if (cnt === n) { prev = s / n; o[i] = prev; } continue; }
+      prev = a[i] * k + prev * (1 - k); o[i] = prev;
+    }
+    return o;
+  }
+  function rsi(a, n = 14) {
+    const o = Array(a.length).fill(null); let g = 0, l = 0;
+    for (let i = 1; i < a.length; i++) {
+      const ch = a[i] - a[i - 1], up = Math.max(ch, 0), dn = Math.max(-ch, 0);
+      if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } continue; }
+      g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    }
+    return o;
+  }
+  function withIndicators(c) {
+    if (c.rsi) return c;
+    const e12 = ema(c.c, 12), e26 = ema(c.c, 26);
+    const macd = c.c.map((_, i) => (e12[i] == null || e26[i] == null ? null : e12[i] - e26[i]));
+    const first = macd.findIndex((x) => x != null);
+    const sig = ema(macd, 9, Math.max(0, first));
+    return { ...c, ma20: sma(c.c, 20), ma50: sma(c.c, 50), rsi: rsi(c.c, 14), macd, macds: sig, macdh: macd.map((x, i) => (x == null || sig[i] == null ? null : x - sig[i])) };
+  }
+
   function renderChart(d) {
     charts.forEach((c) => c.remove()); charts = [];
-    const c = d.chart; bars = c.t.length;
+    const c = withIndicators(d.chart); bars = c.t.length;
     const ts = c.t;
     main = mk($('#chart'), { fmt: (x) => '$' + x.toFixed(2), time: false });
     main.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.2 } });

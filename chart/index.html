@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261124e">
+<link rel="stylesheet" href="style.css?v=20261124f">
 </head>
 <body>
 <header class="top">
@@ -118,7 +118,7 @@
   </div>
 
   <footer class="foot">
-    <p>시세: 야후 파이낸스 일봉(수정주가). 판단: S&amp;P 500·미국 상장 시총 상위 100개 20년 자료로 학습하고 해마다 과거로만 학습해 다음 해로 시험한 모델 + 판정자 A·B·C·D 합의. 매주 판정을 채점하고 매달 가중치를 다시 맞춥니다.</p>
+    <p>시세: 야후 파이낸스 일봉(수정주가). 판단: S&amp;P 500·미국 상장 시총 상위 100개 20년 자료로 학습하고 해마다 과거로만 학습해 다음 해로 시험한 모델 + 판정자 A·B·C·D 합의. 시총 상위 100종목과 요청 종목은 매일(미국 장 마감 뒤), 나머지는 매주 토요일 갱신합니다. 매주 판정을 채점하고 매달 가중치를 다시 맞춥니다.</p>
     <p>차트: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts. 지표 계산: TA-Lib, ta, pandas-ta-classic(세 라이브러리 값 교차 확인).</p>
     <p>이 화면은 개인 판단을 돕는 도구이며 투자 자문이 아닙니다. 과거 통계는 미래 수익을 보장하지 않습니다.</p>
     <p class="ver" id="ver">v0.2 · 2026-11-24</p>
@@ -128,6 +128,6 @@
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="app.js?v=20261124e"></script>
+<script src="app.js?v=20261124f"></script>
 </body>
 </html>

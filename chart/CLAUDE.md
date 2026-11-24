@@ -13,6 +13,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 ## 주기 작업
 | 주기 | 문서 | 하는 일 |
 |---|---|---|
+| 화~토 07:10 KST | `.github/workflows/chart-daily.yml` | GitHub Actions: 시세 받기 → 전 종목 특징 계산 → **시총 상위 100 + 요청 종목** 파일만 다시 씀(`engine.py <시세 폴더> --daily`), db/log 기록. AI 판정(view)은 9일 안이면 그대로 둔다 |
 | 매주 토요일 10:43 | `WEEKLY.md` | 시총 상위 100 + 요청 종목: 시세 갱신, 전 종목 분석, 판정자 A·B·C(갈리면 D) 판단, 기록·채점, 보고서 |
 | 매달 2일 | `MONTHLY.md` | 모델 재학습(채택 규칙), 지표 예측력(IC), 판정자 가중치 조정, 논문 검토·새 기법 시험 |
 | 요청 때 | 아래 | "XXX 분석" → `db/watch.json`에 더하고 그 종목만 A·B·C(처음 보는 종목이면 D) 판단 |
@@ -24,7 +25,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 |---|---|
 | `index.html` `style.css` `app.js` | 화면. 맨 위(판단·볼 것·계획) + 차트(가격·RSI·MACD) + 접는 근거 칸. 최근 본 종목은 기기에만 저장(`seoks-chart-recent-v1`) |
 | `data/index.json` | 종목 목록(판정·출처·국면·시총 순위·AI 판정 여부) |
-| `data/t/{티커}.json` | 종목 분석: `view`(화면 맨 위), `model`(확률·10단계·각도별 기여), `indicators`(보조지표 24종), `patterns`, `levels`, `chart`(320봉+RSI·MACD), `ai`(A·B·C·D) |
+| `data/t/{티커}.json` | 종목 분석: `view`(화면 맨 위), `model`(확률·10단계·각도별 기여), `indicators`(보조지표 24종), `patterns`, `levels`, `chart`(320봉 OHLCV + 200일선. 20·50일선·RSI·MACD는 화면이 계산 — 매일 올리는 파일 크기를 줄이려고), `ai`(A·B·C·D) |
 | `data/model/` | 다각도 모델(LightGBM 3개: 20일 시장 대비 상승, 바닥 근처, 고점 근처) + `meta.json`(특징 목록, 10단계 경계·성적표, 검증 결과, 중요도) |
 | `data/glossary.json` | 용어 풀이(패턴 59종 + 용어). 화면에서 이름을 누르면 나온다 |
 | `data/stats.json` | 패턴 20년 검증 통계(신호 × 시장 국면 × 변동성) |
@@ -49,5 +50,5 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 - 단일 보조지표의 예측력은 매우 약함(IC 0.02 안팎). RSI·스토캐스틱·볼린저 위치는 높을수록 약간 덜 오름(되돌림).
 
 ## 남은 일
-- 매일 시세 갱신(지금은 주 1회): 저장소 용량 때문에 보류. 하려면 차트 배열을 별도 파일로 나누고 상위 100만 매일 갱신.
+- 매일 갱신은 시총 상위 100 + 요청 종목만(2026-11-24 선생님 결정). 저장소가 하루 약 1MB씩 늘어난다 — 1년 뒤 용량을 보고 오래된 db/log를 월별로 묶는다.
 - 상장 1년 미만 종목(ANT 등)은 분석 제외 또는 제한 표시.
