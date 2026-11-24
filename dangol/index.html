@@ -363,12 +363,12 @@ function computeArchive(){
   return out;
 }
 const authorKey = a => String(a).replace(/\(.*?\)/g, "").split(/[·,]/)[0].trim();
-const isOut = (id, A) => { const r = S.ratings[id]; return !!A[id] || !!(r && !r.deleted); };
+const isOut = (id, A) => { const r = S.ratings[id]; return !!A[id] || !!(r && !r.deleted) || !!(W[id] && W[id].dated); };
 
 function candidates(sec, L, A, skip){
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
-    .filter(w => w.section === sec && !w.read && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip))
+    .filter(w => w.section === sec && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip))
     .map(w => ({id:w.id, raw:rawScore(w, L)}))
     .sort((a,b) => b.raw - a.raw);
 }
@@ -380,14 +380,17 @@ function otherShown(sec){
 function shelfOf(sec, L, A){
   const prev = (S.shown[sec] || D.picks[sec].map(p => p.id)).filter(id => W[id]);
   const kept = prev.filter(id => !isOut(id, A));
-  const pool = candidates(sec, L, A, new Set([...kept, ...otherShown(sec)]));
+  const others = otherShown(sec);
+  const pool = candidates(sec, L, A, new Set([...kept, ...others]));
   const ips = new Set(kept.map(id => W[id].ip));
   const next = () => { while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
+  const base = D.picks[sec].map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
+  const nextBase = () => { while (base.length){ const id = base.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); return id; } } return null; };
   const out = [];
   let changed = !S.shown[sec];
   for (const id of prev){
     if (!isOut(id, A)){ out.push(id); continue; }
-    const rep = next(); changed = true;
+    const rep = (W[id].dated && nextBase()) || next(); changed = true;
     if (rep){ out.push(rep); S.filled[rep] = Date.now(); }
   }
   while (out.length < 5){ const rep = next(); if (!rep) break; out.push(rep); S.filled[rep] = Date.now(); changed = true; }
@@ -413,7 +416,7 @@ function runRound(){
       for (const id of before){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
-        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : "다시 추천으로 바뀌어서"});
+        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : W[id].dated ? "해마다 새로 나와 그해에만 쓸모 있는 책이라서" : "다시 추천으로 바뀌어서"});
       }
       const pool = candidates(sec, L, A, new Set([...cur, ...otherShown(sec)]));
       let swaps = 0;
@@ -746,7 +749,7 @@ function renderRoundNote(){
 function freshList(L, A){
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
-  return D.works.filter(w => w.added && w.added > base && days(w.added) <= 20 && !w.read && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id])
+  return D.works.filter(w => w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id])
     .map(w => ({w, raw: rawScore(w, L)})).filter(x => pct(x.raw) >= 55).sort((a, b) => b.raw - a.raw).slice(0, 12);
 }
 const logItems = () => Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted && r.status !== "dismissed").sort((a, b) => b[1].at - a[1].at);
