@@ -1,6 +1,9 @@
-"""분석 대상 종목 목록을 만든다: S&P 500 전 종목 + 미국 상장 시가총액 상위 100개 기업(외국 ADR 포함) + 사용자가 요청한 종목.
-결과: chart/db/universe.json  {asof, list:[{t, name, sector(영문 GICS식), sector_ko, etf, sp500, top100, rank, mcap, watch}]}
-사용: python3 universe.py [--offline]   (--offline: 나스닥 목록을 받지 않고 기존 top100 유지)
+"""분석 대상 종목 목록을 만든다: S&P 500 전 종목 + 미국 상장 시가총액 상위 150개 기업(외국 ADR 모두 포함) + 사용자가 요청한 종목.
+결과: chart/db/universe.json  {asof, top_n, rank_asof, list:[{t, name, sector(영문 GICS식), sector_ko, etf, sp500, top100, rank, mcap, watch}]}
+  - 필드 이름 top100은 예전 이름 그대로 쓰고, 뜻은 '시총 상위 TOP_N(지금 150) 안'이다(engine·live·화면이 이 이름을 읽음).
+  - 시총 순위는 한 달에 한 번(월간 작업 monthly.py) 나스닥 전 종목 목록으로 다시 확인한다. 주간·매일은 --offline으로 그 목록을 그대로 쓴다.
+  - 순위로 구성이 바뀌면(들어온·나간 종목) db/universe_changes.json에 남긴다.
+사용: python3 universe.py [--offline]   (--offline: 나스닥 목록을 받지 않고 지난 상위 목록·순위 유지)
 """
 import os, sys, csv, json, re, io, time, urllib.request, datetime as dt
 
@@ -9,6 +12,8 @@ DB = os.path.join(HERE, "..", "db")
 UA = {"User-Agent": "Mozilla/5.0"}
 SP_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 NQ_URL = "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&offset=0&download=true"
+TOP_N = 150      # 미국 상장 시총 상위 몇 개까지(2026-11-25 선생님 결정: 100 → 150, ADR 모두 포함)
+MIN_DV = 1e7     # 시총 숫자가 어긋나는 거의 안 거래되는 종목만 거름(하루 거래대금 1천만 달러 미만). 2026-11-25 5천만 → 1천만(ADR 모두 포함)
 
 SECTOR_ETF = {"Information Technology": "XLK", "Financials": "XLF", "Health Care": "XLV", "Consumer Discretionary": "XLY",
               "Consumer Staples": "XLP", "Energy": "XLE", "Industrials": "XLI", "Materials": "XLB", "Utilities": "XLU",
@@ -21,7 +26,7 @@ NQ_SECTOR = {"Technology": "Information Technology", "Finance": "Financials", "H
              "Telecommunications": "Communication Services", "Utilities": "Utilities", "Real Estate": "Real Estate",
              "Basic Materials": "Materials"}
 BAD = re.compile(r"notes? due|zones|%|warrant|preferred|debenture|\bunits?\b|\brights?\b|depositary shares representing|trust preferred", re.I)
-CUT = re.compile(r"\s+(class [a-z]|common stock|capital stock|ordinary shares|american depositary|sponsored|registered|new york registry|ads\b|subordinate|depositary).*$", re.I)
+CUT = re.compile(r"\s+(class [a-z]|common stock|capital stock|ordinary shares|american depositary|(un)?spon\w*red|registered|new york registry|ads\b|subordinate|depositary|pfd\b).*$", re.I)
 
 
 def get(url, tries=3):
@@ -52,7 +57,7 @@ def load_sp500():
     return {r["Symbol"].replace(".", "-"): r for r in csv.DictReader(open(p))}
 
 
-def top100(sp):
+def top_candidates(sp):
     rows = json.loads(get(NQ_URL))["data"]["rows"]
     def mc(x):
         try: return float(x.get("marketCap") or 0)
@@ -63,7 +68,7 @@ def top100(sp):
     rows = [x for x in rows if mc(x) > 0 and not BAD.search(x["name"]) and "^" not in x["symbol"]]
     rows.sort(key=mc, reverse=True)
     groups, order = {}, []
-    for x in rows[:400]:
+    for x in rows[:TOP_N * 4]:
         k = company_key(x["name"])
         if k not in groups: groups[k] = []; order.append(k)
         groups[k].append(x)
@@ -84,7 +89,8 @@ def build(offline=False, px_dir=None):
     if os.path.exists(p):
         old = {x["t"]: x for x in json.load(open(p))["list"]}
     watch = set(json.load(open(os.path.join(DB, "watch.json")))["tickers"]) if os.path.exists(os.path.join(DB, "watch.json")) else set()
-    cand = [] if offline else top100(sp)
+    cand = [] if offline else top_candidates(sp)
+    online = bool(cand)
     if not cand:
         cand = sorted([x for x in old.values() if x.get("top100")], key=lambda x: x.get("rank", 999))
     uni = {}
@@ -92,29 +98,45 @@ def build(offline=False, px_dir=None):
         s = r["GICS Sector"]
         uni[t] = {"t": t, "name": r["Security"], "sector": s, "sector_ko": SECTOR_KO.get(s, s), "etf": SECTOR_ETF.get(s),
                   "sp500": True, "top100": False, "rank": None, "mcap": None, "watch": t in watch}
-    rank = 0
+    rank, skipped = 0, []
     for x in cand:
-        # 거래가 너무 적은 ADR(시가총액 계산이 어긋나는 경우가 많음)은 뺀다: 하루 거래대금 5천만 달러 미만
-        if x.get("dv") is not None and x["dv"] < 5e7:
+        # 거의 안 거래되는 종목(나스닥 목록의 시가총액이 어긋나는 경우가 많음)만 뺀다: 하루 거래대금 1천만 달러 미만
+        if x.get("dv") is not None and x["dv"] < MIN_DV:
+            skipped.append({"t": x["t"], "name": x["name"], "mcap": x.get("mcap"), "dv_musd": round(x["dv"] / 1e6, 1)})
             continue
         rank += 1
         e = uni.get(x["t"]) or {"t": x["t"], "name": x["name"], "sector": x.get("sector"), "sector_ko": SECTOR_KO.get(x.get("sector"), x.get("sector")),
                                 "etf": SECTOR_ETF.get(x.get("sector")), "sp500": False, "watch": x["t"] in watch}
         e.update({"top100": True, "rank": rank, "mcap": x.get("mcap"), "country": x.get("country")})
         uni[x["t"]] = e
-        if rank == 100: break
+        if rank == TOP_N: break
     for t in watch:
         if t not in uni:
             uni[t] = {"t": t, "name": old.get(t, {}).get("name", t), "sector": old.get(t, {}).get("sector"), "sector_ko": old.get(t, {}).get("sector_ko"),
                       "etf": old.get(t, {}).get("etf"), "sp500": False, "top100": False, "rank": None, "mcap": None, "watch": True}
     lst = sorted(uni.values(), key=lambda x: (x["rank"] is None, x["rank"] or 0, x["t"]))
-    out = {"asof": str(dt.date.today()), "count": len(lst), "top100": sum(1 for x in lst if x["top100"]), "list": lst}
+    prev = json.load(open(p)) if os.path.exists(p) else {}
+    rank_asof = str(dt.date.today()) if online else prev.get("rank_asof", prev.get("asof"))
+    out = {"asof": str(dt.date.today()), "top_n": TOP_N, "rank_asof": rank_asof, "count": len(lst),
+           "top100": sum(1 for x in lst if x["top100"]), "list": lst}
     json.dump(out, open(p, "w"), ensure_ascii=False, indent=0)
+    # 상위 목록 구성 변화 기록(순위를 새로 확인했을 때만)
+    old_top = {t: x for t, x in old.items() if x.get("top100")}
+    new_top = {x["t"]: x for x in lst if x["top100"]}
+    entered = [{"t": t, "name": x["name"], "rank": x["rank"], "mcap": x.get("mcap")} for t, x in new_top.items() if t not in old_top]
+    left = [{"t": t, "name": x["name"], "old_rank": x.get("rank"), "still_in_universe": t in uni} for t, x in old_top.items() if t not in new_top]
+    out["changes"] = {"entered": sorted(entered, key=lambda z: z["rank"]), "left": left, "skipped_low_volume": skipped}
+    if online and (entered or left) and old_top:
+        cp = os.path.join(DB, "universe_changes.json")
+        hist = json.load(open(cp)) if os.path.exists(cp) else []
+        hist.append({"date": str(dt.date.today()), "top_n": TOP_N, "entered": out["changes"]["entered"], "left": left, "skipped_low_volume": skipped})
+        json.dump(hist, open(cp, "w"), ensure_ascii=False, indent=1)
     return out
 
 
 if __name__ == "__main__":
     u = build(offline="--offline" in sys.argv)
-    print("종목", u["count"], "상위100", u["top100"])
+    print("종목", u["count"], f"시총 상위 {TOP_N}:", u["top100"], "순위 기준일", u["rank_asof"])
     print([x["t"] for x in u["list"] if x["top100"]])
-    print("S&P 밖 상위100:", [x["t"] for x in u["list"] if x["top100"] and not x["sp500"]])
+    print(f"S&P 밖 상위 {TOP_N}:", [x["t"] for x in u["list"] if x["top100"] and not x["sp500"]])
+    print("들어옴:", [z["t"] for z in u["changes"]["entered"]], "나감:", [z["t"] for z in u["changes"]["left"]], "거래 적어 제외:", u["changes"]["skipped_low_volume"])

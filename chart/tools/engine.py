@@ -358,7 +358,7 @@ def market_state(m, px_dir):
 
 
 def run(px_dir, only=None, log=True, daily=False):
-    """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일은 시총 상위 100 + 요청 종목만 쓴다."""
+    """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일은 시총 상위 150(universe의 top100 표시) + 요청 종목만 쓴다."""
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
     if daily:
         watch = set(json.load(open(os.path.join(ROOT, "db", "watch.json")))["tickers"])

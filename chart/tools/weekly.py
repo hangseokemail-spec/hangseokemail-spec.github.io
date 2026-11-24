@@ -1,5 +1,5 @@
 """주간 작업의 코드 부분(AI 판정 전·후).
-  python3 weekly.py prep <시세 폴더> <작업 폴더>   종목 목록 갱신 → 시세 받기 → 전 종목 분석·기록 → 채점 → AI 자료 묶음
+  python3 weekly.py prep <시세 폴더> <작업 폴더>   종목 목록(시총 상위 150은 월간에 정한 그대로) → 시세 받기 → 전 종목 분석·기록 → 채점 → AI 자료 묶음
   python3 weekly.py report <작업 폴더>            AI 반영 뒤 주간 보고서 db/reviews/week-{기준일}.md
 """
 import os, sys, json, glob, datetime as dt
@@ -10,14 +10,15 @@ ROOT = os.path.join(HERE, "..")
 
 
 def prep(px, work):
-    u = universe.build()
-    print("종목", u["count"], "상위100", u["top100"])
+    # 시총 순위는 한 달에 한 번(monthly.py)만 다시 확인한다(2026-11-25 선생님 결정). 주간은 그 상위 150을 그대로 쓰고 S&P 500·요청 종목만 맞춘다
+    u = universe.build(offline=True)
+    print("종목", u["count"], f"시총 상위 {u['top_n']}", u["top100"], "순위 기준일", u.get("rank_asof"))
     full = not os.path.exists(os.path.join(px, "SPY.csv"))
     fails = fetch.main(px, full=full)
     engine.run(px)
     g = grade.run(px)
     print("채점 기록", g["n_records"])
-    packets.run(work, size=34)
+    packets.run(work, size=38)   # 상위 150 + 요청 종목 → 38종목씩 4묶음
 
 
 def pct(x):

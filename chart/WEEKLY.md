@@ -1,6 +1,6 @@
 # 주간 작업 (매주 토요일 10:43 예약 「차트 판정 주간 검토」가 이 문서대로 한다)
 
-목표: 미국 상장 시가총액 상위 100개 기업과 요청 종목(db/watch.json)을 판정자 A·B·C(필요하면 D)가 판단하고, 결과를 기록·채점해 판단 효율을 높인다.
+목표: 미국 상장 시가총액 상위 150개 기업(ADR 포함)과 요청 종목(db/watch.json)을 판정자 A·B·C(필요하면 D)가 판단하고, 결과를 기록·채점해 판단 효율을 높인다.
 저장소 맨 위 CLAUDE.md와 chart/CLAUDE.md 규칙을 따른다(한국어, `git pull --rebase`, 커밋 신원, 공개 저장소에 비밀값 금지).
 
 ## 0. 준비
@@ -12,7 +12,7 @@
 ```
 cd chart/tools && python3 weekly.py prep /tmp/chart_px /tmp/chart_week
 ```
-종목 목록 갱신(나스닥 전체에서 시총 순위, 거래대금 5천만 달러 미만 ADR 제외) → 시세 받기 → 전 종목 분석(data/t, data/index.json, db/log/{기준일}.json) → 채점(db/grades.json) → 자료 묶음(batch_1~3.json, 34종목씩).
+종목 목록 맞춤(시총 상위 150은 월간 작업이 정한 그대로 쓴다 — 순위는 한 달에 한 번만 확인. 주간에는 S&P 500·요청 종목만 반영) → 시세 받기 → 전 종목 분석(data/t, data/index.json, db/log/{기준일}.json) → 채점(db/grades.json) → 자료 묶음(batch_1~4.json, 38종목씩).
 실패하면 원인을 고치고 다시 돌린다. 시세가 지난주와 같으면(휴장 등) 보고만 하고 끝낸다.
 
 ## 2. 판정자 A·B·C (묶음 수 × 3, 동시에)
@@ -41,7 +41,7 @@ claude.ai 프로젝트 「기술적 분석 앱」에 `claude/ta-db/주간검토/
 SendUserMessage로 다섯 줄 이내: 시장 한 줄, 요청 종목 판정, 판정이 바뀐 주요 종목, 지난 판정 채점 한 줄, 주소.
 
 ## 참고: 매일 갱신
-시총 상위 100 + 요청 종목은 GitHub Actions `chart-daily`가 화~토 07:10에 갱신한다. 주간 작업은 전 종목을 갱신하고 AI 판정을 더한다. `chart-daily`가 실패했으면(Actions 탭) 원인을 고친다.
+시총 상위 150 + 요청 종목은 GitHub Actions `chart-daily`가 화~토 07:10에 갱신한다. 주간 작업은 전 종목을 갱신하고 AI 판정을 더한다. `chart-daily`가 실패했으면(Actions 탭) 원인을 고친다.
 
 ## 하지 않는 것
 - 판정자에게 웹 검색·뉴스를 쓰게 하지 않는다. 수치는 코드가 계산한다.

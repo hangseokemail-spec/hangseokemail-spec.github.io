@@ -1,8 +1,11 @@
-"""월간 작업의 코드 부분: 모델 재학습(채택 규칙 포함) · 지표 예측력(IC) · 판정자 가중치 조정 · 논문 후보 찾기.
+"""월간 작업의 코드 부분: 시총 순위 확인(상위 150 구성) · 모델 재학습(채택 규칙 포함) · 지표 예측력(IC) · 판정자 가중치 조정 · 논문 후보 찾기.
   python3 monthly.py <시세 폴더> <작업 폴더>
 채택 규칙(과최적화 방지): 새 모델의 걷어가기 검증이 기존 모델 기록보다
   전체 AUC가 0.003 넘게 낮거나, 최근 3년 AUC가 0.005 넘게 낮으면 바꾸지 않는다. 바꾸면 이전 모델 정보는 db/model_history/에 남긴다.
 판정자 가중치: 20일 채점 60건 이상일 때만, w = 1 + (적중률−50)/100 × 2 × n/(n+120), 0.7~1.3로 제한.
+시총 순위: 나스닥 전 종목 목록으로 미국 상장(ADR 포함) 시총 상위 150을 다시 뽑는다(2026-11-25 선생님 결정: 한 달마다 확인, 바뀌면 맞춰 바꿈).
+  들어온·나간 종목은 db/universe_changes.json과 <작업 폴더>/universe_changes.json에 남고, 구성이 바뀌었거나 모델이 바뀌었으면 끝에 전 종목을 다시 계산한다.
+  상위에서 빠지고 S&P 500·요청 종목도 아닌 종목은 분석 대상에서 빠지므로 data/t·data/h 파일을 지운다(오래된 판정이 남지 않게).
 """
 import os, sys, json, shutil, datetime as dt, pandas as pd
 import universe, fetch, features as F, model as M, grade, papers, ic
@@ -14,7 +17,16 @@ DB = os.path.join(ROOT, "db")
 
 def run(px, work):
     os.makedirs(work, exist_ok=True)
-    universe.build()
+    u = universe.build()   # 시총 순위 다시 확인(온라인). 실패하면 지난 목록 그대로
+    ch = u["changes"]
+    changed = bool(u["rank_asof"] == str(dt.date.today()) and (ch["entered"] or ch["left"]))
+    json.dump({"rank_asof": u["rank_asof"], "top_n": u["top_n"], "changed": changed, **ch}, open(os.path.join(work, "universe_changes.json"), "w"), ensure_ascii=False, indent=1)
+    print(f"시총 상위 {u['top_n']} 순위 확인({u['rank_asof']}):", "들어옴", [z["t"] for z in ch["entered"]], "나감", [z["t"] for z in ch["left"]], "거래 적어 제외", [z["t"] for z in ch["skipped_low_volume"]])
+    for z in ch["left"]:
+        if not z["still_in_universe"]:
+            for sub in ("t", "h"):
+                fp = os.path.join(ROOT, "data", sub, f"{z['t']}.json")
+                if os.path.exists(fp): os.remove(fp)
     fetch.main(px, full=not os.path.exists(os.path.join(px, "SPY.csv")))
     uni = json.load(open(os.path.join(DB, "universe.json")))["list"]
     ds, _ = F.build(px, uni, dates="sample", step=5)
@@ -57,6 +69,11 @@ def run(px, work):
     print("판정자 가중치", W["judges"])
     # 논문 후보
     papers.scan(work)
+    # 상위 150 구성이 바뀌었거나 모델이 바뀌었으면 전 종목 다시 계산(보드·차트 파일·긴 기록·db/log)
+    if changed or adopt:
+        import engine
+        engine.run(px)
+        print("전 종목 다시 계산:", "구성 변경" if changed else "", "모델 교체" if adopt else "")
 
 
 if __name__ == "__main__":
