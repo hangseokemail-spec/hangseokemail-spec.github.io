@@ -6,6 +6,13 @@
   python3 sayo.py prep <티커> [작업 폴더=/tmp/sayo]     → <작업 폴더>/<티커>/packet.json
   python3 sayo.py write <티커> [작업 폴더=/tmp/sayo]    → data/sayo/<티커>.json(이력, 최신이 앞) + data/sayo/index.json
      (작업 폴더에 opinion_tech.json · opinion_biz.json · opinion_macro.json · final.json 이 있어야 함)
+
+데이터베이스(선생님 지시 2026-11-25 "한번 판단한 정보는 데이터베이스에 남겨서 다음에 동일 종목 물어보면
+기존 판단 근거에서 새롭게 갱신된 정보만 추가해서 판단하면 되게 해줘"):
+  - write가 판정마다 근거 묶음·담당 셋 의견·최종 결론을 db/sayo/<티커>/<날짜시각>.json에 통째로 남기고,
+    화면 기록(data/sayo/<티커>.json)에는 다음 비교용 핵심 숫자(snap)를 함께 남긴다.
+  - 같은 종목을 다시 prep하면 '갱신' 묶음을 만든다: 지난 판정(결론·근거·가격 계획·바뀌는 조건) + 그 뒤 바뀐 것(코드가 숫자 비교)
+    + 지금 자료 중 바뀐 부분만(TOP100 보고서 판이 같으면 상세는 빼고, 신문은 지난 판정 뒤 새 호만). 처음부터 다시 보려면 --full.
 """
 import os, sys, json, re, datetime as dt, urllib.request
 
@@ -151,20 +158,86 @@ def news_part(tk, name):
     return out
 
 
-def prep(tk, work="/tmp/sayo"):
+def snapshot(pk):
+    """다음 판정 때 비교할 핵심 숫자(묶음에서 뽑음)."""
+    T = pk.get("기술적 분석(Seok's Chart)") if isinstance(pk.get("기술적 분석(Seok's Chart)"), dict) else {}
+    B = pk.get("기업 분석(미국 초거대 기업 TOP100)") or {}
+    M = pk.get("매크로(증시 풍향계·현황판)") or {}
+    N = pk.get("석스 페이퍼") or {}
+    tr, mdl, vw, lv = T.get("추세 수치") or {}, T.get("다각도 모델") or {}, T.get("화면 판정") or {}, T.get("가격대") or {}
+    live = T.get("지금 가격(지연)") or {}
+    det = B.get("상세 분석") if isinstance(B.get("상세 분석"), dict) else None
+    base = B.get("기본 수치") or {}
+    mk = ((T.get("시장·섹터·종목 상태") or {}).get("시장")) or {}
+    cm = M.get("현황판 해설(그날 편집)") or {}
+    return {
+        "차트 기준일": T.get("기준일"), "가격": live.get("price") or T.get("종가"), "국면": T.get("국면"),
+        "화면 판정": vw.get("verdict"), "화면 확신도": vw.get("confidence"), "모델 판정": mdl.get("판정"), "모델 10단계": mdl.get("10단계"),
+        "모델 백분위": mdl.get("오늘 전체 중 백분위"), "RSI": tr.get("rsi14"), "200일선 괴리%": tr.get("dist200"), "20일선": tr.get("ma20"),
+        "50일선": tr.get("ma50"), "200일선": tr.get("ma200"), "52주 고점": tr.get("hi52"), "ATR": tr.get("atr14"),
+        "매수": lv.get("매수"), "손절": lv.get("손절(종가)"), "매도": lv.get("매도"),
+        "시장 국면": mk.get("state"), "시장 폭%": mk.get("breadth200"), "VIX": mk.get("vix"),
+        "TOP100 보고서": (det or {}).get("보고서"), "P/E": base.get("P/E"), "선행 P/E": base.get("선행 P/E"), "평균 목표가": base.get("평균 목표가"),
+        "투자의견": base.get("투자의견(1 강력매수~5 매도)"), "내년 EPS 성장%": base.get("내년 EPS 성장%"),
+        "풍향계 날짜": (M.get("증시 풍향계") or {}).get("날짜"), "풍향계 점수": (M.get("증시 풍향계") or {}).get("점수"),
+        "풍향계 구간": ((M.get("증시 풍향계") or {}).get("구간") or {}).get("name"), "현황판 해설 날짜": cm.get("date"),
+        "현황판 판정": (cm.get("wind") or {}).get("verdict"), "신문 최근 호": [e.get("date") for e in N.get("최근 호", [])],
+    }
+
+
+def diff(a, b):
+    """지난 스냅숏 a와 지금 b의 차이: 숫자는 [전, 지금, 변화], 그 밖은 [전, 지금]."""
+    out = {}
+    for k in b:
+        x, y = a.get(k), b.get(k)
+        if x == y:
+            continue
+        if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
+            ch = round((y / x - 1) * 100, 2) if k in ("가격", "20일선", "50일선", "200일선", "평균 목표가") and x else round(y - x, 2)
+            out[k] = {"전": x, "지금": y, ("변화%" if k in ("가격", "20일선", "50일선", "200일선", "평균 목표가") else "변화"): ch}
+        else:
+            out[k] = {"전": x, "지금": y}
+    return out
+
+
+def full_packet(tk):
+    tech = tech_part(tk)
+    name = json.load(open(os.path.join(ROOT, "data", "t", f"{tk}.json")))["name"] if tech else None
+    return {"ticker": tk, "name": name, "made": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"), "mode": "처음",
+            "기술적 분석(Seok's Chart)": tech or "없음 — 먼저 이 종목을 분석 대상에 넣고(engine) 다시 묶을 것",
+            "기업 분석(미국 초거대 기업 TOP100)": biz_part(tk), "매크로(증시 풍향계·현황판)": macro_part(), "석스 페이퍼": news_part(tk, name)}
+
+
+def prep(tk, work="/tmp/sayo", full=False):
     tk = tk.upper().replace(".", "-")
     d = os.path.join(work, tk); os.makedirs(d, exist_ok=True)
-    tech = tech_part(tk)
-    name = None
-    if tech:
-        name = json.load(open(os.path.join(ROOT, "data", "t", f"{tk}.json")))["name"]
-    pk = {"ticker": tk, "name": name, "made": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"),
-          "기술적 분석(Seok's Chart)": tech or "없음 — 먼저 이 종목을 분석 대상에 넣고(engine) 다시 묶을 것",
-          "기업 분석(미국 초거대 기업 TOP100)": biz_part(tk), "매크로(증시 풍향계·현황판)": macro_part(), "석스 페이퍼": news_part(tk, name)}
+    pk = full_packet(tk)
+    hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
+    prev = (json.load(open(hp))["history"] or [None])[0] if os.path.exists(hp) else None
+    if prev and prev.get("snap") and not full:
+        # 갱신 묶음: 지난 판정 + 그 뒤 바뀐 것 + 지금 자료 중 바뀐 부분만
+        now = snapshot(pk)
+        B = pk["기업 분석(미국 초거대 기업 TOP100)"]
+        same_rep = isinstance(B.get("상세 분석"), dict) and B["상세 분석"].get("보고서") == prev["snap"].get("TOP100 보고서")
+        if same_rep:
+            B = {k: v for k, v in B.items() if k != "상세 분석"} | {"상세 분석": f"지난 판정 때와 같은 보고서 판({(prev['snap'].get('TOP100 보고서') or {}).get('rv')}) — 지난 판정의 기업 근거를 그대로 출발점으로"}
+        N = pk["석스 페이퍼"]
+        last_paper = max(prev["snap"].get("신문 최근 호") or ["0000-00-00"])
+        new_eds = [e for e in N["최근 호"] if e["date"] > last_paper]
+        N = {"지난 판정 뒤 새 호": new_eds, "이 종목 언급(새 호)": [m for m in N["이 종목 언급"] if m["date"] > last_paper],
+             **({"칼럼(편집장 시각)": N["칼럼(편집장 시각)"], "매크로": N["매크로"]} if new_eds and new_eds[0]["date"] == N["최근 호"][0]["date"] else {})}
+        keep = ("verdict", "confidence", "headline", "summary", "why", "plan", "watch", "risks", "flip", "for_holders", "panel_note", "consulted", "changes")
+        pk = {"ticker": tk, "name": pk["name"], "made": pk["made"], "mode": "갱신",
+              "지난 판정": {"날짜": prev.get("date"), "그때 가격": prev.get("price"), "자료 기준": prev.get("basis"), **{k: prev.get(k) for k in keep if prev.get(k) is not None},
+                        "담당 셋 한 줄": [{"담당": o.get("role"), "판정": o.get("verdict"), "확신도": o.get("confidence"), "한 줄": o.get("oneline")} for o in prev.get("panel", [])]},
+              "그 뒤 바뀐 것(코드 비교)": diff(prev["snap"], now),
+              "기술적 분석(Seok's Chart)": pk["기술적 분석(Seok's Chart)"], "기업 분석(미국 초거대 기업 TOP100)": B,
+              "매크로(증시 풍향계·현황판)": pk["매크로(증시 풍향계·현황판)"], "석스 페이퍼": N}
     json.dump(pk, open(os.path.join(d, "packet.json"), "w"), ensure_ascii=False, indent=1)
-    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB",
-          "| 기술", bool(tech), "| 기업 상세", isinstance(pk["기업 분석(미국 초거대 기업 TOP100)"]["상세 분석"], dict),
-          "| 풍향계", pk["매크로(증시 풍향계·현황판)"]["증시 풍향계"]["점수"], "| 신문 언급", len(pk["석스 페이퍼"]["이 종목 언급"]))
+    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB", "| 방식", pk["mode"],
+          *(["| 지난 판정", pk["지난 판정"]["날짜"], pk["지난 판정"].get("verdict"), "| 바뀐 항목", len(pk["그 뒤 바뀐 것(코드 비교)"])] if pk["mode"] == "갱신" else
+            ["| 기술", isinstance(pk["기술적 분석(Seok's Chart)"], dict), "| 기업 상세", isinstance(pk["기업 분석(미국 초거대 기업 TOP100)"]["상세 분석"], dict),
+             "| 풍향계", pk["매크로(증시 풍향계·현황판)"]["증시 풍향계"]["점수"], "| 신문 언급", len(pk["석스 페이퍼"]["이 종목 언급"])]))
     return pk
 
 
@@ -181,12 +254,18 @@ def write(tk, work="/tmp/sayo"):
             o = json.load(open(p)); o["role"] = role; panel.append(o)
     tech = pk["기술적 분석(Seok's Chart)"] if isinstance(pk["기술적 분석(Seok's Chart)"], dict) else {}
     live = tech.get("지금 가격(지연)") or {}
-    rec = {"date": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d"), "made": pk["made"],
+    snap_pk = pk if pk.get("mode") != "갱신" else full_packet(tk)   # 비교용 숫자는 늘 전체 자료에서
+    snap = snapshot(snap_pk)
+    rep = (snap_pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석") or {}) if isinstance(snap_pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석"), dict) else {}
+    rec = {"date": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d"), "made": pk["made"], "mode": pk.get("mode", "처음"),
            "price": live.get("price") or tech.get("종가"), "price_note": "지금 가격(15~30분 지연)" if live.get("price") else f"{tech.get('기준일')} 종가",
-           "basis": {"chart": tech.get("기준일"), "wind": pk["매크로(증시 풍향계·현황판)"]["증시 풍향계"]["날짜"],
-                     "paper": [e["date"] for e in pk["석스 페이퍼"]["최근 호"]][:1],
-                     "top100": (pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석") or {}).get("보고서") if isinstance(pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석"), dict) else None},
-           **F, "panel": panel}
+           "basis": {"chart": tech.get("기준일"), "wind": snap.get("풍향계 날짜"), "paper": (snap.get("신문 최근 호") or [])[:1], "top100": rep.get("보고서")},
+           **F, "panel": panel, "snap": snap}
+    # 근거 데이터베이스: 묶음·담당 셋 의견·최종 결론을 통째로
+    dbd = os.path.join(ROOT, "db", "sayo", tk); os.makedirs(dbd, exist_ok=True)
+    stamp = pk["made"].replace(" KST", "").replace(" ", "-").replace(":", "")
+    json.dump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "packet": pk, "opinions": panel, "final": F, "snap": snap},
+              open(os.path.join(dbd, f"{stamp}.json"), "w"), ensure_ascii=False, indent=1)
     os.makedirs(os.path.join(ROOT, "data", "sayo"), exist_ok=True)
     p = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
     old = json.load(open(p)) if os.path.exists(p) else {"ticker": tk, "name": pk.get("name"), "history": []}
@@ -203,6 +282,10 @@ def write(tk, work="/tmp/sayo"):
 
 
 if __name__ == "__main__":
-    cmd, tk = sys.argv[1], sys.argv[2]
-    work = sys.argv[3] if len(sys.argv) > 3 else "/tmp/sayo"
-    (prep if cmd == "prep" else write)(tk, work)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    cmd, tk = args[0], args[1]
+    work = args[2] if len(args) > 2 else "/tmp/sayo"
+    if cmd == "prep":
+        prep(tk, work, full="--full" in sys.argv)
+    else:
+        write(tk, work)

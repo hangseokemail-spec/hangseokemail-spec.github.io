@@ -118,7 +118,7 @@
         <span class="t10-ph">${esc(z.p)}</span>
         <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
-        <span class="t10-btns">${sayoBtn(z.t)}${coBtn(z.t)}</span>
+        <span class="t10-btns">${coBtn(z.t)}</span>
       </li>`;
     box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span></div>
       <div class="t10-hero t${tier}">
@@ -130,16 +130,34 @@
       ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
       <details class="t10-how"><summary>어떻게 골랐나</summary>
         <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
-        <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요. 기업·시장까지 본 결론은 '사요? 마요?'에서 물어보세요.</p>
+        <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>`;
     box.hidden = false;
   }
 
   /* ───────── 사요? 마요? (종목 화면 탭 + 모아 보기 #sayo) ───────── */
-  const TK = { tab: 'chart', pend: null, dirty: false };
+  const TK = { tab: 'chart', dirty: false };
   let SY = null;   // 지금 종목의 사요? 마요? 기록(data/sayo/{티커}.json)
   const SV = (v) => ({ 사요: 'sv-buy', 기다려요: 'sv-wait', 마요: 'sv-no' }[v] || '');
-  const sayoBtn = (tk) => `<button type="button" class="sayo-btn" data-sayo="${esc(tk)}">사요? 마요?</button>`;
+  /* 판정 의뢰: 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 연다 → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
+  const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
+  const reqText = (tk, again) => `${tk} 사요?${again ? ' (지난 판정 갱신)' : ''} — Seok's Chart '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
+  const reqBox = (tk, again) => `<div class="sy-req">
+      <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-again="${again ? '1' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>
+      <p class="hint">누르면 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 열어요. 새 채팅에 붙여 넣어 보내 주세요.</p>
+      <div class="sy-req-done" hidden>
+        <p><b>의뢰 문구를 복사했어요.</b> 열린 Claude 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. 자료를 모아 담당 셋과 자산관리사가 판단하는 데 5~10분쯤 걸리고, 답은 채팅으로 드리고 이 탭에도 올려요.${again ? ' 지난 판정 근거에서 바뀐 정보만 더해 판단해요.' : ''}</p>
+        <textarea readonly rows="3">${esc(reqText(tk, again))}</textarea>
+        <a class="sy-req-open" href="${PROJECT_URL}" target="_blank" rel="noopener">Claude 프로젝트 열기 ↗</a>
+        <p class="hint">프로젝트가 열리지 않으면 Claude에서 「기술적 분석 앱」 프로젝트를 직접 여세요.</p>
+      </div></div>`;
+  function sendReq(btn) {
+    const tk = btn.dataset.req, again = !!btn.dataset.again, text = reqText(tk, again), box = btn.parentElement.querySelector('.sy-req-done');
+    try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+    box.hidden = false;
+    const ta = box.querySelector('textarea'); if (ta) { ta.focus({ preventScroll: true }); ta.select(); }
+    try { window.open(PROJECT_URL, '_blank', 'noopener'); } catch (e) {}
+  }
   async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함)
     SY = null;
     try { const ix = await getJSON('data/sayo/index.json'); if ((ix.list || []).some((x) => x.t === tk)) SY = await getJSON(`data/sayo/${encodeURIComponent(tk)}.json`); } catch (e) { SY = null; }
@@ -155,21 +173,16 @@
     applyTkTab();
     if (TK.tab === 'chart' && TK.dirty && cur) { TK.dirty = false; renderChart(cur); }   // 숨긴 채 그린 차트는 다시 그린다
   }
-  function goSayo(tk) {
-    tk = normTk(tk);
-    if (cur && cur.ticker === tk && !$('#tk-tabs').hidden) { switchTk('sayo'); window.scrollTo(0, 0); return; }
-    TK.pend = 'sayo';
-    if (location.hash.slice(1) === tk) load(tk); else location.hash = tk;
-  }
   function renderSayo(d) {
     const pane = $('#sayo-pane'), tk = d.ticker, H = SY && SY.history && SY.history[0];
     $('#tk-badge').className = 'tk-badge ' + (H ? SV(H.verdict) : '');
     $('#tk-badge').textContent = H ? H.verdict : '';
     if (!H) {
-      pane.innerHTML = `<div class="card sy-empty"><div class="sy-q">?</div><h3>아직 ${esc(tk)}의 사요? 마요? 판정이 없어요</h3>
-        <p>프로젝트 채팅(기술적 분석 앱)에서 <b>"${esc(tk)} 사요?"</b>라고 물어보시면, 기술 담당·기업 담당·시장 담당 셋이 따로 판단하고 자산관리사가 최종 결론을 내서 여기에 올려요.</p>
-        <p class="hint">보는 자료: 이 앱의 기술적 분석 · 미국 초거대 기업 TOP100의 기업 세부 분석 · 증시 풍향계와 현황판 · 석스 페이퍼 최근 호</p>
-        <div>${coBtn(tk)}</div></div>`;
+      pane.innerHTML = `<div class="card sy-empty"><div class="sy-q">?</div><h3>${esc(tk)}, 사요? 마요?</h3>
+        <p>아직 이 종목의 판정이 없어요. 의뢰하시면 기술 담당·기업 담당·시장 담당 셋이 따로 판단하고, 자산관리사가 <b>사요 · 기다려요 · 마요</b>와 가격 계획을 정해 답해 드려요.</p>
+        <p class="hint">보는 자료: 이 앱의 기술적 분석 · 미국 초거대 기업 TOP100의 기업 세부 분석 · 증시 풍향계와 현황판 · 석스 페이퍼 최근 호. 한 번 판정한 근거는 데이터베이스에 남겨, 다음에 물으면 바뀐 정보만 더해 판단해요.</p>
+        ${reqBox(tk, false)}
+        <div class="sy-co">${coBtn(tk)}</div></div>`;
       return;
     }
     const now = d._now || d.price, P = H.plan || {};
@@ -178,7 +191,7 @@
     const since = H.price ? (now / H.price - 1) * 100 : null;
     const panel = (H.panel || []).map((o) => `<article class="sy-judge">
         <div class="j-name">${esc(o.role)} <span class="sy-v sm ${SV(o.verdict)}">${esc(o.verdict)}</span>${confMeter(o.confidence)}</div>
-        <p class="sy-one">${esc(o.oneline || '')}</p>
+        <p class="sy-one">${esc(o.oneline || '')}</p>${o.since_last ? `<p class="hint">${esc(o.since_last)}</p>` : ''}
         <details class="more"><summary>근거·반대 근거 자세히</summary>
           <div class="j-sub">근거</div><ol class="j-num">${li(o.points)}</ol>
           ${(o.against || []).length ? `<div class="j-sub con">반대 근거</div><ol class="j-num">${li(o.against)}</ol>` : ''}
@@ -190,6 +203,7 @@
           <span class="sy-meta">${esc(H.date)} 판정 · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
         <p class="sy-headline">${esc(H.headline || '')}</p>
         <p class="sy-sum">${esc(H.summary || '')}</p>
+        ${H.changes ? `<p class="sy-chg"><b>지난 판정 대비</b> · ${esc(H.changes)}</p>` : ''}
         ${P.now ? `<div class="sy-now"><b>지금 할 일</b> · ${esc(P.now)}</div>` : ''}
       </div>
       <div class="sy-cols">
@@ -209,23 +223,7 @@
           ${(H.consulted || []).length ? `<p class="lvnote"><b>참고한 의견</b> · ${H.consulted.map(esc).join(' · ')}</p>` : ''}</div></details>
       <p class="sy-basis hint">자료 기준: 차트 ${esc((H.basis || {}).chart || '–')} 종가 · 증시 풍향계 ${esc((H.basis || {}).wind || '–')} · 석스 페이퍼 ${esc(((H.basis || {}).paper || []).join(', ') || '–')} 호${(H.basis || {}).top100 ? ` · TOP100 보고서 ${esc((H.basis.top100.rv || ''))}` : ''} · 차트·기업·시장 자료로 본 참고 판단이며 투자 권유가 아닙니다.</p>
       ${hist ? `<div class="card sy-hist"><h3>지난 판정</h3><ul>${hist}</ul></div>` : ''}
-      <div class="sy-foot">${coBtn(tk)} <span class="hint">다시 판정받으려면 프로젝트 채팅에서 "${esc(tk)} 사요?"</span></div>`;
-  }
-  async function showSayoPage() {
-    showBlocks(false); showMsg(''); $('#board').hidden = true;
-    const pg = $('#sayo-page'); pg.hidden = false; document.title = "사요? 마요? — Seok's Chart";
-    let ix = null; try { ix = await getJSON('data/sayo/index.json'); } catch (e) {}
-    const L = (ix && ix.list) || [];
-    const lv = (x) => { const q = LIVE && LIVE.q && LIVE.q[x.t]; return q ? q[0] : null; };
-    pg.innerHTML = `<div class="card sy-intro"><h2>사요? 마요?</h2>
-        <p>선생님만을 위한 자산관리 판단이에요. 기술 담당·기업 담당·시장 담당 셋이 이 앱의 기술적 분석, 미국 초거대 기업 TOP100의 기업 세부 분석, 증시 풍향계·현황판, 석스 페이퍼를 따로 보고 판단하면, 자산관리사가 <b>사요 · 기다려요 · 마요</b>로 최종 결론과 가격 계획을 냅니다.</p>
-        <p class="hint">새로 물어보려면 프로젝트 채팅(기술적 분석 앱)에서 "티커 사요?"라고 하세요. 판정은 요청할 때만 만들어요.</p></div>
-      ${L.length ? `<div class="sy-grid">${L.map((x) => { const p = lv(x), ch = p && x.price ? (p / x.price - 1) * 100 : null;
-        return `<button type="button" class="card sy-card ${SV(x.verdict)}" data-sayo="${esc(x.t)}">
-          <div class="sy-card-h"><b>${esc(x.t)}</b><em>${esc(x.n || '')}</em><span class="sy-v sm ${SV(x.verdict)}">${esc(x.verdict)}</span></div>
-          <p>${esc(x.headline || '')}</p>
-          <div class="hint">${esc(x.date)} 판정 · 그때 ${usd(x.price)}${ch != null ? ` → 지금 ${usd(p)} <b class="${ch >= 0 ? 'up' : 'dn'}">${sgn(ch)}</b>` : ''}</div></button>`; }).join('')}</div>`
-        : '<div class="card msg">아직 판정이 없어요. 프로젝트 채팅에서 "AAPL 사요?"처럼 물어보세요.</div>'}`;
+      <div class="card sy-again">${reqBox(tk, true)}<div class="sy-co">${coBtn(tk)}</div></div>`;
   }
 
   async function boot() {
@@ -244,11 +242,10 @@
   function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; $('#sayo-pane').hidden = true; if (on) applyTkTab(); }
 
   async function load(tk) {
-    if ((tk || '').trim() === 'sayo') { showSayoPage(); return; }   // 모아 보기 페이지(소문자 sayo만, 티커 주소 규칙은 그대로)
     tk = normTk(tk);
     if (!tk) { showBoard(); return; }
-    $('#board').hidden = true; $('#sayo-page').hidden = true;
-    TK.tab = TK.pend || 'chart'; TK.pend = null; TK.dirty = false;
+    $('#board').hidden = true;
+    TK.tab = 'chart'; TK.dirty = false;
     $('#q').value = tk;
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
     showMsg(`<b>${esc(tk)}</b> 불러오는 중…`);
@@ -681,7 +678,7 @@
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
-    showBlocks(false); showMsg(''); $('#board').hidden = false; $('#sayo-page').hidden = true; document.title = "Seok's Chart · 시총 상위 100 보드";
+    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     const mk = IX.market || {};
@@ -801,7 +798,7 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
-    const sb = e.target.closest('[data-sayo]'); if (sb) { e.preventDefault(); goSayo(sb.dataset.sayo); return; }
+    const rq = e.target.closest('[data-req]'); if (rq) { sendReq(rq); return; }
     const tkb = e.target.closest('#tk-tabs [data-tk]'); if (tkb) { switchTk(tkb.dataset.tk); return; }
     const cb = e.target.closest('[data-co]'); if (cb) { e.preventDefault(); coOpen(cb.dataset.co, cb); return; }
     if (e.target.id === 'co-ov' || e.target.closest('#co-x')) { coClose(); return; }

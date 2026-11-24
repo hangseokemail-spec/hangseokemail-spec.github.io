@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261125g">
+<link rel="stylesheet" href="style.css?v=20261125h">
 </head>
 <body>
 <header class="top">
@@ -43,9 +43,6 @@
     </div>
     <div class="card" id="b-perf"></div>
   </section>
-
-  <!-- '사요? 마요?' 모아 보기(#sayo) -->
-  <section id="sayo-page" hidden></section>
 
   <!-- 종목 화면 탭: 차트 분석 | 사요? 마요? -->
   <div class="tk-tabs" id="tk-tabs" role="tablist" hidden>
@@ -148,7 +145,7 @@
     </details>
   </div>
 
-  <!-- 사요? 마요?: 기술·기업·시장 담당 셋 + 자산관리사(최종). data/sayo/{티커}.json, 요청할 때만 만듦(SAYO.md) -->
+  <!-- 사요? 마요?: 기술·기업·시장 담당 셋 + 자산관리사(최종). data/sayo/{티커}.json, 탭 안 '판정 의뢰하기'로 의뢰한 종목만(SAYO.md) -->
   <section class="sayo-pane" id="sayo-pane" hidden></section>
 
   <footer class="foot">
@@ -175,6 +172,6 @@
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="app.js?v=20261125g"></script>
+<script src="app.js?v=20261125h"></script>
 </body>
 </html>
