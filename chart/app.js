@@ -35,6 +35,80 @@
     el.innerHTML = '<span>최근 본 종목</span>' + a.map((t) => `<button data-t="${esc(t)}">${esc(t)}</button>`).join('');
   }
 
+  /* 화면 고르기: 차트 분석 | 기업 분석.
+     기업 분석은 '미국 초거대 기업 TOP100'(같은 주소의 /top100/, 다른 저장소)을 iframe으로 띄우기만 한다 — 그쪽 코드·자료는 건드리지 않는다.
+     iframe은 처음 이 탭을 열 때 만들고, 그 뒤로는 숨기기만 한다. 종목이 바뀌면 다시 불러오지 않고 iframe 주소의 # 만 바꾼다.
+     마지막 탭은 기기에만 기억한다(seoks-chart-tab-v1). 주소 #티커 규칙에는 넣지 않는다. */
+  const TAB_KEY = 'seoks-chart-tab-v1', CO_BASE = '/top100/';
+  const CO = { tab: 'chart', frame: null, ready: false, key: 'top', y: 0, dirty: false };
+  const normTk = (s) => (s || '').trim().toUpperCase().replace('.', '-');
+  const coKeyOf = (tk) => (tk ? 'co-' + tk.toLowerCase() : 'top');   // NVDA → co-nvda, BRK-B → co-brk-b, 보드 → top
+  const tabGet = () => { try { return localStorage.getItem(TAB_KEY) === 'co' ? 'co' : 'chart'; } catch (e) { return 'chart'; } };
+  const tabSet = (t) => { try { localStorage.setItem(TAB_KEY, t); } catch (e) {} };
+  function coNowUrl() {   // 안에서 다른 기업·탭으로 옮겼으면 그 주소, 아니면 지금 종목 주소
+    try { const w = CO.ready && CO.frame.contentWindow; if (w && w.location.pathname.startsWith(CO_BASE)) return w.location.pathname + w.location.search + w.location.hash; } catch (e) {}
+    return CO_BASE + '#' + CO.key;
+  }
+  function coSyncOpen() { $('#vt-open').href = coNowUrl(); }
+  function coMake() {
+    if (CO.frame) return;
+    const f = document.createElement('iframe');
+    f.title = '미국 초거대 기업 TOP100';
+    f.src = CO_BASE + '#' + CO.key;
+    f.addEventListener('load', () => {
+      CO.ready = true;
+      try { f.contentWindow.addEventListener('hashchange', coSyncOpen); } catch (e) {}
+      coHash();   // 불러오는 동안 종목이 바뀌었으면 여기서 맞춘다
+    });
+    $('#co-pane').appendChild(f);
+    CO.frame = f;
+  }
+  function coHash() {
+    if (CO.frame && CO.ready) {
+      try {
+        const w = CO.frame.contentWindow;
+        // # 만 바꾼다(다시 불러오지 않음). replace라서 뒤로 가기 기록이 쌓이지 않는다
+        if (w.location.hash.slice(1) !== CO.key) w.location.replace(w.location.pathname + w.location.search + '#' + CO.key);
+      } catch (e) {}
+    }
+    coSyncOpen();
+  }
+  function coGo(key, force) { if (key === CO.key && !force) return; CO.key = key; coHash(); }
+  function coFit() {   // iframe 높이 = 화면 높이(100dvh) − 머리 − 탭 줄
+    const p = $('#co-pane'); if (p.hidden) return;
+    document.documentElement.style.setProperty('--co-top', Math.ceil(p.getBoundingClientRect().top + window.scrollY) + 'px');
+  }
+  function applyTab() {
+    const co = CO.tab === 'co';
+    if (co) coMake();
+    document.body.classList.toggle('tab-co', co);
+    $('#app').hidden = co; $('#co-pane').hidden = !co; $('#vt-open').hidden = !co;
+    document.querySelectorAll('#vtabs [data-vt]').forEach((b) => { const on = b.dataset.vt === CO.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    if (co) { coFit(); coSyncOpen(); }
+  }
+  function switchTab(t) {
+    if (t !== 'co') t = 'chart';
+    if (t === CO.tab) return;
+    if (t === 'co') CO.y = window.scrollY;
+    CO.tab = t; tabSet(t); applyTab();
+    if (t === 'co') { window.scrollTo(0, 0); return; }
+    // 기업 분석을 보는 동안 다른 종목을 불러왔으면 차트를 제 크기로 다시 그린다
+    if (CO.dirty && cur && !$('#hero').hidden) renderChart(cur);
+    CO.dirty = false;
+    window.scrollTo(0, CO.y);
+  }
+  window.addEventListener('resize', coFit);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(coFit); ro.observe($('.top')); ro.observe($('#vtabs')); }
+  $('#vt-open').addEventListener('pointerdown', coSyncOpen);
+  $('#vt-open').addEventListener('focus', coSyncOpen);
+  $('#vt-open').addEventListener('click', coSyncOpen);
+  $('#vtabs').addEventListener('keydown', (e) => {
+    if (!e.target.closest('[data-vt]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault(); switchTab(CO.tab === 'co' ? 'chart' : 'co'); $(`#vtabs [data-vt="${CO.tab}"]`).focus();
+  });
+  // 처음: 기억한 탭과 주소의 티커로 바로 맞춘다(기업 분석이면 iframe을 바로 만든다)
+  CO.tab = tabGet(); CO.key = coKeyOf(normTk(location.hash.slice(1))); applyTab();
+
   async function boot() {
     try { G = await getJSON('data/glossary.json'); } catch (e) {}
     try { FK = await getJSON('data/features_ko.json'); } catch (e) {}
@@ -51,8 +125,9 @@
   function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); }
 
   async function load(tk) {
-    tk = (tk || '').trim().toUpperCase().replace('.', '-');
+    tk = normTk(tk);
     if (!tk) { showBoard(); return; }
+    coGo(coKeyOf(tk));   // 기업 분석 iframe이 있으면 # 만 바꾼다
     $('#board').hidden = true;
     $('#q').value = tk;
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
@@ -64,6 +139,7 @@
       showBlocks(false);
       showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.`);
     }
+    applyTab();   // 위에서 블록을 다시 보이게 했어도 고른 탭(기업 분석)이 풀리지 않게
   }
 
   function render(d) {
@@ -96,6 +172,8 @@
     renderInd(d);
     renderPatterns(d);
     renderMetrics(d);
+    if (CO.tab === 'co') CO.dirty = true;   // 숨긴 채 그린 차트는 '차트 분석'으로 돌아갈 때 다시 그린다
+    applyTab();
   }
 
   function renderTop(d) {
@@ -484,7 +562,8 @@
   async function showBoard() {
     showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
-    if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
+    coGo('top'); applyTab();   // 기업 분석은 TOP100 목록으로(이미 목록 쪽이면 그대로)
+    if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); applyTab(); return; } }
     const mk = IX.market || {};
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
     const cnt = (f) => top.filter(f).length;
@@ -518,6 +597,7 @@
     $('#b-grid').innerHTML = list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>';
     $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목';
     renderPerf();
+    applyTab();
   }
   function mkSay(mk) {
     const s = [];
@@ -600,6 +680,7 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
+    const vt = e.target.closest('#vtabs [data-vt]'); if (vt) { switchTab(vt.dataset.vt); return; }
     const b = e.target.closest('[data-g]');
     if (b) { explain(b.dataset.g, b.dataset.t || b.dataset.g, b.dataset.n, b.dataset.s); return; }
     if (e.target.id === 'pop' || e.target.closest('.pop-x')) $('#pop').hidden = true;
@@ -609,7 +690,7 @@
     const tg = e.target.closest('#toggles button'); if (tg && cur) { SHOW[tg.dataset.k] = !SHOW[tg.dataset.k]; renderChart(cur); }
     const bt = e.target.closest('#b-tabs button'); if (bt) { BT = bt.dataset.bt; showBoard(); }
     const bg = e.target.closest('#b-group button'); if (bg) { BG = bg.dataset.g; document.querySelectorAll('#b-group button').forEach((b) => b.classList.toggle('on', b === bg)); showBoard(); }
-    const hm = e.target.closest('#home'); if (hm) { e.preventDefault(); $('#q').value = ''; showBoard(); }
+    const hm = e.target.closest('#home'); if (hm) { e.preventDefault(); $('#q').value = ''; showBoard(); coGo('top', true); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#pop').hidden = true; });
   $('#search').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value); });

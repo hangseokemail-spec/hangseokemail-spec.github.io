@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261125a">
+<link rel="stylesheet" href="style.css?v=20261125b">
 </head>
 <body>
 <header class="top">
@@ -25,7 +25,18 @@
   </div>
 </header>
 
-<main class="wrap" id="app">
+<!-- 화면 고르기: 차트 분석 | 기업 분석. 기업 분석은 '미국 초거대 기업 TOP100'(/top100/, 다른 저장소) 화면을 iframe으로 띄우기만 한다 -->
+<nav class="vtabs" id="vtabs" aria-label="화면 고르기">
+  <div class="wrap vtabs-in">
+    <div class="vt-list" role="tablist">
+      <button type="button" role="tab" id="vt-chart" data-vt="chart" aria-controls="app" aria-selected="true" class="on">차트 분석</button>
+      <button type="button" role="tab" id="vt-co" data-vt="co" aria-controls="co-pane" aria-selected="false" tabindex="-1">기업 분석</button>
+    </div>
+    <a class="vt-open" id="vt-open" href="/top100/#top" target="_blank" rel="noopener" hidden>새 창으로 열기<span class="vt-arw" aria-hidden="true"> ↗</span></a>
+  </div>
+</nav>
+
+<main class="wrap" id="app" role="tabpanel" aria-labelledby="vt-chart">
   <div class="recent" id="recent" hidden></div>
   <section id="state-msg" class="msg" hidden></section>
 
@@ -145,9 +156,12 @@
   </footer>
 </main>
 
+<!-- 기업 분석: 처음 이 탭을 열 때 app.js가 iframe을 만든다. 차트 분석으로 돌아가도 지우지 않고 숨기기만 한다 -->
+<section class="co-pane" id="co-pane" role="tabpanel" aria-labelledby="vt-co" hidden></section>
+
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="app.js?v=20261125a"></script>
+<script src="app.js?v=20261125b"></script>
 </body>
 </html>
