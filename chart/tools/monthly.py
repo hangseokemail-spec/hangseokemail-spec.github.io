@@ -22,6 +22,8 @@ def run(px, work):
     old = json.load(open(os.path.join(ROOT, "data", "model", "meta.json")))
     P = M.walkforward(ds)
     P.to_pickle(os.path.join(work, "wf_preds.pkl"))
+    import history
+    history.build_calls(os.path.join(work, "wf_preds.pkl"))  # 차트 화살표(과거 매수·매도 콜)와 성공률
     rep = M.report(P); cal = M.calibrate(P)
     o_all = old["validation"]["전체"]["다각도 모델"]["auc"]; n_all = rep["전체"]["다각도 모델"]["auc"]
     o_3y = old["validation"]["최근3년"]["다각도 모델"]["auc"]; n_3y = rep["최근3년"]["다각도 모델"]["auc"]

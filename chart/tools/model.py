@@ -114,6 +114,16 @@ def calibrate(P):
         cal[tg] = {"cuts": [round(x, 5) for x in cuts], "base": round(float(P[tg].mean()), 4),
                    "table": {int(k): {"n": int(r.n), "rate": round(float(r.rate), 4), "ex5": round(float(r.ex5), 4), "ex20": round(float(r.ex20), 4),
                                       "ex60": round(float(r.ex60), 4) if not np.isnan(r.ex60) else None} for k, r in tab.iterrows()}}
+    # 확률 백분위(화면 '상위 몇 %')와 강한 신호 구간 성적
+    p = P.p_up20.values
+    cal["up20"]["qs"] = [round(float(x), 5) for x in np.quantile(p, np.linspace(0.005, 0.995, 199))]
+    pct = pd.Series(p).rank(pct=True).values
+    tail = {}
+    for lab, m in (("상위 0.5%", pct > 0.995), ("상위 1%", pct > 0.99), ("상위 2%", pct > 0.98), ("상위 10%", pct > 0.9),
+                   ("하위 10%", pct <= 0.1), ("하위 2%", pct <= 0.02), ("하위 1%", pct <= 0.01)):
+        g = P[m]
+        tail[lab] = {"n": int(len(g)), "hit": round(float(g.up20.mean()), 4), "ex20": round(float(g.ex20.mean()), 4)}
+    cal["up20"]["tail"] = tail
     # 판정 등급별 실제 성적
     dec = np.searchsorted(cal["up20"]["cuts"], P.p_up20.values, side="right") + 1
     phase_down = ((P.r12_1.fillna(0) < 0) & (P.r21.fillna(0) < 0)).values
@@ -146,6 +156,15 @@ def fit_final(ds):
     return models
 
 
+def clean(o):
+    """NaN·무한대를 null로(브라우저 JSON이 읽을 수 있게)."""
+    if isinstance(o, float) and (np.isnan(o) or np.isinf(o)): return None
+    if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [clean(v) for v in o]
+    if isinstance(o, (np.floating,)): return clean(float(o))
+    return o
+
+
 def save(models, cal, rep, imp, version=None, extra=None):
     os.makedirs(OUT, exist_ok=True)
     version = version or dt.date.today().isoformat()
@@ -154,7 +173,7 @@ def save(models, cal, rep, imp, version=None, extra=None):
     meta = {"version": version, "features": FEATS, "targets": TGT, "params": PARAMS, "rounds": ROUNDS,
             "calibration": cal, "validation": rep, "importance": imp}
     if extra: meta.update(extra)
-    json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False, indent=1, default=float)
+    json.dump(clean(meta), open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False, indent=1, default=float)
     return meta
 
 

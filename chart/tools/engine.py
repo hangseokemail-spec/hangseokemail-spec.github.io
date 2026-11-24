@@ -381,6 +381,13 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
     today = d[d.date == last_day].set_index("t")
     contrib = models["up20"].predict(today[M.FEATS], pred_contrib=True)
     contrib = {t: contrib[i] for i, t in enumerate(today.index)}
+    ranks = today[M.FEATS].rank(pct=True)
+    qs = meta["calibration"]["up20"].get("qs")
+    def feat_list(tk):
+        c = contrib[tk][:-1]; fr = today.loc[tk]; rk = ranks.loc[tk]
+        rows = [[k, r(fr[k], 4), round(float(v), 4), r(rk[k], 3)] for k, v in zip(M.FEATS, c)]
+        rows.sort(key=lambda z: -abs(z[2]))
+        return rows[:40]
     mkt = market_state(m, px_dir)
     secs = {}
     for e in ["XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"]:
@@ -398,6 +405,10 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         df = df[df.index <= last_day]
         try:
             res = analyze(x, df, today.loc[tk], contrib[tk], meta, mkt, secs, imp)
+            res["model"]["feats"] = feat_list(tk)
+            if qs:
+                res["model"]["pct"] = round(float(np.searchsorted(qs, today.loc[tk]["p_up20"]) + 1) / (len(qs) + 1) * 100, 1)
+            res["model"]["tail"] = meta["calibration"]["up20"].get("tail")
         except Exception as e:
             print("실패", tk, repr(e)); continue
         p = os.path.join(ROOT, "data", "t", f"{tk}.json")
@@ -410,7 +421,12 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         res = apply_ai(res)
         json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
         vw = res["view"]
+        KEY = ("52주 신고가", "52주 신저가", "200일선", "골든크로스", "데드크로스", "돌파", "이탈", "거래량 2배")
+        recent_sig = [p_["name"] for p_ in res["patterns"] if p_["kind"] != "캔들" and p_["date"] >= str(df.index[-3].date())
+                      and any(k in p_["name"] for k in KEY) and "MACD" not in p_["name"] and "볼린저" not in p_["name"] and "스토캐스틱" not in p_["name"]][:2]
         index.append({"t": tk, "n": res["name"], "s": res["sector"], "v": vw["verdict"], "src": vw["src"], "p": res["phase"],
+                      "c": res["chg1d"], "r1": res["stock_state"]["r1"], "d2": res["trend"]["dist200"], "pr": res["price"],
+                      "pct": res["model"].get("pct"), "sig": recent_sig, "mv": res["model"]["verdict"],
                       "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"]})
         snap.append({"t": tk, "close": res["price"], "verdict": res["model"]["verdict"], "view": vw["verdict"], "src": vw["src"],
                      "p_up": res["model"]["p_up"], "p_bottom": res["model"]["p_bottom"], "p_top": res["model"]["p_top"],
@@ -434,6 +450,9 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
                 prev.update({x["t"]: x for x in snap}); snap = list(prev.values())
             json.dump({"date": str(last_day.date()), "model": meta["version"], "market": mkt, "rows": snap},
                       open(os.path.join(ROOT, "db", "log", f"{last_day.date()}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    if not partial or len(sel) <= 20:
+        import history
+        history.write_all(px_dir, [x["t"] for x in index])
     print("완료", len(index), "기준일", last_day.date(), "시장", mkt)
     return index
 

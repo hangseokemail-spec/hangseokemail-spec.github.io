@@ -7,16 +7,16 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261124h">
+<link rel="stylesheet" href="style.css?v=20261124i">
 </head>
 <body>
 <header class="top">
   <div class="wrap top-in">
     <a class="back" href="/">‹ 가판대</a>
-    <div class="brand">
+    <a class="brand" href="#" id="home">
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="3" y="12" width="5" height="12" rx="1.5" fill="#e03131"/><rect x="5" y="8" width="1" height="20" fill="#e03131"/><rect x="13" y="6" width="5" height="14" rx="1.5" fill="#1c7ed6"/><rect x="15" y="3" width="1" height="21" fill="#1c7ed6"/><rect x="23" y="9" width="5" height="11" rx="1.5" fill="#e03131"/><rect x="25" y="5" width="1" height="19" fill="#e03131"/></svg></span>
       <div><div class="brand-name">Seok's Chart</div><div class="brand-sub">차트만 보고 판단합니다</div></div>
-    </div>
+    </a>
     <form id="search" class="search" autocomplete="off">
       <input id="q" list="tickers" placeholder="티커 입력 (예: AAPL)" aria-label="티커" spellcheck="false" autocapitalize="characters">
       <datalist id="tickers"></datalist>
@@ -28,6 +28,19 @@
 <main class="wrap" id="app">
   <div class="recent" id="recent" hidden></div>
   <section id="state-msg" class="msg" hidden></section>
+
+  <!-- 0. 첫 화면: 시총 상위 100 보드 -->
+  <section id="board" hidden>
+    <div class="card mkt" id="b-mkt"></div>
+    <div class="card">
+      <div class="card-head"><h2>시총 상위 100 한눈에</h2><span class="hint" id="b-asof"></span></div>
+      <div class="b-sum" id="b-sum"></div>
+      <div class="b-tabs" id="b-tabs"></div>
+      <div class="b-opts"><div class="seg" id="b-group"><button data-g="rank" class="on">시총 순</button><button data-g="sector">섹터별</button></div><span class="hint" id="b-note"></span></div>
+      <div id="b-grid"></div>
+    </div>
+    <div class="card" id="b-perf"></div>
+  </section>
 
   <!-- 1. 한눈에: 판단 · 지금 볼 것 · 앞으로 계획 -->
   <section class="hero card" id="hero" hidden>
@@ -49,6 +62,7 @@
         <h3>앞으로 계획</h3>
         <div id="h-ladder"></div>
         <table class="plan" id="h-plan"></table>
+        <p class="size" id="h-size"></p>
       </div>
     </div>
     <div class="h-odds" id="h-odds"></div>
@@ -57,14 +71,19 @@
   <!-- 2. 차트 + RSI + MACD -->
   <section class="card chart-card" id="chart-card" hidden>
     <div class="card-head">
-      <h2>차트</h2>
+      <div class="seg" id="tf"><button data-tf="d" class="on">일봉</button><button data-tf="w">주봉</button><button data-tf="m">월봉</button></div>
       <div class="seg" id="range"><button data-n="66">3개월</button><button data-n="130" class="on">6개월</button><button data-n="320">1년+</button></div>
     </div>
-    <div id="chart" class="chart"></div>
-    <div class="pane-label">RSI(14) <span class="hint">70 위 과열 · 30 아래 과매도</span> <button class="g-btn" data-g="rsi14">?</button></div>
+    <div class="toggles" id="toggles">
+      <button data-k="ma" class="on">이동평균</button><button data-k="plan" class="on">매수·매도·손절</button><button data-k="sup">지지선</button><button data-k="res">저항선</button><button data-k="calls" class="on">매매 콜 화살표</button><button data-k="pat">패턴 표시</button>
+    </div>
+    <div class="chart-wrap"><div id="chart" class="chart"></div><div class="ohlc" id="ohlc"></div></div>
+    <div class="pane-label">RSI(14) <span class="tfn"></span> <span class="hint">70 위 과열 · 30 아래 과매도</span> <button class="g-btn" data-g="rsi14">?</button></div>
     <div id="chart-rsi" class="chart-sub"></div>
-    <div class="pane-label">MACD(12·26·9) <span class="hint">선이 신호선 위면 상승 탄력</span> <button class="g-btn" data-g="macd_h">?</button></div>
+    <div class="pane-label">MACD(12·26·9) <span class="tfn"></span> <span class="hint">선이 신호선 위면 상승 탄력</span> <button class="g-btn" data-g="macd_h">?</button></div>
     <div id="chart-macd" class="chart-sub"></div>
+    <div class="chart-read" id="chart-read"></div>
+    <div class="calls-card" id="calls-card"></div>
     <div class="legend">
       <span><i class="ln ma20"></i>20일선</span><span><i class="ln ma50"></i>50일선</span><span><i class="ln ma200"></i>200일선</span>
       <span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>
@@ -129,6 +148,6 @@
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="app.js?v=20261124h"></script>
+<script src="app.js?v=20261124i"></script>
 </body>
 </html>
