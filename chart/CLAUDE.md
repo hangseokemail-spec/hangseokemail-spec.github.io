@@ -13,8 +13,8 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 ## 주기 작업
 | 주기 | 문서 | 하는 일 |
 |---|---|---|
-| 매주 토요일 | `WEEKLY.md` | 시총 상위 100 + 요청 종목: 시세 갱신, 전 종목 분석, 판정자 A·B·C(갈리면 D) 판단, 기록·채점, 보고서 |
-| 매달 첫 일요일 | `MONTHLY.md` | 모델 재학습(채택 규칙), 지표 예측력(IC), 판정자 가중치 조정, 논문 검토·새 기법 시험 |
+| 매주 토요일 10:43 | `WEEKLY.md` | 시총 상위 100 + 요청 종목: 시세 갱신, 전 종목 분석, 판정자 A·B·C(갈리면 D) 판단, 기록·채점, 보고서 |
+| 매달 2일 | `MONTHLY.md` | 모델 재학습(채택 규칙), 지표 예측력(IC), 판정자 가중치 조정, 논문 검토·새 기법 시험 |
 | 요청 때 | 아래 | "XXX 분석" → `db/watch.json`에 더하고 그 종목만 A·B·C(처음 보는 종목이면 D) 판단 |
 
 요청 종목 하나 판단: 시세 받기(`fetch.py <시세 폴더> --only XXX,SPY,…`; 시장 폭 계산을 위해 universe 전체 시세가 필요하면 전체를 받는다) → `engine.py <시세 폴더> XXX` → `packets.py`로 묶음 → `prompts/judges.md`대로 A·B·C → `aggregate.py week` → 필요하면 D → 다시 `aggregate.py week`.
