@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-24T08:49:00Z",
+ "updated": "2026-11-24T11:16:08Z",
  "fetched": 885,
  "incremental": 882,
  "full": 3,
@@ -24,6 +24,11 @@
    "updated": "2026-11-24T08:49:00Z",
    "tickers": 159,
    "nodata": 6
+  },
+  "KR_STOCK": {
+   "updated": "2026-11-24T11:16:07Z",
+   "tickers": 163,
+   "nodata": 4
   }
  }
 }
