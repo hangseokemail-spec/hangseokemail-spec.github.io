@@ -911,7 +911,7 @@ $("#lockForm").addEventListener("submit", async e => {
 });
 (async () => {
   const saved = store.get(K.pass);
-  if (saved){ try { D = await openVault(saved); start(); return; } catch (e){ if (e.message === "key") store.del(K.pass); } }
+  if (saved){ try { D = await openVault(saved); start(); return; } catch (e){ if (e.message === "key"){ store.del(K.pass); $("#lockError").textContent = "열쇠가 바뀌었어요. 새 열쇠를 넣어 주세요."; } } }
   $("#pass").focus();
 })();
 
