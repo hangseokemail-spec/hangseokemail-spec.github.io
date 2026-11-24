@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seok's Chart · 차트만 보고 판단하는 주식 분석</title>
+<meta name="description" content="미국 주식 티커를 넣으면 차트만으로 국면·추세·패턴·가격대를 분석하고, AI 판정자 3명의 합의로 매수·매도 판단을 돕습니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css?v=20261124c">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="/">‹ 가판대</a>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="3" y="12" width="5" height="12" rx="1.5" fill="#e03131"/><rect x="5" y="8" width="1" height="20" fill="#e03131"/><rect x="13" y="6" width="5" height="14" rx="1.5" fill="#1c7ed6"/><rect x="15" y="3" width="1" height="21" fill="#1c7ed6"/><rect x="23" y="9" width="5" height="11" rx="1.5" fill="#e03131"/><rect x="25" y="5" width="1" height="19" fill="#e03131"/></svg></span>
+      <div><div class="brand-name">Seok's Chart</div><div class="brand-sub">차트만 보고 판단합니다</div></div>
+    </div>
+    <form id="search" class="search" autocomplete="off">
+      <input id="q" list="tickers" placeholder="티커 입력 (예: AAPL)" aria-label="티커" spellcheck="false" autocapitalize="characters">
+      <datalist id="tickers"></datalist>
+      <button type="submit">분석</button>
+    </form>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <section id="state-msg" class="msg" hidden></section>
+
+  <section class="hero card" id="hero" hidden>
+    <div class="hero-left">
+      <div class="tick-line"><span id="h-ticker" class="tick"></span><span id="h-name" class="tname"></span><span id="h-sector" class="chip"></span></div>
+      <div class="price-line"><span id="h-price" class="price"></span><span id="h-chg" class="chg"></span><span id="h-asof" class="asof"></span></div>
+      <div class="phase-q">
+        <div class="q">지금 이 종목은?</div>
+        <div id="h-phase" class="phase"></div>
+        <div id="h-phase-note" class="phase-note"></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="v-label" id="h-vlabel">최종 판단</div>
+      <div class="verdict" id="h-verdict"></div>
+      <div class="conf"><div class="conf-bar"><span id="h-conf-fill"></span></div><span id="h-conf"></span></div>
+      <div class="path" id="h-path"></div>
+      <p class="v-sum" id="h-summary"></p>
+    </div>
+  </section>
+
+  <div class="grid" id="main-grid" hidden>
+    <section class="card chart-card">
+      <div class="card-head">
+        <h2>차트</h2>
+        <div class="seg" id="range">
+          <button data-n="66">3개월</button><button data-n="130" class="on">6개월</button><button data-n="320">1년+</button>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div class="legend">
+        <span><i class="ln ma20"></i>20일선</span><span><i class="ln ma50"></i>50일선</span><span><i class="ln ma200"></i>200일선</span>
+        <span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-head"><h2>국면</h2><span class="hint">12개월 × 1개월 수익률</span></div>
+        <div class="regimes" id="regimes"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>분할매수 · 분할매도 계획</h2><span class="hint" id="plan-src"></span></div>
+        <table class="plan" id="plan"></table>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" id="ai-card" hidden>
+    <div class="card-head"><h2>AI 판정자 합의</h2><span class="hint" id="ai-date"></span></div>
+    <div id="ai-flow" class="ai-flow"></div>
+    <div id="judges" class="judges"></div>
+    <div id="fable"></div>
+  </section>
+
+  <div class="grid2" id="detail-grid" hidden>
+    <section class="card">
+      <div class="card-head"><h2>규칙 점수</h2><span class="hint">학술 근거 A·B 등급 기법만</span></div>
+      <table class="score" id="score"></table>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>최근 10거래일 패턴</h2><span class="hint">S&amp;P 500 20년 검증 통계</span></div>
+      <table class="pats" id="pats"></table>
+      <p class="note">'근거 없음'은 지금 같은 국면·변동성 조건에서 20년 동안 우연과 구별되지 않은 패턴입니다(월 단위 |t| &lt; 2). 화면에 표시만 하고 판단에는 쓰지 않습니다.</p>
+    </section>
+  </div>
+
+  <section class="card" id="metrics-card" hidden>
+    <div class="card-head"><h2>핵심 수치</h2></div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <footer class="foot">
+    <p>시세: 야후 파이낸스 일봉(수정주가), 나스닥·FINVIZ로 교차 확인. 패턴 통계: S&amp;P 500 499개 종목 2006~2026년 직접 검증(20거래일 뒤 시장 대비).
+    <a href="https://claude.ai/artifact/4RuwgMSQPbhvKsSEHRupSF" target="_blank" rel="noopener">검증 보고서</a></p>
+    <p>이 화면은 개인 판단을 돕는 도구이며 투자 자문이 아닙니다. 과거 통계는 미래 수익을 보장하지 않습니다.</p>
+    <p class="ver">디자인 시안 v0.1 · 2026-11-24</p>
+  </footer>
+</main>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="app.js?v=20261124c"></script>
+</body>
+</html>
