@@ -241,6 +241,11 @@ footer .wrap{border-top:1px solid var(--line);padding-top:18px;display:flex;flex
     </div>
   </section>
 
+  <section class="band" id="fresh" hidden>
+    <div class="band__head"><h2>새로 들어온 작품</h2><p id="freshLead"></p></div>
+    <ul class="rows" id="freshList"></ul>
+  </section>
+
   <div id="shelves"></div>
 
   <section class="band band--white" id="archive">
@@ -286,7 +291,7 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, SEC = {};
+let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {};
 const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
 const GENERIC = ["성장","코미디","사이다","먼치킨","유머","힐링","우정","동료애","청춘","액션","입문"];
@@ -338,8 +343,8 @@ function rawScore(w, L){
   let raw = sum / Math.sqrt(n);
   raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
-  const pk = PICK[w.id];
-  if (pk) raw += pk.badge === "찰떡" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1;
+  const pk = PICK[w.id] || NOTE[w.id];
+  if (pk) raw += (pk.badge === "찰떡" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
   if (w.mood >= 4) raw -= 0.12 * (w.mood - 3);
   return raw;
 }
@@ -431,7 +436,7 @@ function auto(w, L){
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "손으로 쓴 추천이 아니라 취향 점수로 고른 작품이에요.";
   return {hook, why, moment:"", caution, proof:w.buzz || ""};
 }
-function copyFor(w, L){ return PICK[w.id] || auto(w, L); }
+function copyFor(w, L){ return PICK[w.id] || NOTE[w.id] || auto(w, L); }
 function badgeFor(w, raw, sec){
   if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
   if (PICK[w.id] && !S.shown[sec + "_rerolled"]) return PICK[w.id].badge;
@@ -507,9 +512,22 @@ function renderLog(){
     return `<li><div><strong>${esc(cleanTitle(w.title))}</strong><span>${label} ${esc(date)}</span>${note}</div><button class="pill pill--ghost" type="button" data-open="${id}">열기</button></li>`;
   }).join("") : `<li class="rows__empty" style="display:block;text-align:center">아직 기록이 없어요. 다 읽은 작품에 별점을 남겨 보세요.</li>`;
 }
+function renderFresh(L, A){
+  const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
+  const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
+  const list = D.works.filter(w => w.added && w.added > base && days(w.added) <= 20 && !w.read && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id])
+    .map(w => ({w, raw: rawScore(w, L)})).filter(x => pct(x.raw) >= 55).sort((a,b) => b.raw - a.raw).slice(0, 8);
+  $("#fresh").hidden = !list.length;
+  if (!list.length) return;
+  $("#freshLead").textContent = `${ver}에 새로 모은 작품 중 취향에 맞는 것만 골랐어요. 마음에 들면 칸의 '다시 추천받기'에도 섞여 나와요.`;
+  $("#freshList").innerHTML = list.map(({w, raw}) => {
+    const c = copyFor(w, L), go = goLink(w);
+    return `<li><div><strong>${esc(cleanTitle(w.title))}</strong><span>${esc(SEC[w.section].name)} 칸${w.platform ? `, ${esc(w.platform)}` : ""}. 취향 일치도 ${pct(raw)}%</span><span>${esc(c.hook)}</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="pill" type="button" data-open="${w.id}">추천 이유</button><a class="pill pill--ghost" href="${esc(go.url)}" target="_blank" rel="noopener">${esc(go.label)}</a></div></li>`;
+  }).join("");
+}
 function renderAll(){
   const L = learn(), A = computeArchive();
-  renderTaste(L); renderShelves(L, A); renderArchive(A); renderLog();
+  renderTaste(L); renderFresh(L, A); renderShelves(L, A); renderArchive(A); renderLog();
 }
 
 /* ── 상세 시트 ── */
@@ -671,6 +689,7 @@ function start(){
   for (const w of D.works) W[w.id] = w;
   for (const s of D.sections) SEC[s.id] = s;
   for (const sec in D.picks) for (const p of D.picks[sec]) PICK[p.id] = p;
+  NOTE = D.notes || {};
   S = loadState();
   $("#lock").hidden = true; $("#app").hidden = false;
   renderNav(); renderAll();
