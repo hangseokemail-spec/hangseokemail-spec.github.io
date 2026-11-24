@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#000000">
+<title>단골 책방</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23000%27/%3E%3Crect x=%2716%27 y=%2714%27 width=%2710%27 height=%2736%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2729%27 y=%2720%27 width=%279%27 height=%2730%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2741%27 y=%2716%27 width=%278%27 height=%2734%27 rx=%272%27 transform=%27rotate(8 45 33)%27 fill=%27%23f5f5f7%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --ink:#1d1d1f; --ink2:#6e6e73; --ink3:#86868b; --line:#d2d2d7;
+  --link:#0066cc; --link-night:#2997ff; --night:#000000; --night2:#161617; --night-ink:#f5f5f7; --night-ink2:#a1a1a6;
+  --new:#b64400; --new-night:#f56300;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --gut:12px; --nav:48px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav) + 8px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #0071e3;outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── 잠금 화면 ── */
+#lock{min-height:100svh;background:var(--night);color:var(--night-ink);display:grid;place-items:center;padding:40px 24px}
+.lock__inner{width:min(420px,100%);text-align:center}
+.lock__name{font-size:clamp(48px,12vw,80px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0}
+.lock__sub{color:var(--night-ink2);font-size:19px;margin:16px 0 40px}
+.lock__field{display:flex;align-items:center;gap:8px;background:var(--night2);border:1px solid #424245;border-radius:14px;padding:6px 6px 6px 18px}
+.lock__field input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:19px;padding:10px 0;color:var(--night-ink)}
+.lock__field input::placeholder{color:#6e6e73}
+.lock__go{border:0;border-radius:10px;background:var(--night-ink);color:var(--night);font-weight:600;padding:10px 18px;cursor:pointer}
+.lock__go:disabled{opacity:.5;cursor:progress}
+.lock__remember{display:inline-flex;gap:8px;align-items:center;color:var(--night-ink2);font-size:15px;margin-top:18px;cursor:pointer}
+.lock__error{color:#ff6961;font-size:15px;min-height:22px;margin:14px 0 0}
+
+/* ── 상단 내비 ── */
+.gnav{position:sticky;top:0;z-index:20;height:var(--nav);background:rgba(250,250,252,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.gnav__in{max-width:1024px;margin:0 auto;height:100%;display:flex;align-items:center;gap:20px;padding:0 22px}
+.gnav__brand{font-weight:700;font-size:17px;color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.gnav__links{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;flex:1;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.gnav__links::-webkit-scrollbar{display:none}
+.gnav__links a{color:var(--ink);opacity:.8;font-size:13px;white-space:nowrap}
+.gnav__links a:hover{opacity:1;text-decoration:none}
+.gnav__tool{border:0;background:none;font-size:13px;color:var(--ink);opacity:.8;cursor:pointer;white-space:nowrap;padding:6px 0}
+
+/* ── 버튼 ── */
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 20px;border-radius:980px;border:1px solid var(--link);background:var(--link);color:#fff;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none!important;white-space:nowrap}
+.pill:hover{background:#0077ed;border-color:#0077ed}
+.pill--ghost{background:transparent;color:var(--link)}
+.pill--ghost:hover{background:var(--link);color:#fff}
+.is-dark .pill{background:var(--link-night);border-color:var(--link-night)}
+.is-dark .pill--ghost{background:transparent;color:var(--link-night)}
+.is-dark .pill--ghost:hover{background:var(--link-night);color:#fff}
+.textlink{background:none;border:0;padding:0;color:var(--link);cursor:pointer;font-size:inherit}
+.textlink:hover{text-decoration:underline}
+
+/* ── 첫 화면 ── */
+.hero{background:var(--night);color:var(--night-ink);text-align:center;padding:clamp(72px,12vw,140px) 24px clamp(64px,10vw,120px)}
+.hero h1{font-size:clamp(56px,11vw,112px);font-weight:700;letter-spacing:-.035em;line-height:1;margin:0}
+.hero__lead{font-size:clamp(21px,2.6vw,28px);font-weight:500;line-height:1.35;color:var(--night-ink);max-width:24em;margin:24px auto 0;text-wrap:balance}
+.hero__cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.hero__meta{color:var(--night-ink2);font-size:14px;margin-top:28px}
+.hero__shelf{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:56px auto 0;max-width:760px}
+.hero__shelf a{color:var(--night-ink);border:1px solid #424245;border-radius:980px;padding:8px 16px;font-size:15px}
+.hero__shelf a:hover{border-color:var(--night-ink);text-decoration:none}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1,.hero__lead,.hero__cta{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+  .hero__lead{animation-delay:.12s}.hero__cta{animation-delay:.24s}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+}
+
+/* ── 공통 구획 ── */
+.band{padding:clamp(64px,9vw,110px) 22px}
+.band--white{background:var(--surface)}
+.wrap{max-width:1024px;margin:0 auto}
+.band__head{text-align:center;max-width:740px;margin:0 auto clamp(36px,5vw,56px)}
+.band__head h2{font-size:clamp(40px,6.4vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0}
+.band__head p{font-size:clamp(19px,2.2vw,24px);font-weight:500;color:var(--ink2);line-height:1.4;margin:14px 0 0;text-wrap:balance}
+.band__tools{margin-top:22px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-size:17px}
+
+/* ── 취향 ── */
+.taste__headline{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.025em;line-height:1.2;text-align:center;max-width:18em;margin:0 auto;text-wrap:balance}
+.traits{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:40px 56px}
+.traits li{border-top:1px solid var(--line);padding-top:20px}
+.traits h3{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px}
+.traits p{margin:0;color:var(--ink)}
+.traits .from{color:var(--ink2);font-size:14px;margin-top:10px}
+.taste__less{color:var(--ink2);font-size:15px;text-align:center;max-width:40em;margin:48px auto 0}
+.liked{margin-top:64px;text-align:center}
+.liked h3,.shift h3{font-size:17px;font-weight:600;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:0;padding:0}
+.chips li{background:var(--bg);border-radius:980px;padding:7px 14px;font-size:14px}
+.chips li.is-strong{background:var(--ink);color:#fff}
+.chips li small{color:inherit;opacity:.7;margin-left:6px;font-size:12px}
+.shift{margin-top:56px;text-align:center}
+.shift__cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:720px;margin:0 auto}
+.shift__cols h4{font-size:14px;color:var(--ink2);font-weight:500;margin:0 0 10px}
+.shift__empty{color:var(--ink2);font-size:15px}
+
+/* ── 서가: 칸 ── */
+.shelf{padding:clamp(64px,9vw,104px) 0 var(--gut)}
+.shelf .band__head{padding:0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gut);padding:0 var(--gut);max-width:1600px;margin:0 auto}
+.tile{background:var(--surface);color:var(--ink);text-align:center;padding:clamp(44px,5vw,64px) clamp(24px,4vw,56px) clamp(40px,4.5vw,56px);display:flex;flex-direction:column;align-items:center;min-height:440px;position:relative}
+.tile--hero{grid-column:1/-1;min-height:600px;justify-content:center}
+.tile.is-dark{background:var(--night);color:var(--night-ink)}
+.tile__badge{color:var(--new);font-size:15px;font-weight:600;margin:0 0 10px}
+.is-dark .tile__badge{color:var(--new-night)}
+.tile__badge.is-try{color:var(--ink2)}
+.is-dark .tile__badge.is-try{color:var(--night-ink2)}
+.tile__title{font-size:clamp(30px,3.6vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.12;margin:0;max-width:13em;text-wrap:balance}
+.tile--hero .tile__title{font-size:clamp(44px,7vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:12em}
+.tile__by{margin:12px 0 0;font-size:17px;color:var(--ink2)}
+.is-dark .tile__by{color:var(--night-ink2)}
+.tile__where{display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid currentColor;border-radius:980px;font-size:13px;vertical-align:2px}
+.tile__hook{font-size:clamp(19px,1.9vw,23px);font-weight:500;line-height:1.38;max-width:22em;margin:22px auto 0;text-wrap:pretty}
+.tile--hero .tile__hook{font-size:clamp(21px,2.4vw,28px);max-width:24em}
+.tile__done{margin:16px 0 0;font-size:15px;color:var(--ink2)}
+.is-dark .tile__done{color:var(--night-ink2)}
+.tile__done b{color:var(--ink);letter-spacing:.06em}
+.is-dark .tile__done b{color:var(--night-ink)}
+.tile__cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:auto;padding-top:32px}
+.tile--hero .tile__cta{margin-top:36px;padding-top:0}
+
+/* ── 보관함, 기록 ── */
+.rows{list-style:none;margin:0 auto;padding:0;max-width:860px}
+.rows li{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
+.rows li:first-child{border-top:1px solid var(--line)}
+.rows strong{display:block;font-size:19px;letter-spacing:-.02em}
+.rows span{display:block;color:var(--ink2);font-size:15px;margin-top:2px}
+.rows .stars{color:var(--ink);letter-spacing:.06em}
+.rows__empty{text-align:center;color:var(--ink2)}
+
+/* ── 상세 시트 ── */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,100%);max-height:calc(100svh - 24px);overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:28px clamp(22px,5vw,56px) 40px;overscroll-behavior:contain}
+@media (min-width:800px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:22px;max-height:calc(100svh - 64px)}}
+@media (prefers-reduced-motion:no-preference){dialog[open] .sheet{animation:up .38s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{opacity:.4;translate:0 40px}to{opacity:1;translate:0 0}}}
+.sheet__close{position:sticky;top:0;float:right;margin:-8px -12px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:#e8e8ed;color:var(--ink2);font-size:20px;line-height:1;cursor:pointer}
+.sheet__badge{color:var(--new);font-weight:600;font-size:15px;margin:4px 0 6px}
+.sheet__title{font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:0;text-wrap:balance}
+.sheet__by{color:var(--ink2);margin:10px 0 0}
+.sheet__links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.meter{margin:28px 0 0}
+.meter__row{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)}
+.meter__bar{height:6px;background:#e8e8ed;border-radius:3px;margin-top:8px;overflow:hidden}
+.meter__bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.sheet__hook{font-size:clamp(21px,2.6vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.38;margin:32px 0 0}
+.why{list-style:none;margin:20px 0 0;padding:0}
+.why li{padding:14px 0 14px 22px;border-top:1px solid var(--line);position:relative}
+.why li::before{content:"";position:absolute;left:4px;top:25px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin:24px 0 0}
+.facts dt{font-size:14px;color:var(--ink2)}
+.facts dd{margin:4px 0 0}
+.proof{font-size:14px;color:var(--ink2);margin:22px 0 0}
+.rate{margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.rate h3{font-size:21px;margin:0;letter-spacing:-.02em}
+.rate p.hint{color:var(--ink2);font-size:15px;margin:6px 0 0}
+.stars-input{display:flex;gap:4px;margin:16px 0 0}
+.stars-input button{width:48px;height:48px;border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:#d2d2d7;padding:0;border-radius:10px}
+.stars-input button.on{color:var(--ink)}
+.rate textarea{width:100%;min-height:110px;margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;resize:vertical;background:var(--bg)}
+.rate textarea:focus{outline:2px solid #0071e3;border-color:transparent;background:#fff}
+.rate__actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.rate__actions .textlink{margin-left:auto;color:var(--ink2);font-size:15px}
+
+/* ── 설정 ── */
+.settings h2{font-size:32px;letter-spacing:-.03em;margin:0}
+.settings section{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.settings h3{font-size:19px;margin:0}
+.settings p{color:var(--ink2);font-size:15px;margin:6px 0 0}
+.settings input{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);font-size:15px}
+.settings .rate__actions{margin-top:12px}
+.sync-state{font-size:14px;color:var(--ink2);margin-top:10px}
+
+/* ── 알림 ── */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(29,29,31,.92);color:#fff;border-radius:16px;padding:14px 20px;font-size:15px;max-width:min(560px,calc(100% - 32px));transition:opacity .25s,transform .25s;z-index:50;backdrop-filter:blur(12px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+footer{padding:40px 22px 64px;color:var(--ink3);font-size:12px;line-height:1.6}
+footer .wrap{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .tile{min-height:0}
+  .tile--hero{min-height:520px}
+  .traits{grid-template-columns:1fr;gap:28px}
+  .shift__cols,.facts{grid-template-columns:1fr}
+  .gnav__in{padding:0 16px;gap:14px}
+}
+</style>
+</head>
+<body>
+
+<main id="lock" aria-labelledby="lock-title">
+  <form class="lock__inner" id="lockForm" autocomplete="off">
+    <h1 class="lock__name" id="lock-title">단골 책방</h1>
+    <p class="lock__sub">문을 열 열쇠를 넣어 주세요.</p>
+    <label class="sr" for="pass">열쇠</label>
+    <div class="lock__field">
+      <input id="pass" type="password" placeholder="열쇠" autocomplete="current-password" required>
+      <button class="lock__go" id="goBtn" type="submit">들어가기</button>
+    </div>
+    <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
+    <p class="lock__error" id="lockError" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="gnav">
+    <div class="gnav__in">
+      <a class="gnav__brand" href="#top">단골 책방</a>
+      <nav class="gnav__links" id="navLinks" aria-label="칸 바로 가기"></nav>
+      <button class="gnav__tool" id="openSettings" type="button">설정</button>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <h1>어서 오세요.</h1>
+    <p class="hero__lead">좋아하신 작품들을 보고, 취향에 꼭 맞는 것만 칸마다 다섯 권씩 꺼내 뒀어요.</p>
+    <div class="hero__cta"><a class="pill" href="#taste" style="background:var(--link-night);border-color:var(--link-night)">주인장이 본 취향</a><a class="pill pill--ghost" href="#sec-webnovel" style="color:var(--link-night);border-color:var(--link-night)">첫 칸부터 보기</a></div>
+    <nav class="hero__shelf" id="heroShelf" aria-label="칸 목록"></nav>
+    <p class="hero__meta" id="heroMeta"></p>
+  </section>
+
+  <section class="band band--white" id="taste">
+    <div class="wrap">
+      <p class="taste__headline" id="tasteHeadline"></p>
+      <ul class="traits" id="traits"></ul>
+      <p class="taste__less" id="tasteLess"></p>
+      <div class="shift" id="shift"></div>
+      <div class="liked"><h3>좋아하신 작품</h3><ul class="chips" id="liked"></ul></div>
+    </div>
+  </section>
+
+  <div id="shelves"></div>
+
+  <section class="band band--white" id="archive">
+    <div class="band__head"><h2>보관함</h2><p>낮은 별점이나 아쉬운 감상평을 남기시면, 비슷한 작품을 여기로 옮겨 둬요. 언제든 다시 꺼낼 수 있어요.</p></div>
+    <ul class="rows" id="archiveList"></ul>
+  </section>
+
+  <section class="band" id="log">
+    <div class="band__head"><h2>내 기록</h2><p>별점과 감상평은 다음 추천을 고르는 데 바로 쓰여요.</p></div>
+    <ul class="rows" id="logList"></ul>
+  </section>
+
+  <footer><div class="wrap"><span>단골 책방. 혼자 보는 서가예요.</span><span id="footVer"></span></div></footer>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
+<dialog id="settings" aria-labelledby="setTitle"><div class="sheet settings" id="settingsBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const K = {pass:"dangol.pass", state:"dangol.state.v1", endpoint:"dangol.endpoint"};
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+
+/* ── 잠금 해제 ── */
+function b64(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; }
+async function openVault(pass){
+  const res = await fetch("vault.json", {cache:"no-store"});
+  if (!res.ok) throw new Error("net");
+  const v = await res.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(v.salt), iterations:v.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  let pt;
+  try { pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(v.iv)}, key, b64(v.ct)); }
+  catch(e){ throw new Error("key"); }
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let D = null, S = null, W = {}, PICK = {}, SEC = {};
+const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
+const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
+const GENERIC = ["성장","코미디","사이다","먼치킨","유머","힐링","우정","동료애","청춘","액션","입문"];
+
+function loadState(){
+  const s = store.get(K.state) || {};
+  s.ratings = s.ratings || {}; s.restored = s.restored || {}; s.shown = s.shown || {}; s.explore = s.explore || {};
+  return s;
+}
+function saveState(){ S.at = Date.now(); store.set(K.state, S); }
+
+/* ── 취향 계산 ── */
+const prefCache = {};
+function basePref(tag){
+  if (tag in prefCache) return prefCache[tag];
+  let best = 0, len = 0;
+  for (const k in D.tagPrefs){ if (tag.includes(k) && k.length > len){ best = D.tagPrefs[k]; len = k.length; } }
+  return (prefCache[tag] = best);
+}
+function signal(r){
+  if (!r || r.deleted) return 0;
+  let s = r.stars ? (r.stars - 3) / 2 : (r.status === "read" ? 0.15 : 0);
+  if (r.status === "dismissed") s = Math.min(s, -0.6);
+  let t = r.review || "", neg = 0, pos = 0;
+  for (const w of NEG){ if (t.includes(w)){ neg++; t = t.split(w).join(" "); } }
+  for (const w of POS){ if (t.includes(w)) pos++; }
+  s += Math.min(pos,2) * 0.25 - Math.min(neg,2) * 0.25;
+  return clamp(s, -1, 1);
+}
+function learn(){
+  const L = {tag:{}, author:{}, ip:{}};
+  for (const id in S.ratings){
+    const r = S.ratings[id], w = W[id]; if (!w || r.deleted) continue;
+    const s = signal(r); if (!s) continue;
+    for (const t of w.tags){ let f = s < 0 && basePref(t) >= 0.6 ? 0.5 : 1; if (GENERIC.some(g => t.includes(g))) f *= 0.4; L.tag[t] = (L.tag[t] || 0) + 0.45 * s * f; }
+    L.author[w.author] = (L.author[w.author] || 0) + 0.6 * s;
+    L.ip[w.ip] = (L.ip[w.ip] || 0) + 0.8 * s;
+  }
+  return L;
+}
+function learnedTag(tag, L){
+  let v = 0;
+  for (const k in L.tag){ if (k === tag || (k.length > 1 && tag.includes(k)) || (tag.length > 1 && k.includes(tag))) v += L.tag[k]; }
+  return clamp(v, -1.2, 1.2);
+}
+function rawScore(w, L){
+  let sum = 0; const n = w.tags.length || 1;
+  for (const t of w.tags) sum += basePref(t) + learnedTag(t, L);
+  let raw = sum / Math.sqrt(n);
+  raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
+  if (w.checked) raw += 0.05;
+  const pk = PICK[w.id];
+  if (pk) raw += pk.badge === "찰떡" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1;
+  if (w.mood >= 4) raw -= 0.12 * (w.mood - 3);
+  return raw;
+}
+const pct = raw => clamp(Math.round(50 + 49 * Math.tanh(0.6 * raw)), 5, 99);
+const specific = tags => tags.filter(t => !GENERIC.some(g => t.includes(g)));
+function sharedTags(a, b){
+  return specific(a).filter(t => specific(b).some(u => u === t || (u.length > 1 && t.includes(u)) || (t.length > 1 && u.includes(t))));
+}
+function computeArchive(){
+  const out = {};
+  for (const id in S.ratings){
+    const r = S.ratings[id]; if (signal(r) > -0.4) continue;
+    const src = W[id]; if (!src) continue;
+    for (const w of D.works){
+      if (w.id === id || w.read || (S.ratings[w.id] && !S.ratings[w.id].deleted) || S.restored[w.id] || out[w.id]) continue;
+      let why = "";
+      if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
+      else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
+      else {
+        const sh = sharedTags(w.tags, src.tags);
+        if ((w.section === src.section && sh.length >= 2) || sh.length >= 3) why = `비슷한 결이에요 (${sh.slice(0,3).join(", ")})`;
+      }
+      if (why) out[w.id] = {from:id, why};
+    }
+  }
+  return out;
+}
+const authorKey = a => String(a).replace(/\(.*?\)/g, "").split(/[·,]/)[0].trim();
+const isOut = (id, A) => { const r = S.ratings[id]; return !!A[id] || (r && !r.deleted && (r.status === "dismissed" || signal(r) <= -0.4)); };
+
+function candidates(sec, L, A, skip){
+  const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
+  return D.works
+    .filter(w => w.section === sec && !w.read && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip))
+    .map(w => ({id:w.id, raw:rawScore(w, L)}))
+    .sort((a,b) => b.raw - a.raw);
+}
+function otherShown(sec){
+  const out = new Set();
+  for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || D.picks[s.id].map(p => p.id))) out.add(id); }
+  return out;
+}
+function shelfOf(sec, L, A){
+  let ids = (S.shown[sec] || D.picks[sec].map(p => p.id)).filter(id => W[id] && !isOut(id, A));
+  if (ids.length < 5){
+    const fill = candidates(sec, L, A, new Set([...ids, ...otherShown(sec)]));
+    const seen = new Set(ids.map(id => W[id].ip));
+    for (const c of fill){ if (ids.length >= 5) break; if (seen.has(W[c.id].ip)) continue; seen.add(W[c.id].ip); ids.push(c.id); }
+    S.shown[sec] = ids; saveState();
+  } else if (!S.shown[sec]) { S.shown[sec] = ids; }
+  return ids;
+}
+function reroll(sec){
+  const L = learn(), A = computeArchive();
+  const prev = new Set(S.shown[sec] || []);
+  const all = candidates(sec, L, A, otherShown(sec));
+  const jit = list => list.map(c => ({...c, j: c.raw + Math.random() * 0.25})).sort((a,b) => b.j - a.j);
+  const good = all.filter(c => pct(c.raw) >= 60);
+  const pool = good.map(c => ({...c, j: c.raw + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
+  const pick = [], ips = new Set(), authors = {};
+  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
+  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
+  for (const c of pool){ if (pick.length >= 4) break; if (ok(c)) take(c); }
+  const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
+  const explore = tries.length ? tries[Math.floor(Math.random() * tries.length)] : null;
+  if (explore){ take(explore); S.explore[sec] = explore.id; } else { delete S.explore[sec]; }
+  for (const c of pool.concat(jit(all.filter(c => pct(c.raw) >= 50)))){ if (pick.length >= 5) break; if (ok(c)) take(c); }
+  if (!pick.length){ toast("이 칸에서 더 꺼낼 작품이 없어요. 2주마다 새 작품을 채워 둘게요."); return; }
+  S.shown[sec] = pick; saveState(); renderAll(); pushState();
+  document.getElementById("sec-" + sec).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  toast(pick.length < 5 ? `${SEC[sec].name} 칸에 꼭 맞는 작품이 ${pick.length}개뿐이라 그만큼만 꺼냈어요.` : `${SEC[sec].name} 칸을 다시 골라 뒀어요.`);
+}
+
+/* ── 문구 ── */
+function bestTraits(w, L){
+  return D.traits.map(t => {
+    let s = 0;
+    for (const tag of w.tags){ if (t.tags.some(k => tag.includes(k))) s += t.weight + Math.max(0, learnedTag(tag, L)); }
+    return {t, s};
+  }).filter(x => x.s > 0).sort((a,b) => b.s - a.s).map(x => x.t);
+}
+const fromNames = t => t.from.slice(0, 2).join("·");
+function auto(w, L){
+  const tr = bestTraits(w, L);
+  const hook = tr.length ? `좋아하신 ${fromNames(tr[0])}에서 보인 '${tr[0].name}' 결이 이 작품에도 있어요.` : (w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro);
+  const why = [w.intro];
+  for (const t of tr.slice(0, 2)) why.push(`${fromNames(t)}을(를) 좋아하신 취향 중 '${t.name}'과 닿아 있어요.`);
+  if (w.forWhom) why.push(`이런 분께 맞아요. ${w.forWhom}.`);
+  const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "손으로 쓴 추천이 아니라 취향 점수로 고른 작품이에요.";
+  return {hook, why, moment:"", caution, proof:w.buzz || ""};
+}
+function copyFor(w, L){ return PICK[w.id] || auto(w, L); }
+function badgeFor(w, raw, sec){
+  if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
+  if (PICK[w.id] && !S.shown[sec + "_rerolled"]) return PICK[w.id].badge;
+  const p = pct(raw);
+  return p >= 86 ? "찰떡" : p >= 62 ? "좋아하실 거예요" : "새로운 도전";
+}
+const starsText = n => "★".repeat(n) + "☆".repeat(5 - n);
+const cleanTitle = t => t.replace(/ \(웹툰\)$/, "");
+function goLink(w){
+  const main = w.links.find(l => l.main) || w.links[0];
+  const label = w.platform ? `${w.platform}에서 보기` : (w.medium === "웹소설" || w.medium === "웹툰") ? "연재처 찾기" : "책 찾아보기";
+  return {url: main.url, label};
+}
+
+/* ── 그리기 ── */
+function renderNav(){
+  const links = D.sections.map(s => `<a href="#sec-${s.id}">${esc(s.name)}</a>`).join("") + `<a href="#archive">보관함</a><a href="#log">내 기록</a>`;
+  $("#navLinks").innerHTML = links;
+  $("#heroShelf").innerHTML = D.sections.map(s => `<a href="#sec-${s.id}">${esc(s.name)}</a>`).join("");
+  $("#heroMeta").textContent = `${D.works.length}작품을 살펴 골랐어요. 마지막 정리 ${D.version}`;
+  $("#footVer").textContent = `자료 ${D.version}`;
+}
+function renderTaste(L){
+  $("#tasteHeadline").textContent = D.headline;
+  $("#traits").innerHTML = D.traits.map(t => `<li><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p><p class="from">근거 ${esc(t.from.join(", "))}</p></li>`).join("");
+  $("#tasteLess").textContent = D.less;
+  $("#liked").innerHTML = D.liked.map(l => `<li class="${l.note === "강력 추천" ? "is-strong" : ""}">${esc(l.title)}${l.note ? `<small>${esc(l.note)}</small>` : ""}</li>`).join("");
+  const entries = Object.entries(L.tag).filter(([,v]) => Math.abs(v) >= 0.2);
+  const up = entries.filter(([,v]) => v > 0).sort((a,b) => b[1]-a[1]).slice(0, 8);
+  const down = entries.filter(([,v]) => v < 0).sort((a,b) => a[1]-b[1]).slice(0, 8);
+  const n = Object.values(S.ratings).filter(r => !r.deleted).length;
+  $("#shift").innerHTML = `<h3>별점으로 바뀐 취향</h3>` + (n ? `<div class="shift__cols"><div><h4>더 찾을게요</h4><ul class="chips">${up.map(([k]) => `<li>${esc(k)}</li>`).join("") || "<li>아직 없어요</li>"}</ul></div><div><h4>덜 찾을게요</h4><ul class="chips">${down.map(([k]) => `<li>${esc(k)}</li>`).join("") || "<li>아직 없어요</li>"}</ul></div></div>` : `<p class="shift__empty">별점이나 감상평을 남기시면, 여기에서 취향이 어떻게 바뀌는지 보여 드려요.</p>`);
+}
+function tile(w, sec, L, hero, dark){
+  const raw = rawScore(w, L), c = copyFor(w, L), r = S.ratings[w.id], go = goLink(w);
+  const badge = badgeFor(w, raw, sec);
+  const done = r && !r.deleted && (r.stars || r.status === "read");
+  return `<article class="tile${hero ? " tile--hero" : ""}${dark ? " is-dark" : ""}">
+    <p class="tile__badge${badge === "새로운 도전" ? " is-try" : ""}">${esc(badge)}</p>
+    <h3 class="tile__title">${esc(cleanTitle(w.title))}</h3>
+    <p class="tile__by">${esc(w.author)}${w.platform ? `<span class="tile__where">${esc(w.platform)}</span>` : ""}</p>
+    <p class="tile__hook">${esc(c.hook)}</p>
+    ${done ? `<p class="tile__done">${r.stars ? `<b>${starsText(r.stars)}</b> ` : ""}다 읽었어요</p>` : ""}
+    <div class="tile__cta"><button class="pill" type="button" data-open="${w.id}">${done ? "기록 고치기" : "추천 이유"}</button><a class="pill pill--ghost" href="${esc(go.url)}" target="_blank" rel="noopener">${esc(go.label)}</a></div>
+  </article>`;
+}
+function renderShelves(L, A){
+  $("#shelves").innerHTML = D.sections.map((s, i) => {
+    const ids = shelfOf(s.id, L, A);
+    const dark = i % 2 === 0;
+    const tiles = ids.map((id, k) => tile(W[id], s.id, L, k === 0, k === 0 ? dark : (k % 3 === 0))).join("");
+    return `<section class="shelf" id="sec-${s.id}" aria-labelledby="h-${s.id}">
+      <div class="band__head"><h2 id="h-${s.id}">${esc(s.name)}</h2><p>${esc(s.lead)}</p>
+      <div class="band__tools"><button class="textlink" type="button" data-reroll="${s.id}">다시 추천받기</button></div></div>
+      <div class="grid">${tiles}</div></section>`;
+  }).join("");
+}
+function renderArchive(A){
+  const ids = Object.keys(A);
+  $("#archiveList").innerHTML = ids.length ? ids.map(id => {
+    const w = W[id], src = W[A[id].from];
+    return `<li><div><strong>${esc(cleanTitle(w.title))}</strong><span>${esc(SEC[w.section].name)} 칸. '${esc(cleanTitle(src.title))}'에 남기신 평가 때문에 넣어 뒀어요. ${esc(A[id].why)}.</span></div><button class="pill pill--ghost" type="button" data-restore="${id}">다시 꺼내기</button></li>`;
+  }).join("") : `<li class="rows__empty" style="display:block;text-align:center">아직 비어 있어요.</li>`;
+}
+function renderLog(){
+  const items = Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted).sort((a,b) => b[1].at - a[1].at);
+  $("#logList").innerHTML = items.length ? items.map(([id, r]) => {
+    const w = W[id];
+    const state = r.status === "dismissed" ? "관심 없음" : r.stars ? `<span class="stars">${starsText(r.stars)}</span>` : "다 읽음";
+    const d = new Date(r.at); const date = `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+    const label = state.startsWith("<") ? state : esc(state);
+    const note = r.review ? `<span>${esc(r.review.slice(0, 80))}${r.review.length > 80 ? "…" : ""}</span>` : "";
+    return `<li><div><strong>${esc(cleanTitle(w.title))}</strong><span>${label} ${esc(date)}</span>${note}</div><button class="pill pill--ghost" type="button" data-open="${id}">열기</button></li>`;
+  }).join("") : `<li class="rows__empty" style="display:block;text-align:center">아직 기록이 없어요. 다 읽은 작품에 별점을 남겨 보세요.</li>`;
+}
+function renderAll(){
+  const L = learn(), A = computeArchive();
+  renderTaste(L); renderShelves(L, A); renderArchive(A); renderLog();
+}
+
+/* ── 상세 시트 ── */
+let current = null, draftStars = 0;
+function openSheet(id){
+  const w = W[id]; if (!w) return;
+  current = id;
+  const L = learn(), raw = rawScore(w, L), c = copyFor(w, L), r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
+  const sec = w.section; draftStars = r ? (r.stars || 0) : 0;
+  const links = w.links.map(l => `<a class="pill ${l.main ? "" : "pill--ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}${l.main ? "에서 보기" : "에서 찾기"}</a>`).join("");
+  const facts = [
+    ["어떤 이야기", w.intro],
+    c.moment ? ["이럴 때 꺼내 보세요", c.moment] : null,
+    ["미리 알아 둘 점", c.caution],
+    ["작품 정보", [w.medium, w.year && `${w.year}년 시작`, w.status].filter(Boolean).join(", ")],
+  ].filter(Boolean);
+  $("#sheetBody").innerHTML = `
+    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
+    <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
+    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
+    <div class="sheet__links">${links}</div>
+    <div class="meter"><div class="meter__row"><span>취향 일치도</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
+    <p class="sheet__hook">${esc(c.hook)}</p>
+    <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
+    <div class="rate">
+      <h3>${r ? "남기신 기록" : "다 읽으셨나요?"}</h3>
+      <p class="hint">별점과 감상평을 남기면 다음 추천이 바로 바뀌어요. 별 두 개 이하면 비슷한 작품을 보관함으로 옮겨요.</p>
+      <div class="stars-input" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${n === draftStars}" aria-label="별 ${n}개" data-star="${n}" class="${n <= draftStars ? "on" : ""}">★</button>`).join("")}</div>
+      <label class="sr" for="review">감상평</label>
+      <textarea id="review" placeholder="어땠는지 편하게 적어 주세요. 예: 초반은 답답했는데 중반부터 몰입됐어요.">${esc(r ? r.review || "" : "")}</textarea>
+      <div class="rate__actions">
+        <button class="pill" type="button" id="saveRate">저장하기</button>
+        <button class="pill pill--ghost" type="button" id="readOnly">별점 없이 다 읽음</button>
+        <button class="pill pill--ghost" type="button" id="dismiss">관심 없어요</button>
+        ${r ? `<button class="textlink" type="button" id="clearRate">기록 지우기</button>` : ""}
+      </div>
+    </div>`;
+  const dlg = $("#sheet"); if (!dlg.open) dlg.showModal();
+}
+function paintStars(){
+  document.querySelectorAll("[data-star]").forEach(b => { const n = +b.dataset.star; b.classList.toggle("on", n <= draftStars); b.setAttribute("aria-checked", String(n === draftStars)); });
+}
+function commit(rec){
+  const before = learn();
+  const archBefore = Object.keys(computeArchive()).length;
+  if (rec) S.ratings[current] = {...rec, at: Date.now()};
+  else S.ratings[current] = {deleted: true, at: Date.now()};
+  saveState();
+  const after = learn();
+  const archAfter = Object.keys(computeArchive()).length;
+  const moved = Object.keys(after.tag).map(k => [k, (after.tag[k] || 0) - (before.tag[k] || 0)]).filter(([,d]) => Math.abs(d) > 0.15).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const up = moved.filter(([,d]) => d > 0).slice(0, 3).map(([k]) => k), down = moved.filter(([,d]) => d < 0).slice(0, 3).map(([k]) => k);
+  let msg = rec ? "저장했어요." : "기록을 지웠어요.";
+  if (up.length) msg += ` 더 찾을게요: ${up.join(", ")}.`;
+  if (down.length) msg += ` 덜 찾을게요: ${down.join(", ")}.`;
+  if (archAfter > archBefore) msg += ` 비슷한 작품 ${archAfter - archBefore}개를 보관함에 넣었어요.`;
+  $("#sheet").close(); renderAll(); toast(msg); pushState();
+}
+
+/* ── 구글 시트 동기화 ── */
+const endpoint = () => store.get(K.endpoint) || (D.sync && D.sync.endpoint) || "";
+let syncNote = "";
+function setSync(t){ syncNote = t; const el = $("#syncState"); if (el) el.textContent = t; }
+function tables(){
+  const day = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const ratings = Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted).map(([id, r]) => [id, cleanTitle(W[id].title), SEC[W[id].section].name, r.stars || "", r.review || "", r.status === "dismissed" ? "관심 없음" : r.stars ? "별점" : "다 읽음", day(r.at)]);
+  const A = computeArchive();
+  const archive = Object.entries(A).map(([id, a]) => [id, cleanTitle(W[id].title), SEC[W[id].section].name, cleanTitle(W[a.from].title), a.why, day(S.ratings[a.from].at)]);
+  return {ratings, archive};
+}
+async function pushState(){
+  const ep = endpoint(); if (!ep) return;
+  const t = tables();
+  try {
+    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, at:S.at}, table:t.ratings, archive:t.archive})});
+    const j = await res.json();
+    setSync(j.ok ? `구글 시트에 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `시트에 저장하지 못했어요. ${j.error || ""}`);
+  } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
+}
+async function pullState(){
+  const ep = endpoint(); if (!ep) return false;
+  try {
+    const res = await fetch(`${ep}?token=${encodeURIComponent(D.sync.token)}`);
+    const j = await res.json();
+    if (!j.ok){ setSync(`시트에서 불러오지 못했어요. ${j.error || ""}`); return false; }
+    const rs = (j.state && j.state.ratings) || {};
+    let changed = 0;
+    for (const id in rs){ if (!S.ratings[id] || (rs[id].at || 0) > (S.ratings[id].at || 0)){ S.ratings[id] = rs[id]; changed++; } }
+    const rr = (j.state && j.state.restored) || {};
+    for (const id in rr){ if (!S.restored[id]){ S.restored[id] = rr[id]; changed++; } }
+    if (changed){ saveState(); renderAll(); }
+    setSync(`구글 시트와 맞췄어요. ${new Date().toLocaleTimeString("ko-KR")}`);
+    return true;
+  } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); return false; }
+}
+function openSettings(){
+  $("#settingsBody").innerHTML = `
+    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <h2 id="setTitle">설정</h2>
+    <section><h3>구글 시트 연결</h3>
+      <p>별점과 감상평을 구글 드라이브의 '단골 책방 DB'에도 남기려면, 시트에 붙인 Apps Script 웹 앱 주소를 넣어 주세요. 방법은 드라이브 '단골 책방' 폴더의 '시트 연결 안내' 문서에 있어요. 넣지 않아도 이 기기에는 기록이 남아요.</p>
+      <label class="sr" for="ep">웹 앱 주소</label>
+      <input id="ep" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(endpoint())}">
+      <div class="rate__actions"><button class="pill" type="button" id="saveEp">연결하기</button><button class="pill pill--ghost" type="button" id="syncNow">지금 맞추기</button></div>
+      <p class="sync-state" id="syncState">${esc(syncNote || (endpoint() ? "연결돼 있어요." : "아직 연결하지 않았어요."))}</p>
+    </section>
+    <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
+    <section><h3>잠그기</h3><p>이 기기에 기억한 열쇠를 지우고 잠금 화면으로 돌아가요. 기록은 그대로 남아요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="lockNow">이 기기에서 잠그기</button></div></section>`;
+  $("#settings").showModal();
+}
+
+/* ── 알림 ── */
+let toastTimer;
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 4200); }
+
+/* ── 이벤트 ── */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a"); if (!t) return;
+  if (t.dataset.open){ openSheet(t.dataset.open); return; }
+  if (t.dataset.reroll){ S.shown[t.dataset.reroll + "_rerolled"] = true; reroll(t.dataset.reroll); return; }
+  if (t.dataset.restore){ S.restored[t.dataset.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[t.dataset.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
+  if (t.hasAttribute("data-close")){ t.closest("dialog").close(); return; }
+  if (t.dataset.star){ draftStars = +t.dataset.star === draftStars ? 0 : +t.dataset.star; paintStars(); return; }
+  switch (t.id){
+    case "saveRate": {
+      const review = $("#review").value.trim();
+      if (!draftStars && !review){ toast("별점이나 감상평 중 하나는 남겨 주세요."); return; }
+      commit({stars: draftStars, review, status: "read"}); return;
+    }
+    case "readOnly": commit({stars: 0, review: $("#review").value.trim(), status: "read"}); return;
+    case "dismiss": commit({stars: 0, review: $("#review").value.trim(), status: "dismissed"}); return;
+    case "clearRate": commit(null); return;
+    case "openSettings": openSettings(); return;
+    case "saveEp": {
+      const v = $("#ep").value.trim();
+      if (v && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(v)){ setSync("주소 형식이 달라요. 'https://script.google.com/macros/s/'로 시작하고 '/exec'로 끝나야 해요."); return; }
+      if (v) store.set(K.endpoint, v); else store.del(K.endpoint);
+      setSync(v ? "연결을 확인하는 중이에요." : "연결을 해제했어요."); if (v) pullState().then(ok => ok && pushState()); return;
+    }
+    case "syncNow": setSync("맞추는 중이에요."); pullState().then(ok => ok && pushState()); return;
+    case "exportState": {
+      const blob = new Blob([JSON.stringify({exported:new Date().toISOString(), ...S}, null, 1)], {type:"application/json"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
+    }
+    case "lockNow": store.del(K.pass); location.reload(); return;
+  }
+});
+["sheet", "settings"].forEach(id => {
+  const d = document.getElementById(id);
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+});
+
+/* ── 시작 ── */
+function start(){
+  W = {}; PICK = {}; SEC = {};
+  for (const w of D.works) W[w.id] = w;
+  for (const s of D.sections) SEC[s.id] = s;
+  for (const sec in D.picks) for (const p of D.picks[sec]) PICK[p.id] = p;
+  S = loadState();
+  $("#lock").hidden = true; $("#app").hidden = false;
+  renderNav(); renderAll();
+  if (endpoint()) pullState();
+}
+$("#lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pass = $("#pass").value; const btn = $("#goBtn");
+  btn.disabled = true; $("#lockError").textContent = "";
+  try {
+    D = await openVault(pass);
+    if ($("#remember").checked) store.set(K.pass, pass);
+    start();
+  } catch(err){
+    $("#lockError").textContent = err.message === "key" ? "열쇠가 맞지 않아요. 다시 확인해 주세요." : "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
+    $("#pass").select();
+  } finally { btn.disabled = false; }
+});
+(async () => {
+  const saved = store.get(K.pass);
+  if (saved){ try { D = await openVault(saved); start(); return; } catch(e){ if (e.message === "key") store.del(K.pass); } }
+  $("#pass").focus();
+})();
+</script>
+</body>
+</html>
