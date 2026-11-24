@@ -14,6 +14,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | 주기 | 문서 | 하는 일 |
 |---|---|---|
 | 화~토 07:10 KST | `.github/workflows/chart-daily.yml` | GitHub Actions: 시세 받기 → 전 종목 특징 계산 → **시총 상위 100 + 요청 종목** 파일만 다시 씀(`engine.py <시세 폴더> --daily`), db/log 기록. AI 판정(view)은 9일 안이면 그대로 둔다 |
+| 평일 미국 장 시간 15분마다 | `.github/workflows/chart-live.yml` | `tools/live.py`: 상위 100 + 요청 종목 + SPY 지금 가격만 `data/live.json`에(15~30분 지연). 판정은 바꾸지 않고 화면 가격·계획 거리·가격 사다리·보드 칸에만 쓴다. 토큰 사용 없음 |
 | 매주 토요일 10:43 | `WEEKLY.md` | 시총 상위 100 + 요청 종목: 시세 갱신, 전 종목 분석, 판정자 A·B·C(갈리면 D) 판단, 기록·채점, 보고서 |
 | 매달 2일 | `MONTHLY.md` | 모델 재학습(채택 규칙), 지표 예측력(IC), 판정자 가중치 조정, 논문 검토·새 기법 시험 |
 | 요청 때 | 아래 | "XXX 분석" → `db/watch.json`에 더하고 그 종목만 A·B·C(처음 보는 종목이면 D) 판단 |

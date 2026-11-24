@@ -307,3 +307,6 @@ details.feat>summary{cursor:pointer;display:flex;align-items:center;gap:10px;fle
   .mk-st{font-size:22px}
 }
 .vbar{width:100%;height:12px;border-radius:6px;overflow:hidden;display:flex;background:var(--soft)}.vbar i{display:block;height:100%}
+.live{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#e03131;border-radius:4px;padding:0 5px;margin-right:3px}
+.ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e03131;margin-right:4px;vertical-align:middle;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.3}}

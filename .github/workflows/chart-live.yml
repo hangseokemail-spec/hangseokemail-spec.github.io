@@ -1,0 +1,37 @@
+name: chart-live
+# Seok's Chart(/chart/) 지금 가격: 미국 장 시간(한국 밤 10시~새벽 7시 무렵) 15분마다 시총 상위 100 + 요청 종목 가격만 갱신
+# 판정은 바꾸지 않는다(판정은 chart-daily가 종가로 하루 한 번). GitHub 예약은 5~15분 늦게 돌 수 있다.
+on:
+  schedule:
+    - cron: "*/15 13-21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: chart-live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 지금 가격
+        run: cd chart/tools && python live.py
+      - name: commit
+        run: |
+          git config user.name "seoks-chart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chart/data/live.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "차트: 지금 가격 $(date -u +%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            sleep $((i*5))
+          done
+          exit 1

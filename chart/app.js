@@ -10,7 +10,17 @@
   const COL = { up: '#e03131', dn: '#1c7ed6', ma20: '#f59f00', ma50: '#7950f2', ma200: '#212529', buy: '#d6336c', sell: '#1971c2', stop: '#495057' };
   const RECENT_KEY = 'seoks-chart-recent-v1';
 
-  let G = { patterns: {}, terms: {} }, FK = {}, IX = null;
+  let G = { patterns: {}, terms: {} }, FK = {}, IX = null, LIVE = null;
+  /* 지금 가격(15~30분 지연): 종가 날짜보다 새로운 값이면 쓴다 */
+  const etDate = (ts) => new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const kstTime = (ts) => new Date(ts * 1000).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  function liveOf(tk, asof) {
+    const q = LIVE && LIVE.q && LIVE.q[tk];
+    if (!q || !asof || etDate(q[2]) <= asof) return null;
+    return { p: q[0], chg: q[1], ts: q[2] };
+  }
+  async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } }
+  setInterval(async () => { await loadLive(); if (cur && !$('#hero').hidden) { renderTop(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
   let charts = [], main = null, bars = 0, cur = null;
 
   const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -28,6 +38,7 @@
   async function boot() {
     try { G = await getJSON('data/glossary.json'); } catch (e) {}
     try { FK = await getJSON('data/features_ko.json'); } catch (e) {}
+    await loadLive();
     try {
       const ix = await getJSON('data/index.json'); IX = ix;
       $('#tickers').innerHTML = ix.list.map((x) => `<option value="${esc(x.t)}">${esc(x.n)}${x.rk ? ` · 시총 ${x.rk}위` : ''}${x.ai ? ' · AI 판정' : ''}</option>`).join('');
@@ -62,9 +73,7 @@
     $('#h-ticker').textContent = d.ticker;
     $('#h-name').textContent = d.name;
     $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '');
-    $('#h-price').textContent = usd(d.price);
-    const chg = $('#h-chg'); chg.textContent = sgn(d.chg1d, 2); chg.className = 'chg ' + (d.chg1d >= 0 ? 'up' : 'dn');
-    $('#h-asof').textContent = `${d.asof} 종가`;
+    renderTop(d);
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
     const vv = $('#h-verdict'); vv.textContent = v.verdict; vv.className = 'verdict ' + VC(v.verdict);
     $('#h-conf').innerHTML = v.confidence != null ? '확신도 ' + confMeter(v.confidence) : '';
@@ -77,8 +86,7 @@
       : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '');
     $('#h-headline').textContent = v.headline || '';
     $('#h-watch').innerHTML = (v.watch || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>특별히 볼 것 없음</li>';
-    renderPlan(d, v);
-    renderLadder(d);
+
     $('#h-odds').innerHTML = '';
     renderChart(d, v);
     renderChartRead(d);
@@ -90,6 +98,16 @@
     renderMetrics(d);
   }
 
+  function renderTop(d) {
+    const lv = liveOf(d.ticker, d.asof);
+    const p = lv ? lv.p : d.price, c = lv ? lv.chg : d.chg1d;
+    $('#h-price').textContent = usd(p);
+    const chg = $('#h-chg'); chg.textContent = sgn(c, 2); chg.className = 'chg ' + (c >= 0 ? 'up' : 'dn');
+    $('#h-asof').innerHTML = lv ? `<span class="live">지금</span> ${esc(kstTime(lv.ts))} 기준(15~30분 늦을 수 있음) · 판정은 ${esc(d.asof)} 종가 ${usd(d.price)} 기준`
+      : `${esc(d.asof)} 종가`;
+    d._now = p;
+    renderPlan(d, d.view); renderLadder(d);
+  }
   function levelsOf(d) {
     const f = d.view.src === 'ai' && d.ai && d.ai.final && d.ai.final.levels;
     return f || d.levels;
@@ -111,7 +129,7 @@
     return plan;
   }
   function renderPlan(d, v) {
-    const p = d.price;
+    const p = d._now || d.price;
     let rows = (v.plan || []).slice();
     if (!rows.length) {
       const L = levelsOf(d);
@@ -134,7 +152,7 @@
 
   /* 가격 사다리: 손절 · 매수 · 현재가 · 매도를 한 줄에 */
   function renderLadder(d) {
-    const L = levelsOf(d), p = d.price;
+    const L = levelsOf(d), p = d._now || d.price;
     const pts = [];
     if (L.stop != null) pts.push({ x: L.stop, k: 'stop', t: '손절' });
     (L.buy || []).forEach((x, i) => pts.push({ x, k: 'buy', t: `매수${i + 1}` }));
@@ -475,7 +493,8 @@
         <span><em>12개월</em>${sgn(mk.r12)}</span><span><em>1개월</em>${sgn(mk.r1)}</span><span><em>200일선</em>${mk.above200 ? '위' : '아래'}</span>
         <span><em>시장 폭</em>${num(mk.breadth200, 0)}%</span><span><em>VIX</em>${num(mk.vix, 1)}</span><span><em>분산일(25일)</em>${num(mk.dist25, 0)}일</span></div></div>
       <p class="mk-say">${mkSay(mk)}</p>`;
-    $('#b-asof').textContent = `${IX.asof} 종가 · 매일 갱신`;
+    const spyL = liveOf('SPY', IX.asof);
+    $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(15~30분 지연) · 판정은 ${esc(IX.asof)} 종가 · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
       const n = cnt((x) => x.v === v); return `<span class="bs" style="--c:${col}"><b>${n}</b>${v}</span>`; }).join('')
       + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, top.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`;
@@ -485,7 +504,7 @@
     const tile = (x) => `<a class="tile ${VC(x.v)}" href="#${esc(x.t)}" title="${esc(x.n)}">
         <div class="tt"><b>${esc(x.t)}</b>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
         <div class="tn">${esc(x.n)}</div>
-        <div class="tp"><span>${num(x.pr)}</span><span class="${(x.c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(x.c, 2)}</span></div>
+        ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
         <div class="tv">${esc(x.v)}</div>
         <div class="tph">${esc(x.p)}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
