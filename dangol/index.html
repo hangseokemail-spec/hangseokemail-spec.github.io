@@ -82,12 +82,13 @@ a:hover{text-decoration:underline}
 .book.is-done .book__title{color:var(--ink2)}
 .book__tags{display:flex;gap:4px;align-items:center}
 .tag{font-size:12px;font-weight:600;border-radius:980px;padding:3px 8px;white-space:nowrap;line-height:1.2}
+.tag--must{background:var(--c);color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 28%,transparent)}
 .tag--best{background:var(--c);color:#fff}
 .tag--good{color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .tag--try{color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
 .tag--done{color:var(--ink2);background:var(--bg)}
 .tag--new{color:var(--new);box-shadow:inset 0 0 0 1px currentColor}
-.legend .tag--best{background:var(--ink)} .legend .tag--good{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend .tag--best,.legend .tag--must{background:var(--ink)} .legend .tag--must{box-shadow:none} .legend .tag--good{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .book__more{padding:0 10px 12px 44px}
 .keys{list-style:none;margin:0;padding:0}
 .keys li{position:relative;padding-left:12px;font-size:14.5px;line-height:1.45;margin:3px 0}
@@ -236,7 +237,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
     </div>
     <div class="intro__side">
       <div id="introMeta"></div>
-      <div class="legend" aria-label="표시 뜻"><span><i class="tag tag--best">찰떡</i>꼭 맞아요</span><span><i class="tag tag--good">좋아할 듯</i>잘 맞아요</span><span><i class="tag tag--try">도전</i>결이 조금 달라요</span></div>
+      <div class="legend" aria-label="표시 뜻"><span><i class="tag tag--best">찰떡</i>꼭 맞아요</span><span><i class="tag tag--must">강력 추천</i>주변에서 꼭 보라던 작품</span><span><i class="tag tag--good">좋아할 듯</i>잘 맞아요</span><span><i class="tag tag--try">도전</i>결이 조금 달라요</span></div>
     </div>
   </section>
   <div class="roundnote" id="roundNote" hidden></div>
@@ -279,7 +280,7 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {};
+let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set();
 const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
 const GENERIC = ["성장","코미디","사이다","먼치킨","유머","힐링","우정","동료애","청춘","액션","입문"];
@@ -334,7 +335,7 @@ function rawScore(w, L){
   raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
   const pk = PICK[w.id] || NOTE[w.id];
-  if (pk) raw += (pk.badge === "찰떡" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
+  if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
   if (w.mood >= 4) raw -= 0.12 * (w.mood - 3);
   return raw;
 }
@@ -349,7 +350,7 @@ function computeArchive(){
     const r = S.ratings[id]; if (signal(r) > -0.4) continue;
     const src = W[id]; if (!src) continue;
     for (const w of D.works){
-      if (w.id === id || w.read || (S.ratings[w.id] && !S.ratings[w.id].deleted) || S.restored[w.id] || out[w.id]) continue;
+      if (w.id === id || w.read || PIN.has(w.id) || (S.ratings[w.id] && !S.ratings[w.id].deleted) || S.restored[w.id] || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
       else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
@@ -372,6 +373,7 @@ function candidates(sec, L, A, skip){
     .map(w => ({id:w.id, raw:rawScore(w, L)}))
     .sort((a,b) => b.raw - a.raw);
 }
+const pinsOf = (sec, A) => [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
 function otherShown(sec){
   const out = new Set();
   for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || D.picks[s.id].map(p => p.id))) out.add(id); }
@@ -381,7 +383,8 @@ function shelfOf(sec, L, A){
   const prev = (S.shown[sec] || D.picks[sec].map(p => p.id)).filter(id => W[id]);
   const kept = prev.filter(id => !isOut(id, A));
   const others = otherShown(sec);
-  const pool = candidates(sec, L, A, new Set([...kept, ...others]));
+  const pins = pinsOf(sec, A);
+  const pool = candidates(sec, L, A, new Set([...kept, ...others, ...pins]));
   const ips = new Set(kept.map(id => W[id].ip));
   const next = () => { while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
   const base = D.picks[sec].map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
@@ -392,6 +395,20 @@ function shelfOf(sec, L, A){
     if (!isOut(id, A)){ out.push(id); continue; }
     const rep = (W[id].dated && nextBase()) || next(); changed = true;
     if (rep){ out.push(rep); S.filled[rep] = Date.now(); }
+  }
+  // 꼭 추천할 작품: 없으면 맨 앞에 넣고, 기본 추천에 없는 작품(없으면 맨 끝)을 하나 뺀다
+  const baseIds = new Set(D.picks[sec].map(p => p.id));
+  for (const pid of pins.slice().reverse()){
+    const at = out.indexOf(pid);
+    if (at === 0) continue;
+    if (at > 0){ out.splice(at, 1); out.unshift(pid); changed = true; continue; }
+    if (out.length >= 5){
+      let drop = -1;
+      for (let i = out.length - 1; i >= 0; i--) if (!baseIds.has(out[i]) && !PIN.has(out[i])){ drop = i; break; }
+      if (drop < 0) for (let i = out.length - 1; i >= 0; i--) if (!PIN.has(out[i])){ drop = i; break; }
+      if (drop >= 0) out.splice(drop, 1);
+    }
+    out.unshift(pid); S.filled[pid] = Date.now(); changed = true;
   }
   while (out.length < 5){ const rep = next(); if (!rep) break; out.push(rep); S.filled[rep] = Date.now(); changed = true; }
   if (changed){ S.shown[sec] = out; saveState(); }
@@ -416,19 +433,21 @@ function runRound(){
       for (const id of before){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
-        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : W[id].dated ? "해마다 새로 나와 그해에만 쓸모 있는 책이라서" : "다시 추천으로 바뀌어서"});
+        const pinIn = cur.some(x => PIN.has(x) && !before.has(x));
+        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : W[id].dated ? "해마다 새로 나와 그해에만 쓸모 있는 책이라서" : pinIn && !D.picks[sec].some(p => p.id === id) ? "주변 강력 추천 작품에 자리를 내줘서" : "다시 추천으로 바뀌어서"});
       }
       const pool = candidates(sec, L, A, new Set([...cur, ...otherShown(sec)]));
       let swaps = 0;
       for (const c of pool){
         if (cur.some(id => W[id].ip === W[c.id].ip)) continue;
         if (cur.length < 5){ cur.push(c.id); continue; }
-        let wi = 0; cur.forEach((id, i) => { if (score(id) < score(cur[wi])) wi = i; });
+        let wi = -1; cur.forEach((id, i) => { if (PIN.has(id)) return; if (wi < 0 || score(id) < score(cur[wi])) wi = i; });
+        if (wi < 0) break;
         const weak = cur[wi];
         if (swaps < 3 && score(weak) < 85 && pct(c.raw) - score(weak) >= 4){ outs.push({id: weak, why: "더 잘 맞는 작품이 들어와서"}); cur[wi] = c.id; swaps++; changed++; }
         else break;
       }
-      cur.sort((a, b) => score(b) - score(a));
+      cur.sort((a, b) => (PIN.has(b) - PIN.has(a)) || score(b) - score(a));
       if (swaps){ S.shown[sec] = cur; S.shown[sec + "_rerolled"] = true; if (!cur.includes(S.explore[sec])) delete S.explore[sec]; }
     }
     rec.sections[sec] = cur.map((id, i) => ({id, rank: i + 1, pct: score(id), badge: badgeFor(W[id], rawScore(W[id], L), sec), status: first ? "처음" : (before.has(id) ? "유지" : "새로")}));
@@ -450,6 +469,7 @@ function reroll(sec){
   const pick = [], ips = new Set(), authors = {};
   const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
   const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
+  for (const id of pinsOf(sec, A)) take({id});
   for (const c of pool){ if (pick.length >= 4) break; if (ok(c)) take(c); }
   const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
   const explore = tries.length ? tries[Math.floor(Math.random() * tries.length)] : null;
@@ -481,6 +501,7 @@ function auto(w, L){
 }
 function copyFor(w, L){ return PICK[w.id] || NOTE[w.id] || auto(w, L); }
 function badgeFor(w, raw, sec){
+  if (PIN.has(w.id)) return "강력 추천";
   if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
   if (PICK[w.id] && !S.shown[sec + "_rerolled"]) return PICK[w.id].badge;
   const p = pct(raw);
@@ -678,8 +699,8 @@ function openSettings(){
 
 
 /* ── 새 화면: 한눈에 보는 서가 ── */
-const SHORT = {"찰떡": "찰떡", "좋아하실 거예요": "좋아할 듯", "새로운 도전": "도전"};
-const TAGCLS = {"찰떡": "best", "좋아하실 거예요": "good", "새로운 도전": "try"};
+const SHORT = {"강력 추천": "강력 추천", "찰떡": "찰떡", "좋아하실 거예요": "좋아할 듯", "새로운 도전": "도전"};
+const TAGCLS = {"강력 추천": "must", "찰떡": "best", "좋아하실 거예요": "good", "새로운 도전": "try"};
 let openId = null, panelKind = null;
 
 function keysFor(w, L){
@@ -884,7 +905,7 @@ document.addEventListener("click", e => {
 
 /* ── 시작 ── */
 function start(){
-  W = {}; PICK = {}; SEC = {};
+  W = {}; PICK = {}; SEC = {}; PIN = new Set(D.pinned || []);
   for (const w of D.works) W[w.id] = w;
   for (const s of D.sections) SEC[s.id] = s;
   for (const sec in D.picks) for (const p of D.picks[sec]) PICK[p.id] = p;
