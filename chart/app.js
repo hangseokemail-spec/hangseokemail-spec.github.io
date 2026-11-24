@@ -35,79 +35,57 @@
     el.innerHTML = '<span>최근 본 종목</span>' + a.map((t) => `<button data-t="${esc(t)}">${esc(t)}</button>`).join('');
   }
 
-  /* 화면 고르기: 차트 분석 | 기업 분석.
-     기업 분석은 '미국 초거대 기업 TOP100'(같은 주소의 /top100/, 다른 저장소)을 iframe으로 띄우기만 한다 — 그쪽 코드·자료는 건드리지 않는다.
-     iframe은 처음 이 탭을 열 때 만들고, 그 뒤로는 숨기기만 한다. 종목이 바뀌면 다시 불러오지 않고 iframe 주소의 # 만 바꾼다.
-     마지막 탭은 기기에만 기억한다(seoks-chart-tab-v1). 주소 #티커 규칙에는 넣지 않는다. */
-  const TAB_KEY = 'seoks-chart-tab-v1', CO_BASE = '/top100/';
-  const CO = { tab: 'chart', frame: null, ready: false, key: 'top', y: 0, dirty: false };
+  /* 기업 세부 분석: 보드의 기업 칸마다·종목 화면 티커 옆의 '기업 세부 분석' 버튼을 누르면
+     선생님의 다른 앱 「미국 초거대 기업 TOP100」(같은 주소의 /top100/, 다른 저장소)의 그 기업 화면을 창으로 띄운다.
+     top100의 코드·자료는 건드리지도 복사하지도 않는다. iframe은 처음 열 때 한 번 만들고, 그 뒤로는 닫아도 지우지 않고 숨기기만 하며
+     다른 기업을 열면 다시 불러오지 않고 iframe 주소의 # 만 바꾼다(#co-{티커 소문자}, BRK-B → #co-brk-b). 주소 #티커 규칙에는 넣지 않는다. */
+  const CO_BASE = '/top100/';
+  const CO = { frame: null, ready: false, key: null, opener: null };
   const normTk = (s) => (s || '').trim().toUpperCase().replace('.', '-');
-  const coKeyOf = (tk) => (tk ? 'co-' + tk.toLowerCase() : 'top');   // NVDA → co-nvda, BRK-B → co-brk-b, 보드 → top
-  const tabGet = () => { try { return localStorage.getItem(TAB_KEY) === 'co' ? 'co' : 'chart'; } catch (e) { return 'chart'; } };
-  const tabSet = (t) => { try { localStorage.setItem(TAB_KEY, t); } catch (e) {} };
-  function coNowUrl() {   // 안에서 다른 기업·탭으로 옮겼으면 그 주소, 아니면 지금 종목 주소
+  try { localStorage.removeItem('seoks-chart-tab-v1'); } catch (e) {}   // 잠깐 있었던 탭 기억(2026-11-25) 지우기
+  function coNowUrl() {   // 창 안에서 다른 기업·탭으로 옮겼으면 그 주소
     try { const w = CO.ready && CO.frame.contentWindow; if (w && w.location.pathname.startsWith(CO_BASE)) return w.location.pathname + w.location.search + w.location.hash; } catch (e) {}
-    return CO_BASE + '#' + CO.key;
+    return CO_BASE + '#' + (CO.key || 'top');
   }
-  function coSyncOpen() { $('#vt-open').href = coNowUrl(); }
-  function coMake() {
-    if (CO.frame) return;
-    const f = document.createElement('iframe');
-    f.title = '미국 초거대 기업 TOP100';
-    f.src = CO_BASE + '#' + CO.key;
-    f.addEventListener('load', () => {
-      CO.ready = true;
-      try { f.contentWindow.addEventListener('hashchange', coSyncOpen); } catch (e) {}
-      coHash();   // 불러오는 동안 종목이 바뀌었으면 여기서 맞춘다
-    });
-    $('#co-pane').appendChild(f);
-    CO.frame = f;
-  }
+  function coSyncOpen() { $('#co-open').href = coNowUrl(); }
   function coHash() {
     if (CO.frame && CO.ready) {
       try {
-        const w = CO.frame.contentWindow;
-        // # 만 바꾼다(다시 불러오지 않음). replace라서 뒤로 가기 기록이 쌓이지 않는다
-        if (w.location.hash.slice(1) !== CO.key) w.location.replace(w.location.pathname + w.location.search + '#' + CO.key);
+        const w = CO.frame.contentWindow, h = w.location.hash.slice(1);
+        // 같은 기업의 다른 탭(#co-nvda--res)을 보고 있었으면 그대로 둔다. # 만 바꾸고(다시 불러오지 않음) replace라 뒤로 가기 기록도 안 쌓인다
+        if (h !== CO.key && !h.startsWith(CO.key + '--')) w.location.replace(w.location.pathname + w.location.search + '#' + CO.key);
       } catch (e) {}
     }
     coSyncOpen();
   }
-  function coGo(key, force) { if (key === CO.key && !force) return; CO.key = key; coHash(); }
-  function coFit() {   // iframe 높이 = 화면 높이(100dvh) − 머리 − 탭 줄
-    const p = $('#co-pane'); if (p.hidden) return;
-    document.documentElement.style.setProperty('--co-top', Math.ceil(p.getBoundingClientRect().top + window.scrollY) + 'px');
+  function coOpen(tk, opener) {
+    tk = normTk(tk); if (!tk) return;
+    CO.key = 'co-' + tk.toLowerCase(); CO.opener = opener || null;
+    $('#co-ov-tk').textContent = tk;
+    if (!CO.frame) {
+      const f = document.createElement('iframe');
+      f.title = '미국 초거대 기업 TOP100 — 기업 세부 분석';
+      f.src = CO_BASE + '#' + CO.key;
+      f.addEventListener('load', () => {
+        CO.ready = true;
+        try { f.contentWindow.addEventListener('hashchange', coSyncOpen); } catch (e) {}
+        coHash();   // 불러오는 동안 다른 기업을 눌렀으면 여기서 맞춘다
+      });
+      $('#co-body').appendChild(f); CO.frame = f;
+    } else coHash();
+    coSyncOpen();
+    $('#co-ov').hidden = false; document.body.classList.add('co-on');
+    $('#co-x').focus({ preventScroll: true });
   }
-  function applyTab() {
-    const co = CO.tab === 'co';
-    if (co) coMake();
-    document.body.classList.toggle('tab-co', co);
-    $('#app').hidden = co; $('#co-pane').hidden = !co; $('#vt-open').hidden = !co;
-    document.querySelectorAll('#vtabs [data-vt]').forEach((b) => { const on = b.dataset.vt === CO.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-    if (co) { coFit(); coSyncOpen(); }
+  function coClose() {
+    if ($('#co-ov').hidden) return;
+    $('#co-ov').hidden = true; document.body.classList.remove('co-on');
+    if (CO.opener && document.body.contains(CO.opener)) CO.opener.focus({ preventScroll: true });
   }
-  function switchTab(t) {
-    if (t !== 'co') t = 'chart';
-    if (t === CO.tab) return;
-    if (t === 'co') CO.y = window.scrollY;
-    CO.tab = t; tabSet(t); applyTab();
-    if (t === 'co') { window.scrollTo(0, 0); return; }
-    // 기업 분석을 보는 동안 다른 종목을 불러왔으면 차트를 제 크기로 다시 그린다
-    if (CO.dirty && cur && !$('#hero').hidden) renderChart(cur);
-    CO.dirty = false;
-    window.scrollTo(0, CO.y);
-  }
-  window.addEventListener('resize', coFit);
-  if (window.ResizeObserver) { const ro = new ResizeObserver(coFit); ro.observe($('.top')); ro.observe($('#vtabs')); }
-  $('#vt-open').addEventListener('pointerdown', coSyncOpen);
-  $('#vt-open').addEventListener('focus', coSyncOpen);
-  $('#vt-open').addEventListener('click', coSyncOpen);
-  $('#vtabs').addEventListener('keydown', (e) => {
-    if (!e.target.closest('[data-vt]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    e.preventDefault(); switchTab(CO.tab === 'co' ? 'chart' : 'co'); $(`#vtabs [data-vt="${CO.tab}"]`).focus();
-  });
-  // 처음: 기억한 탭과 주소의 티커로 바로 맞춘다(기업 분석이면 iframe을 바로 만든다)
-  CO.tab = tabGet(); CO.key = coKeyOf(normTk(location.hash.slice(1))); applyTab();
+  $('#co-open').addEventListener('pointerdown', coSyncOpen);
+  $('#co-open').addEventListener('focus', coSyncOpen);
+  $('#co-open').addEventListener('click', coSyncOpen);
+  const coBtn = (tk, cls = '') => `<button type="button" class="co-btn ${cls}" data-co="${esc(tk)}" title="${esc(tk)} 기업 세부 분석(미국 초거대 기업 TOP100)">기업 세부 분석</button>`;
 
   async function boot() {
     try { G = await getJSON('data/glossary.json'); } catch (e) {}
@@ -127,7 +105,6 @@
   async function load(tk) {
     tk = normTk(tk);
     if (!tk) { showBoard(); return; }
-    coGo(coKeyOf(tk));   // 기업 분석 iframe이 있으면 # 만 바꾼다
     $('#board').hidden = true;
     $('#q').value = tk;
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
@@ -137,9 +114,8 @@
       showMsg(''); cur = d; render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
     } catch (e) {
       showBlocks(false);
-      showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.`);
+      showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.<div class="msg-co">${coBtn(tk)}</div>`);
     }
-    applyTab();   // 위에서 블록을 다시 보이게 했어도 고른 탭(기업 분석)이 풀리지 않게
   }
 
   function render(d) {
@@ -149,6 +125,7 @@
     $('#h-ticker').textContent = d.ticker;
     $('#h-name').textContent = d.name;
     $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '');
+    $('#h-co').innerHTML = coBtn(d.ticker);
     renderTop(d);
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
     const vv = $('#h-verdict'); vv.textContent = v.verdict; vv.className = 'verdict ' + VC(v.verdict);
@@ -172,8 +149,6 @@
     renderInd(d);
     renderPatterns(d);
     renderMetrics(d);
-    if (CO.tab === 'co') CO.dirty = true;   // 숨긴 채 그린 차트는 '차트 분석'으로 돌아갈 때 다시 그린다
-    applyTab();
   }
 
   function renderTop(d) {
@@ -562,8 +537,7 @@
   async function showBoard() {
     showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
-    coGo('top'); applyTab();   // 기업 분석은 TOP100 목록으로(이미 목록 쪽이면 그대로)
-    if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); applyTab(); return; } }
+    if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     const mk = IX.market || {};
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
     const cnt = (f) => top.filter(f).length;
@@ -580,15 +554,16 @@
     $('#b-tabs').innerHTML = BTABS.map(([k, lab, f]) => `<button data-bt="${k}" class="${k === BT ? 'on' : ''}">${lab} <em>${cnt(f)}</em></button>`).join('');
     const f = BTABS.find((x) => x[0] === BT)[2];
     const list = top.filter(f);
-    const tile = (x) => `<a class="tile ${VC(x.v)}" href="#${esc(x.t)}" title="${esc(x.n)}">
-        <div class="tt"><b>${esc(x.t)}</b>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
+    const tile = (x) => `<div class="tile ${VC(x.v)}" title="${esc(x.n)}">
+        <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
         <div class="tn">${esc(x.n)}</div>
         ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
         <div class="tv">${esc(x.v)}</div>
         <div class="tph">${esc(x.p)}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}
-      </a>`;
+        <div class="tfoot">${coBtn(x.t, 'sm')}</div>
+      </div>`;
     let html = '';
     if (BG === 'sector') {
       const groups = {}; list.forEach((x) => (groups[x.s || '기타'] = groups[x.s || '기타'] || []).push(x));
@@ -597,7 +572,6 @@
     $('#b-grid').innerHTML = list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>';
     $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목';
     renderPerf();
-    applyTab();
   }
   function mkSay(mk) {
     const s = [];
@@ -680,7 +654,8 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
-    const vt = e.target.closest('#vtabs [data-vt]'); if (vt) { switchTab(vt.dataset.vt); return; }
+    const cb = e.target.closest('[data-co]'); if (cb) { e.preventDefault(); coOpen(cb.dataset.co, cb); return; }
+    if (e.target.id === 'co-ov' || e.target.closest('#co-x')) { coClose(); return; }
     const b = e.target.closest('[data-g]');
     if (b) { explain(b.dataset.g, b.dataset.t || b.dataset.g, b.dataset.n, b.dataset.s); return; }
     if (e.target.id === 'pop' || e.target.closest('.pop-x')) $('#pop').hidden = true;
@@ -690,9 +665,9 @@
     const tg = e.target.closest('#toggles button'); if (tg && cur) { SHOW[tg.dataset.k] = !SHOW[tg.dataset.k]; renderChart(cur); }
     const bt = e.target.closest('#b-tabs button'); if (bt) { BT = bt.dataset.bt; showBoard(); }
     const bg = e.target.closest('#b-group button'); if (bg) { BG = bg.dataset.g; document.querySelectorAll('#b-group button').forEach((b) => b.classList.toggle('on', b === bg)); showBoard(); }
-    const hm = e.target.closest('#home'); if (hm) { e.preventDefault(); $('#q').value = ''; showBoard(); coGo('top', true); }
+    const hm = e.target.closest('#home'); if (hm) { e.preventDefault(); $('#q').value = ''; showBoard(); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#pop').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#pop').hidden) $('#pop').hidden = true; else coClose(); } });
   $('#search').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value); });
   window.addEventListener('hashchange', () => load(location.hash.slice(1)));
 
