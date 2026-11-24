@@ -94,7 +94,7 @@
     try {
       const ix = await getJSON('data/index.json'); IX = ix;
       $('#tickers').innerHTML = ix.list.map((x) => `<option value="${esc(x.t)}">${esc(x.n)}${x.rk ? ` · 시총 ${x.rk}위` : ''}${x.ai ? ' · AI 판정' : ''}</option>`).join('');
-      $('#ver').textContent = `v0.4 · 판단 모델 ${ix.model || ''} · 시총 상위 150 매일 갱신(${ix.asof}) · 전 종목 매주 갱신(${ix.full_asof || ix.asof})`;
+      $('#ver').textContent = `v0.4 · 판단 모델 ${ix.model || ''} · 시총 상위 100 매일 갱신(${ix.asof}) · 전 종목 매주 갱신(${ix.full_asof || ix.asof})`;
     } catch (e) {}
     renderGlossary();
   }
@@ -114,7 +114,7 @@
       showMsg(''); cur = d; render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
     } catch (e) {
       showBlocks(false);
-      showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 150개 기업(ADR 포함)이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.<div class="msg-co">${coBtn(tk)}</div>`);
+      showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업(ADR 포함)이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.<div class="msg-co">${coBtn(tk)}</div>`);
     }
   }
 
@@ -522,7 +522,7 @@
   }
 
 
-  /* 첫 화면: 시총 상위 150 보드(index.json의 top 표시, 순위는 매달 월간 작업이 확인) */
+  /* 첫 화면: 시총 상위 100 보드(index.json의 top 표시, 순위는 매달 월간 작업이 확인) */
   const BTABS = [
     ['all', '전체', () => true],
     ['buy', '매수 쪽', (x) => /매수/.test(x.v)],
@@ -535,7 +535,7 @@
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
-    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 150 보드";
+    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     const mk = IX.market || {};

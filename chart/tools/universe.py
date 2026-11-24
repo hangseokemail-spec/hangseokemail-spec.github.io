@@ -1,6 +1,6 @@
-"""분석 대상 종목 목록을 만든다: S&P 500 전 종목 + 미국 상장 시가총액 상위 150개 기업(외국 ADR 모두 포함) + 사용자가 요청한 종목.
+"""분석 대상 종목 목록을 만든다: S&P 500 전 종목 + 미국 상장 시가총액 상위 100개 기업(외국 ADR 모두 포함) + 사용자가 요청한 종목.
 결과: chart/db/universe.json  {asof, top_n, rank_asof, list:[{t, name, sector(영문 GICS식), sector_ko, etf, sp500, top100, rank, mcap, watch}]}
-  - 필드 이름 top100은 예전 이름 그대로 쓰고, 뜻은 '시총 상위 TOP_N(지금 150) 안'이다(engine·live·화면이 이 이름을 읽음).
+  - 필드 이름 top100의 뜻은 '시총 상위 TOP_N(지금 100) 안'이다(engine·live·화면이 이 이름을 읽음).
   - 시총 순위는 한 달에 한 번(월간 작업 monthly.py) 나스닥 전 종목 목록으로 다시 확인한다. 주간·매일은 --offline으로 그 목록을 그대로 쓴다.
   - 순위로 구성이 바뀌면(들어온·나간 종목) db/universe_changes.json에 남긴다.
 사용: python3 universe.py [--offline]   (--offline: 나스닥 목록을 받지 않고 지난 상위 목록·순위 유지)
@@ -12,7 +12,7 @@ DB = os.path.join(HERE, "..", "db")
 UA = {"User-Agent": "Mozilla/5.0"}
 SP_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 NQ_URL = "https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&offset=0&download=true"
-TOP_N = 150      # 미국 상장 시총 상위 몇 개까지(2026-11-25 선생님 결정: 100 → 150, ADR 모두 포함)
+TOP_N = 100      # 미국 상장 시총 상위 몇 개까지, ADR 모두 포함(2026-11-25 선생님: 150으로 늘렸다가 같은 날 "그냥 100위까지만 하자")
 MIN_DV = 1e7     # 시총 숫자가 어긋나는 거의 안 거래되는 종목만 거름(하루 거래대금 1천만 달러 미만). 2026-11-25 5천만 → 1천만(ADR 모두 포함)
 
 SECTOR_ETF = {"Information Technology": "XLK", "Financials": "XLF", "Health Care": "XLV", "Consumer Discretionary": "XLY",
