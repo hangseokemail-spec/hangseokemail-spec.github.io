@@ -380,6 +380,18 @@ function otherShown(sec){
   return out;
 }
 function shelfOf(sec, L, A){
+  // 손으로 고른 추천이 바뀌면(다시 추천을 누르지 않은 칸만) 새 목록으로 맞추고, 새로 들어온 작품에 '새로' 표시
+  const sig = D.picks[sec].map(p => p.id).join(",");
+  S.picksSig = S.picksSig || {};
+  if (S.picksSig[sec] !== sig){
+    const old = new Set(S.shown[sec] || []);
+    const fresh = D.picks[sec].filter(p => W[p.id] && !old.has(p.id) && !isOut(p.id, A));
+    if (S.shown[sec] && !S.shown[sec + "_rerolled"] && fresh.length){
+      for (const p of fresh) S.filled[p.id] = Date.now();
+      delete S.shown[sec];
+    }
+    S.picksSig[sec] = sig;
+  }
   const prev = (S.shown[sec] || D.picks[sec].map(p => p.id)).filter(id => W[id]);
   const kept = prev.filter(id => !isOut(id, A));
   const others = otherShown(sec);
