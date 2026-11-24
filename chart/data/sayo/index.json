@@ -1,6 +1,15 @@
 {
  "list": [
   {
+   "t": "CRWD",
+   "n": "CrowdStrike",
+   "date": "2026-11-25",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금 210달러는 어중간해요. 196·179달러에 나눠 사요",
+   "price": 210.86
+  },
+  {
    "t": "AAPL",
    "n": "Apple Inc.",
    "date": "2026-11-25",
@@ -10,5 +19,5 @@
    "price": 354.07
   }
  ],
- "updated": "2026-11-25 06:23 KST"
+ "updated": "2026-11-25 07:12 KST"
 }
