@@ -1,1 +1,29 @@
-{"updated":"2026-11-23T22:28:55Z","fetched":884,"incremental":882,"full":2,"failed":[],"files_changed":249,"tr_check_worst":[["IDX_VIX",0.0],["FX_USDKRW",0.0]]}
+{
+ "updated": "2026-11-24T08:49:00Z",
+ "fetched": 885,
+ "incremental": 882,
+ "full": 3,
+ "failed": [],
+ "files_changed": 639,
+ "tr_check_worst": [
+  [
+   "FX_USDKRW",
+   0.0
+  ],
+  [
+   "010060",
+   0.0
+  ],
+  [
+   "270810",
+   0.0
+  ]
+ ],
+ "fund": {
+  "US_STOCK": {
+   "updated": "2026-11-24T08:49:00Z",
+   "tickers": 159,
+   "nodata": 6
+  }
+ }
+}
