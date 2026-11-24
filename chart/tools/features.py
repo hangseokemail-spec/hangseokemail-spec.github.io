@@ -1,0 +1,314 @@
+"""다각도 특징값: 종목·날짜마다 여러 각도(추세·모멘텀·되돌림·거래량·변동성·상대강도·시장·패턴)의 차트 수치를 계산한다.
+모든 값은 그날 종가까지의 정보만 쓴다(미래 정보 없음). 목표값(앞으로 20거래일 결과)은 학습·채점용으로 따로 붙인다.
+
+사용(모듈): build(px_dir, dates="sample"|"last:N"|list) → DataFrame(행 = 종목·날짜)
+"""
+import os, json, warnings, numpy as np, pandas as pd, talib
+import ta as ta_lib  # bukosabino/ta: 볼텍스·KST
+import pandas_ta_classic as pta  # pandas-ta-classic: 슈퍼트렌드·스퀴즈
+warnings.filterwarnings("ignore")
+from signals import load_csv, detect
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# 특징 이름 → (각도, 화면 이름)
+FEATURES = {
+    "d200": ("추세", "200일선 괴리"), "d50": ("추세", "50일선 괴리"), "slope200": ("추세", "200일선 기울기"),
+    "slope50": ("추세", "50일선 기울기"), "align": ("추세", "이평선 정배열 정도"), "adx": ("추세", "추세 강도(ADX)"),
+    "r2_126": ("추세", "6개월 추세의 곧음"),
+    "r12_1": ("모멘텀", "12개월 수익률(최근 1개월 제외)"), "r6_1": ("모멘텀", "6개월 수익률(최근 1개월 제외)"),
+    "r3": ("모멘텀", "3개월 수익률"), "near52": ("모멘텀", "52주 고점 근접도"), "up52lo": ("모멘텀", "52주 저점 대비 상승률"),
+    "rk_r12_1": ("모멘텀", "12개월 수익률 순위"),
+    "r5": ("되돌림", "1주 수익률"), "r21": ("되돌림", "1개월 수익률"), "ma20_atr": ("되돌림", "20일선과의 거리(ATR 배수)"),
+    "rk_r21": ("되돌림", "1개월 수익률 순위"),
+    "rsi14": ("보조지표", "RSI(14)"), "stochrsi": ("보조지표", "스토캐스틱 RSI"), "stoch": ("보조지표", "스토캐스틱(14)"),
+    "macd_h": ("보조지표", "MACD 히스토그램"), "macd_n": ("보조지표", "MACD 선 위치"), "macd_slope": ("보조지표", "MACD 히스토그램 1주 변화"),
+    "z20": ("보조지표", "볼린저 밴드 위치"), "bbw_rk": ("보조지표", "볼린저 밴드 폭(수축·확장)"), "keltner": ("보조지표", "켈트너 채널 위치"),
+    "donch": ("보조지표", "돈치안 채널 위치(20일)"), "cci": ("보조지표", "CCI(20)"), "willr": ("보조지표", "윌리엄스 %R"),
+    "mfi": ("보조지표", "MFI(자금 흐름 지수)"), "cmf": ("보조지표", "CMF(차이킨 자금 흐름)"), "roc10": ("보조지표", "ROC(10일 변화율)"),
+    "trix": ("보조지표", "TRIX"), "ultosc": ("보조지표", "얼티밋 오실레이터"), "aroon": ("보조지표", "아룬 오실레이터"),
+    "dmi": ("보조지표", "DMI(+DI − −DI)"), "psar": ("보조지표", "파라볼릭 SAR 위치"), "ichi_cloud": ("보조지표", "일목균형표 구름 위치"),
+    "ichi_tk": ("보조지표", "일목 전환선−기준선"), "supertrend": ("보조지표", "슈퍼트렌드 위치"),
+    "sqz_on": ("보조지표", "TTM 스퀴즈(에너지 응축)"), "sqz_mom": ("보조지표", "스퀴즈 모멘텀"),
+    "vortex": ("보조지표", "볼텍스(VI+ − VI−)"), "kst": ("보조지표", "KST − 신호선"),
+    "tt_score": ("추세", "미너비니 추세 템플릿 충족 수"), "wk_align": ("추세", "주봉 이평선 정배열(10·30·40주)"), "wk_rsi": ("보조지표", "주봉 RSI"),
+    "relvol5": ("거래량", "최근 1주 거래량(50일 평균 대비)"), "updown20": ("거래량", "오른 날/내린 날 거래량 비"),
+    "obv20": ("거래량", "OBV 1개월 변화"), "ldv20": ("거래량", "종목 규모(거래대금)"),
+    "vol20": ("변동성", "20일 변동성"), "vol60": ("변동성", "60일 변동성"), "volratio": ("변동성", "변동성 확대 비율"),
+    "atr_pct": ("변동성", "하루 평균 변동폭(%)"), "max1m": ("변동성", "1개월 최대 하루 상승"), "beta": ("변동성", "시장 민감도(베타)"),
+    "rs1": ("상대강도", "시장 대비 1개월"), "rs3": ("상대강도", "시장 대비 3개월"), "rs6": ("상대강도", "시장 대비 6개월"),
+    "rs_sec3": ("상대강도", "섹터 대비 3개월"), "sec_r6": ("상대강도", "섹터 6개월 수익률"), "sec_d200": ("상대강도", "섹터 200일선 괴리"),
+    "rk_rs3": ("상대강도", "시장 대비 3개월 순위"),
+    "spy_r12": ("시장", "시장 12개월 수익률"), "spy_r1": ("시장", "시장 1개월 수익률"), "spy_d200": ("시장", "시장 200일선 괴리"),
+    "br200": ("시장", "시장 폭(200일선 위 비율)"), "br50": ("시장", "시장 폭(50일선 위 비율)"), "br200_chg": ("시장", "시장 폭 1개월 변화"),
+    "vix": ("시장", "VIX"), "vix_chg5": ("시장", "VIX 1주 변화"), "vix_rel": ("시장", "VIX/50일 평균"),
+    "credit20": ("시장", "신용 위험 선호(HYG/IEF 1개월)"), "dist25": ("시장", "분산일 수(최근 25거래일)"),
+    "ftd_age": ("시장", "팔로스루 데이 경과일"), "defensive63": ("시장", "방어주 대 공격주(3개월)"), "ew63": ("시장", "동일가중 대 시총가중(3개월)"), "small63": ("시장", "소형주 대 대형주(3개월)"),
+    "c_bull5": ("패턴", "최근 1주 상승 캔들 수"), "c_bear5": ("패턴", "최근 1주 하락 캔들 수"),
+    "i_bull5": ("패턴", "최근 1주 상승 지표 신호 수"), "i_bear5": ("패턴", "최근 1주 하락 지표 신호 수"),
+    "p_bull20": ("패턴", "최근 1개월 상승 차트 패턴"), "p_bear20": ("패턴", "최근 1개월 하락 차트 패턴"),
+    "gap21": ("패턴", "최근 1개월 큰 갭 방향·크기"),
+}
+ANGLES = ["추세", "모멘텀", "되돌림", "보조지표", "거래량", "변동성", "상대강도", "시장", "패턴"]
+TARGETS = ["ex5", "ex20", "ex60", "up20", "bottom20", "top20"]
+
+
+def load_px(px_dir, t):
+    p = os.path.join(px_dir, t.replace("^", "") + ".csv")
+    return load_csv(p) if os.path.exists(p) else None
+
+
+def distribution_days(d):
+    """IBD식 분산일: 지수가 0.2% 넘게 내리고 거래량이 전날보다 많은 날. 25거래일 지나거나 그날 종가보다 5% 오르면 지움."""
+    c, v = d.close.values, d.volume.values.astype(float)
+    n = len(c); out = np.zeros(n); live = []
+    for i in range(1, n):
+        if c[i] / c[i - 1] - 1 <= -0.002 and v[i] > v[i - 1]:
+            live.append(i)
+        live = [j for j in live if i - j < 25 and c[i] < c[j] * 1.05]
+        out[i] = len(live)
+    return pd.Series(out, index=d.index)
+
+
+def ftd_age(d, need=4, gain=0.0125):
+    """오닐식 팔로스루 데이(바닥 확인) 뒤 지난 거래일 수(60 상한). 5% 넘는 조정 뒤 반등 4일째 이후 1.25%↑ + 거래량 증가."""
+    c, v, l = d.close.values, d.volume.values.astype(float), d.low.values
+    n = len(c); out = np.full(n, 60.0); last = None; low_i = None
+    for i in range(1, n):
+        hi63 = c[max(0, i - 63):i + 1].max()
+        if c[i] < hi63 * 0.95:
+            if low_i is None or l[i] < l[low_i]: low_i = i
+        if low_i is not None and i - low_i >= need and c[i] / c[i - 1] - 1 >= gain and v[i] > v[i - 1] and l[low_i] == l[low_i:i + 1].min():
+            last = i; low_i = None
+        if last is not None: out[i] = min(60, i - last)
+        if c[i] >= hi63: low_i = None
+    return pd.Series(out, index=d.index)
+
+
+def market_frame(px_dir, tickers):
+    spy = load_px(px_dir, "SPY")
+    idx = spy.index
+    m = pd.DataFrame(index=idx)
+    c = spy.close
+    m["spy"] = c
+    m["spy_r12"] = c / c.shift(252) - 1
+    m["spy_r1"] = c / c.shift(21) - 1
+    m["spy_d200"] = c / c.rolling(200).mean() - 1
+    m["spy_r5f"] = c.shift(-5) / c - 1
+    m["spy_r20f"] = c.shift(-20) / c - 1
+    m["spy_r60f"] = c.shift(-60) / c - 1
+    for k, s in (("spy_r21", 21), ("spy_r63", 63), ("spy_r126", 126)):
+        m[k] = c / c.shift(s) - 1
+    m["spy_ret"] = c.pct_change()
+    vix = load_px(px_dir, "^VIX")
+    if vix is not None:
+        v = vix.close.reindex(idx).ffill()
+        m["vix"] = v; m["vix_chg5"] = v / v.shift(5) - 1; m["vix_rel"] = v / v.rolling(50).mean()
+    def ratio(a, b, n):
+        A, B = load_px(px_dir, a), load_px(px_dir, b)
+        if A is None or B is None: return np.nan
+        r = (A.close / B.close).reindex(idx).ffill()
+        return r / r.shift(n) - 1
+    m["credit20"] = ratio("HYG", "IEF", 20)
+    m["dist25"] = distribution_days(spy)
+    q = load_px(px_dir, "QQQ")
+    if q is not None:
+        m["dist25"] = np.maximum(m["dist25"], distribution_days(q).reindex(idx).fillna(0))
+    m["ftd_age"] = ftd_age(spy)
+    dfn = [load_px(px_dir, e) for e in ("XLU", "XLP", "XLK", "XLY")]
+    if all(x is not None for x in dfn):
+        dv = ((dfn[0].close / dfn[0].close.shift(63) + dfn[1].close / dfn[1].close.shift(63)) / 2
+              - (dfn[2].close / dfn[2].close.shift(63) + dfn[3].close / dfn[3].close.shift(63)) / 2)
+        m["defensive63"] = dv.reindex(idx).ffill()
+    m["ew63"] = ratio("RSP", "SPY", 63)
+    m["small63"] = ratio("IWM", "SPY", 63)
+    # 시장 폭: S&P 500 종목 중 200일선·50일선 위 비율
+    a200, a50, cnt = 0, 0, 0
+    for t in tickers:
+        d = load_px(px_dir, t)
+        if d is None or len(d) < 60: continue
+        cl = d.close.reindex(idx)
+        ok = cl.notna()
+        a200 = a200 + ((cl > cl.rolling(200, min_periods=200).mean()) & ok).astype(float)
+        a50 = a50 + ((cl > cl.rolling(50, min_periods=50).mean()) & ok).astype(float)
+        cnt = cnt + (cl.rolling(200, min_periods=200).mean().notna()).astype(float)
+    m["br200"] = a200 / cnt.replace(0, np.nan)
+    m["br50"] = a50 / cnt.replace(0, np.nan)
+    m["br200_chg"] = m.br200 - m.br200.shift(21)
+    secs = {}
+    for e in ["XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"]:
+        d = load_px(px_dir, e)
+        if d is None: continue
+        s = d.close.reindex(idx).ffill()
+        secs[e] = pd.DataFrame({"sec_r6": s / s.shift(126) - 1, "sec_d200": s / s.rolling(200).mean() - 1, "sec_r63": s / s.shift(63) - 1}, index=idx)
+    return m, secs
+
+
+def stock_features(df, m, sec):
+    """종목 하나의 매일 특징값과 목표값."""
+    df = df[~df.index.duplicated()].reindex(m.index.intersection(df.index))
+    c, h, l, o, v = df.close, df.high, df.low, df.open, df.volume
+    C, H, L, V = c.values, h.values, l.values, v.values.astype(float)
+    f = pd.DataFrame(index=df.index)
+    ma20, ma50, ma200 = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
+    atr = pd.Series(talib.ATR(H, L, C, 14), index=df.index)
+    ret = c.pct_change()
+    f["d200"] = c / ma200 - 1
+    f["d50"] = c / ma50 - 1
+    f["slope200"] = ma200 / ma200.shift(20) - 1
+    f["slope50"] = ma50 / ma50.shift(10) - 1
+    f["align"] = (c > ma20).astype(float) + (ma20 > ma50).astype(float) + (ma50 > ma200).astype(float)
+    f.loc[ma200.isna(), "align"] = np.nan
+    f["adx"] = talib.ADX(H, L, C, 14)
+    lc = np.log(c)
+    tt = pd.Series(np.arange(len(c), dtype=float), index=c.index)
+    rr = lc.rolling(126).corr(tt)
+    f["r2_126"] = np.sign(rr) * rr ** 2
+    f["r12_1"] = c.shift(21) / c.shift(252) - 1
+    f["r6_1"] = c.shift(21) / c.shift(126) - 1
+    f["r3"] = c / c.shift(63) - 1
+    f["near52"] = c / h.rolling(252, min_periods=120).max()
+    f["up52lo"] = c / l.rolling(252, min_periods=120).min() - 1
+    f["r5"] = c / c.shift(5) - 1
+    f["r21"] = c / c.shift(21) - 1
+    f["rsi14"] = talib.RSI(C, 14)
+    sd20 = c.rolling(20).std()
+    f["z20"] = (c - ma20) / sd20
+    f["ma20_atr"] = (c - ma20) / atr
+    k_, _ = talib.STOCH(H, L, C, 14, 3, 0, 3, 0)
+    f["stoch"] = k_
+    sk, _ = talib.STOCHRSI(C, 14, 3, 3, 0)
+    f["stochrsi"] = sk
+    macd, msig, mh = talib.MACD(C, 12, 26, 9)
+    A = atr.values
+    f["macd_h"] = mh / A
+    f["macd_n"] = macd / A
+    f["macd_slope"] = f.macd_h - f.macd_h.shift(5)
+    bbw = 4 * sd20 / ma20
+    f["bbw_rk"] = bbw.rolling(120, min_periods=60).rank(pct=True)
+    ema20 = c.ewm(span=20, adjust=False).mean()
+    f["keltner"] = (c - ema20) / (2 * atr)
+    hh20, ll20 = h.rolling(20).max(), l.rolling(20).min()
+    f["donch"] = (c - ll20) / (hh20 - ll20).replace(0, np.nan)
+    f["cci"] = talib.CCI(H, L, C, 20)
+    f["willr"] = talib.WILLR(H, L, C, 14)
+    f["mfi"] = talib.MFI(H, L, C, V, 14)
+    f["cmf"] = talib.ADOSC(H, L, C, V, 3, 10) / v.rolling(20).mean().replace(0, np.nan)
+    mfm = ((c - l) - (h - c)) / (h - l).replace(0, np.nan)
+    f["cmf"] = (mfm * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
+    f["roc10"] = talib.ROC(C, 10)
+    f["trix"] = talib.TRIX(C, 15)
+    f["ultosc"] = talib.ULTOSC(H, L, C, 7, 14, 28)
+    f["aroon"] = talib.AROONOSC(H, L, 25)
+    f["dmi"] = talib.PLUS_DI(H, L, C, 14) - talib.MINUS_DI(H, L, C, 14)
+    f["psar"] = (c - talib.SAR(H, L, 0.02, 0.2)) / atr
+    tenkan = (h.rolling(9).max() + l.rolling(9).min()) / 2
+    kijun = (h.rolling(26).max() + l.rolling(26).min()) / 2
+    span_a = ((tenkan + kijun) / 2).shift(26)
+    span_b = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
+    top, bot = np.maximum(span_a, span_b), np.minimum(span_a, span_b)
+    f["ichi_cloud"] = np.where(c > top, (c - top) / atr, np.where(c < bot, (c - bot) / atr, 0.0))
+    f.loc[span_b.isna(), "ichi_cloud"] = np.nan
+    f["ichi_tk"] = (tenkan - kijun) / atr
+    try:
+        st = pta.supertrend(h, l, c, 10, 3.0)
+        f["supertrend"] = (c - st.iloc[:, 0]) / atr
+        sq = pta.squeeze(h, l, c)
+        f["sqz_on"] = sq["SQZ_ON"]; f["sqz_mom"] = sq.iloc[:, 0] / atr
+    except Exception:
+        f["supertrend"] = np.nan; f["sqz_on"] = np.nan; f["sqz_mom"] = np.nan
+    vi = ta_lib.trend.VortexIndicator(h, l, c, 14)
+    f["vortex"] = vi.vortex_indicator_diff()
+    kst = ta_lib.trend.KSTIndicator(c)
+    f["kst"] = kst.kst_diff() / 100
+    ma150 = c.rolling(150).mean()
+    rk = None
+    tt = ((c > ma150) & (c > ma200)).astype(float) + (ma150 > ma200).astype(float) + (ma200 > ma200.shift(21)).astype(float) \
+        + ((ma50 > ma150) & (ma50 > ma200)).astype(float) + (c > ma50).astype(float) \
+        + (f.up52lo >= 0.30).astype(float) + (f.near52 >= 0.75).astype(float)
+    f["tt_score"] = tt.where(ma200.notna())
+    wk = c.resample("W-FRI").last().dropna()
+    w10, w30, w40 = wk.rolling(10).mean(), wk.rolling(30).mean(), wk.rolling(40).mean()
+    wal = ((wk > w10).astype(float) + (w10 > w30).astype(float) + (w30 > w40).astype(float)).where(w40.notna())
+    wrsi = pd.Series(talib.RSI(wk.values, 14), index=wk.index)
+    # 주봉 값은 그 주가 끝난 다음 날부터 쓴다(미래 정보 방지)
+    f["wk_align"] = wal.shift(1).reindex(df.index, method="ffill")
+    f["wk_rsi"] = wrsi.shift(1).reindex(df.index, method="ffill")
+    f["relvol5"] = v.rolling(5).mean() / v.rolling(50).mean().replace(0, np.nan)
+    up = (ret > 0).astype(float); dn = (ret < 0).astype(float)
+    f["updown20"] = np.log((v * up).rolling(20).sum() + 1) - np.log((v * dn).rolling(20).sum() + 1)
+    obv = (np.sign(ret.fillna(0)) * v).cumsum()
+    f["obv20"] = (obv - obv.shift(20)) / v.rolling(20).sum().replace(0, np.nan)
+    f["ldv20"] = np.log((c * v).rolling(20).mean() + 1)
+    f["vol20"] = ret.rolling(20).std() * np.sqrt(252)
+    f["vol60"] = ret.rolling(60).std() * np.sqrt(252)
+    f["volratio"] = f.vol20 / f.vol60
+    f["atr_pct"] = atr / c
+    f["max1m"] = ret.rolling(21).max()
+    mr = m.spy_ret.reindex(df.index)
+    f["beta"] = ret.rolling(126, min_periods=60).cov(mr) / mr.rolling(126, min_periods=60).var()
+    f["rs1"] = f.r21 - m.spy_r21.reindex(df.index)
+    f["rs3"] = f.r3 - m.spy_r63.reindex(df.index)
+    f["rs6"] = (c / c.shift(126) - 1) - m.spy_r126.reindex(df.index)
+    if sec is not None:
+        s = sec.reindex(df.index)
+        f["rs_sec3"] = f.r3 - s.sec_r63; f["sec_r6"] = s.sec_r6; f["sec_d200"] = s.sec_d200
+    else:
+        f["rs_sec3"] = np.nan; f["sec_r6"] = np.nan; f["sec_d200"] = np.nan
+    for k in ("spy_r12", "spy_r1", "spy_d200", "br200", "br50", "br200_chg", "vix", "vix_chg5", "vix_rel", "credit20", "ew63", "small63", "dist25", "ftd_age", "defensive63"):
+        f[k] = m[k].reindex(df.index) if k in m else np.nan
+    # 패턴 신호 수
+    n = len(df)
+    arr = {k: np.zeros(n) for k in ("cb", "cs", "ib", "is", "pb", "ps")}
+    for i, nm, d, kind in detect(df):
+        key = {"캔들": "c", "지표": "i", "차트 패턴": "p"}[kind] + ("b" if d > 0 else "s")
+        arr[key][i] += 1
+    s = lambda a, w: pd.Series(a, index=df.index).rolling(w, min_periods=1).sum()
+    f["c_bull5"], f["c_bear5"] = s(arr["cb"], 5), s(arr["cs"], 5)
+    f["i_bull5"], f["i_bear5"] = s(arr["ib"], 5), s(arr["is"], 5)
+    f["p_bull20"], f["p_bear20"] = s(arr["pb"], 20), s(arr["ps"], 20)
+    gap = (o / c.shift(1) - 1).where(lambda x: x.abs() >= 0.04, 0.0)
+    f["gap21"] = gap.rolling(21, min_periods=1).apply(lambda w: w[np.argmax(np.abs(w))], raw=True)
+    # 목표값(앞으로)
+    for k, hzn in (("ex5", 5), ("ex20", 20), ("ex60", 60)):
+        f[k] = (c.shift(-hzn) / c - 1) - m[f"spy_r{hzn}f"].reindex(df.index)
+    f["up20"] = (f.ex20 > 0).astype(float).where(f.ex20.notna())
+    fmin = l.shift(-1).rolling(20).min().shift(-19)
+    fmax = h.shift(-1).rolling(20).max().shift(-19)
+    f["bottom20"] = ((c - fmin <= 0.5 * atr) & (fmax - c >= 1.5 * atr)).astype(float).where(fmin.notna())
+    f["top20"] = ((fmax - c <= 0.5 * atr) & (c - fmin >= 1.5 * atr)).astype(float).where(fmax.notna())
+    f["close"] = c; f["atr"] = atr
+    return f
+
+
+def build(px_dir, uni, dates="sample", step=5, min_bars=60):
+    """uni: [{t, etf, ...}]. dates: 'sample'(step거래일마다) | 'last:N' | 날짜 목록."""
+    sp_tickers = [x["t"] for x in uni if x.get("sp500")]
+    m, secs = market_frame(px_dir, sp_tickers)
+    idx = m.index
+    if dates == "sample":
+        sel = idx[252::step]
+    elif isinstance(dates, str) and dates.startswith("last:"):
+        sel = idx[-int(dates.split(":")[1]):]
+    else:
+        sel = pd.DatetimeIndex(dates)
+    rows = []
+    for x in uni:
+        df = load_px(px_dir, x["t"])
+        if df is None or len(df) < min_bars: continue
+        try:
+            f = stock_features(df, m, secs.get(x.get("etf")))
+        except Exception as e:
+            print("특징 실패", x["t"], e); continue
+        f = f[f.index.isin(sel)]
+        if not len(f): continue
+        f.insert(0, "t", x["t"])
+        rows.append(f)
+    d = pd.concat(rows)
+    d.index.name = "date"
+    d = d.reset_index()
+    for k, base in (("rk_r12_1", "r12_1"), ("rk_r21", "r21"), ("rk_rs3", "rs3")):
+        d[k] = d.groupby("date")[base].rank(pct=True)
+    num = [c for c in d.columns if c not in ("t", "date")]
+    d[num] = d[num].astype("float32")
+    return d, m

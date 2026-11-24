@@ -1,0 +1,85 @@
+"""야후 차트 API에서 일봉(OHLCV, 수정주가)을 받아 시세 폴더에 CSV로 저장한다.
+파일이 있으면 마지막 날짜 이후만 받아 붙이고(증분), 없으면 2005년부터 전부 받는다.
+사용: python3 fetch.py <시세 폴더> [--full] [--only AAPL,MSFT]
+대상: db/universe.json 종목 + 시장 자료(SPY, 섹터 ETF 11개, VIX, 신용·금리·폭 비교용 ETF)
+"""
+import os, sys, json, time, urllib.request, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+UA = {"User-Agent": "Mozilla/5.0"}
+P0 = 1104537600  # 2005-01-01
+MARKET = ["SPY", "XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC",
+          "^VIX", "HYG", "IEF", "RSP", "IWM", "QQQ"]
+
+
+def fname(t):
+    return t.replace("^", "") + ".csv"
+
+
+def read_rows(path):
+    rows = {}
+    if os.path.exists(path):
+        for line in open(path).read().splitlines()[1:]:
+            ts = line.split(",", 1)[0]
+            rows[int(ts)] = line
+    return rows
+
+
+def get(t, out_dir, full=False):
+    path = os.path.join(out_dir, fname(t))
+    old = {} if full else read_rows(path)
+    p1 = P0 if not old else max(old) - 20 * 86400
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(t)}?period1={p1}&period2={int(time.time())}&interval=1d&events=split,div"
+    err = ""
+    for i in range(4):
+        try:
+            d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40))
+            r = d["chart"]["result"][0]; q = r["indicators"]["quote"][0]
+            adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose")
+            new = {}
+            for k, ts in enumerate(r.get("timestamp") or []):
+                vals = [q["open"][k], q["high"][k], q["low"][k], q["close"][k], adj[k] if adj else q["close"][k], q["volume"][k] or 0]
+                if any(v is None for v in vals[:5]): continue
+                day = int(ts) // 86400 * 86400  # 같은 날의 장중·종가 시각 차이를 없앰
+                new[day] = f"{day}," + ",".join(str(v) for v in vals)
+            if old and new:
+                # 분할·배당으로 과거 수정주가가 바뀌었으면 전부 다시 받는다
+                common = sorted(set(old) & set(new))
+                if common:
+                    a = float(old[common[0]].split(",")[5]); b = float(new[common[0]].split(",")[5])
+                    if a and abs(b / a - 1) > 0.002:
+                        return get(t, out_dir, full=True)
+            norm_old = {int(k) // 86400 * 86400: v.replace(str(k), str(int(k) // 86400 * 86400), 1) for k, v in old.items()}
+            norm_old.update(new)
+            if not norm_old: return t, "빈 자료"
+            with open(path, "w") as f:
+                f.write("ts,open,high,low,close,adjclose,volume\n")
+                for k in sorted(norm_old): f.write(norm_old[k] + "\n")
+            return t, "ok"
+        except Exception as e:
+            err = str(e)[:80]; time.sleep(2 + 3 * i)
+    return t, "실패 " + err
+
+
+def main(out_dir, full=False, only=None):
+    os.makedirs(out_dir, exist_ok=True)
+    if only:
+        tickers = only
+    else:
+        uni = json.load(open(os.path.join(HERE, "..", "db", "universe.json")))["list"]
+        tickers = MARKET + [x["t"] for x in uni]
+    with ThreadPoolExecutor(6) as ex:
+        res = list(ex.map(lambda t: get(t, out_dir, full), tickers))
+    fails = [r for r in res if r[1] != "ok"]
+    print("받음", len(res) - len(fails), "실패", len(fails), fails[:15])
+    return fails
+
+
+if __name__ == "__main__":
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    only = None
+    if "--only" in sys.argv:
+        only = sys.argv[sys.argv.index("--only") + 1].split(",")
+        a = [x for x in a if x != sys.argv[sys.argv.index("--only") + 1]]
+    main(a[0], full="--full" in sys.argv, only=only)

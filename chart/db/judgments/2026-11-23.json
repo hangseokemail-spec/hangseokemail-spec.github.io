@@ -1,0 +1,58 @@
+{
+"date": "2026-11-24",
+"basis_date": "2026-11-23",
+"market": {
+"state": "조정",
+"r12": 11.9,
+"r1": -5.0,
+"above200": false,
+"breadth200": 56.0,
+"vix": 26.6,
+"dist25": 9.0,
+"asof": "2026-11-23"
+},
+"rows": [
+{
+"t": "AAPL",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매수 2, 관망 1)",
+"verdict": "분할매수",
+"score": 0.667,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": true,
+"final": {
+"verdict": "분할매수",
+"confidence": 52,
+"levels": {
+"buy": [
+341.91,
+336.45
+],
+"stop": 321.16,
+"sell": [
+359.5,
+369.0
+]
+}
+}
+}
+]
+}
