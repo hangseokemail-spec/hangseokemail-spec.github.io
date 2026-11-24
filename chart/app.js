@@ -20,7 +20,7 @@
     return { p: q[0], chg: q[1], ts: q[2] };
   }
   async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } }
-  setInterval(async () => { await loadLive(); if (cur && !$('#hero').hidden) { renderTop(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
+  setInterval(async () => { await loadLive(); if (cur && !$('#tk-tabs').hidden) { renderTop(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
   let charts = [], main = null, bars = 0, cur = null;
 
   const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -87,6 +87,147 @@
   $('#co-open').addEventListener('click', coSyncOpen);
   const coBtn = (tk, cls = '') => `<button type="button" class="co-btn ${cls}" data-co="${esc(tk)}" title="${esc(tk)} 기업 세부 분석(미국 초거대 기업 TOP100)">기업 세부 분석</button>`;
 
+
+  /* ───────── 오늘의 TOP10 (기술 지표만, 매일 코드가 고른 후보 + 지금 가격으로 다시 거름) ───────── */
+  let T10 = null;
+  const T10_ART = (n) => (n === 0 ? 0 : n <= 3 ? 1 : n <= 7 ? 2 : 3);
+  const T10_SAY = [
+    ['오늘은 살 기업이 없네요.', '현금도 종목이에요. 조건이 맞는 종목이 생기면 여기 올라와요.'],
+    ['딱 {n}개만 눈에 띄네요.', '고르고 골랐어요. 정해 둔 가격까지만, 나눠서 담아요.'],
+    ['살 만한 게 {n}개 있네요.', '그래도 한 번에 다 사지 말고, 종목마다 나눠서.'],
+    ['오늘은 살 게 많네요!', '많을수록 더 골라 담아요. 한 종목에 너무 몰지 않기.'],
+  ];
+  function t10Pick(z) {   // 지금 가격(15~30분 지연)이 있으면 그것으로 가격 조건을 다시 본다
+    const lv = liveOf(z.t, z.asof), px = lv ? lv.p : z.close, b1 = z.buy[0];
+    const lim = b1 != null ? b1 + (T10.rule.atr_k || 1) * z.atr : null;
+    const ok = !(z.stop != null && px <= z.stop) && (z.now_buy || (lim != null && px <= lim));
+    return { ...z, px, live: !!lv, b1, lim, ok, gap: lim != null ? (px / lim - 1) * 100 : null };
+  }
+  async function renderTop10() {
+    const box = $('#b-top10');
+    try { T10 = await getJSON('data/top10.json'); } catch (e) { box.hidden = true; return; }
+    const all = T10.pool.map(t10Pick), picks = all.filter((z) => z.ok).slice(0, T10.rule.max || 10), n = picks.length;
+    const near = all.filter((z) => !z.ok && z.gap != null).sort((a, b) => a.gap - b.gap).slice(0, 3);
+    const tier = T10_ART(n), [msg, sub] = T10_SAY[tier];
+    const anyLive = all.some((z) => z.live);
+    const c = T10.counts || {};
+    const row = (z, i) => `<li class="t10-row">
+        <span class="t10-no">${i + 1}</span>
+        <a class="t10-tk" href="#${esc(z.t)}"><b>${esc(z.t)}</b><em>${esc(z.n)}</em></a>
+        <span class="t10-v ${VC(z.v)}">${esc(z.v)}</span>
+        <span class="t10-ph">${esc(z.p)}</span>
+        <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
+        <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
+        <span class="t10-btns">${sayoBtn(z.t)}${coBtn(z.t)}</span>
+      </li>`;
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span></div>
+      <div class="t10-hero t${tier}">
+        <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
+        <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${esc(sub)}</p>
+          ${n === 0 && near.length ? `<div class="t10-near"><span>가장 가까운 후보</span>${near.map((z) => `<a href="#${esc(z.t)}"><b>${esc(z.t)}</b> 매수 자리까지 ${sgn((z.lim / z.px - 1) * 100)}</a>`).join('')}</div>` : ''}
+        </div>
+      </div>
+      ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
+      <details class="t10-how"><summary>어떻게 골랐나</summary>
+        <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
+        <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요. 기업·시장까지 본 결론은 '사요? 마요?'에서 물어보세요.</p>
+      </details>`;
+    box.hidden = false;
+  }
+
+  /* ───────── 사요? 마요? (종목 화면 탭 + 모아 보기 #sayo) ───────── */
+  const TK = { tab: 'chart', pend: null, dirty: false };
+  let SY = null;   // 지금 종목의 사요? 마요? 기록(data/sayo/{티커}.json)
+  const SV = (v) => ({ 사요: 'sv-buy', 기다려요: 'sv-wait', 마요: 'sv-no' }[v] || '');
+  const sayoBtn = (tk) => `<button type="button" class="sayo-btn" data-sayo="${esc(tk)}">사요? 마요?</button>`;
+  async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함)
+    SY = null;
+    try { const ix = await getJSON('data/sayo/index.json'); if ((ix.list || []).some((x) => x.t === tk)) SY = await getJSON(`data/sayo/${encodeURIComponent(tk)}.json`); } catch (e) { SY = null; }
+  }
+  function applyTkTab() {
+    const sy = TK.tab === 'sayo';
+    ['#hero', '#chart-card', '#more'].forEach((q) => ($(q).hidden = sy));
+    $('#sayo-pane').hidden = !sy;
+    document.querySelectorAll('#tk-tabs [data-tk]').forEach((b) => { const on = b.dataset.tk === TK.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  }
+  function switchTk(t) {
+    TK.tab = t === 'sayo' ? 'sayo' : 'chart';
+    applyTkTab();
+    if (TK.tab === 'chart' && TK.dirty && cur) { TK.dirty = false; renderChart(cur); }   // 숨긴 채 그린 차트는 다시 그린다
+  }
+  function goSayo(tk) {
+    tk = normTk(tk);
+    if (cur && cur.ticker === tk && !$('#tk-tabs').hidden) { switchTk('sayo'); window.scrollTo(0, 0); return; }
+    TK.pend = 'sayo';
+    if (location.hash.slice(1) === tk) load(tk); else location.hash = tk;
+  }
+  function renderSayo(d) {
+    const pane = $('#sayo-pane'), tk = d.ticker, H = SY && SY.history && SY.history[0];
+    $('#tk-badge').className = 'tk-badge ' + (H ? SV(H.verdict) : '');
+    $('#tk-badge').textContent = H ? H.verdict : '';
+    if (!H) {
+      pane.innerHTML = `<div class="card sy-empty"><div class="sy-q">?</div><h3>아직 ${esc(tk)}의 사요? 마요? 판정이 없어요</h3>
+        <p>프로젝트 채팅(기술적 분석 앱)에서 <b>"${esc(tk)} 사요?"</b>라고 물어보시면, 기술 담당·기업 담당·시장 담당 셋이 따로 판단하고 자산관리사가 최종 결론을 내서 여기에 올려요.</p>
+        <p class="hint">보는 자료: 이 앱의 기술적 분석 · 미국 초거대 기업 TOP100의 기업 세부 분석 · 증시 풍향계와 현황판 · 석스 페이퍼 최근 호</p>
+        <div>${coBtn(tk)}</div></div>`;
+      return;
+    }
+    const now = d._now || d.price, P = H.plan || {};
+    const dist = (x) => (x == null ? '' : sgn((x / now - 1) * 100));
+    const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
+    const since = H.price ? (now / H.price - 1) * 100 : null;
+    const panel = (H.panel || []).map((o) => `<article class="sy-judge">
+        <div class="j-name">${esc(o.role)} <span class="sy-v sm ${SV(o.verdict)}">${esc(o.verdict)}</span>${confMeter(o.confidence)}</div>
+        <p class="sy-one">${esc(o.oneline || '')}</p>
+        <details class="more"><summary>근거·반대 근거 자세히</summary>
+          <div class="j-sub">근거</div><ol class="j-num">${li(o.points)}</ol>
+          ${(o.against || []).length ? `<div class="j-sub con">반대 근거</div><ol class="j-num">${li(o.against)}</ol>` : ''}
+          ${(o.flip || []).length ? `<div class="j-sub">판정이 바뀌는 조건</div><ol class="j-num">${li(o.flip)}</ol>` : ''}
+        </details></article>`).join('');
+    const hist = (SY.history || []).slice(1, 8).map((h) => `<li><span class="sy-v sm ${SV(h.verdict)}">${esc(h.verdict)}</span> ${esc(h.date)} · ${esc(h.headline || '')}</li>`).join('');
+    pane.innerHTML = `<div class="card sy-top ${SV(H.verdict)}">
+        <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
+          <span class="sy-meta">${esc(H.date)} 판정 · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
+        <p class="sy-headline">${esc(H.headline || '')}</p>
+        <p class="sy-sum">${esc(H.summary || '')}</p>
+        ${P.now ? `<div class="sy-now"><b>지금 할 일</b> · ${esc(P.now)}</div>` : ''}
+      </div>
+      <div class="sy-cols">
+        <div class="card"><h3>가격 계획${P.horizon ? ` <span class="hint">보는 기간 ${esc(P.horizon)}</span>` : ''}</h3>
+          <table class="plan">${(P.steps || []).map((r) => `<tr class="${/매수/.test(r.do) ? 'buy' : /손절/.test(r.do) ? 'stop' : /줄이|매도/.test(r.do) ? 'sell' : ''}"><td class="w">${esc(r.when || '')}</td><td class="a">${esc(r.do || '')}<div class="sh">${esc(r.size || '')}</div></td><td class="p">${r.price != null ? usd(r.price) : ''}</td><td class="d">${dist(r.price)}</td></tr>`).join('')}</table>
+          ${P.stop_note ? `<p class="size">${esc(P.stop_note)}</p>` : ''}</div>
+        <div class="card"><h3>왜 이렇게 봤나</h3><ol class="j-num">${li(H.why)}</ol></div>
+      </div>
+      <div class="sy-cols three">
+        <div class="card"><h3>무엇을 보고 살까</h3><ul class="sy-ul">${li(H.watch)}</ul></div>
+        <div class="card"><h3>가장 큰 위험</h3><ul class="sy-ul con">${li(H.risks)}</ul></div>
+        <div class="card"><h3>판정이 바뀌는 조건</h3><ul class="sy-ul">${li(H.flip)}</ul>${H.for_holders ? `<p class="size"><b>이미 가졌다면</b> · ${esc(H.for_holders)}</p>` : ''}</div>
+      </div>
+      <details class="card fold sy-panel"><summary><span>담당 셋의 의견</span><span class="hint">기술 담당 · 기업 담당 · 시장 담당 → 자산관리사(최종)</span></summary>
+        <div class="fold-body"><div class="judges">${panel}</div>
+          ${H.panel_note ? `<p class="lvnote"><b>자산관리사 정리</b> · ${esc(H.panel_note)}</p>` : ''}
+          ${(H.consulted || []).length ? `<p class="lvnote"><b>참고한 의견</b> · ${H.consulted.map(esc).join(' · ')}</p>` : ''}</div></details>
+      <p class="sy-basis hint">자료 기준: 차트 ${esc((H.basis || {}).chart || '–')} 종가 · 증시 풍향계 ${esc((H.basis || {}).wind || '–')} · 석스 페이퍼 ${esc(((H.basis || {}).paper || []).join(', ') || '–')} 호${(H.basis || {}).top100 ? ` · TOP100 보고서 ${esc((H.basis.top100.rv || ''))}` : ''} · 차트·기업·시장 자료로 본 참고 판단이며 투자 권유가 아닙니다.</p>
+      ${hist ? `<div class="card sy-hist"><h3>지난 판정</h3><ul>${hist}</ul></div>` : ''}
+      <div class="sy-foot">${coBtn(tk)} <span class="hint">다시 판정받으려면 프로젝트 채팅에서 "${esc(tk)} 사요?"</span></div>`;
+  }
+  async function showSayoPage() {
+    showBlocks(false); showMsg(''); $('#board').hidden = true;
+    const pg = $('#sayo-page'); pg.hidden = false; document.title = "사요? 마요? — Seok's Chart";
+    let ix = null; try { ix = await getJSON('data/sayo/index.json'); } catch (e) {}
+    const L = (ix && ix.list) || [];
+    const lv = (x) => { const q = LIVE && LIVE.q && LIVE.q[x.t]; return q ? q[0] : null; };
+    pg.innerHTML = `<div class="card sy-intro"><h2>사요? 마요?</h2>
+        <p>선생님만을 위한 자산관리 판단이에요. 기술 담당·기업 담당·시장 담당 셋이 이 앱의 기술적 분석, 미국 초거대 기업 TOP100의 기업 세부 분석, 증시 풍향계·현황판, 석스 페이퍼를 따로 보고 판단하면, 자산관리사가 <b>사요 · 기다려요 · 마요</b>로 최종 결론과 가격 계획을 냅니다.</p>
+        <p class="hint">새로 물어보려면 프로젝트 채팅(기술적 분석 앱)에서 "티커 사요?"라고 하세요. 판정은 요청할 때만 만들어요.</p></div>
+      ${L.length ? `<div class="sy-grid">${L.map((x) => { const p = lv(x), ch = p && x.price ? (p / x.price - 1) * 100 : null;
+        return `<button type="button" class="card sy-card ${SV(x.verdict)}" data-sayo="${esc(x.t)}">
+          <div class="sy-card-h"><b>${esc(x.t)}</b><em>${esc(x.n || '')}</em><span class="sy-v sm ${SV(x.verdict)}">${esc(x.verdict)}</span></div>
+          <p>${esc(x.headline || '')}</p>
+          <div class="hint">${esc(x.date)} 판정 · 그때 ${usd(x.price)}${ch != null ? ` → 지금 ${usd(p)} <b class="${ch >= 0 ? 'up' : 'dn'}">${sgn(ch)}</b>` : ''}</div></button>`; }).join('')}</div>`
+        : '<div class="card msg">아직 판정이 없어요. 프로젝트 채팅에서 "AAPL 사요?"처럼 물어보세요.</div>'}`;
+  }
+
   async function boot() {
     try { G = await getJSON('data/glossary.json'); } catch (e) {}
     try { FK = await getJSON('data/features_ko.json'); } catch (e) {}
@@ -100,17 +241,19 @@
   }
 
   function showMsg(html) { const m = $('#state-msg'); m.innerHTML = html; m.hidden = !html; }
-  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); }
+  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; $('#sayo-pane').hidden = true; if (on) applyTkTab(); }
 
   async function load(tk) {
+    if ((tk || '').trim() === 'sayo') { showSayoPage(); return; }   // 모아 보기 페이지(소문자 sayo만, 티커 주소 규칙은 그대로)
     tk = normTk(tk);
     if (!tk) { showBoard(); return; }
-    $('#board').hidden = true;
+    $('#board').hidden = true; $('#sayo-page').hidden = true;
+    TK.tab = TK.pend || 'chart'; TK.pend = null; TK.dirty = false;
     $('#q').value = tk;
     if (location.hash.slice(1) !== tk) history.replaceState(null, '', '#' + tk);
     showMsg(`<b>${esc(tk)}</b> 불러오는 중…`);
     try {
-      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk)]);
+      const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadSayo(tk)]);
       showMsg(''); cur = d; render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
     } catch (e) {
       showBlocks(false);
@@ -149,6 +292,9 @@
     renderInd(d);
     renderPatterns(d);
     renderMetrics(d);
+    renderSayo(d);
+    if (TK.tab === 'sayo') TK.dirty = true;
+    applyTkTab();
   }
 
   function renderTop(d) {
@@ -535,7 +681,7 @@
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
-    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
+    showBlocks(false); showMsg(''); $('#board').hidden = false; $('#sayo-page').hidden = true; document.title = "Seok's Chart · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     const mk = IX.market || {};
@@ -546,6 +692,7 @@
         <span><em>12개월</em>${sgn(mk.r12)}</span><span><em>1개월</em>${sgn(mk.r1)}</span><span><em>200일선</em>${mk.above200 ? '위' : '아래'}</span>
         <span><em>시장 폭</em>${num(mk.breadth200, 0)}%</span><span><em>VIX</em>${num(mk.vix, 1)}</span><span><em>분산일(25일)</em>${num(mk.dist25, 0)}일</span></div></div>
       <p class="mk-say">${mkSay(mk)}</p>`;
+    renderTop10();
     const spyL = liveOf('SPY', IX.asof);
     $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(15~30분 지연) · 판정은 ${esc(IX.asof)} 종가 · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
@@ -654,6 +801,8 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
+    const sb = e.target.closest('[data-sayo]'); if (sb) { e.preventDefault(); goSayo(sb.dataset.sayo); return; }
+    const tkb = e.target.closest('#tk-tabs [data-tk]'); if (tkb) { switchTk(tkb.dataset.tk); return; }
     const cb = e.target.closest('[data-co]'); if (cb) { e.preventDefault(); coOpen(cb.dataset.co, cb); return; }
     if (e.target.id === 'co-ov' || e.target.closest('#co-x')) { coClose(); return; }
     const b = e.target.closest('[data-g]');

@@ -442,6 +442,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
     if len(index) > 20:
         json.dump(ix, open(ip, "w"), ensure_ascii=False, separators=(",", ":"))
+        try:  # 오늘의 TOP10(기술 지표만, 코드로) → data/top10.json
+            import top10
+            print("오늘의 TOP10(종가 기준):", top10.build()["picks_close"])
+        except Exception as e:
+            print("TOP10 실패", repr(e))
         if log:
             os.makedirs(os.path.join(ROOT, "db", "log"), exist_ok=True)
             lp = os.path.join(ROOT, "db", "log", f"{last_day.date()}.json")
