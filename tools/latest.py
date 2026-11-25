@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """가판대 요약 도우미: 각 프로그램의 '지금 최신 호'와 그 호 키를 hub.js와 같은 방식으로 계산하고,
-summaries.json에 요약이 있는지 알려 준다.  사용: python3 tools/latest.py  (저장소 맨 위에서)"""
+summaries.json에 요약이 있는지 알려 준다.  사용: python3 tools/latest.py  (저장소 맨 위에서)
+여러 호를 카드로 보이는 프로그램(source.stack, 예: 질문 최근 8호)은 카드에 보이는 호마다 한 줄씩 낸다."""
 import json, re, sys, urllib.request
 from datetime import datetime, timezone
 
@@ -35,9 +36,16 @@ def latest(p):
             lst = [e for e in lst if not e.get(s['publishAt']) or datetime.fromisoformat(e[s['publishAt']]) <= now]
         lst = [e for e in lst if e and e.get(dk)]
         if not lst: return None
-        lst.sort(key=lambda e: (str(e[dk]), float(e.get('no') or 0)), reverse=True)
-        e = lst[0]; date = str(e[dk])[:10]; label = fill(s.get('label'), e) or ''
-        return {'key': f'{date}|{label}', 'date': date, 'label': label, 'entry': e}
+        if s.get('stackBy') == 'no':  # hub.js와 같게: 여러 호는 번호 큰 순
+            lst.sort(key=lambda e: (float(e.get('no') or 0), str(e[dk])), reverse=True)
+        else:
+            lst.sort(key=lambda e: (str(e[dk]), float(e.get('no') or 0)), reverse=True)
+        n = min(8, max(1, int(s.get('stack') or 1)))
+        out = []
+        for e in lst[:n]:
+            date = str(e[dk])[:10]; label = fill(s.get('label'), e) or ''
+            out.append({'key': f'{date}|{label}', 'date': date, 'label': label, 'entry': e})
+        return out if n > 1 else out[0]
     if t == 'seoks-wind':
         w = get(s['wind']); vals = w['w']; i = len(vals) - 1
         while i >= 0 and vals[i] is None: i -= 1
@@ -58,13 +66,14 @@ def main():
         try: L = latest(p)
         except Exception as ex: out.append({'id': p['id'], 'error': str(ex)}); continue
         if not L: continue
-        e = L['entry']
-        out.append({
-            'id': p['id'], 'name': p['name'], 'key': L['key'], 'label': L['label'],
-            'has_summary': bool((sums.get(p['id']) or {}).get(L['key'])),
-            'read': fill(p.get('read', ''), e),
-            'tone': p.get('summaryTone', '한다체'),
-        })
+        for one in (L if isinstance(L, list) else [L]):
+            e = one['entry']
+            out.append({
+                'id': p['id'], 'name': p['name'], 'key': one['key'], 'label': one['label'],
+                'has_summary': bool((sums.get(p['id']) or {}).get(one['key'])),
+                'read': fill(p.get('read', ''), e),
+                'tone': p.get('summaryTone', '한다체'),
+            })
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
 if __name__ == '__main__':

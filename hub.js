@@ -20,10 +20,18 @@
     const v = get(ctx, k);
     return v == null ? '' : n ? String(v).padStart(+n, '0') : v;
   });
-  const getJSON = async (u) => {
-    const r = await fetch(abs(u), { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status + ' ' + u);
-    return r.json();
+  // 한 번 다시 읽는 동안(refresh) 같은 주소는 한 번만 받는다 — 여러 호를 카드로 보이는 프로그램이 같은 목록을 함께 쓴다.
+  let memo = null;
+  const getJSON = (u) => {
+    const url = abs(u);
+    if (memo && memo.has(url)) return memo.get(url);
+    const pr = (async () => {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(r.status + ' ' + u);
+      return r.json();
+    })();
+    if (memo) memo.set(url, pr);
+    return pr;
   };
   const $ = (s, el = document) => el.querySelector(s);
   // 여러 후보 중 처음으로 값이 있는 것
@@ -114,9 +122,12 @@
       if (!Array.isArray(list)) list = [];
       const now = Date.now(), dk = s.dateKey || 'date';
       if (s.publishAt) list = list.filter((e) => !e[s.publishAt] || Date.parse(e[s.publishAt]) <= now);
-      list = list.filter((e) => e && e[dk]).sort((a, b) => String(b[dk]).localeCompare(String(a[dk])) || (+b.no || 0) - (+a.no || 0));
-      const e = list[0];
-      if (!e) return { key: null, empty: true, count: 0 };
+      const byNo = s.stackBy === 'no'; // 여러 호를 늘어놓을 때는 번호 큰 순(개정판 날짜가 바뀌어도 순서가 그대로)
+      list = list.filter((e) => e && e[dk]).sort((a, b) => byNo
+        ? (+b.no || 0) - (+a.no || 0) || String(b[dk]).localeCompare(String(a[dk]))
+        : String(b[dk]).localeCompare(String(a[dk])) || (+b.no || 0) - (+a.no || 0));
+      const e = list[s.pick || 0];
+      if (!e) return s.pick ? { key: null, absent: true } : { key: null, empty: true, count: 0 };
       const ctx = { ...e };
       // 예: "lookup": {"cat": {"list": "categories", "key": "id", "field": "category"}} → {cat.name}
       Object.entries(s.lookup || {}).forEach(([name, L]) => {
@@ -572,6 +583,41 @@
     </svg>`;
   };
 
+  // 단골 책방 표지: 호두나무 책장 네 단, 칸마다(웹소설·웹툰·무협·판타지·만화·경제·심리·생물) 책 다섯 권. 작품 이름은 쓰지 않는다(비공개 서가).
+  const dangolSVG = (c) => {
+    let s = 2626;
+    const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const COL = ['#c2410c', '#1d4ed8', '#15803d', '#b91c1c', '#7c3aed', '#0f766e', '#a16207', '#be185d', '#334155', '#ea580c', '#0e7490', '#4d7c0f'];
+    const shelves = c.shelves || ['웹소설', '웹툰', '무협', '판타지', '만화', '경제', '심리', '생물'];
+    let books = '', labels = '';
+    for (let r = 0; r < 4; r++) {
+      const top = 122 + r * 66, bottom = top + 50;
+      [[36, 146], [154, 264]].forEach(([x0, x1], h) => {
+        let x = x0 + 4;
+        for (let b = 0; b < 5; b++) {
+          const w = 15 + Math.round(R() * 5), ht = 34 + Math.round(R() * 14), col = COL[Math.floor(R() * COL.length)];
+          const lean = b === 4 && R() > 0.5 ? ` transform="rotate(-7 ${x + w} ${bottom})"` : '';
+          books += `<g${lean}><rect x="${x}" y="${bottom - ht}" width="${w}" height="${ht}" rx="2" fill="${col}"/><rect x="${x + 2}" y="${bottom - ht + 5}" width="${w - 4}" height="2.4" fill="#fff" opacity=".55"/><rect x="${x + 2}" y="${bottom - 9}" width="${w - 4}" height="1.6" fill="#fff" opacity=".35"/></g>`;
+          x += w + 2;
+        }
+        const name = shelves[r * 2 + h];
+        if (name) labels += `<text x="${(x0 + x1) / 2}" y="${top + 64}" fill="#f3e3cf" fill-opacity=".8" font-size="8.6" font-weight="600" text-anchor="middle">${esc(name)}</text>`;
+      });
+    }
+    const boards = [0, 1, 2, 3].map((r) => `<rect x="30" y="${172 + r * 66}" width="240" height="6" fill="#b07f55"/>`).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '단골 책방')} 표지">
+      <rect width="300" height="400" fill="#f5f5f7"/>
+      <text x="24" y="36" fill="#86868b" font-size="11.5" font-weight="700" letter-spacing="1">${esc(c.kicker || '')}</text>
+      <text x="22" y="76" fill="#1d1d1f" font-size="36" font-weight="800" letter-spacing="-1.2">${esc(c.title || '단골 책방')}</text>
+      <g fill="none" stroke="#1d1d1f" stroke-width="3" stroke-linecap="round"><circle cx="236" cy="62" r="8"/><path d="M244 62H272M264 62V70M270 62V68"/></g>
+      <text x="24" y="102" fill="#6e6e73" font-size="12.5">${esc(c.sub || '')}</text>
+      <rect x="22" y="114" width="256" height="276" rx="8" fill="#7a5134"/>
+      <rect x="30" y="120" width="240" height="264" fill="#2e2019"/>
+      <rect x="148" y="120" width="4" height="264" fill="#7a5134"/>
+      ${books}${boards}${labels}
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -611,6 +657,9 @@
     } else if (st === 'bioinfo') {
       el.className = 'cv cv-wind';
       el.innerHTML = bioinfoSVG(c);
+    } else if (st === 'dangol') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = dangolSVG(c);
     } else if (st === 'type') {
       el.className = 'cv cv-type';
       el.innerHTML = `<div class="ty-mast">${esc(c.mast || p.name)}</div><div class="ty-q" aria-hidden="true">?</div>
@@ -658,9 +707,20 @@
   const seenSave = (o) => { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (err) { /* 저장 못 하는 브라우저면 표시만 생략 */ } };
   function markSeen(ids) {
     const o = seenAll(), now = Date.now();
-    ids.forEach((id) => { const it = state.items[id]; o[id] = { key: it ? it.key : null, at: now }; });
+    ids.forEach((id) => {
+      const it = state.items[id], p = state.cfg && state.cfg.projects.find((x) => x.id === id);
+      o[id] = { key: it ? it.key : null, at: now };
+      if (p && p.sid && it && it.key) o[p.sid + '@' + it.key] = { key: it.key, at: now }; // 여러 호 카드: 호마다 기억해 자리가 밀려도 그대로
+    });
     seenSave(o);
   }
+  // 이 카드의 호를 본 적이 있나. 보통 카드는 id 하나로, 여러 호 카드는 첫 장 기록·호마다 기록까지 본다.
+  const seenOf = (p, it, seen) => {
+    const s = seen[p.id];
+    if (!p.sid || !it.key || (s && s.key === it.key)) return s;
+    const b = seen[p.sid];
+    return b && b.key === it.key ? b : seen[p.sid + '@' + it.key] || null;
+  };
 
   /* ---------- 상태 ---------- */
   const pubTime = (p, it) => it.publishedAt || (it.date ? at(it.date, (p.schedule && p.schedule.time) || '00:00') : null);
@@ -702,6 +762,8 @@
     a.href = abs(p.url);
     a.id = 'p-' + p.id;
     a.dataset.id = p.id;
+    a.dataset.sid = p.sid || p.id;
+    if (p.extra) { a.dataset.extra = '1'; a.dataset.absent = '1'; } // 둘째 호부터는 읽어서 호가 있을 때만 보인다
     a.style.setProperty('--ac', p.accent || '#86868b');
     a.innerHTML = `<div class="cvwrap"><div class="cv cv-loading"></div><i class="ud" aria-hidden="true"></i></div>
       <div class="meta">
@@ -723,6 +785,8 @@
     const a = document.getElementById('p-' + p.id);
     if (!a) return;
     state.items[p.id] = it;
+    a.dataset.absent = it.absent ? '1' : '';
+    if (it.absent) return;
     if (it.link) a.href = it.link;
     $('.cv', a).replaceWith(buildCover(p, it));
     const dateText = it.dateText != null ? it.dateText : it.date ? fmtDay(it.date) : '';
@@ -731,10 +795,10 @@
     hl.textContent = it.title || '';
     hl.hidden = !it.title;
     hl.classList.toggle('dup', coverShowsTitle(p)); // 표지에 이미 제목이 있으면 큰 화면에선 숨김
-    const curated = ((state.summaries || {})[p.id] || {})[it.key];
+    const curated = ((state.summaries || {})[p.sid || p.id] || {})[it.key];
     sm.textContent = curated || it.summary || ((it.empty || !it.title) ? p.desc || '' : '');
     sm.hidden = !sm.textContent;
-    const s = statusOf(p, it, now);
+    const s = p.extra ? { cls: 'idle', text: fill(p.source.stackStatus, it) || '지난 호' } : statusOf(p, it, now);
     $('.st', a).className = 'st ' + s.cls;
     $('.st span', a).textContent = s.text;
     a.dataset.fresh = isFresh(p, it, now) ? '1' : '';
@@ -743,6 +807,7 @@
   function failCard(p, err) {
     const a = document.getElementById('p-' + p.id);
     if (!a) return;
+    if (p.extra) { state.items[p.id] = { key: null, absent: true }; a.dataset.absent = '1'; return; } // 목록을 못 읽으면 첫 장만 알린다
     state.items[p.id] = { key: null, failed: true };
     $('.cv', a).replaceWith(buildCover({ ...p, cover: { style: 'plain' } }, { title: p.desc }));
     $('.hl', a).hidden = true;
@@ -759,17 +824,19 @@
     let unread = 0, first = null;
     visible().forEach((p) => {
       const a = document.getElementById('p-' + p.id), it = state.items[p.id];
-      if (!a || !it) return;
-      const s = seen[p.id];
+      if (!a || !it || it.absent) return;
+      const s = seenOf(p, it, seen);
       const eb = $('.eb', a);
       let cls = '', text = '';
       if (it.failed) { cls = ''; text = ''; }
       else if (!it.key) { if (s) { cls = 'seen'; text = `마지막으로 연 날 · ${relDay(s.at, now)}`; } }
       else if (s && s.key === it.key) { cls = 'seen'; text = `봤어요 · ${relDay(s.at, now)}`; }
-      else { cls = 'new'; text = a.dataset.fresh ? '새로 나왔어요' : '아직 안 봤어요'; unread++; first = first || a; }
+      else { cls = 'new'; text = a.dataset.fresh ? '새로 나왔어요' : '아직 안 봤어요'; }
+      const counts = cls === 'new' && (!p.extra || !!a.dataset.fresh); // 지난 호는 새로 나온 것일 때만 셈
+      if (counts) { unread++; first = first || a; }
       eb.className = 'eb ' + cls;
       eb.textContent = text;
-      a.classList.toggle('unread', cls === 'new');
+      a.classList.toggle('unread', counts);
     });
     const pill = $('#unread');
     pill.hidden = !unread;
@@ -816,10 +883,19 @@
     const max = Math.max(0, ...cards.map((c) => c.getBoundingClientRect().height));
     if (max > 0) cards.forEach((c) => { c.style.minHeight = Math.ceil(max) + 'px'; });
   }
+  // 넓은 화면에서 한 탭에 카드가 6장 이상이면(질문 여러 호 등) 세로 카드로는 두 줄이 한 화면을 넘으니,
+  // 가로 카드(표지 왼쪽)를 3열(6장까지)·4열로 놓는다(.many). '전체' 탭은 원래 모양 그대로.
+  const HCARD = window.matchMedia ? matchMedia('(max-width:1024px) and (orientation:portrait), (max-width:1024px) and (max-height:540px), (orientation:landscape) and (max-height:540px)') : { matches: false };
   function equalize() {
     const board = $('#main');
     const cards = [...document.querySelectorAll('.card')].filter((c) => !c.hidden);
-    if (board) board.classList.remove('tight');
+    if (board) {
+      const many = !HCARD.matches && !LIST_MODE.matches && state.tab !== 'all' && cards.length > 5;
+      board.classList.toggle('many', many);
+      board.classList.toggle('many6', cards.length > 5); // 2열 가로 카드(태블릿 세로)에서도 6장 넘으면 좁힐 때 표지 칸을 더 줄인다
+      board.style.setProperty('--mc', cards.length > 6 ? 4 : 3);
+      board.classList.remove('tight');
+    }
     sizeCards(cards);
     if (!board || !cards.length || LIST_MODE.matches || fitsScreen()) return;
     board.classList.add('tight');
@@ -886,10 +962,13 @@
     state.tab = id;
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
     let shown = 0;
+    const ord = ((state.tabs || []).find((t) => t.id === id) || {}).order;
     document.querySelectorAll('#grid .card').forEach((c) => {
-      // 데이터를 읽기 전에는 '새로 나온 것'을 가릴 수 없으니 모두 보여 준다.
-      const on = id === 'all' || (id === 'new' ? (!state.ready || c.classList.contains('unread')) : c.dataset.tab === id);
+      // 데이터를 읽기 전에는 '새로 나온 것'을 가릴 수 없으니 모두 보여 준다. '전체' 탭은 프로그램마다 한 장(여러 호 카드는 첫 장만).
+      const on = c.dataset.absent !== '1' && (id === 'all' ? !c.dataset.extra : id === 'new' ? (!state.ready || c.classList.contains('unread')) : c.dataset.tab === id);
       c.hidden = !on;
+      // 탭에 순서(order: 프로그램 id 목록)가 있으면 그 순서로. 같은 프로그램의 여러 호는 붙어 있다.
+      if (Array.isArray(ord)) { const i = ord.indexOf(c.dataset.sid); c.style.order = i < 0 ? 99 : i; } else c.style.order = '';
       if (on) shown++;
     });
     const empty = $('#empty');
@@ -916,6 +995,7 @@
   async function refresh() {
     const now = Date.now();
     state.last = now;
+    memo = new Map();
     state.summaries = await getJSON('summaries.json').catch(() => state.summaries || {});
     await Promise.all(visible().map(async (p) => {
       const ad = ADAPTERS[(p.source && p.source.type) || 'static'];
@@ -924,6 +1004,7 @@
         fillCard(p, await ad(p.source || {}), now);
       } catch (err) { failCard(p, err); }
     }));
+    memo = null;
     $('#checked').textContent = `마지막 확인 ${hm(now)}`;
     paintRead();
     if (state.ready) showTab(state.tab); else equalize();
@@ -938,6 +1019,12 @@
       return;
     }
     const cfg = state.cfg;
+    // 여러 호를 카드로 보이는 프로그램(source.stack: 최대 8): 최근 호부터 카드를 늘린다. 첫 장은 원래 id, 나머지는 id--2, id--3…
+    cfg.projects = cfg.projects.flatMap((p) => {
+      const n = Math.min(8, Math.max(1, Math.floor(+(p.source && p.source.stack) || 1)));
+      if (n < 2) return [p];
+      return Array.from({ length: n }, (_, k) => ({ ...p, id: k ? `${p.id}--${k + 1}` : p.id, sid: p.id, extra: k > 0, source: { ...p.source, pick: k } }));
+    });
     $('#eyebrow').textContent = `${m}월 ${d}일 ${WD[wdOf(k)]}요일 · ${greet(now)}${cfg.owner ? ', ' + cfg.owner : ''}`;
     if (cfg.title) { $('#brand').textContent = cfg.title; document.title = cfg.title; }
     if (cfg.headline) $('#headline').textContent = cfg.headline;

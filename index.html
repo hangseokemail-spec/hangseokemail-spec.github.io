@@ -139,6 +139,17 @@ button{font:inherit}
 .board.tight .gap{flex-basis:8px}
 .board.tight .st{padding-top:8px}
 
+/* 카드가 6장 넘는 탭(넓은 화면, hub.js가 .many와 --mc를 붙임): 가로 카드(표지 왼쪽)를 3열·4열로 놓아 두 줄에 담는다 */
+.board.many .grid{grid-template-columns:repeat(var(--mc,3),minmax(0,1fr));gap:18px;max-width:1240px;margin-left:auto;margin-right:auto}
+.board.many .card{display:grid;grid-template-columns:34% minmax(0,1fr);gap:16px;padding:16px;border-radius:22px;align-items:stretch}
+.board.many .card:hover .cv{transform:none}
+.board.many .meta{padding:2px 0 0}
+.board.many .hl.dup{display:block}
+.board.many .name{font-size:19px}
+.board.many.tight .grid{gap:12px}
+.board.many.tight .card{grid-template-columns:24% minmax(0,1fr);gap:12px;padding:12px 14px 12px 12px}
+.board.many.tight .meta{padding-top:0}
+
 /* 불러오는 중 */
 .cv-loading{background:linear-gradient(100deg,#ececf0 30%,#f7f7f9 50%,#ececf0 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
@@ -215,6 +226,7 @@ footer a{color:#424245}
   /* 태블릿 세로에서 카드 5장(3줄)이 한 화면에 들어가게: 표지 칸을 조금 줄여 글 칸을 넓히고 여백을 좁힌다 */
   .board.tight .grid{gap:12px}
   .board.tight .card{grid-template-columns:33% minmax(0,1fr);gap:14px;padding:12px 14px 12px 12px}
+  .board.tight.many6 .card{grid-template-columns:27% minmax(0,1fr);gap:12px} /* 6장(3줄 넘게 긴 글)일 때는 표지 칸을 더 줄인다 */
   .board.tight .meta{padding-top:0}
 }
 /* 낮은 노트북 화면(1366×768 등): 탭 막대와 카드 사이 여백을 줄인다 */
