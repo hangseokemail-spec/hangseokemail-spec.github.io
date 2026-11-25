@@ -1,7 +1,127 @@
 {
- "updated": "2026-11-26 07:34 KST",
+ "updated": "2026-11-26 07:47 KST",
  "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
  "list": {
+  "AVGO": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:32 KST",
+   "close": 300.86,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "TSLA": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:32 KST",
+   "close": 380.14,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "META": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:32 KST",
+   "close": 609.89,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "SPCX": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 127.44,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "TSM": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 342.34,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "AMZN": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 244.43,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "GOOGL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 273.1,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "MSFT": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 489.93,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "NVDA": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 149.3,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
+  "AAPL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-26",
+   "made": "2026-11-26 07:31 KST",
+   "close": 355.58,
+   "close_date": "2026-11-25",
+   "since": null,
+   "priority": 0
+  },
   "CRWD": {
    "level": null,
    "reasons": [],
@@ -12,20 +132,6 @@
    "close": 209.3,
    "close_date": "2026-11-25",
    "since": null,
-   "priority": 0
-  },
-  "AAPL": {
-   "level": "하나",
-   "reasons": [
-    "다각도 모델 10단계 7 → 1"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-25",
-   "made": "2026-11-25 06:23 KST",
-   "close": 355.58,
-   "close_date": "2026-11-25",
-   "since": "2026-11-26",
    "priority": 0
   }
  }
