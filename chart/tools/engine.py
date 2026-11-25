@@ -6,6 +6,7 @@
 import os, sys, json, math, datetime as dt, numpy as np, pandas as pd, talib
 import features as F
 import model as M
+import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
 from signals import load_csv, detect
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -313,7 +314,7 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
         "ticker": tk, "name": x.get("name", tk), "sector": x.get("sector_ko"), "sector_etf": x.get("etf"),
         "top100": bool(x.get("top100")), "rank": x.get("rank"), "mcap": x.get("mcap"), "short_history": n < 260,
         "asof": str(df.index[-1].date()), "price": r(price), "chg1d": r((price / prev - 1) * 100),
-        "market": mkt, "sector_state": ({"state": state4(sec["r12"], sec["r1"]), "r6": r(sec["r6"] * 100, 1), "r1": r(sec["r1"] * 100, 1), "above200": sec["above200"]} if sec else None),
+        "market": {k: v for k, v in (mkt or {}).items() if k != "turn"}, "sector_state": ({"state": state4(sec["r12"], sec["r1"]), "r6": r(sec["r6"] * 100, 1), "r1": r(sec["r1"] * 100, 1), "above200": sec["above200"]} if sec else None),
         "stock_state": {"state": st, "r12": r(r12 * 100 if r12 is not None else None, 1), "r1": r(r1 * 100 if r1 is not None else None, 1)},
         "phase": phase, "phase_note": phase_note,
         "trend": {"ma20": r(ma20.iloc[-1]), "ma50": r(ma50.iloc[-1]), "ma200": r(ma200.iloc[-1]), "dist200": r(frow.get("d200", np.nan) * 100, 1),
@@ -330,6 +331,12 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
         "ai": None,
     }
     out["view"] = make_view_model(out, mdl, lv, price, a)
+    # 미너비니 SEPA 점검(하나의 스타일 — 판정자·사요 담당이 참고, 표본 밖 성적은 db/sepa_validation.json)
+    rs_ = frow.get("rs_rating", np.nan)
+    try:
+        out["sepa"] = MV.sepa_now(df, rs_rating=None if pd.isna(rs_) else float(rs_), mkt=(mkt or {}).get("turn"))
+    except Exception as e:
+        out["sepa"] = {"ok": False, "why": f"계산 실패: {e!r}"}
     return out
 
 
@@ -389,6 +396,21 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         rows.sort(key=lambda z: -abs(z[2]))
         return rows[:40]
     mkt = market_state(m, px_dir)
+    # 시장 꼭지·바닥 점검(미너비니·오닐) — 주도주 = 시총 상위 100 중 RS 등급 90 이상(없으면 상위 10)
+    try:
+        top_i, bot_i = MV.market_scores(m)
+        tops = {x["t"] for x in uni if x.get("top100")}
+        lead = today[today.index.isin(tops)].sort_values("rs_rating", ascending=False)
+        L = lead[lead.rs_rating >= 90]
+        if len(L) < 5: L = today[today.index.isin([x["t"] for x in sorted([u for u in uni if u.get("top100")], key=lambda u: u.get("rank") or 999)[:10]])]
+        leaders = [{"t": t_, "rs": r(row.rs_rating, 0), "below50": bool(row.d50 < 0)} for t_, row in L.head(15).iterrows()]
+        mkt["turn"] = MV.market_now(m, top_i, bot_i, leaders)
+        if len(today) > 300:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
+            json.dump({"asof": str(last_day.date()), "rs_q": [r(z, 5) for z in np.nanquantile(today.rs_raw, np.linspace(0, 1, 201))],
+                       "lead50": r(m.lead50.iloc[-1], 4), "lead_bo": r(m.lead_bo.iloc[-1], 4), "near_hi_share": r(m.near_hi_share.iloc[-1], 4), "turn": mkt["turn"]},
+                      open(os.path.join(ROOT, "data", "market_turn.json"), "w"), ensure_ascii=False, indent=1)
+    except Exception as e:
+        print("시장 꼭지·바닥 계산 실패", repr(e))
     secs = {}
     for e in ["XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"]:
         df = F.load_px(px_dir, e)
@@ -427,7 +449,8 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         index.append({"t": tk, "n": res["name"], "s": res["sector"], "v": vw["verdict"], "src": vw["src"], "p": res["phase"],
                       "c": res["chg1d"], "r1": res["stock_state"]["r1"], "d2": res["trend"]["dist200"], "pr": res["price"],
                       "pct": res["model"].get("pct"), "sig": recent_sig, "mv": res["model"]["verdict"],
-                      "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"]})
+                      "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"],
+                      **({"rs": res["sepa"].get("rs_rating"), "tt": res["sepa"]["tt_pass"], "st": res["sepa"]["stage"], "sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
         snap.append({"t": tk, "close": res["price"], "verdict": res["model"]["verdict"], "view": vw["verdict"], "src": vw["src"],
                      "p_up": res["model"]["p_up"], "p_bottom": res["model"]["p_bottom"], "p_top": res["model"]["p_top"],
                      "dec": res["model"]["dec_up"], "phase": res["phase"], "atr": res["trend"]["atr14"],
@@ -476,6 +499,12 @@ def build_subset(px_dir, uni, sel):
     d = pd.concat(rows); d.index.name = "date"; d = d.reset_index()
     # 순위 특징은 전 종목 기준이어야 하므로 직전 index.json 계산값이 없으면 0.5로 둔다
     for k in ("rk_r12_1", "rk_r21", "rk_rs3"): d[k] = 0.5
+    # RS 등급·시장 꼭지/바닥은 마지막 전 종목 계산(data/market_turn.json)의 분포·주도주 비율로
+    try:
+        store = json.load(open(os.path.join(ROOT, "data", "market_turn.json")))
+    except Exception:
+        store = {}
+    MV.subset_fill(d, m, store)
     num = [c for c in d.columns if c not in ("t", "date")]
     d[num] = d[num].astype("float32")
     return d, m

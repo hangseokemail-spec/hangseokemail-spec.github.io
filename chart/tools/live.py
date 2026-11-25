@@ -17,7 +17,8 @@ def quote(t):
             m = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20))["chart"]["result"][0]["meta"]
             p, prev, ts = m.get("regularMarketPrice"), m.get("chartPreviousClose") or m.get("previousClose"), m.get("regularMarketTime")
             if p is None or ts is None: return t, None
-            return t, [round(float(p), 2), round((p / prev - 1) * 100, 2) if prev else None, int(ts)]
+            # [지금 가격, 등락%, 시각(유닉스), 오늘 거래량(지금까지) — 화면이 피벗 돌파 거래량을 가늠할 때 씀]
+            return t, [round(float(p), 2), round((p / prev - 1) * 100, 2) if prev else None, int(ts), int(m.get("regularMarketVolume") or 0)]
         except Exception:
             time.sleep(1 + i)
     return t, None

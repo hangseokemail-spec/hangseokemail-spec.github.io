@@ -41,6 +41,8 @@ def packet(tk):
         "levels": {k: d["levels"][k] for k in ("buy", "stop", "sell", "trail", "recheck")} | {
             "supports": [s["price"] for s in d["levels"]["supports"]], "resistances": [s["price"] for s in d["levels"]["resistances"]]},
         "last15": bars, "prev_ai": last_ai(tk),
+        "sepa": ({k: d["sepa"].get(k) for k in ("verdict", "stage", "stage_note", "tt_pass", "tt_missing", "rs_rating", "vcp", "sell_signals", "plan", "market_exposure")}
+                 if (d.get("sepa") or {}).get("ok") else (d.get("sepa") or {}).get("why")),
     }
 
 

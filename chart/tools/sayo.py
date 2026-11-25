@@ -178,11 +178,39 @@ def tech_part(tk):
         "보조지표": [f"{x['name']} {x['value']} ({x['state']})" for x in d.get("indicators", [])],
         "최근 패턴(검증된 것)": [f"{p_['date']} {p_['name']} ({p_.get('effect')})" for p_ in d.get("patterns", []) if p_.get("valid")],
         "시장·섹터·종목 상태": {"시장": d.get("market"), "섹터": d.get("sector_state"), "종목": d.get("stock_state")},
+        "미너비니 SEPA(코드, 하나의 스타일)": sepa_brief(d.get("sepa")),
         "판정자 A·B·C·D(주간)": {"날짜": ai.get("date"), "최종": ai.get("final"), "의견": [{"판정자": j.get("judge"), "판정": j.get("verdict"), "확신도": j.get("confidence"),
                                                                             "요약": cut(j.get("summary") or j.get("headline") or "", 300)} for j in ai.get("judges", [])],
                               "의견 종합": cut((ai.get("d") or {}).get("review") or "", 500)} if ai else None,
         "매매 콜 기록": h,
     }
+
+
+def sepa_brief(S):
+    """data/t의 sepa(코드 계산)를 묶음용으로 줄인다. 20년 검증(db/sepa_validation.json): 대형주에서 단독 우위는 없고 모델 특징으로만 채택."""
+    if not S: return "없음(다음 매일 갱신부터 생김)"
+    if not S.get("ok"): return S.get("why")
+    V, P = S.get("vcp") or {}, S.get("plan") or {}
+    return {"결론(지침 기준)": S.get("verdict"), "스테이지": f"{S.get('stage')}단계 — {S.get('stage_note')}", "트렌드 템플릿": f"{S.get('tt_pass')}/8",
+            "모자란 조건": S.get("tt_missing"), "RS 등급": S.get("rs_rating"),
+            "VCP": {"수축 횟수": V.get("T"), "폭%": V.get("depths"), "차례로 줄어듦": V.get("decreasing"), "베이스 주": V.get("base_weeks"), "피벗": V.get("pivot"),
+                    "피벗까지%": V.get("dist_pct"), "거래량 마름(10/50일)": V.get("vol_dry"), "오늘 거래량/50일": V.get("vol_today"), "상태": V.get("status"),
+                    "최근 돌파": V.get("recent_breakout"), "경고": V.get("warnings")},
+            "매도·경고 신호": S.get("sell_signals"), "지침 매매 계획": {"진입": P.get("entry"), "진입 조건": P.get("entry_note"), "손절": P.get("stop"), "손절 폭%": P.get("risk_pct"),
+                                                                "본전 이동 가격": P.get("breakeven_at"), "일부 차익": P.get("take")},
+            "20년 검증 요약": "대형주(시총 상위 100 + S&P 500, 2007~)에서 트렌드 템플릿·VCP·돌파 단독으로는 20일 시장 대비 우위가 거의 없음(SEPA 점수 AUC 0.50). 다각도 모델에 특징으로만 넣어 최근 1·3년 성적이 나아져 채택 — 판단의 한 관점으로 쓰고 과하게 믿지 않는다"}
+
+
+def market_turn():
+    """시장 꼭지·바닥 점검(코드, data/index.json market.turn)."""
+    try:
+        t = json.load(open(os.path.join(ROOT, "data", "index.json")))["market"].get("turn")
+    except Exception:
+        t = None
+    if not t: return "없음"
+    return {k: t.get(k) for k in ("asof", "phase", "spy_dd", "qqq_dd", "top_score", "top_band", "top_items", "bottom_score", "bottom_band", "bottom_items",
+                                  "exposure", "exposure_range", "exposure_note", "facts", "ftd")} | {
+        "쓰는 법": "방향 예측이 아니라 '얼마나 살지(주식 노출)'의 상한으로 쓴다. 20년 시뮬레이션: 노출을 이 값으로 줄이면 낙폭이 절반 아래로, 수익은 줄고 위험 대비 수익(샤프)은 나아짐. 꼭지 점수가 높을 때 뒤 20일 시장은 오히려 반등한 적이 많았다"}
 
 
 BIZ_LAB = {"mc": "시총(백만$)", "px": "주가", "r1d": "1일%", "r1w": "1주%", "r1m": "1개월%", "r3m": "3개월%", "ytd": "연초 이후%", "r1y": "1년%", "r3y": "3년%", "r5y": "5년%",
@@ -247,6 +275,7 @@ def macro_part():
                     "구간별 S&P500 20일 뒤 성적": ((w.get("stats") or {}).get("spx") or {}).get("20")},
         "현황판 해설(그날 편집)": {k: cm.get(k) for k in ("date", "wind", "oneliner", "market", "tc_summary", "lq_summary", "quad")} if cm else None,
         "현황판 숫자": board, "현황판 날짜": D,
+        "시장 꼭지·바닥 점검(코드, 미너비니·오닐)": market_turn(),
     }
 
 
@@ -356,6 +385,10 @@ def snapshot(pk):
         "풍향계 구간": ((M.get("증시 풍향계") or {}).get("구간") or {}).get("name"), "현황판 해설 날짜": cm.get("date"),
         "현황판 판정": (cm.get("wind") or {}).get("verdict"), "신문 최근 호": [e.get("date") for e in N.get("최근 호", [])],
         "이 종목 기사": [f"{m.get('date')} {m.get('제목') or ''}" for m in N.get("이 종목 언급", [])][:6],
+        "SEPA 결론": (T.get("미너비니 SEPA(코드, 하나의 스타일)") or {}).get("결론(지침 기준)") if isinstance(T.get("미너비니 SEPA(코드, 하나의 스타일)"), dict) else None,
+        "스테이지": ((T.get("미너비니 SEPA(코드, 하나의 스타일)") or {}).get("스테이지") or "")[:3] if isinstance(T.get("미너비니 SEPA(코드, 하나의 스타일)"), dict) else None,
+        "시장 국면(꼭지·바닥)": (M.get("시장 꼭지·바닥 점검(코드, 미너비니·오닐)") or {}).get("phase") if isinstance(M.get("시장 꼭지·바닥 점검(코드, 미너비니·오닐)"), dict) else None,
+        "노출 제안%": (M.get("시장 꼭지·바닥 점검(코드, 미너비니·오닐)") or {}).get("exposure") if isinstance(M.get("시장 꼭지·바닥 점검(코드, 미너비니·오닐)"), dict) else None,
     }
 
 
@@ -562,6 +595,12 @@ def check_final(F, pk, team):
     soon = (sch.get("다음 미국 휴장일(30일 안)") or [])[:1] + (sch.get("반일장(추정, 30일 안)") or [])[:1]
     if soon and (iso(soon[0]) or today_kst()) <= today_kst() + dt.timedelta(days=7) and not re.search(r"휴장|반일|단축", txt):
         W.append(f"일주일 안 휴장·반일장({', '.join(soon)})을 실행 조건에 적지 않음")
+    pc = calc_plan(F, ((pk.get("코드 계산") or {}).get("기준 가격")) or 0) if buys else None
+    if pc and num(pc.get("손절까지%")) and pc["손절까지%"] < -10:
+        W.append(f"평균 단가에서 손절까지 {pc['손절까지%']}% — 미너비니 기준(최대 7~8%, 10% 넘기지 않음)보다 넓음: 크기를 줄였는지·이유를 적었는지")
+    mt = ((pk.get("매크로(증시 풍향계·현황판)") or {}).get("시장 꼭지·바닥 점검(코드, 미너비니·오닐)")) or {}
+    if isinstance(mt, dict) and num(mt.get("exposure")) and buys and tot > mt["exposure"] + 20 and "노출" not in txt:
+        W.append(f"매수 비중 합 {tot:.0f}%가 시장 노출 제안 {mt['exposure']}%보다 20%p 넘게 많음 — 이유를 적지 않음")
     if num(sch.get("실적까지 거래일")) and sch["실적까지 거래일"] <= VALID_TD and "실적" not in txt:
         W.append(f"실적 발표까지 {sch['실적까지 거래일']}거래일 — 실적을 계획에 넣지 않음")
     pkt = json.dumps(pk, ensure_ascii=False)
@@ -834,6 +873,21 @@ def flags():
             if f"{m['date']} {m.get('제목') or ''}" in seen: continue
             txt = (m.get("제목") or "") + " " + (m.get("요약") or "")
             (R4 if any(w in txt for w in BIG_WORDS) else R1).append(f"석스 페이퍼 {m['date']} 기사: {m.get('제목')}")
+        S = T.get("sepa") or {}
+        if S.get("ok") and snap.get("SEPA 결론") and S.get("verdict") != snap["SEPA 결론"]:
+            R1.append(f"미너비니 SEPA {snap['SEPA 결론']} → {S.get('verdict')}")
+        if S.get("ok") and snap.get("스테이지") and not str(snap["스테이지"]).startswith(str(S.get("stage"))):
+            R1.append(f"스테이지 {snap['스테이지']} → {S.get('stage')}단계")
+        if S.get("ok") and (S.get("vcp") or {}).get("recent_breakout") and (S["vcp"]["recent_breakout"] > (H.get("basis") or {}).get("chart", "")):
+            R1.append(f"피벗 {S['vcp']['pivot']} 거래량 실은 돌파({S['vcp']['recent_breakout']})")
+        try:
+            turn = json.load(open(os.path.join(ROOT, "data", "index.json")))["market"].get("turn") or {}
+        except Exception:
+            turn = {}
+        if turn.get("phase") and snap.get("시장 국면(꼭지·바닥)") and turn["phase"] != snap["시장 국면(꼭지·바닥)"]:
+            R1.append(f"시장 국면 {snap['시장 국면(꼭지·바닥)']} → {turn['phase']}(꼭지·바닥 점검)")
+        if num(turn.get("exposure")) and num(snap.get("노출 제안%")) and abs(turn["exposure"] - snap["노출 제안%"]) >= 30:
+            R1.append(f"시장 노출 제안 {snap['노출 제안%']}% → {turn['exposure']}%")
         if wzone and snap.get("풍향계 구간") and wzone != snap["풍향계 구간"]:
             R1.append(f"풍향계 구간 바뀜({snap['풍향계 구간']} → {wzone})")
         base = base_record(hist)

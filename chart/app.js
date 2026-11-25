@@ -17,10 +17,10 @@
   function liveOf(tk, asof) {
     const q = LIVE && LIVE.q && LIVE.q[tk];
     if (!q || !asof || etDate(q[2]) <= asof) return null;
-    return { p: q[0], chg: q[1], ts: q[2] };
+    return { p: q[0], chg: q[1], ts: q[2], vol: q[3] };
   }
   async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } }
-  setInterval(async () => { await loadLive(); if (cur && !$('#tk-tabs').hidden) { renderTop(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
+  setInterval(async () => { await loadLive(); if (cur && !$('#tk-tabs').hidden) { renderTop(cur); renderSepa(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
   let charts = [], main = null, bars = 0, cur = null;
 
   const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -249,7 +249,8 @@
         <p class="hint">${esc(H.date)} 판정 때 정해 둔 가격대별 계획을 지금 가격에 맞춰 보여 줘요. 누를 때마다 다시 계산하고, 판정을 바꿀 일(실적·기사·손절·국면 변화·기간 끝)이 생기면 '다시 판정할 때예요'가 떠요. 판정표 유효 ${esc(H.valid_until || '–')}까지.</p>
         <details class="sy-zones"><summary>가격대별 판정표 보기</summary><table>${zones}</table></details>
       </div>` : '';
-    const calc = C ? `<p class="sy-calc">계획대로 다 사면 평균 단가 <b>${usd(C['평균 단가'])}</b>(준비한 돈의 ${num(C['매수 비중 합%'], 0)}%${C['남긴 돈%'] > 0 ? ` · 남긴 돈 ${num(C['남긴 돈%'], 0)}%` : ''}) · 손절까지 ${sgn(C['손절까지%'])} · 준비한 돈 기준 최대 손실 ${sgn(C['준비한 돈 기준 최대 손실%'])}${(C['줄이기'] || []).length ? ` · 첫 줄이기까지 ${sgn(C['줄이기'][0]['평균 단가 대비%'])}` : ''}${C['손익비(첫 줄이기)'] != null ? `(손익비 ${num(C['손익비(첫 줄이기)'])})` : ''}${N.S != null && (C['줄이기'] || []).length && now > N.S ? `<br>지금 가격에서 산다면: 손절까지 ${sgn((N.S / now - 1) * 100)} · 첫 줄이기까지 ${sgn((C['줄이기'][0]['가격'] / now - 1) * 100)}(손익비 ${num((C['줄이기'][0]['가격'] - now) / (now - N.S))})` : ''}</p>` : '';
+    const EXP = d.sepa && d.sepa.market_exposure != null ? d.sepa.market_exposure : null;
+    const calc = C ? `<p class="sy-calc">계획대로 다 사면 평균 단가 <b>${usd(C['평균 단가'])}</b>(준비한 돈의 ${num(C['매수 비중 합%'], 0)}%${EXP != null ? ` · 시장 노출 제안 ${num(EXP, 0)}%` : ''}${C['남긴 돈%'] > 0 ? ` · 남긴 돈 ${num(C['남긴 돈%'], 0)}%` : ''}) · 손절까지 ${sgn(C['손절까지%'])} · 준비한 돈 기준 최대 손실 ${sgn(C['준비한 돈 기준 최대 손실%'])}${(C['줄이기'] || []).length ? ` · 첫 줄이기까지 ${sgn(C['줄이기'][0]['평균 단가 대비%'])}` : ''}${C['손익비(첫 줄이기)'] != null ? `(손익비 ${num(C['손익비(첫 줄이기)'])})` : ''}${N.S != null && (C['줄이기'] || []).length && now > N.S ? `<br>지금 가격에서 산다면: 손절까지 ${sgn((N.S / now - 1) * 100)} · 첫 줄이기까지 ${sgn((C['줄이기'][0]['가격'] / now - 1) * 100)}(손익비 ${num((C['줄이기'][0]['가격'] - now) / (now - N.S))})` : ''}</p>` : '';
     pane.innerHTML = `${live}<div class="card sy-top ${SV(H.verdict)}">
         <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
           <span class="sy-meta">${esc(H.date)} 판정(${teamTxt}) · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
@@ -338,6 +339,7 @@
     renderChartRead(d);
     renderCalls(d);
     renderWhy(d);
+    renderSepa(d);
     renderAI(d);
     renderInd(d);
     renderPatterns(d);
@@ -345,6 +347,60 @@
     renderSayo(d);
     if (TK.tab === 'sayo') TK.dirty = true;
     applyTkTab();
+  }
+
+  /* 미너비니 SEPA 점검(2026-11-26 선생님 지시 — 하나의 스타일로 보여 주고, 표본 밖 성적을 함께 밝힌다) */
+  let SEPAV = null;
+  async function loadSepaVal() { if (SEPAV === null) { try { SEPAV = await getJSON('db/sepa_validation.json'); } catch (e) { SEPAV = false; } } return SEPAV; }
+  const SVC = (v) => (v === '매수 후보' ? 'sv-buy' : v === '관심 목록' ? 'sv-wait' : 'sv-no');
+  function renderSepa(d) {
+    const s = d.sepa, box = $('#h-sepa'), body = $('#sepa-body'), fold = $('#f-sepa');
+    if (!box || !body) return;
+    if (!s) { box.innerHTML = ''; fold.hidden = true; return; }
+    fold.hidden = false;
+    if (!s.ok) { box.innerHTML = ''; body.innerHTML = `<p class="hint">${esc(s.why || '')}</p>`; $('#sepa-hint').textContent = '계산 안 됨'; return; }
+    const now = d._now || d.price, V = s.vcp || {}, P = s.plan || {};
+    const dist = V.pivot ? (now / V.pivot - 1) * 100 : null;
+    const L = liveOf(d.ticker, d.asof);
+    const vv = (d.chart && d.chart.v) || [], av50 = vv.length > 50 ? vv.slice(-51, -1).reduce((a, b) => a + b, 0) / 50 : null;
+    const volNow = L && L.vol && av50 ? L.vol / av50 : null;
+    box.innerHTML = `<div class="sepa-line"><span class="lab">미너비니 SEPA</span><span class="sv-chip ${SVC(s.verdict)}">${esc(s.verdict)}</span>
+      <span>${s.stage}단계 · 템플릿 ${s.tt_pass}/8 · RS ${num(s.rs_rating, 0)} · ${esc(V.status || '')}${V.pivot ? ` · 피벗 ${usd(V.pivot)}(지금 ${sgn(dist)})` : ''}</span>
+      <a href="#" class="sepa-more" data-open="f-sepa">자세히</a></div>`;
+    $('#sepa-hint').textContent = `${s.verdict} · ${s.stage}단계 · 템플릿 ${s.tt_pass}/8`;
+    body.innerHTML = `<p class="sepa-stage"><b>${s.stage}단계</b> · ${esc(s.stage_note)}</p>
+      <table class="tt">${(s.tt || []).map((x) => `<tr class="${x.ok ? 'ok' : 'no'}"><td class="mk">${x.ok ? '✓' : '✗'}</td><td>${x.no}. ${esc(x.name)}</td><td class="v">${esc(x.val)}</td></tr>`).join('')}</table>
+      ${(s.tt_missing || []).length ? `<p class="hint">모자란 조건 · ${s.tt_missing.map(esc).join(' · ')}</p>` : '<p class="hint">트렌드 템플릿 8개 모두 충족</p>'}
+      <h4>VCP(변동성 수축)와 피벗</h4>
+      <p>수축 ${V.T}번${(V.depths || []).length ? `(${V.depths.map((x) => num(x, 1) + '%').join(' → ')})` : ''} · ${V.decreasing ? '차례로 줄어듦' : '차례로 줄지 않음'} · 베이스 ${num(V.base_weeks, 0)}주 · 거래량 마름(10일/50일 평균) ${num(V.vol_dry)}배 · 피벗 ${usd(V.pivot)} — 지금 ${sgn(dist)} · <b>${esc(V.status)}</b>${V.recent_breakout ? ` · 최근 돌파 ${esc(V.recent_breakout)}` : ''}</p>
+      ${volNow != null ? `<p class="hint">오늘 거래량(지금까지) 50일 평균의 ${num(volNow)}배 — 피벗 돌파는 장 마감 거래량이 1.4배 이상이어야 인정</p>` : ''}
+      ${(V.warnings || []).length ? `<p class="warn">${V.warnings.map(esc).join(' · ')}</p>` : ''}
+      <h4>지침의 매매 계획(예시)</h4>
+      <p>진입 ${usd(P.entry)} — ${esc(P.entry_note || '')} · 손절 ${usd(P.stop)}(−${num(P.risk_pct, 1)}%, 최대 7~8%) · ${usd(P.breakeven_at)} 오면 손절을 본전으로 · ${(P.take || []).map(usd).join('·')}에서 일부 차익 · ${esc(P.size_example || '')}</p>
+      ${(s.sell_signals || []).length ? `<p class="warn"><b>매도·경고 신호</b> · ${s.sell_signals.map(esc).join(' · ')}</p>` : ''}
+      <p class="hint">시장 노출 제안 ${s.market_exposure != null ? num(s.market_exposure, 0) + '%' : '–'}(보드 '시장 꼭지·바닥 점검') — 시장이 조정이면 '매수 후보'도 '관심 목록'으로 낮춰요.</p>
+      <p class="hint" id="sepa-val"></p>`;
+    loadSepaVal().then((v) => { const el = $('#sepa-val'); if (el && v) el.innerHTML = sepaValText(v); });
+  }
+  function sepaValText(v) {
+    const sd = (v['신호 단독'] || {}), su = sd['셋업별'] || {}, all = sd['전체 평균'] || {}, dec = v['판단 반영'] || {};
+    const g = (k) => su[k] ? `${num(su[k]['적중20%'], 1)}%(시장 대비 ${sgn(su[k]['시장대비20%'], 2)})` : '–';
+    return `<b>20년 표본 밖 검증</b>(${esc(sd['기간'] || '')}, 시총 상위 100 + S&amp;P 500): 20거래일 뒤 시장보다 잘 간 비율 — 전체 ${num(all['적중20%'], 1)}% · 템플릿 8/8 ${g('트렌드 템플릿 8/8')} · 거래량 실은 돌파 ${g('거래량 실은 돌파(최근 1주, 템플릿 7+)')}. ${esc(dec['요약'] || '')}`;
+  }
+  function turnHtml(T) {
+    if (!T) return '';
+    const it = (o) => Object.entries(o || {}).map(([k, x]) => `<span><em>${esc(k)}</em>${num(x, 0)}</span>`).join('');
+    const F = T.facts || {}, f = T.ftd;
+    return `<div class="turn"><div class="turn-h"><b>시장 꼭지·바닥 점검</b><span class="hint">미너비니·오닐 규칙 · ${esc(T.asof)} 종가</span></div>
+      <div class="mk-cells"><span><em>국면</em>${esc(T.phase)}(SPY ${sgn(T.spy_dd)}${T.qqq_dd != null ? ` · QQQ ${sgn(T.qqq_dd)}` : ''})</span><span><em>꼭지 점수</em>${T.top_score} ${esc(T.top_band)}</span>
+        <span><em>바닥 점수</em>${T.bottom_score} ${esc(T.bottom_band)}</span><span><em>주식 노출 제안</em>${T.exposure_range[0]}~${T.exposure_range[1]}%</span></div>
+      <details class="turn-d"><summary>항목 보기</summary>
+        <div class="turn-sub">꼭지(위험이 쌓였나, 각 0~20)</div><div class="mk-cells">${it(T.top_items)}</div>
+        <div class="turn-sub">바닥(확인됐나)</div><div class="mk-cells">${it(T.bottom_items)}</div>
+        <p class="hint">${Object.entries(F).filter(([, x]) => x != null).map(([k, x]) => `${esc(k)} ${typeof x === 'boolean' ? (x ? '예' : '아니오') : esc(x)}`).join(' · ')}</p>
+        ${f ? `<p class="hint">팔로스루 데이(FTD): ${f.ago}거래일 전, 반등 ${f.day_no}일째 ${sgn(f.gain_pct, 2)}·거래량 ${num(f.volx)}배 — ${f.failed ? '그 뒤 FTD일 저가를 깨 실패' : '유지 중'}</p>` : '<p class="hint">최근 60일 안 팔로스루 데이 없음</p>'}
+        ${(T.leaders || []).length ? `<p class="hint">주도주(RS 90+) ${T.leaders.map((x) => `${esc(x.t)}${x.below50 ? '↓' : ''}`).join(' · ')} — ↓는 50일선 아래</p>` : ''}
+        <p class="hint">${esc(T.note || '')} 이 점수의 20년 성적은 '지침·검증' 문서에 있고, 판정에는 시뮬레이션으로 정한 만큼만 반영해요.</p></details></div>`;
   }
 
   function renderTop(d) {
@@ -728,6 +784,7 @@
     ['down', '하락 추세', (x) => x.p === '하락 추세'],
     ['sig', '오늘 새 신호', (x) => (x.sig || []).length > 0],
     ['top', '모델 상위 2%', (x) => (x.pct ?? 0) >= 98],
+    ['sepa', '미너비니 후보', (x) => x.sv === '매수 후보' || x.sv === '관심 목록'],
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
@@ -741,7 +798,7 @@
       <div class="mk-cells">
         <span><em>12개월</em>${sgn(mk.r12)}</span><span><em>1개월</em>${sgn(mk.r1)}</span><span><em>200일선</em>${mk.above200 ? '위' : '아래'}</span>
         <span><em>시장 폭</em>${num(mk.breadth200, 0)}%</span><span><em>VIX</em>${num(mk.vix, 1)}</span><span><em>분산일(25일)</em>${num(mk.dist25, 0)}일</span></div></div>
-      <p class="mk-say">${mkSay(mk)}</p>`;
+      <p class="mk-say">${mkSay(mk)}</p>${turnHtml(mk.turn)}`;
     renderTop10();
     const spyL = liveOf('SPY', IX.asof);
     $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(15~30분 지연) · 판정은 ${esc(IX.asof)} 종가 · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
@@ -862,6 +919,7 @@
     const rg = e.target.closest('#range button'); if (rg) setRange(+rg.dataset.n);
     const tf = e.target.closest('#tf button'); if (tf && cur) { TF = tf.dataset.tf; renderChart(cur); }
     const tg = e.target.closest('#toggles button'); if (tg && cur) { SHOW[tg.dataset.k] = !SHOW[tg.dataset.k]; renderChart(cur); }
+    const so = e.target.closest('.sepa-more'); if (so) { e.preventDefault(); const f = $('#' + so.dataset.open); if (f) { f.open = true; f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const bt = e.target.closest('#b-tabs button'); if (bt) { BT = bt.dataset.bt; showBoard(); }
     const bg = e.target.closest('#b-group button'); if (bg) { BG = bg.dataset.g; document.querySelectorAll('#b-group button').forEach((b) => b.classList.toggle('on', b === bg)); showBoard(); }
     const hm = e.target.closest('#home'); if (hm) { e.preventDefault(); $('#q').value = ''; showBoard(); }

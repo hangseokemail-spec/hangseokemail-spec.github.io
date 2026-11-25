@@ -448,3 +448,22 @@ body.co-on{overflow:hidden}
 @media (max-width:640px){.sy-req-btn.sub{margin:8px 0 0}.sy-live-do{font-size:15.5px}}
 .sy-zones .sy-v{white-space:nowrap}.sy-zones td:nth-child(2){width:1%}
 @media (max-width:640px){.sy-zones table{font-size:12.5px}.sy-zones td{padding:6px 3px}}
+/* 미너비니 SEPA(2026-11-26) */
+.h-sepa:empty{display:none}
+.sepa-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;padding:9px 12px;border-radius:10px;background:#f8f9fa;font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sepa-line .lab{font-weight:750;color:var(--ink)}
+.sepa-more{margin-left:auto;font-size:13px;font-weight:700;color:#1c7ed6;text-decoration:none}
+.sv-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:750;color:#fff;white-space:nowrap}
+.sv-chip.sv-buy{background:#e03131}.sv-chip.sv-wait{background:#f08c00}.sv-chip.sv-no{background:#868e96}
+.sepa h4{font-size:14px;margin:14px 0 6px}
+.sepa p{font-size:13.5px;line-height:1.65;margin:6px 0}
+.sepa .warn{background:#fff4e6;border-radius:8px;padding:7px 10px}
+.sepa table.tt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.sepa table.tt td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.sepa table.tt td.mk{width:1.5em;font-weight:800}.sepa table.tt tr.ok td.mk{color:#2f9e44}.sepa table.tt tr.no td.mk{color:#e03131}
+.sepa table.tt td.v{text-align:right;color:var(--ink2);white-space:nowrap}
+.turn{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.turn-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
+.turn-d summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2);margin-top:8px}
+.turn-sub{font-size:12.5px;font-weight:700;color:var(--mute);margin:8px 0 4px}
+.turn .hint{line-height:1.6}

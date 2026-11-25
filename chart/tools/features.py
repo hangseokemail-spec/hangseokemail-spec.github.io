@@ -8,6 +8,7 @@ import ta as ta_lib  # bukosabino/ta: 볼텍스·KST
 import pandas_ta_classic as pta  # pandas-ta-classic: 슈퍼트렌드·스퀴즈
 warnings.filterwarnings("ignore")
 from signals import load_csv, detect
+import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26 선생님 지시)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,8 +49,21 @@ FEATURES = {
     "i_bull5": ("패턴", "최근 1주 상승 지표 신호 수"), "i_bear5": ("패턴", "최근 1주 하락 지표 신호 수"),
     "p_bull20": ("패턴", "최근 1개월 상승 차트 패턴"), "p_bear20": ("패턴", "최근 1개월 하락 차트 패턴"),
     "gap21": ("패턴", "최근 1개월 큰 갭 방향·크기"),
+    # 미너비니 SEPA(2026-11-26) — 하나의 스타일·각도로 넣고 모델이 비중을 배운다(표본 밖 검증으로 채택)
+    "rs_rating": ("미너비니", "RS 등급(1~99, IBD식)"), "tt8": ("미너비니", "트렌드 템플릿 8개 충족 수(RS 포함)"),
+    "stage": ("미너비니", "스테이지(1 바닥·2 상승·3 천정·4 하락)"), "vcp_cnt": ("미너비니", "변동성 수축(VCP) 횟수"),
+    "vcp_last": ("미너비니", "최근 2주 변동 폭(수축 정도)"), "vol_dry": ("미너비니", "거래량 마름(10일/50일)"),
+    "piv_dist": ("미너비니", "피벗(8주 고가)과의 거리"), "bo5": ("미너비니", "최근 1주 거래량 실은 돌파"),
+    "climax": ("미너비니", "소진형 급등"), "sell50v": ("미너비니", "최근 1주 큰 거래량 50일선 이탈"), "sepa": ("미너비니", "SEPA 종합 점수"),
+    "top_score": ("시장", "시장 꼭지 점수(0~100)"), "bot_score": ("시장", "시장 바닥 점수(0~100)"),
+    "lead50": ("시장", "주도주(RS 90+) 50일선 아래 비율"), "expo": ("시장", "제안 주식 노출(%)"),
 }
-ANGLES = ["추세", "모멘텀", "되돌림", "보조지표", "거래량", "변동성", "상대강도", "시장", "패턴"]
+try:   # 미너비니 특징을 모델에 쓸지(월간 sepa_test.py --apply가 정함)
+    USE_SEPA = bool(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "db", "sepa_policy.json"))).get("use_in_model", True))
+except Exception:
+    USE_SEPA = True
+FEATURES_BASE = [k for k in FEATURES if FEATURES[k][0] != "미너비니" and k not in ("top_score", "bot_score", "lead50", "expo")]   # 2026-11-24 모델 특징(비교 기준)
+ANGLES = ["추세", "모멘텀", "되돌림", "보조지표", "거래량", "변동성", "상대강도", "시장", "패턴", "미너비니"]
 TARGETS = ["ex5", "ex20", "ex60", "up20", "bottom20", "top20"]
 
 
@@ -123,7 +137,7 @@ def market_frame(px_dir, tickers):
     m["ew63"] = ratio("RSP", "SPY", 63)
     m["small63"] = ratio("IWM", "SPY", 63)
     # 시장 폭: S&P 500 종목 중 200일선·50일선 위 비율
-    a200, a50, cnt = 0, 0, 0
+    a200, a50, cnt, nh, nl = 0, 0, 0, 0, 0
     for t in tickers:
         d = load_px(px_dir, t)
         if d is None or len(d) < 60: continue
@@ -132,9 +146,13 @@ def market_frame(px_dir, tickers):
         a200 = a200 + ((cl > cl.rolling(200, min_periods=200).mean()) & ok).astype(float)
         a50 = a50 + ((cl > cl.rolling(50, min_periods=50).mean()) & ok).astype(float)
         cnt = cnt + (cl.rolling(200, min_periods=200).mean().notna()).astype(float)
+        nh = nh + ((cl >= cl.rolling(252, min_periods=200).max()) & ok).astype(float)
+        nl = nl + ((cl <= cl.rolling(252, min_periods=200).min()) & ok).astype(float)
     m["br200"] = a200 / cnt.replace(0, np.nan)
     m["br50"] = a50 / cnt.replace(0, np.nan)
+    m["nh"], m["nl"] = nh, nl
     m["br200_chg"] = m.br200 - m.br200.shift(21)
+    MV.market_series(m, spy, q, {e: load_px(px_dir, e) for e in ("XLU", "XLP", "XLV", "XLK", "XLY", "QQQ")})
     secs = {}
     for e in ["XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC"]:
         d = load_px(px_dir, e)
@@ -269,6 +287,7 @@ def stock_features(df, m, sec):
     f["p_bull20"], f["p_bear20"] = s(arr["pb"], 20), s(arr["ps"], 20)
     gap = (o / c.shift(1) - 1).where(lambda x: x.abs() >= 0.04, 0.0)
     f["gap21"] = gap.rolling(21, min_periods=1).apply(lambda w: w[np.argmax(np.abs(w))], raw=True)
+    MV.sepa_series(df, f)
     # 목표값(앞으로)
     for k, hzn in (("ex5", 5), ("ex20", 20), ("ex60", 60)):
         f[k] = (c.shift(-hzn) / c - 1) - m[f"spy_r{hzn}f"].reindex(df.index)
@@ -309,6 +328,7 @@ def build(px_dir, uni, dates="sample", step=5, min_bars=60):
     d = d.reset_index()
     for k, base in (("rk_r12_1", "r12_1"), ("rk_r21", "r21"), ("rk_rs3", "rs3")):
         d[k] = d.groupby("date")[base].rank(pct=True)
+    MV.cross_section(d, m)   # RS 등급·트렌드 템플릿 8·주도주 비율·시장 꼭지/바닥 점수
     num = [c for c in d.columns if c not in ("t", "date")]
     d[num] = d[num].astype("float32")
     return d, m

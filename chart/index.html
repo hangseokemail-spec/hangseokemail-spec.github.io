@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261125s">
+<link rel="stylesheet" href="style.css?v=20261126m">
 </head>
 <body>
 <header class="top">
@@ -74,6 +74,7 @@
       </div>
     </div>
     <div class="h-odds" id="h-odds"></div>
+    <div class="h-sepa" id="h-sepa"></div>
   </section>
 
   <!-- 2. 차트 + RSI + MACD -->
@@ -109,6 +110,10 @@
       </div>
     </details>
 
+    <details class="card fold" id="f-sepa" hidden>
+      <summary><span>미너비니 SEPA 점검</span><span class="hint" id="sepa-hint"></span></summary>
+      <div class="fold-body sepa" id="sepa-body"></div>
+    </details>
     <details class="card fold" id="f-ai" hidden>
       <summary><span>판정자 A·B·C 의견과 의견 종합</span><span class="hint" id="ai-date"></span></summary>
       <div class="fold-body">
@@ -172,6 +177,6 @@
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="app.js?v=20261125s"></script>
+<script src="app.js?v=20261126m"></script>
 </body>
 </html>

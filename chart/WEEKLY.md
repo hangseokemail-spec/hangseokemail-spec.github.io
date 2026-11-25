@@ -18,6 +18,7 @@ cd chart/tools && python3 weekly.py prep /tmp/chart_px /tmp/chart_week
 ## 2. 판정자 A·B·C (묶음 수 × 3, 동시에)
 - `chart/prompts/judges.md`의 공통 지시 + 역할 지시를 그대로 붙여 하위 에이전트를 띄운다. model은 "opus". 묶음마다 A·B·C를 서로 모르게 동시에 돌린다.
 - 결과 `/tmp/chart_week/{A|B|C}_{k}.json`. 빠진 종목·형식 오류가 있으면 그 판정자에게만 다시 맡긴다.
+- 묶음에는 종목마다 `sepa`(미너비니 SEPA — 스테이지·트렌드 템플릿·RS 등급·VCP·피벗·매도 신호·지침 매매 계획), market.json에는 `market.turn`(시장 꼭지·바닥 점검·노출 제안)이 들어 있다(2026-11-26 선생님 지시로 더함). 판정자가 쓰는 법은 judges.md '자료 읽는 법'(대형주 20년 검증상 단독 우위는 없고 모델에 특징으로 이미 반영 — 사는 자리 모양과 크기 조절에 씀).
 
 ## 3. 집계 → D 중재
 ```

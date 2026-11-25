@@ -14,7 +14,7 @@ import features as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "model")
-FEATS = list(F.FEATURES)
+FEATS = list(F.FEATURES) if F.USE_SEPA else list(F.FEATURES_BASE)   # 학습용 기본값(저장된 모델로 예측할 때는 load()가 그 모델의 목록으로 바꿈)
 TGT = ["up20", "bottom20", "top20"]
 PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=31, min_data_in_leaf=2000, feature_fraction=0.7,
               bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=2, seed=7)
@@ -178,8 +178,11 @@ def save(models, cal, rep, imp, version=None, extra=None):
 
 
 def load():
+    """저장된 모델과 그 모델이 배운 특징 목록(FEATS)을 함께 맞춘다 — features.py에 특징을 더해도 지금 모델은 그대로 돈다."""
+    global FEATS
     meta = json.load(open(os.path.join(OUT, "meta.json")))
     models = {tg: lgb.Booster(model_file=os.path.join(OUT, f"{tg}.txt")) for tg in meta["targets"]}
+    FEATS = list(meta["features"])
     return models, meta
 
 
