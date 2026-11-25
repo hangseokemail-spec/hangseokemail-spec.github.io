@@ -1,6 +1,6 @@
 {
  "title": "Seok's Question",
- "updated": "2026-11-24",
+ "updated": "2026-11-25",
  "categories": [
   {
    "id": "grand",
@@ -97,6 +97,19 @@
    "file": "data/q/q06.md",
    "version": "1판",
    "drive": "https://docs.google.com/document/d/1OLKjm0XdnaARAJsp15_HvErA3_Shsa0TtNwHhY36xJI/edit"
+  },
+  {
+   "no": 7,
+   "id": "q07",
+   "date": "2026-11-25",
+   "category": "grand",
+   "title": "AI는 신보다 비행기에 가깝다: 이해를 앞지르는 AI 시대의 믿음과 외우는 공부",
+   "tab": "AI와 믿음, 그리고 공부",
+   "question": "AI가 스스로 더 빨라지며 사람이 검증하고 이해하는 속도를 앞지르면, 사람은 이해하려는 마음마저 버리고 결과만 믿고 따르게 될까요? 그 믿음은 종교가 될 수 있을까요? 처음 종교도 그렇게 생겨났을까요?\n그런 세상에서 지식을 외우고 이해하는 데 긴 시간을 쓰는 지금의 공부는 의미가 있을까요? 영어나 과학 같은 교과도 계속 배워야 할까요? 의미가 있다면 왜이고, 없다면 우리는 무엇을 배우고 가르쳐야 할까요?",
+   "answer": "5년 안에 AI는 섬기는 신이 아니라, 비행기처럼 원리는 몰라도 검사 제도를 믿고 타는 도구가 될 거예요. 종교 비슷한 믿음은 위로나 운세처럼 맞는지 끝내 확인할 수 없는 물음에서 자랄 거예요. 옛 주술도 일이 잘될 때가 아니라, 결과를 알 수 없어 불안할 때 힘을 얻었어요.\n\n그래서 영어든 과학이든 외우고 이해하는 공부는 여전히 의미가 있어요. 머릿속에 든 지식이 있어야 AI의 답이 맞는지 스스로 따질 수 있으니, 다시 읽고 베끼는 공부는 줄이고 책을 덮고 꺼내 써 보는 공부를 늘리는 편이 나아요.",
+   "file": "data/q/q07.md",
+   "version": "1판",
+   "drive": "https://docs.google.com/document/d/1KUkbzcd91QY22WeRgnBtGCjUKj0ZY9LoDEC51yEIMDU/edit"
   }
  ]
 }
