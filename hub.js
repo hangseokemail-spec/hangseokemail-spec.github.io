@@ -241,6 +241,37 @@
       };
     },
 
+    // Seok's Chart: 호가 없는 도구. 매일 코드가 쓰는 오늘의 TOP10(data/top10.json)으로 종가 기준 후보 수·종목·시장 상태를 표지에 쓴다.
+    // 앱 화면은 지금 가격(15~30분 지연)으로 한 번 더 거르므로 개수가 다를 수 있다 → 카드엔 '종가 판정'이라고 적는다.
+    async chart(s) {
+      const d = await getJSON(s.top10);
+      const pool = Array.isArray(d.pool) ? d.pool : [];
+      const by = new Map(pool.map((z) => [z.t, z]));
+      const picks = (d.picks_close || []).map((t) => by.get(t)).filter(Boolean);
+      const k = (d.rule && d.rule.atr_k) || 1;
+      const near = picks.length ? [] : pool
+        .filter((z) => z.buy && z.buy[0] != null && z.atr)
+        .map((z) => ({ ...z, gap: ((z.buy[0] + k * z.atr) / z.close - 1) * 100 }))
+        .filter((z) => z.gap < 0) // 값이 매수 자리보다 위에 있는 후보만(얼마나 내려와야 하나)
+        .sort((a, b) => b.gap - a.gap).slice(0, 3);
+      const m = d.market || {}, tn = m.turn || {};
+      const made = d.made ? Date.parse(d.made) : null;
+      const asof = d.asof || (m.asof || '');
+      const [, mm, dd] = asof.split('-').map(Number);
+      const n = picks.length, tk = picks.slice(0, 3).map((z) => z.t).join('·');
+      return {
+        key: null,
+        label: `시총 상위 100${m.state ? ' · 시장 ' + m.state : ''}`,
+        dateText: mm ? `미국 ${mm}/${dd} 종가 판정` : '',
+        title: n ? `오늘 살 만한 종목 ${n}개, ${tk}${n > 3 ? ' 등' : ''}` : '오늘은 살 만한 종목이 없다',
+        summary: s.summary || '',
+        chart: { n, picks, near, asof: mm ? `${mm}/${dd}` : '', state: m.state || '', top: tn.top_score, band: tn.top_band || '', exp: tn.exposure },
+        status: made ? (Date.now() - made > 5 * DAY
+          ? { cls: 'late', text: `판정 갱신이 늦어지고 있어요 · 마지막 ${fmtDay(dayKey(made))}` }
+          : { cls: 'ok', text: `판정 ${fmtWhen(made, Date.now())} 갱신 · 화~토 자동` }) : null,
+      };
+    },
+
     // 발행 주기가 없는 것(게임·도구): 적어 둔 그대로.
     async static(s) {
       return { key: null, label: s.label, title: s.title, summary: s.summary || '', cover: s.cover ? abs(s.cover) : null, icon: s.icon ? abs(s.icon) : null };
@@ -657,7 +688,49 @@
     </svg>`;
   };
 
-  const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
+  // Seok's Chart 표지: 앱처럼 밝은 회색 바탕, 빨강·파랑 촛대 로고, 오늘의 TOP10 그림(개수에 따라 네 가지)과 개수, 종가로 고른 종목, 시장 상태 띠.
+  const chartSVG = (C, c) => {
+    const tier = C.n === 0 ? 0 : C.n <= 3 ? 1 : C.n <= 7 ? 2 : 3;
+    const SAY = [['오늘은 살 기업이', '없네요.'], [`딱 ${C.n}개만`, '눈에 띄네요.'], ['살 만한 게', `${C.n}개 있네요.`], ['오늘은', '살 게 많네요!']][tier];
+    const art = abs(fill(c.art || '/chart/img/top10-{tier}.webp', { tier }));
+    const cut = (s, n) => (String(s || '').length > n ? String(s).slice(0, n - 1) + '…' : String(s || ''));
+    const VC = { '매수': ['#e03131', '#fff0f0'], '분할매수': ['#e8590c', '#fff4e6'] };
+    const rows = (C.n ? C.picks.slice(0, 4) : C.near).map((z, i) => {
+      const y = 248 + i * 26;
+      const right = C.n
+        ? (() => { const [fg, bg] = VC[z.v] || ['#4b5563', '#f6f7f9']; const w = 12 + String(z.v).length * 10.5;
+          return `<rect x="${278 - w}" y="${y + 1}" width="${w}" height="18" rx="9" fill="${bg}"/><text x="${278 - w / 2}" y="${y + 14}" fill="${fg}" font-size="10" font-weight="800" text-anchor="middle">${esc(z.v)}</text>`; })()
+        : `<text x="278" y="${y + 14}" fill="#1c7ed6" font-size="10.5" font-weight="700" text-anchor="end">매수 자리까지 ${z.gap < 0 ? '−' : '+'}${Math.abs(z.gap).toFixed(1)}%</text>`;
+      return `<circle cx="27" cy="${y + 10}" r="8.5" fill="${C.n ? '#111418' : '#c4c9d1'}"/><text x="27" y="${y + 13.6}" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">${i + 1}</text>
+        <text x="42" y="${y + 14.5}" fill="#111418" font-size="13.5" font-weight="800">${esc(z.t)}</text>
+        <text x="96" y="${y + 14}" fill="#8a929c" font-size="10">${esc(cut(z.n, C.n ? 18 : 12))}</text>${right}`;
+    }).join('');
+    const more = C.n > 4 ? `<text x="282" y="238" fill="#8a929c" font-size="10" text-anchor="end">${C.n}개 중 4개 · 나머지는 앱에서</text>` : '';
+    const bandCol = /위험|경계/.test(C.band) ? '#e03131' : /주의/.test(C.band) ? '#e8590c' : '#2b8a3e';
+    const mk = [C.state && `시장 ${C.state}`, C.top != null && `꼭지 ${C.top}${C.band ? ' ' + C.band : ''}`, C.exp != null && `제안 비중 ${C.exp}%`].filter(Boolean);
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seok's Chart 오늘의 TOP10 ${C.n}개">
+      <defs><clipPath id="ctart"><rect x="22" y="76" width="134" height="134" rx="10"/></clipPath></defs>
+      <rect width="300" height="400" fill="#f4f5f7"/>
+      <g transform="translate(18 18) scale(.95)"><rect x="3" y="12" width="5" height="12" rx="1.5" fill="#e03131"/><rect x="5" y="8" width="1" height="20" fill="#e03131"/><rect x="13" y="6" width="5" height="14" rx="1.5" fill="#1c7ed6"/><rect x="15" y="3" width="1" height="21" fill="#1c7ed6"/><rect x="23" y="9" width="5" height="11" rx="1.5" fill="#e03131"/><rect x="25" y="5" width="1" height="19" fill="#e03131"/></g>
+      <text x="54" y="35" fill="#111418" font-size="19" font-weight="800" letter-spacing="-.4">Seok's Chart</text>
+      <text x="54" y="51" fill="#8a929c" font-size="10.5">${esc(c.sub || '차트만 보고 판단합니다')}</text>
+      <rect x="14" y="68" width="272" height="150" rx="14" fill="#fff" stroke="#e7e9ed"/>
+      <rect x="22" y="76" width="134" height="134" rx="10" fill="#f6f7f9"/>
+      <image href="${esc(art)}" x="22" y="76" width="134" height="134" clip-path="url(#ctart)" preserveAspectRatio="xMidYMid slice"/>
+      <text x="168" y="98" fill="#4b5563" font-size="12" font-weight="700">오늘의 TOP10</text>
+      <text x="166" y="150" fill="${C.n ? '#e03131' : '#8a929c'}" font-size="50" font-weight="900" letter-spacing="-1">${C.n}<tspan font-size="17" font-weight="800" fill="#111418" dx="3">개</tspan></text>
+      <text x="168" y="176" fill="#111418" font-size="12.5" font-weight="700">${esc(SAY[0])}</text>
+      <text x="168" y="192" fill="#111418" font-size="12.5" font-weight="700">${esc(SAY[1])}</text>
+      <text x="168" y="208" fill="#8a929c" font-size="9.5">${esc(C.asof ? C.asof + ' 종가 기준' : '종가 기준')}</text>
+      <text x="18" y="238" fill="#8a929c" font-size="10.5" font-weight="800">${C.n ? '종가로 고른 종목' : '가장 가까운 후보'}</text>
+      ${rows}${more}${!C.n && !C.near.length ? '<text x="18" y="264" fill="#4b5563" font-size="11.5">현금도 종목이에요. 조건이 맞으면 여기 올라와요.</text>' : ''}
+      <rect x="14" y="356" width="272" height="30" rx="10" fill="#fff" stroke="#e7e9ed"/>
+      <circle cx="28" cy="371" r="4" fill="${bandCol}"/>
+      <text x="38" y="375" fill="#4b5563" font-size="10.5" font-weight="700">${esc(mk.join(' · '))}</text>
+    </svg>`;
+  };
+
+  const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'chart', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
     const st = (p.cover && p.cover.style) || 'plain';
@@ -678,6 +751,9 @@
     if (st === 'stock' && it.stock) {
       el.className = 'cv cv-wind';
       el.innerHTML = stockSVG(it.stock);
+    } else if (st === 'chart' && it.chart) {
+      el.className = 'cv cv-wind';
+      el.innerHTML = chartSVG(it.chart, c);
     } else if (st === 'guru' && it.guru) {
       el.className = 'cv cv-wind';
       el.innerHTML = guruSVG(it.guru, c);
@@ -892,12 +968,16 @@
   // 모든 카드를 가장 큰 카드 높이에 맞춘다(글은 자르지 않고, 남는 자리는 상태 줄 위로).
   // 탭의 카드가 한 줄에 다 들어가면 좋으니, 넘칠 때는 카드 너비를 조금 줄여 한 줄에 담는다.
   // (넓은 화면 모드에서만 효과가 있다. 2열·1열 모드는 CSS가 --cw를 쓰지 않는다.)
-  // 줄여도 CW_MIN보다 좁아지면 줄이지 않고 다음 줄로 넘긴다('전체' 탭처럼 많은 경우).
-  const CW_MIN = 200, CW_GAP = 22;
+  // 200px까지 줄여도 안 들어가면 카드 사이를 14px로 좁히고 176px까지 줄인다(시장·투자 6장이 PC·노트북·태블릿 가로에서 한 줄 — 2026-11-26).
+  // 그래도 CW_MIN2보다 좁아지면 줄이지 않고 다음 줄로 넘긴다('전체' 탭처럼 많은 경우).
+  const CW_MIN = 200, CW_GAP = 22, CW_MIN2 = 176, CW_GAP2 = 14;
   function fitCols(cards) {
     const board = $('#main');
     if (!board) return;
     board.style.removeProperty('--cw');
+    board.style.removeProperty('--cg');
+    board.classList.remove('narrow');
+    if (HCARD.matches || LIST_MODE.matches || board.classList.contains('many')) return; // 2열·1열 모드와 질문 탭 가로 카드(.many)는 CSS가 --cw를 쓰지 않는다
     const cs = getComputedStyle(board);
     const base = parseFloat(cs.getPropertyValue('--cw')) || 236;
     const n = cards.length;
@@ -905,7 +985,13 @@
     const w = board.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
     if (n * base + (n - 1) * CW_GAP <= w) return;
     const cw = Math.floor((w - (n - 1) * CW_GAP) / n);
-    if (cw >= CW_MIN) board.style.setProperty('--cw', cw + 'px');
+    if (cw >= CW_MIN) { board.style.setProperty('--cw', cw + 'px'); return; }
+    const cw2 = Math.floor((w - (n - 1) * CW_GAP2) / n);
+    if (cw2 >= CW_MIN2) {
+      board.style.setProperty('--cw', Math.min(cw2, CW_MIN) + 'px');
+      board.style.setProperty('--cg', CW_GAP2 + 'px');
+      board.classList.add('narrow');
+    }
   }
   // 탭마다 한 화면: 탭 막대를 위에 붙였을 때 카드가 창 아래로 넘치면 카드 안 여백·글 간격을 좁힌다(.tight).
   // 표지 비율(3:4)과 글자는 그대로라 표지 그림이 잘리지 않는다. 좁혀도 안 들어가면(전체 탭처럼) 원래 크기로 둔다.
