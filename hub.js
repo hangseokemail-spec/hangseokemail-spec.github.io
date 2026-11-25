@@ -883,16 +883,18 @@
     const max = Math.max(0, ...cards.map((c) => c.getBoundingClientRect().height));
     if (max > 0) cards.forEach((c) => { c.style.minHeight = Math.ceil(max) + 'px'; });
   }
-  // 넓은 화면에서 한 탭에 카드가 6장 이상이면(질문 여러 호 등) 세로 카드로는 두 줄이 한 화면을 넘으니,
-  // 가로 카드(표지 왼쪽)를 3열(6장까지)·4열로 놓는다(.many). '전체' 탭은 원래 모양 그대로.
+  // 탭 설정에 many:true가 있는 탭(지금 질문)만: 넓은 화면에서 카드가 6장 이상이면 세로 카드 두 줄이 한 화면을 넘으니,
+  // 가로 카드(표지 왼쪽)를 3열(6장까지)·4열로 놓는다(.many). 다른 탭은 원래 세로 카드.
   const HCARD = window.matchMedia ? matchMedia('(max-width:1024px) and (orientation:portrait), (max-width:1024px) and (max-height:540px), (orientation:landscape) and (max-height:540px)') : { matches: false };
   function equalize() {
     const board = $('#main');
     const cards = [...document.querySelectorAll('.card')].filter((c) => !c.hidden);
     if (board) {
-      const many = !HCARD.matches && !LIST_MODE.matches && state.tab !== 'all' && cards.length > 5;
+      // 가로 카드 여러 열은 탭 설정에 many:true가 있는 탭(질문)에서만 — 다른 탭('새로 나온 것' 등)은 원래 세로 카드 그대로(2026-11-25 선생님 요청)
+      const manyTab = !!((state.tabs || []).find((t) => t.id === state.tab) || {}).many;
+      const many = manyTab && !HCARD.matches && !LIST_MODE.matches && cards.length > 5;
       board.classList.toggle('many', many);
-      board.classList.toggle('many6', cards.length > 5); // 2열 가로 카드(태블릿 세로)에서도 6장 넘으면 좁힐 때 표지 칸을 더 줄인다
+      board.classList.toggle('many6', manyTab && cards.length > 5); // 2열 가로 카드(태블릿 세로)에서도 6장 넘으면 좁힐 때 표지 칸을 더 줄인다
       board.style.setProperty('--mc', cards.length > 6 ? 4 : 3);
       board.classList.remove('tight');
     }
