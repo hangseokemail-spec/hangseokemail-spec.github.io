@@ -5,7 +5,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
 - 가판대 파일: `index.html` `hub.js` `home.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
-- 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `ai-guide/`(AI 잘 쓰는 법)는 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고, 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`).
+- 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `chart/`(Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
 
 ## 1. 꼭 지킬 것
@@ -22,7 +22,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 파일 | 하는 일 |
 |---|---|
 | `projects.json` | 탭(`tabs`), 칸 순서(`groups`), 프로그램 목록(`projects`), 큰 제목(`headline`·`credit`), 미국 휴장일(`usMarketClosed`). **새 프로그램은 여기에 한 덩어리만 더한다.** |
-| `hub.js` | 열 때마다 각 프로그램의 목록 JSON을 직접 읽어(캐시 없이) 최신 호 카드를 그린다. 20분마다·화면에 돌아올 때 다시 읽는다. 어댑터: `index`(목록 JSON) · `seoks-wind` · `guru13f` · `stock` · `hub`(hub.json 한 개) · `static`. `source.stack`(최대 8)이면 최근 호마다 카드(`id--2`…)를 늘린다 |
+| `hub.js` | 열 때마다 각 프로그램의 목록 JSON을 직접 읽어(캐시 없이) 최신 호 카드를 그린다. 20분마다·화면에 돌아올 때 다시 읽는다. 어댑터: `index`(목록 JSON) · `seoks-wind` · `guru13f` · `stock` · `chart`(Chart의 `data/top10.json`) · `hub`(hub.json 한 개) · `static`. `source.stack`(최대 8)이면 최근 호마다 카드(`id--2`…)를 늘린다 |
 | `index.html` | 디자인 전부(애플 홈페이지 느낌, Pretendard + Playfair Display, Noto Serif KR 900). 반응형 4가지: PC·태블릿 가로(세로 카드) / 태블릿 세로·휴대폰 가로(가로 카드 2줄) / 휴대폰 세로(1줄 목록) / 낮은 가로 화면(압축) |
 | `summaries.json` | `프로그램 id → 호 키 → 핵심 한 문장`. 호 키는 `python3 tools/latest.py`가 알려 준다 |
 | `home.js` | 각 프로그램 화면의 떠 있는 '가판대' 단추(끌어서 옮기기, 기기마다 자리 기억) |
@@ -40,6 +40,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 시장·투자 | seokonomy | SEOKONOMY | /news/seokonomy/ | 토 08:00 | 주간지 채팅(news-data `WEEKLY.md`) — 발행 뒤 summaries.json에 요약을 직접 넣음 |
 | 시장·투자 | guru13f | 구루들의 움직임 | /guru13f/ | 분기마다(분기 말+45일) | guru13f 저장소 |
 | 시장·투자 | stock | Seok's Stock | /stock/#backtest | 언제든(시세 매일 자동) | 이 저장소 stock/ 작업 |
+| 시장·투자 | chart | Seok's Chart | /chart/ | 언제든(판정 화~토 07:10 KST 자동, 장중 15분 가격) — 카드는 오늘의 TOP10 종가 판정 | 이 저장소 chart/ 작업(claude.ai 프로젝트 「기술적 분석 앱」) |
 | 과학 | bios | 바이오스 | /bios/ | 금 19:00 | 바이오스 예약(news-data seokscope) |
 | 과학 | nova | Nova | /nova/ | 금 22:00(`publishAt`) | Nova 예약(nova 저장소) |
 | 과학 | bioinfo | 바이오인포 매뉴얼 | /bioinfo-manual/ | 언제든(수업용 실습 매뉴얼 20주제) | bioinfo-manual 저장소 |
@@ -56,8 +57,8 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - **요약은 그 호 전체를 관통하는 핵심 생각을 완결된 한 문장으로 직접 쓴다.** "이런 내용이 들어 있어요"·"~를 다룹니다" 금지, 원문 문장 잘라 붙이기 금지, 결론으로 맺거나 질문으로 끝냄, **말줄임표로 끝내지 않음**. 제목을 되풀이하지 않는다. Nova는 해요체, 나머지는 한다체. 요약이 없으면 아무 문장이나 넣지 말고 비워 둔다.
 - 카드 요약은 **양쪽 정렬**(글자 사이 줄바꿈), 카드 제목은 낱말을 쪼개지 않고 두 줄 길이를 고르게. 앞으로 새 카드도 같게.
 - **카드 크기는 모두 같고**, 같은 줄 카드는 위아래가 맞는다. 글은 자르지 않는다.
-- **탭마다 한 화면에** 다 보이게: 탭을 누르면 탭 막대가 위에 붙도록 올리고, 넓은 화면에서 한 줄에 안 들어가면 카드 너비를 줄여(최소 200px) 한 줄에 담는다. 그래도 창 아래로 넘치면 `hub.js`가 판에 `.tight`를 붙여 카드 안 여백·줄 간격만 좁힌다(태블릿 세로는 표지 칸 33%). 좁혀도 안 들어가면 원래 크기로 둔다. 휴대폰 세로 목록은 제외. **표지 비율 3:4는 바꾸지 않는다** — 풍향계·13F·Stock·구구탑 SVG는 위아래 끝까지 글자가 있어 4:5로 자르면 잘린다. 높이 820px 이하 넓은 화면은 탭 막대 주변 여백도 줄인다. **질문 탭만**(탭 설정 `many: true`) 넓은 화면에서 가로 카드 3열(`.many`). 다른 탭('새로 나온 것' 포함)은 카드가 많아도 원래 세로 카드 그대로(2026-11-25 선생님 요청 — 다른 화면까지 가로 카드가 되니 볼품없다고 하심).
-- **탭 안 순서**: 기본은 자주 나오는 순서, 탭에 `order`가 있으면 그 순서. 시장·투자는 Seok's Paper → 증시 풍향계 → Seok's Stock → SEOKONOMY → 구루들의 움직임(2026-11-25 선생님 요청).
+- **탭마다 한 화면에** 다 보이게: 탭을 누르면 탭 막대가 위에 붙도록 올리고, 넓은 화면에서 한 줄에 안 들어가면 카드 너비를 줄여(최소 200px, 그래도 안 되면 카드 사이 14px·최소 176px `.narrow`) 한 줄에 담는다. 그래도 창 아래로 넘치면 `hub.js`가 판에 `.tight`를 붙여 카드 안 여백·줄 간격만 좁힌다(태블릿 세로는 표지 칸 33%). 좁혀도 안 들어가면 원래 크기로 둔다. 휴대폰 세로 목록은 제외. **표지 비율 3:4는 바꾸지 않는다** — 풍향계·13F·Stock·구구탑 SVG는 위아래 끝까지 글자가 있어 4:5로 자르면 잘린다. 높이 820px 이하 넓은 화면은 탭 막대 주변 여백도 줄인다. **질문 탭만**(탭 설정 `many: true`) 넓은 화면에서 가로 카드 3열(`.many`). 다른 탭('새로 나온 것' 포함)은 카드가 많아도 원래 세로 카드 그대로(2026-11-25 선생님 요청 — 다른 화면까지 가로 카드가 되니 볼품없다고 하심). 시장·투자 6장도 세로 카드 한 줄(`.narrow`). 높이 820px 이하 넓은 화면의 질문 탭 `.tight`는 표지 칸 20%.
+- **탭 안 순서**: 기본은 자주 나오는 순서, 탭에 `order`가 있으면 그 순서. 시장·투자는 Seok's Paper → 증시 풍향계 → Seok's Stock → Seok's Chart → SEOKONOMY → 구루들의 움직임(2026-11-25 선생님 요청, Chart는 11-26 등록 때 같은 도구인 Stock 다음에).
 - **질문 탭은 최근 6호까지 카드로**(2026-11-25 선생님 요청 — 처음 8호에서 6호로 줄임, 더 많아지면 오래된 것부터 안 보임). 읽음은 호마다 따로, '전체' 탭엔 첫 장만.
 - **읽음 표시**: 새 호를 안 눌렀으면 파란 점 + "새로 나왔어요/아직 안 봤어요", 누르면 "봤어요". '새로 나온 것' 탭과 '안 본 것' 알약.
 - 다음 호 안내와 늦어짐 표시는 실제 발행 일정과 맞아야 한다. 일정이 바뀐 프로그램은 `schedule`을 바로 고친다.
@@ -66,11 +67,11 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 5. 할 일이 생겼을 때
 - **새 프로그램 넣기**(선생님이 주소만 주면 끝까지 알아서):
   1. 그 사이트의 목록 JSON·호별 파일 구조를 읽고, 일정은 그 작업의 지침에서 확인한다(추측하지 않는다).
-  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
+  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
   3. 첫 호 요약을 직접 읽고 써서 `summaries.json`에 넣는다.
   4. 그 사이트 index.html 끝에 단추 한 줄(아래). 그 사이트가 다른 저장소·다른 작업 것이면 한 줄만 넣고 그 작업 지침에 "지우지 말 것"을 적어 둔다.
   5. `tools/check.py` → 커밋·푸시 → 실제 주소 확인 → README·인수인계서 표 갱신.
-- **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock(머리에 '‹ 가판대' 링크가 있음). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것").
+- **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock·chart(머리에 '‹ 가판대' 링크가 있음). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것").
 - **요약**: 예약 「가판대 요약 쓰기 (매일 07:53·19:53·22:53)」(trig_01XA8qd26LEev9cTaikgUWeL)가 `tools/latest.py`에서 요약 없는 새 호만 읽고 써 넣는다(summaries.json만 고침). `stack` 프로그램은 카드에 보이는 호마다 한 줄씩 나오니 지난 호의 빠진 요약도 채운다. 개정판으로 날짜가 바뀌면 호 키가 바뀌어 새 요약이 필요하다(질문 1번 2026-11-19→11-20). SEOKONOMY는 주간지 채팅이 직접 넣는다(이미 있으면 서로 건너뜀).
 - **해마다 12월**: `projects.json`의 `usMarketClosed`에 다음 해 미국 휴장일을 더한다(news-data `config/us_market_holidays.json`과 같게). 지금 2026·2027년까지.
 - **구구탑에 새 층이 열리면**: 구구탑의 `cover.reached`·`cover.floors`·`source.summary`.
