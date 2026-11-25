@@ -99,6 +99,7 @@
     return `${ny}-${String(mm).padStart(2, '0')}-${last}`;
   };
   const cadText = (p) => {
+    if (p.cad) return p.cad; // 일정을 읽을 수 없는 도구(잠긴 앱 등)는 적어 둔 주기 글을 그대로(예: ETF 트래커 "화~토 01:00")
     const s = p.schedule;
     if (s && s.every === 'quarter') return '분기마다';
     if (!s) return p.group === 'always' ? '언제든' : '';
@@ -730,6 +731,41 @@
     </svg>`;
   };
 
+  // 액티브 ETF 트래커 표지: 앱처럼 따뜻한 종이 바탕, 운용사 × 종목 '공통점 지도'(모양만, 실제 자료 아님)와 합의 칸, 편입·편출 막대, 잠금 띠.
+  const etfSVG = (c) => {
+    const ACC = '#c2593b', ACC2 = '#2f6f8f', FG = '#1f1e1b', MU = '#6b6862';
+    const R = 6, C = 8, X0 = 70, Y0 = 134, W = 24, H = 20, G = 2.6, HOT = 2;
+    const lv = (r, k) => (k === HOT ? 0.78 + ((r * 7) % 3) * 0.07 : [0.08, 0.16, 0.3, 0.5, 0.12, 0.62, 0.22, 0.4][(r * 5 + k * 3 + (r * k) % 4) % 8]);
+    const cells = [];
+    for (let r = 0; r < R; r++) {
+      cells.push(`<rect x="22" y="${Y0 + r * (H + G) + 6}" width="${[38, 30, 34, 26, 36, 28][r]}" height="7" rx="3.5" fill="${MU}" opacity=".28"/>`);
+      for (let k = 0; k < C; k++) cells.push(`<rect x="${(X0 + k * (W + G)).toFixed(1)}" y="${(Y0 + r * (H + G)).toFixed(1)}" width="${W}" height="${H}" rx="4" fill="${ACC}" opacity="${lv(r, k).toFixed(2)}"/>`);
+    }
+    const hx = X0 + HOT * (W + G) - 3, gh = R * (H + G) - G + 6;
+    const bars = (y, col, ws) => ws.map((w, i) => `<rect x="${118 + i * 54}" y="${y}" width="${w}" height="9" rx="4.5" fill="${col}" opacity="${(0.9 - i * 0.22).toFixed(2)}"/>`).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '액티브 ETF 트래커')} 표지">
+      <rect width="300" height="400" fill="#fbfaf7"/>
+      <rect width="300" height="6" fill="${ACC}"/>
+      <text x="22" y="34" fill="${ACC}" font-size="10.5" font-weight="800" letter-spacing="1.6">${esc(c.kicker || 'ACTIVE ETF TRACKER')}</text>
+      <text x="21" y="66" fill="${FG}" font-size="27" font-weight="900" letter-spacing="-1">${esc(c.title || '액티브 ETF 트래커')}</text>
+      <text x="22" y="88" fill="${MU}" font-size="12">${esc(c.sub || '')}</text>
+      <line x1="22" y1="100" x2="278" y2="100" stroke="${FG}" stroke-width="1"/>
+      <text x="22" y="122" fill="${FG}" font-size="11" font-weight="800">공통점 지도</text>
+      <text x="278" y="122" fill="${MU}" font-size="9.5" text-anchor="end">운용사 × 종목</text>
+      ${cells.join('')}
+      <rect x="${hx}" y="${Y0 - 3}" width="${W + 6}" height="${gh}" rx="6" fill="none" stroke="${ACC}" stroke-width="2"/>
+      <rect x="${hx - 3}" y="${Y0 + gh}" width="${W + 12}" height="15" rx="7.5" fill="${ACC}"/>
+      <text x="${hx + (W + 6) / 2}" y="${Y0 + gh + 11}" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">합의</text>
+      <text x="22" y="${Y0 + gh + 44}" fill="${ACC}" font-size="11" font-weight="800">▲ 편입·확대</text>
+      ${bars(Y0 + gh + 36, ACC, [46, 34, 22])}
+      <text x="22" y="${Y0 + gh + 66}" fill="${ACC2}" font-size="11" font-weight="800">▼ 축소·편출</text>
+      ${bars(Y0 + gh + 58, ACC2, [38, 26, 16])}
+      <rect x="14" y="356" width="272" height="30" rx="15" fill="#f3efe7"/>
+      <g transform="translate(30 362)" fill="none" stroke="${MU}" stroke-width="1.6"><rect x="0" y="7" width="12" height="10" rx="2" fill="${MU}" stroke="none"/><path d="M2.6 7V4.6a3.4 3.4 0 0 1 6.8 0V7"/></g>
+      <text x="50" y="375.5" fill="${MU}" font-size="10.5" font-weight="700">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'chart', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -775,6 +811,9 @@
     } else if (st === 'dangol') {
       el.className = 'cv cv-wind';
       el.innerHTML = dangolSVG(c);
+    } else if (st === 'etf') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = etfSVG(c);
     } else if (st === 'aimanual') {
       el.className = 'cv cv-wind';
       el.innerHTML = aimanualSVG(c);

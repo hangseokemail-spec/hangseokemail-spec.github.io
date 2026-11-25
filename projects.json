@@ -8,14 +8,22 @@
     {
       "id": "market",
       "name": "시장·투자",
-      "note": "매일 아침 신문과 풍향계, 언제든 쓰는 백테스트 도구와 차트 판정, 토요일 아침 주간지, 분기마다 구루들의 13F.",
+      "note": "매일 아침 신문과 풍향계, 운용역들의 미국 뷰를 읽는 ETF 트래커, 토요일 아침 주간지, 분기마다 구루들의 13F.",
       "order": [
         "news",
         "seoks",
-        "stock",
-        "chart",
+        "etf",
         "seokonomy",
         "guru13f"
+      ]
+    },
+    {
+      "id": "tools",
+      "name": "투자 도구",
+      "note": "언제든 꺼내 쓰는 백테스트·자금 설계와, 차트만 보고 판단하는 시총 상위 100 판정.",
+      "order": [
+        "stock",
+        "chart"
       ]
     },
     {
@@ -344,12 +352,37 @@
       "summaryTone": "한다체"
     },
     {
+      "id": "etf",
+      "name": "액티브 ETF 트래커",
+      "kind": "펀드매니저 뷰 추적",
+      "desc": "국내 상장 액티브 ETF 중 미국 주식에 투자하는 것들의 보유 종목과 매매를 매일 모아, 운용역들의 미국 시장 뷰와 그 변화를 읽는 앱(비밀번호 잠금)",
+      "group": "always",
+      "tab": "market",
+      "url": "/etf-tracker/#today",
+      "accent": "#c2593b",
+      "cad": "화~토 01:00",
+      "source": {
+        "type": "static",
+        "label": "미국 관련 액티브 ETF",
+        "title": "운용역의 장바구니로 읽는 미국",
+        "summary": "미국 주식을 담은 국내 액티브 ETF의 보유와 매매를 매일 모으면, 펀드매니저들이 미국 시장을 보는 눈과 그 변화가 간접적으로 드러난다."
+      },
+      "statusText": "비밀번호로 열어요",
+      "cover": {
+        "style": "etf",
+        "kicker": "ACTIVE ETF TRACKER",
+        "title": "액티브 ETF 트래커",
+        "sub": "펀드매니저의 눈으로 읽는 미국",
+        "foot": "매일 새벽 1시 총평 · 비밀번호로 열어요"
+      }
+    },
+    {
       "id": "stock",
       "name": "Seok's Stock",
       "kind": "투자 도구",
       "desc": "한국·미국 주식과 ETF 백테스트, 목표·노후 자금 설계, 내 자산 위험 점검",
       "group": "always",
-      "tab": "market",
+      "tab": "tools",
       "url": "/stock/#backtest",
       "accent": "#19c3a6",
       "source": {
@@ -371,7 +404,7 @@
       "kind": "차트 판정 도구",
       "desc": "미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 주는 앱. 시총 상위 100 보드와 오늘의 TOP10, 사요? 마요?",
       "group": "always",
-      "tab": "market",
+      "tab": "tools",
       "url": "/chart/",
       "accent": "#e03131",
       "source": {
