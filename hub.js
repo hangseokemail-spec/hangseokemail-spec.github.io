@@ -618,6 +618,45 @@
     </svg>`;
   };
 
+  // AI 사용설명서 표지: 밝은 회색 바탕, 파란 AI 표시, 코스 색 띠를 단 카드 세 장이 겹친 모습(맨 앞은 요청문 복사 칸), 아래 7개 코스 색 점.
+  const aimanualSVG = (c) => {
+    const COURSE = ['#0c8599', '#5f3dc4', '#2b8a3e', '#1971c2', '#d9480f', '#d6336c', '#5f3dc4'];
+    const back = (x, y, rot, col) => `<g transform="rotate(${rot} ${x + 100} ${y + 75})">
+        <rect x="${x + 2}" y="${y + 4}" width="200" height="150" rx="14" fill="#15181e" opacity=".06"/>
+        <rect x="${x}" y="${y}" width="200" height="150" rx="14" fill="#fff" stroke="#e1e4ea"/>
+        <rect x="${x + 16}" y="${y + 16}" width="44" height="8" rx="4" fill="${col}" opacity=".85"/>
+        <rect x="${x + 16}" y="${y + 38}" width="130" height="9" rx="4.5" fill="#15181e" opacity=".75"/>
+        <rect x="${x + 16}" y="${y + 56}" width="160" height="6" rx="3" fill="#8a92a0" opacity=".45"/>
+        <rect x="${x + 16}" y="${y + 68}" width="120" height="6" rx="3" fill="#8a92a0" opacity=".45"/></g>`;
+    const chip = (x, y, w, t, fg, bg) => `<rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="${bg}"/><text x="${x + w / 2}" y="${y + 12.5}" fill="${fg}" font-size="9" font-weight="600" text-anchor="middle">${t}</text>`;
+    const dots = COURSE.map((col, i) => `<circle cx="${30 + i * 13}" cy="381" r="4.6" fill="${col}"/>`).join('');
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || 'AI 사용설명서')} 표지">
+      <rect width="300" height="400" fill="#f5f6f8"/>
+      <rect x="22" y="22" width="28" height="28" rx="7" fill="#3b5bdb"/>
+      <text x="36" y="41" fill="#fff" font-size="12.5" font-weight="800" text-anchor="middle">AI</text>
+      <text x="58" y="40.5" fill="#5d6573" font-size="11.5" font-weight="700">${esc(c.kicker || '')}</text>
+      <text x="21" y="90" fill="#15181e" font-size="34" font-weight="800" letter-spacing="-1.2">${esc(c.title || 'AI 사용설명서')}</text>
+      <text x="23" y="114" fill="#5d6573" font-size="12.5">${esc(c.sub || '')}</text>
+      ${back(70, 140, 9, '#d6336c')}${back(46, 150, -6, '#5f3dc4')}
+      <rect x="40" y="174" width="226" height="186" rx="16" fill="#15181e" opacity=".07"/>
+      <rect x="36" y="168" width="226" height="186" rx="16" fill="#fff" stroke="#e1e4ea"/>
+      <text x="52" y="194" fill="#0c8599" font-size="10.5" font-weight="800">기본 0-2</text>
+      <text x="52" y="216" fill="#15181e" font-size="15" font-weight="800">스킬 설치하는 법</text>
+      <rect x="52" y="226" width="176" height="6" rx="3" fill="#8a92a0" opacity=".45"/>
+      <rect x="52" y="238" width="140" height="6" rx="3" fill="#8a92a0" opacity=".45"/>
+      <rect x="52" y="254" width="194" height="58" rx="10" fill="#e8edff"/>
+      <text x="62" y="272" fill="#3b5bdb" font-size="9.5" font-weight="800">요청문</text>
+      <rect x="62" y="280" width="120" height="5.5" rx="2.75" fill="#3b5bdb" opacity=".35"/>
+      <rect x="62" y="291" width="92" height="5.5" rx="2.75" fill="#3b5bdb" opacity=".35"/>
+      <rect x="196" y="262" width="42" height="20" rx="10" fill="#3b5bdb"/>
+      <text x="217" y="275.5" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">복사</text>
+      ${chip(52, 324, 34, '15분', '#5d6573', '#f0f2f5')}${chip(92, 324, 34, '입문', '#5d6573', '#f0f2f5')}${chip(132, 324, 50, '▶ 영상 1', '#3b5bdb', '#e8edff')}
+      <path d="M232 326l5 5 9-10" fill="none" stroke="#2b8a3e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dots}
+      <text x="276" y="385" fill="#5d6573" font-size="10.5" font-weight="600" text-anchor="end">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -660,6 +699,9 @@
     } else if (st === 'dangol') {
       el.className = 'cv cv-wind';
       el.innerHTML = dangolSVG(c);
+    } else if (st === 'aimanual') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = aimanualSVG(c);
     } else if (st === 'type') {
       el.className = 'cv cv-type';
       el.innerHTML = `<div class="ty-mast">${esc(c.mast || p.name)}</div><div class="ty-q" aria-hidden="true">?</div>
