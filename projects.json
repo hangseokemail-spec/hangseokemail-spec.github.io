@@ -361,7 +361,7 @@
           }
         },
         "summary": "{summary}",
-        "stack": 8,
+        "stack": 6,
         "stackBy": "no",
         "stackStatus": "지난 질문"
       },
