@@ -1,38 +1,73 @@
 """'이 기업 사요? 마요?' — 선생님 전용 자산관리사 판정(선생님 지시 2026-11-25).
-기술적 분석(이 앱) + 기업 세부 분석(미국 초거대 기업 TOP100) + 매크로(증시 풍향계·현황판) + 석스 페이퍼(최근 호)를 한 묶음으로 만들고,
-담당 셋(기술·기업·시장, 오퍼스)이 따로 판단한 뒤 자산관리사(페이블)가 최종 결론을 낸다. 절차는 chart/SAYO.md, 지시문은 chart/prompts/sayo.md.
-판정은 채팅에서 요청할 때만 만든다("NVDA 사요?").
+기술적 분석(이 앱) + 기업 세부 분석(미국 초거대 기업 TOP100) + 매크로(증시 풍향계·현황판) + 석스 페이퍼(최근 호)를 한 묶음으로 만들고 판정을 기록한다.
+절차는 chart/SAYO.md, 지시문은 chart/prompts/sayo.md.
 
-  python3 sayo.py prep <티커> [작업 폴더=/tmp/sayo]     → <작업 폴더>/<티커>/packet.json
-  python3 sayo.py write <티커> [작업 폴더=/tmp/sayo]    → data/sayo/<티커>.json(이력, 최신이 앞) + data/sayo/index.json
-     (작업 폴더에 opinion_tech.json · opinion_biz.json · opinion_macro.json · final.json 이 있어야 함)
+99안(선생님 결정 2026-11-25 "그럼 99안으로 가자" — 근거: 프로젝트 문서 claude/ta-db/사요_구조_시험.md):
+  · 처음 판정·큰 사건(실적·인수 등)·기초가 오래됨  → 네 명(기술·기업·시장 담당 오퍼스 3 + 자산관리사 페이블 1)
+  · 그 밖의 갱신                                   → 갱신 담당 1명(오퍼스)이 지난 네 명 판정 근거에서 바뀐 것만
+  · 단추(화면)                                     → AI 없이 코드: 판정 때 코드가 만든 가격대별 판정표 + 종가 조건으로 지금 가격의 판정
+  · 매일(코드)                                     → 재평가 표시(flags.json)·결과 채점(grades.json) — 표시 난 종목은 자동 갱신 예약이 다시 판정
+
+  python3 sayo.py prep <티커> [작업 폴더=/tmp/sayo] [--full] [--panel4]
+        → <작업 폴더>/<티커>/packet.json. '판정 팀'(넷/하나/하나+검토)과 이유를 정해 묶음에 넣는다.
+          --full: 지난 판정 없이 처음부터 네 명 / --panel4: 갱신 묶음 그대로 네 명(선생님 '꼼꼼히')
+  python3 sayo.py write <티커> [작업 폴더] [--force]
+        → 검증(형식 오류면 끝 코드 2) → 하나 판정이 뒤집힘·확신도 낮음·관점 갈림이면 끝 코드 3(네 명으로 올릴 것)
+        → data/sayo/<티커>.json(이력·판정표·계획 계산·유효 기간) + data/sayo/index.json + db/sayo/<티커>/<날짜-시각>.json
+  python3 sayo.py escalate <티커> [작업 폴더]   → 끝 코드 3 뒤: 같은 묶음을 네 명 판정으로 바꿈(하나 답은 light_final.json으로 남김)
+  python3 sayo.py daily [시세 폴더]            → flags(재평가 표시) + grade(결과 채점). GitHub Actions chart-daily가 매일 돌림(토큰 없음)
+  python3 sayo.py flags | grade [시세 폴더]
+  python3 sayo.py audit pick                    → 월간 그림자 비교 대상(지난 35일 안 '하나' 갱신 하나)의 묶음을 /tmp/sayo_audit/<티커>/에 꺼냄
+  python3 sayo.py audit record <티커>           → 네 명 결과·채점 둘을 db/sayo/quality.json에 남기고 갱신 팀 정책(db/sayo/policy.json)을 정함
+  python3 sayo.py backfill                      → 예전 판정 기록에 판정표·계획 계산·유효 기간·팀을 채움(한 번)
 
 데이터베이스(선생님 지시 2026-11-25 "한번 판단한 정보는 데이터베이스에 남겨서 다음에 동일 종목 물어보면
 기존 판단 근거에서 새롭게 갱신된 정보만 추가해서 판단하면 되게 해줘"):
-  - write가 판정마다 근거 묶음·담당 셋 의견·최종 결론을 db/sayo/<티커>/<날짜시각>.json에 통째로 남기고,
+  - write가 판정마다 근거 묶음·의견·최종 결론을 db/sayo/<티커>/<날짜시각>.json에 통째로 남기고,
     화면 기록(data/sayo/<티커>.json)에는 다음 비교용 핵심 숫자(snap)를 함께 남긴다.
-  - 같은 종목을 다시 prep하면 '갱신' 묶음을 만든다: 지난 판정(결론·근거·가격 계획·바뀌는 조건) + 그 뒤 바뀐 것(코드가 숫자 비교)
-    + 지금 자료 중 바뀐 부분만(TOP100 보고서 판이 같으면 상세는 빼고, 신문은 지난 판정 뒤 새 호만). 처음부터 다시 보려면 --full.
+  - 같은 종목을 다시 prep하면 '갱신' 묶음: 지난 판정 + (지난 것이 하나 갱신이면) 기초 네 명 판정 + 그 뒤 바뀐 것(코드 비교) + 지금 자료 중 바뀐 부분.
 """
-import os, sys, json, re, datetime as dt, urllib.request
+import os, sys, json, re, glob, shutil, datetime as dt, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 SITE = "https://hangseokemail-spec.github.io"
 UA = {"User-Agent": "Mozilla/5.0"}
 ROLES = {"tech": "기술 담당", "biz": "기업 담당", "macro": "시장 담당"}
+VIEWS = {"tech": "기술 관점", "biz": "기업 관점", "macro": "시장 관점(반대편)"}
 VERDICTS = ("사요", "기다려요", "마요")
+KST = dt.timezone(dt.timedelta(hours=9))
+
+# ── 99안 기준값(바꿀 때는 MONTHLY.md '사요? 마요? 품질 점검' 결과로만, 바꾼 까닭을 db/sayo/quality.json에 남긴다) ──
+VALID_TD = 20            # 판정표 유효 거래일(그 전에 실적이 있으면 실적 전날까지)
+BASE_MAX_DAYS = 60       # 기초(네 명) 판정이 이보다 오래되면 다음 판정은 네 명
+MAX_LIGHT_STREAK = 4     # 하나 갱신이 이만큼 이어지면 다음은 네 명
+ESC_CONF = 55            # 하나 판정 확신도가 이보다 낮으면 네 명으로 올림
+TGT_MOVE = 10.0          # 평균 목표가가 이만큼(%) 바뀌면 재평가
+REC_MOVE = 0.3           # 투자의견(1~5)이 이만큼 바뀌면 재평가
+DEC_MOVE = 4             # 다각도 모델 10단계가 이만큼 바뀌면 재평가
+BIG_WORDS = ("인수", "합병", "피인수", "매각", "분사", "소송", "조사", "리콜", "가이던스", "실적", "하향", "상향", "사임", "CEO", "분할",
+             "증자", "유상", "규제", "제재", "파산", "해킹", "유출", "중단", "반독점")
+Q_TARGET, Q_WARN, Q_FLOOR = 99, 97, 95   # 월간 그림자 비교 점수: 목표 · 두 달 평균 경보 · 한 번이라도 바닥
+
+
+_cache = {}
 
 
 def web(path, tries=3):
+    if path in _cache:
+        return _cache[path]
+    out = None
     for i in range(tries):
         try:
-            return json.loads(urllib.request.urlopen(urllib.request.Request(SITE + path, headers=UA), timeout=40).read())
+            out = json.loads(urllib.request.urlopen(urllib.request.Request(SITE + path, headers=UA), timeout=40).read())
+            break
         except urllib.error.HTTPError as e:
-            if e.code == 404: return None
+            if e.code == 404: break
         except Exception:
             pass
-    return None
+    _cache[path] = out
+    return out
 
 
 def cut(x, n=600):
@@ -40,6 +75,77 @@ def cut(x, n=600):
     return s if len(s) <= n else s[:n] + "…"
 
 
+def jload(p, default=None):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return default
+
+
+def jdump(o, p, indent=1):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(o, open(p, "w"), ensure_ascii=False, indent=indent)
+
+
+def today_kst():
+    return dt.datetime.now(KST).date()
+
+
+def num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+# ───────────────────────── 미국 거래일 ─────────────────────────
+def holidays():
+    pj = web("/projects.json") or {}
+    return set(pj.get("usMarketClosed") or [])
+
+
+def is_trading(d, H):
+    return d.weekday() < 5 and d.isoformat() not in H
+
+
+def add_trading_days(d0, n, H):
+    d, k = d0, 0
+    while k < n:
+        d += dt.timedelta(days=1)
+        if is_trading(d, H): k += 1
+    return d
+
+
+def prev_trading_day(d, H):
+    d -= dt.timedelta(days=1)
+    while not is_trading(d, H): d -= dt.timedelta(days=1)
+    return d
+
+
+def early_closes(year):
+    """반일장(추정): 추수감사절 다음 날, 12/24·7/3(평일일 때)."""
+    nov1 = dt.date(year, 11, 1)
+    thanks = nov1 + dt.timedelta(days=(3 - nov1.weekday()) % 7 + 21)
+    out = [thanks + dt.timedelta(days=1)]
+    for m, d in ((12, 24), (7, 3)):
+        x = dt.date(year, m, d)
+        if x.weekday() < 5: out.append(x)
+    return sorted(out)
+
+
+def parse_us_date(s):
+    try:
+        m, d, y = (int(x) for x in str(s).strip().split("/"))
+        return dt.date(y, m, d)
+    except Exception:
+        return None
+
+
+def iso(s):
+    try:
+        return dt.date.fromisoformat(str(s)[:10])
+    except Exception:
+        return None
+
+
+# ───────────────────────── 자료 묶음 ─────────────────────────
 def tech_part(tk):
     p = os.path.join(ROOT, "data", "t", f"{tk}.json")
     if not os.path.exists(p):
@@ -79,14 +185,20 @@ def tech_part(tk):
     }
 
 
-def biz_part(tk):
-    top = web("/top100/data/top100.json") or {"rows": []}
-    row = next((r for r in top["rows"] if r["t"] == tk), None)
-    lab = {"mc": "시총(백만$)", "px": "주가", "r1d": "1일%", "r1w": "1주%", "r1m": "1개월%", "r3m": "3개월%", "ytd": "연초 이후%", "r1y": "1년%", "r3y": "3년%", "r5y": "5년%",
+BIZ_LAB = {"mc": "시총(백만$)", "px": "주가", "r1d": "1일%", "r1w": "1주%", "r1m": "1개월%", "r3m": "3개월%", "ytd": "연초 이후%", "r1y": "1년%", "r3y": "3년%", "r5y": "5년%",
            "sg": "매출 성장%", "sq": "최근 분기 매출 성장%", "eg": "이익 성장%", "egt": "내년 EPS 성장%", "eps": "EPS", "pe": "P/E", "fpe": "선행 P/E", "ps": "P/S", "eve": "EV/EBITDA",
            "gm": "매출총이익률%", "om": "영업이익률%", "nm": "순이익률%", "roe": "ROE%", "roic": "ROIC%", "dy": "배당수익률%", "beta": "베타", "h52": "52주 고점 대비%",
-           "tgt": "평균 목표가", "rec": "투자의견(1 강력매수~5 매도)"}
-    out = {"TOP100 목록 기준": top.get("snap"), "기본 수치": {lab.get(k, k): v for k, v in (row or {}).items() if k in lab} if row else None}
+           "tgt": "평균 목표가", "rec": "투자의견(1 강력매수~5 매도)", "earn": "실적 발표일(최근 또는 다음, 월/일/년)", "sh": "주식 수(백만)"}
+
+
+def top100_row(tk):
+    top = web("/top100/data/top100.json") or {"rows": []}
+    return top, next((r for r in top["rows"] if r["t"] == tk), None)
+
+
+def biz_part(tk):
+    top, row = top100_row(tk)
+    out = {"TOP100 목록 기준": top.get("snap"), "기본 수치": {BIZ_LAB.get(k, k): v for k, v in (row or {}).items() if k in BIZ_LAB} if row else None}
     if not row:
         uni = web("/top100/data/universe.json")
         if uni and "rows" in uni:
@@ -138,23 +250,83 @@ def macro_part():
     }
 
 
-def news_part(tk, name):
-    ix = web("/news/data/index.json") or {}
-    eds = (ix.get("editions") or [])[:2]
-    out = {"최근 호": [{"date": e["date"], "호": e.get("issue"), "리드": e.get("lead")} for e in eds], "이 종목 언급": [], "칼럼(편집장 시각)": None, "매크로": None}
+def mentions(tk, name, editions):
+    """신문 호들(목록 항목)에서 이 종목 언급을 찾는다."""
     keys = [tk] + [k for k in re.split(r"[ ,.]+", name or "") if len(k) > 3][:1]
-    for i, e in enumerate(eds):
+    out = []
+    for e in editions:
         E = web(f"/news/data/editions/{e['date']}.json")
         if not E: continue
-        if i == 0:
-            out["칼럼(편집장 시각)"] = cut(E.get("column"), 1500)
-            out["매크로"] = cut(E.get("macro"), 1500)
         for sec in ("hot", "company", "earnings", "picks", "social"):
             for it in (E.get(sec) or []) if isinstance(E.get(sec), list) else []:
                 s = json.dumps(it, ensure_ascii=False)
                 if tk in (it.get("tickers") or []) or any(k in s for k in keys):
-                    out["이 종목 언급"].append({"date": e["date"], "칸": sec, "제목": it.get("title"), "요약": cut(it.get("summary") or it, 500)})
-    out["이 종목 언급"] = out["이 종목 언급"][:6]
+                    out.append({"date": e["date"], "칸": sec, "제목": it.get("title"), "요약": cut(it.get("summary") or it, 500)})
+    return out
+
+
+def news_part(tk, name):
+    ix = web("/news/data/index.json") or {}
+    eds = (ix.get("editions") or [])[:2]
+    out = {"최근 호": [{"date": e["date"], "호": e.get("issue"), "리드": e.get("lead")} for e in eds], "이 종목 언급": mentions(tk, name, eds)[:6],
+           "칼럼(편집장 시각)": None, "매크로": None}
+    if eds:
+        E = web(f"/news/data/editions/{eds[0]['date']}.json") or {}
+        out["칼럼(편집장 시각)"] = cut(E.get("column"), 1500)
+        out["매크로"] = cut(E.get("macro"), 1500)
+    return out
+
+
+def calc_part(tech, biz):
+    """코드 계산(AI가 다시 계산하지 않게): 각 가격의 거리·손절까지·첫 저항까지·손익비·선행 P/E."""
+    if not isinstance(tech, dict):
+        return None
+    L, tr = tech["가격대"], tech["추세 수치"]
+    base = (biz or {}).get("기본 수치") or {}
+    p = (tech.get("지금 가격(지연)") or {}).get("price") or tech["종가"]
+    atr, stop = tr.get("atr14"), L.get("손절(종가)")
+    res = sorted(r[0] for r in (L.get("저항") or []))
+    tgt, fpe, px = base.get("평균 목표가"), base.get("선행 P/E"), base.get("주가")
+    feps = round(px / fpe, 3) if num(px) and num(fpe) and fpe > 0 else None
+
+    def pct(a, b):
+        return round((b / a - 1) * 100, 2) if num(a) and num(b) and a else None
+
+    def lvl(x):
+        if not num(x): return None
+        up = [r for r in res if r > x * 1.003]
+        r1 = up[0] if up else None
+        loss = x - stop if num(stop) else None
+        return {"가격": x, "지금 대비%": pct(p, x), "ATR 몇 배 거리": round((x - p) / atr, 2) if num(atr) and atr else None,
+                "손절까지%": pct(x, stop), "위 첫 저항": r1, "첫 저항까지%": pct(x, r1),
+                "평균 목표가까지%": pct(x, tgt), "선행 P/E(이 값에서)": round(x / feps, 1) if feps else None,
+                "손익비(첫 저항)": round((r1 - x) / loss, 2) if r1 and loss and loss > 0 else None,
+                "손익비(목표가)": round((tgt - x) / loss, 2) if num(tgt) and loss and loss > 0 else None}
+
+    return {"설명": "코드가 계산한 값 — 다시 계산하지 말고 이 숫자를 쓴다. 기준 가격은 지금 가격(지연)이 있으면 그것, 없으면 종가.",
+            "기준 가격": p, "ATR": atr, "선행 EPS(주가÷선행 P/E)": feps,
+            "지금 가격": lvl(p), "매수 후보": [lvl(x) for x in (L.get("매수") or [])], "지지": [lvl(s[0]) for s in (L.get("지지") or [])],
+            "판단 다시 가격": lvl(L.get("판단 다시"))}
+
+
+def schedule_part(tk, biz):
+    t = today_kst(); H = holidays()
+    lim = t + dt.timedelta(days=30)
+    base = (biz or {}).get("기본 수치") or {}
+    det = (biz or {}).get("상세 분석") if isinstance((biz or {}).get("상세 분석"), dict) else None
+    earn = parse_us_date(base.get("실적 발표일(최근 또는 다음, 월/일/년)"))
+    out = {"오늘(한국)": t.isoformat(),
+           "다음 미국 휴장일(30일 안)": [d for d in sorted(H) if t.isoformat() <= d <= lim.isoformat()],
+           "반일장(추정, 30일 안)": [d.isoformat() for d in early_closes(t.year) + early_closes(t.year + 1) if t <= d <= lim],
+           "실적 발표일(TOP100)": earn.isoformat() if earn else "자료 없음"}
+    if earn and earn >= t:
+        n, d = 0, t
+        while d < earn:
+            d += dt.timedelta(days=1)
+            if is_trading(d, H): n += 1
+        out["실적까지 거래일"] = n
+    if det and det.get("향후 일정"):
+        out["회사 일정(TOP100 상세)"] = det["향후 일정"][:6]
     return out
 
 
@@ -179,9 +351,11 @@ def snapshot(pk):
         "시장 국면": mk.get("state"), "시장 폭%": mk.get("breadth200"), "VIX": mk.get("vix"),
         "TOP100 보고서": (det or {}).get("보고서"), "P/E": base.get("P/E"), "선행 P/E": base.get("선행 P/E"), "평균 목표가": base.get("평균 목표가"),
         "투자의견": base.get("투자의견(1 강력매수~5 매도)"), "내년 EPS 성장%": base.get("내년 EPS 성장%"),
+        "실적 발표일": base.get("실적 발표일(최근 또는 다음, 월/일/년)"),
         "풍향계 날짜": (M.get("증시 풍향계") or {}).get("날짜"), "풍향계 점수": (M.get("증시 풍향계") or {}).get("점수"),
         "풍향계 구간": ((M.get("증시 풍향계") or {}).get("구간") or {}).get("name"), "현황판 해설 날짜": cm.get("date"),
         "현황판 판정": (cm.get("wind") or {}).get("verdict"), "신문 최근 호": [e.get("date") for e in N.get("최근 호", [])],
+        "이 종목 기사": [f"{m.get('date')} {m.get('제목') or ''}" for m in N.get("이 종목 언급", [])][:6],
     }
 
 
@@ -192,7 +366,7 @@ def diff(a, b):
         x, y = a.get(k), b.get(k)
         if x == y:
             continue
-        if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
+        if num(x) and num(y):
             ch = round((y / x - 1) * 100, 2) if k in ("가격", "20일선", "50일선", "200일선", "평균 목표가") and x else round(y - x, 2)
             out[k] = {"전": x, "지금": y, ("변화%" if k in ("가격", "20일선", "50일선", "200일선", "평균 목표가") else "변화"): ch}
         else:
@@ -203,17 +377,89 @@ def diff(a, b):
 def full_packet(tk):
     tech = tech_part(tk)
     name = json.load(open(os.path.join(ROOT, "data", "t", f"{tk}.json")))["name"] if tech else None
-    return {"ticker": tk, "name": name, "made": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"), "mode": "처음",
+    biz = biz_part(tk)
+    return {"ticker": tk, "name": name, "made": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "mode": "처음",
             "기술적 분석(Seok's Chart)": tech or "없음 — 먼저 이 종목을 분석 대상에 넣고(engine) 다시 묶을 것",
-            "기업 분석(미국 초거대 기업 TOP100)": biz_part(tk), "매크로(증시 풍향계·현황판)": macro_part(), "석스 페이퍼": news_part(tk, name)}
+            "기업 분석(미국 초거대 기업 TOP100)": biz, "매크로(증시 풍향계·현황판)": macro_part(), "석스 페이퍼": news_part(tk, name),
+            "코드 계산": calc_part(tech, biz), "일정": schedule_part(tk, biz)}
 
 
-def prep(tk, work="/tmp/sayo", full=False):
+# ───────────────────────── 판정 팀 정하기(99안) ─────────────────────────
+def team_of(rec):
+    return (rec or {}).get("team") or "넷"     # 예전 기록(팀 표시 없음)은 네 명 판정
+
+
+def base_record(hist):
+    return next((h for h in hist if not team_of(h).startswith("하나")), None)
+
+
+def light_streak(hist):
+    n = 0
+    for h in hist:
+        if team_of(h).startswith("하나"): n += 1
+        else: break
+    return n
+
+
+def policy():
+    return jload(os.path.join(ROOT, "db", "sayo", "policy.json"), {}) or {}
+
+
+def big_events(prev, pk_full):
+    """지난 판정 뒤 '큰 사건'(네 명으로 볼 일) — prep과 flags가 같이 쓴다."""
+    out = []
+    snap = prev.get("snap") or {}
+    pdate = iso(prev.get("date")) or today_kst()
+    base = ((pk_full.get("기업 분석(미국 초거대 기업 TOP100)") or {}).get("기본 수치")) or {}
+    earn = parse_us_date(base.get("실적 발표일(최근 또는 다음, 월/일/년)"))
+    if earn and pdate < earn <= today_kst():
+        out.append(f"실적 발표({earn.isoformat()}) 뒤 첫 판정")
+    det = (pk_full.get("기업 분석(미국 초거대 기업 TOP100)") or {}).get("상세 분석")
+    fq_now = (det or {}).get("보고서", {}).get("fq") if isinstance(det, dict) else None
+    fq_old = (snap.get("TOP100 보고서") or {}).get("fq") if isinstance(snap.get("TOP100 보고서"), dict) else None
+    if fq_now and fq_old and fq_now != fq_old:
+        out.append(f"TOP100 새 분기 보고서({fq_old} → {fq_now})")
+    seen = set(snap.get("이 종목 기사") or [])
+    for m in (pk_full.get("석스 페이퍼") or {}).get("이 종목 언급", []):
+        key = f"{m.get('date')} {m.get('제목') or ''}"
+        if key in seen or (m.get("date") or "") <= (prev.get("date") or ""): continue
+        txt = (m.get("제목") or "") + " " + (m.get("요약") or "")
+        hit = [w for w in BIG_WORDS if w in txt]
+        if hit:
+            out.append(f"큰 사건 기사({m.get('date')} '{m.get('제목')}' — {', '.join(hit[:3])})")
+    return out
+
+
+def decide_team(hist, pk_full, full=False, panel4=False):
+    if not hist or full:
+        return "넷", ["처음 판정" if not hist else "선생님 요청 — 처음부터 다시(--full)"]
+    if panel4:
+        return "넷", ["선생님 요청 — 꼼꼼히(네 명)"]
+    prev, base = hist[0], base_record(hist)
+    r = []
+    if not base:
+        r.append("기초(네 명) 판정이 없음")
+    elif (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
+        r.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음({base.get('date')})")
+    if light_streak(hist) >= MAX_LIGHT_STREAK:
+        r.append(f"하나 갱신이 {MAX_LIGHT_STREAK}번 이어짐 — 기초 다시 다지기")
+    r += big_events(prev, pk_full)
+    if r:
+        return "넷", r
+    t = policy().get("update_team") or "하나"
+    return t, ["바뀐 것만 갱신(지난 네 명 판정 근거에서 출발)" + (" — 품질 점검 정책: 검토자 붙임" if t == "하나+검토" else "")]
+
+
+def prep(tk, work="/tmp/sayo", full=False, panel4=False):
     tk = tk.upper().replace(".", "-")
     d = os.path.join(work, tk); os.makedirs(d, exist_ok=True)
+    for f in glob.glob(os.path.join(d, "*.json")):   # 지난 작업의 답이 섞이지 않게
+        os.remove(f)
     pk = full_packet(tk)
     hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
-    prev = (json.load(open(hp))["history"] or [None])[0] if os.path.exists(hp) else None
+    hist = (jload(hp, {}) or {}).get("history") or []
+    team, why = decide_team(hist, pk, full, panel4)
+    prev = hist[0] if hist else None
     if prev and prev.get("snap") and not full:
         # 갱신 묶음: 지난 판정 + 그 뒤 바뀐 것 + 지금 자료 중 바뀐 부분만
         now = snapshot(pk)
@@ -226,66 +472,531 @@ def prep(tk, work="/tmp/sayo", full=False):
         new_eds = [e for e in N["최근 호"] if e["date"] > last_paper]
         N = {"지난 판정 뒤 새 호": new_eds, "이 종목 언급(새 호)": [m for m in N["이 종목 언급"] if m["date"] > last_paper],
              **({"칼럼(편집장 시각)": N["칼럼(편집장 시각)"], "매크로": N["매크로"]} if new_eds and new_eds[0]["date"] == N["최근 호"][0]["date"] else {})}
-        keep = ("verdict", "confidence", "headline", "summary", "why", "plan", "watch", "risks", "flip", "for_holders", "panel_note", "consulted", "changes")
-        pk = {"ticker": tk, "name": pk["name"], "made": pk["made"], "mode": "갱신",
-              "지난 판정": {"날짜": prev.get("date"), "그때 가격": prev.get("price"), "자료 기준": prev.get("basis"), **{k: prev.get(k) for k in keep if prev.get(k) is not None},
-                        "담당 셋 한 줄": [{"담당": o.get("role"), "판정": o.get("verdict"), "확신도": o.get("confidence"), "한 줄": o.get("oneline")} for o in prev.get("panel", [])]},
-              "그 뒤 바뀐 것(코드 비교)": diff(prev["snap"], now),
-              "기술적 분석(Seok's Chart)": pk["기술적 분석(Seok's Chart)"], "기업 분석(미국 초거대 기업 TOP100)": B,
-              "매크로(증시 풍향계·현황판)": pk["매크로(증시 풍향계·현황판)"], "석스 페이퍼": N}
-    json.dump(pk, open(os.path.join(d, "packet.json"), "w"), ensure_ascii=False, indent=1)
-    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB", "| 방식", pk["mode"],
+        keep = ("verdict", "confidence", "headline", "summary", "why", "plan", "watch", "risks", "flip", "for_holders", "panel_note", "consulted", "changes", "rules")
+        pk2 = {"ticker": tk, "name": pk["name"], "made": pk["made"], "mode": "갱신",
+               "지난 판정": {"날짜": prev.get("date"), "팀": team_of(prev), "그때 가격": prev.get("price"), "자료 기준": prev.get("basis"),
+                         **{k: prev.get(k) for k in keep if prev.get(k) is not None},
+                         "담당 의견 한 줄": [{"담당": o.get("role"), "판정": o.get("verdict"), "확신도": o.get("confidence"), "한 줄": o.get("oneline")} for o in prev.get("panel", [])]},
+               "그 뒤 바뀐 것(코드 비교)": diff(prev["snap"], now)}
+        base = base_record(hist)
+        if base and base is not prev:
+            pk2["기초 판정(네 명)"] = {"날짜": base.get("date"), "판정": base.get("verdict"), "확신도": base.get("confidence"), "한 줄": base.get("headline"),
+                                   "근거": base.get("why"), "위험": base.get("risks"), "바뀌는 조건": base.get("flip"),
+                                   "담당 셋 한 줄": [{"담당": o.get("role"), "판정": o.get("verdict"), "한 줄": o.get("oneline")} for o in base.get("panel", [])]}
+        pk2 |= {"기술적 분석(Seok's Chart)": pk["기술적 분석(Seok's Chart)"], "기업 분석(미국 초거대 기업 TOP100)": B,
+                "매크로(증시 풍향계·현황판)": pk["매크로(증시 풍향계·현황판)"], "석스 페이퍼": N, "코드 계산": pk["코드 계산"], "일정": pk["일정"]}
+        pk = pk2
+    pk["판정 팀"] = {"team": team, "reasons": why}
+    jdump(pk, os.path.join(d, "packet.json"))
+    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB", "| 방식", pk["mode"], "| 판정 팀", team, "—", "; ".join(why),
           *(["| 지난 판정", pk["지난 판정"]["날짜"], pk["지난 판정"].get("verdict"), "| 바뀐 항목", len(pk["그 뒤 바뀐 것(코드 비교)"])] if pk["mode"] == "갱신" else
             ["| 기술", isinstance(pk["기술적 분석(Seok's Chart)"], dict), "| 기업 상세", isinstance(pk["기업 분석(미국 초거대 기업 TOP100)"]["상세 분석"], dict),
              "| 풍향계", pk["매크로(증시 풍향계·현황판)"]["증시 풍향계"]["점수"], "| 신문 언급", len(pk["석스 페이퍼"]["이 종목 언급"])]))
     return pk
 
 
-def write(tk, work="/tmp/sayo"):
+# ───────────────────────── 판정 검증·판정표·계획 계산 ─────────────────────────
+def steps_of(F):
+    return [s for s in ((F.get("plan") or {}).get("steps") or []) if isinstance(s, dict)]
+
+
+def is_buy(s): return "매수" in (s.get("do") or "")
+def is_stop(s): return "손절" in (s.get("do") or "")
+def is_take(s): return any(w in (s.get("do") or "") for w in ("줄이", "매도"))
+def is_recheck(s): return "판단" in (s.get("do") or "")
+
+
+def pct_of(s):
+    """크기 숫자: pct가 있으면 그것, 없으면 size 글의 첫 'NN%'."""
+    if num(s.get("pct")): return float(s["pct"])
+    m = re.search(r"(\d+(?:\.\d+)?)\s*%", s.get("size") or "")
+    return float(m.group(1)) if m else None
+
+
+def stop_price(F):
+    ps = [s["price"] for s in steps_of(F) if is_stop(s) and num(s.get("price"))]
+    return max(ps) if ps else None
+
+
+def check_final(F, pk, team):
+    """형식 오류(errors: 다시 쓰게 함)와 주의(warnings: 기록만)."""
+    E, W = [], []
+    if F.get("verdict") not in VERDICTS: E.append(f"verdict가 사요·기다려요·마요가 아님: {F.get('verdict')}")
+    if not num(F.get("confidence")): E.append("confidence 숫자 없음")
+    for k in ("headline", "summary"):
+        if not F.get(k): E.append(f"{k} 없음")
+    st = steps_of(F)
+    if not st: E.append("plan.steps 없음")
+    buys = [s for s in st if is_buy(s)]
+    S = stop_price(F)
+    for s in st:
+        if not any(f(s) for f in (is_buy, is_stop, is_take, is_recheck)):
+            E.append(f"plan.steps의 do는 'N차 매수·손절·줄이기·판단 다시' 중 하나여야 함: {s.get('do')}")
+        if s.get("price") is not None and not num(s.get("price")):
+            E.append(f"plan.steps price는 숫자 또는 null: {s.get('price')}")
+    for s in buys:
+        if pct_of(s) is None: E.append(f"매수 단계에 pct(준비한 돈의 %) 숫자 없음: {s.get('do')}")
+    tot = sum(pct_of(s) or 0 for s in buys)
+    if tot > 100.5: E.append(f"매수 비중 합이 100% 넘음({tot})")
+    if buys and S is None: E.append("매수 계획이 있는데 손절 가격(숫자)이 없음")
+    pb = [s["price"] for s in buys if num(s.get("price"))]
+    if S is not None and pb and S >= min(pb): E.append(f"손절가 {S}가 가장 낮은 매수가 {min(pb)}보다 낮지 않음")
+    for r in F.get("rules") or []:
+        if r.get("type") not in ("close_above", "close_below") or not num(r.get("price")) or not isinstance(r.get("days"), int) or r.get("days") < 1:
+            E.append(f"rules 형식 오류(type close_above|close_below, price 숫자, days 1 이상 정수): {r}")
+        elif r.get("verdict") not in VERDICTS or not r.get("do"):
+            E.append(f"rules에 verdict(사요·기다려요·마요)와 do 필요: {r}")
+    if team.startswith("하나"):
+        V = F.get("views") or {}
+        if not all(isinstance(V.get(k), dict) and V[k].get("verdict") in VERDICTS for k in VIEWS):
+            E.append("하나 판정은 views.tech·biz·macro 세 관점 판정(verdict·confidence·oneline)이 있어야 함")
+    # 주의
+    calc = pk.get("코드 계산") or {}
+    atr = calc.get("ATR")
+    if S is not None and pb and num(atr) and min(pb) - S < atr:
+        W.append(f"손절가가 마지막 매수가({min(pb)})와 ATR 1배({atr}) 안 — 흔들림에 털릴 수 있음")
+    txt = json.dumps({k: F.get(k) for k in F if k not in ("views",)}, ensure_ascii=False)
+    if buys and tot < 99.5 and not re.search(r"남(긴|겨|은)", txt):
+        W.append(f"매수 비중 합 {tot:.0f}% — 남긴 {100 - tot:.0f}%를 언제 쓸지 적지 않음")
+    sch = pk.get("일정") or {}
+    soon = (sch.get("다음 미국 휴장일(30일 안)") or [])[:1] + (sch.get("반일장(추정, 30일 안)") or [])[:1]
+    if soon and (iso(soon[0]) or today_kst()) <= today_kst() + dt.timedelta(days=7) and not re.search(r"휴장|반일|단축", txt):
+        W.append(f"일주일 안 휴장·반일장({', '.join(soon)})을 실행 조건에 적지 않음")
+    if num(sch.get("실적까지 거래일")) and sch["실적까지 거래일"] <= VALID_TD and "실적" not in txt:
+        W.append(f"실적 발표까지 {sch['실적까지 거래일']}거래일 — 실적을 계획에 넣지 않음")
+    pkt = json.dumps(pk, ensure_ascii=False)
+    odd = sorted({x for x in re.findall(r"\d+\.\d+", txt) if x not in pkt})
+    if odd:
+        W.append("묶음에 없는 숫자(계산이면 식을 함께 적었는지 확인): " + ", ".join(odd[:12]))
+    return E, W
+
+
+def need_escalate(F, prev):
+    r = []
+    pv, v = (prev or {}).get("verdict"), F.get("verdict")
+    if pv in ("사요", "마요") and v in ("사요", "마요") and pv != v:
+        r.append(f"판정 뒤집힘({pv} → {v})")
+    if num(F.get("confidence")) and F["confidence"] < ESC_CONF:
+        r.append(f"확신도 {F['confidence']} < {ESC_CONF}")
+    vs = {k: (F.get("views") or {}).get(k, {}).get("verdict") for k in VIEWS}
+    if len(set(vs.values())) > 1:
+        r.append("세 관점 판정이 갈림(" + ", ".join(f"{VIEWS[k]} {x}" for k, x in vs.items()) + ")")
+    return r
+
+
+def derive_table(F, P0, atr):
+    """가격대별 판정표(코드가 계획에서 만든다 — AI가 쓰지 않으니 계획과 어긋나지 않는다).
+    구간마다 '지금 가격이 여기면 새로 사려는 사람은 무엇을 하나'. 지금 가격이 있는 구간 = 최종 판정과 '지금 할 일'."""
+    V = F.get("verdict"); P = F.get("plan") or {}; st = steps_of(F)
+    atr = atr if num(atr) else 0
+    S = stop_price(F)
+    buys = sorted([s for s in st if is_buy(s) and num(s.get("price")) and s["price"] < P0 - 0.5 * atr], key=lambda s: -s["price"])
+    now_buys = [s for s in st if is_buy(s) and (not num(s.get("price")) or s["price"] >= P0 - 0.5 * atr)]
+    takes = sorted([s for s in st if is_take(s) and num(s.get("price")) and s["price"] > P0], key=lambda s: s["price"])
+    rech = sorted([s for s in st if is_recheck(s) and num(s.get("price")) and s["price"] > P0], key=lambda s: s["price"])
+    U = rech[0] if rech else None
+    pts = ([(S, "stop", None)] if num(S) and S < P0 else []) + [(s["price"], "buy", s) for s in buys] + \
+          [(s["price"], "take", s) for s in takes if not U or s["price"] < U["price"]] + ([(U["price"], "recheck", U)] if U else [])
+    pts = sorted({p[0]: p for p in pts}.values(), key=lambda p: p[0])
+    cuts = [None] + [p[0] for p in pts] + [None]
+    kinds = {p[0]: p for p in pts}
+    zones = []
+    for lo, hi in zip(cuts[:-1], cuts[1:]):
+        inside = (lo is None or P0 >= lo) and (hi is None or P0 < hi)
+        if inside:
+            z = {"verdict": V, "do": P.get("now") or "", "now": True,
+                 "size": ", ".join(f"{s.get('do')} {s.get('size') or ''}".strip() for s in now_buys) if now_buys else ""}
+        elif hi is not None and lo is None and num(S) and hi == S:
+            z = {"verdict": "마요", "do": f"손절선 {S} 아래 — 종가로 깨지면 가진 것 정리, 새로 사지 않아요", "size": ""}
+        elif lo is not None and lo >= P0:
+            k = kinds[lo]
+            if k[1] == "recheck":
+                z = {"verdict": "기다려요", "do": f"{lo} 위 — {k[2].get('when') or ''} 판단 다시(따라 사지 말고 새 판정을 받아요)".replace("  ", " "),
+                     "size": k[2].get("size") or "", "recheck": True}
+            else:
+                z = {"verdict": "기다려요", "do": f"{lo} 위 — 줄이기 자리, 새로 사지 않아요", "size": k[2].get("size") or ""}
+        else:
+            done = [s for s in buys if hi is not None and s["price"] >= hi]
+            if done and len(done) == len(buys) and lo is not None and kinds.get(lo, (0, ""))[1] == "stop":
+                z = {"verdict": "기다려요", "do": f"계획한 매수는 다 한 자리 — 더 사지 말고 손절선 {S} 종가를 지켜요", "size": ""}
+            elif done:
+                cum = sum(pct_of(s) or 0 for s in now_buys + done)
+                z = {"verdict": "사요", "do": " · ".join(f"{s.get('do')}({s['price']})" for s in done) + " 자리",
+                     "size": f"준비한 돈의 {cum:.0f}%까지" if cum else ", ".join(s.get("size") or "" for s in done)}
+            else:
+                z = {"verdict": V, "do": P.get("now") or "", "size": ""}
+        zones.append({"from": lo, "to": hi, **z})
+    return zones
+
+
+def calc_plan(F, P0):
+    st = steps_of(F)
+    items = [((s["price"] if num(s.get("price")) else P0), pct_of(s)) for s in st if is_buy(s) and pct_of(s)]
+    if not items:
+        return None
+    w = sum(q for _, q in items); avg = sum(p * q for p, q in items) / w
+    S = stop_price(F)
+    takes = sorted(s["price"] for s in st if is_take(s) and num(s.get("price")) and s["price"] > avg)
+    loss = (S / avg - 1) * 100 if num(S) else None
+    return {"매수 비중 합%": round(w, 1), "남긴 돈%": round(100 - w, 1), "평균 단가": round(avg, 2), "손절가": S,
+            "손절까지%": round(loss, 2) if loss is not None else None,
+            "준비한 돈 기준 최대 손실%": round(w / 100 * loss, 2) if loss is not None else None,
+            "줄이기": [{"가격": t, "평균 단가 대비%": round((t / avg - 1) * 100, 2)} for t in takes],
+            "손익비(첫 줄이기)": round((takes[0] - avg) / (avg - S), 2) if takes and num(S) and avg > S else None}
+
+
+def valid_until_for(chart_asof, earn):
+    H = holidays()
+    d0 = iso(chart_asof) or today_kst()
+    end = add_trading_days(d0, VALID_TD, H)
+    if earn and d0 < earn <= end:
+        end = prev_trading_day(earn, H)
+    return end.isoformat()
+
+
+def ensure_watch(tk):
+    """매일 갱신 대상(상위 100 + watch)이 아니면 watch에 더한다 — 판정한 종목은 매일 가격·재평가 표시가 필요해서."""
+    u = jload(os.path.join(ROOT, "db", "universe.json"), {}) or {}
+    top = {r.get("t") for r in (u.get("list") or []) if isinstance(r, dict) and r.get("top100")}
+    wp = os.path.join(ROOT, "db", "watch.json")
+    w = jload(wp, {"tickers": []})
+    if tk not in top and tk not in w.get("tickers", []):
+        w["tickers"].append(tk); jdump(w, wp); print("요청 종목(watch.json)에 더함:", tk)
+
+
+def write(tk, work="/tmp/sayo", force=False):
     tk = tk.upper().replace(".", "-")
     d = os.path.join(work, tk)
     pk = json.load(open(os.path.join(d, "packet.json")))
     F = json.load(open(os.path.join(d, "final.json")))
-    assert F.get("verdict") in VERDICTS, F.get("verdict")
+    teaminfo = pk.get("판정 팀") or {"team": "넷", "reasons": []}
+    team = teaminfo["team"]
+    hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
+    old = jload(hp) or {"ticker": tk, "name": pk.get("name"), "history": []}
+    prev = (old.get("history") or [None])[0]
+    E, W = check_final(F, pk, team)
+    if E and not force:
+        print("형식 오류 — 그 답을 쓴 담당에게 고쳐 쓰게 한 뒤 다시 write:"); [print(" -", e) for e in E]; sys.exit(2)
+    if team.startswith("하나") and not force:
+        esc = need_escalate(F, prev)
+        if esc:
+            jdump({"reasons": esc}, os.path.join(d, "escalate.json"))
+            print("네 명으로 올림 — `sayo.py escalate` 뒤 담당 셋 + 자산관리사:", "; ".join(esc)); sys.exit(3)
     panel = []
-    for k, role in ROLES.items():
-        p = os.path.join(d, f"opinion_{k}.json")
-        if os.path.exists(p):
-            o = json.load(open(p)); o["role"] = role; panel.append(o)
+    if team == "넷":
+        for k, role in ROLES.items():
+            p = os.path.join(d, f"opinion_{k}.json")
+            if os.path.exists(p):
+                o = json.load(open(p)); o["role"] = role; panel.append(o)
+    else:
+        for k, role in VIEWS.items():
+            v = (F.get("views") or {}).get(k) or {}
+            if v: panel.append({"role": role, "verdict": v.get("verdict"), "confidence": v.get("confidence"), "oneline": v.get("oneline"),
+                                "points": v.get("points") or [], "against": v.get("against") or [], "flip": v.get("flip") or []})
     tech = pk["기술적 분석(Seok's Chart)"] if isinstance(pk["기술적 분석(Seok's Chart)"], dict) else {}
     live = tech.get("지금 가격(지연)") or {}
     snap_pk = pk if pk.get("mode") != "갱신" else full_packet(tk)   # 비교용 숫자는 늘 전체 자료에서
     snap = snapshot(snap_pk)
     rep = (snap_pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석") or {}) if isinstance(snap_pk["기업 분석(미국 초거대 기업 TOP100)"].get("상세 분석"), dict) else {}
-    rec = {"date": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d"), "made": pk["made"], "mode": pk.get("mode", "처음"),
-           "price": live.get("price") or tech.get("종가"), "price_note": "지금 가격(15~30분 지연)" if live.get("price") else f"{tech.get('기준일')} 종가",
+    P0 = live.get("price") or tech.get("종가")
+    atr = (tech.get("추세 수치") or {}).get("atr14")
+    base = base_record(old.get("history") or [])
+    now = dt.datetime.now(KST)
+    rec = {"date": now.strftime("%Y-%m-%d"), "made": pk["made"], "mode": pk.get("mode", "처음"),
+           "price": P0, "price_note": "지금 가격(15~30분 지연)" if live.get("price") else f"{tech.get('기준일')} 종가",
            "basis": {"chart": tech.get("기준일"), "wind": snap.get("풍향계 날짜"), "paper": (snap.get("신문 최근 호") or [])[:1], "top100": rep.get("보고서")},
-           **F, "panel": panel, "snap": snap}
-    # 근거 데이터베이스: 묶음·담당 셋 의견·최종 결론을 통째로
-    dbd = os.path.join(ROOT, "db", "sayo", tk); os.makedirs(dbd, exist_ok=True)
+           **{k: v for k, v in F.items() if k != "views"}, "panel": panel, "snap": snap,
+           "team": team, "team_reasons": teaminfo.get("reasons") or [], **({"escalated_from": teaminfo["escalated_from"]} if teaminfo.get("escalated_from") else {}),
+           "base": pk["made"] if team == "넷" else (base or {}).get("made"),
+           "table": derive_table(F, P0, atr), "rules": F.get("rules") or [], "plan_calc": calc_plan(F, P0),
+           "valid_until": valid_until_for(tech.get("기준일"), parse_us_date(snap.get("실적 발표일"))), "checks": {"warnings": W, "forced": bool(E) and force}}
+    # 근거 데이터베이스: 묶음·의견·최종 결론을 통째로
+    dbd = os.path.join(ROOT, "db", "sayo", tk)
     stamp = pk["made"].replace(" KST", "").replace(" ", "-").replace(":", "")
-    json.dump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "packet": pk, "opinions": panel, "final": F, "snap": snap},
-              open(os.path.join(dbd, f"{stamp}.json"), "w"), ensure_ascii=False, indent=1)
-    os.makedirs(os.path.join(ROOT, "data", "sayo"), exist_ok=True)
-    p = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
-    old = json.load(open(p)) if os.path.exists(p) else {"ticker": tk, "name": pk.get("name"), "history": []}
+    extra = {k: jload(os.path.join(d, f)) for k, f in (("light_final", "light_final.json"), ("review", "review.json"), ("escalate", "escalate.json")) if os.path.exists(os.path.join(d, f))}
+    jdump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "team": team, "team_reasons": rec["team_reasons"], "packet": pk, "opinions": panel,
+           "final": F, "snap": snap, "checks": rec["checks"], **extra}, os.path.join(dbd, f"{stamp}.json"))
     old["name"] = pk.get("name") or old.get("name")
     old["history"] = [rec] + [h for h in old["history"] if h.get("made") != rec["made"]]
-    json.dump(old, open(p, "w"), ensure_ascii=False, indent=1)
+    jdump(old, hp)
+    write_index(old, rec)
+    ensure_watch(tk)
+    print("기록:", hp, rec["verdict"], f"({team})", rec.get("headline"))
+    if W: print("주의(기록만):", *W, sep="\n - ")
+
+
+def write_index(old, rec):
     ip = os.path.join(ROOT, "data", "sayo", "index.json")
-    ix = json.load(open(ip)) if os.path.exists(ip) else {"list": []}
+    ix = jload(ip, {"list": []})
+    tk = old["ticker"]
     ix["list"] = [{"t": tk, "n": old["name"], "date": rec["date"], "verdict": rec["verdict"], "confidence": rec.get("confidence"),
-                   "headline": rec.get("headline"), "price": rec["price"]}] + [x for x in ix["list"] if x["t"] != tk]
+                   "headline": rec.get("headline"), "price": rec["price"], "team": rec.get("team"), "valid_until": rec.get("valid_until")}] + \
+                 [x for x in ix["list"] if x["t"] != tk]
     ix["updated"] = rec["made"]
-    json.dump(ix, open(ip, "w"), ensure_ascii=False, indent=1)
-    print("기록:", p, rec["verdict"], rec.get("headline"))
+    jdump(ix, ip)
+
+
+def escalate(tk, work="/tmp/sayo"):
+    tk = tk.upper().replace(".", "-"); d = os.path.join(work, tk)
+    pk = json.load(open(os.path.join(d, "packet.json")))
+    esc = (jload(os.path.join(d, "escalate.json")) or {}).get("reasons") or ["갱신 담당 결과가 올림 조건에 걸림"]
+    if os.path.exists(os.path.join(d, "final.json")):
+        shutil.move(os.path.join(d, "final.json"), os.path.join(d, "light_final.json"))
+    pk["판정 팀"] = {"team": "넷", "reasons": esc, "escalated_from": (pk.get("판정 팀") or {}).get("team", "하나")}
+    jdump(pk, os.path.join(d, "packet.json"))
+    print("네 명 판정으로 바꿈:", "; ".join(esc), "— 같은 묶음으로 담당 셋 + 자산관리사(갱신 판정 규칙) → write")
+
+
+def backfill():
+    for p in sorted(glob.glob(os.path.join(ROOT, "data", "sayo", "*.json"))):
+        if p.endswith("index.json") or p.endswith("flags.json"): continue
+        o = json.load(open(p)); ch = False
+        for h in o.get("history") or []:
+            if "table" in h: continue
+            atr = (h.get("snap") or {}).get("ATR")
+            h.setdefault("team", "넷"); h.setdefault("team_reasons", ["처음 판정"]); h.setdefault("base", h.get("made")); h.setdefault("rules", [])
+            h["table"] = derive_table(h, h["price"], atr)
+            h["plan_calc"] = calc_plan(h, h["price"])
+            h["valid_until"] = valid_until_for((h.get("basis") or {}).get("chart"), parse_us_date((h.get("snap") or {}).get("실적 발표일")))
+            ch = True
+        if ch:
+            jdump(o, p); write_index(o, o["history"][0]); print("채움:", o["ticker"], o["history"][0]["valid_until"])
+
+
+# ───────────────────────── 매일(코드): 재평가 표시 · 결과 채점 ─────────────────────────
+def closes_after(T, day):
+    c = T.get("chart") or {}
+    return [(t, x) for t, x in zip(c.get("t") or [], c.get("c") or []) if t > (day or "")]
+
+
+def rule_fired(r, cl):
+    n = r.get("days") or 1
+    if len(cl) < n: return False
+    last = [x for _, x in cl[-n:]]
+    return all(x > r["price"] for x in last) if r.get("type") == "close_above" else all(x < r["price"] for x in last)
+
+
+def flags():
+    ix = jload(os.path.join(ROOT, "data", "sayo", "index.json"), {"list": []})
+    fp = os.path.join(ROOT, "data", "sayo", "flags.json")
+    before = (jload(fp, {}) or {}).get("list") or {}
+    wz = web("/seoks/data/wind.json") or {}
+    wzone = None
+    if wz.get("w"):
+        wzone = (next((z for z in sorted(wz.get("zones", []), key=lambda z: -z["from"]) if wz["w"][-1] >= z["from"]), None) or {}).get("name")
+    news_ix = (web("/news/data/index.json") or {}).get("editions") or []
+    reps = web("/top100/data/reports.json") or {}
+    out = {}
+    for it in ix["list"]:
+        tk = it["t"]
+        o = jload(os.path.join(ROOT, "data", "sayo", f"{tk}.json"), {}) or {}
+        hist = o.get("history") or []
+        if not hist: continue
+        H = hist[0]; snap = H.get("snap") or {}
+        T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
+        cl = closes_after(T, (H.get("basis") or {}).get("chart"))
+        last = cl[-1] if cl else None
+        R4, R1, info = [], [], []
+        S = stop_price(H)
+        if last and num(S) and last[1] < S:
+            R1.append(f"손절선 {S} 아래 종가({last[0]} {last[1]})")
+        for r in H.get("rules") or []:
+            if num(r.get("price")) and rule_fired(r, cl):
+                (R1 if r.get("recheck") else info).append(f"조건 맞음: 종가 {r['price']} {'위' if r['type'] == 'close_above' else '아래'} {r.get('days')}일 → {r.get('verdict')} · {r.get('do')}")
+        hi = max([z["from"] for z in H.get("table") or [] if num(z.get("from"))] or [0])
+        if last and hi and num(snap.get("ATR")) and last[1] > hi + snap["ATR"]:
+            R1.append(f"판정표 위쪽 범위({hi}) 밖으로 올라감({last[1]})")
+        vu = iso(H.get("valid_until"))
+        if vu and T.get("asof") and iso(T["asof"]) > vu:
+            R1.append(f"판정표 기간 끝({H['valid_until']})")
+        ph = (T.get("view") or {}).get("phase_label") or T.get("phase")   # 묶음(tech_part)과 같은 기준
+        if ph and snap.get("국면") and ph != snap["국면"]:
+            R1.append(f"국면 바뀜({snap['국면']} → {ph})")
+        dec = (T.get("model") or {}).get("dec_up")
+        if num(dec) and num(snap.get("모델 10단계")) and abs(dec - snap["모델 10단계"]) >= DEC_MOVE:
+            R1.append(f"다각도 모델 10단계 {snap['모델 10단계']} → {dec}")
+        _, row = top100_row(tk)
+        if row:
+            if num(row.get("tgt")) and num(snap.get("평균 목표가")) and snap["평균 목표가"] and abs(row["tgt"] / snap["평균 목표가"] - 1) * 100 >= TGT_MOVE:
+                R1.append(f"평균 목표가 {snap['평균 목표가']} → {row['tgt']}")
+            if num(row.get("rec")) and num(snap.get("투자의견")) and abs(row["rec"] - snap["투자의견"]) >= REC_MOVE:
+                R1.append(f"투자의견 {snap['투자의견']} → {row['rec']}")
+            earn = parse_us_date(row.get("earn"))
+            if earn and (iso(H.get("date")) or today_kst()) < earn <= today_kst():
+                R4.append(f"실적 발표({earn.isoformat()}) 지남")
+        rv = (reps.get(tk) or {})
+        old_rep = snap.get("TOP100 보고서") if isinstance(snap.get("TOP100 보고서"), dict) else {}
+        if rv and rv.get("rv") != old_rep.get("rv"):
+            (R4 if old_rep.get("fq") and rv.get("fq") != old_rep.get("fq") else R1).append(f"TOP100 보고서 새 판({old_rep.get('rv')} → {rv.get('rv')})")
+        last_paper = max((H.get("basis") or {}).get("paper") or ["0000-00-00"])
+        seen = set(snap.get("이 종목 기사") or [])
+        for m in mentions(tk, o.get("name"), [e for e in news_ix[:6] if e["date"] > last_paper]):
+            if f"{m['date']} {m.get('제목') or ''}" in seen: continue
+            txt = (m.get("제목") or "") + " " + (m.get("요약") or "")
+            (R4 if any(w in txt for w in BIG_WORDS) else R1).append(f"석스 페이퍼 {m['date']} 기사: {m.get('제목')}")
+        if wzone and snap.get("풍향계 구간") and wzone != snap["풍향계 구간"]:
+            R1.append(f"풍향계 구간 바뀜({snap['풍향계 구간']} → {wzone})")
+        base = base_record(hist)
+        if base and (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
+            R4.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음")
+        level = "넷" if R4 else ("하나" if R1 else None)
+        prevf = before.get(tk) or {}
+        out[tk] = {"level": level, "reasons": R4 + R1, "info": info, "verdict": H.get("verdict"), "judged": H.get("date"), "made": H.get("made"),
+                   "close": last[1] if last else T.get("price"), "close_date": last[0] if last else T.get("asof"),
+                   "since": (prevf.get("since") if prevf.get("level") and prevf.get("made") == H.get("made") else today_kst().isoformat()) if level else None,
+                   "priority": (3 if R4 else 0) + (2 if any("손절" in x for x in R1) else 0) + (1 if any("기사" in x or "보고서" in x for x in R1) else 0)}
+    res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
+           "list": out}
+    jdump(res, fp)
+    n4 = sum(1 for v in out.values() if v["level"] == "넷"); n1 = sum(1 for v in out.values() if v["level"] == "하나")
+    print(f"재평가 표시: 네 명 {n4} · 하나 {n1} · 그대로 {len(out) - n4 - n1}")
+    return res
+
+
+def spy_closes(px_dir):
+    p = os.path.join(px_dir or "", "SPY.csv")
+    if not px_dir or not os.path.exists(p): return {}
+    out = {}
+    for line in open(p).read().splitlines()[1:]:
+        f = line.split(",")
+        out[dt.datetime.fromtimestamp(int(f[0]), dt.timezone.utc).strftime("%Y-%m-%d")] = float(f[4])
+    return out
+
+
+def grade(px_dir=None):
+    spy = spy_closes(px_dir)
+    old = jload(os.path.join(ROOT, "db", "sayo", "grades.json"), {}) or {}
+    keep_spy = {(r["t"], r["made"]): r for r in old.get("records", [])}
+    recs = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "data", "sayo", "*.json"))):
+        if os.path.basename(p) in ("index.json", "flags.json"): continue
+        o = json.load(open(p)); tk = o["ticker"]
+        T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
+        c = T.get("chart") or {}
+        rows = list(zip(c.get("t") or [], c.get("h") or [], c.get("l") or [], c.get("c") or []))
+        for H in o.get("history") or []:
+            day = (H.get("basis") or {}).get("chart")
+            after = [r for r in rows if r[0] > (day or "")]
+            p0 = H.get("price")
+            if not after or not num(p0): continue
+            g = {"t": tk, "made": H["made"], "date": H["date"], "team": team_of(H), "verdict": H["verdict"], "price": p0, "bars": len(after)}
+            for n in (5, 20, 60):
+                if len(after) >= n:
+                    r = after[n - 1][3] / p0 - 1
+                    g[f"r{n}"] = round(r * 100, 2)
+                    s0, s1 = spy.get(day), spy.get(after[n - 1][0])
+                    if s0 and s1:
+                        g[f"ex{n}"] = round((r - (s1 / s0 - 1)) * 100, 2)
+                    elif (tk, H["made"]) in keep_spy and f"ex{n}" in keep_spy[(tk, H["made"])]:
+                        g[f"ex{n}"] = keep_spy[(tk, H["made"])][f"ex{n}"]
+            st = steps_of(H)
+            g["buys_filled"] = [s["price"] for s in st if is_buy(s) and num(s.get("price")) and any(r[2] <= s["price"] for r in after[:60])]
+            S = stop_price(H)
+            g["stop_hit"] = bool(num(S) and any(r[3] < S for r in after[:60]))
+            g["takes_hit"] = [s["price"] for s in st if is_take(s) and num(s.get("price")) and any(r[1] >= s["price"] for r in after[:60])]
+            ex = g.get("ex20", g.get("r20"))
+            if ex is not None:
+                v = H["verdict"]
+                if v == "사요": g["call"] = "맞음" if ex > 0 else "틀림"
+                elif v == "마요": g["call"] = "맞음" if ex < 0 else "틀림"
+                else:
+                    filled20 = any(any(r[2] <= b for r in after[:20]) for b in g["buys_filled"])
+                    g["call"] = "맞음" if (filled20 or ex <= 0) else ("놓침" if ex > 5 else "보통")
+            recs.append(g)
+    summ = {}
+    for g in recs:
+        for key in (g["team"], f"{g['team']}·{g['verdict']}", "전체"):
+            s = summ.setdefault(key, {"n": 0, "채점됨": 0, "맞음": 0, "ex20 합": 0.0})
+            s["n"] += 1
+            if "call" in g:
+                s["채점됨"] += 1; s["맞음"] += g["call"] == "맞음"; s["ex20 합"] += g.get("ex20", g.get("r20")) or 0
+    for s in summ.values():
+        s["적중%"] = round(s["맞음"] / s["채점됨"] * 100, 1) if s["채점됨"] else None
+        s["평균 ex20"] = round(s.pop("ex20 합") / s["채점됨"], 2) if s["채점됨"] else None
+    jdump({"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
+           "rule": "사요 맞음 = 20거래일 뒤 SPY 대비 +, 마요 맞음 = −, 기다려요 맞음 = 20일 안 매수가 체결 또는 SPY 대비 −(놓침 = 매수가 못 닿고 +5% 넘게 감)",
+           "summary": summ, "records": recs}, os.path.join(ROOT, "db", "sayo", "grades.json"))
+    print("결과 채점:", {k: (v["채점됨"], v["적중%"]) for k, v in summ.items() if "·" not in k})
+
+
+# ───────────────────────── 매달: 그림자 비교(품질 점검) ─────────────────────────
+def audit_pick(work="/tmp/sayo_audit"):
+    cands = []
+    for p in glob.glob(os.path.join(ROOT, "data", "sayo", "*.json")):
+        if os.path.basename(p) in ("index.json", "flags.json"): continue
+        o = json.load(open(p))
+        for H in o.get("history") or []:
+            if team_of(H).startswith("하나") and (today_kst() - (iso(H["date"]) or today_kst())).days <= 35:
+                cands.append((H["made"], o["ticker"]))
+    if not cands:
+        print("그림자 비교 대상 없음(지난 35일 안 하나 갱신 없음) — 이번 달은 건너뜀"); return None
+    made, tk = sorted(cands)[-1]
+    stamp = made.replace(" KST", "").replace(" ", "-").replace(":", "")
+    rec = jload(os.path.join(ROOT, "db", "sayo", tk, f"{stamp}.json"))
+    if not rec:
+        print("근거 데이터베이스 파일 없음:", tk, stamp); return None
+    d = os.path.join(work, tk)
+    shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    pk = rec["packet"]; pk["판정 팀"] = {"team": "넷", "reasons": ["월간 그림자 비교 — 같은 묶음을 네 명으로"]}
+    jdump(pk, os.path.join(d, "packet.json")); jdump(rec["final"], os.path.join(d, "light_final.json"))
+    jdump({"ticker": tk, "made": made, "stamp": stamp}, os.path.join(d, "audit.json"))
+    print("그림자 비교 대상:", tk, made, "→", d)
+    return tk
+
+
+def audit_record(tk, work="/tmp/sayo_audit"):
+    d = os.path.join(work, tk)
+    meta = jload(os.path.join(d, "audit.json"))
+    F4 = jload(os.path.join(d, "final.json")); L1 = jload(os.path.join(d, "light_final.json"))
+    sc = [jload(os.path.join(d, f"score_{i}.json")) for i in (1, 2)]
+    sc = [s for s in sc if s and num(s.get("score"))]
+    if not (meta and F4 and L1 and sc):
+        print("audit record: final.json·light_final.json·score_1/2.json이 필요"); sys.exit(2)
+    avg = round(sum(s["score"] for s in sc) / len(sc), 1)
+    qp = os.path.join(ROOT, "db", "sayo", "quality.json")
+    Q = jload(qp, {"runs": []})
+    run = {"date": today_kst().isoformat(), "t": tk, "made": meta["made"], "scores": [s["score"] for s in sc], "avg": avg,
+           "verdict_same": F4.get("verdict") == L1.get("verdict"), "light": L1.get("verdict"), "full": F4.get("verdict"),
+           "notes": [s.get("notes") for s in sc]}
+    Q["runs"].append(run)
+    last2 = [r["avg"] for r in Q["runs"][-2:]]
+    pol = policy(); cur = pol.get("update_team") or "하나"
+    if avg < Q_FLOOR or (len(last2) == 2 and sum(last2) / 2 < Q_WARN) or not run["verdict_same"]:
+        new, why = "하나+검토", f"그림자 비교 {avg}점(목표 {Q_TARGET}, 경보 두 달 평균 {Q_WARN}·바닥 {Q_FLOOR})" + ("" if run["verdict_same"] else f", 판정 다름({run['light']}↔{run['full']})")
+    elif cur == "하나+검토" and len(last2) == 2 and min(last2) >= Q_TARGET:
+        new, why = "하나", f"두 달 연속 {Q_TARGET}점 이상 — 검토자 뗌"
+    else:
+        new, why = cur, "유지"
+    Q["policy"] = {"update_team": new, "why": why, "date": run["date"]}
+    jdump(Q, qp)
+    if new != cur or not pol:
+        jdump({"update_team": new, "why": why, "since": run["date"]}, os.path.join(ROOT, "db", "sayo", "policy.json"))
+    jdump({"ticker": tk, "made": meta["made"], "full_final": F4, "light_final": L1, "scores": sc,
+           "opinions": [jload(os.path.join(d, f"opinion_{k}.json")) for k in ROLES]},
+          os.path.join(ROOT, "db", "sayo", tk, f"audit-{run['date']}.json"))
+    print(f"그림자 비교 {tk}: {avg}점, 판정 {'같음' if run['verdict_same'] else '다름'} → 갱신 팀 정책 {cur} → {new} ({why})")
+    if not run["verdict_same"]:
+        print("판정이 달라 이 종목은 네 명 판정으로 바꿔 올릴 것(SAYO.md 품질 관리 3).")
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    cmd, tk = args[0], args[1]
-    work = args[2] if len(args) > 2 else "/tmp/sayo"
+    cmd = args[0]
     if cmd == "prep":
-        prep(tk, work, full="--full" in sys.argv)
+        prep(args[1], args[2] if len(args) > 2 else "/tmp/sayo", full="--full" in sys.argv, panel4="--panel4" in sys.argv)
+    elif cmd == "write":
+        write(args[1], args[2] if len(args) > 2 else "/tmp/sayo", force="--force" in sys.argv)
+    elif cmd == "escalate":
+        escalate(args[1], args[2] if len(args) > 2 else "/tmp/sayo")
+    elif cmd == "flags":
+        flags()
+    elif cmd == "grade":
+        grade(args[1] if len(args) > 1 else None)
+    elif cmd == "daily":
+        flags(); grade(args[1] if len(args) > 1 else None)
+    elif cmd == "audit":
+        audit_pick() if args[1] == "pick" else audit_record(args[2])
+    elif cmd == "backfill":
+        backfill()
     else:
-        write(tk, work)
+        print(__doc__); sys.exit(1)

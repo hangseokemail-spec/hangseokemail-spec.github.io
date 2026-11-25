@@ -425,3 +425,26 @@ body.co-on{overflow:hidden}
 .sy-req-open{display:inline-block;margin-top:8px;font-weight:800;color:#c92a2a;text-decoration:none;border:1px solid #ffc9c9;background:#fff5f5;border-radius:999px;padding:6px 14px}
 .sy-co{margin-top:14px}
 .sy-again{text-align:center}
+/* 사요? 마요? — 지금 가격으로 본 판정(99안, 2026-11-25): 판정표 + 종가 조건으로 누를 때마다 다시 계산 */
+.sy-live{margin-bottom:14px;border:2px solid var(--line)}
+.sy-live.sv-buy{border-color:#ffa8a8;background:#fff5f5}.sy-live.sv-wait{border-color:#ffe066;background:#fffbea}.sy-live.sv-no{border-color:#a5d8ff;background:#f1f8ff}
+.sy-live-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sy-live-h .lab{font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}.sy-live-h .lab b{color:var(--ink);font-size:16px}
+.sy-v.md{font-size:20px;padding:3px 14px;border-radius:10px}
+.sy-v.md.sv-buy{background:#e03131}.sy-v.md.sv-wait{background:#f08c00}.sy-v.md.sv-no{background:#1c7ed6}
+.sy-live-do{font-size:16.5px;font-weight:750;line-height:1.5;margin:10px 0 4px}
+.sy-live .sz{font-size:13px;font-weight:650;color:var(--ink2);white-space:nowrap}
+.sy-live-rule{font-size:14px;margin:6px 0;background:#fff;border-left:4px solid #7950f2;border-radius:8px;padding:7px 11px}
+.sy-alert{margin:10px 0;background:#fff4e6;border:1px solid #ffd8a8;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.55}
+.sy-alert ul{margin:6px 0;padding-left:18px}.sy-alert.hot{background:#fff5f5;border-color:#ffc9c9}
+.sy-zones summary{cursor:pointer;font-size:13.5px;font-weight:750;color:var(--ink2);margin-top:6px}
+.sy-zones table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+.sy-zones td{padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top;background:#fff}
+.sy-zones tr.on td{background:#fff3bf;font-weight:700}
+.sy-zones .rg{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2);width:1%}
+.sy-zones .sh{font-size:12px;font-weight:600;color:var(--mute)}
+.sy-calc{font-size:13px;color:var(--ink2);margin:10px 0 0;line-height:1.65;font-variant-numeric:tabular-nums}
+.sy-req-btn.sub{background:#fff;color:#c92a2a;border:1px solid #ffc9c9;box-shadow:none;font-size:14px;padding:10px 18px;margin-left:8px}
+@media (max-width:640px){.sy-req-btn.sub{margin:8px 0 0}.sy-live-do{font-size:15.5px}}
+.sy-zones .sy-v{white-space:nowrap}.sy-zones td:nth-child(2){width:1%}
+@media (max-width:640px){.sy-zones table{font-size:12.5px}.sy-zones td{padding:6px 3px}}

@@ -20,14 +20,26 @@ cd chart/tools && python3 monthly.py /tmp/chart_px /tmp/chart_month
 - 고른 논문마다 `{id, status: 채택|참고|기각, area, stance(+|−|±|방법론), finding(결론 한 문장), use(앱 활용 한 문장), test(채택이면 시험 방법)}`를 `/tmp/chart_month/papers_judged.json`에 쓰고 `python3 papers.py --add /tmp/chart_month/papers_judged.json`. 판정하지 않은 후보도 '검토함'으로 남아 다음 달에 다시 나오지 않는다.
 - **채택**(차트로 계산 가능한 새 신호)이면: `features.py`의 FEATURES에 특징을 더하고(각도·화면 이름 포함), 데이터셋을 다시 만들어 `model.py`로 걷어가기 검증을 돌려 비교한다. 전체·최근 3년 AUC가 모두 나아질 때만 남기고, 아니면 되돌린 뒤 논문 status를 '참고(시험했으나 개선 없음)'로 바꾼다. 결과는 `db/ideas.json`에 `{date, paper, feature, before, after, kept}`로 남긴다.
 
+## 2-1. 사요? 마요? 품질 점검 (99안 — 선생님 결정 2026-11-25 "지속적인 품질 관리계획은 들어가 있어야 하고")
+SAYO.md 8절 '품질 관리 계획'의 월간 몫. 기준값은 `tools/sayo.py` 맨 위(Q_TARGET 99 · Q_WARN 97 · Q_FLOOR 95).
+1. **그림자 비교**: `cd chart/tools && python3 sayo.py audit pick` — 지난 35일 안 한 명 갱신(팀 '하나') 하나를 골라 그때 묶음을 `/tmp/sayo_audit/<티커>/packet.json`, 그때 답을 `light_final.json`으로 꺼낸다('대상 없음'이면 2로).
+   - 같은 묶음으로 SAYO.md 2절 **넷**을 돌린다(작업 폴더만 `/tmp/sayo_audit/<티커>/` — opinion 셋 + `final.json`).
+   - 채점자 둘을 동시에(model "fable" 하나, "opus" 하나, subagent_type "general-purpose"): "한국어로만. `chart/prompts/sayo.md`의 '품질 점검 채점자' 부분을 Read로 읽고 그대로 따른다. 폴더: /tmp/sayo_audit/<티커>/ (packet.json, 기준 final.json, 후보 light_final.json). 결과: score_<1|2>.json".
+   - `python3 sayo.py audit record <티커>` → `db/sayo/quality.json`에 점수·판정 일치 기록, 갱신 팀 정책 `db/sayo/policy.json` 자동 결정(한 번이라도 95 미만·두 달 평균 97 미만·판정 다름 → '하나+검토', 두 달 연속 99 이상 → '하나'). **판정이 달랐으면** 그 종목을 네 명 결과로 바꿔 올린다: `/tmp/sayo_audit/<티커>/`의 packet·opinion·final을 `/tmp/sayo/<티커>/`로 복사 → `python3 sayo.py write <티커>` → 커밋.
+2. **결과 채점 요약**(`db/sayo/grades.json` summary — 매일 Actions가 씀): 팀(넷·하나)별·판정별 20일 적중%, 평균 SPY 대비, '놓침'(기다려요인데 매수가에 안 닿고 +5% 넘게 감) 수.
+3. **재평가 표시 점검**: 한 달 동안 `data/sayo/flags.json`에 표시가 난 수, 그 뒤 다시 판정해 실제로 판정이 바뀐 비율(이력 비교), 표시 없이 ATR 2배 넘게 움직인 종목(놓친 사건). 놓친 사건이 있으면 `sayo.py` 맨 위 기준값(BIG_WORDS·TGT_MOVE·REC_MOVE·DEC_MOVE·VALID_TD)을 고치고 까닭을 quality.json `changes`에 남긴다. 표시가 너무 잦아 바뀐 비율이 20% 아래면 기준을 조금 올린다.
+4. **빈틈 메우기**: 채점자 notes와 기록의 `checks.warnings`에서 두 번 넘게 나온 빈틈을 `prompts/sayo.md` '점검 항목'에 한 줄로 더한다(지울 때는 세 달 동안 안 나왔을 때만).
+5. **분기 확인**(3·6·9·12월): 20일 채점이 30건 넘으면 팀별 적중을 비교해, 하나가 넷보다 10%p 넘게 낮으면 보고에 '갱신도 네 명으로 돌릴지 선생님 판단 필요'를 적는다(정책을 혼자 바꾸지 않음).
+
 ## 3. 월간 보고서
-`db/reviews/month-{YYYY-MM}.md`: 시총 상위 100 구성 변화(들어온·나간 종목과 순위, 없으면 '변화 없음'), 모델 교체 여부와 성적(전체·최근 3년·최근 1년 AUC, 10단계 적중률), 각도별 비중 변화, 요즘 잘 맞는 지표 상위 5개와 안 맞게 된 지표, 판정자 A·B·C·D·모델의 한 달 성적과 새 가중치, 새로 반영한 논문·기법.
+`db/reviews/month-{YYYY-MM}.md`: 시총 상위 100 구성 변화(들어온·나간 종목과 순위, 없으면 '변화 없음'), 모델 교체 여부와 성적(전체·최근 3년·최근 1년 AUC, 10단계 적중률), 각도별 비중 변화, 요즘 잘 맞는 지표 상위 5개와 안 맞게 된 지표, 판정자 A·B·C·D·모델의 한 달 성적과 새 가중치, 새로 반영한 논문·기법, **사요? 마요? 품질 점검(그림자 비교 점수·판정 일치·갱신 팀 정책, 결과 채점 요약, 재평가 표시 점검, 고친 기준·점검 항목)**.
 
 ## 4. 올리기·기록
 - 구성·모델이 바뀐 경우 monthly.py가 이미 전 종목을 다시 계산했다. 2단계에서 새 기법을 채택해 모델이 또 바뀌었을 때만 `python3 engine.py /tmp/chart_px`를 다시 돌린다(AI 판정은 보존됨).
 - `git pull --rebase` → 커밋("차트: 월간 재조정 {YYYY-MM}") → 푸시 → 실제 주소 확인.
 - 프로젝트 도구가 있으면 `claude/ta-db/월간검토/{YYYY-MM}.md`를 쓰고, 새 논문이 있으면 `claude/ta-db/핵심_논문.md`에 같은 형식으로 더한다.
-- SendUserMessage 다섯 줄 이내: 시총 상위 100 구성 변화, 모델 교체 여부와 이유, 요즘 잘 맞는 지표, 판정자 성적, 새 논문·기법.
+- SendUserMessage 여섯 줄 이내: 시총 상위 100 구성 변화, 모델 교체 여부와 이유, 요즘 잘 맞는 지표, 판정자 성적, 새 논문·기법, 사요? 마요? 품질(그림자 비교 점수·갱신 팀 정책).
+- 프로젝트 도구가 있으면 `claude/ta-db/사요_품질.md`에 이번 달 한 단락(점수·정책·채점 요약·고친 것)을 더한다.
 
 ## 과최적화를 막는 원칙(바꾸지 않음)
 - 모든 비교는 표본 밖(걷어가기) 성적으로만 한다. 한 달 성적만 보고 공식을 바꾸지 않는다.

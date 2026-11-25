@@ -141,26 +141,53 @@
   const SV = (v) => ({ 사요: 'sv-buy', 기다려요: 'sv-wait', 마요: 'sv-no' }[v] || '');
   /* 판정 의뢰: 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 연다 → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
   const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
-  const reqText = (tk, again) => `${tk} 사요?${again ? ' (지난 판정 갱신)' : ''} — Seok's Chart '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
+  /* 의뢰 문구: '' = 처음 · 'again' = 지난 판정 갱신(바뀐 것만, 보통 갱신 담당 1명 — 큰 일이면 네 명) · 'full' = 꼼꼼히(네 명이 처음부터) */
+  const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Chart '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
   const reqBox = (tk, again) => `<div class="sy-req">
-      <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-again="${again ? '1' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>
+      <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-mode="${again ? 'again' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>${again ? `<button type="button" class="sy-req-btn sub" data-req="${esc(tk)}" data-mode="full">꼼꼼히(네 명이 처음부터)</button>` : ''}
       <p class="hint">누르면 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 열어요. 새 채팅에 붙여 넣어 보내 주세요.</p>
       <div class="sy-req-done" hidden>
-        <p><b>의뢰 문구를 복사했어요.</b> 열린 Claude 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. 자료를 모아 담당 셋과 자산관리사가 판단하는 데 5~10분쯤 걸리고, 답은 채팅으로 드리고 이 탭에도 올려요.${again ? ' 지난 판정 근거에서 바뀐 정보만 더해 판단해요.' : ''}</p>
-        <textarea readonly rows="3">${esc(reqText(tk, again))}</textarea>
+        <p><b>의뢰 문구를 복사했어요.</b> 열린 Claude 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. <span class="sy-req-msg"></span> 답은 채팅으로 드리고 이 탭에도 올려요.</p>
+        <textarea readonly rows="3"></textarea>
         <a class="sy-req-open" href="${PROJECT_URL}" target="_blank" rel="noopener">Claude 프로젝트 열기 ↗</a>
         <p class="hint">프로젝트가 열리지 않으면 Claude에서 「기술적 분석 앱」 프로젝트를 직접 여세요.</p>
       </div></div>`;
+  const REQ_MSG = {
+    '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
+    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 보통은 갱신 담당 한 명이 빠르게 보고, 실적·큰 사건이 있거나 판정이 뒤집히면 네 명이 다시 봐요.',
+    full: '지난 판정과 상관없이 담당 셋과 자산관리사가 처음부터 다시 판단해요(10분 안팎).',
+  };
   function sendReq(btn) {
-    const tk = btn.dataset.req, again = !!btn.dataset.again, text = reqText(tk, again), box = btn.parentElement.querySelector('.sy-req-done');
+    const tk = btn.dataset.req, mode = btn.dataset.mode || '', text = reqText(tk, mode), box = btn.parentElement.querySelector('.sy-req-done');
     try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
     box.hidden = false;
-    const ta = box.querySelector('textarea'); if (ta) { ta.focus({ preventScroll: true }); ta.select(); }
+    box.querySelector('.sy-req-msg').textContent = REQ_MSG[mode] || '';
+    const ta = box.querySelector('textarea'); if (ta) { ta.value = text; ta.focus({ preventScroll: true }); ta.select(); }
     try { window.open(PROJECT_URL, '_blank', 'noopener'); } catch (e) {}
   }
-  async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함)
+  let SYF = null;   // 재평가 표시(data/sayo/flags.json — 매일 아침 코드가 씀)
+  async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함). 캐시 없이 읽어 늘 최신 판정
     SY = null;
-    try { const ix = await getJSON('data/sayo/index.json'); if ((ix.list || []).some((x) => x.t === tk)) SY = await getJSON(`data/sayo/${encodeURIComponent(tk)}.json`); } catch (e) { SY = null; }
+    try {
+      const ix = await getJSON('data/sayo/index.json');
+      if ((ix.list || []).some((x) => x.t === tk)) [SY, SYF] = await Promise.all([getJSON(`data/sayo/${encodeURIComponent(tk)}.json`), getJSON('data/sayo/flags.json').catch(() => null)]);
+    } catch (e) { SY = null; }
+  }
+  /* 지금 가격으로 본 판정(AI 없이): 판정 때 코드가 만든 가격대별 판정표(table) + 판정 뒤 종가 조건(rules)
+     - 표: 지금 가격이 든 구간의 판정·할 일 / 조건: 판정 뒤 종가가 n일 연속 위·아래면 그 조건의 판정이 앞선다
+     - 손절: 장중 가격이 손절선 아래면 '종가로 확인', 종가가 아래면 '계획대로 정리' / 기간·재평가 표시: flags.json */
+  function sayoNow(d, H) {
+    const p = d._now || d.price, T = H.table || [];
+    const zone = T.find((z) => (z.from == null || p >= z.from) && (z.to == null || p < z.to)) || null;
+    const c = d.chart || {}, day = (H.basis || {}).chart || '';
+    const cl = (c.t || []).map((t, i) => [t, c.c[i]]).filter((x) => x[0] > day);
+    const fired = (H.rules || []).filter((r) => { const n = r.days || 1; if (cl.length < n) return false; const last = cl.slice(-n).map((x) => x[1]); return r.type === 'close_above' ? last.every((x) => x > r.price) : last.every((x) => x < r.price); });
+    const rule = fired.length ? fired[fired.length - 1] : null;
+    const stops = ((H.plan || {}).steps || []).filter((s) => /손절/.test(s.do || '') && s.price != null).map((s) => s.price);
+    const S = stops.length ? Math.max(...stops) : null, lastC = cl.length ? cl[cl.length - 1] : null;
+    const flag = SYF && SYF.list && SYF.list[d.ticker] && SYF.list[d.ticker].made === H.made ? SYF.list[d.ticker] : null;   // 그 판정에 붙은 표시만(다시 판정한 뒤에는 옛 표시를 보이지 않음)
+    return { p, zone, rule, S, lastC, flag, v: rule ? rule.verdict : zone ? zone.verdict : H.verdict, doTxt: rule ? rule.do : zone ? zone.do : (H.plan || {}).now || '',
+      size: rule ? '' : (zone && zone.size) || '', stopClose: S != null && lastC && lastC[1] < S, stopLive: S != null && p < S, expired: !!(H.valid_until && d.asof > H.valid_until) };
   }
   function applyTkTab() {
     const sy = TK.tab === 'sayo';
@@ -171,12 +198,17 @@
   function switchTk(t) {
     TK.tab = t === 'sayo' ? 'sayo' : 'chart';
     applyTkTab();
+    if (TK.tab === 'sayo' && cur) {   // 누를 때마다 최신 판정·재평가 표시·지금 가격을 다시 읽어 맞춘다
+      const c0 = cur;
+      Promise.all([loadLive(), loadSayo(c0.ticker)]).then(() => { if (cur === c0 && TK.tab === 'sayo') { renderTop(c0); renderSayo(c0); } });
+    }
     if (TK.tab === 'chart' && TK.dirty && cur) { TK.dirty = false; renderChart(cur); }   // 숨긴 채 그린 차트는 다시 그린다
   }
   function renderSayo(d) {
     const pane = $('#sayo-pane'), tk = d.ticker, H = SY && SY.history && SY.history[0];
-    $('#tk-badge').className = 'tk-badge ' + (H ? SV(H.verdict) : '');
-    $('#tk-badge').textContent = H ? H.verdict : '';
+    const N0 = H ? sayoNow(d, H) : null;
+    $('#tk-badge').className = 'tk-badge ' + (N0 ? SV(N0.v) : '');
+    $('#tk-badge').textContent = N0 ? N0.v : '';
     if (!H) {
       pane.innerHTML = `<div class="card sy-empty"><div class="sy-q">?</div><h3>${esc(tk)}, 사요? 마요?</h3>
         <p>아직 이 종목의 판정이 없어요. 의뢰하시면 기술 담당·기업 담당·시장 담당 셋이 따로 판단하고, 자산관리사가 <b>사요 · 기다려요 · 마요</b>와 가격 계획을 정해 답해 드려요.</p>
@@ -185,31 +217,51 @@
         <div class="sy-co">${coBtn(tk)}</div></div>`;
       return;
     }
-    const now = d._now || d.price, P = H.plan || {};
+    const now = d._now || d.price, P = H.plan || {}, N = N0, C = H.plan_calc;
     const dist = (x) => (x == null ? '' : sgn((x / now - 1) * 100));
     const li = (a) => (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
     const since = H.price ? (now / H.price - 1) * 100 : null;
+    const light = /^하나/.test(H.team || '');
+    const teamTxt = light ? `갱신 담당(한 명)${H.team === '하나+검토' ? ' + 검토자' : ''} · 기초 ${esc(String(H.base || '').slice(0, 10))} 네 명 판정` : (H.escalated_from ? '네 명(갱신 중 큰 변화로 올림)' : '네 명(담당 셋 + 자산관리사)');
     const panel = (H.panel || []).map((o) => `<article class="sy-judge">
         <div class="j-name">${esc(o.role)} <span class="sy-v sm ${SV(o.verdict)}">${esc(o.verdict)}</span>${confMeter(o.confidence)}</div>
         <p class="sy-one">${esc(o.oneline || '')}</p>${o.since_last ? `<p class="hint">${esc(o.since_last)}</p>` : ''}
-        <details class="more"><summary>근거·반대 근거 자세히</summary>
-          <div class="j-sub">근거</div><ol class="j-num">${li(o.points)}</ol>
+        ${(o.points || []).length || (o.against || []).length ? `<details class="more"><summary>근거·반대 근거 자세히</summary>
+          ${(o.points || []).length ? `<div class="j-sub">근거</div><ol class="j-num">${li(o.points)}</ol>` : ''}
           ${(o.against || []).length ? `<div class="j-sub con">반대 근거</div><ol class="j-num">${li(o.against)}</ol>` : ''}
           ${(o.flip || []).length ? `<div class="j-sub">판정이 바뀌는 조건</div><ol class="j-num">${li(o.flip)}</ol>` : ''}
-        </details></article>`).join('');
-    const hist = (SY.history || []).slice(1, 8).map((h) => `<li><span class="sy-v sm ${SV(h.verdict)}">${esc(h.verdict)}</span> ${esc(h.date)} · ${esc(h.headline || '')}</li>`).join('');
-    pane.innerHTML = `<div class="card sy-top ${SV(H.verdict)}">
+        </details>` : ''}</article>`).join('');
+    const hist = (SY.history || []).slice(1, 8).map((h) => `<li><span class="sy-v sm ${SV(h.verdict)}">${esc(h.verdict)}</span> ${esc(h.date)}${/^하나/.test(h.team || '') ? ' · 갱신' : ' · 네 명'} · ${esc(h.headline || '')}</li>`).join('');
+    /* 지금 가격으로 본 판정(누를 때마다 다시 계산) */
+    const alerts = [];
+    if (N.stopClose) alerts.push(`<div class="sy-alert hot"><b>종가가 손절선 ${usd(N.S)} 아래예요</b>(${esc(N.lastC[0])} ${usd(N.lastC[1])}) — 계획대로라면 가진 것을 정리할 자리예요.</div>`);
+    else if (N.stopLive) alerts.push(`<div class="sy-alert hot"><b>지금 가격이 손절선 ${usd(N.S)} 아래예요</b> — 손절은 종가 기준이라 장 마감 가격으로 확인해요.</div>`);
+    if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '큰 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 다시 봐요'}<ul>${li(N.flag.reasons)}</ul>
+        <span class="hint">화~토 아침 7시 47분 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 바로 받으려면 아래 '다시 물어보기'.</span></div>`);
+    else if (N.expired) alerts.push(`<div class="sy-alert">판정표 기간(${esc(H.valid_until)}까지)이 지났어요 — 내일 아침 자동 갱신 차례를 기다려요.</div>`);
+    const info = (N.flag && N.flag.info) || [];
+    const zones = (H.table || []).slice().reverse().map((z) => `<tr class="${N.zone === z ? 'on' : ''}"><td class="rg">${z.from != null ? usd(z.from) : ''} ~ ${z.to != null ? usd(z.to) : ''}</td><td><span class="sy-v sm ${SV(z.verdict)}">${esc(z.verdict)}</span></td><td>${esc(z.do)}${z.size ? `<div class="sh">${esc(z.size)}</div>` : ''}</td></tr>`).join('');
+    const live = H.table ? `<div class="card sy-live ${SV(N.v)}">
+        <div class="sy-live-h"><span class="lab">지금 가격 <b>${usd(now)}</b> 기준 판정</span><span class="sy-v md ${SV(N.v)}">${esc(N.v)}</span></div>
+        <p class="sy-live-do">${esc(N.doTxt)}${N.size ? ` <span class="sz">${esc(N.size)}</span>` : ''}</p>
+        ${N.rule ? `<p class="sy-live-rule">판정 뒤 조건이 맞았어요: 종가가 ${usd(N.rule.price)} ${N.rule.type === 'close_above' ? '위' : '아래'}로 ${N.rule.days}일 → <b>${esc(N.rule.verdict)}</b></p>` : ''}
+        ${alerts.join('')}${info.length ? `<p class="hint">${info.map(esc).join(' · ')}</p>` : ''}
+        <p class="hint">${esc(H.date)} 판정 때 정해 둔 가격대별 계획을 지금 가격에 맞춰 보여 줘요. 누를 때마다 다시 계산하고, 판정을 바꿀 일(실적·기사·손절·국면 변화·기간 끝)이 생기면 '다시 판정할 때예요'가 떠요. 판정표 유효 ${esc(H.valid_until || '–')}까지.</p>
+        <details class="sy-zones"><summary>가격대별 판정표 보기</summary><table>${zones}</table></details>
+      </div>` : '';
+    const calc = C ? `<p class="sy-calc">계획대로 다 사면 평균 단가 <b>${usd(C['평균 단가'])}</b>(준비한 돈의 ${num(C['매수 비중 합%'], 0)}%${C['남긴 돈%'] > 0 ? ` · 남긴 돈 ${num(C['남긴 돈%'], 0)}%` : ''}) · 손절까지 ${sgn(C['손절까지%'])} · 준비한 돈 기준 최대 손실 ${sgn(C['준비한 돈 기준 최대 손실%'])}${(C['줄이기'] || []).length ? ` · 첫 줄이기까지 ${sgn(C['줄이기'][0]['평균 단가 대비%'])}` : ''}${C['손익비(첫 줄이기)'] != null ? `(손익비 ${num(C['손익비(첫 줄이기)'])})` : ''}${N.S != null && (C['줄이기'] || []).length && now > N.S ? `<br>지금 가격에서 산다면: 손절까지 ${sgn((N.S / now - 1) * 100)} · 첫 줄이기까지 ${sgn((C['줄이기'][0]['가격'] / now - 1) * 100)}(손익비 ${num((C['줄이기'][0]['가격'] - now) / (now - N.S))})` : ''}</p>` : '';
+    pane.innerHTML = `${live}<div class="card sy-top ${SV(H.verdict)}">
         <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
-          <span class="sy-meta">${esc(H.date)} 판정 · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
+          <span class="sy-meta">${esc(H.date)} 판정(${teamTxt}) · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
         <p class="sy-headline">${esc(H.headline || '')}</p>
         <p class="sy-sum">${esc(H.summary || '')}</p>
         ${H.changes ? `<p class="sy-chg"><b>지난 판정 대비</b> · ${esc(H.changes)}</p>` : ''}
-        ${P.now ? `<div class="sy-now"><b>지금 할 일</b> · ${esc(P.now)}</div>` : ''}
+        ${P.now ? `<div class="sy-now"><b>판정 때 할 일</b> · ${esc(P.now)}</div>` : ''}
       </div>
       <div class="sy-cols">
         <div class="card"><h3>가격 계획${P.horizon ? ` <span class="hint">보는 기간 ${esc(P.horizon)}</span>` : ''}</h3>
           <table class="plan">${(P.steps || []).map((r) => `<tr class="${/매수/.test(r.do) ? 'buy' : /손절/.test(r.do) ? 'stop' : /줄이|매도/.test(r.do) ? 'sell' : ''}"><td class="w">${esc(r.when || '')}</td><td class="a">${esc(r.do || '')}<div class="sh">${esc(r.size || '')}</div></td><td class="p">${r.price != null ? usd(r.price) : ''}</td><td class="d">${dist(r.price)}</td></tr>`).join('')}</table>
-          ${P.stop_note ? `<p class="size">${esc(P.stop_note)}</p>` : ''}</div>
+          ${calc}${P.stop_note ? `<p class="size">${esc(P.stop_note)}</p>` : ''}</div>
         <div class="card"><h3>왜 이렇게 봤나</h3><ol class="j-num">${li(H.why)}</ol></div>
       </div>
       <div class="sy-cols three">
@@ -217,9 +269,10 @@
         <div class="card"><h3>가장 큰 위험</h3><ul class="sy-ul con">${li(H.risks)}</ul></div>
         <div class="card"><h3>판정이 바뀌는 조건</h3><ul class="sy-ul">${li(H.flip)}</ul>${H.for_holders ? `<p class="size"><b>이미 가졌다면</b> · ${esc(H.for_holders)}</p>` : ''}</div>
       </div>
-      <details class="card fold sy-panel"><summary><span>담당 셋의 의견</span><span class="hint">기술 담당 · 기업 담당 · 시장 담당 → 자산관리사(최종)</span></summary>
+      <details class="card fold sy-panel"><summary><span>${light ? '갱신 담당이 본 세 관점' : '담당 셋의 의견'}</span><span class="hint">${light ? '기술 관점 · 기업 관점 · 시장 관점(반대편) → 결론' : '기술 담당 · 기업 담당 · 시장 담당 → 자산관리사(최종)'}</span></summary>
         <div class="fold-body"><div class="judges">${panel}</div>
-          ${H.panel_note ? `<p class="lvnote"><b>자산관리사 정리</b> · ${esc(H.panel_note)}</p>` : ''}
+          ${(H.team_reasons || []).length ? `<p class="lvnote"><b>이번 판정 방식</b> · ${H.team_reasons.map(esc).join(' · ')}</p>` : ''}
+          ${H.panel_note ? `<p class="lvnote"><b>${light ? '정리' : '자산관리사 정리'}</b> · ${esc(H.panel_note)}</p>` : ''}
           ${(H.consulted || []).length ? `<p class="lvnote"><b>참고한 의견</b> · ${H.consulted.map(esc).join(' · ')}</p>` : ''}</div></details>
       <p class="sy-basis hint">자료 기준: 차트 ${esc((H.basis || {}).chart || '–')} 종가 · 증시 풍향계 ${esc((H.basis || {}).wind || '–')} · 석스 페이퍼 ${esc(((H.basis || {}).paper || []).join(', ') || '–')} 호${(H.basis || {}).top100 ? ` · TOP100 보고서 ${esc((H.basis.top100.rv || ''))}` : ''} · 차트·기업·시장 자료로 본 참고 판단이며 투자 권유가 아닙니다.</p>
       ${hist ? `<div class="card sy-hist"><h3>지난 판정</h3><ul>${hist}</ul></div>` : ''}

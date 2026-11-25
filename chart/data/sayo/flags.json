@@ -1,0 +1,30 @@
+{
+ "updated": "2026-11-25 10:48 KST",
+ "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
+ "list": {
+  "CRWD": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-25",
+   "made": "2026-11-25 07:12 KST",
+   "close": 210.86,
+   "close_date": "2026-11-24",
+   "since": null,
+   "priority": 0
+  },
+  "AAPL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-25",
+   "made": "2026-11-25 06:23 KST",
+   "close": 354.07,
+   "close_date": "2026-11-24",
+   "since": null,
+   "priority": 0
+  }
+ }
+}
