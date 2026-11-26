@@ -26,12 +26,10 @@
   "pending": true
  },
  "paper": {
-  "hash": "a9a9d0075295",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [
-   "O-paper-1"
-  ],
-  "pending": true
+  "hash": "be528c253a04",
+  "updated": "2026-11-26 19:59 KST",
+  "open": [],
+  "pending": false
  },
  "picker": {
   "hash": "24b053edb26d",
