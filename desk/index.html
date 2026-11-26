@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seok's Bridge — 오늘의 총평과 두 모델</title>
-<meta name="description" content="석스 투자 앱 전부를 읽고 Opus 협의체가 쓰는 아침 총평, 두 모델 포트(Alpha·Keel)와 지수 비교, 종목 렌즈.">
+<meta name="description" content="석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평, 두 모델 포트폴리오(Alpha·Keel)와 지수 비교, 종목 렌즈.">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Cpath d='M12 44a20 20 0 0 1 40 0' fill='none' stroke='%239c7a2b' stroke-width='5'/%3E%3Cpath d='M32 44 44 26' stroke='%23edf1f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -64,6 +64,22 @@ h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(
 .dateline b{color:var(--ink);font-weight:700}
 h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px);line-height:1.3;letter-spacing:-.035em;margin:0;max-width:920px}
 .lede{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.9;color:var(--ink2);margin:20px 0 0;max-width:780px}
+.review{max-width:780px;margin-top:22px}
+.review p{font-size:16.5px;line-height:1.9;margin:0 0 14px}
+.gauge p.take{margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule)}
+.gauge p.take b{color:var(--brass);margin-right:4px}
+.gtexts{display:none}
+.views h3{font-size:16px;margin:18px 0 8px;font-weight:800}
+.views .v1{padding:12px 0;border-bottom:1px solid var(--rule)}
+.views .v1 b{display:block;font-size:16px;margin-bottom:4px;text-align:left}
+.views .v1 p{margin:0;font-size:15.5px;line-height:1.75}
+.views .sides{list-style:none;margin:8px 0 0;padding:0}
+.views .sides li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:6px 0;font-size:14.5px;color:var(--ink2)}
+.views .sides li b{font-size:14px;margin:0}
+.views .apps{font-size:12.5px;color:var(--mute);margin-top:4px}
+.react{list-style:none;padding:0;margin:14px 0 0}
+.react li{padding:10px 0;border-bottom:1px solid var(--hair);font-size:15px}
+.react li b{display:block;font-size:14.5px;text-align:left}
 .diff{margin-top:26px;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:18px 20px}
 .diff h3{margin:0 0 10px;font-size:16.5px;font-weight:800}
 .diff .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -194,7 +210,6 @@ table.list td.r,table.list th.r{text-align:right}
 @media (max-width:860px){ .ports,.why2{grid-template-columns:1fr} }
 @media (max-width:700px){
   main{padding:0 14px 110px}
-  .tab span{display:none}
   .diff .two,.voices,.today{grid-template-columns:1fr}
   .gauges{gap:7px}
   .gauge{padding:10px 6px 12px}
@@ -202,7 +217,13 @@ table.list td.r,table.list th.r{text-align:right}
   .gauge h3 small{font-size:11px;line-height:1.35}
   .gauge .v{font-size:18px}
   .gauge .v small{display:block;margin:0;font-size:12px}
-  .gauge p{font-size:12.5px;line-height:1.5;text-align:left}
+  .gauge p{display:none}
+  .gtexts{display:block;margin-top:10px}
+  .gtexts div{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14.5px}
+  .gtexts b{display:block;font-size:14.5px;text-align:left}
+  .gtexts p{margin:4px 0 0}
+  .gtexts p.take b{display:inline;color:var(--brass);margin-right:4px}
+  .views .sides li{grid-template-columns:1fr;gap:0}
   .votes{grid-template-columns:1fr}
   .mix{grid-template-columns:1fr}
   .mix svg{max-width:170px;margin:0 auto;display:block}
@@ -220,13 +241,13 @@ table.list td.r,table.list th.r{text-align:right}
 <header class="top">
   <div class="bar">
     <a class="back" href="/">‹ 가판대</a>
-    <span class="brand">Seok's Bridge<small>아침 총평</small></span>
+    <span class="brand">Seok's Bridge</span>
     <span class="fresh" id="fresh"><i></i><span>자료 확인 중</span></span>
   </div>
   <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-v="brief" aria-selected="true">Brief<span>오늘의 총평</span></button>
-    <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio<span>두 모델과 지수</span></button>
-    <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens<span>종목 렌즈</span></button>
+    <button class="tab" role="tab" data-v="brief" aria-selected="true">Brief</button>
+    <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio</button>
+    <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
   </nav>
 </header>
 
@@ -302,7 +323,7 @@ const GLOSS = {
   '약세장': '고점에서 20% 넘게 떨어진 상태.',
   '시장 폭': '오른 종목과 내린 종목이 얼마나 고르게 퍼져 있는지. 지수가 내려도 오른 종목이 많으면 폭은 넓다.',
   '현금성': '값이 거의 안 변하고 바로 현금으로 바꿀 수 있는 자산(SGOV 같은 초단기 국채).',
-  '국면': '협의체가 정한 오늘 시장에서의 태도. 공격·확대·중립·축소·방어 다섯 단계.',
+  '국면': '모든 앱의 결과를 모아 정한 오늘 시장을 대하는 태도. 공격·확대·중립·축소·방어 다섯 단계.',
 };
 const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
 function gloss(root) {
@@ -393,7 +414,7 @@ const STANCE_DO = {
   '공격': '오를 가능성이 높고 위험 신호는 적다. 기다리지 않고 바로 싣는다.',
   '확대': '흐름이 좋아지고 있다. 주식을 늘리되 손절선은 지킨다.',
   '중립': '좋은 신호와 나쁜 신호가 비슷하다. 가진 것은 지키고 새로 사는 것은 지지선에서만.',
-  '축소': '위험 신호가 더 많다. 조금만 사고, 확인 신호가 올 때마다 더 산다. 남는 돈은 SGOV에 둔다.',
+  '축소': '위험 신호가 더 많다. 조금만 사고, 확인 신호가 올 때마다 더 산다. 남는 돈은 현금처럼 안전한 곳에 둔다.',
   '방어': '위험 신호가 크게 켜졌다. 주식을 덜어 내고 손실을 막는 데 집중한다.',
 };
 const WIND_SEGS = Object.assign([{to: .2, color: '#dde4e7'}, {to: .5, color: '#c7d6d4'}, {to: .8, color: '#8fb5b0'}, {to: 1, color: '#1f6f6a'}], {ends: ['약함', '순풍']});
@@ -403,69 +424,79 @@ const windLine = p => p >= 80 ? `최근 3년 중 상위 ${Math.max(1, 100 - p)}%
 const RISK_LINE = {'정상': '꺾일 신호가 거의 없다.', '주의': '꺾일 신호가 조금 보인다.', '경계': '꺾일 신호가 늘고 있다. 새로 사는 것은 조심.', '위험': '고점에서 꺾일 신호가 많다. 앞으로 2~4주는 조심.', '심각': '꺾일 신호가 크게 켜졌다. 주식을 줄일 때.'};
 
 /* ---------- Brief ---------- */
+const STANCE_TAKE = {
+  '공격': '오를 힘이 강하다. 망설이기보다 계획한 만큼 사는 편이 낫다.',
+  '확대': '흐름이 좋아지고 있다. 조금씩 비중을 늘려도 된다.',
+  '중립': '좋은 신호와 나쁜 신호가 비슷하다. 새로 사기보다 가진 것을 점검할 때다.',
+  '축소': '서둘러 살 때가 아니다. 사더라도 조금씩 나눠 사고, 오르는 것이 확인될 때 더 산다.',
+  '방어': '지킬 때다. 새로 사지 말고, 손실이 커지기 전에 줄인다.',
+};
+const windTake = p => p >= 80 ? '석 달 앞만 보면 기회 쪽이다. 크게 빠지는 날 겁먹고 다 팔 이유는 적다.' : p >= 50 ? '날씨가 평범하니 이 바늘보다 위험 바늘을 더 눈여겨본다.' : '바람이 약하다. 좋은 뉴스가 나와도 오름세가 오래가지 않을 수 있다.';
+const RISK_TAKE = {'정상': '평소처럼 투자해도 된다.', '주의': '새로 살 때 한 번 더 따져 본다.', '경계': '한 번에 많이 사지 말고 나눠 산다.', '위험': '앞으로 2~4주는 흔들림이 클 수 있다. 한 번에 많이 사지 말고, 산 것은 팔 값을 미리 정해 둔다.', '심각': '주식 비중을 줄이고 현금을 늘릴 때다.'};
+async function loadEdition(date) {
+  D.eidx = D.eidx || await get('../core/bridge/editions/index.json');
+  const ed = date && D.eidx.list.includes(date) ? date : D.eidx.latest;
+  D.ed = D.ed || {};
+  return D.ed[ed] = D.ed[ed] || await get(`../core/bridge/editions/${ed}.json`);
+}
 async function showBrief(date) {
   const el = $('#v-brief');
   try {
-    D.eidx = D.eidx || await get('../core/bridge/editions/index.json');
-    const ed = date && D.eidx.list.includes(date) ? date : D.eidx.latest;
-    D.ed = D.ed || {};
-    const e = D.ed[ed] = D.ed[ed] || await get(`../core/bridge/editions/${ed}.json`);
+    const e = await loadEdition(date), ed = e.edition;
     const n = e.needles || {}, dir = n.direction || {}, risk = n.risk || {};
-    const ch = e.committee || {}, md = e.models_diff || {};
     const si = Math.max(0, STANCE.indexOf(e.stance)), wide = innerWidth > 700;
+    const G = [
+      {t: '오늘의 국면', now: STANCE_LINE[e.stance] || '', take: STANCE_TAKE[e.stance] || ''},
+      {t: '방향 바늘', now: windLine(dir.pct || 0), take: windTake(dir.pct || 0)},
+      {t: '위험 바늘', now: RISK_LINE[risk.label] || '', take: RISK_TAKE[risk.label] || ''}];
+    const gtext = g => `<p>${esc(g.now)}</p><p class="take"><b>그래서</b>${esc(g.take)}</p>`;
+    const rv = Array.isArray(e.review) ? e.review : [];
+    const V = e.voices || {};
     el.innerHTML = `
-      <p class="dateline"><b>${kdate(e.edition)} 총평</b> · 미국 ${kdate(e.asof)} 종가까지 읽고 썼습니다. ${e.mode === '의장 판정' ? 'Opus 분석가 셋의 의견이 갈려 의장(Fable)이 판정했습니다.' : e.mode === '협의' ? 'Opus 분석가 셋이 합의했습니다.' : ''}</p>
+      <p class="dateline"><b>${kdate(ed)} 총평</b> · 미국 ${kdate(e.asof)} 종가까지 반영</p>
       <h1 class="head">${esc(e.headline)}</h1>
       <p class="lede" data-g>${esc(e.lede)}</p>
-      ${md.m1 ? `<section class="diff" data-g><h3>두 모델은 이렇게 다르다</h3><div class="two">
-        <div><b><i class="dot" style="background:var(--alpha)"></i>Alpha · 시장을 이겨라</b>${esc(md.m1)}</div>
-        <div class="k"><b><i class="dot" style="background:var(--keel)"></i>Keel · 시장만큼, 낙폭은 작게</b>${esc(md.m2)}</div></div>
-        <p class="same">${esc(md.same)} <a href="#model">두 모델의 포트 보기</a></p></section>` : ''}
       <div class="gauges">
-        <div class="gauge"><h3>오늘의 국면<small>협의체가 정한 태도</small></h3>${dial(Object.assign(STANCE_SEGS.map((g, i) => i === si ? g : {...g, color: '#e4eaec', ink: '#7a8992'}), {ends: STANCE_SEGS.ends}), (si + .5) / 5, wide)}
-          <div class="v">${esc(e.stance)}</div><p>${esc(STANCE_LINE[e.stance] || '')}</p></div>
+        <div class="gauge"><h3>오늘의 국면<small>오늘 시장을 대하는 태도</small></h3>${dial(Object.assign(STANCE_SEGS.map((g, i) => i === si ? g : {...g, color: '#e4eaec', ink: '#7a8992'}), {ends: STANCE_SEGS.ends}), (si + .5) / 5, wide)}
+          <div class="v">${esc(e.stance)}</div>${gtext(G[0])}</div>
         <div class="gauge"><h3>방향 바늘<small>앞으로 1~3달의 날씨</small></h3>${dial(WIND_SEGS, (dir.pct || 0) / 100, false)}
-          <div class="v num">${fmt(dir.pct)}<small>/ 100</small></div><p>${esc(windLine(dir.pct || 0))}</p></div>
+          <div class="v num">${fmt(dir.pct)}<small>/ 100</small></div>${gtext(G[1])}</div>
         <div class="gauge"><h3>위험 바늘<small>앞으로 2~4주에 꺾일 위험</small></h3>${dial(Object.assign(RISK_SEGS.map(g => g.label === risk.label ? g : {...g, color: g.color + '88'}), {ends: RISK_SEGS.ends}), (risk.value || 0) / 100, wide)}
-          <div class="v num">${fmt(risk.value)}<small>${esc(risk.label || '')}</small></div><p>${esc(RISK_LINE[risk.label] || '')}</p></div>
+          <div class="v num">${fmt(risk.value)}<small>${esc(risk.label || '')}</small></div>${gtext(G[2])}</div>
       </div>
+      <div class="gtexts">${G.map(g => `<div><b>${g.t}</b>${gtext(g)}</div>`).join('')}</div>
       <details class="fold" data-g><summary>계기판 자세히 보기</summary><div class="in">
         <h4>오늘의 국면이란</h4>
-        <p>Opus 분석가 셋(국면·병목·위험 담당)이 모든 앱의 결과를 읽고 정한 오늘의 태도다. 다섯 단계로 나누고, 두 모델은 이 태도에 맞춰 주식 비중을 정한다.</p>
-        <table class="t"><thead><tr><th>단계</th><th>뜻</th><th>모델이 하는 일</th></tr></thead><tbody>
-          ${STANCE.map(s => `<tr class="${s === e.stance ? 'now' : ''}"><td>${s}</td><td>${STANCE_LINE[s]}</td><td>${STANCE_DO[s]}</td></tr>`).join('')}</tbody></table>
+        <p>모든 앱의 결과(신문, 풍향계, Picker, TOP100, 주간지, 13F)를 한데 모아 정한 오늘의 태도다. 공격부터 방어까지 다섯 단계로 나눈다. 왼쪽일수록 주식을 많이 담을 때, 오른쪽일수록 지킬 때다.</p>
+        <table class="t"><thead><tr><th>단계</th><th>뜻</th><th>이럴 때 할 일</th></tr></thead><tbody>
+          ${STANCE.map(x => `<tr class="${x === e.stance ? 'now' : ''}"><td>${x}</td><td>${STANCE_LINE[x]}</td><td>${STANCE_DO[x]}</td></tr>`).join('')}</tbody></table>
         <h4>방향 바늘이란</h4>
         <p>증시 풍향계 점수(오늘 ${esc(dir.label || '')})가 최근 3년 가운데 어디쯤인지 0~100으로 보여 준다. 풍향계는 투자자 심리와 시장에 도는 돈을 합친 점수다. 바늘이 오른쪽일수록 겁이 지나간 뒤라 석 달 뒤 성적이 좋았던 날씨다. 오늘 ${fmt(dir.pct)}은 최근 3년 중 ${fmt(dir.pct)}%의 날보다 높다는 뜻이다. ${esc(dir.note || '')}</p>
-        <p class="note">한계: 근거가 최근 3년뿐이고 방향을 보장하지 않는다. 그래서 모델은 이 바늘 하나만 보고 사지 않는다. <a href="/seoks/?tab=wind">풍향계 열기</a></p>
+        <p class="note">한계: 근거가 최근 3년뿐이고 방향을 보장하지 않는다. 이 바늘 하나만 보고 사고팔지 않는다. <a href="/seoks/?tab=wind">풍향계 열기</a></p>
         <h4>위험 바늘이란</h4>
         <p>Seok's Picker의 꼭지 점수다. 고점에서 꺾일 때 나타나는 신호 다섯 가지(분산일, 주도주 약화, 시장 폭, 방어 업종 쏠림, 추세·심리)를 더해 0~100으로 매긴다. 바늘이 오른쪽일수록 앞으로 2~4주가 위험하다.</p>
         <table class="t"><thead><tr><th>점수</th><th>구간</th><th>뜻</th></tr></thead><tbody>
           ${RISK_SEGS.map((g, i) => `<tr class="${g.label === risk.label ? 'now' : ''}"><td>${i * 20}~${(i + 1) * 20}</td><td>${g.label}</td><td>${RISK_LINE[g.label]}</td></tr>`).join('')}</tbody></table>
         ${risk.items ? `<p>오늘 점수의 구성: ${Object.entries(risk.items).map(([k, v]) => `${esc(k)} ${v}점`).join(', ')}.</p>` : ''}
-        <p class="note">${esc(risk.note || '')} <a href="/chart/">Picker 열기</a></p>
+        <p class="note">${esc((risk.note || '').replace(/권고 노출/g, '알맞은 주식 비중'))} <a href="/chart/">Picker 열기</a></p>
         <h4>두 바늘이 엇갈릴 때</h4>
-        <p>방향 바늘은 석 달, 위험 바늘은 2~4주를 본다. 오늘처럼 방향은 좋은데 위험도 높으면 "지금은 작게 사고, 확인 신호가 올 때마다 더 산다"로 간다. 둘 다 좋으면 싣고, 둘 다 나쁘면 줄인다.</p>
+        <p>방향 바늘은 석 달, 위험 바늘은 2~4주를 본다. 오늘처럼 방향은 좋은데 위험도 높으면 "지금은 조금만, 오르는 것이 확인될 때마다 더"가 맞다. 둘 다 좋으면 싣고, 둘 다 나쁘면 줄인다.</p>
       </div></details>
-
       <div class="read">
+      ${rv.length ? `<h2 class="sec">오늘의 시장 총평</h2><div class="review" data-g>${rv.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
       <h2 class="sec">무엇이 바뀌었고, 무슨 뜻인가</h2>
-      <ol class="changes">${(e.changes || []).map(c => `<li data-g><h3>${esc(c.title)}</h3><dl><dt>사실</dt><dd>${esc(c.fact)}</dd><dt>뜻</dt><dd>${esc(c.meaning)}</dd><dt>모델에</dt><dd>${esc(c.impact)}</dd></dl>${(c.links || []).length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ol>
-      <h2 class="sec">앱들이 같은 말을 한 곳, 다른 말을 한 곳</h2>
-      <div class="voices" data-g><div><h3>같은 말</h3><ul>${(e.voices?.agree || []).map(v => `<li>${esc(v.what)} <span class="note">(${esc((v.apps || []).join(', '))})</span></li>`).join('')}</ul></div>
-        <div><h3>다른 말</h3><ul>${(e.voices?.split || []).map(v => `<li>${esc(v.what)}<ul class="sides">${(v.sides || []).map(s => `<li><b>${esc(s.app)}</b> ${esc(s.says)}</li>`).join('')}</ul></li>`).join('')}</ul></div></div>
-      <h2 class="sec">오늘 모델이 한 일 <small><a href="#model">포트 보기</a></small></h2>
-      <div class="today" data-g><div><b>Alpha</b>${esc(e.model_today?.m1)}</div><div class="k"><b>Keel</b>${esc(e.model_today?.m2)}</div></div>
+      <ol class="changes">${(e.changes || []).map(c => `<li data-g><h3>${esc(c.title)}</h3><dl><dt>사실</dt><dd>${esc(c.fact)}</dd><dt>뜻</dt><dd>${esc(c.meaning)}</dd></dl>${(c.links || []).length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ol>
+      <h2 class="sec">시장의 시각 <small>여러 앱이 시장을 어떻게 보는가</small></h2>
+      <div class="views" data-g>
+        <h3>모두가 같이 보는 것</h3>${(V.agree || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<div class="apps">근거: ${esc((v.apps || []).join(', '))}</div></div>`).join('')}
+        <h3>엇갈리는 것</h3>${(V.split || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<ul class="sides">${(v.sides || []).map(x => `<li><b>${esc(x.app)}</b><span>${esc(x.says)}</span></li>`).join('')}</ul></div>`).join('')}
+      </div>
       <h2 class="sec">틀렸다고 볼 조건 셋 <small>다음 판부터 채점한다</small></h2>
       <ul class="fals" data-g>${(e.falsifiers || []).map(f => `<li>${esc(f.text)}<span class="m num">${esc(f.metric)} ${esc(f.op)} ${typeof f.value === 'number' ? fmt(f.value, f.value % 1 ? 2 : 0) : esc(f.value)}<span class="by">${sdate(f.by)}까지</span></span></li>`).join('')}</ul>
       ${e.scored ? `<p class="note">지난 판 채점: ${esc(e.scored)}</p>` : ''}
       <h2 class="sec">다가오는 일정</h2>
       <ul class="watch" data-g>${(e.watch || []).map(w => `<li><time>${sdate(w.date)}</time><span>${esc(w.what)}</span></li>`).join('')}</ul>
-      <details class="fold"><summary>협의 기록 보기</summary><div class="in">
-        <div class="votes">${['A', 'B', 'C'].map(k => { const v = (ch.votes || {})[k] || {}; return `<div><b>${{A: 'A 국면', B: 'B 병목', C: 'C 위험'}[k]}</b>${esc(v.stance || '')}, 확신 ${fmt(v.confidence)}<br><span class="note">Alpha ${fmt(v.m1)}%, Keel ${fmt(v.m2)}%</span></div>`; }).join('')}</div>
-        <ul>${(ch.notes || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        ${ch.chair?.called ? `<div class="chair"><b>의장 판정</b> (${esc(ch.chair.reason)})<br>${esc(ch.chair.ruling)}</div>` : '<p class="note">의장을 부르지 않은 날이다.</p>'}
-        <p class="note">메모 원문: <a href="https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/tree/main/core/bridge/memos/${e.edition}">core/bridge/memos/${e.edition}</a></p>
-      </div></details>
+      <p class="note" style="margin-top:22px">두 모델 포트폴리오가 오늘 무엇을 샀고 왜 샀는지는 <a href="#model">Model Portfolio</a>에 있다.</p>
       <div class="archive"><label for="arch">지난 총평</label><select id="arch">${D.eidx.list.slice().reverse().map(d => `<option value="${d}" ${d === ed ? 'selected' : ''}>${kdate(d)}</option>`).join('')}</select></div>
       </div>`;
     $('#arch').onchange = ev => location.hash = 'brief/' + ev.target.value;
@@ -571,11 +602,20 @@ async function showModel() {
   const el = $('#v-model');
   try { await loadModel(); } catch (e) { el.innerHTML = '<div class="empty">모델 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
   const {cfg, nav, trades} = D.m, keys = ['m1', 'm2', 'spy', 'qqq'];
+  let E = null; try { E = await loadEdition(); } catch (e) {}
+  const md = (E && E.models_diff) || {};
   const last = k => nav[k][nav[k].length - 1], ret = k => (last(k) / nav[k][0] - 1) * 100, range = D.range || 'all';
   el.innerHTML = `
-    <h1 class="mt">10만 달러로 시작한 두 모델</h1>
-    <p class="note read">${kdate(cfg.base.date)} 미국 종가에 두 모델과 S&amp;P 500·나스닥 100을 모두 10만 달러로 놓고 시작했다. 매일 아침 총평대로 사고팔고, 체결과 평가는 코드가 한다. 투자 권유가 아니라 석스 앱 전부를 묶은 판단이 맞는지 시험하는 모델이다.</p>
+    <h1 class="mt">두 모델 포트폴리오</h1>
+    <p class="note read">${kdate(cfg.base.date)} 미국 종가에 두 모델과 S&amp;P 500·나스닥 100을 모두 10만 달러로 놓고 시작했다. 매일 아침 시장 판단에 맞춰 사고팔고, 체결과 평가는 코드가 한다. 투자 권유가 아니라, 석스 앱 전부를 묶은 판단이 실제로 맞는지 시험하는 모델이다.</p>
+    ${md.m1 ? `<section class="diff" data-g><h3>두 모델은 이렇게 다르다</h3><div class="two">
+      <div><b><i class="dot" style="background:var(--alpha)"></i>Alpha · 시장을 이겨라</b>${esc(md.m1)}</div>
+      <div class="k"><b><i class="dot" style="background:var(--keel)"></i>Keel · 시장만큼, 낙폭은 작게</b>${esc(md.m2)}</div></div>
+      ${md.same ? `<p class="same">${esc(md.same)}</p>` : ''}</section>` : ''}
     <div class="ports">${portPanel('m1')}${portPanel('m2')}</div>
+    ${E ? `<h2 class="sec">오늘 모델이 한 일 <small>${kdate(E.edition)} 총평 기준</small></h2>
+    <div class="today" data-g><div><b>Alpha</b>${esc(E.model_today?.m1 || '')}</div><div class="k"><b>Keel</b>${esc(E.model_today?.m2 || '')}</div></div>
+    ${(E.changes || []).some(c => c.impact) ? `<ul class="react" data-g>${E.changes.filter(c => c.impact).map(c => `<li><b>시장 변화: ${esc(c.title)}</b>${esc(c.impact)}</li>`).join('')}</ul>` : ''}` : ''}
     <h2 class="sec">지수와 수익률 비교 <small>같은 날 10만 달러에서 출발</small></h2>
     <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th></tr></thead><tbody>
       ${keys.map(k => `<tr><td><i class="dot" style="background:${MC[k]}"></i><b>${MN[k]}</b></td><td>${usd(last(k))}</td><td class="${cls(ret(k))}"><b>${pct(ret(k))}</b></td><td class="opt">${pct(mdd(nav[k]))}</td><td class="opt">${k.startsWith('m') ? fmt(nav.expo[k][nav.expo[k].length - 1], 0) + '%' : '100%'}</td></tr>`).join('')}

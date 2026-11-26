@@ -37,7 +37,7 @@ if not e:
     print('논설 초안이 없음'); sys.exit(1)
 
 # ---- 틀
-for k in ('headline', 'stance', 'exposure', 'lede', 'card_summary', 'models_diff', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
+for k in ('headline', 'stance', 'exposure', 'lede', 'review', 'card_summary', 'models_diff', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
     if not e.get(k):
         err.append(f'빈 칸: {k}')
 if e.get('stance') not in ('공격', '확대', '중립', '축소', '방어'):
@@ -46,6 +46,27 @@ if len(e.get('headline', '')) > 70:
     err.append(f"판단 한 줄이 너무 김({len(e['headline'])}자, 70자 안)")
 if len(e.get('lede', '')) > 300:
     err.append(f"서두가 너무 김({len(e['lede'])}자, 300자 안)")
+# 독자 글 규칙(선생님 지시 2026-11-27): 만든 과정(Opus·Fable·협의체·분석가·의장)은 쓰지 않는다.
+# Brief 칸(시장 이야기)에는 모델 이야기를 쓰지 않는다 — 모델은 model_today·models_diff·changes[].impact·카드에만.
+import re as _re
+READER = {k: e.get(k) for k in ('headline', 'lede', 'review', 'card_summary', 'voices', 'falsifiers', 'watch', 'model_today', 'models_diff')}
+READER['changes'] = e.get('changes')
+READER['cards'] = cards
+READER['orders'] = [o.get('reason', '') for o in od.get('orders', [])]
+for word in ('Opus', 'Fable', '협의체', '분석가', '의장', '위원'):
+    if word in json.dumps(READER, ensure_ascii=False):
+        err.append(f"독자 글에 만든 과정 낱말 '{word}'이 있음(빼야 함)")
+BRIEF = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'review', 'card_summary', 'voices', 'falsifiers', 'watch')}, ensure_ascii=False)
+BRIEF += json.dumps([{x: c.get(x) for x in ('title', 'fact', 'meaning')} for c in e.get('changes', [])], ensure_ascii=False)
+for word in ('Alpha', 'Keel', '모델', '지정가', '손절'):
+    if word in BRIEF:
+        err.append(f"Brief(시장 이야기) 칸에 모델 이야기 '{word}'가 있음 — model_today·changes[].impact·카드로 옮길 것")
+rv = e.get('review') or []
+if not isinstance(rv, list) or not 3 <= len(rv) <= 6 or not 600 <= len(''.join(rv)) <= 1600:
+    err.append('시장 총평(review)은 문단 3~6개, 모두 합쳐 600~1,600자')
+for v in (e.get('voices') or {}).get('agree', []) + (e.get('voices') or {}).get('split', []):
+    if not v.get('detail'):
+        err.append(f"시장의 시각 「{v.get('what')}」에 detail(풀어 쓴 설명)이 없음")
 cs = e.get('card_summary', '')
 if cs and (len(cs) > 130 or cs.endswith('…') or cs.endswith('...') or not cs.endswith(('.', '?', '다', '요'))):
     err.append(f'가판대 한 줄 요약 규칙(130자 안, 완결된 한 문장, 말줄임표 금지): {cs}')
@@ -62,11 +83,11 @@ for c in e.get('changes', []):
         warn.append(f"바뀐 것 「{c.get('title')}」이 {n}자(권장 300자 안)")
     if not c.get('links'):
         err.append(f"바뀐 것 「{c.get('title')}」에 근거 링크가 없음")
-body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
+body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'review', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
 txt = re.sub(r'"(url|label)": "[^"]*"', '', body)
-plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
-if not 1000 <= len(plain) <= 2600:
-    warn.append(f'본문 분량 {len(plain)}자(권장 1,200~2,000자)')
+plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|detail|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
+if not 1500 <= len(plain) <= 4200:
+    warn.append(f'본문 분량 {len(plain)}자(권장 1,800~3,600자, 시장 총평 포함)')
 
 # ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
 src = open(os.path.join(ROOT, f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()

@@ -108,7 +108,7 @@
       "id": "bridge",
       "name": "Seok's Bridge",
       "kind": "아침 총평",
-      "desc": "석스 투자 앱 전부를 읽고 Opus 분석가 셋이 협의해 쓰는 아침 총평(Brief), 10만 달러 모델 둘(Alpha 시장을 이겨라 · Keel 낙폭은 작게)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
+      "desc": "석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평(Brief), 10만 달러 모델 포트폴리오 둘(Alpha 시장을 이겨라 · Keel 낙폭은 작게)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
       "group": "daily",
       "tab": "market",
       "url": "/desk/",
@@ -117,7 +117,7 @@
         "type": "hub",
         "feed": "/core/bridge/hub.json",
         "label": "아침 총평",
-        "summary": "일곱 앱의 결론을 Opus 셋이 협의해 하루의 판단 한 장으로 쓰고, 그 판단대로 두 모델 포트를 사고팔아 지수와 겨룬다."
+        "summary": "일곱 앱의 결론을 하루의 시장 판단 한 장으로 묶고, 그 판단대로 두 모델 포트폴리오를 사고팔아 지수와 겨룬다."
       },
       "statusText": "Paper 나오는 날 아침 8시쯤",
       "cover": {

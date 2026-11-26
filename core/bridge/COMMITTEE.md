@@ -31,7 +31,7 @@
    - 모델을 새로 짜는 날(첫 판, 큰 재배치)
 5. **집필** 합의한 날은 당번(화 A, 수 B, 목 C, 금 A, 토 B)이 쓰고 나머지 둘이 서명하거나 이의를 한 번 적는다. 의장을 부른 날은 의장이 판정문과 논설을 쓰고, 판정은 그대로 따른다.
 6. **파일로 만들기** 판(4절), 주문(5절), 근거 카드(6절).
-7. **검증** `python3 core/bridge/validate.py <판>` — 숫자가 묶음에 있는지, 규칙(종목 10개 상한 등), 링크, 분량. 틀리면 한 번 고치고, 그래도 안 되면 내지 않는다(0절).
+7. **검증** `python3 core/bridge/publish.py <판>` — 숫자가 묶음에 있는지, 규칙(종목 10개 상한 등), 링크, 분량. 틀리면 한 번 고치고, 그래도 안 되면 내지 않는다(0절).
 8. **발행** 엔진을 한 번 더 돌려 주문을 받아들이고 → 커밋·푸시 → 실제 주소 확인 → 휴대폰 알림 한 줄.
 
 ## 3. 메모 틀 (r1·r2 공통, 마크다운 + 맨 끝에 JSON 한 덩어리)
@@ -53,21 +53,28 @@
 ## 4. 판 파일 `core/bridge/editions/<판>.json` (화면이 읽는다)
 ```json
 {"edition":"2026-11-26","asof":"2026-11-25","mode":"협의|의장 판정","published":"2026-11-26T21:30+09:00",
- "headline":"오늘의 판단 한 줄","stance":"축소","exposure":{"m1":60,"m2":35},
- "card_summary":"가판대 카드에 실릴 한 문장(130자 안, 한다체, 그날 판단과 모델의 행동을 담고 결론으로 맺음, 말줄임표·소개 문장 금지)",
+ "headline":"오늘 시장에 대한 판단 한 줄(시장·섹터 이야기만)","stance":"축소","exposure":{"m1":60,"m2":35},
+ "lede":"서두 2~3문장(시장 이야기만)",
+ "review":["오늘의 시장 총평 문단 1","문단 2","문단 3","문단 4"],
+ "card_summary":"가판대 카드에 실릴 한 문장(130자 안, 한다체, 그날 시장 판단을 담고 결론으로 맺음, 말줄임표·소개 문장 금지, 모델 이야기 금지)",
+ "changes":[{"title":"","fact":"(시장)","meaning":"(시장)","impact":"(모델이 이 변화에 어떻게 대응했나 — Model 탭에만 보임)","links":[{"label":"Paper 핫이슈 h2","url":"…"}]}],
+ "voices":{"agree":[{"what":"한 줄","detail":"2~3문장으로 풀어 쓴 설명","apps":["Paper","Picker"]}],
+           "split":[{"what":"한 줄","detail":"왜 엇갈리고 어떻게 읽어야 하나 2~3문장","sides":[{"app":"풍향계","says":""},{"app":"Picker","says":""}]}]},
+ "falsifiers":[{"text":"(시장 판단이 틀렸다고 볼 조건, 모델 행동은 쓰지 않음)","metric":"S&P 500 종가","op":"<","value":6910.39,"by":"2026-12-11"}],
+ "watch":[{"date":"2026-12-09","what":"(시장 일정)"}],
  "models_diff":{"m1":"Alpha가 무엇을 하는 모델이고 오늘 무엇에 싣는지 초보도 알게 두 문장","m2":"Keel도 같게","same":"오늘 두 모델이 같은 점 한 문장"},
- "lede":"서두 2~3문장",
- "changes":[{"title":"","fact":"","meaning":"","impact":"","links":[{"label":"Paper 핫이슈 h2","url":"…"}]}],
- "voices":{"agree":[{"what":"","apps":["Paper","Picker"]}],"split":[{"what":"","sides":[{"app":"풍향계","says":""},{"app":"Picker","says":""}]}]},
- "model_today":{"m1":"한두 줄","m2":"한두 줄"},
- "falsifiers":[{"text":"","metric":"SPY 종가","op":"<","value":690,"by":"2026-12-04"}],
- "watch":[{"date":"2026-12-09","what":"FOMC 결과·AVGO 실적"}],
- "committee":{"votes":{"A":{"stance":"","confidence":0},"B":{},"C":{}},"notes":["A …","B …","C …"],
-   "chair":{"called":true,"reason":"","ruling":""}},
+ "model_today":{"m1":"오늘 Alpha가 한 일 두세 줄","m2":"Keel도 같게"},
+ "committee":{"votes":{"A":{"stance":"","confidence":0,"m1":0,"m2":0},"B":{},"C":{}},"notes":["…"],"chair":{"called":true,"reason":"","ruling":""}},
  "scored":"어제 조건 채점 한 줄(첫 판은 빈칸)"}
 ```
+**두 탭을 나눠 쓴다(선생님 지시 2026-11-27).**
+- **Brief = 시장과 섹터 이야기만**: headline·lede·review·card_summary·changes의 fact·meaning·voices·falsifiers·watch. 여기에는 두 모델, 모델이 고른 종목의 매매, 지정가·손절 같은 주문 이야기를 쓰지 않는다(publish.py가 'Alpha·Keel·모델·지정가·손절'을 막는다). 개별 기업은 시장·섹터를 설명하는 예로만 쓴다.
+- **review(오늘의 시장 총평)**: 하루 주식 시장 전체를 넓고 깊게 해석한다. 문단 3~6개, 모두 합쳐 600~1,600자. 순서는 대체로 ① 오늘 시장이 물은 질문 ② 지수와 그 속(시장 폭·업종 흐름, 돈이 어디서 어디로) ③ 금리·물가·돈의 흐름 ④ 앞으로 볼 것과 섹터별로 조심할 곳·버팀목.
+- **voices(화면 이름 '시장의 시각')**: 모두가 같이 보는 것 2~3개, 엇갈리는 것 1~2개. 각각 한 줄 요지(what)와 풀어 쓴 설명(detail)을 쓴다.
+- **Model Portfolio = 모델 이야기 전부**: models_diff, model_today, changes[].impact, 근거 카드(6절). 모델이 왜 그 종목을 사고팔았는지는 모두 여기.
+**독자 글에는 만든 과정을 쓰지 않는다(선생님 지시 2026-11-27).** Opus·Fable·협의체·분석가·의장·투표·판정 같은 말은 판 파일의 독자 칸(위 committee 칸 밖 전부)과 카드·주문 이유에 쓰지 않는다(publish.py가 막는다). 협의 기록은 `committee` 칸과 `memos/`에만 남고 화면에는 보이지 않는다.
 **초보도 알게 쓴다(선생님 지시 2026-11-26).** 전문어는 쉬운 말로 풀어 쓰거나 화면의 낱말 풀이(desk GLOSS)에 있는 말만 쓴다. 새 전문어를 꼭 써야 하면 지휘 본부가 GLOSS에 풀이를 더한다.
-분량: headline 60자 안, lede 250자 안, changes 셋(각 fact·meaning·impact 합 300자 안), falsifiers 셋. 본문 전체 1,200~2,000자. 휴대폰 세 번 넘김, A4 한 장.
+분량: headline 70자 안, lede 300자 안, review 600~1,600자, changes 셋(각 fact·meaning 합 300자 안, impact 따로), falsifiers 셋. Brief 전체 1,800~3,600자.
 
 ## 5. 주문 파일 `core/bridge/orders/<판>.json` (엔진이 읽는다)
 ```json
