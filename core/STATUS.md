@@ -5,7 +5,7 @@
 | 앱 (계정·프로젝트) | 지금 단계 | 최근 완료 | 진행 중 | 막힌 것 |
 |---|---|---|---|---|
 | 지휘 본부 (계정 A 「Seoks App」) | 0 | W-HQ-1·W-HQ-3 완료 11/26 — 휴장일 한 벌, 신선도 감시 | W-HQ-2 얼리기, W-HQ-3b 이관 | — |
-| Paper·SEOKONOMY | 0 | W-P-0 완료 11/26 — news-data CLAUDE.md·일간지 인수인계서·지침서(16판) 맨 위에 통합 계획 한 줄 | W-P-1 휴장일을 core/calendar.json에서 | — |
+| Paper·SEOKONOMY | 0 | W-P-0 완료 11/26 — CLAUDE.md·인수인계서·지침서 맨 위 한 줄 · W-P-1 완료 11/26 — edition_day.py가 core/calendar.json을 먼저 읽고 못 읽으면 사본 config/us_market_holidays.json(sync_calendar.py로 맞춤, 1단계 끝에 지움). 11/27~12/31 35일 옛 판정과 끝 상태 모두 같음(발행 23·쉼 12). wait_until.py는 휴장일을 안 읽어 그대로 | W-P-2는 선생님 결정 대기(하지 않음) | — |
 | 현황판 | 0 | W-H-0 완료 11/26 — 계획 한 줄 · W-H-1 완료 11/26 — keys-work 시간 예약 수집 화~토 06:02·예비 07:00 KST(Claude 없이, 시험 실행 성공), manual.json 푸시 시 점수만 재계산, 06:04 예약은 결과만 읽음(seoks cdfcb03) · W-H-1b 완료 11/26 — 구간 이름 옆 '최근 3년 중 ○○백분위'(wind.json pct3y 칸 추가, 기존 칸 그대로, 44155c1) · W-H-3 완료 11/26 — 휴장일·조기 폐장을 core/calendar.json에서(holidays 패키지 뺌, 액션 시험 성공, 7f58100) | W-H-2 대기 — 지휘 본부 줄에 'A 새 예약 준비됨(가중치 점검)'이 적히면 토요일 가중치 점검 예약을 끔 | — |
 | ETF 트래커 | 0 | W-E-0 완료 11/26 — 저장소 CLAUDE.md·드라이브 인수인계서 맨 위에 통합 계획 한 줄 | — (W-E-1 발견 훅은 1단계) | — |
 | TOP100 | 0 | — | — | — |
