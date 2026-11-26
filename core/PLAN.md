@@ -176,7 +176,7 @@ Claude 계정이 둘이다. 사용 한도는 계정마다 따로다. 2026-11-26 
 
 ### 6-1. 지휘 본부 (claude.ai 프로젝트 「Seoks App」)
 - W-HQ-1 [0] **완료(11/26)** `core/calendar.json`(NYSE·KRX 2026~2027, 조기 폐장 포함). 가판대 `usMarketClosed`·TOP100 `HOLIDAYS`·holidays 패키지 세 곳이 같음을 확인. 만드는 법 `core/tools/make_calendar.py`.
-- W-HQ-2 [0] **완료(11/26)** 비공개 `seoks-ledger` + `freeze` 액션(화~토 07:20·토 08:40·일 12:20 KST). 원천 7곳(허브 core·chart·stock, news, seoks, top100 본판·장중, guru13f, etf)을 같은 경로에 매일 덮어써 커밋, 그날 값은 태그 `f-<날짜>`. 긴 가격 목록은 줄여 저장. Finviz 전 종목 스냅샷은 비밀값 `FINVIZ_KEY`가 들어오면 더한다(O-hq-4).
+- W-HQ-2 [0] **완료(11/26)** 비공개 `seoks-ledger` + `freeze` 액션(화~토 07:20·토 08:40·일 12:20 KST). 원천 7곳(허브 core·chart·stock, news, seoks, top100 본판·장중, guru13f, etf)을 같은 경로에 매일 덮어써 커밋, 그날 값은 태그 `f-<날짜>`. 긴 가격 목록은 줄여 저장. Finviz 전 종목 스냅샷(스크리너 4화면 합침, 5,576종목 × 43열, 제한 등급)도 평일 07:20에 함께 얼린다(O-hq-4 완료 11/26).
 - W-HQ-3 [0] **완료(11/26)** 신선도 감시 `core-fresh` 액션(늦음 → 이슈 자동 열기·닫기, 이 저장소 액션 자동 재실행 — 실제로 열림·닫힘 시험함). 계정 A 07:47 휴대폰 알림 예약은 선생님 승인 대기.
 - W-HQ-3b [0] **진행(11/26)** 2-1절 이관: A 새 예약 7개 생성. 장부 `core/orders/handover.json` — A가 점검 모드로 한 번 돌아 `a_check`를 채우면 B(O-b-1)가 그 항목만 끄고 `b_off`를 적는다. 그다음부터 A가 본 실행.
 - W-HQ-4 [1] 장중 루프 통합: Picker `chart-live`를 `core/live`로 승격(같은 저장소), TOP100은 그 파일을 읽게. 3거래일 그림자 비교.
