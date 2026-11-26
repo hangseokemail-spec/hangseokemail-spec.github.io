@@ -99,7 +99,7 @@
     return `${ny}-${String(mm).padStart(2, '0')}-${last}`;
   };
   const cadText = (p) => {
-    if (p.cad) return p.cad; // 일정을 읽을 수 없는 도구(잠긴 앱 등)는 적어 둔 주기 글을 그대로(예: ETF 트래커 "화~토 01:00")
+    if (p.cad) return p.cad; // 일정을 읽을 수 없는 도구(잠긴 앱 등)는 적어 둔 주기 글을 그대로(예: ETF 트래커 "평일 밤 갱신")
     const s = p.schedule;
     if (s && s.every === 'quarter') return '분기마다';
     if (!s) return p.group === 'always' ? '언제든' : '';

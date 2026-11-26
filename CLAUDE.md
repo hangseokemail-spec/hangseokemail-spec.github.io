@@ -39,7 +39,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 시장·투자 | seoks | 증시 풍향계 | /seoks/?tab=wind | 화~토 06:20, `usMarket` | seoks 저장소 |
 | 시장·투자 | seokonomy | SEOKONOMY | /news/seokonomy/ | 토 08:00 | 주간지 채팅(news-data `WEEKLY.md`) — 발행 뒤 summaries.json에 요약을 직접 넣음 |
 | 시장·투자 | guru13f | 구루들의 움직임 | /guru13f/ | 분기마다(분기 말+45일) | guru13f 저장소 |
-| 시장·투자 | etf | 액티브 ETF 트래커 | /etf-tracker/#today | 화~토 01:00 총평(`cad`, 비밀번호 잠금이라 static 카드) | etf-tracker 저장소(총평 예약 `trig_01RanUL2TZiZFeb5FrpppuHz`) |
+| 시장·투자 | etf | 액티브 ETF 트래커 | /etf-tracker/#today | 평일 밤 갱신(`cad`, 비밀번호 잠금이라 static 카드) | etf-tracker 저장소(월~금 23:10 수집 액션) |
 | 투자 도구 | stock | Seok's Stock | /stock/#backtest | 언제든(시세 매일 자동) | 이 저장소 stock/ 작업 |
 | 투자 도구 | chart | Seok's Picker(2026-11-26 Seok's Chart에서 이름 바꿈) | /chart/ | 언제든(판정 화~토 07:10 KST 자동, 장중 15분 가격) — 카드는 오늘의 TOP10 종가 판정 | 이 저장소 chart/ 작업(claude.ai 프로젝트 「기술적 분석 앱」) |
 | 과학 | bios | 바이오스 | /bios/ | 금 19:00 | 바이오스 예약(news-data seokscope) |

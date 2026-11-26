@@ -360,7 +360,7 @@
       "tab": "market",
       "url": "/etf-tracker/#today",
       "accent": "#c2593b",
-      "cad": "화~토 01:00",
+      "cad": "평일 밤 갱신",
       "source": {
         "type": "static",
         "label": "미국 관련 액티브 ETF",
@@ -373,7 +373,7 @@
         "kicker": "ACTIVE ETF TRACKER",
         "title": "액티브 ETF 트래커",
         "sub": "펀드매니저의 눈으로 읽는 미국",
-        "foot": "매일 새벽 1시 총평 · 비밀번호로 열어요"
+        "foot": "평일 밤마다 갱신 · 비밀번호로 열어요"
       }
     },
     {
