@@ -242,7 +242,7 @@
       };
     },
 
-    // Seok's Chart: 호가 없는 도구. 매일 코드가 쓰는 오늘의 TOP10(data/top10.json)으로 종가 기준 후보 수·종목·시장 상태를 표지에 쓴다.
+    // Seok's Picker(예전 이름 Seok's Chart, 주소 /chart/): 호가 없는 도구. 매일 코드가 쓰는 오늘의 TOP10(data/top10.json)으로 종가 기준 후보 수·종목·시장 상태를 표지에 쓴다.
     // 앱 화면은 지금 가격(15~30분 지연)으로 한 번 더 거르므로 개수가 다를 수 있다 → 카드엔 '종가 판정'이라고 적는다.
     async chart(s) {
       const d = await getJSON(s.top10);
@@ -689,7 +689,7 @@
     </svg>`;
   };
 
-  // Seok's Chart 표지: 앱처럼 밝은 회색 바탕, 빨강·파랑 촛대 로고, 오늘의 TOP10 그림(개수에 따라 네 가지)과 개수, 종가로 고른 종목, 시장 상태 띠.
+  // Seok's Picker 표지: 앱처럼 밝은 회색 바탕, 빨강·파랑 촛대 로고, 오늘의 TOP10 그림(개수에 따라 네 가지)과 개수, 종가로 고른 종목, 시장 상태 띠.
   const chartSVG = (C, c) => {
     const tier = C.n === 0 ? 0 : C.n <= 3 ? 1 : C.n <= 7 ? 2 : 3;
     const SAY = [['오늘은 살 기업이', '없네요.'], [`딱 ${C.n}개만`, '눈에 띄네요.'], ['살 만한 게', `${C.n}개 있네요.`], ['오늘은', '살 게 많네요!']][tier];
@@ -709,12 +709,12 @@
     const more = C.n > 4 ? `<text x="282" y="238" fill="#8a929c" font-size="10" text-anchor="end">${C.n}개 중 4개 · 나머지는 앱에서</text>` : '';
     const bandCol = /위험|경계/.test(C.band) ? '#e03131' : /주의/.test(C.band) ? '#e8590c' : '#2b8a3e';
     const mk = [C.state && `시장 ${C.state}`, C.top != null && `꼭지 ${C.top}${C.band ? ' ' + C.band : ''}`, C.exp != null && `제안 비중 ${C.exp}%`].filter(Boolean);
-    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seok's Chart 오늘의 TOP10 ${C.n}개">
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seok's Picker 오늘의 TOP10 ${C.n}개">
       <defs><clipPath id="ctart"><rect x="22" y="76" width="134" height="134" rx="10"/></clipPath></defs>
       <rect width="300" height="400" fill="#f4f5f7"/>
       <g transform="translate(18 18) scale(.95)"><rect x="3" y="12" width="5" height="12" rx="1.5" fill="#e03131"/><rect x="5" y="8" width="1" height="20" fill="#e03131"/><rect x="13" y="6" width="5" height="14" rx="1.5" fill="#1c7ed6"/><rect x="15" y="3" width="1" height="21" fill="#1c7ed6"/><rect x="23" y="9" width="5" height="11" rx="1.5" fill="#e03131"/><rect x="25" y="5" width="1" height="19" fill="#e03131"/></g>
-      <text x="54" y="35" fill="#111418" font-size="19" font-weight="800" letter-spacing="-.4">Seok's Chart</text>
-      <text x="54" y="51" fill="#8a929c" font-size="10.5">${esc(c.sub || '차트만 보고 판단합니다')}</text>
+      <text x="54" y="35" fill="#111418" font-size="19" font-weight="800" letter-spacing="-.4">Seok's Picker</text>
+      <text x="54" y="51" fill="#8a929c" font-size="10.5">${esc(c.sub || '살 종목과 살 자리를 골라 드려요')}</text>
       <rect x="14" y="68" width="272" height="150" rx="14" fill="#fff" stroke="#e7e9ed"/>
       <rect x="22" y="76" width="134" height="134" rx="10" fill="#f6f7f9"/>
       <image href="${esc(art)}" x="22" y="76" width="134" height="134" clip-path="url(#ctart)" preserveAspectRatio="xMidYMid slice"/>

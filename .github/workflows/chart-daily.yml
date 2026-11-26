@@ -1,5 +1,5 @@
 name: chart-daily
-# Seok's Chart(/chart/) 매일 갱신: 미국 상장 시총 상위 100(ADR 포함, 순위는 매달 월간 작업이 확인) + 요청 종목(chart/db/watch.json)
+# Seok's Picker(/chart/, 예전 이름 Seok's Chart) 매일 갱신: 미국 상장 시총 상위 100(ADR 포함, 순위는 매달 월간 작업이 확인) + 요청 종목(chart/db/watch.json)
 # - 화~토 07:10 KST(미국 장 마감 뒤): 시세 받기 → 전 종목 특징 계산(시장 폭·순위용) → 상위 100 + 요청 종목 파일만 다시 씀
 # - 나머지 종목은 매주 토요일 예약 「차트 판정 주간 검토」가 갱신
 # - 사요? 마요?: 판정 난 종목의 재평가 표시(data/sayo/flags.json)·결과 채점(db/sayo/grades.json) → 07:47 예약 「사요? 마요? 자동 갱신」이 표시 난 종목을 다시 판정

@@ -1,4 +1,6 @@
-# Seok's Chart — 이 폴더를 고치는 Claude에게
+# Seok's Picker(예전 이름 Seok's Chart) — 이 폴더를 고치는 Claude에게
+
+> 2026-11-26 선생님 결정으로 앱 이름을 Seok's Chart → **Seok's Picker**(부제 "살 종목과 살 자리를 골라 드려요")로 바꿈. 주소 /chart/, 폴더 chart/, 묶음 키 `기술적 분석(Seok's Chart)`는 저장된 링크·예약·기록과 맞추려고 그대로 둔다. 화면·글에는 새 이름만 쓴다.
 
 https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으면 차트만으로 **판단 결과 · 지금 볼 것 · 앞으로 계획**을 보여 주는 정적 웹앱이다. 근거(9개 각도, 판정자 의견, 보조지표, 패턴, 수치, 용어 풀이)는 접어 두고 누르면 펼친다.
 같은 저장소의 가판대·stock·question 파일은 고치지 않는다. 설계 근거는 claude.ai 프로젝트 「기술적 분석 앱」의 `claude/ta-db/` 문서.

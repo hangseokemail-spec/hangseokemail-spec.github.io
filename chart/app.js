@@ -1,4 +1,4 @@
-/* Seok's Chart v0.4 — 화면 그리기. 데이터: data/index.json, data/t/{티커}.json, data/glossary.json */
+/* Seok's Picker(예전 이름 Seok's Chart) v0.4 — 화면 그리기. 데이터: data/index.json, data/t/{티커}.json, data/glossary.json */
 (() => {
   const $ = (s) => document.querySelector(s);
   const MINUS = '−';
@@ -151,7 +151,7 @@
   /* 판정 의뢰: 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 연다 → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
   const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
   /* 의뢰 문구: '' = 처음 · 'again' = 지난 판정 갱신(바뀐 것만, 보통 갱신 담당 1명 — 큰 일이면 네 명) · 'full' = 꼼꼼히(네 명이 처음부터) */
-  const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Chart '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
+  const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Picker '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
   const reqBox = (tk, again) => `<div class="sy-req">
       <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-mode="${again ? 'again' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>${again ? `<button type="button" class="sy-req-btn sub" data-req="${esc(tk)}" data-mode="full">꼼꼼히(네 명이 처음부터)</button>` : ''}
       <p class="hint">누르면 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 열어요. 새 채팅에 붙여 넣어 보내 주세요.</p>
@@ -324,7 +324,7 @@
   function render(d) {
     showBlocks(true);
     const v = d.view;
-    document.title = `${d.ticker} · ${v.verdict} — Seok's Chart`;
+    document.title = `${d.ticker} · ${v.verdict} — Seok's Picker`;
     $('#h-ticker').textContent = d.ticker;
     $('#h-name').textContent = d.name;
     $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '');
@@ -852,7 +852,7 @@
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
-    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Chart · 시총 상위 100 보드";
+    showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Picker · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     const mk = IX.market || {};
