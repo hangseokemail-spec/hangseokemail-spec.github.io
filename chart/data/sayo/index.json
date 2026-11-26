@@ -1,6 +1,116 @@
 {
  "list": [
   {
+   "t": "VZ",
+   "n": "Verizon",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "싸고 배당 6%지만 저항 바로 아래예요. 46달러·44.4달러에서 나눠 사요",
+   "price": 47.28,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "PEP",
+   "n": "PepsiCo",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 방어주지만 9번 막힌 벽 바로 밑이에요. 139·134.5달러에서 나눠 사요",
+   "price": 143.93,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MCD",
+   "n": "McDonald's",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 회사지만 지금 283.5달러는 저항 바로 아래예요. 277·270달러에서 나눠 사요",
+   "price": 283.5,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "GEV",
+   "n": "GE Vernova",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 크고 있지만 차트는 아직 내리는 중이에요. 618달러에서 버티면 15%만 사요",
+   "price": 715.0,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "DIS",
+   "n": "Walt Disney Company (The)",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "추세는 좋지만 고점 바로 밑이에요. 120.8·118.1달러로 내려오면 나눠 사요",
+   "price": 125.6,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "AXP",
+   "n": "American Express",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 무난한데 추세가 내림이에요. 298.6·289.1달러에서 조금씩만 사요",
+   "price": 312.39,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "BABA",
+   "n": "Alibaba Group Holding Limited",
+   "date": "2026-11-27",
+   "verdict": "마요",
+   "confidence": 68,
+   "headline": "값은 싸지만 아직 떨어지는 중이에요. 지금은 사지 말고 91.99달러 회복을 기다려요",
+   "price": 86.26,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "GILD",
+   "n": "Gilead Sciences",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 방어주지만 지금은 고점 바로 아래예요. 171.8·164달러에서 나눠 사요",
+   "price": 176.74,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "DELL",
+   "n": "Dell Technologies",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "주문은 사상 최대지만 아직 떨어지는 중이에요. 263달러에서 버티면 조금만 사요",
+   "price": 297.06,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MUFG",
+   "n": "Mitsubishi UFJ Financial Group Inc.",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "값은 싼데 아직 내리는 중이에요. 18.68·17.77달러에서 조금씩 나눠 사요",
+   "price": 19.56,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "NVDA",
    "n": "Nvidia",
    "date": "2026-11-27",
@@ -661,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-27 07:49 KST"
+ "updated": "2026-11-27 08:02 KST"
 }
