@@ -1,0 +1,341 @@
+{
+ "_설명": "Seok's Bridge 모델 포트(Model Book). 2026-11-25 미국 종가에 10만 달러로 시작. 투자 권유가 아닌 통합 시스템의 비교용 모델. 규칙은 PLAN 7절·설계안 문서.",
+ "start": {
+  "date": "2026-11-25",
+  "cash": 100000,
+  "spy": 716.7,
+  "qqq": 633.93
+ },
+ "version": "v1",
+ "updated": "2026-11-26",
+ "rules": [
+  "지금 주식 28% 이하(Picker 노출 상한), 바닥 확인(FTD) 전엔 대기 체결 포함 50% 이하, 꼭지 '심각'이면 체결 중단",
+  "FTD 성공 + SPY 50일선 회복(또는 풍향계 55 위)이면 남은 대기 몫 절반을 5거래일 안에 사고 나머지는 재판정",
+  "쿠션: 꼭지 구간 정상 0 · 주의·경계 5 · 위험 10 · 심각 20%를 SGOV로",
+  "전량 체결 기준 종목당 손절 손실 1.4% 이하, 합계 8% 이하",
+  "실적 5거래일 전부터 그 종목 새 매수·체결 중단, FOMC 12/8~9 체결 금지",
+  "AI 하드웨어 4종 보수 베타 기여 0.6 이하, 베타는 1년·2년·급락일 중 큰 값"
+ ],
+ "holdings": [
+  {
+   "t": "TSM",
+   "basket": "AI 병목",
+   "shares": 9,
+   "cost": 342.34,
+   "target": 9,
+   "stop": 266,
+   "ladder": [
+    {
+     "price": 318.48,
+     "add": 1,
+     "shares": 3,
+     "cond": "11/30 이후 종가 지지",
+     "filled": false
+    },
+    {
+     "price": 289.78,
+     "add": 5,
+     "shares": 17,
+     "cond": "FOMC 뒤 종가 확인",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "AVGO",
+   "basket": "AI 병목",
+   "shares": 0,
+   "cost": 300.86,
+   "target": 6,
+   "stop": 263,
+   "ladder": [
+    {
+     "price": 285,
+     "add": 3,
+     "shares": 11,
+     "cond": "12/10 재판정 뒤에만, 278 위 이틀",
+     "filled": false
+    },
+    {
+     "price": 343.01,
+     "add": 3,
+     "shares": 9,
+     "cond": "돌파 재판정: 이틀 종가+거래량 1.4배",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "MU",
+   "basket": "AI 병목",
+   "shares": 0,
+   "cost": 601.25,
+   "target": 3,
+   "stop": 383,
+   "ladder": [
+    {
+     "price": 450.3,
+     "add": 3,
+     "shares": 7,
+     "cond": "12/17 실적 뒤 종가 확인",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "ASML",
+   "basket": "AI 병목",
+   "shares": 0,
+   "cost": 1303.08,
+   "target": 4,
+   "stop": 995,
+   "ladder": [
+    {
+     "price": 1135,
+     "add": 2,
+     "shares": 2,
+     "cond": "FOMC 뒤 종가 확인",
+     "filled": false
+    },
+    {
+     "price": 1389.55,
+     "add": 2,
+     "shares": 1,
+     "cond": "돌파 재판정",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "MSFT",
+   "basket": "AI 활용",
+   "shares": 6,
+   "cost": 489.93,
+   "target": 7.0,
+   "stop": 418,
+   "ladder": [
+    {
+     "price": 475.91,
+     "add": 1.5,
+     "shares": 3,
+     "cond": "11/30 이후",
+     "filled": false
+    },
+    {
+     "price": 443.23,
+     "add": 2.5,
+     "shares": 6,
+     "cond": "200일선",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "GOOGL",
+   "basket": "AI 활용",
+   "shares": 7,
+   "cost": 273.1,
+   "target": 5.0,
+   "stop": 243,
+   "ladder": [
+    {
+     "price": 266,
+     "add": 1.5,
+     "shares": 6,
+     "cond": "262.73 위 종가",
+     "filled": false
+    },
+    {
+     "price": 255.5,
+     "add": 1.5,
+     "shares": 6,
+     "cond": "AVGO 실적·FOMC 뒤",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "PANW",
+   "basket": "사이버보안",
+   "shares": 6,
+   "cost": 356.14,
+   "target": 4.0,
+   "stop": 286,
+   "ladder": [
+    {
+     "price": 335,
+     "add": 0.8,
+     "shares": 2,
+     "cond": "FOMC 뒤",
+     "filled": false
+    },
+    {
+     "price": 311,
+     "add": 1.2,
+     "shares": 4,
+     "cond": "지지 310.21 위",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "CRWD",
+   "basket": "사이버보안",
+   "shares": 7,
+   "cost": 209.3,
+   "target": 3.0,
+   "stop": 163.67,
+   "ladder": [
+    {
+     "price": 196.41,
+     "add": 0.6,
+     "shares": 3,
+     "cond": "",
+     "filled": false
+    },
+    {
+     "price": 178.79,
+     "add": 0.9,
+     "shares": 5,
+     "cond": "200일선 겹침",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "CVX",
+   "basket": "에너지",
+   "shares": 14,
+   "cost": 211.35,
+   "target": 5,
+   "stop": 191.5,
+   "ladder": [
+    {
+     "price": 204.31,
+     "add": 1,
+     "shares": 5,
+     "cond": "11/30 이후",
+     "filled": false
+    },
+    {
+     "price": 199.71,
+     "add": 1,
+     "shares": 5,
+     "cond": "2027 투자계획 확인",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "LLY",
+   "basket": "헬스케어",
+   "shares": 4,
+   "cost": 1394.69,
+   "target": 9.0,
+   "stop": 1208,
+   "ladder": [
+    {
+     "price": 1331.6,
+     "add": 1.5,
+     "shares": 1,
+     "cond": "50일선 위, 12/7 행사 전 1차만",
+     "filled": false
+    },
+    {
+     "price": 1291.08,
+     "add": 2,
+     "shares": 2,
+     "cond": "FOMC 뒤",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "ABBV",
+   "basket": "헬스케어",
+   "shares": 14,
+   "cost": 294.48,
+   "target": 7.0,
+   "stop": 255,
+   "ladder": [
+    {
+     "price": 280.27,
+     "add": 1.8,
+     "shares": 6,
+     "cond": "지지 279.54 위",
+     "filled": false
+    },
+    {
+     "price": 264,
+     "add": 1.2,
+     "shares": 5,
+     "cond": "FOMC 뒤",
+     "filled": false
+    }
+   ]
+  },
+  {
+   "t": "V",
+   "basket": "결제",
+   "shares": 9,
+   "cost": 424.39,
+   "target": 7.0,
+   "stop": 379,
+   "ladder": [
+    {
+     "price": 414,
+     "add": 1.5,
+     "shares": 4,
+     "cond": "FOMC 주면 발표 뒤",
+     "filled": false
+    },
+    {
+     "price": 397,
+     "add": 1.5,
+     "shares": 4,
+     "cond": "50일선",
+     "filled": false
+    }
+   ]
+  }
+ ],
+ "cash": {
+  "t": "SGOV",
+  "shares": 714,
+  "cost": 100.68,
+  "spare": 100.31
+ },
+ "events": [
+  {
+   "date": "2026-12-04",
+   "what": "NVDA 분기보고서(후보 재검토)"
+  },
+  {
+   "date": "2026-12-07",
+   "what": "LLY 이노베이션 데이"
+  },
+  {
+   "date": "2026-12-09",
+   "what": "FOMC 결과 · AVGO 실적"
+  },
+  {
+   "date": "2026-12-14",
+   "what": "ORCL 실적(AI 신용 고리)"
+  },
+  {
+   "date": "2026-12-17",
+   "what": "MU 실적"
+  },
+  {
+   "date": "2026-12-24",
+   "what": "사요 판정 대부분 유효기간 끝"
+  }
+ ],
+ "log": [
+  {
+   "date": "2026-11-26",
+   "what": "v1 시작: 지금 28%(9종목) + 대기 주문 41%, SGOV 72%",
+   "why": "사요 12종목 모두 '기다려요', 꼭지 68 위험·노출 28%, 풍향계 96백분위(공포 뒤). 검토자(Fable) 지적 5가지 반영"
+  }
+ ]
+}

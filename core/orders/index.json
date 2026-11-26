@@ -1,0 +1,60 @@
+{
+ "b-account": {
+  "hash": "53d7dcc81571",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "etf": {
+  "hash": "7a3cbde87663",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "guru13f": {
+  "hash": "a6b42e16991c",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "hq": {
+  "hash": "20265094c219",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [
+   "O-hq-2"
+  ],
+  "pending": true
+ },
+ "paper": {
+  "hash": "a9a9d0075295",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [
+   "O-paper-1"
+  ],
+  "pending": true
+ },
+ "picker": {
+  "hash": "24b053edb26d",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "seoks": {
+  "hash": "f85bdfc8af35",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "stock": {
+  "hash": "ba6e22c09533",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ },
+ "top100": {
+  "hash": "9c219281eaf8",
+  "updated": "2026-11-26 16:15 KST",
+  "open": [],
+  "pending": false
+ }
+}

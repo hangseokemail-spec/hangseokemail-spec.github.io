@@ -1,0 +1,33 @@
+name: core-orders
+# 지휘 본부 주문서(core/orders/*.md)가 바뀌면 index.json의 pending을 켠다(토큰 0). PLAN.md 0-1절.
+# 실행은 계정 A의 '주문서 실행기' 예약과 계정 B Paper 저녁 점검이 index.json을 보고 한다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/orders/*.md"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: core-orders
+  cancel-in-progress: false
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 주문서 색인 갱신
+        id: idx
+        run: python3 core/tools/orders_index.py
+      - name: 바뀌었으면 커밋
+        run: |
+          if ! git diff --quiet core/orders/index.json; then
+            git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+            git add core/orders/index.json
+            git commit -m "주문서: 새 주문 대기 — ${{ steps.idx.outputs.pending }}"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
