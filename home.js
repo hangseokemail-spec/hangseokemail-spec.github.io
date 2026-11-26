@@ -132,7 +132,7 @@
     }
 
     // ── 끌어서 옮기기: 조금이라도(6px) 움직이면 '옮기기', 그대로 떼면 '누르기'(가판대로 이동).
-    let drag = null, moved = false;
+    let drag = null, moved = false, tapped = false;
     btn.addEventListener('dragstart', (e) => e.preventDefault());
     btn.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0) return;
@@ -160,7 +160,8 @@
     const end = (e) => {
       if (!drag || (e && e.pointerId !== drag.id)) return;
       drag = null;
-      if (!moved) return;
+      // 움직이지 않고 뗐으면 '누르기': 일부 휴대폰 브라우저는 포인터를 붙잡은 뒤 click을 빠뜨리므로 여기서 직접 가판대로 간다.
+      if (!moved) { if (e && e.type === 'pointerup') { tapped = true; location.href = HUB; } return; }
       wrap.classList.remove('drag');
       const r = host.getBoundingClientRect(), { min, max } = range();
       cur = { side: r.left + r.width / 2 < innerWidth / 2 ? 'left' : 'right', y: max > min ? Math.min(1, Math.max(0, (r.top - min) / (max - min))) : 1 };
@@ -171,7 +172,8 @@
     btn.addEventListener('pointerup', end);
     btn.addEventListener('pointercancel', end);
     // 옮기고 나서 손을 뗀 것은 '누르기'가 아니다.
-    btn.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    // 손가락 누르기는 pointerup에서 이미 처리했으니 click은 막고, 키보드(Enter)로 누른 것만 링크 그대로 둔다.
+    btn.addEventListener('click', (e) => { if (moved || tapped) { e.preventDefault(); e.stopPropagation(); moved = false; tapped = false; } }, true);
 
     // ── 처음 한 번만: 옮길 수 있다는 말풍선
     let hinted = true;
