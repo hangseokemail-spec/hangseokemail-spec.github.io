@@ -1,0 +1,57 @@
+name: core-decisions
+# 판단 기록(core/decisions) 지킴이(토큰 0). core/decisions/README.md.
+# 푸시마다: 모양 검사 + 추가 전용 검사(예전 줄이 바뀌면 실패 + 이슈). 매일 07:35 KST: 채점 대기(due.json)·성적표(scoreboard.json) 갱신.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/decisions/*.jsonl"
+  schedule:
+    - cron: "35 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: core-decisions
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 비교할 예전 판 받기
+        id: base
+        run: |
+          B="${{ github.event.before }}"
+          if [ -n "$B" ] && [ "$B" != "0000000000000000000000000000000000000000" ] && git fetch -q --depth=1 origin "$B"; then echo "ref=$B" >> "$GITHUB_OUTPUT"; else echo "ref=" >> "$GITHUB_OUTPUT"; fi
+      - name: 검사·채점 대기·성적표
+        id: chk
+        run: |
+          set +e
+          if [ -n "${{ steps.base.outputs.ref }}" ]; then python3 core/tools/decisions.py all --base "${{ steps.base.outputs.ref }}" > /tmp/out.txt 2>&1; else python3 core/tools/decisions.py all > /tmp/out.txt 2>&1; fi
+          rc=$?; cat /tmp/out.txt; echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - name: 문제 있으면 이슈
+        if: steps.chk.outputs.rc != '0'
+        run: |
+          { echo "판단 기록 검사에서 문제가 나왔어요. 예전 줄은 고치지 말고 correction 줄을 덧붙여 바로잡아요(core/decisions/README.md 4절)."; echo; echo '```'; cat /tmp/out.txt; echo '```'; echo; echo "커밋: ${{ github.sha }}"; } > /tmp/body.md
+          num=$(gh issue list --state open --search "[판단 기록] in:title" --json number -q '.[0].number' || true)
+          if [ -n "$num" ]; then gh issue comment "$num" --body-file /tmp/body.md; else gh issue create --title "[판단 기록] 검사 문제" --body-file /tmp/body.md --assignee hangseokemail-spec || gh issue create --title "[판단 기록] 검사 문제" --body-file /tmp/body.md; fi
+      - name: 채점 대기·성적표 커밋
+        run: |
+          git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+          git add core/decisions/due.json core/decisions/scoreboard.json
+          if git diff --cached --quiet; then exit 0; fi
+          # 시각만 바뀐 경우는 커밋하지 않는다
+          if git diff --cached -U0 | grep '^[+-] ' | grep -v '"made"' | grep -q .; then
+            git commit -q -m "판단 기록: 채점 대기·성적표 갱신"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+      - name: 실패로 표시
+        if: steps.chk.outputs.rc != '0'
+        run: exit 1

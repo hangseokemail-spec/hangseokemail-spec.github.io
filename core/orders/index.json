@@ -1,9 +1,11 @@
 {
  "b-account": {
-  "hash": "53d7dcc81571",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "76ba300c9ac4",
+  "updated": "2026-11-26 20:13 KST",
+  "open": [
+   "O-b-1"
+  ],
+  "pending": true
  },
  "etf": {
   "hash": "7a3cbde87663",
@@ -18,30 +20,34 @@
   "pending": false
  },
  "hq": {
-  "hash": "915aa55ef14b",
-  "updated": "2026-11-26 16:26 KST",
+  "hash": "8f5c4bb9e129",
+  "updated": "2026-11-26 20:13 KST",
+  "open": [],
+  "pending": false
+ },
+ "paper": {
+  "hash": "02a6941a8635",
+  "updated": "2026-11-26 20:13 KST",
   "open": [
-   "O-hq-2"
+   "O-paper-2"
   ],
   "pending": true
  },
- "paper": {
-  "hash": "be528c253a04",
-  "updated": "2026-11-26 19:59 KST",
-  "open": [],
-  "pending": false
- },
  "picker": {
-  "hash": "24b053edb26d",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "b8badb2f4fab",
+  "updated": "2026-11-26 20:13 KST",
+  "open": [
+   "O-picker-1"
+  ],
+  "pending": true
  },
  "seoks": {
-  "hash": "f85bdfc8af35",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "66babc942c67",
+  "updated": "2026-11-26 20:13 KST",
+  "open": [
+   "O-seoks-1"
+  ],
+  "pending": true
  },
  "stock": {
   "hash": "ba6e22c09533",
