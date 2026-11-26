@@ -1,6 +1,105 @@
 {
  "list": [
   {
+   "t": "RY",
+   "n": "Royal Bank Of Canada",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "이익은 최고지만 값이 기대를 다 담았어요. 실적 뒤 177달러 아래에서 나눠 사요",
+   "price": 189.42,
+   "team": "넷",
+   "valid_until": "2026-12-02"
+  },
+  {
+   "t": "LRCX",
+   "n": "Lam Research",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "실적은 최고지만 하락 추세 한가운데예요. 153달러 근처에서 버티면 조금만 사요",
+   "price": 185.01,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "SHEL",
+   "n": "Shell PLC",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "싸지만 아직 내려가는 중이에요. 90.57·88.97달러에서 나눠 사요",
+   "price": 94.13,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "RTX",
+   "n": "RTX Corporation",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 튼튼한데 지금은 박스 한가운데예요. 189.5달러에서 나눠 사요",
+   "price": 196.19,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "TXN",
+   "n": "Texas Instruments",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "실적은 좋은데 자리와 시장이 나빠요. 245·228달러에 나눠 사는 주문만 걸어 둬요",
+   "price": 270.19,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MS",
+   "n": "Morgan Stanley",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "싸졌지만 아직 떨어지는 중이에요. 160.85·152.2달러에서 25%만 나눠 사요",
+   "price": 167.55,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "AZN",
+   "n": "AstraZeneca PLC",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 184달러는 어중간해요. 176달러와 172달러에서 나눠 사요",
+   "price": 184.21,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "AMAT",
+   "n": "Applied Materials",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "회사는 좋지만 지금 자리는 아니에요. 280·250달러에서 나눠 사요",
+   "price": 311.18,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "TM",
+   "n": "Toyota Motor Corporation",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "싸고 튼튼하지만 지금은 저항 바로 밑이에요. 203·197.58달러에서 나눠 사요",
+   "price": 215.79,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "PM",
    "n": "Philip Morris International",
    "date": "2026-11-26",
@@ -452,5 +551,5 @@
    "valid_until": "2026-12-23"
   }
  ],
- "updated": "2026-11-26 12:54 KST"
+ "updated": "2026-11-27 07:13 KST"
 }
