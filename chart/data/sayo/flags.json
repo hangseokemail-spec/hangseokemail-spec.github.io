@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26 07:50 KST",
+ "updated": "2026-11-26 09:41 KST",
  "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
  "list": {
   "AVGO": {
@@ -27,16 +27,19 @@
    "priority": 0
   },
   "META": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: 약세장 문턱 밟고 돌아온 나스닥 100 — '2018년 경고'는 남았다",
+    "석스 페이퍼 2026-11-26 기사: 주가보다 채권이 먼저 운다 — 코어위브 CDS 1,314bp"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:32 KST",
    "close": 609.89,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 1
   },
   "SPCX": {
    "level": null,
@@ -51,28 +54,32 @@
    "priority": 0
   },
   "TSM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: MAGA AI — 미국 제조업 부활의 무기는 AI, 병목은 이제 '돈'"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:31 KST",
    "close": 342.34,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 1
   },
   "AMZN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: 약세장 문턱 밟고 돌아온 나스닥 100 — '2018년 경고'는 남았다"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:31 KST",
    "close": 244.43,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 1
   },
   "GOOGL": {
    "level": null,
@@ -87,28 +94,35 @@
    "priority": 0
   },
   "MSFT": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: 미 정부기관 연쇄 사이버 침해 — CIA·ODNI 비기밀망, FinCEN 일부 중단"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:31 KST",
    "close": 489.93,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 3
   },
   "NVDA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: 약세장 문턱 밟고 돌아온 나스닥 100 — '2018년 경고'는 남았다",
+    "석스 페이퍼 2026-11-26 기사: 주가보다 채권이 먼저 운다 — 코어위브 CDS 1,314bp",
+    "석스 페이퍼 2026-11-26 기사: 엔비디아, 이번엔 신용등급 — S&P 'AA' 부정적 관찰",
+    "석스 페이퍼 2026-11-26 기사: MAGA AI — 미국 제조업 부활의 무기는 AI, 병목은 이제 '돈'"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:31 KST",
    "close": 149.3,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 1
   },
   "AAPL": {
    "level": null,
@@ -123,16 +137,18 @@
    "priority": 0
   },
   "CRWD": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "석스 페이퍼 2026-11-26 기사: 미 정부기관 연쇄 사이버 침해 — CIA·ODNI 비기밀망, FinCEN 일부 중단"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-25",
    "made": "2026-11-25 07:12 KST",
    "close": 209.3,
    "close_date": "2026-11-25",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-26",
+   "priority": 3
   }
  }
 }
