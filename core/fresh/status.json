@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-11-26 15:12 KST",
- "ok": false,
+ "checked_at": "2026-11-26 15:13 KST",
+ "ok": true,
  "items": [
   {
    "id": "paper",
@@ -97,8 +97,10 @@
    "app": "액티브 ETF 트래커",
    "owner": "다른 계정 · ETF 프로젝트(collect.yml)",
    "retry": null,
-   "state": "unknown",
-   "msg": "읽기 실패: HTTPError"
+   "expected": "2026-11-25",
+   "actual": "2026-11-25",
+   "state": "ok",
+   "msg": ""
   }
  ],
  "prices": [
@@ -230,5 +232,5 @@
   }
  ],
  "retry": [],
- "summary": "늦음 1 · 주의 0"
+ "summary": "모두 최신"
 }
