@@ -7,7 +7,7 @@
 | 지휘 본부 (계정 A 「Seoks App」) | 0 | W-HQ-1·W-HQ-3 완료 11/26 — 휴장일 한 벌, 신선도 감시 | W-HQ-2 얼리기, W-HQ-3b 이관 | — |
 | Paper·SEOKONOMY | 0 | — | — | — |
 | 현황판 | 0 | — | — | — |
-| ETF 트래커 | 0 | — | — | — |
+| ETF 트래커 | 0 | W-E-0 완료 11/26 — 저장소 CLAUDE.md·드라이브 인수인계서 맨 위에 통합 계획 한 줄 | — (W-E-1 발견 훅은 1단계) | — |
 | TOP100 | 0 | — | — | — |
 | Picker | 0 | W-K-2 완료 11/26 — 휴장일·반일장을 core/calendar.json에서(live_loop.py·sayo.py, 자체 추정·projects.json 의존 없앰). W-K-0 완료 11/26 | W-K-1 준비(예약 지시문 → SAYO·WEEKLY·MONTHLY.md) | — |
 | Stock | 0 | — | — | — |
