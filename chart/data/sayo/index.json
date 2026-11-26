@@ -1,6 +1,116 @@
 {
  "list": [
   {
+   "t": "AMD",
+   "n": "Advanced Micro Devices",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "회사는 빨라지는데 차트는 아직 떨어지는 중이에요. 267달러에 작게 주문만 걸어 둬요",
+   "price": 406.03,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MU",
+   "n": "Micron Technology",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "이익에 비해 아주 싸지만 떨어지는 중이에요. 450달러 근처에서 한 번만, 손절은 383달러예요",
+   "price": 601.25,
+   "team": "넷",
+   "valid_until": "2026-12-16"
+  },
+  {
+   "t": "XOM",
+   "n": "ExxonMobil",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 이익 정점 값이에요. 147달러 근처에서 나눠 사요",
+   "price": 158.08,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "JNJ",
+   "n": "Johnson & Johnson",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금 값은 먹을 게 적어요. 12/8 설명회 뒤 263·249달러에서 나눠 사요",
+   "price": 273.94,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "V",
+   "n": "Visa Inc.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사, 나쁜 자리예요. 414·397달러로 내려오면 나눠 사요",
+   "price": 424.39,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "JPM",
+   "n": "JPMorgan Chase",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 은행이지만 지금은 센 저항 바로 밑이에요. 301·291달러에서 나눠 사요",
+   "price": 316.74,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "SKHY",
+   "n": "SK hynix Inc.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "이익 대비 아주 싸지만 아직 떨어지는 중이에요. 104달러 근처에서 버티면 조금만 사요",
+   "price": 111.14,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "WMT",
+   "n": "Walmart",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 68,
+   "headline": "회사는 좋아지는데 값과 자리가 모두 과열이에요. 127달러 아래에서 조금씩 나눠 사요",
+   "price": 131.94,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "BRK-B",
+   "n": "Berkshire Hathaway",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 58,
+   "headline": "추세는 좋지만 고점 3% 아래라 불리해요. 550달러 아래로 오면 조금만 나눠 사요",
+   "price": 579.32,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "LLY",
+   "n": "Lilly (Eli)",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 1등인데 지금 값은 살 자리가 아니에요. 1,332·1,291달러에서 나눠 사요",
+   "price": 1392.22,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "AVGO",
    "n": "Broadcom",
    "date": "2026-11-26",
@@ -122,5 +232,5 @@
    "valid_until": "2026-12-23"
   }
  ],
- "updated": "2026-11-26 07:32 KST"
+ "updated": "2026-11-26 11:29 KST"
 }
