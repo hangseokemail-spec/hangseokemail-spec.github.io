@@ -24,13 +24,13 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 ## 주기 작업
 | 주기 | 문서 | 하는 일 |
 |---|---|---|
-| 화~토 07:10 KST | `.github/workflows/chart-daily.yml` | GitHub Actions: 시세 받기 → 전 종목 특징 계산 → **시총 상위 100 + 요청 종목** 파일만 다시 씀(`engine.py <시세 폴더> --daily`), db/log 기록. AI 판정(view)은 9일 안이면 그대로 둔다 |
+| 화~토 06:35 KST(예비 07:30 — 06:35가 그날 미국 종가를 못 받았을 때만 다시 돎, 2026-11-26 O-picker-2로 07:10에서 당김: Seok's Bridge 아침 총평이 이 판정을 받고 시작) | `.github/workflows/chart-daily.yml` | GitHub Actions: 시세 받기 → 전 종목 특징 계산 → **시총 상위 100 + 요청 종목** 파일만 다시 씀(`engine.py <시세 폴더> --daily`), db/log 기록. AI 판정(view)은 9일 안이면 그대로 둔다 |
 | 평일 미국 장중 15분마다 | `.github/workflows/chart-live.yml` → `tools/live_loop.py` | 상위 100 + 요청 종목 + SPY 지금 가격·오늘 거래량을 `data/live.json`에(15~30분 지연). 판정은 바꾸지 않고 화면 가격·계획 거리·가격 사다리·보드 칸·피벗 거리에만 쓴다. 토큰 없음. **GitHub 예약이 1~7시간 늦고 잦은 예약은 버려져서(2026-11-25 확인) 아침 예약 4개 중 하나만 켜지면 장 끝까지 스스로 15분마다 돌고, 6시간 한도 전에 다음 실행을 스스로 켜며, 장 마감 20분 뒤 매일 갱신(chart-daily)을 바로 켠다** |
 | 매주 토요일 10:43 | `WEEKLY.md` | 시총 상위 100(월간에 정한 목록) + 요청 종목: 시세 갱신, 전 종목 분석, 판정자 A·B·C(갈리면 D) 판단, 기록·채점, 보고서 |
 | 매달 2일 | `MONTHLY.md` | **시총 순위 확인**(상위 100 구성, 바뀌면 기록·전 종목 다시 계산), 모델 재학습(채택 규칙), 지표 예측력(IC), 판정자 가중치 조정, 논문 검토·새 기법 시험, **사요? 마요? 품질 점검**(그림자 비교·결과 채점 요약·재평가 표시 점검·점검 항목 보강) |
 | 요청 때 | 아래 | "XXX 분석" → `db/watch.json`에 더하고 그 종목만 A·B·C(처음 보는 종목이면 D) 판단 |
 | 요청 때 | `SAYO.md` | "XXX 사요?"(탭의 '판정 의뢰하기'·'다시 물어보기'·'꼼꼼히'가 복사해 주는 문구) → 자료 묶음(`sayo.py prep` — 판정 팀을 코드가 정함) → 네 명(오퍼스 3 + 페이블) 또는 갱신 담당 한 명(오퍼스) → `sayo.py write`(검증·올림·판정표·근거 DB) → 올리기 → 채팅으로 답 |
-| 화~토 07:10 KST(매일 갱신 안) | `chart-daily.yml` → `sayo.py daily` | 사요? 마요? 재평가 표시(`data/sayo/flags.json`: 손절·조건·기간 끝·국면·모델·목표가·투자의견·실적·보고서·신문 기사·풍향계 구간) + 결과 채점(`db/sayo/grades.json`). 토큰 없음 |
+| 화~토 06:35 KST(매일 갱신 안) | `chart-daily.yml` → `sayo.py daily` | 사요? 마요? 재평가 표시(`data/sayo/flags.json`: 손절·조건·기간 끝·국면·모델·목표가·투자의견·실적·보고서·신문 기사·풍향계 구간) + 결과 채점(`db/sayo/grades.json`). 토큰 없음 |
 | 화~토 07:47 KST | 예약 「사요? 마요? 자동 갱신」 → `SAYO.md` 6절 | 표시 난 종목만 다시 판정(하루 네 명 1 + 한 명 4까지) → 올리기. 없으면 한 줄로 끝 |
 
 요청 종목 하나 판단: 시세 받기(`fetch.py <시세 폴더> --only XXX,SPY,…`; 시장 폭 계산을 위해 universe 전체 시세가 필요하면 전체를 받는다) → `engine.py <시세 폴더> XXX` → `packets.py`로 묶음 → `prompts/judges.md`대로 A·B·C → `aggregate.py week` → 필요하면 D → 다시 `aggregate.py week`.

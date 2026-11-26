@@ -1,12 +1,14 @@
 name: chart-daily
 # Seok's Picker(/chart/, 예전 이름 Seok's Chart) 매일 갱신: 미국 상장 시총 상위 100(ADR 포함, 순위는 매달 월간 작업이 확인) + 요청 종목(chart/db/watch.json)
-# - 화~토 07:10 KST(미국 장 마감 뒤): 시세 받기 → 전 종목 특징 계산(시장 폭·순위용) → 상위 100 + 요청 종목 파일만 다시 씀
+# - 화~토 06:35 KST(미국 장 마감 뒤, 2026-11-26 O-picker-2로 07:10에서 당김 — Bridge 아침 총평이 이 판정을 받고 시작): 시세 받기 → 전 종목 특징 계산(시장 폭·순위용) → 상위 100 + 요청 종목 파일만 다시 씀
 # - 나머지 종목은 매주 토요일 예약 「차트 판정 주간 검토」가 갱신
 # - 사요? 마요?: 판정 난 종목의 재평가 표시(data/sayo/flags.json)·결과 채점(db/sayo/grades.json) → 07:47 예약 「사요? 마요? 자동 갱신」이 표시 난 종목을 다시 판정
 # - Actions 탭의 'Run workflow'로 언제든 수동 실행, 분석 코드·모델이 바뀌어 올라오면 바로 한 번 실행
+# - 예비 실행 07:30 KST: 06:35 실행이 그날 미국 종가를 못 받았을 때(top10.json asof가 지난 미국 거래일이 아닐 때)만 다시 돈다. 받았으면 바로 끝
 on:
   schedule:
-    - cron: "10 22 * * 1-5"
+    - cron: "35 21 * * 1-5"
+    - cron: "30 22 * * 1-5"
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,22 +32,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 예비 실행이면 이미 받았는지 확인
+        id: check
+        run: |
+          if [ "${{ github.event.schedule }}" != "30 22 * * 1-5" ]; then echo "skip=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, datetime as dt
+          from zoneinfo import ZoneInfo
+          closed = json.load(open('core/calendar.json'))['us']['closed']
+          now = dt.datetime.now(ZoneInfo('America/New_York'))
+          d = now.date() if now.hour >= 16 else now.date() - dt.timedelta(days=1)
+          while d.weekday() >= 5 or d.isoformat() in closed:
+              d -= dt.timedelta(days=1)
+          asof = json.load(open('chart/data/top10.json')).get('asof', '')
+          print('skip=1' if asof >= d.isoformat() else 'skip=0')
+          PY
+          cat "$GITHUB_OUTPUT"
       - name: 시세 보관함 불러오기
+        if: steps.check.outputs.skip != '1'
         uses: actions/cache@v4
         with:
           path: /tmp/chart_px
           key: chart-px-${{ github.run_id }}
           restore-keys: chart-px-
       - run: pip install TA-Lib lightgbm ta pandas-ta-classic scikit-learn pandas numpy
+        if: steps.check.outputs.skip != '1'
       - name: 시세
+        if: steps.check.outputs.skip != '1'
         run: cd chart/tools && python fetch.py /tmp/chart_px
       - name: 분석(상위 100 + 요청 종목)
+        if: steps.check.outputs.skip != '1'
         run: cd chart/tools && python engine.py /tmp/chart_px --daily
       - name: 오늘의 TOP10 기록·그 뒤 성적(달력용, 토큰 없음 — 실패해도 매일 갱신은 올린다)
+        if: steps.check.outputs.skip != '1'
         run: cd chart/tools && python top10_hist.py daily /tmp/chart_px || echo "TOP10 기록 실패"
       - name: 사요? 마요? 재평가 표시·결과 채점(99안, 토큰 없음 — 실패해도 매일 갱신은 올린다)
+        if: steps.check.outputs.skip != '1'
         run: cd chart/tools && python sayo.py daily /tmp/chart_px || echo "사요 daily 실패"
       - name: commit
+        if: steps.check.outputs.skip != '1'
         run: |
           git config user.name "seoks-chart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
