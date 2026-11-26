@@ -1,0 +1,36 @@
+# Seok's Bridge 아침 예약이 하는 일 (RUN.md)
+
+예약 「Seok's Bridge 아침 총평」(계정 A, 화~토 06:43 KST)이 이 파일을 읽고 그대로 한다. 예약 지시문은 "이 파일을 읽고 그대로"뿐이라, 절차를 바꿀 때는 이 파일만 고친다. 세부 규칙은 `COMMITTEE.md`.
+
+## 0. 준비
+1. 저장소 붙이기: `add_repo`(hangseokemail-spec/hangseokemail-spec.github.io, push) → `git clone --depth 1 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io /home/claude/hangseokemail-spec.github.io` → `register_repo_root`.
+2. 오늘이 발행일인지: Seok's Paper가 나오는 날(화~토, 미국 휴장 다음 날 쉼)만 낸다. `core/calendar.json`으로 어제(미국 날짜)가 정규장이었는지 본다. 아니면 아무것도 하지 않고 끝낸다.
+3. 이미 오늘 판이 있으면(`core/bridge/editions/<오늘>.json`) 끝낸다(겹쳐 돌지 않게).
+
+## 1. 자료 기다리기 — 허접하게 낼 바엔 늦게 낸다
+- `python3 core/bridge/bundle.py --check`가 0으로 끝날 때까지 기다린다. 5분마다 `git pull --rebase` 후 다시 본다(Picker 판정은 이 저장소 액션이 커밋한다).
+- 11:30까지 안 되면: 늦은 자료가 무엇인지 적은 짧은 '휴간' 판을 내지 말고, `core/bridge/editions/index.json`의 `skipped`에 `{날짜, 이유}`를 더하고 끝낸다. Brief는 전날 판을 그대로 보여 준다.
+
+## 2. 엔진과 묶음
+- `python3 core/model/engine.py` (전날 밤 체결·평가·조건 판정) → `python3 core/bridge/bundle.py`
+
+## 3. 협의 (COMMITTEE.md 2절)
+- 1라운드: 분석가 A·B·C를 Opus(`model: opus`) 하위 에이전트 셋으로 **동시에** 띄운다. 지시는 COMMITTEE.md 1·3절과 그 자리의 시선, 오늘 판 날짜, 묶음 경로, 결과 파일 `core/bridge/memos/<판>/r1-<자리>.md`. 서로의 메모는 보여 주지 않는다. 각 분석가는 묶음 9절(지난 판 조건)과 8절(모델 상태·대기 주문·근거 카드)을 반드시 읽고, 이미 가진 종목은 유지·추가·축소·매도 중 하나로 판단한다.
+- 2라운드: 같은 세 에이전트에 나머지 둘의 r1 메모 경로를 주고 `r2-<자리>.md`를 쓰게 한다(SendMessage로 이어 가기).
+- 합의 판정: COMMITTEE.md 2절 4의 조건을 r2 JSON으로 기계적으로 본다. 하나라도 맞으면 Fable(`model: fable`) 의장을 띄워 판정문과 논설·주문·카드를 쓰게 한다. 아니면 요일 당번이 쓰고 나머지 둘이 서명·이의 한 번.
+- 집필 결과: `core/bridge/memos/<판>/edition.json`(COMMITTEE.md 4절, needles·tickers는 비움), `core/bridge/orders/<판>.json`(5절), `core/model/cards.json` 갱신(6절, 판 종목은 closed로).
+- 주문은 '바뀐 것만' 낸다. 이미 걸린 대기 주문을 바꿀 때는 `{"model":..,"cancel":"<id>"}` 후 새 주문.
+
+## 4. 검증과 발행
+1. `python3 core/bridge/publish.py <판>` — '고칠 것'이 있으면 집필자에게 한 번 고치게 한다. 그래도 남으면 내지 않고 1절 '휴간'처럼 `skipped`에 적고 끝낸다.
+2. `python3 core/bridge/publish.py <판> --write` → `python3 core/model/engine.py`(새 주문 받기)
+3. 판단 기록(PLAN 3-4절, `core/decisions/README.md`): `python3 core/tools/decisions.py add '<JSON>'`로 두 줄 — ① app `editorial`, type `editorial`: chosen=판단 한 줄·국면, prediction은 틀렸다고 볼 조건 1번(metric·baseline·success_if·fail_if·horizon_days), confidence는 협의체 평균 확신/100, review_on은 그 조건의 기한 ② app `model_book`, type `model_book`: 그날 주문 요약(바뀐 것만; 주문이 없으면 type keep), prediction은 '20거래일 뒤 Alpha−QQQ, Keel 최대 낙폭 vs SPY'. by는 "Opus×3 협의" 또는 "Fable 의장 판정".
+4. `git pull --rebase` → 커밋(신원 hangseokemail-spec) → 푸시. 커밋 메시지 `Bridge <판> 아침 총평: <판단 한 줄>`.
+5. 1~10분 뒤 https://hangseokemail-spec.github.io/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
+6. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
+7. 끝에 토큰·걸린 시간을 `core/bridge/runlog.jsonl`에 한 줄.
+
+## 5. 하지 않는 것
+- 선생님 개인 계좌·보유 종목을 쓰거나 묻지 않는다.
+- 잠긴 앱(ETF 트래커) 원자료, 유료 리포트 원문을 옮기지 않는다.
+- 다른 앱 폴더를 고치지 않는다(core/·desk/만).

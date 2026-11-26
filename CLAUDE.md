@@ -36,7 +36,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 3. 지금 실린 것 (2026-11-26)
 | 탭 | id | 이름 | 주소 | 주기(projects.json `schedule`) | 누가 발행 |
 |---|---|---|---|---|---|
-| 시장·투자 | bridge | Seok's Bridge | /desk/ | 매일 아침(`cad`, static 카드) — 논설·모델 포트·내 장부(잠금)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
+| 시장·투자 | bridge | Seok's Bridge | /desk/ | Paper 나오는 날 아침 8시쯤(`cad`, static 카드) — 아침 총평·모델 둘(Alpha·Keel)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
 | 시장·투자 | news | Seok's Paper | /news/ | 화~토 06:20, 미국 휴장 다음 날 쉼(`usMarket`) | news-data 아침 신문 작업 |
 | 시장·투자 | seoks | 증시 풍향계 | /seoks/?tab=wind | 화~토 06:20, `usMarket` | seoks 저장소 |
 | 시장·투자 | seokonomy | SEOKONOMY | /news/seokonomy/ | 토 08:00 | 주간지 채팅(news-data `WEEKLY.md`) — 발행 뒤 summaries.json에 요약을 직접 넣음 |

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Seok's Bridge 판 검증·발행 (토큰 0).
+
+협의체가 쓴 초안을 검사하고 화면이 읽는 파일로 만든다.
+  입력  core/bridge/memos/<판>/edition.json   논설 초안(COMMITTEE.md 4절 틀, needles·tickers는 비워 둠)
+        core/bridge/orders/<판>.json          주문(5절)
+        core/model/cards.json                 근거 카드(6절)
+  출력  core/bridge/editions/<판>.json, editions/index.json
+
+사용  python3 core/bridge/publish.py <판>          검사만
+      python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기
+끝 코드 0 = 통과, 1 = 고쳐야 함.
+"""
+import json, os, re, sys, glob, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ED = sys.argv[1]
+WRITE = '--write' in sys.argv
+BANNED = {'TQQQ', 'SQQQ', 'SOXL', 'SOXS', 'UPRO', 'SPXU', 'SPXL', 'SPXS', 'SH', 'PSQ', 'QID', 'QLD', 'SSO', 'SDS', 'TNA', 'TZA',
+          'LABU', 'LABD', 'TECL', 'TECS', 'FNGU', 'FNGD', 'NVDL', 'NVDU', 'TSLL', 'UVXY', 'SVXY', 'VXX', 'TMF', 'TMV', 'SDOW', 'UDOW'}
+CONDS = {'nav_dd_ge', 'wind_score_ge', 'wind_score_le', 'close_below', 'close_above', 'sma_below', 'sma_above', 'picker_band', 'wind_pct_ge', 'wind_pct_le'}
+err, warn = [], []
+
+
+def J(p, d=None):
+    try:
+        return json.load(open(os.path.join(ROOT, p), encoding='utf-8'))
+    except FileNotFoundError:
+        return d
+
+
+e = J(f'core/bridge/memos/{ED}/edition.json')
+od = J(f'core/bridge/orders/{ED}.json', {'orders': []})
+cards = J('core/model/cards.json', {})
+st = J('core/model/state.json')
+if not e:
+    print('논설 초안이 없음'); sys.exit(1)
+
+# ---- 틀
+for k in ('headline', 'stance', 'exposure', 'lede', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
+    if not e.get(k):
+        err.append(f'빈 칸: {k}')
+if e.get('stance') not in ('공격', '확대', '중립', '축소', '방어'):
+    err.append(f"국면 값이 5단계가 아님: {e.get('stance')}")
+if len(e.get('headline', '')) > 70:
+    err.append(f"판단 한 줄이 너무 김({len(e['headline'])}자, 70자 안)")
+if len(e.get('lede', '')) > 300:
+    err.append(f"서두가 너무 김({len(e['lede'])}자, 300자 안)")
+if len(e.get('changes', [])) != 3:
+    err.append('바뀐 것은 셋이어야 함')
+if len(e.get('falsifiers', [])) != 3:
+    err.append('틀렸다고 볼 조건은 셋이어야 함')
+for c in e.get('changes', []):
+    n = len(c.get('fact', '') + c.get('meaning', '') + c.get('impact', ''))
+    if n > 420:
+        warn.append(f"바뀐 것 「{c.get('title')}」이 {n}자(권장 300자 안)")
+    if not c.get('links'):
+        err.append(f"바뀐 것 「{c.get('title')}」에 근거 링크가 없음")
+body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
+txt = re.sub(r'"(url|label)": "[^"]*"', '', body)
+plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
+if not 1000 <= len(plain) <= 2600:
+    warn.append(f'본문 분량 {len(plain)}자(권장 1,200~2,000자)')
+
+# ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
+src = open(os.path.join(ROOT, f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()
+for f in glob.glob(f'/tmp/bridge/raw/{ED}/*.json') + glob.glob(os.path.join(ROOT, 'chart/data/t/*.json')) + glob.glob(os.path.join(ROOT, 'chart/data/sayo/*.json')):
+    try:
+        src += open(f, encoding='utf-8').read()
+    except Exception:  # noqa
+        pass
+src += json.dumps(od, ensure_ascii=False) + json.dumps(cards, ensure_ascii=False) + json.dumps(J('core/model/view.json', {}))
+norm = lambda s: s.replace(',', '')
+srcn = norm(src)
+nums = set(re.findall(r'(?<![\w.])\d[\d,]*\.\d+|(?<![\w.])\d{1,3}(?:,\d{3})+|(?<![\w.])\d{3,}', txt))
+unknown = sorted(n for n in nums if norm(n) not in srcn and not re.fullmatch(r'20\d\d', n))
+if unknown:
+    (err if len(unknown) > 6 else warn).append(f'묶음에서 못 찾은 숫자 {len(unknown)}개: {unknown[:20]}')
+
+# ---- 주문
+if od.get('edition') != ED:
+    err.append('주문 파일의 edition이 판 날짜와 다름')
+ids = [o.get('id') for o in od.get('orders', []) if not o.get('cancel')]
+if len(ids) != len(set(ids)):
+    err.append('주문 id가 겹침')
+for mid in ('m1', 'm2'):
+    m = st['models'][mid]
+    names = set(m['pos']) | {o['t'] for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy'}
+    names |= {o['t'] for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy'}  # 같은 주문이 이미 state에 있어도 집합이라 겹치지 않음
+    cancelled = {o['cancel'] for o in od.get('orders', []) if o.get('cancel')}
+    if len(names) > 10:
+        err.append(f'{mid}: 보유+대기 매수 종목 {len(names)}개(상한 10): {sorted(names)}')
+    CASH = {'SGOV', 'BIL', 'SHY'}
+    view = J('core/model/view.json')['models'][mid]
+    held = sum(p['w'] for p in view['pos']) / 100
+    held_risk = sum(p['w'] for p in view['pos'] if p['t'] not in CASH) / 100
+    new = [o for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy' and not o.get('cond')]
+    newids = {o.get('id') for o in new}
+    old = [o for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy' and not o.get('cond') and o['id'] not in cancelled and o['id'] not in newids]
+    mk = sum(o.get('w', 0) for o in new + old if o.get('type', 'market') == 'market')
+    risk = sum(o.get('w', 0) for o in new + old if o['t'] not in CASH)
+    # 시장가(현금성 포함)는 같은 날 현금으로 체결되므로 합이 1 이하, 지정가는 SGOV를 팔아 메울 수 있으므로 위험자산 합만 1 이하
+    if held + mk > 1.0005:
+        err.append(f'{mid}: 보유+시장가 매수 비중 합 {held + mk:.3f}(1을 넘음)')
+    if held_risk + risk > 1.0005:
+        err.append(f'{mid}: 현금성 밖 보유+대기 매수 비중 합 {held_risk + risk:.3f}(1을 넘음)')
+    for o in od.get('orders', []):
+        if o.get('model') != mid or o.get('cancel'):
+            continue
+        t = o.get('t', '')
+        if t in BANNED:
+            err.append(f'{mid} {t}: 레버리지·인버스 ETF 금지')
+        if o.get('side') not in ('buy', 'sell'):
+            err.append(f"{o.get('id')}: side 값")
+        if o.get('type') == 'limit' and not o.get('limit'):
+            err.append(f"{o.get('id')}: 지정가 가격 없음")
+        if o.get('cond') and o['cond'].get('kind') not in CONDS:
+            err.append(f"{o.get('id')}: 조건 종류 {o['cond'].get('kind')}")
+        if o.get('side') == 'buy' and not (o.get('w') or o.get('shares')):
+            err.append(f"{o.get('id')}: 매수 비중(w) 없음")
+        if not o.get('reason'):
+            err.append(f"{o.get('id')}: 이유 없음")
+        if mid not in cards or (o.get('side') == 'buy' and t not in cards.get(mid, {})):
+            err.append(f'{mid} {t}: 근거 카드 없음')
+
+# 티커 시세 확인(야후)
+tick = sorted({o['t'] for o in od.get('orders', []) if o.get('t')})
+for t in tick:
+    try:
+        u = f'https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=5d&interval=1d'
+        r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20))
+        if not r['chart']['result']:
+            err.append(f'{t}: 야후 시세 없음')
+    except Exception as x:  # noqa
+        err.append(f'{t}: 야후 시세 확인 실패 {x}')
+
+# ---- 링크
+for c in e.get('changes', []):
+    for l in c.get('links', []):
+        u = l.get('url', '')
+        if not (u.startswith('https://hangseokemail-spec.github.io/') or u.startswith('/') or u.startswith('https://')):
+            err.append(f'링크 형식: {u}')
+
+for w in warn:
+    print('주의 ·', w)
+for x in err:
+    print('고칠 것 ·', x)
+if err:
+    sys.exit(1)
+
+# ---- 바늘(코드가 채움)과 쓰기
+wind = json.load(urllib.request.urlopen('https://hangseokemail-spec.github.io/seoks/data/wind.json', timeout=30))
+mt = J('chart/data/market_turn.json')['turn']
+zones = wind['zones']
+zn = [z['name'] for z in zones if wind['w'][-1] >= z['from']][-1]
+e['needles'] = {
+    'direction': {'pct': wind['pct3y'][-1], 'label': f"점수 {wind['w'][-1]} {zn}",
+                  'note': f"1주 전 {wind['pct3y'][-6]}백분위. 80 이상이면 공포가 지나간 뒤 구간."},
+    'risk': {'value': mt['top_score'], 'label': mt['top_band'],
+             'note': f"바닥 점수 {mt['bottom_score']}({mt['bottom_band']}), 권고 노출 {mt['exposure']}%."}}
+e['edition'], e['asof'] = ED, od.get('asof', e.get('asof'))
+e['tickers'] = sorted({o['t'] for o in od.get('orders', []) if o.get('t')} | {t for m in cards.values() if isinstance(m, dict) for t in m})
+if WRITE:
+    os.makedirs(os.path.join(ROOT, 'core/bridge/editions'), exist_ok=True)
+    json.dump(e, open(os.path.join(ROOT, f'core/bridge/editions/{ED}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    idx = J('core/bridge/editions/index.json', {'list': []})
+    idx['list'] = sorted(set(idx['list']) | {ED})
+    idx['latest'] = idx['list'][-1]
+    json.dump(idx, open(os.path.join(ROOT, 'core/bridge/editions/index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('통과 · 판을 썼음')
+else:
+    print('통과')

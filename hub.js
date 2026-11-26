@@ -778,9 +778,9 @@
       <line x1="22" y1="106" x2="278" y2="106" stroke="#24395a" stroke-width="1"/>
       ${arc(86, 172, 44, 0.86, GOLD)}${arc(214, 172, 44, 0.62, ORG)}
       <text x="86" y="196" fill="${FG}" font-size="11" font-weight="800" text-anchor="middle">방향</text>
-      <text x="214" y="196" fill="${FG}" font-size="11" font-weight="800" text-anchor="middle">흔들림</text>
-      ${tile(20, 220, 'Brief', '오늘의 논설')}${tile(155, 220, 'Model Book', '10만 달러 모델')}
-      ${tile(20, 272, 'My Book', '내 장부 · 잠금')}${tile(155, 272, 'Lens', '종목 렌즈')}
+      <text x="214" y="196" fill="${FG}" font-size="11" font-weight="800" text-anchor="middle">위험</text>
+      ${tile(20, 220, 'Brief', '오늘의 총평')}${tile(155, 220, 'Lens', '종목 렌즈')}
+      ${tile(20, 272, 'Alpha', '시장을 이겨라')}${tile(155, 272, 'Keel', '낙폭은 작게')}
       <rect x="14" y="350" width="272" height="34" rx="17" fill="#132b4d"/>
       <text x="150" y="371.5" fill="${MU}" font-size="10.5" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
     </svg>`;
