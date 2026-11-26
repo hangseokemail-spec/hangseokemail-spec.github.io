@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "NVDA",
+   "n": "Nvidia",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 68,
+   "headline": "값은 싸지만 아직 사지 않아요. 12/4 분기보고서를 확인한 뒤 140·128달러에서 작게 나눠 사요",
+   "price": 149.3,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "AMZN",
+   "n": "Amazon",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "회사는 좋아지지만 지금 244달러는 자리가 나빠요. 223.66달러부터 조금씩 나눠 사요",
+   "price": 244.43,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "TSM",
+   "n": "Taiwan Semiconductor Manufacturing Company Ltd.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 최고지만 지금 값은 어중간해요. 318달러와 290달러에서 나눠 사요",
+   "price": 342.34,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "META",
+   "n": "Meta Platforms",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "좋은 회사지만 지금 609.89달러는 살 자리가 아니에요. 555.86·530.01달러에서 나눠 사요",
+   "price": 609.89,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "CRWD",
+   "n": "CrowdStrike",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 209달러는 아직 어중간해요. 196·179달러에 합쳐 28%만 나눠 사요",
+   "price": 209.3,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "IBM",
    "n": "IBM",
    "date": "2026-11-27",
@@ -562,17 +617,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "META",
-   "n": "Meta Platforms",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "좋은 회사지만 지금 609.89달러는 살 자리가 아니에요. 555.86·530.01달러에서 나눠 사요",
-   "price": 609.89,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SPCX",
    "n": "Space Exploration Technologies Corp.",
    "date": "2026-11-26",
@@ -580,28 +624,6 @@
    "confidence": 66,
    "headline": "빠르게 크는 회사지만 지금은 기다려요. 12/9 뒤 107·104.83달러에서 조금씩 나눠 사요",
    "price": 127.44,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "TSM",
-   "n": "Taiwan Semiconductor Manufacturing Company Ltd.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 최고지만 지금 값은 어중간해요. 318달러와 290달러에서 나눠 사요",
-   "price": 342.34,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "AMZN",
-   "n": "Amazon",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "회사는 좋아지지만 지금 244달러는 자리가 나빠요. 223.66달러부터 조금씩 나눠 사요",
-   "price": 244.43,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -628,17 +650,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "NVDA",
-   "n": "Nvidia",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 68,
-   "headline": "값은 싸지만 아직 사지 않아요. 12/4 분기보고서를 확인한 뒤 140·128달러에서 작게 나눠 사요",
-   "price": 149.3,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "AAPL",
    "n": "Apple Inc.",
    "date": "2026-11-26",
@@ -648,18 +659,7 @@
    "price": 355.58,
    "team": "하나",
    "valid_until": "2026-12-24"
-  },
-  {
-   "t": "CRWD",
-   "n": "CrowdStrike",
-   "date": "2026-11-25",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 지금 210달러는 어중간해요. 196·179달러에 나눠 사요",
-   "price": 210.86,
-   "team": "넷",
-   "valid_until": "2026-12-23"
   }
  ],
- "updated": "2026-11-27 07:41 KST"
+ "updated": "2026-11-26 07:31 KST"
 }
