@@ -96,9 +96,18 @@ def num(x):
 
 
 # ───────────────────────── 미국 거래일 ─────────────────────────
+def us_calendar():
+    """미국 휴장일·반일장 — Seoks 통합 휴장일 표 core/calendar.json 하나만 쓴다(core/PLAN.md 3절, W-K-2).
+    저장소에 있으면 그 파일, 없으면 공개 주소 /core/calendar.json."""
+    try:
+        c = json.load(open(os.path.join(ROOT, "..", "core", "calendar.json")))
+    except Exception:
+        c = web("/core/calendar.json") or {}
+    return c.get("us") or {}
+
+
 def holidays():
-    pj = web("/projects.json") or {}
-    return set(pj.get("usMarketClosed") or [])
+    return set((us_calendar().get("closed") or {}).keys())
 
 
 def is_trading(d, H):
@@ -120,13 +129,11 @@ def prev_trading_day(d, H):
 
 
 def early_closes(year):
-    """반일장(추정): 추수감사절 다음 날, 12/24·7/3(평일일 때)."""
-    nov1 = dt.date(year, 11, 1)
-    thanks = nov1 + dt.timedelta(days=(3 - nov1.weekday()) % 7 + 21)
-    out = [thanks + dt.timedelta(days=1)]
-    for m, d in ((12, 24), (7, 3)):
-        x = dt.date(year, m, d)
-        if x.weekday() < 5: out.append(x)
+    """반일장 — core/calendar.json us.half_days에서 그해 것만."""
+    out = []
+    for s in us_calendar().get("half_days") or []:
+        x = iso(s)
+        if x and x.year == year: out.append(x)
     return sorted(out)
 
 

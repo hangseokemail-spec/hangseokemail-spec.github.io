@@ -9,7 +9,7 @@
 | 현황판 | 0 | — | — | — |
 | ETF 트래커 | 0 | — | — | — |
 | TOP100 | 0 | — | — | — |
-| Picker | 0 | W-K-0 완료 11/26 — chart/CLAUDE.md·드라이브 인수인계서 맨 위에 통합 계획 한 줄 | W-K-2 휴장일 core/calendar.json으로 | — |
+| Picker | 0 | W-K-2 완료 11/26 — 휴장일·반일장을 core/calendar.json에서(live_loop.py·sayo.py, 자체 추정·projects.json 의존 없앰). W-K-0 완료 11/26 | W-K-1 준비(예약 지시문 → SAYO·WEEKLY·MONTHLY.md) | — |
 | Stock | 0 | — | — | — |
 | 13F | 0 | — | — | — |
 

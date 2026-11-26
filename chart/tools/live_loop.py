@@ -4,7 +4,7 @@
   - 장 열리기 전이면 기다렸다가(최대 3시간), 장중에는 매 정각·15·30·45분 + 2분에 live.py → 바뀌었으면 커밋·푸시
   - 장 마감 + 20분에 마지막 가격을 쓰고 **매일 갱신(chart-daily)을 바로 켠다** — 늦은 예약을 기다리지 않게
   - GitHub 작업 한도(6시간) 전에 5시간 40분이 되면 자기 다음 실행을 켜고 끝낸다(workflow_dispatch는 늦지 않음)
-  - 휴장일(projects.json usMarketClosed)·주말이면 바로 끝. 반일장(추수감사절 다음 날·12/24·7/3)은 13:00 마감
+  - 휴장일·주말이면 바로 끝, 반일장은 13:00 마감 — 둘 다 core/calendar.json(Seoks 통합 휴장일 표)에서 읽는다
 사용(Actions): python chart/tools/live_loop.py   (GH_TOKEN 필요 — 다음 실행 켜기)
 """
 import os, sys, time, json, subprocess, datetime as dt
@@ -17,17 +17,20 @@ MAX_RUN = 5 * 3600 + 40 * 60
 MAX_WAIT_OPEN = 3 * 3600
 
 
-def holidays():
+def _cal():
+    """미국 휴장일·반일장 — Seoks 통합 휴장일 표 core/calendar.json 하나만 쓴다(core/PLAN.md 3절, W-K-2)."""
     try:
-        return set(json.load(open(os.path.join(REPO, "projects.json"))).get("usMarketClosed") or [])
+        return json.load(open(os.path.join(REPO, "core", "calendar.json"))).get("us") or {}
     except Exception:
-        return set()
+        return {}
+
+
+def holidays():
+    return set((_cal().get("closed") or {}).keys())
 
 
 def early_close(d):
-    nov1 = dt.date(d.year, 11, 1)
-    thanks = nov1 + dt.timedelta(days=(3 - nov1.weekday()) % 7 + 21)
-    return d in (thanks + dt.timedelta(days=1), dt.date(d.year, 12, 24), dt.date(d.year, 7, 3))
+    return d.isoformat() in set(_cal().get("half_days") or [])
 
 
 def session(d):
