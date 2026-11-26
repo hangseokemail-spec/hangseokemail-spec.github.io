@@ -55,6 +55,25 @@ background:rgba(255,255,255,.07);color:#eaf5f6;display:grid;gap:2px;text-align:c
 .ab b{font-size:13px;font-weight:600}.ab i{font-style:normal;font-size:11px;opacity:.72}
 .cmenu{margin-top:9px;width:100%;padding:11px;border:1px dashed rgba(255,255,255,.28);
 border-radius:12px;background:none;color:#cfe6ea;font-size:14px}
+/* 화면이 짧은 휴대폰: 시작 버튼과 영역 버튼이 첫 화면에 들어오게 줄인다 */
+@media (max-height:780px) and (max-width:899px){
+ #cover{padding-top:14px;padding-bottom:16px}
+ .art{max-height:17svh;margin-bottom:6px}
+ h1{font-size:clamp(25px,6vw,34px)}
+ .sub{margin-bottom:10px;font-size:14px}
+ .tips{gap:5px}
+ .tips li{padding:7px 11px;font-size:13.5px;line-height:1.45}
+ .start{margin:10px 0 8px;padding:14px;font-size:17px}
+ .ab{padding:8px 5px}
+ .cmenu{margin-top:7px;padding:9px}
+}
+@media (max-height:660px) and (max-width:899px){
+ .art{display:none}
+ .kick{margin-bottom:5px}
+ h1{font-size:clamp(23px,5.6vw,30px);margin-bottom:5px}
+ .tips li{padding:6px 10px;font-size:13px;line-height:1.4}
+ .tips b{font-size:12px}
+}
 
 /* 덱 */
 #deck{display:none}#deck.on{display:block}
@@ -140,8 +159,8 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
  <div class="cw">
   <div class="cL">
    <p class="kick">지원 대학 면접 · 서류 기반 개인 면접</p>
-   <h1>네 노트에서<br><em>질문 30개</em>를 뽑았어</h1>
-   <p class="sub">한 번에 하나씩. 소리 내어 답하고, 시간을 재 보자.</p>
+   <h1>30개의 질문.<br>30번의 고비.<br><em>그리고 합격.</em></h1>
+   <p class="sub">고비는 여기서 다 넘고 가자. 한 번에 하나씩.</p>
    <ul class="tips">
     <li><b>1</b>답은 외우지 말고 뼈대만 기억해. 말은 그 자리에서 만들면 돼.</li>
     <li><b>2</b>숫자를 물으면 먼저 바로잡고, 왜 그랬는지 설명하면 충분해.</li>
