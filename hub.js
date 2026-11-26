@@ -766,6 +766,26 @@
     </svg>`;
   };
 
+  const bridgeSVG = (c) => {
+    const NAVY = '#0b1f3a', GOLD = '#c8962f', ORG = '#d9822b', FG = '#f5f5f7', MU = '#9aa6b8';
+    const arc = (cx, cy, r, f, col) => { const a = Math.PI * (1 - f), x = cx + r * Math.cos(a), y = cy - r * Math.sin(a); return `<path d="M${cx - r} ${cy}a${r} ${r} 0 0 1 ${2 * r} 0" fill="none" stroke="#24395a" stroke-width="9" stroke-linecap="round"/><path d="M${cx - r} ${cy}A${r} ${r} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${(cx + (r - 6) * Math.cos(a)).toFixed(1)}" y2="${(cy - (r - 6) * Math.sin(a)).toFixed(1)}" stroke="${FG}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="${FG}"/>`; };
+    const tile = (x, y, t, k) => `<rect x="${x}" y="${y}" width="125" height="44" rx="10" fill="#132b4d"/><text x="${x + 12}" y="${y + 20}" fill="${FG}" font-size="12.5" font-weight="800">${t}</text><text x="${x + 12}" y="${y + 35}" fill="${MU}" font-size="9.5">${k}</text>`;
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || "Seok's Bridge")} 표지">
+      <rect width="300" height="400" fill="${NAVY}"/>
+      <text x="22" y="36" fill="${GOLD}" font-size="10.5" font-weight="800" letter-spacing="1.6">${esc(c.kicker || 'INTEGRATED DESK')}</text>
+      <text x="21" y="70" fill="${FG}" font-size="28" font-weight="900" letter-spacing="-1">Seok’s <tspan font-family="Playfair Display,Georgia,serif" font-style="italic" font-weight="600" fill="${GOLD}">Bridge</tspan></text>
+      <text x="22" y="92" fill="${MU}" font-size="12">${esc(c.sub || '')}</text>
+      <line x1="22" y1="106" x2="278" y2="106" stroke="#24395a" stroke-width="1"/>
+      ${arc(86, 172, 44, 0.86, GOLD)}${arc(214, 172, 44, 0.62, ORG)}
+      <text x="86" y="196" fill="${FG}" font-size="11" font-weight="800" text-anchor="middle">방향</text>
+      <text x="214" y="196" fill="${FG}" font-size="11" font-weight="800" text-anchor="middle">흔들림</text>
+      ${tile(20, 220, 'Brief', '오늘의 논설')}${tile(155, 220, 'Model Book', '10만 달러 모델')}
+      ${tile(20, 272, 'My Book', '내 장부 · 잠금')}${tile(155, 272, 'Lens', '종목 렌즈')}
+      <rect x="14" y="350" width="272" height="34" rx="17" fill="#132b4d"/>
+      <text x="150" y="371.5" fill="${MU}" font-size="10.5" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   const coverShowsTitle = (p) => ['overlay', 'paper', 'type', 'tower', 'guru', 'stock', 'chart', 'gyeol', 'modum'].includes(p.cover && p.cover.style);
 
   function buildCover(p, it) {
@@ -814,6 +834,9 @@
     } else if (st === 'etf') {
       el.className = 'cv cv-wind';
       el.innerHTML = etfSVG(c);
+    } else if (st === 'bridge') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = bridgeSVG(c);
     } else if (st === 'aimanual') {
       el.className = 'cv cv-wind';
       el.innerHTML = aimanualSVG(c);

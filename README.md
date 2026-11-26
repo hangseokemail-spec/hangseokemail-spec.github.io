@@ -112,6 +112,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 
 | id | 읽는 곳 | 표지 |
 |---|---|---|
+| bridge | static(읽는 자료 없음, 카드 문구는 projects.json) | `bridgeSVG` 그림(계기판 두 개·탭 네 개) |
 | news | `news/data/index.json`, 카드 제목은 호별 JSON의 `column.title` | `data/covers/{날짜}.jpg` |
 | seoks | `seoks/data/wind.json`·`latest.json` | 계기판 SVG |
 | etf | 읽지 않음(비밀번호 잠금, static, `cad`) | `etf` 모양만 |

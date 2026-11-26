@@ -8,8 +8,9 @@
     {
       "id": "market",
       "name": "시장·투자",
-      "note": "매일 아침 신문과 풍향계, 운용역들의 미국 뷰를 읽는 ETF 트래커, 토요일 아침 주간지, 분기마다 구루들의 13F.",
+      "note": "일곱 앱을 한 화면에 묶은 통합 상황실, 매일 아침 신문과 풍향계, 운용역들의 미국 뷰를 읽는 ETF 트래커, 토요일 아침 주간지, 분기마다 구루들의 13F.",
       "order": [
+        "bridge",
         "news",
         "seoks",
         "etf",
@@ -103,6 +104,30 @@
     "2027-12-24"
   ],
   "projects": [
+    {
+      "id": "bridge",
+      "name": "Seok's Bridge",
+      "kind": "통합 상황실",
+      "desc": "석스 투자 앱 일곱 개의 결과를 한 화면에 묶는 통합 상황실. 오늘의 논설(Brief), 10만 달러 모델(Model Book), 비밀번호로 여는 내 장부(My Book), 종목 렌즈(Lens)",
+      "group": "always",
+      "tab": "market",
+      "url": "/desk/",
+      "accent": "#c8962f",
+      "cad": "매일 아침 갱신",
+      "source": {
+        "type": "static",
+        "label": "통합 상황실",
+        "title": "모든 계기판을 한 화면에",
+        "summary": "일곱 앱의 결론을 아침 한 장에 묶어 방향과 흔들림을 바늘 두 개로 보여 주고, 10만 달러 모델과 내 장부의 위험을 같은 잣대로 잰다."
+      },
+      "statusText": "매일 아침 07:10",
+      "cover": {
+        "style": "bridge",
+        "kicker": "INTEGRATED DESK",
+        "sub": "일곱 앱의 시선을 한 화면에",
+        "foot": "논설 · 모델 · 내 장부 · 종목 렌즈"
+      }
+    },
     {
       "id": "news",
       "name": "Seok's Paper",
