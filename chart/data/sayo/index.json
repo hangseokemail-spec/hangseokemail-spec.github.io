@@ -1,6 +1,116 @@
 {
  "list": [
   {
+   "t": "PM",
+   "n": "Philip Morris International",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 자리가 나빠요. 174달러·168달러대에서 나눠 사요",
+   "price": 184.32,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "HSBC",
+   "n": "HSBC Holdings plc.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "싸고 돈 잘 버는 은행이지만 하락 추세예요. 79.9·75.6달러에서 조금씩만 사요",
+   "price": 81.81,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "PANW",
+   "n": "Palo Alto Networks",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "좋은 회사지만 지금 값은 어중간해요. 335·311달러에서 조금씩 나눠 사요",
+   "price": 356.14,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "NVS",
+   "n": "Novartis AG",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 괜찮지만 지금 값은 먹을 게 없어요. 약가 공개 뒤 151·148달러에서 조금만 나눠 사요",
+   "price": 155.29,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "UNH",
+   "n": "UnitedHealth Group",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "값은 싸졌지만 저항 바로 밑이에요. 314달러·288달러에서 조금씩 나눠 사요",
+   "price": 346.19,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "INTC",
+   "n": "Intel",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "지금은 사지 마요. 46.52달러에서 종가가 버티면 준비한 돈의 15%만 사요",
+   "price": 54.47,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "ORCL",
+   "n": "Oracle Corporation",
+   "date": "2026-11-26",
+   "verdict": "마요",
+   "confidence": 64,
+   "headline": "지금은 사지 마요. 값은 싸지만 받쳐 줄 바닥이 없어요. 12/14 실적 뒤 111.64 위에서 다시 봐요",
+   "price": 103.88,
+   "team": "넷",
+   "valid_until": "2026-12-11"
+  },
+  {
+   "t": "GE",
+   "n": "GE Aerospace",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 저항 바로 밑이고 비싸요. 296달러·281달러에서 나눠 사요",
+   "price": 316.98,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "BAC",
+   "n": "Bank of America",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 아직 내리는 중이에요. 45.65달러에서 버티면 조금만 사요",
+   "price": 48.54,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MRK",
+   "n": "Merck & Co.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 140달러는 어중간해요. 134·130달러에서 조금씩 나눠 사요",
+   "price": 140.29,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "HD",
    "n": "Home Depot (The)",
    "date": "2026-11-26",
@@ -342,5 +452,5 @@
    "valid_until": "2026-12-23"
   }
  ],
- "updated": "2026-11-26 11:42 KST"
+ "updated": "2026-11-26 12:54 KST"
 }
