@@ -37,7 +37,7 @@ if not e:
     print('논설 초안이 없음'); sys.exit(1)
 
 # ---- 틀
-for k in ('headline', 'stance', 'exposure', 'lede', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
+for k in ('headline', 'stance', 'exposure', 'lede', 'card_summary', 'models_diff', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
     if not e.get(k):
         err.append(f'빈 칸: {k}')
 if e.get('stance') not in ('공격', '확대', '중립', '축소', '방어'):
@@ -46,6 +46,12 @@ if len(e.get('headline', '')) > 70:
     err.append(f"판단 한 줄이 너무 김({len(e['headline'])}자, 70자 안)")
 if len(e.get('lede', '')) > 300:
     err.append(f"서두가 너무 김({len(e['lede'])}자, 300자 안)")
+cs = e.get('card_summary', '')
+if cs and (len(cs) > 130 or cs.endswith('…') or cs.endswith('...') or not cs.endswith(('.', '?', '다', '요'))):
+    err.append(f'가판대 한 줄 요약 규칙(130자 안, 완결된 한 문장, 말줄임표 금지): {cs}')
+for k in ('m1', 'm2', 'same'):
+    if not (e.get('models_diff') or {}).get(k):
+        err.append(f'두 모델 차이 칸 빔: models_diff.{k}')
 if len(e.get('changes', [])) != 3:
     err.append('바뀐 것은 셋이어야 함')
 if len(e.get('falsifiers', [])) != 3:
@@ -156,7 +162,7 @@ zn = [z['name'] for z in zones if wind['w'][-1] >= z['from']][-1]
 e['needles'] = {
     'direction': {'pct': wind['pct3y'][-1], 'label': f"점수 {wind['w'][-1]} {zn}",
                   'note': f"1주 전 {wind['pct3y'][-6]}백분위. 80 이상이면 공포가 지나간 뒤 구간."},
-    'risk': {'value': mt['top_score'], 'label': mt['top_band'],
+    'risk': {'value': mt['top_score'], 'label': mt['top_band'], 'items': mt.get('top_items'),
              'note': f"바닥 점수 {mt['bottom_score']}({mt['bottom_band']}), 권고 노출 {mt['exposure']}%."}}
 e['edition'], e['asof'] = ED, od.get('asof', e.get('asof'))
 e['tickers'] = sorted({o['t'] for o in od.get('orders', []) if o.get('t')} | {t for m in cards.values() if isinstance(m, dict) for t in m})
@@ -167,6 +173,14 @@ if WRITE:
     idx['list'] = sorted(set(idx['list']) | {ED})
     idx['latest'] = idx['list'][-1]
     json.dump(idx, open(os.path.join(ROOT, 'core/bridge/editions/index.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('통과 · 판을 썼음')
+    # 가판대 카드(hub 어댑터)와 요약 한 줄
+    hub = {'key': ED, 'date': ED, 'label': f"{int(ED[5:7])}/{int(ED[8:10])} 총평", 'title': e['headline'], 'summary': e['card_summary'],
+           'link': '/desk/', 'publishedAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(timespec='seconds')}
+    json.dump(hub, open(os.path.join(ROOT, 'core/bridge/hub.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    sp = os.path.join(ROOT, 'summaries.json')
+    sm = json.load(open(sp, encoding='utf-8'))
+    sm.setdefault('bridge', {})[ED] = e['card_summary']
+    open(sp, 'w', encoding='utf-8').write(json.dumps(sm, ensure_ascii=False, indent=2) + '\n')
+    print('통과 · 판을 썼음(가판대 카드·요약 포함)')
 else:
     print('통과')

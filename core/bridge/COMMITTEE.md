@@ -54,6 +54,8 @@
 ```json
 {"edition":"2026-11-26","asof":"2026-11-25","mode":"협의|의장 판정","published":"2026-11-26T21:30+09:00",
  "headline":"오늘의 판단 한 줄","stance":"축소","exposure":{"m1":60,"m2":35},
+ "card_summary":"가판대 카드에 실릴 한 문장(130자 안, 한다체, 그날 판단과 모델의 행동을 담고 결론으로 맺음, 말줄임표·소개 문장 금지)",
+ "models_diff":{"m1":"Alpha가 무엇을 하는 모델이고 오늘 무엇에 싣는지 초보도 알게 두 문장","m2":"Keel도 같게","same":"오늘 두 모델이 같은 점 한 문장"},
  "lede":"서두 2~3문장",
  "changes":[{"title":"","fact":"","meaning":"","impact":"","links":[{"label":"Paper 핫이슈 h2","url":"…"}]}],
  "voices":{"agree":[{"what":"","apps":["Paper","Picker"]}],"split":[{"what":"","sides":[{"app":"풍향계","says":""},{"app":"Picker","says":""}]}]},
@@ -64,6 +66,7 @@
    "chair":{"called":true,"reason":"","ruling":""}},
  "scored":"어제 조건 채점 한 줄(첫 판은 빈칸)"}
 ```
+**초보도 알게 쓴다(선생님 지시 2026-11-26).** 전문어는 쉬운 말로 풀어 쓰거나 화면의 낱말 풀이(desk GLOSS)에 있는 말만 쓴다. 새 전문어를 꼭 써야 하면 지휘 본부가 GLOSS에 풀이를 더한다.
 분량: headline 60자 안, lede 250자 안, changes 셋(각 fact·meaning·impact 합 300자 안), falsifiers 셋. 본문 전체 1,200~2,000자. 휴대폰 세 번 넘김, A4 한 장.
 
 ## 5. 주문 파일 `core/bridge/orders/<판>.json` (엔진이 읽는다)
@@ -85,7 +88,7 @@
 - 레버리지·인버스 ETF 금지, 미국 상장 종목만.
 
 ## 6. 근거 카드 `core/model/cards.json`
-모델·종목마다: `basket`(테마), `why`(3~5줄, 줄마다 links), `wrong_if`(반증), `stop`(손절 종가), `review`(다시 볼 날), `playbook`([{"if":"","then":""}] — 조건 주문과 같은 내용을 말로), `opened`(처음 산 판). 판 날 바뀐 카드만 고치고, 판 종목은 `closed`에 옮겨 판 이유를 남긴다.
+모델·종목마다: `name`(한글 회사·상품 이름, 예 '일라이 릴리', 'S&P 500 ETF'), `basket`(테마), `why`(3~5줄, 줄마다 links), `wrong_if`(반증), `stop`(손절 종가), `review`(다시 볼 날), `playbook`([{"if":"","then":""}] — 조건 주문과 같은 내용을 말로), `opened`(처음 산 판). 판 날 바뀐 카드만 고치고, 판 종목은 `closed`에 옮겨 판 이유를 남긴다.
 
 ## 7. 토큰
 평일 약 60~80만(계정 A). 의장 판정일 +15~25만. 예약 시작 06:43, 자료가 오면 바로.

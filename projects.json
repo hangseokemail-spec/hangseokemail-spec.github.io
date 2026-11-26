@@ -109,16 +109,15 @@
       "name": "Seok's Bridge",
       "kind": "아침 총평",
       "desc": "석스 투자 앱 전부를 읽고 Opus 분석가 셋이 협의해 쓰는 아침 총평(Brief), 10만 달러 모델 둘(Alpha 시장을 이겨라 · Keel 낙폭은 작게)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
-      "group": "always",
+      "group": "daily",
       "tab": "market",
       "url": "/desk/",
       "accent": "#c8962f",
-      "cad": "Paper 나오는 날 아침 8시쯤",
       "source": {
-        "type": "static",
+        "type": "hub",
+        "feed": "/core/bridge/hub.json",
         "label": "아침 총평",
-        "title": "모든 앱을 읽고 하루를 한 장으로",
-        "summary": "일곱 앱의 결론을 Opus 셋이 협의해 하루의 판단 한 장으로 쓰고, 그 판단대로 두 모델 포트를 실제로 사고팔아 지수와 겨룬다."
+        "summary": "일곱 앱의 결론을 Opus 셋이 협의해 하루의 판단 한 장으로 쓰고, 그 판단대로 두 모델 포트를 사고팔아 지수와 겨룬다."
       },
       "statusText": "Paper 나오는 날 아침 8시쯤",
       "cover": {
@@ -126,7 +125,20 @@
         "kicker": "MORNING BRIEF",
         "sub": "모든 앱을 읽고 하루를 한 장으로",
         "foot": "총평 · 모델 둘 · 종목 렌즈"
-      }
+      },
+      "schedule": {
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": "08:10",
+        "usMarket": true
+      },
+      "read": "https://hangseokemail-spec.github.io/core/bridge/editions/{date}.json 의 card_summary(발행 때 publish.py가 summaries.json에 직접 넣음 — 요약 예약은 건너뜀)",
+      "summaryTone": "한다체"
     },
     {
       "id": "news",

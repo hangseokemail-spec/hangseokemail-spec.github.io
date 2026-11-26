@@ -1,12 +1,14 @@
 # 석스 가판대 — 이 저장소에서 가판대를 고치는 Claude에게
 
 https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 한 화면에 모아 보는 페이지다.
-처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「석스 가판대」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
+처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
+
+**관리 주체(2026-11-26 선생님 결정)**: 가판대는 이제 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App(통합 전략팀)」)가 직접 관리한다. 옛 프로젝트 「석스 가판대」에서는 더 작업하지 않는다. 예약 「가판대 요약 쓰기」는 그대로 돌고 지휘 본부 소관이다.
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
 - 가판대 파일: `index.html` `hub.js` `home.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
 - 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
-- `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md)와 `.github/workflows/core-fresh.yml`, 앞으로 생길 `desk/`는 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App」) 소유다. 가판대 작업은 고치지 않는다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
+- `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md·Bridge 협의체와 모델 엔진)·`desk/`(Seok's Bridge)와 `.github/workflows/core-*.yml`·`bridge-model.yml`도 같은 지휘 본부 소유다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
 
 ## 1. 꼭 지킬 것
@@ -36,7 +38,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 3. 지금 실린 것 (2026-11-26)
 | 탭 | id | 이름 | 주소 | 주기(projects.json `schedule`) | 누가 발행 |
 |---|---|---|---|---|---|
-| 시장·투자 | bridge | Seok's Bridge | /desk/ | Paper 나오는 날 아침 8시쯤(`cad`, static 카드) — 아침 총평·모델 둘(Alpha·Keel)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
+| 시장·투자 | bridge | Seok's Bridge | /desk/ | 화~토 08:10 목표, `usMarket`(`hub` 어댑터 `core/bridge/hub.json`, 요약은 발행 때 publish.py가 직접 넣음) — 아침 총평·모델 둘(Alpha·Keel)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
 | 시장·투자 | news | Seok's Paper | /news/ | 화~토 06:20, 미국 휴장 다음 날 쉼(`usMarket`) | news-data 아침 신문 작업 |
 | 시장·투자 | seoks | 증시 풍향계 | /seoks/?tab=wind | 화~토 06:20, `usMarket` | seoks 저장소 |
 | 시장·투자 | seokonomy | SEOKONOMY | /news/seokonomy/ | 토 08:00 | 주간지 채팅(news-data `WEEKLY.md`) — 발행 뒤 summaries.json에 요약을 직접 넣음 |
@@ -74,8 +76,8 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
   3. 첫 호 요약을 직접 읽고 써서 `summaries.json`에 넣는다.
   4. 그 사이트 index.html 끝에 단추 한 줄(아래). 그 사이트가 다른 저장소·다른 작업 것이면 한 줄만 넣고 그 작업 지침에 "지우지 말 것"을 적어 둔다.
   5. `tools/check.py <탭>` → 전체 한 번 → 커밋·푸시 → 실제 주소 확인 → 이 지침 3절 표·README '읽는 곳' 표에 한 줄씩, 인수인계서 결정 이력에 한 줄. 이 순서는 스킬 「가판대 등록」(seoks-hub-register)에도 있다.
-- **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock·chart(머리에 '‹ 가판대' 링크가 있음). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것"). 액티브 ETF 트래커는 etf-tracker 저장소 `docs/index.html` 끝(그 CLAUDE.md 파일 표에 "지우지 말 것"). 잠긴 앱은 데이터를 읽지 않고 카드·표지에 내용(종목·운용사 이름)을 쓰지 않는다.
-- **요약**: 예약 「가판대 요약 쓰기 (매일 07:53·19:53·22:53)」(trig_01XA8qd26LEev9cTaikgUWeL)가 `tools/latest.py`에서 요약 없는 새 호만 읽고 써 넣는다(summaries.json만 고침). `stack` 프로그램은 카드에 보이는 호마다 한 줄씩 나오니 지난 호의 빠진 요약도 채운다. 개정판으로 날짜가 바뀌면 호 키가 바뀌어 새 요약이 필요하다(질문 1번 2026-11-19→11-20). SEOKONOMY는 주간지 채팅이 직접 넣는다(이미 있으면 서로 건너뜀).
+- **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock·chart(머리에 '‹ 가판대' 링크가 있음). Seok's Bridge(`desk/`)는 머리 링크와 떠 있는 단추를 둘 다 둔다(선생님 요청 11/26). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것"). 액티브 ETF 트래커는 etf-tracker 저장소 `docs/index.html` 끝(그 CLAUDE.md 파일 표에 "지우지 말 것"). 잠긴 앱은 데이터를 읽지 않고 카드·표지에 내용(종목·운용사 이름)을 쓰지 않는다.
+- **요약**: 예약 「가판대 요약 쓰기 (매일 07:53·19:53·22:53)」(trig_01XA8qd26LEev9cTaikgUWeL)가 `tools/latest.py`에서 요약 없는 새 호만 읽고 써 넣는다(summaries.json만 고침). `stack` 프로그램은 카드에 보이는 호마다 한 줄씩 나오니 지난 호의 빠진 요약도 채운다. 개정판으로 날짜가 바뀌면 호 키가 바뀌어 새 요약이 필요하다(질문 1번 2026-11-19→11-20). SEOKONOMY는 주간지 채팅이, Seok's Bridge는 발행 때 `core/bridge/publish.py`가 직접 넣는다(이미 있으면 서로 건너뜀).
 - **해마다 12월**: `projects.json`의 `usMarketClosed`에 다음 해 미국 휴장일을 더한다(news-data `config/us_market_holidays.json`과 같게). 지금 2026·2027년까지.
 - **구구탑에 새 층이 열리면**: 구구탑의 `cover.reached`·`cover.floors`·`source.summary`.
 - 예전 주소 `/?tab=…`은 `/seoks/`로 넘긴다(index.html 맨 앞 스크립트) — 지우지 않는다.
