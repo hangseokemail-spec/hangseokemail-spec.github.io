@@ -1,0 +1,234 @@
+{
+ "checked_at": "2026-11-26 15:12 KST",
+ "ok": false,
+ "items": [
+  {
+   "id": "paper",
+   "app": "Seok's Paper",
+   "owner": "다른 계정 · Paper 프로젝트",
+   "retry": null,
+   "expected": "2026-11-26",
+   "actual": "2026-11-26",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "seokonomy",
+   "app": "SEOKONOMY",
+   "owner": "다른 계정 · Paper 프로젝트",
+   "retry": null,
+   "expected": "2026-11-21",
+   "actual": "2026-11-21",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "wind",
+   "app": "증시 풍향계",
+   "owner": "다른 계정 · 현황판 프로젝트",
+   "retry": null,
+   "expected": "2026-11-25",
+   "actual": "2026-11-25",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "wind_series",
+   "app": "현황판 지표",
+   "owner": "다른 계정 · 현황판 프로젝트",
+   "retry": null,
+   "expected": "지표별 허용 지연 안",
+   "actual": "14개 지표",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "picker",
+   "app": "Seok's Picker 판정",
+   "owner": "이 저장소 · chart-daily 액션",
+   "retry": "chart-daily.yml",
+   "expected": "2026-11-25",
+   "actual": "2026-11-25",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "picker_live",
+   "app": "Picker 장중 가격",
+   "owner": "이 저장소 · chart-live 액션",
+   "retry": "chart-live.yml",
+   "actual": "11-26 07:07",
+   "expected": "장 밖(검사 안 함)",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "stock",
+   "app": "Seok's Stock 시세",
+   "owner": "이 저장소 · stock-data 액션",
+   "retry": "stock-data.yml",
+   "expected": "2026-11-25",
+   "actual": "2026-11-25",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "top100_daily",
+   "app": "TOP100 일봉",
+   "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
+   "retry": null,
+   "expected": "2026-11-25",
+   "actual": "2026-11-25",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "top100_live",
+   "app": "TOP100 장중 가격",
+   "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
+   "retry": null,
+   "actual": "11-26 12:44",
+   "expected": "장 밖(검사 안 함)",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "etf",
+   "app": "액티브 ETF 트래커",
+   "owner": "다른 계정 · ETF 프로젝트(collect.yml)",
+   "retry": null,
+   "state": "unknown",
+   "msg": "읽기 실패: HTTPError"
+  }
+ ],
+ "prices": [
+  {
+   "ticker": "NVDA",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.0,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 149.3
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 149.3
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 149.3
+    }
+   }
+  },
+  {
+   "ticker": "AAPL",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.0,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 355.58
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 355.58
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 355.58
+    }
+   }
+  },
+  {
+   "ticker": "MSFT",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.0,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 489.93
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 489.93
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 489.93
+    }
+   }
+  },
+  {
+   "ticker": "TSM",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.0,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 342.34
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 342.34
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 342.34
+    }
+   }
+  },
+  {
+   "ticker": "AVGO",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.0,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 300.86
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 300.86
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 300.86
+    }
+   }
+  },
+  {
+   "ticker": "LLY",
+   "state": "ok",
+   "newest": "2026-11-25",
+   "behind": [],
+   "spread_pct": 0.18,
+   "src": {
+    "Picker": {
+     "date": "2026-11-25",
+     "close": 1392.22
+    },
+    "Stock": {
+     "date": "2026-11-25",
+     "close": 1394.69
+    },
+    "TOP100": {
+     "date": "2026-11-25",
+     "close": 1392.22
+    }
+   }
+  }
+ ],
+ "retry": [],
+ "summary": "늦음 1 · 주의 0"
+}

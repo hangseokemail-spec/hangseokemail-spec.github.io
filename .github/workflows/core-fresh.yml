@@ -1,0 +1,84 @@
+name: core-fresh
+# Seoks 신선도 감시(core/PLAN.md, 지휘 본부 소유). 모든 앱의 공개 자료가 '지금 있어야 할 날짜'인지 확인한다.
+# - Claude 토큰을 쓰지 않는다. 늦은 자료가 이 저장소 액션이면 그 액션을 다시 돌리고, 다른 저장소면 알림 이슈만 연다.
+# - 결과: core/fresh/status.json(상태가 바뀔 때만 커밋), 늦으면 이슈 '[신선도] 늦은 자료' 열기/갱신, 다 최신이면 닫기.
+on:
+  schedule:
+    - cron: "45 21 * * 1-5"   # 화~토 06:45 KST (Paper 06:20·현황판 뒤)
+    - cron: "40 22 * * 1-5"   # 화~토 07:40 KST (Picker 07:10 뒤)
+    - cron: "40 23 * * 6"     # 토 08:40 KST (SEOKONOMY 08:00 뒤)
+    - cron: "10 4 * * 1-5"    # 월~금 13:10 KST (Stock 오전 갱신 뒤)
+    - cron: "15 15 * * 1-5"   # 월~금 00:15 KST (ETF 23:35 뒤 · 장중 가격)
+    - cron: "15 17 * * 1-5"   # 월~금 02:15 KST (장중 가격)
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  issues: write
+concurrency:
+  group: core-fresh
+  cancel-in-progress: false
+jobs:
+  fresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 신선도 확인
+        id: chk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp core/fresh/status.json /tmp/old.json 2>/dev/null || echo '{}' > /tmp/old.json
+          python3 core/fresh/check.py
+      - name: 이 저장소 액션 다시 돌리기
+        if: steps.chk.outputs.retry != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for wf in ${{ steps.chk.outputs.retry }}; do
+            echo "다시 돌림: $wf"; gh workflow run "$wf" --ref main || echo "실패: $wf"
+          done
+      - name: 상태가 바뀌었을 때만 커밋
+        run: |
+          python3 - <<'P'
+          import json
+          def sig(p):
+              try: d=json.load(open(p))
+              except Exception: return None
+              return json.dumps([(i.get('id'),i.get('state'),i.get('actual')) for i in d.get('items',[])]+[(x.get('ticker'),x.get('state')) for x in d.get('prices',[])])
+          open('/tmp/changed','w').write('1' if sig('/tmp/old.json')!=sig('core/fresh/status.json') else '0')
+          P
+          if [ "$(cat /tmp/changed)" = "1" ]; then
+            git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+            git add core/fresh/status.json
+            git commit -m "신선도: $(python3 -c "import json;print(json.load(open('core/fresh/status.json'))['summary'])")" || exit 0
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+      - name: 알림 이슈 열기·닫기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'P' > /tmp/body.md
+          import json
+          d=json.load(open('core/fresh/status.json'))
+          print(f"점검 {d['checked_at']} — {d['summary']}\n")
+          print('| 앱 | 상태 | 있어야 할 날 | 실제 | 메모 | 담당 |\n|---|---|---|---|---|---|')
+          for i in d['items']:
+              if i['state']!='ok': print(f"| {i['app']} | {i['state']} | {i.get('expected')} | {i.get('actual')} | {i.get('msg','')} | {i['owner']} |")
+          for p in d['prices']:
+              if p['state']!='ok': print(f"| 가격 {p['ticker']} | {p['state']} | {p['newest']} | 늦은 곳 {p['behind']} | 차이 {p['spread_pct']}% | |")
+          if d['retry']: print(f"\n자동으로 다시 돌린 액션: {', '.join(d['retry'])}")
+          print('\n전체 상태: core/fresh/status.json · 계획: core/PLAN.md')
+          P
+          num=$(gh issue list --state open --search "[신선도] in:title" --json number -q '.[0].number' || true)
+          if [ "${{ steps.chk.outputs.bad }}" != "0" ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --body-file /tmp/body.md; else gh issue create --title "[신선도] 늦은 자료가 있어요" --body-file /tmp/body.md --assignee hangseokemail-spec || gh issue create --title "[신선도] 늦은 자료가 있어요" --body-file /tmp/body.md; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "모두 최신으로 돌아왔어요 ($(python3 -c "import json;print(json.load(open('core/fresh/status.json'))['checked_at'])"))"
+          fi
