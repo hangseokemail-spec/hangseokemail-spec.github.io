@@ -34,10 +34,11 @@
   "pending": true
  },
  "picker": {
-  "hash": "b8badb2f4fab",
-  "updated": "2026-11-26 20:13 KST",
+  "hash": "827af3809b76",
+  "updated": "2026-11-26 20:42 KST",
   "open": [
-   "O-picker-1"
+   "O-picker-1",
+   "O-picker-2"
   ],
   "pending": true
  },
