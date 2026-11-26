@@ -182,18 +182,20 @@
     const ks = [...Object.keys(TH.sim), ...Object.keys(TH.real)].sort();
     return [ks[0].slice(0, 7), ks[ks.length - 1].slice(0, 7)];
   }
-  function calHtml() {
-    if (!TH) return '';
-    if (!CAL.ym) { const ks = Object.keys(TH.real).sort(); const k = ks[ks.length - 1] || Object.keys(TH.sim).sort().pop(); CAL.ym = [+k.slice(0, 4), +k.slice(5, 7)]; }
+  const CAL_ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const calBtn = () => (TH ? `<button type="button" class="cal-btn${CAL.open ? ' on' : ''}" data-cal="toggle" aria-expanded="${CAL.open}">${CAL_ICON}<span>${CAL.day ? esc(CAL.day.slice(5).replace('-', '/')) : '날짜 선택'}</span><i>${CAL.open ? '▴' : '▾'}</i></button>` : '');
+  function calHtml() {   // 머리의 '날짜 선택'을 누르면 머리 바로 아래 펼침: 성적 요약 → 달력(날을 누르면 그날 화면)
+    if (!TH || !CAL.open) return '';
+    if (!CAL.ym) { const ks = Object.keys(TH.real).sort(); const k = CAL.day || ks[ks.length - 1] || Object.keys(TH.sim).sort().pop(); CAL.ym = [+k.slice(0, 4), +k.slice(5, 7)]; }
     const [lo, hi] = calRange(), cur = `${CAL.ym[0]}-${String(CAL.ym[1]).padStart(2, '0')}`;
-    return `<div class="t10-cal${CAL.open ? ' open' : ''}">
-      <button type="button" class="cal-toggle" data-cal="toggle">${CAL.open ? '▾' : '▸'} 지난 날 보기 — 달력에서 날을 누르면 그날 고른 종목과 그 뒤 결과<span class="cal-peek">${TH.summary && TH.summary.sim && TH.summary.sim.hit20 != null ? `모의 3년 적중 ${num(TH.summary.sim.hit20, 0)}%` : ''}</span></button>
-      ${CAL.open ? `${trustHtml()}
+    return `<div class="t10-cal">
+        <div class="cal-top"><b>지난 날 보기</b><span class="hint">날을 누르면 그날 고른 종목과 그 뒤 결과가 나와요</span><button type="button" class="cal-x" data-cal="toggle" aria-label="닫기">×</button></div>
+        ${trustHtml()}
         <div class="cal-nav"><button type="button" data-cal="prev" ${cur <= lo ? 'disabled' : ''}>‹</button><b>${CAL.ym[0]}년 ${CAL.ym[1]}월</b><button type="button" data-cal="next" ${cur >= hi ? 'disabled' : ''}>›</button>
           <button type="button" class="cal-today" data-cal="last">최근으로</button></div>
         <div class="cal-grid">${WK.map((w) => `<i class="cw">${w}</i>`).join('')}${calGrid()}</div>
-        <p class="cal-leg"><span class="lg real">실제 기록(매일)</span><span class="lg sim">모의 기록(매주)</span><span class="lg pos">시장보다 잘 감</span><span class="lg neg">시장보다 못 감</span> · 숫자 = 고른 개수와 평균 시장 대비(실제는 20거래일 전이면 지금까지)</p>` : ''}
-    </div>`;
+        <p class="cal-leg"><span class="lg real">실제 기록(매일)</span><span class="lg sim">모의 기록(매주)</span><span class="lg pos">시장보다 잘 감</span><span class="lg neg">시장보다 못 감</span> · 숫자 = 고른 개수와 평균 시장 대비(실제는 20거래일 전이면 지금까지)</p>
+      </div>`;
   }
   async function renderT10Day(box, k) {
     const R = TH.real[k], kind = R ? 'real' : 'sim';
@@ -231,14 +233,13 @@
     const good = xs.filter((v) => v > 0).length;
     const verdict = !n ? '이날은 고른 종목이 없었어요.' : !xs.length ? '아직 결과가 나올 만큼 날이 지나지 않았어요.'
       : `${xs.length}개 중 <b>${good}개</b>가 시장보다 잘 갔어요(평균 <b class="${tone(avg(xs))}">${pc(avg(xs))}</b>${kind === 'sim' ? ', 20거래일 뒤' : (picks.some((p) => p.x20 != null) ? ', 20거래일 뒤' : ', 지금까지')}).`;
-    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>${kind === 'sim' ? '모의 기록' : '지난 기록'}</small></h2><button type="button" class="day-back" data-cal="back">오늘로 돌아가기</button></div>
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>${kind === 'sim' ? '모의 기록' : '지난 기록'}</small></h2><div class="ch-r">${calBtn()}<button type="button" class="day-back" data-cal="back">오늘로 돌아가기</button></div></div>${calHtml()}
       <div class="day-ban ${kind}"><b>${k}(${wd})</b> 화면이에요 · ${kind === 'sim' ? '같은 규칙을 그때 자료로 다시 돌린 모의 기록(매주)' : '그날 아침 실제로 보였던 목록'}${mk ? ` · ${mk}` : ''}</div>
       <div class="t10-hero t${tier}">
         <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
         <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n).replace('오늘은', '이날은'))}</p><p class="t10-sub day-verdict">${verdict}</p></div>
       </div>
-      ${n ? `<ol class="t10-list day-list">${picks.map(row).join('')}</ol>` : ''}
-      ${calHtml()}`;
+      ${n ? `<ol class="t10-list day-list">${picks.map(row).join('')}</ol>` : ''}`;
     box.hidden = false;
   }
   let IXM = {};   // 티커 → index.json 행(SEPA 결론 sv·스테이지 st·템플릿 tt·RS rs)
@@ -262,7 +263,7 @@
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
         <span class="t10-btns">${coBtn(z.t)}</span>
       </li>`;
-    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span></div>
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${calBtn()}</div></div>${calHtml()}
       <div class="t10-hero t${tier}">
         <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
         <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${esc(sub)}</p>
@@ -273,7 +274,7 @@
       <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
         <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
-      </details>${SEPA_HELP}</div>${calHtml()}`;
+      </details>${SEPA_HELP}</div>`;
     box.hidden = false;
   }
 
@@ -1118,12 +1119,12 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
-    const cd = e.target.closest('[data-day]'); if (cd) { CAL.day = cd.dataset.day; renderTop10().then(() => { const b = $('#b-top10'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
+    const cd = e.target.closest('[data-day]'); if (cd) { CAL.day = cd.dataset.day; CAL.open = false; renderTop10().then(() => { const b = $('#b-top10'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
     const cy = e.target.closest('[data-cy]'); if (cy) { CAL.ym = [+cy.dataset.cy, 1]; const [lo] = calRange(); if (`${cy.dataset.cy}-01` < lo) CAL.ym = [+lo.slice(0, 4), +lo.slice(5, 7)]; renderTop10(); return; }
     const ca = e.target.closest('[data-cal]'); if (ca) {
       const a = ca.dataset.cal;
       if (a === 'toggle') CAL.open = !CAL.open;
-      else if (a === 'back') { CAL.day = null; }
+      else if (a === 'back') { CAL.day = null; CAL.open = false; CAL.ym = null; }
       else if (a === 'last') { CAL.ym = null; }
       else { let [y, m] = CAL.ym; m += a === 'next' ? 1 : -1; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } CAL.ym = [y, m]; }
       renderTop10(); return;

@@ -526,7 +526,7 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 .ts-nums b{font-size:18px;font-weight:900;color:var(--ink)}.ts-nums b.dn{color:var(--dn)}.ts-nums b.up{color:var(--up)}.ts-nums em{font-style:normal;color:var(--mute);font-size:11px}
 .ts-fact p{margin:6px 0 0;line-height:1.5}.ts-fact i{color:var(--mute);font-style:normal}
 /* 오늘의 TOP10 기록 달력 */
-.t10-cal{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.t10-cal{margin:0 0 14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.06)}
 .cal-toggle{all:unset;cursor:pointer;font-size:13.5px;font-weight:750;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .cal-peek{font-size:12px;font-weight:700;color:var(--mid);background:var(--mid-soft);border-radius:999px;padding:2px 9px}
 .trust{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:10px 0}.trust>.hint{grid-column:1/-1;margin:0;line-height:1.55}
@@ -560,3 +560,12 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
   .day-list .t10-row{grid-template-areas:"no tk v" "no ph ph" "no px px" "no res res" "no btn btn"}
   .day-list .t10-res{grid-area:res;justify-self:start;text-align:left}
 }
+
+/* 오늘의 TOP10 머리 오른쪽 위 '날짜 선택' */
+.ch-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.cal-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap}
+.cal-btn:hover{border-color:#adb5bd}.cal-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}.cal-btn i{font-style:normal;font-size:10px;opacity:.7}
+.cal-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cal-top b{font-size:14.5px}
+.cal-x{margin-left:auto;border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--mute);padding:0 4px}
+@media(max-width:700px){.t10 .card-head{flex-wrap:wrap}.ch-r{width:100%;justify-content:space-between}}
+#b-top10{scroll-margin-top:84px}@media(max-width:700px){#b-top10{scroll-margin-top:128px}}
