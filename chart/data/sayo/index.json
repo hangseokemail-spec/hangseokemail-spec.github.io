@@ -1,6 +1,116 @@
 {
  "list": [
   {
+   "t": "HD",
+   "n": "Home Depot (The)",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 한 달 +13% 뒤라 비싸요. 345달러와 333달러에서 나눠 사요",
+   "price": 361.26,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "CSCO",
+   "n": "Cisco",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "회사는 싸졌지만 지금 94달러는 살 자리가 아니에요. 89.76·82.09달러에서 나눠 사요",
+   "price": 94.2,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "PLTR",
+   "n": "Palantir Technologies",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 최고지만 지금 값·지금 시장은 아니에요. 157달러에서 조금, 129달러에서 더 사요",
+   "price": 163.59,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "PG",
+   "n": "Procter & Gamble",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 52주 고점 바로 밑, 꽉 찬 값이에요. 167.88·164.72달러에서 나눠 사요",
+   "price": 173.23,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "CVX",
+   "n": "Chevron Corporation",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 지금 값은 어중간해요. 204달러 아래에서 조금씩 나눠 사요",
+   "price": 210.95,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "KO",
+   "n": "Coca-Cola Company (The)",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 고점 바로 아래라 비싸요. 95.4·92.5달러에서 나눠 사요",
+   "price": 97.59,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "COST",
+   "n": "Costco",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 비싸고 과열이에요. 1,046달러·996달러에서 나눠 사요",
+   "price": 1086.81,
+   "team": "넷",
+   "valid_until": "2026-12-09"
+  },
+  {
+   "t": "ABBV",
+   "n": "AbbVie",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 저항 바로 밑이고 값도 비싸요. 280달러 근처에서 나눠 사요",
+   "price": 294.48,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "ASML",
+   "n": "ASML Holding N.V.",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 사상 최고지만 아직 떨어지는 중이에요. 1,135달러에서 조금만 사요",
+   "price": 1303.08,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MA",
+   "n": "Mastercard",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 아주 좋지만 지금은 저항 바로 밑이에요. 611~603달러에서 나눠 사요",
+   "price": 659.97,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "AMD",
    "n": "Advanced Micro Devices",
    "date": "2026-11-26",
@@ -232,5 +342,5 @@
    "valid_until": "2026-12-23"
   }
  ],
- "updated": "2026-11-26 11:29 KST"
+ "updated": "2026-11-26 11:42 KST"
 }
