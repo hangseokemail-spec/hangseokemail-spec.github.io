@@ -110,6 +110,29 @@
     const ok = !(z.stop != null && px <= z.stop) && (z.now_buy || (lim != null && px <= lim));
     return { ...z, px, live: !!lv, b1, lim, ok, gap: lim != null ? (px / lim - 1) * 100 : null };
   }
+  /* 'SEPA 지수란?' 설명(오늘의 TOP10 아래, 기본은 접힘) */
+  const SEPA_HELP = `<details class="t10-how sepa-help"><summary>SEPA 지수란?</summary>
+    <p><b>한 줄로:</b> 미국의 전설적인 개인 투자자 마크 미너비니가 쓰는 '오를 준비가 된 성장주인지' 고르는 점검표예요. SEPA는 '정확한 매수 지점 분석(Specific Entry Point Analysis)'의 줄임말이에요. 종목 옆의 <span class="sepa-chip sv-buy"><i>SEPA</i>매수 후보</span> <span class="sepa-chip sv-wait"><i>SEPA</i>관심 목록</span> <span class="sepa-chip sv-no"><i>SEPA</i>탈락</span> 표시가 이 점검표의 결론이에요.</p>
+    <div class="sh-h">무엇을 보나 — 다섯 가지</div>
+    <ol class="sh-list">
+      <li><b>지금 몇 단계인가(스테이지).</b> 주가는 보통 <em>1 바닥 다지기 → 2 상승 → 3 꼭대기 다지기 → 4 하락</em>을 돌아요. 미너비니는 <b>2단계(상승)에서만</b> 사요.</li>
+      <li><b>상승 추세 조건 8가지(트렌드 템플릿).</b> ① 주가가 150일·200일 이동평균선 위 ② 150일선이 200일선 위 ③ 200일선이 한 달 전보다 올라감 ④ 50일선이 150·200일선 위 ⑤ 주가가 50일선 위 ⑥ 52주 최저가보다 30% 이상 위 ⑦ 52주 최고가에서 25% 안 ⑧ 시장 대비 강도(RS 등급) 70 이상. 많이 통과할수록 '건강하게 오르는 종목'이에요.</li>
+      <li><b>RS 등급(1~99).</b> 최근 1년 수익률을 모든 종목과 비교한 순위예요(최근 3개월에 두 배 무게). 90이면 상위 10% 안에 드는 강한 종목이에요.</li>
+      <li><b>VCP와 피벗.</b> 강한 종목은 오르다 쉬면서 흔들림 폭이 점점 줄어들어요(예: −20% → −10% → −5%). 거래량도 말라요. 이렇게 조용해진 뒤 넘어서는 가격이 <b>피벗(돌파 가격)</b>이에요.</li>
+      <li><b>사는 순간과 손절.</b> 종가가 피벗을 넘고, 그날 거래량이 50일 평균의 1.4배 이상일 때 사요. 피벗보다 5% 넘게 오른 뒤에는 쫓아 사지 않고, 산 값에서 7~8% 빠지면 바로 팔아요.</li>
+    </ol>
+    <div class="sh-h">결론은 어떻게 나오나</div>
+    <ul class="sh-list">
+      <li><span class="sepa-chip sv-buy"><i>SEPA</i>매수 후보</span> 2단계이고, 8가지를 모두 통과하고, 피벗 근처이거나 막 돌파했어요. 다만 시장 비중 제안이 30% 이하(조정장)이면 새로 사지 않도록 '관심 목록'으로 낮춰요.</li>
+      <li><span class="sepa-chip sv-wait"><i>SEPA</i>관심 목록</span> 2단계에 7가지 이상 통과했거나, 6가지 이상에 흔들림이 줄어드는 중이에요. 피벗을 넘는지 지켜볼 종목이에요.</li>
+      <li><span class="sepa-chip sv-no"><i>SEPA</i>탈락</span> 위 조건이 안 돼요. 하락 단계이거나, 아직 바닥을 다지는 중이거나, 추세가 약해요.</li>
+      <li><span class="sepa-chip sv-na"><i>SEPA</i>자료 부족</span> 상장한 지 200거래일이 안 돼서 셀 수 없어요.</li>
+    </ul>
+    <div class="sh-h">이 앱에서는 어떻게 쓰나</div>
+    <p><b>SEPA는 여러 관점 중 하나예요.</b> 시총 상위 대형주 20년 자료로 따로 시험해 보니, SEPA 신호만 보고 산 종목이 시장보다 잘 간 비율은 50.5~50.8%로 동전 던지기와 거의 같았어요. 원래 빠르게 크는 성장주·중소형주용 방법이라 대형주에선 힘이 약해요. 그래서 판정에 그대로 섞지 않고 다각도 모델의 재료로만 넣었어요. 넣은 뒤 최근 1년 예측력이 조금 나아졌어요.</p>
+    <p><b>'매수'인데 'SEPA 탈락'일 수 있어요.</b> 이 앱의 판정은 '오르던 종목이 잠깐 밀렸을 때 싸게 사기(눌림 매수)'를 주로 보고, SEPA는 '쉬었다가 다시 치고 나갈 때 사기(돌파 매수)'를 봐요. 서로 다른 매매 방식이라 둘이 함께 좋으면 더 든든하고, 엇갈리면 '어떤 방식으로 사는 자리인가'를 알려 주는 정보로 읽으면 돼요.</p>
+    <p class="hint">종목 화면 맨 위의 'SEPA 점검'을 펼치면 8가지 조건을 하나씩 통과했는지, 피벗까지 얼마 남았는지, 지침대로 사면 손절이 어디인지 볼 수 있어요.</p>
+  </details>`;
   let IXM = {};   // 티커 → index.json 행(SEPA 결론 sv·스테이지 st·템플릿 tt·RS rs)
   async function renderTop10() {
     const box = $('#b-top10');
@@ -137,10 +160,10 @@
         </div>
       </div>
       ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
-      <details class="t10-how"><summary>어떻게 골랐나</summary>
+      <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
         <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
-      </details>`;
+      </details>${SEPA_HELP}</div>`;
     box.hidden = false;
   }
 
