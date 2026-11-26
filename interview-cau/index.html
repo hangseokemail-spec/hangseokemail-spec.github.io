@@ -129,6 +129,8 @@ border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:6}
 .nav button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;
 background:var(--paper);color:var(--ink);font-size:14px;font-weight:600}
 .pos{flex:1;text-align:center;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nav #btnHome{color:var(--mint);border-color:light-dark(#bfe0d7,#2d5349)}
+@media (max-width:430px){.nav .lbl{display:none}.nav button{padding:0 13px}.nav{gap:6px}}
 
 #menu{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;
 padding:16px max(4.6vw,15px) 40px}
@@ -136,6 +138,8 @@ padding:16px max(4.6vw,15px) 40px}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:860px;margin:0 auto 12px}
 .mh h2{margin:0;font-size:19px}
 .mh button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-weight:600}
+.mhb{display:flex;gap:7px;flex:none}
+.mh #btnHome2{color:var(--mint);border-color:light-dark(#bfe0d7,#2d5349)}
 .mlist{max-width:860px;margin:0 auto;display:grid;gap:6px}
 .mi{display:grid;grid-template-columns:auto auto 1fr;gap:9px;align-items:center;text-align:left;
 padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:13.6px}
@@ -874,14 +878,15 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
 </section></div></main>
 
 <nav class="nav">
- <button id="btnPrev">← 이전</button>
+ <button id="btnPrev" aria-label="이전 문항">←<span class="lbl"> 이전</span></button>
+ <button id="btnHome" aria-label="표지로 가기">표지</button>
  <span class="pos" id="pos">1 / 30</span>
  <button id="btnMenu">목록</button>
- <button id="btnNext">다음 →</button>
+ <button id="btnNext" aria-label="다음 문항"><span class="lbl">다음 </span>→</button>
 </nav>
 
 <div id="menu">
- <div class="mh"><h2>문항 목록</h2><button id="btnClose">닫기</button></div>
+ <div class="mh"><h2>문항 목록</h2><div class="mhb"><button id="btnHome2">표지로</button><button id="btnClose">닫기</button></div></div>
  <div class="mlist"><button class="mi" data-go="0"><span class="mn">Q01</span><span class="mc c1">3학년 생명</span><span class="mt">빛으로 약물 방출을 조절하는 자가조절형 OLED 상처치료 패치 논문을 읽고, 630…</span></button><button class="mi" data-go="1"><span class="mn">Q02</span><span class="mc c1">3학년 생명</span><span class="mt">SDS-PAGE에서 stacking gel은 단백질을 좁은 밴드로 압축해 출발선을 …</span></button><button class="mi" data-go="2"><span class="mn">Q03</span><span class="mc c1">3학년 생명</span><span class="mt">인공피부 모사체 위에 A 무처리, B 일반 거즈, C 젤라틴 하이드로겔, D 키토산…</span></button><button class="mi" data-go="3"><span class="mn">Q04</span><span class="mc c1">3학년 생명</span><span class="mt">실험 변인표에 통제변인을 ‘나머지’라고만 적었습니다. 이 실험에서 반드시 통제해야 …</span></button><button class="mi" data-go="4"><span class="mn">Q05</span><span class="mc c1">3학년 생명</span><span class="mt">배지아트에서 균주마다 증식 속도와 집락 특성이 달라 흰색 균이 너무 빨리 자라자, …</span></button><button class="mi" data-go="5"><span class="mn">Q06</span><span class="mc c2">3학년 화학·수학</span><span class="mt">화학 실험에서 한계 흡착량을 엄밀히 말하기 어려웠던 점을 수학으로 풀어, 함숫값의 …</span></button><button class="mi" data-go="6"><span class="mn">Q07</span><span class="mc c2">3학년 화학·수학</span><span class="mt">후속 방향으로 실제 평형농도와 흡착량 데이터를 Langmuir 식에 대입해 잔차와 …</span></button><button class="mi" data-go="7"><span class="mn">Q08</span><span class="mc c2">3학년 화학·수학</span><span class="mt">HSAB로 흡착률 차이를 설명하면서 Zn²⁺(70%)와 Ni²⁺(2%)에 ‘bord…</span></button><button class="mi" data-go="8"><span class="mn">Q09</span><span class="mc c2">3학년 화학·수학</span><span class="mt">Cu²⁺가 흡착되지 않은 이유를 ‘Cu²⁺ 농도가 다른 금속보다 높았기 때문’이라고…</span></button><button class="mi" data-go="9"><span class="mn">Q10</span><span class="mc c2">3학년 화학·수학</span><span class="mt">벤젠에서 각 탄소의 p 오비탈이 연속적으로 겹쳐 π 전자가 고리에 비편재화되고 그래…</span></button><button class="mi" data-go="10"><span class="mn">Q11</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">균사체 기반 다공성 소재의 음파 흡수를 다루면서, 헬름홀츠 공명진동수를 공동 부피와…</span></button><button class="mi" data-go="11"><span class="mn">Q12</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">혈관 밖으로 약물이 새면 주사 부위가 부풀어 오르는 것을 필름의 색 변화로 알리겠다…</span></button><button class="mi" data-go="12"><span class="mn">Q13</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">생명체가 질서를 유지하는 것이 엔트로피 증가 법칙과 모순되어 보인다는 의문에서 출발…</span></button><button class="mi" data-go="13"><span class="mn">Q14</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">기포발생기 없이 실험했다가 기액평형에 도달했다고 착각해 실험이 한 번 어그러졌고, …</span></button><button class="mi" data-go="14"><span class="mn">Q15</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">미세먼지 탐구에서는 결측치와 센서 오류, 시간 불일치가 남으면 예측 정확도가 떨어진…</span></button><button class="mi" data-go="15"><span class="mn">Q16</span><span class="mc c4">2학년</span><span class="mt">기공 크기가 세포가 통과하기 적절한 사건을 A, 세포가 스캐폴드 내부까지 침투한 사…</span></button><button class="mi" data-go="16"><span class="mn">Q17</span><span class="mc c4">2학년</span><span class="mt">위치 r에서의 공극률 φ(r)을 두고 공기 부피와 실제 부피를 각각 ∫φ(r)·2π…</span></button><button class="mi" data-go="17"><span class="mn">Q18</span><span class="mc c4">2학년</span><span class="mt">Cu-MOF는 d-d 전이와 LMCT가 함께 나타나 구조 왜곡에 민감하고, Fe-M…</span></button><button class="mi" data-go="18"><span class="mn">Q19</span><span class="mc c4">2학년</span><span class="mt">MOF의 응용 가능성으로 습도·가스 센서와 광촉매, 배터리 전극을 들었고, 비표면적…</span></button><button class="mi" data-go="19"><span class="mn">Q20</span><span class="mc c4">2학년</span><span class="mt">CRISPR-Cas12a에 방사성 동위원소를 표지해 지질 나노입자에 담고, PET으…</span></button><button class="mi" data-go="20"><span class="mn">Q21</span><span class="mc c4">2학년</span><span class="mt">혈액 대신 눈물의 포도당을 이용하되 개인마다 시간 지연이 있어 눈물 조성과 혈당의 …</span></button><button class="mi" data-go="21"><span class="mn">Q22</span><span class="mc c4">2학년</span><span class="mt">연직방향 소실점을 기준으로 했을 때 θ가 14.69°, ψ가 31.09°였고, 사진…</span></button><button class="mi" data-go="22"><span class="mn">Q23</span><span class="mc c4">2학년</span><span class="mt">지상 마이크로파 복사계는 상관계수 0.86에 RMSE 9.23 mg/cm², SSM…</span></button><button class="mi" data-go="23"><span class="mn">Q24</span><span class="mc c4">2학년</span><span class="mt">정십이면체는 단면 모양이 변하는 구간마다 적분 구간을 나누어 부피를 구했고, 바이어…</span></button><button class="mi" data-go="24"><span class="mn">Q25</span><span class="mc c5">1학년·진로</span><span class="mt">이차함수의 평행이동을 3차원으로 확장해 z = x²/a² − y²/b² 라는 표준형…</span></button><button class="mi" data-go="25"><span class="mn">Q26</span><span class="mc c5">1학년·진로</span><span class="mt">노트에 ‘교차 단면이 포물선이다. 쌍곡포물면은 어디서 잘라도 포물선이다’라고 적었습…</span></button><button class="mi" data-go="26"><span class="mn">Q27</span><span class="mc c5">1학년·진로</span><span class="mt">‘직선 격자구조로 구성되어, 입체도형이지만 2차원인 직선들로 만들 수 있다’고 적었…</span></button><button class="mi" data-go="27"><span class="mn">Q28</span><span class="mc c5">1학년·진로</span><span class="mt">평균곡률을 H = 4(y²−x²)/(1+4x²+4y²)^{3/2} 로 정리하고, 점…</span></button><button class="mi" data-go="28"><span class="mn">Q29</span><span class="mc c5">1학년·진로</span><span class="mt">1학년 때는 곡면의 성질을 증명했고, 2학년에는 다공성 스캐폴드의 구조를 확률과 적…</span></button><button class="mi" data-go="29"><span class="mn">Q30</span><span class="mc c5">1학년·진로</span><span class="mt">노트에는 탐구마다 ‘느낀점’과 ‘질문’을 스스로 적어 두었고, 그 질문 가운데 상당…</span></button></div>
  
 </div>
@@ -922,6 +927,10 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
  document.getElementById('btnMenu').onclick=function(){menu.classList.add('on');};
  document.getElementById('btnMenu0').onclick=function(){menu.classList.add('on');};
  document.getElementById('btnClose').onclick=function(){menu.classList.remove('on');};
+ function goCover(){stop();menu.classList.remove('on');deck.classList.remove('on');
+   cover.classList.remove('off');window.scrollTo(0,0);}
+ document.getElementById('btnHome').onclick=goCover;
+ document.getElementById('btnHome2').onclick=goCover;
  document.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){
    var i=+b.dataset.go, a=sl[i];
    menu.classList.remove('on');
@@ -941,7 +950,7 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
    if(!deck.classList.contains('on'))return;
    if(ev.key==='ArrowRight')show(cur+1);
    else if(ev.key==='ArrowLeft')show(cur-1);
-   else if(ev.key==='Escape'){stop();deck.classList.remove('on');cover.classList.remove('off');}
+   else if(ev.key==='Escape'){goCover();}
  });
  var x0=null,y0=null;
  deck.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;},{passive:true});
