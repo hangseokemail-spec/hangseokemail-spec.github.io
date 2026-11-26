@@ -133,10 +133,120 @@
     <p><b>'매수'인데 'SEPA 탈락'일 수 있어요.</b> 이 앱의 판정은 '오르던 종목이 잠깐 밀렸을 때 싸게 사기(눌림 매수)'를 주로 보고, SEPA는 '쉬었다가 다시 치고 나갈 때 사기(돌파 매수)'를 봐요. 서로 다른 매매 방식이라 둘이 함께 좋으면 더 든든하고, 엇갈리면 '어떤 방식으로 사는 자리인가'를 알려 주는 정보로 읽으면 돼요.</p>
     <p class="hint">종목 화면 맨 위의 'SEPA 점검'을 펼치면 8가지 조건을 하나씩 통과했는지, 피벗까지 얼마 남았는지, 지침대로 사면 손절이 어디인지 볼 수 있어요.</p>
   </details>`;
+  /* ───── 오늘의 TOP10 기록 달력(선생님 요청 2026-11-26 "달력에서 그 날 클릭하면 그 날의 화면으로 … 얼마나 신뢰할 수 있는지 직관적으로") ─────
+     data/top10_hist.json(요약·성적) · 실제 하루 db/top10/{날짜}.json · 모의 전체 db/top10/sim.json(tools/top10_hist.py) */
+  let TH = null, TSIM = null;
+  const CAL = { open: false, ym: null, day: null };
+  const WK = ['일', '월', '화', '수', '목', '금', '토'];
+  const pc = (x, d = 1) => (x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d) + '%');
+  const tone = (x) => (x == null ? 'wait' : x > 0 ? 'pos' : x < 0 ? 'neg' : 'flat');
+  const avg = (a) => (a.length ? a.reduce((p, q) => p + q, 0) / a.length : null);
+  function realScore(d) {   // 실제 기록 하루의 대표 성적: 20일 끝났으면 20일, 아니면 지금까지(시장 대비)
+    const ps = (d.picks || []);
+    const x20 = ps.map((p) => p.x20).filter((v) => v != null);
+    if (x20.length) return { v: avg(x20), lab: '20일' };
+    const xn = ps.filter((p) => (p.since || 0) > 0).map((p) => p.xnow).filter((v) => v != null);
+    return xn.length ? { v: avg(xn), lab: '지금까지' } : { v: null, lab: '' };
+  }
+  function trustHtml() {
+    const S = TH.summary || {}, R = S.real || {}, M = S.sim || {};
+    const yr = Object.entries(M.by_year || {}).map(([y, o]) => `<button type="button" class="cy-btn" data-cy="${y}">${y} <b class="${o.hit20 >= 50 ? 'up' : 'dn'}">${num(o.hit20, 0)}%</b></button>`).join('');
+    const rLine = R.n20 ? `20거래일 지난 ${R.n20}개 중 시장보다 잘 간 비율 <b>${num(R.hit20, 0)}%</b>(평균 ${pc(R.ex20)})`
+      : R.n_now ? `아직 20거래일이 안 지났어요 · 지금까지 ${R.n_now}개 중 시장보다 잘 가는 중 <b>${num(R.hit_now, 0)}%</b>(평균 ${pc(R.ex_now)})` : '아직 결과가 나올 만큼 날이 지나지 않았어요';
+    return `<div class="trust">
+      <div class="tr-box"><div class="tr-h">실제 기록 <em>${R.days || 0}일 · 고른 종목 ${R.picks || 0}개</em></div><p>${rLine}</p></div>
+      <div class="tr-box"><div class="tr-h">모의 기록 <em>지난 ${M.years || 3}년 매주 ${M.days || 0}번 · 고른 종목 ${M.picks || 0}개</em></div>
+        <p>20거래일 뒤 시장(S&amp;P 500)보다 잘 간 비율 <b class="${(M.hit20 || 0) >= 50 ? 'up' : 'dn'}">${num(M.hit20, 1)}%</b> · 평균 ${pc(M.ex20)} · 가운데값 ${pc(M.med20)} <span class="hint">(아무거나 샀을 때 약 50%)</span></p>
+        <div class="cy">해마다 ${yr}</div></div>
+      <p class="hint">모의 기록 = 같은 고르기 규칙을 그때 알 수 있던 자료로만(해마다 과거로만 학습한 모델) 지난 3년 매주 다시 돌린 것. 지금 시총 상위 100으로 과거를 봐서 실제보다 조금 좋게 나올 수 있어요. 고른 날 종가에 샀다고 보고, 시장 대비 = 그 종목 수익률 − 같은 기간 S&amp;P 500 수익률.</p></div>`;
+  }
+  function calGrid() {
+    const [y, m] = CAL.ym, first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const lead = first.getUTCDay(), cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<i class="cd e"></i>');
+    for (let d = 1; d <= days; d++) {
+      const k = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, dow = (lead + d - 1) % 7;
+      const R = TH.real[k], M = TH.sim[k];
+      let inner = `<span class="dn0">${d}</span>`, cls = 'cd', data = '';
+      if (R) { const sc = realScore(R); cls += ` has real ${tone(sc.v)}`; data = ` data-day="${k}" data-kind="real"`;
+        inner += `<b>${R.n}개</b><small>${R.n ? (sc.v == null ? '결과 전' : pc(sc.v)) : '0개'}</small>`; }
+      else if (M) { cls += ` has sim ${M.n ? tone(M.x20) : 'zero'}`; data = ` data-day="${k}" data-kind="sim"`;
+        inner += `<b>${M.n}개</b><small>${M.n ? pc(M.x20) : '없음'}</small>`; }
+      if (dow === 0 || dow === 6) cls += ' we';
+      if (CAL.day === k) cls += ' on';
+      cells.push(`<button type="button" class="${cls}"${data}${data ? '' : ' disabled'}>${inner}</button>`);
+    }
+    return cells.join('');
+  }
+  function calRange() {
+    const ks = [...Object.keys(TH.sim), ...Object.keys(TH.real)].sort();
+    return [ks[0].slice(0, 7), ks[ks.length - 1].slice(0, 7)];
+  }
+  function calHtml() {
+    if (!TH) return '';
+    if (!CAL.ym) { const ks = Object.keys(TH.real).sort(); const k = ks[ks.length - 1] || Object.keys(TH.sim).sort().pop(); CAL.ym = [+k.slice(0, 4), +k.slice(5, 7)]; }
+    const [lo, hi] = calRange(), cur = `${CAL.ym[0]}-${String(CAL.ym[1]).padStart(2, '0')}`;
+    return `<div class="t10-cal${CAL.open ? ' open' : ''}">
+      <button type="button" class="cal-toggle" data-cal="toggle">${CAL.open ? '▾' : '▸'} 지난 날 보기 — 달력에서 날을 누르면 그날 고른 종목과 그 뒤 결과<span class="cal-peek">${TH.summary && TH.summary.sim && TH.summary.sim.hit20 != null ? `모의 3년 적중 ${num(TH.summary.sim.hit20, 0)}%` : ''}</span></button>
+      ${CAL.open ? `${trustHtml()}
+        <div class="cal-nav"><button type="button" data-cal="prev" ${cur <= lo ? 'disabled' : ''}>‹</button><b>${CAL.ym[0]}년 ${CAL.ym[1]}월</b><button type="button" data-cal="next" ${cur >= hi ? 'disabled' : ''}>›</button>
+          <button type="button" class="cal-today" data-cal="last">최근으로</button></div>
+        <div class="cal-grid">${WK.map((w) => `<i class="cw">${w}</i>`).join('')}${calGrid()}</div>
+        <p class="cal-leg"><span class="lg real">실제 기록(매일)</span><span class="lg sim">모의 기록(매주)</span><span class="lg pos">시장보다 잘 감</span><span class="lg neg">시장보다 못 감</span> · 숫자 = 고른 개수와 평균 시장 대비(실제는 20거래일 전이면 지금까지)</p>` : ''}
+    </div>`;
+  }
+  async function renderT10Day(box, k) {
+    const R = TH.real[k], kind = R ? 'real' : 'sim';
+    let picks = [], mk = '', n = 0;
+    if (R) {
+      const snap = await getJSON(`db/top10/${k}.json`).catch(() => null);
+      const pool = Object.fromEntries(((snap && snap.pool) || []).map((z) => [z.t, z]));
+      picks = R.picks.map((p) => ({ ...(pool[p.t] || {}), ...p, px: (pool[p.t] || {}).close, b1: ((pool[p.t] || {}).buy || [])[0] }));
+      const tn = (snap && snap.turn) || {};
+      mk = tn.phase ? `그날 시장: ${esc(tn.phase)} · 꼭지 경고 ${tn.top_score} · 바닥 확인 ${tn.bottom_score} · 주식 비중 제안 ${tn.exposure}%` : `그날 시장: ${esc((snap && snap.market && snap.market.state) || '–')}`;
+    } else {
+      if (!TSIM) TSIM = await getJSON('db/top10/sim.json').catch(() => ({ days: {} }));
+      const D = TSIM.days[k] || { picks: [] };
+      picks = D.picks; mk = D.expo != null ? `그날 시장 비중 제안 ${Math.round(20 + 0.8 * D.expo)}%(모의)` : '';
+    }
+    n = picks.length;
+    const tier = T10_ART(n), [msg] = T10_SAY[tier];
+    const wd = WK[new Date(k + 'T00:00:00Z').getUTCDay()];
+    const res = (p) => {
+      if (kind === 'sim') return `<span class="t10-rsi t10-res"><em>시장 대비</em> 5일 <b class="${tone(p.x5)}">${pc(p.x5)}</b> · 20일 <b class="${tone(p.x20)}">${pc(p.x20)}</b> ${p.x20 > 0 ? '<i class="ok">✓</i>' : '<i class="no">✗</i>'}</span>`;
+      const parts = [];
+      if (p.x20 != null) parts.push(`20일 <b class="${tone(p.x20)}">${pc(p.x20)}</b>`); else if (p.x5 != null) parts.push(`5일 <b class="${tone(p.x5)}">${pc(p.x5)}</b>`);
+      if ((p.since || 0) > 0) parts.push(`지금까지 <b class="${tone(p.xnow)}">${pc(p.xnow)}</b><small>(${p.since}거래일, 수익 ${pc(p.now)})</small>`);
+      return `<span class="t10-rsi t10-res"><em>시장 대비</em> ${parts.join(' · ') || '아직 결과 전'}${p.stop_hit ? ' <i class="no" title="그 뒤 종가가 손절선 아래로 내려간 적 있음">손절선 닿음</i>' : ''}</span>`;
+    };
+    const row = (p, i) => `<li class="t10-row">
+        <span class="t10-no">${i + 1}</span>
+        <a class="t10-tk" href="#${esc(p.t)}"><b>${esc(p.t)}</b><em>${esc(p.n || '')}</em></a>
+        <span class="t10-v ${VC(p.v)}">${esc(p.v || '')}</span>
+        <span class="t10-ph">${esc(p.p || '')}${kind === 'real' && p.sepa ? sepaChip(p.sepa.sv, p.sepa.st, p.sepa.tt, p.sepa.rs) : ''}</span>
+        <span class="t10-px">그날 종가 <b>${num(p.px)}</b>${p.b1 != null ? ` · 1차 매수 ${num(p.b1)}` : ''}</span>
+        ${res(p)}
+        <span class="t10-btns">${coBtn(p.t)}</span></li>`;
+    const xs = kind === 'sim' ? picks.map((p) => p.x20) : picks.map((p) => (p.x20 != null ? p.x20 : (p.since || 0) > 0 ? p.xnow : null)).filter((v) => v != null);
+    const good = xs.filter((v) => v > 0).length;
+    const verdict = !n ? '이날은 고른 종목이 없었어요.' : !xs.length ? '아직 결과가 나올 만큼 날이 지나지 않았어요.'
+      : `${xs.length}개 중 <b>${good}개</b>가 시장보다 잘 갔어요(평균 <b class="${tone(avg(xs))}">${pc(avg(xs))}</b>${kind === 'sim' ? ', 20거래일 뒤' : (picks.some((p) => p.x20 != null) ? ', 20거래일 뒤' : ', 지금까지')}).`;
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>${kind === 'sim' ? '모의 기록' : '지난 기록'}</small></h2><button type="button" class="day-back" data-cal="back">오늘로 돌아가기</button></div>
+      <div class="day-ban ${kind}"><b>${k}(${wd})</b> 화면이에요 · ${kind === 'sim' ? '같은 규칙을 그때 자료로 다시 돌린 모의 기록(매주)' : '그날 아침 실제로 보였던 목록'}${mk ? ` · ${mk}` : ''}</div>
+      <div class="t10-hero t${tier}">
+        <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
+        <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n).replace('오늘은', '이날은'))}</p><p class="t10-sub day-verdict">${verdict}</p></div>
+      </div>
+      ${n ? `<ol class="t10-list day-list">${picks.map(row).join('')}</ol>` : ''}
+      ${calHtml()}`;
+    box.hidden = false;
+  }
   let IXM = {};   // 티커 → index.json 행(SEPA 결론 sv·스테이지 st·템플릿 tt·RS rs)
   async function renderTop10() {
     const box = $('#b-top10');
     try { T10 = await getJSON('data/top10.json'); } catch (e) { box.hidden = true; return; }
+    if (!TH) { try { TH = await getJSON('data/top10_hist.json'); } catch (e) { TH = null; } }
+    if (CAL.day) { await renderT10Day(box, CAL.day); return; }
     IXM = IX ? Object.fromEntries(IX.list.map((x) => [x.t, x])) : {};
     const all = T10.pool.map(t10Pick), picks = all.filter((z) => z.ok).slice(0, T10.rule.max || 10), n = picks.length;
     const near = all.filter((z) => !z.ok && z.gap != null).sort((a, b) => a.gap - b.gap).slice(0, 3);
@@ -163,7 +273,7 @@
       <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
         <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
-      </details>${SEPA_HELP}</div>`;
+      </details>${SEPA_HELP}</div>${calHtml()}`;
     box.hidden = false;
   }
 
@@ -450,6 +560,18 @@
     const labs = sc.map(([hi, lab]) => { const h = `<span style="width:${hi - lo}%" class="${bandOf(v, sc)[1] === lab ? 'on' : ''}">${esc(lab)}</span>`; lo = hi; return h; }).join('');
     return `<div class="gauge"><div class="g-bar">${segs}<b style="left:${Math.min(100, Math.max(0, v))}%"></b></div><div class="g-lab">${labs}</div></div>`;
   }
+  let TS = null;   // data/turn_stats.json — 점수 구간별 '그 뒤 S&P 500'(월간 재계산)
+  function tsFact(kind, band) {
+    if (!TS || !TS[kind] || !TS[kind][band] || !TS[kind][band].n) return '';
+    const x = TS[kind][band], A = TS.all, few = x.n < 30;
+    const y = TS.from ? TS.from.slice(0, 4) : '';
+    let take;
+    if (kind === 'top') take = x.dd5 >= A.dd5 * 1.3 ? '방향보다 <b>흔들림</b>이 커지는 신호예요. 그래서 팔기보다 적게 담아요.' : '평소와 크게 다르지 않았어요.';
+    else take = band === '미확인' ? '아직 바닥 신호가 없다는 뜻이지, 더 떨어진다는 뜻은 아니에요.' : x.up20 > A.up20 ? '평소보다 올라 있던 때가 많았어요 — 하락이 끝나 가는 쪽.' : '바닥을 찾는 동안엔 아직 흔들림이 커요.';
+    return `<div class="ts-fact"><div class="ts-h">${y}년부터, 이 구간(${esc(band)})이던 날 뒤 20거래일 S&amp;P 500은</div>
+      <div class="ts-nums"><span><b class="${x.dd5 > A.dd5 ? 'dn' : ''}">${num(x.dd5, 0)}%</b>중간에 −5% 넘게 빠짐<em>평소 ${num(A.dd5, 0)}%</em></span><span><b class="${x.up20 >= A.up20 ? 'up' : ''}">${num(x.up20, 0)}%</b>20일 뒤 올라 있음<em>평소 ${num(A.up20, 0)}%</em></span></div>
+      <p>→ ${take}${few ? ` <i>(이런 날이 ${x.n}번뿐이라 참고만)</i>` : ''}</p></div>`;
+  }
   function turnHtml(T, mk) {
     if (!T) return '';
     const F = T.facts || {}, f = T.ftd;
@@ -473,14 +595,14 @@
           <ol class="steps">${PHASES.map(([n, s1, rule, act], i) => `<li class="${i === pi ? 'on' : ''} p${i}"><b>${i + 1}. ${n}</b><span>${s1}</span><small>${rule}<br>→ ${act}</small></li>`).join('')}</ol>
           <p class="tg-why">${why.map(esc).join(' · ')}</p></div>
         <div class="tg"><div class="tg-t">꼭지 경고 <b class="sc" style="color:${tb[2]}">${T.top_score}</b><span class="of">/100 · ${esc(tb[1])}</span></div>
-          <p class="tg-mean">오르던 시장이 꺾일 때 먼저 나오는 신호가 얼마나 쌓였나. <b>높을수록 조심.</b></p>${gauge(T.top_score, TOP_SCALE)}</div>
+          <p class="tg-mean">오르던 시장이 꺾일 때 먼저 나오는 신호(큰손 매도·주도주 약세·방어주 쏠림)가 얼마나 쌓였나. <b>'곧 떨어진다'가 아니라 '크게 흔들릴 수 있다'는 경고</b>예요.</p>${gauge(T.top_score, TOP_SCALE)}${tsFact('top', tb[1])}</div>
         <div class="tg"><div class="tg-t">바닥 확인 <b class="sc" style="color:${bb[2]}">${T.bottom_score}</b><span class="of">/100 · ${esc(bb[1])}</span></div>
-          <p class="tg-mean">떨어지던 시장이 바닥을 찍고 다시 오를 신호가 얼마나 나왔나. <b>높을수록 반등이 확인된 것.</b></p>${gauge(T.bottom_score, BOT_SCALE)}</div>
+          <p class="tg-mean">떨어지던 시장이 바닥을 다졌다는 신호(바닥 확인 급등일·종목들 회복)가 얼마나 나왔나. <b>높을수록 '하락이 끝났을' 가능성이 커져요.</b> 낮다고 더 떨어진다는 뜻은 아니에요.</p>${gauge(T.bottom_score, BOT_SCALE)}${tsFact('bot', bb[1])}</div>
         <div class="tg tg-ex"><div class="tg-t">주식 비중 제안 <b class="sc">${T.exposure}%</b><span class="of">(${ex[0]}~${ex[1]}%)</span></div>
           <p class="tg-mean">투자할 돈 100 중 주식에 ${T.exposure} 정도. 나머지는 현금으로 기다려요.</p>
           <div class="ex-bar"><i style="left:${ex[0]}%;width:${Math.max(1, ex[1] - ex[0])}%"></i><b style="left:${T.exposure}%"></b></div><div class="ex-lab"><span>0%</span><span>50%</span><span>100%</span></div></div>
       </div>
-      <p class="hint turn-note">두 점수는 '언제 떨어지고 언제 오른다'는 예측이 아니에요. 20년을 돌려 보니 꼭지 경고가 높을 때 오히려 반등한 적이 많아서, 이 앱은 <b>얼마나 담을지</b>를 정하는 데만 써요. 상승 단계에선 꼭지 경고로, 조정 단계에선 바닥 확인으로 비중을 정해요(최소 20%).</p>
+      <p class="hint turn-note">두 점수는 '언제 떨어지고 언제 오른다'를 맞히는 예측이 아니에요. 지난 20년을 보면 꼭지 경고가 높을 때 20일 뒤엔 오히려 올라 있던 때가 많았지만, 그 사이 −5% 넘게 빠지는 일이 두세 배 잦았어요. 그래서 이 앱은 '팔아라'가 아니라 <b>얼마나 담을지</b>를 정하는 데 써요. 상승 단계에선 꼭지 경고로, 조정 단계에선 바닥 확인으로 비중을 정해요(최소 20%).</p>
       <details class="turn-d"><summary>왜 이 점수인가 — 항목별로 보기</summary>
         <div class="turn-sub">꼭지 경고 ${T.top_score}점 = 아래 다섯 항목의 합(각 0~20)</div><ul class="t-items">${items(T.top_items, TOP_ITEM)}</ul>
         <div class="turn-sub">바닥 확인 ${T.bottom_score}점 = 아래 네 항목의 합</div><ul class="t-items bot">${items(T.bottom_items, BOT_ITEM)}</ul>
@@ -878,6 +1000,7 @@
     showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Picker · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
+    if (!TS) { try { TS = await getJSON('data/turn_stats.json'); } catch (e) { TS = null; } }
     const mk = IX.market || {};
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
     const cnt = (f) => top.filter(f).length;
@@ -995,6 +1118,16 @@
     $('#pop').hidden = false;
   }
   document.addEventListener('click', (e) => {
+    const cd = e.target.closest('[data-day]'); if (cd) { CAL.day = cd.dataset.day; renderTop10().then(() => { const b = $('#b-top10'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return; }
+    const cy = e.target.closest('[data-cy]'); if (cy) { CAL.ym = [+cy.dataset.cy, 1]; const [lo] = calRange(); if (`${cy.dataset.cy}-01` < lo) CAL.ym = [+lo.slice(0, 4), +lo.slice(5, 7)]; renderTop10(); return; }
+    const ca = e.target.closest('[data-cal]'); if (ca) {
+      const a = ca.dataset.cal;
+      if (a === 'toggle') CAL.open = !CAL.open;
+      else if (a === 'back') { CAL.day = null; }
+      else if (a === 'last') { CAL.ym = null; }
+      else { let [y, m] = CAL.ym; m += a === 'next' ? 1 : -1; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } CAL.ym = [y, m]; }
+      renderTop10(); return;
+    }
     const rq = e.target.closest('[data-req]'); if (rq) { sendReq(rq); return; }
     const tkb = e.target.closest('#tk-tabs [data-tk]'); if (tkb) { switchTk(tkb.dataset.tk); return; }
     const cb = e.target.closest('[data-co]'); if (cb) { e.preventDefault(); coOpen(cb.dataset.co, cb); return; }

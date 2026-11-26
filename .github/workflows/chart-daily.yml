@@ -41,13 +41,15 @@ jobs:
         run: cd chart/tools && python fetch.py /tmp/chart_px
       - name: 분석(상위 100 + 요청 종목)
         run: cd chart/tools && python engine.py /tmp/chart_px --daily
+      - name: 오늘의 TOP10 기록·그 뒤 성적(달력용, 토큰 없음 — 실패해도 매일 갱신은 올린다)
+        run: cd chart/tools && python top10_hist.py daily /tmp/chart_px || echo "TOP10 기록 실패"
       - name: 사요? 마요? 재평가 표시·결과 채점(99안, 토큰 없음 — 실패해도 매일 갱신은 올린다)
         run: cd chart/tools && python sayo.py daily /tmp/chart_px || echo "사요 daily 실패"
       - name: commit
         run: |
           git config user.name "seoks-chart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add chart/data chart/db/log chart/db/sayo/grades.json
+          git add chart/data chart/db/log chart/db/sayo/grades.json chart/db/top10
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -m "차트: 시총 상위 100 매일 갱신 $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4 5; do
