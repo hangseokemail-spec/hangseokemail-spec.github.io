@@ -11,6 +11,11 @@ on:
     - cron: "15 15 * * 1-5"   # 월~금 00:15 KST (ETF 23:35 뒤 · 장중 가격)
     - cron: "15 17 * * 1-5"   # 월~금 02:15 KST (장중 가격)
   workflow_dispatch:
+    inputs:
+      now:
+        description: "시험용 시각(예 2026-11-28T07:30+09:00). 비우면 지금"
+        required: false
+        default: ""
 permissions:
   contents: write
   actions: write
@@ -35,9 +40,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp core/fresh/status.json /tmp/old.json 2>/dev/null || echo '{}' > /tmp/old.json
-          python3 core/fresh/check.py
+          if [ -n "${{ inputs.now }}" ]; then python3 core/fresh/check.py --now "${{ inputs.now }}"; else python3 core/fresh/check.py; fi
       - name: 이 저장소 액션 다시 돌리기
-        if: steps.chk.outputs.retry != ''
+        if: steps.chk.outputs.retry != '' && inputs.now == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -45,6 +50,7 @@ jobs:
             echo "다시 돌림: $wf"; gh workflow run "$wf" --ref main || echo "실패: $wf"
           done
       - name: 상태가 바뀌었을 때만 커밋
+        if: inputs.now == ''
         run: |
           python3 - <<'P'
           import json
