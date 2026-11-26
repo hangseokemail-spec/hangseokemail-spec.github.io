@@ -1,5 +1,7 @@
 # Seok's Stock — Claude Code 작업 안내
 
+이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.
+
 한국·미국 주식·ETF 백테스트, 전략 찾기, 목표·노후 설계, 내 자산 관리 웹앱(정적 사이트, 빌드 없음). 자세한 구조는 README.md. **작업을 이어받을 때는 `HANDOFF.md`(세부 지침서: 현재 상태·대기 중인 일·계산 규칙·보안 규칙)를 먼저 읽는다.**
 
 ## 규칙
