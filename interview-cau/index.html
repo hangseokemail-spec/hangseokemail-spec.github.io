@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>면접 연습 · 질문 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 옆에서 같이 앉아 있는 선생님. 긴장을 누르지 않고 다음 한 걸음만 가리킨다.
+   IDEA: 1학년 곡면 → 2학년 구조 → 3학년 소재로 이어지는 한 벌의 카드.
+   COLOUR and TYPE: 심해 남청 바탕에 민트와 호박색, IBM Plex Sans KR.
+   LAYOUT: 한 화면에 한 문항. 질문 · 타이머 · 접힌 패널이 세로로 하나씩. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f8f8,#0b1518);--paper:light-dark(#fff,#112127);
+--ink:light-dark(#10222a,#e6f0f2);--mute:light-dark(#5b7079,#9cb2b9);
+--line:light-dark(#dce6e9,#22363d);
+--mint:light-dark(#0a6a58,#56d3af);--mintbg:light-dark(#e7f4f0,#0f2f2a);
+--gold:light-dark(#8f6200,#f3c15a);--goldp:#f3c15a;
+--coral:light-dark(#b4412a,#ff9578);--coralbg:light-dark(#fdf0ec,#2b1813);
+--warn:light-dark(#b4412a,#ff9578)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.68 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+overflow-x:clip;-webkit-text-size-adjust:100%}
+p,li,h4,.q,.src{text-align:justify;text-justify:auto;text-align-last:left;word-break:keep-all;overflow-wrap:break-word}
+button{font-family:inherit;word-break:keep-all;cursor:pointer}
+:focus-visible{outline:3px solid var(--goldp);outline-offset:2px;border-radius:8px}
+
+/* 표지 */
+#cover{min-height:100svh;display:flex;align-items:center;
+padding:clamp(18px,4vw,48px) max(5vw,16px);color:#eaf5f6;
+background:radial-gradient(130% 88% at 50% 106%,#1a5366 0%,#123443 38%,#0a2230 70%,#07181f 100%)}
+.cw{max-width:1080px;margin:0 auto;width:100%;display:grid;gap:clamp(14px,2.4vw,26px)}
+@media(min-width:900px){.cw{grid-template-columns:1.15fr .85fr;align-items:center}
+.cL{grid-column:1}.cR{grid-column:2}}
+.kick{margin:0 0 8px;font-size:14px;letter-spacing:.02em;color:#8fd9c2}
+h1{margin:0 0 8px;font-size:clamp(28px,6.4vw,50px);line-height:1.12;font-weight:700;text-wrap:balance}
+h1 em{font-style:normal;color:var(--goldp)}
+.sub{margin:0 0 16px;font-size:clamp(14px,3.4vw,17px);color:#b9d5dd}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.tips li{text-align:left;text-align-last:left;display:flex;gap:9px;align-items:baseline;background:rgba(255,255,255,.07);
+border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 13px;font-size:14.5px;line-height:1.5}
+.tips b{flex:none;color:var(--goldp);font-size:12.5px}
+.art{display:block;width:100%;height:auto;max-height:26svh;margin:0 0 10px}
+.start{display:block;width:100%;margin:16px 0 10px;padding:17px;border:0;border-radius:16px;
+background:var(--goldp);color:#0a2230;font-size:19px;font-weight:700}
+.abs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+@media(min-width:700px){.abs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ab{text-align:center;padding:10px 6px;border:1px solid rgba(255,255,255,.2);border-radius:12px;
+background:rgba(255,255,255,.07);color:#eaf5f6;display:grid;gap:2px;text-align:center;line-height:1.3}
+.ab b{font-size:13px;font-weight:600}.ab i{font-style:normal;font-size:11px;opacity:.72}
+.cmenu{margin-top:9px;width:100%;padding:11px;border:1px dashed rgba(255,255,255,.28);
+border-radius:12px;background:none;color:#cfe6ea;font-size:14px}
+
+/* 덱 */
+#deck{display:none}#deck.on{display:block}
+#cover.off{display:none}
+.bar{position:fixed;left:0;right:0;top:0;height:3px;background:var(--line);z-index:5}
+.bar i{display:block;height:100%;background:var(--mint);transition:width .25s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.wrap{max-width:860px;margin:0 auto;padding:12px max(4.6vw,15px) 90px}
+.sl{display:none;min-height:calc(100svh - 150px);flex-direction:column}
+.sl.on{display:flex}
+.meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:4px 0 10px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--mintbg);color:var(--mint);font-weight:600}
+.c2{background:light-dark(#fdf3e2,#2e2411);color:var(--gold)}
+.c3{background:light-dark(#eaf0fb,#15233a);color:light-dark(#2b4f93,#8fb4ee)}
+.c4{background:light-dark(#f3ecfa,#241a33);color:light-dark(#6a3fa0,#c3a4ee)}
+.c5{background:var(--coralbg);color:var(--coral)}
+.src{font-size:12.5px;color:var(--mute)}
+.q{margin:2px 0 14px;font-weight:600;line-height:1.56;
+font-size:clamp(17px,min(4.4vw,3.1svh),27px)}
+.q.big{text-align:center;text-align-last:center}
+.tm{display:grid;gap:8px;justify-items:center;padding:10px 0 4px}
+.tnum{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em;
+font-size:clamp(38px,min(12.5vw,8svh),64px);line-height:1}
+.tnum.w1{color:var(--gold)}.tnum.w2{color:var(--warn)}
+.tbtn{display:flex;gap:8px}
+.tbtn button{min-height:52px;padding:0 24px;border-radius:13px;border:1px solid var(--line);
+background:var(--paper);color:var(--ink);font-size:16px;font-weight:600}
+.tbtn .go{background:var(--mint);color:light-dark(#fff,#06201b);border-color:transparent;min-width:128px}
+.pans{margin-top:auto;padding-top:14px}
+.pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pb{min-height:46px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;
+background:var(--paper);color:var(--ink);font-size:13.5px;font-weight:600}
+.pb.on{background:var(--mintbg);border-color:var(--mint);color:var(--mint)}
+.pan{display:none;margin-top:9px;padding:13px 15px;background:var(--paper);
+border:1px solid var(--line);border-radius:14px;font-size:14.6px}
+.pan.on{display:block}
+.pan ul,.pan ol{margin:0;padding-left:1.15em}.pan li{margin:4px 0}
+.pan h4{margin:11px 0 5px;font-size:13px;color:var(--mint);font-weight:600}
+.pan h4:first-child{margin-top:0}
+.pan h4.av{color:var(--coral)}.pan .avoid li{color:var(--coral)}
+.tq li{margin:6px 0}
+.end{justify-content:center;text-align:center}
+.sum{display:flex;gap:12px;justify-content:center;margin:12px 0 18px}
+.sum div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 22px;display:grid;gap:3px}
+.sum b{font-size:30px;font-variant-numeric:tabular-nums}
+.sum span{font-size:12px;color:var(--mute)}
+.note{color:var(--mute);font-size:14.5px;text-align:center;text-align-last:center;max-width:34ch;margin:0 auto}
+
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;gap:8px;
+padding:0 max(4.6vw,15px);background:light-dark(rgba(255,255,255,.93),rgba(11,21,24,.93));
+border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:6}
+#deck:not(.on)~.nav{display:none}
+.nav button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;
+background:var(--paper);color:var(--ink);font-size:14px;font-weight:600}
+.pos{flex:1;text-align:center;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+#menu{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;
+padding:16px max(4.6vw,15px) 40px}
+#menu.on{display:block}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:860px;margin:0 auto 12px}
+.mh h2{margin:0;font-size:19px}
+.mh button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-weight:600}
+.mlist{max-width:860px;margin:0 auto;display:grid;gap:6px}
+.mi{display:grid;grid-template-columns:auto auto 1fr;gap:9px;align-items:center;text-align:left;
+padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:13.6px}
+.mn{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.mc{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--mintbg);color:var(--mint);white-space:nowrap}
+.mt{text-align:left;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.checks{max-width:860px;margin:18px auto 0;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:11px 14px}
+.checks summary{cursor:pointer;font-weight:600;font-size:14px}
+.checks ol{margin:9px 0 2px;padding-left:1.2em;font-size:13.6px;color:var(--mute)}
+.checks li{margin:7px 0}.checks b{color:var(--ink)}
+@media print{
+ .nav,#cover,.tm,.pbtns{display:none!important}
+ #deck{display:block!important} .sl{display:block!important;min-height:0;page-break-after:always}
+ .pan{display:block!important} .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+
+<header id="cover">
+ <div class="cw">
+  <div class="cL">
+   <p class="kick">지원 대학 면접 · 서류 기반 개인 면접</p>
+   <h1>네 노트에서<br><em>질문 30개</em>를 뽑았어</h1>
+   <p class="sub">한 번에 하나씩. 소리 내어 답하고, 시간을 재 보자.</p>
+   <ul class="tips">
+    <li><b>1</b>답은 외우지 말고 뼈대만 기억해. 말은 그 자리에서 만들면 돼.</li>
+    <li><b>2</b>숫자를 물으면 먼저 바로잡고, 왜 그랬는지 설명하면 충분해.</li>
+    <li><b>3</b>모르면 모른다고 해도 괜찮아. 아는 데까지만 정확하게.</li>
+   </ul>
+  </div>
+  <div class="cR">
+   <svg class="art" viewBox="0 0 760 240" role="img" aria-label="격자에서 안장면으로, 그리고 다공성 구조로 이어지는 그림">
+<defs>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3c4"/><stop offset="1" stop-color="#2f9c8a"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd37a"/><stop offset="1" stop-color="#e59b22"/></linearGradient>
+</defs>
+<g stroke="url(#gA)" fill="none" stroke-width="1.5" opacity=".95">
+<path d="M40 150 L110 118 L180 150 L110 182 Z"/>
+<path d="M40 150 L110 182 L180 150"/>
+<path d="M54 143 L110 170 M68 136 L110 158 M82 129 L110 146 M96 122 L110 134"/>
+<path d="M166 143 L110 170 M152 136 L110 158 M138 129 L110 146 M124 122 L110 134"/>
+</g>
+<g stroke="url(#gA)" fill="none" stroke-width="1.6">
+<path d="M270 108 C310 70 370 70 410 108 C370 150 310 150 270 108 Z" opacity=".5"/>
+<path d="M258 150 C300 196 380 196 422 150"/>
+<path d="M258 150 C300 104 380 104 422 150" opacity=".55"/>
+<path d="M270 108 L258 150 M410 108 L422 150"/>
+<path d="M288 96 L276 170 M320 86 L312 184 M360 86 L368 184 M392 96 L404 170" opacity=".45"/>
+</g>
+<g fill="none" stroke="url(#gB)" stroke-width="1.6">
+<rect x="500" y="92" width="200" height="104" rx="10" opacity=".75"/>
+<circle cx="536" cy="122" r="11"/><circle cx="572" cy="146" r="16"/><circle cx="614" cy="116" r="9"/>
+<circle cx="652" cy="150" r="13"/><circle cx="604" cy="168" r="7"/><circle cx="672" cy="112" r="6"/>
+<circle cx="536" cy="168" r="6"/><circle cx="632" cy="140" r="5"/>
+</g>
+<g stroke="#9fdcc9" stroke-width="1.2" opacity=".5" fill="none">
+<path d="M186 150 L252 150" stroke-dasharray="4 5"/><path d="M430 150 L494 150" stroke-dasharray="4 5"/>
+</g>
+<g fill="#9fdcc9" opacity=".8" font-size="12" font-family="inherit">
+<text x="78" y="214">곡면</text><text x="312" y="214">구조</text><text x="566" y="214">소재</text>
+</g>
+</svg>
+   <button class="start" id="btnStart">처음부터 해보자</button>
+   <div class="abs"><button class="ab c1" data-lo="0" data-hi="4"><b>3학년 생명</b><i>5문항</i></button><button class="ab c2" data-lo="5" data-hi="9"><b>3학년 화학·수학</b><i>5문항</i></button><button class="ab c3" data-lo="10" data-hi="14"><b>3학년 물리·데이터</b><i>5문항</i></button><button class="ab c4" data-lo="15" data-hi="23"><b>2학년</b><i>9문항</i></button><button class="ab c5" data-lo="24" data-hi="29"><b>1학년·진로</b><i>6문항</i></button></div>
+   <button class="cmenu" id="btnMenu0">문항 목록 보기</button>
+  </div>
+ </div>
+</header>
+
+<div class="bar"><i id="barI" style="width:0"></i></div>
+<main id="deck"><div class="wrap"><section class="sl" data-i="0" data-area="A" data-lo="0" data-hi="4">
+<div class="meta"><span class="chip c1">3학년 · 생명과 바이오소재</span><span class="src">노트 2쪽 (9/16~9/18, 생명과학 실험 1)</span></div>
+<p class="q">빛으로 약물 방출을 조절하는 자가조절형 OLED 상처치료 패치 논문을 읽고, 630 nm 빛이 ROS를 만들고 그 ROS가 다시 약물 방출을 유도한다고 정리했습니다. 이 구조가 왜 ‘자가조절’이 되는지, 신호가 돌아가는 순서를 따라가며 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t0">00:00</div>
+  <div class="tbtn"><button class="go" data-t="0">답변 시작</button><button class="rs" data-t="0">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a0">꼬리 질문</button>
+    <button class="pb" data-p="b0">질문 의도</button>
+    <button class="pb" data-p="c0">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a0"><ol class="tq"><li>ROS가 늘어나면 약물이 나오고, 그 약물이 항산화 작용을 해서 ROS가 줄어든다고 적었습니다. 이렇게 줄어든 ROS는 다음 단계에서 어떤 역할을 합니까?</li><li>같은 구조를 음성 피드백이 아니라 양성 피드백으로 바꾸면 상처 부위에서 어떤 일이 벌어지겠습니까?</li></ol></div>
+  <div class="pan" id="b0"><ul><li>논문에서 읽은 내용을 되읊는 수준인지, 되먹임 구조로 이해했는지 확인합니다.</li><li>생체 신호를 공학적 제어 개념으로 옮겨 설명할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c0">
+    <h4>본 질문에 답할 때</h4><ul><li>빛 → ROS 생성 → ROS 반응성 나노입자 자극 → 항산화 약물 방출, 이 순서를 먼저 한 줄로 말합니다.</li><li>방출된 약물이 ROS를 소모하므로 자극원이 줄어들고, 그만큼 방출도 줄어든다는 점을 짚습니다.</li><li>그래서 농도를 외부에서 정해 주지 않아도 상처 상태에 따라 방출량이 맞춰진다는 결론까지 갑니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>줄어든 ROS는 다시 입력 신호가 되어 방출 속도를 낮춥니다. 출력이 입력을 억제하므로 음성 피드백입니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>방출이 방출을 부르므로 약물이 한 번에 쏟아지고, 과다 방출과 조직 손상으로 이어질 수 있다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘빛을 쬐면 약이 나온다’까지만 말하고 되먹임을 빼면, 논문의 핵심을 놓친 답이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="1" data-area="A" data-lo="0" data-hi="4">
+<div class="meta"><span class="chip c1">3학년 · 생명과 바이오소재</span><span class="src">노트 2쪽 (9/16~9/18, SDS-PAGE 수행평가)</span></div>
+<p class="q">SDS-PAGE에서 stacking gel은 단백질을 좁은 밴드로 압축해 출발선을 맞추고, separating gel은 크기별로 분리한다고 적었습니다. 두 겔이 하는 일이 갈리는 이유를 겔의 조건과 함께 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t1">00:00</div>
+  <div class="tbtn"><button class="go" data-t="1">답변 시작</button><button class="rs" data-t="1">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a1">꼬리 질문</button>
+    <button class="pb" data-p="b1">질문 의도</button>
+    <button class="pb" data-p="c1">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a1"><ol class="tq"><li>노트에는 두 겔의 Tris-HCl pH가 모두 6.8로 적혀 있습니다. 실제로는 어떻게 됩니까?</li><li>SDS를 넣지 않고 전기영동을 하면 같은 분자량의 두 단백질이 다른 위치에 나타날 수 있습니다. 왜 그렇습니까?</li></ol></div>
+  <div class="pan" id="b1"><ul><li>적어 둔 숫자를 스스로 검토하고 바로잡을 수 있는지 확인합니다.</li><li>분리 원리를 겔 농도·pH 같은 실제 조건과 연결해 이해했는지 봅니다.</li></ul></div>
+  <div class="pan" id="c1">
+    <h4>본 질문에 답할 때</h4><ul><li>stacking gel은 농도가 낮아 구멍이 커서 단백질이 모두 통과하며 한 줄로 모이고, separating gel은 농도가 높아 크기 차이가 이동 속도로 드러난다고 설명합니다.</li><li>그래서 분리는 ‘출발선을 맞춘 뒤 거르기’의 두 단계로 일어난다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>stacking gel이 pH 6.8, separating gel은 pH 8.8입니다. 노트에 같은 값으로 적힌 것은 제 기록 실수라고 먼저 바로잡고, 두 pH에서 글리신의 이온화 정도가 달라져 압축과 분리가 나뉜다는 점을 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>SDS가 없으면 고유 전하와 입체구조가 그대로 남아, 이동 속도가 분자량뿐 아니라 전하·모양에도 좌우되기 때문입니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>pH가 잘못 적힌 것을 지적받았을 때 얼버무리면, 자기 기록을 점검하지 않았다는 인상을 줍니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="2" data-area="A" data-lo="0" data-hi="4">
+<div class="meta"><span class="chip c1">3학년 · 생명과 바이오소재</span><span class="src">노트 2~3쪽 (9/16~9/19, 자율탐구 — 키토산-젤라틴 드레싱)</span></div>
+<p class="q">인공피부 모사체 위에 A 무처리, B 일반 거즈, C 젤라틴 하이드로겔, D 키토산-젤라틴 하이드로겔을 올려 비교했습니다. B군을 따로 둔 이유와, B군이 없었다면 결론이 어떻게 달라졌을지 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t2">00:00</div>
+  <div class="tbtn"><button class="go" data-t="2">답변 시작</button><button class="rs" data-t="2">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a2">꼬리 질문</button>
+    <button class="pb" data-p="b2">질문 의도</button>
+    <button class="pb" data-p="c2">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a2"><ol class="tq"><li>A군과 B군을 둘 다 둔 것이 각각 어떤 비교를 가능하게 합니까?</li><li>수분 유지력과 외부 오염물 차단 두 평가에서 순위가 완전히 같게 나왔습니다. 이 결과를 어떻게 받아들여야 합니까?</li></ol></div>
+  <div class="pan" id="b2"><ul><li>대조군을 설계 의도에 따라 배치했는지 확인합니다.</li><li>결과가 깔끔할 때 오히려 의심할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c2">
+    <h4>본 질문에 답할 때</h4><ul><li>B군은 임상에서 실제로 쓰는 기준선이고, 새 소재가 기존 방법보다 나은지를 보려면 반드시 필요하다고 말합니다.</li><li>B군이 없으면 ‘아무것도 안 한 것보다 낫다’까지만 말할 수 있어, 소재의 의미가 약해진다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>A군은 드레싱 자체의 효과를, B군은 기존 드레싱 대비 개선 정도를 보여 줍니다. 둘을 함께 두어야 효과의 크기를 가늠할 수 있습니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>두 지표가 모두 수분 보유라는 같은 성질에 끌려간 것일 수 있다고 봅니다. 수치와 반복 횟수를 함께 제시하고, 서로 다른 성질을 보는 지표를 하나 더 넣어야 한다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘순위가 같아서 결과가 일관적이다’로 끝내면, 두 지표가 사실상 한 가지를 재고 있을 가능성을 놓칩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="3" data-area="A" data-lo="0" data-hi="4">
+<div class="meta"><span class="chip c1">3학년 · 생명과 바이오소재</span><span class="src">노트 2쪽 (9/16~9/19, 드레싱 실험 변인 정리)</span></div>
+<p class="q">실험 변인표에 통제변인을 ‘나머지’라고만 적었습니다. 이 실험에서 반드시 통제해야 했던 조건을 세 가지만 구체적으로 들고, 각각 통제하지 못하면 어떤 결과 왜곡이 생기는지 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t3">00:00</div>
+  <div class="tbtn"><button class="go" data-t="3">답변 시작</button><button class="rs" data-t="3">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a3">꼬리 질문</button>
+    <button class="pb" data-p="b3">질문 의도</button>
+    <button class="pb" data-p="c3">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a3"><ol class="tq"><li>수분 잔존율을 2·4·6·24시간에 측정했습니다. 이 시간 간격이 적절했다고 보십니까?</li><li>같은 실험을 다시 한다면 반복 횟수를 몇 회로 잡고, 그 숫자를 어떻게 정당화하겠습니까?</li></ol></div>
+  <div class="pan" id="b3"><ul><li>변인 통제를 형식이 아니라 실제 오차 요인으로 이해했는지 확인합니다.</li><li>측정 설계의 빈 곳을 스스로 채울 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c3">
+    <h4>본 질문에 답할 때</h4><ul><li>온도와 습도, 모사체의 초기 질량과 표면적, 드레싱을 덮은 면적과 압력 정도를 듭니다.</li><li>각각이 흔들리면 증발 속도나 접촉 면적이 달라져 소재 차이로 오인된다고 설명합니다.</li><li>노트에 ‘나머지’로만 적은 것은 기록이 부족했던 부분이라고 인정합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>초반 증발이 빠르므로 0.5시간과 1시간을 추가하고, 24시간 전 구간이 비어 있어 12시간쯤을 하나 더 넣겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>군당 최소 3회 이상을 잡고, 예비 실험에서 나온 측정값의 흩어짐을 보고 평균의 오차가 군 간 차이보다 작아지도록 늘리겠다고 설명합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘나머지는 모두 같게 했습니다’로 답하면 질문을 피한 것이 됩니다. 항목을 직접 꼽아야 합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="4" data-area="A" data-lo="0" data-hi="4">
+<div class="meta"><span class="chip c1">3학년 · 생명과 바이오소재</span><span class="src">노트 2쪽 (9/16~9/18, 배지아트 수행평가)</span></div>
+<p class="q">배지아트에서 균주마다 증식 속도와 집락 특성이 달라 흰색 균이 너무 빨리 자라자, 흰색을 먼저 그리고 선이 흐릿한 부분은 액체배지로 희석해 균일화했다고 적었습니다. 이 조정 과정을 생체물질을 소재로 쓸 때의 설계 문제로 바꿔 말하면 무엇입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t4">00:00</div>
+  <div class="tbtn"><button class="go" data-t="4">답변 시작</button><button class="rs" data-t="4">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a4">꼬리 질문</button>
+    <button class="pb" data-p="b4">질문 의도</button>
+    <button class="pb" data-p="c4">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a4"><ol class="tq"><li>그때 바꾼 조건은 균의 성질이 아니라 작업 순서와 농도였습니다. 바꿀 수 있는 변수와 바꿀 수 없는 변수를 나누는 기준은 무엇이라고 보십니까?</li><li>같은 문제를 키토산-젤라틴 드레싱 제작에서 겪는다면 어떤 변수가 ‘바꿀 수 없는 쪽’에 해당합니까?</li></ol></div>
+  <div class="pan" id="b4"><ul><li>활동 경험을 전공의 언어로 옮길 수 있는지 확인합니다.</li><li>소재 설계에서 제약 조건을 인식하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c4">
+    <h4>본 질문에 답할 때</h4><ul><li>살아 있는 재료는 성질을 바꿀 수 없으니, 그 성질에 맞춰 공정 조건을 설계해야 한다고 말합니다.</li><li>노트에 적은 ‘물질의 특성에 맞게 소재의 조건을 설계해야 한다’는 깨달음과 연결합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>실험자가 직접 정할 수 있고 되돌릴 수 있는 것은 바꿀 수 있는 변수, 재료 자체의 고유 성질은 바꿀 수 없는 변수로 나눈다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>젤라틴의 겔화 온도, 키토산이 녹는 산성 조건처럼 물질이 가진 성질을 듭니다. 배합비와 건조 시간은 바꿀 수 있는 쪽입니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘재미있었다’는 소감으로 흐르면, 전공 역량을 보여 줄 기회를 놓칩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="5" data-area="B" data-lo="5" data-hi="9">
+<div class="meta"><span class="chip c2">3학년 · 화학과 수학</span><span class="src">노트 4~5쪽 (9/19~9/23, 자율탐구 — Langmuir 흡착 등온식)</span></div>
+<p class="q">화학 실험에서 한계 흡착량을 엄밀히 말하기 어려웠던 점을 수학으로 풀어, 함숫값의 집합 S={q(C) : C≥0}을 정의하고 q_max가 최소상계임을 보였습니다. 왜 최댓값이 아니라 최소상계였는지 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t5">00:00</div>
+  <div class="tbtn"><button class="go" data-t="5">답변 시작</button><button class="rs" data-t="5">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a5">꼬리 질문</button>
+    <button class="pb" data-p="b5">질문 의도</button>
+    <button class="pb" data-p="c5">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a5"><ol class="tq"><li>그 결론이 실험에서 뜻하는 바는 무엇입니까?</li><li>ε-M 논법을 쓰지 않고 식만 변형해도 극한은 나옵니다. 그런데도 논법을 쓴 이유를 다시 말씀해 주십시오.</li></ol></div>
+  <div class="pan" id="b5"><ul><li>수학적 개념을 실험 현상에 정확히 대응시켰는지 확인합니다.</li><li>엄밀성을 왜 택했는지 스스로 설명할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c5">
+    <h4>본 질문에 답할 때</h4><ul><li>q(C)=q_max·KC/(1+KC)는 모든 유한한 C에서 q_max보다 작고, C가 아무리 커도 q_max에 닿지 않는다고 말합니다.</li><li>따라서 집합 S는 [0, q_max)이고 q_max는 S에 속하지 않으므로 최댓값이 아니라 상계 가운데 가장 작은 값이라고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>유한한 농도에서는 포화 흡착량에 ‘도달’하지 않고 가까워질 뿐이라는 뜻이며, 실측값이 q_max에 못 미치는 것이 실패가 아님을 말합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>식 변형은 값만 주지만, ε-M 논법은 ‘농도가 충분히 크면 흡착량이 q_max에 얼마든지 가까워진다’는 문장을 그대로 수식으로 옮긴다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘극한값이 q_max입니다’만 말하면, 최대와 상한의 차이를 묻는 질문에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="6" data-area="B" data-lo="5" data-hi="9">
+<div class="meta"><span class="chip c2">3학년 · 화학과 수학</span><span class="src">노트 5쪽 (9/20~9/23, Langmuir 후속 탐구 방향)</span></div>
+<p class="q">후속 방향으로 실제 평형농도와 흡착량 데이터를 Langmuir 식에 대입해 잔차와 결정계수로 모델 적합성을 평가하겠다고 적었습니다. 결정계수가 높게 나왔다면 그것만으로 Langmuir 모델이 맞다고 할 수 있습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t6">00:00</div>
+  <div class="tbtn"><button class="go" data-t="6">답변 시작</button><button class="rs" data-t="6">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a6">꼬리 질문</button>
+    <button class="pb" data-p="b6">질문 의도</button>
+    <button class="pb" data-p="c6">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a6"><ol class="tq"><li>잔차를 어떻게 들여다보면 모델이 맞지 않는다는 신호를 잡을 수 있습니까?</li><li>Langmuir가 전제하는 가정 가운데, 키토산-폐산호 복합체에서 깨지기 쉬운 것은 무엇입니까?</li></ol></div>
+  <div class="pan" id="b6"><ul><li>통계 지표를 비판적으로 다룰 수 있는지 확인합니다.</li><li>모델의 전제와 실제 시료의 차이를 아는지 봅니다.</li></ul></div>
+  <div class="pan" id="c6">
+    <h4>본 질문에 답할 때</h4><ul><li>결정계수가 높아도 체계적인 치우침이 남아 있으면 모델이 틀릴 수 있다고 말합니다.</li><li>선형화한 식에 맞추면 오차 구조가 왜곡되므로, 비선형 적합과 함께 봐야 한다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>잔차를 농도에 대해 그렸을 때 0 근처에 고르게 흩어지지 않고 굽은 모양이나 한쪽 쏠림이 보이면 모델이 맞지 않는 신호라고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>흡착 자리가 모두 같고 서로 영향을 주지 않는다는 가정입니다. 키토산의 아미노기·하이드록시기와 폐산호 표면은 성질이 서로 달라 단일한 자리로 보기 어렵습니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘결정계수가 0.9 이상이면 잘 맞는 것’처럼 기준 숫자만 말하면, 질문의 취지를 비껴갑니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="7" data-area="B" data-lo="5" data-hi="9">
+<div class="meta"><span class="chip c2">3학년 · 화학과 수학</span><span class="src">노트 5쪽 (9/20~9/23, 자율탐구 — HSAB와 중금속 흡착)</span></div>
+<p class="q">HSAB로 흡착률 차이를 설명하면서 Zn²⁺(70%)와 Ni²⁺(2%)에 ‘borderline acid이고 키토산의 N·O 공여체, 폐산호 CaCO₃와의 상호작용이 좋다’는 같은 설명을 붙였습니다. 같은 근거로 35배 차이를 설명할 수 있습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t7">00:00</div>
+  <div class="tbtn"><button class="go" data-t="7">답변 시작</button><button class="rs" data-t="7">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a7">꼬리 질문</button>
+    <button class="pb" data-p="b7">질문 의도</button>
+    <button class="pb" data-p="c7">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a7"><ol class="tq"><li>두 금속의 흡착률을 가른 것이 HSAB가 아니라면, 어떤 요인을 먼저 확인하겠습니까?</li><li>그렇다면 이 탐구에서 HSAB는 어디까지 말할 수 있는 도구입니까?</li></ol></div>
+  <div class="pan" id="b7"><ul><li>자신의 설명이 결과를 실제로 구분하는지 점검할 수 있는지 확인합니다.</li><li>이론의 적용 범위를 스스로 긋는지 봅니다.</li></ul></div>
+  <div class="pan" id="c7">
+    <h4>본 질문에 답할 때</h4><ul><li>같은 분류에 같은 설명을 붙이면 차이를 설명할 수 없다고 먼저 인정합니다.</li><li>HSAB는 결합이 생길 수 있는지를 말해 줄 뿐, 흡착량의 크기까지 정해 주지는 않는다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>이온 반지름과 수화 에너지, 용액의 pH, 금속별 초기 농도, 접촉 시간처럼 흡착 속도와 평형에 직접 작용하는 조건을 먼저 확인하겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>어떤 작용기와 결합이 가능한지, 어느 쪽이 더 안정한 짝인지까지는 말해 주지만, 몇 퍼센트가 붙을지는 말해 주지 못한다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘borderline이라 잘 붙습니다’를 반복하면, 지적받은 지점을 그대로 되풀이하는 답이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="8" data-area="B" data-lo="5" data-hi="9">
+<div class="meta"><span class="chip c2">3학년 · 화학과 수학</span><span class="src">노트 5쪽 (9/20~9/23, HSAB 표)</span></div>
+<p class="q">Cu²⁺가 흡착되지 않은 이유를 ‘Cu²⁺ 농도가 다른 금속보다 높았기 때문’이라고 적었습니다. 이 설명이 맞다면 이 실험 전체의 비교에는 어떤 문제가 생깁니까?</p>
+<div class="tm">
+  <div class="tnum" id="t8">00:00</div>
+  <div class="tbtn"><button class="go" data-t="8">답변 시작</button><button class="rs" data-t="8">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a8">꼬리 질문</button>
+    <button class="pb" data-p="b8">질문 의도</button>
+    <button class="pb" data-p="c8">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a8"><ol class="tq"><li>그 문제를 없애려면 실험을 어떻게 다시 설계하시겠습니까?</li><li>키토산은 보통 Cu²⁺를 잘 흡착한다고 알려져 있습니다. 문헌과 다른 결과가 나왔을 때 어떻게 접근하시겠습니까?</li></ol></div>
+  <div class="pan" id="b8"><ul><li>결과 해석이 설계 결함을 드러낼 때 그것을 인식하는지 확인합니다.</li><li>예상과 다른 결과를 다루는 태도를 봅니다.</li></ul></div>
+  <div class="pan" id="c8">
+    <h4>본 질문에 답할 때</h4><ul><li>금속마다 초기 농도가 달랐다면 흡착률을 나란히 비교할 수 없다고 말합니다.</li><li>흡착률은 초기 농도에 따라 달라지므로, 다른 금속의 순위도 다시 봐야 한다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>모든 금속의 초기 몰농도를 같게 맞추고, 흡착제 질량과 용액 부피, pH, 접촉 시간을 고정한 뒤 다시 측정하겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>먼저 제 실험 조건을 의심하고, pH와 초기 농도를 문헌과 맞춘 조건에서 재현해 본 뒤에야 결과의 의미를 말하겠다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>문헌이 틀렸을 수도 있다는 쪽으로 먼저 가면, 조건 점검을 건너뛴 인상을 줍니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="9" data-area="B" data-lo="5" data-hi="9">
+<div class="meta"><span class="chip c2">3학년 · 화학과 수학</span><span class="src">노트 5~6쪽 (9/20~9/25, 벤젠 비편재화 / 삼원자분자 PES)</span></div>
+<p class="q">벤젠에서 각 탄소의 p 오비탈이 연속적으로 겹쳐 π 전자가 고리에 비편재화되고 그래서 안정하다고 정리했습니다. 한편 삼원자분자 탐구에서는 ‘퍼텐셜에너지가 감소하는 것으로 결합 형성을 판단해도 되는가’를 비리얼 정리로 따져 보았습니다. 이 두 탐구가 같은 질문을 다른 방식으로 묻고 있다고 본다면, 그 질문은 무엇입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t9">00:00</div>
+  <div class="tbtn"><button class="go" data-t="9">답변 시작</button><button class="rs" data-t="9">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a9">꼬리 질문</button>
+    <button class="pb" data-p="b9">질문 의도</button>
+    <button class="pb" data-p="c9">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a9"><ol class="tq"><li>비리얼 정리에 따르면 퍼텐셜에너지가 내려갈 때 운동에너지는 올라갑니다. 그런데도 전체 에너지가 낮아지는 이유는 무엇입니까?</li><li>벤젠의 안정성을 에너지로 말하려면 무엇과 무엇을 비교해야 합니까?</li></ol></div>
+  <div class="pan" id="b9"><ul><li>서로 다른 과목의 탐구를 하나의 물음으로 묶을 수 있는지 확인합니다.</li><li>‘안정하다’는 말을 정량적으로 다룰 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c9">
+    <h4>본 질문에 답할 때</h4><ul><li>둘 다 ‘무엇을 근거로 안정하다고 말할 수 있는가’를 묻고 있다고 답합니다.</li><li>벤젠은 구조로, 삼원자분자는 에너지 함수의 최솟값으로 같은 물음에 접근했다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>퍼텐셜에너지의 감소폭이 운동에너지의 증가폭보다 크기 때문이며, 그래서 전체 에너지가 내려간다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>실제 벤젠과, 이중결합 세 개가 고립되어 있다고 가정한 가상의 분자를 비교해야 하고, 그 차이가 공명 안정화 에너지라고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘공명구조가 있어서 안정합니다’로 끝내면, 비교 대상을 묻는 질문에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="10" data-area="C" data-lo="10" data-hi="14">
+<div class="meta"><span class="chip c3">3학년 · 물리·지구·데이터</span><span class="src">노트 7쪽 (9/25, 자율탐구 — 균사체 다공성 바이오복합소재)</span></div>
+<p class="q">균사체 기반 다공성 소재의 음파 흡수를 다루면서, 헬름홀츠 공명진동수를 공동 부피와 구멍 길이·단면적으로 정리하고 크기가 다른 구멍을 여러 개 두면 여러 진동수를 잡을 수 있다고 적었습니다. 그 식에서 구멍 길이와 공동 부피가 각각 어느 쪽으로 작용하는지 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t10">00:00</div>
+  <div class="tbtn"><button class="go" data-t="10">답변 시작</button><button class="rs" data-t="10">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a10">꼬리 질문</button>
+    <button class="pb" data-p="b10">질문 의도</button>
+    <button class="pb" data-p="c10">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a10"><ol class="tq"><li>같은 쪽에 ‘고주파 음파가 감쇠된다’는 서술과 ‘헬름홀츠 공명으로 저·중주파를 흡수한다’는 서술이 함께 있습니다. 두 설명은 각각 어떤 구조가 담당합니까?</li><li>저주파 흡음을 재료를 바꾸지 않고 구조로 해결했다는 점이 인상적이었다고 적었습니다. 이 접근의 한계는 무엇입니까?</li></ol></div>
+  <div class="pan" id="b10"><ul><li>식을 외운 것이 아니라 변수의 방향으로 이해했는지 확인합니다.</li><li>한 소재 안의 서로 다른 흡음 기구를 구분하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c10">
+    <h4>본 질문에 답할 때</h4><ul><li>공명진동수는 공동 부피와 구멍 길이가 커질수록 낮아지고, 구멍 단면적이 커질수록 높아진다고 말합니다.</li><li>그래서 저주파를 잡으려면 공동을 키우거나 목을 길게 해야 한다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>고주파 감쇠는 균사체와 섬유가 만든 좁은 통로에서 공기 입자가 마찰·점성 저항을 받아 열로 바뀌는 다공성 흡음이고, 저·중주파는 공명 구조가 담당한다고 나눕니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>공명은 좁은 진동수 대역만 잡으므로 넓은 대역을 덮으려면 구멍 종류를 늘려야 하고, 그만큼 부피와 두께가 커진다고 답합니다. 실제 시편을 만들지 못해 이론적 탐구에 머문 점도 함께 말합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘구멍이 많으면 소리가 잘 흡수된다’처럼 뭉뚱그리면, 두 기구를 구분하지 못한 답이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="11" data-area="C" data-lo="10" data-hi="14">
+<div class="meta"><span class="chip c3">3학년 · 물리·지구·데이터</span><span class="src">노트 7쪽 (9/25, 아이디어 — 메카노포어 혈관 외유출 감지 필름)</span></div>
+<p class="q">혈관 밖으로 약물이 새면 주사 부위가 부풀어 오르는 것을 필름의 색 변화로 알리겠다는 아이디어를 냈고, PDA가 자극을 받으면 분자 사슬 배열과 공액 구조가 변해 흡수 파장이 달라진다고 정리했습니다. 이 필름이 임상에서 쓰이려면 무엇이 보장되어야 합니까?</p>
+<div class="tm">
+  <div class="tnum" id="t11">00:00</div>
+  <div class="tbtn"><button class="go" data-t="11">답변 시작</button><button class="rs" data-t="11">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a11">꼬리 질문</button>
+    <button class="pb" data-p="b11">질문 의도</button>
+    <button class="pb" data-p="c11">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a11"><ol class="tq"><li>노트에 ‘주변 조명색에 따라 오작동한다’는 한계를 적었습니다. 이 문제를 어떻게 다루겠습니까?</li><li>색이 한 번 변하면 되돌아오지 않는 성질은 이 용도에서 장점입니까, 단점입니까?</li></ol></div>
+  <div class="pan" id="b11"><ul><li>아이디어를 실제 사용 조건에서 검토할 수 있는지 확인합니다.</li><li>관찰된 한계를 해결 방향으로 바꿀 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c11">
+    <h4>본 질문에 답할 때</h4><ul><li>부종이 생길 만큼의 작은 변형에서 색이 변해야 하고, 평소 움직임에서는 변하지 않아야 한다는 역치 조건을 말합니다.</li><li>피부에 닿는 소재의 안전성과, 필름 두께가 균일해야 한다는 점도 함께 듭니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>색을 눈으로 보지 않고 기준색 패치를 나란히 두어 상대 비교하거나, 광센서로 특정 파장의 반사율을 읽어 조명의 영향을 줄이겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>짧은 시간의 누출도 놓치지 않고 기록으로 남는다는 점에서 장점이지만, 한 번 쓰면 재사용할 수 없고 오작동을 되돌릴 수 없다는 점에서 단점이라고 양쪽을 말합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘색이 변하니 바로 알 수 있습니다’에서 멈추면, 임상 조건을 따져 보지 않은 답이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="12" data-area="C" data-lo="10" data-hi="14">
+<div class="meta"><span class="chip c3">3학년 · 물리·지구·데이터</span><span class="src">노트 6쪽 (9/23~9/25, 수행평가 — 생명체는 열역학 제2법칙을 거스르는가)</span></div>
+<p class="q">생명체가 질서를 유지하는 것이 엔트로피 증가 법칙과 모순되어 보인다는 의문에서 출발해, 계와 주위를 나누어 전체 엔트로피 변화로 설명했습니다. 광합성을 예로 들어 그 논리를 따라가 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t12">00:00</div>
+  <div class="tbtn"><button class="go" data-t="12">답변 시작</button><button class="rs" data-t="12">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a12">꼬리 질문</button>
+    <button class="pb" data-p="b12">질문 의도</button>
+    <button class="pb" data-p="c12">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a12"><ol class="tq"><li>자기조직화로 질서가 생기려면 비평형 열린계여야 한다고 적었습니다. ‘비평형’이 왜 조건이 됩니까?</li><li>이 탐구의 한계로 전체 엔트로피 변화를 실제로 계산하지 못했다고 적었습니다. 계산하려 했다면 무엇이 걸림돌이었겠습니까?</li></ol></div>
+  <div class="pan" id="b12"><ul><li>개념을 구체적 사례에 적용할 수 있는지 확인합니다.</li><li>자신이 쓴 한계를 구체적으로 풀어낼 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c12">
+    <h4>본 질문에 답할 때</h4><ul><li>이산화탄소와 물에서 포도당이라는 복잡한 분자가 만들어져 계의 엔트로피는 줄지만, 태양 복사가 들어오고 열이 주위로 빠져나가며 주위의 엔트로피가 더 크게 늘어난다고 설명합니다.</li><li>따라서 전체 엔트로피는 증가하고 제2법칙과 어긋나지 않는다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>평형에 도달하면 흐름이 없어 구조를 유지할 에너지 공급이 끊기므로, 물질과 에너지가 계속 드나드는 비평형 상태여야 질서가 유지된다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>생명체는 수많은 반응이 동시에 일어나고 각 과정의 엔트로피 변화를 따로 측정하기 어려우며, 주위와 주고받는 열을 모두 추적할 수 없다는 점을 듭니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘열린계라서 괜찮습니다’ 한마디로 끝내면, 논리를 따라가 달라는 요구에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="13" data-area="C" data-lo="10" data-hi="14">
+<div class="meta"><span class="chip c3">3학년 · 물리·지구·데이터</span><span class="src">노트 3쪽 (9/18~9/19, 자율탐구 — 해수 염분·온도와 용존산소)</span></div>
+<p class="q">기포발생기 없이 실험했다가 기액평형에 도달했다고 착각해 실험이 한 번 어그러졌고, 이후 장시간 공기를 공급하는 방식을 제안했다고 적었습니다. 그때 ‘평형에 도달했다’고 판단할 기준을 무엇으로 삼겠습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t13">00:00</div>
+  <div class="tbtn"><button class="go" data-t="13">답변 시작</button><button class="rs" data-t="13">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a13">꼬리 질문</button>
+    <button class="pb" data-p="b13">질문 의도</button>
+    <button class="pb" data-p="c13">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a13"><ol class="tq"><li>NaCl 용액과 실제 해수의 염 조성이 다르다는 점을 한계로 적었습니다. 이 차이가 용존산소량에 어떤 방향으로 작용하겠습니까?</li><li>실패한 실험을 억지로 해석하지 않고 개선안을 낸 경험이 이후 탐구에 어떻게 남았습니까?</li></ol></div>
+  <div class="pan" id="b13"><ul><li>실패를 정리하는 방식과 측정 기준을 세우는 능력을 확인합니다.</li><li>경험이 태도로 이어졌는지 봅니다.</li></ul></div>
+  <div class="pan" id="c13">
+    <h4>본 질문에 답할 때</h4><ul><li>용존산소 측정값이 일정 시간 동안 더 이상 변하지 않을 때를 기준으로 삼고, 몇 분 간격으로 연속 측정해 변화폭이 측정 오차 안으로 들어오는 시점을 평형으로 보겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>해수에는 NaCl 말고도 여러 염이 섞여 있어 같은 염분 농도에서도 이온 세기가 달라지고, 그만큼 산소 용해도가 조금 달라질 수 있다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>결과가 안 나왔을 때 원인을 먼저 찾고 조건부터 다시 세우는 순서가 몸에 배었고, 드레싱 실험에서도 변인을 먼저 점검하게 되었다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘실패해서 아쉬웠다’는 감상으로 끝내면, 개선 과정을 보여 달라는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="14" data-area="C" data-lo="10" data-hi="14">
+<div class="meta"><span class="chip c3">3학년 · 물리·지구·데이터</span><span class="src">노트 7~8쪽 (9/25~10/1, 미세먼지 데이터 분석 / 중금속 흡착 필터 웹사이트)</span></div>
+<p class="q">미세먼지 탐구에서는 결측치와 센서 오류, 시간 불일치가 남으면 예측 정확도가 떨어진다고 정리했고, 흡착 필터 탐구에서는 문헌의 흡착 데이터를 데이터베이스로 만들어 조건에 맞는 소재를 추천하게 했습니다. 두 번째 탐구에서 데이터 품질은 어떻게 관리했습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t14">00:00</div>
+  <div class="tbtn"><button class="go" data-t="14">답변 시작</button><button class="rs" data-t="14">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a14">꼬리 질문</button>
+    <button class="pb" data-p="b14">질문 의도</button>
+    <button class="pb" data-p="c14">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a14"><ol class="tq"><li>문헌마다 측정 조건이 다른 값을 한 데이터베이스에 넣을 때 생기는 문제는 무엇입니까?</li><li>추천 결과가 틀렸을 때, 규칙이 틀린 것인지 데이터가 틀린 것인지 어떻게 구분하겠습니까?</li></ol></div>
+  <div class="pan" id="b14"><ul><li>한 탐구에서 얻은 기준을 다른 탐구에 적용했는지 확인합니다.</li><li>데이터 기반 설계의 신뢰성 문제를 인식하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c14">
+    <h4>본 질문에 답할 때</h4><ul><li>문헌 데이터에는 결측치보다 조건 불일치가 더 큰 문제였다고 말하고, 출처와 측정 조건을 함께 기록하지 못한 점을 한계로 인정합니다.</li><li>pH와 초기 농도, 접촉 시간 같은 조건을 항목으로 함께 저장했어야 한다고 보완 방향을 제시합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>같은 금속·같은 소재라도 조건이 다르면 흡착량이 달라지므로, 조건을 빼고 숫자만 모으면 서로 비교할 수 없는 값이 한 줄에 섞인다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>조건이 같은 사례 몇 개로 규칙을 고정해 두고, 데이터만 바꿔 가며 결과를 비교하면 어느 쪽 문제인지 좁힐 수 있다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘문헌 값이라 믿을 만합니다’로 답하면, 품질 관리를 묻는 질문을 비껴갑니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="15" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 8~9쪽 (9/25~10/3, 자율탐구 — 다공성 바이오 스캐폴드)</span></div>
+<p class="q">기공 크기가 세포가 통과하기 적절한 사건을 A, 세포가 스캐폴드 내부까지 침투한 사건을 B로 두고, 기공 구조와 세포 침투가 독립이라면 P(B|A)=P(B)여야 하는데 실제로는 다르다고 적었습니다. 이 결론의 근거는 무엇이었습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t15">00:00</div>
+  <div class="tbtn"><button class="go" data-t="15">답변 시작</button><button class="rs" data-t="15">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a15">꼬리 질문</button>
+    <button class="pb" data-p="b15">질문 의도</button>
+    <button class="pb" data-p="c15">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a15"><ol class="tq"><li>노트의 발전 방향에는 실제 기공 크기와 침투율 데이터로 조건부확률을 직접 계산해 독립성을 비교하겠다고 적혀 있습니다. 그렇다면 지금의 결론은 어떤 성격입니까?</li><li>A를 ‘기공 크기가 적절하다’로 정의하려면 ‘적절하다’의 기준을 숫자로 정해야 합니다. 무엇을 기준으로 삼겠습니까?</li></ol></div>
+  <div class="pan" id="b15"><ul><li>주장과 근거의 거리를 스스로 잴 수 있는지 확인합니다.</li><li>사건을 측정 가능한 형태로 정의할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c15">
+    <h4>본 질문에 답할 때</h4><ul><li>측정 데이터 없이 문헌과 개념에 기대어 세운 가설이었다고 먼저 분명히 말합니다.</li><li>기공이 세포보다 작으면 침투가 막히므로 두 사건이 무관할 수 없다는 것이 논리적 근거였다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>검증된 결론이 아니라 검증해야 할 가설이며, 그래서 노트에도 발전 방향으로 직접 계산을 적어 두었다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>세포의 지름을 기준으로, 기공 지름이 세포 지름의 몇 배 이상인 구간을 A로 정의하고, 그 경계값은 선행 연구의 범위를 참고해 정하겠다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘독립이 아닙니다’라고 단정하면, 데이터가 없는 상태에서 결론을 내린 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="16" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 8쪽 (9/25~10/1, 스캐폴드 공극률 적분)</span></div>
+<p class="q">위치 r에서의 공극률 φ(r)을 두고 공기 부피와 실제 부피를 각각 ∫φ(r)·2πrh dr와 ∫(1−φ(r))·2πrh dr로 세웠습니다. 2πrh dr이라는 미소 부피가 어떤 모양의 조각인지 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t16">00:00</div>
+  <div class="tbtn"><button class="go" data-t="16">답변 시작</button><button class="rs" data-t="16">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a16">꼬리 질문</button>
+    <button class="pb" data-p="b16">질문 의도</button>
+    <button class="pb" data-p="c16">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a16"><ol class="tq"><li>이 식은 공극률이 반지름 방향으로만 달라진다고 가정합니다. 실제 스캐폴드에서 이 가정이 깨지는 경우는 언제입니까?</li><li>공극률이 커지면 세포 침투 공간은 늘고 기계적 강도는 떨어집니다. 이 둘을 함께 만족시키려면 무엇을 바꿔야 합니까?</li></ol></div>
+  <div class="pan" id="b16"><ul><li>적분 설정의 의미를 도형으로 설명할 수 있는지 확인합니다.</li><li>수식의 가정이 실제와 어긋나는 지점을 아는지 봅니다.</li></ul></div>
+  <div class="pan" id="c16">
+    <h4>본 질문에 답할 때</h4><ul><li>반지름 r에서 두께 dr, 높이 h인 얇은 원통 껍질이라고 말합니다.</li><li>그 껍질의 옆넓이 2πrh에 두께 dr을 곱한 것이 미소 부피이고, 이를 0부터 R까지 더해 전체를 구한다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>제작 방식 때문에 위아래로 기공 분포가 달라지거나, 동결건조에서 바깥쪽이 먼저 얼어 가장자리와 중심의 구조가 달라지는 경우를 듭니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>전체 공극률을 올리는 대신 기공의 연결성과 배치를 설계해, 같은 공극률에서도 하중을 받는 골격이 이어지도록 만들겠다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘부피를 적분으로 구했습니다’로 끝내면, 식의 의미를 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="17" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 12쪽 (10/4~10/7, 자율탐구 — MOFs의 중심 금속과 색 반응)</span></div>
+<p class="q">Cu-MOF는 d-d 전이와 LMCT가 함께 나타나 구조 왜곡에 민감하고, Fe-MOF는 리간드에서 Fe로 전하가 이동해 강한 흡수가 생긴다고 정리했습니다. d-d 전이와 LMCT 가운데 어느 쪽이 더 강한 흡수를 내는지, 그 이유와 함께 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t17">00:00</div>
+  <div class="tbtn"><button class="go" data-t="17">답변 시작</button><button class="rs" data-t="17">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a17">꼬리 질문</button>
+    <button class="pb" data-p="b17">질문 의도</button>
+    <button class="pb" data-p="c17">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a17"><ol class="tq"><li>그렇다면 Co-MOF처럼 d-d 전이만 나타나는 경우 색은 어떤 특징을 가집니까?</li><li>Cu²⁺가 특히 구조 왜곡에 민감한 이유를 전자 배치와 연결해 말씀해 주십시오.</li></ol></div>
+  <div class="pan" id="b17"><ul><li>표에 적은 전이 종류를 세기까지 구분해 이해했는지 확인합니다.</li><li>전자 배치와 구조를 연결할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c17">
+    <h4>본 질문에 답할 때</h4><ul><li>LMCT가 훨씬 강하다고 답하고, d-d 전이는 같은 d 오비탈 사이의 전이라 선택 규칙상 제한을 받아 흡수가 약하다고 설명합니다.</li><li>그래서 LMCT를 보이는 화합물이 진한 색을 띤다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>흡수가 약해 비교적 옅은 색을 띠고, 배위 환경이 바뀌면 분리 에너지가 달라져 색조가 옮겨 간다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>Cu²⁺는 d⁹이라 전자 배치가 비대칭이고, 축 방향이 늘어나는 얀-텔러 왜곡이 일어나 오비탈 에너지 간격이 달라지기 때문이라고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘금속마다 색이 다릅니다’로 끝내면, 세기와 원인을 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="18" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 12쪽 (10/4~10/7, MOFs 응용 가능성)</span></div>
+<p class="q">MOF의 응용 가능성으로 습도·가스 센서와 광촉매, 배터리 전극을 들었고, 비표면적이 커야 하는 이유를 기공 내부에 많은 물질을 흡착할 수 있기 때문이라고 적었습니다. 이 설명을 3학년 때 한 중금속 흡착 탐구와 이어 보면 무엇이 보입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t18">00:00</div>
+  <div class="tbtn"><button class="go" data-t="18">답변 시작</button><button class="rs" data-t="18">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a18">꼬리 질문</button>
+    <button class="pb" data-p="b18">질문 의도</button>
+    <button class="pb" data-p="c18">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a18"><ol class="tq"><li>비표면적이 크면 흡착량이 늘지만, 흡착 속도까지 같이 빨라진다고 할 수 있습니까?</li><li>중심 금속과 리간드, 결함을 바꾸면 물성을 조절할 수 있다고 적었습니다. 지원 학부에서 하고 싶은 일과 어떻게 이어집니까?</li></ol></div>
+  <div class="pan" id="b18"><ul><li>학년을 넘어 같은 주제를 끌고 왔는지 확인합니다.</li><li>구조 설계로 물성을 바꾼다는 관점이 진로와 이어지는지 봅니다.</li></ul></div>
+  <div class="pan" id="c18">
+    <h4>본 질문에 답할 때</h4><ul><li>둘 다 ‘표면에서 무엇이 얼마나 붙는가’를 다루며, 흡착제의 성능이 재료의 화학적 성질과 구조 두 가지로 결정된다는 점이 공통이라고 말합니다.</li><li>키토산-폐산호에서는 작용기가, MOF에서는 기공 구조가 그 역할을 했다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>흡착 속도는 기공 안으로 물질이 들어가는 확산에도 좌우되므로, 기공이 좁고 길면 표면적이 커도 속도는 오히려 느려질 수 있다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>구조를 설계해 물성을 바꾸는 일을 하고 싶고, 노트에 적은 대로 그것이 신소재공학과 이어진다고 보아 지원 학부에서 나노바이오소재 쪽을 공부하고 싶다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>응용 분야를 나열만 하면, 자기 탐구와의 연결을 보여 주지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="19" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 13쪽 (10/7, 논문 탐구 — 방사성 표지 CRISPR 나노전달체)</span></div>
+<p class="q">CRISPR-Cas12a에 방사성 동위원소를 표지해 지질 나노입자에 담고, PET으로 체내 분포를 추적해 암 조직 도달 여부를 확인하는 연구를 정리했습니다. 유전자 가위가 어디에 있는지를 꼭 알아야 하는 이유를 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t19">00:00</div>
+  <div class="tbtn"><button class="go" data-t="19">답변 시작</button><button class="rs" data-t="19">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a19">꼬리 질문</button>
+    <button class="pb" data-p="b19">질문 의도</button>
+    <button class="pb" data-p="c19">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a19"><ol class="tq"><li>변인 정리에서 종속변인을 ‘PET에서 나타난 체내 분포, 암 억제 효과’로 적었습니다. 이 두 가지는 같은 층위의 결과입니까?</li><li>이 기술의 한계로 비표적 편집과 나노입자의 비특이적 조직 축적을 들었습니다. 둘 가운데 먼저 해결해야 할 것은 무엇이라고 보십니까?</li></ol></div>
+  <div class="pan" id="b19"><ul><li>논문의 설계 의도를 자기 말로 설명할 수 있는지 확인합니다.</li><li>결과 지표의 성격을 구분하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c19">
+    <h4>본 질문에 답할 때</h4><ul><li>실제로 암 조직까지 전달되었는지를 확인해야 편집 효과와 부작용 가능성을 제대로 평가할 수 있다고 말합니다.</li><li>전달이 안 된 것인지, 전달은 됐는데 편집이 안 된 것인지 구분할 수 없으면 원인을 좁힐 수 없다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>분포는 전달 과정의 중간 지표이고 암 억제 효과는 최종 결과이므로 층위가 다르며, 분포가 억제 효과의 원인을 설명하는 자료로 쓰인다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>전달의 정확도가 먼저라고 보고, 표적에 닿지 않으면 편집 정확도를 아무리 높여도 효과가 나지 않으며 다른 조직에 쌓이면 부작용이 커진다고 설명합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘좋은 기술이라고 생각했다’는 감상으로 흐르면, 설계를 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="20" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 12~13쪽 (10/4~10/7, 3분 발표 — 혈당 조절 가능한 콘택트렌즈)</span></div>
+<p class="q">혈액 대신 눈물의 포도당을 이용하되 개인마다 시간 지연이 있어 눈물 조성과 혈당의 상관관계를 피어슨 상관계수로 분석하겠다고 적었습니다. 시간 지연이 있는 두 신호에 상관계수를 그대로 쓰면 어떤 일이 생깁니까?</p>
+<div class="tm">
+  <div class="tnum" id="t20">00:00</div>
+  <div class="tbtn"><button class="go" data-t="20">답변 시작</button><button class="rs" data-t="20">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a20">꼬리 질문</button>
+    <button class="pb" data-p="b20">질문 의도</button>
+    <button class="pb" data-p="c20">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a20"><ol class="tq"><li>그 문제를 다루려면 분석을 어떻게 바꾸겠습니까?</li><li>효소의 기질 특이성을 이용해 원하는 물질만 감지하는 바이오센서를 만들겠다고 적었습니다. 이때 효소를 쓰는 센서의 약점은 무엇입니까?</li></ol></div>
+  <div class="pan" id="b20"><ul><li>통계 방법을 데이터의 성질에 맞춰 쓸 수 있는지 확인합니다.</li><li>센서 소재의 한계를 아는지 봅니다.</li></ul></div>
+  <div class="pan" id="c20">
+    <h4>본 질문에 답할 때</h4><ul><li>같은 시각끼리 짝지으면 실제로는 관련이 있어도 상관계수가 낮게 나온다고 말합니다.</li><li>그래서 상관이 없다는 결론을 잘못 내릴 수 있다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>한쪽을 일정 시간만큼 밀어 가며 상관계수를 구해 가장 높아지는 지연 시간을 찾고, 그 지연을 적용한 뒤 상관을 보겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>효소는 온도와 pH에 따라 활성이 변하고 시간이 지나면 변성되므로, 보관 조건과 수명이 센서의 신뢰도를 제한한다고 답합니다. 노트에 적은 대로 단백질의 3차 구조가 유지되어야 합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘상관계수로 분석했습니다’에서 멈추면, 지연을 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="21" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 10쪽 (10/3, 수행평가 — 소실점을 이용한 카메라 앵글 추정)</span></div>
+<p class="q">연직방향 소실점을 기준으로 했을 때 θ가 14.69°, ψ가 31.09°였고, 사진의 중심을 기준으로 했을 때는 14.34°와 30.91°였습니다. 기준을 바꾸었을 뿐인데 값이 달라진 이유를 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t21">00:00</div>
+  <div class="tbtn"><button class="go" data-t="21">답변 시작</button><button class="rs" data-t="21">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a21">꼬리 질문</button>
+    <button class="pb" data-p="b21">질문 의도</button>
+    <button class="pb" data-p="c21">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a21"><ol class="tq"><li>두 값 가운데 어느 쪽이 참값에 가까운지 판단하려면 무엇이 더 필요합니까?</li><li>한계로 렌즈 왜곡과 절대거리 부족을 들었습니다. 렌즈 왜곡은 이 추정에 어떤 방식으로 끼어듭니까?</li></ol></div>
+  <div class="pan" id="b21"><ul><li>같은 자료에서 다른 값이 나왔을 때 원인을 설명할 수 있는지 확인합니다.</li><li>오차의 구조를 아는지 봅니다.</li></ul></div>
+  <div class="pan" id="c21">
+    <h4>본 질문에 답할 때</h4><ul><li>두 방법이 수선의 발을 내리는 기준점이 달라 S1과 S2를 나누는 위치가 달라지고, 그 비율이 각도로 이어지기 때문이라고 설명합니다.</li><li>0.35°와 0.18° 차이는 기준 선택에서 오는 체계적 차이라고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>실제 건물의 치수나 두 지점 사이의 실제 거리처럼 외부에서 확인 가능한 값이 있어야 어느 추정이 맞는지 가릴 수 있다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>직선이어야 할 선이 사진에서 휘어 소실점 위치가 밀리고, 그 작은 이동이 각도 계산에 그대로 전달된다고 답합니다. 보정하면 추정이 정확해진다고 덧붙입니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘기준이 달라서 그렇습니다’ 한마디로 끝내면, 계산 과정을 짚어 달라는 요구에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="22" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 13~14쪽 (10/7, 발표 — GMS-5 자료를 이용한 구름 수액량 추정)</span></div>
+<p class="q">지상 마이크로파 복사계는 상관계수 0.86에 RMSE 9.23 mg/cm², SSM/I 자료는 0.84에 14.02 mg/cm²였고, 회귀식 기울기는 각각 1.125와 0.794였습니다. 상관계수는 비슷한데 기울기가 1을 사이에 두고 갈린 것은 무엇을 뜻합니까?</p>
+<div class="tm">
+  <div class="tnum" id="t22">00:00</div>
+  <div class="tbtn"><button class="go" data-t="22">답변 시작</button><button class="rs" data-t="22">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a22">꼬리 질문</button>
+    <button class="pb" data-p="b22">질문 의도</button>
+    <button class="pb" data-p="c22">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a22"><ol class="tq"><li>그렇다면 두 자료 가운데 어느 쪽이 더 정확하다고 말할 때, 어떤 지표를 근거로 들어야 합니까?</li><li>비어-램버트 법칙을 구름에 적용할 때, 가시 영역에서는 물방울에 의한 산란이 지배적이라고 정리했습니다. 그런데도 이 법칙을 쓴 근거는 무엇입니까?</li></ol></div>
+  <div class="pan" id="b22"><ul><li>통계 지표를 각각의 의미로 구분해 읽는지 확인합니다.</li><li>모델의 적용 범위를 스스로 따져 보았는지 봅니다.</li></ul></div>
+  <div class="pan" id="c22">
+    <h4>본 질문에 답할 때</h4><ul><li>상관계수는 경향이 얼마나 함께 움직이는지만 말하고 치우침은 말해 주지 않는다고 설명합니다.</li><li>기울기 1.125는 값이 클수록 과대평가, 0.794는 과소평가로 치우친다는 뜻이며 두 자료의 편향 방향이 반대라고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>RMSE처럼 오차의 크기를 재는 지표를 함께 보아야 하고, 기울기와 절편으로 편향을 따로 확인해야 한다고 답합니다. 이 기준으로는 RMSE가 작은 지상 복사계 쪽이 낫다고 말합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>빛이 매질을 지날수록 감쇠가 지수적으로 커진다는 개념을 구름에 옮긴 것이며, 흡수가 아니라 산란이 주된 과정이므로 비어-램버트 법칙이 알베도를 직접 결정한다기보다 개념적으로 연결한 것이라고 솔직히 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘상관계수가 높아서 정확합니다’로 답하면, 질문이 지적한 지점을 그대로 지나칩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="23" data-area="D" data-lo="15" data-hi="23">
+<div class="meta"><span class="chip c4">2학년 · 설계와 해석</span><span class="src">노트 9~10쪽 (10/1~10/3, 자율탐구 — 정n면체 회전체 부피 / 바이어슈트라스 함수)</span></div>
+<p class="q">정십이면체는 단면 모양이 변하는 구간마다 적분 구간을 나누어 부피를 구했고, 바이어슈트라스 함수에서는 모든 점에서 연속이지만 미분이 불가능하다는 것을 따라갔습니다. 두 탐구에서 공통으로 쓴 수학적 태도는 무엇입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t23">00:00</div>
+  <div class="tbtn"><button class="go" data-t="23">답변 시작</button><button class="rs" data-t="23">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a23">꼬리 질문</button>
+    <button class="pb" data-p="b23">질문 의도</button>
+    <button class="pb" data-p="c23">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a23"><ol class="tq"><li>바이어슈트라스 함수가 연속인 이유와 미분 불가능한 이유를 각각 한 가지 근거로 말씀해 주십시오.</li><li>정육면체를 대각선 축으로 돌린 회전체의 부피를 두 구간으로 나누어 더해 πa³/√3을 얻었습니다. 구간을 나눈 기준은 무엇이었습니까?</li></ol></div>
+  <div class="pan" id="b23"><ul><li>서로 다른 주제에서 공통 태도를 끌어낼 수 있는지 확인합니다.</li><li>계산 과정을 설계 의도로 설명할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c23">
+    <h4>본 질문에 답할 때</h4><ul><li>직관으로 당연해 보이는 것을 의심하고, 구간이나 조건을 나누어 하나씩 확인하는 태도라고 답합니다.</li><li>연속이면 미분 가능할 것이라는 직관과, 회전체 단면이 하나의 식으로 쓰일 것이라는 직관을 둘 다 깨뜨린 경험이었다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>항의 크기가 등비적으로 줄어 급수가 고르게 수렴하므로 연속이고, 미분한 급수에서는 주파수가 더 빠르게 커져 차분몫이 한 값으로 수렴하지 않으므로 미분이 불가능하다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>회전축에서 가장 먼 점이 어느 모서리 위에 있는지가 바뀌는 지점을 기준으로 나누었고, 그 지점 전후로 반지름 함수의 식이 달라진다고 설명합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘어렵지만 흥미로웠다’는 감상으로 흐르면, 공통점을 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="24" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">노트 15쪽 (1학년 수학 수행평가 — 쌍곡포물면 특징 증명)</span></div>
+<p class="q">이차함수의 평행이동을 3차원으로 확장해 z = x²/a² − y²/b² 라는 표준형에 이르렀다고 적었습니다. 평면에서의 평행이동과 이 곡면이 어떻게 이어지는지 설명해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t24">00:00</div>
+  <div class="tbtn"><button class="go" data-t="24">답변 시작</button><button class="rs" data-t="24">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a24">꼬리 질문</button>
+    <button class="pb" data-p="b24">질문 의도</button>
+    <button class="pb" data-p="c24">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a24"><ol class="tq"><li>이 곡면 위의 원점은 어떤 점입니까?</li><li>a와 b의 값을 바꾸면 곡면의 모양은 어떻게 달라집니까?</li></ol></div>
+  <div class="pan" id="b24"><ul><li>1학년 때의 탐구를 지금도 자기 말로 복원할 수 있는지 확인합니다.</li><li>식의 계수와 도형의 모양을 연결하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c24">
+    <h4>본 질문에 답할 때</h4><ul><li>y를 고정하면 x에 대한 위로 볼록한 포물선, x를 고정하면 y에 대한 아래로 볼록한 포물선이 되고, 그 포물선이 다른 축을 따라 움직이며 곡면을 만든다고 설명합니다.</li><li>평면에서 한 포물선을 옮기던 것이, 3차원에서는 포물선이 다른 포물선을 따라 미끄러지는 것으로 확장된다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>두 방향의 곡률 부호가 반대인 안장점이며, 극대도 극소도 아닌 점이라고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>a가 커지면 x 방향 포물선이 완만해지고, b가 커지면 y 방향이 완만해져 안장의 폭과 깊이가 달라진다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>식만 외워 말하면, 평행이동과의 연결을 묻는 질문에 답하지 못합니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="25" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">노트 15쪽 (1학년 수학 수행평가 — 쌍곡포물면)</span></div>
+<p class="q">노트에 ‘교차 단면이 포물선이다. 쌍곡포물면은 어디서 잘라도 포물선이다’라고 적었습니다. 이 문장이 모든 경우에 성립합니까?</p>
+<div class="tm">
+  <div class="tnum" id="t25">00:00</div>
+  <div class="tbtn"><button class="go" data-t="25">답변 시작</button><button class="rs" data-t="25">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a25">꼬리 질문</button>
+    <button class="pb" data-p="b25">질문 의도</button>
+    <button class="pb" data-p="c25">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a25"><ol class="tq"><li>z = k 인 평면으로 자르면 어떤 곡선이 나옵니까?</li><li>그 결과가 ‘쌍곡포물면’이라는 이름과 어떻게 이어집니까?</li></ol></div>
+  <div class="pan" id="b25"><ul><li>자기가 쓴 일반화 문장을 검증할 수 있는지 확인합니다.</li><li>이름과 성질을 연결해 이해했는지 봅니다.</li></ul></div>
+  <div class="pan" id="c25">
+    <h4>본 질문에 답할 때</h4><ul><li>성립하지 않는다고 먼저 말합니다. 축에 평행한 연직 평면으로 자르면 포물선이지만, 다른 방향으로 자르면 다른 곡선이 나온다고 설명합니다.</li><li>‘어디서 잘라도’라는 표현이 지나쳤고, ‘연직 단면이 포물선’으로 적었어야 한다고 정정합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>k가 0이 아니면 쌍곡선이 나오고, k가 0이면 서로 교차하는 두 직선이 된다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>연직 단면은 포물선, 수평 단면은 쌍곡선이라서 두 이름이 합쳐졌다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘네, 모두 포물선입니다’라고 버티면, 수평 단면 한 번만 확인해도 드러나는 사실을 놓친 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="26" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">노트 15쪽 (1학년 수학 수행평가 — 쌍곡포물면)</span></div>
+<p class="q">‘직선 격자구조로 구성되어, 입체도형이지만 2차원인 직선들로 만들 수 있다’고 적었습니다. 이 문장에서 고쳐야 할 표현을 짚고, 그 성질을 정확한 용어로 다시 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t26">00:00</div>
+  <div class="tbtn"><button class="go" data-t="26">답변 시작</button><button class="rs" data-t="26">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a26">꼬리 질문</button>
+    <button class="pb" data-p="b26">질문 의도</button>
+    <button class="pb" data-p="c26">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a26"><ol class="tq"><li>곡면 위를 지나는 직선이 실제로 있다는 것을 어떻게 보이겠습니까?</li><li>이 성질이 건축이나 구조 설계에서 어떤 이점이 됩니까?</li></ol></div>
+  <div class="pan" id="b26"><ul><li>용어를 정확히 쓰는 습관을 확인합니다.</li><li>수학적 성질을 공학적 쓸모로 옮길 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c26">
+    <h4>본 질문에 답할 때</h4><ul><li>직선은 1차원이므로 ‘2차원인 직선’은 잘못된 표현이라고 먼저 바로잡습니다.</li><li>곡면 전체가 직선들로 덮인다는 뜻이고, 이런 곡면을 선직면이라고 부른다고 정확히 말합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>z = x² − y² 를 (x+y)(x−y)로 묶고, x+y = t 로 두면 z = t(x−y)가 되어 각 t마다 직선이 하나씩 얻어진다는 식으로 보이겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>곡면인데도 곧은 부재만으로 거푸집을 짜거나 뼈대를 세울 수 있어, 제작이 쉬워지고 비용이 줄어든다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>표현을 고치지 않고 넘어가면, 지적을 받아들이지 않은 인상을 줍니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="27" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">노트 15쪽 (1학년 수학 수행평가 — 평균곡률 계산)</span></div>
+<p class="q">평균곡률을 H = 4(y²−x²)/(1+4x²+4y²)^{3/2} 로 정리하고, 점 (1, 0, 1)에서 −4/5^{3/2}로 0이 아님을 보였습니다. 이 결과가 뜻하는 바를 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t27">00:00</div>
+  <div class="tbtn"><button class="go" data-t="27">답변 시작</button><button class="rs" data-t="27">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a27">꼬리 질문</button>
+    <button class="pb" data-p="b27">질문 의도</button>
+    <button class="pb" data-p="c27">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a27"><ol class="tq"><li>평균곡률이 0이 되는 점은 이 곡면 위 어디입니까?</li><li>이중곡률을 x축 방향은 양, y축 방향은 음이라고 적었습니다. 이것은 평균곡률과 어떻게 다른 이야기입니까?</li></ol></div>
+  <div class="pan" id="b27"><ul><li>계산을 끝내고 그 의미까지 말할 수 있는지 확인합니다.</li><li>곡률의 두 개념을 구분하는지 봅니다.</li></ul></div>
+  <div class="pan" id="c27">
+    <h4>본 질문에 답할 때</h4><ul><li>평균곡률이 0이 아니므로 이 점에서는 두 방향의 곡률이 서로 상쇄되지 않는다는 뜻이라고 말합니다.</li><li>따라서 이 곡면은 전체가 극소곡면은 아니라고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>y² = x² 인 점들, 즉 y = x 와 y = −x 를 따르는 점에서 H가 0이 된다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>이중곡률은 두 방향의 곡률 부호가 반대라는 것이고 가우스 곡률이 음수임을 뜻하며, 평균곡률은 두 주곡률의 평균이라 부호가 반대여도 크기가 다르면 0이 아니라고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>계산 결과만 읊고 의미를 말하지 않으면, 질문의 뒷부분에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="28" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">1학년 쌍곡포물면 → 3학년 바이오소재 (노트 전체)</span></div>
+<p class="q">1학년 때는 곡면의 성질을 증명했고, 2학년에는 다공성 스캐폴드의 구조를 확률과 적분으로 다루었으며, 3학년에는 균사체 소재의 구멍 구조로 음파 흡수를 설계했습니다. 세 탐구를 관통하는 본인의 관심을 한 문장으로 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t28">00:00</div>
+  <div class="tbtn"><button class="go" data-t="28">답변 시작</button><button class="rs" data-t="28">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a28">꼬리 질문</button>
+    <button class="pb" data-p="b28">질문 의도</button>
+    <button class="pb" data-p="c28">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a28"><ol class="tq"><li>그 관심이 지원 학부의 어느 영역과 맞닿는다고 보십니까?</li><li>입학 후 1·2학년 동안 무엇을 먼저 공부하고 싶습니까?</li></ol></div>
+  <div class="pan" id="b28"><ul><li>3년간의 활동을 하나의 흐름으로 설명할 수 있는지 확인합니다.</li><li>지원 동기가 학업 계획으로 이어지는지 봅니다.</li></ul></div>
+  <div class="pan" id="c28">
+    <h4>본 질문에 답할 때</h4><ul><li>재료를 바꾸지 않고 구조를 설계해 원하는 기능을 얻는 일에 관심이 있다고 한 문장으로 말합니다.</li><li>곡면의 모양, 기공의 분포, 구멍의 크기가 각각 강도와 세포 침투와 흡음을 결정했다는 점을 근거로 듭니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>생체 소재의 구조를 설계하는 나노바이오소재 쪽과 가장 가깝다고 보며, 생체의공학 쪽 과목도 함께 듣고 싶다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>재료의 구조와 물성을 다루는 기초 과목과 수학·역학을 먼저 단단히 하고, 학부 연구 기회가 열리면 다공성 소재 쪽 실험에 참여하고 싶다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>학과 홍보 문구를 옮기면, 자기 탐구와의 연결이 보이지 않습니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="29" data-area="E" data-lo="24" data-hi="29">
+<div class="meta"><span class="chip c5">1학년 · 쌍곡포물면과 진로</span><span class="src">노트 전체 (탐구 기록 방식)</span></div>
+<p class="q">노트에는 탐구마다 ‘느낀점’과 ‘질문’을 스스로 적어 두었고, 그 질문 가운데 상당수가 한계와 개선점이었습니다. 자신의 탐구에서 한계를 먼저 적는 습관이 어떤 도움이 되었습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t29">00:00</div>
+  <div class="tbtn"><button class="go" data-t="29">답변 시작</button><button class="rs" data-t="29">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a29">꼬리 질문</button>
+    <button class="pb" data-p="b29">질문 의도</button>
+    <button class="pb" data-p="c29">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a29"><ol class="tq"><li>오늘 면접에서도 제가 지적한 오류가 몇 군데 있었습니다. 그 지적을 받았을 때 어떤 생각이 들었습니까?</li><li>앞으로 연구에서 틀린 결과를 얻었을 때, 그것을 어떻게 다루겠습니까?</li></ol></div>
+  <div class="pan" id="b29"><ul><li>연구 정직성과 자기 점검 태도를 확인합니다.</li><li>지적을 받아들이는 방식을 봅니다.</li></ul></div>
+  <div class="pan" id="c29">
+    <h4>본 질문에 답할 때</h4><ul><li>한계를 먼저 적어 두면 다음 탐구에서 그 부분부터 설계하게 된다고 말합니다.</li><li>용존산소 실험의 기액평형, 드레싱 실험의 반복 부족처럼 실제로 다음 탐구의 출발점이 된 예를 듭니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>기록을 다시 확인하지 않은 부분이 드러났다고 솔직히 말하고, 어느 지점을 어떻게 고치면 되는지 구체적으로 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>결과를 고치지 않고 그대로 남긴 뒤 원인을 찾고, 조건을 바꿔 다시 측정하겠다고 답합니다. 틀린 결과도 조건과 함께 기록해야 다음 사람이 같은 실수를 피한다고 말합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>지적을 모두 수긍만 하고 넘어가면, 스스로 점검한 흔적이 보이지 않습니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl end" data-i="30" data-area="Z" data-lo="0" data-hi="30">
+<p class="q big">여기까지 왔어. 끝까지 한 번 돌았으면 그걸로 충분해.</p>
+<div class="sum"><div><b id="sumAll">00:00</b><span>전체 시간</span></div><div><b id="sumAvg">00:00</b><span>문항당 평균</span></div></div>
+<p class="note">답은 외우는 게 아니라 뼈대만 기억하면 돼. 막히면 아는 데까지 말하고, 모르면 모른다고 해도 괜찮아.</p>
+</section></div></main>
+
+<nav class="nav">
+ <button id="btnPrev">← 이전</button>
+ <span class="pos" id="pos">1 / 30</span>
+ <button id="btnMenu">목록</button>
+ <button id="btnNext">다음 →</button>
+</nav>
+
+<div id="menu">
+ <div class="mh"><h2>문항 목록</h2><button id="btnClose">닫기</button></div>
+ <div class="mlist"><button class="mi" data-go="0"><span class="mn">Q01</span><span class="mc c1">3학년 생명</span><span class="mt">빛으로 약물 방출을 조절하는 자가조절형 OLED 상처치료 패치 논문을 읽고, 630…</span></button><button class="mi" data-go="1"><span class="mn">Q02</span><span class="mc c1">3학년 생명</span><span class="mt">SDS-PAGE에서 stacking gel은 단백질을 좁은 밴드로 압축해 출발선을 …</span></button><button class="mi" data-go="2"><span class="mn">Q03</span><span class="mc c1">3학년 생명</span><span class="mt">인공피부 모사체 위에 A 무처리, B 일반 거즈, C 젤라틴 하이드로겔, D 키토산…</span></button><button class="mi" data-go="3"><span class="mn">Q04</span><span class="mc c1">3학년 생명</span><span class="mt">실험 변인표에 통제변인을 ‘나머지’라고만 적었습니다. 이 실험에서 반드시 통제해야 …</span></button><button class="mi" data-go="4"><span class="mn">Q05</span><span class="mc c1">3학년 생명</span><span class="mt">배지아트에서 균주마다 증식 속도와 집락 특성이 달라 흰색 균이 너무 빨리 자라자, …</span></button><button class="mi" data-go="5"><span class="mn">Q06</span><span class="mc c2">3학년 화학·수학</span><span class="mt">화학 실험에서 한계 흡착량을 엄밀히 말하기 어려웠던 점을 수학으로 풀어, 함숫값의 …</span></button><button class="mi" data-go="6"><span class="mn">Q07</span><span class="mc c2">3학년 화학·수학</span><span class="mt">후속 방향으로 실제 평형농도와 흡착량 데이터를 Langmuir 식에 대입해 잔차와 …</span></button><button class="mi" data-go="7"><span class="mn">Q08</span><span class="mc c2">3학년 화학·수학</span><span class="mt">HSAB로 흡착률 차이를 설명하면서 Zn²⁺(70%)와 Ni²⁺(2%)에 ‘bord…</span></button><button class="mi" data-go="8"><span class="mn">Q09</span><span class="mc c2">3학년 화학·수학</span><span class="mt">Cu²⁺가 흡착되지 않은 이유를 ‘Cu²⁺ 농도가 다른 금속보다 높았기 때문’이라고…</span></button><button class="mi" data-go="9"><span class="mn">Q10</span><span class="mc c2">3학년 화학·수학</span><span class="mt">벤젠에서 각 탄소의 p 오비탈이 연속적으로 겹쳐 π 전자가 고리에 비편재화되고 그래…</span></button><button class="mi" data-go="10"><span class="mn">Q11</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">균사체 기반 다공성 소재의 음파 흡수를 다루면서, 헬름홀츠 공명진동수를 공동 부피와…</span></button><button class="mi" data-go="11"><span class="mn">Q12</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">혈관 밖으로 약물이 새면 주사 부위가 부풀어 오르는 것을 필름의 색 변화로 알리겠다…</span></button><button class="mi" data-go="12"><span class="mn">Q13</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">생명체가 질서를 유지하는 것이 엔트로피 증가 법칙과 모순되어 보인다는 의문에서 출발…</span></button><button class="mi" data-go="13"><span class="mn">Q14</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">기포발생기 없이 실험했다가 기액평형에 도달했다고 착각해 실험이 한 번 어그러졌고, …</span></button><button class="mi" data-go="14"><span class="mn">Q15</span><span class="mc c3">3학년 물리·데이터</span><span class="mt">미세먼지 탐구에서는 결측치와 센서 오류, 시간 불일치가 남으면 예측 정확도가 떨어진…</span></button><button class="mi" data-go="15"><span class="mn">Q16</span><span class="mc c4">2학년</span><span class="mt">기공 크기가 세포가 통과하기 적절한 사건을 A, 세포가 스캐폴드 내부까지 침투한 사…</span></button><button class="mi" data-go="16"><span class="mn">Q17</span><span class="mc c4">2학년</span><span class="mt">위치 r에서의 공극률 φ(r)을 두고 공기 부피와 실제 부피를 각각 ∫φ(r)·2π…</span></button><button class="mi" data-go="17"><span class="mn">Q18</span><span class="mc c4">2학년</span><span class="mt">Cu-MOF는 d-d 전이와 LMCT가 함께 나타나 구조 왜곡에 민감하고, Fe-M…</span></button><button class="mi" data-go="18"><span class="mn">Q19</span><span class="mc c4">2학년</span><span class="mt">MOF의 응용 가능성으로 습도·가스 센서와 광촉매, 배터리 전극을 들었고, 비표면적…</span></button><button class="mi" data-go="19"><span class="mn">Q20</span><span class="mc c4">2학년</span><span class="mt">CRISPR-Cas12a에 방사성 동위원소를 표지해 지질 나노입자에 담고, PET으…</span></button><button class="mi" data-go="20"><span class="mn">Q21</span><span class="mc c4">2학년</span><span class="mt">혈액 대신 눈물의 포도당을 이용하되 개인마다 시간 지연이 있어 눈물 조성과 혈당의 …</span></button><button class="mi" data-go="21"><span class="mn">Q22</span><span class="mc c4">2학년</span><span class="mt">연직방향 소실점을 기준으로 했을 때 θ가 14.69°, ψ가 31.09°였고, 사진…</span></button><button class="mi" data-go="22"><span class="mn">Q23</span><span class="mc c4">2학년</span><span class="mt">지상 마이크로파 복사계는 상관계수 0.86에 RMSE 9.23 mg/cm², SSM…</span></button><button class="mi" data-go="23"><span class="mn">Q24</span><span class="mc c4">2학년</span><span class="mt">정십이면체는 단면 모양이 변하는 구간마다 적분 구간을 나누어 부피를 구했고, 바이어…</span></button><button class="mi" data-go="24"><span class="mn">Q25</span><span class="mc c5">1학년·진로</span><span class="mt">이차함수의 평행이동을 3차원으로 확장해 z = x²/a² − y²/b² 라는 표준형…</span></button><button class="mi" data-go="25"><span class="mn">Q26</span><span class="mc c5">1학년·진로</span><span class="mt">노트에 ‘교차 단면이 포물선이다. 쌍곡포물면은 어디서 잘라도 포물선이다’라고 적었습…</span></button><button class="mi" data-go="26"><span class="mn">Q27</span><span class="mc c5">1학년·진로</span><span class="mt">‘직선 격자구조로 구성되어, 입체도형이지만 2차원인 직선들로 만들 수 있다’고 적었…</span></button><button class="mi" data-go="27"><span class="mn">Q28</span><span class="mc c5">1학년·진로</span><span class="mt">평균곡률을 H = 4(y²−x²)/(1+4x²+4y²)^{3/2} 로 정리하고, 점…</span></button><button class="mi" data-go="28"><span class="mn">Q29</span><span class="mc c5">1학년·진로</span><span class="mt">1학년 때는 곡면의 성질을 증명했고, 2학년에는 다공성 스캐폴드의 구조를 확률과 적…</span></button><button class="mi" data-go="29"><span class="mn">Q30</span><span class="mc c5">1학년·진로</span><span class="mt">노트에는 탐구마다 ‘느낀점’과 ‘질문’을 스스로 적어 두었고, 그 질문 가운데 상당…</span></button></div>
+ 
+</div>
+
+<script>
+(function(){
+ var N=30, cur=0, lo=0, hi=29;
+ var sl=[].slice.call(document.querySelectorAll('.sl'));
+ var cover=document.getElementById('cover'), deck=document.getElementById('deck');
+ var pos=document.getElementById('pos'), barI=document.getElementById('barI');
+ var menu=document.getElementById('menu');
+ var sec=new Array(N+1).fill(0), run=null, running=-1;
+ function mm(s){s=Math.max(0,Math.floor(s));return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);}
+ function paint(i){var el=document.getElementById('t'+i); if(!el)return;
+  el.textContent=mm(sec[i]); el.className='tnum'+(sec[i]>=90?' w2':(sec[i]>=60?' w1':''));}
+ function stop(){if(run){clearInterval(run);run=null;} if(running>=0){var b=document.querySelector('.go[data-t="'+running+'"]'); if(b)b.textContent='답변 시작';} running=-1;}
+ function show(i){
+  stop();
+  cur=Math.max(lo,Math.min(hi,i));
+  sl.forEach(function(s){s.classList.remove('on');});
+  if(sl[cur])sl[cur].classList.add('on');
+  document.querySelectorAll('.pan.on').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.pb.on').forEach(function(p){p.classList.remove('on');});
+  var tot=Math.min(hi,N-1)-lo+1, k=cur-lo+1;
+  if(cur>=N){pos.textContent='마무리'; barI.style.width='100%';
+   var all=sec.reduce(function(a,b){return a+b;},0), cnt=sec.filter(function(x){return x>0;}).length||1;
+   document.getElementById('sumAll').textContent=mm(all);
+   document.getElementById('sumAvg').textContent=mm(all/cnt);
+  } else {pos.textContent=k+' / '+tot; barI.style.width=(k/tot*100)+'%'; paint(cur);}
+  window.scrollTo(0,0);
+ }
+ function open(a,b,i){lo=a;hi=b;cover.classList.add('off');deck.classList.add('on');show(i);}
+ document.getElementById('btnStart').onclick=function(){open(0,N,0);};
+ document.querySelectorAll('.ab').forEach(function(b){b.onclick=function(){
+   open(+b.dataset.lo,+b.dataset.hi,+b.dataset.lo);};});
+ document.getElementById('btnNext').onclick=function(){if(cur<hi)show(cur+1);else if(hi<N)show(cur);else show(cur);};
+ document.getElementById('btnPrev').onclick=function(){show(cur-1);};
+ document.getElementById('btnMenu').onclick=function(){menu.classList.add('on');};
+ document.getElementById('btnMenu0').onclick=function(){menu.classList.add('on');};
+ document.getElementById('btnClose').onclick=function(){menu.classList.remove('on');};
+ document.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.go, a=sl[i];
+   menu.classList.remove('on');
+   open(+a.dataset.lo,+a.dataset.hi,i);};});
+ document.querySelectorAll('.pb').forEach(function(b){b.onclick=function(){
+   var p=document.getElementById(b.dataset.p), on=p.classList.contains('on');
+   p.classList.toggle('on',!on); b.classList.toggle('on',!on);};});
+ document.querySelectorAll('.go').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.t;
+   if(running===i){stop();return;}
+   stop(); running=i; b.textContent='일시정지';
+   run=setInterval(function(){sec[i]++;paint(i);},1000);};});
+ document.querySelectorAll('.rs').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.t; if(running===i)stop(); sec[i]=0; paint(i);};});
+ document.addEventListener('keydown',function(ev){
+   if(menu.classList.contains('on')){if(ev.key==='Escape')menu.classList.remove('on');return;}
+   if(!deck.classList.contains('on'))return;
+   if(ev.key==='ArrowRight')show(cur+1);
+   else if(ev.key==='ArrowLeft')show(cur-1);
+   else if(ev.key==='Escape'){stop();deck.classList.remove('on');cover.classList.remove('off');}
+ });
+ var x0=null,y0=null;
+ deck.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;},{passive:true});
+ deck.addEventListener('touchend',function(ev){
+   if(x0===null)return; var dx=ev.changedTouches[0].clientX-x0, dy=ev.changedTouches[0].clientY-y0;
+   if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6){show(cur+(dx<0?1:-1));}
+   x0=null;},{passive:true});
+})();
+</script>
+</body>
+</html>
