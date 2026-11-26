@@ -36,7 +36,7 @@
 - 프로젝트 도구가 있으면 `claude/ta-db/tickers/<티커>.md`에 한 단락(날짜, 팀, 판정, 한 줄 결론, 가격 계획, 바뀐 것).
 
 ## 4-1. 여러 종목 한꺼번에 ("다음 10개" 같은 요청, 2026-11-26 정함)
-- **대상**: 시총 순위(`data/index.json`의 `top`·`rk`)에서 아직 판정 없는 종목(`data/sayo/index.json`에 없는 것)을 위에서부터. 2026-11-27까지 50곳(시총 1~50위 + CRWD) 끝, 다음은 51위부터.
+- **대상**: 시총 순위(`data/index.json`의 `top`·`rk`)에서 아직 판정 없는 종목(`data/sayo/index.json`에 없는 것)을 위에서부터. 2026-11-27까지 60곳(시총 1~60위 + CRWD) 끝, 다음은 61위(MUFG)부터.
   `python3 -c "import json;d=json.load(open('../data/index.json'));L=sorted([x for x in d['list'] if x.get('top')],key=lambda x:x['rk']);done={x['t'] for x in json.load(open('../data/sayo/index.json'))['list']};print(' '.join([x['t'] for x in L if x['t'] not in done][:10]))"`
 - 종목마다 `sayo.py prep` → 판정 팀이 '넷'인지 확인.
 - 하위 에이전트는 **run_in_background true**로 띄운다. **동시 상한 20개** → 담당 셋 × 5종목(15개)을 먼저, 끝나는 대로 남은 담당과 그 종목의 자산관리사를 띄운다(파일이 생겼는지 `ls /tmp/sayo/<티커>/`로 확인, 셋이 모두 있으면 자산관리사). 자산관리사 지시에 손절 폭 규칙(평균 단가에서 −15% 넘기지 않기)을 한 줄 더 넣는다.
