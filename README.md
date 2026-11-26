@@ -108,6 +108,22 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 
 표지 그림을 `assets/`에 넣고 `"source": { "type": "static", "label": "…", "title": "…", "cover": "assets/그림.jpg" }`. 상태 줄은 `statusText`, 카드 오른쪽 위 주기 글은 일정(`schedule`)이 없으면 '언제든'인데, 잠긴 앱처럼 일정을 읽을 수 없지만 정해진 주기가 있으면 `"cad": "화~토 01:00"`처럼 적는다(액티브 ETF 트래커).
 
+## 프로그램별 읽는 곳 (2026-11-26 운영 메모에서 옮김)
+
+| id | 읽는 곳 | 표지 |
+|---|---|---|
+| news | `news/data/index.json`, 카드 제목은 호별 JSON의 `column.title` | `data/covers/{날짜}.jpg` |
+| seoks | `seoks/data/wind.json`·`latest.json` | 계기판 SVG |
+| etf | 읽지 않음(비밀번호 잠금, static, `cad`) | `etf` 모양만 |
+| seokonomy | `news/seokonomy/data/index.json` | 종이 지면 SVG |
+| guru13f | `guru13f/data/stats.json` + `names_ko.json` | 막대 SVG |
+| stock | `stock/data/meta.json` + `stock/data/px/SPY.json` (시세 4일 넘게 그대로면 늦어짐) | 곡선 SVG |
+| chart | `chart/data/top10.json` (`asof`·`made`·`market`·`pool`·`picks_close`·`rule.atr_k`, 판정 5일 넘게 그대로면 늦어짐) | TOP10 SVG + `chart/img/top10-{0~3}.webp` |
+| bios | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
+| nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
+| question | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
+| bioinfo·aimanual·gyeol·modum·dangol·gugutop·omok | 읽지 않음(static) | 각 전용 SVG |
+
 ## 가판대로 돌아가는 단추 (home.js)
 
 각 프로그램 화면 왼쪽 아래에 '가판대' 단추가 떠 있습니다. 각 사이트의 index.html 맨 끝에 다음 한 줄이 들어 있고, 모양·동작은 이 저장소의 `home.js` 하나만 고치면 모든 사이트에 함께 바뀝니다.

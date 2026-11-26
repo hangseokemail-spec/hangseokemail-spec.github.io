@@ -1,7 +1,7 @@
 # 석스 가판대 — 이 저장소에서 가판대를 고치는 Claude에게
 
 https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 한 화면에 모아 보는 페이지다.
-처음부터 끝까지 읽고 그대로 따른다. 형식의 자세한 설명은 README.md, 지금까지의 결정과 남은 일은 claude.ai 프로젝트 「석스 가판대」의 `claude/가판대-인수인계서.md`.
+처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「석스 가판대」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
 - 가판대 파일: `index.html` `hub.js` `home.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
@@ -15,8 +15,8 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - 공개 저장소다. 키·비밀번호·개인 정보는 어디에도 쓰지 않는다.
 - **선생님께 일을 넘기지 않는다.** 설정·예약·지침은 알아서 고치고, 보고는 한 일과 결과만. 선생님만 할 수 있는 일(로그인 등)만 한 번 짧게 말한다.
 - 문제를 말할 때는 **구체적인 대안**을 함께 낸다(선생님 기본 요청).
-- 고친 뒤에는 `python3 tools/check.py`로 화면을 점검하고, 올린 뒤에는 실제 주소에서 한 번 더 본다(GitHub Pages 반영 1~10분).
-- 이 지침(CLAUDE.md)이나 README를 바꾸면 같은 작업 안에서 프로젝트 문서 `claude/가판대-인수인계서.md`도 맞게 고친다(대화에 프로젝트 도구가 있을 때).
+- 고친 뒤에는 `python3 tools/check.py <고친 탭>`, 올리기 직전에 `python3 tools/check.py` 전체를 한 번 돌리고, 올린 뒤에는 실제 주소에서 한 번 더 본다(GitHub Pages 반영 1~10분). 아래 6절(토큰 아끼기)을 따른다.
+- 선생님 결정이나 남은 일이 바뀌면 같은 작업 안에서 프로젝트 문서 `claude/가판대-인수인계서.md`의 그 줄만 고친다(대화에 프로젝트 도구가 있을 때). 지침·README 내용을 인수인계서에 되풀이해 적지 않는다.
 
 ## 2. 파일과 동작
 | 파일 | 하는 일 |
@@ -27,7 +27,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | `summaries.json` | `프로그램 id → 호 키 → 핵심 한 문장`. 호 키는 `python3 tools/latest.py`가 알려 준다 |
 | `home.js` | 각 프로그램 화면의 떠 있는 '가판대' 단추(끌어서 옮기기, 기기마다 자리 기억) |
 | `tools/latest.py` | 프로그램마다 최신 호 키, 요약 유무, 무엇을 읽고 쓸지(`read`·`summaryTone`) |
-| `tools/check.py` | 기기 7가지 × 탭마다 오류·카드 높이·줄 맞춤·가로 넘침·한 화면 넘침 점검, 화면은 `/tmp/hub_check/` |
+| `tools/check.py` | 기기 7가지 × 탭마다 오류·카드 높이·줄 맞춤·가로 넘침·한 화면 넘침 점검. 기본은 문제·넘침 줄과 합계만 출력(`--all`이면 전부), 탭 이름을 주면 그 탭만. 화면은 `/tmp/hub_check/` |
 
 브라우저 저장(기기마다 따로, 서버로 안 보냄): `seoks-hub-seen-v1`(어느 호까지 눌러 봤나) · `seoks-hub-tab-v1`(마지막 탭, sessionStorage에도) · `seoks-home-pos-v1`(단추 자리) · `seoks-home-hint-v1`.
 호 키: 목록형은 `날짜|라벨`(예 `2026-11-21|제7호`), 풍향계는 미국장 날짜, 13F는 분기 말 날짜, 도구·게임은 없음(읽음 표시 없음).
@@ -71,9 +71,18 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
   2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10, ETF 트래커 공통점 지도처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
   3. 첫 호 요약을 직접 읽고 써서 `summaries.json`에 넣는다.
   4. 그 사이트 index.html 끝에 단추 한 줄(아래). 그 사이트가 다른 저장소·다른 작업 것이면 한 줄만 넣고 그 작업 지침에 "지우지 말 것"을 적어 둔다.
-  5. `tools/check.py` → 커밋·푸시 → 실제 주소 확인 → README·인수인계서 표 갱신.
+  5. `tools/check.py <탭>` → 전체 한 번 → 커밋·푸시 → 실제 주소 확인 → 이 지침 3절 표·README '읽는 곳' 표에 한 줄씩, 인수인계서 결정 이력에 한 줄. 이 순서는 스킬 「가판대 등록」(seoks-hub-register)에도 있다.
 - **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock·chart(머리에 '‹ 가판대' 링크가 있음). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것"). 액티브 ETF 트래커는 etf-tracker 저장소 `docs/index.html` 끝(그 CLAUDE.md 파일 표에 "지우지 말 것"). 잠긴 앱은 데이터를 읽지 않고 카드·표지에 내용(종목·운용사 이름)을 쓰지 않는다.
 - **요약**: 예약 「가판대 요약 쓰기 (매일 07:53·19:53·22:53)」(trig_01XA8qd26LEev9cTaikgUWeL)가 `tools/latest.py`에서 요약 없는 새 호만 읽고 써 넣는다(summaries.json만 고침). `stack` 프로그램은 카드에 보이는 호마다 한 줄씩 나오니 지난 호의 빠진 요약도 채운다. 개정판으로 날짜가 바뀌면 호 키가 바뀌어 새 요약이 필요하다(질문 1번 2026-11-19→11-20). SEOKONOMY는 주간지 채팅이 직접 넣는다(이미 있으면 서로 건너뜀).
 - **해마다 12월**: `projects.json`의 `usMarketClosed`에 다음 해 미국 휴장일을 더한다(news-data `config/us_market_holidays.json`과 같게). 지금 2026·2027년까지.
 - **구구탑에 새 층이 열리면**: 구구탑의 `cover.reached`·`cover.floors`·`source.summary`.
 - 예전 주소 `/?tab=…`은 `/seoks/`로 넘긴다(index.html 맨 앞 스크립트) — 지우지 않는다.
+
+## 6. 토큰 아끼며 일하는 법 (2026-11-26 선생님과 정함 — 품질은 그대로, 같은 일을 되풀이하지 않기)
+- **한 작업 = 새 채팅 하나.** 프로그램 등록·화면 수정 같은 작업은 새 채팅에서 이 지침과 인수인계서만 읽고 시작한다. 한 채팅을 길게 이어 가지 않는다.
+- **문서는 바뀐 줄만.** 인수인계서는 결정 이력·남은 일만 담은 짧은 문서로 유지하고, 바뀐 줄만 고친다(프로젝트 문서는 통째로 다시 써야 하니 짧게 둘수록 싸다). 같은 내용을 지침·README·인수인계서에 겹쳐 적지 않는다 — 규칙은 지침, 형식·동작은 README.
+- **점검은 고친 탭만, 전체는 올리기 직전 한 번.** `check.py`는 기본으로 문제 줄만 낸다. 스크린샷은 새 표지나 문제가 난 화면 한 장만 열어 보고, 표지는 그 요소만 잘라 찍는다. 숫자 점검(넘침·줄 맞춤·높이)이 통과하면 화면 전부를 눈으로 보지 않는다.
+- **다른 저장소는 고칠 때만 붙인다.** 읽기만 할 때는 공개 주소(`curl`)나 얕은 복제로 읽고 add_repo로 붙이지 않는다(붙이면 그 지침이 매 턴 따라붙는다). 단추 한 줄을 넣어야 할 때만 push 권한으로 붙인다.
+- **파일은 필요한 곳만 읽는다.** `hub.js`·`index.html`은 크니 `grep -n`으로 자리를 찾고 그 근처만 읽는다.
+- **모델**: 주소를 받아 등록하는 일처럼 절차가 정해진 일은 Sonnet으로도 충분하다. 표지 디자인을 새로 짜거나 배치를 크게 바꾸는 일은 Opus.
+- 실제 주소 확인은 반영될 때까지 1분 간격으로 몇 번만 다시 본다(긴 반복 금지).

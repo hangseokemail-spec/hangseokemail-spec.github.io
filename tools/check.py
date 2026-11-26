@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """가판대 화면 점검 — 고친 뒤 올리기 전에 돌린다.
 
-    python3 tools/check.py            # 기기 7가지 × 탭마다
-    python3 tools/check.py market     # 한 탭만
+    python3 tools/check.py market     # 고친 탭만 (작업 중엔 이것)
+    python3 tools/check.py            # 기기 7가지 × 탭 전부 (올리기 직전에 한 번)
+    python3 tools/check.py --all      # '좋음' 줄까지 모두 출력(기본은 문제·넘침 줄과 합계만)
 
 이 저장소 맨 위를 작은 서버로 띄우고(가판대 파일은 내 컴퓨터 것, 각 프로그램 데이터는 실제 사이트 것),
 휴대폰·태블릿·PC 크기마다 탭을 하나씩 눌러 아래를 확인한다.
@@ -44,7 +45,7 @@ def serve():
     return f'http://127.0.0.1:{httpd.server_address[1]}/'
 
 
-async def main(only):
+async def main(only, verbose=False):
     from playwright.async_api import async_playwright
     os.makedirs(OUT, exist_ok=True)
     url = serve()
@@ -54,6 +55,7 @@ async def main(only):
         except Exception:
             b = await p.chromium.launch(args=['--no-sandbox'])
         problems = 0
+        ok = 0
         for name, w, h, mobile in DEVICES:
             ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile,
                                       device_scale_factor=2 if mobile else 1, locale='ko-KR', timezone_id='Asia/Seoul')
@@ -79,15 +81,18 @@ async def main(only):
                 over = m['bottom'] - m['vh']
                 if over > 0 and not name.startswith('phone') and t not in ('all',): flags.append(f'넘침 {over}px')
                 problems += bool([f for f in flags if not f.startswith('넘침')])
-                print(f"{name:8} {t:9} 카드 {m['n']} 너비 {m['cw'] or '-':>6} 높이 {m['heights']} "
-                      f"{'· ' + ' · '.join(flags) if flags else '· 좋음'}")
+                ok += not flags
+                if flags or verbose:
+                    print(f"{name:8} {t:9} 카드 {m['n']} 너비 {m['cw'] or '-':>6} 높이 {m['heights']} "
+                          f"{'· ' + ' · '.join(flags) if flags else '· 좋음'}")
             if errs:
                 problems += 1
                 print(f'{name:8} 오류: {errs[:3]}')
             await ctx.close()
         await b.close()
-    print(f'\n화면: {OUT}/  ·  꼭 고칠 문제 {problems}건 (넘침은 참고)')
+    print(f'화면: {OUT}/  ·  좋음 {ok}칸 · 꼭 고칠 문제 {problems}건 (넘침은 참고, \'새로 나온 것\'은 안 본 호가 많으면 원래 넘침)')
 
 
 if __name__ == '__main__':
-    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else None))
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    asyncio.run(main(args[0] if args else None, '--all' in sys.argv))
