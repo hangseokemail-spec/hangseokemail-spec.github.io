@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-27 10:00 KST",
+ "checked_at": "2026-11-27 12:47 KST",
  "ok": true,
  "items": [
   {
@@ -87,7 +87,7 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "11-26 12:44",
+   "actual": "11-27 12:45",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
