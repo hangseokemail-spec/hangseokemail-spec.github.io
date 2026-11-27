@@ -25,3 +25,10 @@
 - 할 일: core/paper_move.md 3절 전부(저장소 붙이기 → 읽기 → 연결 확인 → O-paper-3 → 계정 A 예약 5개 → 모의 실행 → 12/1 첫 실발행).
 - 완료 기준: 12/1(화) 제12호가 계정 A 예약 세션에서 07:00 전에 공개, punctuality.jsonl `on_time: true`, handover.json paper_* `a_check` 채움.
 - 실행: Paper 편집국(계정 A 새 프로젝트) 첫 채팅 — 선생님이 프로젝트를 만들고 시작 메시지를 붙이면 시작
+
+## O-paper-5 리모델링 반영: 측정·수정판·표지 비교 (선생님 결정 11/28 08:46, core/REMODEL.md)  [상태: 새로]
+- 측정(선생님 지시 11/28 — 12/5 보고): 절차 문서 마지막 단계에 'core/ops/README.md대로 일꾼 토큰(runlog.py add)·주 세션 한 줄(runlog.py run)·외부 API(runlog.py api 또는 그 저장소 data/ops/api_log.jsonl)를 적는다' 한 단락을 넣고, 외부 API를 부르는 코드(GPT·Gemini·Claude API·Finviz·힉스필드)는 응답의 사용량을 그 자리에서 api_log에 한 줄씩 남기게 고친다. Paper는 이미 있는 `tools/usage_log.py`를 그대로 쓰고, research-gpt·reddit·Gemini 분석·GPT 표지 호출의 usage를 `data/ops/api_log.jsonl`에 남긴다. Gemini 키가 종량 과금인지 확인해 note에 적는다.
+- 수정판(선생님 결정 11/28): 마감이 먼저. 늦게 온 정보로 고치면 그날 반영하고 판 머리에 「수정판 HH:MM — 무엇을 고쳤나」 한 줄, 원판은 남긴다. 같은 원천 때문에 수정판이 한 주 2번 넘으면 STATUS.md에 적는다. (EDITOR.md·WEEKLY.md 마감 절에)
+- 표지(REMODEL 6절): 05:50 힉스필드 주문 → 06:30까지 안 오면 Claude가 그날 헤드라인으로 코드 표지(SVG) → 힉스필드가 08:00까지 오면 두 표지를 같은 잣대(제목과의 어울림·그림에 글자 없음·휴대폰에서 잘 보임)로 비교해 나은 쪽으로 갈아 끼우고 운영기록에 남긴다(그림 교체는 수정판 표기 대상 아님). GPT 표지는 쓰지 않는다.
+- 완료 기준: EDITOR.md·WEEKLY.md에 세 가지가 들어가고 12/1 호에서 api_log 줄이 생김. STATUS.md Paper 줄에 'O-paper-5 완료'.
+- 실행: Paper 편집국(계정 A 새 프로젝트) — 첫 대화가 O-paper-3·4와 함께

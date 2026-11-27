@@ -176,6 +176,7 @@ table.hold .nm{font-size:13px;color:var(--ink2)}
 .card{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .card h4{margin:0;font-size:18px;font-weight:900;letter-spacing:-.02em}
+.card h4 a.co{font-size:13px;font-weight:700;margin-left:8px;color:var(--accent,#2350c8);text-decoration:none;white-space:nowrap}
 .card h4 small{font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
 .card .w{font-size:18px;font-weight:900}
 .card .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--ink2);margin:4px 0 6px}
@@ -512,9 +513,12 @@ async function loadModel() {
   const [cfg, nav, view, st, cards, tr] = await Promise.all([
     get('../core/model/models.json'), get('../core/model/nav.json'), get('../core/model/view.json'),
     get('../core/model/state.json'), get('../core/model/cards.json').catch(() => ({})), get('../core/model/trades.jsonl', true).catch(() => '')]);
+  try { (await get('../core/model/universe.json')).etf.forEach(x => ETFS.add(x)); } catch (e) {}
   return D.m = {cfg, nav, view, st, cards, trades: tr.split('\n').filter(Boolean).map(l => JSON.parse(l))};
 }
 const mdd = a => { let pk = -Infinity, m = 0; for (const v of a) { pk = Math.max(pk, v); m = Math.min(m, v / pk - 1); } return m * 100; };
+const ETFS = new Set();
+const coLink = t => ETFS.size && !ETFS.has(t) ? ` <a class="co" href="../top100/#co-${String(t).toLowerCase()}" target="_blank" rel="noopener" title="기업 분석(TOP100)에서 보기">기업 분석 ›</a>` : '';
 const nameOf = (mid, t) => ((D.m.cards[mid] || {})[t] || {}).name || NAMES[t] || '';
 const condText = c => ({
   close_below: () => `${c.t} 종가가 $${fmt(c.level, 2)} 아래로`, close_above: () => `${c.t} 종가가 $${fmt(c.level, 2)} 위로`,
@@ -568,7 +572,7 @@ function reasons(mid) {
   const list = Object.keys(C).filter(t => t !== 'closed' && C[t] && typeof C[t] === 'object').sort((a, b) => (CASHLIKE.includes(a) - CASHLIKE.includes(b)) || (plan[b] || 0) - (plan[a] || 0));
   const closed = C.closed && typeof C.closed === 'object' ? Object.entries(C.closed) : [];
   return `<p class="note" style="margin:0 0 10px">${list.length}종목 · 판 종목 ${closed.length}개</p>` + list.map(t => { const c = C[t], p = pos[t];
-    return `<article class="card" data-g><div class="top"><h4>${t}<small>${esc(c.name || NAMES[t] || '')}</small></h4><span class="w num">${fmt(plan[t] || 0, 0)}%</span></div>
+    return `<article class="card" data-g><div class="top"><h4>${t}<small>${esc(c.name || NAMES[t] || '')}</small>${coLink(t)}</h4><span class="w num">${fmt(plan[t] || 0, 0)}%</span></div>
       <span class="tag">매수 · ${esc(c.basket || '')}${p ? ` · 보유 중 ${pct(p.pnl_pct)}` : ' · 체결 대기'}</span>
       <ul>${(c.why || []).map(w => `<li>${esc(w.text)}${(w.links || []).map(l => ` <a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</li>`).join('')}</ul>
       ${c.wrong_if || c.stop ? `<p class="sell"><b>이럴 땐 판다</b> ${esc(c.wrong_if || '')}${c.stop ? ` (손절 종가 $${fmt(c.stop, 2)})` : ''}</p>` : ''}
@@ -659,7 +663,7 @@ async function showLens(t) {
   const hold = D.m ? ['m1', 'm2'].map(m => { const c = (D.m.cards[m] || {})[t]; if (!c) return ''; const x = planOf(m).rows.find(y => y.t === t); return `<span class="s" style="color:${MC[m]}">${MN[m]}</span> 계획 비중 ${fmt(x ? x.plan : 0, 0)}%${c.why?.[0] ? ` — ${esc(c.why[0].text)}` : ''}`; }).filter(Boolean) : [];
   if (!pk && !r && !s && !hold.length) { out.innerHTML = `<p class="empty">${esc(t)}는 Picker·TOP100 어디에도 없고 모델도 갖고 있지 않습니다. 티커를 다시 확인해 주세요.</p>`; return; }
   const tr = pk?.trend || {}, md = pk?.model || {}, lv = pk?.levels || {};
-  out.innerHTML = `<h1>${esc(t)}</h1><p class="sub">${esc(pk?.name || r?.n || NAMES[t] || '')} ${pk ? `· $${fmt(pk.price, 2)} <span class="${cls(pk.chg1d)}">${pct(pk.chg1d)}</span> · ${esc(pk.asof)} 종가` : ''}</p>
+  out.innerHTML = `<h1>${esc(t)}${coLink(t)}</h1><p class="sub">${esc(pk?.name || r?.n || NAMES[t] || '')} ${pk ? `· $${fmt(pk.price, 2)} <span class="${cls(pk.chg1d)}">${pct(pk.chg1d)}</span> · ${esc(pk.asof)} 종가` : ''}</p>
     <ul class="eyes" data-g>
       <li><b>모델</b><div>${hold.length ? hold.join('<br>') : '두 모델 모두 갖고 있지 않다.'}</div></li>
       ${!pk && !r ? `<li><b>다른 앱</b><div>ETF라 Picker·TOP100이 다루지 않는다. 근거는 모델 카드와 총평에 있다.</div></li>` : ''}

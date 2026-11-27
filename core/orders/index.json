@@ -9,10 +9,12 @@
   "pending": true
  },
  "etf": {
-  "hash": "7a3cbde87663",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "7e668f1eb1dc",
+  "updated": "2026-11-28 08:52 KST",
+  "open": [
+   "O-etf-1"
+  ],
+  "pending": true
  },
  "guru13f": {
   "hash": "a6b42e16991c",
@@ -27,27 +29,32 @@
   "pending": false
  },
  "paper": {
-  "hash": "629e3fd978d4",
-  "updated": "2026-11-28 07:12 KST",
+  "hash": "e2da67d325d0",
+  "updated": "2026-11-28 08:52 KST",
   "open": [
    "O-paper-3",
-   "O-paper-4"
+   "O-paper-4",
+   "O-paper-5"
   ],
   "pending": true,
   "done_hash": "987cf09fcd15"
  },
  "picker": {
-  "hash": "cf1bd25a3d1e",
-  "updated": "2026-11-26 21:20 KST",
-  "open": [],
-  "pending": false,
+  "hash": "57433e372dda",
+  "updated": "2026-11-28 08:52 KST",
+  "open": [
+   "O-picker-3"
+  ],
+  "pending": true,
   "done_hash": "cf1bd25a3d1e"
  },
  "seoks": {
-  "hash": "a75d02fa3ef4",
-  "updated": "2026-11-27 13:21 KST",
-  "open": [],
-  "pending": false,
+  "hash": "509a8779dea0",
+  "updated": "2026-11-28 08:52 KST",
+  "open": [
+   "O-seoks-2"
+  ],
+  "pending": true,
   "done_hash": "a75d02fa3ef4"
  },
  "stock": {
@@ -57,9 +64,11 @@
   "pending": false
  },
  "top100": {
-  "hash": "9c219281eaf8",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "7f79cae17866",
+  "updated": "2026-11-28 08:52 KST",
+  "open": [
+   "O-top100-1"
+  ],
+  "pending": true
  }
 }

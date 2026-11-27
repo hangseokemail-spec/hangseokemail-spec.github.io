@@ -105,6 +105,8 @@ if unknown:
     (err if len(unknown) > 6 else warn).append(f'묶음에서 못 찾은 숫자 {len(unknown)}개: {unknown[:20]}')
 
 # ---- 주문
+_u = J('core/model/universe.json', {})
+UNIV = set(_u.get('etf', [])) | {x['t'] for x in J('chart/data/index.json', {}).get('list', []) if x.get('top')}
 if od.get('edition') != ED:
     err.append('주문 파일의 edition이 판 날짜와 다름')
 ids = [o.get('id') for o in od.get('orders', []) if not o.get('cancel')]
@@ -137,6 +139,8 @@ for mid in ('m1', 'm2'):
         t = o.get('t', '')
         if t in BANNED:
             err.append(f'{mid} {t}: 레버리지·인버스 ETF 금지')
+        if o.get('side') == 'buy' and t not in UNIV:
+            err.append(f'{mid} {t}: 모델 포트 범위 밖(ETF 목록·시총 상위 100만 — core/model/universe.json, 선생님 결정 11/28)')
         if o.get('side') not in ('buy', 'sell'):
             err.append(f"{o.get('id')}: side 값")
         if o.get('type') == 'limit' and not o.get('limit'):

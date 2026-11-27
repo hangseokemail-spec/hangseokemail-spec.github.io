@@ -1,0 +1,11 @@
+{
+  "_설명": "모델 포트(Alpha·Keel)가 살 수 있는 범위 — 선생님 결정 2026-11-28 08:46 '모델포트는 etf와 시총 100위 안에 종목들만'. 개별 종목은 Seok's Picker의 시총 상위 100(chart/data/index.json 의 top:true, 매달 2일 순위 재확인)만, ETF는 아래 목록만. 레버리지·인버스는 계속 금지(publish.py BANNED). 목록 밖 ETF가 필요하면 이 파일에 한 줄 더하고 이유를 core/decisions에 남긴다.",
+  "stocks_from": "chart/data/index.json#top",
+  "etf": ["SPY", "VOO", "IVV", "QQQ", "QQQM", "DIA", "IWM", "VTI", "RSP", "MDY",
+          "XLK", "XLV", "XLF", "XLE", "XLI", "XLP", "XLY", "XLU", "XLB", "XLRE", "XLC",
+          "SMH", "SOXX", "IGV", "XBI", "IBB", "ITA", "KRE", "XHB", "ITB",
+          "SGOV", "BIL", "SHY", "IEF", "TLT", "TIP", "LQD", "HYG", "AGG", "BND",
+          "GLD", "IAU", "SLV", "USO", "DBC",
+          "EFA", "EEM", "VEA", "VWO", "EWJ", "EWY", "EWT", "FXI", "INDA", "MCHI",
+          "USMV", "MTUM", "QUAL", "VLUE", "SPLV", "SCHD", "VIG", "DGRO"]
+}

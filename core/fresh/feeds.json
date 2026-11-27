@@ -1,7 +1,7 @@
 {
  "_설명": "신선도 감시 대상. kind: us_eod(미국 종가 기준, 마감 + delay_min 뒤엔 그날 값이어야 함) · edition(한국 날짜로 내는 신문, 미국 장 다음 날) · weekly(토요일 주간지) · intraday(미국 장중, at이 max_age_min 안) · kr_eod(한국 거래일 수집) · series(지표별 허용 지연일). retry는 같은 저장소 워크플로만 자동 재실행한다.",
  "feeds": [
-  {"id": "paper", "app": "Seok's Paper", "kind": "edition", "url": "https://hangseokemail-spec.github.io/news/data/index.json", "get": "latest", "publish": "06:20", "grace_min": 25, "owner": "다른 계정 · Paper 프로젝트"},
+  {"id": "paper", "app": "Seok's Paper", "kind": "edition", "url": "https://hangseokemail-spec.github.io/news/data/index.json", "get": "latest", "publish": "07:00", "grace_min": 25, "owner": "다른 계정 · Paper 프로젝트"},
   {"id": "seokonomy", "app": "SEOKONOMY", "kind": "weekly", "url": "https://hangseokemail-spec.github.io/news/seokonomy/data/index.json", "get": "latest", "publish": "07:30", "grace_min": 30, "owner": "다른 계정 · Paper 프로젝트"},
   {"id": "wind", "app": "증시 풍향계", "kind": "us_eod", "url": "https://hangseokemail-spec.github.io/seoks/data/latest.json", "get": "date", "delay_min": 60, "owner": "다른 계정 · 현황판 프로젝트"},
   {"id": "wind_series", "app": "현황판 지표", "kind": "series", "url": "https://hangseokemail-spec.github.io/seoks/data/latest.json", "get": "asof",

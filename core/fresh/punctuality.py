@@ -23,6 +23,8 @@ APPS = [
     {"app": "seokonomy", "name": "SEOKONOMY", "repo": "hangseokemail-spec/news", "path": "seokonomy/data/index.json",
      "index": "https://hangseokemail-spec.github.io/news/seokonomy/data/index.json", "list": "issues"},
     # 풍향계는 호 목록이 없어 '그날(한국 날짜) 첫 latest.json 커밋'을 발행으로 본다(화~토, 04~12시)
+    {"app": "bridge", "name": "Seok's Bridge", "repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/bridge/editions/index.json",
+     "index": "https://hangseokemail-spec.github.io/core/bridge/editions/index.json", "list": "list"},
     {"app": "wind", "name": "증시 풍향계", "repo": "hangseokemail-spec/seoks", "path": "data/latest.json", "index": None, "list": None},
 ]
 
@@ -41,6 +43,7 @@ SCHEDULE = {
     "paper": [("2026-11-20", "06:20"), ("2026-11-29", "07:00")],      # 11/28 결정: 07:00(06:30 풍향계 반영)
     "seokonomy": [("2026-11-21", "08:00"), ("2026-11-28", "07:30")],  # 11/28 결정: 07:30
     "wind": [("2026-11-20", "06:20"), ("2026-11-29", "06:30")],       # 11/28 결정: 06:30
+    "bridge": [("2026-12-01", "08:30")],                              # 11/28 결정: 08:30(예전 08:10 '목표'는 약속이 아니었음)
 }
 
 
@@ -75,7 +78,7 @@ def main():
             times = sorted(dt.datetime.fromisoformat(c["commit"]["committer"]["date"].replace("Z", "+00:00")) for c in commits)
             if s["index"]:
                 idx = get(s["index"])
-                dates = sorted({e["date"] for e in idx.get(s["list"], []) if e.get("date")})
+                dates = sorted({(e if isinstance(e, str) else e.get("date")) for e in idx.get(s["list"], [])} - {None})
             else:
                 dates = sorted({t.astimezone(KST).strftime("%Y-%m-%d") for t in times
                                 if 4 <= t.astimezone(KST).hour < 12 and t.astimezone(KST).isoweekday() in (2, 3, 4, 5, 6)})

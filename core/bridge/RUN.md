@@ -7,9 +7,11 @@
 2. 오늘이 발행일인지: Seok's Paper가 나오는 날(화~토, 미국 휴장 다음 날 쉼)만 낸다. `core/calendar.json`으로 어제(미국 날짜)가 정규장이었는지 본다. 아니면 아무것도 하지 않고 끝낸다.
 3. 이미 오늘 판이 있으면(`core/bridge/editions/<오늘>.json`) 끝낸다(겹쳐 돌지 않게).
 
-## 1. 자료 기다리기 — 허접하게 낼 바엔 늦게 낸다
-- `python3 core/bridge/bundle.py --check`가 0으로 끝날 때까지 기다린다. 5분마다 `git pull --rebase` 후 다시 본다(Picker 판정은 이 저장소 액션이 커밋한다).
-- 11:30까지 안 되면: 늦은 자료가 무엇인지 적은 짧은 '휴간' 판을 내지 말고, `core/bridge/editions/index.json`의 `skipped`에 `{날짜, 이유}`를 더하고 끝낸다. Brief는 전날 판을 그대로 보여 준다.
+## 1. 자료 기다리기 — 마감이 먼저 (선생님 결정 11/28: '모든 자료는 일단 마감 시한을 지키고')
+- 약속 시각 **08:30**(08:28:30 푸시). `python3 core/bridge/bundle.py --check`가 0으로 끝날 때까지 5분마다 `git pull --rebase` 후 다시 본다(Picker 판정은 이 저장소 액션이 커밋한다).
+- **07:20까지 안 되면 축소판**: 들어온 자료로 협의를 시작하고, 빠진 자료는 판에 '빠짐: <무엇>'으로 밝힌다. 주문은 빠진 자료에 기대는 것을 내지 않는다(기존 대기 주문 유지).
+- 빠졌던 자료가 그날 들어오면 그날 다시 보고, 판단이 바뀌면 **수정판**(판 머리 「수정판 HH:MM — 무엇을 고쳤나」, 원판은 남김)을 낸다. 바뀌지 않으면 '확인 HH:MM — 판단 그대로' 한 줄만.
+- 휴장 다음 날이 아닌데 08:30까지 축소판도 못 내면 `core/bridge/editions/index.json`의 `skipped`에 `{날짜, 이유}`를 더하고, 11:30까지 낼 수 있으면 늦은 판으로 낸다(정시 기록에 늦음으로 남는다).
 
 ## 2. 엔진과 묶음
 - `python3 core/model/engine.py` (전날 밤 체결·평가·조건 판정) → `python3 core/bridge/bundle.py`
@@ -27,7 +29,8 @@
 3. 판단 기록(PLAN 3-4절, `core/decisions/README.md`): `python3 core/tools/decisions.py add '<JSON>'`로 두 줄 — ① app `editorial`, type `editorial`: chosen=판단 한 줄·국면, prediction은 틀렸다고 볼 조건 1번(metric·baseline·success_if·fail_if·horizon_days), confidence는 협의체 평균 확신/100, review_on은 그 조건의 기한 ② app `model_book`, type `model_book`: 그날 주문 요약(바뀐 것만; 주문이 없으면 type keep), prediction은 '20거래일 뒤 Alpha−QQQ, Keel 최대 낙폭 vs SPY'. by는 "Opus×3 협의" 또는 "Fable 의장 판정".
 4. `git pull --rebase` → 커밋(신원 hangseokemail-spec) → 푸시. 커밋 메시지 `Bridge <판> 아침 총평: <판단 한 줄>`.
 5. 1~10분 뒤 https://hangseokemail-spec.github.io/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
-6. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
+6. 측정(core/ops/README.md, 선생님 지시 11/28): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
+7. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
 7. 끝에 토큰·걸린 시간을 `core/bridge/runlog.jsonl`에 한 줄.
 
 ## 5. 하지 않는 것
