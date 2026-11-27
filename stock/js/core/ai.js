@@ -5,7 +5,9 @@ import { defaultBtState, newPortfolio } from './nlp.js';
 
 export function hasKey() { return !!settings().apiKey; }
 
-async function call({ system, content, maxTokens = 1500 }) {
+/** use: 'parse'(문장 해석·캡처 인식) | 'explain'(백테스트 결과 해석) | 'report'(리포트 요약) — 설정에서 기능마다 모델을 고른다 */
+export const modelFor = (use) => settings().models?.[use] || settings().model || 'claude-sonnet-5-5';
+async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
   const s = settings();
   if (!s.apiKey) throw new Error('API 키가 없어요');
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -14,7 +16,7 @@ async function call({ system, content, maxTokens = 1500 }) {
       'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json',
       'anthropic-dangerous-direct-browser-access': 'true',
     },
-    body: JSON.stringify({ model: s.model || 'claude-sonnet-5-5', max_tokens: maxTokens, system, messages: [{ role: 'user', content }] }),
+    body: JSON.stringify({ model: modelFor(use), max_tokens: maxTokens, system, messages: [{ role: 'user', content }] }),
   });
   if (!r.ok) {
     const t = await r.text().catch(() => '');
@@ -89,7 +91,7 @@ export async function aiExplainBacktest(payload) {
 출력 스키마: {"summary":"전체 결론 1~2문장","gaps":[{"when":"기간(예: 2022년, 2020.02~2020.03)","who":"포트폴리오 이름","vs":"비교 대상 이름","diff":"차이(받은 숫자, 예: −8.1%p)","why":"왜 그런지"}],"regimes":[{"who":"포트폴리오 이름","strong":"강했던 상황","weak":"약했던 상황"}],"watch":["앞으로 확인해 볼 것"]}
 gaps는 비교 대상보다 크게 뒤졌거나 앞선 구간 가운데 중요한 것 2~5개(뒤진 구간을 먼저). regimes는 포트폴리오마다 하나. watch는 1~3개.
 ${EXPLAIN_RULES}`;
-  return extractJson(await call({ system, content: `백테스트 결과(JSON):\n${JSON.stringify(payload)}`, maxTokens: 4000 }));
+  return extractJson(await call({ system, content: `백테스트 결과(JSON):\n${JSON.stringify(payload)}`, maxTokens: 4000, use: 'explain' }));
 }
 
 /** 리포트 한 장(비율만) → "그래서 지금 무엇을 해야 하나" */
@@ -98,5 +100,5 @@ export async function aiReportSummary(payload) {
 출력 스키마: {"headline":"지금 상황 한 문장","actions":[{"do":"할 일(구체적으로, 받은 숫자로)","why":"왜"}],"keep":"지금 잘하고 있어서 유지할 것 한 문장","watch":"조심할 것 한 문장"}
 actions는 중요한 순서로 1~3개. 이미 충분하면 '유지·점검' 위주로 쓴다. 금액은 쓰지 않는다(받지 않았으므로) — 비율·%p·년으로만 말한다.
 ${EXPLAIN_RULES}`;
-  return extractJson(await call({ system, content: `리포트 자료(JSON):\n${JSON.stringify(payload)}`, maxTokens: 3000 }));
+  return extractJson(await call({ system, content: `리포트 자료(JSON):\n${JSON.stringify(payload)}`, maxTokens: 3000, use: 'report' }));
 }

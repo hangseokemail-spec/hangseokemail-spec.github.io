@@ -85,13 +85,17 @@ export function popover(anchor, html) {
 export function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
 /** 설정 */
-const DEFAULT_SETTINGS = { theme: 'dark', bandDaily: false, updown: 'kr', currency: 'KRW', feeBp: 10, apiKey: '', model: 'claude-sonnet-5-5', altStyle: 'equity', noCommodity: true, bandAbs: 3, capSingle: 20, capProduct: 25, hideAmounts: false };
-export function settings() { return { ...DEFAULT_SETTINGS, ...(store('ss.settings') || {}), ...(vaultGet('ss.priv') || {}) }; }
+const DEFAULT_SETTINGS = { theme: 'dark', bandDaily: false, updown: 'kr', currency: 'KRW', feeBp: 10, apiKey: '', model: 'claude-sonnet-5-5', models: { parse: 'claude-sonnet-5-5', explain: 'claude-opus-5-5', report: 'claude-opus-5-5' }, altStyle: 'equity', noCommodity: true, bandAbs: 3, capSingle: 20, capProduct: 25, hideAmounts: false };
+export function settings() {
+  const priv = vaultGet('ss.priv') || {};
+  // 기능마다 모델(2026-11-27): 문장 해석·캡처 인식 / 백테스트 결과 해석 / 리포트 요약
+  return { ...DEFAULT_SETTINGS, ...(store('ss.settings') || {}), ...priv, models: { ...DEFAULT_SETTINGS.models, ...(priv.models || {}) } };
+}
 export function saveSettings(patch) {
   const s = { ...settings(), ...patch };
-  const { apiKey, model, ...dev } = s;
+  const { apiKey, model, models, ...dev } = s;
   store('ss.settings', dev);
-  vaultSet('ss.priv', { ...(vaultGet('ss.priv') || {}), apiKey, model });
+  vaultSet('ss.priv', { ...(vaultGet('ss.priv') || {}), apiKey, model, models });
   applyTheme(s);
   return s;
 }

@@ -1,6 +1,6 @@
 // 탭 '리포트' — 내 자산·목표·노후·백테스트에서 정한 것을 한 장으로: 지금 → 목표 → 방법 → 결과 → 할 일
 import { $, $$, store, sheet, toast, settings } from '../ui/dom.js';
-import { hasKey, aiReportSummary } from '../core/ai.js';
+import { hasKey, aiReportSummary, modelFor } from '../core/ai.js';
 import { loadHoldings, valuate, mergeByKey, breakdown } from '../core/holdings.js';
 import { thisYear } from '../core/plan.js';
 import { fmtKRW, fmtKRWShort, fmtPct, esc } from '../ui/format.js';
@@ -213,7 +213,7 @@ function renderAi(rd, bt) {
     try {
       const out = await aiReportSummary(pay);
       const d = new Date();
-      store('ss.aiReport', { out, sig, model: settings().model, at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
+      store('ss.aiReport', { out, sig, model: modelFor('report'), at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
     } catch (e) { toast(`요약하지 못했어요: ${e.message}`); }
     aiBusy = false;
     if (root.isConnected) renderAi(rd, bt);

@@ -11,7 +11,7 @@ import { monteCarlo } from '../core/montecarlo.js';
 import { parseCommand, defaultBtState, newPortfolio } from '../core/nlp.js';
 import { diagnose, evaluateAlt, altStrategy, story, findAlternatives, ALT_GOALS } from '../core/comment.js';
 import { todayYm, ymAdd, parseYm, ymToIso, dayToYm } from '../core/dates.js';
-import { aiParse, hasKey, aiExplainBacktest } from '../core/ai.js';
+import { aiParse, hasKey, aiExplainBacktest, modelFor } from '../core/ai.js';
 import { STRESS } from '../core/holdings.js';
 import { FUND_METRICS, isFundMetric } from '../core/fund.js';
 import { FACTORS } from '../core/factors.js';
@@ -1333,7 +1333,7 @@ function renderAiExplain() {
     try {
       const out = await aiExplainBacktest(aiPayload());
       const d = new Date();
-      mine.ai = { out, at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, model: settings().model };
+      mine.ai = { out, at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, model: modelFor('explain') };
     } catch (e) { mine.ai = { err: `해석하지 못했어요: ${e.message}` }; }
     if (last === mine) renderAiExplain();
   };
