@@ -296,11 +296,23 @@
         <p class="hint">프로젝트가 열리지 않으면 Claude에서 「기술적 분석 앱」 프로젝트를 직접 여세요.</p>
       </div></div>`;
   /* API 키가 있으면 '바로 (다시) 판정'(api.js)을 앞에 두고 채팅 의뢰는 접어 둔다(선생님 지시 2026-11-27) */
-  const reqBox = (tk, again) => {
+  /* 다시 판정할 이유(선생님 지시 2026-11-27 "이미 한번 물어봐서 정보가 갱신되면 다시 판정하기 버튼이 불활성화 되게 해줘. 다시 판정할 필요가 있을 때 활성화"):
+     재평가 표시(실적·큰 기사·손절·조건·국면·목표가 등 — 매일 아침 코드) · 판정표 기간 끝 · 종가가 손절선 아래 · 다시 판정하라는 종가 조건(recheck)이 맞음.
+     가격만 움직인 것은 '지금 가격 기준 판정'이 바로 반영하므로 다시 판정할 이유가 아니다. */
+  function needOf(N, H) {
+    const why = [];
+    if (!N) return { need: true, why };
+    if (N.flag && N.flag.level) why.push(...(N.flag.reasons || []).slice(0, 4), ...(N.flag.reasons || []).length ? [] : ['재평가 표시']);
+    if (N.expired) why.push(`판정표 기간(${H.valid_until}까지)이 지남`);
+    if (N.stopClose) why.push(`종가가 손절선 ${usd(N.S)} 아래`);
+    if (N.rule && N.rule.recheck) why.push(`종가 조건이 맞음(${usd(N.rule.price)} ${N.rule.type === 'close_above' ? '위' : '아래'} ${N.rule.days}일)`);
+    return { need: why.length > 0, why };
+  }
+  const reqBox = (tk, again, need) => {
     const A = window.PickerAPI;
     if (!A) return reqBoxChat(tk, again);
-    if (A.ready()) return `${A.sayoBox(tk, again)}<details class="sy-alt"><summary>Claude 채팅으로 의뢰하기</summary>${reqBoxChat(tk, again)}</details>`;
-    return `${reqBoxChat(tk, again)}${A.sayoBox(tk, again)}`;
+    if (A.ready()) return `${A.sayoBox(tk, again, need)}${!again || (need && need.need) ? `<details class="sy-alt"><summary>Claude 채팅으로 의뢰하기</summary>${reqBoxChat(tk, again)}</details>` : ''}`;
+    return `${reqBoxChat(tk, again)}${A.sayoBox(tk, again, need)}`;
   };
   let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
   const REQ_MSG = {
@@ -431,7 +443,7 @@
           ${(H.consulted || []).length ? `<p class="lvnote"><b>참고한 의견</b> · ${H.consulted.map(esc).join(' · ')}</p>` : ''}</div></details>
       <p class="sy-basis hint">자료 기준: 차트 ${esc((H.basis || {}).chart || '–')} 종가 · 증시 풍향계 ${esc((H.basis || {}).wind || '–')} · 석스 페이퍼 ${esc(((H.basis || {}).paper || []).join(', ') || '–')} 호${(H.basis || {}).top100 ? ` · TOP100 보고서 ${esc((H.basis.top100.rv || ''))}` : ''} · 차트·기업·시장 자료로 본 참고 판단이며 투자 권유가 아닙니다.</p>
       ${hist ? `<div class="card sy-hist"><h3>지난 판정</h3><ul>${hist}</ul></div>` : ''}
-      <div class="card sy-again">${reqBox(tk, true)}<div class="sy-co">${coBtn(tk)}</div></div>`;
+      <div class="card sy-again">${reqBox(tk, true, needOf(N, H))}<div class="sy-co">${coBtn(tk)}</div></div>`;
     if (window.PickerAPI) window.PickerAPI.resume(tk);
   }
 

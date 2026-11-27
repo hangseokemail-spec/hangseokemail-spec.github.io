@@ -36,7 +36,9 @@
       week_a: 'claude-opus-5-5', week_b: 'claude-opus-5-5', week_c: 'claude-opus-5-5', week_d: 'claude-fable-5-2', ask: 'claude-sonnet-5-5' },
     thinking: true, cache: true, batch_scheduled: true, auto_sayo: true, auto_weekly: true, monthly_budget_usd: 60, daily_limit: { four: 1, one: 4 },
   };
-  let CFG = JSON.parse(JSON.stringify(DEF)), CFG_SHA = null;
+  let CFG = JSON.parse(JSON.stringify(DEF)), CFG_SHA = null, AUTO = null;
+  const kstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  async function loadAuto() { try { const r = await fetch('db/api/sayo_auto.json', { cache: 'no-cache' }); AUTO = r.ok ? await r.json() : null; } catch (e) { AUTO = null; } }
 
   /* ── 키 ── */
   const keys = () => ls.get(K_STORE, {});
@@ -229,14 +231,21 @@
   const runs = () => ls.get(K_RUNS, {});
   const setRun = (tk, v) => { const r = runs(); if (v) r[tk] = v; else delete r[tk]; ls.set(K_RUNS, r); };
   const MODE_TXT = { auto: '바뀐 것만 갱신(보통 갱신 담당 한 명, 큰 일이면 네 명)', panel4: '꼼꼼히 — 네 명', full: '처음부터 — 네 명', first: '처음 판정 — 네 명' };
-  function sayoBox(tk, again) {
+  function sayoBox(tk, again, need) {
     const R = runs()[tk];
     if (R) return `<div class="api-run" id="api-run" data-tk="${esc(tk)}">${progressHtml(R)}</div>`;
     if (!ready()) return `<div class="api-cta"><p>설정에서 <b>Claude API 키</b>와 <b>GitHub 토큰</b>을 넣으면 채팅 없이 이 자리에서 바로 판정해요.</p><button type="button" class="api-btn sub" data-api="open" data-focus="key">설정 열기</button></div>`;
     const e = est();
+    if (again && need && !need.need) {   // 판정 뒤 바뀐 정보가 없으면 꺼 둠(가격만 움직인 것은 위 '지금 가격 기준 판정'이 바로 반영)
+      return `<div class="api-go"><button type="button" class="sy-req-btn" disabled>지금 판정이 최신이에요</button>
+        <p class="hint">판정 뒤 다시 볼 만한 정보가 아직 없어요. 실적·큰 기사·새 분기 보고서·손절선 종가 이탈·판정 조건 충족·판정표 기간 끝 같은 일이 생기면 매일 아침 확인해서 이 단추가 켜져요. 가격만 움직이는 건 위 '지금 가격 기준 판정'이 바로 맞춰 줘요.</p></div>`;
+    }
+    const au = AUTO && AUTO.date === kstDate() && AUTO.status === 'running' && (AUTO.tickers || []).includes(tk);
+    if (again && au) return `<div class="api-go"><button type="button" class="sy-req-btn" disabled>아침 자동 갱신이 다시 판정하는 중</button><p class="hint">끝나면 이 탭에 새 판정이 떠요. 조금 뒤 다시 열어 주세요.</p></div>`;
     return `<div class="api-go">
       ${again ? `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 다시 판정</button><button type="button" class="sy-req-btn sub" data-sayo-go="panel4" data-tk="${esc(tk)}">꼼꼼히(네 명)</button>`
         : `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 판정하기</button>`}
+      ${again && need && need.why.length ? `<p class="api-why"><b>다시 볼 이유</b> · ${need.why.map(esc).join(' · ')}</p>` : ''}
       <p class="hint">${again ? `보통 갱신 담당 한 명이 바뀐 것만 봐요(약 ${money(e.one)}, 2~4분). 실적·큰 사건이 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분).` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분).`} 결과는 이 탭에 바로 떠요.</p></div>`;
   }
   function progressHtml(R) {
@@ -409,6 +418,6 @@
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.id === 'ask-in') { e.preventDefault(); $('#ask-f').requestSubmit(); }
   }, true);
 
-  loadCfg();
+  loadCfg(); loadAuto(); setInterval(loadAuto, 300000);
   window.PickerAPI = { ready, canAsk, sayoBox, resume, askRender, openSettings };
 })();
