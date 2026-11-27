@@ -1,5 +1,8 @@
 // 탭 '리포트' — 내 자산·목표·노후·백테스트에서 정한 것을 한 장으로: 지금 → 목표 → 방법 → 결과 → 할 일
-import { $, $$, store, sheet, toast } from '../ui/dom.js';
+import { $, $$, store, sheet, toast, settings } from '../ui/dom.js';
+import { hasKey, aiReportSummary } from '../core/ai.js';
+import { loadHoldings, valuate, mergeByKey, breakdown } from '../core/holdings.js';
+import { thisYear } from '../core/plan.js';
 import { fmtKRW, fmtKRWShort, fmtPct, esc } from '../ui/format.js';
 import { reportData, actualPoints, trackVerdict, updateActivePlan } from './plan.js';
 import { requestAssetsTotal } from './goal.js';
@@ -66,6 +69,7 @@ function render() {
   })() : `<li><span class="tv-lb">시험해 본 투자 방법</span><b>아직 없음</b><span class="cap">백테스트를 한 번 돌리면 필요한 수익률과 비교해 드려요</span></li>`;
 
   root.innerHTML = `${head}
+    <section class="rp2-ai surface" id="rpAi"></section>
     <section class="rp2-verdict surface">
       <div class="rp2-vmain"><span class="stamp ${mainTone} slam">${mainText}</span><p>${esc(line)}</p></div>
       <div class="rp2-meter" aria-label="필요한 돈을 채운 정도 ${Math.round(fill * 100)}%"><div class="rp2-meter-bar"><i class="${ok ? 'good' : mainTone}" style="width:${Math.min(100, fill * 100)}%"></i></div>
@@ -79,6 +83,7 @@ function render() {
     <section class="rp2-more surface"><h2>함께 보면 좋은 것</h2><ul class="rp2-list">${btLine}</ul></section>
     <div class="rp2-links"><a class="btn" href="#goal">목표 고치기</a><a class="btn" href="#plan">노후 계획 고치기</a><a class="btn" href="#finder">연 ${fmtPct(needRate)} 내는 투자 규칙 찾기</a></div>`;
   wireTrack(rd);
+  renderAi(rd, bt);
   $$('.rp2-links a[href="#finder"]', root).forEach((a) => { a.onclick = (e) => { e.preventDefault(); const pre = { targetCagr: +(needRate * 100).toFixed(1), years: [5, 10, 15, 20].reduce((x, y) => (Math.abs(y - yrsToRetire) < Math.abs(x - yrsToRetire) ? y : x), 15) }; sessionStorage.setItem('ss.finderPrefill', JSON.stringify(pre)); location.hash = '#finder'; window.dispatchEvent(new CustomEvent('finder:prefill', { detail: pre })); }; });
   void $;
 }
@@ -127,4 +132,90 @@ function wireTrack(rd) {
     render(); toast('지금 자산에서 다시 출발하도록 노후 계획을 바꿨어요.');
   });
   void trackVerdict;
+}
+
+
+// ------------------------------------------------------------------ Claude 한 장 요약(2026-11-27): 단추를 눌렀을 때만, 금액 없이 비율만 보낸다
+const P1 = (v, d = 1) => (v == null || !isFinite(v) ? null : +(v * 100).toFixed(d));
+const ratio = (a, b) => (b ? +((a / b) * 100).toFixed(1) : null);
+function avgRate(segs, n) {
+  if (!segs?.length) return null;
+  let t = 0; for (let y = 1; y <= Math.max(1, n); y++) { const g = segs.find((x) => x.from <= y && (x.to == null || y <= x.to)) || segs[segs.length - 1]; t += +g.rate; }
+  return +(t / Math.max(1, n)).toFixed(2);
+}
+function aiPayload(rd, bt) {
+  const { plan: p, res, goal: G, verdict: V, needRate } = rd;
+  const lp = res.lp, yrs = Math.max(0, p.retireAge - p.age), spend = p.endAge - p.retireAge;
+  const exp = +p.expenseToday || 0, infl = (+p.inflation || 0) / 100;
+  const pens = (p.pensions || []).filter((x) => +x.monthly > 0);
+  const pensT = pens.reduce((t, x) => t + (+x.monthly || 0), 0);
+  const needToday = lp.needAtRetire / Math.pow(1 + infl, yrs); // 은퇴 때 필요한 돈을 현재 가치로
+  const se = res.alts.find((a) => a.id === 'expense');
+  const A = {};
+  for (const a of res.alts) {
+    if (a.id === 'monthly') A.매달적립을_지금보다_늘릴비율 = ratio(a.value - a.from, a.from);
+    if (a.id === 'rate') A.모으는동안_수익률을_더올릴_퍼센트포인트 = P1(a.value, 2);
+    if (a.id === 'retire') A.은퇴를_늦출_년수 = a.value - a.from;
+  }
+  let mix = null;
+  try {
+    const v = valuate(loadHoldings(), {});
+    const rows = mergeByKey(v.rows).filter((r) => r.value > 0);
+    if (rows.length) {
+      const bd = (by, k = 6) => Object.fromEntries(breakdown(rows, by).slice(0, k).map((g) => [g.label, P1(g.w)]));
+      const stocks = rows.filter((r) => !r.isCash).sort((a, b) => b.weight - a.weight);
+      mix = { 자산종류: bd('cls'), 통화: bd('fx'), 업종테마_상위: bd('theme'), 가장큰종목_비중: P1(stocks[0]?.weight), 상위3종목_합: P1(stocks.slice(0, 3).reduce((t, r) => t + r.weight, 0)), 종목수: stocks.length,
+        지금자산_은퇴때필요한돈대비_현재가치기준: ratio(v.total, needToday) };
+    }
+  } catch { /* 내 자산 없음 */ }
+  return {
+    단위: '비율·수익률은 %, 나이는 세, 기간은 년(금액은 보내지 않음)',
+    나이: p.age, 은퇴나이: p.retireAge, 기대수명: p.endAge, 은퇴까지_년: yrs, 은퇴뒤_쓰는_년: spend, 물가_연: +p.inflation,
+    은퇴때_필요한돈_채우는비율: ratio(lp.fvAtRetire, lp.needAtRetire),
+    은퇴때_여유_필요한돈대비: ratio(res.gap, lp.needAtRetire),
+    자산이_바닥나는_나이: lp.depletionAgeYears ?? null,
+    계획한_모으는동안_연수익률: avgRate(p.accSegs, yrs), 계획한_은퇴뒤_연수익률: avgRate(p.decSegs, spend),
+    필요한_연수익률: P1(needRate),
+    매달적립_은퇴생활비대비: ratio(+p.monthly || 0, exp),
+    적립액_매년증가: +p.monthlyGrowth || 0, 적립_멈추는나이: p.saveUntilAge ?? null,
+    연금: pens.length ? { 생활비대비: ratio(pensT, exp), 시작나이: Math.min(...pens.map((x) => +p.age + ((+x.startYear || thisYear()) - thisYear()))) } : null,
+    남길돈_있음: !!(+p.legacyToday || +p.legacy),
+    쓸수있는_최대생활비_계획대비: se ? ratio(se.value, exp) : null,
+    하나만_바꾼다면: Object.keys(A).length ? A : null,
+    목표: G ? { 기간_년: +(G.months / 12).toFixed(1), 목표달성에_필요한_연수익률: G.ratePct, 목표금액_은퇴필요한돈대비: ratio(G.target, lp.needAtRetire) } : null,
+    계획대로_가는지: V?.lastP ? { 판정: V.main.text, 계획대비_달성률: P1(V.rate) } : (V?.main ? { 판정: V.main.text } : null),
+    시험해본_투자방법: bt?.sum ? { 설명: bt.short, 과거_연수익률: P1(bt.sum.cagr), 최대낙폭: P1(bt.sum.mdd) } : null,
+    내자산_구성: mix,
+  };
+}
+let aiBusy = false;
+function renderAi(rd, bt) {
+  const box = $('#rpAi', root);
+  if (!box) return;
+  const pay = aiPayload(rd, bt), sig = JSON.stringify(pay);
+  const saved = store('ss.aiReport');
+  if (!hasKey()) {
+    box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><span class="cap">설정(⚙)에 Claude API 키를 넣으면 이 한 장을 읽고 “그래서 지금 무엇을 해야 하나”를 정리해 줘요(단추를 눌렀을 때만, 금액 없이 비율만 보내요).</span></div>`;
+    return;
+  }
+  const o = saved?.out;
+  const changed = saved && saved.sig !== sig;
+  box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><h2>그래서 지금 무엇을 해야 하나요?</h2><span class="spacer"></span>
+      <button class="btn small${o && !changed ? ' ghost' : ' primary'}" type="button" id="rpAiGo" ${aiBusy ? 'disabled' : ''}>${aiBusy ? '읽는 중…' : o ? '다시 받기' : '요약 받기'}</button></div>
+    ${o ? `<p class="ai-sum">${esc(o.headline || '')}</p>
+      ${o.actions?.length ? `<ol class="ai-acts">${o.actions.map((a) => `<li><b>${esc(a.do)}</b><span class="cap">${esc(a.why || '')}</span></li>`).join('')}</ol>` : ''}
+      <div class="ai-kw">${o.keep ? `<p><i class="t-good">유지</i> ${esc(o.keep)}</p>` : ''}${o.watch ? `<p><i class="t-bad">조심</i> ${esc(o.watch)}</p>` : ''}</div>
+      <p class="cap">${esc(saved.at)} · ${esc(saved.model || '')} 기준${changed ? ' · <b class="t-caution">그 뒤로 숫자가 바뀌었어요. 다시 받으면 지금 숫자로 정리해요.</b>' : ''} · 투자 권유가 아니라 계획 정리예요.</p>`
+      : `<p class="cap">이 한 장(목표·노후·내 자산·시험한 투자 방법)을 Claude가 읽고 할 일 1~3개로 정리해요. <b>단추를 눌렀을 때만</b> 보내고, <b>금액은 빼고 비율·나이·연도만</b> 보내요.</p>`}
+    <details class="ai-sent"><summary>보내는 내용 보기</summary><pre>${esc(JSON.stringify(pay, null, 1))}</pre></details>`;
+  $('#rpAiGo', box).onclick = async () => {
+    aiBusy = true; renderAi(rd, bt);
+    try {
+      const out = await aiReportSummary(pay);
+      const d = new Date();
+      store('ss.aiReport', { out, sig, model: settings().model, at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
+    } catch (e) { toast(`요약하지 못했어요: ${e.message}`); }
+    aiBusy = false;
+    if (root.isConnected) renderAi(rd, bt);
+  };
 }

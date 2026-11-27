@@ -11,7 +11,8 @@ import { monteCarlo } from '../core/montecarlo.js';
 import { parseCommand, defaultBtState, newPortfolio } from '../core/nlp.js';
 import { diagnose, evaluateAlt, altStrategy, story, findAlternatives, ALT_GOALS } from '../core/comment.js';
 import { todayYm, ymAdd, parseYm, ymToIso, dayToYm } from '../core/dates.js';
-import { aiParse, hasKey } from '../core/ai.js';
+import { aiParse, hasKey, aiExplainBacktest } from '../core/ai.js';
+import { STRESS } from '../core/holdings.js';
 import { FUND_METRICS, isFundMetric } from '../core/fund.js';
 import { FACTORS } from '../core/factors.js';
 import { metricDoc, metricDocHtml, formulaHtml } from '../core/metricdoc.js';
@@ -884,6 +885,7 @@ function renderResults() {
     <div class="row" style="padding:8px 16px 0;justify-content:space-between">${runs.some((r) => r.strat.kind === 'rank') ? '<span class="cap"><span class="status-pill caution">추정</span> 지금 DB에 있는 종목 안에서만 순위를 매겨요. 과거에 컸다가 사라진 종목이 빠져 있어 실제보다 좋게 나올 수 있어요.</span>' : '<span></span>'}
       <div class="seg" id="resCur"><button type="button" data-v="KRW" aria-pressed="${last.st.currency === 'KRW'}">원화로 보기</button><button type="button" data-v="USD" aria-pressed="${last.st.currency === 'USD'}">달러로 보기</button></div></div>
     <div class="story">${story(r0, bench, money, label).map((s) => `<p style="margin:0 0 6px">${s}</p>`).join('')}</div>
+    <div class="ai-box" id="aiExplain"></div>
     <div class="chart-tools"><div class="legend" id="growthLegend"></div><span style="flex:1"></span>
       <div class="seg"><button type="button" data-scale="lin" aria-pressed="${!logScale}">선형</button><button type="button" data-scale="log" aria-pressed="${logScale}">로그</button></div>
       <button class="btn small ghost" type="button" id="growthTbl">표로 보기</button></div>
@@ -905,6 +907,7 @@ function renderResults() {
   wireHistory(R);
   wireAltCmp(R);
   renderDiagnosis();
+  renderAiExplain();
   $('#growthTbl', R).onclick = (e) => { const t = $('#growthTable', R); t.hidden = !t.hidden; e.target.textContent = t.hidden ? '표로 보기' : '차트만 보기'; if (!t.hidden) t.innerHTML = growthTable(); };
   const hasRank = runs.some((r) => r.res.rankHistory || r.res.timing?.events?.length);
   const tabs = [...(hasRank ? [['holdings', '보유 변화']] : []), ['annual', '연도별'], ['monthly', '월별'], ['dd', '낙폭'], ['rolling', '롤링'], ['mc', '앞으로(몬테카를로)'], ['assets', '자산'], ['metrics', '지표'], ['data', '데이터와 가정']];
@@ -1266,6 +1269,74 @@ const days = (n) => (n >= 60 ? `${Math.round(n / 30.4)}개월` : `${n}일`);
 function weightsTable(r) {
   const w = r.res.finalWeights.map((x, j) => ({ key: r.res.keys[j], w: x })).filter((x) => x.w > 0.0005).sort((a, b) => b.w - a.w);
   return `<div class="tbl-wrap"><table class="tbl"><tbody>${w.map((x) => `<tr><td class="name">${esc(label(x.key))}<span class="sub">${esc(x.key)}</span></td><td style="width:45%"><div style="height:6px;background:var(--bg-sunken);border-radius:3px"><div style="height:6px;width:${Math.min(100, x.w * 100)}%;background:${seriesColor(r.i)};border-radius:3px"></div></div></td><td class="num">${fmtPct(x.w)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ------------------------------------------------------------------ Claude 결과 해석(2026-11-27)
+// 규칙(진단 카드)으로는 못 하는 설명: 왜 이 기간에 뒤졌나, 포트폴리오마다 어떤 상황에 강한가. 결과 숫자만 보낸다.
+const P1 = (v, d = 1) => (v == null || !isFinite(v) ? null : +(v * 100).toFixed(d));
+function aiPayload() {
+  const { runs, benches } = last;
+  const lvOf = (res) => res.monthly.map((m) => m.t), ymOf = (res) => res.monthly.map((m) => m.ym);
+  const yearly = (m) => Object.fromEntries(m.years.map((y) => [y.full ? String(y.year) : `${y.year}(${y.months}개월)`, P1(y.r)]));
+  const eps = (res) => drawdownEpisodes(lvOf(res), ymOf(res), 3).map((e) => ({ 고점: fmtYm(e.startL), 바닥: fmtYm(e.troughL), 회복: e.endL ? fmtYm(e.endL) : '아직 회복 전', 깊이: P1(e.depth) }));
+  // 위기 구간 수익률(월말 기준 근사)
+  const crisis = (res) => {
+    const out = {}, M = res.monthly;
+    for (const c of STRESS) {
+      const a = +c.from.slice(0, 7).replace('-', ''), b = +c.to.slice(0, 7).replace('-', '');
+      const i0 = M.findIndex((m) => m.ym >= ymAdd(a, -1)), i1 = M.findIndex((m) => m.ym >= b);
+      if (i0 < 0 || i1 < 0 || M[i0].ym !== ymAdd(a, -1)) continue;
+      out[c.name] = P1(M[i1].t / M[i0].t - 1);
+    }
+    return out;
+  };
+  const one = (name, desc, res, m) => ({
+    이름: name, 구성: desc, 연환산수익률: P1(m.cagr), 최대낙폭: P1(m.mdd), 최대낙폭시점: fmtYm(m.mddAt), 변동성: P1(m.vol), 샤프: m.sharpe != null ? +m.sharpe.toFixed(2) : null,
+    ...(m.beta != null ? { 첫비교대상대비_베타: +m.beta.toFixed(2), 첫비교대상대비_초과연수익: P1(m.excessCagr), 상승장_따라간정도: P1(m.upCapture, 0), 하락장_따라간정도: P1(m.downCapture, 0) } : {}),
+    연도별수익률: yearly(m), 큰낙폭: eps(res), 위기구간: crisis(res),
+  });
+  const ps = runs.map((r) => { const p = last.st.portfolios[r.i]; return one(`P${r.i + 1} ${pfLabel(p)}`, `${pfText(p)} · 리밸런싱 ${rebText(p)}${p.timing?.kind ? ' · 매수·매도 타이밍 규칙 있음' : ''}${r.res.timing?.events?.length ? `(${r.res.timing.events.length}번 갈아탐)` : ''}`, r.res, r.m); });
+  const bs = benches.map((b) => one(b.label, '그대로 보유', b.res, b.m));
+  // 포트폴리오·비교 대상 사이 월수익률 상관
+  const all = [...runs.map((r) => [`P${r.i + 1}`, r.m.monthlyR]), ...benches.map((b) => [b.label, b.m.monthlyR])];
+  const corr = {};
+  for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) {
+    const x = all[a][1], y = all[b][1], n = Math.min(x.length, y.length);
+    const mx = x.slice(0, n).reduce((t, v) => t + v, 0) / n, my = y.slice(0, n).reduce((t, v) => t + v, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) ** 2; syy += (y[i] - my) ** 2; }
+    corr[`${all[a][0]}~${all[b][0]}`] = +(sxy / Math.sqrt(sxx * syy)).toFixed(2);
+  }
+  return { 조건: $('#sentence', root)?.innerText || '', 기간: `${fmtYm(runs[0].m.start)}~${fmtYm(runs[0].m.end)}`, 통화: last.st.currency === 'USD' ? '달러' : '원화(환율 반영)', 단위: '수익률·낙폭·변동성은 %', 포트폴리오: ps, 비교대상: bs, 월수익률상관: corr };
+}
+function renderAiExplain() {
+  const box = $('#aiExplain', root);
+  if (!box || !last) return;
+  if (!hasKey()) { box.innerHTML = '<p class="cap ai-hint">설정(⚙)에 Claude API 키를 넣으면 “왜 이 기간에 뒤졌는지”, “무엇이 어떤 상황에 강한지”를 Claude가 풀어 줘요.</p>'; return; }
+  const a = last.ai;
+  const head = `<div class="ai-head"><span class="ai-badge">Claude 해석</span>${a?.at ? `<span class="cap">${esc(a.at)} · ${esc(a.model)}</span>` : '<span class="cap">진단 카드는 정해진 규칙으로, 이건 Claude가 결과 숫자를 읽고 풀어 줘요</span>'}<span class="spacer"></span>
+    <button class="btn small${a?.out ? ' ghost' : ' primary'}" type="button" id="aiGo">${a?.out ? '다시 해석' : '결과 해석 받기'}</button></div>`;
+  let body = '';
+  if (a?.loading) body = '<p class="cap">Claude가 결과를 읽는 중이에요… (10~30초)</p>';
+  else if (a?.err) body = `<p class="cap t-bad">${esc(a.err)}</p>`;
+  else if (a?.out) {
+    const o = a.out;
+    body = `${o.summary ? `<p class="ai-sum">${esc(o.summary)}</p>` : ''}
+      ${o.gaps?.length ? `<h4>앞서고 뒤진 구간과 이유</h4><ul class="ai-list">${o.gaps.map((g) => `<li><b>${esc(g.when)}</b> · ${esc(g.who)} vs ${esc(g.vs)} <span class="${/^[−-]/.test(g.diff || '') ? 'down' : 'up'}">${esc(g.diff || '')}</span><br>${esc(g.why)}</li>`).join('')}</ul>` : ''}
+      ${o.regimes?.length ? `<h4>무엇이 어떤 상황에 강한가</h4><div class="ai-regimes">${o.regimes.map((g) => `<div class="ai-reg"><b>${esc(g.who)}</b><span><i class="t-good">강함</i> ${esc(g.strong)}</span><span><i class="t-bad">약함</i> ${esc(g.weak)}</span></div>`).join('')}</div>` : ''}
+      ${o.watch?.length ? `<h4>확인해 볼 것</h4><ul class="ai-list">${o.watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}`;
+  }
+  box.innerHTML = `${head}${body}<details class="ai-sent"><summary>보내는 내용 보기</summary><p class="cap">아래 결과 숫자만 Anthropic으로 보내요. 내 자산·계좌는 보내지 않아요.</p><pre>${esc(JSON.stringify(aiPayload(), null, 1))}</pre></details>`;
+  $('#aiGo', box).onclick = async () => {
+    const mine = last;
+    mine.ai = { loading: true };
+    renderAiExplain();
+    try {
+      const out = await aiExplainBacktest(aiPayload());
+      const d = new Date();
+      mine.ai = { out, at: `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, model: settings().model };
+    } catch (e) { mine.ai = { err: `해석하지 못했어요: ${e.message}` }; }
+    if (last === mine) renderAiExplain();
+  };
 }
 
 async function renderDiagnosis() {

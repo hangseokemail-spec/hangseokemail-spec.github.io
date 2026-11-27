@@ -1,4 +1,4 @@
-// (선택) Claude API — 사용자가 설정에 자기 키를 넣었을 때만. 키는 이 브라우저 localStorage에만 저장.
+// (선택) Claude API — 사용자가 설정에 자기 키를 넣었을 때만. 키는 계정 암호화 저장소(ss.priv)에.
 import { settings } from '../ui/dom.js';
 import { searchAssets, getUniverse } from './data.js';
 import { defaultBtState, newPortfolio } from './nlp.js';
@@ -72,4 +72,31 @@ export async function aiReadHoldings(images) {
 규칙: 숫자는 쉼표·단위 없이(₩·$ 빼고). 수량이 안 보이고 비중(%)만 보이면 weightPct만 채운다. "KRW"·"현금"·"예수금" 행은 holdings가 아니라 cash로. 계좌번호·이름 같은 개인정보는 출력하지 않는다. 확실하지 않은 값은 null로 두고 confidence를 낮춘다. 여러 장이면 같은 계좌의 이어진 화면으로 보고 중복 행은 한 번만.`;
   const content = [...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } })), { type: 'text', text: '보유 종목을 읽어 줘.' }];
   return extractJson(await call({ system, content, maxTokens: 3000 }));
+}
+
+// ------------------------------------------------------------------ 결과 해석(2026-11-27)
+// 둘 다 사용자가 단추를 눌렀을 때만 부른다. 보내는 것은 화면에 보여 주는 payload 그대로다.
+const EXPLAIN_RULES = `규칙:
+- 숫자는 받은 자료에 있는 것만 쓴다. 새 숫자를 지어내지 않는다. 퍼센트는 받은 값을 그대로 옮긴다.
+- 원인은 자료로 뒷받침되는 것만 말하고, 시장 사건(금리 인상, 코로나 급락 등)으로 설명할 때는 "~였던 때라"처럼 짧게 붙인다. 확실하지 않으면 "~로 보인다".
+- 쉬운 한국어 해요체. 전문용어는 처음 나올 때 괄호로 풀이. 한 항목은 1~2문장.
+- 특정 종목을 새로 사라·팔라고 권하지 않는다(투자 권유 아님). 대신 '확인해 볼 것'으로 말한다.
+- 반드시 JSON 하나만 출력한다.`;
+
+/** 백테스트 결과 숫자 → 규칙으로는 못 하는 해석(왜 뒤졌나, 무엇이 어떤 상황에 강한가) */
+export async function aiExplainBacktest(payload) {
+  const system = `너는 포트폴리오 백테스트 결과를 개인 투자자에게 풀어 설명하는 분석가다. 받은 결과 숫자만 보고 해석한다.
+출력 스키마: {"summary":"전체 결론 1~2문장","gaps":[{"when":"기간(예: 2022년, 2020.02~2020.03)","who":"포트폴리오 이름","vs":"비교 대상 이름","diff":"차이(받은 숫자, 예: −8.1%p)","why":"왜 그런지"}],"regimes":[{"who":"포트폴리오 이름","strong":"강했던 상황","weak":"약했던 상황"}],"watch":["앞으로 확인해 볼 것"]}
+gaps는 비교 대상보다 크게 뒤졌거나 앞선 구간 가운데 중요한 것 2~5개(뒤진 구간을 먼저). regimes는 포트폴리오마다 하나. watch는 1~3개.
+${EXPLAIN_RULES}`;
+  return extractJson(await call({ system, content: `백테스트 결과(JSON):\n${JSON.stringify(payload)}`, maxTokens: 4000 }));
+}
+
+/** 리포트 한 장(비율만) → "그래서 지금 무엇을 해야 하나" */
+export async function aiReportSummary(payload) {
+  const system = `너는 개인의 은퇴·자산 계획을 한 장으로 읽고 다음 행동을 정리해 주는 재무 코치다. 받은 자료는 금액 없이 비율·나이·연도만 있다.
+출력 스키마: {"headline":"지금 상황 한 문장","actions":[{"do":"할 일(구체적으로, 받은 숫자로)","why":"왜"}],"keep":"지금 잘하고 있어서 유지할 것 한 문장","watch":"조심할 것 한 문장"}
+actions는 중요한 순서로 1~3개. 이미 충분하면 '유지·점검' 위주로 쓴다. 금액은 쓰지 않는다(받지 않았으므로) — 비율·%p·년으로만 말한다.
+${EXPLAIN_RULES}`;
+  return extractJson(await call({ system, content: `리포트 자료(JSON):\n${JSON.stringify(payload)}`, maxTokens: 3000 }));
 }
