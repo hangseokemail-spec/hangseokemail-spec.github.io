@@ -1,11 +1,10 @@
 {
  "b-account": {
-  "hash": "a8605267a868",
-  "updated": "2026-11-28 06:33 KST",
+  "hash": "c3fb51ffcac4",
+  "updated": "2026-11-28 08:29 KST",
   "open": [
    "O-b-1",
-   "O-b-2",
-   "O-b-3"
+   "O-b-2"
   ],
   "pending": true
  },
