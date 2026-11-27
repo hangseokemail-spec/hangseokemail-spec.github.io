@@ -22,6 +22,8 @@ APPS = [
      "index": "https://hangseokemail-spec.github.io/news/data/index.json", "list": "editions"},
     {"app": "seokonomy", "name": "SEOKONOMY", "repo": "hangseokemail-spec/news", "path": "seokonomy/data/index.json",
      "index": "https://hangseokemail-spec.github.io/news/seokonomy/data/index.json", "list": "issues"},
+    # 풍향계는 호 목록이 없어 '그날(한국 날짜) 첫 latest.json 커밋'을 발행으로 본다(화~토, 04~12시)
+    {"app": "wind", "name": "증시 풍향계", "repo": "hangseokemail-spec/seoks", "path": "data/latest.json", "index": None, "list": None},
 ]
 
 
@@ -34,18 +36,23 @@ def get(url):
         return json.loads(r.read().decode("utf-8"))
 
 
+# 약속 시각 이력(선생님 결정). (그날부터, 시각) — 이 표에 없는 날은 세지 않는다
+SCHEDULE = {
+    "paper": [("2026-11-20", "06:20"), ("2026-11-29", "07:00")],      # 11/28 결정: 07:00(06:30 풍향계 반영)
+    "seokonomy": [("2026-11-21", "08:00"), ("2026-11-28", "07:30")],  # 11/28 결정: 07:30
+    "wind": [("2026-11-20", "06:20"), ("2026-11-29", "06:30")],       # 11/28 결정: 06:30
+}
+
+
 def due_of(app, date):
-    """약속 시각(KST). projects.json schedule 을 따른다."""
-    try:
-        pj = json.load(open(os.path.join(HERE, "..", "..", "projects.json"), encoding="utf-8"))
-        for p in pj["projects"]:
-            if p["id"] == ("news" if app == "paper" else app):
-                hh, mm = map(int, p["schedule"]["time"].split(":"))
-                break
-    except Exception:
-        hh, mm = (6, 20) if app == "paper" else (7, 30)
-    if app == "seokonomy" and date < "2026-11-28":
-        hh, mm = 8, 0  # 11/28 전에는 08:00
+    """약속 시각(KST). 시작 전 날짜면 None."""
+    t = None
+    for since, hm in SCHEDULE[app]:
+        if date >= since:
+            t = hm
+    if t is None:
+        return None
+    hh, mm = map(int, t.split(":"))
     y, m, d = map(int, date.split("-"))
     return dt.datetime(y, m, d, hh, mm, tzinfo=KST)
 
@@ -64,18 +71,21 @@ def main():
     new = []
     for s in APPS:
         try:
-            idx = get(s["index"])
-            dates = sorted({e["date"] for e in idx.get(s["list"], []) if e.get("date")})
             commits = get(f"https://api.github.com/repos/{s['repo']}/commits?path={s['path']}&since={since}&per_page=100")
+            times = sorted(dt.datetime.fromisoformat(c["commit"]["committer"]["date"].replace("Z", "+00:00")) for c in commits)
+            if s["index"]:
+                idx = get(s["index"])
+                dates = sorted({e["date"] for e in idx.get(s["list"], []) if e.get("date")})
+            else:
+                dates = sorted({t.astimezone(KST).strftime("%Y-%m-%d") for t in times
+                                if 4 <= t.astimezone(KST).hour < 12 and t.astimezone(KST).isoweekday() in (2, 3, 4, 5, 6)})
         except Exception as e:
             print(f"[건너뜀] {s['name']}: {e}")
             continue
-        times = sorted(dt.datetime.fromisoformat(c["commit"]["committer"]["date"].replace("Z", "+00:00")) for c in commits)
         for date in dates:
-            # 06:20 약속은 11/20 선생님 지시부터(그 전 호는 07:30 발행이 정상) — 그 전은 세지 않는다
-            if (s["app"], date) in seen or date < since[:10] or date < "2026-11-20":
+            due = due_of(s["app"], date)  # SCHEDULE 이력 밖(약속 전)이면 None
+            if (s["app"], date) in seen or date < since[:10] or due is None:
                 continue
-            due = due_of(s["app"], date)
             # 그날 호를 올린 첫 커밋: 약속 시각 3시간 전 ~ 그날 밤 사이의 첫 index 커밋
             win = [t for t in times if due - dt.timedelta(hours=3) <= t <= due + dt.timedelta(hours=18)]
             if not win:
