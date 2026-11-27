@@ -11,3 +11,4 @@
 {"app": "wind", "date": "2026-11-25", "due": "06:20", "pushed_at": "06:18:14", "live_est": "06:18:44", "late_min": -1.3, "on_time": true}
 {"app": "wind", "date": "2026-11-26", "due": "06:20", "pushed_at": "07:04:50", "live_est": "07:05:20", "late_min": 45.3, "on_time": false}
 {"app": "wind", "date": "2026-11-28", "due": "06:20", "pushed_at": "06:31:42", "live_est": "06:32:12", "late_min": 12.2, "on_time": false}
+{"app": "seokonomy", "date": "2026-11-28", "due": "07:30", "pushed_at": "07:28:00", "live_est": "07:28:30", "late_min": -1.5, "on_time": true}
