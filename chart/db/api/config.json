@@ -1,9 +1,9 @@
 {
  "models": {
-  "sayo_tech": "claude-sonnet-5-5",
-  "sayo_biz": "claude-sonnet-5-5",
-  "sayo_macro": "claude-sonnet-5-5",
-  "sayo_final": "claude-opus-5-5",
+  "sayo_tech": "claude-opus-5-5",
+  "sayo_biz": "claude-opus-5-5",
+  "sayo_macro": "claude-opus-5-5",
+  "sayo_final": "claude-fable-5-2",
   "sayo_update": "claude-sonnet-5-5",
   "sayo_review": "claude-opus-5-5",
   "week_a": "claude-opus-5-5",
@@ -22,5 +22,5 @@
   "four": 1,
   "one": 4
  },
- "updated": "2026-11-27 19:11 KST (설정 창)"
+ "updated": "2026-11-27 19:13 KST (설정 창)"
 }
