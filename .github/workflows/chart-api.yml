@@ -1,0 +1,158 @@
+name: chart-api
+# Seok's Picker(/chart/)의 Claude API 작업(선생님 지시 2026-11-27 — 바로 다시 판정·예약 작업 옮기기·비용 줄이기)
+# - sayo      : 화면 '사요? 마요?' 탭의 '바로 다시 판정' 단추가 켠다(inputs: ticker, mode=auto|panel4|full, req=화면이 찾을 표시)
+# - sayo-auto : chart-daily가 재평가 표시(flags)를 쓴 뒤 켠다 — 표시 난 종목을 다시 판정(하루 넷 1 + 하나 4, 설정에 따라 배치로 절반 값)
+# - weekly    : 토요일 주간 판정자 A·B·C·D(WEEKLY.md 2~4단계) — 아래 예약 또는 수동
+# 키는 저장소 비밀값 ANTHROPIC_API_KEY(화면 설정 창 '예약 작업에도 쓰기'가 넣음). 담당별 모델·한도는 chart/db/api/config.json.
+# 키가 없거나 설정에서 꺼져 있으면 아무것도 하지 않는다 → 예전처럼 Claude 예약이 한다(SAYO.md 6절·WEEKLY.md 맨 위).
+run-name: "Picker API · ${{ inputs.job || 'weekly' }} ${{ inputs.ticker }} ${{ inputs.req }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "sayo | sayo-auto | weekly"
+        default: sayo
+      ticker:
+        description: "티커(sayo일 때)"
+        default: ""
+      mode:
+        description: "auto | panel4(꼼꼼히) | full(처음부터)"
+        default: auto
+      req:
+        description: "화면이 이 실행을 찾는 표시"
+        default: ""
+  schedule:
+    - cron: "43 1 * * 6"    # 토 10:43 KST 주간 판정
+    - cron: "13 5 * * 6"    # 예비(깃허브 예약이 늦거나 빠질 때 — 이미 했으면 바로 끝)
+permissions:
+  contents: write
+concurrency:
+  group: chart-api-${{ inputs.job || 'weekly' }}-${{ inputs.ticker }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      JOB: ${{ inputs.job || 'weekly' }}
+      TK: ${{ inputs.ticker }}
+      MODE: ${{ inputs.mode || 'auto' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 키·설정 확인
+        id: gate
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "API 키가 저장소 비밀값에 없음 — 화면 설정 창에서 '예약 작업에도 쓰기'를 눌러 넣어 주세요"
+            if [ "$JOB" = "sayo" ]; then echo "::error::API 키 없음"; exit 1; fi
+            echo "go=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          cd chart/tools
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json, claude_api as C
+          c = C.config(); job = os.environ["JOB"]
+          go = {"weekly": c.get("auto_weekly", True), "sayo-auto": c.get("auto_sayo", True)}.get(job, True)
+          if job == "weekly":
+              p = "../db/api/weekly.json"
+              s = json.load(open(p)) if os.path.exists(p) else {}
+              import datetime as dt
+              today = dt.datetime.now(C.KST).strftime("%Y-%m-%d")
+              if s.get("status") in ("done", "running", "started") and str(s.get("at", "")).startswith(today): go = False   # 오늘 이미 함·하는 중
+          print("go=" + ("1" if go else "0"))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      # ── 바로 다시 판정(한 종목) ──
+      - name: 분석 자료가 있는지(없거나 묵었으면 그 종목만 계산)
+        id: need
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo'
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json, datetime as dt
+          tk = os.environ["TK"].upper().replace(".", "-")
+          p = f"chart/data/t/{tk}.json"
+          old = True
+          if os.path.exists(p):
+              asof = json.load(open(p)).get("asof", "")
+              old = (dt.date.today() - dt.date.fromisoformat(asof[:10])).days > 4 if asof else True
+          print("calc=" + ("1" if old else "0"))
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: 시세 보관함 불러오기
+        if: steps.gate.outputs.go == '1' && (env.JOB == 'weekly' || steps.need.outputs.calc == '1')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/chart_px
+          key: chart-px-${{ github.run_id }}
+          restore-keys: chart-px-
+      - name: 계산 패키지
+        if: steps.gate.outputs.go == '1' && (env.JOB == 'weekly' || steps.need.outputs.calc == '1')
+        run: pip install TA-Lib lightgbm ta pandas-ta-classic alphalens-reloaded scikit-learn pandas numpy
+      - name: 그 종목 계산
+        if: steps.gate.outputs.go == '1' && steps.need.outputs.calc == '1'
+        run: |
+          cd chart/tools
+          python - <<'PY'
+          import os, json
+          tk = os.environ["TK"].upper().replace(".", "-"); p = "../db/watch.json"
+          w = json.load(open(p))
+          if tk not in w["tickers"]: w["tickers"].append(tk); json.dump(w, open(p, "w"), ensure_ascii=False, indent=1)
+          PY
+          python universe.py --offline
+          python fetch.py /tmp/chart_px
+          python engine.py /tmp/chart_px "${TK^^}"
+      - name: 판정(담당 셋·자산관리사 또는 갱신 담당 — 모델은 설정 창)
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo'
+        run: cd chart/tools && python sayo_api.py one "$TK" "$MODE"
+
+      # ── 아침 자동 갱신 ──
+      - name: 자동 갱신 시작 표시(예약과 겹치지 않게)
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-auto'
+        run: |
+          cd chart/tools && python sayo_api.py claim
+          python api_commit.py "Picker: 사요? 마요? 자동 갱신 시작(API)" chart/db/api
+      - name: 자동 갱신
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-auto'
+        run: cd chart/tools && python sayo_api.py auto
+
+      # ── 주간 판정 ──
+      - name: 주간 시작 표시
+        if: steps.gate.outputs.go == '1' && env.JOB == 'weekly'
+        run: |
+          cd chart/tools && python weekly_api.py claim
+          python api_commit.py "Picker: 주간 판정 시작(API)" chart/db/api
+      - name: 주간 코드 단계(시세·전 종목 분석·채점·자료 묶음)
+        if: steps.gate.outputs.go == '1' && env.JOB == 'weekly'
+        run: cd chart/tools && python weekly.py prep /tmp/chart_px /tmp/chart_week
+      - name: 주간 판정자 A·B·C·D
+        if: steps.gate.outputs.go == '1' && env.JOB == 'weekly'
+        run: cd chart/tools && python weekly_api.py run /tmp/chart_week
+
+      # ── 올리기(실패해도 비용 기록은 남긴다) ──
+      - name: 올리기
+        if: always() && steps.gate.outputs.go == '1'
+        run: |
+          cd chart/tools
+          case "$JOB" in
+            sayo) python api_commit.py "Picker: ${TK^^} 사요? 마요? 바로 다시 판정(API)" chart/data chart/db/sayo chart/db/watch.json chart/db/universe.json chart/db/api ;;
+            sayo-auto) python api_commit.py "Picker: 사요? 마요? 자동 갱신(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
+            weekly) python api_commit.py "Picker: 주간 검토(API) $(date +%F)" chart ;;
+          esac
+      - name: 실패 표시
+        if: failure() && steps.gate.outputs.go == '1' && env.JOB != 'sayo'
+        run: |
+          cd chart/tools
+          python - <<'PY'
+          import os, json
+          job = os.environ["JOB"]
+          p = "../db/api/" + ("sayo_auto.json" if job == "sayo-auto" else "weekly.json")
+          s = json.load(open(p)) if os.path.exists(p) else {}
+          if s.get("status") in ("running", "started"): s["status"] = "failed"; json.dump(s, open(p, "w"), ensure_ascii=False, indent=1)
+          PY
+          python api_commit.py "Picker: API 작업 실패 표시" chart/db/api || true

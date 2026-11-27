@@ -2,7 +2,8 @@ name: chart-daily
 # Seok's Picker(/chart/, 예전 이름 Seok's Chart) 매일 갱신: 미국 상장 시총 상위 100(ADR 포함, 순위는 매달 월간 작업이 확인) + 요청 종목(chart/db/watch.json)
 # - 화~토 06:35 KST(미국 장 마감 뒤, 2026-11-26 O-picker-2로 07:10에서 당김 — Bridge 아침 총평이 이 판정을 받고 시작): 시세 받기 → 전 종목 특징 계산(시장 폭·순위용) → 상위 100 + 요청 종목 파일만 다시 씀
 # - 나머지 종목은 매주 토요일 예약 「차트 판정 주간 검토」가 갱신
-# - 사요? 마요?: 판정 난 종목의 재평가 표시(data/sayo/flags.json)·결과 채점(db/sayo/grades.json) → 07:47 예약 「사요? 마요? 자동 갱신」이 표시 난 종목을 다시 판정
+# - 사요? 마요?: 판정 난 종목의 재평가 표시(data/sayo/flags.json)·결과 채점(db/sayo/grades.json) → API 키가 있으면 곧바로 chart-api(sayo-auto)가 표시 난 종목을 다시 판정,
+#   없거나 설정에서 꺼져 있으면 예약 「사요? 마요? 자동 갱신」(Claude)이 한다
 # - Actions 탭의 'Run workflow'로 언제든 수동 실행, 분석 코드·모델이 바뀌어 올라오면 바로 한 번 실행
 # - 예비 실행 07:30 KST: 06:35 실행이 그날 미국 종가를 못 받았을 때(top10.json asof가 지난 미국 거래일이 아닐 때)만 다시 돈다. 받았으면 바로 끝
 on:
@@ -18,6 +19,7 @@ on:
       - ".github/workflows/chart-daily.yml"
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: chart-daily
   cancel-in-progress: false
@@ -82,3 +84,12 @@ jobs:
             sleep $((i*10))
           done
           exit 1
+      - name: 사요? 마요? 자동 갱신(API) 켜기 — 키가 있고 설정에서 켜져 있을 때만
+        if: steps.check.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then echo "API 키 없음 — 예약(Claude)이 자동 갱신"; exit 0; fi
+          python -c "import json,os;p='chart/db/api/config.json';c=json.load(open(p)) if os.path.exists(p) else {};raise SystemExit(0 if c.get('auto_sayo',True) else 1)" || { echo "설정에서 API 자동 갱신 꺼짐"; exit 0; }
+          gh workflow run chart-api.yml -f job=sayo-auto -f req="daily-$(date -u +%Y%m%d%H%M)" || echo "켜기 실패 — 예약(Claude)이 이어서 함"

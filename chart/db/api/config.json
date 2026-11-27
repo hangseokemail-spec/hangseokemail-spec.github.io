@@ -1,0 +1,26 @@
+{
+ "models": {
+  "sayo_tech": "claude-opus-5-5",
+  "sayo_biz": "claude-opus-5-5",
+  "sayo_macro": "claude-opus-5-5",
+  "sayo_final": "claude-fable-5-2",
+  "sayo_update": "claude-opus-5-5",
+  "sayo_review": "claude-fable-5-2",
+  "week_a": "claude-opus-5-5",
+  "week_b": "claude-opus-5-5",
+  "week_c": "claude-opus-5-5",
+  "week_d": "claude-fable-5-2",
+  "ask": "claude-sonnet-5-5"
+ },
+ "thinking": true,
+ "cache": true,
+ "batch_scheduled": true,
+ "auto_sayo": true,
+ "auto_weekly": true,
+ "monthly_budget_usd": 60,
+ "daily_limit": {
+  "four": 1,
+  "one": 4
+ },
+ "updated": "2026-11-27 (기본값 — 지금까지와 같은 구성)"
+}

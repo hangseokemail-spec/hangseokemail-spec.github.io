@@ -1,0 +1,319 @@
+"""'사요? 마요?'를 Claude API로 판정한다(선생님 지시 2026-11-27 "사요 마요 바로 다시 판정하기.. 각 섹터별로 모델 선택할 수 있게").
+절차·판정 팀·검증은 SAYO.md·sayo.py와 똑같다 — 하위 에이전트 대신 API를 부를 뿐이다.
+담당별 모델은 화면 설정 창(chart/db/api/config.json), 기본은 지금까지와 같다(담당 셋 오퍼스 · 자산관리사 페이블 · 갱신 담당 오퍼스 · 검토자 페이블).
+
+  python3 sayo_api.py one <티커> [auto|panel4|full]   화면 '바로 다시 판정'(GitHub Actions chart-api가 부름) — 바로 부르기
+  python3 sayo_api.py auto                           아침 자동 갱신: 재평가 표시 난 종목(하루 넷 1 + 하나 4) — 설정에 따라 배치(절반 값)
+  python3 sayo_api.py status                         오늘 자동 갱신 상태 출력(예약 「사요? 마요? 자동 갱신」이 먼저 본다)
+"""
+import os, sys, re, json, glob, subprocess, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+import claude_api as C
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+WORK = "/tmp/sayo"
+KST = C.KST
+PROMPT = open(os.path.join(ROOT, "prompts", "sayo.md"), encoding="utf-8").read()
+API_NOTE = ("[API로 부를 때의 약속] 이 호출에는 파일 도구가 없다. 지시문의 '파일을 Read로 읽는다·파일에 저장한다'는 "
+            "'아래에 붙인 자료를 읽는다·답으로 낸다'로 바꿔 읽는다. 답은 지정한 형식의 JSON 하나만 낸다(앞뒤 설명·코드 울타리 없이). "
+            "모든 글은 한국어로만 쓴다. 웹 검색은 하지 않는다.")
+ROLE_KEY = {"tech": "sayo_tech", "biz": "sayo_biz", "macro": "sayo_macro"}
+ROLE_NAME = {"tech": "기술 담당", "biz": "기업 담당", "macro": "시장 담당"}
+STATUS = os.path.join(ROOT, "db", "api", "sayo_auto.json")
+
+
+def today():
+    return dt.datetime.now(KST).strftime("%Y-%m-%d")
+
+
+def model(k):
+    return C.config()["models"][k]
+
+
+def sys_blocks():
+    return [PROMPT, API_NOTE]
+
+
+def pk_text(tk):
+    return "자료 묶음(packet.json):\n" + open(os.path.join(WORK, tk, "packet.json"), encoding="utf-8").read()
+
+
+# ───────────────────────── 요청 만들기 ─────────────────────────
+def req_role(tk, role, cache=True):
+    return (f"{tk}:{role}", f"{tk} {ROLE_NAME[role]}", model(ROLE_KEY[role]), sys_blocks(),
+            [(pk_text(tk), cache), f"너는 '{ROLE_NAME[role]}'이다. 지시문의 '공통'(점검 항목·갱신 판정 포함)과 '{ROLE_NAME[role]}' 부분을 그대로 따른다. "
+             "다른 담당의 답은 보지 않고 혼자 판단한다. 답은 '담당 셋의 답 형식' JSON 하나."], 16000)
+
+
+def req_final(tk, ops):
+    o = "\n".join(f"{ROLE_NAME[k]}의 답(opinion_{k}.json):\n{json.dumps(ops[k], ensure_ascii=False)}" for k in ("tech", "biz", "macro") if k in ops)
+    extra = "손절 폭: 평균 단가에서 손절까지 −15%를 넘기지 않는다(넘으면 2차 매수를 빼거나 차수마다 손절)."
+    return (f"{tk}:final", f"{tk} 자산관리사", model("sayo_final"), sys_blocks(),
+            [(pk_text(tk), False), o, f"너는 '자산관리사'다. 지시문의 '공통'과 '자산관리사' 부분을 그대로 따른다. {extra} 답은 '최종 답 형식' JSON 하나."], 20000)
+
+
+def req_update(tk):
+    return (f"{tk}:update", f"{tk} 갱신 담당", model("sayo_update"), sys_blocks(),
+            [(pk_text(tk), False), "너는 '갱신 담당'(한 명)이다. 지시문의 '공통'과 '갱신 담당' 부분을 그대로 따른다. 답은 '최종 답 형식' JSON에 views를 더한 것 하나."], 20000)
+
+
+def req_review(tk, F):
+    return (f"{tk}:review", f"{tk} 검토자", model("sayo_review"), sys_blocks(),
+            [(pk_text(tk), False), "갱신 담당의 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
+             "너는 '검토자'다. 지시문의 '공통'과 '검토자' 부분을 그대로 따른다. 답은 JSON 하나: "
+             '{"final": 고친 최종본(views 포함, 최종 답 형식), "review": {"changed": [...], "kept": "..."}}'], 20000)
+
+
+def req_fix(tk, who_key, label, F, problems):
+    return (f"{tk}:fix", f"{tk} {label} 고쳐 쓰기", model(who_key), sys_blocks(),
+            [(pk_text(tk), False), "네가 낸 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
+             "코드 검증에서 걸린 것:\n- " + "\n- ".join(problems) +
+             f"\n\n너는 '{label}'다. 위 문제만 고쳐 같은 형식의 전체 JSON 하나를 다시 낸다(판단 내용은 문제와 관계없으면 그대로)."], 20000)
+
+
+# ───────────────────────── 실행 ─────────────────────────
+def run_reqs(meter, reqs, use_batch=False):
+    """요청들을 부르고 {id: JSON}을 돌려준다. 같은 종목의 첫 요청을 먼저 보내 캐시를 만든 뒤 나머지를 동시에(바로 부르기)."""
+    out = {}
+    if not reqs: return out
+    texts = {}
+    if use_batch:
+        texts = C.batch(meter, reqs)
+    todo = [r for r in reqs if not texts.get(r[0])]
+    if todo:
+        first, seen = [], set()
+        for r in todo:
+            t = r[0].split(":")[0]
+            if t not in seen: first.append(r); seen.add(t)
+        rest = [r for r in todo if r not in first]
+        def go(r):
+            return r[0], C.call(meter, r[1], r[2], r[3], r[4], r[5])
+        with ThreadPoolExecutor(4) as ex:
+            for cid, t in ex.map(go, first): texts[cid] = t
+            for cid, t in ex.map(go, rest): texts[cid] = t
+    for cid, t in texts.items():
+        try:
+            out[cid] = C.parse_json(t)
+        except Exception as e:
+            print(f"  {cid}: JSON 읽기 실패({e}) — 한 번 더 부름")
+            r = next(x for x in reqs if x[0] == cid)
+            out[cid] = C.parse_json(C.call(meter, r[1] + "(다시)", r[2], r[3], r[4] + ["앞선 답이 JSON 형식이 아니었다. 이번에는 JSON 하나만."], r[5]))
+    return out
+
+
+def save(tk, name, obj):
+    json.dump(obj, open(os.path.join(WORK, tk, name), "w"), ensure_ascii=False, indent=1)
+
+
+def sayo(*args):
+    r = subprocess.run([sys.executable, os.path.join(HERE, "sayo.py"), *args], capture_output=True, text=True, cwd=HERE)
+    print(r.stdout.strip()); r.stderr.strip() and print(r.stderr.strip()[-1500:])
+    return r.returncode, r.stdout
+
+
+def team_of(tk):
+    return (json.load(open(os.path.join(WORK, tk, "packet.json"))).get("판정 팀") or {}).get("team", "넷")
+
+
+def writer_of(team):
+    return {"넷": ("sayo_final", "자산관리사"), "하나": ("sayo_update", "갱신 담당"), "하나+검토": ("sayo_review", "검토자")}[team]
+
+
+def stage1(tk):
+    t = team_of(tk)
+    if t == "넷": return [req_role(tk, k) for k in ("tech", "biz", "macro")]
+    return [req_update(tk)]
+
+
+def after1(tk, res):
+    """1단계 답을 파일로 남기고 2단계 요청(자산관리사·검토자)을 돌려준다."""
+    t = team_of(tk)
+    if t == "넷":
+        ops = {k: res[f"{tk}:{k}"] for k in ("tech", "biz", "macro")}
+        for k, o in ops.items(): save(tk, f"opinion_{k}.json", o)
+        return [req_final(tk, ops)]
+    save(tk, "final.json", res[f"{tk}:update"])
+    return [req_review(tk, res[f"{tk}:update"])] if t == "하나+검토" else []
+
+
+def after2(tk, res):
+    t = team_of(tk)
+    if t == "넷": save(tk, "final.json", res[f"{tk}:final"])
+    elif t == "하나+검토":
+        R = res[f"{tk}:review"]
+        save(tk, "final.json", R.get("final") or R); save(tk, "review.json", R.get("review") or {})
+
+
+def finish(meter, tk, use_batch=False, depth=0):
+    """sayo.py write → 형식 오류면 고쳐 쓰기, 올림이면 네 명, 손절 폭 주의면 한 번 다시 짜기."""
+    fixed = redone = False
+    while True:
+        code, out = sayo("write", tk, WORK)
+        if code == 0:
+            m = re.search(r"평균 단가에서 손절까지 ([−-]?\d+(?:\.\d+)?)%", out)
+            if m and float(m.group(1).replace("−", "-")) < -15 and not redone:   # SAYO.md 4-1: −15%보다 넓으면 한 번 다시 짜게
+                redone = True
+                F = json.load(open(os.path.join(WORK, tk, "final.json")))
+                k, lab = writer_of(team_of(tk))
+                save(tk, "final.json", run_reqs(meter, [req_fix(tk, k, lab, F, [f"평균 단가에서 손절까지 {m.group(1)}%",
+                     "손절 폭 규칙(평균 단가에서 −15%를 넘지 않기 — 넘으면 2차 매수를 빼거나 차수마다 손절)대로 계획을 다시 짠다"])])[f"{tk}:fix"])
+                continue
+            return True, out
+        if code == 2:
+            errs = [l.strip(" -") for l in out.splitlines() if l.startswith(" -")]
+            F = json.load(open(os.path.join(WORK, tk, "final.json")))
+            k, lab = writer_of(team_of(tk))
+            if not fixed:
+                fixed = True
+                save(tk, "final.json", run_reqs(meter, [req_fix(tk, k, lab, F, errs)])[f"{tk}:fix"]); continue
+            code, out = sayo("write", tk, WORK, "--force")   # 두 번째도 형식 오류면 그대로 기록(주의에 남음)
+            return code == 0, out
+        if code == 3 and depth == 0:
+            sayo("escalate", tk, WORK)
+            print(f"{tk}: 네 명으로 올려 다시 판정")
+            r1 = run_reqs(meter, stage1(tk), False)
+            after2(tk, run_reqs(meter, after1(tk, r1), False))
+            return finish(meter, tk, False, depth + 1)
+        return False, out
+
+
+def prep(tk, mode):
+    flag = {"full": ["--full"], "panel4": ["--panel4"]}.get(mode, [])
+    code, out = sayo("prep", tk, WORK, *flag)
+    if code != 0 or not os.path.exists(os.path.join(WORK, tk, "packet.json")):
+        raise SystemExit(f"{tk}: 자료 묶음을 만들지 못함")
+    pk = json.load(open(os.path.join(WORK, tk, "packet.json")))
+    if not isinstance(pk.get("기술적 분석(Seok's Chart)"), dict) and pk.get("mode") != "갱신":
+        raise SystemExit(f"{tk}: 이 앱의 차트 분석 자료가 없어요(먼저 분석 대상에 넣어야 함)")
+    return pk
+
+
+EST = {"넷": 1.6, "하나": 0.4, "하나+검토": 0.9}   # 한 종목 예상 달러(바로 부르기, 캐시 전) — 한도 확인용
+
+
+def one(tk, mode="auto"):
+    tk = tk.upper().replace(".", "-")
+    meter = C.Meter("sayo", tk)
+    pk = prep(tk, mode)
+    team = pk["판정 팀"]["team"]
+    ok, why = C.budget_ok(EST.get(team, 1.6))
+    if not ok: raise SystemExit("월 한도: " + why)
+    print(f"{tk}: 판정 팀 {team} — {'; '.join(pk['판정 팀']['reasons'])}")
+    try:
+        r1 = run_reqs(meter, stage1(tk))
+        after2(tk, run_reqs(meter, after1(tk, r1)))
+        ok, out = finish(meter, tk)
+    finally:
+        meter.save(f"{team} · {mode}")
+    summary(tk, ok, meter)
+    if not ok: raise SystemExit(f"{tk}: 기록 실패")
+
+
+def summary(tk, ok, meter):
+    p = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
+    H = (json.load(open(p)).get("history") or [{}])[0] if os.path.exists(p) else {}
+    line = f"{tk} {'기록됨' if ok else '실패'} · {H.get('verdict', '–')}({H.get('team', '–')}) · {H.get('headline', '')} · 약 ${meter.usd:.2f}"
+    print(line)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s: open(s, "a").write(f"- {line}\n")
+    return H
+
+
+def pick_auto():
+    """SAYO.md 6절: level 있는 종목, 넷 먼저 → priority 높은 순 → since 오래된 순, 하루 넷 1 + 하나 4. 오늘 이미 다시 본 종목은 건너뜀."""
+    F = json.load(open(os.path.join(ROOT, "data", "sayo", "flags.json")))
+    L = []
+    for tk, f in (F.get("list") or {}).items():
+        if not f.get("level"): continue
+        hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
+        last = ((json.load(open(hp)).get("history") or [{}])[0] if os.path.exists(hp) else {}).get("date")
+        if last == today(): continue
+        L.append((0 if f["level"] == "넷" else 1, -(f.get("priority") or 0), f.get("since") or "9999", tk, f["level"]))
+    L.sort()
+    lim = C.config()["daily_limit"]; four, one_ = [], []
+    for *_, tk, lv in L:
+        if lv == "넷" and len(four) < lim.get("four", 1): four.append(tk)
+        elif lv != "넷" and len(one_) < lim.get("one", 4): one_.append(tk)
+    rest = [x[3] for x in L if x[3] not in four + one_]
+    return four + one_, rest, F.get("updated")
+
+
+def set_status(**kw):
+    os.makedirs(os.path.dirname(STATUS), exist_ok=True)
+    s = json.load(open(STATUS)) if os.path.exists(STATUS) else {}
+    if s.get("date") != today(): s = {"date": today()}
+    s.update(kw, at=dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"))
+    json.dump(s, open(STATUS, "w"), ensure_ascii=False, indent=1)
+
+
+def auto():
+    cfg = C.config()
+    if not cfg.get("auto_sayo", True):
+        print("설정에서 API 자동 갱신이 꺼져 있음 — 예약(Claude)이 한다"); return
+    picks, rest, upd = pick_auto()
+    if not picks:
+        set_status(status="done", tickers=[], note="다시 볼 종목 없음", flags=upd)
+        print("사요? 마요? 자동 갱신: 다시 볼 종목 없음"); return
+    est = sum(EST["넷" if i == 0 else "하나"] for i, _ in enumerate(picks)) * (0.5 if cfg.get("batch_scheduled") else 1)
+    ok, why = C.budget_ok(est)
+    if not ok:
+        set_status(status="skipped", tickers=picks, note=why, flags=upd)
+        print("월 한도로 건너뜀 —", why, "→ 예약(Claude)이 이어서 함"); return
+    set_status(status="running", tickers=picks, later=rest, flags=upd)
+    meter = C.Meter("sayo-auto", "+".join(picks)[:20])
+    use_batch = bool(cfg.get("batch_scheduled"))
+    done, failed = [], []
+    try:
+        ready = []
+        for tk in picks:
+            try: prep(tk, "auto"); ready.append(tk)
+            except SystemExit as e: failed.append(f"{tk}: {e}")
+        r1 = run_reqs(meter, [r for tk in ready for r in stage1(tk)], use_batch)
+        reqs2 = []
+        for tk in ready: reqs2 += after1(tk, r1)
+        r2 = run_reqs(meter, reqs2, use_batch)
+        for tk in ready:
+            try:
+                after2(tk, r2)
+                ok, _ = finish(meter, tk)
+                H = summary(tk, ok, meter)
+                (done if ok else failed).append(f"{tk} {H.get('verdict', '')}({H.get('team', '')})" if ok else f"{tk}: 기록 실패")
+            except Exception as e:
+                failed.append(f"{tk}: {e}")
+    except Exception as e:
+        failed.append(f"전체: {e}")
+    finally:
+        meter.save(f"자동 갱신 {len(done)}종목" + (" · 배치" if use_batch else ""))
+    set_status(status="done" if done or not failed else "failed", tickers=picks, done=done, failed=failed, later=rest, usd=meter.usd, flags=upd)
+    print("자동 갱신 끝:", "; ".join(done) or "없음", "| 실패:", "; ".join(failed) or "없음", "| 다음 날로:", " ".join(rest) or "없음")
+    if failed and not done: raise SystemExit(1)
+
+
+def rebuild_index():
+    """data/sayo/index.json을 종목 파일들로 다시 만든다(동시에 두 판정이 올라와 부딪쳤을 때)."""
+    L = []
+    for p in glob.glob(os.path.join(ROOT, "data", "sayo", "*.json")):
+        if os.path.basename(p) in ("index.json", "flags.json"): continue
+        o = json.load(open(p)); h = (o.get("history") or [None])[0]
+        if not h: continue
+        L.append({"t": o["ticker"], "n": o.get("name"), "date": h["date"], "verdict": h["verdict"], "confidence": h.get("confidence"),
+                  "headline": h.get("headline"), "price": h.get("price"), "team": h.get("team"), "valid_until": h.get("valid_until"), "_m": h.get("made", "")})
+    L.sort(key=lambda x: x["_m"], reverse=True)
+    upd = L[0]["_m"] if L else ""
+    for x in L: x.pop("_m")
+    json.dump({"list": L, "updated": upd}, open(os.path.join(ROOT, "data", "sayo", "index.json"), "w"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a: print(__doc__); sys.exit(1)
+    if a[0] == "one": one(a[1], a[2] if len(a) > 2 else "auto")
+    elif a[0] == "auto": auto()
+    elif a[0] == "claim":   # 시작 표시를 먼저 올려, 같은 날 예약(Claude)이 겹쳐 돌지 않게
+        p, r, u = pick_auto()
+        if C.config().get("auto_sayo", True) and p: set_status(status="running", tickers=p, later=r, flags=u)
+        print("다시 볼 종목:", " ".join(p) or "없음")
+    elif a[0] == "status": print(json.dumps(json.load(open(STATUS)) if os.path.exists(STATUS) else {}, ensure_ascii=False))
+    elif a[0] == "rebuild-index": rebuild_index()
+    else: print(__doc__); sys.exit(1)

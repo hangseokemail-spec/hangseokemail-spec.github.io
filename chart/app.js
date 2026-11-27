@@ -286,7 +286,7 @@
   const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
   /* 의뢰 문구: '' = 처음 · 'again' = 지난 판정 갱신(바뀐 것만, 보통 갱신 담당 1명 — 큰 일이면 네 명) · 'full' = 꼼꼼히(네 명이 처음부터) */
   const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Picker '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
-  const reqBox = (tk, again) => `<div class="sy-req">
+  const reqBoxChat = (tk, again) => `<div class="sy-req">
       <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-mode="${again ? 'again' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>${again ? `<button type="button" class="sy-req-btn sub" data-req="${esc(tk)}" data-mode="full">꼼꼼히(네 명이 처음부터)</button>` : ''}
       <p class="hint">누르면 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 열어요. 새 채팅에 붙여 넣어 보내 주세요.</p>
       <div class="sy-req-done" hidden>
@@ -295,6 +295,14 @@
         <a class="sy-req-open" href="${PROJECT_URL}" target="_blank" rel="noopener">Claude 프로젝트 열기 ↗</a>
         <p class="hint">프로젝트가 열리지 않으면 Claude에서 「기술적 분석 앱」 프로젝트를 직접 여세요.</p>
       </div></div>`;
+  /* API 키가 있으면 '바로 (다시) 판정'(api.js)을 앞에 두고 채팅 의뢰는 접어 둔다(선생님 지시 2026-11-27) */
+  const reqBox = (tk, again) => {
+    const A = window.PickerAPI;
+    if (!A) return reqBoxChat(tk, again);
+    if (A.ready()) return `${A.sayoBox(tk, again)}<details class="sy-alt"><summary>Claude 채팅으로 의뢰하기</summary>${reqBoxChat(tk, again)}</details>`;
+    return `${reqBoxChat(tk, again)}${A.sayoBox(tk, again)}`;
+  };
+  let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
   const REQ_MSG = {
     '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
     again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 보통은 갱신 담당 한 명이 빠르게 보고, 실적·큰 사건이 있거나 판정이 뒤집히면 네 명이 다시 봐요.',
@@ -358,6 +366,7 @@
         <p class="hint">보는 자료: 이 앱의 기술적 분석 · 미국 초거대 기업 TOP100의 기업 세부 분석 · 증시 풍향계와 현황판 · 석스 페이퍼 최근 호. 한 번 판정한 근거는 데이터베이스에 남겨, 다음에 물으면 바뀐 정보만 더해 판단해요.</p>
         ${reqBox(tk, false)}
         <div class="sy-co">${coBtn(tk)}</div></div>`;
+      if (window.PickerAPI) window.PickerAPI.resume(tk);
       return;
     }
     const now = d._now || d.price, P = H.plan || {}, N = N0, C = H.plan_calc;
@@ -380,7 +389,7 @@
     if (N.stopClose) alerts.push(`<div class="sy-alert hot"><b>종가가 손절선 ${usd(N.S)} 아래예요</b>(${esc(N.lastC[0])} ${usd(N.lastC[1])}) — 계획대로라면 가진 것을 정리할 자리예요.</div>`);
     else if (N.stopLive) alerts.push(`<div class="sy-alert hot"><b>지금 가격이 손절선 ${usd(N.S)} 아래예요</b> — 손절은 종가 기준이라 장 마감 가격으로 확인해요.</div>`);
     if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '큰 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 다시 봐요'}<ul>${li(N.flag.reasons)}</ul>
-        <span class="hint">화~토 아침 7시 47분 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 바로 받으려면 아래 '다시 물어보기'.</span></div>`);
+        <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 바로 받으려면 아래 '바로 다시 판정'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 API 키) 또는 \'다시 물어보기\''}.</span></div>`);
     else if (N.expired) alerts.push(`<div class="sy-alert">판정표 기간(${esc(H.valid_until)}까지)이 지났어요 — 내일 아침 자동 갱신 차례를 기다려요.</div>`);
     const info = (N.flag && N.flag.info) || [];
     const zones = (H.table || []).slice().reverse().map((z) => `<tr class="${N.zone === z ? 'on' : ''}"><td class="rg">${z.from != null ? usd(z.from) : ''} ~ ${z.to != null ? usd(z.to) : ''}</td><td><span class="sy-v sm ${SV(z.verdict)}">${esc(z.verdict)}</span></td><td>${esc(z.do)}${z.size ? `<div class="sh">${esc(z.size)}</div>` : ''}</td></tr>`).join('');
@@ -394,7 +403,9 @@
       </div>` : '';
     const EXP = d.sepa && d.sepa.market_exposure != null ? d.sepa.market_exposure : null;
     const calc = C ? `<p class="sy-calc">계획대로 다 사면 평균 단가 <b>${usd(C['평균 단가'])}</b>(준비한 돈의 ${num(C['매수 비중 합%'], 0)}%${EXP != null ? ` · 시장 노출 제안 ${num(EXP, 0)}%` : ''}${C['남긴 돈%'] > 0 ? ` · 남긴 돈 ${num(C['남긴 돈%'], 0)}%` : ''}) · 손절까지 ${sgn(C['손절까지%'])} · 준비한 돈 기준 최대 손실 ${sgn(C['준비한 돈 기준 최대 손실%'])}${(C['줄이기'] || []).length ? ` · 첫 줄이기까지 ${sgn(C['줄이기'][0]['평균 단가 대비%'])}` : ''}${C['손익비(첫 줄이기)'] != null ? `(손익비 ${num(C['손익비(첫 줄이기)'])})` : ''}${N.S != null && (C['줄이기'] || []).length && now > N.S ? `<br>지금 가격에서 산다면: 손절까지 ${sgn((N.S / now - 1) * 100)} · 첫 줄이기까지 ${sgn((C['줄이기'][0]['가격'] / now - 1) * 100)}(손익비 ${num((C['줄이기'][0]['가격'] - now) / (now - N.S))})` : ''}</p>` : '';
-    pane.innerHTML = `${live}<div class="card sy-top ${SV(H.verdict)}">
+    const just = JUST && JUST.tk === tk ? `<div class="card sy-just">방금 새 판정이 올라왔어요 — <b>${esc(H.verdict)}</b>(${/^하나/.test(H.team || '') ? '갱신 담당 한 명' : '네 명'}) · ${esc(H.headline || '')}</div>` : '';
+    JUST = null;
+    pane.innerHTML = `${just}${live}<div class="card sy-top ${SV(H.verdict)}">
         <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
           <span class="sy-meta">${esc(H.date)} 판정(${teamTxt}) · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
         <p class="sy-headline">${esc(H.headline || '')}</p>
@@ -421,6 +432,7 @@
       <p class="sy-basis hint">자료 기준: 차트 ${esc((H.basis || {}).chart || '–')} 종가 · 증시 풍향계 ${esc((H.basis || {}).wind || '–')} · 석스 페이퍼 ${esc(((H.basis || {}).paper || []).join(', ') || '–')} 호${(H.basis || {}).top100 ? ` · TOP100 보고서 ${esc((H.basis.top100.rv || ''))}` : ''} · 차트·기업·시장 자료로 본 참고 판단이며 투자 권유가 아닙니다.</p>
       ${hist ? `<div class="card sy-hist"><h3>지난 판정</h3><ul>${hist}</ul></div>` : ''}
       <div class="card sy-again">${reqBox(tk, true)}<div class="sy-co">${coBtn(tk)}</div></div>`;
+    if (window.PickerAPI) window.PickerAPI.resume(tk);
   }
 
   async function boot() {
@@ -436,7 +448,7 @@
   }
 
   function showMsg(html) { const m = $('#state-msg'); m.innerHTML = html; m.hidden = !html; }
-  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; $('#sayo-pane').hidden = true; if (on) applyTkTab(); }
+  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; $('#sayo-pane').hidden = true; $('#ask-card').hidden = !on; if (on) applyTkTab(); }
 
   async function load(tk) {
     tk = normTk(tk);
@@ -449,6 +461,7 @@
     try {
       const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadSayo(tk)]);
       showMsg(''); cur = d; render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
+      if (window.PickerAPI) window.PickerAPI.askRender();
     } catch (e) {
       showBlocks(false);
       showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업(ADR 포함)이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.<div class="msg-co">${coBtn(tk)}</div>`);
@@ -998,6 +1011,7 @@
   ];
   let BT = 'all', BG = 'rank';
   async function showBoard() {
+    if ($('#ask-card')) $('#ask-card').hidden = true;
     showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Picker · 시총 상위 100 보드";
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
@@ -1149,5 +1163,15 @@
   $('#search').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value); });
   window.addEventListener('hashchange', () => load(location.hash.slice(1)));
 
+  /* api.js(설정 창·바로 다시 판정·질문하기)에 넘기는 화면 함수 */
+  window.PICKER = {
+    state: () => ({ cur, sy: SY, live: cur ? liveOf(cur.ticker, cur.asof) : null, flag: cur && SYF && SYF.list ? SYF.list[cur.ticker] || null : null, market: IX && IX.market }),
+    setSayo(tk, sy, flags, R) {   // GitHub에서 바로 읽은 새 판정(Pages 반영 1~10분을 기다리지 않음)
+      if (!cur || cur.ticker !== tk) return;
+      SY = sy; if (flags) SYF = flags; JUST = { tk, note: R && R.note };
+      renderTop(cur); renderSayo(cur); if (window.PickerAPI) window.PickerAPI.askRender();
+    },
+    rerender() { if (cur && TK.tab === 'sayo') renderSayo(cur); if (cur && window.PickerAPI) window.PickerAPI.askRender(); },
+  };
   boot().then(() => { renderRecent(); load(location.hash.slice(1)); });
 })();

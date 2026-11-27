@@ -2,6 +2,8 @@
 
 모델·특징·판정 규칙을 바꾸거나 유지하기로 정할 때는 core/decisions/APP_DECIDE.md를 따른다.
 
+> **먼저 확인(2026-11-27 선생님 지시 "예약 작업 옮기는 것도 하고")**: 토 10:43 GitHub Actions `chart-api`(weekly)가 이 문서 1~4단계를 Claude API로 한다(`tools/weekly_api.py`, 담당별 모델은 `db/api/config.json`). 예약으로 돌 때는 `git pull` 뒤 `chart/db/api/weekly.json`을 보고 — `status`가 `done`이고 `basis_date`가 이번 기준일(지난 미국 거래 주 마지막 종가일)이면 **"주간: API가 이미 함(약 $usd)" 한 줄 보고만 하고 끝**, `running`·`started`이고 `at`이 3시간 안이면 **기다리지 말고 같은 한 줄로 끝**(API가 끝까지 함). `failed`·`skipped`이거나 파일이 없거나 오늘 것이 아니면 아래대로 직접 한다. 보고(6절)는 API가 했어도 `db/reviews/week-{기준일}.md`를 읽어 똑같이 보낸다.
+
 목표: 미국 상장 시가총액 상위 100개 기업(ADR 포함)과 요청 종목(db/watch.json)을 판정자 A·B·C(필요하면 D)가 판단하고, 결과를 기록·채점해 판단 효율을 높인다.
 저장소 맨 위 CLAUDE.md와 chart/CLAUDE.md 규칙을 따른다(한국어, `git pull --rebase`, 커밋 신원, 공개 저장소에 비밀값 금지).
 
