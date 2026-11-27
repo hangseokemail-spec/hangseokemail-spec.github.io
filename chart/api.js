@@ -225,6 +225,24 @@
     if (a === 'eye') { const i = $('#' + el.dataset.for); i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? '보기' : '숨기기'; return; }
     if (a === 'forget') { ls.set(K_STORE, {}); $('#api-ck').value = ''; msg('api-keymsg', '이 기기에서 지웠어요.'); ghState(); return; }
     if (a === 'savekeys') {
+      if (BUSY) return; BUSY = true;
+      document.querySelectorAll('[data-api=savekeys],[data-api=savecfg]').forEach((b) => (b.disabled = true));
+      try { await saveKeys(); } finally { BUSY = false; document.querySelectorAll('[data-api=savekeys],[data-api=savecfg]').forEach((b) => (b.disabled = false)); }
+      return;
+    }
+    if (a === 'savecfg') {
+      const ckv = $('#api-ck') ? $('#api-ck').value.trim() : '';
+      if (ckv && (ckv !== keys().ck || !keys().gt)) { await onApi('savekeys', el); if (!keys().gt) return; }   // 아래 단추로 저장해도 키부터 저장
+      readForm();
+      const k = keys(); k.hist = Math.max(0, Math.min(20, +$('#api-hist').value || 0)); ls.set(K_STORE, k);
+      if (!k.gt) { msg('api-cfgmsg', '질문 설정만 이 기기에 저장했어요. 모델·예약 설정은 위에서 API 키를 확인하고 저장한 뒤(처음 한 번은 GitHub 연결) 저장돼요.', true); return; }
+      msg('api-cfgmsg', '저장하는 중…');
+      try { await saveCfg(); msg('api-cfgmsg', '저장했어요 ✓ 다음 판정부터 이 설정으로 돌아요.'); } catch (e) { msg('api-cfgmsg', '실패: ' + e.message, true); }
+    }
+  }
+  let BUSY = false;
+  async function saveKeys() {
+    {
       const ck = $('#api-ck').value.trim(), gtIn = ($('#api-gt') && $('#api-gt').value.trim()) || '';
       if (!ck) { msg('api-keymsg', 'Claude API 키를 넣어 주세요.', true); return; }
       if (/[^\x21-\x7e]/.test(ck + gtIn)) { msg('api-keymsg', '키에 한글·공백 같은 글자가 섞였어요. 복사한 키만 그대로 붙여 넣어 주세요.', true); return; }
@@ -239,8 +257,11 @@
         try {
           await testGt(gtIn);
           const enc = await lockGt(ck, gtIn);
-          let sha; try { sha = (await gh('/contents/chart/db/api/gh.enc.json?ref=main', { token: gtIn })).sha; } catch (e) {}
-          await gh('/contents/chart/db/api/gh.enc.json', { token: gtIn, method: 'PUT', body: JSON.stringify({ message: 'Picker: GitHub 연결을 Claude API 키로 잠가 저장(설정 창)', content: b64(JSON.stringify(enc, null, 1) + '\n'), sha, branch: 'main' }) });
+          for (let i = 0; i < 3; i++) {   // 저장소가 그새 바뀌면(409) 새 sha로 다시
+            let sha; try { sha = (await gh('/contents/chart/db/api/gh.enc.json?ref=main', { token: gtIn })).sha; } catch (e) {}
+            try { await gh('/contents/chart/db/api/gh.enc.json', { token: gtIn, method: 'PUT', body: JSON.stringify({ message: 'Picker: GitHub 연결을 Claude API 키로 잠가 저장(설정 창)', content: b64(JSON.stringify(enc, null, 1) + '\n'), sha, branch: 'main' }) }); break; }
+            catch (e) { if (!/409|422/.test(e.message) || i === 2) throw e; await new Promise((r) => setTimeout(r, 1500)); }
+          }
           gt = gtIn; out.push('GitHub 연결 저장 ✓(다음부터는 API 키만)');
         } catch (e) { out.push('GitHub 토큰 실패: ' + e.message); gt = ''; }
       }
@@ -253,15 +274,6 @@
       if (!gt) { const o = $('#api-once'); if (o) { o.hidden = false; o.open = true; } }
       ghState(); renderUse(); await loadCfg();
       return;
-    }
-    if (a === 'savecfg') {
-      const ckv = $('#api-ck') ? $('#api-ck').value.trim() : '';
-      if (ckv && (ckv !== keys().ck || !keys().gt)) { await onApi('savekeys', el); if (!keys().gt) return; }   // 아래 단추로 저장해도 키부터 저장
-      readForm();
-      const k = keys(); k.hist = Math.max(0, Math.min(20, +$('#api-hist').value || 0)); ls.set(K_STORE, k);
-      if (!k.gt) { msg('api-cfgmsg', '질문 설정만 이 기기에 저장했어요. 모델·예약 설정은 위에서 API 키를 확인하고 저장한 뒤(처음 한 번은 GitHub 연결) 저장돼요.', true); return; }
-      msg('api-cfgmsg', '저장하는 중…');
-      try { await saveCfg(); msg('api-cfgmsg', '저장했어요 ✓ 다음 판정부터 이 설정으로 돌아요.'); } catch (e) { msg('api-cfgmsg', '실패: ' + e.message, true); }
     }
   }
   function readForm() {
