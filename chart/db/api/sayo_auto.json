@@ -1,0 +1,35 @@
+{
+ "date": "2026-11-28",
+ "status": "running",
+ "tickers": [
+  "MSFT",
+  "AMD",
+  "AMZN",
+  "BAC",
+  "DELL"
+ ],
+ "later": [
+  "LRCX",
+  "NVDA",
+  "V",
+  "GOOGL",
+  "INTC",
+  "JPM",
+  "META",
+  "MS",
+  "MU",
+  "MUFG",
+  "ORCL",
+  "PM",
+  "SPCX",
+  "TSLA",
+  "ANET",
+  "AZN",
+  "CRWD",
+  "DIS",
+  "MRK",
+  "WFC"
+ ],
+ "flags": "2026-11-28 07:26 KST",
+ "at": "2026-11-28 07:26 KST"
+}
