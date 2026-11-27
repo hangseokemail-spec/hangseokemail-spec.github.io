@@ -154,6 +154,7 @@
         deck: s.deck ? fill(s.deck, ctx) : null,
         body: s.body ? fill(s.body, ctx) : null,
         foot: s.foot ? fill(s.foot, ctx) : null,
+        ctx, // ai.js: read 주소의 {date}·{file} 채우기와 이 호 정보
       };
     },
 
@@ -173,6 +174,7 @@
       const [, mm, dd] = marketDate.split('-').map(Number);
       return {
         key: marketDate,
+        ctx: { date: lt.date || marketDate },
         date: g ? g[1] : marketDate,
         label: `미국 ${mm}/${dd} 마감`,
         dateText: '',
@@ -976,7 +978,9 @@
     hl.hidden = !it.title;
     hl.classList.toggle('dup', coverShowsTitle(p)); // 표지에 이미 제목이 있으면 큰 화면에선 숨김
     const curated = ((state.summaries || {})[p.sid || p.id] || {})[it.key];
-    sm.textContent = curated || it.summary || ((it.empty || !it.title) ? p.desc || '' : '');
+    const byAI = window.HubAI ? window.HubAI.text(p, it) : ''; // 설정 탭에서 키를 넣으면 Claude가 이 기기에서 쓴 글(ai.js)
+    sm.textContent = curated || byAI || it.summary || ((it.empty || !it.title) ? p.desc || '' : '');
+    a.dataset.ai = !curated && byAI ? '1' : '';
     sm.hidden = !sm.textContent;
     const s = p.extra ? { cls: 'idle', text: fill(p.source.stackStatus, it) || '지난 호' } : statusOf(p, it, now);
     $('.st', a).className = 'st ' + s.cls;
@@ -1104,7 +1108,7 @@
     const ps = cfg.projects.filter((p) => !p.hidden);
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '새로 나온 것' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }];
+    return [{ id: 'new', name: '새로 나온 것' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }, { id: 'settings', name: '설정', settings: true }];
   }
 
   function layout(cfg) {
@@ -1113,10 +1117,13 @@
       .sort((x, y) => gi(x.p.group) - gi(y.p.group) || x.i - y.i).map((x) => x.p); // 자주 나오는 순서
     state.tabs = buildTabs(cfg);
     const bar = $('#tabs');
-    bar.innerHTML = state.tabs.map((t) => `<button class="tab" role="tab" type="button" data-tab="${esc(t.id)}" aria-selected="false">${esc(t.name)}<i class="tdot" aria-hidden="true"></i><em class="tn"></em></button>`).join('');
+    const GEAR = '<svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.1 4.6-1.6-.4a6.8 6.8 0 0 0-.5-1.3l.9-1.4a.6.6 0 0 0-.1-.8l-1.1-1.1a.6.6 0 0 0-.8-.1l-1.4.9a6.8 6.8 0 0 0-1.3-.5l-.4-1.6a.6.6 0 0 0-.6-.5h-1.6a.6.6 0 0 0-.6.5l-.4 1.6a6.8 6.8 0 0 0-1.3.5l-1.4-.9a.6.6 0 0 0-.8.1L5.1 8.3a.6.6 0 0 0-.1.8l.9 1.4a6.8 6.8 0 0 0-.5 1.3l-1.6.4a.6.6 0 0 0-.5.6v1.6c0 .3.2.5.5.6l1.6.4c.1.5.3.9.5 1.3l-.9 1.4a.6.6 0 0 0 .1.8l1.1 1.1c.2.2.5.2.8.1l1.4-.9c.4.2.8.4 1.3.5l.4 1.6c.1.3.3.5.6.5h1.6c.3 0 .5-.2.6-.5l.4-1.6c.5-.1.9-.3 1.3-.5l1.4.9c.3.1.6.1.8-.1l1.1-1.1c.2-.2.2-.5.1-.8l-.9-1.4c.2-.4.4-.8.5-1.3l1.6-.4c.3-.1.5-.3.5-.6v-1.6a.6.6 0 0 0-.5-.6Z"/></svg>';
+    bar.innerHTML = state.tabs.map((t) => t.settings
+      ? `<button class="tab tab-set" role="tab" type="button" data-tab="${esc(t.id)}" aria-selected="false" aria-label="설정">${GEAR}<span class="tl">${esc(t.name)}</span></button>`
+      : `<button class="tab" role="tab" type="button" data-tab="${esc(t.id)}" aria-selected="false">${esc(t.name)}<i class="tdot" aria-hidden="true"></i><em class="tn"></em></button>`).join('');
     bar.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
     const main = $('#main');
-    main.innerHTML = '<p class="tabnote" id="tabnote" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" hidden></p>';
+    main.innerHTML = '<p class="tabnote" id="tabnote" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" hidden></p><section class="settings" id="settings" hidden></section>';
     ps.forEach((p) => { const c = cardShell(p); c.dataset.tab = tabOf(p); $('#grid').appendChild(c); });
   }
 
@@ -1124,6 +1131,7 @@
     const unreadCards = [...document.querySelectorAll('#grid .card.unread')];
     document.querySelectorAll('.tab').forEach((b) => {
       const t = b.dataset.tab;
+      if (t === 'settings') return;
       const n = t === 'new' ? unreadCards.length : t === 'all' ? 0 : unreadCards.filter((c) => c.dataset.tab === t).length;
       $('.tn', b).textContent = t === 'new' && n ? n : '';
       b.classList.toggle('has-new', t !== 'new' && n > 0);
@@ -1164,7 +1172,13 @@
       if (on) shown++;
     });
     const empty = $('#empty');
-    empty.hidden = shown > 0;
+    empty.hidden = shown > 0 || id === 'settings';
+    // 설정 탭: 카드 대신 설정 화면(ai.js가 그린다)
+    const set = $('#settings');
+    if (set) {
+      set.hidden = id !== 'settings';
+      if (id === 'settings' && !set.dataset.mounted && window.HubAI) { window.HubAI.mount(set); set.dataset.mounted = '1'; }
+    }
     empty.textContent = id === 'new' ? '새로 나온 건 모두 봤어요. 다음 호를 기다리는 중이에요.' : '아직 여기에 놓인 것이 없어요.';
     paintTabNote();
     try { sessionStorage.setItem(TABSTORE, id); } catch (err) { /* 무시 */ }
@@ -1200,6 +1214,8 @@
     $('#checked').textContent = `마지막 확인 ${hm(now)}`;
     paintRead();
     if (state.ready) showTab(state.tab); else equalize();
+    // 설정 탭에 Claude API 키가 있으면: 요약 없는 새 호·바뀐 앱의 카드 문장을 바로 쓴다(ai.js, 끝나는 대로 카드에 들어감)
+    if (window.HubAI) window.HubAI.run().catch(() => { /* 실패는 설정 화면에 적힌다 */ });
   }
 
   async function start() {
@@ -1225,6 +1241,13 @@
       $('#credit').innerHTML = m ? `<span>${esc(m[1])}</span> <em>${esc(m[2])}</em>` : `<em>${esc(cfg.credit)}</em>`;
     } else $('#credit').hidden = true;
     layout(cfg);
+    if (window.HubAI) window.HubAI.init({
+      projects: visible,
+      item: (id) => state.items[id],
+      summaries: () => state.summaries,
+      fill,
+      repaint: (p) => { const it = state.items[p.id]; if (!it) return; fillCard(p, it, Date.now()); paintRead(); equalizeSoon(); },
+    });
     const fromHash = decodeURIComponent(location.hash.slice(1));
     const asked = state.tabs.some((t) => t.id === fromHash) ? fromHash : null;
     let saved = null; try { saved = localStorage.getItem(TABSTORE); } catch (err) { saved = null; }
@@ -1235,7 +1258,7 @@
     await refresh();
     state.ready = true;
     // 주소에 탭이 없으면: 안 본 새 호가 있을 때 '새로 나온 것', 없으면 지난번에 본 탭(없으면 첫 분류)
-    const fallback = saved && saved !== 'new' && state.tabs.some((t) => t.id === saved) ? saved : state.tabs[1].id;
+    const fallback = saved && saved !== 'new' && saved !== 'settings' && state.tabs.some((t) => t.id === saved) ? saved : state.tabs[1].id;
     // 프로그램을 보다가 '가판대' 단추로 돌아왔으면, 떠날 때 보던 탭 그대로
     let back = null;
     try {

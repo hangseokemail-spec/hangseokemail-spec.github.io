@@ -80,6 +80,38 @@ button{font:inherit}
 .tab .tn:not(:empty){display:block}
 .tabnote{margin:6px 0 0;text-align:center;font-size:15px;color:var(--mute);text-wrap:balance}
 .tabnote b{color:var(--blue)}
+/* 설정 탭(ai.js가 안을 그린다) */
+.tab-set{gap:5px}
+.tab-set .gear{width:15px;height:15px;fill:currentColor;flex:none}
+.settings{max-width:640px;margin:22px auto 40px;display:grid;gap:16px}
+.set-card{background:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.set-card h2{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.3px}
+.set-lead{margin:0 0 18px;color:var(--mute);font-size:15px;line-height:1.6;text-align:justify;word-break:keep-all}
+.set-f{display:grid;gap:6px;margin:0 0 14px;font-size:14px;font-weight:600;color:#424245}
+.set-row{display:flex;gap:8px;min-width:0}
+.set-row input,.set-row select{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;
+  font:inherit;font-weight:500;font-size:15px;color:var(--ink)}
+.set-row input:focus,.set-row select:focus{outline:2px solid var(--blue);outline-offset:-1px;border-color:transparent}
+.set-chk{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14.5px;color:var(--ink)}
+.set-chk input{width:18px;height:18px;accent-color:var(--blue)}
+.set-acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.set-btn{flex:none;height:42px;padding:0 18px;white-space:nowrap;border:0;border-radius:980px;background:var(--blue);color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.set-btn.ghost{background:#f0f0f3;color:var(--ink)}
+.set-btn.danger{color:#c4361d}
+.set-btn:disabled{opacity:.5}
+.set-msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--blue)}
+.set-msg.bad{color:#c4361d}
+.set-msg:empty{display:none}
+.set-borrow{margin:-6px 0 14px;font-size:14px;color:var(--mute)}
+.set-borrow .textbtn{font-size:14px}
+.set-note{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--soft);word-break:keep-all;overflow-wrap:anywhere}
+.set-item{padding:14px 0;border-top:1px solid var(--hair)}
+.set-item:first-child{border-top:0}
+.set-item-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}
+.set-item-h span{color:var(--soft);font-size:12.5px}
+.set-item p{margin:6px 0 4px;font-size:15px;line-height:1.6;text-align:justify;word-break:keep-all}
+.set-item-a .textbtn{margin:0 14px 0 0;font-size:13.5px}
+.set-empty{margin:4px 0 0;color:var(--mute);font-size:15px}
 
 /* 한 판 */
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
@@ -261,6 +293,11 @@ footer a{color:#424245}
   .tabs{padding:3px}
   .tab{gap:4px;padding:6px 8.5px;font-size:12.5px;letter-spacing:-.2px}
   .tab .tn{min-width:16px;padding:1px 5px;font-size:10.5px}
+  .tab-set .tl{display:none}  /* 휴대폰 세로: 설정은 톱니만(탭 막대를 덜 밀게) */
+  .settings{margin:16px 0 30px;gap:12px}
+  .set-card{padding:20px 18px;border-radius:20px}
+  .set-acts .set-btn{flex:1 1 auto;padding:0 12px;font-size:14px}
+  .set-lead{text-align:left}
   .tabnote{font-size:13.5px}
   .grid{grid-template-columns:1fr;gap:12px;margin-top:16px}
   .card{grid-template-columns:36% minmax(0,1fr);gap:14px;padding:12px 14px 12px 12px;border-radius:20px}
@@ -299,6 +336,7 @@ footer a{color:#424245}
   <span>파란 점은 아직 안 연 새 호예요. 이 기기에서 가판대를 거쳐 연 것만 기억해요. <a href="#" id="forget">읽음 기록 지우기</a></span>
   <span id="checked"></span>
 </footer>
+<script src="ai.js" defer></script>
 <script src="hub.js" defer></script>
 </body>
 </html>
