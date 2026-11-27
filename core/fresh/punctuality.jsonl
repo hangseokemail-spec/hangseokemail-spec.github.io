@@ -1,0 +1,7 @@
+{"app": "paper", "date": "2026-11-20", "due": "06:20", "pushed_at": "06:49:53", "live_est": "06:50:23", "late_min": 30.4, "on_time": false}
+{"app": "paper", "date": "2026-11-21", "due": "06:20", "pushed_at": "06:20:01", "live_est": "06:20:31", "late_min": 0.5, "on_time": false}
+{"app": "seokonomy", "date": "2026-11-21", "due": "08:00", "pushed_at": "10:30:02", "live_est": "10:30:32", "late_min": 150.5, "on_time": false}
+{"app": "paper", "date": "2026-11-24", "due": "06:20", "pushed_at": "06:20:26", "live_est": "06:20:56", "late_min": 0.9, "on_time": false}
+{"app": "paper", "date": "2026-11-25", "due": "06:20", "pushed_at": "06:20:01", "live_est": "06:20:31", "late_min": 0.5, "on_time": false}
+{"app": "paper", "date": "2026-11-26", "due": "06:20", "pushed_at": "08:01:04", "live_est": "08:01:34", "late_min": 101.6, "on_time": false}
+{"app": "paper", "date": "2026-11-28", "due": "06:20", "pushed_at": "06:21:01", "live_est": "06:21:31", "late_min": 1.5, "on_time": false}

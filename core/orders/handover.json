@@ -67,5 +67,55 @@
   "a_issue": "",
   "b_off": ""
  },
- "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다."
+ "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
+ "paper_daily": {
+  "name": "일간지 제작",
+  "a_trigger": [],
+  "a_time": "화~토 04:29",
+  "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "seokonomy": {
+  "name": "주간지 제작",
+  "a_trigger": [],
+  "a_time": "토 06:26",
+  "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "paper_evening": {
+  "name": "Paper 저녁 점검",
+  "a_trigger": [],
+  "a_time": "매일 18:40",
+  "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "pc_collect": {
+  "name": "X·한경 수집(컴퓨터)",
+  "a_trigger": [],
+  "a_time": "07:54·17:54",
+  "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "paper_weights": {
+  "name": "Paper 가중치 점검",
+  "a_trigger": [],
+  "a_time": "1일·15일",
+  "b_old": "(B 정기 점검)",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ }
 }

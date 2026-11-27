@@ -45,6 +45,14 @@ jobs:
         run: |
           cp core/fresh/status.json /tmp/old.json 2>/dev/null || echo '{}' > /tmp/old.json
           if [ -n "${{ inputs.now }}" ]; then python3 core/fresh/check.py --now "${{ inputs.now }}"; else python3 core/fresh/check.py; fi
+      - name: 정시 발행 기록(Paper·SEOKONOMY, punctuality.jsonl)
+        if: inputs.now == ''
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          wc -l < core/fresh/punctuality.jsonl > /tmp/p_before 2>/dev/null || echo 0 > /tmp/p_before
+          python3 core/fresh/punctuality.py --days 7
       - name: 이 저장소 액션 다시 돌리기
         if: steps.chk.outputs.retry != '' && inputs.now == ''
         env:
@@ -62,11 +70,15 @@ jobs:
               try: d=json.load(open(p))
               except Exception: return None
               return json.dumps([(i.get('id'),i.get('state'),i.get('actual')) for i in d.get('items',[])]+[(x.get('ticker'),x.get('state')) for x in d.get('prices',[])])
-          open('/tmp/changed','w').write('1' if sig('/tmp/old.json')!=sig('core/fresh/status.json') else '0')
+          import os
+          p_now=sum(1 for _ in open('core/fresh/punctuality.jsonl')) if os.path.exists('core/fresh/punctuality.jsonl') else 0
+          p_before=int(open('/tmp/p_before').read().strip() or 0) if os.path.exists('/tmp/p_before') else p_now
+          changed = sig('/tmp/old.json')!=sig('core/fresh/status.json') or p_now!=p_before
+          open('/tmp/changed','w').write('1' if changed else '0')
           P
           if [ "$(cat /tmp/changed)" = "1" ]; then
             git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
-            git add core/fresh/status.json
+            git add core/fresh/status.json core/fresh/punctuality.jsonl
             git commit -m "신선도: $(python3 -c "import json;print(json.load(open('core/fresh/status.json'))['summary'])")" || exit 0
             for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
           fi

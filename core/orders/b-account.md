@@ -9,3 +9,17 @@ Paper 프로젝트의 저녁 점검(18:40)이 맨 처음 이 파일을 본다(PL
 - 아직 안 끈 항목이 남으면 [상태]를 '새로'로 두고 index.json의 done_hash를 맞추지 않는다(다음 저녁 점검이 다시 본다). 여섯 항목을 다 끄면 [상태: 완료(날짜)]로 바꾸고 `python3 core/tools/orders_index.py` 뒤 b-account `done_hash`를 지금 `hash`로 맞춘다.
 - 완료 기준: handover.json 여섯 항목 모두 b_off가 채워짐.
 - 실행: 계정B(Paper 저녁 점검)
+
+## O-b-2 계정 B의 Paper·SEOKONOMY 예약 끄기 (선생님 결정 11/28 06:30 — 제작을 계정 A 새 프로젝트로 옮김)  [상태: 새로]
+- 조건: `core/orders/handover.json` 의 `paper_daily.a_check`에 12/1(화) 첫 실발행 '통과'가 적힌 뒤에만 한다(그 전에는 아무것도 끄지 않는다).
+- 할 일(계정 B Paper 채팅에서):
+  1. 바로 끄기: 채팅 깨우기(send_later) 전부(주간지 채팅·옛 채팅 session_01AmPJk5JN4RKMJJ7hPU9tvM), 18:40 저녁 점검(trig_01NDqeCKJRUyQRcdHhDxrvjg 등), X·한경 수집(trig_01EV9HGarMUQZYhfiQu2xb9j — 계정 A의 컴퓨터 묶음 예약이 a_check 통과한 뒤).
+  2. 12/8까지 안전장치로 두었다가 끄기: 「Seok's Paper 아침 신문 발행」(trig_01TQQEdTmNTYCqreLDKDwE6R), 「SEOKONOMY 주간지 발행」(trig_01DsRhGLTWn9G6ChCS4hCN4D). 둘 다 claim(`by`: "A 예약")을 보면 건너뛰는지 12/1·12/5 아침에 확인.
+  3. 끈 것마다 handover.json 그 항목 `b_off`에 날짜.
+- 옛 채팅이 남아 있는 동안은 claim을 덮어쓰지 않는다(11/28 06:20 사고).
+- 실행: 계정B(Paper 저녁 점검 또는 계정 B Paper 채팅)
+
+## O-b-3 계정 B Paper 프로젝트 문서 내보내기 (11/28)  [상태: 새로]
+- 할 일: 계정 B Paper 프로젝트의 프로젝트 문서(인수인계서·남은 일·결정 이력)와 그 프로젝트 지침을 구글 드라이브 'AI/Seoks App/Paper 이전' 폴더에 문서로 내보낸다(계정 A에서는 계정 B 프로젝트를 읽을 수 없어서). 저장소에 이미 있는 내용은 되풀이하지 않고 저장소에 없는 것만.
+- 완료 기준: 폴더에 문서가 있고 STATUS.md Paper 줄에 'O-b-3 완료'.
+- 실행: 계정B(Paper 채팅 — 오늘 저녁 점검이나 선생님이 그 채팅을 열 때)

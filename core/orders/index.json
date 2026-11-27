@@ -1,9 +1,11 @@
 {
  "b-account": {
-  "hash": "76ba300c9ac4",
-  "updated": "2026-11-26 20:13 KST",
+  "hash": "a8605267a868",
+  "updated": "2026-11-28 06:33 KST",
   "open": [
-   "O-b-1"
+   "O-b-1",
+   "O-b-2",
+   "O-b-3"
   ],
   "pending": true
  },
@@ -26,10 +28,13 @@
   "pending": false
  },
  "paper": {
-  "hash": "54fd59dfcdd6",
-  "updated": "2026-11-27 18:41 KST",
-  "open": [],
-  "pending": false,
+  "hash": "2736050c55cd",
+  "updated": "2026-11-28 06:33 KST",
+  "open": [
+   "O-paper-3",
+   "O-paper-4"
+  ],
+  "pending": true,
   "done_hash": "987cf09fcd15"
  },
  "picker": {
