@@ -4,7 +4,7 @@
  *   Claude가 가판대 요약 원칙대로 한 문장을 쓰고 카드에 바로 넣는다.
  * - 호가 없는 앱(도구·게임 등)은 앱 화면(index.html과 그 안의 이 주소 스크립트)의 지문을 기억해 두었다가,
  *   지문이 바뀌면 카드 설명 한 문장을 다시 쓴다. 처음 볼 때는 지문만 적고 손으로 쓴 설명을 그대로 둔다.
- * - 잠긴 앱(`noAI: true` — 단골 책방·ETF 트래커)과 다른 주소의 앱(구구탑)은 읽지 않는다.
+ * - 잠긴 앱(`noAI: true` — 단골 책방)과 다른 주소의 앱(구구탑)은 읽지 않는다.
  * - API 키·모델·써 둔 글은 이 기기 브라우저에만 저장한다. 키는 api.anthropic.com으로만 보낸다. 저장소에는 아무것도 쓰지 않는다.
  * - 카드 요약 순서: summaries.json(손·예약이 쓴 것) > 이 기기에서 Claude가 쓴 것 > 프로그램이 준 글 > 설명.
  *   예약 「가판대 요약 쓰기」가 summaries.json을 채우면 그쪽이 이긴다.
@@ -305,7 +305,7 @@
           <button type="button" class="set-btn ghost danger" id="ai-forget">키 지우기</button>
         </div>
         <p class="set-msg" id="ai-msg" role="status"></p>
-        <p class="set-note">키는 이 기기 브라우저에만 저장하고 Anthropic(api.anthropic.com)으로만 보내요. 가판대 저장소에는 올라가지 않아요. 같은 주소(hangseokemail-spec.github.io)의 다른 앱도 이 브라우저 저장 공간을 볼 수 있으니, 이 용도로만 쓰는 키를 따로 만들어 쓰면 안전해요. 잠긴 앱(단골 책방·ETF 트래커)과 구구탑은 읽지 않아요.</p>
+        <p class="set-note">키는 이 기기 브라우저에만 저장하고 Anthropic(api.anthropic.com)으로만 보내요. 가판대 저장소에는 올라가지 않아요. 같은 주소(hangseokemail-spec.github.io)의 다른 앱도 이 브라우저 저장 공간을 볼 수 있으니, 이 용도로만 쓰는 키를 따로 만들어 쓰면 안전해요. 잠긴 앱(단골 책방)과 구구탑은 읽지 않아요.</p>
       </div>
       <div class="set-card">
         <h2>이 기기에서 Claude가 쓴 글</h2>

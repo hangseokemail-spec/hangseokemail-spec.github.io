@@ -8,12 +8,11 @@
     {
       "id": "market",
       "name": "시장·투자",
-      "note": "모든 앱을 읽고 쓰는 아침 총평과 두 모델 포트, 매일 아침 신문과 풍향계, 운용역들의 미국 뷰를 읽는 ETF 트래커, 토요일 아침 주간지, 분기마다 구루들의 13F.",
+      "note": "모든 앱을 읽고 쓰는 아침 총평과 두 모델 포트, 매일 아침 신문과 풍향계, 토요일 아침 주간지, 분기마다 구루들의 13F.",
       "order": [
         "bridge",
         "news",
         "seoks",
-        "etf",
         "seokonomy",
         "guru13f"
       ]
@@ -387,32 +386,6 @@
       },
       "read": "https://hangseokemail-spec.github.io/guru13f/ 첫 화면(한눈에 보기)과 https://hangseokemail-spec.github.io/guru13f/data/stats.json 의 이 분기 quarter(buy10·sell10·newbuys·soldouts·consensus)와 signals — 이번 분기 구루들 돈이 어디서 어디로 움직였는지",
       "summaryTone": "한다체"
-    },
-    {
-      "id": "etf",
-      "noAI": true,
-      "name": "액티브 ETF 트래커",
-      "kind": "펀드매니저 뷰 추적",
-      "desc": "국내 상장 액티브 ETF 중 미국 주식에 투자하는 것들의 보유 종목과 매매를 매일 모아, 운용역들의 미국 시장 뷰와 그 변화를 읽는 앱(비밀번호 잠금)",
-      "group": "always",
-      "tab": "market",
-      "url": "/etf-tracker/#today",
-      "accent": "#c2593b",
-      "cad": "평일 밤 갱신",
-      "source": {
-        "type": "static",
-        "label": "미국 관련 액티브 ETF",
-        "title": "운용역의 장바구니로 읽는 미국",
-        "summary": "미국 주식을 담은 국내 액티브 ETF의 보유와 매매를 매일 모으면, 펀드매니저들이 미국 시장을 보는 눈과 그 변화가 간접적으로 드러난다."
-      },
-      "statusText": "비밀번호로 열어요",
-      "cover": {
-        "style": "etf",
-        "kicker": "ACTIVE ETF TRACKER",
-        "title": "액티브 ETF 트래커",
-        "sub": "펀드매니저의 눈으로 읽는 미국",
-        "foot": "평일 밤마다 갱신 · 비밀번호로 열어요"
-      }
     },
     {
       "id": "stock",
