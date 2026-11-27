@@ -202,7 +202,7 @@
     }
     const E = await loadEnc();
     m.textContent = E && !k.ck ? 'API 키를 넣으면 GitHub 연결도 저절로 열려요.' : '';
-    once.hidden = !!E && !k.ck; if (k.ck) once.open = true;   // 키는 있는데 연결이 안 열림 = 처음이거나 API 키를 바꿈
+    once.hidden = !!E && !k.ck; if (k.ck || !E) once.open = true;   // 키는 있는데 연결이 안 열림 = 처음이거나 API 키를 바꿈
   }
   async function renderUse() {
     const box = $('#api-use'); if (!box) return;
@@ -255,6 +255,8 @@
       return;
     }
     if (a === 'savecfg') {
+      const ckv = $('#api-ck') ? $('#api-ck').value.trim() : '';
+      if (ckv && (ckv !== keys().ck || !keys().gt)) { await onApi('savekeys', el); if (!keys().gt) return; }   // 아래 단추로 저장해도 키부터 저장
       readForm();
       const k = keys(); k.hist = Math.max(0, Math.min(20, +$('#api-hist').value || 0)); ls.set(K_STORE, k);
       if (!k.gt) { msg('api-cfgmsg', '질문 설정만 이 기기에 저장했어요. 모델·예약 설정은 위에서 API 키를 확인하고 저장한 뒤(처음 한 번은 GitHub 연결) 저장돼요.', true); return; }
