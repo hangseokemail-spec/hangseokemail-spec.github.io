@@ -1,5 +1,7 @@
 /* Seok's Picker — Claude API 연결(선생님 지시 2026-11-27)
-   ① 설정 창: Claude API 키·GitHub 토큰(이 기기 브라우저에만 저장), 담당별 모델, 비용 줄이기, 예약 작업, 이번 달 사용액
+   ① 설정 창: Claude API 키만 넣는다(선생님 지시 2026-11-27 "깃허브 토큰은 알아서 해주고.. api만 입력하게 해줘").
+      GitHub 토큰은 처음 한 번만 넣으면 Claude API 키로 암호화해 저장소(db/api/gh.enc.json)에 두고, 그 뒤엔 어느 기기든 API 키만 넣으면 풀어 쓴다.
+      API 키를 넣으면 예약 작업용 저장소 비밀값도 저절로 넣는다. 담당별 모델, 비용 줄이기, 예약 작업, 이번 달 사용액
    ② 사요? 마요? '바로 다시 판정': GitHub Actions chart-api를 켜고(키는 저장소 비밀값) 진행을 보여 준 뒤 새 판정을 바로 띄움
    ③ 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(브라우저 → Claude API, 키는 이 기기에만)
    공개 저장소다 — 키는 코드·파일 어디에도 쓰지 않는다. app.js가 window.PICKER로 화면 함수를 넘겨준다. */
@@ -47,8 +49,8 @@
 
   /* ── GitHub API(이 저장소만) ── */
   async function gh(path, opt = {}) {
-    const k = keys();
-    if (!k.gt) throw new Error('GitHub 토큰이 없어요');
+    const k = { gt: opt.token || keys().gt };
+    if (!k.gt) throw new Error('GitHub 연결이 아직 없어요(설정 창에서 API 키 확인)');
     const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, { ...opt, cache: 'no-store',
       headers: { Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', Authorization: `Bearer ${k.gt}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
     if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) {} throw new Error(`GitHub ${r.status}${m ? ' · ' + m : ''}`); }
@@ -76,6 +78,33 @@
     const c = self.sealbox(new TextEncoder().encode(val), Uint8Array.from(atob(pk.key), (x) => x.charCodeAt(0)));
     let s = ''; c.forEach((x) => (s += String.fromCharCode(x)));
     await gh('/actions/secrets/ANTHROPIC_API_KEY', { method: 'PUT', body: JSON.stringify({ encrypted_value: btoa(s), key_id: pk.key_id }) });
+  }
+  /* GitHub 토큰을 Claude API 키로 잠그기(AES-GCM, 키는 PBKDF2 — API 키가 길고 무작위라 이것이 곧 강한 비밀번호) */
+  const u8 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const tob64 = (a) => { let x = ''; new Uint8Array(a).forEach((c) => (x += String.fromCharCode(c))); return btoa(x); };
+  async function aesKey(ck, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(ck), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function lockGt(ck, gt) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(ck, salt), new TextEncoder().encode(gt));
+    return { v: 1, kdf: 'PBKDF2-SHA256-310000', alg: 'AES-GCM-256', salt: tob64(salt), iv: tob64(iv), ct: tob64(ct), note: 'Seok\'s Picker GitHub 연결 — Claude API 키로만 풀림(키가 없으면 쓸 수 없음)', made: kstDate() };
+  }
+  async function unlockGt(ck, E) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(E.iv) }, await aesKey(ck, u8(E.salt)), u8(E.ct));
+    return new TextDecoder().decode(pt);
+  }
+  async function loadEnc() {   // Pages(반영 1~10분) → 없으면 저장소 원본(raw)
+    for (const u of ['db/api/gh.enc.json', `https://raw.githubusercontent.com/${REPO}/main/chart/db/api/gh.enc.json`]) {
+      try { const r = await fetch(u + (u.startsWith('http') ? `?t=${Date.now()}` : ''), { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch (e) {}
+    }
+    return null;
+  }
+  async function testGt(gt) {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${gt}`, Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(`GitHub ${r.status}`);
+    const j = await r.json(); if (!(j.permissions && j.permissions.push)) throw new Error('쓰기 권한 없음');
   }
   async function secretInfo() { try { return await gh('/actions/secrets/ANTHROPIC_API_KEY'); } catch (e) { return null; } }
 
@@ -126,21 +155,19 @@
     const k = keys();
     body.innerHTML = `
       <section class="api-sec" id="api-sec-key"><h3>1. 연결</h3>
-        <p class="hint">키는 <b>이 기기 브라우저에만</b> 저장돼요(공개 저장소·코드에는 남지 않음). 다른 기기에서는 한 번 더 넣어 주세요.</p>
+        <p class="hint">Claude API 키 하나만 넣으면 돼요. 키는 <b>이 기기 브라우저에만</b> 저장되고 공개 저장소·코드에는 남지 않아요. 다른 기기에서는 같은 키를 한 번 더 넣어 주세요.</p>
         <label class="api-f"><span>Claude API 키</span><input type="password" id="api-ck" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(k.ck || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-ck">보기</button></label>
-        <label class="api-f"><span>GitHub 토큰</span><input type="password" id="api-gt" autocomplete="off" spellcheck="false" placeholder="github_pat_…" value="${esc(k.gt || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-gt">보기</button></label>
-        <details class="api-help"><summary>GitHub 토큰은 왜 필요하고 어떻게 만드나요?</summary>
-          <p>'바로 다시 판정'은 판정 결과를 저장소 데이터베이스에 남겨야 해서 GitHub 작업(Actions)을 켜요. 그 단추를 누를 권한이 이 토큰이에요.</p>
+        <div class="api-row"><button type="button" class="api-btn" data-api="savekeys">확인하고 저장</button><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>
+        <div class="api-msg" id="api-keymsg"></div>
+        <p class="hint" id="api-ghstate"></p>
+        <details class="api-help" id="api-once" hidden><summary>처음 한 번만: GitHub 연결</summary>
+          <p>'바로 다시 판정'과 예약 작업이 판정 결과를 저장소에 남기려면 GitHub 권한이 한 번 필요해요. 이 권한은 선생님 GitHub 로그인으로만 만들 수 있어서 처음 한 번만 넣어 주시면, Claude API 키로 잠가 저장소에 두고 다음부터는 어느 기기에서든 API 키만으로 열어 써요.</p>
           <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → 새 토큰(Fine-grained)</a>을 열어요.</li>
           <li>Repository access: <b>Only select repositories</b> → <code>hangseokemail-spec.github.io</code> 하나만.</li>
-          <li>Permissions: <b>Actions</b> 읽기·쓰기, <b>Contents</b> 읽기·쓰기, <b>Secrets</b> 읽기·쓰기. 기간은 1년 정도.</li>
-          <li>만든 토큰(github_pat_…)을 위 칸에 붙여 넣어요.</li></ol>
-          <p>이 저장소 하나에만 권한이 있어 다른 저장소·계정에는 손대지 못해요. 이 기기를 남이 쓴다면 아래 '이 기기에서 지우기'를 눌러 두세요.</p></details>
-        <div class="api-row"><button type="button" class="api-btn" data-api="savekeys">연결 확인하고 이 기기에 저장</button><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>
-        <div class="api-msg" id="api-keymsg"></div>
-        <div class="api-secret"><b>예약 작업(아침 자동 갱신·주간 판정)에도 이 키 쓰기</b>
-          <p class="hint">예약 작업은 GitHub에서 돌아서 키가 저장소 비밀값에 있어야 해요. 누르면 GitHub 공개키로 암호화해서 넣어요(GitHub만 풀 수 있고, 아무도 다시 볼 수 없음).</p>
-          <div class="api-row"><button type="button" class="api-btn sub" data-api="secret">저장소 비밀값에 넣기</button><span class="hint" id="api-secmsg"></span></div></div>
+          <li>Permissions: <b>Actions</b>·<b>Contents</b>·<b>Secrets</b> 모두 읽기·쓰기. 기간은 1년.</li>
+          <li>만든 토큰(github_pat_…)을 아래에 붙여 넣고 '확인하고 저장'을 누르면 끝이에요.</li></ol>
+          <label class="api-f"><span>GitHub 토큰</span><input type="password" id="api-gt" autocomplete="off" spellcheck="false" placeholder="github_pat_… (처음 한 번만)"><button type="button" class="api-eye" data-api="eye" data-for="api-gt">보기</button></label>
+          <p class="hint">이 저장소 하나에만 권한이 있고, Claude API 키 없이는 풀 수 없어요. API 키를 바꾸면 이 칸이 다시 한 번 나와요.</p></details>
       </section>
       <section class="api-sec"><h3>2. 담당별 모델</h3>
         <p class="hint">판정 화면에는 모델 이름 대신 담당 이름만 보여요. 기본은 지금까지와 같아요(담당 셋·갱신 담당·판정자 A·B·C 오퍼스, 자산관리사·검토자·의견 종합 페이블).</p>
@@ -162,15 +189,20 @@
       </section>
       <section class="api-sec"><h3>5. 이번 달 사용액</h3><div id="api-use"><p class="hint">불러오는 중…</p></div></section>
       <div class="api-foot"><button type="button" class="api-btn" data-api="savecfg">모델·비용·예약 설정 저장</button><span class="api-msg" id="api-cfgmsg"></span></div>`;
-    if (!k.gt) $('#api-cfgmsg').textContent = 'GitHub 토큰이 있어야 저장소 설정을 바꿀 수 있어요.';
-    renderUse(); secState();
+    renderUse(); ghState();
     if (focus === 'key') $('#api-ck').focus();
   }
-  async function secState() {
-    const m = $('#api-secmsg'); if (!m) return;
-    if (!keys().gt) { m.textContent = 'GitHub 토큰을 먼저 넣어 주세요.'; return; }
-    const s = await secretInfo();
-    m.textContent = s ? `저장소에 키 있음(${String(s.updated_at || '').slice(0, 10)} 넣음)` : '아직 저장소에 키 없음 — 예약 작업은 Claude 예약이 해요';
+  async function ghState() {
+    const m = $('#api-ghstate'), once = $('#api-once'); if (!m) return;
+    const k = keys();
+    if (k.ck && k.gt) {
+      const sec = await secretInfo();
+      m.textContent = `GitHub 연결됨 ✓ · 예약 작업용 키 ${sec ? `저장소에 있음(${String(sec.updated_at || '').slice(0, 10)})` : '아직 없음 — 확인하고 저장을 한 번 더 눌러 주세요'}`;
+      once.hidden = true; return;
+    }
+    const E = await loadEnc();
+    m.textContent = E && !k.ck ? 'API 키를 넣으면 GitHub 연결도 저절로 열려요.' : '';
+    once.hidden = !!E && !k.ck; if (k.ck) once.open = true;   // 키는 있는데 연결이 안 열림 = 처음이거나 API 키를 바꿈
   }
   async function renderUse() {
     const box = $('#api-use'); if (!box) return;
@@ -191,31 +223,41 @@
     if (a === 'open') return openSettings(el.dataset.focus);
     if (a === 'close') return closeSettings();
     if (a === 'eye') { const i = $('#' + el.dataset.for); i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? '보기' : '숨기기'; return; }
-    if (a === 'forget') { ls.set(K_STORE, {}); $('#api-ck').value = ''; $('#api-gt').value = ''; msg('api-keymsg', '이 기기에서 지웠어요.'); return; }
+    if (a === 'forget') { ls.set(K_STORE, {}); $('#api-ck').value = ''; msg('api-keymsg', '이 기기에서 지웠어요.'); ghState(); return; }
     if (a === 'savekeys') {
-      const ck = $('#api-ck').value.trim(), gt = $('#api-gt').value.trim(), out = [];
-      if (/[^\x21-\x7e]/.test(ck + gt)) { msg('api-keymsg', '키에 한글·공백 같은 글자가 섞였어요. 복사한 키만 그대로 붙여 넣어 주세요.', true); return; }
+      const ck = $('#api-ck').value.trim(), gtIn = ($('#api-gt') && $('#api-gt').value.trim()) || '';
+      if (!ck) { msg('api-keymsg', 'Claude API 키를 넣어 주세요.', true); return; }
+      if (/[^\x21-\x7e]/.test(ck + gtIn)) { msg('api-keymsg', '키에 한글·공백 같은 글자가 섞였어요. 복사한 키만 그대로 붙여 넣어 주세요.', true); return; }
       msg('api-keymsg', '확인하는 중…');
-      let okC = false, okG = false;
-      if (ck) { try { await testClaude(ck); okC = true; out.push('Claude 키 확인 ✓'); } catch (e) { out.push('Claude 키 실패: ' + e.message); } }
-      if (gt) { try { const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${gt}`, Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error(r.status); const j = await r.json(); okG = !!(j.permissions && j.permissions.push); out.push(okG ? 'GitHub 토큰 확인 ✓' : 'GitHub 토큰에 쓰기 권한이 없어요'); } catch (e) { out.push('GitHub 토큰 실패: ' + e.message); } }
-      const k = keys(); if (okC) k.ck = ck; if (okG) k.gt = gt; ls.set(K_STORE, k);
-      msg('api-keymsg', out.join(' · ') + (okC || okG ? ' — 이 기기에 저장했어요.' : ''), !(okC || okG));
-      secState(); renderUse();
-      if (okG && !$('#api-cfgmsg').textContent.startsWith('저장')) $('#api-cfgmsg').textContent = '';
-      return;
-    }
-    if (a === 'secret') {
-      const ck = keys().ck || $('#api-ck').value.trim();
-      if (!ck || !keys().gt) { msg('api-secmsg', '먼저 위에서 두 키를 확인하고 저장해 주세요.', true); return; }
-      msg('api-secmsg', '넣는 중…');
-      try { await putSecret(ck); msg('api-secmsg', '넣었어요 ✓ — 이제 예약 작업도 이 키로 돌아요.'); } catch (e) { msg('api-secmsg', '실패: ' + e.message, true); }
+      try { await testClaude(ck); } catch (e) { msg('api-keymsg', 'Claude 키 확인 실패: ' + e.message, true); return; }
+      const k = keys(); if (k.ck !== ck) delete k.gt; k.ck = ck; ls.set(K_STORE, k);
+      const out = ['Claude 키 확인 ✓'];
+      let gt = k.gt || '';
+      const E = await loadEnc();
+      if (!gt && E) { try { gt = await unlockGt(ck, E); } catch (e) { gt = ''; out.push('저장소의 GitHub 연결은 예전 API 키로 잠겨 있어요 — 아래 칸에서 한 번만 다시 넣어 주세요'); } }
+      if (!gt && gtIn) {
+        try {
+          await testGt(gtIn);
+          const enc = await lockGt(ck, gtIn);
+          let sha; try { sha = (await gh('/contents/chart/db/api/gh.enc.json?ref=main', { token: gtIn })).sha; } catch (e) {}
+          await gh('/contents/chart/db/api/gh.enc.json', { token: gtIn, method: 'PUT', body: JSON.stringify({ message: 'Picker: GitHub 연결을 Claude API 키로 잠가 저장(설정 창)', content: b64(JSON.stringify(enc, null, 1) + '\n'), sha, branch: 'main' }) });
+          gt = gtIn; out.push('GitHub 연결 저장 ✓(다음부터는 API 키만)');
+        } catch (e) { out.push('GitHub 토큰 실패: ' + e.message); gt = ''; }
+      }
+      if (gt) {
+        try { await testGt(gt); k.gt = gt; ls.set(K_STORE, k); out.push('GitHub 연결 ✓'); } catch (e) { delete k.gt; ls.set(K_STORE, k); gt = ''; out.push('GitHub 연결이 만료됐어요 — 아래 칸에서 새 토큰을 한 번만 넣어 주세요'); }
+      }
+      if (gt) { try { await putSecret(ck); out.push('예약 작업용 키도 저장소 비밀값에 넣었어요 ✓'); } catch (e) { out.push('비밀값 넣기 실패: ' + e.message); } }
+      if (!gt && !gtIn && !E) out.push('처음 한 번만 GitHub 연결이 필요해요 — 아래 칸을 봐 주세요');
+      msg('api-keymsg', out.join(' · '), !gt);
+      if (!gt) { const o = $('#api-once'); if (o) { o.hidden = false; o.open = true; } }
+      ghState(); renderUse(); await loadCfg();
       return;
     }
     if (a === 'savecfg') {
       readForm();
       const k = keys(); k.hist = Math.max(0, Math.min(20, +$('#api-hist').value || 0)); ls.set(K_STORE, k);
-      if (!k.gt) { msg('api-cfgmsg', '질문 설정만 이 기기에 저장했어요. 모델·예약 설정은 GitHub 토큰이 있어야 저장돼요.', true); return; }
+      if (!k.gt) { msg('api-cfgmsg', '질문 설정만 이 기기에 저장했어요. 모델·예약 설정은 위에서 API 키를 확인하고 저장한 뒤(처음 한 번은 GitHub 연결) 저장돼요.', true); return; }
       msg('api-cfgmsg', '저장하는 중…');
       try { await saveCfg(); msg('api-cfgmsg', '저장했어요 ✓ 다음 판정부터 이 설정으로 돌아요.'); } catch (e) { msg('api-cfgmsg', '실패: ' + e.message, true); }
     }
@@ -234,7 +276,7 @@
   function sayoBox(tk, again, need) {
     const R = runs()[tk];
     if (R) return `<div class="api-run" id="api-run" data-tk="${esc(tk)}">${progressHtml(R)}</div>`;
-    if (!ready()) return `<div class="api-cta"><p>설정에서 <b>Claude API 키</b>와 <b>GitHub 토큰</b>을 넣으면 채팅 없이 이 자리에서 바로 판정해요.</p><button type="button" class="api-btn sub" data-api="open" data-focus="key">설정 열기</button></div>`;
+    if (!ready()) return `<div class="api-cta"><p>설정에서 <b>Claude API 키</b>를 넣으면 채팅 없이 이 자리에서 바로 판정해요.</p><button type="button" class="api-btn sub" data-api="open" data-focus="key">설정 열기</button></div>`;
     const e = est();
     if (again && need && !need.need) {   // 판정 뒤 바뀐 정보가 없으면 꺼 둠(가격만 움직인 것은 위 '지금 가격 기준 판정'이 바로 반영)
       return `<div class="api-go"><button type="button" class="sy-req-btn" disabled>지금 판정이 최신이에요</button>

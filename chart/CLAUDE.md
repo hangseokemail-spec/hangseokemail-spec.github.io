@@ -80,7 +80,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `tools/live_loop.py` | 장중 15분 반복(위 주기 작업) |
 | `api.js` `vendor/sealbox.js` | Claude API 화면(2026-11-27): 머리 '설정' 창(키는 그 기기 브라우저에만 · 저장소 비밀값 넣기 · 담당별 모델 · 비용 줄이기 · 예약 작업 켜기/끄기 · 이번 달 사용액), 사요? 마요? '바로 다시 판정'(Actions 켜고 진행 표시), 종목 화면 아래 '물어보기'. app.js가 `window.PICKER`로 화면 함수를 넘긴다 |
 | `tools/claude_api.py` `tools/sayo_api.py` `tools/weekly_api.py` `tools/api_commit.py` | API 공용 실행기(스트리밍·재시도·생각하기·캐시·배치·비용 기록·월 한도) · 사요 판정(한 종목·아침 자동 갱신) · 주간 판정자 A·B·C·D · 부딪침 없이 올리기 |
-| `db/api/config.json` `db/api/runs/` `db/api/sayo_auto.json` `db/api/weekly.json` | 담당별 모델·비용 설정(설정 창이 씀) · 실행별 비용 기록 · 오늘 자동 갱신 상태 · 주간 상태(예약이 겹치지 않게 봄) |
+| `db/api/config.json` `db/api/runs/` `db/api/sayo_auto.json` `db/api/weekly.json` `db/api/gh.enc.json` | 담당별 모델·비용 설정(설정 창이 씀) · 실행별 비용 기록 · 오늘 자동 갱신 상태 · 주간 상태(예약이 겹치지 않게 봄) · Claude API 키로 잠근 GitHub 연결(처음 한 번 설정 창이 씀 — 지우면 다음에 한 번 다시 받음) |
 
 ## 검증 결과(2026-11-24, 2012~2026 표본 밖)
 - 다각도 모델 AUC 0.518(최근 3년 0.535, 최근 1년 0.571). 10단계 종목 20일 뒤 시장 대비 적중 53.7%, 1단계 48.7%(평균 50.3%).
