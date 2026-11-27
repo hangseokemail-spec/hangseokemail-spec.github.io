@@ -206,6 +206,19 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 .msg--ai .wk{border:0;background:none;padding:0;color:var(--link);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .msg--err{align-self:stretch;max-width:none;background:#fff4ec;color:#8a3300;font-size:14.5px}
 .msg--wait::after{content:"…";animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.2}}
+.msg--note{align-self:stretch;max-width:none;background:#fff;border:1px dashed var(--line2);font-size:14px;color:var(--ink2)}
+.msg--note b{color:var(--ink);font-weight:600}
+.msg--note ul{margin:6px 0 0;padding-left:1.1em}.msg--note li{margin:4px 0}
+.msg--note button{border:1px solid var(--link);background:none;color:var(--link);border-radius:980px;padding:3px 10px;font-size:13px;margin:2px 0 2px 6px;cursor:pointer}
+.msg--note button[disabled]{border-color:var(--line2);color:var(--ink3);cursor:default}
+.talklog details{border-top:1px solid var(--line);padding:12px 0}
+.talklog summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none}
+.talklog summary small{display:block;color:var(--ink3);font-weight:400;font-size:12.5px;margin-top:2px}
+.talklog .msg--ai{max-width:none;margin-top:8px}
+.tnote{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tnote small{display:block;color:var(--ink3);font-size:12.5px;margin-top:2px}
+.linkbtn{border:0;background:none;color:var(--link);padding:0;font:inherit;cursor:pointer}
+.tnote button{flex:none;border:0;background:none;color:var(--link);font-size:13.5px;cursor:pointer;padding:2px 0}
 .ask__hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .ask__hints button{border:1px solid var(--line2);background:var(--card);border-radius:980px;padding:8px 14px;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
 .ask__hints button:hover{border-color:var(--link);color:var(--link)}
@@ -319,6 +332,7 @@ function loadState(){
   s.ratings = s.ratings || {}; s.restored = s.restored || {}; s.shown = s.shown || {}; s.explore = s.explore || {};
   s.history = Array.isArray(s.history) ? s.history : [];
   s.filled = s.filled || {};
+  s.talk = s.talk || {}; s.talk.log = s.talk.log || []; s.talk.notes = s.talk.notes || []; s.talk.works = s.talk.works || {};
   return s;
 }
 function saveState(){ S.at = Date.now(); store.set(K.state, S); }
@@ -350,6 +364,12 @@ function learn(){
     L.author[w.author] = (L.author[w.author] || 0) + 0.6 * s;
     L.ip[w.ip] = (L.ip[w.ip] || 0) + 0.8 * s;
   }
+  // 물어보기 대화에서 알게 된 취향(선생님이 직접 말한 것만)
+  for (const n of S.talk.notes){
+    if (n.off) continue;
+    for (const t of n.more || []) L.tag[t] = (L.tag[t] || 0) + 0.35;
+    for (const t of n.less || []) L.tag[t] = (L.tag[t] || 0) - 0.35;
+  }
   return L;
 }
 function learnedTag(tag, L){
@@ -366,6 +386,8 @@ function rawScore(w, L){
   const pk = PICK[w.id] || NOTE[w.id];
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
   if (w.mood >= 4) raw -= 0.12 * (w.mood - 3);
+  const tw = S.talk.works[w.id];
+  if (tw && !tw.off) raw += tw.signal === "want" ? 0.5 : tw.signal === "skip" ? -0.9 : 0;
   return raw;
 }
 const pct = raw => clamp(Math.round(50 + 49 * Math.tanh(0.6 * raw)), 5, 99);
@@ -686,19 +708,22 @@ let syncNote = "";
 function setSync(t){ syncNote = t; const el = $("#syncState"); if (el) el.textContent = t; }
 function tables(){
   const day = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const talk = S.talk.log.map(x => [day(x.at), x.q, (x.a || "").slice(0, 3000), (AI_MODELS.find(m => m.id === x.model) || {}).name || x.model || ""]);
+  const talkNotes = S.talk.notes.filter(n => !n.off).map(n => [day(n.at), n.text, (n.more || []).join(", "), (n.less || []).join(", "), n.q || ""])
+    .concat(Object.entries(S.talk.works).filter(([id, v]) => W[id] && !v.off).map(([id, v]) => [day(v.at), `「${cleanTitle(W[id].title)}」 ${TALK_SIG[v.signal]}`, "", "", v.q || ""]));
   const ratings = Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted).map(([id, r]) => [id, cleanTitle(W[id].title), SEC[W[id].section].name, r.stars || "", r.review || "", r.status === "dismissed" ? "관심 없음" : r.stars ? "별점" : "다 읽음", day(r.at)]);
   const A = computeArchive();
   const archive = Object.entries(A).map(([id, a]) => [id, cleanTitle(W[id].title), SEC[W[id].section].name, cleanTitle(W[a.from].title), a.why, day(S.ratings[a.from].at)]);
   const history = [];
   S.history.forEach((h, i) => { for (const sec in h.sections) for (const x of h.sections[sec]) if (W[x.id]) history.push([`${i + 1}회 (${h.id})`, SEC[sec] ? SEC[sec].name : sec, x.rank, x.id, cleanTitle(W[x.id].title), x.badge, x.pct, x.status]);
     for (const sec in h.out) for (const o of h.out[sec]) if (W[o.id]) history.push([`${i + 1}회 (${h.id})`, SEC[sec] ? SEC[sec].name : sec, "", o.id, cleanTitle(W[o.id].title), "", "", `빠짐: ${o.why}`]); });
-  return {ratings, archive, history};
+  return {ratings, archive, history, talk, talkNotes};
 }
 async function pushState(){
   const ep = endpoint(); if (!ep) return;
   const t = tables();
   try {
-    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, at:S.at}, table:t.ratings, archive:t.archive, history:t.history})});
+    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes})});
     const j = await res.json();
     setSync(j.ok ? `구글 시트에 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `시트에 저장하지 못했어요. ${j.error || ""}`);
   } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
@@ -715,6 +740,11 @@ async function pullState(){
     const rh = (j.state && Array.isArray(j.state.history)) ? j.state.history : [];
     for (const h of rh){ if (!S.history.some(x => x.id === h.id)){ S.history.push(h); changed++; } }
     S.history.sort((a, b) => a.id < b.id ? -1 : 1);
+    const rt = (j.state && j.state.talk) || {};
+    for (const x of rt.log || []){ if (!S.talk.log.some(y => y.at === x.at)){ S.talk.log.push(x); changed++; } }
+    S.talk.log.sort((a, b) => a.at - b.at); S.talk.log = S.talk.log.slice(-300);
+    for (const n of rt.notes || []){ const me = S.talk.notes.find(y => y.id === n.id); if (!me){ S.talk.notes.push(n); changed++; } else if (n.off && !me.off){ me.off = n.off; changed++; } }
+    for (const id in rt.works || {}){ const v = rt.works[id], me = S.talk.works[id]; if (!me || (Math.max(v.at || 0, v.off || 0) > Math.max(me.at || 0, me.off || 0))){ S.talk.works[id] = v; changed++; } }
     const rr = (j.state && j.state.restored) || {};
     for (const id in rr){ if (!S.restored[id]){ S.restored[id] = rr[id]; changed++; } }
     if (changed){ saveState(); renderAll(); }
@@ -774,6 +804,13 @@ function aiContext(){
     lines.push("선생님이 남긴 기록:");
     rated.forEach(([id, r]) => lines.push(`- 「${cleanTitle(W[id].title)}」 ${r.status === "dismissed" ? "관심 없음" : (r.stars ? "별 " + r.stars + "개" : "다 읽음")}${r.review ? ` / 감상평: ${r.review}` : ""}`));
   }
+  const tn = S.talk.notes.filter(n => !n.off);
+  if (tn.length){
+    lines.push("물어보기 대화에서 선생님이 직접 말한 취향:");
+    tn.forEach(n => lines.push(`- ${n.text}${(n.more || []).length ? ` (더 찾기: ${n.more.join(", ")})` : ""}${(n.less || []).length ? ` (덜 찾기: ${n.less.join(", ")})` : ""}`));
+  }
+  const tws = Object.entries(S.talk.works).filter(([id, v]) => W[id] && !v.off);
+  if (tws.length) lines.push(`대화에서 말한 작품: ${tws.map(([id, v]) => `「${cleanTitle(W[id].title)}」 ${TALK_SIG[v.signal] || v.signal}`).join(", ")}`);
   const arch = Object.keys(A).filter(id => W[id]);
   if (arch.length) lines.push(`보관함(낮은 평가와 결이 비슷해 뺀 작품): ${arch.map(id => cleanTitle(W[id].title)).join(", ")}`);
   lines.push("지금 서가(칸별 순위, 배지, 일치도, 핵심):");
@@ -821,7 +858,7 @@ function renderAsk(){
   const body = $("#askBody");
   if (!body.dataset.ready){
     body.innerHTML = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-      <div class="ask__head"><h2 id="askTitle">물어보기</h2><span class="ask__model" id="askModel"></span><button class="ask__new" type="button" id="askNew">새 대화</button></div>
+      <div class="ask__head"><h2 id="askTitle">물어보기</h2><span class="ask__model" id="askModel"></span><button class="ask__new" type="button" data-panel="talk">대화 기록</button><button class="ask__new" type="button" id="askNew" style="margin-left:14px">새 대화</button></div>
       <div class="ask__log" id="askLog" aria-live="polite"></div>
       <form class="ask__form" id="askForm"><label class="sr" for="askInput">질문</label><textarea id="askInput" rows="1" placeholder="예: 화산귀환 다음엔 뭘 읽을까요?"></textarea><button class="pill" type="submit" id="askSend">보내기</button></form>`;
     body.dataset.ready = "1";
@@ -836,7 +873,7 @@ function renderAsk(){
   } else if (!chat.length){
     log.innerHTML = `<p class="ask__empty">취향, 기록, 지금 서가를 알고 있는 책방 주인이에요. 무엇이든 물어보세요.</p><div class="ask__hints">${ASK_HINTS.map(h => `<button type="button" data-hint="${esc(h)}">${esc(h)}</button>`).join("")}</div>`;
   } else {
-    log.innerHTML = chat.map(m => m.role === "user" ? `<div class="msg msg--me">${esc(m.content)}</div>` : `<div class="msg msg--ai">${mdLite(m.content)}</div>`).join("");
+    log.innerHTML = chat.map(m => m.role === "user" ? `<div class="msg msg--me">${esc(m.content)}</div>` : m.role === "note" ? noteCard(m.data) : `<div class="msg msg--ai">${mdLite(m.content)}</div>`).join("");
   }
   $("#askSend").disabled = asking || !aiKey(); $("#askInput").disabled = !aiKey();
   log.scrollTop = log.scrollHeight;
@@ -873,6 +910,69 @@ async function callClaude(messages, onText, maxTokens){
   }
   return text;
 }
+const TALK_SIG = {want: "읽고 싶다", skip: "관심 없다", read: "이미 읽었다", liked: "읽고 좋았다", disliked: "읽고 별로였다"};
+function talkVocab(){
+  const set = new Set(); D.works.forEach(w => (w.tags || []).forEach(t => set.add(t))); Object.keys(D.tagPrefs).forEach(t => set.add(t));
+  return [...set];
+}
+async function claudeOnce(model, system, user, maxTokens){
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"content-type": "application/json", "x-api-key": aiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
+    body: JSON.stringify({model, max_tokens: maxTokens, system, messages: [{role: "user", content: user}]})
+  });
+  if (!res.ok) throw {status: res.status};
+  const j = await res.json();
+  return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+}
+// 질문·답 한 번을 읽고, 선생님이 직접 말한 취향과 작품 이야기만 뽑는다
+async function talkLearn(q, a){
+  const vocab = talkVocab();
+  const list = D.works.map(w => `${w.id}|${cleanTitle(w.title)}`).join("\n");
+  const sys = `너는 독서 취향 기록원이다. 선생님의 질문과 책방 주인의 답을 읽고, 선생님이 '직접 말한' 취향과 작품 이야기만 JSON으로 뽑는다. 책방 주인이 권한 내용, 추측, 일반적인 질문은 취향이 아니다. 없으면 빈 배열.
+형식(이것만 출력): {"notes":[{"text":"선생님 취향 한 줄(한국어, 20~50자, '~를 좋아함'처럼 명사형)","more":["태그"],"less":["태그"]}],"works":[{"id":"작품 ID","signal":"want|skip|read|liked|disliked"}]}
+- more/less 태그는 아래 태그 목록에 있는 말만 쓴다(최대 4개씩).
+- works는 아래 작품 목록에 있는 것만. want=읽고 싶다/관심 있다, skip=관심 없다/안 읽겠다, read=이미 읽었다(평가 없음), liked=읽었고 좋았다, disliked=읽었고 별로였다.
+태그 목록: ${vocab.join(", ")}
+작품 목록(ID|제목):
+${list}`;
+  let txt;
+  try { txt = await claudeOnce("claude-haiku-5-5", sys, `선생님 질문: ${q}\n\n책방 주인 답: ${a.slice(0, 2500)}`, 600); }
+  catch(e){ txt = await claudeOnce(aiModel(), sys, `선생님 질문: ${q}\n\n책방 주인 답: ${a.slice(0, 2500)}`, 600); }
+  const m = txt.match(/\{[\s\S]*\}/); if (!m) return null;
+  let j; try { j = JSON.parse(m[0]); } catch(e){ return null; }
+  const vs = new Set(vocab), at = Date.now();
+  const notes = (j.notes || []).filter(n => n && n.text).map((n, i) => ({id: `n${at}${i}`, at, q: q.slice(0, 200), text: String(n.text).slice(0, 80),
+    more: (n.more || []).filter(t => vs.has(t)).slice(0, 4), less: (n.less || []).filter(t => vs.has(t)).slice(0, 4)}))
+    .filter(n => !S.talk.notes.some(x => !x.off && x.text === n.text));
+  const works = (j.works || []).filter(x => x && W[x.id] && TALK_SIG[x.signal]);
+  if (!notes.length && !works.length) return null;
+  S.talk.notes.push(...notes); S.talk.notes = S.talk.notes.slice(-80);
+  for (const x of works) S.talk.works[x.id] = {signal: x.signal, at, q: q.slice(0, 200)};
+  saveState(); renderAll(); pushState();
+  return {notes: notes.map(n => n.id), works: works.map(x => ({id: x.id, signal: x.signal}))};
+}
+function noteCard(d){
+  const items = [];
+  for (const nid of d.notes || []){ const n = S.talk.notes.find(x => x.id === nid); if (!n) continue;
+    items.push(`<li>${esc(n.text)}${n.off ? " (지웠어요)" : ""}${(n.more || []).length ? ` · 더 찾을게요: ${esc(n.more.join(", "))}` : ""}${(n.less || []).length ? ` · 덜 찾을게요: ${esc(n.less.join(", "))}` : ""}</li>`); }
+  for (const x of d.works || []){
+    const w = W[x.id]; if (!w) continue; const r = S.ratings[x.id], has = r && !r.deleted, t = `「${esc(cleanTitle(w.title))}」`;
+    if (x.signal === "want") items.push(`<li>${t} 읽고 싶다고 하셨어요. 서가에서 더 위로 올렸어요.</li>`);
+    else if (x.signal === "skip") items.push(`<li>${t} 관심 없다고 하셨어요. 점수를 낮췄어요.<button type="button" data-talkact="dismiss" data-id="${x.id}"${has ? " disabled" : ""}>${has ? "보관함에 있어요" : "보관함으로 옮기기"}</button></li>`);
+    else { const st = x.signal === "liked" ? 4 : x.signal === "disliked" ? 2 : 0;
+      items.push(`<li>${t} ${TALK_SIG[x.signal]}고 하셨어요.<button type="button" data-talkact="read" data-stars="${st}" data-id="${x.id}"${has ? " disabled" : ""}>${has ? "읽은 책에 있어요" : st ? `읽은 책에 ★${st}로 남기기` : "읽은 책으로 옮기기"}</button></li>`); }
+  }
+  return items.length ? `<div class="msg msg--note"><b>대화에서 알게 된 것</b> — 추천에 반영했어요. 취향 화면에서 지울 수 있어요.<ul>${items.join("")}</ul></div>` : "";
+}
+function talkHTML(){
+  const log = S.talk.log.slice().reverse();
+  if (!log.length) return `<p class="p-empty">아직 기록이 없어요. 위 막대의 '물어보기'로 질문하시면 질문과 답이 여기에 차곡차곡 남고, 그 안에서 말씀하신 취향이 추천에 반영돼요.</p>`;
+  const day = t => new Date(t).toLocaleString("ko-KR", {month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"});
+  return `<p class="pnote">질문 ${log.length}개를 기록해 두었어요. 이 기록은 이 기기와 (연결했다면) 구글 시트 '대화 기록' 탭에 남아요.</p>
+    <div class="talklog">${log.map(x => `<details><summary>${esc(x.q)}<small>${day(x.at)} · ${esc((AI_MODELS.find(m => m.id === x.model) || {}).name || "")}</small></summary><div class="msg msg--ai">${mdLite(x.a)}</div></details>`).join("")}</div>`;
+}
+
 async function sendAsk(q){
   if (asking || !aiKey()) return;
   asking = true; $("#askInput").value = ""; $("#askInput").style.height = "auto";
@@ -881,10 +981,14 @@ async function sendAsk(q){
   const log = $("#askLog"), bubble = document.createElement("div");
   bubble.className = "msg msg--ai msg--wait"; log.appendChild(bubble); log.scrollTop = log.scrollHeight;
   try {
-    const msgs = chat.slice(-12).map(m => ({role: m.role, content: m.content}));
+    const msgs = chat.filter(m => m.role === "user" || m.role === "assistant").slice(-12).map(m => ({role: m.role, content: m.content}));
     const text = await callClaude(msgs, t => { bubble.classList.remove("msg--wait"); bubble.innerHTML = mdLite(t); log.scrollTop = log.scrollHeight; });
     chat.push({role: "assistant", content: text || "답이 비어 있어요. 다시 물어봐 주세요."});
-    chat = chat.slice(-30); store.set(K.aiChat, chat);
+    chat = chat.slice(-40); store.set(K.aiChat, chat);
+    if (text){
+      S.talk.log.push({at: Date.now(), q, a: text, model: aiModel()}); S.talk.log = S.talk.log.slice(-300); saveState(); pushState();
+      talkLearn(q, text).then(d => { if (!d) return; chat.push({role: "note", data: d}); chat = chat.slice(-40); store.set(K.aiChat, chat); if ($("#ask").open && !asking){ const lg = $("#askLog"); lg.insertAdjacentHTML("beforeend", noteCard(d)); lg.scrollTop = lg.scrollHeight; } }).catch(() => {});
+    }
   } catch(e){
     chat.pop(); store.set(K.aiChat, chat);
     bubble.className = "msg msg--err"; bubble.textContent = aiErr(e.status, e.msg) ;
@@ -986,8 +1090,18 @@ function tasteHTML(L){
     <p class="pnote">${esc(D.less)}</p>
     <h3 class="psub">별점으로 바뀐 취향</h3>
     ${logItems().length ? `<p class="pnote">더 찾을게요</p>${chips(up)}<p class="pnote">덜 찾을게요</p>${chips(down)}` : `<p class="pnote">별점이나 감상평을 남기시면 여기에서 취향이 어떻게 바뀌는지 보여 드려요.</p>`}
+    <h3 class="psub">물어보기 대화에서 알게 된 취향</h3>
+    ${talkTasteHTML()}
     <h3 class="psub">좋아하신 작품</h3>
     <ul class="chips">${D.liked.map(l => `<li class="${l.note === "강력 추천" ? "is-strong" : ""}">${esc(l.title)}${l.note ? `<small>${esc(l.note)}</small>` : ""}</li>`).join("")}</ul>`;
+}
+function talkTasteHTML(){
+  const ns = S.talk.notes.filter(n => !n.off).slice().reverse(), ws = Object.entries(S.talk.works).filter(([id, v]) => W[id] && !v.off);
+  const n = S.talk.log.length;
+  if (!ns.length && !ws.length) return `<p class="pnote">${n ? `질문 ${n}개를 기록했지만 아직 취향이라 할 말은 없었어요.` : "'물어보기'에서 \"저는 ~가 좋아요\", \"~는 별로예요\"처럼 말씀하시면 여기에 쌓이고 추천에 반영돼요."} ${n ? `<button class="linkbtn" type="button" data-panel="talk">대화 기록 보기</button>` : ""}</p>`;
+  return `${ns.map(x => `<div class="tnote"><div>${esc(x.text)}<small>${[(x.more || []).length ? "더 찾을게요: " + x.more.join(", ") : "", (x.less || []).length ? "덜 찾을게요: " + x.less.join(", ") : ""].filter(Boolean).join(" · ") || "참고만 해요"}</small></div><button type="button" data-unnote="${x.id}">지우기</button></div>`).join("")}
+    ${ws.map(([id, v]) => `<div class="tnote"><div>「${esc(cleanTitle(W[id].title))}」 ${TALK_SIG[v.signal]}<small>${v.signal === "want" ? "서가에서 더 위로" : v.signal === "skip" ? "점수를 낮춤" : "읽은 책으로 옮길지는 대화 창에서 고를 수 있어요"}</small></div><button type="button" data-unwork="${id}">지우기</button></div>`).join("")}
+    <p class="pnote">질문 ${n}개를 기록해 두었어요. <button class="linkbtn" type="button" data-panel="talk">대화 기록 보기</button></p>`;
 }
 function archiveHTML(A){
   const ids = Object.keys(A), dis = dismissedItems();
@@ -1022,9 +1136,9 @@ function freshHTML(L, A){
     return `<li><div><strong>${esc(cleanTitle(w.title))}</strong><span>${esc(SEC[w.section].name)} 칸${w.platform ? `, ${esc(w.platform)}` : ""}. 취향 일치도 ${pct(raw)}%</span><span>${esc(keysFor(w, L)[0] || "")}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="pill" type="button" data-open="${w.id}">자세히</button><a class="pill pill--ghost" href="${esc(go.url)}" target="_blank" rel="noopener">${esc(go.label)}</a></div></li>`;
   }).join("")}</ul>`;
 }
-const PANEL_TITLE = {taste: "주인장이 본 취향", archive: "보관함", log: "읽은 책", fresh: "새로 들어온 작품"};
+const PANEL_TITLE = {taste: "주인장이 본 취향", archive: "보관함", log: "읽은 책", fresh: "새로 들어온 작품", talk: "대화 기록"};
 function fillPanel(kind, L, A){
-  const body = kind === "taste" ? tasteHTML(L) : kind === "archive" ? archiveHTML(A) : kind === "log" ? logHTML() : freshHTML(L, A);
+  const body = kind === "taste" ? tasteHTML(L) : kind === "archive" ? archiveHTML(A) : kind === "log" ? logHTML() : kind === "talk" ? talkHTML() : freshHTML(L, A);
   $("#panelBody").innerHTML = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button><h2 class="sheet__title" id="panelTitle">${PANEL_TITLE[kind]}</h2>${body}`;
 }
 function openPanel(kind){
@@ -1064,6 +1178,14 @@ document.addEventListener("click", e => {
   if (d.hsec){ histSec = d.hsec; renderHistory(); return; }
   if (d.panel){ openPanel(d.panel); return; }
   if (d.hint){ sendAsk(d.hint); return; }
+  if (d.unnote){ const n = S.talk.notes.find(x => x.id === d.unnote); if (n) n.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 취향을 지웠어요. 추천에서도 빠져요."); return; }
+  if (d.unwork){ const v = S.talk.works[d.unwork]; if (v) v.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 작품 이야기를 지웠어요."); return; }
+  if (d.talkact){
+    const id = d.id, st = +(d.stars || 0);
+    S.ratings[id] = d.talkact === "dismiss" ? {stars: 0, review: "", status: "dismissed", at: Date.now()} : {stars: st, review: "", status: "read", at: Date.now()};
+    saveState(); renderAll(); pushState(); t.disabled = true; t.textContent = d.talkact === "dismiss" ? "보관함으로 옮겼어요" : "읽은 책에 남겼어요";
+    toast(`'${cleanTitle(W[id].title)}'을(를) ${d.talkact === "dismiss" ? "보관함으로" : "읽은 책으로"} 옮겼어요. 서가의 그 자리는 다른 작품으로 바꿨어요.`); return;
+  }
   if (d.reroll){ S.shown[d.reroll + "_rerolled"] = true; reroll(d.reroll); return; }
   if (d.undismiss){ S.ratings[d.undismiss] = {deleted: true, at: Date.now()}; saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.undismiss].title)}'을(를) 다시 추천 후보로 돌려놨어요.`); return; }
   if (d.restore){ S.restored[d.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
