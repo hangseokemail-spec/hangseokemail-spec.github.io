@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "core/decisions/*.jsonl"
+      - "core/kick/core-decisions.txt"
   schedule:
     - cron: "35 22 * * *"
   workflow_dispatch:
