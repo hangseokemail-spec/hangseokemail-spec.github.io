@@ -1,0 +1,10 @@
+{
+ "v": 1,
+ "kdf": "PBKDF2-SHA256-310000",
+ "alg": "AES-GCM-256",
+ "salt": "TKXW/sGnJxc4fWBF8rak+A==",
+ "iv": "9xd38lCOqqT6dOfJ",
+ "ct": "CRxKOY5RSMVcH//SpftoiBjE8D3T/6TO15H//iYyjhMWftgziHOrWUgX1mr1ycOwVKiaiRwwGAxI9Rkx4UxWL+BVWP3iqhSK+bG6fXMRlNJ9MO9Lnn+EkqmXC14gmO7HyZFUKCpXxpJb8dtm2Q==",
+ "note": "Seok's Picker GitHub 연결 — Claude API 키로만 풀림(키가 없으면 쓸 수 없음)",
+ "made": "2026-11-27"
+}
