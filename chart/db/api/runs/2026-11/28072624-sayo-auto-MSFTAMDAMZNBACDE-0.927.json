@@ -1,0 +1,65 @@
+{
+ "at": "2026-11-28T07:26:24+09:00",
+ "job": "sayo-auto",
+ "target": "MSFT+AMD+AMZN+BAC+DE",
+ "usd": 0.9271,
+ "tokens": {
+  "in": 119095,
+  "out": 58945,
+  "cache_write": 39396,
+  "cache_read": 9849
+ },
+ "note": "자동 갱신 5종목 · 배치",
+ "calls": [
+  {
+   "label": "BAC 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22093,
+   "out": 8769,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.1565
+  },
+  {
+   "label": "MSFT 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 23466,
+   "out": 9242,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.164
+  },
+  {
+   "label": "AMD 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 23792,
+   "out": 11200,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.1842
+  },
+  {
+   "label": "AMZN 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 27354,
+   "out": 16336,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.2427
+  },
+  {
+   "label": "DELL 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22390,
+   "out": 13398,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1797
+  }
+ ]
+}

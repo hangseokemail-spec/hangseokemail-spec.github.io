@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "DELL",
+   "n": "Dell Technologies",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "반등했어도 아직 하락 추세예요. 263달러까지 내려오면 조금만 사요",
+   "price": 316.96,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "BAC",
+   "n": "Bank of America",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 아직 내리는 중이에요. 45.65달러에서 버티면 조금만 사요",
+   "price": 49.07,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AMZN",
+   "n": "Amazon",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등했지만 254달러는 아직 비싼 자리예요. 223.66달러부터 조금씩 나눠 사요",
+   "price": 254.12,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AMD",
+   "n": "Advanced Micro Devices",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등했지만 아직 추세는 아래예요. 267달러에 작게 주문만 걸어 두고 200일선 회복을 봐요",
+   "price": 424.54,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "MSFT",
+   "n": "Microsoft",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 지금 값은 어중간해요. 476달러에서 조금, 444달러에서 더 사요",
+   "price": 492.85,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "VZ",
    "n": "Verizon",
    "date": "2026-11-27",
@@ -89,17 +144,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "DELL",
-   "n": "Dell Technologies",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "주문은 사상 최대지만 아직 떨어지는 중이에요. 263달러에서 버티면 조금만 사요",
-   "price": 297.06,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "MUFG",
    "n": "Mitsubishi UFJ Financial Group Inc.",
    "date": "2026-11-27",
@@ -118,17 +162,6 @@
    "confidence": 68,
    "headline": "그대로 기다려요. 값은 싸도 12/4 분기보고서 확인 뒤 140·128달러에서 작게 나눠 사요",
    "price": 149.3,
-   "team": "하나",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "AMZN",
-   "n": "Amazon",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "회사는 좋아지지만 244달러는 아직 자리가 나빠요. 223.66달러부터 조금씩 나눠 사요",
-   "price": 244.43,
    "team": "하나",
    "valid_until": "2026-12-24"
   },
@@ -463,17 +496,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "BAC",
-   "n": "Bank of America",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "값은 싸지만 아직 내리는 중이에요. 45.65달러에서 버티면 조금만 사요",
-   "price": 48.54,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "MRK",
    "n": "Merck & Co.",
    "date": "2026-11-26",
@@ -591,17 +613,6 @@
    "confidence": 64,
    "headline": "회사는 아주 좋지만 지금은 저항 바로 밑이에요. 611~603달러에서 나눠 사요",
    "price": 659.97,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "AMD",
-   "n": "Advanced Micro Devices",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "회사는 빨라지는데 차트는 아직 떨어지는 중이에요. 267달러에 작게 주문만 걸어 둬요",
-   "price": 406.03,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -749,17 +760,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MSFT",
-   "n": "Microsoft",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 지금 값은 어중간해요. 476달러에서 조금, 443달러에서 더 사요",
-   "price": 489.93,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "AAPL",
    "n": "Apple Inc.",
    "date": "2026-11-26",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-27 08:02 KST"
+ "updated": "2026-11-28 07:26 KST"
 }
