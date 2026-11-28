@@ -1,11 +1,12 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: core-orders
 # 지휘 본부 주문서(core/orders/*.md)가 바뀌면 index.json의 pending을 켠다(토큰 0). PLAN.md 0-1절.
 # 실행은 계정 A의 '주문서 실행기' 예약과 계정 B Paper 저녁 점검이 index.json을 보고 한다.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "core/orders/*.md"
+#  push:
+#    branches: [main]
+#    paths:
+#      - "core/orders/*.md"
   workflow_dispatch:
 permissions:
   contents: write

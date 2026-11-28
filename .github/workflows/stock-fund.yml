@@ -1,11 +1,12 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: stock-fund
 # Seok's Stock(/stock/) 국내 실적 DB: 금감원 OpenDART에서 분기·반기·3분기·사업보고서 손익 값을 받아 붙임
 # - 저장소 Settings → Secrets → Actions의 DART_API_KEY가 있을 때만 동작(없으면 바로 끝남)
 # - 처음 한 번은 2015년부터 모두 받음(약 9천 회 호출, 1시간 안팎). 그 뒤로는 새로 나온 보고서만
 # - 매일 19:20 KST(공시가 하루 마감된 뒤) + Actions 탭의 'Run workflow'로 수동 실행
 on:
-  schedule:
-    - cron: "20 10 * * *"
+#  schedule:
+#    - cron: "20 10 * * *"
   workflow_dispatch:
     inputs:
       full:
