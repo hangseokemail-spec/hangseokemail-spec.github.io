@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""seoks.app 배포기 — 저장소 여러 개를 한 폴더로 모아 Cloudflare Pages(프로젝트 seoks)에 올린다.
+
+2026-11-28 깃허브 계정 표시(flag)로 GitHub Pages·Actions가 멈춘 뒤 만든 길. 원본은 그대로 깃허브 저장소이고,
+이 도구는 복사본을 seoks.app 에 띄울 뿐이다(지금 경로 그대로: /news/, /seoks/, /chart/ …).
+
+쓰는 법:
+  python3 core/tools/deploy_cf.py --hub <허브 저장소 폴더> --src <다른 저장소들을 받아 둔 폴더> \
+      --env <seoks-ledger>/secrets/cloudflare.env [--dry]
+  --src 아래에는 SUBSITES 이름 그대로 폴더가 있어야 한다(없는 것은 건너뛰고 알림).
+키는 seoks-ledger(비공개)의 secrets/cloudflare.env 에만 있다. 어디에도 출력·커밋하지 않는다.
+"""
+import argparse, os, re, shutil, subprocess, sys, tempfile
+
+PROJECT = 'seoks'
+# 허브 저장소가 맨 위(/), 나머지는 /<이름>/ — GitHub Pages 시절 주소와 같다.
+SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'bios', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok']
+SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
+TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
+OLD = 'hangseokemail-spec.github.io'
+NEW = 'seoks.app'
+
+HEADERS = """/*
+  X-Content-Type-Options: nosniff
+/*.json
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+"""
+
+
+def copy_tree(src, dst):
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        rel = os.path.relpath(root, src)
+        out = os.path.join(dst, rel) if rel != '.' else dst
+        os.makedirs(out, exist_ok=True)
+        for f in files:
+            shutil.copy2(os.path.join(root, f), os.path.join(out, f))
+
+
+def rewrite(site):
+    """복사본 안에서만 옛 주소를 새 주소로(저장소는 그대로). 저장소 주소 github.com/…/hangseokemail-spec.github.io 는 건드리지 않는다."""
+    n = 0
+    pat1 = re.compile(r'://' + re.escape(OLD))
+    pat2 = re.compile(r"(['\"])" + re.escape(OLD) + r"(['\"])")
+    for root, _, files in os.walk(site):
+        for f in files:
+            if os.path.splitext(f)[1].lower() not in TEXT_EXT:
+                continue
+            p = os.path.join(root, f)
+            try:
+                s = open(p, encoding='utf-8').read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            t = pat2.sub(r'\1' + NEW + r'\2', pat1.sub('://' + NEW, s))
+            if t != s:
+                open(p, 'w', encoding='utf-8').write(t)
+                n += 1
+    return n
+
+
+def load_env(path):
+    env = {}
+    for line in open(path, encoding='utf-8'):
+        line = line.strip()
+        if line and not line.startswith('#') and '=' in line:
+            k, v = line.split('=', 1)
+            env[k.strip()] = v.strip()
+    for k in ('CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'):
+        if not env.get(k):
+            sys.exit(f'{path} 에 {k} 가 없다')
+    return env
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hub', required=True)
+    ap.add_argument('--src', required=True)
+    ap.add_argument('--env', required=True)
+    ap.add_argument('--dry', action='store_true', help='모으기·주소 바꾸기까지만, 올리지 않음')
+    ap.add_argument('--out', help='모은 폴더를 남길 곳(기본: 임시 폴더)')
+    a = ap.parse_args()
+
+    site = a.out or tempfile.mkdtemp(prefix='seoks-site-')
+    if os.path.exists(site) and a.out:
+        shutil.rmtree(site)
+    copy_tree(a.hub, site)
+    missing = []
+    for name in SUBSITES:
+        src = os.path.join(a.src, name)
+        if not os.path.isdir(src):
+            missing.append(name)
+            continue
+        dst = os.path.join(site, name)
+        if os.path.exists(dst):
+            shutil.rmtree(dst)
+        copy_tree(src, dst)
+    open(os.path.join(site, '_headers'), 'w').write(HEADERS)
+    changed = rewrite(site)
+    nfiles = sum(len(fs) for _, _, fs in os.walk(site))
+    print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')
+    if a.dry:
+        return
+    env = dict(os.environ, **load_env(a.env))
+    cmd = ['npx', '--yes', 'wrangler@4', 'pages', 'deploy', site, '--project-name', PROJECT,
+           '--branch', 'main', '--commit-dirty=true']
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=site)
+    tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
+    print('\n'.join(l for l in tail if 'TOKEN' not in l))
+    sys.exit(r.returncode)
+
+
+if __name__ == '__main__':
+    main()
