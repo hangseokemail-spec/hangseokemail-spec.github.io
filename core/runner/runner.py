@@ -174,8 +174,46 @@ SECRET_NAMES = ['GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
                 'GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA']
 
 
+# 대체 이름(O-hq-키대체, 2026-11-29): 서버 비밀값 파일에 왼쪽 이름이 없으면 오른쪽 이름의 값을 그 작업 환경에만
+# 왼쪽 이름으로 넣어 준다(_SECRETS는 바꾸지 않음 — 상태 보고에 '대체(이름)'으로 보이게). 값은 출력·기록하지 않는다.
+# 쓰임이 같은 값일 때만 둔다: FINVIZ_KEY(얼리기 finviz_snap)·FINVIZ_API_KEY(Paper)·FINVIZ_AUTH(풍향계)는 모두
+# elite.finviz.com 내보내기의 auth= 토큰(한 계정 한 토큰) — Paper 쪽은 주소째 넣어도 되게 토큰만 꺼낸다(finviz).
+# GEMINI_RESEARCH_KEY는 대체하지 않는다: 무료 GEMINI_API_KEY와 다른 유료 프로젝트(과금·할당량 분리)이고, 코드가 이미
+# 없으면 무료 키로 넘어간다 — 무료 키를 유료 이름으로 넣으면 유튜브 12편·6일꾼·60분 같은 유료 설정이 무료 키에 걸리고
+# api_log가 무료 사용을 유료로 적는다.
+ALIASES = {'FINVIZ_KEY': [('FINVIZ_API_KEY', 'finviz'), ('FINVIZ_AUTH', 'finviz')]}
+# 없어도 되는 이름(대체하지 않음) — 상태 보고에 이유만 붙인다
+SECRET_NOTES = {'GEMINI_RESEARCH_KEY': '선택 — 없으면 코드가 GEMINI_API_KEY(무료 등급)로 넘어감. 유료 프로젝트 키라 대체하지 않음'}
+_ALIAS_VALS = set()
+
+
+def _norm(v, how):
+    if how == 'finviz':
+        m = re.search(r'auth=([^&\s]+)', v) or re.search(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}', v)
+        return (m.group(1) if m.groups() else m.group(0)) if m else v.strip()
+    return v
+
+
+def resolve_secret(name, sec=None):
+    """(값, 대체한 이름) — 직접 있으면 (값, None), 대체로 채우면 (값, 원래 이름), 없으면 (None, None)."""
+    sec = secrets() if sec is None else sec
+    if name in sec:
+        return sec[name], None
+    for src, how in ALIASES.get(name, []):
+        if src in sec:
+            v = _norm(sec[src], how)
+            if v:
+                _ALIAS_VALS.add(v)
+                return v, src
+    return None, None
+
+
+def has_secret(name, sec=None):
+    return resolve_secret(name, sec)[0] is not None
+
+
 def mask(s):
-    for v in secrets().values():
+    for v in list(secrets().values()) + list(_ALIAS_VALS):
         if len(v) >= 6:
             s = s.replace(v, '***')
     return re.sub(r'(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{10,})', '***', s)
@@ -743,7 +781,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
            'slot': slot.strftime('%H:%M') if slot else '', 'branch': job.get('branch', 'main'), 'out': {}}
     sec = secrets()
     env_names = list(job.get('env', [])) + list(job.get('env_opt', []))
-    missing = [n for n in job.get('env', []) if n not in sec and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
+    missing = [n for n in job.get('env', []) if not has_secret(n, sec) and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
     os.makedirs(root('logs'), exist_ok=True)
     logp = root('logs', f'{name}.log')
     with open(logp, 'a', encoding='utf-8') as logf:
@@ -783,9 +821,15 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             au = tuple(job['author']) if job.get('author') else AUTHORS.get(repo, DEFAULT_AUTHOR)
             env.update(GIT_AUTHOR_NAME=au[0], GIT_AUTHOR_EMAIL=au[1], GIT_COMMITTER_NAME=au[0], GIT_COMMITTER_EMAIL=au[1])
             env.update({k: str(v) for k, v in job.get('vars', {}).items()})
+            subst = []
             for n in env_names:
-                if n in sec:
-                    env[n] = sec[n]
+                v, src = resolve_secret(n, sec)
+                if v is not None:
+                    env[n] = v
+                    if src:
+                        subst.append(f'{n}←{src}')
+            if subst:
+                logf.write('대체 이름으로 넣음(값은 안 씀): ' + ', '.join(subst) + '\n')
             for dst, src in job.get('env_map', {}).items():
                 if src in sec:
                     env[dst] = sec[src]
@@ -1142,7 +1186,7 @@ def cmd_dry():
             continue
         lane = lane_of(j)
         st = (read_state(lane) or {'jobs': {}})['jobs'].get(j['name'], {})
-        miss = [n for n in j.get('env', []) if n not in sec and n not in [k for k, v in j.get('env_map', {}).items() if v in sec]]
+        miss = [n for n in j.get('env', []) if not has_secret(n, sec) and n not in [k for k, v in j.get('env_map', {}).items() if v in sec]]
         nx = ', '.join(next_slots(j)) if j.get('cron') else '-'
         if j.get('once'):
             o1, ou = once_times(j)
@@ -1209,9 +1253,13 @@ def cmd_flush(to):
             want.update(j.get('env_opt', []))
             want.update(j.get('env_map', {}).values())
     sec = secrets()
-    have = {n: n in sec for n in sorted(want)}
+    have = {}
+    for n in sorted(want):
+        src = resolve_secret(n, sec)[1] if n not in sec else None
+        have[n] = True if n in sec else (f'대체({src})' if src else False)
     jdump({'checked_at': now_kst().isoformat(timespec='seconds'), 'secrets_present': have,
-           'secrets_missing': [n for n, v in have.items() if not v], 'jobs': status},
+           'secrets_missing': [n for n, v in have.items() if not v],
+           'secrets_note': {n: t for n, t in SECRET_NOTES.items() if have.get(n) is False}, 'jobs': status},
           os.path.abspath('core/ops/runner_status.json'))
     os.makedirs(os.path.dirname(os.path.abspath(to)), exist_ok=True)
     with open(to, 'a', encoding='utf-8') as f:

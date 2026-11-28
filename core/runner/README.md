@@ -126,6 +126,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 ## 4. 서버에 설치(구구탑 서버, 본부 실행기 — 2026-11-28 16:15 선생님 결정)
 구구탑 서버의 설치·운영은 구구탑 프로젝트 몫이고, 이 실행기는 본부 자체 일로 같은 서버에 함께 선다. 토큰 한 줄만 둘이 함께 쓴다.
 1. **깃허브 토큰**: 구구탑 프로젝트가 `/etc/seoks/secrets.env`에 `GITHUB_TOKEN=` 한 줄로 넣고 `sudo seoks-set-token`으로 바꾼다(`secrets.example` 맨 위 — 저장소 16개, Contents 읽기·쓰기). 실행기·`git-cred`·`seoks-secret`·`bootstrap.sh`는 `GITHUB_TOKEN`을 먼저, 없으면 예전 이름 `GH_TOKEN`을 읽는다 — **둘 다 있으면 `GITHUB_TOKEN`이 이긴다**(토큰을 바꿀 때 남은 옛 줄과 어긋나지 않게). 작업표의 `env_map`(`GITHUB_TOKEN←GH_TOKEN` 등)은 그대로 통한다. 실행기는 그 줄을 지우거나 바꾸지 않는다.
+1-1. **대체 이름**(O-hq-키대체 11/29): 비밀값 파일에 `FINVIZ_KEY`가 없으면 실행기가 `FINVIZ_API_KEY`(없으면 `FINVIZ_AUTH`)의 토큰을 **그 작업 환경에만** `FINVIZ_KEY`로 넣는다(셋 다 elite.finviz.com 내보내기 `auth=` 토큰, 주소째 들어 있어도 토큰만 꺼냄). 로그에는 `FINVIZ_KEY←FINVIZ_API_KEY`처럼 이름만, `runner_status.json`에는 `"FINVIZ_KEY": "대체(FINVIZ_API_KEY)"`. `GEMINI_RESEARCH_KEY`는 대체하지 않는다(무료 키와 다른 유료 프로젝트 — 없으면 코드가 무료 키로 넘어가고, `secrets_note`에 이유만). 규칙은 runner.py `ALIASES`.
 2. **파일 권한**: 파일은 주인 root·그룹 seoks·640. 구구탑의 `seoks-set-token`이 root 600으로 다시 써도, 타이머가 돌 때마다 `ExecStartPre=+/usr/local/sbin/seoks-fixperm`(root)이 그룹 읽기만 되돌리고 실행기는 seoks로 돈다(`seoks-runner` 명령도 먼저 부른다). 줄 내용은 건드리지 않는다.
 3. **설치 한 줄**(선생님이 Lightsail 브라우저 터미널에 붙여 넣음 — 토큰은 root 셸이 파일에서 읽어 쓰므로 화면·명령 기록·auth.log·ps에 안 남는다. `sudo -E`·`--preserve-env` 쓰지 않음):
 ```
