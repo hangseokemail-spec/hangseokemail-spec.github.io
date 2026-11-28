@@ -286,7 +286,12 @@
   /* ───────────────── 바로 다시 판정 ───────────────── */
   const runs = () => ls.get(K_RUNS, {});
   const setRun = (tk, v) => { const r = runs(); if (v) r[tk] = v; else delete r[tk]; ls.set(K_RUNS, r); };
-  const MODE_TXT = { auto: '바뀐 것만 갱신(보통 갱신 담당 한 명, 큰 일이면 네 명)', panel4: '꼼꼼히 — 네 명', full: '처음부터 — 네 명', first: '처음 판정 — 네 명' };
+  const MODE_TXT = { auto: '바뀐 것만 갱신(한 명 + 검토, 큰 일이면 네 명)', panel4: '꼼꼼히 — 네 명', full: '처음부터 — 네 명', first: '처음 판정 — 네 명', urgent: '긴급 재판정 — 심사 통과면 바로 반영' };
+  /* 긴급 재판정(선생님 결정 2026-11-28, core/REMODEL.md 7절): 이유 한 줄 → 코드 1차(실적·인수·±7%·공시) + 한 명 2차 심사 → 통과면 즉시, 거절이면 정시 */
+  const urgBox = (tk) => `<details class="api-urg"><summary>급한 사건이면 — 긴급 재판정 요청</summary>
+      <div class="api-urg-b"><input type="text" class="urg-why" data-tk="${esc(tk)}" maxlength="120" placeholder="이유 한 줄(예: 실적 발표 뒤 −9%, 인수 발표)">
+      <button type="button" class="sy-req-btn sub" data-sayo-urgent="${esc(tk)}">긴급 재판정 요청</button></div>
+      <p class="hint">코드가 지난 판정 뒤 실적·인수 같은 큰 사건, ±7% 급등락, 주요 공시가 있었는지 먼저 보고, 이어서 한 명이 '원판정을 뒤집을 새 근거인가'를 심사해요. 통과하면 바로 화면 판정이 바뀌고, 거절되면 이유를 남기고 다음 정시(화~토 06:35)에 반영해요. 같은 종목은 하루 한 번.</p></details>`;
   function sayoBox(tk, again, need) {
     const R = runs()[tk];
     if (R) return `<div class="api-run" id="api-run" data-tk="${esc(tk)}">${progressHtml(R)}</div>`;
@@ -294,15 +299,15 @@
     const e = est();
     if (again && need && !need.need) {   // 판정 뒤 바뀐 정보가 없으면 꺼 둠(가격만 움직인 것은 위 '지금 가격 기준 판정'이 바로 반영)
       return `<div class="api-go"><button type="button" class="sy-req-btn" disabled>지금 판정이 최신이에요</button>
-        <p class="hint">판정 뒤 다시 볼 만한 정보가 아직 없어요. 실적·큰 기사·새 분기 보고서·손절선 종가 이탈·판정 조건 충족·판정표 기간 끝 같은 일이 생기면 매일 아침 확인해서 이 단추가 켜져요. 가격만 움직이는 건 위 '지금 가격 기준 판정'이 바로 맞춰 줘요.</p></div>`;
+        <p class="hint">판정 뒤 다시 볼 만한 정보가 아직 없어요. 실적·큰 기사·새 분기 보고서·손절선 종가 이탈·판정 조건 충족·판정표 기간 끝 같은 일이 생기면 매일 아침 확인해서 이 단추가 켜져요. 가격만 움직이는 건 위 '지금 가격 기준 판정'이 바로 맞춰 줘요.</p>${urgBox(tk)}</div>`;
     }
     const au = AUTO && AUTO.date === kstDate() && AUTO.status === 'running' && (AUTO.tickers || []).includes(tk);
     if (again && au) return `<div class="api-go"><button type="button" class="sy-req-btn" disabled>아침 자동 갱신이 다시 판정하는 중</button><p class="hint">끝나면 이 탭에 새 판정이 떠요. 조금 뒤 다시 열어 주세요.</p></div>`;
     return `<div class="api-go">
-      ${again ? `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 다시 판정</button><button type="button" class="sy-req-btn sub" data-sayo-go="panel4" data-tk="${esc(tk)}">꼼꼼히(네 명)</button>`
+      ${again ? `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">다시 판정</button><button type="button" class="sy-req-btn sub" data-sayo-go="panel4" data-tk="${esc(tk)}">꼼꼼히(네 명)</button>`
         : `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 판정하기</button>`}
       ${again && need && need.why.length ? `<p class="api-why"><b>다시 볼 이유</b> · ${need.why.map(esc).join(' · ')}</p>` : ''}
-      <p class="hint">${again ? `보통 갱신 담당 한 명이 바뀐 것만 봐요(약 ${money(e.one)}, 2~4분). 실적·큰 사건이 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분).` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분).`} 결과는 이 탭에 바로 떠요.</p></div>`;
+      <p class="hint">${again ? `갱신 담당 한 명이 바뀐 것만 보고 검토자가 한 번 더 봐요(약 ${money(e.one + e.rev)}, 3~6분). 실적·인수 같은 큰 사건, 가격 계획 이탈, 판정 단계 변화가 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분). 판정·기록·채점은 지금 하고, <b>화면 판정은 다음 정시(화~토 06:35)에 바뀌어요</b> — 그 전엔 위에 '기다리는 재판정'으로 보여요.` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분). 결과는 이 탭에 바로 떠요.`}</p>${again ? urgBox(tk) : ''}</div>`;
   }
   function progressHtml(R) {
     const el = Math.max(0, Math.round((Date.now() - R.started) / 1000)), mm = Math.floor(el / 60), ss = el % 60;
@@ -317,12 +322,12 @@
   }
   function paint(tk) { const box = $('#api-run'); if (box && box.dataset.tk === tk && runs()[tk]) box.innerHTML = progressHtml(runs()[tk]); }
   const POLL = {};
-  async function go(tk, mode) {
+  async function go(tk, mode, reason) {
     const req = Math.random().toString(36).slice(2, 10);
     const R = { tk, mode, req, started: Date.now(), state: 'start' };
     setRun(tk, R); window.PICKER && window.PICKER.rerender();
     try {
-      await gh(`/actions/workflows/${WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job: 'sayo', ticker: tk, mode, req } }) });
+      await gh(`/actions/workflows/${WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job: 'sayo', ticker: tk, mode, req, reason: (reason || '').slice(0, 120) } }) });
     } catch (e) {
       R.state = 'failure'; R.note = '작업을 켜지 못했어요: ' + e.message + (/403|404/.test(e.message) ? ' — 토큰에 Actions 쓰기 권한이 있는지 확인해 주세요.' : ''); setRun(tk, R); paint(tk); return;
     }
@@ -344,11 +349,11 @@
             R.steps = ((jobs.jobs || [])[0] || {}).steps || [];
             if (run.status === 'completed') {
               if (run.conclusion === 'success') {
-                const [sy, fl] = await Promise.all([readFile(`chart/data/sayo/${tk}.json`), readFile('chart/data/sayo/flags.json').catch(() => null)]);
-                const H = (sy.history || [])[0] || {};
-                R.state = 'done'; R.note = `${H.date || ''} ${H.verdict || ''} — ${H.headline || ''}`;
+                const [sy, fl, pd] = await Promise.all([readFile(`chart/data/sayo/${tk}.json`), readFile('chart/data/sayo/flags.json').catch(() => null), readFile(`chart/data/sayo/pending/${tk}.json`).catch(() => null)]);
+                const H0 = (sy.history || [])[0] || {}, P = pd && pd.rec && (pd.rec.made || '') > (H0.made || '') ? pd.rec : null, H = P || H0;
+                R.state = 'done'; R.note = `${H.date || ''} ${H.verdict || ''} — ${H.headline || ''}${P ? ' (화면 반영은 다음 정시 06:35)' : H.urgent ? ' (긴급 — 바로 반영)' : ''}`;
                 setRun(tk, null);
-                window.PICKER && window.PICKER.setSayo(tk, sy, fl, R);
+                window.PICKER && window.PICKER.setSayo(tk, sy, fl, R, P ? pd : null);
                 return;
               }
               R.state = 'failure';
@@ -460,6 +465,12 @@
     const a = e.target.closest('[data-api]'); if (a) { e.preventDefault(); onApi(a.dataset.api, a); return; }
     if (e.target.id === 'api-ov') { closeSettings(); return; }
     const g = e.target.closest('[data-sayo-go]'); if (g) { go(g.dataset.tk, g.dataset.sayoGo); return; }
+    const u = e.target.closest('[data-sayo-urgent]');
+    if (u) {
+      const tk = u.dataset.sayoUrgent, inp = u.parentElement.querySelector('.urg-why'), why = (inp && inp.value || '').trim();
+      if (!why) { if (inp) { inp.classList.add('need'); inp.placeholder = '이유 한 줄을 꼭 적어 주세요'; inp.focus(); } return; }
+      go(tk, 'urgent', why); return;
+    }
     const c = e.target.closest('[data-api-cancel]'); if (c) { cancel(c.dataset.apiCancel); return; }
     const cl = e.target.closest('[data-api-clear]'); if (cl) { setRun(cl.dataset.apiClear, null); window.PICKER && window.PICKER.rerender(); return; }
     const q = e.target.closest('[data-ask-q]'); if (q) { ask(q.dataset.askQ); return; }

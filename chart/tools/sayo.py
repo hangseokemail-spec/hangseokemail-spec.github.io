@@ -18,6 +18,10 @@
   python3 sayo.py daily [시세 폴더]            → flags(재평가 표시) + grade(결과 채점). GitHub Actions chart-daily가 매일 돌림(토큰 없음)
   python3 sayo.py flags | grade [시세 폴더]
   python3 sayo.py audit pick                    → 월간 그림자 비교 대상(지난 35일 안 '하나' 갱신 하나)의 묶음을 /tmp/sayo_audit/<티커>/에 꺼냄
+  python3 sayo.py prep … [--deliver=즉시|정시|긴급] [--reason=이유]  반영 방식(11/28): 재판정 기본은 정시(다음 06:35에 화면 반영), 처음·자동 갱신은 즉시
+  python3 sayo.py promote                       대기 중인 재판정(data/sayo/pending/)을 화면 판정으로(daily 맨 앞에서도 함)
+  python3 sayo.py urgent-check <티커> "<이유>"   긴급 재판정 1차 심사(코드) — 0 사건 있음 · 4 사건 없음(거절) · 5 오늘 이미 씀 · 6 이유 없음
+  python3 sayo.py urgent-judge <티커> pass|reject "<이유>"   2차 심사(Opus 1명) 결과 기록
   python3 sayo.py audit record <티커>           → 네 명 결과·채점 둘을 db/sayo/quality.json에 남기고 갱신 팀 정책(db/sayo/policy.json)을 정함
   python3 sayo.py backfill                      → 예전 판정 기록에 판정표·계획 계산·유효 기간·팀을 채움(한 번)
 
@@ -40,9 +44,10 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 # ── 99안 기준값(바꿀 때는 MONTHLY.md '사요? 마요? 품질 점검' 결과로만, 바꾼 까닭을 db/sayo/quality.json에 남긴다) ──
 VALID_TD = 20            # 판정표 유효 거래일(그 전에 실적이 있으면 실적 전날까지)
-BASE_MAX_DAYS = 60       # 기초(네 명) 판정이 이보다 오래되면 다음 판정은 네 명
-MAX_LIGHT_STREAK = 4     # 하나 갱신이 이만큼 이어지면 다음은 네 명
-ESC_CONF = 55            # 하나 판정 확신도가 이보다 낮으면 네 명으로 올림
+BASE_MAX_DAYS = 60       # 기초(네 명) 판정이 이보다 오래되면 재평가 표시(하나+검토) — 11/28부터 이것만으로는 네 명으로 올리지 않음
+UPDATE_TEAM_FLOOR = "하나+검토"   # 선생님 결정 2026-11-28: 갱신 판정은 한 명 + 검토. 넷은 등급을 올리거나 내릴 조건일 때만
+URGENT_MOVE = 7.0        # 긴급 재판정 코드 심사: 지난 판정 뒤 하루 종가 등락 또는 판정 가격 대비 이만큼(%) 움직였으면 사건
+ESC_CONF = 55           # 하나 판정 확신도가 이보다 낮으면 네 명으로 올림
 TGT_MOVE = 10.0          # 평균 목표가가 이만큼(%) 바뀌면 재평가
 REC_MOVE = 0.3           # 투자의견(1~5)이 이만큼 바뀌면 재평가
 DEC_MOVE = 4             # 다각도 모델 10단계가 이만큼 바뀌면 재평가
@@ -470,35 +475,70 @@ def big_events(prev, pk_full):
     return out
 
 
+def side_of(v):
+    """Picker 화면 판정의 단계: 사는 쪽(매수·분할매수) · 가운데(관망) · 파는 쪽(매도·분할매도)."""
+    v = v or ""
+    return "사는 쪽" if "매수" in v else ("파는 쪽" if "매도" in v else ("가운데" if v else None))
+
+
+def plan_events(H, T):
+    """등급을 올리거나 내릴 조건 중 가격 계획 이탈·판정 단계 변화(선생님 결정 11/28) — prep과 flags가 같이 쓴다.
+    H: 지난 판정 기록, T: data/t/<티커>.json"""
+    out = []
+    snap = H.get("snap") or {}
+    cl = closes_after(T, (H.get("basis") or {}).get("chart"))
+    last = cl[-1] if cl else None
+    S = stop_price(H)
+    if last and num(S) and last[1] < S:
+        out.append(f"가격 계획 이탈 — 손절선 {S} 아래 종가({last[0]} {last[1]})")
+    hi = max([z["from"] for z in H.get("table") or [] if num(z.get("from"))] or [0])
+    if last and hi and num(snap.get("ATR")) and last[1] > hi + snap["ATR"]:
+        out.append(f"가격 계획 이탈 — 판정표 위쪽 범위({hi}) 밖으로 올라감({last[1]})")
+    a, b = side_of(snap.get("화면 판정")), side_of((T.get("view") or {}).get("verdict"))
+    if a and b and a != b:
+        out.append(f"판정 단계 변화 — Picker 판정 {snap.get('화면 판정')}({a}) → {(T.get('view') or {}).get('verdict')}({b})")
+    return out
+
+
 def decide_team(hist, pk_full, full=False, panel4=False):
+    """선생님 결정 2026-11-28: 처음 판정은 네 명, 갱신은 한 명 + 검토. 넷은 등급을 올리거나 내릴 조건
+    (실적·인수 같은 큰 사건·새 분기 보고서, 가격 계획 이탈, 판정 단계 변화)일 때만. 선생님이 '꼼꼼히'·'처음부터'를 고르면 넷."""
     if not hist or full:
         return "넷", ["처음 판정" if not hist else "선생님 요청 — 처음부터 다시(--full)"]
     if panel4:
         return "넷", ["선생님 요청 — 꼼꼼히(네 명)"]
     prev, base = hist[0], base_record(hist)
-    r = []
+    tk = pk_full.get("ticker")
+    T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
+    r = big_events(prev, pk_full) + plan_events(prev, T)
     if not base:
-        r.append("기초(네 명) 판정이 없음")
-    elif (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
-        r.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음({base.get('date')})")
-    if light_streak(hist) >= MAX_LIGHT_STREAK:
-        r.append(f"하나 갱신이 {MAX_LIGHT_STREAK}번 이어짐 — 기초 다시 다지기")
-    r += big_events(prev, pk_full)
+        r.append("기초(네 명) 판정이 없음 — 갱신 묶음의 출발점이 없어 네 명")
     if r:
         return "넷", r
-    t = policy().get("update_team") or "하나"
-    return t, ["바뀐 것만 갱신(지난 네 명 판정 근거에서 출발)" + (" — 품질 점검 정책: 검토자 붙임" if t == "하나+검토" else "")]
+    note = []
+    if (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
+        note.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음({base.get('date')}) — 등급 조건이 아니라 한 명 + 검토로 다시 봄")
+    pol = policy().get("update_team")
+    t = UPDATE_TEAM_FLOOR if pol in (None, "", "하나") else pol
+    return t, ["바뀐 것만 갱신(지난 네 명 판정 근거에서 출발) — 한 명 + 검토(11/28 선생님 결정)"] + note
 
 
-def prep(tk, work="/tmp/sayo", full=False, panel4=False):
+def prep(tk, work="/tmp/sayo", full=False, panel4=False, deliver=None, reason=None):
+    """deliver(반영 방식, 선생님 결정 11/28 — REMODEL 7절):
+       즉시 = 처음 판정·정시 자동 갱신(예약·API auto)·통과한 긴급 / 정시 = 화면·채팅 재판정 기본(기록·채점 후 다음 정시 관문 06:35에 반영)."""
     tk = tk.upper().replace(".", "-")
     d = os.path.join(work, tk); os.makedirs(d, exist_ok=True)
+    keep = jload(os.path.join(d, "urgent.json")) if deliver in ("긴급", "정시") else None   # 오늘 긴급 심사 결과는 남긴다(통과·거절 모두 채점)
+    if keep and keep.get("date") != today_kst().isoformat(): keep = None
     for f in glob.glob(os.path.join(d, "*.json")):   # 지난 작업의 답이 섞이지 않게
         os.remove(f)
+    if keep: jdump(keep, os.path.join(d, "urgent.json"))
     pk = full_packet(tk)
     hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
     hist = (jload(hp, {}) or {}).get("history") or []
     team, why = decide_team(hist, pk, full, panel4)
+    if not hist: deliver = "즉시"                       # 처음 판정은 지킬 원판정이 없다
+    deliver = deliver or "즉시"
     prev = hist[0] if hist else None
     if prev and prev.get("snap") and not full:
         # 갱신 묶음: 지난 판정 + 그 뒤 바뀐 것 + 지금 자료 중 바뀐 부분만
@@ -527,8 +567,9 @@ def prep(tk, work="/tmp/sayo", full=False, panel4=False):
                 "매크로(증시 풍향계·현황판)": pk["매크로(증시 풍향계·현황판)"], "석스 페이퍼": N, "코드 계산": pk["코드 계산"], "일정": pk["일정"]}
         pk = pk2
     pk["판정 팀"] = {"team": team, "reasons": why}
+    pk["반영"] = {"how": deliver, **({"reason": reason} if reason else {})}
     jdump(pk, os.path.join(d, "packet.json"))
-    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB", "| 방식", pk["mode"], "| 판정 팀", team, "—", "; ".join(why),
+    print(os.path.join(d, "packet.json"), f"{os.path.getsize(os.path.join(d, 'packet.json')) // 1024}KB", "| 방식", pk["mode"], "| 반영", deliver, "| 판정 팀", team, "—", "; ".join(why),
           *(["| 지난 판정", pk["지난 판정"]["날짜"], pk["지난 판정"].get("verdict"), "| 바뀐 항목", len(pk["그 뒤 바뀐 것(코드 비교)"])] if pk["mode"] == "갱신" else
             ["| 기술", isinstance(pk["기술적 분석(Seok's Chart)"], dict), "| 기업 상세", isinstance(pk["기업 분석(미국 초거대 기업 TOP100)"]["상세 분석"], dict),
              "| 풍향계", pk["매크로(증시 풍향계·현황판)"]["증시 풍향계"]["점수"], "| 신문 언급", len(pk["석스 페이퍼"]["이 종목 언급"])]))
@@ -760,8 +801,25 @@ def write(tk, work="/tmp/sayo", force=False):
     dbd = os.path.join(ROOT, "db", "sayo", tk)
     stamp = pk["made"].replace(" KST", "").replace(" ", "-").replace(":", "")
     extra = {k: jload(os.path.join(d, f)) for k, f in (("light_final", "light_final.json"), ("review", "review.json"), ("escalate", "escalate.json")) if os.path.exists(os.path.join(d, f))}
-    jdump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "team": team, "team_reasons": rec["team_reasons"], "packet": pk, "opinions": panel,
-           "final": F, "snap": snap, "checks": rec["checks"], **extra}, os.path.join(dbd, f"{stamp}.json"))
+    how = (pk.get("반영") or {}).get("how") or "즉시"
+    rec["deliver"] = how
+    U = jload(os.path.join(d, "urgent.json")) or {}
+    if how == "긴급" or U:   # 긴급 요청이었으면(통과 → 즉시, 거절 → 정시) 심사 기록을 함께
+        rec["urgent"] = {"reason": U.get("reason") or (pk.get("반영") or {}).get("reason"), "result": U.get("result"), "why": U.get("why"),
+                         "events": (U.get("code") or {}).get("events"), "id": U.get("id")}
+    jdump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "team": team, "team_reasons": rec["team_reasons"], "deliver": how, "packet": pk, "opinions": panel,
+           "final": F, "snap": snap, "checks": rec["checks"], **extra, **({"urgent": rec["urgent"]} if rec.get("urgent") else {})}, os.path.join(dbd, f"{stamp}.json"))
+    if U: urgent_done(tk, work)
+    if how == "정시" and (old.get("history") or []):
+        # 재판정 기본: 기록·채점은 지금, 화면 판정은 다음 정시 관문(06:35 매일 갱신의 promote)에 반영
+        rec["deliver_at"] = "다음 정시 관문(화~토 06:35 매일 갱신)"
+        pdir = os.path.join(ROOT, "data", "sayo", "pending"); os.makedirs(pdir, exist_ok=True)
+        jdump({"ticker": tk, "name": pk.get("name") or old.get("name"), "rec": rec}, os.path.join(pdir, f"{tk}.json"))
+        write_pending_index()
+        ensure_watch(tk)
+        print("기록(정시 반영 대기):", os.path.join(pdir, f"{tk}.json"), rec["verdict"], f"({team})", rec.get("headline"))
+        if W: print("주의(기록만):", *W, sep="\n - ")
+        return
     old["name"] = pk.get("name") or old.get("name")
     old["history"] = [rec] + [h for h in old["history"] if h.get("made") != rec["made"]]
     jdump(old, hp)
@@ -791,6 +849,123 @@ def escalate(tk, work="/tmp/sayo"):
     pk["판정 팀"] = {"team": "넷", "reasons": esc, "escalated_from": (pk.get("판정 팀") or {}).get("team", "하나")}
     jdump(pk, os.path.join(d, "packet.json"))
     print("네 명 판정으로 바꿈:", "; ".join(esc), "— 같은 묶음으로 담당 셋 + 자산관리사(갱신 판정 규칙) → write")
+
+
+# ───────────────────────── 재판정 반영(선생님 결정 11/28, REMODEL 7절) ─────────────────────────
+PEND = os.path.join(ROOT, "data", "sayo", "pending")
+URG_LOG = os.path.join(ROOT, "db", "sayo", "urgent.json")
+
+
+def write_pending_index():
+    os.makedirs(PEND, exist_ok=True)
+    L = []
+    for p in sorted(glob.glob(os.path.join(PEND, "*.json"))):
+        if p.endswith("index.json"): continue
+        o = jload(p) or {}; r = o.get("rec") or {}
+        L.append({"t": o.get("ticker"), "made": r.get("made"), "verdict": r.get("verdict"), "confidence": r.get("confidence"),
+                  "headline": r.get("headline"), "team": r.get("team"), "price": r.get("price")})
+    jdump({"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "재판정 기본: 기록·채점 후 다음 정시 관문(화~토 06:35)에 반영", "list": L},
+          os.path.join(PEND, "index.json"))
+
+
+def promote():
+    """대기 중인 재판정을 화면 판정으로 올린다(매일 갱신 06:35·아침 자동 갱신 처음). 그 사이 더 새 판정이 올라왔으면
+    밀린 판정으로 이력에만 넣는다(채점은 둘 다)."""
+    n = 0
+    for p in sorted(glob.glob(os.path.join(PEND, "*.json"))):
+        if p.endswith("index.json"): continue
+        o = jload(p) or {}; rec = o.get("rec"); tk = o.get("ticker")
+        if not (rec and tk): os.remove(p); continue
+        hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
+        old = jload(hp) or {"ticker": tk, "name": o.get("name"), "history": []}
+        H = old.get("history") or []
+        now = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+        if not H or (H[0].get("made") or "") < rec["made"]:
+            rec["applied"] = now
+            old["history"] = [rec] + [h for h in H if h.get("made") != rec["made"]]
+            jdump(old, hp); write_index(old, rec)
+            print(f"재판정 반영: {tk} {rec.get('verdict')}({rec.get('team')}) — {rec['made']} 판정을 {now}에 화면으로")
+        else:
+            rec["superseded"] = f"반영 전에 {H[0].get('made')} 판정이 먼저 올라옴"
+            old["history"] = sorted(H + [rec], key=lambda h: h.get("made") or "", reverse=True)
+            jdump(old, hp)
+            print(f"재판정 밀림: {tk} {rec['made']} — 더 새 판정({H[0].get('made')})이 있어 이력에만")
+        os.remove(p); n += 1
+    write_pending_index()
+    if not n: print("재판정 반영: 대기 없음")
+    return n
+
+
+def _urg_log(entry):
+    L = jload(URG_LOG, {"rule": "긴급 재판정: 코드 1차(실적·인수·±7%·주요 공시) + Opus 1명 2차(원판정을 뒤집을 새 근거인가), 같은 종목 하루 1회", "list": []})
+    L["list"] = [x for x in L["list"] if x.get("id") != entry["id"]] + [entry]
+    jdump(L, URG_LOG)
+
+
+def urgent_check(tk, reason, work="/tmp/sayo"):
+    """긴급 재판정 1차 심사(코드). 끝 코드 0 = 사건 있음(2차로) · 4 = 사건 없음(거절 → 정시 반영) · 5 = 오늘 이미 긴급을 씀 · 6 = 이유 없음."""
+    tk = tk.upper().replace(".", "-")
+    d = os.path.join(work, tk); os.makedirs(d, exist_ok=True)
+    today = today_kst().isoformat()
+    if not (reason or "").strip():
+        print("긴급 재판정에는 이유 한 줄이 필요해요"); return 6
+    used = [x for x in (jload(URG_LOG, {}) or {}).get("list", []) if x.get("t") == tk and x.get("date") == today and x.get("result")]
+    if used:
+        print(f"{tk}: 오늘 이미 긴급 재판정을 썼어요({used[-1].get('result')}) — 같은 종목 긴급은 하루 1회. 정시 반영으로 갑니다"); return 5
+    H = ((jload(os.path.join(ROOT, "data", "sayo", f"{tk}.json"), {}) or {}).get("history") or [None])[0]
+    ev = []
+    if H:
+        pk = full_packet(tk)
+        ev += big_events(H, pk)
+        T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
+        c = T.get("chart") or {}
+        rows = list(zip(c.get("t") or [], c.get("c") or []))
+        day = (H.get("basis") or {}).get("chart") or ""
+        for i in range(1, len(rows)):
+            if rows[i][0] > day and rows[i - 1][1]:
+                ch = (rows[i][1] / rows[i - 1][1] - 1) * 100
+                if abs(ch) >= URGENT_MOVE: ev.append(f"급등락 — {rows[i][0]} 종가 {ch:+.1f}%")
+        live = (pk.get("기술적 분석(Seok's Chart)") or {}).get("지금 가격(지연)") if isinstance(pk.get("기술적 분석(Seok's Chart)"), dict) else {}
+        p_now = (live or {}).get("price") or T.get("price")
+        if num(p_now) and num(H.get("price")) and abs(p_now / H["price"] - 1) * 100 >= URGENT_MOVE:
+            ev.append(f"급등락 — 판정 가격 {H['price']} → 지금 {p_now} ({(p_now / H['price'] - 1) * 100:+.1f}%)")
+        rv = ((web("/top100/data/reports.json") or {}).get(tk) or {})
+        old_rep = (H.get("snap") or {}).get("TOP100 보고서") if isinstance((H.get("snap") or {}).get("TOP100 보고서"), dict) else {}
+        if rv and rv.get("rv") and rv.get("rv") != (old_rep or {}).get("rv"):
+            ev.append(f"주요 공시·보고서 새 판({(old_rep or {}).get('rv')} → {rv.get('rv')})")
+    ev = list(dict.fromkeys(ev))
+    U = {"id": f"{tk}-{dt.datetime.now(KST).strftime('%Y%m%d%H%M%S')}", "t": tk, "date": today, "reason": reason.strip(),
+         "original": {"made": (H or {}).get("made"), "verdict": (H or {}).get("verdict"), "headline": (H or {}).get("headline")},
+         "code": {"ok": bool(ev) or not H, "events": ev or (["처음 판정 — 지킬 원판정 없음"] if not H else [])}}
+    if not ev and H:
+        U["result"] = "거절"; U["why"] = "코드 1차: 지난 판정 뒤 실적·인수 같은 큰 사건, ±7% 급등락, 주요 공시가 없음 — 정시 반영으로"
+    jdump(U, os.path.join(d, "urgent.json")); _urg_log(U)
+    print(f"{tk} 긴급 1차(코드): {'통과' if U['code']['ok'] else '거절'} — " + ("; ".join(U["code"]["events"]) or U.get("why", "")))
+    return 0 if U["code"]["ok"] else 4
+
+
+def urgent_judge(tk, ok, why, work="/tmp/sayo"):
+    """긴급 재판정 2차 심사(Opus 1명) 결과를 남긴다. ok면 '즉시 가동', 아니면 '거절'(정시 반영)."""
+    tk = tk.upper().replace(".", "-")
+    p = os.path.join(work, tk, "urgent.json")
+    U = jload(p) or {}
+    if not U: print("urgent.json 없음 — urgent-check 먼저"); return 2
+    U["opus"] = {"ok": bool(ok), "why": why}
+    U["result"] = "즉시 가동" if ok else "거절"
+    U["why"] = why
+    jdump(U, p); _urg_log(U)
+    print(f"{tk} 긴급 2차: {U['result']} — {why}")
+    return 0
+
+
+def urgent_done(tk, work="/tmp/sayo"):
+    """판정이 기록된 뒤 긴급 기록에 새 판정을 잇는다(분기마다 '긴급이 값을 했나'를 채점하려고)."""
+    tk = tk.upper().replace(".", "-")
+    U = jload(os.path.join(work, tk, "urgent.json")) or {}
+    if not U: return
+    pk = jload(os.path.join(work, tk, "packet.json")) or {}
+    U["rejudged"] = {"made": pk.get("made"), "deliver": (pk.get("반영") or {}).get("how")}
+    _urg_log(U)
 
 
 def backfill():
@@ -843,15 +1018,10 @@ def flags():
         cl = closes_after(T, (H.get("basis") or {}).get("chart"))
         last = cl[-1] if cl else None
         R4, R1, info = [], [], []
-        S = stop_price(H)
-        if last and num(S) and last[1] < S:
-            R1.append(f"손절선 {S} 아래 종가({last[0]} {last[1]})")
+        R4 += plan_events(H, T)    # 가격 계획 이탈(손절선·판정표 위쪽 밖)·판정 단계 변화 = 네 명(11/28 결정)
         for r in H.get("rules") or []:
             if num(r.get("price")) and rule_fired(r, cl):
                 (R1 if r.get("recheck") else info).append(f"조건 맞음: 종가 {r['price']} {'위' if r['type'] == 'close_above' else '아래'} {r.get('days')}일 → {r.get('verdict')} · {r.get('do')}")
-        hi = max([z["from"] for z in H.get("table") or [] if num(z.get("from"))] or [0])
-        if last and hi and num(snap.get("ATR")) and last[1] > hi + snap["ATR"]:
-            R1.append(f"판정표 위쪽 범위({hi}) 밖으로 올라감({last[1]})")
         vu = iso(H.get("valid_until"))
         if vu and T.get("asof") and iso(T["asof"]) > vu:
             R1.append(f"판정표 기간 끝({H['valid_until']})")
@@ -899,14 +1069,14 @@ def flags():
             R1.append(f"풍향계 구간 바뀜({snap['풍향계 구간']} → {wzone})")
         base = base_record(hist)
         if base and (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
-            R4.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음")
-        level = "넷" if R4 else ("하나" if R1 else None)
+            R1.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음")
+        level = "넷" if R4 else ("하나" if R1 else None)   # '하나' = 한 명 + 검토(prep이 팀을 다시 정함)
         prevf = before.get(tk) or {}
         out[tk] = {"level": level, "reasons": R4 + R1, "info": info, "verdict": H.get("verdict"), "judged": H.get("date"), "made": H.get("made"),
                    "close": last[1] if last else T.get("price"), "close_date": last[0] if last else T.get("asof"),
                    "since": (prevf.get("since") if prevf.get("level") and prevf.get("made") == H.get("made") else today_kst().isoformat()) if level else None,
                    "priority": (3 if R4 else 0) + (2 if any("손절" in x for x in R1) else 0) + (1 if any("기사" in x or "보고서" in x for x in R1) else 0)}
-    res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
+    res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
            "list": out}
     jdump(res, fp)
     n4 = sum(1 for v in out.values() if v["level"] == "넷"); n1 = sum(1 for v in out.values() if v["level"] == "하나")
@@ -940,7 +1110,9 @@ def grade(px_dir=None):
             after = [r for r in rows if r[0] > (day or "")]
             p0 = H.get("price")
             if not after or not num(p0): continue
-            g = {"t": tk, "made": H["made"], "date": H["date"], "team": team_of(H), "verdict": H["verdict"], "price": p0, "bars": len(after)}
+            g = {"t": tk, "made": H["made"], "date": H["date"], "team": team_of(H), "verdict": H["verdict"], "price": p0, "bars": len(after),
+                 "deliver": H.get("deliver") or "즉시", **({"urgent": (H.get("urgent") or {}).get("result") or "요청"} if H.get("urgent") else {}),
+                 **({"superseded": True} if H.get("superseded") else {})}
             for n in (5, 20, 60):
                 if len(after) >= n:
                     r = after[n - 1][3] / p0 - 1
@@ -966,7 +1138,9 @@ def grade(px_dir=None):
             recs.append(g)
     summ = {}
     for g in recs:
-        for key in (g["team"], f"{g['team']}·{g['verdict']}", "전체"):
+        keys = [g["team"], f"{g['team']}·{g['verdict']}", "전체", f"반영 {g['deliver']}"]
+        if g.get("urgent"): keys.append(f"긴급 {g['urgent']}")   # 분기마다 '긴급이 값을 했나'(REMODEL 7절)
+        for key in keys:
             s = summ.setdefault(key, {"n": 0, "채점됨": 0, "맞음": 0, "ex20 합": 0.0})
             s["n"] += 1
             if "call" in g:
@@ -1021,17 +1195,18 @@ def audit_record(tk, work="/tmp/sayo_audit"):
            "notes": [s.get("notes") for s in sc]}
     Q["runs"].append(run)
     last2 = [r["avg"] for r in Q["runs"][-2:]]
-    pol = policy(); cur = pol.get("update_team") or "하나"
+    # 11/28 선생님 결정: 갱신은 늘 한 명 + 검토(검토자를 떼지 않는다). 기준 미달은 정책을 바꾸지 않고 경보로 올린다.
+    pol = policy(); cur = UPDATE_TEAM_FLOOR
+    new = cur
     if avg < Q_FLOOR or (len(last2) == 2 and sum(last2) / 2 < Q_WARN) or not run["verdict_same"]:
-        new, why = "하나+검토", f"그림자 비교 {avg}점(목표 {Q_TARGET}, 경보 두 달 평균 {Q_WARN}·바닥 {Q_FLOOR})" + ("" if run["verdict_same"] else f", 판정 다름({run['light']}↔{run['full']})")
-    elif cur == "하나+검토" and len(last2) == 2 and min(last2) >= Q_TARGET:
-        new, why = "하나", f"두 달 연속 {Q_TARGET}점 이상 — 검토자 뗌"
+        why = f"경보 — 그림자 비교 {avg}점(목표 {Q_TARGET}, 두 달 평균 {Q_WARN}·바닥 {Q_FLOOR})" + ("" if run["verdict_same"] else f", 판정 다름({run['light']}↔{run['full']})") + \
+              " → 월간 보고에 올려 선생님께 갱신도 네 명으로 돌릴지 묻는다(SAYO.md 8절)"
     else:
-        new, why = cur, "유지"
+        why = "유지(한 명 + 검토)"
     Q["policy"] = {"update_team": new, "why": why, "date": run["date"]}
     jdump(Q, qp)
-    if new != cur or not pol:
-        jdump({"update_team": new, "why": why, "since": run["date"]}, os.path.join(ROOT, "db", "sayo", "policy.json"))
+    if pol.get("update_team") != new:
+        jdump({"update_team": new, "why": "선생님 결정 2026-11-28 — 갱신은 한 명 + 검토", "since": run["date"]}, os.path.join(ROOT, "db", "sayo", "policy.json"))
     jdump({"ticker": tk, "made": meta["made"], "full_final": F4, "light_final": L1, "scores": sc,
            "opinions": [jload(os.path.join(d, f"opinion_{k}.json")) for k in ROLES]},
           os.path.join(ROOT, "db", "sayo", tk, f"audit-{run['date']}.json"))
@@ -1044,7 +1219,9 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     cmd = args[0]
     if cmd == "prep":
-        prep(args[1], args[2] if len(args) > 2 else "/tmp/sayo", full="--full" in sys.argv, panel4="--panel4" in sys.argv)
+        opt = lambda k: next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{k}=")), None)
+        prep(args[1], args[2] if len(args) > 2 else "/tmp/sayo", full="--full" in sys.argv, panel4="--panel4" in sys.argv,
+             deliver=opt("deliver"), reason=opt("reason"))
     elif cmd == "write":
         write(args[1], args[2] if len(args) > 2 else "/tmp/sayo", force="--force" in sys.argv)
     elif cmd == "escalate":
@@ -1054,7 +1231,13 @@ if __name__ == "__main__":
     elif cmd == "grade":
         grade(args[1] if len(args) > 1 else None)
     elif cmd == "daily":
-        flags(); grade(args[1] if len(args) > 1 else None)
+        promote(); flags(); grade(args[1] if len(args) > 1 else None)
+    elif cmd == "promote":
+        promote()
+    elif cmd == "urgent-check":
+        sys.exit(urgent_check(args[1], args[2] if len(args) > 2 else "", args[3] if len(args) > 3 else "/tmp/sayo"))
+    elif cmd == "urgent-judge":
+        sys.exit(urgent_judge(args[1], args[2] == "pass", args[3] if len(args) > 3 else "", args[4] if len(args) > 4 else "/tmp/sayo"))
     elif cmd == "audit":
         audit_pick() if args[1] == "pick" else audit_record(args[2])
     elif cmd == "backfill":

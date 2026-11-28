@@ -56,3 +56,6 @@ SendUserMessage로 500자 이내: 시장 한 줄, 요청 종목(db/watch.json) �
 ## 하지 않는 것
 - 판정자에게 웹 검색·뉴스를 쓰게 하지 않는다. 수치는 코드가 계산한다.
 - 가중치·모델은 주간에 바꾸지 않는다(월간 작업에서만).
+
+## 측정 (선생님 지시 2026-11-28 — `core/ops/README.md`, 1차 보고 12/5)
+작업의 **마지막 단계**에서 허브 저장소 맨 위에서: 하위 일꾼마다 완료 알림의 `subagent_tokens`(또는 `total_tokens`)·`tool_uses`·`duration_ms`로 `python3 core/tools/runlog.py add picker weekly "<역할|모델|토큰|도구수|밀리초>" …`, 주 세션 한 줄 `python3 core/tools/runlog.py run picker weekly --start HH:MM --end HH:MM --edition 자동`(주 세션 토큰은 재는 길이 없음 — 추측 숫자 금지). API로 한 몫은 `chart/db/api/runs/`에 이미 남는다. 그 밖의 외부 API(GPT·Gemini·Finviz·힉스필드)를 불렀으면 `runlog.py api picker <서비스> …`. `core/ops/run_log.jsonl`을 함께 커밋.

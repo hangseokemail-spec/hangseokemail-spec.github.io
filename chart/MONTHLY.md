@@ -61,3 +61,6 @@ SAYO.md 8절 '품질 관리 계획'의 월간 몫. 기준값은 `tools/sayo.py` 
 - 모든 비교는 표본 밖(걷어가기) 성적으로만 한다. 한 달 성적만 보고 공식을 바꾸지 않는다.
 - 새 특징은 한 달에 최대 3개까지만 시험한다(여러 번 시험할수록 우연히 좋아 보이는 것이 생김).
 - 판정자 가중치는 채점 60건 전에는 1로 둔다.
+
+## 측정 (선생님 지시 2026-11-28 — `core/ops/README.md`, 1차 보고 12/5)
+작업의 **마지막 단계**에서 허브 저장소 맨 위에서: 하위 일꾼마다 완료 알림의 `subagent_tokens`(또는 `total_tokens`)·`tool_uses`·`duration_ms`로 `python3 core/tools/runlog.py add picker monthly "<역할|모델|토큰|도구수|밀리초>" …`, 주 세션 한 줄 `python3 core/tools/runlog.py run picker monthly --start HH:MM --end HH:MM --edition 자동`(주 세션 토큰은 재는 길이 없음 — 추측 숫자 금지). API로 한 몫은 `chart/db/api/runs/`에 이미 남는다. 그 밖의 외부 API(GPT·Gemini·Finviz·힉스필드)를 불렀으면 `runlog.py api picker <서비스> …`. `core/ops/run_log.jsonl`을 함께 커밋.

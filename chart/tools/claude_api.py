@@ -33,6 +33,7 @@ DEFAULT = {
         "sayo_final": "claude-fable-5-2", "sayo_update": "claude-opus-5-5", "sayo_review": "claude-fable-5-2",
         "week_a": "claude-opus-5-5", "week_b": "claude-opus-5-5", "week_c": "claude-opus-5-5", "week_d": "claude-fable-5-2",
         "ask": "claude-sonnet-5-5",
+        "sayo_urgent": "claude-opus-5-5",   # 긴급 재판정 2차 심사(11/28 선생님 결정: Opus 1명)
     },
     "thinking": True,          # 깊이 생각하기(판정 품질 — 하위 에이전트 방식과 맞춤)
     "cache": True,             # 프롬프트 캐시
@@ -90,8 +91,10 @@ class Meter:
         tgt = re.sub(r"[^A-Za-z0-9-]", "", self.target)[:20] or "x"
         name = f"{self.started.strftime('%d%H%M%S')}-{self.job}-{tgt}-{self.usd:.3f}.json"
         tok = {k: sum(c[k] for c in self.calls) for k in ("in", "out", "cache_write", "cache_read")}
-        json.dump({"at": self.started.isoformat(timespec="seconds"), "job": self.job, "target": self.target, "usd": self.usd, "tokens": tok,
-                   "note": note, "calls": self.calls}, open(os.path.join(d, name), "w"), ensure_ascii=False, indent=1)
+        # 칸 이름을 core/ops/README.md 측정 장부(runlog.py api)와 맞춤(11/28 O-picker-3): app·service·tokens_in·tokens_out·usd
+        json.dump({"at": self.started.isoformat(timespec="seconds"), "app": "picker", "service": "claude_api", "job": self.job, "target": self.target,
+                   "usd": self.usd, "tokens_in": tok["in"] + tok["cache_write"] + tok["cache_read"], "tokens_out": tok["out"], "tokens": tok,
+                   "models": sorted({c["model"] for c in self.calls}), "note": note, "calls": self.calls}, open(os.path.join(d, name), "w"), ensure_ascii=False, indent=1)
         print(f"비용 기록: {name} (약 ${self.usd:.3f})")
         return name
 
