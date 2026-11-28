@@ -32,7 +32,7 @@
 - ① 구구탑 https 완료(구구탑 16:00 확인) → `home/app.js` SECTIONS 구구탑 href·`projects.json` 구구탑 url을 `https://gugutop.seoks.app/`로, CLAUDE.md 3절·README '읽는 곳' 표 정리, 점검·배포 확인. ② 선생님 결정(16:14): 게임·앱이 쓰는 서버의 설치·운영은 각 앱 프로젝트가 독립적으로, 지휘 본부는 이름·한 줄 소개·주소·표지로 홈페이지 배치만 → hq.md 한 창구 원칙·seoks-ledger `mail/README.md`에 한 줄. 본부 실행기 `core/runner`는 본부 자체 일(구구탑 서버에 설치 — 선생님 16:15). ③ `mail/gugutop/out/`에 답장. ④ 서버 토큰: 구구탑이 `/etc/seoks/secrets.env`에 `GITHUB_TOKEN=`(root 600)·`sudo seoks-set-token` → runner·bootstrap·seoks-secret·git-cred가 `GITHUB_TOKEN`도 읽고, 파일 소유자가 root여도 돌게, 값이 화면·로그에 안 남게. 설치 글·한 줄 판. ⑤ 회신.
 - 실행: A 실행기
 
-## O-hq-9 서버 실행기 1GB 모드 (11/28 16:27)  [상태: 진행(11/28 16:35 — A 실행기)]
+## O-hq-9 서버 실행기 1GB 모드 (11/28 16:27)  [상태: 완료(11/28 16:55 — A 실행기, 회신 replies/2026-11-28-1650-hq-O-hq-9.md)]
 - 서버(확정): Lightsail 1GB RAM·2 vCPU·40GB SSD, 게임(:80)·Caddy(:443)·Nova(:8787) 상주. 선생님 결정 "1GB 그대로, 대안으로"(16:23), 아이들 게임 시간 13:00~21:00(주말 포함, 21시 뒤 게임 없음 — 16:24).
 - 할 일: ① 서버 전체 잠금 하나(flock)로 동시에 하나만, 아침 06:00~08:45 우선순위 풍향계 → Picker → Paper 수집 → Bridge → 배포 ② 시간대 한도: 21~13시 MemoryHigh 650M/Max 750M, 13~21시 300M/350M + `heavy: true` 작업은 21시 뒤로, 무거운 정기 작업(stock-fund·하루 정리)은 21~05시로 ③ bootstrap: zram(zstd)·디스크 스왑 2GB 뒤 순위·swappiness, 게임·Caddy·Nova drop-in `OOMScoreAdjust=-500`, 본부 작업 +500, OOM이면 재시도 1번(게임 시간이면 21시 뒤) ④ 작업 다이어트: peak RSS를 runner_log에, 큰 작업 재서 README 표, 장중 고리 간격 넓히기·news-data 한 벌(sparse·얕게)·stock-fund 주 1회 나눠 받기·설치 최소(앱 로직은 안 바꿈) ⑤ `where: cloud|server` 후보 ⑥ O-hq-8 토큰 정리 확인 ⑦ 시험: `--dry` + 750M 흉내로 큰 작업 2개 실제 실행 ⑧ 회신(메모리 표·아침 끝나는 예상 시각·cloud 후보·설치 한 줄·비밀값 이름).
 - 실행: A 실행기
