@@ -48,7 +48,7 @@ def serve():
 async def main(only, verbose=False):
     from playwright.async_api import async_playwright
     os.makedirs(OUT, exist_ok=True)
-    url = serve()
+    url = os.environ.get('CHECK_URL') or serve()  # 다른 저장소 자료까지 보려면 CHECK_URL로 프록시
     async with async_playwright() as p:
         try:
             b = await p.chromium.launch(channel='chrome', args=['--no-sandbox'])
@@ -62,7 +62,7 @@ async def main(only, verbose=False):
             pg = await ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.goto(url + 'stand/', wait_until='networkidle', timeout=60000)  # 11/28부터 맨 위는 새 홈, 옛 가판대는 /stand/
+            await pg.goto(url + os.environ.get('CHECK_PATH', ''), wait_until='networkidle', timeout=60000)  # 11/28 오후: 맨 위가 다시 가판대(섹션 다섯). 섹션 주소는 CHECK_PATH=bio/ 처럼
             await pg.wait_for_timeout(1800)
             tabs = await pg.evaluate("() => [...document.querySelectorAll('.tab')].map(b => b.dataset.tab)")
             for t in tabs:

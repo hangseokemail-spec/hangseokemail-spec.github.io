@@ -7,50 +7,38 @@
   "tabs": [
     {
       "id": "market",
-      "name": "시장·투자",
-      "note": "모든 앱을 읽고 쓰는 아침 총평과 두 모델 포트, 매일 아침 신문과 풍향계, 토요일 아침 주간지, 분기마다 구루들의 13F.",
+      "name": "금융",
+      "note": "모든 앱을 읽고 쓰는 아침 총평과 두 모델 포트, 매일 아침 신문과 풍향계, 토요일 주간지, 분기마다 구루들의 13F, 언제든 꺼내 쓰는 백테스트와 종목 판정.",
       "order": [
         "bridge",
         "news",
         "seoks",
         "seokonomy",
-        "guru13f"
-      ]
-    },
-    {
-      "id": "tools",
-      "name": "투자 도구",
-      "note": "언제든 꺼내 쓰는 백테스트·자금 설계와, 살 종목과 살 자리를 골라 주는 시총 상위 100 판정.",
-      "order": [
+        "guru13f",
         "stock",
         "chart"
       ]
     },
     {
-      "id": "science",
-      "name": "과학",
-      "note": "금요일 저녁의 생명과학·IT 매거진과 어린이 과학 신문, 그리고 언제든 펼치는 생명정보 실습 매뉴얼."
-    },
-    {
-      "id": "ai",
-      "name": "AI",
-      "note": "처음 하는 사람도 카드 한 장씩, 번호대로 따라 하는 AI 활용 매뉴얼."
-    },
-    {
-      "id": "question",
-      "name": "질문",
-      "note": "궁금한 게 생기면 여러 학문의 눈으로 답을 찾아요.",
-      "many": true
-    },
-    {
-      "id": "people",
-      "name": "사람",
-      "note": "나와 우리의 결을 읽는 검사, 학생들의 결로 조를 짜는 학교판, 그리고 나만의 단골 책방."
+      "id": "magazine",
+      "name": "잡지",
+      "note": "금요일 저녁의 생명과학·IT 매거진과 서아가 기획한 과학 교양지. 지난 호는 각 잡지 안에서."
     },
     {
       "id": "play",
       "name": "놀이",
-      "note": "가족이 함께 오르는 99층 탑과, 별빛 아래 100단계 오목 모험."
+      "note": "가족이 함께 오르는 99층 탑, 별빛 아래 오목 모험, 그리고 나와 우리의 결을 읽는 검사와 학교판."
+    },
+    {
+      "id": "bio",
+      "name": "생명",
+      "note": "생명과학 수업 자료."
+    },
+    {
+      "id": "stroll",
+      "name": "산책",
+      "note": "궁금한 게 생기면 여러 학문의 눈으로 찾는 답, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
+      "many": true
     }
   ],
   "groups": [
@@ -252,7 +240,7 @@
       "kind": "주간 매거진",
       "desc": "생명과학·IT 주간 웹 매거진",
       "group": "weekly",
-      "tab": "science",
+      "tab": "magazine",
       "url": "/bios/",
       "schedule": {
         "days": [
@@ -284,7 +272,7 @@
       "kind": "어린이 과학 신문",
       "desc": "서아가 기획한 주간 과학 교양지",
       "group": "weekly",
-      "tab": "science",
+      "tab": "magazine",
       "url": "/nova/",
       "schedule": {
         "days": [
@@ -318,7 +306,7 @@
       "kind": "수업 매뉴얼",
       "desc": "과학고 생명과학 수업용. 웹브라우저로 따라 하는 바이오인포매틱스 탐구 20가지와 직접 조작하는 시뮬레이터",
       "group": "always",
-      "tab": "science",
+      "tab": "bio",
       "url": "/bioinfo-manual/",
       "accent": "#0b6e69",
       "source": {
@@ -342,7 +330,7 @@
       "kind": "AI 활용 매뉴얼",
       "desc": "처음 하는 사람도 번호대로 따라 하는 AI 활용 매뉴얼. 스킬 설치, PPT·한글 문서, 수업 웹앱, 논문·R&E, 학교 업무, AI 수업 영상, GitHub",
       "group": "always",
-      "tab": "ai",
+      "tab": "stroll",
       "url": "/ai-manual/",
       "accent": "#3b5bdb",
       "source": {
@@ -393,7 +381,7 @@
       "kind": "투자 도구",
       "desc": "한국·미국 주식과 ETF 백테스트, 목표·노후 자금 설계, 내 자산 위험 점검",
       "group": "always",
-      "tab": "tools",
+      "tab": "market",
       "url": "/stock/#backtest",
       "accent": "#19c3a6",
       "source": {
@@ -415,7 +403,7 @@
       "kind": "종목 고르기 도구",
       "desc": "미국 주식 티커를 넣으면 살지·기다릴지와 살 자리·손절 자리를 골라 주는 앱. 시총 상위 100 보드, 오늘의 TOP10, 사요? 마요?, 미너비니 점검과 시장 비중",
       "group": "always",
-      "tab": "tools",
+      "tab": "market",
       "url": "/chart/",
       "accent": "#e03131",
       "source": {
@@ -434,7 +422,7 @@
       "kind": "질문 보고서",
       "desc": "질문 하나를 여러 학문의 눈으로 파고드는 보고서",
       "group": "irregular",
-      "tab": "question",
+      "tab": "stroll",
       "url": "/question/",
       "accent": "#1f4fd8",
       "statusText": "지금까지 질문 {count}개",
@@ -474,7 +462,7 @@
       "kind": "성향 검사",
       "desc": "성격검사·16유형 성향·사주를 한 번에 읽어 나만의 결 무늬와 이름을 지어 주고, 아는 사람들과 서로의 결을 맞대 보는 곳",
       "group": "always",
-      "tab": "people",
+      "tab": "play",
       "url": "/gyeol/",
       "accent": "#b9654a",
       "source": {
@@ -497,7 +485,7 @@
       "kind": "학교 조 짜기",
       "desc": "결의 학교판. 학생이 한 번 검사하면 선생님 명부에 남아, 과목·학기가 바뀌어도 활동마다 조를 짜는 도구",
       "group": "always",
-      "tab": "people",
+      "tab": "play",
       "url": "/gyeol/modum/#/",
       "accent": "#2d4b3f",
       "source": {
@@ -522,7 +510,7 @@
       "kind": "맞춤 서가",
       "desc": "선생님 혼자 보는 맞춤 서가. 웹소설·웹툰·무협·판타지·만화·경제·심리·생물 칸마다 다섯 권",
       "group": "always",
-      "tab": "people",
+      "tab": "stroll",
       "url": "/dangol/",
       "accent": "#7a5134",
       "source": {

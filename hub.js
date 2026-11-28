@@ -5,7 +5,7 @@
   'use strict';
 
   const SITE = 'https://hangseokemail-spec.github.io';
-  const SAME = !!window.SEOKS_COVERS_ONLY || /(^|\.)hangseokemail-spec\.github\.io$/.test(location.hostname);
+  const SAME = /(^|\.)hangseokemail-spec\.github\.io$/.test(location.hostname);
   const KST = 9 * 3600e3, H = 3600e3, DAY = 24 * H;
   const WD = '일월화수목금토';
   const REFRESH = 20 * 60e3;
@@ -1066,11 +1066,14 @@
   /* ---------- 탭 ---------- */
   // 탭: '새로 나온 것'(안 본 호) · projects.json의 tabs · '전체'. 프로젝트는 tab 값으로 들어간다.
   const tabOf = (p) => ((state.cfg.tabs || []).some((t) => t.id === p.tab) ? p.tab : 'etc');
+  // 섹션 전용 주소(/market/ /magazine/ /bio/ /play/ /stroll/): <html data-scope="탭 id"> 이면 그 탭 하나만 보인다(2026-11-28 선생님 요청 — 학생에게 생명만 주기 등).
+  const SCOPE = document.documentElement.getAttribute('data-scope') || '';
   function buildTabs(cfg) {
     const ps = cfg.projects.filter((p) => !p.hidden);
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
+    if (SCOPE) return tabs.filter((t) => t.id === SCOPE);
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '새로 나온 것' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }, { id: 'settings', name: '설정', settings: true }];
+    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }, { id: 'settings', name: '설정', settings: true }];
   }
 
   function layout(cfg) {
@@ -1120,7 +1123,7 @@
   }
 
   function showTab(id, byUser) {
-    if (!(state.tabs || []).some((t) => t.id === id)) id = state.tabs[1] ? state.tabs[1].id : 'all';
+    if (!(state.tabs || []).some((t) => t.id === id)) id = state.tabs[1] ? state.tabs[1].id : state.tabs[0] ? state.tabs[0].id : 'all';
     state.tab = id;
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
     let shown = 0;
@@ -1190,6 +1193,7 @@
     }
     const cfg = state.cfg;
     // 여러 호를 카드로 보이는 프로그램(source.stack: 최대 8): 최근 호부터 카드를 늘린다. 첫 장은 원래 id, 나머지는 id--2, id--3…
+    if (SCOPE) cfg.projects = cfg.projects.filter((p) => p.tab === SCOPE);
     cfg.projects = cfg.projects.flatMap((p) => {
       const n = Math.min(8, Math.max(1, Math.floor(+(p.source && p.source.stack) || 1)));
       if (n < 2) return [p];
@@ -1220,7 +1224,7 @@
     await refresh();
     state.ready = true;
     // 주소에 탭이 없으면: 안 본 새 호가 있을 때 '새로 나온 것', 없으면 지난번에 본 탭(없으면 첫 분류)
-    const fallback = saved && saved !== 'new' && saved !== 'settings' && state.tabs.some((t) => t.id === saved) ? saved : state.tabs[1].id;
+    const fallback = saved && saved !== 'new' && saved !== 'settings' && state.tabs.some((t) => t.id === saved) ? saved : (state.tabs[1] || state.tabs[0]).id;
     // 프로그램을 보다가 '가판대' 단추로 돌아왔으면, 떠날 때 보던 탭 그대로
     let back = null;
     try {
@@ -1238,28 +1242,5 @@
     window.addEventListener('storage', (e) => { if (e.key === STORE) paintRead(); }); // 다른 탭에서 읽었을 때
   }
 
-  // 새 홈(seoks.app, home/app.js)이 옛 카드 표지를 빌려 쓰는 길 — window.SEOKS_COVERS_ONLY 이면 가판대 화면을 그리지 않고
-  // SeoksCovers.load(['bridge', …]) 로 {id: {cover: 표지 요소, item: 최신 호 정보, project}} 만 돌려준다(2026-11-28 선생님 요청).
-  if (window.SEOKS_COVERS_ONLY) {
-    window.SeoksCovers = {
-      async load(ids) {
-        memo = new Map();
-        const cfg = await getJSON('/projects.json');
-        const out = {};
-        await Promise.all(ids.map(async (id) => {
-          const p = cfg.projects.find((x) => x.id === id);
-          if (!p) return;
-          const ad = ADAPTERS[(p.source && p.source.type) || 'static'];
-          try {
-            const it = ad ? await ad(p.source || {}) : {};
-            out[id] = { cover: buildCover(p, it), item: it, project: p };
-          } catch (err) {
-            out[id] = { cover: buildCover(p, {}), item: {}, project: p, error: String(err) };
-          }
-        }));
-        memo = null;
-        return out;
-      },
-    };
-  } else start();
+  start();
 })();
