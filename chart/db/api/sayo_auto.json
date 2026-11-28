@@ -1,13 +1,7 @@
 {
  "date": "2026-11-28",
  "status": "done",
- "tickers": [
-  "LRCX",
-  "GOOGL",
-  "INTC",
-  "JPM",
-  "META"
- ],
+ "tickers": [],
  "later": [
   "NVDA",
   "V",
@@ -25,8 +19,8 @@
   "MRK",
   "WFC"
  ],
- "flags": "2026-11-28 09:05 KST",
- "at": "2026-11-28 09:09 KST",
+ "flags": "2026-11-28 09:40 KST",
+ "at": "2026-11-28 09:40 KST",
  "done": [
   "LRCX 기다려요(넷)",
   "GOOGL 기다려요(하나)",
@@ -35,5 +29,6 @@
   "META 기다려요(하나)"
  ],
  "failed": [],
- "usd": 1.7852
+ "usd": 1.7852,
+ "note": "다시 볼 종목 없음"
 }
