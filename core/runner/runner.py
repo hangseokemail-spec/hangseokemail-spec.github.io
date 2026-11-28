@@ -11,9 +11,16 @@
   runner.py list                   작업표 요약
   runner.py flush-log --to <파일>  그날까지의 실행 기록을 허브 core/ops/runner_log.jsonl 에 덧붙인다(runner-log 작업이 부름)
 
-'줄(lane)'은 깃허브의 concurrency 묶음과 같은 뜻이다. 한 줄 안에서는 한 번에 하나씩만 돌고, 줄끼리는
-겹칠 수 있다(Paper 아침 트리거가 긴 수집에 막히지 않게). 모든 줄은 seoks.slice 안에서 nice 15·메모리 상한으로 돈다.
-키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부만 남는다.
+**1GB 모드(2026-11-28 주문 O-hq-9)**: 서버 전체에서 한 번에 작업 하나만 돈다(서버 잠금 `server` 하나, flock).
+'줄(lane)'은 이제 순서·우선순위와 상태 파일 이름일 뿐이다 — 어느 줄 타이머가 깨든 모든 줄의 차례를 함께 보고 하나씩 돌린다.
+  · 아침 창(jobs.json server.morning, 06:00~08:45)에는 server.morning.order 순서(풍향계 → Picker → Paper 수집 → Bridge → 배포)가 먼저
+  · 게임 시간(server.game_hours, 13:00~21:00)에는 `heavy: true` 작업을 시작하지 않고 21시 뒤로 미룬다(메모리 한도는 root 도우미
+    seoks-memmode가 seoks.slice에 시간대별로 건다)
+  · 작업마다 가장 큰 프로세스 RSS(rss_mb)와 묶음 전체 최고치(cg_mb)를 실행 기록에 남긴다
+  · 메모리가 넘쳐 죽으면(OOM) 한 번 다시 돌리고, 게임 시간이면 21시 뒤로 미룬다
+  · `where: "cloud"`인 작업은 서버가 돌리지 않는다(클라우드 예약이 맡음 — 지휘 본부가 정함)
+저장소는 줄과 상관없이 한 벌씩(/srv/seoks/repos/all/<저장소>@<갈래>, server.repos의 sparse_exclude면 그 경로는 안 받음).
+키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부·메모리만 남는다.
 """
 import argparse, datetime as dt, fcntl, fnmatch, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 
@@ -194,7 +201,54 @@ def load_jobs():
     if not d:
         sys.exit(f'작업표를 못 읽음: {p}')
     jobs = {j['name']: j for j in d['jobs']}
+    SERVER.clear()
+    SERVER.update(d.get('server') or {})
     return d, jobs
+
+
+SERVER = {}  # jobs.json 'server' 칸(1GB 모드 설정)
+
+
+def _hm(t):
+    h, m = map(int, t.split(':'))
+    return h * 60 + m
+
+
+def in_window(now, frm, to):
+    x, a, b = now.hour * 60 + now.minute, _hm(frm), _hm(to)
+    return a <= x < b if a <= b else (x >= a or x < b)
+
+
+def game_time(now):
+    g = SERVER.get('game_hours')
+    return bool(g) and in_window(now, g[0], g[1])
+
+
+def game_end(now):
+    """게임 시간이 끝나는 시각(오늘 21:00 등)."""
+    h, m = map(int, SERVER.get('game_hours', ['13:00', '21:00'])[1].split(':'))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t > now else t + dt.timedelta(days=1)
+
+
+def hold_until(job, now):
+    """지금 시작하면 안 되는 작업이면 풀리는 시각: 무거운 작업은 게임 시간 끝, not_during 창이면 그 창 끝."""
+    if job.get('heavy') and game_time(now):
+        return game_end(now)
+    for a, b in job.get('not_during', []):
+        if in_window(now, a, b):
+            h, m = map(int, b.split(':'))
+            t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+            return t if t > now else t + dt.timedelta(days=1)
+    return None
+
+
+def morning_rank(now, name):
+    mo = SERVER.get('morning') or {}
+    if not mo or not in_window(now, mo.get('from', '06:00'), mo.get('to', '08:45')):
+        return 0
+    order = mo.get('order', [])
+    return order.index(name) if name in order else len(order)
 
 
 def installed_lanes():
@@ -236,7 +290,8 @@ def repo_url(repo):
 
 
 def repo_dir(lane, repo, branch):
-    return root('repos', lane, f'{repo}@{branch}')
+    # 1GB 모드: 한 번에 하나만 도니 줄마다 따로 받지 않고 저장소마다 한 벌(news-data 세 벌 → 한 벌)
+    return root('repos', 'all', f'{repo}@{branch}')
 
 
 def ensure_repo(lane, repo, branch='main', fresh=True):
@@ -244,7 +299,13 @@ def ensure_repo(lane, repo, branch='main', fresh=True):
     if not os.path.isdir(os.path.join(d, '.git')):
         os.makedirs(os.path.dirname(d), exist_ok=True)
         shutil.rmtree(d, ignore_errors=True)
-        git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+        ex = ((SERVER.get('repos') or {}).get(repo) or {}).get('sparse_exclude')
+        if ex:  # 쓰지 않는 큰 폴더는 안 받는다(비원뿔 sparse — 나머지는 그대로)
+            git(['clone', '-q', '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['sparse-checkout', 'set', '--no-cone', '/*'] + ['!' + x for x in ex], cwd=d)
+            git(['checkout', '-q', branch], cwd=d, timeout=1800)
+        else:
+            git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
     elif fresh:
         git(['rebase', '--abort'], cwd=d, check=False)
         # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
@@ -302,8 +363,8 @@ def watch_check(lane, job, js, heads):
     return changed
 
 
-def due(lane, job, js, heads, now):
-    """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None."""
+def due(lane, job, js, heads, now, since=None):
+    """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
     if os.path.exists(root('state', 'queue', name)):
         return ('queue', None, [])
@@ -320,6 +381,9 @@ def due(lane, job, js, heads, now):
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
+        nb = js['pending'].get('not_before')
+        if nb and dt.datetime.fromisoformat(nb) > now:
+            return None  # 게임 시간·메모리 넘침으로 미뤄 둔 것
         gap = job.get('min_gap_min')
         if gap and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
             return None
@@ -327,12 +391,14 @@ def due(lane, job, js, heads, now):
         if cap and js.get('runs_day', {}).get('d') == now.date().isoformat() and js['runs_day'].get('n', 0) >= cap:
             return None
         p = js['pending']
-        return (p['why'], None, p.get('changed', []))
+        return (p['why'], dt.datetime.fromisoformat(p['slot']) if p.get('slot') else None, p.get('changed', []))
     if job.get('cron'):
         if job.get('daily'):
             start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         else:
             start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
+            if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
+                start = max(min(start, since), now - dt.timedelta(hours=12))
         s = last_slot(job, start, now)
         if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
             if job.get('daily') and js.get('last_ok_date') == now.date().isoformat():
@@ -365,11 +431,64 @@ def read_outputs(p):
     return out
 
 
-def run_script(lines, cwd, env, timeout_min, logf):
+def cg_dir():
+    """이 실행기가 든 메모리 묶음(cgroup v2면 seoks.slice, v1이면 memory 묶음) 폴더 — 없으면 None."""
+    try:
+        for line in open('/proc/self/cgroup'):
+            hid, ctl, path = line.rstrip('\n').split(':', 2)
+            if hid == '0' and os.path.exists('/sys/fs/cgroup/cgroup.controllers'):
+                parts = path.strip('/').split('/')
+                if 'seoks.slice' in parts:
+                    parts = parts[:parts.index('seoks.slice') + 1]
+                return os.path.join('/sys/fs/cgroup', *parts)
+            if 'memory' in ctl.split(','):
+                return os.path.join('/sys/fs/cgroup/memory', path.strip('/'))
+    except OSError:
+        pass
+    return None
+
+
+def cg_read(name):
+    d = cg_dir()
+    if not d:
+        return None
+    for n in ([name] if name != 'current' else ['memory.current', 'memory.usage_in_bytes']):
+        p = os.path.join(d, n)
+        if os.path.exists(p):
+            try:
+                return open(p).read()
+            except OSError:
+                return None
+    return None
+
+
+def oom_kills():
+    t = cg_read('memory.events') or ''
+    m = re.search(r'^oom_kill (\d+)', t, re.M)
+    if m:
+        return int(m.group(1))
+    t = cg_read('memory.oom_control') or ''
+    m = re.search(r'^oom_kill (\d+)', t, re.M)
+    return int(m.group(1)) if m else None
+
+
+def run_script(lines, cwd, env, timeout_min, logf, mem=None):
+    """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
     p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True, text=True, errors='replace')
     tail = []
+    peak = [0]
+    stop = threading.Event()
+
+    def sample():  # 묶음 전체 메모리(작업 + 실행기) 최고치 — 2초마다
+        while not stop.is_set():
+            v = cg_read('current')
+            if v and v.strip().isdigit():
+                peak[0] = max(peak[0], int(v))
+            stop.wait(2)
+    sm = threading.Thread(target=sample, daemon=True)
+    sm.start()
 
     def pump():
         for line in p.stdout:
@@ -381,18 +500,33 @@ def run_script(lines, cwd, env, timeout_min, logf):
                 del tail[:-5]
     th = threading.Thread(target=pump, daemon=True)
     th.start()
-    try:
-        rc = p.wait(timeout=timeout_min * 60)
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGTERM)
-        time.sleep(10)
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        rc = 124
-        tail.append(f'시간 초과({timeout_min}분)')
+    end, rc, ru = time.time() + timeout_min * 60, None, None
+    while rc is None:  # wait4: 끝난 작업과 그 아래 프로세스 중 가장 큰 RSS까지 받는다
+        pid, status, ru = os.wait4(p.pid, os.WNOHANG)
+        if pid:
+            rc = p.returncode = os.waitstatus_to_exitcode(status)
+            break
+        if time.time() > end:
+            os.killpg(p.pid, signal.SIGTERM)
+            time.sleep(10)
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            pid, status, ru = os.wait4(p.pid, 0)
+            p.returncode = os.waitstatus_to_exitcode(status)
+            rc = 124
+            tail.append(f'시간 초과({timeout_min}분)')
+            break
+        time.sleep(0.5)
     th.join(timeout=5)
+    stop.set()
+    sm.join(timeout=3)
+    if mem is not None:
+        if ru is not None:
+            mem['rss_mb'] = max(mem.get('rss_mb', 0), int(ru.ru_maxrss / 1024))
+        if peak[0]:
+            mem['cg_mb'] = max(mem.get('cg_mb', 0), int(peak[0] / 1048576))
     return rc, tail
 
 
@@ -490,7 +624,12 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 if r.returncode == 0:
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
                     return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
-            rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf)
+            mem, ok0 = {}, oom_kills()
+            rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf, mem)
+            ok1 = oom_kills()
+            oom = (ok0 is not None and ok1 is not None and ok1 > ok0) or rc in (137, -9)
+            if oom:
+                tail.append('메모리 넘침(OOM)으로 끝남')
             if job.get('finally'):
                 run_script(job['finally'], cwd, env, 10, logf)
             ctx['out'] = read_outputs(out_file)
@@ -506,8 +645,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 pushed = pushed or p
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
-            logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote}\n')
-            return {'ok': ok, 'status': 'ok' if ok else 'fail', 'rc': rc, 'note': note, 'pushed': pushed}
+            logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
+            return {'ok': ok, 'status': 'ok' if ok else ('oom' if oom else 'fail'), 'rc': rc, 'note': note,
+                    'pushed': pushed, 'mem': mem, 'oom': oom}
         except Exception as e:  # 저장소 받기·올리기 실패 등
             logf.write(f'----- 실행기 오류: {mask(str(e))}\n')
             return {'ok': False, 'status': 'fail', 'rc': -1, 'note': mask(str(e))[:160], 'pushed': False}
@@ -578,10 +718,26 @@ def run_and_record(lane, job, st, why, slot, changed, no_push=False, push_branch
            'sec': int((t1 - t0).total_seconds()), 'status': res['status'], 'pushed': res.get('pushed', False)}
     if res.get('note'):
         rec['note'] = res['note']
+    rec.update(res.get('mem') or {})
+    if res.get('mem'):
+        js['mem'] = res['mem']
+    if res.get('oom'):  # 메모리 넘침: 한 번 다시(게임 시간이면 21시 뒤로)
+        if js.get('oom_retry', 0) < SERVER.get('oom_retry', 1):
+            js['oom_retry'] = js.get('oom_retry', 0) + 1
+            js['fail_streak'] = max(0, js.get('fail_streak', 1) - 1)  # 다시 돌릴 것이니 실패로 세지 않음
+            nb = game_end(t1) if game_time(t1) else t1
+            js['pending'] = {'why': why, 'changed': changed, 'at': t1.isoformat(), 'retry': 'oom', 'not_before': nb.isoformat()}
+            if slot:
+                js['pending']['slot'] = slot.isoformat()
+            rec['retry_at'] = nb.isoformat(timespec='minutes')
+        else:
+            js['oom_retry'] = 0
+    elif res['ok'] is not None:
+        js['oom_retry'] = 0
     write_log(rec)
     jdump(st, state_path(lane))
-    say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")}')
-    if res['ok'] is False:
+    say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")} {res.get("mem") or ""}')
+    if res['ok'] is False and not js.get('pending'):
         fail_reply(lane, job, js, res)
     return res
 
@@ -637,53 +793,88 @@ def sync_requirements(h):
         say('패키지 설치 실패', mask(r.stderr[-300:]))
 
 
+def runnable(j):
+    return j.get('enabled', True) and j.get('cmd') and j.get('where', 'server') != 'cloud'
+
+
 def tick(lane):
+    """어느 줄 타이머가 불러도 같다: 서버 잠금을 잡은 하나가 모든 줄의 차례를 보고 하나씩 돌린다(1GB 모드)."""
     pull_control()
     _, jobs = load_jobs()
-    lk = Lock(f'lane-{lane}')
-    if not lk.ok:
-        return  # 그 줄에서 아직 도는 중
+    glk = Lock('server')
+    if not glk.ok:
+        return  # 다른 작업이 서버를 쓰는 중 — 다음 1분에 다시
     try:
-        now = now_kst()
-        st = read_state(lane)
-        if st is None:
-            st = init_state(lane, jobs, now)
-            jdump(st, state_path(lane))
-            say(f'줄 {lane} 처음 시작 — 지난 시각은 줍지 않고 기록만')
-            if lane == lane_of(jobs.get('runner-log', {})) and 'runner-log' in jobs:
-                queue('runner-log')  # 서버가 섰다는 첫 기록을 허브에
+        lanes = sorted({lane_of(j) for j in jobs.values()})
+        sts, now = {}, now_kst()
+        for ln in lanes:
+            st = read_state(ln)
+            if st is None:
+                st = init_state(ln, jobs, now)
+                jdump(st, state_path(ln))
+                say(f'줄 {ln} 처음 시작 — 지난 시각은 줍지 않고 기록만')
+                if ln == lane_of(jobs.get('runner-log', {})) and 'runner-log' in jobs:
+                    queue('runner-log')  # 서버가 섰다는 첫 기록을 허브에
+            sts[ln] = st
+        sched = jload(root('state', 'sched.json'), {}) or {}
         # 지휘 본부(클라우드)가 서버에 들어가지 않고 작업을 깨우는 길: 허브 core/runner/kick/<작업>.txt 내용을 바꿔 푸시
         kd = os.path.join(root('hub'), 'core', 'runner', 'kick')
-        kicks = st.setdefault('kicks', {})
+        kicks = sched.setdefault('kicks', {})
+        for ln in lanes:  # 예전 판(줄마다 따로) 기록을 물려받음
+            kicks.update({k: v for k, v in sts[ln].pop('kicks', {}).items() if k not in kicks})
         for f in sorted(os.listdir(kd)) if os.path.isdir(kd) else []:
             n = f[:-4] if f.endswith('.txt') else None
-            if n in jobs and lane_of(jobs[n]) == lane:
+            if n in jobs:
                 h = hashlib.sha1(open(os.path.join(kd, f), 'rb').read()).hexdigest()
                 if n in kicks and kicks[n] != h:
                     queue(n)
                     say(f'깨우기 파일로 줄 세움: {n}')
                 kicks[n] = h
         for _ in range(12):  # 한 번 부를 때 최대 12개(뒤 작업 잇기 포함)
-            heads, cands = {}, []
+            heads, cands, now = {}, [], now_kst()
+            since = dt.datetime.fromisoformat(sched['last_eval']) if sched.get('last_eval') else None
             for j in jobs.values():
-                if not j.get('enabled', True) or lane_of(j) != lane or not j.get('cmd'):
+                if not runnable(j):
                     continue
-                js = st['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
+                ln = lane_of(j)
+                js = sts[ln]['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
                 try:
-                    r = due(lane, j, js, heads, now_kst())
+                    r = due(ln, j, js, heads, now, since)
                 except Exception as e:
                     say('차례 판단 실패', j['name'], mask(str(e)))
                     r = None
-                if r:
-                    cands.append((0 if r[0] != 'cron' else 1, -j.get('priority', 0), r[1].isoformat() if r[1] else '', j['name'], r))
-            jdump(st, state_path(lane))
+                if not r:
+                    continue
+                hu = hold_until(j, now)
+                if hu:  # 게임 시간에는 무거운 작업을 시작하지 않음 → 21시 뒤(not_during 창이면 그 창 끝)
+                    first = not (js.get('pending') or {}).get('deferred')
+                    js['pending'] = {'why': r[0], 'changed': r[2], 'at': now.isoformat(), 'deferred': True,
+                                     'not_before': hu.isoformat()}
+                    if r[1]:
+                        js['pending']['slot'] = r[1].isoformat()
+                        js['last_slot'] = r[1].isoformat()
+                    if r[0] == 'queue':  # 줄 세움 파일은 미룸 기록으로 바꿈(1분마다 다시 걸리지 않게)
+                        try:
+                            os.remove(root('state', 'queue', j['name']))
+                        except OSError:
+                            pass
+                    if first:
+                        say(f'{"게임 시간" if game_time(now) else "막는 시간"} — {j["name"]}은 {hu:%H:%M} 뒤로 미룸')
+                    continue
+                cands.append((morning_rank(now, j['name']), 0 if r[0] != 'cron' else 1, -j.get('priority', 0),
+                              r[1].isoformat() if r[1] else '', j['name'], r))
+            sched['last_eval'] = now.isoformat()
+            for ln in lanes:
+                jdump(sts[ln], state_path(ln))
+            jdump(sched, root('state', 'sched.json'))
             if not cands:
                 break
             cands.sort()
             *_, name, (why, slot, changed) = cands[0]
-            run_and_record(lane, jobs[name], st, why, slot, changed, A.no_push)
+            ln = lane_of(jobs[name])
+            run_and_record(ln, jobs[name], sts[ln], why, slot, changed, A.no_push)
     finally:
-        lk.release()
+        glk.release()
 
 
 def queue(name):
@@ -696,10 +887,12 @@ def cmd_dry():
     _, jobs = load_jobs()
     sec = secrets()
     now = now_kst()
-    print(f'지금 {now:%Y-%m-%d %H:%M} KST · 작업 {len(jobs)}개 · 비밀값 {len(sec)}개 들어 있음(값은 안 보임)')
+    g = SERVER.get('game_hours')
+    print(f'지금 {now:%Y-%m-%d %H:%M} KST · 작업 {len(jobs)}개 · 비밀값 {len(sec)}개 들어 있음(값은 안 보임) · 1GB 모드(한 번에 하나)'
+          f"{' · 게임 시간(' + '~'.join(g) + ', 무거운 작업 미룸)' if game_time(now) else ''}{' · 아침 창(순서 우선)' if morning_rank(now, '') else ''}")
     for j in sorted(jobs.values(), key=lambda x: (lane_of(x), x['name'])):
-        if not j.get('enabled', True):
-            print(f"  [꺼짐] {j['name']:24s} {j.get('note', '')[:60]}")
+        if not j.get('enabled', True) or j.get('where') == 'cloud':
+            print(f"  [{'꺼짐' if not j.get('enabled', True) else '클라우드'}] {j['name']:24s} {j.get('note', '')[:60]}")
             continue
         lane = lane_of(j)
         st = (read_state(lane) or {'jobs': {}})['jobs'].get(j['name'], {})
@@ -714,7 +907,9 @@ def cmd_dry():
         now_due = s and st and s.isoformat() > st.get('last_slot', '') and not (j.get('daily') and st.get('last_ok_date') == now.date().isoformat())
         print(f"  {lane:12s} {j['name']:24s} 다음 {nx:32s} {' '.join(trig):28s}"
               f"{' 지금 차례' if now_due else ''}{' 빠진 비밀값: ' + ','.join(miss) if miss else ''}"
-              f"{' 마지막 ' + st.get('last_status', '') if st.get('last_status') else ''}")
+              f"{' 마지막 ' + st.get('last_status', '') if st.get('last_status') else ''}"
+              f"{' 무거움' if j.get('heavy') else ''}{' 메모리 ' + str(st['mem']) if st.get('mem') else ''}"
+              f"{' 미룸→' + st['pending']['not_before'][11:16] if (st.get('pending') or {}).get('not_before') else ''}")
 
 
 def cmd_run(name):
@@ -723,9 +918,9 @@ def cmd_run(name):
         sys.exit(f'작업표에 없음: {name}')
     j = jobs[name]
     lane = lane_of(j)
-    lk = Lock(f'lane-{lane}')
+    lk = Lock('server', wait=A.wait)
     if not lk.ok:
-        sys.exit(f'줄 {lane}에서 다른 작업이 도는 중 — 잠시 뒤 다시(또는 runner.py queue {name})')
+        sys.exit(f'서버에서 다른 작업이 도는 중(1GB 모드는 한 번에 하나) — 잠시 뒤 다시, --wait, 또는 runner.py queue {name}')
     try:
         st = read_state(lane) or {'init': now_kst().isoformat(), 'jobs': {}}
         res = run_and_record(lane, j, st, 'manual', None, [], A.no_push, A.branch)
@@ -749,7 +944,7 @@ def cmd_flush(to):
     for f in os.listdir(root('state')):
         if f.startswith('state-') and f.endswith('.json'):
             for k, v in (jload(root('state', f), {}) or {}).get('jobs', {}).items():
-                status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak') if v.get(x) is not None}
+                status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem') if v.get(x) is not None}
     jdump({'checked_at': now_kst().isoformat(timespec='seconds'), 'jobs': status}, os.path.abspath('core/ops/runner_status.json'))
     os.makedirs(os.path.dirname(os.path.abspath(to)), exist_ok=True)
     with open(to, 'a', encoding='utf-8') as f:
@@ -775,6 +970,7 @@ def main():
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--run')
     ap.add_argument('--no-push', action='store_true')
+    ap.add_argument('--wait', action='store_true', help='--run: 서버 잠금이 풀릴 때까지 기다림')
     ap.add_argument('--no-pull', action='store_true', help='허브(작업표)를 당기지 않음 — 시험용')
     ap.add_argument('--branch', help='--run 결과를 이 갈래로만 올림(시험용, 예: wip/runner-test)')
     ap.add_argument('--to')

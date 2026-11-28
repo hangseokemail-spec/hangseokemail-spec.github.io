@@ -105,8 +105,11 @@ def main():
     if a.dry:
         return
     env = dict(os.environ, **load_env(a.env))
-    cmd = ['npx', '--yes', 'wrangler@4', 'pages', 'deploy', site, '--project-name', PROJECT,
-           '--branch', 'main', '--commit-dirty=true']
+    # 1GB 서버(O-hq-9): 깔아 둔 wrangler를 바로 부른다 — npx를 거치면 메모리가 두 배(잰 값 묶음 166MB ↔ 308MB 이상)
+    wr = shutil.which('wrangler', path=env.get('PATH'))
+    cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', site, '--project-name', PROJECT,
+                                                             '--branch', 'main', '--commit-dirty=true']
+    env.setdefault('NODE_OPTIONS', '--max-old-space-size=256')
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=site)
     tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
     print('\n'.join(l for l in tail if 'TOKEN' not in l))

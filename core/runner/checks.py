@@ -9,6 +9,7 @@
   checks.py only-made <파일…>          파일 변화가 "made" 시각 줄뿐이면 되돌림
   checks.py fresh-changed              신선도 상태가 그대로면 status.json·punctuality.jsonl을 되돌림
   checks.py fresh-retry                신선도가 다시 돌리라는 워크플로를 서버 작업으로 줄 세움
+  checks.py us-closed                  지금 미국 정규장(개장 5분 전 ~ 마감 20분 뒤) 밖이면 0 — 장중 한 번씩 작업(1GB 모드)의 건너뛰기
 """
 import datetime as dt, json, os, subprocess, sys
 from zoneinfo import ZoneInfo
@@ -130,13 +131,33 @@ def fresh_retry():
     return 0
 
 
+def us_closed():
+    """core/calendar.json(Seoks 통합 휴장일 표)으로 지금 미국 정규장인지 본다. 밖이면 0(건너뜀)."""
+    cal = (j(os.path.join(HUB, 'core', 'calendar.json'), {}) or {}).get('us', {})
+    ny = ZoneInfo('America/New_York')
+    now = dt.datetime.now(ny)
+    if os.environ.get('FAKE_NOW'):
+        now = dt.datetime.fromisoformat(os.environ['FAKE_NOW']).astimezone(ny)
+    d = now.date().isoformat()
+    if now.weekday() >= 5 or d in (cal.get('closed') or {}):
+        print('미국 휴장(주말·휴일)')
+        return 0
+    hm = lambda t: dt.datetime.combine(now.date(), dt.time(*map(int, t.split(':'))), ny)
+    op = hm(cal.get('open', '09:30')) - dt.timedelta(minutes=5)
+    cl = hm(cal.get('half_close', '13:00') if d in (cal.get('half_days') or []) else cal.get('close', '16:00')) + dt.timedelta(minutes=20)
+    if op <= now <= cl:
+        return 1
+    print(f'장 밖(뉴욕 {now:%H:%M})')
+    return 0
+
+
 def main():
     a = sys.argv[1:]
     if not a:
         print(__doc__)
         return 2
     f = {'chart-asof': chart_asof, 'freeze-done': freeze_done, 'keys-what': keys_what,
-         'fresh-changed': fresh_changed, 'fresh-retry': fresh_retry}
+         'fresh-changed': fresh_changed, 'fresh-retry': fresh_retry, 'us-closed': us_closed}
     if a[0] in f:
         return f[a[0]]()
     if a[0] == 'chart-api-gate':

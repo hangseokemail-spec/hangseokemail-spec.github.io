@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-28",
+ "updated": "2026-11-28 (O-hq-9 1GB 모드)",
  "lanes": [
   "codex",
   "live-chart",
@@ -41,7 +41,10 @@
     "theirs": true
    },
    "need_1201": "꼭(08:30 Bridge)",
-   "tested": "4초(14:48 실제 올림 42d24d0)"
+   "tested": "4초(14:48 실제 올림 42d24d0)",
+   "mem_measured": "RSS 25MB(1초)",
+   "where": "server",
+   "where_why": "가벼움(1초)"
   },
   {
    "name": "chart-daily",
@@ -53,9 +56,6 @@
     "30 7 * * 2-6"
    ],
    "daily": true,
-   "after": [
-    "chart-live"
-   ],
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -89,7 +89,11 @@
     "message": "차트: 시총 상위 100 매일 갱신 {utc}"
    },
    "need_1201": "꼭(06:35 Picker 종가 판정 → Bridge)",
-   "tested": "약 2.5분(시세 39초+분석 112초, 14:4x 첫 판 실행기)"
+   "tested": "약 2.5분(시세 39초+분석 112초, 14:4x 첫 판 실행기)",
+   "mem_measured": "RSS 294MB·묶음 671MB(750M에서 152초, 350M에서도 143초에 끝남 — 캐시만 줄어듦)",
+   "heavy": true,
+   "where": "server",
+   "cloud_candidate": "RSS 294MB(가장 큼), Yahoo만 씀 — 클라우드에서 실제로 돌려 봄(152초)"
   },
   {
    "name": "chart-sayo-flags",
@@ -113,7 +117,9 @@
     "message": "Picker: 사요? 마요? 재평가 표시(서버, chart-daily 뒤)"
    },
    "note": "O-picker-4 결정 — chart-daily 뒤 flags 한 번 더(우선순위 반영)",
-   "need_1201": "있으면 좋음"
+   "need_1201": "있으면 좋음",
+   "where": "server",
+   "where_why": "가벼움"
   },
   {
    "name": "chart-api-sayo-auto",
@@ -143,7 +149,15 @@
    "finally": [
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
     "python api_commit.py \"Picker: 사요? 마요? 자동 갱신(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
-   ]
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)"
   },
   {
    "name": "chart-api-weekly",
@@ -183,7 +197,15 @@
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
     "python - <<'PY'\nimport json,os\np=\"../db/api/weekly.json\"\ns=json.load(open(p)) if os.path.exists(p) else {}\nif s.get(\"status\") in (\"running\",\"started\"):\n    s[\"status\"]=\"failed\"; json.dump(s,open(p,\"w\"),ensure_ascii=False,indent=1)\nPY",
     "python api_commit.py \"Picker: API 작업 실패 표시\" chart/db/api || true"
-   ]
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)"
   },
   {
    "name": "chart-api-sayo-request",
@@ -201,22 +223,36 @@
    "lane": "live-chart",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "11 21 * * 1-5",
-    "41 22 * * 1-5",
-    "11 0 * * 2-6",
-    "41 2 * * 2-6"
+    "2,32 22,23 * * 1-5",
+    "2,32 0-5 * * 2-6",
+    "2 6 * * 2-6"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 20,
    "author": [
     "seoks-chart-bot",
     "seoks-chart-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "python chart/tools/live_loop.py"
+    "python chart/tools/live.py"
    ],
-   "timeout_min": 355,
-   "note": "장중 15분 고리(스스로 올림). 끝의 gh 켜기는 서버에선 실패해도 됨 — chart-daily가 after로 이음",
-   "need_1201": "아니오(장중)"
+   "timeout_min": 8,
+   "note": "1GB 모드: 6시간 고리(live_loop.py) 대신 장중 30분마다 한 번씩(live.py, 15분→30분 — 서버 잠금을 오래 잡지 않게). 장 밖이면 건너뜀. 마감 뒤 판정은 chart-daily 06:35",
+   "need_1201": "아니오(장중)",
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue",
+    "watch"
+   ],
+   "commit": {
+    "paths": [
+     "chart/data/live.json"
+    ],
+    "message": "차트: 지금 가격 {utc}"
+   },
+   "where": "server",
+   "where_why": "가벼움(장중 한 번 몇 초)"
   },
   {
    "name": "core-decisions",
@@ -252,7 +288,9 @@
     "always": true
    },
    "note": "검사 문제는 깃허브 이슈 대신 회신함에 한 장(첫 실패부터)",
-   "need_1201": "미뤄도 됨"
+   "need_1201": "미뤄도 됨",
+   "where": "server",
+   "where_why": "가벼움"
   },
   {
    "name": "core-fresh",
@@ -298,7 +336,9 @@
    },
    "note": "늦은 작업 다시 돌리기는 gh 대신 서버 줄 세우기(fresh-retry). 깃허브 이슈 알림은 뺌",
    "need_1201": "있으면 좋음",
-   "tested": "4초"
+   "tested": "4초",
+   "where": "server",
+   "where_why": "깃허브 토큰·가벼움"
   },
   {
    "name": "core-orders",
@@ -323,7 +363,9 @@
     ],
     "message": "주문서: 새 주문 대기 색인(서버)"
    },
-   "need_1201": "있으면 좋음(실행기 안전망이 pending을 봄)"
+   "need_1201": "있으면 좋음(실행기 안전망이 pending을 봄)",
+   "where": "server",
+   "where_why": "가벼움"
   },
   {
    "name": "stock-add-ticker",
@@ -374,7 +416,10 @@
     "message": "stock: 시세 갱신 {utc}"
    },
    "need_1201": "꼭",
-   "tested": "약 1분(885종목)"
+   "tested": "약 1분(885종목)",
+   "mem_measured": "us 실적 38MB(시세는 클라우드에서 네이버가 막혀 못 잼, 자료 38MB)",
+   "where": "server",
+   "where_why": "네이버(국내 IP)"
   },
   {
    "name": "stock-fund",
@@ -382,9 +427,10 @@
    "lane": "slow",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "20 19 * * *"
+    "20 21 * * 0",
+    "50 23 * * 0",
+    "20 2 * * 1"
    ],
-   "daily": true,
    "env": [
     "DART_API_KEY"
    ],
@@ -393,13 +439,17 @@
     "seoks-stock-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "python stock/tools/fetch_fund.py --kr-only --max-calls 15000 --max-minutes 200",
+    "python stock/tools/fetch_fund.py --kr-only --max-calls 9000 --max-minutes 80",
     "mkdir -p \"$RUNNER_TMP/kr\"; cp stock/data/fund/KR_STOCK.json stock/data/fund/KR_raw.json stock/data/fund/dart_corp.json \"$RUNNER_TMP/kr/\" 2>/dev/null || true",
     "for i in 1 2 3 4 5; do git fetch -q origin main && git reset -q --hard FETCH_HEAD; cp \"$RUNNER_TMP\"/kr/* stock/data/fund/; python stock/tools/fetch_fund.py --kr-meta; git add stock/data/fund stock/data/meta.json; if git diff --cached --quiet; then echo \"변경 없음\"; exit 0; fi; git commit -q -m \"stock: 국내 실적 갱신 $(date -u +%Y-%m-%dT%H:%MZ)\"; if git push -q origin HEAD:main; then exit 0; fi; sleep $((i*10)); done; exit 1"
    ],
-   "timeout_min": 240,
-   "note": "올리기는 워크플로처럼 최신 위에 국내 실적 파일만 덮음(스스로 올림)",
-   "need_1201": "아니오"
+   "timeout_min": 100,
+   "note": "1GB 모드: 매일 19:20 → 주 1회 일요일 밤 세 토막(21:20·23:50·월 02:20, 한 토막 80분·호출 9000회 — 받은 종목은 건너뛰고 이어 받음). 게임 시간에는 시작 안 함",
+   "need_1201": "아니오",
+   "heavy": true,
+   "mem_measured": "국내 실적 파일 2.4MB — kr-meta RSS 19MB, us-only 38MB(키가 없어 본 수집은 못 잼, 액션 기록 1~18분)",
+   "where": "server",
+   "where_why": "OpenDART 키(서버 비밀값)"
   },
   {
    "name": "keys-work-auto",
@@ -431,7 +481,10 @@
     "message": "data: auto 예약(서버 작업)",
     "always": true
    },
-   "need_1201": "꼭(06:05 수집 → 06:30 풍향계)"
+   "need_1201": "꼭(06:05 수집 → 06:30 풍향계)",
+   "mem_measured": "액션 기록 20초~2분",
+   "where": "server",
+   "where_why": "Finviz 로그인·FRED·OneSignal 키, 네이버"
   },
   {
    "name": "keys-work-signal",
@@ -474,7 +527,9 @@
     "message": "data: 신호 작업(서버 작업)",
     "always": true
    },
-   "need_1201": "꼭(해설 작업이 05:56에 auto 신호를 보냄)"
+   "need_1201": "꼭(해설 작업이 05:56에 auto 신호를 보냄)",
+   "where": "server",
+   "where_why": "위와 같음"
   },
   {
    "name": "freeze",
@@ -523,7 +578,9 @@
     ]
    },
    "need_1201": "있으면 좋음",
-   "tested": "13초(Finviz 빼고)"
+   "tested": "13초(Finviz 빼고)",
+   "where": "server",
+   "where_why": "Finviz 키"
   },
   {
    "name": "top100-daily",
@@ -541,9 +598,6 @@
     "40 6 * * 2-6"
    ],
    "daily": true,
-   "after": [
-    "top100-quotes"
-   ],
    "author": [
     "top100-bot",
     "top100-bot@users.noreply.github.com"
@@ -560,7 +614,11 @@
     "message": "일봉 {utc_date}"
    },
    "need_1201": "꼭",
-   "tested": "35초(14:4x 실제 올림 ed20dff)"
+   "tested": "35초(14:4x 실제 올림 ed20dff)",
+   "mem_measured": "RSS 198MB·묶음 201MB(35초)",
+   "heavy": true,
+   "where": "server",
+   "cloud_candidate": "RSS 198MB, Yahoo만 — 클라우드에서 실제로 돌려 봄(35초)"
   },
   {
    "name": "top100-quotes",
@@ -575,22 +633,37 @@
     }
    ],
    "cron": [
-    "11 21 * * 1-5",
-    "41 22 * * 1-5",
-    "11 0 * * 2-6",
-    "41 2 * * 2-6"
+    "2,32 22,23 * * 1-5",
+    "2,32 0-5 * * 2-6",
+    "2 6 * * 2-6"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 20,
    "author": [
     "top100-bot",
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "cd scripts && DATA_DIR=../d python -u quotes_loop.py"
+    "cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=0 python -u update_quotes.py"
    ],
-   "timeout_min": 355,
-   "note": "장중 고리(스스로 data 갈래에 올림). 끝의 gh 켜기는 서버에선 실패 — top100-daily가 after로 이음",
-   "need_1201": "아니오(장중)"
+   "timeout_min": 8,
+   "note": "1GB 모드: 6시간 고리(quotes_loop.py) 대신 장중 30분마다 한 번씩(update_quotes.py, 15분→30분). 장 밖이면 건너뜀. 일봉은 top100-daily 06:40",
+   "need_1201": "아니오(장중)",
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue",
+    "watch"
+   ],
+   "commit": {
+    "checkout": "d",
+    "paths": [
+     "."
+    ],
+    "message": "시세 {utc}"
+   },
+   "where": "server",
+   "where_why": "가벼움(장중 한 번 몇 초)"
   },
   {
    "name": "top100-admin",
@@ -653,7 +726,10 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "꼭(Paper 재료, 04:40)"
+   "need_1201": "꼭(Paper 재료, 04:40)",
+   "mem_measured": "액션 기록 9~11분(키 없어 못 잼)",
+   "where": "server",
+   "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키"
   },
   {
    "name": "nd-research-gpt",
@@ -700,7 +776,10 @@
    "need_1201": "꼭(Paper 재료)",
    "finally": [
     "python codex_auth.py save"
-   ]
+   ],
+   "mem_measured": "액션 기록 5~8분",
+   "where": "server",
+   "where_why": "Codex 인증(텔레그램 키로 잠금)"
   },
   {
    "name": "nd-screen",
@@ -736,7 +815,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "토요일만"
+   "need_1201": "토요일만",
+   "where": "server",
+   "where_why": "Finviz 키"
   },
   {
    "name": "nd-close",
@@ -769,7 +850,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "꼭(편집국이 마감 직전 부름)"
+   "need_1201": "꼭(편집국이 마감 직전 부름)",
+   "where": "server",
+   "where_why": "Finviz 키(편집국이 부름)"
   },
   {
    "name": "nd-gemini-tasks",
@@ -805,7 +888,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "꼭(편집국이 부름)"
+   "need_1201": "꼭(편집국이 부름)",
+   "where": "server",
+   "where_why": "Gemini 키(편집국이 부름)"
   },
   {
    "name": "nd-research-gemini",
@@ -838,7 +923,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "부르면"
+   "need_1201": "부르면",
+   "where": "server",
+   "where_why": "Gemini 키"
   },
   {
    "name": "nd-seokscope-gemini",
@@ -882,7 +969,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "아니오(바이오스 금요일)"
+   "need_1201": "아니오(바이오스 금요일)",
+   "where": "server",
+   "where_why": "Gemini 키"
   },
   {
    "name": "nd-backfill",
@@ -912,7 +1001,16 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "아니오"
+   "need_1201": "아니오",
+   "heavy": true,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "where": "server",
+   "where_why": "텔레그램 키"
   },
   {
    "name": "nd-calibrate",
@@ -927,7 +1025,7 @@
     }
    ],
    "cmd": [
-    "days=$(awk '{print $2}' ../.github/triggers/calibrate 2>/dev/null); days=${days:-35}",
+    "days=$(awk '{print $2}' ../.github/triggers/calibrate 2>/dev/null || true); days=${days:-35}",
     "python calibrate_weights.py --report --days $days"
    ],
    "timeout_min": 20,
@@ -939,7 +1037,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "아니오(1일·15일 점검)"
+   "need_1201": "아니오(1일·15일 점검)",
+   "where": "server",
+   "where_why": "Yahoo만 — 가벼움으로 보임"
   },
   {
    "name": "nd-cover",
@@ -976,7 +1076,9 @@
    "cwd": "tools",
    "finally": [
     "python codex_auth.py save"
-   ]
+   ],
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-chart-art",
@@ -1013,7 +1115,9 @@
    "cwd": "tools",
    "finally": [
     "python codex_auth.py save"
-   ]
+   ],
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-seokscope-gpt",
@@ -1056,7 +1160,16 @@
    ],
    "finally": [
     "python codex_auth.py save"
-   ]
+   ],
+   "heavy": true,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-reddit",
@@ -1095,7 +1208,9 @@
    },
    "repo": "news-data",
    "cwd": "tools",
-   "need_1201": "아니오"
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-codex-test",
@@ -1136,7 +1251,9 @@
    "need_1201": "아니오",
    "finally": [
     "cd \"$GITHUB_WORKSPACE/tools\" && python codex_auth.py save"
-   ]
+   ],
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-codex-login",
@@ -1178,7 +1295,9 @@
    "repo": "news-data",
    "cwd": "tools",
    "note": "기기 코드를 codex_login.txt로 올려 선생님께 전함(워크플로와 같음)",
-   "need_1201": "아니오"
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Codex 인증"
   },
   {
    "name": "nd-telegram-login",
@@ -1388,7 +1507,10 @@
    "timeout_min": 20,
    "fail_reply_after": 1,
    "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽)",
-   "need_1201": "꼭(화면)"
+   "need_1201": "꼭(화면)",
+   "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
+   "where": "server",
+   "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬"
   },
   {
    "name": "runner-log",
@@ -1410,7 +1532,54 @@
     "message": "서버 실행기 기록 {kst_date}"
    },
    "note": "하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
-   "need_1201": "-"
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "서버 기록"
   }
- ]
+ ],
+ "server": {
+  "about": "1GB 모드(주문 O-hq-9, 2026-11-28 선생님 결정 '1GB 그대로, 대안으로'). 서버 전체에서 한 번에 작업 하나. 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
+  "game_hours": [
+   "13:00",
+   "21:00"
+  ],
+  "mem": {
+   "night": {
+    "high": "650M",
+    "max": "750M"
+   },
+   "game": {
+    "high": "300M",
+    "max": "350M"
+   }
+  },
+  "morning": {
+   "from": "06:00",
+   "to": "08:45",
+   "order": [
+    "keys-work-signal",
+    "keys-work-auto",
+    "chart-daily",
+    "chart-sayo-flags",
+    "nd-close",
+    "nd-gemini-tasks",
+    "nd-collect",
+    "nd-research-gpt",
+    "nd-screen",
+    "nd-research-gemini",
+    "bridge-model",
+    "deploy-site"
+   ],
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 → Picker → Paper 수집 → Bridge → 배포(선생님 16:2x). 목록에 없는 작업은 그 뒤"
+  },
+  "oom_retry": 1,
+  "repos": {
+   "news-data": {
+    "sparse_exclude": [
+     "/data/drafts/"
+    ],
+    "about": "편집 초안(서버 작업은 안 씀)은 안 받음"
+   }
+  }
+ }
 }
