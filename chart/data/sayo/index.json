@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "TMO",
+   "n": "Thermo Fisher Scientific",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "좋은 회사지만 683달러는 아직 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
+   "price": 683.04,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AMAT",
+   "n": "Applied Materials",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "회사는 좋지만 반등을 쫓을 자리는 아니에요. 280·250달러에서 나눠 사요",
+   "price": 322.04,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "HSBC",
+   "n": "HSBC Holdings plc.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "아직 기다려요. 반등이 저항 코앞이라 79.9·75.6달러까지 내려오면 조금씩만 사요",
+   "price": 83.37,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AAPL",
+   "n": "Apple Inc.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "기다려요 — 358.54달러는 고점 바로 아래예요, 342·336.45·330달러에 28%만 나눠 사요",
+   "price": 358.54,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "ASML",
+   "n": "ASML Holding N.V.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "아직 살 때가 아니에요. 반등은 거래가 얇았고, 1,135달러에서 조금만 사요",
+   "price": 1325.82,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "WFC",
    "n": "Wells Fargo",
    "date": "2026-11-28",
@@ -375,17 +430,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "TMO",
-   "n": "Thermo Fisher Scientific",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "좋은 회사지만 지금 685달러는 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
-   "price": 685.52,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "AMGN",
    "n": "Amgen",
    "date": "2026-11-27",
@@ -507,28 +551,6 @@
    "valid_until": "2026-12-02"
   },
   {
-   "t": "AMAT",
-   "n": "Applied Materials",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "회사는 좋지만 지금 자리는 아니에요. 280·250달러에서 나눠 사요",
-   "price": 311.18,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "HSBC",
-   "n": "HSBC Holdings plc.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "싸고 돈 잘 버는 은행이지만 하락 추세예요. 79.9·75.6달러에서 조금씩만 사요",
-   "price": 81.81,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "UNH",
    "n": "UnitedHealth Group",
    "date": "2026-11-26",
@@ -624,17 +646,6 @@
    "confidence": 62,
    "headline": "좋은 회사지만 고점 바로 아래라 비싸요. 95.4·92.5달러에서 나눠 사요",
    "price": 97.59,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "ASML",
-   "n": "ASML Holding N.V.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "회사는 사상 최고지만 아직 떨어지는 중이에요. 1,135달러에서 조금만 사요",
-   "price": 1303.08,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -758,18 +769,7 @@
    "price": 300.86,
    "team": "넷",
    "valid_until": "2026-12-08"
-  },
-  {
-   "t": "AAPL",
-   "n": "Apple Inc.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 65,
-   "headline": "기다려요 — 355달러는 고점 바로 아래예요, 342·336·330달러에 28%만 나눠 사요",
-   "price": 355.58,
-   "team": "하나",
-   "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 09:35 KST"
+ "updated": "2026-11-29 08:45 KST"
 }
