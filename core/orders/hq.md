@@ -85,3 +85,8 @@
 - 깨우기: '즉시' 편지면 그 앱 예약을 API 트리거로 부름(`POST https://api.anthropic.com/v1/claude_code/routines/{id}/fire`, Bearer 앱별 토큰 `SIG_TOKEN_<앱>`, 본문 `text`에 편지 경로). 서버 장부 `state/signal_fired.jsonl`로 중복 막기, 같은 앱 10분 1회·하루 상한, 실패 2회 재시도 뒤 hq/inbox에 실패 편지, 화~토 04:20~08:45 발행 예약은 미룸.
 - 할 일: core/signal/README.md, core/runner/signal_watch.py + jobs.json 작업, core/signal/routes.json. 한 번 시험(hq 짝, 토큰 없으면 --dry). 앱 예약 지시문 맨 앞 단락은 회신에만(예약 수정은 지휘 본부 몫).
 - 실행: A 실행기
+
+## O-hq-17 신호줄 실제 연결·시험 — 받는 곳 = 「Seoks 신호 수신기」 하나 (11/29 08:38 선생님 "너가 할것 다하고", 08:56 신호줄 토큰 입력 완료)  [상태: 진행(2026-11-29 09:00 — A 실행기)]
+- 사정: 채팅에서 만든 예약은 API 트리거를 붙일 수 없어, 선생님이 claude.ai/code/routines 에서 API 트리거만 있는 새 루틴 「Seoks 신호 수신기」(trig_01BMFPhUT8AhYNuoinpm4L2Q, 저장소 허브·seoks·news-data·seoks-ledger)를 만듦. 서버 비밀값 `SIG_TOKEN_hq`에 그 토큰(08:57 지휘 본부 확인).
+- 할 일: routes.json 모든 앱의 '즉시' 깨우기 대상을 이 루틴 하나로(token_secret SIG_TOKEN_hq), 앱별 예약은 '받는 곳' 기록으로 남김 · signal_watch.py 실제 호출(장부·10분 1회·하루 상한·04:20~08:45 미룸 유지) · README 반영 · hq 시험 편지 1장 → 15분 안 회신 확인 · 회신 + 알림.
+- 실행: A 실행기
