@@ -370,9 +370,12 @@ def remote_head(repo, branch='main'):
 
 def tree_sig(d, paths, exclude=()):
     """작업 폴더의 HEAD에서 paths(글롭)에 맞는 파일들의 blob 해시를 묶은 지문."""
-    r = git(['ls-tree', '-r', 'HEAD'], cwd=d)
+    # -z: 한글 등 ASCII 밖 파일 이름이 따옴표·8진수로 바뀌지 않게(그러면 글롭에 안 맞아 감시가 못 봄 — O-hq-16에서 찾음)
+    r = git(['ls-tree', '-r', '-z', 'HEAD'], cwd=d)
     h = hashlib.sha1()
-    for line in r.stdout.splitlines():
+    for line in r.stdout.split('\0'):
+        if '\t' not in line:
+            continue
         meta, path = line.split('\t', 1)
         if any(path == p or fnmatch.fnmatch(path, p) for p in paths) and not any(fnmatch.fnmatch(path, x) for x in exclude):
             h.update((path + meta.split()[2]).encode())
