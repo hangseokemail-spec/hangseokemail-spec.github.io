@@ -281,6 +281,7 @@
   /* ───────── 사요? 마요? (종목 화면 탭 + 모아 보기 #sayo) ───────── */
   const TK = { tab: 'chart', dirty: false };
   let SY = null;   // 지금 종목의 사요? 마요? 기록(data/sayo/{티커}.json)
+  let SYP = null;  // 정시 반영을 기다리는 재판정(data/sayo/pending/{티커}.json — 선생님 결정 11/28: 재판정은 기록·채점 후 다음 정시 관문에 반영)
   const SV = (v) => ({ 사요: 'sv-buy', 기다려요: 'sv-wait', 마요: 'sv-no' }[v] || '');
   /* 판정 의뢰: 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 연다 → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
   const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
@@ -317,7 +318,7 @@
   let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
   const REQ_MSG = {
     '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
-    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 보통은 갱신 담당 한 명이 빠르게 보고, 실적·큰 사건이 있거나 판정이 뒤집히면 네 명이 다시 봐요.',
+    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·판정 단계 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
     full: '지난 판정과 상관없이 담당 셋과 자산관리사가 처음부터 다시 판단해요(10분 안팎).',
   };
   function sendReq(btn) {
@@ -330,10 +331,11 @@
   }
   let SYF = null;   // 재평가 표시(data/sayo/flags.json — 매일 아침 코드가 씀)
   async function loadSayo(tk) {   // 목록(data/sayo/index.json)에 있는 종목만 기록 파일을 읽는다(없는 파일 요청 안 함). 캐시 없이 읽어 늘 최신 판정
-    SY = null;
+    SY = null; SYP = null;
     try {
-      const ix = await getJSON('data/sayo/index.json');
+      const [ix, pix] = await Promise.all([getJSON('data/sayo/index.json'), getJSON('data/sayo/pending/index.json').catch(() => null)]);
       if ((ix.list || []).some((x) => x.t === tk)) [SY, SYF] = await Promise.all([getJSON(`data/sayo/${encodeURIComponent(tk)}.json`), getJSON('data/sayo/flags.json').catch(() => null)]);
+      if (pix && (pix.list || []).some((x) => x.t === tk)) SYP = await getJSON(`data/sayo/pending/${encodeURIComponent(tk)}.json`).catch(() => null);
     } catch (e) { SY = null; }
   }
   /* 지금 가격으로 본 판정(AI 없이): 판정 때 코드가 만든 가격대별 판정표(table) + 판정 뒤 종가 조건(rules)
@@ -400,8 +402,8 @@
     const alerts = [];
     if (N.stopClose) alerts.push(`<div class="sy-alert hot"><b>종가가 손절선 ${usd(N.S)} 아래예요</b>(${esc(N.lastC[0])} ${usd(N.lastC[1])}) — 계획대로라면 가진 것을 정리할 자리예요.</div>`);
     else if (N.stopLive) alerts.push(`<div class="sy-alert hot"><b>지금 가격이 손절선 ${usd(N.S)} 아래예요</b> — 손절은 종가 기준이라 장 마감 가격으로 확인해요.</div>`);
-    if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '큰 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 다시 봐요'}<ul>${li(N.flag.reasons)}</ul>
-        <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 바로 받으려면 아래 '바로 다시 판정'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 API 키) 또는 \'다시 물어보기\''}.</span></div>`);
+    if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '등급을 바꿀 만한 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 보고 검토자가 한 번 더 봐요'}<ul>${li(N.flag.reasons)}</ul>
+        <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 급하면 아래 '긴급 재판정 요청'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 API 키) 또는 \'다시 물어보기\''}.</span></div>`);
     else if (N.expired) alerts.push(`<div class="sy-alert">판정표 기간(${esc(H.valid_until)}까지)이 지났어요 — 내일 아침 자동 갱신 차례를 기다려요.</div>`);
     const info = (N.flag && N.flag.info) || [];
     const zones = (H.table || []).slice().reverse().map((z) => `<tr class="${N.zone === z ? 'on' : ''}"><td class="rg">${z.from != null ? usd(z.from) : ''} ~ ${z.to != null ? usd(z.to) : ''}</td><td><span class="sy-v sm ${SV(z.verdict)}">${esc(z.verdict)}</span></td><td>${esc(z.do)}${z.size ? `<div class="sh">${esc(z.size)}</div>` : ''}</td></tr>`).join('');
@@ -415,11 +417,17 @@
       </div>` : '';
     const EXP = d.sepa && d.sepa.market_exposure != null ? d.sepa.market_exposure : null;
     const calc = C ? `<p class="sy-calc">계획대로 다 사면 평균 단가 <b>${usd(C['평균 단가'])}</b>(준비한 돈의 ${num(C['매수 비중 합%'], 0)}%${EXP != null ? ` · 시장 노출 제안 ${num(EXP, 0)}%` : ''}${C['남긴 돈%'] > 0 ? ` · 남긴 돈 ${num(C['남긴 돈%'], 0)}%` : ''}) · 손절까지 ${sgn(C['손절까지%'])} · 준비한 돈 기준 최대 손실 ${sgn(C['준비한 돈 기준 최대 손실%'])}${(C['줄이기'] || []).length ? ` · 첫 줄이기까지 ${sgn(C['줄이기'][0]['평균 단가 대비%'])}` : ''}${C['손익비(첫 줄이기)'] != null ? `(손익비 ${num(C['손익비(첫 줄이기)'])})` : ''}${N.S != null && (C['줄이기'] || []).length && now > N.S ? `<br>지금 가격에서 산다면: 손절까지 ${sgn((N.S / now - 1) * 100)} · 첫 줄이기까지 ${sgn((C['줄이기'][0]['가격'] / now - 1) * 100)}(손익비 ${num((C['줄이기'][0]['가격'] - now) / (now - N.S))})` : ''}</p>` : '';
-    const just = JUST && JUST.tk === tk ? `<div class="card sy-just">방금 새 판정이 올라왔어요 — <b>${esc(H.verdict)}</b>(${/^하나/.test(H.team || '') ? '갱신 담당 한 명' : '네 명'}) · ${esc(H.headline || '')}</div>` : '';
+    const PR = SYP && SYP.rec && (SYP.rec.made || '') > (H.made || '') ? SYP.rec : null;
+    const tName = (t, e) => (/^하나/.test(t || '') ? `갱신 담당 한 명${t === '하나+검토' ? ' + 검토' : ''}` : e ? '네 명(큰 변화로 올림)' : '네 명');
+    const just = JUST && JUST.tk === tk ? (PR ? `<div class="card sy-just">다시 판정했어요 — <b>${esc(PR.verdict)}</b>(${tName(PR.team, PR.escalated_from)}) · 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요.${PR.urgent && PR.urgent.result === '거절' ? ` 긴급 심사는 거절됐어요: ${esc(PR.urgent.why || '')}` : ''}</div>`
+      : `<div class="card sy-just">방금 새 판정이 올라왔어요 — <b>${esc(H.verdict)}</b>(${tName(H.team, H.escalated_from)})${H.urgent ? ' · 긴급 심사 통과로 바로 반영' : ''} · ${esc(H.headline || '')}</div>`) : '';
     JUST = null;
-    pane.innerHTML = `${just}${live}<div class="card sy-top ${SV(H.verdict)}">
+    const pend = PR ? `<div class="card sy-pend"><div class="sy-pend-h"><b>기다리는 재판정</b> <span class="sy-v sm ${SV(PR.verdict)}">${esc(PR.verdict)}</span>${confMeter(PR.confidence)}</div>
+        <p class="sy-one">${esc(PR.headline || '')}</p>
+        <p class="hint">${esc(PR.made || '')} 다시 판정(${tName(PR.team, PR.escalated_from)}) · 그때 가격 ${usd(PR.price)}. 재판정은 기록·채점부터 하고, 아래 지금 판정은 <b>다음 정시(화~토 06:35)</b>에 이것으로 바뀌어요${PR.urgent && PR.urgent.result === '거절' ? ` · 긴급 심사 거절: ${esc(PR.urgent.why || '')}` : ''}.</p></div>` : '';
+    pane.innerHTML = `${just}${pend}${live}<div class="card sy-top ${SV(H.verdict)}">
         <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
-          <span class="sy-meta">${esc(H.date)} 판정(${teamTxt}) · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
+          <span class="sy-meta">${esc(H.date)} 판정(${teamTxt})${H.urgent && H.urgent.result === '즉시 가동' ? ' · 긴급 재판정' : ''} · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
         <p class="sy-headline">${esc(H.headline || '')}</p>
         <p class="sy-sum">${esc(H.summary || '')}</p>
         ${H.changes ? `<p class="sy-chg"><b>지난 판정 대비</b> · ${esc(H.changes)}</p>` : ''}
@@ -1178,9 +1186,9 @@
   /* api.js(설정 창·바로 다시 판정·질문하기)에 넘기는 화면 함수 */
   window.PICKER = {
     state: () => ({ cur, sy: SY, live: cur ? liveOf(cur.ticker, cur.asof) : null, flag: cur && SYF && SYF.list ? SYF.list[cur.ticker] || null : null, market: IX && IX.market }),
-    setSayo(tk, sy, flags, R) {   // GitHub에서 바로 읽은 새 판정(Pages 반영 1~10분을 기다리지 않음)
+    setSayo(tk, sy, flags, R, pend) {   // GitHub에서 바로 읽은 새 판정(Pages 반영 1~10분을 기다리지 않음) · pend = 정시 반영 대기
       if (!cur || cur.ticker !== tk) return;
-      SY = sy; if (flags) SYF = flags; JUST = { tk, note: R && R.note };
+      SY = sy; SYP = pend || null; if (flags) SYF = flags; JUST = { tk, note: R && R.note };
       renderTop(cur); renderSayo(cur); if (window.PickerAPI) window.PickerAPI.askRender();
     },
     rerender() { if (cur && TK.tab === 'sayo') renderSayo(cur); if (cur && window.PickerAPI) window.PickerAPI.askRender(); },

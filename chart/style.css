@@ -652,3 +652,14 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 .ask-f button:disabled{opacity:.5;cursor:wait}
 .sy-req-btn:disabled{background:#e9ecef;color:#868e96;box-shadow:none;cursor:default;filter:none}
 .api-why{font-size:13.5px;background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin:10px 0 0;text-align:left}
+
+/* 기다리는 재판정·긴급 재판정(2026-11-28 선생님 결정: 재판정은 다음 정시 관문에 반영, 긴급은 심사 뒤 즉시) */
+.sy-pend{background:var(--warn-soft);border:1px dashed #f0b35a}
+.sy-pend-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px}
+.sy-pend .hint{margin:6px 0 0}
+.api-urg{margin:14px auto 0;max-width:560px;text-align:left;font-size:14px}
+.api-urg summary{cursor:pointer;color:#c92a2a;font-weight:700;text-align:center}
+.api-urg-b{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.api-urg-b .urg-why{flex:1;min-width:200px;font:inherit;font-size:14px;padding:9px 12px;border:1px solid #dee2e6;border-radius:10px}
+.api-urg-b .urg-why.need{border-color:#e03131;background:#fff5f5}
+.api-urg-b .sy-req-btn.sub{margin:0}
