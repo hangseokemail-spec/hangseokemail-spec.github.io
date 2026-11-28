@@ -26,12 +26,10 @@
   "done_hash": "fb8305ae2465"
  },
  "paper": {
-  "hash": "ee71a7506af5",
-  "updated": "2026-11-29 07:15 KST",
-  "open": [
-   "O-paper-6"
-  ],
-  "pending": true,
+  "hash": "6abedda0af4f",
+  "updated": "2026-11-29 07:29 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "987cf09fcd15"
  },
  "picker": {
@@ -42,12 +40,10 @@
   "done_hash": "218894d9f9fd"
  },
  "seoks": {
-  "hash": "2f3ba6d8747e",
-  "updated": "2026-11-29 07:15 KST",
-  "open": [
-   "O-seoks-3"
-  ],
-  "pending": true,
+  "hash": "a4a2a2a6a6ba",
+  "updated": "2026-11-29 07:29 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "a75d02fa3ef4"
  },
  "stock": {
