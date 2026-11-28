@@ -307,7 +307,7 @@
       ${again ? `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">다시 판정</button><button type="button" class="sy-req-btn sub" data-sayo-go="panel4" data-tk="${esc(tk)}">꼼꼼히(네 명)</button>`
         : `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 판정하기</button>`}
       ${again && need && need.why.length ? `<p class="api-why"><b>다시 볼 이유</b> · ${need.why.map(esc).join(' · ')}</p>` : ''}
-      <p class="hint">${again ? `갱신 담당 한 명이 바뀐 것만 보고 검토자가 한 번 더 봐요(약 ${money(e.one + e.rev)}, 3~6분). 실적·인수 같은 큰 사건, 가격 계획 이탈, 판정 단계 변화가 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분). 판정·기록·채점은 지금 하고, <b>화면 판정은 다음 정시(화~토 06:35)에 바뀌어요</b> — 그 전엔 위에 '기다리는 재판정'으로 보여요.` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분). 결과는 이 탭에 바로 떠요.`}</p>${again ? urgBox(tk) : ''}</div>`;
+      <p class="hint">${again ? `갱신 담당 한 명이 바뀐 것만 보고 검토자가 한 번 더 봐요(약 ${money(e.one + e.rev)}, 3~6분). 실적·인수 같은 큰 사건, 가격 계획 이탈, 사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분). 판정·기록·채점은 지금 하고, <b>화면 판정은 다음 정시(화~토 06:35)에 바뀌어요</b> — 그 전엔 위에 '기다리는 재판정'으로 보여요.` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분). 결과는 이 탭에 바로 떠요.`}</p>${again ? urgBox(tk) : ''}</div>`;
   }
   function progressHtml(R) {
     const el = Math.max(0, Math.round((Date.now() - R.started) / 1000)), mm = Math.floor(el / 60), ss = el % 60;

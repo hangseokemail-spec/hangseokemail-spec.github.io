@@ -283,18 +283,18 @@
   let SY = null;   // 지금 종목의 사요? 마요? 기록(data/sayo/{티커}.json)
   let SYP = null;  // 정시 반영을 기다리는 재판정(data/sayo/pending/{티커}.json — 선생님 결정 11/28: 재판정은 기록·채점 후 다음 정시 관문에 반영)
   const SV = (v) => ({ 사요: 'sv-buy', 기다려요: 'sv-wait', 마요: 'sv-no' }[v] || '');
-  /* 판정 의뢰: 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 연다 → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
-  const PROJECT_URL = 'https://claude.ai/project/01a20d41-1b37-71dc-b8d0-053b12ea646a';
+  /* 판정 의뢰: 의뢰 문구를 복사하고 Claude 프로젝트 목록을 연다(「Seoks 검증실」을 골라) → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
+  const PROJECT_URL = 'https://claude.ai/projects';   // 11/28 지휘 본부: 소관이 계정 A 「Seoks 검증실」로 옮겨 프로젝트 목록 주소로
   /* 의뢰 문구: '' = 처음 · 'again' = 지난 판정 갱신(바뀐 것만, 보통 갱신 담당 1명 — 큰 일이면 네 명) · 'full' = 꼼꼼히(네 명이 처음부터) */
   const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Picker '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
   const reqBoxChat = (tk, again) => `<div class="sy-req">
       <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-mode="${again ? 'again' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>${again ? `<button type="button" class="sy-req-btn sub" data-req="${esc(tk)}" data-mode="full">꼼꼼히(네 명이 처음부터)</button>` : ''}
-      <p class="hint">누르면 의뢰 문구를 복사하고 Claude의 「기술적 분석 앱」 프로젝트를 열어요. 새 채팅에 붙여 넣어 보내 주세요.</p>
+      <p class="hint">누르면 의뢰 문구를 복사하고 Claude 프로젝트 목록을 열어요. 「Seoks 검증실」을 골라 새 채팅에 붙여 넣어 보내 주세요.</p>
       <div class="sy-req-done" hidden>
-        <p><b>의뢰 문구를 복사했어요.</b> 열린 Claude 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. <span class="sy-req-msg"></span> 답은 채팅으로 드리고 이 탭에도 올려요.</p>
+        <p><b>의뢰 문구를 복사했어요.</b> 「Seoks 검증실」 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. <span class="sy-req-msg"></span> 답은 채팅으로 드리고 이 탭에도 올려요.</p>
         <textarea readonly rows="3"></textarea>
         <a class="sy-req-open" href="${PROJECT_URL}" target="_blank" rel="noopener">Claude 프로젝트 열기 ↗</a>
-        <p class="hint">프로젝트가 열리지 않으면 Claude에서 「기술적 분석 앱」 프로젝트를 직접 여세요.</p>
+        <p class="hint">목록이 열리지 않으면 Claude에서 「Seoks 검증실」 프로젝트를 직접 여세요.</p>
       </div></div>`;
   /* API 키가 있으면 '바로 (다시) 판정'(api.js)을 앞에 두고 채팅 의뢰는 접어 둔다(선생님 지시 2026-11-27) */
   /* 다시 판정할 이유(선생님 지시 2026-11-27 "이미 한번 물어봐서 정보가 갱신되면 다시 판정하기 버튼이 불활성화 되게 해줘. 다시 판정할 필요가 있을 때 활성화"):
@@ -318,7 +318,7 @@
   let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
   const REQ_MSG = {
     '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
-    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·판정 단계 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
+    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
     full: '지난 판정과 상관없이 담당 셋과 자산관리사가 처음부터 다시 판단해요(10분 안팎).',
   };
   function sendReq(btn) {

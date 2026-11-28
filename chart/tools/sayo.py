@@ -481,9 +481,11 @@ def side_of(v):
     return "사는 쪽" if "매수" in v else ("파는 쪽" if "매도" in v else ("가운데" if v else None))
 
 
-def plan_events(H, T):
+def plan_events(H, T, soft=None):
     """등급을 올리거나 내릴 조건 중 가격 계획 이탈·판정 단계 변화(선생님 결정 11/28) — prep과 flags가 같이 쓴다.
-    H: 지난 판정 기록, T: data/t/<티커>.json"""
+    H: 지난 판정 기록, T: data/t/<티커>.json
+    판정 단계 변화는 사는 쪽(매수·분할매수) ↔ 파는 쪽(매도·분할매도)을 오갈 때만 네 명(지휘 본부 결정 11/28).
+    관망 경계를 넘는 이동(사는 쪽·파는 쪽 ↔ 가운데)은 한 명 + 검토 — soft 목록에 담는다."""
     out = []
     snap = H.get("snap") or {}
     cl = closes_after(T, (H.get("basis") or {}).get("chart"))
@@ -496,13 +498,17 @@ def plan_events(H, T):
         out.append(f"가격 계획 이탈 — 판정표 위쪽 범위({hi}) 밖으로 올라감({last[1]})")
     a, b = side_of(snap.get("화면 판정")), side_of((T.get("view") or {}).get("verdict"))
     if a and b and a != b:
-        out.append(f"판정 단계 변화 — Picker 판정 {snap.get('화면 판정')}({a}) → {(T.get('view') or {}).get('verdict')}({b})")
+        msg = f"판정 단계 변화 — Picker 판정 {snap.get('화면 판정')}({a}) → {(T.get('view') or {}).get('verdict')}({b})"
+        if "가운데" in (a, b):
+            if soft is not None: soft.append(msg + " · 관망 경계라 한 명 + 검토")
+        else:
+            out.append(msg)
     return out
 
 
 def decide_team(hist, pk_full, full=False, panel4=False):
     """선생님 결정 2026-11-28: 처음 판정은 네 명, 갱신은 한 명 + 검토. 넷은 등급을 올리거나 내릴 조건
-    (실적·인수 같은 큰 사건·새 분기 보고서, 가격 계획 이탈, 판정 단계 변화)일 때만. 선생님이 '꼼꼼히'·'처음부터'를 고르면 넷."""
+    (실적·인수 같은 큰 사건·새 분기 보고서, 가격 계획 이탈, 사는 쪽↔파는 쪽 판정 단계 변화)일 때만. 선생님이 '꼼꼼히'·'처음부터'를 고르면 넷."""
     if not hist or full:
         return "넷", ["처음 판정" if not hist else "선생님 요청 — 처음부터 다시(--full)"]
     if panel4:
@@ -510,12 +516,13 @@ def decide_team(hist, pk_full, full=False, panel4=False):
     prev, base = hist[0], base_record(hist)
     tk = pk_full.get("ticker")
     T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
-    r = big_events(prev, pk_full) + plan_events(prev, T)
+    soft = []
+    r = big_events(prev, pk_full) + plan_events(prev, T, soft)
     if not base:
         r.append("기초(네 명) 판정이 없음 — 갱신 묶음의 출발점이 없어 네 명")
     if r:
         return "넷", r
-    note = []
+    note = list(soft)
     if (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
         note.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음({base.get('date')}) — 등급 조건이 아니라 한 명 + 검토로 다시 봄")
     pol = policy().get("update_team")
@@ -1018,7 +1025,7 @@ def flags():
         cl = closes_after(T, (H.get("basis") or {}).get("chart"))
         last = cl[-1] if cl else None
         R4, R1, info = [], [], []
-        R4 += plan_events(H, T)    # 가격 계획 이탈(손절선·판정표 위쪽 밖)·판정 단계 변화 = 네 명(11/28 결정)
+        R4 += plan_events(H, T, R1)    # 가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화 = 네 명, 관망 경계 이동 = 하나(11/28 결정)
         for r in H.get("rules") or []:
             if num(r.get("price")) and rule_fired(r, cl):
                 (R1 if r.get("recheck") else info).append(f"조건 맞음: 종가 {r['price']} {'위' if r['type'] == 'close_above' else '아래'} {r.get('days')}일 → {r.get('verdict')} · {r.get('do')}")
@@ -1076,7 +1083,7 @@ def flags():
                    "close": last[1] if last else T.get("price"), "close_date": last[0] if last else T.get("asof"),
                    "since": (prevf.get("since") if prevf.get("level") and prevf.get("made") == H.get("made") else today_kst().isoformat()) if level else None,
                    "priority": (3 if R4 else 0) + (2 if any("손절" in x for x in R1) else 0) + (1 if any("기사" in x or "보고서" in x for x in R1) else 0)}
-    res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
+    res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
            "list": out}
     jdump(res, fp)
     n4 = sum(1 for v in out.values() if v["level"] == "넷"); n1 = sum(1 for v in out.values() if v["level"] == "하나")
