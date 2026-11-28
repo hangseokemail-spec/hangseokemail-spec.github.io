@@ -1,12 +1,10 @@
 {
  "b-account": {
-  "hash": "c3fb51ffcac4",
-  "updated": "2026-11-28 08:29 KST",
-  "open": [
-   "O-b-1",
-   "O-b-2"
-  ],
-  "pending": true
+  "hash": "814c60128099",
+  "updated": "2026-11-29 06:52 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "814c60128099"
  },
  "etf": {
   "hash": "67c5a64d3e19",
@@ -21,11 +19,11 @@
   "pending": false
  },
  "hq": {
-  "hash": "e01f0846382e",
-  "updated": "2026-11-28 16:50 KST",
+  "hash": "9d5c0dd85f83",
+  "updated": "2026-11-29 06:52 KST",
   "open": [],
   "pending": false,
-  "done_hash": "e01f0846382e"
+  "done_hash": "9d5c0dd85f83"
  },
  "paper": {
   "hash": "af3628c90b2d",

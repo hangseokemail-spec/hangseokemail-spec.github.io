@@ -207,6 +207,40 @@ table.list td.r,table.list th.r{text-align:right}
 .eyes li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:15.5px}
 .eyes li>b{font-size:14px;color:var(--mute);font-weight:700}
 .eyes .s{font-weight:800}
+/* 날짜별 포트 변화 표(O-desk-2, 자료 desk/data/port_table.json) */
+.pt{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:6px 16px 10px;margin-top:12px;border-top:6px solid var(--alpha)}
+.pt.k{border-top-color:var(--keel)}
+.pt-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.pt-ctl .rng button{margin:0 4px 0 0}
+.pt-h,.pt-row>summary{display:grid;grid-template-columns:96px minmax(0,1fr) 64px 124px 124px;gap:10px;align-items:start}
+.pt-h{font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 0 6px;border-bottom:1px solid var(--ink)}
+.pt-h span:nth-child(n+3),.pt-row .pt-n{text-align:right}
+.pt-row{border-bottom:1px solid var(--rule)}
+.pt-row>summary{list-style:none;cursor:pointer;padding:10px 0;font-size:14.5px}
+.pt-row>summary::-webkit-details-marker{display:none}
+.pt-row>summary:hover{background:var(--panel)}
+.pt-d b{display:block;font-weight:800;white-space:nowrap}
+.pt-d small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
+.pt-d i{font-style:normal;display:inline-block;color:var(--brass);margin-right:4px;transition:transform .15s}
+.pt-row[open] .pt-d i{transform:rotate(90deg)}
+.pt-x{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pt-x>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;line-height:1.45}
+.pt-x b{font-weight:800}
+.pt-x .w{font-weight:700}
+.pt-x .pv{font-size:12.5px;color:var(--mute)}
+.pt-x .tg{font-size:12.5px;font-weight:700;white-space:nowrap}
+.pt-x .none{color:var(--mute);font-size:13.5px}
+.pt-n b{display:block;font-weight:800;white-space:nowrap}
+.pt-n small{display:block;font-size:12px;color:var(--mute)}
+.pt-n small span{font-weight:700}
+.pt-full{padding:4px 0 14px 0;font-size:14px}
+.pt-full table{width:100%;border-collapse:collapse}
+.pt-full td{padding:6px 4px;border-bottom:1px solid var(--hair);vertical-align:top}
+.pt-full td.r{text-align:right;white-space:nowrap}
+.pt-full .nm{font-size:12.5px;color:var(--mute);margin-left:6px}
+.pt-full p{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.pt-more{margin:10px 0 0;border:1px solid var(--rule);background:none;border-radius:999px;padding:5px 14px;font-size:13.5px;cursor:pointer}
+.pt .approx{color:var(--r2);font-weight:700}
 
 @media (max-width:860px){ .ports,.why2{grid-template-columns:1fr} }
 @media (max-width:700px){
@@ -233,6 +267,14 @@ table.list td.r,table.list th.r{text-align:right}
   .changes dl{grid-template-columns:1fr;gap:0}
   .changes dt{padding-top:6px}
   .eyes li{grid-template-columns:1fr;gap:2px}
+  .pt{padding:4px 12px 8px}
+  .pt-h{display:none}
+  .pt-row>summary{grid-template-columns:minmax(0,1fr) 58px 88px 88px;grid-template-areas:"d c m s" "x x x x";gap:6px 8px}
+  .pt-row .pt-d{grid-area:d} .pt-row .pt-x{grid-area:x;padding-left:14px} .pt-row .pt-c{grid-area:c} .pt-row .pt-m{grid-area:m} .pt-row .pt-s{grid-area:s}
+  .pt-row .pt-n::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:600;line-height:1.3}
+  .pt-n b{font-size:14px}
+  .pt-n small{font-size:11.5px}
+  .pt-full{font-size:13.5px}
 }
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
 @media print{header.top,.archive,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
@@ -549,6 +591,46 @@ function donut(rows, color) {
   s += `<text x="${cx}" y="${cy + 1}" text-anchor="middle" font-size="21" font-weight="900" fill="#14232e">${fmt(stock, 0)}%</text><text x="${cx}" y="${cy + 17}" text-anchor="middle" font-size="11" fill="#5b6b75">주식</text>`;
   return `<svg viewBox="0 0 140 140" role="img" aria-label="계획 비중, 주식 ${fmt(stock, 0)}%">${s}</svg>`;
 }
+/* ---------- 날짜별 포트 변화 표 (desk/data/port_table.json, core/bridge/port_table.py가 만든다) ---------- */
+const KIND = {new: ['▲', '새로 삼', 'up'], add: ['▲', '늘림', 'up'], cut: ['▼', '줄임', 'down'], out: ['▼', '모두 팖', 'down'], split: ['·', '분할', '']};
+const wd = s => { const d = new Date(s + 'T12:00:00'); return `${sdate(s)}(${'일월화수목금토'[d.getDay()]})`; };
+const pp = x => x == null ? '—' : pct(x);
+const wf = x => x == null ? '—' : fmt(x, 1) + '%';
+function ptRows(mid, all) {
+  const P = D.pt, M = P && P.models && P.models[mid];
+  if (!M || !M.rows || !M.rows.length) return '<p class="empty">아직 표 자료가 없다. 다음 발행 때 만들어진다.</p>';
+  const nm = M.name, base = P.base, rows = all ? M.rows : M.rows.slice(0, 15);
+  return `<div class="pt-h" role="row"><span>날짜</span><span>그날 바뀐 종목 · 비중 · 매매</span><span>현금</span><span>${esc(nm)} 그날 / 누적</span><span>S&amp;P 500 그날 / 누적</span></div>` +
+    rows.map(r => {
+      const first = r.date === base && !r.changes.length;
+      const ch = first ? `<span class="none">출발 — ${usd(r.nav)} 전부 현금</span>` : r.changes.length ? r.changes.map(c => { const k = KIND[c.kind] || ['', c.kind, ''];
+        const dsh = c.d_sh == null ? '' : `${c.d_sh > 0 ? '+' : '−'}${fmt(Math.abs(c.d_sh), Math.abs(c.d_sh) % 1 ? 2 : 0)}주`;
+        return `<span><b>${esc(c.t)}</b><span class="w num">${wf(c.w)}</span>${c.kind === 'new' ? '' : `<span class="pv num">${wf(c.w_prev)}에서</span>`}<span class="tg ${k[2]}">${k[0]} ${k[1]} ${dsh}</span></span>`; }).join('')
+        : '<span class="none">바뀐 종목 없음(가격만 움직임)</span>';
+      const tot = r.hold.reduce((a, h) => a + (h.w || 0), 0);
+      const full = `<div class="pt-full"><table class="num"><tbody>
+        ${r.hold.map(h => { const c = r.changes.find(x => x.t === h.t), k = c && KIND[c.kind];
+          return `<tr><td><b>${esc(h.t)}</b><span class="nm">${esc(h.name || NAMES[h.t] || '')}${h.cash_like ? ' · 현금성' : ''}</span></td><td class="r">${fmt(h.sh, h.sh % 1 ? 2 : 0)}주</td><td class="r"><b>${wf(h.w)}</b></td><td class="r ${k ? k[2] : ''}">${k ? k[0] + ' ' + k[1] : ''}</td></tr>`; }).join('')}
+        ${r.changes.filter(c => c.kind === 'out').map(c => `<tr><td><b>${esc(c.t)}</b><span class="nm">${esc(c.name || NAMES[c.t] || '')}</span></td><td class="r">0주</td><td class="r">0%</td><td class="r down">▼ 모두 팖</td></tr>`).join('')}
+        <tr><td><b>현금</b><span class="nm">아직 쓰지 않은 돈</span></td><td class="r">${usd(r.cash)}</td><td class="r"><b>${wf(r.cash_w)}</b></td><td></td></tr>
+      </tbody></table>
+      <p>총자산 ${usd(r.nav)} · 주식 노출 ${r.expo == null ? '—' : fmt(r.expo, 1) + '%'}${r.fee ? ` · 매매 비용 ${usd(r.fee)}` : ''}${r.div ? ` · 배당 ${usd(r.div)}` : ''}${r.editions.length ? ` · 주문을 낸 총평 ${r.editions.map(e => `<a href="#brief/${e}">${sdate(e)} 판</a>`).join(', ')}` : ''}${r.src === 'rebuild' ? ` · <span class="approx">≈ 비중은 체결가로 어림한 값</span>` : ''}${Math.abs(tot + (r.cash_w || 0) - 100) > 0.6 && r.nav ? ' · 반올림 때문에 합이 100%가 아닐 수 있다' : ''}</p></div>`;
+      return `<details class="pt-row"><summary>
+        <span class="pt-d"><b><i aria-hidden="true">▸</i>${wd(r.date)}</b>${r.editions.length ? `<small>${r.editions.map(sdate).join('·')} 판 주문</small>` : ''}${r.src === 'rebuild' ? '<small class="approx">≈ 어림 비중</small>' : ''}</span>
+        <span class="pt-x">${ch}</span>
+        <span class="pt-n pt-c num" data-l="현금"><b>${wf(r.cash_w)}</b></span>
+        <span class="pt-n pt-m num" data-l="${esc(nm)} 그날"><b class="${cls(r.day)}">${pp(r.day)}</b><small>누적 <span class="${cls(r.cum)}">${pp(r.cum)}</span></small></span>
+        <span class="pt-n pt-s num" data-l="S&amp;P 500 그날"><b class="${cls(r.spy_day)}">${pp(r.spy_day)}</b><small>누적 <span class="${cls(r.spy_cum)}">${pp(r.spy_cum)}</span></small></span>
+      </summary>${full}</details>`;
+    }).join('') + (!all && M.rows.length > 15 ? `<button class="pt-more" type="button" data-all>지난 ${M.rows.length - 15}일 더 보기</button>` : '');
+}
+function ptDraw(all) {
+  const box = $('#pt-box'); if (!box) return;
+  const mid = D.ptm || 'm1';
+  box.className = 'pt' + (mid === 'm2' ? ' k' : '');
+  box.innerHTML = ptRows(mid, all);
+  const more = box.querySelector('[data-all]'); if (more) more.onclick = () => ptDraw(true);
+}
 function portPanel(mid) {
   const {cfg, nav, view} = D.m, def = cfg.models.find(m => m.id === mid), V = view.models[mid];
   const {rows, extra} = planOf(mid);
@@ -608,6 +690,7 @@ async function showModel() {
   try { await loadModel(); } catch (e) { el.innerHTML = '<div class="empty">모델 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
   const {cfg, nav, trades} = D.m, keys = ['m1', 'm2', 'spy', 'qqq'];
   let E = null; try { E = await loadEdition(); } catch (e) {}
+  try { D.pt = D.pt || await get('data/port_table.json'); } catch (e) { D.pt = null; }
   const md = (E && E.models_diff) || {};
   const last = k => nav[k][nav[k].length - 1], ret = k => (last(k) / nav[k][0] - 1) * 100, range = D.range || 'all';
   el.innerHTML = `
@@ -630,6 +713,10 @@ async function showModel() {
       <p class="note" style="margin:0 0 4px">누적 수익률</p><div id="ch-ret"></div>
       <p class="note" style="margin:14px 0 4px" data-g>고점 대비 낙폭(아래로 갈수록 많이 떨어진 것)</p><div id="ch-dd"></div>
       ${nav.dates.length < 4 ? '<p class="note">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
+    <h2 class="sec">날짜별 포트 변화 <small>미국 장 마감 기준 · 최근이 위</small></h2>
+    <div class="pt-ctl"><div class="rng" role="group" aria-label="모델 고르기">${[['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button data-pm="${k}" aria-pressed="${(D.ptm || 'm1') === k}">${nn}</button>`).join('')}</div>
+      <p class="note" style="margin:0"><span class="up">▲ 산 것·늘린 것</span> · <span class="down">▼ 판 것·줄인 것</span> (수익률도 오르면 빨강·내리면 파랑). 기본은 그날 바뀐 종목만 — 줄을 누르면 그날 전체 보유가 열린다.</p></div>
+    <div id="pt-box" class="pt">${D.pt ? '' : '<p class="empty">표 자료를 읽지 못했다. 잠시 뒤 다시 열어 주세요.</p>'}</div>
     <h2 class="sec">무엇을 왜 사고, 언제 파나</h2>
     <div class="why2"><div><h3>Alpha · 시장을 이겨라</h3>${reasons('m1')}</div><div class="k"><h3>Keel · 시장만큼, 낙폭은 작게</h3>${reasons('m2')}</div></div>
     <details class="fold"><summary>매매 내역 보기 (처음부터 모두)</summary><div class="in">
@@ -643,6 +730,8 @@ async function showModel() {
     $('#tr-tbl tbody').innerHTML = rows.map(t => `<tr><td>${sdate(t.date)}</td><td>${MN[t.model]}</td><td><b>${t.t}</b></td><td class="${t.side === 'buy' ? 'up' : t.side === 'sell' ? 'down' : ''}">${{buy: '매수', sell: '매도', div: '배당'}[t.side]}</td><td class="r">${fmt(t.shares)}</td><td class="r">$${fmt(t.price, 2)}</td><td class="r">${usd(t.value)}</td><td class="r ${cls(t.pnl)}">${t.pnl == null ? '' : (t.pnl > 0 ? '+' : '') + usd(t.pnl)}</td><td>${esc(t.reason)}${t.edition ? ` <a href="#brief/${t.edition}">그날 총평</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">아직 체결된 매매가 없다. 첫 주문은 다음 미국 정규장 시가에 체결된다.</td></tr>'; };
   ['#f-m', '#f-side'].forEach(s => $(s).onchange = fill); $('#f-t').oninput = fill; fill();
   el.querySelectorAll('.rng button').forEach(b => b.onclick = () => { D.range = b.dataset.r; el.querySelectorAll('.rng button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawCharts(); });
+  el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { D.ptm = b.dataset.pm; el.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); ptDraw(); });
+  if (D.pt) ptDraw();
   drawCharts();
   gloss(el);
 }

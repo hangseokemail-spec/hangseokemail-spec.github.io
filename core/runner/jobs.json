@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-28 (O-hq-9 1GB 모드)",
+ "updated": "2026-11-29 (O-hq-13 텔레그램·유튜브·레딧 따로, 시험 작업 · O-hq-14 백업)",
  "lanes": [
   "codex",
   "live-chart",
@@ -27,7 +27,8 @@
     "GITHUB_TOKEN": "GH_TOKEN"
    },
    "cmd": [
-    "python3 core/model/engine.py"
+    "python3 core/model/engine.py",
+    "python3 core/bridge/port_table.py"
    ],
    "timeout_min": 15,
    "commit": {
@@ -35,7 +36,8 @@
      "core/model/state.json",
      "core/model/nav.json",
      "core/model/view.json",
-     "core/model/trades.jsonl"
+     "core/model/trades.jsonl",
+     "desk/data/port_table.json"
     ],
     "message": "Bridge 모델 엔진: 체결·평가 {utc_date}",
     "theirs": true
@@ -693,30 +695,28 @@
    ],
    "priority": 5,
    "env": [
-    "TG_API_ID",
-    "TG_API_HASH",
-    "GEMINI_API_KEY",
-    "YOUTUBE_API_KEY",
     "FINVIZ_API_KEY"
    ],
    "env_opt": [
-    "GEMINI_RESEARCH_KEY"
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY",
+    "TG_API_ID",
+    "TG_API_HASH"
    ],
-   "skip_if": "test -f \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_if": "test -f \"../data/raw/$(TZ=Asia/Seoul date +%F)/finviz.json\"",
    "skip_on": [
     "cron"
    ],
    "cmd": [
-    "if [ -f ../config/tg_session.enc ]; then python collect_telegram.py; fi",
-    "python collect_youtube.py",
-    "python collect_finviz.py",
-    "python finviz_quotes.py",
-    "python collect_earnings.py",
-    "python collect_markets.py",
-    "timeout 600 python reddit_research.py gemini",
-    "python analyze_gemini.py"
+    "D=$(TZ=Asia/Seoul date +%F)",
+    "if [ -f ../config/tg_session.enc ] && [ -n \"$TG_API_ID\" ] && [ ! -s \"../data/raw/$D/telegram.json\" ]; then echo \"03:40 텔레그램이 없어 대비로 받음\"; python collect_telegram.py || echo \"텔레그램 실패\"; fi",
+    "python collect_finviz.py || echo \"Finviz 실패\"",
+    "python finviz_quotes.py || echo \"종목 수치 실패\"",
+    "python collect_earnings.py || echo \"실적 실패\"",
+    "python collect_markets.py || echo \"시장 지표 실패\"",
+    "if [ -n \"$GEMINI_API_KEY\" ]; then python analyze_gemini.py || echo \"Gemini 뉴스 분석 실패\"; fi"
    ],
-   "timeout_min": 40,
+   "timeout_min": 25,
    "commit": {
     "paths": [
      "data/raw",
@@ -729,7 +729,122 @@
    "need_1201": "꼭(Paper 재료, 04:40)",
    "mem_measured": "액션 기록 9~11분(키 없어 못 잼)",
    "where": "server",
-   "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키"
+   "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키",
+   "nice": 15,
+   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀"
+  },
+  {
+   "name": "nd-telegram",
+   "workflow": "collect.yml",
+   "lane": "paper",
+   "repo": "news-data",
+   "cwd": "tools",
+   "cron": [
+    "40 3 * * *"
+   ],
+   "daily": true,
+   "priority": 6,
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "cmd": [
+    "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
+    "python collect_telegram.py"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "data/raw"
+    ],
+    "message": "텔레그램 수집 {kst_date} {kst_hm}"
+   },
+   "note": "O-hq-13(11/29): collect.yml의 텔레그램 단계만(사용자 세션 Telethon, 잠긴 세션 config/tg_session.enc). 매일(일·월 것도 화요일 호 prep_digest가 최대 4일 합쳐 읽음). 04:26 편집국 시작·04:28 nd-collect(finviz_quotes가 텔레그램 종목을 씀)보다 먼저. 같은 세션을 두 곳에서 동시에 쓰지 않는다(깃허브 Actions 끈 뒤에만)",
+   "need_1201": "꼭(Paper 04:48 prep_digest 재료)",
+   "mem_measured": "추정 120~250MB(Telethon 60MB + PDF를 한 개씩 메모리에서 읽음, 최대 15MB·리포트방 40MB) — 서버 첫날 rss_mb·cg_mb로 채움",
+   "where": "server",
+   "where_why": "텔레그램 세션(TG 키로 잠금)"
+  },
+  {
+   "name": "nd-youtube",
+   "workflow": "collect.yml",
+   "lane": "paper",
+   "repo": "news-data",
+   "cwd": "tools",
+   "cron": [
+    "31 4 * * 2-6"
+   ],
+   "daily": true,
+   "priority": 5,
+   "env": [
+    "GEMINI_API_KEY",
+    "YOUTUBE_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/youtube.json\"",
+   "cmd": [
+    "left=$(( $(TZ=Asia/Seoul date -d 05:25 +%s) - $(date +%s) ))",
+    "if [ \"$left\" -lt 180 ]; then echo \"05:25이 가까워 건너뜀(05:30 레딧·05:56 풍향계를 막지 않게)\"; exit 0; fi",
+    "timeout \"$left\" python collect_youtube.py"
+   ],
+   "timeout_min": 25,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "유튜브 수집 {kst_date}"
+   },
+   "note": "O-hq-13(11/29): collect.yml의 유튜브 단계만 — YouTube Data API(키)로 지난 24시간 조회수 상위를 고르고 Gemini가 영상 주소(file_uri)로 직접 요약(서버가 유튜브 화면·자막을 긁지 않음). 화~토. 04:28 편집국 트리거로 도는 nd-collect·nd-research-gpt 뒤에 이어 돎(감시 작업이 시각표 작업보다 먼저) → 대개 04:45~04:55 끝. 05:25에 끊음",
+   "need_1201": "꼭(SNS 유튜브 노트·prep_digest)",
+   "mem_measured": "추정 50~90MB(requests + 6갈래 동시 요청, 영상은 받지 않음) — 서버 첫날 rss_mb로 채움",
+   "where": "server",
+   "where_why": "YouTube·Gemini 키"
+  },
+  {
+   "name": "nd-reddit-gemini",
+   "workflow": "collect.yml",
+   "lane": "paper",
+   "repo": "news-data",
+   "cwd": "tools",
+   "cron": [
+    "30 5 * * 2-6"
+   ],
+   "daily": true,
+   "priority": 5,
+   "env": [
+    "GEMINI_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY",
+    "FINVIZ_API_KEY"
+   ],
+   "skip_if": "test -s \"../data/raw/$(TZ=Asia/Seoul date +%F)/reddit_gemini.json\"",
+   "cmd": [
+    "left=$(( $(TZ=Asia/Seoul date -d 05:52 +%s) - $(date +%s) ))",
+    "if [ \"$left\" -lt 120 ]; then echo \"05:52가 가까워 건너뜀(05:56 풍향계 해설 신호를 막지 않게)\"; exit 0; fi",
+    "D=$(TZ=Asia/Seoul date +%F); if [ ! -s \"../data/raw/$D/finviz.json\" ] && [ -n \"$FINVIZ_API_KEY\" ]; then python collect_finviz.py || echo \"Finviz 실패(종목 질문 없이)\"; fi",
+    "timeout $(( left < 600 ? left : 600 )) python reddit_research.py gemini"
+   ],
+   "timeout_min": 12,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "레딧 조사(Gemini) {kst_date}"
+   },
+   "note": "O-hq-13(11/29): collect.yml의 레딧 단계만 — 레딧을 직접 긁지 않고 Gemini 싼 모델 + 구글 검색으로 찾음(서브레딧 12 + 급등락 종목 8 + 주제 2, 동시에 8). 종목 질문은 오늘 finviz.json이 있어야 해서 nd-collect 뒤(05:30)에. GPT 쪽 레딧은 nd-research-gpt(04:28)가 따로 → SNS 영역은 GPT 레딧으로 먼저 시작, Gemini 레딧은 판단 2(05:42)·06:33 보강 재료. 05:52에 끊음",
+   "need_1201": "있으면 좋음(GPT 레딧이 먼저 있음)",
+   "mem_measured": "추정 40~70MB(requests, 8갈래) — 서버 첫날 rss_mb로 채움",
+   "where": "server",
+   "where_why": "Gemini 키"
   },
   {
    "name": "nd-research-gpt",
@@ -1535,6 +1650,109 @@
    "need_1201": "-",
    "where": "server",
    "where_why": "서버 기록"
+  },
+  {
+   "name": "probe-social",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-11-29T11:30",
+   "once_until": "2026-11-29T23:30",
+   "not_during": [
+    [
+     "13:00",
+     "21:00"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env_opt": [
+    "TG_API_ID",
+    "TG_API_HASH",
+    "YOUTUBE_API_KEY",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "python3 core/runner/probe_social.py --nd \"$RUNNER_TMP/nd\" --out core/ops/probe_social.json"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_social.json"
+    ],
+    "message": "서버 수집 통로 시험 {kst_date} {kst_hm} (O-hq-13)"
+   },
+   "note": "O-hq-13 시험 작업 한 번: 서버(아마존 서울 IP)에서 텔레그램 TCP·세션 인증, YouTube Data API, Gemini 두 키, 유튜브 화면·자막, 레딧 JSON, chatgpt.com, Finviz의 상태 코드·건수만 core/ops/probe_social.json에(자료는 안 모음, 세션은 읽기만). 11:30~12:59, 서버가 늦게 서면 21:00~23:30(게임 시간엔 안 함). 다시 하려면 once 값을 바꾼다",
+   "need_1201": "-",
+   "mem_measured": "이 세션 37MB(키 없이) · 텔레그램 세션까지 추정 80~120MB",
+   "where": "server",
+   "where_why": "서버 IP에서 봐야 하는 시험"
+  },
+  {
+   "name": "backup-repos",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "0 3 * * *"
+   ],
+   "daily": true,
+   "heavy": true,
+   "not_during": [
+    [
+     "03:35",
+     "09:00"
+    ]
+   ],
+   "env_opt": [
+    "GITHUB_TOKEN"
+   ],
+   "cmd": [
+    "bash core/runner/backup.sh daily \"$RUNNER_ROOT/backup\""
+   ],
+   "timeout_min": 30,
+   "nice": 19,
+   "note": "O-hq-14(11/29): 저장소 전부 git 거울(/srv/seoks/backup/mirror, 처음만 전체·그 뒤 이어 받기) → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일. 커밋 없음(결과는 backup/last.json·실행 기록). 03:35를 넘겨 늦게 깨면 아침(텔레그램 03:40~)을 막지 않게 09:00 뒤로",
+   "need_1201": "아니오",
+   "mem_measured": "전체 거울 11/29 클라우드: 받는 데 10초(news-data 216MB)·허브 67MB·etf 63MB 등 합계 약 0.4GB(+bios·nova 등 못 잼) — 팩 스레드 1·창 64MB로 묶음, 추정 100~250MB",
+   "where": "server",
+   "where_why": "서버 디스크 백업"
+  },
+  {
+   "name": "backup-drive",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "enabled": false,
+   "cron": [
+    "10 9 * * 0"
+   ],
+   "daily": true,
+   "heavy": true,
+   "env": [
+    "GDRIVE_RCLONE_TOKEN"
+   ],
+   "env_opt": [
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "vars": {
+    "GDRIVE_BACKUP_PATH": "AI/Seoks App/백업",
+    "BACKUP_DRIVE_KEEP": "4"
+   },
+   "cmd": [
+    "bash core/runner/backup.sh drive \"$RUNNER_ROOT/backup\""
+   ],
+   "timeout_min": 60,
+   "nice": 19,
+   "note": "O-hq-14(11/29) 꺼 둠 — 선생님 확인 필요(새 키): 드라이브 OAuth 토큰(rclone authorize \"drive\", 범위 drive)과 서버 rclone 설치. 매주 일요일 09:10 거울마다 git bundle → 드라이브 AI/Seoks App/백업/<날짜>/, 4벌 보관",
+   "need_1201": "아니오",
+   "mem_measured": "추정 80~200MB(bundle 팩 계산 + rclone)",
+   "where": "server",
+   "where_why": "서버 거울에서 묶음"
   }
  ],
  "server": {

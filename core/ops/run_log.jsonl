@@ -20,3 +20,8 @@
 {"kind": "agent", "date": "2026-11-28", "at": "19:55:31", "app": "bridge", "task": "아침총평", "role": "분석가B:r1+r2+집필", "model": "opus", "tokens": 254810, "tools": 27, "ms": 536000, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-11-28", "at": "19:55:31", "app": "bridge", "task": "아침총평", "role": "분석가C:r1+r2+서명", "model": "opus", "tokens": 240044, "tools": 29, "ms": 531000, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-28", "at": "19:55:31", "app": "bridge", "task": "아침총평", "start": "19:36", "end": "19:55", "edition": "축소", "late_min": 690.0, "missing": 1, "note": "늦은 판: Pages 404로 묶음이 자료 없음 판단, seoks.app으로 고친 뒤 발행. TOP100 11/25 기준"}
+{"kind": "agent", "date": "2026-11-29", "at": "06:52:56", "app": "hq", "task": "O-hq-11~14·desk-2", "role": "O-hq-11 일꾼", "model": "opus", "tokens": 301688, "tools": 51, "ms": 497821, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "06:52:56", "app": "hq", "task": "O-hq-11~14·desk-2", "role": "O-hq-12 일꾼", "model": "opus", "tokens": 231351, "tools": 32, "ms": 422996, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "06:52:56", "app": "hq", "task": "O-hq-11~14·desk-2", "role": "O-hq-13·14 일꾼", "model": "opus", "tokens": 272614, "tools": 66, "ms": 893415, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "06:52:56", "app": "hq", "task": "O-hq-11~14·desk-2", "role": "O-desk-2 일꾼", "model": "opus", "tokens": 180510, "tools": 38, "ms": 390040, "service": "claude_sub"}
+{"kind": "run", "date": "2026-11-29", "at": "06:52:56", "app": "hq", "task": "O-hq-11~14·desk-2", "start": "06:33", "end": "06:58", "edition": "자동", "late_min": null, "missing": null, "note": null}

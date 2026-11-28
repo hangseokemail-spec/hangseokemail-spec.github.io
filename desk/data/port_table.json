@@ -1,0 +1,136 @@
+{
+ "_설명": "날짜별 포트 변화 표(core/bridge/port_table.py가 core/model 장부에서 만든다). 모델 포트만. w=그날 종가 비중%, src=view(엔진 평가)|kept(지난 기록)|exact(종목 0~1개라 정확)|rebuild(체결가 어림), 수익률 %.",
+ "made": "2026-11-28T21:42:12+00:00",
+ "asof": "2026-11-27",
+ "base": "2026-11-25",
+ "models": {
+  "m1": {
+   "name": "Alpha",
+   "ko": "시장을 이겨라",
+   "rows": [
+    {
+     "date": "2026-11-27",
+     "src": "view",
+     "nav": 99975.99,
+     "cash": 40053.54,
+     "cash_w": 40.06,
+     "expo": 0.0,
+     "day": -0.02,
+     "cum": -0.02,
+     "spy_day": 1.62,
+     "spy_cum": 1.62,
+     "editions": [
+      "2026-11-26"
+     ],
+     "fee": 29.96,
+     "div": null,
+     "changes": [
+      {
+       "t": "SGOV",
+       "kind": "new",
+       "d_sh": 595,
+       "sh": 595,
+       "w": 59.94,
+       "w_prev": 0.0,
+       "buy": 59916.5,
+       "sell": null,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      }
+     ],
+     "hold": [
+      {
+       "t": "SGOV",
+       "sh": 595,
+       "w": 59.94,
+       "px": 100.71,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      }
+     ]
+    },
+    {
+     "date": "2026-11-25",
+     "src": "exact",
+     "nav": 100000,
+     "cash": 100000.0,
+     "cash_w": 100.0,
+     "expo": 0,
+     "day": null,
+     "cum": 0.0,
+     "spy_day": null,
+     "spy_cum": 0.0,
+     "editions": [],
+     "fee": null,
+     "div": null,
+     "changes": [],
+     "hold": []
+    }
+   ]
+  },
+  "m2": {
+   "name": "Keel",
+   "ko": "시장만큼, 낙폭은 훨씬 작게",
+   "rows": [
+    {
+     "date": "2026-11-27",
+     "src": "view",
+     "nav": 99975.99,
+     "cash": 40053.54,
+     "cash_w": 40.06,
+     "expo": 0.0,
+     "day": -0.02,
+     "cum": -0.02,
+     "spy_day": 1.62,
+     "spy_cum": 1.62,
+     "editions": [
+      "2026-11-26"
+     ],
+     "fee": 29.96,
+     "div": null,
+     "changes": [
+      {
+       "t": "SGOV",
+       "kind": "new",
+       "d_sh": 595,
+       "sh": 595,
+       "w": 59.94,
+       "w_prev": 0.0,
+       "buy": 59916.5,
+       "sell": null,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      }
+     ],
+     "hold": [
+      {
+       "t": "SGOV",
+       "sh": 595,
+       "w": 59.94,
+       "px": 100.71,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      }
+     ]
+    },
+    {
+     "date": "2026-11-25",
+     "src": "exact",
+     "nav": 100000,
+     "cash": 100000.0,
+     "cash_w": 100.0,
+     "expo": 0,
+     "day": null,
+     "cum": 0.0,
+     "spy_day": null,
+     "spy_cum": 0.0,
+     "editions": [],
+     "fee": null,
+     "div": null,
+     "changes": [],
+     "hold": []
+    }
+   ]
+  }
+ }
+}

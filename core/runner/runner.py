@@ -19,6 +19,8 @@
   · 작업마다 가장 큰 프로세스 RSS(rss_mb)와 묶음 전체 최고치(cg_mb)를 실행 기록에 남긴다
   · 메모리가 넘쳐 죽으면(OOM) 한 번 다시 돌리고, 게임 시간이면 21시 뒤로 미룬다
   · `where: "cloud"`인 작업은 서버가 돌리지 않는다(클라우드 예약이 맡음 — 지휘 본부가 정함)
+  · `once: "2026-11-29T11:30"`(+ `once_until`)이면 그 시각 뒤 한 번만 돈다(성공·실패 모두 기록, once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업)
+  · `nice`(0~19)가 있으면 그 작업만 그만큼 더 양보한다(서비스 기본 Nice=15보다 낮게는 못 내림)
 저장소는 줄과 상관없이 한 벌씩(/srv/seoks/repos/all/<저장소>@<갈래>, server.repos의 sparse_exclude면 그 경로는 안 받음).
 키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부·메모리만 남는다.
 """
@@ -363,6 +365,14 @@ def watch_check(lane, job, js, heads):
     return changed
 
 
+def once_times(job):
+    """일회성 작업의 (시작, 끝 또는 None) — 시간대가 없으면 KST."""
+    def p(s):
+        t = dt.datetime.fromisoformat(s)
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    return p(job['once']), (p(job['once_until']) if job.get('once_until') else None)
+
+
 def due(lane, job, js, heads, now, since=None):
     """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
@@ -392,6 +402,10 @@ def due(lane, job, js, heads, now, since=None):
             return None
         p = js['pending']
         return (p['why'], dt.datetime.fromisoformat(p['slot']) if p.get('slot') else None, p.get('changed', []))
+    if job.get('once'):  # 일회성(O-hq-13 시험 작업): 그 시각 뒤 한 번, once_until 지나면 안 돎
+        t1, tu = once_times(job)
+        if now >= t1 and js.get('once_done') != job['once'] and (tu is None or now <= tu):
+            return ('once', t1, [])
     if job.get('cron'):
         if job.get('daily'):
             start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -472,11 +486,25 @@ def oom_kills():
     return int(m.group(1)) if m else None
 
 
-def run_script(lines, cwd, env, timeout_min, logf, mem=None):
+def _nicer(want):
+    """작업 nice를 want까지 올리는 preexec 함수(내릴 수는 없음) — 없으면 None."""
+    if want is None:
+        return None
+    def f():
+        try:
+            cur = os.nice(0)
+            if int(want) > cur:
+                os.nice(min(19, int(want)) - cur)
+        except (OSError, ValueError):
+            pass
+    return f
+
+
+def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
     p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         start_new_session=True, text=True, errors='replace')
+                         start_new_session=True, text=True, errors='replace', preexec_fn=_nicer(nice))
     tail = []
     peak = [0]
     stop = threading.Event()
@@ -625,7 +653,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
                     return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
             mem, ok0 = {}, oom_kills()
-            rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf, mem)
+            rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf, mem, job.get('nice'))
             ok1 = oom_kills()
             oom = (ok0 is not None and ok1 is not None and ok1 > ok0) or rc in (137, -9)
             if oom:
@@ -703,6 +731,8 @@ def run_and_record(lane, job, st, why, slot, changed, no_push=False, push_branch
     say(f'시작 {name} ({why}{" " + slot.strftime("%H:%M") if slot else ""})')
     res = run_job(lane, job, why, slot, changed, no_push, push_branch)
     t1 = now_kst()
+    if why == 'once' or (job.get('once') and why == 'manual'):
+        js['once_done'] = job['once']  # 성공·실패·비밀값 없음 모두 한 번으로 침(결과는 기록에)
     js['last_end'] = t1.isoformat()
     js['last_status'] = res['status']
     if res['ok']:
@@ -898,6 +928,10 @@ def cmd_dry():
         st = (read_state(lane) or {'jobs': {}})['jobs'].get(j['name'], {})
         miss = [n for n in j.get('env', []) if n not in sec and n not in [k for k, v in j.get('env_map', {}).items() if v in sec]]
         nx = ', '.join(next_slots(j)) if j.get('cron') else '-'
+        if j.get('once'):
+            o1, ou = once_times(j)
+            nx = ('한 번 ' + o1.strftime('%m-%d %H:%M') + ('~' + ou.strftime('%H:%M') if ou else '')
+                  + (' (했음)' if st.get('once_done') == j['once'] else ' (지남)' if ou and now > ou else ''))
         trig = []
         if j.get('watch'):
             trig.append('감시')
@@ -905,6 +939,9 @@ def cmd_dry():
             trig.append('뒤:' + '/'.join(j['after']))
         s = last_slot(j, now.replace(hour=0, minute=0) if j.get('daily') else now - dt.timedelta(minutes=j.get('late_ok_min', 90)), now)
         now_due = s and st and s.isoformat() > st.get('last_slot', '') and not (j.get('daily') and st.get('last_ok_date') == now.date().isoformat())
+        if j.get('once'):
+            o1, ou = once_times(j)
+            now_due = now >= o1 and (ou is None or now <= ou) and st.get('once_done') != j['once']
         print(f"  {lane:12s} {j['name']:24s} 다음 {nx:32s} {' '.join(trig):28s}"
               f"{' 지금 차례' if now_due else ''}{' 빠진 비밀값: ' + ','.join(miss) if miss else ''}"
               f"{' 마지막 ' + st.get('last_status', '') if st.get('last_status') else ''}"

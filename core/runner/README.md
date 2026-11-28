@@ -24,6 +24,11 @@
 | stock-fund | 19~38MB(국내 파일 2.4MB) | - | 액션 1~18분 | 들어감 | 길어서 heavy(서버 잠금) |
 | stock-data | 실적 38MB(시세는 클라우드에서 네이버가 막혀 못 잼) | - | 약 1분 | 들어갈 것으로 봄 | 넘치면 OOM 재시도로 21시 뒤 |
 | nd-collect · nd-research-gpt · keys-work | (키 없어 못 잼) | - | 액션 9~11분 · 5~8분 · 20초~2분 | - | 서버에서 첫날 runner_log의 rss_mb로 채움 |
+| nd-telegram (O-hq-13) | 추정 120~250MB | - | 추정 2~5분 | 시각표상 안 돎(03:40) | Telethon + PDF 한 개씩 메모리에서(최대 15MB·리포트방 40MB). 첫날 rss_mb로 채움 |
+| nd-youtube (O-hq-13) | 추정 50~90MB | - | 추정 3~8분(Gemini 요약 6갈래) | 시각표상 안 돎(04:31) | 영상은 안 받음(Gemini가 주소로 봄). 05:25에 끊음 |
+| nd-reddit-gemini (O-hq-13) | 추정 40~70MB | - | 최대 10분 | 시각표상 안 돎(05:30) | 05:52에 끊음 |
+| probe-social (O-hq-13 시험) | 37MB(이 세션, 키 없이) · 세션까지 추정 80~120MB | - | 몇 초 | 들어감 | 11/29 한 번 |
+| backup-repos (O-hq-14) | 추정 100~250MB(팩 스레드 1·창 64MB) | - | 첫날 전체 거울 1~2분(news-data 216MB 10초) · 그 뒤 몇 초 | heavy | 커밋 없음 |
 
 ## 1. 어떻게 도나
 ```
@@ -60,11 +65,13 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 10번 + 정시 6번) |
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |
+| `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
+| `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
 | `heavy` `not_during` | 게임 시간(13~21시)에 시작 안 함 · 이 창(`[["04:20","08:45"]]`)에 시작 안 함 — 둘 다 풀리는 시각까지 미룸 |
 | `where` `where_why` `cloud_candidate` `mem_measured` | 어디서 돌까(`server`·`cloud` — cloud면 서버는 안 돌림) · 서버여야 하는 까닭 · 클라우드로 옮길 수 있는 까닭 · 잰 메모리 |
 | (맨 위) `server` | 1GB 모드 설정: `game_hours`·`mem`(night·game의 high·max)·`morning`(from·to·order)·`oom_retry`·`repos`(sparse_exclude)·`protect_ports`(기본 80·443·8787) |
 
-## 3. 옮긴 작업 전부 (워크플로 39개 + 배포·기록 — 9개 저장소, news·guru13f·top100-work는 워크플로 없음)
+## 3. 옮긴 작업 전부 (워크플로 39개 + 배포·기록·백업 — 9개 저장소, news·guru13f·top100-work는 워크플로 없음. 11/29 O-hq-13: collect.yml을 텔레그램·유튜브·레딧·나머지 넷으로 나눔)
 비밀값은 이름만. 잰 시간은 11/28 클라우드 작업 환경(첫 판 실행기 `core/ops/actions-fallback.md`와 이 실행기 `--run`).
 
 | 작업(줄) | KST 시각 / 트리거 | 하는 일(cmd 요약) | 비밀값 | 외부 주소 | 커밋 | 12/1 아침 | 잰 시간 |
@@ -88,7 +95,10 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | top100-daily(main) | 화~토 06:40, top100-quotes 끝나면 | update_daily.py·update_quotes.py → data 갈래 | - | Yahoo | top100 data 갈래 | **꼭** | 29초(이 실행기) |
 | top100-quotes(live-top100) | 장중 30분마다(chart-live와 같음) | update_quotes.py 한 번 → data 갈래(1GB 모드 — 예전 6시간 고리) | - | Yahoo | data 갈래 | 아니오 | 몇 초 |
 | top100-admin(꺼짐) | 깃허브 이슈 | - | - | - | - | 아니오 | - |
-| nd-collect(paper) | 매일 04:40(오늘 이미 받았으면 건너뜀), triggers/collect | 텔레그램·유튜브·Finviz·실적·시장·레딧·Gemini | TG_API_ID, TG_API_HASH, GEMINI_API_KEY, YOUTUBE_API_KEY, FINVIZ_API_KEY, (GEMINI_RESEARCH_KEY) | 텔레그램 MTProto, googleapis, elite.finviz, Yahoo, reddit | data/raw·data/ops/api_log.jsonl | **꼭** | (키 없음) |
+| nd-telegram(paper) | **매일 03:40**(O-hq-13) | collect_telegram.py(사용자 세션 Telethon, 잠긴 config/tg_session.enc) | TG_API_ID, TG_API_HASH | 텔레그램 MTProto | data/raw/<날>/telegram.json·dialogs.json | **꼭** | (키 없음) |
+| nd-collect(paper) | triggers/collect(편집국 04:26~04:28), 예비 매일 04:40(finviz.json 있으면 건너뜀) | (텔레그램은 03:40이 없을 때만) Finviz·종목·실적·시장·Gemini 뉴스 — 단계마다 실패해도 다음으로 | FINVIZ_API_KEY, (GEMINI 둘·TG 둘) | elite.finviz, Yahoo, googleapis | data/raw·data/ops/api_log.jsonl | **꼭** | (키 없음) |
+| nd-youtube(paper) | **화~토 04:31**(O-hq-13, nd-collect·nd-research-gpt 뒤에 이어 돎, 05:25에 끊음) | collect_youtube.py — YouTube Data API 검색·조회수 → Gemini가 영상 주소로 요약 | GEMINI_API_KEY, YOUTUBE_API_KEY, (GEMINI_RESEARCH_KEY) | googleapis(서버가 유튜브 화면·자막을 긁지 않음) | data/raw/<날>/youtube.json | **꼭** | (키 없음) |
+| nd-reddit-gemini(paper) | **화~토 05:30**(O-hq-13, 05:52에 끊음) | reddit_research.py gemini — Gemini + 구글 검색(레딧 직접 안 긁음). 오늘 finviz.json 없으면 먼저 받음 | GEMINI_API_KEY, (GEMINI_RESEARCH_KEY·FINVIZ_API_KEY) | googleapis | data/raw/<날>/reddit_gemini.json | 있으면 좋음(GPT 레딧은 nd-research-gpt) | (키 없음) |
 | nd-research-gpt(codex) | 매일 04:40, triggers/research-gpt | Codex 인증 풀기 → research_gpt.py·reddit gpt → 다시 잠금 | TG_API_ID, TG_API_HASH | chatgpt.com | config/codex_auth.enc·data/raw | **꼭** | (키 없음) |
 | nd-screen(paper) | 토 06:07, triggers/screen | screen_weekly.py | FINVIZ_API_KEY | elite.finviz | data/raw | 토요일 | - |
 | nd-close(quick) | triggers/close | 시장·Finviz·종목·실적 마감 숫자 | FINVIZ_API_KEY | elite.finviz, Yahoo | data/raw | **꼭**(편집국이 부름) | - |
@@ -100,6 +110,9 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | nd-telegram-login(꺼짐) | triggers/login | QR 로그인 | TG 셋 | 텔레그램 | config/tg_session.enc | 아니오 | QR이 서버 로그에만 찍혀 꺼 둠 |
 | etf-* 8개(꺼짐) | - | 폐간(11/28) | - | - | - | 아니오 | 켜지 않음 |
 | **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + 화~토 06:37·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
+| probe-social(signal) | **11/29 11:30~12:59 한 번**(서버가 늦게 서면 21:00~23:30, `once`) | probe_social.py — 텔레그램 TCP·세션 인증, YouTube Data API, Gemini 두 키, 유튜브 화면·자막, 레딧 JSON, chatgpt.com, Finviz 상태 코드·건수만 | (TG 둘·YOUTUBE·GEMINI 둘, 있으면) | 위 주소 | core/ops/probe_social.json | - | 이 세션 몇 초 |
+| backup-repos(slow) | 매일 03:00(03:35 넘겨 깨면 09:00 뒤로, heavy) | backup.sh daily — 저장소 전부 git 거울 → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일 | (GITHUB_TOKEN — 목록 API만) | github | 없음(backup/last.json) | 아니오 | 거울 약 0.4GB+ |
+| backup-drive(꺼짐) | 일 09:10 | backup.sh drive — 거울마다 git bundle → rclone 드라이브 AI/Seoks App/백업/<날짜>/ 4벌 | GDRIVE_RCLONE_TOKEN(새 키), (GDRIVE_CLIENT_ID·SECRET) | googleapis | 없음 | 아니오 | rclone 설치·토큰 뒤 켬 |
 | runner-log(signal) | 매일 23:57 + 처음 설 때 | 실행 기록·상태를 허브로 | - | - | core/ops/runner_log.jsonl·runner_status.json | - | 0초 |
 
 ## 4. 서버에 설치(구구탑 서버, 본부 실행기 — 2026-11-28 16:15 선생님 결정)
@@ -115,6 +128,7 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 5. 확인: `seoks-runner --dry`, `systemctl list-timers 'seoks-runner@*'`, `journalctl -u 'seoks-runner@main' -n 30`. 1~2분 뒤 허브에 `core/ops/runner_status.json` 커밋이 생기면 섰다는 뜻.
 - 이 스크립트는 구구탑 서비스 파일 본문·포트·nginx·Caddy 설정·인증서·방화벽을 건드리지 않고 재시작하지 않는다. 깔리는 것: apt 패키지(git·python3-venv·curl·logrotate, 없을 때만 — build-essential·python3-dev는 TA-Lib가 바퀴 파일로 안 깔릴 때만), zram(`seoks-zram`·`seoks-zram.service`, 모듈이 없으면 `linux-modules-extra` 한 번), `/swapfile-seoks` 2GB(순위 10, 다른 디스크 스왑이 없을 때만), `/etc/sysctl.d/90-seoks-mem.conf`, 게임·Caddy·Nova 서비스 drop-in `seoks-oom.conf`(OOMScoreAdjust=-500, 다음 재시작부터 — 지금은 `/proc` 값만), 사용자 `seoks`, `/srv/seoks`(노드·venv 따로), `/etc/seoks/secrets.env`(이미 있으면 줄은 그대로), `/usr/local/sbin/seoks-fixperm`·`seoks-memmode`, systemd `seoks.slice`·`seoks-runner@all`·`seoks-memmode.timer`, `/etc/logrotate.d/seoks`. `--no-swap`이면 zram·스왑을 안 만든다.
 - 디스크: 저장소마다 한 벌(약 1.5GB — news-data 0.45GB 한 벌), venv·노드 약 1.5GB, 스왑 2GB. 40GB에 넉넉하다.
+- 백업(O-hq-14): `/srv/seoks/backup/mirror`(전체 기록 거울 — 11/29 잰 값 news-data 216MB·허브 67MB·etf 63MB·나머지 합 약 60MB, bios·nova 등은 못 잼) + 날짜 폴더 7개(하드링크라 날마다 새로 받은 몫만, 하루 수십 MB) → 약 1GB. 드라이브 묶음을 켜면 일요일에 잠깐 거울 크기만큼 더.
 
 ## 5. 운영
 - 상태: `seoks-runner --dry`(서버) / 허브 `core/ops/runner_status.json`(하루 한 번) / 실행 로그 `/srv/seoks/logs/<작업>.log`(서버만, 값은 *** 로 가림, 주마다 돌림).

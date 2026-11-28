@@ -5,7 +5,7 @@
   입력  core/bridge/memos/<판>/edition.json   논설 초안(COMMITTEE.md 4절 틀, needles·tickers는 비워 둠)
         core/bridge/orders/<판>.json          주문(5절)
         core/model/cards.json                 근거 카드(6절)
-  출력  core/bridge/editions/<판>.json, editions/index.json
+  출력  core/bridge/editions/<판>.json, editions/index.json, desk/data/port_table.json(port_table.py)
 
 사용  python3 core/bridge/publish.py <판>          검사만
       python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기
@@ -206,6 +206,10 @@ if WRITE:
     sm = json.load(open(sp, encoding='utf-8'))
     sm.setdefault('bridge', {})[ED] = e['card_summary']
     open(sp, 'w', encoding='utf-8').write(json.dumps(sm, ensure_ascii=False, indent=2) + '\n')
-    print('통과 · 판을 썼음(가판대 카드·요약 포함)')
+    # Model Book '날짜별 포트 변화' 표(desk/data/port_table.json) — 장부에서 다시 만든다. 실패해도 판은 낸다(O-desk-2)
+    import subprocess
+    pt = subprocess.run([sys.executable, os.path.join(ROOT, 'core/bridge/port_table.py')], capture_output=True, text=True)
+    print(('포트 변화 표 · ' + pt.stdout.strip().splitlines()[-1]) if pt.returncode == 0 and pt.stdout.strip() else '주의 · 포트 변화 표를 못 만듦: ' + (pt.stderr or pt.stdout).strip()[-200:])
+    print('통과 · 판을 썼음(가판대 카드·요약·포트 변화 표 포함)')
 else:
     print('통과')
