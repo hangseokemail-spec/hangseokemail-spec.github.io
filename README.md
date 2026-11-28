@@ -48,7 +48,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 탭 막대 맨 끝 '설정'(휴대폰 세로는 톱니만)에 Claude API 키와 모델을 넣으면, 가판대를 열거나 다시 읽을 때마다 그 기기의 브라우저가 바로 씁니다.
 - **새 호**: 카드에 보이는 호인데 `summaries.json`에 요약이 없으면 `read`에 적힌 주소(가판대 주소는 지금 열린 주소 기준으로 바꿔 읽음)와 목록의 그 호 항목을 읽어 한 문장을 쓴다. 문체는 `summaryTone`, 같은 프로그램의 지난 요약 둘을 문체 본보기로 준다. JSON은 `read`에 이름이 나온 칸을 앞에, HTML은 카드 제목과 같은 제목이 달린 가장 긴 덩어리(본문)만.
 - **바뀐 앱**: 호가 없는 같은 주소 앱(`noAI`가 아닌 것)은 index.html과 그 안의 같은 주소 스크립트 3개(home.js 빼고)의 지문을 기억한다. 처음엔 지문만 적고, 지문이 바뀌면 설명 한 문장을 다시 쓴다(지금 설명의 문체를 따름). 손으로 쓴 `source.summary`가 그사이 바뀌면 손글씨를 따른다.
-- **읽지 않는 것**: `"noAI": true`(잠긴 앱 — 단골 책방, 새 잠긴 앱도 등록 때 넣는다)와 다른 주소의 앱(구구탑).
+- **읽지 않는 것**: `"noAI": true`(잠긴 앱 — 단골 책방, 새 잠긴 앱도 등록 때 넣는다)와 다른 주소의 앱(구구탑·블록팡).
 - **순서**: `summaries.json` > 이 기기에서 Claude가 쓴 글(카드에 `data-ai="1"`) > 목록의 `summary` > 설명. 예약이 나중에 summaries.json을 채우면 그쪽이 보인다. 한 번 확인할 때 새로 쓰는 글은 6개까지.
 - **저장(이 기기 브라우저에만)**: `seoks-hub-ai-cfg-v1`(키·모델·자동·기억 여부, 기억을 끄면 sessionStorage) · `seoks-hub-ai-out-v1`(쓴 글과 앱 지문). 키는 api.anthropic.com에만 보낸다(`anthropic-dangerous-direct-browser-access`). Picker(`seoks-picker-api-v1`)·단골 책방(`dangol.ai.key`)에 넣어 둔 키가 있으면 설정 화면에 '그 키 쓰기' 단추가 뜬다(누를 때만 가져옴).
 
@@ -99,7 +99,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 - `publishAt`: 미리 올려 두고 정해진 시각에 공개하는 경우 그 필드 이름.
 - `stack`: 최근 몇 호까지 카드로 보일지(최대 8). 2 이상이면 첫 장은 원래 id, 나머지는 `id--2`, `id--3`…으로 카드가 늘고, 호가 그보다 적으면 남는 칸은 숨습니다. '전체' 탭에는 첫 장만. `stackBy: "no"`면 번호 큰 순(개정판으로 날짜가 바뀌어도 순서가 그대로), `stackStatus`는 둘째 장부터의 상태 줄(예: "지난 질문"). 지금 Seok's Question이 `stack: 6`(최근 6호, 7번째가 나오면 가장 오래된 호부터 질문 탭에서 빠짐).
 - `detail`: 표지 정보가 호별 파일 안에 있을 때 그 파일 주소. 그 안의 값은 `{d.필드}`로 씁니다.
-- `cover.style`: `plain`(표지 그림 그대로) · `overlay`(그림 위에 `mast` 제호와 제목) · `paper`(종이 신문, SVG 그림. 제호가 길면 `mastSize`로 글자 크기를 줄인다 — 기본 25, 카드 너비의 %(cqw). 예: SEOKONOMY 14. 그림(`svg`·`cover`)이 없으면 큰 제목 아래 `source.deck`(부제)·`source.body`(두 단 본문)·`source.foot`(아래 줄)로 지면처럼 채운다 — SEOKONOMY는 `{reading}`·`{summary}`·`{range}`) · `type`(글자만) · `wind`(풍향계 전용) · `tower`(구구탑 전용: 탑 그림) · `guru`(구루 13F 전용: 많이 산·판 종목 막대) · `stock`(Seok's Stock 전용: S&P500 몇 배 곡선, `source.type`도 `stock`) · `chart`(Seok's Chart 전용, `source.type`도 `chart`: 앱의 `data/top10.json`을 읽어 촛대 로고, 개수에 따라 바뀌는 오늘의 TOP10 그림(`/chart/img/top10-{0~3}.webp`, `cover.art`로 바꿀 수 있음)과 종가 기준 개수·종목 4개(0개면 매수 자리에 가장 가까운 후보), 시장 상태·꼭지 점수·제안 비중 띠. 앱 화면은 지금 가격으로 한 번 더 거르므로 카드엔 '종가 판정'이라고 적는다. 판정이 5일 넘게 안 바뀌면 늦어짐 표시) · `gyeol`(결 전용: 한지 바탕 오행 색 물결선과 옹이 고리, `title`·`sub`·`foot`) · `modum`(모둠결 전용: 칠판에 1~4조, 조마다 역할이 고르게 섞인 학생 넷, `kicker`·`title`·`sub`·`foot`) · `omok`(오목 별빛 대모험 전용: 보랏빛 밤하늘과 별, 나무 오목판에 금빛으로 이어진 흑돌 다섯, `kicker`·`title`·`sub`·`foot`) · `bioinfo`(바이오인포매틱스 실습 매뉴얼 전용: 청록 머리띠, 인슐린 A사슬 실제 서열 정렬·가상 전기영동·계통수, `kicker`·`title`·`sub`·`foot`, 정렬 줄은 `rows`로 바꿀 수 있음) · `dangol`(단골 책방 전용: 호두나무 책장 네 단 여덟 칸에 책 다섯 권씩, 열쇠 그림, `kicker`·`title`·`sub`, 칸 이름은 `shelves`. 작품 이름은 쓰지 않음) · `aimanual`(AI 사용설명서 전용: 밝은 회색 바탕에 파란 AI 표시, 코스 색 띠를 단 카드 세 장이 겹치고 맨 앞 카드에 요청문 복사 칸, 아래 7개 코스 색 점, `kicker`·`title`·`sub`·`foot`).
+- `cover.style`: `plain`(표지 그림 그대로) · `overlay`(그림 위에 `mast` 제호와 제목) · `paper`(종이 신문, SVG 그림. 제호가 길면 `mastSize`로 글자 크기를 줄인다 — 기본 25, 카드 너비의 %(cqw). 예: SEOKONOMY 14. 그림(`svg`·`cover`)이 없으면 큰 제목 아래 `source.deck`(부제)·`source.body`(두 단 본문)·`source.foot`(아래 줄)로 지면처럼 채운다 — SEOKONOMY는 `{reading}`·`{summary}`·`{range}`) · `type`(글자만) · `wind`(풍향계 전용) · `tower`(구구탑 전용: 탑 그림) · `blockpang`(블록팡 전용: 젤리 블록 판과 터지는 한 줄) · `guru`(구루 13F 전용: 많이 산·판 종목 막대) · `stock`(Seok's Stock 전용: S&P500 몇 배 곡선, `source.type`도 `stock`) · `chart`(Seok's Chart 전용, `source.type`도 `chart`: 앱의 `data/top10.json`을 읽어 촛대 로고, 개수에 따라 바뀌는 오늘의 TOP10 그림(`/chart/img/top10-{0~3}.webp`, `cover.art`로 바꿀 수 있음)과 종가 기준 개수·종목 4개(0개면 매수 자리에 가장 가까운 후보), 시장 상태·꼭지 점수·제안 비중 띠. 앱 화면은 지금 가격으로 한 번 더 거르므로 카드엔 '종가 판정'이라고 적는다. 판정이 5일 넘게 안 바뀌면 늦어짐 표시) · `gyeol`(결 전용: 한지 바탕 오행 색 물결선과 옹이 고리, `title`·`sub`·`foot`) · `modum`(모둠결 전용: 칠판에 1~4조, 조마다 역할이 고르게 섞인 학생 넷, `kicker`·`title`·`sub`·`foot`) · `omok`(오목 별빛 대모험 전용: 보랏빛 밤하늘과 별, 나무 오목판에 금빛으로 이어진 흑돌 다섯, `kicker`·`title`·`sub`·`foot`) · `bioinfo`(바이오인포매틱스 실습 매뉴얼 전용: 청록 머리띠, 인슐린 A사슬 실제 서열 정렬·가상 전기영동·계통수, `kicker`·`title`·`sub`·`foot`, 정렬 줄은 `rows`로 바꿀 수 있음) · `dangol`(단골 책방 전용: 호두나무 책장 네 단 여덟 칸에 책 다섯 권씩, 열쇠 그림, `kicker`·`title`·`sub`, 칸 이름은 `shelves`. 작품 이름은 쓰지 않음) · `aimanual`(AI 사용설명서 전용: 밝은 회색 바탕에 파란 AI 표시, 코스 색 띠를 단 카드 세 장이 겹치고 맨 앞 카드에 요청문 복사 칸, 아래 7개 코스 색 점, `kicker`·`title`·`sub`·`foot`).
 - 구구탑에 새 층이 열리면 `projects.json`의 구구탑 `cover.reached`와 `floors`, `source.summary`를 고칩니다.
 
 ### 2) 새로 만드는 프로그램 — `hub.json` 하나만 두기
@@ -130,7 +130,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | bios | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
 | question | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
-| bioinfo·aimanual·gyeol·modum·dangol·gugutop·omok | 읽지 않음(static) | 각 전용 SVG |
+| bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok | 읽지 않음(static) | 각 전용 SVG |
 
 ## 가판대로 돌아가는 단추 (home.js)
 
@@ -145,7 +145,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 - 옮기기 전 처음 자리는 `data-pos`(bottom-left·bottom-right·top-left·top-right), 아래쪽 단추와 겹치면 `data-lift="60"`처럼 올립니다(Nova는 60, 모둠결은 80).
 - 화면 전체를 덮는 발표 화면 같은 것이 열려 있는 동안 숨기려면 `data-hide-over="#classmode"`처럼 그 요소의 선택자를 줍니다(바이오인포 매뉴얼의 수업 모드 `#classmode`, AI 사용설명서의 한 단계씩 보기 `#focus`). 그 요소가 보이면 숨고, 닫히면 다시 나옵니다.
 - 새 프로그램을 만들 때도 index.html 끝에 이 한 줄을 넣습니다.
-- 넣지 않은 곳: 구구탑·오목(아이들이 전체 화면으로 노는 게임), Seok's Stock·Seok's Picker(앱 머리에 '‹ 가판대' 링크가 이미 있음). 다른 화면 안에 iframe으로 끼워 넣은 경우에는 단추가 저절로 안 뜹니다.
+- 넣지 않은 곳: 구구탑·블록팡·오목(아이들이 전체 화면으로 노는 게임), Seok's Stock·Seok's Picker(앱 머리에 '‹ 가판대' 링크가 이미 있음). 다른 화면 안에 iframe으로 끼워 넣은 경우에는 단추가 저절로 안 뜹니다.
 
 ## 예전 주소
 

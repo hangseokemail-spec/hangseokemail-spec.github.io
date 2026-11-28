@@ -37,7 +37,7 @@
 - 할 일: ① 서버 전체 잠금 하나(flock)로 동시에 하나만, 아침 06:00~08:45 우선순위 풍향계 → Picker → Paper 수집 → Bridge → 배포 ② 시간대 한도: 21~13시 MemoryHigh 650M/Max 750M, 13~21시 300M/350M + `heavy: true` 작업은 21시 뒤로, 무거운 정기 작업(stock-fund·하루 정리)은 21~05시로 ③ bootstrap: zram(zstd)·디스크 스왑 2GB 뒤 순위·swappiness, 게임·Caddy·Nova drop-in `OOMScoreAdjust=-500`, 본부 작업 +500, OOM이면 재시도 1번(게임 시간이면 21시 뒤) ④ 작업 다이어트: peak RSS를 runner_log에, 큰 작업 재서 README 표, 장중 고리 간격 넓히기·news-data 한 벌(sparse·얕게)·stock-fund 주 1회 나눠 받기·설치 최소(앱 로직은 안 바꿈) ⑤ `where: cloud|server` 후보 ⑥ O-hq-8 토큰 정리 확인 ⑦ 시험: `--dry` + 750M 흉내로 큰 작업 2개 실제 실행 ⑧ 회신(메모리 표·아침 끝나는 예상 시각·cloud 후보·설치 한 줄·비밀값 이름).
 - 실행: A 실행기
 
-## O-hq-10 블록팡 카드 등록 — 새 홈 놀이 섹션·옛 가판대 (11/28 16:37)  [상태: 진행(11/28 16:50 — A 실행기)]
+## O-hq-10 블록팡 카드 등록 — 새 홈 놀이 섹션·옛 가판대 (11/28 16:37)  [상태: 완료(11/28 17:05 — A 실행기, 회신 replies/2026-11-28-1705-hq-O-hq-10.md)]
 - 선생님 요청 "블록팡 홈페이지에 같이 넣어줘"(16:36). 새 게임 블록팡 M1(혼자 하는 테트리스, 버튼·손가락 밀기, 젤리 블록·효과음, 최고 기록 저장, 휴대폰용), 주소 `https://blockpang.3-34-169-45.sslip.io/`(구구탑 서버, 구구탑 프로젝트가 올림 — 16:14 결정대로 본부는 배치만).
 - 할 일: ① `home/app.js` 놀이 섹션 구구탑 다음·오목 앞에 카드, 한 줄 소개 "젤리 블록이 톡톡 터지는 손가락 테트리스", 블록팡다운 SVG 표지(hub.js buildCover 새 style) ② `projects.json` 한 덩어리(id blockpang, tab play, group always, static) ③ 가판대 단추는 넣지 않음(아이들 전체 화면 게임) ④ CLAUDE.md 3절·README '읽는 곳' 한 줄, 점검·배포·/play/·블록팡 주소 확인 ⑤ 회신. 주소가 `blockpang.seoks.app`으로 바뀌면(선생님 DNS + 구구탑 Caddy) url만 교체.
 - 실행: A 실행기

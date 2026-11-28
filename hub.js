@@ -577,6 +577,65 @@
     </svg>`;
   };
 
+  // 블록팡 표지: 분홍·하늘 파스텔 바탕, 휴대폰 화면 같은 둥근 판 안에 젤리 블록이 쌓이고, 꽉 찬 한 줄이 반짝 '팡!' 터진다.
+  // 위에서는 웃는 얼굴 T 블록이 손가락 밀기로 내려온다. 색은 게임 화면의 색(분홍·민트·하늘·레몬·라벤더·복숭아).
+  const blockpangSVG = (c) => {
+    const S = 18, X0 = 60, Y0 = 150, ROWS = 12;
+    const COL = { p: '#ff8fb8', m: '#7fdcc4', s: '#8cc8ff', l: '#ffe17a', v: '#c7b3ff', o: '#ffbe94' };
+    const DK = { p: '#e5679a', m: '#4fbea3', s: '#5fa6e8', l: '#efc23f', v: '#9d83ec', o: '#ec9764' };
+    const cell = (col, row, k, op = 1) => {
+      const x = X0 + col * S + 1, y = Y0 + (ROWS - 1 - row) * S + 1, w = S - 2;
+      return `<g opacity="${op}"><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="5" fill="${COL[k]}" stroke="${DK[k]}" stroke-width="1.2"/>` +
+        `<rect x="${x + 3}" y="${y + 2.6}" width="${w * 0.42}" height="${w * 0.22}" rx="2.2" fill="#fff" opacity=".7"/>` +
+        `<circle cx="${x + w - 4}" cy="${y + w - 4}" r="1.4" fill="#fff" opacity=".45"/></g>`;
+    };
+    // 아래에서 위로: 각 줄은 10칸, '.'은 빈칸. 둘째 줄(row 1)이 꽉 차 터지는 줄.
+    const rows = ['ppmm.ssvvo', 'llssvvppmo', 'om.vvlls.p', '...ss..mm.', '....l.....'];
+    let blocks = '';
+    rows.forEach((r, row) => { if (row !== 1) [...r].forEach((k, col) => { if (k !== '.') blocks += cell(col, row, k); }); });
+    const flashY = Y0 + (ROWS - 2) * S;
+    const flash = [...rows[1]].map((k, col) => cell(col, 1, k, 0.8)).join('');
+    const spark = (x, y, k, col) => `<path d="M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z" fill="${col}"/>`;
+    // 내려오는 T 블록(라벤더) + 가운데 칸 웃는 얼굴
+    const T = [[3, 8], [4, 8], [5, 8], [4, 7]];
+    const tee = T.map(([a, b]) => cell(a, b, 'v')).join('');
+    const fx = X0 + 4 * S + S / 2, fy = Y0 + (ROWS - 1 - 8) * S + S / 2;
+    const face = `<circle cx="${fx - 3.4}" cy="${fy}" r="1.5" fill="#4a3f5c"/><circle cx="${fx + 3.4}" cy="${fy}" r="1.5" fill="#4a3f5c"/>` +
+      `<path d="M${fx - 2.6} ${fy + 3}Q${fx} ${fy + 5.4} ${fx + 2.6} ${fy + 3}" stroke="#4a3f5c" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="${fx - 6}" cy="${fy + 3}" r="1.6" fill="#ff8fb8" opacity=".6"/><circle cx="${fx + 6}" cy="${fy + 3}" r="1.6" fill="#ff8fb8" opacity=".6"/>`;
+    const ghost = [[3, 6], [4, 6], [5, 6], [4, 5]].map(([a, b]) => `<rect x="${X0 + a * S + 2}" y="${Y0 + (ROWS - 1 - b) * S + 2}" width="${S - 4}" height="${S - 4}" rx="4" fill="none" stroke="#c7b3ff" stroke-width="1.3" stroke-dasharray="3 2.4"/>`).join('');
+    const trail = [0, 1, 2].map((i) => `<path d="M${fx - 10 + i * 10} ${Y0 + 4} v${14 - i * 3}" stroke="#c7b3ff" stroke-width="2" stroke-linecap="round" opacity="${0.35 + i * 0.15}"/>`).join('');
+    let grid = '';
+    for (let i = 1; i < 10; i++) grid += `<path d="M${X0 + i * S} ${Y0}V${Y0 + ROWS * S}"/>`;
+    for (let j = 1; j < ROWS; j++) grid += `<path d="M${X0} ${Y0 + j * S}H${X0 + 10 * S}"/>`;
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '블록팡')} 표지">
+      <defs>
+        <linearGradient id="bpbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f7"/><stop offset="1" stop-color="#e3f0ff"/></linearGradient>
+        <linearGradient id="bpfl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="300" height="400" fill="url(#bpbg)"/>
+      <circle cx="262" cy="40" r="46" fill="#ffc2d8" opacity=".45"/><circle cx="30" cy="150" r="34" fill="#c9e4ff" opacity=".55"/>
+      <text x="26" y="42" fill="#e5679a" font-size="11.5" font-weight="700" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="24" y="98" fill="#4a3f5c" font-size="54" font-weight="900" letter-spacing="-2">${esc(c.title || '블록팡')}</text>
+      ${c.sub ? `<text x="28" y="126" fill="#8a7f9c" font-size="13" font-weight="700">${esc(c.sub)}</text>` : ''}
+      ${spark(250, 74, 9, '#ffe17a')}${spark(276, 104, 5, '#ff8fb8')}${spark(226, 110, 4, '#7fdcc4')}
+      <rect x="${X0 - 12}" y="${Y0 - 12}" width="${10 * S + 24}" height="${ROWS * S + 24}" rx="20" fill="#b49cc9" opacity=".22" transform="translate(0 6)"/>
+      <rect x="${X0 - 12}" y="${Y0 - 12}" width="${10 * S + 24}" height="${ROWS * S + 24}" rx="20" fill="#fff" stroke="#f0e4f2" stroke-width="2"/>
+      <rect x="${X0}" y="${Y0}" width="${10 * S}" height="${ROWS * S}" rx="6" fill="#faf6ff"/>
+      <g stroke="#efe6f6" stroke-width="1">${grid}</g>
+      ${ghost}${trail}${blocks}${tee}${face}
+      <rect x="${X0 - 8}" y="${flashY - 7}" width="${10 * S + 16}" height="${S + 14}" rx="12" fill="#ffe17a" opacity=".45"/>
+      ${flash}
+      <rect x="${X0 - 4}" y="${flashY + 5}" width="${10 * S + 8}" height="${S - 10}" rx="4" fill="url(#bpfl)" opacity=".95"/>
+      ${spark(X0 + 8, flashY - 4, 8, '#ffe17a')}${spark(X0 + 10 * S - 6, flashY - 6, 10, '#fff')}${spark(X0 + 10 * S - 4, flashY - 6, 6, '#ffe17a')}${spark(X0 + 92, flashY + S + 4, 5, '#ff8fb8')}
+      <g transform="rotate(-8 ${X0 + 10 * S - 10} ${flashY - 22})">
+        <rect x="${X0 + 10 * S - 50}" y="${flashY - 40}" width="62" height="30" rx="15" fill="#ff8fb8" stroke="#fff" stroke-width="2.5"/>
+        <text x="${X0 + 10 * S - 19}" y="${flashY - 19.5}" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">팡!</text>
+      </g>
+      <text x="150" y="391" fill="#8a7f9c" font-size="11" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   // 바이오인포매틱스 실습 매뉴얼 표지: 청록 머리띠 아래 인슐린 A사슬 정렬(매뉴얼 1번 주제의 실제 서열,
   // 소만 A8·A10이 다름 — Clustal 표기 *·:), 가상 전기영동과 계통수 작은 그림.
   const bioinfoSVG = (c) => {
@@ -792,6 +851,9 @@
     } else if (st === 'omok') {
       el.className = 'cv cv-wind';
       el.innerHTML = omokSVG(c);
+    } else if (st === 'blockpang') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = blockpangSVG(c);
     } else if (st === 'bioinfo') {
       el.className = 'cv cv-wind';
       el.innerHTML = bioinfoSVG(c);
