@@ -281,6 +281,21 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .hv-q .hv-day{opacity:.85}
 #pop a{color:var(--brass2);font-weight:700;margin-right:10px;white-space:nowrap}
 #pop .lk{margin-top:6px}
+/* 다음 장 예정(holdings.json next — O-bridge-보유변화 추가분) */
+.hv-next{padding:11px 0;border-bottom:1px solid var(--rule)}
+.hv-next .hv-d b{color:var(--brass2)}
+.hv-chip.plan{border-style:dashed;border-color:#8a9aa3;background:#fff}
+.hv-chip.plan .hv-mk{color:var(--brass2)}
+.hv-cd{margin-top:8px;font-size:13px}
+.hv-cd>summary{list-style:none;cursor:pointer;color:var(--mute)}
+.hv-cd>summary::-webkit-details-marker{display:none}
+.hv-cd>summary i{font-style:normal;display:inline-block;color:var(--brass);margin-right:4px;transition:transform .15s}
+.hv-cd[open]>summary i{transform:rotate(90deg)}
+.hv-cd ul{margin:6px 0 0;padding:0;list-style:none}
+.hv-cd li{text-align:left;padding:4px 0;border-top:1px dotted var(--rule);line-height:1.45}
+.hv-cd li button{display:inline;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.hv-cd li button:hover b,.hv-cd li button:focus-visible b{text-decoration:underline}
+.hv-cd li em{white-space:nowrap;font-style:normal;font-size:11.5px;font-weight:700;color:var(--mute);margin-right:5px}
 @media (max-width:860px){ .hv-wrap{grid-template-columns:1fr} }
 @media (max-width:520px){ .hv{padding:4px 12px 8px} .hv-day{grid-template-columns:1fr;gap:6px} .hv-d b{display:inline;margin-right:6px} .hv-d small{display:inline} }
 
@@ -688,8 +703,40 @@ function hvDay(r, mid) {
   const eds = [...new Set(['in', 'out', 'chg'].flatMap(k => (M[k] || []).map(x => x.edition)).filter(Boolean))];
   return `<div class="hv-day"><span class="hv-d"><b>${wd(r.date)}</b>${r.note ? `<small>${esc(r.note)}</small>` : eds.length ? `<small>${eds.map(sdate).join('·')} 판 주문</small>` : ''}</span><span class="hv-chips">${chips.join('')}</span></div>`;
 }
+function hvNext(mid) {
+  const N = D.hv.next, M = N && N[mid]; if (!M || (!M.buys.length && !M.conds.length)) return '';
+  const from = [...M.buys.flatMap(b => b.orders), ...M.conds].map(o => o.from).filter(f => f && f > (N.last_date || '')).sort()[0];
+  const chips = M.buys.map(b => { const lab = b.w ? `${fmt(b.w, 0)}%` : '', cw = b.cond_w ? `조건 +${fmt(b.cond_w, 0)}%` : '';
+    return `<button type="button" class="hv-chip plan" data-hvn="${mid}|b|${esc(b.t)}" aria-label="${esc(b.t)} 들어올 예정 — 이유 보기"><b>${esc(b.t)}</b><span class="w">${[lab, cw].filter(Boolean).join(' · ')}</span><span class="hv-mk">예정</span></button>`; });
+  const G = {}; M.conds.forEach((c, i) => (G[c.group] = G[c.group] || []).push([c, i]));
+  const cnt = Object.entries(G).map(([g, a]) => `${g} ${a.length}`).join(' · ');
+  const cd = M.conds.length ? `<details class="hv-cd"><summary><i aria-hidden="true">▸</i>조건: ${esc(cnt)} <small>(조건이 맞는 날 종가로 판정, 다음 장 시가에 체결 — 누르면 목록)</small></summary><ul>${
+    Object.entries(G).map(([g, a]) => a.map(([c, i]) => `<li><em>${esc(g)}</em><button type="button" data-hvn="${mid}|c|${i}"><b>${esc(c.t)}</b> ${esc(c.size ? c.size + ' 매도' : '매도')} — ${esc(c.cond || sdate(c.from) + ' 시가')}</button></li>`).join('')).join('')}</ul></details>` : '';
+  return `<div class="hv-next"><div class="hv-day" style="border:0;padding:0"><span class="hv-d"><b>다음 장 예정</b><small>${from ? `가장 이른 체결 ${wd(from)} · ` : ''}${(N.editions || []).map(sdate).join('·')} 판 주문 · 체결되면 그날 줄로</small></span><span class="hv-chips">${chips.join('') || '<span class="hv-chip cash">새로 살 주문 없음</span>'}</span></div>${cd}</div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-hvn]'); if (!b || !D.hv || !D.hv.next) return;
+  ev.preventDefault();
+  const [mid, k, key] = b.dataset.hvn.split('|'), M = D.hv.next[mid]; if (!M) return;
+  const lk = o => (o.links || []).map(l => `<a href="${esc(hvUrl(l.url))}"${hvUrl(l.url).startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${esc(l.label)} ›</a>`).join('');
+  const how = o => o.cond ? `조건: ${o.cond}` : o.type === 'limit' ? `지정가 $${fmt(o.limit, 2)}에 닿으면${o.from ? ` · ${sdate(o.from)}부터` : ''}${o.until ? ` · ${sdate(o.until)}까지` : ''}` : `${o.from ? sdate(o.from) + ' ' : ''}시가에`;
+  let head = '', body = '';
+  if (k === 'b') { const x = M.buys.find(y => y.t === key); if (!x) return; const nm = nameOf(mid, x.t);
+    head = `${esc(MN[mid])} · ${esc(x.t)}${nm ? ` <small style="font-weight:500;color:#c9d3d8">${esc(nm)}</small>` : ''} · 들어올 예정`;
+    body = x.orders.map(o => `<div style="margin-top:6px"><span style="display:block;font-size:12.5px;color:#c9d3d8">${o.w != null ? `비중 ${fmt(o.w, 0)}% · ` : ''}${esc(how(o))}</span>${esc(o.reason)}${lk(o) ? `<div class="lk">${lk(o)}</div>` : ''}</div>`).join('');
+  } else { const o = M.conds[+key]; if (!o) return;
+    head = `${esc(MN[mid])} · ${esc(o.t)} · ${esc(o.group)}`;
+    body = `<span style="display:block;font-size:12.5px;color:#c9d3d8;margin-bottom:4px">${esc(o.size ? o.size + ' 매도' : '매도')} · ${esc(how(o))}</span>${esc(o.reason)}${lk(o) ? `<div class="lk">${lk(o)}</div>` : ''}`;
+  }
+  pop.innerHTML = `<b>${head}</b>${body}`;
+  pop.classList.add('on');
+  const rc = b.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, rc.left + scrollX - 10)) + 'px';
+  pop.style.top = (rc.bottom + scrollY + 8) + 'px';
+});
 function hvList(mid) {
   const H = D.hv, days = H.days.slice().reverse(), out = [];
+  out.push(hvNext(mid));
   const quiet = r => { const M = r[mid]; return M && !M.in.length && !M.out.length && !M.chg.length && !r.note; };
   for (let i = 0; i < days.length;) {
     if (!quiet(days[i])) { out.push(hvDay(days[i], mid)); i++; continue; }
@@ -814,7 +861,7 @@ async function showModel() {
       ${nav.dates.length < 4 ? '<p class="note">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
     <h2 class="sec">보유 변화 <small>날마다 무엇을 들고 있었나 · 미국 장 마감 기준 · 최근이 위</small></h2>
     <div class="hv-ctl"><div class="seg" role="group" aria-label="모델 고르기">${[['both', '나란히'], ['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button type="button" data-hvm="${k}" aria-pressed="${(D.hvm || 'both') === k}">${nn}</button>`).join('')}</div>
-      <p class="hv-lg"><span><b style="color:#2f7d4f">+ 새로</b> 들어온 종목</span><span><b style="color:#7d8a92;text-decoration:line-through">− 빠짐</b> 나간 종목</span><span><b class="up">▲</b>/<b class="down">▼</b> 비중이 바뀐 종목(매매, 또는 가격만으로 2%p 넘게)</span><span>표시가 붙은 칸을 누르면 이유가 나온다</span></p></div>
+      <p class="hv-lg"><span><b style="color:#2f7d4f">+ 새로</b> 들어온 종목</span><span><b style="color:#7d8a92;text-decoration:line-through">− 빠짐</b> 나간 종목</span><span><b class="up">▲</b>/<b class="down">▼</b> 비중이 바뀐 종목(매매, 또는 가격만으로 2%p 넘게)</span><span><b style="color:var(--brass2)">예정</b>(점선) 아직 체결 안 된 주문</span><span>표시가 붙은 칸을 누르면 이유가 나온다</span></p></div>
     <div id="hv-box" class="hv-wrap"></div>
     <h2 class="sec">날짜별 포트 변화 <small>미국 장 마감 기준 · 최근이 위</small></h2>
     <div class="pt-ctl"><div class="rng" role="group" aria-label="모델 고르기">${[['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button data-pm="${k}" aria-pressed="${(D.ptm || 'm1') === k}">${nn}</button>`).join('')}</div>

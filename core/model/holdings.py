@@ -11,12 +11,15 @@
             "in":  [{"t", "w", "sh", "order_id", "reason", "edition", "links"}],
             "out": [{"t", "from_w", "sh", "order_id", "reason", "edition", "links"}],
             "chg": [{"t", "from_w", "to_w", "d_sh", "order_id", "reason", "edition", "links", "trade"}]},
-     "m2": {…}}]}
+     "m2": {…}}],
+   "next": {"asof", "last_date", "editions", "m1": {"buys": [{"t", "w", "cond_w", "orders": [{"id", "type", "limit", "from", "until",
+            "cond", "w", "sh", "reason", "edition", "links"}]}], "conds": [{"t", "group", "cond", "size", "reason", …}]}, "m2": {…}}}
   - w·from_w·to_w는 그날(또는 전날) 미국 종가 비중 %. cash_w는 현금 비중 %. sh는 주식 수.
   - chg: 그날 체결로 수량이 바뀐 것(trade=true, 크기와 상관없이) + 체결 없이 가격만으로 2%p 넘게 바뀐 것(trade=false)
     + 분할로 수량만 바뀐 것(trade=false).
   - 첫날(base)은 전액 현금. 그 뒤는 trades.jsonl 체결을 날짜순으로 쌓아 만든다(엔진 상태와 같은 셈: 매수 −금액−비용,
     매도 +금액−비용, 배당 +금액, 분할은 수량만).
+  - next(다음 장 예정): 아직 체결 안 된 주문(open, not_before 포함). days와 달리 실행마다 통째로 새로 쓴다 — 체결되면 빠지고 그날 줄로 간다.
   - 이유가 비면 "판 총평 참고"와 그 판 총평 링크. 조건·손절로 빠진 것은 엔진이 reason 맨 앞에 조건 문장을 붙인다.
 
 엔진(engine.py)이 매 실행 끝에 sync()를 불러 아직 없는 날만 덧붙인다(지난 날은 고치지 않음 — 덧붙이기만).
@@ -64,6 +67,84 @@ def _why(trs, ed_fallback=None):
     if not reason:
         reason = '판 총평 참고' if ed else '이유 기록 없음'
     return {'order_id': t.get('order'), 'reason': reason, 'edition': ed, 'links': links}
+
+
+def cond_text(c):
+    """조건 문장(engine.cond_text와 같은 말 — 예정 줄 '조건' 묶음에 보인다)."""
+    k, f = c.get('kind'), lambda x: f'{x:,.2f}'
+    return {
+        'close_below': lambda: f"{c.get('t')} 종가가 ${f(c['level'])} 아래로 내려가면",
+        'close_above': lambda: f"{c.get('t')} 종가가 ${f(c['level'])} 위로 올라가면",
+        'sma_below': lambda: f"{c.get('t')} 종가가 {c.get('n')}일 이동평균 아래로 내려가면",
+        'sma_above': lambda: f"{c.get('t')} 종가가 {c.get('n')}일 이동평균 위로 올라서면",
+        'nav_dd_ge': lambda: f"모델 총자산이 고점보다 {c.get('value')}% 이상 빠지면",
+        'picker_band': lambda: f"Picker 위험 바늘이 '{'·'.join(c.get('bands') or [])}'이면",
+        'wind_pct_ge': lambda: f"풍향계 방향 바늘 {c.get('value')} 이상이면",
+        'wind_pct_le': lambda: f"풍향계 방향 바늘 {c.get('value')} 이하이면",
+        'wind_score_ge': lambda: f"풍향계 점수 {c.get('value')} 이상이면",
+        'wind_score_le': lambda: f"풍향계 점수 {c.get('value')} 이하이면",
+    }.get(k, lambda: str(k))()
+
+
+def _cond_group(o):
+    k = (o.get('cond') or {}).get('kind', '')
+    if o.get('side') == 'buy':
+        return '조건 매수'
+    if k in ('close_below', 'sma_below'):
+        return '손절'
+    if k == 'picker_band':
+        return '꼭지 경보'
+    if k == 'nav_dd_ge':
+        return '낙폭 차단기'
+    return '조건 매도' if k else '매도 예정'
+
+
+def plan_of(st):
+    """다음 장 예정(state.json의 아직 체결 안 된 주문 — 엔진이 실행마다 통째로 다시 쓴다, O-bridge-보유변화 추가분).
+    buys: 종목별로 묶은 '들어올 예정'(시장가·지정가·조건 매수, w=조건 없는 몫 %, cond_w=조건 몫 %).
+    conds: 손절·조건 매도·꼭지 경보·낙폭 차단기(화면은 '조건: …' 묶음으로 접는다).
+    체결되면 주문이 open에서 빠지므로 다음 실행에서 예정 줄에서도 빠지고 그날 줄(in/chg)로 옮겨 간다."""
+    if not st:
+        return None
+    out = {'asof': st.get('updated'), 'last_date': st.get('last_date')}
+    eds = set()
+    for mid in MODELS:
+        m = (st.get('models') or {}).get(mid) or {}
+        buys, conds = {}, []
+        for o in m.get('orders') or []:
+            if o.get('status') != 'open':
+                continue
+            ed = o.get('edition')
+            eds.add(ed) if ed else None
+            links = [dict(l) for l in (o.get('links') or []) if isinstance(l, dict) and l.get('url')]
+            if ed:
+                links.append({'label': f'{int(ed[5:7])}/{int(ed[8:10])} Bridge 총평', 'url': DESK + ed})
+            it = {'id': o.get('id'), 'type': o.get('type') or 'market', 'edition': ed,
+                  'from': max(filter(None, [o.get('eligible'), o.get('not_before')]), default=None),
+                  'until': o.get('valid_until'), 'reason': (o.get('reason') or '').strip() or '판 총평 참고', 'links': links}
+            if o.get('limit') is not None:
+                it['limit'] = o['limit']
+            if o.get('cond'):
+                it['cond'] = cond_text(o['cond'])
+            if o.get('side') == 'buy':
+                w = r2((o.get('w') or 0) * 100)
+                it['w'] = w
+                if isinstance(o.get('shares'), (int, float)):
+                    it['sh'] = o['shares']
+                b = buys.setdefault(o['t'], {'t': o['t'], 'w': 0.0, 'cond_w': 0.0, 'orders': []})
+                b['cond_w' if o.get('cond') else 'w'] += w or 0
+                b['orders'].append(it)
+            else:
+                it['t'] = o.get('t')
+                it['size'] = '전량' if o.get('shares') == 'all' else (f"{int(round(o['frac'] * 100))}%" if o.get('frac') else (f"{o['shares']}주" if o.get('shares') else ''))
+                it['group'] = _cond_group(o)
+                conds.append(it)
+        bl = sorted(buys.values(), key=lambda x: (-(x['w'] or 0), -(x['cond_w'] or 0), x['t']))
+        for b in bl:
+            b['w'], b['cond_w'] = r2(b['w']), r2(b['cond_w'])
+        out[mid] = {'buys': bl, 'conds': conds}
+    out['editions'] = sorted(eds)
+    return out
 
 
 def model_day(d, sh, cash, close, day_tr, prev, cash_like):
@@ -177,12 +258,16 @@ def sync(cfg, dates, trades, close_of, split_of=None, st=None, rebuild=False, wr
     else:
         add = days
         out = doc_of(cfg, days)
-    if add:
+    nxt = plan_of(st) if st else (old or {}).get('next')
+    moved = nxt != (old or {}).get('next')
+    if nxt is not None:
+        out['next'] = nxt  # 다음 장 예정은 덧붙이기가 아니라 실행마다 통째로 새로(체결된 것은 빠진다)
+    if add or moved:
         out['updated'] = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     probs = check(out)
     for p in probs:
         print('보유 변화 모양 ·', p)
-    if write and (add or rebuild or old is None) and not probs:
+    if write and (add or moved or rebuild or old is None) and not probs:
         with open(OUT, 'w', encoding='utf-8') as f:
             json.dump(out, f, ensure_ascii=False, indent=1)
             f.write('\n')
@@ -220,6 +305,22 @@ def check(doc):
                 for q in m.get(k) or []:
                     if not q.get('t') or not q.get('reason') or not isinstance(q.get('links'), list):
                         p.append(f'{d} {mid} {k}: t·reason·links 빠짐')
+    nx = doc.get('next')
+    if nx is not None:
+        for mid in MODELS:
+            m = nx.get(mid) if isinstance(nx, dict) else None
+            if not isinstance(m, dict) or not isinstance(m.get('buys'), list) or not isinstance(m.get('conds'), list):
+                p.append(f'next {mid}: buys·conds 목록 아님')
+                continue
+            for b in m['buys']:
+                if not b.get('t') or not isinstance(b.get('orders'), list) or not b['orders']:
+                    p.append(f'next {mid} buys: t·orders 빠짐')
+            for q in [o for b in m['buys'] for o in b.get('orders') or []]:
+                if not q.get('reason') or not isinstance(q.get('links'), list):
+                    p.append(f'next {mid}: reason·links 빠짐')
+            for q in m['conds']:
+                if not q.get('t') or not q.get('reason') or not isinstance(q.get('links'), list):
+                    p.append(f'next {mid} conds: t·reason·links 빠짐')
     return p[:20]
 
 

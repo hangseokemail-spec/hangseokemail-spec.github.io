@@ -1,6 +1,6 @@
 {
  "_설명": "Seok's Bridge 모델 보유 변화(core/model/holdings.py가 trades.jsonl·시세로 만들고 엔진이 날마다 덧붙인다). w=미국 종가 비중%, in=새로 든 종목, out=빠진 종목, chg=비중이 바뀐 종목(trade=체결 여부), reason=주문 이유. 투자 권유 아님.",
- "updated": "2026-11-28T22:34:28+00:00",
+ "updated": "2026-11-28T22:39:51+00:00",
  "base": "2026-11-25",
  "days": [
   {
@@ -94,5 +94,1340 @@
     "chg": []
    }
   }
- ]
+ ],
+ "next": {
+  "asof": "2026-11-28T10:55:05+00:00",
+  "last_date": "2026-11-27",
+  "m1": {
+   "buys": [
+    {
+     "t": "TSM",
+     "w": 10.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1126-08",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "제 돈으로 투자하는 병목의 주인. 사요 1차(지지 318.48)",
+       "links": [
+        {
+         "label": "Picker TSM",
+         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+        },
+        {
+         "label": "TOP100 TSM",
+         "url": "https://hangseokemail-spec.github.io/top100/#co-tsm"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 318.48,
+       "w": 4.0,
+       "sh": 12
+      },
+      {
+       "id": "m1-1126-09",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-12-10",
+       "until": "2026-12-31",
+       "reason": "사요 2차(손익비 3.44). FOMC 반응을 본 뒤에만 체결",
+       "links": [
+        {
+         "label": "Picker TSM",
+         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 289.78,
+       "w": 6.0,
+       "sh": 20
+      }
+     ]
+    },
+    {
+     "t": "PANW",
+     "w": 9.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1126-05",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "사요 1차(지지 334.75). 지금 값은 손익비 0.19라 시장가로 사지 않는다",
+       "links": [
+        {
+         "label": "Picker PANW",
+         "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+        },
+        {
+         "label": "Paper 핫이슈 h10",
+         "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h10"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 335,
+       "w": 5.0,
+       "sh": 14
+      },
+      {
+       "id": "m1-1126-06",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-12-10",
+       "until": "2026-12-18",
+       "reason": "사요 2차(가장 단단한 지지 310.21). 12/8 주총과 FOMC 뒤에만 체결",
+       "links": [
+        {
+         "label": "Picker PANW",
+         "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 311,
+       "w": 4.0,
+       "sh": 12
+      }
+     ]
+    },
+    {
+     "t": "LLY",
+     "w": 8.0,
+     "cond_w": 3.0,
+     "orders": [
+      {
+       "id": "m1-1126-03",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "50일선 위를 지키는 주도주 시작분. RS 등급 92, 영업이익률 51.25%",
+       "links": [
+        {
+         "label": "Picker LLY",
+         "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+        },
+        {
+         "label": "TOP100 LLY",
+         "url": "https://hangseokemail-spec.github.io/top100/#co-lly"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "w": 4.0,
+       "sh": 2
+      },
+      {
+       "id": "m1-1126-04",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-04",
+       "reason": "사요 1차 매수가(첫 지지). 12/7 이노베이션 데이 전까지만 유효",
+       "links": [
+        {
+         "label": "Picker LLY",
+         "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 1331.6,
+       "w": 4.0,
+       "sh": 3
+      },
+      {
+       "id": "m1-1126-15",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-27",
+       "until": null,
+       "reason": "52주 고점 1,475.25 돌파 확인 뒤 추가",
+       "links": [
+        {
+         "label": "Picker LLY",
+         "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "cond": "LLY 종가가 $1,475.25 위로 올라가면",
+       "w": 3.0
+      }
+     ]
+    },
+    {
+     "t": "QQQ",
+     "w": 7.0,
+     "cond_w": 33.0,
+     "orders": [
+      {
+       "id": "m1-1126-02",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "지수 몫 시작분(C 안). 11/25 장중 저점 608.665 아래 종가면 손절이라 잃는 몫이 총자산의 0.3% 안팎",
+       "links": [
+        {
+         "label": "Paper 핫이슈 h1",
+         "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h1"
+        },
+        {
+         "label": "현황판",
+         "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "w": 7.0,
+       "sh": 11
+      },
+      {
+       "id": "m1-1126-12",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-27",
+       "until": null,
+       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면 더 싣는다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://hangseokemail-spec.github.io/chart/"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
+       "w": 12.0
+      },
+      {
+       "id": "m1-1126-14",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-27",
+       "until": null,
+       "reason": "풍향계 점수 55 이상(순풍 = 겁이 커진 날)에 작게 산다. 지금 51.0이라 바로 발동하지 않는다",
+       "links": [
+        {
+         "label": "풍향계",
+         "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "cond": "풍향계 점수 55 이상이면",
+       "w": 5.0
+      },
+      {
+       "id": "m1-1128-01",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "SPY 종가가 200일 이동평균 위로 올라서면",
+       "w": 6.0
+      },
+      {
+       "id": "m1-1128-02",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "나스닥 100도 자기 200일선을 되찾으면 나머지 절반. 고점 대비 QQQ -14.3%로 SPY -6.5%보다 약해 따로 확인한다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "QQQ 종가가 200일 이동평균 위로 올라서면",
+       "w": 6.0
+      },
+      {
+       "id": "m1-1128-03",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. 분산일이 날짜로 빠져 생기는 '경계'에는 반응하지 않는다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "Picker 위험 바늘이 '주의·정상'이면",
+       "w": 4.0
+      }
+     ]
+    },
+    {
+     "t": "ABBV",
+     "w": 5.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1126-10",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "50일선 280.27(바로 밑 지지 279.54). RS 등급 93, 손익비 2.99",
+       "links": [
+        {
+         "label": "Picker ABBV",
+         "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+        },
+        {
+         "label": "TOP100 ABBV",
+         "url": "https://hangseokemail-spec.github.io/top100/#co-abbv"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 280.27,
+       "w": 5.0,
+       "sh": 17
+      }
+     ]
+    },
+    {
+     "t": "TXN",
+     "w": 4.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1128-04",
+       "type": "limit",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "지지 265.31과 200일선이 겹치는 자리. Picker가 매수가를 245·228로 낮춰 크기를 4%로 줄인다",
+       "links": [
+        {
+         "label": "Picker TXN",
+         "url": "https://seoks.app/chart/#TXN"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "limit": 266,
+       "w": 4.0,
+       "sh": 15
+      }
+     ]
+    }
+   ],
+   "conds": [
+    {
+     "id": "m1-1126-16",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 11/25 장중 저점 아래 종가",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "QQQ 종가가 $608.00 아래로 내려가면",
+     "t": "QQQ",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1126-17",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 1208 아래",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "LLY 종가가 $1,208.00 아래로 내려가면",
+     "t": "LLY",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1126-18",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 286 아래",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "PANW 종가가 $286.00 아래로 내려가면",
+     "t": "PANW",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1126-20",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 266 아래",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "TSM 종가가 $266.00 아래로 내려가면",
+     "t": "TSM",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1126-21",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 255 아래",
+     "links": [
+      {
+       "label": "Picker ABBV",
+       "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "ABBV 종가가 $255.00 아래로 내려가면",
+     "t": "ABBV",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1126-22",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "QQQ",
+     "size": "전량",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m1-1126-23",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "PANW",
+     "size": "50%",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m1-1126-24",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "TXN",
+     "size": "50%",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m1-1126-25",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "TSM",
+     "size": "50%",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m1-1126-26",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 총자산이 고점 대비 8% 빠지면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "QQQ",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-27",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "PANW",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-28",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "TXN",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-29",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "TSM",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-30",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "PANW",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-31",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "TXN",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1126-32",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "TSM",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1128-05",
+     "type": "market",
+     "edition": "2026-11-28",
+     "from": "2026-11-30",
+     "until": null,
+     "reason": "손절. 둘째 지지 226.64 아래. Picker 첫 매수가 245보다 위에서 팔지 않게 내렸다",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://seoks.app/chart/#TXN"
+      },
+      {
+       "label": "11/28 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-28"
+      }
+     ],
+     "cond": "TXN 종가가 $224.00 아래로 내려가면",
+     "t": "TXN",
+     "size": "전량",
+     "group": "손절"
+    }
+   ]
+  },
+  "m2": {
+   "buys": [
+    {
+     "t": "SPY",
+     "w": 8.0,
+     "cond_w": 28.0,
+     "orders": [
+      {
+       "id": "m2-1126-02",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "S&P 500을 따라가는 몸통의 시작분(C 안). 11/25 장중 저점 696.275 아래 종가면 손절이라 잃는 몫이 작다",
+       "links": [
+        {
+         "label": "현황판",
+         "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+        },
+        {
+         "label": "풍향계",
+         "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "w": 8.0,
+       "sh": 11
+      },
+      {
+       "id": "m2-1126-11",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-27",
+       "until": null,
+       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://hangseokemail-spec.github.io/chart/"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
+       "w": 15.0
+      },
+      {
+       "id": "m2-1128-01",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "SPY 종가가 200일 이동평균 위로 올라서면",
+       "w": 8.0
+      },
+      {
+       "id": "m2-1128-02",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "Picker 위험 바늘이 '주의·정상'이면",
+       "w": 5.0
+      }
+     ]
+    },
+    {
+     "t": "XLV",
+     "w": 8.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m2-1126-03",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "50일선 위를 지키는 주도주가 헬스케어에 몰려 있다. 개별 종목 사건 없이 섹터로 담는다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://hangseokemail-spec.github.io/chart/"
+        },
+        {
+         "label": "Picker LLY",
+         "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "w": 8.0,
+       "sh": 43
+      }
+     ]
+    },
+    {
+     "t": "BRK-B",
+     "w": 7.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m2-1126-06",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-12-10",
+       "until": "2026-12-18",
+       "reason": "사요 1차(지지 549.96, 손익비 5.04). FOMC 뒤에만 체결",
+       "links": [
+        {
+         "label": "Picker BRK-B",
+         "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 549.96,
+       "w": 3.0,
+       "sh": 5
+      },
+      {
+       "id": "m2-1128-03",
+       "type": "limit",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "Picker 지지가 565.6으로 다시 잡혀 첫 몫을 그 바로 위로 내린다",
+       "links": [
+        {
+         "label": "Picker BRK-B",
+         "url": "https://seoks.app/chart/#BRK-B"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "limit": 566,
+       "w": 4.0,
+       "sh": 7
+      }
+     ]
+    },
+    {
+     "t": "XLP",
+     "w": 5.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m2-1126-04",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "저베타 바닥. 개별 방어주는 고점 근처라 ETF로 나누고 크기를 줄였다",
+       "links": [
+        {
+         "label": "Picker PG",
+         "url": "https://hangseokemail-spec.github.io/chart/#PG"
+        },
+        {
+         "label": "Picker KO",
+         "url": "https://hangseokemail-spec.github.io/chart/#KO"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "w": 5.0,
+       "sh": 54
+      }
+     ]
+    },
+    {
+     "t": "V",
+     "w": 3.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m2-1126-07",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "사요 1차(지지 413.83). 영업이익률 66.47%",
+       "links": [
+        {
+         "label": "Picker V",
+         "url": "https://hangseokemail-spec.github.io/chart/#V"
+        },
+        {
+         "label": "TOP100 V",
+         "url": "https://hangseokemail-spec.github.io/top100/#co-v"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 414,
+       "w": 3.0,
+       "sh": 7
+      }
+     ]
+    },
+    {
+     "t": "CVX",
+     "w": 2.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m2-1126-09",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "호르무즈 위험에 대한 보험. 사요 1차(지지 204.31, 손익비 2.69)",
+       "links": [
+        {
+         "label": "Picker CVX",
+         "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+        },
+        {
+         "label": "Paper 핫이슈 h9",
+         "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h9"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 204.31,
+       "w": 2.0,
+       "sh": 9
+      }
+     ]
+    }
+   ],
+   "conds": [
+    {
+     "id": "m2-1126-13",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 11/25 장중 저점 아래 종가",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "SPY 종가가 $696.00 아래로 내려가면",
+     "t": "SPY",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-14",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가가 50일선 아래",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "XLV 종가가 50일 이동평균 아래로 내려가면",
+     "t": "XLV",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-15",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가가 50일선 아래",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "XLP 종가가 50일 이동평균 아래로 내려가면",
+     "t": "XLP",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-16",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 528 아래",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "BRK-B 종가가 $528.00 아래로 내려가면",
+     "t": "BRK-B",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-17",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 379 아래",
+     "links": [
+      {
+       "label": "Picker V",
+       "url": "https://hangseokemail-spec.github.io/chart/#V"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "V 종가가 $379.00 아래로 내려가면",
+     "t": "V",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-19",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "손절: 종가 191.5 아래",
+     "links": [
+      {
+       "label": "Picker CVX",
+       "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "CVX 종가가 $191.50 아래로 내려가면",
+     "t": "CVX",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m2-1126-20",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "SPY",
+     "size": "전량",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m2-1126-21",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "XLV",
+     "size": "50%",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m2-1126-22",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "꼭지 심각이면 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "XLP",
+     "size": "50%",
+     "group": "꼭지 경보"
+    },
+    {
+     "id": "m2-1126-23",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 총자산이 고점 대비 4% 빠지면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 4% 이상 빠지면",
+     "t": "SPY",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-24",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 절반 축소",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 4% 이상 빠지면",
+     "t": "XLV",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-25",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 1단: 절반 축소",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 4% 이상 빠지면",
+     "t": "XLP",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-26",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 7% 이상 빠지면",
+     "t": "XLV",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-27",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 7% 이상 빠지면",
+     "t": "XLP",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-28",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 7% 이상 빠지면",
+     "t": "BRK-B",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-29",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 7% 이상 빠지면",
+     "t": "V",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1126-31",
+     "type": "market",
+     "edition": "2026-11-26",
+     "from": "2026-11-27",
+     "until": null,
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "links": [
+      {
+       "label": "11/26 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-11-26"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 7% 이상 빠지면",
+     "t": "CVX",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    }
+   ]
+  },
+  "editions": [
+   "2026-11-26",
+   "2026-11-28"
+  ]
+ }
 }
