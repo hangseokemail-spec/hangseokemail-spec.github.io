@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "PM",
+   "n": "Philip Morris International",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 아직 자리가 아니에요. 174달러·168달러대에서 나눠 사요",
+   "price": 187.8,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "ORCL",
+   "n": "Oracle Corporation",
+   "date": "2026-11-28",
+   "verdict": "마요",
+   "confidence": 65,
+   "headline": "지금은 사지 마요. 거래 없는 반나절 반등일 뿐이에요. 12/14 실적 뒤 111.64 위에서 다시 봐요",
+   "price": 107.13,
+   "team": "넷",
+   "valid_until": "2026-12-11"
+  },
+  {
+   "t": "MUFG",
+   "n": "Mitsubishi UFJ Financial Group Inc.",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 반등에 힘이 약해요. 18.68·17.77달러까지 내려오면 나눠 사요",
+   "price": 20.02,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "MU",
+   "n": "Micron Technology",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "반등은 반가워도 지금은 쫓아 사지 않아요. 450달러 근처에서 한 번만, 손절은 383달러예요",
+   "price": 646.95,
+   "team": "하나",
+   "valid_until": "2026-12-16"
+  },
+  {
+   "t": "MS",
+   "n": "Morgan Stanley",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "조금 올랐지만 아직 살 자리는 아니에요. 160.85·152.2달러에서 25%만 나눠 사요",
+   "price": 170.88,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "GOOGL",
    "n": "Alphabet Inc. (Class A)",
    "date": "2026-11-28",
@@ -162,17 +217,6 @@
    "confidence": 64,
    "headline": "회사는 크고 있지만 차트는 아직 내리는 중이에요. 618달러에서 버티면 15%만 사요",
    "price": 715.0,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "MUFG",
-   "n": "Mitsubishi UFJ Financial Group Inc.",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "값은 싼데 아직 내리는 중이에요. 18.68·17.77달러에서 조금씩 나눠 사요",
-   "price": 19.56,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -397,17 +441,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MS",
-   "n": "Morgan Stanley",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "싸졌지만 아직 떨어지는 중이에요. 160.85·152.2달러에서 25%만 나눠 사요",
-   "price": 167.55,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SHEL",
    "n": "Shell PLC",
    "date": "2026-11-27",
@@ -463,17 +496,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "ORCL",
-   "n": "Oracle Corporation",
-   "date": "2026-11-26",
-   "verdict": "마요",
-   "confidence": 64,
-   "headline": "지금은 사지 마요. 값은 싸지만 받쳐 줄 바닥이 없어요. 12/14 실적 뒤 111.64 위에서 다시 봐요",
-   "price": 103.88,
-   "team": "넷",
-   "valid_until": "2026-12-11"
-  },
-  {
    "t": "UNH",
    "n": "UnitedHealth Group",
    "date": "2026-11-26",
@@ -525,17 +547,6 @@
    "confidence": 64,
    "headline": "좋은 회사지만 지금은 저항 바로 밑이고 비싸요. 296달러·281달러에서 나눠 사요",
    "price": 316.98,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "PM",
-   "n": "Philip Morris International",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 지금은 자리가 나빠요. 174달러·168달러대에서 나눠 사요",
-   "price": 184.32,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -694,17 +705,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MU",
-   "n": "Micron Technology",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "이익에 비해 아주 싸지만 떨어지는 중이에요. 450달러 근처에서 한 번만, 손절은 383달러예요",
-   "price": 601.25,
-   "team": "넷",
-   "valid_until": "2026-12-16"
-  },
-  {
    "t": "WMT",
    "n": "Walmart",
    "date": "2026-11-26",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 09:10 KST"
+ "updated": "2026-11-28 09:20 KST"
 }

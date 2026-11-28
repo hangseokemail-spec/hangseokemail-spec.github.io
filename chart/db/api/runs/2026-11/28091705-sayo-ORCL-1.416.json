@@ -1,0 +1,65 @@
+{
+ "at": "2026-11-28T09:17:05+09:00",
+ "job": "sayo",
+ "target": "ORCL",
+ "usd": 1.4161,
+ "tokens": {
+  "in": 52653,
+  "out": 29397,
+  "cache_write": 42153,
+  "cache_read": 74457
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "ORCL 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22508,
+   "out": 9635,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1424
+  },
+  {
+   "label": "ORCL 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3073,
+   "cache_write": 32304,
+   "cache_read": 0,
+   "usd": 0.2234
+  },
+  {
+   "label": "ORCL 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3402,
+   "cache_write": 0,
+   "cache_read": 32304,
+   "usd": 0.075
+  },
+  {
+   "label": "ORCL 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3900,
+   "cache_write": 0,
+   "cache_read": 32304,
+   "usd": 0.0849
+  },
+  {
+   "label": "ORCL 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 29797,
+   "out": 9387,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.8904
+  }
+ ]
+}
