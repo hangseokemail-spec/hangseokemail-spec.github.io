@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "CRWD",
+   "n": "CrowdStrike",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "반등했어도 217달러는 아직 비싸요. 196·179달러에 합쳐 28%만 나눠 사요",
+   "price": 217.2,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AZN",
+   "n": "AstraZeneca PLC",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 184달러는 어중간해요. 176달러와 172달러에서 나눠 사요",
+   "price": 183.69,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "ANET",
+   "n": "Arista Networks",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "반등했지만 지금 174.73달러는 아직 살 자리가 아니에요. 148달러대에서 버티면 15%만 사요",
+   "price": 174.73,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "TSLA",
+   "n": "Tesla, Inc.",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "400달러는 쫓아 사지 않아요. 돌파가 확인되면 다시 판정하고, 매수는 297~307달러에서만 해요",
+   "price": 400.0,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "SPCX",
+   "n": "Space Exploration Technologies Corp.",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등했지만 아직 살 자리는 아니에요. 12/10 뒤 107·104.83달러에서 조금씩 나눠 사요",
+   "price": 133.59,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "PM",
    "n": "Philip Morris International",
    "date": "2026-11-28",
@@ -287,17 +342,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "CRWD",
-   "n": "CrowdStrike",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 209달러는 아직 어중간해요. 196·179달러에 합쳐 28%만 나눠 사요",
-   "price": 209.3,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "GS",
    "n": "Goldman Sachs",
    "date": "2026-11-27",
@@ -375,17 +419,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "ANET",
-   "n": "Arista Networks",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 좋지만 지금 163.99달러는 살 자리가 아니에요. 148달러대에서 버티면 15%만 사요",
-   "price": 163.99,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SAP",
    "n": "SAP  SE",
    "date": "2026-11-27",
@@ -448,17 +481,6 @@
    "confidence": 62,
    "headline": "싸지만 아직 내려가는 중이에요. 90.57·88.97달러에서 나눠 사요",
    "price": 94.13,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "AZN",
-   "n": "AstraZeneca PLC",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "좋은 회사지만 184달러는 어중간해요. 176달러와 172달러에서 나눠 사요",
-   "price": 184.21,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -738,28 +760,6 @@
    "valid_until": "2026-12-08"
   },
   {
-   "t": "TSLA",
-   "n": "Tesla, Inc.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "지금 380달러는 사지 않아요. 297~307달러로 내려와 버틸 때만 조금 사요",
-   "price": 380.14,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "SPCX",
-   "n": "Space Exploration Technologies Corp.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "빠르게 크는 회사지만 지금은 기다려요. 12/9 뒤 107·104.83달러에서 조금씩 나눠 사요",
-   "price": 127.44,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "AAPL",
    "n": "Apple Inc.",
    "date": "2026-11-26",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 09:20 KST"
+ "updated": "2026-11-28 09:31 KST"
 }

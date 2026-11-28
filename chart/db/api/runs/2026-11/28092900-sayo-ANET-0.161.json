@@ -1,0 +1,25 @@
+{
+ "at": "2026-11-28T09:29:00+09:00",
+ "job": "sayo",
+ "target": "ANET",
+ "usd": 0.1612,
+ "tokens": {
+  "in": 22287,
+  "out": 9202,
+  "cache_write": 9849,
+  "cache_read": 0
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "ANET 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22287,
+   "out": 9202,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 0.1612
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "at": "2026-11-28T09:22:10+09:00",
+ "job": "sayo",
+ "target": "SPCX",
+ "usd": 0.1308,
+ "tokens": {
+  "in": 22677,
+  "out": 8444,
+  "cache_write": 0,
+  "cache_read": 9849
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "SPCX 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22677,
+   "out": 8444,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1308
+  }
+ ]
+}

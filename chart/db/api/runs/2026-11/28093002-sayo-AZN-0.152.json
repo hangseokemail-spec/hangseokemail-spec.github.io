@@ -1,0 +1,25 @@
+{
+ "at": "2026-11-28T09:30:02+09:00",
+ "job": "sayo",
+ "target": "AZN",
+ "usd": 0.1525,
+ "tokens": {
+  "in": 22629,
+  "out": 10628,
+  "cache_write": 0,
+  "cache_read": 9849
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "AZN 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22629,
+   "out": 10628,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1525
+  }
+ ]
+}

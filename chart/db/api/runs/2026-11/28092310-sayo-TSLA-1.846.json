@@ -1,0 +1,65 @@
+{
+ "at": "2026-11-28T09:23:10+09:00",
+ "job": "sayo",
+ "target": "TSLA",
+ "usd": 1.8457,
+ "tokens": {
+  "in": 54760,
+  "out": 43573,
+  "cache_write": 43052,
+  "cache_read": 76255
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "TSLA 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 23405,
+   "out": 15082,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1986
+  },
+  {
+   "label": "TSLA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4567,
+   "cache_write": 33203,
+   "cache_read": 0,
+   "usd": 0.2578
+  },
+  {
+   "label": "TSLA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3751,
+   "cache_write": 0,
+   "cache_read": 33203,
+   "usd": 0.0821
+  },
+  {
+   "label": "TSLA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4724,
+   "cache_write": 0,
+   "cache_read": 33203,
+   "usd": 0.1016
+  },
+  {
+   "label": "TSLA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 31007,
+   "out": 15449,
+   "cache_write": 9849,
+   "cache_read": 0,
+   "usd": 1.2056
+  }
+ ]
+}
