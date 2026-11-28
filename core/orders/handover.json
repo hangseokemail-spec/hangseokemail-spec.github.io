@@ -1,133 +1,133 @@
 {
-  "_설명": "계정 B → 계정 A 예약 이관 장부(PLAN 2-1절). 순서: ① A 새 예약이 점검 모드로 한 번 돌아 a_check에 '<날짜> 통과'를 적는다 ② 계정 B(Paper 저녁 점검, b-account.md 주문)가 a_check가 있는 항목만 B 옛 예약을 끄고 b_off에 날짜를 적는다 ③ 그다음 실행부터 A가 본 실행을 한다. b_off가 비어 있는 동안 A는 아무것도 바꾸지 않는다(겹침 방지). 새 것 먼저, 옛 것은 나중.",
-  "seoks_comment": {
-    "name": "현황판 아침 코멘트",
-    "a_trigger": [
-      "trig_0194Mwb8LLKN9Kwm3iyBpxzG"
-    ],
-    "a_time": "화~토 06:12",
-    "b_old": "화~토 06:04 (현황판 프로젝트)",
-    "a_check": "2026-11-28 통과",
-    "a_issue": "",
-    "b_off": ""
-  },
-  "seoks_weights": {
-    "name": "현황판 가중치 점검",
-    "a_trigger": [
-      "trig_01JTqfFC2oRiBunbtioFXKbz"
-    ],
-    "a_time": "일 10:47",
-    "b_old": "토 (현황판 프로젝트)",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": ""
-  },
-  "sayo": {
-    "name": "사요? 마요? 자동 갱신",
-    "a_trigger": [
-      "trig_01K6VWsSFCgRnT1Ypa4c2nUk"
-    ],
-    "a_time": "화~토 10:17",
-    "b_old": "07:47 (Picker 프로젝트)",
-    "a_check": "2026-11-27 통과",
-    "a_issue": "",
-    "b_off": "2026-11-27 꺼짐"
-  },
-  "picker_weekly": {
-    "name": "Picker 주간 검토",
-    "a_trigger": [
-      "trig_01Eo5t3Af47uWLjj2KQ3dE1H"
-    ],
-    "a_time": "일 13:43",
-    "b_old": "토 10:43 (Picker 프로젝트)",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": ""
-  },
-  "picker_monthly": {
-    "name": "Picker 월간 재조정",
-    "a_trigger": [
-      "trig_01MfyH4Z5yM1RnuEY9nUMArT"
-    ],
-    "a_time": "매달 2일 10:37",
-    "b_old": "매달 2일 10:37 (Picker 프로젝트)",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": ""
-  },
-  "top100_earn": {
-    "name": "TOP100 실적 갱신",
-    "a_trigger": [
-      "trig_019wcgM5ADZbEonDDQ6uruvG",
-      "trig_018sTSpLZn7QL3x5988a4PG5"
-    ],
-    "a_time": "화·목 10:23, 토 13:23",
-    "b_old": "화·목·토 08:23 trig_01B4TFuxR6SmB2D9Fq7cxGKE (TOP100 프로젝트)",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": ""
-  },
-  "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
-  "paper_daily": {
-    "name": "일간지 제작",
-    "a_trigger": [
-      "trig_01NYQocSJo5DNfK7cSd3979G",
-      "trig_01K6C2PPDhCcSwYip6fGF9tW"
-    ],
-    "a_time": "화~토 04:26 제작 + 06:49 비상판 감시",
-    "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
-    "a_check": "2026-11-28 모의 통과(09:31~09:38 KST, 약 7분 — prep_digest 2초·paper-reader 1명 1.6분·매크로 담당 Opus 1명 3분·build_edition --check 18초·quick_edition --dry-run --force 1초, 비상판 제11호 조립 확인, 공개·claim 없음)",
-    "a_issue": "(막힘 아님 — 12/1 전 고칠 것) ① paper-reader 정의에 주제 JSON 형식이 없어 일꾼이 형식을 스스로 정함 → 지시문에 전날 data/drafts/<날짜>/topics_01.json 예시 경로를 주거나 .claude/agents/paper-reader.md에 형식 추가 ② 매크로 지침 카드 예시 detail 키(background)가 실제 원고(article·checks)와 다름 → EDITOR 4절 예시 맞추기 ③ 영역 담당 지시문에 decisions_pick.json·style_brief.md 절대 경로를 넣기(모의에서 못 찾음) ④ 카드에 비공개 방 판별(chatmap.json) 한 줄 추가",
-    "b_off": "",
-    "by": "Paper 편집국(계정 A 새 프로젝트)",
-    "note": "04:26 시작(계정 B 주간지 채팅 깨우기 04:29·B 안전장치 04:40보다 먼저 claim). 12/1 첫 실발행이 본 실행 — 계정 B 쪽은 claim(by \"A 예약\")을 보고 건너뜀"
-  },
-  "seokonomy": {
-    "name": "주간지 제작",
-    "a_trigger": [
-      "trig_01LXXVxnhtD5f1i5Mwy8VECD"
-    ],
-    "a_time": "토 06:26",
-    "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": "",
-    "by": "Paper 편집국(계정 A 새 프로젝트)"
-  },
-  "paper_evening": {
-    "name": "Paper 저녁 점검",
-    "a_trigger": [
-      "trig_015GtXJWGmj6H78tYAGR8U9Z"
-    ],
-    "a_time": "매일 18:40",
-    "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": "",
-    "by": "Paper 편집국(계정 A 새 프로젝트)"
-  },
-  "pc_collect": {
-    "name": "X·한경 수집(컴퓨터)",
-    "a_trigger": [
-      "trig_0172JgRmASqkompJht4PDJWV"
-    ],
-    "a_time": "07:54·17:54 (선생님 컴퓨터 desktop-knu9eat에 묶임)",
-    "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
-    "a_check": "",
-    "a_issue": "바탕화면 리포트 폴더가 예약에 안 붙음(이 컴퓨터에 폴더 연결 전) — 선생님이 편집국 채팅에 '+ → 폴더 추가'로 리포트 폴더를 붙이면 예약을 그 폴더와 함께 새로 묶음. 그 전엔 리포트 창고는 건너뛰고 X·한경만",
-    "b_off": "",
-    "by": "Paper 편집국(계정 A 새 프로젝트)"
-  },
-  "paper_weights": {
-    "name": "Paper 가중치 점검",
-    "a_trigger": [
-      "trig_01XcgGYptLAb7h13NfcsVr6X"
-    ],
-    "a_time": "1일·15일 13:47",
-    "b_old": "trig_01SEXysXwi87EBDbfpjcWRi9 1일·15일 13:47",
-    "a_check": "",
-    "a_issue": "",
-    "b_off": "",
-    "by": "Paper 편집국(계정 A 새 프로젝트)"
-  }
+ "_설명": "계정 B → 계정 A 예약 이관 장부(PLAN 2-1절). 순서: ① A 새 예약이 점검 모드로 한 번 돌아 a_check에 '<날짜> 통과'를 적는다 ② 계정 B(Paper 저녁 점검, b-account.md 주문)가 a_check가 있는 항목만 B 옛 예약을 끄고 b_off에 날짜를 적는다 ③ 그다음 실행부터 A가 본 실행을 한다. b_off가 비어 있는 동안 A는 아무것도 바꾸지 않는다(겹침 방지). 새 것 먼저, 옛 것은 나중.",
+ "seoks_comment": {
+  "name": "현황판 아침 코멘트",
+  "a_trigger": [
+   "trig_0194Mwb8LLKN9Kwm3iyBpxzG"
+  ],
+  "a_time": "화~토 06:12",
+  "b_old": "화~토 06:04 (현황판 프로젝트)",
+  "a_check": "2026-11-28 통과",
+  "a_issue": "",
+  "b_off": ""
+ },
+ "seoks_weights": {
+  "name": "현황판 가중치 점검",
+  "a_trigger": [
+   "trig_01JTqfFC2oRiBunbtioFXKbz"
+  ],
+  "a_time": "일 10:47",
+  "b_old": "토 (현황판 프로젝트)",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": ""
+ },
+ "sayo": {
+  "name": "사요? 마요? 자동 갱신",
+  "a_trigger": [
+   "trig_01K6VWsSFCgRnT1Ypa4c2nUk"
+  ],
+  "a_time": "화~토 10:17",
+  "b_old": "07:47 (Picker 프로젝트)",
+  "a_check": "2026-11-27 통과",
+  "a_issue": "",
+  "b_off": "2026-11-27 꺼짐"
+ },
+ "picker_weekly": {
+  "name": "Picker 주간 검토",
+  "a_trigger": [
+   "trig_01Eo5t3Af47uWLjj2KQ3dE1H"
+  ],
+  "a_time": "일 13:43",
+  "b_old": "토 10:43 (Picker 프로젝트)",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": ""
+ },
+ "picker_monthly": {
+  "name": "Picker 월간 재조정",
+  "a_trigger": [
+   "trig_01MfyH4Z5yM1RnuEY9nUMArT"
+  ],
+  "a_time": "매달 2일 10:37",
+  "b_old": "매달 2일 10:37 (Picker 프로젝트)",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": ""
+ },
+ "top100_earn": {
+  "name": "TOP100 실적 갱신",
+  "a_trigger": [
+   "trig_019wcgM5ADZbEonDDQ6uruvG",
+   "trig_018sTSpLZn7QL3x5988a4PG5"
+  ],
+  "a_time": "화·목 10:23, 토 13:23",
+  "b_old": "화·목·토 08:23 trig_01B4TFuxR6SmB2D9Fq7cxGKE (TOP100 프로젝트)",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": ""
+ },
+ "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
+ "paper_daily": {
+  "name": "일간지 제작",
+  "a_trigger": [
+   "trig_01NYQocSJo5DNfK7cSd3979G",
+   "trig_01K6C2PPDhCcSwYip6fGF9tW"
+  ],
+  "a_time": "화~토 04:26 제작 + 06:49 비상판 감시",
+  "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
+  "a_check": "2026-11-28 모의 통과(09:31~09:38 KST, 약 7분 — prep_digest 2초·paper-reader 1명 1.6분·매크로 담당 Opus 1명 3분·build_edition --check 18초·quick_edition --dry-run --force 1초, 비상판 제11호 조립 확인, 공개·claim 없음)",
+  "a_issue": "(막힘 아님 — 12/1 전 고칠 것) ① paper-reader 정의에 주제 JSON 형식이 없어 일꾼이 형식을 스스로 정함 → 지시문에 전날 data/drafts/<날짜>/topics_01.json 예시 경로를 주거나 .claude/agents/paper-reader.md에 형식 추가 ② 매크로 지침 카드 예시 detail 키(background)가 실제 원고(article·checks)와 다름 → EDITOR 4절 예시 맞추기 ③ 영역 담당 지시문에 decisions_pick.json·style_brief.md 절대 경로를 넣기(모의에서 못 찾음) ④ 카드에 비공개 방 판별(chatmap.json) 한 줄 추가",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)",
+  "note": "04:26 시작(계정 B 주간지 채팅 깨우기 04:29·B 안전장치 04:40보다 먼저 claim). 12/1 첫 실발행이 본 실행 — 계정 B 쪽은 claim(by \"A 예약\")을 보고 건너뜀"
+ },
+ "seokonomy": {
+  "name": "주간지 제작",
+  "a_trigger": [
+   "trig_01LXXVxnhtD5f1i5Mwy8VECD"
+  ],
+  "a_time": "토 06:26",
+  "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "paper_evening": {
+  "name": "Paper 저녁 점검",
+  "a_trigger": [
+   "trig_015GtXJWGmj6H78tYAGR8U9Z"
+  ],
+  "a_time": "매일 18:40",
+  "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "pc_collect": {
+  "name": "X·한경 수집(컴퓨터)",
+  "a_trigger": [
+   "trig_0172JgRmASqkompJht4PDJWV"
+  ],
+  "a_time": "07:54·17:54 (선생님 컴퓨터 desktop-knu9eat에 묶임)",
+  "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
+  "a_check": "",
+  "a_issue": "바탕화면 리포트 폴더가 예약에 안 붙음(이 컴퓨터에 폴더 연결 전) — 선생님이 편집국 채팅에 '+ → 폴더 추가'로 리포트 폴더를 붙이면 예약을 그 폴더와 함께 새로 묶음. 그 전엔 리포트 창고는 건너뛰고 X·한경만",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ },
+ "paper_weights": {
+  "name": "Paper 가중치 점검",
+  "a_trigger": [
+   "trig_01XcgGYptLAb7h13NfcsVr6X"
+  ],
+  "a_time": "1일·15일 13:47",
+  "b_old": "trig_01SEXysXwi87EBDbfpjcWRi9 1일·15일 13:47",
+  "a_check": "",
+  "a_issue": "",
+  "b_off": "",
+  "by": "Paper 편집국(계정 A 새 프로젝트)"
+ }
 }
