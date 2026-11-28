@@ -15,7 +15,7 @@ import json, os, sys, glob, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SITE = 'https://hangseokemail-spec.github.io'
+SITE = os.environ.get('SEOKS_SITE', 'https://seoks.app')  # 11/28 깃허브 Pages 멈춤 뒤 seoks.app(Cloudflare)을 읽는다
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
 CAL = json.load(open(os.path.join(ROOT, 'core', 'calendar.json'), encoding='utf-8'))['us']
 TODAY = dt.datetime.now(KST).date()

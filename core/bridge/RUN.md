@@ -28,7 +28,7 @@
 2. `python3 core/bridge/publish.py <판> --write` → `python3 core/model/engine.py`(새 주문 받기). `--write`가 가판대 카드 피드 `core/bridge/hub.json`과 `summaries.json`의 bridge 요약 한 줄(card_summary)도 함께 쓴다.
 3. 판단 기록(PLAN 3-4절, `core/decisions/README.md`): `python3 core/tools/decisions.py add '<JSON>'`로 두 줄 — ① app `editorial`, type `editorial`: chosen=판단 한 줄·국면, prediction은 틀렸다고 볼 조건 1번(metric·baseline·success_if·fail_if·horizon_days), confidence는 협의체 평균 확신/100, review_on은 그 조건의 기한 ② app `model_book`, type `model_book`: 그날 주문 요약(바뀐 것만; 주문이 없으면 type keep), prediction은 '20거래일 뒤 Alpha−QQQ, Keel 최대 낙폭 vs SPY'. by는 "Opus×3 협의" 또는 "Fable 의장 판정".
 4. `git pull --rebase` → 커밋(신원 hangseokemail-spec) → 푸시. 커밋 메시지 `Bridge <판> 아침 총평: <판단 한 줄>`.
-5. 1~10분 뒤 https://hangseokemail-spec.github.io/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
+5. 배포 예약(08:32) 뒤 https://seoks.app/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
 6. 측정(core/ops/README.md, 선생님 지시 11/28): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
 7. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
 7. 끝에 토큰·걸린 시간을 `core/bridge/runlog.jsonl`에 한 줄.

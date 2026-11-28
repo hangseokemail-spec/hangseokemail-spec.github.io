@@ -180,7 +180,7 @@ if err:
     sys.exit(1)
 
 # ---- 바늘(코드가 채움)과 쓰기
-wind = json.load(urllib.request.urlopen('https://hangseokemail-spec.github.io/seoks/data/wind.json', timeout=30))
+wind = json.load(urllib.request.urlopen('https://seoks.app/seoks/data/wind.json', timeout=30))  # 11/28 Pages 멈춤 뒤 seoks.app
 mt = J('chart/data/market_turn.json')['turn']
 zones = wind['zones']
 zn = [z['name'] for z in zones if wind['w'][-1] >= z['from']][-1]
