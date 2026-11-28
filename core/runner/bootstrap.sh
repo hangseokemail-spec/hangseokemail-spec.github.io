@@ -9,8 +9,9 @@
 #   (토큰 줄이 아직 없을 때만: root 셸 안에서 환경 변수 GITHUB_TOKEN(또는 GH_TOKEN)을 주면 GITHUB_TOKEN 줄로 넣는다.)
 #   다시 돌릴 때: sudo bash /srv/seoks/hub/core/runner/bootstrap.sh   (줄이 늘었거나 패키지 판이 바뀌었을 때)
 #   선택: --no-swap(zram·스왑 파일을 만들지 않음)  --no-start(타이머를 켜지 않음)
-#   1GB 모드(2026-11-28 주문 O-hq-9): 서버 전체에서 작업 하나씩(타이머 seoks-runner@all 하나), zram(zstd)+디스크 스왑 2GB(뒤 순위),
-#     seoks.slice 메모리 한도는 seoks-memmode가 1분마다 시간대별로(21~13시 650M/750M, 13~21시 게임 시간 300M/350M — jobs.json server.mem),
+#   2GB 모드(2026-11-29 주문 O-hq-15 — 서버 2GB로 올림, 예전 1GB 모드 O-hq-9): 큰 자리 하나(타이머 seoks-runner@all, 무거운 작업 포함 한 번에 하나)
+#     + 작은 자리 하나(타이머 seoks-runner@light, 예상 100MB 아래 가벼운 작업만 동시에 하나), zram(zstd, 메모리 50%)+디스크 스왑 2GB(뒤 순위),
+#     seoks.slice 메모리 한도는 seoks-memmode가 1분마다 시간대별로(21~13시 1250M/1400M, 13~21시 게임 시간 620M/700M — jobs.json server.mem),
 #     게임(:80)·Caddy(:443)·Nova(:8787)는 OOMScoreAdjust=-500(drop-in만, 서비스 파일 본문·재시작 없음), 본부 작업은 +500.
 set -euo pipefail
 
@@ -38,15 +39,15 @@ fi
 PYV=$(python3 -c 'import sys;print("%d%02d"%sys.version_info[:2])')
 [ "$PYV" -ge 310 ] || { echo "파이썬 3.10 이상이 필요(지금 $(python3 -V)) — 지휘 본부에 알려 주세요"; exit 1; }
 
-say "2/10 메모리 늘리기(zram zstd 75% 먼저, 디스크 스왑 2GB 뒤 순위, swappiness 80)"
+say "2/10 메모리 늘리기(zram zstd 50% 먼저, 디스크 스왑 2GB 뒤 순위, swappiness 60)"
 MEM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
 NCPU=$(nproc)
 cat > /usr/local/sbin/seoks-zram <<'ZR'
 #!/bin/sh
-# zram 스왑(zstd, 메모리의 75%, 순위 100). 이미 zram 스왑이 있으면 그대로.
+# zram 스왑(zstd, 메모리의 50% — 2GB 서버면 약 1GB, 순위 100). 이미 zram 스왑이 있으면 그대로(크기를 바꾸려면 swapoff 뒤 다시).
 grep -q '^/dev/zram' /proc/swaps && exit 0
 modprobe zram 2>/dev/null || exit 1
-KB=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo) * 75 / 100 ))
+KB=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo) * 50 / 100 ))
 DEV=$(zramctl --find --size ${KB}KiB --algorithm zstd 2>/dev/null) || DEV=$(zramctl --find --size ${KB}KiB) || exit 1
 mkswap -q "$DEV" >/dev/null && swapon -p 100 "$DEV"
 ZR
@@ -77,7 +78,7 @@ ZU
   if [ -f /swapfile-seoks ]; then
     sed -i '/swapfile-seoks/d' /etc/fstab; echo '/swapfile-seoks none swap sw,pri=10 0 0' >> /etc/fstab
   fi
-  printf 'vm.swappiness=80\nvm.page-cluster=0\n' > /etc/sysctl.d/90-seoks-mem.conf
+  printf 'vm.swappiness=60\nvm.page-cluster=0\n' > /etc/sysctl.d/90-seoks-mem.conf
   sysctl -q -p /etc/sysctl.d/90-seoks-mem.conf || true
   swapon --show || true
 fi
@@ -269,7 +270,7 @@ now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
 x, f = now.hour * 60 + now.minute, (lambda t: int(t[:2]) * 60 + int(t[3:]))
 mode = 'game' if f(g[0]) <= x < f(g[1]) else 'night'
 v = s.get('mem', {}).get(mode, {})
-print(mode, v.get('high', '300M' if mode == 'game' else '650M'), v.get('max', '350M' if mode == 'game' else '750M'),
+print(mode, v.get('high', '620M' if mode == 'game' else '1250M'), v.get('max', '700M' if mode == 'game' else '1400M'),
       ','.join(str(p) for p in s.get('protect_ports', [80, 443, 8787])))
 PY
 )
@@ -307,10 +308,10 @@ for d in "$ROOT"/repos/*/; do
   b=$(basename "$d"); [ -n "$b" ] && [ "$b" != all ] && [ "$b" != "*" ] && rm -rf -- "$ROOT/repos/$b"
 done
 # 실행기 묶음 처음 값(밤 한도) — 그 뒤로는 seoks-memmode가 시간대별로 바꿈
-read -r HIGHM MAXM < <(python3 -c "import json;m=json.load(open('$R/jobs.json')).get('server',{}).get('mem',{}).get('night',{});print(m.get('high','650M'),m.get('max','750M'))")
+read -r HIGHM MAXM < <(python3 -c "import json;m=json.load(open('$R/jobs.json')).get('server',{}).get('mem',{}).get('night',{});print(m.get('high','1250M'),m.get('max','1400M'))")
 QUOTA=$(( NCPU > 1 ? (NCPU - 1) * 100 : 60 ))
 
-say "10/10 systemd(seoks.slice · seoks-runner@all 1분마다 · seoks-memmode 1분마다)"
+say "10/10 systemd(seoks.slice · seoks-runner@all·@light 1분마다 · seoks-memmode 1분마다)"
 cat > /etc/systemd/system/seoks.slice <<EOF
 [Unit]
 Description=Seoks 서버 실행기 묶음(구구탑 게임보다 뒤로)
@@ -368,7 +369,7 @@ WantedBy=timers.target
 EOF
 LANES=$(python3 -c "import json;print(' '.join(json.load(open('$R/jobs.json'))['lanes']))")
 echo "$LANES" > $ROOT/state/lanes.txt; chown seoks:seoks $ROOT/state/lanes.txt
-TIMERS=all   # 1GB 모드: 타이머 하나가 모든 줄을 본다(줄은 순서·상태 이름만)
+TIMERS="all light"   # 2GB 모드: 큰 자리(all)·작은 자리(light) — 둘 다 모든 줄을 본다(줄은 순서·상태 이름만)
 systemctl daemon-reload
 systemctl enable --now -q seoks-memmode.timer
 /usr/local/sbin/seoks-memmode || true
@@ -378,12 +379,12 @@ if [ "$START" = 1 ] && [ -n "$(tokval)" ]; then
   for U in $(systemctl list-units --all --plain --no-legend 'seoks-runner@*.timer' | awk '{print $1}'); do
     L=${U#seoks-runner@}; L=${L%.timer}; echo " $TIMERS " | grep -q " $L " || systemctl disable --now -q "$U"
   done
-  echo "켠 타이머: seoks-runner@$TIMERS(작업은 한 번에 하나 — 줄: $LANES)"
+  echo "켠 타이머: seoks-runner@{$TIMERS}(큰 자리 하나 + 작은 자리 하나 — 줄: $LANES)"
 else
   echo "타이머는 아직 안 켬(깃허브 토큰 없음 또는 --no-start)"
 fi
 
-say "끝 — 메모리 ${MEM_MB}MB·CPU ${NCPU}개 → 실행기 몫 지금 $(systemctl show -p MemoryMax --value seoks.slice | numfmt --to=iec)·CPU ${QUOTA}% (13~21시 350M, 그 밖 750M)"
+say "끝 — 메모리 ${MEM_MB}MB·CPU ${NCPU}개 → 실행기 몫 지금 $(systemctl show -p MemoryMax --value seoks.slice | numfmt --to=iec)·CPU ${QUOTA}% (13~21시 700M, 그 밖 1400M)"
 swapon --show || true
 sudo -u seoks env HOME=$ROOT/home SEOKS_ROOT=$ROOT SEOKS_SECRETS=$SEC $ROOT/venv/bin/python $R/runner.py --dry | head -60 || true
 echo

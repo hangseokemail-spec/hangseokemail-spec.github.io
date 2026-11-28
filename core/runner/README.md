@@ -2,19 +2,22 @@
 
 **2026-11-28 선생님 결정(14:36~14:40, 새 판)**: 깃허브는 코드·자료 창고로만 쓴다(Actions·Pages 안 씀). **아마존 서버(3.34.169.45, 서울, 구구탑과 같이 씀)가 시계·계산**, 화면은 Cloudflare(seoks.app), 글·판단은 계정 A Claude 예약. 서버 첫 설치는 구구탑 프로젝트가 한 번 하고, 그 뒤 서버는 **1분마다 허브를 당겨 이 폴더의 `jobs.json`을 읽고 스스로 맞춰 돈다** — 지휘 본부는 작업표만 고친다(클라우드에서 서버 SSH 불가). 주문 O-hq-5(조사)·O-hq-7(실행기). 조사 첫 판·잰 시간: `core/ops/actions-fallback.md`.
 
-## 0. 1GB 모드 (2026-11-28 주문 O-hq-9 — 선생님 결정 "1GB 그대로, 대안으로" 16:23, 게임 시간 16:24)
-서버: Lightsail **1GB RAM · 2 vCPU · 40GB SSD**, 게임(:80)·Caddy(:443)·Nova(:8787) 상주. 아이들 게임 시간 **13:00~21:00(주말 포함)**, 21시 뒤로는 게임 없음.
-- **한 번에 하나**: 서버 잠금(`state/locks/server.lock`, flock) 하나. 타이머는 `seoks-runner@all` 하나가 1분마다 모든 줄의 차례를 보고 하나씩 돌린다. 줄(lane)은 순서·상태 파일 이름일 뿐. 다른 작업이 서버를 쓰는 동안 지나간 시각은 끝난 뒤 한 번 줍는다(최대 12시간).
-- **아침 순서**(06:00~08:45, `server.morning.order`): 풍향계(keys-work) → Picker(chart-daily·flags) → Paper 수집(nd-close·gemini-tasks·collect·research…) → Bridge → 배포. 목록에 없는 작업은 그 뒤.
-- **시간대 한도**(`server.mem`, root 도우미 `seoks-memmode`가 1분마다 `seoks.slice`에 건다): 21:00~13:00 MemoryHigh 650M / MemoryMax 750M, **13:00~21:00(게임 시간) 300M / 350M**. `heavy: true` 작업은 게임 시간에 시작하지 않고 21시 뒤로 미룬다. `not_during`(예 04:20~08:45) 창에는 그 작업을 시작하지 않는다(서버 잠금을 오래 잡는 API 작업이 아침을 막지 않게).
+## 0. 2GB 모드 (2026-11-29 주문 O-hq-15 — 선생님 06:41 "아마존 서버 2g로 업데이트 했어… 최대 메모리를 쓰는 타임이 몰리지 않게만". 예전 1GB 모드 O-hq-9)
+서버: Lightsail **2GB RAM · 2 vCPU**, 게임(:80)·Caddy(:443)·Nova(:8787) 상주(11/29 06:41 재시작 뒤 셋 다 200). 아이들 게임 시간 **13:00~21:00(주말 포함)**, 21시 뒤로는 게임 없음.
+- **자리 둘**: 큰 자리(잠금 `server`, 타이머 `seoks-runner@all`) — 무거운 작업을 포함해 한 번에 하나. 작은 자리(잠금 `light`, 타이머 `seoks-runner@light`) — 예상 최대 메모리 `mem_mb`가 `server.light_mb`(100MB) 아래이고 heavy가 아닌 작업만, 큰 자리와 동시에 하나까지(`light_slots` 0이면 끔). `mem_mb`가 없으면 작은 자리에서 안 돈다.
+- **겹침 막기**: 같은 저장소 폴더는 한 작업만(저장소 잠금 `repo-<저장소>@<갈래>` — 감시 확인·실패 회신도 지킴), 같은 작업은 한 번에 하나(작업 잠금). 상태 파일은 상태 잠금(`state`) 안에서만 읽고 쓰고, 작업이 끝나면 다시 읽어 그 작업 칸만 고친다. 다른 작업이 자리를 쓰는 동안 지나간 시각은 끝난 뒤 한 번 줍는다(최대 12시간, 자리마다 `last_eval`·`last_eval_light`).
+- **무거운 작업 시각 분산**: `mem_mb` ≥ `server.heavy_mb`(200)인 시각표 작업은 같은 10분 칸에 둘 이상 두지 않는다. 점검 `python3 core/runner/memgrid.py`(겹침 수), 표 `--table`. 11/29에 06:37 배포 → 06:47, TOP100 06:40 → 06:52, Picker 예비 07:30 → 07:45로 옮겨 겹침 6 → 0(발행 사슬 06:30 풍향계·07:00 Paper·07:30 SEOKONOMY·08:30 Bridge와 텔레그램 03:40·유튜브 04:31·레딧 05:30은 그대로 — 그 뒤 배포는 감시 배포가 바로 함).
+- **아침 순서**(06:00~08:45, `server.morning.order`): 풍향계(keys-work) → Picker(chart-daily·flags) → Paper 수집(nd-close·gemini-tasks·collect·research…) → Bridge → 배포. 목록에 없는 작업은 그 뒤. 두 자리 모두 이 순서로 고른다.
+- **시간대 한도**(`server.mem`, root 도우미 `seoks-memmode`가 1분마다 `seoks.slice`에 건다 — 두 자리 합계): 21:00~13:00 MemoryHigh 1250M / MemoryMax **1400M**, **13:00~21:00(게임 시간) 620M / 700M**. `heavy: true` 작업은 게임 시간에 시작하지 않고 21시 뒤로 미룬다. `not_during`(예 04:20~08:45) 창에는 그 작업을 시작하지 않는다.
 - **메모리 넘침**: 본부 작업 `OOMScoreAdjust=+500`, 게임·Caddy·Nova `-500`(서비스 drop-in + 1분마다 `/proc` 값 확인 — 서비스 파일 본문·재시작 없음). 본부 작업이 OOM으로 죽으면 한 번 다시(게임 시간이면 21시 뒤).
-- **메모리 늘리기**: zram(zstd, 메모리 75%, 스왑 순위 100) → 디스크 스왑 2GB(`/swapfile-seoks`, 순위 10), `vm.swappiness=80`·`page-cluster=0`.
-- **기록**: 작업마다 `rss_mb`(가장 큰 프로세스 — wait4)·`cg_mb`(묶음 전체 최고치, 캐시 포함 — 2초마다)를 실행 기록(runner_log.jsonl)과 runner_status.json에.
-- **저장소 한 벌**: `/srv/seoks/repos/all/<저장소>@<갈래>`(예전엔 줄마다 — news-data 세 벌). news-data는 `/data/drafts/`를 안 받는다(sparse, `server.repos`).
-- **장중 고리 → 한 번씩**: chart-live·top100-quotes는 6시간 고리 대신 장중 30분마다 한 번(몇 초)씩. 장 밖이면 `checks.py us-closed`로 건너뜀.
-- **어디서 돌까**: 모든 작업에 `where`(`server`). `cloud_candidate`가 적힌 것은 클라우드로 옮길 수 있는 후보 — 지휘 본부가 `where: "cloud"`로 바꾸면 서버는 그 작업을 안 돌린다(클라우드 예약이 맡음).
+- **메모리 늘리기**: zram(zstd, 메모리 **50%** — 2GB면 약 1GB, 스왑 순위 100) → 디스크 스왑 2GB(`/swapfile-seoks`, 순위 10), `vm.swappiness=60`·`page-cluster=0`(`server.zram`). 1GB 때는 75%·80. 이미 zram이 켜진 서버는 그대로 두므로 크기를 바꾸려면 `sudo swapoff /dev/zram0 && sudo zramctl --reset /dev/zram0 && sudo /usr/local/sbin/seoks-zram`.
+- **기록**: 작업마다 `rss_mb`(가장 큰 프로세스 — wait4)·`cg_mb`(그 자리 서비스 묶음 최고치, 캐시 포함 — 2초마다)·`seat`(big·light)를 실행 기록(runner_log.jsonl)에, 지금까지 가장 컸던 값 `mem_peak`를 runner_status.json에. 작업표 `mem_mb`(예상, `mem_src`에 근거)는 서버 첫 주 `mem_peak.rss_mb`로 고친다.
+- **메모리 시험**: `probe-mem`(11/29 11:00 한 번, 늦게 서면 21:00~23:30) — 텔레그램·유튜브(2개만, 무료 키)·레딧(Gemini 무료 키) 수집을 실제로 한 번씩 돌려 단계마다 peak RSS·초·막힘 낌새를 `core/ops/probe_mem.json`에(`memprobe.py`, 모은 자료는 커밋 안 함). 통로 상태만 보는 `probe-social`(11:30)과 짝.
+- **저장소 한 벌**: `/srv/seoks/repos/all/<저장소>@<갈래>`. news-data는 `/data/drafts/`를 안 받는다(sparse, `server.repos`).
+- **장중 고리 → 한 번씩**(1GB 때 정함, 그대로): chart-live·top100-quotes는 장중 30분마다 한 번(몇 초)씩. 장 밖이면 `checks.py us-closed`로 건너뜀.
+- **어디서 돌까**: 모든 작업에 `where`(`server`). `cloud_candidate`가 적힌 것은 클라우드로 옮길 수 있는 후보 — 지휘 본부가 `where: "cloud"`로 바꾸면 서버는 그 작업을 안 돌린다.
 
-### 잰 메모리 (11/28 클라우드, cgroup v1 750MB 한도로 1GB 흉내 — `mem_measured` 칸)
+### 잰 메모리 (11/28 클라우드, cgroup v1 750MB 한도로 1GB 흉내 — `mem_measured` 칸. 2GB 모드의 예상값은 작업표 `mem_mb`)
 | 작업 | 가장 큰 프로세스 RSS | 묶음 최고(캐시 포함) | 걸린 시간 | 게임 시간 350M | 비고 |
 |---|---|---|---|---|---|
 | chart-daily | **294MB** | 671MB | 152초 | 350M 한도로도 143초에 끝남(캐시만 줄어듦) | 가장 큼(lightgbm·pandas). heavy |
@@ -32,7 +35,7 @@
 
 ## 1. 어떻게 도나
 ```
-systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
+systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(작은 자리) — 1분마다
   └ /srv/seoks/bin/seoks-tick <줄>      ← 실행기 코드가 깨져도 5분마다 허브를 다시 당김
       └ runner.py tick --lane <줄>
           ① 허브 당기기(/srv/seoks/hub, 50초에 한 번) → requirements.txt가 바뀌었으면 venv에 설치
@@ -40,7 +43,7 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
           ③ 한 번에 하나씩: /srv/seoks/repos/<줄>/<저장소>@<갈래> 를 최신으로(얕게 받고 이어 받기) → cmd → 바뀐 것만 커밋 → pull --rebase → push
           ④ /srv/seoks/state/log/<날짜>.jsonl 에 한 줄(작업·시각·성공·초) → runner-log 작업이 하루 한 번 허브 core/ops/runner_log.jsonl 로
 ```
-- **줄(lane)** = 예전 깃허브 concurrency 묶음. 1GB 모드에서는 줄끼리도 겹치지 않는다(0절). 지금 줄 9개: `main`(Picker·Stock·TOP100·Bridge) `slow`(얼리기·국내 실적) `seoks`(풍향계) `paper`(Paper 수집·스크리닝) `codex`(GPT 작업) `quick`(Paper 마감·Gemini — 편집국이 부름) `signal`(주문 색인·판단 기록·신선도·배포·기록) `live-chart` `live-top100`(장중 고리).
+- **줄(lane)** = 예전 깃허브 concurrency 묶음. 2GB 모드에서는 큰 자리 하나·작은 자리 하나로 돈다(0절). 지금 줄 9개: `main`(Picker·Stock·TOP100·Bridge) `slow`(얼리기·국내 실적) `seoks`(풍향계) `paper`(Paper 수집·스크리닝) `codex`(GPT 작업) `quick`(Paper 마감·Gemini — 편집국이 부름) `signal`(주문 색인·판단 기록·신선도·배포·기록) `live-chart` `live-top100`(장중 고리).
 - 모든 작업은 `seoks.slice` 안: 메모리 상한(0절 시간대 한도), CPU 몫 20(구구탑보다 뒤), nice 15, 입출력 idle, OOMScoreAdjust +500.
 - **같은 날 성공했으면 건너뜀**(`daily: true` — 예비 시각용), 작업 줄 잠금(flock), **2번 연달아 실패하면** `core/orders/replies/`에 회신 한 장(`fail_reply_after`로 바꿈). 비밀값이 없으면 실패가 아니라 `skip-secret`으로 적고 건너뜀.
 - **꺼졌다 켜지면**: `daily` 작업은 그날 0시부터, 나머지는 `late_ok_min`(기본 90분) 안의 놓친 시각을 **한 번** 줍는다. 처음 설치한 날은 지난 시각을 줍지 않고 기록만 한다.
@@ -69,19 +72,20 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
 | `heavy` `not_during` | 게임 시간(13~21시)에 시작 안 함 · 이 창(`[["04:20","08:45"]]`)에 시작 안 함 — 둘 다 풀리는 시각까지 미룸 |
 | `where` `where_why` `cloud_candidate` `mem_measured` | 어디서 돌까(`server`·`cloud` — cloud면 서버는 안 돌림) · 서버여야 하는 까닭 · 클라우드로 옮길 수 있는 까닭 · 잰 메모리 |
-| (맨 위) `server` | 1GB 모드 설정: `game_hours`·`mem`(night·game의 high·max)·`morning`(from·to·order)·`oom_retry`·`repos`(sparse_exclude)·`protect_ports`(기본 80·443·8787) |
+| `mem_mb` `mem_src` | 예상 최대 메모리(MB, 가장 큰 프로세스) · 그 근거(잼/추정) — 작은 자리 여부·무거운 작업 시각 분산에 씀 |
+| (맨 위) `server` | 2GB 모드 설정: `game_hours`·`mem`(night·game의 high·max)·`light_mb`·`light_slots`·`heavy_mb`·`zram`·`morning`(from·to·order)·`oom_retry`·`repos`(sparse_exclude)·`protect_ports`(기본 80·443·8787) |
 
 ## 3. 옮긴 작업 전부 (워크플로 39개 + 배포·기록·백업 — 9개 저장소, news·guru13f·top100-work는 워크플로 없음. 11/29 O-hq-13: collect.yml을 텔레그램·유튜브·레딧·나머지 넷으로 나눔)
 비밀값은 이름만. 잰 시간은 11/28 클라우드 작업 환경(첫 판 실행기 `core/ops/actions-fallback.md`와 이 실행기 `--run`).
 
 | 작업(줄) | KST 시각 / 트리거 | 하는 일(cmd 요약) | 비밀값 | 외부 주소 | 커밋 | 12/1 아침 | 잰 시간 |
 |---|---|---|---|---|---|---|---|
-| chart-daily(main) | 화~토 06:35·07:30(예비), chart-live 끝나면, chart/tools 바뀌면 | fetch.py → engine.py --daily → top10_hist → sayo daily | - | Yahoo query1 | chart/data·db/log·db/top10 | **꼭** | 2.5분(첫 판) · 110초(이 실행기, 시세 캐시 처음) |
+| chart-daily(main) | 화~토 06:35·07:45(예비), chart-live 끝나면, chart/tools 바뀌면 | fetch.py → engine.py --daily → top10_hist → sayo daily | - | Yahoo query1 | chart/data·db/log·db/top10 | **꼭** | 2.5분(첫 판) · 110초(이 실행기, 시세 캐시 처음) |
 | chart-sayo-flags(main) | chart-daily 뒤 | sayo.py flags(O-picker-4) | - | - | chart/data/sayo/flags.json | 좋음 | 6초(wip/runner-test 564f329) |
 | chart-api-sayo-auto(main) | chart-daily 뒤 | sayo_api.py claim·auto(설정·키 없으면 건너뜀) | ANTHROPIC_API_KEY | api.anthropic.com | chart/data/sayo·db/sayo·db/api | 아니오(10:17 예약) | - |
 | chart-api-weekly(main) | 토 10:43·14:13 | weekly.py prep → weekly_api.py run | ANTHROPIC_API_KEY | Yahoo, api.anthropic.com | chart | 아니오 | - |
 | chart-api 요청(꺼짐) | 화면 단추(workflow_dispatch) | - | - | - | - | 아니오 | 서버가 받을 길 없음 → Picker 주문감 |
-| chart-live(live-chart) | 장중 30분마다(22~06시 :02·:32, 장 밖이면 건너뜀) | live.py 한 번(1GB 모드 — 예전 6시간 고리 live_loop.py) | - | Yahoo | chart/data/live.json | 아니오 | 몇 초 |
+| chart-live(live-chart) | 장중 30분마다(22~06시 :02·:32, 장 밖이면 건너뜀) | live.py 한 번(1GB 때 정함 — 예전 6시간 고리 live_loop.py) | - | Yahoo | chart/data/live.json | 아니오 | 몇 초 |
 | bridge-model(main) | 화~토 07:25·09:15 | core/model/engine.py | (GH_TOKEN → GITHUB_TOKEN, 공개 주소 404 대비) | Yahoo, 풍향계 wind.json | core/model/* | **꼭** | 4초 |
 | core-fresh(signal) | 화~토 06:45·07:40, 일 08:40, 평일 13:10, 화~토 00:15·02:15, core/kick/core-fresh.txt | check.py·punctuality.py, 늦은 작업 줄 세우기 | GH_TOKEN → GITHUB_TOKEN | api.github.com | core/fresh/status.json·punctuality.jsonl | 좋음 | 4초 |
 | core-decisions(signal) | 매일 07:35, core/decisions/*.jsonl | decisions.py all(문제면 회신, 이슈 대신) | - | - | due.json·scoreboard.json | 미룸 | 1초 |
@@ -92,8 +96,8 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | keys-work-auto(seoks) | 화~토 06:05·06:20·06:35·06:50·07:10·07:40 | actions_run.py auto 예약(멱등) | FINVIZ_AUTH, FRED_KEY, ONESIGNAL_KEY | elite.finviz, api.stlouisfed, 네이버 | data | **꼭** | (키 없음) |
 | keys-work-signal(seoks) | .github/triggers/*, data/manual.json | 신호 파일대로 auto·recalc·check·collect·notify·factors | 위 셋 | 위와 같음 | data | **꼭**(05:56 해설 작업의 auto 신호) | (키 없음) |
 | freeze(slow) | 화~토 07:20·08:50·10:20(예비), 토 08:40, 일 12:20, freeze/kick.txt | freeze.py + 평일 아침 finviz_snap.py, 태그 f-날짜 | GH_TOKEN → SRC_TOKEN, (FINVIZ_KEY·FINVIZ_AUTH) | github, elite.finviz | snap | 좋음 | 13초(Finviz 빼고) |
-| top100-daily(main) | 화~토 06:40, top100-quotes 끝나면 | update_daily.py·update_quotes.py → data 갈래 | - | Yahoo | top100 data 갈래 | **꼭** | 29초(이 실행기) |
-| top100-quotes(live-top100) | 장중 30분마다(chart-live와 같음) | update_quotes.py 한 번 → data 갈래(1GB 모드 — 예전 6시간 고리) | - | Yahoo | data 갈래 | 아니오 | 몇 초 |
+| top100-daily(main) | 화~토 06:52(11/29 06:40에서 — 06:47 배포와 칸 나눔), top100-quotes 끝나면 | update_daily.py·update_quotes.py → data 갈래 | - | Yahoo | top100 data 갈래 | **꼭** | 29초(이 실행기) |
+| top100-quotes(live-top100) | 장중 30분마다(chart-live와 같음) | update_quotes.py 한 번 → data 갈래(1GB 때 정함 — 예전 6시간 고리) | - | Yahoo | data 갈래 | 아니오 | 몇 초 |
 | top100-admin(꺼짐) | 깃허브 이슈 | - | - | - | - | 아니오 | - |
 | nd-telegram(paper) | **매일 03:40**(O-hq-13) | collect_telegram.py(사용자 세션 Telethon, 잠긴 config/tg_session.enc) | TG_API_ID, TG_API_HASH | 텔레그램 MTProto | data/raw/<날>/telegram.json·dialogs.json | **꼭** | (키 없음) |
 | nd-collect(paper) | triggers/collect(편집국 04:26~04:28), 예비 매일 04:40(finviz.json 있으면 건너뜀) | (텔레그램은 03:40이 없을 때만) Finviz·종목·실적·시장·Gemini 뉴스 — 단계마다 실패해도 다음으로 | FINVIZ_API_KEY, (GEMINI 둘·TG 둘) | elite.finviz, Yahoo, googleapis | data/raw·data/ops/api_log.jsonl | **꼭** | (키 없음) |
@@ -109,8 +113,9 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | nd-cover·nd-chart-art·nd-seokscope-gpt·nd-reddit·nd-codex-test·nd-codex-login(codex) | triggers/<이름> | Codex(GPT) 그림·조사·로그인 | TG_API_ID, TG_API_HASH(+reddit GEMINI) | chatgpt.com | config/codex_auth.enc·data/… | 아니오 | - |
 | nd-telegram-login(꺼짐) | triggers/login | QR 로그인 | TG 셋 | 텔레그램 | config/tg_session.enc | 아니오 | QR이 서버 로그에만 찍혀 꺼 둠 |
 | etf-* 8개(꺼짐) | - | 폐간(11/28) | - | - | - | 아니오 | 켜지 않음 |
-| **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + 화~토 06:37·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
+| **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + 화~토 06:47(11/29 06:37에서 — 06:35 Picker와 칸 나눔)·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
 | probe-social(signal) | **11/29 11:30~12:59 한 번**(서버가 늦게 서면 21:00~23:30, `once`) | probe_social.py — 텔레그램 TCP·세션 인증, YouTube Data API, Gemini 두 키, 유튜브 화면·자막, 레딧 JSON, chatgpt.com, Finviz 상태 코드·건수만 | (TG 둘·YOUTUBE·GEMINI 둘, 있으면) | 위 주소 | core/ops/probe_social.json | - | 이 세션 몇 초 |
+| probe-mem(signal) | 11/29 11:00 한 번(늦게 서면 21:00~23:30, 12:45~21:00엔 시작 안 함) | memprobe.py — 텔레그램·유튜브(2개)·레딧 Gemini 수집을 실제로 한 번씩, 단계마다 peak RSS·초·막힘 낌새만 | (TG 둘, YOUTUBE_API_KEY, GEMINI_API_KEY — 유료 키는 안 넣음) | 텔레그램, googleapis | core/ops/probe_mem.json(모은 자료는 커밋 안 함) | - | O-hq-15 |
 | backup-repos(slow) | 매일 03:00(03:35 넘겨 깨면 09:00 뒤로, heavy) | backup.sh daily — 저장소 전부 git 거울 → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일 | (GITHUB_TOKEN — 목록 API만) | github | 없음(backup/last.json) | 아니오 | 거울 약 0.4GB+ |
 | backup-drive(꺼짐) | 일 09:10 | backup.sh drive — 거울마다 git bundle → rclone 드라이브 AI/Seoks App/백업/<날짜>/ 4벌 | GDRIVE_RCLONE_TOKEN(새 키), (GDRIVE_CLIENT_ID·SECRET) | googleapis | 없음 | 아니오 | rclone 설치·토큰 뒤 켬 |
 | runner-log(signal) | 매일 23:57 + 처음 설 때 | 실행 기록·상태를 허브로 | - | - | core/ops/runner_log.jsonl·runner_status.json | - | 0초 |

@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-29 (O-hq-13 텔레그램·유튜브·레딧 따로, 시험 작업 · O-hq-14 백업)",
+ "updated": "2026-11-29 (O-hq-15 2GB 모드 — 큰 자리+작은 자리, 메모리 한도 1.4G/0.7G, 무거운 작업 시각 분산, probe-mem 시험)",
  "lanes": [
   "codex",
   "live-chart",
@@ -46,7 +46,9 @@
    "tested": "4초(14:48 실제 올림 42d24d0)",
    "mem_measured": "RSS 25MB(1초)",
    "where": "server",
-   "where_why": "가벼움(1초)"
+   "where_why": "가벼움(1초)",
+   "mem_mb": 25,
+   "mem_src": "잼 25MB"
   },
   {
    "name": "chart-daily",
@@ -55,7 +57,7 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "35 6 * * 2-6",
-    "30 7 * * 2-6"
+    "45 7 * * 2-6"
    ],
    "daily": true,
    "watch": [
@@ -95,7 +97,9 @@
    "mem_measured": "RSS 294MB·묶음 671MB(750M에서 152초, 350M에서도 143초에 끝남 — 캐시만 줄어듦)",
    "heavy": true,
    "where": "server",
-   "cloud_candidate": "RSS 294MB(가장 큼), Yahoo만 씀 — 클라우드에서 실제로 돌려 봄(152초)"
+   "cloud_candidate": "RSS 294MB(가장 큼), Yahoo만 씀 — 클라우드에서 실제로 돌려 봄(152초)",
+   "mem_mb": 300,
+   "mem_src": "잼 RSS 294MB"
   },
   {
    "name": "chart-sayo-flags",
@@ -121,7 +125,9 @@
    "note": "O-picker-4 결정 — chart-daily 뒤 flags 한 번 더(우선순위 반영)",
    "need_1201": "있으면 좋음",
    "where": "server",
-   "where_why": "가벼움"
+   "where_why": "가벼움",
+   "mem_mb": 40,
+   "mem_src": "추정"
   },
   {
    "name": "chart-api-sayo-auto",
@@ -159,7 +165,9 @@
     ]
    ],
    "where": "server",
-   "where_why": "Anthropic 키(서버 비밀값)"
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests)"
   },
   {
    "name": "chart-api-weekly",
@@ -207,7 +215,9 @@
     ]
    ],
    "where": "server",
-   "where_why": "Anthropic 키(서버 비밀값)"
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 200,
+   "mem_src": "추정(시세 준비 pandas)"
   },
   {
    "name": "chart-api-sayo-request",
@@ -238,7 +248,7 @@
     "python chart/tools/live.py"
    ],
    "timeout_min": 8,
-   "note": "1GB 모드: 6시간 고리(live_loop.py) 대신 장중 30분마다 한 번씩(live.py, 15분→30분 — 서버 잠금을 오래 잡지 않게). 장 밖이면 건너뜀. 마감 뒤 판정은 chart-daily 06:35",
+   "note": "1GB 모드 때 정함(2GB 모드에도 그대로): 6시간 고리(live_loop.py) 대신 장중 30분마다 한 번씩(live.py, 15분→30분 — 서버 잠금을 오래 잡지 않게). 장 밖이면 건너뜀. 마감 뒤 판정은 chart-daily 06:35",
    "need_1201": "아니오(장중)",
    "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
    "skip_on": [
@@ -254,7 +264,9 @@
     "message": "차트: 지금 가격 {utc}"
    },
    "where": "server",
-   "where_why": "가벼움(장중 한 번 몇 초)"
+   "where_why": "가벼움(장중 한 번 몇 초)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)"
   },
   {
    "name": "core-decisions",
@@ -292,7 +304,9 @@
    "note": "검사 문제는 깃허브 이슈 대신 회신함에 한 장(첫 실패부터)",
    "need_1201": "미뤄도 됨",
    "where": "server",
-   "where_why": "가벼움"
+   "where_why": "가벼움",
+   "mem_mb": 30,
+   "mem_src": "추정"
   },
   {
    "name": "core-fresh",
@@ -340,7 +354,9 @@
    "need_1201": "있으면 좋음",
    "tested": "4초",
    "where": "server",
-   "where_why": "깃허브 토큰·가벼움"
+   "where_why": "깃허브 토큰·가벼움",
+   "mem_mb": 40,
+   "mem_src": "추정"
   },
   {
    "name": "core-orders",
@@ -367,7 +383,9 @@
    },
    "need_1201": "있으면 좋음(실행기 안전망이 pending을 봄)",
    "where": "server",
-   "where_why": "가벼움"
+   "where_why": "가벼움",
+   "mem_mb": 25,
+   "mem_src": "추정"
   },
   {
    "name": "stock-add-ticker",
@@ -421,7 +439,9 @@
    "tested": "약 1분(885종목)",
    "mem_measured": "us 실적 38MB(시세는 클라우드에서 네이버가 막혀 못 잼, 자료 38MB)",
    "where": "server",
-   "where_why": "네이버(국내 IP)"
+   "where_why": "네이버(국내 IP)",
+   "mem_mb": 150,
+   "mem_src": "추정(시세 큰 JSON, 실적 38MB 잼)"
   },
   {
    "name": "stock-fund",
@@ -446,12 +466,14 @@
     "for i in 1 2 3 4 5; do git fetch -q origin main && git reset -q --hard FETCH_HEAD; cp \"$RUNNER_TMP\"/kr/* stock/data/fund/; python stock/tools/fetch_fund.py --kr-meta; git add stock/data/fund stock/data/meta.json; if git diff --cached --quiet; then echo \"변경 없음\"; exit 0; fi; git commit -q -m \"stock: 국내 실적 갱신 $(date -u +%Y-%m-%dT%H:%MZ)\"; if git push -q origin HEAD:main; then exit 0; fi; sleep $((i*10)); done; exit 1"
    ],
    "timeout_min": 100,
-   "note": "1GB 모드: 매일 19:20 → 주 1회 일요일 밤 세 토막(21:20·23:50·월 02:20, 한 토막 80분·호출 9000회 — 받은 종목은 건너뛰고 이어 받음). 게임 시간에는 시작 안 함",
+   "note": "1GB 모드 때 정함(2GB 모드에도 그대로): 매일 19:20 → 주 1회 일요일 밤 세 토막(21:20·23:50·월 02:20, 한 토막 80분·호출 9000회 — 받은 종목은 건너뛰고 이어 받음). 게임 시간에는 시작 안 함",
    "need_1201": "아니오",
    "heavy": true,
    "mem_measured": "국내 실적 파일 2.4MB — kr-meta RSS 19MB, us-only 38MB(키가 없어 본 수집은 못 잼, 액션 기록 1~18분)",
    "where": "server",
-   "where_why": "OpenDART 키(서버 비밀값)"
+   "where_why": "OpenDART 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "잼 19~38MB"
   },
   {
    "name": "keys-work-auto",
@@ -486,7 +508,9 @@
    "need_1201": "꼭(06:05 수집 → 06:30 풍향계)",
    "mem_measured": "액션 기록 20초~2분",
    "where": "server",
-   "where_why": "Finviz 로그인·FRED·OneSignal 키, 네이버"
+   "where_why": "Finviz 로그인·FRED·OneSignal 키, 네이버",
+   "mem_mb": 180,
+   "mem_src": "추정(pandas·numpy)"
   },
   {
    "name": "keys-work-signal",
@@ -531,7 +555,9 @@
    },
    "need_1201": "꼭(해설 작업이 05:56에 auto 신호를 보냄)",
    "where": "server",
-   "where_why": "위와 같음"
+   "where_why": "위와 같음",
+   "mem_mb": 180,
+   "mem_src": "추정(pandas·numpy)"
   },
   {
    "name": "freeze",
@@ -582,7 +608,9 @@
    "need_1201": "있으면 좋음",
    "tested": "13초(Finviz 빼고)",
    "where": "server",
-   "where_why": "Finviz 키"
+   "where_why": "Finviz 키",
+   "mem_mb": 120,
+   "mem_src": "추정(git + Finviz 5,576행)"
   },
   {
    "name": "top100-daily",
@@ -597,7 +625,7 @@
     }
    ],
    "cron": [
-    "40 6 * * 2-6"
+    "52 6 * * 2-6"
    ],
    "daily": true,
    "author": [
@@ -620,7 +648,9 @@
    "mem_measured": "RSS 198MB·묶음 201MB(35초)",
    "heavy": true,
    "where": "server",
-   "cloud_candidate": "RSS 198MB, Yahoo만 — 클라우드에서 실제로 돌려 봄(35초)"
+   "cloud_candidate": "RSS 198MB, Yahoo만 — 클라우드에서 실제로 돌려 봄(35초)",
+   "mem_mb": 200,
+   "mem_src": "잼 RSS 198MB"
   },
   {
    "name": "top100-quotes",
@@ -648,7 +678,7 @@
     "cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=0 python -u update_quotes.py"
    ],
    "timeout_min": 8,
-   "note": "1GB 모드: 6시간 고리(quotes_loop.py) 대신 장중 30분마다 한 번씩(update_quotes.py, 15분→30분). 장 밖이면 건너뜀. 일봉은 top100-daily 06:40",
+   "note": "1GB 모드 때 정함(2GB 모드에도 그대로): 6시간 고리(quotes_loop.py) 대신 장중 30분마다 한 번씩(update_quotes.py, 15분→30분). 장 밖이면 건너뜀. 일봉은 top100-daily 06:40",
    "need_1201": "아니오(장중)",
    "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
    "skip_on": [
@@ -665,7 +695,9 @@
     "message": "시세 {utc}"
    },
    "where": "server",
-   "where_why": "가벼움(장중 한 번 몇 초)"
+   "where_why": "가벼움(장중 한 번 몇 초)",
+   "mem_mb": 150,
+   "mem_src": "추정(yfinance)"
   },
   {
    "name": "top100-admin",
@@ -731,7 +763,9 @@
    "where": "server",
    "where_why": "텔레그램 세션·Finviz·Gemini·YouTube 키",
    "nice": 15,
-   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀"
+   "note": "O-hq-13(11/29): 텔레그램(nd-telegram 03:40)·유튜브(nd-youtube 04:31)·레딧 Gemini(nd-reddit-gemini 05:30)를 떼어 냄 — 여기는 Finviz·종목·실적·시장·Gemini 뉴스. 텔레그램은 03:40이 실패했을 때만 대비로. 단계마다 실패해도 다음 단계로(워크플로 continue-on-error와 같게). 예비 04:40은 finviz.json이 있으면 건너뜀",
+   "mem_mb": 150,
+   "mem_src": "추정(requests 여러 단계)"
   },
   {
    "name": "nd-telegram",
@@ -765,7 +799,9 @@
    "need_1201": "꼭(Paper 04:48 prep_digest 재료)",
    "mem_measured": "추정 120~250MB(Telethon 60MB + PDF를 한 개씩 메모리에서 읽음, 최대 15MB·리포트방 40MB) — 서버 첫날 rss_mb·cg_mb로 채움",
    "where": "server",
-   "where_why": "텔레그램 세션(TG 키로 잠금)"
+   "where_why": "텔레그램 세션(TG 키로 잠금)",
+   "mem_mb": 250,
+   "mem_src": "추정 120~250MB"
   },
   {
    "name": "nd-youtube",
@@ -804,7 +840,9 @@
    "need_1201": "꼭(SNS 유튜브 노트·prep_digest)",
    "mem_measured": "추정 50~90MB(requests + 6갈래 동시 요청, 영상은 받지 않음) — 서버 첫날 rss_mb로 채움",
    "where": "server",
-   "where_why": "YouTube·Gemini 키"
+   "where_why": "YouTube·Gemini 키",
+   "mem_mb": 90,
+   "mem_src": "추정 50~90MB"
   },
   {
    "name": "nd-reddit-gemini",
@@ -844,7 +882,9 @@
    "need_1201": "있으면 좋음(GPT 레딧이 먼저 있음)",
    "mem_measured": "추정 40~70MB(requests, 8갈래) — 서버 첫날 rss_mb로 채움",
    "where": "server",
-   "where_why": "Gemini 키"
+   "where_why": "Gemini 키",
+   "mem_mb": 70,
+   "mem_src": "추정 40~70MB"
   },
   {
    "name": "nd-research-gpt",
@@ -894,7 +934,9 @@
    ],
    "mem_measured": "액션 기록 5~8분",
    "where": "server",
-   "where_why": "Codex 인증(텔레그램 키로 잠금)"
+   "where_why": "Codex 인증(텔레그램 키로 잠금)",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex CLI·node)"
   },
   {
    "name": "nd-screen",
@@ -932,7 +974,9 @@
    "cwd": "tools",
    "need_1201": "토요일만",
    "where": "server",
-   "where_why": "Finviz 키"
+   "where_why": "Finviz 키",
+   "mem_mb": 250,
+   "mem_src": "추정(그림·지표)"
   },
   {
    "name": "nd-close",
@@ -967,7 +1011,9 @@
    "cwd": "tools",
    "need_1201": "꼭(편집국이 마감 직전 부름)",
    "where": "server",
-   "where_why": "Finviz 키(편집국이 부름)"
+   "where_why": "Finviz 키(편집국이 부름)",
+   "mem_mb": 120,
+   "mem_src": "추정"
   },
   {
    "name": "nd-gemini-tasks",
@@ -1005,7 +1051,9 @@
    "cwd": "tools",
    "need_1201": "꼭(편집국이 부름)",
    "where": "server",
-   "where_why": "Gemini 키(편집국이 부름)"
+   "where_why": "Gemini 키(편집국이 부름)",
+   "mem_mb": 100,
+   "mem_src": "추정"
   },
   {
    "name": "nd-research-gemini",
@@ -1040,7 +1088,9 @@
    "cwd": "tools",
    "need_1201": "부르면",
    "where": "server",
-   "where_why": "Gemini 키"
+   "where_why": "Gemini 키",
+   "mem_mb": 80,
+   "mem_src": "추정(requests)"
   },
   {
    "name": "nd-seokscope-gemini",
@@ -1086,7 +1136,9 @@
    "cwd": "tools",
    "need_1201": "아니오(바이오스 금요일)",
    "where": "server",
-   "where_why": "Gemini 키"
+   "where_why": "Gemini 키",
+   "mem_mb": 100,
+   "mem_src": "추정"
   },
   {
    "name": "nd-backfill",
@@ -1125,7 +1177,9 @@
     ]
    ],
    "where": "server",
-   "where_why": "텔레그램 키"
+   "where_why": "텔레그램 키",
+   "mem_mb": 250,
+   "mem_src": "추정(긴 시세 계산)"
   },
   {
    "name": "nd-calibrate",
@@ -1154,7 +1208,9 @@
    "cwd": "tools",
    "need_1201": "아니오(1일·15일 점검)",
    "where": "server",
-   "where_why": "Yahoo만 — 가벼움으로 보임"
+   "where_why": "Yahoo만 — 가벼움으로 보임",
+   "mem_mb": 150,
+   "mem_src": "추정"
   },
   {
    "name": "nd-cover",
@@ -1193,7 +1249,9 @@
     "python codex_auth.py save"
    ],
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-chart-art",
@@ -1232,7 +1290,9 @@
     "python codex_auth.py save"
    ],
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-seokscope-gpt",
@@ -1284,7 +1344,9 @@
     ]
    ],
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-reddit",
@@ -1325,7 +1387,9 @@
    "cwd": "tools",
    "need_1201": "아니오",
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-codex-test",
@@ -1368,7 +1432,9 @@
     "cd \"$GITHUB_WORKSPACE/tools\" && python codex_auth.py save"
    ],
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-codex-login",
@@ -1412,7 +1478,9 @@
    "note": "기기 코드를 codex_login.txt로 올려 선생님께 전함(워크플로와 같음)",
    "need_1201": "아니오",
    "where": "server",
-   "where_why": "Codex 인증"
+   "where_why": "Codex 인증",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex)"
   },
   {
    "name": "nd-telegram-login",
@@ -1510,7 +1578,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 7,
    "cron": [
-    "37 6 * * 2-6",
+    "47 6 * * 2-6",
     "2 7 * * 2-6",
     "32 8 * * 2-6",
     "32 7 * * 6",
@@ -1625,7 +1693,9 @@
    "need_1201": "꼭(화면)",
    "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
    "where": "server",
-   "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬"
+   "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬",
+   "mem_mb": 200,
+   "mem_src": "잼 wrangler RSS 198MB"
   },
   {
    "name": "runner-log",
@@ -1649,7 +1719,9 @@
    "note": "하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
    "need_1201": "-",
    "where": "server",
-   "where_why": "서버 기록"
+   "where_why": "서버 기록",
+   "mem_mb": 25,
+   "mem_src": "추정"
   },
   {
    "name": "probe-social",
@@ -1691,7 +1763,58 @@
    "need_1201": "-",
    "mem_measured": "이 세션 37MB(키 없이) · 텔레그램 세션까지 추정 80~120MB",
    "where": "server",
-   "where_why": "서버 IP에서 봐야 하는 시험"
+   "where_why": "서버 IP에서 봐야 하는 시험",
+   "mem_mb": 120,
+   "mem_src": "추정 80~120MB"
+  },
+  {
+   "name": "probe-mem",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-11-29T11:00",
+   "once_until": "2026-11-29T23:30",
+   "not_during": [
+    [
+     "12:45",
+     "21:00"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env_opt": [
+    "TG_API_ID",
+    "TG_API_HASH",
+    "YOUTUBE_API_KEY",
+    "GEMINI_API_KEY"
+   ],
+   "vars": {
+    "YOUTUBE_TOP_N": "2",
+    "YOUTUBE_QUERIES": "미국 주식"
+   },
+   "cmd": [
+    "python3 core/runner/memprobe.py --cwd \"$RUNNER_TMP/nd/tools\" --out core/ops/probe_mem.json --timeout 600 --step \"telegram=python collect_telegram.py\" --step \"youtube=python collect_youtube.py\" --step \"reddit=timeout 300 python reddit_research.py gemini\""
+   ],
+   "finally": [
+    "git -C \"$RUNNER_TMP/nd\" reset -q --hard && git -C \"$RUNNER_TMP/nd\" clean -qfd data || true"
+   ],
+   "timeout_min": 35,
+   "nice": 15,
+   "mem_mb": 250,
+   "mem_src": "추정(텔레그램이 가장 큼)",
+   "commit": {
+    "paths": [
+     "core/ops/probe_mem.json"
+    ],
+    "message": "서버 수집 메모리 시험 {kst_date} {kst_hm} (O-hq-15)"
+   },
+   "note": "O-hq-15 시험 작업 한 번: 텔레그램·유튜브·레딧(Gemini) 수집을 서버에서 실제로 한 번씩 돌려 단계마다 peak RSS·초·막힘 낌새(403·429·captcha·FloodWait 등 종류 이름만)를 core/ops/probe_mem.json에. 모은 자료는 커밋하지 않고 끝나면 news-data 작업 폴더를 되돌림. 유튜브는 2개만(무료 키, 유료 GEMINI_RESEARCH_KEY는 안 넣음 — 돈 안 듦). 11:00~12:44, 서버가 늦게 서면 21:00~23:30. 다시 하려면 once 값을 바꾼다",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "서버 IP·서버 메모리에서 재야 하는 시험"
   },
   {
    "name": "backup-repos",
@@ -1720,7 +1843,9 @@
    "need_1201": "아니오",
    "mem_measured": "전체 거울 11/29 클라우드: 받는 데 10초(news-data 216MB)·허브 67MB·etf 63MB 등 합계 약 0.4GB(+bios·nova 등 못 잼) — 팩 스레드 1·창 64MB로 묶음, 추정 100~250MB",
    "where": "server",
-   "where_why": "서버 디스크 백업"
+   "where_why": "서버 디스크 백업",
+   "mem_mb": 250,
+   "mem_src": "추정 100~250MB"
   },
   {
    "name": "backup-drive",
@@ -1756,20 +1881,21 @@
   }
  ],
  "server": {
-  "about": "1GB 모드(주문 O-hq-9, 2026-11-28 선생님 결정 '1GB 그대로, 대안으로'). 서버 전체에서 한 번에 작업 하나. 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
+  "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
   "game_hours": [
    "13:00",
    "21:00"
   ],
   "mem": {
    "night": {
-    "high": "650M",
-    "max": "750M"
+    "high": "1250M",
+    "max": "1400M"
    },
    "game": {
-    "high": "300M",
-    "max": "350M"
-   }
+    "high": "620M",
+    "max": "700M"
+   },
+   "about": "21~13시 약 1.4GB, 13~21시(아이들 게임) 약 700MB — 2GB 서버에서 게임·Caddy·Nova·운영체제 몫을 뺀 값"
   },
   "morning": {
    "from": "06:00",
@@ -1798,6 +1924,15 @@
     ],
     "about": "편집 초안(서버 작업은 안 씀)은 안 받음"
    }
+  },
+  "light_mb": 100,
+  "light_slots": 1,
+  "heavy_mb": 200,
+  "heavy_rule": "mem_mb가 heavy_mb(200) 이상인 시각표 작업은 같은 10분 칸(:00~:09 등)에 둘 이상 두지 않는다(README 0절 시간표). heavy 칸(게임 시간에 시작 안 함)은 따로",
+  "zram": {
+   "percent": 50,
+   "swappiness": 60,
+   "about": "2GB면 zram 약 1GB(zstd) + 디스크 스왑 2GB(뒤 순위). 1GB 때 75%·80에서 줄임"
   }
  }
 }

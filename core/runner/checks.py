@@ -9,7 +9,7 @@
   checks.py only-made <파일…>          파일 변화가 "made" 시각 줄뿐이면 되돌림
   checks.py fresh-changed              신선도 상태가 그대로면 status.json·punctuality.jsonl을 되돌림
   checks.py fresh-retry                신선도가 다시 돌리라는 워크플로를 서버 작업으로 줄 세움
-  checks.py us-closed                  지금 미국 정규장(개장 5분 전 ~ 마감 20분 뒤) 밖이면 0 — 장중 한 번씩 작업(1GB 모드)의 건너뛰기
+  checks.py us-closed                  지금 미국 정규장(개장 5분 전 ~ 마감 20분 뒤) 밖이면 0 — 장중 한 번씩 작업(1GB 때 정함, 2GB 모드도 그대로)의 건너뛰기
 """
 import datetime as dt, json, os, subprocess, sys
 from zoneinfo import ZoneInfo
