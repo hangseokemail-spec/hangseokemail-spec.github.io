@@ -310,6 +310,19 @@ if __name__ == "__main__":
     if not a: print(__doc__); sys.exit(1)
     if a[0] == "one": one(a[1], a[2] if len(a) > 2 else "auto")
     elif a[0] == "auto": auto()
+    elif a[0] == "list":   # 여러 종목을 묶음(기본 5개)으로 나눠 차례로 — 묶음이 끝날 때마다 올림(선생님 지시 2026-11-28 "20개를 몇 그룹으로 쪼개서 순차적으로")
+        tks = [t.strip().upper() for t in a[1].replace(" ", ",").split(",") if t.strip()]
+        n = int(a[2]) if len(a) > 2 else 5
+        groups = [tks[i:i + n] for i in range(0, len(tks), n)]
+        res = []
+        for gi, g in enumerate(groups, 1):
+            print(f"── 묶음 {gi}/{len(groups)}: {' '.join(g)}")
+            for tk in g:
+                try: one(tk, "auto"); res.append(f"{tk} 완료")
+                except BaseException as e: res.append(f"{tk} 실패: {e}"); print(f"{tk} 실패: {e}")
+            subprocess.run([sys.executable, "api_commit.py", f"Picker: 사요? 마요? 다시 판정 묶음 {gi}/{len(groups)}({' '.join(g)}) — API", "chart/data/sayo", "chart/db/sayo", "chart/db/watch.json", "chart/db/api"], cwd=HERE)
+        print("끝:", "; ".join(res))
+        if not any("완료" in r for r in res): sys.exit(1)
     elif a[0] == "claim":   # 시작 표시를 먼저 올려, 같은 날 예약(Claude)이 겹쳐 돌지 않게
         p, r, u = pick_auto()
         if C.config().get("auto_sayo", True) and p: set_status(status="running", tickers=p, later=r, flags=u)

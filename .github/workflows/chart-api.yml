@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "sayo | sayo-auto | weekly"
+        description: "sayo | sayo-list(ticker에 쉼표로 여러 종목, 5개씩 묶음으로 차례로) | sayo-auto | weekly"
         default: sayo
       ticker:
         description: "티커(sayo일 때)"
@@ -111,6 +111,10 @@ jobs:
         if: steps.gate.outputs.go == '1' && env.JOB == 'sayo'
         run: cd chart/tools && python sayo_api.py one "$TK" "$MODE"
 
+      - name: 여러 종목 다시 판정(5개씩 묶음, 묶음마다 올림)
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-list'
+        run: cd chart/tools && python sayo_api.py list "$TK" 5
+
       # ── 아침 자동 갱신 ──
       - name: 자동 갱신 시작 표시(예약과 겹치지 않게)
         if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-auto'
@@ -142,6 +146,7 @@ jobs:
           case "$JOB" in
             sayo) python api_commit.py "Picker: ${TK^^} 사요? 마요? 바로 다시 판정(API)" chart/data chart/db/sayo chart/db/watch.json chart/db/universe.json chart/db/api ;;
             sayo-auto) python api_commit.py "Picker: 사요? 마요? 자동 갱신(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
+            sayo-list) python api_commit.py "Picker: 사요? 마요? 여러 종목 다시 판정 마무리(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
             weekly) python api_commit.py "Picker: 주간 검토(API) $(date +%F)" chart ;;
           esac
       - name: 실패 표시
