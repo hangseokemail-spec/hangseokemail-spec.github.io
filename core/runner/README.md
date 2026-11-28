@@ -71,6 +71,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |
 | `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
 | `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
+| `log_skip` | `false`면 skip_if로 건너뛴 실행을 실행 기록(runner_log)에 남기지 않음 — 자주 도는 감시용(signal-watch, O-hq-16) |
 | `heavy` `not_during` | 게임 시간(13~21시)에 시작 안 함 · 이 창(`[["04:20","08:45"]]`)에 시작 안 함 — 둘 다 풀리는 시각까지 미룸 |
 | `where` `where_why` `cloud_candidate` `mem_measured` | 어디서 돌까(`server`·`cloud` — cloud면 서버는 안 돌림) · 서버여야 하는 까닭 · 클라우드로 옮길 수 있는 까닭 · 잰 메모리 |
 | `mem_mb` `mem_src` | 예상 최대 메모리(MB, 가장 큰 프로세스) · 그 근거(잼/추정) — 작은 자리 여부·무거운 작업 시각 분산에 씀 |
@@ -119,6 +120,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | probe-mem(signal) | 11/29 11:00 한 번(늦게 서면 21:00~23:30, 12:45~21:00엔 시작 안 함) | memprobe.py — 텔레그램·유튜브(2개)·레딧 Gemini 수집을 실제로 한 번씩, 단계마다 peak RSS·초·막힘 낌새만 | (TG 둘, YOUTUBE_API_KEY, GEMINI_API_KEY — 유료 키는 안 넣음) | 텔레그램, googleapis | core/ops/probe_mem.json(모은 자료는 커밋 안 함) | - | O-hq-15 |
 | backup-repos(slow) | 매일 03:00(03:35 넘겨 깨면 09:00 뒤로, heavy) | backup.sh daily — 저장소 전부 git 거울 → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일 | (GITHUB_TOKEN — 목록 API만) | github | 없음(backup/last.json) | 아니오 | 거울 약 0.4GB+ |
 | backup-drive(꺼짐) | 일 09:10 | backup.sh drive — 거울마다 git bundle → rclone 드라이브 AI/Seoks App/백업/<날짜>/ 4벌 | GDRIVE_RCLONE_TOKEN(새 키), (GDRIVE_CLIENT_ID·SECRET) | googleapis | 없음 | 아니오 | rclone 설치·토큰 뒤 켬 |
+| signal-watch(signal, 작은 자리) | 허브 `core/signal/*/inbox/*.md`·routes.json이 바뀌면(1분 감시) + 10분마다(미룬 편지만, 할 일 없으면 기록 없이 건너뜀) | signal_watch.py run — 새 '즉시' 편지면 그 앱 예약을 API 트리거로 깨움(O-hq-16, core/signal/README.md) | (SIG_TOKEN_<앱> 11개, 없으면 부를 주소·본문만 로그) | api.anthropic.com | core/signal/hq/inbox(실패 편지)·status.json | - | 5초·20MB(이 세션 --run) |
 | runner-log(signal) | 매일 23:57 + 처음 설 때 | 실행 기록·상태를 허브로 | - | - | core/ops/runner_log.jsonl·runner_status.json | - | 0초 |
 
 ## 4. 서버에 설치(구구탑 서버, 본부 실행기 — 2026-11-28 16:15 선생님 결정)
