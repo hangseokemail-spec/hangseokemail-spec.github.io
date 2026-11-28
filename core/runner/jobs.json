@@ -37,6 +37,7 @@
      "core/model/nav.json",
      "core/model/view.json",
      "core/model/trades.jsonl",
+     "core/model/holdings.json",
      "desk/data/port_table.json"
     ],
     "message": "Bridge 모델 엔진: 체결·평가 {utc_date}",

@@ -1,0 +1,98 @@
+{
+ "_설명": "Seok's Bridge 모델 보유 변화(core/model/holdings.py가 trades.jsonl·시세로 만들고 엔진이 날마다 덧붙인다). w=미국 종가 비중%, in=새로 든 종목, out=빠진 종목, chg=비중이 바뀐 종목(trade=체결 여부), reason=주문 이유. 투자 권유 아님.",
+ "updated": "2026-11-28T22:34:28+00:00",
+ "base": "2026-11-25",
+ "days": [
+  {
+   "date": "2026-11-25",
+   "m1": {
+    "nav": 100000.0,
+    "cash_w": 100.0,
+    "pos": [],
+    "in": [],
+    "out": [],
+    "chg": []
+   },
+   "m2": {
+    "nav": 100000.0,
+    "cash_w": 100.0,
+    "pos": [],
+    "in": [],
+    "out": [],
+    "chg": []
+   },
+   "note": "출발 — 두 모델 모두 10만 달러 전부 현금"
+  },
+  {
+   "date": "2026-11-27",
+   "m1": {
+    "nav": 99975.99,
+    "cash_w": 40.06,
+    "pos": [
+     {
+      "t": "SGOV",
+      "w": 59.94,
+      "sh": 595,
+      "cash_like": true
+     }
+    ],
+    "in": [
+     {
+      "t": "SGOV",
+      "w": 59.94,
+      "sh": 595,
+      "order_id": "m1-1126-01",
+      "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가가 체결될 때 현금이 모자라면 엔진이 팔아 메운다",
+      "edition": "2026-11-26",
+      "links": [
+       {
+        "label": "Paper 총평",
+        "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+       },
+       {
+        "label": "11/26 Bridge 총평",
+        "url": "https://seoks.app/desk/#brief/2026-11-26"
+       }
+      ]
+     }
+    ],
+    "out": [],
+    "chg": []
+   },
+   "m2": {
+    "nav": 99975.99,
+    "cash_w": 40.06,
+    "pos": [
+     {
+      "t": "SGOV",
+      "w": 59.94,
+      "sh": 595,
+      "cash_like": true
+     }
+    ],
+    "in": [
+     {
+      "t": "SGOV",
+      "w": 59.94,
+      "sh": 595,
+      "order_id": "m2-1126-01",
+      "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가 재원",
+      "edition": "2026-11-26",
+      "links": [
+       {
+        "label": "Paper 총평",
+        "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+       },
+       {
+        "label": "11/26 Bridge 총평",
+        "url": "https://seoks.app/desk/#brief/2026-11-26"
+       }
+      ]
+     }
+    ],
+    "out": [],
+    "chg": []
+   }
+  }
+ ]
+}

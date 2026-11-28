@@ -241,6 +241,48 @@ table.list td.r,table.list th.r{text-align:right}
 .pt-full p{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .pt-more{margin:10px 0 0;border:1px solid var(--rule);background:none;border-radius:999px;padding:5px 14px;font-size:13.5px;cursor:pointer}
 .pt .approx{color:var(--r2);font-weight:700}
+/* 보유 변화(O-bridge-보유변화, 자료 core/model/holdings.json) */
+.hv-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 14px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hv-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}
+.hv-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.hv-wrap.one{grid-template-columns:1fr}
+.hv{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:6px 16px 10px;border-top:6px solid var(--alpha);min-width:0}
+.hv.k{border-top-color:var(--keel)}
+.hv h3{font-family:var(--serif);font-weight:900;font-size:18px;margin:10px 0 4px}
+.hv h3 small{font-family:var(--sans);font-weight:500;font-size:12.5px;color:var(--mute);margin-left:6px}
+.hv-day{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.hv-day:last-child{border-bottom:0}
+.hv-d b{display:block;font-weight:800;font-size:14px;white-space:nowrap}
+.hv-d small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35}
+.hv-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.hv-chip{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:4px 9px;font-size:13.5px;line-height:1.35;color:var(--ink);font-family:inherit;max-width:100%}
+.hv-chip b{font-weight:800}
+.hv-chip .w{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.hv-chip.cash{background:#fff;border-style:dashed;color:var(--mute)}
+.hv-chip.cl{background:#fff}
+button.hv-chip{cursor:pointer}
+button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outline:none}
+.hv-chip.new{border-color:#2f7d4f;background:#eef7f1}
+.hv-chip.out{background:#f1f3f4;color:#7d8a92}
+.hv-chip.out b,.hv-chip.out .w{text-decoration:line-through;color:#7d8a92}
+.hv-mk{font-size:12px;font-weight:800;white-space:nowrap}
+.hv-mk.new{color:#2f7d4f}
+.hv-mk.out{color:#7d8a92}
+.hv-mk.up{color:var(--up)}
+.hv-mk.down{color:var(--down)}
+.hv-mk.drift{opacity:.75}
+.hv-q>summary{list-style:none;cursor:pointer;padding:9px 0;font-size:13.5px;color:var(--mute);border-bottom:1px solid var(--rule)}
+.hv-q>summary::-webkit-details-marker{display:none}
+.hv-q>summary i{font-style:normal;display:inline-block;color:var(--brass);margin-right:4px;transition:transform .15s}
+.hv-q[open]>summary i{transform:rotate(90deg)}
+.hv-q .hv-day{opacity:.85}
+#pop a{color:var(--brass2);font-weight:700;margin-right:10px;white-space:nowrap}
+#pop .lk{margin-top:6px}
+@media (max-width:860px){ .hv-wrap{grid-template-columns:1fr} }
+@media (max-width:520px){ .hv{padding:4px 12px 8px} .hv-day{grid-template-columns:1fr;gap:6px} .hv-d b{display:inline;margin-right:6px} .hv-d small{display:inline} }
 
 @media (max-width:860px){ .ports,.why2{grid-template-columns:1fr} }
 @media (max-width:700px){
@@ -624,6 +666,62 @@ function ptRows(mid, all) {
       </summary>${full}</details>`;
     }).join('') + (!all && M.rows.length > 15 ? `<button class="pt-more" type="button" data-all>지난 ${M.rows.length - 15}일 더 보기</button>` : '');
 }
+/* ---------- 보유 변화 (core/model/holdings.json — 엔진이 날마다 덧붙인다, O-bridge-보유변화) ---------- */
+const HVK = {new: ['+ 새로', 'new'], out: ['− 빠짐', 'out']};
+const hvUrl = u => { u = String(u || '').replace('https://hangseokemail-spec.github.io/', 'https://seoks.app/'); const i = u.indexOf('/desk/#brief/'); return i >= 0 && /seoks\.app$/.test(u.slice(0, i).replace(/^https?:\/\//, '')) ? u.slice(i + 6) : u; };
+function hvMark(kind, x) {
+  if (kind === 'in') return HVK.new;
+  if (kind === 'out') return HVK.out;
+  const dw = (x.to_w || 0) - (x.from_w || 0);
+  if (x.trade && Math.abs(dw) < 0.05) return [x.d_sh > 0 ? '▲ 늘림' : '▼ 줄임', (x.d_sh > 0 ? 'up' : 'down')];
+  return [`${dw > 0 ? '▲' : '▼'} ${fmt(Math.abs(dw), 1)}%p`, (dw > 0 ? 'up' : 'down') + (x.trade ? '' : ' drift')];
+}
+function hvDay(r, mid) {
+  const M = r[mid]; if (!M) return '';
+  const info = {}; ['in', 'out', 'chg'].forEach(k => (M[k] || []).forEach(x => info[x.t] = {kind: k, x}));
+  const btn = (t, w, cl, i) => { const [lab, mc] = hvMark(i.kind, i.x);
+    return `<button type="button" class="hv-chip ${i.kind === 'in' ? 'new' : i.kind === 'out' ? 'out' : ''} ${cl}" data-hv="${esc(r.date)}|${mid}|${esc(t)}" aria-label="${esc(t)} ${esc(lab)} — 이유 보기"><b>${esc(t)}</b><span class="w">${w}</span><span class="hv-mk ${mc}">${esc(lab)}</span></button>`; };
+  const chips = (M.pos || []).map(p => { const i = info[p.t], cl = p.cash_like ? 'cl' : '';
+    return i ? btn(p.t, wf(p.w), cl, i) : `<span class="hv-chip ${cl}"><b>${esc(p.t)}</b><span class="w">${wf(p.w)}</span></span>`; });
+  (M.out || []).forEach(x => chips.push(btn(x.t, wf(x.from_w) + '→0', '', info[x.t])));
+  chips.push(`<span class="hv-chip cash">현금 <span class="w">${wf(M.cash_w)}</span></span>`);
+  const eds = [...new Set(['in', 'out', 'chg'].flatMap(k => (M[k] || []).map(x => x.edition)).filter(Boolean))];
+  return `<div class="hv-day"><span class="hv-d"><b>${wd(r.date)}</b>${r.note ? `<small>${esc(r.note)}</small>` : eds.length ? `<small>${eds.map(sdate).join('·')} 판 주문</small>` : ''}</span><span class="hv-chips">${chips.join('')}</span></div>`;
+}
+function hvList(mid) {
+  const H = D.hv, days = H.days.slice().reverse(), out = [];
+  const quiet = r => { const M = r[mid]; return M && !M.in.length && !M.out.length && !M.chg.length && !r.note; };
+  for (let i = 0; i < days.length;) {
+    if (!quiet(days[i])) { out.push(hvDay(days[i], mid)); i++; continue; }
+    let j = i; while (j < days.length && quiet(days[j])) j++;
+    const run = days.slice(i, j), span = run.length > 1 ? `${wd(run[run.length - 1].date)} ~ ${wd(run[0].date)} · ${run.length}일` : wd(run[0].date);
+    out.push(`<details class="hv-q"><summary><i aria-hidden="true">▸</i>${span} 변화 없음 <small>(가격만 움직임 — 누르면 그날 보유)</small></summary>${run.map(r => hvDay(r, mid)).join('')}</details>`);
+    i = j;
+  }
+  return out.join('');
+}
+function hvDraw() {
+  const box = $('#hv-box'); if (!box) return;
+  if (!D.hv || !(D.hv.days || []).length) { box.innerHTML = '<p class="empty">보유 변화 자료를 읽지 못했다. 잠시 뒤 다시 열어 주세요.</p>'; return; }
+  const sel = D.hvm || 'both', mids = sel === 'both' ? ['m1', 'm2'] : [sel];
+  box.className = 'hv-wrap' + (mids.length === 1 ? ' one' : '');
+  box.innerHTML = mids.map(mid => `<section class="hv ${mid === 'm2' ? 'k' : ''}" aria-label="${MN[mid]} 보유 변화"><h3>${MN[mid]}<small>${mid === 'm1' ? '시장을 이겨라' : '시장만큼, 낙폭은 작게'}</small></h3>${hvList(mid)}</section>`).join('');
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-hv]'); if (!b || !D.hv) return;
+  ev.preventDefault();
+  const [d, mid, t] = b.dataset.hv.split('|'), r = D.hv.days.find(x => x.date === d), M = r && r[mid]; if (!M) return;
+  let k = null, x = null; ['in', 'out', 'chg'].forEach(kk => { const f = (M[kk] || []).find(y => y.t === t); if (f && !x) { k = kk; x = f; } });
+  if (!x) return;
+  const [lab] = hvMark(k, x), nm = nameOf(mid, t);
+  const head = k === 'in' ? `새로 들어옴 · 비중 ${wf(x.w)}` : k === 'out' ? `빠짐 · ${wf(x.from_w)} → 0%` : `${wf(x.from_w)} → ${wf(x.to_w)}${x.trade ? (x.d_sh ? ` (${x.d_sh > 0 ? '+' : '−'}${fmt(Math.abs(x.d_sh), Math.abs(x.d_sh) % 1 ? 2 : 0)}주)` : '') : ''}`;
+  const links = (x.links || []).map(l => `<a href="${esc(hvUrl(l.url))}"${hvUrl(l.url).startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${esc(l.label)} ›</a>`).join('');
+  pop.innerHTML = `<b>${esc(MN[mid])} · ${esc(t)}${nm ? ` <small style="font-weight:500;color:#c9d3d8">${esc(nm)}</small>` : ''} · ${esc(lab)}</b><span style="display:block;font-size:12.5px;color:#c9d3d8;margin-bottom:4px">${sdate(d)} 장 마감 · ${esc(head)}</span>${esc(x.reason)}${links ? `<div class="lk">${links}</div>` : ''}`;
+  pop.classList.add('on');
+  const rc = b.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, rc.left + scrollX - 10)) + 'px';
+  pop.style.top = (rc.bottom + scrollY + 8) + 'px';
+});
 function ptDraw(all) {
   const box = $('#pt-box'); if (!box) return;
   const mid = D.ptm || 'm1';
@@ -691,6 +789,7 @@ async function showModel() {
   const {cfg, nav, trades} = D.m, keys = ['m1', 'm2', 'spy', 'qqq'];
   let E = null; try { E = await loadEdition(); } catch (e) {}
   try { D.pt = D.pt || await get('data/port_table.json'); } catch (e) { D.pt = null; }
+  try { D.hv = D.hv || await get('../core/model/holdings.json'); } catch (e) { D.hv = null; }
   const md = (E && E.models_diff) || {};
   const last = k => nav[k][nav[k].length - 1], ret = k => (last(k) / nav[k][0] - 1) * 100, range = D.range || 'all';
   el.innerHTML = `
@@ -713,6 +812,10 @@ async function showModel() {
       <p class="note" style="margin:0 0 4px">누적 수익률</p><div id="ch-ret"></div>
       <p class="note" style="margin:14px 0 4px" data-g>고점 대비 낙폭(아래로 갈수록 많이 떨어진 것)</p><div id="ch-dd"></div>
       ${nav.dates.length < 4 ? '<p class="note">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
+    <h2 class="sec">보유 변화 <small>날마다 무엇을 들고 있었나 · 미국 장 마감 기준 · 최근이 위</small></h2>
+    <div class="hv-ctl"><div class="seg" role="group" aria-label="모델 고르기">${[['both', '나란히'], ['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button type="button" data-hvm="${k}" aria-pressed="${(D.hvm || 'both') === k}">${nn}</button>`).join('')}</div>
+      <p class="hv-lg"><span><b style="color:#2f7d4f">+ 새로</b> 들어온 종목</span><span><b style="color:#7d8a92;text-decoration:line-through">− 빠짐</b> 나간 종목</span><span><b class="up">▲</b>/<b class="down">▼</b> 비중이 바뀐 종목(매매, 또는 가격만으로 2%p 넘게)</span><span>표시가 붙은 칸을 누르면 이유가 나온다</span></p></div>
+    <div id="hv-box" class="hv-wrap"></div>
     <h2 class="sec">날짜별 포트 변화 <small>미국 장 마감 기준 · 최근이 위</small></h2>
     <div class="pt-ctl"><div class="rng" role="group" aria-label="모델 고르기">${[['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button data-pm="${k}" aria-pressed="${(D.ptm || 'm1') === k}">${nn}</button>`).join('')}</div>
       <p class="note" style="margin:0"><span class="up">▲ 산 것·늘린 것</span> · <span class="down">▼ 판 것·줄인 것</span> (수익률도 오르면 빨강·내리면 파랑). 기본은 그날 바뀐 종목만 — 줄을 누르면 그날 전체 보유가 열린다.</p></div>
@@ -731,6 +834,8 @@ async function showModel() {
   ['#f-m', '#f-side'].forEach(s => $(s).onchange = fill); $('#f-t').oninput = fill; fill();
   el.querySelectorAll('.rng button').forEach(b => b.onclick = () => { D.range = b.dataset.r; el.querySelectorAll('.rng button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawCharts(); });
   el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { D.ptm = b.dataset.pm; el.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); ptDraw(); });
+  el.querySelectorAll('[data-hvm]').forEach(b => b.onclick = () => { D.hvm = b.dataset.hvm; el.querySelectorAll('[data-hvm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hvDraw(); });
+  hvDraw();
   if (D.pt) ptDraw();
   drawCharts();
   gloss(el);

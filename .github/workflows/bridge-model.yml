@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "hangseokemail-spec"
           git config user.email "hangseokemail-spec@users.noreply.github.com"
-          git add core/model/state.json core/model/nav.json core/model/view.json core/model/trades.jsonl 2>/dev/null || true
+          git add core/model/state.json core/model/nav.json core/model/view.json core/model/trades.jsonl core/model/holdings.json desk/data/port_table.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git commit -m "Bridge 모델 엔진: 체결·평가 $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && exit 0; sleep 7; done

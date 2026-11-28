@@ -6,6 +6,7 @@
         core/bridge/orders/<판>.json          주문(5절)
         core/model/cards.json                 근거 카드(6절)
   출력  core/bridge/editions/<판>.json, editions/index.json, desk/data/port_table.json(port_table.py)
+  검사  core/model/holdings.json 모양(holdings.check — 보유 변화 장부, 엔진이 씀)
 
 사용  python3 core/bridge/publish.py <판>          검사만
       python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기
@@ -153,6 +154,18 @@ for mid in ('m1', 'm2'):
             err.append(f"{o.get('id')}: 이유 없음")
         if mid not in cards or (o.get('side') == 'buy' and t not in cards.get(mid, {})):
             err.append(f'{mid} {t}: 근거 카드 없음')
+
+# ---- 보유 변화 장부 모양(core/model/holdings.json — O-bridge-보유변화). 없으면 주의만, 모양이 틀리면 고칠 것
+sys.path.insert(0, os.path.join(ROOT, 'core', 'model'))
+import holdings as _hold  # noqa
+_hd = J('core/model/holdings.json')
+if not _hd:
+    warn.append('core/model/holdings.json 없음 — python3 core/model/holdings.py 로 만든다(엔진이 날마다 덧붙임)')
+else:
+    for x in _hold.check(_hd):
+        err.append('보유 변화 장부: ' + x)
+    if st.get('last_date') and _hd['days'][-1]['date'] < st['last_date']:
+        warn.append(f"보유 변화 장부 마지막 {_hd['days'][-1]['date']} < 엔진 {st['last_date']} — 엔진을 한 번 더 돌리면 채워진다")
 
 # 티커 시세 확인(야후)
 tick = sorted({o['t'] for o in od.get('orders', []) if o.get('t')})

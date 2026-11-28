@@ -4,7 +4,8 @@
 하는 일
   1. 새 주문 받기:   core/bridge/orders/<날짜>.json 의 주문을 state.json 대기 주문으로 옮긴다(비중 → 주식 수 계산).
   2. 거래일마다:     배당 반영 → 대기 주문 체결(시가·지정가) → 종가 평가 → 조건 주문 판정(다음 장 시가 주문으로 바꿈).
-  3. 기록:           nav.json(모델 둘 + S&P 500·나스닥 100), trades.jsonl(추가만), state.json.
+  3. 기록:           nav.json(모델 둘 + S&P 500·나스닥 100), trades.jsonl(추가만), state.json,
+                     holdings.json(날마다 보유·들고 난 종목·이유 — holdings.py, 덧붙이기만).
 
 체결 규칙 (PLAN 7절, 바꾸면 Brief '모델 규칙'도 같이 고친다)
   - 시장가: 다음 정규장 시가. 지정가 매수: 시가 ≤ 지정가면 시가, 아니면 저가 ≤ 지정가면 지정가. 지정가 매도는 반대.
@@ -295,6 +296,23 @@ def fill_day(st, d, trades):
                 o['status'] = 'expired'
 
 
+def cond_text(c):
+    """조건 주문의 조건을 사람 말로(보유 변화 이유창에 그대로 보인다 — O-bridge-보유변화)."""
+    k, f = c.get('kind'), lambda x: f'{x:,.2f}'
+    return {
+        'close_below': lambda: f"{c.get('t')} 종가가 ${f(c['level'])} 아래로 내려감",
+        'close_above': lambda: f"{c.get('t')} 종가가 ${f(c['level'])} 위로 올라감",
+        'sma_below': lambda: f"{c.get('t')} 종가가 {c.get('n')}일 이동평균 아래로 내려감",
+        'sma_above': lambda: f"{c.get('t')} 종가가 {c.get('n')}일 이동평균 위로 올라섬",
+        'nav_dd_ge': lambda: f"모델 총자산이 고점보다 {c.get('value')}% 이상 빠짐",
+        'picker_band': lambda: f"Picker 위험 바늘이 '{'·'.join(c.get('bands') or [])}'",
+        'wind_pct_ge': lambda: f"풍향계 방향 바늘 {c.get('value')} 이상",
+        'wind_pct_le': lambda: f"풍향계 방향 바늘 {c.get('value')} 이하",
+        'wind_score_ge': lambda: f"풍향계 점수 {c.get('value')} 이상",
+        'wind_score_le': lambda: f"풍향계 점수 {c.get('value')} 이하",
+    }.get(k, lambda: str(k))()
+
+
 def trigger_day(st, d, ctx):
     nxt = next_open(dt.date.fromisoformat(d)).isoformat()
     for mid, m in st['models'].items():
@@ -309,7 +327,7 @@ def trigger_day(st, d, ctx):
                 o['triggered'] = d
                 n = {k: v for k, v in o.items() if k not in ('cond', 'status', 'triggered')}
                 n.update({'id': o['id'] + '-go', 'type': 'market', 'eligible': max(nxt, o.get('not_before') or nxt), 'status': 'open',
-                          'reason': f"[조건 발동 {d}] " + o.get('reason', '')})
+                          'reason': f"[조건 발동 {d}: {cond_text(o['cond'])}] " + o.get('reason', '')})
                 if n['side'] == 'buy' and 'w' in n:
                     close = {t: last_close(t, d) for t in set(list(m['pos']) + [n['t']])}
                     n['shares'] = max(0, math.floor(n['w'] * nav_of(m, close) / close[n['t']]))
@@ -389,6 +407,13 @@ def main():
         with open(os.path.join(MD, 'trades.jsonl'), 'a', encoding='utf-8') as f:
             for t in trades:
                 f.write(json.dumps(t, ensure_ascii=False) + '\n')
+    # 보유 변화 장부(core/model/holdings.json) — 빠진 날만 덧붙인다. 실패해도 엔진은 끝까지(O-bridge-보유변화)
+    try:
+        import holdings
+        n, _ = holdings.sync(cfg, nav['dates'], holdings.load_trades(), last_close, lambda t, d: bars(t, START)[2].get(d), st=st)
+        print(f'보유 변화: 덧붙인 날 {n}')
+    except Exception as e:  # noqa
+        print(f'주의 · 보유 변화 장부를 못 씀: {e}')
     print(f"엔진 끝: 마지막 거래일 {st['last_date']}, 새 거래 {len(trades)}건")
 
 
