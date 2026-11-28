@@ -1,14 +1,25 @@
 {
  "list": [
   {
-   "t": "META",
-   "n": "Meta Platforms",
+   "t": "GOOGL",
+   "n": "Alphabet Inc. (Class A)",
    "date": "2026-11-28",
    "verdict": "기다려요",
-   "confidence": 65,
-   "headline": "반등해도 기다려요. 628.96달러는 살 자리가 아니고, 555.86·530.01달러에서 나눠 사요",
-   "price": 628.96,
+   "confidence": 62,
+   "headline": "값은 싸지만 아직 내리는 중이에요. 지금은 기다리고 266·255.5달러에서 조금씩만 사요",
+   "price": 274.96,
    "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "V",
+   "n": "Visa Inc.",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "여전히 좋은 회사, 아직 나쁜 자리예요. 414·401달러로 내려오면 나눠 사요",
+   "price": 429.56,
+   "team": "넷",
    "valid_until": "2026-12-28"
   },
   {
@@ -34,25 +45,47 @@
    "valid_until": "2026-12-28"
   },
   {
-   "t": "GOOGL",
-   "n": "Alphabet Inc. (Class A)",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 61,
-   "headline": "아직 기다려요. 반등해도 하락 4단계라 266달러 아래에서 조금씩, 위로는 294.98달러 확인 뒤에 봐요",
-   "price": 274.96,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
    "t": "LRCX",
    "n": "Lam Research",
    "date": "2026-11-28",
    "verdict": "기다려요",
    "confidence": 65,
-   "headline": "반나절 반등은 신호가 아니에요. 저항 코앞이니 153달러 근처까지 기다려요",
+   "headline": "거래 적은 반나절 반등이라 판정은 그대로예요. 153달러 근처에서 버티면 조금만 사요",
    "price": 192.69,
    "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "META",
+   "n": "Meta Platforms",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등해도 기다려요. 628.96달러는 살 자리가 아니고, 555.86·530.01달러에서 나눠 사요",
+   "price": 628.96,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "NVDA",
+   "n": "Nvidia",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 68,
+   "headline": "아직 기다려요. 12/4 분기보고서 확인 뒤 140·128달러에서 10%씩만 나눠 사요",
+   "price": 150.49,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "AMD",
+   "n": "Advanced Micro Devices",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등했지만 아직 추세는 아래예요. 267달러에 작게 주문만 걸어 두고 200일선 회복을 봐요",
+   "price": 424.54,
+   "team": "하나",
    "valid_until": "2026-12-28"
   },
   {
@@ -63,17 +96,6 @@
    "confidence": 62,
    "headline": "반등했어도 아직 하락 추세예요. 263달러까지 내려오면 조금만 사요",
    "price": 316.96,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "BAC",
-   "n": "Bank of America",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "값은 싸지만 아직 내리는 중이에요. 45.65달러에서 버티면 조금만 사요",
-   "price": 49.07,
    "team": "하나",
    "valid_until": "2026-12-28"
   },
@@ -89,17 +111,6 @@
    "valid_until": "2026-12-28"
   },
   {
-   "t": "AMD",
-   "n": "Advanced Micro Devices",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 65,
-   "headline": "반등했지만 아직 추세는 아래예요. 267달러에 작게 주문만 걸어 두고 200일선 회복을 봐요",
-   "price": 424.54,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
    "t": "MSFT",
    "n": "Microsoft",
    "date": "2026-11-28",
@@ -111,13 +122,24 @@
    "valid_until": "2026-12-28"
   },
   {
-   "t": "VZ",
-   "n": "Verizon",
-   "date": "2026-11-27",
+   "t": "BAC",
+   "n": "Bank of America",
+   "date": "2026-11-28",
    "verdict": "기다려요",
    "confidence": 62,
-   "headline": "싸고 배당 6%지만 저항 바로 아래예요. 46달러·44.4달러에서 나눠 사요",
-   "price": 47.28,
+   "headline": "값은 싸지만 아직 내리는 중이에요. 45.65달러에서 버티면 조금만 사요",
+   "price": 49.07,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "MCD",
+   "n": "McDonald's",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 회사지만 지금 283.5달러는 저항 바로 아래예요. 277·270달러에서 나눠 사요",
+   "price": 283.5,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -133,17 +155,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MCD",
-   "n": "McDonald's",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "튼튼한 회사지만 지금 283.5달러는 저항 바로 아래예요. 277·270달러에서 나눠 사요",
-   "price": 283.5,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "GEV",
    "n": "GE Vernova",
    "date": "2026-11-27",
@@ -155,6 +166,17 @@
    "valid_until": "2026-12-24"
   },
   {
+   "t": "MUFG",
+   "n": "Mitsubishi UFJ Financial Group Inc.",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "값은 싼데 아직 내리는 중이에요. 18.68·17.77달러에서 조금씩 나눠 사요",
+   "price": 19.56,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "DIS",
    "n": "Walt Disney Company (The)",
    "date": "2026-11-27",
@@ -162,6 +184,28 @@
    "confidence": 62,
    "headline": "추세는 좋지만 고점 바로 밑이에요. 120.8·118.1달러로 내려오면 나눠 사요",
    "price": 125.6,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "VZ",
+   "n": "Verizon",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "싸고 배당 6%지만 저항 바로 아래예요. 46달러·44.4달러에서 나눠 사요",
+   "price": 47.28,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "GILD",
+   "n": "Gilead Sciences",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 방어주지만 지금은 고점 바로 아래예요. 171.8·164달러에서 나눠 사요",
+   "price": 176.74,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -188,39 +232,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "GILD",
-   "n": "Gilead Sciences",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "튼튼한 방어주지만 지금은 고점 바로 아래예요. 171.8·164달러에서 나눠 사요",
-   "price": 176.74,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "MUFG",
-   "n": "Mitsubishi UFJ Financial Group Inc.",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "값은 싼데 아직 내리는 중이에요. 18.68·17.77달러에서 조금씩 나눠 사요",
-   "price": 19.56,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "NVDA",
-   "n": "Nvidia",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 68,
-   "headline": "그대로 기다려요. 값은 싸도 12/4 분기보고서 확인 뒤 140·128달러에서 작게 나눠 사요",
-   "price": 149.3,
-   "team": "하나",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "TSM",
    "n": "Taiwan Semiconductor Manufacturing Company Ltd.",
    "date": "2026-11-27",
@@ -243,39 +254,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "IBM",
-   "n": "IBM",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "현금은 튼튼하지만 지금 값은 어중간해요. 228달러대에서 조금만 나눠 사요",
-   "price": 243.47,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "ANET",
-   "n": "Arista Networks",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 좋지만 지금 163.99달러는 살 자리가 아니에요. 148달러대에서 버티면 15%만 사요",
-   "price": 163.99,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "LIN",
-   "n": "Linde plc",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 지금은 위가 좁아요. 517달러에 조금, 500달러에서 주력으로 나눠 사요",
-   "price": 524.61,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "GS",
    "n": "Goldman Sachs",
    "date": "2026-11-27",
@@ -283,6 +261,39 @@
    "confidence": 61,
    "headline": "값은 싸지만 하락 추세예요. 781.85달러에서 버티면 조금, 739.46달러에서 더 사요",
    "price": 801.03,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "TMO",
+   "n": "Thermo Fisher Scientific",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 지금 685달러는 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
+   "price": 685.52,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "AMGN",
+   "n": "Amgen",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "좋은 회사지만 저항 바로 밑이에요. 446·434달러에서 28%까지만 나눠 사요",
+   "price": 469.24,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "IBM",
+   "n": "IBM",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "현금은 튼튼하지만 지금 값은 어중간해요. 228달러대에서 조금만 나눠 사요",
+   "price": 243.47,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -298,6 +309,17 @@
    "valid_until": "2026-12-24"
   },
   {
+   "t": "LIN",
+   "n": "Linde plc",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 위가 좁아요. 517달러에 조금, 500달러에서 주력으로 나눠 사요",
+   "price": 524.61,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "WFC",
    "n": "Wells Fargo",
    "date": "2026-11-27",
@@ -309,13 +331,13 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "AMGN",
-   "n": "Amgen",
+   "t": "ANET",
+   "n": "Arista Networks",
    "date": "2026-11-27",
    "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "좋은 회사지만 저항 바로 밑이에요. 446·434달러에서 28%까지만 나눠 사요",
-   "price": 469.24,
+   "confidence": 64,
+   "headline": "회사는 좋지만 지금 163.99달러는 살 자리가 아니에요. 148달러대에서 버티면 15%만 사요",
+   "price": 163.99,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -342,46 +364,13 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "TMO",
-   "n": "Thermo Fisher Scientific",
+   "t": "TM",
+   "n": "Toyota Motor Corporation",
    "date": "2026-11-27",
    "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "좋은 회사지만 지금 685달러는 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
-   "price": 685.52,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "RY",
-   "n": "Royal Bank Of Canada",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "이익은 최고지만 값이 기대를 다 담았어요. 실적 뒤 177달러 아래에서 나눠 사요",
-   "price": 189.42,
-   "team": "넷",
-   "valid_until": "2026-12-02"
-  },
-  {
-   "t": "SHEL",
-   "n": "Shell PLC",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "싸지만 아직 내려가는 중이에요. 90.57·88.97달러에서 나눠 사요",
-   "price": 94.13,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "RTX",
-   "n": "RTX Corporation",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "회사는 튼튼한데 지금은 박스 한가운데예요. 189.5달러에서 나눠 사요",
-   "price": 196.19,
+   "confidence": 64,
+   "headline": "싸고 튼튼하지만 지금은 저항 바로 밑이에요. 203·197.58달러에서 나눠 사요",
+   "price": 215.79,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -397,6 +386,17 @@
    "valid_until": "2026-12-24"
   },
   {
+   "t": "RTX",
+   "n": "RTX Corporation",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 튼튼한데 지금은 박스 한가운데예요. 189.5달러에서 나눠 사요",
+   "price": 196.19,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "MS",
    "n": "Morgan Stanley",
    "date": "2026-11-27",
@@ -404,6 +404,17 @@
    "confidence": 63,
    "headline": "싸졌지만 아직 떨어지는 중이에요. 160.85·152.2달러에서 25%만 나눠 사요",
    "price": 167.55,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "SHEL",
+   "n": "Shell PLC",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "싸지만 아직 내려가는 중이에요. 90.57·88.97달러에서 나눠 사요",
+   "price": 94.13,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -419,6 +430,17 @@
    "valid_until": "2026-12-24"
   },
   {
+   "t": "RY",
+   "n": "Royal Bank Of Canada",
+   "date": "2026-11-27",
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "이익은 최고지만 값이 기대를 다 담았어요. 실적 뒤 177달러 아래에서 나눠 사요",
+   "price": 189.42,
+   "team": "넷",
+   "valid_until": "2026-12-02"
+  },
+  {
    "t": "AMAT",
    "n": "Applied Materials",
    "date": "2026-11-27",
@@ -426,28 +448,6 @@
    "confidence": 66,
    "headline": "회사는 좋지만 지금 자리는 아니에요. 280·250달러에서 나눠 사요",
    "price": 311.18,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "TM",
-   "n": "Toyota Motor Corporation",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "싸고 튼튼하지만 지금은 저항 바로 밑이에요. 203·197.58달러에서 나눠 사요",
-   "price": 215.79,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "PM",
-   "n": "Philip Morris International",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 지금은 자리가 나빠요. 174달러·168달러대에서 나눠 사요",
-   "price": 184.32,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -463,13 +463,24 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "PANW",
-   "n": "Palo Alto Networks",
+   "t": "ORCL",
+   "n": "Oracle Corporation",
+   "date": "2026-11-26",
+   "verdict": "마요",
+   "confidence": 64,
+   "headline": "지금은 사지 마요. 값은 싸지만 받쳐 줄 바닥이 없어요. 12/14 실적 뒤 111.64 위에서 다시 봐요",
+   "price": 103.88,
+   "team": "넷",
+   "valid_until": "2026-12-11"
+  },
+  {
+   "t": "UNH",
+   "n": "UnitedHealth Group",
    "date": "2026-11-26",
    "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "좋은 회사지만 지금 값은 어중간해요. 335·311달러에서 조금씩 나눠 사요",
-   "price": 356.14,
+   "confidence": 64,
+   "headline": "값은 싸졌지만 저항 바로 밑이에요. 314달러·288달러에서 조금씩 나눠 사요",
+   "price": 346.19,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -485,26 +496,26 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "UNH",
-   "n": "UnitedHealth Group",
+   "t": "MRK",
+   "n": "Merck & Co.",
    "date": "2026-11-26",
    "verdict": "기다려요",
    "confidence": 64,
-   "headline": "값은 싸졌지만 저항 바로 밑이에요. 314달러·288달러에서 조금씩 나눠 사요",
-   "price": 346.19,
+   "headline": "좋은 회사지만 140달러는 어중간해요. 134·130달러에서 조금씩 나눠 사요",
+   "price": 140.29,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
   {
-   "t": "ORCL",
-   "n": "Oracle Corporation",
+   "t": "PANW",
+   "n": "Palo Alto Networks",
    "date": "2026-11-26",
-   "verdict": "마요",
-   "confidence": 64,
-   "headline": "지금은 사지 마요. 값은 싸지만 받쳐 줄 바닥이 없어요. 12/14 실적 뒤 111.64 위에서 다시 봐요",
-   "price": 103.88,
+   "verdict": "기다려요",
+   "confidence": 66,
+   "headline": "좋은 회사지만 지금 값은 어중간해요. 335·311달러에서 조금씩 나눠 사요",
+   "price": 356.14,
    "team": "넷",
-   "valid_until": "2026-12-11"
+   "valid_until": "2026-12-24"
   },
   {
    "t": "GE",
@@ -518,13 +529,13 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MRK",
-   "n": "Merck & Co.",
+   "t": "PM",
+   "n": "Philip Morris International",
    "date": "2026-11-26",
    "verdict": "기다려요",
    "confidence": 64,
-   "headline": "좋은 회사지만 140달러는 어중간해요. 134·130달러에서 조금씩 나눠 사요",
-   "price": 140.29,
+   "headline": "좋은 회사지만 지금은 자리가 나빠요. 174달러·168달러대에서 나눠 사요",
+   "price": 184.32,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -540,28 +551,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "CSCO",
-   "n": "Cisco",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "회사는 싸졌지만 지금 94달러는 살 자리가 아니에요. 89.76·82.09달러에서 나눠 사요",
-   "price": 94.2,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "PLTR",
-   "n": "Palantir Technologies",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 최고지만 지금 값·지금 시장은 아니에요. 157달러에서 조금, 129달러에서 더 사요",
-   "price": 163.59,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "PG",
    "n": "Procter & Gamble",
    "date": "2026-11-26",
@@ -573,24 +562,13 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "CVX",
-   "n": "Chevron Corporation",
+   "t": "CSCO",
+   "n": "Cisco",
    "date": "2026-11-26",
    "verdict": "기다려요",
    "confidence": 63,
-   "headline": "좋은 회사지만 지금 값은 어중간해요. 204달러 아래에서 조금씩 나눠 사요",
-   "price": 210.95,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "KO",
-   "n": "Coca-Cola Company (The)",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "좋은 회사지만 고점 바로 아래라 비싸요. 95.4·92.5달러에서 나눠 사요",
-   "price": 97.59,
+   "headline": "회사는 싸졌지만 지금 94달러는 살 자리가 아니에요. 89.76·82.09달러에서 나눠 사요",
+   "price": 94.2,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -606,13 +584,13 @@
    "valid_until": "2026-12-09"
   },
   {
-   "t": "ABBV",
-   "n": "AbbVie",
+   "t": "KO",
+   "n": "Coca-Cola Company (The)",
    "date": "2026-11-26",
    "verdict": "기다려요",
    "confidence": 62,
-   "headline": "좋은 회사지만 저항 바로 밑이고 값도 비싸요. 280달러 근처에서 나눠 사요",
-   "price": 294.48,
+   "headline": "좋은 회사지만 고점 바로 아래라 비싸요. 95.4·92.5달러에서 나눠 사요",
+   "price": 97.59,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -628,6 +606,17 @@
    "valid_until": "2026-12-24"
   },
   {
+   "t": "CVX",
+   "n": "Chevron Corporation",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 지금 값은 어중간해요. 204달러 아래에서 조금씩 나눠 사요",
+   "price": 210.95,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
    "t": "MA",
    "n": "Mastercard",
    "date": "2026-11-26",
@@ -639,24 +628,35 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "MU",
-   "n": "Micron Technology",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "이익에 비해 아주 싸지만 떨어지는 중이에요. 450달러 근처에서 한 번만, 손절은 383달러예요",
-   "price": 601.25,
-   "team": "넷",
-   "valid_until": "2026-12-16"
-  },
-  {
-   "t": "XOM",
-   "n": "ExxonMobil",
+   "t": "PLTR",
+   "n": "Palantir Technologies",
    "date": "2026-11-26",
    "verdict": "기다려요",
    "confidence": 64,
-   "headline": "좋은 회사지만 지금은 이익 정점 값이에요. 147달러 근처에서 나눠 사요",
-   "price": 158.08,
+   "headline": "회사는 최고지만 지금 값·지금 시장은 아니에요. 157달러에서 조금, 129달러에서 더 사요",
+   "price": 163.59,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "ABBV",
+   "n": "AbbVie",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 저항 바로 밑이고 값도 비싸요. 280달러 근처에서 나눠 사요",
+   "price": 294.48,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "LLY",
+   "n": "Lilly (Eli)",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 1등인데 지금 값은 살 자리가 아니에요. 1,332·1,291달러에서 나눠 사요",
+   "price": 1392.22,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -672,17 +672,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "V",
-   "n": "Visa Inc.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사, 나쁜 자리예요. 414·397달러로 내려오면 나눠 사요",
-   "price": 424.39,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SKHY",
    "n": "SK hynix Inc.",
    "date": "2026-11-26",
@@ -692,6 +681,28 @@
    "price": 111.14,
    "team": "넷",
    "valid_until": "2026-12-24"
+  },
+  {
+   "t": "XOM",
+   "n": "ExxonMobil",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 이익 정점 값이에요. 147달러 근처에서 나눠 사요",
+   "price": 158.08,
+   "team": "넷",
+   "valid_until": "2026-12-24"
+  },
+  {
+   "t": "MU",
+   "n": "Micron Technology",
+   "date": "2026-11-26",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "이익에 비해 아주 싸지만 떨어지는 중이에요. 450달러 근처에서 한 번만, 손절은 383달러예요",
+   "price": 601.25,
+   "team": "넷",
+   "valid_until": "2026-12-16"
   },
   {
    "t": "WMT",
@@ -712,17 +723,6 @@
    "confidence": 58,
    "headline": "추세는 좋지만 고점 3% 아래라 불리해요. 550달러 아래로 오면 조금만 나눠 사요",
    "price": 579.32,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "LLY",
-   "n": "Lilly (Eli)",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 1등인데 지금 값은 살 자리가 아니에요. 1,332·1,291달러에서 나눠 사요",
-   "price": 1392.22,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 09:05 KST"
+ "updated": "2026-11-28 09:10 KST"
 }

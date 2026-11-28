@@ -1,0 +1,55 @@
+{
+ "at": "2026-11-28T09:07:55+09:00",
+ "job": "sayo",
+ "target": "V",
+ "usd": 1.2194,
+ "tokens": {
+  "in": 31652,
+  "out": 21994,
+  "cache_write": 24375,
+  "cache_read": 88146
+ },
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "V 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3927,
+   "cache_write": 24375,
+   "cache_read": 9849,
+   "usd": 0.2028
+  },
+  {
+   "label": "V 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3752,
+   "cache_write": 0,
+   "cache_read": 34224,
+   "usd": 0.0823
+  },
+  {
+   "label": "V 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3720,
+   "cache_write": 0,
+   "cache_read": 34224,
+   "usd": 0.0817
+  },
+  {
+   "label": "V 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 31304,
+   "out": 10595,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.8526
+  }
+ ]
+}
