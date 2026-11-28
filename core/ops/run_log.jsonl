@@ -5,3 +5,4 @@
 {"kind": "agent", "date": "2026-11-28", "at": "08:54:34", "app": "hq", "task": "리모델링협의체", "role": "위원B:r2", "model": "opus", "tokens": 119257, "tools": 13, "ms": 149095, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-11-28", "at": "08:54:34", "app": "hq", "task": "리모델링협의체", "role": "위원C:r2", "model": "opus", "tokens": 112514, "tools": 5, "ms": 117242, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-11-28", "at": "08:54:34", "app": "hq", "task": "리모델링협의체", "role": "의장", "model": "fable", "tokens": 137653, "tools": 4, "ms": 240821, "service": "claude_sub"}
+{"kind": "run", "date": "2026-11-28", "at": "09:38:10", "app": "seoks", "task": "O-seoks-2", "start": "09:19", "end": "09:41", "edition": "정식", "late_min": null, "missing": null, "note": null}
