@@ -16,6 +16,7 @@
 - 할 일: ① 9개 저장소의 `.github/workflows/*.yml` 전부를 표로(이름·KST 시각·run 단계·비밀값 이름·외부 접속 주소·커밋 경로·12/1 아침에 꼭 필요한가) ② 그 작업들을 O-hq-7의 `core/runner/jobs.json` 항목으로 옮겨 적고, 클라우드 작업 환경에서 한 번씩 돌려 걸린 시간을 적는다(비밀값 필요한 것은 건너뜀) ③ 문서는 `core/runner/README.md` ④ 워크플로 yml은 지우지 않고 맨 위에 `# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것` 한 줄 + schedule 줄 주석 — 단, 서버가 실제로 도는 것을 확인하기 전까지는 갈래 `wip/actions-off`에 준비만.
 - 예약은 만들지 않는다.
 - 실행: A 실행기
+- 참고(14:36에 첫 판으로 시작한 실행기 결과, 회신 `replies/2026-11-28-1450-hq-O-hq-5.md`): 워크플로 표·잰 시간은 `core/ops/actions-fallback.md`, yml 그대로 돌리는 도구 `core/tools/run_actions.py`(jobs.json cmd를 이 한 줄로 쓸 수 있음), Pages·raw 404 대비 읽기 `core/tools/ghfetch.py`(신선도 감시·정시 기록·모델 엔진에 적용). top100/daily·bridge-model은 실제로 돌려 올림.
 
 ## O-hq-7 서버 실행기 `core/runner/` (11/28 14:41)  [상태: 진행(11/28 14:45 — A 실행기)]
 - 할 일: `jobs.json`(name·cron KST·repo·cmd·env 이름만·timeout_min·commit·after·enabled — Actions 전부 + 배포 5개 deploy_cf.py, Picker chart-daily 뒤 `chart/tools/sayo.py flags`) · `runner.py`(표준 라이브러리, systemd 타이머 1분, 한 번에 하나, nice 15·메모리 상한, `/srv/seoks/repos/<repo>` 얕게, 바뀐 것만 커밋·pull --rebase·push, `core/ops/runner_log.jsonl` 하루 한 번 묶어 커밋, 같은 날 성공이면 건너뜀·작업별 잠금·2연속 실패면 회신, 놓친 것 한 번 줍기, `--dry`·`--run`) · 비밀값은 서버 `/etc/seoks/secrets.env`(600)만, 저장소엔 `secrets.example` · `bootstrap.sh`(멱등, 구구탑 서비스·포트·nginx·인증서는 안 건드림) · 시험(`--dry` + 비밀값 없는 작업 하나 `--run`, 커밋은 `wip/runner-test`) · 회신에 구구탑 프로젝트에 전할 설치 글·선생님이 넣을 비밀값 이름·끌 수 있게 된 Claude 예약 목록.
