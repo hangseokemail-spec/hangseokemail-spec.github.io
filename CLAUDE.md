@@ -1,6 +1,6 @@
 # 석스 가판대 — 이 저장소에서 가판대를 고치는 Claude에게
 
-> **2026-11-28 16:37 선생님 결정(최종)**: seoks.app 맨 위는 **옛 가판대 디자인 그대로**(index.html·hub.js), 탭만 **오늘(=안 본 새 호, 예전 '새로 나온 것') · 금융 · 잡지 · 놀이 · 생명 · 산책 · 전체 · 설정** 순서로 바꿈(projects.json `tabs`와 각 프로그램 `tab`). 금융 = bridge·news·seoks·seokonomy·guru13f·stock·chart / 잡지 = bios·nova / 놀이 = gugutop·blockpang·omok·gyeol·modum / 생명 = bioinfo / 산책 = question·dangol·aimanual(`many`). **섹션 전용 주소** `market/` `magazine/` `play/` `bio/` `stroll/` = index.html 복사본에 `<html data-scope="탭 id">`·`<base href="/">` — hub.js가 그 탭 하나만 보여 줌(index.html을 고치면 다섯 복사본도 같이 고친다). hub.js·ai.js를 고치면 여섯 페이지의 `<script src="hub.js?v=…">` 꼬리표도 바꾼다(seoks.app은 js를 4시간 캐시). 잠깐 있었던 편집지형 새 홈(home/)과 /stand/는 지웠다. 홈에 '내 장부'는 두지 않는다(잠금은 각 앱 안 특정 탭). 3절 표의 '탭' 칸은 옛 이름이니 위 배치가 우선.
+> **2026-11-28 16:37 선생님 결정(최종)**: seoks.app 맨 위는 **옛 가판대 디자인 그대로**(index.html·hub.js), 탭만 **오늘(=안 본 새 호, 예전 '새로 나온 것') · 금융 · 잡지 · 놀이 · 생명 · 호기심 · 서재 · 전체 · 설정** 순서로 바꿈(projects.json `tabs`와 각 프로그램 `tab`). 금융 = bridge·news·seoks·seokonomy·guru13f·stock·chart / 잡지 = bios·nova / 놀이 = gugutop·blockpang·omok·gyeol·modum / 생명 = bioinfo / 호기심 = question(`many`) / 서재 = dangol·aimanual(16:45 선생님 결정 — 산책을 둘로 나눔). **섹션 전용 주소** `market/` `magazine/` `play/` `bio/` `curious/` `library/` = index.html 복사본에 `<html data-scope="탭 id">`·`<base href="/">` — hub.js가 그 탭 하나만 보여 줌(index.html을 고치면 여섯 복사본도 같이 고친다). hub.js·ai.js를 고치면 일곱 페이지의 `<script src="hub.js?v=…">` 꼬리표도 바꾼다(seoks.app은 js를 4시간 캐시). 잠깐 있었던 편집지형 새 홈(home/)과 /stand/는 지웠다. 홈에 '내 장부'는 두지 않는다(잠금은 각 앱 안 특정 탭). 3절 표의 '탭' 칸은 옛 이름이니 위 배치가 우선.
 
 https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 한 화면에 모아 보는 페이지다.
 처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
@@ -8,7 +8,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 **관리 주체(2026-11-26 선생님 결정)**: 가판대는 이제 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App(통합 전략팀)」)가 직접 관리한다. 옛 프로젝트 「석스 가판대」에서는 더 작업하지 않는다. 예약 「가판대 요약 쓰기」는 그대로 돌고 지휘 본부 소관이다.
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
-- 가판대 파일: `index.html` `market/` `magazine/` `play/` `bio/` `stroll/`(섹션 전용 주소 — index.html 복사본) `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
+- 가판대 파일: `index.html` `market/` `magazine/` `play/` `bio/` `curious/` `library/`(섹션 전용 주소 — index.html 복사본) `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
 - 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
 - `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md·Bridge 협의체와 모델 엔진)·`desk/`(Seok's Bridge)와 `.github/workflows/core-*.yml`·`bridge-model.yml`도 같은 지휘 본부 소유다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.

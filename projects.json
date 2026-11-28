@@ -35,10 +35,15 @@
       "note": "생명과학 수업 자료."
     },
     {
-      "id": "stroll",
-      "name": "산책",
-      "note": "궁금한 게 생기면 여러 학문의 눈으로 찾는 답, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
+      "id": "curious",
+      "name": "호기심",
+      "note": "궁금한 게 생기면 여러 학문의 눈으로 답을 찾아요.",
       "many": true
+    },
+    {
+      "id": "library",
+      "name": "서재",
+      "note": "나만의 단골 책방과, 카드 한 장씩 따라 하는 AI 사용설명서."
     }
   ],
   "groups": [
@@ -330,7 +335,7 @@
       "kind": "AI 활용 매뉴얼",
       "desc": "처음 하는 사람도 번호대로 따라 하는 AI 활용 매뉴얼. 스킬 설치, PPT·한글 문서, 수업 웹앱, 논문·R&E, 학교 업무, AI 수업 영상, GitHub",
       "group": "always",
-      "tab": "stroll",
+      "tab": "library",
       "url": "/ai-manual/",
       "accent": "#3b5bdb",
       "source": {
@@ -422,7 +427,7 @@
       "kind": "질문 보고서",
       "desc": "질문 하나를 여러 학문의 눈으로 파고드는 보고서",
       "group": "irregular",
-      "tab": "stroll",
+      "tab": "curious",
       "url": "/question/",
       "accent": "#1f4fd8",
       "statusText": "지금까지 질문 {count}개",
@@ -510,7 +515,7 @@
       "kind": "맞춤 서가",
       "desc": "선생님 혼자 보는 맞춤 서가. 웹소설·웹툰·무협·판타지·만화·경제·심리·생물 칸마다 다섯 권",
       "group": "always",
-      "tab": "stroll",
+      "tab": "library",
       "url": "/dangol/",
       "accent": "#7a5134",
       "source": {
