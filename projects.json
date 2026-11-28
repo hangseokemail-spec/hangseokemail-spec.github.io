@@ -20,11 +20,6 @@
       ]
     },
     {
-      "id": "magazine",
-      "name": "잡지",
-      "note": "금요일 저녁의 생명과학·IT 매거진과 서아가 기획한 과학 교양지. 지난 호는 각 잡지 안에서."
-    },
-    {
       "id": "play",
       "name": "놀이",
       "note": "가족이 함께 오르는 99층 탑, 젤리 블록이 터지는 블록팡, 별빛 아래 오목 모험, 그리고 나와 우리의 결을 읽는 검사와 학교판."
@@ -43,7 +38,13 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "나만의 단골 책방과, 카드 한 장씩 따라 하는 AI 사용설명서."
+      "note": "금요일 저녁의 생명과학·IT 매거진, 서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
+      "order": [
+        "bios",
+        "nova",
+        "dangol",
+        "aimanual"
+      ]
     }
   ],
   "groups": [
@@ -245,7 +246,7 @@
       "kind": "주간 매거진",
       "desc": "생명과학·IT 주간 웹 매거진",
       "group": "weekly",
-      "tab": "magazine",
+      "tab": "library",
       "url": "/bios/",
       "schedule": {
         "days": [
@@ -277,7 +278,7 @@
       "kind": "어린이 과학 신문",
       "desc": "서아가 기획한 주간 과학 교양지",
       "group": "weekly",
-      "tab": "magazine",
+      "tab": "library",
       "url": "/nova/",
       "schedule": {
         "days": [
