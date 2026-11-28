@@ -12,3 +12,9 @@
 - 수정판(선생님 결정 11/28): 마감이 먼저. 늦게 온 정보로 고치면 그날 반영하고 판 머리에 「수정판 HH:MM — 무엇을 고쳤나」 한 줄, 원판은 남긴다. 같은 원천 때문에 수정판이 한 주 2번 넘으면 STATUS.md에 적는다.
 - 완료 기준: WEIGHTS.md·DAILY.md 고침, STATUS.md 현황판 줄에 'O-seoks-2 완료'.
 - 실행: A 실행기
+
+## O-seoks-3 깃허브 Pages 404 대비: 달력·알림 주소를 seoks.app으로 (11/29 수집 점검)  [상태: 새로]
+- 왜: `scripts/usday.py`가 휴장일 표를 raw·github.io 두 곳에서만 읽는데 11/28부터 둘 다 404라 "주말만 확인"으로 떨어진다(12/25·1/1 같은 휴장일을 거래일로 잘못 볼 수 있음). 알림·내보내기 링크도 github.io(404)를 가리킨다.
+- 할 일(seoks): `usday.py` `CAL_URLS` 맨 앞에 `https://seoks.app/core/calendar.json`을 넣고 요청에 User-Agent(예 `seoks-usday/1.0` — seoks.app은 파이썬 기본 UA를 403으로 막음). `scripts/actions_run.py` 알림 기본 url과 `scripts/export_db.py` `SITE`를 `https://seoks.app/seoks/`로. 고친 뒤 `python3 scripts/usday.py 2026-12-25`가 휴장으로 나오는지 확인.
+- 완료 기준: usday가 calendar.json을 읽음(CAL_NOTE에 '읽기 실패'가 없음). STATUS.md 현황판 줄에 'O-seoks-3 완료'. 아침 창에는 하지 않는다.
+- 실행: A 실행기

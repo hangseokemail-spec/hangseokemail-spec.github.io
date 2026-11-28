@@ -32,3 +32,13 @@
 - 표지(REMODEL 6절): 05:50 힉스필드 주문 → 06:30까지 안 오면 Claude가 그날 헤드라인으로 코드 표지(SVG) → 힉스필드가 08:00까지 오면 두 표지를 같은 잣대(제목과의 어울림·그림에 글자 없음·휴대폰에서 잘 보임)로 비교해 나은 쪽으로 갈아 끼우고 운영기록에 남긴다(그림 교체는 수정판 표기 대상 아님). GPT 표지는 쓰지 않는다.
 - 완료 기준: EDITOR.md·WEEKLY.md에 세 가지가 들어가고 12/1 호에서 api_log 줄이 생김. STATUS.md Paper 줄에 'O-paper-5 완료'.
 - 실행: Paper 편집국(계정 A 새 프로젝트) — 첫 대화가 O-paper-3·4와 함께
+
+## O-paper-6 깃허브 Pages 404 대비: 공개 주소 읽는 도구 셋을 seoks.app·GitHub API로 (11/29 수집 점검)  [상태: 새로]
+- 왜: 11/28 12시부터 `hangseokemail-spec.github.io`·`raw.githubusercontent.com`이 404다. 12/1 아침 06:30 `seoks_board.py`가 풍향계를 못 읽어 늘 `market_brief.txt`로 넘어가고, 매크로 차트 재료(`seoks_series.py`)와 주문 확인(`orders_check.py`)도 빈다.
+- 할 일(news-data):
+  - `tools/seoks_board.py`·`tools/seoks_series.py`: 읽는 순서를 ① GitHub API `https://api.github.com/repos/hangseokemail-spec/seoks/contents/data/<경로>`(헤더 `Accept: application/vnd.github.raw`, 토큰이 환경에 있으면 붙이고 없으면 그냥 — 공개 저장소라 토큰 없이 200 확인, 시간당 60번 한도) → ② `https://seoks.app/seoks/data/<경로>` → ③ 지금 주소로. API가 첫째인 까닭: seoks.app은 배포(06:31~06:37)를 거쳐야 06:30 판이 보이는데 API는 푸시 즉시 보인다. User-Agent는 지금처럼 꼭 넣는다(seoks.app은 파이썬 기본 UA `Python-urllib`를 403으로 막는다).
+  - `tools/orders_check.py`: URL을 `https://seoks.app/core/orders/index.json`으로(실패하면 GitHub API 허브 `core/orders/index.json`), User-Agent 넣기.
+  - `tools/edition_day.py`: 달력 후보 맨 앞에 `https://seoks.app/core/calendar.json`(User-Agent 넣기). 지금은 둘 다 404라 사본으로 판단한다.
+  - 고친 뒤 `python tools/seoks_board.py 2026-11-28 --help`처럼 실제로 한 번씩 돌려(읽기만) 성공을 확인한다.
+- 완료 기준: 세 도구가 이 세션에서 404 없이 읽힘. STATUS.md Paper 줄에 'O-paper-6 완료'. 아침 창(화~토 04:20~08:45)에는 하지 않는다.
+- 실행: A 실행기

@@ -5,11 +5,14 @@ summaries.json에 요약이 있는지 알려 준다.  사용: python3 tools/late
 import json, re, sys, urllib.request
 from datetime import datetime, timezone
 
-SITE = 'https://hangseokemail-spec.github.io'
+SITE = 'https://seoks.app'  # 2026-11-29: 깃허브 Pages가 404라 seoks.app(같은 파일을 Cloudflare로 배포)에서 읽는다
+OLD = 'https://hangseokemail-spec.github.io'
 
 def get(u):
     url = u if u.startswith('http') else SITE + u
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'Cache-Control': 'no-cache'}), timeout=30) as r:
+    if url.startswith(OLD):
+        url = SITE + url[len(OLD):]
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Mozilla/5.0 (seoks-hub latest.py)'}), timeout=30) as r:
         return json.loads(r.read().decode('utf-8'))
 
 def path(o, p):
