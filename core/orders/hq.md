@@ -14,11 +14,12 @@
 ## O-hq-5 멈춘 깃허브 Actions 조사 → 서버 작업표로 (11/28 13:25, 14:41 고쳐 씀)  [상태: 진행(11/28 14:45 — A 실행기, 고쳐 쓴 판)]
 - 까닭: 11/28 09:40부터 깃허브 계정 표시로 Actions·Pages가 멈춤. **11/28 14:36~14:40 선생님 결정(새 판)**: 깃허브는 코드·자료 창고로만, 아마존 서버(3.34.169.45)가 시계·계산, 화면은 Cloudflare(seoks.app), 글·판단은 계정 A Claude 예약. 계정 B는 없는 것으로 본다. 계획판: 프로젝트 문서 `claude/seoks-새판-서버이전-1판-2026-11-28.md`.
 - 할 일: ① 9개 저장소의 `.github/workflows/*.yml` 전부를 표로(이름·KST 시각·run 단계·비밀값 이름·외부 접속 주소·커밋 경로·12/1 아침에 꼭 필요한가) ② 그 작업들을 O-hq-7의 `core/runner/jobs.json` 항목으로 옮겨 적고, 클라우드 작업 환경에서 한 번씩 돌려 걸린 시간을 적는다(비밀값 필요한 것은 건너뜀) ③ 문서는 `core/runner/README.md` ④ 워크플로 yml은 지우지 않고 맨 위에 `# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것` 한 줄 + schedule 줄 주석 — 단, 서버가 실제로 도는 것을 확인하기 전까지는 갈래 `wip/actions-off`에 준비만.
+- ③ 덧붙임(O-hq-6, 선생님 승인 11/28 14:31 — O-picker-4 회신): chart-daily를 대신 돌릴 때 `chart/tools/sayo.py flags`도 한 번 돌려 data/sayo/flags.json을 올린다(토큰 없음).
 - 예약은 만들지 않는다.
 - 실행: A 실행기
 - 참고(14:36에 첫 판으로 시작한 실행기 결과, 회신 `replies/2026-11-28-1450-hq-O-hq-5.md`): 워크플로 표·잰 시간은 `core/ops/actions-fallback.md`, yml 그대로 돌리는 도구 `core/tools/run_actions.py`(jobs.json cmd를 이 한 줄로 쓸 수 있음), Pages·raw 404 대비 읽기 `core/tools/ghfetch.py`(신선도 감시·정시 기록·모델 엔진에 적용). top100/daily·bridge-model은 실제로 돌려 올림.
 
-## O-hq-6 작은 일 셋 — Picker flags·회신 읽음 표시·구구탑 주소 기록 (11/28 14:35)  [상태: 진행(11/28 14:50 — A 실행기)]
+## O-hq-6 작은 일 셋 — Picker flags·회신 읽음 표시·구구탑 주소 기록 (11/28 14:35)  [상태: 완료(11/28)]
 - ① O-picker-4 '지휘 본부 판단 필요' → 넣음(선생님 승인 11/28 14:31): O-hq-5에 "chart-daily를 대신 돌릴 때 `chart/tools/sayo.py flags`도 한 번" 줄 더하고, 지금 flags를 한 번 다시 계산해 올린다. ② `replies/LAST_READ` → 2026-11-28 13:35. ③ CLAUDE.md 3절 구구탑 줄에 https 하위 주소 이전 기록만(projects.json url은 그대로).
 - 실행: A 실행기
 

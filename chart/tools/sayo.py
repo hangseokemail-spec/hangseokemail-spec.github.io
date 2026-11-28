@@ -71,6 +71,13 @@ def web(path, tries=3):
             if e.code == 404: break
         except Exception:
             pass
+    if out is None:  # Pages가 막혀도 GitHub API로 같은 파일을 읽는다(core/tools/ghfetch.py, O-hq-6)
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "core", "tools"))
+            import ghfetch
+            out = ghfetch.get_json(SITE + path, 40)
+        except Exception:
+            pass
     _cache[path] = out
     return out
 

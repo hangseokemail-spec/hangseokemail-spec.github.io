@@ -54,7 +54,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구) | gyeol 저장소(claude.ai 프로젝트 '결') |
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | dangol | 단골 책방 | /dangol/ | 언제든(열쇠로 여는 비공개 맞춤 서가, 2주마다 갱신) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
-| 놀이 | gugutop | 구구탑 | http://3.34.169.45/ | 언제든 | 선생님 게임 서버 |
+| 놀이 | gugutop | 구구탑 | http://3.34.169.45/ | 언제든 | 선생님 게임 서버 — https 하위 주소 gugutop.seoks.app 으로 옮기는 중(11/28 선생님 결정) — 구구탑 쪽 https 확인 뒤 지휘 본부가 url 교체 |
 | 놀이 | omok | 오목 별빛 대모험 | /omok/ | 언제든(초등학생 오목 게임) | omok 저장소 |
 
 ## 4. 선생님이 정한 화면·글 원칙 (바꾸지 않는다)

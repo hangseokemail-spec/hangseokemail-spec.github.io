@@ -1,66 +1,79 @@
 {
- "updated": "2026-11-28 09:40 KST",
- "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
+ "updated": "2026-11-28 14:50 KST",
+ "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
  "list": {
   "WFC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:35 KST",
    "close": 82.28,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "MRK": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "국면 바뀜(상승 추세 → 상승 추세 중 조정)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:33 KST",
    "close": 141.32,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "DIS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:32 KST",
    "close": 127.24,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "CRWD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(상승 추세 중 조정 → 상승 추세)",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:31 KST",
    "close": 217.2,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "AZN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:30 KST",
    "close": 183.69,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "ANET": {
    "level": null,
@@ -99,64 +112,74 @@
    "priority": 0
   },
   "PM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:20 KST",
    "close": 187.8,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "ORCL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "마요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:17 KST",
    "close": 107.13,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "MUFG": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:15 KST",
    "close": 20.02,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "MU": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:14 KST",
    "close": 646.95,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "MS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:13 KST",
    "close": 170.88,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "GOOGL": {
    "level": null,
@@ -171,39 +194,46 @@
    "priority": 0
   },
   "V": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 분할매수(사는 쪽)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:07 KST",
    "close": 429.56,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 3
   },
   "JPM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(조정이 깊어짐 → 상승 추세 중 조정)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:05 KST",
    "close": 322.96,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "INTC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "국면 바뀜(조정이 깊어짐 → 하락 추세)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:05 KST",
    "close": 57.4,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "LRCX": {
@@ -231,40 +261,47 @@
    "priority": 0
   },
   "NVDA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:02 KST",
    "close": 150.49,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "AMD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
    "close": 424.54,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "DELL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
    "close": 316.96,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "AMZN": {
    "level": null,
@@ -303,100 +340,120 @@
    "priority": 0
   },
   "MCD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 282.62,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "PEP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 144.6,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "GEV": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 735.31,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "VZ": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 47.54,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "GILD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 177.0,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "AXP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 316.4,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "BABA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "TOP100 보고서 새 판(None → 2026-11-28.1)"
+   ],
    "info": [],
    "verdict": "마요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
    "close": 89.68,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 2
   },
   "TSM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:49 KST",
    "close": 353.34,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "GS": {
    "level": null,
@@ -411,40 +468,47 @@
    "priority": 0
   },
   "TMO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "국면 바뀜(상승 추세 중 조정 → 상승 추세)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
    "close": 683.04,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "AMGN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
    "close": 474.08,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "IBM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
    "close": 248.08,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "NFLX": {
    "level": null,
@@ -459,16 +523,18 @@
    "priority": 0
   },
   "LIN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
    "close": 532.61,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "SAP": {
    "level": null,
@@ -495,52 +561,60 @@
    "priority": 0
   },
   "TM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
    "close": 215.01,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "TXN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
    "close": 281.85,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "RTX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
    "close": 198.48,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "SHEL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
    "close": 95.47,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "RY": {
    "level": null,
@@ -555,27 +629,31 @@
    "priority": 0
   },
   "AMAT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(조정이 깊어짐 → 하락 추세)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
    "close": 322.04,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "HSBC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(조정이 깊어짐 → 하락 추세)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
    "close": 83.37,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   },
   "UNH": {
@@ -591,16 +669,18 @@
    "priority": 0
   },
   "NVS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
    "close": 154.08,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "PANW": {
    "level": null,
@@ -615,208 +695,242 @@
    "priority": 0
   },
   "GE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
    "close": 323.94,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "HD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 362.15,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "PG": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 172.86,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "CSCO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 97.04,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "COST": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 1097.81,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "KO": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 분할매수(사는 쪽)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 97.4,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 3
   },
   "ASML": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 분할매도(파는 쪽)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 1325.82,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 3
   },
   "CVX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 212.45,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "MA": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 분할매수(사는 쪽)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 666.96,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 3
   },
   "PLTR": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 172.17,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "ABBV": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
    "close": 291.88,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "LLY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 1392.38,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "JNJ": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 275.51,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "SKHY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 119.5,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "XOM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 160.18,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "WMT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 133.13,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": -1
   },
   "BRK-B": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 분할매수(사는 쪽)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
    "close": 580.79,
    "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "since": "2026-11-28",
+   "priority": 3
   },
   "AVGO": {
    "level": null,
@@ -831,15 +945,18 @@
    "priority": 0
   },
   "AAPL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계라 한 명 + 검토",
+    "국면 바뀜(상승 추세 중 조정 → 상승 추세)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:31 KST",
    "close": 358.54,
    "close_date": "2026-11-27",
-   "since": null,
+   "since": "2026-11-28",
    "priority": 0
   }
  }
