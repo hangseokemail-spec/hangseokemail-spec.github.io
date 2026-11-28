@@ -27,3 +27,7 @@
 - 할 일: `jobs.json`(name·cron KST·repo·cmd·env 이름만·timeout_min·commit·after·enabled — Actions 전부 + 배포 5개 deploy_cf.py, Picker chart-daily 뒤 `chart/tools/sayo.py flags`) · `runner.py`(표준 라이브러리, systemd 타이머 1분, 한 번에 하나, nice 15·메모리 상한, `/srv/seoks/repos/<repo>` 얕게, 바뀐 것만 커밋·pull --rebase·push, `core/ops/runner_log.jsonl` 하루 한 번 묶어 커밋, 같은 날 성공이면 건너뜀·작업별 잠금·2연속 실패면 회신, 놓친 것 한 번 줍기, `--dry`·`--run`) · 비밀값은 서버 `/etc/seoks/secrets.env`(600)만, 저장소엔 `secrets.example` · `bootstrap.sh`(멱등, 구구탑 서비스·포트·nginx·인증서는 안 건드림) · 시험(`--dry` + 비밀값 없는 작업 하나 `--run`, 커밋은 `wip/runner-test`) · 회신에 구구탑 프로젝트에 전할 설치 글·선생님이 넣을 비밀값 이름·끌 수 있게 된 Claude 예약 목록.
 - 예약은 만들거나 끄지 않는다(지휘 본부 몫).
 - 실행: A 실행기
+
+## O-hq-8 구구탑 https 주소 교체·서버 운영 경계 기록·서버 토큰 한 줄 (11/28 16:17)  [상태: 진행(11/28 16:20 — A 실행기)]
+- ① 구구탑 https 완료(구구탑 16:00 확인) → `home/app.js` SECTIONS 구구탑 href·`projects.json` 구구탑 url을 `https://gugutop.seoks.app/`로, CLAUDE.md 3절·README '읽는 곳' 표 정리, 점검·배포 확인. ② 선생님 결정(16:14): 게임·앱이 쓰는 서버의 설치·운영은 각 앱 프로젝트가 독립적으로, 지휘 본부는 이름·한 줄 소개·주소·표지로 홈페이지 배치만 → hq.md 한 창구 원칙·seoks-ledger `mail/README.md`에 한 줄. 본부 실행기 `core/runner`는 본부 자체 일(구구탑 서버에 설치 — 선생님 16:15). ③ `mail/gugutop/out/`에 답장. ④ 서버 토큰: 구구탑이 `/etc/seoks/secrets.env`에 `GITHUB_TOKEN=`(root 600)·`sudo seoks-set-token` → runner·bootstrap·seoks-secret·git-cred가 `GITHUB_TOKEN`도 읽고, 파일 소유자가 root여도 돌게, 값이 화면·로그에 안 남게. 설치 글·한 줄 판. ⑤ 회신.
+- 실행: A 실행기
