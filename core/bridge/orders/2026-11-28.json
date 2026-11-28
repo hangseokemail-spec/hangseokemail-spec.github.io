@@ -1,0 +1,203 @@
+{
+ "edition": "2026-11-28",
+ "asof": "2026-11-27",
+ "orders": [
+  {
+   "model": "m1",
+   "cancel": "m1-1126-11"
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-13"
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-07"
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-19"
+  },
+  {
+   "id": "m1-1128-01",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "type": "market",
+   "w": 0.06,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 200
+   },
+   "reason": "S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "id": "m1-1128-02",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "type": "market",
+   "w": 0.06,
+   "cond": {
+    "kind": "sma_above",
+    "t": "QQQ",
+    "n": 200
+   },
+   "reason": "나스닥 100도 자기 200일선을 되찾으면 나머지 절반. 고점 대비 QQQ -14.3%로 SPY -6.5%보다 약해 따로 확인한다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "id": "m1-1128-03",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "type": "market",
+   "w": 0.04,
+   "cond": {
+    "kind": "picker_band",
+    "bands": [
+     "주의",
+     "정상"
+    ]
+   },
+   "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. 분산일이 날짜로 빠져 생기는 '경계'에는 반응하지 않는다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "id": "m1-1128-04",
+   "model": "m1",
+   "t": "TXN",
+   "side": "buy",
+   "type": "limit",
+   "limit": 266,
+   "w": 0.04,
+   "valid_until": "2026-12-08",
+   "reason": "지지 265.31과 200일선이 겹치는 자리. Picker가 매수가를 245·228로 낮춰 크기를 4%로 줄인다",
+   "links": [
+    {
+     "label": "Picker TXN",
+     "url": "https://seoks.app/chart/#TXN"
+    }
+   ]
+  },
+  {
+   "id": "m1-1128-05",
+   "model": "m1",
+   "t": "TXN",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "close_below",
+    "t": "TXN",
+    "level": 224
+   },
+   "reason": "손절. 둘째 지지 226.64 아래. Picker 첫 매수가 245보다 위에서 팔지 않게 내렸다",
+   "links": [
+    {
+     "label": "Picker TXN",
+     "url": "https://seoks.app/chart/#TXN"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-05"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-08"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-18"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-30"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-10"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-12"
+  },
+  {
+   "id": "m2-1128-01",
+   "model": "m2",
+   "t": "SPY",
+   "side": "buy",
+   "type": "market",
+   "w": 0.08,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 200
+   },
+   "reason": "S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "id": "m2-1128-02",
+   "model": "m2",
+   "t": "SPY",
+   "side": "buy",
+   "type": "market",
+   "w": 0.05,
+   "cond": {
+    "kind": "picker_band",
+    "bands": [
+     "주의",
+     "정상"
+    ]
+   },
+   "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "id": "m2-1128-03",
+   "model": "m2",
+   "t": "BRK-B",
+   "side": "buy",
+   "type": "limit",
+   "limit": 566,
+   "w": 0.04,
+   "valid_until": "2026-12-08",
+   "reason": "Picker 지지가 565.6으로 다시 잡혀 첫 몫을 그 바로 위로 내린다",
+   "links": [
+    {
+     "label": "Picker BRK-B",
+     "url": "https://seoks.app/chart/#BRK-B"
+    }
+   ]
+  }
+ ]
+}

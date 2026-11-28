@@ -180,7 +180,7 @@ if err:
     sys.exit(1)
 
 # ---- 바늘(코드가 채움)과 쓰기
-wind = json.load(urllib.request.urlopen('https://seoks.app/seoks/data/wind.json', timeout=30))  # 11/28 Pages 멈춤 뒤 seoks.app
+wind = json.load(urllib.request.urlopen(urllib.request.Request('https://seoks.app/seoks/data/wind.json', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))  # 11/28 Pages 멈춤 뒤 seoks.app
 mt = J('chart/data/market_turn.json')['turn']
 zones = wind['zones']
 zn = [z['name'] for z in zones if wind['w'][-1] >= z['from']][-1]
@@ -190,7 +190,7 @@ e['needles'] = {
     'risk': {'value': mt['top_score'], 'label': mt['top_band'], 'items': mt.get('top_items'),
              'note': f"바닥 점수 {mt['bottom_score']}({mt['bottom_band']}), 권고 노출 {mt['exposure']}%."}}
 e['edition'], e['asof'] = ED, od.get('asof', e.get('asof'))
-e['tickers'] = sorted({o['t'] for o in od.get('orders', []) if o.get('t')} | {t for m in cards.values() if isinstance(m, dict) for t in m})
+e['tickers'] = sorted({o['t'] for o in od.get('orders', []) if o.get('t')} | {t for m in cards.values() if isinstance(m, dict) for t in m if t != 'closed'})
 if WRITE:
     os.makedirs(os.path.join(ROOT, 'core/bridge/editions'), exist_ok=True)
     json.dump(e, open(os.path.join(ROOT, f'core/bridge/editions/{ED}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

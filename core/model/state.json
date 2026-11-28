@@ -6,7 +6,8 @@
  },
  "last_date": "2026-11-27",
  "seen_orders": [
-  "2026-11-26.json"
+  "2026-11-26.json",
+  "2026-11-28.json"
  ],
  "models": {
   "m1": {
@@ -158,32 +159,6 @@
      "shares": 12
     },
     {
-     "id": "m1-1126-07",
-     "model": "m1",
-     "t": "TXN",
-     "side": "buy",
-     "type": "limit",
-     "limit": 266,
-     "w": 0.05,
-     "not_before": "2026-11-30",
-     "valid_until": "2026-12-08",
-     "reason": "지지 265.31(8번 닿음)과 200일선 264.92가 겹치는 자리. AI 빚과 무관한 아날로그 회복",
-     "links": [
-      {
-       "label": "Picker TXN",
-       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
-      },
-      {
-       "label": "TOP100 TXN",
-       "url": "https://hangseokemail-spec.github.io/top100/#co-txn"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 18
-    },
-    {
      "id": "m1-1126-08",
      "model": "m1",
      "t": "TSM",
@@ -258,29 +233,6 @@
      "shares": 17
     },
     {
-     "id": "m1-1126-11",
-     "model": "m1",
-     "t": "QQQ",
-     "side": "buy",
-     "w": 0.1,
-     "cond": {
-      "kind": "sma_above",
-      "t": "SPY",
-      "n": 200
-     },
-     "reason": "사다리 1칸: SPY 종가가 200일선을 되찾으면 지수 몫을 늘린다",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://hangseokemail-spec.github.io/chart/"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
      "id": "m1-1126-12",
      "model": "m1",
      "t": "QQQ",
@@ -292,32 +244,6 @@
       "n": 50
      },
      "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면 더 싣는다",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://hangseokemail-spec.github.io/chart/"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
-     "id": "m1-1126-13",
-     "model": "m1",
-     "t": "QQQ",
-     "side": "buy",
-     "w": 0.08,
-     "cond": {
-      "kind": "picker_band",
-      "bands": [
-       "경계",
-       "주의",
-       "정상"
-      ]
-     },
-     "reason": "사다리 3칸: 꼭지 점수가 60 이하(경계)로 내려오면",
      "links": [
       {
        "label": "Picker 꼭지·바닥",
@@ -436,29 +362,6 @@
       {
        "label": "Picker PANW",
        "url": "https://hangseokemail-spec.github.io/chart/#PANW"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
-     "id": "m1-1126-19",
-     "model": "m1",
-     "t": "TXN",
-     "side": "sell",
-     "shares": "all",
-     "cond": {
-      "kind": "close_below",
-      "t": "TXN",
-      "level": 247
-     },
-     "reason": "손절: 종가 247 아래",
-     "links": [
-      {
-       "label": "Picker TXN",
-       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
       }
      ],
      "type": "market",
@@ -719,6 +622,121 @@
      "eligible": "2026-11-27",
      "edition": "2026-11-26",
      "status": "open"
+    },
+    {
+     "id": "m1-1128-01",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.06,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 200
+     },
+     "reason": "S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
+    },
+    {
+     "id": "m1-1128-02",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.06,
+     "cond": {
+      "kind": "sma_above",
+      "t": "QQQ",
+      "n": 200
+     },
+     "reason": "나스닥 100도 자기 200일선을 되찾으면 나머지 절반. 고점 대비 QQQ -14.3%로 SPY -6.5%보다 약해 따로 확인한다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
+    },
+    {
+     "id": "m1-1128-03",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.04,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "주의",
+       "정상"
+      ]
+     },
+     "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. 분산일이 날짜로 빠져 생기는 '경계'에는 반응하지 않는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
+    },
+    {
+     "id": "m1-1128-04",
+     "model": "m1",
+     "t": "TXN",
+     "side": "buy",
+     "type": "limit",
+     "limit": 266,
+     "w": 0.04,
+     "valid_until": "2026-12-08",
+     "reason": "지지 265.31과 200일선이 겹치는 자리. Picker가 매수가를 245·228로 낮춰 크기를 4%로 줄인다",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://seoks.app/chart/#TXN"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 15
+    },
+    {
+     "id": "m1-1128-05",
+     "model": "m1",
+     "t": "TXN",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "TXN",
+      "level": 224
+     },
+     "reason": "손절. 둘째 지지 226.64 아래. Picker 첫 매수가 245보다 위에서 팔지 않게 내렸다",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://seoks.app/chart/#TXN"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
     }
    ]
   },
@@ -825,28 +843,6 @@
      "shares": 54
     },
     {
-     "id": "m2-1126-05",
-     "model": "m2",
-     "t": "BRK-B",
-     "side": "buy",
-     "type": "limit",
-     "limit": 573.74,
-     "w": 0.04,
-     "not_before": "2026-11-30",
-     "valid_until": "2026-12-08",
-     "reason": "20일선 573.74. 베타 0.07, 현금을 쥔 쪽",
-     "links": [
-      {
-       "label": "Picker BRK-B",
-       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 6
-    },
-    {
      "id": "m2-1126-06",
      "model": "m2",
      "t": "BRK-B",
@@ -895,28 +891,6 @@
      "shares": 7
     },
     {
-     "id": "m2-1126-08",
-     "model": "m2",
-     "t": "CB",
-     "side": "buy",
-     "type": "limit",
-     "limit": 370.87,
-     "w": 0.03,
-     "not_before": "2026-11-30",
-     "valid_until": "2026-12-08",
-     "reason": "20일선 370.87. 베타 -0.37, 하루 변동폭 1.79%로 낙폭 방어에 맞다",
-     "links": [
-      {
-       "label": "Picker CB",
-       "url": "https://hangseokemail-spec.github.io/chart/#CB"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 8
-    },
-    {
      "id": "m2-1126-09",
      "model": "m2",
      "t": "CVX",
@@ -943,29 +917,6 @@
      "shares": 9
     },
     {
-     "id": "m2-1126-10",
-     "model": "m2",
-     "t": "SPY",
-     "side": "buy",
-     "w": 0.12,
-     "cond": {
-      "kind": "sma_above",
-      "t": "SPY",
-      "n": 200
-     },
-     "reason": "사다리 1칸: SPY 종가가 200일선을 되찾으면",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://hangseokemail-spec.github.io/chart/"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
      "id": "m2-1126-11",
      "model": "m2",
      "t": "SPY",
@@ -977,32 +928,6 @@
       "n": 50
      },
      "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://hangseokemail-spec.github.io/chart/"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
-     "id": "m2-1126-12",
-     "model": "m2",
-     "t": "SPY",
-     "side": "buy",
-     "w": 0.1,
-     "cond": {
-      "kind": "picker_band",
-      "bands": [
-       "경계",
-       "주의",
-       "정상"
-      ]
-     },
-     "reason": "사다리 3칸: 꼭지 점수가 60 이하(경계)로 내려오면",
      "links": [
       {
        "label": "Picker 꼭지·바닥",
@@ -1110,29 +1035,6 @@
       {
        "label": "Picker V",
        "url": "https://hangseokemail-spec.github.io/chart/#V"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
-     "id": "m2-1126-18",
-     "model": "m2",
-     "t": "CB",
-     "side": "sell",
-     "shares": "all",
-     "cond": {
-      "kind": "close_below",
-      "t": "CB",
-      "level": 356.78
-     },
-     "reason": "손절: 종가 356.78 아래",
-     "links": [
-      {
-       "label": "Picker CB",
-       "url": "https://hangseokemail-spec.github.io/chart/#CB"
       }
      ],
      "type": "market",
@@ -1348,22 +1250,6 @@
      "status": "open"
     },
     {
-     "id": "m2-1126-30",
-     "model": "m2",
-     "t": "CB",
-     "side": "sell",
-     "shares": "all",
-     "cond": {
-      "kind": "nav_dd_ge",
-      "value": 7
-     },
-     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
      "id": "m2-1126-31",
      "model": "m2",
      "t": "CVX",
@@ -1378,6 +1264,75 @@
      "eligible": "2026-11-27",
      "edition": "2026-11-26",
      "status": "open"
+    },
+    {
+     "id": "m2-1128-01",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.08,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 200
+     },
+     "reason": "S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
+    },
+    {
+     "id": "m2-1128-02",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.05,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "주의",
+       "정상"
+      ]
+     },
+     "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open"
+    },
+    {
+     "id": "m2-1128-03",
+     "model": "m2",
+     "t": "BRK-B",
+     "side": "buy",
+     "type": "limit",
+     "limit": 566,
+     "w": 0.04,
+     "valid_until": "2026-12-08",
+     "reason": "Picker 지지가 565.6으로 다시 잡혀 첫 몫을 그 바로 위로 내린다",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://seoks.app/chart/#BRK-B"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 7
     }
    ]
   }
@@ -1390,5 +1345,5 @@
    "sh": 157.74612338901773
   }
  },
- "updated": "2026-11-28T05:48:41+00:00"
+ "updated": "2026-11-28T10:55:05+00:00"
 }
