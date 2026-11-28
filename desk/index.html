@@ -518,7 +518,8 @@ async function loadModel() {
 }
 const mdd = a => { let pk = -Infinity, m = 0; for (const v of a) { pk = Math.max(pk, v); m = Math.min(m, v / pk - 1); } return m * 100; };
 const ETFS = new Set();
-const coLink = t => ETFS.size && !ETFS.has(t) ? ` <a class="co" href="../top100/#co-${String(t).toLowerCase()}" target="_blank" rel="noopener" title="기업 분석(TOP100)에서 보기">기업 분석 ›</a>` : '';
+const CO_ALIAS = {'BRK-B': 'brk-a'};  // TOP100에는 버크셔가 BRK-A로만 있음(기업 서재 점검 11/28)
+const coLink = t => ETFS.size && !ETFS.has(t) ? ` <a class="co" href="../top100/#co-${CO_ALIAS[t] || String(t).toLowerCase()}" target="_blank" rel="noopener" title="기업 분석(TOP100)에서 보기">기업 분석 ›</a>` : '';
 const nameOf = (mid, t) => ((D.m.cards[mid] || {})[t] || {}).name || NAMES[t] || '';
 const condText = c => ({
   close_below: () => `${c.t} 종가가 $${fmt(c.level, 2)} 아래로`, close_above: () => `${c.t} 종가가 $${fmt(c.level, 2)} 위로`,
