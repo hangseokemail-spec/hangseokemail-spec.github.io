@@ -18,6 +18,10 @@
 - 실행: A 실행기
 - 참고(14:36에 첫 판으로 시작한 실행기 결과, 회신 `replies/2026-11-28-1450-hq-O-hq-5.md`): 워크플로 표·잰 시간은 `core/ops/actions-fallback.md`, yml 그대로 돌리는 도구 `core/tools/run_actions.py`(jobs.json cmd를 이 한 줄로 쓸 수 있음), Pages·raw 404 대비 읽기 `core/tools/ghfetch.py`(신선도 감시·정시 기록·모델 엔진에 적용). top100/daily·bridge-model은 실제로 돌려 올림.
 
+## O-hq-6 작은 일 셋 — Picker flags·회신 읽음 표시·구구탑 주소 기록 (11/28 14:35)  [상태: 진행(11/28 14:50 — A 실행기)]
+- ① O-picker-4 '지휘 본부 판단 필요' → 넣음(선생님 승인 11/28 14:31): O-hq-5에 "chart-daily를 대신 돌릴 때 `chart/tools/sayo.py flags`도 한 번" 줄 더하고, 지금 flags를 한 번 다시 계산해 올린다. ② `replies/LAST_READ` → 2026-11-28 13:35. ③ CLAUDE.md 3절 구구탑 줄에 https 하위 주소 이전 기록만(projects.json url은 그대로).
+- 실행: A 실행기
+
 ## O-hq-7 서버 실행기 `core/runner/` (11/28 14:41)  [상태: 진행(11/28 14:45 — A 실행기)]
 - 할 일: `jobs.json`(name·cron KST·repo·cmd·env 이름만·timeout_min·commit·after·enabled — Actions 전부 + 배포 5개 deploy_cf.py, Picker chart-daily 뒤 `chart/tools/sayo.py flags`) · `runner.py`(표준 라이브러리, systemd 타이머 1분, 한 번에 하나, nice 15·메모리 상한, `/srv/seoks/repos/<repo>` 얕게, 바뀐 것만 커밋·pull --rebase·push, `core/ops/runner_log.jsonl` 하루 한 번 묶어 커밋, 같은 날 성공이면 건너뜀·작업별 잠금·2연속 실패면 회신, 놓친 것 한 번 줍기, `--dry`·`--run`) · 비밀값은 서버 `/etc/seoks/secrets.env`(600)만, 저장소엔 `secrets.example` · `bootstrap.sh`(멱등, 구구탑 서비스·포트·nginx·인증서는 안 건드림) · 시험(`--dry` + 비밀값 없는 작업 하나 `--run`, 커밋은 `wip/runner-test`) · 회신에 구구탑 프로젝트에 전할 설치 글·선생님이 넣을 비밀값 이름·끌 수 있게 된 Claude 예약 목록.
 - 예약은 만들거나 끄지 않는다(지휘 본부 몫).
