@@ -5,7 +5,7 @@
   'use strict';
 
   const SITE = 'https://hangseokemail-spec.github.io';
-  const SAME = /(^|\.)hangseokemail-spec\.github\.io$/.test(location.hostname);
+  const SAME = !!window.SEOKS_COVERS_ONLY || /(^|\.)hangseokemail-spec\.github\.io$/.test(location.hostname);
   const KST = 9 * 3600e3, H = 3600e3, DAY = 24 * H;
   const WD = '일월화수목금토';
   const REFRESH = 20 * 60e3;
@@ -1238,5 +1238,28 @@
     window.addEventListener('storage', (e) => { if (e.key === STORE) paintRead(); }); // 다른 탭에서 읽었을 때
   }
 
-  start();
+  // 새 홈(seoks.app, home/app.js)이 옛 카드 표지를 빌려 쓰는 길 — window.SEOKS_COVERS_ONLY 이면 가판대 화면을 그리지 않고
+  // SeoksCovers.load(['bridge', …]) 로 {id: {cover: 표지 요소, item: 최신 호 정보, project}} 만 돌려준다(2026-11-28 선생님 요청).
+  if (window.SEOKS_COVERS_ONLY) {
+    window.SeoksCovers = {
+      async load(ids) {
+        memo = new Map();
+        const cfg = await getJSON('/projects.json');
+        const out = {};
+        await Promise.all(ids.map(async (id) => {
+          const p = cfg.projects.find((x) => x.id === id);
+          if (!p) return;
+          const ad = ADAPTERS[(p.source && p.source.type) || 'static'];
+          try {
+            const it = ad ? await ad(p.source || {}) : {};
+            out[id] = { cover: buildCover(p, it), item: it, project: p };
+          } catch (err) {
+            out[id] = { cover: buildCover(p, {}), item: {}, project: p, error: String(err) };
+          }
+        }));
+        memo = null;
+        return out;
+      },
+    };
+  } else start();
 })();
