@@ -178,6 +178,21 @@ def finish(meter, tk, use_batch=False, depth=0):
         return False, out
 
 
+RUN_START = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+
+
+def done_elsewhere(tk):
+    """다른 실행(아침 자동 갱신·화면 단추)이 이 실행이 시작된 뒤 이미 이 종목을 다시 판정해 올렸으면 True — 같은 종목을 두 번 판정하지 않게(2026-11-28 겹침 사고 뒤)."""
+    try:
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT, check=True, timeout=60)
+        r = subprocess.run(["git", "show", f"origin/main:chart/data/sayo/{tk}.json"], cwd=ROOT, capture_output=True, text=True, timeout=30)
+        if r.returncode: return False
+        made = (json.loads(r.stdout).get("history") or [{}])[0].get("made", "")
+        return made >= RUN_START
+    except Exception:
+        return False
+
+
 def prep(tk, mode):
     flag = {"full": ["--full"], "panel4": ["--panel4"]}.get(mode, [])
     code, out = sayo("prep", tk, WORK, *flag)
@@ -267,6 +282,7 @@ def auto():
     try:
         ready = []
         for tk in picks:
+            if done_elsewhere(tk): print(f"{tk}: 다른 실행이 이미 다시 판정함 — 건너뜀"); continue
             try: prep(tk, "auto"); ready.append(tk)
             except SystemExit as e: failed.append(f"{tk}: {e}")
         r1 = run_reqs(meter, [r for tk in ready for r in stage1(tk)], use_batch)
@@ -318,6 +334,7 @@ if __name__ == "__main__":
         for gi, g in enumerate(groups, 1):
             print(f"── 묶음 {gi}/{len(groups)}: {' '.join(g)}")
             for tk in g:
+                if done_elsewhere(tk): res.append(f"{tk} 건너뜀(다른 실행이 이미 함)"); print(f"{tk}: 다른 실행이 이미 다시 판정함 — 건너뜀"); continue
                 try: one(tk, "auto"); res.append(f"{tk} 완료")
                 except BaseException as e: res.append(f"{tk} 실패: {e}"); print(f"{tk} 실패: {e}")
             subprocess.run([sys.executable, "api_commit.py", f"Picker: 사요? 마요? 다시 판정 묶음 {gi}/{len(groups)}({' '.join(g)}) — API", "chart/data/sayo", "chart/db/sayo", "chart/db/watch.json", "chart/db/api"], cwd=HERE)
