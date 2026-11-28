@@ -168,6 +168,12 @@ def secrets():
     return _SECRETS
 
 
+# 서버에 꼭 있어야 할 비밀값 이름(2026-11-29 지휘 본부 13개 + 배포·깃허브) — 값은 어디에도 안 씀
+SECRET_NAMES = ['GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
+                'FINVIZ_API_KEY', 'FINVIZ_AUTH', 'FINVIZ_KEY', 'FRED_KEY', 'ONESIGNAL_KEY', 'TG_API_ID', 'TG_API_HASH',
+                'GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA']
+
+
 def mask(s):
     for v in secrets().values():
         if len(v) >= 6:
@@ -411,6 +417,95 @@ def watch_check(lane, job, js, heads):
     return changed
 
 
+def fast_active(job, now):
+    """정시 창 빠른 감시(주문 O-hq-액션서버, 11/29): 지금 열린 fast_watch 칸들.
+    칸 = {repo, days(cron 요일, 예 "2-6"), from, to, every_s(기본 30), offset_s(기본 5)}."""
+    out = []
+    for w in job.get('fast_watch', []):
+        if w.get('days') and ((now.weekday() + 1) % 7) not in cron_parse('0 0 * * ' + w['days'])[4]:
+            continue
+        if in_window(now, w['from'], w['to']):
+            out.append(w)
+    return out
+
+
+def fast_once(job, ws, seat):
+    """빠른 감시 한 번: 그 칸의 저장소만 보고(ls-remote 하나), 바뀌었거나 감시로 미뤄 둔 몫이 있으면 곧바로 돌린다."""
+    repos = {w['repo'] for w in ws}
+    jf = dict(job, watch=[w for w in job.get('watch', []) if w.get('repo', job.get('repo', HUB_REPO)) in repos])
+    if not jf['watch']:
+        return False
+    lane, name, now = lane_of(job), job['name'], now_kst()
+    pick = None
+    sl = Lock('state', wait=True)
+    try:
+        st = read_state(lane)
+        if st is None:
+            return False  # 그 줄의 첫 기록은 tick이 만든다
+        js = st['jobs'].setdefault(name, {'init': now.isoformat(), 'last_slot': now.isoformat()})
+        ch = watch_check(lane, jf, js, {})
+        p = js.get('pending') or {}
+        if ch or p.get('why') == 'watch':
+            changed = sorted(set(ch + p.get('changed', [])))
+            lk = job_locks(job)
+            if lk is None:  # 같은 작업·저장소를 다른 자리가 쓰는 중 — 미뤄 두면 다음 확인이나 1분 tick이 돌림
+                js['pending'] = {'why': 'watch', 'changed': changed, 'at': now.isoformat()}
+            else:
+                t0 = rec_start(st, job, None)
+                pick = (lk, t0, changed)
+        jdump(st, state_path(lane))
+    finally:
+        sl.release()
+    if not pick:
+        return False
+    lk, t0, changed = pick
+    say(f'시작 {name} (정시 창 빠른 감시: {", ".join(sorted(repos))}) — {seat}')
+    try:
+        res = run_job(lane, job, 'fast', None, changed, A.no_push)
+    finally:
+        drop_locks(lk)
+    res['seat'] = 'fast-' + seat
+    rec_finish(lane, job, 'fast', None, changed, res, t0)
+    return True
+
+
+def fast_loop(jobs, seat):
+    """정시 창(예 화~토 06:55~07:05 news)에는 1분 tick 사이에도 every_s(30초)마다 그 저장소를 본다.
+    두 자리 중 먼저 깬 쪽 하나만(잠금 fast), 한 tick 안에서 50초까지 — 다음 tick을 막지 않게."""
+    def active():
+        now = now_kst()
+        return [(j, ws) for j in jobs.values() if runnable(j) and j.get('fast_watch') for ws in [fast_active(j, now)] if ws]
+    act = active()
+    if not act:
+        return
+    fl = Lock('fast')
+    if not fl.ok:
+        return
+    try:
+        t_stop = time.time() + 50
+        every = min(int(w.get('every_s', 30)) for _, ws in act for w in ws)
+        off = min(int(w.get('offset_s', 5)) for _, ws in act for w in ws)
+        while True:
+            if not A.now:  # 시험(--now)에서는 기다리지 않고 한 번만
+                t = time.time()
+                nxt = (int(t - off) // every + 1) * every + off
+                if nxt > t_stop:
+                    break
+                time.sleep(max(0, nxt - t))
+            for job, ws in act:
+                try:
+                    fast_once(job, ws, seat)
+                except Exception as e:
+                    say('빠른 감시 실패', job['name'], mask(str(e)))
+            if A.now or time.time() > t_stop:
+                break
+            act = active()
+            if not act:
+                break
+    finally:
+        fl.release()
+
+
 def once_times(job):
     """일회성 작업의 (시작, 끝 또는 None) — 시간대가 없으면 KST."""
     def p(s):
@@ -440,11 +535,12 @@ def due(lane, job, js, heads, now, since=None):
         nb = js['pending'].get('not_before')
         if nb and dt.datetime.fromisoformat(nb) > now:
             return None  # 게임 시간·메모리 넘침으로 미뤄 둔 것
+        fast = bool(fast_active(job, now))  # 정시 창(fast_watch)에는 간격·하루 횟수 한도를 보지 않음
         gap = job.get('min_gap_min')
-        if gap and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
+        if gap and not fast and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
             return None
         cap = job.get('max_per_day')
-        if cap and js.get('runs_day', {}).get('d') == now.date().isoformat() and js['runs_day'].get('n', 0) >= cap:
+        if cap and not fast and js.get('runs_day', {}).get('d') == now.date().isoformat() and js['runs_day'].get('n', 0) >= cap:
             return None
         p = js['pending']
         return (p['why'], dt.datetime.fromisoformat(p['slot']) if p.get('slot') else None, p.get('changed', []))
@@ -925,6 +1021,7 @@ def tick(lane):
     _, jobs = load_jobs()
     if light and SERVER.get('light_slots', 1) < 1:
         return
+    fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
     glk = Lock('light' if light else 'server')
     if not glk.ok:
         return  # 이 자리에서 다른 작업이 도는 중 — 다음 1분에 다시
@@ -1052,6 +1149,8 @@ def cmd_dry():
             trig.append('감시')
         if j.get('after'):
             trig.append('뒤:' + '/'.join(j['after']))
+        if j.get('fast_watch'):
+            trig.append('정시창' + ('(지금)' if fast_active(j, now) else ''))
         s = last_slot(j, now.replace(hour=0, minute=0) if j.get('daily') else now - dt.timedelta(minutes=j.get('late_ok_min', 90)), now)
         now_due = s and st and s.isoformat() > st.get('last_slot', '') and not (j.get('daily') and st.get('last_ok_date') == now.date().isoformat())
         if j.get('once'):
@@ -1098,7 +1197,18 @@ def cmd_flush(to):
         if f.startswith('state-') and f.endswith('.json'):
             for k, v in (jload(root('state', f), {}) or {}).get('jobs', {}).items():
                 status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem', 'mem_peak') if v.get(x) is not None}
-    jdump({'checked_at': now_kst().isoformat(timespec='seconds'), 'jobs': status}, os.path.abspath('core/ops/runner_status.json'))
+    # 비밀값은 '들어 있나'만(이름 → 참·거짓, 값·길이 없음) — 지휘 본부가 서버에 안 들어가고 빠진 이름을 안다(O-hq-액션서버)
+    want = set(SECRET_NAMES)
+    for j in (load_jobs()[1].values()):
+        if j.get('enabled', True) and j.get('where', 'server') != 'cloud':
+            want.update(j.get('env', []))
+            want.update(j.get('env_opt', []))
+            want.update(j.get('env_map', {}).values())
+    sec = secrets()
+    have = {n: n in sec for n in sorted(want)}
+    jdump({'checked_at': now_kst().isoformat(timespec='seconds'), 'secrets_present': have,
+           'secrets_missing': [n for n, v in have.items() if not v], 'jobs': status},
+          os.path.abspath('core/ops/runner_status.json'))
     os.makedirs(os.path.dirname(os.path.abspath(to)), exist_ok=True)
     with open(to, 'a', encoding='utf-8') as f:
         for l in lines:

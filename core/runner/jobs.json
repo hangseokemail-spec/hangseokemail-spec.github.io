@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-29 (O-hq-15 2GB 모드 — 큰 자리+작은 자리, 메모리 한도 1.4G/0.7G, 무거운 작업 시각 분산, probe-mem 시험)",
+ "updated": "2026-11-29 (O-hq-액션서버 — 배포 정시 창 30초 감시: 풍향계 06:30·Paper 07:00·SEOKONOMY 07:30·Bridge 08:30)",
  "lanes": [
   "codex",
   "live-chart",
@@ -1637,6 +1637,44 @@
    ],
    "min_gap_min": 5,
    "max_per_day": 10,
+   "fast_watch": [
+    {
+     "repo": "seoks",
+     "days": "2-6",
+     "from": "06:25",
+     "to": "06:35",
+     "every_s": 30,
+     "offset_s": 5,
+     "why": "풍향계 06:28:30 푸시 → 06:30 공개"
+    },
+    {
+     "repo": "news",
+     "days": "2-6",
+     "from": "06:55",
+     "to": "07:05",
+     "every_s": 30,
+     "offset_s": 5,
+     "why": "Paper 06:58:30 푸시 → 06:59:30까지 seoks.app/news/"
+    },
+    {
+     "repo": "news",
+     "days": "6",
+     "from": "07:25",
+     "to": "07:35",
+     "every_s": 30,
+     "offset_s": 5,
+     "why": "SEOKONOMY 07:28:30 푸시 → 07:30 공개"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "days": "2-6",
+     "from": "08:25",
+     "to": "08:35",
+     "every_s": 30,
+     "offset_s": 5,
+     "why": "Bridge 08:28:30 푸시(desk/·core/bridge) → 08:30 공개"
+    }
+   ],
    "checkouts": [
     {
      "repo": "news",
@@ -1690,7 +1728,7 @@
    ],
    "timeout_min": 20,
    "fail_reply_after": 1,
-   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽)",
+   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로",
    "need_1201": "꼭(화면)",
    "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
    "where": "server",

@@ -66,6 +66,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
 | `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 10번 + 정시 6번) |
+| `fast_watch` | 정시 창 빠른 감시 `[{repo, days, from, to, every_s, offset_s}]` — 그 창(KST)에는 tick 사이에도 `every_s`(30초)마다 `:05`·`:35`에 그 저장소 머리를 보고, 바뀌면 `min_gap_min`·`max_per_day` 없이 곧바로 돈다(두 자리 중 먼저 깬 쪽 하나 — 잠금 `fast`, 기록 `why: fast`·`seat: fast-big/light`). 배포: 화~토 06:25~06:35 seoks · 06:55~07:05 news · 08:25~08:35 허브, 토 07:25~07:35 news(O-hq-액션서버 11/29) |
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |
 | `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
@@ -113,7 +114,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | nd-cover·nd-chart-art·nd-seokscope-gpt·nd-reddit·nd-codex-test·nd-codex-login(codex) | triggers/<이름> | Codex(GPT) 그림·조사·로그인 | TG_API_ID, TG_API_HASH(+reddit GEMINI) | chatgpt.com | config/codex_auth.enc·data/… | 아니오 | - |
 | nd-telegram-login(꺼짐) | triggers/login | QR 로그인 | TG 셋 | 텔레그램 | config/tg_session.enc | 아니오 | QR이 서버 로그에만 찍혀 꺼 둠 |
 | etf-* 8개(꺼짐) | - | 폐간(11/28) | - | - | - | 아니오 | 켜지 않음 |
-| **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + 화~토 06:47(11/29 06:37에서 — 06:35 Picker와 칸 나눔)·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
+| **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + **정시 창 30초 감시**(화~토 06:25~06:35 풍향계·06:55~07:05 Paper·08:25~08:35 Bridge, 토 07:25~07:35 SEOKONOMY — 간격·횟수 한도 없음) + 화~토 06:47(11/29 06:37에서 — 06:35 Picker와 칸 나눔)·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
 | probe-social(signal) | **11/29 11:30~12:59 한 번**(서버가 늦게 서면 21:00~23:30, `once`) | probe_social.py — 텔레그램 TCP·세션 인증, YouTube Data API, Gemini 두 키, 유튜브 화면·자막, 레딧 JSON, chatgpt.com, Finviz 상태 코드·건수만 | (TG 둘·YOUTUBE·GEMINI 둘, 있으면) | 위 주소 | core/ops/probe_social.json | - | 이 세션 몇 초 |
 | probe-mem(signal) | 11/29 11:00 한 번(늦게 서면 21:00~23:30, 12:45~21:00엔 시작 안 함) | memprobe.py — 텔레그램·유튜브(2개)·레딧 Gemini 수집을 실제로 한 번씩, 단계마다 peak RSS·초·막힘 낌새만 | (TG 둘, YOUTUBE_API_KEY, GEMINI_API_KEY — 유료 키는 안 넣음) | 텔레그램, googleapis | core/ops/probe_mem.json(모은 자료는 커밋 안 함) | - | O-hq-15 |
 | backup-repos(slow) | 매일 03:00(03:35 넘겨 깨면 09:00 뒤로, heavy) | backup.sh daily — 저장소 전부 git 거울 → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일 | (GITHUB_TOKEN — 목록 API만) | github | 없음(backup/last.json) | 아니오 | 거울 약 0.4GB+ |
