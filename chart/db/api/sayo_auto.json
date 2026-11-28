@@ -1,21 +1,16 @@
 {
  "date": "2026-11-28",
- "status": "done",
+ "status": "running",
  "tickers": [
-  "MSFT",
-  "AMD",
-  "AMZN",
-  "BAC",
-  "DELL"
- ],
- "later": [
   "LRCX",
-  "NVDA",
-  "V",
   "GOOGL",
   "INTC",
   "JPM",
-  "META",
+  "META"
+ ],
+ "later": [
+  "NVDA",
+  "V",
   "MS",
   "MU",
   "MUFG",
@@ -30,8 +25,8 @@
   "MRK",
   "WFC"
  ],
- "flags": "2026-11-28 07:26 KST",
- "at": "2026-11-28 07:29 KST",
+ "flags": "2026-11-28 09:05 KST",
+ "at": "2026-11-28 09:05 KST",
  "done": [
   "MSFT 기다려요(하나)",
   "AMD 기다려요(하나)",
