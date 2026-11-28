@@ -46,7 +46,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `index.html` `style.css` `app.js` | 화면. 주소에 티커가 없으면 **시총 상위 100 보드**(시장 요약, 판정 분포, 분류 탭, 판정 색 칸, 판단 성적표). 티커 화면: 맨 위(판단·확신도·볼 것·계획·가격 사다리·비중 제안) + 차트(일봉·주봉·월봉, 이동평균·매수매도손절·지지·저항·매매 콜 화살표·패턴 표시 선택, 십자선 정보, 지금 차트 읽기, 콜 성공률) + 접는 근거(각도 → 항목 → 뜻·읽는 법). 최근 본 종목은 기기에만 저장(`seoks-chart-recent-v1`). '기업 세부 분석' 버튼(`.co-btn`, `data-co=티커`) → 창 `#co-ov`(PC는 둘레 여백 있는 큰 창, 휴대폰은 전체 화면, 닫기 ×·Esc·바깥 누름, '새 창으로 열기'는 창 안 지금 주소). iframe은 처음 열 때 한 번 만들고 닫아도 숨기기만, 다른 기업을 열면 `contentWindow.location`의 # 만 바꾼다(replace, 다시 불러오지 않음, 같은 기업이면 보던 안쪽 탭 유지). 창은 주소 #티커 규칙을 건드리지 않는다. 보드 칸은 `div.tile` + 칸 전체를 덮는 링크(`.tile-a`) + 버튼. CSS·JS를 고치면 index.html의 `?v=` 값을 올린다 |
 | `data/top10.json` | 오늘의 TOP10 후보·조건·단계별 개수(매일, `tools/top10.py`) |
 | `data/sayo/{티커}.json` `data/sayo/index.json` | 사요? 마요? 화면용 판정 이력(최신이 앞: 결론·계획·담당 의견 또는 세 관점, 팀 `team`·이유, 기초 `base`, 가격대별 판정표 `table`, 종가 조건 `rules`, 계획 계산 `plan_calc`, 유효 기간 `valid_until`, 검증 주의 `checks`, 다음 비교용 숫자 `snap`)·판정 난 종목 목록(탭이 이 목록에 있는 종목만 기록을 읽음) |
-| `data/sayo/flags.json` | 재평가 표시(매일 Actions): 종목별 level(넷·하나·없음)·이유·대기 시작일·우선순위. 화면은 그 판정(`made`)에 붙은 표시만 보여 줌 |
+| `data/sayo/flags.json` | 재평가 표시(매일 Actions): 종목별 level(넷·하나·없음)·이유·대기 시작일·우선순위(사건 > 가격 이탈 > 그 밖, 단계 이동뿐인 하나는 −1 맨 뒤 — SAYO.md 6절). 화면은 그 판정(`made`)에 붙은 표시만 보여 줌 |
 | `db/sayo/{티커}/{날짜-시각}.json` | 사요? 마요? 근거 데이터베이스: 묶음·의견·최종 결론·검증(올렸으면 한 명 답 `light_final`, 검토자 `review`)을 통째로(판정마다 하나). 그림자 비교는 `audit-{날짜}.json` |
 | `db/sayo/grades.json` `db/sayo/quality.json` `db/sayo/policy.json` `db/sayo/urgent.json` | 결과 채점(매일, 반영 방식·긴급별 요약 포함) · 월간 그림자 비교 점수와 경보 기록 · 갱신 팀 정책(11/28부터 늘 하나+검토) · 긴급 재판정 심사 기록 |
 | `data/sayo/pending/` | 정시 반영을 기다리는 재판정(`{티커}.json`, `index.json`) — 06:35 `sayo.py daily`의 `promote`가 화면 판정으로 올림 |

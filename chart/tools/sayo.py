@@ -1004,6 +1004,19 @@ def rule_fired(r, cl):
     return all(x > r["price"] for x in last) if r.get("type") == "close_above" else all(x < r["price"] for x in last)
 
 
+EVENT_WORDS = ("기사", "보고서", "목표가", "투자의견", "실적")
+PRICE_WORDS = ("손절", "조건 맞음", "가격 계획 이탈")
+
+
+def flag_priority(R4, R1):
+    """자동 갱신 순서(O-picker-4, 지휘 본부 결정 11/28 11:35): 넷 3 + 사건(기사·보고서·목표가·투자의견·실적) 2 + 가격 이탈(손절·종가 조건) 1.
+    '하나' 이유가 판정 단계 이동(관망 경계)뿐이면 −1 — 가장 뒤로. 같은 점수 안에서는 오래된 판정이 먼저(pick_auto)."""
+    if not R4 and R1 and all(x.startswith("판정 단계 변화") for x in R1):
+        return -1
+    return ((3 if R4 else 0) + (2 if any(w in x for x in R1 for w in EVENT_WORDS) else 0)
+            + (1 if any(w in x for x in R1 for w in PRICE_WORDS) else 0))
+
+
 def flags():
     ix = jload(os.path.join(ROOT, "data", "sayo", "index.json"), {"list": []})
     fp = os.path.join(ROOT, "data", "sayo", "flags.json")
@@ -1082,7 +1095,7 @@ def flags():
         out[tk] = {"level": level, "reasons": R4 + R1, "info": info, "verdict": H.get("verdict"), "judged": H.get("date"), "made": H.get("made"),
                    "close": last[1] if last else T.get("price"), "close_date": last[0] if last else T.get("asof"),
                    "since": (prevf.get("since") if prevf.get("level") and prevf.get("made") == H.get("made") else today_kst().isoformat()) if level else None,
-                   "priority": (3 if R4 else 0) + (2 if any("손절" in x for x in R1) else 0) + (1 if any("기사" in x or "보고서" in x for x in R1) else 0)}
+                   "priority": flag_priority(R4, R1)}
     res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
            "list": out}
     jdump(res, fp)

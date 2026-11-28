@@ -274,7 +274,8 @@ def summary(tk, ok, meter):
 
 
 def pick_auto():
-    """SAYO.md 6절: level 있는 종목, 넷 먼저 → priority 높은 순 → since 오래된 순, 하루 넷 1 + 하나 4. 오늘 이미 다시 본 종목은 건너뜀."""
+    """SAYO.md 6절: level 있는 종목, 넷 먼저 → priority 높은 순(사건 > 가격 이탈 > 그 밖, 판정 단계 이동뿐인 하나는 맨 뒤)
+    → 판정이 오래된 순 → since 오래된 순, 하루 넷 1 + 하나 4. 오늘 이미 다시 본 종목은 건너뜀."""
     F = json.load(open(os.path.join(ROOT, "data", "sayo", "flags.json")))
     L = []
     for tk, f in (F.get("list") or {}).items():
@@ -282,13 +283,13 @@ def pick_auto():
         hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
         last = ((json.load(open(hp)).get("history") or [{}])[0] if os.path.exists(hp) else {}).get("date")
         if last == today(): continue
-        L.append((0 if f["level"] == "넷" else 1, -(f.get("priority") or 0), f.get("since") or "9999", tk, f["level"]))
+        L.append((0 if f["level"] == "넷" else 1, -(f.get("priority") or 0), f.get("judged") or "9999", f.get("since") or "9999", tk, f["level"]))
     L.sort()
     lim = C.config()["daily_limit"]; four, one_ = [], []
     for *_, tk, lv in L:
         if lv == "넷" and len(four) < lim.get("four", 1): four.append(tk)
         elif lv != "넷" and len(one_) < lim.get("one", 4): one_.append(tk)
-    rest = [x[3] for x in L if x[3] not in four + one_]
+    rest = [x[4] for x in L if x[4] not in four + one_]
     return four + one_, rest, F.get("updated")
 
 

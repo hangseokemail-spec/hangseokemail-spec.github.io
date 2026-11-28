@@ -9,3 +9,4 @@
 {"kind": "run", "date": "2026-11-28", "at": "09:40:58", "app": "picker", "task": "O-picker-3", "start": "09:30", "end": "09:58", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}
 {"kind": "run", "date": "2026-11-28", "at": "11:24:19", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "11:24", "edition": "휴간", "late_min": null, "missing": 1, "note": "TOP100 일봉 미도착·사이트 전체 404(계정 스팸 표시). chart-daily는 kick으로 07:23 실행. bundle.py 반일장 기대일 버그 고침"}
 {"kind": "run", "date": "2026-11-28", "at": "11:25:10", "app": "picker", "task": "O-picker-3", "start": "11:18", "end": "11:32", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 — 일꾼 없음, 주 세션 토큰은 재지 못함"}
+{"kind": "run", "date": "2026-11-28", "at": "13:21:13", "app": "picker", "task": "O-picker-4", "start": "13:18", "end": "13:37", "edition": "자동", "late_min": null, "missing": null, "note": null}
