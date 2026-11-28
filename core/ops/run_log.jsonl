@@ -29,3 +29,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "07:16:29", "app": "hq", "task": "수집점검", "start": "07:10", "end": "07:25", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "07:31:02", "app": "hq", "task": "주문서실행기-O-paper-6·O-seoks-3", "start": "07:27", "end": "07:41", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "07:37:55", "app": "hq", "task": "주문서실행기-O-bridge-보유변화", "start": "07:31", "end": "07:38", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-11-29", "at": "07:43:24", "app": "hq", "task": "bridge-보유변화-추가", "role": "주 세션", "model": "opus", "tokens": 0, "tools": 0, "ms": 0, "service": "claude_sub"}
