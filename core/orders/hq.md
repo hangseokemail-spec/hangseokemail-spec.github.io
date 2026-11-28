@@ -11,8 +11,13 @@
 ## O-hq-4 Finviz 전 종목 스냅샷 얼리기  [상태: 완료(11/26)]
 - seoks-ledger 비밀값 `FINVIZ_KEY`(선생님이 11/26 넣음). `freeze` 액션 평일 07:20 실행 때 스크리너 4화면(개요·밸류·재무·기술)을 합쳐 `snap/finviz/screener.csv`에 저장. 첫 실행 11/26 20:47 — 5,576종목 × 43열. 3,000종목 미만이면 전날 값 유지 + 실패 표시. 제한 등급(공개 금지).
 
-## O-hq-5 멈춘 깃허브 Actions 대신 돌리기 — 조사·대리 실행 도구 (11/28 13:25)  [상태: 진행(11/28 14:36 — A 실행기)]
-- 까닭: 11/28 09:40부터 깃허브 계정 표시로 Actions가 안 돎(Pages도). 복구 요청은 넣었으나 며칠 걸릴 수 있고 12/1(화) 아침 본판이 Actions 결과(풍향계 06:02 수집, Picker 06:35 종가 판정, Stock·TOP100 시세, core-fresh, freeze 등)에 기댄다.
-- 할 일: ① 허브·seoks·news-data·top100-work·seoks-ledger·guru13f 의 `.github/workflows/*.yml`을 모두 훑어 표로(이름·시각·하는 일·쓰는 비밀값·외부 접속 주소·12/1 아침에 꼭 필요한가) ② 꼭 필요한 것마다 같은 명령을 이 클라우드 작업 환경에서 실제로 돌려 보기(비밀값이 필요한 것은 이름만 적고 건너뜀 — 키 값은 어디에도 쓰지 않음): 외부 자료원 접속 되나, 몇 분 걸리나 ③ 허브 `core/tools/run_actions.py <작업 이름>`: 워크플로 yml의 run 단계를 그대로 차례로 돌리고 결과를 커밋·푸시(이미 그날 결과가 있으면 건너뜀) ④ `core/ops/actions-fallback.md`에 표와 '예약으로 돌릴 것 / 선생님 컴퓨터에서 돌릴 것(접속이 막힌 자료원) / 깃허브 복구까지 미뤄도 되는 것'과 추천 시각.
-- 예약은 만들지 않는다(지휘 본부가 위 문서를 보고 만든다). 비밀값이 필요한데 넣을 곳이 없으면 대안을 회신에.
+## O-hq-5 멈춘 깃허브 Actions 조사 → 서버 작업표로 (11/28 13:25, 14:41 고쳐 씀)  [상태: 진행(11/28 14:45 — A 실행기, 고쳐 쓴 판)]
+- 까닭: 11/28 09:40부터 깃허브 계정 표시로 Actions·Pages가 멈춤. **11/28 14:36~14:40 선생님 결정(새 판)**: 깃허브는 코드·자료 창고로만, 아마존 서버(3.34.169.45)가 시계·계산, 화면은 Cloudflare(seoks.app), 글·판단은 계정 A Claude 예약. 계정 B는 없는 것으로 본다. 계획판: 프로젝트 문서 `claude/seoks-새판-서버이전-1판-2026-11-28.md`.
+- 할 일: ① 9개 저장소의 `.github/workflows/*.yml` 전부를 표로(이름·KST 시각·run 단계·비밀값 이름·외부 접속 주소·커밋 경로·12/1 아침에 꼭 필요한가) ② 그 작업들을 O-hq-7의 `core/runner/jobs.json` 항목으로 옮겨 적고, 클라우드 작업 환경에서 한 번씩 돌려 걸린 시간을 적는다(비밀값 필요한 것은 건너뜀) ③ 문서는 `core/runner/README.md` ④ 워크플로 yml은 지우지 않고 맨 위에 `# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것` 한 줄 + schedule 줄 주석 — 단, 서버가 실제로 도는 것을 확인하기 전까지는 갈래 `wip/actions-off`에 준비만.
+- 예약은 만들지 않는다.
+- 실행: A 실행기
+
+## O-hq-7 서버 실행기 `core/runner/` (11/28 14:41)  [상태: 진행(11/28 14:45 — A 실행기)]
+- 할 일: `jobs.json`(name·cron KST·repo·cmd·env 이름만·timeout_min·commit·after·enabled — Actions 전부 + 배포 5개 deploy_cf.py, Picker chart-daily 뒤 `chart/tools/sayo.py flags`) · `runner.py`(표준 라이브러리, systemd 타이머 1분, 한 번에 하나, nice 15·메모리 상한, `/srv/seoks/repos/<repo>` 얕게, 바뀐 것만 커밋·pull --rebase·push, `core/ops/runner_log.jsonl` 하루 한 번 묶어 커밋, 같은 날 성공이면 건너뜀·작업별 잠금·2연속 실패면 회신, 놓친 것 한 번 줍기, `--dry`·`--run`) · 비밀값은 서버 `/etc/seoks/secrets.env`(600)만, 저장소엔 `secrets.example` · `bootstrap.sh`(멱등, 구구탑 서비스·포트·nginx·인증서는 안 건드림) · 시험(`--dry` + 비밀값 없는 작업 하나 `--run`, 커밋은 `wip/runner-test`) · 회신에 구구탑 프로젝트에 전할 설치 글·선생님이 넣을 비밀값 이름·끌 수 있게 된 Claude 예약 목록.
+- 예약은 만들거나 끄지 않는다(지휘 본부 몫).
 - 실행: A 실행기
