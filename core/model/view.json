@@ -1,31 +1,24 @@
 {
- "asof": "2026-11-25",
+ "asof": "2026-11-27",
  "models": {
   "m1": {
-   "nav": 100000,
-   "cash": 100000,
-   "cash_w": 100.0,
-   "pos": [],
-   "orders": [
+   "nav": 99975.99,
+   "cash": 40053.54,
+   "cash_w": 40.06,
+   "pos": [
     {
-     "id": "m1-1126-01",
-     "model": "m1",
      "t": "SGOV",
-     "side": "buy",
-     "type": "market",
-     "w": 0.6,
-     "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가가 체결될 때 현금이 모자라면 엔진이 팔아 메운다",
-     "links": [
-      {
-       "label": "Paper 총평",
-       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
-      }
-     ],
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 595
-    },
+     "sh": 595,
+     "cost": 100.7,
+     "px": 100.71,
+     "value": 59922.45,
+     "w": 59.94,
+     "pnl": 5.95,
+     "pnl_pct": 0.01,
+     "since": "2026-11-27"
+    }
+   ],
+   "orders": [
     {
      "id": "m1-1126-02",
      "model": "m1",
@@ -710,30 +703,23 @@
    ]
   },
   "m2": {
-   "nav": 100000,
-   "cash": 100000,
-   "cash_w": 100.0,
-   "pos": [],
-   "orders": [
+   "nav": 99975.99,
+   "cash": 40053.54,
+   "cash_w": 40.06,
+   "pos": [
     {
-     "id": "m2-1126-01",
-     "model": "m2",
      "t": "SGOV",
-     "side": "buy",
-     "type": "market",
-     "w": 0.6,
-     "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가 재원",
-     "links": [
-      {
-       "label": "Paper 총평",
-       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
-      }
-     ],
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 595
-    },
+     "sh": 595,
+     "cost": 100.7,
+     "px": 100.71,
+     "value": 59922.45,
+     "w": 59.94,
+     "pnl": 5.95,
+     "pnl_pct": 0.01,
+     "since": "2026-11-27"
+    }
+   ],
+   "orders": [
     {
      "id": "m2-1126-02",
      "model": "m2",
