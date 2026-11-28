@@ -34,6 +34,11 @@ def get(url):
     tok = os.environ.get("GITHUB_TOKEN")
     if tok and "api.github.com" in url:
         h["Authorization"] = f"Bearer {tok}"
+    if "api.github.com" not in url:  # Pages·raw가 막혀도 GitHub API로(core/tools/ghfetch.py, O-hq-5)
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import ghfetch
+        return json.loads(ghfetch.get_bytes(url, 30, h).decode("utf-8"))
     with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))
 

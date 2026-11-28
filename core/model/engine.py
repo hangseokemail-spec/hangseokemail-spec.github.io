@@ -195,7 +195,9 @@ def market_ctx():
     tr = mt.get('turn') or {}
     ctx['top_band'], ctx['asof'] = tr.get('top_band'), tr.get('asof')
     try:
-        w = json.load(urllib.request.urlopen('https://hangseokemail-spec.github.io/seoks/data/wind.json', timeout=30))
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+        import ghfetch  # Pages가 막혀도 GitHub API로 읽는다(O-hq-5)
+        w = ghfetch.get_json('https://hangseokemail-spec.github.io/seoks/data/wind.json')
         ctx['wind_pct'], ctx['wind_asof'], ctx['wind_score'] = w['pct3y'][-1], w['dates'][-1], w['w'][-1]
     except Exception:  # noqa
         pass

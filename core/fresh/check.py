@@ -6,6 +6,8 @@ GitHub 액션 core-fresh.yml이 하루 여러 번 돌린다. 토큰을 쓰지 �
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import ghfetch  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -87,8 +89,11 @@ def fetch(url):
         hdr['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
     sep = '&' if '?' in url else '?'
     u = url if 'api.github.com' in url else f"{url}{sep}t={int(NOW.timestamp())}"
-    with urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=30) as r:
-        return json.loads(r.read().decode('utf-8'))
+    if 'api.github.com' in url:
+        with urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=30) as r:
+            return json.loads(r.read().decode('utf-8'))
+    # Pages·raw가 막혀도 GitHub API로 같은 파일을 읽는다(core/tools/ghfetch.py, O-hq-5)
+    return json.loads(ghfetch.get_bytes(u, 30, hdr).decode('utf-8'))
 
 
 def pdate(s):
