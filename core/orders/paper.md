@@ -33,7 +33,7 @@
 - 완료 기준: EDITOR.md·WEEKLY.md에 세 가지가 들어가고 12/1 호에서 api_log 줄이 생김. STATUS.md Paper 줄에 'O-paper-5 완료'.
 - 실행: Paper 편집국(계정 A 새 프로젝트) — 첫 대화가 O-paper-3·4와 함께
 
-## O-paper-6 깃허브 Pages 404 대비: 공개 주소 읽는 도구 셋을 seoks.app·GitHub API로 (11/29 수집 점검)  [상태: 새로]
+## O-paper-6 깃허브 Pages 404 대비: 공개 주소 읽는 도구 셋을 seoks.app·GitHub API로 (11/29 수집 점검)  [상태: 진행(2026-11-29 07:30 — A 실행기)]
 - 왜: 11/28 12시부터 `hangseokemail-spec.github.io`·`raw.githubusercontent.com`이 404다. 12/1 아침 06:30 `seoks_board.py`가 풍향계를 못 읽어 늘 `market_brief.txt`로 넘어가고, 매크로 차트 재료(`seoks_series.py`)와 주문 확인(`orders_check.py`)도 빈다.
 - 할 일(news-data):
   - `tools/seoks_board.py`·`tools/seoks_series.py`: 읽는 순서를 ① GitHub API `https://api.github.com/repos/hangseokemail-spec/seoks/contents/data/<경로>`(헤더 `Accept: application/vnd.github.raw`, 토큰이 환경에 있으면 붙이고 없으면 그냥 — 공개 저장소라 토큰 없이 200 확인, 시간당 60번 한도) → ② `https://seoks.app/seoks/data/<경로>` → ③ 지금 주소로. API가 첫째인 까닭: seoks.app은 배포(06:31~06:37)를 거쳐야 06:30 판이 보이는데 API는 푸시 즉시 보인다. User-Agent는 지금처럼 꼭 넣는다(seoks.app은 파이썬 기본 UA `Python-urllib`를 403으로 막는다).
