@@ -577,6 +577,37 @@
     </svg>`;
   };
 
+  // 칠교 놀이 섬 표지: 앱 첫 화면의 분홍→하늘→민트 파스텔 바탕, 무지개 조각 무늬(앱 기본 색) 칠교 일곱 조각이 정사각형으로 모였고
+  // 평행사변형 한 조각만 빠져나와 기울어진 채 제자리(점선)로 돌아가는 중. 색은 앱의 rainbow 조각 색.
+  const chilgyoSVG = (c) => {
+    const U = 46, X0 = 58, Y0 = 158, C = ['#ff5f6d', '#4aa8ff', '#ffc53d', '#47d17a', '#b06cff', '#ff8a4c', '#25cfd6'];
+    const pt = ([x, y]) => [X0 + x * U, Y0 + y * U];
+    const shrink = (ps, k) => { const cx = ps.reduce((a, q) => a + q[0], 0) / ps.length, cy = ps.reduce((a, q) => a + q[1], 0) / ps.length; return ps.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+    const poly = (ps, fill, extra = '') => `<path d="${shrink(ps.map(pt), 0.94).map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('')}Z" fill="${fill}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"${extra}/>`;
+    const P = [
+      [[[0, 0], [4, 0], [2, 2]], C[0]], [[[0, 0], [2, 2], [0, 4]], C[1]], [[[2, 4], [4, 4], [4, 2]], C[2]],
+      [[[2, 2], [3, 1], [3, 3]], C[3]], [[[2, 2], [3, 3], [2, 4], [1, 3]], C[4]], [[[1, 3], [2, 4], [0, 4]], C[6]],
+    ];
+    const para = [[3, 1], [4, 0], [4, 2], [3, 3]];
+    const hole = `<path d="${para.map(pt).map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join('')}Z" fill="#fff" fill-opacity=".55" stroke="#ff6fae" stroke-width="1.8" stroke-dasharray="4 4"/>`;
+    const spark = (x, y, k, col) => `<path d="M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z" fill="${col}"/>`;
+    const [hx, hy] = pt([3.5, 1.5]);
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '칠교')} 표지">
+      <defs><linearGradient id="cgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9ec"/><stop offset=".6" stop-color="#d8ecff"/><stop offset="1" stop-color="#e6fff4"/></linearGradient></defs>
+      <rect width="300" height="400" fill="url(#cgsky)"/>
+      <circle cx="252" cy="58" r="30" fill="#fff" opacity=".55"/><circle cx="272" cy="70" r="20" fill="#fff" opacity=".55"/>
+      ${spark(236, 112, 7, '#ffc53d')}${spark(30, 150, 5, '#4aa8ff')}${spark(270, 138, 5, '#ff6fae')}
+      <text x="26" y="42" fill="#ff5ea2" font-size="11.5" font-weight="800" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="24" y="98" fill="#3b3355" font-size="54" font-weight="900" letter-spacing="-1.5">${esc(c.title || '칠교')}</text>
+      <text x="26" y="132" fill="#7a6f96" font-size="24" font-weight="800" letter-spacing="-.5">${esc(c.sub || '')}</text>
+      <rect x="${X0 - 6}" y="${Y0 - 6}" width="${4 * U + 12}" height="${4 * U + 12}" rx="14" fill="#fff" opacity=".6"/>
+      ${hole}${P.map(([ps, col]) => poly(ps, col)).join('')}
+      <g transform="translate(${hx + 34} ${hy - 50}) rotate(-24)"><path d="${[[-.5, -.5], [.5, -1.5], [.5, .5], [-.5, 1.5]].map(([x, y], i) => (i ? 'L' : 'M') + (x * U * .94).toFixed(1) + ' ' + (y * U * .94).toFixed(1)).join('')}Z" fill="${C[5]}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></g>
+      <path d="M${hx + 22} ${hy - 22}q-8 10 -14 16" stroke="#ff6fae" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="2 5"/>
+      <text x="150" y="391" fill="#7a6f96" font-size="11" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   // 블록팡 표지: 분홍·하늘 파스텔 바탕, 둥근 판 안에 동물 젤리 친구(곰·토끼·고양이·병아리·개구리·돼지·펭귄 느낌의 7색)가 줄지어 있고,
   // 가운데 줄 세 친구가 웃는 얼굴로 '팡!' 터지며, 옆의 로켓 특수 친구는 별눈으로 놀라 빛줄기를 쏜다. 색은 게임 화면의 색.
   const blockpangSVG = (c) => {
@@ -869,6 +900,9 @@
     } else if (st === 'blockpang') {
       el.className = 'cv cv-wind';
       el.innerHTML = blockpangSVG(c);
+    } else if (st === 'chilgyo') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = chilgyoSVG(c);
     } else if (st === 'bioinfo') {
       el.className = 'cv cv-wind';
       el.innerHTML = bioinfoSVG(c);
