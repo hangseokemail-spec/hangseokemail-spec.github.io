@@ -70,17 +70,23 @@
  "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
  "paper_daily": {
   "name": "일간지 제작",
-  "a_trigger": [],
-  "a_time": "화~토 04:29",
+  "a_trigger": [
+   "trig_01NYQocSJo5DNfK7cSd3979G",
+   "trig_01K6C2PPDhCcSwYip6fGF9tW"
+  ],
+  "a_time": "화~토 04:26 제작 + 06:49 비상판 감시",
   "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
   "a_check": "",
   "a_issue": "",
   "b_off": "",
-  "by": "Paper 편집국(계정 A 새 프로젝트)"
+  "by": "Paper 편집국(계정 A 새 프로젝트)",
+  "note": "04:26 시작(계정 B 주간지 채팅 깨우기 04:29·B 안전장치 04:40보다 먼저 claim). 12/1 첫 실발행이 본 실행 — 계정 B 쪽은 claim(by \"A 예약\")을 보고 건너뜀"
  },
  "seokonomy": {
   "name": "주간지 제작",
-  "a_trigger": [],
+  "a_trigger": [
+   "trig_01LXXVxnhtD5f1i5Mwy8VECD"
+  ],
   "a_time": "토 06:26",
   "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
   "a_check": "",
@@ -90,7 +96,9 @@
  },
  "paper_evening": {
   "name": "Paper 저녁 점검",
-  "a_trigger": [],
+  "a_trigger": [
+   "trig_015GtXJWGmj6H78tYAGR8U9Z"
+  ],
   "a_time": "매일 18:40",
   "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
   "a_check": "",
@@ -100,19 +108,23 @@
  },
  "pc_collect": {
   "name": "X·한경 수집(컴퓨터)",
-  "a_trigger": [],
-  "a_time": "07:54·17:54",
+  "a_trigger": [
+   "trig_0172JgRmASqkompJht4PDJWV"
+  ],
+  "a_time": "07:54·17:54 (선생님 컴퓨터 desktop-knu9eat에 묶임)",
   "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
   "a_check": "",
-  "a_issue": "",
+  "a_issue": "바탕화면 리포트 폴더가 예약에 안 붙음(이 컴퓨터에 폴더 연결 전) — 선생님이 편집국 채팅에 '+ → 폴더 추가'로 리포트 폴더를 붙이면 예약을 그 폴더와 함께 새로 묶음. 그 전엔 리포트 창고는 건너뛰고 X·한경만",
   "b_off": "",
   "by": "Paper 편집국(계정 A 새 프로젝트)"
  },
  "paper_weights": {
   "name": "Paper 가중치 점검",
-  "a_trigger": [],
-  "a_time": "1일·15일",
-  "b_old": "(B 정기 점검)",
+  "a_trigger": [
+   "trig_01XcgGYptLAb7h13NfcsVr6X"
+  ],
+  "a_time": "1일·15일 13:47",
+  "b_old": "trig_01SEXysXwi87EBDbfpjcWRi9 1일·15일 13:47",
   "a_check": "",
   "a_issue": "",
   "b_off": "",
