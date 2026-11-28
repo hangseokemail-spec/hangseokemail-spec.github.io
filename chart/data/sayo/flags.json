@@ -1,7 +1,67 @@
 {
- "updated": "2026-11-28 07:26 KST",
+ "updated": "2026-11-28 09:05 KST",
  "rule": "넷 = 실적·큰 사건·새 분기 보고서·기초 오래됨 / 하나 = 그 밖의 바뀐 것 / 없음 = 판정표로 충분",
  "list": {
+  "DELL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-28",
+   "made": "2026-11-28 07:26 KST",
+   "close": 316.96,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "BAC": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-28",
+   "made": "2026-11-28 07:26 KST",
+   "close": 49.07,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "AMZN": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-28",
+   "made": "2026-11-28 07:26 KST",
+   "close": 254.12,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "AMD": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-28",
+   "made": "2026-11-28 07:26 KST",
+   "close": 424.54,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "MSFT": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-28",
+   "made": "2026-11-28 07:26 KST",
+   "close": 492.85,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
   "VZ": {
    "level": null,
    "reasons": [],
@@ -100,21 +160,6 @@
    "since": null,
    "priority": 0
   },
-  "DELL": {
-   "level": "하나",
-   "reasons": [
-    "석스 페이퍼 2026-11-28 기사: 엔비디아, 동남아 4개국 서버 출하 멈춰 — 수출통제가 '집행'으로",
-    "석스 페이퍼 2026-11-28 기사: 휴장 뒤 단축장 급반등 — 반도체 +4.69%, 금리도 함께 올랐다"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-27",
-   "made": "2026-11-27 08:02 KST",
-   "close": 316.96,
-   "close_date": "2026-11-27",
-   "since": "2026-11-28",
-   "priority": 1
-  },
   "MUFG": {
    "level": "하나",
    "reasons": [
@@ -148,21 +193,6 @@
    "close_date": "2026-11-27",
    "since": "2026-11-28",
    "priority": 4
-  },
-  "AMZN": {
-   "level": "하나",
-   "reasons": [
-    "국면 바뀜(조정이 깊어짐 → 상승 추세 중 조정)",
-    "석스 페이퍼 2026-11-28 기사: AI 투자의 '돈줄' 점검 — 수요는 넘치는데 현금이 마른다, 열쇠는 2027년 1분기"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-27",
-   "made": "2026-11-27 07:49 KST",
-   "close": 254.12,
-   "close_date": "2026-11-27",
-   "since": "2026-11-28",
-   "priority": 1
   },
   "TSM": {
    "level": null,
@@ -553,20 +583,6 @@
    "since": null,
    "priority": 0
   },
-  "BAC": {
-   "level": "하나",
-   "reasons": [
-    "석스 페이퍼 2026-11-28 기사: 주가는 올랐는데 신용은 아직 — 소프트뱅크 CDS 534.6bp, 코어위브 GPU 담보 대출"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-26",
-   "made": "2026-11-26 12:54 KST",
-   "close": 49.07,
-   "close_date": "2026-11-27",
-   "since": "2026-11-28",
-   "priority": 1
-  },
   "MRK": {
    "level": "하나",
    "reasons": [
@@ -700,21 +716,6 @@
    "close_date": "2026-11-27",
    "since": null,
    "priority": 0
-  },
-  "AMD": {
-   "level": "하나",
-   "reasons": [
-    "석스 페이퍼 2026-11-28 기사: 휴장 뒤 단축장 급반등 — 반도체 +4.69%, 금리도 함께 올랐다",
-    "석스 페이퍼 2026-11-28 기사: AI 투자의 '돈줄' 점검 — 수요는 넘치는데 현금이 마른다, 열쇠는 2027년 1분기"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-26",
-   "made": "2026-11-26 11:29 KST",
-   "close": 424.54,
-   "close_date": "2026-11-27",
-   "since": "2026-11-28",
-   "priority": 1
   },
   "MU": {
    "level": "하나",
@@ -894,21 +895,6 @@
    "close_date": "2026-11-27",
    "since": "2026-11-28",
    "priority": 1
-  },
-  "MSFT": {
-   "level": "넷",
-   "reasons": [
-    "석스 페이퍼 2026-11-26 기사: 미 정부기관 연쇄 사이버 침해 — CIA·ODNI 비기밀망, FinCEN 일부 중단",
-    "석스 페이퍼 2026-11-28 기사: AI 투자의 '돈줄' 점검 — 수요는 넘치는데 현금이 마른다, 열쇠는 2027년 1분기"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-26",
-   "made": "2026-11-26 07:31 KST",
-   "close": 492.85,
-   "close_date": "2026-11-27",
-   "since": "2026-11-26",
-   "priority": 4
   },
   "AAPL": {
    "level": null,
