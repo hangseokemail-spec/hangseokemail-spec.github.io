@@ -1,31 +1,246 @@
 {
- "checked_at": "2026-11-29T07:07:06+09:00",
+ "checked_at": "2026-11-29T08:13:24+09:00",
+ "secrets_present": {
+  "ANTHROPIC_API_KEY": true,
+  "CLOUDFLARE_ACCOUNT_ID": true,
+  "CLOUDFLARE_API_TOKEN": true,
+  "DART_API_KEY": true,
+  "FINVIZ_API_KEY": true,
+  "FINVIZ_AUTH": true,
+  "FINVIZ_KEY": false,
+  "FRED_KEY": true,
+  "GEMINI_API_KEY": true,
+  "GEMINI_RESEARCH_KEY": false,
+  "GH_TOKEN": true,
+  "GITHUB_TOKEN": true,
+  "ONESIGNAL_KEY": true,
+  "SEC_UA": true,
+  "SIG_TOKEN_BIOS": false,
+  "SIG_TOKEN_BLOCKPANG": false,
+  "SIG_TOKEN_BRIDGE": false,
+  "SIG_TOKEN_GUGUTOP": false,
+  "SIG_TOKEN_GURU13F": false,
+  "SIG_TOKEN_HQ": false,
+  "SIG_TOKEN_NOVA": false,
+  "SIG_TOKEN_PAPER": false,
+  "SIG_TOKEN_PICKER": false,
+  "SIG_TOKEN_SEOKS": false,
+  "SIG_TOKEN_TOP100": false,
+  "TG_API_HASH": true,
+  "TG_API_ID": true,
+  "YOUTUBE_API_KEY": true
+ },
+ "secrets_missing": [
+  "FINVIZ_KEY",
+  "GEMINI_RESEARCH_KEY",
+  "SIG_TOKEN_BIOS",
+  "SIG_TOKEN_BLOCKPANG",
+  "SIG_TOKEN_BRIDGE",
+  "SIG_TOKEN_GUGUTOP",
+  "SIG_TOKEN_GURU13F",
+  "SIG_TOKEN_HQ",
+  "SIG_TOKEN_NOVA",
+  "SIG_TOKEN_PAPER",
+  "SIG_TOKEN_PICKER",
+  "SIG_TOKEN_SEOKS",
+  "SIG_TOKEN_TOP100"
+ ],
  "jobs": {
   "nd-close": {},
   "nd-gemini-tasks": {},
   "nd-research-gemini": {},
   "nd-seokscope-gemini": {},
   "top100-quotes": {},
-  "stock-fund": {},
-  "freeze": {},
+  "stock-fund": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:47:52.171161+09:00",
+   "last_end": "2026-11-29T07:47:52.171161+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 45,
+    "cg_mb": 846
+   },
+   "mem_peak": {
+    "rss_mb": 45,
+    "cg_mb": 846
+   }
+  },
+  "freeze": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:48:27.591825+09:00",
+   "last_end": "2026-11-29T07:48:27.591825+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 47,
+    "cg_mb": 972
+   },
+   "mem_peak": {
+    "rss_mb": 47,
+    "cg_mb": 972
+   }
+  },
   "backup-repos": {},
   "backup-drive": {},
-  "nd-collect": {},
-  "nd-telegram": {},
-  "nd-youtube": {},
-  "nd-reddit-gemini": {},
+  "nd-collect": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:59:44.948010+09:00",
+   "last_end": "2026-11-29T07:59:44.948010+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 118,
+    "cg_mb": 918
+   },
+   "mem_peak": {
+    "rss_mb": 118,
+    "cg_mb": 918
+   }
+  },
+  "nd-telegram": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:09:47.776481+09:00",
+   "last_end": "2026-11-29T07:09:47.776481+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 122,
+    "cg_mb": 626
+   },
+   "mem_peak": {
+    "rss_mb": 122,
+    "cg_mb": 626
+   }
+  },
+  "nd-youtube": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:48:28.972480+09:00",
+   "last_end": "2026-11-29T07:48:28.972480+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 13,
+    "cg_mb": 863
+   },
+   "mem_peak": {
+    "rss_mb": 13,
+    "cg_mb": 863
+   }
+  },
+  "nd-reddit-gemini": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:48:30.245090+09:00",
+   "last_end": "2026-11-29T07:48:30.245090+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 13,
+    "cg_mb": 863
+   },
+   "mem_peak": {
+    "rss_mb": 13,
+    "cg_mb": 863
+   }
+  },
   "nd-screen": {},
   "nd-backfill": {},
   "nd-calibrate": {},
   "nd-telegram-login": {},
-  "core-decisions": {},
+  "core-decisions": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:35:20.298368+09:00",
+   "last_end": "2026-11-29T07:35:20.298368+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 20,
+    "cg_mb": 11
+   },
+   "mem_peak": {
+    "rss_mb": 20,
+    "cg_mb": 11
+   }
+  },
   "core-fresh": {},
-  "core-orders": {},
-  "deploy-site": {},
-  "runner-log": {},
-  "probe-social": {},
+  "core-orders": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:58:22.466459+09:00",
+   "last_end": "2026-11-29T07:58:22.466459+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 21,
+    "cg_mb": 17
+   },
+   "mem_peak": {
+    "rss_mb": 21,
+    "cg_mb": 17
+   }
+  },
+  "deploy-site": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T08:13:00.371683+09:00",
+   "last_end": "2026-11-29T08:13:00.371683+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 236,
+    "cg_mb": 481
+   },
+   "mem_peak": {
+    "rss_mb": 520,
+    "cg_mb": 701
+   }
+  },
+  "runner-log": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:07:14.148382+09:00",
+   "last_end": "2026-11-29T07:07:14.148382+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 20,
+    "cg_mb": 600
+   },
+   "mem_peak": {
+    "rss_mb": 20,
+    "cg_mb": 600
+   }
+  },
+  "probe-social": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:45:45.557966+09:00",
+   "last_end": "2026-11-29T07:45:45.557966+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 70,
+    "cg_mb": 366
+   },
+   "mem_peak": {
+    "rss_mb": 70,
+    "cg_mb": 366
+   }
+  },
   "probe-mem": {},
-  "nd-research-gpt": {},
+  "signal-watch": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T08:10:14.918230+09:00",
+   "last_end": "2026-11-29T08:10:14.918230+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 20,
+    "cg_mb": 11
+   },
+   "mem_peak": {
+    "rss_mb": 20,
+    "cg_mb": 11
+   }
+  },
+  "nd-research-gpt": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:53:52.652644+09:00",
+   "last_end": "2026-11-29T07:53:52.652644+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 203,
+    "cg_mb": 1064
+   },
+   "mem_peak": {
+    "rss_mb": 203,
+    "cg_mb": 1064
+   }
+  },
   "nd-cover": {},
   "nd-chart-art": {},
   "nd-seokscope-gpt": {},
@@ -34,13 +249,52 @@
   "nd-codex-login": {},
   "chart-live": {},
   "bridge-model": {},
-  "chart-daily": {},
-  "chart-sayo-flags": {},
+  "chart-daily": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:57:18.650433+09:00",
+   "last_end": "2026-11-29T07:57:18.650433+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 269,
+    "cg_mb": 1047
+   },
+   "mem_peak": {
+    "rss_mb": 269,
+    "cg_mb": 1047
+   }
+  },
+  "chart-sayo-flags": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:58:14.995951+09:00",
+   "last_end": "2026-11-29T07:58:14.995951+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 28,
+    "cg_mb": 34
+   },
+   "mem_peak": {
+    "rss_mb": 28,
+    "cg_mb": 34
+   }
+  },
   "chart-api-sayo-auto": {},
   "chart-api-weekly": {},
   "chart-api-sayo-request": {},
   "stock-add-ticker": {},
-  "stock-data": {},
+  "stock-data": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:47:42.916545+09:00",
+   "last_end": "2026-11-29T07:47:42.916545+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 69,
+    "cg_mb": 973
+   },
+   "mem_peak": {
+    "rss_mb": 77,
+    "cg_mb": 973
+   }
+  },
   "top100-daily": {},
   "top100-admin": {},
   "etf-backfill": {},
@@ -52,6 +306,19 @@
   "etf-publish": {},
   "etf-rekey": {},
   "keys-work-auto": {},
-  "keys-work-signal": {}
+  "keys-work-signal": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T07:45:48.358585+09:00",
+   "last_end": "2026-11-29T07:45:48.358585+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 320
+   },
+   "mem_peak": {
+    "rss_mb": 22,
+    "cg_mb": 320
+   }
+  }
  }
 }
