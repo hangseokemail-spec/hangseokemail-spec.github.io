@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+"""신호줄 감시 — 허브 core/signal/<앱>/inbox/ 의 새 편지를 찾아 '즉시' 편지면 그 앱 예약(Claude 루틴)을 API 트리거로 깨운다.
+주문 O-hq-16(2026-11-29 선생님 "일단 신호줄 만들어두고 한번만 해보면서 테스트"). 표준 라이브러리만. 감시는 코드라 토큰 0.
+
+  signal_watch.py run  [--dry] [--hub 폴더] [--state 폴더] [--now ISO]   새 편지 처리(서버 작업 signal-watch가 부름)
+  signal_watch.py idle [--hub …] [--state …]                            할 일이 없으면 0(실행기 skip_if용), 있으면 1
+  signal_watch.py show [--hub …] [--state …]                            장부 요약
+
+동작(README core/signal/README.md):
+  · 새 편지 = 장부(state/signal_seen.json)에 없는 core/signal/*/inbox/*.md(README.md 빼고). 장부가 처음이면 24시간 넘은 편지는 기록만.
+  · 급함이 '즉시'가 아니면 '다음 정기'로 기록만(그 앱 정기 실행이 읽음).
+  · '즉시'면 routes.json의 그 앱 예약을 부른다: POST https://api.anthropic.com/v1/claude_code/routines/{id}/fire,
+    Authorization: Bearer <SIG_TOKEN_앱 비밀값>, 본문 {"text": 편지 경로와 한 줄 요약}.
+  · 멱등 키가 없어서 서버 장부 state/signal_fired.jsonl 로 중복을 막는다: 편지 하나는 한 번만 부르고, 같은 앱은 10분에 1번·하루 상한.
+  · 화~토 04:20~08:45(발행 창)이면 깨우지 않고 그 창 끝으로 미룬다(routes.json hold).
+  · 실패(5xx·연결)는 2번 더 해 보고, 그래도 안 되면(또는 401·403·404·400) core/signal/hq/inbox 에 실패 편지(급함: 다음 정기).
+  · 토큰이 없거나 --dry면 부르지 않고 '부를 주소·본문'만 출력(토큰이 생기면 6시간 안의 편지는 그때 부름).
+  · 공개 요약 core/signal/status.json 은 편지 상태가 바뀔 때만 고친다(토큰·본문 없음).
+키 값은 출력·기록하지 않는다(토큰은 환경 변수로만 받고 마지막 4자도 안 찍음).
+"""
+import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+
+KST = dt.timezone(dt.timedelta(hours=9))
+API = 'https://api.anthropic.com/v1/claude_code/routines/{rid}/fire'
+BETA = 'experimental-cc-routine-2026-04-01'
+API_VERSION = '2023-06-01'  # 문서: 2023-06-01 뒤 모든 판을 받고 동작은 같음
+FIELDS = ['보낸 곳', '받는 곳', '급함', '할 일', '읽을 파일', '마감', '회신 받을 곳']
+A = None
+
+
+def now_kst():
+    if A and A.now:
+        t = dt.datetime.fromisoformat(A.now)
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    return dt.datetime.now(KST)
+
+
+def jload(p, d):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return d
+
+
+def jdump(o, p):
+    os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    os.replace(tmp, p)
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+# ───────── 편지 ─────────
+def letters(hub):
+    out = []
+    for p in sorted(glob.glob(os.path.join(hub, 'core', 'signal', '*', 'inbox', '*.md'))):
+        if os.path.basename(p).lower() == 'readme.md':
+            continue
+        out.append(os.path.relpath(p, hub))
+    return out
+
+
+def parse(hub, rel):
+    """편지 머리의 '- 이름: 값' 줄을 읽는다. 받는 곳 = 폴더 이름(편지의 받는 곳 칸보다 폴더가 이김)."""
+    txt = open(os.path.join(hub, rel), encoding='utf-8').read()
+    f = {}
+    for line in txt.splitlines():
+        m = re.match(r'\s*[-*]\s*\**([^:*]+?)\**\s*:\s*(.*)$', line)
+        if m and m.group(1).strip() in FIELDS and m.group(1).strip() not in f:
+            f[m.group(1).strip()] = m.group(2).strip()
+    title = next((l.lstrip('# ').strip() for l in txt.splitlines() if l.startswith('#')), os.path.basename(rel))
+    f['_title'] = title
+    f['_app'] = rel.replace(os.sep, '/').split('/')[2]
+    f['_urgent'] = f.get('급함', '').replace(' ', '').startswith('즉시')
+    return f
+
+
+def stamp_of(rel):
+    m = re.match(r'(\d{8})-(\d{4})', os.path.basename(rel))
+    if not m:
+        return None
+    try:
+        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    except ValueError:
+        return None
+
+
+# ───────── 경로표 ─────────
+def routes(hub):
+    return jload(os.path.join(hub, 'core', 'signal', 'routes.json'), {}) or {}
+
+
+def _hm(s):
+    h, m = s.split(':')
+    return int(h), int(m)
+
+
+def hold_end(rt, defaults, now):
+    """지금이 깨우지 않는 창이면 그 창 끝 시각, 아니면 None. hold: [[요일(1=월…7=일, '2-6' 꼴), 'HH:MM', 'HH:MM'], …]"""
+    for w in rt.get('hold', defaults.get('hold', [])):
+        days, a, b = w
+        lo, hi = (map(int, str(days).split('-')) if '-' in str(days) else (int(days), int(days)))
+        if not (lo <= now.isoweekday() <= hi):
+            continue
+        t0 = now.replace(hour=_hm(a)[0], minute=_hm(a)[1], second=0, microsecond=0)
+        t1 = now.replace(hour=_hm(b)[0], minute=_hm(b)[1], second=0, microsecond=0)
+        if t0 <= now < t1:
+            return t1
+    return None
+
+
+# ───────── 장부 ─────────
+def paths(state):
+    return os.path.join(state, 'signal_seen.json'), os.path.join(state, 'signal_fired.jsonl')
+
+
+def fired_rows(fp):
+    rows = []
+    try:
+        for l in open(fp, encoding='utf-8'):
+            try:
+                rows.append(json.loads(l))
+            except ValueError:
+                pass
+    except OSError:
+        pass
+    return rows
+
+
+def append_fired(fp, rec):
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    with open(fp, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+
+
+FINAL = {'fired', 'failed', 'next-regular', 'no-route', 'old', 'bad'}
+
+
+def todo(seen, rel, now, tok_ok):
+    """이 편지를 지금 다룰 차례인가."""
+    s = seen.get(rel)
+    if s is None:
+        return True
+    st = s.get('status')
+    if st in FINAL:
+        return False
+    if st == 'deferred':
+        return now >= dt.datetime.fromisoformat(s['not_before'])
+    if st in ('no-token', 'dry'):  # 토큰이 생기면 6시간 안의 편지는 그때 부름
+        at = dt.datetime.fromisoformat(s.get('first_at', s.get('at')))
+        return tok_ok(s.get('app')) and now - at < dt.timedelta(hours=6)
+    return False
+
+
+def token_name(app, rt):
+    return rt.get('token_secret') or 'SIG_TOKEN_' + re.sub(r'[^A-Z0-9]', '_', app.upper())
+
+
+# ───────── 부르기 ─────────
+def fire(rid, token, text, timeout=30):
+    body = json.dumps({'text': text}, ensure_ascii=False).encode('utf-8')
+    req = urllib.request.Request(API.format(rid=rid), data=body, method='POST', headers={
+        'Authorization': 'Bearer ' + token, 'anthropic-version': API_VERSION, 'anthropic-beta': BETA,
+        'Content-Type': 'application/json', 'User-Agent': 'seoks-signal-watch/1'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode('utf-8') or '{}')
+            return r.status, d, None
+    except urllib.error.HTTPError as e:
+        try:
+            d = json.loads(e.read().decode('utf-8') or '{}')
+        except ValueError:
+            d = {}
+        return e.code, d, e.headers.get('Retry-After')
+    except Exception as e:  # 연결 실패 등
+        return 0, {'error': {'type': e.__class__.__name__}}, None
+
+
+def fire_text(rel, f, rt):
+    lines = [f'[신호 편지] {rel}',
+             f'받는 곳: {f["_app"]} · 보낸 곳: {f.get("보낸 곳", "-")} · 급함: {f.get("급함", "-")}',
+             f'제목: {f["_title"]}',
+             f'할 일(요약): {f.get("할 일", "-")[:300]}',
+             f'마감: {f.get("마감", "-")} · 회신: {f.get("회신 받을 곳", "core/signal/hq/inbox/")}',
+             '이 편지 파일만 읽고 그 일만 한 뒤, 회신을 회신 받을 곳에 쓰고 끝내세요(허브 core/signal/README.md).']
+    return '\n'.join(lines)[:60000]
+
+
+def fail_letter(hub, now, rel, f, why):
+    d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    os.makedirs(d, exist_ok=True)
+    name = f'{now:%Y%m%d-%H%M}-신호실패-{f["_app"]}.md'
+    p = os.path.join(d, name)
+    n = 2
+    while os.path.exists(p):
+        p = os.path.join(d, name[:-3] + f'-{n}.md')
+        n += 1
+    with open(p, 'w', encoding='utf-8') as o:
+        o.write(f'# 신호 깨우기 실패 — {f["_app"]}\n\n'
+                f'- 보낸 곳: 서버 signal-watch\n- 받는 곳: hq\n- 급함: 다음 정기\n'
+                f'- 할 일: {rel} 편지로 {f["_app"]} 예약을 깨우지 못함 — {why}. 예약·토큰(SIG_TOKEN_{f["_app"].upper()})을 확인하고 필요하면 그 예약을 손으로 실행\n'
+                f'- 읽을 파일: {rel}\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n')
+    return os.path.relpath(p, hub)
+
+
+# ───────── 실행 ─────────
+def run(dry):
+    hub, state = os.path.abspath(A.hub), os.path.abspath(A.state)
+    sp, fp = paths(state)
+    seen = jload(sp, None)
+    first = seen is None
+    seen = seen or {}
+    R = routes(hub)
+    apps, defaults = R.get('apps', {}), R.get('defaults', {})
+    now = now_kst()
+    tok = lambda app: bool(os.environ.get(token_name(app, apps.get(app, {}))))
+    rows = fired_rows(fp)
+    changed = False
+    found = 0
+    for rel in letters(hub):
+        if first and rel not in seen:
+            t = stamp_of(rel)
+            if t is None or now - t > dt.timedelta(hours=24):
+                seen[rel] = {'status': 'old', 'at': now.isoformat(timespec='seconds')}
+                changed = True
+                continue
+        if not todo(seen, rel, now, tok):
+            continue
+        found += 1
+        try:
+            f = parse(hub, rel)
+        except Exception as e:
+            seen[rel] = {'status': 'bad', 'at': now.isoformat(timespec='seconds'), 'note': e.__class__.__name__}
+            changed = True
+            continue
+        app = f['_app']
+        prev = seen.get(rel, {})
+        rec = {'app': app, 'at': now.isoformat(timespec='seconds'), 'first_at': prev.get('first_at', now.isoformat(timespec='seconds'))}
+        say(f'감시가 찾음: {rel} — 받는 곳 {app}, 급함 {f.get("급함", "-")}')
+        if not f['_urgent']:
+            rec['status'] = 'next-regular'
+            say('  → 즉시가 아님: 부르지 않고 그 앱 다음 정기 실행이 읽음')
+        else:
+            rt = apps.get(app)
+            rid = (rt or {}).get('routine_id')
+            if not rid:
+                rec['status'] = 'no-route'
+                say('  → routes.json에 이 앱 예약 id가 없음(칸만) — 부르지 않음')
+            else:
+                he = hold_end(rt, defaults, now)
+                gap = int(rt.get('gap_min', defaults.get('gap_min', 10)))
+                cap = int(rt.get('max_per_day', defaults.get('max_per_day', 6)))
+                mine = [r for r in rows if r.get('app') == app and r.get('result') == 'fired']
+                last = max((dt.datetime.fromisoformat(r['at']) for r in mine), default=None)
+                today = sum(1 for r in mine if r['at'][:10] == now.date().isoformat())
+                url = API.format(rid=rid)
+                text = fire_text(rel, f, rt)
+                tname = token_name(app, rt)
+                if he:
+                    rec.update(status='deferred', not_before=he.isoformat(timespec='seconds'), note='발행 창')
+                    say(f'  → 발행 창(깨우지 않는 시간) — {he:%H:%M} 뒤로 미룸')
+                elif last and now - last < dt.timedelta(minutes=gap):
+                    nb = last + dt.timedelta(minutes=gap)
+                    rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'{gap}분 간격')
+                    say(f'  → 같은 앱 {gap}분 간격 — {nb:%H:%M} 뒤로 미룸')
+                elif today >= cap:
+                    nb = (now + dt.timedelta(days=1)).replace(hour=0, minute=5, second=0, microsecond=0)
+                    rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'하루 상한 {cap}')
+                    say(f'  → 오늘 상한 {cap}번 다 씀 — 내일 00:05 뒤로 미룸')
+                elif dry or not os.environ.get(tname):
+                    rec['status'] = 'dry' if dry else 'no-token'
+                    say(f'  → {"--dry" if dry else "토큰 없음(" + tname + ")"}: 부르지 않음. 부를 주소·본문:')
+                    say(f'     POST {url}')
+                    say(f'     헤더: Authorization: Bearer <{tname}> · anthropic-version: {API_VERSION} · anthropic-beta: {BETA}')
+                    say('     본문: ' + json.dumps({'text': text}, ensure_ascii=False))
+                else:
+                    token = os.environ[tname]
+                    code, d, ra, tries = 0, {}, None, 0
+                    for i in range(3):  # 처음 + 2번 더
+                        tries += 1
+                        code, d, ra = fire(rid, token, text)
+                        if code == 200 or code in (400, 401, 403, 404):
+                            break
+                        if code == 429:
+                            break
+                        if i < 2:
+                            time.sleep((5, 15)[i])  # 5초, 15초 뒤 다시
+                    if code == 200:
+                        rec.update(status='fired', session=d.get('claude_code_session_id'), url=d.get('claude_code_session_url'))
+                        say(f'  → 깨움 성공({tries}번째): 세션 {d.get("claude_code_session_url")}')
+                    elif code == 429:
+                        sec = int(ra) if (ra or '').isdigit() else 600
+                        nb = now + dt.timedelta(seconds=max(sec, 60))
+                        rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note='429 한도')
+                        say(f'  → 한도(429) — {nb:%H:%M} 뒤로 미룸')
+                    else:
+                        et = (d.get('error') or {}).get('type', '')
+                        why = f'HTTP {code} {et}'.strip()
+                        rec.update(status='failed', note=why)
+                        if app != 'hq' or f.get('보낸 곳', '') != '서버 signal-watch':
+                            lp = fail_letter(hub, now, rel, f, why)
+                            rec['fail_letter'] = lp
+                            say(f'  → 실패({why}, {tries}번 시도) — 실패 편지 {lp}')
+                    append_fired(fp, {'at': now.isoformat(timespec='seconds'), 'app': app, 'letter': rel,
+                                      'result': rec['status'], 'code': code, 'tries': tries,
+                                      'session': rec.get('session')})
+        seen[rel] = rec
+        changed = True
+    if changed or first:
+        jdump(seen, sp)
+        write_status(hub, seen, now)
+    say(f'신호줄: 다룬 편지 {found}장 · 장부 {len(seen)}장{" · --dry" if dry else ""}')
+
+
+def write_status(hub, seen, now):
+    """공개 요약(토큰·본문 없음). 상태가 그대로면 파일을 다시 쓰지 않아 커밋이 생기지 않는다."""
+    p = os.path.join(hub, 'core', 'signal', 'status.json')
+    recent = {k: {x: v.get(x) for x in ('app', 'status', 'at', 'not_before', 'note', 'url') if v.get(x)}
+              for k, v in sorted(seen.items()) if v.get('status') != 'old'}
+    recent = dict(list(recent.items())[-40:])
+    old = jload(p, {})
+    if old.get('letters') == recent:
+        return
+    jdump({'about': '신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md', 'updated': now.isoformat(timespec='seconds'),
+           'letters': recent}, p)
+
+
+def idle():
+    """skip_if용: 할 일이 없으면 0(건너뜀), 있으면 1."""
+    hub, state = os.path.abspath(A.hub), os.path.abspath(A.state)
+    sp, _ = paths(state)
+    seen = jload(sp, None)
+    if seen is None:
+        sys.exit(1)
+    R = routes(hub)
+    apps = R.get('apps', {})
+    now = now_kst()
+    tok = lambda app: bool(os.environ.get(token_name(app, apps.get(app, {}))))
+    sys.exit(1 if any(todo(seen, rel, now, tok) for rel in letters(hub)) else 0)
+
+
+def show():
+    sp, fp = paths(os.path.abspath(A.state))
+    for k, v in (jload(sp, {}) or {}).items():
+        print(f'{v.get("status", "?"):13s} {v.get("app", ""):8s} {k} {v.get("not_before", "")}')
+    print(f'부른 기록 {len(fired_rows(fp))}줄')
+
+
+def main():
+    global A
+    ap = argparse.ArgumentParser(description='신호줄 감시(O-hq-16)')
+    ap.add_argument('what', nargs='?', default='run', choices=['run', 'idle', 'show'])
+    ap.add_argument('--dry', action='store_true', help='부르지 않고 주소·본문만 출력')
+    ap.add_argument('--hub', default='.')
+    ap.add_argument('--state', default=os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'state'))
+    ap.add_argument('--now', help='시험용 지금 시각(ISO)')
+    A = ap.parse_args()
+    if A.what == 'idle':
+        return idle()
+    if A.what == 'show':
+        return show()
+    run(A.dry or os.environ.get('SIGNAL_DRY') == '1')
+
+
+if __name__ == '__main__':
+    main()

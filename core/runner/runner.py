@@ -926,7 +926,8 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
                 js['oom_retry'] = 0
         elif res['ok'] is not None:
             js['oom_retry'] = 0
-        write_log(rec)
+        if not (res['status'] == 'skip' and job.get('log_skip') is False):  # 자주 도는 감시(신호줄)는 '건너뜀'을 기록에 안 남김
+            write_log(rec)
         if res['ok'] is False and not js.get('pending'):
             fail_reply(lane, job, js, res)
         jdump(st, state_path(lane))

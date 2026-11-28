@@ -1737,6 +1737,57 @@
    "mem_src": "잼 wrangler RSS 198MB"
   },
   {
+   "name": "signal-watch",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/signal/*/inbox/*.md",
+      "core/signal/routes.json"
+     ]
+    }
+   ],
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 15,
+   "skip_if": "python3 core/runner/signal_watch.py idle --state \"$RUNNER_ROOT/state\"",
+   "log_skip": false,
+   "env_opt": [
+    "SIG_TOKEN_HQ",
+    "SIG_TOKEN_PAPER",
+    "SIG_TOKEN_BRIDGE",
+    "SIG_TOKEN_PICKER",
+    "SIG_TOKEN_TOP100",
+    "SIG_TOKEN_SEOKS",
+    "SIG_TOKEN_GURU13F",
+    "SIG_TOKEN_BIOS",
+    "SIG_TOKEN_NOVA",
+    "SIG_TOKEN_GUGUTOP",
+    "SIG_TOKEN_BLOCKPANG"
+   ],
+   "cmd": [
+    "python3 core/runner/signal_watch.py run --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox",
+     "core/signal/status.json"
+    ],
+    "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
+   },
+   "note": "O-hq-16 신호줄: core/signal/<앱>/inbox/ 새 편지를 1분 안에 보고(허브 머리 커밋 감시) '즉시'면 그 앱 예약을 API 트리거로 깨움(SIG_TOKEN_<앱>, 없으면 부를 주소·본문만 로그). 미룬 편지는 10분마다(할 일 없으면 기록 없이 건너뜀). 장부 state/signal_seen.json·signal_fired.jsonl. core/signal/README.md",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "서버 장부로 중복 막기·토큰은 서버 비밀값",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)"
+  },
+  {
    "name": "runner-log",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
