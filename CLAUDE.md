@@ -57,7 +57,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | dangol | 단골 책방 | /dangol/ | 언제든(열쇠로 여는 비공개 맞춤 서가, 2주마다 갱신) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
 | 놀이 | gugutop | 구구탑 | https://gugutop.seoks.app/ | 언제든(가족 전용 · 입장 암호) | 구구탑 프로젝트(서버 설치·운영은 구구탑이 독립적으로 — 11/28 선생님 결정). 11/28 16:00 https 확인, 같은 날 옛 주소 http://3.34.169.45/ 에서 교체 |
-| 놀이 | blockpang | 블록팡 | https://blockpang.3-34-169-45.sslip.io/ | 언제든(혼자 하는 손가락 테트리스, 휴대폰용) | 구구탑 프로젝트(구구탑 서버에 올림, 서버는 구구탑 몫 — 11/28 선생님 요청으로 등록, O-hq-10). 주소가 `blockpang.seoks.app`으로 바뀌면(선생님 DNS + 구구탑 Caddy) url만 교체 |
+| 놀이 | blockpang | 블록팡 | https://blockpang.3-34-169-45.sslip.io/ | 언제든(동물 젤리 친구 맞추기 퍼즐, 휴대폰용 — 11/28 19시 테트리스에서 새 판으로 바뀌어 카드·표지 갱신) | 구구탑 프로젝트(구구탑 서버에 올림, 서버는 구구탑 몫 — 11/28 선생님 요청으로 등록, O-hq-10). 주소가 `blockpang.seoks.app`으로 바뀌면(선생님 DNS + 구구탑 Caddy) url만 교체 |
 | 놀이 | omok | 오목 별빛 대모험 | /omok/ | 언제든(초등학생 오목 게임) | omok 저장소 |
 
 ## 4. 선생님이 정한 화면·글 원칙 (바꾸지 않는다)
@@ -75,7 +75,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 5. 할 일이 생겼을 때
 - **새 프로그램 넣기**(선생님이 주소만 주면 끝까지 알아서):
   1. 그 사이트의 목록 JSON·호별 파일 구조를 읽고, 일정은 그 작업의 지침에서 확인한다(추측하지 않는다).
-  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, 블록팡 젤리 블록 판, SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
+  2. `projects.json`에 한 덩어리: `id` `name` `kind` `desc` `group` `tab` `url` `schedule` `accent` `source` `cover` `read` `summaryTone`. 표지 그림이 없으면 그 프로그램다운 그림을 SVG로 그린다(풍향계 계기판, 13F 막대, Stock 곡선, 구구탑 탑, 블록팡 동물 젤리 친구 판, SEOKONOMY 지면, 결 물결선, 모둠결 칠판, 오목 밤하늘 오목판, 바이오인포 서열 정렬, AI 사용설명서 겹친 카드, Chart 오늘의 TOP10처럼). 새 분야면 `tabs`에 탭과 `note`를 더하고, 그 탭 `note`도 고친다.
   3. 첫 호 요약을 직접 읽고 써서 `summaries.json`에 넣는다.
   4. 그 사이트 index.html 끝에 단추 한 줄(아래). 그 사이트가 다른 저장소·다른 작업 것이면 한 줄만 넣고 그 작업 지침에 "지우지 말 것"을 적어 둔다.
   5. `tools/check.py <탭>` → 전체 한 번 → 커밋·푸시 → 실제 주소 확인 → 이 지침 3절 표·README '읽는 곳' 표에 한 줄씩, 인수인계서 결정 이력에 한 줄. 이 순서는 스킬 「가판대 등록」(seoks-hub-register)에도 있다.
