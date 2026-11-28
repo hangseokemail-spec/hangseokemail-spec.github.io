@@ -32,7 +32,8 @@ def expected_us():
     """한국 시각 지금, 끝난 미국 정규장 중 가장 최근 날짜."""
     now = dt.datetime.now(NY)
     d = now.date()
-    if not (is_open(d) and now.hour >= 17):
+    cut = 14 if d.isoformat() in CAL.get('half_days', []) else 17  # 조기 폐장(13:00)은 14시부터 끝난 장
+    if not (is_open(d) and now.hour >= cut):
         d -= dt.timedelta(days=1)
         while not is_open(d):
             d -= dt.timedelta(days=1)
