@@ -1,6 +1,61 @@
 {
  "list": [
   {
+   "t": "META",
+   "n": "Meta Platforms",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반등해도 기다려요. 628.96달러는 살 자리가 아니고, 555.86·530.01달러에서 나눠 사요",
+   "price": 628.96,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "JPM",
+   "n": "JPMorgan Chase",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 61,
+   "headline": "좋은 은행이지만 반등한 지금은 쫓지 않아요. 301·291달러에서 나눠 사요",
+   "price": 322.96,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "INTC",
+   "n": "Intel",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "반등해도 지금은 사지 마요. 46.52달러에서 종가가 버티면 15%만 사요",
+   "price": 57.4,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "GOOGL",
+   "n": "Alphabet Inc. (Class A)",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 61,
+   "headline": "아직 기다려요. 반등해도 하락 4단계라 266달러 아래에서 조금씩, 위로는 294.98달러 확인 뒤에 봐요",
+   "price": 274.96,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "LRCX",
+   "n": "Lam Research",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "반나절 반등은 신호가 아니에요. 저항 코앞이니 153달러 근처까지 기다려요",
+   "price": 192.69,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "DELL",
    "n": "Dell Technologies",
    "date": "2026-11-28",
@@ -177,17 +232,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "META",
-   "n": "Meta Platforms",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 66,
-   "headline": "그대로 기다려요. 609.89달러는 살 자리가 아니고, 555.86·530.01달러에서 나눠 사요",
-   "price": 609.89,
-   "team": "하나",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "CRWD",
    "n": "CrowdStrike",
    "date": "2026-11-27",
@@ -320,17 +364,6 @@
    "valid_until": "2026-12-02"
   },
   {
-   "t": "LRCX",
-   "n": "Lam Research",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 65,
-   "headline": "실적은 최고지만 하락 추세 한가운데예요. 153달러 근처에서 버티면 조금만 사요",
-   "price": 185.01,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SHEL",
    "n": "Shell PLC",
    "date": "2026-11-27",
@@ -459,17 +492,6 @@
    "confidence": 64,
    "headline": "값은 싸졌지만 저항 바로 밑이에요. 314달러·288달러에서 조금씩 나눠 사요",
    "price": 346.19,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "INTC",
-   "n": "Intel",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "지금은 사지 마요. 46.52달러에서 종가가 버티면 준비한 돈의 15%만 사요",
-   "price": 54.47,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -661,17 +683,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "JPM",
-   "n": "JPMorgan Chase",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "좋은 은행이지만 지금은 센 저항 바로 밑이에요. 301·291달러에서 나눠 사요",
-   "price": 316.74,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SKHY",
    "n": "SK hynix Inc.",
    "date": "2026-11-26",
@@ -749,17 +760,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "GOOGL",
-   "n": "Alphabet Inc. (Class A)",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "값은 싸졌지만 아직 내리는 중이에요. 지금은 기다리고 266·255.5달러에서 조금씩만 사요",
-   "price": 273.1,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "AAPL",
    "n": "Apple Inc.",
    "date": "2026-11-26",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 07:26 KST"
+ "updated": "2026-11-28 09:05 KST"
 }
