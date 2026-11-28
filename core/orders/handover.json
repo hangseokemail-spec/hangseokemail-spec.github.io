@@ -134,7 +134,9 @@
   "name": "13F 분기 갱신",
   "b_old": "2·5·8·11월 18일 10:23 (계정 B 13F 프로젝트)",
   "a_time": "2·5·8·11월 18일 10:23",
-  "a_trigger": [],
+  "a_trigger": [
+   "trig_014qJ6JTPQqwQWAXAqksq4By"
+  ],
   "a_check": "",
   "a_issue": "",
   "b_off": ""
