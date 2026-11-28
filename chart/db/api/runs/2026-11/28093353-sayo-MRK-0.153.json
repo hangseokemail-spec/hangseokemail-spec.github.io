@@ -1,0 +1,25 @@
+{
+ "at": "2026-11-28T09:33:53+09:00",
+ "job": "sayo",
+ "target": "MRK",
+ "usd": 0.1526,
+ "tokens": {
+  "in": 22592,
+  "out": 10642,
+  "cache_write": 0,
+  "cache_read": 9849
+ },
+ "note": "하나 · auto",
+ "calls": [
+  {
+   "label": "MRK 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 22592,
+   "out": 10642,
+   "cache_write": 0,
+   "cache_read": 9849,
+   "usd": 0.1526
+  }
+ ]
+}

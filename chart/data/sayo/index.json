@@ -1,6 +1,39 @@
 {
  "list": [
   {
+   "t": "WFC",
+   "n": "Wells Fargo",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 위가 막혔어요. 77.67·75.18달러에서 조금만 나눠 사요",
+   "price": 82.28,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "MRK",
+   "n": "Merck & Co.",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 141달러는 아직 어중간해요. 134·131달러에서 나눠 사요",
+   "price": 141.32,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "DIS",
+   "n": "Walt Disney Company (The)",
+   "date": "2026-11-28",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "좋은 흐름이지만 피벗 위 과열 자리예요. 120.8·118.9달러로 내려오면 나눠 사요",
+   "price": 127.24,
+   "team": "하나",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "CRWD",
    "n": "CrowdStrike",
    "date": "2026-11-28",
@@ -276,17 +309,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "DIS",
-   "n": "Walt Disney Company (The)",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "추세는 좋지만 고점 바로 밑이에요. 120.8·118.1달러로 내려오면 나눠 사요",
-   "price": 125.6,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "VZ",
    "n": "Verizon",
    "date": "2026-11-27",
@@ -408,17 +430,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "WFC",
-   "n": "Wells Fargo",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "값은 싸지만 지금은 위가 막혔어요. 77.67·75.18달러에서 조금만 나눠 사요",
-   "price": 80.94,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "SAP",
    "n": "SAP  SE",
    "date": "2026-11-27",
@@ -536,17 +547,6 @@
    "confidence": 62,
    "headline": "회사는 괜찮지만 지금 값은 먹을 게 없어요. 약가 공개 뒤 151·148달러에서 조금만 나눠 사요",
    "price": 155.29,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "MRK",
-   "n": "Merck & Co.",
-   "date": "2026-11-26",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "좋은 회사지만 140달러는 어중간해요. 134·130달러에서 조금씩 나눠 사요",
-   "price": 140.29,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-24"
   }
  ],
- "updated": "2026-11-28 09:31 KST"
+ "updated": "2026-11-28 09:35 KST"
 }
