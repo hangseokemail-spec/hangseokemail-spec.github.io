@@ -38,8 +38,14 @@ def get(t, out_dir, full=False):
             r = d["chart"]["result"][0]; q = r["indicators"]["quote"][0]
             adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose")
             new = {}
-            for k, ts in enumerate(r.get("timestamp") or []):
+            tss = r.get("timestamp") or []
+            m = r.get("meta") or {}
+            for k, ts in enumerate(tss):
                 vals = [q["open"][k], q["high"][k], q["low"][k], q["close"][k], adj[k] if adj else q["close"][k], q["volume"][k] or 0]
+                # 반일장(2026-11-27 추수감사절 다음 날) 뒤 야후가 마지막 봉의 종가만 비워 줄 때가 있다 → 같은 날 meta 종가(regularMarketPrice)로 채운다
+                if k == len(tss) - 1 and vals[3] is None and None not in vals[:3] and m.get("regularMarketPrice") \
+                        and int(m.get("regularMarketTime") or 0) // 86400 == int(ts) // 86400:
+                    vals[3] = vals[4] = float(m["regularMarketPrice"])
                 if any(v is None for v in vals[:5]): continue
                 day = int(ts) // 86400 * 86400  # 같은 날의 장중·종가 시각 차이를 없앰
                 new[day] = f"{day}," + ",".join(str(v) for v in vals)

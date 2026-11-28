@@ -1,0 +1,4005 @@
+{
+"date": "2026-11-28",
+"basis_date": "2026-11-27",
+"market": {
+"state": "조정",
+"r12": 9.1,
+"r1": -5.7,
+"above200": false,
+"breadth200": 62.0,
+"vix": 23.8,
+"dist25": 8.0,
+"asof": "2026-11-27",
+"turn": {
+"asof": "2026-11-27",
+"phase": "조정",
+"spy_dd": -6.5,
+"qqq_dd": -14.3,
+"top_score": 63,
+"top_band": "위험",
+"top_items": {
+"분산일": 20,
+"주도주 약화": 8,
+"시장 폭": 0,
+"방어 순환": 20,
+"추세·심리": 15
+},
+"bottom_score": 12,
+"bottom_band": "바닥 미확인",
+"bottom_items": {
+"FTD": 4,
+"시장 폭 개선": 0,
+"심리 극단": 8,
+"주도주 출현": 0
+},
+"exposure_range_raw": [
+0,
+20
+],
+"exposure_raw": 10.0,
+"exposure_range": [
+20,
+36
+],
+"exposure": 28,
+"exposure_note": "지침 표 0~20% → 20년 시뮬레이션으로 고른 '최소 20% + 나머지 점수' 적용(낙폭은 크게 줄고 수익은 줄어듦)",
+"facts": {
+"분산일(25일, SPY·QQQ 중 많은 쪽)": 8,
+"주도주(RS 90+) 50일선 아래%": 29,
+"50일선 위 종목%": 65,
+"방어−공격 섹터 20일%": 9.2,
+"SPY 21일 EMA 위": false,
+"SPY 50일선 위": false,
+"VIX": 23.8,
+"반등 시도 일수": 4,
+"공포탐욕(현황판)": null
+},
+"ftd": {
+"ago": 11,
+"day_no": 4,
+"gain_pct": 2.31,
+"volx": 1.16,
+"failed": true
+},
+"leaders": [
+{
+"t": "PANW",
+"rs": 98.0,
+"below50": false
+},
+{
+"t": "CRWD",
+"rs": 98.0,
+"below50": true
+},
+{
+"t": "DELL",
+"rs": 97.0,
+"below50": true
+},
+{
+"t": "AMD",
+"rs": 97.0,
+"below50": true
+},
+{
+"t": "MU",
+"rs": 94.0,
+"below50": true
+},
+{
+"t": "GILD",
+"rs": 93.0,
+"below50": false
+},
+{
+"t": "AMGN",
+"rs": 92.0,
+"below50": false
+},
+{
+"t": "TXN",
+"rs": 91.0,
+"below50": true
+},
+{
+"t": "ABBV",
+"rs": 91.0,
+"below50": false
+},
+{
+"t": "LLY",
+"rs": 90.0,
+"below50": false
+},
+{
+"t": "V",
+"rs": 90.0,
+"below50": false
+}
+],
+"note": "꼭지·바닥을 예측하지 않고, 위험이 쌓이는지(꼭지)·바닥이 확인됐는지(바닥)를 규칙으로 셈한다. 신호는 늦게 나올 수 있다."
+}
+},
+"model": "2026-11-26+sepa",
+"rows": [
+{
+"t": "AAPL",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 43,
+"needs_d": true,
+"why": [
+"시장 조정 국면에서 판정이 갈림"
+]
+},
+"d": true,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 328.22,
+"sell": [
+359.6,
+376.06
+]
+}
+}
+},
+{
+"t": "NVDA",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 58
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 57
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 57,
+"levels": {
+"buy": [],
+"stop": 137.59,
+"sell": [
+170.04,
+190.92
+]
+}
+}
+},
+{
+"t": "MSFT",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 443.69,
+"sell": [
+508.38,
+551.61
+]
+}
+}
+},
+{
+"t": "GOOGL",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 263.28,
+"sell": [
+293.23,
+310.39
+]
+}
+}
+},
+{
+"t": "AMZN",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 241.48,
+"sell": [
+274.09,
+285.63
+]
+}
+}
+},
+{
+"t": "TSM",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 318.48,
+"sell": [
+365.81
+]
+}
+}
+},
+{
+"t": "SPCX",
+"phase": "판단 자료 부족",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 50
+},
+"B": {
+"verdict": "관망",
+"confidence": 50
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 52,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 52,
+"levels": {
+"buy": [],
+"stop": 120.39,
+"sell": [
+146.98,
+164.84
+]
+}
+}
+},
+{
+"t": "META",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 578.64,
+"sell": [
+675.87,
+706.32
+]
+}
+}
+},
+{
+"t": "TSLA",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 368.0,
+"sell": [
+495.88,
+535.25
+]
+}
+}
+},
+{
+"t": "AVGO",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"B": {
+"verdict": "관망",
+"confidence": 51
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 271.39,
+"sell": [
+325.36,
+345.52
+]
+}
+}
+},
+{
+"t": "LLY",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 1291.08,
+"sell": [
+1469.09,
+1551.28
+]
+}
+}
+},
+{
+"t": "BRK-B",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "2:1 (분할매수 2, 관망 1)",
+"verdict": "분할매수",
+"score": 0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 44,
+"levels": {
+"buy": [
+575.68,
+565.6
+],
+"stop": 556.64,
+"sell": [
+595.58,
+613.5
+]
+}
+}
+},
+{
+"t": "WMT",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 118.64,
+"sell": [
+134.42,
+140.02
+]
+}
+}
+},
+{
+"t": "SKHY",
+"phase": "판단 자료 부족",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 51
+},
+"B": {
+"verdict": "관망",
+"confidence": 50
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 41,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 41,
+"levels": {
+"buy": [],
+"stop": 108.29,
+"sell": [
+126.22,
+149.92
+]
+}
+}
+},
+{
+"t": "JPM",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 307.01,
+"sell": [
+330.26,
+343.75
+]
+}
+}
+},
+{
+"t": "MU",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 50
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 450.3,
+"sell": [
+640.85,
+727.61
+]
+}
+}
+},
+{
+"t": "AMD",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 50
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 51,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 51,
+"levels": {
+"buy": [],
+"stop": 347.8,
+"sell": [
+492.25
+]
+}
+}
+},
+{
+"t": "V",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 53
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매수 2, 관망 1)",
+"verdict": "분할매수",
+"score": 0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 44,
+"levels": {
+"buy": [
+419.77,
+400.74
+],
+"stop": 391.45,
+"sell": [
+440.02,
+458.59
+]
+}
+}
+},
+{
+"t": "JNJ",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 263.03,
+"sell": [
+279.17,
+287.83
+]
+}
+}
+},
+{
+"t": "XOM",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 147.2,
+"sell": [
+162.16,
+168.35
+]
+}
+}
+},
+{
+"t": "MA",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 53
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매수 2, 관망 1)",
+"verdict": "분할매수",
+"score": 0.667,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 43,
+"levels": {
+"buy": [
+651.33,
+613.39
+],
+"stop": 598.9,
+"sell": [
+679.82,
+708.8
+]
+}
+}
+},
+{
+"t": "ASML",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 1134.76,
+"sell": [
+1378.54,
+1542.52
+]
+}
+}
+},
+{
+"t": "ABBV",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 279.65,
+"sell": [
+301.0,
+315.23
+]
+}
+}
+},
+{
+"t": "COST",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 975.31,
+"sell": [
+1137.88,
+1174.46
+]
+}
+}
+},
+{
+"t": "KO",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (분할매수 2, 관망 1)",
+"verdict": "분할매수",
+"score": 0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 44,
+"levels": {
+"buy": [
+96.85,
+95.37
+],
+"stop": 93.56,
+"sell": [
+100.29,
+103.9
+]
+}
+}
+},
+{
+"t": "CVX",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 199.62,
+"sell": [
+216.4,
+233.83
+]
+}
+}
+},
+{
+"t": "PG",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 162.38,
+"sell": [
+174.1,
+180.22
+]
+}
+}
+},
+{
+"t": "PLTR",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 156.89,
+"sell": [
+175.05,
+189.22
+]
+}
+}
+},
+{
+"t": "CSCO",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 42,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 42,
+"levels": {
+"buy": [],
+"stop": 89.76,
+"sell": [
+103.02,
+107.02
+]
+}
+}
+},
+{
+"t": "HD",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 346.43,
+"sell": [
+383.86,
+402.16
+]
+}
+}
+},
+{
+"t": "ORCL",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 60
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 57,
+"levels": {
+"buy": [],
+"stop": 98.96,
+"sell": [
+110.41,
+121.53
+]
+}
+}
+},
+{
+"t": "MRK",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 131.78,
+"sell": [
+142.68,
+153.11
+]
+}
+}
+},
+{
+"t": "BAC",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 58
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 57,
+"levels": {
+"buy": [],
+"stop": 44.42,
+"sell": [
+49.77,
+53.38
+]
+}
+}
+},
+{
+"t": "GE",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 302.96,
+"sell": [
+336.57,
+373.43
+]
+}
+}
+},
+{
+"t": "INTC",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 46.52,
+"sell": [
+63.25
+]
+}
+}
+},
+{
+"t": "UNH",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 57,
+"levels": {
+"buy": [],
+"stop": 314.41,
+"sell": [
+367.31,
+381.34
+]
+}
+}
+},
+{
+"t": "PANW",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 58
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 58
+},
+"C": {
+"verdict": "분할매수",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매수",
+"score": 1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 57,
+"levels": {
+"buy": [
+339.03,
+310.21
+],
+"stop": 289.29,
+"sell": [
+394.56,
+432.33
+]
+}
+}
+},
+{
+"t": "NVS",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 145.04,
+"sell": [
+160.13,
+164.85
+]
+}
+}
+},
+{
+"t": "HSBC",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 60
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 58,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 58,
+"levels": {
+"buy": [],
+"stop": 79.9,
+"sell": [
+83.55,
+84.89
+]
+}
+}
+},
+{
+"t": "PM",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 174.22,
+"sell": [
+199.99,
+205.23
+]
+}
+}
+},
+{
+"t": "TM",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 193.54,
+"sell": [
+218.68,
+234.22
+]
+}
+}
+},
+{
+"t": "AMAT",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 280.37,
+"sell": [
+338.8,
+402.84
+]
+}
+}
+},
+{
+"t": "AZN",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 175.36,
+"sell": [
+190.53,
+195.81
+]
+}
+}
+},
+{
+"t": "MS",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 160.85,
+"sell": [
+181.09,
+185.54
+]
+}
+}
+},
+{
+"t": "TXN",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 265.31,
+"sell": [
+300.64,
+326.88
+]
+}
+}
+},
+{
+"t": "RTX",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 56
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 186.86,
+"sell": [
+202.33,
+211.35
+]
+}
+}
+},
+{
+"t": "SHEL",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 88.82,
+"sell": [
+96.6,
+98.11
+]
+}
+}
+},
+{
+"t": "LRCX",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 46,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 46,
+"levels": {
+"buy": [],
+"stop": 152.03,
+"sell": [
+196.04,
+222.49
+]
+}
+}
+},
+{
+"t": "RY",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 183.29,
+"sell": [
+189.33,
+197.07
+]
+}
+}
+},
+{
+"t": "TMO",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 661.6,
+"sell": [
+691.33,
+724.56
+]
+}
+}
+},
+{
+"t": "CAT",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 503.39,
+"sell": [
+612.71,
+657.04
+]
+}
+}
+},
+{
+"t": "SAP",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 205.54,
+"sell": [
+214.72,
+221.54
+]
+}
+}
+},
+{
+"t": "AMGN",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 431.66,
+"sell": [
+479.35,
+504.18
+]
+}
+}
+},
+{
+"t": "WFC",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 53,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 53,
+"levels": {
+"buy": [],
+"stop": 79.27,
+"sell": [
+83.47,
+88.66
+]
+}
+}
+},
+{
+"t": "NFLX",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "매도",
+"confidence": 60
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 매도 1)",
+"verdict": "분할매도",
+"score": -1.333,
+"confidence": 46,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 46,
+"levels": {
+"buy": [],
+"stop": 58.94,
+"sell": [
+61.09,
+64.78
+]
+}
+}
+},
+{
+"t": "GS",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 52,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 52,
+"levels": {
+"buy": [],
+"stop": 781.85,
+"sell": [
+854.4,
+896.64
+]
+}
+}
+},
+{
+"t": "LIN",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 52
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 499.53,
+"sell": [
+544.93,
+564.56
+]
+}
+}
+},
+{
+"t": "ANET",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 56
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 169.19,
+"sell": [
+179.82,
+208.57
+]
+}
+}
+},
+{
+"t": "IBM",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 236.88,
+"sell": [
+252.66,
+280.55
+]
+}
+}
+},
+{
+"t": "MUFG",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 19.38,
+"sell": [
+20.21,
+20.71
+]
+}
+}
+},
+{
+"t": "CRWD",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매수",
+"confidence": 57
+},
+"C": {
+"verdict": "분할매수",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매수",
+"score": 1.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매수",
+"confidence": 55,
+"levels": {
+"buy": [
+196.41,
+178.79
+],
+"stop": 171.33,
+"sell": [
+218.25,
+254.49
+]
+}
+}
+},
+{
+"t": "DELL",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 263.19,
+"sell": [
+359.21,
+364.73
+]
+}
+}
+},
+{
+"t": "GILD",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 164.4,
+"sell": [
+178.98,
+188.34
+]
+}
+}
+},
+{
+"t": "BABA",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "매도",
+"confidence": 60
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 60
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 매도 1)",
+"verdict": "분할매도",
+"score": -1.333,
+"confidence": 49,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 49,
+"levels": {
+"buy": [],
+"stop": 85.77,
+"sell": [
+91.4,
+96.89
+]
+}
+}
+},
+{
+"t": "AXP",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 52
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 298.62,
+"sell": [
+321.99,
+330.21
+]
+}
+}
+},
+{
+"t": "DIS",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 111.95,
+"sell": [
+133.73,
+139.98
+]
+}
+}
+},
+{
+"t": "GEV",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 43,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 43,
+"levels": {
+"buy": [],
+"stop": 587.29,
+"sell": [
+742.23,
+905.55
+]
+}
+}
+},
+{
+"t": "MCD",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 269.21,
+"sell": [
+283.42,
+295.61
+]
+}
+}
+},
+{
+"t": "PEP",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 56,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 56,
+"levels": {
+"buy": [],
+"stop": 135.68,
+"sell": [
+145.96,
+152.35
+]
+}
+}
+},
+{
+"t": "VZ",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 44.04,
+"sell": [
+49.05,
+49.99
+]
+}
+}
+},
+{
+"t": "APH",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 57,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 57,
+"levels": {
+"buy": [],
+"stop": 71.05,
+"sell": [
+76.29,
+80.18
+]
+}
+}
+},
+{
+"t": "KLAC",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 56,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 56,
+"levels": {
+"buy": [],
+"stop": 131.08,
+"sell": [
+142.95,
+162.89
+]
+}
+}
+},
+{
+"t": "C",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 60
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 60
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 59,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 59,
+"levels": {
+"buy": [],
+"stop": 110.85,
+"sell": [
+119.02,
+123.7
+]
+}
+}
+},
+{
+"t": "TD",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 57
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 46,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 46,
+"levels": {
+"buy": [],
+"stop": 111.89,
+"sell": [
+120.34,
+122.63
+]
+}
+}
+},
+{
+"t": "ARM",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 56
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 164.91,
+"sell": [
+202.03,
+231.72
+]
+}
+}
+},
+{
+"t": "TTE",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 85.29,
+"sell": [
+88.59,
+89.21
+]
+}
+}
+},
+{
+"t": "ADI",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 57
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 46,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 46,
+"levels": {
+"buy": [],
+"stop": 299.0,
+"sell": [
+377.22,
+383.32
+]
+}
+}
+},
+{
+"t": "BHP",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 71.96,
+"sell": [
+77.57,
+83.05
+]
+}
+}
+},
+{
+"t": "ABT",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 56
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 103.96,
+"sell": [
+108.76,
+111.12
+]
+}
+}
+},
+{
+"t": "QCOM",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 57
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 56,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 56,
+"levels": {
+"buy": [],
+"stop": 167.15,
+"sell": [
+184.87,
+204.35
+]
+}
+}
+},
+{
+"t": "WELL",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "분할매수",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 52
+},
+"C": {
+"verdict": "관망",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매수 1)",
+"verdict": "관망",
+"score": 0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 233.7,
+"sell": [
+252.57,
+263.27
+]
+}
+}
+},
+{
+"t": "BLK",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 1063.86,
+"sell": [
+1169.49,
+1236.92
+]
+}
+}
+},
+{
+"t": "TMUS",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 163.56,
+"sell": [
+177.23,
+185.08
+]
+}
+}
+},
+{
+"t": "NEE",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 79.68,
+"sell": [
+87.46,
+90.29
+]
+}
+}
+},
+{
+"t": "NVO",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 38.25,
+"sell": [
+41.97,
+43.19
+]
+}
+}
+},
+{
+"t": "SHOP",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 53
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 58
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 56,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 56,
+"levels": {
+"buy": [],
+"stop": 132.35,
+"sell": [
+143.52,
+153.65
+]
+}
+}
+},
+{
+"t": "UNP",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 276.69,
+"sell": [
+310.04,
+323.61
+]
+}
+}
+},
+{
+"t": "DE",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 613.62,
+"sell": [
+659.46,
+695.04
+]
+}
+}
+},
+{
+"t": "SAN",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 11.1,
+"sell": [
+12.69,
+13.19
+]
+}
+}
+},
+{
+"t": "WMB",
+"phase": "조정이 깊어짐",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 56
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 57
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 56,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 56,
+"levels": {
+"buy": [],
+"stop": 63.91,
+"sell": [
+69.43,
+71.91
+]
+}
+}
+},
+{
+"t": "SONY",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 25.57,
+"sell": [
+28.2,
+29.26
+]
+}
+}
+},
+{
+"t": "SCHW",
+"phase": "상승 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 56
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 91.85,
+"sell": [
+98.4,
+103.36
+]
+}
+}
+},
+{
+"t": "DHR",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "관망",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 208.98,
+"sell": [
+238.39,
+250.66
+]
+}
+}
+},
+{
+"t": "COP",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 52
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 54,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 54,
+"levels": {
+"buy": [],
+"stop": 126.45,
+"sell": [
+140.12,
+142.98
+]
+}
+}
+},
+{
+"t": "PFE",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 55
+},
+"B": {
+"verdict": "관망",
+"confidence": 56
+},
+"C": {
+"verdict": "관망",
+"confidence": 53
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "관망",
+"score": 0.0,
+"confidence": 55,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 55,
+"levels": {
+"buy": [],
+"stop": 26.6,
+"sell": [
+28.57,
+29.9
+]
+}
+}
+},
+{
+"t": "BUD",
+"phase": "상승 추세 중 조정",
+"votes": {
+"A": {
+"verdict": "관망",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 53
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 56
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 73.57,
+"sell": [
+80.01,
+83.74
+]
+}
+}
+},
+{
+"t": "TJX",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 55
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 55
+}
+},
+"agg": {
+"rule": "2:1 (분할매도 2, 관망 1)",
+"verdict": "분할매도",
+"score": -0.667,
+"confidence": 45,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 45,
+"levels": {
+"buy": [],
+"stop": 138.41,
+"sell": [
+148.87,
+153.22
+]
+}
+}
+},
+{
+"t": "CRM",
+"phase": "하락 추세",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 57
+},
+"B": {
+"verdict": "분할매도",
+"confidence": 58
+},
+"C": {
+"verdict": "분할매도",
+"confidence": 60
+}
+},
+"agg": {
+"rule": "만장일치",
+"verdict": "분할매도",
+"score": -1.0,
+"confidence": 58,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "분할매도",
+"confidence": 58,
+"levels": {
+"buy": [],
+"stop": 189.22,
+"sell": [
+202.14,
+208.02
+]
+}
+}
+},
+{
+"t": "T",
+"phase": "하락 추세 중 반등",
+"votes": {
+"A": {
+"verdict": "분할매도",
+"confidence": 54
+},
+"B": {
+"verdict": "관망",
+"confidence": 54
+},
+"C": {
+"verdict": "관망",
+"confidence": 54
+}
+},
+"agg": {
+"rule": "2:1 (관망 2, 분할매도 1)",
+"verdict": "관망",
+"score": -0.333,
+"confidence": 44,
+"needs_d": false,
+"why": []
+},
+"d": false,
+"final": {
+"verdict": "관망",
+"confidence": 44,
+"levels": {
+"buy": [],
+"stop": 22.87,
+"sell": [
+23.76,
+24.6
+]
+}
+}
+}
+]
+}
