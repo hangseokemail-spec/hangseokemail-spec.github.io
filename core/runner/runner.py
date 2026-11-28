@@ -105,11 +105,17 @@ def secrets():
                     v = v.strip().strip('"').strip("'")
                     if v:
                         _SECRETS[k.strip()] = v
-        except OSError:
-            pass
+        except OSError as e:
+            if os.path.exists(A.secrets):
+                print(f'비밀값 파일을 못 읽음({e.__class__.__name__}) — seoks-fixperm 확인', file=sys.stderr)
         for k, v in os.environ.items():  # 시험용: SEOKS_SECRET_<이름> 환경 변수
             if k.startswith('SEOKS_SECRET_') and v:
                 _SECRETS[k[len('SEOKS_SECRET_'):]] = v
+        # 깃허브 토큰: 구구탑이 GITHUB_TOKEN 한 줄로 관리(seoks-set-token). 둘 다 있으면 GITHUB_TOKEN이 이긴다
+        # (토큰을 바꿀 때 예전 GH_TOKEN 줄이 남아 어긋나지 않게). 작업표의 GH_TOKEN 이름은 그대로 통한다.
+        tok = _SECRETS.get('GITHUB_TOKEN') or _SECRETS.get('GH_TOKEN')
+        if tok:
+            _SECRETS['GITHUB_TOKEN'] = _SECRETS['GH_TOKEN'] = tok
     return _SECRETS
 
 

@@ -62,7 +62,7 @@ async def main(only, verbose=False):
             pg = await ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.goto(url, wait_until='networkidle', timeout=60000)
+            await pg.goto(url + 'stand/', wait_until='networkidle', timeout=60000)  # 11/28부터 맨 위는 새 홈, 옛 가판대는 /stand/
             await pg.wait_for_timeout(1800)
             tabs = await pg.evaluate("() => [...document.querySelectorAll('.tab')].map(b => b.dataset.tab)")
             for t in tabs:

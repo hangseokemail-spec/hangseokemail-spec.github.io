@@ -56,7 +56,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구) | gyeol 저장소(claude.ai 프로젝트 '결') |
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | dangol | 단골 책방 | /dangol/ | 언제든(열쇠로 여는 비공개 맞춤 서가, 2주마다 갱신) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
-| 놀이 | gugutop | 구구탑 | http://3.34.169.45/ | 언제든 | 선생님 게임 서버 — https 하위 주소 gugutop.seoks.app 으로 옮기는 중(11/28 선생님 결정) — 구구탑 쪽 https 확인 뒤 지휘 본부가 url 교체 |
+| 놀이 | gugutop | 구구탑 | https://gugutop.seoks.app/ | 언제든(가족 전용 · 입장 암호) | 구구탑 프로젝트(서버 설치·운영은 구구탑이 독립적으로 — 11/28 선생님 결정). 11/28 16:00 https 확인, 같은 날 옛 주소 http://3.34.169.45/ 에서 교체 |
 | 놀이 | omok | 오목 별빛 대모험 | /omok/ | 언제든(초등학생 오목 게임) | omok 저장소 |
 
 ## 4. 선생님이 정한 화면·글 원칙 (바꾸지 않는다)
@@ -81,6 +81,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - **가판대 단추 한 줄**: `<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->` + `<script src="https://hangseokemail-spec.github.io/home.js" defer></script>`. 아래쪽 단추와 겹치면 `data-lift="60"`. 넣지 않는 곳: 구구탑·오목(아이들 전체 화면 게임이라 떠 있는 단추를 잘못 누를 수 있음 — 넣는다면 게임 설정 메뉴 안), stock·chart(머리에 '‹ 가판대' 링크가 있음). Seok's Bridge(`desk/`)는 머리 링크와 떠 있는 단추를 둘 다 둔다(선생님 요청 11/26). bios는 발행 때 news-data `seokscope/site/index.html`로 덮어쓰므로 그 원본에도 들어 있다. 결·모둠결은 gyeol 저장소 `index.html`·`modum/index.html`(모둠결은 조 편성 화면 아래 저장 막대 때문에 `data-lift="80"`), 두 README에 "지우지 말 것". 화면 전체를 덮는 발표 화면이 있으면 `data-hide-over="선택자"`로 그동안 숨긴다(바이오인포 매뉴얼 `data-hide-over="#classmode"` — 수업 모드, README에 "지우지 말 것"; AI 사용설명서 `data-hide-over="#focus"` — 한 단계씩 보기, ai-manual 저장소가 처음부터 넣어 두었고 그 README·CLAUDE.md·AGENTS.md에 "지우지 말 것"). 단골 책방 `dangol/index.html`에도 한 줄(`dangol/README.md`에 "지우지 말 것"). 액티브 ETF 트래커는 2026-11-28 가판대에서 뺐다(선생님 결정 — 폐간 예정). etf-tracker `docs/index.html` 끝의 단추 한 줄은 폐간 작업 때 함께 정리한다. 잠긴 앱은 데이터를 읽지 않고 카드·표지에 내용(종목·운용사 이름)을 쓰지 않는다. 잠긴 앱을 등록할 때는 `projects.json`에 `"noAI": true`도 넣는다(ai.js가 읽지 않게).
 - **요약**: 예약 「가판대 요약 쓰기 (매일 07:53·19:53·22:53)」(trig_01XA8qd26LEev9cTaikgUWeL)가 `tools/latest.py`에서 요약 없는 새 호만 읽고 써 넣는다(summaries.json만 고침). `stack` 프로그램은 카드에 보이는 호마다 한 줄씩 나오니 지난 호의 빠진 요약도 채운다. 개정판으로 날짜가 바뀌면 호 키가 바뀌어 새 요약이 필요하다(질문 1번 2026-11-19→11-20). SEOKONOMY는 주간지 채팅이, Seok's Bridge는 발행 때 `core/bridge/publish.py`가 직접 넣는다(이미 있으면 서로 건너뜀).
 - **해마다 12월**: `projects.json`의 `usMarketClosed`에 다음 해 미국 휴장일을 더한다(news-data `config/us_market_holidays.json`과 같게). 지금 2026·2027년까지.
+- **앱이 쓰는 서버(2026-11-28 선생님 결정)**: 게임·앱 서버의 설치·운영은 각 앱 프로젝트가 독립적으로 한다. 지휘 본부는 받은 이름·한 줄 소개·주소·표지로 홈페이지 배치(섹션·카드·홈 링크)만 맡는다. 앱 연락은 seoks-ledger `mail/<앱>/in/`.
 - **구구탑에 새 층이 열리면**: 구구탑의 `cover.reached`·`cover.floors`·`source.summary`.
 - 예전 주소 `/?tab=…`은 `/seoks/`로 넘긴다(index.html 맨 앞 스크립트) — 지우지 않는다.
 

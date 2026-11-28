@@ -28,6 +28,6 @@
 - 예약은 만들거나 끄지 않는다(지휘 본부 몫).
 - 실행: A 실행기
 
-## O-hq-8 구구탑 https 주소 교체·서버 운영 경계 기록·서버 토큰 한 줄 (11/28 16:17)  [상태: 진행(11/28 16:20 — A 실행기)]
+## O-hq-8 구구탑 https 주소 교체·서버 운영 경계 기록·서버 토큰 한 줄 (11/28 16:17)  [상태: 완료(11/28 16:45 — A 실행기, 회신 replies/2026-11-28-1640-hq-O-hq-8.md)]
 - ① 구구탑 https 완료(구구탑 16:00 확인) → `home/app.js` SECTIONS 구구탑 href·`projects.json` 구구탑 url을 `https://gugutop.seoks.app/`로, CLAUDE.md 3절·README '읽는 곳' 표 정리, 점검·배포 확인. ② 선생님 결정(16:14): 게임·앱이 쓰는 서버의 설치·운영은 각 앱 프로젝트가 독립적으로, 지휘 본부는 이름·한 줄 소개·주소·표지로 홈페이지 배치만 → hq.md 한 창구 원칙·seoks-ledger `mail/README.md`에 한 줄. 본부 실행기 `core/runner`는 본부 자체 일(구구탑 서버에 설치 — 선생님 16:15). ③ `mail/gugutop/out/`에 답장. ④ 서버 토큰: 구구탑이 `/etc/seoks/secrets.env`에 `GITHUB_TOKEN=`(root 600)·`sudo seoks-set-token` → runner·bootstrap·seoks-secret·git-cred가 `GITHUB_TOKEN`도 읽고, 파일 소유자가 root여도 돌게, 값이 화면·로그에 안 남게. 설치 글·한 줄 판. ⑤ 회신.
 - 실행: A 실행기

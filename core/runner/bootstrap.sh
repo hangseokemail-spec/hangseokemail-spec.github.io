@@ -2,12 +2,11 @@
 # Seoks 서버 실행기 설치 — 구구탑 서버(3.34.169.45)에서 구구탑 프로젝트가 한 번 돌린다. 여러 번 돌려도 같다(멱등).
 # 구구탑 게임의 서비스·포트·nginx·인증서·방화벽은 건드리지 않는다. 들어오는 포트를 열지 않는다(밖으로만 나감).
 #
-#   쓰는 법(서버 터미널):
-#     read -r -s -p "GH_TOKEN: " GH_TOKEN; echo; export GH_TOKEN
-#     curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
-#       https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/contents/core/runner/bootstrap.sh -o /tmp/seoks-bootstrap.sh
-#     sudo -E bash /tmp/seoks-bootstrap.sh
-#   (GH_TOKEN을 환경 변수로 주면 /etc/seoks/secrets.env 에 넣는다. 화면·기록에는 찍지 않는다.)
+#   깃허브 토큰: 구구탑 프로젝트가 /etc/seoks/secrets.env 에 GITHUB_TOKEN= 한 줄로 넣고 `sudo seoks-set-token`으로 바꾼다(2026-11-28).
+#     실행기는 GITHUB_TOKEN을 먼저, 없으면 예전 이름 GH_TOKEN을 읽는다. 그 줄은 이 스크립트가 지우거나 바꾸지 않는다.
+#   쓰는 법(서버 터미널 한 줄 — 토큰은 root 셸이 파일에서 읽어 쓰고 화면·명령 기록·auth.log·ps에 안 남는다. sudo -E 쓰지 않음):
+#     sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 | tr -d "\042\047"); curl -fsSL -H @<(printf "Authorization: Bearer %s\n" "$T") -H "Accept: application/vnd.github.raw" https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/contents/core/runner/bootstrap.sh -o /tmp/seoks-bootstrap.sh && bash /tmp/seoks-bootstrap.sh'
+#   (토큰 줄이 아직 없을 때만: root 셸 안에서 환경 변수 GITHUB_TOKEN(또는 GH_TOKEN)을 주면 GITHUB_TOKEN 줄로 넣는다.)
 #   다시 돌릴 때: sudo bash /srv/seoks/hub/core/runner/bootstrap.sh   (줄이 늘었거나 패키지 판이 바뀌었을 때)
 #   선택: --no-swap(메모리가 작아도 스왑 파일을 만들지 않음)  --no-start(타이머를 켜지 않음)
 set -euo pipefail
@@ -21,7 +20,7 @@ SWAP=1; START=1
 for a in "$@"; do case "$a" in --no-swap) SWAP=0;; --no-start) START=0;; esac; done
 
 say() { printf '\n[seoks] %s\n' "$*"; }
-[ "$(id -u)" = 0 ] || { echo "sudo로 돌려 주세요: sudo -E bash $0"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "sudo로 돌려 주세요: sudo bash $0"; exit 1; }
 command -v apt-get >/dev/null || { echo "apt-get이 없는 서버 — 지휘 본부에 알려 주세요(패키지 설치 줄을 바꿔야 함)"; exit 1; }
 
 say "1/9 기본 패키지(이미 있으면 그대로)"
@@ -40,13 +39,23 @@ say "2/9 사용자 seoks와 폴더 $ROOT"
 id seoks >/dev/null 2>&1 || useradd --system --home-dir $ROOT/home --shell /usr/sbin/nologin seoks
 mkdir -p $ROOT/{hub,repos,state,cache,logs,tmp,home,bin}
 chown -R seoks:seoks $ROOT
-install -d -m 750 -o root -g seoks $ETC
+[ -d $ETC ] || install -d -m 750 -o root -g seoks $ETC
 
-say "3/9 비밀값 파일 $SEC (값은 화면에 안 보임)"
+say "3/9 비밀값 파일 $SEC (값은 화면에 안 보임 — 주인 root, 그룹 seoks, 640)"
+# 구구탑의 seoks-set-token이 파일을 root 600으로 다시 써도 실행기(seoks)가 읽게: 돌 때마다 이 도우미가 그룹 읽기만 되돌린다(줄 내용은 안 건드림)
+cat > /usr/local/sbin/seoks-fixperm <<'FIX'
+#!/bin/sh
+F=/etc/seoks/secrets.env
+[ -d /etc/seoks ] && chgrp seoks /etc/seoks 2>/dev/null && chmod 750 /etc/seoks 2>/dev/null
+[ -f "$F" ] || exit 0
+chown root:seoks "$F" 2>/dev/null; chmod 640 "$F" 2>/dev/null
+exit 0
+FIX
+chmod 755 /usr/local/sbin/seoks-fixperm
 if [ ! -f "$SEC" ]; then
   umask 077; : > "$SEC"
 fi
-chown seoks:seoks "$SEC"; chmod 600 "$SEC"
+/usr/local/sbin/seoks-fixperm
 setval() {  # 이름, 값(표준 입력으로 받아 ps에 안 보이게)
   python3 - "$SEC" "$1" <<'PY'
 import os, sys
@@ -67,16 +76,23 @@ with open(tmp, 'w') as f:
 os.chmod(tmp, 0o600)
 os.replace(tmp, p)
 PY
-  chown seoks:seoks "$SEC"; chmod 600 "$SEC"
+  /usr/local/sbin/seoks-fixperm
 }
-if [ -n "${GH_TOKEN:-}" ]; then printf '%s' "$GH_TOKEN" | setval GH_TOKEN; echo "GH_TOKEN 넣음"; fi
-getval() { grep -E "^$1=" "$SEC" 2>/dev/null | head -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+getval() { grep -E "^$1=" "$SEC" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\042\047'; }
+tokval() { t=$(getval GITHUB_TOKEN); [ -n "$t" ] || t=$(getval GH_TOKEN); printf '%s' "$t"; }
+TOKIN=${GITHUB_TOKEN:-${GH_TOKEN:-}}
+if [ -n "$TOKIN" ]; then
+  if [ -z "$(tokval)" ]; then printf '%s' "$TOKIN" | setval GITHUB_TOKEN; echo "GITHUB_TOKEN 넣음"
+  else echo "토큰 줄이 이미 있음 — 그대로 둠(바꿀 때는 sudo seoks-set-token)"; fi
+fi
+unset TOKIN GH_TOKEN GITHUB_TOKEN
 
 say "4/9 깃 인증 도우미(토큰은 비밀값 파일에서만 읽음 — 저장소 설정에 안 씀)"
 cat > $ROOT/bin/git-cred <<EOF
 #!/bin/sh
 [ "\$1" = get ] || exit 0
-t=\$(grep -E '^GH_TOKEN=' $SEC 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')
+t=\$(grep -E '^GITHUB_TOKEN=' $SEC 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\042\047')
+[ -n "\$t" ] || t=\$(grep -E '^GH_TOKEN=' $SEC 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\042\047')
 [ -n "\$t" ] && { echo username=x-access-token; echo "password=\$t"; }
 exit 0
 EOF
@@ -87,8 +103,8 @@ sudo -u seoks HOME=$ROOT/home git config --global user.email hangseokemail-spec@
 sudo -u seoks HOME=$ROOT/home git config --global pull.rebase true
 sudo -u seoks HOME=$ROOT/home git config --global init.defaultBranch main
 
-if [ -z "$(getval GH_TOKEN)" ]; then
-  echo "GH_TOKEN이 아직 없어요 → sudo seoks-secret GH_TOKEN 으로 넣은 뒤 이 스크립트를 다시 돌려 주세요."
+if [ -z "$(tokval)" ]; then
+  echo "깃허브 토큰이 아직 없어요 → sudo seoks-set-token(구구탑) 또는 sudo seoks-secret GITHUB_TOKEN 으로 넣은 뒤 이 스크립트를 다시 돌려 주세요."
 fi
 
 say "5/9 허브 저장소(작업표·실행기 코드) $ROOT/hub"
@@ -141,14 +157,15 @@ for l in L:
     if l.split("=",1)[0].strip()==n: o.append(n+"="+v); d=True
     else: o.append(l)
 if not d: o.append(n+"="+v)
-open(p+".tmp","w").write("\n".join(o)+"\n"); os.chmod(p+".tmp",0o600); os.replace(p+".tmp",p)' "$SEC" "$1"; chown seoks:seoks "$SEC"; chmod 600 "$SEC"; }
+open(p+".tmp","w").write("\n".join(o)+"\n"); os.chmod(p+".tmp",0o600); os.replace(p+".tmp",p)' "$SEC" "$1"; /usr/local/sbin/seoks-fixperm; }
 case "${1:-}" in
   ""|-h|--help) echo "sudo seoks-secret 이름 (값은 화면에 안 보이게 물어봄) | --list | --from-ledger"; exit 0;;
   --list)
     for n in $(grep -oE '^[A-Z_0-9]+=' /srv/seoks/hub/core/runner/secrets.example | tr -d '='); do
       v=$(grep -E "^$n=" "$SEC" | head -1 | cut -d= -f2-); [ -n "$v" ] && echo "  있음  $n" || echo "  비어 있음  $n"; done; exit 0;;
   --from-ledger)
-    T=$(grep -E '^GH_TOKEN=' "$SEC" | head -1 | cut -d= -f2-); [ -n "$T" ] || { echo "GH_TOKEN 먼저"; exit 1; }
+    T=$(grep -E '^GITHUB_TOKEN=' "$SEC" | head -1 | cut -d= -f2- | tr -d '\042\047'); [ -n "$T" ] || T=$(grep -E '^GH_TOKEN=' "$SEC" | head -1 | cut -d= -f2- | tr -d '\042\047')
+    [ -n "$T" ] || { echo "깃허브 토큰(GITHUB_TOKEN) 먼저"; exit 1; }
     D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
     git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" clone -q --depth 1 --filter=blob:none --sparse https://github.com/hangseokemail-spec/seoks-ledger "$D/l"
     git -C "$D/l" sparse-checkout set secrets >/dev/null 2>&1
@@ -163,6 +180,7 @@ chmod 700 /usr/local/sbin/seoks-secret
 cat > /usr/local/bin/seoks-runner <<EOF
 #!/bin/sh
 # 상태 보기·손으로 돌리기: seoks-runner --dry | seoks-runner --run <작업> | seoks-runner list | seoks-runner queue <작업>
+sudo /usr/local/sbin/seoks-fixperm
 exec sudo -u seoks env HOME=$ROOT/home SEOKS_ROOT=$ROOT SEOKS_SECRETS=$SEC $ROOT/venv/bin/python $ROOT/hub/core/runner/runner.py "\$@"
 EOF
 chmod 755 /usr/local/bin/seoks-runner
@@ -223,6 +241,8 @@ Slice=seoks.slice
 Nice=15
 IOSchedulingClass=idle
 Environment=HOME=$ROOT/home SEOKS_ROOT=$ROOT SEOKS_SECRETS=$SEC
+# + = root로: 비밀값 파일 그룹 읽기를 되돌린 뒤(구구탑 seoks-set-token이 root 600으로 바꿔도) seoks로 돈다
+ExecStartPre=+/usr/local/sbin/seoks-fixperm
 ExecStart=$ROOT/bin/seoks-tick %i
 TimeoutStartSec=infinity
 EOF
@@ -238,7 +258,7 @@ EOF
 LANES=$(python3 -c "import json;print(' '.join(json.load(open('$R/jobs.json'))['lanes']))")
 echo "$LANES" > $ROOT/state/lanes.txt; chown seoks:seoks $ROOT/state/lanes.txt
 systemctl daemon-reload
-if [ "$START" = 1 ] && [ -n "$(getval GH_TOKEN)" ]; then
+if [ "$START" = 1 ] && [ -n "$(tokval)" ]; then
   for L in $LANES; do systemctl enable --now -q "seoks-runner@$L.timer"; done
   # 작업표에서 빠진 줄의 타이머는 끈다
   for U in $(systemctl list-units --all --plain --no-legend 'seoks-runner@*.timer' | awk '{print $1}'); do
@@ -246,7 +266,7 @@ if [ "$START" = 1 ] && [ -n "$(getval GH_TOKEN)" ]; then
   done
   echo "켠 줄: $LANES"
 else
-  echo "타이머는 아직 안 켬(GH_TOKEN 없음 또는 --no-start)"
+  echo "타이머는 아직 안 켬(깃허브 토큰 없음 또는 --no-start)"
 fi
 
 say "끝 — 메모리 ${MEM_MB}MB·CPU ${NCPU}개 → 실행기 몫 메모리 최대 ${MAXM}MB·CPU ${QUOTA}%"

@@ -14,3 +14,4 @@
 {"kind": "run", "date": "2026-11-28", "at": "14:50:37", "app": "hq", "task": "O-hq-6", "start": "14:49", "end": "14:50", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-28", "at": "15:03:33", "app": "hq", "task": "O-hq-5·O-hq-7-서버실행기", "start": "14:41", "end": "15:03", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행, 일꾼 없음(주 세션 토큰은 재는 길 없음)"}
 {"kind": "run", "date": "2026-11-28", "at": "15:19:53", "app": "hq", "task": "주문서실행기-정기", "start": "15:18", "end": "15:19", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-28", "at": "16:25:20", "app": "hq", "task": "O-hq-8-구구탑주소·서버토큰", "start": "16:18", "end": "16:45", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행, 일꾼 없음(주 세션 토큰은 재는 길 없음), 16:17 정기 실행은 새 주문·편지 없음"}

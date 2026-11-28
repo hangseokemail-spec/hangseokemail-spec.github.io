@@ -29,7 +29,7 @@
       ] },
     { id: 'play', name: '놀이', desc: '게임과, 재미로 만든 것들.', img: IMG + 'play.webp',
       items: [
-        { pid: 'gugutop', t: '구구탑', s: '가족 전용 · 입장 암호', kind: 'text', href: 'http://3.34.169.45/', line: '가족이 함께 오르는 99층 탑' },
+        { pid: 'gugutop', t: '구구탑', s: '가족 전용 · 입장 암호', kind: 'text', href: 'https://gugutop.seoks.app/', line: '가족이 함께 오르는 99층 탑' },
         { pid: 'omok', t: '오목', s: '별빛 대모험', kind: 'text', href: '/omok/', line: '별빛 아래 100단계 오목' },
         { pid: 'gyeol', t: '결', s: '나의 결, 우리의 결', kind: 'text', href: '/gyeol/', line: '성격 5요인으로 읽는 나와 우리' },
         { pid: 'modum', t: '모둠결', s: '결의 학교판', kind: 'text', href: '/gyeol/modum/#/', line: '학생들의 결을 보고 조를 짠다' }

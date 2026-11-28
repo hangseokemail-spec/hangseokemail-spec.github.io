@@ -76,13 +76,18 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 | **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + 화~토 06:37·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
 | runner-log(signal) | 매일 23:57 + 처음 설 때 | 실행 기록·상태를 허브로 | - | - | core/ops/runner_log.jsonl·runner_status.json | - | 0초 |
 
-## 4. 서버에 설치(구구탑 프로젝트가 한 번)
-회신 `core/orders/replies/` 의 O-hq-7 장에 구구탑 프로젝트에 그대로 전할 글이 있다. 요점:
-1. 선생님이 깃허브 fine-grained 토큰을 하나 만든다(`secrets.example` 맨 위 — 저장소 16개, Contents 읽기·쓰기).
-2. 서버 터미널: `read -r -s -p "GH_TOKEN: " GH_TOKEN; echo; export GH_TOKEN` → API로 `bootstrap.sh`를 받아 `sudo -E bash`. (공개 주소 raw·Pages가 404라 토큰 API로 받는다. seoks.app이 서면 `https://seoks.app/core/runner/bootstrap.sh`로도 받을 수 있음)
-3. `sudo seoks-secret --from-ledger`(Cloudflare 둘 자동) → `sudo seoks-secret 이름`으로 나머지 → `sudo seoks-secret --list`.
-4. 확인: `seoks-runner --dry`, `systemctl list-timers 'seoks-runner@*'`, `journalctl -u 'seoks-runner@main' -n 30`. 1~2분 뒤 허브에 `core/ops/runner_status.json` 커밋이 생기면 섰다는 뜻.
-- 이 스크립트는 구구탑 서비스·포트·nginx·인증서·방화벽을 건드리지 않는다. 깔리는 것: apt 패키지(git·python3-venv·build-essential·curl·logrotate, 없을 때만), 사용자 `seoks`, `/srv/seoks`(노드·venv 따로), `/etc/seoks/secrets.env`, systemd `seoks.slice`·`seoks-runner@.service/.timer`, `/etc/logrotate.d/seoks`, 메모리 2.6GB 미만·스왑 없음이면 `/swapfile-seoks` 2GB(`--no-swap`으로 끔).
+## 4. 서버에 설치(구구탑 서버, 본부 실행기 — 2026-11-28 16:15 선생님 결정)
+구구탑 서버의 설치·운영은 구구탑 프로젝트 몫이고, 이 실행기는 본부 자체 일로 같은 서버에 함께 선다. 토큰 한 줄만 둘이 함께 쓴다.
+1. **깃허브 토큰**: 구구탑 프로젝트가 `/etc/seoks/secrets.env`에 `GITHUB_TOKEN=` 한 줄로 넣고 `sudo seoks-set-token`으로 바꾼다(`secrets.example` 맨 위 — 저장소 16개, Contents 읽기·쓰기). 실행기·`git-cred`·`seoks-secret`·`bootstrap.sh`는 `GITHUB_TOKEN`을 먼저, 없으면 예전 이름 `GH_TOKEN`을 읽는다 — **둘 다 있으면 `GITHUB_TOKEN`이 이긴다**(토큰을 바꿀 때 남은 옛 줄과 어긋나지 않게). 작업표의 `env_map`(`GITHUB_TOKEN←GH_TOKEN` 등)은 그대로 통한다. 실행기는 그 줄을 지우거나 바꾸지 않는다.
+2. **파일 권한**: 파일은 주인 root·그룹 seoks·640. 구구탑의 `seoks-set-token`이 root 600으로 다시 써도, 타이머가 돌 때마다 `ExecStartPre=+/usr/local/sbin/seoks-fixperm`(root)이 그룹 읽기만 되돌리고 실행기는 seoks로 돈다(`seoks-runner` 명령도 먼저 부른다). 줄 내용은 건드리지 않는다.
+3. **설치 한 줄**(선생님이 Lightsail 브라우저 터미널에 붙여 넣음 — 토큰은 root 셸이 파일에서 읽어 쓰므로 화면·명령 기록·auth.log·ps에 안 남는다. `sudo -E`·`--preserve-env` 쓰지 않음):
+```
+sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 | tr -d "\042\047"); curl -fsSL -H @<(printf "Authorization: Bearer %s\n" "$T") -H "Accept: application/vnd.github.raw" https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/contents/core/runner/bootstrap.sh -o /tmp/seoks-bootstrap.sh && bash /tmp/seoks-bootstrap.sh'
+```
+   (공개 주소 raw·Pages가 404라 토큰 API로 받는다. 다시 돌릴 때는 `sudo bash /srv/seoks/hub/core/runner/bootstrap.sh`.)
+4. `sudo seoks-secret --from-ledger`(Cloudflare 둘 자동) → `sudo seoks-secret 이름`으로 나머지 → `sudo seoks-secret --list`.
+5. 확인: `seoks-runner --dry`, `systemctl list-timers 'seoks-runner@*'`, `journalctl -u 'seoks-runner@main' -n 30`. 1~2분 뒤 허브에 `core/ops/runner_status.json` 커밋이 생기면 섰다는 뜻.
+- 이 스크립트는 구구탑 서비스·포트·nginx·인증서·방화벽을 건드리지 않는다. 깔리는 것: apt 패키지(git·python3-venv·build-essential·curl·logrotate, 없을 때만), 사용자 `seoks`, `/srv/seoks`(노드·venv 따로), `/etc/seoks/secrets.env`(이미 있으면 줄은 그대로), `/usr/local/sbin/seoks-fixperm`, systemd `seoks.slice`·`seoks-runner@.service/.timer`, `/etc/logrotate.d/seoks`, 메모리 2.6GB 미만·스왑 없음이면 `/swapfile-seoks` 2GB(`--no-swap`으로 끔).
 - 디스크: 줄마다 저장소를 받으므로 약 2~3GB(news-data 한 벌 약 0.5GB가 paper·codex·quick 세 줄). 서버가 모자라면 회신의 '줄일 것'.
 
 ## 5. 운영
@@ -98,4 +103,4 @@ systemd 타이머 seoks-runner@<줄>.timer (1분마다, 줄마다 하나)
 - 이슈로 켜는 작업(stock-add-ticker·top100-admin)과 화면 단추(chart-api 요청)는 서버가 받을 길이 없다 → 화면이 요청 파일을 저장소에 쓰는 길로 바꾸는 것은 그 앱 주문감.
 - 텔레그램 QR 로그인은 꺼 둠(서버 로그는 선생님이 못 봄).
 - 장중 고리 끝의 `gh workflow run`은 서버에서 실패하지만 `after`로 이어서 문제없다.
-- 공개 주소(Pages·raw)가 404인 동안 다른 앱 자료를 읽는 코드는 `core/tools/ghfetch.py`(토큰 API)를 써야 한다 — 서버는 GH_TOKEN을 GITHUB_TOKEN으로 넣어 준다(bridge-model·core-fresh).
+- 공개 주소(Pages·raw)가 404인 동안 다른 앱 자료를 읽는 코드는 `core/tools/ghfetch.py`(토큰 API)를 써야 한다 — 서버는 깃허브 토큰을 GITHUB_TOKEN으로 넣어 준다(bridge-model·core-fresh).
