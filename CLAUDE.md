@@ -1,12 +1,14 @@
 # 석스 가판대 — 이 저장소에서 가판대를 고치는 Claude에게
 
+> **2026-11-28 15:30 새 집(선생님 결정)**: 맨 위 주소(seoks.app)는 이제 가판대가 아니라 **새 홈 'Seoks'**다(편집지형, 섹션 금융·잡지·생명·놀이·산책). 파일: `index.html`(껍데기) · `home/app.js`(섹션·카드 목록 SECTIONS — 앱을 더하거나 옮길 때 여기 한 줄) · `home/app.css` · `home/img/`(힉스필드 사진) · 섹션 전용 주소 `market/` `magazine/` `bio/` `play/` `stroll/`(같은 껍데기에 `data-scope`). 카드 글은 projects.json에 적힌 각 앱의 목록 JSON과 summaries.json을 열 때마다 읽는다. 옛 가판대 화면은 `stand/index.html`(보관용, `<base href="/">`)로 옮겼고 hub.js·projects.json·summaries.json·요약 예약은 그대로 둔다(새 홈도 summaries.json을 읽음). 홈에는 '내 장부'를 두지 않는다 — 잠금은 각 앱 안의 특정 탭에서. 기획: 프로젝트 문서 `claude/홈페이지-개편-기획-1판-2026-11-28.md`.
+
 https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 한 화면에 모아 보는 페이지다.
 처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
 
 **관리 주체(2026-11-26 선생님 결정)**: 가판대는 이제 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App(통합 전략팀)」)가 직접 관리한다. 옛 프로젝트 「석스 가판대」에서는 더 작업하지 않는다. 예약 「가판대 요약 쓰기」는 그대로 돌고 지휘 본부 소관이다.
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
-- 가판대 파일: `index.html` `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
+- 가판대 파일: `index.html`(새 홈 껍데기) `home/` `market/` `magazine/` `bio/` `play/` `stroll/` `stand/`(옛 가판대) `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
 - 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
 - `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md·Bridge 협의체와 모델 엔진)·`desk/`(Seok's Bridge)와 `.github/workflows/core-*.yml`·`bridge-model.yml`도 같은 지휘 본부 소유다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
