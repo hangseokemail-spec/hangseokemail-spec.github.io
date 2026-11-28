@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""서버 실행기 작업이 쓰는 작은 판정들 — 깃허브 워크플로의 `if:`·`github.event.schedule` 식을 옮긴 것.
+작업 폴더(그 저장소 안)에서 부른다. 끝 상태 0 = '예'(건너뜀 판정이면 건너뛴다).
+
+  checks.py chart-asof                 Picker top10.json이 마지막 미국 거래일 종가까지 있나(있으면 0)
+  checks.py chart-api-gate <job>       API 키·설정이 켜져 있고 오늘 아직 안 했나 — 건너뛸 때 0 (sayo-auto | weekly)
+  checks.py freeze-done                예비 시각이면서 오늘 07:00 뒤 실패 없이 얼렸으면 0(본 시각 07:20·토 08:40·일 12:20은 늘 1)
+  checks.py keys-what                  풍향계 신호 파일에서 할 일과 인자를 찍는다(RUNNER_CHANGED 기준)
+  checks.py only-made <파일…>          파일 변화가 "made" 시각 줄뿐이면 되돌림
+  checks.py fresh-changed              신선도 상태가 그대로면 status.json·punctuality.jsonl을 되돌림
+  checks.py fresh-retry                신선도가 다시 돌리라는 워크플로를 서버 작업으로 줄 세움
+"""
+import datetime as dt, json, os, subprocess, sys
+from zoneinfo import ZoneInfo
+
+HUB = os.environ.get('RUNNER_HUB', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+
+def j(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return d
+
+
+def chart_asof():
+    closed = j('core/calendar.json', {}).get('us', {}).get('closed', [])
+    now = dt.datetime.now(ZoneInfo('America/New_York'))
+    d = now.date() if now.hour >= 16 else now.date() - dt.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d -= dt.timedelta(days=1)
+    asof = (j('chart/data/top10.json', {}) or {}).get('asof', '')
+    print(f'top10 asof {asof} / 있어야 할 날 {d}')
+    return 0 if asof >= d.isoformat() else 1
+
+
+def chart_api_gate(job):
+    if not os.environ.get('ANTHROPIC_API_KEY'):
+        print('API 키 없음 — 예약(Claude)이 맡음')
+        return 0
+    c = j('chart/db/api/config.json', {}) or {}
+    if not c.get({'weekly': 'auto_weekly', 'sayo-auto': 'auto_sayo'}[job], True):
+        print('설정에서 꺼짐')
+        return 0
+    if job == 'weekly':
+        s = j('chart/db/api/weekly.json', {}) or {}
+        today = dt.datetime.now(ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d')
+        if s.get('status') in ('done', 'running', 'started') and str(s.get('at', '')).startswith(today):
+            print('오늘 이미 함·하는 중')
+            return 0
+    return 1
+
+
+def freeze_done():
+    slot, dow = os.environ.get('RUNNER_SLOT', ''), os.environ.get('RUNNER_DOW', '')
+    main_slot = slot == '07:20' or (slot == '08:40' and dow == '6') or (slot == '12:20' and dow == '7')
+    if main_slot or os.environ.get('RUNNER_WHY') != 'cron':
+        return 1
+    D = dt.datetime.now(ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d')
+    m = j('snap/_manifest.json', {}) or {}
+    ok = m.get('frozen_at_kst', '').startswith(D) and m.get('frozen_at_kst', '') >= f'{D} 07:00' and not m.get('failed')
+    print(f'오늘({D}) 이미 얼림 — 예비 실행 건너뜀' if ok else '아직 — 얼림')
+    return 0 if ok else 1
+
+
+def keys_what():
+    ch = os.environ.get('RUNNER_CHANGED', '')
+    trig = None
+    for name in ('auto', 'collect', 'notify', 'check', 'factors'):
+        if f'.github/triggers/{name}' in ch:
+            trig = name
+            break
+    if trig is None and 'data/manual.json' in ch:
+        print('recalc')
+        return 0
+    trig = trig or 'check'
+    if trig == 'auto':
+        print('auto 신호')
+        return 0
+    try:
+        words = open(f'.github/triggers/{trig}', encoding='utf-8').read().split()
+    except OSError:
+        words = []
+    args = [w for w in words[:-1] if w.startswith('--')]  # 마지막 낱말(시각)은 버린다
+    print(' '.join([trig] + args))
+    return 0
+
+
+def only_made(files):
+    r = subprocess.run(['git', 'diff', '-U0', '--'] + files, capture_output=True, text=True)
+    real = [l for l in r.stdout.splitlines() if l[:1] in '+-' and not l.startswith(('+++', '---')) and '"made"' not in l]
+    if not real:
+        subprocess.run(['git', 'checkout', '--'] + files, capture_output=True)
+        print('시각만 바뀜 — 되돌림')
+    return 0
+
+
+def fresh_changed():
+    tmp = os.environ.get('RUNNER_TMP', '/tmp')
+
+    def sig(p):
+        d = j(p)
+        if d is None:
+            return None
+        return json.dumps([(i.get('id'), i.get('state'), i.get('actual')) for i in d.get('items', [])] +
+                          [(x.get('ticker'), x.get('state')) for x in d.get('prices', [])])
+    p = 'core/fresh/punctuality.jsonl'
+    p_now = sum(1 for _ in open(p)) if os.path.exists(p) else 0
+    try:
+        p_before = int(open(os.path.join(tmp, 'p_before')).read().strip() or 0)
+    except (OSError, ValueError):
+        p_before = p_now
+    if sig(os.path.join(tmp, 'old.json')) == sig('core/fresh/status.json') and p_now == p_before:
+        subprocess.run(['git', 'checkout', '--', 'core/fresh/status.json', p], capture_output=True)
+        print('신선도 그대로 — 커밋 안 함')
+    return 0
+
+
+def fresh_retry():
+    st = j('core/fresh/status.json', {}) or {}
+    wfs = set(st.get('retry') or [])
+    if not wfs:
+        return 0
+    jobs = j(os.path.join(HUB, 'core', 'runner', 'jobs.json'), {}).get('jobs', [])
+    for job in jobs:
+        if job.get('workflow') in wfs and job.get('enabled', True) and job.get('cmd'):
+            subprocess.run([sys.executable, os.path.join(HUB, 'core', 'runner', 'runner.py'), 'queue', job['name'],
+                            '--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')])
+            print('다시 돌림 줄 세움:', job['name'])
+    return 0
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__)
+        return 2
+    f = {'chart-asof': chart_asof, 'freeze-done': freeze_done, 'keys-what': keys_what,
+         'fresh-changed': fresh_changed, 'fresh-retry': fresh_retry}
+    if a[0] in f:
+        return f[a[0]]()
+    if a[0] == 'chart-api-gate':
+        return chart_api_gate(a[1])
+    if a[0] == 'only-made':
+        return only_made(a[1:])
+    print('모르는 판정:', a[0])
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())

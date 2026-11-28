@@ -21,10 +21,11 @@
   "pending": false
  },
  "hq": {
-  "hash": "1bfe7aedce7c",
-  "updated": "2026-11-28 14:50 KST",
+  "hash": "c73987bcda8d",
+  "updated": "2026-11-28 15:03 KST",
   "open": [],
-  "pending": false
+  "pending": false,
+  "done_hash": "c73987bcda8d"
  },
  "paper": {
   "hash": "af3628c90b2d",

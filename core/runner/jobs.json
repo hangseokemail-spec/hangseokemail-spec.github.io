@@ -1,0 +1,1416 @@
+{
+ "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
+ "updated": "2026-11-28",
+ "lanes": [
+  "codex",
+  "live-chart",
+  "live-top100",
+  "main",
+  "paper",
+  "quick",
+  "seoks",
+  "signal",
+  "slow"
+ ],
+ "jobs": [
+  {
+   "name": "bridge-model",
+   "workflow": "bridge-model.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "25 7 * * 2-6",
+    "15 9 * * 2-6"
+   ],
+   "daily": true,
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "python3 core/model/engine.py"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "core/model/state.json",
+     "core/model/nav.json",
+     "core/model/view.json",
+     "core/model/trades.jsonl"
+    ],
+    "message": "Bridge 모델 엔진: 체결·평가 {utc_date}",
+    "theirs": true
+   },
+   "need_1201": "꼭(08:30 Bridge)",
+   "tested": "4초(14:48 실제 올림 42d24d0)"
+  },
+  {
+   "name": "chart-daily",
+   "workflow": "chart-daily.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "35 6 * * 2-6",
+    "30 7 * * 2-6"
+   ],
+   "daily": true,
+   "after": [
+    "chart-live"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "chart/tools/**",
+      "chart/data/model/**"
+     ]
+    }
+   ],
+   "priority": 5,
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-asof",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "mkdir -p \"$RUNNER_CACHE/chart_px\"",
+    "(cd chart/tools && python fetch.py \"$RUNNER_CACHE/chart_px\")",
+    "(cd chart/tools && python engine.py \"$RUNNER_CACHE/chart_px\" --daily)",
+    "(cd chart/tools && python top10_hist.py daily \"$RUNNER_CACHE/chart_px\") || echo \"TOP10 기록 실패\"",
+    "(cd chart/tools && python sayo.py daily \"$RUNNER_CACHE/chart_px\") || echo \"사요 daily 실패\""
+   ],
+   "timeout_min": 40,
+   "commit": {
+    "paths": [
+     "chart/data",
+     "chart/db/log",
+     "chart/db/sayo/grades.json",
+     "chart/db/top10"
+    ],
+    "message": "차트: 시총 상위 100 매일 갱신 {utc}"
+   },
+   "need_1201": "꼭(06:35 Picker 종가 판정 → Bridge)",
+   "tested": "약 2.5분(시세 39초+분석 112초, 14:4x 첫 판 실행기)"
+  },
+  {
+   "name": "chart-sayo-flags",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "after": [
+    "chart-daily"
+   ],
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools && python sayo.py flags"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "chart/data/sayo/flags.json"
+    ],
+    "message": "Picker: 사요? 마요? 재평가 표시(서버, chart-daily 뒤)"
+   },
+   "note": "O-picker-4 결정 — chart-daily 뒤 flags 한 번 더(우선순위 반영)",
+   "need_1201": "있으면 좋음"
+  },
+  {
+   "name": "chart-api-sayo-auto",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "after": [
+    "chart-daily"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python sayo_api.py claim",
+    "python api_commit.py \"Picker: 사요? 마요? 자동 갱신 시작(API)\" chart/db/api",
+    "python sayo_api.py auto"
+   ],
+   "timeout_min": 330,
+   "note": "키가 없거나 설정에서 끄면 건너뜀(예약 10:17이 맡음)",
+   "need_1201": "아니오(10:17 예약이 대신)",
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 자동 갱신(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ]
+  },
+  {
+   "name": "chart-api-weekly",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "43 10 * * 6",
+    "13 14 * * 6"
+   ],
+   "daily": true,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate weekly",
+   "skip_on": [
+    "cron",
+    "after",
+    "manual"
+   ],
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "mkdir -p \"$RUNNER_CACHE/chart_px\"",
+    "cd chart/tools",
+    "python weekly_api.py claim",
+    "python api_commit.py \"Picker: 주간 판정 시작(API)\" chart/db/api",
+    "python weekly.py prep \"$RUNNER_CACHE/chart_px\" \"$RUNNER_TMP/chart_week\"",
+    "python weekly_api.py run \"$RUNNER_TMP/chart_week\"",
+    "python api_commit.py \"Picker: 주간 검토(API) $(date +%F)\" chart"
+   ],
+   "timeout_min": 330,
+   "need_1201": "아니오(토요일)",
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python - <<'PY'\nimport json,os\np=\"../db/api/weekly.json\"\ns=json.load(open(p)) if os.path.exists(p) else {}\nif s.get(\"status\") in (\"running\",\"started\"):\n    s[\"status\"]=\"failed\"; json.dump(s,open(p,\"w\"),ensure_ascii=False,indent=1)\nPY",
+    "python api_commit.py \"Picker: API 작업 실패 표시\" chart/db/api || true"
+   ]
+  },
+  {
+   "name": "chart-api-sayo-request",
+   "workflow": "chart-api.yml",
+   "enabled": false,
+   "repo": "hangseokemail-spec.github.io",
+   "lane": "main",
+   "cmd": [],
+   "note": "화면 단추(바로 다시 판정·긴급)는 깃허브 workflow_dispatch로 켜서 서버가 받을 길이 없음 — 화면이 요청 파일을 쓰게 바꾸는 일은 Picker 주문감",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "chart-live",
+   "workflow": "chart-live.yml",
+   "lane": "live-chart",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "11 21 * * 1-5",
+    "41 22 * * 1-5",
+    "11 0 * * 2-6",
+    "41 2 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python chart/tools/live_loop.py"
+   ],
+   "timeout_min": 355,
+   "note": "장중 15분 고리(스스로 올림). 끝의 gh 켜기는 서버에선 실패해도 됨 — chart-daily가 after로 이음",
+   "need_1201": "아니오(장중)"
+  },
+  {
+   "name": "core-decisions",
+   "workflow": "core-decisions.yml",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "35 7 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/decisions/*.jsonl",
+      "core/kick/core-decisions.txt"
+     ]
+    }
+   ],
+   "fail_reply_after": 1,
+   "cmd": [
+    "set +e; python3 core/tools/decisions.py all > \"$RUNNER_TMP/out.txt\" 2>&1; echo $? > \"$RUNNER_TMP/rc\"; set -e",
+    "cat \"$RUNNER_TMP/out.txt\"",
+    "python3 \"$RUNNER_HUB/core/runner/checks.py\" only-made core/decisions/due.json core/decisions/scoreboard.json",
+    "exit \"$(cat \"$RUNNER_TMP/rc\")\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/decisions/due.json",
+     "core/decisions/scoreboard.json"
+    ],
+    "message": "판단 기록: 채점 대기·성적표 갱신",
+    "always": true
+   },
+   "note": "검사 문제는 깃허브 이슈 대신 회신함에 한 장(첫 실패부터)",
+   "need_1201": "미뤄도 됨"
+  },
+  {
+   "name": "core-fresh",
+   "workflow": "core-fresh.yml",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "45 6 * * 2-6",
+    "40 7 * * 2-6",
+    "40 8 * * 0",
+    "10 13 * * 1-5",
+    "15 0 * * 2-6",
+    "15 2 * * 2-6"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/core-fresh.txt"
+     ]
+    }
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN",
+    "GH_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "cp core/fresh/status.json \"$RUNNER_TMP/old.json\" 2>/dev/null || echo \"{}\" > \"$RUNNER_TMP/old.json\"",
+    "wc -l < core/fresh/punctuality.jsonl > \"$RUNNER_TMP/p_before\" 2>/dev/null || echo 0 > \"$RUNNER_TMP/p_before\"",
+    "python3 core/fresh/check.py",
+    "python3 core/fresh/punctuality.py --days 7",
+    "python3 \"$RUNNER_HUB/core/runner/checks.py\" fresh-retry",
+    "python3 \"$RUNNER_HUB/core/runner/checks.py\" fresh-changed"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/fresh/status.json",
+     "core/fresh/punctuality.jsonl"
+    ],
+    "message": "신선도 점검(서버)",
+    "message_cmd": "python3 -c \"import json;print('신선도: '+json.load(open('core/fresh/status.json'))['summary'])\""
+   },
+   "note": "늦은 작업 다시 돌리기는 gh 대신 서버 줄 세우기(fresh-retry). 깃허브 이슈 알림은 뺌",
+   "need_1201": "있으면 좋음",
+   "tested": "4초"
+  },
+  {
+   "name": "core-orders",
+   "workflow": "core-orders.yml",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/orders/*.md"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/orders_index.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/orders/index.json"
+    ],
+    "message": "주문서: 새 주문 대기 색인(서버)"
+   },
+   "need_1201": "있으면 좋음(실행기 안전망이 pending을 봄)"
+  },
+  {
+   "name": "stock-add-ticker",
+   "workflow": "stock-add-ticker.yml",
+   "enabled": false,
+   "repo": "hangseokemail-spec.github.io",
+   "lane": "main",
+   "cmd": [],
+   "note": "깃허브 이슈 이벤트라 서버가 받을 길 없음 — stock/data/extra_tickers.txt에 줄을 더해 푸시하면 stock-data가 감시로 돎",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "stock-data",
+   "workflow": "stock-data.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 6 * * 2-6",
+    "50 16 * * 1-5",
+    "10 7 * * 0"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "stock/tools/**",
+      "stock/data/extra_tickers.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "author": [
+    "seoks-stock-bot",
+    "seoks-stock-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "FULL=\"\"; if [ \"$RUNNER_SLOT\" = \"07:10\" ] && [ \"$RUNNER_DOW\" = \"7\" ]; then FULL=\"--full\"; fi",
+    "python stock/tools/fetch_data.py --workers 4 $FULL",
+    "python stock/tools/fetch_fund.py --us-only"
+   ],
+   "timeout_min": 30,
+   "commit": {
+    "paths": [
+     "stock/data"
+    ],
+    "message": "stock: 시세 갱신 {utc}"
+   },
+   "need_1201": "꼭",
+   "tested": "약 1분(885종목)"
+  },
+  {
+   "name": "stock-fund",
+   "workflow": "stock-fund.yml",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 19 * * *"
+   ],
+   "daily": true,
+   "env": [
+    "DART_API_KEY"
+   ],
+   "author": [
+    "seoks-stock-bot",
+    "seoks-stock-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python stock/tools/fetch_fund.py --kr-only --max-calls 15000 --max-minutes 200",
+    "mkdir -p \"$RUNNER_TMP/kr\"; cp stock/data/fund/KR_STOCK.json stock/data/fund/KR_raw.json stock/data/fund/dart_corp.json \"$RUNNER_TMP/kr/\" 2>/dev/null || true",
+    "for i in 1 2 3 4 5; do git fetch -q origin main && git reset -q --hard FETCH_HEAD; cp \"$RUNNER_TMP\"/kr/* stock/data/fund/; python stock/tools/fetch_fund.py --kr-meta; git add stock/data/fund stock/data/meta.json; if git diff --cached --quiet; then echo \"변경 없음\"; exit 0; fi; git commit -q -m \"stock: 국내 실적 갱신 $(date -u +%Y-%m-%dT%H:%MZ)\"; if git push -q origin HEAD:main; then exit 0; fi; sleep $((i*10)); done; exit 1"
+   ],
+   "timeout_min": 240,
+   "note": "올리기는 워크플로처럼 최신 위에 국내 실적 파일만 덮음(스스로 올림)",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "keys-work-auto",
+   "workflow": "keys-work.yml",
+   "lane": "seoks",
+   "repo": "seoks",
+   "cron": [
+    "5,20,35,50 6 * * 2-6",
+    "10,40 7 * * 2-6"
+   ],
+   "env": [
+    "FINVIZ_AUTH",
+    "FRED_KEY",
+    "ONESIGNAL_KEY"
+   ],
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python scripts/actions_run.py auto 예약"
+   ],
+   "timeout_min": 30,
+   "priority": 5,
+   "commit": {
+    "paths": [
+     "data"
+    ],
+    "message": "data: auto 예약(서버 작업)",
+    "always": true
+   },
+   "need_1201": "꼭(06:05 수집 → 06:30 풍향계)"
+  },
+  {
+   "name": "keys-work-signal",
+   "workflow": "keys-work.yml",
+   "lane": "seoks",
+   "repo": "seoks",
+   "watch": [
+    {
+     "repo": "seoks",
+     "paths": [
+      ".github/triggers/auto",
+      ".github/triggers/collect",
+      ".github/triggers/notify",
+      ".github/triggers/check",
+      ".github/triggers/factors",
+      "data/manual.json"
+     ]
+    }
+   ],
+   "env": [
+    "FINVIZ_AUTH",
+    "FRED_KEY",
+    "ONESIGNAL_KEY"
+   ],
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "set -- $(python3 \"$RUNNER_HUB/core/runner/checks.py\" keys-what)",
+    "echo \"할 일: $*\"",
+    "python scripts/actions_run.py \"$@\""
+   ],
+   "timeout_min": 30,
+   "priority": 6,
+   "commit": {
+    "paths": [
+     "data"
+    ],
+    "message": "data: 신호 작업(서버 작업)",
+    "always": true
+   },
+   "need_1201": "꼭(해설 작업이 05:56에 auto 신호를 보냄)"
+  },
+  {
+   "name": "freeze",
+   "workflow": "freeze.yml",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "cron": [
+    "20 7 * * 2-6",
+    "50 8 * * 2-6",
+    "20 10 * * 2-6",
+    "40 8 * * 6",
+    "20 12 * * 0"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "freeze/kick.txt"
+     ]
+    }
+   ],
+   "env_map": {
+    "SRC_TOKEN": "GH_TOKEN"
+   },
+   "env_opt": [
+    "FINVIZ_KEY",
+    "FINVIZ_AUTH"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" freeze-done",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "python3 tools/freeze.py --only \"\"",
+    "case \"$RUNNER_SLOT/$RUNNER_WHY\" in 07:20/cron|08:50/cron|10:20/cron|*/watch|*/manual|*/queue) python3 tools/finviz_snap.py . ;; *) echo \"Finviz 스냅샷은 평일 아침만\";; esac"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "snap"
+    ],
+    "message": "얼리기 {kst_date} {kst_hm} KST — 실패: {out:failed|없음}",
+    "post": [
+     "git tag -f \"f-{kst_date}\"",
+     "git push -q -f origin \"f-{kst_date}\""
+    ]
+   },
+   "need_1201": "있으면 좋음",
+   "tested": "13초(Finviz 빼고)"
+  },
+  {
+   "name": "top100-daily",
+   "workflow": "daily.yml",
+   "lane": "main",
+   "repo": "top100",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "d"
+    }
+   ],
+   "cron": [
+    "40 6 * * 2-6"
+   ],
+   "daily": true,
+   "after": [
+    "top100-quotes"
+   ],
+   "author": [
+    "top100-bot",
+    "top100-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py"
+   ],
+   "timeout_min": 30,
+   "commit": {
+    "checkout": "d",
+    "paths": [
+     "."
+    ],
+    "message": "일봉 {utc_date}"
+   },
+   "need_1201": "꼭",
+   "tested": "35초(14:4x 실제 올림 ed20dff)"
+  },
+  {
+   "name": "top100-quotes",
+   "workflow": "quotes.yml",
+   "lane": "live-top100",
+   "repo": "top100",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "d"
+    }
+   ],
+   "cron": [
+    "11 21 * * 1-5",
+    "41 22 * * 1-5",
+    "11 0 * * 2-6",
+    "41 2 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "author": [
+    "top100-bot",
+    "top100-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd scripts && DATA_DIR=../d python -u quotes_loop.py"
+   ],
+   "timeout_min": 355,
+   "note": "장중 고리(스스로 data 갈래에 올림). 끝의 gh 켜기는 서버에선 실패 — top100-daily가 after로 이음",
+   "need_1201": "아니오(장중)"
+  },
+  {
+   "name": "top100-admin",
+   "workflow": "admin.yml",
+   "enabled": false,
+   "repo": "top100",
+   "lane": "main",
+   "cmd": [],
+   "note": "깃허브 이슈 명령이라 서버가 받을 길 없음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "nd-collect",
+   "workflow": "collect.yml",
+   "lane": "paper",
+   "cron": [
+    "40 4 * * *"
+   ],
+   "daily": true,
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/collect"
+     ]
+    }
+   ],
+   "priority": 5,
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH",
+    "GEMINI_API_KEY",
+    "YOUTUBE_API_KEY",
+    "FINVIZ_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "skip_if": "test -f \"../data/raw/$(TZ=Asia/Seoul date +%F)/telegram.json\"",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "if [ -f ../config/tg_session.enc ]; then python collect_telegram.py; fi",
+    "python collect_youtube.py",
+    "python collect_finviz.py",
+    "python finviz_quotes.py",
+    "python collect_earnings.py",
+    "python collect_markets.py",
+    "timeout 600 python reddit_research.py gemini",
+    "python analyze_gemini.py"
+   ],
+   "timeout_min": 40,
+   "commit": {
+    "paths": [
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "수집 {kst_date}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "꼭(Paper 재료, 04:40)"
+  },
+  {
+   "name": "nd-research-gpt",
+   "workflow": "research-gpt.yml",
+   "lane": "codex",
+   "cron": [
+    "40 4 * * *"
+   ],
+   "daily": true,
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/research-gpt"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "skip_if": "test -f \"../data/raw/$(TZ=Asia/Seoul date +%F)/research_gpt.json\"",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python codex_auth.py load",
+    "python research_gpt.py",
+    "timeout 1000 python reddit_research.py gpt || echo \"레딧(GPT) 실패\""
+   ],
+   "timeout_min": 35,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "GPT 조사원 {kst_date}",
+    "always": true
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "꼭(Paper 재료)",
+   "finally": [
+    "python codex_auth.py save"
+   ]
+  },
+  {
+   "name": "nd-screen",
+   "workflow": "screen.yml",
+   "lane": "paper",
+   "cron": [
+    "7 6 * * 6"
+   ],
+   "daily": true,
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/screen"
+     ]
+    }
+   ],
+   "env": [
+    "FINVIZ_API_KEY"
+   ],
+   "vars": {
+    "OUT_NAME": "seokonomy_screen.json"
+   },
+   "cmd": [
+    "python screen_weekly.py"
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "data/raw"
+    ],
+    "message": "석코노미 종목 스크리닝 {kst_date}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "토요일만"
+  },
+  {
+   "name": "nd-close",
+   "workflow": "close.yml",
+   "lane": "quick",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/close"
+     ]
+    }
+   ],
+   "env": [
+    "FINVIZ_API_KEY"
+   ],
+   "priority": 9,
+   "cmd": [
+    "python collect_markets.py",
+    "python collect_finviz.py",
+    "python finviz_quotes.py",
+    "python collect_earnings.py"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "data/raw"
+    ],
+    "message": "마감 숫자 {kst_date} {kst_hm}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "꼭(편집국이 마감 직전 부름)"
+  },
+  {
+   "name": "nd-gemini-tasks",
+   "workflow": "gemini-tasks.yml",
+   "lane": "quick",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/gemini-tasks"
+     ]
+    }
+   ],
+   "env": [
+    "GEMINI_API_KEY",
+    "YOUTUBE_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "priority": 8,
+   "cmd": [
+    "set -- $(cat ../.github/triggers/gemini-tasks)",
+    "echo \"날짜 $1 파일 $2\"",
+    "python gemini_tasks.py \"$1\" \"$2\""
+   ],
+   "timeout_min": 20,
+   "commit": {
+    "paths": [
+     "data/gemini"
+    ],
+    "message": "Gemini 조사원 답 {kst_date} {kst_hm}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "꼭(편집국이 부름)"
+  },
+  {
+   "name": "nd-research-gemini",
+   "workflow": "research-gemini.yml",
+   "lane": "quick",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/research-gemini"
+     ]
+    }
+   ],
+   "env": [
+    "GEMINI_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "if [ -n \"${GEMINI_RESEARCH_KEY:-}\" ]; then python research_gemini.py; else python analyze_gemini.py; fi"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "Gemini 조사원 {kst_date}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "부르면"
+  },
+  {
+   "name": "nd-seokscope-gemini",
+   "workflow": "seokscope-gemini.yml",
+   "lane": "quick",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/seokscope-gemini"
+     ]
+    }
+   ],
+   "env": [
+    "GEMINI_API_KEY",
+    "YOUTUBE_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "vars": {
+    "GEMINI_LITE_FIRST": "0",
+    "GEMINI_MODEL": "gemini-flash-latest"
+   },
+   "author": [
+    "seokscope-bot",
+    "seokscope-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "set -- $(cat ../.github/triggers/seokscope-gemini)",
+    "echo \"날짜 $1 파일 $2\"",
+    "python seokscope_gemini.py \"$1\" \"$2\""
+   ],
+   "timeout_min": 30,
+   "commit": {
+    "paths": [
+     "data/seokscope"
+    ],
+    "message": "석스코프 Gemini 답 {kst_date}",
+    "always": true
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "아니오(바이오스 금요일)"
+  },
+  {
+   "name": "nd-backfill",
+   "workflow": "backfill.yml",
+   "lane": "paper",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/backfill"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "python backfill_history.py"
+   ],
+   "timeout_min": 90,
+   "commit": {
+    "paths": [
+     "data/weights"
+    ],
+    "message": "선정 가중치 첫 계산 (과거 30일)"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "nd-calibrate",
+   "workflow": "calibrate.yml",
+   "lane": "paper",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/calibrate"
+     ]
+    }
+   ],
+   "cmd": [
+    "days=$(awk '{print $2}' ../.github/triggers/calibrate 2>/dev/null); days=${days:-35}",
+    "python calibrate_weights.py --report --days $days"
+   ],
+   "timeout_min": 20,
+   "commit": {
+    "paths": [
+     "data/weights"
+    ],
+    "message": "가중치 판단 자료 {kst_date}"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "아니오(1일·15일 점검)"
+  },
+  {
+   "name": "nd-cover",
+   "workflow": "cover.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/cover"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python codex_auth.py load",
+    "python cover_gpt.py \"$(awk '{print $1; exit}' ../.github/triggers/cover)\""
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/covers"
+    ],
+    "message": "GPT 표지 시안 {kst_date}",
+    "always": true
+   },
+   "need_1201": "아니오(표지는 힉스필드가 먼저)",
+   "repo": "news-data",
+   "cwd": "tools",
+   "finally": [
+    "python codex_auth.py save"
+   ]
+  },
+  {
+   "name": "nd-chart-art",
+   "workflow": "chart-art.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/chart-art"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python codex_auth.py load",
+    "python chart_art_gpt.py $(awk '{ for (i = 2; i <= NF; i++) print $i; exit }' ../.github/triggers/chart-art)"
+   ],
+   "timeout_min": 40,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/chart_art"
+    ],
+    "message": "GPT 차트 앱 그림 {kst_date}",
+    "always": true
+   },
+   "need_1201": "아니오",
+   "repo": "news-data",
+   "cwd": "tools",
+   "finally": [
+    "python codex_auth.py save"
+   ]
+  },
+  {
+   "name": "nd-seokscope-gpt",
+   "workflow": "seokscope-gpt.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/seokscope-gpt"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python codex_auth.py load",
+    "set -- $(cat ../.github/triggers/seokscope-gpt)",
+    "ONLY=\"$2\"; [ \"$ONLY\" = \"-\" ] && ONLY=\"\"",
+    "python seokscope_gpt.py \"$1\" \"$ONLY\""
+   ],
+   "timeout_min": 100,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/seokscope"
+    ],
+    "message": "석스코프 GPT 그림 {kst_date}",
+    "always": true
+   },
+   "need_1201": "아니오",
+   "repo": "news-data",
+   "cwd": "tools",
+   "author": [
+    "seokscope-bot",
+    "seokscope-bot@users.noreply.github.com"
+   ],
+   "finally": [
+    "python codex_auth.py save"
+   ]
+  },
+  {
+   "name": "nd-reddit",
+   "workflow": "reddit.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/reddit"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH",
+    "GEMINI_API_KEY"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "what=$(awk '{print $1}' ../.github/triggers/reddit 2>/dev/null); what=${what:-both}",
+    "if [ \"$what\" != \"gpt\" ]; then timeout 600 python reddit_research.py gemini || true; fi",
+    "if [ \"$what\" != \"gemini\" ]; then mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml; python codex_auth.py load && (timeout 1000 python reddit_research.py gpt || true); python codex_auth.py save; fi"
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/raw",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "레딧 조사 {kst_date}",
+    "always": true
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "nd-codex-test",
+   "workflow": "codex-test.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/codex-test"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python codex_auth.py load && python codex_auth.py check",
+    "codex --help | head -n 20",
+    "mkdir -p \"$RUNNER_TMP/ct\" && cd \"$RUNNER_TMP/ct\" && git init -q",
+    "codex exec --skip-git-repo-check -s workspace-write \"Use your image generation tool to create a simple test image: a minimalist magazine-cover style abstract shape, portrait 3:4. Save it into the current directory as test_cover.png.\" 2>&1 | grep -iv token | tail -n 25 || true",
+    "mkdir -p \"$GITHUB_WORKSPACE/data/covers/test\"; cp \"$RUNNER_TMP\"/ct/*.png \"$GITHUB_WORKSPACE/data/covers/test/\" 2>/dev/null || true",
+    "cd \"$GITHUB_WORKSPACE/tools\""
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "data/covers/test"
+    ],
+    "message": "Codex 시험 결과",
+    "always": true
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "need_1201": "아니오",
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/tools\" && python codex_auth.py save"
+   ]
+  },
+  {
+   "name": "nd-codex-login",
+   "workflow": "codex-login.yml",
+   "lane": "codex",
+   "watch": [
+    {
+     "repo": "news-data",
+     "paths": [
+      ".github/triggers/codex-login"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "cd \"$GITHUB_WORKSPACE\"",
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "codex --version",
+    "(codex login --device-auth > \"$RUNNER_TMP/login.txt\" 2>&1; echo \"로그인 종료 코드 $?\" >> \"$RUNNER_TMP/login.txt\") &",
+    "for i in $(seq 1 30); do sleep 2; grep -qiE \"https://|code\" \"$RUNNER_TMP/login.txt\" && break; done; sleep 3",
+    "sed \"s/\\x1b\\[[0-9;]*[a-zA-Z]//g\" \"$RUNNER_TMP/login.txt\" | grep -v -i token > codex_login.txt",
+    "git add codex_login.txt && git commit -qm \"Codex 로그인 코드\" && (git pull --rebase -q origin main; git push -q origin HEAD:main)",
+    "for i in $(seq 1 300); do [ -s ~/.codex/auth.json ] && break; sleep 4; done",
+    "[ -s ~/.codex/auth.json ] || { echo \"로그인 안 됨\"; exit 1; }",
+    "cd tools && python codex_auth.py check && python codex_auth.py save && cd ..",
+    "git rm -q codex_login.txt"
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "config/codex_auth.enc",
+     "codex_login.txt"
+    ],
+    "message": "Codex 인증 저장(잠금)"
+   },
+   "repo": "news-data",
+   "cwd": "tools",
+   "note": "기기 코드를 codex_login.txt로 올려 선생님께 전함(워크플로와 같음)",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "nd-telegram-login",
+   "workflow": "telegram-login.yml",
+   "enabled": false,
+   "lane": "paper",
+   "repo": "news-data",
+   "cmd": [],
+   "note": "QR이 실행 로그에만 찍힘 — 서버 로그는 선생님이 못 봄. 필요해지면 지휘 본부가 QR을 파일로 올리게 고쳐 켬",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-backfill",
+   "workflow": "backfill.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-check",
+   "workflow": "check.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-collect",
+   "workflow": "collect.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-inbox",
+   "workflow": "inbox.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-kis-probe",
+   "workflow": "kis-probe.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-probe-sites",
+   "workflow": "probe-sites.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-publish",
+   "workflow": "publish.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-rekey",
+   "workflow": "rekey.yml",
+   "enabled": false,
+   "repo": "etf-tracker",
+   "lane": "main",
+   "cmd": [],
+   "note": "폐간(2026-11-28 선생님 결정) — 켜지 않음",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "deploy-site",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 7,
+   "cron": [
+    "37 6 * * 2-6",
+    "2 7 * * 2-6",
+    "32 8 * * 2-6",
+    "32 7 * * 6",
+    "17 13 * * *",
+    "17 22 * * *"
+   ],
+   "late_ok_min": 30,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "**"
+     ],
+     "exclude": [
+      "chart/data/live.json",
+      "core/ops/*",
+      "core/orders/*",
+      "core/fresh/*",
+      "core/decisions/*",
+      "core/kick/*",
+      "core/runner/*",
+      "core/model/*"
+     ]
+    },
+    {
+     "repo": "news"
+    },
+    {
+     "repo": "seoks"
+    },
+    {
+     "repo": "top100"
+    },
+    {
+     "repo": "guru13f"
+    },
+    {
+     "repo": "bios"
+    },
+    {
+     "repo": "nova"
+    },
+    {
+     "repo": "bioinfo-manual"
+    },
+    {
+     "repo": "ai-manual"
+    },
+    {
+     "repo": "gyeol"
+    },
+    {
+     "repo": "omok"
+    }
+   ],
+   "min_gap_min": 5,
+   "max_per_day": 10,
+   "checkouts": [
+    {
+     "repo": "news",
+     "link": "{tmp}/src/news"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/src/seoks"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/src/top100"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/src/guru13f"
+    },
+    {
+     "repo": "bios",
+     "link": "{tmp}/src/bios"
+    },
+    {
+     "repo": "nova",
+     "link": "{tmp}/src/nova"
+    },
+    {
+     "repo": "bioinfo-manual",
+     "link": "{tmp}/src/bioinfo-manual"
+    },
+    {
+     "repo": "ai-manual",
+     "link": "{tmp}/src/ai-manual"
+    },
+    {
+     "repo": "gyeol",
+     "link": "{tmp}/src/gyeol"
+    },
+    {
+     "repo": "omok",
+     "link": "{tmp}/src/omok"
+    }
+   ],
+   "env": [
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID"
+   ],
+   "cmd": [
+    "python3 core/tools/deploy_cf.py --hub . --src \"$RUNNER_TMP/src\" --env <(printf \"CLOUDFLARE_API_TOKEN=%s\\nCLOUDFLARE_ACCOUNT_ID=%s\\n\" \"$CLOUDFLARE_API_TOKEN\" \"$CLOUDFLARE_ACCOUNT_ID\") | tee \"$RUNNER_TMP/deploy.txt\"",
+    "grep -q \"빠진 저장소 없음\" \"$RUNNER_TMP/deploy.txt\" || { echo \"빠진 저장소가 있음\"; exit 1; }",
+    "sleep 20; for p in / /news/ /seoks/ /desk/ /chart/; do c=$(curl -s -o /dev/null -w \"%{http_code}\" \"https://seoks.app$p\"); [ \"$c\" = 200 ] || { echo \"주소 $p → $c\"; exit 1; }; done; echo \"배포 확인 200\""
+   ],
+   "timeout_min": 20,
+   "fail_reply_after": 1,
+   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽)",
+   "need_1201": "꼭(화면)"
+  },
+  {
+   "name": "runner-log",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "57 23 * * *"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/runner/runner.py\" flush-log --to core/ops/runner_log.jsonl --root \"$RUNNER_ROOT\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/ops/runner_log.jsonl",
+     "core/ops/runner_status.json"
+    ],
+    "message": "서버 실행기 기록 {kst_date}"
+   },
+   "note": "하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
+   "need_1201": "-"
+  }
+ ]
+}

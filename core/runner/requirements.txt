@@ -1,0 +1,21 @@
+# 서버 실행기 venv(/srv/seoks/venv) 한 벌에 모든 작업의 패키지. 워크플로의 pip install 줄을 모은 것.
+# 이 파일이 바뀌면 실행기가 다음 1분 안에 스스로 다시 설치한다(runner.py sync_requirements).
+# Paper(news-data) — 워크플로가 고정한 판 그대로
+telethon==1.45.0
+cryptography==50.0.1
+requests==2.34.2
+pypdf==7.1.0
+qrcode==8.2
+# Picker(chart) — TA-Lib는 0.6부터 C 라이브러리를 품은 바퀴 파일이 있다(없으면 bootstrap이 C 라이브러리를 만들어 다시 시도)
+TA-Lib
+lightgbm
+ta
+pandas-ta-classic
+alphalens-reloaded
+scikit-learn
+pandas
+numpy
+# 풍향계(seoks)
+scipy
+# TOP100
+yfinance>=0.2.50

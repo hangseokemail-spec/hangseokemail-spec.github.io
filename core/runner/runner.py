@@ -1,0 +1,796 @@
+#!/usr/bin/env python3
+"""Seoks 서버 실행기 — 깃허브 Actions 대신 아마존 서버(3.34.169.45)가 시계·계산을 맡는다 (2026-11-28 선생님 결정, 주문 O-hq-7).
+
+표준 라이브러리만 쓴다(파이썬 3.10+). 작업표는 같은 폴더의 jobs.json(지휘 본부가 고친다). 서버는 1분마다
+허브 저장소를 당겨 작업표를 다시 읽고 스스로 맞춰 돈다 — 서버에 다시 들어갈 일이 없게.
+
+  runner.py tick --lane <줄>       systemd 타이머(seoks-runner@<줄>.timer)가 1분마다 부른다. 그 줄의 차례인 작업을 하나씩.
+  runner.py --dry                  지금 차례인 것·다음 시각·빠진 비밀값만 보여 줌(아무것도 안 돌림)
+  runner.py --run <작업> [--no-push] [--branch 갈래]   지금 바로 한 번(잠금은 지킴). --branch면 그 갈래로만 올림(시험용)
+  runner.py queue <작업>           다음 1분 안에 돌게 줄 세우기
+  runner.py list                   작업표 요약
+  runner.py flush-log --to <파일>  그날까지의 실행 기록을 허브 core/ops/runner_log.jsonl 에 덧붙인다(runner-log 작업이 부름)
+
+'줄(lane)'은 깃허브의 concurrency 묶음과 같은 뜻이다. 한 줄 안에서는 한 번에 하나씩만 돌고, 줄끼리는
+겹칠 수 있다(Paper 아침 트리거가 긴 수집에 막히지 않게). 모든 줄은 seoks.slice 안에서 nice 15·메모리 상한으로 돈다.
+키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부만 남는다.
+"""
+import argparse, datetime as dt, fcntl, fnmatch, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HERE = os.path.dirname(os.path.abspath(__file__))
+OWNER = 'hangseokemail-spec'
+HUB_REPO = 'hangseokemail-spec.github.io'
+AUTHORS = {  # 저장소별 커밋 신원(작업에 author가 있으면 그쪽)
+    'news-data': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'),
+    'news': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'),
+}
+DEFAULT_AUTHOR = ('hangseokemail-spec', 'hangseokemail-spec@users.noreply.github.com')
+
+A = None  # 명령줄 설정
+
+
+# ───────────────────────── 기본 도구 ─────────────────────────
+def now_kst():
+    if A and A.now:
+        return dt.datetime.fromisoformat(A.now).astimezone(KST)
+    return dt.datetime.now(KST)
+
+
+def root(*p):
+    return os.path.join(A.root, *p)
+
+
+def jload(p, default=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def jdump(o, p):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
+
+def say(*a):
+    print(now_kst().strftime('%m-%d %H:%M:%S'), *a, flush=True)
+
+
+def git(args, cwd, check=True, quiet=True, timeout=600):
+    r = subprocess.run(['git'] + args, cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                       env=dict(os.environ, GIT_TERMINAL_PROMPT='0'))
+    if check and r.returncode != 0:
+        last = ((r.stderr or r.stdout).strip().splitlines() or [''])[-1]
+        raise RuntimeError(f"git {' '.join(args[:2])} 실패: {mask(last)}")
+    return r
+
+
+class Lock:
+    """flock 잠금. 못 잡으면 ok=False(기다리지 않음)."""
+    def __init__(self, name, wait=False):
+        os.makedirs(root('state', 'locks'), exist_ok=True)
+        self.f = open(root('state', 'locks', name + '.lock'), 'w')
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+            self.ok = True
+        except BlockingIOError:
+            self.ok = False
+
+    def release(self):
+        try:
+            fcntl.flock(self.f, fcntl.LOCK_UN)
+            self.f.close()
+        except OSError:
+            pass
+
+
+# ───────────────────────── 비밀값 ─────────────────────────
+_SECRETS = None
+
+
+def secrets():
+    global _SECRETS
+    if _SECRETS is None:
+        _SECRETS = {}
+        try:
+            for line in open(A.secrets, encoding='utf-8'):
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    k, v = line.split('=', 1)
+                    v = v.strip().strip('"').strip("'")
+                    if v:
+                        _SECRETS[k.strip()] = v
+        except OSError:
+            pass
+        for k, v in os.environ.items():  # 시험용: SEOKS_SECRET_<이름> 환경 변수
+            if k.startswith('SEOKS_SECRET_') and v:
+                _SECRETS[k[len('SEOKS_SECRET_'):]] = v
+    return _SECRETS
+
+
+def mask(s):
+    for v in secrets().values():
+        if len(v) >= 6:
+            s = s.replace(v, '***')
+    return re.sub(r'(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{10,})', '***', s)
+
+
+# ───────────────────────── 시각표(cron, KST) ─────────────────────────
+def _field(spec, lo, hi):
+    out = set()
+    for part in spec.split(','):
+        step = 1
+        if '/' in part:
+            part, s = part.split('/')
+            step = int(s)
+        if part == '*':
+            a, b = lo, hi
+        elif '-' in part:
+            a, b = map(int, part.split('-'))
+        else:
+            a = b = int(part)
+        out.update(range(a, b + 1, step))
+    return out
+
+
+def cron_parse(expr):
+    m, h, dom, mon, dow = expr.split()
+    dows = _field(dow, 0, 7)
+    if 7 in dows:
+        dows.add(0)
+    return (_field(m, 0, 59), _field(h, 0, 23), _field(dom, 1, 31), _field(mon, 1, 12), dows, dom != '*', dow != '*')
+
+
+def cron_match(c, t):
+    mi, ho, dom, mon, dow, rdom, rdow = c
+    if t.minute not in mi or t.hour not in ho or t.month not in mon:
+        return False
+    d_ok, w_ok = t.day in dom, ((t.weekday() + 1) % 7) in dow
+    if rdom and rdow:
+        return d_ok or w_ok
+    return d_ok and w_ok
+
+
+def last_slot(job, start, end):
+    """[start, end] 안에서 가장 늦은 시각표 시각(분 단위)."""
+    cs = [cron_parse(e) for e in job.get('cron', [])]
+    if not cs:
+        return None
+    t = end.replace(second=0, microsecond=0)
+    while t >= start:
+        if any(cron_match(c, t) for c in cs):
+            return t
+        t -= dt.timedelta(minutes=1)
+    return None
+
+
+def next_slots(job, n=2):
+    cs = [cron_parse(e) for e in job.get('cron', [])]
+    out, t = [], now_kst().replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
+    for _ in range(60 * 24 * 8):
+        if any(cron_match(c, t) for c in cs):
+            out.append(t.strftime('%a %m-%d %H:%M'))
+            if len(out) >= n:
+                break
+        t += dt.timedelta(minutes=1)
+    return out
+
+
+# ───────────────────────── 작업표·상태 ─────────────────────────
+def load_jobs():
+    p = A.jobs or os.path.join(HERE, 'jobs.json')
+    d = jload(p)
+    if not d:
+        sys.exit(f'작업표를 못 읽음: {p}')
+    jobs = {j['name']: j for j in d['jobs']}
+    return d, jobs
+
+
+def installed_lanes():
+    p = root('state', 'lanes.txt')
+    try:
+        return set(open(p).read().split())
+    except OSError:
+        return None
+
+
+def lane_of(job):
+    lane = job.get('lane', 'main')
+    inst = installed_lanes()
+    if inst is not None and lane not in inst:
+        return 'main'  # 타이머가 없는 새 줄은 main 줄이 맡는다(bootstrap을 다시 돌리면 제 줄이 생김)
+    return lane
+
+
+def state_path(lane):
+    return root('state', f'state-{lane}.json')
+
+
+def read_state(lane):
+    return jload(state_path(lane), None)
+
+
+def all_job_state(name):
+    for f in os.listdir(root('state')) if os.path.isdir(root('state')) else []:
+        if f.startswith('state-') and f.endswith('.json'):
+            s = jload(root('state', f), {}) or {}
+            if name in s.get('jobs', {}):
+                return s['jobs'][name]
+    return {}
+
+
+# ───────────────────────── 저장소 ─────────────────────────
+def repo_url(repo):
+    return f'https://github.com/{OWNER}/{repo}.git'
+
+
+def repo_dir(lane, repo, branch):
+    return root('repos', lane, f'{repo}@{branch}')
+
+
+def ensure_repo(lane, repo, branch='main', fresh=True):
+    d = repo_dir(lane, repo, branch)
+    if not os.path.isdir(os.path.join(d, '.git')):
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        shutil.rmtree(d, ignore_errors=True)
+        git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+    elif fresh:
+        git(['rebase', '--abort'], cwd=d, check=False)
+        # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
+        git(['fetch', '-q', 'origin', branch], cwd=d, timeout=1800)
+        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
+        git(['clean', '-qfd'], cwd=d)
+    return d
+
+
+def remote_head(repo, branch='main'):
+    r = git(['ls-remote', repo_url(repo), f'refs/heads/{branch}'], cwd=root(), check=False, timeout=60)
+    return r.stdout.split()[0] if r.returncode == 0 and r.stdout.strip() else None
+
+
+def tree_sig(d, paths, exclude=()):
+    """작업 폴더의 HEAD에서 paths(글롭)에 맞는 파일들의 blob 해시를 묶은 지문."""
+    r = git(['ls-tree', '-r', 'HEAD'], cwd=d)
+    h = hashlib.sha1()
+    for line in r.stdout.splitlines():
+        meta, path = line.split('\t', 1)
+        if any(path == p or fnmatch.fnmatch(path, p) for p in paths) and not any(fnmatch.fnmatch(path, x) for x in exclude):
+            h.update((path + meta.split()[2]).encode())
+    return h.hexdigest()[:16]
+
+
+# ───────────────────────── 차례 판단 ─────────────────────────
+def watch_check(lane, job, js, heads):
+    """감시하는 저장소·경로가 바뀌었으면 바뀐 경로 목록을, 처음이면 기록만."""
+    changed = []
+    sigs = js.setdefault('watch', {})
+    for w in job.get('watch', []):
+        repo, branch = w.get('repo', job.get('repo', HUB_REPO)), w.get('branch', 'main')
+        key = f"{repo}@{branch}:{','.join(w.get('paths', ['**']))}"
+        hk = f'{repo}@{branch}'
+        if hk not in heads:
+            heads[hk] = remote_head(repo, branch)
+        head = heads[hk]
+        if not head:
+            continue
+        old = sigs.get(key)
+        if old and old.get('head') == head:
+            continue
+        paths = w.get('paths', ['**'])
+        if paths == ['**'] and not w.get('exclude'):
+            sig = head
+        else:
+            d = ensure_repo(lane, repo, branch)
+            sig = tree_sig(d, paths, w.get('exclude', []))
+        if old is None:
+            sigs[key] = {'head': head, 'sig': sig}  # 처음 본 것은 기록만(설치 때 한꺼번에 돌지 않게)
+            continue
+        if old.get('sig') != sig:
+            changed.append(key)
+        sigs[key] = {'head': head, 'sig': sig}
+    return changed
+
+
+def due(lane, job, js, heads, now):
+    """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None."""
+    name = job['name']
+    if os.path.exists(root('state', 'queue', name)):
+        return ('queue', None, [])
+    ch = watch_check(lane, job, js, heads) if job.get('watch') else []
+    if ch:
+        js['pending'] = {'why': 'watch', 'changed': ch, 'at': now.isoformat()}
+    for a in job.get('after', []):
+        need_change = a.endswith(':changed')
+        an = a.split(':')[0]
+        s = all_job_state(an)
+        ok_at = s.get('last_pushed' if need_change else 'last_ok')
+        if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
+            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6):
+                js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
+            js.setdefault('after_seen', {})[an] = ok_at
+    if js.get('pending'):
+        gap = job.get('min_gap_min')
+        if gap and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
+            return None
+        cap = job.get('max_per_day')
+        if cap and js.get('runs_day', {}).get('d') == now.date().isoformat() and js['runs_day'].get('n', 0) >= cap:
+            return None
+        p = js['pending']
+        return (p['why'], None, p.get('changed', []))
+    if job.get('cron'):
+        if job.get('daily'):
+            start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
+            start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
+        s = last_slot(job, start, now)
+        if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
+            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat():
+                js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
+                return None
+            return ('cron', s, [])
+    return None
+
+
+# ───────────────────────── 실행 ─────────────────────────
+def fill(t, ctx):
+    def rep(m):
+        k = m.group(1)
+        if k.startswith('out:'):
+            name, _, dflt = k[4:].partition('|')
+            return ctx['out'].get(name) or dflt
+        return str(ctx.get(k, m.group(0)))
+    return re.sub(r'\{([a-z_]+(?::[A-Za-z0-9_]+(?:\|[^}]*)?)?)\}', rep, t)
+
+
+def read_outputs(p):
+    out = {}
+    try:
+        for line in open(p, encoding='utf-8'):
+            if '=' in line:
+                k, v = line.rstrip('\n').split('=', 1)
+                out[k] = v
+    except OSError:
+        pass
+    return out
+
+
+def run_script(lines, cwd, env, timeout_min, logf):
+    script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
+    p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         start_new_session=True, text=True, errors='replace')
+    tail = []
+
+    def pump():
+        for line in p.stdout:
+            line = mask(line)
+            logf.write(line)
+            logf.flush()
+            if line.strip():
+                tail.append(line.strip())
+                del tail[:-5]
+    th = threading.Thread(target=pump, daemon=True)
+    th.start()
+    try:
+        rc = p.wait(timeout=timeout_min * 60)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGTERM)
+        time.sleep(10)
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        rc = 124
+        tail.append(f'시간 초과({timeout_min}분)')
+    th.join(timeout=5)
+    return rc, tail
+
+
+def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
+    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)"""
+    for p in spec.get('paths', ['.']):
+        git(['add', '-A', '--', p], cwd=d, check=False)
+    if git(['diff', '--cached', '--quiet'], cwd=d, check=False).returncode == 0:
+        return False, '바뀐 것 없음'
+    msg = fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx)
+    if spec.get('message_cmd'):
+        r = subprocess.run(['bash', '-c', spec['message_cmd']], cwd=d, capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            msg = r.stdout.strip().splitlines()[0]
+    env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+               GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
+    subprocess.run(['git', 'commit', '-q', '-m', msg + '\n\n(서버 실행기 core/runner)'], cwd=d, env=env, check=True)
+    branch = spec.get('branch') or ctx['branch']
+    if no_push:
+        logf.write(git(['show', '--stat', '--format=%s', 'HEAD'], cwd=d).stdout[:3000])
+        return False, '커밋만(--no-push)'
+    if push_branch:  # 시험용: 다른 갈래로만
+        git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
+        return True, f'{push_branch} 갈래로 올림'
+    for i in range(5):
+        pull = ['pull', '-q', '--rebase'] + (['-X', 'theirs'] if spec.get('theirs') else []) + ['origin', branch]
+        r1 = git(pull, cwd=d, check=False)
+        if r1.returncode == 0 and git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False).returncode == 0:
+            for c in spec.get('post', []):
+                subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
+            return True, '올림'
+        git(['rebase', '--abort'], cwd=d, check=False)
+        time.sleep(10 * (i + 1))
+    raise RuntimeError('올리기 5번 실패(부딪힘)')
+
+
+def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
+    name = job['name']
+    t0 = now_kst()
+    ctx = {'name': name, 'kst_date': t0.strftime('%Y-%m-%d'), 'kst_hm': t0.strftime('%H:%M'),
+           'utc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+           'utc_date': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'),
+           'slot': slot.strftime('%H:%M') if slot else '', 'branch': job.get('branch', 'main'), 'out': {}}
+    sec = secrets()
+    env_names = list(job.get('env', [])) + list(job.get('env_opt', []))
+    missing = [n for n in job.get('env', []) if n not in sec and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
+    os.makedirs(root('logs'), exist_ok=True)
+    logp = root('logs', f'{name}.log')
+    with open(logp, 'a', encoding='utf-8') as logf:
+        logf.write(f'\n===== {t0:%Y-%m-%d %H:%M:%S} KST {name} ({why}{" " + ctx["slot"] if slot else ""}) =====\n')
+        if missing:
+            logf.write(f'비밀값 없음: {", ".join(missing)} — 건너뜀\n')
+            return {'ok': None, 'status': 'skip-secret', 'note': '비밀값 없음: ' + ','.join(missing), 'pushed': False}
+        tmp = root('tmp', f'{name}-{t0:%H%M%S}')
+        os.makedirs(tmp, exist_ok=True)
+        try:
+            repo = job.get('repo', HUB_REPO)
+            d = ensure_repo(lane, repo, job.get('branch', 'main'))
+            links = {}
+            for c in job.get('checkouts', []):
+                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'))
+                link = fill(c['link'], {'tmp': tmp})
+                link = link if os.path.isabs(link) else os.path.join(d, link)
+                os.makedirs(os.path.dirname(link), exist_ok=True)
+                if os.path.lexists(link):
+                    os.remove(link)
+                os.symlink(cd, link)
+                links[c['link']] = (cd, c)
+            out_file = os.path.join(tmp, 'github_output')
+            open(out_file, 'w').close()
+            env = {
+                'PATH': ':'.join([root('venv', 'bin'), root('node', 'bin'), '/usr/local/bin', '/usr/bin', '/bin']),
+                'HOME': root('home'), 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'CI': 'true',
+                'PYTHONUNBUFFERED': '1', 'PIP_DISABLE_PIP_VERSION_CHECK': '1',
+                'GITHUB_WORKSPACE': d, 'GITHUB_OUTPUT': out_file, 'GITHUB_ENV': os.path.join(tmp, 'github_env'),
+                'GITHUB_REPOSITORY': f'{OWNER}/{repo}',
+                'GITHUB_EVENT_NAME': {'cron': 'schedule', 'watch': 'push'}.get(why, 'workflow_dispatch'),
+                'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_TMP': tmp, 'RUNNER_CACHE': root('cache'),
+                'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'], 'RUNNER_DOW': str(t0.isoweekday()),
+                'RUNNER_CHANGED': ' '.join(changed), 'RUNNER_LANE': lane, 'RUNNER_JOB': name,
+                'GIT_TERMINAL_PROMPT': '0',
+            }
+            au = tuple(job['author']) if job.get('author') else AUTHORS.get(repo, DEFAULT_AUTHOR)
+            env.update(GIT_AUTHOR_NAME=au[0], GIT_AUTHOR_EMAIL=au[1], GIT_COMMITTER_NAME=au[0], GIT_COMMITTER_EMAIL=au[1])
+            env.update({k: str(v) for k, v in job.get('vars', {}).items()})
+            for n in env_names:
+                if n in sec:
+                    env[n] = sec[n]
+            for dst, src in job.get('env_map', {}).items():
+                if src in sec:
+                    env[dst] = sec[src]
+            cwd = os.path.join(d, job.get('cwd', ''))
+            if job.get('skip_if') and why in job.get('skip_on', ['cron', 'after', 'queue']):
+                r = subprocess.run(['bash', '-c', job['skip_if']], cwd=cwd, env=env, stdout=logf, stderr=subprocess.STDOUT)
+                if r.returncode == 0:
+                    logf.write('건너뜀(skip_if — 이미 됨)\n')
+                    return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
+            rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf)
+            if job.get('finally'):
+                run_script(job['finally'], cwd, env, 10, logf)
+            ctx['out'] = read_outputs(out_file)
+            pushed, cnote = False, ''
+            for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
+                if rc != 0 and not spec.get('always'):
+                    continue
+                target = d
+                if spec.get('checkout'):
+                    target = links[spec['checkout']][0]
+                    spec = dict(spec, branch=links[spec['checkout']][1].get('branch', 'main'))
+                p, cnote = commit_push(target, spec, ctx, au, push_branch, no_push, logf)
+                pushed = pushed or p
+            ok = rc == 0
+            note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
+            logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote}\n')
+            return {'ok': ok, 'status': 'ok' if ok else 'fail', 'rc': rc, 'note': note, 'pushed': pushed}
+        except Exception as e:  # 저장소 받기·올리기 실패 등
+            logf.write(f'----- 실행기 오류: {mask(str(e))}\n')
+            return {'ok': False, 'status': 'fail', 'rc': -1, 'note': mask(str(e))[:160], 'pushed': False}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def write_log(rec):
+    p = root('state', 'log', rec['start'][:10] + '.jsonl')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+
+
+def fail_reply(lane, job, js, res):
+    """연달아 실패하면 지휘 본부 회신함에 한 장."""
+    n = js.get('fail_streak', 0)
+    if n != job.get('fail_reply_after', 2):
+        return
+    try:
+        d = ensure_repo(lane, HUB_REPO, 'main')
+        t = now_kst()
+        p = os.path.join(d, 'core', 'orders', 'replies', f'{t:%Y-%m-%d-%H%M}-hq-서버-{job["name"]}.md')
+        body = (f'# hq 서버 작업 {job["name"]} — 막힘\n'
+                f'- 누가: 서버 실행기(core/runner, 줄 {lane})  · 언제: {t:%Y-%m-%d %H:%M} KST\n'
+                f'- 한 일: {n}번 연달아 실패. 마지막 메모: {res.get("note", "")}\n'
+                f'- 막힌 곳과 대안: 서버 로그 /srv/seoks/logs/{job["name"]}.log 를 구구탑 프로젝트가 보거나, 지휘 본부가 클라우드에서 `runner.py --run {job["name"]} --no-push`로 재현\n'
+                f'- 선생님 할 일: {"비밀값 확인" if "비밀값" in res.get("note", "") else "없음"}\n'
+                f'- 지휘 본부 판단 필요: 있음 — 고칠 곳 정하기\n')
+        open(p, 'w', encoding='utf-8').write(body)
+        commit_push(d, {'paths': [os.path.relpath(p, d)], 'message': f'서버 실행기: {job["name"]} 연달아 실패 회신'},
+                    {'branch': 'main'}, DEFAULT_AUTHOR, None, A.no_push, open(os.devnull, 'w'))
+    except Exception as e:
+        say('회신 쓰기 실패', mask(str(e)))
+
+
+def run_and_record(lane, job, st, why, slot, changed, no_push=False, push_branch=None):
+    name = job['name']
+    js = st['jobs'].setdefault(name, {})
+    t0 = now_kst()
+    js['last_start'] = t0.isoformat()
+    if slot:
+        js['last_slot'] = slot.isoformat()
+    js.pop('pending', None)
+    try:
+        os.remove(root('state', 'queue', name))
+    except OSError:
+        pass
+    day = t0.date().isoformat()
+    rd = js.get('runs_day', {})
+    js['runs_day'] = {'d': day, 'n': (rd.get('n', 0) if rd.get('d') == day else 0) + 1}
+    jdump(st, state_path(lane))
+    say(f'시작 {name} ({why}{" " + slot.strftime("%H:%M") if slot else ""})')
+    res = run_job(lane, job, why, slot, changed, no_push, push_branch)
+    t1 = now_kst()
+    js['last_end'] = t1.isoformat()
+    js['last_status'] = res['status']
+    if res['ok']:
+        js['last_ok'] = t1.isoformat()
+        js['last_ok_date'] = day
+        js['fail_streak'] = 0
+    elif res['ok'] is False:
+        js['fail_streak'] = js.get('fail_streak', 0) + 1
+    if res.get('pushed'):
+        js['last_pushed'] = t1.isoformat()
+    rec = {'job': name, 'lane': lane, 'why': why, 'slot': slot.strftime('%H:%M') if slot else None,
+           'start': t0.isoformat(timespec='seconds'), 'end': t1.isoformat(timespec='seconds'),
+           'sec': int((t1 - t0).total_seconds()), 'status': res['status'], 'pushed': res.get('pushed', False)}
+    if res.get('note'):
+        rec['note'] = res['note']
+    write_log(rec)
+    jdump(st, state_path(lane))
+    say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")}')
+    if res['ok'] is False:
+        fail_reply(lane, job, js, res)
+    return res
+
+
+def init_state(lane, jobs, now):
+    st = {'init': now.isoformat(), 'jobs': {}}
+    heads = {}
+    for j in jobs.values():
+        if lane_of(j) != lane:
+            continue
+        js = st['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
+        try:
+            if j.get('watch'):
+                watch_check(lane, j, js, heads)
+        except Exception as e:
+            say('감시 첫 기록 실패', j['name'], mask(str(e)))
+    return st
+
+
+def pull_control():
+    """허브(작업표·실행기 코드)를 당긴다 — 여러 줄이 동시에 당기지 않게, 50초에 한 번."""
+    if A.no_pull:
+        return
+    stamp = root('state', 'control.stamp')
+    lk = Lock('control', wait=True)
+    try:
+        if os.path.exists(stamp) and time.time() - os.path.getmtime(stamp) < 50:
+            return
+        h = root('hub')
+        git(['fetch', '-q', '--depth', '1', 'origin', 'main'], cwd=h, timeout=300)
+        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=h)
+        open(stamp, 'w').write(now_kst().isoformat())
+        sync_requirements(h)
+    except Exception as e:
+        say('허브 당기기 실패(지난 작업표로 계속)', mask(str(e)))
+    finally:
+        lk.release()
+
+
+def sync_requirements(h):
+    req = os.path.join(h, 'core', 'runner', 'requirements.txt')
+    if not os.path.exists(req) or not os.path.exists(root('venv', 'bin', 'pip')):
+        return
+    sha = hashlib.sha1(open(req, 'rb').read()).hexdigest()
+    mark = root('state', 'requirements.sha')
+    if os.path.exists(mark) and open(mark).read().strip() == sha:
+        return
+    say('패키지 목록이 바뀜 — 설치')
+    r = subprocess.run([root('venv', 'bin', 'pip'), 'install', '-q', '-r', req], capture_output=True, text=True)
+    if r.returncode == 0:
+        open(mark, 'w').write(sha)
+    else:
+        say('패키지 설치 실패', mask(r.stderr[-300:]))
+
+
+def tick(lane):
+    pull_control()
+    _, jobs = load_jobs()
+    lk = Lock(f'lane-{lane}')
+    if not lk.ok:
+        return  # 그 줄에서 아직 도는 중
+    try:
+        now = now_kst()
+        st = read_state(lane)
+        if st is None:
+            st = init_state(lane, jobs, now)
+            jdump(st, state_path(lane))
+            say(f'줄 {lane} 처음 시작 — 지난 시각은 줍지 않고 기록만')
+            if lane == lane_of(jobs.get('runner-log', {})) and 'runner-log' in jobs:
+                queue('runner-log')  # 서버가 섰다는 첫 기록을 허브에
+        # 지휘 본부(클라우드)가 서버에 들어가지 않고 작업을 깨우는 길: 허브 core/runner/kick/<작업>.txt 내용을 바꿔 푸시
+        kd = os.path.join(root('hub'), 'core', 'runner', 'kick')
+        kicks = st.setdefault('kicks', {})
+        for f in sorted(os.listdir(kd)) if os.path.isdir(kd) else []:
+            n = f[:-4] if f.endswith('.txt') else None
+            if n in jobs and lane_of(jobs[n]) == lane:
+                h = hashlib.sha1(open(os.path.join(kd, f), 'rb').read()).hexdigest()
+                if n in kicks and kicks[n] != h:
+                    queue(n)
+                    say(f'깨우기 파일로 줄 세움: {n}')
+                kicks[n] = h
+        for _ in range(12):  # 한 번 부를 때 최대 12개(뒤 작업 잇기 포함)
+            heads, cands = {}, []
+            for j in jobs.values():
+                if not j.get('enabled', True) or lane_of(j) != lane or not j.get('cmd'):
+                    continue
+                js = st['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
+                try:
+                    r = due(lane, j, js, heads, now_kst())
+                except Exception as e:
+                    say('차례 판단 실패', j['name'], mask(str(e)))
+                    r = None
+                if r:
+                    cands.append((0 if r[0] != 'cron' else 1, -j.get('priority', 0), r[1].isoformat() if r[1] else '', j['name'], r))
+            jdump(st, state_path(lane))
+            if not cands:
+                break
+            cands.sort()
+            *_, name, (why, slot, changed) = cands[0]
+            run_and_record(lane, jobs[name], st, why, slot, changed, A.no_push)
+    finally:
+        lk.release()
+
+
+def queue(name):
+    os.makedirs(root('state', 'queue'), exist_ok=True)
+    open(root('state', 'queue', name), 'w').write(now_kst().isoformat())
+
+
+# ───────────────────────── 명령 ─────────────────────────
+def cmd_dry():
+    _, jobs = load_jobs()
+    sec = secrets()
+    now = now_kst()
+    print(f'지금 {now:%Y-%m-%d %H:%M} KST · 작업 {len(jobs)}개 · 비밀값 {len(sec)}개 들어 있음(값은 안 보임)')
+    for j in sorted(jobs.values(), key=lambda x: (lane_of(x), x['name'])):
+        if not j.get('enabled', True):
+            print(f"  [꺼짐] {j['name']:24s} {j.get('note', '')[:60]}")
+            continue
+        lane = lane_of(j)
+        st = (read_state(lane) or {'jobs': {}})['jobs'].get(j['name'], {})
+        miss = [n for n in j.get('env', []) if n not in sec and n not in [k for k, v in j.get('env_map', {}).items() if v in sec]]
+        nx = ', '.join(next_slots(j)) if j.get('cron') else '-'
+        trig = []
+        if j.get('watch'):
+            trig.append('감시')
+        if j.get('after'):
+            trig.append('뒤:' + '/'.join(j['after']))
+        s = last_slot(j, now.replace(hour=0, minute=0) if j.get('daily') else now - dt.timedelta(minutes=j.get('late_ok_min', 90)), now)
+        now_due = s and st and s.isoformat() > st.get('last_slot', '') and not (j.get('daily') and st.get('last_ok_date') == now.date().isoformat())
+        print(f"  {lane:12s} {j['name']:24s} 다음 {nx:32s} {' '.join(trig):28s}"
+              f"{' 지금 차례' if now_due else ''}{' 빠진 비밀값: ' + ','.join(miss) if miss else ''}"
+              f"{' 마지막 ' + st.get('last_status', '') if st.get('last_status') else ''}")
+
+
+def cmd_run(name):
+    _, jobs = load_jobs()
+    if name not in jobs:
+        sys.exit(f'작업표에 없음: {name}')
+    j = jobs[name]
+    lane = lane_of(j)
+    lk = Lock(f'lane-{lane}')
+    if not lk.ok:
+        sys.exit(f'줄 {lane}에서 다른 작업이 도는 중 — 잠시 뒤 다시(또는 runner.py queue {name})')
+    try:
+        st = read_state(lane) or {'init': now_kst().isoformat(), 'jobs': {}}
+        res = run_and_record(lane, j, st, 'manual', None, [], A.no_push, A.branch)
+        print(json.dumps(res, ensure_ascii=False))
+        sys.exit(0 if res['ok'] is not False else 1)
+    finally:
+        lk.release()
+
+
+def cmd_flush(to):
+    """허브 작업 폴더(지금 폴더) 안의 to 파일에 아직 안 옮긴 기록을 덧붙인다."""
+    d = root('state', 'log')
+    done = jload(root('state', 'flushed.json'), {}) or {}
+    lines = []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        p = os.path.join(d, f)
+        rows = open(p, encoding='utf-8').read().splitlines()
+        lines += rows[done.get(f, 0):]
+        done[f] = len(rows)
+    status = {}
+    for f in os.listdir(root('state')):
+        if f.startswith('state-') and f.endswith('.json'):
+            for k, v in (jload(root('state', f), {}) or {}).get('jobs', {}).items():
+                status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak') if v.get(x) is not None}
+    jdump({'checked_at': now_kst().isoformat(timespec='seconds'), 'jobs': status}, os.path.abspath('core/ops/runner_status.json'))
+    os.makedirs(os.path.dirname(os.path.abspath(to)), exist_ok=True)
+    with open(to, 'a', encoding='utf-8') as f:
+        for l in lines:
+            f.write(l + '\n')
+    jdump(done, root('state', 'flushed.json'))
+    print(f'기록 {len(lines)}줄 옮김, 상태 {len(status)}개 작업')
+
+
+def cmd_list():
+    d, jobs = load_jobs()
+    for j in jobs.values():
+        print(f"{'○' if j.get('enabled', True) else '×'} {j.get('lane', 'main'):12s} {j['name']:24s} {j.get('repo', HUB_REPO):30s} "
+              f"{';'.join(j.get('cron', [])):40s} {j.get('note', '')[:50]}")
+
+
+def main():
+    global A
+    ap = argparse.ArgumentParser(description='Seoks 서버 실행기')
+    ap.add_argument('what', nargs='?', default='tick', help='tick | list | queue | flush-log')
+    ap.add_argument('arg', nargs='?')
+    ap.add_argument('--lane', default='main')
+    ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--run')
+    ap.add_argument('--no-push', action='store_true')
+    ap.add_argument('--no-pull', action='store_true', help='허브(작업표)를 당기지 않음 — 시험용')
+    ap.add_argument('--branch', help='--run 결과를 이 갈래로만 올림(시험용, 예: wip/runner-test)')
+    ap.add_argument('--to')
+    ap.add_argument('--root', default=os.environ.get('SEOKS_ROOT', '/srv/seoks'))
+    ap.add_argument('--secrets', default=os.environ.get('SEOKS_SECRETS', '/etc/seoks/secrets.env'))
+    ap.add_argument('--jobs', help='작업표 파일(기본: 이 폴더의 jobs.json)')
+    ap.add_argument('--now', help='시험용 지금 시각(ISO, 예 2026-12-01T06:35+09:00)')
+    A = ap.parse_args()
+    os.makedirs(root('state'), exist_ok=True)
+    if A.dry:
+        return cmd_dry()
+    if A.run:
+        return cmd_run(A.run)
+    if A.what == 'list':
+        return cmd_list()
+    if A.what == 'queue':
+        queue(A.arg)
+        return print(f'줄 세움: {A.arg}')
+    if A.what == 'flush-log':
+        return cmd_flush(A.to or 'core/ops/runner_log.jsonl')
+    return tick(A.lane)
+
+
+if __name__ == '__main__':
+    main()
