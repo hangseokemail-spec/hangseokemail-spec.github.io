@@ -982,6 +982,14 @@ def _urg_log(entry):
     jdump(L, URG_LOG)
 
 
+def rep_is_new(rv, old_rep, judged_date):
+    """TOP100 보고서가 그 판정 뒤에 새로 나왔나. 판정 때 보고서를 못 읽어 기록이 비어 있으면(None) 보고서 날짜가 판정일 뒤일 때만 새 판으로 본다
+    — 2026-11-29 같은 종목이 'None → 같은 판'으로 하루 몇 번씩 다시 판정되던 반복을 막음."""
+    if not rv or not rv.get("rv"): return False
+    if (old_rep or {}).get("rv"): return rv["rv"] != old_rep["rv"]
+    return str(rv["rv"])[:10] > str(judged_date or "")[:10]
+
+
 def urgent_check(tk, reason, work="/tmp/sayo"):
     """긴급 재판정 1차 심사(코드). 끝 코드 0 = 사건 있음(2차로) · 4 = 사건 없음(거절 → 정시 반영) · 5 = 오늘 이미 긴급을 씀 · 6 = 이유 없음."""
     tk = tk.upper().replace(".", "-")
@@ -1011,7 +1019,7 @@ def urgent_check(tk, reason, work="/tmp/sayo"):
             ev.append(f"급등락 — 판정 가격 {H['price']} → 지금 {p_now} ({(p_now / H['price'] - 1) * 100:+.1f}%)")
         rv = ((web("/top100/data/reports.json") or {}).get(tk) or {})
         old_rep = (H.get("snap") or {}).get("TOP100 보고서") if isinstance((H.get("snap") or {}).get("TOP100 보고서"), dict) else {}
-        if rv and rv.get("rv") and rv.get("rv") != (old_rep or {}).get("rv"):
+        if rep_is_new(rv, old_rep, H.get("date")):
             ev.append(f"주요 공시·보고서 새 판({(old_rep or {}).get('rv')} → {rv.get('rv')})")
     ev = list(dict.fromkeys(ev))
     U = {"id": f"{tk}-{dt.datetime.now(KST).strftime('%Y%m%d%H%M%S')}", "t": tk, "date": today, "reason": reason.strip(),
@@ -1135,9 +1143,9 @@ def flags():
                 R4.append(f"실적 발표({earn.isoformat()}) 지남")
         rv = (reps.get(tk) or {})
         old_rep = snap.get("TOP100 보고서") if isinstance(snap.get("TOP100 보고서"), dict) else {}
-        if rv and rv.get("rv") != old_rep.get("rv"):
+        if rep_is_new(rv, old_rep, H.get("date")):
             (R4 if old_rep.get("fq") and rv.get("fq") != old_rep.get("fq") else R1).append(f"TOP100 보고서 새 판({old_rep.get('rv')} → {rv.get('rv')})")
-        last_paper = max((H.get("basis") or {}).get("paper") or ["0000-00-00"])
+        last_paper = max((H.get("basis") or {}).get("paper") or [str(H.get("date") or "0000-00-00")[:10]])   # 판정 때 신문을 못 읽었으면 판정일까지는 본 것으로(11/29 반복 재판정 방지)
         seen = set(snap.get("이 종목 기사") or [])
         for m in mentions(tk, o.get("name"), [e for e in news_ix[:6] if e["date"] > last_paper]):
             if f"{m['date']} {m.get('제목') or ''}" in seen: continue
