@@ -75,3 +75,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "19:20:00", "app": "hq", "task": "O-hq-자료실", "start": "19:00", "end": "19:20", "edition": "바로 실행", "late_min": null, "missing": null, "note": "주 세션 약 30만(추정) + 하위 일꾼 2명 24.8만(드라이브 업로드, 대부분 3MB 한도로 거절) — 60만 한도 가까워 멈춤. 외부: 힉스필드 목록 6쪽·수노 1쪽·드라이브 올림 15개·시트 4번"}
 {"kind": "run", "date": "2026-11-29", "at": "19:41:24", "app": "hq", "task": "주문서실행기-정기", "start": "19:34", "end": "19:55", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "19:44:30", "app": "hq", "task": "주문서실행기-자료실원본", "start": "20:03", "end": "20:05", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "20:32:18", "app": "hq", "task": "주문서실행기-정기", "start": "20:29", "end": "20:42", "edition": "자동", "late_min": null, "missing": null, "note": "계정 B 편지 5장 답장·등록 3앱"}

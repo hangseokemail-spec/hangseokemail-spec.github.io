@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-11-29 13:45 KST",
+ "updated": "2026-11-29 20:35 KST",
  "defaults": {
   "hold": [
    [
@@ -112,6 +112,30 @@
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_01K6VWsSFCgRnT1Ypa4c2nUk",
    "note": "2026-11-29 16:50 선생님 \"석스 스톡이 검증실인데 왜 편지 받을 창구가 없어? 만들어\" — Stock 일도 검증실(「Seoks 검증실」)이 맡는다. core/signal/stock/inbox/를 검증실·수신기가 읽음(picker와 같은 수신기)"
+  },
+  "art": {
+   "name": "명화 탐정(명화 틀린그림 찾기)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2010). 서버 우편함 in/art/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/art/inbox/)에 쓴 편지는 서버 out/art/로. 서버 /opt/art/는 출시 때 만듦(아직 없음). 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "omok": {
+   "name": "오목 별빛 대모험",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2022-omok). 저장소 hangseokemail-spec/omok(HQ_NOTES.md), 서버 /opt/omok/www(정적, 포트 없음). 깃허브 창구가 1순위, 이 폴더에 쓴 편지는 서버 out/omok/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "deskmascot": {
+   "name": "데스크 마스코트",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {

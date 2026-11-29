@@ -42,7 +42,9 @@
 | 블록팡 | blockpang | /opt/blockpang | blockpang.seoks.app | |
 | 칠교 놀이 섬 | chilgyo | /opt/chilgyo | chilgyo.seoks.app | |
 | 팔도유람 마블 | paldo | /opt/paldo | paldomarble.seoks.app | |
-| 명화 틀린그림 찾기 | (등록 편지 기다림) | — | — | 11/29 만드는 중(드라이브 `AI/명화 틀린그림 찾기`, 수노 곡·힉스필드 그림 있음) |
+| 명화 탐정(명화 틀린그림 찾기) | art | /opt/art(출시 때 만듦) | art.seoks.app(DNS 됨, 서버 아직) | 11/29 20:10 등록 편지. 정적 웹 예정·포트 없음. 출시 편지(표지·자료 목록) 오면 가판대 놀이 탭 카드 |
+| 오목 별빛 대모험 | omok | /opt/omok/www(정적) | 카드 seoks.app/omok/ · 서버 임시 omok.3-34-169-45.sslip.io | 11/29 20:22 등록. 저장소 hangseokemail-spec/omok, 파이어베이스 omok-byeolbit(무료) |
+| 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만 |
 
 ## 4. 계정 B가 혼자 하는 것 / 본부에 묻는 것
 - 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`).
