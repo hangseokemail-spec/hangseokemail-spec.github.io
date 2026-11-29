@@ -347,7 +347,9 @@ class DartStop(Exception):
 class Dart:
     """키는 환경변수에서만 읽고, 주소·키를 화면에 찍지 않는다."""
     def __init__(self, key, max_calls):
-        self.key, self.max_calls, self.calls = key, max_calls, 0
+        import re
+        m = re.search(r"[0-9a-fA-F]{40}", key or "")  # 서버 비밀값에 붙여넣기가 겹쳐 131자로 들어간 일(11/29 key-health가 찾음) — 40자 인증키만
+        self.key, self.max_calls, self.calls = (m.group(0) if m else key), max_calls, 0
 
     def raw(self, name, **params):
         if self.calls >= self.max_calls:
