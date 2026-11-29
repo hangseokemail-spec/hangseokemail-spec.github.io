@@ -41,6 +41,10 @@ jobs:
           FULL=""
           if [ "${{ github.event.schedule }}" = "10 22 * * 6" ] || [ "${{ inputs.full }}" = "true" ]; then FULL="--full"; fi
           python stock/tools/fetch_data.py --workers 4 $FULL
+      - name: toss-check
+        # 토스증권 자료로 종가·종목 목록 교차 확인(그림자 — 기록만, core/toss/read.py로만 읽음). 자료가 없으면 아무것도 안 함
+        continue-on-error: true
+        run: python stock/tools/toss_check.py
       - name: fundamentals
         # 미국 실적(SEC): 새 분기가 나올 때가 된 종목만 받아 붙임. 실패해도 시세 갱신은 계속. 국내 실적은 stock-fund.yml
         continue-on-error: true

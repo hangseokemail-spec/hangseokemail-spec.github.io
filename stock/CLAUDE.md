@@ -6,6 +6,7 @@
 
 ## 규칙
 - **지휘 본부와 연락(2026-11-29 16:50 선생님)**: Seok's Stock은 계정 A 「Seoks 검증실」이 맡는다. 받을 때 허브 `core/signal/stock/inbox/`, 보낼 때 `core/signal/hq/inbox/`(틀은 `core/signal/README.md` 2절). 키 값·개인 정보는 쓰지 않는다.
+- **토스·한투 자료는 허브 `core/toss/read.py`로만 읽는다**(허브 공지 2026-11-29 17:35, 선생님 지시 "투자 앱에 전체적으로 공지해") — 토스증권·한국투자증권을 직접 부르지 않고 키를 묻지 않는다. 1단계는 `tools/toss_check.py`(stock-data 워크플로 fetch 뒤)가 토스 `us_daily` 종가와 우리 종가를 같은 날짜끼리 비교(0.5%)하고 `master_*` 종목 목록에 없는 기호(상장폐지 후보)를 `data/shadow/toss_check.jsonl`에 **기록만** 한다(시세 파일·계산·화면은 안 바꿈). 없으면 원래 원천(야후·네이버) 그대로, 첫 달은 두 번째 원천만, 주 원천 교체·새 팩터(개미 온도계·순 신고가 극단 뒤 수익 — 2단계)는 12/31 전후 평가 → 선생님 확인 → core/decisions. 공개에는 계산 결과만·출처 "토스증권"·"한국투자증권".
 - 화면 글은 한국어. 마이너스는 U+2212(−), 상승 빨강·하락 파랑(한국식). 색은 `css/app.css` 토큰만 쓴다.
 - 계산을 바꾸면 반드시 `node tests/run.mjs`(96개), `node tests/timing_check.mjs`, `node tests/finder_check.mjs`를 돌려 통과를 확인한다.
 - 개인 데이터는 계정별 암호화 저장소(`js/core/auth.js`)로만. 비밀번호·키 원문을 저장소에 커밋하지 않는다.
