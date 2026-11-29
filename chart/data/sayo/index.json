@@ -1,6 +1,50 @@
 {
  "list": [
   {
+   "t": "VZ",
+   "n": "Verizon",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "싸고 배당 6%지만 저항 바로 아래예요. 46.2달러·44.4달러에서 나눠 사요",
+   "price": 47.54,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "MCD",
+   "n": "McDonald's",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 지금은 저항 바로 아래예요. 277·269달러로 눌릴 때 나눠 사요",
+   "price": 282.62,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "GILD",
+   "n": "Gilead Sciences",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 65,
+   "headline": "튼튼한 방어주지만 값이 목표가와 같아요. 171.8·164.4달러에서 나눠 사요",
+   "price": 177.0,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
+   "t": "GEV",
+   "n": "GE Vernova",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "사업은 좋지만 735달러는 아직 아니에요. 614달러 근처에서 버티면 15%만 사요",
+   "price": 735.31,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "ABBV",
    "n": "AbbVie",
    "date": "2026-11-29",
@@ -375,17 +419,6 @@
    "valid_until": "2026-12-28"
   },
   {
-   "t": "MCD",
-   "n": "McDonald's",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "튼튼한 회사지만 지금 283.5달러는 저항 바로 아래예요. 277·270달러에서 나눠 사요",
-   "price": 283.5,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "PEP",
    "n": "PepsiCo",
    "date": "2026-11-27",
@@ -393,39 +426,6 @@
    "confidence": 64,
    "headline": "튼튼한 방어주지만 9번 막힌 벽 바로 밑이에요. 139·134.5달러에서 나눠 사요",
    "price": 143.93,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "GEV",
-   "n": "GE Vernova",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "회사는 크고 있지만 차트는 아직 내리는 중이에요. 618달러에서 버티면 15%만 사요",
-   "price": 715.0,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "VZ",
-   "n": "Verizon",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "싸고 배당 6%지만 저항 바로 아래예요. 46달러·44.4달러에서 나눠 사요",
-   "price": 47.28,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
-   "t": "GILD",
-   "n": "Gilead Sciences",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 64,
-   "headline": "튼튼한 방어주지만 지금은 고점 바로 아래예요. 171.8·164달러에서 나눠 사요",
-   "price": 176.74,
    "team": "넷",
    "valid_until": "2026-12-24"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 10:37 KST"
+ "updated": "2026-11-29 10:48 KST"
 }

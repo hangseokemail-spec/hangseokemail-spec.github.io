@@ -1,0 +1,103 @@
+{
+ "at": "2026-11-29T10:48:14+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo-auto",
+ "target": "GEV+GILD+MCD+VZ",
+ "usd": 2.4452,
+ "tokens_in": 350424,
+ "tokens_out": 89560,
+ "tokens": {
+  "in": 267104,
+  "out": 89560,
+  "cache_write": 83320,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "자동 갱신 4종목 · 배치",
+ "calls": [
+  {
+   "label": "GILD 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 30119,
+   "out": 11513,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2014
+  },
+  {
+   "label": "MCD 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 30717,
+   "out": 11627,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2037
+  },
+  {
+   "label": "GEV 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 29969,
+   "out": 12526,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2112
+  },
+  {
+   "label": "VZ 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 30278,
+   "out": 12800,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2146
+  },
+  {
+   "label": "MCD 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 37037,
+   "out": 10120,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.4026
+  },
+  {
+   "label": "GILD 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 36452,
+   "out": 10324,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.4044
+  },
+  {
+   "label": "VZ 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 36547,
+   "out": 10640,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.4111
+  },
+  {
+   "label": "GEV 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 35985,
+   "out": 10010,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.3962
+  }
+ ]
+}
