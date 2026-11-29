@@ -290,6 +290,18 @@ def main():
     else:
         A('- 첫 판이라 없음')
 
+    # ---------------- 토스증권·한국투자증권 (두 번째 원천 — core/toss/read.py로만, 없으면 건너뜀)
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'bridge'))
+        import toss_brief
+        tl = toss_brief.lines()
+    except Exception as e:  # noqa — 토스·한투 때문에 묶음이 멈추면 안 된다
+        tl = []
+        print(f'주의 · 토스·한투 요약 못 만듦: {e}')
+    if tl:
+        A('\n## 9-1. 토스증권·한국투자증권 (두 번째 원천 · 첫 달은 참고만 — 근거 문장에 출처 "토스증권"·"한국투자증권")\n')
+        L.extend(tl)
+
     A('\n## 10. 일정\n')
     A(f'- 미국 휴장·조기 폐장(core/calendar.json): 휴장 {[d for d in CAL["closed"] if d >= US][:4]}, 조기 폐장 {CAL.get("half_days")}')
     A('- 확인된 일정(Paper·SEOKONOMY·모델 기록): 12/9 FOMC 결과, 12/9 AVGO 실적, 12/14 ORCL 실적, 12/17 MU 실적, 12/7 LLY 이노베이션 데이')

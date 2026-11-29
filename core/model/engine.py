@@ -395,6 +395,19 @@ def main():
                          'pnl_pct': round(100 * (close[t] / p['cost'] - 1), 2), 'since': p['since']})
         view['models'][mid] = {'nav': round(v, 2), 'cash': round(m['cash'], 2), 'cash_w': round(100 * m['cash'] / v, 2),
                                'pos': rows, 'orders': [o for o in m['orders'] if o['status'] == 'open']}
+    # 토스증권 종가 교차 확인(두 번째 원천 — core/toss/read.py로만, 값은 바꾸지 않고 경고만. 없으면 건너뜀)
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'bridge'))
+        import toss_brief
+        px = {r['t']: r['px'] for m in view['models'].values() for r in m['pos']}
+        bad = toss_brief.cross_check(px, st['last_date'])
+        if bad is None:
+            print('토스 교차 확인: 자료 없음 — 야후 그대로')
+        else:
+            print(f'토스 교차 확인({st["last_date"]}): {len(px)}종목 중 0.5% 넘게 다른 것 {len(bad)}개'
+                  + (' — ' + ', '.join(f'{t} 야후 {a} · 토스 {b}' for t, a, b in bad) if bad else ''))
+    except Exception as e:  # noqa
+        print(f'주의 · 토스 교차 확인 못 함: {e}')
     st['updated'] = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     if DRY:
         print(json.dumps(view, ensure_ascii=False, indent=1)[:3000])

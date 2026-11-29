@@ -4,6 +4,7 @@
 
 > **신호 미룸 편지(O-hq-18, 2026-11-29)**: 판을 푸시해 발행을 마친 뒤(08:30 공개 확인 뒤, 발행 전에는 읽지도 않음) 허브 `core/signal/bridge/inbox/*.md` 중 `미룸:` 줄이 있는 편지를 이 절차 안에서 처리하고, 편지에 `처리: <날짜 시각> Bridge 아침 예약` 한 줄을 더해 `inbox/done/`으로 `git mv`, 회신은 `core/signal/hq/inbox/`(급함: 다음 정기)에 한 장. 규칙은 허브 `core/signal/README.md` 6절(겹침 규칙). 미룸 편지가 없으면 아무것도 하지 않는다.
 > **지휘 본부에 묻거나 요청할 때(O-hq-신호알림, 2026-11-29 선생님 "급한건 즉시라고 표기하라고")**: 허브 `core/signal/hq/inbox/`에 편지 한 장(틀은 허브 `core/signal/README.md` 2절). 급한 일은 반드시 `급함: 즉시`(서버가 신호 수신기를 바로 깨워 몇 분 안에 처리, 선생님 휴대폰에 한 줄 알림), 나머지는 `급함: 다음 정기`(실행기 정기 12:17·21:17이 줍는다). 회신·보고는 `다음 정기`. 키·개인 정보·보유 종목은 쓰지 않는다(비공개 내용은 seoks-ledger `mail/<앱>/`에 두고 경로만).
+> **토스·한투 자료(허브 공지 2026-11-29, `core/toss/PLAN.md` 4절·8-4절)**: 토스·한투 자료는 `core/toss/read.py`로만 읽는다(토스·한투를 직접 부르지 않고 키를 묻지 않는다). 엔진은 토스 `us_daily` 종가로 교차 확인만(0.5% 넘게 다르면 경고, 값은 야후 그대로), 묶음 9-1절(`core/bridge/toss_brief.py`)에 개미 쏠림·순 신고가·국내 수급·국내 신용 과열이 들어간다. 자료가 없으면(None) 그 절은 빠지고 원래 원천 그대로 — 발행을 늦추지 않는다. 세션에 seoks-ledger가 붙어 있으면 `TOSS_LEDGER=<그 복제 폴더>`를 주고 돌린다. 첫 달은 참고(그림자)만, 근거 문장에는 출처 "토스증권"·"한국투자증권"을 단다. 편입은 12/31 전후 평가 → 선생님 확인 → core/decisions.
 
 ## 0. 준비
 1. 저장소 붙이기: `add_repo`(hangseokemail-spec/hangseokemail-spec.github.io, push) → `git clone --depth 1 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io /home/claude/hangseokemail-spec.github.io` → `register_repo_root`.
