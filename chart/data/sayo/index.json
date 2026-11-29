@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "SAN",
+   "n": "Banco Santander S.A.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 아직 내리막이에요. 지금 말고 11.52·11.10달러에서 나눠 사요",
+   "price": 11.91,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "DE",
    "n": "Deere & Company",
    "date": "2026-11-29",
@@ -969,5 +980,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:03 KST"
+ "updated": "2026-11-29 15:07 KST"
 }

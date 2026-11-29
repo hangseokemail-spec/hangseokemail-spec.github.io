@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:07:40+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "SAN",
+ "usd": 1.1012,
+ "tokens_in": 117994,
+ "tokens_out": 20951,
+ "tokens": {
+  "in": 23768,
+  "out": 20951,
+  "cache_write": 17522,
+  "cache_read": 76704
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "SAN 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3962,
+   "cache_write": 17522,
+   "cache_read": 10415,
+   "usd": 0.1694
+  },
+  {
+   "label": "SAN 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2806,
+   "cache_write": 0,
+   "cache_read": 27937,
+   "usd": 0.0622
+  },
+  {
+   "label": "SAN 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3007,
+   "cache_write": 0,
+   "cache_read": 27937,
+   "usd": 0.0662
+  },
+  {
+   "label": "SAN 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23420,
+   "out": 11176,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.8034
+  }
+ ]
+}
