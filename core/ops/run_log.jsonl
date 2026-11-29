@@ -52,3 +52,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "11:19:22", "app": "hq", "task": "O-hq-20", "start": "11:14", "end": "11:20", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 정기 실행, 하위 일꾼 없음(주 세션 토큰은 재는 길 없음)"}
 {"kind": "run", "date": "2026-11-29", "at": "11:19:23", "app": "hq", "task": "주문서실행기-바이오스폐간", "start": "11:14", "end": "11:25", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:20:34", "app": "hq", "task": "O-hq-바이오스폐간-2", "start": "11:13", "end": "11:30", "edition": null, "late_min": null, "missing": null, "note": "검증소 질문 3장 드라이브 문서로 모음, seoks.app/bios/ 302로 닫음(deploy_cf CLOSED·deploy-site·routes.json)"}
+{"kind": "run", "date": "2026-11-29", "at": "11:24:16", "app": "hq", "task": "O-hq-신호알림", "start": "11:20", "end": "11:27", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 바로 실행, 하위 일꾼 없음(주 세션 토큰은 재는 길 없음), 구글 드라이브 문서 4건 만들고 3건 이름 바꿈"}
