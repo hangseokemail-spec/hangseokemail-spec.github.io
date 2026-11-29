@@ -255,9 +255,10 @@ def run_kr_flow(t, o):
     if r is not None:
         data['net_rank'] = r
     recs = (data.get('KOSPI') or {}).get('records') or []
-    if not recs or recs[0].get('date') != today:
-        print(f'투자자별 매매대금이 아직 {today} 것이 아님 — 받은 만큼만 씀')
-    o.put('kr_flow', today, data, n=len(data), failed=f)
+    day = recs[0].get('date') if recs else today          # 파일 날짜 = 실제 국내 거래일
+    if day != today:
+        print(f'투자자별 매매대금 최신이 {day} — 그날 것으로 씀')
+    o.put('kr_flow', day, data, n=len(data), failed=f)
 
 
 def run_ping(t, o):
