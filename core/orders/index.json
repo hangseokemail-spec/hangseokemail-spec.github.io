@@ -53,9 +53,11 @@
   "pending": false
  },
  "top100": {
-  "hash": "97267f96940e",
-  "updated": "2026-11-28 09:33 KST",
-  "open": [],
-  "pending": false
+  "hash": "bbddb311d82e",
+  "updated": "2026-11-29 10:51 KST",
+  "open": [
+   "O-top100-2"
+  ],
+  "pending": true
  }
 }
