@@ -69,3 +69,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "13:19:02", "app": "hq", "task": "O-picker-주말작업", "start": "13:03", "end": "13:23", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 바로 실행 — 주말 작업 칸 고침·seed 만들었다 끔(redo가 대신), 하위 일꾼 없음"}
 {"kind": "run", "date": "2026-11-29", "at": "13:22:26", "app": "hq", "task": "O-picker-상한", "start": "13:21", "end": "13:22", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 바로 실행 — 상한 날짜 조건·편지 둘 처리, 하위 일꾼·외부 API 없음"}
 {"kind": "run", "date": "2026-11-29", "at": "13:26:46", "app": "hq", "task": "주문서실행기-O-picker-자료없는판정", "start": "13:11", "end": "13:26", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "13:33:01", "app": "hq", "task": "실행기-picker검증실로", "start": "13:13", "end": "13:46", "edition": "자동", "late_min": null, "missing": null, "note": "바로 실행 — 앞 세션 끝날 때까지 13분 기다림, 일꾼 없음"}

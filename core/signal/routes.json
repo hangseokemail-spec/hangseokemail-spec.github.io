@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-11-29 13:20 KST",
+ "updated": "2026-11-29 13:45 KST",
  "defaults": {
   "hold": [
    [
@@ -44,8 +44,7 @@
    "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_01K6VWsSFCgRnT1Ypa4c2nUk",
-   "mailbox_copy": "20261129-1320",
-   "note": "신호줄(수신기 깨움·사요 예약이 읽음)은 그대로 두고, 11/29 13:20 뒤 core/signal/picker/inbox/ 편지는 mailbox-bridge가 서버 /srv/seoks/mailbox/out/picker/에도 복사(옮기거나 '처리:'를 달지 않음 — mailbox_copy, O-picker-자료없는판정). Picker가 서버 in/picker/로 보낸 편지는 다른 앱처럼 core/signal/hq/inbox/로 넘어온다"
+   "note": "계정 B 사라짐(2026-11-29 13:11 선생님 \"이제 계정 b는 사라질꺼니까 처리할 내용은 검증실로 보내\") — Picker 일은 검증실(「Seoks 검증실」 — core/signal/picker/inbox/를 읽음). 지휘 본부 답장은 이 신호줄 폴더에만 쓰고 서버 out/picker/로 복사하지 않는다(13:20~13:4x 잠깐 있던 mailbox_copy는 뺌). 서버 in/picker/에 편지가 오면 다른 앱처럼 core/signal/hq/inbox/로 넘어온다"
   },
   "top100": {
    "name": "TOP100 실적 갱신(화·목)",

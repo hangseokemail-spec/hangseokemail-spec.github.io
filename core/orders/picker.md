@@ -42,6 +42,7 @@
 - 할 일: ① 서버 사요 실행(chart-api-sayo-auto·request·weekend)이 고친 코드(60a63cf — 자료를 못 읽으면 판정 미룸)를 쓰는지 확인 ② 18건 다시 판정 + 29종목 처음 판정을 그 코드로 서버 큐에(오늘 남은 상한 15달러 → 13:19 선생님 "올려"로 그날만 75 — O-picker-상한, 화~토 04:20~08:45 금지) ③ routes.json picker에 서버 우편함 복사(신호줄과 둘 다) ④ 답장 core/signal/picker/inbox/, 원 편지 처리·done/, 회신.
 - 실행: A 실행기
 - (지휘 본부가 실행기에 덧붙인 말(11/29 13:10)을 실행기가 옮겨 적음)
+- 고침(2026-11-29 13:45 — A 실행기, 선생님 13:11 "계정 b는 사라질꺼니까 처리할 내용은 검증실로 보내"): routes.json picker `mailbox_copy` 뺌 — Picker 답장은 core/signal/picker/inbox/(검증실)만, chart/CLAUDE.md 연락 줄·서버 우편함 README·hq.md·signal/README 한 줄, 답장 맨 위에 검증실 할 일. 회신 replies/2026-11-29-1345-picker-검증실로.md
 
 ## O-picker-상한 redo 오늘 하루 비용 상한 26.9 → 75달러 (선생님 결정 11/29 13:19 "올려")  [상태: 완료(2026-11-29 13:22 — A 실행기, 회신 replies/2026-11-29-1322-picker-상한.md)]
 - 할 일: 오늘(11/29)만 chart-api-sayo-redo 하루 상한 75달러, 내일부터 원래 상한(날짜 조건), 월 한도 100달러 검사 그대로. 상한 때문에 미룬 종목은 바로 이어 돌게 깨움(화~토 04:20~08:45 금지 그대로). 검증실 편지 처리·done/, 답장 core/signal/picker/inbox/, 회신 한 장.
