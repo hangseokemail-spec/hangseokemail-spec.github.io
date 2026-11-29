@@ -215,6 +215,11 @@ index e1e811d..b224040 100755
 - 할 일: core/reports/README.md(규칙 원본), 경제 앱 주문서마다 O-<앱>-리포트함 + 신호 편지(다음 정기), 리포트 수집 지침(PC_REPORTS.md·Street MP)에 저장 위치 바꾸기 줄, PLAN.md 3절 공용 자원 한 줄, 회신 + PushNotification.
 - 실행: A 실행기
 
+## O-hq-서브지휘선 서브 지휘선 — 드라이브 지시함 → core/dispatch/ → Actions → 신호 수신기 (11/29 21:41 선생님 "대안1, 만들어")  [상태: 완료(2026-11-29 21:50 — A 실행기, 회신 replies/2026-11-29-2150-hq-서브지휘선.md · 남은 것: 선생님이 Actions 비밀 SIG_TOKEN_hq 넣고 시험)]
+- 할 일: core/dispatch/README.md(흐름·받는 곳 이름표·겹침 막기·하루 10회·발행 보호 창·상태 줄), .github/workflows/dispatch.yml 「서브 지휘선」 + core/dispatch/dispatch.py(서버 signal-watch와 같은 부르기, 비밀 SIG_TOKEN_hq, 없으면 '비밀 없음'만 장부), 장부 core/dispatch/log.jsonl([skip ci]), core/signal/README.md·core/PLAN.md 한 줄씩.
+- 이미 된 것(지휘 본부): 드라이브 지시함·전달됨·지시서 틀, 예약 「지휘 본부 지시함 줍기」(trig_016sF8ekw7mi4TpkiVFCjmhb).
+- 실행: A 실행기
+
 ## O-bridge-리포트함 경제 리포트함 쓰기 — Seok's Bridge·Street MP (11/29 20:18 선생님 "경제 관련한 팀.. 리포트 수집하면 모아놓는 곳 만들어서 같이 모아두자. 반영하면 반영완료 폴더 안으로 옮겨두고.. 이거 정리해서 전체에 연락줘")  [상태: 새로]
 - 할 일: 리포트는 **드라이브 `AI/경제 리포트함`에서 읽고 넣는다**(리포트함 `1YnI5F9x7b4pO-HobYVKVgFnH6bPdyvWr` + 반영완료 `1EWT8G8kDJUFlleI7z2mWP0m5yeJu9KnF` 둘 다 읽기). 반영하면 `반영 기록` 시트(`1CDKZlexakqmmvjQT653x6ZKP8YdXcCXcE3Td6i0Iqa4`)의 그 줄을 채우고(반영한 날·앱·어디에 썼나) 반영완료로 옮긴다. 쓸 곳이 없으면 '쓸 곳 없음'으로 적고 옮긴다. 옮기기가 거절되면(선생님이 올린 파일) 다시 시도하지 말고 옮김 칸에 '드라이브 거절'만. 새로 받은 리포트는 앱이 따로 모아 두지 않고 리포트함에 `YYYYMMDD_증권사_제목.pdf`로 넣고 기록 한 줄. 규칙 원본 `core/reports/README.md`.
 - 지금까지 따로 쓰던 리포트 폴더가 있으면 지침(과 드라이브 지침서 사본)의 경로를 새 리포트함으로 고치고 회신한다. 쓰는 곳이 없으면 지침에 위 한 줄만 넣고 회신('따로 쓰던 폴더 없음').

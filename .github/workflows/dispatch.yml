@@ -1,0 +1,50 @@
+name: 서브 지휘선
+# 지휘 본부 지시서(core/dispatch/<받는 곳>/*.md)가 올라오면 「Seoks 신호 수신기」 루틴을 부른다(토큰 0 — 감시는 코드).
+# 주문 O-hq-서브지휘선(2026-11-29). 규칙 core/dispatch/README.md. 비밀값 SIG_TOKEN_hq(선생님이 넣음) — 없으면 '비밀 없음'만 장부에 적고 끝.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/dispatch/*/*.md"
+  schedule:
+    - cron: "50 23 * * 1-5"   # 화~토 08:50 KST — 발행 보호 창에 미룬 지시서 줍기
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "지시서 한 장 경로(비우면 새 지시서 전부)"
+        required: false
+        default: ""
+      dry:
+        description: "시험만(부르지 않고 장부에 dry)"
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: dispatch
+  cancel-in-progress: false
+jobs:
+  fire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: 새 지시서 모아 신호 수신기 부르기
+        env:
+          SIG_TOKEN_hq: ${{ secrets.SIG_TOKEN_hq }}
+          IN_PATH: ${{ github.event.inputs.path }}
+          IN_DRY: ${{ github.event.inputs.dry }}
+        run: |
+          if [ "$IN_DRY" = "true" ]; then python3 core/dispatch/dispatch.py run --path "$IN_PATH" --dry
+          else python3 core/dispatch/dispatch.py run --path "$IN_PATH"; fi
+      - name: 장부 커밋([skip ci])
+        run: |
+          if [ -n "$(git status --porcelain core/dispatch/log.jsonl)" ]; then
+            git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+            git add core/dispatch/log.jsonl
+            git commit -q -m "서브 지휘선: 장부 $(tail -1 core/dispatch/log.jsonl | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status",""))') [skip ci]"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi

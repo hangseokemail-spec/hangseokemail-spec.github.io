@@ -23,13 +23,13 @@
   "pending": true
  },
  "hq": {
-  "hash": "548b1d5240a4",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "7ab5e1ea6a35",
+  "updated": "2026-11-29 21:48 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "548b1d5240a4"
  },
  "paper": {
