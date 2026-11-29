@@ -139,7 +139,7 @@ def c_anthropic(v):
 
 
 def c_dart(v):
-    code, _, b = http('https://opendart.fss.or.kr/api/company.json?corp_code=00126380&crtfc_key=' + urllib.parse.quote(v))
+    code, _, b = http('https://opendart.fss.or.kr/api/list.json?page_count=1&crtfc_key=' + urllib.parse.quote(v))  # 공시 목록 1건(기업개황은 상태 100이 나옴)
     try:
         s = json.loads(b).get('status')
     except ValueError:
@@ -176,7 +176,7 @@ def used_keys():
         return None
     used = set()
     for j in d.get('jobs', []):
-        if j.get('name') == 'key-health' or not j.get('enabled', True) or j.get('where', 'server') == 'cloud':
+        if j.get('name') == 'key-health' or not j.get('enabled', True) or j.get('where', 'server') == 'cloud' or not j.get('cron'):  # 손으로만 도는 시험 작업도 뺌
             continue
         used.update(j.get('env', []) + j.get('env_opt', []) + list((j.get('env_map') or {}).values()))
     if 'GH_TOKEN' in used:
