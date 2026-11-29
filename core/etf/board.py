@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Active ETF 판 — Seok's Bridge 'Active ETF' 탭 자료(2026-11-30 선생님 06:01·06:07, Street MP 자리).
+
+선생님: "액티브 ETF들 매일 정보 받아서 그네들의 아이디어 가져오자. 비중은 뭘 많이 가지고 있는지, 오늘 하루 뭘 사고 뭘 팔았는지,
+공통적으로 많이 들고 있는게 뭔지.. 미국 주식을 대상으로 하는 것만 … 각 하우스 별로도 구분해주고 … 각 Etf별로도 … 수익률 넣고 …
+모든 회사들 공통적으로 많이 들고 있는거 top10 … 시장을 이긴(에센피, 나스닥 기준.. 둘중 하나 선택) 상품들만 모아서 어떤걸 들고 있는지"
+
+  python3 core/etf/board.py --hold <원장>/snap/etf/us_hold/state.json --hist <원장>/snap/etf/board_hist --out core/etf/board.json
+입력: etf-us-changes(평일 20:10)가 채우는 국내 상장 액티브 ETF 52개의 미국 주식 보유(수량·비중) — 원장 snap/etf/us_hold/state.json
+수익률: 토스증권 일봉(core/toss — 서버 토큰 하나 공유), 비교 기준은 같은 원화 ETF(TIGER 미국S&P500 360750 · TIGER 미국나스닥100 133690)
+        — 환율 효과가 같아 공정하다. 1주·1·3·6개월·최근 200거래일.
+샀다·팔았다: ETF마다 바로 앞 보유일 대비 **수량** 변화(±2% 넘게) — 비중은 주가 따라 움직이므로 수량으로 가린다. 새로 담음·뺌은 따로.
+공개: 보유·비중은 운용사가 매일 공개하는 자료. 화면엔 우리 계산 결과만.
+"""
+import argparse, datetime as dt, json, os, sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+NOW = dt.datetime.now(KST)
+HERE = os.path.dirname(os.path.abspath(__file__))
+BENCH = {'spx': ('360750', 'S&P500'), 'ndx': ('133690', '나스닥100')}
+PERIODS = {'1w': 5, '1m': 21, '3m': 63, '6m': 126, 'max': 199}
+QTY_EPS = 0.02
+
+
+def toss_closes(codes):
+    """종목코드 → [(날짜, 종가)] 오래된 것부터. 토스 비밀값이 없으면 빈 dict."""
+    if not (os.environ.get('TOSS_CLIENT_ID') and os.environ.get('TOSS_CLIENT_SECRET')):
+        print('토스 비밀값 없음 — 수익률 없이 만든다')
+        return {}
+    sys.path.insert(0, os.path.join(HERE, '..', 'toss'))
+    from toss import Toss, TossError
+    t = Toss(os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'state', 'toss'))
+    out = {}
+    for c in codes:
+        for sym in (c, 'A' + c):
+            try:
+                r = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': 200, 'adjusted': 'true'})
+                bars = [(b['timestamp'][:10], float(b['closePrice'])) for b in (r or {}).get('candles', []) if b.get('closePrice')]
+                if bars:
+                    out[c] = sorted(bars)
+                    break
+            except TossError:
+                continue
+            except (TypeError, ValueError, KeyError):
+                continue
+    print(f'토스 일봉 {len(out)}/{len(codes)}')
+    return out
+
+
+def rets(bars):
+    if not bars or len(bars) < 2:
+        return {}
+    last = bars[-1][1]
+    out = {}
+    for k, n in PERIODS.items():
+        if len(bars) > n or k == 'max':
+            base = bars[-(n + 1)][1] if len(bars) > n else bars[0][1]
+            if base:
+                out[k] = round((last / base - 1) * 100, 2)
+    out['from'] = bars[-(PERIODS['max'] + 1)][0] if len(bars) > PERIODS['max'] else bars[0][0]
+    out['asof'] = bars[-1][0]
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hold', required=True)
+    ap.add_argument('--hist', required=True)
+    ap.add_argument('--out', default=os.path.join(HERE, 'board.json'))
+    a = ap.parse_args()
+    hold = json.load(open(a.hold, encoding='utf-8'))
+    os.makedirs(a.hist, exist_ok=True)
+
+    # 지난 스냅숏(ETF마다 지금 보유일보다 앞선 가장 최근 것)
+    hist_files = sorted(f for f in os.listdir(a.hist) if f.endswith('.json'))
+    past = {}
+    for f in hist_files:
+        try:
+            past[f[:-5]] = json.load(open(os.path.join(a.hist, f), encoding='utf-8'))
+        except (OSError, ValueError):
+            pass
+
+    def prev_of(code, asof):
+        for d in sorted(past, reverse=True):
+            p = past[d].get(code)
+            if p and p.get('date') and p['date'] < asof:
+                return p
+        return None
+
+    etfs, snap = [], {}
+    for code, v in hold.items():
+        c = v.get('cur') or {}
+        h = c.get('h') or {}
+        if not h:
+            continue
+        snap[code] = {'date': c.get('date'), 'h': {t: list(x[:3]) for t, x in h.items()}}
+        names = {t: x[2] for t, x in h.items() if len(x) > 2}
+        top = sorted(([t, names.get(t, t), round(float(x[1] or 0), 2)] for t, x in h.items()), key=lambda r: -r[2])
+        chg = {'new': [], 'out': [], 'buy': [], 'sell': []}
+        p = prev_of(code, c.get('date') or '')
+        if p:
+            ph = p['h']
+            for t, x in h.items():
+                if t not in ph:
+                    chg['new'].append([t, names.get(t, t), round(float(x[1] or 0), 2)])
+                else:
+                    q0, q1 = float(ph[t][0] or 0), float(x[0] or 0)
+                    if q0 > 0 and abs(q1 / q0 - 1) > QTY_EPS:
+                        row = [t, names.get(t, t), round((q1 / q0 - 1) * 100, 1), round(float(x[1] or 0) - float(ph[t][1] or 0), 2)]
+                        chg['buy' if q1 > q0 else 'sell'].append(row)
+            for t, x in ph.items():
+                if t not in h:
+                    chg['out'].append([t, x[2] if len(x) > 2 else t, round(float(x[1] or 0), 2)])
+            chg['since'] = p['date']
+        etfs.append({'code': code, 'name': c.get('name'), 'house': c.get('house'), 'asof': c.get('date'), 'src': c.get('src'),
+                     'n': len(h), 'top': top, 'chg': chg})
+
+    # 수익률
+    closes = toss_closes([e['code'] for e in etfs] + [b[0] for b in BENCH.values()])
+    for e in etfs:
+        e['ret'] = rets(closes.get(e['code']))
+    bench = {k: {'code': c, 'name': n, 'ret': rets(closes.get(c))} for k, (c, n) in BENCH.items()}
+
+    # 집계
+    N = len(etfs)
+
+    def agg(group):
+        m = {}
+        for e in group:
+            for t, nm, w in e['top']:
+                r = m.setdefault(t, {'t': t, 'name': nm, 'cnt': 0, 'sum': 0.0})
+                r['cnt'] += 1
+                r['sum'] += w
+        out = [[r['t'], r['name'], r['cnt'], round(r['sum'] / max(1, len(group)), 2)] for r in m.values()]
+        return sorted(out, key=lambda r: (-r[2], -r[3]))
+
+    common = agg(etfs)[:30]
+    houses = {}
+    for e in etfs:
+        houses.setdefault(e['house'] or '?', []).append(e)
+    house_rows = []
+    for hname, g in sorted(houses.items(), key=lambda x: -len(x[1])):
+        by_w = sorted(agg(g), key=lambda r: (-r[3], -r[2]))[:15]
+        house_rows.append({'house': hname, 'etfs': [e['code'] for e in g], 'top': by_w})
+    flow = {}
+    for e in etfs:
+        for kind in ('new', 'buy', 'sell', 'out'):
+            for r in e['chg'].get(kind, []):
+                f = flow.setdefault(r[0], {'t': r[0], 'name': r[1], 'new': 0, 'buy': 0, 'sell': 0, 'out': 0})
+                f[kind] += 1
+                if r[1] != r[0]:
+                    f['name'] = r[1]
+    flow_rows = sorted(flow.values(), key=lambda f: -(f['new'] + f['buy'] + f['sell'] + f['out']))
+    asofs = sorted({e['asof'] for e in etfs if e['asof']})
+    out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': asofs[-1] if asofs else None, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
+           'n_etfs': N, 'n_houses': len(houses), 'bench': bench, 'periods': list(PERIODS),
+           'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
+           'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유(TIME·ACE는 운용사 홈페이지 당일, 나머지는 WiseReport라 하루 늦음) · 샀다/팔았다는 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
+    json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    day = out['asof'] or NOW.strftime('%Y-%m-%d')
+    json.dump(snap, open(os.path.join(a.hist, f'{day}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    nchg = sum(len(e['chg'].get(k, [])) for e in etfs for k in ('new', 'out', 'buy', 'sell'))
+    print(f"ETF {N}개 · 하우스 {len(houses)} · 보유일 {out['asof_range']} · 변화 {nchg}건 · 공통 1위 {common[0][0] if common else '-'}"
+          f" · 수익률 있는 ETF {sum(1 for e in etfs if e['ret'])}")
+
+
+if __name__ == '__main__':
+    main()

@@ -2476,7 +2476,8 @@
      "message": "증권사 리포트 원문 {kst_date} {kst_hm}(서버 core-mp)"
     }
    ],
-   "note": "증권사 모델 포트폴리오(core/mp/README.md). 게임 시간(13~21시)·아침 정시 창을 피해 21:47·23:47"
+   "note": "꺼짐 11/30 선생님 06:07 \"그래 그럼..이걸로 넣자\"(Street MP를 Active ETF로 바꿈). 리포트 보관은 report-keep. 증권사 모델 포트폴리오(core/mp/README.md). 게임 시간(13~21시)·아침 정시 창을 피해 21:47·23:47",
+   "enabled": false
   },
   {
    "name": "core-reports",
@@ -2937,6 +2938,59 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
    "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전)",
+   "need_1201": "좋음"
+  },
+  {
+   "name": "etf-board",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "45 20 * * 1-5",
+    "50 3 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "env_opt": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-board.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/etf/board.py --hold \"$RUNNER_TMP/ledger/snap/etf/us_hold/state.json\" --hist \"$RUNNER_TMP/ledger/snap/etf/board_hist\" --out core/etf/board.json"
+   ],
+   "timeout_min": 8,
+   "commit": [
+    {
+     "paths": [
+      "core/etf/board.json"
+     ],
+     "message": "Active ETF 판 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/etf/board_hist"
+     ],
+     "message": "Active ETF 보유 스냅숏 {kst_date} {kst_hm}(서버 etf-board)"
+    }
+   ],
+   "where": "server",
+   "where_why": "토스 토큰·허용 IP가 서버",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 52개 ETF 93KB)",
+   "note": "11/30 선생님 06:01·06:07 Active ETF 탭(Street MP 자리): etf-us-changes(20:10) 보유 → 하우스별·ETF별·공통 TOP·오늘 산 것/판 것(수량 ±2%)·수익률(토스 일봉, 기준 TIGER 미국S&P500·나스닥100) → core/etf/board.json → desk Active ETF 탭. 20:45, 예비 03:50",
    "need_1201": "좋음"
   }
  ],
