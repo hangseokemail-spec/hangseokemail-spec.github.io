@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "BABA",
+   "n": "Alibaba Group Holding Limited",
+   "date": "2026-11-29",
+   "verdict": "마요",
+   "confidence": 68,
+   "headline": "반등했지만 하락 추세는 그대로예요. 지금은 사지 말고 91.99달러 종가 회복을 기다려요",
+   "price": 89.68,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "AXP",
    "n": "American Express",
    "date": "2026-11-29",
@@ -441,17 +452,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "BABA",
-   "n": "Alibaba Group Holding Limited",
-   "date": "2026-11-27",
-   "verdict": "마요",
-   "confidence": 68,
-   "headline": "값은 싸지만 아직 떨어지는 중이에요. 지금은 사지 말고 91.99달러 회복을 기다려요",
-   "price": 86.26,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "TSM",
    "n": "Taiwan Semiconductor Manufacturing Company Ltd.",
    "date": "2026-11-27",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:01 KST"
+ "updated": "2026-11-29 14:04 KST"
 }
