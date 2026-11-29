@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T18:12:03+09:00",
+ "updated": "2026-11-29T18:22:21+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1738-hq-top100·guru13f-공지-전달.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T17:31:36+09:00"
-  },
   "core/signal/hq/inbox/20261129-1745-picker-한투-1단계-넣음.md": {
    "app": "hq",
    "status": "next-regular",
@@ -42,6 +37,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T18:12:03+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1821-paper-리포트-창고-구글드라이브·텔레그램-넓게.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-11-29T18:22:21+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNskswN5cxFPTmKtooQ"
   },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
