@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "COP",
+   "n": "ConocoPhillips",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "추세는 좋지만 지금 값은 먹을 게 적어요. 134·130달러 눌림에서 나눠 사요",
+   "price": 136.8,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "DHR",
    "n": "Danaher Corporation",
    "date": "2026-11-29",
@@ -1024,5 +1035,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:19 KST"
+ "updated": "2026-11-29 15:21 KST"
 }
