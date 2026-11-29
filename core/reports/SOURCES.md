@@ -1,0 +1,53 @@
+# 증권사 리포트·자료 받는 법 (지침 원본)
+
+2026-11-29 선생님 지시 "지금 받을 수 있는 방법 다 지침에 두고". 모든 앱(Paper·Bridge·풍향계·Picker·Stock·TOP100·13F)은 증권사 리포트가 필요하면 **새로 수집하지 말고 아래에서 읽는다.** 새 원천을 찾으면 이 문서에 한 줄 더하고 지휘 본부에 편지(`core/signal/hq/inbox/`).
+
+## 1. 어디에 쌓이나
+| 무엇 | 위치 | 공개 | 만드는 곳 |
+|---|---|---|---|
+| 그날 많이 본 리포트 목록(조회수 순, 제목·증권사·주소) | `core/reports/latest.json`, `core/reports/daily/<날짜>.json` (`top10` 국내종목 뺀 10건 · `top10_company` 국내종목 10건 · `all` 전체) | 공개 | 서버 작업 `core-reports`(월~금 10:07·21:27) |
+| 증권사 모델 포트폴리오(Street MP) | `core/mp/latest.json`, `core/mp/<시리즈>/<발간일>.json` — 시리즈·상태는 `core/mp/README.md` | 공개(티커·편입/편출·주소만) | 서버 작업 `core-mp`(월~금 21:47·23:47) |
+| 리포트 원문 PDF | seoks-ledger `reports/<YYYY-MM>/<날짜>_<증권사>_<제목>.pdf` | **비공개** | 위 두 작업 |
+| 텔레그램 '석학들의 마켓 (인)사이트 PRO'(@getfeed) 글과 첨부 | seoks-ledger `reports/telegram/getfeed/` (Paper 텔레그램 수집이 쌓음 — 편지 2026-11-29) | **비공개** | Paper `nd-telegram` |
+
+- 리포트에는 대부분 "무단 배포 금지"가 적혀 있다. **원문·문장·비중 숫자는 공개 저장소·공개 화면에 두지 않는다.** 공개 쪽은 제목·증권사·종목 티커·주소와 우리 계산 결과만.
+
+## 2. 받는 방법 (되는 것)
+### 2-1. 네이버 증권 리서치 — 주 원천
+- 주소: `https://stock.naver.com/research/<칸>` — 칸: `daily`(데일리) `invest`(투자전략) `industry`(산업분석) `company`(국내종목) `economy`(경제분석) `debenture`(채권분석). 옛 `finance.naver.com/research/…`는 여기로 넘어간다.
+- **방법: 공개 화면을 헤드리스 크롬(playwright)으로 열고, 화면이 스스로 받아 오는 목록을 그대로 읽는다.** 아래로 굴리면 15건씩 더 온다(투자전략은 하루 약 15건). 목록 한 건에 `nid` `title` `brokerName` `brokerCode` `writeDate` `readCount`(조회수)가 있다.
+- 원문 PDF: 리포트 화면 `https://stock.naver.com/research/<칸>/<nid>`을 열면 화면이 `https://stock.pstatic.net/stock-research/…pdf`를 불러온다 — 그 주소를 받아 내려받는다.
+- 하지 않는 것: 화면 뒤의 내부 주소를 직접 두드리기(지휘 본부 작업 공간에서 막힘), 로그인.
+- 코드: `core/mp/collect.py`(`scan`·`pdf_url`·`pdf_text`), `core/reports/top.py`. 서버에 크롬·poppler가 있어야 한다(`core/runner/bootstrap.sh`).
+- 텍스트: `pdftotext -layout`(poppler). pypdf·pdfplumber는 표 모양이 깨져 시리즈 해석이 안 됨(11/29 시험).
+
+### 2-2. 정기 시리즈 (네이버에서 확인한 것)
+| 증권사 | 시리즈 | 칸 | 주기 | 쓰임 |
+|---|---|---|---|---|
+| 신한 | Daily 신한생각 — 1면 '해외 주식 및 ETF 추천 종목' | 데일리 | 영업일 | Street MP(월간 탑픽 10선을 매일 실음) |
+| 신한 | 12월 해외주식 탑픽 10선 | 데일리 | 월말 | 같은 목록의 원본 |
+| 신한 | 참신한 자산전략 — 신한 포트폴리오(자산배분·글로벌 주식) | 투자전략 | 월초 | Street MP |
+| 신한 | 신한 M.R.I, ETF 수급 Weekly | 투자전략 | 주간 | 시황·수급 |
+| iM | [Global Watchlist] | 투자전략 | 약 2주 | Street MP |
+| 하나 | [Global ETF] ETF 트렌드 & 포트폴리오 | 투자전략 | 화요일 | Street MP |
+| 하나 | [실전 퀀트(Quant MP)], 화수분전략 | 투자전략 | 주간 | 참고 |
+| 한화 | [MP전략] — **국내** 모델 포트폴리오 | 투자전략 | 월 중순 | 국내 참고(미국 5050 MP는 2026년 네이버에 없음) |
+| 키움 | Kiwoom ETF Weekly | 투자전략 | 월요일 | 미국 상장 ETF 자금 흐름·수익률(추천 목록 없음) |
+| KB | KB 리서치 모닝코멘트 · 장마감코멘트 | 데일리 | 영업일 | 시황(11/25·11/27 원문엔 추천 종목 표 없음 — 확인 중) |
+
+### 2-3. 증권사 자체 사이트
+| 증권사 | 상태 | 대안 |
+|---|---|---|
+| 미래에셋 | 리서치 원문 PDF는 공개(`securities.miraeasset.com/bbs/maildownload/…`, 로그인 없음). 게시판 목록(`bbs/board/message/list.do?categoryId=1539`)이 해외 자동 접속에 빈 화면 | 서울 서버에서 시험 → 안 되면 선생님 PC Claude 앱 브라우저(로그인 불필요, 수집 시각에 PC만 켜져 있으면 됨) |
+| 삼성 | `samsungpop.com` 원문 PDF가 해외 접속에 410 | 서울 서버에서 시험 → 안 되면 위와 같은 대안 |
+| 신한금융 아카이브 | `shinhangroup.com/kr/archive/business/detail/1008` 참신한 자산전략 요약 공개 | 네이버로 충분 |
+
+### 2-4. 텔레그램
+- **@getfeed '석학들의 마켓 (인)사이트 PRO'**: 매일 '데일리 리포트(조회수 순 10건)'와 전략 보고서 링크가 올라온다. 링크는 네이버 리서치 화면·PDF로 간다.
+  - 공개 미리보기 `https://t.me/getfeed/<번호>`는 본문만 보이고 링크 주소가 빠진다 → 링크·첨부까지는 **Paper `nd-telegram`(선생님 텔레그램 세션, Telethon)** 이 읽는다.
+  - 조회수 순 목록 자체는 2-1에서 같은 것을 만든다(`core/reports`, 11/27 1위 KB 모닝코멘트로 일치 확인).
+
+## 3. 못 쓰는 것
+- 깃허브 Actions(11/28부터 안 씀 — 모든 정기 작업은 아마존 서버 `core/runner/jobs.json`).
+- 웹 읽기 도구(WebFetch)는 네이버·텔레그램 일부를 막는다 — 확인용으로만.
+- 한화 미국주식 5050 MP: 2026년 공개 원천 없음.
