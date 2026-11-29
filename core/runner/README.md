@@ -159,7 +159,9 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 - 공개 주소(Pages·raw)가 404인 동안 다른 앱 자료를 읽는 코드는 `core/tools/ghfetch.py`(토큰 API)를 써야 한다 — 서버는 깃허브 토큰을 GITHUB_TOKEN으로 넣어 준다(bridge-model·core-fresh).
 
 ## 8. Picker 화면 단추 받는 곳 (O-picker-받는곳, 2026-11-29 선생님 승인 — 검증실 질문 2번 안 A, 깃허브 없음)
-- 주소 **https://picker-api.3-34-169-45.sslip.io** (DNS 없이 바로) → Caddy(443, `disable_http_challenge`) → `127.0.0.1:8790` systemd **`seoks-picker-api`**(전용 사용자 `seoks-picker`, `Restart=always`, 6시간마다 다시 켜져 허브 코드 반영, 메모리 80M). 코드 `picker_api.py serve`(표준 라이브러리만).
+- 주소 **https://picker-api.3-34-169-45.sslip.io** (DNS 없이 바로) → Caddy(443, `disable_http_challenge`) → `127.0.0.1:8795` systemd **`seoks-picker-api`**(전용 사용자 `seoks-picker`, `Restart=always`, 6시간마다 다시 켜져 허브 코드 반영, 메모리 80M). 코드 `picker_api.py serve`(표준 라이브러리만).
+- **포트 8795**(처음 계획 8790은 블록팡 API `blockpang-api.service` 몫이라 11/29 11:59 설치 때 8795로 깔았다). 서버 포트는 `core/runner/ports.md` 장부를 먼저 보고 고른다.
+- **설치 끝(2026-11-29 11:59 지휘 본부, Lightsail 터미널)**: seoks-picker-api active(127.0.0.1:8795), Caddy 블록 추가(백업 `/etc/caddy/Caddyfile.bak.1129-115945`), https `/health` 200·`key_set` true, caddy·gugutop·nova-ask active, gugutop·blockpang 200.
 - `POST /sayo` `{"ticker","mode":"다시|꼼꼼히|긴급|바로","reason"}` → 202 `{req, queued_at, state:"queued", position}` · `GET /status?req=` → `{req, state: queued|running|done|error, ticker, mode, queued_at, started_at, finished_at, result{verdict, headline, date, team, urgent, pending, shown, note}}` · `GET /health` → `{ok, key_set, queued, running, today, limit_day}`(키 없이).
 - 인증 헤더 `X-Picker-Key` = 서버 비밀값 `PICKER_REQ_KEY`(상수시간 비교, 비밀값이 없으면 503 `no-server-key`로 모두 거절, 같은 주소 틀린 키 10분 10번 넘으면 429). CORS는 `https://seoks.app`만. 하루(KST) 20건(429 `day-limit`), 같은 티커 10분 1번(429 `ticker-wait`, `Retry-After`). 긴급은 이유 필수(400 `reason-required`).
 - 큐: `/srv/seoks/state/picker/req/<req>.json`(요청·상태 — 이유 원문은 여기만, 커밋 안 함) + `wake/<req>`(표시) — 폴더 `seoks-picker:seoks-pq` 2770, 실행기 사용자 `seoks`도 `seoks-pq`. 실행기 작업 `chart-api-sayo-request`가 `wake_dir`로 깨어 처리.

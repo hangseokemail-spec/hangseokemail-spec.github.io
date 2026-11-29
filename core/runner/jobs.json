@@ -279,7 +279,7 @@
      "08:45"
     ]
    ],
-   "note": "O-picker-받는곳(11/29 선생님 승인 '2번 진행해' — 검증실 질문 2번 안 A): 화면 단추(다시·꼼꼼히·긴급·바로)를 깃허브 없이 서버 받는 곳(core/runner/picker_api.py serve, systemd seoks-picker-api 127.0.0.1:8790, https://picker-api.3-34-169-45.sslip.io)이 받아 큐(/srv/seoks/state/picker/req)에 넣고 wake/에 표시 → 이 작업이 1분 안에 줄 서서 차례로 '그 종목 계산(묵었으면) → sayo_api.py one → api_commit.py'. 상태는 요청 파일(queued·running·done·error)로 받는 곳 GET /status가 돌려줌. 키가 없으면 요청마다 error(no-api-key)로 남기고 작업은 성공. 아침 창 04:20~08:45엔 시작 안 함(요청은 줄에 남음). 시각표(cron)는 두지 않음 — 무거운 작업 10분 칸을 안 차지하게(memgrid 0). 작업이 깨져 남은 요청은 다음 새 요청 때 함께 처리, 3시간 넘은 running은 error로 정리",
+   "note": "O-picker-받는곳(11/29 선생님 승인 '2번 진행해' — 검증실 질문 2번 안 A): 화면 단추(다시·꼼꼼히·긴급·바로)를 깃허브 없이 서버 받는 곳(core/runner/picker_api.py serve, systemd seoks-picker-api 127.0.0.1:8795(8790은 블록팡 API 몫), https://picker-api.3-34-169-45.sslip.io)이 받아 큐(/srv/seoks/state/picker/req)에 넣고 wake/에 표시 → 이 작업이 1분 안에 줄 서서 차례로 '그 종목 계산(묵었으면) → sayo_api.py one → api_commit.py'. 상태는 요청 파일(queued·running·done·error)로 받는 곳 GET /status가 돌려줌. 키가 없으면 요청마다 error(no-api-key)로 남기고 작업은 성공. 아침 창 04:20~08:45엔 시작 안 함(요청은 줄에 남음). 시각표(cron)는 두지 않음 — 무거운 작업 10분 칸을 안 차지하게(memgrid 0). 작업이 깨져 남은 요청은 다음 새 요청 때 함께 처리, 3시간 넘은 running은 error로 정리",
    "need_1201": "아니오",
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)·서버 받는 곳 큐",

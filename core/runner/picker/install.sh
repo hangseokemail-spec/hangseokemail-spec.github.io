@@ -7,7 +7,7 @@
 #   2. queue dir /srv/seoks/state/picker/{req,wake}  (seoks-picker:seoks-pq 2770)
 #   3. /usr/local/sbin/seoks-picker-key  (root: copies ONLY the PICKER_REQ_KEY line of /etc/seoks/secrets.env
 #      to /run/seoks-picker/key, owner seoks-picker, 0400 — value never printed)
-#   4. systemd: seoks-picker-api.service (127.0.0.1:8790, Restart=always), seoks-picker-key.path (+ .service)
+#   4. systemd: seoks-picker-api.service (127.0.0.1:8795, Restart=always — 8790 is blockpang-api), seoks-picker-key.path (+ .service)
 #   5. Caddy: backup -> append block picker-api.3-34-169-45.sslip.io (443 only, disable_http_challenge) -> validate -> reload
 #   6. checks: local /health, https /health, systemctl is-active caddy gugutop nova-ask seoks-picker-api
 # Output is English only (the Lightsail web terminal cannot show Korean).
@@ -18,7 +18,7 @@ HUB=/srv/seoks/hub
 APP=$HUB/core/runner/picker_api.py
 Q=/srv/seoks/state/picker
 HOST=picker-api.3-34-169-45.sslip.io
-PORT=8790
+PORT=8795   # 8790 = blockpang-api (do not use). Port ledger: core/runner/ports.md
 say(){ echo "== $*"; }
 
 say "0/6 checks"

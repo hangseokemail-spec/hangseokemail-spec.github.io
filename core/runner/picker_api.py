@@ -2,7 +2,7 @@
 """Picker 화면 단추 받는 곳 — 깃허브 없이 서버가 '사요? 마요?' 재판정 요청을 받는다(주문 O-picker-받는곳, 2026-11-29 선생님 승인).
 
 표준 라이브러리만 쓴다. 두 쪽이 한 파일에 있다.
-  python3 picker_api.py serve [--host 127.0.0.1 --port 8790 --dir /srv/seoks/state/picker --key-file /run/seoks-picker/key]
+  python3 picker_api.py serve [--host 127.0.0.1 --port 8795 --dir /srv/seoks/state/picker --key-file /run/seoks-picker/key]
       HTTP 받는 곳(systemd seoks-picker-api, 전용 사용자 seoks-picker). Caddy https://picker-api.3-34-169-45.sslip.io → 여기.
   python3 picker_api.py idle  --dir …      할 요청이 없으면 0(실행기 skip_if용 — 지금은 wake_dir로 깨우므로 예비)
   python3 picker_api.py work  --dir … [--max 6] [--simulate]
@@ -469,7 +469,7 @@ def main():
     ap.add_argument('what', choices=['serve', 'work', 'idle'])
     ap.add_argument('--dir', default='/srv/seoks/state/picker')
     ap.add_argument('--host', default='127.0.0.1')
-    ap.add_argument('--port', type=int, default=8790)
+    ap.add_argument('--port', type=int, default=8795)  # 8790은 블록팡 API 몫 — 포트 장부 core/runner/ports.md
     ap.add_argument('--key-file', default='/run/seoks-picker/key')
     ap.add_argument('--hub', default=os.environ.get('GITHUB_WORKSPACE', '.'))
     ap.add_argument('--max', type=int, default=6)
