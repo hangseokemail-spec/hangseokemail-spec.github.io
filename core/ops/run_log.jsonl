@@ -58,3 +58,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "11:37:27", "app": "hq", "task": "실행기-picker-답장", "start": "11:36", "end": "11:40", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:40:30", "app": "hq", "task": "O-paper-지표차트", "start": "11:32", "end": "11:52", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:40:55", "app": "picker", "task": "O-picker-받는곳", "start": "11:31", "end": "11:40", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "11:50:03", "app": "hq", "task": "팔도마블", "start": "11:45", "end": "12:05", "edition": "자동", "late_min": null, "missing": null, "note": null}
