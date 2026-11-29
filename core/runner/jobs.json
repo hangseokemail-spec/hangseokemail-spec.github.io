@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-29 (O-hq-액션서버 — 배포 정시 창 30초 감시: 풍향계 06:30·Paper 07:00·SEOKONOMY 07:30·Bridge 08:30)",
+ "updated": "2026-11-29 (Picker 신호 편지 13:10 — 상위 100 빈 종목 처음 판정 일회성 chart-api-sayo-seed-once, 주말 작업 내용·시간 늘림)",
  "lanes": [
   "codex",
   "live-chart",
@@ -195,10 +195,41 @@
    ],
    "finally": [
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
-    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 50위 밖 네 명(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 네 명 확정·상위 100 처음 판정(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
    ],
-   "timeout_min": 120,
-   "note": "11/29 Picker 편지(깃허브 의존 없애기 1번) — 깃허브 chart-api.yml sayo-weekend(17 4 * * 6,0 UTC = 토·일 13:17 KST)을 서버로. 시총 50위 밖 네 명 하루 2종목. 키가 없거나 설정에서 끄면 건너뜀. 13~21시 게임 시간이지만 60MB라 한도 안",
+   "timeout_min": 180,
+   "note": "11/29 Picker 편지(깃허브 의존 없애기 1번) — 깃허브 chart-api.yml sayo-weekend(17 4 * * 6,0 UTC = 토·일 13:17 KST)을 서버로. 11/29 13:10 Picker 편지로 내용이 늘어남: 평일 임시 갱신한 50위 밖 네 명 조건 종목 확정 하루 2 + 상위 100 빈 종목 처음 판정 하루 6(최대 8종목이라 timeout 120→180). 키가 없거나 설정에서 끄면 건너뜀. 13~21시 게임 시간이지만 60MB라 한도 안",
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+  },
+  {
+   "name": "chart-api-sayo-seed-once",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-11-29T13:00",
+   "once_until": "2026-11-29T20:30",
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python sayo_api.py auto seed"
+   ],
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 상위 100 처음 판정 채움(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ],
+   "timeout_min": 330,
+   "note": "11/29 13:10 Picker 신호 편지 ①(선생님 결정 11/29 12:50~12:57 '빈 29종목은 이번 주말에 한꺼번에', 월 한도 100달러 — config 반영): 시총 상위 100 중 판정 없는 종목(편지 기준 29개)을 네 명이 처음 판정. 오늘 한 번만(once, 20:30 지나면 안 돎). 저장소 잠금으로 chart-api-sayo-weekend(13:17)와 겹치지 않고 차례로 돎 — 먼저 돈 쪽이 채운 종목은 뒤쪽이 건너뜀. 월 한도에 닿으면 sayo_api가 뒤 종목부터 미룸(주말 작업이 하루 6씩 이어 받음). 키가 없거나 설정에서 끄면 건너뜀",
    "need_1201": "아니오",
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
