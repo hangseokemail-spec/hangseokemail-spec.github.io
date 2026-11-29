@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261128b">
+<link rel="stylesheet" href="style.css?v=20261129b">
 </head>
 <body>
 <header class="top">
@@ -33,9 +33,10 @@
 
   <!-- 0. 첫 화면: 시총 상위 100 보드 -->
   <section id="board" hidden>
-    <div class="card mkt" id="b-mkt"></div>
-    <!-- 오늘의 TOP10: 기술 지표만 보고 '지금 당장 산다면'(최대 10개, 없으면 0개). data/top10.json + 지금 가격 -->
+    <!-- 오늘의 TOP10: 기술 지표만 보고 '지금 당장 산다면'(최대 10개, 없으면 0개). data/top10.json + 지금 가격 — 11/29 선생님 요청으로 맨 위 -->
     <div class="card t10" id="b-top10" hidden></div>
+    <!-- 시장 판정: 판정 한 줄만 보이고 수치·꼭지·바닥 점검은 접음(11/29 선생님 요청) -->
+    <div class="card mkt" id="b-mkt"></div>
     <div class="card">
       <div class="card-head"><h2>시총 상위 100 한눈에</h2><span class="hint" id="b-asof"></span></div>
       <div class="b-sum" id="b-sum"></div>
@@ -182,7 +183,7 @@
 <div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="api.js?v=20261129d"></script>
+<script src="api.js?v=20261129b"></script>
 <script src="app.js?v=20261129b"></script>
 </body>
 </html>

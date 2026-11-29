@@ -286,10 +286,10 @@
   /* 판정 의뢰: 의뢰 문구를 복사하고 Claude 프로젝트 목록을 연다(「Seoks 검증실」을 골라) → 채팅에 붙여 보내면 SAYO.md 절차대로 판정해 답하고 이 탭에 올린다 */
   const PROJECT_URL = 'https://claude.ai/projects';   // 11/28 지휘 본부: 소관이 계정 A 「Seoks 검증실」로 옮겨 프로젝트 목록 주소로
   /* 의뢰 문구: '' = 처음 · 'again' = 지난 판정 갱신(바뀐 것만, 보통 갱신 담당 1명 — 큰 일이면 네 명) · 'full' = 꼼꼼히(네 명이 처음부터) */
-  const reqText = (tk, mode) => `${tk} 사요?${mode === 'again' ? ' (지난 판정 갱신)' : mode === 'full' ? ' (꼼꼼히 — 네 명이 처음부터)' : ''} — Seok's Picker '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
+  const reqText = (tk, mode) => `${tk} 사요?${mode === 'urgent' ? ' (긴급: 여기에 이유 한 줄 — 예: 실적 발표 뒤 −9%)' : ''} — Seok's Picker '사요? 마요?' 판정 의뢰예요. 저장소 chart/SAYO.md 절차대로 판단해서 답해 주고 앱의 '사요? 마요?' 탭에도 올려 주세요.`;
   const reqBoxChat = (tk, again) => `<div class="sy-req">
-      <button type="button" class="sy-req-btn" data-req="${esc(tk)}" data-mode="${again ? 'again' : ''}">${again ? '다시 물어보기(새 정보로 갱신)' : '판정 의뢰하기'}</button>${again ? `<button type="button" class="sy-req-btn sub" data-req="${esc(tk)}" data-mode="full">꼼꼼히(네 명이 처음부터)</button>` : ''}
-      <p class="hint">누르면 의뢰 문구를 복사하고 Claude 프로젝트 목록을 열어요. 「Seoks 검증실」을 골라 새 채팅에 붙여 넣어 보내 주세요.</p>
+      <button type="button" class="sy-req-btn${again ? ' sub' : ''}" data-req="${esc(tk)}" data-mode="${again ? 'urgent' : ''}">${again ? '긴급 재판정 의뢰하기(채팅)' : '판정 의뢰하기'}</button>
+      <p class="hint">${again ? '다시 판정은 정기 판정이 알아서 해요. 실적·인수·급등락처럼 급한 사건이 있을 때만 — ' : ''}누르면 의뢰 문구를 복사하고 Claude 프로젝트 목록을 열어요. 「Seoks 검증실」을 골라 새 채팅에 붙여 넣어 보내 주세요.</p>
       <div class="sy-req-done" hidden>
         <p><b>의뢰 문구를 복사했어요.</b> 「Seoks 검증실」 프로젝트의 새 채팅에 붙여 넣어 보내 주세요. <span class="sy-req-msg"></span> 답은 채팅으로 드리고 이 탭에도 올려요.</p>
         <textarea readonly rows="3"></textarea>
@@ -307,12 +307,12 @@
     if (N.expired) why.push(`판정표 기간(${H.valid_until}까지)이 지남`);
     if (N.stopClose) why.push(`종가가 손절선 ${usd(N.S)} 아래`);
     if (N.rule && N.rule.recheck) why.push(`종가 조건이 맞음(${usd(N.rule.price)} ${N.rule.type === 'close_above' ? '위' : '아래'} ${N.rule.days}일)`);
-    return { need: why.length > 0, why };
+    return { need: why.length > 0, why, when: N.flag && N.flag.when };
   }
   const reqBox = (tk, again, need) => {
     const A = window.PickerAPI;
     if (!A) return reqBoxChat(tk, again);
-    if (A.ready()) return `${A.sayoBox(tk, again, need)}${!again || (need && need.need) ? `<details class="sy-alt"><summary>Claude 채팅으로 의뢰하기</summary>${reqBoxChat(tk, again)}</details>` : ''}`;
+    if (A.ready()) return `${A.sayoBox(tk, again, need)}${!again ? `<details class="sy-alt"><summary>Claude 채팅으로 의뢰하기</summary>${reqBoxChat(tk, again)}</details>` : ''}`;
     return `${reqBoxChat(tk, again)}${A.sayoBox(tk, again, need)}`;
   };
   let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
@@ -320,6 +320,7 @@
     '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
     again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요 — 주말엔 바로(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
     full: '지난 판정과 상관없이 담당 셋과 자산관리사가 처음부터 다시 판단해요(10분 안팎).',
+    urgent: '문구의 이유 칸을 고쳐 보내 주세요. 코드가 실적·인수·±7% 급등락·주요 공시를 먼저 보고, 한 명이 원판정을 뒤집을 새 근거인지 심사해 통과하면 바로, 아니면 다음 정시에 반영해요.',
   };
   function sendReq(btn) {
     const tk = btn.dataset.req, mode = btn.dataset.mode || '', text = reqText(tk, mode), box = btn.parentElement.querySelector('.sy-req-done');
@@ -1030,6 +1031,8 @@
     ['sepa', '미너비니 후보', (x) => x.sv === '매수 후보' || x.sv === '관심 목록'],
   ];
   let BT = 'all', BG = 'rank';
+  const OPEN = { mk: false, tiles: false };   // 보드의 접는 칸이 열려 있나(5분마다 다시 그려도 유지)
+  document.addEventListener('toggle', (e) => { if (e.target.id === 'mk-more') OPEN.mk = e.target.open; if (e.target.id === 'b-more') OPEN.tiles = e.target.open; }, true);
   async function showBoard() {
     if ($('#ask-card')) $('#ask-card').hidden = true;
     showBlocks(false); showMsg(''); $('#board').hidden = false; document.title = "Seok's Picker · 시총 상위 100 보드";
@@ -1039,11 +1042,16 @@
     const mk = IX.market || {};
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
     const cnt = (f) => top.filter(f).length;
-    $('#b-mkt').innerHTML = `<div class="mk-row"><div><div class="hint">시장(S&amp;P 500, SPY)</div><div class="mk-st st ${esc(mk.state)}">${esc(mk.state || '')}</div></div>
+    /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
+    const T = mk.turn || {};
+    const expo = T.exposure_range ? ` · 주식 비중 제안 ${num(T.exposure_range[0], 0)}~${num(T.exposure_range[1], 0)}%` : '';
+    $('#b-mkt').innerHTML = `<div class="mk-row mk-only"><div><div class="hint">시장 판정(S&amp;P 500, SPY)</div><div class="mk-st st ${esc(mk.state)}">${esc(mk.state || '')}</div></div>
+        <p class="mk-say">${mkSay(mk)}${T.phase ? ` <b>${esc(T.phase)} 단계</b>${expo}.` : ''}</p></div>
+      <details class="mk-more" id="mk-more"${OPEN.mk ? ' open' : ''}><summary>시장 수치와 꼭지·바닥 점검 보기</summary>
       <div class="mk-cells">
         <span><em>12개월</em>${sgn(mk.r12)}</span><span><em>1개월</em>${sgn(mk.r1)}</span><span><em>200일선</em>${mk.above200 ? '위' : '아래'}</span>
-        <span><em>시장 폭</em>${num(mk.breadth200, 0)}%</span><span><em>VIX</em>${num(mk.vix, 1)}</span><span><em>분산일(25일)</em>${num(mk.dist25, 0)}일</span></div></div>
-      <p class="mk-say">${mkSay(mk)}</p>${turnHtml(mk.turn, mk)}`;
+        <span><em>시장 폭</em>${num(mk.breadth200, 0)}%</span><span><em>VIX</em>${num(mk.vix, 1)}</span><span><em>분산일(25일)</em>${num(mk.dist25, 0)}일</span></div>
+      ${turnHtml(mk.turn, mk)}</details>`;
     renderTop10();
     const spyL = liveOf('SPY', IX.asof);
     $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(15~30분 지연) · 판정은 ${esc(IX.asof)} 종가 · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
@@ -1063,11 +1071,21 @@
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}
         <div class="tfoot">${coBtn(x.t, 'sm')}</div>
       </div>`;
+    /* 11/29 선생님 요청: 한눈에는 15개 정도만, 나머지는 접어 두고 궁금하면 펴 보기 */
+    const gw = ($('#b-grid') && $('#b-grid').clientWidth) || 900, tw = matchMedia('(max-width: 760px)').matches ? 130 : 150;
+    const cols = Math.max(1, Math.floor((gw + 8) / (tw + 8)));
+    const SHOW = cols * Math.max(1, Math.round(15 / cols));   // 15개 안팎에서 줄을 꽉 채움(6칸이면 18, 5칸 15, 4칸 16)
+    const more = (n, inner) => `<details class="b-more" id="b-more"${OPEN.tiles ? ' open' : ''}><summary>나머지 ${n}개 펴 보기</summary>${inner}</details>`;
     let html = '';
     if (BG === 'sector') {
       const groups = {}; list.forEach((x) => (groups[x.s || '기타'] = groups[x.s || '기타'] || []).push(x));
-      html = Object.entries(groups).sort((p, q) => q[1].length - p[1].length).map(([s, xs]) => `<div class="bgrp"><div class="bgh">${esc(s)} <em>${xs.length}</em></div><div class="tiles">${xs.map(tile).join('')}</div></div>`).join('');
-    } else html = `<div class="tiles">${list.map(tile).join('')}</div>`;
+      let shown = 0; const head = [], tail = []; let nTail = 0;
+      Object.entries(groups).sort((p, q) => q[1].length - p[1].length).forEach(([s, xs]) => {
+        const g = `<div class="bgrp"><div class="bgh">${esc(s)} <em>${xs.length}</em></div><div class="tiles">${xs.map(tile).join('')}</div></div>`;
+        if (shown < SHOW) { head.push(g); shown += xs.length; } else { tail.push(g); nTail += xs.length; }
+      });
+      html = head.join('') + (tail.length ? more(nTail, tail.join('')) : '');
+    } else html = `<div class="tiles">${list.slice(0, SHOW).map(tile).join('')}</div>` + (list.length > SHOW ? more(list.length - SHOW, `<div class="tiles">${list.slice(SHOW).map(tile).join('')}</div>`) : '');
     $('#b-grid').innerHTML = list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>';
     $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · SEPA = 미너비니 결론(빨강 매수 후보 · 주황 관심 목록 · 회색 탈락) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목';
     renderPerf();
