@@ -235,6 +235,41 @@
    "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
   },
   {
+   "name": "chart-api-sayo-redo",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python3 ../../core/runner/picker/sayo_redo.py --cap 26.9 --fixed \"2026-11-29 13:04\" --redo V,AMAT,ABBV,MRK,JPM,INTC,MA,KO,TMO,HSBC,AAPL,ASML,DIS,CRWD,MUFG,DELL,AXP,BABA --seed APH,KLAC,C,TD,ARM,TTE,ADI,BHP,ABT,QCOM,WELL,BLK,TMUS,NEE,NVO,SHOP,UNP,DE,SAN,WMB,SONY,SCHW,DHR,COP,PFE,BUD,TJX,CRM,T"
+   ],
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 자료 없이 나간 판정 다시·처음 판정(API, O-picker-자료없는판정)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ],
+   "timeout_min": 330,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "O-picker-자료없는판정(11/29 13:06 Picker 편지 '급함: 즉시', 지휘 본부 바로 실행): 자료(TOP100 상세·석스 페이퍼)를 못 읽고 나간 판정 18건 다시 판정(네 명 V·AMAT 먼저) → 상위 100 빈 종목 처음 판정, 고친 코드(60a63cf source_gap — 자료를 못 읽으면 미룸)로. core/runner/picker/sayo_redo.py가 종목마다 sayo_api.py list <종목> 1(바로 올림), 오늘 사용액 합계가 --cap(11/29 = 그때까지 11.92 + 오늘 남은 상한 15 = 26.9달러)을 넘기 전에 멈추고 나머지는 미룸, '미룸'은 5분 뒤 한 번 더, 이미 다시 판정·이미 판정 있는 종목은 건너뜀. 정기 시각 없음 — 깨우기(core/runner/kick/chart-api-sayo-redo.txt)로만. 같은 main 줄이라 13:17 주말 갱신(처음 판정 6)이 끝난 뒤 차례로 돈다. 결과 chart/db/api/sayo_redo.json",
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+  },
+  {
    "name": "chart-api-weekly",
    "workflow": "chart-api.yml",
    "lane": "main",
