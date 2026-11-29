@@ -2480,7 +2480,15 @@
      "message": "많이 본 리포트 원문 {kst_date} {kst_hm}(서버 core-reports)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/"
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/core-reports.txt"
+     ]
+    }
+   ]
   },
   {
    "lane": "signal",
