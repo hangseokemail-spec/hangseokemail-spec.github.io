@@ -78,3 +78,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "20:32:18", "app": "hq", "task": "주문서실행기-정기", "start": "20:29", "end": "20:42", "edition": "자동", "late_min": null, "missing": null, "note": "계정 B 편지 5장 답장·등록 3앱"}
 {"kind": "run", "date": "2026-11-29", "at": "20:34:54", "app": "hq", "task": "주문서실행기-리포트함", "start": "20:33", "end": "20:52", "edition": "자동", "late_min": null, "missing": null, "note": "O-hq-리포트함, 앱 7곳 주문·편지"}
 {"kind": "run", "date": "2026-11-29", "at": "21:27:39", "app": "hq", "task": "주문서실행기-정기", "start": "21:18", "end": "21:36", "edition": "자동", "late_min": null, "missing": null, "note": "자료실 정리 힉스필드 133줄·미리보기 3장, 미룸 편지 1장 확인"}
+{"kind": "run", "date": "2026-11-29", "at": "21:49:01", "app": "hq", "task": "주문서실행기-바로실행", "start": "21:43", "end": "21:55", "edition": "자동", "late_min": null, "missing": null, "note": "O-hq-서브지휘선(일꾼 없음, 주 세션 토큰은 재지 못함). 앞선 21:43 정기 줍기는 새 주문·편지 없음"}
