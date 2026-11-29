@@ -196,6 +196,20 @@ def done_elsewhere(tk):
         return False
 
 
+def source_gap(tk, pk):
+    """기업 보고서·신문을 못 읽은 채 판정하지 않게(2026-11-29: 깃허브 주소가 닫힌 뒤 11/28~29 판정 여럿이 기업 상세·신문 없이 나가고,
+    빈 기록 때문에 같은 종목이 하루 몇 번씩 다시 판정됨). 문제가 있으면 이유 글, 없으면 빈 글."""
+    import importlib
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    S = importlib.import_module("sayo")
+    reps = S.web("/top100/data/reports.json")
+    if reps is None: return "TOP100 보고서 목록을 못 읽음"
+    if S.web("/news/data/index.json") is None: return "석스 페이퍼 목록을 못 읽음"
+    det = (pk.get("기업 분석(미국 초거대 기업 TOP100)") or {}).get("상세 분석")
+    if tk in reps and isinstance(det, str) and det.startswith("없음"): return "TOP100 상세 보고서를 못 읽음"
+    return ""
+
+
 def prep(tk, mode, deliver=None, reason=None, extra=()):
     flag = {"full": ["--full"], "panel4": ["--panel4"]}.get(mode, []) + list(extra)
     flag += ([f"--deliver={deliver}"] if deliver else []) + ([f"--reason={reason}"] if reason else [])
@@ -203,6 +217,8 @@ def prep(tk, mode, deliver=None, reason=None, extra=()):
     if code != 0 or not os.path.exists(os.path.join(WORK, tk, "packet.json")):
         raise SystemExit(f"{tk}: 자료 묶음을 만들지 못함")
     pk = json.load(open(os.path.join(WORK, tk, "packet.json")))
+    blind = source_gap(tk, pk)
+    if blind: raise SystemExit(f"{tk}: {blind} — 자료 없이 판정하지 않고 미룸(다음 실행 때 다시)")
     if not isinstance(pk.get("기술적 분석(Seok's Chart)"), dict) and pk.get("mode") != "갱신":
         raise SystemExit(f"{tk}: 이 앱의 차트 분석 자료가 없어요(먼저 분석 대상에 넣어야 함)")
     return pk

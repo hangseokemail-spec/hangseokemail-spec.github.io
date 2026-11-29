@@ -983,11 +983,10 @@ def _urg_log(entry):
 
 
 def rep_is_new(rv, old_rep, judged_date):
-    """TOP100 보고서가 그 판정 뒤에 새로 나왔나. 판정 때 보고서를 못 읽어 기록이 비어 있으면(None) 보고서 날짜가 판정일 뒤일 때만 새 판으로 본다
-    — 2026-11-29 같은 종목이 'None → 같은 판'으로 하루 몇 번씩 다시 판정되던 반복을 막음."""
+    """TOP100 보고서가 그 판정 뒤에 새로 나왔나. 판정 때 보고서를 못 읽어 기록이 비어 있으면(None) 그 판정은 기업 자료 없이 한 것이라 새 판으로 본다
+    (다시 판정해야 맞다). 같은 종목이 계속 빈 기록으로 남는 반복은 sayo_api.py가 자료를 못 읽으면 판정 자체를 미뤄서 막는다(2026-11-29)."""
     if not rv or not rv.get("rv"): return False
-    if (old_rep or {}).get("rv"): return rv["rv"] != old_rep["rv"]
-    return str(rv["rv"])[:10] > str(judged_date or "")[:10]
+    return rv["rv"] != (old_rep or {}).get("rv")
 
 
 def urgent_check(tk, reason, work="/tmp/sayo"):
@@ -1145,7 +1144,7 @@ def flags():
         old_rep = snap.get("TOP100 보고서") if isinstance(snap.get("TOP100 보고서"), dict) else {}
         if rep_is_new(rv, old_rep, H.get("date")):
             (R4 if old_rep.get("fq") and rv.get("fq") != old_rep.get("fq") else R1).append(f"TOP100 보고서 새 판({old_rep.get('rv')} → {rv.get('rv')})")
-        last_paper = max((H.get("basis") or {}).get("paper") or [str(H.get("date") or "0000-00-00")[:10]])   # 판정 때 신문을 못 읽었으면 판정일까지는 본 것으로(11/29 반복 재판정 방지)
+        last_paper = max((H.get("basis") or {}).get("paper") or ["0000-00-00"])
         seen = set(snap.get("이 종목 기사") or [])
         for m in mentions(tk, o.get("name"), [e for e in news_ix[:6] if e["date"] > last_paper]):
             if f"{m['date']} {m.get('제목') or ''}" in seen: continue
