@@ -126,6 +126,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | etf-us-changes(slow) (O-etf-2) | 평일 20:10(다음 아침 발행일 파일) · 화~토 03:30(저녁 판 없을 때만) · 씨앗 `etf-us-changes-seed` 11/29 12:40 한 번 | etf-tracker `pipeline/us_changes.py`(checkouts `et`) — 주식형 액티브 ETF의 미국 주식 보유를 ETF마다 직전 보유일과 비교 | 없음 | 네이버·WiseReport·TIME·ACE·KODEX 홈페이지·한투 공개 종목 마스터(dws) | seoks-ledger snap/etf/us_changes/<발행일>.json·us_hold/state.json(얼리기 `keep`) | 꼭 | 추정 5~7분·120MB |
 | backup-drive(꺼짐) | 일 09:10 | backup.sh drive — 거울마다 git bundle → rclone 드라이브 AI/Seoks App/백업/<날짜>/ 4벌 | GDRIVE_RCLONE_TOKEN(새 키), (GDRIVE_CLIENT_ID·SECRET) | googleapis | 없음 | 아니오 | rclone 설치·토큰 뒤 켬 |
 | signal-watch(signal, 작은 자리) | 허브 `core/signal/*/inbox/*.md`·routes.json이 바뀌면(1분 감시) + 10분마다(미룬 편지만, 할 일 없으면 기록 없이 건너뜀) | signal_watch.py run — 새 '즉시' 편지면 그 앱 예약을 API 트리거로 깨움(O-hq-16, core/signal/README.md) | (SIG_TOKEN_<앱> 11개, 없으면 부를 주소·본문만 로그) | api.anthropic.com | core/signal/hq/inbox(실패 편지)·status.json | - | 5초·20MB(이 세션 --run) |
+| **key-health**(signal, 작은 자리) | 매일 19:05·07:50 | keyhealth.py — 키마다 싼 확인 한 번(깃허브·Cloudflare는 만료일까지), 만료·거부·곧 만료(14·7·3·1일 전, `key_expiry.json`에 선생님이 적은 날짜도)·키 쓰는 작업 연속 실패 → `core/signal/hq/inbox/` '급함: 즉시' 편지 → 수신기가 휴대폰 한 줄 알림(같은 상태 3일에 한 번) | (키 전부, 있으면) | 각 API | core/ops/keyhealth.json(이름·상태·만료일만) | 좋음 | - |
 | runner-log(signal) | 매일 23:57 + 처음 설 때 | 실행 기록·상태를 허브로 | - | - | core/ops/runner_log.jsonl·runner_status.json | - | 0초 |
 
 ## 4. 서버에 설치(구구탑 서버, 본부 실행기 — 2026-11-28 16:15 선생님 결정)

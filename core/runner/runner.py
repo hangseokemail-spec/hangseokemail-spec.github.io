@@ -171,7 +171,8 @@ def secrets():
 # 서버에 꼭 있어야 할 비밀값 이름(2026-11-29 지휘 본부 13개 + 배포·깃허브) — 값은 어디에도 안 씀
 SECRET_NAMES = ['GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
                 'FINVIZ_API_KEY', 'FINVIZ_AUTH', 'FINVIZ_KEY', 'FRED_KEY', 'ONESIGNAL_KEY', 'TG_API_ID', 'TG_API_HASH',
-                'GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA']
+                'GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA',
+                'TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET', 'KIS_APP_KEY', 'KIS_APP_SECRET']
 
 
 # 대체 이름(O-hq-키대체, 2026-11-29): 서버 비밀값 파일에 왼쪽 이름이 없으면 오른쪽 이름의 값을 그 작업 환경에만

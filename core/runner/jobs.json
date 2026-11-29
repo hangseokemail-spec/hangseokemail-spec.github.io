@@ -2640,6 +2640,55 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
    "note": "한 번만 쓰는 시험 — 깨우기 파일로만 돎"
+  },
+  {
+   "name": "key-health",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "5 19 * * *",
+    "50 7 * * *"
+   ],
+   "late_ok_min": 120,
+   "env_opt": [
+    "GITHUB_TOKEN",
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "FINVIZ_API_KEY",
+    "FINVIZ_AUTH",
+    "FINVIZ_KEY",
+    "FRED_KEY",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY",
+    "YOUTUBE_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "DART_API_KEY",
+    "ONESIGNAL_KEY",
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET",
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "python3 core/runner/keyhealth.py"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/ops/keyhealth.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "키 건강 검사 {kst_date} {kst_hm} KST"
+   },
+   "where": "server",
+   "where_why": "키는 서버에만 — 토스·한투는 허용 IP·토큰 파일도 서버",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "O-hq-키알림(11/29 선생님 17:36 \"api가 마감되어 정보가 더 안들어오면 나한테 알림줘. 다시 발급받아 넣게\"): 키마다 싼 확인 한 번 → 만료·거부·곧 만료(14·7·3·1일 전)·키 쓰는 작업 연속 실패면 hq 편지(급함: 즉시) → 신호 수신기가 휴대폰 한 줄 알림. 같은 상태는 3일에 한 번만. 19:05(저녁)·07:50",
+   "need_1201": "좋음"
   }
  ],
  "server": {

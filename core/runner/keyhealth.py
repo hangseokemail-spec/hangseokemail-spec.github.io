@@ -1,0 +1,324 @@
+"""키 건강 검사 — 외부 API 키가 만료·거부되면 선생님 휴대폰으로 알린다(O-hq-키알림).
+
+선생님 2026-11-29 17:36: "다양한 api를 넣었는데 마감 일자가 달라서.. 혹시 api가 마감되어 정보가 더 안들어오면 나한테 알림줘. 다시 발급받아 넣게"
+
+서버 작업 key-health(매일 19:05 KST — 저녁에 컴퓨터를 켜 두시는 시간, 07:50 예비)가 부른다.
+  python3 core/runner/keyhealth.py [--dry]
+하는 일
+  1) 키마다 가장 싼 확인 요청 한 번(값은 어디에도 안 찍음). 결과: ok · bad(만료·거부 — 다시 발급 필요) · warn(곧 만료) · skip(확인 길 없음) · err(일시 오류)
+     만료일을 알려 주는 키(깃허브 토큰 — 응답 머리, Cloudflare — 토큰 확인)는 14·7·3·1일 전에 미리 알린다.
+     선생님이 따로 적은 만료일은 core/runner/key_expiry.json({"이름": "YYYY-MM-DD"}, 값 아님)에서 읽어 같은 날짜에 알린다.
+  2) 서버 작업 기록에서 키를 쓰는 작업이 2번 넘게 연달아 실패했으면 '키 문제일 수 있음'으로 함께 적는다.
+  3) 새로 bad·warn이 생겼거나 3일 지나도 그대로면 허브 core/signal/hq/inbox/에 '급함: 즉시' 편지 → 서버 감시가 신호 수신기를 깨우고,
+     수신기가 휴대폰에 한 줄 알림(core/signal/README.md 8절). 공개 요약 core/ops/keyhealth.json(이름·상태·만료일만).
+"""
+import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
+
+KST = ZoneInfo('Asia/Seoul')
+HUB = os.environ.get('RUNNER_HUB', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
+UA = 'seoks-keyhealth/1.0'
+WARN_DAYS = (14, 7, 3, 1)
+REMIND_DAYS = 3
+
+# 키 이름 → (보여 줄 이름, 다시 넣는 명령, 어디서 다시 받나)
+INFO = {
+    'GITHUB_TOKEN': ('깃허브 토큰(Seoks Server)', 'sudo seoks-set-token', '깃허브 Settings > Developer settings > Fine-grained tokens > Regenerate'),
+    'CLOUDFLARE_API_TOKEN': ('Cloudflare 배포 토큰', 'sudo seoks-secret CLOUDFLARE_API_TOKEN', 'Cloudflare 대시보드 > My Profile > API Tokens(seoks-ledger secrets/cloudflare.env도 같이)'),
+    'FINVIZ_API_KEY': ('Finviz Elite 토큰', 'sudo seoks-secret FINVIZ_API_KEY (FINVIZ_AUTH도 같은 값)', 'Finviz Elite > Settings > API'),
+    'FINVIZ_AUTH': ('Finviz Elite 토큰(풍향계)', 'sudo seoks-secret FINVIZ_AUTH', 'Finviz Elite > Settings > API'),
+    'FINVIZ_KEY': ('Finviz Elite 토큰(얼리기)', 'sudo seoks-secret FINVIZ_KEY', 'Finviz Elite > Settings > API'),
+    'FRED_KEY': ('FRED API 키', 'sudo seoks-secret FRED_KEY', 'fredaccount.stlouisfed.org > API Keys'),
+    'GEMINI_API_KEY': ('Gemini API 키(무료)', 'sudo seoks-secret GEMINI_API_KEY', 'aistudio.google.com > API keys'),
+    'GEMINI_RESEARCH_KEY': ('Gemini API 키(유료)', 'sudo seoks-secret GEMINI_RESEARCH_KEY', 'aistudio.google.com > API keys'),
+    'YOUTUBE_API_KEY': ('YouTube Data API 키', 'sudo seoks-secret YOUTUBE_API_KEY', 'console.cloud.google.com > 사용자 인증 정보'),
+    'ANTHROPIC_API_KEY': ('Claude API 키', 'sudo seoks-secret ANTHROPIC_API_KEY', 'console.anthropic.com > API Keys'),
+    'DART_API_KEY': ('DART 오픈API 키', 'sudo seoks-secret DART_API_KEY', 'opendart.fss.or.kr > 인증키 신청·관리'),
+    'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
+    'KIS': ('한국투자증권 Open API', 'sudo seoks-secret KIS_APP_KEY · KIS_APP_SECRET', 'apiportal.koreainvestment.com > 앱 관리'),
+    'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
+    'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
+}
+# 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
+JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FINVIZ_API_KEY', 'keys-work-auto': 'FINVIZ_AUTH',
+            'freeze': 'FINVIZ_KEY', 'deploy-site': 'CLOUDFLARE_API_TOKEN', 'stock-fund': 'DART_API_KEY',
+            'nd-reddit-gemini': 'GEMINI_API_KEY', 'nd-gemini-tasks': 'GEMINI_API_KEY', 'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
+            'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS'}
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def http(url, headers=None, data=None, timeout=25):
+    req = urllib.request.Request(url, headers=dict({'User-Agent': UA}, **(headers or {})), data=data)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, dict(r.headers), r.read(200000)
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers or {}), e.read(20000)
+    except (urllib.error.URLError, OSError) as e:
+        return -1, {}, type(e).__name__.encode()
+
+
+def days_left(iso):
+    try:
+        d = dt.datetime.fromisoformat(iso.replace('Z', '+00:00').replace(' UTC', '+00:00'))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone.utc)
+        return (d - now()).total_seconds() / 86400, d.astimezone(KST).strftime('%Y-%m-%d')
+    except (ValueError, AttributeError):
+        return None, None
+
+
+def by_status(code, ok_codes=(200,), bad_codes=(400, 401, 403)):
+    if code in ok_codes:
+        return 'ok'
+    if code in bad_codes:
+        return 'bad'
+    return 'err'
+
+
+# ── 키마다 확인 ──
+def c_github(v):
+    code, h, _ = http('https://api.github.com/repos/hangseokemail-spec/seoks-ledger',
+                      {'Authorization': 'Bearer ' + v, 'Accept': 'application/vnd.github+json'})
+    st = by_status(code, bad_codes=(401, 403, 404))
+    exp = h.get('github-authentication-token-expiration') or h.get('Github-Authentication-Token-Expiration')
+    return st, exp
+
+
+def c_cloudflare(v):
+    acc = os.environ.get('CLOUDFLARE_ACCOUNT_ID', '')
+    for u in ('https://api.cloudflare.com/client/v4/user/tokens/verify',
+              f'https://api.cloudflare.com/client/v4/accounts/{acc}/tokens/verify' if acc else None):
+        if not u:
+            continue
+        code, _, b = http(u, {'Authorization': 'Bearer ' + v})
+        try:
+            j = json.loads(b)
+        except ValueError:
+            j = {}
+        if code == 200 and j.get('success'):
+            r = j.get('result') or {}
+            return ('ok' if r.get('status') == 'active' else 'bad'), r.get('expires_on')
+    return ('bad' if code in (400, 401, 403) else 'err'), None
+
+
+def c_finviz(v):
+    tok = v.split('auth=')[-1].split('&')[0].strip()
+    code, _, b = http('https://elite.finviz.com/export.ashx?v=111&f=idx_dji&auth=' + urllib.parse.quote(tok))
+    if code == 200 and (b[:40].lower().find(b'ticker') >= 0 or b[:3] == b'"No' or b[:2] == b'No'):
+        return 'ok', None
+    if code in (200, 401, 403) and b'<html' in b[:2000].lower():
+        return 'bad', None
+    return by_status(code), None
+
+
+def c_fred(v):
+    code, _, _ = http('https://api.stlouisfed.org/fred/series?series_id=GNPCA&file_type=json&api_key=' + urllib.parse.quote(v))
+    return by_status(code), None
+
+
+def c_gemini(v):
+    code, _, _ = http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=' + urllib.parse.quote(v))
+    return by_status(code), None
+
+
+def c_youtube(v):
+    code, _, _ = http('https://www.googleapis.com/youtube/v3/i18nRegions?part=snippet&hl=ko&key=' + urllib.parse.quote(v))
+    return by_status(code), None
+
+
+def c_anthropic(v):
+    code, _, _ = http('https://api.anthropic.com/v1/models?limit=1', {'x-api-key': v, 'anthropic-version': '2023-06-01'})
+    return by_status(code), None
+
+
+def c_dart(v):
+    code, _, b = http('https://opendart.fss.or.kr/api/company.json?corp_code=00126380&crtfc_key=' + urllib.parse.quote(v))
+    try:
+        s = json.loads(b).get('status')
+    except ValueError:
+        return by_status(code), None
+    return ('ok' if s in ('000', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), None
+
+
+def c_toss():
+    sys.path.insert(0, os.path.join(HUB, 'core', 'toss'))
+    from toss import Toss, TossError
+    try:
+        Toss(os.path.join(ROOT, 'state', 'toss')).get('/api/v1/exchange-rate', {'baseCurrency': 'USD', 'quoteCurrency': 'KRW'})
+        return 'ok', None
+    except TossError as e:
+        return ('bad' if e.status in (401, 403) else 'err'), None
+
+
+def c_kis():
+    sys.path.insert(0, os.path.join(HUB, 'core', 'kis'))
+    from kis import Kis, KisError
+    try:
+        Kis(os.path.join(ROOT, 'state', 'kis')).get('HHMCM000100C0', {})
+        return 'ok', None
+    except KisError as e:
+        bad = e.status in (401, 403) or str(e.code).startswith('EGW0010') or e.code in ('EGW00103', 'EGW00105')
+        return ('bad' if bad else 'err'), None
+
+
+def run_checks():
+    env = os.environ
+    out, seen_vals = {}, {}
+    plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
+            ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
+            ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
+            ('DART_API_KEY', c_dart)]
+    for name, fn in plan:
+        v = (env.get(name) or '').strip()
+        if not v:
+            continue
+        if v in seen_vals:                      # 같은 값(Finviz 셋 등)은 한 번만 묻고 결과를 나눠 씀
+            out[name] = dict(out[seen_vals[v]], same_as=seen_vals[v])
+            continue
+        st, exp = 'err', None
+        for attempt in range(2):                # '거부'는 30초 뒤 한 번 더 물어 맞을 때만(잠깐의 막힘으로 헛알림 안 가게)
+            try:
+                st, exp = fn(v)
+            except Exception as e:  # noqa — 확인 코드 오류는 err
+                st, exp = 'err', None
+                print(name, '확인 코드 오류', type(e).__name__)
+            if st != 'bad' or attempt:
+                break
+            time.sleep(30)
+        out[name] = {'status': st, 'expires': exp}
+        seen_vals[v] = name
+        time.sleep(0.3)
+    if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
+        try:
+            out['TOSS'] = dict(zip(('status', 'expires'), c_toss()))
+        except Exception as e:  # noqa
+            out['TOSS'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    if env.get('KIS_APP_KEY') and env.get('KIS_APP_SECRET'):
+        try:
+            out['KIS'] = dict(zip(('status', 'expires'), c_kis()))
+        except Exception as e:  # noqa
+            out['KIS'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    if env.get('ONESIGNAL_KEY'):
+        out['ONESIGNAL_KEY'] = {'status': 'skip', 'expires': None, 'why': '앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인'}
+    return out
+
+
+def apply_expiry(res):
+    """서버가 알려 준 만료일 + 선생님이 적은 만료일(key_expiry.json) → warn."""
+    try:
+        manual = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'key_expiry.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        manual = {}
+    for k, v in manual.items():
+        if k.startswith('_'):
+            continue
+        res.setdefault(k, {'status': 'skip', 'expires': None})
+        if not res[k].get('expires'):
+            res[k]['expires'] = v + 'T23:59:00+09:00'
+            res[k]['expires_src'] = '선생님 기록'
+    for k, r in res.items():
+        if r.get('expires'):
+            left, day = days_left(r['expires'])
+            r['expires_kst'] = day
+            if left is not None:
+                r['days_left'] = round(left, 1)
+                if left < 0 and r['status'] in ('ok', 'skip'):
+                    r['status'] = 'bad'
+                elif left <= WARN_DAYS[0] and r['status'] in ('ok', 'skip'):
+                    r['status'] = 'warn'
+
+
+def job_hints():
+    hints = {}
+    for f in os.listdir(os.path.join(ROOT, 'state')) if os.path.isdir(os.path.join(ROOT, 'state')) else []:
+        if not (f.startswith('state-') and f.endswith('.json')):
+            continue
+        try:
+            jobs = json.load(open(os.path.join(ROOT, 'state', f))).get('jobs') or {}
+        except (OSError, ValueError):
+            continue
+        for name, js in jobs.items():
+            k = JOB_KEYS.get(name)
+            if k and js.get('fail_streak', 0) >= 2:
+                hints.setdefault(k, []).append(f"{name} {js['fail_streak']}번 연속 실패")
+    return hints
+
+
+def main():
+    dry = '--dry' in sys.argv
+    res = run_checks()
+    apply_expiry(res)
+    for k, h in job_hints().items():
+        res.setdefault(k, {'status': 'skip', 'expires': None})
+        res[k]['job_fail'] = h
+        if res[k]['status'] in ('ok', 'skip'):
+            res[k]['status'] = 'suspect'
+    stamp = now()
+    pub = {'checked_at': stamp.isoformat(timespec='seconds'), 'about': 'core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)',
+           'keys': {k: {x: r[x] for x in ('status', 'expires_kst', 'days_left', 'same_as', 'job_fail', 'why') if r.get(x) is not None}
+                    for k, r in sorted(res.items())}}
+    for k, r in sorted(res.items()):
+        print(f"{k:22} {r['status']:7} {r.get('expires_kst') or ''} {r.get('days_left', '')} {'; '.join(r.get('job_fail') or [])}")
+    if dry:
+        return 0
+    # 알림 장부(서버): 같은 상태는 3일에 한 번만 다시 알림, 미리 알림은 14·7·3·1일 칸마다 한 번
+    sp = os.path.join(ROOT, 'state', 'keyhealth_seen.json')
+    try:
+        seen = json.load(open(sp))
+    except (OSError, ValueError):
+        seen = {}
+    alert = []
+    for k, r in res.items():
+        st = r['status']
+        if st not in ('bad', 'warn', 'suspect'):
+            seen.pop(k, None)
+            continue
+        band = st if st != 'warn' else f"warn{next((d for d in WARN_DAYS[::-1] if r.get('days_left', 99) <= d), 14)}"
+        prev = seen.get(k) or {}
+        old = prev.get('band') == band and (stamp.timestamp() - prev.get('at', 0)) < REMIND_DAYS * 86400
+        if not old:
+            alert.append(k)
+            seen[k] = {'band': band, 'at': stamp.timestamp()}
+    os.makedirs(os.path.dirname(sp), exist_ok=True)
+    json.dump(seen, open(sp, 'w'))
+    os.makedirs(os.path.join(HUB, 'core', 'ops'), exist_ok=True)
+    with open(os.path.join(HUB, 'core', 'ops', 'keyhealth.json'), 'w', encoding='utf-8') as f:
+        json.dump(pub, f, ensure_ascii=False, indent=1)
+    if alert:
+        lines, short = [], []
+        for k in alert:
+            r = res[k]
+            nm, cmd, where = INFO.get(k, (k, f'sudo seoks-secret {k}', ''))
+            what = {'bad': '만료·거부됨 — 지금 이 키로는 자료가 안 들어옴', 'suspect': '키를 쓰는 작업이 연달아 실패 — 키 문제일 수 있음',
+                    'warn': f"{r.get('expires_kst')} 만료 예정({r.get('days_left')}일 남음)"}[r['status']]
+            lines.append(f'- **{nm}**(`{k}`): {what}' + (f" ({'; '.join(r['job_fail'])})" if r.get('job_fail') else '')
+                         + f'\n  - 다시 받는 곳: {where}\n  - 넣는 법: 서버 터미널 `{cmd}`')
+            short.append(f"{nm} {'만료' if r['status'] == 'bad' else '곧 만료' if r['status'] == 'warn' else '의심'}")
+        fn = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{stamp:%Y%m%d-%H%M}-키알림-{len(alert)}개.md")
+        os.makedirs(os.path.dirname(fn), exist_ok=True)
+        with open(fn, 'w', encoding='utf-8') as f:
+            f.write(f"""# 키 알림: {', '.join(short)}
+
+- 보낸 곳: 서버 key-health
+- 받는 곳: hq
+- 급함: 즉시
+- 할 일: 선생님 휴대폰에 한 줄 알림을 보낸다 — "키 알림: {', '.join(short)} → 다시 발급해 서버에 넣어 주세요(편지에 받는 곳·명령)". 키 값은 묻지도 쓰지도 않는다. 선생님이 넣었다고 하시면 지휘 본부가 다음 수집으로 확인.
+- 읽을 파일: core/ops/keyhealth.json
+- 마감: 없음
+- 회신 받을 곳: 없음(알림만)
+
+{chr(10).join(lines)}
+
+(선생님 11/29 17:36 "api가 마감되어 정보가 더 안들어오면 나한테 알림줘. 다시 발급받아 넣게" — core/runner/keyhealth.py)
+""")
+        print('알림 편지', fn)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
