@@ -175,3 +175,15 @@ index e1e811d..b224040 100755
 - 할 일: projects.json 호기심 탭·question 카드 빼기(summaries.json은 기록으로 둠), curious/ 사본 지우기·hub.js 꼬리표 올리기, 배포 묶음 CLOSED로 /question/·/curious/ 302, 서버 작업표·신호줄·요약·신선도에서 question 빼기, CLAUDE.md·README·STATUS.md 반영, 배포 깨워 curl 확인. 허브 question/ 폴더는 지우지 않음(선생님 몫).
 - 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 40만 — 바이오스 폐간과 같은 방식)
 - (지휘 본부가 실행기에 덧붙인 말(11/29 12:5x)을 실행기가 옮겨 적음)
+
+## O-hq-StreetMP-1 증권사 모델 포트폴리오 수집기 만들기  [상태: 새로]
+- 배경: 2026-11-29 선생님 지시. Bridge `desk/`에 Street MP 탭과 Brief 'Street MP' 칸을 이미 넣었다(커밋 5c1a84e). 화면은 `core/mp/latest.json` 하나만 읽는다. 형식·시리즈·원천은 `core/mp/README.md`. KB 두 시리즈는 받을 방법이 생길 때까지 넣지 않는다.
+- 할 일:
+  1. `core/mp/collect.py` + `.github/workflows/core-mp.yml`(코드만, 토큰 0). 평일 17:47·22:47 KST(UTC 08:47·13:47 월~금)와 수동 실행. 화~토 04:20~08:45 KST에는 쓰지 않는다.
+  2. 시리즈마다 새 호를 찾는다: 네이버 리서치 목록(finance.naver.com/research/invest_list.naver·market_info_list.naver, 증권사 번호 신한 21·한화 16·하나 57·iM 61·키움 39), 삼성 samsungpop 리서치 목록(Global Portfolio), 미래에셋 리서치 목록(글로벌 (ETF) 주식 전략). 제목 규칙으로 시리즈를 가리고, 이미 받은 호는 건너뛴다.
+  3. PDF 표에서 티커 목록과 편입·편출 표기를 pdfplumber로 뽑는다. 뽑기가 실패하거나 종목 수가 지난 호와 크게 다르면 그 호는 `core/mp/review/`에 남기고 latest.json에 올리지 않는다.
+  4. `core/mp/<id>/<발간일>.json`(추가만)과 `core/mp/latest.json`(README 형식, `fresh`·`added`·`dropped` 계산)을 쓰고 커밋한다. 비중 숫자·리포트 문장은 공개 파일에 쓰지 않는다.
+  5. 지금 바로 한 번 돌려 시리즈별 최신 호로 첫 latest.json을 만든다. 손으로 확인한 호만 올린다.
+  6. 실패한 원천(목록이 안 열림·PDF가 막힘)은 회신에 원인과 대안을 적는다.
+- 완료 기준: seoks.app/desk/#street 에 시리즈 8개(신한 2·삼성·한화·iM·미래에셋·하나·키움 참고)가 실제 최신 호로 보이고, Brief에 Street MP 칸이 나온다. 회신 한 장 + PushNotification 한 줄("Street MP 첫 수집 — 성공 N, 실패 N").
+- 실행: A 실행기
