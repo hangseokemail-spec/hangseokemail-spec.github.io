@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T17:31:36+09:00",
+ "updated": "2026-11-29T17:34:30+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1306-picker-Picker-사요-자료-없이-나간-판정-18건·반복-재판정-원인과-고침.md": {
-   "app": "hq",
-   "status": "handled",
-   "at": "2026-11-29T13:13:28+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1310-picker-상위100첫판정·주말작업.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-11-29T13:00:44+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNu8gdoK5f6jJgUeyUj"
-  },
   "core/signal/hq/inbox/20261129-1318-chilgyo-칠교-놀이-섬-v2-3-화면-업데이트-알림.md": {
    "app": "hq",
    "status": "next-regular",
@@ -44,10 +33,20 @@
    "status": "next-regular",
    "at": "2026-11-29T17:30:41+09:00"
   },
+  "core/signal/hq/inbox/20261129-1733-회신-bridge-토스·한투-1단계.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T17:34:30+09:00"
+  },
   "core/signal/hq/inbox/20261129-1738-hq-top100·guru13f-공지-전달.md": {
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T17:31:36+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1745-picker-한투-1단계-넣음.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T17:34:30+09:00"
   },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
@@ -71,10 +70,9 @@
   },
   "core/signal/paper/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "paper",
-   "status": "deferred",
-   "at": "2026-11-29T17:31:08+09:00",
-   "not_before": "2026-11-29T17:34:08+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2026-11-29T17:34:30+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxGeSdPkh63cYAGkcs"
   },
   "core/signal/paper/inbox/20261129-1735-텔레그램-리포트방-저장.md": {
    "app": "paper",
@@ -142,8 +140,8 @@
   "core/signal/picker/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "picker",
    "status": "deferred",
-   "at": "2026-11-29T17:31:08+09:00",
-   "not_before": "2026-11-29T17:34:08+09:00",
+   "at": "2026-11-29T17:34:30+09:00",
+   "not_before": "2026-11-29T17:37:30+09:00",
    "note": "수신기 3분 간격"
   },
   "core/signal/picker/inbox/20261129-1735-리포트-받는-법.md": {
@@ -164,8 +162,8 @@
   "core/signal/seoks/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "seoks",
    "status": "deferred",
-   "at": "2026-11-29T17:31:08+09:00",
-   "not_before": "2026-11-29T17:34:08+09:00",
+   "at": "2026-11-29T17:34:30+09:00",
+   "not_before": "2026-11-29T17:37:30+09:00",
    "note": "수신기 3분 간격"
   },
   "core/signal/seoks/inbox/20261129-1735-리포트-받는-법.md": {
@@ -186,8 +184,8 @@
   "core/signal/stock/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "stock",
    "status": "deferred",
-   "at": "2026-11-29T17:31:08+09:00",
-   "not_before": "2026-11-29T17:34:08+09:00",
+   "at": "2026-11-29T17:34:30+09:00",
+   "not_before": "2026-11-29T17:37:30+09:00",
    "note": "수신기 3분 간격"
   },
   "core/signal/stock/inbox/20261129-1735-리포트-받는-법.md": {
