@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "AMAT",
+   "n": "Applied Materials",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "회사는 좋지만 반등을 쫓을 자리는 아니에요. 280·250달러에서 나눠 사요",
+   "price": 322.04,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "V",
    "n": "Visa Inc.",
    "date": "2026-11-29",
@@ -140,17 +151,6 @@
    "confidence": 60,
    "headline": "좋은 회사지만 683달러는 아직 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
    "price": 683.04,
-   "team": "하나+검토",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "AMAT",
-   "n": "Applied Materials",
-   "date": "2026-11-29",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "회사는 좋지만 반등을 쫓을 자리는 아니에요. 280·250달러에서 나눠 사요",
-   "price": 322.04,
    "team": "하나+검토",
    "valid_until": "2026-12-28"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:19 KST"
+ "updated": "2026-11-29 13:22 KST"
 }

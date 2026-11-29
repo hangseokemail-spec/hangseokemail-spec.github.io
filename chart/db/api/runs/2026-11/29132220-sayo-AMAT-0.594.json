@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:22:20+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "AMAT",
+ "usd": 0.5937,
+ "tokens_in": 95776,
+ "tokens_out": 24232,
+ "tokens": {
+  "in": 74946,
+  "out": 24232,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "AMAT 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 33848,
+   "out": 12617,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1949
+  },
+  {
+   "label": "AMAT 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 41098,
+   "out": 11615,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3988
+  }
+ ]
+}
