@@ -92,13 +92,19 @@ def us_universe(hub):
     return out
 
 
+def tsym(s):
+    """야후식 표기(BRK-B) → 토스식(BRK.B). 파일 열쇠는 앱이 쓰는 원래 표기 그대로 둔다."""
+    return s.replace('-', '.')
+
+
 def prices(t, syms):
     got, bad = {}, []
+    back = {tsym(s): s for s in syms}
 
     def ask(part):
         try:
-            for r in t.get('/api/v1/prices', {'symbols': ','.join(part)}) or []:
-                got[r['symbol']] = {'p': r.get('lastPrice'), 'ts': r.get('timestamp'), 'cur': r.get('currency')}
+            for r in t.get('/api/v1/prices', {'symbols': ','.join(tsym(x) for x in part)}) or []:
+                got[back.get(r['symbol'], r['symbol'])] = {'p': r.get('lastPrice'), 'ts': r.get('timestamp'), 'cur': r.get('currency')}
         except TossError as e:
             if (e.code == 'stock-not-found' or e.status in (400, 404)) and len(part) > 1:   # 한 종목 탓이면 반씩 나눠 찾기
                 h = len(part) // 2
@@ -192,7 +198,7 @@ def run_us_close(t, o, hub):
         if s == 'SPY':
             continue
         try:
-            daily[s] = candles(t, s, 5)
+            daily[s] = candles(t, tsym(s), 5)
         except TossError as e:
             cbad.append(f'{s} {e.code}')
     o.put('us_daily', day, daily, failed=cbad)

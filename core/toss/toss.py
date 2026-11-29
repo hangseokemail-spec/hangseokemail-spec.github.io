@@ -88,6 +88,8 @@ class Toss:
                     j = {}
                 hint = {401: '아이디·비밀 문구가 틀렸어요(앞뒤 빈칸 확인)', 403: '허용 IP에 서버 3.34.169.45 를 넣어 주세요'}.get(e.code, '')
                 raise TossError(e.code, j.get('error', 'token'), hint)
+            except (urllib.error.URLError, OSError, ValueError) as e:
+                raise TossError(-1, 'network', 'token ' + type(e).__name__)
             tok = j['access_token']
             exp = time.time() + int(j.get('expires_in', 86400))
             tmp = self.tok_path + '.tmp'
