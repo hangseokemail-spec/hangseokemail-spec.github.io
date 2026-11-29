@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:27:33+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "MRK",
+ "usd": 0.5317,
+ "tokens_in": 94116,
+ "tokens_out": 19266,
+ "tokens": {
+  "in": 73286,
+  "out": 19266,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "MRK 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 33395,
+   "out": 8313,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.151
+  },
+  {
+   "label": "MRK 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 39891,
+   "out": 10953,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3807
+  }
+ ]
+}
