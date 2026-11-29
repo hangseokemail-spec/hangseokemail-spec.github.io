@@ -3,7 +3,7 @@
       GitHub 토큰은 처음 한 번만 넣으면 Claude API 키로 암호화해 저장소(db/api/gh.enc.json)에 두고, 그 뒤엔 어느 기기든 API 키만 넣으면 풀어 쓴다.
       API 키를 넣으면 예약 작업용 저장소 비밀값도 저절로 넣는다. 담당별 모델, 비용 줄이기, 예약 작업, 이번 달 사용액
    ② 사요? 마요? '바로 다시 판정': GitHub Actions chart-api를 켜고(키는 저장소 비밀값) 진행을 보여 준 뒤 새 판정을 바로 띄움
-   ②-1 서버 받는 곳(O-picker-받는곳 2026-11-29, 준비만): 설정에 '받는 곳 비밀 문구'가 있고 /health가 key_set true일 때만
+   ②-1 서버 받는 곳(O-picker-받는곳 2026-11-29, 서버 설치 11:59 — 12:04 켬): 설정에 '받는 곳 비밀 문구'가 있고 /health가 key_set true일 때만
       단추 요청을 깃허브 없이 Picker 서버(POST /sayo → GET /status)로 보낸다. 아니면 지금처럼 GitHub Actions. 문구는 이 기기에만.
    ③ 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(브라우저 → Claude API, 키는 이 기기에만)
    공개 저장소다 — 키는 코드·파일 어디에도 쓰지 않는다. app.js가 window.PICKER로 화면 함수를 넘겨준다. */
@@ -60,7 +60,7 @@
     if (opt.raw) return t;
     return t ? JSON.parse(t) : null;   // 204·201(빈 몸) 포함
   }
-  /* ── 서버 받는 곳(O-picker-받는곳 11/29 — 준비만, 서버 설치 알림 전엔 /health가 실패해 늘 GitHub 길) ── */
+  /* ── 서버 받는 곳(O-picker-받는곳 11/29 — 서버 설치 끝(편지 20261129-1203). 문구가 있고 /health key_set true면 서버, 아니면 GitHub 길) ── */
   const SRV = 'https://picker-api.3-34-169-45.sslip.io';
   const pkey = () => keys().pk || '';
   let SRV_OK = null, SRV_AT = 0, SRV_LAST = null;
@@ -198,9 +198,9 @@
           <li>만든 토큰(github_pat_…)을 아래에 붙여 넣고 '확인하고 저장'을 누르면 끝이에요.</li></ol>
           <label class="api-f"><span>GitHub 토큰</span><input type="password" id="api-gt" autocomplete="off" spellcheck="false" placeholder="github_pat_… (처음 한 번만)"><button type="button" class="api-eye" data-api="eye" data-for="api-gt">보기</button></label>
           <p class="hint">이 저장소 하나에만 권한이 있고, Claude API 키 없이는 풀 수 없어요. API 키를 바꾸면 이 칸이 다시 한 번 나와요.</p></details>
-        <label class="api-f"><span>받는 곳 비밀 문구</span><input type="password" id="api-pk" autocomplete="off" spellcheck="false" placeholder="Picker 서버 문구(준비 중)" value="${esc(k.pk || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-pk">보기</button></label>
+        <label class="api-f"><span>받는 곳 비밀 문구</span><input type="password" id="api-pk" autocomplete="off" spellcheck="false" placeholder="Picker 서버 문구" value="${esc(k.pk || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-pk">보기</button></label>
         <div class="api-row"><button type="button" class="api-btn sub" data-api="savepk">문구 저장</button></div>
-        <p class="hint" id="api-pkstate">'다시 판정'·'꼼꼼히'·'긴급 재판정'·'바로 판정하기'를 깃허브 없이 Picker 서버가 받게 하는 문구예요(이 기기에만 저장). 서버가 준비돼 있고 문구가 있을 때만 서버로 보내고, 아니면 지금처럼 GitHub로 보내요.</p>
+        <p class="hint" id="api-pkstate">'다시 판정'·'꼼꼼히'·'긴급 재판정'·'바로 판정하기'를 깃허브 없이 Picker 서버가 받게 하는 문구예요(이 기기에만 저장). 서버가 준비돼 있고 문구가 있을 때만 서버로 보내고, 아니면 지금처럼 GitHub로 보내요. <b>서버에 넣은 것과 같은 문구를 기기마다 한 번만 넣으면 돼요</b>(저장소·기록에는 남지 않아요).</p>
       </section>
       <section class="api-sec"><h3>2. 담당별 모델</h3>
         <p class="hint">판정 화면에는 모델 이름 대신 담당 이름만 보여요. 기본은 지금까지와 같아요(담당 셋·갱신 담당·판정자 A·B·C 오퍼스, 자산관리사·검토자·의견 종합 페이블).</p>
@@ -227,9 +227,9 @@
   }
   async function pkState() {
     const m = $('#api-pkstate'); if (!m) return;
-    if (!pkey()) { m.textContent = '문구 없음 — 판정 단추는 지금처럼 GitHub로 보내요. (서버 받는 곳은 설치 준비 중)'; return; }
+    if (!pkey()) { m.textContent = '문구 없음 — 판정 단추는 지금처럼 GitHub로 보내요. 서버에 넣은 것과 같은 문구를 한 번 넣으면 깃허브 없이 서버로 보내요.'; return; }
     m.textContent = '받는 곳 확인하는 중…';
-    if (!(await srvHealth(true))) { m.textContent = '받는 곳이 아직 준비 전이에요 — 문구는 저장해 두었고, 판정 단추는 지금처럼 GitHub로 보내요.'; return; }
+    if (!(await srvHealth(true))) { m.textContent = '받는 곳에 지금 닿지 않아요 — 문구는 저장해 두었고, 그동안 판정 단추는 지금처럼 GitHub로 보내요.'; return; }
     let ok = true; try { await srv('/status?req=000000'); } catch (e) { if (e.code === 'bad-key' || e.code === 'too-many-fails') { ok = false; m.textContent = '받는 곳 준비됨 · ' + srvWhy(e); } }
     if (ok) m.textContent = `받는 곳 준비됨 ✓ — 판정 단추를 깃허브 없이 서버로 보내요(오늘 ${SRV_LAST.today ?? 0}/${SRV_LAST.limit_day ?? 20}건).`;
   }
@@ -375,7 +375,7 @@
   }
   async function go(tk, mode, reason) {
     if (await useSrv()) return goSrv(tk, mode, reason);   // 서버 받는 곳 — 문구가 있고 /health key_set true일 때만
-    if (!keys().gt) { const R = { tk, mode, started: Date.now(), state: 'failure', note: 'Picker 서버가 아직 준비 전이고 GitHub 연결도 없어요 — 설정에서 Claude API 키를 확인해 주세요.' }; setRun(tk, R); window.PICKER && window.PICKER.rerender(); return; }
+    if (!keys().gt) { const R = { tk, mode, started: Date.now(), state: 'failure', note: 'Picker 서버에 닿지 않고 GitHub 연결도 없어요 — 설정에서 Claude API 키를 확인해 주세요.' }; setRun(tk, R); window.PICKER && window.PICKER.rerender(); return; }
     const req = Math.random().toString(36).slice(2, 10);
     const R = { tk, mode, req, started: Date.now(), state: 'start' };
     setRun(tk, R); window.PICKER && window.PICKER.rerender();
