@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "KO",
+   "n": "Coca-Cola Company (The)",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "아직 기다려요. 95.4·92.5달러에서 나눠 사고, 위에서는 쫓지 않아요",
+   "price": 97.4,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "MA",
    "n": "Mastercard",
    "date": "2026-11-29",
@@ -119,17 +130,6 @@
    "headline": "사업은 좋지만 735달러는 아직 아니에요. 614달러 근처에서 버티면 15%만 사요",
    "price": 735.31,
    "team": "하나+검토",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "KO",
-   "n": "Coca-Cola Company (The)",
-   "date": "2026-11-29",
-   "verdict": "기다려요",
-   "confidence": 61,
-   "headline": "아직 기다려요. 피벗 돌파를 쫓지 말고 95.4·92.5달러에서 나눠 사요",
-   "price": 97.4,
-   "team": "넷",
    "valid_until": "2026-12-28"
   },
   {
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:34 KST"
+ "updated": "2026-11-29 13:36 KST"
 }
