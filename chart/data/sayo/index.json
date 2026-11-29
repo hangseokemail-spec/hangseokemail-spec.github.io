@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "WELL",
+   "n": "Welltower",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "추세는 좋지만 고점 바로 밑이에요. 244·239달러 눌림에서 나눠 사요",
+   "price": 249.69,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "QCOM",
    "n": "Qualcomm",
    "date": "2026-11-29",
@@ -881,5 +892,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:40 KST"
+ "updated": "2026-11-29 14:44 KST"
 }
