@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T13:19:25+09:00",
+ "updated": "2026-11-29T14:18:35+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
@@ -102,6 +102,21 @@
    "at": "2026-11-29T13:17:24+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNshBRyXFMDHZVoDVw5"
   },
+  "core/signal/hq/inbox/20261129-1418-blockpang-블록팡-v2-1-1-업데이트-보고-로그인-유지-보강-그동안-서버에서-바꾼.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T14:18:35+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1418-chilgyo-칠교-놀이-섬-v2-4-서버-프로그램-교체·서비스-재시작-알림.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T14:18:35+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1418-paldo-팔도유람-마블-v1-3-업데이트-앱-파일-2개만.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T14:18:35+09:00"
+  },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
    "status": "next-regular",
@@ -145,10 +160,20 @@
    "status": "next-regular",
    "at": "2026-11-29T13:07:03+09:00"
   },
+  "core/signal/picker/inbox/20261129-1321-상한75-반영.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T14:18:35+09:00"
+  },
   "core/signal/picker/inbox/20261129-1325-redo상한-선생님확인.md": {
    "app": "picker",
    "status": "next-regular",
    "at": "2026-11-29T13:19:25+09:00"
+  },
+  "core/signal/picker/inbox/20261129-1326-자료없는판정-회신.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T14:18:35+09:00"
   }
  }
 }
