@@ -31,13 +31,13 @@
   "done_hash": "6c504508e84a"
  },
  "paper": {
-  "hash": "bfa133f36a1c",
-  "updated": "2026-11-29 17:39 KST",
+  "hash": "d2fd88b06c5e",
+  "updated": "2026-11-29 17:46 KST",
   "open": [
    "O-paper-7"
   ],
-  "pending": true,
-  "done_hash": "6663dbb13e1a"
+  "pending": false,
+  "done_hash": "d2fd88b06c5e"
  },
  "picker": {
   "hash": "048e63bda2ac",

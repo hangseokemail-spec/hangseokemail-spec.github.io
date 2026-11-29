@@ -16,3 +16,5 @@
 - from: paldo
 - to: hq
 - urgency: next
+
+- 처리: 2026-11-29 18:25 주문서 실행기 — 받음 — 답장 core/signal/paldo/inbox/20261129-1825-답장-v1-1~1-3-기록.md
