@@ -1,0 +1,264 @@
+{
+ "at": "2026-11-29T10:37:17+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo-auto",
+ "target": "BRK-B+KO+MA+V+INTC+J",
+ "usd": 6.4626,
+ "tokens_in": 642897,
+ "tokens_out": 155007,
+ "tokens": {
+  "in": 229308,
+  "out": 155007,
+  "cache_write": 148278,
+  "cache_read": 265311
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "자동 갱신 8종목 · 배치",
+ "calls": [
+  {
+   "label": "V 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3188,
+   "cache_write": 24850,
+   "cache_read": 0,
+   "usd": 0.1885
+  },
+  {
+   "label": "MA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3820,
+   "cache_write": 24147,
+   "cache_read": 0,
+   "usd": 0.1976
+  },
+  {
+   "label": "BRK-B 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4563,
+   "cache_write": 23412,
+   "cache_read": 0,
+   "usd": 0.2088
+  },
+  {
+   "label": "KO 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4892,
+   "cache_write": 23794,
+   "cache_read": 0,
+   "usd": 0.2173
+  },
+  {
+   "label": "INTC 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 15611,
+   "out": 7136,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.1286
+  },
+  {
+   "label": "JPM 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 16799,
+   "out": 7385,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1085
+  },
+  {
+   "label": "MRK 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 16208,
+   "out": 7104,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1045
+  },
+  {
+   "label": "ABBV 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 13254,
+   "out": 8599,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1135
+  },
+  {
+   "label": "KO 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3243,
+   "cache_write": 0,
+   "cache_read": 23794,
+   "usd": 0.0701
+  },
+  {
+   "label": "BRK-B 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3636,
+   "cache_write": 0,
+   "cache_read": 23412,
+   "usd": 0.0779
+  },
+  {
+   "label": "BRK-B 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3727,
+   "cache_write": 0,
+   "cache_read": 23412,
+   "usd": 0.0797
+  },
+  {
+   "label": "KO 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3704,
+   "cache_write": 0,
+   "cache_read": 23794,
+   "usd": 0.0793
+  },
+  {
+   "label": "MA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3458,
+   "cache_write": 0,
+   "cache_read": 24147,
+   "usd": 0.0745
+  },
+  {
+   "label": "V 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3068,
+   "cache_write": 0,
+   "cache_read": 24850,
+   "usd": 0.0668
+  },
+  {
+   "label": "V 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3118,
+   "cache_write": 0,
+   "cache_read": 24850,
+   "usd": 0.0678
+  },
+  {
+   "label": "MA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3445,
+   "cache_write": 0,
+   "cache_read": 24147,
+   "usd": 0.0742
+  },
+  {
+   "label": "MA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 20745,
+   "out": 8071,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.7412
+  },
+  {
+   "label": "V 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 20870,
+   "out": 9016,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.7897
+  },
+  {
+   "label": "BRK-B 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 19675,
+   "out": 12708,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.9623
+  },
+  {
+   "label": "KO 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 20688,
+   "out": 13585,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 1.0163
+  },
+  {
+   "label": "INTC 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 21292,
+   "out": 9007,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.2674
+  },
+  {
+   "label": "JPM 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 22677,
+   "out": 9128,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.2754
+  },
+  {
+   "label": "MRK 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 22093,
+   "out": 10065,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.2918
+  },
+  {
+   "label": "ABBV 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 18004,
+   "out": 9341,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.2609
+  }
+ ]
+}
