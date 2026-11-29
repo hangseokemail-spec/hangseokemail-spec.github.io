@@ -4,7 +4,10 @@
 공개 미리보기 https://t.me/s/getfeed 를 읽어(20건씩, ?before=<번호>로 앞으로) 지난번 뒤에 올라온 글을 모두 쌓는다.
   - 글: <OUT>/getfeed/<YYYY-MM-DD>.jsonl (번호·시각·본문·링크) — 선생님 지시 11/29 "텔레그램에서 받아보자"
   - 리포트 링크(stock.naver.com/research/…): <OUT>/getfeed/links.json 에 모아 두고, --pdf 면 링크를 열어 쪽수·미국 여부를 재서
-    미국 주식 + 15쪽 이상만 원문 PDF를 <OUT>/<YYYY-MM>/ 에 보관(deep_queue.jsonl), 모델 포트가 보이면 mp_queue.jsonl (11/29 18:01 선생님)
+    미국 주식 리포트는 쪽수와 상관없이 원문 PDF를 <OUT>/<YYYY-MM>/ 에 보관 — 15쪽 이상은 deep_queue.jsonl(깊은 분석),
+    15쪽 미만은 brief_queue.jsonl(요지 한 줄), 모델 포트가 보이면 mp_queue.jsonl (11/29 18:01·18:20 선생님)
+    GDRIVE_RCLONE_TOKEN 이 있으면 보관한 원문을 드라이브 'AI/Seoks App/리포트/<YYYY-MM>/'에도 올린다(긴 보관 = 드라이브, 11/29 18:20)
+  - 분석 글(리포트 링크가 아닌 블로그 요약·(In)sight·해외 속보 번역 등) 중 미국 주식 말이 있는 것: <OUT>/telegram/getfeed/analysis/<날짜>.jsonl
 <OUT> = 환경 변수 REPORT_PDF_DIR(서버: 비공개 seoks-ledger/reports). 없으면 /tmp/reports.
 
   python3 core/reports/telegram.py          # 새 글만
@@ -76,6 +79,7 @@ def main():
             if m:
                 key = f'{m.group(1)}/{m.group(2)}'
                 links.setdefault(key, {'cat': m.group(1), 'nid': m.group(2), 'first_post': p['id'], 'first_seen': p['kst'], 'pdf': None})
+    analysis(new)
     if new:
         st['last_id'] = new[-1]['id']
     st['at'] = dt.datetime.now(KST).isoformat(timespec='minutes')
@@ -92,9 +96,14 @@ def main():
 #   링크마다 PDF를 열어 쪽수(pages)·미국 주식 여부(us)·모델 포트 여부(mp)를 적고,
 #   15쪽 이상 + 미국이면 원문을 <OUT>/<YYYY-MM>/ 에 보관(kept: true) → deep_queue.jsonl(Paper 깊은 분석),
 #   모델 포트가 보이면 mp_queue.jsonl(Bridge Street MP·Brief). 나머지는 쪽수·제목만 적고 PDF는 지운다.
+#   → 11/29 18:20 선생님 "구글 드라이브는 용량 매우 많으니 여기 넣어두면 몇년을 쓸 수 있음"(편지 20261129-1821-paper, 지휘 본부 확정):
+#     미국이면 15쪽 미만도 원문 보관(kept) → brief_queue.jsonl(저녁 점검이 요지 한 줄). 미국 아님은 그대로 버림(Paper는 미국 주식만).
+#     긴 보관은 드라이브 — 키(GDRIVE_RCLONE_TOKEN)가 있으면 올리고 links.json에 drive 경로를 적는다. 키 전에는 seoks-ledger가 임시 창고.
 #   국내 종목분석(company) 칸은 열지 않고 뺀다.
 MIN_PAGES = int(os.environ.get('TG_MIN_PAGES', '15'))
 DEEP_Q = os.path.join(D, 'deep_queue.jsonl')
+BRIEF_Q = os.path.join(D, 'brief_queue.jsonl')
+DRIVE_PATH = os.environ.get('GDRIVE_REPORT_PATH', 'AI/Seoks App/리포트')
 MP_Q = os.path.join(D, 'mp_queue.jsonl')
 US_WORDS = ['미국', 'S&P', 'S&P500', 'S&P 500', '나스닥', 'NASDAQ', 'Nasdaq', '다우', '연준', 'FOMC', 'Fed', '파월', '월가',
             '빅테크', '매그니피센트', 'M7', '해외주식', '해외 주식', '글로벌 주식', 'US ', 'NYSE', 'ADR', '엔비디아', '애플',
@@ -137,6 +146,47 @@ def us_score(title, text):
 
 def has_mp(text):
     return any(w in text for w in MP_WORDS) and sum(text.count(w) for w in MP_TABLE) >= 2
+
+
+def to_drive(f, month):
+    """보관한 원문 한 벌을 드라이브에 올린다(rclone, 설정은 환경 변수로만 — 토큰을 파일에 쓰지 않음). 키가 없으면 조용히 건너뜀."""
+    import shutil, subprocess
+    tok = os.environ.get('GDRIVE_RCLONE_TOKEN')
+    if not tok or not shutil.which('rclone'):
+        return None
+    env = dict(os.environ, RCLONE_CONFIG_GDRIVE_TYPE='drive', RCLONE_CONFIG_GDRIVE_SCOPE='drive', RCLONE_CONFIG_GDRIVE_TOKEN=tok)
+    if os.environ.get('GDRIVE_CLIENT_ID'):
+        env.update(RCLONE_CONFIG_GDRIVE_CLIENT_ID=os.environ['GDRIVE_CLIENT_ID'],
+                   RCLONE_CONFIG_GDRIVE_CLIENT_SECRET=os.environ.get('GDRIVE_CLIENT_SECRET', ''))
+    dest = f'{DRIVE_PATH}/{month}'
+    try:
+        r = subprocess.run(['rclone', 'copy', f, f'gdrive:{dest}', '--low-level-retries', '5', '-q'], env=env,
+                           capture_output=True, text=True, timeout=300)
+        return f'{dest}/{os.path.basename(f)}' if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+ANALYSIS_KINDS = [('insight', ('(In)sight', 'In)sight', 'Insight', '인사이트')), ('blog', ('블로그', 'blog.naver', 'Blog')),
+                  ('news', ('속보', '번역', 'Bloomberg', 'Reuters', 'WSJ', 'CNBC', '블룸버그', '로이터'))]
+
+
+def analysis(posts):
+    """리포트 목록이 아닌 분석 글 중 미국 주식 말이 있는 것만 analysis/<날짜>.jsonl 로(선생님 11/29 18:20 "텔레그램에 리포트나 분석 자료들이 많으니 잘 활용").
+    원문 문장은 비공개 저장소에만 두고, 지면에는 요지·출처만 쓴다(Paper 규칙)."""
+    out = os.path.join(D, 'analysis')
+    for p in posts:
+        t = p.get('text', '')
+        if not t or '📚' in t or any('stock.naver.com/research' in u for u in p['links']):
+            continue
+        kind = next((k for k, ws in ANALYSIS_KINDS if any(w in t for w in ws)), 'etc')
+        sc = us_score('', t)
+        if sc < 3:
+            continue
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, f"{p['kst'][:10]}.jsonl"), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'id': p['id'], 'kst': p['kst'], 'kind': kind, 'us_score': sc,
+                                'text': t[:1500], 'links': p['links'][:8], 'docs': p.get('docs', [])}, ensure_ascii=False) + '\n')
 
 
 def _queue(path, row):
@@ -191,10 +241,11 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 head = _pdf_text(t, last=2)
                 score = us_score(v['title'], head)
                 v.update(pages=pages, us=score >= 6, us_score=score, day=day, checked=now)
-                v['kept'] = bool(v['us'] and pages >= MIN_PAGES)
+                v['kept'] = bool(v['us'])  # 11/29 18:20 — 미국이면 쪽수와 상관없이 보관(드라이브가 긴 창고)
+                v['deep'] = bool(v['us'] and pages >= MIN_PAGES)
                 if not v['kept']:
                     v['pdf'] = 'dropped'
-                    v['why'] = '미국 아님' if not v['us'] else f'{pages}쪽(<{MIN_PAGES})'
+                    v['why'] = '미국 아님'
                     os.remove(t)
                     continue
                 folder = os.path.join(OUT, day[:7])
@@ -204,15 +255,18 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 os.replace(t, f)
                 v['pdf'] = os.path.relpath(f, OUT)
                 v['mp'] = has_mp(_pdf_text(f))
+                v['drive'] = to_drive(f, day[:7])
                 row = {'key': f"{v['cat']}/{v['nid']}", 'day': day, 'title': v['title'], 'pages': pages,
-                       'pdf': v['pdf'], 'mp': v['mp'], 'queued': now}
-                _queue(DEEP_Q, row)
+                       'pdf': v['pdf'], 'drive': v['drive'], 'mp': v['mp'], 'queued': now}
+                _queue(DEEP_Q if v['deep'] else BRIEF_Q, row)
                 if v['mp']:
                     _queue(MP_Q, row)
             await b.close()
     asyncio.run(run())
     kept = sum(1 for v in todo if v.get('kept'))
-    print(f"링크 {len(todo)}건 확인 — 원문 보관(미국·{MIN_PAGES}쪽 이상) {kept}건, 모델 포트 {sum(1 for v in todo if v.get('mp'))}건, "
+    deep = sum(1 for v in todo if v.get('deep'))
+    print(f"링크 {len(todo)}건 확인 — 원문 보관(미국) {kept}건(깊은 분석 {MIN_PAGES}쪽 이상 {deep}·요지 {kept - deep}), "
+          f"드라이브 {sum(1 for v in todo if v.get('drive'))}건, 모델 포트 {sum(1 for v in todo if v.get('mp'))}건, "
           f"버림 {sum(1 for v in todo if v.get('pdf') == 'dropped')}건, PDF 없음 {sum(1 for v in todo if v.get('pdf') == 'none')}건")
 
 

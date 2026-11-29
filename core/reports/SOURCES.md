@@ -53,10 +53,12 @@
   - 조회수 순 목록 자체는 2-1에서 같은 것을 만든다(`core/reports`, 11/27 1위 KB 모닝코멘트로 일치 확인).
   - **원문 규칙(선생님 지시 11/29 18:01, 편지 20261129-1805-paper → 지휘 본부 확정)**: 서버 `tg-getfeed-pdf`(10:37·22:37, 한 번에 40건)가 링크마다 PDF를 열어 `links.json` 한 건에 `pages`(쪽수)·`us`(미국 주식 여부)·`kept`(원문 보관)·`mp`(모델 포트)를 적는다.
     - 국내 종목분석(`company`)은 열지 않고 뺀다. 나머지는 제목 + 앞 2쪽 글의 미국 말(미국·S&P·나스닥·연준·빅테크·티커 등) 점수 6 이상이면 `us: true` — 국내·미국이 섞인 전략 리포트도 넘으면 미국(Paper가 미국 부분만 씀).
-    - **미국 + 15쪽 이상만 원문 보관**: seoks-ledger `reports/<YYYY-MM>/` + `reports/telegram/getfeed/deep_queue.jsonl` 한 줄(Paper 깊은 분석 대상). 15쪽 미만·미국 아님은 쪽수·제목만 남기고 PDF는 지운다(11/29 전에 받은 원문은 그대로 둠).
+    - **미국이면 쪽수와 상관없이 원문 보관**(11/29 18:20 선생님 "구글 드라이브는 용량 매우 많으니 여기 넣어두면 몇년을 쓸 수 있음" — 18:01의 '15쪽 이상만'을 넓힘): seoks-ledger `reports/<YYYY-MM>/` + 15쪽 이상은 `reports/telegram/getfeed/deep_queue.jsonl`(깊은 분석), 15쪽 미만은 `brief_queue.jsonl`(요지 한 줄). 미국 아님·국내 종목은 쪽수·제목만 남기고 PDF는 지운다.
+    - **긴 보관 = 구글 드라이브 `AI/Seoks App/리포트/<YYYY-MM>/`**(백업 폴더 `AI/Seoks App/백업/`과 나란히). 서버 `tg-getfeed-pdf`가 `GDRIVE_RCLONE_TOKEN`(backup-drive와 같은 키 — 선생님 몫 한 번)이 있으면 받자마자 올리고 `links.json`·큐 줄에 `drive` 경로를 적는다. 키가 오기 전에는 seoks-ledger가 임시 창고 — 키가 들어오면 지휘 본부가 그동안 쌓인 원문을 한 번에 올리고, 드라이브에 있는 것은 seoks-ledger에서 뺀다(깃허브에는 경로·쪽수·제목만).
     - 보관한 원문에 모델 포트(모델 포트폴리오·Top Pick·Watchlist 등 + 편입·편출·비중 표)가 보이면 `mp_queue.jsonl`에도 한 줄 → 분석실 = **Seok's Bridge**(Street MP·Brief)가 읽는다(`core/mp/README.md`). 공개 쪽은 티커·편입/편출·주소만, 비중 숫자·문장은 비공개에만.
-    - 깊은 분석은 **Paper 저녁 점검(매일 18:40)**이 맡는다 — `deep_queue.jsonl`의 새 줄을 끝까지 읽고 news-data `work/<다음 발행일>/report_deep.json`(요지·근거 숫자·미국 종목 영향, 원문 문장 옮기지 않음) → 일간지 총평·주간지 '리포트 인뎁스' 재료. 쪽수 기준은 `TG_MIN_PAGES`(기본 15).
-    - 원문이 쌓여 seoks-ledger가 무거워지면(reports 1GB 넘으면) 리포트 원문 전용 비공개 저장소로 옮긴다(선생님 허락 11/29 18:02 "저장소는 더 만들어도 됨").
+    - **분석 글(리포트가 아닌 것)**: `tg-getfeed`(2시간마다)가 새 글 중 리포트 목록(📚·네이버 리서치 링크)이 아닌 글 — (In)sight·블로그 요약·해외 속보 번역 등 — 에서 미국 주식 말이 있는 것만 `reports/telegram/getfeed/analysis/<날짜>.jsonl`(`kind` insight·blog·news·etc, `us_score`, 본문 앞 1500자, 링크)로 따로 모은다(11/29 18:20 "텔레그램에 리포트나 분석 자료들이 많으니 잘 활용… pdf나 링크들 잘 활용해봐"). 쓰임: 일간지 센티먼트·핫이슈 후보, 주간지 리포트 인뎁스 보조. 지면에는 요지·출처만.
+    - 깊은 분석은 **Paper 저녁 점검(매일 18:40)**이 맡는다(`brief_queue.jsonl` 새 줄은 같은 점검이 원문을 훑어 요지 한 줄만 `report_brief.json`에) — `deep_queue.jsonl`의 새 줄을 끝까지 읽고 news-data `work/<다음 발행일>/report_deep.json`(요지·근거 숫자·미국 종목 영향, 원문 문장 옮기지 않음) → 일간지 총평·주간지 '리포트 인뎁스' 재료. 쪽수 기준은 `TG_MIN_PAGES`(기본 15).
+    - 드라이브 키가 늦어 seoks-ledger가 무거워지면(reports 1GB 넘으면) 리포트 원문 전용 비공개 저장소로 옮긴다(선생님 허락 11/29 18:02 "저장소는 더 만들어도 됨").
 
 ## 3. 못 쓰는 것
 - 깃허브 Actions(11/28부터 안 씀 — 모든 정기 작업은 아마존 서버 `core/runner/jobs.json`).
