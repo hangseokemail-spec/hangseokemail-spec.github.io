@@ -11,6 +11,7 @@
   /srv/seoks/mailbox/out/<앱>/*.md   지휘 본부 → B 앱   ← 허브 core/signal/<앱>/inbox/*.md (routes.json 'via: mailbox' 앱만,
                                                          옮긴 뒤 '처리:' 한 줄을 더해 inbox/done/으로)
                                                          ← seoks-ledger mail/<앱>/out/*.md (비공개 답장, 처음 보는 것만)
+                                                         ← 허브 core/signal/<앱>/inbox/*.md 복사만 (routes.json 'mailbox_copy' 앱 — 신호줄은 그대로, 11/29 picker)
 
 명령:
   run   [--dry]   한 번 돈다(실행기 작업 mailbox-bridge의 cmd)
@@ -104,6 +105,13 @@ def routes():
 def mailbox_apps():
     """routes.json에서 via: mailbox인 앱."""
     return sorted(k for k, v in (routes().get('apps') or {}).items() if (v or {}).get('via') == 'mailbox' and APP_RE.match(k))
+
+
+def copy_apps():
+    """routes.json에서 mailbox_copy: "<YYYYMMDD-HHMM>"인 앱 — 신호줄은 그대로(수신기를 깨우고 그 앱 예약이 읽음) 두고,
+    그 시각 이후 core/signal/<앱>/inbox/ 편지를 서버 out/<앱>/에도 복사만 한다(옮기거나 '처리:'를 달지 않음). 11/29 O-picker-자료없는판정."""
+    return {k: str(v.get('mailbox_copy')) for k, v in (routes().get('apps') or {}).items()
+            if (v or {}).get('mailbox_copy') and (v or {}).get('via') != 'mailbox' and APP_RE.match(k)}
 
 
 def in_apps():
@@ -318,6 +326,29 @@ def give_hub(app, p, now, log):
     os.replace(p, unique(os.path.join(done, name)))
 
 
+def give_copy(app, p, now, seen, log):
+    """신호줄 편지를 서버 out/<앱>/에 복사만(허브 파일은 그대로 — 그 앱 예약도 읽는다)."""
+    rel = os.path.relpath(p, A.hub).replace(os.sep, '/')
+    txt = open(p, encoding='utf-8', errors='replace').read()
+    h = hashlib.sha1(txt.encode()).hexdigest()[:12]
+    if seen.get(rel) == h:
+        return
+    if has_secret(txt):
+        log.append(f'신호줄 편지 {rel}: 키로 보이는 글 — 서버로 복사하지 않음')
+        if not A.dry:
+            seen[rel] = h
+        return
+    log.append(f'복사 {rel} → out/{app}/')
+    if A.dry:
+        return
+    dst = os.path.join(A.root, 'out', app, os.path.basename(p))
+    mkdir2770(os.path.dirname(dst))
+    if os.path.exists(dst) and open(dst, encoding='utf-8', errors='replace').read() != txt:
+        dst = unique(dst)
+    write(dst, txt)
+    seen[rel] = h
+
+
 def give_ledger(app, p, now, seen, log):
     rel = os.path.relpath(p, A.ledger).replace(os.sep, '/')
     txt = open(p, encoding='utf-8', errors='replace').read()
@@ -386,6 +417,10 @@ def work_list(now):
     seen_all = jload(state_path(), None)
     ins = [(a, p) for a in sorted(set(in_apps())) for p in incoming(a, now)]
     hubs = [(a, p) for a in known for p in hub_out_letters(a)]
+    sc = (seen_all or {}).get('hub_copy', {})
+    copies = [(a, p) for a, since in sorted(copy_apps().items()) for p in hub_out_letters(a)
+              if os.path.basename(p)[:13] >= since
+              and sc.get(os.path.relpath(p, A.hub).replace(os.sep, '/')) != hashlib.sha1(open(p, 'rb').read().decode('utf-8', 'replace').encode()).hexdigest()[:12]]
     leds = []
     if seen_all is not None:
         s = seen_all.get('ledger_out', {})
@@ -394,21 +429,21 @@ def work_list(now):
                 rel = os.path.relpath(p, A.ledger).replace(os.sep, '/')
                 if s.get(rel) != hashlib.sha1(open(p, 'rb').read().decode('utf-8', 'replace').encode()).hexdigest()[:12]:
                     leds.append((a, p))
-    return known, seen_all, ins, hubs, leds
+    return known, seen_all, ins, hubs, leds, copies
 
 
 def cmd_idle():
     now = now_kst()
     if not os.path.isdir(os.path.join(A.root, 'in')):
         sys.exit(0)  # 아직 설치 전
-    known, seen_all, ins, hubs, leds = work_list(now)
-    busy = ins or hubs or leds or (seen_all is None and A.ledger) or need_dirs(known)
+    known, seen_all, ins, hubs, leds, copies = work_list(now)
+    busy = ins or hubs or leds or copies or (seen_all is None and A.ledger) or need_dirs(known + sorted(copy_apps()))
     sys.exit(1 if busy else 0)
 
 
 def cmd_init():
     known = mailbox_apps()
-    for m in ensure_dirs(known):
+    for m in ensure_dirs(known + sorted(copy_apps())):
         say('만듦', m)
 
 
@@ -417,10 +452,10 @@ def cmd_run():
     if not os.path.isdir(os.path.join(A.root, 'in')):
         say(f'우편함이 아직 없음({A.root}) — 설치(core/runner/mailbox/install.sh) 전이라 할 일 없음')
         return
-    known, seen_all, ins, hubs, leds = work_list(now)
+    known, seen_all, ins, hubs, leds, copies = work_list(now)
     log = []
     if not A.dry:
-        for m in ensure_dirs(known):
+        for m in ensure_dirs(known + sorted(copy_apps())):
             log.append(f'만듦 {m}')
     for app, p in ins:
         try:
@@ -432,6 +467,9 @@ def cmd_run():
     for app, p in hubs:
         give_hub(app, p, now, log)
     st = seen_all if seen_all is not None else {}
+    hc = st.setdefault('hub_copy', {})
+    for app, p in copies:
+        give_copy(app, p, now, hc, log)
     seen = st.setdefault('ledger_out', {})
     if seen_all is None and A.ledger:
         # 처음: 원장에 이미 있는 답장은 옛 것으로 보고 기록만(계정 B는 원장을 못 읽었으니 최신 공지는 허브 쪽으로 전달된다)
