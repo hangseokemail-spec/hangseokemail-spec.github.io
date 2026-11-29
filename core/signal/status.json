@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T17:42:17+09:00",
+ "updated": "2026-11-29T17:46:30+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1418-blockpang-블록팡-v2-1-1-업데이트-보고-로그인-유지-보강-그동안-서버에서-바꾼.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T14:18:35+09:00"
-  },
   "core/signal/hq/inbox/20261129-1418-chilgyo-칠교-놀이-섬-v2-4-서버-프로그램-교체·서비스-재시작-알림.md": {
    "app": "hq",
    "status": "next-regular",
@@ -46,6 +41,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T17:40:35+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1750-seoks-토스한투-공지-처리-회신.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T17:46:30+09:00"
   },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
@@ -180,10 +180,9 @@
   },
   "core/signal/stock/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "stock",
-   "status": "deferred",
-   "at": "2026-11-29T17:42:17+09:00",
-   "not_before": "2026-11-29T17:45:17+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2026-11-29T17:46:30+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxMvwERYBPGDjgFT3Z"
   },
   "core/signal/stock/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "stock",
