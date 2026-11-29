@@ -29,7 +29,6 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--brass);outline-offset:2px;border-radius:4px}
 .num{font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)}
-.gain{color:#1f8a4c} .loss{color:#c62f2f}
 p,li,dd,.j{text-align:justify}
 
 header.top{position:sticky;top:0;z-index:30;background:rgba(237,241,242,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
@@ -864,7 +863,7 @@ function chart(el, mid) {
   ends.forEach(e => g += `<text x="${X(n - 1) + 7}" y="${e.y + 4}" font-size="${e.main ? 13 : 11}" font-weight="${e.main ? 800 : 600}" fill="${e.c}"${e.main ? '' : ' fill-opacity=".8"'}>${pct(e.v)}</text>`);
   el.innerHTML = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${MN[mid]} 누적 수익률과 지수 비교">${g}</svg>`;
   const v = nav[mid].slice(cut), now = (v[v.length - 1] / Math.max(...v) - 1) * 100, r = (v[v.length - 1] / v[0] - 1) * 100;
-  const h = $('#mh-' + mid); if (h) h.innerHTML = `<i class="dot" style="background:${MC[mid]}"></i>${MN[mid]} <b class="num" style="color:${MC[mid]}">${pct(r)}</b><small>S&amp;P 500 ${pct((nav.spy[nav.spy.length - 1] / nav.spy[cut] - 1) * 100)} · 나스닥 100 ${pct((nav.qqq[nav.qqq.length - 1] / nav.qqq[cut] - 1) * 100)}</small>`;
+  const h = $('#mh-' + mid); if (h) h.innerHTML = `<i class="dot" style="background:${MC[mid]}"></i>${MN[mid]} <b class="num ${cls(r)}">${pct(r)}</b><small>S&amp;P 500 ${pct((nav.spy[nav.spy.length - 1] / nav.spy[cut] - 1) * 100)} · 나스닥 100 ${pct((nav.qqq[nav.qqq.length - 1] / nav.qqq[cut] - 1) * 100)}</small>`;
   const d = $('#dd-' + mid); if (d) d.textContent = `현재 낙폭 ${pct(now)} · 최대 낙폭 ${pct(mdd(v))}`;
 }
 function drawCharts() { ['m1', 'm2'].forEach(m => { const el = $('#ch-' + m); if (el) chart(el, m); }); }
@@ -904,13 +903,13 @@ function wkCell(key, x, W) {
   if (x.st === 'base') return `<td>${pf ? `<span class="pf">${key.startsWith('m') ? '전부 현금' : ''}</span>` : ''}<span class="r1 soft">출발</span></td>`;
   if (x.st === 'wait') return `<td class="off">${x.d > nav.dates[nav.dates.length - 1] ? '' : '자료 없음'}</td>`;
   const r = (nav[key][x.i] / nav[key][x.i - 1] - 1) * 100;
-  return `<td>${pf ? `<span class="pf">${pf}</span>` : ''}<span class="r1 num ${r > 0 ? 'gain' : r < 0 ? 'loss' : ''}">${pct(r)}</span></td>`;
+  return `<td>${pf ? `<span class="pf">${pf}</span>` : ''}<span class="r1 num ${cls(r)}">${pct(r)}</span></td>`;
 }
 function wkSum(key, W) {
   const {nav} = D.m;
   if (!W.any) return '<td class="wcol off">—</td>';
   const r = (nav[key][W.e] / nav[key][W.p] - 1) * 100;
-  return W.done ? `<td class="wcol"><span class="r1 num ${r > 0 ? 'gain' : r < 0 ? 'loss' : ''}" style="margin:0;font-size:15px">${pct(r)}</span></td>`
+  return W.done ? `<td class="wcol"><span class="r1 num ${cls(r)}" style="margin:0;font-size:15px">${pct(r)}</span></td>`
     : `<td class="wcol"><span class="soft" style="font-size:12px">진행 중</span><span class="r1 num soft">${pct(r)}</span></td>`;
 }
 function wkDraw() {
@@ -930,7 +929,7 @@ function wkDraw() {
       ${keys.map(k => `<tr><th class="nm"><i class="dot" style="background:${MC[k]}"></i>${MN[k]}</th>${W.days.map(x => wkCell(k, x)).join('')}${wkSum(k, W)}</tr>`).join('')}
     </tbody></table>
     <div class="wk-m">${mob}</div>
-    <p class="note" style="margin:8px 0 0">모델 칸은 그날 장 마감 보유(비중 큰 순 3개, %)와 그날 수익률이다. 주간은 그 주 마지막 거래일이 반영되면 확정된다. 수익률은 오르면 초록, 내리면 빨강.</p>`;
+    <p class="note" style="margin:8px 0 0">모델 칸은 그날 장 마감 보유(비중 큰 순 3개, %)와 그날 수익률이다. 주간은 그 주 마지막 거래일이 반영되면 확정된다. 수익률은 오르면 빨강, 내리면 파랑.</p>`;
   box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { D.wk = Math.max(0, Math.min(L.length - 1, D.wk + +b.dataset.wk)); wkDraw(); });
 }
 async function showModel() {
