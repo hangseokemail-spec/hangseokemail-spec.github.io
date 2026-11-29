@@ -174,6 +174,38 @@
    ]
   },
   {
+   "name": "chart-api-sayo-weekend",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "17 13 * * 6,0"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python sayo_api.py auto weekend"
+   ],
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 50위 밖 네 명(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ],
+   "timeout_min": 120,
+   "note": "11/29 Picker 편지(깃허브 의존 없애기 1번) — 깃허브 chart-api.yml sayo-weekend(17 4 * * 6,0 UTC = 토·일 13:17 KST)을 서버로. 시총 50위 밖 네 명 하루 2종목. 키가 없거나 설정에서 끄면 건너뜀. 13~21시 게임 시간이지만 60MB라 한도 안",
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+  },
+  {
    "name": "chart-api-weekly",
    "workflow": "chart-api.yml",
    "lane": "main",
