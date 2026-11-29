@@ -39,3 +39,10 @@
 {"kind": "agent", "date": "2026-11-29", "at": "10:07:57", "app": "hq", "task": "O-desk-주간표", "role": "A 실행기 주 세션", "model": "opus", "tokens": 0, "tools": 0, "ms": 900000, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-29", "at": "10:31:24", "app": "picker", "task": "주말반영·네명한도", "start": "10:21", "end": "10:50", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}
 {"kind": "run", "date": "2026-11-29", "at": "10:42:19", "app": "picker", "task": "안1·깃허브의존질문", "start": "10:40", "end": "11:08", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원F1 1라운드", "model": "fable", "tokens": 136225, "tools": 7, "ms": 62013, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원F2 1라운드", "model": "fable", "tokens": 143457, "tools": 7, "ms": 61887, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원O1 1라운드", "model": "opus", "tokens": 153290, "tools": 8, "ms": 80475, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원O2 1라운드", "model": "opus", "tokens": 148654, "tools": 8, "ms": 92055, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원O3 1라운드", "model": "opus", "tokens": 154263, "tools": 7, "ms": 96716, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "결정 담당(주간)", "model": "fable", "tokens": 169996, "tools": 11, "ms": 99185, "service": "claude_sub"}
+{"kind": "run", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "start": "10:48", "end": "11:03", "edition": "자동", "late_min": null, "missing": null, "note": "주간 점검 유지 v3, vrp 관찰 등록. 위원 2라운드(SendMessage 이어 쓰기) 토큰은 도구가 숫자를 주지 않아 못 적음"}
