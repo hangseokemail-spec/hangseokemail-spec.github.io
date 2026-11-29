@@ -1,1 +1,1 @@
-2026-11-29 12:56:19 KST O-hq-질문폐간(호기심 탭·/question/·/curious/ 닫기)
+2026-11-29 17:48 KST 배포 깨움 — Picker 한투 관찰 표시(app.js·style.css·kis_watch.json, 검증실)
