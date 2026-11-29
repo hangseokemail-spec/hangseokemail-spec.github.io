@@ -1,7 +1,17 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T11:13:18+09:00",
+ "updated": "2026-11-29T11:24:19+09:00",
  "letters": {
+  "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
+   "app": "blockpang",
+   "status": "next-regular",
+   "at": "2026-11-29T11:24:19+09:00"
+  },
+  "core/signal/gugutop/inbox/20261129-1123-공지-급함표기.md": {
+   "app": "gugutop",
+   "status": "next-regular",
+   "at": "2026-11-29T11:24:19+09:00"
+  },
   "core/signal/hq/inbox/20261129-0753-시험.md": {
    "app": "hq",
    "status": "no-token",
@@ -44,6 +54,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T11:04:03+09:00"
+  },
+  "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-11-29T11:24:19+09:00"
   },
   "core/signal/paper/inbox/20261129-1050-O-hq-19-회신.md": {
    "app": "paper",
