@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T13:18:54+09:00",
+ "updated": "2026-11-29T13:19:25+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
@@ -144,6 +144,11 @@
    "app": "picker",
    "status": "next-regular",
    "at": "2026-11-29T13:07:03+09:00"
+  },
+  "core/signal/picker/inbox/20261129-1325-redo상한-선생님확인.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T13:19:25+09:00"
   }
  }
 }
