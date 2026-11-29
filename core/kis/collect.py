@@ -3,7 +3,7 @@
   python3 collect.py <판> [--ledger 원장폴더] [--share 서버공유폴더]
 
 판(KST, 서버 작업표 kis-*):
-  us-close  화~토 06:25(07:10 예비)  미국 거래소(NYSE·NASDAQ·AMEX)별 신고가·신저가(돌파 유지), 거래량 급증(120분), 매수 체결강도 상위(당일),
+  us-close  화~토 06:25(07:10 예비)  미국 거래소(NYSE·NASDAQ·AMEX)별 신고가·신저가(돌파 유지), 거래량 급증(120분)·매수 체결강도 상위(당일) — 둘 다 100만 주 이상만,
                                     5일 상승률·하락률 → us_breadth.json · us_flow.json
   us-news   화~토 06:28 · 매일 18:35   해외 뉴스 제목(최근) → us_news.json
   kr-funds  월~금 18:45 · 화~토 07:15(예비)  국내 증시자금 종합(고객예탁금·신용융자 등) → kr_funds.json
@@ -47,16 +47,21 @@ def safe(fn, failed, label):
     try:
         return fn()
     except KisError as e:
-        failed.append(f'{label} {e.status} {e.code}')
+        failed.append(f'{label} {e.status} {e.code} {str(e)[:60]}'.strip())
         return None
 
 
 def run_us_close(k, o):
-    f, br, fl = [], {}, {}
+    f, f2, br, fl = [], [], {}, {}
     for ex in EX:
         b = {}
         for g, name in (('1', 'new_high'), ('0', 'new_low')):
-            r = safe(lambda: pages(k, 'HHDFS76300000', {'EXCD': ex, 'MINX': '0', 'VOL_RANG': '0', 'GUBN': g, 'GUBN2': '1', 'KEYB': '', 'AUTH': ''}, 5), f, f'{ex} {name}')
+            # 11/29(일) 첫 시험은 OPSQ2001 — 장 없는 날 탓인지 값 탓인지 12/1 아침에 가림. 안 되면 돌파 구분을 바꿔 한 번 더
+            r = None
+            for g2 in ('1', '0'):
+                r = safe(lambda: pages(k, 'HHDFS76300000', {'EXCD': ex, 'MINX': '9', 'VOL_RANG': '0', 'GUBN': g, 'GUBN2': g2, 'KEYB': '', 'AUTH': ''}, 5), f, f'{ex} {name} g2={g2}')
+                if r:
+                    break
             if r:
                 b[name] = {'n': len(r[1]), 'head': r[0], 'rows': r[1]}
         r = safe(lambda: pages(k, 'HHDFS76290000', {'EXCD': ex, 'NDAY': '3', 'GUBN': '1', 'VOL_RANG': '3', 'KEYB': '', 'AUTH': ''}, 1), f, f'{ex} up5d')
@@ -67,23 +72,23 @@ def run_us_close(k, o):
             b['down_5d'] = r[1]
         br[ex] = b
         x = {}
-        r = safe(lambda: pages(k, 'HHDFS76270000', {'EXCD': ex, 'MINX': '9', 'VOL_RANG': '3', 'KEYB': '', 'AUTH': ''}, 1), f, f'{ex} surge')
+        r = safe(lambda: pages(k, 'HHDFS76270000', {'EXCD': ex, 'MINX': '9', 'VOL_RANG': '5', 'KEYB': '', 'AUTH': ''}, 1), f2, f'{ex} surge')
         if r:
             x['volume_surge'] = r[1]
-        r = safe(lambda: pages(k, 'HHDFS76280000', {'EXCD': ex, 'NDAY': '0', 'VOL_RANG': '3', 'KEYB': '', 'AUTH': ''}, 1), f, f'{ex} power')
+        r = safe(lambda: pages(k, 'HHDFS76280000', {'EXCD': ex, 'NDAY': '0', 'VOL_RANG': '5', 'KEYB': '', 'AUTH': ''}, 1), f2, f'{ex} power')
         if r:
             x['buy_power'] = r[1]
         fl[ex] = x
     d = today()
     summary = {ex: {'new_high': (br[ex].get('new_high') or {}).get('n'), 'new_low': (br[ex].get('new_low') or {}).get('n')} for ex in EX}
     o.put('us_breadth', d, {'summary': summary, 'by_exchange': br}, n=len(br), failed=f)
-    o.put('us_flow', d, fl, n=len(fl), failed=f)
+    o.put('us_flow', d, fl, n=len(fl), failed=f2)
     print('신고가·신저가', summary, '못 받음', len(f))
 
 
 def run_us_news(k, o):
     f = []
-    r = safe(lambda: pages(k, 'HHPSTH60100C1', {'INFO_GB': '', 'CLASS_CD': '', 'NATION_CD': 'US', 'EXCHANGE_CD': '', 'SYMB': '',
+    r = safe(lambda: pages(k, 'HHPSTH60100C1', {'INFO_GB': '', 'CLASS_CD': '', 'NATION_CD': '', 'EXCHANGE_CD': '', 'SYMB': '',
                                                  'DATA_DT': '', 'DATA_TM': '', 'CTS': ''}, 3), f, 'news')
     rows = r[1] if r else []
     o.put('us_news', today(), rows, failed=f)
