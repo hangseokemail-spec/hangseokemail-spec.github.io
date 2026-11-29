@@ -56,3 +56,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "11:24:23", "app": "hq", "task": "O-hq-신호알림", "start": "11:20", "end": "11:27", "edition": null, "late_min": null, "missing": null, "note": "정정: 드라이브 문서는 3건 만들고 3건 이름 바꿈(앞 줄의 4건은 잘못)"}
 {"kind": "run", "date": "2026-11-29", "at": "11:36:05", "app": "hq", "task": "실행기-정기-O-etf-2", "start": "11:26", "end": "11:50", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:37:27", "app": "hq", "task": "실행기-picker-답장", "start": "11:36", "end": "11:40", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "11:40:30", "app": "hq", "task": "O-paper-지표차트", "start": "11:32", "end": "11:52", "edition": "자동", "late_min": null, "missing": null, "note": null}
