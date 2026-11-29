@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T18:22:21+09:00",
+ "updated": "2026-11-29T18:25:30+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1745-picker-한투-1단계-넣음.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T17:34:30+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1746-picker-토스한투-공지-처리-회신.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T17:40:35+09:00"
-  },
   "core/signal/hq/inbox/20261129-1748-stock-토스한투-공지-처리-회신.md": {
    "app": "hq",
    "status": "next-regular",
@@ -43,6 +33,11 @@
    "status": "fired",
    "at": "2026-11-29T18:22:21+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNskswN5cxFPTmKtooQ"
+  },
+  "core/signal/hq/inbox/20261129-1825-paper-리포트-드라이브-처리-요약.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T18:25:30+09:00"
   },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
@@ -80,6 +75,11 @@
    "status": "fired",
    "at": "2026-11-29T18:12:03+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvFjpYAiFhVSdWzBD4"
+  },
+  "core/signal/paper/inbox/20261129-1825-hq-리포트-드라이브-창고·텔레그램-분석글.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T18:25:30+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
