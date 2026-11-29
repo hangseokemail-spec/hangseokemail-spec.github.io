@@ -46,3 +46,4 @@
 {"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "위원O3 1라운드", "model": "opus", "tokens": 154263, "tools": 7, "ms": 96716, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "결정 담당(주간)", "model": "fable", "tokens": 169996, "tools": 11, "ms": 99185, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "start": "10:48", "end": "11:03", "edition": "자동", "late_min": null, "missing": null, "note": "주간 점검 유지 v3, vrp 관찰 등록. 위원 2라운드(SendMessage 이어 쓰기) 토큰은 도구가 숫자를 주지 않아 못 적음"}
+{"kind": "run", "date": "2026-11-29", "at": "11:13:09", "app": "seoks", "task": "신호auto점검", "start": "11:11", "end": "11:25", "edition": "정식", "late_min": null, "missing": null, "note": null}

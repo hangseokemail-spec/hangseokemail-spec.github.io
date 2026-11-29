@@ -105,3 +105,48 @@
 - 할 일: ① `core/runner/jobs.json`의 `nd-youtube` 작업을 **지금** 끈다(편집국 쪽 prep_digest.py는 이미 유튜브 브리프를 안 만듦 — news-data 커밋). 다른 예약·지시문·`core/runner/README.md` 표·신선도 감시(fresh/feeds.json)·memprobe 단계에 유튜브가 남아 있으면 같이 정리(04:31 Gemini 유튜브 요약 — 신문이 더 쓰지 않음, Gemini 비용 0으로). probe-mem의 youtube 단계도 필요 없음. ② 얼리기(seoks-ledger freeze)에 news-data `data/archive/`(paper_items·paper_column·seokonomy.jsonl, 추가만)를 넣어 태그와 함께 원장으로. ③ (선택) 채점: core/scores가 seokonomy.jsonl 매수 관심·매도 검토(발행 때 가격 price)와 paper_items 종목을 4·13주 뒤 수익률로 채점할지 지휘 본부가 정함.
 - 완료 기준: 12/1 아침 nd-youtube가 안 돌고, 다음 얼리기 태그에 archive 파일이 있음.
 - 실행: A 실행기
+
+## O-hq-20 서버 실행기: 풍향계 신호가 늘 auto로 처리됨 — keys-what 고치기 (11/29 11:11 선생님 "이거 체크" — 증시 풍향계 프로젝트가 확인)  [상태: 새로]
+- 원인(재현함): `runner.py` `watch_check`가 실제로 바뀐 경로가 아니라 감시 묶음 이름 `seoks@main:.github/triggers/auto,…,data/manual.json`을 `RUNNER_CHANGED`로 넘긴다. `checks.py keys_what`은 그 문자열 안에 `.github/triggers/<이름>`이 들어 있나를 auto부터 차례로 보므로 **늘 auto**가 뽑힌다. collect·notify·check·factors 신호와 data/manual.json(recalc)이 모두 auto로 처리된다. 11/29 11:02 factors 신호 두 번이 auto로 처리됨(주말이라 건너뜀). `RUNNER_CHANGED`를 읽는 곳은 keys_what 하나뿐이라 다른 작업은 영향 없음.
+- 급함: 지금은 seoks 깃허브 액션 keys-work가 아직 켜져 있어 notify·recalc도 그쪽이 처리한다. **wip/actions-off를 합치기 전에** 고쳐야 한다. 안 고치고 합치면 화~토 06:38 notify 신호(아침 알림)와 웹 지표 반영(recalc)이 auto로 처리돼 알림이 안 나간다.
+- 할 일(시험한 패치, 증시 풍향계 대화가 seoks 복제본에서 확인 — factors가 가장 최근일 때 `factors`, 이전 코드는 `auto 신호`): `keys_what`이 신호 파일 다섯과 data/manual.json 가운데 **가장 최근에 커밋된 것**을 고르게 한다(작업 폴더가 seoks라 `git log -1 --format=%ct -- <경로>`로 셈).
+```diff
+diff --git a/core/runner/checks.py b/core/runner/checks.py
+index e1e811d..b224040 100755
+--- a/core/runner/checks.py
++++ b/core/runner/checks.py
+@@ -64,17 +64,21 @@ def freeze_done():
+     return 0 if ok else 1
+ 
+ 
++def _last_commit_ts(path):
++    r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', path], capture_output=True, text=True)
++    return int(r.stdout.strip() or 0) if r.returncode == 0 else 0
++
++
+ def keys_what():
+-    ch = os.environ.get('RUNNER_CHANGED', '')
+-    trig = None
+-    for name in ('auto', 'collect', 'notify', 'check', 'factors'):
+-        if f'.github/triggers/{name}' in ch:
+-            trig = name
+-            break
+-    if trig is None and 'data/manual.json' in ch:
++    """seoks 신호 파일 중 '가장 최근에 커밋된 것'을 고른다.
++    RUNNER_CHANGED에는 실제로 바뀐 경로가 아니라 감시 묶음 이름(`seoks@main:<감시 경로 전부>`)이 들어오므로
++    이름에 들어 있나로 고르면 늘 맨 앞의 auto가 뽑혔다(11/29 증시 풍향계 프로젝트가 찾음 — factors 신호 2번이 auto로 처리됨)."""
++    cand = {name: _last_commit_ts(f'.github/triggers/{name}') for name in ('auto', 'collect', 'notify', 'check', 'factors')}
++    cand['recalc'] = _last_commit_ts('data/manual.json')
++    trig = max(cand, key=lambda k: cand[k]) if any(cand.values()) else 'check'
++    if trig == 'recalc':
+         print('recalc')
+         return 0
+-    trig = trig or 'check'
+     if trig == 'auto':
+         print('auto 신호')
+         return 0
+```
+- 다른 안(더 넓음): `watch_check`가 감시 묶음 이름 대신 `git diff --name-only <옛 head> <새 head>`로 실제 바뀐 경로를 넘긴다. 다른 작업에도 쓸모 있지만 고칠 곳이 많아, 우선 위 패치를 권한다.
+- 완료 기준: 서버에서 `cd <seoks 복제본> && python3 core/runner/checks.py keys-what`이 가장 최근 신호 이름을 찍고, factors 신호 한 번이 factors로 돎(data/runs/factors_last.json 시각이 바뀜). 회신 한 장.
+- 실행: A 실행기(지휘 본부 소관 — core/runner)
+
