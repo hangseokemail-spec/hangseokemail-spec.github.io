@@ -8,7 +8,8 @@
 | 그날 많이 본 리포트 목록(조회수 순, 제목·증권사·주소) | `core/reports/latest.json`, `core/reports/daily/<날짜>.json` (`top10` 국내종목 뺀 10건 · `top10_company` 국내종목 10건 · `all` 전체) | 공개 | 서버 작업 `core-reports`(월~금 10:07·21:27) |
 | 증권사 모델 포트폴리오(Street MP) | `core/mp/latest.json`, `core/mp/<시리즈>/<발간일>.json` — 시리즈·상태는 `core/mp/README.md` | 공개(티커·편입/편출·주소만) | 서버 작업 `core-mp`(월~금 21:47·23:47) |
 | 리포트 원문 PDF | seoks-ledger `reports/<YYYY-MM>/<날짜>_<증권사>_<제목>.pdf` | **비공개** | 위 두 작업 |
-| 텔레그램 '석학들의 마켓 (인)사이트 PRO'(@getfeed) 글과 첨부 | seoks-ledger `reports/telegram/getfeed/` (Paper 텔레그램 수집이 쌓음 — 편지 2026-11-29) | **비공개** | Paper `nd-telegram` |
+| 텔레그램 '석학들의 마켓 (인)사이트 PRO'(@getfeed) 글·리포트 링크 | seoks-ledger `reports/telegram/getfeed/<날짜>.jsonl`, `links.json` | **비공개** | 서버 작업 `tg-getfeed`(2시간마다 :17) |
+| 그 링크의 리포트 원문 | seoks-ledger `reports/<YYYY-MM>/` | **비공개** | 서버 작업 `tg-getfeed-pdf`(10:37·22:37, 한 번에 40건) |
 
 - 리포트에는 대부분 "무단 배포 금지"가 적혀 있다. **원문·문장·비중 숫자는 공개 저장소·공개 화면에 두지 않는다.** 공개 쪽은 제목·증권사·종목 티커·주소와 우리 계산 결과만.
 
@@ -45,7 +46,10 @@
 
 ### 2-4. 텔레그램
 - **@getfeed '석학들의 마켓 (인)사이트 PRO'**: 매일 '데일리 리포트(조회수 순 10건)'와 전략 보고서 링크가 올라온다. 링크는 네이버 리서치 화면·PDF로 간다.
-  - 공개 미리보기 `https://t.me/getfeed/<번호>`는 본문만 보이고 링크 주소가 빠진다 → 링크·첨부까지는 **Paper `nd-telegram`(선생님 텔레그램 세션, Telethon)** 이 읽는다.
+  - **공개 미리보기 `https://t.me/s/getfeed`(채널 목록 화면)는 로그인 없이 글 본문과 링크 주소가 모두 나온다**(11/29 확인). 20건씩, `?before=<번호>`로 앞 글. 코드 `core/reports/telegram.py`.
+  - 하루 글 약 150건: '1.📚 Top 리포트'·'5.📚 데일리 리포트'(08:45·10:00 기준, 조회수 순 + 네이버 리서치 링크), 블로그 요약·(In)sight, 해외 속보 번역, 기타.
+  - KB증권 리포트(모닝코멘트·장마감코멘트)는 데일리 리포트 1·2위로 매일 들어온다.
+  - (`https://t.me/getfeed/<번호>` 한 글 화면은 링크가 빠지니 쓰지 않는다.)
   - 조회수 순 목록 자체는 2-1에서 같은 것을 만든다(`core/reports`, 11/27 1위 KB 모닝코멘트로 일치 확인).
 
 ## 3. 못 쓰는 것
