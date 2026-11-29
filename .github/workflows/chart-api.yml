@@ -1,8 +1,9 @@
 name: chart-api
 # Seok's Picker(/chart/)의 Claude API 작업(선생님 지시 2026-11-27 — 바로 다시 판정·예약 작업 옮기기·비용 줄이기)
 # - sayo      : 화면 '사요? 마요?' 탭의 '다시 판정'·'긴급 재판정' 단추가 켠다(inputs: ticker, mode=auto|panel4|full|urgent, reason, req=화면이 찾을 표시)
+# - sayo-weekend : 토·일 13:17 예약 — 시총 50위 밖 네 명 판정 하루 2종목(50위 안은 sayo-auto가 그날 바로, 한도 없음)
 #               재판정 기본은 판정·기록만 하고 화면 반영은 다음 정시 관문(06:35 chart-daily의 promote) — 선생님 결정 11/28
-# - sayo-auto : chart-daily가 재평가 표시(flags)를 쓴 뒤 켠다 — 표시 난 종목을 다시 판정(하루 넷 1 + 하나 4, 설정에 따라 배치로 절반 값)
+# - sayo-auto : chart-daily가 재평가 표시(flags)를 쓴 뒤 켠다 — 시총 50위 안 네 명 사건은 모두(한도 없음) + 한 명+검토 하루 4(설정에 따라 배치로 절반 값)
 # - weekly    : 토요일 주간 판정자 A·B·C·D(WEEKLY.md 2~4단계) — 아래 예약 또는 수동
 # 키는 저장소 비밀값 ANTHROPIC_API_KEY(화면 설정 창 '예약 작업에도 쓰기'가 넣음). 담당별 모델·한도는 chart/db/api/config.json.
 # 키가 없거나 설정에서 꺼져 있으면 아무것도 하지 않는다 → 예전처럼 Claude 예약이 한다(SAYO.md 6절·WEEKLY.md 맨 위).
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "sayo | sayo-list(ticker에 쉼표로 여러 종목, 5개씩 묶음으로 차례로) | sayo-auto | weekly"
+        description: "sayo | sayo-list(ticker에 쉼표로 여러 종목, 5개씩 묶음으로 차례로) | sayo-auto | sayo-weekend | weekly"
         default: sayo
       ticker:
         description: "티커(sayo일 때)"
@@ -28,10 +29,11 @@ on:
   schedule:
     - cron: "43 1 * * 6"    # 토 10:43 KST 주간 판정
     - cron: "13 5 * * 6"    # 예비(깃허브 예약이 늦거나 빠질 때 — 이미 했으면 바로 끝)
+    - cron: "17 4 * * 6,0"  # 토·일 13:17 KST 사요 주말 갱신 — 시총 50위 밖 네 명 판정 하루 2종목(선생님 결정 11/29)
 permissions:
   contents: write
 concurrency:
-  group: chart-api-${{ inputs.job || 'weekly' }}-${{ inputs.ticker }}
+  group: chart-api-${{ inputs.job || (github.event.schedule == '17 4 * * 6,0' && 'sayo-weekend') || 'weekly' }}-${{ inputs.ticker }}
   cancel-in-progress: false
 jobs:
   run:
@@ -39,7 +41,7 @@ jobs:
     timeout-minutes: 330
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      JOB: ${{ inputs.job || 'weekly' }}
+      JOB: ${{ inputs.job || (github.event.schedule == '17 4 * * 6,0' && 'sayo-weekend') || 'weekly' }}
       TK: ${{ inputs.ticker }}
       MODE: ${{ inputs.mode || 'auto' }}
       REASON: ${{ inputs.reason }}
@@ -62,7 +64,7 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import os, json, claude_api as C
           c = C.config(); job = os.environ["JOB"]
-          go = {"weekly": c.get("auto_weekly", True), "sayo-auto": c.get("auto_sayo", True)}.get(job, True)
+          go = {"weekly": c.get("auto_weekly", True), "sayo-auto": c.get("auto_sayo", True), "sayo-weekend": c.get("auto_sayo", True)}.get(job, True)
           if job == "weekly":
               p = "../db/api/weekly.json"
               s = json.load(open(p)) if os.path.exists(p) else {}
@@ -128,7 +130,12 @@ jobs:
           python api_commit.py "Picker: 사요? 마요? 자동 갱신 시작(API)" chart/db/api
       - name: 자동 갱신
         if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-auto'
-        run: cd chart/tools && python sayo_api.py auto
+        run: cd chart/tools && python sayo_api.py auto daily
+
+      # ── 주말 갱신(토·일 13:17): 시총 50위 밖 네 명 판정 하루 2종목 — 선생님 결정 11/29 ──
+      - name: 주말 갱신
+        if: steps.gate.outputs.go == '1' && env.JOB == 'sayo-weekend'
+        run: cd chart/tools && python sayo_api.py auto weekend
 
       # ── 주간 판정 ──
       - name: 주간 시작 표시
@@ -151,6 +158,7 @@ jobs:
           case "$JOB" in
             sayo) python api_commit.py "Picker: ${TK^^} 사요? 마요? 바로 다시 판정(API)" chart/data chart/db/sayo chart/db/watch.json chart/db/universe.json chart/db/api ;;
             sayo-auto) python api_commit.py "Picker: 사요? 마요? 자동 갱신(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
+            sayo-weekend) python api_commit.py "Picker: 사요? 마요? 주말 갱신 — 50위 밖 네 명(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
             sayo-list) python api_commit.py "Picker: 사요? 마요? 여러 종목 다시 판정 마무리(API)" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api ;;
             weekly) python api_commit.py "Picker: 주간 검토(API) $(date +%F)" chart ;;
           esac
@@ -161,7 +169,7 @@ jobs:
           python - <<'PY'
           import os, json
           job = os.environ["JOB"]
-          p = "../db/api/" + ("sayo_auto.json" if job == "sayo-auto" else "weekly.json")
+          p = "../db/api/" + ("sayo_auto.json" if job in ("sayo-auto", "sayo-weekend") else "weekly.json")
           s = json.load(open(p)) if os.path.exists(p) else {}
           if s.get("status") in ("running", "started"): s["status"] = "failed"; json.dump(s, open(p, "w"), ensure_ascii=False, indent=1)
           PY

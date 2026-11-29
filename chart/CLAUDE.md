@@ -34,8 +34,9 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | 요청 때 | 아래 | "XXX 분석" → `db/watch.json`에 더하고 그 종목만 A·B·C(처음 보는 종목이면 D) 판단 |
 | 요청 때 | `SAYO.md` | "XXX 사요?"(탭의 '판정 의뢰하기'·'다시 물어보기'·'꼼꼼히'가 복사해 주는 문구) → 자료 묶음(`sayo.py prep` — 판정 팀을 코드가 정함) → 네 명(오퍼스 3 + 페이블) 또는 갱신 담당 한 명(오퍼스) → `sayo.py write`(검증·올림·판정표·근거 DB) → 올리기 → 채팅으로 답 |
 | 화~토 06:35 KST(매일 갱신 안) | `chart-daily.yml` → `sayo.py daily` | 사요? 마요? 재평가 표시(`data/sayo/flags.json`: 손절·조건·기간 끝·국면·모델·목표가·투자의견·실적·보고서·신문 기사·풍향계 구간) + 결과 채점(`db/sayo/grades.json`). 토큰 없음 |
-| 화~토 10:17 KST(계정 A, 11/28 이관 — 예전 B 07:47) | 예약 「사요? 마요? 자동 갱신」 → `SAYO.md` 6절 | 대기 재판정 반영(`promote`) 뒤 표시 난 종목만 다시 판정(하루 네 명 1 + 한 명 + 검토 4까지) → 올리기. 없으면 한 줄로 끝. **API 키가 있으면 chart-daily 직후 Actions `chart-api`(sayo-auto)가 먼저 하고, 예약은 `db/api/sayo_auto.json`을 보고 한 줄로 끝**(SAYO.md 6절 0번) |
+| 화~토 10:17 KST(계정 A, 11/28 이관 — 예전 B 07:47) | 예약 「사요? 마요? 자동 갱신」 → `SAYO.md` 6절 | 대기 재판정 반영(`promote`) 뒤 표시 난 종목만 다시 판정(시총 50위 안 네 명은 한도 없이 · 한 명 + 검토 하루 4 — 11/29 결정) → 올리기. 없으면 한 줄로 끝. **API 키가 있으면 chart-daily 직후 Actions `chart-api`(sayo-auto)가 먼저 하고, 예약은 `db/api/sayo_auto.json`을 보고 한 줄로 끝**(SAYO.md 6절 0번) |
 | 토 10:43 KST(예비 14:13) | `.github/workflows/chart-api.yml`(weekly) → `tools/weekly_api.py` | 주간 1~4단계를 Claude API로(배치면 절반 값). 키가 없거나 설정에서 끄면 아무것도 안 하고 예약 「차트 판정 주간 검토」가 한다(WEEKLY.md 맨 위) |
+| 토·일 13:17 KST | `chart-api.yml`(sayo-weekend) → `sayo_api.py auto weekend` | 시총 50위 밖 네 명 판정 하루 2종목(평일엔 미룸 — 11/29 선생님 결정). 재판정은 다음 정시가 24시간 넘게 남으면(주말) 바로 반영 |
 | 요청 때(화면 단추) | `chart-api.yml`(sayo) → `tools/sayo_api.py one` | '다시 판정'·'꼼꼼히(네 명)'(정시 반영)·'긴급 재판정 요청'(심사 뒤 즉시)·'바로 판정하기'(처음, 즉시) — SAYO.md 2-1·6-1 |
 
 요청 종목 하나 판단: 시세 받기(`fetch.py <시세 폴더> --only XXX,SPY,…`; 시장 폭 계산을 위해 universe 전체 시세가 필요하면 전체를 받는다) → `engine.py <시세 폴더> XXX` → `packets.py`로 묶음 → `prompts/judges.md`대로 A·B·C → `aggregate.py week` → 필요하면 D → 다시 `aggregate.py week`.

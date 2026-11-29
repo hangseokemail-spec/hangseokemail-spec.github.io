@@ -41,7 +41,7 @@ DEFAULT = {
     "auto_sayo": True,         # 매일 갱신 뒤 재평가 표시 난 종목을 API로 다시 판정
     "auto_weekly": True,       # 토요일 주간 판정자 A·B·C·D를 API로
     "monthly_budget_usd": 60,  # 이번 달 사용액이 이것을 넘으면 새 일을 시작하지 않음(0이면 한도 없음)
-    "daily_limit": {"four": 1, "one": 4},   # 아침 자동 갱신 하루 상한(SAYO.md 6절과 같음)
+    "daily_limit": {"four": 2, "one": 4},   # four = 시총 50위 밖 넷의 토·일 하루 상한(50위 안은 한도 없음) · one = 아침 한 명+검토 하루 상한(11/29 결정, SAYO.md 6절)
 }
 
 

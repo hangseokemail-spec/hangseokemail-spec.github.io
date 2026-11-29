@@ -19,8 +19,9 @@
  "auto_weekly": true,
  "monthly_budget_usd": 60,
  "daily_limit": {
-  "four": 1,
+  "four": 2,
   "one": 4
  },
- "updated": "2026-11-27 19:13 KST (설정 창)"
+ "updated": "2026-11-27 19:13 KST (설정 창)",
+ "daily_limit_note": "four = 시총 50위 밖 네 명 판정의 토·일 하루 상한(50위 안은 한도 없이 그날 바로) · one = 아침 한 명+검토 하루 상한 — 선생님 결정 2026-11-29"
 }

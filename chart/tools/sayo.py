@@ -817,6 +817,11 @@ def write(tk, work="/tmp/sayo", force=False):
     extra = {k: jload(os.path.join(d, f)) for k, f in (("light_final", "light_final.json"), ("review", "review.json"), ("escalate", "escalate.json")) if os.path.exists(os.path.join(d, f))}
     how = (pk.get("반영") or {}).get("how") or "즉시"
     rec["deliver"] = how
+    gate = next_gate()
+    if how == "정시" and (gate - dt.datetime.now(KST)) > dt.timedelta(hours=24):
+        # 선생님 결정 11/29: 다음 정시 관문이 24시간 넘게 남으면(주말) 지킬 관문이 없으니 바로 반영
+        how = rec["deliver"] = "즉시(주말)"
+        print(f"반영: 다음 정시 관문({gate:%m/%d %H:%M})까지 24시간 넘게 남아 바로 반영")
     U = jload(os.path.join(d, "urgent.json")) or {}
     if how == "긴급" or U:   # 긴급 요청이었으면(통과 → 즉시, 거절 → 정시) 심사 기록을 함께
         rec["urgent"] = {"reason": U.get("reason") or (pk.get("반영") or {}).get("reason"), "result": U.get("result"), "why": U.get("why"),
@@ -868,6 +873,33 @@ def escalate(tk, work="/tmp/sayo"):
 # ───────────────────────── 재판정 반영(선생님 결정 11/28, REMODEL 7절) ─────────────────────────
 PEND = os.path.join(ROOT, "data", "sayo", "pending")
 URG_LOG = os.path.join(ROOT, "db", "sayo", "urgent.json")
+
+
+GATE_HM = (6, 35)   # 정시 관문 = 화~토 06:35 KST 매일 갱신(chart-daily, cron 35 21 * * 1-5)
+
+
+def next_gate(now=None):
+    """다음 정시 관문 시각(KST). 화~토 06:35 — 일·월에는 관문이 없다."""
+    now = now or dt.datetime.now(KST)
+    d = now.replace(hour=GATE_HM[0], minute=GATE_HM[1], second=0, microsecond=0)
+    if d <= now: d += dt.timedelta(days=1)
+    while d.weekday() not in (1, 2, 3, 4, 5):
+        d += dt.timedelta(days=1)
+    return d
+
+
+NOW_TOP = 50   # 선생님 결정 11/29: 시총 50위 안 네 명 사건은 나오는 대로 그날 바로, 밖은 토·일 13:17에 하루 2종목
+
+
+def when_of(tk, level):
+    """재평가 표시가 언제 다시 판정되나(화면 안내용 — sayo_api.pick_auto와 같은 규칙)."""
+    try:
+        rk = {x["t"]: x.get("rk") for x in (jload(os.path.join(ROOT, "data", "index.json"), {}) or {}).get("list", [])}.get(tk)
+    except Exception:
+        rk = None
+    if level == "넷" and not (rk and rk <= NOW_TOP):
+        return "주말 갱신(토·일 13:17, 시총 50위 밖 네 명은 하루 2종목씩 차례로)"
+    return "다음 아침 자동 갱신(화~토 06:35 직후)" + (" — 시총 50위 안이라 한도 없이" if level == "넷" else "")
 
 
 def write_pending_index():
@@ -1102,7 +1134,8 @@ def flags():
         out[tk] = {"level": level, "reasons": R4 + R1, "info": info, "verdict": H.get("verdict"), "judged": H.get("date"), "made": H.get("made"),
                    "close": last[1] if last else T.get("price"), "close_date": last[0] if last else T.get("asof"),
                    "since": (prevf.get("since") if prevf.get("level") and prevf.get("made") == H.get("made") else today_kst().isoformat()) if level else None,
-                   "priority": flag_priority(R4, R1)}
+                   "priority": flag_priority(R4, R1),
+                   **({"when": when_of(tk, level)} if level else {})}
     res = {"updated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"), "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
            "list": out}
     jdump(res, fp)

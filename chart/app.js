@@ -318,7 +318,7 @@
   let JUST = null;   // 방금 '바로 다시 판정'으로 올라온 판정(한 번 알림)
   const REQ_MSG = {
     '': '처음 판정은 기술·기업·시장 담당 셋이 따로 판단하고 자산관리사가 결론을 내요(10분 안팎).',
-    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
+    again: '지난 판정 근거에서 바뀐 것만 더해 판단해요. 갱신 담당 한 명이 보고 검토자가 한 번 더 보며, 실적·큰 사건·가격 계획 이탈·사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 네 명이 다시 봐요. 화면 판정은 다음 정시(화~토 06:35)에 바뀌어요 — 주말엔 바로(급하면 문구 끝에 \'긴급: 이유\'를 붙여 주세요).',
     full: '지난 판정과 상관없이 담당 셋과 자산관리사가 처음부터 다시 판단해요(10분 안팎).',
   };
   function sendReq(btn) {
@@ -402,7 +402,7 @@
     const alerts = [];
     if (N.stopClose) alerts.push(`<div class="sy-alert hot"><b>종가가 손절선 ${usd(N.S)} 아래예요</b>(${esc(N.lastC[0])} ${usd(N.lastC[1])}) — 계획대로라면 가진 것을 정리할 자리예요.</div>`);
     else if (N.stopLive) alerts.push(`<div class="sy-alert hot"><b>지금 가격이 손절선 ${usd(N.S)} 아래예요</b> — 손절은 종가 기준이라 장 마감 가격으로 확인해요.</div>`);
-    if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '등급을 바꿀 만한 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 보고 검토자가 한 번 더 봐요'}<ul>${li(N.flag.reasons)}</ul>
+    if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '등급을 바꿀 만한 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 보고 검토자가 한 번 더 봐요'}${N.flag.when ? ` · ${esc(N.flag.when)}` : ''}<ul>${li(N.flag.reasons)}</ul>
         <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 급하면 아래 '긴급 재판정 요청'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 API 키) 또는 \'다시 물어보기\''}.</span></div>`);
     else if (N.expired) alerts.push(`<div class="sy-alert">판정표 기간(${esc(H.valid_until)}까지)이 지났어요 — 내일 아침 자동 갱신 차례를 기다려요.</div>`);
     const info = (N.flag && N.flag.info) || [];

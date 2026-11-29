@@ -5,7 +5,7 @@
   python3 sayo_api.py one <티커> [auto|panel4|full|urgent] ["긴급 이유"]   화면 단추(GitHub Actions chart-api가 부름)
         재판정 기본(선생님 결정 11/28): 지금 판정·기록·채점하고 화면 판정은 다음 정시 관문(06:35)에 반영
         urgent: 긴급 심사(코드 1차 + Opus 1명 2차) 통과면 즉시 화면 갱신, 거절이면 이유를 남기고 정시 반영
-  python3 sayo_api.py auto                           아침 자동 갱신: 재평가 표시 난 종목(하루 넷 1 + 하나 4) — 설정에 따라 배치(절반 값)
+  python3 sayo_api.py auto [daily|weekend]           자동 갱신 — daily(화~토 아침): 시총 50위 안 넷 모두 + 한 명 4 · weekend(토·일 13:17): 50위 밖 넷 하루 2 (11/29 결정)
   python3 sayo_api.py status                         오늘 자동 갱신 상태 출력(예약 「사요? 마요? 자동 갱신」이 먼저 본다)
 """
 import os, sys, re, json, glob, subprocess, datetime as dt
@@ -273,24 +273,43 @@ def summary(tk, ok, meter):
     return H
 
 
-def pick_auto():
-    """SAYO.md 6절: level 있는 종목, 넷 먼저 → priority 높은 순(사건 > 가격 이탈 > 그 밖, 판정 단계 이동뿐인 하나는 맨 뒤)
-    → 판정이 오래된 순 → since 오래된 순, 하루 넷 1 + 하나 4. 오늘 이미 다시 본 종목은 건너뜀."""
+NOW_TOP = 50   # 선생님 결정 11/29: 시총 50위 안은 네 명 사건이 나오는 대로 그날 바로(한도 없음)
+
+
+def ranks():
+    try:
+        return {x["t"]: x.get("rk") for x in json.load(open(os.path.join(ROOT, "data", "index.json"))).get("list", [])}
+    except Exception:
+        return {}
+
+
+def pick_auto(mode="daily"):
+    """SAYO.md 6절(선생님 결정 11/29):
+    - daily(화~토 06:35 직후): 시총 50위 안의 넷 = 모두(한도 없음) · 50위 밖의 넷 = 주말로 미룸 · 하나(한 명+검토) = 하루 4
+    - weekend(토·일 13:17): 50위 안 넷 남은 것 모두 + 50위 밖 넷 하루 2(daily_limit.four) · 하나는 하지 않음
+    순서: priority 높은 순 → 판정이 오래된 순 → since 오래된 순. 오늘 이미 다시 본 종목은 건너뜀.
+    돌려주는 값: (고른 종목, 미룬 종목, flags 갱신 시각, {종목: level})"""
     F = json.load(open(os.path.join(ROOT, "data", "sayo", "flags.json")))
+    rk = ranks()
     L = []
     for tk, f in (F.get("list") or {}).items():
         if not f.get("level"): continue
         hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
         last = ((json.load(open(hp)).get("history") or [{}])[0] if os.path.exists(hp) else {}).get("date")
         if last == today(): continue
-        L.append((0 if f["level"] == "넷" else 1, -(f.get("priority") or 0), f.get("judged") or "9999", f.get("since") or "9999", tk, f["level"]))
+        top = (rk.get(tk) or 999) <= NOW_TOP
+        L.append((0 if f["level"] == "넷" else 1, 0 if top else 1, -(f.get("priority") or 0), f.get("judged") or "9999", f.get("since") or "9999", tk, f["level"], top))
     L.sort()
-    lim = C.config()["daily_limit"]; four, one_ = [], []
-    for *_, tk, lv in L:
-        if lv == "넷" and len(four) < lim.get("four", 1): four.append(tk)
-        elif lv != "넷" and len(one_) < lim.get("one", 4): one_.append(tk)
-    rest = [x[4] for x in L if x[4] not in four + one_]
-    return four + one_, rest, F.get("updated")
+    lim = C.config()["daily_limit"]; four_top, four_out, one_ = [], [], []
+    for *_, tk, lv, top in L:
+        if lv == "넷" and top: four_top.append(tk)
+        elif lv == "넷":
+            if mode == "weekend" and len(four_out) < lim.get("four", 2): four_out.append(tk)
+        elif mode == "daily" and len(one_) < lim.get("one", 4): one_.append(tk)
+    picks = four_top + four_out + one_
+    lv = {x[5]: x[6] for x in L}
+    rest = [x[5] for x in L if x[5] not in picks]
+    return picks, rest, F.get("updated"), lv
 
 
 def set_status(**kw):
@@ -301,16 +320,16 @@ def set_status(**kw):
     json.dump(s, open(STATUS, "w"), ensure_ascii=False, indent=1)
 
 
-def auto():
+def auto(mode="daily"):
     cfg = C.config()
     if not cfg.get("auto_sayo", True):
         print("설정에서 API 자동 갱신이 꺼져 있음 — 예약(Claude)이 한다"); return
     sayo("promote")   # 대기 중인 재판정이 있으면 먼저 화면으로(정시 관문)
-    picks, rest, upd = pick_auto()
+    picks, rest, upd, lv = pick_auto(mode)
     if not picks:
         set_status(status="done", tickers=[], note="다시 볼 종목 없음", flags=upd)
         print("사요? 마요? 자동 갱신: 다시 볼 종목 없음"); return
-    est = sum(EST["넷" if i == 0 else "하나+검토"] for i, _ in enumerate(picks)) * (0.5 if cfg.get("batch_scheduled") else 1)
+    est = sum(EST["넷" if lv.get(tk) == "넷" else "하나+검토"] for tk in picks) * (0.5 if cfg.get("batch_scheduled") else 1)
     ok, why = C.budget_ok(est)
     if not ok:
         set_status(status="skipped", tickers=picks, note=why, flags=upd)
@@ -365,7 +384,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit(1)
     if a[0] == "one": one(a[1], a[2] if len(a) > 2 else "auto", a[3] if len(a) > 3 else "")
-    elif a[0] == "auto": auto()
+    elif a[0] == "auto": auto(a[1] if len(a) > 1 else "daily")
     elif a[0] == "list":   # 여러 종목을 묶음(기본 5개)으로 나눠 차례로 — 묶음이 끝날 때마다 올림(선생님 지시 2026-11-28 "20개를 몇 그룹으로 쪼개서 순차적으로")
         tks = [t.strip().upper() for t in a[1].replace(" ", ",").split(",") if t.strip()]
         n = int(a[2]) if len(a) > 2 else 5
@@ -381,7 +400,7 @@ if __name__ == "__main__":
         print("끝:", "; ".join(res))
         if not any("완료" in r for r in res): sys.exit(1)
     elif a[0] == "claim":   # 시작 표시를 먼저 올려, 같은 날 예약(Claude)이 겹쳐 돌지 않게
-        p, r, u = pick_auto()
+        p, r, u, _ = pick_auto(a[1] if len(a) > 1 else "daily")
         if C.config().get("auto_sayo", True) and p: set_status(status="running", tickers=p, later=r, flags=u)
         print("다시 볼 종목:", " ".join(p) or "없음")
     elif a[0] == "status": print(json.dumps(json.load(open(STATUS)) if os.path.exists(STATUS) else {}, ensure_ascii=False))

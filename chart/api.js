@@ -36,7 +36,7 @@
   const DEF = {
     models: { sayo_tech: 'claude-opus-5-5', sayo_biz: 'claude-opus-5-5', sayo_macro: 'claude-opus-5-5', sayo_final: 'claude-fable-5-2', sayo_update: 'claude-opus-5-5', sayo_review: 'claude-fable-5-2',
       week_a: 'claude-opus-5-5', week_b: 'claude-opus-5-5', week_c: 'claude-opus-5-5', week_d: 'claude-fable-5-2', ask: 'claude-sonnet-5-5' },
-    thinking: true, cache: true, batch_scheduled: true, auto_sayo: true, auto_weekly: true, monthly_budget_usd: 60, daily_limit: { four: 1, one: 4 },
+    thinking: true, cache: true, batch_scheduled: true, auto_sayo: true, auto_weekly: true, monthly_budget_usd: 60, daily_limit: { four: 2, one: 4 },
   };
   let CFG = JSON.parse(JSON.stringify(DEF)), CFG_SHA = null, AUTO = null;
   const kstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -179,7 +179,7 @@
         ${chk('batch_scheduled', '예약 작업은 배치 처리(값 절반)', '아침 자동 갱신·주간 판정만. 대부분 1시간 안에 끝나지만 늦으면 몇 시간 걸려요. 바로 다시 판정·질문하기는 늘 바로.')}
         ${chk('thinking', '깊이 생각하기', '판정 품질을 지금(하위 담당 방식)과 맞추려고 켜 둠. 끄면 답 토큰이 줄지만 판정이 얕아질 수 있어요.')}
         <label class="api-f sm"><span>월 한도(달러)</span><input type="number" min="0" step="5" id="api-budget" value="${+CFG.monthly_budget_usd || 0}"><small>이번 달 사용액이 넘으면 새 판정을 시작하지 않아요(0 = 한도 없음)</small></label>
-        <label class="api-f sm"><span>아침 자동 갱신 하루 상한</span><span class="api-two">네 명 <input type="number" min="0" max="5" id="api-l4" value="${CFG.daily_limit.four}"> 종목 · 한 명 <input type="number" min="0" max="20" id="api-l1" value="${CFG.daily_limit.one}"> 종목</span></label>
+        <label class="api-f sm"><span>자동 갱신 하루 상한</span><span class="api-two">아침 한 명 + 검토 <input type="number" min="0" max="20" id="api-l1" value="${CFG.daily_limit.one}"> 종목 · 시총 50위 밖 네 명은 토·일 하루 <input type="number" min="0" max="5" id="api-l4" value="${CFG.daily_limit.four}"> 종목(50위 안 네 명은 사건이 나오는 대로 그날 바로)</span></label>
         <label class="api-f sm"><span>질문할 때 앞 대화</span><span class="api-two">최근 <input type="number" min="0" max="20" id="api-hist" value="${ls.get(K_STORE, {}).hist ?? 6}"> 번까지만 함께 보내기</span></label>
       </section>
       <section class="api-sec"><h3>4. 예약 작업</h3>
@@ -307,7 +307,7 @@
       ${again ? `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">다시 판정</button><button type="button" class="sy-req-btn sub" data-sayo-go="panel4" data-tk="${esc(tk)}">꼼꼼히(네 명)</button>`
         : `<button type="button" class="sy-req-btn" data-sayo-go="auto" data-tk="${esc(tk)}">바로 판정하기</button>`}
       ${again && need && need.why.length ? `<p class="api-why"><b>다시 볼 이유</b> · ${need.why.map(esc).join(' · ')}</p>` : ''}
-      <p class="hint">${again ? `갱신 담당 한 명이 바뀐 것만 보고 검토자가 한 번 더 봐요(약 ${money(e.one + e.rev)}, 3~6분). 실적·인수 같은 큰 사건, 가격 계획 이탈, 사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분). 판정·기록·채점은 지금 하고, <b>화면 판정은 다음 정시(화~토 06:35)에 바뀌어요</b> — 그 전엔 위에 '기다리는 재판정'으로 보여요.` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분). 결과는 이 탭에 바로 떠요.`}</p>${again ? urgBox(tk) : ''}</div>`;
+      <p class="hint">${again ? `갱신 담당 한 명이 바뀐 것만 보고 검토자가 한 번 더 봐요(약 ${money(e.one + e.rev)}, 3~6분). 실적·인수 같은 큰 사건, 가격 계획 이탈, 사는 쪽↔파는 쪽 판정 변화가 있거나 판정이 뒤집히면 코드가 네 명으로 올려요(약 ${money(e.four)}, 5~10분). 판정·기록·채점은 지금 하고, <b>화면 판정은 다음 정시(화~토 06:35)에 바뀌어요</b>(주말처럼 다음 정시가 하루 넘게 남으면 바로) — 그 전엔 위에 '기다리는 재판정'으로 보여요.` : `기술·기업·시장 담당 셋 + 자산관리사(약 ${money(e.four)}, 5~10분). 결과는 이 탭에 바로 떠요.`}</p>${again ? urgBox(tk) : ''}</div>`;
   }
   function progressHtml(R) {
     const el = Math.max(0, Math.round((Date.now() - R.started) / 1000)), mm = Math.floor(el / 60), ss = el % 60;
