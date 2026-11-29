@@ -363,6 +363,64 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
   .pt-n small{font-size:11.5px}
   .pt-full{font-size:13.5px}
 }
+/* ---------- Street MP (증권사 모델 포트폴리오) ---------- */
+.smp-h1{font-family:var(--serif);font-weight:900;font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.02em;margin:30px 0 20px}
+.smp-io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.smp-io>div{background:var(--card);border:1px solid var(--rule);border-top:6px solid var(--c);padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start}
+.smp-io .in{--c:var(--up)} .smp-io .out{--c:var(--down)}
+.smp-io svg{grid-row:1/3;width:64px;height:64px}
+.smp-io h3{margin:0;font-size:20px;font-weight:800;color:var(--c);display:flex;align-items:baseline;gap:8px}
+.smp-io h3 b{color:var(--c);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.smp-io ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.smp-io li{display:flex;align-items:center;gap:6px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);padding:4px 9px;font-weight:800;font-size:16px;color:var(--c);font-variant-numeric:tabular-nums}
+.smp-io .out li span{text-decoration:line-through;text-decoration-thickness:2px}
+.smp-io li small{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.smp-io .none{color:var(--mute);font-size:14px;margin-top:6px}
+.smp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin:0 0 14px}
+.smp-lead{background:var(--ink);color:#f3f6f7;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.smp-lead .k{font-size:14px;color:var(--brass2);font-weight:700}
+.smp-lead .tk{font-size:clamp(40px,7vw,58px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.smp-ring{display:flex;align-items:center;gap:14px}.smp-ring svg{flex:none;width:84px;height:84px}
+.smp-ring b{font-size:28px;font-variant-numeric:tabular-nums}.smp-ring span{display:block;font-size:14px;opacity:.85}
+.smp-pod{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;min-height:190px;border-bottom:2px solid var(--ink);padding:0 4px}
+.smp-pod>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.smp-pod i{font-style:normal;width:100%;background:linear-gradient(180deg,var(--brass),var(--brass2));color:#fff;display:flex;justify-content:center;padding-top:6px;font-weight:800;font-size:18px}
+.smp-pod b{font-size:16px}
+.smp-mx{overflow-x:auto;background:var(--card);border:1px solid var(--rule)}
+.smp-mx table{border-collapse:collapse;width:100%;font-size:14px}
+.smp-mx th,.smp-mx td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--hair)}
+.smp-mx th{font-size:13px;color:var(--mute);white-space:nowrap}
+.smp-mx td:first-child,.smp-mx th:first-child{text-align:left;padding-left:12px;font-weight:800}
+.smp-mx .c{text-align:right;padding-right:12px;font-weight:800}
+.smp-d{display:inline-block;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--rule);vertical-align:middle}
+.smp-d.on{background:var(--ink);border-color:var(--ink)} .smp-d.nw{background:var(--up);border-color:var(--up)}
+.smp-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}
+.smp-lg .smp-d{width:12px;height:12px;margin-right:4px}
+.smp-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.smp-f button{min-height:58px;border:1.5px solid var(--ink);background:var(--card);font-size:18px;font-weight:800;cursor:pointer}
+.smp-f button small{display:block;font-size:12px;font-weight:600;opacity:.7}
+.smp-f button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
+.smp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.smp-card{background:var(--card);border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:8px}
+.smp-card.ref{border-style:dashed}
+.smp-card .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.smp-card h4{margin:0;font-size:17px;line-height:1.3}.smp-card .who{color:var(--mute);font-size:13px}
+.smp-cad{flex:none;font-size:12px;font-weight:800;padding:2px 8px;border:1.5px solid currentColor;border-radius:3px}
+.smp-cad.Daily{color:var(--up)}.smp-cad.Weekly{color:var(--keel)}.smp-cad.Twice{color:var(--r2)}.smp-cad.Monthly{color:var(--ink)}
+.smp-meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.smp-meta b{color:var(--ink)}
+.smp-st{font-weight:800}.smp-st.nw{color:var(--up)}.smp-st.hold{color:var(--keel)}
+.smp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.smp-chip{font-size:15px;font-weight:700;padding:4px 10px;border:1px solid var(--rule);background:var(--panel);font-variant-numeric:tabular-nums}
+.smp-chip.nw{border:2px solid var(--up);color:var(--up)}
+.smp-x{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;font-weight:800;font-size:15px}
+.smp-x.in{background:color-mix(in srgb,var(--up) 10%,#fff);border-left:5px solid var(--up);color:var(--up)}
+.smp-x.out{background:color-mix(in srgb,var(--down) 10%,#fff);border-left:5px solid var(--down);color:var(--down)}
+.smp-x span{padding:2px 9px;background:#fff;border:1.5px solid currentColor}.smp-x.out span{text-decoration:line-through}
+.smp-card .src{margin-top:auto;font-size:13px;border-top:1px dotted var(--rule);padding-top:8px}
+.smp-brief{background:var(--card);border:1px solid var(--rule);padding:16px 18px}
+.smp-brief p{margin:4px 0}
+@media (max-width:700px){.smp-hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.smp-io{grid-template-columns:minmax(0,1fr)}.smp-f button{font-size:16px;min-height:54px}}
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
 @media print{header.top,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
 </style>
@@ -377,6 +435,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="brief" aria-selected="true">Brief</button>
     <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio</button>
+    <button class="tab" role="tab" data-v="street" aria-selected="false">Street MP</button>
     <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
   </nav>
 </header>
@@ -384,6 +443,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 <main>
 <section class="view on" id="v-brief" role="tabpanel"><div class="empty">총평을 불러오는 중입니다.</div></section>
 <section class="view" id="v-model" role="tabpanel"><div class="empty">모델을 불러오는 중입니다.</div></section>
+<section class="view" id="v-street" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-lens" role="tabpanel">
   <form class="search" id="lens-form"><input id="lens-q" placeholder="티커 (예: TSM)" aria-label="티커" autocomplete="off"><button>보기</button></form>
   <div class="chips" id="lens-chips"></div>
@@ -496,11 +556,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove(
 function route() {
   pop.classList.remove('on');
   const [v, a] = location.hash.replace(/^#/, '').split('/');
-  const view = ['brief', 'model', 'lens'].includes(v) ? v : 'brief';
+  const view = ['brief', 'model', 'street', 'lens'].includes(v) ? v : 'brief';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   if (view === 'brief') showBrief(a);
   if (view === 'model') showModel();
+  if (view === 'street') showStreet();
   if (view === 'lens') showLens(a);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
@@ -631,6 +692,7 @@ async function showBrief(date) {
       </div>`;
     D.curEd = ed; archFill(ed);
     gloss(el);
+    briefStreet(el.querySelector('.read') || el);
   } catch (err) {
     el.innerHTML = `<div class="empty">총평 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`;
   }
@@ -1021,6 +1083,76 @@ async function showLens(t) {
       ${r ? `<li><b>펀더</b><div>선행 PER ${fmt(r.fpe, 1)}, 영업이익률 ${fmt(r.om, 1)}%, 매출 성장 ${fmt(r.sg, 1)}%, EPS 성장 ${fmt(r.eg, 1)}%. 목표가 $${fmt(r.tgt, 2)}, 다음 실적 ${esc(r.earn || '–')}. 1주 ${pct(r.r1w, 1)}, 1달 ${pct(r.r1m, 1)}, 연초 ${pct(r.ytd, 1)}. <a href="/top100/#co-${t.toLowerCase()}">TOP100</a></div></li>` : ''}
     </ul>`;
   gloss(out);
+}
+
+/* ---------- Street MP: 증권사 모델 포트폴리오 (자료: core/mp/latest.json, 코드가 모음) ---------- */
+const SMP_CAD = {Daily: 'Daily', Weekly: 'Weekly', Twice: 'Twice a month', Monthly: 'Monthly'};
+const smpFit = (s, f) => f === 'All' || (f === 'Monthly' ? (s.cad === 'Monthly' || s.cad === 'Twice') : s.cad === f);
+async function loadMP() { D.mp = D.mp || await get('../core/mp/latest.json'); return D.mp; }
+function smpCalc(m) {
+  const S = (m.series || []).filter(s => s && s.cad);
+  const P = S.filter(s => !s.ref && s.cad !== 'Daily' && (s.holdings || []).length);
+  const cnt = {};
+  P.forEach(s => s.holdings.forEach(t => { (cnt[t] = cnt[t] || []).push(s.broker); }));
+  const top = Object.entries(cnt).filter(([, v]) => v.length >= 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const fresh = S.filter(s => s.fresh && !s.ref);
+  const adds = fresh.flatMap(s => (s.added || []).map(t => [t, s.broker]));
+  const drops = fresh.flatMap(s => (s.dropped || []).map(t => [t, s.broker]));
+  return {S, P, top, fresh, adds, drops};
+}
+const SMP_ARROW = up => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="currentColor" opacity=".12"/><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3"/><path d="${up ? 'M32 15L48 33H38V49H26V33H16Z' : 'M32 49L48 31H38V15H26V31H16Z'}" fill="currentColor"/></svg>`;
+function smpCard(s) {
+  const h = s.holdings || [], a = s.added || [], d = s.dropped || [];
+  const x = (c, lab, arr) => arr.length ? `<div class="smp-x ${c}">${lab}${arr.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '';
+  return `<article class="smp-card${s.ref ? ' ref' : ''}">
+    <div class="t"><div><h4>${esc(s.name)}</h4><div class="who">${esc(s.broker)} · ${esc(s.series_ko || '')}</div></div><span class="smp-cad ${esc(s.cad)}">${SMP_CAD[s.cad] || esc(s.cad)}</span></div>
+    <div class="smp-meta"><span>발간 <b class="num">${sdate(s.issued)}</b></span>${s.next ? `<span>다음 <b class="num">${sdate(s.next)}</b></span>` : ''}<span class="smp-st ${s.fresh ? 'nw' : 'hold'}">${s.fresh ? '새 호' : '이번 호 유지'}</span></div>
+    <div class="smp-chips">${h.map(t => `<span class="smp-chip${a.includes(t) ? ' nw' : ''}">${esc(t)}</span>`).join('')}</div>
+    ${x('in', '▲ 편입', a)}${x('out', '▼ 편출', d)}
+    ${s.url ? `<div class="src"><a href="${esc(s.url)}" rel="noopener">원문 리포트</a></div>` : ''}
+  </article>`;
+}
+async function showStreet() {
+  const el = $('#v-street');
+  let m;
+  try { m = await loadMP(); } catch (err) { el.innerHTML = `<h1 class="smp-h1">증권사 7곳이 지금 담고 있는 것</h1><div class="empty">첫 수집이 끝나면 여기에 채워집니다.</div>`; return; }
+  const {S, P, top, adds, drops} = smpCalc(m);
+  const io = (c, up, title, arr) => `<div class="${c}">${SMP_ARROW(up)}<h3>${title}<b>${arr.length}</b></h3>${arr.length ? `<ul>${arr.map(([t, b]) => `<li><span>${esc(t)}</span><small>${esc(b)}</small></li>`).join('')}</ul>` : '<div class="none">없음</div>'}</div>`;
+  let cons = '';
+  if (top.length) {
+    const [t1, v1] = top[0], r = 34, C = 2 * Math.PI * r, max = v1.length, n = P.length;
+    cons = `<h2 class="sec">Consensus map</h2>
+    <div class="smp-hero"><div class="smp-lead"><div class="k">가장 많이 담긴 종목</div><div class="tk">${esc(t1)}</div>
+      <div class="smp-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="10"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#c9a85a" stroke-width="10" stroke-dasharray="${(C * v1.length / n).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div><b>${v1.length}/${n}</b><span>${esc(v1.join(' · '))}</span></div></div></div>
+      <div class="smp-pod">${top.slice(0, 4).map(([t, v]) => `<div><i style="height:${Math.max(18, v.length / max * 150)}px">${v.length}</i><b>${esc(t)}</b></div>`).join('')}</div></div>
+    <div class="smp-mx"><table><thead><tr><th>종목</th>${P.map(s => `<th>${esc(s.broker)}</th>`).join('')}<th class="c">곳</th></tr></thead><tbody>${top.slice(0, 12).map(([t, v]) => `<tr><td>${esc(t)}</td>${P.map(s => { const has = s.holdings.includes(t); return `<td><i class="smp-d${has ? ((s.added || []).includes(t) ? ' nw' : ' on') : ''}" aria-label="${has ? '있음' : '없음'}"></i></td>`; }).join('')}<td class="c">${v.length}</td></tr>`).join('')}</tbody></table></div>
+    <div class="smp-lg"><span><i class="smp-d on"></i>담고 있음</span><span><i class="smp-d nw"></i>이번 호 새로 담음</span><span><i class="smp-d"></i>없음</span></div>`;
+  }
+  const F = ['All', 'Daily', 'Weekly', 'Monthly'];
+  el.innerHTML = `<h1 class="smp-h1">증권사 7곳이 지금 담고 있는 것</h1>
+    <div class="smp-io">${io('in', true, '새로 담음', adds)}${io('out', false, '빠짐', drops)}</div>
+    ${cons}
+    <h2 class="sec">Portfolios</h2>
+    <div class="smp-f" role="group" aria-label="발간 주기">${F.map((f, i) => `<button type="button" data-f="${f}" aria-pressed="${i === 0}">${f}<small>${S.filter(s => smpFit(s, f)).length}개</small></button>`).join('')}</div>
+    <div class="smp-cards" id="smp-cards">${S.map(smpCard).join('')}</div>`;
+  el.querySelector('.smp-f').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    el.querySelectorAll('.smp-f button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#smp-cards').innerHTML = S.filter(s => smpFit(s, b.dataset.f)).map(smpCard).join('');
+  };
+}
+async function briefStreet(el) {
+  let m; try { m = await loadMP(); } catch (err) { return; }
+  const {P, top, fresh, adds, drops} = smpCalc(m);
+  const box = document.createElement('div');
+  const list = arr => arr.length ? arr.map(([t, b]) => `${esc(t)}(${esc(b)})`).join(', ') : '없음';
+  box.innerHTML = `<h2 class="sec">Street MP <small>증권사 모델 포트폴리오</small></h2><div class="smp-brief">
+    <p>${fresh.length ? `새로 나온 호 ${fresh.length}건: ${fresh.map(s => esc(s.name)).join(', ')}` : '어제 뒤로 새로 나온 호는 없다.'}</p>
+    <p><b class="up">▲ 새로 담음</b> ${list(adds)} · <b class="down">▼ 빠짐</b> ${list(drops)}</p>
+    ${top.length ? `<p>가장 많이 담긴 종목: <b>${esc(top[0][0])}</b> (${top[0][1].length}/${P.length}곳)</p>` : ''}
+    <p class="note"><a href="#street">Street MP에서 전체 보기</a></p></div>`;
+  const tail = el.querySelector('.note[style]');
+  (tail ? tail.parentNode.insertBefore(box, tail) : el.appendChild(box));
 }
 
 route();
