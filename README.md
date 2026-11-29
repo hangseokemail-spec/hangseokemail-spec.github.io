@@ -129,7 +129,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | chart | `chart/data/top10.json` (`asof`·`made`·`market`·`pool`·`picks_close`·`rule.atr_k`, 판정 5일 넘게 그대로면 늦어짐) | TOP10 SVG + `chart/img/top10-{0~3}.webp` |
 | ~~bios~~ (2026-11-29 폐간 — 카드 뺌) | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
-| question | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
+| (question) | 2026-11-29 폐간 — projects.json에서 뺌, 호기심 탭 닫음 | — |
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo·paldo | 읽지 않음(static) | 각 전용 SVG |
 
 ## 가판대로 돌아가는 단추 (home.js)

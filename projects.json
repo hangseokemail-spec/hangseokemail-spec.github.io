@@ -30,12 +30,6 @@
       "note": "생명과학 수업 자료."
     },
     {
-      "id": "curious",
-      "name": "호기심",
-      "note": "궁금한 게 생기면 여러 학문의 눈으로 답을 찾아요.",
-      "many": true
-    },
-    {
       "id": "library",
       "name": "서재",
       "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
@@ -388,46 +382,6 @@
         "style": "chart",
         "sub": "살 종목과 살 자리를 골라 드려요"
       }
-    },
-    {
-      "id": "question",
-      "name": "Seok's Question",
-      "kind": "질문 보고서",
-      "desc": "질문 하나를 여러 학문의 눈으로 파고드는 보고서",
-      "group": "irregular",
-      "tab": "curious",
-      "url": "/question/",
-      "accent": "#1f4fd8",
-      "statusText": "지금까지 질문 {count}개",
-      "emptyText": "첫 질문을 기다리는 중",
-      "source": {
-        "type": "index",
-        "index": "/question/data/index.json",
-        "list": "questions",
-        "label": "Q{no|pad2}",
-        "title": "{title}",
-        "chip": "{cat.name}",
-        "link": "/question/#/t/{id}",
-        "lookup": {
-          "cat": {
-            "list": "categories",
-            "key": "id",
-            "field": "category"
-          }
-        },
-        "summary": "{summary}",
-        "stack": 6,
-        "stackBy": "no",
-        "stackStatus": "지난 질문"
-      },
-      "cover": {
-        "style": "type",
-        "mast": "Seok's Question",
-        "sub": "하나의 질문을 여러 학문의 눈으로",
-        "empty": "첫 질문을 기다리는 중"
-      },
-      "read": "https://hangseokemail-spec.github.io/question/data/index.json 의 이 질문 answer와 https://hangseokemail-spec.github.io/question/{file} 보고서 — 질문에 대한 최종 답의 핵심",
-      "summaryTone": "한다체"
     },
     {
       "id": "gyeol",
