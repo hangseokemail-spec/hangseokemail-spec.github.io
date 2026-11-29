@@ -6,10 +6,9 @@
   python3 core/runner/keyhealth.py [--dry]
 하는 일
   1) 키마다 가장 싼 확인 요청 한 번(값은 어디에도 안 찍음). 결과: ok · bad(만료·거부 — 다시 발급 필요) · warn(곧 만료) · skip(확인 길 없음) · err(일시 오류)
-     만료일을 알려 주는 키(깃허브 토큰 — 응답 머리, Cloudflare — 토큰 확인)는 14·7·3·1일 전에 미리 알린다.
-     선생님이 따로 적은 만료일은 core/runner/key_expiry.json({"이름": "YYYY-MM-DD"}, 값 아님)에서 읽어 같은 날짜에 알린다.
+     만료일을 알려 주는 키(깃허브 토큰 — 응답 머리, Cloudflare — 토큰 확인)와 선생님이 적은 만료일(core/runner/key_expiry.json)은 3일 전에 한 번.
   2) 서버 작업 기록에서 키를 쓰는 작업이 2번 넘게 연달아 실패했으면 '키 문제일 수 있음'으로 함께 적는다.
-  3) 새로 bad·warn이 생겼거나 3일 지나도 그대로면 허브 core/signal/hq/inbox/에 '급함: 즉시' 편지 → 서버 감시가 신호 수신기를 깨우고,
+  3) **3일 넘게 이어질 때만**(선생님 11/29 18:03 "한 3일정도 연속으로 정보가 안오면 얘기해") — 거부가 3일째이거나, 키를 쓰는 작업이 3일 넘게 성공이 없으면 허브 core/signal/hq/inbox/에 '급함: 즉시' 편지 → 서버 감시가 신호 수신기를 깨우고,
      수신기가 휴대폰에 한 줄 알림(core/signal/README.md 8절). 공개 요약 core/ops/keyhealth.json(이름·상태·만료일만).
 """
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
@@ -19,8 +18,9 @@ KST = ZoneInfo('Asia/Seoul')
 HUB = os.environ.get('RUNNER_HUB', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
 UA = 'seoks-keyhealth/1.0'
-WARN_DAYS = (14, 7, 3, 1)
+WARN_DAYS = (3,)          # 만료일을 아는 키만, 3일 전 한 번
 REMIND_DAYS = 3
+QUIET_DAYS = 3            # 선생님 11/29 18:03 "한 3일정도 연속으로 정보가 안오면 얘기해" — 이만큼 이어져야 알림
 
 # 키 이름 → (보여 줄 이름, 다시 넣는 명령, 어디서 다시 받나)
 INFO = {
@@ -244,8 +244,14 @@ def job_hints():
             continue
         for name, js in jobs.items():
             k = JOB_KEYS.get(name)
-            if k and js.get('fail_streak', 0) >= 2:
-                hints.setdefault(k, []).append(f"{name} {js['fail_streak']}번 연속 실패")
+            if not k or js.get('fail_streak', 0) < 2:
+                continue
+            try:
+                quiet = (now() - dt.datetime.fromisoformat(js['last_ok'])).total_seconds() / 86400 if js.get('last_ok') else 99
+            except ValueError:
+                quiet = 99
+            if quiet >= QUIET_DAYS:             # 3일 넘게 한 번도 성공 못 함
+                hints.setdefault(k, []).append(f"{name} {js['fail_streak']}번 연속 실패(마지막 성공 {js.get('last_ok', '없음')[:10]})")
     return hints
 
 
@@ -273,17 +279,24 @@ def main():
     except (OSError, ValueError):
         seen = {}
     alert = []
+    t = stamp.timestamp()
     for k, r in res.items():
         st = r['status']
+        prev = seen.get(k) or {}
         if st not in ('bad', 'warn', 'suspect'):
             seen.pop(k, None)
             continue
-        band = st if st != 'warn' else f"warn{next((d for d in WARN_DAYS[::-1] if r.get('days_left', 99) <= d), 14)}"
-        prev = seen.get(k) or {}
-        old = prev.get('band') == band and (stamp.timestamp() - prev.get('at', 0)) < REMIND_DAYS * 86400
-        if not old:
+        first = prev.get('first', t)
+        r['bad_days'] = round((t - first) / 86400, 1)
+        due = (st == 'suspect'                                   # 작업 쪽은 이미 3일 넘게 성공 없음을 확인함
+               or st == 'warn'                                   # 만료 3일 전(만료일을 아는 키만)
+               or (t - first) >= QUIET_DAYS * 86400 - 3600)      # 거부가 3일 이어짐(검사 시각 오차 1시간)
+        recent = (t - prev.get('at', 0)) < REMIND_DAYS * 86400
+        if due and not (recent and prev.get('band') == st):
             alert.append(k)
-            seen[k] = {'band': band, 'at': stamp.timestamp()}
+            seen[k] = {'first': first, 'band': st, 'at': t}
+        else:
+            seen[k] = dict(prev, first=first)
     os.makedirs(os.path.dirname(sp), exist_ok=True)
     json.dump(seen, open(sp, 'w'))
     os.makedirs(os.path.join(HUB, 'core', 'ops'), exist_ok=True)
@@ -294,7 +307,7 @@ def main():
         for k in alert:
             r = res[k]
             nm, cmd, where = INFO.get(k, (k, f'sudo seoks-secret {k}', ''))
-            what = {'bad': '만료·거부됨 — 지금 이 키로는 자료가 안 들어옴', 'suspect': '키를 쓰는 작업이 연달아 실패 — 키 문제일 수 있음',
+            what = {'bad': f"만료·거부가 {r.get('bad_days')}일째 — 이 키로 자료가 안 들어옴", 'suspect': '키를 쓰는 작업이 연달아 실패 — 키 문제일 수 있음',
                     'warn': f"{r.get('expires_kst')} 만료 예정({r.get('days_left')}일 남음)"}[r['status']]
             lines.append(f'- **{nm}**(`{k}`): {what}' + (f" ({'; '.join(r['job_fail'])})" if r.get('job_fail') else '')
                          + f'\n  - 다시 받는 곳: {where}\n  - 넣는 법: 서버 터미널 `{cmd}`')
