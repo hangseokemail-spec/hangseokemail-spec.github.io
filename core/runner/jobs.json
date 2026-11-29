@@ -153,7 +153,7 @@
     "python sayo_api.py auto"
    ],
    "timeout_min": 330,
-   "note": "키가 없거나 설정에서 끄면 건너뜀(예약 10:17이 맡음)",
+   "note": "키가 없거나 설정에서 끄면 건너뜀(예약 10:17이 맡음) · chart-daily가 코드 푸시(watch)로 돈 날은 따라 돌지 않음(after_skip_why — 11/29 Picker 편지 안 A, 주문서 실행기)",
    "need_1201": "아니오(10:17 예약이 대신)",
    "finally": [
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
@@ -168,7 +168,10 @@
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 60,
-   "mem_src": "추정(requests)"
+   "mem_src": "추정(requests)",
+   "after_skip_why": [
+    "watch"
+   ]
   },
   {
    "name": "chart-api-weekly",

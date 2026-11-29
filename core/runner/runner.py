@@ -569,7 +569,8 @@ def due(lane, job, js, heads, now, since=None):
         s = all_job_state(an)
         ok_at = s.get('last_pushed' if need_change else 'last_ok')
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
-            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6):
+            skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
+            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why:
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
@@ -942,6 +943,7 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         if res['ok']:
             js['last_ok'] = t1.isoformat()
             js['last_ok_date'] = day
+            js['last_ok_why'] = why  # after_skip_why가 읽음
             js['fail_streak'] = 0
         elif res['ok'] is False:
             js['fail_streak'] = js.get('fail_streak', 0) + 1
