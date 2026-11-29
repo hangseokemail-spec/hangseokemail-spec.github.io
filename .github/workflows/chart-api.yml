@@ -1,4 +1,7 @@
-name: chart-api
+name: "chart-api (서버로 옮김 — 쓰지 않음)"
+# ※ 서버로 옮김(O-picker-화면전환 2026-11-29) — 쓰지 않음. 화면 단추는 Picker 서버 받는 곳(https://picker-api.3-34-169-45.sslip.io,
+#   core/runner/README.md 8절, 실행기 작업 chart-api-sayo-request)이 받고, 아침·주말 갱신은 서버 실행기 작업(chart-api-sayo-auto·chart-api-sayo-weekend)이 한다.
+#   화면은 이제 이 작업을 켜지 않는다(깃허브 토큰·gh.enc.json 없앰). 지휘 본부 결정으로 지우지 않고 표시만 둔다(core/signal/picker/inbox/20261129-1137 3번).
 # Seok's Picker(/chart/)의 Claude API 작업(선생님 지시 2026-11-27 — 바로 다시 판정·예약 작업 옮기기·비용 줄이기)
 # - sayo      : 화면 '사요? 마요?' 탭의 '다시 판정'·'긴급 재판정' 단추가 켠다(inputs: ticker, mode=auto|panel4|full|urgent, reason, req=화면이 찾을 표시)
 # - sayo-weekend : 토·일 13:17 예약 — 시총 50위 밖 네 명 판정 하루 2종목(50위 안은 sayo-auto가 그날 바로, 한도 없음)

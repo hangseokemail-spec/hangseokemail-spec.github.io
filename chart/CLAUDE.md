@@ -38,7 +38,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | 화~토 10:17 KST(계정 A, 11/28 이관 — 예전 B 07:47) | 예약 「사요? 마요? 자동 갱신」 → `SAYO.md` 6절 | 대기 재판정 반영(`promote`) 뒤 표시 난 종목만 다시 판정(시총 50위 안 네 명은 한도 없이 · 한 명 + 검토 하루 4 — 11/29 결정) → 올리기. 없으면 한 줄로 끝. **API 키가 있으면 chart-daily 직후 Actions `chart-api`(sayo-auto)가 먼저 하고, 예약은 `db/api/sayo_auto.json`을 보고 한 줄로 끝**(SAYO.md 6절 0번) |
 | 토 10:43 KST(예비 14:13) | `.github/workflows/chart-api.yml`(weekly) → `tools/weekly_api.py` | 주간 1~4단계를 Claude API로(배치면 절반 값). 키가 없거나 설정에서 끄면 아무것도 안 하고 예약 「차트 판정 주간 검토」가 한다(WEEKLY.md 맨 위) |
 | 토·일 13:17 KST | `chart-api.yml`(sayo-weekend) → `sayo_api.py auto weekend` | 시총 50위 밖 네 명 판정 하루 2종목(평일엔 미룸 — 11/29 선생님 결정). 재판정은 다음 정시가 24시간 넘게 남으면(주말) 바로 반영 |
-| 요청 때(화면 단추) | `chart-api.yml`(sayo) → `tools/sayo_api.py one` | '다시 판정'·'꼼꼼히(네 명)'(정시 반영)·'긴급 재판정 요청'(심사 뒤 즉시)·'바로 판정하기'(처음, 즉시) — SAYO.md 2-1·6-1 |
+| 요청 때(화면 단추) | Picker 서버 받는 곳(`POST /sayo` → 실행기 작업 `chart-api-sayo-request`, 허브 `core/runner/README.md` 8절 — 2026-11-29 O-picker-화면전환, `chart-api.yml`은 '서버로 옮김 — 쓰지 않음') → `tools/sayo_api.py one` | '다시 판정'·'꼼꼼히(네 명)'(정시 반영)·'긴급 재판정 요청'(심사 뒤 즉시)·'바로 판정하기'(처음, 즉시) — SAYO.md 2-1·6-1 |
 
 요청 종목 하나 판단: 시세 받기(`fetch.py <시세 폴더> --only XXX,SPY,…`; 시장 폭 계산을 위해 universe 전체 시세가 필요하면 전체를 받는다) → `engine.py <시세 폴더> XXX` → `packets.py`로 묶음 → `prompts/judges.md`대로 A·B·C → `aggregate.py week` → 필요하면 D → 다시 `aggregate.py week`.
 
@@ -83,9 +83,9 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `tools/minervini.py` `tools/sepa_test.py` `tools/retrain_sepa.py` | 미너비니 SEPA·시장 꼭지/바닥 계산 · 표본 밖 시뮬레이션(신호 단독·모델 비교·섞는 비중·노출) · 정책대로 모델 다시 학습 |
 | `db/sepa_validation.json` `db/sepa_policy.json` `data/market_turn.json` | 시뮬레이션 결과 · 반영 정책(모델 특징 사용·섞는 비중·노출 최소값) · 오늘 시장 꼭지·바닥 점검과 RS 분포(요청 종목 하나 다시 계산할 때 RS 등급용) |
 | `tools/live_loop.py` | 장중 15분 반복(위 주기 작업) |
-| `api.js` `vendor/sealbox.js` | Claude API 화면(2026-11-27): 머리 '설정' 창(키는 그 기기 브라우저에만 · 저장소 비밀값 넣기 · 담당별 모델 · 비용 줄이기 · 예약 작업 켜기/끄기 · 이번 달 사용액), 사요? 마요? '바로 다시 판정'(Actions 켜고 진행 표시), 종목 화면 아래 '물어보기'. app.js가 `window.PICKER`로 화면 함수를 넘긴다 |
+| `api.js` | 머리 '설정' 창(2026-11-27, 11-29 서버 전환): 판정 단추 비밀번호·질문하기 Claude API 키·질문 모델(모두 그 기기 브라우저에만) · 이번 달 사용액(공개 기록 읽기). 담당별 모델·비용·예약 설정(`db/api/config.json`)은 읽기만. 사요? 마요? 판정 단추(Picker 서버 `POST /sayo`·`GET /status`, 진행 표시), 종목 화면 아래 '물어보기'. app.js가 `window.PICKER`로 화면 함수를 넘긴다. (`vendor/sealbox.js`는 예전 저장소 비밀값 넣기용 — 지금은 안 씀) |
 | `tools/claude_api.py` `tools/sayo_api.py` `tools/weekly_api.py` `tools/api_commit.py` | API 공용 실행기(스트리밍·재시도·생각하기·캐시·배치·비용 기록·월 한도) · 사요 판정(한 종목·아침 자동 갱신) · 주간 판정자 A·B·C·D · 부딪침 없이 올리기 |
-| `db/api/config.json` `db/api/runs/` `db/api/sayo_auto.json` `db/api/weekly.json` `db/api/gh.enc.json` | 담당별 모델·비용 설정(설정 창이 씀) · 실행별 비용 기록 · 오늘 자동 갱신 상태 · 주간 상태(예약이 겹치지 않게 봄) · Claude API 키로 잠근 GitHub 연결(처음 한 번 설정 창이 씀 — 지우면 다음에 한 번 다시 받음) |
+| `db/api/config.json` `db/api/runs/` `db/api/sayo_auto.json` `db/api/weekly.json` | 담당별 모델·비용 설정(저장소에서 고침 — 화면은 읽기만) · 실행별 비용 기록 · 오늘 자동 갱신 상태 · 주간 상태(예약이 겹치지 않게 봄). 예전 `gh.enc.json`(잠근 GitHub 연결)은 2026-11-29 지움 |
 
 ## 검증 결과(2026-11-24, 2012~2026 표본 밖)
 - 다각도 모델 AUC 0.518(최근 3년 0.535, 최근 1년 0.571). 10단계 종목 20일 뒤 시장 대비 적중 53.7%, 1단계 48.7%(평균 50.3%).

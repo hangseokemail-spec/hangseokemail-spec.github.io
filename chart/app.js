@@ -296,7 +296,7 @@
         <a class="sy-req-open" href="${PROJECT_URL}" target="_blank" rel="noopener">Claude 프로젝트 열기 ↗</a>
         <p class="hint">목록이 열리지 않으면 Claude에서 「Seoks 검증실」 프로젝트를 직접 여세요.</p>
       </div></div>`;
-  /* API 키가 있으면 '바로 (다시) 판정'(api.js)을 앞에 두고 채팅 의뢰는 접어 둔다(선생님 지시 2026-11-27) */
+  /* 판정 단추 비밀번호가 있으면 '바로 (다시) 판정'(api.js — Picker 서버 받는 곳)을 앞에 두고 채팅 의뢰는 접어 둔다(선생님 지시 2026-11-27, 서버로 11-29) */
   /* 다시 판정할 이유(선생님 지시 2026-11-27 "이미 한번 물어봐서 정보가 갱신되면 다시 판정하기 버튼이 불활성화 되게 해줘. 다시 판정할 필요가 있을 때 활성화"):
      재평가 표시(실적·큰 기사·손절·조건·국면·목표가 등 — 매일 아침 코드) · 판정표 기간 끝 · 종가가 손절선 아래 · 다시 판정하라는 종가 조건(recheck)이 맞음.
      가격만 움직인 것은 '지금 가격 기준 판정'이 바로 반영하므로 다시 판정할 이유가 아니다. */
@@ -403,7 +403,7 @@
     if (N.stopClose) alerts.push(`<div class="sy-alert hot"><b>종가가 손절선 ${usd(N.S)} 아래예요</b>(${esc(N.lastC[0])} ${usd(N.lastC[1])}) — 계획대로라면 가진 것을 정리할 자리예요.</div>`);
     else if (N.stopLive) alerts.push(`<div class="sy-alert hot"><b>지금 가격이 손절선 ${usd(N.S)} 아래예요</b> — 손절은 종가 기준이라 장 마감 가격으로 확인해요.</div>`);
     if (N.flag && N.flag.level) alerts.push(`<div class="sy-alert"><b>다시 판정할 때예요</b> — ${N.flag.level === '넷' ? '등급을 바꿀 만한 변화라 네 명이 다시 봐요' : '갱신 담당이 바뀐 것만 보고 검토자가 한 번 더 봐요'}${N.flag.when ? ` · ${esc(N.flag.when)}` : ''}<ul>${li(N.flag.reasons)}</ul>
-        <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 급하면 아래 '긴급 재판정 요청'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 API 키) 또는 \'다시 물어보기\''}.</span></div>`);
+        <span class="hint">화~토 아침 자동 갱신이 차례대로 다시 판정해요(${esc(N.flag.since || '')}부터 대기). 급하면 아래 '긴급 재판정 요청'${window.PickerAPI && window.PickerAPI.ready() ? '' : '(설정에 판정 단추 비밀번호) 또는 \'다시 물어보기\''}.</span></div>`);
     else if (N.expired) alerts.push(`<div class="sy-alert">판정표 기간(${esc(H.valid_until)}까지)이 지났어요 — 내일 아침 자동 갱신 차례를 기다려요.</div>`);
     const info = (N.flag && N.flag.info) || [];
     const zones = (H.table || []).slice().reverse().map((z) => `<tr class="${N.zone === z ? 'on' : ''}"><td class="rg">${z.from != null ? usd(z.from) : ''} ~ ${z.to != null ? usd(z.to) : ''}</td><td><span class="sy-v sm ${SV(z.verdict)}">${esc(z.verdict)}</span></td><td>${esc(z.do)}${z.size ? `<div class="sh">${esc(z.size)}</div>` : ''}</td></tr>`).join('');
@@ -1186,7 +1186,7 @@
   /* api.js(설정 창·바로 다시 판정·질문하기)에 넘기는 화면 함수 */
   window.PICKER = {
     state: () => ({ cur, sy: SY, live: cur ? liveOf(cur.ticker, cur.asof) : null, flag: cur && SYF && SYF.list ? SYF.list[cur.ticker] || null : null, market: IX && IX.market }),
-    setSayo(tk, sy, flags, R, pend) {   // GitHub에서 바로 읽은 새 판정(Pages 반영 1~10분을 기다리지 않음) · pend = 정시 반영 대기
+    setSayo(tk, sy, flags, R, pend) {   // 서버 작업이 저장소에 올린 새 판정(공개 raw에서 바로)(Pages 반영 1~10분을 기다리지 않음) · pend = 정시 반영 대기
       if (!cur || cur.ticker !== tk) return;
       SY = sy; SYP = pend || null; if (flags) SYF = flags; JUST = { tk, note: R && R.note };
       renderTop(cur); renderSayo(cur); if (window.PickerAPI) window.PickerAPI.askRender();
