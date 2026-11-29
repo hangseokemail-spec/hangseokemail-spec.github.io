@@ -70,6 +70,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `fast_watch` | 정시 창 빠른 감시 `[{repo, days, from, to, every_s, offset_s}]` — 그 창(KST)에는 tick 사이에도 `every_s`(30초)마다 `:05`·`:35`에 그 저장소 머리를 보고, 바뀌면 `min_gap_min`·`max_per_day` 없이 곧바로 돈다(두 자리 중 먼저 깬 쪽 하나 — 잠금 `fast`, 기록 `why: fast`·`seat: fast-big/light`). 배포: 화~토 06:25~06:35 seoks · 06:55~07:05 news · 08:25~08:35 허브, 토 07:25~07:35 news(O-hq-액션서버 11/29) |
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |
+| `wake_dir` | 깨우기 표시 폴더(실행기 뿌리 기준, 예 `state/picker/wake`) — 다른 서비스가 파일을 두면 그 작업을 줄 세움(마지막 시작보다 새 표시만). 작업이 집으면서 지운다(O-picker-받는곳 11/29) |
 | `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
 | `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
 | `log_skip` | `false`면 skip_if로 건너뛴 실행을 실행 기록(runner_log)에 남기지 않음 — 자주 도는 감시용(signal-watch, O-hq-16) |
@@ -88,7 +89,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | chart-api-sayo-auto(main) | chart-daily 뒤 | sayo_api.py claim·auto(설정·키 없으면 건너뜀) | ANTHROPIC_API_KEY | api.anthropic.com | chart/data/sayo·db/sayo·db/api | 아니오(10:17 예약) | - |
 | chart-api-sayo-weekend(main) | 토·일 13:17 | sayo_api.py auto weekend — 시총 50위 밖 네 명 하루 2종목(설정·키 없으면 건너뜀, 11/29 Picker 편지) | ANTHROPIC_API_KEY | api.anthropic.com | chart/data/sayo·db/sayo·db/watch.json·db/api | 아니오 | 60MB |
 | chart-api-weekly(main) | 토 10:43·14:13 | weekly.py prep → weekly_api.py run | ANTHROPIC_API_KEY | Yahoo, api.anthropic.com | chart | 아니오 | - |
-| chart-api 요청(꺼짐) | 화면 단추(workflow_dispatch) | - | - | - | - | 아니오 | 서버가 받을 길 없음 → Picker 주문감 |
+| **chart-api-sayo-request**(main) | 화면 단추 → 서버 받는 곳(아래 8절) → `wake_dir` 표시가 생기면 1분 안(화~토 04:20~08:45엔 시작 안 함, 요청은 줄에 남음) | picker_api.py work — 요청마다 (묵었으면 그 종목 계산) → sayo_api.py one → api_commit.py, 상태는 요청 파일 | (ANTHROPIC_API_KEY — 없으면 요청마다 error no-api-key) | Yahoo, api.anthropic.com | chart/data·db/sayo·db/watch.json·db/api | 아니오 | 작업공간 --simulate 시험(11/29) |
 | chart-live(live-chart) | 장중 30분마다(22~06시 :02·:32, 장 밖이면 건너뜀) | live.py 한 번(1GB 때 정함 — 예전 6시간 고리 live_loop.py) | - | Yahoo | chart/data/live.json | 아니오 | 몇 초 |
 | bridge-model(main) | 화~토 07:25·09:15 | core/model/engine.py | (GH_TOKEN → GITHUB_TOKEN, 공개 주소 404 대비) | Yahoo, 풍향계 wind.json | core/model/* | **꼭** | 4초 |
 | core-fresh(signal) | 화~토 06:45·07:40, 일 08:40, 평일 13:10, 화~토 00:15·02:15, core/kick/core-fresh.txt | check.py·punctuality.py, 늦은 작업 줄 세우기 | GH_TOKEN → GITHUB_TOKEN | api.github.com | core/fresh/status.json·punctuality.jsonl | 좋음 | 4초 |
@@ -152,7 +153,17 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 갈래 **`wip/actions-off`**에 준비만 해 두었다: 워크플로 yml 맨 위에 `# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것` 한 줄, `schedule:`의 cron 줄은 주석. **서버가 실제로 도는 것(runner_status.json 커밋·그날 작업 커밋)을 확인한 뒤** 지휘 본부가 각 저장소 main에 합친다(허브는 갈래 합치기, 다른 저장소 seoks·seoks-ledger·top100·news-data는 같은 이름 갈래). push 트리거(트리거 파일)는 그대로 두지만 Actions가 멈춰 있어 돌지 않는다 — 깃허브가 살아나면 서버와 같이 돌 수 있으니 그때 `on.push`도 막는다(이 갈래에 이미 적용).
 
 ## 7. 알려진 한계·남은 일
-- 이슈로 켜는 작업(stock-add-ticker·top100-admin)과 화면 단추(chart-api 요청)는 서버가 받을 길이 없다 → 화면이 요청 파일을 저장소에 쓰는 길로 바꾸는 것은 그 앱 주문감.
+- 이슈로 켜는 작업(stock-add-ticker·top100-admin)은 서버가 받을 길이 없다 → 화면이 요청 파일을 저장소에 쓰는 길로 바꾸는 것은 그 앱 주문감. Picker 화면 단추는 8절 받는 곳으로 옮김(11/29).
 - 텔레그램 QR 로그인은 꺼 둠(서버 로그는 선생님이 못 봄).
 - 장중 고리 끝의 `gh workflow run`은 서버에서 실패하지만 `after`로 이어서 문제없다.
 - 공개 주소(Pages·raw)가 404인 동안 다른 앱 자료를 읽는 코드는 `core/tools/ghfetch.py`(토큰 API)를 써야 한다 — 서버는 깃허브 토큰을 GITHUB_TOKEN으로 넣어 준다(bridge-model·core-fresh).
+
+## 8. Picker 화면 단추 받는 곳 (O-picker-받는곳, 2026-11-29 선생님 승인 — 검증실 질문 2번 안 A, 깃허브 없음)
+- 주소 **https://picker-api.3-34-169-45.sslip.io** (DNS 없이 바로) → Caddy(443, `disable_http_challenge`) → `127.0.0.1:8790` systemd **`seoks-picker-api`**(전용 사용자 `seoks-picker`, `Restart=always`, 6시간마다 다시 켜져 허브 코드 반영, 메모리 80M). 코드 `picker_api.py serve`(표준 라이브러리만).
+- `POST /sayo` `{"ticker","mode":"다시|꼼꼼히|긴급|바로","reason"}` → 202 `{req, queued_at, state:"queued", position}` · `GET /status?req=` → `{req, state: queued|running|done|error, ticker, mode, queued_at, started_at, finished_at, result{verdict, headline, date, team, urgent, pending, shown, note}}` · `GET /health` → `{ok, key_set, queued, running, today, limit_day}`(키 없이).
+- 인증 헤더 `X-Picker-Key` = 서버 비밀값 `PICKER_REQ_KEY`(상수시간 비교, 비밀값이 없으면 503 `no-server-key`로 모두 거절, 같은 주소 틀린 키 10분 10번 넘으면 429). CORS는 `https://seoks.app`만. 하루(KST) 20건(429 `day-limit`), 같은 티커 10분 1번(429 `ticker-wait`, `Retry-After`). 긴급은 이유 필수(400 `reason-required`).
+- 큐: `/srv/seoks/state/picker/req/<req>.json`(요청·상태 — 이유 원문은 여기만, 커밋 안 함) + `wake/<req>`(표시) — 폴더 `seoks-picker:seoks-pq` 2770, 실행기 사용자 `seoks`도 `seoks-pq`. 실행기 작업 `chart-api-sayo-request`가 `wake_dir`로 깨어 처리.
+- 비밀값: 받는 곳은 `/etc/seoks/secrets.env`를 못 읽는다. root 도우미 `/usr/local/sbin/seoks-picker-key`가 `PICKER_REQ_KEY` 한 줄만 `/run/seoks-picker/key`(0400)로 옮기고, `seoks-picker-key.path`가 비밀값 파일이 바뀔 때마다 다시 옮긴다 → `sudo seoks-secret PICKER_REQ_KEY` 한 번이면 끝(다시 켤 필요 없음).
+- 설치(root 필요 — 실행기는 seoks라 스스로 못 깜): `sudo bash /srv/seoks/hub/core/runner/picker/install.sh`(사용자·폴더·도우미·서비스·Caddy 백업 → validate → reload → 확인). 명령 목록은 드라이브 「Picker 받는 곳 설치 2026-11-29」.
+- 시험(클라우드): `python3 core/runner/picker_api.py serve --port 18790 --dir /tmp/pq --key-file /tmp/key` + `work --dir /tmp/pq --hub . --simulate`.
+

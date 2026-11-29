@@ -1,0 +1,487 @@
+#!/usr/bin/env python3
+"""Picker 화면 단추 받는 곳 — 깃허브 없이 서버가 '사요? 마요?' 재판정 요청을 받는다(주문 O-picker-받는곳, 2026-11-29 선생님 승인).
+
+표준 라이브러리만 쓴다. 두 쪽이 한 파일에 있다.
+  python3 picker_api.py serve [--host 127.0.0.1 --port 8790 --dir /srv/seoks/state/picker --key-file /run/seoks-picker/key]
+      HTTP 받는 곳(systemd seoks-picker-api, 전용 사용자 seoks-picker). Caddy https://picker-api.3-34-169-45.sslip.io → 여기.
+  python3 picker_api.py idle  --dir …      할 요청이 없으면 0(실행기 skip_if용 — 지금은 wake_dir로 깨우므로 예비)
+  python3 picker_api.py work  --dir … [--max 6] [--simulate]
+      실행기 작업 chart-api-sayo-request 가 부른다(허브 저장소 폴더에서). 줄 선 요청을 차례로 판정·올림·상태 기록.
+
+HTTP
+  POST /sayo     {"ticker":"NVDA","mode":"다시|꼼꼼히|긴급|바로","reason":"…"}  → 202 {"req","queued_at","state":"queued","position"}
+  GET  /status?req=<req>                                                 → {"req","state":queued|running|done|error,"ticker","mode","queued_at","started_at","finished_at","result"}
+  GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
+  인증: 헤더 X-Picker-Key 를 서버 비밀값 PICKER_REQ_KEY(키 파일)와 상수시간 비교. 비밀값이 없으면 /sayo·/status는 모두 거절(503 no-server-key).
+  CORS: Origin 이 https://seoks.app 일 때만 허용(OPTIONS 204). 하루(KST) 받아들인 요청 20건까지(429 day-limit), 같은 티커 10분에 1번(429 ticker-wait).
+  틀린 키는 같은 주소에서 10분에 10번까지(넘으면 429 too-many-fails).
+
+큐(파일): <dir>/req/<req>.json(요청·상태), <dir>/wake/<req>(깨우기 표시 — 실행기가 보면 작업을 줄 세움, 작업이 집으면 지움).
+  폴더는 seoks-picker:seoks-pq 2770 — 받는 곳(seoks-picker)과 실행기(seoks, seoks-pq 그룹)가 함께 쓴다.
+키·이유 원문은 로그에 쓰지 않는다(이유는 요청 파일에만 — 서버 안, 커밋 안 함).
+"""
+import argparse, datetime as dt, hmac, json, os, re, secrets as _sec, subprocess, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+KST = dt.timezone(dt.timedelta(hours=9))
+ORIGIN = 'https://seoks.app'
+DAY_LIMIT = 20
+TICKER_GAP_S = 600
+FAIL_LIMIT, FAIL_WINDOW_S = 10, 600
+MAX_BODY = 4096
+STALE_RUNNING_S = 3 * 3600      # 작업이 죽어 'running'으로 남은 요청은 3시간 뒤 error
+MODES = {'다시': 'auto', '바로': 'auto', '꼼꼼히': 'panel4', '긴급': 'urgent',
+         'auto': 'auto', 'panel4': 'panel4', 'full': 'full', 'urgent': 'urgent', '처음부터': 'full'}
+TICKER_RE = re.compile(r'^[A-Z0-9][A-Z0-9.\-]{0,9}$')
+REQ_RE = re.compile(r'^[a-z0-9]{6,24}$')
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def iso(t=None):
+    return (t or now()).isoformat(timespec='seconds')
+
+
+# ───────────────────────── 큐 파일 ─────────────────────────
+class Q:
+    def __init__(self, d):
+        self.d = d
+        self.req = os.path.join(d, 'req')
+        self.wake = os.path.join(d, 'wake')
+        self.lock = threading.Lock()
+
+    def ensure(self):
+        for p in (self.req, self.wake):
+            os.makedirs(p, exist_ok=True)
+
+    def path(self, rid):
+        return os.path.join(self.req, rid + '.json')
+
+    def read(self, rid):
+        try:
+            with open(self.path(rid), encoding='utf-8') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return None
+
+    def write(self, o):
+        p = self.path(o['req'])
+        tmp = p + '.tmp%d' % os.getpid()
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(o, f, ensure_ascii=False, indent=1)
+        try:
+            os.chmod(tmp, 0o664)
+        except OSError:
+            pass
+        os.replace(tmp, p)
+
+    def all(self):
+        out = []
+        try:
+            names = os.listdir(self.req)
+        except OSError:
+            return out
+        for n in names:
+            if n.endswith('.json'):
+                o = self.read(n[:-5])
+                if o:
+                    out.append(o)
+        out.sort(key=lambda o: o.get('queued_at', ''))
+        return out
+
+    def wake_list(self):
+        try:
+            return sorted(n for n in os.listdir(self.wake) if not n.startswith('.'))
+        except OSError:
+            return []
+
+    def unwake(self, rid):
+        try:
+            os.remove(os.path.join(self.wake, rid))
+        except OSError:
+            pass
+
+    def poke(self, rid):
+        p = os.path.join(self.wake, rid)
+        with open(p, 'w') as f:
+            f.write(iso())
+        try:
+            os.chmod(p, 0o664)
+        except OSError:
+            pass
+
+
+def public(o):
+    keys = ('req', 'state', 'ticker', 'mode', 'mode_in', 'queued_at', 'started_at', 'finished_at', 'result', 'error')
+    return {k: o.get(k) for k in keys if o.get(k) is not None}
+
+
+# ───────────────────────── 받는 곳 ─────────────────────────
+class App:
+    def __init__(self, qdir, key_file):
+        self.q = Q(qdir)
+        self.key_file = key_file
+        self._key, self._key_sig = None, None
+        self.fails = {}          # 주소 → [시각…]
+        self.flock = threading.Lock()
+
+    def key(self):
+        try:
+            st = os.stat(self.key_file)
+            sig = (st.st_mtime_ns, st.st_size, st.st_ino)
+            if sig != self._key_sig:
+                with open(self.key_file, encoding='utf-8') as f:
+                    self._key = f.read().strip() or None
+                self._key_sig = sig
+        except OSError:
+            self._key, self._key_sig = None, None
+        return self._key
+
+    def fail_count(self, ip, add=False):
+        t = time.time()
+        with self.flock:
+            L = [x for x in self.fails.get(ip, []) if t - x < FAIL_WINDOW_S]
+            if add:
+                L.append(t)
+            if L:
+                self.fails[ip] = L
+            else:
+                self.fails.pop(ip, None)
+            if len(self.fails) > 5000:   # 넘치면 비움(메모리 보호)
+                self.fails.clear()
+            return len(L)
+
+    def auth(self, given, ip):
+        """(ok, http_status, error)"""
+        k = self.key()
+        if not k:
+            return False, 503, 'no-server-key'
+        if self.fail_count(ip) >= FAIL_LIMIT:
+            return False, 429, 'too-many-fails'
+        if not given or not hmac.compare_digest(given.encode('utf-8'), k.encode('utf-8')):
+            self.fail_count(ip, add=True)
+            return False, 401, 'bad-key'
+        return True, 200, None
+
+    def health(self):
+        L = self.q.all()
+        today = now().date().isoformat()
+        return {'ok': True, 'key_set': bool(self.key()), 'queued': sum(1 for o in L if o.get('state') == 'queued'),
+                'running': sum(1 for o in L if o.get('state') == 'running'),
+                'today': sum(1 for o in L if str(o.get('queued_at', '')).startswith(today)), 'limit_day': DAY_LIMIT,
+                'at': iso()}
+
+    def sayo(self, body):
+        tk = str(body.get('ticker', '')).strip().upper().replace('.', '-')
+        if not TICKER_RE.match(tk):
+            return 400, {'error': 'bad-ticker'}
+        m_in = str(body.get('mode', '다시')).strip() or '다시'
+        mode = MODES.get(m_in)
+        if not mode:
+            return 400, {'error': 'bad-mode', 'modes': ['다시', '꼼꼼히', '긴급', '바로']}
+        reason = ' '.join(str(body.get('reason', '') or '').split())[:120]
+        if mode == 'urgent' and not reason:
+            return 400, {'error': 'reason-required'}
+        with self.q.lock:
+            self.q.ensure()
+            L = self.q.all()
+            t = now()
+            today = t.date().isoformat()
+            n_today = sum(1 for o in L if str(o.get('queued_at', '')).startswith(today))
+            if n_today >= DAY_LIMIT:
+                return 429, {'error': 'day-limit', 'limit_day': DAY_LIMIT}
+            for o in reversed(L):
+                if o.get('ticker') == tk:
+                    try:
+                        age = (t - dt.datetime.fromisoformat(o['queued_at'])).total_seconds()
+                    except (KeyError, ValueError):
+                        continue
+                    if age < TICKER_GAP_S:
+                        return 429, {'error': 'ticker-wait', 'retry_after_s': int(TICKER_GAP_S - age), 'req': o.get('req')}
+            rid = t.strftime('%m%d%H%M') + _sec.token_hex(4)
+            o = {'req': rid, 'state': 'queued', 'ticker': tk, 'mode': mode, 'mode_in': m_in, 'reason': reason, 'queued_at': iso(t)}
+            self.q.write(o)
+            self.q.poke(rid)
+            pos = sum(1 for x in L if x.get('state') in ('queued', 'running')) + 1
+        return 202, {'req': rid, 'queued_at': o['queued_at'], 'state': 'queued', 'position': pos}
+
+    def status(self, rid):
+        if not rid or not REQ_RE.match(rid):
+            return 400, {'error': 'bad-req'}
+        o = self.q.read(rid)
+        if not o:
+            return 404, {'error': 'no-such-req'}
+        if o.get('state') == 'queued':
+            L = [x for x in self.q.all() if x.get('state') in ('queued', 'running')]
+            o['position'] = next((i + 1 for i, x in enumerate(L) if x.get('req') == rid), None)
+            r = public(o)
+            r['position'] = o['position']
+            return 200, r
+        return 200, public(o)
+
+
+def make_handler(app):
+    class H(BaseHTTPRequestHandler):
+        server_version = 'seoks-picker/1'
+        sys_version = ''
+
+        def log_message(self, fmt, *a):   # 주소·경로·상태만(키·본문 없음)
+            sys.stderr.write('%s %s %s\n' % (iso(), self.client_ip(), fmt % a))
+
+        def client_ip(self):
+            ip = self.client_address[0]
+            if ip in ('127.0.0.1', '::1'):   # Caddy 뒤 — 앞 주소를 믿는다(127.0.0.1에서만 들음)
+                xf = self.headers.get('X-Forwarded-For', '')
+                if xf:
+                    ip = xf.split(',')[0].strip()[:64]
+            return ip
+
+        def cors(self):
+            if self.headers.get('Origin') == ORIGIN:
+                self.send_header('Access-Control-Allow-Origin', ORIGIN)
+                self.send_header('Vary', 'Origin')
+                self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Picker-Key')
+                self.send_header('Access-Control-Max-Age', '600')
+
+        def send(self, code, obj, extra=None):
+            b = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+            self.send_response(code)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(b)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.cors()
+            self.end_headers()
+            self.wfile.write(b)
+
+        def do_OPTIONS(self):
+            if self.headers.get('Origin') != ORIGIN:
+                return self.send(403, {'error': 'origin'})
+            self.send_response(204)
+            self.cors()
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+        def bad_origin(self):
+            o = self.headers.get('Origin')
+            return o is not None and o != ORIGIN
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            if u.path in ('/health', '/'):
+                return self.send(200, app.health())
+            if u.path != '/status':
+                return self.send(404, {'error': 'not-found'})
+            if self.bad_origin():
+                return self.send(403, {'error': 'origin'})
+            ok, code, err = app.auth(self.headers.get('X-Picker-Key'), self.client_ip())
+            if not ok:
+                return self.send(code, {'error': err})
+            rid = (parse_qs(u.query).get('req') or [''])[0]
+            code, obj = app.status(rid)
+            self.send(code, obj)
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            if u.path != '/sayo':
+                return self.send(404, {'error': 'not-found'})
+            if self.bad_origin():
+                return self.send(403, {'error': 'origin'})
+            ok, code, err = app.auth(self.headers.get('X-Picker-Key'), self.client_ip())
+            if not ok:
+                return self.send(code, {'error': err})
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n <= 0 or n > MAX_BODY:
+                return self.send(413 if n > MAX_BODY else 400, {'error': 'bad-body'})
+            try:
+                body = json.loads(self.rfile.read(n).decode('utf-8'))
+                if not isinstance(body, dict):
+                    raise ValueError
+            except (ValueError, UnicodeDecodeError):
+                return self.send(400, {'error': 'bad-json'})
+            code, obj = app.sayo(body)
+            extra = {'Retry-After': str(obj['retry_after_s'])} if obj.get('retry_after_s') else None
+            self.send(code, obj, extra)
+
+    return H
+
+
+def serve(A):
+    app = App(A.dir, A.key_file)
+    try:
+        app.q.ensure()
+    except OSError as e:
+        sys.stderr.write(f'큐 폴더를 만들 수 없음: {e}\n')
+    srv = ThreadingHTTPServer((A.host, A.port), make_handler(app))
+    srv.daemon_threads = True
+    sys.stderr.write(f'{iso()} picker 받는 곳 {A.host}:{A.port} 큐 {A.dir} 키 {"있음" if app.key() else "없음 — 모두 거절"}\n')
+    srv.serve_forever()
+
+
+# ───────────────────────── 실행기 쪽(작업 chart-api-sayo-request) ─────────────────────────
+def mask(s):
+    s = re.sub(r'sk-ant-[A-Za-z0-9_\-]+', 'sk-ant-***', s or '')
+    return re.sub(r'(github_pat_|ghp_)[A-Za-z0-9_]+', r'\1***', s)
+
+
+def run(cmd, cwd, timeout=3600):
+    """(rc, 마지막 줄들) — 출력은 실행기 로그로 그대로 흘림."""
+    print('$', ' '.join(cmd) if isinstance(cmd, list) else cmd, flush=True)
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    tail = []
+    t0 = time.time()
+    for line in p.stdout:
+        sys.stdout.write(mask(line))
+        tail = (tail + [line.rstrip()])[-8:]
+        if time.time() - t0 > timeout:
+            p.kill()
+            tail.append('시간 넘김')
+            break
+    rc = p.wait()
+    return rc, [mask(x) for x in tail if x.strip()]
+
+
+def need_calc(hub, tk):
+    p = os.path.join(hub, 'chart', 'data', 't', f'{tk}.json')
+    try:
+        asof = json.load(open(p, encoding='utf-8')).get('asof', '')
+        return (dt.date.today() - dt.date.fromisoformat(asof[:10])).days > 4 if asof else True
+    except (OSError, ValueError):
+        return True
+
+
+def result_of(hub, tk):
+    def jl(p):
+        try:
+            return json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):
+            return None
+    sy = jl(os.path.join(hub, 'chart', 'data', 'sayo', f'{tk}.json')) or {}
+    pd = jl(os.path.join(hub, 'chart', 'data', 'sayo', 'pending', f'{tk}.json')) or {}
+    H0 = (sy.get('history') or [{}])[0] or {}
+    P = pd.get('rec') if isinstance(pd.get('rec'), dict) and (pd['rec'].get('made') or '') > (H0.get('made') or '') else None
+    H = P or H0
+    return {'ticker': tk, 'date': H.get('date'), 'verdict': H.get('verdict'), 'team': H.get('team'),
+            'headline': H.get('headline'), 'made': H.get('made'), 'urgent': bool(H.get('urgent')),
+            'pending': bool(P), 'shown': '다음 정시(06:35)에 화면 반영' if P else ('긴급 — 바로 반영' if H.get('urgent') else '바로 반영'),
+            'file': f'chart/data/sayo/{tk}.json'}
+
+
+def sweep(q):
+    """죽은 작업이 남긴 running·오래된 깨우기 표시 정리."""
+    t = now()
+    for o in q.all():
+        if o.get('state') == 'running':
+            try:
+                age = (t - dt.datetime.fromisoformat(o.get('started_at') or o['queued_at'])).total_seconds()
+            except (KeyError, ValueError):
+                age = STALE_RUNNING_S + 1
+            if age > STALE_RUNNING_S:
+                o.update(state='error', error='stale', finished_at=iso(), result={'note': '작업이 끝을 알리지 못했어요(서버 재시작 등) — 다시 요청해 주세요'})
+                q.write(o)
+    for rid in q.wake_list():   # 요청 파일이 없거나 이미 끝난 표시는 지움
+        o = q.read(rid)
+        if not o or o.get('state') != 'queued':
+            q.unwake(rid)
+
+
+def work(A):
+    q = Q(A.dir)
+    hub = os.path.abspath(A.hub)
+    tools = os.path.join(hub, 'chart', 'tools')
+    if not os.path.isdir(tools):
+        sys.exit(f'chart/tools 없음: {tools}')
+    sweep(q)
+    done = 0
+    fails = 0
+    while done < A.max:
+        L = [o for o in q.all() if o.get('state') == 'queued']
+        if not L:
+            break
+        o = L[0]
+        rid, tk, mode = o['req'], o['ticker'], o['mode']
+        q.unwake(rid)
+        o.update(state='running', started_at=iso())
+        q.write(o)
+        print(f'── 요청 {rid}: {tk} {mode}', flush=True)
+        try:
+            if A.simulate:
+                time.sleep(0.2)
+                o.update(state='done', finished_at=iso(), result={'ticker': tk, 'verdict': '시험', 'headline': '시험 실행(--simulate)', 'pending': False})
+            elif not os.environ.get('ANTHROPIC_API_KEY'):
+                o.update(state='error', error='no-api-key', finished_at=iso(),
+                         result={'note': '서버에 Claude API 키(ANTHROPIC_API_KEY)가 아직 없어요 — 지휘 본부가 서버 비밀값을 넣으면 돌아요'})
+            else:
+                steps = []
+                if need_calc(hub, tk):   # 분석 자료가 없거나 4일 넘게 묵었으면 그 종목만 계산(chart-api.yml '그 종목 계산'과 같음)
+                    wp = os.path.join(hub, 'chart', 'db', 'watch.json')
+                    w = json.load(open(wp, encoding='utf-8'))
+                    if tk not in w.get('tickers', []):
+                        w.setdefault('tickers', []).append(tk)
+                        json.dump(w, open(wp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                    cache = os.path.join(os.environ.get('RUNNER_CACHE', '/tmp'), 'chart_px')
+                    os.makedirs(cache, exist_ok=True)
+                    for c in (['python', 'universe.py', '--offline'], ['python', 'fetch.py', cache], ['python', 'engine.py', cache, tk]):
+                        rc, tail = run(c, tools, 1800)
+                        if rc:
+                            raise RuntimeError(f'{c[1]} 실패: ' + (tail[-1] if tail else f'rc={rc}'))
+                    steps.append('calc')
+                rc, tail = run(['python', 'sayo_api.py', 'one', tk, mode, o.get('reason') or ''], tools, 3000)
+                crc, ctail = run(['python', 'api_commit.py', f'Picker: {tk} 사요? 마요? 바로 다시 판정(API · 서버 받는 곳)',
+                                  'chart/data', 'chart/db/sayo', 'chart/db/watch.json', 'chart/db/universe.json', 'chart/db/api'], tools, 300)
+                if rc:
+                    note = tail[-1] if tail else f'rc={rc}'
+                    o.update(state='error', error='sayo-failed', finished_at=iso(),
+                             result={'note': '판정이 끝나지 못했어요: ' + note[:200] + ' — 지난 판정은 그대로예요'})
+                else:
+                    r = result_of(hub, tk)
+                    r['steps'] = steps
+                    r['pushed'] = crc == 0
+                    if crc:
+                        r['note'] = '판정은 했지만 올리기에 실패 — 다음 자동 커밋 때 올라가요'
+                    o.update(state='done', finished_at=iso(), result=r)
+        except Exception as e:
+            o.update(state='error', error='exception', finished_at=iso(), result={'note': mask(str(e))[:200]})
+        q.write(o)
+        print(f'── 요청 {rid}: {o["state"]}', flush=True)
+        done += 1
+        fails += o['state'] == 'error'
+    print(f'처리 {done}건(실패 {fails})', flush=True)
+    # 실패해도 작업은 성공으로 끝낸다 — 요청마다 상태 파일에 남겼고, 실행기의 '2번 연달아 실패' 회신은 작업 자체가 깨졌을 때만
+
+
+def idle(A):
+    q = Q(A.dir)
+    return 0 if not any(o.get('state') == 'queued' for o in q.all()) else 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('what', choices=['serve', 'work', 'idle'])
+    ap.add_argument('--dir', default='/srv/seoks/state/picker')
+    ap.add_argument('--host', default='127.0.0.1')
+    ap.add_argument('--port', type=int, default=8790)
+    ap.add_argument('--key-file', default='/run/seoks-picker/key')
+    ap.add_argument('--hub', default=os.environ.get('GITHUB_WORKSPACE', '.'))
+    ap.add_argument('--max', type=int, default=6)
+    ap.add_argument('--simulate', action='store_true', help='시험: 판정 대신 가짜 결과')
+    A = ap.parse_args()
+    if A.what == 'serve':
+        serve(A)
+    elif A.what == 'work':
+        work(A)
+    else:
+        sys.exit(idle(A))
+
+
+if __name__ == '__main__':
+    main()

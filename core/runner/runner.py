@@ -560,7 +560,18 @@ def due(lane, job, js, heads, now, since=None):
     name = job['name']
     if os.path.exists(root('state', 'queue', name)):
         return ('queue', None, [])
-    ch = watch_check(lane, job, js, heads) if job.get('watch') else []
+    if job.get('wake_dir'):  # 깨우기 표시 폴더(O-picker-받는곳 11/29): 다른 서비스(picker 받는 곳)가 파일을 두면 줄 세움 — 작업이 집으면서 지움
+        try:  # 마지막 시작보다 새 표시만(작업이 깨져 표시가 남아도 1분마다 되풀이하지 않게 — 남은 것은 그 작업의 cron 예비가 줍는다)
+            wd = root(job['wake_dir'])
+            ls = js.get('last_start', '')
+            for f in os.listdir(wd):
+                if not f.startswith('.'):
+                    mt = dt.datetime.fromtimestamp(os.path.getmtime(os.path.join(wd, f)), KST).isoformat()
+                    if not ls or mt > ls:
+                        return ('queue', None, [])
+        except OSError:
+            pass
+    ch =watch_check(lane, job, js, heads) if job.get('watch') else []
     if ch:
         js['pending'] = {'why': 'watch', 'changed': ch, 'at': now.isoformat()}
     for a in job.get('after', []):

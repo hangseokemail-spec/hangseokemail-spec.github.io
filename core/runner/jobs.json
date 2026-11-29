@@ -258,12 +258,34 @@
   {
    "name": "chart-api-sayo-request",
    "workflow": "chart-api.yml",
-   "enabled": false,
-   "repo": "hangseokemail-spec.github.io",
    "lane": "main",
-   "cmd": [],
-   "note": "화면 단추(바로 다시 판정·긴급)는 깃허브 workflow_dispatch로 켜서 서버가 받을 길이 없음 — 화면이 요청 파일을 쓰게 바꾸는 일은 Picker 주문감",
-   "need_1201": "아니오"
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 4,
+   "wake_dir": "state/picker/wake",
+   "env_opt": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 core/runner/picker_api.py work --dir \"$RUNNER_ROOT/state/picker\" --hub \"$GITHUB_WORKSPACE\" --max 6"
+   ],
+   "timeout_min": 120,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "note": "O-picker-받는곳(11/29 선생님 승인 '2번 진행해' — 검증실 질문 2번 안 A): 화면 단추(다시·꼼꼼히·긴급·바로)를 깃허브 없이 서버 받는 곳(core/runner/picker_api.py serve, systemd seoks-picker-api 127.0.0.1:8790, https://picker-api.3-34-169-45.sslip.io)이 받아 큐(/srv/seoks/state/picker/req)에 넣고 wake/에 표시 → 이 작업이 1분 안에 줄 서서 차례로 '그 종목 계산(묵었으면) → sayo_api.py one → api_commit.py'. 상태는 요청 파일(queued·running·done·error)로 받는 곳 GET /status가 돌려줌. 키가 없으면 요청마다 error(no-api-key)로 남기고 작업은 성공. 아침 창 04:20~08:45엔 시작 안 함(요청은 줄에 남음). 시각표(cron)는 두지 않음 — 무거운 작업 10분 칸을 안 차지하게(memgrid 0). 작업이 깨져 남은 요청은 다음 새 요청 때 함께 처리, 3시간 넘은 running은 error로 정리",
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)·서버 받는 곳 큐",
+   "mem_mb": 300,
+   "mem_src": "추정 — 분석 자료가 묵었을 때 그 종목 계산(chart-daily 잰 RSS 294MB와 같은 패키지), 판정만이면 60MB 안팎. heavy 아님(게임 시간에도 화면 단추는 돎 — 그때 한도 700M 안, chart-daily는 350M에서도 끝남)",
+   "tested": "작업공간 가짜 키·--simulate로 받는 곳→큐→work→status 확인(11/29)"
   },
   {
    "name": "chart-live",
