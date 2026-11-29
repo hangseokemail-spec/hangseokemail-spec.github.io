@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "CRM",
+   "n": "Salesforce",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "값은 싸지만 지금은 기다려요. 12/2 실적 뒤 189·174달러에서 나눠 사요",
+   "price": 198.21,
+   "team": "넷",
+   "valid_until": "2026-12-01"
+  },
+  {
    "t": "TJX",
    "n": "TJX Companies",
    "date": "2026-11-29",
@@ -1068,5 +1079,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:31 KST"
+ "updated": "2026-11-29 15:34 KST"
 }

@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:34:05+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "CRM",
+ "usd": 1.1699,
+ "tokens_in": 119408,
+ "tokens_out": 22601,
+ "tokens": {
+  "in": 24099,
+  "out": 22601,
+  "cache_write": 17883,
+  "cache_read": 77426
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "CRM 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3507,
+   "cache_write": 17883,
+   "cache_read": 10415,
+   "usd": 0.1621
+  },
+  {
+   "label": "CRM 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3017,
+   "cache_write": 0,
+   "cache_read": 28298,
+   "usd": 0.0665
+  },
+  {
+   "label": "CRM 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3886,
+   "cache_write": 0,
+   "cache_read": 28298,
+   "usd": 0.0838
+  },
+  {
+   "label": "CRM 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23751,
+   "out": 12191,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.8575
+  }
+ ]
+}
