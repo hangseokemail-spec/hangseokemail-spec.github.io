@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "NEE",
+   "n": "NextEra Energy",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 괜찮지만 지금 값·자리는 애매해요. 82달러 근처 눌림에서 나눠 사요",
+   "price": 84.95,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "TMUS",
    "n": "T-Mobile US",
    "date": "2026-11-29",
@@ -914,5 +925,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:49 KST"
+ "updated": "2026-11-29 14:52 KST"
 }

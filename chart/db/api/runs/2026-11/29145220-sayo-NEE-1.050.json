@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:52:20+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "NEE",
+ "usd": 1.0495,
+ "tokens_in": 118016,
+ "tokens_out": 19554,
+ "tokens": {
+  "in": 23445,
+  "out": 19554,
+  "cache_write": 17637,
+  "cache_read": 76934
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "NEE 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2896,
+   "cache_write": 17637,
+   "cache_read": 10415,
+   "usd": 0.1487
+  },
+  {
+   "label": "NEE 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2794,
+   "cache_write": 0,
+   "cache_read": 28052,
+   "usd": 0.062
+  },
+  {
+   "label": "NEE 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3395,
+   "cache_write": 0,
+   "cache_read": 28052,
+   "usd": 0.074
+  },
+  {
+   "label": "NEE 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23097,
+   "out": 10469,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7648
+  }
+ ]
+}
