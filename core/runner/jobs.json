@@ -1578,6 +1578,73 @@
    "need_1201": "아니오"
   },
   {
+   "name": "etf-us-changes",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "etf-tracker",
+     "branch": "main",
+     "link": "et"
+    }
+   ],
+   "cron": [
+    "10 20 * * 1-5",
+    "30 3 * * 2-6"
+   ],
+   "cmd": [
+    "case \"$RUNNER_SLOT\" in 03:*) M=--if-missing ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . $M"
+   ],
+   "timeout_min": 25,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "snap/etf/us_changes",
+     "snap/etf/us_hold"
+    ],
+    "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
+   },
+   "need_1201": "꼭(12/1 일간지 총평 재료 — 11/30 20:10 판이 12/1 파일, 없으면 일간지는 건너뜀)",
+   "where": "server",
+   "where_why": "네이버·WiseReport·운용사 홈페이지(TIME·ACE·KODEX)·한투 공개 종목 마스터만 — 비밀값 없음",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
+   "note": "O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존)",
+   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험"
+  },
+  {
+   "name": "etf-us-changes-seed",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "etf-tracker",
+     "branch": "main",
+     "link": "et"
+    }
+   ],
+   "cmd": [
+    "python3 et/pipeline/us_changes.py --ledger ."
+   ],
+   "timeout_min": 25,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "snap/etf/us_changes",
+     "snap/etf/us_hold"
+    ],
+    "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
+   },
+   "need_1201": "꼭(첫 비교 기준 — 11/27 보유를 state에 심음)",
+   "where": "server",
+   "where_why": "네이버·WiseReport·운용사 홈페이지(TIME·ACE·KODEX)·한투 공개 종목 마스터만 — 비밀값 없음",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
+   "note": "O-etf-2 첫 씨앗: 11/27(금) 보유를 snap/etf/us_hold/state.json에 심어 11/30 20:10 판이 비교할 수 있게. 한 번만(11/30 파일은 월요일이라 일간지가 안 읽음)",
+   "once": "2026-11-29T12:40",
+   "once_until": "2026-11-30T19:30"
+  },
+  {
    "name": "deploy-site",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

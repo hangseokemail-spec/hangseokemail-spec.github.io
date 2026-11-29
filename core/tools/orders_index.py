@@ -12,7 +12,7 @@ for f in sorted(os.listdir(D)):
     app = f[:-3]
     txt = open(os.path.join(D, f), encoding='utf-8').read()
     h = hashlib.sha256(txt.encode()).hexdigest()[:12]
-    new = [m.group(1) for m in re.finditer(r'^## (O-[\w-]+).*\[상태: 새로\]', txt, re.M)]
+    new = [m.group(1) for m in re.finditer(r'^## (O-[\w-]+).*\[상태: 새로(?:\]| —| -)', txt, re.M)]
     e = idx.get(app, {})
     if e.get('hash') != h:
         e['hash'] = h; e['updated'] = now
