@@ -269,6 +269,10 @@ a.brand{color:inherit;text-decoration:none}
 .tph{font-size:11.5px;color:var(--ink2)}
 .tbar{height:4px;background:rgba(0,0,0,.08);border-radius:2px;margin-top:6px;overflow:hidden}.tbar i{display:block;height:100%;background:#495057}
 .tsig{font-size:10.5px;color:#5f3dc4;margin-top:4px;line-height:1.3}
+.tkis{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.kis-chip{display:inline-block;font-size:10px;font-weight:750;line-height:1.3;border-radius:999px;padding:1px 6px;border:1px solid;white-space:nowrap}
+.kis-chip.kh{color:#c92a2a;border-color:#ffa8a8;background:#fff5f5}.kis-chip.kv{color:#e8590c;border-color:#ffc078;background:#fff4e6}
+.kis-chip.kp{color:#a61e4d;border-color:#faa2c1;background:#fff0f6}.kis-chip.kl{color:#1864ab;border-color:#a5d8ff;background:#e7f5ff}
 .bgrp{margin-bottom:14px}.bgh{font-weight:800;margin-bottom:6px}.bgh em{font-style:normal;color:var(--mute);font-weight:600}
 .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .pf{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}

@@ -83,6 +83,7 @@ def main(out_dir, full=False, only=None):
     if not only:   # 토스증권 교차 확인·실패 종목 보충(두 번째 원천 — 첫 달, core/toss/README.md 3절). 없으면 아무것도 안 함
         import toss_check
         toss_check.daily(out_dir, tickers, [r[0] for r in fails])
+        toss_check.kis_watch(tickers)   # 한국투자증권 신고가·거래량 급증 → data/kis_watch.json(관찰 표시만)
     return fails
 
 

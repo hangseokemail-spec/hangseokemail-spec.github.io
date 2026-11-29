@@ -2,6 +2,7 @@
 토스에 직접 가지 않고 서버 수집기가 받아 둔 파일만 읽는다(core/toss/read.py). 파일이 없거나 묵었으면 아무것도 안 한다.
 
 - daily(시세 폴더, 종목들, 야후 실패 종목): 같은 거래일 종가가 0.5% 넘게 다르면 기록, 야후가 실패한 종목은 토스 일봉으로 빈 날만 채움
+- kis_watch(종목들): 한국투자증권 신고가·신저가·거래량 급증·매수 체결강도 중 Picker 종목 이름만 data/kis_watch.json(관찰 표시, 판정엔 안 씀)
 - live(야후 결과 dict, 종목들): 야후가 값을 못 준 종목만 토스 장중 값으로 채움
 기록: chart/db/log/toss_check.jsonl(매일 갱신 한 실행 한 줄, 최근 90줄 — 장중은 출력만) — 계산 결과(차이 %)와 채운 종목 이름만, 토스 원자료 값은 남기지 않는다.
 판정 로직은 그대로다. 이 파일의 어떤 실패도 발행을 막지 않는다(모든 곳에서 예외를 삼킴).
@@ -89,6 +90,42 @@ def daily(px_dir, tickers, failed=()):
         return e
     except Exception as ex:
         print("토스 교차 확인 건너뜀:", str(ex)[:80]); return None
+
+
+def kis_watch(tickers):
+    """한국투자증권 신고가·거래량 급증·매수 체결강도 → data/kis_watch.json(관찰 표시만 — 판정에 안 씀, PLAN.md 8-4 1단계).
+    Picker 종목(tickers) 안에 든 것만 이름 목록으로 남기고 가격 등 원자료 값은 쓰지 않는다. 자료가 없으면 파일을 지워 화면이 옛 표시를 안 보이게."""
+    out_p = os.path.join(ROOT, "data", "kis_watch.json")
+    try:
+        R = _reader()
+        br = R.load("us_breadth", max_age_h=20, src="kis") if R else None
+        fl = R.load("us_flow", max_age_h=20, src="kis") if R else None
+        if not br and not fl:
+            if os.path.exists(out_p): os.remove(out_p)
+            print("한투 관찰 표시: 자료 없음 — 건너뜀"); return None
+        uni = set(tickers)
+        norm = lambda r: str(r.get("symb") or (r.get("rsym") or "")[4:]).upper().replace(".", "-").replace("/", "-")
+        def pick(rows):
+            seen = []
+            for r in rows or []:
+                t = norm(r)
+                if t in uni and t not in seen: seen.append(t)
+            return seen
+        nh, nl, surge, power = [], [], [], []
+        for ex, b in ((br or {}).get("data") or {}).get("by_exchange", {}).items():
+            nh += pick((b.get("new_high") or {}).get("rows")); nl += pick((b.get("new_low") or {}).get("rows"))
+        for ex, x in ((fl or {}).get("data") or {}).items():
+            surge += pick(x.get("volume_surge")); power += pick(x.get("buy_power"))
+        summ = ((br or {}).get("data") or {}).get("summary") or {}
+        doc = {"at": _now(), "date": (br or fl or {}).get("date"), "source": "한국투자증권",
+               "note": "한국투자증권 순위(거래소당 100개까지) 중 Picker 종목만. 관찰 표시일 뿐 판정에는 쓰지 않음.",
+               "counts": {ex: {"new_high": v.get("new_high"), "new_low": v.get("new_low"), "capped": v.get("capped") or []} for ex, v in summ.items()},
+               "new_high": sorted(set(nh)), "new_low": sorted(set(nl)), "volume_surge": sorted(set(surge)), "buy_power": sorted(set(power))}
+        json.dump(doc, open(out_p, "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"한투 관찰 표시: 신고가 {len(doc['new_high'])} · 신저가 {len(doc['new_low'])} · 거래량 급증 {len(doc['volume_surge'])} · 매수세 {len(doc['buy_power'])}")
+        return doc
+    except Exception as ex:
+        print("한투 관찰 표시 건너뜀:", str(ex)[:80]); return None
 
 
 def live(res, tickers):

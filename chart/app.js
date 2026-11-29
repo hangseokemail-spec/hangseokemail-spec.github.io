@@ -1029,7 +1029,21 @@
     ['sig', '오늘 새 신호', (x) => (x.sig || []).length > 0],
     ['top', '모델 상위 2%', (x) => (x.pct ?? 0) >= 98],
     ['sepa', '미너비니 후보', (x) => x.sv === '매수 후보' || x.sv === '관심 목록'],
+    ['kis', '오늘 신고가·돈 몰림', (x) => !!kisOf(x.t)],
   ];
+  /* 한국투자증권 관찰 표시(11/29 — 지휘 본부 PLAN 8-4 1단계): 신고가·거래량 급증·매수 체결강도 상위에 든 종목. 판정에는 안 씀 */
+  let KW = null;
+  async function loadKW() { try { KW = await getJSON('data/kis_watch.json'); } catch (e) { KW = null; } }
+  function kisOf(t) {
+    if (!KW) return null;
+    const f = [];
+    if ((KW.new_high || []).includes(t)) f.push(['신고가', 'kh']);
+    if ((KW.volume_surge || []).includes(t)) f.push(['거래량 급증', 'kv']);
+    if ((KW.buy_power || []).includes(t)) f.push(['매수세 강함', 'kp']);
+    if ((KW.new_low || []).includes(t)) f.push(['신저가', 'kl']);
+    return f.length ? f : null;
+  }
+  const kisChips = (t) => (kisOf(t) || []).map(([lab, c]) => `<span class="kis-chip ${c}" title="한국투자증권 ${esc(KW.date || '')} 순위 — 관찰 표시(판정에 쓰지 않음)">${lab}</span>`).join('');
   let BT = 'all', BG = 'rank';
   const OPEN = { mk: false, tiles: false };   // 보드의 접는 칸이 열려 있나(5분마다 다시 그려도 유지)
   document.addEventListener('toggle', (e) => { if (e.target.id === 'mk-more') OPEN.mk = e.target.open; if (e.target.id === 'b-more') OPEN.tiles = e.target.open; }, true);
@@ -1039,6 +1053,7 @@
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!IX) { try { IX = await getJSON('data/index.json'); } catch (e) { showMsg('목록을 불러오지 못했습니다.'); return; } }
     if (!TS) { try { TS = await getJSON('data/turn_stats.json'); } catch (e) { TS = null; } }
+    if (!KW) await loadKW();
     const mk = IX.market || {};
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
     const cnt = (f) => top.filter(f).length;
@@ -1069,6 +1084,7 @@
         <div class="tph"><span>${esc(x.p)}</span>${sepaChip(x.sv, x.st, x.tt, x.rs, 'sm')}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}
+        ${kisOf(x.t) ? `<div class="tkis">${kisChips(x.t)}</div>` : ''}
         <div class="tfoot">${coBtn(x.t, 'sm')}</div>
       </div>`;
     /* 11/29 선생님 요청: 한눈에는 15개 정도만, 나머지는 접어 두고 궁금하면 펴 보기 */
@@ -1087,7 +1103,8 @@
       html = head.join('') + (tail.length ? more(nTail, tail.join('')) : '');
     } else html = `<div class="tiles">${list.slice(0, SHOW).map(tile).join('')}</div>` + (list.length > SHOW ? more(list.length - SHOW, `<div class="tiles">${list.slice(SHOW).map(tile).join('')}</div>`) : '');
     $('#b-grid').innerHTML = list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>';
-    $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · SEPA = 미너비니 결론(빨강 매수 후보 · 주황 관심 목록 · 회색 탈락) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목';
+    $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · SEPA = 미너비니 결론(빨강 매수 후보 · 주황 관심 목록 · 회색 탈락) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목'
+      + (KW ? ` · 신고가·거래량 급증·매수세·신저가 = 한국투자증권 ${KW.date || ''} 순위(거래소당 100개까지) 중 이 종목, 관찰 표시만(판정에 쓰지 않음)` : '');
     renderPerf();
   }
   function mkSay(mk) {
