@@ -2611,6 +2611,35 @@
    },
    "note": "O-hq-한투: 국내 HTS 조회 상위 20·국내 시황 제목 → kr_view",
    "need_1201": "있으면 좋음"
+  },
+  {
+   "name": "mp-probe",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": null,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/mp-probe.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/mp/probe/probe.py"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/mp/probe/result.json"
+    ],
+    "message": "증권사 사이트 접속 시험(서버, 서울)"
+   },
+   "where": "server",
+   "where_why": "서울 IP로 삼성·미래에셋 접속 시험",
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬)",
+   "note": "한 번만 쓰는 시험 — 깨우기 파일로만 돎"
   }
  ],
  "server": {
