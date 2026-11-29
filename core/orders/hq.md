@@ -215,7 +215,7 @@ index e1e811d..b224040 100755
 - 할 일: core/reports/README.md(규칙 원본), 경제 앱 주문서마다 O-<앱>-리포트함 + 신호 편지(다음 정기), 리포트 수집 지침(PC_REPORTS.md·Street MP)에 저장 위치 바꾸기 줄, PLAN.md 3절 공용 자원 한 줄, 회신 + PushNotification.
 - 실행: A 실행기
 
-## O-hq-서브지휘선 서브 지휘선 — 드라이브 지시함 → core/dispatch/ → Actions → 신호 수신기 (11/29 21:41 선생님 "대안1, 만들어")  [상태: 완료(2026-11-29 21:50 — A 실행기, 회신 replies/2026-11-29-2150-hq-서브지휘선.md · 남은 것: 선생님이 Actions 비밀 SIG_TOKEN_hq 넣고 시험)]
+## O-hq-서브지휘선 서브 지휘선 — 드라이브 지시함 → core/dispatch/ → Actions → 신호 수신기 (11/29 21:41 선생님 "대안1, 만들어")  [상태: 완료(2026-11-29 21:50 — A 실행기, 회신 replies/2026-11-29-2150-hq-서브지휘선.md · Actions가 계정 단위로 꺼져 있어 상태 '액션 막힘 — 줍기 예약이 직접 부름'. 남은 것: Actions가 켜지면 비밀 SIG_TOKEN_hq·시험)]
 - 할 일: core/dispatch/README.md(흐름·받는 곳 이름표·겹침 막기·하루 10회·발행 보호 창·상태 줄), .github/workflows/dispatch.yml 「서브 지휘선」 + core/dispatch/dispatch.py(서버 signal-watch와 같은 부르기, 비밀 SIG_TOKEN_hq, 없으면 '비밀 없음'만 장부), 장부 core/dispatch/log.jsonl([skip ci]), core/signal/README.md·core/PLAN.md 한 줄씩.
 - 이미 된 것(지휘 본부): 드라이브 지시함·전달됨·지시서 틀, 예약 「지휘 본부 지시함 줍기」(trig_016sF8ekw7mi4TpkiVFCjmhb).
 - 실행: A 실행기
