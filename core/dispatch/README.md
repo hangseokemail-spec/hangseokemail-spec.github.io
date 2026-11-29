@@ -1,6 +1,6 @@
 # 서브 지휘선 `core/dispatch/` — 드라이브 지시함으로 앱에 지시를 내려보내는 길
 
-상태: 액션 막힘 — 줍기 예약이 수신기를 직접 부름 (2026-11-29 21:52 시험: 깃허브가 'Actions has been disabled for this user' — 계정 단위로 Actions가 꺼져 push·정기·손 실행 모두 안 돈다. 워크플로·dispatch.py는 그대로 두고, Actions가 다시 켜지고 비밀 `SIG_TOKEN_hq`를 넣어 시험이 성공하면 '정상'으로 바꾼다.)
+상태: 액션 막힘 — 줍기 예약이 수신기를 직접 부름 (2026-11-29 21:52 시험: 깃허브가 'Actions has been disabled for this user' — 계정 단위로 Actions가 꺼져 push·정기·손 실행 모두 안 돈다. 워크플로·dispatch.py는 그대로 두고, 비밀 `SIG_TOKEN_hq`는 11/30 선생님이 Actions 비밀에 넣음 — 같은 날 손 실행 시험도 'Actions has been disabled for this user'로 거절. 깃허브 계정 묶임이 풀리고 시험이 성공하면 '정상'으로 바꾼다.)
 
 주문 O-hq-서브지휘선(2026-11-29 21:41 선생님 "대안1, 만들어"). 설계: 프로젝트 문서 `claude/서브연락선-깃허브액션-설계-1판-2026-11-29.md`.
 
