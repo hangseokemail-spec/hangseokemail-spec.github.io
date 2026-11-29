@@ -56,10 +56,10 @@ def run_us_close(k, o):
     for ex in EX:
         b = {}
         for g, name in (('1', 'new_high'), ('0', 'new_low')):
-            # 11/29(일) 첫 시험은 OPSQ2001 — 장 없는 날 탓인지 값 탓인지 12/1 아침에 가림. 안 되면 돌파 구분을 바꿔 한 번 더
+            # 11/29 시험: 공식 예제에 없는 NDAY(N일자)가 필수였음(OPSQ2001 INPUT FIELD NOT FOUND [NDAY]) — 0=당일. 안 되면 돌파 구분을 바꿔 한 번 더
             r = None
             for g2 in ('1', '0'):
-                r = safe(lambda: pages(k, 'HHDFS76300000', {'EXCD': ex, 'MINX': '9', 'VOL_RANG': '0', 'GUBN': g, 'GUBN2': g2, 'KEYB': '', 'AUTH': ''}, 5), f, f'{ex} {name} g2={g2}')
+                r = safe(lambda: pages(k, 'HHDFS76300000', {'EXCD': ex, 'NDAY': '0', 'MINX': '9', 'VOL_RANG': '0', 'GUBN': g, 'GUBN2': g2, 'KEYB': '', 'AUTH': ''}, 5), f, f'{ex} {name} g2={g2}')
                 if r:
                     break
             if r:
