@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "APH",
+   "n": "Amphenol",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "회사는 좋지만 지금은 살 자리가 아니에요. 71달러를 지키면 15%만 사요",
+   "price": 75.14,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "BABA",
    "n": "Alibaba Group Holding Limited",
    "date": "2026-11-29",
@@ -771,5 +782,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:04 KST"
+ "updated": "2026-11-29 14:10 KST"
 }
