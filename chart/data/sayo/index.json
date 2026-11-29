@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "MUFG",
+   "n": "Mitsubishi UFJ Financial Group Inc.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "값도 싸고 실적도 좋지만 지금 자리는 아니에요. 18.68·17.77달러에서 나눠 사요",
+   "price": 20.02,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "CRWD",
    "n": "CrowdStrike",
    "date": "2026-11-29",
@@ -285,17 +296,6 @@
    "price": 107.13,
    "team": "넷",
    "valid_until": "2026-12-11"
-  },
-  {
-   "t": "MUFG",
-   "n": "Mitsubishi UFJ Financial Group Inc.",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "값은 싸지만 반등에 힘이 약해요. 18.68·17.77달러까지 내려오면 나눠 사요",
-   "price": 20.02,
-   "team": "하나",
-   "valid_until": "2026-12-28"
   },
   {
    "t": "MU",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:53 KST"
+ "updated": "2026-11-29 13:56 KST"
 }
