@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-29T08:13:24+09:00",
+ "checked_at": "2026-11-29T15:40:03+09:00",
  "secrets_present": {
   "ANTHROPIC_API_KEY": true,
   "CLOUDFLARE_ACCOUNT_ID": true,
@@ -7,7 +7,7 @@
   "DART_API_KEY": true,
   "FINVIZ_API_KEY": true,
   "FINVIZ_AUTH": true,
-  "FINVIZ_KEY": false,
+  "FINVIZ_KEY": "대체(FINVIZ_API_KEY)",
   "FRED_KEY": true,
   "GEMINI_API_KEY": true,
   "GEMINI_RESEARCH_KEY": false,
@@ -26,12 +26,12 @@
   "SIG_TOKEN_PICKER": false,
   "SIG_TOKEN_SEOKS": false,
   "SIG_TOKEN_TOP100": false,
+  "SIG_TOKEN_hq": true,
   "TG_API_HASH": true,
   "TG_API_ID": true,
   "YOUTUBE_API_KEY": true
  },
  "secrets_missing": [
-  "FINVIZ_KEY",
   "GEMINI_RESEARCH_KEY",
   "SIG_TOKEN_BIOS",
   "SIG_TOKEN_BLOCKPANG",
@@ -45,6 +45,9 @@
   "SIG_TOKEN_SEOKS",
   "SIG_TOKEN_TOP100"
  ],
+ "secrets_note": {
+  "GEMINI_RESEARCH_KEY": "선택 — 없으면 코드가 GEMINI_API_KEY(무료 등급)로 넘어감. 유료 프로젝트 키라 대체하지 않음"
+ },
  "jobs": {
   "nd-close": {},
   "nd-gemini-tasks": {},
@@ -67,12 +70,12 @@
   },
   "freeze": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:48:27.591825+09:00",
-   "last_end": "2026-11-29T07:48:27.591825+09:00",
+   "last_ok": "2026-11-29T12:20:52.673770+09:00",
+   "last_end": "2026-11-29T12:20:52.673770+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 47,
-    "cg_mb": 972
+    "rss_mb": 20,
+    "cg_mb": 181
    },
    "mem_peak": {
     "rss_mb": 47,
@@ -81,6 +84,21 @@
   },
   "backup-repos": {},
   "backup-drive": {},
+  "etf-us-changes": {},
+  "etf-us-changes-seed": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T12:45:12.152110+09:00",
+   "last_end": "2026-11-29T12:45:12.152110+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 46,
+    "cg_mb": 81
+   },
+   "mem_peak": {
+    "rss_mb": 46,
+    "cg_mb": 81
+   }
+  },
   "nd-collect": {
    "last_status": "ok",
    "last_ok": "2026-11-29T07:59:44.948010+09:00",
@@ -155,46 +173,59 @@
     "cg_mb": 11
    }
   },
-  "core-fresh": {},
-  "core-orders": {
+  "core-fresh": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:58:22.466459+09:00",
-   "last_end": "2026-11-29T07:58:22.466459+09:00",
+   "last_ok": "2026-11-29T08:40:29.568472+09:00",
+   "last_end": "2026-11-29T08:40:29.568472+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 21,
-    "cg_mb": 17
+    "rss_mb": 24,
+    "cg_mb": 25
    },
    "mem_peak": {
-    "rss_mb": 21,
-    "cg_mb": 17
+    "rss_mb": 24,
+    "cg_mb": 25
+   }
+  },
+  "core-orders": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T15:40:03.018067+09:00",
+   "last_end": "2026-11-29T15:40:03.018067+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 23
+   },
+   "mem_peak": {
+    "rss_mb": 25,
+    "cg_mb": 440
    }
   },
   "deploy-site": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T08:13:00.371683+09:00",
-   "last_end": "2026-11-29T08:13:00.371683+09:00",
+   "last_ok": "2026-11-29T12:57:55.367257+09:00",
+   "last_end": "2026-11-29T12:57:55.367257+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 236,
-    "cg_mb": 481
+    "cg_mb": 571
    },
    "mem_peak": {
     "rss_mb": 520,
-    "cg_mb": 701
+    "cg_mb": 1057
    }
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:07:14.148382+09:00",
-   "last_end": "2026-11-29T07:07:14.148382+09:00",
+   "last_ok": "2026-11-29T08:13:27.150828+09:00",
+   "last_end": "2026-11-29T08:13:27.150828+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 20,
-    "cg_mb": 600
+    "rss_mb": 21,
+    "cg_mb": 12
    },
    "mem_peak": {
-    "rss_mb": 20,
+    "rss_mb": 21,
     "cg_mb": 600
    }
   },
@@ -212,19 +243,46 @@
     "cg_mb": 366
    }
   },
-  "probe-mem": {},
-  "signal-watch": {
+  "probe-mem": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T08:10:14.918230+09:00",
-   "last_end": "2026-11-29T08:10:14.918230+09:00",
+   "last_ok": "2026-11-29T11:03:47.185478+09:00",
+   "last_end": "2026-11-29T11:03:47.185478+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 20,
-    "cg_mb": 11
+    "rss_mb": 117,
+    "cg_mb": 141
    },
    "mem_peak": {
-    "rss_mb": 20,
-    "cg_mb": 11
+    "rss_mb": 117,
+    "cg_mb": 141
+   }
+  },
+  "signal-watch": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T14:18:38.688613+09:00",
+   "last_end": "2026-11-29T14:18:38.688613+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 12
+   },
+   "mem_peak": {
+    "rss_mb": 25,
+    "cg_mb": 438
+   }
+  },
+  "mailbox-bridge": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T14:18:27.376215+09:00",
+   "last_end": "2026-11-29T14:18:27.376215+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 12
+   },
+   "mem_peak": {
+    "rss_mb": 22,
+    "cg_mb": 371
    }
   },
   "nd-research-gpt": {
@@ -251,44 +309,57 @@
   "bridge-model": {},
   "chart-daily": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:57:18.650433+09:00",
-   "last_end": "2026-11-29T07:57:18.650433+09:00",
+   "last_ok": "2026-11-29T10:47:40.863644+09:00",
+   "last_end": "2026-11-29T10:47:40.863644+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 269,
-    "cg_mb": 1047
+    "rss_mb": 270,
+    "cg_mb": 641
    },
    "mem_peak": {
-    "rss_mb": 269,
+    "rss_mb": 270,
     "cg_mb": 1047
    }
   },
   "chart-sayo-flags": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:58:14.995951+09:00",
-   "last_end": "2026-11-29T07:58:14.995951+09:00",
+   "last_ok": "2026-11-29T10:51:38.029916+09:00",
+   "last_end": "2026-11-29T10:51:38.029916+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 28,
-    "cg_mb": 34
+    "rss_mb": 34,
+    "cg_mb": 440
    },
    "mem_peak": {
-    "rss_mb": 28,
-    "cg_mb": 34
+    "rss_mb": 34,
+    "cg_mb": 440
    }
   },
-  "chart-api-sayo-auto": {},
+  "chart-api-sayo-auto": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T10:51:20.854673+09:00",
+   "last_end": "2026-11-29T10:51:20.854673+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 32,
+    "cg_mb": 471
+   },
+   "mem_peak": {
+    "rss_mb": 32,
+    "cg_mb": 471
+   }
+  },
   "chart-api-weekly": {},
   "chart-api-sayo-request": {},
   "stock-add-ticker": {},
   "stock-data": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:47:42.916545+09:00",
-   "last_end": "2026-11-29T07:47:42.916545+09:00",
+   "last_ok": "2026-11-29T08:20:24.569716+09:00",
+   "last_end": "2026-11-29T08:20:24.569716+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 69,
-    "cg_mb": 973
+    "cg_mb": 267
    },
    "mem_peak": {
     "rss_mb": 77,
@@ -305,19 +376,49 @@
   "etf-probe-sites": {},
   "etf-publish": {},
   "etf-rekey": {},
+  "chart-api-sayo-weekend": {},
+  "chart-api-sayo-seed": {},
+  "chart-api-sayo-redo": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T15:39:48.028015+09:00",
+   "last_end": "2026-11-29T15:39:48.028015+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 34,
+    "cg_mb": 57
+   },
+   "mem_peak": {
+    "rss_mb": 34,
+    "cg_mb": 61
+   }
+  },
   "keys-work-auto": {},
   "keys-work-signal": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:45:48.358585+09:00",
-   "last_end": "2026-11-29T07:45:48.358585+09:00",
+   "last_ok": "2026-11-29T11:16:33.728404+09:00",
+   "last_end": "2026-11-29T11:16:33.728404+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 22,
-    "cg_mb": 320
+    "rss_mb": 81,
+    "cg_mb": 109
    },
    "mem_peak": {
-    "rss_mb": 22,
+    "rss_mb": 81,
     "cg_mb": 320
+   }
+  },
+  "seoks-macro-db": {
+   "last_status": "ok",
+   "last_ok": "2026-11-29T11:39:17.606722+09:00",
+   "last_end": "2026-11-29T11:39:17.606722+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 23,
+    "cg_mb": 12
+   },
+   "mem_peak": {
+    "rss_mb": 23,
+    "cg_mb": 12
    }
   }
  }
