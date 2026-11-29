@@ -87,6 +87,8 @@ say "3/10 사용자 seoks와 폴더 $ROOT"
 id seoks >/dev/null 2>&1 || useradd --system --home-dir $ROOT/home --shell /usr/sbin/nologin seoks
 mkdir -p $ROOT/{hub,repos,state,cache,logs,tmp,home,bin}
 chown -R seoks:seoks $ROOT
+# 서버 우편함은 그룹 seoks-mail(ubuntu·seoks)이어야 한다 — 위 chown이 덮으니 되돌림(11/29 20:15 칠교가 못 들어간 일)
+if [ -d $ROOT/mailbox ] && getent group seoks-mail >/dev/null; then chgrp -R seoks-mail $ROOT/mailbox; find $ROOT/mailbox -type d -exec chmod 2770 {} +; find $ROOT/mailbox -type f -exec chmod g+rw {} +; command -v setfacl >/dev/null && setfacl -R -m g:seoks-mail:rwX $ROOT/mailbox && setfacl -R -d -m g:seoks-mail:rwX -m u::rwX -m o::--- $ROOT/mailbox; fi
 [ -d $ETC ] || install -d -m 750 -o root -g seoks $ETC
 
 say "4/10 비밀값 파일 $SEC (값은 화면에 안 보임 — 주인 root, 그룹 seoks, 640)"

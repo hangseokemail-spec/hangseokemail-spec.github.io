@@ -97,6 +97,61 @@ def mkdir2770(p):
             pass
 
 
+# ───────── 권한 지키기 (11/29 20:15 — bootstrap.sh 재실행이 chown -R seoks:seoks로 우편함 그룹을 덮어 ubuntu가 못 들어간 일) ─────────
+MAIL_GROUP = 'seoks-mail'
+
+
+def _mail_gid():
+    try:
+        import grp
+        return grp.getgrnam(MAIL_GROUP).gr_gid
+    except (KeyError, ImportError):
+        return None
+
+
+def perm_bad():
+    """우편함 안에 그룹이 seoks-mail이 아니거나 그룹 쓰기가 빠진 곳이 있으면 첫 경로를 돌려준다."""
+    gid = _mail_gid()
+    if gid is None or not os.path.isdir(A.root):
+        return None
+    for d, dirs, files in os.walk(A.root):
+        for n in [d] + [os.path.join(d, f) for f in files]:
+            try:
+                st = os.lstat(n)
+            except OSError:
+                continue
+            want = 0o070 if n == d else 0o060
+            if st.st_gid != gid or (st.st_mode & want) != want:
+                return n
+    return None
+
+
+def fix_perm(log):
+    """그룹을 seoks-mail로, 폴더 2770·파일 g+rw로 되돌린다(주인 seoks라 root 없이 됨). 기본 ACL은 setfacl이 있으면."""
+    gid = _mail_gid()
+    if gid is None:
+        return
+    n_fix, n_fail = 0, 0
+    for d, dirs, files in os.walk(A.root):
+        for n in [d] + [os.path.join(d, f) for f in files]:
+            try:
+                st = os.lstat(n)
+                isdir = n == d
+                want = 0o070 if isdir else 0o060
+                if st.st_gid == gid and (st.st_mode & want) == want:
+                    continue
+                if st.st_gid != gid:
+                    os.chown(n, -1, gid)
+                os.chmod(n, 0o2770 if isdir else (st.st_mode & 0o7777) | 0o060)
+                n_fix += 1
+            except OSError:
+                n_fail += 1
+    if n_fix or n_fail:
+        if shutil.which('setfacl'):
+            os.system(f"setfacl -R -m g:{MAIL_GROUP}:rwX '{A.root}' 2>/dev/null; setfacl -R -d -m g:{MAIL_GROUP}:rwX -m u::rwX -m o::--- '{A.root}' 2>/dev/null")
+        log.append(f'권한 되돌림 {n_fix}곳' + (f' (실패 {n_fail} — 주인이 seoks가 아님, root로 core/runner/mailbox/install.sh 다시)' if n_fail else ''))
+
+
 # ───────── 경로 ─────────
 def routes():
     return jload(os.path.join(A.hub, 'core', 'signal', 'routes.json'), {}) or {}
@@ -437,7 +492,7 @@ def cmd_idle():
     if not os.path.isdir(os.path.join(A.root, 'in')):
         sys.exit(0)  # 아직 설치 전
     known, seen_all, ins, hubs, leds, copies = work_list(now)
-    busy = ins or hubs or leds or copies or (seen_all is None and A.ledger) or need_dirs(known + sorted(copy_apps()))
+    busy = perm_bad() or ins or hubs or leds or copies or (seen_all is None and A.ledger) or need_dirs(known + sorted(copy_apps()))
     sys.exit(1 if busy else 0)
 
 
@@ -455,6 +510,7 @@ def cmd_run():
     known, seen_all, ins, hubs, leds, copies = work_list(now)
     log = []
     if not A.dry:
+        fix_perm(log)
         for m in ensure_dirs(known + sorted(copy_apps())):
             log.append(f'만듦 {m}')
     for app, p in ins:

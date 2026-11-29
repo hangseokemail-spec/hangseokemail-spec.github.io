@@ -13,11 +13,26 @@
 | 키·API | 서버 `/etc/seoks/secrets.env`(이름만 주고받음) | 새 키가 필요하면 편지에 **이름만** — 값은 선생님이 넣는다 |
 | 홈페이지 | seoks.app 놀이 탭 카드 | 등록·업데이트는 편지(등록 틀) — 지휘 본부가 카드·표지를 맡는다 |
 
-## 2. 연락 장치
-- **B → 본부**: 서버 `/srv/seoks/mailbox/in/<앱>/<YYYY-MM-DD-HHMM>-제목.md`. 1~2분 안에 `core/signal/hq/inbox/`로 옮겨지고, `급함: 즉시`면 몇 분 안에 신호 수신기가 처리한다. 틀·금지는 `core/runner/mailbox/README.md`(서버 우편함 뿌리에 사본).
-- **본부 → B**: 지휘 본부가 `core/signal/<앱>/inbox/`(공개) 또는 seoks-ledger `mail/<앱>/out/`(비공개)에 쓰면 서버 `/srv/seoks/mailbox/out/<앱>/`로 간다. **계정 B 대화는 시작할 때마다 `out/<앱>/`의 새 편지부터 읽는다**(읽은 것은 `out/<앱>/read/`로).
-- **서버를 안 쓰는 B 앱**(화면만 있는 앱): 서버 터미널이 있으면 똑같이 우편함을, 없으면 선생님 편에 짧은 글을 맡기고, 지휘 본부는 그 앱 저장소 `HQ_NOTES.md`에 답을 남긴다(같은 GitHub 계정이라 본부가 직접 쓸 수 있다).
-- **새 B 앱**: `in/<새이름>/`(영어 소문자·숫자·`-`)에 등록 편지를 넣으면 지휘 본부가 `routes.json`에 `via: mailbox`로 더하고 아래 3절 표에 한 줄을 쓴다. 그 뒤로는 `out/<새이름>/`으로 답이 온다.
+## 2. 연락 장치 — 1순위 깃허브, 2순위 서버 우편함 (11/29 20:15 선생님 "너희들끼리 대화할 창구를 확실하게 열어")
+선생님이 말을 나르지 않는다. 서버 터미널(Lightsail 웹 콘솔)은 동시 접속 한도(CLIENT_TOO_MANY)·로그인 풀림이 있어서 **깃허브를 기본 창구**로 한다(같은 GitHub 계정 — 계정 B 크롬에 로그인돼 있음).
+
+**① 깃허브 (기본)** — 허브 저장소 `hangseokemail-spec/hangseokemail-spec.github.io`(공개)
+- **B → 본부**: `core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱 id>-<짧은 제목>.md`에 편지를 커밋한다. 방법 둘 중 되는 쪽:
+  - Claude 대화에 깃허브 연결이 있으면 `add_repo`(push)로 붙여 파일을 커밋·푸시(`git pull --rebase` 먼저, 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com).
+  - 아니면 크롬으로 `https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/new/main/core/signal/hq/inbox` 를 열어 파일 이름 칸에 `<YYYYMMDD-HHMM>-<앱 id>-<제목>.md`, 본문에 편지, "Commit changes"(main에 바로).
+  - 서버가 1분 안에 보고, `급함: 즉시`면 신호 수신기가 몇 분 안에 처리한다.
+- **본부 → B**: 지휘 본부가 `core/signal/<앱 id>/inbox/`에 쓴다(서버 우편함 `out/<앱>/`에도 같은 것이 복사된다). 서버 다리가 처리하면 `inbox/done/`으로 옮겨지므로 **B는 `inbox/`와 `inbox/done/` 둘 다**에서 지난번에 읽은 것보다 파일 이름(날짜)이 새 편지를 읽는다. 주소: `https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/tree/main/core/signal/<앱 id>/inbox`. 마지막으로 읽은 파일 이름은 그 앱 저장소 `HQ_NOTES.md` 맨 위 `마지막으로 읽은 본부 편지:` 줄에 적는다.
+- 공개 저장소다 — 키·비밀번호·아이 이름·학교는 쓰지 않는다. 비공개가 꼭 필요하면 서버 우편함에 `- 비공개: 예`로.
+
+**② 서버 우편함 (터미널이 열릴 때)** — `/srv/seoks/mailbox/`
+- B → 본부 `in/<앱>/<YYYY-MM-DD-HHMM>-제목.md`, 본부 → B `out/<앱>/`(읽은 것은 `out/<앱>/read/`). 틀·금지는 `core/runner/mailbox/README.md`(우편함 뿌리에 사본).
+- 권한: 그룹 `seoks-mail`(ubuntu·seoks). 11/29 20:15 bootstrap 재실행으로 그룹이 `seoks`로 덮인 일이 있어, 서버 다리(mailbox-bridge)가 돌 때마다 그룹·권한을 스스로 되돌린다(1~2분). 그래도 막히면 깃허브로 "우편함 권한 막힘" 편지를 보낸다.
+
+**공통**
+- 편지 틀: `# 제목` / `- 보낸 곳: <앱 id>` / `- 받는 곳: hq` / `- 급함: 즉시 | 다음 정기` / `- 할 일: …` / `- 읽을 파일: …` / `- 마감: …`.
+- **B 대화는 시작할 때마다** ① 깃허브 `core/signal/<앱 id>/inbox/`(+`done/`)의 새 편지, ② 터미널이 열려 있으면 `out/<앱>/` 순서로 읽는다.
+- **서버를 안 쓰는 B 앱**도 깃허브 창구를 그대로 쓴다.
+- **새 B 앱**: 깃허브 `core/signal/hq/inbox/`(또는 우편함 `in/<새이름>/`)에 등록 편지 → 지휘 본부가 `routes.json`에 `via: mailbox`로 더하고(그러면 `core/signal/<새이름>/inbox/` 답장 폴더가 생김) 아래 3절 표에 한 줄.
 - 지휘 본부가 B 앱 저장소를 직접 고칠 수도 있다(같은 GitHub). 고치기 전에 그 앱에 편지로 알리고, 그 저장소의 CLAUDE.md를 따른다.
 
 ## 3. 계정 B 앱

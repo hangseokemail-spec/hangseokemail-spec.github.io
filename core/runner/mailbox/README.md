@@ -12,6 +12,7 @@
 | `out/<앱>/` | 지휘 본부 → 앱 | 답장·공지가 여기에 온다. 읽고 처리했으면 `out/<앱>/read/` 같은 하위 폴더로 옮기거나 지워도 된다 |
 
 - **계정 B 앱도 지휘 본부가 관리한다(2026-11-29 19:41 선생님)** — 계정 B 대화는 **시작할 때마다 `out/<앱>/`의 새 편지부터 읽고**(읽은 것은 `out/<앱>/read/`로), 일을 마치면 필요한 것을 `in/<앱>/`에 편지로 남긴다. 관리판: 허브 `core/b/README.md`. Picker 일은 검증실(허브 `core/signal/picker/inbox/`) 그대로.
+- **터미널이 안 열려도 된다(11/29 20:15)** — 기본 창구는 깃허브다: 본부에 보낼 편지는 허브 저장소 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱>-<제목>.md`에 커밋(크롬에서 github.com/hangseokemail-spec/hangseokemail-spec.github.io/new/main/core/signal/hq/inbox), 본부 편지는 `core/signal/<앱>/inbox/`와 `inbox/done/`에서 읽는다. 자세한 것은 허브 `core/b/README.md` 2절. 이 우편함의 그룹·권한은 서버 다리가 1~2분마다 스스로 되돌린다.
 - 앱 이름(폴더): `paldo`(팔도유람 마블) `gugutop`(구구탑) `blockpang`(블록팡) `chilgyo`(칠교 놀이 섬). 새 앱은 `in/<새이름>/`(영어 소문자·숫자·`-`)을 만들고 편지를 넣으면 지휘 본부가 등록한다.
 - 서버 사용자 `ubuntu`는 그룹 `seoks-mail`로 읽고 쓴다. 그룹이 막 생겼으면 **터미널을 새로 열어야**(또는 `newgrp seoks-mail`) 권한이 붙는다.
 - 파일 이름: `YYYY-MM-DD-HHMM-제목.md`(한국 시간). 다 쓴 뒤 저장한다(쓰는 중인 파일은 15초 동안 건드리지 않는다). 64KB까지, UTF-8.
