@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:55:09+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "NVO",
+ "usd": 1.0239,
+ "tokens_in": 116120,
+ "tokens_out": 19000,
+ "tokens": {
+  "in": 23070,
+  "out": 19000,
+  "cache_write": 17130,
+  "cache_read": 75920
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "NVO 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2834,
+   "cache_write": 17130,
+   "cache_read": 10415,
+   "usd": 0.1449
+  },
+  {
+   "label": "NVO 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2986,
+   "cache_write": 0,
+   "cache_read": 27545,
+   "usd": 0.0657
+  },
+  {
+   "label": "NVO 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2977,
+   "cache_write": 0,
+   "cache_read": 27545,
+   "usd": 0.0655
+  },
+  {
+   "label": "NVO 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 22722,
+   "out": 10203,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7478
+  }
+ ]
+}

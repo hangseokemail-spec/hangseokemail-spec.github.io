@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "NVO",
+   "n": "Novo Nordisk A/S",
+   "date": "2026-11-29",
+   "verdict": "마요",
+   "confidence": 62,
+   "headline": "지금은 사지 마요. 내려가는 200일선 아래의 반등이라, 43.36달러를 종가로 넘으면 다시 봐요",
+   "price": 41.07,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "NEE",
    "n": "NextEra Energy",
    "date": "2026-11-29",
@@ -925,5 +936,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:52 KST"
+ "updated": "2026-11-29 14:55 KST"
 }
