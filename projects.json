@@ -38,9 +38,8 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "금요일 저녁의 생명과학·IT 매거진, 서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
+      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
       "order": [
-        "bios",
         "nova",
         "dangol",
         "aimanual"
@@ -238,38 +237,6 @@
         "mastSize": 14
       },
       "read": "https://hangseokemail-spec.github.io/news/seokonomy/data/{date}.json 의 cover(headline·dek)와 reading(standfirst·glance·sections) — 이번 주 시장 움직임이 무엇을 말했는지의 결론",
-      "summaryTone": "한다체"
-    },
-    {
-      "id": "bios",
-      "name": "바이오스",
-      "kind": "주간 매거진",
-      "desc": "생명과학·IT 주간 웹 매거진",
-      "group": "weekly",
-      "tab": "library",
-      "url": "/bios/",
-      "schedule": {
-        "days": [
-          5
-        ],
-        "time": "19:00"
-      },
-      "accent": "#7cc4e8",
-      "source": {
-        "type": "index",
-        "index": "/bios/issues/index.json",
-        "list": "",
-        "label": "{label}",
-        "title": "{title}",
-        "cover": "/bios/img/{date}/cover.webp",
-        "summary": "{summary}"
-      },
-      "cover": {
-        "style": "overlay",
-        "mast": "BIOS",
-        "sub": "바이오스 · 생명과학·IT 주간"
-      },
-      "read": "https://hangseokemail-spec.github.io/bios/{file} 의 커버스토리(카드 제목과 같은 h2 아래 본문 전체, '편집장이 본 의미' 포함) — 그 기사의 핵심 주장",
       "summaryTone": "한다체"
     },
     {

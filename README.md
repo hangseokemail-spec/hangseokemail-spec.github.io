@@ -13,7 +13,7 @@ https://hangseokemail-spec.github.io/ — 석스가 만든 것들을 한 화면�
 
 ## 어떻게 바로 반영되나
 
-이 페이지는 열릴 때마다 각 프로그램의 목록 파일(`/news/data/index.json`, `/bios/issues/index.json` …)을 직접 읽습니다.
+이 페이지는 열릴 때마다 각 프로그램의 목록 파일(`/news/data/index.json`, `/nova/…` …)을 직접 읽습니다.
 새 호가 올라가면 그 목록이 바뀌므로 가판대는 따로 고칠 필요가 없습니다. GitHub Pages 캐시 때문에 최대 10분쯤 늦을 수 있고, 켜 둔 화면은 20분마다 다시 읽습니다.
 
 ## 탭
@@ -127,7 +127,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | guru13f | `guru13f/data/stats.json` + `names_ko.json` | 막대 SVG |
 | stock | `stock/data/meta.json` + `stock/data/px/SPY.json` (시세 4일 넘게 그대로면 늦어짐) | 곡선 SVG |
 | chart | `chart/data/top10.json` (`asof`·`made`·`market`·`pool`·`picks_close`·`rule.atr_k`, 판정 5일 넘게 그대로면 늦어짐) | TOP10 SVG + `chart/img/top10-{0~3}.webp` |
-| bios | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
+| ~~bios~~ (2026-11-29 폐간 — 카드 뺌) | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
 | question | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo | 읽지 않음(static) | 각 전용 SVG |
