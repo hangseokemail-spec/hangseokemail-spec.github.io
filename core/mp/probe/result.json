@@ -1,0 +1,38 @@
+{
+ "samsung_pdf": {
+  "status": 200,
+  "type": "application/pdf; charset=utf-8",
+  "bytes": 1496196,
+  "pdf": true
+ },
+ "mirae_pdf": {
+  "status": 200,
+  "type": "application/pdf;;charset=euc-kr",
+  "bytes": 1259808,
+  "pdf": true
+ },
+ "samsung_research": {
+  "status": 200,
+  "url": "https://www.samsungpop.com/index_info.html",
+  "text_len": 271,
+  "text_head": "홈페이지 운영시간 변경안내\n\n삼성증권은 보다 안정적이고 편리한 서비스 제공을 위해 홈페이지 개선 작업을 진행합니다.\n\n이에 따라 아래와 같이 홈페이지 운영 시간이 잠정적으로 변경되오니 이용에 참고하시기 바랍니다.\n\n추후 개선 작업이 완료되어 운영 시간을 재조정할 경우 다시 안내해 드리도록 하겠습니다.\n\n운영 중단 시간\n\n2026년 11월 27일부터\n매일 밤 9시 ~ 다음날 오전 7시 30분까지(휴일은 운영 중단)\n\n운영 중단 시간에 긴급한 업무는 mPOP을 이용해 주시길 바랍니다.",
+  "links": []
+ },
+ "mirae_list": {
+  "status": 200,
+  "url": "https://securities.miraeasset.com/bbs/board/message/list.do?categoryId=1539",
+  "text_len": 0,
+  "text_head": "",
+  "links": []
+ },
+ "hanwha_research": {
+  "status": 200,
+  "url": "https://www.hanwhawm.com/main/research/main/list.cmd",
+  "text_len": 97,
+  "text_head": "검색옵션\n제목\n내용\n작성자\n 게시판 검색어 검색\n목록형 카드형\n게시글이 없습니다.\n\n더 많은 투자정보를 원하세요?\n다양한 정보를 만나보시고 더 유익한 투자가 되길 응원합니다.",
+  "links": []
+ },
+ "kb_research": {
+  "error": "Page.goto: Timeout 45000ms exceeded.\nCall log:\nnavigating to \"https://rc.kbsec.com/\", waiting until \"networkidle\"\n"
+ }
+}
