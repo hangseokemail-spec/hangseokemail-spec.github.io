@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "QCOM",
+   "n": "Qualcomm",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "값은 싸지만 하루 6% 뛴 자리예요. 169달러 아래 눌림에서 나눠 사요",
+   "price": 179.27,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "ABT",
    "n": "Abbott Laboratories",
    "date": "2026-11-29",
@@ -870,5 +881,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:37 KST"
+ "updated": "2026-11-29 14:40 KST"
 }

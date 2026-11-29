@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:40:52+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "QCOM",
+ "usd": 1.1755,
+ "tokens_in": 117924,
+ "tokens_out": 22774,
+ "tokens": {
+  "in": 23365,
+  "out": 22774,
+  "cache_write": 17633,
+  "cache_read": 76926
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "QCOM 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3366,
+   "cache_write": 17633,
+   "cache_read": 10415,
+   "usd": 0.158
+  },
+  {
+   "label": "QCOM 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3288,
+   "cache_write": 0,
+   "cache_read": 28048,
+   "usd": 0.0718
+  },
+  {
+   "label": "QCOM 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3565,
+   "cache_write": 0,
+   "cache_read": 28048,
+   "usd": 0.0774
+  },
+  {
+   "label": "QCOM 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23017,
+   "out": 12555,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.8683
+  }
+ ]
+}
