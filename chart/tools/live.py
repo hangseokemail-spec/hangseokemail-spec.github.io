@@ -30,12 +30,14 @@ def main():
     tickers = ["SPY"] + [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
     with ThreadPoolExecutor(8) as ex:
         res = dict(ex.map(quote, tickers))
+    import toss_check   # 야후가 못 준 종목만 토스증권 장중 값으로(없으면 그대로)
+    res, from_toss = toss_check.live(res, tickers)
     q = {t: v for t, v in res.items() if v}
     p = os.path.join(ROOT, "data", "live.json")
     old = json.load(open(p))["q"] if os.path.exists(p) else {}
     if old and all(old.get(t, [None])[0] == v[0] for t, v in q.items()):
         print("변경 없음"); return
-    out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "note": "야후 시세, 15~30분 지연 가능. 판정은 종가 기준 하루 한 번.", "q": q}
+    out = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "note": "야후 시세, 15~30분 지연 가능. 판정은 종가 기준 하루 한 번." + (f" 일부({len(from_toss)}종목)는 토스증권." if from_toss else ""), "q": q}
     json.dump(out, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     print("변경", len(q))
 

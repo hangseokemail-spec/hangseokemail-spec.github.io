@@ -72,6 +72,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `db/papers.json` `db/papers_seed.txt` | 논문 DB(한 번 본 논문은 다시 찾지 않음) |
 | `db/reviews/` `db/model_decisions.json` `db/model_history/` `db/ideas.json` | 주간·월간 보고서, 모델 교체 기록, 새 기법 시험 기록 |
 | `tools/universe.py` `fetch.py` | 종목 목록(`TOP_N=100`, 나스닥 전체 시총 순위 — 온라인은 월간만, 주간은 `--offline`) · 시세(야후, 증분) |
+| `tools/toss_check.py` `db/log/toss_check.jsonl` | **토스증권 두 번째 원천**(2026-11-29 지휘 본부 편지 — 허브 `core/toss/README.md`): 토스에 직접 가지 않고 서버 수집기 파일만 `core/toss/read.py`로 읽음. fetch.py(매일) 끝에 같은 거래일 수정 종가가 0.5% 넘게 다르면 기록·야후 실패 종목은 토스 일봉으로 빈 날만 채움, live.py는 야후가 못 준 종목만 토스 장중 값. 기록엔 차이 %·채운 종목 이름만(원자료 값 안 올림). 자료가 없으면 아무것도 안 함. 첫 달은 보충만 — 주 원천 교체는 한 달 기록 뒤 core/decisions로 |
 | `tools/features.py` | 다각도 특징 101개(추세·모멘텀·되돌림·보조지표·거래량·변동성·상대강도·시장·패턴·미너비니). TA-Lib + ta + pandas-ta-classic |
 | `tools/model.py` | 학습·걷어가기 검증·보정표·저장 |
 | `tools/engine.py` | 전 종목 분석 → data/t, index.json, db/log |

@@ -1,6 +1,7 @@
 """야후 차트 API에서 일봉(OHLCV, 수정주가)을 받아 시세 폴더에 CSV로 저장한다.
 파일이 있으면 마지막 날짜 이후만 받아 붙이고(증분), 없으면 2005년부터 전부 받는다.
 사용: python3 fetch.py <시세 폴더> [--full] [--only AAPL,MSFT]
+야후 다음에 토스증권 자료(서버 수집기가 받아 둔 파일)로 종가 교차 확인·실패 종목 보충 — tools/toss_check.py
 대상: db/universe.json 종목 + 시장 자료(SPY, 섹터 ETF 11개, VIX, 신용·금리·폭 비교용 ETF)
 """
 import os, sys, json, time, urllib.request, datetime as dt
@@ -79,6 +80,9 @@ def main(out_dir, full=False, only=None):
         res = list(ex.map(lambda t: get(t, out_dir, full), tickers))
     fails = [r for r in res if r[1] != "ok"]
     print("받음", len(res) - len(fails), "실패", len(fails), fails[:15])
+    if not only:   # 토스증권 교차 확인·실패 종목 보충(두 번째 원천 — 첫 달, core/toss/README.md 3절). 없으면 아무것도 안 함
+        import toss_check
+        toss_check.daily(out_dir, tickers, [r[0] for r in fails])
     return fails
 
 
