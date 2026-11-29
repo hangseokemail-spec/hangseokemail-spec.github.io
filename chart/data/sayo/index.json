@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "CRWD",
+   "n": "CrowdStrike",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "성장은 좋아도 217달러는 비싸요. 196·179달러에 합쳐 28%만 나눠 사요",
+   "price": 217.2,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "DIS",
    "n": "Walt Disney Company (The)",
    "date": "2026-11-29",
@@ -206,17 +217,6 @@
    "confidence": 62,
    "headline": "값은 싸지만 위가 막혔어요. 77.67·75.18달러에서 조금만 나눠 사요",
    "price": 82.28,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "CRWD",
-   "n": "CrowdStrike",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 63,
-   "headline": "반등했어도 217달러는 아직 비싸요. 196·179달러에 합쳐 28%만 나눠 사요",
-   "price": 217.2,
    "team": "하나",
    "valid_until": "2026-12-28"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:50 KST"
+ "updated": "2026-11-29 13:53 KST"
 }
