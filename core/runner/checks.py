@@ -5,7 +5,7 @@
   checks.py chart-asof                 Picker top10.json이 마지막 미국 거래일 종가까지 있나(있으면 0)
   checks.py chart-api-gate <job>       API 키·설정이 켜져 있고 오늘 아직 안 했나 — 건너뛸 때 0 (sayo-auto | weekly)
   checks.py freeze-done                예비 시각이면서 오늘 07:00 뒤 실패 없이 얼렸으면 0(본 시각 07:20·토 08:40·일 12:20은 늘 1)
-  checks.py keys-what                  풍향계 신호 파일에서 할 일과 인자를 찍는다(RUNNER_CHANGED 기준)
+  checks.py keys-what                  풍향계 신호 파일 중 가장 최근에 커밋된 것의 할 일과 인자를 찍는다(O-hq-20)
   checks.py only-made <파일…>          파일 변화가 "made" 시각 줄뿐이면 되돌림
   checks.py fresh-changed              신선도 상태가 그대로면 status.json·punctuality.jsonl을 되돌림
   checks.py fresh-retry                신선도가 다시 돌리라는 워크플로를 서버 작업으로 줄 세움
@@ -64,17 +64,41 @@ def freeze_done():
     return 0 if ok else 1
 
 
+SIGNALS = ('auto', 'collect', 'notify', 'check', 'factors')
+
+
+def _last_commit_ts(path):
+    r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', path], capture_output=True, text=True)
+    return int(r.stdout.strip() or 0) if r.returncode == 0 else 0
+
+
 def keys_what():
-    ch = os.environ.get('RUNNER_CHANGED', '')
-    trig = None
-    for name in ('auto', 'collect', 'notify', 'check', 'factors'):
-        if f'.github/triggers/{name}' in ch:
-            trig = name
-            break
-    if trig is None and 'data/manual.json' in ch:
+    """seoks 신호 파일 다섯과 data/manual.json 가운데 '가장 최근에 커밋된 것'을 고른다(O-hq-20, 11/29).
+    RUNNER_CHANGED에는 실제로 바뀐 경로가 아니라 감시 묶음 이름(`seoks@main:<감시 경로 전부>`)이 들어오므로
+    이름에 들어 있나로 고르면 늘 맨 앞의 auto가 뽑혔다(증시 풍향계 프로젝트가 찾음 — 11/29 factors 신호 2번이 auto로 처리됨).
+    서버 복제본은 처음에 --depth 1로 받으므로, 얕은 경계 커밋에 걸려 시각이 같아지면 조금 더 깊게 받아 다시 센다."""
+    paths = {n: f'.github/triggers/{n}' for n in SIGNALS}
+    paths['recalc'] = 'data/manual.json'
+
+    def pick():
+        cand = {k: _last_commit_ts(v) for k, v in paths.items()}
+        top = max(cand.values()) if cand else 0
+        best = [k for k, v in cand.items() if v == top and v]
+        return best, cand
+    best, cand = pick()
+    if len(best) > 1:
+        sh = subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True)
+        if sh.stdout.strip() == 'true':
+            subprocess.run(['git', 'fetch', '-q', '--deepen=200', 'origin'], capture_output=True, text=True, timeout=120)
+            best, cand = pick()
+    if len(best) == 1:
+        trig = best[0]
+    else:  # 끝내 가릴 수 없으면 예전 기본값(check) — 무엇이 겹쳤는지 남긴다
+        print(f'keys-what: 가장 최근 신호를 가릴 수 없음({",".join(best) or "없음"}) — check', file=sys.stderr)
+        trig = 'check'
+    if trig == 'recalc':
         print('recalc')
         return 0
-    trig = trig or 'check'
     if trig == 'auto':
         print('auto 신호')
         return 0
