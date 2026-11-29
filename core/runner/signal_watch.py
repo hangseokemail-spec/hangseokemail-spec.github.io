@@ -16,9 +16,11 @@
   · 실패(5xx·연결)는 2번 더 해 보고, 그래도 안 되면(또는 401·403·404·400) core/signal/hq/inbox 에 실패 편지(급함: 다음 정기).
   · 토큰이 없거나 --dry면 부르지 않고 '부를 주소·본문'만 출력(토큰이 생기면 6시간 안의 편지는 그때 부름).
   · 공개 요약 core/signal/status.json 은 편지 상태가 바뀔 때만 고친다(토큰·본문 없음).
+  · 겹침 막기(O-hq-18): 한 번에 한 감시만 돈다(state/locks/signal-watch-self.lock — 실행기 job 잠금과 별도, 손으로 돌려도 막힘).
+    부른 편지는 부른 즉시 장부에 적는다(도중에 죽어도 두 번 부르지 않음). 편지에 '- 처리:' 줄이 있으면 부르지 않는다(handled).
 키 값은 출력·기록하지 않는다(토큰은 환경 변수로만 받고 마지막 4자도 안 찍음).
 """
-import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, datetime as dt, fcntl, glob, json, os, re, sys, time, urllib.error, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 API = 'https://api.anthropic.com/v1/claude_code/routines/{rid}/fire'
@@ -77,6 +79,7 @@ def parse(hub, rel):
     f['_title'] = title
     f['_app'] = rel.replace(os.sep, '/').split('/')[2]
     f['_urgent'] = f.get('급함', '').replace(' ', '').startswith('즉시')
+    f['_handled'] = any(re.match(r'\s*(?:[-*>]\s*)?\**처리\**\s*:', l) for l in txt.splitlines())  # O-hq-18 겹침 규칙 ①
     return f
 
 
@@ -138,7 +141,7 @@ def append_fired(fp, rec):
         f.write(json.dumps(rec, ensure_ascii=False) + '\n')
 
 
-FINAL = {'fired', 'failed', 'next-regular', 'no-route', 'old', 'bad'}
+FINAL = {'fired', 'failed', 'next-regular', 'no-route', 'old', 'bad', 'handled'}
 
 
 def todo(seen, rel, now, tok_ok):
@@ -218,8 +221,31 @@ def fail_letter(hub, now, rel, f, why, tname=''):
 
 
 # ───────── 실행 ─────────
+def self_lock(state):
+    """감시 하나만(O-hq-18). 못 잡으면 None — 다른 감시가 돌고 있으니 이번은 건너뜀."""
+    os.makedirs(os.path.join(state, 'locks'), exist_ok=True)
+    f = open(os.path.join(state, 'locks', 'signal-watch-self.lock'), 'w')
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except BlockingIOError:
+        f.close()
+        return None
+
+
 def run(dry):
     hub, state = os.path.abspath(A.hub), os.path.abspath(A.state)
+    lk = self_lock(state)
+    if lk is None:
+        say('신호줄: 다른 감시가 돌고 있음 — 이번은 건너뜀(겹침 막기)')
+        return
+    try:
+        _run(dry, hub, state)
+    finally:
+        lk.close()
+
+
+def _run(dry, hub, state):
     sp, fp = paths(state)
     seen = jload(sp, None)
     first = seen is None
@@ -251,7 +277,14 @@ def run(dry):
         prev = seen.get(rel, {})
         rec = {'app': app, 'at': now.isoformat(timespec='seconds'), 'first_at': prev.get('first_at', now.isoformat(timespec='seconds'))}
         say(f'감시가 찾음: {rel} — 받는 곳 {app}, 급함 {f.get("급함", "-")}')
-        if not f['_urgent']:
+        if f.get('_handled'):
+            rec['status'] = 'handled'
+            say("  → '처리:' 줄이 있음 — 이미 처리된 편지라 부르지 않음")
+        elif f['_urgent'] and '회신' in f['_title'] and '선생님' not in f.get('급함', ''):
+            # 핑퐁 막기(O-hq-18 겹침 규칙 ③): 회신 편지는 '즉시'라 적혀 있어도 다음 정기로(선생님 결정이 든 회신은 급함 칸에 '즉시(선생님)'로)
+            rec.update(status='next-regular', note='회신은 다음 정기')
+            say("  → 회신 편지라 '다음 정기'로(핑퐁 막기) — 부르지 않음")
+        elif not f['_urgent']:
             rec['status'] = 'next-regular'
             say('  → 즉시가 아님: 부르지 않고 그 앱 다음 정기 실행이 읽음')
         else:
@@ -268,9 +301,12 @@ def run(dry):
                 last = max((dt.datetime.fromisoformat(r['at']) for r in mine), default=None)
                 today = sum(1 for r in mine if r['at'][:10] == now.date().isoformat())
                 # 받는 루틴 하나(신호 수신기)를 여러 앱이 함께 쓰므로 루틴 전체 하루 상한도 본다(O-hq-17)
-                rcap = int(defaults.get('receiver_max_per_day', 30))
-                rtoday = sum(1 for r in rows if r.get('result') == 'fired' and r.get('routine') == rid
-                             and r['at'][:10] == now.date().isoformat())
+                rcap = int(defaults.get('receiver_max_per_day', 20))
+                rfired = [r for r in rows if r.get('result') == 'fired' and r.get('routine') == rid]
+                rtoday = sum(1 for r in rfired if r['at'][:10] == now.date().isoformat())
+                # 수신기 전체 간격(O-hq-18): 다른 앱 편지라도 수신기 세션 둘이 같은 때 허브를 고치지 않게
+                rgap = int(defaults.get('receiver_gap_min', 3))
+                rlast = max((dt.datetime.fromisoformat(r['at']) for r in rfired), default=None)
                 url = API.format(rid=rid)
                 text = fire_text(rel, f, rt)
                 tname, tval = token_val(app, rt)
@@ -281,6 +317,10 @@ def run(dry):
                     nb = last + dt.timedelta(minutes=gap)
                     rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'{gap}분 간격')
                     say(f'  → 같은 앱 {gap}분 간격 — {nb:%H:%M} 뒤로 미룸')
+                elif rlast and now - rlast < dt.timedelta(minutes=rgap):
+                    nb = rlast + dt.timedelta(minutes=rgap)
+                    rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'수신기 {rgap}분 간격')
+                    say(f'  → 수신기 {rgap}분 간격(다른 앱 편지를 막 부름) — {nb:%H:%M} 뒤로 미룸')
                 elif today >= cap or rtoday >= rcap:
                     cap = cap if today >= cap else rcap
                     nb = (now + dt.timedelta(days=1)).replace(hour=0, minute=5, second=0, microsecond=0)
@@ -323,6 +363,9 @@ def run(dry):
                     append_fired(fp, {'at': now.isoformat(timespec='seconds'), 'app': app, 'letter': rel,
                                       'result': rec['status'], 'code': code, 'tries': tries, 'routine': rid,
                                       'session': rec.get('session')})
+                    rows.append({'at': now.isoformat(timespec='seconds'), 'app': app, 'result': rec['status'], 'routine': rid})
+                    seen[rel] = rec
+                    jdump(seen, sp)  # 부른 즉시 장부에(O-hq-18 — 도중에 죽어도 두 번 부르지 않음)
         seen[rel] = rec
         changed = True
     if changed or first:

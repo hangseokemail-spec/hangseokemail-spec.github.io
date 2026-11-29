@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다.",
- "updated": "2026-11-29 09:05 KST",
+ "updated": "2026-11-29 09:55 KST",
  "defaults": {
   "hold": [
    [
@@ -12,8 +12,9 @@
   "hold_about": "화~토 04:20~08:45 KST(아침 발행 창)에는 깨우지 않고 그 창 끝으로 미룬다",
   "gap_min": 10,
   "max_per_day": 6,
-  "receiver_max_per_day": 30,
-  "receiver_about": "수신기 하나를 모든 앱이 함께 쓰므로 앱마다 상한과 별도로 하루 전체 30번까지(루틴 한도 시간당 30번보다 낮게)"
+  "receiver_max_per_day": 20,
+  "receiver_about": "수신기 하나를 모든 앱이 함께 쓰므로 앱마다 상한과 별도로 하루 전체 20번까지(O-hq-18 — 즉시 남발·핑퐁 막기), 수신기 전체 3분 간격(세션 둘이 같은 때 허브를 고치지 않게)",
+  "receiver_gap_min": 3
  },
  "apps": {
   "hq": {
