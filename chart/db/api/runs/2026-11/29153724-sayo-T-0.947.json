@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:37:24+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "T",
+ "usd": 0.9471,
+ "tokens_in": 124591,
+ "tokens_out": 17418,
+ "tokens": {
+  "in": 25145,
+  "out": 17418,
+  "cache_write": 19262,
+  "cache_read": 80184
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "T 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3068,
+   "cache_write": 19262,
+   "cache_read": 10415,
+   "usd": 0.1602
+  },
+  {
+   "label": "T 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3370,
+   "cache_write": 0,
+   "cache_read": 29677,
+   "usd": 0.0738
+  },
+  {
+   "label": "T 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3356,
+   "cache_write": 0,
+   "cache_read": 29677,
+   "usd": 0.0735
+  },
+  {
+   "label": "T 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 24797,
+   "out": 7624,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.6396
+  }
+ ]
+}
