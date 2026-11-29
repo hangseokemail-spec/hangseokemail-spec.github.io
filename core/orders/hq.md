@@ -90,3 +90,7 @@
 - 사정: 채팅에서 만든 예약은 API 트리거를 붙일 수 없어, 선생님이 claude.ai/code/routines 에서 API 트리거만 있는 새 루틴 「Seoks 신호 수신기」(trig_01BMFPhUT8AhYNuoinpm4L2Q, 저장소 허브·seoks·news-data·seoks-ledger)를 만듦. 서버 비밀값 `SIG_TOKEN_hq`에 그 토큰(08:57 지휘 본부 확인).
 - 할 일: routes.json 모든 앱의 '즉시' 깨우기 대상을 이 루틴 하나로(token_secret SIG_TOKEN_hq), 앱별 예약은 '받는 곳' 기록으로 남김 · signal_watch.py 실제 호출(장부·10분 1회·하루 상한·04:20~08:45 미룸 유지) · README 반영 · hq 시험 편지 1장 → 15분 안 회신 확인 · 회신 + 알림.
 - 실행: A 실행기
+
+## O-hq-18 예약 ↔ 신호 교차 점검·충돌 방지 (11/29 09:15 선생님 "예약이랑 신호 꼬이지 않게 크로스 체크 하고 확인 잘해봐. 신호 시스템이 좋을듯")  [상태: 진행(2026-11-29 09:45 — A 실행기)]
+- ① core/signal/README.md '겹침 규칙' 절(done/·'처리:' 줄이면 끝 · 받는 앱 정기 예약이 돌거나 30분 안이면 '정기 예약 뒤로 미룸' 적고 inbox에 둠 · 회신 급함 기본 '다음 정기'·하루 즉시 전체 20회 · 같은 주문 '진행'이면 손대지 않음 · 화~토 04:20~08:45 발행 저장소 쓰기 금지) ② signal_watch.py 점검(대상 수신기 하나, 장부·10분 1회·하루 상한·아침 창, watch/cron 이중 호출 잠금) ③ 앱 정기 예약 지침에 미룸 편지 줍기 한 줄(news-data EDITOR.md·WEEKLY.md, core/bridge/RUN.md, chart/SAYO.md, seoks DAILY.md, top100-work doc/실적갱신_절차.md, core/projects/hq.md) ④ 교차 점검표 ⑤ 실행기 정기 축소 안(회신에만).
+- 실행: A 실행기
