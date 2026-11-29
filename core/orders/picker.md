@@ -25,3 +25,9 @@
 - 완료 기준: 다음 자동 갱신 대상 상위 5곳에 사건·가격 이탈 종목이 먼저 오는지 확인, STATUS Picker 줄, 회신.
 - 실행: A 실행기
 
+
+## O-picker-받는곳 화면 단추를 깃허브 없이 서버가 받기(검증실 질문 2번 안 A — 선생님 승인 11/29 11:29 "2번 진행해")  [상태: 진행(2026-11-29 11:45 — A 실행기)]
+- 할 일: core/runner 안 표준 라이브러리 받는 곳(127.0.0.1:8790 — POST /sayo, GET /status, GET /health, 헤더 X-Picker-Key = 서버 비밀값 PICKER_REQ_KEY 상수시간 비교, CORS https://seoks.app, 하루 20건·같은 티커 10분 1번) + 큐(/srv/seoks/state 아래 파일) + jobs.json chart-api-sayo-request 켜기. 주소 https://picker-api.3-34-169-45.sslip.io(Caddy 443 → 127.0.0.1:8790, systemd 전용 사용자). root가 필요한 설치는 드라이브 「Picker 받는 곳 설치 2026-11-29」에 Lightsail 명령 목록. 검증실에 편지(급함 즉시), 회신 한 장.
+- 완료 기준: 작업공간 가짜 키 시험 통과, 설치 문서·편지·회신, STATUS Picker 줄.
+- 실행: A 실행기
+- (주문서에 아직 없어 지휘 본부가 실행기에 덧붙인 말(11/29 11:3x)을 실행기가 옮겨 적음)
