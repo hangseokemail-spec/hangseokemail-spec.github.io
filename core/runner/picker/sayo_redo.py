@@ -9,6 +9,8 @@
 - 서버 작업 chart-api-sayo-redo(깨우기 core/runner/kick/chart-api-sayo-redo.txt로만)가 부른다. 종목마다 `sayo_api.py list <종목> 1`
   (판정 → api_commit.py로 바로 올림, 다른 실행이 이미 했으면 건너뜀).
 - --cap: 오늘(KST) chart/db/api/runs 사용액 합계 상한(달러). 다음 종목 예상액을 더해 넘으면 그 종목부터 미룸.
+  --cap-day YYYY-MM-DD를 함께 주면 --cap은 그날만이고, 다른 날에는 --cap-else(기본 15달러 — 11/29 지휘 본부 하루 상한)를 쓴다
+  (O-picker-상한, 선생님 11/29 13:19 "올려" — 그날만 75달러, 다음 날부터 원래 상한). 월 한도 100달러(budget_ok)는 sayo_api.py가 그대로 본다.
 - --redo 종목은 판정 기록 맨 위 made가 --fixed 이후면(이미 고친 코드로 다시 판정됨) 건너뜀. --seed 종목은 판정 파일이 있으면 건너뜀.
 - '미룸'(자료를 못 읽어 판정하지 않음)이 나오면 끝에 5분 쉬고 한 번 더 돌린다.
 - 화~토 04:20~08:45 KST(아침 발행 창)에는 새 종목을 시작하지 않는다.
@@ -77,7 +79,12 @@ def main():
     ap.add_argument("--redo", default="")
     ap.add_argument("--seed", default="")
     ap.add_argument("--fixed", default="2026-11-29 13:04")
+    ap.add_argument("--cap-day", default="")
+    ap.add_argument("--cap-else", type=float, default=15.0)
     A = ap.parse_args()
+    if A.cap_day and now().strftime("%Y-%m-%d") != A.cap_day:
+        print(f"상한 {A.cap}달러는 {A.cap_day} 하루만 — 오늘은 {A.cap_else}달러", flush=True)
+        A.cap = A.cap_else
     redo = [t.strip().upper() for t in A.redo.split(",") if t.strip()]
     seed = [t.strip().upper() for t in A.seed.split(",") if t.strip()]
     res = {"order": "O-picker-자료없는판정", "started": now().strftime("%Y-%m-%d %H:%M KST"), "cap_usd_today": A.cap,
