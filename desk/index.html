@@ -391,12 +391,17 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-seg button{min-height:42px;padding:6px 14px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;font-weight:800;cursor:pointer}
 .ae-seg button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
 .ae-lab{font-size:12.5px;color:var(--mute);font-weight:700;margin:12px 0 4px}
-.ae-win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+.ae-win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:stretch}
+.ae-win>div{display:flex;flex-direction:column;min-height:0}
+.ae-win .ae-bars{flex:1}
+.ae-win .ae-list{flex:1 1 0;height:0;min-height:100%;max-height:none}  /* 옆 칸 높이에 맞춤(11/30 선생님 '한 축에 네모가 2개면 위아래 맞춰') */
 .ae-list{background:var(--card);border:1px solid var(--rule);max-height:520px;overflow:auto}
+.ae-io{align-items:stretch}
 .ae-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:8px;padding:8px 12px;border-bottom:1px solid var(--hair);font-size:14px;align-items:center;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .ae-row:hover{background:var(--panel)}
 .ae-row b{display:block;font-size:14.5px}.ae-row small{color:var(--mute);font-size:12px}
 .ae-row .num{text-align:right;font-weight:800}
+.ae-row .num small{display:block;font-size:11px;color:var(--mute);font-weight:600}
 .up{color:var(--up)}.down{color:var(--down)}
 .ae-etf{background:var(--card);border:1px solid var(--rule);padding:16px}
 .ae-etf h3{margin:0;font-size:19px}.ae-etf .who{color:var(--mute);font-size:13px;margin:2px 0 10px}
@@ -411,7 +416,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-hs button small{display:block;font-size:12px;font-weight:600;opacity:.7}
 .ae-hs button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
 .ae-brief{background:var(--card);border:1px solid var(--rule);padding:16px 18px}.ae-brief p{margin:4px 0}
-@media (max-width:760px){.ae-win{grid-template-columns:minmax(0,1fr)}.ae-bar{grid-template-columns:24px 64px minmax(0,1fr) 56px}.ae-bar .nm{display:none}}
+@media (max-width:760px){.ae-win{grid-template-columns:minmax(0,1fr)}.ae-win .ae-list{flex:none;height:auto;min-height:0;max-height:420px}.ae-bar{grid-template-columns:24px 64px minmax(0,1fr) 56px}.ae-bar .nm{display:none}}
 @media (max-width:560px){.ae-io{grid-template-columns:minmax(0,1fr)}.ae-ret{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
 @media print{header.top,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
@@ -1120,7 +1125,7 @@ function aeWin(b) {
   const win = b.etfs.filter(e => e.ret && e.ret[k] != null && e.ret[k] > aeB(e, b, k)).sort((x, y) => (y.ret[k] - aeB(y, b, k)) - (x.ret[k] - aeB(x, b, k)));
   const rows = aeAgg(win).slice(0, 10);
   return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)}${k === 'max' ? ', 늦게 상장한 ETF는 그 ETF 첫날부터 같은 기간으로 비교' : ''})을 이긴 상품 <b>${win.length}개</b> / ${b.etfs.filter(e => e.ret && e.ret[k] != null).length}개</p>
-    <div class="ae-win"><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${esc(e.house)}</small></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div>
+    <div class="ae-win"><div><div class="ae-lab">이긴 상품 (차이 큰 순)</div><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${esc(e.house)}</small></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div></div>
     <div><div class="ae-lab">이긴 상품들이 공통으로 많이 든 것</div>${rows.length ? aeBars(rows, win.length, 'c') : ''}</div></div>`;
 }
 function aeHouse(b) {
@@ -1130,7 +1135,7 @@ function aeHouse(b) {
   const es = b.etfs.filter(e => h.etfs.includes(e.code));
   return `<div class="ae-hs">${b.houses.map(x => `<button data-h="${esc(x.house)}" aria-pressed="${x.house === h.house}">${esc(x.house)}<small>${x.etfs.length}개</small></button>`).join('')}</div>
     <div class="ae-win"><div><div class="ae-lab">${esc(h.house)}${h.company ? ' · ' + esc(h.company) : ''} — ETF ${es.length}개 전체 기준 많이 든 것(평균 비중)</div>${aeBars(h.top.slice(0, 10), es.length, 'w')}</div>
-    <div class="ae-list">${es.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${e.n}종목</small></span><span class="num">${aePct((e.ret || {})[AE_ST.per])}</span><span class="num"><small>${AE_P[AE_ST.per]}</small></span></button>`).join('')}</div></div>`;
+    <div><div class="ae-lab">상품 ${es.length}개 · 수익률 ${AE_P[AE_ST.per]}</div><div class="ae-list">${es.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${e.n}종목</small></span><span class="num">${aePct((e.ret || {})[AE_ST.per])}</span><span class="num"><small>${AE_P[AE_ST.per]}</small></span></button>`).join('')}</div></div></div>`;
 }
 async function showEtf() {
   const el = $('#v-etf');
