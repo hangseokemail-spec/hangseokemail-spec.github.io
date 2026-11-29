@@ -80,7 +80,9 @@ def run_us_close(k, o):
             x['buy_power'] = r[1]
         fl[ex] = x
     d = today()
-    summary = {ex: {'new_high': (br[ex].get('new_high') or {}).get('n'), 'new_low': (br[ex].get('new_low') or {}).get('n')} for ex in EX}
+    # 한투 순위는 거래소당 100개에서 멈춘다(11/29 실측 nrec 100) — 100이면 '그 이상'이라 capped로 표시. 순 신고가는 capped 없는 날만 숫자로 쓴다
+    summary = {ex: {'new_high': (br[ex].get('new_high') or {}).get('n'), 'new_low': (br[ex].get('new_low') or {}).get('n'),
+                    'capped': [nm for nm in ('new_high', 'new_low') if ((br[ex].get(nm) or {}).get('n') or 0) >= 100]} for ex in EX}
     o.put('us_breadth', d, {'summary': summary, 'by_exchange': br}, n=len(br), failed=f)
     o.put('us_flow', d, fl, n=len(fl), failed=f2)
     print('신고가·신저가', summary, '못 받음', len(f))
