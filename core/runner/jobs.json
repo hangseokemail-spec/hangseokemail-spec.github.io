@@ -227,12 +227,13 @@
     "python api_commit.py \"Picker: 사요? 마요? 상위 100 처음 판정 채움(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
    ],
    "timeout_min": 330,
-   "note": "11/29 Picker 편지(상위 100 첫 판정) — 시총 상위 100인데 판정 없는 종목(빈 29) 처음 판정을 한꺼번에. 정기 시각 없음, 깨우기(core/runner/kick/chart-api-sayo-seed.txt)로만 돈다. 선생님 11/29 12:50~12:57 '이번 주말에 한꺼번에', 월 한도 100달러(config) — 한도에 닿으면 뒤 종목부터 미룸",
+   "note": "(꺼 둠 — 깨우지 않음) 11/29 13:06 O-picker-주말작업으로 만들었으나 같은 일(상위 100 빈 29종목 처음 판정)을 chart-api-sayo-redo(O-picker-자료없는판정, 고친 코드·오늘 사용 상한)가 13:17부터 맡아 겹치지 않게 껐다. 다음에 범위에 새로 들어온 빈 종목을 한꺼번에 채울 때 켜서 깨우기(core/runner/kick/chart-api-sayo-seed.txt)로 쓴다",
    "need_1201": "아니오",
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 60,
-   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
+   "enabled": false
   },
   {
    "name": "chart-api-sayo-redo",
