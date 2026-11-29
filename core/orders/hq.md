@@ -187,3 +187,15 @@ index e1e811d..b224040 100755
   6. 실패한 원천(목록이 안 열림·PDF가 막힘)은 회신에 원인과 대안을 적는다.
 - 완료 기준: seoks.app/desk/#street 에 시리즈 8개(신한 2·삼성·한화·iM·미래에셋·하나·키움 참고)가 실제 최신 호로 보이고, Brief에 Street MP 칸이 나온다. 회신 한 장 + PushNotification 한 줄("Street MP 첫 수집 — 성공 N, 실패 N").
 - 실행: A 실행기
+
+## O-hq-리허설1 이전 리허설(11/29)에서 나온 예약 고침 — 예약 실행 중에는 예약을 고칠 수 없어 지휘 본부 대화로 넘김  [상태: 새로]
+- 왜: 11/29 15:23 이전 리허설이 update_trigger를 불렀으나 "예약 실행 중에는 예약을 바꾸려면 선생님 승인이 필요"로 막힘. 자세한 표는 core/ops/rehearsal-2026-11-29.md.
+- 할 일(지휘 본부 대화에서 선생님이 아무 말이나 한 번 하면 그 턴에서 처리 — 승인 창이 뜸):
+  1. **현황판 아침 코멘트 trig_0194Mwb8LLKN9Kwm3iyBpxzG**: 시각 `CRON_TZ=Asia/Seoul 56 5 * * 2-6`(06:12 → 05:56, seoks DAILY.md 시각표), 지시문 4절을 "DAILY.md 맨 위 06:30·06:40 시각표가 우선, 숫자는 서버 keys-work-auto(06:05~), 마감 넘겨 기다리지 않음 — '07:00 예비 수집까지 기다렸다가' 삭제"로. **12/1 전 꼭.** 고친 뒤 REMODEL.md 2절 표의 06:12도 05:56으로.
+  2. **신선도 알림 trig_01L1Xw3RxoLb7d5MFtBbQSWn** 4절: `https://hangseokemail-spec.github.io/core/decisions/due.json`(지금 404) → 받은 허브의 `core/decisions/due.json` 파일.
+  3. **가판대 요약 trig_01XA8qd26LEev9cTaikgUWeL** 4·7절: 'github.io 주소를 엽니다' → `latest.py`가 준 read 주소(이제 seoks.app — 11/29 리허설에서 latest.py 고침), 7절 확인 주소 → https://seoks.app/summaries.json.
+  4. **Bridge trig_01JJNSGmP9xGq6dtXEJwHDzh**·**Bridge 모의 판 trig_01DHHJ3jiNaKpVo7CiRMWgy2**(11/30 13:23): 화면·알림 주소 hangseokemail-spec.github.io/desk/ → https://seoks.app/desk/ (모의 판 3절 ②의 링크 확인도 seoks.app에서).
+  5. (판단) 배포가 두 겹: 서버 작업 deploy-site(06:47·07:02·08:32·토 07:32·13:17·22:17 + 정시 창 30초 감시)와 Claude 배포 예약 넷(06:37·07:02·08:32·토 07:32·매일 10:17~22:17 다섯 번). Claude 쪽은 하루 최대 8번 Opus 세션 — 서버가 12/1에 정시로 돌면 Claude 낮 배포(trig_013VWEGaC55HcFWqxjRdKm8V)부터 끄고, 아침 셋은 12/1~12/5 안전망으로 두었다가 끄기를 권함. 지시문의 `bios` 받기는 deploy_cf.py CLOSED가 거르므로 해는 없음.
+  6. (판단) 주간 토큰 보고가 둘: trig_01Tqezb2QBtmDXiy6FfRB3VW(12/5 토 08:13, 11/28 지시 — REMODEL 9절)와 trig_01DLG6kQfD6Fubz24s6dkt2e(12/6 일 07:00, 11/29 지시 '월~토 추적, 일요일 7시 보고'). 11/29 지시가 나중이니 둘 다 둘지(12/5는 중간 보고) 12/5 것을 끌지 정하고 REMODEL 9절을 맞춘다.
+- 완료 기준: list_triggers에서 1~4 반영 확인, handover.json seoks_comment.a_issue 비움.
+- 실행: 지휘 본부 대화(예약 고치기는 실행기 몫이 아님 — 실행기 규칙 9)

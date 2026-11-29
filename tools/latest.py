@@ -74,7 +74,7 @@ def main():
             out.append({
                 'id': p['id'], 'name': p['name'], 'key': one['key'], 'label': one['label'],
                 'has_summary': bool((sums.get(p['id']) or {}).get(one['key'])),
-                'read': fill(p.get('read', ''), e),
+                'read': fill(p.get('read', ''), e).replace(OLD, SITE),  # 11/29 리허설: 읽을 주소도 seoks.app으로
                 'tone': p.get('summaryTone', '한다체'),
             })
     print(json.dumps(out, ensure_ascii=False, indent=2))

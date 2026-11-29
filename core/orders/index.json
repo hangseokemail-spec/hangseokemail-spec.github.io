@@ -14,23 +14,31 @@
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "95ea3ebc8e7f",
-  "updated": "2026-11-28 11:25 KST",
-  "open": [],
-  "pending": false
+  "hash": "58733dc9b930",
+  "updated": "2026-11-29 15:29 KST",
+  "open": [
+   "O-guru13f-1"
+  ],
+  "pending": true
  },
  "hq": {
-  "hash": "6c504508e84a",
-  "updated": "2026-11-29 12:59 KST",
-  "open": [],
-  "pending": false,
+  "hash": "60d29ed3fe6a",
+  "updated": "2026-11-29 15:29 KST",
+  "open": [
+   "O-hq-StreetMP-1",
+   "O-hq-리허설1"
+  ],
+  "pending": true,
   "done_hash": "6c504508e84a"
  },
  "paper": {
-  "hash": "6663dbb13e1a",
-  "updated": "2026-11-29 11:40 KST",
-  "open": [],
-  "pending": false,
+  "hash": "98d8df429ac2",
+  "updated": "2026-11-29 15:29 KST",
+  "open": [
+   "O-paper-7",
+   "O-paper-8"
+  ],
+  "pending": true,
   "done_hash": "6663dbb13e1a"
  },
  "picker": {

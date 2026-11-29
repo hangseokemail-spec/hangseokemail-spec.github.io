@@ -47,3 +47,15 @@
 - 왜: 11/28 호 지표 11칸 중 이 넷만 `key`가 없어 app.js `indKey`가 비고 차트 단추가 안 붙음. 같은 호 `macro.mini`에 6개월 야후 일봉은 있음.
 - 할 일: ① news `assets/app.js` — 네 키(usdkrw·wti·gold·btc)를 SEOKS 표에 넣고, 현황판 데이터베이스에 없으면 그 호 `macro.mini`로 그림(이번 호부터) ② news-data 조립 도구가 네 칸에 key를 채움 + 검사기에 '차트 없는 지표 칸' 규칙 + EDITOR.md 한 줄 ③ seoks `data/db/`에 네 시계열(키 없는 야후 일봉)을 매일 쌓는 서버 작업(jobs.json) ④ 배포 뒤 seoks.app/news/#/2026-11-28/macro 확인.
 - 실행: A 실행기
+
+## O-paper-7 X·한경 수집 예약을 선생님 컴퓨터에 다시 묶기 (11/29 이전 리허설 — 12/1 위험)  [상태: 새로]
+- 왜: 예약 trig_0172JgRmASqkompJht4PDJWV(매일 18:13·19:13·20:13)가 list_triggers에 bound_device 없이 나옴 — 컴퓨터에 안 묶인 예약은 클라우드에서 돌아 1단계에서 '컴퓨터 꺼짐'으로 끝난다(news-data CLAUDE.md 수집 줄: 클라우드에서 만든 예약은 no_signed_approval). 그러면 11/30(월) 저녁 수집이 빠져 12/1 제12호의 X·한경 칸이 빈다.
+- 할 일: ① **컴퓨터에 연결된 Paper 편집국 대화**(desktop-knu9eat)에서 list_triggers로 이 예약의 bound_device를 확인 ② 없으면 같은 지시문·같은 시각(`CRON_TZ=Asia/Seoul 13 18,19,20 * * *`)으로 `requires_local_device: true` 예약을 새로 만들고(그 대화의 승인 한 번) 옛 예약을 끈다 ③ 허브 handover.json pc_collect.a_trigger·a_check를 새 id로 ④ news-data CLAUDE.md 수집 줄의 '07:54·17:54'·새 id를 '저녁 1회 18:13(19:13·20:13 재시도)'로 고침(드라이브 일간지 지침서도 새 판) ⑤ 바탕화면 '리포트' 폴더를 그 예약에 붙임.
+- 완료 기준: list_triggers에 bound_device가 desktop-knu9eat, 11/30 저녁 수집 pc_collect_status.json에 x_passes·hk_passes가 17:00 뒤로 찍힘.
+- 실행: Paper 편집국(**컴퓨터에 연결된 대화**만 — 18:40 저녁 점검 같은 예약 실행은 예약을 만들거나 끌 수 없으니 이 주문은 읽기만 하고 넘긴다). 그 대화가 없으면 선생님이 데스크톱 앱 예약 설정에서 '이 컴퓨터 필요'를 켜는 한 번
+
+## O-paper-8 모의 실행 빈틈 남은 둘 (11/28 모의 → 11/29 리허설 확인)  [상태: 새로]
+- 왜: handover.json paper_daily.a_issue 넷 중 ① paper-reader 형식은 `.claude/agents/paper-reader.md`에 들어감(확인). ② 매크로 지침 카드 예시 detail 키(`background`)가 실제 원고(article·checks)와 다름 ③ 영역 담당 지시문의 `work/DATE/decisions_pick.json`·style_brief.md가 상대 경로라 모의에서 못 찾음 — 둘은 아직 EDITOR.md 그대로.
+- 할 일: EDITOR.md 4절 예시를 실제 원고 키로 맞추고, 영역 담당 지시문(EDITOR.md 142행 근처·`tools/role_card.py`)에 `/home/claude/news-data/work/<날짜>/…` 절대 경로를 넣는다. 드라이브 일간지 지침서 새 판(바뀐 곳만). 화~토 04:20~08:45에는 하지 않는다.
+- 완료 기준: `python tools/role_card.py` 결과에 절대 경로, 11/30 낮 모의 발행에서 일꾼이 파일을 한 번에 찾음.
+- 실행: A 실행기
