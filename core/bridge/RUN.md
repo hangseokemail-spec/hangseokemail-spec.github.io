@@ -3,6 +3,7 @@
 예약 「Seok's Bridge 아침 총평」(계정 A, 화~토 06:43 KST)이 이 파일을 읽고 그대로 한다. 예약 지시문은 "이 파일을 읽고 그대로"뿐이라, 절차를 바꿀 때는 이 파일만 고친다. 세부 규칙은 `COMMITTEE.md`.
 
 > **신호 미룸 편지(O-hq-18, 2026-11-29)**: 판을 푸시해 발행을 마친 뒤(08:30 공개 확인 뒤, 발행 전에는 읽지도 않음) 허브 `core/signal/bridge/inbox/*.md` 중 `미룸:` 줄이 있는 편지를 이 절차 안에서 처리하고, 편지에 `처리: <날짜 시각> Bridge 아침 예약` 한 줄을 더해 `inbox/done/`으로 `git mv`, 회신은 `core/signal/hq/inbox/`(급함: 다음 정기)에 한 장. 규칙은 허브 `core/signal/README.md` 6절(겹침 규칙). 미룸 편지가 없으면 아무것도 하지 않는다.
+> **지휘 본부에 묻거나 요청할 때(O-hq-신호알림, 2026-11-29 선생님 "급한건 즉시라고 표기하라고")**: 허브 `core/signal/hq/inbox/`에 편지 한 장(틀은 허브 `core/signal/README.md` 2절). 급한 일은 반드시 `급함: 즉시`(서버가 신호 수신기를 바로 깨워 몇 분 안에 처리, 선생님 휴대폰에 한 줄 알림), 나머지는 `급함: 다음 정기`(실행기 정기 12:17·21:17이 줍는다). 회신·보고는 `다음 정기`. 키·개인 정보·보유 종목은 쓰지 않는다(비공개 내용은 seoks-ledger `mail/<앱>/`에 두고 경로만).
 
 ## 0. 준비
 1. 저장소 붙이기: `add_repo`(hangseokemail-spec/hangseokemail-spec.github.io, push) → `git clone --depth 1 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io /home/claude/hangseokemail-spec.github.io` → `register_repo_root`.
