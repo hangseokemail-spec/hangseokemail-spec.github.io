@@ -29,6 +29,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--brass);outline-offset:2px;border-radius:4px}
 .num{font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)}
+.gain{color:#1f8a4c} .loss{color:#c62f2f}
 p,li,dd,.j{text-align:justify}
 
 header.top{position:sticky;top:0;z-index:30;background:rgba(237,241,242,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
@@ -37,9 +38,9 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(237,241,242,.93);bac
 .back:hover,.back:active{background:#dfe6e8}
 .brand{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
 .brand small{font-family:var(--sans);font-weight:600;font-size:12.5px;color:var(--brass);margin-left:6px;letter-spacing:0}
-.fresh{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mute);white-space:nowrap}
-.fresh i{width:8px;height:8px;border-radius:50%;background:#b9c3c8}
-.fresh.ok i{background:var(--keel)} .fresh.late i{background:var(--r2)}
+.arch{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.arch select{padding:5px 8px;border:1px solid var(--rule);border-radius:8px;background:#fff;font-size:13.5px;font-weight:700;color:var(--ink);max-width:132px}
+@media (max-width:440px){ .arch span{display:none} .brand{font-size:17.5px} .bar{gap:10px} }
 nav.tabs{max-width:1120px;margin:0 auto;padding:6px 14px 0;display:flex;gap:4px}
 .tab{border:0;background:none;padding:8px 12px 10px;cursor:pointer;font-size:15.5px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
 .tab span{font-weight:500;font-size:12.5px;margin-left:5px}
@@ -134,8 +135,6 @@ table.t tr.now td{background:#f3ead4;font-weight:700}
 .votes div{background:#fff;border:1px solid var(--hair);border-radius:8px;padding:10px;font-size:14px}
 .votes b{display:block}
 .chair{border-left:4px solid var(--brass);padding:6px 0 6px 12px;margin-top:10px}
-.archive{margin-top:30px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
-.archive select{padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff}
 
 h1.mt{font-family:var(--serif);font-weight:900;font-size:clamp(26px,4.2vw,36px);letter-spacing:-.03em;margin:26px 0 4px;line-height:1.25}
 .ports{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
@@ -170,6 +169,38 @@ table.hold .nm{font-size:13px;color:var(--ink2)}
 .rng button{border:1px solid var(--rule);background:none;border-radius:999px;padding:4px 12px;font-size:13.5px;cursor:pointer;margin-left:4px}
 .rng button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .ch{display:block;width:100%;height:auto}
+.mini2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{border:1px solid var(--hair);border-radius:12px;padding:10px 12px 8px}
+.mini h4{margin:0;font-size:15px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mini h4 b{font-size:19px;font-weight:900}
+.mini h4 small{font-weight:500;font-size:12.5px;color:var(--mute)}
+.mini .dd{margin:2px 0 0;font-size:12.5px;color:var(--mute);text-align:left}
+@media (max-width:700px){ .mini2{grid-template-columns:1fr} }
+.wk-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.wk-nav button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wk-nav button:disabled{opacity:.35;cursor:default}
+.wk-nav b{font-size:15px;text-align:center}
+.wk-nav b small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.wk{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid var(--hair);border-radius:12px;font-size:13.5px}
+.wk th,.wk td{padding:8px 7px;border-bottom:1px solid var(--hair);vertical-align:top;text-align:left}
+.wk thead th{font-size:12.5px;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--ink)}
+.wk thead th small{display:block;font-weight:500;color:var(--mute)}
+.wk th.nm{width:106px} .wk .wcol{width:96px;background:#f6f4ee}
+.wk td .pf{display:block;font-size:12.5px;color:var(--ink2);line-height:1.45;text-align:left}
+.wk td .r1{display:block;font-weight:800;margin-top:3px}
+.wk td.off{color:#9aa6ad;background:#f4f6f7;font-size:12.5px}
+.wk td .soft{color:var(--mute);font-weight:600}
+.wk tr:last-child td,.wk tr:last-child th{border-bottom:0}
+.wk-m{display:none}
+.wk-day{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:9px 12px;margin-bottom:8px}
+.wk-day h5{margin:0 0 6px;font-size:14px}
+.wk-day h5 small{font-weight:500;color:var(--mute);margin-left:6px}
+.wk-day .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+.wk-day .g div{min-width:0} .wk-day .g em{font-style:normal;font-weight:700;display:block;font-size:12px;color:var(--mute)}
+.wk-day.sum{background:#f6f4ee}
+.wk-day .pf{display:block;font-size:12.5px;color:var(--ink2);line-height:1.45} .wk-day .r1{display:block;font-weight:800;margin-top:2px}
+@media (max-width:700px){ .wk{display:none} .wk-m{display:block} }
+.pt-fold{margin-top:22px}
 .why2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .why2>div>h3{font-family:var(--serif);font-weight:900;font-size:20px;margin:0 0 10px;padding-bottom:8px;border-bottom:3px solid var(--alpha)}
 .why2>div.k>h3{border-bottom-color:var(--keel)}
@@ -334,7 +365,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
   .pt-full{font-size:13.5px}
 }
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
-@media print{header.top,.archive,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
+@media print{header.top,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
 </style>
 </head>
 <body>
@@ -342,7 +373,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
   <div class="bar">
     <a class="back" href="/">‹ 가판대</a>
     <span class="brand">Seok's Bridge</span>
-    <span class="fresh" id="fresh"><i></i><span>자료 확인 중</span></span>
+    <label class="arch"><span>지난 호</span><select id="arch" aria-label="지난 호 보기"><option>최신 호</option></select></label>
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="brief" aria-selected="true">Brief</button>
@@ -478,13 +509,14 @@ addEventListener('hashchange', route);
 let rt, lastW = innerWidth;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if ($('#v-model').classList.contains('on')) drawCharts(); if ($('#v-brief').classList.contains('on')) route(); }, 250); });
 
-get('../core/fresh/status.json').then(s => {
-  const late = (s.items || []).filter(i => i.state !== 'ok');
-  const el = $('#fresh');
-  el.className = 'fresh ' + (late.length ? 'late' : 'ok');
-  el.lastChild.textContent = late.length ? `늦은 자료 ${late.length}개` : '자료 모두 최신';
-  el.title = late.length ? late.map(i => `${i.app}: 기대 ${i.expected}, 실제 ${i.actual}`).join('\n') : `점검 ${s.checked_at}`;
-}).catch(() => {});
+/* ---------- 머리줄 '지난 호' 고르기 (O-desk-주간표: 신선도 표시 자리) ---------- */
+function archFill(cur) {
+  const el = $('#arch'); if (!el || !D.eidx) return;
+  const list = D.eidx.list.slice().reverse(), sel = cur || D.eidx.latest;
+  el.innerHTML = list.map(d => `<option value="${d}" ${d === sel ? 'selected' : ''}>${wd(d)} 호</option>`).join('');
+}
+$('#arch').onchange = ev => { location.hash = 'brief/' + ev.target.value; scrollTo(0, 0); };
+get('../core/bridge/editions/index.json').then(x => { D.eidx = D.eidx || x; archFill(D.curEd); }).catch(() => {});
 
 /* ---------- 계기판 ---------- */
 function dial(segs, v, showLabels) {
@@ -597,9 +629,8 @@ async function showBrief(date) {
       <h2 class="sec">다가오는 일정</h2>
       <ul class="watch" data-g>${(e.watch || []).map(w => `<li><time>${sdate(w.date)}</time><span>${esc(w.what)}</span></li>`).join('')}</ul>
       <p class="note" style="margin-top:22px">두 모델 포트폴리오가 오늘 무엇을 샀고 왜 샀는지는 <a href="#model">Model Portfolio</a>에 있다.</p>
-      <div class="archive"><label for="arch">지난 총평</label><select id="arch">${D.eidx.list.slice().reverse().map(d => `<option value="${d}" ${d === ed ? 'selected' : ''}>${kdate(d)}</option>`).join('')}</select></div>
       </div>`;
-    $('#arch').onchange = ev => location.hash = 'brief/' + ev.target.value;
+    D.curEd = ed; archFill(ed);
     gloss(el);
   } catch (err) {
     el.innerHTML = `<div class="empty">총평 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`;
@@ -807,29 +838,101 @@ function reasons(mid) {
       ${(c.playbook || []).length ? `<details><summary>신호가 오면 이렇게 한다</summary><ul>${c.playbook.map(x => `<li><b>${esc(x.if)}</b> → ${esc(x.then)}</li>`).join('')}</ul></details>` : ''}
     </article>`; }).join('') + closed.map(([t, c]) => `<article class="card" data-g><div class="top"><h4>${t}<small>${esc(c.name || '')}</small></h4><span class="w">0%</span></div><span class="tag">매도</span><p>${esc(c.why_sold || c.reason || '')}</p></article>`).join('');
 }
-function chart(el, keys, mode) {
-  const {nav} = D.m, range = D.range || 'all';
+/* ---------- 작은 그래프 둘(O-desk-주간표): 모델 하나 + S&P 500·나스닥 100 옅게 ---------- */
+function chart(el, mid) {
+  const {nav} = D.m, range = D.range || 'all', keys = [mid, 'spy', 'qqq'];
   const cut = range === 'all' ? 0 : Math.max(0, nav.dates.length - ({'1m': 22, '3m': 64}[range]));
   const dates = nav.dates.slice(cut);
-  const W = Math.max(300, el.clientWidth), H = mode === 'dd' ? Math.round(Math.max(190, W * .28)) : Math.round(Math.max(320, Math.min(540, W * (W < 600 ? .85 : .48))));
-  const L = 54, R = 14, T = 14, B = 30;
-  const ser = keys.map(k => { const v = nav[k].slice(cut);
-    if (mode === 'dd') { let pk = -Infinity; return v.map(x => { pk = Math.max(pk, x); return (x / pk - 1) * 100; }); }
-    return v.map(x => (x / v[0] - 1) * 100); });
-  let lo = Math.min(0, ...ser.flat()), hi = Math.max(mode === 'dd' ? 0 : 1, ...ser.flat());
+  const W = Math.max(260, el.clientWidth), H = Math.round(Math.max(170, Math.min(250, W * (W < 600 ? .52 : .42))));
+  const L = 48, R = 62, T = 12, B = 26;
+  const ser = keys.map(k => { const v = nav[k].slice(cut); return v.map(x => (x / v[0] - 1) * 100); });
+  let lo = Math.min(0, ...ser.flat()), hi = Math.max(1, ...ser.flat());
   if (hi - lo < 2) { hi += 1; lo -= 1; }
-  const pad = (hi - lo) * .08; lo -= pad; if (mode !== 'dd') hi += pad;
+  const pad = (hi - lo) * .1; lo -= pad; hi += pad;
   const n = dates.length, X = i => L + (n < 2 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1)), Y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-  const step = [.5, 1, 2, 2.5, 5, 10, 20, 25, 50].find(s => (hi - lo) / s <= 6) || 100;
+  const step = [.5, 1, 2, 2.5, 5, 10, 20, 25, 50].find(s => (hi - lo) / s <= 4) || 100;
   let g = '';
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const z = Math.abs(v) < 1e-9; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${z ? '#14232e' : '#dde4e7'}" stroke-width="${z ? 1.3 : 1}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="#5b6b75">${v > 0 ? '+' : ''}${+v.toFixed(1)}%</text>`; }
-  const xl = n < 2 ? [0] : [...new Set([0, Math.floor((n - 1) / 2), n - 1])];
-  xl.forEach(i => g += `<text x="${X(i)}" y="${H - 8}" text-anchor="${n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle'}" font-size="13" fill="#5b6b75">${sdate(dates[i])}</text>`);
-  ser.forEach((s, j) => { const k = keys[j], c = MC[k], w = k.startsWith('m') ? 3.5 : 2.2;
-    g += `<polyline fill="none" stroke="${c}" stroke-width="${w}"${k === 'qqq' ? ' stroke-dasharray="7 5"' : ''} stroke-linejoin="round" points="${s.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(n - 1)}" cy="${Y(s[n - 1])}" r="${w + 1.5}" fill="${c}"/>`; });
-  el.innerHTML = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode === 'dd' ? '고점 대비 낙폭' : '누적 수익률'}">${g}</svg>`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const z = Math.abs(v) < 1e-9; g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${z ? '#14232e' : '#e6ebed'}" stroke-width="${z ? 1.2 : 1}"/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="11.5" fill="#5b6b75">${v > 0 ? '+' : ''}${+v.toFixed(1)}%</text>`; }
+  const xl = n < 2 ? [0] : [...new Set([0, n - 1])];
+  xl.forEach(i => g += `<text x="${X(i)}" y="${H - 7}" text-anchor="${n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle'}" font-size="11.5" fill="#5b6b75">${sdate(dates[i])}</text>`);
+  const ends = [];
+  ser.slice().reverse().forEach((s, jj) => { const j = keys.length - 1 - jj, k = keys[j], c = MC[k], main = j === 0, w = main ? 3 : 1.6;
+    g += `<polyline fill="none" stroke="${c}" stroke-width="${w}"${main ? '' : ' stroke-opacity=".5"'}${k === 'qqq' ? ' stroke-dasharray="6 4"' : ''} stroke-linejoin="round" points="${s.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(n - 1)}" cy="${Y(s[n - 1])}" r="${main ? 4.2 : 2.6}" fill="${c}"${main ? '' : ' fill-opacity=".6"'}/>`;
+    ends.push({y: Y(s[n - 1]), v: s[n - 1], c, main}); });
+  // 끝 값 숫자: 겹치지 않게 세로로 밀어 놓기
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  ends.forEach(e => g += `<text x="${X(n - 1) + 7}" y="${e.y + 4}" font-size="${e.main ? 13 : 11}" font-weight="${e.main ? 800 : 600}" fill="${e.c}"${e.main ? '' : ' fill-opacity=".8"'}>${pct(e.v)}</text>`);
+  el.innerHTML = `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${MN[mid]} 누적 수익률과 지수 비교">${g}</svg>`;
+  const v = nav[mid].slice(cut), now = (v[v.length - 1] / Math.max(...v) - 1) * 100, r = (v[v.length - 1] / v[0] - 1) * 100;
+  const h = $('#mh-' + mid); if (h) h.innerHTML = `<i class="dot" style="background:${MC[mid]}"></i>${MN[mid]} <b class="num" style="color:${MC[mid]}">${pct(r)}</b><small>S&amp;P 500 ${pct((nav.spy[nav.spy.length - 1] / nav.spy[cut] - 1) * 100)} · 나스닥 100 ${pct((nav.qqq[nav.qqq.length - 1] / nav.qqq[cut] - 1) * 100)}</small>`;
+  const d = $('#dd-' + mid); if (d) d.textContent = `현재 낙폭 ${pct(now)} · 최대 낙폭 ${pct(mdd(v))}`;
 }
-function drawCharts() { const a = $('#ch-ret'), b = $('#ch-dd'); if (a) chart(a, ['m1', 'm2', 'spy', 'qqq'], 'ret'); if (b) chart(b, ['m1', 'm2', 'spy', 'qqq'], 'dd'); }
+function drawCharts() { ['m1', 'm2'].forEach(m => { const el = $('#ch-' + m); if (el) chart(el, m); }); }
+
+/* ---------- 주간 표(O-desk-주간표): 가로 = 그 주 미국 거래일 + 주간, 세로 = Alpha·Keel·S&P 500·나스닥 100 ---------- */
+const dAdd = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const monOf = s => { const d = new Date(s + 'T12:00:00Z'); return dAdd(s, -((d.getUTCDay() + 6) % 7)); };
+function wkList() {
+  const {nav} = D.m, a = monOf(nav.dates[0]), b = monOf(nav.dates[nav.dates.length - 1]), out = [];
+  for (let m = a; m <= b; m = dAdd(m, 7)) out.push(m);
+  return out;
+}
+function pfText(mid, date) {
+  const day = D.hv && (D.hv.days || []).find(x => x.date === date), M = day && day[mid];
+  if (!M) return '';
+  const pos = (M.pos || []).slice().sort((a, b) => b.w - a.w), top = pos.slice(0, 3).map(p => `${esc(p.t)} ${fmt(p.w, 0)}`);
+  if (pos.length > 3) top.push(`외 ${pos.length - 3}`);
+  if (M.cash_w != null && M.cash_w >= 0.5) top.push(`현금 ${fmt(M.cash_w, 0)}`);
+  return top.join(' · ') || '현금 100';
+}
+function wkData(mon) {
+  const {nav} = D.m, base = nav.dates[0], last = nav.dates[nav.dates.length - 1], cal = D.cal || {closed: {}, half_days: []};
+  const days = [0, 1, 2, 3, 4].map(k => { const d = dAdd(mon, k), i = nav.dates.indexOf(d);
+    const st = (cal.closed || {})[d] ? 'closed' : d < base ? 'pre' : d === base ? 'base' : i > 0 ? 'data' : 'wait';
+    return {d, i, st, half: (cal.half_days || []).includes(d), why: (cal.closed || {})[d] || ''}; });
+  const fri = dAdd(mon, 4);
+  let p = -1, e = -1; nav.dates.forEach((d, i) => { if (d < mon) p = i; if (d <= fri) e = i; });
+  if (p < 0) p = 0;
+  const done = days.every(x => x.st !== 'wait');
+  return {mon, days, p, e, done, any: e > p};
+}
+function wkCell(key, x, W) {
+  const {nav} = D.m;
+  if (x.st === 'closed') return `<td class="off" title="${esc(x.why)}">휴장</td>`;
+  if (x.st === 'pre') return `<td class="off">출발 전</td>`;
+  const pf = key.startsWith('m') ? pfText(key, x.d) : '';
+  if (x.st === 'base') return `<td>${pf ? `<span class="pf">${key.startsWith('m') ? '전부 현금' : ''}</span>` : ''}<span class="r1 soft">출발</span></td>`;
+  if (x.st === 'wait') return `<td class="off">${x.d > nav.dates[nav.dates.length - 1] ? '' : '자료 없음'}</td>`;
+  const r = (nav[key][x.i] / nav[key][x.i - 1] - 1) * 100;
+  return `<td>${pf ? `<span class="pf">${pf}</span>` : ''}<span class="r1 num ${r > 0 ? 'gain' : r < 0 ? 'loss' : ''}">${pct(r)}</span></td>`;
+}
+function wkSum(key, W) {
+  const {nav} = D.m;
+  if (!W.any) return '<td class="wcol off">—</td>';
+  const r = (nav[key][W.e] / nav[key][W.p] - 1) * 100;
+  return W.done ? `<td class="wcol"><span class="r1 num ${r > 0 ? 'gain' : r < 0 ? 'loss' : ''}" style="margin:0;font-size:15px">${pct(r)}</span></td>`
+    : `<td class="wcol"><span class="soft" style="font-size:12px">진행 중</span><span class="r1 num soft">${pct(r)}</span></td>`;
+}
+function wkDraw() {
+  const box = $('#wk-box'); if (!box) return;
+  const L = wkList(); if (D.wk == null || D.wk >= L.length) D.wk = L.length - 1;
+  const W = wkData(L[D.wk]), keys = ['m1', 'm2', 'spy', 'qqq'];
+  const hd = x => `${wd(x.d)}${x.st === 'closed' ? '<small>휴장</small>' : x.half ? '<small>반일장</small>' : x.st === 'base' ? '<small>출발일</small>' : ''}`;
+  const latest = D.wk === L.length - 1;
+  const notes = W.days.filter(x => x.st === 'base' || x.st === 'closed' || x.half).map(x => `${sdate(x.d)} ${x.st === 'base' ? '출발' : x.st === 'closed' ? '휴장' : '반일장'}`);
+  const mob = W.days.map(x => `<div class="wk-day"><h5>${wd(x.d)}<small>${x.st === 'closed' ? '휴장' : x.st === 'pre' ? '출발 전' : x.st === 'base' ? '출발일' : x.half ? '반일장' : x.st === 'wait' ? '아직' : ''}</small></h5>${['closed', 'pre', 'wait'].includes(x.st) ? '' :
+    `<div class="g">${keys.map(k => { const c = wkCell(k, x).replace(/^<td[^>]*>|<\/td>$/g, ''); return `<div><em>${MN[k]}</em>${c}</div>`; }).join('')}</div>`}</div>`).join('') +
+    `<div class="wk-day sum"><h5>주간<small>${W.done ? '그 주 마감' : '진행 중'}</small></h5><div class="g">${keys.map(k => `<div><em>${MN[k]}</em>${wkSum(k, W).replace(/^<td[^>]*>|<\/td>$/g, '')}</div>`).join('')}</div></div>`;
+  box.innerHTML = `<div class="wk-nav"><button type="button" data-wk="-1" ${D.wk ? '' : 'disabled'}>◀ 지난주</button>
+      <b>${sdate(W.mon)}~${sdate(dAdd(W.mon, 4))}${latest ? (monOf(new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10)) === W.mon ? ' · 이번 주' : ' · 최근 주') : ''}<small>${esc(notes.join(' · '))}</small></b>
+      <button type="button" data-wk="1" ${latest ? 'disabled' : ''}>${D.wk === L.length - 2 ? '이번 주' : '다음 주'} ▶</button></div>
+    <table class="wk"><thead><tr><th class="nm"></th>${W.days.map(x => `<th>${hd(x)}</th>`).join('')}<th class="wcol">주간<small>${W.done ? '그 주 마감' : '진행 중'}</small></th></tr></thead><tbody>
+      ${keys.map(k => `<tr><th class="nm"><i class="dot" style="background:${MC[k]}"></i>${MN[k]}</th>${W.days.map(x => wkCell(k, x)).join('')}${wkSum(k, W)}</tr>`).join('')}
+    </tbody></table>
+    <div class="wk-m">${mob}</div>
+    <p class="note" style="margin:8px 0 0">모델 칸은 그날 장 마감 보유(비중 큰 순 3개, %)와 그날 수익률이다. 주간은 그 주 마지막 거래일이 반영되면 확정된다. 수익률은 오르면 초록, 내리면 빨강.</p>`;
+  box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { D.wk = Math.max(0, Math.min(L.length - 1, D.wk + +b.dataset.wk)); wkDraw(); });
+}
 async function showModel() {
   const el = $('#v-model');
   try { await loadModel(); } catch (e) { el.innerHTML = '<div class="empty">모델 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
@@ -837,6 +940,7 @@ async function showModel() {
   let E = null; try { E = await loadEdition(); } catch (e) {}
   try { D.pt = D.pt || await get('data/port_table.json'); } catch (e) { D.pt = null; }
   try { D.hv = D.hv || await get('../core/model/holdings.json'); } catch (e) { D.hv = null; }
+  try { D.cal = D.cal || (await get('../core/calendar.json')).us; } catch (e) { D.cal = D.cal || {closed: {}, half_days: []}; }
   const md = (E && E.models_diff) || {};
   const last = k => nav[k][nav[k].length - 1], ret = k => (last(k) / nav[k][0] - 1) * 100, range = D.range || 'all';
   el.innerHTML = `
@@ -854,19 +958,21 @@ async function showModel() {
     <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th></tr></thead><tbody>
       ${keys.map(k => `<tr><td><i class="dot" style="background:${MC[k]}"></i><b>${MN[k]}</b></td><td>${usd(last(k))}</td><td class="${cls(ret(k))}"><b>${pct(ret(k))}</b></td><td class="opt">${pct(mdd(nav[k]))}</td><td class="opt">${k.startsWith('m') ? fmt(nav.expo[k][nav.expo[k].length - 1], 0) + '%' : '100%'}</td></tr>`).join('')}
     </tbody></table>
-    <div class="chartbox"><div class="ctl"><div class="legend">${keys.map(k => `<span><i style="background:${k === 'qqq' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : MC[k]}"></i>${MN[k]}</span>`).join('')}</div>
+    <div class="chartbox"><div class="ctl"><div class="legend">${keys.map(k => `<span><i style="background:${k === 'qqq' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : MC[k]};${k.startsWith('m') ? '' : 'opacity:.55'}"></i>${MN[k]}</span>`).join('')}</div>
       <div class="rng">${[['1m', '1개월'], ['3m', '3개월'], ['all', '전체']].map(([k, nn]) => `<button data-r="${k}" aria-pressed="${range === k}">${nn}</button>`).join('')}</div></div>
-      <p class="note" style="margin:0 0 4px">누적 수익률</p><div id="ch-ret"></div>
-      <p class="note" style="margin:14px 0 4px" data-g>고점 대비 낙폭(아래로 갈수록 많이 떨어진 것)</p><div id="ch-dd"></div>
-      ${nav.dates.length < 4 ? '<p class="note">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
+      <div class="mini2">${['m1', 'm2'].map(m => `<div class="mini"><h4 id="mh-${m}"></h4><div id="ch-${m}"></div><p class="dd num" id="dd-${m}"></p></div>`).join('')}</div>
+      ${nav.dates.length < 4 ? '<p class="note" style="margin:6px 0 0">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
+    <h2 class="sec">주간 표 <small>미국 장 마감 기준 · 그날 포트와 일간 수익률</small></h2>
+    <div id="wk-box"></div>
     <h2 class="sec">보유 변화 <small>날마다 무엇을 들고 있었나 · 미국 장 마감 기준 · 최근이 위</small></h2>
     <div class="hv-ctl"><div class="seg" role="group" aria-label="모델 고르기">${[['both', '나란히'], ['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button type="button" data-hvm="${k}" aria-pressed="${(D.hvm || 'both') === k}">${nn}</button>`).join('')}</div>
       <p class="hv-lg"><span><b style="color:#2f7d4f">+ 새로</b> 들어온 종목</span><span><b style="color:#7d8a92;text-decoration:line-through">− 빠짐</b> 나간 종목</span><span><b class="up">▲</b>/<b class="down">▼</b> 비중이 바뀐 종목(매매, 또는 가격만으로 2%p 넘게)</span><span><b style="color:var(--brass2)">예정</b>(점선) 아직 체결 안 된 주문</span><span>표시가 붙은 칸을 누르면 이유가 나온다</span></p></div>
     <div id="hv-box" class="hv-wrap"></div>
-    <h2 class="sec">날짜별 포트 변화 <small>미국 장 마감 기준 · 최근이 위</small></h2>
+    <details class="fold pt-fold" id="pt-fold"><summary>전체 날짜 보기 — 날짜별 포트 변화 (처음부터, 최근이 위)</summary><div class="in">
     <div class="pt-ctl"><div class="rng" role="group" aria-label="모델 고르기">${[['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button data-pm="${k}" aria-pressed="${(D.ptm || 'm1') === k}">${nn}</button>`).join('')}</div>
       <p class="note" style="margin:0"><span class="up">▲ 산 것·늘린 것</span> · <span class="down">▼ 판 것·줄인 것</span> (수익률도 오르면 빨강·내리면 파랑). 기본은 그날 바뀐 종목만 — 줄을 누르면 그날 전체 보유가 열린다.</p></div>
     <div id="pt-box" class="pt">${D.pt ? '' : '<p class="empty">표 자료를 읽지 못했다. 잠시 뒤 다시 열어 주세요.</p>'}</div>
+    </div></details>
     <h2 class="sec">무엇을 왜 사고, 언제 파나</h2>
     <div class="why2"><div><h3>Alpha · 시장을 이겨라</h3>${reasons('m1')}</div><div class="k"><h3>Keel · 시장만큼, 낙폭은 작게</h3>${reasons('m2')}</div></div>
     <details class="fold"><summary>매매 내역 보기 (처음부터 모두)</summary><div class="in">
@@ -879,12 +985,13 @@ async function showModel() {
     const rows = tr.filter(t => (!m || t.model === m) && (!s || t.side === s) && (!q || t.t.includes(q)));
     $('#tr-tbl tbody').innerHTML = rows.map(t => `<tr><td>${sdate(t.date)}</td><td>${MN[t.model]}</td><td><b>${t.t}</b></td><td class="${t.side === 'buy' ? 'up' : t.side === 'sell' ? 'down' : ''}">${{buy: '매수', sell: '매도', div: '배당'}[t.side]}</td><td class="r">${fmt(t.shares)}</td><td class="r">$${fmt(t.price, 2)}</td><td class="r">${usd(t.value)}</td><td class="r ${cls(t.pnl)}">${t.pnl == null ? '' : (t.pnl > 0 ? '+' : '') + usd(t.pnl)}</td><td>${esc(t.reason)}${t.edition ? ` <a href="#brief/${t.edition}">그날 총평</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">아직 체결된 매매가 없다. 첫 주문은 다음 미국 정규장 시가에 체결된다.</td></tr>'; };
   ['#f-m', '#f-side'].forEach(s => $(s).onchange = fill); $('#f-t').oninput = fill; fill();
-  el.querySelectorAll('.rng button').forEach(b => b.onclick = () => { D.range = b.dataset.r; el.querySelectorAll('.rng button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawCharts(); });
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { D.range = b.dataset.r; el.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawCharts(); });
   el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { D.ptm = b.dataset.pm; el.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); ptDraw(); });
   el.querySelectorAll('[data-hvm]').forEach(b => b.onclick = () => { D.hvm = b.dataset.hvm; el.querySelectorAll('[data-hvm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hvDraw(); });
   hvDraw();
   if (D.pt) ptDraw();
   drawCharts();
+  wkDraw();
   gloss(el);
 }
 
