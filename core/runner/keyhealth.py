@@ -17,6 +17,8 @@ from zoneinfo import ZoneInfo
 KST = ZoneInfo('Asia/Seoul')
 HUB = os.environ.get('RUNNER_HUB', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
+# 결과는 작업 폴더(서버가 커밋하는 허브 작업본)에 쓴다 — RUNNER_HUB는 실행기 자신의 사본이라 거기 쓰면 안 올라감(11/29 19:05 첫 정기에서 겪음)
+OUT = os.getcwd() if os.path.isdir(os.path.join(os.getcwd(), 'core', 'signal')) else HUB
 UA = 'seoks-keyhealth/1.0'
 WARN_DAYS = (3,)          # 만료일을 아는 키만, 3일 전 한 번
 REMIND_DAYS = 3
@@ -299,8 +301,8 @@ def main():
             seen[k] = dict(prev, first=first)
     os.makedirs(os.path.dirname(sp), exist_ok=True)
     json.dump(seen, open(sp, 'w'))
-    os.makedirs(os.path.join(HUB, 'core', 'ops'), exist_ok=True)
-    with open(os.path.join(HUB, 'core', 'ops', 'keyhealth.json'), 'w', encoding='utf-8') as f:
+    os.makedirs(os.path.join(OUT, 'core', 'ops'), exist_ok=True)
+    with open(os.path.join(OUT, 'core', 'ops', 'keyhealth.json'), 'w', encoding='utf-8') as f:
         json.dump(pub, f, ensure_ascii=False, indent=1)
     if alert:
         lines, short = [], []
@@ -312,7 +314,7 @@ def main():
             lines.append(f'- **{nm}**(`{k}`): {what}' + (f" ({'; '.join(r['job_fail'])})" if r.get('job_fail') else '')
                          + f'\n  - 다시 받는 곳: {where}\n  - 넣는 법: 서버 터미널 `{cmd}`')
             short.append(f"{nm} {'만료' if r['status'] == 'bad' else '곧 만료' if r['status'] == 'warn' else '의심'}")
-        fn = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{stamp:%Y%m%d-%H%M}-키알림-{len(alert)}개.md")
+        fn = os.path.join(OUT, 'core', 'signal', 'hq', 'inbox', f"{stamp:%Y%m%d-%H%M}-키알림-{len(alert)}개.md")
         os.makedirs(os.path.dirname(fn), exist_ok=True)
         with open(fn, 'w', encoding='utf-8') as f:
             f.write(f"""# 키 알림: {', '.join(short)}
