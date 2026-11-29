@@ -1085,6 +1085,7 @@ const AE_WD = d => d ? `${sdate(d)}(${'일월화수목금토'[new Date(d + 'T12:
 const aeHoldDay = b => b.asof_range ? (b.asof_range[0] !== b.asof_range[1] ? `${AE_WD(b.asof_range[0])}~${AE_WD(b.asof_range[1])}` : AE_WD(b.asof_range[0])) : '–';
 const aePriceDay = b => AE_WD(b.price_asof || ((b.bench || {}).spx || {ret: {}}).ret.asof);
 async function loadAE() { D.ae = D.ae || await get('../core/etf/board.json'); return D.ae; }
+const aeB = (e, b, k) => k === 'max' && e.ret && e.ret.bmax && e.ret.bmax[AE_ST.bench] != null ? e.ret.bmax[AE_ST.bench] : ((b.bench[AE_ST.bench] || {}).ret || {})[k];
 const aePct = (v, d = 1) => v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${fmt(v, d)}%</span>`;
 function aeAgg(etfs) {
   const m = {};
@@ -1109,17 +1110,17 @@ function aeEtfCard(e, b) {
   const r = e.ret || {}, ch = e.chg || {};
   const chips = (arr, c, lab, f) => arr && arr.length ? `<div class="ae-chg ${c}">${lab} ${arr.map(x => `<span title="${esc(x[1])}">${esc(x[0])}${f ? ' ' + f(x) : ''}</span>`).join('')}</div>` : '';
   return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>
-    <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${esc(bn.name || '')} ${br[k] == null ? '–' : (br[k] > 0 ? '+' : '') + fmt(br[k], 1) + '%'}</small></div>`).join('')}</div>
+    <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${esc(bn.name || '')} ${aeB(e, b, k) == null ? '–' : (aeB(e, b, k) > 0 ? '+' : '') + fmt(aeB(e, b, k), 1) + '%'}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
     ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
     ${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}</div>`;
 }
 function aeWin(b) {
   const bn = b.bench[AE_ST.bench], k = AE_ST.per, bv = bn && bn.ret ? bn.ret[k] : null;
   if (bv == null) return `<p class="note">수익률 자료(토스증권 일봉)가 아직 없다 — 서버 etf-board가 돌면 채워진다.</p>`;
-  const win = b.etfs.filter(e => e.ret && e.ret[k] != null && e.ret[k] > bv).sort((x, y) => y.ret[k] - x.ret[k]);
+  const win = b.etfs.filter(e => e.ret && e.ret[k] != null && e.ret[k] > aeB(e, b, k)).sort((x, y) => (y.ret[k] - aeB(y, b, k)) - (x.ret[k] - aeB(x, b, k)));
   const rows = aeAgg(win).slice(0, 10);
-  return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)})을 이긴 상품 <b>${win.length}개</b> / ${b.etfs.filter(e => e.ret && e.ret[k] != null).length}개</p>
-    <div class="ae-win"><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${esc(e.house)}</small></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - bv)}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div>
+  return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)}${k === 'max' ? ', 늦게 상장한 ETF는 그 ETF 첫날부터 같은 기간으로 비교' : ''})을 이긴 상품 <b>${win.length}개</b> / ${b.etfs.filter(e => e.ret && e.ret[k] != null).length}개</p>
+    <div class="ae-win"><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${esc(e.house)}</small></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div>
     <div><div class="ae-lab">이긴 상품들이 공통으로 많이 든 것</div>${rows.length ? aeBars(rows, win.length, 'c') : ''}</div></div>`;
 }
 function aeHouse(b) {

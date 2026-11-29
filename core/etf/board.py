@@ -130,6 +130,18 @@ def main():
     for e in etfs:
         e['ret'] = rets(closes.get(e['code']))
     bench = {k: {'code': c, 'name': n, 'ret': rets(closes.get(c))} for k, (c, n) in BENCH.items()}
+    # '200일'은 ETF마다 출발일이 다를 수 있어(늦게 상장) 기준도 그 ETF 출발일부터 잰다
+    for e in etfs:
+        f = (e.get('ret') or {}).get('from')
+        if not f:
+            continue
+        bm = {}
+        for k, (c, n) in BENCH.items():
+            bars = closes.get(c) or []
+            base = next((v for d, v in bars if d >= f), None)
+            if base and bars:
+                bm[k] = round((bars[-1][1] / base - 1) * 100, 2)
+        e['ret']['bmax'] = bm
 
     # 집계
     N = len(etfs)
