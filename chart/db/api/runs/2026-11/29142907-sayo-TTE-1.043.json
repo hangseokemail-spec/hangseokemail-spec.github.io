@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:29:07+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "TTE",
+ "usd": 1.0433,
+ "tokens_in": 118365,
+ "tokens_out": 19805,
+ "tokens": {
+  "in": 23752,
+  "out": 19805,
+  "cache_write": 17651,
+  "cache_read": 76962
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "TTE 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3115,
+   "cache_write": 17651,
+   "cache_read": 10415,
+   "usd": 0.1531
+  },
+  {
+   "label": "TTE 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3213,
+   "cache_write": 0,
+   "cache_read": 28066,
+   "usd": 0.0703
+  },
+  {
+   "label": "TTE 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3482,
+   "cache_write": 0,
+   "cache_read": 28066,
+   "usd": 0.0757
+  },
+  {
+   "label": "TTE 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23404,
+   "out": 9995,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7442
+  }
+ ]
+}

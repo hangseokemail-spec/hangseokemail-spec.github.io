@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "TTE",
+   "n": "TotalEnergies SE",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "싸고 배당도 좋지만 지금은 돈이 빠지는 자리예요. 80~82달러에서 나눠 사요",
+   "price": 85.83,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "ARM",
    "n": "Arm Holdings plc",
    "date": "2026-11-29",
@@ -826,5 +837,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:24 KST"
+ "updated": "2026-11-29 14:29 KST"
 }
