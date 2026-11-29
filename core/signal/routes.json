@@ -66,13 +66,6 @@
    "home_routine": "trig_014qJ6JTPQqwQWAXAqksq4By",
    "max_per_day": 2
   },
-  "bios": {
-   "name": "바이오스",
-   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
-   "token_secret": "SIG_TOKEN_hq",
-   "home_routine": "",
-   "note": "칸만"
-  },
   "nova": {
    "name": "Nova",
    "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",

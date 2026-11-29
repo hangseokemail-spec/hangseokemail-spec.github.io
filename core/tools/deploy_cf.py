@@ -14,7 +14,7 @@ import argparse, os, re, shutil, subprocess, sys, tempfile
 
 PROJECT = 'seoks'
 # 허브 저장소가 맨 위(/), 나머지는 /<이름>/ — GitHub Pages 시절 주소와 같다.
-SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'bios', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok']
+SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok']
 SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
@@ -29,6 +29,11 @@ HEADERS = """/*
 /
   Cache-Control: no-cache
 """
+
+# 내린 앱(폐간): 지난 호 주소까지 닫는다. 404.html이 없으면 Pages가 없는 주소에 홈 화면을 200으로 주므로 홈으로 넘긴다(302 — 되살릴 때 브라우저에 남지 않게).
+# 바이오스 2026-11-29 선생님 "지난호 주소도 다 없애줘"(O-hq-바이오스폐간-2). 저장소 hangseokemail-spec/bios는 지우지 않음.
+CLOSED = ['bios']
+REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
 
 
 def copy_tree(src, dst):
@@ -99,6 +104,9 @@ def main():
             shutil.rmtree(dst)
         copy_tree(src, dst)
     open(os.path.join(site, '_headers'), 'w').write(HEADERS)
+    for n in CLOSED:  # --src에 남아 있어도 싣지 않음
+        shutil.rmtree(os.path.join(site, n), ignore_errors=True)
+    open(os.path.join(site, '_redirects'), 'w').write(REDIRECTS)
     changed = rewrite(site)
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
     print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')

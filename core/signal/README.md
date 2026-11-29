@@ -10,7 +10,7 @@
 
 ## 1. 판(편지함)
 - 앱마다 `core/signal/<앱>/inbox/<YYYYMMDD-HHMM>-<제목>.md` (KST). 지휘 본부 자신은 `core/signal/hq/inbox/`.
-- 앱 이름은 `routes.json`의 `apps` 열쇠: `hq`(주문서 실행기) `paper` `bridge` `picker` `top100` `seoks` `guru13f` `bios` `nova` `gugutop` `blockpang`.
+- 앱 이름은 `routes.json`의 `apps` 열쇠: `hq`(주문서 실행기) `paper` `bridge` `picker` `top100` `seoks` `guru13f` `nova`(`bios`는 11/29 폐간으로 뺌) `gugutop` `blockpang`.
 - 받은 쪽은 처리한 편지를 `inbox/done/`으로 옮긴다(`git mv`, 지우지 않음 — 기록). 감시는 `inbox/*.md`만 보므로 done/은 다시 안 본다.
 - **공개 저장소다.** 키·비밀번호·토큰·보유 종목·아이들 이름 같은 개인 정보는 편지에 쓰지 않는다. 비공개 내용은 seoks-ledger `mail/<앱>/`(같은 규칙)에 두고, 허브 편지에는 `읽을 파일: seoks-ledger mail/<앱>/…` 경로만 적는다.
 

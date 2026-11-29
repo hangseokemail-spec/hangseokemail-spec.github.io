@@ -1621,9 +1621,6 @@
      "repo": "guru13f"
     },
     {
-     "repo": "bios"
-    },
-    {
      "repo": "nova"
     },
     {
@@ -1697,10 +1694,6 @@
      "link": "{tmp}/src/guru13f"
     },
     {
-     "repo": "bios",
-     "link": "{tmp}/src/bios"
-    },
-    {
      "repo": "nova",
      "link": "{tmp}/src/nova"
     },
@@ -1738,7 +1731,8 @@
    "where": "server",
    "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬",
    "mem_mb": 200,
-   "mem_src": "잼 wrangler RSS 198MB"
+   "mem_src": "잼 wrangler RSS 198MB",
+   "closed_note": "bios 뺌(2026-11-29 바이오스 폐간 — 지난 호 주소 /bios/는 deploy_cf.py CLOSED가 홈으로 302, O-hq-바이오스폐간-2)"
   },
   {
    "name": "signal-watch",
