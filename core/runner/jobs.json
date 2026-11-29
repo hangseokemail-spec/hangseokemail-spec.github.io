@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-29 (O-hq-액션서버 — 배포 정시 창 30초 감시: 풍향계 06:30·Paper 07:00·SEOKONOMY 07:30·Bridge 08:30)",
+ "updated": "2026-11-29 13:06 KST (A 실행기 — O-picker-주말작업)",
  "lanes": [
   "codex",
   "live-chart",
@@ -195,10 +195,39 @@
    ],
    "finally": [
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
-    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 50위 밖 네 명(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 네 명 확정·상위 100 처음 판정(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
    ],
-   "timeout_min": 120,
-   "note": "11/29 Picker 편지(깃허브 의존 없애기 1번) — 깃허브 chart-api.yml sayo-weekend(17 4 * * 6,0 UTC = 토·일 13:17 KST)을 서버로. 시총 50위 밖 네 명 하루 2종목. 키가 없거나 설정에서 끄면 건너뜀. 13~21시 게임 시간이지만 60MB라 한도 안",
+   "timeout_min": 180,
+   "note": "11/29 Picker 편지(깃허브 의존 없애기 1번, 13:10 바뀐 내용) — 깃허브 chart-api.yml sayo-weekend를 서버로. auto weekend = 주말 네 명 확정 하루 2 + 상위 100 빈 종목 처음 판정 하루 6(종목당 5~10분이라 시간 한도 180분). 키가 없거나 설정에서 끄면 건너뜀. 13~21시 게임 시간이지만 60MB라 한도 안",
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+  },
+  {
+   "name": "chart-api-sayo-seed",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python sayo_api.py auto seed"
+   ],
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 상위 100 처음 판정 채움(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ],
+   "timeout_min": 330,
+   "note": "11/29 Picker 편지(상위 100 첫 판정) — 시총 상위 100인데 판정 없는 종목(빈 29) 처음 판정을 한꺼번에. 정기 시각 없음, 깨우기(core/runner/kick/chart-api-sayo-seed.txt)로만 돈다. 선생님 11/29 12:50~12:57 '이번 주말에 한꺼번에', 월 한도 100달러(config) — 한도에 닿으면 뒤 종목부터 미룸",
    "need_1201": "아니오",
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
