@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:29:56+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "JPM",
+ "usd": 0.5581,
+ "tokens_in": 96382,
+ "tokens_out": 20561,
+ "tokens": {
+  "in": 75552,
+  "out": 20561,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "JPM 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 34278,
+   "out": 8996,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1596
+  },
+  {
+   "label": "JPM 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 41274,
+   "out": 11565,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3985
+  }
+ ]
+}
