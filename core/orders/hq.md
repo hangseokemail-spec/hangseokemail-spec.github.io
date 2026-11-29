@@ -150,3 +150,8 @@ index e1e811d..b224040 100755
 - 완료 기준: 서버에서 `cd <seoks 복제본> && python3 core/runner/checks.py keys-what`이 가장 최근 신호 이름을 찍고, factors 신호 한 번이 factors로 돎(data/runs/factors_last.json 시각이 바뀜). 회신 한 장.
 - 실행: A 실행기(지휘 본부 소관 — core/runner)
 
+
+## O-hq-바이오스폐간 바이오스 폐간 — 가판대·seoks.app에서 내리기 (11/29 11:06 선생님 "바이오스 폐간 할꺼야. 가판대에서도 내려줘")  [상태: 진행(2026-11-29 11:16 — A 실행기)]
+- 지휘 본부가 바이오스 예약 4개(기획 회의·제작·발행·공개 확인)를 이미 껐다.
+- 할 일: projects.json에서 바이오스 카드를 빼고(summaries.json 바이오스 줄은 그대로), 서버·배포·요약·신선도에서 바이오스를 기다리는 곳을 빼고, STATUS.md에 한 줄. 지난 호 주소 seoks.app/bios/는 그대로 둔다.
+- 실행: A 실행기(지휘 본부 바로 실행)
