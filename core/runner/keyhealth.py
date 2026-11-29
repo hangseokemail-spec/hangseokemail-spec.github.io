@@ -143,8 +143,8 @@ def c_dart(v):
     try:
         s = json.loads(b).get('status')
     except ValueError:
-        return by_status(code), None
-    return ('ok' if s in ('000', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), None
+        return by_status(code), f'답이 JSON 아님(HTTP {code})'
+    return ('ok' if s in ('000', '013', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), f'DART 상태 {s}'
 
 
 def c_toss():
@@ -168,16 +168,33 @@ def c_kis():
         return ('bad' if bad else 'err'), None
 
 
+def used_keys():
+    """켜져 있는 작업이 실제로 쓰는 키만 검사(꺼 둔 기능의 키로 헛알림 안 가게 — 11/29 유튜브 수집 끈 뒤 YouTube 키가 거부로 나옴)."""
+    try:
+        d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'jobs.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    used = set()
+    for j in d.get('jobs', []):
+        if j.get('name') == 'key-health' or not j.get('enabled', True) or j.get('where', 'server') == 'cloud':
+            continue
+        used.update(j.get('env', []) + j.get('env_opt', []) + list((j.get('env_map') or {}).values()))
+    if 'GH_TOKEN' in used:
+        used.add('GITHUB_TOKEN')
+    return used
+
+
 def run_checks():
     env = os.environ
     out, seen_vals = {}, {}
+    used = used_keys()
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
             ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
             ('DART_API_KEY', c_dart)]
     for name, fn in plan:
         v = (env.get(name) or '').strip()
-        if not v:
+        if not v or (used is not None and name not in used):
             continue
         if v in seen_vals:                      # 같은 값(Finviz 셋 등)은 한 번만 묻고 결과를 나눠 씀
             out[name] = dict(out[seen_vals[v]], same_as=seen_vals[v])
@@ -192,7 +209,10 @@ def run_checks():
             if st != 'bad' or attempt:
                 break
             time.sleep(30)
-        out[name] = {'status': st, 'expires': exp}
+        if exp and not str(exp)[:4].isdigit():
+            out[name] = {'status': st, 'expires': None, 'why': exp}
+        else:
+            out[name] = {'status': st, 'expires': exp}
         seen_vals[v] = name
         time.sleep(0.3)
     if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
@@ -205,7 +225,7 @@ def run_checks():
             out['KIS'] = dict(zip(('status', 'expires'), c_kis()))
         except Exception as e:  # noqa
             out['KIS'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
-    if env.get('ONESIGNAL_KEY'):
+    if env.get('ONESIGNAL_KEY') and (used is None or 'ONESIGNAL_KEY' in used):
         out['ONESIGNAL_KEY'] = {'status': 'skip', 'expires': None, 'why': '앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인'}
     return out
 
