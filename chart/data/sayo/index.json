@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "DHR",
+   "n": "Danaher Corporation",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 괜찮지만 지금은 살 자리가 아니에요. 209달러 아래에서 나눠 사요",
+   "price": 228.89,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "SCHW",
    "n": "Charles Schwab Corporation",
    "date": "2026-11-29",
@@ -1013,5 +1024,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:16 KST"
+ "updated": "2026-11-29 15:19 KST"
 }

@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:19:07+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "DHR",
+ "usd": 1.0112,
+ "tokens_in": 118509,
+ "tokens_out": 19537,
+ "tokens": {
+  "in": 23866,
+  "out": 19537,
+  "cache_write": 17661,
+  "cache_read": 76982
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "DHR 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3491,
+   "cache_write": 17661,
+   "cache_read": 10415,
+   "usd": 0.1607
+  },
+  {
+   "label": "DHR 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3463,
+   "cache_write": 0,
+   "cache_read": 28076,
+   "usd": 0.0753
+  },
+  {
+   "label": "DHR 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3520,
+   "cache_write": 0,
+   "cache_read": 28076,
+   "usd": 0.0765
+  },
+  {
+   "label": "DHR 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23518,
+   "out": 9063,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.6987
+  }
+ ]
+}
