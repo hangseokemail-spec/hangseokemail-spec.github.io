@@ -48,7 +48,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 시장·투자 | guru13f | 구루들의 움직임 | /guru13f/ | 분기마다(분기 말+45일) | guru13f 저장소 |
 | 투자 도구 | stock | Seok's Stock | /stock/#backtest | 언제든(시세 매일 자동) | 이 저장소 stock/ 작업 |
 | 투자 도구 | chart | Seok's Picker(2026-11-26 Seok's Chart에서 이름 바꿈) | /chart/ | 언제든(판정 화~토 06:35 KST 자동, 장중 15분 가격) — 카드는 오늘의 TOP10 종가 판정 | 이 저장소 chart/ 작업(claude.ai 프로젝트 「기술적 분석 앱」) |
-| (폐간) | bios | 바이오스 | /bios/(지난 호 주소는 그대로) | — | **2026-11-29 선생님 결정으로 폐간** — projects.json에서 뺌(summaries.json 줄은 기록으로 둠), 예약 4개는 지휘 본부가 끔. 배포(deploy_cf.py SUBSITES·deploy-site)는 /bios/를 남기려고 그대로 |
+| (폐간) | bios | 바이오스 | (없음 — /bios/는 홈으로 넘김) | — | **2026-11-29 선생님 결정으로 폐간** — projects.json에서 뺌(summaries.json 줄은 기록으로 둠), 예약 4개는 지휘 본부가 끔. 11:09 "지난호 주소도 다 없애줘"로 배포 묶음·deploy-site·신호줄에서도 뺌(주문 O-hq-바이오스폐간-2) |
 | 과학 | nova | Nova | /nova/ | 금 22:00(`publishAt`) | Nova 예약(nova 저장소) |
 | 과학 | bioinfo | 바이오인포 매뉴얼 | /bioinfo-manual/ | 언제든(수업용 실습 매뉴얼 20주제) | bioinfo-manual 저장소 |
 | AI | aimanual | AI 사용설명서 | /ai-manual/ | 언제든(따라 하는 AI 활용 매뉴얼, 7개 코스·카드 49장) | ai-manual 저장소(이 저장소의 `ai-guide/` 'AI 잘 쓰는 법'과는 다른 앱) |
