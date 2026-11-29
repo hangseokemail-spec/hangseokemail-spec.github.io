@@ -20,6 +20,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = {'spx': ('360750', 'S&P500'), 'ndx': ('133690', '나스닥100')}
 PERIODS = {'1w': 5, '1m': 21, '3m': 63, '6m': 126, 'max': 199}
 QTY_EPS = 0.02
+HOUSE_SHORT = {'삼성액티브자산운용': '삼성액티브', '삼성자산운용': '삼성', '한국투자신탁운용': '한국투자', '미래에셋자산운용': '미래에셋',
+               '타임폴리오자산운용': '타임폴리오', 'KB자산운용': 'KB', '신한자산운용': '신한', 'NH-Amundi자산운용': 'NH-Amundi',
+               '한화자산운용': '한화', '키움투자자산운용': '키움', '에셋플러스자산운용': '에셋플러스', 'DB자산운용': 'DB'}
+
+
+def brand_of(e):
+    """'KoAct (삼성액티브)'처럼 상품 브랜드 + 운용사 줄임말 — 선생님 11/30 06:12 'koact쪽도 넣어줘야 함'(브랜드로 찾으심)"""
+    b = (e.get('name') or '').split(' ')[0]
+    h = HOUSE_SHORT.get(e.get('house') or '', (e.get('house') or '').replace('자산운용', ''))
+    return b if b == h else f'{b} ({h})'
 
 
 def toss_closes(codes):
@@ -137,11 +147,12 @@ def main():
     common = agg(etfs)[:30]
     houses = {}
     for e in etfs:
-        houses.setdefault(e['house'] or '?', []).append(e)
+        e['brand'] = brand_of(e)
+        houses.setdefault(e['brand'], []).append(e)
     house_rows = []
     for hname, g in sorted(houses.items(), key=lambda x: -len(x[1])):
         by_w = sorted(agg(g), key=lambda r: (-r[3], -r[2]))[:15]
-        house_rows.append({'house': hname, 'etfs': [e['code'] for e in g], 'top': by_w})
+        house_rows.append({'house': hname, 'company': g[0].get('house'), 'etfs': [e['code'] for e in g], 'top': by_w})
     flow = {}
     for e in etfs:
         for kind in ('new', 'buy', 'sell', 'out'):
@@ -153,7 +164,8 @@ def main():
     flow_rows = sorted(flow.values(), key=lambda f: -(f['new'] + f['buy'] + f['sell'] + f['out']))
     asofs = sorted({e['asof'] for e in etfs if e['asof']})
     out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': asofs[-1] if asofs else None, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
-           'n_etfs': N, 'n_houses': len(houses), 'bench': bench, 'periods': list(PERIODS),
+           'n_etfs': N, 'n_houses': len({e.get('house') for e in etfs}), 'n_brands': len(houses),
+           'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS),
            'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
            'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유(TIME·ACE는 운용사 홈페이지 당일, 나머지는 WiseReport라 하루 늦음) · 샀다/팔았다는 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
