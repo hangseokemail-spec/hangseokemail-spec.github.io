@@ -171,6 +171,39 @@
    "mem_src": "추정(requests)"
   },
   {
+   "name": "chart-api-sayo-weekend",
+   "workflow": "chart-api.yml",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "17 13 * * 6,0"
+   ],
+   "daily": true,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-api-gate sayo-auto",
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd chart/tools",
+    "python sayo_api.py auto weekend"
+   ],
+   "timeout_min": 120,
+   "finally": [
+    "cd \"$GITHUB_WORKSPACE/chart/tools\"",
+    "python api_commit.py \"Picker: 사요? 마요? 주말 갱신 — 50위 밖 네 명(API)\" chart/data/sayo chart/db/sayo chart/db/watch.json chart/db/api || true"
+   ],
+   "note": "11/29 10:21 Picker 결정(토·일 13:17 50위 밖 네 명 하루 2) — 깃허브 chart-api.yml sayo-weekend에서 서버로 옮김(신호 편지 20261129-1105, 선생님 '깃허브 의존 없애'). 60MB 가벼운 작업이라 게임 시간(700M 한도)에도 작은 자리에서 돎",
+   "need_1201": "아니오(주말)",
+   "where": "server",
+   "where_why": "Anthropic 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정(requests, chart-api-sayo-auto와 같음)"
+  },
+  {
    "name": "chart-api-weekly",
    "workflow": "chart-api.yml",
    "lane": "main",

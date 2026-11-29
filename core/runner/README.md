@@ -85,6 +85,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | chart-daily(main) | 화~토 06:35·07:45(예비), chart-live 끝나면, chart/tools 바뀌면 | fetch.py → engine.py --daily → top10_hist → sayo daily | - | Yahoo query1 | chart/data·db/log·db/top10 | **꼭** | 2.5분(첫 판) · 110초(이 실행기, 시세 캐시 처음) |
 | chart-sayo-flags(main) | chart-daily 뒤 | sayo.py flags(O-picker-4) | - | - | chart/data/sayo/flags.json | 좋음 | 6초(wip/runner-test 564f329) |
 | chart-api-sayo-auto(main) | chart-daily 뒤 | sayo_api.py claim·auto(설정·키 없으면 건너뜀) | ANTHROPIC_API_KEY | api.anthropic.com | chart/data/sayo·db/sayo·db/api | 아니오(10:17 예약) | - |
+| chart-api-sayo-weekend(main) | 토·일 13:17 | sayo_api.py auto weekend(50위 밖 네 명 하루 2 — 11/29 Picker 결정, 깃허브에서 옮김·설정·키 없으면 건너뜀) | ANTHROPIC_API_KEY | api.anthropic.com | chart/data/sayo·db/sayo·db/watch.json·db/api | 아니오(주말) | - |
 | chart-api-weekly(main) | 토 10:43·14:13 | weekly.py prep → weekly_api.py run | ANTHROPIC_API_KEY | Yahoo, api.anthropic.com | chart | 아니오 | - |
 | chart-api 요청(꺼짐) | 화면 단추(workflow_dispatch) | - | - | - | - | 아니오 | 서버가 받을 길 없음 → Picker 주문감 |
 | chart-live(live-chart) | 장중 30분마다(22~06시 :02·:32, 장 밖이면 건너뜀) | live.py 한 번(1GB 때 정함 — 예전 6시간 고리 live_loop.py) | - | Yahoo | chart/data/live.json | 아니오 | 몇 초 |
