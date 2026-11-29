@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:59:14+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "DELL",
+ "usd": 0.4659,
+ "tokens_in": 84221,
+ "tokens_out": 17857,
+ "tokens": {
+  "in": 63391,
+  "out": 17857,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "DELL 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 28820,
+   "out": 9026,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1489
+  },
+  {
+   "label": "DELL 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 34571,
+   "out": 8831,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.317
+  }
+ ]
+}

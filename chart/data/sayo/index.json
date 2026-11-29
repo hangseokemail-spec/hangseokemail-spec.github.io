@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "DELL",
+   "n": "Dell Technologies",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "반등했어도 아직 하락 추세예요. 263달러까지 내려오면 조금만 사요",
+   "price": 316.96,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "MUFG",
    "n": "Mitsubishi UFJ Financial Group Inc.",
    "date": "2026-11-29",
@@ -371,17 +382,6 @@
    "confidence": 65,
    "headline": "반등했지만 아직 추세는 아래예요. 267달러에 작게 주문만 걸어 두고 200일선 회복을 봐요",
    "price": 424.54,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "DELL",
-   "n": "Dell Technologies",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "반등했어도 아직 하락 추세예요. 263달러까지 내려오면 조금만 사요",
-   "price": 316.96,
    "team": "하나",
    "valid_until": "2026-12-28"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:56 KST"
+ "updated": "2026-11-29 13:59 KST"
 }
