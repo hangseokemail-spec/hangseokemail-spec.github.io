@@ -1,39 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T18:44:31+09:00",
+ "updated": "2026-11-29T19:03:51+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1750-seoks-토스한투-공지-처리-회신.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T17:46:30+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1755-blockpang-블록팡-v2-2-0-대결-4명까지-우리-가족-순위판.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T17:55:40+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1805-paper-텔레그램-리포트-15쪽-미국-MP.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-11-29T18:05:20+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNv5kJuZdQBpPj9v5rb"
-  },
-  "core/signal/hq/inbox/20261129-1815-paper-텔레그램15쪽-처리-요약.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T18:12:03+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1821-paper-리포트-창고-구글드라이브·텔레그램-넓게.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-11-29T18:22:21+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNskswN5cxFPTmKtooQ"
-  },
-  "core/signal/hq/inbox/20261129-1825-paper-리포트-드라이브-처리-요약.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T18:25:30+09:00"
-  },
   "core/signal/hq/inbox/20261129-1845-paper-텔레그램-리포트-규칙-반영-회신.md": {
    "app": "hq",
    "status": "next-regular",
@@ -43,6 +11,11 @@
    "app": "nova",
    "status": "next-regular",
    "at": "2026-11-29T11:24:19+09:00"
+  },
+  "core/signal/nova/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
   },
   "core/signal/paper/inbox/20261129-1050-O-hq-19-회신.md": {
    "app": "paper",
@@ -80,6 +53,11 @@
    "app": "paper",
    "status": "next-regular",
    "at": "2026-11-29T18:25:30+09:00"
+  },
+  "core/signal/paper/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
@@ -150,6 +128,11 @@
    "status": "next-regular",
    "at": "2026-11-29T17:30:41+09:00"
   },
+  "core/signal/picker/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
+  },
   "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -170,6 +153,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-11-29T17:30:41+09:00"
+  },
+  "core/signal/seoks/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
   },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
@@ -192,6 +180,11 @@
    "status": "next-regular",
    "at": "2026-11-29T17:30:41+09:00"
   },
+  "core/signal/stock/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
+  },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
    "status": "next-regular",
@@ -211,6 +204,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-11-29T17:30:41+09:00"
+  },
+  "core/signal/top100/inbox/20261129-1900-공지-공용자료실.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-11-29T19:03:51+09:00"
   }
  }
 }
