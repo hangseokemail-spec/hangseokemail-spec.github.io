@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "SHOP",
+   "n": "Shopify Inc.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 63,
+   "headline": "좋은 회사지만 지금은 아니에요. 132달러대에서 버티면 15%만 사요",
+   "price": 141.78,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "NVO",
    "n": "Novo Nordisk A/S",
    "date": "2026-11-29",
@@ -936,5 +947,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:55 KST"
+ "updated": "2026-11-29 14:57 KST"
 }

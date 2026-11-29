@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:57:54+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "SHOP",
+ "usd": 1.042,
+ "tokens_in": 118644,
+ "tokens_out": 20377,
+ "tokens": {
+  "in": 23857,
+  "out": 20377,
+  "cache_write": 17709,
+  "cache_read": 77078
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "SHOP 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3406,
+   "cache_write": 17709,
+   "cache_read": 10415,
+   "usd": 0.1592
+  },
+  {
+   "label": "SHOP 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3300,
+   "cache_write": 0,
+   "cache_read": 28124,
+   "usd": 0.0721
+  },
+  {
+   "label": "SHOP 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4149,
+   "cache_write": 0,
+   "cache_read": 28124,
+   "usd": 0.0891
+  },
+  {
+   "label": "SHOP 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23509,
+   "out": 9522,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7216
+  }
+ ]
+}
