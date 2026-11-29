@@ -22,12 +22,12 @@
   "pending": true
  },
  "hq": {
-  "hash": "536fc60ac068",
-  "updated": "2026-11-29 19:41 KST",
+  "hash": "6cb993b46c7d",
+  "updated": "2026-11-29 20:34 KST",
   "open": [
    "O-hq-리허설1"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "536fc60ac068"
  },
  "paper": {
