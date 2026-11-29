@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:48:04+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "ASML",
+ "usd": 0.5301,
+ "tokens_in": 88851,
+ "tokens_out": 21731,
+ "tokens": {
+  "in": 68021,
+  "out": 21731,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "ASML 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 30947,
+   "out": 11778,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1807
+  },
+  {
+   "label": "ASML 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 37074,
+   "out": 9953,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3494
+  }
+ ]
+}
