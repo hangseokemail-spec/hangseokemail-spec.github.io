@@ -42,7 +42,7 @@
 | 블록팡 | blockpang | /opt/blockpang | blockpang.seoks.app | |
 | 칠교 놀이 섬 | chilgyo | /opt/chilgyo | chilgyo.seoks.app | |
 | 팔도유람 마블 | paldo | /opt/paldo | paldomarble.seoks.app | |
-| 명화 탐정(명화 틀린그림 찾기) | art | /opt/art(출시 때 만듦) | art.seoks.app(DNS 됨, 서버 아직) | 11/29 20:10 등록 편지. 정적 웹 예정·포트 없음. 출시 편지(표지·자료 목록) 오면 가판대 놀이 탭 카드 |
+| 명화 탐정(명화 틀린그림 찾기) | art | /opt/art/app(코드)·/opt/art/data(기록) | art.seoks.app(임시 art.3-34-169-45.sslip.io) | 11/29 20:10 등록·21:26 v1.0 출시 편지 → 가판대 놀이 탭 카드(신호 수신기). Node 서버 127.0.0.1:18120, systemd `art`(사용자 art), Caddy 블록 추가. 저장소 없음(서버가 원본). 계정은 앱 안 가입 |
 | 오목 별빛 대모험 | omok | /opt/omok/www(정적) | 카드 seoks.app/omok/ · 서버 임시 omok.3-34-169-45.sslip.io | 11/29 20:22 등록. 저장소 hangseokemail-spec/omok, 파이어베이스 omok-byeolbit(무료) |
 | 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만 |
 

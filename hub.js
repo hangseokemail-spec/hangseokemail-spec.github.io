@@ -665,6 +665,60 @@
     </svg>`;
   };
 
+  // 명화 탐정 표지: 미술관 벽(따뜻한 자주 바탕, 아래 걸레받이)에 금빛 액자 둘이 나란히 걸렸고, 같은 풍경화인데 오른쪽 그림만
+  // 해·구름·나무 열매·새가 조금씩 달라 빨간 동그라미로 찾은 자리를 표시. 아래에는 돋보기를 든 말랑이 탐정이 그림을 살핀다.
+  const artSVG = (c) => {
+    const ink = '#3a1f2b', gold = '#d8a640', goldDk = '#9c6f1d';
+    const painting = (x, y, w, h, alt) => {
+      const sx = (v) => (x + v * w).toFixed(1), sy = (v) => (y + v * h).toFixed(1);
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#arsky)"/>` +
+        `<circle cx="${sx(.74)}" cy="${sy(.22)}" r="${alt ? 9 : 11}" fill="${alt ? '#ff8a4c' : '#ffd84d'}"/>` +
+        `<ellipse cx="${sx(.3)}" cy="${sy(.2)}" rx="13" ry="5" fill="#fff" opacity=".9"/>` + (alt ? '' : `<ellipse cx="${sx(.4)}" cy="${sy(.16)}" rx="8" ry="4" fill="#fff" opacity=".9"/>`) +
+        `<path d="M${x} ${sy(.66)}Q${sx(.3)} ${sy(.46)} ${sx(.62)} ${sy(.62)}T${x + w} ${sy(.56)}V${y + h}H${x}Z" fill="#7fb36a"/>` +
+        `<path d="M${x} ${sy(.8)}Q${sx(.5)} ${sy(.66)} ${x + w} ${sy(.78)}V${y + h}H${x}Z" fill="#4f8f4a"/>` +
+        `<rect x="${sx(.24)}" y="${sy(.5)}" width="4" height="${(h * .2).toFixed(1)}" fill="#7a4b2a"/>` +
+        `<circle cx="${(x + w * .24 + 2).toFixed(1)}" cy="${sy(.46)}" r="12" fill="#2f7a3f"/>` +
+        (alt ? `<circle cx="${(x + w * .24 - 3).toFixed(1)}" cy="${sy(.44)}" r="2.4" fill="#e84a4a"/><circle cx="${(x + w * .24 + 6).toFixed(1)}" cy="${sy(.49)}" r="2.4" fill="#e84a4a"/>` : '') +
+        (alt ? `<path d="M${sx(.52)} ${sy(.34)}q4 -4 8 0q4 -4 8 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>` : '') +
+        `<path d="M${sx(.62)} ${sy(.62)}l9 -9l9 9v11h-18Z" fill="#f3e2c4"/><path d="M${sx(.62)} ${sy(.62)}l9 -9l9 9Z" fill="#c4553c"/>`;
+    };
+    const frame = (x, y, w, h, alt) => `<rect x="${x - 2}" y="${y + 6}" width="${w + 20}" height="${h + 20}" rx="3" fill="#000" opacity=".22"/>` +
+      `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="${h + 20}" rx="3" fill="${gold}" stroke="${goldDk}" stroke-width="1.6"/>` +
+      `<rect x="${x - 4}" y="${y - 4}" width="${w + 8}" height="${h + 8}" fill="${goldDk}"/>` + painting(x, y, w, h, alt);
+    const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ff2d55" stroke-width="2.6"/>`;
+    const spark = (x, y, k, col) => `<path d="M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z" fill="${col}"/>`;
+    const FX = 42, FY = 172, FW = 96, FH = 118, GX = 170;
+    const mx = 214, my = 338;
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '명화')} 표지">
+      <defs><linearGradient id="arwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e6d6"/><stop offset="1" stop-color="#ecc9b4"/></linearGradient>
+        <linearGradient id="arsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f5"/><stop offset="1" stop-color="#e5f4ff"/></linearGradient>
+        <radialGradient id="arglass" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".35"/></radialGradient></defs>
+      <rect width="300" height="400" fill="url(#arwall)"/>
+      <path d="M0 150H300" stroke="#c89a82" stroke-width="1.2" opacity=".6"/>
+      <rect y="352" width="300" height="48" fill="#8a3f4f"/><rect y="352" width="300" height="5" fill="#6d2f3d"/>
+      <path d="M70 0L110 150H190L230 0Z" fill="#fff8e6" opacity=".35"/>
+      <text x="26" y="42" fill="#a2384f" font-size="11.5" font-weight="800" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="24" y="98" fill="${ink}" font-size="52" font-weight="900" letter-spacing="-1.5">${esc(c.title || '명화')}</text>
+      <text x="26" y="132" fill="#a2384f" font-size="25" font-weight="800" letter-spacing="-.5">${esc(c.sub || '')}</text>
+      ${spark(242, 70, 8, '#d8a640')}${spark(266, 104, 5, '#ff8aa6')}
+      ${frame(FX, FY, FW, FH, false)}${frame(GX, FY, FW, FH, true)}
+      ${ring(GX + FW * .74, FY + FH * .22, 14)}${ring(GX + FW * .24 + 2, FY + FH * .46, 16)}${ring(GX + FW * .6, FY + FH * .32, 12)}
+      <rect x="${FX + FW / 2 - 16}" y="${FY + FH + 16}" width="32" height="8" rx="2" fill="#fff" opacity=".8"/>
+      <rect x="${GX + FW / 2 - 16}" y="${FY + FH + 16}" width="32" height="8" rx="2" fill="#fff" opacity=".8"/>
+      <ellipse cx="${mx}" cy="${my + 22}" rx="26" ry="5" fill="${ink}" opacity=".2"/>
+      <path d="M${mx - 26} ${my + 20}Q${mx - 30} ${my - 24} ${mx} ${my - 26}Q${mx + 30} ${my - 24} ${mx + 26} ${my + 20}Q${mx} ${my + 26} ${mx - 26} ${my + 20}Z" fill="#ffc7d6" stroke="#e58aa3" stroke-width="1.6"/>
+      <ellipse cx="${mx - 9}" cy="${my - 14}" rx="8" ry="4" fill="#fff" opacity=".7"/>
+      <path d="M${mx - 20} ${my - 20}Q${mx} ${my - 40} ${mx + 20} ${my - 20}Z" fill="#7a4b2a"/><rect x="${mx - 24}" y="${my - 22}" width="48" height="5" rx="2.5" fill="#5a3520"/>
+      <circle cx="${mx - 9}" cy="${my - 4}" r="2.4" fill="${ink}"/><circle cx="${mx + 9}" cy="${my - 4}" r="2.4" fill="${ink}"/>
+      <path d="M${mx - 4} ${my + 5}q4 4 8 0" stroke="${ink}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <circle cx="${mx - 17}" cy="${my + 3}" r="3" fill="#ff6f9f" opacity=".4"/><circle cx="${mx + 17}" cy="${my + 3}" r="3" fill="#ff6f9f" opacity=".4"/>
+      <path d="M${mx - 34} ${my + 8}L${mx - 50} ${my - 10}" stroke="#5a3520" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="${mx - 58}" cy="${my - 20}" r="15" fill="url(#arglass)" stroke="${goldDk}" stroke-width="4"/>
+      ${spark(mx - 62, my - 25, 4, '#fff')}
+      <text x="150" y="391" fill="#fbe3e8" font-size="11" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   // 블록팡 표지: 분홍·하늘 파스텔 바탕, 둥근 판 안에 동물 젤리 친구(곰·토끼·고양이·병아리·개구리·돼지·펭귄 느낌의 7색)가 줄지어 있고,
   // 가운데 줄 세 친구가 웃는 얼굴로 '팡!' 터지며, 옆의 로켓 특수 친구는 별눈으로 놀라 빛줄기를 쏜다. 색은 게임 화면의 색.
   const blockpangSVG = (c) => {
@@ -963,6 +1017,9 @@
     } else if (st === 'paldo') {
       el.className = 'cv cv-wind';
       el.innerHTML = paldoSVG(c);
+    } else if (st === 'art') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = artSVG(c);
     } else if (st === 'bioinfo') {
       el.className = 'cv cv-wind';
       el.innerHTML = bioinfoSVG(c);
