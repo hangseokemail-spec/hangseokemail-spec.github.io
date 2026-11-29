@@ -100,8 +100,8 @@
 - 추가(11/29 10:15 선생님 "오르면 빨강, 내리면 파랑으로 가자"): 주간 표·작은 그래프 수익률 색을 화면 전체와 같게 빨강(+)·파랑(−)으로 — [상태: 완료(2026-11-29 10:20, a0abf4c, seoks.app 반영 10:19)]
 - 실행: A 실행기
 
-## O-hq-19 Paper 지면 바꿈 뒷일 — 유튜브 수집 끄기·발행 기록 DB 원장에 (11/29 10:06~10:16 선생님이 편집국 대화에서 직접 지시)  [상태: 새로]
+## O-hq-19 Paper 지면 바꿈 뒷일 — 유튜브 수집 끄기·발행 기록 DB 원장에 (11/29 10:06~10:16 선생님이 편집국 대화에서 직접 지시, 10:27 "유튜브 뺐으니 자료 수집하고 예약도 다 정리해줘" — 급함, 지금)  [상태: 새로]
 - 사정: 선생님 지시 "유튜브 정보 수집해서 쓰는건 빼자. 이건 별의미 없는듯" · "발행한 내용들은 어딘가의 db에 잘 담아줘. 나중에 평가할 때 쓰게". 편집국이 지침(news-data EDITOR.md 맨 위 '★ 지면 바꿈')·화면·도구(tools/archive.py, data/archive/*.jsonl — 지난 13호 채움)는 바꿨다. 서버 작업표는 지휘 본부 몫이라 넘긴다.
-- 할 일: ① `core/runner/jobs.json`의 `nd-youtube` 작업을 12/1 전에 끈다(04:31 Gemini 유튜브 요약 — 신문이 더 쓰지 않음, Gemini 비용 0으로). probe-mem의 youtube 단계도 필요 없음. ② 얼리기(seoks-ledger freeze)에 news-data `data/archive/`(paper_items·paper_column·seokonomy.jsonl, 추가만)를 넣어 태그와 함께 원장으로. ③ (선택) 채점: core/scores가 seokonomy.jsonl 매수 관심·매도 검토(발행 때 가격 price)와 paper_items 종목을 4·13주 뒤 수익률로 채점할지 지휘 본부가 정함.
+- 할 일: ① `core/runner/jobs.json`의 `nd-youtube` 작업을 **지금** 끈다(편집국 쪽 prep_digest.py는 이미 유튜브 브리프를 안 만듦 — news-data 커밋). 다른 예약·지시문·`core/runner/README.md` 표·신선도 감시(fresh/feeds.json)·memprobe 단계에 유튜브가 남아 있으면 같이 정리(04:31 Gemini 유튜브 요약 — 신문이 더 쓰지 않음, Gemini 비용 0으로). probe-mem의 youtube 단계도 필요 없음. ② 얼리기(seoks-ledger freeze)에 news-data `data/archive/`(paper_items·paper_column·seokonomy.jsonl, 추가만)를 넣어 태그와 함께 원장으로. ③ (선택) 채점: core/scores가 seokonomy.jsonl 매수 관심·매도 검토(발행 때 가격 price)와 paper_items 종목을 4·13주 뒤 수익률로 채점할지 지휘 본부가 정함.
 - 완료 기준: 12/1 아침 nd-youtube가 안 돌고, 다음 얼리기 태그에 archive 파일이 있음.
 - 실행: A 실행기
