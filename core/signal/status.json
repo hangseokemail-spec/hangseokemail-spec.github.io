@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T12:45:58+09:00",
+ "updated": "2026-11-29T12:54:51+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
@@ -74,6 +74,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T12:45:58+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1254-paldo-팔도유람-마블-v1-2-업데이트-앱-파일만.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T12:54:51+09:00"
   },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
