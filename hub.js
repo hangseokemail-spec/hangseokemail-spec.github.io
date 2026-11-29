@@ -1210,7 +1210,7 @@
     const max = Math.max(0, ...cards.map((c) => c.getBoundingClientRect().height));
     if (max > 0) cards.forEach((c) => { c.style.minHeight = Math.ceil(max) + 'px'; });
   }
-  // 탭 설정에 many:true가 있는 탭(지금 질문)만: 넓은 화면에서 카드가 6장 이상이면 세로 카드 두 줄이 한 화면을 넘으니,
+  // 탭 설정에 many:true가 있는 탭만(옛 질문 탭 — 2026-11-29 Seok's Question 폐간으로 지금은 없음, 코드는 남겨 둠): 넓은 화면에서 카드가 6장 이상이면 세로 카드 두 줄이 한 화면을 넘으니,
   // 가로 카드(표지 왼쪽)를 3열(6장까지)·4열로 놓는다(.many). 다른 탭은 원래 세로 카드.
   const HCARD = window.matchMedia ? matchMedia('(max-width:1024px) and (orientation:portrait), (max-width:1024px) and (max-height:540px), (orientation:landscape) and (max-height:540px)') : { matches: false };
   function equalize() {
@@ -1237,7 +1237,7 @@
   /* ---------- 탭 ---------- */
   // 탭: '새로 나온 것'(안 본 호) · projects.json의 tabs · '전체'. 프로젝트는 tab 값으로 들어간다.
   const tabOf = (p) => ((state.cfg.tabs || []).some((t) => t.id === p.tab) ? p.tab : 'etc');
-  // 섹션 전용 주소(/market/ /magazine/ /bio/ /play/ /stroll/): <html data-scope="탭 id"> 이면 그 탭 하나만 보인다(2026-11-28 선생님 요청 — 학생에게 생명만 주기 등).
+  // 섹션 전용 주소(/market/ /play/ /bio/ /library/ — 2026-11-29 /curious/는 질문 폐간으로 지움): <html data-scope="탭 id"> 이면 그 탭 하나만 보인다(2026-11-28 선생님 요청 — 학생에게 생명만 주기 등).
   const SCOPE = document.documentElement.getAttribute('data-scope') || '';
   function buildTabs(cfg) {
     const ps = cfg.projects.filter((p) => !p.hidden);

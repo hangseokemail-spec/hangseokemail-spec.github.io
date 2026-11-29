@@ -1,1 +1,1 @@
-2026-11-29 12:22:08 KST O-picker-화면전환(chart/ 반영)
+2026-11-29 12:56:19 KST O-hq-질문폐간(호기심 탭·/question/·/curious/ 닫기)

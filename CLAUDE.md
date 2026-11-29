@@ -1,6 +1,6 @@
 # 석스 가판대 — 이 저장소에서 가판대를 고치는 Claude에게
 
-> **2026-11-28 16:37 선생님 결정(최종)**: seoks.app 맨 위는 **옛 가판대 디자인 그대로**(index.html·hub.js), 탭만 **오늘(=안 본 새 호, 예전 '새로 나온 것') · 금융 · 놀이 · 생명 · 서재 · 전체 · 설정** 순서로 바꿈(projects.json `tabs`와 각 프로그램 `tab`). 금융 = bridge·news·seoks·seokonomy·guru13f·stock·chart / 놀이 = gugutop·blockpang·omok·chilgyo·paldo·gyeol·modum(11/29 팔도유람 마블 더해 7장 — 넓은 화면 1536px 이상만 한 줄) / 생명 = bioinfo / 호기심 탭은 11/29 Seok's Question 폐간으로 닫음(선생님 결정, `curious/`는 홈으로 넘기는 한 쪽짜리) / 서재 = nova·dangol·aimanual(16:45 산책을 둘로 나눔, 16:58 잡지를 서재로 합침 — 선생님 결정; 바이오스는 11/29 폐간으로 뺌). **섹션 전용 주소** `market/` `play/` `bio/` `library/` = index.html 복사본(`magazine/`은 /library/로, `curious/`는 /로 넘기는 한 쪽짜리)에 `<html data-scope="탭 id">`·`<base href="/">` — hub.js가 그 탭 하나만 보여 줌(index.html을 고치면 네 복사본도 같이 고친다). hub.js·ai.js를 고치면 여섯 페이지의 `<script src="hub.js?v=…">` 꼬리표도 바꾼다(seoks.app은 js를 4시간 캐시). 잠깐 있었던 편집지형 새 홈(home/)과 /stand/는 지웠다. 홈에 '내 장부'는 두지 않는다(잠금은 각 앱 안 특정 탭). 3절 표의 '탭' 칸은 옛 이름이니 위 배치가 우선.
+> **2026-11-28 16:37 선생님 결정(최종)**: seoks.app 맨 위는 **옛 가판대 디자인 그대로**(index.html·hub.js), 탭만 **오늘(=안 본 새 호, 예전 '새로 나온 것') · 금융 · 놀이 · 생명 · 서재 · 전체 · 설정** 순서로 바꿈(호기심 탭은 11/29 Seok's Question 폐간으로 없앰)(projects.json `tabs`와 각 프로그램 `tab`). 금융 = bridge·news·seoks·seokonomy·guru13f·stock·chart / 놀이 = gugutop·blockpang·omok·chilgyo·paldo·gyeol·modum(11/29 팔도유람 마블 더해 7장 — 넓은 화면 1536px 이상만 한 줄) / 생명 = bioinfo / 서재 = nova·dangol·aimanual(16:45 산책을 둘로 나눔, 16:58 잡지를 서재로 합침 — 선생님 결정; 바이오스는 11/29 폐간으로 뺌). **섹션 전용 주소** `market/` `play/` `bio/` `library/` = index.html 복사본(`magazine/`은 /library/로 넘기는 한 쪽짜리, `curious/`는 11/29 질문 폐간으로 지움)에 `<html data-scope="탭 id">`·`<base href="/">` — hub.js가 그 탭 하나만 보여 줌(index.html을 고치면 네 복사본도 같이 고친다). hub.js·ai.js를 고치면 다섯 페이지의 `<script src="hub.js?v=…">` 꼬리표도 바꾼다(seoks.app은 js를 4시간 캐시). 잠깐 있었던 편집지형 새 홈(home/)과 /stand/는 지웠다. 홈에 '내 장부'는 두지 않는다(잠금은 각 앱 안 특정 탭). 3절 표의 '탭' 칸은 옛 이름이니 위 배치가 우선.
 
 https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 한 화면에 모아 보는 페이지다.
 처음부터 끝까지 읽고 그대로 따른다. 문서는 셋뿐이다: 이 지침(규칙·지금 실린 것), README.md(형식·동작·읽는 곳), claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 `claude/가판대-인수인계서.md`(선생님 결정 이력·남은 일만, 짧게). 운영 메모는 2026-11-26에 없앴다(README로 옮김).
@@ -8,8 +8,8 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 **관리 주체(2026-11-26 선생님 결정)**: 가판대는 이제 **Seoks 통합 지휘 본부**(claude.ai 프로젝트 「Seoks App(통합 전략팀)」)가 직접 관리한다. 옛 프로젝트 「석스 가판대」에서는 더 작업하지 않는다. 예약 「가판대 요약 쓰기」는 그대로 돌고 지휘 본부 소관이다.
 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
-- 가판대 파일: `index.html` `market/` `magazine/` `play/` `bio/` `curious/` `library/`(섹션 전용 주소 — index.html 복사본, `magazine/`·`curious/`는 넘기는 한 쪽짜리) `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
-- 같은 저장소의 `question/`(Seok's Question) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
+- 가판대 파일: `index.html` `market/` `magazine/` `play/` `bio/` `library/`(섹션 전용 주소 — index.html 복사본) `hub.js` `home.js` `ai.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
+- 같은 저장소의 `question/`(Seok's Question — 2026-11-29 폐간, 코드 창고로만 남김·seoks.app 배포에서 뺌) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
 - `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md·Bridge 협의체와 모델 엔진)·`desk/`(Seok's Bridge)와 `.github/workflows/core-*.yml`·`bridge-model.yml`도 같은 지휘 본부 소유다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
 
@@ -52,7 +52,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 과학 | nova | Nova | /nova/ | 금 22:00(`publishAt`) | Nova 예약(nova 저장소) |
 | 과학 | bioinfo | 바이오인포 매뉴얼 | /bioinfo-manual/ | 언제든(수업용 실습 매뉴얼 20주제) | bioinfo-manual 저장소 |
 | AI | aimanual | AI 사용설명서 | /ai-manual/ | 언제든(따라 하는 AI 활용 매뉴얼, 7개 코스·카드 49장) | ai-manual 저장소(이 저장소의 `ai-guide/` 'AI 잘 쓰는 법'과는 다른 앱) |
-| (폐간) | question | Seok's Question | /question/ (사이트는 남김) | — | **2026-11-29 선생님 결정으로 폐간**(토큰이 많이 든다고 하심) — projects.json에서 빼고 호기심 탭을 닫음(summaries.json 줄은 기록으로 둠). 이 저장소 question/ 작업 |
+| (폐간) | question | Seok's Question | (없음 — /question/·/curious/는 홈으로 302) | — | **2026-11-29 선생님 결정으로 폐간**(토큰이 많이 든다고 하심, 12:51 "호기심 탭 없애주고.. 가판대에서 질문 다 지워줘. 이거 폐간") — projects.json에서 호기심 탭·카드를 뺌(summaries.json 줄은 기록으로 둠), `curious/` 지움, 배포 묶음 `CLOSED`(core/tools/deploy_cf.py)로 주소 닫음. 허브 `question/` 폴더는 지우지 않음(선생님 몫) — 주문 O-hq-질문폐간 |
 | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구) | gyeol 저장소(claude.ai 프로젝트 '결') |
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | dangol | 단골 책방 | /dangol/ | 언제든(열쇠로 여는 비공개 맞춤 서가, 2주마다 갱신) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
@@ -67,9 +67,9 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - **요약은 그 호 전체를 관통하는 핵심 생각을 완결된 한 문장으로 직접 쓴다.** "이런 내용이 들어 있어요"·"~를 다룹니다" 금지, 원문 문장 잘라 붙이기 금지, 결론으로 맺거나 질문으로 끝냄, **말줄임표로 끝내지 않음**. 제목을 되풀이하지 않는다. Nova는 해요체, 나머지는 한다체. 요약이 없으면 아무 문장이나 넣지 말고 비워 둔다.
 - 카드 요약은 **양쪽 정렬**(글자 사이 줄바꿈), 카드 제목은 낱말을 쪼개지 않고 두 줄 길이를 고르게. 앞으로 새 카드도 같게.
 - **카드 크기는 모두 같고**, 같은 줄 카드는 위아래가 맞는다. 글은 자르지 않는다.
-- **탭마다 한 화면에** 다 보이게: 탭을 누르면 탭 막대가 위에 붙도록 올리고, 넓은 화면에서 한 줄에 안 들어가면 카드 너비를 줄여(최소 200px, 그래도 안 되면 카드 사이 14px·최소 176px `.narrow`) 한 줄에 담는다. 그래도 창 아래로 넘치면 `hub.js`가 판에 `.tight`를 붙여 카드 안 여백·줄 간격만 좁힌다(태블릿 세로는 표지 칸 33%). 좁혀도 안 들어가면 원래 크기로 둔다. 휴대폰 세로 목록은 제외. **표지 비율 3:4는 바꾸지 않는다** — 풍향계·13F·Stock·구구탑 SVG는 위아래 끝까지 글자가 있어 4:5로 자르면 잘린다. 높이 820px 이하 넓은 화면은 탭 막대 주변 여백도 줄인다. **질문 탭만**(탭 설정 `many: true`) 넓은 화면에서 가로 카드 3열(`.many`). 다른 탭('새로 나온 것' 포함)은 카드가 많아도 원래 세로 카드 그대로(2026-11-25 선생님 요청 — 다른 화면까지 가로 카드가 되니 볼품없다고 하심). 6장 탭은 세로 카드 한 줄(`.narrow`), 7장이 되면 탭을 나눈다(2026-11-26 선생님 결정). 높이 820px 이하 넓은 화면의 질문 탭 `.tight`는 표지 칸 20%.
+- **탭마다 한 화면에** 다 보이게: 탭을 누르면 탭 막대가 위에 붙도록 올리고, 넓은 화면에서 한 줄에 안 들어가면 카드 너비를 줄여(최소 200px, 그래도 안 되면 카드 사이 14px·최소 176px `.narrow`) 한 줄에 담는다. 그래도 창 아래로 넘치면 `hub.js`가 판에 `.tight`를 붙여 카드 안 여백·줄 간격만 좁힌다(태블릿 세로는 표지 칸 33%). 좁혀도 안 들어가면 원래 크기로 둔다. 휴대폰 세로 목록은 제외. **표지 비율 3:4는 바꾸지 않는다** — 풍향계·13F·Stock·구구탑 SVG는 위아래 끝까지 글자가 있어 4:5로 자르면 잘린다. 높이 820px 이하 넓은 화면은 탭 막대 주변 여백도 줄인다. 탭 설정 `many: true`면 넓은 화면에서 가로 카드 3열(`.many` — 옛 질문 탭용, 11/29 폐간으로 지금 쓰는 탭 없음, 코드는 남김). 다른 탭('새로 나온 것' 포함)은 카드가 많아도 원래 세로 카드 그대로(2026-11-25 선생님 요청 — 다른 화면까지 가로 카드가 되니 볼품없다고 하심). 6장 탭은 세로 카드 한 줄(`.narrow`), 7장이 되면 탭을 나눈다(2026-11-26 선생님 결정). 높이 820px 이하 넓은 화면의 질문 탭 `.tight`는 표지 칸 20%.
 - **탭 안 순서**: 기본은 자주 나오는 순서, 탭에 `order`가 있으면 그 순서. 시장·투자는 Seok's Bridge → Seok's Paper → 증시 풍향계 → SEOKONOMY → 구루들의 움직임, 투자 도구는 Seok's Stock → Seok's Picker(2026-11-25 선생님 요청 순서에서 11-26 ETF 트래커가 들어와 7장이 되자 선생님 결정으로 도구 둘을 '투자 도구' 탭으로 나눔 — 11-28 ETF 트래커는 폐간 예정이라 가판대에서 뺌).
-- **질문 탭은 최근 6호까지 카드로**(2026-11-25 선생님 요청 — 처음 8호에서 6호로 줄임, 더 많아지면 오래된 것부터 안 보임). 읽음은 호마다 따로, '전체' 탭엔 첫 장만.
+- (폐간) 질문 탭 — 2026-11-29 Seok's Question 폐간으로 없앰. `stack` 카드(최근 여러 호) 규칙은 README에 남아 있다.
 - **읽음 표시**: 새 호를 안 눌렀으면 파란 점 + "새로 나왔어요/아직 안 봤어요", 누르면 "봤어요". '새로 나온 것' 탭과 '안 본 것' 알약.
 - 다음 호 안내와 늦어짐 표시는 실제 발행 일정과 맞아야 한다. 일정이 바뀐 프로그램은 `schedule`을 바로 고친다.
 - 휴대폰 홈 화면에 추가하면 앱처럼 열린다(manifest, icons). 서비스 워커는 두지 않는다(같은 주소의 다른 앱에 끼어들어서).

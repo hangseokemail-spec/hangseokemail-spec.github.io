@@ -32,7 +32,8 @@ HEADERS = """/*
 
 # 내린 앱(폐간): 지난 호 주소까지 닫는다. 404.html이 없으면 Pages가 없는 주소에 홈 화면을 200으로 주므로 홈으로 넘긴다(302 — 되살릴 때 브라우저에 남지 않게).
 # 바이오스 2026-11-29 선생님 "지난호 주소도 다 없애줘"(O-hq-바이오스폐간-2). 저장소 hangseokemail-spec/bios는 지우지 않음.
-CLOSED = ['bios']
+# Seok's Question(호기심 탭) 2026-11-29 12:51 선생님 "이거 폐간"(O-hq-질문폐간). 허브 question/ 폴더는 코드 창고로 남기고 배포에서만 뺌.
+CLOSED = ['bios', 'question', 'curious']
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
 
 
