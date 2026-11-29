@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T19:25:31+09:00",
+ "updated": "2026-11-29T19:43:08+09:00",
  "letters": {
-  "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-11-29T11:24:19+09:00"
-  },
   "core/signal/nova/inbox/20261129-1900-공지-공용자료실.md": {
    "app": "nova",
    "status": "next-regular",
@@ -58,6 +53,11 @@
    "app": "paper",
    "status": "next-regular",
    "at": "2026-11-29T19:25:31+09:00"
+  },
+  "core/signal/paper/inbox/20261129-1950-hq-회신-토스단위·리포트세션.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T19:43:08+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
