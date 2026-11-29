@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:13:21+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "SONY",
+ "usd": 1.0374,
+ "tokens_in": 118243,
+ "tokens_out": 20267,
+ "tokens": {
+  "in": 23915,
+  "out": 20267,
+  "cache_write": 17556,
+  "cache_read": 76772
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "SONY 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3592,
+   "cache_write": 17556,
+   "cache_read": 10415,
+   "usd": 0.1622
+  },
+  {
+   "label": "SONY 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3466,
+   "cache_write": 0,
+   "cache_read": 27971,
+   "usd": 0.0754
+  },
+  {
+   "label": "SONY 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3760,
+   "cache_write": 0,
+   "cache_read": 27971,
+   "usd": 0.0813
+  },
+  {
+   "label": "SONY 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23567,
+   "out": 9449,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7185
+  }
+ ]
+}

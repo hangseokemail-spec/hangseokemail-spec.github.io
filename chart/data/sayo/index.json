@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "SONY",
+   "n": "Sony Group Corporation",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "차트는 좋지만 저항 바로 밑이에요. 26.88·26.23달러 눌림에서 나눠 사요",
+   "price": 27.97,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "WMB",
    "n": "Williams Companies",
    "date": "2026-11-29",
@@ -991,5 +1002,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:10 KST"
+ "updated": "2026-11-29 15:13 KST"
 }
