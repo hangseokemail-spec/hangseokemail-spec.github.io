@@ -2239,6 +2239,160 @@
    "mem_measured": "추정 80~200MB(bundle 팩 계산 + rclone)",
    "where": "server",
    "where_why": "서버 거울에서 묶음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 — 다른 곳에서는 403",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 모의 시험 591종목)",
+   "timeout_min": 10,
+   "name": "toss-master",
+   "cron": [
+    "20 5 * * *"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/toss/collect.py\" master --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-토스(11/29): 종목 마스터 5시장·장 캘린더 KR·US·(일) 섹터 목록. 하루 한 번",
+   "need_1201": "있으면 좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 — 다른 곳에서는 403",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 모의 시험 591종목)",
+   "timeout_min": 10,
+   "name": "toss-us-close",
+   "cron": [
+    "7 6 * * 2-6",
+    "20 6 * * 2-6",
+    "5 7 * * 2-6"
+   ],
+   "late_ok_min": 40,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/toss/collect.py\" us-close --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "priority": 9,
+   "note": "O-hq-토스: 미국 마감 — 06:07 첫 판(풍향계 06:20 회차) → 06:20 확정 판(Picker 06:35·Stock 06:40·Paper 06:45 마감·TOP100 06:52·Bridge 07:25) → 07:05 예비(확정 판 있으면 건너뜀). 약 590종목 일봉 = 호출 약 800번·1분",
+   "need_1201": "좋음(앱들은 없으면 원래 원천)",
+   "tested": "모의 서버 591종목 51초·793회(11/29)"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 — 다른 곳에서는 403",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 모의 시험 591종목)",
+   "timeout_min": 4,
+   "name": "toss-us-live",
+   "cron": [
+    "0,30 22,23 * * 1-5",
+    "0,30 0-5 * * 2-6"
+   ],
+   "late_ok_min": 10,
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "skip_on": [
+    "cron"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/toss/collect.py us-live --hub ."
+   ],
+   "note": "O-hq-토스: 미국 장중 30분마다(:00·:30) 현재가·환율 → 서버 공유 폴더만(커밋 없음). chart-live·top100-quotes(:02·:32)가 2분 뒤 읽을 수 있게",
+   "need_1201": "아니오(장중)"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 — 다른 곳에서는 403",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 모의 시험 591종목)",
+   "timeout_min": 10,
+   "name": "toss-kr-close",
+   "cron": [
+    "45 15 * * 1-5",
+    "20 16 * * 1-5"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/toss/collect.py\" kr-close --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-토스: 국내 마감 — 코스피·코스닥·국채 2~30년 지표·일봉, 국내 랭킹·섹터 랭킹(금요일 1주 포함), 환율. 국내 장 없는 날은 건너뜀",
+   "need_1201": "좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 — 다른 곳에서는 403",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 모의 시험 591종목)",
+   "timeout_min": 10,
+   "name": "toss-kr-flow",
+   "cron": [
+    "30 18 * * 1-5",
+    "40 20 * * 1-5"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/toss/collect.py\" kr-flow --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-토스: 국내 투자자별 매매대금(코스피·코스닥 18:10 반영)·투자자별 순매수 랭킹. 20:40은 늦게 반영된 값 덮어쓰기",
+   "need_1201": "좋음"
   }
  ],
  "server": {
@@ -2262,6 +2416,7 @@
    "from": "06:00",
    "to": "08:45",
    "order": [
+    "toss-us-close",
     "keys-work-signal",
     "keys-work-auto",
     "chart-daily",
