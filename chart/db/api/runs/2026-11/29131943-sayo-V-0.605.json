@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:19:43+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "V",
+ "usd": 0.6045,
+ "tokens_in": 92955,
+ "tokens_out": 20490,
+ "tokens": {
+  "in": 72125,
+  "out": 20490,
+  "cache_write": 20830,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "V 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 32789,
+   "out": 10635,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.198
+  },
+  {
+   "label": "V 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 39336,
+   "out": 9855,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.4065
+  }
+ ]
+}
