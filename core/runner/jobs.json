@@ -2481,6 +2481,128 @@
     }
    ],
    "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 10,
+   "name": "kis-us-close",
+   "cron": [
+    "25 6 * * 2-6",
+    "10 7 * * 2-6"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/collect.py\" us-close --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/kis",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "priority": 8,
+   "note": "O-hq-한투(11/29): 미국 신고가·신저가(거래소별)·5일 상승·하락·거래량 급증·매수 체결강도 → us_breadth·us_flow. 토스 06:20 확정 판 뒤",
+   "need_1201": "좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 10,
+   "name": "kis-us-news",
+   "cron": [
+    "28 6 * * 2-6",
+    "35 18 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/collect.py\" us-news --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/kis",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-한투: 해외 뉴스 제목 → us_news(제목·시각만, Paper 편집국 재료)",
+   "need_1201": "좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 10,
+   "name": "kis-kr-funds",
+   "cron": [
+    "45 18 * * 1-5",
+    "15 7 * * 2-6"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/collect.py\" kr-funds --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/kis",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-한투: 국내 증시자금 종합(고객예탁금·신용융자 등) → kr_funds",
+   "need_1201": "좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 10,
+   "name": "kis-kr-view",
+   "cron": [
+    "50 15 * * 1-5"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/collect.py\" kr-view --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/kis",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "note": "O-hq-한투: 국내 HTS 조회 상위 20·국내 시황 제목 → kr_view",
+   "need_1201": "있으면 좋음"
   }
  ],
  "server": {
@@ -2505,6 +2627,7 @@
    "to": "08:45",
    "order": [
     "toss-us-close",
+    "kis-us-close",
     "keys-work-signal",
     "keys-work-auto",
     "chart-daily",

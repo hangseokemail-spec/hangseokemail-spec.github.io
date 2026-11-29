@@ -26,9 +26,9 @@ def _age_h(doc):
         return 1e9
 
 
-def _local(kind):
-    for d in (os.environ.get('TOSS_SHARE') or os.path.join(ROOT, 'share', 'toss'),
-              os.path.join(os.environ['TOSS_LEDGER'], 'snap', 'toss') if os.environ.get('TOSS_LEDGER') else None):
+def _local(kind, src='toss'):
+    for d in ((os.environ.get('TOSS_SHARE') if src == 'toss' else None) or os.path.join(ROOT, 'share', src),
+              os.path.join(os.environ['TOSS_LEDGER'], 'snap', src) if os.environ.get('TOSS_LEDGER') else None):
         if not d:
             continue
         try:
@@ -38,11 +38,11 @@ def _local(kind):
     return None
 
 
-def _ledger(kind):
+def _ledger(kind, src='toss'):
     tok = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
     if not tok:
         return None
-    u = f'https://api.github.com/repos/hangseokemail-spec/seoks-ledger/contents/snap/toss/latest/{kind}.json'
+    u = f'https://api.github.com/repos/hangseokemail-spec/seoks-ledger/contents/snap/{src}/latest/{kind}.json'
     req = urllib.request.Request(u, headers={'Accept': 'application/vnd.github.raw', 'User-Agent': 'seoks-toss-read',
                                              'Authorization': 'Bearer ' + tok})
     try:
@@ -52,11 +52,12 @@ def _ledger(kind):
         return None
 
 
-def load(kind, max_age_h=None):
-    """kind: us_daily us_prices us_rank us_live kr_index kr_rank kr_flow fx calendar calendar_us master_<시장> sectors"""
-    doc = _local(kind)
+def load(kind, max_age_h=None, src='toss'):
+    """kind(토스): us_daily us_prices us_rank us_live kr_index kr_rank kr_flow fx calendar calendar_us master_<시장> sectors
+    kind(한투, src='kis'): us_breadth us_flow us_news kr_funds kr_view"""
+    doc = _local(kind, src)
     if doc is None or (max_age_h is not None and _age_h(doc) > max_age_h):
-        alt = _ledger(kind)
+        alt = _ledger(kind, src)
         if alt is not None and (doc is None or _age_h(alt) < _age_h(doc)):
             doc = alt
     if doc is None or (max_age_h is not None and _age_h(doc) > max_age_h):
@@ -94,5 +95,6 @@ def price_map(kind='us_prices', max_age_h=20):
 
 if __name__ == '__main__':
     for k in sys.argv[1:] or ['us_daily']:
-        d = load(k)
+        src, _, k = k.rpartition(':')            # 한투는 kis:us_breadth
+        d = load(k, src=src or 'toss')
         print(k, '없음' if d is None else f"날짜 {d.get('date')} · {d.get('n')}개 · 못 받음 {len(d.get('failed') or [])} · {_age_h(d):.1f}시간 전")

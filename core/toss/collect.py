@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from toss import Toss, TossError  # noqa: E402
+from collect_common import Out, now, api_log as _api_log  # noqa: E402
 
 KST = ZoneInfo('Asia/Seoul')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,45 +29,6 @@ MARKET_ETF = ['SPY', 'QQQ', 'DIA', 'IWM', 'RSP', 'HYG', 'IEF', 'TLT', 'GLD', 'SL
               'XLK', 'XLF', 'XLV', 'XLY', 'XLP', 'XLE', 'XLI', 'XLB', 'XLU', 'XLRE', 'XLC', 'SMH', 'SOXX']
 KR_IND = ['KOSPI', 'KOSDAQ', 'KR_BOND_2Y', 'KR_BOND_3Y', 'KR_BOND_5Y', 'KR_BOND_10Y', 'KR_BOND_20Y', 'KR_BOND_30Y']
 RANK_TYPES = ['MARKET_TRADING_AMOUNT', 'TOP_GAINERS', 'TOP_LOSERS', 'TOSS_SECURITIES_TRADING_AMOUNT']
-
-
-def now():
-    return dt.datetime.now(KST)
-
-
-class Out:
-    def __init__(self, a):
-        self.share = a.share
-        self.ledger = a.ledger
-        self.written = []
-        self.failed = []
-
-    def put(self, kind, date, data, n=None, failed=(), history=True, ledger=True):
-        doc = {'source': 'toss', 'kind': kind, 'asof_kst': now().strftime('%Y-%m-%dT%H:%M:%S+09:00'),
-               'date': date, 'n': n if n is not None else (len(data) if hasattr(data, '__len__') else None),
-               'failed': list(failed), 'data': data}
-        targets = [os.path.join(self.share, 'latest')]
-        if self.ledger and ledger:
-            targets.append(os.path.join(self.ledger, 'snap', 'toss', 'latest'))
-            if history and date:
-                targets.append(os.path.join(self.ledger, 'snap', 'toss', date))
-        for d in targets:
-            os.makedirs(d, exist_ok=True)
-            tmp = os.path.join(d, f'.{kind}.tmp')
-            with open(tmp, 'w', encoding='utf-8') as f:
-                json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
-            os.replace(tmp, os.path.join(d, kind + '.json'))
-        self.written.append(kind)
-        self.failed += [f'{kind}:{x}' for x in failed][:20]
-        meta_p = os.path.join(self.share, 'latest', '_meta.json')
-        try:
-            meta = json.load(open(meta_p))
-        except (OSError, ValueError):
-            meta = {}
-        meta[kind] = {'asof_kst': doc['asof_kst'], 'date': date, 'n': doc['n'], 'failed': len(doc['failed'])}
-        for d in targets[:2]:
-            with open(os.path.join(d, '_meta.json'), 'w', encoding='utf-8') as f:
-                json.dump(meta, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 
 def us_universe(hub):
@@ -267,15 +229,7 @@ def run_ping(t, o):
 
 
 def api_log(o, t, mode, sec):
-    if not o.ledger:
-        return
-    p = os.path.join(o.ledger, 'data', 'ops', 'api_log.jsonl')
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'ts': now().strftime('%Y-%m-%dT%H:%M:%S+09:00'), 'app': 'core', 'job': f'toss-{mode}',
-                            'api': 'tossinvest', 'units': sum(t.calls.values()), 'by_group': t.calls,
-                            'errors': t.errors, 'sec': round(sec, 1), 'note': '무료(토스증권 Open API, 조회만)'},
-                           ensure_ascii=False) + '\n')
+    _api_log(o, t.calls, t.errors, f'toss-{mode}', 'tossinvest', sec, '무료(토스증권 Open API, 조회만)')
 
 
 def main():
