@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "KLAC",
+   "n": "KLA Corporation",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 아직 하락 추세예요. 12/9 금리 결정 뒤 131·119달러에서 나눠 사요",
+   "price": 140.86,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "APH",
    "n": "Amphenol",
    "date": "2026-11-29",
@@ -782,5 +793,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:10 KST"
+ "updated": "2026-11-29 14:13 KST"
 }

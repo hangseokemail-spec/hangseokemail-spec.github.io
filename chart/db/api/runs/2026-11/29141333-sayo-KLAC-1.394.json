@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:13:33+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "KLAC",
+ "usd": 1.3943,
+ "tokens_in": 119166,
+ "tokens_out": 27873,
+ "tokens": {
+  "in": 24505,
+  "out": 27873,
+  "cache_write": 17667,
+  "cache_read": 76994
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "KLAC 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3704,
+   "cache_write": 17667,
+   "cache_read": 10415,
+   "usd": 0.165
+  },
+  {
+   "label": "KLAC 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3773,
+   "cache_write": 0,
+   "cache_read": 28082,
+   "usd": 0.0815
+  },
+  {
+   "label": "KLAC 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4333,
+   "cache_write": 0,
+   "cache_read": 28082,
+   "usd": 0.0927
+  },
+  {
+   "label": "KLAC 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 24157,
+   "out": 16063,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 1.0551
+  }
+ ]
+}
