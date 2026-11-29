@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:49:45+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "TMUS",
+ "usd": 0.9535,
+ "tokens_in": 118418,
+ "tokens_out": 17951,
+ "tokens": {
+  "in": 23697,
+  "out": 17951,
+  "cache_write": 17687,
+  "cache_read": 77034
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "TMUS 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3702,
+   "cache_write": 17687,
+   "cache_read": 10415,
+   "usd": 0.165
+  },
+  {
+   "label": "TMUS 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2700,
+   "cache_write": 0,
+   "cache_read": 28102,
+   "usd": 0.0601
+  },
+  {
+   "label": "TMUS 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3302,
+   "cache_write": 0,
+   "cache_read": 28102,
+   "usd": 0.0721
+  },
+  {
+   "label": "TMUS 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23349,
+   "out": 8247,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.6563
+  }
+ ]
+}
