@@ -49,3 +49,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "11:13:09", "app": "seoks", "task": "신호auto점검", "start": "11:11", "end": "11:25", "edition": "정식", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:13:26", "app": "hq", "task": "주문서실행기-정기", "start": "11:11", "end": "11:24", "edition": null, "late_min": null, "missing": null, "note": "새 주문 없음(O-top100-2는 다른 실행이 진행), 우편함 새 편지 없음, picker 11:08 편지는 다른 실행기 세션이 11:12 먼저 처리(같은 안 A) — 내 중복 판은 버림"}
 {"kind": "run", "date": "2026-11-29", "at": "11:13:28", "app": "hq", "task": "주문서실행기", "start": "11:08", "end": "11:40", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "11:19:22", "app": "hq", "task": "O-hq-20", "start": "11:14", "end": "11:20", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 정기 실행, 하위 일꾼 없음(주 세션 토큰은 재는 길 없음)"}
