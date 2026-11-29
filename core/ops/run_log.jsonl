@@ -38,3 +38,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "09:49:29", "app": "hq", "task": "O-hq-18", "start": "09:42", "end": "10:00", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "agent", "date": "2026-11-29", "at": "10:07:57", "app": "hq", "task": "O-desk-주간표", "role": "A 실행기 주 세션", "model": "opus", "tokens": 0, "tools": 0, "ms": 900000, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-29", "at": "10:31:24", "app": "picker", "task": "주말반영·네명한도", "start": "10:21", "end": "10:50", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}
+{"kind": "run", "date": "2026-11-29", "at": "10:42:19", "app": "picker", "task": "안1·깃허브의존질문", "start": "10:40", "end": "11:08", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}

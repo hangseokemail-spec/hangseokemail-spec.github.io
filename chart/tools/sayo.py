@@ -35,7 +35,8 @@ import os, sys, json, re, glob, shutil, datetime as dt, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
-SITE = "https://hangseokemail-spec.github.io"
+SITE = "https://seoks.app"   # 11/29 선생님 "aws로 다 이동, 깃허브 의존 없애" — 공개 사이트는 seoks.app(Cloudflare). 깃허브 주소는 예비로만
+SITE_OLD = "https://hangseokemail-spec.github.io"
 UA = {"User-Agent": "Mozilla/5.0"}
 ROLES = {"tech": "기술 담당", "biz": "기업 담당", "macro": "시장 담당"}
 VIEWS = {"tech": "기술 관점", "biz": "기업 관점", "macro": "시장 관점(반대편)"}
@@ -63,19 +64,21 @@ def web(path, tries=3):
     if path in _cache:
         return _cache[path]
     out = None
-    for i in range(tries):
-        try:
-            out = json.loads(urllib.request.urlopen(urllib.request.Request(SITE + path, headers=UA), timeout=40).read())
-            break
-        except urllib.error.HTTPError as e:
-            if e.code == 404: break
-        except Exception:
-            pass
-    if out is None:  # Pages가 막혀도 GitHub API로 같은 파일을 읽는다(core/tools/ghfetch.py, O-hq-6)
+    for base in (SITE, SITE_OLD):   # seoks.app 먼저, 안 되면 옛 주소
+        for i in range(tries):
+            try:
+                out = json.loads(urllib.request.urlopen(urllib.request.Request(base + path, headers=UA), timeout=40).read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 404: break
+            except Exception:
+                pass
+        if out is not None: break
+    if out is None:  # 둘 다 막혀도 GitHub API로 같은 파일을 읽는다(core/tools/ghfetch.py, O-hq-6 — 마지막 예비)
         try:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "core", "tools"))
             import ghfetch
-            out = ghfetch.get_json(SITE + path, 40)
+            out = ghfetch.get_json(SITE_OLD + path, 40)
         except Exception:
             pass
     _cache[path] = out
@@ -492,7 +495,7 @@ def plan_events(H, T, soft=None):
     """등급을 올리거나 내릴 조건 중 가격 계획 이탈·판정 단계 변화(선생님 결정 11/28) — prep과 flags가 같이 쓴다.
     H: 지난 판정 기록, T: data/t/<티커>.json
     판정 단계 변화는 사는 쪽(매수·분할매수) ↔ 파는 쪽(매도·분할매도)을 오갈 때만 네 명(지휘 본부 결정 11/28).
-    관망 경계를 넘는 이동(사는 쪽·파는 쪽 ↔ 가운데)은 한 명 + 검토 — soft 목록에 담는다."""
+    관망 경계를 넘는 이동(사는 쪽·파는 쪽 ↔ 가운데)은 soft 목록에 담는다 — flags는 정보로만 남기고 다시 판정하지 않는다(선생님 결정 11/29 안1)."""
     out = []
     snap = H.get("snap") or {}
     cl = closes_after(T, (H.get("basis") or {}).get("chart"))
@@ -507,7 +510,7 @@ def plan_events(H, T, soft=None):
     if a and b and a != b:
         msg = f"판정 단계 변화 — Picker 판정 {snap.get('화면 판정')}({a}) → {(T.get('view') or {}).get('verdict')}({b})"
         if "가운데" in (a, b):
-            if soft is not None: soft.append(msg + " · 관망 경계라 한 명 + 검토")
+            if soft is not None: soft.append(msg + " · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)")
         else:
             out.append(msg)
     return out
@@ -1077,7 +1080,7 @@ def flags():
         cl = closes_after(T, (H.get("basis") or {}).get("chart"))
         last = cl[-1] if cl else None
         R4, R1, info = [], [], []
-        R4 += plan_events(H, T, R1)    # 가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화 = 네 명, 관망 경계 이동 = 하나(11/28 결정)
+        R4 += plan_events(H, T, info)    # 가격 계획 이탈·사는 쪽↔파는 쪽 = 네 명. 관망 경계 이동만은 다시 판정하지 않고 판정표가 처리(정보만 — 선생님 결정 11/29 안1)
         for r in H.get("rules") or []:
             if num(r.get("price")) and rule_fired(r, cl):
                 (R1 if r.get("recheck") else info).append(f"조건 맞음: 종가 {r['price']} {'위' if r['type'] == 'close_above' else '아래'} {r.get('days')}일 → {r.get('verdict')} · {r.get('do')}")
