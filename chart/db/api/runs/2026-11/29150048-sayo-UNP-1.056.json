@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:00:48+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "UNP",
+ "usd": 1.056,
+ "tokens_in": 117791,
+ "tokens_out": 20031,
+ "tokens": {
+  "in": 23832,
+  "out": 20031,
+  "cache_write": 17433,
+  "cache_read": 76526
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "UNP 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2869,
+   "cache_write": 17433,
+   "cache_read": 10415,
+   "usd": 0.1471
+  },
+  {
+   "label": "UNP 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3256,
+   "cache_write": 0,
+   "cache_read": 27848,
+   "usd": 0.0712
+  },
+  {
+   "label": "UNP 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3632,
+   "cache_write": 0,
+   "cache_read": 27848,
+   "usd": 0.0787
+  },
+  {
+   "label": "UNP 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23484,
+   "out": 10274,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.759
+  }
+ ]
+}

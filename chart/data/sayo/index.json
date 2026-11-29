@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "UNP",
+   "n": "Union Pacific Corporation",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "튼튼한 회사지만 지금 값은 어중간해요. 289달러·283달러 눌림에서 나눠 사요",
+   "price": 297.89,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "SHOP",
    "n": "Shopify Inc.",
    "date": "2026-11-29",
@@ -947,5 +958,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:57 KST"
+ "updated": "2026-11-29 15:00 KST"
 }
