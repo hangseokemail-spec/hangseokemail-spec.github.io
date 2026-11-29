@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "TMO",
+   "n": "Thermo Fisher Scientific",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "좋은 회사지만 683달러는 아직 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
+   "price": 683.04,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "KO",
    "n": "Coca-Cola Company (The)",
    "date": "2026-11-29",
@@ -141,17 +152,6 @@
    "headline": "화면은 사는 쪽으로 바뀌었지만 자리는 그대로예요. 565.6·549.96달러에서 조금만 나눠 사요",
    "price": 580.79,
    "team": "넷",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "TMO",
-   "n": "Thermo Fisher Scientific",
-   "date": "2026-11-29",
-   "verdict": "기다려요",
-   "confidence": 60,
-   "headline": "좋은 회사지만 683달러는 아직 위가 막혔어요. 661.6·637.6달러에서 나눠 사요",
-   "price": 683.04,
-   "team": "하나+검토",
    "valid_until": "2026-12-28"
   },
   {
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:36 KST"
+ "updated": "2026-11-29 13:39 KST"
 }
