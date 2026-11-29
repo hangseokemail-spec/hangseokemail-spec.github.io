@@ -1129,7 +1129,8 @@ async function showStreet() {
     <div class="smp-lg"><span><i class="smp-d on"></i>담고 있음</span><span><i class="smp-d nw"></i>이번 호 새로 담음</span><span><i class="smp-d"></i>없음</span></div>`;
   }
   const F = ['All', 'Daily', 'Weekly', 'Monthly'];
-  el.innerHTML = `<h1 class="smp-h1">증권사 7곳이 지금 담고 있는 것</h1>
+  const nb = new Set(S.map(s => s.broker)).size;
+  el.innerHTML = `<h1 class="smp-h1">증권사 ${nb}곳이 지금 담고 있는 것</h1>
     <div class="smp-io">${io('in', true, '새로 담음', adds)}${io('out', false, '빠짐', drops)}</div>
     ${cons}
     <h2 class="sec">Portfolios</h2>

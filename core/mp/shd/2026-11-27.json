@@ -1,0 +1,41 @@
+{
+ "id": "shd",
+ "issued": "2026-11-27",
+ "holdings": [
+  "MSFT",
+  "AAPL",
+  "PWR",
+  "LMT",
+  "LLY",
+  "ABBV",
+  "WMT",
+  "RCL",
+  "0981.HK",
+  "BABA"
+ ],
+ "added": [
+  "MSFT",
+  "AAPL",
+  "PWR",
+  "LMT",
+  "LLY",
+  "ABBV",
+  "WMT",
+  "RCL",
+  "0981.HK",
+  "BABA"
+ ],
+ "dropped": [
+  "SpaceX",
+  "MU",
+  "ASX",
+  "TSEM",
+  "CRWD",
+  "BE",
+  "SHOP",
+  "ARWR",
+  "1888.HK",
+  "EWT"
+ ],
+ "url": "https://stock.naver.com/research/daily/38322"
+}

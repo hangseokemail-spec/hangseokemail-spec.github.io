@@ -1,0 +1,153 @@
+{
+ "updated": "2026-11-29T16:39+09:00",
+ "series": [
+  {
+   "id": "shd",
+   "broker": "신한",
+   "name": "Shinhan Daily Picks",
+   "series_ko": "Daily 신한생각 · 해외 주식 추천",
+   "cad": "Daily",
+   "issued": "2026-11-27",
+   "next": "2026-11-30",
+   "holdings": [
+    "MSFT",
+    "AAPL",
+    "PWR",
+    "LMT",
+    "LLY",
+    "ABBV",
+    "WMT",
+    "RCL",
+    "0981.HK",
+    "BABA"
+   ],
+   "added": [
+    "MSFT",
+    "AAPL",
+    "PWR",
+    "LMT",
+    "LLY",
+    "ABBV",
+    "WMT",
+    "RCL",
+    "0981.HK",
+    "BABA"
+   ],
+   "dropped": [
+    "SpaceX",
+    "MU",
+    "ASX",
+    "TSEM",
+    "CRWD",
+    "BE",
+    "SHOP",
+    "ARWR",
+    "1888.HK",
+    "EWT"
+   ],
+   "fresh": true,
+   "url": "https://stock.naver.com/research/daily/38322"
+  },
+  {
+   "id": "shp",
+   "broker": "신한",
+   "name": "Shinhan Portfolio",
+   "series_ko": "참신한 자산전략 · 글로벌 주식",
+   "cad": "Monthly",
+   "issued": "2026-11-02",
+   "next": "2026-12-02",
+   "holdings": [
+    "NVDA",
+    "LLY",
+    "BE",
+    "DELL",
+    "SNDK",
+    "INTC",
+    "MSFT",
+    "PLTR",
+    "RVMD",
+    "LITE",
+    "MRVL",
+    "SpaceX",
+    "AAPL",
+    "CRWD",
+    "ASML",
+    "ASX",
+    "LMT",
+    "ABBV",
+    "SHOP",
+    "AZN",
+    "VRT",
+    "TSLA",
+    "TSEM"
+   ],
+   "added": [
+    "ASML",
+    "ASX",
+    "LMT",
+    "ABBV",
+    "SHOP",
+    "AZN",
+    "VRT",
+    "TSLA",
+    "TSEM"
+   ],
+   "dropped": [],
+   "url": "https://stock.naver.com/research/invest/40654",
+   "fresh": false
+  },
+  {
+   "id": "im",
+   "broker": "iM",
+   "name": "iM Global Watch List",
+   "series_ko": "해외주식 Watch List",
+   "cad": "Twice",
+   "issued": "2026-11-12",
+   "next": "2026-12-01",
+   "holdings": [
+    "TSLA",
+    "MAGS",
+    "GOOGL",
+    "GLD",
+    "AMLP",
+    "MOH",
+    "DG",
+    "TLT",
+    "SOXX",
+    "CCL",
+    "XLF"
+   ],
+   "added": [],
+   "dropped": [],
+   "fresh": false,
+   "url": "https://stock.naver.com/research/invest/40803"
+  },
+  {
+   "id": "hn",
+   "broker": "하나",
+   "name": "Hana Global ETF Weekly",
+   "series_ko": "ETF 트렌드 & 포트폴리오",
+   "cad": "Weekly",
+   "issued": "2026-11-24",
+   "next": "2026-12-01",
+   "holdings": [
+    "SPHQ",
+    "MAGS",
+    "SMH",
+    "DIVO",
+    "CIBR",
+    "GRID",
+    "PAVE",
+    "RTH"
+   ],
+   "added": [
+    "DIVO"
+   ],
+   "dropped": [
+    "IGV"
+   ],
+   "fresh": false,
+   "url": "https://stock.naver.com/research/invest/40937"
+  }
+ ]
+}

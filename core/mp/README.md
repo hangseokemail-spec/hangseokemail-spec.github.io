@@ -19,14 +19,17 @@ Seok's Bridge `desk/`의 Street MP 탭과 Brief 'Street MP' 칸이 `core/mp/late
 - 공개 화면이라 종목 티커·편입/편출·원문 링크만 둔다. 증권사 비중 숫자와 리포트 문장은 넣지 않는다.
 - 원본 기록은 `core/mp/<id>/<발간일>.json`(추가만).
 
-## 시리즈(2026-11-29 선생님 결정 — KB는 받을 방법이 생기면 넣는다)
-| id | broker | name | cad | 원천 |
-|---|---|---|---|---|
-| shd | 신한 | Shinhan Daily Picks | Daily | 네이버 리서치 시황 '신한 Global Daily' 안 '해외주식 & ETF 포트폴리오 Top Pick' |
-| shp | 신한 | Shinhan Portfolio | Monthly | 참신한 자산전략 '신한 포트폴리오' 절(네이버 리서치 투자정보 21 / 신한금융 아카이브) |
-| ss | 삼성 | Samsung Top Pick 10 | Weekly | 삼성증권 리서치 Global Portfolio 공개 PDF(samsungpop.com) — Top Pick List |
-| hw | 한화 | Hanwha 5050 MP | Monthly | 네이버 리서치 투자정보(한화 16) 미국주식 월간 MP |
-| im | iM | iM Global Watch List | Twice | 네이버 리서치 투자정보(iM 61) |
-| mr | 미래에셋 | Mirae Global ETF Strategy | Monthly | 미래에셋 리서치 공개 PDF 글로벌 (ETF) 주식 전략 |
-| hn | 하나 | Hana Global ETF Weekly | Weekly | 네이버 리서치 투자정보(하나 57) 관심 ETF List |
-| kw | 키움 | Kiwoom Global ETF Strategy | Monthly, ref | 키움 리서치 글로벌 ETF 투자전략 |
+## 시리즈와 수집 상태 (2026-11-29 첫 수집)
+| id | broker | name | cad | 원천 | 상태 |
+|---|---|---|---|---|---|
+| shd | 신한 | Shinhan Daily Picks | Daily(영업일) | 네이버 리서치 데일리 'Daily 신한생각' 1면 '해외 주식 및 ETF 추천 종목'(월간 탑픽 10선을 매일 싣음) | 자동 |
+| shp | 신한 | Shinhan Portfolio | Monthly(월초) | 네이버 리서치 투자전략 '참신한 자산전략' — '포트폴리오: ② 글로벌 주식' 표 | 자동(한글 종목명 → names.json) |
+| im | iM | iM Global Watch List | Twice(약 2주) | 네이버 리서치 투자전략 '[Global Watchlist]' | 자동 |
+| hn | 하나 | Hana Global ETF Weekly | Weekly(화) | 네이버 리서치 투자전략 '[Global ETF] ETF 트렌드 & 포트폴리오' | 자동 |
+| ss | 삼성 | Samsung Top Pick 10 | Weekly | samsungpop.com 공개 PDF — 이 작업 공간·깃허브(해외 IP)에서 410 차단 | 못 받음 |
+| hw | 한화 | Hanwha 5050 MP | Monthly | 2026년 네이버에 미국주식 5050 MP가 안 올라옴('[MP전략]'은 국내 MP) | 못 찾음 |
+| mr | 미래에셋 | Mirae Global ETF Strategy | Monthly | 미래에셋 리서치 게시판(categoryId=1539)이 자동 접속에 빈 화면 | 못 받음 |
+| kw | 키움 | Kiwoom Global ETF Strategy | — | '글로벌 ETF 투자전략' 정기 시리즈를 못 찾음(대신 'Kiwoom ETF Weekly' 매주 월) | 못 찾음 |
+
+- 수집기: `collect.py`(액션 `core-mp`, 월~금 17:47·22:47 KST, `core/kick/core-mp.txt` 푸시로 바로 실행). 읽기 실패는 `review/`, 마지막 실행 결과는 `last_run.json`.
+- 새 한글 종목명이 나오면 그 호는 `review/`로 빠진다 → `names.json`에 한 줄 더하고 kick.

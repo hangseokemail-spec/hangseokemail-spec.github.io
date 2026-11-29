@@ -1,0 +1,42 @@
+{
+ "id": "shp",
+ "issued": "2026-11-02",
+ "holdings": [
+  "NVDA",
+  "LLY",
+  "BE",
+  "DELL",
+  "SNDK",
+  "INTC",
+  "MSFT",
+  "PLTR",
+  "RVMD",
+  "LITE",
+  "MRVL",
+  "SpaceX",
+  "AAPL",
+  "CRWD",
+  "ASML",
+  "ASX",
+  "LMT",
+  "ABBV",
+  "SHOP",
+  "AZN",
+  "VRT",
+  "TSLA",
+  "TSEM"
+ ],
+ "added": [
+  "ASML",
+  "ASX",
+  "LMT",
+  "ABBV",
+  "SHOP",
+  "AZN",
+  "VRT",
+  "TSLA",
+  "TSEM"
+ ],
+ "dropped": [],
+ "url": "https://stock.naver.com/research/invest/40654"
+}

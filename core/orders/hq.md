@@ -176,7 +176,7 @@ index e1e811d..b224040 100755
 - 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 40만 — 바이오스 폐간과 같은 방식)
 - (지휘 본부가 실행기에 덧붙인 말(11/29 12:5x)을 실행기가 옮겨 적음)
 
-## O-hq-StreetMP-1 증권사 모델 포트폴리오 수집기 만들기  [상태: 새로]
+## O-hq-StreetMP-1 증권사 모델 포트폴리오 수집기 만들기  [상태: 완료 — 지휘 본부가 11/29 직접 처리, core/mp/README.md 수집 상태 표]
 - 배경: 2026-11-29 선생님 지시. Bridge `desk/`에 Street MP 탭과 Brief 'Street MP' 칸을 이미 넣었다(커밋 5c1a84e). 화면은 `core/mp/latest.json` 하나만 읽는다. 형식·시리즈·원천은 `core/mp/README.md`. KB 두 시리즈는 받을 방법이 생길 때까지 넣지 않는다.
 - 할 일:
   1. `core/mp/collect.py` + `.github/workflows/core-mp.yml`(코드만, 토큰 0). 평일 17:47·22:47 KST(UTC 08:47·13:47 월~금)와 수동 실행. 화~토 04:20~08:45 KST에는 쓰지 않는다.

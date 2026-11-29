@@ -1,0 +1,21 @@
+{
+ "id": "hn",
+ "issued": "2026-11-24",
+ "holdings": [
+  "SPHQ",
+  "MAGS",
+  "SMH",
+  "DIVO",
+  "CIBR",
+  "GRID",
+  "PAVE",
+  "RTH"
+ ],
+ "added": [
+  "DIVO"
+ ],
+ "dropped": [
+  "IGV"
+ ],
+ "url": "https://stock.naver.com/research/invest/40937"
+}

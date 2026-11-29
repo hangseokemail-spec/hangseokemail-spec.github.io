@@ -1,0 +1,20 @@
+{
+ "id": "im",
+ "issued": "2026-11-12",
+ "holdings": [
+  "TSLA",
+  "MAGS",
+  "GOOGL",
+  "GLD",
+  "AMLP",
+  "MOH",
+  "DG",
+  "TLT",
+  "SOXX",
+  "CCL",
+  "XLF"
+ ],
+ "added": [],
+ "dropped": [],
+ "url": "https://stock.naver.com/research/invest/40803"
+}
