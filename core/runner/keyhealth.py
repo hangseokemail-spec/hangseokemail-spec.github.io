@@ -139,12 +139,18 @@ def c_anthropic(v):
 
 
 def c_dart(v):
+    import re
+    raw = v
+    m = re.search(r'[0-9a-fA-F]{40}', v)
+    v = m.group(0) if m else v
+    # 값은 안 찍고 모양만(길이·40자 16진수인지) — 11/29 상태 100 원인 찾기
+    shape = f"길이 {len(raw)}자, {'40자 16진수 있음' if m else '40자 16진수 없음'}{'(앞뒤에 다른 글자 섞임)' if m and v != raw else ''}"
     code, _, b = http('https://opendart.fss.or.kr/api/list.json?page_count=1&crtfc_key=' + urllib.parse.quote(v))  # 공시 목록 1건(기업개황은 상태 100이 나옴)
     try:
         s = json.loads(b).get('status')
     except ValueError:
-        return by_status(code), f'답이 JSON 아님(HTTP {code})'
-    return ('ok' if s in ('000', '013', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), f'DART 상태 {s}'
+        return by_status(code), f'답이 JSON 아님(HTTP {code}) · {shape}'
+    return ('ok' if s in ('000', '013', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), f'DART 상태 {s} · {shape}'
 
 
 def c_toss():
