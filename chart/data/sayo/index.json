@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "WMB",
+   "n": "Williams Companies",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "지금은 사지 말아요. 63.91·61.99달러에서 버티면 조금만 나눠 사요",
+   "price": 67.13,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "SAN",
    "n": "Banco Santander S.A.",
    "date": "2026-11-29",
@@ -980,5 +991,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:07 KST"
+ "updated": "2026-11-29 15:10 KST"
 }

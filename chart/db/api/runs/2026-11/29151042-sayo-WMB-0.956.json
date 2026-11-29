@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:10:42+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "WMB",
+ "usd": 0.9564,
+ "tokens_in": 115363,
+ "tokens_out": 18880,
+ "tokens": {
+  "in": 22790,
+  "out": 18880,
+  "cache_write": 16971,
+  "cache_read": 75602
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "WMB 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3529,
+   "cache_write": 16971,
+   "cache_read": 10415,
+   "usd": 0.158
+  },
+  {
+   "label": "WMB 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3518,
+   "cache_write": 0,
+   "cache_read": 27386,
+   "usd": 0.0763
+  },
+  {
+   "label": "WMB 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3675,
+   "cache_write": 0,
+   "cache_read": 27386,
+   "usd": 0.0794
+  },
+  {
+   "label": "WMB 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 22442,
+   "out": 8158,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.6427
+  }
+ ]
+}
