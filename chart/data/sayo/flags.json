@@ -1,7 +1,571 @@
 {
- "updated": "2026-11-29 13:04 KST",
+ "updated": "2026-11-29 21:03 KST",
  "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
  "list": {
+  "T": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:37 KST",
+   "close": 23.21,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "CRM": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:34 KST",
+   "close": 198.21,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "TJX": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:31 KST",
+   "close": 143.77,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "BUD": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:28 KST",
+   "close": 78.46,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "PFE": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:24 KST",
+   "close": 28.52,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "COP": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:21 KST",
+   "close": 136.8,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "DHR": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:19 KST",
+   "close": 228.89,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "SCHW": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:16 KST",
+   "close": 94.06,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "SONY": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:13 KST",
+   "close": 27.97,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "WMB": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:10 KST",
+   "close": 67.13,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "SAN": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:07 KST",
+   "close": 11.91,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "DE": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:03 KST",
+   "close": 654.24,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "UNP": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 15:00 KST",
+   "close": 297.89,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "SHOP": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:57 KST",
+   "close": 141.78,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "NVO": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "마요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:55 KST",
+   "close": 41.07,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "NEE": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:52 KST",
+   "close": 84.95,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "TMUS": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:49 KST",
+   "close": 170.19,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "BLK": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:46 KST",
+   "close": 1166.96,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "WELL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:44 KST",
+   "close": 249.69,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "QCOM": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:40 KST",
+   "close": 179.27,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "ABT": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:37 KST",
+   "close": 108.07,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "BHP": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:35 KST",
+   "close": 73.66,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "ADI": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:31 KST",
+   "close": 346.0,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "TTE": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:29 KST",
+   "close": 85.83,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "ARM": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:24 KST",
+   "close": 171.55,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "TD": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:21 KST",
+   "close": 116.9,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "C": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:19 KST",
+   "close": 115.59,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "KLAC": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:13 KST",
+   "close": 140.86,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "APH": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:10 KST",
+   "close": 75.14,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "BABA": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "마요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:04 KST",
+   "close": 89.68,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "AXP": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 14:01 KST",
+   "close": 316.4,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "DELL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:59 KST",
+   "close": 316.96,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "MUFG": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:56 KST",
+   "close": 20.02,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "CRWD": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:53 KST",
+   "close": 217.2,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "DIS": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:50 KST",
+   "close": 127.24,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "ASML": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:48 KST",
+   "close": 1325.82,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "AAPL": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:45 KST",
+   "close": 358.54,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "HSBC": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:42 KST",
+   "close": 83.37,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "TMO": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:39 KST",
+   "close": 683.04,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "KO": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:36 KST",
+   "close": 97.4,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "MA": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:34 KST",
+   "close": 666.96,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "INTC": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:32 KST",
+   "close": 57.4,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "JPM": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:29 KST",
+   "close": 322.96,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "MRK": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:27 KST",
+   "close": 141.32,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "ABBV": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:25 KST",
+   "close": 291.88,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "AMAT": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:22 KST",
+   "close": 322.04,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
+  "V": {
+   "level": null,
+   "reasons": [],
+   "info": [],
+   "verdict": "기다려요",
+   "judged": "2026-11-29",
+   "made": "2026-11-29 13:19 KST",
+   "close": 429.56,
+   "close_date": "2026-11-27",
+   "since": null,
+   "priority": 0
+  },
   "VZ": {
    "level": null,
    "reasons": [],
@@ -50,168 +614,6 @@
    "since": null,
    "priority": 0
   },
-  "ABBV": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-21 기사: ESMO 2026 ADC 결산: 승부는 효능보다 안전성·병용"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 291.88,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "MRK": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-21 기사: ESMO 2026 ADC 결산: 승부는 효능보다 안전성·병용"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 141.32,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "JPM": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-28 기사: 토큰 79% 늘었는데 지출은 8%만 — JP모건 데이터센터 관찰",
-    "석스 페이퍼 2026-11-24 기사: 낸드는 할인, AI 서버는 웃돈 45%",
-    "석스 페이퍼 2026-11-21 기사: 12월 금리 인상 굳어지나 — 월러 0.5%p·JP모건 3연속"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 322.96,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "INTC": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-28 기사: 휴장 뒤 단축장 급반등 — 반도체 +4.69%, 금리도 함께 올랐다",
-    "석스 페이퍼 2026-11-25 기사: 황 랠리 하루 천하 — 돈은 방어주로",
-    "석스 페이퍼 2026-11-24 기사: 월요병 대신 월요 반등 — 바닥인가 되돌림인가"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 57.4,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "V": {
-   "level": "넷",
-   "reasons": [
-    "석스 페이퍼 2026-11-28 기사: 젠슨 황 복귀 뒤 남은 숙제 — 12/1·12/3 의회 증언",
-    "석스 페이퍼 2026-11-26 기사: 메모리 품귀의 청구서 — 암바렐라는 칩을 못 팔고, HP는 마진을 내줬다",
-    "석스 페이퍼 2026-11-26 기사: 미 정부기관 연쇄 사이버 침해 — CIA·ODNI 비기밀망, FinCEN 일부 중단",
-    "석스 페이퍼 2026-11-26 기사: 다올 '데이터가 먼저 안다' — 에이피알 상회, ODM 부합",
-    "석스 페이퍼 2026-11-25 기사: 301조 관세 이르면 이번 주 — 한국 등 16개 경제권",
-    "석스 페이퍼 2026-11-24 기사: 젠슨 황, 엔비디아 CEO 복귀 — 풀린 것과 남은 것",
-    "석스 페이퍼 2026-11-24 기사: TPU 감축 조사·AMD 공매도 보고서 — 금요일 급락의 다른 불씨",
-    "석스 페이퍼 2026-11-24 기사: 엔비디아 반토막: 젠슨 황 공방과 칩 원천 차단",
-    "석스 페이퍼 2026-11-21 기사: 엔비디아, 소환장 이어 SEC 회계 조사 보도에 −14%",
-    "석스 페이퍼 2026-11-21 기사: 스페이스X, 데이터센터 규제에도 매수 유지·목표 190달러",
-    "석스 페이퍼 2026-11-20 기사: 엔비디아, 호실적에도 엿새간 시총 6,110억 달러 증발",
-    "석스 페이퍼 2026-11-20 기사: 팔로알토 호실적, 하락장에 보안주만 올랐다",
-    "석스 페이퍼 2026-11-20 기사: 전력주, 미국 AIDC 대신 국내 전력망이 새 재료",
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-28 기사: 엔비디아, 동남아 4개국 서버 출하 멈춰 — 수출통제가 '집행'으로",
-    "석스 페이퍼 2026-11-28 기사: 휴장 뒤 단축장 급반등 — 반도체 +4.69%, 금리도 함께 올랐다",
-    "석스 페이퍼 2026-11-28 기사: 주가는 올랐는데 신용은 아직 — 소프트뱅크 CDS 534.6bp, 코어위브 GPU 담보 대출",
-    "석스 페이퍼 2026-11-28 기사: 토큰 79% 늘었는데 지출은 8%만 — JP모건 데이터센터 관찰",
-    "석스 페이퍼 2026-11-28 기사: SSD로 HBM 보완 검증 — DRAM 강세·NAND 약세 엇갈려",
-    "석스 페이퍼 2026-11-28 기사: AI 투자의 '돈줄' 점검 — 수요는 넘치는데 현금이 마른다, 열쇠는 2027년 1분기",
-    "석스 페이퍼 2026-11-26 기사: 약세장 문턱 밟고 돌아온 나스닥 100 — '2018년 경고'는 남았다",
-    "석스 페이퍼 2026-11-26 기사: 주가보다 채권이 먼저 운다 — 코어위브 CDS 1,314bp",
-    "석스 페이퍼 2026-11-26 기사: 델 AI 수주잔고 1,323억 달러 — 숙제는 마진",
-    "석스 페이퍼 2026-11-26 기사: 301조 관세안 — 중국 20%·한국 15%, 협의 틀어지면 25%",
-    "석스 페이퍼 2026-11-26 기사: 엔비디아, 이번엔 신용등급 — S&P 'AA' 부정적 관찰",
-    "석스 페이퍼 2026-11-26 기사: 코스피 다시 -6.16%, 4,697 — 증안펀드 증액 타진·오늘 금통위",
-    "석스 페이퍼 2026-11-26 기사: 호르무즈 기뢰·사우디 정유시설 공격 주장 — 브렌트 94달러대",
-    "석스 페이퍼 2026-11-26 기사: MAGA AI — 미국 제조업 부활의 무기는 AI, 병목은 이제 '돈'",
-    "석스 페이퍼 2026-11-25 기사: 황 랠리 하루 천하 — 돈은 방어주로",
-    "석스 페이퍼 2026-11-25 기사: 황 복귀의 뒷면 — 트럼프·의회·이사회",
-    "석스 페이퍼 2026-11-25 기사: WTI 80달러 언저리 — 공급 과잉 대 이란",
-    "석스 페이퍼 2026-11-25 기사: AI 설비투자 '7부 능선', 2027년은 검증대",
-    "석스 페이퍼 2026-11-24 기사: 월요병 대신 월요 반등 — 바닥인가 되돌림인가",
-    "석스 페이퍼 2026-11-24 기사: 반등장 거스른 앤트로픽, 공모가 위 4%만 남아",
-    "석스 페이퍼 2026-11-24 기사: 소몽 주간 정리: 나스닥 약세장, 반도체 반토막",
-    "석스 페이퍼 2026-11-24 기사: 공포지수 10·VIX 40: 역발상 구간, 그래도 인내",
-    "석스 페이퍼 2026-11-21 기사: 반도체 −10%·VIX 38, 조정 구간으로 끝난 한 주",
-    "석스 페이퍼 2026-11-21 기사: 중국행 AI 칩 88만 개 승인, 통제는 더 조여",
-    "석스 페이퍼 2026-11-21 기사: 금 −9%·비트코인 6만 달러 붕괴 — 피난처도 팔렸다",
-    "석스 페이퍼 2026-11-21 기사: AI 빚값 오른다 — 스페이스X 채권 8.259%",
-    "석스 페이퍼 2026-11-21 기사: ESMO 2026 ADC 결산: 승부는 효능보다 안전성·병용",
-    "석스 페이퍼 2026-11-20 기사: 앤트로픽 상장 첫날 +16.7%, 하락장 속 홀로 강세",
-    "석스 페이퍼 2026-11-20 기사: 다우 5만 붕괴·VIX 28, 엿새째 하락",
-    "석스 페이퍼 2026-11-20 기사: 연준 '추가 인상'론, 10년물 5%대",
-    "석스 페이퍼 2026-11-20 기사: 미국, 중국의 AI 칩 우회로 차단",
-    "석스 페이퍼 2026-11-20 기사: CMS 'CRUSH' 규정안, 건강보험주 급락",
-    "석스 페이퍼 2026-11-20 기사: 금 1년여 만의 최저, 구리 한 주 −9%"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 429.56,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 5,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후) — 시총 50위 안이라 한도 없이"
-  },
-  "MA": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-26 기사: MAGA AI — 미국 제조업 부활의 무기는 AI, 병목은 이제 '돈'",
-    "석스 페이퍼 2026-11-24 기사: 소몽 주간 정리: 나스닥 약세장, 반도체 반토막",
-    "석스 페이퍼 2026-11-20 기사: CMS 'CRUSH' 규정안, 건강보험주 급락"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 666.96,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "KO": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 10:37 KST",
-   "close": 97.4,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
   "BRK-B": {
    "level": null,
    "reasons": [],
@@ -223,83 +625,6 @@
    "close_date": "2026-11-27",
    "since": null,
    "priority": 0
-  },
-  "TMO": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 08:45 KST",
-   "close": 683.04,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "AMAT": {
-   "level": "넷",
-   "reasons": [
-    "석스 페이퍼 2026-11-20 기사: 팔로알토 호실적, 하락장에 보안주만 올랐다",
-    "TOP100 보고서 새 판(None → 2026-11-24.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 08:45 KST",
-   "close": 322.04,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 5,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후) — 시총 50위 안이라 한도 없이"
-  },
-  "HSBC": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 08:45 KST",
-   "close": 83.37,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "AAPL": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 08:45 KST",
-   "close": 358.54,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "ASML": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-24.1)",
-    "석스 페이퍼 2026-11-25 기사: AI 설비투자 '7부 능선', 2027년은 검증대"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-29",
-   "made": "2026-11-29 08:45 KST",
-   "close": 1325.82,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "WFC": {
    "level": null,
@@ -314,39 +639,6 @@
    "close_date": "2026-11-27",
    "since": null,
    "priority": 0
-  },
-  "DIS": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [
-    "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
-   ],
-   "verdict": "기다려요",
-   "judged": "2026-11-28",
-   "made": "2026-11-28 09:32 KST",
-   "close": 127.24,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "CRWD": {
-   "level": "하나",
-   "reasons": [
-    "국면 바뀜(상승 추세 중 조정 → 상승 추세)",
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-28",
-   "made": "2026-11-28 09:31 KST",
-   "close": 217.2,
-   "close_date": "2026-11-27",
-   "since": "2026-11-28",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AZN": {
    "level": null,
@@ -425,21 +717,6 @@
    "close_date": "2026-11-27",
    "since": null,
    "priority": 0
-  },
-  "MUFG": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-28",
-   "made": "2026-11-28 09:15 KST",
-   "close": 20.02,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MU": {
    "level": null,
@@ -533,23 +810,6 @@
    "since": null,
    "priority": 0
   },
-  "DELL": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [
-    "판정 단계 변화 — Picker 판정 매수(사는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
-   ],
-   "verdict": "기다려요",
-   "judged": "2026-11-28",
-   "made": "2026-11-28 07:26 KST",
-   "close": 316.96,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
   "AMZN": {
    "level": null,
    "reasons": [],
@@ -599,36 +859,6 @@
    "close_date": "2026-11-27",
    "since": null,
    "priority": 0
-  },
-  "AXP": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [],
-   "verdict": "기다려요",
-   "judged": "2026-11-27",
-   "made": "2026-11-27 08:02 KST",
-   "close": 316.4,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
-  },
-  "BABA": {
-   "level": "하나",
-   "reasons": [
-    "TOP100 보고서 새 판(None → 2026-11-28.1)"
-   ],
-   "info": [],
-   "verdict": "마요",
-   "judged": "2026-11-27",
-   "made": "2026-11-27 08:02 KST",
-   "close": 89.68,
-   "close_date": "2026-11-27",
-   "since": "2026-11-29",
-   "priority": 2,
-   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TSM": {
    "level": null,
