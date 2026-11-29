@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T20:35:40+09:00",
+ "updated": "2026-11-29T20:39:29+09:00",
  "letters": {
-  "core/signal/paper/inbox/20261129-1735-텔레그램-리포트방-저장.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-29T17:30:41+09:00"
-  },
   "core/signal/paper/inbox/20261129-1815-hq-텔레그램-리포트-원문-규칙-확정.md": {
    "app": "paper",
    "status": "fired",
@@ -37,6 +32,11 @@
    "app": "paper",
    "status": "next-regular",
    "at": "2026-11-29T20:35:40+09:00"
+  },
+  "core/signal/paper/inbox/20261129-2050-hq-회신-카리스석스7일치.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T20:39:29+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
