@@ -958,6 +958,42 @@
    "mem_src": "추정 120~250MB"
   },
   {
+   "name": "nd-telegram-karis",
+   "workflow": "collect.yml",
+   "lane": "paper",
+   "repo": "news-data",
+   "cwd": "tools",
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "vars": {
+    "ONLY_CHATS": "카리스석스",
+    "INBOX_CHATS": "카리스석스",
+    "WINDOW_HOURS": "168",
+    "OUT_FILE": "data/raw/2026-11-29/telegram_karis_7d.json"
+   },
+   "skip_if": "test -s \"../data/raw/2026-11-29/telegram_karis_7d.json\"",
+   "cmd": [
+    "test -f ../config/tg_session.enc || { echo \"텔레그램 세션 파일(config/tg_session.enc) 없음\"; exit 1; }",
+    "python collect_telegram.py"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "data/raw/2026-11-29/telegram_karis_7d.json"
+    ],
+    "message": "텔레그램 카리스석스 7일치 {kst_date} {kst_hm}(신호 편지 레오폴드 서신)"
+   },
+   "note": "한 번만(깨우기 파일 core/runner/kick/nd-telegram-karis.txt) — 2026-11-29 20:34 paper 신호 편지(선생님 지시: 12/1 일간지 레오폴드 서신 꼭지). 카리스석스 방만 최근 168시간, PDF는 PICK 길이. 결과 파일이 있으면 건너뜀. nd-telegram과 같은 줄(paper)이라 세션을 동시에 쓰지 않음. 쓰고 나면 지워도 됨",
+   "need_1201": "꼭(12/1 레오폴드 서신 재료)",
+   "where": "server",
+   "where_why": "텔레그램 세션(TG 키로 잠금)",
+   "mem_mb": 250,
+   "mem_src": "nd-telegram과 같음"
+  },
+  {
    "name": "nd-youtube",
    "workflow": "collect.yml",
    "lane": "paper",
