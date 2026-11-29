@@ -395,7 +395,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-win>div{display:flex;flex-direction:column;min-height:0}
 .ae-win .ae-bars{flex:1}
 .ae-win .ae-list{flex:1 1 0;height:0;min-height:0;max-height:none;display:flex;flex-direction:column}
-.ae-win .ae-list>.ae-row{flex:1 1 auto;min-height:0;padding-top:4px;padding-bottom:4px}
+.ae-win .ae-list>.ae-row{align-content:center;flex:1 1 auto;min-height:0;padding-top:4px;padding-bottom:4px}
 .ae-win-r{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}  /* 목록이 오른쪽인 칸은 오른쪽을 넓게 */  /* 줄 수가 적으면 줄 간격을 늘려 옆 칸 높이를 채움 */  /* 옆 칸 높이에 맞춤(11/30 선생님 '한 축에 네모가 2개면 위아래 맞춰') */
 .ae-list{background:var(--card);border:1px solid var(--rule);max-height:520px;overflow:auto}
 .ae-io{align-items:stretch}
@@ -1128,7 +1128,7 @@ function aeWin(b) {
   const win = b.etfs.filter(e => e.ret && e.ret[k] != null && e.ret[k] > aeB(e, b, k)).sort((x, y) => (y.ret[k] - aeB(y, b, k)) - (x.ret[k] - aeB(x, b, k)));
   const rows = aeAgg(win).slice(0, 10);
   return `<p>${AE_P[k]} 동안 ${esc(bn.name)}(${aePct(bv)}${k === 'max' ? ', 늦게 상장한 ETF는 그 ETF 첫날부터 같은 기간으로 비교' : ''})을 이긴 상품 <b>${win.length}개</b> / ${b.etfs.filter(e => e.ret && e.ret[k] != null).length}개</p>
-    <div class="ae-win"><div><div class="ae-lab">이긴 상품 (차이 큰 순)</div><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b><small>${esc(e.house)}</small></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div></div>
+    <div class="ae-win"><div><div class="ae-lab">이긴 상품 (차이 큰 순)</div><div class="ae-list">${win.map(e => `<button class="ae-row" data-c="${esc(e.code)}"><span><b>${esc(e.name)}</b></span><span class="num">${aePct(e.ret[k])}</span><span class="num">${aePct(e.ret[k] - aeB(e, b, k))}<small>차이</small></span></button>`).join('') || '<div class="empty" style="padding:12px">없음</div>'}</div></div>
     <div><div class="ae-lab">이긴 상품들이 공통으로 많이 든 것</div>${rows.length ? aeBars(rows, win.length, 'c') : ''}</div></div>`;
 }
 function aeHouse(b) {
