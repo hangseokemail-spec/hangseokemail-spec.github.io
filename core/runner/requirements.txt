@@ -19,3 +19,5 @@ numpy
 scipy
 # TOP100
 yfinance>=0.2.50
+# Street MP·많이 본 리포트(core/mp·core/reports) — 크롬은 bootstrap이 깖
+playwright==1.48.0

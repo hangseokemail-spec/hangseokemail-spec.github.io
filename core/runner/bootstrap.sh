@@ -29,7 +29,7 @@ command -v apt-get >/dev/null || { echo "apt-get이 없는 서버 — 지휘 본
 
 say "1/10 기본 패키지(이미 있으면 그대로 — 컴파일 도구는 TA-Lib가 바퀴 파일로 안 깔릴 때만)"
 NEED=""
-for p in git python3 python3-venv curl ca-certificates logrotate util-linux kmod; do
+for p in git python3 python3-venv curl ca-certificates logrotate util-linux kmod poppler-utils; do
   dpkg -s "$p" >/dev/null 2>&1 || NEED="$NEED $p"
 done
 if [ -n "$NEED" ]; then
@@ -189,6 +189,11 @@ if ! sudo -u seoks HOME=$ROOT/home $ROOT/venv/bin/pip install -q --no-cache-dir 
   sudo -u seoks HOME=$ROOT/home $ROOT/venv/bin/pip install -q --no-cache-dir -r $R/requirements.txt
 fi
 sha1sum $R/requirements.txt | cut -d' ' -f1 > $ROOT/state/requirements.sha; chown seoks:seoks $ROOT/state/requirements.sha
+# Street MP·많이 본 리포트(core/mp, core/reports — 2026-11-29): 네이버 리서치 공개 화면을 여는 크롬(헤드리스). 시스템 라이브러리는 root, 브라우저 파일은 seoks 홈에
+if [ -x $ROOT/venv/bin/playwright ]; then
+  $ROOT/venv/bin/playwright install-deps chromium >/dev/null 2>&1 || echo "크롬 라이브러리 설치 실패 — 지휘 본부에 알려 주세요"
+  sudo -u seoks HOME=$ROOT/home $ROOT/venv/bin/playwright install chromium >/dev/null 2>&1 || echo "크롬 받기 실패 — 지휘 본부에 알려 주세요"
+fi
 
 say "9/10 명령(seoks-secret·seoks-runner·seoks-memmode), 로그 돌리기"
 cat > /usr/local/sbin/seoks-secret <<'EOF'

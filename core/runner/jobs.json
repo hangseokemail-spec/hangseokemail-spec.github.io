@@ -2393,6 +2393,94 @@
    },
    "note": "O-hq-토스: 국내 투자자별 매매대금(코스피·코스닥 18:10 반영)·투자자별 순매수 랭킹. 20:40은 늦게 반영된 값 덮어쓰기",
    "need_1201": "좋음"
+  },
+  {
+   "name": "core-mp",
+   "workflow": "core-mp.yml",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "네이버 리서치를 크롬으로 엶 · 서울 IP",
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬)",
+   "timeout_min": 20,
+   "cron": [
+    "47 21 * * 1-5",
+    "47 23 * * 1-5"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/core-mp.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "REPORT_PDF_DIR=\"$RUNNER_TMP/ledger/reports\" python3 core/mp/collect.py"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/mp"
+     ],
+     "message": "Street MP 수집 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports"
+     ],
+     "message": "증권사 리포트 원문 {kst_date} {kst_hm}(서버 core-mp)"
+    }
+   ],
+   "note": "증권사 모델 포트폴리오(core/mp/README.md). 게임 시간(13~21시)·아침 정시 창을 피해 21:47·23:47"
+  },
+  {
+   "name": "core-reports",
+   "workflow": "core-reports.yml",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "네이버 리서치를 크롬으로 엶 · 서울 IP",
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬)",
+   "timeout_min": 20,
+   "cron": [
+    "7 10 * * 1-5",
+    "27 21 * * 1-5"
+   ],
+   "cmd": [
+    "REPORT_PDF_DIR=\"$RUNNER_TMP/ledger/reports\" python3 core/reports/top.py"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/reports"
+     ],
+     "message": "많이 본 리포트 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports"
+     ],
+     "message": "많이 본 리포트 원문 {kst_date} {kst_hm}(서버 core-reports)"
+    }
+   ],
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/"
   }
  ],
  "server": {

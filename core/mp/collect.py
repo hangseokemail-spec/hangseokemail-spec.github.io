@@ -76,11 +76,26 @@ async def pdf_url(cat, nid):
     return next((u for u in urls if u.endswith('.pdf')), None)
 
 
-def pdf_text(url):
+def save_pdf(data, day, broker, title):
+    """REPORT_PDF_DIR(서버: 비공개 seoks-ledger/reports)이 있으면 원문을 남긴다. 공개 저장소에는 두지 않는다."""
+    d = os.environ.get('REPORT_PDF_DIR')
+    if not d:
+        return
+    name = re.sub(r'[\\/:*?"<>|\s]+', '_', f'{day}_{broker}_{title}')[:120] + '.pdf'
+    folder = os.path.join(d, day[:7])
+    os.makedirs(folder, exist_ok=True)
+    f = os.path.join(folder, name)
+    if not os.path.exists(f):
+        open(f, 'wb').write(data)
+
+
+def pdf_text(url, day='', broker='', title=''):
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, 'r.pdf')
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        open(f, 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+        data = urllib.request.urlopen(req, timeout=60).read()
+        open(f, 'wb').write(data)
+        save_pdf(data, day, broker, title)
         subprocess.run(['pdftotext', '-layout', f, f + '.txt'], check=True)
         return open(f + '.txt', encoding='utf-8', errors='ignore').read()
 
@@ -225,7 +240,7 @@ def main():
             report.append(f'{sid}: 새 호 {issued} {top["title"]}')
             continue
         try:
-            txt = pdf_text(asyncio.run(pdf_url(s['cat'], top['nid'])))
+            txt = pdf_text(asyncio.run(pdf_url(s['cat'], top['nid'])), issued, s['broker'], top['title'])
             added_hint = None
             if sid == 'shd':
                 hold, miss = parse_shd(txt)

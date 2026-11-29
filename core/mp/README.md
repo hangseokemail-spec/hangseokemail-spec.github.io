@@ -29,7 +29,9 @@ Seok's Bridge `desk/`의 Street MP 탭과 Brief 'Street MP' 칸이 `core/mp/late
 | ss | 삼성 | Samsung Top Pick 10 | Weekly | samsungpop.com 공개 PDF — 이 작업 공간·깃허브(해외 IP)에서 410 차단 | 못 받음 |
 | hw | 한화 | Hanwha 5050 MP | Monthly | 2026년 네이버에 미국주식 5050 MP가 안 올라옴('[MP전략]'은 국내 MP) | 못 찾음 |
 | mr | 미래에셋 | Mirae Global ETF Strategy | Monthly | 미래에셋 리서치 게시판(categoryId=1539)이 자동 접속에 빈 화면 | 못 받음 |
-| kw | 키움 | Kiwoom Global ETF Strategy | — | '글로벌 ETF 투자전략' 정기 시리즈를 못 찾음(대신 'Kiwoom ETF Weekly' 매주 월) | 못 찾음 |
+| kw | 키움 | Kiwoom ETF Weekly | Weekly(월) | 선생님 결정(11/29)으로 대신하기로 함 — 그러나 내용이 자금 흐름·수익률 표뿐, 추천 목록이 없음 | 보류 |
+| kbd | KB | KB 리서치 모닝코멘트 | Daily | 네이버 데일리 매일 올라옴. 11/25·11/27 원문(2쪽)에는 추천 종목 표가 안 보임 — 어느 쪽인지 선생님 확인 대기 | 보류 |
 
-- 수집기: `collect.py`(액션 `core-mp`, 월~금 17:47·22:47 KST, `core/kick/core-mp.txt` 푸시로 바로 실행). 읽기 실패는 `review/`, 마지막 실행 결과는 `last_run.json`.
+- 수집기: `collect.py` — **아마존 서버 작업 `core-mp`**(core/runner/jobs.json, 월~금 21:47·23:47 KST, `core/kick/core-mp.txt` 푸시로 바로 실행). 깃허브 Actions는 11/28부터 안 씀.
+- 원문 PDF는 공개 저장소에 두지 않고 비공개 `seoks-ledger/reports/<YYYY-MM>/`에 쌓는다(서버 작업이 `REPORT_PDF_DIR`로 넘김). 많이 본 리포트 목록은 `core/reports/`(작업 `core-reports`, 월~금 10:07·21:27). 읽기 실패는 `review/`, 마지막 실행 결과는 `last_run.json`.
 - 새 한글 종목명이 나오면 그 호는 `review/`로 빠진다 → `names.json`에 한 줄 더하고 kick.
