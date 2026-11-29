@@ -564,6 +564,37 @@
    "mem_src": "추정(pandas·numpy)"
   },
   {
+   "name": "seoks-macro-db",
+   "lane": "seoks",
+   "repo": "seoks",
+   "cron": [
+    "6 6 * * *",
+    "36 18 * * *"
+   ],
+   "late_ok_min": 60,
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 scripts/macro_db.py",
+    "python3 scripts/macro_db.py check || true"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "data/db"
+    ],
+    "message": "data: 원/달러·WTI·금·비트코인 차트 DB(서버 작업)"
+   },
+   "note": "O-paper-지표차트(선생님 2026-11-29 11:29 \"원달러, 금, 비트코인에 차트 안붙었어. 확인하고 붙여. 앞으로도 계속\") — 키 없는 야후 일봉 4개를 seoks data/db/usdkrw·wti·gold·btc.json에 붙임(Paper 매크로 지표 칸 '차트 ›'). 06:06은 같은 줄의 keys-work-auto(06:05) 뒤에 이어 돌아 배포가 한 번으로 묶이게, 18:36은 주말 비트코인·장 마감 보정",
+   "need_1201": "아니오(없으면 화면이 그 호 macro.mini 6개월로 그림)",
+   "where": "server",
+   "where_why": "키 없음 — 야후 일봉",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리만)"
+  },
+  {
    "name": "freeze",
    "workflow": "freeze.yml",
    "lane": "slow",
