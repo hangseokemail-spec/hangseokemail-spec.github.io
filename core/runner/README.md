@@ -12,7 +12,7 @@
 - **메모리 넘침**: 본부 작업 `OOMScoreAdjust=+500`, 게임·Caddy·Nova `-500`(서비스 drop-in + 1분마다 `/proc` 값 확인 — 서비스 파일 본문·재시작 없음). 본부 작업이 OOM으로 죽으면 한 번 다시(게임 시간이면 21시 뒤).
 - **메모리 늘리기**: zram(zstd, 메모리 **50%** — 2GB면 약 1GB, 스왑 순위 100) → 디스크 스왑 2GB(`/swapfile-seoks`, 순위 10), `vm.swappiness=60`·`page-cluster=0`(`server.zram`). 1GB 때는 75%·80. 이미 zram이 켜진 서버는 그대로 두므로 크기를 바꾸려면 `sudo swapoff /dev/zram0 && sudo zramctl --reset /dev/zram0 && sudo /usr/local/sbin/seoks-zram`.
 - **기록**: 작업마다 `rss_mb`(가장 큰 프로세스 — wait4)·`cg_mb`(그 자리 서비스 묶음 최고치, 캐시 포함 — 2초마다)·`seat`(big·light)를 실행 기록(runner_log.jsonl)에, 지금까지 가장 컸던 값 `mem_peak`를 runner_status.json에. 작업표 `mem_mb`(예상, `mem_src`에 근거)는 서버 첫 주 `mem_peak.rss_mb`로 고친다.
-- **메모리 시험**: `probe-mem`(11/29 11:00 한 번, 늦게 서면 21:00~23:30) — 텔레그램·유튜브(2개만, 무료 키)·레딧(Gemini 무료 키) 수집을 실제로 한 번씩 돌려 단계마다 peak RSS·초·막힘 낌새를 `core/ops/probe_mem.json`에(`memprobe.py`, 모은 자료는 커밋 안 함). 통로 상태만 보는 `probe-social`(11:30)과 짝.
+- **메모리 시험**: `probe-mem`(11/29 11:00 한 번, 늦게 서면 21:00~23:30) — 텔레그램·레딧(Gemini 무료 키) 수집을(유튜브는 O-hq-19로 뺌) 실제로 한 번씩 돌려 단계마다 peak RSS·초·막힘 낌새를 `core/ops/probe_mem.json`에(`memprobe.py`, 모은 자료는 커밋 안 함). 통로 상태만 보는 `probe-social`(11:30)과 짝.
 - **저장소 한 벌**: `/srv/seoks/repos/all/<저장소>@<갈래>`. news-data는 `/data/drafts/`를 안 받는다(sparse, `server.repos`).
 - **장중 고리 → 한 번씩**(1GB 때 정함, 그대로): chart-live·top100-quotes는 장중 30분마다 한 번(몇 초)씩. 장 밖이면 `checks.py us-closed`로 건너뜀.
 - **어디서 돌까**: 모든 작업에 `where`(`server`). `cloud_candidate`가 적힌 것은 클라우드로 옮길 수 있는 후보 — 지휘 본부가 `where: "cloud"`로 바꾸면 서버는 그 작업을 안 돌린다.
@@ -28,7 +28,7 @@
 | stock-data | 실적 38MB(시세는 클라우드에서 네이버가 막혀 못 잼) | - | 약 1분 | 들어갈 것으로 봄 | 넘치면 OOM 재시도로 21시 뒤 |
 | nd-collect · nd-research-gpt · keys-work | (키 없어 못 잼) | - | 액션 9~11분 · 5~8분 · 20초~2분 | - | 서버에서 첫날 runner_log의 rss_mb로 채움 |
 | nd-telegram (O-hq-13) | 추정 120~250MB | - | 추정 2~5분 | 시각표상 안 돎(03:40) | Telethon + PDF 한 개씩 메모리에서(최대 15MB·리포트방 40MB). 첫날 rss_mb로 채움 |
-| nd-youtube (O-hq-13) | 추정 50~90MB | - | 추정 3~8분(Gemini 요약 6갈래) | 시각표상 안 돎(04:31) | 영상은 안 받음(Gemini가 주소로 봄). 05:25에 끊음 |
+| ~~nd-youtube (O-hq-13)~~ **꺼짐 O-hq-19(11/29)** | - | - | - | - | 신문이 유튜브를 더 쓰지 않음(선생님 11/29) |
 | nd-reddit-gemini (O-hq-13) | 추정 40~70MB | - | 최대 10분 | 시각표상 안 돎(05:30) | 05:52에 끊음 |
 | probe-social (O-hq-13 시험) | 37MB(이 세션, 키 없이) · 세션까지 추정 80~120MB | - | 몇 초 | 들어감 | 11/29 한 번 |
 | backup-repos (O-hq-14) | 추정 100~250MB(팩 스레드 1·창 64MB) | - | 첫날 전체 거울 1~2분(news-data 216MB 10초) · 그 뒤 몇 초 | heavy | 커밋 없음 |
@@ -103,7 +103,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | top100-admin(꺼짐) | 깃허브 이슈 | - | - | - | - | 아니오 | - |
 | nd-telegram(paper) | **매일 03:40**(O-hq-13) | collect_telegram.py(사용자 세션 Telethon, 잠긴 config/tg_session.enc) | TG_API_ID, TG_API_HASH | 텔레그램 MTProto | data/raw/<날>/telegram.json·dialogs.json | **꼭** | (키 없음) |
 | nd-collect(paper) | triggers/collect(편집국 04:26~04:28), 예비 매일 04:40(finviz.json 있으면 건너뜀) | (텔레그램은 03:40이 없을 때만) Finviz·종목·실적·시장·Gemini 뉴스 — 단계마다 실패해도 다음으로 | FINVIZ_API_KEY, (GEMINI 둘·TG 둘) | elite.finviz, Yahoo, googleapis | data/raw·data/ops/api_log.jsonl | **꼭** | (키 없음) |
-| nd-youtube(paper) | **화~토 04:31**(O-hq-13, nd-collect·nd-research-gpt 뒤에 이어 돎, 05:25에 끊음) | collect_youtube.py — YouTube Data API 검색·조회수 → Gemini가 영상 주소로 요약 | GEMINI_API_KEY, YOUTUBE_API_KEY, (GEMINI_RESEARCH_KEY) | googleapis(서버가 유튜브 화면·자막을 긁지 않음) | data/raw/<날>/youtube.json | **꼭** | (키 없음) |
+| ~~nd-youtube(paper)~~ **꺼짐(O-hq-19, 11/29 선생님 "유튜브 빼자" — 12/1 호부터 신문에 유튜브 없음, Gemini 비용 0)** | ~~화~토 04:31~~(O-hq-13, nd-collect·nd-research-gpt 뒤에 이어 돎, 05:25에 끊음) | collect_youtube.py — YouTube Data API 검색·조회수 → Gemini가 영상 주소로 요약 | GEMINI_API_KEY, YOUTUBE_API_KEY, (GEMINI_RESEARCH_KEY) | googleapis(서버가 유튜브 화면·자막을 긁지 않음) | data/raw/<날>/youtube.json | 아니오(꺼짐) | (키 없음) |
 | nd-reddit-gemini(paper) | **화~토 05:30**(O-hq-13, 05:52에 끊음) | reddit_research.py gemini — Gemini + 구글 검색(레딧 직접 안 긁음). 오늘 finviz.json 없으면 먼저 받음 | GEMINI_API_KEY, (GEMINI_RESEARCH_KEY·FINVIZ_API_KEY) | googleapis | data/raw/<날>/reddit_gemini.json | 있으면 좋음(GPT 레딧은 nd-research-gpt) | (키 없음) |
 | nd-research-gpt(codex) | 매일 04:40, triggers/research-gpt | Codex 인증 풀기 → research_gpt.py·reddit gpt → 다시 잠금 | TG_API_ID, TG_API_HASH | chatgpt.com | config/codex_auth.enc·data/raw | **꼭** | (키 없음) |
 | nd-screen(paper) | 토 06:07, triggers/screen | screen_weekly.py | FINVIZ_API_KEY | elite.finviz | data/raw | 토요일 | - |
@@ -117,7 +117,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | etf-* 8개(꺼짐) | - | 폐간(11/28) | - | - | - | 아니오 | 켜지 않음 |
 | **deploy-site**(signal) | 저장소 11개가 바뀌면(5분 간격·하루 10번) + **정시 창 30초 감시**(화~토 06:25~06:35 풍향계·06:55~07:05 Paper·08:25~08:35 Bridge, 토 07:25~07:35 SEOKONOMY — 간격·횟수 한도 없음) + 화~토 06:47(11/29 06:37에서 — 06:35 Picker와 칸 나눔)·07:02·08:32, 토 07:32, 매일 13:17·22:17 | deploy_cf.py(Cloudflare Pages seoks) → seoks.app 다섯 주소 200 확인 | CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID | api.cloudflare.com, seoks.app | 없음 | **꼭**(화면) | - |
 | probe-social(signal) | **11/29 11:30~12:59 한 번**(서버가 늦게 서면 21:00~23:30, `once`) | probe_social.py — 텔레그램 TCP·세션 인증, YouTube Data API, Gemini 두 키, 유튜브 화면·자막, 레딧 JSON, chatgpt.com, Finviz 상태 코드·건수만 | (TG 둘·YOUTUBE·GEMINI 둘, 있으면) | 위 주소 | core/ops/probe_social.json | - | 이 세션 몇 초 |
-| probe-mem(signal) | 11/29 11:00 한 번(늦게 서면 21:00~23:30, 12:45~21:00엔 시작 안 함) | memprobe.py — 텔레그램·유튜브(2개)·레딧 Gemini 수집을 실제로 한 번씩, 단계마다 peak RSS·초·막힘 낌새만 | (TG 둘, YOUTUBE_API_KEY, GEMINI_API_KEY — 유료 키는 안 넣음) | 텔레그램, googleapis | core/ops/probe_mem.json(모은 자료는 커밋 안 함) | - | O-hq-15 |
+| probe-mem(signal) | 11/29 11:00 한 번(늦게 서면 21:00~23:30, 12:45~21:00엔 시작 안 함) | memprobe.py — 텔레그램·레딧 Gemini 수집을 실제로 한 번씩(유튜브 단계는 O-hq-19로 뺌), 단계마다 peak RSS·초·막힘 낌새만 | (TG 둘, GEMINI_API_KEY — 유료 키는 안 넣음) | 텔레그램, googleapis | core/ops/probe_mem.json(모은 자료는 커밋 안 함) | - | O-hq-15 |
 | backup-repos(slow) | 매일 03:00(03:35 넘겨 깨면 09:00 뒤로, heavy) | backup.sh daily — 저장소 전부 git 거울 → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일 | (GITHUB_TOKEN — 목록 API만) | github | 없음(backup/last.json) | 아니오 | 거울 약 0.4GB+ |
 | backup-drive(꺼짐) | 일 09:10 | backup.sh drive — 거울마다 git bundle → rclone 드라이브 AI/Seoks App/백업/<날짜>/ 4벌 | GDRIVE_RCLONE_TOKEN(새 키), (GDRIVE_CLIENT_ID·SECRET) | googleapis | 없음 | 아니오 | rclone 설치·토큰 뒤 켬 |
 | signal-watch(signal, 작은 자리) | 허브 `core/signal/*/inbox/*.md`·routes.json이 바뀌면(1분 감시) + 10분마다(미룬 편지만, 할 일 없으면 기록 없이 건너뜀) | signal_watch.py run — 새 '즉시' 편지면 그 앱 예약을 API 트리거로 깨움(O-hq-16, core/signal/README.md) | (SIG_TOKEN_<앱> 11개, 없으면 부를 주소·본문만 로그) | api.anthropic.com | core/signal/hq/inbox(실패 편지)·status.json | - | 5초·20MB(이 세션 --run) |

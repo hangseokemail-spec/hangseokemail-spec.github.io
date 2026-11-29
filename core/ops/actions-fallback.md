@@ -27,7 +27,7 @@
 | top100/daily | 화~토 06:40 | TOP100 일봉·기준가 | - | Yahoo | **꼭** | **실제로 돌려 올림**: data 갈래 ed20dff「일봉 2026-11-28」35초(11/25에 멈춰 있던 것 11/27까지 채움) |
 | top100/quotes | 평일 21:11~02:41 이어 달리기 | TOP100 장중 시세 | - | Yahoo | 아니오 | 안 돌림(6시간 고리, 서버 몫) |
 | top100/admin | 이슈 | 관리자 명령 | - | - | 아니오 | 대신 못 돌림 |
-| news-data/collect | 매일 04:40 | 텔레그램·유튜브·Finviz·시장·레딧·Gemini | FINVIZ_API_KEY, GEMINI_API_KEY, GEMINI_RESEARCH_KEY(선택), TG_API_ID·HASH, YOUTUBE_API_KEY | 텔레그램 MTProto(TCP 149.154.167.51:443 닿음), googleapis, elite.finviz, Yahoo, reddit(403) | **꼭(Paper 재료)** | 막힘(키). 레딧은 이 환경에서 403 |
+| news-data/collect | 매일 04:40 | 텔레그램·Finviz·시장·레딧·Gemini(유튜브는 O-hq-19로 뺌) | FINVIZ_API_KEY, GEMINI_API_KEY, GEMINI_RESEARCH_KEY(선택), TG_API_ID·HASH, YOUTUBE_API_KEY | 텔레그램 MTProto(TCP 149.154.167.51:443 닿음), googleapis, elite.finviz, Yahoo, reddit(403) | **꼭(Paper 재료)** | 막힘(키). 레딧은 이 환경에서 403 |
 | news-data/research-gpt | 매일 04:40 | GPT 조사원(Codex 로그인 파일) | TG_API_ID·HASH(잠긴 Codex 인증 파일 열쇠) | chatgpt.com(200) | Paper 재료 | 막힘(키) |
 | news-data/screen | 토 06:07 | 주간지 스크리닝 | FINVIZ_API_KEY | elite.finviz | 토요일만 | 막힘(키) |
 | news-data/close·calibrate·backfill·cover·chart-art·codex-*·gemini-tasks·reddit·research-gemini·seokscope-*·telegram-login | 손·푸시(트리거 파일) | Paper·바이오스가 그때그때 부름 | (표 2 참고) | | 부르는 쪽이 대신 돌려야 함 | calibrate만 키 없음 |
