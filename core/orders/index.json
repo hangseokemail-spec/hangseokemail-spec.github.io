@@ -14,56 +14,67 @@
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "e3b03d612a3c",
-  "updated": "2026-11-29 19:41 KST",
+  "hash": "0ee8e0cb4e4b",
+  "updated": "2026-11-29 20:35 KST",
   "open": [
-   "O-guru13f-1"
+   "O-guru13f-1",
+   "O-guru13f-리포트함"
   ],
   "pending": true
  },
  "hq": {
-  "hash": "6cb993b46c7d",
-  "updated": "2026-11-29 20:34 KST",
+  "hash": "548b1d5240a4",
+  "updated": "2026-11-29 20:35 KST",
   "open": [
-   "O-hq-리허설1"
-  ],
-  "pending": true,
-  "done_hash": "536fc60ac068"
- },
- "paper": {
-  "hash": "d2fd88b06c5e",
-  "updated": "2026-11-29 17:46 KST",
-  "open": [
-   "O-paper-7"
+   "O-hq-리허설1",
+   "O-bridge-리포트함"
   ],
   "pending": false,
+  "done_hash": "548b1d5240a4"
+ },
+ "paper": {
+  "hash": "b0b4db7dfd64",
+  "updated": "2026-11-29 20:35 KST",
+  "open": [
+   "O-paper-7",
+   "O-paper-리포트함"
+  ],
+  "pending": true,
   "done_hash": "d2fd88b06c5e"
  },
  "picker": {
-  "hash": "048e63bda2ac",
-  "updated": "2026-11-29 13:33 KST",
-  "open": [],
-  "pending": false,
+  "hash": "65eee62f8f82",
+  "updated": "2026-11-29 20:35 KST",
+  "open": [
+   "O-picker-리포트함"
+  ],
+  "pending": true,
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "3f13fbacc38c",
-  "updated": "2026-11-29 07:31 KST",
-  "open": [],
-  "pending": false,
+  "hash": "e464f5ff8843",
+  "updated": "2026-11-29 20:35 KST",
+  "open": [
+   "O-seoks-리포트함"
+  ],
+  "pending": true,
   "done_hash": "3f13fbacc38c"
  },
  "stock": {
-  "hash": "ba6e22c09533",
-  "updated": "2026-11-26 16:15 KST",
-  "open": [],
-  "pending": false
+  "hash": "dfd6e942e290",
+  "updated": "2026-11-29 20:35 KST",
+  "open": [
+   "O-stock-리포트함"
+  ],
+  "pending": true
  },
  "top100": {
-  "hash": "0302d1b19596",
-  "updated": "2026-11-29 11:13 KST",
-  "open": [],
-  "pending": false,
+  "hash": "094c83730b75",
+  "updated": "2026-11-29 20:35 KST",
+  "open": [
+   "O-top100-리포트함"
+  ],
+  "pending": true,
   "done_hash": "0302d1b19596"
  }
 }

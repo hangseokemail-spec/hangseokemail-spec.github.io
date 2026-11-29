@@ -18,3 +18,12 @@
 - 할 일(seoks): `usday.py` `CAL_URLS` 맨 앞에 `https://seoks.app/core/calendar.json`을 넣고 요청에 User-Agent(예 `seoks-usday/1.0` — seoks.app은 파이썬 기본 UA를 403으로 막음). `scripts/actions_run.py` 알림 기본 url과 `scripts/export_db.py` `SITE`를 `https://seoks.app/seoks/`로. 고친 뒤 `python3 scripts/usday.py 2026-12-25`가 휴장으로 나오는지 확인.
 - 완료 기준: usday가 calendar.json을 읽음(CAL_NOTE에 '읽기 실패'가 없음). STATUS.md 현황판 줄에 'O-seoks-3 완료'. 아침 창에는 하지 않는다.
 - 실행: A 실행기
+
+## O-seoks-리포트함 경제 리포트함 쓰기 (11/29 20:18 선생님 "경제 관련한 팀.. 리포트 수집하면 모아놓는 곳 만들어서 같이 모아두자. 반영하면 반영완료 폴더 안으로 옮겨두고.. 이거 정리해서 전체에 연락줘")  [상태: 새로]
+- 할 일: 리포트는 **드라이브 `AI/경제 리포트함`에서 읽고 넣는다**(리포트함 `1YnI5F9x7b4pO-HobYVKVgFnH6bPdyvWr` + 반영완료 `1EWT8G8kDJUFlleI7z2mWP0m5yeJu9KnF` 둘 다 읽기). 반영하면 `반영 기록` 시트(`1CDKZlexakqmmvjQT653x6ZKP8YdXcCXcE3Td6i0Iqa4`)의 그 줄을 채우고(반영한 날·앱·어디에 썼나) 반영완료로 옮긴다. 쓸 곳이 없으면 '쓸 곳 없음'으로 적고 옮긴다. 옮기기가 거절되면(선생님이 올린 파일) 다시 시도하지 말고 옮김 칸에 '드라이브 거절'만. 새로 받은 리포트는 앱이 따로 모아 두지 않고 리포트함에 `YYYYMMDD_증권사_제목.pdf`로 넣고 기록 한 줄. 규칙 원본 `core/reports/README.md`.
+- 지금까지 따로 쓰던 리포트 폴더가 있으면 지침(과 드라이브 지침서 사본)의 경로를 새 리포트함으로 고치고 회신한다. 쓰는 곳이 없으면 지침에 위 한 줄만 넣고 회신('따로 쓰던 폴더 없음').
+- 지킬 것: 원문·문장은 공개 화면에 옮기지 않는다(요약·종목 이름·원문 링크만). 화~토 04:20~08:45 발행 보호 창에는 읽기만 — 옮기기·기록·지침 고치기는 발행 뒤.
+- 이 앱 몫: 지금 리포트를 따로 모으지 않으면 CLAUDE.md '꼭 지킬 것'에 한 줄만(새 팩터 심사·해석에 리포트를 쓸 때 리포트함에서 읽고 반영 기록).
+- 완료 기준: 지침에 리포트함 줄, 따로 쓰던 폴더가 있었으면 경로 바뀜, 회신 한 장(replies/ 또는 core/signal/hq/inbox/ '다음 정기').
+- 실행: 풍향계(신호 편지를 받는 쪽 — 현황판 예약·프로젝트 대화)
+- 편지: core/signal/seoks/inbox/20261129-2045-공지-경제리포트함.md
