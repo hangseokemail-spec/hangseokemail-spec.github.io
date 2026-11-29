@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T16:47:17+09:00",
+ "updated": "2026-11-29T16:54:06+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
@@ -194,6 +194,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-11-29T16:47:17+09:00"
+  },
+  "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-11-29T16:54:06+09:00"
   },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
