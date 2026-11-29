@@ -1,11 +1,16 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T14:18:35+09:00",
+ "updated": "2026-11-29T16:47:17+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
    "status": "next-regular",
    "at": "2026-11-29T11:24:19+09:00"
+  },
+  "core/signal/bridge/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
+   "app": "bridge",
+   "status": "next-regular",
+   "at": "2026-11-29T16:47:17+09:00"
   },
   "core/signal/gugutop/inbox/20261129-1123-공지-급함표기.md": {
    "app": "gugutop",
@@ -127,6 +132,11 @@
    "status": "next-regular",
    "at": "2026-11-29T10:33:10+09:00"
   },
+  "core/signal/paper/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T16:47:17+09:00"
+  },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
    "status": "next-regular",
@@ -174,6 +184,21 @@
    "app": "picker",
    "status": "next-regular",
    "at": "2026-11-29T14:18:35+09:00"
+  },
+  "core/signal/picker/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T16:47:17+09:00"
+  },
+  "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-11-29T16:47:17+09:00"
+  },
+  "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-11-29T16:47:17+09:00"
   }
  }
 }
