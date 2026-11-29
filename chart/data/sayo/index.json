@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "ABBV",
+   "n": "AbbVie",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 61,
+   "headline": "좋은 회사지만 아직 저항 밑이에요. 281달러에 조금, 264달러에 더 실어 사요",
+   "price": 291.88,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "AMAT",
    "n": "Applied Materials",
    "date": "2026-11-29",
@@ -63,17 +74,6 @@
    "confidence": 63,
    "headline": "사업은 좋지만 735달러는 아직 아니에요. 614달러 근처에서 버티면 15%만 사요",
    "price": 735.31,
-   "team": "하나+검토",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "ABBV",
-   "n": "AbbVie",
-   "date": "2026-11-29",
-   "verdict": "기다려요",
-   "confidence": 60,
-   "headline": "좋은 회사지만 아직 저항 밑이에요. 264달러 근처에 더 싣고 281달러에선 조금만 사요",
-   "price": 291.88,
    "team": "하나+검토",
    "valid_until": "2026-12-28"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:22 KST"
+ "updated": "2026-11-29 13:25 KST"
 }

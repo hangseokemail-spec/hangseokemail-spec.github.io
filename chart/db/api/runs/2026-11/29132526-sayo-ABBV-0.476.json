@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:25:26+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "ABBV",
+ "usd": 0.4756,
+ "tokens_in": 91141,
+ "tokens_out": 16494,
+ "tokens": {
+  "in": 70311,
+  "out": 16494,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "ABBV 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 32325,
+   "out": 7398,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1397
+  },
+  {
+   "label": "ABBV 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 37986,
+   "out": 9096,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3359
+  }
+ ]
+}
