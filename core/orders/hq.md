@@ -199,3 +199,12 @@ index e1e811d..b224040 100755
   6. (판단) 주간 토큰 보고가 둘: trig_01Tqezb2QBtmDXiy6FfRB3VW(12/5 토 08:13, 11/28 지시 — REMODEL 9절)와 trig_01DLG6kQfD6Fubz24s6dkt2e(12/6 일 07:00, 11/29 지시 '월~토 추적, 일요일 7시 보고'). 11/29 지시가 나중이니 둘 다 둘지(12/5는 중간 보고) 12/5 것을 끌지 정하고 REMODEL 9절을 맞춘다.
 - 완료 기준: list_triggers에서 1~4 반영 확인, handover.json seoks_comment.a_issue 비움.
 - 실행: 지휘 본부 대화(예약 고치기는 실행기 몫이 아님 — 실행기 규칙 9)
+
+## O-hq-자료실 공용 자료실(그림·음악·목소리·영상 한 곳) 열기와 첫 모으기  [상태: 진행(2026-11-29 19:10 — A 실행기)]
+- 선생님 지시(11/29 18:36): "제작한 이미지, 음악 등은 공통으로 쓸 수도 있으니 모두 저장소에 모아줘. 내가 가진 제일 용량 큰 건 구글 드라이브 ai 폴더 … 모든 아이들이 쓸 수 있게 판을 짜고 어떻게 사용하라고 전체 메시지 전달해 … 힉스필드, 수노, gpt로 그린 그림들은 모아야 … 지금까지 만든 것들 모아 놓은 것도 한 곳에." 18:59 "주문서 실행기 돌려".
+- 원문: claude.ai 프로젝트 문서 `claude/공용자료실-1판-2026-11-29.md`(공지 틀·앱별 몫·붙여넣기 프롬프트), 드라이브 「공용 자료실 안내 (먼저 읽기)」(1UpYIammz1qx9xFBh63-iLC0Y7MB6Gzhfj2trwQUDXAM).
+- 지휘 본부가 이미 한 것(11/29 18:40, 대화): 드라이브 `AI/공용 자료실`(1f-FdVSNoL_HEDMih6ESdZNPUZ9dltk_y)과 하위 폴더, 시트 「공용 자료실 목록」(1ID8gp-UO8RkPzj2PT2TNksG3lPCBx4DLswQPFoY5sUk), 안내 문서, 옛 `음악 및 목소리` → `지난 모음`.
+- 할 일: ① 허브 `core/assets/README.md`(드라이브 안내 + 폴더 id 표), `core/projects/hq.md`·`CLAUDE.md`·`core/STATUS.md` 지휘 본부 줄에 한 줄 ② 공지 편지 12장(급함: 다음 정기, 마감 12/5) `core/signal/<앱>/inbox/20261129-1900-공지-공용자료실.md` — paper·bridge·picker·stock·seoks·top100·guru13f·nova + gugutop·blockpang·paldo·chilgyo(서버 우편함) ③ 첫 모으기 목록: 힉스필드 show_generations·수노 library-list 끝까지 → 시트 `hf:<id>`/`suno:<id>`, 드라이브 지난 자료는 `drive:<id>` 위치만, `정리 기록` 탭 ④ 첫 모으기 파일: 힉스필드 원본 날짜별 zip(`그림/힉스필드/원본 묶음/<날짜>.zip`, 100MB 넘으면 나눔, 오디오·영상은 각 폴더 `힉스필드 묶음/`)과 미리보기 모음판(최대 60칸) — 최근 날짜부터, 수노 파일은 받지 않음 ⑤ 정리 담당: 21:17 정기 실행 맨 끝 「자료실 정리」 단계를 `core/projects/hq.md`·`core/orders/README.md`에.
+- 완료 기준: README 올라감, 편지 12장, 시트에 번호 겹침 없이, 최근 7일 힉스필드 묶음·미리보기가 드라이브에, 회신 한 장 + PushNotification.
+- 지킬 것: 지우지 않음. 키·개인 정보·아이 이름은 시트·파일 이름에 쓰지 않음. 화~토 04:20~08:45 창 규칙. 토큰 한 번 60만 이하 — 넘으면 멈추고 남은 일을 회신에.
+- 실행: A 실행기
