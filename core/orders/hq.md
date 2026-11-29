@@ -164,3 +164,9 @@ index e1e811d..b224040 100755
 - 할 일: ① 신호 수신기·주문서 실행기가 편지·우편함에 답하면 PushNotification 한 줄("<보낸 앱> 질문: <요지> → <한 일/답>") — core/signal/README.md·core/projects/hq.md·core/orders/README.md ② 급함 표기: 급한 일은 `급함: 즉시`, 나머지 `급함: 다음 정기` — core/signal/README.md·seoks-ledger mail/README.md ③ 신호줄 앱·우편함 앱 모두에 공지 편지, 실행기가 고칠 수 있는 앱 지침에 한 줄 ④ 회신
 - 완료 기준: 위 문서 고침, 공지 편지, 앱 지침 한 줄, 회신 한 장
 - 실행: A 실행기
+
+## O-hq-서버우편함 서버 우편함 — 계정 B 독립 앱 ↔ 지휘 본부 (11/29 12:02 선생님 "지금해. 서버 우편함 만들고..")  [상태: 진행(2026-11-29 12:15 — A 실행기)]
+- 할 일: 서버 /srv/seoks/mailbox/in/<앱>/(B → 본부)·out/<앱>/(본부 → B), ubuntu가 읽고 쓰게(그룹), README(편지 틀·급함·키·개인 정보 금지). 러너 작업 `mailbox-bridge`(키 없음, 작은 자리): in 새 편지 → 허브 core/signal/hq/inbox/로(원본 in/<앱>/sent/), 허브 core/signal/<B 앱>/inbox/(routes.json `via: mailbox`) → out/<앱>/, 개인 정보 의심 편지는 seoks-ledger mail/<앱>/in/. root 설치는 드라이브 「서버 우편함 설치 2026-11-29」(영어, base64+sha256). paldo·gugutop·blockpang·chilgyo 폴더, core/signal/README.md·core/projects/hq.md·core/runner/ports.md 한 줄씩.
+- 완료 기준: 작업공간 시험(가짜 우편함으로 들어옴·나감·개인 정보·키 보류), 설치 문서, 작업표 줄, 회신.
+- 실행: A 실행기
+- (지휘 본부가 실행기에 덧붙인 말(11/29 12:0x)을 실행기가 옮겨 적음)
