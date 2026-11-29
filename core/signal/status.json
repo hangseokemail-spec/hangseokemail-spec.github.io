@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T12:06:18+09:00",
+ "updated": "2026-11-29T12:15:18+09:00",
  "letters": {
   "core/signal/blockpang/inbox/20261129-1123-공지-급함표기.md": {
    "app": "blockpang",
@@ -97,6 +97,11 @@
    "status": "fired",
    "at": "2026-11-29T12:04:10+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNv4UADdqz3992uMbvk"
+  },
+  "core/signal/picker/inbox/20261129-1214-화면전환-완료.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-29T12:15:18+09:00"
   }
  }
 }
