@@ -2856,6 +2856,53 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
    "note": "11/30 선생님 \"street mp 자료가 너무 허접한데? 3곳밖예 없어?\" — 네이버 리서치 전 증권사 모델 포트·추천 목록 제목 찾기 + 삼성·미래에셋 목록 주소 찾기. 11/30 09:05 한 번(아침 정시 창 뒤·게임 시간 전)"
+  },
+  {
+   "name": "tg-mp-search",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "once": "2026-11-30T09:15",
+   "once_until": "2026-11-30T12:50",
+   "not_during": [
+    [
+     "13:00",
+     "21:00"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/tg-mp-search.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/mp/probe/tg_search.py\" --nd \"$RUNNER_TMP/nd\" --out \"reports/telegram/search/$(TZ=Asia/Seoul date +%F)-mp.json\""
+   ],
+   "timeout_min": 12,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/telegram/search"
+    ],
+    "message": "텔레그램 MP 시리즈 검색 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "텔레그램 세션(TG 키로 잠금)",
+   "mem_mb": 120,
+   "mem_src": "추정(Telethon 60MB + 검색 결과)",
+   "note": "11/30 선생님 05:57 \"텔레그램은 내가 유료라 검색이 가능해. 보통 파일 이름의 스타일이 동일하니까 뭔가를 찾으면 그걸로 검색도 해봐\" — Street MP 시리즈 찾기(들어 있는 방 전체 + 유료 공개 글 검색, 파일 이름 틀로 다시 검색). 결과는 비공개 원장만. nd-telegram(03:40)과 세션 겹치지 않게 09:15 한 번. 다시 하려면 깨우기 파일"
   }
  ],
  "server": {
