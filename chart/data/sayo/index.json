@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "BLK",
+   "n": "BlackRock",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 저항 바로 밑이에요. 1,128·1,064달러에서 나눠 사요",
+   "price": 1166.96,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "WELL",
    "n": "Welltower",
    "date": "2026-11-29",
@@ -892,5 +903,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:44 KST"
+ "updated": "2026-11-29 14:46 KST"
 }
