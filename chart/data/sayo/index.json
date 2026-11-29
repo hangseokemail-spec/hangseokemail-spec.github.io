@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "HSBC",
+   "n": "HSBC Holdings plc.",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "아직 기다려요. 79.9·75.6달러까지 내려오면 준비한 돈의 28% 안에서 조금씩만 사요",
+   "price": 83.37,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "TMO",
    "n": "Thermo Fisher Scientific",
    "date": "2026-11-29",
@@ -152,17 +163,6 @@
    "headline": "화면은 사는 쪽으로 바뀌었지만 자리는 그대로예요. 565.6·549.96달러에서 조금만 나눠 사요",
    "price": 580.79,
    "team": "넷",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "HSBC",
-   "n": "HSBC Holdings plc.",
-   "date": "2026-11-29",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "아직 기다려요. 반등이 저항 코앞이라 79.9·75.6달러까지 내려오면 조금씩만 사요",
-   "price": 83.37,
-   "team": "하나+검토",
    "valid_until": "2026-12-28"
   },
   {
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:39 KST"
+ "updated": "2026-11-29 13:42 KST"
 }
