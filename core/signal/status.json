@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T17:40:35+09:00",
+ "updated": "2026-11-29T17:42:17+09:00",
  "letters": {
   "core/signal/hq/inbox/20261129-1418-blockpang-블록팡-v2-1-1-업데이트-보고-로그인-유지-보강-그동안-서버에서-바꾼.md": {
    "app": "hq",
@@ -159,10 +159,9 @@
   },
   "core/signal/seoks/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "seoks",
-   "status": "deferred",
-   "at": "2026-11-29T17:38:39+09:00",
-   "not_before": "2026-11-29T17:41:39+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2026-11-29T17:42:17+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNxPF4oMpjJTLe8gTFp"
   },
   "core/signal/seoks/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "seoks",
@@ -182,8 +181,8 @@
   "core/signal/stock/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "stock",
    "status": "deferred",
-   "at": "2026-11-29T17:38:39+09:00",
-   "not_before": "2026-11-29T17:41:39+09:00",
+   "at": "2026-11-29T17:42:17+09:00",
+   "not_before": "2026-11-29T17:45:17+09:00",
    "note": "수신기 3분 간격"
   },
   "core/signal/stock/inbox/20261129-1735-리포트-받는-법.md": {
