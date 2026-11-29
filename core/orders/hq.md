@@ -106,7 +106,7 @@
 - 완료 기준: 12/1 아침 nd-youtube가 안 돌고, 다음 얼리기 태그에 archive 파일이 있음.
 - 실행: A 실행기
 
-## O-hq-20 서버 실행기: 풍향계 신호가 늘 auto로 처리됨 — keys-what 고치기 (11/29 11:11 선생님 "이거 체크" — 증시 풍향계 프로젝트가 확인)  [상태: 새로]
+## O-hq-20 서버 실행기: 풍향계 신호가 늘 auto로 처리됨 — keys-what 고치기 (11/29 11:11 선생님 "이거 체크" — 증시 풍향계 프로젝트가 확인)  [상태: 진행(2026-11-29 11:15 — A 실행기)]
 - 원인(재현함): `runner.py` `watch_check`가 실제로 바뀐 경로가 아니라 감시 묶음 이름 `seoks@main:.github/triggers/auto,…,data/manual.json`을 `RUNNER_CHANGED`로 넘긴다. `checks.py keys_what`은 그 문자열 안에 `.github/triggers/<이름>`이 들어 있나를 auto부터 차례로 보므로 **늘 auto**가 뽑힌다. collect·notify·check·factors 신호와 data/manual.json(recalc)이 모두 auto로 처리된다. 11/29 11:02 factors 신호 두 번이 auto로 처리됨(주말이라 건너뜀). `RUNNER_CHANGED`를 읽는 곳은 keys_what 하나뿐이라 다른 작업은 영향 없음.
 - 급함: 지금은 seoks 깃허브 액션 keys-work가 아직 켜져 있어 notify·recalc도 그쪽이 처리한다. **wip/actions-off를 합치기 전에** 고쳐야 한다. 안 고치고 합치면 화~토 06:38 notify 신호(아침 알림)와 웹 지표 반영(recalc)이 auto로 처리돼 알림이 안 나간다.
 - 할 일(시험한 패치, 증시 풍향계 대화가 seoks 복제본에서 확인 — factors가 가장 최근일 때 `factors`, 이전 코드는 `auto 신호`): `keys_what`이 신호 파일 다섯과 data/manual.json 가운데 **가장 최근에 커밋된 것**을 고르게 한다(작업 폴더가 seoks라 `git log -1 --format=%ct -- <경로>`로 셈).
