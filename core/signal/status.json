@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T17:46:30+09:00",
+ "updated": "2026-11-29T17:49:15+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1418-chilgyo-칠교-놀이-섬-v2-4-서버-프로그램-교체·서비스-재시작-알림.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T14:18:35+09:00"
-  },
   "core/signal/hq/inbox/20261129-1418-paldo-팔도유람-마블-v1-3-업데이트-앱-파일-2개만.md": {
    "app": "hq",
    "status": "next-regular",
@@ -41,6 +36,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-11-29T17:40:35+09:00"
+  },
+  "core/signal/hq/inbox/20261129-1748-stock-토스한투-공지-처리-회신.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-11-29T17:49:15+09:00"
   },
   "core/signal/hq/inbox/20261129-1750-seoks-토스한투-공지-처리-회신.md": {
    "app": "hq",
