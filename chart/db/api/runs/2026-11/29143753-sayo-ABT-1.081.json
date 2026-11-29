@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:37:53+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "ABT",
+ "usd": 1.0813,
+ "tokens_in": 119300,
+ "tokens_out": 21064,
+ "tokens": {
+  "in": 24357,
+  "out": 21064,
+  "cache_write": 17761,
+  "cache_read": 77182
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "ABT 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3791,
+   "cache_write": 17761,
+   "cache_read": 10415,
+   "usd": 0.1672
+  },
+  {
+   "label": "ABT 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 2991,
+   "cache_write": 0,
+   "cache_read": 28176,
+   "usd": 0.0659
+  },
+  {
+   "label": "ABT 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4084,
+   "cache_write": 0,
+   "cache_read": 28176,
+   "usd": 0.0878
+  },
+  {
+   "label": "ABT 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 24009,
+   "out": 10198,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.7604
+  }
+ ]
+}

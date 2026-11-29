@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "ABT",
+   "n": "Abbott Laboratories",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "값은 무난하지만 저항 바로 밑이에요. 103.96·102.99달러로 눌리면 나눠 사요",
+   "price": 108.07,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "BHP",
    "n": "BHP Group Limited",
    "date": "2026-11-29",
@@ -859,5 +870,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:35 KST"
+ "updated": "2026-11-29 14:37 KST"
 }
