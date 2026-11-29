@@ -391,7 +391,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-seg button{min-height:42px;padding:6px 14px;border:1.5px solid var(--ink);background:var(--card);font-size:15px;font-weight:800;cursor:pointer}
 .ae-seg button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
 .ae-lab{font-size:12.5px;color:var(--mute);font-weight:700;margin:12px 0 4px}
-.ae-win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:stretch}
+.ae-win{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .ae-win>div{display:flex;flex-direction:column;min-height:0}
 .ae-win .ae-bars{flex:1}
 .ae-win .ae-list{flex:1 1 0;height:0;min-height:100%;max-height:none}  /* 옆 칸 높이에 맞춤(11/30 선생님 '한 축에 네모가 2개면 위아래 맞춰') */
@@ -401,7 +401,8 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-row:hover{background:var(--panel)}
 .ae-row b{display:block;font-size:14.5px}.ae-row small{color:var(--mute);font-size:12px}
 .ae-row .num{text-align:right;font-weight:800}
-.ae-row .num small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.ae-row .num small{margin-left:3px;font-size:11px;color:var(--mute);font-weight:600;white-space:nowrap}
+.ae-win .ae-row{grid-template-columns:minmax(0,1fr) 62px 96px}
 .up{color:var(--up)}.down{color:var(--down)}
 .ae-etf{background:var(--card);border:1px solid var(--rule);padding:16px}
 .ae-etf h3{margin:0;font-size:19px}.ae-etf .who{color:var(--mute);font-size:13px;margin:2px 0 10px}
