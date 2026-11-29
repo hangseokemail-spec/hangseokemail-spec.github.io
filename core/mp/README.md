@@ -35,3 +35,4 @@ Seok's Bridge `desk/`의 Street MP 탭과 Brief 'Street MP' 칸이 `core/mp/late
 - 수집기: `collect.py` — **아마존 서버 작업 `core-mp`**(core/runner/jobs.json, 월~금 21:47·23:47 KST, `core/kick/core-mp.txt` 푸시로 바로 실행). 깃허브 Actions는 11/28부터 안 씀.
 - 원문 PDF는 공개 저장소에 두지 않고 비공개 `seoks-ledger/reports/<YYYY-MM>/`에 쌓는다(서버 작업이 `REPORT_PDF_DIR`로 넘김). 많이 본 리포트 목록은 `core/reports/`(작업 `core-reports`, 월~금 10:07·21:27). 읽기 실패는 `review/`, 마지막 실행 결과는 `last_run.json`.
 - 새 한글 종목명이 나오면 그 호는 `review/`로 빠진다 → `names.json`에 한 줄 더하고 kick.
+- **텔레그램 리포트에서 온 모델 포트(11/29 18:01 선생님 "모델 포트 있는거 보면 분석실에게 전달하면 브리핑에 쓸거야")**: 서버 `tg-getfeed-pdf`가 미국·15쪽 이상 원문에서 모델 포트를 찾으면 seoks-ledger `reports/telegram/getfeed/mp_queue.jsonl`에 한 줄(제목·발간일·쪽수·원문 경로). Bridge(분석실)는 세션에 seoks-ledger가 붙어 있으면 아침 발행 때 새 줄을 읽어 위 시리즈에 없는 것은 Brief '시장의 시각' 재료로만 쓰고(공개에는 증권사·티커·편입/편출만), 꾸준히 나오는 시리즈면 지휘 본부가 위 표에 새 id로 올린다.
