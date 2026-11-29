@@ -1757,6 +1757,7 @@
    "skip_if": "python3 core/runner/signal_watch.py idle --state \"$RUNNER_ROOT/state\"",
    "log_skip": false,
    "env_opt": [
+    "SIG_TOKEN_hq",
     "SIG_TOKEN_HQ",
     "SIG_TOKEN_PAPER",
     "SIG_TOKEN_BRIDGE",

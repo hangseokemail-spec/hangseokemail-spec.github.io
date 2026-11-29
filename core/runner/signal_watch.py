@@ -161,6 +161,15 @@ def token_name(app, rt):
     return rt.get('token_secret') or 'SIG_TOKEN_' + re.sub(r'[^A-Z0-9]', '_', app.upper())
 
 
+def token_val(app, rt):
+    """(이름, 값) — 비밀값 이름은 대소문자가 갈릴 수 있어(SIG_TOKEN_hq / SIG_TOKEN_HQ) 둘 다 찾아본다(O-hq-17)."""
+    n = token_name(app, rt)
+    for c in (n, n.upper(), n[:10] + n[10:].lower() if n.startswith('SIG_TOKEN_') else n):
+        if os.environ.get(c):
+            return c, os.environ[c]
+    return n, None
+
+
 # ───────── 부르기 ─────────
 def fire(rid, token, text, timeout=30):
     body = json.dumps({'text': text}, ensure_ascii=False).encode('utf-8')
@@ -183,7 +192,7 @@ def fire(rid, token, text, timeout=30):
 
 def fire_text(rel, f, rt):
     lines = [f'[신호 편지] {rel}',
-             f'받는 곳: {f["_app"]} · 보낸 곳: {f.get("보낸 곳", "-")} · 급함: {f.get("급함", "-")}',
+             f'받는 곳: {f["_app"]}({rt.get("name", "-")}, 원래 예약 {rt.get("home_routine") or "-"}) · 보낸 곳: {f.get("보낸 곳", "-")} · 급함: {f.get("급함", "-")}',
              f'제목: {f["_title"]}',
              f'할 일(요약): {f.get("할 일", "-")[:300]}',
              f'마감: {f.get("마감", "-")} · 회신: {f.get("회신 받을 곳", "core/signal/hq/inbox/")}',
@@ -191,7 +200,7 @@ def fire_text(rel, f, rt):
     return '\n'.join(lines)[:60000]
 
 
-def fail_letter(hub, now, rel, f, why):
+def fail_letter(hub, now, rel, f, why, tname=''):
     d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     os.makedirs(d, exist_ok=True)
     name = f'{now:%Y%m%d-%H%M}-신호실패-{f["_app"]}.md'
@@ -203,7 +212,7 @@ def fail_letter(hub, now, rel, f, why):
     with open(p, 'w', encoding='utf-8') as o:
         o.write(f'# 신호 깨우기 실패 — {f["_app"]}\n\n'
                 f'- 보낸 곳: 서버 signal-watch\n- 받는 곳: hq\n- 급함: 다음 정기\n'
-                f'- 할 일: {rel} 편지로 {f["_app"]} 예약을 깨우지 못함 — {why}. 예약·토큰(SIG_TOKEN_{f["_app"].upper()})을 확인하고 필요하면 그 예약을 손으로 실행\n'
+                f'- 할 일: {rel} 편지로 {f["_app"]} 예약을 깨우지 못함 — {why}. 예약·토큰({tname or "SIG_TOKEN_" + f["_app"].upper()})을 확인하고 필요하면 그 예약을 손으로 실행\n'
                 f'- 읽을 파일: {rel}\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n')
     return os.path.relpath(p, hub)
 
@@ -218,7 +227,7 @@ def run(dry):
     R = routes(hub)
     apps, defaults = R.get('apps', {}), R.get('defaults', {})
     now = now_kst()
-    tok = lambda app: bool(os.environ.get(token_name(app, apps.get(app, {}))))
+    tok = lambda app: bool(token_val(app, apps.get(app, {}))[1])
     rows = fired_rows(fp)
     changed = False
     found = 0
@@ -258,9 +267,13 @@ def run(dry):
                 mine = [r for r in rows if r.get('app') == app and r.get('result') == 'fired']
                 last = max((dt.datetime.fromisoformat(r['at']) for r in mine), default=None)
                 today = sum(1 for r in mine if r['at'][:10] == now.date().isoformat())
+                # 받는 루틴 하나(신호 수신기)를 여러 앱이 함께 쓰므로 루틴 전체 하루 상한도 본다(O-hq-17)
+                rcap = int(defaults.get('receiver_max_per_day', 30))
+                rtoday = sum(1 for r in rows if r.get('result') == 'fired' and r.get('routine') == rid
+                             and r['at'][:10] == now.date().isoformat())
                 url = API.format(rid=rid)
                 text = fire_text(rel, f, rt)
-                tname = token_name(app, rt)
+                tname, tval = token_val(app, rt)
                 if he:
                     rec.update(status='deferred', not_before=he.isoformat(timespec='seconds'), note='발행 창')
                     say(f'  → 발행 창(깨우지 않는 시간) — {he:%H:%M} 뒤로 미룸')
@@ -268,18 +281,19 @@ def run(dry):
                     nb = last + dt.timedelta(minutes=gap)
                     rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'{gap}분 간격')
                     say(f'  → 같은 앱 {gap}분 간격 — {nb:%H:%M} 뒤로 미룸')
-                elif today >= cap:
+                elif today >= cap or rtoday >= rcap:
+                    cap = cap if today >= cap else rcap
                     nb = (now + dt.timedelta(days=1)).replace(hour=0, minute=5, second=0, microsecond=0)
                     rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note=f'하루 상한 {cap}')
                     say(f'  → 오늘 상한 {cap}번 다 씀 — 내일 00:05 뒤로 미룸')
-                elif dry or not os.environ.get(tname):
+                elif dry or not tval:
                     rec['status'] = 'dry' if dry else 'no-token'
                     say(f'  → {"--dry" if dry else "토큰 없음(" + tname + ")"}: 부르지 않음. 부를 주소·본문:')
                     say(f'     POST {url}')
                     say(f'     헤더: Authorization: Bearer <{tname}> · anthropic-version: {API_VERSION} · anthropic-beta: {BETA}')
                     say('     본문: ' + json.dumps({'text': text}, ensure_ascii=False))
                 else:
-                    token = os.environ[tname]
+                    token = tval
                     code, d, ra, tries = 0, {}, None, 0
                     for i in range(3):  # 처음 + 2번 더
                         tries += 1
@@ -303,11 +317,11 @@ def run(dry):
                         why = f'HTTP {code} {et}'.strip()
                         rec.update(status='failed', note=why)
                         if app != 'hq' or f.get('보낸 곳', '') != '서버 signal-watch':
-                            lp = fail_letter(hub, now, rel, f, why)
+                            lp = fail_letter(hub, now, rel, f, why, tname)
                             rec['fail_letter'] = lp
                             say(f'  → 실패({why}, {tries}번 시도) — 실패 편지 {lp}')
                     append_fired(fp, {'at': now.isoformat(timespec='seconds'), 'app': app, 'letter': rel,
-                                      'result': rec['status'], 'code': code, 'tries': tries,
+                                      'result': rec['status'], 'code': code, 'tries': tries, 'routine': rid,
                                       'session': rec.get('session')})
         seen[rel] = rec
         changed = True
@@ -340,7 +354,7 @@ def idle():
     R = routes(hub)
     apps = R.get('apps', {})
     now = now_kst()
-    tok = lambda app: bool(os.environ.get(token_name(app, apps.get(app, {}))))
+    tok = lambda app: bool(token_val(app, apps.get(app, {}))[1])
     sys.exit(1 if any(todo(seen, rel, now, tok) for rel in letters(hub)) else 0)
 
 

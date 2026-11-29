@@ -1,23 +1,109 @@
 {
- "about": "신호줄 경로표(주문 O-hq-16, 2026-11-29). 앱 → 깨울 예약(Claude 루틴) id · 토큰 비밀값 이름(값은 서버 /etc/seoks/secrets.env에만 — sudo seoks-secret SIG_TOKEN_<앱>) · 깨우지 않는 창. routine_id가 비어 있으면 칸만(편지는 받지만 부르지 않음). 지휘 본부만 고친다.",
- "updated": "2026-11-29 07:58 KST",
+ "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다.",
+ "updated": "2026-11-29 09:05 KST",
  "defaults": {
-  "hold": [["2-6", "04:20", "08:45"]],
+  "hold": [
+   [
+    "2-6",
+    "04:20",
+    "08:45"
+   ]
+  ],
   "hold_about": "화~토 04:20~08:45 KST(아침 발행 창)에는 깨우지 않고 그 창 끝으로 미룬다",
   "gap_min": 10,
-  "max_per_day": 6
+  "max_per_day": 6,
+  "receiver_max_per_day": 30,
+  "receiver_about": "수신기 하나를 모든 앱이 함께 쓰므로 앱마다 상한과 별도로 하루 전체 30번까지(루틴 한도 시간당 30번보다 낮게)"
  },
  "apps": {
-  "hq": {"name": "주문서 실행기", "routine_id": "trig_01P11CDU8MKN8HUG4bZ9azLb", "token_secret": "SIG_TOKEN_HQ", "max_per_day": 12, "note": "첫 짝(시험). 실행기 지시문 2번 '덧붙인 말'로 받음"},
-  "paper": {"name": "Paper 저녁 점검", "routine_id": "trig_015GtXJWGmj6H78tYAGR8U9Z", "token_secret": "SIG_TOKEN_PAPER", "note": "일간지 제작(04:26)·비상판(06:49)·주간지(토 06:26)는 깨우지 않는다 — 발행 예약"},
-  "bridge": {"name": "Seok's Bridge 아침 총평", "routine_id": "", "token_secret": "SIG_TOKEN_BRIDGE", "note": "예약 id를 지휘 본부가 채움(handover.json에 없음). 발행 예약이라 hold 창을 꼭 지킴"},
-  "picker": {"name": "사요? 마요? 자동 갱신", "routine_id": "trig_01K6VWsSFCgRnT1Ypa4c2nUk", "token_secret": "SIG_TOKEN_PICKER"},
-  "top100": {"name": "TOP100 실적 갱신(화·목)", "routine_id": "trig_019wcgM5ADZbEonDDQ6uruvG", "token_secret": "SIG_TOKEN_TOP100", "note": "토요일 판 trig_018sTSpLZn7QL3x5988a4PG5는 부르지 않음(같은 일)"},
-  "seoks": {"name": "현황판 아침 코멘트", "routine_id": "trig_0194Mwb8LLKN9Kwm3iyBpxzG", "token_secret": "SIG_TOKEN_SEOKS", "note": "발행 예약 — hold 창을 꼭 지킴"},
-  "guru13f": {"name": "13F 분기 갱신", "routine_id": "trig_014qJ6JTPQqwQWAXAqksq4By", "token_secret": "SIG_TOKEN_GURU13F", "max_per_day": 2},
-  "bios": {"name": "바이오스", "routine_id": "", "token_secret": "SIG_TOKEN_BIOS", "note": "칸만"},
-  "nova": {"name": "Nova", "routine_id": "", "token_secret": "SIG_TOKEN_NOVA", "note": "칸만"},
-  "gugutop": {"name": "구구탑", "routine_id": "", "token_secret": "SIG_TOKEN_GUGUTOP", "note": "칸만(앱 서버는 앱 몫 — 연락은 seoks-ledger mail/gugutop/)"},
-  "blockpang": {"name": "블록팡", "routine_id": "", "token_secret": "SIG_TOKEN_BLOCKPANG", "note": "칸만"}
+  "hq": {
+   "name": "주문서 실행기",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_01P11CDU8MKN8HUG4bZ9azLb",
+   "max_per_day": 12,
+   "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다)"
+  },
+  "paper": {
+   "name": "Paper 저녁 점검",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_015GtXJWGmj6H78tYAGR8U9Z",
+   "note": "일간지 제작(04:26)·비상판(06:49)·주간지(토 06:26)는 깨우지 않는다 — 발행 예약"
+  },
+  "bridge": {
+   "name": "Seok's Bridge 아침 총평",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "",
+   "note": "예약 id를 지휘 본부가 채움(handover.json에 없음). 발행 예약이라 hold 창을 꼭 지킴"
+  },
+  "picker": {
+   "name": "사요? 마요? 자동 갱신",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_01K6VWsSFCgRnT1Ypa4c2nUk"
+  },
+  "top100": {
+   "name": "TOP100 실적 갱신(화·목)",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_019wcgM5ADZbEonDDQ6uruvG",
+   "note": "토요일 판 trig_018sTSpLZn7QL3x5988a4PG5는 부르지 않음(같은 일)"
+  },
+  "seoks": {
+   "name": "현황판 아침 코멘트",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_0194Mwb8LLKN9Kwm3iyBpxzG",
+   "note": "발행 예약 — hold 창을 꼭 지킴"
+  },
+  "guru13f": {
+   "name": "13F 분기 갱신",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_014qJ6JTPQqwQWAXAqksq4By",
+   "max_per_day": 2
+  },
+  "bios": {
+   "name": "바이오스",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "",
+   "note": "칸만"
+  },
+  "nova": {
+   "name": "Nova",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "",
+   "note": "칸만"
+  },
+  "gugutop": {
+   "name": "구구탑",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "",
+   "note": "칸만(앱 서버는 앱 몫 — 연락은 seoks-ledger mail/gugutop/)"
+  },
+  "blockpang": {
+   "name": "블록팡",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "",
+   "note": "칸만"
+  }
+ },
+ "receiver": {
+  "name": "Seoks 신호 수신기",
+  "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+  "token_secret": "SIG_TOKEN_hq",
+  "repos": [
+   "hangseokemail-spec.github.io",
+   "seoks",
+   "news-data",
+   "seoks-ledger"
+  ],
+  "note": "claude.ai/code/routines에서 API 트리거만 달린 루틴(선생님 11/29). 모든 앱의 즉시 편지를 받아 편지의 받는 곳 앱 지침대로 한 장만 처리. 붙은 저장소 밖 앱(news·top100·guru13f 등)을 고쳐야 하는 일이면 회신에 이유만 쓰고 주문서 실행기로 넘김"
  }
 }
