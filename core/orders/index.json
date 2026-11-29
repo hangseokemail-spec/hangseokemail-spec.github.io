@@ -7,8 +7,8 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "67c5a64d3e19",
-  "updated": "2026-11-28 09:33 KST",
+  "hash": "0d97fcfd4598",
+  "updated": "2026-11-29 10:18 KST",
   "open": [],
   "pending": false
  },
@@ -19,10 +19,12 @@
   "pending": false
  },
  "hq": {
-  "hash": "c2deedae18d6",
-  "updated": "2026-11-29 10:07 KST",
-  "open": [],
-  "pending": false,
+  "hash": "b66327620fe7",
+  "updated": "2026-11-29 10:18 KST",
+  "open": [
+   "O-hq-19"
+  ],
+  "pending": true,
   "done_hash": "c2deedae18d6"
  },
  "paper": {

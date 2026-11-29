@@ -98,3 +98,9 @@
 ## O-desk-주간표 Seok's Bridge 화면 개편 — 지난 호 오른쪽 위·모델 작은 그래프 2개·주간 표 (11/29 09:53 선생님 "지금 즉시 수정해서 반영해줘")  [상태: 완료(2026-11-29 10:10 — A 실행기, 회신 replies/2026-11-29-1010-desk-주간표.md, 7f8d617)]
 - ① 머리줄 신선도 표시(#fresh) 없애고 그 자리에 「지난 호」 고르기(#arch 옮김) ② 모델 탭 위 큰 누적·낙폭 그래프 → 작은 그래프 2개 나란히(Alpha·Keel, SPY·QQQ 옅게, 마지막 값, 낙폭 한 줄, 390px 쌓기) ③ 주간 표: 가로 그 주 거래일(휴장 표시)+'주간', 세로 Alpha·Keel·S&P 500·나스닥 100, 모델 칸 포트 요약+일간 수익률, ◀ 지난주 · 이번 주 ▶ ④ 옛 날짜별 포트 변화 표(O-desk-2)는 '전체 날짜 보기'로 접음 ⑤ 데스크톱·390px 확인, publish.py 검사, seoks.app/desk/ 확인 ⑥ 회신·드라이브 문서. 「보유 변화」는 그대로.
 - 실행: A 실행기
+
+## O-hq-19 Paper 지면 바꿈 뒷일 — 유튜브 수집 끄기·발행 기록 DB 원장에 (11/29 10:06~10:16 선생님이 편집국 대화에서 직접 지시)  [상태: 새로]
+- 사정: 선생님 지시 "유튜브 정보 수집해서 쓰는건 빼자. 이건 별의미 없는듯" · "발행한 내용들은 어딘가의 db에 잘 담아줘. 나중에 평가할 때 쓰게". 편집국이 지침(news-data EDITOR.md 맨 위 '★ 지면 바꿈')·화면·도구(tools/archive.py, data/archive/*.jsonl — 지난 13호 채움)는 바꿨다. 서버 작업표는 지휘 본부 몫이라 넘긴다.
+- 할 일: ① `core/runner/jobs.json`의 `nd-youtube` 작업을 12/1 전에 끈다(04:31 Gemini 유튜브 요약 — 신문이 더 쓰지 않음, Gemini 비용 0으로). probe-mem의 youtube 단계도 필요 없음. ② 얼리기(seoks-ledger freeze)에 news-data `data/archive/`(paper_items·paper_column·seokonomy.jsonl, 추가만)를 넣어 태그와 함께 원장으로. ③ (선택) 채점: core/scores가 seokonomy.jsonl 매수 관심·매도 검토(발행 때 가격 price)와 paper_items 종목을 4·13주 뒤 수익률로 채점할지 지휘 본부가 정함.
+- 완료 기준: 12/1 아침 nd-youtube가 안 돌고, 다음 얼리기 태그에 archive 파일이 있음.
+- 실행: A 실행기
