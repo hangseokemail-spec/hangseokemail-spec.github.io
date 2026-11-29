@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "ADI",
+   "n": "Analog Devices",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "회사는 좋지만 346달러는 살 자리가 아니에요. 299·272.51달러에서 나눠 사요",
+   "price": 346.0,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "TTE",
    "n": "TotalEnergies SE",
    "date": "2026-11-29",
@@ -837,5 +848,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:29 KST"
+ "updated": "2026-11-29 14:31 KST"
 }
