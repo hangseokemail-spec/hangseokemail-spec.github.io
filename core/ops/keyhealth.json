@@ -1,0 +1,50 @@
+{
+ "checked_at": "2026-11-29T19:17:46+09:00",
+ "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
+ "keys": {
+  "ANTHROPIC_API_KEY": {
+   "status": "ok"
+  },
+  "CLOUDFLARE_API_TOKEN": {
+   "status": "ok"
+  },
+  "DART_API_KEY": {
+   "status": "err"
+  },
+  "FINVIZ_API_KEY": {
+   "status": "ok"
+  },
+  "FINVIZ_AUTH": {
+   "status": "ok",
+   "same_as": "FINVIZ_API_KEY"
+  },
+  "FINVIZ_KEY": {
+   "status": "ok",
+   "same_as": "FINVIZ_API_KEY"
+  },
+  "FRED_KEY": {
+   "status": "ok"
+  },
+  "GEMINI_API_KEY": {
+   "status": "ok"
+  },
+  "GITHUB_TOKEN": {
+   "status": "ok",
+   "expires_kst": "2027-11-28",
+   "days_left": 363.2
+  },
+  "KIS": {
+   "status": "ok"
+  },
+  "ONESIGNAL_KEY": {
+   "status": "skip",
+   "why": "앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인"
+  },
+  "TOSS": {
+   "status": "ok"
+  },
+  "YOUTUBE_API_KEY": {
+   "status": "bad"
+  }
+ }
+}
