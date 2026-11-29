@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T19:23:31+09:00",
+ "updated": "2026-11-29T19:25:31+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1930-paper-X-합침-상한-1000.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-11-29T19:23:31+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtuDWTc7W4YPZSg2Zk"
-  },
   "core/signal/nova/inbox/20261129-1123-공지-급함표기.md": {
    "app": "nova",
    "status": "next-regular",
@@ -59,6 +53,11 @@
    "app": "paper",
    "status": "next-regular",
    "at": "2026-11-29T19:03:51+09:00"
+  },
+  "core/signal/paper/inbox/20261129-1935-X합침상한-확인-회신.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-29T19:25:31+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
