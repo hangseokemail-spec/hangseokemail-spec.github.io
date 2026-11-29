@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T15:24:49+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "PFE",
+ "usd": 1.2509,
+ "tokens_in": 118508,
+ "tokens_out": 24295,
+ "tokens": {
+  "in": 24219,
+  "out": 24295,
+  "cache_write": 17543,
+  "cache_read": 76746
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "PFE 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3493,
+   "cache_write": 17543,
+   "cache_read": 10415,
+   "usd": 0.1601
+  },
+  {
+   "label": "PFE 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3334,
+   "cache_write": 0,
+   "cache_read": 27958,
+   "usd": 0.0727
+  },
+  {
+   "label": "PFE 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3685,
+   "cache_write": 0,
+   "cache_read": 27958,
+   "usd": 0.0798
+  },
+  {
+   "label": "PFE 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23871,
+   "out": 13783,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.9383
+  }
+ ]
+}

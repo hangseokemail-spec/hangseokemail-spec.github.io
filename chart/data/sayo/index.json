@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "PFE",
+   "n": "Pfizer",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "값은 싸지만 지금은 저항 바로 밑이에요. 27.32·26.6달러로 눌리면 나눠 사요",
+   "price": 28.52,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "COP",
    "n": "ConocoPhillips",
    "date": "2026-11-29",
@@ -1035,5 +1046,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:21 KST"
+ "updated": "2026-11-29 15:24 KST"
 }
