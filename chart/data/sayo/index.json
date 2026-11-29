@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "TD",
+   "n": "Toronto Dominion Bank (The)",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "튼튼한 은행이지만 지금은 아니에요. 12/3 실적 뒤 114~112달러에서 버티면 나눠 사요",
+   "price": 116.9,
+   "team": "넷",
+   "valid_until": "2026-12-02"
+  },
+  {
    "t": "C",
    "n": "Citigroup",
    "date": "2026-11-29",
@@ -804,5 +815,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:19 KST"
+ "updated": "2026-11-29 14:21 KST"
 }
