@@ -1939,6 +1939,66 @@
    "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)"
   },
   {
+   "name": "mailbox-bridge",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "wake_dir": "mailbox/in",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/signal/*/inbox/*.md",
+      "core/signal/routes.json",
+      "core/runner/mailbox/README.md"
+     ]
+    }
+   ],
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 10,
+   "skip_if": "python3 core/runner/mailbox_bridge.py idle --root \"$RUNNER_ROOT/mailbox\" --hub . --ledger \"$RUNNER_TMP/ledger\" --state \"$RUNNER_ROOT/state\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/runner/mailbox_bridge.py run --root \"$RUNNER_ROOT/mailbox\" --hub . --ledger \"$RUNNER_TMP/ledger\" --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 5,
+   "commit": [
+    {
+     "paths": [
+      "core/signal"
+     ],
+     "message": "서버 우편함: 편지 옮김 {kst_date} {kst_hm}(서버 mailbox-bridge)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "mail"
+     ],
+     "message": "서버 우편함: 비공개 편지 옮김 {kst_date} {kst_hm}(서버 mailbox-bridge)"
+    }
+   ],
+   "note": "O-hq-서버우편함(11/29 선생님 '서버 우편함 만들고'): 계정 B 앱(허브에 못 씀, 서버 터미널만)과 지휘 본부를 잇는 다리. 서버 /srv/seoks/mailbox/in/<앱>/*.md(편지가 들어오면 앱 폴더 시각이 바뀌어 wake_dir로 1분 안에 줄 섬) → 허브 core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱>-<제목>.md(원본 in/<앱>/sent/, '급함: 즉시'면 signal-watch가 수신기를 깨움) · 개인 정보 의심 → seoks-ledger mail/<앱>/in/(허브엔 경로만) · 키로 보이면 옮기지 않고 in/<앱>/held/+out/ 안내. 허브 core/signal/<앱>/inbox/(routes.json via: mailbox 앱)·seoks-ledger mail/<앱>/out/ → 서버 out/<앱>/. 장부 state/mailbox_seen.json. 우편함 폴더는 root 설치 core/runner/mailbox/install.sh(그룹 seoks-mail — ubuntu·seoks). 설치 전에는 할 일 없음으로 건너뜀. 포트 없음(파일만). core/signal/README.md 9절",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "서버 폴더가 우편함(계정 B 앱은 서버 터미널만 씀)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)",
+   "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)"
+  },
+  {
    "name": "runner-log",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

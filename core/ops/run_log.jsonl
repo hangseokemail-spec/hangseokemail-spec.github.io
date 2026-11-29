@@ -60,3 +60,5 @@
 {"kind": "run", "date": "2026-11-29", "at": "11:40:55", "app": "picker", "task": "O-picker-받는곳", "start": "11:31", "end": "11:40", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "11:50:03", "app": "hq", "task": "팔도마블", "start": "11:45", "end": "12:05", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-11-29", "at": "12:03:12", "app": "picker", "task": "O-picker-받는곳-마무리", "start": "12:01", "end": "12:07", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-11-29", "at": "12:22:08", "app": "hq", "task": "O-picker-화면전환", "role": "하위 일꾼 Picker 화면", "model": "opus", "tokens": 247453, "tools": 38, "ms": 547318, "service": "claude_sub"}
+{"kind": "run", "date": "2026-11-29", "at": "12:22:08", "app": "hq", "task": "O-hq-서버우편함", "start": "12:03", "end": "12:40", "edition": "자동", "late_min": null, "missing": null, "note": null}

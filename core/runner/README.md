@@ -169,3 +169,8 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 - 설치(root 필요 — 실행기는 seoks라 스스로 못 깜): `sudo bash /srv/seoks/hub/core/runner/picker/install.sh`(사용자·폴더·도우미·서비스·Caddy 백업 → validate → reload → 확인). 명령 목록은 드라이브 「Picker 받는 곳 설치 2026-11-29」.
 - 시험(클라우드): `python3 core/runner/picker_api.py serve --port 18790 --dir /tmp/pq --key-file /tmp/key` + `work --dir /tmp/pq --hub . --simulate`.
 
+## 9. 서버 우편함 (O-hq-서버우편함, 2026-11-29 선생님 "서버 우편함 만들고..")
+- 폴더 `/srv/seoks/mailbox/{in,out}/<앱>/`(+ `in/<앱>/{sent,held}`), 주인 seoks·그룹 **`seoks-mail`**(ubuntu·seoks)·2770·기본 ACL. 포트·서비스 없음. 뿌리에 `README.md`(허브 `core/runner/mailbox/README.md` 사본 — 작업이 맞춤).
+- 작업 `mailbox-bridge`(signal 줄, 작은 자리 30MB, 키 없음): `wake_dir: mailbox/in`(편지가 들어오면 앱 폴더 시각이 바뀌어 1분 안에 줄 섬) + 허브 `core/signal/*/inbox/*.md` 감시 + 5분 예비(`skip_if … idle`). 할 일은 `core/signal/README.md` 9절. 장부 `state/mailbox_seen.json`(원장 답장 전달 기록).
+- 설치(root — 실행기는 seoks라 그룹을 못 만듦): `sudo bash /srv/seoks/hub/core/runner/mailbox/install.sh`. 설치 전에는 작업이 '할 일 없음'으로 건너뛴다. 명령 목록 드라이브 「서버 우편함 설치 2026-11-29」.
+- 시험(클라우드): `python3 core/runner/mailbox_bridge.py run --root /tmp/mb --hub . --ledger <seoks-ledger 폴더> --state /tmp/st [--dry]`(`/tmp/mb/in`·`out`을 먼저 만들어 둠).

@@ -141,7 +141,7 @@ def append_fired(fp, rec):
         f.write(json.dumps(rec, ensure_ascii=False) + '\n')
 
 
-FINAL = {'fired', 'failed', 'next-regular', 'no-route', 'old', 'bad', 'handled'}
+FINAL = {'fired', 'failed', 'next-regular', 'no-route', 'old', 'bad', 'handled', 'mailbox'}
 
 
 def todo(seen, rel, now, tok_ok):
@@ -280,6 +280,10 @@ def _run(dry, hub, state):
         if f.get('_handled'):
             rec['status'] = 'handled'
             say("  → '처리:' 줄이 있음 — 이미 처리된 편지라 부르지 않음")
+        elif (apps.get(app) or {}).get('via') == 'mailbox':
+            # 서버 우편함 앱(O-hq-서버우편함 11/29): 계정 B 앱은 수신기가 손댈 수 없다 — mailbox-bridge가 out/<앱>/로 옮긴다
+            rec['status'] = 'mailbox'
+            say('  → 서버 우편함 앱(via: mailbox) — 부르지 않고 mailbox-bridge가 out/로 전달')
         elif f['_urgent'] and '회신' in f['_title'] and '선생님' not in f.get('급함', ''):
             # 핑퐁 막기(O-hq-18 겹침 규칙 ③): 회신 편지는 '즉시'라 적혀 있어도 다음 정기로(선생님 결정이 든 회신은 급함 칸에 '즉시(선생님)'로)
             rec.update(status='next-regular', note='회신은 다음 정기')

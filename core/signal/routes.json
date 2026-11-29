@@ -1,6 +1,6 @@
 {
- "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다.",
- "updated": "2026-11-29 09:55 KST",
+ "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
+ "updated": "2026-11-29 12:30 KST",
  "defaults": {
   "hold": [
    [
@@ -75,17 +75,35 @@
   },
   "gugutop": {
    "name": "구구탑",
-   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
-   "token_secret": "SIG_TOKEN_hq",
+   "routine_id": "",
+   "token_secret": "",
    "home_routine": "",
-   "note": "칸만(앱 서버는 앱 몫 — 연락은 seoks-ledger mail/gugutop/)"
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/gugutop/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/gugutop/inbox/)에 쓴 편지는 서버 out/gugutop/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
+   "via": "mailbox"
   },
   "blockpang": {
    "name": "블록팡",
-   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
-   "token_secret": "SIG_TOKEN_hq",
+   "routine_id": "",
+   "token_secret": "",
    "home_routine": "",
-   "note": "칸만"
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/blockpang/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/blockpang/inbox/)에 쓴 편지는 서버 out/blockpang/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)",
+   "via": "mailbox"
+  },
+  "paldo": {
+   "name": "팔도유람 마블",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/paldo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/paldo/inbox/)에 쓴 편지는 서버 out/paldo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "chilgyo": {
+   "name": "칠교 놀이 섬",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/chilgyo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/chilgyo/inbox/)에 쓴 편지는 서버 out/chilgyo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {

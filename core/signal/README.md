@@ -10,7 +10,7 @@
 
 ## 1. 판(편지함)
 - 앱마다 `core/signal/<앱>/inbox/<YYYYMMDD-HHMM>-<제목>.md` (KST). 지휘 본부 자신은 `core/signal/hq/inbox/`.
-- 앱 이름은 `routes.json`의 `apps` 열쇠: `hq`(주문서 실행기) `paper` `bridge` `picker` `top100` `seoks` `guru13f` `nova`(`bios`는 11/29 폐간으로 뺌) `gugutop` `blockpang`.
+- 앱 이름은 `routes.json`의 `apps` 열쇠: `hq`(주문서 실행기) `paper` `bridge` `picker` `top100` `seoks` `guru13f` `nova`(`bios`는 11/29 폐간으로 뺌) `gugutop` `blockpang` `paldo` `chilgyo` — 마지막 넷은 계정 B 앱이라 서버 우편함으로(9절).
 - 받은 쪽은 처리한 편지를 `inbox/done/`으로 옮긴다(`git mv`, 지우지 않음 — 기록). 감시는 `inbox/*.md`만 보므로 done/은 다시 안 본다.
 - **공개 저장소다.** 키·비밀번호·토큰·보유 종목·아이들 이름 같은 개인 정보는 편지에 쓰지 않는다. 비공개 내용은 seoks-ledger `mail/<앱>/`(같은 규칙)에 두고, 허브 편지에는 `읽을 파일: seoks-ledger mail/<앱>/…` 경로만 적는다.
 
@@ -76,3 +76,10 @@
 - **주문서 실행기 정기 실행**(12:17·21:17)도 신호 편지·우편함(seoks-ledger `mail/`) 편지에 답했으면 같은 모양으로 한 줄(편지가 여럿이면 한 줄에 묶음 — `편지 3장: paper 질문 … → … · …`). 답한 편지가 없으면 알리지 않는다.
 - 알림에는 키·비밀번호·토큰·개인 정보(아이들 이름·학년)·보유 종목·계좌 숫자를 넣지 않는다.
 
+## 9. 서버 우편함 — 계정 B 앱 (O-hq-서버우편함, 2026-11-29 선생님 "서버 우편함 만들고..")
+계정 B 독립 앱(팔도유람 마블 `paldo`·구구탑 `gugutop`·블록팡 `blockpang`·칠교 놀이 섬 `chilgyo`)은 허브에 쓸 권한이 없고 서버(Lightsail 터미널, 사용자 `ubuntu`)만 쓴다. 그래서 **서버 폴더 `/srv/seoks/mailbox/`가 그 앱들의 편지함**이고, 서버 작업 `mailbox-bridge`(키 없음, 작은 자리, `core/runner/mailbox_bridge.py`)가 신호줄과 잇는다.
+- **B → 본부**: 앱이 `in/<앱>/<YYYY-MM-DD-HHMM>-<제목>.md`를 두면 1~2분 안에 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱>-<제목>.md`로 옮겨 커밋(원본은 `in/<앱>/sent/`). 편지가 `급함: 즉시`면 3절대로 수신기가 깨어난다. 개인 정보로 보이는 편지(학년·반·학교·전화·`비공개: 예` …)는 **seoks-ledger `mail/<앱>/in/`**으로만 옮기고 허브에는 경로만 적은 짧은 편지를 둔다. 키·비밀번호·토큰으로 보이는 편지는 어디에도 옮기지 않고 `in/<앱>/held/`에 두고 그 앱 `out/`에 다시 써 달라는 안내를 남긴다.
+- **본부 → B**: `routes.json`에서 `via: mailbox`인 앱의 `core/signal/<앱>/inbox/*.md`에 편지를 쓰면 서버 `out/<앱>/`로 복사하고 원본에 `- 처리: … mailbox-bridge` 한 줄을 더해 `inbox/done/`으로 옮긴다(감시는 이 앱들에 수신기를 깨우지 않음 — 상태 `mailbox`). 개인 정보가 든 답장은 seoks-ledger `mail/<앱>/out/`에 쓰면 처음 보는 것만 서버 `out/<앱>/`로 간다.
+- B 앱에 답장할 때(수신기·실행기): 회신 받을 곳이 `core/signal/<앱>/inbox/`인 편지는 그 폴더에 답장을 쓴다(공개 — 개인 정보가 들면 seoks-ledger `mail/<앱>/out/`).
+- 편지 틀·금지는 2절과 같고, 서버 사본 `core/runner/mailbox/README.md`가 우편함 뿌리에 자동으로 놓인다. 새 B 앱은 `in/<새이름>/`에 편지를 넣으면 옮겨지고(편지에 '등록 안 된 앱' 표시), 지휘 본부가 `routes.json`에 `via: mailbox`로 더하면 폴더가 저절로 생긴다.
+- 설치(root, 한 번): `sudo bash /srv/seoks/hub/core/runner/mailbox/install.sh` — 그룹 `seoks-mail`(ubuntu·seoks), 폴더 2770, 기본 ACL. 포트·서비스는 쓰지 않는다. 명령 목록은 드라이브 「서버 우편함 설치 2026-11-29」.
