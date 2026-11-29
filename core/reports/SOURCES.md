@@ -17,6 +17,7 @@
 - 주소: `https://stock.naver.com/research/<칸>` — 칸: `daily`(데일리) `invest`(투자전략) `industry`(산업분석) `company`(국내종목) `economy`(경제분석) `debenture`(채권분석). 옛 `finance.naver.com/research/…`는 여기로 넘어간다.
 - **방법: 공개 화면을 헤드리스 크롬(playwright)으로 열고, 화면이 스스로 받아 오는 목록을 그대로 읽는다.** 아래로 굴리면 15건씩 더 온다(투자전략은 하루 약 15건). 목록 한 건에 `nid` `title` `brokerName` `brokerCode` `writeDate` `readCount`(조회수)가 있다.
 - 원문 PDF: 리포트 화면 `https://stock.naver.com/research/<칸>/<nid>`을 열면 화면이 `https://stock.pstatic.net/stock-research/…pdf`를 불러온다 — 그 주소를 받아 내려받는다.
+- 서울 서버 시험 작업: `mp-probe`(깨우기 `core/kick/mp-probe.txt`, 결과 `core/mp/probe/result.json`).
 - 하지 않는 것: 화면 뒤의 내부 주소를 직접 두드리기(지휘 본부 작업 공간에서 막힘), 로그인.
 - 코드: `core/mp/collect.py`(`scan`·`pdf_url`·`pdf_text`), `core/reports/top.py`. 서버에 크롬·poppler가 있어야 한다(`core/runner/bootstrap.sh`).
 - 텍스트: `pdftotext -layout`(poppler). pypdf·pdfplumber는 표 모양이 깨져 시리즈 해석이 안 됨(11/29 시험).
@@ -38,8 +39,8 @@
 ### 2-3. 증권사 자체 사이트
 | 증권사 | 상태 | 대안 |
 |---|---|---|
-| 미래에셋 | 리서치 원문 PDF는 공개(`securities.miraeasset.com/bbs/maildownload/…`, 로그인 없음). 게시판 목록(`bbs/board/message/list.do?categoryId=1539`)이 해외 자동 접속에 빈 화면 | 서울 서버에서 시험 → 안 되면 선생님 PC Claude 앱 브라우저(로그인 불필요, 수집 시각에 PC만 켜져 있으면 됨) |
-| 삼성 | `samsungpop.com` 원문 PDF가 해외 접속에 410 | 서울 서버에서 시험 → 안 되면 위와 같은 대안 |
+| 미래에셋 | **서울 서버에서 원문 PDF 받기 됨(11/29 17:41 시험, 200·PDF)**. 원문 PDF는 공개(`securities.miraeasset.com/bbs/maildownload/…`, 로그인 없음). 게시판 목록(`bbs/board/message/list.do?categoryId=1539`)이 해외 자동 접속에 빈 화면 | 서울 서버에서 시험 → 안 되면 선생님 PC Claude 앱 브라우저(로그인 불필요, 수집 시각에 PC만 켜져 있으면 됨) |
+| 삼성 | `samsungpop.com` 원문 PDF가 해외 접속에 410 → **서울 서버에서는 받기 됨(11/29 17:41, 200·PDF)**. 새 호 목록 화면은 아직 못 찾음(`?MENU_CODE=…`는 안내 화면으로 넘어감) | 최신 호 주소를 찾는 길만 남음 — 선생님이 보시는 목록 주소를 받으면 붙임 |
 | 신한금융 아카이브 | `shinhangroup.com/kr/archive/business/detail/1008` 참신한 자산전략 요약 공개 | 네이버로 충분 |
 
 ### 2-4. 텔레그램
