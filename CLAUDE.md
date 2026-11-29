@@ -14,6 +14,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
 
 ## 1. 꼭 지킬 것
+- 그림·음악·목소리·영상(표지 그림 포함)은 `core/assets/README.md` — 공용 자료실(드라이브 AI/공용 자료실, 목록 시트 「공용 자료실 목록」). 새로 만들기 전에 목록에서 먼저 찾는다(2026-11-29).
 - **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지, 하위 에이전트 지시까지.
 - **올리기 전에 반드시 `git pull --rebase`.** 이 저장소는 stock 시세 갱신(하루 몇 번 자동 커밋), stock·question 작업, '가판대 요약 쓰기' 예약, 주간지(SEOKONOMY) 채팅이 함께 고친다.
 - 커밋 신원: `git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit …`
