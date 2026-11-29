@@ -47,3 +47,4 @@
 {"kind": "agent", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "role": "결정 담당(주간)", "model": "fable", "tokens": 169996, "tools": 11, "ms": 99185, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-29", "at": "11:03:27", "app": "seoks", "task": "가중치점검", "start": "10:48", "end": "11:03", "edition": "자동", "late_min": null, "missing": null, "note": "주간 점검 유지 v3, vrp 관찰 등록. 위원 2라운드(SendMessage 이어 쓰기) 토큰은 도구가 숫자를 주지 않아 못 적음"}
 {"kind": "run", "date": "2026-11-29", "at": "11:13:09", "app": "seoks", "task": "신호auto점검", "start": "11:11", "end": "11:25", "edition": "정식", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-11-29", "at": "11:13:26", "app": "hq", "task": "주문서실행기-정기", "start": "11:11", "end": "11:24", "edition": null, "late_min": null, "missing": null, "note": "새 주문 없음(O-top100-2는 다른 실행이 진행), 우편함 새 편지 없음, picker 11:08 편지는 다른 실행기 세션이 11:12 먼저 처리(같은 안 A) — 내 중복 판은 버림"}
