@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28 09:40 KST",
+ "updated": "2026-11-29 10:36 KST",
  "rule": "사요 맞음 = 20거래일 뒤 SPY 대비 +, 마요 맞음 = −, 기다려요 맞음 = 20일 안 매수가 체결 또는 SPY 대비 −(놓침 = 매수가 못 닿고 +5% 넘게 감)",
  "summary": {
   "하나": {
@@ -19,6 +19,14 @@
    "평균 ex20": null
   },
   "전체": {
+   "n": 76,
+   "채점됨": 0,
+   "맞음": 0,
+   "ex20 합": 0.0,
+   "적중%": null,
+   "평균 ex20": null
+  },
+  "반영 즉시": {
    "n": 76,
    "채점됨": 0,
    "맞음": 0,
@@ -60,6 +68,7 @@
    "verdict": "기다려요",
    "price": 355.58,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -74,6 +83,7 @@
    "verdict": "기다려요",
    "price": 354.07,
    "bars": 2,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -88,6 +98,7 @@
    "verdict": "기다려요",
    "price": 294.48,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -100,6 +111,7 @@
    "verdict": "기다려요",
    "price": 311.18,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -112,6 +124,7 @@
    "verdict": "기다려요",
    "price": 406.03,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -124,6 +137,7 @@
    "verdict": "기다려요",
    "price": 469.24,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -136,6 +150,7 @@
    "verdict": "기다려요",
    "price": 244.43,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -148,6 +163,7 @@
    "verdict": "기다려요",
    "price": 244.43,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -160,6 +176,7 @@
    "verdict": "기다려요",
    "price": 163.99,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -172,6 +189,7 @@
    "verdict": "기다려요",
    "price": 1303.08,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -184,6 +202,7 @@
    "verdict": "기다려요",
    "price": 300.86,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -196,6 +215,7 @@
    "verdict": "기다려요",
    "price": 312.39,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -208,6 +228,7 @@
    "verdict": "기다려요",
    "price": 184.21,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -220,6 +241,7 @@
    "verdict": "마요",
    "price": 86.26,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -232,6 +254,7 @@
    "verdict": "기다려요",
    "price": 48.54,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -244,6 +267,7 @@
    "verdict": "기다려요",
    "price": 579.32,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -256,6 +280,7 @@
    "verdict": "기다려요",
    "price": 543.69,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -268,6 +293,7 @@
    "verdict": "기다려요",
    "price": 1086.81,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -282,6 +308,7 @@
    "verdict": "기다려요",
    "price": 209.3,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -294,6 +321,7 @@
    "verdict": "기다려요",
    "price": 210.86,
    "bars": 2,
+   "deliver": "즉시",
    "buys_filled": [
     196.41
    ],
@@ -308,6 +336,7 @@
    "verdict": "기다려요",
    "price": 94.2,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -320,6 +349,7 @@
    "verdict": "기다려요",
    "price": 210.95,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -332,6 +362,7 @@
    "verdict": "기다려요",
    "price": 297.06,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -344,6 +375,7 @@
    "verdict": "기다려요",
    "price": 125.6,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -356,6 +388,7 @@
    "verdict": "기다려요",
    "price": 316.98,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -368,6 +401,7 @@
    "verdict": "기다려요",
    "price": 715.0,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -380,6 +414,7 @@
    "verdict": "기다려요",
    "price": 176.74,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -392,6 +427,7 @@
    "verdict": "기다려요",
    "price": 273.1,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -404,6 +440,7 @@
    "verdict": "기다려요",
    "price": 801.03,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -416,6 +453,7 @@
    "verdict": "기다려요",
    "price": 361.26,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -428,6 +466,7 @@
    "verdict": "기다려요",
    "price": 81.81,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -440,6 +479,7 @@
    "verdict": "기다려요",
    "price": 243.47,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -452,6 +492,7 @@
    "verdict": "기다려요",
    "price": 54.47,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -464,6 +505,7 @@
    "verdict": "기다려요",
    "price": 273.94,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -476,6 +518,7 @@
    "verdict": "기다려요",
    "price": 316.74,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -488,6 +531,7 @@
    "verdict": "기다려요",
    "price": 97.59,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -500,6 +544,7 @@
    "verdict": "기다려요",
    "price": 524.61,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -512,6 +557,7 @@
    "verdict": "기다려요",
    "price": 1392.22,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -524,6 +570,7 @@
    "verdict": "기다려요",
    "price": 185.01,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -536,6 +583,7 @@
    "verdict": "기다려요",
    "price": 659.97,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -548,6 +596,7 @@
    "verdict": "기다려요",
    "price": 283.5,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -560,6 +609,7 @@
    "verdict": "기다려요",
    "price": 609.89,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -572,6 +622,7 @@
    "verdict": "기다려요",
    "price": 609.89,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -584,6 +635,7 @@
    "verdict": "기다려요",
    "price": 140.29,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -596,6 +648,7 @@
    "verdict": "기다려요",
    "price": 167.55,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -608,6 +661,7 @@
    "verdict": "기다려요",
    "price": 489.93,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -620,6 +674,7 @@
    "verdict": "기다려요",
    "price": 601.25,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -634,6 +689,7 @@
    "verdict": "기다려요",
    "price": 19.56,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -646,6 +702,7 @@
    "verdict": "기다려요",
    "price": 59.41,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -658,6 +715,7 @@
    "verdict": "기다려요",
    "price": 149.3,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -670,6 +728,7 @@
    "verdict": "기다려요",
    "price": 149.3,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -682,6 +741,7 @@
    "verdict": "기다려요",
    "price": 155.29,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -694,6 +754,7 @@
    "verdict": "마요",
    "price": 103.88,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -706,6 +767,7 @@
    "verdict": "기다려요",
    "price": 356.14,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -718,6 +780,7 @@
    "verdict": "기다려요",
    "price": 143.93,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -730,6 +793,7 @@
    "verdict": "기다려요",
    "price": 173.23,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -742,6 +806,7 @@
    "verdict": "기다려요",
    "price": 163.59,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -754,6 +819,7 @@
    "verdict": "기다려요",
    "price": 184.32,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -766,6 +832,7 @@
    "verdict": "기다려요",
    "price": 196.19,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -778,6 +845,7 @@
    "verdict": "기다려요",
    "price": 189.42,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -790,6 +858,7 @@
    "verdict": "기다려요",
    "price": 209.37,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -802,6 +871,7 @@
    "verdict": "기다려요",
    "price": 94.13,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -814,6 +884,7 @@
    "verdict": "기다려요",
    "price": 111.14,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -826,6 +897,7 @@
    "verdict": "기다려요",
    "price": 127.44,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -840,6 +912,7 @@
    "verdict": "기다려요",
    "price": 215.79,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -852,6 +925,7 @@
    "verdict": "기다려요",
    "price": 685.52,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -864,6 +938,7 @@
    "verdict": "기다려요",
    "price": 380.14,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -878,6 +953,7 @@
    "verdict": "기다려요",
    "price": 342.34,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -890,6 +966,7 @@
    "verdict": "기다려요",
    "price": 342.34,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -902,6 +979,7 @@
    "verdict": "기다려요",
    "price": 270.19,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -914,6 +992,7 @@
    "verdict": "기다려요",
    "price": 346.19,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -928,6 +1007,7 @@
    "verdict": "기다려요",
    "price": 424.39,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -940,6 +1020,7 @@
    "verdict": "기다려요",
    "price": 47.28,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -952,6 +1033,7 @@
    "verdict": "기다려요",
    "price": 80.94,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -964,6 +1046,7 @@
    "verdict": "기다려요",
    "price": 131.94,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -976,6 +1059,7 @@
    "verdict": "기다려요",
    "price": 158.08,
    "bars": 1,
+   "deliver": "즉시",
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
