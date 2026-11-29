@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "TJX",
+   "n": "TJX Companies",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "좋은 회사지만 지금은 살 자리가 아니에요. 138·129달러에서 나눠 사요",
+   "price": 143.77,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "BUD",
    "n": "Anheuser-Busch Inbev SA",
    "date": "2026-11-29",
@@ -1057,5 +1068,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:28 KST"
+ "updated": "2026-11-29 15:31 KST"
 }
