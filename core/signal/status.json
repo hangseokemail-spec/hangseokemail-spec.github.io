@@ -1,32 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T17:30:41+09:00",
+ "updated": "2026-11-29T17:31:08+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261129-1108-picker-코드푸시로자동갱신.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T11:04:03+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1143-picker-받는곳-준비-회신.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T11:44:18+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1208-picker-회신-받는곳-켬.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T12:06:18+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1240-paldo-mailbox-test.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T12:41:04+09:00"
-  },
-  "core/signal/hq/inbox/20261129-1245-paldo-팔도유람-마블-v1-1-업데이트와-서버-변경-알림.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-11-29T12:45:58+09:00"
-  },
   "core/signal/hq/inbox/20261129-1254-paldo-팔도유람-마블-v1-2-업데이트-앱-파일만.md": {
    "app": "hq",
    "status": "next-regular",
@@ -94,6 +69,13 @@
    "status": "next-regular",
    "at": "2026-11-29T17:18:18+09:00"
   },
+  "core/signal/paper/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
+   "app": "paper",
+   "status": "deferred",
+   "at": "2026-11-29T17:31:08+09:00",
+   "not_before": "2026-11-29T17:34:08+09:00",
+   "note": "수신기 3분 간격"
+  },
   "core/signal/paper/inbox/20261129-1735-텔레그램-리포트방-저장.md": {
    "app": "paper",
    "status": "next-regular",
@@ -157,6 +139,13 @@
    "status": "next-regular",
    "at": "2026-11-29T17:18:18+09:00"
   },
+  "core/signal/picker/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
+   "app": "picker",
+   "status": "deferred",
+   "at": "2026-11-29T17:31:08+09:00",
+   "not_before": "2026-11-29T17:34:08+09:00",
+   "note": "수신기 3분 간격"
+  },
   "core/signal/picker/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "picker",
    "status": "next-regular",
@@ -171,6 +160,13 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-11-29T17:18:18+09:00"
+  },
+  "core/signal/seoks/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
+   "app": "seoks",
+   "status": "deferred",
+   "at": "2026-11-29T17:31:08+09:00",
+   "not_before": "2026-11-29T17:34:08+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/signal/seoks/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "seoks",
@@ -187,6 +183,13 @@
    "status": "next-regular",
    "at": "2026-11-29T17:18:18+09:00"
   },
+  "core/signal/stock/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
+   "app": "stock",
+   "status": "deferred",
+   "at": "2026-11-29T17:31:08+09:00",
+   "not_before": "2026-11-29T17:34:08+09:00",
+   "note": "수신기 3분 간격"
+  },
   "core/signal/stock/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "stock",
    "status": "next-regular",
@@ -201,6 +204,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-11-29T17:18:18+09:00"
+  },
+  "core/signal/top100/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-11-29T17:31:08+09:00"
   },
   "core/signal/top100/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "top100",
