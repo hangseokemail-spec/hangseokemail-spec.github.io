@@ -9,7 +9,7 @@ import asyncio, json, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'result2.json')
 KW = re.compile(r'Top\s*Pick|TOP\s*PICK|탑픽|Top\s*\d+|포트폴리오|Portfolio|PORTFOLIO|\bMP\b|모델\s*포트|Watch\s*List|Watchlist|추천\s*종목|최선호|관심\s*종목|Best|BEST|Picks|유망\s*종목|월간\s*전략|해외\s*주식|미국\s*주식|글로벌\s*주식|ETF', re.I)
-R = {'naver': {}, 'naver_hits': {}, 'samsung': {}, 'mirae': {}}
+R = {'naver': {}, 'naver_hits': {}, 'samsung': {}, 'mirae': {}, 'hankyung': {}}
 
 
 async def naver(p):
@@ -67,13 +67,15 @@ async def main():
         await naver(p)
         await site(p, 'samsung', 'https://www.samsungpop.com/?MENU_CODE=M1231752589437', 9000, r'research|\.pdf|common\.do|board|list|json')
         await site(p, 'samsung_global', 'https://www.samsungpop.com/?MENU_CODE=M1231752590001', 9000, r'research|\.pdf|common\.do|board|list|json')
+        await site(p, 'hankyung', 'https://markets.hankyung.com/consensus', 9000, r'consensus|pdf|list|json|api')  # 한경 컨센서스(모든 증권사 리포트·PDF) — 11/30 깃허브 조사에서 찾은 원천
         await site(p, 'mirae', 'https://securities.miraeasset.com/bbs/board/message/list.do?categoryId=1539', 15000, r'list|json|board|message|ajax')
     for br in R['naver_hits']:
         R['naver_hits'][br].sort(key=lambda x: str(x.get('date')), reverse=True)
     json.dump(R, open(OUT, 'w'), ensure_ascii=False, indent=1)
     print(json.dumps({'naver': R['naver'], 'hits': {k: len(v) for k, v in R['naver_hits'].items()},
                       'samsung': {k: R['samsung'].get(k) for k in ('status', 'text_len', 'error')},
-                      'mirae': {k: R['mirae'].get(k) for k in ('status', 'text_len', 'error')}}, ensure_ascii=False))
+                      'mirae': {k: R['mirae'].get(k) for k in ('status', 'text_len', 'error')},
+                      'hankyung': {k: R['hankyung'].get(k) for k in ('status', 'text_len', 'error')}}, ensure_ascii=False))
 
 
 asyncio.run(main())
