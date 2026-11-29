@@ -3,6 +3,8 @@
       GitHub 토큰은 처음 한 번만 넣으면 Claude API 키로 암호화해 저장소(db/api/gh.enc.json)에 두고, 그 뒤엔 어느 기기든 API 키만 넣으면 풀어 쓴다.
       API 키를 넣으면 예약 작업용 저장소 비밀값도 저절로 넣는다. 담당별 모델, 비용 줄이기, 예약 작업, 이번 달 사용액
    ② 사요? 마요? '바로 다시 판정': GitHub Actions chart-api를 켜고(키는 저장소 비밀값) 진행을 보여 준 뒤 새 판정을 바로 띄움
+   ②-1 서버 받는 곳(O-picker-받는곳 2026-11-29, 준비만): 설정에 '받는 곳 비밀 문구'가 있고 /health가 key_set true일 때만
+      단추 요청을 깃허브 없이 Picker 서버(POST /sayo → GET /status)로 보낸다. 아니면 지금처럼 GitHub Actions. 문구는 이 기기에만.
    ③ 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(브라우저 → Claude API, 키는 이 기기에만)
    공개 저장소다 — 키는 코드·파일 어디에도 쓰지 않는다. app.js가 window.PICKER로 화면 함수를 넘겨준다. */
 (() => {
@@ -44,7 +46,7 @@
 
   /* ── 키 ── */
   const keys = () => ls.get(K_STORE, {});
-  const ready = () => { const k = keys(); return !!(k.ck && k.gt); };
+  const ready = () => { const k = keys(); return !!((k.ck && k.gt) || k.pk); };
   const canAsk = () => !!keys().ck;
 
   /* ── GitHub API(이 저장소만) ── */
@@ -57,6 +59,34 @@
     const t = await r.text();
     if (opt.raw) return t;
     return t ? JSON.parse(t) : null;   // 204·201(빈 몸) 포함
+  }
+  /* ── 서버 받는 곳(O-picker-받는곳 11/29 — 준비만, 서버 설치 알림 전엔 /health가 실패해 늘 GitHub 길) ── */
+  const SRV = 'https://picker-api.3-34-169-45.sslip.io';
+  const pkey = () => keys().pk || '';
+  let SRV_OK = null, SRV_AT = 0, SRV_LAST = null;
+  async function srvHealth(force) {
+    if (!force && SRV_OK !== null && Date.now() - SRV_AT < 60e3) return SRV_OK;
+    try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 4000);
+      const r = await fetch(SRV + '/health', { cache: 'no-store', signal: c.signal }); clearTimeout(t);
+      SRV_LAST = r.ok ? await r.json() : null; SRV_OK = !!(SRV_LAST && SRV_LAST.ok && SRV_LAST.key_set === true);
+    } catch (e) { SRV_OK = false; SRV_LAST = null; }
+    SRV_AT = Date.now(); return SRV_OK;
+  }
+  const useSrv = async () => !!pkey() && (await srvHealth());
+  async function srv(path, opt = {}) {
+    const r = await fetch(SRV + path, { ...opt, cache: 'no-store', headers: { 'X-Picker-Key': pkey(), ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) { const e = new Error(`받는 곳 ${r.status}${j && j.error ? ' · ' + j.error : ''}`); e.code = (j && j.error) || ''; e.retry = j && j.retry_after_s; throw e; }
+    return j;
+  }
+  const SRV_WHY = { 'bad-key': '비밀 문구가 서버와 달라요(설정 창에서 확인해 주세요)', 'day-limit': '오늘 받을 수 있는 요청 20건을 다 썼어요 — 내일 다시', 'reason-required': '긴급 재판정은 이유 한 줄이 필요해요',
+    'too-many-fails': '틀린 문구가 여러 번 들어와 10분 동안 막혔어요', 'no-server-key': '서버에 비밀 문구가 아직 안 들어갔어요', origin: '이 주소(seoks.app 밖)에서는 서버로 보낼 수 없어요', 'bad-ticker': '티커 모양이 맞지 않아요',
+    'no-api-key': '서버에 Claude API 키가 없어요', 'sayo-failed': '판정 중 실패했어요', exception: '서버에서 오류가 났어요', stale: '작업이 너무 오래 멈춰 있어 끝냈어요' };
+  const srvWhy = (e) => e.code === 'ticker-wait' ? `같은 종목은 10분에 한 번만 — ${Math.ceil((+e.retry || 60) / 60)}분 뒤 다시` : SRV_WHY[e.code] || e.message;
+  async function readSayo(p) {   // GitHub 연결이 있으면 저장소 원본, 없으면 사이트 파일(배포 뒤 반영)
+    if (keys().gt) { try { return await readFile('chart/' + p); } catch (e) {} }
+    const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error('파일 없음'); return r.json();
   }
   const b64 = (s) => { const b = new TextEncoder().encode(s); let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
   async function readFile(p) { return JSON.parse(await gh(`/contents/${p}?ref=main`, { raw: true })); }
@@ -168,6 +198,9 @@
           <li>만든 토큰(github_pat_…)을 아래에 붙여 넣고 '확인하고 저장'을 누르면 끝이에요.</li></ol>
           <label class="api-f"><span>GitHub 토큰</span><input type="password" id="api-gt" autocomplete="off" spellcheck="false" placeholder="github_pat_… (처음 한 번만)"><button type="button" class="api-eye" data-api="eye" data-for="api-gt">보기</button></label>
           <p class="hint">이 저장소 하나에만 권한이 있고, Claude API 키 없이는 풀 수 없어요. API 키를 바꾸면 이 칸이 다시 한 번 나와요.</p></details>
+        <label class="api-f"><span>받는 곳 비밀 문구</span><input type="password" id="api-pk" autocomplete="off" spellcheck="false" placeholder="Picker 서버 문구(준비 중)" value="${esc(k.pk || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-pk">보기</button></label>
+        <div class="api-row"><button type="button" class="api-btn sub" data-api="savepk">문구 저장</button></div>
+        <p class="hint" id="api-pkstate">'다시 판정'·'꼼꼼히'·'긴급 재판정'·'바로 판정하기'를 깃허브 없이 Picker 서버가 받게 하는 문구예요(이 기기에만 저장). 서버가 준비돼 있고 문구가 있을 때만 서버로 보내고, 아니면 지금처럼 GitHub로 보내요.</p>
       </section>
       <section class="api-sec"><h3>2. 담당별 모델</h3>
         <p class="hint">판정 화면에는 모델 이름 대신 담당 이름만 보여요. 기본은 지금까지와 같아요(담당 셋·갱신 담당·판정자 A·B·C 오퍼스, 자산관리사·검토자·의견 종합 페이블).</p>
@@ -189,8 +222,16 @@
       </section>
       <section class="api-sec"><h3>5. 이번 달 사용액</h3><div id="api-use"><p class="hint">불러오는 중…</p></div></section>
       <div class="api-foot"><button type="button" class="api-btn" data-api="savecfg">모델·비용·예약 설정 저장</button><span class="api-msg" id="api-cfgmsg"></span></div>`;
-    renderUse(); ghState();
+    renderUse(); ghState(); pkState();
     if (focus === 'key') $('#api-ck').focus();
+  }
+  async function pkState() {
+    const m = $('#api-pkstate'); if (!m) return;
+    if (!pkey()) { m.textContent = '문구 없음 — 판정 단추는 지금처럼 GitHub로 보내요. (서버 받는 곳은 설치 준비 중)'; return; }
+    m.textContent = '받는 곳 확인하는 중…';
+    if (!(await srvHealth(true))) { m.textContent = '받는 곳이 아직 준비 전이에요 — 문구는 저장해 두었고, 판정 단추는 지금처럼 GitHub로 보내요.'; return; }
+    let ok = true; try { await srv('/status?req=000000'); } catch (e) { if (e.code === 'bad-key' || e.code === 'too-many-fails') { ok = false; m.textContent = '받는 곳 준비됨 · ' + srvWhy(e); } }
+    if (ok) m.textContent = `받는 곳 준비됨 ✓ — 판정 단추를 깃허브 없이 서버로 보내요(오늘 ${SRV_LAST.today ?? 0}/${SRV_LAST.limit_day ?? 20}건).`;
   }
   async function ghState() {
     const m = $('#api-ghstate'), once = $('#api-once'); if (!m) return;
@@ -224,6 +265,7 @@
     if (a === 'close') return closeSettings();
     if (a === 'eye') { const i = $('#' + el.dataset.for); i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? '보기' : '숨기기'; return; }
     if (a === 'forget') { ls.set(K_STORE, {}); $('#api-ck').value = ''; msg('api-keymsg', '이 기기에서 지웠어요.'); ghState(); return; }
+    if (a === 'savepk') { const k = keys(), v = ($('#api-pk').value || '').trim(); if (v) k.pk = v; else delete k.pk; ls.set(K_STORE, k); SRV_OK = null; pkState(); return; }
     if (a === 'savekeys') {
       if (BUSY) return; BUSY = true;
       document.querySelectorAll('[data-api=savekeys],[data-api=savecfg]').forEach((b) => (b.disabled = true));
@@ -316,13 +358,24 @@
     const show = st.filter((s) => !/^(Set up job|Run actions|Post |Complete job)/.test(s.name) && s.conclusion !== 'skipped');
     const fail = R.state === 'failure';
     return `<div class="api-prog${fail ? ' bad' : ''}"><div class="api-prog-h"><b>${fail ? '판정이 끝나지 못했어요' : R.state === 'done' ? '새 판정이 올라왔어요' : '판정하는 중'}</b><span class="hint">${esc(MODE_TXT[R.mode] || '')} · ${mm}분 ${String(ss).padStart(2, '0')}초</span></div>
-      ${show.length ? `<ol class="api-steps">${show.map((s) => `<li class="${s.status === 'in_progress' ? 'on' : ''}"><i>${icon(s)}</i>${esc(s.name)}</li>`).join('')}</ol>` : `<p class="hint">${R.runId ? 'GitHub 작업 준비 중…' : 'GitHub 작업을 켜는 중…'}</p>`}
+      ${show.length ? `<ol class="api-steps">${show.map((s) => `<li class="${s.status === 'in_progress' ? 'on' : ''}"><i>${icon(s)}</i>${esc(s.name)}</li>`).join('')}</ol>` : `<p class="hint">${R.via === 'srv' ? (R.state === 'queued' ? `Picker 서버 줄에서 기다리는 중${R.pos ? `(${R.pos}번째)` : ''} — 1분 안에 시작해요(화~토 04:20~08:45엔 아침 발행이 끝난 뒤)` : R.state === 'running' ? 'Picker 서버가 판정하는 중(몇 분)…' : 'Picker 서버에 보내는 중…') : R.runId ? 'GitHub 작업 준비 중…' : 'GitHub 작업을 켜는 중…'}</p>`}
       ${R.note ? `<p class="hint">${esc(R.note)}</p>` : ''}
       <div class="api-row">${R.url ? `<a href="${esc(R.url)}" target="_blank" rel="noopener" class="hint">GitHub 작업 기록 ↗</a>` : ''}${fail || R.state === 'done' ? `<button type="button" class="api-btn sub" data-api-clear="${esc(R.tk)}">닫기</button>` : R.runId ? `<button type="button" class="api-btn sub" data-api-cancel="${esc(R.tk)}">멈추기</button>` : ''}</div></div>`;
   }
   function paint(tk) { const box = $('#api-run'); if (box && box.dataset.tk === tk && runs()[tk]) box.innerHTML = progressHtml(runs()[tk]); }
   const POLL = {};
+  async function goSrv(tk, mode, reason) {
+    const R = { tk, mode, via: 'srv', started: Date.now(), state: 'start' };
+    setRun(tk, R); window.PICKER && window.PICKER.rerender();
+    try {
+      const j = await srv('/sayo', { method: 'POST', body: JSON.stringify({ ticker: tk, mode, reason: (reason || '').slice(0, 120) }) });
+      R.req = j.req; R.state = j.state || 'queued'; R.pos = j.position;
+    } catch (e) { R.state = 'failure'; R.note = '서버가 요청을 받지 않았어요: ' + srvWhy(e); setRun(tk, R); paint(tk); return; }
+    setRun(tk, R); paint(tk); poll(tk);
+  }
   async function go(tk, mode, reason) {
+    if (await useSrv()) return goSrv(tk, mode, reason);   // 서버 받는 곳 — 문구가 있고 /health key_set true일 때만
+    if (!keys().gt) { const R = { tk, mode, started: Date.now(), state: 'failure', note: 'Picker 서버가 아직 준비 전이고 GitHub 연결도 없어요 — 설정에서 Claude API 키를 확인해 주세요.' }; setRun(tk, R); window.PICKER && window.PICKER.rerender(); return; }
     const req = Math.random().toString(36).slice(2, 10);
     const R = { tk, mode, req, started: Date.now(), state: 'start' };
     setRun(tk, R); window.PICKER && window.PICKER.rerender();
@@ -339,6 +392,22 @@
       for (let i = 0; i < 400; i++) {
         const R = runs()[tk]; if (!R || R.state === 'done' || R.state === 'failure') break;
         try {
+          if (R.via === 'srv') {
+            const S = await srv(`/status?req=${encodeURIComponent(R.req)}`);
+            if (S.state === 'done') {
+              const res = S.result || {};
+              const [sy, fl, pd] = await Promise.all([readSayo(`data/sayo/${tk}.json`), readSayo('data/sayo/flags.json').catch(() => null), readSayo(`data/sayo/pending/${tk}.json`).catch(() => null)]);
+              R.state = 'done'; R.note = `${res.date || ''} ${res.verdict || ''} — ${res.headline || ''}${res.pending ? ' (화면 반영은 다음 정시 06:35)' : res.urgent ? ' (긴급 — 바로 반영)' : ''}${keys().gt ? '' : ' · 사이트 배포 뒤 몇 분 안에 화면에도 떠요'}`;
+              const P = pd && pd.rec && res.pending ? pd : null;
+              setRun(tk, null);
+              window.PICKER && window.PICKER.setSayo(tk, sy, fl, R, P);
+              return;
+            }
+            if (S.state === 'error') { R.state = 'failure'; R.note = (S.result && S.result.note) || ('판정이 끝나지 못했어요: ' + (SRV_WHY[S.error] || S.error || '')) + ' — 지난 판정은 그대로예요.'; }
+            else { R.state = S.state === 'running' ? 'running' : 'queued'; R.pos = S.position; }
+            setRun(tk, R); paint(tk);
+            await new Promise((ok) => setTimeout(ok, 6000)); continue;
+          }
           if (!R.runId) {
             const L = await gh(`/actions/workflows/${WF}/runs?event=workflow_dispatch&per_page=15`);
             const r = (L.workflow_runs || []).find((x) => (x.display_title || x.name || '').includes(R.req));
