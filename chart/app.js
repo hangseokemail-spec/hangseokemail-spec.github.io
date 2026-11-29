@@ -428,7 +428,7 @@
         <p class="hint">${esc(PR.made || '')} 다시 판정(${tName(PR.team, PR.escalated_from)}) · 그때 가격 ${usd(PR.price)}. 재판정은 기록·채점부터 하고, 아래 지금 판정은 <b>다음 정시(화~토 06:35)</b>에 이것으로 바뀌어요${PR.urgent && PR.urgent.result === '거절' ? ` · 긴급 심사 거절: ${esc(PR.urgent.why || '')}` : ''}.</p></div>` : '';
     pane.innerHTML = `${just}${pend}${live}<div class="card sy-top ${SV(H.verdict)}">
         <div class="sy-head"><span class="sy-v ${SV(H.verdict)}">${esc(H.verdict)}</span>${confMeter(H.confidence)}
-          <span class="sy-meta">${esc(H.date)} 판정(${teamTxt})${H.urgent && H.urgent.result === '즉시 가동' ? ' · 긴급 재판정' : ''} · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
+          <span class="sy-meta">${esc(H.date)} 판정(${teamTxt})${H.urgent && H.urgent.result === '즉시 가동' ? ' · 긴급 재판정' : ''}${H.provisional ? ' · 임시 갱신(네 명 확정은 주말)' : ''} · 그때 가격 ${usd(H.price)}${since != null ? ` → 지금 ${usd(now)} <b class="${since >= 0 ? 'up' : 'dn'}">${sgn(since)}</b>` : ''}</span></div>
         <p class="sy-headline">${esc(H.headline || '')}</p>
         <p class="sy-sum">${esc(H.summary || '')}</p>
         ${H.changes ? `<p class="sy-chg"><b>지난 판정 대비</b> · ${esc(H.changes)}</p>` : ''}

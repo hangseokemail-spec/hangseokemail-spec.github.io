@@ -17,11 +17,12 @@
  "batch_scheduled": true,
  "auto_sayo": true,
  "auto_weekly": true,
- "monthly_budget_usd": 60,
+ "monthly_budget_usd": 100,
  "daily_limit": {
   "four": 2,
-  "one": 4
+  "one": 4,
+  "seed": 6
  },
  "updated": "2026-11-27 19:13 KST (설정 창)",
- "daily_limit_note": "four = 시총 50위 밖 네 명 판정의 토·일 하루 상한(50위 안은 한도 없이 그날 바로) · one = 아침 한 명+검토 하루 상한 — 선생님 결정 2026-11-29"
+ "daily_limit_note": "one = 아침 한 명+검토 하루 상한 · four = 주말 네 명 확정(평일 임시 갱신한 50위 밖) 토·일 하루 상한 · seed = 상위 100 처음 판정 토·일 하루 상한(빈 종목 한꺼번에는 auto seed) — 선생님 결정 2026-11-29 '항상 최신', 월 한도 100달러"
 }

@@ -65,3 +65,4 @@
 {"kind": "run", "date": "2026-11-29", "at": "12:44:26", "app": "picker", "task": "화면구성변경", "start": "12:41", "end": "13:05", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}
 {"kind": "run", "date": "2026-11-29", "at": "12:59:12", "app": "hq", "task": "O-hq-질문폐간", "start": "13:00", "end": "12:59", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행, 일꾼 없음"}
 {"kind": "run", "date": "2026-11-29", "at": "12:59:25", "app": "hq", "task": "O-hq-질문폐간", "start": "12:55", "end": "13:00", "edition": "자동", "late_min": null, "missing": null, "note": "정정: 바로 위 줄 시각 잘못(13:00~12:59) — 12:55~13:00, A 실행기 바로 실행, 일꾼 없음"}
+{"kind": "run", "date": "2026-11-29", "at": "13:00:10", "app": "picker", "task": "항상최신로직", "start": "12:50", "end": "13:15", "edition": "자동", "late_min": null, "missing": null, "note": "Seoks 검증실 대화, 하위 일꾼·외부 API 없음"}

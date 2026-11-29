@@ -516,13 +516,16 @@ def plan_events(H, T, soft=None):
     return out
 
 
-def decide_team(hist, pk_full, full=False, panel4=False):
+def decide_team(hist, pk_full, full=False, panel4=False, light=False, council=False):
     """선생님 결정 2026-11-28: 처음 판정은 네 명, 갱신은 한 명 + 검토. 넷은 등급을 올리거나 내릴 조건
     (실적·인수 같은 큰 사건·새 분기 보고서, 가격 계획 이탈, 사는 쪽↔파는 쪽 판정 단계 변화)일 때만. 선생님이 '꼼꼼히'·'처음부터'를 고르면 넷."""
     if not hist or full:
         return "넷", ["처음 판정" if not hist else "선생님 요청 — 처음부터 다시(--full)"]
     if panel4:
         return "넷", ["선생님 요청 — 꼼꼼히(네 명)"]
+    if council:
+        return "넷", ["주말 협의 확정 — 평일에 한 명 + 검토로 임시 갱신한 것을 네 명이 다시 봄(11/29 선생님 결정 '항상 최신')"] + \
+            [f"평일 사건: {x}" for x in (council_due().get(pk_full.get("ticker")) or {}).get("reasons", [])][:4]
     prev, base = hist[0], base_record(hist)
     tk = pk_full.get("ticker")
     T = jload(os.path.join(ROOT, "data", "t", f"{tk}.json"), {}) or {}
@@ -530,6 +533,10 @@ def decide_team(hist, pk_full, full=False, panel4=False):
     r = big_events(prev, pk_full) + plan_events(prev, T, soft)
     if not base:
         r.append("기초(네 명) 판정이 없음 — 갱신 묶음의 출발점이 없어 네 명")
+    if r and light and base:
+        # 11/29 '항상 최신': 시총 50위 밖은 오늘 한 명 + 검토로 바로 갱신해 두고, 네 명 협의는 주말(토·일 13:17)에 확정
+        return UPDATE_TEAM_FLOOR, ["임시 갱신 — 네 명 조건이지만 시총 50위 밖이라 오늘은 한 명 + 검토로 바로 반영, 네 명 협의는 주말에 확정"] + \
+            [f"네 명 조건: {x}" for x in r] + ["@협의대기"]
     if r:
         return "넷", r
     note = list(soft)
@@ -540,7 +547,7 @@ def decide_team(hist, pk_full, full=False, panel4=False):
     return t, ["바뀐 것만 갱신(지난 네 명 판정 근거에서 출발) — 한 명 + 검토(11/28 선생님 결정)"] + note
 
 
-def prep(tk, work="/tmp/sayo", full=False, panel4=False, deliver=None, reason=None):
+def prep(tk, work="/tmp/sayo", full=False, panel4=False, deliver=None, reason=None, light=False, council=False):
     """deliver(반영 방식, 선생님 결정 11/28 — REMODEL 7절):
        즉시 = 처음 판정·정시 자동 갱신(예약·API auto)·통과한 긴급 / 정시 = 화면·채팅 재판정 기본(기록·채점 후 다음 정시 관문 06:35에 반영)."""
     tk = tk.upper().replace(".", "-")
@@ -553,7 +560,10 @@ def prep(tk, work="/tmp/sayo", full=False, panel4=False, deliver=None, reason=No
     pk = full_packet(tk)
     hp = os.path.join(ROOT, "data", "sayo", f"{tk}.json")
     hist = (jload(hp, {}) or {}).get("history") or []
-    team, why = decide_team(hist, pk, full, panel4)
+    team, why = decide_team(hist, pk, full, panel4, light, council)
+    if "@협의대기" in why:
+        why = [x for x in why if x != "@협의대기"]
+        pk["협의 대기"] = [x.replace("네 명 조건: ", "") for x in why if x.startswith("네 명 조건: ")]
     if not hist: deliver = "즉시"                       # 처음 판정은 지킬 원판정이 없다
     deliver = deliver or "즉시"
     prev = hist[0] if hist else None
@@ -832,6 +842,8 @@ def write(tk, work="/tmp/sayo", force=False):
     jdump({"ticker": tk, "made": pk["made"], "mode": rec["mode"], "team": team, "team_reasons": rec["team_reasons"], "deliver": how, "packet": pk, "opinions": panel,
            "final": F, "snap": snap, "checks": rec["checks"], **extra, **({"urgent": rec["urgent"]} if rec.get("urgent") else {})}, os.path.join(dbd, f"{stamp}.json"))
     if U: urgent_done(tk, work)
+    if team == "넷": council_mark(tk, done=True)                          # 네 명이 봤으면 주말 협의 대기에서 뺀다
+    elif pk.get("협의 대기"): council_mark(tk, pk["협의 대기"]); rec["provisional"] = "주말 네 명 협의 대기"   # 임시 갱신
     if how == "정시" and (old.get("history") or []):
         # 재판정 기본: 기록·채점은 지금, 화면 판정은 다음 정시 관문(06:35 매일 갱신의 promote)에 반영
         rec["deliver_at"] = "다음 정시 관문(화~토 06:35 매일 갱신)"
@@ -901,8 +913,27 @@ def when_of(tk, level):
     except Exception:
         rk = None
     if level == "넷" and not (rk and rk <= NOW_TOP):
-        return "주말 갱신(토·일 13:17, 시총 50위 밖 네 명은 하루 2종목씩 차례로)"
+        return "다음 아침 자동 갱신에서 한 명 + 검토로 바로 갱신, 네 명 확정은 주말(토·일 13:17)"
     return "다음 아침 자동 갱신(화~토 06:35 직후)" + (" — 시총 50위 안이라 한도 없이" if level == "넷" else "")
+
+
+COUNCIL = os.path.join(ROOT, "db", "sayo", "council_due.json")
+
+
+def council_due():
+    """평일에 한 명 + 검토로 임시 갱신하고 주말 네 명 협의를 기다리는 종목(11/29 '항상 최신' — 시총 50위 밖)."""
+    return (jload(COUNCIL, {}) or {}).get("list", {})
+
+
+def council_mark(tk, reasons=None, done=False):
+    L = jload(COUNCIL, {"rule": "시총 50위 밖 네 명 조건은 평일 한 명 + 검토로 임시 갱신 → 토·일 13:17 네 명이 확정(하루 2종목)", "list": {}}) or {}
+    L.setdefault("list", {})
+    if done:
+        if tk not in L["list"]: return
+        L["list"].pop(tk, None)
+    else:
+        L["list"][tk] = {"since": (L["list"].get(tk) or {}).get("since") or today_kst().isoformat(), "reasons": reasons or []}
+    jdump(L, COUNCIL)
 
 
 def write_pending_index():
@@ -1284,7 +1315,7 @@ if __name__ == "__main__":
     if cmd == "prep":
         opt = lambda k: next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{k}=")), None)
         prep(args[1], args[2] if len(args) > 2 else "/tmp/sayo", full="--full" in sys.argv, panel4="--panel4" in sys.argv,
-             deliver=opt("deliver"), reason=opt("reason"))
+             deliver=opt("deliver"), reason=opt("reason"), light="--light" in sys.argv, council="--council" in sys.argv)
     elif cmd == "write":
         write(args[1], args[2] if len(args) > 2 else "/tmp/sayo", force="--force" in sys.argv)
     elif cmd == "escalate":
