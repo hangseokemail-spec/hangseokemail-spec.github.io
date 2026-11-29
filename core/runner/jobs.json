@@ -2855,7 +2855,8 @@
    "where_why": "서울 IP · 삼성 사이트 운영 시간(07:30~21:00) 안",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "11/30 선생님 \"street mp 자료가 너무 허접한데? 3곳밖예 없어?\" — 네이버 리서치 전 증권사 모델 포트·추천 목록 제목 찾기 + 삼성·미래에셋 목록 주소 찾기. 11/30 09:05 한 번(아침 정시 창 뒤·게임 시간 전)"
+   "note": "11/30 선생님 \"street mp 자료가 너무 허접한데? 3곳밖예 없어?\" — 네이버 리서치 전 증권사 모델 포트·추천 목록 제목 찾기 + 삼성·미래에셋 목록 주소 찾기. 11/30 09:05 한 번(아침 정시 창 뒤·게임 시간 전)",
+   "late_ok_min": 180
   },
   {
    "name": "tg-mp-search",
@@ -2903,6 +2904,40 @@
    "mem_mb": 120,
    "mem_src": "추정(Telethon 60MB + 검색 결과)",
    "note": "11/30 선생님 05:57 \"텔레그램은 내가 유료라 검색이 가능해. 보통 파일 이름의 스타일이 동일하니까 뭔가를 찾으면 그걸로 검색도 해봐\" — Street MP 시리즈 찾기(들어 있는 방 전체 + 유료 공개 글 검색, 파일 이름 틀로 다시 검색). 결과는 비공개 원장만. nd-telegram(03:40)과 세션 겹치지 않게 09:15 한 번. 다시 하려면 깨우기 파일"
+  },
+  {
+   "name": "report-keep",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "cron": [
+    "0 9 * * 1-5"
+   ],
+   "late_ok_min": 180,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/report-keep.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/keep.py\" --ledger . --days $( [ \"$(TZ=Asia/Seoul date +%F)\" = 2026-11-30 ] && echo 7 || echo 2 ) --max $( [ \"$(TZ=Asia/Seoul date +%F)\" = 2026-11-30 ] && echo 220 || echo 120 )"
+   ],
+   "timeout_min": 45,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/keep"
+    ],
+    "message": "리포트 보관 {kst_date} {kst_hm} — 새로 {out:kept|0}건(서버)"
+   },
+   "where": "server",
+   "where_why": "네이버 리서치를 크롬으로 엶 · 원문은 서버 디스크",
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬)",
+   "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전)",
+   "need_1201": "좋음"
   }
  ],
  "server": {
