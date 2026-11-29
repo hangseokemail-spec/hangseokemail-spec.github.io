@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "AXP",
+   "n": "American Express",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "여전히 기다려요. 값은 무난한데 추세가 내림이라 298.6·289.1달러에서 조금씩만 사요",
+   "price": 316.4,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "DELL",
    "n": "Dell Technologies",
    "date": "2026-11-29",
@@ -430,17 +441,6 @@
    "valid_until": "2026-12-24"
   },
   {
-   "t": "AXP",
-   "n": "American Express",
-   "date": "2026-11-27",
-   "verdict": "기다려요",
-   "confidence": 62,
-   "headline": "값은 무난한데 추세가 내림이에요. 298.6·289.1달러에서 조금씩만 사요",
-   "price": 312.39,
-   "team": "넷",
-   "valid_until": "2026-12-24"
-  },
-  {
    "t": "BABA",
    "n": "Alibaba Group Holding Limited",
    "date": "2026-11-27",
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:59 KST"
+ "updated": "2026-11-29 14:01 KST"
 }
