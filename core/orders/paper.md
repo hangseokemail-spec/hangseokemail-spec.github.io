@@ -54,7 +54,7 @@
 - 완료 기준: list_triggers에 bound_device가 desktop-knu9eat, 11/30 저녁 수집 pc_collect_status.json에 x_passes·hk_passes가 17:00 뒤로 찍힘.
 - 실행: Paper 편집국(**컴퓨터에 연결된 대화**만 — 18:40 저녁 점검 같은 예약 실행은 예약을 만들거나 끌 수 없으니 이 주문은 읽기만 하고 넘긴다). 그 대화가 없으면 선생님이 데스크톱 앱 예약 설정에서 '이 컴퓨터 필요'를 켜는 한 번
 
-## O-paper-8 모의 실행 빈틈 남은 둘 (11/28 모의 → 11/29 리허설 확인)  [상태: 새로]
+## O-paper-8 모의 실행 빈틈 남은 둘 (11/28 모의 → 11/29 리허설 확인)  [상태: 진행(2026-11-29 17:50 — A 실행기)]
 - 왜: handover.json paper_daily.a_issue 넷 중 ① paper-reader 형식은 `.claude/agents/paper-reader.md`에 들어감(확인). ② 매크로 지침 카드 예시 detail 키(`background`)가 실제 원고(article·checks)와 다름 ③ 영역 담당 지시문의 `work/DATE/decisions_pick.json`·style_brief.md가 상대 경로라 모의에서 못 찾음 — 둘은 아직 EDITOR.md 그대로.
 - 할 일: EDITOR.md 4절 예시를 실제 원고 키로 맞추고, 영역 담당 지시문(EDITOR.md 142행 근처·`tools/role_card.py`)에 `/home/claude/news-data/work/<날짜>/…` 절대 경로를 넣는다. 드라이브 일간지 지침서 새 판(바뀐 곳만). 화~토 04:20~08:45에는 하지 않는다.
 - 완료 기준: `python tools/role_card.py` 결과에 절대 경로, 11/30 낮 모의 발행에서 일꾼이 파일을 한 번에 찾음.
