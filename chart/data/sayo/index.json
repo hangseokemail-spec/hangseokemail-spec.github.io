@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "DIS",
+   "n": "Walt Disney Company (The)",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 흐름이지만 고점 바로 밑이에요. 120.8·118.9달러로 내려오면 나눠 사요",
+   "price": 127.24,
+   "team": "하나+검토",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "ASML",
    "n": "ASML Holding N.V.",
    "date": "2026-11-29",
@@ -195,17 +206,6 @@
    "confidence": 62,
    "headline": "값은 싸지만 위가 막혔어요. 77.67·75.18달러에서 조금만 나눠 사요",
    "price": 82.28,
-   "team": "하나",
-   "valid_until": "2026-12-28"
-  },
-  {
-   "t": "DIS",
-   "n": "Walt Disney Company (The)",
-   "date": "2026-11-28",
-   "verdict": "기다려요",
-   "confidence": 60,
-   "headline": "좋은 흐름이지만 피벗 위 과열 자리예요. 120.8·118.9달러로 내려오면 나눠 사요",
-   "price": 127.24,
    "team": "하나",
    "valid_until": "2026-12-28"
   },
@@ -771,5 +771,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 13:48 KST"
+ "updated": "2026-11-29 13:50 KST"
 }
