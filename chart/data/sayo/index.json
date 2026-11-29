@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "DE",
+   "n": "Deere & Company",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "추세는 좋지만 지금 값은 애매해요. 627달러에서 조금, 571~580달러에서 본격적으로 사요",
+   "price": 654.24,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "UNP",
    "n": "Union Pacific Corporation",
    "date": "2026-11-29",
@@ -958,5 +969,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:00 KST"
+ "updated": "2026-11-29 15:03 KST"
 }
