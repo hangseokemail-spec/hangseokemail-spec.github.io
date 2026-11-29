@@ -1,0 +1,63 @@
+{
+ "at": "2026-11-29T14:24:48+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "ARM",
+ "usd": 1.3904,
+ "tokens_in": 118491,
+ "tokens_out": 29072,
+ "tokens": {
+  "in": 24145,
+  "out": 29072,
+  "cache_write": 17562,
+  "cache_read": 76784
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5"
+ ],
+ "note": "넷 · auto",
+ "calls": [
+  {
+   "label": "ARM 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 5613,
+   "cache_write": 17562,
+   "cache_read": 10415,
+   "usd": 0.2026
+  },
+  {
+   "label": "ARM 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 3764,
+   "cache_write": 0,
+   "cache_read": 27977,
+   "usd": 0.0813
+  },
+  {
+   "label": "ARM 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4422,
+   "cache_write": 0,
+   "cache_read": 27977,
+   "usd": 0.0945
+  },
+  {
+   "label": "ARM 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 23797,
+   "out": 15273,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 1.012
+  }
+ ]
+}

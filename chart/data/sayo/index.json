@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "ARM",
+   "n": "Arm Holdings plc",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 62,
+   "headline": "좋은 회사지만 지금 값·지금 자리는 아니에요. 130달러대에서 조금만 나눠 사요",
+   "price": 171.55,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "TD",
    "n": "Toronto Dominion Bank (The)",
    "date": "2026-11-29",
@@ -815,5 +826,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:21 KST"
+ "updated": "2026-11-29 14:24 KST"
 }
