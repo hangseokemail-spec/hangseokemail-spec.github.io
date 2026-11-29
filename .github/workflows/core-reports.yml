@@ -1,0 +1,40 @@
+name: core-reports
+# 그날 많이 본 증권사 리포트 목록(텔레그램 @getfeed '데일리 리포트'와 같은 목록을 네이버 리서치 원천에서 직접) — Claude 토큰 0.
+# 결과: core/reports/daily/<날짜>.json, core/reports/latest.json (제목·증권사·조회수·주소만, PDF는 쌓지 않음)
+on:
+  schedule:
+    - cron: "7 1 * * 1-5"    # 월~금 10:07 KST
+    - cron: "7 9 * * 1-5"    # 월~금 18:07 KST (그날 늦게 나온 리포트까지)
+  push:
+    branches: [main]
+    paths: ["core/reports/top.py", ".github/workflows/core-reports.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: core-reports
+  cancel-in-progress: false
+jobs:
+  top:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 준비
+        run: |
+          pip install -q playwright==1.48.0
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: 목록 만들기
+        run: python3 core/reports/top.py
+      - name: 올리기
+        run: |
+          git add core/reports
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit -qm "많이 본 리포트 $(TZ=Asia/Seoul date +'%m/%d %H:%M')"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
