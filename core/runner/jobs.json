@@ -250,7 +250,7 @@
    ],
    "cmd": [
     "cd chart/tools",
-    "python3 ../../core/runner/picker/sayo_redo.py --cap 26.9 --fixed \"2026-11-29 13:04\" --redo V,AMAT,ABBV,MRK,JPM,INTC,MA,KO,TMO,HSBC,AAPL,ASML,DIS,CRWD,MUFG,DELL,AXP,BABA --seed APH,KLAC,C,TD,ARM,TTE,ADI,BHP,ABT,QCOM,WELL,BLK,TMUS,NEE,NVO,SHOP,UNP,DE,SAN,WMB,SONY,SCHW,DHR,COP,PFE,BUD,TJX,CRM,T"
+    "python3 ../../core/runner/picker/sayo_redo.py --cap 75 --fixed \"2026-11-29 13:04\" --redo V,AMAT,ABBV,MRK,JPM,INTC,MA,KO,TMO,HSBC,AAPL,ASML,DIS,CRWD,MUFG,DELL,AXP,BABA --seed APH,KLAC,C,TD,ARM,TTE,ADI,BHP,ABT,QCOM,WELL,BLK,TMUS,NEE,NVO,SHOP,UNP,DE,SAN,WMB,SONY,SCHW,DHR,COP,PFE,BUD,TJX,CRM,T"
    ],
    "finally": [
     "cd \"$GITHUB_WORKSPACE/chart/tools\"",
