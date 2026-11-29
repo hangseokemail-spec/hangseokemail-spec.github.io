@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-29T13:45:10+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo",
+ "target": "AAPL",
+ "usd": 0.5792,
+ "tokens_in": 96083,
+ "tokens_out": 23072,
+ "tokens": {
+  "in": 75253,
+  "out": 23072,
+  "cache_write": 0,
+  "cache_read": 20830
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "하나+검토 · auto",
+ "calls": [
+  {
+   "label": "AAPL 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 34012,
+   "out": 11827,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1873
+  },
+  {
+   "label": "AAPL 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 41241,
+   "out": 11245,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3919
+  }
+ ]
+}
