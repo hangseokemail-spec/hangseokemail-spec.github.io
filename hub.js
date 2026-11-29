@@ -608,6 +608,63 @@
     </svg>`;
   };
 
+  // 팔도유람 마블 표지: 앱 아이콘의 주황 바탕, 게임 판 그대로 40칸(모서리 출발·독도 탐사·지킴이 기금·KTX,
+  // 변마다 도 넷씩 앱의 도 색 — 강원→충북→충남→전북→전남→경남·부산→경북→제주→서울·경기)을 돌고, 가운데 '더블' 주사위 둘,
+  // 명소 칸 몇 곳에 깃발, 말 넷(최대 4명). 글자는 앱 테마 남색.
+  const paldoSVG = (c) => {
+    const X0 = 50, Y0 = 158, L = 200, K = 30, n = 9, w = (L - 2 * K) / n, ink = '#1b2a4a';
+    const RC = { gw: '#3fae5a', cb: '#9acd32', cn: '#4fb6e8', jb: '#f2c230', jn: '#f08a24', gn: '#f06aa8', gb: '#9b6be0', jj: '#14a3a3', sg: '#e84a4a' };
+    const sides = [['gw', 'gw', 'gw', 'gw', 'tm', 'cb', 'cb', 'cb', 'cb'], ['cn', 'cn', 'cn', 'cn', 'tm', 'jb', 'jb', 'jb', 'jb'],
+      ['jn', 'jn', 'jn', 'jn', 'tm', 'gn', 'gn', 'gn', 'gn'], ['gb', 'gb', 'gb', 'gb', 'jj', 'sg', 'sg', 'sg', 'sg']];
+    // 출발은 오른쪽 아래, 시계 반대 방향 없이 아래 변을 오른쪽→왼쪽, 왼쪽 변 아래→위, 위 변 왼쪽→오른쪽, 오른쪽 변 위→아래.
+    const cell = (si, i) => {
+      const t = K + (n - 1 - i) * w;
+      if (si === 0) return [X0 + t, Y0 + L - K, w, K, 'b'];
+      if (si === 1) return [X0, Y0 + t, K, w, 'l'];
+      if (si === 2) return [X0 + K + i * w, Y0, w, K, 't'];
+      return [X0 + L - K, Y0 + K + i * w, K, w, 'r'];
+    };
+    let tiles = '', flags = [];
+    sides.forEach((row, si) => row.forEach((k, i) => {
+      const [x, y, cw, ch, d] = cell(si, i);
+      if (k === 'tm') { tiles += `<rect x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(ch - 2).toFixed(1)}" rx="2.5" fill="#fff6e8"/><text x="${(x + cw / 2).toFixed(1)}" y="${(y + ch / 2 + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#c9701a" font-weight="900">?</text>`; return; }
+      const band = 7;
+      const bx = d === 'r' ? x : d === 'l' ? x + cw - band : x, by = d === 'b' ? y : d === 't' ? y + ch - band : y;
+      const bw = d === 'l' || d === 'r' ? band : cw, bh = d === 't' || d === 'b' ? band : ch;
+      tiles += `<rect x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(ch - 2).toFixed(1)}" rx="2.5" fill="#fff"/>` +
+        `<rect x="${(bx + 1).toFixed(1)}" y="${(by + 1).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(bh - 2).toFixed(1)}" rx="2" fill="${k === 'jj' ? RC.jj : RC[k]}"/>`;
+      if ((si === 0 && i === 2) || (si === 1 && i === 6) || (si === 2 && i === 3) || (si === 3 && i === 7)) flags.push([x + cw / 2, y + ch / 2, ['#e84a4a', '#3f7ee8', '#2fb36b', '#f2c230'][si]]);
+    }));
+    const corners = [[X0 + L - K, Y0 + L - K, '출발', '#ffe28a'], [X0, Y0 + L - K, '독도', '#bfe7ff'], [X0, Y0, '기금', '#ffd0e4'], [X0 + L - K, Y0, 'KTX', '#d9ccff']]
+      .map(([x, y, t, f]) => `<rect x="${x + 1}" y="${y + 1}" width="${K - 2}" height="${K - 2}" rx="5" fill="${f}"/><text x="${x + K / 2}" y="${y + K / 2 + 3.5}" text-anchor="middle" font-size="9" font-weight="900" fill="${ink}">${t}</text>`).join('');
+    const flag = ([x, y, col]) => `<g><path d="M${(x - 3).toFixed(1)} ${(y + 6).toFixed(1)}V${(y - 9).toFixed(1)}" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/><path d="M${(x - 3).toFixed(1)} ${(y - 9).toFixed(1)}l9 2.6l-9 2.8Z" fill="${col}" stroke="#fff" stroke-width=".8"/></g>`;
+    const pawn = (x, y, col) => `<g><ellipse cx="${x}" cy="${y + 7}" rx="6" ry="2.2" fill="${ink}" opacity=".18"/><path d="M${x - 5} ${y + 7}Q${x} ${y - 4} ${x + 5} ${y + 7}Z" fill="${col}" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y - 4}" r="4.2" fill="${col}" stroke="#fff" stroke-width="1.2"/></g>`;
+    const pips = { 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]] };
+    const die = (cx, cy, r, v, rot) => `<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${cx - r}" y="${cy - r + 3}" width="${2 * r}" height="${2 * r}" rx="${r * .32}" fill="${ink}" opacity=".15"/><rect x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" rx="${r * .32}" fill="#fff" stroke="#f3d3b0" stroke-width="1.5"/>` +
+      pips[v].map(([a, b]) => `<circle cx="${cx + a * r * .5}" cy="${cy + b * r * .5}" r="${r * .15}" fill="${v === 3 ? '#e84a4a' : ink}"/>`).join('') + '</g>';
+    const spark = (x, y, k, col) => `<path d="M${x} ${y - k}Q${x} ${y} ${x + k} ${y}Q${x} ${y} ${x} ${y + k}Q${x} ${y} ${x - k} ${y}Q${x} ${y} ${x} ${y - k}Z" fill="${col}"/>`;
+    const mx = X0 + L / 2, my = Y0 + L / 2;
+    return `<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title || '팔도유람')} 표지">
+      <defs><linearGradient id="pdbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb24a"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs>
+      <rect width="300" height="400" fill="url(#pdbg)"/>
+      <circle cx="262" cy="46" r="40" fill="#fff" opacity=".16"/><circle cx="24" cy="132" r="26" fill="#fff" opacity=".12"/>
+      ${spark(240, 104, 8, '#fff3c4')}${spark(270, 128, 5, '#fff')}
+      <text x="26" y="42" fill="#7a2f00" font-size="11.5" font-weight="800" letter-spacing="1.2">${esc(c.kicker || '')}</text>
+      <text x="24" y="98" fill="${ink}" font-size="50" font-weight="900" letter-spacing="-2">${esc(c.title || '팔도유람')}</text>
+      ${c.sub ? `<text x="27" y="132" fill="#fff" font-size="24" font-weight="900" letter-spacing="-.5">${esc(c.sub)}</text>` : ''}
+      <rect x="${X0 - 7}" y="${Y0 - 7 + 5}" width="${L + 14}" height="${L + 14}" rx="16" fill="#9a4200" opacity=".22"/>
+      <rect x="${X0 - 7}" y="${Y0 - 7}" width="${L + 14}" height="${L + 14}" rx="16" fill="${ink}"/>
+      <rect x="${X0 + K}" y="${Y0 + K}" width="${L - 2 * K}" height="${L - 2 * K}" rx="6" fill="#fff4e3"/>
+      ${tiles}${corners}${flags.map(flag).join('')}
+      <text x="${mx}" y="${my - 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#e8741a" letter-spacing="1">더블!</text>
+      ${die(mx - 20, my + 4, 17, 3, -12)}${die(mx + 20, my + 8, 17, 3, 10)}
+      ${spark(mx - 46, my - 22, 6, '#f2c230')}${spark(mx + 46, my - 18, 5, '#f06aa8')}${spark(mx + 40, my + 38, 4, '#4fb6e8')}
+      ${pawn(X0 + L - K / 2 - 6, Y0 + L - K / 2 - 2, '#e84a4a')}${pawn(X0 + L - K / 2 + 6, Y0 + L - K / 2 + 2, '#3f7ee8')}
+      ${pawn(X0 + K / 2, Y0 + K + w * 2.5, '#2fb36b')}${pawn(X0 + K + w * 6.5, Y0 + K / 2, '#f2c230')}
+      <text x="150" y="391" fill="#7a2f00" font-size="11" font-weight="700" text-anchor="middle">${esc(c.foot || '')}</text>
+    </svg>`;
+  };
+
   // 블록팡 표지: 분홍·하늘 파스텔 바탕, 둥근 판 안에 동물 젤리 친구(곰·토끼·고양이·병아리·개구리·돼지·펭귄 느낌의 7색)가 줄지어 있고,
   // 가운데 줄 세 친구가 웃는 얼굴로 '팡!' 터지며, 옆의 로켓 특수 친구는 별눈으로 놀라 빛줄기를 쏜다. 색은 게임 화면의 색.
   const blockpangSVG = (c) => {
@@ -903,6 +960,9 @@
     } else if (st === 'chilgyo') {
       el.className = 'cv cv-wind';
       el.innerHTML = chilgyoSVG(c);
+    } else if (st === 'paldo') {
+      el.className = 'cv cv-wind';
+      el.innerHTML = paldoSVG(c);
     } else if (st === 'bioinfo') {
       el.className = 'cv cv-wind';
       el.innerHTML = bioinfoSVG(c);
