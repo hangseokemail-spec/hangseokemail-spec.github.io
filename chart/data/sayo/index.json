@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "BHP",
+   "n": "BHP Group Limited",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 64,
+   "headline": "괜찮은 배당주지만 지금 73.66달러는 살 자리가 아니에요. 62.8·59달러에서 나눠 사요",
+   "price": 73.66,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "ADI",
    "n": "Analog Devices",
    "date": "2026-11-29",
@@ -848,5 +859,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 14:31 KST"
+ "updated": "2026-11-29 14:35 KST"
 }
