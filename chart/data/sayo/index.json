@@ -1,6 +1,17 @@
 {
  "list": [
   {
+   "t": "BUD",
+   "n": "Anheuser-Busch Inbev SA",
+   "date": "2026-11-29",
+   "verdict": "기다려요",
+   "confidence": 60,
+   "headline": "괜찮은 방어주지만 지금 값은 어중간해요. 75달러대로 내려와 버티면 나눠 사요",
+   "price": 78.46,
+   "team": "넷",
+   "valid_until": "2026-12-28"
+  },
+  {
    "t": "PFE",
    "n": "Pfizer",
    "date": "2026-11-29",
@@ -1046,5 +1057,5 @@
    "valid_until": "2026-12-08"
   }
  ],
- "updated": "2026-11-29 15:24 KST"
+ "updated": "2026-11-29 15:28 KST"
 }
