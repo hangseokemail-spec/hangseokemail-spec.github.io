@@ -105,6 +105,13 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱(서버 Lightsail 터미널만 씀) — 서버 우편함(O-hq-서버우편함 11/29): 이 앱이 보낸 편지는 서버 /srv/seoks/mailbox/in/chilgyo/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/chilgyo/inbox/)에 쓴 편지는 서버 out/chilgyo/로 옮긴다. 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "stock": {
+   "name": "Seok's Stock(검증실)",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_01K6VWsSFCgRnT1Ypa4c2nUk",
+   "note": "2026-11-29 16:50 선생님 \"석스 스톡이 검증실인데 왜 편지 받을 창구가 없어? 만들어\" — Stock 일도 검증실(「Seoks 검증실」)이 맡는다. core/signal/stock/inbox/를 검증실·수신기가 읽음(picker와 같은 수신기)"
   }
  },
  "receiver": {

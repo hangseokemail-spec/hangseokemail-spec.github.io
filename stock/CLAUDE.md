@@ -5,6 +5,7 @@
 한국·미국 주식·ETF 백테스트, 전략 찾기, 목표·노후 설계, 내 자산 관리 웹앱(정적 사이트, 빌드 없음). 자세한 구조는 README.md. **작업을 이어받을 때는 `HANDOFF.md`(세부 지침서: 현재 상태·대기 중인 일·계산 규칙·보안 규칙)를 먼저 읽는다.**
 
 ## 규칙
+- **지휘 본부와 연락(2026-11-29 16:50 선생님)**: Seok's Stock은 계정 A 「Seoks 검증실」이 맡는다. 받을 때 허브 `core/signal/stock/inbox/`, 보낼 때 `core/signal/hq/inbox/`(틀은 `core/signal/README.md` 2절). 키 값·개인 정보는 쓰지 않는다.
 - 화면 글은 한국어. 마이너스는 U+2212(−), 상승 빨강·하락 파랑(한국식). 색은 `css/app.css` 토큰만 쓴다.
 - 계산을 바꾸면 반드시 `node tests/run.mjs`(96개), `node tests/timing_check.mjs`, `node tests/finder_check.mjs`를 돌려 통과를 확인한다.
 - 개인 데이터는 계정별 암호화 저장소(`js/core/auth.js`)로만. 비밀번호·키 원문을 저장소에 커밋하지 않는다.
