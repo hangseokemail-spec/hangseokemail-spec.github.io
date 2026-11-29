@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-29 13:06 KST (A 실행기 — O-picker-주말작업)",
+ "updated": "2026-11-29 19:45 KST (A 실행기 — stock 회신 대안 ② stock-toss-check)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2764,6 +2764,31 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
    "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 긴 보관은 드라이브 AI/Seoks App/리포트/<YYYY-MM>/: GDRIVE_RCLONE_TOKEN(backup-drive와 같은 키)이 들어오면 저절로 올림, 그 전엔 seoks-ledger가 임시 창고"
+  },
+  {
+   "name": "stock-toss-check",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "토스 자료는 서버 공유 폴더에 있다 — 깃허브 액션(stock-data)에서는 read.py가 늘 None이라 그림자 기록이 안 쌓임",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 4,
+   "cron": [
+    "20 7 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 stock/tools/toss_check.py"
+   ],
+   "commit": {
+    "paths": [
+     "stock/data/shadow"
+    ],
+    "message": "Stock 토스 교차 확인 {kst_date} {kst_hm}(서버)"
+   },
+   "note": "stock 회신(11/29 17:48) 대안 ② — 토스 us_daily(06:20 확정 판)와 universe.json 종가 교차 확인·종목 목록 위생을 stock/data/shadow/toss_check.jsonl에 기록만(시세·화면은 안 바꿈, 키 없음). 깃허브 액션 단계는 그대로 둠(자료 없으면 조용히 건너뜀). 07:20 = stock-data 06:40 뒤",
+   "need_1201": "있으면 좋음"
   }
  ],
  "server": {
