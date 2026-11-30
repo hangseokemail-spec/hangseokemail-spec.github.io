@@ -1,13 +1,13 @@
 {
- "checked_at": "2026-12-01 07:12 KST",
- "ok": true,
+ "checked_at": "2026-12-01 07:40 KST",
+ "ok": false,
  "items": [
   {
    "id": "paper",
    "app": "Seok's Paper",
    "owner": "다른 계정 · Paper 프로젝트",
    "retry": null,
-   "expected": "2026-11-28",
+   "expected": "2026-12-01",
    "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
@@ -47,7 +47,7 @@
    "app": "Seok's Picker 판정",
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
-   "expected": "2026-11-27",
+   "expected": "2026-11-30",
    "actual": "2026-11-30",
    "state": "ok",
    "msg": ""
@@ -77,20 +77,16 @@
    "app": "TOP100 일봉",
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
-   "expected": "2026-11-27",
-   "actual": "2026-11-30",
-   "state": "ok",
-   "msg": ""
+   "state": "unknown",
+   "msg": "읽기 실패: HTTPError"
   },
   {
    "id": "top100_live",
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-01 06:52",
-   "expected": "장 밖(검사 안 함)",
-   "state": "ok",
-   "msg": ""
+   "state": "unknown",
+   "msg": "읽기 실패: HTTPError"
   }
  ],
  "prices": [
@@ -106,10 +102,6 @@
      "close": 150.77
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 152.55
-    },
-    "TOP100": {
      "date": "2026-11-30",
      "close": 152.55
     }
@@ -129,10 +121,6 @@
     "Stock": {
      "date": "2026-11-30",
      "close": 354.0
-    },
-    "TOP100": {
-     "date": "2026-11-30",
-     "close": 354.0
     }
    }
   },
@@ -148,10 +136,6 @@
      "close": 488.07
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 487.2
-    },
-    "TOP100": {
      "date": "2026-11-30",
      "close": 487.2
     }
@@ -171,10 +155,6 @@
     "Stock": {
      "date": "2026-11-30",
      "close": 365.37
-    },
-    "TOP100": {
-     "date": "2026-11-30",
-     "close": 365.37
     }
    }
   },
@@ -190,10 +170,6 @@
      "close": 326.95
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 324.3
-    },
-    "TOP100": {
      "date": "2026-11-30",
      "close": 324.3
     }
@@ -213,14 +189,10 @@
     "Stock": {
      "date": "2026-11-30",
      "close": 1394.32
-    },
-    "TOP100": {
-     "date": "2026-11-30",
-     "close": 1394.3199
     }
    }
   }
  ],
  "retry": [],
- "summary": "늦음 0 · 주의 4"
+ "summary": "늦음 2 · 주의 4"
 }
