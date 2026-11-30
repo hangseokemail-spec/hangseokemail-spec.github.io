@@ -1,7 +1,7 @@
 {
  "_설명": "날짜별 포트 변화 표(core/bridge/port_table.py가 core/model 장부에서 만든다). 모델 포트만. w=그날 종가 비중%, src=view(엔진 평가)|kept(지난 기록)|exact(종목 0~1개라 정확)|rebuild(체결가 어림), 수익률 %.",
- "made": "2026-11-28T21:42:12+00:00",
- "asof": "2026-11-27",
+ "made": "2026-11-30T22:21:03+00:00",
+ "asof": "2026-11-30",
  "base": "2026-11-25",
  "models": {
   "m1": {
@@ -9,8 +9,77 @@
    "ko": "시장을 이겨라",
    "rows": [
     {
-     "date": "2026-11-27",
+     "date": "2026-11-30",
      "src": "view",
+     "nav": 99966.59,
+     "cash": 30015.85,
+     "cash_w": 30.03,
+     "expo": 10.0,
+     "day": -0.01,
+     "cum": -0.03,
+     "spy_day": 0.63,
+     "spy_cum": 2.26,
+     "editions": [
+      "2026-11-26"
+     ],
+     "fee": 5.02,
+     "div": null,
+     "changes": [
+      {
+       "t": "QQQ",
+       "kind": "new",
+       "d_sh": 11,
+       "sh": 11,
+       "w": 7.24,
+       "w_prev": 0.0,
+       "buy": 7213.69,
+       "sell": null,
+       "cash_like": false,
+       "name": "나스닥 100 ETF"
+      },
+      {
+       "t": "LLY",
+       "kind": "new",
+       "d_sh": 2,
+       "sh": 2,
+       "w": 2.79,
+       "w_prev": 0.0,
+       "buy": 2818.98,
+       "sell": null,
+       "cash_like": false,
+       "name": "일라이 릴리"
+      }
+     ],
+     "hold": [
+      {
+       "t": "SGOV",
+       "sh": 595,
+       "w": 59.94,
+       "px": 100.71,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      },
+      {
+       "t": "QQQ",
+       "sh": 11,
+       "w": 7.24,
+       "px": 658.15,
+       "cash_like": false,
+       "name": "나스닥 100 ETF"
+      },
+      {
+       "t": "LLY",
+       "sh": 2,
+       "w": 2.79,
+       "px": 1394.3199,
+       "cash_like": false,
+       "name": "일라이 릴리"
+      }
+     ]
+    },
+    {
+     "date": "2026-11-27",
+     "src": "kept",
      "nav": 99975.99,
      "cash": 40053.54,
      "cash_w": 40.06,
@@ -73,8 +142,97 @@
    "ko": "시장만큼, 낙폭은 훨씬 작게",
    "rows": [
     {
-     "date": "2026-11-27",
+     "date": "2026-11-30",
      "src": "view",
+     "nav": 99847.91,
+     "cash": 19056.1,
+     "cash_w": 19.09,
+     "expo": 20.9,
+     "day": -0.13,
+     "cum": -0.15,
+     "spy_day": 0.63,
+     "spy_cum": 2.26,
+     "editions": [
+      "2026-11-26"
+     ],
+     "fee": 10.5,
+     "div": null,
+     "changes": [
+      {
+       "t": "SPY",
+       "kind": "new",
+       "d_sh": 11,
+       "sh": 11,
+       "w": 8.07,
+       "w_prev": 0.0,
+       "buy": 8050.13,
+       "sell": null,
+       "cash_like": false,
+       "name": "S&P 500 ETF"
+      },
+      {
+       "t": "XLV",
+       "kind": "new",
+       "d_sh": 43,
+       "sh": 43,
+       "w": 7.89,
+       "w_prev": 0.0,
+       "buy": 7934.79,
+       "sell": null,
+       "cash_like": false,
+       "name": "헬스케어 업종 ETF"
+      },
+      {
+       "t": "XLP",
+       "kind": "new",
+       "d_sh": 54,
+       "sh": 54,
+       "w": 4.93,
+       "w_prev": 0.0,
+       "buy": 5002.02,
+       "sell": null,
+       "cash_like": false,
+       "name": "필수소비재 업종 ETF"
+      }
+     ],
+     "hold": [
+      {
+       "t": "SGOV",
+       "sh": 595,
+       "w": 60.01,
+       "px": 100.71,
+       "cash_like": true,
+       "name": "초단기 미국 국채 ETF(현금 대용)"
+      },
+      {
+       "t": "SPY",
+       "sh": 11,
+       "w": 8.07,
+       "px": 732.92,
+       "cash_like": false,
+       "name": "S&P 500 ETF"
+      },
+      {
+       "t": "XLV",
+       "sh": 43,
+       "w": 7.89,
+       "px": 183.3,
+       "cash_like": false,
+       "name": "헬스케어 업종 ETF"
+      },
+      {
+       "t": "XLP",
+       "sh": 54,
+       "w": 4.93,
+       "px": 91.21,
+       "cash_like": false,
+       "name": "필수소비재 업종 ETF"
+      }
+     ]
+    },
+    {
+     "date": "2026-11-27",
+     "src": "kept",
      "nav": 99975.99,
      "cash": 40053.54,
      "cash_w": 40.06,

@@ -1,10 +1,10 @@
 {
- "asof": "2026-11-27",
+ "asof": "2026-11-30",
  "models": {
   "m1": {
-   "nav": 99975.99,
-   "cash": 40053.54,
-   "cash_w": 40.06,
+   "nav": 99966.59,
+   "cash": 30015.85,
+   "cash_w": 30.03,
    "pos": [
     {
      "t": "SGOV",
@@ -16,57 +16,31 @@
      "pnl": 5.95,
      "pnl_pct": 0.01,
      "since": "2026-11-27"
+    },
+    {
+     "t": "QQQ",
+     "sh": 11,
+     "cost": 655.79,
+     "px": 658.15,
+     "value": 7239.65,
+     "w": 7.24,
+     "pnl": 25.96,
+     "pnl_pct": 0.36,
+     "since": "2026-11-30"
+    },
+    {
+     "t": "LLY",
+     "sh": 2,
+     "cost": 1409.49,
+     "px": 1394.3199,
+     "value": 2788.64,
+     "w": 2.79,
+     "pnl": -30.34,
+     "pnl_pct": -1.08,
+     "since": "2026-11-30"
     }
    ],
    "orders": [
-    {
-     "id": "m1-1126-02",
-     "model": "m1",
-     "t": "QQQ",
-     "side": "buy",
-     "type": "market",
-     "w": 0.07,
-     "not_before": "2026-11-30",
-     "reason": "지수 몫 시작분(C 안). 11/25 장중 저점 608.665 아래 종가면 손절이라 잃는 몫이 총자산의 0.3% 안팎",
-     "links": [
-      {
-       "label": "Paper 핫이슈 h1",
-       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h1"
-      },
-      {
-       "label": "현황판",
-       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 11
-    },
-    {
-     "id": "m1-1126-03",
-     "model": "m1",
-     "t": "LLY",
-     "side": "buy",
-     "type": "market",
-     "w": 0.04,
-     "not_before": "2026-11-30",
-     "reason": "50일선 위를 지키는 주도주 시작분. RS 등급 92, 영업이익률 51.25%",
-     "links": [
-      {
-       "label": "Picker LLY",
-       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
-      },
-      {
-       "label": "TOP100 LLY",
-       "url": "https://hangseokemail-spec.github.io/top100/#co-lly"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 2
-    },
     {
      "id": "m1-1126-04",
      "model": "m1",
@@ -88,54 +62,6 @@
      "edition": "2026-11-26",
      "status": "open",
      "shares": 3
-    },
-    {
-     "id": "m1-1126-05",
-     "model": "m1",
-     "t": "PANW",
-     "side": "buy",
-     "type": "limit",
-     "limit": 335,
-     "w": 0.05,
-     "not_before": "2026-11-30",
-     "valid_until": "2026-12-08",
-     "reason": "사요 1차(지지 334.75). 지금 값은 손익비 0.19라 시장가로 사지 않는다",
-     "links": [
-      {
-       "label": "Picker PANW",
-       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
-      },
-      {
-       "label": "Paper 핫이슈 h10",
-       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h10"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 14
-    },
-    {
-     "id": "m1-1126-06",
-     "model": "m1",
-     "t": "PANW",
-     "side": "buy",
-     "type": "limit",
-     "limit": 311,
-     "w": 0.04,
-     "not_before": "2026-12-10",
-     "valid_until": "2026-12-18",
-     "reason": "사요 2차(가장 단단한 지지 310.21). 12/8 주총과 FOMC 뒤에만 체결",
-     "links": [
-      {
-       "label": "Picker PANW",
-       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
-      }
-     ],
-     "eligible": "2026-12-10",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 12
     },
     {
      "id": "m1-1126-08",
@@ -318,29 +244,6 @@
       {
        "label": "Picker LLY",
        "url": "https://hangseokemail-spec.github.io/chart/#LLY"
-      }
-     ],
-     "type": "market",
-     "eligible": "2026-11-27",
-     "edition": "2026-11-26",
-     "status": "open"
-    },
-    {
-     "id": "m1-1126-18",
-     "model": "m1",
-     "t": "PANW",
-     "side": "sell",
-     "shares": "all",
-     "cond": {
-      "kind": "close_below",
-      "t": "PANW",
-      "level": 286
-     },
-     "reason": "손절: 종가 286 아래",
-     "links": [
-      {
-       "label": "Picker PANW",
-       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
       }
      ],
      "type": "market",
@@ -716,13 +619,78 @@
      "eligible": "2026-11-30",
      "edition": "2026-11-28",
      "status": "open"
+    },
+    {
+     "id": "m1-1201-01",
+     "model": "m1",
+     "t": "PANW",
+     "side": "buy",
+     "type": "limit",
+     "limit": 369,
+     "w": 0.04,
+     "valid_until": "2026-12-08",
+     "reason": "하루 10.79% 뛴 자리는 쫓지 않고 둘째 지지 368.99 바로 위에서 받는다. 335·311은 닿지 않는 자리라 거뒀다",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://seoks.app/chart/#PANW"
+      }
+     ],
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open",
+     "shares": 10
+    },
+    {
+     "id": "m1-1201-02",
+     "model": "m1",
+     "t": "PANW",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "PANW",
+      "level": 350
+     },
+     "reason": "손절. 둘째 지지 368.99 아래. 286에서 올려 잃는 몫을 총자산의 약 0.2%로 줄였다",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://seoks.app/chart/#PANW"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open"
+    },
+    {
+     "id": "m1-1201-03",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "limit",
+     "limit": 633,
+     "w": 0.05,
+     "valid_until": "2026-12-12",
+     "reason": "고용보고서·FOMC에 흔들릴 때 손절 608 가까이에서 받는다. 오를 때 켜지는 추세 회복 칸과 짝이다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open",
+     "shares": 7
     }
    ]
   },
   "m2": {
-   "nav": 99975.99,
-   "cash": 40053.54,
-   "cash_w": 40.06,
+   "nav": 99847.91,
+   "cash": 19056.1,
+   "cash_w": 19.09,
    "pos": [
     {
      "t": "SGOV",
@@ -730,85 +698,46 @@
      "cost": 100.7,
      "px": 100.71,
      "value": 59922.45,
-     "w": 59.94,
+     "w": 60.01,
      "pnl": 5.95,
      "pnl_pct": 0.01,
      "since": "2026-11-27"
+    },
+    {
+     "t": "SPY",
+     "sh": 11,
+     "cost": 731.83,
+     "px": 732.92,
+     "value": 8062.12,
+     "w": 8.07,
+     "pnl": 11.99,
+     "pnl_pct": 0.15,
+     "since": "2026-11-30"
+    },
+    {
+     "t": "XLV",
+     "sh": 43,
+     "cost": 184.53,
+     "px": 183.3,
+     "value": 7881.9,
+     "w": 7.89,
+     "pnl": -52.89,
+     "pnl_pct": -0.67,
+     "since": "2026-11-30"
+    },
+    {
+     "t": "XLP",
+     "sh": 54,
+     "cost": 92.63,
+     "px": 91.21,
+     "value": 4925.34,
+     "w": 4.93,
+     "pnl": -76.68,
+     "pnl_pct": -1.53,
+     "since": "2026-11-30"
     }
    ],
    "orders": [
-    {
-     "id": "m2-1126-02",
-     "model": "m2",
-     "t": "SPY",
-     "side": "buy",
-     "type": "market",
-     "w": 0.08,
-     "not_before": "2026-11-30",
-     "reason": "S&P 500을 따라가는 몸통의 시작분(C 안). 11/25 장중 저점 696.275 아래 종가면 손절이라 잃는 몫이 작다",
-     "links": [
-      {
-       "label": "현황판",
-       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
-      },
-      {
-       "label": "풍향계",
-       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 11
-    },
-    {
-     "id": "m2-1126-03",
-     "model": "m2",
-     "t": "XLV",
-     "side": "buy",
-     "type": "market",
-     "w": 0.08,
-     "not_before": "2026-11-30",
-     "reason": "50일선 위를 지키는 주도주가 헬스케어에 몰려 있다. 개별 종목 사건 없이 섹터로 담는다",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://hangseokemail-spec.github.io/chart/"
-      },
-      {
-       "label": "Picker LLY",
-       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 43
-    },
-    {
-     "id": "m2-1126-04",
-     "model": "m2",
-     "t": "XLP",
-     "side": "buy",
-     "type": "market",
-     "w": 0.05,
-     "not_before": "2026-11-30",
-     "reason": "저베타 바닥. 개별 방어주는 고점 근처라 ETF로 나누고 크기를 줄였다",
-     "links": [
-      {
-       "label": "Picker PG",
-       "url": "https://hangseokemail-spec.github.io/chart/#PG"
-      },
-      {
-       "label": "Picker KO",
-       "url": "https://hangseokemail-spec.github.io/chart/#KO"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-26",
-     "status": "open",
-     "shares": 54
-    },
     {
      "id": "m2-1126-06",
      "model": "m2",
@@ -1300,6 +1229,66 @@
      "edition": "2026-11-28",
      "status": "open",
      "shares": 7
+    },
+    {
+     "id": "m2-1201-01",
+     "model": "m2",
+     "t": "MA",
+     "side": "buy",
+     "type": "limit",
+     "limit": 625,
+     "w": 0.03,
+     "valid_until": "2026-12-18",
+     "reason": "Picker 종가 TOP 선정, 영업이익률 59.19%. 첫 지지 624.11 바로 위에서만 받는다",
+     "links": [
+      {
+       "label": "Picker MA",
+       "url": "https://seoks.app/chart/#MA"
+      }
+     ],
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open",
+     "shares": 4
+    },
+    {
+     "id": "m2-1201-02",
+     "model": "m2",
+     "t": "MA",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "MA",
+      "level": 595
+     },
+     "reason": "손절. 둘째 지지 602.66 아래",
+     "links": [
+      {
+       "label": "Picker MA",
+       "url": "https://seoks.app/chart/#MA"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open"
+    },
+    {
+     "id": "m2-1201-03",
+     "model": "m2",
+     "t": "MA",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "총자산이 고점 대비 7% 빠지면 개별 종목을 모두 판다(BRK-B·V·CVX와 같은 규칙)",
+     "type": "market",
+     "eligible": "2026-12-01",
+     "edition": "2026-12-01",
+     "status": "open"
     }
    ]
   }

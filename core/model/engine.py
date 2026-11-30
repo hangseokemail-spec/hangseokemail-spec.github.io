@@ -198,7 +198,12 @@ def market_ctx():
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
         import ghfetch  # Pages가 막혀도 GitHub API로 읽는다(O-hq-5)
-        w = ghfetch.get_json('https://hangseokemail-spec.github.io/seoks/data/wind.json')
+        try:  # 2026-12-01: github.io 풍향계가 404라 seoks.app(Cloudflare)을 먼저 읽는다
+            import urllib.request
+            req = urllib.request.Request('https://seoks.app/seoks/data/wind.json', headers={'User-Agent': 'seoks-engine'})
+            w = json.load(urllib.request.urlopen(req, timeout=40))
+        except Exception:  # noqa
+            w = ghfetch.get_json('https://hangseokemail-spec.github.io/seoks/data/wind.json')
         ctx['wind_pct'], ctx['wind_asof'], ctx['wind_score'] = w['pct3y'][-1], w['dates'][-1], w['w'][-1]
     except Exception:  # noqa
         pass
