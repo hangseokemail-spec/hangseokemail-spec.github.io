@@ -1934,6 +1934,16 @@
      "repo": "top100"
     },
     {
+     "repo": "top100",
+     "branch": "data",
+     "paths": [
+      "hist/**",
+      "bases.json",
+      "meta.json"
+     ],
+     "why": "TOP100 일봉(06:52)이 data 갈래에 오르면 seoks.app /top100/gh-data/ 갱신 — 장중 quotes.json만 바뀐 커밋은 배포하지 않음(하루 상한 보호, 다음 정시 배포에 실림). 2026-12-01 O-top100-묵음"
+    },
+    {
      "repo": "guru13f"
     },
     {
@@ -2004,6 +2014,11 @@
     {
      "repo": "top100",
      "link": "{tmp}/src/top100"
+    },
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "{tmp}/src/top100-data"
     },
     {
      "repo": "guru13f",

@@ -83,7 +83,8 @@ def get_bytes(url, timeout=30, headers=None):
         try:
             return _api(repo, path, ref)
         except urllib.error.HTTPError as e:
-            if e.code in (401, 403) and _token():  # 토큰이 거절되면 토큰 없이 한 번 더(공개 저장소)
+            # 토큰이 거절되면 토큰 없이 한 번 더(공개 저장소). 범위가 좁은 토큰은 못 보는 저장소에 404를 주므로 404도(2026-12-01 O-top100-묵음 — 감시 TOP100 장중 가격 읽기 실패)
+            if e.code in (401, 403, 404) and _token():
                 try:
                     return _api(repo, path, ref, anon=True)
                 except Exception:  # noqa

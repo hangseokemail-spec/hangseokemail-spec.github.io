@@ -15,6 +15,9 @@ import argparse, os, re, shutil, subprocess, sys, tempfile
 PROJECT = 'seoks'
 # 허브 저장소가 맨 위(/), 나머지는 /<이름>/ — GitHub Pages 시절 주소와 같다.
 SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok']
+# 다른 갈래 사본: --src 아래 폴더 → 묶음 안 경로(2026-12-01 O-top100-묵음 — TOP100 일봉·시세는 top100 data 갈래에만 있고
+# raw.githubusercontent가 404라, 배포 때 /top100/gh-data/로 복사해 화면·감시가 seoks.app에서 읽는다). 없으면 알림만.
+EXTRA = {'top100-data': ('top100/gh-data', {'README.md'})}
 SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
@@ -104,6 +107,20 @@ def main():
         if os.path.exists(dst):
             shutil.rmtree(dst)
         copy_tree(src, dst)
+    extra_note = []
+    for name, (dst_rel, skip) in EXTRA.items():
+        src = os.path.join(a.src, name)
+        if not os.path.isdir(src):
+            extra_note.append(f'{name} 없음')
+            continue
+        dst = os.path.join(site, dst_rel)
+        shutil.rmtree(dst, ignore_errors=True)
+        copy_tree(src, dst)
+        for f in skip:
+            if os.path.exists(os.path.join(dst, f)):
+                os.remove(os.path.join(dst, f))
+        extra_note.append(f'{name} → {dst_rel}')
+    print('다른 갈래 사본: ' + ', '.join(extra_note))
     open(os.path.join(site, '_headers'), 'w').write(HEADERS)
     for n in CLOSED:  # --src에 남아 있어도 싣지 않음
         shutil.rmtree(os.path.join(site, n), ignore_errors=True)
