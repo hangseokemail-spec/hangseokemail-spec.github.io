@@ -171,19 +171,22 @@ export async function signup({ id, email, pw, pw2, remember = true }) {
   if (pw.length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 해 주세요.' };
   if (pw !== pw2) return { ok: false, error: '비밀번호 확인이 달라요.' };
   const h = await idHash(id);
-  if ((await masterAccounts()).some((a) => a.h === h) || localAccounts().some((a) => a.h === h)) return { ok: false, error: '이미 있는 아이디예요.' };
+  const mAcc = (await masterAccounts()).find((a) => a.h === h);
+  // 마스터 줄이 검증값 없이(remote) 비어 있으면 그 아이디로 처음 한 번 가입할 수 있다 — 계정 저장소가 중복을 막음(11/30, 비밀번호 잊었을 때 새로 시작)
+  if ((mAcc && !(mAcc.remote && await backend())) || localAccounts().some((a) => a.h === h)) return { ok: false, error: '이미 있는 아이디예요.' };
+  const role = mAcc ? 'master' : 'member', name = mAcc ? mAcc.name : id;
   const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
   const d = await derive(id, pw, salt, ITER);
   let where = 'local';
   try {
     if (await backend()) {
-      const r = await call('register', { h, id, email, name: id, salt, iter: ITER, ver: d.ver });
+      const r = await call('register', { h, id, email, name, salt, iter: ITER, ver: d.ver });
       if (!r?.ok) return { ok: false, error: r?.error === 'dup' ? '이미 있는 아이디예요.' : `가입하지 못했어요(${r?.error || '알 수 없음'}).` };
       where = 'remote';
     }
   } catch (e) { return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; }
-  saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name: id, role: 'member', email });
-  user = { h, name: id, role: 'member' };
+  saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name, role, email });
+  user = { h, name, role };
   aesKey = await importAes(d.raw);
   await openVault(null);
   startSession(user, d, remember);
