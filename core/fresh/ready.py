@@ -270,11 +270,33 @@ def letter(rep):
     return p, body
 
 
+def pool_items():
+    """공동 시세 풀(O-hq-공동시세풀, core/data/PRICES.md 7절): 일봉 asof = 마지막 미국 거래일인지·묵음·실패, 장중 마지막 시각.
+    서버에서는 풀 manifest를 직접, 아니면 허브 요약(core/data/prices/status.json). 전환 전(그림자)이라 sev mid."""
+    d, live = {}, {}
+    try:
+        man = json.load(open(os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'data', 'prices', 'manifest.json'), encoding='utf-8'))
+        d, live = (man.get('daily') or {}).get('us') or {}, man.get('live') or {}
+    except (OSError, ValueError):
+        st = raw(ROOT_REPO, 'core/data/prices/status.json') or {}
+        d, live = (st.get('daily') or {}).get('us') or {}, st.get('live') or {}
+    got = dt.datetime.fromisoformat(d['at']).astimezone(KST) if d.get('at') else None
+    lv = f" · 장중 마지막 {dt.datetime.fromisoformat(live['at']).astimezone(KST):%m-%d %H:%M}" if live.get('at') else ''
+    if not d:
+        st_, det = 'missing', '아직 일봉 회차 없음'
+    elif d.get('asof') == U.isoformat():
+        st_, det = 'ok', f"asof {d['asof']} · 묵음 {d.get('stale_n', 0)} · 실패 {d.get('fail_n', 0)}{lv}"
+    else:
+        st_, det = 'missing', f"asof {d.get('asof')}(기대 {U.isoformat()}) · 묵음 {d.get('stale_n')} · 실패 {d.get('fail_n')}{lv}"
+    item('pool', '공동 시세 풀 일봉', '06:30', st_, det, got, 'prices-daily', sev='mid', used_by='picker·stock·top100·bridge·paper·wind(전환 뒤)')
+
+
 def main():
     paper_items()
     wind_items()
     picker_items()
     fresh_items()
+    pool_items()
     if '--audit' in args:
         paper_published()
         bridge_items()

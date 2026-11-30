@@ -110,6 +110,11 @@ def pdt(s):
 
 def actual(f, data):
     g = f['get']
+    if g.startswith('path:'):  # 'path:daily.us.asof' — 공동 시세 풀 요약처럼 안쪽 칸
+        v = data
+        for k in g[5:].split('.'):
+            v = v[k]
+        return pdt(v) if f['kind'] == 'intraday' else pdate(v)
     if g.startswith('item:'):
         _, key, fld = g.split(':')
         it = next(x for x in data['items'] if x.get('k') == key)

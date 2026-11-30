@@ -3185,6 +3185,189 @@
    "mem_mb": 20,
    "mem_src": "추정",
    "note": "보내지 않고 seoks-notify가 실행기 사용자로 보이는지만(12/1 아침 보고 전 확인)"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-backfill",
+   "once": "2026-12-01 08:50",
+   "once_until": "2026-12-01 23:30",
+   "cmd": [
+    "python3 core/data/pool.py daily --group us --max-new 5000 --workers 6",
+    "python3 core/data/pool.py daily --group kr --max-new 5000 --workers 6",
+    "python3 core/data/pool.py status --hub ."
+   ],
+   "timeout_min": 60,
+   "commit": {
+    "paths": [
+     "core/data/prices"
+    ],
+    "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 처음 채우기 한 번(1,291종목, 처음부터 받기 상한 없음)"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-daily",
+   "priority": 6,
+   "cron": [
+    "12 6 * * 2-6",
+    "26 6 * * 2-6",
+    "40 7 * * 2-6"
+   ],
+   "late_ok_min": 20,
+   "cmd": [
+    "DL=\"\"; case \"$RUNNER_SLOT\" in 06:1*) DL=\"--deadline 06:33\";; 06:2*) DL=\"--deadline 06:34\";; esac",
+    "python3 core/data/pool.py daily --group us --only-stale $DL",
+    "python3 core/data/pool.py status --hub ."
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "core/data/prices"
+    ],
+    "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 미국 일봉(묵은 것만 = 새 거래일이면 전부, 휴장 다음 날이면 0). 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge 앞. 06:26·07:40은 빠진 것만"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-kr",
+   "cron": [
+    "40 16 * * 1-5",
+    "20 17 * * 1-5"
+   ],
+   "late_ok_min": 30,
+   "cmd": [
+    "python3 core/data/pool.py daily --group kr --only-stale",
+    "python3 core/data/pool.py status --hub ."
+   ],
+   "timeout_min": 25,
+   "commit": {
+    "paths": [
+     "core/data/prices"
+    ],
+    "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞)"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-live",
+   "cron": [
+    "1-56/5 22,23 * * 1-5",
+    "1-56/5 0-6 * * 2-6"
+   ],
+   "late_ok_min": 4,
+   "log_skip": false,
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "cmd": [
+    "python3 core/data/pool.py live --status --hub ."
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "core/data/prices"
+    ],
+    "message": "공동 시세 풀: 장중 {kst_hm}(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 장중 5분마다 130종목 spark 7번 → 서버 quote.json(허브 요약은 30분에 한 번만 커밋)"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-shadow",
+   "cron": [
+    "50 8 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "checkouts": [
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "{tmp}/top100d"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    }
+   ],
+   "after": [
+    "prices-backfill"
+   ],
+   "cmd": [
+    "python3 core/data/shadow.py --hub ."
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/data/shadow"
+    ],
+    "message": "공동 시세 풀 그림자 비교 {kst_date}(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 앱이 직접 받은 가격 vs 풀(종가 0.05%·날짜). 이틀 연속 맞으면 그 앱 전환(PRICES.md 6절)"
+  },
+  {
+   "lane": "prices",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
+   "mem_mb": 90,
+   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "name": "prices-archive",
+   "cron": [
+    "30 3 1 * *"
+   ],
+   "late_ok_min": 600,
+   "nice": 19,
+   "env_opt": [
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/data/archive.py\" --ledger ."
+   ],
+   "timeout_min": 60,
+   "commit": {
+    "paths": [
+     "snap"
+    ],
+    "message": "시세 보관: 90일 지난 snap 날짜 폴더를 드라이브로 {kst_date}(서버)"
+   },
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 매달 1일 03:30 90일 지난 달(journal·intraday·seoks-ledger snap 날짜 폴더)을 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/로, 크기·MD5 확인 뒤 서버에서 지움. 드라이브 연결(seoks-drive 원격 또는 GDRIVE_RCLONE_TOKEN)이 없으면 아무것도 안 지우고 manifest에 기다리는 달만"
   }
  ],
  "server": {
@@ -3210,6 +3393,7 @@
    "order": [
     "toss-us-close",
     "kis-us-close",
+    "prices-daily",
     "keys-work-signal",
     "keys-work-auto",
     "chart-daily",
