@@ -23,11 +23,12 @@
   "pending": true
  },
  "hq": {
-  "hash": "2641216914c8",
-  "updated": "2026-11-29 21:48 KST",
+  "hash": "bcb12ac0f2b9",
+  "updated": "2026-11-30 20:20 KST",
   "open": [
    "O-hq-리허설1",
-   "O-bridge-리포트함"
+   "O-bridge-리포트함",
+   "O-hq-브리지본판점검"
   ],
   "pending": true,
   "done_hash": "548b1d5240a4"
@@ -52,10 +53,11 @@
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "e464f5ff8843",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "fc9fea459e76",
+  "updated": "2026-11-30 20:20 KST",
   "open": [
-   "O-seoks-리포트함"
+   "O-seoks-리포트함",
+   "O-seoks-지표기준"
   ],
   "pending": true,
   "done_hash": "3f13fbacc38c"
