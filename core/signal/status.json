@@ -1,28 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-29T20:39:29+09:00",
+ "updated": "2026-11-30T09:36:24+09:00",
  "letters": {
-  "core/signal/paper/inbox/20261129-1815-hq-텔레그램-리포트-원문-규칙-확정.md": {
-   "app": "paper",
-   "status": "fired",
-   "at": "2026-11-29T18:12:03+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvFjpYAiFhVSdWzBD4"
-  },
-  "core/signal/paper/inbox/20261129-1825-hq-리포트-드라이브-창고·텔레그램-분석글.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-29T18:25:30+09:00"
-  },
-  "core/signal/paper/inbox/20261129-1900-공지-공용자료실.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-29T19:03:51+09:00"
-  },
-  "core/signal/paper/inbox/20261129-1935-X합침상한-확인-회신.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-29T19:25:31+09:00"
-  },
   "core/signal/paper/inbox/20261129-1950-hq-회신-토스단위·리포트세션.md": {
    "app": "paper",
    "status": "next-regular",
@@ -37,6 +16,11 @@
    "app": "paper",
    "status": "next-regular",
    "at": "2026-11-29T20:39:29+09:00"
+  },
+  "core/signal/paper/inbox/20261130-0940-공지-자료가중치·화자명부.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-11-30T09:36:24+09:00"
   },
   "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
    "app": "picker",
@@ -117,6 +101,11 @@
    "status": "next-regular",
    "at": "2026-11-29T20:35:40+09:00"
   },
+  "core/signal/picker/inbox/20261130-0940-공지-자료가중치·화자명부.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-11-30T09:36:24+09:00"
+  },
   "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -147,6 +136,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-11-29T20:35:40+09:00"
+  },
+  "core/signal/seoks/inbox/20261130-0940-공지-자료가중치·화자명부.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-11-30T09:36:24+09:00"
   },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
@@ -208,6 +202,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-11-29T20:35:40+09:00"
+  },
+  "core/signal/top100/inbox/20261130-0940-공지-자료가중치·화자명부.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-11-30T09:36:24+09:00"
   }
  }
 }
