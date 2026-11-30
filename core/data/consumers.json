@@ -1,0 +1,102 @@
+{
+  "_설명": "공동 시세 풀을 가져가는 앱 목록(O-hq-공동시세풀 2026-12-01). 앱마다 필요한 종목(universe)·일봉 깊이(daily_from)·장중 빈도(live_min, 0이면 장중 안 씀)·묵어도 되는 한도(max_age)·전환 상태(mode). pool.py는 이 파일의 합집합만 받는다. 앱이 새 종목이 필요하면 universe에 경로나 static을 더한다(코드는 그대로). mode: shadow = 앱이 예전처럼 직접 받고 풀과 비교만 / pool = 풀 먼저, 풀에 없거나 묵었을 때만 앱이 직접 / off = 아직 안 씀. 규칙 원본 core/data/PRICES.md",
+  "updated": "2026-12-01",
+  "pool": {
+    "daily_rounds_kst": {"us": ["06:12", "06:26 예비(묵은 것만)", "07:40 예비(묵은 것만)"], "kr": ["16:40", "17:20 예비(묵은 것만)"]},
+    "live_every_min": 5,
+    "keep_days_server": 90,
+    "archive": "드라이브 AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz · intraday.jsonl.gz (매달 1일 03:30, 확인 뒤 서버에서 지움)"
+  },
+  "consumers": {
+    "picker": {
+      "name": "Seok's Picker",
+      "jobs": ["chart-daily", "chart-api-weekly", "chart-intraday", "chart-live"],
+      "universe": [
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "chart/db/universe.json", "pick": "list[].t"},
+        {"static": ["SPY", "XLK", "XLF", "XLV", "XLY", "XLP", "XLE", "XLI", "XLB", "XLU", "XLRE", "XLC", "^VIX", "HYG", "IEF", "RSP", "IWM", "QQQ"]}
+      ],
+      "live_universe": [
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "chart/db/universe.json", "pick": "list[top100].t"},
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "chart/db/watch.json", "pick": "tickers[]"},
+        {"static": ["SPY"]}
+      ],
+      "daily_from": "2005-01-01",
+      "needs": "OHLCV + adjclose(분할·배당 조정), 06:35 판정 전",
+      "live_min": 5,
+      "max_age": {"daily": "마지막 미국 거래일", "live_min": 35},
+      "mode": "shadow",
+      "adapter": "chart/tools/fetch.py get() → 풀 bars를 캐시 CSV(ts,open,high,low,close,adjclose,volume)로 옮겨 씀 / live.py quote() → get_quote"
+    },
+    "stock": {
+      "name": "Seok's Stock",
+      "jobs": ["stock-data"],
+      "universe": [
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "stock/data/universe.json", "pick": "items[].y"}
+      ],
+      "daily_from": "1985-01-01",
+      "daily_from_kr": "2000-01-01",
+      "needs": "분할 반영 종가(close) + 배당 목록(div). 상장주식수·국내 대체(네이버)·FRED는 앱이 그대로",
+      "live_min": 0,
+      "max_age": {"daily": "마지막 미국 거래일 / 한국 평일 16:00"},
+      "mode": "shadow",
+      "adapter": "stock/tools/fetch_data.py yahoo_chart(sym, period1) → get_daily"
+    },
+    "top100": {
+      "name": "미국 초거대 기업 TOP100",
+      "jobs": ["top100-daily", "top100-quotes"],
+      "universe": [
+        {"repo": "hangseokemail-spec/top100", "branch": "data", "path": "meta.json", "pick": "top[]"},
+        {"repo": "hangseokemail-spec/top100", "branch": "data", "path": "custom.json", "pick": "{keys}"},
+        {"static": ["SPY", "QQQ", "SMH", "XLK", "XLF", "XLV", "XLE", "XLY", "XLP", "XLI", "XLC", "XLU", "XLB", "XLRE", "EWJ", "EWT", "EWG", "EWU", "EWC", "EWY", "FXI", "EZU", "IGV", "IBB", "KBE", "ITA"]}
+      ],
+      "live_universe": "universe",
+      "daily_from": "2020-01-01",
+      "needs": "체결 종가 OHLCV(조정 안 함) 최근 800봉",
+      "live_min": 15,
+      "max_age": {"daily": "마지막 미국 거래일", "live_min": 20},
+      "mode": "shadow",
+      "adapter": "scripts/common.py download() → get_daily / update_quotes.py → get_quote"
+    },
+    "bridge": {
+      "name": "Seok's Bridge 모델 엔진",
+      "jobs": ["bridge-model"],
+      "universe": [
+        {"static": ["SPY", "QQQ"]},
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/model/state.json", "pick": "{tickers}"},
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/bridge/orders", "pick": "{tickers}", "last_files": 10}
+      ],
+      "daily_from": "2025-01-01",
+      "needs": "분할 반영 OHLC(체결가 = 다음 장 시가) + 배당·분할",
+      "live_min": 0,
+      "max_age": {"daily": "마지막 미국 거래일(마감 20분 뒤)"},
+      "mode": "shadow",
+      "adapter": "core/model/engine.py bars(t, start) → get_daily"
+    },
+    "paper": {
+      "name": "Seok's Paper·SEOKONOMY 지표",
+      "jobs": ["nd-close(collect_markets.py)"],
+      "universe": [
+        {"static": ["^GSPC", "^IXIC", "^DJI", "^RUT", "^SOX", "^VIX", "^KS11", "^KQ11", "^N225", "^TNX", "^FVX", "^TYX", "^IRX", "DX-Y.NYB", "KRW=X", "JPY=X", "EURUSD=X", "CL=F", "BZ=F", "GC=F", "SI=F", "HG=F", "NG=F", "BTC-USD", "ETH-USD"]}
+      ],
+      "daily_from": "2025-01-01",
+      "needs": "지표 25개 종가·전일·1주 전 + 원/달러·WTI·금·비트코인 6개월(미니 차트)",
+      "live_min": 0,
+      "max_age": {"daily": "미국 지표는 마지막 미국 거래일, 24시간 상품은 4일"},
+      "mode": "shadow",
+      "adapter": "news-data tools/collect_markets.py fetch(sym) → get_daily(최근 6개월)"
+    },
+    "wind": {
+      "name": "증시 풍향계",
+      "jobs": ["keys-work-auto(macro_db.py)"],
+      "universe": [
+        {"static": ["KRW=X", "CL=F", "GC=F", "BTC-USD", "^GSPC", "^IXIC", "^DJI", "^NDX", "^VIX", "DX-Y.NYB", "^KS11"]}
+      ],
+      "daily_from": "2010-01-01",
+      "needs": "매크로 4개(macro_db) 종가. 지수는 지금 네이버(.INX 등)·10년물은 FRED DGS10 — 출처를 바꾸면 R 바늘이 흔들리므로 그림자 비교 뒤 WEIGHTS.md 순서로만(O-seoks-지표기준과 함께)",
+      "live_min": 0,
+      "max_age": {"daily": "4일(24시간 상품) / 마지막 미국 거래일(지수)"},
+      "mode": "shadow",
+      "adapter": "seoks scripts/macro_db.py fetch(sym) → get_daily"
+    }
+  }
+}

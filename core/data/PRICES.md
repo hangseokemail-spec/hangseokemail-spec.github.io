@@ -1,0 +1,68 @@
+# 공동 시세 풀 — 시세는 한 곳에서 한 번만 받는다 (O-hq-공동시세풀, 2026-12-01)
+
+선생님 12/1 07:26: "시세도 따로 받지 말고 공동 저장소에 받고.. 오래된건 장기 저장소로 옮기고.. 그 공통 데이터 풀에서 각 앱이 원하는 빈도로 가져가게 세팅".
+저장은 `core/storage/README.md` 세 층을 그대로 따른다. 짝 주문 O-hq-시세판정점검(앱 안 급한 가드)과 나눔: 공통 읽기 함수·소비자 전환·감시 통합은 이 문서 몫.
+
+## 1. 지금까지(12/1 조사) — 같은 시세를 앱마다 따로 받았다
+| 앱 | 작업·시각(KST) | 받는 곳 | 종목 | 모양 |
+|---|---|---|---|---|
+| Picker | chart-daily 06:35·07:45, chart-api-weekly | 야후 v8 chart query1, 1종목씩 6병렬, 2005~ 증분 | 544 | `$RUNNER_CACHE/chart_px/*.csv` OHLCV+adjclose |
+| Picker 장중 | chart-live 30분마다 | 야후 chart 5m meta, 1종목씩 | 약 100 | `chart/data/live.json` |
+| Picker·Stock 화면 | picker_api `/quote`(1분, 화면이 부를 때만) | 야후 spark 20개 묶음 | 화면 요청 | 메모리 60초 |
+| Stock | stock-data 06:40·16:50·일 07:10 | 야후 v8 query2(+네이버 국내 대체) | 889(미국 246·국내 634·지수 9) | `stock/data/px/*.json` 종가+배당 |
+| TOP100 | top100-daily 06:52, top100-quotes 30분마다 | yfinance(6년치 매번), 토스 보충 | 126+ETF 26 | data 갈래 `hist/*.json`·`quotes.json` |
+| Bridge 모델 | bridge-model 07:25·09:15 | 야후 v8 chart, 1종목씩 차례로 | 수십 | 메모리 |
+| Paper | nd-close(collect_markets) | 야후 v8 range 10d·6mo | 지표 25 | `data/raw/<날짜>/markets.json` |
+| 풍향계 | keys-work-auto(macro_db) | 야후 v8(매크로 4) + 네이버 지수·FRED·Finviz | 4(+지수) | `data/db/*.json` |
+- 겹침: Picker·Stock 170종목을 같은 아침 두 번, Bridge가 SPY·QQQ·보유를 또, 장중엔 live.py와 TOP100이 상위 100을 따로, KRW=X·CL=F·GC=F·BTC-USD를 Paper·풍향계가 따로.
+- 가격 날짜 검사(마지막 미국 거래일)는 Bridge·풍향계·실행기 checks.py에만, Stock·TOP100·Paper에는 없음.
+- 하루 외부 호출 어림: 일봉 약 2,900(Picker 544 + Stock 889×2 + TOP100 152 + Bridge 30×2 + Paper 25 + 매크로 4 + Paper prices 최대 300), 장중 약 4,300(live 100×17 + TOP100 152×17).
+
+## 2. 받는 쪽 — 서버 작업 하나가 합집합을 받는다
+- 종목 = `core/data/consumers.json` 앱별 universe의 합집합(12/1: 1,291개 — 미국·지수·환율·선물 655, 국내 636, 장중 130). 앱 목록 파일이 바뀌면 다음 회차에 저절로 따라간다(코드 그대로). 원천을 못 읽은 날은 지난 목록을 30일 유지.
+- 받는 곳: 야후 v8 chart(일봉 `interval=1d&events=div,split&includeAdjustedClose=true`, query2 → 막히면 query1, UA는 짧게 `Mozilla/5.0` — 긴 브라우저 UA는 429), 장중은 spark 20개 묶음. 처음은 앱이 요구한 깊이까지(미국 1985~·국내 2000~·Picker 2005~), 그 뒤는 마지막 날 −20일부터 증분. 겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) 그 종목만 처음부터.
+- 덜 끝난 봉은 넣지 않는다: 미국 종목·지수는 core/calendar.json 마감(반일장 13:00)+10분 전의 오늘 봉을 버리고, 국내는 16:00 KST 전 오늘 봉을 버림. 반일장처럼 마지막 봉 종가가 비면 regularMarketPrice로 채움.
+- 표준 모양(서버 `bars/<종목>.csv`): `date,open,high,low,close,adjclose,volume,div,split` — close·OHLC는 분할 반영(체결가), adjclose는 분할·배당 반영, div·split은 그날 사건. 출처·받은 시각은 `bars/_index.json`과 회차 일지 `journal/<날짜>.csv`(종목·날짜·OHLCV·조정가·출처·받은 시각)에.
+- 시각(서버 작업, KST):
+  | 작업 | 시각 | 하는 일 |
+  |---|---|---|
+  | `prices-daily` | 화~토 06:12 · 06:26(묵은 것만) · 07:40(묵은 것만) | 미국 일봉. 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge보다 앞. 미국 마감은 겨울 06:00·여름 05:00 KST |
+  | `prices-kr` | 월~금 16:40 · 17:20(묵은 것만) | 국내 일봉(Stock 16:50 앞) |
+  | `prices-live` | 미국 장중 5분마다(장 밖 건너뜀) | 장중 130종목 spark 7번 → `quote.json` |
+  | `prices-shadow` | 화~토 08:50 | 그림자 비교(5절) |
+  | `prices-archive` | 매달 1일 03:30 | 90일 지난 달을 드라이브로(4절) |
+  | `prices-backfill` | 12/1 한 번(once) | 처음 채우기(처음부터 받기 상한 없음) |
+- 무거운 작업 아님(표준 라이브러리, 예상 60MB) — 작은 자리에서 돌아 아침 큰 자리 순서를 막지 않는다.
+
+## 3. 두는 곳
+| 층 | 자리 | 무엇 |
+|---|---|---|
+| 서버(작업용·90일) | `/srv/seoks/data/prices/` (`$RUNNER_ROOT/data/prices`) | `bars/`(긴 일봉 — 앱 판정용 작업 시계열, 보관 대상 아님: 야후에서 언제든 다시 지음), `journal/`·`intraday/`(회차 일지 — 90일), `quote.json`, `manifest.json`, `universe.json`, `misses/`(풀 밖에서 직접 받은 기록) |
+| 허브(화면·감시용 작은 요약) | `core/data/prices/status.json` | 일봉 asof·성공·실패·묵음, 장중 마지막 시각, 앱별 종목 수·전환 상태, SPY·^GSPC·^VIX·KRW=X 마지막 값. 일봉 회차마다 커밋 |
+| 드라이브(영구) | `AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz`·`intraday.jsonl.gz` | 90일 지난 달 묶음 |
+
+## 4. 장기 보관
+- `core/data/archive.py`(매달 1일 03:30): 서버 `journal/`·`intraday/` 중 **통째로 90일 지난 달**을 묶어 드라이브에 올리고, 드라이브의 크기·MD5가 같을 때만 서버에서 지운다. `--ledger`면 seoks-ledger `snap/{toss,kis,finviz,top100_quotes}/<YYYY-MM-DD>/` 날짜 폴더도 달마다 `snap-<원천>.tar.gz`로 올리고 확인 뒤 `git rm`.
+- 드라이브 연결: rclone 원격 `seoks-drive:` → 없으면 `GDRIVE_RCLONE_TOKEN`(backup.sh와 같은 환경 변수 방식). 둘 다 없으면 아무것도 지우지 않고 `manifest.json` archive에 '드라이브 연결 없음'과 기다리는 달을 적는다(첫 보관 대상은 2027-03-01 실행 — 2026-11월분).
+- 12/1 조사: 깃허브에 흩어진 '지난 시세'는 따로 쌓인 것이 거의 없다(seoks-ledger snap은 최신본 덮어쓰기 + toss 날짜 폴더 몇 개, Stock px는 화면이 쓰는 긴 역사라 그대로). 90일이 지나는 2027-03부터 위 작업이 저절로 옮긴다.
+
+## 5. 가져가는 쪽 — `core/data/prices.py` 하나만
+```python
+sys.path.insert(0, os.path.join(os.environ.get('RUNNER_HUB', '<허브>'), 'core', 'data')); import prices
+r = prices.get_daily(['AAPL', '^GSPC'], since='2025-01-01', app='picker')   # {종목: Bars(행 dict 목록)} · r.meta
+q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {종목: {price, chg_pct, prev_close, time, age_min, stale}}
+```
+- **가격 날짜 검사는 이 안에서 공통**: `expected_date(종목)` = 미국은 마감+15분이 지난 마지막 미국 거래일(휴장·반일장 core/calendar.json), 국내는 평일 16:00, 24시간 상품은 4일. 마지막 봉이 그보다 이르면 `Bars.stale=True`·`r.meta['stale']` → **앱은 그날 판정을 미루거나 '묵음'으로 표시**(묵은 값으로 새 판정을 내지 않는다). get_quote는 장중 max_age_min, 장 밖이면 마감 뒤에 받은 값인지.
+- 풀에 없거나 묵었으면(allow_fetch 기본 True) 야후에서 바로 받아 돌려주고 `src='direct'`, 서버 `misses/<날짜>.jsonl`에 한 줄 — 풀에 빠진 종목을 consumers.json에 더하는 근거. 서버 밖(클라우드 대화)에서도 같은 함수가 그대로 돈다.
+- 앱별 바꿔 끼울 자리(전환 때): Picker `chart/tools/fetch.py get()`(풀 bars → 캐시 CSV `ts,open,high,low,close,adjclose,volume`, ts는 그날 UTC 0시) · `live.py quote()` → get_quote / Stock `fetch_data.py yahoo_chart()`(close+div, 상장주식수·네이버·FRED는 그대로) / TOP100 `scripts/common.py download()`(close 체결가 6열) · `update_quotes.py` → get_quote / Bridge `core/model/engine.py bars()`(OHLC+div·split, 마감 20분 규칙은 get_daily가 이미 함) / Paper `tools/collect_markets.py fetch()`(last·prev·week_ago·hist 6개월) / 풍향계 `scripts/macro_db.py fetch()`(매크로 4개만 — 지수·10년물 출처 바꾸기는 R 바늘이 흔들려 WEIGHTS.md 순서, O-seoks-지표기준과 함께).
+- `picker_api /quote`(화면 1분)는 수집이 아니라 화면 창구라 그대로 둔다(풀 장중은 5분).
+
+## 6. 전환 순서(앱 하나씩)
+1. 12/1: 풀 작업을 켜고 처음 채우기 → `prices-shadow`가 날마다 앱 자신의 가격과 풀을 대조(종가 0.05%, 날짜). 24시간 상품은 받은 시각이 달라 '시각 차이'로 따로 셈(다름 아님).
+2. **이틀 연속 다름 0·날짜 다름 0**(풀이 앞선 날짜는 괜찮음)인 앱부터 consumers.json `mode: pool` + 그 앱 바꿔 끼울 자리에 get_daily/get_quote(풀 먼저, 풀이 없거나 묵었을 때만 앱이 예전대로 직접 — 끊기지 않게). 순서: Bridge → TOP100 → Stock → Picker(판정 영향 가장 큼, O-hq-시세판정점검 가드 뒤) → Paper → 풍향계(매크로 4개만).
+3. 전환 뒤 이틀 `misses/`가 0에 가깝고 판정이 같으면 앱의 직접 받기 단계를 지운다(서버 작업 chart-live·top100-quotes는 앱 파일 갱신을 하므로 남기되 get_quote로 몇 초짜리가 됨).
+4. 아낀 호출(어림): 일봉 약 2,900 → 약 1,400(미국 655 + 국내 636 + 예비 회차의 묵은 것만), 장중 약 4,300 → 약 560(7호출 × 80회). 실측은 manifest.json `rounds[].calls`·`live.calls`와 `misses/`로 채운다.
+
+## 7. 점검
+- 서버 morning-audit(`core/fresh/ready.py --audit`) '공동 시세 풀' 항목: 일봉 asof = 마지막 미국 거래일인지, 장중 마지막 시각(장중일 때 15분 안), 앱별 묵음(`misses/`·shadow). 
+- 신선도 감시(`core/fresh/feeds.json`)는 앱별 출처 대신 풀 하나(`core/data/prices/status.json`)를 본다 — 앱 줄은 전환이 끝나면 뺀다.

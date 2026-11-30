@@ -1,0 +1,409 @@
+"""공동 시세 풀 수집기 (O-hq-공동시세풀, 2026-12-01) — 서버 작업 prices-daily·prices-kr·prices-live·prices-backfill이 부른다.
+
+    python3 core/data/pool.py daily --group us [--only-stale] [--max-new 150] [--deadline 06:33]
+    python3 core/data/pool.py daily --group kr ...
+    python3 core/data/pool.py live                      # 장중 지금 가격(장 밖이면 건너뜀, --force)
+    python3 core/data/pool.py status --hub .            # 허브 core/data/prices/status.json(작은 요약 — 화면·감사용)
+    python3 core/data/pool.py universe                  # 앱별·합집합 종목 수
+
+받는 것은 consumers.json의 합집합 하나뿐. 쓰는 곳(서버, 깃허브에 안 올림):
+    bars/<종목>.csv        분할 반영 OHLC·조정가·거래량·배당·분할(긴 역사 — 앱 판정용 작업 시계열, 야후에서 언제든 다시 지음)
+    bars/_index.json       종목마다 first·last·fetched·src·rows·fail
+    journal/<KST날짜>.csv  그 회차에 새로 들어오거나 바뀐 봉(종목·날짜·OHLCV·조정가·출처·받은 시각) — 90일 뒤 드라이브
+    quote.json             장중 마지막 가격 {at, q:{종목:[가격, 등락%, 시각, 전일종가, 거래량]}}
+    intraday/<KST날짜>.jsonl  장중 회차마다 바뀐 가격 — 90일 뒤 드라이브
+    manifest.json          회차 기록(일봉 asof·성공·실패·묵음, 장중 마지막 시각) — 아침 감사·신선도 감시가 읽음
+    universe.json          마지막으로 본 종목 목록(원천을 못 읽은 날에도 30일 유지)
+"""
+import argparse, csv, datetime as dt, glob, json, os, re, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prices as P  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+TICK = re.compile(r'^[\^A-Z0-9][A-Z0-9.\-=^]{0,14}$')
+
+
+def pool_root(create=True):
+    p = os.environ.get('PRICE_POOL_DIR') or (os.path.join(os.environ['RUNNER_ROOT'], 'data', 'prices') if os.environ.get('RUNNER_ROOT') else '/srv/seoks/data/prices')
+    if create:
+        for s in ('bars', 'journal', 'intraday', 'misses'):
+            os.makedirs(os.path.join(p, s), exist_ok=True)
+    return p
+
+
+def jload(path, default=None):
+    try:
+        return json.load(open(path, encoding='utf-8'))
+    except Exception:
+        return default
+
+
+def jsave(path, obj, indent=None):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=indent, separators=None if indent else (',', ':'))
+    os.replace(tmp, path)
+
+
+# ───────────── 종목 목록 ─────────────
+def _repo_file(repo, branch, path):
+    """서버 저장소 한 벌 → 허브 작업본 → 깃허브(공개는 raw, 비공개는 토큰)."""
+    branch = branch or 'main'
+    cands = []
+    if repo.endswith('hangseokemail-spec.github.io') and branch == 'main':
+        cands += [os.environ.get('RUNNER_HUB', ''), HUB]
+    if os.environ.get('RUNNER_ROOT'):
+        cands.append(os.path.join(os.environ['RUNNER_ROOT'], 'repos', 'all', f'{repo}@{branch}'))
+    for c in cands:
+        if c and os.path.exists(os.path.join(c, path)):
+            return os.path.join(c, path)
+    return None
+
+
+def _gh_json(repo, branch, path):
+    url = f'https://raw.githubusercontent.com/{repo}/{branch or "main"}/{path}'
+    hdr = {'User-Agent': 'seoks-pool'}
+    tok = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if tok:
+        hdr['Authorization'] = 'token ' + tok
+    urls = [(url, hdr)]
+    if tok:  # 비공개·raw가 안 되는 갈래는 API로
+        urls.append((f'https://api.github.com/repos/{repo}/contents/{path}?ref={branch or "main"}', {**hdr, 'Accept': 'application/vnd.github.raw'}))
+    for u_, h_ in urls:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u_, headers=h_), timeout=20, context=P._ctx()) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except Exception:
+            continue
+    return None
+
+
+def _scan(obj, out):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ('t', 'ticker', 'sym', 'symbol') and isinstance(v, str):
+                out.add(v)
+            elif k in ('holdings', 'pos', 'positions', 'hold') and isinstance(v, dict):
+                out.update(x for x in v if isinstance(x, str))
+            _scan(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _scan(v, out)
+
+
+def _pick(d, pick):
+    if pick == '{keys}':
+        return list(d.keys()) if isinstance(d, dict) else []
+    if pick == '{tickers}':
+        s = set(); _scan(d, s); return list(s)
+    m = re.match(r'^(\w+)\[(\w*)\](?:\.(\w+))?$', pick)
+    if not m:
+        return []
+    key, cond, field = m.groups()
+    arr = d.get(key, []) if isinstance(d, dict) else []
+    out = []
+    for x in arr:
+        if cond and not (isinstance(x, dict) and x.get(cond)):
+            continue
+        v = x.get(field) if field and isinstance(x, dict) else x
+        if isinstance(v, str):
+            out.append(v)
+    return out
+
+
+def resolve_spec(spec):
+    if 'static' in spec:
+        return list(spec['static'])
+    repo, br, path = spec['repo'], spec.get('branch'), spec['path']
+    local = _repo_file(repo, br, path)
+    docs = []
+    if local and os.path.isdir(local):
+        fs = sorted(glob.glob(os.path.join(local, '*.json')))[-int(spec.get('last_files', 10)):]
+        docs = [jload(f, {}) for f in fs]
+    elif local:
+        docs = [jload(local, {})]
+    elif not path.endswith('/') and path.endswith('.json'):
+        g = _gh_json(repo, br, path)
+        docs = [g] if g is not None else []
+    if not docs:
+        raise RuntimeError(f'못 읽음: {repo}@{br or "main"}:{path}')
+    out = []
+    for d in docs:
+        out += _pick(d, spec['pick'])
+    return out
+
+
+def load_consumers():
+    return jload(os.path.join(HERE, 'consumers.json'), {}).get('consumers', {})
+
+
+def universe(pool=None, save=True):
+    """{종목: {'from': 날짜, 'apps': [...], 'live': 분 또는 0}} + 원천 오류 목록. 못 읽은 원천은 지난 목록(30일)으로."""
+    pool = pool or pool_root()
+    prev = jload(os.path.join(pool, 'universe.json'), {}) or {}
+    prev_s = prev.get('syms', {})
+    today = P.now_kst().date().isoformat()
+    u, errs = {}, []
+    for app, c in load_consumers().items():
+        if c.get('mode') == 'off':
+            continue
+        frm = c.get('daily_from', '2020-01-01')
+        got, ok = [], True
+        for spec in c.get('universe', []):
+            try:
+                got += resolve_spec(spec)
+            except Exception as e:
+                ok = False; errs.append(f'{app}: {e}')
+        if not ok:  # 지난 목록에서 이 앱 몫을 되살림
+            got += [s for s, v in prev_s.items() if app in v.get('apps', []) and v.get('seen', '') >= (P.now_kst().date() - dt.timedelta(days=30)).isoformat()]
+        live = c.get('live_min', 0)
+        lv = set()
+        if live:
+            lu = c.get('live_universe')
+            if lu == 'universe':
+                lv = set(got)
+            else:
+                for spec in lu or []:
+                    try:
+                        lv.update(resolve_spec(spec))
+                    except Exception as e:
+                        errs.append(f'{app} live: {e}')
+        for s in got:
+            s = s.strip().upper()
+            if not TICK.match(s):
+                continue
+            f = c.get('daily_from_kr', frm) if P.market_of(s) == 'kr' else frm
+            e = u.setdefault(s, {'from': f, 'apps': [], 'live': 0, 'seen': today})
+            e['from'] = min(e['from'], f)
+            if app not in e['apps']:
+                e['apps'].append(app)
+            if s in lv or s.upper() in lv:
+                e['live'] = min([x for x in (e['live'], live) if x]) if e['live'] else live
+    if save:
+        jsave(os.path.join(pool, 'universe.json'), {'updated': P.now_kst().isoformat(timespec='minutes'), 'errors': errs, 'syms': u})
+    return u, errs
+
+
+# ───────────── 일봉 ─────────────
+def _merge(old, new):
+    """겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) None → 처음부터 다시."""
+    om = {r['date']: r for r in old}
+    for r in new:
+        o = om.get(r['date'])
+        if o and o.get('adjclose') and r.get('adjclose') and abs(r['adjclose'] / o['adjclose'] - 1) > 0.002 and r['date'] < new[-1]['date']:
+            return None
+    for r in new:
+        om[r['date']] = r
+    return [om[k] for k in sorted(om)]
+
+
+def _changed(a, b):
+    if not a:
+        return True
+    for k in ('open', 'high', 'low', 'close', 'adjclose', 'volume'):
+        x, y = a.get(k), b.get(k)
+        if (x is None) != (y is None) or (x is not None and abs((x or 0) - (y or 0)) > 1e-6 * max(1, abs(y or 0))):
+            return True
+    return False
+
+
+def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, only=None):
+    pool = pool_root()
+    u, errs = universe(pool)
+    idx_p = os.path.join(pool, 'bars', '_index.json')
+    idx = jload(idx_p, {}) or {}
+    now = P.now_kst()
+    syms = [s for s in sorted(u) if (P.market_of(s) == 'kr') == (group == 'kr')]
+    if only:
+        syms = [s for s in syms if s in only] or list(only)
+    todo, new_n = [], 0
+    for s in syms:
+        exp = P.expected_date(s, now).isoformat()
+        last = (idx.get(s) or {}).get('last')
+        if only_stale and last and last >= exp:
+            continue
+        frm = dt.date.fromisoformat((u.get(s) or {}).get('from', '2020-01-01'))
+        e0 = idx.get(s) or {}
+        first = e0.get('first')
+        # 처음이거나, 지금 요구 깊이(from)가 예전에 처음부터 받은 깊이보다 더 앞이고 가진 첫 날도 그보다 늦을 때만 처음부터
+        full = not first or (first > (frm + dt.timedelta(days=7)).isoformat() and e0.get('full_from', '9999') > frm.isoformat())
+        if full:
+            if new_n >= max_new:
+                continue
+            new_n += 1
+        todo.append((s, frm, full))
+    stamp = now.isoformat(timespec='seconds')
+    jpath = os.path.join(pool, 'journal', now.strftime('%Y-%m-%d') + '.csv')
+    jnew = not os.path.exists(jpath)
+    jf = open(jpath, 'a', encoding='utf-8', newline='')
+    jw = csv.writer(jf)
+    if jnew:
+        jw.writerow(['sym', 'date', 'open', 'high', 'low', 'close', 'adjclose', 'volume', 'div', 'split', 'src', 'fetched_at'])
+    stats = {'n': len(todo), 'ok': 0, 'fail': [], 'full': 0, 'rows_new': 0, 'calls': 0}
+    stop_at = None
+    if deadline:
+        h, m = map(int, deadline.split(':'))
+        stop_at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+
+    def one(item):
+        s, frm, full = item
+        if stop_at and P.now_kst() >= stop_at:
+            return s, None, 'deadline', 0
+        path = os.path.join(pool, 'bars', P.fname(s) + '.csv')
+        old = [] if full else P.read_bars(path)
+        start = frm if (full or not old) else dt.date.fromisoformat(old[-1]['date']) - dt.timedelta(days=20)
+        calls = 1
+        try:
+            new, _ = P.yahoo_daily(s, start)
+            if not new:
+                return s, None, '빈 응답', calls
+            merged = _merge(old, new) if old else new
+            if merged is None:  # 재조정 → 처음부터
+                new, _ = P.yahoo_daily(s, frm); calls += 1
+                merged, old = new, []
+            om = {r['date']: r for r in old}
+            changed = [r for r in new if _changed(om.get(r['date']), r)]
+            P.write_bars(path, merged)
+            return s, (merged, changed, full or not old), None, calls
+        except Exception as e:
+            return s, None, str(e)[:120], calls
+
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(one, it) for it in todo]
+        for fu in as_completed(futs):
+            s, res, err, calls = fu.result()
+            stats['calls'] += calls
+            if err:
+                if err != 'deadline':
+                    stats['fail'].append(s)
+                    e = idx.setdefault(s, {}); e['fail'] = e.get('fail', 0) + 1; e['err'] = err
+                continue
+            merged, changed, was_full = res
+            stats['ok'] += 1; stats['full'] += int(was_full); stats['rows_new'] += len(changed)
+            ff = (idx.get(s) or {}).get('full_from')
+            if was_full:
+                ff = min(ff or '9999', (u.get(s) or {}).get('from', '2020-01-01'))
+            idx[s] = {'first': merged[0]['date'], 'last': merged[-1]['date'], 'rows': len(merged), 'fetched': stamp, 'src': 'yahoo', 'fail': 0, 'full_from': ff}
+            for r in changed[-5:] if not was_full else merged[-1:]:
+                jw.writerow([s, r['date']] + [r.get(k) if r.get(k) is not None else '' for k in P.COLS[1:]] + ['yahoo', stamp])
+    jf.close()
+    jsave(idx_p, idx)
+    # 묵음: 이 회차 대상 전체 기준
+    stale = [s for s in syms if (idx.get(s) or {}).get('last', '') < P.expected_date(s, now).isoformat()]
+    man_p = os.path.join(pool, 'manifest.json')
+    man = jload(man_p, {}) or {}
+    asof = P.last_us_session(now).isoformat() if group == 'us' else P.expected_date('005930.KS', now).isoformat()
+    rnd = {'at': stamp, 'expected': asof, 'universe': len(syms), 'fetched': stats['n'], 'ok': stats['ok'], 'full': stats['full'],
+           'rows_new': stats['rows_new'], 'calls': stats['calls'], 'fail': stats['fail'][:50], 'fail_n': len(stats['fail']),
+           'stale_n': len(stale), 'stale': stale[:50], 'only_stale': only_stale, 'source_errors': errs}
+    # asof = 거의 모두(98%)가 기대 날짜에 닿았으면 그 날짜
+    rnd['asof'] = asof if len(stale) <= max(2, 0.02 * len(syms)) else None
+    man.setdefault('daily', {})[group] = rnd
+    hist = man.setdefault('rounds', [])
+    hist.append({'kind': 'daily-' + group, **{k: rnd[k] for k in ('at', 'expected', 'asof', 'fetched', 'ok', 'fail_n', 'stale_n', 'calls')}})
+    man['rounds'] = hist[-60:]
+    jsave(man_p, man, indent=1)
+    print(f'일봉 {group}: 대상 {len(syms)} · 받음 {stats["ok"]}/{stats["n"]}(처음부터 {stats["full"]}) · 새 봉 {stats["rows_new"]} · 호출 {stats["calls"]} · 실패 {len(stats["fail"])} · 묵음 {len(stale)} · asof {rnd["asof"] or "아직(" + asof + " 기대)"}')
+    if errs:
+        print('원천 못 읽음(지난 목록 씀):', '; '.join(errs))
+    return rnd
+
+
+# ───────────── 장중 ─────────────
+def live(force=False, hub=None, every=30):
+    pool = pool_root()
+    now = P.now_kst()
+    if not force and not P.us_market_open(now) and not (P.us_market_open(now - dt.timedelta(minutes=12))):
+        print('장 밖 — 건너뜀'); return None
+    u, _ = universe(pool, save=False)
+    syms = sorted(s for s, v in u.items() if v.get('live'))
+    got = P.yahoo_spark(syms)
+    qp = os.path.join(pool, 'quote.json')
+    old = (jload(qp, {}) or {}).get('q', {})
+    q = dict(old); q.update(got)
+    stamp = now.isoformat(timespec='seconds')
+    jsave(qp, {'at': stamp, 'n': len(got), 'asked': len(syms), 'q': q})
+    ch = {s: v for s, v in got.items() if old.get(s, [None])[0] != v[0]}
+    if ch:
+        with open(os.path.join(pool, 'intraday', now.strftime('%Y-%m-%d') + '.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': stamp, 'q': ch}, separators=(',', ':')) + '\n')
+    man_p = os.path.join(pool, 'manifest.json')
+    man = jload(man_p, {}) or {}
+    man['live'] = {'at': stamp, 'asked': len(syms), 'got': len(got), 'changed': len(ch), 'calls': (len(syms) + 19) // 20,
+                   'missing': sorted(set(syms) - set(got))[:30]}
+    jsave(man_p, man, indent=1)
+    print(f'장중: {len(got)}/{len(syms)}종목 · 바뀜 {len(ch)} · 호출 {(len(syms) + 19) // 20}')
+    if hub:  # 허브 요약은 30분에 한 번만(커밋을 늘리지 않게) — 신선도 감시가 장중 마지막 시각을 봄
+        old_st = jload(os.path.join(hub, 'core', 'data', 'prices', 'status.json'), {}) or {}
+        try:
+            last = dt.datetime.fromisoformat(old_st.get('updated'))
+        except Exception:
+            last = None
+        if not last or (now - last).total_seconds() >= every * 60 - 30:
+            status(hub)
+    return man['live']
+
+
+# ───────────── 허브 요약 ─────────────
+def status(hub):
+    pool = pool_root(create=False)
+    man = jload(os.path.join(pool, 'manifest.json'), {}) or {}
+    uni = jload(os.path.join(pool, 'universe.json'), {}) or {}
+    syms = uni.get('syms', {})
+    per = {}
+    for s, v in syms.items():
+        for a in v.get('apps', []):
+            per[a] = per.get(a, 0) + 1
+    cons = load_consumers()
+    sample = {}
+    for s in ('SPY', '^GSPC', '^VIX', 'KRW=X'):
+        rows = P.read_bars(os.path.join(pool, 'bars', P.fname(s) + '.csv'))
+        if rows:
+            sample[s] = {'date': rows[-1]['date'], 'close': round(rows[-1]['close'], 4)}
+    out = {'_설명': '공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md',
+           'updated': P.now_kst().isoformat(timespec='minutes'),
+           'daily': {g: {k: r.get(k) for k in ('at', 'expected', 'asof', 'universe', 'ok', 'fail_n', 'stale_n', 'calls')} for g, r in (man.get('daily') or {}).items()},
+           'live': {k: (man.get('live') or {}).get(k) for k in ('at', 'asked', 'got')},
+           'universe': {'all': len(syms), 'live': sum(1 for v in syms.values() if v.get('live')), 'apps': per, 'errors': uni.get('errors', [])},
+           'modes': {a: c.get('mode') for a, c in cons.items()},
+           'sample': sample}
+    d = os.path.join(hub, 'core', 'data', 'prices')
+    os.makedirs(d, exist_ok=True)
+    jsave(os.path.join(d, 'status.json'), out, indent=1)
+    print('요약:', json.dumps(out['daily'], ensure_ascii=False)[:300])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['daily', 'live', 'status', 'universe'])
+    ap.add_argument('--group', default='us', choices=['us', 'kr'])
+    ap.add_argument('--only-stale', action='store_true')
+    ap.add_argument('--max-new', type=int, default=150)
+    ap.add_argument('--deadline')
+    ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--only', nargs='*')
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--hub', default=HUB)
+    ap.add_argument('--status', action='store_true', help='live: 허브 요약도(30분에 한 번)')
+    a = ap.parse_args()
+    if a.cmd == 'daily':
+        daily(a.group, a.only_stale, a.max_new, a.deadline, a.workers, a.only)
+    elif a.cmd == 'live':
+        live(a.force, a.hub if a.status else None)
+    elif a.cmd == 'status':
+        status(a.hub)
+    else:
+        u, errs = universe(save=False)
+        per = {}
+        for v in u.values():
+            for x in v['apps']:
+                per[x] = per.get(x, 0) + 1
+        print(json.dumps({'all': len(u), 'kr': sum(1 for s in u if P.market_of(s) == 'kr'), 'live': sum(1 for v in u.values() if v['live']),
+                          'apps': per, 'errors': errs}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
