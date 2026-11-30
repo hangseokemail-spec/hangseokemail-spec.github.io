@@ -68,7 +68,7 @@ def key():
 class Meter:
     """한 실행(일 하나)의 호출별 토큰과 달러를 모은다."""
     def __init__(self, job, target=""):
-        self.job, self.target, self.calls = job, target, []
+        self.job, self.target, self.calls, self.notes = job, target, [], []
         self.started = dt.datetime.now(KST)
 
     def add(self, model, usage, label="", batch=False):
@@ -94,7 +94,7 @@ class Meter:
         # 칸 이름을 core/ops/README.md 측정 장부(runlog.py api)와 맞춤(11/28 O-picker-3): app·service·tokens_in·tokens_out·usd
         json.dump({"at": self.started.isoformat(timespec="seconds"), "app": "picker", "service": "claude_api", "job": self.job, "target": self.target,
                    "usd": self.usd, "tokens_in": tok["in"] + tok["cache_write"] + tok["cache_read"], "tokens_out": tok["out"], "tokens": tok,
-                   "models": sorted({c["model"] for c in self.calls}), "note": note, "calls": self.calls}, open(os.path.join(d, name), "w"), ensure_ascii=False, indent=1)
+                   "models": sorted({c["model"] for c in self.calls}), "note": note, **({"problems": self.notes} if self.notes else {}), "calls": self.calls}, open(os.path.join(d, name), "w"), ensure_ascii=False, indent=1)
         print(f"비용 기록: {name} (약 ${self.usd:.3f})")
         return name
 
@@ -215,13 +215,17 @@ def batch(meter, items, poll=60, max_wait=5 * 3600):
     """items: [(custom_id, label, model, system, blocks, max_tokens)] → {custom_id: 글 또는 None}.
     실패한 것은 None(부르는 쪽이 바로 부르기로 다시)."""
     if not items: return {}
-    reqs, labels, models = [], {}, {}
+    reqs, labels, models, safe = [], {}, {}, {}
     th_ok = config().get("thinking", True)
-    for cid, label, model, system, blocks, mt in items:
+    for n, (cid, label, model, system, blocks, mt) in enumerate(items):
         b = build(model, system, blocks, mt)
         t = _THINK.get(model, {"type": "adaptive"}) if th_ok else None
         if t: b["thinking"] = t
-        reqs.append({"custom_id": cid, "params": b}); labels[cid] = label; models[cid] = model
+        # 배치 custom_id는 영문·숫자·_·- 64자까지만 받는다 — 'AAPL:tech'의 쌍점 때문에 11/28~29 배치가 모두 400으로 거절돼
+        # 바로 부르기(값 두 배)로 넘어갔다(O-hq-시세판정점검). 안전한 이름으로 보내고 돌아올 때 원래 이름으로 바꾼다.
+        sid = f"r{n}-" + re.sub(r"[^A-Za-z0-9_-]", "_", cid)[:56]
+        safe[sid] = cid
+        reqs.append({"custom_id": sid, "params": b}); labels[cid] = label; models[cid] = model
     for i in range(5):
         try:
             with _post("/v1/messages/batches", {"requests": reqs}, timeout=300) as r:
@@ -229,7 +233,12 @@ def batch(meter, items, poll=60, max_wait=5 * 3600):
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")[:400]
             if e.code in (429, 500, 502, 503, 529) and i < 4: time.sleep(30 * (i + 1)); continue
-            print("배치를 못 만듦:", e.code, msg); return {cid: None for cid in labels}
+            print("배치를 못 만듦:", e.code, msg); meter.notes.append(f"배치 거절 {e.code}: {msg[:160]}"); return {cid: None for cid in labels}
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if i < 4: time.sleep(30 * (i + 1)); continue
+            print("배치를 못 만듦(연결):", e); meter.notes.append(f"배치 연결 실패: {str(e)[:160]}"); return {cid: None for cid in labels}
+    else:
+        meter.notes.append("배치 5번 다 막힘(429·5xx)"); return {cid: None for cid in labels}
     bid = B["id"]; t0 = time.time()
     print(f"배치 {bid} — {len(reqs)}건 보냄(값 절반, 끝날 때까지 {poll}초마다 확인)")
     while True:
@@ -248,7 +257,7 @@ def batch(meter, items, poll=60, max_wait=5 * 3600):
     with urllib.request.urlopen(urllib.request.Request(B["results_url"], headers={"x-api-key": key(), "anthropic-version": VER}), timeout=300) as r:
         for line in r:
             if not line.strip(): continue
-            x = json.loads(line); cid = x["custom_id"]; res = x.get("result") or {}
+            x = json.loads(line); cid = safe.get(x["custom_id"], x["custom_id"]); res = x.get("result") or {}
             if res.get("type") == "succeeded":
                 msg = res["message"]
                 meter.add(models[cid], msg.get("usage"), labels[cid], batch=True)

@@ -23,6 +23,7 @@
 
 ## 1. 준비 (3~5분)
 1. 저장소 `/home/claude/hangseokemail-spec.github.io`(없으면 add_repo로 hangseokemail-spec/hangseokemail-spec.github.io를 access "push"로 붙여 clone), `git pull --rebase`. 패키지는 WEEKLY.md 0단계(처음 보는 종목을 계산할 때만 필요).
+   - **가격 신선도 검사(12/1, O-hq-시세판정점검)**: 판정 직전 가격 날짜 = 마지막으로 끝난 미국 거래일(마감 + 15~20분, 반일장 반영, `python3 us_session.py`)인지 본다. 아니면 판정하지 않고 미룬다(API는 `sayo_api.prep`이 자동으로).
 2. 그 종목이 이 앱 분석 대상(`data/t/<티커>.json`)에 없으면: `db/watch.json`에 더하고 `cd chart/tools && python3 universe.py --offline` → `python3 fetch.py /tmp/chart_px`(처음이면 전부, 2~3분) → `python3 engine.py /tmp/chart_px <티커>`. 있어도 종가가 이틀 넘게 묵었으면 같은 방법으로 그 종목만 다시 계산.
 3. `cd chart/tools && python3 sayo.py prep <티커>` → `/tmp/sayo/<티커>/packet.json`. 출력의 **판정 팀**(넷·하나·하나+검토)과 이유를 본다.
    - 문구에 '꼼꼼히'가 있으면 `--panel4`(지난 판정 근거는 쓰되 네 명), '처음부터'면 `--full`(지난 판정 없이 네 명).

@@ -210,6 +210,22 @@ def source_gap(tk, pk):
     return ""
 
 
+def price_gap(pk):
+    """가격 신선도 검사(12/1 장중 판 사고, O-hq-시세판정점검): 종목 분석 기준일이 마지막으로 끝난 미국 거래일(마감 + 15분, 반일장 반영)과
+    다르면(앞서면 묵음, 뒤면 장중 값) 이유 글, 같으면 빈 글. 처음 판정·갱신 묶음 모두 '기술적 분석(Seok's Chart)'.기준일을 본다."""
+    if HERE not in sys.path: sys.path.insert(0, HERE)
+    import us_session
+    T = pk.get("기술적 분석(Seok's Chart)")
+    if not isinstance(T, dict) or not T.get("기준일"): return ""
+    want = us_session.last_session()
+    a = str(T["기준일"])[:10]
+    if a < want.isoformat():
+        return f"가격 기준일 {a} < 마지막으로 끝난 미국 거래일 {want}"
+    if a > want.isoformat():   # 아직 안 끝난 날이 기준일 = 장중 값이 종가로 들어간 판
+        return f"가격 기준일 {a}이 아직 끝나지 않은 날(마지막으로 끝난 미국 거래일 {want}) — 장중 값"
+    return ""
+
+
 def prep(tk, mode, deliver=None, reason=None, extra=()):
     flag = {"full": ["--full"], "panel4": ["--panel4"]}.get(mode, []) + list(extra)
     flag += ([f"--deliver={deliver}"] if deliver else []) + ([f"--reason={reason}"] if reason else [])
@@ -219,6 +235,8 @@ def prep(tk, mode, deliver=None, reason=None, extra=()):
     pk = json.load(open(os.path.join(WORK, tk, "packet.json")))
     blind = source_gap(tk, pk)
     if blind: raise SystemExit(f"{tk}: {blind} — 자료 없이 판정하지 않고 미룸(다음 실행 때 다시)")
+    stale = price_gap(pk)
+    if stale: raise SystemExit(f"{tk}: {stale} — 묵은 가격으로 판정하지 않고 미룸(다음 실행 때 다시)")
     if not isinstance(pk.get("기술적 분석(Seok's Chart)"), dict) and pk.get("mode") != "갱신":
         raise SystemExit(f"{tk}: 이 앱의 차트 분석 자료가 없어요(먼저 분석 대상에 넣어야 함)")
     return pk

@@ -371,6 +371,11 @@ def run(px_dir, only=None, log=True, daily=False, intraday=False):
         watch = set(json.load(open(os.path.join(ROOT, "db", "watch.json")))["tickers"])
         only = [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
         d, m = F.build(px_dir, uni, dates="last:5", min_bars=60)
+        if not intraday:   # 가격 신선도 검사(12/1 장중 판 사고, O-hq-시세판정점검): 마지막 봉 = 마지막으로 끝난 미국 거래일이어야 쓴다
+            import us_session
+            want, got = us_session.last_session(), d.date.max().date()
+            if got != want:
+                raise SystemExit(f"기준일 {got} ≠ 마지막으로 끝난 미국 거래일 {want} — 판정 파일을 쓰지 않음(예비 실행이 다시 함)")
         sel = [x for x in uni if x["t"] in set(only)]
         return _finish(px_dir, uni, sel, d, m, log=log, partial=True, intraday=intraday)
     sel = [x for x in uni if (not only or x["t"] in only)]

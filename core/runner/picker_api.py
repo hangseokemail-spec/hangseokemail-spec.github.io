@@ -413,11 +413,26 @@ def run(cmd, cwd, timeout=3600):
     return rc, [mask(x) for x in tail if x.strip()]
 
 
+def last_session(hub):
+    """마지막으로 끝난 미국 거래일(마감 + 15분, 반일장·휴장 반영) — Picker chart/tools/us_session.py(공동 시세 풀 core/data/prices.py 규칙)."""
+    p = os.path.join(hub, 'chart', 'tools')
+    if p not in sys.path:
+        sys.path.append(p)   # 뒤에 붙여 표준 모듈을 가리지 않게
+    import us_session
+    return us_session.last_session()
+
+
 def need_calc(hub, tk):
+    """분석 자료가 없거나, 기준일이 마지막으로 끝난 미국 거래일과 다르면 그 종목만 다시 계산(12/1 O-hq-시세판정점검 — 예전 '4일 넘음' 대신)."""
     p = os.path.join(hub, 'chart', 'data', 't', f'{tk}.json')
     try:
         asof = json.load(open(p, encoding='utf-8')).get('asof', '')
-        return (dt.date.today() - dt.date.fromisoformat(asof[:10])).days > 4 if asof else True
+        if not asof:
+            return True
+        try:
+            return asof[:10] != last_session(hub).isoformat()   # 앞서면 묵음, 뒤면 장중 값이 종가로 들어간 판
+        except Exception:
+            return (dt.date.today() - dt.date.fromisoformat(asof[:10])).days > 4
     except (OSError, ValueError):
         return True
 

@@ -16,14 +16,17 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
+import us_session
 NY = ZoneInfo("America/New_York")
 OUT = os.path.join(ROOT, "data", "intraday.json")
 
 
 def session_frac(now_ny):
-    """정규장(9:30~16:00 ET) 중 지난 비율(0~1). 장 밖이면 None."""
-    o = now_ny.replace(hour=9, minute=30, second=0, microsecond=0); c = now_ny.replace(hour=16, minute=0, second=0, microsecond=0)
-    if now_ny.weekday() >= 5 or not (o <= now_ny <= c + dt.timedelta(minutes=20)): return None
+    """정규장 중 지난 비율(0~1). 장 밖·휴장이면 None. 반일장(13:00 마감)·휴장은 core/calendar.json(us_session.bounds)으로 — O-hq-시세판정점검."""
+    b = us_session.bounds(now_ny.date())
+    if not b: return None
+    o, c = b
+    if not (o <= now_ny <= c + dt.timedelta(minutes=20)): return None
     return min(1.0, max(0.05, (now_ny - o).total_seconds() / (c - o).total_seconds()))
 
 
@@ -44,7 +47,7 @@ def main(cache):
         for f in os.listdir(cache):
             if f.endswith(".csv"): shutil.copy(os.path.join(cache, f), tmp)
         with ThreadPoolExecutor(6) as ex:
-            res = list(ex.map(lambda t: fetch.get(t, tmp), tickers))
+            res = list(ex.map(lambda t: fetch.get(t, tmp, allow_partial=True), tickers))
         fails = [r for r in res if r[1] != "ok"]
         # 오늘 봉이 들어온 종목만 센다 + 오늘 거래량을 하루치로 늘림
         got = 0

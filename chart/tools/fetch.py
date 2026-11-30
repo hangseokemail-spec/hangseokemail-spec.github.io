@@ -6,6 +6,7 @@
 """
 import os, sys, json, time, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
+import us_session
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = {"User-Agent": "Mozilla/5.0"}
@@ -27,7 +28,10 @@ def read_rows(path):
     return rows
 
 
-def get(t, out_dir, full=False):
+def get(t, out_dir, full=False, allow_partial=False):
+    """allow_partial=False(기본): 마감 + 15분 전인 날(끝나지 않은 오늘 봉)은 받지도, 캐시에 남기지도 않는다 — 12/1 장중 판 사고(O-hq-시세판정점검).
+    장중 임시 판정(intraday.py)만 True로 부른다(임시 폴더 복사본이라 캐시는 그대로)."""
+    cut = None if allow_partial else us_session.day_ts(us_session.last_session())
     path = os.path.join(out_dir, fname(t))
     old = {} if full else read_rows(path)
     p1 = P0 if not old else max(old) - 20 * 86400
@@ -49,6 +53,7 @@ def get(t, out_dir, full=False):
                     vals[3] = vals[4] = float(m["regularMarketPrice"])
                 if any(v is None for v in vals[:5]): continue
                 day = int(ts) // 86400 * 86400  # 같은 날의 장중·종가 시각 차이를 없앰
+                if cut is not None and day > cut: continue   # 끝나지 않은 오늘 봉
                 new[day] = f"{day}," + ",".join(str(v) for v in vals)
             if old and new:
                 # 분할·배당으로 과거 수정주가가 바뀌었으면 전부 다시 받는다
@@ -56,9 +61,13 @@ def get(t, out_dir, full=False):
                 if common:
                     a = float(old[common[0]].split(",")[5]); b = float(new[common[0]].split(",")[5])
                     if a and abs(b / a - 1) > 0.002:
-                        return get(t, out_dir, full=True)
+                        return get(t, out_dir, full=True, allow_partial=allow_partial)
             norm_old = {int(k) // 86400 * 86400: v.replace(str(k), str(int(k) // 86400 * 86400), 1) for k, v in old.items()}
-            norm_old.update(new)
+            norm_old.update(new)   # 겹치는 날(지난 20일)은 늘 새로 받은 값으로 — 앞서 캐시에 들어간 장중 봉도 그날 종가로 덮인다
+            if cut is not None:      # 예전에 장중에 받아 둔 끝나지 않은 봉이 캐시에 남아 있으면 지운다
+                norm_old = {k: v for k, v in norm_old.items() if k <= cut}
+                if new and cut not in new and cut in norm_old and cut >= min(new):   # 야후가 그날 봉을 안 줬는데 옛(장중일 수 있는) 봉만 남은 경우
+                    norm_old.pop(cut)
             if not norm_old: return t, "빈 자료"
             with open(path, "w") as f:
                 f.write("ts,open,high,low,close,adjclose,volume\n")

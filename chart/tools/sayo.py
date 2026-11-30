@@ -1085,6 +1085,7 @@ def rule_fired(r, cl):
 
 
 EVENT_WORDS = ("기사", "보고서", "목표가", "투자의견", "실적")
+MARKET_WIDE = ("시장 국면", "시장 노출 제안", "풍향계 구간")   # 모든 종목에 똑같이 붙는 이유(flags — 12/1 O-hq-시세판정점검)
 PRICE_WORDS = ("손절", "조건 맞음", "가격 계획 이탈")
 
 
@@ -1170,6 +1171,10 @@ def flags():
         base = base_record(hist)
         if base and (today_kst() - (iso(base.get("date")) or today_kst())).days > BASE_MAX_DAYS:
             R1.append(f"기초(네 명) 판정이 {BASE_MAX_DAYS}일 넘음")
+        # 시장 공통 이유(국면·노출·풍향계)만 있으면 종목마다 다시 판정하지 않고 정보로 둔다(12/1 O-hq-시세판정점검 — 그날 99종목 중 80종목이
+        # 이것만으로 표시돼 하루 4칸 대기열이 막힘). 시장 변화는 다음 종목별 재판정 묶음에 그대로 들어간다. 직전 판정이 '사요'면 노출 상한 때문에 다시 본다.
+        if R1 and not R4 and all(r.startswith(MARKET_WIDE) for r in R1) and H.get("verdict") != "사요":
+            info += [f"{r} — 시장 공통 변화라 종목별 재판정 안 함(다음 재판정 묶음에 반영)" for r in R1]; R1 = []
         level = "넷" if R4 else ("하나" if R1 else None)   # '하나' = 한 명 + 검토(prep이 팀을 다시 정함)
         prevf = before.get(tk) or {}
         out[tk] = {"level": level, "reasons": R4 + R1, "info": info, "verdict": H.get("verdict"), "judged": H.get("date"), "made": H.get("made"),

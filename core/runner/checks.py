@@ -36,12 +36,12 @@ def chart_asof():
     if asof < d.isoformat():
         return 1
     # 12/1 사고: 장중(마감 1시간 전)에 코드 푸시로 돈 판이 asof만 그날로 적어 06:35 종가 판을 건너뜀
-    # → asof가 그날이어도 만든 시각(made)이 그날 미국 마감 + 3분 전이면 장중 판으로 보고 다시 돈다.
+    # → asof가 그날이어도 만든 시각(made)이 그날 미국 마감 + 20분 전이면(야후 종가 확정·us-closed와 같게, O-hq-시세판정점검) 장중 판으로 보고 다시 돈다.
     if asof == d.isoformat() and top.get('made'):
         cal = j('core/calendar.json', {}).get('us', {})
         ny = ZoneInfo('America/New_York')
         cl = cal.get('half_close', '13:00') if d.isoformat() in (cal.get('half_days') or []) else cal.get('close', '16:00')
-        close_at = dt.datetime.combine(d, dt.time(*map(int, cl.split(':'))), ny) + dt.timedelta(minutes=3)
+        close_at = dt.datetime.combine(d, dt.time(*map(int, cl.split(':'))), ny) + dt.timedelta(minutes=20)
         try:
             made = dt.datetime.fromisoformat(str(top['made']).replace('Z', '+00:00'))
         except ValueError:
