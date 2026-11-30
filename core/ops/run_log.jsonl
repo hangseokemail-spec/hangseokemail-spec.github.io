@@ -85,3 +85,7 @@
 {"kind": "agent", "date": "2026-11-30", "at": "13:43:17", "app": "bridge", "task": "아침총평-리허설", "role": "분석가C:r1", "model": "opus", "tokens": 189341, "tools": 14, "ms": 225771, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-11-30", "at": "13:43:17", "app": "bridge", "task": "아침총평-리허설", "role": "의장", "model": "fable", "tokens": 231701, "tools": 9, "ms": 255863, "service": "claude_sub"}
 {"kind": "run", "date": "2026-11-30", "at": "13:43:17", "app": "bridge", "task": "아침총평-리허설", "start": "13:25", "end": "13:42", "edition": "축소", "late_min": null, "missing": 0, "note": "리허설 11/28 판(공개 안 함). 묶음 13:27→검사 통과 13:41(15분), 의장 판정일. 2라운드 일꾼 토큰은 SendMessage 이어 가기가 알려 주지 않아 재지 못함, 주 세션 토큰도 재지 못함"}
+{"kind": "agent", "date": "2026-12-01", "at": "06:40:51", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 159545, "tools": 9, "ms": 148109, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "06:40:51", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 112781, "tools": 13, "ms": 50898, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "06:40:51", "app": "seoks", "task": "아침코멘트", "role": "기사 읽기 일꾼", "model": "opus", "tokens": 50042, "tools": 2, "ms": 39573, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-01", "at": "06:40:52", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:42", "edition": "정식", "late_min": null, "missing": null, "note": null}
