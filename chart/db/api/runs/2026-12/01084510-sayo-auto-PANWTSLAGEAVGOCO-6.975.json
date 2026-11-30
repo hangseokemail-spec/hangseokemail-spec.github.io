@@ -1,0 +1,194 @@
+{
+ "at": "2026-12-01T08:45:10+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo-auto",
+ "target": "PANW+TSLA+GE+AVGO+CO",
+ "usd": 6.9754,
+ "tokens_in": 647172,
+ "tokens_out": 174592,
+ "tokens": {
+  "in": 319559,
+  "out": 174592,
+  "cache_write": 112676,
+  "cache_read": 214937
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "자동 갱신 0종목 · 배치",
+ "calls": [
+  {
+   "label": "PANW 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4340,
+   "cache_write": 34729,
+   "cache_read": 0,
+   "usd": 0.2609
+  },
+  {
+   "label": "TSLA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4663,
+   "cache_write": 36287,
+   "cache_read": 0,
+   "usd": 0.2752
+  },
+  {
+   "label": "GE 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 24178,
+   "out": 13430,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2087
+  },
+  {
+   "label": "AVGO 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 24170,
+   "out": 15483,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2292
+  },
+  {
+   "label": "CSCO 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 24762,
+   "out": 9660,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1472
+  },
+  {
+   "label": "COST 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 24557,
+   "out": 12062,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1708
+  },
+  {
+   "label": "TSLA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4120,
+   "cache_write": 0,
+   "cache_read": 36287,
+   "usd": 0.0901
+  },
+  {
+   "label": "PANW 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4562,
+   "cache_write": 0,
+   "cache_read": 34729,
+   "usd": 0.0986
+  },
+  {
+   "label": "PANW 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 4637,
+   "cache_write": 0,
+   "cache_read": 34729,
+   "usd": 0.1001
+  },
+  {
+   "label": "TSLA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 116,
+   "out": 5733,
+   "cache_write": 0,
+   "cache_read": 36287,
+   "usd": 0.1224
+  },
+  {
+   "label": "AVGO 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 30225,
+   "out": 10890,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3408
+  },
+  {
+   "label": "GE 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 30280,
+   "out": 11445,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3521
+  },
+  {
+   "label": "PANW 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 31299,
+   "out": 13192,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 1.1028
+  },
+  {
+   "label": "COST 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 31159,
+   "out": 10562,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.338
+  },
+  {
+   "label": "CSCO 검토자",
+   "model": "claude-opus-5-5",
+   "batch": false,
+   "in": 30463,
+   "out": 9813,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.3202
+  },
+  {
+   "label": "TSLA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 33868,
+   "out": 20000,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 1.4689
+  },
+  {
+   "label": "TSLA 자산관리사(다시)",
+   "model": "claude-fable-5-2",
+   "batch": false,
+   "in": 33902,
+   "out": 20000,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 1.3494
+  }
+ ]
+}

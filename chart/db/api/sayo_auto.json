@@ -1,6 +1,6 @@
 {
  "date": "2026-12-01",
- "status": "running",
+ "status": "failed",
  "tickers": [
   "PANW",
   "TSLA",
@@ -105,5 +105,10 @@
   "WMB"
  ],
  "flags": "2026-12-01 06:46 KST",
- "at": "2026-12-01 08:45 KST"
+ "at": "2026-12-01 08:55 KST",
+ "done": [],
+ "failed": [
+  "전체: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+ ],
+ "usd": 6.9754
 }
