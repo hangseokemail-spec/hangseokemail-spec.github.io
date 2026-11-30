@@ -249,3 +249,11 @@ index e1e811d..b224040 100755
 - 할 일: ① 설계 `core/data/PRICES.md`·`consumers.json`·읽기 함수 `core/data/prices.py`(get_daily·get_quote, 가격 날짜 검사 공통) ② 앱별 전환(Picker·Stock·TOP100·Bridge 모델·Paper 지표·풍향계 지수) — 그림자 비교 뒤 하나씩, 옛 수집 작업은 공동 풀이 이틀 맞게 돈 뒤 끔 ③ 90일 지난 시세 달마다 드라이브 `AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz`(확인 뒤 삭제) ④ morning-audit·신선도 감시가 공동 풀 하나를 봄 ⑤ 회신 + 드라이브 「Seoks 공동 시세 풀 설계·전환 2026-12-01」.
 - 지킬 것: 08:45 전에는 설계·코드만, 작업표 전환·발행 저장소 쓰기는 08:45 뒤. O-hq-시세판정점검과 겹치는 고치기는 이 주문으로 합침. 저장은 `core/storage/README.md` 세 층.
 - 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 120만)
+
+## O-hq-공동시세풀-2 앱 전환 — 그림자 이틀이 맞은 앱부터 풀 읽기로 (12/1 O-hq-공동시세풀의 뒤 단계)  [상태: 새로 — 12/3(목) 09:17 정기 실행부터. 12/3 09:00 전 실행이면 손대지 말고 건너뜀]
+- 전제(앱마다): `core/data/shadow/2026-12-02.json`·`2026-12-03.json` 둘 다 그 앱 `diff` 0·`date_diff` 0(풀이 앞선 날짜는 괜찮음, 24시간 상품 `timing`은 셈에서 뺌), O-hq-시세판정점검의 그 앱 가드가 끝남. 안 맞는 앱은 건너뛰고 회신에 차이 종목을 적는다(풀 쪽 잘못이면 pool.py를 고침).
+- 순서: Bridge(`core/model/engine.py bars()`) → TOP100(`top100 scripts/common.py download()`·`update_quotes.py`) → Stock(`stock/tools/fetch_data.py yahoo_chart()`) → Picker(`chart/tools/fetch.py get()`·`live.py quote()`) → Paper(news-data `tools/collect_markets.py fetch()`) → 풍향계(seoks `scripts/macro_db.py fetch()` 매크로 4개만 — 지수·10년물은 O-seoks-지표기준·WEIGHTS.md).
+- 앱마다 할 일: ① 바꿔 끼울 자리에서 `prices.get_daily([...], since, app='<id>', allow_fetch=False)` 먼저 → 풀에 없거나 `stale`이면 예전 코드 그대로(끊기지 않게). 모양은 `prices.picker_rows / top100_bars / stock_series / bridge_px / paper_marker` ② 같은 날 전환 전·후로 한 번씩 돌려 결과 파일(판정·화면 JSON)이 같은지 비교 ③ `core/data/consumers.json` 그 앱 `mode: pool` ④ 그 앱 지침에 한 줄("시세는 허브 core/data/prices.py로만 — 직접 받기는 풀이 없을 때의 대비") ⑤ 화~토 04:20~08:45에는 news-data·news·seoks·허브 chart/·desk/·core/bridge에 쓰지 않음.
+- 전환 이틀 뒤: 서버 `misses/`가 그 앱 0에 가깝고 판정이 같으면 앱의 직접 받기 코드를 대비로만 남기고, `chart-live`·`top100-quotes`는 get_quote로(몇 초짜리), 따로 받던 단계 끔 — 끈 것·아낀 호출 수(`core/data/prices/status.json`·manifest `rounds[].calls`)를 드라이브 「Seoks 공동 시세 풀 설계·전환 2026-12-01」 표와 회신에.
+- 완료 기준: 여섯 앱 mode pool(또는 막힌 이유), 회신 `core/orders/replies/<날짜>-<시각>-hq-공동시세풀-2.md`.
+- 실행: A 실행기(정기 실행 30만 한도면 한 번에 한두 앱씩 — 남은 앱은 다음 실행)
