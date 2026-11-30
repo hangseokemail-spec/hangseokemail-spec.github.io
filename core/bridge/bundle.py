@@ -14,7 +14,7 @@
 
 잠긴 앱(액티브 ETF 트래커)의 원자료는 읽지 않는다. Paper가 공개한 ETF 소식만 쓴다.
 """
-import json, os, sys, glob, urllib.request, datetime as dt
+import json, re, os, sys, glob, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -118,6 +118,41 @@ def fmt(x, n=2):
     return str(x)
 
 
+XMAP = [('10년물', 'us10y'), ('VIX', 'vix'), ('S&P 500', 'spx'), ('나스닥', 'ixic'), ('달러인덱스', 'dxy'), ('코스피', 'kospi')]
+
+
+def _num(x):
+    m = re.search(r'[-+]?\d[\d,]*\.?\d*', str(x or ''))
+    return float(m.group().replace(',', '')) if m else None
+
+
+def xcheck(p, bd):
+    """같은 지표 다른 값 — Paper 매크로 지표 ↔ 현황판 숫자판(11/30 리허설 5번 대안 ②). 값은 바꾸지 않고 묶음에 표시만."""
+    ind = {m.get('label', ''): m for m in (p.get('macro') or {}).get('indicators', [])}
+    bi = bd.get('indices') or {}
+    out = []
+    for lab, key in XMAP:
+        pm = next((v for k, v in ind.items() if lab in k), None)
+        bv = bi.get(key)
+        if not pm or not isinstance(bv, dict):
+            continue
+        a, b = _num(pm.get('value')), _num(bv.get('close'))
+        ca, cb = _num(pm.get('change')), _num(bv.get('chg', bv.get('chg_bp')))
+        why = []
+        if a and b and abs(a - b) / abs(b) > 0.003:
+            why.append(f'값 Paper {a:g} ↔ 현황판 {b:g}')
+        if ca and cb and (ca > 0) != (cb > 0):
+            why.append(f'하루 변화 방향 반대(Paper {pm.get("change")} ↔ 현황판 {cb:g})')
+        elif ca is not None and cb is not None and key != 'us10y' and abs(ca - cb) > 1.0:
+            why.append(f'하루 변화 Paper {pm.get("change")} ↔ 현황판 {cb:g}%')
+        if why:
+            out.append(f'{lab}: ' + ', '.join(why))
+    if not out:
+        return '- 같은 지표 대조(Paper ↔ 현황판): 어긋난 것 없음'
+    return ('- **같은 지표 다른 값**(Paper ↔ 현황판, 기준 시각이 다를 수 있음 — 본문에는 COMMITTEE.md 0절대로 금리·VIX·지수는 Paper 마감 값, '
+            '현황판 값을 쓰면 날짜·출처를 붙인다): ' + ' · '.join(out))
+
+
 def main():
     fr = freshness()
     if '--check' in sys.argv:
@@ -214,6 +249,7 @@ def main():
         A('- 산업 상위: ' + json.dumps(bd.get('ind_top'), ensure_ascii=False)[:600])
         A('- 산업 하위: ' + json.dumps(bd.get('ind_bottom'), ensure_ascii=False)[:600])
         A('- 대형주: ' + json.dumps(bd.get('mega'), ensure_ascii=False)[:900])
+    A(xcheck(p, bd))
 
     # ---------------- Picker
     mt = json.load(open(os.path.join(ROOT, 'chart/data/market_turn.json')))

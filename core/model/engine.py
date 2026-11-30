@@ -322,6 +322,9 @@ def trigger_day(st, d, ctx):
                 continue
             if o['side'] == 'sell' and o['t'] not in m['pos']:
                 continue
+            # not_before 전에는 조건을 판정하지 않는다 — not_before 앞 거래일 종가부터 본다(11/30 리허설 6번, 먼저 발동해 그날 조건이 깨졌는데도 사는 함정)
+            if o.get('not_before') and nxt < o['not_before']:
+                continue
             if cond_hit(o['cond'], d, ctx):
                 o['status'] = 'triggered'
                 o['triggered'] = d
