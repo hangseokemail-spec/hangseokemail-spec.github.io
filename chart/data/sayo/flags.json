@@ -1,1254 +1,1574 @@
 {
- "updated": "2026-11-29 21:04 KST",
+ "updated": "2026-12-01 05:04 KST",
  "rule": "넷 = 등급을 올리거나 내릴 조건(실적·큰 사건·새 분기 보고서·가격 계획 이탈·사는 쪽↔파는 쪽 판정 단계 변화) / 하나 = 그 밖의 바뀐 것(한 명 + 검토) / 없음 = 판정표로 충분",
  "list": {
   "T": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:37 KST",
-   "close": 23.21,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 23.09,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "CRM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "스테이지 1단계 → 4단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:34 KST",
-   "close": 198.21,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 195.74,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TJX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:31 KST",
-   "close": 143.77,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 139.49,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BUD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:28 KST",
-   "close": 78.46,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 77.33,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PFE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:24 KST",
-   "close": 28.52,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 28.53,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "COP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:21 KST",
-   "close": 136.8,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 138.74,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "DHR": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:19 KST",
-   "close": 228.89,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 228.64,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SCHW": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:16 KST",
-   "close": 94.06,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 94.46,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SONY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:13 KST",
-   "close": 27.97,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 27.82,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "WMB": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:10 KST",
-   "close": 67.13,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 67.75,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SAN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:07 KST",
-   "close": 11.91,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 11.84,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "DE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:03 KST",
-   "close": 654.24,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 664.5,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "UNP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 15:00 KST",
-   "close": 297.89,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 297.96,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SHOP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:57 KST",
-   "close": 141.78,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 137.39,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "NVO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "마요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:55 KST",
-   "close": 41.07,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 40.94,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "NEE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:52 KST",
-   "close": 84.95,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 84.97,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TMUS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:49 KST",
-   "close": 170.19,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 169.23,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BLK": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:46 KST",
-   "close": 1166.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 1168.16,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "WELL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:44 KST",
-   "close": 249.69,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 249.38,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "QCOM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:40 KST",
-   "close": 179.27,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 175.79,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ABT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:37 KST",
-   "close": 108.07,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 106.24,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BHP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:35 KST",
-   "close": 73.66,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 73.53,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ADI": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:31 KST",
-   "close": 346.0,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 355.15,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TTE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:29 KST",
-   "close": 85.83,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 85.89,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ARM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:24 KST",
-   "close": 171.55,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 172.43,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:21 KST",
-   "close": 116.9,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 116.53,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "C": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:19 KST",
-   "close": 115.59,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 117.25,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "KLAC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:13 KST",
-   "close": 140.86,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 145.56,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "APH": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(조정이 깊어짐 → 상승 추세 중 조정)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:10 KST",
-   "close": 75.14,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 79.39,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BABA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "마요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:04 KST",
-   "close": 89.68,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 88.33,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AXP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 14:01 KST",
-   "close": 316.4,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 316.92,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "DELL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:59 KST",
-   "close": 316.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 327.56,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MUFG": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:56 KST",
-   "close": 20.02,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 20.15,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "CRWD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:53 KST",
-   "close": 217.2,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 234.49,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "DIS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:50 KST",
-   "close": 127.24,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 128.0,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ASML": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "스테이지 3단계 → 1단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:48 KST",
-   "close": 1325.82,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 1324.34,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AAPL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 관심 목록 → 매수 후보",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:45 KST",
-   "close": 358.54,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 355.25,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "HSBC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:42 KST",
-   "close": 83.37,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 82.52,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TMO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:39 KST",
-   "close": 683.04,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 687.14,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "KO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 관심 목록 → 매수 후보",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:36 KST",
-   "close": 97.4,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 96.21,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:34 KST",
-   "close": 666.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 664.83,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "INTC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:32 KST",
-   "close": 57.4,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 59.03,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "JPM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:29 KST",
-   "close": 322.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 324.78,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MRK": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:27 KST",
-   "close": 141.32,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 142.53,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ABBV": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:25 KST",
-   "close": 291.88,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 290.59,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AMAT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:22 KST",
-   "close": 322.04,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 333.64,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "V": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 13:19 KST",
-   "close": 429.56,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 429.38,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "VZ": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 10:48 KST",
-   "close": 47.54,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 47.03,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MCD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 10:48 KST",
-   "close": 282.62,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 278.77,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "GILD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 10:48 KST",
-   "close": 177.0,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 175.65,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "GEV": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "스테이지 1단계 → 3단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 10:48 KST",
-   "close": 735.31,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 769.91,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BRK-B": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-29",
    "made": "2026-11-29 10:37 KST",
-   "close": 580.79,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 576.74,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "WFC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "스테이지 1단계 → 4단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:35 KST",
-   "close": 82.28,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 81.92,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AZN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:30 KST",
-   "close": 183.69,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 182.4,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ANET": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 탈락 → 관심 목록",
+    "스테이지 3단계 → 2단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:29 KST",
-   "close": 174.73,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 182.1,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TSLA": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "가격 계획 이탈 — 판정표 위쪽 범위(307.0) 밖으로 올라감(413.67)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:23 KST",
-   "close": 400.0,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 413.67,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 3,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후) — 시총 50위 안이라 한도 없이"
   },
   "SPCX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:22 KST",
-   "close": 133.59,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 136.63,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:20 KST",
-   "close": 187.8,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 183.17,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "ORCL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "마요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:17 KST",
-   "close": 107.13,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 110.75,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MU": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:14 KST",
-   "close": 646.95,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 698.79,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:13 KST",
-   "close": 170.88,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 173.23,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "GOOGL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:10 KST",
-   "close": 274.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 292.38,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "LRCX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:05 KST",
-   "close": 192.69,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 197.9,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "META": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:05 KST",
-   "close": 628.96,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 632.37,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "NVDA": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 09:02 KST",
-   "close": 150.49,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 150.77,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AMD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매수(사는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
-   "close": 424.54,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 431.42,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AMZN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 탈락 → 관심 목록",
+    "스테이지 1단계 → 2단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
-   "close": 254.12,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 257.32,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "MSFT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
-   "close": 492.85,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 488.07,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "BAC": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-28",
    "made": "2026-11-28 07:26 KST",
-   "close": 49.07,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 48.88,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PEP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(상승 추세 → 하락 추세 중 반등)",
+    "스테이지 1단계 → 4단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 08:02 KST",
-   "close": 144.6,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 141.98,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TSM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:49 KST",
-   "close": 353.34,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 366.72,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "GS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 812.87,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 830.48,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AMGN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 474.08,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 470.19,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "IBM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 248.08,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 246.26,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "NFLX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 60.93,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 61.46,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "LIN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 532.61,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 529.72,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SAP": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 213.65,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 207.73,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "CAT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "조건 맞음: 종가 560 위 2일 → 기다려요 · 하락이 멈췄는지 거래량과 함께 다시 판정해요(588달러 넘으면 쫓아 사지 않아요)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:41 KST",
-   "close": 561.74,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 577.03,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 1,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
-   "close": 215.01,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 213.12,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "TXN": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 탈락 → 관심 목록",
+    "스테이지 3단계 → 2단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 분할매수(사는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
-   "close": 281.85,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 288.53,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "RTX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(상승 추세 → 상승 추세 중 조정)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
-   "close": 198.48,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 198.54,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SHEL": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
-   "close": 95.47,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 95.99,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "RY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-27",
    "made": "2026-11-27 07:13 KST",
-   "close": 189.33,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 188.7,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "UNH": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
-   "close": 351.41,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 352.73,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "NVS": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "국면 바뀜(상승 추세 중 조정 → 조정이 깊어짐)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
-   "close": 154.08,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 150.44,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PANW": {
-   "level": null,
-   "reasons": [],
+   "level": "넷",
+   "reasons": [
+    "가격 계획 이탈 — 판정표 위쪽 범위(368.49) 밖으로 올라감(406.33)",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
-   "close": 366.76,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 406.33,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 3,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후) — 시총 50위 안이라 한도 없이"
   },
   "GE": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "조건 맞음: 종가 323.61 위 2일 → 기다려요 · 200일선을 되찾았으니 조정이 끝났는지 다시 판정해요",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 12:54 KST",
-   "close": 323.94,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 331.49,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 1,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "HD": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 362.15,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 357.97,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PG": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 172.86,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 172.97,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "CSCO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "스테이지 1단계 → 3단계",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 관망(가운데) → 분할매도(파는 쪽) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 97.04,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 98.15,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "COST": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 1097.81,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 1081.48,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "CVX": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 212.45,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 213.02,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "PLTR": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 분할매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:42 KST",
-   "close": 172.17,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 171.25,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "LLY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
-   "close": 1392.38,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 1402.79,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "JNJ": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "미너비니 SEPA 관심 목록 → 매수 후보",
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
-   "close": 275.51,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 273.47,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "SKHY": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 분할매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
-   "close": 119.5,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 129.21,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "XOM": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
-   "close": 160.18,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 162.23,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "WMT": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [
     "판정 단계 변화 — Picker 판정 매도(파는 쪽) → 관망(가운데) · 관망 경계 이동이라 판정표가 처리(다시 판정 안 함, 11/29)"
    ],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 11:29 KST",
-   "close": 133.13,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 129.55,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   },
   "AVGO": {
-   "level": null,
-   "reasons": [],
+   "level": "하나",
+   "reasons": [
+    "시장 국면 조정 → 압력(꼭지·바닥 점검)"
+   ],
    "info": [],
    "verdict": "기다려요",
    "judged": "2026-11-26",
    "made": "2026-11-26 07:32 KST",
-   "close": 312.34,
-   "close_date": "2026-11-27",
-   "since": null,
-   "priority": 0
+   "close": 326.95,
+   "close_date": "2026-11-30",
+   "since": "2026-12-01",
+   "priority": 0,
+   "when": "다음 아침 자동 갱신(화~토 06:35 직후)"
   }
  }
 }
