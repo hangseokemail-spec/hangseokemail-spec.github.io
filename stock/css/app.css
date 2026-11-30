@@ -1349,3 +1349,12 @@ a.btn { text-decoration: none; }
 .ai-acts li b { display: block; }
 .ai-kw p { margin: 4px 0; }
 @media (max-width: 640px) { .ai-box { margin: 4px 0 12px; } .rp2-ai { padding: var(--sp-4); } }
+
+/* 내 자산 › 내 종목 사요? 마요? (Picker 판정 + 기업 분석 연결) */
+.sy-card { cursor: default; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.sy-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sy-head { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-1); }
+.sy-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.sy-rest { margin: 10px 0 0; }
+.sy-chip { white-space: nowrap; margin-right: 8px; }
+.sy-card .warn { color: var(--st-caution); }

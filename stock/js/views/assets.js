@@ -7,6 +7,7 @@ import { ACCOUNT_TYPES, typeLabel, loadHoldings, saveHoldings, uid, ensureKrAll,
 import { hasKey, aiReadHoldings } from '../core/ai.js';
 import { kindLabel, requestTicker } from './backtest.js';
 import { todayYm, ymAdd, ymToIso } from '../core/dates.js';
+import { renderHeldVerdicts } from './sayo.js';
 
 let root = null, H = null, filter = { owner: 'all', account: null }, seg = 'summary', compBy = 'name', compMode = 'asset', chartMode = 'donut', merged = true, afterTax = true, view = null, risk = null, riskKey = '';
 const colorMap = new Map();
@@ -121,6 +122,7 @@ async function renderSummary() {
         <div class="fx-line"><span>환율 <b>${v.fx.now.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원</b> · ${esc(fxWhen(v.fx))}</span><button class="btn small ghost" type="button" id="fxBtn">지금 환율로 다시 계산</button></div>
         <div class="facts" style="margin:16px 0 0" id="divFacts"><div class="fact"><div class="lb">연간 예상 배당금</div><div class="v">…</div></div></div>
       </div>
+      <div class="section" id="sayoBox"></div>
       <div class="section" id="riskLine"><span class="cap">위험 점검 중…</span></div>
       <div class="section">
         <div class="section-title">자산 구성<span class="spacer"></span>
@@ -141,6 +143,7 @@ async function renderSummary() {
   $('#addAcc', B)?.addEventListener('click', () => openAccount(null, (a) => { filter = { owner: 'all', account: a.id }; render(); }));
   $('#editAcc', B)?.addEventListener('click', () => openAccount(H.accounts.find((a) => a.id === filter.account)));
   $('#fxBtn', B).onclick = async (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = '환율 받는 중…'; const f = await refreshFx(); render(); toast(`환율 ${f.now.toLocaleString('ko-KR')}원(${fxWhen(f)})으로 다시 계산했어요.`); };
+  renderHeldVerdicts($('#sayoBox', B), mergeByKey(valuate(H, filter).rows));
   $('#toBt', B).onclick = toBacktest;
   $('#toPlan', B).onclick = () => { location.hash = '#plan'; toast('노후 탭의 ‘지금 모은 돈’ 옆 ‘내 자산에서’를 누르면 이 금액이 들어가요. 실제 기록은 자동으로 이어져요.'); };
   // 배당(계좌별로도 나누려고 합치기 전 행으로 계산)
