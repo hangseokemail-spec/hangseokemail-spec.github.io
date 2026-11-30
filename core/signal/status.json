@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-11-30T20:03:44+09:00",
+ "updated": "2026-11-30T20:20:16+09:00",
  "letters": {
-  "core/signal/paper/inbox/20261129-2045-공지-경제리포트함.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-29T20:35:40+09:00"
-  },
   "core/signal/paper/inbox/20261129-2050-hq-회신-카리스석스7일치.md": {
    "app": "paper",
    "status": "next-regular",
@@ -141,6 +136,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-11-30T09:36:24+09:00"
+  },
+  "core/signal/seoks/inbox/20261130-2040-지표기준-맞추기.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-11-30T20:20:16+09:00"
   },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
