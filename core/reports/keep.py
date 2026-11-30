@@ -7,6 +7,10 @@
   rec       월간·주간 추천(제목에 월간·주간·Weekly·Monthly·Top Pick·탑픽·추천·포트폴리오·Watchlist·유망·MP) — 쪽수 상관없이
   industry  네이버 '산업분석' 칸 20쪽 이상
   indepth   그 밖의 칸(투자전략·경제·데일리·국내종목·채권) 30쪽 이상, 또는 제목에 In-depth·심층·Deep Dive·이니시에이션이 있고 20쪽 이상
+  voice     위 셋에 안 걸려도 화자 명부(core/voices/speakers.json)의 한경·매경 베스트 애널리스트가 쓴 리포트 중 해외 내용이 있는 것
+            (11/30 09:38 선생님 "이 사람들이 낸 자료 중 국내 시장만 말고 해외 관련 내용 있는 자료들은 모아줘").
+            화자마다 원장 reports/keep/voices.json에 본 수·해외 수를 세고, 6편 이상 봤는데 해외가 20% 미만이면 '국내 위주'로 두고
+            더는 voice로 모으지 않는다("국내만 추천하거나 국내 주식 위주로 리포트 쓰는 사람은 자연스럽게 빼주고").
 원천: 네이버 증권 리서치 공개 화면(core/reports/SOURCES.md 2-1) + 텔레그램 @getfeed가 이미 받아 둔 원문(reports/telegram/getfeed/links.json의 쪽수)
 두는 곳
   원문 PDF: 서버 디스크 $RUNNER_ROOT/share/reports/keep/<kind>/<YYYY-MM>/ (깃 저장소에 PDF를 쌓으면 금세 1GB를 넘어서)
@@ -22,6 +26,60 @@ CATS = [('invest', 'invest', '투자전략'), ('industry', 'industry', '산업�
         ('daily', 'market', '데일리'), ('company', 'company', '국내종목'), ('debenture', 'debenture', '채권분석')]
 REC = re.compile(r'월간|주간|Weekly|WEEKLY|Monthly|MONTHLY|Top\s*Pick|TOP\s*PICK|탑\s*픽|추천|포트폴리오|Portfolio|Watch\s*list|Watchlist|유망|\bMP\b|최선호', re.I)
 DEEP = re.compile(r'In[-\s]?depth|INDEPTH|심층|Deep\s*Dive|이니시|Initiation|initiate|Big\s*Picture|빅\s*픽처', re.I)
+
+
+HUB = os.environ.get('RUNNER_HUB') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+ABROAD_WORDS = ['미국', 'S&P', '나스닥', 'NASDAQ', '다우', '연준', 'FOMC', 'Fed', '월가', '빅테크', 'M7', '해외', '글로벌', 'Global',
+                '중국', '일본', '유럽', '대만', '인도', '신흥국', '선진국', '엔비디아', '애플', '마이크로소프트', '테슬라', '알파벳',
+                '아마존', '메타', '브로드컴', 'TSMC', 'ASML', '달러', '위안', '엔화', 'ECB', 'BOJ', 'NYSE', 'ETF']
+ABROAD_T = re.compile(r'미국|글로벌|Global|GLOBAL|해외|중국|일본|유럽|대만|인도|신흥국|선진국|S&P|나스닥|연준|FOMC|Fed|달러|빅테크|엔비디아|TSMC|US\b', re.I)
+TICK = re.compile(r'\(([A-Z]{1,5})(?:\s*US)?\)|\b([A-Z]{2,5})\s+US\b')
+VOICE_MIN = 6        # 해외 점수 이 이상이면 '해외 내용 있음'
+DOM_AFTER, DOM_RATIO = 6, 0.2   # 6편 이상 봤는데 해외 비율 20% 미만이면 국내 위주
+
+
+def abroad_score(title, text):
+    s = (title or '') + '\n' + (text or '')
+    return sum(s.count(w) for w in ABROAD_WORDS) + len(TICK.findall(text or '')) + (5 if ABROAD_T.search(title or '') else 0)
+
+
+def pdf_text2(path):
+    try:
+        return subprocess.run(['pdftotext', '-layout', '-l', '2', path, '-'], capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return ''
+
+
+def org_stem(org):
+    return re.sub(r'(금융)?(투자)?증권$', '', org or '').strip()
+
+
+def load_voices(ledger):
+    try:
+        sp = json.load(open(os.path.join(HUB, 'core', 'voices', 'speakers.json'), encoding='utf-8'))['speakers']
+    except (OSError, ValueError, KeyError):
+        sp = []
+    sp = [x for x in sp if x.get('group') in ('kr_best', 'watch') and x.get('org')]
+    p = os.path.join(ledger, 'reports', 'keep', 'voices.json')
+    try:
+        st = json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        st = {'about': 'core/reports/keep.py — 화자별 본 리포트 수·해외 리포트 수. status: track(지켜봄)·abroad(해외도 다룸)·domestic(국내 위주 — voice로 안 모음)', 'by': {}}
+    return sp, st, p
+
+
+def voice_status(v):
+    n, a = v.get('seen', 0), v.get('abroad', 0)
+    if n >= DOM_AFTER and a / n < DOM_RATIO:
+        return 'domestic'
+    if a >= 2 and a / max(n, 1) >= 0.4:
+        return 'abroad'
+    return 'track'
+
+
+def match_speakers(sp, broker, text):
+    head = (text or '')[:6000]
+    return [x for x in sp if org_stem(x['org']) and org_stem(x['org']) in (broker or '') and x['name'] in head]
 
 
 def pages_of(path):
@@ -43,11 +101,14 @@ def decide(cat_ko, title, pages):
     return None
 
 
-def worth_download(cat_ko, title):
-    """쪽수를 재려면 받아야 하므로, 걸릴 가능성이 있는 것만 받는다(국내종목·데일리는 제목에 단서가 있을 때만)."""
+def worth_download(cat_ko, title, broker='', voice_orgs=()):
+    """쪽수를 재려면 받아야 하므로, 걸릴 가능성이 있는 것만 받는다(국내종목·데일리는 제목에 단서가 있을 때만).
+    베스트 애널리스트가 있는 증권사의 데일리·국내종목은 제목에 해외 단서가 있으면 받는다(voice 후보)."""
     if REC.search(title or '') or DEEP.search(title or ''):
         return True
-    return cat_ko in ('산업분석', '투자전략', '경제분석', '채권분석')
+    if cat_ko in ('산업분석', '투자전략', '경제분석', '채권분석'):
+        return True
+    return bool(ABROAD_T.search(title or '')) and any(o in (broker or '') for o in voice_orgs)
 
 
 async def scan(page_cat, api, since, scrolls):
@@ -114,6 +175,9 @@ def main():
     except (OSError, ValueError):
         idx = {'about': 'core/reports/keep.py — 쓸 만한 리포트 보관 목록(원문은 서버 share/reports/keep)', 'kept': {}, 'seen': {}}
     new, checked, fail = [], 0, 0
+    sp, vst, vst_p = load_voices(a.ledger)
+    live = [x for x in sp if vst['by'].get(x['name'], {}).get('status') != 'domestic']
+    voice_orgs = sorted({org_stem(x['org']) for x in live if org_stem(x['org'])})
 
     # 1) 텔레그램 @getfeed가 이미 받아 둔 원문(쪽수 있음) — 새로 안 받음
     try:
@@ -142,7 +206,7 @@ def main():
                 if key in idx['kept'] or key in idx['seen']:
                     continue
                 t = (it.get('title') or '').strip()
-                if not worth_download(cat_ko, t):
+                if not worth_download(cat_ko, t, it.get('brokerName', ''), voice_orgs):
                     continue
                 cand.append({'key': key, 'nid': str(it['nid']), 'cat': cat_ko, 'title': t, 'broker': it.get('brokerName', ''),
                              'date': str(it.get('writeDate')), 'item': it.get('itemName') or it.get('industryName') or '',
@@ -171,6 +235,20 @@ def main():
         checked += 1
         pg = pages_of(tmp)
         kind = decide(r['cat'], r['title'], pg)
+        who, ab = [], 0
+        if sp:
+            txt = pdf_text2(tmp)
+            who = match_speakers(sp, r['broker'], txt)
+            if who:
+                ab = abroad_score(r['title'], txt)
+                for x in who:
+                    v = vst['by'].setdefault(x['name'], {'org': x['org'], 'seen': 0, 'abroad': 0})
+                    v['seen'] += 1
+                    v['abroad'] += 1 if ab >= VOICE_MIN else 0
+                    v['last'] = r['date']
+                    v['status'] = voice_status(v)
+                if not kind and ab >= VOICE_MIN and any(vst['by'][x['name']]['status'] != 'domestic' for x in who):
+                    kind = 'voice'
         idx['seen'][r['key']] = {'pages': pg, 'at': NOW.strftime('%Y-%m-%d')}
         if kind:
             folder = os.path.join(a.store, kind, r['date'][:7])
@@ -180,6 +258,9 @@ def main():
             row = {'kind': kind, 'title': r['title'], 'broker': r['broker'], 'date': r['date'], 'cat': r['cat'], 'item': r['item'],
                    'pages': pg, 'url': r['url'], 'pdf_url': u, 'server_pdf': os.path.relpath(f, a.store), 'via': 'naver',
                    'kept_at': NOW.isoformat(timespec='minutes')}
+            if who:
+                row['speakers'] = [x['name'] for x in who]
+                row['abroad'] = ab
             idx['kept'][r['key']] = row
             new.append(row)
         else:
@@ -190,6 +271,8 @@ def main():
     idx['updated'] = NOW.isoformat(timespec='minutes')
     os.makedirs(os.path.dirname(idx_p), exist_ok=True)
     json.dump(idx, open(idx_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    vst['updated'] = NOW.isoformat(timespec='minutes')
+    json.dump(vst, open(vst_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     day_p = os.path.join(os.path.dirname(idx_p), NOW.strftime('%Y-%m-%d') + '.json')
     old = []
     try:
