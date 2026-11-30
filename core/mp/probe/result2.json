@@ -1,0 +1,903 @@
+{
+ "naver": {
+  "invest": {
+   "n": 615,
+   "url": "https://stock.naver.com/research/invest"
+  },
+  "daily": {
+   "n": 615,
+   "url": "https://stock.naver.com/research/daily"
+  },
+  "global": {
+   "n": 0,
+   "url": "https://stock.naver.com/research/global"
+  },
+  "overseas": {
+   "n": 0,
+   "url": "https://stock.naver.com/research/overseas"
+  },
+  "industry": {
+   "n": 599,
+   "url": "https://stock.naver.com/research/industry"
+  }
+ },
+ "naver_hits": {
+  "신한투자증권": [
+   {
+    "cat": "daily",
+    "title": "12월 해외주식 탑픽 10선",
+    "nid": "38318",
+    "date": "2026-11-27"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF 수급 Weekly; 인도 ETF로 자금이 몰리는 이유",
+    "nid": "40961",
+    "date": "2026-11-26"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (11월 20일)",
+    "nid": "38251",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (11월 13일)",
+    "nid": "38161",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "invest",
+    "title": "[2027 해외기업 전망] 글로벌 탑픽스 (Global Top Picks)",
+    "nid": "40808",
+    "date": "2026-11-12"
+   },
+   {
+    "cat": "invest",
+    "title": "[2027년 퀀트/ETF 전망] 이익의 다음 파동",
+    "nid": "40737",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (11월 06일)",
+    "nid": "38081",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "KRICS: 산업분류 변화에서 지수·ETF 영향까지",
+    "nid": "40700",
+    "date": "2026-11-04"
+   },
+   {
+    "cat": "daily",
+    "title": "11월 해외주식 탑픽 10선",
+    "nid": "37986",
+    "date": "2026-10-30"
+   },
+   {
+    "cat": "invest",
+    "title": "Anthropic IPO 수혜 ETF, 지수 편입비 분석",
+    "nid": "40633",
+    "date": "2026-10-29"
+   },
+   {
+    "cat": "invest",
+    "title": "[2027 미국 주식시장 전망] 이카로스의 날개",
+    "nid": "40626",
+    "date": "2026-10-29"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (10월 23일)",
+    "nid": "37916",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (10월 16일)",
+    "nid": "37834",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF 수급 Weekly; 신규 상장 및 수급 쏠림 ETF",
+    "nid": "40464",
+    "date": "2026-10-15"
+   },
+   {
+    "cat": "invest",
+    "title": "변화하는 미국 주식시장의 주도주 구성",
+    "nid": "40438",
+    "date": "2026-10-13"
+   },
+   {
+    "cat": "daily",
+    "title": "신한 해외주식 Weekly (10월 8일)",
+    "nid": "37753",
+    "date": "2026-10-12"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF 리밸런싱 수급 영향 분석",
+    "nid": "40407",
+    "date": "2026-10-08"
+   }
+  ],
+  "하나증권": [
+   {
+    "cat": "invest",
+    "title": "[실전 퀀트(Quant MP)] 변동성 끝자락 시그널, VIX 고점 대비 - 25%",
+    "nid": "40950",
+    "date": "2026-11-25"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: AI와 긴축의 딜레마",
+    "nid": "40937",
+    "date": "2026-11-24"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 LLM 액티브",
+    "nid": "40912",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 AI병목 인프라 액티브",
+    "nid": "40911",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "invest",
+    "title": "[2026년 전망포럼] 글로벌 ETF: 예정된 한계와 회복의 시간 - AI 자본조달 리스크와 매크로 환경의 연결고",
+    "nid": "40910",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "invest",
+    "title": "[ETF Playbook] 체급보다 체력: 잘 버티거나, 더 남기거나",
+    "nid": "40890",
+    "date": "2026-11-20"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: NVIDIA 실적과 Anthropic IPO, AI 반등의 조건",
+    "nid": "40856",
+    "date": "2026-11-17"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 미국 초대형주 TOP10",
+    "nid": "40836",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 만기매칭 우량 회사채 27-11 액티브",
+    "nid": "40835",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "invest",
+    "title": "[Total ETF] 예정된 한계와 회복의 시간 - AI 자본조달 리스크와 매크로 환경의 연결고리",
+    "nid": "40784",
+    "date": "2026-11-10"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 나스닥100 + 미국채 채권혼합",
+    "nid": "40768",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 코스피200 커버드콜 액티브: 5% OTM, 15% 타겟",
+    "nid": "40767",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 중기채권 액티브, 현대차 로보틱스 채권혼합",
+    "nid": "40766",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 삼성전기 고정 AI 핵심기판",
+    "nid": "40765",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 선거 이후의 정책, 실적 이후의 선택",
+    "nid": "40694",
+    "date": "2026-11-03"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 메모리반도체 TOP3 채권혼합 액티브",
+    "nid": "40680",
+    "date": "2026-11-02"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 삼성그룹 테크 TOP3 & 하드웨어",
+    "nid": "40679",
+    "date": "2026-11-02"
+   },
+   {
+    "cat": "invest",
+    "title": "[실전 퀀트(Quant MP)] 주도 섹터 변경 가능성과 11월 특유 계절성",
+    "nid": "40622",
+    "date": "2026-10-28"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF Catch-up KRICS 도입에 따른 KRX 주요 지수 방법론 개정 (2)",
+    "nid": "40604",
+    "date": "2026-10-27"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 금리보다 실적, 성장보다 현금",
+    "nid": "40603",
+    "date": "2026-10-27"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] SpaceX 밸류체인",
+    "nid": "40587",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 미국 AI테크 플랫폼 TOP10",
+    "nid": "40586",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 코리아 Top5+ 채권혼합 액티브",
+    "nid": "40585",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF Catch-up KRICS 도입에 따른 KRX 주요 지수 방법론 개정",
+    "nid": "40556",
+    "date": "2026-10-22"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 증명해야 할 시기",
+    "nid": "40536",
+    "date": "2026-10-20"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] NVIDIA 고정 미국 AI반도체",
+    "nid": "40513",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 MLCC&기판",
+    "nid": "40512",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 미국 CPU반도체 TOP3+",
+    "nid": "40510",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 미국 피지컬AI 액티브",
+    "nid": "40509",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 액티브: 미국 배당다우존스, 27-12 금융채 만기매칭",
+    "nid": "40507",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 반도체 소부장 액티브",
+    "nid": "40504",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 높아진 난이도",
+    "nid": "40446",
+    "date": "2026-10-13"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 미국 AI에이전트 액티브",
+    "nid": "40429",
+    "date": "2026-10-12"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 MLCC & 기판 TOP4+",
+    "nid": "40428",
+    "date": "2026-10-12"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] AI반도체 액티브, 29-11 회사채 만기매칭 액티브",
+    "nid": "40427",
+    "date": "2026-10-12"
+   },
+   {
+    "cat": "invest",
+    "title": "Google과 Unity의 협력. Roblox 부담 확대 - Google Picks Unity: Roblox's 18+ Ambitions Get More Crow",
+    "nid": "40414",
+    "date": "2026-10-08"
+   },
+   {
+    "cat": "invest",
+    "title": "[New K-ETF] 글로벌 DRAM 반도체+",
+    "nid": "40379",
+    "date": "2026-10-06"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global ETF] ETF 트렌드 & 포트폴리오: Market Breadth 축소 국면",
+    "nid": "40378",
+    "date": "2026-10-06"
+   },
+   {
+    "cat": "invest",
+    "title": "ETF Unboxing AI 밸류체인 ETF(3) AI 도입 수혜 기업",
+    "nid": "40376",
+    "date": "2026-10-06"
+   }
+  ],
+  "키움증권": [
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 글로벌 AI병목 인프라, 글로벌LLM 등 ETF 2종 상장",
+    "nid": "40929",
+    "date": "2026-11-24"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (11/23)",
+    "nid": "40920",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 미국 초대형주TOP10, 만기매칭형채권 등 ETF 2종 상장",
+    "nid": "40845",
+    "date": "2026-11-17"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (11/16)",
+    "nid": "40830",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "invest",
+    "title": "2027년 글로벌 주식·ETF 전략: 머니게임",
+    "nid": "40786",
+    "date": "2026-11-11"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : AI핵심기판, 코스피200커버드콜 액티브, 나스닥+美단기채 등 ETF 6종 상장",
+    "nid": "40777",
+    "date": "2026-11-10"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (11/09)",
+    "nid": "40753",
+    "date": "2026-11-09"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 삼성그룹 IT + HW, 글로벌 메모리+채권 등 ETF 2종 상장",
+    "nid": "40684",
+    "date": "2026-11-03"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (11/02)",
+    "nid": "40671",
+    "date": "2026-11-02"
+   },
+   {
+    "cat": "invest",
+    "title": "오늘은 어떤 ETF를 볼까? - 미국 ETF 신규상장 트렌드",
+    "nid": "40642",
+    "date": "2026-10-30"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 국내 시총Top5+채권, 美 AI플랫폼, 스페이스X 밸류체인 등 ETF 3종 상장",
+    "nid": "40594",
+    "date": "2026-10-27"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (10/26)",
+    "nid": "40588",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 반도체 소부장, 美 피지컬AI, CPU반도체, 글로벌MLCC&기판 등 ETF 7종 상장",
+    "nid": "40539",
+    "date": "2026-10-21"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (10/19)",
+    "nid": "40520",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : AI반도체, 글로벌MLCC&기판, 美 AI에이전트 등 ETF 4종 상장",
+    "nid": "40435",
+    "date": "2026-10-13"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (10/12)",
+    "nid": "40424",
+    "date": "2026-10-12"
+   },
+   {
+    "cat": "invest",
+    "title": "뉴 ETF 라인 업 : 글로벌 DRAM 반도체 ETF 1종 상장",
+    "nid": "40384",
+    "date": "2026-10-07"
+   },
+   {
+    "cat": "invest",
+    "title": "Kiwoom ETF Weekly (10/06)",
+    "nid": "40382",
+    "date": "2026-10-06"
+   }
+  ],
+  "유안타증권": [
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.27)",
+    "nid": "38328",
+    "date": "2026-11-27"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.26)",
+    "nid": "38325",
+    "date": "2026-11-27"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.25)",
+    "nid": "38295",
+    "date": "2026-11-25"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.24)",
+    "nid": "38278",
+    "date": "2026-11-24"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 주간 시황 (26.11.23)",
+    "nid": "38266",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "invest",
+    "title": "[Beyond Memory, Taiwan] AI 포트폴리오의 완성, 2027년 대만 투자전략",
+    "nid": "40894",
+    "date": "2026-11-20"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.20)",
+    "nid": "38245",
+    "date": "2026-11-20"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.19)",
+    "nid": "38221",
+    "date": "2026-11-19"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.18)",
+    "nid": "38212",
+    "date": "2026-11-18"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.17)",
+    "nid": "38196",
+    "date": "2026-11-17"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 주간 시황 (26.11.16)",
+    "nid": "38178",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.13)",
+    "nid": "38176",
+    "date": "2026-11-16"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.11)",
+    "nid": "38121",
+    "date": "2026-11-11"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.10)",
+    "nid": "38119",
+    "date": "2026-11-11"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.06)",
+    "nid": "38076",
+    "date": "2026-11-06"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.05)",
+    "nid": "38056",
+    "date": "2026-11-05"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.11.04)",
+    "nid": "38041",
+    "date": "2026-11-04"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 주간 시황 (26.11.02)",
+    "nid": "38013",
+    "date": "2026-11-02"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.30)",
+    "nid": "37998",
+    "date": "2026-10-30"
+   },
+   {
+    "cat": "invest",
+    "title": "[2027년 ETF 투자전략] Cooling Down",
+    "nid": "40635",
+    "date": "2026-10-29"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.28)",
+    "nid": "37964",
+    "date": "2026-10-28"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 주간 시황 (26.10.26)",
+    "nid": "37933",
+    "date": "2026-10-26"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.23)",
+    "nid": "37911",
+    "date": "2026-10-23"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.22)",
+    "nid": "37890",
+    "date": "2026-10-22"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.21)",
+    "nid": "37875",
+    "date": "2026-10-21"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.20)",
+    "nid": "37862",
+    "date": "2026-10-20"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 주간 시황 (26.10.19)",
+    "nid": "37848",
+    "date": "2026-10-19"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.16)",
+    "nid": "37830",
+    "date": "2026-10-16"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.15)",
+    "nid": "37806",
+    "date": "2026-10-15"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.14)",
+    "nid": "37791",
+    "date": "2026-10-14"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.13)",
+    "nid": "37777",
+    "date": "2026-10-13"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.08)",
+    "nid": "37741",
+    "date": "2026-10-08"
+   },
+   {
+    "cat": "invest",
+    "title": "[ETF Spectrum] Agentic AI, CPU를 다시 움직이다",
+    "nid": "40397",
+    "date": "2026-10-07"
+   },
+   {
+    "cat": "daily",
+    "title": "유안타 AI 미국 주식시장 마감 시황 (26.10.07)",
+    "nid": "37723",
+    "date": "2026-10-07"
+   }
+  ],
+  "iM증권": [
+   {
+    "cat": "industry",
+    "title": "삼성 휴머노이드에 대한 기대, 공급망에 대한 선별 접근과 ETF 수급 체크",
+    "nid": "47280",
+    "date": "2026-11-30"
+   },
+   {
+    "cat": "invest",
+    "title": "[2027년 해외주식 전망] AI는 흔들려도 미국은 흔들리지 않는다",
+    "nid": "40879",
+    "date": "2026-11-19"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global Watchlist] 서민경제 Long은 우월전략. AI도 업사이드에 주목",
+    "nid": "40803",
+    "date": "2026-11-12"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global Watchlist] 다시 AI 업사이드 리스크도 고민해볼 시점",
+    "nid": "40614",
+    "date": "2026-10-28"
+   },
+   {
+    "cat": "invest",
+    "title": "[Global Watchlist] AI가 이리저리 흔들려도 미국은 흔들리지 않는다",
+    "nid": "40462",
+    "date": "2026-10-15"
+   }
+  ],
+  "DS투자증권": [
+   {
+    "cat": "invest",
+    "title": "[DS 미국주식] 젠슨 황이 떠난 자리, 흔들리는 AI 산업의 지형도",
+    "nid": "40871",
+    "date": "2026-11-18"
+   }
+  ],
+  "IBK투자증권": [
+   {
+    "cat": "invest",
+    "title": "[IBKS 전략] 11월 LONG SHORT Portfolio",
+    "nid": "40665",
+    "date": "2026-11-02"
+   }
+  ],
+  "한화투자증권": [
+   {
+    "cat": "invest",
+    "title": "[EPS LIVE #234] 11월부터 6개월, 진짜모멘텀 TOP10 종목",
+    "nid": "40637",
+    "date": "2026-10-29"
+   }
+  ],
+  "유진투자증권": [
+   {
+    "cat": "invest",
+    "title": "ETF Strategy - 원유 선물 백워데이션, 금(Gold) 투자",
+    "nid": "40605",
+    "date": "2026-10-27"
+   },
+   {
+    "cat": "invest",
+    "title": "“ETF 모으기”: 배당 수익률 상위 ETF, 커버드콜 ETF",
+    "nid": "40557",
+    "date": "2026-10-22"
+   }
+  ],
+  "대신증권": [
+   {
+    "cat": "invest",
+    "title": "투자 유망 주식/ETF/펀드",
+    "nid": "40396",
+    "date": "2026-10-07"
+   }
+  ],
+  "SK증권": [
+   {
+    "cat": "industry",
+    "title": "해외주식: AI 서버는 어디에 쓰일까?",
+    "nid": "47122",
+    "date": "2026-11-23"
+   },
+   {
+    "cat": "industry",
+    "title": "10 월 여수신 동향 – 조달 포트폴리오 악화는 ing 형",
+    "nid": "46962",
+    "date": "2026-11-12"
+   }
+  ]
+ },
+ "samsung": {
+  "error": "Page.goto: Timeout 60000ms exceeded.\nCall log:\nnavigating to \"https://www.samsungpop.com/?MENU_CODE=M1231752589437\", waiting until \"load\"\n",
+  "requests": [
+   "https://www.samsungpop.com/main/fast.do?cmd=fastMenuJSon"
+  ]
+ },
+ "mirae": {
+  "status": 200,
+  "url": "https://securities.miraeasset.com/bbs/board/message/list.do?categoryId=1539",
+  "text_len": 0,
+  "text_head": "",
+  "links": [],
+  "requests": [
+   "https://securities.miraeasset.com/bbs/board/message/list.do?categoryId=1539"
+  ]
+ },
+ "hankyung": {
+  "status": 200,
+  "url": "https://markets.hankyung.com/consensus",
+  "text_len": 5048,
+  "text_head": "본문 바로가기\n전체메뉴\n통합검색\n신문 구독\n한경 프리미엄9 구독\n로그인\n한경코리아마켓\n시황·전망\n기업·종목\n펀드·ETF\n채권·선물\n시장지표\nKEDI\n마켓\nMAP\n한경 종목+\n컨센서스\n한경증권\n코리아마켓TV\n주간 목표 상향 TOP10\nTOP\n9\n\n동아제약\n\n000640\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27\nTOP\n10\n\nCJ ENM\n\n035760\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26\nTOP\n1\n기업\n\n한미약품\n\n128940\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27\nTOP\n2\n기업\n\n한국콜마\n\n161890\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30\nTOP\n3\n기업\n\n현대모비스\n\n012330\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25\nTOP\n4\n기업\n\n스튜디오드래곤\n\n253450\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26\nTOP\n5\n기업\n\n현대차\n\n005380\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25\nTOP\n6\n기업\n\n기아\n\n000270\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25\nTOP\n7\n기업\n\n코스메카코리아\n\n241710\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30\nTOP\n8\n기업\n\nS-Oil\n\n010950\n\n작성자\n노우호,황현식\n발행기관\n메리츠증권\n발표일\n2026.11.30\nTOP\n9\n기업\n\n동아제약\n\n000640\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27\nTOP\n10\n기업\n\nCJ ENM\n\n035760\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26\nTOP\n1\n\n한미약품\n\n128940\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27\nTOP\n2\n\n한국콜마\n\n161890\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30\n이전 슬라이드\n다음 슬라이드\n애널리스트\n최근 3개월\n박준형\n\nSK증권\n\n스코어\n별점 1.5\n평가 정확도\n69%\n이승은\n\n유안타증권\n\n스코어\n별점 1.5\n평가 정확도\n67%\n이현지\n\n유진투자증권\n\n스코어\n별점 1.5\n평가 정확도\n62%\n리포트 조회\n전체\n기업\n산업\n시장\n경제\n파생\n날짜\n최근 7일\n1개월\n6개월\n1년\n1개월\n투자의견\n전체\n강력매수\n매수\n단기매수\n보유\n매도\n투자의견 없음\n전체\n목표주가 상/하향\n전체\n상향\n유지\n하향\n전체\n종목검색\n코드: 종목명\n검색\n전체\n제목\n작성자\n발행기관\n전체\n검색\n50개 단위\n100개 단위\n200개 단위\n50개 단위\n제목\t목표주가\t작성자\t발행기관\t발표일\n\n기업\n누보(332290) 완효성 코팅비료와 말차 수출로 주목받는 K-농업 기업\n\t-\t이나연,권지승\t한국IR협의회\t2026.11.30\n\n기업\n폴레드(487580) 유아용품의 영역을 넓혀가는 기업\n\t-\t채윤석,정수현\t한국IR협의회\t2026.11.30\n\n시장\n얼어붙은 투심에도 시선은 위로\n\t-\t강혜성\t상상인증권\t2026.11.30\n\n산업\n블랙프라이데이? K-뷰티 프라이데이!\n\t-\t송지연\t상상인증권\t2026.11.3",
+  "links": [
+   "신문 구독 | https://members.hankyung.com/?utm_source=dotcom&utm_medium=top&utm_campaign=affiliate",
+   "펀드·ETF | https://www.hankyung.com/koreamarket/1116",
+   " | https://markets.hankyung.com/equity-product/etf",
+   "TOP\n9\n\n동아제약\n\n000640\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27 | /consensus/view/654603",
+   "TOP\n10\n\nCJ ENM\n\n035760\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26 | /consensus/view/654564",
+   "TOP\n1\n기업\n\n한미약품\n\n128940\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27 | /consensus/view/654601",
+   "TOP\n2\n기업\n\n한국콜마\n\n161890\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30 | /consensus/view/654638",
+   "TOP\n3\n기업\n\n현대모비스\n\n012330\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25 | /consensus/view/654545",
+   "TOP\n4\n기업\n\n스튜디오드래곤\n\n253450\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26 | /consensus/view/654565",
+   "TOP\n5\n기업\n\n현대차\n\n005380\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25 | /consensus/view/654543",
+   "TOP\n6\n기업\n\n기아\n\n000270\n\n작성자\n권순우\n발행기관\nSK증권\n발표일\n2026.11.25 | /consensus/view/654544",
+   "TOP\n7\n기업\n\n코스메카코리아\n\n241710\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30 | /consensus/view/654637",
+   "TOP\n8\n기업\n\nS-Oil\n\n010950\n\n작성자\n노우호,황현식\n발행기관\n메리츠증권\n발표일\n2026.11.30 | /consensus/view/654627",
+   "TOP\n9\n기업\n\n동아제약\n\n000640\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27 | /consensus/view/654603",
+   "TOP\n10\n기업\n\nCJ ENM\n\n035760\n\n작성자\n김회재\n발행기관\n대신증권\n발표일\n2026.11.26 | /consensus/view/654564",
+   "TOP\n1\n\n한미약품\n\n128940\n\n작성자\n이선경\n발행기관\nSK증권\n발표일\n2026.11.27 | /consensus/view/654601",
+   "TOP\n2\n\n한국콜마\n\n161890\n\n작성자\n한유정\n발행기관\n한화투자증권\n발표일\n2026.11.30 | /consensus/view/654638",
+   "박준형\n\nSK증권\n\n스코어\n별점 1.5\n평가 정확도\n69% | /analyst/view/00170022",
+   "이승은\n\n유안타증권\n\n스코어\n별점 1.5\n평가 정확도\n67% | /analyst/view/00290026",
+   "이현지\n\n유진투자증권\n\n스코어\n별점 1.5\n평가 정확도\n62% | /analyst/view/00120047",
+   "누보(332290) 완효성 코팅비료와 말차 수출로 주목받는 K-농업 기업 | /consensus/view/654647",
+   "폴레드(487580) 유아용품의 영역을 넓혀가는 기업 | /consensus/view/654646",
+   "얼어붙은 투심에도 시선은 위로 | /consensus/view/654645",
+   "블랙프라이데이? K-뷰티 프라이데이! | /consensus/view/654644",
+   "상상인 Macro Daily | /consensus/view/654643",
+   "10월 은행 금리: 4분기 소폭의 마진 상승을 전망 | /consensus/view/654642",
+   "라인메탈 Capital Market Day 리뷰: 실적 목표 현실화, 추가 디레이팅 제한 | /consensus/view/654641",
+   "라인메탈 Capital Market Day 리뷰: 실적 목표 현실화, 추가 디레이팅 제한 | /consensus/view/654640",
+   "아모레퍼시픽(090430) 화장품 Corporate Day 후기 | /consensus/view/654639",
+   "한국콜마(161890) 화장품 Corporate Day 후기 | /consensus/view/654638",
+   "코스메카코리아(241710) 화장품 Corporate Day 후기 | /consensus/view/654637",
+   "달바글로벌(483650) 화장품 Corporate Day 후기 | /consensus/view/654636",
+   "브이티(018290) 화장품 Corporate Day 후기 | /consensus/view/654635",
+   "코스맥스(192820) 화장품 Corporate Day 후기 | /consensus/view/654634",
+   "아로마티카(0015N0) 화장품 Corporate Day 후기 | /consensus/view/654633",
+   "앤트로픽, 나스닥100 편입 카운트다운 | /consensus/view/654632",
+   "중국 증시, 바닥을 통과하나? | /consensus/view/654631",
+   "통신서비스 weekly | /consensus/view/654630",
+   "Retail Weekly Talk | /consensus/view/654629",
+   "F&B Weekly Talk | /consensus/view/654628",
+   "S-Oil(010950) 여전한 공급병목 | /consensus/view/654627",
+   "솔브레인(357780) 반등 기회는 남아있다 | /consensus/view/654626",
+   "NHN(181710) 네오클라우드 기업으로 사업구조 개편 중 | /consensus/view/654625",
+   "morning meeting brief | /consensus/view/654624",
+   "SpaceX, 재생에너지+BESS로 AIDC 건설 계획 | /consensus/view/654623",
+   "다시 주목할 저탄소 플랜트 발주시장 | /consensus/view/654622",
+   "RPS 일몰과 국내 전력시장의 구조적 변화 | /consensus/view/654621",
+   "Daily Forex Live | /consensus/view/654620",
+   "현대모비스(012330) 업종 내에서 가장 좋은 이익 모멘텀 | /consensus/view/654619",
+   "두산로보틱스(454910) 수주를 통한 증명이 필요할 27년 | /consensus/view/654618",
+   "현대차(005380) 내수가 반등하고 HMGMA 가동률도 올라와준다면 | /consensus/view/654617",
+   "HD현대중공업(329180) 마지막까지 가져갈 조선사 | /consensus/view/654616",
+   "한화오션(042660) 높은산 깊은 골 | /consensus/view/654615",
+   "삼성중공업(010140) 변동성이 커질 수록 빛나는 조선사 | /consensus/view/654614",
+   "쉽지 않음에도, 다시 한번 | /consensus/view/654613",
+   "[조선 전망] 녹록지 않은 업황, 만만치 않은 경쟁 | /consensus/view/654612",
+   "start with ibks | /consensus/view/654611",
+   "ibks morning brief | /consensus/view/654610",
+   "[인터넷/게임] IBKS Daily | /consensus/view/654609",
+   "wake up! 아침에 슼 | /consensus/view/654608",
+   "[에이피알] 에이피알의 브랜드501 인수 관련 코멘트 | /consensus/view/654607",
+   "[ESG snapshot] 공시대상 기업집단 내부현황 분석 보고서 발간 | /consensus/view/654606",
+   "Global Carbon Daily | /consensus/view/654605",
+   "보령(003850) 수출 확대와 국내 영업망 확장에 주목 | /consensus/view/654604",
+   "동아제약(000640) 본업 성장에 지배구조 개편 효과까지 | /consensus/view/654603",
+   "종근당(185750) 실적 공백기, R&D 모멘텀에 주목 | /consensus/view/654602",
+   "한미약품(128940) 기술이전으로 증명한 R&D 경쟁력 | /consensus/view/654601",
+   "대원제약(003220) 4분기 회복, R&D 모멘텀 주목 | /consensus/view/654600",
+   "영원무역(111770) 좋지 않은 여건, 그럼에도 실적 방어력은 우수 | /consensus/view/654599",
+   "LG씨엔에스(064400) 본업의 안정성 + AI의 확장성 | /consensus/view/654598",
+   "트레이딩뷰 | https://kr.tradingview.com/",
+   "이코노믹 캘린더 | https://kr.tradingview.com/economic-calendar/",
+   "스크리너 | https://kr.tradingview.com/screener/"
+  ],
+  "requests": [
+   "https://markets.hankyung.com/consensus",
+   "https://markets.hankyung.com/api/consensus/search/stock",
+   "https://markets.hankyung.com/pdf/2026/11/20261127070134302_0_ko.png",
+   "https://markets.hankyung.com/pdf/2026/11/261130_7._%C3%83_%C3%83_%C3%82%C2%B1%C3%82%C2%B9%C3%83_%C3%83_%C3%82%C2%B8%C3%82%C2%B6_Corp_Day_%C3%83_%C3%83_%C3%82%C2%B1%C3%83%C2%A2.png",
+   "https://markets.hankyung.com/pdf/2026/11/20261119143508538_4_ko.png",
+   "https://markets.hankyung.com/pdf/2026/11/60374_261126_Media_SD.png",
+   "https://markets.hankyung.com/pdf/2026/11/20261119143508538_3_ko.png",
+   "https://markets.hankyung.com/pdf/2026/11/261130_6._%C3%83_%C3%83_%C3%82%C2%BD%C3%82%C2%BA%C3%82%C2%B8%C3%83_%C3%83_%C3%82%C2%AB%C3%83_%C3%83_%C3%82%C2%B8%C3%82%C2%AE%C3%82%C2%BE%C3%83__Corp_Day_%C3%83_%C3%83_%C3%82%C2%B1%C3%83%C2%A2.png",
+   "https://markets.hankyung.com/pdf/2026/11/20261027130026928K_02.png",
+   "https://markets.hankyung.com/pdf/2026/11/20261127080642502_0_ko.png",
+   "https://markets.hankyung.com/pdf/2026/11/60376_261126_Media_ENM.png",
+   "https://markets.hankyung.com/api/v2/consensus/search/report?page=1&reportType=ALL&fromDate=2026-10-30&toDate=2026-11-30&gradeCode=ALL&changePrices=ALL&searchType=ALL&reportRange=50",
+   "https://www.hankyung.com/ext-api/promotion",
+   "https://hkstatic.hankyung.com/resource/menu/list.js?v=20261113",
+   "https://www.google.com/ccm/collect?rcb=9&frm=0&apvc=1&ae=g&auid=1402672337.1795998492&dt=%ED%95%9C%EA%B2%BD%20%EC%BB%A8%EC%84%BC%EC%84%9C%EC%8A%A4%20%7C%20%ED%95%9C%EA%B5%AD%EA%B2%BD%EC%A0%9C&en=page_view&dl=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&scrsrc=www.googletagmanager.com&rnd=885974717.1795998492&navt=n&npa=0&ep.ads_data_redaction=0&gtm=45He6bh1v77840220za200zd77840220xeaxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616986~115938466~115938468~117628656~119381663~120385423~120469145~120469153~121049589~121246026~121246034~123785232&tft=1795998492368&tfd=2894&fmt=8",
+   "https://cm.g.doubleclick.net/partnerpixels?us_privacy=1---&gpp_sid=-1&url=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus",
+   "https://securepubads.g.doubleclick.net/gampad/ads?pvsid=356059019967462&correlator=1100703196508063&eid=95408119%2C122882288%2C122882292&output=ldjh&gdfp_req=1&vrg=202611120201&ptt=17&impl=fifs&us_privacy=1---&gpp_sid=-1&iu_parts=3448900%2ChdsB_consensus&enc_prev_ius=%2F0%2F1&prev_iu_szs=970x250&ifi=1&didk=71929560&dids=div-gpt-ad-1686617127230-0&adfs=64308798&sfv=1-0-45&sc=1&cookie_enabled=1&abxe=1&dt=1795998492898&lmt=1795998492&adxs=155&adys=844&biw=1280&bih=720&scr_x=0&scr_y=0&btvi=1&ucis=1&oid=2&u_his=2&u_h=720&u_w=1280&u_ah=720&u_aw=1280&u_cd=24&u_sd=1&dmc=2&bc=31&nvt=1&uach=WyJMaW51eCIsIjcuMC4wIiwieDg2IiwiIiwiMTMwLjAuNjcyMy4zMSIsbnVsbCwwLG51bGwsIjY0IixbWyJDaHJvbWl1bSIsIjEzMC4wLjY3MjMuMzEiXSxbIkhlYWRsZXNzQ2hyb21lIiwiMTMwLjAuNjcyMy4zMSJdLFsiTm90P0FfQnJhbmQiLCI5OS4wLjAuMCJdXSwwXQ..&url=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&vis=1&psz=1280x4124&msz=1280x250&fws=0&ohw=0&a3p=Eh0KDmVzcC5jcml0ZW8uY29tGM3R6M6iNEgAUgIIZA..&dlt=1795998489667&idt=2007&adks=1942431649&frm=20&eoidce=1&pgls=CAs.",
+   "https://securepubads.g.doubleclick.net/gampad/ads?pvsid=356059019967462&correlator=1100703196508063&eid=95408119%2C122882288%2C122882292&output=ldjh&gdfp_req=1&vrg=202611120201&ptt=17&impl=fifs&us_privacy=1---&gpp_sid=-1&iu_parts=3448900%2ChdsB01_Bottom01&enc_prev_ius=%2F0%2F1&prev_iu_szs=970x250%7C970x90&ifi=2&didk=582811380&dids=div-gpt-ad-1648604558775-0&adfs=3997440031&sfv=1-0-45&sc=1&cookie_enabled=1&abxe=1&dt=1795998492982&lmt=1795998492&adxs=50&adys=4554&biw=1280&bih=720&scr_x=0&scr_y=0&btvi=3&ucis=2&oid=2&u_his=2&u_h=720&u_w=1280&u_ah=720&u_aw=1280&u_cd=24&u_sd=1&dmc=2&bc=31&nvt=1&uach=WyJMaW51eCIsIjcuMC4wIiwieDg2IiwiIiwiMTMwLjAuNjcyMy4zMSIsbnVsbCwwLG51bGwsIjY0IixbWyJDaHJvbWl1bSIsIjEzMC4wLjY3MjMuMzEiXSxbIkhlYWRsZXNzQ2hyb21lIiwiMTMwLjAuNjcyMy4zMSJdLFsiTm90P0FfQnJhbmQiLCI5OS4wLjAuMCJdXSwwXQ..&url=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&vis=1&psz=1180x31&msz=1180x0&fws=0&ohw=0&a3p=Eh0KDmVzcC5jcml0ZW8uY29tGM3R6M6iNEgAUgIIZA..&dlt=1795998489667&idt=2007&adks=3430346040&frm=20&eoidce=1&pgls=CAs.",
+   "https://analytics.google.com/g/collect?v=2&tid=G-YR1S7BMWY7&gtm=45je6bh1v9103249648za20ozb77840220zd77840220xf1&_p=1795998491594&_gaz=1&gcd=13l3l3l3l1l1&npa=0&dma=0&ecid=1164335899&_eu=EAAAAGAC&are=1&cid=178484014.1795998493&ec_mode=a&frm=0&ir=1&pscdl=noapi&rcb=7&sr=1280x720&uaa=x86&uab=64&uafvl=Chromium%3B130.0.6723.31%7CHeadlessChrome%3B130.0.6723.31%7CNot%253FA_Brand%3B99.0.0.0&uam=&uamb=0&uap=Linux&uapv=7.0.0&uaw=0&ul=ko-kr&gaf=2&_s=1&tag_exp=115938466~115938468~120213116~120385422~120469145~120469153~121246026~121246034~123785234&dt=%ED%95%9C%EA%B2%BD%20%EC%BB%A8%EC%84%BC%EC%84%9C%EC%8A%A4%20%7C%20%ED%95%9C%EA%B5%AD%EA%B2%BD%EC%A0%9C&dl=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&sid=1795998493&sct=1&seg=0&en=page_view&_fv=1&_nsi=1&_ss=1&ep.hk_visit_channel=pc%20web&ep.hk_page_fullurl=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&ep.hk_page_noparameterurl=https%3A%2F%2Fmarkets.hankyung.com%2Fconsensus&ep.hk_page_1depth=%ED%95%9C%EA%B2%BD%20%EC%BB%A8%EC%84%BC%EC%84%9C%EC%8A%A4%20%7C%20%ED%95%9C%EA%B5%AD%EA%B2%BD%EC%A0%9C&ep.hk_service_group=koreamarket&up.up_visit_channel=pc%20web&up.up_login_yn=n&up.up_premium_yn=n&tfd=3729",
+   "https://www.google.com/recaptcha/api2/aframe"
+  ]
+ },
+ "samsung_global": {
+  "status": 200,
+  "url": "https://www.samsungpop.com/?MENU_CODE=M1231752590001",
+  "text_len": 0,
+  "text_head": "",
+  "links": [],
+  "requests": [
+   "https://www.samsungpop.com/main/fast.do?cmd=fastMenuJSon"
+  ]
+ }
+}
