@@ -99,9 +99,15 @@ def run_reqs(meter, reqs, use_batch=False):
         try:
             out[cid] = C.parse_json(t)
         except Exception as e:
-            print(f"  {cid}: JSON 읽기 실패({e}) — 한 번 더 부름")
+            # 12/1 08:45 자동 갱신: TSLA 자산관리사 답이 길이 한도(20000)에서 두 번 끊겨 여기서 예외가 나며 다른 다섯 종목 판정(약 7달러)까지 함께 버려졌다
+            # → 다시 부를 때는 길이 한도를 늘리고, 그래도 안 되면 그 요청만 빼고 돌려준다(그 종목만 실패, O-hq-시세판정점검).
+            print(f"  {cid}: JSON 읽기 실패({e}) — 길이 한도를 늘려 한 번 더 부름")
             r = next(x for x in reqs if x[0] == cid)
-            out[cid] = C.parse_json(C.call(meter, r[1] + "(다시)", r[2], r[3], r[4] + ["앞선 답이 JSON 형식이 아니었다. 이번에는 JSON 하나만."], r[5]))
+            try:
+                out[cid] = C.parse_json(C.call(meter, r[1] + "(다시)", r[2], r[3], r[4] + ["앞선 답이 JSON 형식이 아니었다(길이에서 끊겼을 수 있음). 생각은 짧게, 이번에는 JSON 하나만."],
+                                               min(int(r[5] * 1.6), 32000)))
+            except Exception as e2:
+                print(f"  {cid}: 다시 불러도 JSON을 못 읽음({e2}) — 이 요청만 빼고 계속")
     return out
 
 
@@ -406,10 +412,12 @@ def auto(mode="daily"):
             try: prep(tk, "auto", extra=ex); ready.append(tk)
             except SystemExit as e: failed.append(f"{tk}: {e}")
         r1 = run_reqs(meter, [r for tk in ready for r in stage1(tk)], use_batch)
-        reqs2 = []
-        for tk in ready: reqs2 += after1(tk, r1)
+        reqs2, ready2 = [], []
+        for tk in ready:   # 한 종목의 1단계 답이 없어도 다른 종목은 계속(12/1)
+            try: reqs2 += after1(tk, r1); ready2.append(tk)
+            except Exception as e: failed.append(f"{tk}: 1단계 답 없음({e})")
         r2 = run_reqs(meter, reqs2, use_batch)
-        for tk in ready:
+        for tk in ready2:
             try:
                 after2(tk, r2)
                 ok, _ = finish(meter, tk)
