@@ -76,7 +76,7 @@
 - **Model Portfolio = 모델 이야기 전부**: models_diff, model_today, changes[].impact, 근거 카드(6절). 모델이 왜 그 종목을 사고팔았는지는 모두 여기.
 **독자 글에는 만든 과정을 쓰지 않는다(선생님 지시 2026-11-27).** Opus·Fable·협의체·분석가·의장·투표·판정 같은 말은 판 파일의 독자 칸(위 committee 칸 밖 전부)과 카드·주문 이유에 쓰지 않는다(publish.py가 막는다). 협의 기록은 `committee` 칸과 `memos/`에만 남고 화면에는 보이지 않는다.
 **초보도 알게 쓴다(선생님 지시 2026-11-26).** 전문어는 쉬운 말로 풀어 쓰거나 화면의 낱말 풀이(desk GLOSS)에 있는 말만 쓴다. 새 전문어를 꼭 써야 하면 지휘 본부가 GLOSS에 풀이를 더한다.
-분량: headline 70자 안, lede 300자 안, review 600~1,600자, changes 셋(각 fact·meaning 합 300자 안, impact 따로), falsifiers 셋. Brief 전체 1,800~3,600자.
+분량: headline 70자 안, lede 300자 안, review 600~1,600자, changes 셋(각 fact·meaning 합 300자 안, impact 따로), falsifiers 셋. 본문 전체(Brief + model_today) **1,800~5,000자**(선생님 결정 2026-11-30 "본문 분량은 5000자로 하자", 예전 1,800~3,600자).
 
 ## 5. 주문 파일 `core/bridge/orders/<판>.json` (엔진이 읽는다)
 ```json

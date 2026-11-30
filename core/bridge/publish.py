@@ -103,8 +103,8 @@ for c in e.get('changes', []):
 body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'review', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
 txt = re.sub(r'"(url|label)": "[^"]*"', '', body)
 plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|detail|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
-if not 1500 <= len(plain) <= 4200:
-    warn.append(f'본문 분량 {len(plain)}자(권장 1,800~3,600자, 시장 총평 포함)')
+if not 1800 <= len(plain) <= 5000:  # 선생님 결정 2026-11-30 "본문 분량은 5000자로 하자"(예전 권장 1,800~3,600)
+    warn.append(f'본문 분량 {len(plain)}자(권장 1,800~5,000자, 시장 총평 포함)')
 
 # ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
 src = open(os.path.join(ROOT, os.path.join(DIR, 'bundle.md') if DIR else f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()
