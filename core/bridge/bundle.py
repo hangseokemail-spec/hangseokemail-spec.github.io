@@ -93,7 +93,18 @@ def freshness():
     mt = json.load(open(os.path.join(ROOT, 'chart/data/market_turn.json')))
     out.append(('Picker 꼭지·바닥', US, mt.get('asof'), mt.get('asof') == US))
     t10 = json.load(open(os.path.join(ROOT, 'chart/data/top10.json')))
-    out.append(('Picker 판정', US, t10.get('asof'), t10.get('asof') == US))
+    # 12/1 사고: 장중(마감 1시간 전)에 만든 판도 asof는 그날이라 통과했다 → 만든 시각(made)이 미국 마감 + 3분 뒤여야 통과(O-hq-재발방지)
+    _ok = t10.get('asof') == US
+    try:
+        from zoneinfo import ZoneInfo as _Z
+        _cal = json.load(open(os.path.join(ROOT, 'core/calendar.json'), encoding='utf-8'))['us']
+        _cl = _cal.get('half_close', '13:00') if US in (_cal.get('half_days') or []) else _cal.get('close', '16:00')
+        _close = dt.datetime.combine(dt.date.fromisoformat(US), dt.time(*map(int, _cl.split(':'))), _Z('America/New_York')) + dt.timedelta(minutes=3)
+        if _ok and t10.get('made') and dt.datetime.fromisoformat(t10['made'].replace('Z', '+00:00')) < _close:
+            _ok = False
+    except Exception:
+        pass
+    out.append(('Picker 판정', US, f"{t10.get('asof')} (만든 때 {t10.get('made')})", _ok))
     # TOP100: 일봉은 매일(신선도 감시 top100_daily), 펀더 표(top100.json snap)는 실적 갱신 화·목·토에만 바뀐다.
     # 예전에는 snap == 미국 날짜를 요구해 화요일 아침마다 '늦음'이 되었다(2026-11-30 리허설에서 고침).
     # 묶음이 쓰는 것은 top100.json(펀더·기간 수익률)뿐이라 펀더가 7일 안이면 통과. 일봉 날짜는 참고로만 보인다
