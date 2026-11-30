@@ -89,3 +89,4 @@
 {"kind": "agent", "date": "2026-12-01", "at": "06:40:51", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 112781, "tools": 13, "ms": 50898, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-01", "at": "06:40:51", "app": "seoks", "task": "아침코멘트", "role": "기사 읽기 일꾼", "model": "opus", "tokens": 50042, "tools": 2, "ms": 39573, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-01", "at": "06:40:52", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:42", "edition": "정식", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-01", "at": "07:13:45", "app": "hq", "task": "신선도읽기", "start": "07:09", "end": "07:13", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 바로 실행: ghfetch seoks.app 먼저, core-fresh 깨움 → 늦음 0"}
