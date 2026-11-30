@@ -9,7 +9,7 @@ import { initAssets } from './views/assets.js';
 import { initFinder } from './views/finder.js';
 import { esc } from './ui/format.js';
 import { APP_VERSION, APP_BUILT, APP_NOTE } from './version.js';
-import { login, signup, backend, setBackendOverride, pingBackend, restoreSession, logout, currentUser, exportVault, importVault } from './core/auth.js';
+import { login, signup, backend, setBackendOverride, pingBackend, restoreSession, logout, currentUser, exportVault, importVault, changeCredentials } from './core/auth.js';
 
 const TABS = ['assets', 'backtest', 'finder', 'goal', 'plan', 'report'];
 const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
@@ -99,6 +99,14 @@ function renderAccount() {
       <p class="cap">목표·노후 계획, 내 자산, 백테스트 기록은 이 계정 키로 암호화돼 이 기기에만 저장돼요. 다른 기기로 옮길 때는 설정의 ‘암호화 백업’을 쓰세요.</p>
       <div class="actions"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="button" id="lo">로그아웃</button></div>`);
     $('[data-close]', s.root).onclick = s.close;
+  $('#s_cgo', s.root)?.addEventListener('click', async (e) => {
+    const o = $('#s_cr', s.root); e.target.disabled = true; o.textContent = '바꾸는 중…(몇 초 걸려요)';
+    const r = await changeCredentials({ id: $('#s_nid', s.root).value, pw: $('#s_npw', s.root).value, pw2: $('#s_npw2', s.root).value });
+    e.target.disabled = false;
+    if (!r.ok) { o.textContent = r.error; return; }
+    $('#s_npw', s.root).value = $('#s_npw2', s.root).value = '';
+    o.textContent = '✓ 바꿨어요. 다음부터 새 아이디·비밀번호로 들어오세요.';
+  });
     $('#lo', s.root).onclick = () => logout(true);
   };
 }
@@ -164,6 +172,12 @@ function openSettings() {
     <div class="field">기능마다 쓸 모델 <span class="cap" style="display:block;font-weight:400">해석은 빠르고 싼 Sonnet, 결과를 풀어 쓰는 일은 더 깊이 생각하는 Opus가 좋아요</span>
       <div class="grid3 model-grid">${[['parse', '문장 해석·캡처 인식'], ['explain', '백테스트 결과 해석'], ['report', '리포트 요약']].map(([k, l]) => `<label class="field"><span class="cap">${l}</span><select class="input" data-model="${k}">${[['claude-sonnet-5-5', 'Sonnet 5.5 (빠름)'], ['claude-opus-5-5', 'Opus 5.5 (깊음)'], ['claude-haiku-5-5', 'Haiku 5.5 (가벼움)']].map(([m, n]) => `<option value="${m}" ${st.models[k] === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}</div></div>
     ${currentUser()?.role === 'master' ? `<label class="field">계정 저장소 주소(구글 Apps Script 웹 앱 URL)<input class="input" id="s_backend" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(localStorage.getItem('ss.backendUrl') || '')}"></label><div class="row"><button class="btn small" type="button" id="s_ping">연결 확인</button><span class="cap" id="s_pingr"></span></div><p class="cap">이 주소가 있으면 가입한 계정과 암호화된 개인 데이터를 운영자 구글 드라이브에 기억해 어느 기기에서든 같은 아이디로 들어와요. 여기 넣은 주소는 이 기기에서만 쓰여요. 모든 기기에 적용하려면 Claude에게 주소를 알려 주세요(저장소에 반영).</p>` : ''}
+    ${currentUser() ? `<details class="field" id="s_cred"><summary>아이디·비밀번호 바꾸기</summary>
+      <label class="field">새 아이디<input class="input" id="s_nid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문·숫자 3~20자(소문자로 저장)"></label>
+      <label class="field">새 비밀번호<input class="input" id="s_npw" type="password" autocomplete="new-password" placeholder="6자 이상"></label>
+      <label class="field">새 비밀번호 확인<input class="input" id="s_npw2" type="password" autocomplete="new-password"></label>
+      <div class="row"><button class="btn small" type="button" id="s_cgo">바꾸기</button><span class="cap" id="s_cr"></span></div>
+      <p class="cap">지금 데이터(보유 종목·계획·기록)는 그대로 새 아이디로 옮겨요. 바꾼 뒤 다른 기기에서는 새 아이디로 다시 로그인하세요. 비밀번호 검증은 계정 저장소에서만 하고, 10번 틀리면 15분 잠겨요.</p></details>` : ''}
     <div class="row"><button class="btn small" type="button" id="s_export">암호화 백업 내보내기</button><label class="btn small">백업 가져오기<input type="file" accept="application/json" id="s_import" hidden></label></div><p class="cap">암호화 백업은 같은 아이디·비밀번호로 로그인한 기기에서만 풀려요. 휴대폰과 PC가 같은 데이터를 쓰려면 이 파일로 옮기세요.</p>
   </div><div class="actions"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="button" data-ok>저장</button></div>`);
   $$('.seg button', s.root).forEach((b) => b.addEventListener('click', () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));

@@ -81,10 +81,11 @@ async function openVault(remoteBox = null) {
 }
 async function flush() {
   if (!user || !aesKey || !vault) return;
+  const key = vaultKey(), h = user.h, v = ver, at = vault._at;   // 로그아웃이 바로 뒤따라도 저장되게 미리 잡아 둠(11/30)
   try {
     const box = await encryptObj(vault);
-    localStorage.setItem(vaultKey(), JSON.stringify(box));
-    if (ver && await backend()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => call('push', { h: user.h, ver, box, at: new Date(vault._at || Date.now()).toISOString() }).catch((e) => console.warn('push', e)), 1500); }
+    localStorage.setItem(key, JSON.stringify(box));
+    if (v && await backend()) { clearTimeout(pushTimer); pushTimer = setTimeout(() => call('push', { h, ver: v, box, at: new Date(at || Date.now()).toISOString() }).catch((e) => console.warn('push', e)), 1500); }
   } catch (e) { console.warn('vault save', e); }
 }
 function startSession(acc, d, remember) {
@@ -101,9 +102,12 @@ export async function login(id, pw, remember = true) {
   const h = await idHash(id);
   const bad = async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: false, error: '아이디나 비밀번호가 맞지 않아요.' }; };
   // 1) 마스터 → 2) 이 기기에 저장된 계정 → 3) 계정 저장소
-  let acc = (await masterAccounts()).find((a) => a.h === h) || localAccounts().find((a) => a.h === h);
+  const mAcc = (await masterAccounts()).find((a) => a.h === h);
+  let acc = (mAcc && mAcc.salt ? mAcc : null) || localAccounts().find((a) => a.h === h);
   let remote = null;
   try {
+    // 마스터 줄에 솔트·검증값이 없으면(remote) 비밀번호 검증은 계정 저장소에서만 — 공개 저장소에 검증값을 두지 않으려고(11/30)
+    if (!acc && mAcc && await backend()) { const s = await call('salt', { h }); if (s?.ok) acc = { h, salt: s.salt, iter: +s.iter, role: 'master', name: mAcc.name, remoteOnly: true }; }
     if (!acc && await backend()) { const s = await call('salt', { h }); if (s?.ok) acc = { h, salt: s.salt, iter: +s.iter, role: 'member', name: id, remoteOnly: true }; }
   } catch (e) { return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; }
   if (!acc) return bad();
@@ -125,6 +129,38 @@ export async function login(id, pw, remember = true) {
   try { await openVault(remote?.box || null); } catch (e) { return { ok: false, error: e.message }; }
   startSession(user, d, remember);
   return { ok: true, user };
+}
+
+/** 로그인한 채로 아이디·비밀번호 바꾸기 → {ok, error, h}
+ *  지금 풀려 있는 개인 데이터를 새 키로 다시 잠가 이 기기와 계정 저장소에 옮긴다(데이터 그대로).
+ *  계정 저장소에 새 아이디로 등록하고 검증값은 거기에만 둔다(공개 저장소 config/accounts.json에는 쓰지 않음). */
+export async function changeCredentials({ id, pw, pw2 }) {
+  if (!user || !vault) return { ok: false, error: '먼저 로그인해 주세요.' };
+  id = String(id || '').trim().toLowerCase(); pw = String(pw || '');
+  if (!/^[a-z0-9_.-]{3,20}$/.test(id)) return { ok: false, error: '아이디는 영문 소문자·숫자·_ . - 로 3~20자예요(대문자로 넣어도 소문자로 저장돼요).' };
+  if (pw.length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 해 주세요.' };
+  if (pw !== pw2) return { ok: false, error: '비밀번호 확인이 달라요.' };
+  if (!(await backend())) return { ok: false, error: '계정 저장소가 연결돼 있어야 바꿀 수 있어요.' };
+  const h = await idHash(id);
+  const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const d = await derive(id, pw, salt, ITER);
+  try {
+    const r = await call('register', { h, id, email: '', name: user.name || id, salt, iter: ITER, ver: d.ver });
+    if (!r?.ok) return { ok: false, error: r?.error === 'dup' ? '이미 있는 아이디예요(같은 아이디로 다시 바꾸려면 다른 아이디를 쓰거나 운영자에게 옛 줄 정리를 부탁하세요).' : `바꾸지 못했어요(${r?.error || '알 수 없음'}).` };
+  } catch (e) { return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; }
+  const oldKey = vaultKey(), role = user.role, name = user.name;
+  clearTimeout(saveTimer); clearTimeout(pushTimer);
+  user = { h, name, role };
+  aesKey = await importAes(d.raw); ver = d.ver;
+  vault._at = Date.now();
+  const box = await encryptObj(vault);
+  localStorage.setItem(vaultKey(), JSON.stringify(box));
+  try { const r = await call('push', { h, ver, box, at: new Date(vault._at).toISOString() }); if (!r?.ok) throw new Error(r?.error || 'push'); }
+  catch (e) { return { ok: false, error: `새 아이디로 데이터를 올리지 못했어요(이 기기에는 옮겨 둠). ${e.message}` }; }
+  if (oldKey !== vaultKey()) localStorage.removeItem(oldKey);
+  saveLocalAccount({ h, salt, iter: ITER, ver: d.ver, name, role });
+  startSession(user, d, !!localStorage.getItem(SESS));
+  return { ok: true, h };
 }
 
 /** 가입 → {ok, error, where:'remote'|'local'} */
