@@ -46,10 +46,50 @@ export async function loadUniverse() {
 export function getUniverse() { return universe; }
 export function assetInfo(key) { return universe?.byKey.get(key) || null; }
 
+/* ---- 지금 가격(12/01 선생님 "토큰 안 드는 실시간에 가까운 시세, 백테스트도"): Picker 서버 GET /quote가 야후를 1분 묶어 대신 받아 줌.
+   seoks.app에서 열었을 때만(서버 CORS). 저장된 마지막 날보다 새 날이면 오늘 값을 한 칸 붙이고, 같은 날이면 그 날 종가를 지금 값으로.
+   서버가 안 되면 아무것도 안 바꿈 — 저장된 시세(하루 몇 번 갱신) 그대로. 배당·분할은 다음 정기 갱신이 바로잡는다. */
+const QSRV = 'https://picker-api.3-34-169-45.sslip.io';
+const LIVE_ON = typeof location !== 'undefined' && location.origin === 'https://seoks.app';
+const liveCache = new Map();   // 야후 기호 → {at, v:[가격, 등락%, 시각초, 전일종가]}
+let qPending = new Map(), qTimer = null;
+function quote(sym) {
+  const c = liveCache.get(sym);
+  if (c && Date.now() - c.at < 60000) return Promise.resolve(c.v);
+  return new Promise((res) => {
+    (qPending.get(sym) || qPending.set(sym, []).get(sym)).push(res);
+    if (qTimer) return;
+    qTimer = setTimeout(async () => {
+      const batch = qPending; qPending = new Map(); qTimer = null;
+      const syms = [...batch.keys()];
+      for (let i = 0; i < syms.length; i += 120) {
+        const part = syms.slice(i, i + 120); let q = {};
+        try { const r = await fetch(`${QSRV}/quote?t=${encodeURIComponent(part.join(','))}`, { cache: 'no-store' }); if (r.ok) q = (await r.json()).q || {}; } catch {}
+        for (const s of part) { const v = q[s.toUpperCase()] || null; if (v) liveCache.set(s, { at: Date.now(), v }); (batch.get(s) || []).forEach((f) => f(v)); }
+      }
+    }, 40);
+  });
+}
+const ymdIn = (ts, tz) => +new Date(ts * 1000).toLocaleDateString('en-CA', { timeZone: tz }).replaceAll('-', '');
+async function withLive(key, o) {
+  const it = assetInfo(key) || (await loadUniverse()).byKey.get(key);
+  if (!LIVE_ON || !it?.y || !o?.c?.length) return o;
+  const v = await quote(it.y);
+  if (!v || !(v[0] > 0)) return o;
+  const ymd = ymdIn(v[2], it.m === 'KR' || /\.(KS|KQ)$|^\^K|KRW/.test(it.y) ? 'Asia/Seoul' : 'America/New_York');
+  const day0 = ymdToDay(o.d0); let lastDay = day0; for (const d of o.dd) lastDay += d;
+  const today = ymdToDay(ymd);
+  if (today < lastDay) return o;
+  const c = o.c.slice(), dd = o.dd.slice();
+  if (today === lastDay) c[c.length - 1] = v[0]; else { c.push(v[0]); dd.push(today - lastDay); }
+  return { ...o, c, dd, live: { ts: v[2], chg: v[1], ymd } };
+}
+export function liveOf(key) { const it = assetInfo(key); const c = it?.y && liveCache.get(it.y); return c ? { p: c.v[0], chg: c.v[1], ts: c.v[2] } : null; }
+
 /** 종목 일별 시세 → {key, day: Int32Array, close, tr(총수익지수), pr(가격지수=close)} */
 export async function loadPx(key) {
   if (pxCache.has(key)) return pxCache.get(key);
-  const p = loader(`px/${encodeURIComponent(key)}.json`).then((o) => decodePx(o));
+  const p = loader(`px/${encodeURIComponent(key)}.json`).then((o) => withLive(key, o)).then((o) => { const d = decodePx(o); if (o.live) d.live = o.live; return d; });
   pxCache.set(key, p);
   try { return await p; } catch (e) { pxCache.delete(key); throw e; }
 }

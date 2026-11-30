@@ -26,8 +26,31 @@
     if (!q || !asof || etDate(q[2]) <= asof) return null;
     return { p: q[0], chg: q[1], ts: q[2], vol: q[3] };
   }
-  async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } }
-  setInterval(async () => { await loadLive(); if (cur && !$('#tk-tabs').hidden) { renderTop(cur); renderSepa(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); }, 300000);
+  /* 12/01 선생님 "토큰 안 드는 실시간에 가까운 시세": 서버(Picker 받는 곳 GET /quote)가 야후를 1분 묶어 대신 받아 줌 — 장중엔 1분마다.
+     서버가 안 되면(다른 주소에서 열었거나 서버 꺼짐) 30분마다 쓰는 data/live.json 그대로. 거래량은 live.json 것을 둔다. */
+  const QSRV = 'https://picker-api.3-34-169-45.sslip.io';
+  let QLAST = 0;
+  const usOpen = () => { const n = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })), m = n.getHours() * 60 + n.getMinutes();
+    return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m <= 980; };
+  async function loadQuotes() {
+    if (location.origin !== 'https://seoks.app' || !usOpen() || document.hidden) return false;
+    const want = cur && !$('#tk-tabs').hidden ? [cur.ticker, 'SPY'] : (IX ? IX.list.filter((x) => x.top).map((x) => x.t).concat(['SPY']) : ['SPY']);
+    try {
+      const r = await fetch(`${QSRV}/quote?t=${encodeURIComponent(want.slice(0, 120).join(','))}`, { cache: 'no-store' });
+      if (!r.ok) return false;
+      const j = await r.json(); LIVE = LIVE || { q: {} }; LIVE.q = LIVE.q || {};
+      for (const [t, v] of Object.entries(j.q || {})) { const o = LIVE.q[t]; LIVE.q[t] = [v[0], v[1], v[2], o && etDate(o[2]) === etDate(v[2]) ? o[3] : (o ? o[3] : 0)]; }
+      LIVE.fast = j.at; QLAST = Date.now(); return true;
+    } catch (e) { return false; }
+  }
+  async function loadLive() { try { LIVE = await getJSON('data/live.json'); } catch (e) { LIVE = null; } await loadQuotes(); }
+  const redraw = () => { if (cur && !$('#tk-tabs').hidden) { renderTop(cur); renderSepa(cur); if (TK.tab === 'sayo') renderSayo(cur); } else if (!$('#board').hidden) showBoard(); };
+  setInterval(async () => { await loadLive(); INTRA = null; redraw(); }, 300000);
+  setInterval(async () => { if (Date.now() - QLAST > 55000 && await loadQuotes()) redraw(); }, 60000);
+  /* 장중 임시 판정(tools/intraday.py, 장중 30분마다): 종가 판정보다 새 날짜면 보드에 '장중'으로 */
+  let INTRA = null;
+  async function loadIntra() { if (INTRA !== null) return INTRA; try { INTRA = await getJSON('data/intraday.json'); } catch (e) { INTRA = false; } return INTRA; }
+  const intraOk = () => INTRA && IX && INTRA.asof > IX.asof && Date.now() - Date.parse(INTRA.at) < 3 * 3600e3;
   let charts = [], main = null, bars = 0, cur = null;
 
   const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -1055,7 +1078,10 @@
     if (!TS) { try { TS = await getJSON('data/turn_stats.json'); } catch (e) { TS = null; } }
     if (!KW) await loadKW();
     const mk = IX.market || {};
-    const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk);
+    await loadIntra();
+    const IM = intraOk() ? Object.fromEntries(INTRA.list.map((x) => [x.t, x])) : null;
+    const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk)
+      .map((x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, intra: true } : x; });
     const cnt = (f) => top.filter(f).length;
     /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
     const T = mk.turn || {};
@@ -1069,7 +1095,9 @@
       ${turnHtml(mk.turn, mk)}</details>`;
     renderTop10();
     const spyL = liveOf('SPY', IX.asof);
-    $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(15~30분 지연) · 판정은 ${esc(IX.asof)} 종가 · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
+    const fast = LIVE && LIVE.fast && spyL && Date.now() / 1000 - spyL.ts < 600;
+    const jud = IM ? `판정은 <b>장중 임시 ${esc(kstTime(Date.parse(INTRA.at) / 1000))}</b>(지금 가격을 오늘 봉으로 다시 계산 · ${esc(IX.asof)} 종가 판정과 다른 종목 ${INTRA.changed}개, 확정은 장 마감 뒤)` : `판정은 ${esc(IX.asof)} 종가`;
+    $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(${fast ? '1분마다 갱신' : '15~30분 지연'}) · ${jud} · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
       const n = cnt((x) => x.v === v); return `<span class="bs" style="--c:${col}"><b>${n}</b>${v}</span>`; }).join('')
       + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, top.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`;
@@ -1080,7 +1108,7 @@
         <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
         <div class="tn">${esc(x.n)}</div>
         ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
-        <div class="tv">${esc(x.v)}</div>
+        <div class="tv">${esc(x.v)}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
         <div class="tph"><span>${esc(x.p)}</span>${sepaChip(x.sv, x.st, x.tt, x.rs, 'sm')}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}

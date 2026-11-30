@@ -12,6 +12,8 @@ HTTP
   POST /sayo     {"ticker":"NVDA","mode":"다시|꼼꼼히|긴급|바로","reason":"…"}  → 202 {"req","queued_at","state":"queued","position"}
   GET  /status?req=<req>                                                 → {"req","state":queued|running|done|error,"ticker","mode","queued_at","started_at","finished_at","result"}
   GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
+  GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
+       야후 spark(20개씩 한 번에, 지연 거의 없음)를 서버가 대신 받아 종목마다 60초 묶어 둠 — 화면이 1분마다 불러도 야후에는 1분에 한 번. 같은 주소 10분 200번까지.
   인증: 헤더 X-Picker-Key 를 서버 비밀값 PICKER_REQ_KEY(키 파일)와 상수시간 비교. 비밀값이 없으면 /sayo·/status는 모두 거절(503 no-server-key).
   CORS: Origin 이 https://seoks.app 일 때만 허용(OPTIONS 204). 하루(KST) 받아들인 요청 20건까지(429 day-limit), 같은 티커 10분에 1번(429 ticker-wait).
   틀린 키는 같은 주소에서 10분에 10번까지(넘으면 429 too-many-fails).
@@ -20,7 +22,7 @@ HTTP
   폴더는 seoks-picker:seoks-pq 2770 — 받는 곳(seoks-picker)과 실행기(seoks, seoks-pq 그룹)가 함께 쓴다.
 키·이유 원문은 로그에 쓰지 않는다(이유는 요청 파일에만 — 서버 안, 커밋 안 함).
 """
-import argparse, datetime as dt, hmac, json, os, re, secrets as _sec, subprocess, sys, threading, time
+import argparse, datetime as dt, hmac, json, os, re, secrets as _sec, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -35,10 +37,61 @@ MODES = {'다시': 'auto', '바로': 'auto', '꼼꼼히': 'panel4', '긴급': 'u
          'auto': 'auto', 'panel4': 'panel4', 'full': 'full', 'urgent': 'urgent', '처음부터': 'full'}
 TICKER_RE = re.compile(r'^[A-Z0-9][A-Z0-9.\-]{0,9}$')
 REQ_RE = re.compile(r'^[a-z0-9]{6,24}$')
+QUOTE_RE = re.compile(r'^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$')   # 야후 기호 그대로(BRK-B·005930.KS·^GSPC·KRW=X)
 
 
 def now():
     return dt.datetime.now(KST)
+
+
+# ───────────────────────── 시세(/quote) ─────────────────────────
+class Quotes:
+    """야후 spark를 20개씩 묶어 받고 종목마다 TTL초 동안 묶어 둔다. 표준 라이브러리만, 메모리는 종목 수백 개 분."""
+    TTL, MAX_T, IP_LIMIT, IP_WINDOW = 60, 120, 200, 600
+    UA = {'User-Agent': 'Mozilla/5.0 (seoks-picker quote)'}
+
+    def __init__(self):
+        self.c, self.lock, self.hits = {}, threading.Lock(), {}
+
+    def allow(self, ip):
+        t = time.time()
+        with self.lock:
+            h = [x for x in self.hits.get(ip, []) if t - x < self.IP_WINDOW]
+            if len(h) >= self.IP_LIMIT:
+                self.hits[ip] = h; return False
+            h.append(t); self.hits[ip] = h
+            if len(self.hits) > 2000: self.hits = {k: v for k, v in self.hits.items() if v and t - v[-1] < self.IP_WINDOW}
+            return True
+
+    def _spark(self, syms):
+        url = 'https://query1.finance.yahoo.com/v8/finance/spark?range=1d&interval=5m&symbols=' + ','.join(syms)
+        d = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=self.UA), timeout=8))
+        out = {}
+        for k, v in (d or {}).items():
+            cl = [x for x in (v.get('close') or []) if x is not None]; ts = v.get('timestamp') or []
+            pc = v.get('chartPreviousClose') or v.get('previousClose')
+            if not cl: continue
+            p = float(cl[-1])
+            out[k] = [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, int(ts[-1]) if ts else int(time.time()), pc]
+        return out
+
+    def get(self, tickers):
+        t = time.time()
+        with self.lock:
+            need = [x for x in tickers if x not in self.c or t - self.c[x][0] > self.TTL]
+        for i in range(0, len(need), 20):
+            try:
+                got = self._spark(need[i:i + 20])
+            except Exception as e:
+                sys.stderr.write('%s quote 실패 %s\n' % (iso(), str(e)[:80])); got = {}
+            with self.lock:
+                for k, v in got.items(): self.c[k] = (t, v)
+        with self.lock:
+            if len(self.c) > 3000: self.c = {k: v for k, v in self.c.items() if t - v[0] < 3600}
+            return {x: self.c[x][1] for x in tickers if x in self.c}
+
+
+QUOTES = Quotes()
 
 
 def iso(t=None):
@@ -276,6 +329,16 @@ def make_handler(app):
             u = urlparse(self.path)
             if u.path in ('/health', '/'):
                 return self.send(200, app.health())
+            if u.path == '/quote':
+                if self.bad_origin():
+                    return self.send(403, {'error': 'origin'})
+                if not QUOTES.allow(self.client_ip()):
+                    return self.send(429, {'error': 'too-many'}, {'Retry-After': '60'})
+                raw = (parse_qs(u.query).get('t') or [''])[0].upper()
+                tk = [x for x in dict.fromkeys(raw.split(',')) if QUOTE_RE.match(x)][:Quotes.MAX_T]
+                if not tk:
+                    return self.send(400, {'error': 'no-ticker'})
+                return self.send(200, {'at': int(time.time()), 'q': QUOTES.get(tk)})
             if u.path != '/status':
                 return self.send(404, {'error': 'not-found'})
             if self.bad_origin():

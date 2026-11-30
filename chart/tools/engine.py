@@ -364,7 +364,7 @@ def market_state(m, px_dir):
             "breadth200": r(last.br200 * 100, 0), "vix": r(last.vix, 1), "dist25": r(last.dist25, 0), "asof": str(m.index[-1].date())}
 
 
-def run(px_dir, only=None, log=True, daily=False):
+def run(px_dir, only=None, log=True, daily=False, intraday=False):
     """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일은 시총 상위 100(universe의 top100 표시) + 요청 종목만 쓴다."""
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
     if daily:
@@ -372,14 +372,15 @@ def run(px_dir, only=None, log=True, daily=False):
         only = [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
         d, m = F.build(px_dir, uni, dates="last:5", min_bars=60)
         sel = [x for x in uni if x["t"] in set(only)]
-        return _finish(px_dir, uni, sel, d, m, log=log, partial=True)
+        return _finish(px_dir, uni, sel, d, m, log=log, partial=True, intraday=intraday)
     sel = [x for x in uni if (not only or x["t"] in only)]
     # 특징값: 시장 폭 계산은 S&P 500 전체로 하므로 전 종목 목록을 넘기되 계산은 선택 종목만
     d, m = F.build(px_dir, uni, dates="last:5", min_bars=60) if not only else build_subset(px_dir, uni, sel)
     return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only))
 
 
-def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
+def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
+    """intraday=True(장중 임시 판정, tools/intraday.py): 같은 계산을 하되 data/intraday.json 한 장만 쓰고 종목 파일·index·TOP10·기록(db/log)·주봉 파일은 건드리지 않는다."""
     models, meta = M.load()
     imp = meta["importance"]["up20"]["feature"]
     for tg in M.TGT:
@@ -405,7 +406,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         if len(L) < 5: L = today[today.index.isin([x["t"] for x in sorted([u for u in uni if u.get("top100")], key=lambda u: u.get("rank") or 999)[:10]])]
         leaders = [{"t": t_, "rs": r(row.rs_rating, 0), "below50": bool(row.d50 < 0)} for t_, row in L.head(15).iterrows()]
         mkt["turn"] = MV.market_now(m, top_i, bot_i, leaders)
-        if len(today) > 300:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
+        if len(today) > 300 and not intraday:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
             json.dump({"asof": str(last_day.date()), "rs_q": [r(z, 5) for z in np.nanquantile(today.rs_raw, np.linspace(0, 1, 201))],
                        "lead50": r(m.lead50.iloc[-1], 4), "lead_bo": r(m.lead_bo.iloc[-1], 4), "near_hi_share": r(m.near_hi_share.iloc[-1], 4), "turn": mkt["turn"]},
                       open(os.path.join(ROOT, "data", "market_turn.json"), "w"), ensure_ascii=False, indent=1)
@@ -419,7 +420,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
         secs[e] = {"above200": bool(s.iloc[-1] > s.rolling(200).mean().iloc[-1]), "r6": float(s.iloc[-1] / s.iloc[-127] - 1),
                    "r1": float(s.iloc[-1] / s.iloc[-22] - 1), "r12": float(s.iloc[-1] / s.iloc[-253] - 1)}
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)
-    index, snap = [], []
+    index, snap, live_rows = [], [], []
     for x in sel:
         tk = x["t"]
         if tk not in today.index: continue
@@ -441,8 +442,14 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
             except Exception:
                 pass
         res = apply_ai(res)
-        json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
         vw = res["view"]
+        if intraday:
+            live_rows.append({"t": tk, "v": vw["verdict"], "src": vw["src"], "mv": res["model"]["verdict"], "d": res["model"]["dec_up"],
+                              "pct": res["model"].get("pct"), "p": res["phase"], "pr": res["price"], "c": res["chg1d"],
+                              "buy": res["levels"]["buy"], "stop": res["levels"]["stop"], "sell": res["levels"]["sell"],
+                              **({"sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
+            continue
+        json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
         KEY = ("52주 신고가", "52주 신저가", "200일선", "골든크로스", "데드크로스", "돌파", "이탈", "거래량 2배")
         recent_sig = [p_["name"] for p_ in res["patterns"] if p_["kind"] != "캔들" and p_["date"] >= str(df.index[-3].date())
                       and any(k in p_["name"] for k in KEY) and "MACD" not in p_["name"] and "볼린저" not in p_["name"] and "스토캐스틱" not in p_["name"]][:2]
@@ -455,6 +462,8 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False):
                      "p_up": res["model"]["p_up"], "p_bottom": res["model"]["p_bottom"], "p_top": res["model"]["p_top"],
                      "dec": res["model"]["dec_up"], "phase": res["phase"], "atr": res["trend"]["atr14"],
                      "buy": res["levels"]["buy"], "stop": res["levels"]["stop"], "sell": res["levels"]["sell"]})
+    if intraday:
+        return live_rows, mkt, str(last_day.date())
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
