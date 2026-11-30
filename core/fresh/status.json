@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-29 08:40 KST",
+ "checked_at": "2026-11-30 13:10 KST",
  "ok": true,
  "items": [
   {
@@ -39,8 +39,8 @@
    "retry": null,
    "expected": "지표별 허용 지연 안",
    "actual": "14개 지표",
-   "state": "ok",
-   "msg": ""
+   "state": "warn",
+   "msg": "us10y 2026-11-25(5일), pc 2026-11-25(5일), vixts 2026-11-25(5일)"
   },
   {
    "id": "picker",
@@ -222,5 +222,5 @@
   }
  ],
  "retry": [],
- "summary": "모두 최신"
+ "summary": "늦음 0 · 주의 1"
 }
