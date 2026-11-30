@@ -56,7 +56,8 @@ def _repo_file(repo, branch, path):
     if repo.endswith('hangseokemail-spec.github.io') and branch == 'main':
         cands += [os.environ.get('RUNNER_HUB', ''), HUB]
     if os.environ.get('RUNNER_ROOT'):
-        cands.append(os.path.join(os.environ['RUNNER_ROOT'], 'repos', 'all', f'{repo}@{branch}'))
+        for r in (repo.split('/')[-1], repo):  # 실행기는 짧은 이름(top100@data)으로 한 벌
+            cands.append(os.path.join(os.environ['RUNNER_ROOT'], 'repos', 'all', f'{r}@{branch}'))
     for c in cands:
         if c and os.path.exists(os.path.join(c, path)):
             return os.path.join(c, path)

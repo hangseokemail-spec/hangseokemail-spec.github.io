@@ -369,6 +369,47 @@ def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
     return out
 
 
+# ───────────── 앱 모양으로 바꾸기(전환 때 앱 쪽 고침을 몇 줄로 — PRICES.md 5절) ─────────────
+def picker_rows(bars):
+    """Picker 캐시 CSV 줄: [ts(그날 UTC 0시 초), open, high, low, close, adjclose, volume]"""
+    out = []
+    for r in bars:
+        d = dt.date.fromisoformat(r['date'])
+        ts = int(dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc).timestamp())
+        out.append([ts, r['open'], r['high'], r['low'], r['close'], r['adjclose'], int(r['volume'] or 0)])
+    return out
+
+
+def top100_bars(bars, n=800):
+    """TOP100 hist 모양: [[날짜, 시, 고, 저, 종(체결가), 거래량], …] 최근 n개"""
+    return [[r['date'], r['open'], r['high'], r['low'], r['close'], int(r['volume'] or 0)] for r in bars[-n:]]
+
+
+def stock_series(bars):
+    """Stock px 재료: (날짜 목록, 분할 반영 종가, 배당 [[날짜, 금액]])"""
+    return [r['date'] for r in bars], [r['close'] for r in bars], [[r['date'], r['div']] for r in bars if r.get('div')]
+
+
+def bridge_px(bars):
+    """Bridge 엔진 모양: ({날짜: {o,h,l,c}}, {날짜: 배당}, {날짜: 분할비})"""
+    px = {r['date']: {'o': r['open'], 'h': r['high'], 'l': r['low'], 'c': r['close']} for r in bars}
+    return px, {r['date']: r['div'] for r in bars if r.get('div')}, {r['date']: r['split'] for r in bars if r.get('split')}
+
+
+def paper_marker(bars, hist_days=0):
+    """Paper markets.json 한 칸: last·prev·week_ago·time(봉 날짜)·hist([[날짜, 종가]] 최근 hist_days일)"""
+    if not bars:
+        return None
+    last = bars[-1]
+    wk = [r for r in bars if r['date'] <= (dt.date.fromisoformat(last['date']) - dt.timedelta(days=7)).isoformat()]
+    o = {'last': last['close'], 'prev': bars[-2]['close'] if len(bars) > 1 else None,
+         'week_ago': wk[-1]['close'] if wk else None, 'time': last['date']}
+    if hist_days:
+        since = (dt.date.fromisoformat(last['date']) - dt.timedelta(days=hist_days)).isoformat()
+        o['hist'] = [[r['date'], r['close']] for r in bars if r['date'] >= since]
+    return o
+
+
 if __name__ == '__main__':  # 손 점검: python3 prices.py AAPL ^GSPC KRW=X
     ts = sys.argv[1:] or ['SPY']
     r = get_daily(ts, since=dt.date.today() - dt.timedelta(days=10), app='cli')
