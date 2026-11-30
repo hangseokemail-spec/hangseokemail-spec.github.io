@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-11-30 20:30 KST (지휘 본부 대화 — 교차 확인 xcheck·텔레그램 중계 notify-relay·notify-check)",
+ "updated": "2026-12-01 07:25 KST (A 실행기 — O-hq-재발방지: fresh-ready·morning-audit 추가)",
  "lanes": [
   "codex",
   "live-chart",
@@ -476,6 +476,67 @@
    "note": "늦은 작업 다시 돌리기는 gh 대신 서버 줄 세우기(fresh-retry). 깃허브 이슈 알림은 뺌",
    "need_1201": "있으면 좋음",
    "tested": "4초",
+   "where": "server",
+   "where_why": "깃허브 토큰·가벼움",
+   "mem_mb": 40,
+   "mem_src": "추정"
+  },
+  {
+   "name": "fresh-ready",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 4 * * 2-6",
+    "12 6 * * 2-6",
+    "25 6 * * 2-6",
+    "50 6 * * 2-6"
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN",
+    "GH_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "python3 core/fresh/ready.py --retry"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/fresh"
+    ],
+    "message": "아침 준비표(서버)",
+    "message_cmd": "python3 -c \"import json,datetime as d;D=d.datetime.now(d.timezone(d.timedelta(hours=9))).strftime('%Y-%m-%d');print('아침 준비표 '+D+': '+json.load(open('core/fresh/ready-'+D+'.json'))['summary'])\""
+   },
+   "note": "O-hq-재발방지(12/1 선생님 07:12 '내일부터 동일한 실수 없게'): 04:50 Paper 재료(텔레그램·수집·GPT 조사원)·06:12 마감 숫자·06:25 풍향계·06:50 Picker까지 항목별 ok/late/missing/bad를 core/fresh/ready-<날짜>.json에. 빠지거나 비었으면 그 작업을 한 번 다시 줄 세움(작업당 하루 한 번 — 예비 회차). Paper·Bridge 제작이 이 표를 읽는다(EDITOR.md·RUN.md)",
+   "where": "server",
+   "where_why": "깃허브 토큰(비공개 news-data 읽기)·가벼움",
+   "mem_mb": 40,
+   "mem_src": "추정"
+  },
+  {
+   "name": "morning-audit",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "15 7 * * 2-6",
+    "40 8 * * 2-6"
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN",
+    "GH_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "python3 core/fresh/ready.py --audit"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/fresh",
+     "core/signal/hq/inbox"
+    ],
+    "message": "아침 점검(서버)",
+    "message_cmd": "python3 -c \"import json,datetime as d;D=d.datetime.now(d.timezone(d.timedelta(hours=9))).strftime('%Y-%m-%d');r=json.load(open('core/fresh/ready-'+D+'.json'));print('아침 점검 '+D+': '+r['summary']+(' · 편지' if r.get('letter') else ''))\""
+   },
+   "note": "O-hq-재발방지: 07:15 Paper·풍향계·Picker·TOP100·Stock(신선도 판정) 준비와 Paper 발행·굳힘 뒤 들어온 재료(수정판 후보), 08:40 Bridge 발행까지 점검. 문제가 있으면 core/signal/hq/inbox/<날짜>-<시각>-아침점검.md(높음이 있으면 '급함: 즉시' → signal-watch가 지휘 본부 수신기를 깨움). 키 없음",
    "where": "server",
    "where_why": "깃허브 토큰·가벼움",
    "mem_mb": 40,

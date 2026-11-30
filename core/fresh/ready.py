@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""아침 자료 준비표 + 예비 회차 + 아침 점검 (O-hq-재발방지, 2026-12-01 선생님 07:12 "내일부터 동일한 실수 없게 관리").
+
+12/1 사고: Picker가 장중(마감 1시간 전)에 만든 판을 종가 판으로 여겨 06:35 판을 건너뛰었고, CNN 공포·탐욕(풍향계 06:55 입력)·
+마감 숫자 일부가 Paper 굳힘(06:32) 뒤에 들어와 반영되지 않은 채 발행됐다. 누가 무엇을 언제 받았는지 한 표로 남기고,
+정시에 안 온 것은 서버 작업을 다시 줄 세우고(예비 회차), 07:15에 점검해 문제가 있으면 지휘 본부를 바로 깨운다.
+
+  python3 core/fresh/ready.py                준비표만 core/fresh/ready-<날짜>.json
+  python3 core/fresh/ready.py --retry        + 빠진·늦은 것을 서버 작업으로 다시 줄 세움(하루 작업당 한 번)
+  python3 core/fresh/ready.py --audit        + 문제가 있으면 core/signal/hq/inbox/ 에 편지(높음 = 급함: 즉시)
+  --date YYYY-MM-DD  (시험용, 기본 오늘 KST)   --dry  (파일·편지·줄 세우기 없이 출력만)
+
+표에 "handled": "<누가·무엇>"을 적어 두면(실행기·지휘 본부) 그날 점검은 편지를 다시 쓰지 않는다.
+항목 상태: ok · late(왔지만 기한 뒤) · missing(아직 없음) · bad(왔지만 비었거나 오류) · skip(오늘 해당 없음)
+읽기: 공개 저장소는 seoks.app → 공개 주소 → API(ghfetch), 비공개 news-data는 API(토큰). 커밋 시각은 API commits.
+Paper·Bridge 제작은 이 표를 읽어 빠진 것을 판에 밝히고, 굳힘 뒤 들어온 것이 있으면 수정판을 낸다(EDITOR.md·RUN.md).
+"""
+import datetime as dt, json, os, subprocess, sys, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+import ghfetch  # noqa: E402
+
+KST, ET = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
+OWNER = 'hangseokemail-spec'
+CAL = json.load(open(os.path.join(ROOT, 'core', 'calendar.json'), encoding='utf-8'))['us']
+CLOSED = CAL.get('closed') or {}
+args = sys.argv[1:]
+DRY = '--dry' in args
+D = args[args.index('--date') + 1] if '--date' in args else dt.datetime.now(KST).strftime('%Y-%m-%d')
+DAY = dt.date.fromisoformat(D)
+NOW = dt.datetime.now(KST)
+
+
+def us_open(d):
+    return d.weekday() < 5 and d.isoformat() not in CLOSED
+
+
+def prev_us(d):
+    d -= dt.timedelta(days=1)
+    while not us_open(d):
+        d -= dt.timedelta(days=1)
+    return d
+
+
+U = prev_us(DAY)                      # 오늘 아침 판들이 다뤄야 할 미국 장 날짜
+EDITION = us_open(DAY - dt.timedelta(days=1))   # Paper: 바로 전날(미국 날짜) 정규장이 열렸을 때만(화~토, edition_day.py와 같은 뜻)
+close_hm = CAL.get('half_close', '13:00') if U.isoformat() in (CAL.get('half_days') or []) else CAL.get('close', '16:00')
+US_CLOSE = dt.datetime.combine(U, dt.time(*map(int, close_hm.split(':'))), ET).astimezone(KST)
+
+
+def at(hm):
+    return dt.datetime.combine(DAY, dt.time(*map(int, hm.split(':'))), KST)
+
+
+def _tok():
+    return os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN') or ''
+
+
+def api(path, anon=False):
+    h = {'User-Agent': 'seoks-ready', 'Accept': 'application/vnd.github+json'}
+    if _tok() and not anon:
+        h['Authorization'] = 'Bearer ' + _tok()
+    try:
+        with urllib.request.urlopen(urllib.request.Request('https://api.github.com/' + path, headers=h), timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403) and not anon:
+            return api(path, anon=True)
+        return None
+    except Exception:
+        return None
+
+
+def raw(repo, path, ref='main'):
+    """파일 내용(JSON) — 비공개도 API 토큰으로."""
+    h = {'User-Agent': 'seoks-ready', 'Accept': 'application/vnd.github.raw'}
+    if _tok():
+        h['Authorization'] = 'Bearer ' + _tok()
+    u = f'https://api.github.com/repos/{OWNER}/{repo}/contents/{urllib.parse.quote(path)}?ref={ref}'
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=30) as r:
+            return json.loads(r.read())
+    except Exception:
+        try:
+            return ghfetch.get_json(f'https://raw.githubusercontent.com/{OWNER}/{repo}/{ref}/{path}')
+        except Exception:
+            return None
+
+
+def committed(repo, path, ref='main', first=False):
+    """그 파일이 오늘(KST) 마지막으로(first=True면 처음) 커밋된 시각(KST) — 없으면 None."""
+    q = urllib.parse.urlencode({'path': path, 'sha': ref, 'per_page': 100 if first else 1, 'since': at('00:00').astimezone(dt.timezone.utc).isoformat()})
+    c = api(f'repos/{OWNER}/{repo}/commits?{q}')
+    if not c:
+        return None
+    return dt.datetime.fromisoformat(c[-1 if first else 0]['commit']['committer']['date'].replace('Z', '+00:00')).astimezone(KST)
+
+
+ITEMS = []
+
+
+def item(id_, app, need_by, status, detail='', got=None, retry=None, sev='high', used_by=''):
+    nb = at(need_by)
+    if status == 'ok' and got and got > nb + dt.timedelta(minutes=2):
+        status = 'late'
+    if status == 'missing' and NOW < nb:
+        status = 'wait'           # 아직 기한 전
+    ITEMS.append({'id': id_, 'app': app, 'need_by': need_by, 'status': status, 'detail': detail,
+                  'at': got.strftime('%H:%M') if got else None, 'retry': retry, 'sev': sev, 'used_by': used_by})
+
+
+def paper_items():
+    if not EDITION:
+        item('paper', "Seok's Paper", '07:00', 'skip', f'오늘은 발행일 아님(미국 {D} 전날 휴장)', sev='low')
+        return
+    rd = f'data/raw/{D}'
+    tg = raw('news-data', f'{rd}/telegram.json')
+    n = len((tg or {}).get('messages') or (tg or {}).get('items') or []) if isinstance(tg, dict) else (len(tg) if isinstance(tg, list) else 0)
+    item('tg', '텔레그램(Paper 재료)', '04:20', 'missing' if tg is None else ('ok' if tg else 'bad'),
+         f'{n}건' if n else '', committed('news-data', f'{rd}/telegram.json'), 'nd-telegram', used_by='paper')
+    fv = raw('news-data', f'{rd}/finviz.json')
+    item('collect', 'Finviz·시장·실적 수집', '04:45', 'missing' if fv is None else 'ok', '',
+         committed('news-data', f'{rd}/finviz.json', first=True), 'nd-collect', used_by='paper')
+    rg = raw('news-data', f'{rd}/research_gpt.json')
+    st = 'missing' if rg is None else ('bad' if rg.get('error') or not (rg.get('movers') or {}).get('items') else 'ok')
+    item('research_gpt', 'GPT 조사원', '04:55', st, (rg or {}).get('error', '')[:120] if rg else '',
+         committed('news-data', f'{rd}/research_gpt.json'), 'nd-research-gpt', used_by='paper')
+    t = sum(int((raw('news-data', f'{rd}/{f}.json') or {}).get('threads') or 0) for f in ('reddit_gpt', 'reddit_gemini'))
+    item('reddit', '레딧(GPT·Gemini)', '05:45', 'ok' if t else 'bad', f'글 {t}개', None, None, sev='low', used_by='paper')
+    mk = raw('news-data', f'{rd}/markets.json') or {}
+    mt = (mk.get('^GSPC') or {}).get('time', '')
+    got = committed('news-data', f'{rd}/markets.json')
+    st = 'ok' if mt >= U.isoformat() and got and got >= US_CLOSE else ('missing' if NOW >= US_CLOSE else 'wait')
+    item('close', '미국 마감 숫자(nd-close)', '06:12', st, f'S&P 기준일 {mt or "없음"} · 미국 마감 {US_CLOSE:%H:%M}', got, 'nd-close', used_by='paper')
+    prev = (DAY - dt.timedelta(days=1)).isoformat()
+    x = raw('news-data', f'data/raw/{prev}/x_evening.json')
+    item('x_hk', 'X·한경 저녁 수집(선생님 컴퓨터)', '04:30', 'ok' if x else 'missing', f'{prev} 저녁', None, None, sev='low', used_by='paper')
+
+
+def wind_items():
+    try:
+        lt = ghfetch.get_json('https://hangseokemail-spec.github.io/seoks/data/latest.json')
+    except Exception:
+        lt = None
+    got = committed('seoks', 'data/latest.json', first=True)
+    st = 'missing' if not lt else ('ok' if lt.get('date', '') >= U.isoformat() else 'missing')
+    item('wind', '증시 풍향계 숫자판', '06:30', st, f'date {(lt or {}).get("date")}', got, None, used_by='paper,bridge')
+    asof = ((lt or {}).get('asof') or {})
+    fg_got = committed('seoks', 'data/manual.json')
+    fg_ok = asof.get('fg', '') >= U.isoformat()
+    item('wind_fg', 'CNN 공포·탐욕(풍향계 손 입력)', '06:30', 'ok' if fg_ok else 'missing',
+         f'fg {asof.get("fg")}', fg_got if fg_ok else None, None, sev='mid', used_by='paper,bridge')
+
+
+def picker_items():
+    top = raw(ROOT_REPO, 'chart/data/top10.json') or {}
+    made = top.get('made')
+    md = dt.datetime.fromisoformat(made.replace('Z', '+00:00')).astimezone(KST) if made else None
+    if top.get('asof', '') < U.isoformat():
+        st, det = 'missing', f'asof {top.get("asof")}'
+    elif md and md < US_CLOSE + dt.timedelta(minutes=3):
+        st, det = 'bad', f'asof {top.get("asof")}인데 {md:%H:%M}(마감 {US_CLOSE:%H:%M} 전) 장중 판'
+    else:
+        st, det = 'ok', f'asof {top.get("asof")}'
+    item('picker', 'Picker TOP10 종가 판정', '06:45', st, det, md, 'chart-daily', used_by='bridge')
+
+
+def fresh_items():
+    """stock·TOP100·기타는 신선도 감시(core-fresh 06:45·07:40)의 판정을 그대로 옮긴다."""
+    try:
+        st = json.load(open(os.path.join(HERE, 'status.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return
+    for f in st.get('items') or []:
+        fid = f.get('id', '')
+        if fid in ('paper', 'seokonomy', 'wind', 'chart', 'picker') or fid.startswith('wind'):
+            continue
+        s = f.get('state', '')
+        if s in ('late', 'unknown'):
+            item('fresh:' + fid, f.get('app', fid), '06:55', 'missing' if s == 'late' else 'bad',
+                 f'{s} · 있어야 할 날 {f.get("expected")} · 실제 {f.get("actual")} {f.get("msg", "")}'.strip(), None, None, sev='mid')
+
+
+def paper_published():
+    if not EDITION:
+        return
+    prog = raw('news-data', f'data/state/edition_progress/{D}.json') or {}
+    hist = {h.get('stage'): h.get('at') for h in prog.get('history') or []}
+    try:
+        idx = ghfetch.get_json('https://hangseokemail-spec.github.io/news/data/index.json')
+    except Exception:
+        idx = {}
+    ok = (idx or {}).get('latest') == D
+    ed = {}
+    if ok:
+        try:
+            ed = ghfetch.get_json(f'https://hangseokemail-spec.github.io/news/data/editions/{D}.json')
+        except Exception:
+            ed = {}
+    upd = (ed or {}).get('updated') or ''
+    st = 'ok' if ok and '비상판' not in upd else ('bad' if ok else 'missing')
+    item('paper_pub', "Seok's Paper 발행", '07:00', st, f'굳힘 {str(hist.get("굳힘", ""))[11:16]} · 발행 {str(hist.get("발행", ""))[11:16]}' + (f' · {upd}' if upd else ''),
+         None, None)
+    # 굳힘 뒤에 들어온 재료 → 수정판 후보
+    fz = hist.get('굳힘')
+    if fz:
+        fz = dt.datetime.fromisoformat(fz)
+        after = [i for i in ITEMS if 'paper' in i['used_by'] and i['at'] and at(i['at']) > fz]
+        if after:
+            item('paper_rev', 'Paper 수정판 후보', '07:15', 'bad',
+                 '굳힘 뒤 들어온 재료: ' + ', '.join(f'{i["app"]} {i["at"]}' for i in after), None, None, sev='high')
+
+
+def bridge_items():
+    if NOW < at('08:35'):
+        return
+    hub = raw(ROOT_REPO, 'core/bridge/hub.json') or {}
+    item('bridge_pub', "Seok's Bridge 발행", '08:30', 'ok' if hub.get('date') == D else 'missing', f'hub.json {hub.get("date")}', None, None)
+
+
+ROOT_REPO = 'hangseokemail-spec.github.io'
+
+
+def retry(path):
+    done = set()
+    try:
+        done = set(json.load(open(path, encoding='utf-8')).get('retried') or [])
+    except (OSError, ValueError):
+        pass
+    new = []
+    for i in ITEMS:
+        j = i.get('retry')
+        if j and i['status'] in ('missing', 'bad') and j not in done:
+            if not DRY:
+                subprocess.run([sys.executable, os.path.join(os.environ.get('RUNNER_HUB', ROOT), 'core', 'runner', 'runner.py'), 'queue', j,
+                                '--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')])
+            new.append(j)
+            i['retried'] = NOW.strftime('%H:%M')
+    return sorted(done | set(new)), new
+
+
+def letter(rep):
+    probs = [i for i in ITEMS if i['status'] in ('missing', 'bad', 'late')]
+    if not probs:
+        return None
+    high = [i for i in probs if i['sev'] == 'high']
+    hm = NOW.strftime('%H%M')
+    p = os.path.join(ROOT, 'core', 'signal', 'hq', 'inbox', f'{D.replace("-", "")}-{hm}-아침점검.md')
+    rows = '\n'.join(f'- {i["app"]}: {i["status"]} — {i["detail"]}' + (f' (받은 시각 {i["at"]}, 기한 {i["need_by"]})' if i['at'] else f' (기한 {i["need_by"]})')
+                     + (f' · 다시 줄 세움 {i["retried"]}' if i.get('retried') else '') for i in probs)
+    body = f"""# 아침 점검 {D} {NOW:%H:%M} — 문제 {len(probs)}건(높음 {len(high)})
+
+- 보낸 곳: 서버 morning-audit
+- 받는 곳: hq
+- 급함: {'즉시' if high else '다음 정기'}
+- 할 일: 아래 빠지거나 늦은 자료를 고치고, 굳힘 뒤 들어온 재료가 있으면 그 판의 수정판 규칙(Paper EDITOR.md ★ 블록 '수정판', Bridge RUN.md 1절)대로 수정판을 내게 주문서 실행기를 바로 실행한다. 아침 정시 창(08:45 전)에는 발행을 방해하지 않는 범위에서만.
+- 읽을 파일: core/fresh/ready-{D}.json, core/fresh/status.json
+- 마감: {D} 12:00 KST
+- 회신 받을 곳: core/orders/replies/
+
+미국 장 날짜 {U} · 미국 마감 {US_CLOSE:%H:%M} KST
+{rows}
+"""
+    if not DRY:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'w', encoding='utf-8').write(body)
+    return p, body
+
+
+def main():
+    paper_items()
+    wind_items()
+    picker_items()
+    fresh_items()
+    if '--audit' in args:
+        paper_published()
+        bridge_items()
+    path = os.path.join(HERE, f'ready-{D}.json')
+    rep = {'date': D, 'us_date': U.isoformat(), 'us_close_kst': US_CLOSE.strftime('%H:%M'), 'edition': EDITION,
+           'made': NOW.strftime('%Y-%m-%d %H:%M KST'), 'items': ITEMS}
+    try:
+        old = json.load(open(path, encoding='utf-8'))
+        rep['runs'] = (old.get('runs') or [])[-20:]
+        rep['retried'] = old.get('retried') or []
+        if old.get('handled'):
+            rep['handled'] = old['handled']   # 지휘 본부·실행기가 이미 맡았으면 편지를 다시 쓰지 않는다
+    except (OSError, ValueError):
+        rep['runs'], rep['retried'] = [], []
+    if '--retry' in args:
+        rep['retried'], new = retry(path)
+        if new:
+            print('다시 줄 세움:', ', '.join(new))
+    cnt = {}
+    for i in ITEMS:
+        cnt[i['status']] = cnt.get(i['status'], 0) + 1
+    rep['summary'] = ' · '.join(f'{k} {v}' for k, v in sorted(cnt.items()))
+    rep['runs'].append({'at': NOW.strftime('%H:%M'), 'mode': 'audit' if '--audit' in args else ('retry' if '--retry' in args else 'ready'), 'summary': rep['summary']})
+    if '--audit' in args and rep.get('handled'):
+        print('이미 맡음:', rep['handled'])
+    elif '--audit' in args:
+        r = letter(rep)
+        if r:
+            rep['letter'] = os.path.relpath(r[0], ROOT)
+            print(r[1])
+    if not DRY:
+        json.dump(rep, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    for i in ITEMS:
+        print(f'{i["status"]:7} {i["app"]} — {i["detail"]} (받음 {i["at"]}, 기한 {i["need_by"]})')
+    print('요약:', rep['summary'])
+
+
+if __name__ == '__main__':
+    main()

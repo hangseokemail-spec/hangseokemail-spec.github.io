@@ -1,0 +1,140 @@
+{
+ "date": "2026-12-01",
+ "us_date": "2026-11-30",
+ "us_close_kst": "06:00",
+ "edition": true,
+ "made": "2026-12-01 07:24 KST",
+ "items": [
+  {
+   "id": "tg",
+   "app": "텔레그램(Paper 재료)",
+   "need_by": "04:20",
+   "status": "ok",
+   "detail": "",
+   "at": "03:46",
+   "retry": "nd-telegram",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "collect",
+   "app": "Finviz·시장·실적 수집",
+   "need_by": "04:45",
+   "status": "ok",
+   "detail": "",
+   "at": "04:29",
+   "retry": "nd-collect",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "research_gpt",
+   "app": "GPT 조사원",
+   "need_by": "04:55",
+   "status": "ok",
+   "detail": "",
+   "at": "04:35",
+   "retry": "nd-research-gpt",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "reddit",
+   "app": "레딧(GPT·Gemini)",
+   "need_by": "05:45",
+   "status": "bad",
+   "detail": "글 0개",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "close",
+   "app": "미국 마감 숫자(nd-close)",
+   "need_by": "06:12",
+   "status": "ok",
+   "detail": "S&P 기준일 2026-11-30 · 미국 마감 06:00",
+   "at": "06:07",
+   "retry": "nd-close",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "x_hk",
+   "app": "X·한경 저녁 수집(선생님 컴퓨터)",
+   "need_by": "04:30",
+   "status": "ok",
+   "detail": "2026-11-30 저녁",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "wind",
+   "app": "증시 풍향계 숫자판",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "date 2026-11-30",
+   "at": "06:05",
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper,bridge"
+  },
+  {
+   "id": "wind_fg",
+   "app": "CNN 공포·탐욕(풍향계 손 입력)",
+   "need_by": "06:30",
+   "status": "late",
+   "detail": "fg 2026-11-30",
+   "at": "06:55",
+   "retry": null,
+   "sev": "mid",
+   "used_by": "paper,bridge"
+  },
+  {
+   "id": "picker",
+   "app": "Picker TOP10 종가 판정",
+   "need_by": "06:45",
+   "status": "bad",
+   "detail": "asof 2026-11-30인데 05:04(마감 06:00 전) 장중 판",
+   "at": "05:04",
+   "retry": "chart-daily",
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "paper_pub",
+   "app": "Seok's Paper 발행",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "굳힘 06:32 · 발행 06:58",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
+  },
+  {
+   "id": "paper_rev",
+   "app": "Paper 수정판 후보",
+   "need_by": "07:15",
+   "status": "bad",
+   "detail": "굳힘 뒤 들어온 재료: CNN 공포·탐욕(풍향계 손 입력) 06:55",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
+  }
+ ],
+ "runs": [
+  {
+   "at": "07:24",
+   "mode": "audit",
+   "summary": "bad 3 · late 1 · ok 7"
+  }
+ ],
+ "retried": [],
+ "summary": "bad 3 · late 1 · ok 7",
+ "handled": "A 실행기 2026-12-01 07:2x — O-paper-12호수정판·O-hq-재발방지(바로 실행) 진행 중: Paper 수정판 08:45 뒤, Picker는 07:45 chart-daily 예비 회차가 다시 만듦"
+}
