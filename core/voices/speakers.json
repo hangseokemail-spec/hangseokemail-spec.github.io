@@ -1,0 +1,10 @@
+{
+ "_설명": "화자 명부 — 규칙은 core/reports/WEIGHTS.md 2절. 등급 S 1.6 · A 1.3 · B 1.1 · 후보 1.0. 적중은 calls/에 미리 적고 채점한 숫자로만 올린다.",
+ "made": "2026-11-30",
+ "speakers": [
+  {"name": "이재만", "org": "하나증권", "field": "국내외 주식 전략·자산배분", "why": ["유명"], "tier": "후보", "weight": 1.0, "calls": 0, "hits": 0, "since": "2026-11-30", "note": "텔레그램 검색에서 정기 시리즈로 잡힘"},
+  {"name": "박승진", "org": "하나증권", "field": "글로벌 ETF·포트폴리오", "why": ["유명"], "tier": "후보", "weight": 1.0, "calls": 0, "hits": 0, "since": "2026-11-30", "note": "[Global ETF] ETF 트렌드 & 포트폴리오"},
+  {"name": "윤재성", "org": "하나증권", "field": "에너지·화학", "why": [], "tier": "후보", "weight": 1.0, "calls": 0, "hits": 0, "since": "2026-11-30", "note": "Weekly Monitor"},
+  {"name": "김명주", "org": "한국투자증권", "field": "유통·화장품", "why": [], "tier": "후보", "weight": 1.0, "calls": 0, "hits": 0, "since": "2026-11-30", "note": "주요 국가 아마존 뷰티"}
+ ]
+}
