@@ -30,9 +30,26 @@ def chart_asof():
     d = now.date() if now.hour >= 16 else now.date() - dt.timedelta(days=1)
     while d.weekday() >= 5 or d.isoformat() in closed:
         d -= dt.timedelta(days=1)
-    asof = (j('chart/data/top10.json', {}) or {}).get('asof', '')
+    top = j('chart/data/top10.json', {}) or {}
+    asof = top.get('asof', '')
     print(f'top10 asof {asof} / 있어야 할 날 {d}')
-    return 0 if asof >= d.isoformat() else 1
+    if asof < d.isoformat():
+        return 1
+    # 12/1 사고: 장중(마감 1시간 전)에 코드 푸시로 돈 판이 asof만 그날로 적어 06:35 종가 판을 건너뜀
+    # → asof가 그날이어도 만든 시각(made)이 그날 미국 마감 + 3분 전이면 장중 판으로 보고 다시 돈다.
+    if asof == d.isoformat() and top.get('made'):
+        cal = j('core/calendar.json', {}).get('us', {})
+        ny = ZoneInfo('America/New_York')
+        cl = cal.get('half_close', '13:00') if d.isoformat() in (cal.get('half_days') or []) else cal.get('close', '16:00')
+        close_at = dt.datetime.combine(d, dt.time(*map(int, cl.split(':'))), ny) + dt.timedelta(minutes=3)
+        try:
+            made = dt.datetime.fromisoformat(str(top['made']).replace('Z', '+00:00'))
+        except ValueError:
+            return 0
+        if made < close_at:
+            print(f'made {top["made"]} — 미국 마감({cl} 뉴욕) 전 장중 판이라 다시 돎')
+            return 1
+    return 0
 
 
 def chart_api_gate(job):
