@@ -32,22 +32,23 @@
 - 편지 틀: `# 제목` / `- 보낸 곳: <앱 id>` / `- 받는 곳: hq` / `- 급함: 즉시 | 다음 정기` / `- 할 일: …` / `- 읽을 파일: …` / `- 마감: …`.
 - **B 대화는 시작할 때마다** ① 깃허브 `core/signal/<앱 id>/inbox/`(+`done/`)의 새 편지, ② 터미널이 열려 있으면 `out/<앱>/` 순서로 읽는다.
 - **서버를 안 쓰는 B 앱**도 깃허브 창구를 그대로 쓴다.
+- **인수 카드(11/30 08:53 선생님 "계정 A가 끝까지 남는다")**: B 대화는 작업을 멈출 때마다 스킬 seoks-handover로 앱 저장소 `HANDOVER.md`를 갱신한다(계정 A 이어받기 대비 — `core/b/TAKEOVER.md`, 스킬 원본 `core/b/skills/seoks-handover/SKILL.md`). 선생님 수정 요청은 같은 저장소 `FEEDBACK.md`에 한 줄씩(스킬 3-1절).
 - **새 B 앱**: 깃허브 `core/signal/hq/inbox/`(또는 우편함 `in/<새이름>/`)에 등록 편지 → 지휘 본부가 `routes.json`에 `via: mailbox`로 더하고(그러면 `core/signal/<새이름>/inbox/` 답장 폴더가 생김) 아래 3절 표에 한 줄.
 - 지휘 본부가 B 앱 저장소를 직접 고칠 수도 있다(같은 GitHub). 고치기 전에 그 앱에 편지로 알리고, 그 저장소의 CLAUDE.md를 따른다.
 
 ## 3. 계정 B 앱
 | 앱 | 우편함 이름 | 서버 폴더 | 주소 | 비고 |
 |---|---|---|---|---|
-| 구구탑 | gugutop | /opt/gugutop | gugutop.seoks.app | 가족 전용·입장 암호 |
-| 블록팡 | blockpang | /opt/blockpang | blockpang.seoks.app | |
-| 칠교 놀이 섬 | chilgyo | /opt/chilgyo | chilgyo.seoks.app | |
-| 팔도유람 마블 | paldo | /opt/paldo | paldomarble.seoks.app | |
-| 명화 탐정(명화 틀린그림 찾기) | art | /opt/art/app(코드)·/opt/art/data(기록) | art.seoks.app(임시 art.3-34-169-45.sslip.io) | 11/29 20:10 등록·21:26 v1.0 출시·21:56 v1.1(서양 59판 더해 107판) 편지 → 가판대 놀이 탭 카드(신호 수신기). Node 서버 127.0.0.1:18120, systemd `art`(사용자 art), Caddy 블록 추가. 저장소 hangseokemail-spec/art(비공개, main — 11/29 생김, CLAUDE.md·HQ_NOTES.md). 계정은 앱 안 가입 |
+| 구구탑 | gugutop | /opt/gugutop | gugutop.seoks.app | 가족 전용·입장 암호. 저장소 hangseokemail-spec/gugutop(비공개) |
+| 블록팡 | blockpang | /opt/blockpang | blockpang.seoks.app | 11/29 v2.2.1 '팡팡 순위'로 이름 바꿈·끝 보너스 없앰(카드 글 고침). **저장소 없음** — 11/30 블록팡이 만들어 달라 함(선생님 몫: github.com/new 비공개 + Claude 깃허브 앱 대상). 생기면 본부가 편지 20261130-0933(done/)의 인수 카드·지침을 HANDOVER.md·CLAUDE.md로, HQ_NOTES.md 새로 |
+| 칠교 놀이 섬 | chilgyo | /opt/chilgyo | chilgyo.seoks.app | v2.4. **저장소 없음** — 선생님 몫(위와 같은 방법). 생기면 칠교가 직접 커밋(인수 카드는 그동안 칠교 프로젝트 문서 맨 위) |
+| 팔도유람 마블 | paldo | /opt/paldo | paldomarble.seoks.app | **저장소 없음** — 선생님 몫(11/30 09:40 신호 수신기 회신) |
+| 명화 탐정(명화 틀린그림 찾기) | art | /opt/art/app(코드)·/opt/art/data(기록) | art.seoks.app(임시 art.3-34-169-45.sslip.io) | 11/29 20:10 등록·21:26 v1.0 출시·21:56 v1.1(서양 59판 더해 107판) 편지 → 가판대 놀이 탭 카드(신호 수신기). Node 서버 127.0.0.1:18120, systemd `art`(사용자 art), Caddy 블록 추가. 저장소 hangseokemail-spec/art(비공개, main — 11/29 생김, CLAUDE.md·HQ_NOTES.md·HANDOVER.md). 계정은 앱 안 가입. 11/30 v1.2('가족 순위'→'대전 순위', 꾸미기 아이템)·v1.3(같은 아이디 두 기기 막음·결과 문구)·v1.4 운영. 서버 자동 배포 통로 요청(11/30 08:15)은 선생님 확인 중(토큰 범위·다른 앱 서버) |
 | 오목 별빛 대모험 | omok | /opt/omok/www(정적) | 카드 seoks.app/omok/ · 서버 임시 omok.3-34-169-45.sslip.io | 11/29 20:22 등록. 저장소 hangseokemail-spec/omok, 파이어베이스 omok-byeolbit(무료) |
-| 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만 |
+| 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만. 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — v1.9 소스·CLAUDE.md·HANDOVER.md·HQ_NOTES.md) |
 
 ## 4. 계정 B가 혼자 하는 것 / 본부에 묻는 것
-- 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`).
+- 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`), 멈출 때마다 인수 카드(`HANDOVER.md`) 갱신. 새 게임 시작·업데이트 때 `core/b/GAME_PLAYBOOK.md`를 먼저 읽고 '늘 넣는 것'을 처음부터 넣는다. 선생님 수정 요청은 앱 저장소 `FEEDBACK.md`에 한 줄씩(스킬 seoks-handover 3-1절).
 - 편지로(본부가 처리): 홈페이지 카드 등록·변경, 새 주소, 새 포트, 공용 자료실 목록에 없는 것 올리기, 다른 앱과 겹치는 일.
 - 선생님 확인 뒤(본부가 여쭘): 돈이 드는 일, 새 키·계정, 앱 내리기, 이름·주소 바꾸기.
 - 키·비밀번호·아이 이름·학교는 편지·저장소·시트 어디에도 쓰지 않는다.
@@ -56,7 +57,7 @@
 흐름: **계정 B 스킬 「앱 올리기」**(seoks-app-upload — 깃허브 저장소·AWS 서버·임시 주소 확인, 선생님께 DNS 부탁) → **선생님 DNS 등록** → **계정 B 스킬 「전략실에 알리기」**(seoks-hq-report — 정식 주소 확인, 등록 틀 13칸·자료 목록 편지를 `in/<앱>/`에 `급함: 즉시`) → **지휘 본부 접수**(아래). 두 스킬 원본은 claude.ai 프로젝트 「Seoks App(통합 전략팀)」 문서와 선생님께 드린 zip.
 
 지휘 본부(신호 수신기·주문서 실행기·지휘 본부 대화 누구든)가 등록·업데이트 편지를 받으면:
-1. **정리**: 이 파일 3절 표에 한 줄(새 앱이면 `routes.json`에 `via: mailbox`, 이름·폴더·주소·포트), 포트는 서버 포트 장부에. 저장소가 있으면 그 `HQ_NOTES.md`에 받은 날짜 한 줄.
+1. **정리**: 이 파일 3절 표에 한 줄(새 앱이면 `routes.json`에 `via: mailbox`, 이름·폴더·주소·포트), 포트는 서버 포트 장부에. 저장소가 있으면 그 `HQ_NOTES.md`에 받은 날짜 한 줄. `core/b/TAKEOVER.md` 앱 표에도 한 줄. ('인수카드' 편지가 오면 TAKEOVER.md 표만 갱신한다.)
 2. **가판대 등록**: 허브 CLAUDE.md 5절(스킬 「가판대 등록」 seoks-hub-register) 그대로 — `projects.json` 한 덩어리(섹션·표지 SVG — '본부가 그려 줘'면 게임 그림을 보고 그림), 첫 요약, CLAUDE.md 3절 표·README 읽는 곳 표, 배포(seoks.app) 뒤 실제 주소 확인. 업데이트면 카드 문구·표지만 바꾼다. 아이들 전체 화면 게임은 가판대 단추를 넣지 않는다.
 3. **공용 자료실 점검**: 시트 「공용 자료실 목록」에 `[앱 이름]`이 붙은 힉스필드·수노 줄이 들어왔는지(밤 정리 전이면 그 자리에서 이 앱 것만 더함), 편지의 '그 밖의 자료'를 `drive:`/서버 경로로 한 줄씩, 공개 칸(남의 캐릭터·아이 얼굴은 `안 됨`) 확인.
 4. **답장**: `core/signal/<앱>/inbox/`에 한 장(한 일·정식 카드 주소·앱이 할 일) → 서버 `out/<앱>/`로 간다. 선생님께 PushNotification 한 줄 "<앱> 등록 — 가판대 <탭> 카드, 자료 N줄". 선생님 확인이 필요한 일(돈·키·이름 바꾸기)이 섞였으면 그 부분만 남기고 회신에 적는다.

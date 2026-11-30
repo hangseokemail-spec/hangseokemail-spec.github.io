@@ -135,7 +135,7 @@
    "token_secret": "",
    "home_routine": "",
    "via": "mailbox",
-   "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)"
+   "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — HQ_NOTES.md 맨 위 '마지막으로 읽은 본부 편지'). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {
