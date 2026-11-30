@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-01 07:25 KST (A 실행기 — O-hq-재발방지: fresh-ready·morning-audit 추가)",
+ "updated": "2026-12-01 08:0x KST (A 실행기 — O-hq-재발방지: fresh-ready·morning-audit, chart-daily daily_recheck)",
  "lanes": [
   "codex",
   "live-chart",
@@ -100,7 +100,9 @@
    "where": "server",
    "cloud_candidate": "RSS 294MB(가장 큼), Yahoo만 씀 — 클라우드에서 실제로 돌려 봄(152초)",
    "mem_mb": 300,
-   "mem_src": "잼 RSS 294MB"
+   "mem_src": "잼 RSS 294MB",
+   "daily_recheck": true,
+   "daily_recheck_why": "12/1 05:01 장중 판(코드 푸시 감시) 뒤 06:35·07:45가 daily로 건너뜀 → 정시엔 skip_if(checks.py chart-asof: asof·만든 시각이 마감 뒤인지)로 다시 판단"
   },
   {
    "name": "chart-sayo-flags",

@@ -94,6 +94,8 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | chart-live(live-chart) | 장중 30분마다(22~06시 :02·:32, 장 밖이면 건너뜀) | live.py 한 번(1GB 때 정함 — 예전 6시간 고리 live_loop.py) | - | Yahoo | chart/data/live.json | 아니오 | 몇 초 |
 | bridge-model(main) | 화~토 07:25·09:15 | core/model/engine.py | (GH_TOKEN → GITHUB_TOKEN, 공개 주소 404 대비) | Yahoo, 풍향계 wind.json | core/model/* | **꼭** | 4초 |
 | core-fresh(signal) | 화~토 06:45·07:40, 일 08:40, 평일 13:10, 화~토 00:15·02:15, core/kick/core-fresh.txt | check.py·punctuality.py, 늦은 작업 줄 세우기 | GH_TOKEN → GITHUB_TOKEN | api.github.com | core/fresh/status.json·punctuality.jsonl | 좋음 | 4초 |
+| fresh-ready(signal) | 화~토 04:50·06:12·06:25·06:50 | core/fresh/ready.py --retry — 아침 재료 준비표(항목별 ok/late/missing/bad), 빠지거나 빈 것은 그 작업을 하루 한 번 다시 줄 세움(O-hq-재발방지 12/1) | GH_TOKEN → GITHUB_TOKEN | api.github.com | core/fresh/ready-<날짜>.json | 좋음 | 수 초 |
+| morning-audit(signal) | 화~토 07:15·08:40 | core/fresh/ready.py --audit — 준비표 + Paper 발행·굳힘 뒤 들어온 재료(수정판 후보)·Bridge 발행. 문제면 core/signal/hq/inbox/<날짜>-<시각>-아침점검.md(높음=급함: 즉시). 표에 handled가 있으면 편지 안 씀 | GH_TOKEN → GITHUB_TOKEN | api.github.com | ready-<날짜>.json·hq 편지 | 좋음 | 수 초 |
 | core-decisions(signal) | 매일 07:35, core/decisions/*.jsonl | decisions.py all(문제면 회신, 이슈 대신) | - | - | due.json·scoreboard.json | 미룸 | 1초 |
 | core-orders(signal) | core/orders/*.md 바뀌면 | orders_index.py | - | - | core/orders/index.json | 좋음 | 1초 |
 | stock-data(main) | 화~토 06:40, 월~금 16:50, 일 07:10(전체), stock/tools 바뀌면 | fetch_data.py → fetch_fund.py --us-only | (SEC_UA 값) | Yahoo q2, 네이버, FRED csv, SEC, stooq | stock/data | **꼭** | 약 1분(첫 판) · 이 실행기 시험은 클라우드에서 네이버가 막혀 실패(서울 서버는 닿음) |
@@ -147,6 +149,7 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 
 ## 5. 운영
 - 상태: `seoks-runner --dry`(서버) / 허브 `core/ops/runner_status.json`(하루 한 번) / 실행 로그 `/srv/seoks/logs/<작업>.log`(서버만, 값은 *** 로 가림, 주마다 돌림).
+- **`daily_recheck: true`**(12/1 O-hq-재발방지, chart-daily): `daily` 작업은 그날 한 번 성공하면 예비 시각을 건너뛰는데, 이 칸이 있으면 정시 시각마다 돌려 `skip_if`가 '정말 됐나'를 다시 본다(장중에 코드 푸시로 돈 판이 '오늘 성공'으로 잡혀 종가 판이 빠진 12/1 사고).
 - **서버에 안 들어가고 한 번 돌리기**: 허브 `core/runner/kick/<작업>.txt` 내용을 바꿔 푸시(kick/README.md). 서버에서는 `seoks-runner --run <작업>` 또는 `seoks-runner queue <작업>`.
 - 작업표를 고칠 때: 클라우드에서 `python3 core/runner/runner.py --dry --root /tmp/srv --secrets /dev/null --now 2026-12-01T06:36+09:00`로 시각을 확인하고, 필요하면 `--run <작업> --no-push --no-pull`(작업 폴더를 /tmp/srv/hub 로 이어 두고)로 시험. **runner.py를 고치면 문법부터 확인**(깨지면 서버가 5분마다 다시 당기므로 고친 판을 올리면 저절로 낫는다).
 - 줄을 새로 만들면 bootstrap을 다시 돌리기 전까지는 `main` 줄이 대신 돈다.

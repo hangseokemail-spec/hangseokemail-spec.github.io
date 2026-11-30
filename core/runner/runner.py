@@ -611,9 +611,11 @@ def due(lane, job, js, heads, now, since=None):
                 start = max(min(start, since), now - dt.timedelta(hours=12))
         s = last_slot(job, start, now)
         if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
-            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat():
+            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
                 js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
                 return None
+            # daily_recheck(12/1 O-hq-재발방지): 오늘 이미 성공했어도 정시 시각에는 돌려 skip_if가 '정말 됐나'를 다시 본다
+            # (12/1 chart-daily: 05:01 코드 푸시로 돈 장중 판이 '오늘 성공'으로 잡혀 06:35·07:45 종가 판이 모두 건너뛰어짐)
             return ('cron', s, [])
     return None
 
