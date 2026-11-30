@@ -145,5 +145,15 @@
     "a_check": "2026-11-29 리허설 — 저장소·push dry-run·selection/rank13f.py·RULES.md는 됨, 화면 코드 없음(a_issue)",
     "a_issue": "(급하지 않음, 2027-02-18 전) 예약이 읽는 guru13f pipeline/·doc/분기갱신_절차.md가 저장소에 없음 — 예약 3절대로 data/는 안 덮고 선정까지만 하게 돼 있어 화면은 옛 분기에 머묾. 대안: 주문 O-guru13f-1을 '새로'로(계정 B 없음이라 아티팩트 코드가 올 곳이 없음) — A 실행기가 selection/db로 data/를 만드는 코드와 절차 문서를 새로 쓴다.",
     "b_off": "2026-11-28 B 없음(선생님 결정)"
+  },
+  "xcheck_1201": {
+    "name": "12/1 아침 발행 확인·숫자 교차 확인 → 텔레그램",
+    "a_trigger": [
+      "trig_013tduXKbdUW4sbLDwavVnA8"
+    ],
+    "a_time": "2026-12-01 09:00 한 번",
+    "a_check": "2026-11-30 20:17 지휘 본부 대화가 만듦(선생님 20:09 지시) — 서버 xcheck(GPT·Gemini)·notify-relay(텔레그램)와 짝",
+    "a_issue": "",
+    "by": "지휘 본부"
   }
 }
