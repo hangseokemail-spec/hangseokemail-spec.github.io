@@ -19,12 +19,12 @@ def _token():
     return os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN') or ''
 
 
-def _api(repo, path, ref=None):
+def _api(repo, path, ref=None, anon=False):
     u = f'https://api.github.com/repos/{OWNER}/{repo}/contents/{urllib.parse.quote(path)}'
     if ref:
         u += '?ref=' + urllib.parse.quote(ref)
     hdr = {'Accept': 'application/vnd.github.raw', 'User-Agent': 'seoks-ghfetch'}
-    if _token():
+    if _token() and not anon:
         hdr['Authorization'] = 'Bearer ' + _token()
     with urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=60) as r:
         return r.read()
@@ -50,19 +50,48 @@ def candidates(url):
     return []
 
 
+def seoks_app(url):
+    """github.io 주소 → 같은 경로의 seoks.app 주소(2026-12-01 O-hq-신선도읽기: github.io·raw가 404라 서버 감시가 다 '읽기 실패')."""
+    p = urllib.parse.urlsplit(url)
+    if p.netloc != f'{OWNER}.github.io':
+        return None
+    return urllib.parse.urlunsplit(('https', 'seoks.app', p.path, p.query, ''))
+
+
+def _open(url, timeout, headers):
+    hdr = dict(headers or {})
+    # seoks.app(Cloudflare)은 파이썬 기본 User-Agent를 403으로 막는다(11/29 tools/latest.py와 같은 원인)
+    if not hdr.get('User-Agent') or hdr['User-Agent'].startswith('Python-urllib'):
+        hdr['User-Agent'] = 'seoks-ghfetch'
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
+        body = r.read()
+    # 없는 파일에 첫 화면(HTML)을 돌려주는 경우는 실패로 본다
+    if urllib.parse.urlsplit(url).path.endswith('.json') and body.lstrip()[:1] == b'<':
+        raise urllib.error.URLError('json 자리에 html')
+    return body
+
+
 def get_bytes(url, timeout=30, headers=None):
-    """먼저 공개 주소, 안 되면 GitHub API. 둘 다 안 되면 처음 오류를 그대로 낸다."""
-    try:
-        req = urllib.request.Request(url, headers=headers or {'User-Agent': 'seoks-ghfetch'})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read()
-    except (urllib.error.URLError, OSError) as first:
-        for repo, path, ref in candidates(url):
-            try:
-                return _api(repo, path, ref)
-            except Exception:  # noqa — 다음 후보
-                continue
-        raise first
+    """seoks.app(github.io 주소일 때) → 공개 주소 → GitHub API 순서. 모두 안 되면 처음 오류를 낸다."""
+    first = None
+    for u in [x for x in (seoks_app(url), url) if x]:
+        try:
+            return _open(u, timeout, headers)
+        except (urllib.error.URLError, OSError) as e:
+            first = first or e
+    for repo, path, ref in candidates(url):
+        try:
+            return _api(repo, path, ref)
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403) and _token():  # 토큰이 거절되면 토큰 없이 한 번 더(공개 저장소)
+                try:
+                    return _api(repo, path, ref, anon=True)
+                except Exception:  # noqa
+                    pass
+            continue
+        except Exception:  # noqa — 다음 후보
+            continue
+    raise first
 
 
 def get_json(url, timeout=30, headers=None):
