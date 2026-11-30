@@ -1,0 +1,1394 @@
+{
+ "base": {
+  "date": "2026-11-25",
+  "cash": 100000,
+  "note": "2026-11-25(수) 미국 종가에 모델 둘과 S&P 500(SPY)·나스닥 100(QQQ) 모두 10만 달러. 11/26 추수감사절 휴장, 첫 체결은 11/27 시가."
+ },
+ "last_date": "2026-11-27",
+ "seen_orders": [
+  "2026-11-26.json"
+ ],
+ "models": {
+  "m1": {
+   "cash": 40053.54,
+   "pos": {
+    "SGOV": {
+     "sh": 595,
+     "cost": 100.7,
+     "since": "2026-11-27"
+    }
+   },
+   "orders": [
+    {
+     "id": "m1-1126-01",
+     "model": "m1",
+     "t": "SGOV",
+     "side": "buy",
+     "type": "market",
+     "w": 0.6,
+     "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가가 체결될 때 현금이 모자라면 엔진이 팔아 메운다",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ],
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "filled",
+     "shares": 595,
+     "filled": "2026-11-27"
+    },
+    {
+     "id": "m1-1126-02",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.07,
+     "not_before": "2026-11-30",
+     "reason": "지수 몫 시작분(C 안). 11/25 장중 저점 608.665 아래 종가면 손절이라 잃는 몫이 총자산의 0.3% 안팎",
+     "links": [
+      {
+       "label": "Paper 핫이슈 h1",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h1"
+      },
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 11
+    },
+    {
+     "id": "m1-1126-03",
+     "model": "m1",
+     "t": "LLY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.04,
+     "not_before": "2026-11-30",
+     "reason": "50일선 위를 지키는 주도주 시작분. RS 등급 92, 영업이익률 51.25%",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      },
+      {
+       "label": "TOP100 LLY",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-lly"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 2
+    },
+    {
+     "id": "m1-1126-04",
+     "model": "m1",
+     "t": "LLY",
+     "side": "buy",
+     "type": "limit",
+     "limit": 1331.6,
+     "w": 0.04,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-04",
+     "reason": "사요 1차 매수가(첫 지지). 12/7 이노베이션 데이 전까지만 유효",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 3
+    },
+    {
+     "id": "m1-1126-05",
+     "model": "m1",
+     "t": "PANW",
+     "side": "buy",
+     "type": "limit",
+     "limit": 335,
+     "w": 0.05,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "사요 1차(지지 334.75). 지금 값은 손익비 0.19라 시장가로 사지 않는다",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      },
+      {
+       "label": "Paper 핫이슈 h10",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h10"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 14
+    },
+    {
+     "id": "m1-1126-06",
+     "model": "m1",
+     "t": "PANW",
+     "side": "buy",
+     "type": "limit",
+     "limit": 311,
+     "w": 0.04,
+     "not_before": "2026-12-10",
+     "valid_until": "2026-12-18",
+     "reason": "사요 2차(가장 단단한 지지 310.21). 12/8 주총과 FOMC 뒤에만 체결",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      }
+     ],
+     "eligible": "2026-12-10",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 12
+    },
+    {
+     "id": "m1-1126-07",
+     "model": "m1",
+     "t": "TXN",
+     "side": "buy",
+     "type": "limit",
+     "limit": 266,
+     "w": 0.05,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "지지 265.31(8번 닿음)과 200일선 264.92가 겹치는 자리. AI 빚과 무관한 아날로그 회복",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
+      },
+      {
+       "label": "TOP100 TXN",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-txn"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 18
+    },
+    {
+     "id": "m1-1126-08",
+     "model": "m1",
+     "t": "TSM",
+     "side": "buy",
+     "type": "limit",
+     "limit": 318.48,
+     "w": 0.04,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "제 돈으로 투자하는 병목의 주인. 사요 1차(지지 318.48)",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      },
+      {
+       "label": "TOP100 TSM",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-tsm"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 12
+    },
+    {
+     "id": "m1-1126-09",
+     "model": "m1",
+     "t": "TSM",
+     "side": "buy",
+     "type": "limit",
+     "limit": 289.78,
+     "w": 0.06,
+     "not_before": "2026-12-10",
+     "valid_until": "2026-12-31",
+     "reason": "사요 2차(손익비 3.44). FOMC 반응을 본 뒤에만 체결",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      }
+     ],
+     "eligible": "2026-12-10",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 20
+    },
+    {
+     "id": "m1-1126-10",
+     "model": "m1",
+     "t": "ABBV",
+     "side": "buy",
+     "type": "limit",
+     "limit": 280.27,
+     "w": 0.05,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "50일선 280.27(바로 밑 지지 279.54). RS 등급 93, 손익비 2.99",
+     "links": [
+      {
+       "label": "Picker ABBV",
+       "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+      },
+      {
+       "label": "TOP100 ABBV",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-abbv"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 17
+    },
+    {
+     "id": "m1-1126-11",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "w": 0.1,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 200
+     },
+     "reason": "사다리 1칸: SPY 종가가 200일선을 되찾으면 지수 몫을 늘린다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-12",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "w": 0.12,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 50
+     },
+     "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면 더 싣는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-13",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "w": 0.08,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "경계",
+       "주의",
+       "정상"
+      ]
+     },
+     "reason": "사다리 3칸: 꼭지 점수가 60 이하(경계)로 내려오면",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-14",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "w": 0.05,
+     "cond": {
+      "kind": "wind_score_ge",
+      "value": 55
+     },
+     "reason": "풍향계 점수 55 이상(순풍 = 겁이 커진 날)에 작게 산다. 지금 51.0이라 바로 발동하지 않는다",
+     "links": [
+      {
+       "label": "풍향계",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-15",
+     "model": "m1",
+     "t": "LLY",
+     "side": "buy",
+     "w": 0.03,
+     "cond": {
+      "kind": "close_above",
+      "t": "LLY",
+      "level": 1475.25
+     },
+     "reason": "52주 고점 1,475.25 돌파 확인 뒤 추가",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-16",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "QQQ",
+      "level": 608
+     },
+     "reason": "손절: 11/25 장중 저점 아래 종가",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-17",
+     "model": "m1",
+     "t": "LLY",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "LLY",
+      "level": 1208
+     },
+     "reason": "손절: 종가 1208 아래",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-18",
+     "model": "m1",
+     "t": "PANW",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "PANW",
+      "level": 286
+     },
+     "reason": "손절: 종가 286 아래",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-19",
+     "model": "m1",
+     "t": "TXN",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "TXN",
+      "level": 247
+     },
+     "reason": "손절: 종가 247 아래",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-20",
+     "model": "m1",
+     "t": "TSM",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "TSM",
+      "level": 266
+     },
+     "reason": "손절: 종가 266 아래",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-21",
+     "model": "m1",
+     "t": "ABBV",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "ABBV",
+      "level": 255
+     },
+     "reason": "손절: 종가 255 아래",
+     "links": [
+      {
+       "label": "Picker ABBV",
+       "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-22",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-23",
+     "model": "m1",
+     "t": "PANW",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-24",
+     "model": "m1",
+     "t": "TXN",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-25",
+     "model": "m1",
+     "t": "TSM",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 베타 높은 종목 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-26",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 8
+     },
+     "reason": "낙폭 차단기 1단: 총자산이 고점 대비 8% 빠지면 지수 몫 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-27",
+     "model": "m1",
+     "t": "PANW",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 8
+     },
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-28",
+     "model": "m1",
+     "t": "TXN",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 8
+     },
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-29",
+     "model": "m1",
+     "t": "TSM",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 8
+     },
+     "reason": "낙폭 차단기 1단: 베타 높은 종목 절반 축소",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-30",
+     "model": "m1",
+     "t": "PANW",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 12
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-31",
+     "model": "m1",
+     "t": "TXN",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 12
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m1-1126-32",
+     "model": "m1",
+     "t": "TSM",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 12
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 12% 빠지면 베타 높은 종목 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    }
+   ]
+  },
+  "m2": {
+   "cash": 40053.54,
+   "pos": {
+    "SGOV": {
+     "sh": 595,
+     "cost": 100.7,
+     "since": "2026-11-27"
+    }
+   },
+   "orders": [
+    {
+     "id": "m2-1126-01",
+     "model": "m2",
+     "t": "SGOV",
+     "side": "buy",
+     "type": "market",
+     "w": 0.6,
+     "reason": "대기 몫. 반일장(11/27)에는 현금성만 산다. 사다리·지정가 재원",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ],
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "filled",
+     "shares": 595,
+     "filled": "2026-11-27"
+    },
+    {
+     "id": "m2-1126-02",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.08,
+     "not_before": "2026-11-30",
+     "reason": "S&P 500을 따라가는 몸통의 시작분(C 안). 11/25 장중 저점 696.275 아래 종가면 손절이라 잃는 몫이 작다",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      },
+      {
+       "label": "풍향계",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 11
+    },
+    {
+     "id": "m2-1126-03",
+     "model": "m2",
+     "t": "XLV",
+     "side": "buy",
+     "type": "market",
+     "w": 0.08,
+     "not_before": "2026-11-30",
+     "reason": "50일선 위를 지키는 주도주가 헬스케어에 몰려 있다. 개별 종목 사건 없이 섹터로 담는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 43
+    },
+    {
+     "id": "m2-1126-04",
+     "model": "m2",
+     "t": "XLP",
+     "side": "buy",
+     "type": "market",
+     "w": 0.05,
+     "not_before": "2026-11-30",
+     "reason": "저베타 바닥. 개별 방어주는 고점 근처라 ETF로 나누고 크기를 줄였다",
+     "links": [
+      {
+       "label": "Picker PG",
+       "url": "https://hangseokemail-spec.github.io/chart/#PG"
+      },
+      {
+       "label": "Picker KO",
+       "url": "https://hangseokemail-spec.github.io/chart/#KO"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 54
+    },
+    {
+     "id": "m2-1126-05",
+     "model": "m2",
+     "t": "BRK-B",
+     "side": "buy",
+     "type": "limit",
+     "limit": 573.74,
+     "w": 0.04,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "20일선 573.74. 베타 0.07, 현금을 쥔 쪽",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 6
+    },
+    {
+     "id": "m2-1126-06",
+     "model": "m2",
+     "t": "BRK-B",
+     "side": "buy",
+     "type": "limit",
+     "limit": 549.96,
+     "w": 0.03,
+     "not_before": "2026-12-10",
+     "valid_until": "2026-12-18",
+     "reason": "사요 1차(지지 549.96, 손익비 5.04). FOMC 뒤에만 체결",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ],
+     "eligible": "2026-12-10",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 5
+    },
+    {
+     "id": "m2-1126-07",
+     "model": "m2",
+     "t": "V",
+     "side": "buy",
+     "type": "limit",
+     "limit": 414,
+     "w": 0.03,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "사요 1차(지지 413.83). 영업이익률 66.47%",
+     "links": [
+      {
+       "label": "Picker V",
+       "url": "https://hangseokemail-spec.github.io/chart/#V"
+      },
+      {
+       "label": "TOP100 V",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-v"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 7
+    },
+    {
+     "id": "m2-1126-08",
+     "model": "m2",
+     "t": "CB",
+     "side": "buy",
+     "type": "limit",
+     "limit": 370.87,
+     "w": 0.03,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "20일선 370.87. 베타 -0.37, 하루 변동폭 1.79%로 낙폭 방어에 맞다",
+     "links": [
+      {
+       "label": "Picker CB",
+       "url": "https://hangseokemail-spec.github.io/chart/#CB"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 8
+    },
+    {
+     "id": "m2-1126-09",
+     "model": "m2",
+     "t": "CVX",
+     "side": "buy",
+     "type": "limit",
+     "limit": 204.31,
+     "w": 0.02,
+     "not_before": "2026-11-30",
+     "valid_until": "2026-12-08",
+     "reason": "호르무즈 위험에 대한 보험. 사요 1차(지지 204.31, 손익비 2.69)",
+     "links": [
+      {
+       "label": "Picker CVX",
+       "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+      },
+      {
+       "label": "Paper 핫이슈 h9",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h9"
+      }
+     ],
+     "eligible": "2026-11-30",
+     "edition": "2026-11-26",
+     "status": "open",
+     "shares": 9
+    },
+    {
+     "id": "m2-1126-10",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "w": 0.12,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 200
+     },
+     "reason": "사다리 1칸: SPY 종가가 200일선을 되찾으면",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-11",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "w": 0.15,
+     "cond": {
+      "kind": "sma_above",
+      "t": "SPY",
+      "n": 50
+     },
+     "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-12",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "w": 0.1,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "경계",
+       "주의",
+       "정상"
+      ]
+     },
+     "reason": "사다리 3칸: 꼭지 점수가 60 이하(경계)로 내려오면",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-13",
+     "model": "m2",
+     "t": "SPY",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "SPY",
+      "level": 696
+     },
+     "reason": "손절: 11/25 장중 저점 아래 종가",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-14",
+     "model": "m2",
+     "t": "XLV",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "sma_below",
+      "t": "XLV",
+      "n": 50
+     },
+     "reason": "손절: 종가가 50일선 아래",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-15",
+     "model": "m2",
+     "t": "XLP",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "sma_below",
+      "t": "XLP",
+      "n": 50
+     },
+     "reason": "손절: 종가가 50일선 아래",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-16",
+     "model": "m2",
+     "t": "BRK-B",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "BRK-B",
+      "level": 528
+     },
+     "reason": "손절: 종가 528 아래",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-17",
+     "model": "m2",
+     "t": "V",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "V",
+      "level": 379
+     },
+     "reason": "손절: 종가 379 아래",
+     "links": [
+      {
+       "label": "Picker V",
+       "url": "https://hangseokemail-spec.github.io/chart/#V"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-18",
+     "model": "m2",
+     "t": "CB",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "CB",
+      "level": 356.78
+     },
+     "reason": "손절: 종가 356.78 아래",
+     "links": [
+      {
+       "label": "Picker CB",
+       "url": "https://hangseokemail-spec.github.io/chart/#CB"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-19",
+     "model": "m2",
+     "t": "CVX",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "close_below",
+      "t": "CVX",
+      "level": 191.5
+     },
+     "reason": "손절: 종가 191.5 아래",
+     "links": [
+      {
+       "label": "Picker CVX",
+       "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-20",
+     "model": "m2",
+     "t": "SPY",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 지수 몫 전량 매도",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-21",
+     "model": "m2",
+     "t": "XLV",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-22",
+     "model": "m2",
+     "t": "XLP",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "picker_band",
+      "bands": [
+       "심각"
+      ]
+     },
+     "reason": "꼭지 심각이면 절반 축소",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ],
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-23",
+     "model": "m2",
+     "t": "SPY",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 4
+     },
+     "reason": "낙폭 차단기 1단: 총자산이 고점 대비 4% 빠지면 지수 몫 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-24",
+     "model": "m2",
+     "t": "XLV",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 4
+     },
+     "reason": "낙폭 차단기 1단: 절반 축소",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-25",
+     "model": "m2",
+     "t": "XLP",
+     "side": "sell",
+     "frac": 0.5,
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 4
+     },
+     "reason": "낙폭 차단기 1단: 절반 축소",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-26",
+     "model": "m2",
+     "t": "XLV",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-27",
+     "model": "m2",
+     "t": "XLP",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-28",
+     "model": "m2",
+     "t": "BRK-B",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-29",
+     "model": "m2",
+     "t": "V",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-30",
+     "model": "m2",
+     "t": "CB",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    },
+    {
+     "id": "m2-1126-31",
+     "model": "m2",
+     "t": "CVX",
+     "side": "sell",
+     "shares": "all",
+     "cond": {
+      "kind": "nav_dd_ge",
+      "value": 7
+     },
+     "reason": "낙폭 차단기 2단: 총자산이 고점 대비 7% 빠지면 주식 전량 매도",
+     "type": "market",
+     "eligible": "2026-11-27",
+     "edition": "2026-11-26",
+     "status": "open"
+    }
+   ]
+  }
+ },
+ "bench": {
+  "spy": {
+   "sh": 139.52839402818472
+  },
+  "qqq": {
+   "sh": 157.74612338901773
+  }
+ },
+ "updated": "2026-11-28T05:48:41+00:00"
+}

@@ -10,6 +10,8 @@
 
 사용  python3 core/bridge/publish.py <판>          검사만
       python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기
+      python3 core/bridge/publish.py <판> --dir core/bridge/rehearsal/<판>   리허설 검사(공개 안 함, 2026-11-30)
+          그 폴더의 edition.json·orders.json·bundle.md·cards.json·model_before/{state,view}.json을 읽는다. --write와 함께 쓸 수 없다.
 끝 코드 0 = 통과, 1 = 고쳐야 함.
 """
 import json, os, re, sys, glob, urllib.request
@@ -17,6 +19,10 @@ import json, os, re, sys, glob, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ED = sys.argv[1]
 WRITE = '--write' in sys.argv
+DIR = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else None
+if DIR and WRITE:
+    print('리허설(--dir)은 쓰기(--write)를 하지 않는다'); sys.exit(1)
+RAWD = f'/tmp/bridge/raw/{ED}' + ('-rehearsal' if DIR else '')
 BANNED = {'TQQQ', 'SQQQ', 'SOXL', 'SOXS', 'UPRO', 'SPXU', 'SPXL', 'SPXS', 'SH', 'PSQ', 'QID', 'QLD', 'SSO', 'SDS', 'TNA', 'TZA',
           'LABU', 'LABD', 'TECL', 'TECS', 'FNGU', 'FNGD', 'NVDL', 'NVDU', 'TSLL', 'UVXY', 'SVXY', 'VXX', 'TMF', 'TMV', 'SDOW', 'UDOW'}
 CONDS = {'nav_dd_ge', 'wind_score_ge', 'wind_score_le', 'close_below', 'close_above', 'sma_below', 'sma_above', 'picker_band', 'wind_pct_ge', 'wind_pct_le'}
@@ -30,10 +36,20 @@ def J(p, d=None):
         return d
 
 
-e = J(f'core/bridge/memos/{ED}/edition.json')
-od = J(f'core/bridge/orders/{ED}.json', {'orders': []})
-cards = J('core/model/cards.json', {})
-st = J('core/model/state.json')
+def JD(name, real, d=None):
+    """리허설이면 폴더 안 파일을 먼저(없으면 정식 경로)."""
+    if DIR:
+        for q in (os.path.join(DIR, name), os.path.join(DIR, 'model_before', name)):
+            if os.path.exists(os.path.join(ROOT, q)):
+                return J(q, d)
+    return J(real, d)
+
+
+e = JD('edition.json', f'core/bridge/memos/{ED}/edition.json')
+od = JD('orders.json', f'core/bridge/orders/{ED}.json', {'orders': []})
+cards = JD('cards.json', 'core/model/cards.json', {})
+st = JD('state.json', 'core/model/state.json')
+VIEW = JD('view.json', 'core/model/view.json', {})
 if not e:
     print('논설 초안이 없음'); sys.exit(1)
 
@@ -91,13 +107,13 @@ if not 1500 <= len(plain) <= 4200:
     warn.append(f'본문 분량 {len(plain)}자(권장 1,800~3,600자, 시장 총평 포함)')
 
 # ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
-src = open(os.path.join(ROOT, f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()
-for f in glob.glob(f'/tmp/bridge/raw/{ED}/*.json') + glob.glob(os.path.join(ROOT, 'chart/data/t/*.json')) + glob.glob(os.path.join(ROOT, 'chart/data/sayo/*.json')):
+src = open(os.path.join(ROOT, os.path.join(DIR, 'bundle.md') if DIR else f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()
+for f in glob.glob(f'{RAWD}/*.json') + glob.glob(os.path.join(ROOT, 'chart/data/t/*.json')) + glob.glob(os.path.join(ROOT, 'chart/data/sayo/*.json')):
     try:
         src += open(f, encoding='utf-8').read()
     except Exception:  # noqa
         pass
-src += json.dumps(od, ensure_ascii=False) + json.dumps(cards, ensure_ascii=False) + json.dumps(J('core/model/view.json', {}))
+src += json.dumps(od, ensure_ascii=False) + json.dumps(cards, ensure_ascii=False) + json.dumps(VIEW)
 norm = lambda s: s.replace(',', '')
 srcn = norm(src)
 nums = set(re.findall(r'(?<![\w.])\d[\d,]*\.\d+|(?<![\w.])\d{1,3}(?:,\d{3})+|(?<![\w.])\d{3,}', txt))
@@ -118,10 +134,17 @@ for mid in ('m1', 'm2'):
     names = set(m['pos']) | {o['t'] for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy'}
     names |= {o['t'] for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy'}  # 같은 주문이 이미 state에 있어도 집합이라 겹치지 않음
     cancelled = {o['cancel'] for o in od.get('orders', []) if o.get('cancel')}
+    # 범위 밖으로 걸려 있던 대기 매수는 이번 판에서 cancel해야 한다(COMMITTEE.md 5절, 2026-11-30 리허설에서 검사 더함)
+    stale = sorted(o['id'] for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy' and o['t'] not in UNIV and o['id'] not in cancelled)
+    if stale:
+        err.append(f'{mid}: 범위 밖 대기 매수가 그대로 걸려 있음(cancel 필요): {stale}')
+    # 취소한 대기 매수는 종목 수에서 뺀다(같은 종목의 다른 대기 매수·새 매수·보유가 있으면 남는다)
+    names = set(m['pos']) | {o['t'] for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy' and o['id'] not in cancelled}
+    names |= {o['t'] for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy'}
     if len(names) > 10:
         err.append(f'{mid}: 보유+대기 매수 종목 {len(names)}개(상한 10): {sorted(names)}')
     CASH = {'SGOV', 'BIL', 'SHY'}
-    view = J('core/model/view.json')['models'][mid]
+    view = VIEW['models'][mid]
     held = sum(p['w'] for p in view['pos']) / 100
     held_risk = sum(p['w'] for p in view['pos'] if p['t'] not in CASH) / 100
     new = [o for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy' and not o.get('cond')]
@@ -146,6 +169,8 @@ for mid in ('m1', 'm2'):
             err.append(f"{o.get('id')}: side 값")
         if o.get('type') == 'limit' and not o.get('limit'):
             err.append(f"{o.get('id')}: 지정가 가격 없음")
+        if o.get('cond') and o.get('not_before'):
+            warn.append(f"{o.get('id')}: 조건 주문에 not_before {o['not_before']} — 엔진은 조건을 그 전부터 판정하고 발동하면 그날 시가에 산다. {o['not_before']} 판에서 조건을 다시 볼 것")
         if o.get('cond') and o['cond'].get('kind') not in CONDS:
             err.append(f"{o.get('id')}: 조건 종류 {o['cond'].get('kind')}")
         if o.get('side') == 'buy' and not (o.get('w') or o.get('shares')):

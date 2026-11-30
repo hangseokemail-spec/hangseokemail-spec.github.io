@@ -24,7 +24,8 @@
 ## 3. 협의 (COMMITTEE.md 2절)
 - 1라운드: 분석가 A·B·C를 Opus(`model: opus`) 하위 에이전트 셋으로 **동시에** 띄운다. 지시는 COMMITTEE.md 1·3절과 그 자리의 시선, 오늘 판 날짜, 묶음 경로, 결과 파일 `core/bridge/memos/<판>/r1-<자리>.md`. 서로의 메모는 보여 주지 않는다. 각 분석가는 묶음 9절(지난 판 조건)과 8절(모델 상태·대기 주문·근거 카드)을 반드시 읽고, 이미 가진 종목은 유지·추가·축소·매도 중 하나로 판단한다.
 - 2라운드: 같은 세 에이전트에 나머지 둘의 r1 메모 경로를 주고 `r2-<자리>.md`를 쓰게 한다(SendMessage로 이어 가기).
-- 합의 판정: COMMITTEE.md 2절 4의 조건을 r2 JSON으로 기계적으로 본다. 하나라도 맞으면 Fable(`model: fable`) 의장을 띄워 판정문과 논설·주문·카드를 쓰게 한다. 아니면 요일 당번이 쓰고 나머지 둘이 서명·이의 한 번.
+- 2라운드 일꾼 토큰: SendMessage로 이어 간 일꾼은 끝 알림에 토큰을 주지 않는다(2026-11-30 리허설 확인) → 6단계 측정에는 r1·의장만 숫자로, r2는 '재지 못함'으로 적는다.
+- 합의 판정: `python3 core/bridge/consensus.py core/bridge/memos/<판> [--rebuild]` — COMMITTEE.md 2절 4의 조건을 r2 JSON으로 코드가 본다(끝 코드 0 합의, 2 의장). 출력한 이유 줄을 의장 지시에 그대로 준다. 하나라도 맞으면 Fable(`model: fable`) 의장을 띄워 판정문과 논설·주문·카드를 쓰게 한다. 아니면 요일 당번이 쓰고 나머지 둘이 서명·이의 한 번.
 - 집필 결과: `core/bridge/memos/<판>/edition.json`(COMMITTEE.md 4절, needles·tickers는 비움), `core/bridge/orders/<판>.json`(5절), `core/model/cards.json` 갱신(6절, 판 종목은 closed로).
 - 주문은 '바뀐 것만' 낸다. 이미 걸린 대기 주문을 바꿀 때는 `{"model":..,"cancel":"<id>"}` 후 새 주문.
 
@@ -36,7 +37,13 @@
 5. 배포 예약(08:32) 뒤 https://seoks.app/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
 6. 측정(core/ops/README.md, 선생님 지시 11/28): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
 7. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
-7. 끝에 토큰·걸린 시간을 `core/bridge/runlog.jsonl`에 한 줄.
+(예전 '끝에 core/bridge/runlog.jsonl에 한 줄'은 없앴다 — 측정은 6단계 `core/ops/run_log.jsonl` 하나, 2026-11-30 리허설에서 정리.)
+
+## 4-1. 리허설(공개 안 함 — 2026-11-30 첫 리허설에서 정함)
+- 폴더 `core/bridge/rehearsal/<판>/`: `model_before/`(그날 아침 엔진 상태 사본: `git show <그날 엔진 커밋>:core/model/{state,view,nav,cards}.json`), `bundle.md`, `memos/`, `edition.json`·`orders.json`·`cards.json`.
+- 묶음: `python3 core/bridge/bundle.py --ed <판> --out <폴더> --model-dir <폴더>/model_before [--check]` (원본은 `/tmp/bridge/raw/<판>-rehearsal/`).
+- 검사: `python3 core/bridge/publish.py <판> --dir <폴더>` — `--write`와 같이 쓰면 멈춘다. 엔진(새 주문 받기)·decisions·hub/summaries/editions는 건드리지 않는다.
+- 시간 잣대: 묶음 끝 → 검사 통과가 **68분 안**(07:20 축소판 시작 → 08:28:30 푸시). 첫 리허설은 15분.
 
 ## 5. 하지 않는 것
 - 선생님 개인 계좌·보유 종목을 쓰거나 묻지 않는다.

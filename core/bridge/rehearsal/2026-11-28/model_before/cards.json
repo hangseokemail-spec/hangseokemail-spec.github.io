@@ -1,0 +1,913 @@
+{
+ "updated": "2026-11-26",
+ "m1": {
+  "SGOV": {
+   "basket": "대기 현금",
+   "why": [
+    {
+     "text": "오늘의 국면이 축소다. Picker가 알맞다고 보는 주식 비중은 28%(범위 20~36%)다. 싣지 않은 몫을 현금성 ETF에 둔다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    },
+    {
+     "text": "엔진은 매수 현금이 모자라면 SGOV를 그날 시가로 팔아 메운다. 그래서 사다리와 지정가의 재원을 여기에 둔다.",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ]
+    },
+    {
+     "text": "11/27 반일장에 사는 것은 SGOV 하나다. Paper도 단축장 값은 얇은 날의 값으로 보라고 했다.",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "위험자산이 아니라 반증 조건이 없다. 사다리가 모두 발동하면 줄어든다.",
+   "stop": null,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "QQQ 사다리나 지정가가 체결되는데 현금이 모자라면",
+     "then": "엔진이 SGOV를 팔아 메운다"
+    },
+    {
+     "if": "12/9 FOMC 뒤 판에서",
+     "then": "남은 대기 몫의 크기를 다시 정한다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "초단기 미국 국채 ETF(현금 대용)"
+  },
+  "QQQ": {
+   "basket": "지수 몫(반등 베타)",
+   "why": [
+    {
+     "text": "나스닥 100은 11/25 장중 약세장 문턱(고점 대비 -20.03%)을 밟고 -16.58%로 돌아왔다. Alpha가 지수 몫 0%로 시작하면 급반등 때 따라갈 길이 없다.",
+     "links": [
+      {
+       "label": "Paper 핫이슈 h1",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h1"
+      }
+     ]
+    },
+    {
+     "text": "손절을 11/25 장중 저점 608.665 바로 아래 608에 두면 7%를 실어도 잃는 몫이 총자산의 0.3% 안팎이다.",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "꼭지 점수 68(위험), 분산일 10, FTD 실패, SPY는 200일선 아래다. 그래서 시작분은 7%뿐이고 나머지는 추세가 돌아올 때 싣는다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    },
+    {
+     "text": "풍향계 무풍 구간의 과거 S&P 500 60거래일 뒤 성적은 평균 8.05%였다. 석 달 뒤를 보면 지수를 비워 두는 쪽이 더 위험하다.",
+     "links": [
+      {
+       "label": "풍향계",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "QQQ 종가가 608 아래로 내려가면 11/25 저점이 깨진 것이고, 반등 시도는 실패다.",
+   "stop": 608,
+   "review": "2026-12-01",
+   "playbook": [
+    {
+     "if": "QQQ 종가가 608 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "SPY 종가가 200일선을 되찾으면",
+     "then": "QQQ를 10% 더 산다"
+    },
+    {
+     "if": "SPY 종가가 50일선을 되찾으면",
+     "then": "QQQ를 12% 더 산다"
+    },
+    {
+     "if": "Picker 꼭지 점수가 60 이하(경계)로 내려오면",
+     "then": "QQQ를 8% 더 산다"
+    },
+    {
+     "if": "풍향계 점수가 55 이상(순풍)이면",
+     "then": "QQQ를 5% 산다"
+    },
+    {
+     "if": "꼭지 심각이거나 모델 총자산이 고점 대비 8% 빠지면",
+     "then": "QQQ를 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "나스닥 100 ETF"
+  },
+  "LLY": {
+   "basket": "현금을 버는 주도주(헬스케어)",
+   "why": [
+    {
+     "text": "3분기 매출이 39% 늘었고 영업이익률은 51.25%다. 올해 매출 전망을 세 번 올렸다.",
+     "links": [
+      {
+       "label": "TOP100 LLY",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-lly"
+      },
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ]
+    },
+    {
+     "text": "200일선보다 24.3% 위, 트렌드 템플릿 8/8, RS 등급 92다. 조정장에서 50일선 위를 지키는 몇 안 되는 주도주다.",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ]
+    },
+    {
+     "text": "돈이 주식을 떠난 것이 아니라 AI에서 헬스케어로 옮겨 왔다. 방어−공격 섹터 20일 차이가 13.4%p다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ]
+    },
+    {
+     "text": "다만 지금 값의 손익비는 0.58이다. 그래서 시작분은 4%만 사고, 같은 크기를 사요 1차 매수가 1,331.60(손익비 1.73)에 건다.",
+     "links": [
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 1,208 아래로 내려가면 헬스케어 주도 가설이 틀린 것이다. 12/7 이노베이션 데이에 주가가 크게 밀려도 다시 본다.",
+   "stop": 1208,
+   "review": "2026-12-08",
+   "playbook": [
+    {
+     "if": "종가가 1,208 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/4까지 1,331.60에 닿으면",
+     "then": "4%를 더 산다"
+    },
+    {
+     "if": "종가가 52주 고점 1,475.25를 넘으면",
+     "then": "3%를 더 산다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "일라이 릴리"
+  },
+  "PANW": {
+   "basket": "보안(실적이 빨라진 소프트웨어)",
+   "why": [
+    {
+     "text": "Picker 종가 TOP 선정 종목이다. RS 등급 98, 200일선보다 25.3% 위, 트렌드 템플릿 7/8이다.",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      }
+     ]
+    },
+    {
+     "text": "1분기 매출이 39% 늘었고 연간 전망을 올렸다. 미 정부기관 연쇄 침해(11/25)는 보안 지출을 미루기 어렵게 한다.",
+     "links": [
+      {
+       "label": "TOP100 PANW",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-panw"
+      },
+      {
+       "label": "Paper 핫이슈 h10",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h10"
+      }
+     ]
+    },
+    {
+     "text": "지금 값 356.14는 손익비 0.19, 선행 PER 72.47이라 시장가로 사지 않는다. 지지 334.75와 310.21(손익비 2.87)에서만 산다.",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      }
+     ]
+    },
+    {
+     "text": "둘째 몫 311은 12/8 주총(주식보상 한도 증액 안건)과 FOMC가 지난 12/10부터 체결되게 했다.",
+     "links": [
+      {
+       "label": "Picker PANW",
+       "url": "https://hangseokemail-spec.github.io/chart/#PANW"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 286 아래로 내려가면 200일선(284.24) 근처까지 밀린 것이라 상승 추세 가설을 버린다.",
+   "stop": 286,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "종가가 286 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 335에 닿으면",
+     "then": "5%를 산다"
+    },
+    {
+     "if": "12/10 뒤 311에 닿으면",
+     "then": "4%를 더 산다"
+    },
+    {
+     "if": "Picker 꼭지 점수가 심각(80 초과)이 되면",
+     "then": "절반을 판다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 8% 빠지면",
+     "then": "절반을 팔고, 12% 빠지면 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "팔로알토 네트웍스"
+  },
+  "TXN": {
+   "basket": "AI 빚과 무관한 아날로그 반도체",
+   "why": [
+    {
+     "text": "11/25 ADI가 6.44%, TXN이 4.55% 올랐다. 반도체 업종이 1.86% 내린 날 아날로그만 따로 올랐다.",
+     "links": [
+      {
+       "label": "Paper 실적",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/earnings"
+      },
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "영업이익률 41.12%, 매출 성장 20.27%다. Picker 판정은 분할매수, 상승 확률 54.5%다.",
+     "links": [
+      {
+       "label": "TOP100 TXN",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-txn"
+      },
+      {
+       "label": "Picker TXN",
+       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
+      }
+     ]
+    },
+    {
+     "text": "지지 265.31(8번 닿음)과 200일선 264.92가 겹치는 266에서만 산다. 지금 값 270.19는 쫓아 사지 않는다.",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
+      }
+     ]
+    },
+    {
+     "text": "베타 2.09, 섹터 상태는 조정이라 크기를 5%로 묶었다.",
+     "links": [
+      {
+       "label": "Picker TXN",
+       "url": "https://hangseokemail-spec.github.io/chart/#TXN"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 247 아래로 내려가면 200일선 지지가 무너진 것이다.",
+   "stop": 247,
+   "review": "2026-12-09",
+   "playbook": [
+    {
+     "if": "종가가 247 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 266에 닿으면",
+     "then": "5%를 산다"
+    },
+    {
+     "if": "Picker 꼭지 점수가 심각(80 초과)이 되면",
+     "then": "절반을 판다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 8% 빠지면",
+     "then": "절반을 팔고, 12% 빠지면 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "텍사스 인스트루먼트"
+  },
+  "TSM": {
+   "basket": "병목의 주인(제 돈으로 투자하는 AI 공급자)",
+   "why": [
+    {
+     "text": "시장의 질문이 수요에서 돈줄로 옮겨 갔다. 빚으로 크는 회사 대신, 영업이익률 57.78%로 제 돈으로 투자하는 공급자를 고른다.",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      },
+      {
+       "label": "Paper 핫이슈 h2",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h2"
+      }
+     ]
+    },
+    {
+     "text": "선행 PER 14.82다. 3분기 매출은 41% 늘었고 9분기 연속 전망을 넘었다.",
+     "links": [
+      {
+       "label": "TOP100 TSM",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-tsm"
+      },
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      }
+     ]
+    },
+    {
+     "text": "하지만 200일선보다 14.9% 아래인 하락 추세다. 지금 값 342.34의 손익비는 0.35라 사지 않는다.",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      }
+     ]
+    },
+    {
+     "text": "지지 318.48에 4%, 사요 2차 289.78(손익비 3.44)에 6%를 건다. 둘째 몫은 FOMC가 지난 12/10부터 체결된다.",
+     "links": [
+      {
+       "label": "Picker TSM",
+       "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 266 아래로 내려가면 깊은 지지선에서 싸다는 가설이 틀린 것이다.",
+   "stop": 266,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "종가가 266 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 318.48에 닿으면",
+     "then": "4%를 산다"
+    },
+    {
+     "if": "12/10 뒤 289.78에 닿으면",
+     "then": "6%를 더 산다"
+    },
+    {
+     "if": "Picker 꼭지 점수가 심각(80 초과)이 되면",
+     "then": "절반을 판다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 8% 빠지면",
+     "then": "절반을 팔고, 12% 빠지면 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "TSMC"
+  },
+  "ABBV": {
+   "basket": "현금을 버는 주도주(헬스케어)",
+   "why": [
+    {
+     "text": "RS 등급 93, 트렌드 템플릿 8/8이다. 시장이 한 달 6.9% 내리는 동안 상승 추세를 지켰다.",
+     "links": [
+      {
+       "label": "Picker ABBV",
+       "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+      }
+     ]
+    },
+    {
+     "text": "3분기 매출이 10.3% 늘었고 올해 전망을 세 번 올렸다. 영업이익률은 36.18%다.",
+     "links": [
+      {
+       "label": "TOP100 ABBV",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-abbv"
+      }
+     ]
+    },
+    {
+     "text": "지금 값 294.48은 저항 302.07 바로 밑이라 손익비가 0.35다. 50일선 280.27까지 오면 2.99로 좋아진다. 그 값에만 건다.",
+     "links": [
+      {
+       "label": "Picker ABBV",
+       "url": "https://hangseokemail-spec.github.io/chart/#ABBV"
+      }
+     ]
+    },
+    {
+     "text": "SEOKONOMY 사볼 만한 후보에도 올랐다(RS 89). Alpha가 지수를 이기려면 내리는 장에서 버티는 몫도 있어야 한다.",
+     "links": [
+      {
+       "label": "SEOKONOMY",
+       "url": "https://hangseokemail-spec.github.io/news/seokonomy/"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 255 아래로 내려가면 50일선 지지가 무너진 것이다. 2027년 1월 약가 적용의 영향이 전망보다 크게 나와도 다시 본다.",
+   "stop": 255,
+   "review": "2026-12-09",
+   "playbook": [
+    {
+     "if": "종가가 255 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 280.27에 닿으면",
+     "then": "5%를 산다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "애브비"
+  }
+ },
+ "m2": {
+  "SGOV": {
+   "basket": "대기 현금",
+   "why": [
+    {
+     "text": "Keel은 낙폭 관리가 먼저다. S&P 500이 이미 고점 대비 8.0% 내린 조정 국면이라 싣지 않은 몫을 현금성 ETF에 둔다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    },
+    {
+     "text": "엔진은 매수 현금이 모자라면 SGOV를 그날 시가로 팔아 메운다. SPY 사다리의 재원이다.",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ]
+    },
+    {
+     "text": "11/27 반일장에 사는 것은 SGOV 하나다.",
+     "links": [
+      {
+       "label": "Paper 총평",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/column"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "위험자산이 아니라 반증 조건이 없다. 사다리가 모두 발동하면 줄어든다.",
+   "stop": null,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "SPY 사다리나 지정가가 체결되는데 현금이 모자라면",
+     "then": "엔진이 SGOV를 팔아 메운다"
+    },
+    {
+     "if": "12/9 FOMC 뒤 판에서",
+     "then": "남은 대기 몫의 크기를 다시 정한다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "초단기 미국 국채 ETF(현금 대용)"
+  },
+  "SPY": {
+   "basket": "지수 몸통",
+   "why": [
+    {
+     "text": "Keel의 목표는 S&P 500 수준의 수익이다. 지수 몫이 0%면 급반등 때 따라갈 길이 없다.",
+     "links": [
+      {
+       "label": "풍향계",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "풍향계 51.0 무풍 구간의 과거 60거래일 뒤 성적은 평균 8.05%, 승률 97.0%였다. 다만 이 숫자는 가는 길의 낙폭을 말해 주지 않는다.",
+     "links": [
+      {
+       "label": "풍향계",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=wind&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "그래서 시작분은 8%뿐이다. 손절을 11/25 장중 저점 696.275 바로 아래 696에 두면 잃는 몫이 총자산의 0.3%를 넘지 않는다.",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "SPY는 200일선 아래이고 꼭지 점수는 68(위험)이다. 나머지 지수 몫 37%는 200일선·50일선 회복과 꼭지 점수 하락을 확인하며 싣는다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "SPY 종가가 696 아래로 내려가면 11/25 저점이 깨진 것이고, 반등 시도는 실패다.",
+   "stop": 696,
+   "review": "2026-12-01",
+   "playbook": [
+    {
+     "if": "SPY 종가가 696 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "SPY 종가가 200일선을 되찾으면",
+     "then": "12%를 더 산다"
+    },
+    {
+     "if": "SPY 종가가 50일선을 되찾으면",
+     "then": "15%를 더 산다"
+    },
+    {
+     "if": "Picker 꼭지 점수가 60 이하(경계)로 내려오면",
+     "then": "10%를 더 산다"
+    },
+    {
+     "if": "꼭지 심각이거나 모델 총자산이 고점 대비 4% 빠지면",
+     "then": "전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "S&P 500 ETF"
+  },
+  "XLV": {
+   "basket": "방어 섹터(헬스케어)",
+   "why": [
+    {
+     "text": "RS 90 이상이면서 50일선 위를 지키는 주도주가 LLY·ABBV·GILD처럼 헬스케어에 몰려 있다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      },
+      {
+       "label": "Picker LLY",
+       "url": "https://hangseokemail-spec.github.io/chart/#LLY"
+      }
+     ]
+    },
+    {
+     "text": "개별 종목은 사건이 있다(12/7 LLY 이노베이션 데이, 12/8 JNJ 설명회). 낙폭이 먼저인 Keel은 섹터 ETF로 담는다.",
+     "links": [
+      {
+       "label": "Picker JNJ",
+       "url": "https://hangseokemail-spec.github.io/chart/#JNJ"
+      }
+     ]
+    },
+    {
+     "text": "방어−공격 섹터 20일 차이가 13.4%p다. 돈이 옮겨 온 쪽이지만 이미 몰린 자리이기도 해서 8%로 묶고 50일선 손절을 건다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 50일선 아래로 내려가면 방어 순환이 꺾인 것이다.",
+   "stop": null,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "XLV 종가가 50일 이동평균선 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "꼭지 심각이면",
+     "then": "절반을 판다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 4% 빠지면",
+     "then": "절반을 팔고, 7% 빠지면 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "헬스케어 업종 ETF"
+  },
+  "XLP": {
+   "basket": "방어 섹터(필수소비재)",
+   "why": [
+    {
+     "text": "11/25 필수소비재는 0.47% 올랐고 상승 종목이 60.0%였다. 조정장에서 Keel의 저베타 바닥이 된다.",
+     "links": [
+      {
+       "label": "현황판",
+       "url": "https://hangseokemail-spec.github.io/seoks/?tab=board&date=2026-11-25"
+      }
+     ]
+    },
+    {
+     "text": "PG·KO·WMT 같은 일등주는 Picker가 모두 기다리라고 한다. 고점 바로 아래이고 과열이다. 그래서 개별주 대신 ETF로 나눠 담는다.",
+     "links": [
+      {
+       "label": "Picker PG",
+       "url": "https://hangseokemail-spec.github.io/chart/#PG"
+      },
+      {
+       "label": "Picker KO",
+       "url": "https://hangseokemail-spec.github.io/chart/#KO"
+      }
+     ]
+    },
+    {
+     "text": "B는 방어주도 이미 비싸다며 반대했다. 반대를 받아 크기를 5%로 줄이고 50일선 손절을 걸었다.",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://hangseokemail-spec.github.io/chart/"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 50일선 아래로 내려가면 방어 순환이 꺾인 것이다. 금리가 더 올라 배당주 매력이 줄어도 다시 본다.",
+   "stop": null,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "XLP 종가가 50일 이동평균선 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "꼭지 심각이면",
+     "then": "절반을 판다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 4% 빠지면",
+     "then": "절반을 팔고, 7% 빠지면 전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "etf": true,
+   "name": "필수소비재 업종 ETF"
+  },
+  "BRK-B": {
+   "basket": "현금을 쥔 저베타",
+   "why": [
+    {
+     "text": "베타 0.07이다. 한 달 수익률이 +6.7%로 시장(-6.9%)과 13.6%p 차이 난다. 돈줄이 팽팽할 때 현금을 쥔 쪽이다.",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ]
+    },
+    {
+     "text": "종가가 20일선 573.74, 50일선 540.41, 200일선 503.68 위에 차례로 있다.",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ]
+    },
+    {
+     "text": "지금 값 579.32의 손익비는 0.46이라 시장가로 사지 않는다. 20일선 573.74에 4%, 지지 549.96(손익비 5.04)에 3%를 건다.",
+     "links": [
+      {
+       "label": "Picker BRK-B",
+       "url": "https://hangseokemail-spec.github.io/chart/#BRK-B"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 528 아래로 내려가면 피난처 수요가 빠진 것이다.",
+   "stop": 528,
+   "review": "2026-12-10",
+   "playbook": [
+    {
+     "if": "종가가 528 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 573.74에 닿으면",
+     "then": "4%를 산다"
+    },
+    {
+     "if": "12/10 뒤 549.96에 닿으면",
+     "then": "3%를 더 산다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 7% 빠지면",
+     "then": "전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "버크셔 해서웨이"
+  },
+  "V": {
+   "basket": "현금을 버는 주도주(결제)",
+   "why": [
+    {
+     "text": "영업이익률 66.47%다. 빚으로 투자하지 않고 현금을 버는 사업이다.",
+     "links": [
+      {
+       "label": "TOP100 V",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-v"
+      }
+     ]
+    },
+    {
+     "text": "RS 등급 90, 트렌드 템플릿 8/8이다. 한 달 +5.8%로 시장(-6.9%)을 이긴 방어주다.",
+     "links": [
+      {
+       "label": "Picker V",
+       "url": "https://hangseokemail-spec.github.io/chart/#V"
+      }
+     ]
+    },
+    {
+     "text": "지금 값 424.39는 저항 430.99 바로 밑이다. 사요 1차 매수가 414에만 건다.",
+     "links": [
+      {
+       "label": "Picker V",
+       "url": "https://hangseokemail-spec.github.io/chart/#V"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 379 아래로 내려가면 상승 추세 가설을 버린다. 12월 카드 수수료 판결과 신용카드 경쟁법이 불리하게 나와도 다시 본다.",
+   "stop": 379,
+   "review": "2026-12-09",
+   "playbook": [
+    {
+     "if": "종가가 379 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 414에 닿으면",
+     "then": "3%를 산다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 7% 빠지면",
+     "then": "전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "비자"
+  },
+  "CB": {
+   "basket": "저변동 보험주",
+   "why": [
+    {
+     "text": "베타 -0.37, 하루 평균 변동폭(ATR) 1.79%의 저변동 종목이다. 지수가 흔들릴 때 Keel의 낙폭을 줄인다.",
+     "links": [
+      {
+       "label": "Picker CB",
+       "url": "https://hangseokemail-spec.github.io/chart/#CB"
+      }
+     ]
+    },
+    {
+     "text": "종가가 20일선 370.87, 50일선 354.44, 200일선 338.22 위에 있다. 섹터와 종목 상태 모두 상승이다.",
+     "links": [
+      {
+       "label": "Picker CB",
+       "url": "https://hangseokemail-spec.github.io/chart/#CB"
+      }
+     ]
+    },
+    {
+     "text": "52주 고점의 99.0% 자리라 쫓아 사지 않는다. Picker 매수 1단인 20일선 370.87에만 건다.",
+     "links": [
+      {
+       "label": "Picker CB",
+       "url": "https://hangseokemail-spec.github.io/chart/#CB"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 Picker 손절 356.78 아래로 내려가면 상승 추세 가설을 버린다.",
+   "stop": 356.78,
+   "review": "2026-12-09",
+   "playbook": [
+    {
+     "if": "종가가 356.78 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 370.87에 닿으면",
+     "then": "3%를 산다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 7% 빠지면",
+     "then": "전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "처브"
+  },
+  "CVX": {
+   "basket": "유가 보험",
+   "why": [
+    {
+     "text": "11/25 브렌트유가 3.60% 올라 94.67달러였다. 호르무즈 기뢰와 사우디 정유시설 공격 주장이 겹쳤다. 유가가 뛰면 지수는 눌리고 에너지는 오른다.",
+     "links": [
+      {
+       "label": "Paper 핫이슈 h9",
+       "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h9"
+      }
+     ]
+    },
+    {
+     "text": "선행 PER 12.95다. 다만 올해 이익은 전쟁 특수라 내년 주당순이익은 약 10% 줄 것으로 보인다. 그래서 2%만 건다.",
+     "links": [
+      {
+       "label": "TOP100 CVX",
+       "url": "https://hangseokemail-spec.github.io/top100/#co-cvx"
+      },
+      {
+       "label": "Picker CVX",
+       "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+      }
+     ]
+    },
+    {
+     "text": "지금 값 210.95의 손익비는 0.54다. 지지 204.31(손익비 2.69)에만 건다.",
+     "links": [
+      {
+       "label": "Picker CVX",
+       "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+      }
+     ]
+    }
+   ],
+   "wrong_if": "종가가 191.5 아래로 내려가면 200일선(193.80)이 무너진 것이다. 중동 긴장이 풀려 유가가 급락해도 보험의 쓸모가 줄어든다.",
+   "stop": 191.5,
+   "review": "2026-12-09",
+   "playbook": [
+    {
+     "if": "종가가 191.5 아래면",
+     "then": "다음 장 시가에 전량 판다"
+    },
+    {
+     "if": "12/8까지 204.31에 닿으면",
+     "then": "2%를 산다"
+    },
+    {
+     "if": "모델 총자산이 고점 대비 7% 빠지면",
+     "then": "전량 판다"
+    }
+   ],
+   "opened": "2026-11-26",
+   "name": "셰브론"
+  }
+ }
+}

@@ -8,6 +8,9 @@
 사용
   python3 core/bridge/bundle.py --check     자료가 다 들어왔는지만 보고, 다 왔으면 0, 아니면 1로 끝남
   python3 core/bridge/bundle.py             묶음 만들기(판 날짜는 한국 오늘)
+  리허설(공개 안 함, 2026-11-30): --ed <판 날짜> --out <폴더> [--model-dir <폴더>]
+    판 날짜를 정하고(미국 기준일 = 그 전 마지막 정규장), 묶음을 <폴더>/bundle.md, 원본을 /tmp/bridge/raw/<판>-rehearsal/에 쓴다.
+    --model-dir가 있으면 state.json·view.json·nav.json·cards.json을 그 폴더에서 먼저 읽는다(그날 아침 상태 재현).
 
 잠긴 앱(액티브 ETF 트래커)의 원자료는 읽지 않는다. Paper가 공개한 ETF 소식만 쓴다.
 """
@@ -18,9 +21,24 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SITE = os.environ.get('SEOKS_SITE', 'https://seoks.app')  # 11/28 깃허브 Pages 멈춤 뒤 seoks.app(Cloudflare)을 읽는다
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
 CAL = json.load(open(os.path.join(ROOT, 'core', 'calendar.json'), encoding='utf-8'))['us']
-TODAY = dt.datetime.now(KST).date()
+def _arg(name):
+    if name in sys.argv:
+        i = sys.argv.index(name)
+        return sys.argv[i + 1]
+    return None
+
+
+ED_ARG, OUT_DIR, MODEL_DIR = _arg('--ed'), _arg('--out'), _arg('--model-dir')
+TODAY = dt.date.fromisoformat(ED_ARG) if ED_ARG else dt.datetime.now(KST).date()
 ED = TODAY.isoformat()
-RAW = f'/tmp/bridge/raw/{ED}'
+RAW = f'/tmp/bridge/raw/{ED}' + ('-rehearsal' if OUT_DIR else '')
+
+
+def mpath(name):
+    """모델 파일 경로 — 리허설은 --model-dir 사본을 먼저."""
+    if MODEL_DIR and os.path.exists(os.path.join(MODEL_DIR, name)):
+        return os.path.join(MODEL_DIR, name)
+    return os.path.join(ROOT, 'core/model', name)
 os.makedirs(RAW, exist_ok=True)
 
 
@@ -29,7 +47,12 @@ def is_open(d):
 
 
 def expected_us():
-    """한국 시각 지금, 끝난 미국 정규장 중 가장 최근 날짜."""
+    """한국 시각 지금, 끝난 미국 정규장 중 가장 최근 날짜(--ed면 판 날짜 전 마지막 정규장)."""
+    if ED_ARG:
+        d = TODAY - dt.timedelta(days=1)
+        while not is_open(d):
+            d -= dt.timedelta(days=1)
+        return d.isoformat()
     now = dt.datetime.now(NY)
     d = now.date()
     cut = 14 if d.isoformat() in CAL.get('half_days', []) else 17  # 조기 폐장(13:00)은 14시부터 끝난 장
@@ -61,16 +84,29 @@ def freshness():
     """자료별 (이름, 기대, 실제, 맞음)."""
     out = []
     pi = get('news/data/index.json')
-    out.append(('Paper', ED, pi.get('latest'), pi.get('latest') == ED))
+    pl = pi.get('latest')
+    if ED_ARG and pl and pl > ED and ED in (pi.get('list') or [x.get('date') for x in pi.get('editions', []) if isinstance(x, dict)]):
+        pl = ED  # 리허설: 그 판 날짜 호가 있으면 그것을 쓴다
+    out.append(('Paper', ED, pl, pl == ED))
     w = get('seoks/data/wind.json')
     out.append(('풍향계', US, (w.get('dates') or [None])[-1], (w.get('dates') or [None])[-1] == US))
     mt = json.load(open(os.path.join(ROOT, 'chart/data/market_turn.json')))
     out.append(('Picker 꼭지·바닥', US, mt.get('asof'), mt.get('asof') == US))
     t10 = json.load(open(os.path.join(ROOT, 'chart/data/top10.json')))
     out.append(('Picker 판정', US, t10.get('asof'), t10.get('asof') == US))
+    # TOP100: 일봉은 매일(신선도 감시 top100_daily), 펀더 표(top100.json snap)는 실적 갱신 화·목·토에만 바뀐다.
+    # 예전에는 snap == 미국 날짜를 요구해 화요일 아침마다 '늦음'이 되었다(2026-11-30 리허설에서 고침).
+    # 묶음이 쓰는 것은 top100.json(펀더·기간 수익률)뿐이라 펀더가 7일 안이면 통과. 일봉 날짜는 참고로만 보인다
+    # (신선도 감시가 06:45·07:40에 돌고 TOP100 일봉은 06:52라, 일봉을 막는 조건으로 두면 07:40 전에는 늘 '늦음').
     tp = get('top100/data/top100.json')
     snap = (tp.get('snap') or '')[:10]
-    out.append(('TOP100', US, snap, snap == US))
+    try:
+        fs = json.load(open(os.path.join(ROOT, 'core/fresh/status.json'), encoding='utf-8'))
+        daily = next((i.get('actual') for i in fs.get('items', []) if i.get('id') == 'top100_daily'), None)
+    except Exception:  # noqa
+        daily = None
+    fund_ok = bool(snap) and (dt.date.fromisoformat(US) - dt.date.fromisoformat(snap)).days <= 7
+    out.append(('TOP100', US, f'일봉 {daily} · 펀더 {snap}', fund_ok))
     return out
 
 
@@ -103,6 +139,8 @@ def main():
     # ---------------- Paper
     pi = get('news/data/index.json', 'paper_index')
     pdate = pi.get('latest')
+    if ED_ARG and pdate and pdate > ED:
+        pdate = ED
     p = get(f'news/data/editions/{pdate}.json', 'paper')
     PL = f'{SITE}/news/#/{pdate}'
     A(f'\n## 1. Seok\'s Paper {pdate} 제{p.get("issue")}호 — 링크 {PL}\n')
@@ -212,11 +250,11 @@ def main():
     for c in (p.get('company') or {}).get('cards', []):
         if c.get('ticker'):
             uni.add(c['ticker'])
-    st_ = json.load(open(os.path.join(ROOT, 'core/model/state.json'))) if os.path.exists(os.path.join(ROOT, 'core/model/state.json')) else {}
+    st_ = json.load(open(mpath('state.json'))) if os.path.exists(mpath('state.json')) else {}
     for m in (st_.get('models') or {}).values():
         uni |= set(m.get('pos', {}))
     uni |= {'NVDA', 'MSFT', 'AAPL', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSM', 'MU', 'LLY', 'CRWD', 'PANW', 'BE', 'VRT', 'ANET', 'ASML', 'ORCL', 'PLTR', 'CEG', 'GEV', 'XOM', 'CVX', 'JPM', 'V', 'COST', 'WMT', 'UNH', 'ABBV'}
-    A(f'\n## 4. 종목 표 — 기술(Picker) + 펀더(TOP100)\n')
+    A(f'\n## 4. 종목 표 — 기술(Picker) + 펀더(TOP100, 펀더·기간 수익률 기준 {(tp.get("snap") or "")[:10]})\n')
     A('열: 종목 | 가격 1일% | Picker 국면·판정·상승확률·200일선 거리·RSI·SEPA | 지지/저항 | TOP100 1주·1달·3달·연초% | 선행PER·영업이익률·매출성장·EPS성장 | 목표가·의견·실적일 | 링크')
     for t in sorted(uni):
         f = os.path.join(ROOT, f'chart/data/t/{t}.json')
@@ -262,8 +300,8 @@ def main():
 
     # ---------------- 모델 상태
     A('\n## 8. 모델 포트 지금 상태 (core/model/view.json, 엔진 계산)\n')
-    view = json.load(open(os.path.join(ROOT, 'core/model/view.json'))) if os.path.exists(os.path.join(ROOT, 'core/model/view.json')) else {}
-    nav = json.load(open(os.path.join(ROOT, 'core/model/nav.json'))) if os.path.exists(os.path.join(ROOT, 'core/model/nav.json')) else {}
+    view = json.load(open(mpath('view.json'))) if os.path.exists(mpath('view.json')) else {}
+    nav = json.load(open(mpath('nav.json'))) if os.path.exists(mpath('nav.json')) else {}
     cfg = json.load(open(os.path.join(ROOT, 'core/model/models.json')))
     if nav:
         A(f"- 마지막 평가일 {nav['dates'][-1]}: " + ', '.join(f"{k} {nav[k][-1]:,.0f}" for k in ['m1', 'm2', 'spy', 'qqq']))
@@ -275,13 +313,29 @@ def main():
             A(f"  - 보유 {r['t']} {r['sh']}주 평단 {r['cost']} 현재 {r['px']} 비중 {r['w']}% 손익 {r['pnl_pct']}%")
         for o in v.get('orders', []):
             A(f"  - 대기 {o['id']} {o['t']} {o['side']} {o.get('type')} {o.get('limit','')} {o.get('cond') or ''} 기한 {o.get('valid_until','')}")
-    cards = os.path.join(ROOT, 'core/model/cards.json')
+    # 살 수 있는 범위(선생님 결정 11/28: ETF 목록 + 시총 상위 100) 밖 대기 매수·보유를 코드가 짚어 준다(2026-11-30 리허설에서 더함)
+    try:
+        uj = json.load(open(os.path.join(ROOT, 'core/model/universe.json'), encoding='utf-8'))
+        univ = set(uj.get('etf', [])) | {x['t'] for x in json.load(open(os.path.join(ROOT, 'chart/data/index.json'))).get('list', []) if x.get('top')}
+        A(f'- 살 수 있는 범위: ETF {len(uj.get("etf", []))}개(core/model/universe.json) + 시총 상위 100 개별 종목(chart/data/index.json top). 범위 밖 매수는 발행 검사가 막는다.')
+        for mid, m in (st_.get('models') or {}).items():
+            ob = sorted({o['t'] for o in m.get('orders', []) if o.get('status') == 'open' and o.get('side') == 'buy' and o['t'] not in univ})
+            oid = [o['id'] for o in m.get('orders', []) if o.get('status') == 'open' and o['t'] in ob]
+            hp = sorted(t for t in m.get('pos', {}) if t not in univ)
+            if ob:
+                A(f'  - **{mid} 범위 밖 대기 주문 {ob} → 이번 판에서 cancel하고 카드는 closed로**: {oid}')
+            if hp:
+                A(f'  - {mid} 범위 밖 보유 {hp} → 바로 팔지 않고 다음 월간 점검 때 정리')
+    except Exception as x:  # noqa
+        A(f'- 범위 확인 못 함: {x}')
+    cards = mpath('cards.json')
     if os.path.exists(cards):
         A('- 종목 근거 카드(어제까지): ' + open(cards, encoding='utf-8').read()[:6000])
 
     # ---------------- 어제 논설과 채점할 조건
     A('\n## 9. 지난 논설과 채점할 조건\n')
-    eds = sorted(glob.glob(os.path.join(ROOT, 'core/bridge/editions/2*.json')))
+    # 판 날짜보다 앞선 판만(수정판·리허설이 자기 판을 '지난 판'으로 읽지 않게 — 2026-11-30 리허설에서 고침)
+    eds = sorted(f for f in glob.glob(os.path.join(ROOT, 'core/bridge/editions/2*.json')) if os.path.basename(f)[:10] < ED)
     if eds:
         e = json.load(open(eds[-1], encoding='utf-8'))
         A(f"- {e.get('edition')} 판단: {e.get('headline')} / 국면 {e.get('stance')} / 노출 {e.get('exposure')}")
@@ -312,7 +366,7 @@ def main():
     A(f'- Picker: {SITE}/chart/#<티커> · TOP100: {SITE}/top100/#co-<소문자 티커> · Stock: {SITE}/stock/#backtest')
     A(f'- SEOKONOMY: {SITE}/news/seokonomy/ · 13F: {SITE}/guru13f/ · ETF: {SITE}/etf-tracker/#today(잠김)')
 
-    out = os.path.join(ROOT, 'core/bridge/bundle', f'{ED}.md')
+    out = os.path.join(OUT_DIR, 'bundle.md') if OUT_DIR else os.path.join(ROOT, 'core/bridge/bundle', f'{ED}.md')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print(out, len('\n'.join(L)), '자')

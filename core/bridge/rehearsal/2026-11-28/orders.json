@@ -1,0 +1,152 @@
+{
+ "edition": "2026-11-28",
+ "asof": "2026-11-27",
+ "orders": [
+  {
+   "model": "m1",
+   "cancel": "m1-1126-03"
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-08"
+  },
+  {
+   "id": "m1-1128-01",
+   "model": "m1",
+   "t": "TSM",
+   "side": "buy",
+   "type": "limit",
+   "limit": 318.48,
+   "w": 0.04,
+   "not_before": "2026-12-04",
+   "valid_until": "2026-12-08",
+   "reason": "지지 318.48에 닿는 날은 12/1·12/3 의회 증언이나 수출통제 악재가 나온 날일 가능성이 크다. 같은 값·같은 크기로 두되 증언을 본 뒤인 12/4부터만 받는다.",
+   "links": [
+    {
+     "label": "Paper 핫이슈 h1",
+     "url": "https://seoks.app/news/#/2026-11-28/hot/h1"
+    },
+    {
+     "label": "Picker TSM",
+     "url": "https://seoks.app/chart/#TSM"
+    }
+   ]
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-12"
+  },
+  {
+   "id": "m1-1128-02",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "type": "market",
+   "w": 0.12,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 50
+   },
+   "not_before": "2026-12-10",
+   "reason": "SPY 종가가 50일선을 되찾으면 QQQ를 12% 더 산다. 다만 거래가 얇은 반등으로 넘는 것은 확인이 아니어서, 12/9 금리 결정을 지난 12/10부터만 체결되게 한다. 12/10 아침에 조건이 여전히 맞는지 다시 본다.",
+   "links": [
+    {
+     "label": "Paper 핫이슈 h2",
+     "url": "https://seoks.app/news/#/2026-11-28/hot/h2"
+    },
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-04"
+  },
+  {
+   "id": "m2-1128-01",
+   "model": "m2",
+   "t": "XLP",
+   "side": "buy",
+   "type": "market",
+   "w": 0.03,
+   "not_before": "2026-11-30",
+   "reason": "방어 업종 쏠림이 풀리고(방어−공격 20일 차이 13.4%p에서 9.2%p) 금리가 오르는 동안 필수소비재는 불리하다. 시작분을 5%에서 3%로 줄여 산다.",
+   "links": [
+    {
+     "label": "현황판",
+     "url": "https://seoks.app/seoks/?tab=board&date=2026-11-27"
+    },
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-05"
+  },
+  {
+   "id": "m2-1128-02",
+   "model": "m2",
+   "t": "BRK-B",
+   "side": "buy",
+   "type": "limit",
+   "limit": 565.6,
+   "w": 0.04,
+   "not_before": "2026-11-30",
+   "valid_until": "2026-12-08",
+   "reason": "573.74는 지지가 아니라 20일선이었다. Picker 지지 565.6으로 내려 건다. RSI 63.6으로 고점 가까운 자리라 더 내려왔을 때만 받는다.",
+   "links": [
+    {
+     "label": "Picker BRK-B",
+     "url": "https://seoks.app/chart/#BRK-B"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-08"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-18"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-30"
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-11"
+  },
+  {
+   "id": "m2-1128-03",
+   "model": "m2",
+   "t": "SPY",
+   "side": "buy",
+   "type": "market",
+   "w": 0.12,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 50
+   },
+   "not_before": "2026-12-10",
+   "reason": "SPY 종가가 50일선을 되찾으면 12%를 더 산다(15%에서 줄임). 낙폭 관리가 먼저라 금리 결정 전에 가격 신호 하나로 크게 싣지 않고, 12/10부터만 체결되게 한다. 12/10 아침에 조건이 여전히 맞는지 다시 본다.",
+   "links": [
+    {
+     "label": "Paper 핫이슈 h2",
+     "url": "https://seoks.app/news/#/2026-11-28/hot/h2"
+    },
+    {
+     "label": "풍향계",
+     "url": "https://seoks.app/seoks/?tab=wind&date=2026-11-27"
+    }
+   ]
+  }
+ ]
+}
