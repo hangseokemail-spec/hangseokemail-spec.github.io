@@ -7,20 +7,17 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "3c90009a0320",
-  "updated": "2026-12-01 21:56 KST",
-  "open": [
-   "O-etf-3"
-  ],
-  "pending": true,
+  "hash": "06351cdd9117",
+  "updated": "2026-12-02 07:10 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "e8696abab182",
-  "updated": "2026-12-02 06:48 KST",
+  "hash": "1a77d853b8e9",
+  "updated": "2026-12-02 07:10 KST",
   "open": [
-   "O-guru13f-1",
-   "O-guru13f-카드요약"
+   "O-guru13f-1"
   ],
   "pending": true,
   "done_hash": "d074c6ea9976"
