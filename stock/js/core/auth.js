@@ -111,6 +111,7 @@ export async function login(id, pw, remember = true) {
     if (!acc && await backend()) { const s = await call('salt', { h }); if (s?.ok) acc = { h, salt: s.salt, iter: +s.iter, role: 'member', name: id, remoteOnly: true }; }
   } catch (e) { return { ok: false, error: `계정 저장소에 연결하지 못했어요. ${e.message}` }; }
   if (!acc) return bad();
+  if (mAcc) acc = { ...acc, role: 'master', name: mAcc.name };   // 마스터 줄이 있으면 이 기기에 남은 옛 기록(회원)보다 앞섬(12/01)
   const d = await derive(id, pw, acc.salt, acc.iter);
   if (acc.ver && d.ver !== acc.ver) return bad();
   try {
@@ -200,6 +201,7 @@ export async function restoreSession() {
   try {
     const s = JSON.parse(raw);
     user = { h: s.h, name: s.name, role: s.role };
+    try { const m = (await masterAccounts()).find((a) => a.h === s.h); if (m) user = { ...user, role: 'master', name: m.name }; } catch { /* 오프라인 */ }
     aesKey = await importAes(unb64(s.k));
     ver = s.v || null;
     let box = null;
