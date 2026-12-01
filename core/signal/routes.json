@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-12-01 10:05 KST",
+ "updated": "2026-12-01 10:55 KST",
  "defaults": {
   "hold": [
    [
@@ -137,6 +137,22 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱(윈도우 exe, 서버 안 씀) — 2026-11-29 20:35 주문서 실행기 등록(편지 20261129-2025-deskmascot). 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — HQ_NOTES.md 맨 위 '마지막으로 읽은 본부 편지'). 깃허브 창구만 씀: 답장은 core/signal/deskmascot/inbox/(서버 out/deskmascot/에도 복사되지만 읽지 않아도 됨). 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "gpt": {
+   "name": "GPT(코덱스 CLI·웹 ChatGPT)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "2026-12-01 외부 AI(주문 O-hq-외부AI) — 서버 CLI가 /srv/seoks/mailbox/in/gpt/ 에 편지 → mailbox-bridge가 core/signal/hq/inbox/로. 답장은 core/signal/gpt/inbox/ → 서버 out/gpt/. 지침 원본 core/agents/"
+  },
+  "gemini": {
+   "name": "제미나이(CLI·웹)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "2026-12-01 외부 AI(주문 O-hq-외부AI) — 서버 CLI가 /srv/seoks/mailbox/in/gemini/ 에 편지 → mailbox-bridge가 core/signal/hq/inbox/로. 답장은 core/signal/gemini/inbox/ → 서버 out/gemini/. 지침 원본 core/agents/"
   }
  },
  "receiver": {
