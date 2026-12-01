@@ -3242,7 +3242,7 @@
    "mem_mb": 80,
    "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
    "name": "prices-backfill",
-   "once": "2026-12-01 08:50",
+   "once": "2026-12-01 09:20",
    "once_until": "2026-12-01 23:30",
    "cmd": [
     "python3 core/data/pool.py daily --group us --max-new 5000 --workers 6",
@@ -3256,7 +3256,7 @@
     ],
     "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 처음 채우기 한 번(1,291종목, 처음부터 받기 상한 없음)"
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 처음 채우기 한 번(1,291종목, 처음부터 받기 상한 없음) · 09:20으로 다시(08:50 회차 결과가 안 보여 — doctor로 확인)"
   },
   {
    "lane": "prices",
@@ -3416,6 +3416,37 @@
     "message": "시세 보관: 90일 지난 snap 날짜 폴더를 드라이브로 {kst_date}(서버)"
    },
    "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 매달 1일 03:30 90일 지난 달(journal·intraday·seoks-ledger snap 날짜 폴더)을 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/로, 크기·MD5 확인 뒤 서버에서 지움. 드라이브 연결(seoks-drive 원격 또는 GDRIVE_RCLONE_TOKEN)이 없으면 아무것도 안 지우고 manifest에 기다리는 달만"
+  },
+  {
+   "lane": "prices",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 풀 상태를 허브로",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "name": "prices-doctor",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/prices.txt"
+     ]
+    }
+   ],
+   "cron": [
+    "5 9 * * *"
+   ],
+   "cmd": [
+    "python3 core/data/pool.py doctor --hub ."
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/data/prices/doctor.txt"
+    ],
+    "message": "공동 시세 풀 점검 {kst_hm}(서버)"
+   },
+   "note": "O-hq-공동시세풀: 서버 풀 자리·파일 수·manifest·prices-* 작업 기록 끝을 core/data/prices/doctor.txt로(키 없음). core/kick/prices.txt를 한 줄 바꿔 푸시하면 곧바로, 아니면 매일 09:05"
   }
  ],
  "server": {

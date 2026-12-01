@@ -27,11 +27,18 @@ TICK = re.compile(r'^[\^A-Z0-9][A-Z0-9.\-=^]{0,14}$')
 
 
 def pool_root(create=True):
-    p = os.environ.get('PRICE_POOL_DIR') or (os.path.join(os.environ['RUNNER_ROOT'], 'data', 'prices') if os.environ.get('RUNNER_ROOT') else '/srv/seoks/data/prices')
-    if create:
-        for s in ('bars', 'journal', 'intraday', 'misses'):
-            os.makedirs(os.path.join(p, s), exist_ok=True)
-    return p
+    root = os.environ.get('RUNNER_ROOT', '/srv/seoks')
+    cands = [os.environ.get('PRICE_POOL_DIR')] if os.environ.get('PRICE_POOL_DIR') else [os.path.join(root, 'data', 'prices'), os.path.join(root, 'cache', 'prices')]
+    for p in cands:  # data/가 쓸 수 없는 서버면 실행기 캐시 자리(cache/prices)로 — prices.pool_dir()도 같은 순서로 찾음
+        try:
+            if create:
+                for s in ('bars', 'journal', 'intraday', 'misses'):
+                    os.makedirs(os.path.join(p, s), exist_ok=True)
+                t = os.path.join(p, '.w'); open(t, 'w').close(); os.remove(t)
+            return p
+        except OSError as e:
+            print(f'풀 자리 못 씀: {p} ({e})')
+    raise SystemExit('풀 자리를 만들 수 없음')
 
 
 def jload(path, default=None):
@@ -377,9 +384,32 @@ def status(hub):
     print('요약:', json.dumps(out['daily'], ensure_ascii=False)[:300])
 
 
+def doctor(hub):
+    """서버 상태를 허브 core/data/prices/doctor.txt로(키·비밀 없음): 풀 자리·파일 수·manifest·작업 기록 끝."""
+    lines = [f'점검 {P.now_kst():%Y-%m-%d %H:%M} KST']
+    try:
+        p = pool_root()
+        n = len(glob.glob(os.path.join(p, 'bars', '*.csv')))
+        du = sum(os.path.getsize(f) for f in glob.glob(os.path.join(p, 'bars', '*.csv'))) // (1 << 20)
+        lines += [f'풀 자리 {p} · 일봉 파일 {n}개 · {du}MB', json.dumps(jload(os.path.join(p, 'manifest.json'), {}), ensure_ascii=False)[:3000]]
+        st = os.statvfs(p); lines.append(f'디스크 남음 {st.f_bavail * st.f_frsize // (1 << 30)}GB')
+    except BaseException as e:
+        lines.append(f'풀 오류: {e}')
+    for job in ('prices-backfill', 'prices-daily', 'prices-shadow', 'prices-live'):
+        lp = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'logs', job + '.log')
+        if os.path.exists(lp):
+            tail = open(lp, encoding='utf-8', errors='replace').read().splitlines()[-25:]
+            lines += [f'── {job}.log 끝'] + [l for l in tail if 'TOKEN' not in l.upper() and 'KEY' not in l.upper()]
+        else:
+            lines.append(f'── {job}.log 없음')
+    d = os.path.join(hub, 'core', 'data', 'prices'); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'doctor.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('\n'.join(lines[:6]))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['daily', 'live', 'status', 'universe'])
+    ap.add_argument('cmd', choices=['daily', 'live', 'status', 'universe', 'doctor'])
     ap.add_argument('--group', default='us', choices=['us', 'kr'])
     ap.add_argument('--only-stale', action='store_true')
     ap.add_argument('--max-new', type=int, default=150)
@@ -396,6 +426,8 @@ def main():
         live(a.force, a.hub if a.status else None)
     elif a.cmd == 'status':
         status(a.hub)
+    elif a.cmd == 'doctor':
+        doctor(a.hub)
     else:
         u, errs = universe(save=False)
         per = {}

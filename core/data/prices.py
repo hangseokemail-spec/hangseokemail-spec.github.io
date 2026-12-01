@@ -24,7 +24,8 @@ COLS = ['date', 'open', 'high', 'low', 'close', 'adjclose', 'volume', 'div', 'sp
 def pool_dir():
     for p in (os.environ.get('PRICE_POOL_DIR'),
               os.path.join(os.environ['RUNNER_ROOT'], 'data', 'prices') if os.environ.get('RUNNER_ROOT') else None,
-              '/srv/seoks/data/prices'):
+              os.path.join(os.environ['RUNNER_ROOT'], 'cache', 'prices') if os.environ.get('RUNNER_ROOT') else None,
+              '/srv/seoks/data/prices', '/srv/seoks/cache/prices'):
         if p and os.path.isdir(p):
             return p
     return None
