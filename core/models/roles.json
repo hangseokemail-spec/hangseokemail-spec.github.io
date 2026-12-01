@@ -1,0 +1,20 @@
+{
+ "about": "모델 역할표(주문 O-hq-모델정책, 2026-12-01 선생님). 앱·예약·코드는 모델 이름을 직접 박지 말고 이 표의 '등급'을 읽는다. 새 모델이 나오면 이 표만 바꾸고(README 3절), 아래 used_in 목록을 같은 날 맞춘다. 지휘 본부만 고친다.",
+ "updated": "2026-12-01 10:40 KST",
+ "tiers": {
+  "top":   {"model": "claude-fable-5-2",  "for": "최종 판단·편집장·협의가 갈릴 때·스킬 점검·모델 갱신 심사"},
+  "judge": {"model": "claude-opus-5-5",   "for": "협의체·기자·판정 담당·가중치 위원회·하위 일꾼 기본"},
+  "work":  {"model": "claude-sonnet-5-5", "for": "정해진 절차·요약·갱신 담당·질문 답변"},
+  "fast":  {"model": "claude-haiku-5-5",  "for": "아주 단순한 분류·형식 맞추기(품질에 영향 없는 일만)"}
+ },
+ "known_models": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+ "other_ai": {"gpt": "기본 설정 그대로(선생님)", "gemini": "기본 설정 그대로(선생님)", "note": "GPT·제미나이는 단순한 일만 봇 판단으로 낮춤"},
+ "used_in": [
+  {"where": "허브 chart/db/api/config.json models", "tier_map": {"sayo_tech": "judge", "sayo_biz": "judge", "sayo_macro": "judge", "sayo_final": "top", "sayo_update": "work", "sayo_review": "judge", "week_a": "judge", "week_b": "judge", "week_c": "judge", "week_d": "top", "ask": "work"}},
+  {"where": "news-data config/models.json", "tier_map": {"top": "top"}, "note": "Paper 가중치 점검·편집장"},
+  {"where": "nova 서버 /etc/nova-ask.env NOVA_MODEL", "tier": "work", "note": "Nova 프로젝트 몫 — 편지로"},
+  {"where": "각 앱 지침의 'Agent model fable/opus' 문구", "rule": "fable=top, opus=judge 로 읽는다"},
+  {"where": "계정 A 예약의 model 칸(list_triggers)", "tier": "judge", "note": "대부분 claude-opus-5-5"},
+  {"where": "core/bridge 협의체·총평", "rule": "Opus 3명=judge, 정리=top"}
+ ]
+}

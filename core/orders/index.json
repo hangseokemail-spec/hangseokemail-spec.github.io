@@ -23,9 +23,10 @@
   "pending": true
  },
  "hq": {
-  "hash": "fd0a3f054e7e",
-  "updated": "2026-12-01 10:09 KST",
+  "hash": "0a8be816904f",
+  "updated": "2026-12-01 10:33 KST",
   "open": [
+   "O-hq-모델정책",
    "O-hq-질문사용량",
    "O-hq-리허설1",
    "O-bridge-리포트함",

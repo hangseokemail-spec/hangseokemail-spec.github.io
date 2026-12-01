@@ -1,5 +1,16 @@
 # 지휘 본부 주문서
 
+## O-hq-모델정책 새 모델 자동 반영·스킬 정기 점검·앱마다 등급으로 모델 읽기 (12/1 10:31 선생님 "새로운 모델이 나오고 성능이 좋아지면 … 자동으로 수정 … 스킬 전체를 가장 상위모델이 확인 … 빼도 괜찮아 … 가중치 조절 등에 들어가는 모델도 자동으로 … 각 앱에 전달")  [상태: 새로]
+- 정책 원본: `core/models/README.md`, 역할표 `core/models/roles.json`(지휘 본부가 12/1 씀).
+- 할 일:
+  1. 서버 작업 `model-watch`를 `core/runner/jobs.json`에 넣는다(작은 자리, 토큰 0, 매일 09:13): `GET https://api.anthropic.com/v1/models`(키 `ANTHROPIC_API_KEY`, keyhealth.py `c_anthropic`과 같은 방식) → `roles.json known_models`에 없는 id가 있으면 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-새모델-<id>.md`(급함: 즉시, 할 일: core/models/README.md 3절). 장부 `state/model_seen.json`으로 같은 모델 한 번만.
+  2. 허브 `chart/db/api/config.json`·`chart/` 코드가 모델을 고를 때 `core/models/roles.json`의 `used_in` 표(tier_map)를 따라 등급에서 모델을 읽게 고친다(config의 models 칸은 '없으면 쓰는 기본값'으로 남김). 아침 정시 창(화~토 04:20~08:45)에는 chart/에 쓰지 않는다.
+  3. 앱 지침에 `core/models/README.md` 5절 한 줄씩: news-data `CLAUDE.md`(+`config/models.json`도 등급 읽기), seoks `CLAUDE.md`·`WEIGHTS.md`, 허브 `chart/CLAUDE.md`·`stock/CLAUDE.md`·`core/bridge/RUN.md`, top100-work `CLAUDE.md`, guru13f `CLAUDE.md`. 드라이브 지침서 사본이 있으면 같이.
+  4. 실행기에 안 붙은 앱(nova, 계정 B 게임)은 편지로 — `core/signal/nova/inbox/`(nova_ask.py가 NOVA_MODEL 대신 등급을 읽거나, 서버 env를 등급에 맞춰 바꾸는 법), 계정 B는 `core/b/README.md`에 한 줄(게임이 Claude API를 쓰면 등급을 읽는다).
+  5. 첫 스킬 점검을 지금 한 번: `top` 등급 일꾼이 README 4절대로 허브 `core/skills/*`와 선생님 편 7절 스킬을 보고 `core/models/skill-review-2026-12-01.md`(유지/고침/뺌·이유). 허브 원본은 바로 고치고, 계정 스킬 수정안은 그 파일에 남김(전략실이 카드로 띄움).
+  6. 회신 한 장 + 각 앱 신호함에 공지 편지(다음 정기) — 받는 곳 paper·seoks·picker·stock·top100·guru13f·bridge·nova.
+- 실행: A 실행기
+
 ## O-hq-질문사용량 앱별 질문하기(Claude API) 사용량 모니터링 (12/1 10:02 선생님 "여러 잡지에 질문하기 api 붙여놓은거 사용량 체크..어떤 앱에서 질문 소요가 크고 대략 어느정도 사용하는지 모니터링 붙여놔")  [상태: 새로]
 - 지금 상태(지휘 본부 조사 12/1 10:10): Claude API를 부르는 곳은 여섯 곳인데 **기록이 남는 곳은 Picker 판정 하나뿐**이다.
   | 앱 | 기능 | 부르는 길 | 지금 기록 |

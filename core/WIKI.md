@@ -109,6 +109,8 @@
 - Claude API 기록: Picker 판정 `chart/db/api/runs/`(11/28~12/1 사흘 약 $82 — sayo $52·자동 $30). 질문하기(Nova 서버, Picker·Stock·단골·가판대 브라우저)는 **기록 없음** → 주문 O-hq-질문사용량(12/1)이 `core/ops/ask/<월>.json`·경보를 만든다.
 - 구독: 클로드 울트라 계정 2개. GPT·제미나이 CLI는 텔레그램 창구(서버판 이전 중)에서 함께 씀.
 
+- **모델은 등급으로**(12/1): `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-5 · work=claude-sonnet-5-5 · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`가 알아채고 심사·그림자·기록 뒤 자동 교체, 스킬은 top 모델이 분기마다·top 교체 때 점검(`core/models/README.md`).
+
 ## 10. 저장
 - 깃허브 90일 · 서버 7~14일 · 드라이브 영구. 5MB 넘는 파일·PDF·그림은 깃허브에 올리지 않는다. 금융 자료는 두고두고 분석용으로 드라이브에 남긴다.
 
