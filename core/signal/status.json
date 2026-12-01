@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-01T20:29:28+09:00",
+ "updated": "2026-12-01T20:47:13+09:00",
  "letters": {
-  "core/signal/picker/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
-   "app": "picker",
-   "status": "fired",
-   "at": "2026-11-29T17:38:39+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwzZp6FLpYDwRzGwDC"
-  },
   "core/signal/picker/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "picker",
    "status": "next-regular",
@@ -204,6 +198,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-01T20:29:28+09:00"
+  },
+  "core/signal/top100/inbox/20261201-2047-hq-실적예약시각-처리.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-01T20:47:13+09:00"
   }
  }
 }
