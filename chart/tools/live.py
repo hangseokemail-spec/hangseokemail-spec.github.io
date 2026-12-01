@@ -28,6 +28,11 @@ def main():
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
     watch = set(json.load(open(os.path.join(ROOT, "db", "watch.json")))["tickers"])
     tickers = ["SPY"] + [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
+    try:   # 오늘의 TOP10이 S&P 500까지 보므로 후보 종목 가격도(12/02)
+        T = json.load(open(os.path.join(ROOT, "data", "top10.json")))
+        tickers += [z["t"] for z in T.get("pool", [])[:60] if z["t"] not in tickers]
+    except Exception:
+        pass
     with ThreadPoolExecutor(8) as ex:
         res = dict(ex.map(quote, tickers))
     import toss_check   # 야후가 못 준 종목만 토스증권 장중 값으로(없으면 그대로)

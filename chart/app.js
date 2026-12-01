@@ -34,7 +34,8 @@
     return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m <= 980; };
   async function loadQuotes() {
     if (location.origin !== 'https://seoks.app' || !usOpen() || document.hidden) return false;
-    const want = cur && !$('#tk-tabs').hidden ? [cur.ticker, 'SPY'] : (IX ? IX.list.filter((x) => x.top).map((x) => x.t).concat(['SPY']) : ['SPY']);
+    let t10 = []; try { t10 = T10 && T10.pool ? T10.pool.slice(0, 40).map((z) => z.t) : []; } catch (e) { /* 아직 TOP10 전 */ }
+    const want = cur && !$('#tk-tabs').hidden ? [cur.ticker, 'SPY'] : [...new Set(['SPY', ...t10, ...(IX ? IX.list.filter((x) => x.top).map((x) => x.t) : [])])];
     try {
       const r = await fetch(`${QSRV}/quote?t=${encodeURIComponent(want.slice(0, 120).join(','))}`, { cache: 'no-store' });
       if (!r.ok) return false;
@@ -274,7 +275,10 @@
     if (!TH) { try { TH = await getJSON('data/top10_hist.json'); } catch (e) { TH = null; } }
     if (CAL.day) { await renderT10Day(box, CAL.day); return; }
     IXM = IX ? Object.fromEntries(IX.list.map((x) => [x.t, x])) : {};
-    const all = T10.pool.map(t10Pick), picks = all.filter((z) => z.ok).slice(0, T10.rule.max || 10), n = picks.length;
+    // 12/02: 확신 높음 → 후보 순(각각 점수 순)으로 최대 10개. pool은 그 순서로 와 있지만 예전 파일도 같게 다시 정렬
+    const all = T10.pool.map(t10Pick).sort((a, b) => ((a.tier === 'cand') - (b.tier === 'cand')) || ((b.pct || 0) - (a.pct || 0)));
+    const picks = all.filter((z) => z.ok).slice(0, T10.rule.max || 10), n = picks.length;
+    const nHigh = picks.filter((z) => z.tier !== 'cand').length;
     const near = all.filter((z) => !z.ok && z.gap != null).sort((a, b) => a.gap - b.gap).slice(0, 3);
     const tier = T10_ART(n), [msg, sub] = T10_SAY[tier];
     const anyLive = all.some((z) => z.live);
@@ -282,22 +286,24 @@
     const row = (z, i) => `<li class="t10-row">
         <span class="t10-no">${i + 1}</span>
         <a class="t10-tk" href="#${esc(z.t)}"><b>${esc(z.t)}</b><em>${esc(z.n)}</em></a>
+        <span class="t10-tier ${z.tier === 'cand' ? 'cand' : 'high'}" title="${z.tier === 'cand' ? '판정은 아직 매수 쪽이 아니지만 점수·추세·가격 조건을 통과한 후보' : '판정 매수·분할매수 + 점수·추세·가격 조건 모두 통과'}">${z.tier === 'cand' ? '후보' : '확신 높음'}</span>
         <span class="t10-v ${VC(z.v)}">${esc(z.v)}</span>
         <span class="t10-ph">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}</span>
         <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
-        <span class="t10-btns">${coBtn(z.t)}</span>
+        <span class="t10-btns">${z.top === false ? '' : coBtn(z.t)}</span>
       </li>`;
     box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${calBtn()}</div></div>${calHtml()}
       <div class="t10-hero t${tier}">
         <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
-        <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${esc(sub)}</p>
+        <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${n ? `확신 높음 <b>${nHigh}</b> · 후보 <b>${n - nHigh}</b> — ` : ''}${esc(sub)}</p>
           ${n === 0 && near.length ? `<div class="t10-near"><span>가장 가까운 후보</span>${near.map((z) => `<a href="#${esc(z.t)}"><b>${esc(z.t)}</b> 매수 자리까지 ${sgn((z.lim / z.px - 1) * 100)}</a>`).join('')}</div>` : ''}
         </div>
       </div>
       ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
       <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
-        <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개)${T10.rule.dec_min != null ? ` ② 다각도 모델 점수가 10단계 중 ${T10.rule.dec_min}단계 이상 — 판정이 좋아도 점수가 아래쪽 절반이면 뺌(${c.score_ok ?? '–'}개) ③` : ' ②'} 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ${T10.rule.dec_min != null ? '④' : '③'} RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ${T10.rule.dec_min != null ? '⑤' : '④'} 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>${T10.rule.dec_min != null ? `
+        ${T10.rule.scope === 'all' ? `<p><b>대상은 S&amp;P 500 등 분석하는 전 종목 ${c.base ?? '–'}개</b>예요. 아래 조건을 모두 통과하면 <b>확신 높음</b>, 판정(①)만 아직 매수 쪽이 아니고 나머지를 통과하면 <b>후보</b>예요. 확신 높음을 점수 순으로 먼저 놓고, 10개가 안 되면 후보를 점수 순으로 채워 10개까지 보여 줘요(후보 쪽: 점수 ${c.cand_score_ok ?? '–'} → 추세 ${c.cand_phase_ok ?? '–'} → RSI ${c.cand_rsi_ok ?? '–'}개).</p>` : ''}
+        <p>${T10.rule.scope === 'all' ? '확신 높음 조건 — ' : `시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데`} ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개)${T10.rule.dec_min != null ? ` ② 다각도 모델 점수가 10단계 중 ${T10.rule.dec_min}단계 이상 — 판정이 좋아도 점수가 아래쪽 절반이면 뺌(${c.score_ok ?? '–'}개) ③` : ' ②'} 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ${T10.rule.dec_min != null ? '④' : '③'} RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ${T10.rule.dec_min != null ? '⑤' : '④'} 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>${T10.rule.dec_min != null ? `
         <p>②는 2026-12-02에 더했어요. 지난 3년을 매주 다시 돌려 보니, 나머지 조건을 통과한 종목 가운데 모델 점수 6단계 이상은 20거래일 뒤 시장보다 평균 1~3% 더 갔고, 5단계 이하는 시장과 비슷하거나 조금 못 갔어요(앞 기간 +1.2% 대 −0.2%, 뒤 기간 +2.7% 대 +0.1%). 다만 주마다 들쭉날쭉해서 차이가 확실하다고 말할 만큼은 아니에요.</p>` : ''}
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>${SEPA_HELP}</div>`;
