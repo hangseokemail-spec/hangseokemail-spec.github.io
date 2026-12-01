@@ -354,3 +354,15 @@ index e1e811d..b224040 100755
 - 지킬 것: 화~토 04:20~08:45에는 news-data·news·seoks·허브 chart/·desk/·core/bridge에 쓰지 않음(12/2 아침 창 전에 모두 끝냄). 공동 시세 풀(O-hq-공동시세풀-2, 12/3부터)과 겹치는 코드는 그쪽 함수 모양을 따름.
 - 완료 기준: 위 ①~⑪ 각각 '고침/이미 됨/못 함+대안' 표, 리허설 결과, 회신 `core/orders/replies/<날짜>-<시각>-hq-12월2일준비.md`.
 - 실행: A 실행기(급함 — 정기 실행이라도 이 주문을 먼저, 토큰 한도 100만)
+
+## O-hq-리포트함일원화 텔레그램·네이버 증권 리서치 리포트를 드라이브 경제 리포트함 한 곳에, 반영하면 반영완료, 지우지 않음 (12/1 20:27 선생님 "텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고.. 다른 증권 앱들에게 알려줘. 모든 리포트는 구글 드라이브 특정 장소에 다 모아두고.. 거기에서 반영한 것들은 반영완료에 적용하면 될듯 해. 지우진 말고..이거 다 전달하고..")  [상태: 새로]
+- 규칙(지휘 본부가 고침, 이 커밋): `core/reports/README.md` 2판, `core/reports/SOURCES.md` 머리 한 줄. 앱 알림 편지 7통(paper·seoks·bridge·top100·picker·stock·guru13f inbox, 급함: 다음 정기).
+- 할 일(서버, 코드 — 클로드 토큰 0):
+  ① `core/reports/telegram.py` `to_drive`·`core/reports/keep.py`: rclone 원격 `seoks-drive:`를 먼저(없으면 GDRIVE_RCLONE_TOKEN) 쓰고, 올리는 곳을 `AI/경제 리포트함`(폴더 ID 1YnI5F9x7b4pO-HobYVKVgFnH6bPdyvWr, `--drive-root-folder-id`로 열기 — drive-inbox처럼 `--tpslimit 4`) 바로 아래로. 파일 이름 `YYYYMMDD_증권사_제목.pdf`. 올릴 때마다 `반영 기록` 시트(1CDKZlexakqmmvjQT653x6ZKP8YdXcCXcE3Td6i0Iqa4)에 한 줄(받은 날·파일 이름·출처 텔레그램/네이버·넣은 곳 '서버') — 시트 쓰기가 서버에서 어려우면 서버 장부 `reports/drive_index.jsonl`에 적고 앱·실행기가 시트로 옮김. 미국 아님·국내 종목도 이제 원문을 올림(드라이브는 넉넉 — 11/29 '15쪽·미국만' 거르기는 깃허브 무게 때문이었음); 대신 큐(deep/brief)는 지금 규칙 그대로.
+  ② 새 서버 작업 `report-sync`(30분마다): 시트를 csv로 내보내(`rclone cat --drive-export-formats csv` 또는 Sheets API) '반영한 앱'이 적힌 줄의 파일을 리포트함 → `반영완료`(1EWT8G8kDJUFlleI7z2mWP0m5yeJu9KnF)로 `rclone moveto`, 시트 '옮김' 칸에 '서버 옮김'. 앱이 '드라이브 거절'이라 적은 줄도 같이 처리. 지우기 명령(delete·purge·sync)은 이 작업에서 쓰지 않음 — copy·moveto만.
+  ③ 한 번 모으기(지우지 않음): 드라이브 `AI/Seoks App/리포트/`·`AI/석스 페이퍼/리포트`(그 안 `적용완료`는 반영완료로)·seoks-ledger `reports/<YYYY-MM>/` PDF·서버 `share/reports/keep/` 원문을 리포트함으로 **복사**(같은 이름·크기면 건너뜀). 옛 자리 원문은 그대로 둠(선생님 "지우진 말고"). seoks-ledger 무게 덜기는 선생님이 따로 말할 때.
+  ④ 같은 리포트 두 벌 막기: 서버 장부에 nid·md5. 이미 리포트함·반영완료에 있으면 안 올림.
+  ⑤ core/WIKI.md 리포트 줄, core/runner/README.md 작업표, core/storage/README.md 한 줄.
+- 완료 기준: 내일(12/2) 09:00 report-keep·tg-getfeed-pdf 새 원문이 리포트함에 생기고 시트 줄이 생김, 반영 표시한 시험 줄 하나가 30분 안에 반영완료로 옮겨짐, 한 번 모으기 개수(옮긴 곳별), 회신 `core/orders/replies/<날짜>-<시각>-hq-리포트함일원화.md`.
+- 지킬 것: 화~토 04:20~08:45에는 news-data·news·seoks 등 발행 저장소에 쓰지 않음(이 주문은 허브 core/·서버만). O-hq-12월2일준비가 아직 진행이면 그쪽을 먼저.
+- 실행: A 실행기
