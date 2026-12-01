@@ -398,7 +398,7 @@
    "lane": "live-chart",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "17,47 23 * * 1-5",
+    "47 23 * * 1-5",
     "17,47 0-5 * * 2-6"
    ],
    "late_ok_min": 20,
