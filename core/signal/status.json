@@ -1,27 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-01T11:13:11+09:00",
+ "updated": "2026-12-01T20:29:28+09:00",
  "letters": {
-  "core/signal/picker/inbox/20261129-1325-redo상한-선생님확인.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T13:19:25+09:00"
-  },
-  "core/signal/picker/inbox/20261129-1326-자료없는판정-회신.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T14:18:35+09:00"
-  },
-  "core/signal/picker/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T16:47:17+09:00"
-  },
-  "core/signal/picker/inbox/20261129-1720-한투-자료-활용-추가.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T17:18:18+09:00"
-  },
   "core/signal/picker/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
    "app": "picker",
    "status": "fired",
@@ -67,6 +47,11 @@
    "app": "picker",
    "status": "next-regular",
    "at": "2026-12-01T11:13:11+09:00"
+  },
+  "core/signal/picker/inbox/20261201-2035-hq-리포트함일원화.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-01T20:29:28+09:00"
   },
   "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "seoks",
@@ -119,6 +104,11 @@
    "status": "next-regular",
    "at": "2026-12-01T11:13:11+09:00"
   },
+  "core/signal/seoks/inbox/20261201-2035-hq-리포트함일원화.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-01T20:29:28+09:00"
+  },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
    "status": "next-regular",
@@ -159,6 +149,11 @@
    "app": "stock",
    "status": "next-regular",
    "at": "2026-12-01T11:13:11+09:00"
+  },
+  "core/signal/stock/inbox/20261201-2035-hq-리포트함일원화.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-01T20:29:28+09:00"
   },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
@@ -204,6 +199,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-01T11:13:11+09:00"
+  },
+  "core/signal/top100/inbox/20261201-2035-hq-리포트함일원화.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-01T20:29:28+09:00"
   }
  }
 }
