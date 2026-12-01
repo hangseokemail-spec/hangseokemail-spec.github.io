@@ -2458,10 +2458,8 @@
    ],
    "daily": true,
    "heavy": true,
-   "env": [
-    "GDRIVE_RCLONE_TOKEN"
-   ],
    "env_opt": [
+    "GDRIVE_RCLONE_TOKEN",
     "GDRIVE_CLIENT_ID",
     "GDRIVE_CLIENT_SECRET"
    ],

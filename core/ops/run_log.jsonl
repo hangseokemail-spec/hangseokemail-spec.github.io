@@ -109,3 +109,7 @@
 {"kind": "agent", "date": "2026-12-01", "at": "10:09:39", "app": "hq", "task": "12월1일판단", "role": "TOP100일꾼", "model": "opus", "tokens": 217823, "tools": 35, "ms": 420074, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-01", "at": "10:09:39", "app": "hq", "task": "12월1일판단", "start": "09:43", "end": "10:12", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-01", "at": "12:25:50", "app": "hq", "task": "주문서실행기-정기1217", "start": "12:18", "end": "12:58", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-01", "at": "17:27:55", "app": "hq", "task": "주문서실행기-O-hq-드라이브감시·12월2일준비", "start": "16:39", "end": "17:42", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-12-01", "at": "17:27:55", "app": "hq", "task": "12월2일준비", "role": "숫자원천", "model": "opus", "tokens": 308715, "tools": 99, "ms": 833930, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "17:27:55", "app": "hq", "task": "12월2일준비", "role": "신선도감시", "model": "opus", "tokens": 307764, "tools": 90, "ms": 1075252, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "17:27:55", "app": "hq", "task": "12월2일준비", "role": "연결·리허설", "model": "opus", "tokens": 266981, "tools": 62, "ms": 1196451, "service": "claude_sub"}
