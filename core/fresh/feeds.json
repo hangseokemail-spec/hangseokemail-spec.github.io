@@ -5,7 +5,7 @@
   {"id": "seokonomy", "app": "SEOKONOMY", "kind": "weekly", "url": "https://hangseokemail-spec.github.io/news/seokonomy/data/index.json", "get": "latest", "publish": "07:30", "grace_min": 30, "owner": "다른 계정 · Paper 프로젝트"},
   {"id": "wind", "app": "증시 풍향계", "kind": "us_eod", "url": "https://hangseokemail-spec.github.io/seoks/data/latest.json", "get": "date", "delay_min": 60, "owner": "다른 계정 · 현황판 프로젝트"},
   {"id": "wind_series", "app": "현황판 지표", "kind": "series", "url": "https://hangseokemail-spec.github.io/seoks/data/latest.json", "get": "asof",
-   "max_lag_days": {"us10y": 4, "hy": 4, "fg": 4, "pc": 4, "vixts": 4, "effr": 5, "lq_hy": 4, "aaii": 9, "nfci": 10, "fed": 10, "nl": 10, "bank": 16, "margin": 50, "m2": 75}, "owner": "다른 계정 · 현황판 프로젝트"},
+   "max_lag_days": {"us10y": 4, "hy": 4, "fg": 4, "pc": 4, "vixts": 4, "effr": 5, "lq_hy": 4, "aaii": 9, "nfci": 13, "fed": 10, "nl": 10, "bank": 16, "margin": 50, "m2": 75}, "owner": "다른 계정 · 현황판 프로젝트"},
   {"id": "picker", "app": "Seok's Picker 판정", "kind": "us_eod", "url": "https://hangseokemail-spec.github.io/chart/data/index.json", "get": "asof", "delay_min": 95, "retry": "chart-daily.yml", "owner": "이 저장소 · chart-daily 액션"},
   {"id": "picker_live", "app": "Picker 장중 가격", "kind": "intraday", "url": "https://hangseokemail-spec.github.io/chart/data/live.json", "get": "at", "max_age_min": 45, "retry": "chart-live.yml", "owner": "이 저장소 · chart-live 액션"},
   {"id": "stock", "app": "Seok's Stock 시세", "kind": "us_eod", "url": "https://hangseokemail-spec.github.io/stock/data/universe.json", "get": "item:SPY:e", "delay_min": 150, "retry": "stock-data.yml", "owner": "이 저장소 · stock-data 액션"},
