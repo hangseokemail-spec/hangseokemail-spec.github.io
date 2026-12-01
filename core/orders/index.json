@@ -16,10 +16,11 @@
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "8910dcce7f14",
-  "updated": "2026-12-01 20:47 KST",
+  "hash": "e8696abab182",
+  "updated": "2026-12-02 06:48 KST",
   "open": [
-   "O-guru13f-1"
+   "O-guru13f-1",
+   "O-guru13f-카드요약"
   ],
   "pending": true,
   "done_hash": "d074c6ea9976"
@@ -37,10 +38,11 @@
   "done_hash": "994dbbc98a2c"
  },
  "paper": {
-  "hash": "3db5d004dce0",
-  "updated": "2026-12-01 18:52 KST",
+  "hash": "dfb17f343cd3",
+  "updated": "2026-12-02 06:48 KST",
   "open": [
-   "O-paper-7"
+   "O-paper-7",
+   "O-paper-카드요약"
   ],
   "pending": true,
   "done_hash": "5affe469aaa8"
@@ -55,11 +57,12 @@
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "1fe15101b6f1",
-  "updated": "2026-12-02 06:46 KST",
+  "hash": "9a909f63953c",
+  "updated": "2026-12-02 06:48 KST",
   "open": [
    "O-seoks-리포트함",
-   "O-seoks-신저가목록"
+   "O-seoks-신저가목록",
+   "O-seoks-카드요약"
   ],
   "pending": true,
   "done_hash": "d9b8e50d8241"

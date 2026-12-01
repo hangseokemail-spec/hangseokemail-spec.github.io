@@ -204,6 +204,7 @@
         label: `${y}년 ${qn}분기`,
         dateText: px ? `주가 ${px[1]}/${px[2]} 기준` : '',
         title: buys[0] && sells[0] ? `가장 많이 산 ${nm(buys[0])}, 가장 많이 판 ${nm(sells[0])}` : '',
+        summary: info.summary || '', // 13F 앱이 stats.json info 줄에 직접 쓴 요약
         guru: { buys, sells, n: info.gurus_n || 0, qlabel: `${y}년 ${qn}분기` },
       };
     },
@@ -1167,10 +1168,10 @@
     hl.textContent = it.title || '';
     hl.hidden = !it.title;
     hl.classList.toggle('dup', coverShowsTitle(p)); // 표지에 이미 제목이 있으면 큰 화면에선 숨김
+    // 요약은 앱이 직접 써서 준 것만 전시한다(2026-12-02 선생님 "가판대가 따로 돌아서 요약하지 말고"):
+    // 앱 자료의 summary 칸(목록 JSON·hub.json·코멘트) > summaries.json(앱이 직접 넣은 줄·지난 호 기록) > 설명
     const curated = ((state.summaries || {})[p.sid || p.id] || {})[it.key];
-    const byAI = window.HubAI ? window.HubAI.text(p, it) : ''; // 설정 탭에서 키를 넣으면 Claude가 이 기기에서 쓴 글(ai.js)
-    sm.textContent = curated || byAI || it.summary || ((it.empty || !it.title) ? p.desc || '' : '');
-    a.dataset.ai = !curated && byAI ? '1' : '';
+    sm.textContent = it.summary || curated || ((it.empty || !it.title) ? p.desc || '' : '');
     sm.hidden = !sm.textContent;
     const s = p.extra ? { cls: 'idle', text: fill(p.source.stackStatus, it) || '지난 호' } : statusOf(p, it, now);
     $('.st', a).className = 'st ' + s.cls;
@@ -1301,7 +1302,7 @@
     const tabs = (cfg.tabs || []).filter((t) => ps.some((p) => p.tab === t.id));
     if (SCOPE) return tabs.filter((t) => t.id === SCOPE);
     if (ps.some((p) => tabOf(p) === 'etc')) tabs.push({ id: 'etc', name: '그 밖의 것', note: '' });
-    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }, { id: 'settings', name: '설정', settings: true }];
+    return [{ id: 'new', name: '오늘' }, ...tabs, { id: 'all', name: '전체', note: cfg.allNote || '' }]; // 설정 탭(브라우저 Claude 요약)은 2026-12-02 없앰
   }
 
   function layout(cfg) {
