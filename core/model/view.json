@@ -1,42 +1,42 @@
 {
- "asof": "2026-11-30",
+ "asof": "2026-12-01",
  "models": {
   "m1": {
-   "nav": 99966.59,
+   "nav": 99877.84,
    "cash": 30015.85,
-   "cash_w": 30.03,
+   "cash_w": 30.05,
    "pos": [
     {
      "t": "SGOV",
      "sh": 595,
      "cost": 100.7,
-     "px": 100.71,
-     "value": 59922.45,
-     "w": 59.94,
-     "pnl": 5.95,
-     "pnl_pct": 0.01,
+     "px": 100.4,
+     "value": 59738.0,
+     "w": 59.81,
+     "pnl": -178.5,
+     "pnl_pct": -0.3,
      "since": "2026-11-27"
     },
     {
      "t": "QQQ",
      "sh": 11,
      "cost": 655.79,
-     "px": 658.15,
-     "value": 7239.65,
-     "w": 7.24,
-     "pnl": 25.96,
-     "pnl_pct": 0.36,
+     "px": 670.01,
+     "value": 7370.11,
+     "w": 7.38,
+     "pnl": 156.42,
+     "pnl_pct": 2.17,
      "since": "2026-11-30"
     },
     {
      "t": "LLY",
      "sh": 2,
      "cost": 1409.49,
-     "px": 1394.3199,
-     "value": 2788.64,
-     "w": 2.79,
-     "pnl": -30.34,
-     "pnl_pct": -1.08,
+     "px": 1376.9399,
+     "value": 2753.88,
+     "w": 2.76,
+     "pnl": -65.1,
+     "pnl_pct": -2.31,
      "since": "2026-11-30"
     }
    ],
@@ -506,29 +506,6 @@
      "status": "open"
     },
     {
-     "id": "m1-1128-01",
-     "model": "m1",
-     "t": "QQQ",
-     "side": "buy",
-     "type": "market",
-     "w": 0.06,
-     "cond": {
-      "kind": "sma_above",
-      "t": "SPY",
-      "n": 200
-     },
-     "reason": "S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://seoks.app/chart/"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-28",
-     "status": "open"
-    },
-    {
      "id": "m1-1128-02",
      "model": "m1",
      "t": "QQQ",
@@ -684,56 +661,75 @@
      "edition": "2026-12-01",
      "status": "open",
      "shares": 7
+    },
+    {
+     "id": "m1-1128-01-go",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.06,
+     "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-12-02",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 8
     }
    ]
   },
   "m2": {
-   "nav": 99847.91,
+   "nav": 99585.7,
    "cash": 19056.1,
-   "cash_w": 19.09,
+   "cash_w": 19.14,
    "pos": [
     {
      "t": "SGOV",
      "sh": 595,
      "cost": 100.7,
-     "px": 100.71,
-     "value": 59922.45,
-     "w": 60.01,
-     "pnl": 5.95,
-     "pnl_pct": 0.01,
+     "px": 100.4,
+     "value": 59738.0,
+     "w": 59.99,
+     "pnl": -178.5,
+     "pnl_pct": -0.3,
      "since": "2026-11-27"
     },
     {
      "t": "SPY",
      "sh": 11,
      "cost": 731.83,
-     "px": 732.92,
-     "value": 8062.12,
-     "w": 8.07,
-     "pnl": 11.99,
-     "pnl_pct": 0.15,
+     "px": 739.05,
+     "value": 8129.55,
+     "w": 8.16,
+     "pnl": 79.42,
+     "pnl_pct": 0.99,
      "since": "2026-11-30"
     },
     {
      "t": "XLV",
      "sh": 43,
      "cost": 184.53,
-     "px": 183.3,
-     "value": 7881.9,
-     "w": 7.89,
-     "pnl": -52.89,
-     "pnl_pct": -0.67,
+     "px": 180.79,
+     "value": 7773.97,
+     "w": 7.81,
+     "pnl": -160.82,
+     "pnl_pct": -2.03,
      "since": "2026-11-30"
     },
     {
      "t": "XLP",
      "sh": 54,
      "cost": 92.63,
-     "px": 91.21,
-     "value": 4925.34,
-     "w": 4.93,
-     "pnl": -76.68,
-     "pnl_pct": -1.53,
+     "px": 90.52,
+     "value": 4888.08,
+     "w": 4.91,
+     "pnl": -113.94,
+     "pnl_pct": -2.28,
      "since": "2026-11-30"
     }
    ],
@@ -1162,29 +1158,6 @@
      "status": "open"
     },
     {
-     "id": "m2-1128-01",
-     "model": "m2",
-     "t": "SPY",
-     "side": "buy",
-     "type": "market",
-     "w": 0.08,
-     "cond": {
-      "kind": "sma_above",
-      "t": "SPY",
-      "n": 200
-     },
-     "reason": "S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
-     "links": [
-      {
-       "label": "Picker 꼭지·바닥",
-       "url": "https://seoks.app/chart/"
-      }
-     ],
-     "eligible": "2026-11-30",
-     "edition": "2026-11-28",
-     "status": "open"
-    },
-    {
      "id": "m2-1128-02",
      "model": "m2",
      "t": "SPY",
@@ -1289,8 +1262,30 @@
      "eligible": "2026-12-01",
      "edition": "2026-12-01",
      "status": "open"
+    },
+    {
+     "id": "m2-1128-01-go",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.08,
+     "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-12-02",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 10
     }
    ]
   }
- }
+ },
+ "expected": "2026-12-01",
+ "stale": false,
+ "missing_bars": []
 }

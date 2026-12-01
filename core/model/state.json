@@ -4,7 +4,7 @@
   "cash": 100000,
   "note": "2026-11-25(수) 미국 종가에 모델 둘과 S&P 500(SPY)·나스닥 100(QQQ) 모두 10만 달러. 11/26 추수감사절 휴장, 첫 체결은 11/27 시가."
  },
- "last_date": "2026-11-30",
+ "last_date": "2026-12-01",
  "seen_orders": [
   "2026-11-26.json",
   "2026-11-28.json",
@@ -586,7 +586,8 @@
      ],
      "eligible": "2026-11-30",
      "edition": "2026-11-28",
-     "status": "open"
+     "status": "triggered",
+     "triggered": "2026-12-01"
     },
     {
      "id": "m1-1128-02",
@@ -744,6 +745,25 @@
      "edition": "2026-12-01",
      "status": "open",
      "shares": 7
+    },
+    {
+     "id": "m1-1128-01-go",
+     "model": "m1",
+     "t": "QQQ",
+     "side": "buy",
+     "type": "market",
+     "w": 0.06,
+     "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-12-02",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 8
     }
    ]
   },
@@ -1311,7 +1331,8 @@
      ],
      "eligible": "2026-11-30",
      "edition": "2026-11-28",
-     "status": "open"
+     "status": "triggered",
+     "triggered": "2026-12-01"
     },
     {
      "id": "m2-1128-02",
@@ -1418,6 +1439,25 @@
      "eligible": "2026-12-01",
      "edition": "2026-12-01",
      "status": "open"
+    },
+    {
+     "id": "m2-1128-01-go",
+     "model": "m2",
+     "t": "SPY",
+     "side": "buy",
+     "type": "market",
+     "w": 0.08,
+     "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      }
+     ],
+     "eligible": "2026-12-02",
+     "edition": "2026-11-28",
+     "status": "open",
+     "shares": 10
     }
    ]
   }
@@ -1430,5 +1470,5 @@
    "sh": 157.74612338901773
   }
  },
- "updated": "2026-11-30T22:25:26+00:00"
+ "updated": "2026-12-01T22:25:16+00:00"
 }

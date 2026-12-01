@@ -1,6 +1,6 @@
 {
  "_설명": "Seok's Bridge 모델 보유 변화(core/model/holdings.py가 trades.jsonl·시세로 만들고 엔진이 날마다 덧붙인다). w=미국 종가 비중%, in=새로 든 종목, out=빠진 종목, chg=비중이 바뀐 종목(trade=체결 여부), reason=주문 이유. 투자 권유 아님.",
- "updated": "2026-11-30T22:25:26+00:00",
+ "updated": "2026-12-01T22:25:16+00:00",
  "base": "2026-11-25",
  "days": [
   {
@@ -268,70 +268,80 @@
     "out": [],
     "chg": []
    }
+  },
+  {
+   "date": "2026-12-01",
+   "m1": {
+    "nav": 99877.84,
+    "cash_w": 30.05,
+    "pos": [
+     {
+      "t": "SGOV",
+      "w": 59.81,
+      "sh": 595,
+      "cash_like": true
+     },
+     {
+      "t": "QQQ",
+      "w": 7.38,
+      "sh": 11,
+      "cash_like": false
+     },
+     {
+      "t": "LLY",
+      "w": 2.76,
+      "sh": 2,
+      "cash_like": false
+     }
+    ],
+    "in": [],
+    "out": [],
+    "chg": []
+   },
+   "m2": {
+    "nav": 99585.7,
+    "cash_w": 19.14,
+    "pos": [
+     {
+      "t": "SGOV",
+      "w": 59.99,
+      "sh": 595,
+      "cash_like": true
+     },
+     {
+      "t": "SPY",
+      "w": 8.16,
+      "sh": 11,
+      "cash_like": false
+     },
+     {
+      "t": "XLV",
+      "w": 7.81,
+      "sh": 43,
+      "cash_like": false
+     },
+     {
+      "t": "XLP",
+      "w": 4.91,
+      "sh": 54,
+      "cash_like": false
+     }
+    ],
+    "in": [],
+    "out": [],
+    "chg": []
+   }
   }
  ],
  "next": {
-  "asof": "2026-11-30T22:25:26+00:00",
-  "last_date": "2026-11-30",
+  "asof": "2026-12-01T22:25:16+00:00",
+  "last_date": "2026-12-01",
   "m1": {
    "buys": [
     {
-     "t": "TSM",
-     "w": 10.0,
-     "cond_w": 0.0,
-     "orders": [
-      {
-       "id": "m1-1126-08",
-       "type": "limit",
-       "edition": "2026-11-26",
-       "from": "2026-11-30",
-       "until": "2026-12-08",
-       "reason": "제 돈으로 투자하는 병목의 주인. 사요 1차(지지 318.48)",
-       "links": [
-        {
-         "label": "Picker TSM",
-         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
-        },
-        {
-         "label": "TOP100 TSM",
-         "url": "https://hangseokemail-spec.github.io/top100/#co-tsm"
-        },
-        {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
-        }
-       ],
-       "limit": 318.48,
-       "w": 4.0,
-       "sh": 12
-      },
-      {
-       "id": "m1-1126-09",
-       "type": "limit",
-       "edition": "2026-11-26",
-       "from": "2026-12-10",
-       "until": "2026-12-31",
-       "reason": "사요 2차(손익비 3.44). FOMC 반응을 본 뒤에만 체결",
-       "links": [
-        {
-         "label": "Picker TSM",
-         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
-        },
-        {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
-        }
-       ],
-       "limit": 289.78,
-       "w": 6.0,
-       "sh": 20
-      }
-     ]
-    },
-    {
      "t": "QQQ",
-     "w": 5.0,
-     "cond_w": 33.0,
+     "w": 11.0,
+     "cond_w": 27.0,
      "orders": [
       {
        "id": "m1-1126-12",
@@ -372,26 +382,6 @@
        ],
        "cond": "풍향계 점수 55 이상이면",
        "w": 5.0
-      },
-      {
-       "id": "m1-1128-01",
-       "type": "market",
-       "edition": "2026-11-28",
-       "from": "2026-11-30",
-       "until": null,
-       "reason": "S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://seoks.app/chart/"
-        },
-        {
-         "label": "11/28 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-28"
-        }
-       ],
-       "cond": "SPY 종가가 200일 이동평균 위로 올라서면",
-       "w": 6.0
       },
       {
        "id": "m1-1128-02",
@@ -453,6 +443,79 @@
        "limit": 633,
        "w": 5.0,
        "sh": 7
+      },
+      {
+       "id": "m1-1128-01-go",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-12-02",
+       "until": null,
+       "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몫의 절반을 싣는다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "w": 6.0,
+       "sh": 8
+      }
+     ]
+    },
+    {
+     "t": "TSM",
+     "w": 10.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1126-08",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-11-30",
+       "until": "2026-12-08",
+       "reason": "제 돈으로 투자하는 병목의 주인. 사요 1차(지지 318.48)",
+       "links": [
+        {
+         "label": "Picker TSM",
+         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+        },
+        {
+         "label": "TOP100 TSM",
+         "url": "https://hangseokemail-spec.github.io/top100/#co-tsm"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 318.48,
+       "w": 4.0,
+       "sh": 12
+      },
+      {
+       "id": "m1-1126-09",
+       "type": "limit",
+       "edition": "2026-11-26",
+       "from": "2026-12-10",
+       "until": "2026-12-31",
+       "reason": "사요 2차(손익비 3.44). FOMC 반응을 본 뒤에만 체결",
+       "links": [
+        {
+         "label": "Picker TSM",
+         "url": "https://hangseokemail-spec.github.io/chart/#TSM"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "limit": 289.78,
+       "w": 6.0,
+       "sh": 20
       }
      ]
     },
@@ -945,6 +1008,73 @@
   "m2": {
    "buys": [
     {
+     "t": "SPY",
+     "w": 8.0,
+     "cond_w": 20.0,
+     "orders": [
+      {
+       "id": "m2-1126-11",
+       "type": "market",
+       "edition": "2026-11-26",
+       "from": "2026-11-27",
+       "until": null,
+       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://hangseokemail-spec.github.io/chart/"
+        },
+        {
+         "label": "11/26 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-26"
+        }
+       ],
+       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
+       "w": 15.0
+      },
+      {
+       "id": "m2-1128-02",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-11-30",
+       "until": null,
+       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "cond": "Picker 위험 바늘이 '주의·정상'이면",
+       "w": 5.0
+      },
+      {
+       "id": "m2-1128-01-go",
+       "type": "market",
+       "edition": "2026-11-28",
+       "from": "2026-12-02",
+       "until": null,
+       "reason": "[조건 발동 2026-12-01: SPY 종가가 200일 이동평균 위로 올라섬] S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "11/28 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-11-28"
+        }
+       ],
+       "w": 8.0,
+       "sh": 10
+      }
+     ]
+    },
+    {
      "t": "BRK-B",
      "w": 7.0,
      "cond_w": 0.0,
@@ -1082,73 +1212,6 @@
        "limit": 204.31,
        "w": 2.0,
        "sh": 9
-      }
-     ]
-    },
-    {
-     "t": "SPY",
-     "w": 0.0,
-     "cond_w": 28.0,
-     "orders": [
-      {
-       "id": "m2-1126-11",
-       "type": "market",
-       "edition": "2026-11-26",
-       "from": "2026-11-27",
-       "until": null,
-       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://hangseokemail-spec.github.io/chart/"
-        },
-        {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
-        }
-       ],
-       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
-       "w": 15.0
-      },
-      {
-       "id": "m2-1128-01",
-       "type": "market",
-       "edition": "2026-11-28",
-       "from": "2026-11-30",
-       "until": null,
-       "reason": "S&P 500이 200일선을 되찾으면 지수 몸통을 늘린다. 바로 뒤에 청문회·고용·FOMC가 이어져 12%에서 8%로 줄였다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://seoks.app/chart/"
-        },
-        {
-         "label": "11/28 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-28"
-        }
-       ],
-       "cond": "SPY 종가가 200일 이동평균 위로 올라서면",
-       "w": 8.0
-      },
-      {
-       "id": "m2-1128-02",
-       "type": "market",
-       "edition": "2026-11-28",
-       "from": "2026-11-30",
-       "until": null,
-       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://seoks.app/chart/"
-        },
-        {
-         "label": "11/28 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-28"
-        }
-       ],
-       "cond": "Picker 위험 바늘이 '주의·정상'이면",
-       "w": 5.0
       }
      ]
     }
