@@ -98,3 +98,7 @@
 {"kind": "run", "date": "2026-12-01", "at": "08:45:05", "app": "hq", "task": "브리지본판점검", "start": "08:42", "end": "08:46", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-01", "at": "08:58:37", "app": "top100", "task": "묵음", "start": "08:45", "end": "08:58", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-01", "at": "09:02:15", "app": "hq", "task": "주문서실행기-아침진단·수정판·재발방지", "start": "07:14", "end": "09:05", "edition": "자동", "late_min": null, "missing": null, "note": "O-paper-12호수정판·O-hq-재발방지 바로 실행, 일꾼 없음(주 세션만 — 토큰 재지 못함)"}
+{"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-picker", "model": "opus", "tokens": 276734, "tools": 52, "ms": 485847, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-stock", "model": "opus", "tokens": 173308, "tools": 37, "ms": 306158, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-top100", "model": "opus", "tokens": 195379, "tools": 46, "ms": 354838, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-bridge", "model": "opus", "tokens": 179555, "tools": 30, "ms": 328545, "service": "claude_sub"}
