@@ -365,11 +365,12 @@ def market_state(m, px_dir):
 
 
 def run(px_dir, only=None, log=True, daily=False, intraday=False):
-    """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일은 시총 상위 100(universe의 top100 표시) + 요청 종목만 쓴다."""
+    """daily=True: 특징·순위·시장 폭은 전 종목으로 계산하고, 파일도 전 종목(S&P 500 + 상위 100 + 요청 종목)에 쓴다.
+    2026-12-02 03:44 선생님 "기술적 분석은 s&P500안의 기업 다 실시간으로 챙겨줘" — 예전엔 상위 100 + 요청 종목만 써서 상위 100 밖 종목 파일이 주간 전체 갱신까지 묵었다(BE 11/27).
+    장중(intraday=True)도 같은 범위라 data/intraday.json이 전 종목을 담는다. 사요? 마요?(AI 판정)는 범위를 넓히지 않는다(이미 있는 ai 칸만 다시 붙임)."""
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
     if daily:
-        watch = set(json.load(open(os.path.join(ROOT, "db", "watch.json")))["tickers"])
-        only = [x["t"] for x in uni if x.get("top100") or x["t"] in watch]
+        only = [x["t"] for x in uni]
         d, m = F.build(px_dir, uni, dates="last:5", min_bars=60)
         if not intraday:   # 가격 신선도 검사(12/1 장중 판 사고, O-hq-시세판정점검): 마지막 봉 = 마지막으로 끝난 미국 거래일이어야 쓴다
             import us_session

@@ -486,7 +486,7 @@
     try {
       const ix = await getJSON('data/index.json'); IX = ix;
       $('#tickers').innerHTML = ix.list.map((x) => `<option value="${esc(x.t)}">${esc(x.n)}${x.rk ? ` · 시총 ${x.rk}위` : ''}${x.ai ? ' · AI 판정' : ''}</option>`).join('');
-      $('#ver').textContent = `v0.4 · 판단 모델 ${ix.model || ''} · 시총 상위 100 매일 갱신(${ix.asof}) · 전 종목 매주 갱신(${ix.full_asof || ix.asof})`;
+      $('#ver').textContent = `v0.4 · 판단 모델 ${ix.model || ''} · 기술적 분석 S&P 500 전 종목 매일 갱신(${ix.asof}) · 장중 30분마다 임시 판정`;
     } catch (e) {}
     renderGlossary();
   }
@@ -675,8 +675,12 @@
     const p = lv ? lv.p : d.price, c = lv ? lv.chg : d.chg1d;
     $('#h-price').textContent = usd(p);
     const chg = $('#h-chg'); chg.textContent = sgn(c, 2); chg.className = 'chg ' + (c >= 0 ? 'up' : 'dn');
-    $('#h-asof').innerHTML = lv ? `<span class="live">지금</span> ${esc(kstTime(lv.ts))} 기준(15~30분 늦을 수 있음) · 판정은 ${esc(d.asof)} 종가 ${usd(d.price)} 기준`
-      : `${esc(d.asof)} 종가`;
+    // 장중 임시 판정(전 종목, 12/2): 이 종목 파일보다 새 날짜의 장중 값이 있으면 머리에 함께 보인다
+    const ir = INTRA && INTRA.list && INTRA.asof > d.asof && Date.now() - Date.parse(INTRA.at) < 3 * 3600e3 ? INTRA.list.find((r) => r.t === d.ticker) : null;
+    if (INTRA === null) loadIntra().then(() => { if (INTRA && cur === d) renderTop(d); });
+    const irTxt = ir ? ` · <span class="live">장중 판정</span> <b>${esc(ir.v)}</b>(${esc(kstTime(Date.parse(INTRA.at) / 1000))}, 매수 ${usd((ir.buy || [])[0])} · 손절 ${usd(ir.stop)} — 확정은 장 마감 뒤)` : '';
+    $('#h-asof').innerHTML = (lv ? `<span class="live">지금</span> ${esc(kstTime(lv.ts))} 기준(15~30분 늦을 수 있음) · 판정은 ${esc(d.asof)} 종가 ${usd(d.price)} 기준`
+      : `${esc(d.asof)} 종가`) + irTxt;
     d._now = p;
     renderPlan(d, d.view); renderLadder(d);
   }
