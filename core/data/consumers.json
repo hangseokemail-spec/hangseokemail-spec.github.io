@@ -4,6 +4,7 @@
   "pool": {
     "daily_rounds_kst": {"us": ["06:12", "06:26 예비(묵은 것만)", "07:40 예비(묵은 것만)"], "kr": ["16:40", "17:20 예비(묵은 것만)"]},
     "live_every_min": 5,
+    "live_every_note": "선생님 확정 2026-12-01 09:4x — 서버 작은 자리를 5분마다 몇 초 씀(미국 장중이라 게임 시간 13~21시와 안 겹침)",
     "keep_days_server": 90,
     "archive": "드라이브 AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz · intraday.jsonl.gz (매달 1일 03:30, 확인 뒤 서버에서 지움)"
   },
