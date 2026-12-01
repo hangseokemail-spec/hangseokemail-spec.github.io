@@ -326,7 +326,7 @@ index e1e811d..b224040 100755
   ① 서버 작업 `drive-inbox`(fast, 2분마다, flock, 코드만 — 클로드 토큰 0): `seoks-drive:AI/Seoks App/지시함` 바로 아래 문서('00 지시서 틀'·'전달됨' 제외)를 `--drive-export-formats txt`로 받아 **비공개 seoks-ledger `dispatch/<받는 곳>/<파일 이름>.md`**에 옮김(맨 위 `출처: 드라이브 지시함 <파일 ID>`) → 푸시 → 원본을 `지시함/전달됨`으로 `rclone moveto` → 신호 수신기를 서버 signal-watch와 같은 방법(SIG_TOKEN_hq, routes.json receiver)으로 깨움(덧붙인 말 `[서브 지휘선] seoks-ledger dispatch/… N장`). 공개 허브가 아니라 비공개 장부에 두는 이유: 지시서에 선생님 개인 내용이 섞일 수 있음. 상한·보호 창·장부는 core/dispatch/README.md 3·5절과 같게(log는 허브 core/dispatch/log.jsonl, 경로만).
   ② 줍기 예약(trig_016sF8ekw7mi4TpkiVFCjmhb)은 drive-inbox가 이틀 맞게 돈 뒤 하루 두 번(12:07·21:07) 안전망으로 줄임 — 예약 고치기는 지휘 본부 채팅 몫이니 회신에 '줄여도 됨'만.
   ③ 회신함: 수신기·실행기가 드라이브에서 온 지시에 답할 때 드라이브 `AI/Seoks App/회신함/<보낸 곳>/`에 문서(서버가 rclone으로 올려도 됨) — core/dispatch/README.md·core/signal/README.md에 한 줄.
-  ④ 서버 정리: /etc/seoks/secrets.env 15번째 줄(이름 없이 이메일만 있는 줄)과 23번째 줄(DART_API_KEY 이름 뒤 깨진 글자)을 지우고, 잘못 들어간 GDRIVE_RCLONE_TOKEN 줄(access_token만 들어감)도 지움 — 값은 어디에도 출력·기록하지 않음. DART 키는 선생님이 새로 받아 `sudo seoks-secret DART_API_KEY`로 다시 넣을 예정(16:30 화면에 노출).
+  ④ 서버 정리: /etc/seoks/secrets.env 15번째 줄(이름 없이 이메일만 있는 줄)을 지우고, 23번째 줄은 DART_API_KEY 이름 뒤 깨진 글자만 없애 `DART_API_KEY=<원래 값>`으로 고침(값은 그대로 — 12/1 16:38 선생님 "다트 키는 놔둬 괜찮음", 키 교체 안 함), 잘못 들어간 GDRIVE_RCLONE_TOKEN 줄(access_token만 들어감)은 지움 — 값은 어디에도 출력·기록하지 않음.
   ⑤ 2026-12-01 지시함 8장은 이미 허브 core/dispatch/hq/에 있으니 drive-inbox 시험은 새 지시서 한 장(받는 곳 hq, '시험 — 처리 필요 없음')으로.
   ⑥ core/WIKI.md 연락 길 줄, core/runner/README.md 작업표, core/storage/README.md(rclone 연결됨) 한 줄씩.
 - 완료 기준: drive-inbox 시험 지시서가 2분 안에 seoks-ledger dispatch/hq/에 생기고 드라이브 전달됨으로 옮겨짐, 수신기 실행 1회, 회신 core/orders/replies/<날짜>-<시각>-hq-드라이브감시.md.
