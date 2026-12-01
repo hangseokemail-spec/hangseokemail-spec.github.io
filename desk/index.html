@@ -423,6 +423,12 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-hs button small{display:block;font-size:12px;font-weight:600;opacity:.7}
 .ae-hs button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
 .ae-brief{background:var(--card);border:1px solid var(--rule);padding:16px 18px}.ae-brief p{margin:4px 0}
+.ind-brief{background:var(--card);border:1px solid var(--rule);padding:16px 18px}.ind-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ind-g h3{font-size:14px;margin:0 0 6px}.ind-g ol{list-style:none;margin:0;padding:0}.ind-g li{display:grid;grid-template-columns:minmax(0,1fr) 54px auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.in-n b{display:block;font-size:14.5px;line-height:1.3}.in-n span{font-size:12px;color:var(--mute)}
+.ind-g li i{display:block;height:6px;border-radius:3px;background:currentColor;width:var(--w);justify-self:start}.ind-g li .num{font-size:14px;white-space:nowrap;text-align:right}
+.ind-hl{margin:12px 0 4px}.ind-tk{margin:4px 0;font-size:13.5px;line-height:1.9;text-align:left}.ind-tk .lb{display:block;font-weight:700;line-height:1.5}.ind-tk span{margin-right:10px;white-space:nowrap}.ind-tk em{font-style:normal}
+@media(max-width:640px){.ind-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.ae-win{grid-template-columns:minmax(0,1fr)}.ae-win .ae-list{flex:none;height:auto;min-height:0;max-height:420px;display:block}.ae-bar{grid-template-columns:24px 64px minmax(0,1fr) 56px}.ae-bar .nm{display:none}}
 @media (max-width:560px){.ae-io{grid-template-columns:minmax(0,1fr)}.ae-ret{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
@@ -699,6 +705,7 @@ async function showBrief(date) {
       </div>`;
     D.curEd = ed; archFill(ed);
     gloss(el);
+    briefInd(el.querySelector('.read') || el, e.asof);
     briefEtf(el.querySelector('.read') || el);
   } catch (err) {
     el.innerHTML = `<div class="empty">총평 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`;
@@ -1173,6 +1180,35 @@ async function showEtf() {
     const pk = $('#ae-pick'); if (pk) pk.onchange = () => { AE_ST.etf = pk.value; draw(); $('#ae-pick').scrollIntoView({block: 'start'}); };
   };
   draw();
+}
+// 산업 풍향계(12/2 선생님 "증시현황판에 있는 산업풍향계 브릿지에도 — 강한·약한 산업, 신고가·신저가만 매일") — seoks 현황판 자료를 그대로 읽는다
+function indMeta() {
+  if (window.META && window.META.IND_KO) return Promise.resolve(window.META.IND_KO);
+  return D.indMeta = D.indMeta || new Promise(res => { const sc = document.createElement('script'); sc.src = '/seoks/assets/meta.js'; sc.onload = () => res((window.META || {}).IND_KO || {}); sc.onerror = () => res({}); document.head.appendChild(sc); });
+}
+async function briefInd(el, asof) {
+  const box = document.createElement('div'); box.className = 'ind-wrap';
+  const tail = el.querySelector('.note[style]');
+  (tail ? tail.parentNode.insertBefore(box, tail) : el.appendChild(box));
+  try {
+    const L = await get('/seoks/data/latest.json'), days = L.boards || [];
+    const day = days.includes(asof) ? asof : days.filter(d => d <= (asof || '9')).pop() || days[days.length - 1];
+    const [b, KO] = await Promise.all([get(`/seoks/data/board/${day}.json`), indMeta()]);
+    const top = b.ind_top || [], bot = b.ind_bottom || [], br = b.breadth || {};
+    if (!top.length) { box.remove(); return; }
+    const mx = Math.max(...top.concat(bot).map(x => Math.abs(x.chg || 0)), 0.5);
+    const pc = v => (v > 0 ? '+' : '') + fmt(v, 2) + '%';
+    const row = (x, up) => `<li><div class="in-n"><b>${esc(KO[x.name] || x.name)}</b><span>${esc(x.sector || '')} · ${(x.tops || []).slice(0, 3).map(t => esc(t.t)).join(' ')}</span></div>
+      <i style="--w:${Math.abs(x.chg || 0) / mx * 100}%" class="${up ? 'up' : 'down'}"></i><span class="num ${up ? 'up' : 'down'}">${pc(x.chg)}</span></li>`;
+    const nh = br.nh ?? b.nh_total, nl = br.nl, sp = (b.nh_list || []).filter(r => r.sp).slice(0, 10);
+    const tilt = nh == null || nl == null ? '' : nh >= nl * 2 ? '신고가가 훨씬 많다(오르는 힘이 넓게 퍼진 날)' : nh > nl * 1.2 ? '신고가가 더 많다' : nl >= nh * 2 ? '신저가가 훨씬 많다(밀리는 종목이 넓게 퍼진 날)' : nl > nh * 1.2 ? '신저가가 더 많다(지수보다 속이 약한 날)' : '신고가와 신저가가 비슷하다';
+    box.innerHTML = `<h2 class="sec">산업 풍향계 <small>증시현황판 · 미국 ${kdate(b.date)} 마감</small></h2><div class="ind-brief">
+      <div class="ind-g"><div><h3 class="up">▲ 강한 산업</h3><ol>${top.slice(0, 5).map(x => row(x, true)).join('')}</ol></div>
+        <div><h3 class="down">▼ 약한 산업</h3><ol>${bot.slice(0, 5).map(x => row(x, false)).join('')}</ol></div></div>
+      <p class="ind-hl"><b>52주 신고가 <span class="num up">${nh ?? '—'}</span>개</b>${b.nh_sp500 != null ? ` (S&P500 ${b.nh_sp500}개)` : ''} · <b>신저가 <span class="num down">${nl ?? '—'}</span>개</b>${tilt ? ` — ${tilt}` : ''}</p>
+      ${sp.length ? `<p class="ind-tk"><b class="lb">S&P500 신고가</b>${sp.map(r => `<span>${esc(r.t)} <em class="${r.chg >= 0 ? 'up' : 'down'}">${pc(r.chg)}</em></span>`).join('')}</p>` : ''}
+      <p class="note">약 145개 세부 산업의 시가총액 가중 등락 상위·하위 5개, 신고가·신저가는 미국 상장 ${br.universe ? fmt(br.universe, 0) + '종목' : '전 종목'} 기준. <a href="/seoks/?tab=ind">산업 풍향계 전체 보기</a></p></div>`;
+  } catch (err) { box.remove(); }
 }
 async function briefEtf(el) {
   let b; try { b = await loadAE(); } catch (err) { return; }
