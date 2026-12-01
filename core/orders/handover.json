@@ -65,7 +65,7 @@
    "trig_019wcgM5ADZbEonDDQ6uruvG",
    "trig_018sTSpLZn7QL3x5988a4PG5"
   ],
-  "a_time": "화·목 10:23, 토 13:23",
+  "a_time": "월~토 10:23(전 기업, trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53(상위 50만, trig_018sTSpLZn7QL3x5988a4PG5) — 12/1 20:46 지휘 본부 채팅",
   "b_old": "화·목·토 08:23 trig_01B4TFuxR6SmB2D9Fq7cxGKE (TOP100 프로젝트)",
   "a_check": "2026-11-28 통과 — top100-work·top100 push 권한·dry-run, setup.sh, Drive finviz_token 열람(내용 안 읽음), earn_check.py --refresh(갱신 필요 0/70, 다음 RY 12/3) 확인",
   "a_issue": "(막힘 아님, 이관 전 정리할 것) ① 절차 4-4의 claude.ai 아티팩트(7JvAMb2pEFvj2DRVhEJ32t)는 옛 계정 것이라 A에서 열리지 않음(계정 B 없음 — 2026-11-28 선생님 결정) → 대안: A에서 새 아티팩트로 다시 게시하고 절차서 주소를 바꿈(그전까지 A 실행은 4-4를 건너뛰고 보고). ② 11/28 12시부터 깃허브 계정 표시로 Pages·raw 404(허브 seoks.app 대응 중) — 푸시는 되나 공개 화면 반영은 풀린 뒤.",
