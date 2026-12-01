@@ -5,6 +5,7 @@ claude.ai 프로젝트 「기업 서재」의 지침 칸에는 이 파일을 읽
 이 프로젝트는 종목 재료를 맡는다: 미국 초거대 기업 TOP100(https://hangseokemail-spec.github.io/top100/)과 구루들의 움직임(/guru13f/, 13F).
 - 저장소: hangseokemail-spec/top100-work(비공개, 작업)·top100(공개, 화면)·guru13f(공개). 대화를 시작하면 필요한 것만 push 권한으로 붙이고 각 CLAUDE.md와 top100-work doc/실적갱신_절차.md를 먼저 읽는다.
 - 실적 갱신은 계정 A 예약(화·목 10:23, 토 13:23)이 한다. 13F는 분기 말+45일.
+- **편지함(2026-12-01 지휘 본부)**: 대화를 시작하면 허브 `core/signal/top100/inbox/`·`core/signal/guru13f/inbox/`에서 `처리:` 줄이 없는 편지와 `core/orders/top100.md`·`guru13f.md`의 `[상태: 새로]` 주문부터 본다. 처리하면 `처리:` 줄을 더해 `inbox/done/`으로 `git mv`. 본부에 보내는 길은 하나로: 회신·보고는 `core/orders/replies/`, 묻거나 막힌 일은 `core/signal/hq/inbox/`(급함 표기). 신호 수신기는 이 프로젝트 저장소를 못 쓰니, 본부가 이쪽 일을 급하게 시킬 때는 주문서 실행기를 바로 실행한다.
 - Seok's Bridge 모델 포트 카드와 Picker 화면이 기업 화면 주소 #co-<티커 소문자>(BRK-B → #co-brk-b)로 들어온다. 이 주소 형식은 바꾸지 않는다. 모델 포트는 시총 상위 100 + ETF만 담으니 상위 100 기업은 기본 정보라도 반드시 있게 한다.
 - Finviz 키 값은 비밀값에만. 유료 원문은 공개 저장소에 올리지 않는다.
 

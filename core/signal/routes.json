@@ -1,6 +1,6 @@
 {
  "about": "신호줄 경로표(주문 O-hq-16·17, 2026-11-29). '즉시' 편지는 앱과 상관없이 모두 「Seoks 신호 수신기」 루틴 하나(receiver)를 깨운다 — 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어서(O-hq-17). 앱 칸의 routine_id·token_secret은 그 받는 루틴(지금은 모두 수신기), home_routine은 그 앱의 원래 예약(받는 곳 기록용 — 부르지 않음). 토큰 값은 서버 /etc/seoks/secrets.env에만(sudo seoks-secret 이름). 지휘 본부만 고친다. 'via: mailbox' 앱은 계정 B 앱이라 수신기를 깨우지 않고 서버 우편함 다리(mailbox-bridge)가 편지를 서버 out/<앱>/로 옮긴다(O-hq-서버우편함, README 9절).",
- "updated": "2026-11-29 20:35 KST",
+ "updated": "2026-12-01 10:05 KST",
  "defaults": {
   "hold": [
    [
@@ -51,7 +51,7 @@
    "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_019wcgM5ADZbEonDDQ6uruvG",
-   "note": "토요일 판 trig_018sTSpLZn7QL3x5988a4PG5는 부르지 않음(같은 일)"
+   "note": "토요일 판 trig_018sTSpLZn7QL3x5988a4PG5는 부르지 않음(같은 일) · 2026-12-01: 수신기에 top100·top100-work 저장소가 없어 즉시 편지도 처리 못 함 → README 6-1(미룸 줄만, 처리는 TOP100 예약·실행기 정기 안전망)"
   },
   "seoks": {
    "name": "현황판 아침 코멘트",
@@ -65,7 +65,8 @@
    "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_014qJ6JTPQqwQWAXAqksq4By",
-   "max_per_day": 2
+   "max_per_day": 2,
+   "note": "2026-12-01: 수신기에 guru13f 저장소 없음 → README 6-1(미룸 줄만, 처리는 TOP100 예약·실행기 정기 안전망 — 분기 예약은 석 달에 한 번이라 기다리지 않음)"
   },
   "nova": {
    "name": "Nova",

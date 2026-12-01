@@ -14,8 +14,8 @@
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "0ee8e0cb4e4b",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "33e9413b4845",
+  "updated": "2026-12-01 09:57 KST",
   "open": [
    "O-guru13f-1",
    "O-guru13f-리포트함"
@@ -71,12 +71,13 @@
   "pending": true
  },
  "top100": {
-  "hash": "27292bdd7341",
-  "updated": "2026-12-01 08:58 KST",
+  "hash": "1cc65ecd2683",
+  "updated": "2026-12-01 09:57 KST",
   "open": [
+   "O-top100-편지함",
    "O-top100-리포트함"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "27292bdd7341"
  }
 }
