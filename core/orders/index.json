@@ -23,19 +23,19 @@
   "pending": true
  },
  "hq": {
-  "hash": "d6652b80281d",
-  "updated": "2026-12-01 09:41 KST",
+  "hash": "eeb82bb56e72",
+  "updated": "2026-12-01 09:45 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "d6652b80281d"
  },
  "paper": {
-  "hash": "b0b4db7dfd64",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "5affe469aaa8",
+  "updated": "2026-12-01 09:45 KST",
   "open": [
    "O-paper-7",
    "O-paper-리포트함"
