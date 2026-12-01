@@ -1,0 +1,70 @@
+{
+ "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
+ "updated": "2026-12-01T09:27+09:00",
+ "daily": {
+  "us": {
+   "at": "2026-12-01T09:22:18+09:00",
+   "expected": "2026-11-30",
+   "asof": "2026-11-30",
+   "universe": 655,
+   "ok": 649,
+   "fail_n": 6,
+   "stale_n": 6,
+   "calls": 655
+  },
+  "kr": {
+   "at": "2026-12-01T09:26:07+09:00",
+   "expected": "2026-11-30",
+   "asof": "2026-11-30",
+   "universe": 636,
+   "ok": 634,
+   "fail_n": 2,
+   "stale_n": 6,
+   "calls": 636
+  }
+ },
+ "live": {
+  "at": null,
+  "asked": null,
+  "got": null
+ },
+ "universe": {
+  "all": 1291,
+  "live": 130,
+  "apps": {
+   "picker": 544,
+   "stock": 889,
+   "top100": 126,
+   "bridge": 15,
+   "paper": 25,
+   "wind": 11
+  },
+  "errors": []
+ },
+ "modes": {
+  "picker": "shadow",
+  "stock": "shadow",
+  "top100": "shadow",
+  "bridge": "shadow",
+  "paper": "shadow",
+  "wind": "shadow"
+ },
+ "sample": {
+  "SPY": {
+   "date": "2026-11-30",
+   "close": 732.92
+  },
+  "^GSPC": {
+   "date": "2026-11-30",
+   "close": 7344.73
+  },
+  "^VIX": {
+   "date": "2026-11-30",
+   "close": 21.96
+  },
+  "KRW=X": {
+   "date": "2026-12-01",
+   "close": 1324.01
+  }
+ }
+}
