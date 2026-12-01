@@ -151,8 +151,14 @@ def wind_items():
     asof = ((lt or {}).get('asof') or {})
     fg_got = committed('seoks', 'data/manual.json')
     fg_ok = asof.get('fg', '') >= U.isoformat()
-    item('wind_fg', 'CNN 공포·탐욕(서버 seoks-fg 전날 값·Gemini 손 입력 예비)', '06:30', 'ok' if fg_ok else 'missing',
-         f'fg {asof.get("fg")}', fg_got if fg_ok else None, None, sev='mid', used_by='paper,bridge')
+    # O-hq-12월2일준비 ④(12/1 공포·탐욕 31이 Paper 굳힘 뒤 06:55에 들어옴): 06:25까지 그날 값이 없으면 Paper·풍향계 모두 '전날 값(날짜 표기)'으로 굳힌다.
+    # 늦게 오면 수정판 없이 이 표에만 남긴다 — no_rev: 수정판 후보(paper_rev)·아침 점검 편지에서 뺀다.
+    late_fg = fg_ok and fg_got and fg_got > at('06:27')
+    det = (f'fg {asof.get("fg")}' + (' · 06:25 뒤 도착 — 판은 전날 값(날짜 표기)으로 굳힘, 수정판 없음(준비표에만)' if late_fg else '')
+           + ('' if fg_ok else ' · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)'))
+    item('wind_fg', 'CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)', '06:25', 'ok' if fg_ok else 'missing',
+         det, fg_got if fg_ok else None, None, sev='low', used_by='paper,bridge')
+    ITEMS[-1]['no_rev'] = ITEMS[-1]['table_only'] = True
 
 
 def picker_items():
@@ -208,7 +214,7 @@ def paper_published():
     fz = hist.get('굳힘')
     if fz:
         fz = dt.datetime.fromisoformat(fz)
-        after = [i for i in ITEMS if 'paper' in i['used_by'] and i['at'] and at(i['at']) > fz]
+        after = [i for i in ITEMS if 'paper' in i['used_by'] and i['at'] and at(i['at']) > fz and not i.get('no_rev')]
         if after:
             item('paper_rev', 'Paper 수정판 후보', '07:15', 'bad',
                  '굳힘 뒤 들어온 재료: ' + ', '.join(f'{i["app"]} {i["at"]}' for i in after), None, None, sev='high')
@@ -243,7 +249,7 @@ def retry(path):
 
 
 def letter(rep):
-    probs = [i for i in ITEMS if i['status'] in ('missing', 'bad', 'late')]
+    probs = [i for i in ITEMS if i['status'] in ('missing', 'bad', 'late') and not i.get('table_only')]   # table_only(공포·탐욕)는 표에만
     if not probs:
         return None
     high = [i for i in probs if i['sev'] == 'high']
@@ -289,6 +295,7 @@ def pool_items():
     else:
         st_, det = 'missing', f"asof {d.get('asof')}(기대 {U.isoformat()}) · 묵음 {d.get('stale_n')} · 실패 {d.get('fail_n')}{lv}"
     item('pool', '공동 시세 풀 일봉', '06:30', st_, det, got, 'prices-daily', sev='mid', used_by='picker·stock·top100·bridge·paper·wind(전환 뒤)')
+    ITEMS[-1]['no_rev'] = True   # Paper는 아직 풀을 안 씀(전환 O-hq-공동시세풀-2) — 07:40 회차가 굳힘 뒤라 Paper 수정판 후보로 잡히지 않게
 
 
 def judge_items():

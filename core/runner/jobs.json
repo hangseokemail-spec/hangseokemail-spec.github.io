@@ -1304,6 +1304,33 @@
    "mem_src": "추정"
   },
   {
+   "name": "nd-close-late",
+   "lane": "quick",
+   "repo": "news-data",
+   "cwd": "tools",
+   "cron": [
+    "21 6 * * 2-6"
+   ],
+   "late_ok_min": 8,
+   "priority": 9,
+   "cmd": [
+    "python collect_markets.py --late"
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "data/raw"
+    ],
+    "message": "마감 숫자 2차 {kst_date} {kst_hm}"
+   },
+   "note": "O-hq-12월2일준비 ②(12/1 Paper·Bridge VIX 21.49 → 최종 21.96): VIX 최종값은 16:15 ET(겨울 06:15 KST) 뒤라 06:01 nd-close로는 못 받는다. 06:21에 미국 지수·금리·달러·원자재만 야후에서 다시 받아 markets.json을 덮고 바뀐 것은 markets_late.json에 — Paper 편집국이 06:30 pull 뒤 close_fix.py late로 원고에, 06:55 조립 때 2면 지표 칸에 반영(EDITOR.md ★). 키 없음, 06:30까지(late_ok 8분)만",
+   "need_1201": "꼭(12/2부터 Paper VIX 최종값)",
+   "where": "server",
+   "where_why": "키 없음 — 야후(news-data 쓰기 토큰만)",
+   "mem_mb": 40,
+   "mem_src": "추정(requests)"
+  },
+  {
    "name": "nd-gemini-tasks",
    "workflow": "gemini-tasks.yml",
    "lane": "quick",
@@ -3835,6 +3862,7 @@
     "chart-daily",
     "chart-sayo-flags",
     "nd-close",
+    "nd-close-late",
     "nd-gemini-tasks",
     "nd-collect",
     "nd-research-gpt",

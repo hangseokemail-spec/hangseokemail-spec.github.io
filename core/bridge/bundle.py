@@ -171,6 +171,23 @@ def xcheck(p, bd):
             '현황판 값을 쓰면 날짜·출처를 붙인다): ' + ' · '.join(out))
 
 
+def vix_alarm(p, bd):
+    """VIX가 원천마다 다르면 묶음 머리 경고(O-hq-12월2일준비 ② — 12/1 Paper 21.49·숫자판 21.82·최종 21.96).
+    VIX 최종값은 16:15 ET(겨울 06:15 KST) 뒤라 06시 초반에 받은 값은 마감 직후 값일 수 있다."""
+    pm = next((m for m in (p.get('macro') or {}).get('indicators', []) if 'VIX' in str(m.get('label', ''))), None)
+    vals = [('Paper 지표 칸', _num((pm or {}).get('value')), None), ('현황판 숫자판', _num(((bd.get('indices') or {}).get('vix') or {}).get('close')), bd.get('generated'))]
+    db = get('seoks/data/db/vix.json', 'vix_db')
+    dd, dv = (db.get('d') or [None])[-1], (db.get('v') or [None])[-1]
+    if dd == US and dv is not None:
+        vals.append(('풍향계 DB', float(dv), db.get('updated')))
+    got = [(n, v, t) for n, v, t in vals if v]
+    if len(got) < 2 or max(v for _, v, _ in got) / min(v for _, v, _ in got) - 1 <= 0.003:
+        return None
+    return ('> **⚠ 경고 — VIX 값이 원천마다 다름(같은 지표 다른 값)**: ' + ' · '.join(f'{n} {v:g}' + (f'({t})' if t else '') for n, v, t in got) +
+            f'. VIX 최종값은 미국 {US} 16:15 ET(겨울 06:15 KST) 뒤에 나온다 — 06시 초반에 받은 값은 마감 직후 값일 수 있다. '
+            '본문에 VIX를 쓰면 가장 늦게 받은 최종값(풍향계 DB가 있으면 그 값)을 쓰고 출처·시각을 붙이며, 다른 판(Paper·현황판)과 다르다는 것을 확인 못 함 항목에 남긴다.\n')
+
+
 def main():
     fr = freshness()
     if '--check' in sys.argv:
@@ -268,6 +285,10 @@ def main():
         A('- 산업 하위: ' + json.dumps(bd.get('ind_bottom'), ensure_ascii=False)[:600])
         A('- 대형주: ' + json.dumps(bd.get('mega'), ensure_ascii=False)[:900])
     A(xcheck(p, bd))
+    va = vix_alarm(p, bd)
+    if va:
+        L.insert(2, va)   # 묶음 머리(첫 절 앞) — 자리별 묶음에도 그대로 실린다
+        print('주의 · ' + va[2:120])
 
     # ---------------- Picker
     mt = json.load(open(os.path.join(ROOT, 'chart/data/market_turn.json')))
