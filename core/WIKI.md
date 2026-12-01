@@ -1,0 +1,107 @@
+# 석스 로직 위키 — 전략실이 맨 먼저 읽는 한 장
+
+선생님 지시(2026-12-01 10:04): "할 때마다 찾지 말고 … 석스 로직 위키 같은 걸 만들어서 그거부터 참고하게 해. 연락 방법, 가중치 조절, 내 앱의 하위 구성 등등, 전략실로서 뭐가 어찌 돌아가는지는 알아야지."
+
+- **읽는 순서**: 이 위키 → `core/projects/hq.md`(규칙 원본) → 회신함 `core/orders/replies/`의 `LAST_READ` 뒤 → `core/STATUS.md`. 자세한 것이 필요할 때만 각 줄의 '원본'을 연다.
+- **고치는 규칙**: 구조·연락 길·예약·저장소가 바뀌면 그 일을 한 세션이 **같은 커밋에서 이 위키의 그 줄**을 고친다(주문서 실행기·수신기 포함). 길게 쓰지 않는다 — 한 줄 요약과 원본 위치만. 날짜는 `(MM/DD)`.
+- 마지막 전체 점검: 2026-12-01 (지휘 본부)
+
+---
+
+## 1. 큰 그림 (11/28 새 판)
+| 층 | 무엇 | 원본 |
+|---|---|---|
+| 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
+| 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 98개, 토큰 0 | `core/runner/README.md`, `jobs.json` |
+| 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
+| 화면 | Cloudflare **seoks.app** — 배포 예약이 여러 저장소 main을 모아 올림(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
+| 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |
+- 계정 B는 **게임 등 개별 앱 작업실**로만 남음(투자 앱은 전부 A). B 관리판 `core/b/README.md`.
+
+## 2. 프로젝트(대화 창) 다섯 — 규칙 원본은 `core/projects/<이름>.md`
+| 프로젝트 | 맡는 것 | 규칙 |
+|---|---|---|
+| **Seoks App(통합 전략팀)** = 지휘 본부·전략실(여기) | 계획·예약·주문·Bridge·core·가판대·계정 B 관리 | `hq.md` |
+| Seok's Paper 편집국 | Paper(일간)·SEOKONOMY(토) | `paper.md`, news-data `EDITOR.md`·`WEEKLY.md` |
+| 증시 풍향계 | 현황판 숫자·해석·거시 팩터 | `seoks.md`, seoks `DAILY.md`·`WEIGHTS.md` |
+| Seoks 검증실 | Picker·사요·Stock·중앙 백테스트 | `lab.md`, 허브 `chart/CLAUDE.md`·`SAYO.md`·`stock/CLAUDE.md` |
+| 기업 서재 | TOP100·구루 13F | `library.md`, top100-work `doc/실적갱신_절차.md` |
+- **한 창구**: 선생님은 투자 앱 일을 지휘 본부에서만 말한다. 다른 프로젝트는 선생님이 직접 부를 때만 쓰는 예비 창구.
+
+## 3. 앱과 저장소
+| 앱 | 주소 | 저장소(작업 → 화면) | 정기 |
+|---|---|---|---|
+| Seok's Bridge | /desk/ | 허브 `desk/`·`core/bridge/` | 화~토 06:43 제작 → 08:30 |
+| Seok's Paper | /news/ | news-data(비공개 작업) → news | 화~토 04:26 → 07:00, 비상판 06:49, 저녁 점검 18:40 |
+| SEOKONOMY | /news/seokonomy/ | news-data → news | 토 06:26 → 07:30 |
+| 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 |
+| Seok's Picker·사요 | /chart/ | 허브 `chart/` + 서버 picker-api | 판정 06:35(서버), 사요 10:17, 주간 일 13:43, 월간 2일 10:37, 장중 15분·intraday |
+| Seok's Stock | /stock/ | 허브 `stock/` | 시세 매일(서버) |
+| TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 화·목 10:23·토 13:23, 일봉·시세 서버 |
+| 구루 13F | /guru13f/ | guru13f | 2·5·8·11월 18일 10:23(화면 코드 없음 — O-guru13f-1) |
+| 가판대(홈) | seoks.app/ | 허브 맨 위 | 요약 쓰기 07:53·19:53·22:53 |
+| Nova·바이오인포·AI 사용설명서·결·오목 | /nova/ 등 | 각 저장소 | Nova 금 22:00 |
+| 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·데스크 마스코트) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
+- 폐간: 바이오스·Seok's Question(11/29), ETF 트래커 화면(정수만).
+
+## 4. 연락 길 — 누가 누구에게 어떻게
+| 길 | 쓰는 때 | 어떻게 | 원본 |
+|---|---|---|---|
+| **주문서** | 본부 → 앱, 큰 일 | `core/orders/<앱>.md`에 `[상태: 새로]` + `실행: A 실행기` → `orders_index.py` → 푸시 → 주문서 실행기 바로 실행(막히면 12:17·21:17 정기가 줍는다) | `core/orders/README.md` |
+| **회신함** | 앱 → 본부, 일 끝난 보고 | `core/orders/replies/<날짜>-<시각>-<앱>-<주문>.md`. 본부는 `LAST_READ` 뒤부터 읽음 | orders README |
+| **신호줄** | 앱 ↔ 본부, 질문·급한 일 | `core/signal/<받는 앱>/inbox/<YYYYMMDD-HHMM>-제목.md`, `급함: 즉시`(수신기가 몇 분 안에, 선생님 휴대폰 한 줄) 또는 `다음 정기` | `core/signal/README.md` |
+| 신호 수신기 | 즉시 편지 처리 | 서버 signal-watch가 API로 깨움. **붙은 저장소: 허브·seoks·news-data·seoks-ledger만** → top100·top100-work·guru13f·nova 일은 못 함(6-1: 미룸 줄만, 실행기가 대신). 지시문은 웹에서만 고침 | README 0·6절, `routes.json` |
+| 서버 우편함 | 계정 B 앱 ↔ 본부 | 서버 `/srv/seoks/mailbox/in/<앱>/` → mailbox-bridge → `core/signal/hq/inbox/`. 답장은 `core/signal/<앱>/inbox/` → 서버 `out/<앱>/` | README 9절 |
+| 비공개 우편함 | 개인 정보가 든 편지 | seoks-ledger `mail/<앱>/in`·`out` | 실행기 지시문 2-1 |
+| 서브 지휘선 | 본부 채팅이 막힐 때 | 드라이브 `AI/Seoks App/지시함` → 매시 07분 줍기 예약 → `core/dispatch/` → 수신기(Actions 꺼져 줍기 예약이 직접 부름) | `core/dispatch/README.md` |
+| 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay | `core/notify/README.md` |
+| 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
+- **편지함을 누가 비우나**(빠지면 쌓인다 — 12/1 기업 서재 7장 사건): Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · Bridge=RUN.md · **TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망** · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.
+- 주문의 `실행:` 칸에는 실제로 그 주문서를 읽는 것만 쓴다(A 실행기 등). 아무도 안 읽는 이름을 쓰면 주문이 묵는다.
+
+## 5. 예약(계정 A) — id는 `core/orders/handover.json`
+| 예약 | 시각(KST) | id |
+|---|---|---|
+| 주문서 실행기·우편함 | 12:17·21:17 (+바로 실행) | trig_01P11CDU8MKN8HUG4bZ9azLb — 저장소 9개: 허브·seoks-ledger·seoks·news-data·news·etf-tracker·top100-work·top100·guru13f |
+| 신호 수신기 | 서버가 깨움 | trig_01BMFPhUT8AhYNuoinpm4L2Q |
+| 지시함 줍기 | 매시 07분(07~23) | trig_016sF8ekw7mi4TpkiVFCjmhb |
+| Paper 일간·비상판·저녁·주간지·가중치·X한경 | 04:26 / 06:49 / 18:40 / 토 06:26 / 1·15일 13:47 / 18:13~20:13 | handover paper_* |
+| 풍향계 코멘트·가중치 | 화~토 05:56 / 일 10:47 | trig_0194Mwb8LLKN9Kwm3iyBpxzG / trig_01JTqfFC2oRiBunbtioFXKbz |
+| TOP100 실적 | 화·목 10:23 / 토 13:23 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
+| 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
+| seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
+| 토큰 조사 / 주간 성장 정리 | 일 06:53 / 일 20:51 | trig_01DLG6kQfD6Fubz24s6dkt2e / trig_01BfkTr6V7nJDTMmGZkAgY9s |
+- 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만들어야 한다. 예약 만들기·고치기·끄기는 지휘 본부만.
+- 이 채팅에서 예약 지시문 고치기·바로 실행이 자동 승인 단계에서 막힐 때가 있다(12/1) → 지시문 대신 그 예약이 읽는 **절차 문서**를 고치거나, 주문을 넣고 정기 실행에 맡긴다.
+
+## 6. 시간 규칙
+- **아침 정시 창**: 화~토 04:20~08:45에는 news-data·news·seoks·허브 `chart/`·`desk/`·`core/bridge`에 쓰지 않는다(급한 고침만).
+- **마감 먼저**: 늦게 온 정보로 고치면 그날 '수정판 HH:MM' 표기(REMODEL 결정 6).
+- 미국 휴장 다음 날은 Paper·풍향계·Bridge 쉼(`core/calendar.json`, projects.json `usMarketClosed`).
+
+## 7. 가중치·판단 바꾸기 (모든 앱 공통) — 원본 `core/decisions/APP_DECIDE.md`
+1. 자기 앱 **변경 주에만**: 풍향계 = 주간은 점검·그림자만, 월 ±0.05, 분기 구조 변경 / Paper = 1·15일, 요소마다 지금 값의 0.8~1.25배 / Picker = 월간 2일.
+2. 순서: due.json 읽기 → **채점 먼저**(grade) → 선택지 셋 이상(유지 포함) → 고르고 **미리 예측**·자신감 → 권고에 답 → `python3 core/tools/decisions.py add` 로 **기록 먼저 푸시** → 그 뒤 실제 파일 변경 → 옛 판을 `shadow/`에서 review_on까지 계속 계산.
+3. 결정은 각 앱(위원회)이 마지막에. 합동 검토 권고는 읽을거리. 같은 날 다른 앱이 바꿨으면 하루 미룸.
+4. 자료 가중: 긴 리포트 A 1.5 > 리포트·추천 B 1.2 > 기사 C 1.0 > SNS D 0.5, 화자 명부 `core/voices/speakers.json`(`core/reports/WEIGHTS.md`).
+5. 성과 판정: 3·6개월 = 분석 보고, 1년 예비, 3년 본 판정(모델 포트 시작 11/26).
+
+## 8. 자료 — 어디서 받나
+- 시세: 서버 공동 시세 풀 `prices-*`(장중 5분 prices-live), 토스·한투는 **`core/toss/read.py`로만**(키 묻지 않음).
+- 리포트: `core/reports/SOURCES.md`(텔레그램 리포트방·Street MP 등), 드라이브 `AI/경제 리포트함`(반영하면 반영완료로 옮기고 시트에 한 줄).
+- 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
+- 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안').
+
+## 9. 측정·비용 — 원본 `core/ops/README.md`
+- 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
+- Claude API 기록: Picker 판정 `chart/db/api/runs/`(11/28~12/1 사흘 약 $82 — sayo $52·자동 $30). 질문하기(Nova 서버, Picker·Stock·단골·가판대 브라우저)는 **기록 없음** → 주문 O-hq-질문사용량(12/1)이 `core/ops/ask/<월>.json`·경보를 만든다.
+- 구독: 클로드 울트라 계정 2개. GPT·제미나이 CLI는 텔레그램 창구(서버판 이전 중)에서 함께 씀.
+
+## 10. 저장
+- 깃허브 90일 · 서버 7~14일 · 드라이브 영구. 5MB 넘는 파일·PDF·그림은 깃허브에 올리지 않는다. 금융 자료는 두고두고 분석용으로 드라이브에 남긴다.
+
+## 11. 지금 알려진 구멍 (고치면 지운다)
+- 신호 수신기에 top100·top100-work·guru13f·nova 저장소 없음 → 선생님이 웹(claude.ai/code/routines)에서 붙여야 함. 그동안은 실행기 정기가 대신(12/1).
+- 서버 실적 감지 `top100-earn-watch`는 작업표에 있으나, TOP100 월~토 10:23·22:53 예약 시각 바꾸기는 아직(O-top100-2).
+- 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
+- 깃허브 Actions·Pages·raw 막힘 → 모든 화면·감시는 seoks.app 사본을 읽어야 함.
