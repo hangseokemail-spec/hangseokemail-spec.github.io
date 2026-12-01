@@ -1,0 +1,474 @@
+{
+ "at": "2026-12-01T09:04:37+09:00",
+ "app": "picker",
+ "service": "claude_api",
+ "job": "sayo-auto",
+ "target": "LRCX+NVDA+MA+V+PANW+",
+ "usd": 8.0816,
+ "tokens_in": 1783267,
+ "tokens_out": 383460,
+ "tokens": {
+  "in": 673549,
+  "out": 383460,
+  "cache_write": 348493,
+  "cache_read": 761225
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "note": "자동 갱신 14종목 · 배치",
+ "calls": [
+  {
+   "label": "TSLA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4271,
+   "cache_write": 0,
+   "cache_read": 36287,
+   "usd": 0.0466
+  },
+  {
+   "label": "TSLA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4763,
+   "cache_write": 25872,
+   "cache_read": 10415,
+   "usd": 0.1136
+  },
+  {
+   "label": "SPCX 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4299,
+   "cache_write": 25773,
+   "cache_read": 10415,
+   "usd": 0.1087
+  },
+  {
+   "label": "NVDA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4645,
+   "cache_write": 0,
+   "cache_read": 37639,
+   "usd": 0.0504
+  },
+  {
+   "label": "PANW 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 7447,
+   "cache_write": 0,
+   "cache_read": 34700,
+   "usd": 0.0782
+  },
+  {
+   "label": "LRCX 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 5567,
+   "cache_write": 0,
+   "cache_read": 36387,
+   "usd": 0.0595
+  },
+  {
+   "label": "LRCX 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4752,
+   "cache_write": 0,
+   "cache_read": 36387,
+   "usd": 0.0514
+  },
+  {
+   "label": "PANW 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 5730,
+   "cache_write": 24285,
+   "cache_read": 10415,
+   "usd": 0.1193
+  },
+  {
+   "label": "MA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 3650,
+   "cache_write": 28482,
+   "cache_read": 10415,
+   "usd": 0.109
+  },
+  {
+   "label": "SPCX 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4035,
+   "cache_write": 0,
+   "cache_read": 36188,
+   "usd": 0.0442
+  },
+  {
+   "label": "MU 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 28954,
+   "out": 15718,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1081
+  },
+  {
+   "label": "BAC 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4226,
+   "cache_write": 0,
+   "cache_read": 36929,
+   "usd": 0.0462
+  },
+  {
+   "label": "META 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 28681,
+   "out": 14053,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.112
+  },
+  {
+   "label": "C 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 25262,
+   "out": 11708,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.0843
+  },
+  {
+   "label": "MA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 3983,
+   "cache_write": 28482,
+   "cache_read": 10415,
+   "usd": 0.1123
+  },
+  {
+   "label": "BAC 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4373,
+   "cache_write": 0,
+   "cache_read": 36929,
+   "usd": 0.0477
+  },
+  {
+   "label": "V 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4334,
+   "cache_write": 0,
+   "cache_read": 39974,
+   "usd": 0.0476
+  },
+  {
+   "label": "V 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 3680,
+   "cache_write": 29559,
+   "cache_read": 10415,
+   "usd": 0.112
+  },
+  {
+   "label": "NVDA 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4374,
+   "cache_write": 27224,
+   "cache_read": 10415,
+   "usd": 0.1131
+  },
+  {
+   "label": "LRCX 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4139,
+   "cache_write": 36387,
+   "cache_read": 0,
+   "usd": 0.1326
+  },
+  {
+   "label": "T 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 25424,
+   "out": 12193,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.0869
+  },
+  {
+   "label": "V 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 3367,
+   "cache_write": 0,
+   "cache_read": 39974,
+   "usd": 0.0379
+  },
+  {
+   "label": "NVDA 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4307,
+   "cache_write": 0,
+   "cache_read": 37639,
+   "usd": 0.0471
+  },
+  {
+   "label": "WMT 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 25051,
+   "out": 12211,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.0866
+  },
+  {
+   "label": "MA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4493,
+   "cache_write": 28482,
+   "cache_read": 10415,
+   "usd": 0.1174
+  },
+  {
+   "label": "AMZN 갱신 담당",
+   "model": "claude-sonnet-5-5",
+   "batch": true,
+   "in": 29406,
+   "out": 20000,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1299
+  },
+  {
+   "label": "PANW 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4188,
+   "cache_write": 0,
+   "cache_read": 34700,
+   "usd": 0.0456
+  },
+  {
+   "label": "BAC 기술 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4633,
+   "cache_write": 26514,
+   "cache_read": 10415,
+   "usd": 0.1139
+  },
+  {
+   "label": "SPCX 기업 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4352,
+   "cache_write": 25773,
+   "cache_read": 10415,
+   "usd": 0.1092
+  },
+  {
+   "label": "TSLA 시장 담당",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 116,
+   "out": 4826,
+   "cache_write": 0,
+   "cache_read": 36287,
+   "usd": 0.0521
+  },
+  {
+   "label": "AMZN 갱신 담당(다시)",
+   "model": "claude-sonnet-5-5",
+   "batch": false,
+   "in": 29465,
+   "out": 11571,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.2007
+  },
+  {
+   "label": "TSLA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 33525,
+   "out": 17041,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.5989
+  },
+  {
+   "label": "C 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 30936,
+   "out": 10477,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1677
+  },
+  {
+   "label": "T 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 31355,
+   "out": 10338,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.1921
+  },
+  {
+   "label": "MA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 36096,
+   "out": 11863,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.4823
+  },
+  {
+   "label": "BAC 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 33787,
+   "out": 10024,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.4247
+  },
+  {
+   "label": "AMZN 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 36734,
+   "out": 11052,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.185
+  },
+  {
+   "label": "NVDA 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 36364,
+   "out": 12425,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.4977
+  },
+  {
+   "label": "WMT 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 31457,
+   "out": 10746,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1714
+  },
+  {
+   "label": "MU 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 36300,
+   "out": 12353,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1972
+  },
+  {
+   "label": "V 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 36829,
+   "out": 12409,
+   "cache_write": 10415,
+   "cache_read": 0,
+   "usd": 0.5595
+  },
+  {
+   "label": "LRCX 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 33645,
+   "out": 16021,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.574
+  },
+  {
+   "label": "META 검토자",
+   "model": "claude-opus-5-5",
+   "batch": true,
+   "in": 36028,
+   "out": 11630,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.1894
+  },
+  {
+   "label": "PANW 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 32047,
+   "out": 17550,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.6042
+  },
+  {
+   "label": "SPCX 자산관리사",
+   "model": "claude-fable-5-2",
+   "batch": true,
+   "in": 33419,
+   "out": 13643,
+   "cache_write": 0,
+   "cache_read": 10415,
+   "usd": 0.5134
+  }
+ ]
+}
