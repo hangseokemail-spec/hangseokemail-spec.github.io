@@ -60,6 +60,7 @@
     "36 6 * * 2-6"
    ],
    "daily": true,
+   "daily_recheck": true,
    "cmd": [
     "python3 core/model/target/loop.py"
    ],
