@@ -3401,13 +3401,15 @@
    "once_until": "2026-12-02T09:00",
    "cmd": [
     "python3 core/notify/morning_brief.py",
-    "python3 core/notify/send.py"
+    "python3 core/notify/send.py || true",
+    "python3 core/notify/morning_brief.py --fallback"
    ],
    "timeout_min": 4,
    "commit": {
     "paths": [
      "core/notify/out",
-     "core/notify/sent.json"
+     "core/notify/sent.json",
+     "core/signal/hq/inbox"
     ],
     "message": "아침 준비 요약 텔레그램 {kst_date} {kst_hm}(서버)",
     "always": true
@@ -3416,7 +3418,7 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "O-hq-12월2일준비: 12/2 07:20 준비표(core/fresh/ready-2026-12-02.json)·신선도(status.json)·교차 확인(xcheck out·report) 요약 한 통 → core/notify/out/20261202-0720-아침준비.md를 쓰고 그 자리에서 send.py로 보냄(notify-relay 감시는 예비). 문제 줄은 원인·대안 한 줄씩, 없으면 '모두 정상'"
+   "note": "O-hq-12월2일준비: 12/2 07:20 준비표(core/fresh/ready-2026-12-02.json)·신선도(status.json)·교차 확인(xcheck out·report) 요약 한 통 → core/notify/out/20261202-0720-아침준비.md를 쓰고 그 자리에서 send.py로 보냄(notify-relay 감시는 예비). 문제 줄은 원인·대안 한 줄씩, 없으면 '모두 정상' · 텔레그램이 안 가면(sent.json) 같은 작업이 hq 편지(급함: 즉시)를 써 앱 알림 길로(발행 창이라 08:45 뒤)"
   },
   {
    "lane": "prices",

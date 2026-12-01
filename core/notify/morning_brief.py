@@ -5,6 +5,8 @@ core/notify/out/<YYYYMMDD>-0720-아침준비.md 한 장을 쓴다 → 같은 작
 문제(틀린 숫자·late·missing·bad·warn)가 있으면 줄마다 원인·대안 한 줄, 없으면 '모두 정상' 한 줄. 표준 라이브러리만, 키 없음.
 
   python3 core/notify/morning_brief.py [--date YYYY-MM-DD] [--dry]
+  python3 core/notify/morning_brief.py --fallback   send.py 뒤: 텔레그램이 안 갔으면(sent.json) 허브 hq 편지(급함: 즉시)로 앱 알림 길에 맡김
+                                                    (12/1 17:20 시험: seoks-notify가 봇 쪽 .env를 못 읽어 rc=1 — 서버 권한 고치기 전 예비)
 """
 import datetime as dt, json, os, sys
 
@@ -83,7 +85,28 @@ def xcheck_part():
     return out, len(bad)
 
 
+def fallback():
+    md = D.replace('-', '')
+    name = f'{md}-0720-아침준비.md'
+    sent = jl(os.path.join(HERE, 'sent.json')) or {}
+    res = (sent.get(name) or {}).get('result', '없음')
+    if str(res).startswith('ok'):
+        print('텔레그램 감 — 예비 길 안 씀')
+        return
+    p = os.path.join(HERE, 'out', name)
+    body = open(p, encoding='utf-8').read() if os.path.exists(p) else '(요약 파일 없음)'
+    now = dt.datetime.now(KST)
+    letter = os.path.join(ROOT, 'core', 'signal', 'hq', 'inbox', f"{now:%Y%m%d-%H%M}-아침준비-텔레그램실패.md")
+    open(letter, 'w', encoding='utf-8').write(
+        f"# {int(D[5:7])}/{int(D[8:10])} 아침 준비 요약 — 텔레그램이 안 가서 앱 알림으로\n\n- 보낸 곳: 서버 morning-brief\n- 받는 곳: hq\n- 급함: 즉시\n"
+        f"- 할 일: 아래 요약의 둘째 줄(모두 정상 / 확인할 줄 N개)과 가장 급한 줄 하나를 PushNotification 한 줄(200자 안)로 선생님께 보내고 끝. 고치는 일은 하지 않는다(발행 창이면 08:45 뒤 깨어나도 그대로 보냄).\n"
+        f"- 읽을 파일: core/notify/out/{name}, core/notify/sent.json\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n\n텔레그램 결과: {str(res)[:300]}\n\n---\n{body}\n")
+    print('텔레그램 실패 — 편지', os.path.relpath(letter, ROOT))
+
+
 def main():
+    if '--fallback' in A:
+        return fallback()
     parts, n = [], 0
     for f in (ready_part, fresh_part, xcheck_part):
         try:
