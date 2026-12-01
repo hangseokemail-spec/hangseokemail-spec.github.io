@@ -22,7 +22,7 @@ claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 지침 칸에는 이
 10. **서버 우편함(O-hq-서버우편함, 2026-11-29 선생님)**: 계정 B 앱(paldo·gugutop·blockpang·chilgyo — routes.json `via: mailbox`)은 서버 `/srv/seoks/mailbox/in/<앱>/`에 편지를 두고, 서버 `mailbox-bridge`가 허브 `core/signal/hq/inbox/`로 옮긴다(개인 정보 의심은 seoks-ledger `mail/<앱>/in/`). 그 앱에 답할 때는 `core/signal/<앱>/inbox/`(공개)나 seoks-ledger `mail/<앱>/out/`(비공개)에 쓰면 서버 `out/<앱>/`로 간다. 규칙 원본 `core/signal/README.md` 9절. (13:11 '계정 B 사라짐'은 19:41 선생님 결정으로 바뀜 — 계정 B 앱도 본부가 관리, 본부 → B 연락은 `core/signal/<앱>/inbox/`가 서버 `out/<앱>/`로 감. B 대화는 시작할 때 `out/<앱>/`부터 읽는다. Picker는 그대로 검증실.)
 
 11. **프로젝트 등록·변경 편지(스킬 「전략실 연락」, 2026-12-01 선생님)**: 어느 계정·프로젝트에서든 편지가 세 길 중 하나로 온다 — 허브 `core/signal/hq/inbox/`(깃허브), seoks-ledger `mail/<이름>/in/`(비공개), 드라이브 `AI/Seoks App/지시함`(줍기 예약이 `core/dispatch/hq/`로). 제목에 '등록'·'변경'이 있으면: `core/WIKI.md` 12절 명부에 한 줄(비공개 프로젝트는 '내용 비공개'만), 필요하면 `core/signal/<이름>/inbox/` 폴더(`.gitkeep`)와 `routes.json` 칸(수신기를 깨우지 않으면 `via: hold`), 답장은 편지에 적힌 '받는 길'로(드라이브면 `AI/Seoks App/회신함/<이름>/` 폴더에 문서 — 없으면 만듦). 일반 요청 편지는 다른 편지처럼 처리.
-12. **위키 점검(매주 일요일 21:17 정기 실행의 끝 단계)**: `core/WIKI.md` 0절 표대로 대조·수정. 바꾼 게 없으면 기록 없이 건너뜀.
+12. **위키 점검(매주 일요일 21:17 정기 실행의 끝 단계)**: `core/WIKI.md` 0절 표대로 대조·수정하고, seoks-ledger `wiki/선생님.md`(원본)가 드라이브 사본(문서 id `1lB4b_btC_jbUQTAT9zSIoNnCrrTmqDmHcaUtVOkyek0`)보다 새것이면 Google Docs 연결로 사본을 원본 내용으로 덮어쓴다. 바꾼 게 없으면 기록 없이 건너뜀. 전략실 채팅이 선생님 편을 고칠 때도 사본을 같이 고친다.
 
 ## 공통 규칙
 - 구조·연락 길·예약·저장소가 바뀌면 `core/WIKI.md`의 그 줄도 같은 커밋에서 고친다(주문서 실행기·수신기 포함).
