@@ -38,8 +38,33 @@ def hub_dispatch(hub):
     return D
 
 
-def rclone(args, timeout=120, text=True):
-    return subprocess.run(['rclone'] + args + RC, capture_output=True, text=text, timeout=timeout)
+def rclone(args, timeout=120, text=True, rc=None):
+    return subprocess.run(['rclone'] + args + (RC if rc is None else rc), capture_output=True, text=text, timeout=timeout)
+
+
+MAX_MOVE_TRY = 5
+
+
+def last_err(r):
+    lines = [l.strip() for l in (r.stderr or '').splitlines() if l.strip()]
+    return ' | '.join(lines[-2:])[:300]
+
+
+def move_one(name):
+    """(성공, 오류) — 지시함 → 전달됨. txt 이름으로 먼저, 안 되면 문서 기본 이름(docx)으로 한 번 더."""
+    r = rclone(['moveto', REMOTE + INBOX + '/' + name, REMOTE + DONE + '/' + name], timeout=120)
+    if r.returncode == 0:
+        return True, ''
+    e1 = last_err(r)
+    if name.lower().endswith('.txt'):
+        alt = name[:-4] + '.docx'
+        rc2 = [x for x in RC]
+        rc2[rc2.index('--drive-export-formats') + 1] = 'docx'
+        r2 = rclone(['moveto', REMOTE + INBOX + '/' + alt, REMOTE + DONE + '/' + alt], timeout=120, rc=rc2)
+        if r2.returncode == 0:
+            return True, ''
+        return False, 'txt: ' + e1 + ' // docx: ' + last_err(r2)
+    return False, e1
 
 
 def have_remote():
@@ -226,12 +251,18 @@ def idle(a):
     st = load_state(os.path.join(a.state, 'drive_inbox.json'))
     seen = set(st.get('seen', {}))
     try:
-        items = [it for it in list_inbox() if (it.get('ID') or ('n:' + it['Name'] + '@' + it.get('ModTime', ''))) not in seen]
+        listing = list_inbox()
+        items = [it for it in listing if (it.get('ID') or ('n:' + it['Name'] + '@' + it.get('ModTime', ''))) not in seen]
     except Exception as e:  # 드라이브가 잠깐 안 될 때는 다음 2분
         print('목록 실패 — 건너뜀:', str(e)[:120])
         return 0
     if items or outbox_files(a.ledger):
         return 1
+    um = st.get('unmoved', {})
+    for it in listing:
+        f0 = it.get('ID') or ''
+        if f0 and f0 in seen and um.get(f0, {}).get('tries', 0) < MAX_MOVE_TRY:
+            return 1
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         D = hub_dispatch(a.hub)
         return 0 if D.in_hold(now()) else 1
@@ -251,14 +282,20 @@ def run(a):
         return 0
     known = known_ids(ledger, a.hub)
     new, metas, moved = [], st.setdefault('metas', {}), []
-    for it in list_inbox():
+    listing = list_inbox()
+    unmoved = st.setdefault('unmoved', {})
+    for it in listing:  # 지난번에 못 옮긴 것(ID로 찾아 지금 이름으로)
+        fid0 = it.get('ID') or ''
+        if fid0 and fid0 in seen and unmoved.get(fid0, {}).get('tries', 0) < MAX_MOVE_TRY:
+            moved.append((fid0, it['Name']))  # 이미 옮겼는데 아직 지시함에 남은 문서
+    for it in listing:
         name = it['Name']
         fid = it.get('ID') or ('n:' + name + '@' + it.get('ModTime', ''))
         if fid in seen:
             continue
         if fid in known:  # 줍기 예약이 이미 옮긴 문서 — 장부만 맞추고 전달됨으로
             seen[fid] = 'known'
-            moved.append(name)
+            moved.append((fid, name))
             continue
         r = rclone(['cat', REMOTE + INBOX + '/' + name], timeout=120)
         if r.returncode != 0:
@@ -291,7 +328,7 @@ def run(a):
                       'todo': field(txt, '할 일')[:300], 'id': fid}
         new.append(rel)
         seen[fid] = rel
-        moved.append(name)
+        moved.append((fid, name))
     # ② 회신 → 드라이브 회신함
     sent = []
     for fp in outbox_files(ledger):
@@ -316,9 +353,22 @@ def run(a):
         push(ledger, ['dispatch'], msg + ' ' + now().strftime('%Y-%m-%d %H:%M') + '(서버)')
         print('올림:', msg)
     # 올린 뒤에만 드라이브 원본을 전달됨으로(옮기기에 실패해도 ID 장부가 다시 옮기지 않게 막음)
-    for name in moved:
-        r = rclone(['moveto', REMOTE + INBOX + '/' + name, REMOTE + DONE + '/' + name], timeout=120)
-        print('전달됨으로' if r.returncode == 0 else '전달됨 옮기기 실패(ID 장부로 다시 안 옮김)', '·', name[:60])
+    errs = []
+    for fid, name in moved:
+        ok, err = move_one(name)
+        if ok:
+            unmoved.pop(fid, None)
+            print('전달됨으로 ·', name[:60])
+            continue
+        u = unmoved.setdefault(fid, {'name': name, 'tries': 0})
+        u['tries'] += 1
+        u['err'] = err
+        print(f'전달됨 옮기기 실패 {u["tries"]}/{MAX_MOVE_TRY}(ID 장부로 다시 받지는 않음) ·', name[:60], '·', err[:200])
+        errs.append({'at': now().strftime('%Y-%m-%d %H:%M'), 'what': 'move', 'id': fid, 'try': u['tries'], 'err': err})
+    if errs:  # 오류는 비공개 장부에만(이름이 들 수 있어서) — 실행기가 cmd 뒤에 커밋한다
+        with open(os.path.join(ledger, 'dispatch', '서버기록.jsonl'), 'a', encoding='utf-8') as f:
+            for e in errs:
+                f.write(json.dumps(e, ensure_ascii=False) + '\n')
     for rel in list(metas):  # 장부가 커지지 않게 — 부르기가 끝난 지시서의 요약은 지움
         if rel not in new and rel not in st.get('pending', []):
             metas.pop(rel, None)
