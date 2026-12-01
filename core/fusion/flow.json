@@ -1,0 +1,25 @@
+{
+ "about": "석스 흐름표(AI용). FLOW.md와 같은 내용. 모든 프로젝트·AI는 일을 시작할 때 이 순서를 따른다. 원본 core/fusion/README.md",
+ "version": "2026-12-01",
+ "steps": [
+  {"id": "in", "do": "입력 받기 — 선생님 말·예약·편지"},
+  {"id": "route", "do": "한 과목 일이면 그 과목 지침, 여러 과목이면 전략실이 core/fusion/subjects/의 관련 과목 지도를 읽고 섞는다", "next": ["confidence"]},
+  {"id": "confidence", "do": "확신(1~100) 매기기", "if": {">=80": "act", "<80": "ask"}},
+  {"id": "ask", "do": "전략실 대화에 '확신 N — 이유, 제가 고르면 A' → 5분 무응답이면 텔레그램. 그 일만 멈추고 나머지 계속", "next": ["act"]},
+  {"id": "act", "do": "실행. 판단 기준(가중치·채점·판정)을 바꾸는 일이면 그 과목에 먼저 묻고 그 과목이 결정(core/decisions/APP_DECIDE.md). 스킬·방법·로직은 목표에 맞게 바꿔도 됨", "next": ["predict", "log"]},
+  {"id": "predict", "do": "예측 한 줄 기록 — 투자 core/calls/, 그 밖 core/fusion/outcomes.jsonl: {at, subject, claim, check:{what,when,success}, confidence}"},
+  {"id": "log", "do": "조각 남기기 — 드라이브 AI/성장 일지 일지·지식 노트, core/fusion/subjects/<과목>.md 최근 발견 한 줄, 다른 과목에 쓸 만하면 core/fusion/links.jsonl 한 줄"},
+  {"id": "outcome", "do": "결과가 나오면 채점(1/0.5/0, 이유)"},
+  {"id": "trust", "do": "core/fusion/trust.json 과목×분야 신뢰도 다시 매김(0.5~1.5, 표본 적으면 1.0 근처). 종합 판단은 이 배수로 섞음. 바꾼 것도 decisions 줄로 기록·30일 뒤 채점"},
+  {"id": "weekly", "do": "일요일 16:31 성장 정리·융합 → 17:00 텔레그램 브리핑(세상 변화→의미, 번호 아이디어, 이미 한 것, 부딪친 것·신뢰도, 판단 필요)"},
+  {"id": "archive", "do": "모든 장부는 추가만. 주 1회 드라이브 AI/원장 보관/fusion/<날짜>/ 사본"}
+ ],
+ "rules": {
+  "confidence_threshold": 80,
+  "judgment_owner": "각 과목(선생님과 세운 기준 존중)",
+  "method_owner": "전략실(목표가 분명할 때)",
+  "truth": "실제 결과",
+  "sensitive": "법률·건강 내용은 요지만 섞고 공개 저장소에 쓰지 않음",
+  "never_delete": true
+ }
+}

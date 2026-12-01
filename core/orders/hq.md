@@ -1,5 +1,16 @@
 # 지휘 본부 주문서
 
+## O-hq-융합 융합 운영 — 결과 채점·과목 신뢰도·앱마다 예측 기록·과목 지도 갱신·주간 드라이브 사본 (12/1 11:08 선생님 "그래 진행해")  [상태: 새로]
+- 원본(지휘 본부가 씀): `core/fusion/README.md`·`FLOW.md`·`flow.json`·`subjects/*`·`links.jsonl`·`outcomes.jsonl`·`trust.json`.
+- 할 일:
+  1. 채점 코드 `core/tools/fusion_score.py`: `core/calls`·`core/scores`(투자)와 `core/fusion/outcomes.jsonl`(투자 밖, check.when 지난 것)을 읽어 숫자로 가릴 수 있는 것은 채점, 말로 된 것은 '판정 대기' 목록으로. 과목×분야 최근 90일 적중률 → 베이즈 줄임(사전 1.0, 표본 20 미만이면 1.0 쪽으로) → 0.5~1.5 배수로 `trust.json`. 바뀐 배수는 `core/decisions/` 줄(type: trust). 서버 작업 `fusion-score`(작은 자리, 토큰 0, 매일 23:40).
+  2. Bridge 종합(core/bridge)이 과목 의견을 섞을 때 `trust.json` 배수를 읽게 한 줄(RUN.md) — 판단 근거에 배수를 밝힘. 아침 정시 창에는 쓰지 않음.
+  3. 앱 지침에 `core/fusion/README.md` 한 단락씩(news-data CLAUDE.md, seoks CLAUDE.md, 허브 chart/·stock/·core/bridge, top100-work, guru13f): ① 일 끝날 때 `core/fusion/subjects/<과목>.md` 최근 발견 한 줄 ② 판단은 예측 한 줄로(투자 calls, 그 밖 outcomes) ③ 확신 80 규칙 ④ 다른 과목에 쓸 만한 것은 links.jsonl 한 줄.
+  4. 서버 작업 `fusion-archive`(일요일 15:50): `core/fusion/`·`core/calls`·`core/scores`·`core/decisions` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에(서버 backup-drive와 같은 방법).
+  5. 실행기에 안 붙은 과목(nova·계정 B 게임·lawyer)은 편지로 같은 내용(lawyer는 비공개 우편함, 요지만).
+  6. 회신 한 장 + 각 앱 신호함 공지.
+- 실행: A 실행기
+
 ## O-hq-외부AI GPT·제미나이 CLI에 공통 지침·전략실 연락 길 (12/1 10:46 선생님 "gpt나 제미나이한테도 … 석스 위키는 채울 수 있으니 … 연락도 컨트롤 … 너는 웹상의 내 대리인")  [상태: 새로]
 - 지침 원본(지휘 본부가 씀): `core/agents/AGENTS.md`(코덱스)·`GEMINI.md`(제미나이)·`WEB.md`(웹, 선생님이 붙여 넣음). routes.json에 `gpt`·`gemini`(via: mailbox) 넣음.
 - 할 일:
