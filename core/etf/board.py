@@ -107,7 +107,15 @@ def main():
         names = {t: x[2] for t, x in h.items() if len(x) > 2}
         top = sorted(([t, names.get(t, t), round(float(x[1] or 0), 2)] for t, x in h.items()), key=lambda r: -r[2])
         chg = {'new': [], 'out': [], 'buy': [], 'sell': []}
-        p = prev_of(code, c.get('date') or '')
+        # 비교 기준(O-etf-3, 12/2): etf-us-changes가 state에 남긴 '바로 앞 거래일' 보유(prev, cmp=ok)가 먼저.
+        # 판 스냅숏(board_hist)은 파일 이름이 가장 늦은 보유일이라 같은 날짜끼리 겹쳐 비교가 0줄이 됐다(12/1 20:46·12/2 03:50).
+        pv = v.get('prev') or {}
+        if v.get('cmp') == 'ok' and pv.get('h') and pv.get('date') and pv['date'] < (c.get('date') or ''):
+            p = {'date': pv['date'], 'h': {t: list(x[:3]) for t, x in pv['h'].items()}}
+        elif v.get('cmp') == 'nocmp':
+            p = None   # 앞 거래일 보유가 빠짐 — 이틀치를 섞지 않는다
+        else:
+            p = prev_of(code, c.get('date') or '')
         if p:
             ph = p['h']
             for t, x in h.items():
@@ -123,6 +131,7 @@ def main():
                     chg['out'].append([t, x[2] if len(x) > 2 else t, round(float(x[1] or 0), 2)])
             chg['since'] = p['date']
         etfs.append({'code': code, 'name': c.get('name'), 'house': c.get('house'), 'asof': c.get('date'), 'src': c.get('src'),
+                     'cmp': v.get('cmp') or ('ok' if p else 'nocmp'),
                      'n': len(h), 'top': top, 'chg': chg})
 
     # 수익률
@@ -175,16 +184,26 @@ def main():
                     f['name'] = r[1]
     flow_rows = sorted(flow.values(), key=lambda f: -(f['new'] + f['buy'] + f['sell'] + f['out']))
     asofs = sorted({e['asof'] for e in etfs if e['asof']})
-    out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': asofs[-1] if asofs else None, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
+    top_d = asofs[-1] if asofs else None
+    n_same = sum(1 for e in etfs if e['asof'] == top_d)
+    n_late = sum(1 for e in etfs if e['asof'] and e['asof'] != top_d)
+    n_nocmp = sum(1 for e in etfs if e['cmp'] != 'ok')
+    head = f"{top_d[5:7].lstrip('0')}/{top_d[8:].lstrip('0')} 보유 {n_same}개 · 하루 늦음 {n_late}개" if top_d else ''
+    if head and n_nocmp:
+        head += f' · 비교 못 함 {n_nocmp}개'
+    for e in etfs:
+        e['late'] = bool(e['asof'] and top_d and e['asof'] != top_d)
+    out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': top_d, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
+           'n_same_day': n_same, 'n_late': n_late, 'n_nocmp': n_nocmp, 'asof_note': head,
            'n_etfs': N, 'n_houses': len({e.get('house') for e in etfs}), 'n_brands': len(houses),
            'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS),
            'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
-           'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유(TIME·ACE는 운용사 홈페이지 당일, 나머지는 WiseReport라 하루 늦음) · 샀다/팔았다는 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
+           'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유(운용사 홈페이지 그날 자료가 먼저, 홈페이지 원천이 없는 SOL·PLUS·HANARO·에셋플러스·마이티 등만 WiseReport라 하루 늦음) · 샀다/팔았다는 바로 앞 거래일 대비 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     day = out['asof'] or NOW.strftime('%Y-%m-%d')
     json.dump(snap, open(os.path.join(a.hist, f'{day}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     nchg = sum(len(e['chg'].get(k, [])) for e in etfs for k in ('new', 'out', 'buy', 'sell'))
-    print(f"ETF {N}개 · 하우스 {len(houses)} · 보유일 {out['asof_range']} · 변화 {nchg}건 · 공통 1위 {common[0][0] if common else '-'}"
+    print(f"{head} · ETF {N}개 · 하우스 {len(houses)} · 보유일 {out['asof_range']} · 변화 {nchg}건 · 공통 1위 {common[0][0] if common else '-'}"
           f" · 수익률 있는 ETF {sum(1 for e in etfs if e['ret'])}")
 
 

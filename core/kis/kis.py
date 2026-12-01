@@ -28,6 +28,7 @@ TR = {
     'FHKST649100C0': '/uapi/domestic-stock/v1/quotations/mktfunds',       # 국내 증시자금 종합(고객예탁금·신용융자 등)
     'HHMCM000100C0': '/uapi/domestic-stock/v1/ranking/hts-top-view',      # 국내 HTS 조회 상위 20
     'FHKST01011800': '/uapi/domestic-stock/v1/quotations/news-title',     # 국내 종합 시황·공시(제목)
+    'FHKST121600C0': '/uapi/etfetn/v1/quotations/inquire-component-stock-price',  # 국내 ETF 구성종목시세(O-etf-3 시험, 12/2)
 }
 DENY = ('/trading/', 'inquire-balance', 'order', 'psbl')
 

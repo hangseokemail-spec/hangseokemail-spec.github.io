@@ -17,6 +17,8 @@ pandas
 numpy
 # 풍향계(seoks)
 scipy
+# ETF(etf-us-changes) — 삼성 KODEX·KoAct 보유 엑셀(.xls)
+xlrd==2.0.1
 # TOP100
 yfinance>=0.2.50
 # Street MP·많이 본 리포트(core/mp·core/reports) — 크롬은 bootstrap이 깖

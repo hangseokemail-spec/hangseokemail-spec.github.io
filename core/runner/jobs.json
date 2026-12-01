@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 04:50 KST — O-hq-목표루프(bridge-target 06:20·06:36 Bridge 목표 규칙판)",
+ "updated": "2026-12-02 07:18 KST — O-etf-3(etf-us-changes 모든 집 그날 보유·21:40 예비, 한 번 작업 etf-us-changes-redo-1202·kis-etf-probe-1202, xlrd) · 2026-12-02 04:50 KST — O-hq-목표루프(bridge-target 06:20·06:36 Bridge 목표 규칙판)",
  "lanes": [
   "codex",
   "live-chart",
@@ -1931,12 +1931,13 @@
    ],
    "cron": [
     "10 20 * * 1-5",
+    "40 21 * * 1-5",
     "30 3 * * 2-6"
    ],
    "cmd": [
-    "case \"$RUNNER_SLOT\" in 03:*) M=--if-missing ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . $M"
+    "case \"$RUNNER_SLOT\" in 03:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
    ],
-   "timeout_min": 25,
+   "timeout_min": 40,
    "nice": 10,
    "commit": {
     "paths": [
@@ -1947,11 +1948,44 @@
    },
    "need_1201": "꼭(12/1 일간지 총평 재료 — 11/30 20:10 판이 12/1 파일, 없으면 일간지는 건너뜀)",
    "where": "server",
-   "where_why": "네이버·WiseReport·운용사 홈페이지(TIME·ACE·KODEX)·한투 공개 종목 마스터만 — 비밀값 없음",
+   "where_why": "서버(서울)라 모든 운용사 홈페이지(TIME·ACE·KODEX·KoAct·TIGER·RISE·KIWOOM)에 닿음 · 네이버·WiseReport·한투 공개 종목 마스터 — 비밀값 없음",
    "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
-   "note": "O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존)",
+   "note": "O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험"
+  },
+  {
+   "name": "etf-us-changes-redo-1202",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "etf-tracker",
+     "branch": "main",
+     "link": "et"
+    }
+   ],
+   "cmd": [
+    "python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" --date 2026-12-01 --edition 2026-12-02"
+   ],
+   "timeout_min": 40,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "snap/etf/us_changes",
+     "snap/etf/us_hold"
+    ],
+    "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
+   },
+   "need_1201": "아니오",
+   "where": "server",
+   "where_why": "서버(서울)라 모든 운용사 홈페이지(TIME·ACE·KODEX·KoAct·TIGER·RISE·KIWOOM)에 닿음 · 네이버·WiseReport·한투 공개 종목 마스터 — 비밀값 없음",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
+   "note": "O-etf-3 한 번: 고친 수집(모든 집 그날 PDF)으로 12/1 보유를 다시 받아 state의 하루 늦은 38개를 12/1로 올림 → 오늘 20:10 판이 12/2↔12/1로 비교. 12/2 파일(이미 발행 끝)도 새 규칙으로 다시 씀",
+   "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
+   "once": "2026-12-02T07:25",
+   "once_until": "2026-12-02T12:00"
   },
   {
    "name": "etf-us-changes-seed",
@@ -2880,6 +2914,33 @@
    },
    "note": "O-hq-한투: 국내 HTS 조회 상위 20·국내 시황 제목 → kr_view",
    "need_1201": "있으면 좋음"
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 5,
+   "name": "kis-etf-probe-1202",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/probe_etf.py\" --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/etf/kis_component_probe.json"
+    ],
+    "message": "한투 ETF 구성종목 시험 {kst_date} {kst_hm} KST — O-etf-3"
+   },
+   "note": "O-etf-3 한 번: 한투 FHKST121600C0(ETF 구성종목시세)가 SOL·PLUS·에셋플러스·마이티·HANARO의 미국 종목을 주는지(홈페이지 원천 없는 집) — 결과는 비공개 원장",
+   "need_1201": "아니오",
+   "once": "2026-12-02T07:24",
+   "once_until": "2026-12-02T12:00"
   },
   {
    "name": "mp-probe",
