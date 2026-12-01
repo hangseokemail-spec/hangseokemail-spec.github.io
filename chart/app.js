@@ -34,7 +34,7 @@
     return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m <= 980; };
   async function loadQuotes() {
     if (location.origin !== 'https://seoks.app' || !usOpen() || document.hidden) return false;
-    let t10 = []; try { t10 = T10 && T10.pool ? T10.pool.slice(0, 40).map((z) => z.t) : []; } catch (e) { /* 아직 TOP10 전 */ }
+    let t10 = []; try { t10 = T10 && T10.pool ? T10.pool.slice(0, 19).map((z) => z.t) : []; } catch (e) { /* 아직 TOP10 전 */ }
     const want = cur && !$('#tk-tabs').hidden ? [cur.ticker, 'SPY'] : [...new Set(['SPY', ...t10, ...(IX ? IX.list.filter((x) => x.top).map((x) => x.t) : [])])];
     try {
       const r = await fetch(`${QSRV}/quote?t=${encodeURIComponent(want.slice(0, 120).join(','))}`, { cache: 'no-store' });
@@ -1107,9 +1107,11 @@
     const mk = IX.market || {};
     await loadIntra();
     const IM = intraOk() ? Object.fromEntries(INTRA.list.map((x) => [x.t, x])) : null;
-    const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk)
-      .map((x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, cf: i.cf, av: i.av, intra: true } : x; });
-    const cnt = (f) => top.filter(f).length;
+    /* 12/02 선생님: S&P 500 전체(약 524)를 판정하고, 탭마다 100개까지 — 시총 상위 100 종목을 위에(시총 순), 그다음 나머지(모델 점수 순) */
+    const ov = (x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, cf: i.cf, av: i.av, intra: true } : x; };
+    const every = IX.list.map(ov).sort((p, q) => ((q.top ? 1 : 0) - (p.top ? 1 : 0)) || (p.top ? (p.rk || 999) - (q.rk || 999) : (q.pct ?? 0) - (p.pct ?? 0)));
+    const top = every.filter((x) => x.top);
+    const cnt = (f) => every.filter(f).length;
     /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
     const T = mk.turn || {};
     const expo = T.exposure_range ? ` · 주식 비중 제안 ${num(T.exposure_range[0], 0)}~${num(T.exposure_range[1], 0)}%` : '';
@@ -1127,12 +1129,13 @@
     $('#b-asof').innerHTML = spyL ? `<i class="ldot"></i>지금 가격 ${esc(kstTime(spyL.ts))} 기준(${fast ? '1분마다 갱신' : '15~30분 지연'}) · ${jud} · SPY ${sgn(spyL.chg, 2)}` : `${esc(IX.asof)} 종가 · 판정은 매일 아침 갱신`;
     $('#b-sum').innerHTML = [['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#868e96'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => {
       const n = cnt((x) => x.v === v); return `<span class="bs" style="--c:${col}"><b>${n}</b>${v}</span>`; }).join('')
-      + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, top.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`;
-    $('#b-tabs').innerHTML = BTABS.map(([k, lab, f]) => `<button data-bt="${k}" class="${k === BT ? 'on' : ''}">${lab} <em>${cnt(f)}</em></button>`).join('');
+      + `<div class="vbar">${[['매수', '#c92a2a'], ['분할매수', '#e8590c'], ['관망', '#ced4da'], ['분할매도', '#1c7ed6'], ['매도', '#1864ab']].map(([v, col]) => `<i style="width:${(cnt((x) => x.v === v) / Math.max(1, every.length) * 100).toFixed(2)}%;background:${col}"></i>`).join('')}</div>`
+      + `<span class="hint bs-scope">S&amp;P 500 등 ${every.length}종목 판정</span>`;
+    $('#b-tabs').innerHTML = BTABS.map(([k, lab, f]) => `<button data-bt="${k}" class="${k === BT ? 'on' : ''}">${k === 'all' ? '시총 TOP100' : lab} <em>${k === 'all' ? top.length : cnt(f)}</em></button>`).join('');
     const f = BTABS.find((x) => x[0] === BT)[2];
-    const list = top.filter(f);
+    const hit = every.filter(f), list = BT === 'all' ? top : hit.slice(0, 100);
     const tile = (x) => `<div class="tile ${VC(x.v)}" title="${esc(x.n)}">
-        <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
+        <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.top ? x.rk + '위' : 'S&amp;P'}</span></div>
         <div class="tn">${esc(x.n)}</div>
         ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
         <div class="tv">${esc(x.v)}${x.cf ? `<span class="intra-tag" title="${x.cf === 'down' ? `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 관망으로 낮춤` : `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 모델 판정을 보여 줌`}">${x.cf === 'down' ? '엇갈림 · 낮춤' : '엇갈림 · 모델 판정'}</span>` : ''}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
@@ -1140,12 +1143,12 @@
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}
         ${kisOf(x.t) ? `<div class="tkis">${kisChips(x.t)}</div>` : ''}
-        <div class="tfoot">${coBtn(x.t, 'sm')}</div>
+        <div class="tfoot">${x.top ? coBtn(x.t, 'sm') : ''}</div>
       </div>`;
     /* 11/29 선생님 요청: 한눈에는 15개 정도만, 나머지는 접어 두고 궁금하면 펴 보기 */
     const gw = ($('#b-grid') && $('#b-grid').clientWidth) || 900, tw = matchMedia('(max-width: 760px)').matches ? 130 : 150;
     const cols = Math.max(1, Math.floor((gw + 8) / (tw + 8)));
-    const SHOW = cols * Math.max(1, Math.round(15 / cols));   // 15개 안팎에서 줄을 꽉 채움(6칸이면 18, 5칸 15, 4칸 16)
+    const SHOW = cols * 2;   // 12/02 선생님: 탭마다 두 줄만 보이고 나머지는 접기
     const more = (n, inner) => `<details class="b-more" id="b-more"${OPEN.tiles ? ' open' : ''}><summary>나머지 ${n}개 펴 보기</summary>${inner}</details>`;
     let html = '';
     if (BG === 'sector') {
@@ -1157,7 +1160,8 @@
       });
       html = head.join('') + (tail.length ? more(nTail, tail.join('')) : '');
     } else html = `<div class="tiles">${list.slice(0, SHOW).map(tile).join('')}</div>` + (list.length > SHOW ? more(list.length - SHOW, `<div class="tiles">${list.slice(SHOW).map(tile).join('')}</div>`) : '');
-    $('#b-grid').innerHTML = list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>';
+    $('#b-grid').innerHTML = (list.length ? html : '<p class="hint">해당하는 종목이 없습니다.</p>')
+      + (BT !== 'all' && hit.length > 100 ? `<p class="hint">해당 종목 ${hit.length}개 중 100개만 보여요(시총 상위 100 먼저, 그다음 모델 점수 순).</p>` : '');
     $('#b-note').textContent = '칸 색 = 판단(빨강 매수 쪽, 파랑 매도 쪽) · SEPA = 미너비니 결론(빨강 매수 후보 · 주황 관심 목록 · 회색 탈락) · 아래 막대 = 모델 점수 백분위 · AI = 판정자 검토 종목'
       + (KW ? ` · 신고가·거래량 급증·매수세·신저가 = 한국투자증권 ${KW.date || ''} 순위(거래소당 100개까지) 중 이 종목, 관찰 표시만(판정에 쓰지 않음)` : '');
     renderPerf();
