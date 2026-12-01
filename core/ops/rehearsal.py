@@ -184,6 +184,17 @@ def part_gemini():
             add('Gemini', f'{n} 짧은 답({fl[0]})', c2 == 200, f'응답 {c2}', '한도면 다른 키·다음 모델')
 
 
+# ───── ⑤-2 텔레그램 중계 ─────
+def part_notify():
+    import shutil
+    exe = shutil.which('seoks-notify') or ('/usr/local/bin/seoks-notify' if os.path.exists('/usr/local/bin/seoks-notify') else None)
+    add('텔레그램', 'seoks-notify', bool(exe and os.access(exe, os.X_OK)), exe or '없음', '07:20 아침 요약은 hq 즉시 편지 예비 길(앱 알림, 08:45 뒤)')
+    env = '/home/seoks-agent/.claude/channels/telegram/.env'
+    ok = os.access(env, os.R_OK)
+    add('텔레그램', '봇 토큰 파일 읽기(실행기 사용자)', ok, '읽힘' if ok else '못 읽음(12/1 17:20 PermissionError와 같음)',
+        '서버 한 번: setfacl -m u:seoks:x(폴더 넷)·u:seoks:r(.env) — core/notify/README.md. 그 전엔 hq 즉시 편지 예비 길')
+
+
 # ───── ⑥ 수집 원천 ─────
 def last_kr_day(d):
     x = d - dt.timedelta(days=1)
@@ -278,7 +289,7 @@ def part_ready():
 
 def main():
     ready_out = ''
-    for f in (part_jobs, part_keys, part_github, part_codex, part_gemini, part_sources):
+    for f in (part_jobs, part_keys, part_github, part_codex, part_gemini, part_notify, part_sources):
         try:
             f()
         except Exception as e:
