@@ -23,15 +23,15 @@
   "done_hash": "d074c6ea9976"
  },
  "hq": {
-  "hash": "42591a5d65a9",
-  "updated": "2026-12-01 17:02 KST",
+  "hash": "994dbbc98a2c",
+  "updated": "2026-12-01 17:28 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2"
   ],
-  "pending": true,
-  "done_hash": "d6652b80281d"
+  "pending": false,
+  "done_hash": "994dbbc98a2c"
  },
  "paper": {
   "hash": "5affe469aaa8",
@@ -58,8 +58,8 @@
   "open": [
    "O-seoks-리포트함"
   ],
-  "pending": true,
-  "done_hash": "3f13fbacc38c"
+  "pending": false,
+  "done_hash": "d9b8e50d8241"
  },
  "stock": {
   "hash": "dfd6e942e290",
