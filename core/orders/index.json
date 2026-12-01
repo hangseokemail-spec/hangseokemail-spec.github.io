@@ -7,10 +7,12 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "8174817aeb9e",
-  "updated": "2026-12-02 07:43 KST",
-  "open": [],
-  "pending": false,
+  "hash": "a79324fd5006",
+  "updated": "2026-12-02 08:49 KST",
+  "open": [
+   "O-etf-3"
+  ],
+  "pending": true,
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
@@ -19,8 +21,8 @@
   "open": [
    "O-guru13f-1"
   ],
-  "pending": true,
-  "done_hash": "d074c6ea9976"
+  "pending": false,
+  "done_hash": "01f9527de601"
  },
  "hq": {
   "hash": "e57dc92f1efb",
@@ -35,18 +37,17 @@
   "done_hash": "994dbbc98a2c"
  },
  "paper": {
-  "hash": "dfb17f343cd3",
-  "updated": "2026-12-02 06:48 KST",
+  "hash": "be2a48063060",
+  "updated": "2026-12-02 08:49 KST",
   "open": [
-   "O-paper-7",
-   "O-paper-카드요약"
+   "O-paper-7"
   ],
-  "pending": true,
-  "done_hash": "5affe469aaa8"
+  "pending": false,
+  "done_hash": "be2a48063060"
  },
  "picker": {
-  "hash": "7d210017620d",
-  "updated": "2026-12-02 03:46 KST",
+  "hash": "baaa7b725c87",
+  "updated": "2026-12-02 08:49 KST",
   "open": [
    "O-picker-리포트함"
   ],
@@ -54,15 +55,14 @@
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "9a909f63953c",
-  "updated": "2026-12-02 06:48 KST",
+  "hash": "5bfbe584c27b",
+  "updated": "2026-12-02 08:49 KST",
   "open": [
    "O-seoks-리포트함",
-   "O-seoks-신저가목록",
-   "O-seoks-카드요약"
+   "O-seoks-신저가목록"
   ],
-  "pending": true,
-  "done_hash": "d9b8e50d8241"
+  "pending": false,
+  "done_hash": "5bfbe584c27b"
  },
  "stock": {
   "hash": "dfd6e942e290",
