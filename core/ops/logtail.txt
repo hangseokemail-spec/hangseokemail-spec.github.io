@@ -1,0 +1,95 @@
+# 서버 작업 로그 끝 — 2026-12-01T09:56:29+09:00
+
+## deploy-site.log (끝 80줄)
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 227, 'cg_mb': 576}
+
+===== 2026-12-01 07:03:00 KST deploy-site (watch) =====
+모음: /tmp/seoks-site-38qxu2qa · 파일 4541개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 2 files (4537 already uploaded) (1.16 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://ade0b759.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 239, 'cg_mb': 516}
+
+===== 2026-12-01 07:03:58 KST deploy-site (watch) =====
+모음: /tmp/seoks-site-4cpr6ikp · 파일 4541개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 2 files (4537 already uploaded) (1.34 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://f9d442e8.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 221, 'cg_mb': 498}
+
+===== 2026-12-01 07:04:57 KST deploy-site (cron 07:02) =====
+모음: /tmp/seoks-site-cz69b1h9 · 파일 4541개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 0 files (4539 already uploaded) (0.34 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://739a061d.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 228, 'cg_mb': 522}
+
+===== 2026-12-01 08:25:14 KST deploy-site (watch) =====
+모음: /tmp/seoks-site-p_pihd_w · 파일 4563개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mDeployment failed![0m
+
+  	Failed to publish your Function. Got error: Unknown internal error occurred.
+
+
+🪵  Logs were written to "/srv/seoks/home/.config/.‹가림›.log"
+----- 끝: 실패 rc=1  메모리 {'rss_mb': 276, 'cg_mb': 600}
+
+===== 2026-12-01 08:32:43 KST deploy-site (cron 08:32) =====
+모음: /tmp/seoks-site-ykl13hvg · 파일 4564개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 1 files (4561 already uploaded) (1.00 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://172022e6.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 234, 'cg_mb': 564}
+
+===== 2026-12-01 08:59:14 KST deploy-site (queue) =====
+다른 갈래 사본: top100-data → top100/gh-data
+모음: /tmp/seoks-site-ahfwm92l · 파일 4701개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 276 files (4423 already uploaded) (2.06 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://d7033ebe.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 251, 'cg_mb': 604}
+
+===== 2026-12-01 09:54:30 KST deploy-site (watch) =====
+다른 갈래 사본: top100-data → top100/gh-data
+모음: /tmp/seoks-site-4yvljfb4 · 파일 4737개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 115 files (4620 already uploaded) (2.07 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://9edbdcbc.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 262, 'cg_mb': 793}
+
+## wrangler wrangler-2026-11-30_23-32-58_784.log (오류 둘레 5줄)
+
+--- 2026-11-30T23:32:59.628Z debug
+pages deploy: Not a git repository or git not available: Command failed: git rev-parse --is-inside-work-tree
+---
+
+
+## wrangler wrangler-2026-11-30_23-59-31_398.log (오류 둘레 0줄)
+
+## wrangler wrangler-2026-12-01_00-54-45_771.log (오류 둘레 0줄)
+
