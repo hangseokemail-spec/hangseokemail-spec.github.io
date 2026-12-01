@@ -23,7 +23,7 @@
   ④ desk 'Active ETF' 판 12/1 20:46 회차는 `flow`(오늘 산 것·판 것)가 **0줄**(03:50 회차는 40줄).
   ⑤ (고침 끝) 12/1 Paper는 us_changes/2026-12-01.json이 있었는데도 '원장 파일 미생성'으로 건너뜀 — Paper 예약에 seoks-ledger가 안 붙어 있었음. news-data EDITOR.md 11행에 붙여 읽는 법을 넣음(75a1707).
 - 할 일:
-  1. 같은 날 보유를 모든 ETF에서: 한투 Open API(서버 KIS_APP_KEY·SECRET — core/kis/README.md, 있으면) ETF 구성종목 조회로 54개 전부 그날 보유를 받거나, 안 되면 `SITE_HOUSES`를 넓혀 운용사 홈페이지(미래에셋 TIGER·삼성 KODEX·한투 ACE·KB RISE·키움 KIWOOM·DB 마이티·삼성액티브 KoAct 등)에서 그날 보유를 받음. 둘 다 안 되는 ETF만 WiseReport(하루 늦음)로 남기고 파일·판에 그 ETF를 '하루 늦음'으로 표시.
+  1. 같은 날 보유를 모든 ETF에서: 한투 Open API(서버 KIS_APP_KEY·SECRET은 11/29부터 들어 있음 — core/kis/README.md, 수집기 core/kis/kis.py에 'ETF 구성종목시세'(국내주식 ETF/ETN, tr FHKST121600C0 계열) 조회를 더해 — 해외 주식 구성까지 오는지 먼저 한 ETF로 확인. 토스 API는 국내 ETF 보유를 주지 않으니 수익률(일봉)에만 그대로) ETF 구성종목 조회로 54개 전부 그날 보유를 받거나, 안 되면 `SITE_HOUSES`를 넓혀 운용사 홈페이지(미래에셋 TIGER·삼성 KODEX·한투 ACE·KB RISE·키움 KIWOOM·DB 마이티·삼성액티브 KoAct 등)에서 그날 보유를 받음. 둘 다 안 되는 ETF만 WiseReport(하루 늦음)로 남기고 파일·판에 그 ETF를 '하루 늦음'으로 표시.
   2. 수집 시각: 국내 ETF 보유(PDF)가 실제로 올라오는 시각을 확인해(운용사마다) 20:10이 이르면 그 뒤로 옮기고, 03:30 예비 회차는 '그날 보유가 아직 없을 때만'.
   3. 비교 기준: ETF마다 '바로 앞 거래일' 보유와 비교. 앞 거래일 보유가 없으면(11/28처럼 빠짐) 합치지 말고 그 ETF를 '비교 불가(기준일 없음)'로 빼고, 파일 머리 `prev_asof`는 최솟값 대신 ETF별 표시로. 11/28 보유를 지금이라도 받을 수 있는 원천이 있으면 채움.
   4. 11/27에서 멈춘 1개: 원인(코드 바뀜·상장폐지·원천 주소) 찾아 고치거나 목록에서 뺌.
