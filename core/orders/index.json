@@ -23,8 +23,8 @@
   "pending": true
  },
  "hq": {
-  "hash": "42ca102de4ba",
-  "updated": "2026-12-01 10:04 KST",
+  "hash": "fd0a3f054e7e",
+  "updated": "2026-12-01 10:09 KST",
   "open": [
    "O-hq-질문사용량",
    "O-hq-리허설1",
@@ -41,8 +41,8 @@
    "O-paper-7",
    "O-paper-리포트함"
   ],
-  "pending": true,
-  "done_hash": "d2fd88b06c5e"
+  "pending": false,
+  "done_hash": "5affe469aaa8"
  },
  "picker": {
   "hash": "65eee62f8f82",
