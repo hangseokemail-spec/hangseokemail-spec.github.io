@@ -3,7 +3,7 @@
  "us_date": "2026-12-01",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-02 07:06 KST",
+ "made": "2026-12-02 07:15 KST",
  "items": [
   {
    "id": "tg",
@@ -262,6 +262,17 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "paper_pub",
+   "app": "Seok's Paper 발행",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "굳힘  · 발행  · 수정판 07:02 — 카드 숫자 칸(엔비디아·앤트로픽·마이크론·테슬라·아마존·알파벳·보안주·유가·환율·비트코인)을 12/1 마감 값으로 맞춤",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -284,10 +295,16 @@
    "at": "07:06",
    "mode": "retry",
    "summary": "bad 4 · late 1 · ok 17 · wait 1"
+  },
+  {
+   "at": "07:15",
+   "mode": "audit",
+   "summary": "bad 4 · late 1 · ok 18 · wait 1"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "bad 4 · late 1 · ok 17 · wait 1"
+ "summary": "bad 4 · late 1 · ok 18 · wait 1",
+ "letter": "core/signal/hq/inbox/20261202-0715-아침점검.md"
 }
