@@ -17,7 +17,9 @@ PROJECT = 'seoks'
 SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok']
 # 다른 갈래 사본: --src 아래 폴더 → 묶음 안 경로(2026-12-01 O-top100-묵음 — TOP100 일봉·시세는 top100 data 갈래에만 있고
 # raw.githubusercontent가 404라, 배포 때 /top100/gh-data/로 복사해 화면·감시가 seoks.app에서 읽는다). 없으면 알림만.
-EXTRA = {'top100-data': ('top100/gh-data', {'README.md'})}
+# 12/1 오후: 서버 deploy-site는 실었지만 Claude 배포 예약(클라우드)이 --src에 이 갈래 없이 올려 운영판에서 /top100/gh-data/가 사라졌다
+# → --src에 없으면 공개 저장소 그 갈래를 얕게 받아 싣는다(O-hq-12월2일준비 ⑦). 받기도 실패하면 알림만.
+EXTRA = {'top100-data': ('top100/gh-data', {'README.md'}, ('top100', 'data'))}
 SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
@@ -108,11 +110,16 @@ def main():
             shutil.rmtree(dst)
         copy_tree(src, dst)
     extra_note = []
-    for name, (dst_rel, skip) in EXTRA.items():
+    for name, (dst_rel, skip, (repo, branch)) in EXTRA.items():
         src = os.path.join(a.src, name)
         if not os.path.isdir(src):
-            extra_note.append(f'{name} 없음')
-            continue
+            src = os.path.join(tempfile.mkdtemp(prefix='seoks-extra-'), name)
+            r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', branch, f'https://github.com/hangseokemail-spec/{repo}.git', src],
+                               capture_output=True, text=True, timeout=300)
+            if r.returncode != 0 or not os.path.isdir(src):
+                extra_note.append(f'{name} 없음(받기 실패)')
+                continue
+            extra_note.append(f'{name} 직접 받음')
         dst = os.path.join(site, dst_rel)
         shutil.rmtree(dst, ignore_errors=True)
         copy_tree(src, dst)

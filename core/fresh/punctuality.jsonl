@@ -12,6 +12,6 @@
 {"app": "wind", "date": "2026-11-26", "due": "06:20", "pushed_at": "07:04:50", "live_est": "07:05:20", "late_min": 45.3, "on_time": false}
 {"app": "wind", "date": "2026-11-28", "due": "06:20", "pushed_at": "06:31:42", "live_est": "06:32:12", "late_min": 12.2, "on_time": false}
 {"app": "seokonomy", "date": "2026-11-28", "due": "07:30", "pushed_at": "07:28:00", "live_est": "07:28:30", "late_min": -1.5, "on_time": true}
-{"app": "paper", "date": "2026-12-01", "due": "07:00", "pushed_at": "06:52:13", "live_est": "06:52:43", "late_min": -7.3, "on_time": true}
-{"app": "wind", "date": "2026-12-01", "due": "06:30", "pushed_at": "06:05:54", "live_est": "06:06:24", "late_min": -23.6, "on_time": true}
-{"app": "bridge", "date": "2026-12-01", "due": "08:30", "pushed_at": "07:22:42", "live_est": "07:23:12", "late_min": -66.8, "on_time": true}
+{"app": "paper", "date": "2026-12-01", "due": "07:00", "pushed_at": "06:52:13", "late_min": -3.5, "on_time": true, "live_at": "06:56:27", "live_src": "deploy-site"}
+{"app": "wind", "date": "2026-12-01", "due": "06:30", "pushed_at": "06:05:54", "late_min": -20.9, "on_time": true, "live_at": "06:09:05", "live_src": "deploy-site"}
+{"app": "bridge", "date": "2026-12-01", "due": "08:30", "pushed_at": "07:22:42", "late_min": 3.5, "on_time": false, "live_at": "08:33:31", "live_src": "deploy-site"}

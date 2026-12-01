@@ -152,7 +152,9 @@ def fresh_changed():
         p_before = int(open(os.path.join(tmp, 'p_before')).read().strip() or 0)
     except (OSError, ValueError):
         p_before = p_now
-    if sig(os.path.join(tmp, 'old.json')) == sig('core/fresh/status.json') and p_now == p_before:
+    # 정시 기록은 줄 수뿐 아니라 고친 줄(어림 → 실제 배포 시각, O-hq-12월2일준비 ⑧)도 바뀜으로 본다
+    p_same = p_now == p_before and subprocess.run(['git', 'diff', '--quiet', '--', p], capture_output=True).returncode == 0
+    if sig(os.path.join(tmp, 'old.json')) == sig('core/fresh/status.json') and p_same:
         subprocess.run(['git', 'checkout', '--', 'core/fresh/status.json', p], capture_output=True)
         print('신선도 그대로 — 커밋 안 함')
     return 0

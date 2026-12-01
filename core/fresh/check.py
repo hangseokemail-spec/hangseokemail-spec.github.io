@@ -156,7 +156,10 @@ def check(f):
         bad = []
         for key, lag in f['max_lag_days'].items():
             if key in got:
-                gap = (NOW.date() - pdate(got[key])).days
+                a = pdate(got[key])
+                gap = (NOW.date() - a).days
+                # 평일 미국 휴장일(월요일 휴일 뒤 수요일 등)만큼은 늦어도 묵음이 아님 — 일간 지표 오경보 막기(12/1 ⑨)
+                gap -= sum(1 for i in range(1, gap + 1) if (a + dt.timedelta(days=i)).weekday() < 5 and (a + dt.timedelta(days=i)).isoformat() in US_CLOSED)
                 if gap > lag:
                     bad.append(f'{key} {got[key]}({gap}일)')
         row.update(expected='지표별 허용 지연 안', actual=f'{len(got)}개 지표', state='warn' if bad else 'ok', msg=', '.join(bad))
@@ -171,6 +174,19 @@ def check(f):
         row.update(state='late', msg=f'{lag}거래일 늦음' if k in ('us_eod', 'kr_eod') else '최신 호 없음')
     else:
         row.update(state='ok', msg='')
+        # 판을 만든 시각도 본다(O-hq-12월2일준비 ⑥): 12/1 05:04 장중 Picker 판이 asof만 그날이라 'ok'로 통과했다.
+        # made가 그 날짜 미국 마감(뉴욕 16:00 = KST 06:00, 서머타임이면 05:00·반일장 13:00) + made_grace_min 전이면 장중 판 → 늦음(다시 돌리기)
+        if f.get('made_url') and got:
+            try:
+                md = data if f['made_url'] == f['url'] else fetch(f['made_url'])
+                if str(md.get('asof', got.isoformat()))[:10] == got.isoformat() and md.get(f.get('made_key', 'made')):
+                    made = pdt(md[f.get('made_key', 'made')]).astimezone(KST)
+                    cl = us_close(got).astimezone(KST) + dt.timedelta(minutes=f.get('made_grace_min', 3))
+                    row['made'] = made.strftime('%m-%d %H:%M')
+                    if made < cl:
+                        row.update(state='late', msg=f'장중 판 — 만든 때 {made:%m-%d %H:%M} KST < 미국 마감 뒤 {cl:%H:%M}')
+            except Exception as e:  # 만든 시각을 못 읽으면 날짜 판정만
+                row['msg'] = f'만든 시각 못 읽음: {type(e).__name__}'
     return row
 
 
@@ -199,7 +215,12 @@ def price_check():
         if t in uni:
             src['Stock'] = (pdate(uni[t]['e']).isoformat(), uni[t]['p'])
         try:
-            h = fetch(f'https://raw.githubusercontent.com/hangseokemail-spec/top100/data/hist/{t}.json'); b = h['bars'][-1]; src['TOP100'] = (b[0], b[4])
+            # 화면이 실제로 읽는 seoks.app 배포 사본 먼저(O-top100-묵음 12/1), 안 되면 data 갈래(API)
+            try:
+                h = fetch(f'https://seoks.app/top100/gh-data/hist/{t}.json')
+            except Exception:
+                h = fetch(f'https://raw.githubusercontent.com/hangseokemail-spec/top100/data/hist/{t}.json')
+            b = h['bars'][-1]; src['TOP100'] = (b[0], b[4])
         except Exception:
             pass
         dates = {v[0] for v in src.values()}
@@ -216,11 +237,20 @@ def price_check():
 def main():
     items = [soften(f, check(f)) for f in FEEDS['feeds']]
     prices = price_check()
+    # 내용 기준 검사(O-hq-12월2일준비 ⑤, core/fresh/content.py): 날짜가 맞아도 안의 숫자(코스피·VIX·10년물·S&P·공포탐욕)가 묵었나
+    try:
+        import content
+        cont = content.rows(NOW)
+    except Exception as e:  # 내용 검사가 깨져도 날짜 감시는 낸다
+        cont = [{'id': 'content', 'app': '내용 검사', 'kind': 'content', 'state': 'skip', 'msg': f'검사 실패: {type(e).__name__}'}]
+    items += cont
     bad = [i for i in items if i['state'] in ('late', 'unknown')]
     warn = [i for i in items if i['state'] == 'warn'] + [p for p in prices if p['state'] != 'ok']
     st = {'checked_at': NOW.strftime('%Y-%m-%d %H:%M KST'), 'ok': not bad, 'items': items, 'prices': prices,
           'retry': sorted({i['retry'] for i in bad if i.get('retry')}),
-          'summary': '모두 최신' if not bad and not warn else f"늦음 {len(bad)} · 주의 {len(warn)}"}
+          'content_warn': [i['id'] for i in cont if i['state'] == 'warn'],
+          'summary': ('모두 최신' if not bad and not warn else f"늦음 {len(bad)} · 주의 {len(warn)}")
+                     + (f" (내용 {sum(1 for i in cont if i['state'] == 'warn')})" if any(i['state'] == 'warn' for i in cont) else '')}
     json.dump(st, open(os.path.join(HERE, 'status.json'), 'w'), ensure_ascii=False, indent=1)
     print(st['checked_at'], st['summary'])
     for i in items:

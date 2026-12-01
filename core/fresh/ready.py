@@ -214,7 +214,7 @@ def paper_published():
     fz = hist.get('굳힘')
     if fz:
         fz = dt.datetime.fromisoformat(fz)
-        after = [i for i in ITEMS if 'paper' in i['used_by'] and i['at'] and at(i['at']) > fz and not i.get('no_rev')]
+        after = [i for i in ITEMS if 'paper' in i['used_by'].split(',') and i['at'] and at(i['at']) > fz and not i.get('no_rev')]   # 'a·b·paper(전환 뒤)'처럼 쓰지 않는 칸은 빼고(12/1 공동 시세 풀이 수정판 후보로 잡힌 일)
         if after:
             item('paper_rev', 'Paper 수정판 후보', '07:15', 'bad',
                  '굳힘 뒤 들어온 재료: ' + ', '.join(f'{i["app"]} {i["at"]}' for i in after), None, None, sev='high')
@@ -337,6 +337,31 @@ def judge_items():
     item('px:model', 'Bridge 모델 엔진 가격 날짜', '07:35', st, det, None, 'bridge-model', sev='mid', used_by='bridge')
 
 
+def content_items():
+    """내용 기준 검사(O-hq-12월2일준비 ⑤, core/fresh/content.py): 오늘 판의 지표별 값·asof가 기대 날짜와 맞나.
+    오늘 판만(Paper·Bridge = 오늘 발행, 풍향계 = 오늘 다룰 미국 장 U) — 지난 판의 문제로 오늘 편지를 다시 쓰지 않게.
+    warn → bad(sev는 content가 정함: 숫자 high, 공포·탐욕 mid — ④ 늦으면 전날 값으로 굳히고 준비표에만)."""
+    try:
+        sys.path.insert(0, HERE)
+        import content
+        rows = content.rows(NOW)
+    except Exception as e:
+        item('content', '내용 검사', '07:15', 'bad', f'검사 실패: {type(e).__name__}', None, None, sev='low')
+        return
+    want = {'paper': D, 'bridge': D, 'wind': U.isoformat()}
+    need = {'paper': '07:00', 'bridge': '08:30', 'wind': '06:30'}
+    for r in rows:
+        own = r.get('owner')
+        if own not in want or r.get('pub') != want[own] or r.get('state') == 'skip':
+            continue
+        if own == 'bridge' and '--audit' not in args:
+            continue
+        item(r['id'], r['app'], need[own], 'ok' if r['state'] == 'ok' else 'bad',
+             r.get('msg') or f'발행 {r.get("actual")} · 기대 {r.get("expected")}', None, None, sev=r.get('sev', 'high'), used_by=own)
+        if r['id'].endswith(':fg'):   # ④ 공포·탐욕은 늦으면 전날 값으로 굳히고 표에만(편지·수정판 후보에서 뺌)
+            ITEMS[-1]['no_rev'] = ITEMS[-1]['table_only'] = True
+
+
 def main():
     paper_items()
     wind_items()
@@ -344,6 +369,7 @@ def main():
     fresh_items()
     pool_items()
     judge_items()
+    content_items()
     if '--audit' in args:
         paper_published()
         bridge_items()

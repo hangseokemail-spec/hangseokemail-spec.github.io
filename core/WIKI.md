@@ -109,7 +109,7 @@
 - 시세: 서버 공동 시세 풀 `prices-*`(장중 5분 prices-live), 토스·한투는 **`core/toss/read.py`로만**(키 묻지 않음).
 - 리포트: `core/reports/SOURCES.md`(텔레그램 리포트방·Street MP 등), 드라이브 `AI/경제 리포트함`(반영하면 반영완료로 옮기고 시트에 한 줄).
 - 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
-- 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안').
+- 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안') — 날짜 + **내용 기준**(`core/fresh/content.py`: Paper·풍향계·Bridge의 코스피·VIX·10년물·S&P·공포탐욕을 야후 그날 값·asof와 대조, 어긋나면 warn 높음 — check.py·ready.py가 씀), Picker는 판 만든 시각(made ≥ 미국 마감+3분)까지. 정시 기록 `punctuality.py`는 서버 deploy-site 실제 배포 끝 시각(없으면 '어림' → 다음 회차가 고침).
 
 ## 9. 측정·비용 — 원본 `core/ops/README.md`
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.

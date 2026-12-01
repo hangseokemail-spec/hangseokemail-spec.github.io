@@ -2,8 +2,10 @@
 """정시 발행 기록 (11/28 선생님 요청 — Paper·SEOKONOMY가 제시간에 나왔는지 매번 남긴다).
 
 각 신문의 목록 파일(index.json)을 처음으로 그날 호로 바꾼 커밋 시각을 '올린 시각'으로 보고,
-공개 주소 반영(Pages 배포 약 30초)을 더해 약속 시각과 비교한다. 결과는 core/fresh/punctuality.jsonl 에
-호마다 한 줄(추가 전용). 이미 있는 호는 건너뛴다.
+공개 시각은 서버 deploy-site가 그 뒤 처음 성공한 배포의 끝난 시각(seoks.app 200 확인까지 — live_src "deploy-site")으로 잡아
+약속 시각과 비교한다(O-hq-12월2일준비 ⑧, 12/1). 실행 기록은 서버 $RUNNER_ROOT/state/log/<날짜>.jsonl(그날 바로) →
+허브 core/ops/runner_log.jsonl(하루 한 번 23:57) 순서로 읽는다. 아직 기록이 없으면 커밋 + 30초 어림(live_src "어림")으로 적고,
+다음 회차가 실제 배포 시각을 찾으면 그 줄을 고친다. 결과는 core/fresh/punctuality.jsonl 에 호마다 한 줄.
 
 사용: python3 core/fresh/punctuality.py [--days 21]
 """
@@ -65,16 +67,83 @@ def due_of(app, date):
     return dt.datetime(y, m, d, hh, mm, tzinfo=KST)
 
 
+def deploys():
+    """deploy-site 성공 실행 [(시작, 끝)] — 서버 그날 기록(있으면) + 허브 runner_log."""
+    out = set()
+    files = [os.path.join(HERE, "..", "ops", "runner_log.jsonl")]
+    rr = os.environ.get("RUNNER_ROOT")
+    if rr:
+        d = os.path.join(rr, "state", "log")
+        if os.path.isdir(d):
+            files += [os.path.join(d, f) for f in sorted(os.listdir(d))[-8:] if f.endswith(".jsonl")]
+    for f in files:
+        try:
+            for line in open(f, encoding="utf-8"):
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("job") == "deploy-site" and r.get("status") == "ok" and r.get("start") and r.get("end"):
+                    out.add((dt.datetime.fromisoformat(r["start"]), dt.datetime.fromisoformat(r["end"])))
+        except OSError:
+            continue
+    return sorted(out)
+
+
+def live_of(pushed, deps):
+    """올린 뒤 처음 시작해 성공한 배포의 끝난 시각(6시간 안). 없으면 None."""
+    for st, en in deps:
+        if pushed <= st <= pushed + dt.timedelta(hours=6):
+            return en.astimezone(KST)
+    return None
+
+
+def stamp(rec, pushed, due, deps):
+    live = live_of(pushed, deps)
+    rec.pop("live_est", None)
+    rec.pop("live_at", None)
+    if live:
+        rec.update(live_at=live.strftime("%H:%M:%S"), live_src="deploy-site")
+    else:
+        live = pushed + dt.timedelta(seconds=PAGES_LAG_S)
+        rec.update(live_est=live.strftime("%H:%M:%S"), live_src="어림")
+    rec["late_min"] = round((live - due).total_seconds() / 60, 1)
+    rec["on_time"] = rec["late_min"] <= 0
+    return rec
+
+
+def fix_old(rows, deps, days):
+    """어림(또는 예전 형식) 줄 중 최근 days일 안의 것을 실제 배포 시각으로 고친다. 바뀐 수."""
+    n = 0
+    lim = (dt.datetime.now(KST) - dt.timedelta(days=days)).strftime("%Y-%m-%d")
+    for r in rows:
+        if r.get("live_src") == "deploy-site" or r.get("date", "") < lim or not r.get("pushed_at"):
+            continue
+        due = due_of(r["app"], r["date"])
+        if not due:
+            continue
+        pushed = dt.datetime.fromisoformat(f"{r['date']}T{r['pushed_at']}+09:00")
+        if pushed < due - dt.timedelta(hours=3):   # 올린 날이 다음 날로 넘어간 줄은 그대로
+            continue
+        cand = stamp(dict(r), pushed, due, deps)
+        if cand.get("live_src") == "deploy-site":   # 실제 배포 시각을 찾았을 때만 고친다(어림 줄·예전 형식은 그대로)
+            r.clear(); r.update(cand); n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=21)
     a = ap.parse_args()
-    seen = set()
+    seen, rows = set(), []
     if os.path.exists(OUT):
         for line in open(OUT, encoding="utf-8"):
             if line.strip():
                 r = json.loads(line)
+                rows.append(r)
                 seen.add((r["app"], r["date"]))
+    deps = deploys()
+    fixed = fix_old(rows, deps, a.days)
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=a.days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     new = []
     for s in APPS:
@@ -99,17 +168,19 @@ def main():
             if not win:
                 continue
             pushed = win[0].astimezone(KST)
-            live = pushed + dt.timedelta(seconds=PAGES_LAG_S)
-            late = round((live - due).total_seconds() / 60, 1)
-            new.append({"app": s["app"], "date": date, "due": due.strftime("%H:%M"),
-                        "pushed_at": pushed.strftime("%H:%M:%S"), "live_est": live.strftime("%H:%M:%S"),
-                        "late_min": late, "on_time": late <= 0})
+            new.append(stamp({"app": s["app"], "date": date, "due": due.strftime("%H:%M"),
+                              "pushed_at": pushed.strftime("%H:%M:%S")}, pushed, due, deps))
+    if fixed:  # 고친 줄이 있으면 파일을 통째로 다시 쓴다(순서 그대로)
+        with open(OUT, "w", encoding="utf-8") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"[고침] 어림 → 실제 배포 시각 {fixed}줄")
     if new:
         with open(OUT, "a", encoding="utf-8") as fh:
             for r in sorted(new, key=lambda x: (x["date"], x["app"])):
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-                print(f"[기록] {r['app']} {r['date']} 약속 {r['due']} · 올림 {r['pushed_at']} · {'제시간' if r['on_time'] else str(r['late_min'])+'분 늦음'}")
-    else:
+                print(f"[기록] {r['app']} {r['date']} 약속 {r['due']} · 올림 {r['pushed_at']} · 공개 {r.get('live_at') or r.get('live_est')}({r['live_src']}) · {'제시간' if r['on_time'] else str(r['late_min'])+'분 늦음'}")
+    elif not fixed:
         print("새 기록 없음")
 
 
