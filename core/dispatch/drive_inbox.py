@@ -21,8 +21,13 @@ KST = dt.timezone(dt.timedelta(hours=9))
 REMOTE = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
 INBOX = os.environ.get('DRIVE_INBOX_PATH', 'AI/Seoks App/지시함')
 DONE = INBOX + '/전달됨'
+# 지시함은 폴더 ID로 바로 연다 — 경로(AI → Seoks App → 지시함)를 매번 찾으면 2분마다 API를 서너 번 더 불러
+# 드라이브 rateLimitExceeded가 났다(12/1 16:52~16:56). ID로 열면 목록 한 번.
+INBOX_ID = os.environ.get('DRIVE_INBOX_ID', '1c8vcBm13oaw0Soo6d0RdmUwXunenUdrU')
 OUTBOX = os.environ.get('DRIVE_OUTBOX_PATH', 'AI/Seoks App/회신함')
-RC = ['--drive-export-formats', 'txt', '--low-level-retries', '3', '--retries', '2', '--timeout', '60s', '--contimeout', '20s']
+RC = ['--drive-export-formats', 'txt', '--low-level-retries', '10', '--retries', '2', '--timeout', '60s', '--contimeout', '20s',
+      '--tpslimit', '4']
+RCI = RC + ['--drive-root-folder-id', INBOX_ID]  # 지시함 안 일(목록·받기·전달됨 옮기기)
 ALIAS = {'seoks': 'pungs', '풍향계': 'pungs', '증시 풍향계': 'pungs', 'picker': '검증실', 'stock': '검증실', 'lab': '검증실',
          'guru13f': 'guru', '13f': 'guru', '지휘 본부': 'hq', '전략실': 'hq', '본부': 'hq', 'all': '전체', '전체 앱': '전체'}
 MAX_FIRE_TRY = 3
@@ -52,15 +57,15 @@ def last_err(r):
 
 def move_one(name):
     """(성공, 오류) — 지시함 → 전달됨. txt 이름으로 먼저, 안 되면 문서 기본 이름(docx)으로 한 번 더."""
-    r = rclone(['moveto', REMOTE + INBOX + '/' + name, REMOTE + DONE + '/' + name], timeout=120)
+    r = rclone(['moveto', REMOTE + name, REMOTE + '전달됨/' + name], timeout=120, rc=RCI)
     if r.returncode == 0:
         return True, ''
     e1 = last_err(r)
     if name.lower().endswith('.txt'):
         alt = name[:-4] + '.docx'
-        rc2 = [x for x in RC]
+        rc2 = [x for x in RCI]
         rc2[rc2.index('--drive-export-formats') + 1] = 'docx'
-        r2 = rclone(['moveto', REMOTE + INBOX + '/' + alt, REMOTE + DONE + '/' + alt], timeout=120, rc=rc2)
+        r2 = rclone(['moveto', REMOTE + alt, REMOTE + '전달됨/' + alt], timeout=120, rc=rc2)
         if r2.returncode == 0:
             return True, ''
         return False, 'txt: ' + e1 + ' // docx: ' + last_err(r2)
@@ -76,7 +81,7 @@ def have_remote():
 
 
 def list_inbox():
-    r = rclone(['lsjson', REMOTE + INBOX, '--files-only', '--no-mimetype'])
+    r = rclone(['lsjson', REMOTE, '--files-only', '--no-mimetype'], rc=RCI)
     if r.returncode != 0:
         last = ((r.stderr or '').strip().splitlines() or [''])[-1]
         raise RuntimeError('지시함 목록 실패: ' + last[:200])
@@ -297,7 +302,7 @@ def run(a):
             seen[fid] = 'known'
             moved.append((fid, name))
             continue
-        r = rclone(['cat', REMOTE + INBOX + '/' + name], timeout=120)
+        r = rclone(['cat', REMOTE + name], timeout=120, rc=RCI)
         if r.returncode != 0:
             print('받기 실패(다음 2분에 다시):', name[:60])
             continue
