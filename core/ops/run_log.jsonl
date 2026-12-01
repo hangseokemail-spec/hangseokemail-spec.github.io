@@ -121,4 +121,4 @@
 {"kind": "agent", "date": "2026-12-02", "at": "07:28:39", "app": "bridge", "task": "아침총평", "role": "분석가B:r1", "model": "opus", "tokens": 192011, "tools": 22, "ms": 384160, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-02", "at": "07:28:39", "app": "bridge", "task": "아침총평", "role": "분석가C:r1", "model": "opus", "tokens": 179096, "tools": 20, "ms": 434643, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-02", "at": "07:28:39", "app": "bridge", "task": "아침총평", "role": "의장:판정", "model": "fable", "tokens": 206874, "tools": 16, "ms": 363503, "service": "claude_sub"}
-{"kind": "run", "date": "2026-12-02", "at": "07:28:39", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:40", "edition": "정식", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-02", "at": "07:28:39", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:30", "edition": "정식", "late_min": null, "missing": null, "note": null}
