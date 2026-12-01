@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-02 02:15 KST",
- "ok": true,
+ "checked_at": "2026-12-02 06:46 KST",
+ "ok": false,
  "items": [
   {
    "id": "paper",
@@ -28,7 +28,7 @@
    "owner": "다른 계정 · 현황판 프로젝트",
    "retry": null,
    "expected": "2026-11-30",
-   "actual": "2026-11-30",
+   "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
   },
@@ -39,8 +39,8 @@
    "retry": null,
    "expected": "지표별 허용 지연 안",
    "actual": "14개 지표",
-   "state": "warn",
-   "msg": "us10y 2026-11-27(5일), hy 2026-11-27(5일), pc 2026-11-27(5일), vixts 2026-11-27(5일), lq_hy 2026-11-27(5일)"
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "picker",
@@ -48,20 +48,20 @@
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
    "expected": "2026-11-30",
-   "actual": "2026-11-30",
+   "actual": "2026-12-01",
    "state": "ok",
    "msg": "",
-   "made": "12-01 21:06"
+   "made": "12-02 06:40"
   },
   {
    "id": "picker_live",
    "app": "Picker 장중 가격",
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
-   "actual": "12-02 01:33",
-   "expected": "장중 45분 이내",
+   "actual": "12-02 06:03",
+   "expected": "장 밖(검사 안 함)",
    "state": "ok",
-   "msg": "42분 전 값"
+   "msg": ""
   },
   {
    "id": "stock",
@@ -69,7 +69,7 @@
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
    "expected": "2026-11-30",
-   "actual": "2026-11-30",
+   "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
   },
@@ -88,20 +88,16 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-02 02:03",
-   "expected": "장중 45분 이내",
-   "state": "ok",
-   "msg": "12분 전 값"
+   "state": "unknown",
+   "msg": "읽기 실패: HTTPError"
   },
   {
    "id": "top100_px",
    "app": "TOP100 가격 날짜",
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
-   "expected": "2026-11-30",
-   "actual": "2026-12-01",
-   "state": "ok",
-   "msg": ""
+   "state": "warn",
+   "msg": "읽기 실패: HTTPError (시험 줄 ~2026-12-03: 주의로만)"
   },
   {
    "id": "top100_web",
@@ -118,8 +114,8 @@
    "app": "공동 시세 풀 일봉",
    "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)",
    "retry": "prices-daily",
-   "expected": "2026-11-30",
-   "actual": "2026-11-30",
+   "expected": "2026-12-01",
+   "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
   },
@@ -128,10 +124,10 @@
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-02 02:01",
-   "expected": "장중 45분 이내",
+   "actual": "12-02 06:11",
+   "expected": "장 밖(검사 안 함)",
    "state": "ok",
-   "msg": "14분 전 값"
+   "msg": ""
   },
   {
    "id": "content:paper:us10y",
@@ -177,7 +173,7 @@
    "sev": "high",
    "actual": "4,915.68",
    "expected": "2026-11-30",
-   "msg": "코스피 발행 4,915.68 · 기대 2026-11-30 값 5,221.17 — 발행 값은 2026-11-27 값 · 수집 파일 기준일 2026-11-27",
+   "msg": "코스피 발행 4,915.68 · 기대 2026-11-30 값 5,221.17 — 발행 값은 2026-11-27 값",
    "owner": "paper",
    "pub": "2026-12-01"
   },
@@ -199,11 +195,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "7,344.73",
-   "expected": "2026-11-30",
+   "actual": "7,404.20",
+   "expected": "2026-12-01",
    "msg": "",
    "owner": "wind",
-   "pub": "2026-11-30"
+   "pub": "2026-12-01"
   },
   {
    "id": "content:wind:vix",
@@ -211,11 +207,11 @@
    "kind": "content",
    "state": "warn",
    "sev": "high",
-   "actual": "21.82",
-   "expected": "2026-11-30",
-   "msg": "VIX 발행 21.82 · 기대 2026-11-30 값 21.96 — 최종(마감+15분) 전 값으로 보임 · 숫자판 06:05 생성(VIX 최종 06:15 전)",
+   "actual": "19.19",
+   "expected": "2026-12-01",
+   "msg": "VIX 발행 19.19 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
    "owner": "wind",
-   "pub": "2026-11-30"
+   "pub": "2026-12-01"
   },
   {
    "id": "content:wind:us10y",
@@ -223,11 +219,11 @@
    "kind": "content",
    "state": "warn",
    "sev": "high",
-   "actual": "4.85",
-   "expected": "2026-11-30",
-   "msg": "미 10년물 발행 4.85 · 기대 2026-11-30 값 4.923 · asof 2026-11-27",
+   "actual": "5.05",
+   "expected": "2026-12-01",
+   "msg": "미 10년물 발행 5.05(asof 2026-11-30) · 기대 2026-12-01 값 5.054",
    "owner": "wind",
-   "pub": "2026-11-30"
+   "pub": "2026-12-01"
   },
   {
    "id": "content:wind:kospi",
@@ -235,11 +231,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "5,221.17",
-   "expected": "2026-11-30",
+   "actual": "5,284.58",
+   "expected": "2026-12-01",
    "msg": "",
    "owner": "wind",
-   "pub": "2026-11-30"
+   "pub": "2026-12-01"
   },
   {
    "id": "content:wind:fg",
@@ -247,11 +243,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "mid",
-   "actual": "2026-11-30",
-   "expected": "2026-11-30",
+   "actual": "2026-12-01",
+   "expected": "2026-12-01",
    "msg": "",
    "owner": "wind",
-   "pub": "2026-11-30"
+   "pub": "2026-12-01"
   },
   {
    "id": "content:bridge:vix",
@@ -293,18 +289,20 @@
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 152.55
+     "date": "2026-12-01",
+     "close": 156.67
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 152.55
+     "date": "2026-12-01",
+     "close": 156.67
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -314,18 +312,20 @@
   },
   {
    "ticker": "AAPL",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 354.0
+     "date": "2026-12-01",
+     "close": 351.19
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 354.0
+     "date": "2026-12-01",
+     "close": 351.19
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -335,18 +335,20 @@
   },
   {
    "ticker": "MSFT",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 487.2
+     "date": "2026-12-01",
+     "close": 475.46
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 487.2
+     "date": "2026-12-01",
+     "close": 475.46
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -356,18 +358,20 @@
   },
   {
    "ticker": "TSM",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 365.37
+     "date": "2026-12-01",
+     "close": 378.32
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 365.37
+     "date": "2026-12-01",
+     "close": 378.32
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -377,18 +381,20 @@
   },
   {
    "ticker": "AVGO",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 324.3
+     "date": "2026-12-01",
+     "close": 341.86
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 324.3
+     "date": "2026-12-01",
+     "close": 341.86
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -398,18 +404,20 @@
   },
   {
    "ticker": "LLY",
-   "state": "ok",
-   "newest": "2026-11-30",
-   "behind": [],
+   "state": "late",
+   "newest": "2026-12-01",
+   "behind": [
+    "TOP100"
+   ],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
-     "date": "2026-11-30",
-     "close": 1394.32
+     "date": "2026-12-01",
+     "close": 1376.94
     },
     "Stock": {
-     "date": "2026-11-30",
-     "close": 1394.32
+     "date": "2026-12-01",
+     "close": 1376.94
     },
     "TOP100": {
      "date": "2026-11-30",
@@ -426,5 +434,5 @@
   "content:wind:us10y",
   "content:bridge:vix"
  ],
- "summary": "늦음 0 · 주의 6 (내용 5)"
+ "summary": "늦음 1 · 주의 12 (내용 5)"
 }
