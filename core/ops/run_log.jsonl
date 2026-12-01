@@ -102,3 +102,4 @@
 {"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-stock", "model": "opus", "tokens": 173308, "tools": 37, "ms": 306158, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-top100", "model": "opus", "tokens": 195379, "tools": 46, "ms": 354838, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-01", "at": "09:19:17", "app": "hq", "task": "시세판정점검", "role": "진단-bridge", "model": "opus", "tokens": 179555, "tools": 30, "ms": 328545, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-01", "at": "09:40:56", "app": "hq", "task": "공동시세풀", "start": "07:28", "end": "09:40", "edition": "정식", "late_min": null, "missing": null, "note": "A 실행기 바로 실행. 하위 일꾼 Explore 2명(시세 수집 조사) — 토큰 숫자는 완료 알림에 없어 재지 못함. 외부: 야후(클라우드 시험 수십 번)·구글 드라이브 문서 1"}
