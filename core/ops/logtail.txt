@@ -1,10 +1,6 @@
-# 서버 작업 로그 끝 — 2026-12-01T17:24:24+09:00
+# 서버 작업 로그 끝 — 2026-12-02T00:24:35+09:00
 
-## deploy-site.log (끝 60줄)
-
-===== 2026-12-01 10:29:28 KST deploy-site (watch) =====
-다른 갈래 사본: top100-data → top100/gh-data
-모음: /tmp/seoks-site-d2hqs8gd · 파일 4743개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+## deploy-site.log (끝 80줄)
 ✨ Success! Uploaded 2 files (4739 already uploaded) (0.97 sec)
 
 ✨ Uploading _headers
@@ -62,74 +58,60 @@
 배포 확인 200
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 262, 'cg_mb': 626}
 
-## drive-inbox.log (끝 60줄)
+===== 2026-12-01 19:02:17 KST deploy-site (queue) =====
+다른 갈래 사본: top100-data → top100/gh-data
+모음: /tmp/seoks-site-ykc89ord · 파일 4837개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 716 files (4119 already uploaded) (3.43 sec)
 
-===== 2026-12-01 16:48:06 KST drive-inbox (cron 16:48) =====
-올림: 드라이브 지시함 → dispatch 1장
-전달됨 옮기기 실패(ID 장부로 다시 안 옮김) · 20261201-1700 hq 시험 — 처리 필요 없음 (drive-inbox).txt
-장부: {"at": "2026-12-01 16:48", "run": "drive-inbox", "event": "drive-inbox", "status": "fired", "code": 200, "session": "https://claude.‹가림›"} · 1 장
-수신기: fired
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 40}
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://5a3c723e.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 328, 'cg_mb': 510}
 
-===== 2026-12-01 16:50:15 KST drive-inbox (cron 16:50) =====
-올림: 드라이브 지시함 → dispatch 0장 · 회신 1장 → 드라이브 회신함
-수신기: none
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 47, 'cg_mb': 37}
+===== 2026-12-02 00:23:34 KST deploy-site (watch) =====
+다른 갈래 사본: top100-data → top100/gh-data
+모음: /tmp/seoks-site-uea1ig46 · 파일 4855개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 16 files (4837 already uploaded) (1.39 sec)
 
-===== 2026-12-01 16:52:33 KST drive-inbox (cron 16:52) =====
-건너뜀(skip_if — 이미 됨)
-목록 실패 — 건너뜀: 지시함 목록 실패: , rateLimitExceeded
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://a1567c39.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 272, 'cg_mb': 891}
 
-===== 2026-12-01 16:54:12 KST drive-inbox (cron 16:54) =====
-건너뜀(skip_if — 이미 됨)
-목록 실패 — 건너뜀: 지시함 목록 실패: , rateLimitExceeded
+## 상태 state-signal.json · deploy-site
+{"last_slot": "2026-12-01T08:32:00+09:00", "last_start": "2026-12-02T00:23:34.339525+09:00", "last_end": "2026-12-02T00:24:25.301504+09:00", "last_status": "ok", "last_ok": "2026-12-02T00:24:25.301504+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 1}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
-===== 2026-12-01 16:56:07 KST drive-inbox (cron 16:56) =====
-건너뜀(skip_if — 이미 됨)
-목록 실패 — 건너뜀: 지시함 목록 실패: , rateLimitExceeded
+## 줄 대기 표시(state/queue/deploy-site): 없음
 
-===== 2026-12-01 16:58:10 KST drive-inbox (cron 16:58) =====
-건너뜀(skip_if — 이미 됨)
-목록 실패 — 건너뜀: 지시함 목록 실패: , rateLimitExceeded
-
-===== 2026-12-01 17:00:06 KST drive-inbox (cron 17:00) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:02:54 KST drive-inbox (cron 17:02) =====
-전달됨으로 · 20261201-1700 hq 시험 — 처리 필요 없음 (drive-inbox).txt
-수신기: none
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 38}
-
-===== 2026-12-01 17:04:08 KST drive-inbox (cron 17:04) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:06:11 KST drive-inbox (cron 17:06) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:08:07 KST drive-inbox (cron 17:08) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:10:06 KST drive-inbox (cron 17:10) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:20:59 KST drive-inbox (cron 17:20) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-01 17:22:18 KST drive-inbox (cron 17:22) =====
-건너뜀(skip_if — 이미 됨)
-
-## wrangler wrangler-2026-12-01_01-48-41_417.log (오류 둘레 5줄)
-
---- 2026-12-01T01:48:50.356Z debug
-Attempt to get deployment status for deployment with id "‹가림›" failed: APIError: A request to the Cloudflare API (‹가림›) failed.
----
-
-
-## wrangler wrangler-2026-12-01_01-54-27_767.log (오류 둘레 4줄)
---- 2026-12-01T01:54:28.547Z debug
-pages deploy: Not a git repository or git not available: Command failed: git rev-parse --is-inside-work-tree
----
-
+## 실행 기록(state/log 최근 이틀) · deploy-site 32줄
+{"job": "deploy-site", "lane": "signal", "why": "cron", "slot": "06:47", "start": "2026-12-01T06:58:04+09:00", "end": "2026-12-01T06:58:51+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 233, "cg_mb": 551}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T06:59:10+09:00", "end": "2026-12-01T06:59:58+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 227, "cg_mb": 576}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T07:03:00+09:00", "end": "2026-12-01T07:03:49+09:00", "sec": 49, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 239, "cg_mb": 516}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T07:03:58+09:00", "end": "2026-12-01T07:04:50+09:00", "sec": 51, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 221, "cg_mb": 498}
+{"job": "deploy-site", "lane": "signal", "why": "cron", "slot": "07:02", "start": "2026-12-01T07:04:57+09:00", "end": "2026-12-01T07:05:46+09:00", "sec": 48, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 228, "cg_mb": 522}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T08:25:14+09:00", "end": "2026-12-01T08:25:46+09:00", "sec": 32, "status": "fail", "pushed": false, "seat": "big", "note": "🪵  Logs were written to \"/srv/seoks/home/.config/.‹가림›.log\"", "rss_mb": 276, "cg_mb": 600}
+{"job": "deploy-site", "lane": "signal", "why": "cron", "slot": "08:32", "start": "2026-12-01T08:32:43+09:00", "end": "2026-12-01T08:33:31+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 234, "cg_mb": 564}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-01T08:59:14+09:00", "end": "2026-12-01T09:00:04+09:00", "sec": 50, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 251, "cg_mb": 604}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T09:54:30+09:00", "end": "2026-12-01T09:55:20+09:00", "sec": 49, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 262, "cg_mb": 793}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:00:28+09:00", "end": "2026-12-01T10:01:17+09:00", "sec": 48, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 232, "cg_mb": 527}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:07:28+09:00", "end": "2026-12-01T10:08:22+09:00", "sec": 54, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 229, "cg_mb": 626}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:12:54+09:00", "end": "2026-12-01T10:13:45+09:00", "sec": 51, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 237, "cg_mb": 757}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:18:12+09:00", "end": "2026-12-01T10:19:04+09:00", "sec": 51, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 230, "cg_mb": 800}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:29:28+09:00", "end": "2026-12-01T10:30:19+09:00", "sec": 51, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 254, "cg_mb": 608}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:34:52+09:00", "end": "2026-12-01T10:35:45+09:00", "sec": 52, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 216, "cg_mb": 689}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:48:26+09:00", "end": "2026-12-01T10:49:14+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 235, "cg_mb": 776}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T10:54:15+09:00", "end": "2026-12-01T10:54:58+09:00", "sec": 42, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 235, "cg_mb": 495}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T11:11:24+09:00", "end": "2026-12-01T11:12:13+09:00", "sec": 48, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 262, "cg_mb": 626}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-01T19:02:17+09:00", "end": "2026-12-01T19:03:17+09:00", "sec": 59, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 328, "cg_mb": 510}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-02T00:23:34+09:00", "end": "2026-12-02T00:24:25+09:00", "sec": 50, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 272, "cg_mb": 891}
 
 ## wrangler wrangler-2026-12-01_02-11-40_310.log (오류 둘레 0줄)
+
+## wrangler wrangler-2026-12-01_10-02-37_285.log (오류 둘레 0줄)
+
+## wrangler wrangler-2026-12-01_15-23-49_854.log (오류 둘레 0줄)
 
