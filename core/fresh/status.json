@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-01 13:10 KST",
+ "checked_at": "2026-12-02 00:15 KST",
  "ok": false,
  "items": [
   {
@@ -40,7 +40,7 @@
    "expected": "지표별 허용 지연 안",
    "actual": "14개 지표",
    "state": "warn",
-   "msg": "nfci 2026-11-20(11일)"
+   "msg": "us10y 2026-11-27(5일), hy 2026-11-27(5일), pc 2026-11-27(5일), vixts 2026-11-27(5일), lq_hy 2026-11-27(5일)"
   },
   {
    "id": "picker",
@@ -50,7 +50,8 @@
    "expected": "2026-11-30",
    "actual": "2026-11-30",
    "state": "ok",
-   "msg": ""
+   "msg": "",
+   "made": "12-01 21:06"
   },
   {
    "id": "picker_live",
@@ -58,9 +59,9 @@
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
    "actual": "12-01 06:02",
-   "expected": "장 밖(검사 안 함)",
-   "state": "ok",
-   "msg": ""
+   "expected": "장중 45분 이내",
+   "state": "late",
+   "msg": "1093분 전 값"
   },
   {
    "id": "stock",
@@ -88,9 +89,9 @@
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
    "actual": "12-01 06:52",
-   "expected": "장 밖(검사 안 함)",
-   "state": "ok",
-   "msg": ""
+   "expected": "장중 45분 이내",
+   "state": "late",
+   "msg": "1042분 전 값"
   },
   {
    "id": "top100_px",
@@ -125,6 +126,162 @@
    "retry": "prices-live",
    "state": "unknown",
    "msg": "읽기 실패: ValueError"
+  },
+  {
+   "id": "content:paper:us10y",
+   "app": "Seok's Paper · 미 10년물",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "4.92",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "paper",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:paper:spx",
+   "app": "Seok's Paper · S&P 500",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "7,344.73",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "paper",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:paper:vix",
+   "app": "Seok's Paper · VIX",
+   "kind": "content",
+   "state": "warn",
+   "sev": "high",
+   "actual": "21.49",
+   "expected": "2026-11-30",
+   "msg": "VIX 발행 21.49 · 기대 2026-11-30 값 21.96 — 최종(마감+15분) 전 값으로 보임",
+   "owner": "paper",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:paper:kospi",
+   "app": "Seok's Paper · 코스피",
+   "kind": "content",
+   "state": "warn",
+   "sev": "high",
+   "actual": "4,915.68",
+   "expected": "2026-11-30",
+   "msg": "코스피 발행 4,915.68 · 기대 2026-11-30 값 5,221.17 — 발행 값은 2026-11-27 값 · 수집 파일 기준일 2026-11-27",
+   "owner": "paper",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:paper:fg",
+   "app": "Seok's Paper · CNN 공포·탐욕",
+   "kind": "content",
+   "state": "ok",
+   "sev": "mid",
+   "actual": "31",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "paper",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "7,344.73",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "wind",
+   "pub": "2026-11-30"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "kind": "content",
+   "state": "warn",
+   "sev": "high",
+   "actual": "21.82",
+   "expected": "2026-11-30",
+   "msg": "VIX 발행 21.82 · 기대 2026-11-30 값 21.96 — 최종(마감+15분) 전 값으로 보임 · 숫자판 06:05 생성(VIX 최종 06:15 전)",
+   "owner": "wind",
+   "pub": "2026-11-30"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "kind": "content",
+   "state": "warn",
+   "sev": "high",
+   "actual": "4.85",
+   "expected": "2026-11-30",
+   "msg": "미 10년물 발행 4.85 · 기대 2026-11-30 값 4.923 · asof 2026-11-27",
+   "owner": "wind",
+   "pub": "2026-11-30"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "5,221.17",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "wind",
+   "pub": "2026-11-30"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "kind": "content",
+   "state": "ok",
+   "sev": "mid",
+   "actual": "2026-11-30",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "wind",
+   "pub": "2026-11-30"
+  },
+  {
+   "id": "content:bridge:vix",
+   "app": "Seok's Bridge · VIX",
+   "kind": "content",
+   "state": "warn",
+   "sev": "high",
+   "actual": "21.49",
+   "expected": "2026-11-30",
+   "msg": "VIX 발행 21.49 · 기대 2026-11-30 값 21.96 — 최종(마감+15분) 전 값으로 보임",
+   "owner": "bridge",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:bridge:us10y",
+   "app": "Seok's Bridge · 미 10년물",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "4.92",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "bridge",
+   "pub": "2026-12-01"
+  },
+  {
+   "id": "content:bridge:spx",
+   "app": "Seok's Bridge · S&P 500",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "7,344.73",
+   "expected": "2026-11-30",
+   "msg": "",
+   "owner": "bridge",
+   "pub": "2026-12-01"
   }
  ],
  "prices": [
@@ -256,7 +413,15 @@
   }
  ],
  "retry": [
+  "chart-live.yml",
   "prices-live"
  ],
- "summary": "늦음 1 · 주의 3"
+ "content_warn": [
+  "content:paper:vix",
+  "content:paper:kospi",
+  "content:wind:vix",
+  "content:wind:us10y",
+  "content:bridge:vix"
+ ],
+ "summary": "늦음 3 · 주의 8 (내용 5)"
 }
