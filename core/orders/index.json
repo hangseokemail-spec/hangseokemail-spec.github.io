@@ -34,13 +34,12 @@
   "done_hash": "994dbbc98a2c"
  },
  "paper": {
-  "hash": "5affe469aaa8",
-  "updated": "2026-12-01 09:45 KST",
+  "hash": "3db5d004dce0",
+  "updated": "2026-12-01 18:52 KST",
   "open": [
-   "O-paper-7",
-   "O-paper-리포트함"
+   "O-paper-7"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "5affe469aaa8"
  },
  "picker": {
