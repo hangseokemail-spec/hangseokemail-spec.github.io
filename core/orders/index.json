@@ -46,10 +46,11 @@
   "done_hash": "5affe469aaa8"
  },
  "picker": {
-  "hash": "65eee62f8f82",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "a1ebbec49059",
+  "updated": "2026-12-02 03:43 KST",
   "open": [
-   "O-picker-리포트함"
+   "O-picker-리포트함",
+   "O-picker-전종목실시간"
   ],
   "pending": true,
   "done_hash": "048e63bda2ac"
