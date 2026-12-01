@@ -209,15 +209,17 @@ def market_ctx():
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
         import ghfetch  # Pages가 막혀도 GitHub API로 읽는다(O-hq-5)
-        try:  # 2026-12-01: github.io 풍향계가 404라 seoks.app(Cloudflare)을 먼저 읽는다
-            import urllib.request
-            req = urllib.request.Request('https://seoks.app/seoks/data/wind.json', headers={'User-Agent': 'seoks-engine'})
+        # 2026-12-01: github.io 풍향계가 404라 seoks.app(Cloudflare)을 먼저 읽는다. 묶음(core/bridge/bundle.py)과
+        # 같은 곳을 읽게 SEOKS_SITE 하나로 묶음(Bridge 편지 12/1 1번 대안 나 — 둘이 다른 곳을 읽어 묶음은 '정상', 엔진은 '값 없음'이던 것)
+        site = os.environ.get('SEOKS_SITE', 'https://seoks.app').rstrip('/')
+        try:
+            req = urllib.request.Request(f'{site}/seoks/data/wind.json', headers={'User-Agent': 'seoks-engine'})
             w = json.load(urllib.request.urlopen(req, timeout=40))
         except Exception:  # noqa
             w = ghfetch.get_json('https://hangseokemail-spec.github.io/seoks/data/wind.json')
         ctx['wind_pct'], ctx['wind_asof'], ctx['wind_score'] = w['pct3y'][-1], w['dates'][-1], w['w'][-1]
-    except Exception:  # noqa
-        pass
+    except Exception as e:  # noqa
+        ctx['wind_error'] = f'{type(e).__name__}: {e}'[:200]
     return ctx
 
 
@@ -382,6 +384,9 @@ def main():
         kinds = {o['cond']['kind'] for m in st['models'].values() for o in m['orders'] if o['status'] == 'open' and o.get('cond')}
         if ('picker_band' in kinds and (ctx.get('asof') or '') < d) or (kinds & {'wind_pct_ge', 'wind_pct_le', 'wind_score_ge', 'wind_score_le'} and (ctx.get('wind_asof') or '') < d):
             print(f'{d}: Picker·풍향계 값이 아직 없어 다음 실행에서 처리')
+            if ctx.get('wind_error'):  # '아직 없음'과 '못 읽음'을 가른다(12/1 Bridge 편지 1번 대안 다 — 끝 코드 대신 눈에 띄는 경고: 저장·커밋이 끊기지 않게)
+                print(f"경고 · 풍향계를 못 읽음({ctx['wind_error']}) — 값이 없는 게 아니라 읽기 실패다. SEOKS_SITE·seoks.app/seoks/data/wind.json 확인", file=sys.stderr)
+                print(f"경고 · 풍향계를 못 읽음({ctx['wind_error']})")
             break
         fill_day(st, d, trades)
         for k, t in BENCH.items():
