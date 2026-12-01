@@ -174,6 +174,16 @@ def check(f):
     return row
 
 
+def soften(f, row):
+    """새 감시 줄 시험 기간(feeds.json soft_until 'YYYY-MM-DD' 그날까지): 늦음·읽기 실패를 '주의'로만 낸다.
+    배포나 새 칸(px_date)이 생기기 전에 '늦음'으로 소리치지 않게 — 날짜가 지나면 저절로 보통 줄이 된다(O-hq-시세판정점검 12/1)."""
+    su = f.get('soft_until')
+    if su and row.get('state') in ('late', 'unknown') and NOW.date() <= pdate(su):
+        row['msg'] = (row.get('msg') or '') + f' (시험 줄 ~{su}: 주의로만)'
+        row['state'] = 'warn'
+    return row
+
+
 def price_check():
     pc = FEEDS['price_check']; out = []
     try:
@@ -204,7 +214,7 @@ def price_check():
 
 
 def main():
-    items = [check(f) for f in FEEDS['feeds']]
+    items = [soften(f, check(f)) for f in FEEDS['feeds']]
     prices = price_check()
     bad = [i for i in items if i['state'] in ('late', 'unknown')]
     warn = [i for i in items if i['state'] == 'warn'] + [p for p in prices if p['state'] != 'ok']
