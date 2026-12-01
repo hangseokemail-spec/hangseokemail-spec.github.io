@@ -3,7 +3,7 @@
  "us_date": "2026-12-01",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-02 07:15 KST",
+ "made": "2026-12-02 08:40 KST",
  "items": [
   {
    "id": "tg",
@@ -121,9 +121,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "ok",
+   "status": "late",
    "detail": "asof 2026-12-01 · 묵음 0 · 실패 0 · 장중 마지막 12-02 06:11",
-   "at": "06:26",
+   "at": "07:40",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -155,8 +155,8 @@
    "id": "px:model",
    "app": "Bridge 모델 엔진 가격 날짜",
    "need_by": "07:35",
-   "status": "wait",
-   "detail": "엔진 asof 2026-11-30(기대 2026-12-01)",
+   "status": "ok",
+   "detail": "엔진 asof 2026-12-01",
    "at": null,
    "retry": "bridge-model",
    "sev": "mid",
@@ -264,11 +264,55 @@
    "table_only": true
   },
   {
+   "id": "content:bridge:vix",
+   "app": "Seok's Bridge · VIX",
+   "need_by": "08:30",
+   "status": "bad",
+   "detail": "VIX 발행 19.20 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "content:bridge:us10y",
+   "app": "Seok's Bridge · 미 10년물",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "발행 5.048 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "content:bridge:spx",
+   "app": "Seok's Bridge · S&P 500",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "발행 7,404.20 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
    "id": "paper_pub",
    "app": "Seok's Paper 발행",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "굳힘  · 발행  · 수정판 07:02 — 카드 숫자 칸(엔비디아·앤트로픽·마이크론·테슬라·아마존·알파벳·보안주·유가·환율·비트코인)을 12/1 마감 값으로 맞춤",
+   "detail": "굳힘 06:55 · 발행 06:58 · 수정판 07:02 — 카드 숫자 칸(엔비디아·앤트로픽·마이크론·테슬라·아마존·알파벳·보안주·유가·환율·비트코인)을 12/1 마감 값으로 맞춤",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
+  },
+  {
+   "id": "bridge_pub",
+   "app": "Seok's Bridge 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-02",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -300,11 +344,16 @@
    "at": "07:15",
    "mode": "audit",
    "summary": "bad 4 · late 1 · ok 18 · wait 1"
+  },
+  {
+   "at": "08:40",
+   "mode": "audit",
+   "summary": "bad 5 · late 2 · ok 21"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "bad 4 · late 1 · ok 18 · wait 1",
- "letter": "core/signal/hq/inbox/20261202-0715-아침점검.md"
+ "summary": "bad 5 · late 2 · ok 21",
+ "letter": "core/signal/hq/inbox/20261202-0840-아침점검.md"
 }
