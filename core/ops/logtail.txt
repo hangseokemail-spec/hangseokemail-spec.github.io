@@ -1,18 +1,6 @@
-# 서버 작업 로그 끝 — 2026-12-02T00:24:35+09:00
+# 서버 작업 로그 끝 — 2026-12-02T00:30:08+09:00
 
 ## deploy-site.log (끝 80줄)
-✨ Success! Uploaded 2 files (4739 already uploaded) (0.97 sec)
-
-✨ Uploading _headers
-✨ Uploading _redirects
-🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://e67f5c0c.seoks.pages.dev
-배포 확인 200
------ 끝: 성공 rc=0  메모리 {'rss_mb': 254, 'cg_mb': 608}
-
-===== 2026-12-01 10:34:52 KST deploy-site (watch) =====
-다른 갈래 사본: top100-data → top100/gh-data
-모음: /tmp/seoks-site-yq8qughn · 파일 4754개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
 ✨ Success! Uploaded 16 files (4736 already uploaded) (2.34 sec)
 
 ✨ Uploading _headers
@@ -82,13 +70,24 @@
 배포 확인 200
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 272, 'cg_mb': 891}
 
+===== 2026-12-02 00:29:07 KST deploy-site (watch) =====
+다른 갈래 사본: top100-data → top100/gh-data
+모음: /tmp/seoks-site-e3von7ku · 파일 4855개 · 주소 바꾼 파일 39개 · 빠진 저장소 없음
+✨ Success! Uploaded 3 files (4850 already uploaded) (1.12 sec)
+
+✨ Uploading _headers
+✨ Uploading _redirects
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://b9696bc5.seoks.pages.dev
+배포 확인 200
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 239, 'cg_mb': 911}
+
 ## 상태 state-signal.json · deploy-site
-{"last_slot": "2026-12-01T08:32:00+09:00", "last_start": "2026-12-02T00:23:34.339525+09:00", "last_end": "2026-12-02T00:24:25.301504+09:00", "last_status": "ok", "last_ok": "2026-12-02T00:24:25.301504+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 1}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
+{"last_slot": "2026-12-01T08:32:00+09:00", "last_start": "2026-12-02T00:29:07.172747+09:00", "last_end": "2026-12-02T00:29:57.175557+09:00", "last_status": "ok", "last_ok": "2026-12-02T00:29:57.175557+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 2}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
 ## 줄 대기 표시(state/queue/deploy-site): 없음
 
-## 실행 기록(state/log 최근 이틀) · deploy-site 32줄
-{"job": "deploy-site", "lane": "signal", "why": "cron", "slot": "06:47", "start": "2026-12-01T06:58:04+09:00", "end": "2026-12-01T06:58:51+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 233, "cg_mb": 551}
+## 실행 기록(state/log 최근 이틀) · deploy-site 33줄
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T06:59:10+09:00", "end": "2026-12-01T06:59:58+09:00", "sec": 47, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 227, "cg_mb": 576}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T07:03:00+09:00", "end": "2026-12-01T07:03:49+09:00", "sec": 49, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 239, "cg_mb": 516}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T07:03:58+09:00", "end": "2026-12-01T07:04:50+09:00", "sec": 51, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 221, "cg_mb": 498}
@@ -108,10 +107,11 @@
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-01T11:11:24+09:00", "end": "2026-12-01T11:12:13+09:00", "sec": 48, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 262, "cg_mb": 626}
 {"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-01T19:02:17+09:00", "end": "2026-12-01T19:03:17+09:00", "sec": 59, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 328, "cg_mb": 510}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-02T00:23:34+09:00", "end": "2026-12-02T00:24:25+09:00", "sec": 50, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 272, "cg_mb": 891}
-
-## wrangler wrangler-2026-12-01_02-11-40_310.log (오류 둘레 0줄)
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-02T00:29:07+09:00", "end": "2026-12-02T00:29:57+09:00", "sec": 50, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 239, "cg_mb": 911}
 
 ## wrangler wrangler-2026-12-01_10-02-37_285.log (오류 둘레 0줄)
 
 ## wrangler wrangler-2026-12-01_15-23-49_854.log (오류 둘레 0줄)
+
+## wrangler wrangler-2026-12-01_15-29-21_680.log (오류 둘레 0줄)
 
