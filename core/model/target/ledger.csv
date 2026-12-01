@@ -2,3 +2,6 @@ date,portfolio,stage,exposure,holdings,model_drawdown,live_nav
 2026-11-30,Keel,경고,0.0,IEF:1.0,0.0929,100.0
 2026-11-30,Alpha,위험,0.0,BIL:1.0,0.2012,100.0
 2026-11-30,Spinnaker,정상,0.0,IEF:1.0,0.1915,100.0
+2026-12-01,Keel,경고,0.0,BIL:1.0,0.1048,100.0
+2026-12-01,Alpha,위험,0.0,BIL:1.0,0.2011,100.0
+2026-12-01,Spinnaker,경고,0.0,BIL:1.0,0.2021,100.0
