@@ -25,7 +25,11 @@
 - `python3 core/model/engine.py` (전날 밤 체결·평가·조건 판정) → `python3 core/bridge/bundle.py`
 
 ## 3. 협의 (COMMITTEE.md 2절)
-- 1라운드: 분석가 A·B·C를 Opus(`model: opus`) 하위 에이전트 셋으로 **동시에** 띄운다. 지시는 COMMITTEE.md 1·3절과 그 자리의 시선, 오늘 판 날짜, 묶음 경로, 결과 파일 `core/bridge/memos/<판>/r1-<자리>.md`. 서로의 메모는 보여 주지 않는다. 각 분석가는 묶음 9절(지난 판 조건)과 8절(모델 상태·대기 주문·근거 카드)을 반드시 읽고, 이미 가진 종목은 유지·추가·축소·매도 중 하나로 판단한다.
+- **3-0. 조용한 날 판정(12/1 지휘 본부 O-hq-12월1일판단 — 토큰은 아끼되 판정 정확성은 그대로)**: 묶음 뒤 `python3 core/bridge/quiet.py <판>`. 문턱(S&P ±1.0%·나스닥 100 ±1.3%·VIX ±2pt 또는 25선 건넘·10년물 ±7bp·달러 ±0.6%·풍향계 백분위 ±10·Picker 위험 단계 바뀜·권고 노출 ±10%p·지난 장 체결/조건 주문 발동·보유/조건 종목 실적·손절 종가 3% 안·준비표 높음/중간 빠짐·지난 판 반증 기한·확인 못 한 항목)을 하나라도 넘으면 끝 코드 3 → 아래 3인 협의 그대로. 이틀 연속 조용한 길이었으면 사흘째는 3인. `core/bridge/quiet_off.json`이 있으면 3인.
+  - **끝 코드 0(조용한 날)**: 요일 당번(화 A, 수 B, 목 C, 금 A, 토 B) 분석가 **1명**(Opus)이 전체 묶음을 읽고 r1 메모와 판·주문·카드 초안을 함께 쓴다(`memos/<판>/r1-<자리>.md`, 판 `committee`에 `"path":"quiet"`와 quiet.py 출력의 `metrics`). **의장 확인**: Fable 의장이 묶음 0·8·9절과 초안만 읽고 '확인' 또는 '3인으로'를 낸다 — 숫자·주문이 묶음과 어긋나거나 판단이 바뀔 거리가 보이면 '3인으로' → 그대로 3인 협의로 넘어간다(그날 판단이 우선, 토큰은 다음). 확인이면 4절 검증·발행.
+  - **그림자(첫 2주, 12/15 판까지 — quiet.py 출력 `shadow: true`)**: 발행을 늦추지 않는다. 발행·확인을 마친 뒤 같은 묶음으로 3인 협의를 그대로 돌려 `memos/<판>/shadow/`에 r1·r2·edition.json·orders.json을 쓰고(공개·엔진 반영 안 함) `python3 core/bridge/quiet.py <판> --compare`. 국면·노출(10%p 넘게)·주문 집합 중 하나라도 다르면 끝 코드 4 — `quiet_off.json`이 써져 다음 날부터 조용한 길이 멈추고, 지휘 본부에 편지(`core/signal/hq/inbox/`, 급함: 다음 정기, 다른 점·대안)를 쓴다. 판단을 바꿀 차이면 1절 수정판 규칙대로 수정판. 비교 기록은 `core/bridge/quiet_log.jsonl`(커밋).
+- **자리별 묶음·프롬프트 캐시(12/1)**: `bundle.py`가 `/tmp/bridge/seat/<판>/bundle-A|B|C.md`(COMMITTEE.md 1절 표의 절만)를 함께 만든다. 3인 협의의 r1은 분석가에게 **자기 자리 묶음 경로**를 주고, 다른 절이 필요하면 전체 묶음에서 그 절만 찾아 읽게 한다(숫자 검사·의장은 전체 묶음 그대로). 세 분석가 지시문은 **공통 머리(COMMITTEE.md 0·1·3절 요약, 판 날짜, 결과 파일 규칙 — 세 사람 모두 같은 글자 그대로)를 앞에, 자리·시선·자리 묶음 경로를 맨 뒤에** 둔다(같은 머리가 캐시로 다시 쓰이게).
+- 1라운드(3인 협의): 분석가 A·B·C를 Opus(`model: opus`) 하위 에이전트 셋으로 **동시에** 띄운다. 지시는 COMMITTEE.md 1·3절과 그 자리의 시선, 오늘 판 날짜, 자리 묶음 경로(전체 묶음 경로도 함께), 결과 파일 `core/bridge/memos/<판>/r1-<자리>.md`. 서로의 메모는 보여 주지 않는다. 각 분석가는 묶음 9절(지난 판 조건)과 8절(모델 상태·대기 주문·근거 카드)을 반드시 읽고, 이미 가진 종목은 유지·추가·축소·매도 중 하나로 판단한다.
 - 2라운드: 같은 세 에이전트에 나머지 둘의 r1 메모 경로를 주고 `r2-<자리>.md`를 쓰게 한다(SendMessage로 이어 가기).
 - 2라운드 일꾼 토큰: SendMessage로 이어 간 일꾼은 끝 알림에 토큰을 주지 않는다(2026-11-30 리허설 확인) → 6단계 측정에는 r1·의장만 숫자로, r2는 '재지 못함'으로 적는다.
 - 합의 판정: `python3 core/bridge/consensus.py core/bridge/memos/<판> [--rebuild]` — COMMITTEE.md 2절 4의 조건을 r2 JSON으로 코드가 본다(끝 코드 0 합의, 2 의장). 출력한 이유 줄을 의장 지시에 그대로 준다. 하나라도 맞으면 Fable(`model: fable`) 의장을 띄워 판정문과 논설·주문·카드를 쓰게 한다. 아니면 요일 당번이 쓰고 나머지 둘이 서명·이의 한 번.
@@ -38,7 +42,7 @@
 3. 판단 기록(PLAN 3-4절, `core/decisions/README.md`): `python3 core/tools/decisions.py add '<JSON>'`로 두 줄 — ① app `editorial`, type `editorial`: chosen=판단 한 줄·국면, prediction은 틀렸다고 볼 조건 1번(metric·baseline·success_if·fail_if·horizon_days), confidence는 협의체 평균 확신/100, review_on은 그 조건의 기한 ② app `model_book`, type `model_book`: 그날 주문 요약(바뀐 것만; 주문이 없으면 type keep), prediction은 '20거래일 뒤 Alpha−QQQ, Keel 최대 낙폭 vs SPY'. by는 "Opus×3 협의" 또는 "Fable 의장 판정".
 4. `git pull --rebase` → 커밋(신원 hangseokemail-spec) → 푸시. 커밋 메시지 `Bridge <판> 아침 총평: <판단 한 줄>`.
 5. 배포 예약(08:32) 뒤 https://seoks.app/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
-6. 측정(core/ops/README.md, 선생님 지시 11/28): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
+6. 측정(core/ops/README.md, 선생님 지시 11/28 — 조용한 날·그림자 일꾼은 `분석가B:quiet|…`·`분석가A:shadow-r1|…`처럼 표시해 절감량을 따로 셀 수 있게): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
 7. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
 (예전 '끝에 core/bridge/runlog.jsonl에 한 줄'은 없앴다 — 측정은 6단계 `core/ops/run_log.jsonl` 하나, 2026-11-30 리허설에서 정리.)
 

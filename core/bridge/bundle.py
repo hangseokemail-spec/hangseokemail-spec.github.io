@@ -424,6 +424,31 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print(out, len('\n'.join(L)), '자')
+    write_seats('\n'.join(L), out)
+
+
+# 자리별 묶음(12/1 O-hq-12월1일판단 ⑥ — 분석가마다 필요한 절만, COMMITTEE.md 1절 표). 커밋하지 않는 /tmp에 둔다.
+# 전체 묶음이 원본이고(publish.py 숫자 검사도 전체 묶음), 자리 묶음에 없는 절이 필요하면 전체 묶음에서 그 절만 찾아 읽는다.
+SEATS = {'A': ['0', '1', '2', '5', '8', '9', '9-1', '10', '11'],
+         'B': ['0', '1', '3', '4', '6', '7', '8', '9', '10', '11'],
+         'C': ['0', '2', '3', '8', '9', '9-1', '10', '11']}
+
+
+def write_seats(text, out):
+    import re
+    parts = re.split(r'(?m)^(?=## )', text)
+    head, secs = parts[0], {}
+    for sec in parts[1:]:
+        m = re.match(r'## (\d+(?:-\d+)?)\.', sec)
+        secs.setdefault(m.group(1) if m else sec[:12], []).append(sec)
+    d = os.path.join('/tmp/bridge/seat', os.path.basename(os.path.dirname(out)) if OUT_DIR else ED)
+    os.makedirs(d, exist_ok=True)
+    for seat, keep in SEATS.items():
+        body = head + f'> 자리 {seat} 묶음 — 전체 묶음 {out} 에서 절 {", ".join(keep)}만 뽑음. 다른 절이 필요하면 전체 묶음에서 그 절만 찾아 읽는다.\n\n'
+        body += ''.join(x for k in keep for x in secs.get(k, []))
+        p = os.path.join(d, f'bundle-{seat}.md')
+        open(p, 'w', encoding='utf-8').write(body)
+        print(p, len(body), '자')
 
 
 if __name__ == '__main__':
