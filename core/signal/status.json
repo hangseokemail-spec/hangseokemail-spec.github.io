@@ -1,29 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-01T09:20:09+09:00",
+ "updated": "2026-12-01T10:34:28+09:00",
  "letters": {
-  "core/signal/paper/inbox/20261130-2012-hq-회신-저녁점검막힌일.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-11-30T20:03:44+09:00"
-  },
-  "core/signal/picker/inbox/20261129-1130-코드푸시자동갱신-회신.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T11:13:18+09:00"
-  },
-  "core/signal/picker/inbox/20261129-1137-깃허브의존없애기-회신.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T11:38:18+09:00",
-   "note": "회신은 다음 정기"
-  },
-  "core/signal/picker/inbox/20261129-1140-받는곳-주소.md": {
-   "app": "picker",
-   "status": "fired",
-   "at": "2026-11-29T11:41:14+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvD4b1NUwCPVQxqRBg"
-  },
   "core/signal/picker/inbox/20261129-1203-받는곳-설치끝.md": {
    "app": "picker",
    "status": "fired",
@@ -101,6 +79,11 @@
    "status": "next-regular",
    "at": "2026-12-01T09:20:09+09:00"
   },
+  "core/signal/picker/inbox/20261201-1033-공지-모델등급.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-01T10:34:28+09:00"
+  },
   "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -142,6 +125,11 @@
    "status": "next-regular",
    "at": "2026-11-30T20:20:16+09:00"
   },
+  "core/signal/seoks/inbox/20261201-1033-공지-모델등급.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-01T10:34:28+09:00"
+  },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
    "status": "next-regular",
@@ -172,6 +160,11 @@
    "app": "stock",
    "status": "next-regular",
    "at": "2026-11-29T20:35:40+09:00"
+  },
+  "core/signal/stock/inbox/20261201-1033-공지-모델등급.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-01T10:34:28+09:00"
   },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
@@ -207,6 +200,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-11-30T09:36:24+09:00"
+  },
+  "core/signal/top100/inbox/20261201-1033-공지-모델등급.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-01T10:34:28+09:00"
   }
  }
 }
