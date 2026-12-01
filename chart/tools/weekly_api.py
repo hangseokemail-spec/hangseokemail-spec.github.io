@@ -49,6 +49,14 @@ def data_text(work, k=None, tickers=None):
     return f"market.json(시장 공통):\n{mk}\n\n자료 묶음(종목별):\n{b}"
 
 
+def data_blocks(work, k=None, tickers=None, cache_rest=False):
+    """data_text와 같은 글을 [시장 공통, 종목별] 두 블록으로(12/1 지휘 본부 결정 ⑥ — 공통 블록 캐시).
+    이으면 data_text와 글자 하나까지 같고, 시장 공통 앞부분에 캐시 표시를 붙여 묶음이 바뀌어도(다음 묶음·D) 같은 모델은 1/10 값으로 읽는다."""
+    t = data_text(work, k, tickers)
+    i = t.index("자료 묶음(종목별):\n")
+    return [(t[:i], True), (t[i:], cache_rest)]
+
+
 def check(arr, want):
     if not isinstance(arr, list): return list(want)
     got = {x.get("t"): x for x in arr if isinstance(x, dict)}
@@ -80,7 +88,7 @@ def run(work):
         for k in ks:
             for x in "ABC":
                 reqs.append((f"{x}_{k}", f"판정자 {x} 묶음 {k}", M[f"week_{x.lower()}"], [COMMON.replace("{X}", "A·B·C 중 하나"), API_NOTE],
-                             [(data_text(work, k), True), f"너는 판정자 {x}다. 역할:\n{ROLE[x]}\n\n{TAIL}\n\n묶음의 모든 종목({len(json.load(open(os.path.join(work, f'batch_{k}.json'))))}개)을 빠짐없이 판정한 JSON 배열 하나."], 48000))
+                             [*data_blocks(work, k, cache_rest=True), f"너는 판정자 {x}다. 역할:\n{ROLE[x]}\n\n{TAIL}\n\n묶음의 모든 종목({len(json.load(open(os.path.join(work, f'batch_{k}.json'))))}개)을 빠짐없이 판정한 JSON 배열 하나."], 48000))
         texts = C.batch(meter, reqs) if use_batch else {}
         def go(r): return r[0], C.call(meter, r[1], r[2], r[3], r[4], r[5])
         todo = [r for r in reqs if not texts.get(r[0])]
@@ -98,7 +106,7 @@ def run(work):
             if miss:   # 빠진 종목·형식 오류만 그 판정자에게 다시
                 print(f"{cid}: 빠졌거나 형식이 틀린 {len(miss)}종목 다시 — {' '.join(miss[:12])}")
                 t2 = C.call(meter, f"판정자 {x} 묶음 {k} 보충", r[2], r[3],
-                            [data_text(work, None, set(miss)), f"너는 판정자 {x}다. 역할:\n{ROLE[x]}\n\n{TAIL}\n\n이 {len(miss)}종목을 판정한 JSON 배열 하나."], 32000)
+                            [*data_blocks(work, None, set(miss)), f"너는 판정자 {x}다. 역할:\n{ROLE[x]}\n\n{TAIL}\n\n이 {len(miss)}종목을 판정한 JSON 배열 하나."], 32000)
                 try: add = C.parse_json(t2)
                 except Exception: add = []
                 arr = [a for a in (arr if isinstance(arr, list) else []) if a.get("t") not in miss] + [a for a in add if isinstance(a, dict)]
@@ -117,7 +125,7 @@ def run(work):
                 g = pick[i:i + 4]
                 abc = {t: {x: A[x].get(t) for x in "ABC"} for t in g}
                 dreq.append((f"D_{i // 4 + 1}", f"의견 종합 {i // 4 + 1}", M["week_d"], system("D"),
-                             [data_text(work, None, set(g)), "판정자 A·B·C의 출력(종목별):\n" + json.dumps(abc, ensure_ascii=False),
+                             [*data_blocks(work, None, set(g)), "판정자 A·B·C의 출력(종목별):\n" + json.dumps(abc, ensure_ascii=False),
                               f"너는 판정자 D(의견 종합)다. 역할:\n{ROLE['D']}\n\n{TAIL}\n\n이 {len(g)}종목({' '.join(g)})을 판정한 JSON 배열 하나."], 24000))
             dt_ = C.batch(meter, dreq) if use_batch else {}
             for r in dreq:

@@ -38,14 +38,36 @@ def sys_blocks():
     return [PROMPT, API_NOTE]
 
 
-def pk_text(tk):
-    return "자료 묶음(packet.json):\n" + open(os.path.join(WORK, tk, "packet.json"), encoding="utf-8").read()
+MACRO_KEY = "매크로(증시 풍향계·현황판)"
+# 자산관리사·갱신 담당·검토자·고쳐 쓰기의 답 칸(12/1 지휘 본부 결정 ⑥ — O-hq-12월1일판단). 11/27~12/1 실측: 자산관리사 출력(생각 포함) 정상 최대 17,550
+# (51건, 중앙 약 1.2만)·갱신 담당 16,336인데 한도 20,000에서 TSLA 자산관리사 두 번·갱신 담당 한 번이 끊겨 돈만 쓰고 실패했다.
+# max_tokens는 '끊는 곳'일 뿐 답 길이를 바꾸지 않으므로(쓴 만큼만 냄) 정상 최대의 약 1.8배로 올려 끊김을 없애고, 폭주 상한(자산관리사 한 번 최대 약 1.6달러)은 남긴다.
+# 'enabled' 방식으로 바뀔 때의 생각 예산은 예전(20000의 절반) 그대로 1만 — 생각 길이는 늘리지도 줄이지도 않는다.
+ANSWER_MAX, ANSWER_THINK = 32000, 10000
+
+
+def pk_blocks(tk, cache):
+    """자료 묶음을 [공통 앞부분, 종목 뒷부분] 두 블록으로(12/1 지휘 본부 결정 ⑥ — 공통 블록 캐시).
+    묶음 JSON의 칸 순서만 바꿔 '매크로' 칸(모든 종목에 똑같음, 묶음의 약 1/4)을 맨 앞에 두고 그 앞부분에 캐시 표시를 붙인다 —
+    두 블록을 이으면 같은 packet.json 내용 그대로(칸 순서만 다름)라 모델이 받는 자료는 같고, 같은 모델의 다음 종목부터 앞부분을 1/10 값으로 읽는다."""
+    raw = open(os.path.join(WORK, tk, "packet.json"), encoding="utf-8").read()
+    try:
+        pk = json.loads(raw)
+    except Exception:
+        return [("자료 묶음(packet.json):\n" + raw, cache)]
+    if not isinstance(pk, dict) or MACRO_KEY not in pk:
+        return [("자료 묶음(packet.json):\n" + raw, cache)]
+    full = json.dumps({MACRO_KEY: pk[MACRO_KEY], **{k: v for k, v in pk.items() if k != MACRO_KEY}}, ensure_ascii=False, indent=1)
+    head = json.dumps({MACRO_KEY: pk[MACRO_KEY]}, ensure_ascii=False, indent=1)[:-2] + ",\n"
+    if len(pk) < 2 or not full.startswith(head):
+        return [("자료 묶음(packet.json):\n" + raw, cache)]
+    return [("자료 묶음(packet.json):\n" + head, True), (full[len(head):], cache)]
 
 
 # ───────────────────────── 요청 만들기 ─────────────────────────
 def req_role(tk, role, cache=True):
     return (f"{tk}:{role}", f"{tk} {ROLE_NAME[role]}", model(ROLE_KEY[role]), sys_blocks(),
-            [(pk_text(tk), cache), f"너는 '{ROLE_NAME[role]}'이다. 지시문의 '공통'(점검 항목·갱신 판정 포함)과 '{ROLE_NAME[role]}' 부분을 그대로 따른다. "
+            [*pk_blocks(tk, cache), f"너는 '{ROLE_NAME[role]}'이다. 지시문의 '공통'(점검 항목·갱신 판정 포함)과 '{ROLE_NAME[role]}' 부분을 그대로 따른다. "
              "다른 담당의 답은 보지 않고 혼자 판단한다. 답은 '담당 셋의 답 형식' JSON 하나."], 16000)
 
 
@@ -53,26 +75,26 @@ def req_final(tk, ops):
     o = "\n".join(f"{ROLE_NAME[k]}의 답(opinion_{k}.json):\n{json.dumps(ops[k], ensure_ascii=False)}" for k in ("tech", "biz", "macro") if k in ops)
     extra = "손절 폭: 평균 단가에서 손절까지 −15%를 넘기지 않는다(넘으면 2차 매수를 빼거나 차수마다 손절)."
     return (f"{tk}:final", f"{tk} 자산관리사", model("sayo_final"), sys_blocks(),
-            [(pk_text(tk), False), o, f"너는 '자산관리사'다. 지시문의 '공통'과 '자산관리사' 부분을 그대로 따른다. {extra} 답은 '최종 답 형식' JSON 하나."], 20000)
+            [*pk_blocks(tk, False), o, f"너는 '자산관리사'다. 지시문의 '공통'과 '자산관리사' 부분을 그대로 따른다. {extra} 답은 '최종 답 형식' JSON 하나."], ANSWER_MAX, ANSWER_THINK)
 
 
 def req_update(tk):
     return (f"{tk}:update", f"{tk} 갱신 담당", model("sayo_update"), sys_blocks(),
-            [(pk_text(tk), False), "너는 '갱신 담당'(한 명)이다. 지시문의 '공통'과 '갱신 담당' 부분을 그대로 따른다. 답은 '최종 답 형식' JSON에 views를 더한 것 하나."], 20000)
+            [*pk_blocks(tk, False), "너는 '갱신 담당'(한 명)이다. 지시문의 '공통'과 '갱신 담당' 부분을 그대로 따른다. 답은 '최종 답 형식' JSON에 views를 더한 것 하나."], ANSWER_MAX, ANSWER_THINK)
 
 
 def req_review(tk, F):
     return (f"{tk}:review", f"{tk} 검토자", model("sayo_review"), sys_blocks(),
-            [(pk_text(tk), False), "갱신 담당의 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
+            [*pk_blocks(tk, False), "갱신 담당의 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
              "너는 '검토자'다. 지시문의 '공통'과 '검토자' 부분을 그대로 따른다. 답은 JSON 하나: "
-             '{"final": 고친 최종본(views 포함, 최종 답 형식), "review": {"changed": [...], "kept": "..."}}'], 20000)
+             '{"final": 고친 최종본(views 포함, 최종 답 형식), "review": {"changed": [...], "kept": "..."}}'], ANSWER_MAX, ANSWER_THINK)
 
 
 def req_fix(tk, who_key, label, F, problems):
     return (f"{tk}:fix", f"{tk} {label} 고쳐 쓰기", model(who_key), sys_blocks(),
-            [(pk_text(tk), False), "네가 낸 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
+            [*pk_blocks(tk, False), "네가 낸 답(final.json):\n" + json.dumps(F, ensure_ascii=False),
              "코드 검증에서 걸린 것:\n- " + "\n- ".join(problems) +
-             f"\n\n너는 '{label}'다. 위 문제만 고쳐 같은 형식의 전체 JSON 하나를 다시 낸다(판단 내용은 문제와 관계없으면 그대로)."], 20000)
+             f"\n\n너는 '{label}'다. 위 문제만 고쳐 같은 형식의 전체 JSON 하나를 다시 낸다(판단 내용은 문제와 관계없으면 그대로)."], ANSWER_MAX, ANSWER_THINK)
 
 
 # ───────────────────────── 실행 ─────────────────────────
@@ -91,7 +113,7 @@ def run_reqs(meter, reqs, use_batch=False):
             if t not in seen: first.append(r); seen.add(t)
         rest = [r for r in todo if r not in first]
         def go(r):
-            return r[0], C.call(meter, r[1], r[2], r[3], r[4], r[5])
+            return r[0], C.call(meter, r[1], r[2], r[3], r[4], r[5], think_budget=r[6] if len(r) > 6 else None)
         with ThreadPoolExecutor(4) as ex:
             for cid, t in ex.map(go, first): texts[cid] = t
             for cid, t in ex.map(go, rest): texts[cid] = t
@@ -105,7 +127,7 @@ def run_reqs(meter, reqs, use_batch=False):
             r = next(x for x in reqs if x[0] == cid)
             try:
                 out[cid] = C.parse_json(C.call(meter, r[1] + "(다시)", r[2], r[3], r[4] + ["앞선 답이 JSON 형식이 아니었다(길이에서 끊겼을 수 있음). 생각은 짧게, 이번에는 JSON 하나만."],
-                                               min(int(r[5] * 1.6), 32000)))
+                                               max(r[5], min(int(r[5] * 1.6), ANSWER_MAX)), think_budget=r[6] if len(r) > 6 else None))
             except Exception as e2:
                 print(f"  {cid}: 다시 불러도 JSON을 못 읽음({e2}) — 이 요청만 빼고 계속")
     return out

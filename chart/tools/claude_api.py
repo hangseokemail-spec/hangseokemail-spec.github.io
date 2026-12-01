@@ -121,11 +121,18 @@ def budget_ok(expect_usd=0.0):
 _THINK = {}   # 모델별로 받아 준 '생각하기' 방식(adaptive → enabled → 없음) 기억
 
 
-def _thinking_variants(model, max_tokens):
+def _budget(max_tokens, think_budget=None):
+    """'enabled' 방식일 때의 생각 예산. think_budget이 있으면 그 값(답 칸이 넉넉하도록 max_tokens만 올린 호출이 예전 예산을 지키게 — 12/1)."""
+    if not think_budget: return min(16000, max_tokens // 2)   # 예전 그대로
+    return max(1024, min(think_budget, max_tokens // 2))
+
+
+def _thinking_variants(model, max_tokens, think_budget=None):
     if not config().get("thinking", True): return [None]
-    order = [{"type": "adaptive"}, {"type": "enabled", "budget_tokens": min(16000, max_tokens // 2)}, None]
+    order = [{"type": "adaptive"}, {"type": "enabled", "budget_tokens": _budget(max_tokens, think_budget)}, None]
     if model in _THINK:
-        i = order.index(_THINK[model]) if _THINK[model] in order else 0
+        kind = (_THINK[model] or {}).get("type")   # 방식만 기억(예산은 호출마다 다시 계산)
+        i = next((n for n, o in enumerate(order) if (o or {}).get("type") == kind), 0)
         order = order[i:]
     return order
 
@@ -178,10 +185,10 @@ def build(model, system, blocks, max_tokens=16000, cache=None):
     return {"model": model, "max_tokens": max_tokens, "system": sys_b, "messages": [{"role": "user", "content": user}]}
 
 
-def call(meter, label, model, system, blocks, max_tokens=16000, tries=6):
+def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None):
     """바로 부르기(스트리밍). 답 글을 돌려준다. 과부하·한도는 기다렸다 다시, 생각하기 방식이 안 맞으면 다음 방식으로."""
     body = build(model, system, blocks, max_tokens)
-    for th in _thinking_variants(model, max_tokens):
+    for th in _thinking_variants(model, max_tokens, think_budget):
         b = dict(body)
         if th: b["thinking"] = th
         b["stream"] = True
@@ -212,14 +219,17 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6):
 
 # ───────────────────────── 배치(절반 값) ─────────────────────────
 def batch(meter, items, poll=60, max_wait=5 * 3600):
-    """items: [(custom_id, label, model, system, blocks, max_tokens)] → {custom_id: 글 또는 None}.
+    """items: [(custom_id, label, model, system, blocks, max_tokens[, think_budget])] → {custom_id: 글 또는 None}.
     실패한 것은 None(부르는 쪽이 바로 부르기로 다시)."""
     if not items: return {}
     reqs, labels, models, safe = [], {}, {}, {}
     th_ok = config().get("thinking", True)
-    for n, (cid, label, model, system, blocks, mt) in enumerate(items):
+    for n, it in enumerate(items):
+        cid, label, model, system, blocks, mt = it[:6]
         b = build(model, system, blocks, mt)
         t = _THINK.get(model, {"type": "adaptive"}) if th_ok else None
+        if t and t.get("type") == "enabled":
+            t = {"type": "enabled", "budget_tokens": _budget(mt, it[6] if len(it) > 6 else None)}
         if t: b["thinking"] = t
         # 배치 custom_id는 영문·숫자·_·- 64자까지만 받는다 — 'AAPL:tech'의 쌍점 때문에 11/28~29 배치가 모두 400으로 거절돼
         # 바로 부르기(값 두 배)로 넘어갔다(O-hq-시세판정점검). 안전한 이름으로 보내고 돌아올 때 원래 이름으로 바꾼다.

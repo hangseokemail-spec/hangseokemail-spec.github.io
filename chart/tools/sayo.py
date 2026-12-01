@@ -1087,6 +1087,28 @@ def rule_fired(r, cl):
 EVENT_WORDS = ("기사", "보고서", "목표가", "투자의견", "실적")
 MARKET_WIDE = ("시장 국면", "시장 노출 제안", "풍향계 구간")   # 모든 종목에 똑같이 붙는 이유(flags — 12/1 O-hq-시세판정점검)
 PRICE_WORDS = ("손절", "조건 맞음", "가격 계획 이탈")
+PHASE_RANK = {"상승": 1, "압력": 2, "조정": 3}   # 시장 국면(꼭지·바닥 점검) — 숫자가 작을수록 좋은 쪽
+
+
+def prev_market_phase(asof):
+    """db/log에서 asof 바로 앞 거래일의 시장 국면(꼭지·바닥 점검 turn.phase). 기록이 없으면 None(그러면 예전처럼 바로 표시)."""
+    days = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "db", "log", "*.json"))]
+    days = sorted(d for d in days if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and d < (asof or ""))
+    if not days: return None
+    L = jload(os.path.join(ROOT, "db", "log", f"{days[-1]}.json"), {}) or {}
+    return ((L.get("market") or {}).get("turn") or {}).get("phase")
+
+
+def market_phase_reason(old, new, prev):
+    """시장 국면이 판정 때(old)와 달라졌을 때 (재평가 이유인가, 글). 지휘 본부 결정 12/1 09:42(O-hq-12월1일판단 ⑥) — 하루짜리 흔들림 거르기:
+    좋아지는 쪽(조정→압력→상승)은 새 국면이 2거래일 이어질 때만(앞 거래일 국면도 판정 때보다 좋았을 때만) 재평가 이유로 — 첫날은 정보로.
+    나빠지는 쪽은 예전처럼 바로(사요의 노출 상한을 지키려고). 앞 거래일 기록이 없으면 예전처럼 바로.
+    근거: SPY 2006~2026 국면 바뀜 429번 중 113번(26%)이 다음 날 되돌아감. 점수·국면 값(turn.phase·top_band) 자체는 그대로 — 바뀌는 건 재판정 문턱뿐."""
+    msg = f"시장 국면 {old} → {new}(꼭지·바닥 점검)"
+    ro, rn = PHASE_RANK.get(old), PHASE_RANK.get(new)
+    if ro and rn and rn < ro and prev is not None and (PHASE_RANK.get(prev) or 9) >= ro:
+        return False, msg + " — 좋아지는 쪽 변화가 아직 하루째라 2거래일 이어지면 다시 봄(하루짜리 흔들림 거르기)"
+    return True, msg
 
 
 def flag_priority(R4, R1):
@@ -1109,6 +1131,7 @@ def flags():
     news_ix = (web("/news/data/index.json") or {}).get("editions") or []
     reps = web("/top100/data/reports.json") or {}
     out = {}
+    prev_ph = "?"   # 앞 거래일 시장 국면(처음 필요할 때 한 번 읽음)
     for it in ix["list"]:
         tk = it["t"]
         o = jload(os.path.join(ROOT, "data", "sayo", f"{tk}.json"), {}) or {}
@@ -1163,7 +1186,9 @@ def flags():
         except Exception:
             turn = {}
         if turn.get("phase") and snap.get("시장 국면(꼭지·바닥)") and turn["phase"] != snap["시장 국면(꼭지·바닥)"]:
-            R1.append(f"시장 국면 {snap['시장 국면(꼭지·바닥)']} → {turn['phase']}(꼭지·바닥 점검)")
+            if prev_ph == "?": prev_ph = prev_market_phase(turn.get("asof"))
+            go, msg = market_phase_reason(snap["시장 국면(꼭지·바닥)"], turn["phase"], prev_ph)
+            (R1 if go else info).append(msg)
         if num(turn.get("exposure")) and num(snap.get("노출 제안%")) and abs(turn["exposure"] - snap["노출 제안%"]) >= 30:
             R1.append(f"시장 노출 제안 {snap['노출 제안%']}% → {turn['exposure']}%")
         if wzone and snap.get("풍향계 구간") and wzone != snap["풍향계 구간"]:
