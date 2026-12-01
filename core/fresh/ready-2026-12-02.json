@@ -3,7 +3,7 @@
  "us_date": "2026-12-01",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-02 06:25 KST",
+ "made": "2026-12-02 07:06 KST",
  "items": [
   {
    "id": "tg",
@@ -64,7 +64,7 @@
    "id": "x_hk",
    "app": "X·한경 저녁 수집(선생님 컴퓨터)",
    "need_by": "04:30",
-   "status": "missing",
+   "status": "ok",
    "detail": "2026-12-01 저녁",
    "at": null,
    "retry": null,
@@ -75,9 +75,9 @@
    "id": "wind",
    "app": "증시 풍향계 숫자판",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "date 2026-11-30",
-   "at": null,
+   "status": "ok",
+   "detail": "date 2026-12-01",
+   "at": "06:07",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -86,9 +86,9 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "missing",
-   "detail": "fg 2026-11-30 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
-   "at": null,
+   "status": "ok",
+   "detail": "fg 2026-12-01",
+   "at": "06:06",
    "retry": null,
    "sev": "low",
    "used_by": "paper,bridge",
@@ -99,20 +99,31 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "asof None",
-   "at": null,
+   "status": "ok",
+   "detail": "asof 2026-12-01",
+   "at": "06:40",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
   },
   {
+   "id": "fresh:top100_live",
+   "app": "TOP100 장중 가격",
+   "need_by": "06:55",
+   "status": "bad",
+   "detail": "unknown · 있어야 할 날 None · 실제 None 읽기 실패: HTTPError",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": ""
+  },
+  {
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "asof 2026-11-30(기대 2026-12-01) · 묵음 0 · 실패 0 · 장중 마지막 12-02 06:11",
-   "at": "06:12",
+   "status": "ok",
+   "detail": "asof 2026-12-01 · 묵음 0 · 실패 0 · 장중 마지막 12-02 06:11",
+   "at": "06:26",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -122,8 +133,8 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "wait",
-   "detail": "meta 못 읽음",
+   "status": "ok",
+   "detail": "us_expect 20261201 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
@@ -134,7 +145,7 @@
    "app": "TOP100 가격 날짜",
    "need_by": "07:05",
    "status": "ok",
-   "detail": "검사 줄 없음(옛 수집) · asOf None",
+   "detail": "expected 2026-12-01(기대 2026-12-01) · 늦음 0",
    "at": null,
    "retry": "top100-daily",
    "sev": "mid",
@@ -145,11 +156,112 @@
    "app": "Bridge 모델 엔진 가격 날짜",
    "need_by": "07:35",
    "status": "wait",
-   "detail": "엔진 asof None(기대 2026-12-01)",
+   "detail": "엔진 asof 2026-11-30(기대 2026-12-01)",
    "at": null,
    "retry": "bridge-model",
    "sev": "mid",
    "used_by": "bridge"
+  },
+  {
+   "id": "content:paper:us10y",
+   "app": "Seok's Paper · 미 10년물",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 5.05 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:spx",
+   "app": "Seok's Paper · S&P 500",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 7,404.20 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:vix",
+   "app": "Seok's Paper · VIX",
+   "need_by": "07:00",
+   "status": "bad",
+   "detail": "VIX 발행 19.20 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:kospi",
+   "app": "Seok's Paper · 코스피",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 5,284.58 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 7,404.20 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "bad",
+   "detail": "VIX 발행 19.19 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "need_by": "06:30",
+   "status": "bad",
+   "detail": "미 10년물 발행 5.05(asof 2026-11-30) · 기대 2026-12-01 값 5.054",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5,284.58 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 2026-12-01 · 기대 2026-12-01",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wind",
+   "no_rev": true,
+   "table_only": true
   }
  ],
  "runs": [
@@ -167,10 +279,15 @@
    "at": "06:25",
    "mode": "retry",
    "summary": "late 1 · missing 2 · ok 5 · wait 5"
+  },
+  {
+   "at": "07:06",
+   "mode": "retry",
+   "summary": "bad 4 · late 1 · ok 17 · wait 1"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "late 1 · missing 2 · ok 5 · wait 5"
+ "summary": "bad 4 · late 1 · ok 17 · wait 1"
 }
