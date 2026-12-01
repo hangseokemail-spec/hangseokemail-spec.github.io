@@ -1,0 +1,929 @@
+{
+ "date": "2026-12-01",
+ "at": "2026-12-01T10:15+09:00",
+ "count": 78,
+ "top10": [
+  {
+   "cat": "데일리",
+   "nid": "38352",
+   "title": "12/1 KB 리서치 모닝코멘트",
+   "broker": "KB증권",
+   "item": "",
+   "views": 569,
+   "url": "https://stock.naver.com/research/daily/38352",
+   "pdf": "https://stock.pstatic.net/stock-research/market/58/20261201_market_960363000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47316",
+   "title": "2027 의료기기 연간 전망: AI 딸깍의 시대",
+   "broker": "키움증권",
+   "item": "",
+   "views": 392,
+   "url": "https://stock.naver.com/research/industry/47316",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/39/20261201_industry_967825000.pdf"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38349",
+   "title": "11/30 KB 리서치 장마감코멘트",
+   "broker": "KB증권",
+   "item": "",
+   "views": 356,
+   "url": "https://stock.naver.com/research/daily/38349",
+   "pdf": "https://stock.pstatic.net/stock-research/market/58/20261201_market_355306000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47319",
+   "title": "지상에는 BTM, 우주에는 AI 위성",
+   "broker": "iM증권",
+   "item": "",
+   "views": 277,
+   "url": "https://stock.naver.com/research/industry/47319",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/61/20261201_industry_461227000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47321",
+   "title": "이보네시맙, 키트루다 제치고 미국 진출 가시화",
+   "broker": "DS투자증권",
+   "item": "",
+   "views": 275,
+   "url": "https://stock.naver.com/research/industry/47321",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/66/20261201_industry_506540000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47322",
+   "title": "하락하는 유가 vs 줄어드는 공급 여력",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 273,
+   "url": "https://stock.naver.com/research/industry/47322",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/63/20261201_industry_28238000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47320",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 265,
+   "url": "https://stock.naver.com/research/industry/47320",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/40/20261201_industry_38744000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47315",
+   "title": "리튬 공정수에서 LFP 리사이클로",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 248,
+   "url": "https://stock.naver.com/research/industry/47315"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47326",
+   "title": "우주의 새로운 중력, AI",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 235,
+   "url": "https://stock.naver.com/research/industry/47326"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38351",
+   "title": "[IBKS Daily] Morning Brief(261201)",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 218,
+   "url": "https://stock.naver.com/research/daily/38351",
+   "pdf": "https://stock.pstatic.net/stock-research/market/40/20261201_market_754576000.pdf"
+  }
+ ],
+ "top10_company": [
+  {
+   "cat": "국내종목",
+   "nid": "98588",
+   "title": "앤트로픽 임차 협상, 동해 후속 착공 가시성 높인다",
+   "broker": "IBK투자증권",
+   "item": "GS건설",
+   "views": 728,
+   "url": "https://stock.naver.com/research/company/98588",
+   "pdf": "https://stock.pstatic.net/stock-research/company/40/20261201_company_863373000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98587",
+   "title": "커지는 체급, 높아지는 이익 체력",
+   "broker": "메리츠증권",
+   "item": "하이브",
+   "views": 686,
+   "url": "https://stock.naver.com/research/company/98587",
+   "pdf": "https://stock.pstatic.net/stock-research/company/17/20261201_company_77791000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98589",
+   "title": "어려운 시기, 차분하게 대응 중",
+   "broker": "신한투자증권",
+   "item": "코람코라이프인프라리츠",
+   "views": 572,
+   "url": "https://stock.naver.com/research/company/98589",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_495087000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98594",
+   "title": "인바운드 성장 스토리는 여전히 유효",
+   "broker": "키움증권",
+   "item": "CJ",
+   "views": 558,
+   "url": "https://stock.naver.com/research/company/98594",
+   "pdf": "https://stock.pstatic.net/stock-research/company/39/20261201_company_430998000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98591",
+   "title": "새로운 도약을 준비하는 시점",
+   "broker": "한국IR협의회",
+   "item": "아난티",
+   "views": 536,
+   "url": "https://stock.naver.com/research/company/98591",
+   "pdf": "https://stock.pstatic.net/stock-research/company/74/20261201_company_116512000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98596",
+   "title": "글로벌 리테일러가 주목하는 브랜드",
+   "broker": "신한투자증권",
+   "item": "아로마티카",
+   "views": 531,
+   "url": "https://stock.naver.com/research/company/98596",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_601149000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98595",
+   "title": "운송 견문록 1편; 주주환원 기대주",
+   "broker": "신한투자증권",
+   "item": "KSS해운",
+   "views": 520,
+   "url": "https://stock.naver.com/research/company/98595",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_620754000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98592",
+   "title": "용해성 마이크로니들 패치 전문 기업",
+   "broker": "한국IR협의회",
+   "item": "라파스",
+   "views": 513,
+   "url": "https://stock.naver.com/research/company/98592",
+   "pdf": "https://stock.pstatic.net/stock-research/company/74/20261201_company_39128000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98598",
+   "title": "숫자로는 싸고, 구조로는 아리송하다",
+   "broker": "하나증권",
+   "item": "명신산업",
+   "views": 496,
+   "url": "https://stock.naver.com/research/company/98598",
+   "pdf": "https://stock.pstatic.net/stock-research/company/57/20261201_company_730171000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98597",
+   "title": "커진 결제망에 관광 소비 회복까지",
+   "broker": "신한투자증권",
+   "item": "나이스정보통신",
+   "views": 489,
+   "url": "https://stock.naver.com/research/company/98597",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_237894000.pdf"
+  }
+ ],
+ "all": [
+  {
+   "cat": "국내종목",
+   "nid": "98588",
+   "title": "앤트로픽 임차 협상, 동해 후속 착공 가시성 높인다",
+   "broker": "IBK투자증권",
+   "item": "GS건설",
+   "views": 728,
+   "url": "https://stock.naver.com/research/company/98588",
+   "pdf": "https://stock.pstatic.net/stock-research/company/40/20261201_company_863373000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98587",
+   "title": "커지는 체급, 높아지는 이익 체력",
+   "broker": "메리츠증권",
+   "item": "하이브",
+   "views": 686,
+   "url": "https://stock.naver.com/research/company/98587",
+   "pdf": "https://stock.pstatic.net/stock-research/company/17/20261201_company_77791000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98589",
+   "title": "어려운 시기, 차분하게 대응 중",
+   "broker": "신한투자증권",
+   "item": "코람코라이프인프라리츠",
+   "views": 572,
+   "url": "https://stock.naver.com/research/company/98589",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_495087000.pdf"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38352",
+   "title": "12/1 KB 리서치 모닝코멘트",
+   "broker": "KB증권",
+   "item": "",
+   "views": 569,
+   "url": "https://stock.naver.com/research/daily/38352",
+   "pdf": "https://stock.pstatic.net/stock-research/market/58/20261201_market_960363000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98594",
+   "title": "인바운드 성장 스토리는 여전히 유효",
+   "broker": "키움증권",
+   "item": "CJ",
+   "views": 558,
+   "url": "https://stock.naver.com/research/company/98594",
+   "pdf": "https://stock.pstatic.net/stock-research/company/39/20261201_company_430998000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98591",
+   "title": "새로운 도약을 준비하는 시점",
+   "broker": "한국IR협의회",
+   "item": "아난티",
+   "views": 536,
+   "url": "https://stock.naver.com/research/company/98591",
+   "pdf": "https://stock.pstatic.net/stock-research/company/74/20261201_company_116512000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98596",
+   "title": "글로벌 리테일러가 주목하는 브랜드",
+   "broker": "신한투자증권",
+   "item": "아로마티카",
+   "views": 531,
+   "url": "https://stock.naver.com/research/company/98596",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_601149000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98595",
+   "title": "운송 견문록 1편; 주주환원 기대주",
+   "broker": "신한투자증권",
+   "item": "KSS해운",
+   "views": 520,
+   "url": "https://stock.naver.com/research/company/98595",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_620754000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98592",
+   "title": "용해성 마이크로니들 패치 전문 기업",
+   "broker": "한국IR협의회",
+   "item": "라파스",
+   "views": 513,
+   "url": "https://stock.naver.com/research/company/98592",
+   "pdf": "https://stock.pstatic.net/stock-research/company/74/20261201_company_39128000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98598",
+   "title": "숫자로는 싸고, 구조로는 아리송하다",
+   "broker": "하나증권",
+   "item": "명신산업",
+   "views": 496,
+   "url": "https://stock.naver.com/research/company/98598",
+   "pdf": "https://stock.pstatic.net/stock-research/company/57/20261201_company_730171000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98597",
+   "title": "커진 결제망에 관광 소비 회복까지",
+   "broker": "신한투자증권",
+   "item": "나이스정보통신",
+   "views": 489,
+   "url": "https://stock.naver.com/research/company/98597",
+   "pdf": "https://stock.pstatic.net/stock-research/company/21/20261201_company_237894000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98593",
+   "title": "올라가는 실적, 낮아진 밸류에이션",
+   "broker": "IBK투자증권",
+   "item": "휴메딕스",
+   "views": 447,
+   "url": "https://stock.naver.com/research/company/98593"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98590",
+   "title": "화학, 항공, 유통업 자회사를 보유한 순수지주회사",
+   "broker": "한국IR협의회",
+   "item": "AK홀딩스",
+   "views": 400,
+   "url": "https://stock.naver.com/research/company/98590"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47316",
+   "title": "2027 의료기기 연간 전망: AI 딸깍의 시대",
+   "broker": "키움증권",
+   "item": "",
+   "views": 392,
+   "url": "https://stock.naver.com/research/industry/47316",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/39/20261201_industry_967825000.pdf"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38349",
+   "title": "11/30 KB 리서치 장마감코멘트",
+   "broker": "KB증권",
+   "item": "",
+   "views": 356,
+   "url": "https://stock.naver.com/research/daily/38349",
+   "pdf": "https://stock.pstatic.net/stock-research/market/58/20261201_market_355306000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98599",
+   "title": "로레알이 맥스야, 하고 불렀다",
+   "broker": "대신증권",
+   "item": "코스맥스",
+   "views": 329,
+   "url": "https://stock.naver.com/research/company/98599"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98600",
+   "title": "K-티의 트렌드는 내가 만든다",
+   "broker": "대신증권",
+   "item": "에이피알",
+   "views": 322,
+   "url": "https://stock.naver.com/research/company/98600"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47319",
+   "title": "지상에는 BTM, 우주에는 AI 위성",
+   "broker": "iM증권",
+   "item": "",
+   "views": 277,
+   "url": "https://stock.naver.com/research/industry/47319",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/61/20261201_industry_461227000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47321",
+   "title": "이보네시맙, 키트루다 제치고 미국 진출 가시화",
+   "broker": "DS투자증권",
+   "item": "",
+   "views": 275,
+   "url": "https://stock.naver.com/research/industry/47321",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/66/20261201_industry_506540000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47322",
+   "title": "하락하는 유가 vs 줄어드는 공급 여력",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 273,
+   "url": "https://stock.naver.com/research/industry/47322",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/63/20261201_industry_28238000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98602",
+   "title": "증설의 시간차, 이익 성장은 계속된다",
+   "broker": "대신증권",
+   "item": "한국콜마",
+   "views": 269,
+   "url": "https://stock.naver.com/research/company/98602"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47320",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 265,
+   "url": "https://stock.naver.com/research/industry/47320",
+   "pdf": "https://stock.pstatic.net/stock-research/industry/40/20261201_industry_38744000.pdf"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98603",
+   "title": "COSRX에서 더마&헤어로, 역시 감다살 멀티브랜드사",
+   "broker": "대신증권",
+   "item": "아모레퍼시픽",
+   "views": 252,
+   "url": "https://stock.naver.com/research/company/98603"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98604",
+   "title": "다시 성장할 준비",
+   "broker": "대신증권",
+   "item": "LG생활건강",
+   "views": 251,
+   "url": "https://stock.naver.com/research/company/98604"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47315",
+   "title": "리튬 공정수에서 LFP 리사이클로",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 248,
+   "url": "https://stock.naver.com/research/industry/47315"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47326",
+   "title": "우주의 새로운 중력, AI",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 235,
+   "url": "https://stock.naver.com/research/industry/47326"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98601",
+   "title": "이제는 메카도 올영 간다, 2027년 고객사 저변 확대",
+   "broker": "대신증권",
+   "item": "코스메카코리아",
+   "views": 227,
+   "url": "https://stock.naver.com/research/company/98601"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38351",
+   "title": "[IBKS Daily] Morning Brief(261201)",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 218,
+   "url": "https://stock.naver.com/research/daily/38351",
+   "pdf": "https://stock.pstatic.net/stock-research/market/40/20261201_market_754576000.pdf"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47329",
+   "title": "안녕하세요 데일리에요 (로봇/방산/조선)",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 212,
+   "url": "https://stock.naver.com/research/industry/47329"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14081",
+   "title": "페트로 달러 시대에서 칩 시대로",
+   "broker": "iM증권",
+   "item": "",
+   "views": 210,
+   "url": "https://stock.naver.com/research/economy/14081"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47317",
+   "title": "NIM 소폭 상승 전망",
+   "broker": "키움증권",
+   "item": "",
+   "views": 201,
+   "url": "https://stock.naver.com/research/industry/47317"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47330",
+   "title": "[로봇] 변화의 서막",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 196,
+   "url": "https://stock.naver.com/research/industry/47330"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38353",
+   "title": "SK증권 아침에 슥_2026.12.01",
+   "broker": "SK증권",
+   "item": "",
+   "views": 194,
+   "url": "https://stock.naver.com/research/daily/38353"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47323",
+   "title": "시작된 동해 AI데이터센터",
+   "broker": "하나증권",
+   "item": "",
+   "views": 194,
+   "url": "https://stock.naver.com/research/industry/47323"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47318",
+   "title": "철강 Weekly - 중국 철강, 쉽지 않은 겨울나기",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 187,
+   "url": "https://stock.naver.com/research/industry/47318"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47324",
+   "title": "국내 5G SA 전국망 선언 관련 수혜주 찾기",
+   "broker": "하나증권",
+   "item": "",
+   "views": 185,
+   "url": "https://stock.naver.com/research/industry/47324"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98605",
+   "title": "K-뷰티, 글로벌 MNC 다 트렌디한 프리몰드를 좋아해",
+   "broker": "대신증권",
+   "item": "펌텍코리아",
+   "views": 178,
+   "url": "https://stock.naver.com/research/company/98605"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47328",
+   "title": "중국의 로봇 수출 통제, 한국의 기회",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 177,
+   "url": "https://stock.naver.com/research/industry/47328"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47325",
+   "title": "증안펀드 확대 기대감, 대만 사례에 주목",
+   "broker": "하나증권",
+   "item": "",
+   "views": 172,
+   "url": "https://stock.naver.com/research/industry/47325"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14082",
+   "title": "(Macro Snapshot) 외화예금 증가, 잠재적 달러 공급에 주목",
+   "broker": "키움증권",
+   "item": "",
+   "views": 151,
+   "url": "https://stock.naver.com/research/economy/14082"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41008",
+   "title": "확산되는 AI 리스크 속 포트폴리오 민감도 점검과 대응",
+   "broker": "키움증권",
+   "item": "",
+   "views": 150,
+   "url": "https://stock.naver.com/research/invest/41008"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38350",
+   "title": "국내 주식 마감 시황 - 이틀째 외국인 조단위 순매수+고가종가(11월 30일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 148,
+   "url": "https://stock.naver.com/research/daily/38350"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47336",
+   "title": "2026년 12월 Preview: 시금석(試金石)",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 147,
+   "url": "https://stock.naver.com/research/industry/47336"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14083",
+   "title": "12/01, Kiwoom Morning Letter",
+   "broker": "키움증권",
+   "item": "",
+   "views": 144,
+   "url": "https://stock.naver.com/research/economy/14083"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14079",
+   "title": "한국 물가 예측모형: 비용에서 수요 압력으로",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 142,
+   "url": "https://stock.naver.com/research/economy/14079"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47327",
+   "title": "세상은 넓고 기회는 많다",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 137,
+   "url": "https://stock.naver.com/research/industry/47327"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14080",
+   "title": "한국 10월 산업활동동향; 전월 생산 호조의 되돌림과 소비 회복 지연",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 130,
+   "url": "https://stock.naver.com/research/economy/14080"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41009",
+   "title": "12/01, 비관론을 되돌릴 수 있는 재료들이 등장",
+   "broker": "키움증권",
+   "item": "",
+   "views": 113,
+   "url": "https://stock.naver.com/research/invest/41009"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47331",
+   "title": "증안펀드라는 간만의 호재",
+   "broker": "대신증권",
+   "item": "",
+   "views": 113,
+   "url": "https://stock.naver.com/research/industry/47331"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38354",
+   "title": "[DS Defense Daily] 2026-12-01",
+   "broker": "DS투자증권",
+   "item": "",
+   "views": 110,
+   "url": "https://stock.naver.com/research/daily/38354"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38355",
+   "title": "[Market Time] 젠슨 황 청문회 앞둔 차익실현 경계",
+   "broker": "iM증권",
+   "item": "",
+   "views": 109,
+   "url": "https://stock.naver.com/research/daily/38355"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47335",
+   "title": "[ESG] 자사주 한도 완화 첫 주, 매입 공시는 2020년의 5분의 1",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 108,
+   "url": "https://stock.naver.com/research/industry/47335"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38356",
+   "title": "Eugene Daily Snapshot - 8월 이후 가장 뜨거웠던 외국인 수급",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 103,
+   "url": "https://stock.naver.com/research/daily/38356"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47334",
+   "title": "[ESG & Transition] 통키[通 Keys] Transition Weekly",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 102,
+   "url": "https://stock.naver.com/research/industry/47334"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11636",
+   "title": "Weekly Credit Monitor",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 101,
+   "url": "https://stock.naver.com/research/debenture/11636"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41010",
+   "title": "12/01 달러, 지표 개선 속 상승",
+   "broker": "키움증권",
+   "item": "",
+   "views": 99,
+   "url": "https://stock.naver.com/research/invest/41010"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41013",
+   "title": "12/01, 12월 월간 전망: 가격 정상화로 향하는 길목",
+   "broker": "키움증권",
+   "item": "",
+   "views": 97,
+   "url": "https://stock.naver.com/research/invest/41013"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41011",
+   "title": "뉴 ETF 라인 업 : 미국 AI Top6, 미국 3개지수 등 ETF 3종 상장",
+   "broker": "키움증권",
+   "item": "",
+   "views": 95,
+   "url": "https://stock.naver.com/research/invest/41011"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38358",
+   "title": "Daily 신한생각 (12월 1일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 93,
+   "url": "https://stock.naver.com/research/daily/38358"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38361",
+   "title": "유안타 AI 미국 주식시장 마감 시황 (26.12.01)",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 92,
+   "url": "https://stock.naver.com/research/daily/38361"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41017",
+   "title": "글로벌 테크 - 돌고 돌아 ARR",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 92,
+   "url": "https://stock.naver.com/research/invest/41017"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41014",
+   "title": "12월 미국 주식시장 전략:드래곤볼",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 91,
+   "url": "https://stock.naver.com/research/invest/41014"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47333",
+   "title": "나는 K-뷰티, 그 후 러브콜은 계속된다",
+   "broker": "대신증권",
+   "item": "",
+   "views": 87,
+   "url": "https://stock.naver.com/research/industry/47333"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11638",
+   "title": "Daily Bond Morning Brief(2026.12.01)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 86,
+   "url": "https://stock.naver.com/research/debenture/11638"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11637",
+   "title": "Eugenes FICC Update",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 86,
+   "url": "https://stock.naver.com/research/debenture/11637"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38359",
+   "title": "Daily Morning Brief(2026.12.01)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 84,
+   "url": "https://stock.naver.com/research/daily/38359"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41016",
+   "title": "12월 중국 주식시장 전략: 복원의 시간",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 84,
+   "url": "https://stock.naver.com/research/invest/41016"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38357",
+   "title": "Daily Market Digest (12월 1일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 82,
+   "url": "https://stock.naver.com/research/daily/38357"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41012",
+   "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 주요 변수와 수급 회복의 지속성 점검",
+   "broker": "하나증권",
+   "item": "",
+   "views": 82,
+   "url": "https://stock.naver.com/research/invest/41012"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47332",
+   "title": "UFB 파산 관련 코멘트",
+   "broker": "대신증권",
+   "item": "",
+   "views": 81,
+   "url": "https://stock.naver.com/research/industry/47332"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41022",
+   "title": "[12월 주식시장 전망과 전략] 회복탄력성이 높은 투자대안을 찾아서",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 77,
+   "url": "https://stock.naver.com/research/invest/41022"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41015",
+   "title": "[IBKS Daily] Start with IBKS(2026.12.01) 증안펀드와 외국인 조합으로 5,200선 안착!",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 76,
+   "url": "https://stock.naver.com/research/invest/41015"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41020",
+   "title": "AI 저가매수세와 증안펀드 기대감, 외국인 주도 반등 지속",
+   "broker": "대신증권",
+   "item": "",
+   "views": 69,
+   "url": "https://stock.naver.com/research/invest/41020"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41019",
+   "title": "「디지털자산기본법」 정부안 3가지 관전 포인트",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 67,
+   "url": "https://stock.naver.com/research/invest/41019"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38360",
+   "title": "국내주식 마감 시황 (26.11.30) - 주도주는 여전히 반도체",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 65,
+   "url": "https://stock.naver.com/research/daily/38360"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14084",
+   "title": "10월 한국 산업활동동향: 견고한 제조업",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 62,
+   "url": "https://stock.naver.com/research/economy/14084"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41021",
+   "title": "주간 금리·환율 전망",
+   "broker": "대신증권",
+   "item": "",
+   "views": 59,
+   "url": "https://stock.naver.com/research/invest/41021"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41018",
+   "title": "12월 국내 주식시장 전략: 기다림의 기회비용",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 57,
+   "url": "https://stock.naver.com/research/invest/41018"
+  }
+ ]
+}
