@@ -1,3 +1,4 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: chart-daily
 # Seok's Picker(/chart/, 예전 이름 Seok's Chart) 매일 갱신: 미국 상장 시총 상위 100(ADR 포함, 순위는 매달 월간 작업이 확인) + 요청 종목(chart/db/watch.json)
 # - 화~토 06:35 KST(미국 장 마감 뒤, 2026-11-26 O-picker-2로 07:10에서 당김 — Bridge 아침 총평이 이 판정을 받고 시작): 시세 받기 → 전 종목 특징 계산(시장 폭·순위용) → 상위 100 + 요청 종목 파일만 다시 씀
@@ -7,16 +8,16 @@ name: chart-daily
 # - Actions 탭의 'Run workflow'로 언제든 수동 실행, 분석 코드·모델이 바뀌어 올라오면 바로 한 번 실행
 # - 예비 실행 07:30 KST: 06:35 실행이 그날 미국 종가를 못 받았을 때(top10.json asof가 지난 미국 거래일이 아닐 때)만 다시 돈다. 받았으면 바로 끝
 on:
-  schedule:
-    - cron: "35 21 * * 1-5"
-    - cron: "30 22 * * 1-5"
+#  schedule:
+#    - cron: "35 21 * * 1-5"
+#    - cron: "30 22 * * 1-5"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "chart/tools/**"
-      - "chart/data/model/**"
-      - ".github/workflows/chart-daily.yml"
+#  push:
+#    branches: [main]
+#    paths:
+#      - "chart/tools/**"
+#      - "chart/data/model/**"
+#      - ".github/workflows/chart-daily.yml"
 permissions:
   contents: write
   actions: write

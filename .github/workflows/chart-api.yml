@@ -1,3 +1,4 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: "chart-api (서버로 옮김 — 쓰지 않음)"
 # ※ 서버로 옮김(O-picker-화면전환 2026-11-29) — 쓰지 않음. 화면 단추는 Picker 서버 받는 곳(https://picker-api.3-34-169-45.sslip.io,
 #   core/runner/README.md 8절, 실행기 작업 chart-api-sayo-request)이 받고, 아침·주말 갱신은 서버 실행기 작업(chart-api-sayo-auto·chart-api-sayo-weekend)이 한다.
@@ -29,10 +30,10 @@ on:
       req:
         description: "화면이 이 실행을 찾는 표시"
         default: ""
-  schedule:
-    - cron: "43 1 * * 6"    # 토 10:43 KST 주간 판정
-    - cron: "13 5 * * 6"    # 예비(깃허브 예약이 늦거나 빠질 때 — 이미 했으면 바로 끝)
-    - cron: "17 4 * * 6,0"  # 토·일 13:17 KST 사요 주말 갱신 — 시총 50위 밖 네 명 판정 하루 2종목(선생님 결정 11/29)
+#  schedule:
+#    - cron: "43 1 * * 6"    # 토 10:43 KST 주간 판정
+#    - cron: "13 5 * * 6"    # 예비(깃허브 예약이 늦거나 빠질 때 — 이미 했으면 바로 끝)
+#    - cron: "17 4 * * 6,0"  # 토·일 13:17 KST 사요 주말 갱신 — 시총 50위 밖 네 명 판정 하루 2종목(선생님 결정 11/29)
 permissions:
   contents: write
 concurrency:
