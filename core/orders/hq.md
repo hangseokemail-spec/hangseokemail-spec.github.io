@@ -319,3 +319,15 @@ index e1e811d..b224040 100755
 ## O-hq-12월1일판단 12/1 아침 진단·시세 점검의 '지휘 본부 판단 필요' 답 실행 (12/1 09:42 지휘 본부 결정 — 선생님 원칙: 토큰은 아끼되 판정 정확성은 떨어뜨리지 않음)  [상태: 완료(2026-12-01 10:10 — A 실행기, 회신 replies/2026-12-01-*-hq-12월1일판단.md · ④는 규칙상 '전날 값'까지(Benzinga 인용 서버 자동), 그날 값은 Gemini 예비 — 대안은 회신)]
 - 할 일: ① 주문 기록(O-paper-12호수정판·O-hq-재발방지 더함, O-hq-시세판정점검·O-top100-묵음·O-hq-공동시세풀은 이미 완료로 있음) ② Bridge 판 `confirm` 칸을 desk 총평 머리에 작은 한 줄 ③ 레딧 Gemini 끄고 GPT 레딧만(12/2 04:40 첫 결과는 준비표) ④ CNN 공포·탐욕 자동 수집 서버 작업(현황판, 06:20 전, 키 없는 공개 출처, 실패하면 전날 값+준비표 missing, Gemini 손 입력은 예비) ⑤ deploy-site `max_per_day` 30, 수정판·발행 푸시(news·허브 desk)는 한도·fast 창과 상관없이 즉시, 08:25 실패 원인은 밤 runner_log로 ⑥ 토큰 절감(정확성 보호 장치 포함): Bridge '조용한 날' 길(문턱 밑이면 분석가 1명+의장 확인, 첫 2주 그림자 3인 판 비교 — 다르면 멈추고 편지)·자리별 묶음·공통 블록 캐싱 / Picker 국면 2거래일 유지·공통 블록 캐시·자산관리사 상한(정확성 영향 없다고 확인된 것만) / TOP100 earn-watch 서버 작업·견본 줄이기·윤문 차이만 ⑦ wip/actions-off 갈래 5개 저장소 main에 합침, Claude 배포 예약 5개는 deploy-site 한도 문제가 이틀 풀릴 때까지 유지(끄기는 지휘 본부) ⑧ 회신.
 - 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 80만)
+
+## O-hq-드라이브감시 AWS 서버가 드라이브 지시함을 1~2분마다 직접 읽어 처리 (12/1 14:49 선생님 "되는 쪽으로" — 지시서 20261201-1455 [2], 16:18 "AWS를 적극 활용하는거 처리가 되었어?")  [상태: 새로]
+- 전제(12/1 16:35 끝남): 서버에 rclone 설치, seoks 사용자(HOME=/srv/seoks/home) rclone 원격 `seoks-drive:` 연결 — `rclone lsd "seoks-drive:AI/Seoks App"` 성공. backup.sh는 seoks-drive:를 먼저 쓰도록 고쳤고 backup-drive 작업을 켬(지휘 본부 채팅, 이 커밋).
+- 할 일:
+  ① 서버 작업 `drive-inbox`(fast, 2분마다, flock, 코드만 — 클로드 토큰 0): `seoks-drive:AI/Seoks App/지시함` 바로 아래 문서('00 지시서 틀'·'전달됨' 제외)를 `--drive-export-formats txt`로 받아 **비공개 seoks-ledger `dispatch/<받는 곳>/<파일 이름>.md`**에 옮김(맨 위 `출처: 드라이브 지시함 <파일 ID>`) → 푸시 → 원본을 `지시함/전달됨`으로 `rclone moveto` → 신호 수신기를 서버 signal-watch와 같은 방법(SIG_TOKEN_hq, routes.json receiver)으로 깨움(덧붙인 말 `[서브 지휘선] seoks-ledger dispatch/… N장`). 공개 허브가 아니라 비공개 장부에 두는 이유: 지시서에 선생님 개인 내용이 섞일 수 있음. 상한·보호 창·장부는 core/dispatch/README.md 3·5절과 같게(log는 허브 core/dispatch/log.jsonl, 경로만).
+  ② 줍기 예약(trig_016sF8ekw7mi4TpkiVFCjmhb)은 drive-inbox가 이틀 맞게 돈 뒤 하루 두 번(12:07·21:07) 안전망으로 줄임 — 예약 고치기는 지휘 본부 채팅 몫이니 회신에 '줄여도 됨'만.
+  ③ 회신함: 수신기·실행기가 드라이브에서 온 지시에 답할 때 드라이브 `AI/Seoks App/회신함/<보낸 곳>/`에 문서(서버가 rclone으로 올려도 됨) — core/dispatch/README.md·core/signal/README.md에 한 줄.
+  ④ 서버 정리: /etc/seoks/secrets.env 15번째 줄(이름 없이 이메일만 있는 줄)과 23번째 줄(DART_API_KEY 이름 뒤 깨진 글자)을 지우고, 잘못 들어간 GDRIVE_RCLONE_TOKEN 줄(access_token만 들어감)도 지움 — 값은 어디에도 출력·기록하지 않음. DART 키는 선생님이 새로 받아 `sudo seoks-secret DART_API_KEY`로 다시 넣을 예정(16:30 화면에 노출).
+  ⑤ 2026-12-01 지시함 8장은 이미 허브 core/dispatch/hq/에 있으니 drive-inbox 시험은 새 지시서 한 장(받는 곳 hq, '시험 — 처리 필요 없음')으로.
+  ⑥ core/WIKI.md 연락 길 줄, core/runner/README.md 작업표, core/storage/README.md(rclone 연결됨) 한 줄씩.
+- 완료 기준: drive-inbox 시험 지시서가 2분 안에 seoks-ledger dispatch/hq/에 생기고 드라이브 전달됨으로 옮겨짐, 수신기 실행 1회, 회신 core/orders/replies/<날짜>-<시각>-hq-드라이브감시.md.
+- 실행: A 실행기

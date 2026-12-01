@@ -90,7 +90,10 @@ report() {
 
 drive() {
   command -v rclone >/dev/null || { echo "rclone이 서버에 없음 — bootstrap에 'apt-get install -y rclone' 한 줄이 필요(O-hq-14 남은 일)"; exit 1; }
-  [ -n "${GDRIVE_RCLONE_TOKEN:-}" ] || { echo "GDRIVE_RCLONE_TOKEN 없음 — 선생님 확인 필요(새 키)"; exit 1; }
+  # 드라이브 연결: rclone 원격 seoks-drive:(12/1 선생님이 seoks 사용자 설정에 넣음)가 있으면 그것, 없으면 GDRIVE_RCLONE_TOKEN
+  local RM="gdrive:"
+  if rclone listremotes 2>/dev/null | grep -qx 'seoks-drive:'; then RM="seoks-drive:"
+  else [ -n "${GDRIVE_RCLONE_TOKEN:-}" ] || { echo "드라이브 연결 없음(seoks-drive 원격·GDRIVE_RCLONE_TOKEN 둘 다 없음)"; exit 1; }; fi
   [ -d "$M" ] || { echo "거울이 아직 없음 — backup-repos가 먼저 돌아야 함"; exit 1; }
   local W="$B/drive-$D" path="${GDRIVE_BACKUP_PATH:-AI/Seoks App/백업}"
   rm -rf "$W"; mkdir -p "$W"
@@ -100,15 +103,15 @@ drive() {
       || { echo "묶음 실패: $r"; rm -f "$W/$r.bundle"; }
   done
   # rclone 설정은 환경 변수로만(설정 파일에 토큰을 쓰지 않음). 범위 drive — 선생님이 만든 'AI' 폴더를 보려면 drive.file로는 안 됨
-  export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive RCLONE_CONFIG_GDRIVE_TOKEN="$GDRIVE_RCLONE_TOKEN"
-  [ -n "${GDRIVE_CLIENT_ID:-}" ] && export RCLONE_CONFIG_GDRIVE_CLIENT_ID="$GDRIVE_CLIENT_ID" RCLONE_CONFIG_GDRIVE_CLIENT_SECRET="${GDRIVE_CLIENT_SECRET:-}"
-  rclone copy "$W" "gdrive:$path/$D" --transfers 2 --drive-chunk-size 8M --low-level-retries 5 -q
+  [ "$RM" = "gdrive:" ] && export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive RCLONE_CONFIG_GDRIVE_TOKEN="$GDRIVE_RCLONE_TOKEN"
+  [ "$RM" = "gdrive:" ] && [ -n "${GDRIVE_CLIENT_ID:-}" ] && export RCLONE_CONFIG_GDRIVE_CLIENT_ID="$GDRIVE_CLIENT_ID" RCLONE_CONFIG_GDRIVE_CLIENT_SECRET="${GDRIVE_CLIENT_SECRET:-}"
+  rclone copy "$W" "${RM}$path/$D" --transfers 2 --drive-chunk-size 8M --low-level-retries 5 -q
   echo "드라이브: $path/$D 에 $(ls "$W" | wc -l)개 · $(du -sm "$W" | cut -f1)MB"
   rm -rf "$W"
   # 드라이브에는 DRIVE_KEEP벌만
   local n=0
-  for old in $(rclone lsf --dirs-only "gdrive:$path" 2>/dev/null | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}/$' | sort -r); do
-    n=$((n+1)); [ "$n" -le "$DRIVE_KEEP" ] || rclone purge "gdrive:$path/$old" -q || true
+  for old in $(rclone lsf --dirs-only "${RM}$path" 2>/dev/null | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}/$' | sort -r); do
+    n=$((n+1)); [ "$n" -le "$DRIVE_KEEP" ] || rclone purge "${RM}$path/$old" -q || true
   done
 }
 

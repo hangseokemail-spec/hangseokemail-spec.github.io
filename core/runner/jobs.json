@@ -2372,7 +2372,7 @@
    "name": "backup-drive",
    "lane": "slow",
    "repo": "hangseokemail-spec.github.io",
-   "enabled": false,
+   "enabled": true,
    "cron": [
     "10 9 * * 0"
    ],
@@ -2394,7 +2394,7 @@
    ],
    "timeout_min": 60,
    "nice": 19,
-   "note": "O-hq-14(11/29) 꺼 둠 — 선생님 확인 필요(새 키): 드라이브 OAuth 토큰(rclone authorize \"drive\", 범위 drive)과 서버 rclone 설치. 매주 일요일 09:10 거울마다 git bundle → 드라이브 AI/Seoks App/백업/<날짜>/, 4벌 보관",
+   "note": "12/1 16:35 켬 — 서버 rclone 설치·seoks 사용자 rclone 원격 seoks-drive: 연결됨(선생님). backup.sh가 seoks-drive:를 먼저 씀. 매주 일요일 09:10 거울마다 git bundle → 드라이브 AI/Seoks App/백업/<날짜>/, 4벌 보관",
    "need_1201": "아니오",
    "mem_measured": "추정 80~200MB(bundle 팩 계산 + rclone)",
    "where": "server",
