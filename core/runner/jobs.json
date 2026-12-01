@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-01 16:5x KST (A 실행기 — O-hq-드라이브감시: drive-inbox 2분마다 더함)",
+ "updated": "2026-12-01 21:40 KST — O-hq-리포트함일원화(report-sync·report-gather, tg-getfeed-pdf·report-keep 리포트함 올리기)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2996,13 +2996,10 @@
     "GDRIVE_CLIENT_ID",
     "GDRIVE_CLIENT_SECRET"
    ],
-   "vars": {
-    "GDRIVE_REPORT_PATH": "AI/Seoks App/리포트"
-   },
    "where_why": "링크된 네이버 리서치 원문을 크롬으로 받음",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 긴 보관은 드라이브 AI/Seoks App/리포트/<YYYY-MM>/: GDRIVE_RCLONE_TOKEN(backup-drive와 같은 키)이 들어오면 저절로 올림, 그 전엔 seoks-ledger가 임시 창고"
+   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만)"
   },
   {
    "name": "stock-toss-check",
@@ -3131,7 +3128,8 @@
    "nice": 15,
    "commit": {
     "paths": [
-     "reports/keep"
+     "reports/keep",
+     "reports/drive"
     ],
     "message": "리포트 보관 {kst_date} {kst_hm} — 새로 {out:kept|0}건(서버)"
    },
@@ -3139,8 +3137,58 @@
    "where_why": "네이버 리서치를 크롬으로 엶 · 원문은 서버 디스크",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전)",
+   "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전) · 12/1 O-hq-리포트함일원화: 보관한 원문을 받자마자 드라이브 AI/경제 리포트함에도(core/reports/drive.py, 장부 reports/drive/keep.jsonl)",
    "need_1201": "좋음"
+  },
+  {
+   "name": "report-sync",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "7,37 * * * *"
+   ],
+   "late_ok_min": 20,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/drive.py\" sync --ledger ."
+   ],
+   "timeout_min": 8,
+   "commit": {
+    "paths": [
+     "reports/drive"
+    ],
+    "message": "경제 리포트함 반영완료 옮기기 {kst_date} {kst_hm}(서버 report-sync)"
+   },
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(rclone 목록·시트 csv, 파이썬 표준 라이브러리)",
+   "note": "O-hq-리포트함일원화(12/1 선생님 \"거기에서 반영한 것들은 반영완료에 적용하면 될듯 해. 지우진 말고\"): 반영 기록 시트를 csv로 읽어 '반영한 앱'이 적혔거나 옮김 칸이 '드라이브 거절'인 줄의 파일을 리포트함 → 반영완료로 rclone moveto, 시트 옮김 칸에 '서버 옮김'(시트 쓰기가 안 되면 reports/drive/moved.jsonl에만). 서버가 올린 파일 중 시트에 없는 줄도 이때 적음(안 되면 장부 대기 → 앱·실행기가 drive.py sheet-pending으로 옮김). 지우기 명령은 쓰지 않음(copyto·moveto만). 보호 창 상관없음(발행 저장소 아님)",
+   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험"
+  },
+  {
+   "name": "report-gather",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "once": "2026-12-01T22:50",
+   "once_until": "2026-12-02T03:30",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/drive.py\" gather --ledger ."
+   ],
+   "timeout_min": 90,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/drive"
+    ],
+    "message": "경제 리포트함 한 번 모으기 {kst_date} {kst_hm}(서버 report-gather)"
+   },
+   "where": "server",
+   "where_why": "서버 share/reports/keep 원문과 드라이브 연결이 서버에만",
+   "mem_mb": 80,
+   "mem_src": "추정(rclone 받기·올리기)",
+   "note": "O-hq-리포트함일원화 ③ 한 번 모으기(지우지 않음): seoks-ledger reports/<YYYY-MM>/ PDF·서버 share/reports/keep 원문·드라이브 AI/Seoks App/리포트·AI/석스 페이퍼/리포트(그 안 적용완료 → 반영완료)를 리포트함으로 복사. 같은 md5면 건너뜀, 옛 자리는 그대로. 개수는 reports/drive/gather.json. 다시 돌리려면 once 값을 바꿈",
+   "tested": "12/1 작업공간 가짜 rclone으로 네 곳 복사·두 번째 실행 모두 '이미 있음' 시험"
   },
   {
    "name": "etf-board",

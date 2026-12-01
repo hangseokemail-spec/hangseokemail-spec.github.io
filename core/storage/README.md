@@ -22,7 +22,7 @@
 - 키·비밀번호·보유 종목은 어디에도 쓰지 않는다.
 
 ## 4. 서버 쪽 일 (11/30 14:30 지휘 본부 대화 서버 작업 몫 — 이 파일은 규칙만)
-- **rclone 연결됨(12/1 16:35)**: 서버 seoks 사용자(HOME=/srv/seoks/home)에 rclone 원격 `seoks-drive:` — backup-drive(일 09:10)·drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger `dispatch/`)가 씀. 남은 것: reports PDF를 드라이브로 옮기기, 월 묶음·주 1회 git bundle 백업(서버 cron, 코드라 토큰 0), 90일 넘은 snap 정리.
+- **rclone 연결됨(12/1 16:35)**: 서버 seoks 사용자(HOME=/srv/seoks/home)에 rclone 원격 `seoks-drive:` — backup-drive(일 09:10)·drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger `dispatch/`)가 씀. 12/1 O-hq-리포트함일원화: 리포트 원문은 서버가 받자마자 드라이브 `AI/경제 리포트함`에 올리고(core/reports/drive.py) 옛 자리 원문은 report-gather가 한 번 복사(seoks-ledger `reports/` 무게 덜기는 선생님이 따로 말할 때). 남은 것: 월 묶음·주 1회 git bundle 백업(서버 cron, 코드라 토큰 0), 90일 넘은 snap 정리.
 
 ## 5. 지금 PDF를 깃허브(seoks-ledger `reports/`)에 커밋하는 곳 (11/30 12:20 조사 — 고치기는 rclone 뒤)
 | 서버 작업(`core/runner/jobs.json`) | 코드 | 쓰는 자리 |

@@ -74,11 +74,14 @@ def main():
         p['kst'] = kst.isoformat(timespec='minutes')
         with open(os.path.join(D, f'{kst.date().isoformat()}.jsonl'), 'a', encoding='utf-8') as f:
             f.write(json.dumps(p, ensure_ascii=False) + '\n')
+        bro = dict(_brokers_of(p))
         for u in p['links']:
             m = re.search(r'stock\.naver\.com/research/(\w+)/(\d+)', u)
             if m:
                 key = f'{m.group(1)}/{m.group(2)}'
                 links.setdefault(key, {'cat': m.group(1), 'nid': m.group(2), 'first_post': p['id'], 'first_seen': p['kst'], 'pdf': None})
+                if bro.get(m.group(2)) and not links[key].get('broker'):
+                    links[key]['broker'] = bro[m.group(2)]
     analysis(new)
     if new:
         st['last_id'] = new[-1]['id']
@@ -148,8 +151,34 @@ def has_mp(text):
     return any(w in text for w in MP_WORDS) and sum(text.count(w) for w in MP_TABLE) >= 2
 
 
+def _drive():
+    """core/reports/drive.py(경제 리포트함 한 곳 — O-hq-리포트함일원화 12/1)를 같은 폴더에서 읽는다."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import drive  # noqa: E402
+    return drive
+
+
+def _brokers_of(post):
+    try:
+        return _drive().brokers_of(post)
+    except Exception:
+        return []
+
+
+def to_box(box, f, v, day):
+    """원문 한 벌을 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로(같은 리포트면 안 올림). 드라이브 이름·'dup:…'·None."""
+    if box is None:
+        return None
+    try:
+        return box.put(f, _drive().drive_name(day, v.get('broker'), v.get('title')), '텔레그램', key=f"{v['cat']}/{v['nid']}",
+                       meta={'broker': v.get('broker', ''), 'pages': v.get('pages'), 'us': v.get('us')})
+    except Exception as e:
+        print('리포트함 올리기 실패', v.get('nid'), type(e).__name__)
+        return None
+
+
 def to_drive(f, month):
-    """보관한 원문 한 벌을 드라이브에 올린다(rclone, 설정은 환경 변수로만 — 토큰을 파일에 쓰지 않음). 키가 없으면 조용히 건너뜀."""
+    """(12/1부터 안 씀 — to_box가 대신) 예전 'AI/Seoks App/리포트/<YYYY-MM>/' 올리기."""
     import shutil, subprocess
     tok = os.environ.get('GDRIVE_RCLONE_TOKEN')
     if not tok or not shutil.which('rclone'):
@@ -197,13 +226,23 @@ def _queue(path, row):
 def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
     """아직 안 본 네이버 리서치 링크를 열어(크롬으로 리포트 화면을 열어 화면이 부르는 PDF 주소를 씀) 위 원문 규칙대로 가른다."""
     import asyncio, tempfile
-    todo = [v for v in links.values() if not v.get('pdf')][-limit:]
-    for v in todo:  # 국내 종목분석은 열지 않는다(미국 주식만)
-        if v['cat'] == 'company':
-            v.update(pdf='skip', us=False, kept=False, why='국내 종목분석')
-    todo = [v for v in todo if not v.get('pdf')]
+    # 12/1 20:27 선생님 "텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고" — 미국 아님·국내 종목도 원문을
+    # 드라이브 경제 리포트함에 올린다(드라이브는 넉넉). 원장(seoks-ledger)에 남기는 원문·큐(deep/brief/mp)는 예전 규칙 그대로(미국만).
+    # 국내 종목분석은 사흘 안에 처음 본 것만 연다(그 앞 것은 예전처럼 건너뜀), 미국 쪽 칸을 먼저 연다.
+    cut = (dt.datetime.now(KST) - dt.timedelta(days=3)).isoformat(timespec='minutes')
+    for v in links.values():
+        if not v.get('pdf') and v['cat'] == 'company' and v.get('first_seen', '') < cut:
+            v.update(pdf='skip', us=False, kept=False, why='국내 종목분석(사흘 지남)')
+    rest = [v for v in links.values() if not v.get('pdf')]
+    main_ = [v for v in rest if v['cat'] != 'company'][-limit:]
+    todo = main_ + [v for v in rest if v['cat'] == 'company'][-max(0, limit - len(main_)):] if limit > len(main_) else main_
     if not todo:
         return
+    try:
+        box = _drive().Box(os.path.dirname(os.path.abspath(OUT)), 'tg') if _drive().remote()[0] else None
+    except Exception as e:
+        print('리포트함 연결 실패', type(e).__name__)
+        box = None
     tmp = tempfile.mkdtemp(prefix='tgpdf-')
     now = dt.datetime.now(KST).isoformat(timespec='minutes')
 
@@ -244,8 +283,9 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 v['kept'] = bool(v['us'])  # 11/29 18:20 — 미국이면 쪽수와 상관없이 보관(드라이브가 긴 창고)
                 v['deep'] = bool(v['us'] and pages >= MIN_PAGES)
                 if not v['kept']:
+                    v['drive'] = to_box(box, t, v, day)  # 12/1 — 미국 아님도 드라이브 리포트함에는 올림
                     v['pdf'] = 'dropped'
-                    v['why'] = '미국 아님'
+                    v['why'] = '미국 아님(원장엔 안 둠, 드라이브 리포트함엔 올림)'
                     os.remove(t)
                     continue
                 folder = os.path.join(OUT, day[:7])
@@ -255,7 +295,7 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 os.replace(t, f)
                 v['pdf'] = os.path.relpath(f, OUT)
                 v['mp'] = has_mp(_pdf_text(f))
-                v['drive'] = to_drive(f, day[:7])
+                v['drive'] = to_box(box, f, v, day)
                 row = {'key': f"{v['cat']}/{v['nid']}", 'day': day, 'title': v['title'], 'pages': pages,
                        'pdf': v['pdf'], 'drive': v['drive'], 'mp': v['mp'], 'queued': now}
                 _queue(DEEP_Q if v['deep'] else BRIEF_Q, row)
@@ -266,7 +306,7 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
     kept = sum(1 for v in todo if v.get('kept'))
     deep = sum(1 for v in todo if v.get('deep'))
     print(f"링크 {len(todo)}건 확인 — 원문 보관(미국) {kept}건(깊은 분석 {MIN_PAGES}쪽 이상 {deep}·요지 {kept - deep}), "
-          f"드라이브 {sum(1 for v in todo if v.get('drive'))}건, 모델 포트 {sum(1 for v in todo if v.get('mp'))}건, "
+          f"드라이브 리포트함 {sum(1 for v in todo if v.get('drive') and not str(v['drive']).startswith('dup:'))}건(이미 있음 {sum(1 for v in todo if str(v.get('drive') or '').startswith('dup:'))}), 모델 포트 {sum(1 for v in todo if v.get('mp'))}건, "
           f"버림 {sum(1 for v in todo if v.get('pdf') == 'dropped')}건, PDF 없음 {sum(1 for v in todo if v.get('pdf') == 'none')}건")
 
 

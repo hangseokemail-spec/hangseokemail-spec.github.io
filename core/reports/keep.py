@@ -14,7 +14,7 @@
 원천: 네이버 증권 리서치 공개 화면(core/reports/SOURCES.md 2-1) + 텔레그램 @getfeed가 이미 받아 둔 원문(reports/telegram/getfeed/links.json의 쪽수)
 두는 곳
   원문 PDF: 서버 디스크 $RUNNER_ROOT/share/reports/keep/<kind>/<YYYY-MM>/ (깃 저장소에 PDF를 쌓으면 금세 1GB를 넘어서)
-            드라이브 키(GDRIVE_RCLONE_TOKEN)가 들어오면 'AI/Seoks App/리포트/보관/<kind>/'에도 — telegram.py to_drive와 같은 길(나중)
+            12/1부터 받자마자 드라이브 'AI/경제 리포트함' 바로 아래에도 YYYYMMDD_증권사_제목.pdf로(core/reports/drive.py, O-hq-리포트함일원화)
   목록:     원장 reports/keep/index.json(전체) · reports/keep/<날짜>.json(그날 새로 보관한 것) — 제목·증권사·날짜·칸·쪽수·원문 주소·서버 경로
   한 번 본 nid는 index.json의 seen에 남겨 다시 내려받지 않는다.
 """
@@ -217,6 +217,13 @@ def main():
     cand.sort(key=lambda r: r['date'], reverse=True)
     cand.sort(key=lambda r: 0 if (REC.search(r['title']) or DEEP.search(r['title'])) else 1 if r['cat'] == '산업분석' else 2)
     todo = cand[:a.max]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import drive  # noqa: E402 — 경제 리포트함 한 곳(core/reports/drive.py)
+    try:
+        box = drive.Box(a.ledger, 'keep') if drive.remote()[0] else None
+    except Exception as e:
+        print('리포트함 연결 실패', type(e).__name__)
+        box = None
     urls = asyncio.run(pdf_urls(todo)) if todo else {}
     for r in todo:
         u = urls.get(r['nid'])
@@ -261,6 +268,12 @@ def main():
             if who:
                 row['speakers'] = [x['name'] for x in who]
                 row['abroad'] = ab
+            if box is not None:  # 12/1 O-hq-리포트함일원화 — 받자마자 드라이브 AI/경제 리포트함에
+                try:
+                    row['drive'] = box.put(f, drive.drive_name(r['date'], r['broker'], r['title']), '네이버', key=r['key'],
+                                           meta={'broker': r['broker'], 'kind': kind, 'pages': pg})
+                except Exception as e:
+                    print('리포트함 올리기 실패', r['nid'], type(e).__name__)
             idx['kept'][r['key']] = row
             new.append(row)
         else:
@@ -283,7 +296,8 @@ def main():
     by = {}
     for r in new:
         by[r['kind']] = by.get(r['kind'], 0) + 1
-    print(f"후보 {len(cand)} · 쪽수 잰 원문 {checked} · 못 받음 {fail} · 새로 보관 {len(new)} {by} · 전체 보관 {len(idx['kept'])}")
+    print(f"후보 {len(cand)} · 쪽수 잰 원문 {checked} · 못 받음 {fail} · 새로 보관 {len(new)} {by} · 전체 보관 {len(idx['kept'])}"
+          + (f" · 드라이브 리포트함 {box.n}" if box is not None else ' · 드라이브 연결 없음'))
     for r in new[:30]:
         print(f"  [{r['kind']}] {r['date']} {r['broker']} {r['title'][:50]} ({r['pages']}쪽)")
     gho = os.environ.get('GITHUB_OUTPUT')
