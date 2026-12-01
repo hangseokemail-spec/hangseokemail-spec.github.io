@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-01T19:05:19+09:00",
+ "checked_at": "2026-12-02T07:51:45+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ANTHROPIC_API_KEY": {
@@ -10,7 +10,7 @@
   },
   "DART_API_KEY": {
    "status": "ok",
-   "why": "DART 상태 000 · 길이 131자, 40자 16진수 있음(앞뒤에 다른 글자 섞임)"
+   "why": "DART 상태 000 · 길이 40자, 40자 16진수 있음"
   },
   "FINVIZ_API_KEY": {
    "status": "ok"
@@ -30,9 +30,7 @@
    "status": "ok"
   },
   "GITHUB_TOKEN": {
-   "status": "ok",
-   "expires_kst": "2027-11-28",
-   "days_left": 361.2
+   "status": "bad"
   },
   "KIS": {
    "status": "ok"
