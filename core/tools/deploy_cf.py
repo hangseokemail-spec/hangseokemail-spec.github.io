@@ -136,9 +136,18 @@ def main():
     cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', site, '--project-name', PROJECT,
                                                              '--branch', 'main', '--commit-dirty=true']
     env.setdefault('NODE_OPTIONS', '--max-old-space-size=256')
-    r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=site)
-    tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
-    print('\n'.join(l for l in tail if 'TOKEN' not in l))
+    # Cloudflare 쪽 일시 오류(12/1 08:25 'Failed to publish your Function. Got error: Unknown internal error occurred.')는
+    # 25초 쉬고 한 번만 다시 올린다(O-hq-12월1일판단 ⑤). 다른 오류(인증·파일)는 바로 실패.
+    import time
+    for attempt in (1, 2):
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=site)
+        out = (r.stdout + r.stderr)
+        tail = out.strip().splitlines()[-6:]
+        print('\n'.join(l for l in tail if 'TOKEN' not in l))
+        if r.returncode == 0 or attempt == 2 or not re.search(r'internal error|Unknown internal|5\d\d|timed? ?out|ECONNRESET|fetch failed', out, re.I):
+            break
+        print('Cloudflare 일시 오류로 보임 — 25초 뒤 한 번 더')
+        time.sleep(25)
     sys.exit(r.returncode)
 
 
