@@ -129,7 +129,7 @@ def paper_items():
     item('research_gpt', 'GPT 조사원', '04:55', st, (rg or {}).get('error', '')[:120] if rg else '',
          committed('news-data', f'{rd}/research_gpt.json'), 'nd-research-gpt', used_by='paper')
     t = sum(int((raw('news-data', f'{rd}/{f}.json') or {}).get('threads') or 0) for f in ('reddit_gpt', 'reddit_gemini'))
-    item('reddit', '레딧(GPT·Gemini)', '05:45', 'ok' if t else 'bad', f'글 {t}개', None, None, sev='low', used_by='paper')
+    item('reddit', '레딧(GPT — Gemini는 12/1 끔)', '05:45', 'ok' if t else 'bad', f'글 {t}개', None, None, sev='low', used_by='paper')
     mk = raw('news-data', f'{rd}/markets.json') or {}
     mt = (mk.get('^GSPC') or {}).get('time', '')
     got = committed('news-data', f'{rd}/markets.json')
@@ -151,7 +151,7 @@ def wind_items():
     asof = ((lt or {}).get('asof') or {})
     fg_got = committed('seoks', 'data/manual.json')
     fg_ok = asof.get('fg', '') >= U.isoformat()
-    item('wind_fg', 'CNN 공포·탐욕(풍향계 손 입력)', '06:30', 'ok' if fg_ok else 'missing',
+    item('wind_fg', 'CNN 공포·탐욕(서버 seoks-fg 전날 값·Gemini 손 입력 예비)', '06:30', 'ok' if fg_ok else 'missing',
          f'fg {asof.get("fg")}', fg_got if fg_ok else None, None, sev='mid', used_by='paper,bridge')
 
 

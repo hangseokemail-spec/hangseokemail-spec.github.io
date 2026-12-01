@@ -66,7 +66,8 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `env` `env_opt` `env_map` `vars` | 꼭 필요한 비밀값 이름 · 있으면 넣는 이름 · 다른 이름으로 넣기(`GITHUB_TOKEN←GH_TOKEN`) · 비밀 아닌 고정값 |
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
 | `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
-| `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 10번 + 정시 6번) |
+| `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
+| watch 칸의 `bypass_cap: true` | 그 감시가 바꾼 것이면 정시 창 밖이어도 `min_gap_min`·`max_per_day` 없이 바로 돈다(배포: news 전체·허브 `desk/**`·`core/bridge/editions/**` — 수정판·발행 푸시, 12/1 O-hq-12월1일판단). 한도로 밀린 감시 몫은 다음 감시 변화와 합쳐 둔다 |
 | `fast_watch` | 정시 창 빠른 감시 `[{repo, days, from, to, every_s, offset_s}]` — 그 창(KST)에는 tick 사이에도 `every_s`(30초)마다 `:05`·`:35`에 그 저장소 머리를 보고, 바뀌면 `min_gap_min`·`max_per_day` 없이 곧바로 돈다(두 자리 중 먼저 깬 쪽 하나 — 잠금 `fast`, 기록 `why: fast`·`seat: fast-big/light`). 배포: 화~토 06:25~06:35 seoks · 06:55~07:05 news · 08:25~08:35 허브, 토 07:25~07:35 news(O-hq-액션서버 11/29) |
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |

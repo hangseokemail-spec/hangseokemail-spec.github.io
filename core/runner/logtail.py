@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""서버 작업 로그 끝을 허브로(12/1 O-hq-12월1일판단 — deploy-site 08:25 실패 원인 보기).
+깨우기 `core/runner/kick/log-tail.txt`로 돈다. 비밀값이 섞이지 않게 긴 글자열·키 냄새 나는 줄은 가린다.
+쓰는 법: logtail.py --root /srv/seoks --jobs deploy-site --out core/ops/logtail.txt [--n 80]"""
+import argparse, glob, os, re, datetime as dt
+
+LONG = re.compile(r'[A-Za-z0-9_\-+/=]{28,}')
+RISKY = re.compile(r'(token|secret|password|passwd|authorization|bearer|api[_-]?key|cookie)', re.I)
+
+
+def clean(line):
+    line = line.rstrip('\n')[:400]
+    if RISKY.search(line) and ('=' in line or ':' in line):
+        return '‹키 냄새 나는 줄 가림›'
+    return LONG.sub('‹가림›', line)
+
+
+def tail(p, n):
+    try:
+        with open(p, encoding='utf-8', errors='replace') as f:
+            return [clean(x) for x in f.readlines()[-n:]]
+    except OSError as e:
+        return [f'(못 읽음: {e.__class__.__name__})']
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--root', default='/srv/seoks')
+    ap.add_argument('--jobs', default='deploy-site')
+    ap.add_argument('--out', default='core/ops/logtail.txt')
+    ap.add_argument('--n', type=int, default=80)
+    A = ap.parse_args()
+    out = [f'# 서버 작업 로그 끝 — {dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds")}', '']
+    for j in A.jobs.split(','):
+        out += [f'## {j}.log (끝 {A.n}줄)', *tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), '']
+    # wrangler 자체 기록(배포 실패 메모가 가리키는 곳) — 최근 3개의 오류 둘레만
+    homes = {os.path.expanduser('~'), os.path.join(A.root, 'home')}
+    logs = sorted({p for h in homes for p in glob.glob(os.path.join(h, '.config', '.wrangler', 'logs', '*.log'))}, key=os.path.getmtime)[-3:]
+    for p in logs:
+        rows = tail(p, 400)
+        hit = [i for i, x in enumerate(rows) if re.search(r'(✘|error|ERROR|Error|fail|429|limit|exceed)', x)]
+        pick = sorted({k for i in hit for k in range(max(0, i - 2), min(len(rows), i + 3))})[-60:]
+        out += [f'## wrangler {os.path.basename(p)} (오류 둘레 {len(pick)}줄)', *[rows[k] for k in pick], '']
+    os.makedirs(os.path.dirname(A.out) or '.', exist_ok=True)
+    open(A.out, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+    print('썼음', A.out, len(out), '줄')
+
+
+if __name__ == '__main__':
+    main()

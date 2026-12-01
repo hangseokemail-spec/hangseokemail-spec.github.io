@@ -574,7 +574,9 @@ def due(lane, job, js, heads, now, since=None):
             pass
     ch =watch_check(lane, job, js, heads) if job.get('watch') else []
     if ch:
-        js['pending'] = {'why': 'watch', 'changed': ch, 'at': now.isoformat()}
+        old = js.get('pending') or {}
+        keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
+        js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
     for a in job.get('after', []):
         need_change = a.endswith(':changed')
         an = a.split(':')[0]
@@ -590,6 +592,11 @@ def due(lane, job, js, heads, now, since=None):
         if nb and dt.datetime.fromisoformat(nb) > now:
             return None  # 게임 시간·메모리 넘침으로 미뤄 둔 것
         fast = bool(fast_active(job, now))  # 정시 창(fast_watch)에는 간격·하루 횟수 한도를 보지 않음
+        # bypass_cap 감시(12/1 O-hq-12월1일판단): 수정판·발행 푸시(news·허브 desk)가 바꾼 것이면 창 밖이어도 간격·하루 한도를 보지 않고 바로
+        urgent = {f"{w.get('repo', job.get('repo', HUB_REPO))}@{w.get('branch', 'main')}:{','.join(w.get('paths', ['**']))}"
+                  for w in job.get('watch', []) if w.get('bypass_cap')}
+        if urgent and js['pending'].get('why') == 'watch' and urgent & set(js['pending'].get('changed', [])):
+            fast = True
         gap = job.get('min_gap_min')
         if gap and not fast and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
             return None
@@ -1289,7 +1296,7 @@ def cmd_list():
     d, jobs = load_jobs()
     for j in jobs.values():
         print(f"{'○' if j.get('enabled', True) else '×'} {j.get('lane', 'main'):12s} {j['name']:24s} {j.get('repo', HUB_REPO):30s} "
-              f"{';'.join(j.get('cron', [])):40s} {j.get('note', '')[:50]}")
+              f"{';'.join(j.get('cron') or []):40s} {j.get('note', '')[:50]}")
 
 
 def main():
