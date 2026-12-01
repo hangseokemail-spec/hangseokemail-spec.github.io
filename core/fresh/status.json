@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-01 07:40 KST",
+ "checked_at": "2026-12-01 13:10 KST",
  "ok": false,
  "items": [
   {
@@ -67,7 +67,7 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-11-27",
+   "expected": "2026-11-30",
    "actual": "2026-11-30",
    "state": "ok",
    "msg": ""
@@ -77,31 +77,73 @@
    "app": "TOP100 일봉",
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
-   "state": "unknown",
-   "msg": "읽기 실패: HTTPError"
+   "expected": "2026-11-30",
+   "actual": "2026-11-30",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_live",
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
+   "actual": "12-01 06:52",
+   "expected": "장 밖(검사 안 함)",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "top100_px",
+   "app": "TOP100 가격 날짜",
+   "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
+   "retry": null,
+   "state": "warn",
+   "msg": "읽기 실패: KeyError (시험 줄 ~2026-12-03: 주의로만)"
+  },
+  {
+   "id": "top100_web",
+   "app": "TOP100 화면 가격 날짜",
+   "owner": "지휘 본부(deploy-site) · TOP100",
+   "retry": null,
+   "state": "warn",
+   "msg": "읽기 실패: KeyError (시험 줄 ~2026-12-03: 주의로만)"
+  },
+  {
+   "id": "pool_daily",
+   "app": "공동 시세 풀 일봉",
+   "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)",
+   "retry": "prices-daily",
+   "expected": "2026-11-30",
+   "actual": "2026-11-30",
+   "state": "ok",
+   "msg": ""
+  },
+  {
+   "id": "pool_live",
+   "app": "공동 시세 풀 장중",
+   "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
+   "retry": "prices-live",
    "state": "unknown",
-   "msg": "읽기 실패: HTTPError"
+   "msg": "읽기 실패: ValueError"
   }
  ],
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "mismatch",
+   "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 1.18,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 150.77
+     "close": 152.55
     },
     "Stock": {
+     "date": "2026-11-30",
+     "close": 152.55
+    },
+    "TOP100": {
      "date": "2026-11-30",
      "close": 152.55
     }
@@ -112,13 +154,17 @@
    "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 0.35,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 355.25
+     "close": 354.0
     },
     "Stock": {
+     "date": "2026-11-30",
+     "close": 354.0
+    },
+    "TOP100": {
      "date": "2026-11-30",
      "close": 354.0
     }
@@ -129,13 +175,17 @@
    "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 0.18,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 488.07
+     "close": 487.2
     },
     "Stock": {
+     "date": "2026-11-30",
+     "close": 487.2
+    },
+    "TOP100": {
      "date": "2026-11-30",
      "close": 487.2
     }
@@ -146,13 +196,17 @@
    "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 0.37,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 366.72
+     "close": 365.37
     },
     "Stock": {
+     "date": "2026-11-30",
+     "close": 365.37
+    },
+    "TOP100": {
      "date": "2026-11-30",
      "close": 365.37
     }
@@ -160,16 +214,20 @@
   },
   {
    "ticker": "AVGO",
-   "state": "mismatch",
+   "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 0.82,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 326.95
+     "close": 324.3
     },
     "Stock": {
+     "date": "2026-11-30",
+     "close": 324.3
+    },
+    "TOP100": {
      "date": "2026-11-30",
      "close": 324.3
     }
@@ -177,22 +235,28 @@
   },
   {
    "ticker": "LLY",
-   "state": "mismatch",
+   "state": "ok",
    "newest": "2026-11-30",
    "behind": [],
-   "spread_pct": 0.61,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-11-30",
-     "close": 1402.79
+     "close": 1394.32
     },
     "Stock": {
      "date": "2026-11-30",
      "close": 1394.32
+    },
+    "TOP100": {
+     "date": "2026-11-30",
+     "close": 1394.3199
     }
    }
   }
  ],
- "retry": [],
- "summary": "늦음 2 · 주의 4"
+ "retry": [
+  "prices-live"
+ ],
+ "summary": "늦음 1 · 주의 3"
 }
