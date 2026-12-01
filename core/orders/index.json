@@ -7,10 +7,12 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "e142a2db67e0",
-  "updated": "2026-11-29 11:35 KST",
-  "open": [],
-  "pending": false,
+  "hash": "a469e7d78551",
+  "updated": "2026-12-01 21:33 KST",
+  "open": [
+   "O-etf-3"
+  ],
+  "pending": true,
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
