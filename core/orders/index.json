@@ -14,12 +14,12 @@
   "done_hash": "e142a2db67e0"
  },
  "guru13f": {
-  "hash": "d074c6ea9976",
-  "updated": "2026-12-01 12:25 KST",
+  "hash": "8910dcce7f14",
+  "updated": "2026-12-01 20:47 KST",
   "open": [
    "O-guru13f-1"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "d074c6ea9976"
  },
  "hq": {
@@ -70,8 +70,8 @@
   "pending": true
  },
  "top100": {
-  "hash": "d25a905acd27",
-  "updated": "2026-12-01 12:25 KST",
+  "hash": "b1964cacf0bd",
+  "updated": "2026-12-01 20:47 KST",
   "open": [],
   "pending": false,
   "done_hash": "d25a905acd27"
