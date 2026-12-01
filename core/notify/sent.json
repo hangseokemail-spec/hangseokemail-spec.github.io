@@ -8,5 +8,10 @@
   "result": "실패 — arg rc=1: for line in open(D + \".env\"): / ^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/.env' | stdin rc=1: for line in open(D + \".env\"): / ^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/.env'",
   "at": "2026-12-01T17:20:34+09:00",
   "tries": 3
+ },
+ "20261202-0720-아침준비.md": {
+  "result": "실패 — arg rc=1: acc = json.load(open(D + \"access.json\")) / ^^^^^^^^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/access.json' | stdin rc=1: acc = json.load(open(D + \"access.json\")) / ^^^^^^^^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/access.json'",
+  "at": "2026-12-02T07:20:14+09:00",
+  "tries": 1
  }
 }
