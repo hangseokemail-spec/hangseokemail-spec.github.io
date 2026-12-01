@@ -4,6 +4,7 @@
 
 ## 0. 깨우는 대상 = 「Seoks 신호 수신기」 하나 (O-hq-17, 11/29)
 - **서브 지휘선 지시서도 같은 방식으로 처리한다(O-hq-서브지휘선, 11/29)** — 덧붙인 말이 `[서브 지휘선]`으로 시작하면 `core/dispatch/<받는 곳>/` 지시서를 받는 곳(폴더 이름표 `core/dispatch/README.md` 2절)대로 이 README 4·6·8절처럼 처리하고, 끝나면 `- 처리:` 줄을 더해 `core/dispatch/<받는 곳>/done/`으로 옮기고 회신한다(자세히는 `core/dispatch/README.md` 4절).
+- **드라이브 지시함은 서버 `drive-inbox`가 2분마다 비공개 seoks-ledger `dispatch/<받는 곳>/`로 옮기고 수신기를 깨운다(O-hq-드라이브감시, 12/1)** — 덧붙인 말에 `seoks-ledger dispatch/`가 있으면 장부 쪽 지시서다. 처리 뒤 장부 `dispatch/<받는 곳>/done/`으로 옮기고, 드라이브에서 온 지시의 답은 seoks-ledger `dispatch/회신/<보낸 곳>/` 한 장(서버가 드라이브 `AI/Seoks App/회신함/<보낸 곳>/`에 올림 — `core/dispatch/README.md` 1-1·4-1절).
 - 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어, 선생님이 claude.ai/code/routines 에서 **API 트리거만 달린 루틴 「Seoks 신호 수신기」(`trig_01BMFPhUT8AhYNuoinpm4L2Q`, 저장소: 허브·seoks·news-data·seoks-ledger)** 를 만들었다. **모든 앱의 '즉시' 편지는 이 루틴 하나를 깨운다**(토큰 비밀값 `SIG_TOKEN_hq` — 감시는 `SIG_TOKEN_HQ`로 넣어도 찾는다).
 - `routes.json`의 앱 칸: `routine_id`·`token_secret` = 받는 루틴(지금은 모두 수신기), `home_routine` = 그 앱의 원래 예약(받는 곳 기록용, 부르지 않음). 나중에 어떤 앱 예약에 API 트리거를 붙이면 그 앱 칸만 그 예약으로 바꾸면 된다.
 - 수신기는 편지의 '받는 곳' 앱 지침(그 앱 저장소 CLAUDE.md)을 지키며 편지 한 장만 처리한다. 수신기에 붙지 않은 저장소(news·top100·guru13f·etf-tracker 등)를 고쳐야 하는 일이면 하지 않고 회신에 이유를 쓴다 → 지휘 본부가 주문서 실행기로 넘긴다.

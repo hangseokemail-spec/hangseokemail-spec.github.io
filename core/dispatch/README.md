@@ -1,6 +1,6 @@
 # 서브 지휘선 `core/dispatch/` — 드라이브 지시함으로 앱에 지시를 내려보내는 길
 
-상태: 액션 막힘 — 줍기 예약이 수신기를 직접 부름 (2026-11-29 21:52 시험: 깃허브가 'Actions has been disabled for this user' — 계정 단위로 Actions가 꺼져 push·정기·손 실행 모두 안 돈다. 워크플로·dispatch.py는 그대로 두고, 비밀 `SIG_TOKEN_hq`는 11/30 선생님이 Actions 비밀에 넣음 — 같은 날 손 실행 시험도 'Actions has been disabled for this user'로 거절. 깃허브 계정 묶임이 풀리고 시험이 성공하면 '정상'으로 바꾼다.)
+상태: **서버 drive-inbox가 2분마다 직접 줍는다**(2026-12-01 O-hq-드라이브감시 — 1-1절). 깃허브 Actions 길(`dispatch.yml`)은 계정 단위로 꺼져 있어(11/29·11/30 'Actions has been disabled for this user') 쉬고, 줍기 예약(`trig_016sF8ekw7mi4TpkiVFCjmhb`)은 drive-inbox가 이틀 맞게 돈 뒤 하루 두 번(12:07·21:07) 안전망으로 줄일 예정(예약 고치기는 지휘 본부 채팅).
 
 주문 O-hq-서브지휘선(2026-11-29 21:41 선생님 "대안1, 만들어"). 설계: 프로젝트 문서 `claude/서브연락선-깃허브액션-설계-1판-2026-11-29.md`.
 
@@ -19,6 +19,14 @@
 
 - 부르는 법은 서버 `signal-watch`와 똑같다(`POST …/v1/claude_code/routines/{id}/fire`, `Bearer <SIG_TOKEN_hq>`, `anthropic-beta: experimental-cc-routine-2026-04-01`, 본문 `{"text": "[서브 지휘선] …"}`). 루틴 id는 `core/signal/routes.json`의 `receiver`에서 읽는다.
 - 서버 `signal-watch`는 `core/signal/*/inbox/`만 보므로 이 폴더 지시서로 두 번 깨우지 않는다.
+
+## 1-1. 서버 drive-inbox (2026-12-01 O-hq-드라이브감시 — 선생님 "되는 쪽으로", "AWS를 적극 활용")
+- 서버 작업 `drive-inbox`(`core/runner/jobs.json`, 2분마다, 클로드 토큰 0, 코드 `core/dispatch/drive_inbox.py`)가 rclone 원격 `seoks-drive:`(seoks 사용자 설정, 12/1 16:35)로 `지시함` 바로 아래 문서('00 …' 틀·`전달됨` 폴더 빼고)를 txt로 받는다.
+- 옮기는 곳은 **비공개 seoks-ledger `dispatch/<받는 곳>/<YYYYMMDD-HHMM>-<보낸 곳>-<제목>.md`**(맨 위 `출처: 드라이브 지시함 <파일 ID>`) — 지시서에 선생님 개인 내용이 섞일 수 있어 공개 허브가 아니라 장부에 둔다. 받는 곳 이름표는 2절과 같고, 못 읽으면 `hq`(지시서에 `메모:` 한 줄).
+- 순서: 받기 → 장부에 커밋·푸시 → 드라이브 원본을 `지시함/전달됨`으로 → 수신기를 한 번 깨움(덧붙인 말 `[서브 지휘선] seoks-ledger dispatch/ 드라이브 지시서 N장 …`, 방법은 1절과 같음).
+- 상한·보호 창·장부는 3·5절 그대로: 하루 10회(같은 `log.jsonl`로 셈) · 화~토 04:20~08:45는 옮기기만 하고 부르기는 08:45 뒤 · 부르기 3번 실패면 멈추고 주문서 실행기 정기가 줍는다. 장부 줄의 `paths`는 `seoks-ledger:dispatch/…`(경로만).
+- 겹침: 파일 ID를 서버 장부 `state/drive_inbox.json`과 seoks-ledger·허브 지시서의 `출처:` 줄로 확인해 한 문서는 한 번만 옮긴다(줍기 예약이 먼저 옮긴 문서는 전달됨으로만 보냄).
+- **회신함(③)**: 수신기·실행기가 드라이브에서 온 지시에 답할 때는 seoks-ledger `dispatch/회신/<보낸 곳>/<YYYYMMDD-HHMM>-<제목>.md` 한 장을 푸시하면 drive-inbox가 드라이브 `AI/Seoks App/회신함/<보낸 곳>/`에 올리고 `sent/`로 옮긴다(Google Drive 연결이 있는 세션은 회신함에 문서를 직접 만들어도 됨). 개인 내용이 없으면 허브 회신함(`core/orders/replies/`)에도 한 장.
 
 ## 2. 받는 곳 이름표 (폴더 이름 = 지시서 '받는 곳' — 폴더가 이긴다)
 | 폴더 | 뜻 | 신호줄 앱 | 주문서(`core/orders/README.md` 표) | 먼저 읽을 지침 |
@@ -47,6 +55,9 @@
 - 신호 편지와 같다(`core/signal/README.md` 4·6·8절): 지시서마다 받는 곳 지침을 지키며 `할 일`만 한다. 끝나면 지시서 맨 아래에 `- 처리: <날짜 시각> 신호 수신기 — <한 일 한 줄>`을 더하고 `core/dispatch/<받는 곳>/done/`으로 `git mv`(지우지 않음), 회신 한 장(`core/orders/replies/<날짜>-<시각>-<앱>-지시-<제목>.md` 또는 `core/signal/hq/inbox/`, 급함 다음 정기), `git pull --rebase` 뒤 푸시, PushNotification 한 줄.
 - 수신기에 붙지 않은 저장소(news·top100·guru13f 등)를 고쳐야 하면 하지 않고, 같은 내용으로 `core/orders/<앱>.md`에 주문 한 덩어리(`실행: A 실행기`, [상태: 새로])를 쓰고 지시서에 `처리: … 주문 <번호>로 넘김`을 적어 done/으로.
 - `전체`: 허브 쪽 공통 일은 직접 하고, 앱마다 할 일은 `core/signal/<앱>/inbox/`에 `급함: 다음 정기` 편지로 나눠 보낸다.
+
+### 4-1. 드라이브 몫(seoks-ledger `dispatch/`)
+- 덧붙인 말에 `seoks-ledger dispatch/`가 있으면 그 경로는 비공개 장부다. 처리 방법은 위와 같되, 끝나면 `- 처리:` 줄을 더해 **seoks-ledger** `dispatch/<받는 곳>/done/`으로 `git mv`하고, 답은 1-1절 회신함(seoks-ledger `dispatch/회신/<보낸 곳>/`)에 한 장. 지시서 본문은 공개 저장소에 옮기지 않는다(요지만).
 
 ## 5. 상한·보호 창·실패
 - **하루(KST) 10회** — Actions가 수신기를 부르는 횟수(지시서가 여럿이면 한 번에 묶으므로 장 수가 아님). 넘으면 `capped`로 적고 줍기 예약·주문서 실행기 정기 실행이 줍는다. 신호줄의 수신기 하루 20회 상한과는 따로 센다.

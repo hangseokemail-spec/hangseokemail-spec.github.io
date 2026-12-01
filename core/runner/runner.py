@@ -258,7 +258,7 @@ def cron_match(c, t):
 
 def last_slot(job, start, end):
     """[start, end] 안에서 가장 늦은 시각표 시각(분 단위)."""
-    cs = [cron_parse(e) for e in job.get('cron', [])]
+    cs = [cron_parse(e) for e in (job.get('cron') or [])]
     if not cs:
         return None
     t = end.replace(second=0, microsecond=0)
@@ -270,7 +270,7 @@ def last_slot(job, start, end):
 
 
 def next_slots(job, n=2):
-    cs = [cron_parse(e) for e in job.get('cron', [])]
+    cs = [cron_parse(e) for e in (job.get('cron') or [])]
     out, t = [], now_kst().replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
     for _ in range(60 * 24 * 8):
         if any(cron_match(c, t) for c in cs):

@@ -29,7 +29,7 @@
 | 층 | 무엇 | 원본 |
 |---|---|---|
 | 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
-| 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 98개, 토큰 0 | `core/runner/README.md`, `jobs.json` |
+| 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0 | `core/runner/README.md`, `jobs.json` |
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 배포 예약이 여러 저장소 main을 모아 올림(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |
@@ -70,7 +70,7 @@
 | 신호 수신기 | 즉시 편지 처리 | 서버 signal-watch가 API로 깨움. **붙은 저장소: 허브·seoks·news-data·seoks-ledger만** → top100·top100-work·guru13f·nova 일은 못 함(6-1: 미룸 줄만, 실행기가 대신). 지시문은 웹에서만 고침 | README 0·6절, `routes.json` |
 | 서버 우편함 | 계정 B 앱 ↔ 본부 | 서버 `/srv/seoks/mailbox/in/<앱>/` → mailbox-bridge → `core/signal/hq/inbox/`. 답장은 `core/signal/<앱>/inbox/` → 서버 `out/<앱>/` | README 9절 |
 | 비공개 우편함 | 개인 정보가 든 편지 | seoks-ledger `mail/<앱>/in`·`out` | 실행기 지시문 2-1 |
-| 서브 지휘선 | 본부 채팅이 막힐 때 | 드라이브 `AI/Seoks App/지시함` → 매시 07분 줍기 예약 → `core/dispatch/` → 수신기(Actions 꺼져 줍기 예약이 직접 부름) | `core/dispatch/README.md` |
+| 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → **서버 drive-inbox 2분마다**(rclone `seoks-drive:`) → 비공개 seoks-ledger `dispatch/<받는 곳>/` → 수신기 깨움. 답은 장부 `dispatch/회신/<보낸 곳>/` → 서버가 드라이브 `회신함/<보낸 곳>/`로(12/01). 매시 07분 줍기 예약은 안전망 | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay | `core/notify/README.md` |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**(빠지면 쌓인다 — 12/1 기업 서재 7장 사건): Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · Bridge=RUN.md · **TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망** · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.

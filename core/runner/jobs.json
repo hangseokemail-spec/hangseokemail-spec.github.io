@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-01 10:0x KST (A 실행기 — O-hq-12월1일판단: 레딧 Gemini 끔·deploy-site 30번·bypass_cap·log-tail·seoks-fg·top100-earn-watch)",
+ "updated": "2026-12-01 16:5x KST (A 실행기 — O-hq-드라이브감시: drive-inbox 2분마다 더함)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2222,6 +2222,59 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)",
    "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)"
+  },
+  {
+   "name": "drive-inbox",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "late_ok_min": 4,
+   "skip_if": "python3 \"$RUNNER_TMP/hub/core/dispatch/drive_inbox.py\" idle --ledger . --hub \"$RUNNER_TMP/hub\" --state \"$RUNNER_ROOT/state\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "env_opt": [
+    "SIG_TOKEN_hq",
+    "SIG_TOKEN_HQ"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/dispatch/drive_inbox.py\" run --ledger . --hub \"$RUNNER_TMP/hub\" --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 5,
+   "commit": [
+    {
+     "paths": [
+      "dispatch"
+     ],
+     "message": "드라이브 지시함 정리 {kst_date} {kst_hm}(서버 drive-inbox)"
+    },
+    {
+     "checkout": "{tmp}/hub",
+     "paths": [
+      "core/dispatch/log.jsonl"
+     ],
+     "message": "서브 지휘선 장부 {kst_date} {kst_hm}(서버 drive-inbox)"
+    }
+   ],
+   "note": "O-hq-드라이브감시(12/1 선생님 '되는 쪽으로'·'AWS를 적극 활용'): rclone 원격 seoks-drive:로 드라이브 AI/Seoks App/지시함 바로 아래 문서('00 …' 틀 빼고)를 2분마다 txt로 받아 비공개 seoks-ledger dispatch/<받는 곳>/<YYYYMMDD-HHMM>-<보낸 곳>-<제목>.md(맨 위 '출처: 드라이브 지시함 <ID>')에 올리고 → 원본을 지시함/전달됨으로 → 신호 수신기를 signal-watch와 같은 방법(SIG_TOKEN_hq)으로 한 번 깨움. 회신: seoks-ledger dispatch/회신/<보낸 곳>/*.md → 드라이브 AI/Seoks App/회신함/<보낸 곳>/(올린 뒤 sent/). 하루 10회·보호 창(화~토 04:20~08:45 옮기기만)·장부 허브 core/dispatch/log.jsonl은 dispatch.py와 같음. ID 장부 state/drive_inbox.json + 출처 줄로 한 문서 한 번만. 할 일 없으면 skip_if가 기록 없이 건너뜀(rclone 목록 한 번). core/dispatch/README.md 1-1절",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)과 수신기 토큰이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(rclone 목록·받기 30~60MB, 파이썬 표준 라이브러리)",
+   "tested": "12/1 작업공간 가짜 rclone·가짜 장부로 옮김·전달됨·회신 올림·장부 시험"
   },
   {
    "name": "runner-log",
