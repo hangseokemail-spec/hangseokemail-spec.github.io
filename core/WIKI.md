@@ -87,6 +87,7 @@
 | TOP100 실적 | 화·목 10:23 / 토 13:23 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
+| 서버 코드 작업(토큰 0) | model-watch 09:13 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 | `core/runner/jobs.json` |
 | 토큰 조사 | 일 06:53 | trig_01DLG6kQfD6Fubz24s6dkt2e |
 | **성장 정리·융합 브리핑** | 일 16:31 → 17:00 텔레그램 | trig_017QzYeBV8NMm7gnj3nTGCNt (옛 20:51 성장 정리는 12/1 끔) |
 - 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만들어야 한다. 예약 만들기·고치기·끄기는 지휘 본부만.
@@ -112,7 +113,7 @@
 
 ## 9. 측정·비용 — 원본 `core/ops/README.md`
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
-- Claude API 기록: Picker 판정 `chart/db/api/runs/`(11/28~12/1 사흘 약 $82 — sayo $52·자동 $30). 질문하기(Nova 서버, Picker·Stock·단골·가판대 브라우저)는 **기록 없음** → 주문 O-hq-질문사용량(12/1)이 `core/ops/ask/<월>.json`·경보를 만든다.
+- Claude API 기록: Picker 판정 `chart/db/api/runs/`(11/28~12/1 사흘 약 $82 — sayo $52·자동 $30). 질문하기는 12/1부터 기록 — 브라우저 앱은 서버 `/usage`로, 모으기는 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보. 11월 Picker 판정 $66.79.
 - 구독: 클로드 울트라 계정 2개. GPT·제미나이 CLI는 텔레그램 창구(서버판 이전 중)에서 함께 씀.
 
 - **모델은 등급으로**(12/1): `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-5 · work=claude-sonnet-5-5 · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`가 알아채고 심사·그림자·기록 뒤 자동 교체, 스킬은 top 모델이 분기마다·top 교체 때 점검(`core/models/README.md`).

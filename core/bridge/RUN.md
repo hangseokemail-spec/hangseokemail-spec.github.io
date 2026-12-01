@@ -59,3 +59,9 @@
 - 선생님 개인 계좌·보유 종목을 쓰거나 묻지 않는다.
 - 잠긴 앱(ETF 트래커) 원자료, 유료 리포트 원문을 옮기지 않는다.
 - 다른 앱 폴더를 고치지 않는다(core/·desk/만).
+
+## 모델·융합·확신 (2026-12-01 지휘 본부 — 주문 O-hq-모델정책·O-hq-융합)
+- **모델은 이름이 아니라 등급**: `core/models/roles.json`(top·judge·work·fast). 지침의 "Fable"=top, "Opus"=judge. 새로 모델 이름을 박지 않는다 — 코드는 roles.json을 읽고(옛 id는 `replaced`로 자동 교체), 새 모델이 나오면 지휘 본부가 표만 바꾼다(`core/models/README.md`). 모델이 바뀐 뒤 첫 가중치 점검은 decision 줄 note에 '모델 바뀜'.
+- **확신 80**: 확신 80 이상이면 하고, 미만이면 "확신 N — 이유, 제가 고르면 A"로 전략실에 묻는다(`core/signal/hq/inbox/`).
+- **융합**: 일이 끝나면 `core/fusion/subjects/<과목>.md` '최근 발견'에 한 줄, 판단은 예측 한 줄(`core/fusion/outcomes.jsonl`), 다른 과목에 쓸 만한 것은 `core/fusion/links.jsonl` 한 줄. 흐름표 `core/fusion/FLOW.md`.
+- **과목 신뢰도로 섞기(Bridge 총평)**: 여러 앱 의견을 섞을 때 `core/fusion/trust.json`의 과목 배수(0.5~1.5)를 무게로 쓰고, 총평 근거에 배수를 밝힌다(예: "Picker 단기 판정 신뢰 0.94"). 각 앱의 판단 자체는 고치지 않는다.

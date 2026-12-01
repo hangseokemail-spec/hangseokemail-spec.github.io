@@ -13,7 +13,7 @@ flowchart TD
   E -->|아니오| G[선생님께: 확신·이유·추천 A]
   G -->|답| F
   G -->|5분 무응답| G2[텔레그램] --> F
-  F --> H[예측 한 줄 기록<br/>calls / outcomes]
+  F --> H[예측 한 줄 기록<br/>outcomes.jsonl]
   F --> I[조각: 성장 일지·과목 지도 한 줄]
   H --> J[실제 결과]
   J --> K[채점]

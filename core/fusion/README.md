@@ -24,16 +24,17 @@
 | ② 과목 지도 | 과목마다 한 쪽: 목적·선생님 생각과 판단 기준·최근 발견·빌려줄 도구·이어지는 과목·신뢰도 | 허브 `core/fusion/subjects/<과목>.md` → 주 1회 드라이브 `AI/원장 보관/fusion/` | 그 과목이 일 끝날 때 한 줄, 전략실이 주 1회 빈 곳 |
 | ③ 생각 지도 | 과목을 가로질러 되풀이되는 선생님의 사고 원리 | 비공개 seoks-ledger `wiki/선생님.md` 12절 (+드라이브 사본) | 전략실 |
 | ④ 연결 장부 | "A의 X를 B에 쓰면?" 한 줄씩, 상태 제안→적용→결과→버림 | 허브 `core/fusion/links.jsonl`(추가만) | 전략실·모든 과목 |
-| ⑤ 결과 장부 | 판단(예측) → 실제 결과 → 채점 → 신뢰도 | 허브 `core/calls/`·`core/scores/`(투자, 있음) + `core/fusion/outcomes.jsonl`(투자 밖) → `trust.json` | 각 과목이 예측을 적고, 채점 작업이 결과를 맞춤 |
-- 저장 세 층(`core/storage/README.md`): 깃허브 90일 → 서버 7~14일 → **드라이브 영구**. 주 1회(일요일 브리핑 전) `core/fusion/`·`core/calls`·`core/scores` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에 사본.
+| ⑤ 결과 장부 | 판단(예측) → 실제 결과 → 채점 → 신뢰도 | `core/fusion/outcomes.jsonl`(모든 과목 공통 예측·채점) + 이미 있는 성적(Picker `chart/db/grades.json`, 결정 채점 `core/decisions/scoreboard.json`) → `trust.json`·`pending.json`·`trust_log.jsonl` | 각 과목이 예측을 적고, 서버 fusion-score(매일 23:40, 코드)가 숫자 채점·신뢰도, 말로 된 결과는 일요일 브리핑의 top 등급이 grade 줄 |
+- 저장 세 층(`core/storage/README.md`): 깃허브 90일 → 서버 7~14일 → **드라이브 영구**. 주 1회 일요일 브리핑 예약이 `core/fusion/`·`core/decisions/`·`core/ops/ask/` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에 사본(서버에는 드라이브 토큰이 없어 브리핑 예약의 드라이브 연결로).
 
 ## 3. 결과로 가리기 — 과목 신뢰도
-- 모든 판단은 **예측 한 줄**로 남긴다: `{at, subject, claim, check: {무엇을, 언제, 성공 조건}, confidence}`. 투자는 `core/calls/` 형식, 투자 밖은 `outcomes.jsonl`(예: Nova "이 결의 글은 별 4 이상", 게임 "이 수정 뒤 플레이 시간 늘어남", 수업 "이 활동 뒤 이해도").
+- 모든 판단은 **예측 한 줄**로 `core/fusion/outcomes.jsonl`에 남긴다: `{kind:"predict", id, at, subject, area, claim, check:{what, when, success}, confidence}` — 채점은 `{kind:"grade", ref, at, score:1|0.5|0, why, by}`. 투자 앱은 자기 장부(Picker 판정 기록 등)가 따로 있으면 그것도 fusion-score가 읽는다(예: Nova "이 결의 글은 별 4 이상", 게임 "이 수정 뒤 플레이 시간 늘어남", 수업 "이 활동 뒤 이해도").
 - 결과가 나오면 채점(맞음 1 / 틀림 0 / 부분 0.5, 이유 한 줄). 숫자는 자동(코드), 말로 된 결과는 `top` 등급이 판정.
 - `trust.json`: 과목 × 분야(예: 투자 단기·중기, 콘텐츠 반응)별 최근 90일 적중률을 베이즈식으로 줄여 0.5~1.5 배수로. 표본이 적으면 1.0 근처. **종합 판단(Bridge·전략실)은 이 배수로 각 과목 의견을 섞는다**, 각 과목 내부 판단은 건드리지 않는다.
-- 신뢰도를 바꾼 것도 결정이다 — `core/decisions/` 줄(type: trust, 예측: 다음 30일 종합 적중률이 나아질 것) → 30일 뒤 채점. 나빠지면 되돌림.
+- 신뢰도가 0.05 넘게 바뀌면 `trust_log.jsonl`에 한 줄(추가만) → 30일 뒤 브리핑이 '바꾼 뒤 종합 판단이 나아졌나' 채점, 나빠지면 사전(1.0) 쪽으로 되돌림.
 
 ## 4. 브리핑 (일요일)
 - 16:31 예약 「일요일 성장 정리·융합 브리핑」: ① 지난 7일 일지·과목 지도·연결 장부·결과 장부·Paper/Bridge 자료 읽기 ② 성장 일지 지식 노트 갱신(옛 '주간 성장 정리' 몫) ③ 브리핑 쓰기 → 17:00 전 텔레그램(`core/notify/out/`), 원문 드라이브.
+- 브리핑 끝에 할 일: `core/fusion/pending.json`의 채점 대기 예측을 top 등급이 판정해 outcomes.jsonl에 grade 줄, 그리고 위 드라이브 사본.
 - 브리핑 모양: **A. 이번 주 세상 변화 → 석스님에게 주는 의미**(Q9 영역별, 해당 없는 영역은 뺌) · **B. 가려운 곳 짚기 — 번호 아이디어**(무엇·왜 지금·섞은 과목·첫걸음·확신) · **C. 이미 해 둔 것** · **D. 과목끼리 부딪친 것과 신뢰도 변화** · **E. 선생님 판단 필요(확신 80 미만)**.
 - 큰 변화(선생님 일·돈·건강·일정에 바로 영향)는 주말을 기다리지 않고 즉시 한 줄.

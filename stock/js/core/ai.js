@@ -25,6 +25,7 @@ async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
     throw new Error(`API 오류 ${r.status} ${t.slice(0, 120)}`);
   }
   const j = await r.json();
+  seoksUsage('stock', use, modelFor(use), j.usage);
   return (j.content || []).map((c) => c.text || '').join('');
 }
 function extractJson(text) {
@@ -102,4 +103,17 @@ export async function aiReportSummary(payload) {
 actions는 중요한 순서로 1~3개. 이미 충분하면 '유지·점검' 위주로 쓴다. 금액은 쓰지 않는다(받지 않았으므로) — 비율·%p·년으로만 말한다.
 ${EXPLAIN_RULES}`;
   return extractJson(await call({ system, content: `리포트 자료(JSON):\n${JSON.stringify(payload)}`, maxTokens: 3000, use: 'report' }));
+}
+
+// 질문하기 사용량 한 줄(숫자만, 질문·답 내용 없음) → 서버 /usage. seoks.app에서만. 실패해도 화면은 그대로(주문 O-hq-질문사용량 12/1)
+function seoksUsage(app, feature, model, u) {
+  try {
+    if (location.hostname !== 'seoks.app' || !u) return;
+    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-5': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
+    const p = P[model] || P['claude-opus-5-5'];
+    const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
+    const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;
+    fetch('https://picker-api.3-34-169-45.sslip.io/usage', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ app, feature, model: String(model || '').slice(0, 40), in: i, out: o, cache_write: cw, cache_read: cr, usd: +usd.toFixed(6) }) }).catch(() => {});
+  } catch (e) { /* 기록 실패는 무시 */ }
 }

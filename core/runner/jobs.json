@@ -3547,6 +3547,119 @@
    "where_why": "키 없음 — SEC",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리만, 70곳×0.15초 ≈ 20초)"
+  },
+  {
+   "name": "ask-usage",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 23 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 core/tools/ask_usage.py --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/ops/ask",
+     "core/signal/hq/inbox"
+    ],
+    "message": "질문하기·API 사용량 {kst_date}"
+   },
+   "note": "주문 O-hq-질문사용량(12/1): 브라우저 /usage(state/picker/usage)·Picker 판정 runs·Nova journal(추정) → core/ops/ask/<월>.json·README 표, 하루 $5·한 앱 한 달 $30 넘으면 전략실 편지",
+   "where": "server",
+   "where_why": "서버 받는 곳 기록",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)"
+  },
+  {
+   "name": "model-watch",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "13 9 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 240,
+   "env_opt": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "cmd": [
+    "python3 core/tools/model_watch.py --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "새 모델 알림 {kst_date}"
+   },
+   "note": "주문 O-hq-모델정책(12/1): /v1/models 목록에 roles.json known_models 밖 모델이 생기면 전략실 편지(즉시) — 심사·교체는 core/models/README.md 3절",
+   "where": "server",
+   "where_why": "키가 서버에만",
+   "mem_mb": 20,
+   "mem_src": "추정"
+  },
+  {
+   "name": "fusion-score",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 23 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 core/tools/fusion_score.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/fusion/trust.json",
+     "core/fusion/pending.json",
+     "core/fusion/trust_log.jsonl"
+    ],
+    "message": "융합 채점·신뢰도 {kst_date}"
+   },
+   "note": "주문 O-hq-융합(12/1): outcomes.jsonl·Picker grades·decisions scoreboard → 과목 신뢰도 trust.json(0.5~1.5), 채점 대기 pending.json",
+   "where": "server",
+   "where_why": "코드만(토큰 0)",
+   "mem_mb": 25,
+   "mem_src": "추정"
+  },
+  {
+   "name": "agents-sync",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 5 * * *"
+   ],
+   "late_ok_min": 240,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/agents/**"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/agents_sync.py --mailbox \"$RUNNER_ROOT/mailbox\" --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 3,
+   "note": "주문 O-hq-외부AI(12/1): ~/.codex/AGENTS.md·~/.gemini/GEMINI.md를 허브 core/agents/ 원본으로, 선생님 편 사본 ~/seoks-wiki/(600), 우편함 in|out/gpt|gemini 폴더",
+   "where": "server",
+   "where_why": "CLI가 서버에서 돎",
+   "mem_mb": 20,
+   "mem_src": "추정"
   }
  ],
  "server": {

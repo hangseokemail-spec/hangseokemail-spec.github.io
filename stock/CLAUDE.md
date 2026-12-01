@@ -25,3 +25,8 @@
 
 ## Codex가 Claude에게 물을 때
 Codex 쪽에서는 `claude -p "질문"`(출력만 받는 모드)으로 이 저장소에 대해 Claude에게 물을 수 있다. 같은 내용이 `AGENTS.md`에 있다.
+
+## 모델·융합·확신 (2026-12-01 지휘 본부 — 주문 O-hq-모델정책·O-hq-융합)
+- **모델은 이름이 아니라 등급**: `core/models/roles.json`(top·judge·work·fast). 지침의 "Fable"=top, "Opus"=judge. 새로 모델 이름을 박지 않는다 — 코드는 roles.json을 읽고(옛 id는 `replaced`로 자동 교체), 새 모델이 나오면 지휘 본부가 표만 바꾼다(`core/models/README.md`). 모델이 바뀐 뒤 첫 가중치 점검은 decision 줄 note에 '모델 바뀜'.
+- **확신 80**: 확신 80 이상이면 하고, 미만이면 "확신 N — 이유, 제가 고르면 A"로 전략실에 묻는다(`core/signal/hq/inbox/`).
+- **융합**: 일이 끝나면 `core/fusion/subjects/<과목>.md` '최근 발견'에 한 줄, 판단은 예측 한 줄(`core/fusion/outcomes.jsonl`), 다른 과목에 쓸 만한 것은 `core/fusion/links.jsonl` 한 줄. 흐름표 `core/fusion/FLOW.md`.

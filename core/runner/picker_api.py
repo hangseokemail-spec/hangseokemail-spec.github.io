@@ -12,6 +12,8 @@ HTTP
   POST /sayo     {"ticker":"NVDA","mode":"다시|꼼꼼히|긴급|바로","reason":"…"}  → 202 {"req","queued_at","state":"queued","position"}
   GET  /status?req=<req>                                                 → {"req","state":queued|running|done|error,"ticker","mode","queued_at","started_at","finished_at","result"}
   GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
+  POST /usage    {"app","feature","model","in","out","cache_read","cache_write","usd"} → 204  (키 없음, seoks.app 출처만, 한 주소 분당 30줄)
+       앱별 질문하기 사용량 기록(주문 O-hq-질문사용량 12/1) — 질문·답 내용은 받지 않는다. <dir>/usage/<KST날짜>.jsonl 에 한 줄.
   GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
        야후 spark(20개씩 한 번에, 지연 거의 없음)를 서버가 대신 받아 종목마다 60초 묶어 둠 — 화면이 1분마다 불러도 야후에는 1분에 한 번. 같은 주소 10분 200번까지.
   인증: 헤더 X-Picker-Key 를 서버 비밀값 PICKER_REQ_KEY(키 파일)와 상수시간 비교. 비밀값이 없으면 /sayo·/status는 모두 거절(503 no-server-key).
@@ -43,6 +45,48 @@ QUOTE_RE = re.compile(r'^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$')   # 야후 기호 그�
 def now():
     return dt.datetime.now(KST)
 
+
+# ───────────────────────── 사용량(/usage) ─────────────────────────
+class Usage:
+    """브라우저 앱이 Claude API를 쓴 뒤 보내는 사용량 한 줄(내용 없음, 숫자·짧은 이름만)을 하루 파일에 덧붙인다."""
+    IP_LIMIT, IP_WINDOW = 30, 60
+    NAME_RE = re.compile(r'^[a-z0-9][a-z0-9\-]{0,23}$')
+    MODEL_RE = re.compile(r'^[a-z0-9][a-z0-9.\-]{0,39}$')
+
+    def __init__(self, root):
+        self.root, self.lock, self.hits = root, threading.Lock(), {}
+
+    def allow(self, ip):
+        t = time.time()
+        with self.lock:
+            h = [x for x in self.hits.get(ip, []) if t - x < self.IP_WINDOW]
+            if len(h) >= self.IP_LIMIT:
+                self.hits[ip] = h
+                return False
+            self.hits[ip] = h + [t]
+            if len(self.hits) > 5000:
+                self.hits = {k: v for k, v in self.hits.items() if v and t - v[-1] < self.IP_WINDOW}
+            return True
+
+    def add(self, b):
+        def num(k, hi):
+            v = b.get(k, 0)
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 or v > hi:
+                raise ValueError(k)
+            return v
+        app_ = str(b.get('app', ''))
+        feat = str(b.get('feature', 'ask'))
+        model = str(b.get('model', ''))
+        if not (self.NAME_RE.match(app_) and self.NAME_RE.match(feat) and self.MODEL_RE.match(model)):
+            raise ValueError('name')
+        row = {'at': iso(), 'app': app_, 'feature': feat, 'model': model,
+               'in': int(num('in', 5_000_000)), 'out': int(num('out', 1_000_000)),
+               'cache_read': int(num('cache_read', 5_000_000)), 'cache_write': int(num('cache_write', 5_000_000)),
+               'usd': round(float(num('usd', 50)), 6), 'src': 'browser'}
+        d = os.path.join(self.root, 'usage')
+        os.makedirs(d, exist_ok=True)
+        with self.lock, open(os.path.join(d, now().strftime('%Y-%m-%d') + '.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 # ───────────────────────── 시세(/quote) ─────────────────────────
 class Quotes:
@@ -92,6 +136,7 @@ class Quotes:
 
 
 QUOTES = Quotes()
+USAGE = Usage('/tmp/seoks-usage')   # serve()가 --dir 로 바꿈
 
 
 def iso(t=None):
@@ -352,6 +397,29 @@ def make_handler(app):
 
         def do_POST(self):
             u = urlparse(self.path)
+            if u.path == '/usage':
+                if self.headers.get('Origin') != ORIGIN:
+                    return self.send(403, {'error': 'origin'})
+                if not USAGE.allow(self.client_ip()):
+                    return self.send(429, {'error': 'too-many'}, {'Retry-After': '60'})
+                try:
+                    n = int(self.headers.get('Content-Length') or 0)
+                except ValueError:
+                    n = -1
+                if n <= 0 or n > 1024:
+                    return self.send(400, {'error': 'bad-body'})
+                try:
+                    body = json.loads(self.rfile.read(n).decode('utf-8'))
+                    if not isinstance(body, dict):
+                        raise ValueError
+                    USAGE.add(body)
+                except (ValueError, UnicodeDecodeError, OSError):
+                    return self.send(400, {'error': 'bad-usage'})
+                self.send_response(204)
+                self.cors()
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if u.path != '/sayo':
                 return self.send(404, {'error': 'not-found'})
             if self.bad_origin():
@@ -379,6 +447,8 @@ def make_handler(app):
 
 
 def serve(A):
+    global USAGE
+    USAGE = Usage(A.dir)
     app = App(A.dir, A.key_file)
     try:
         app.q.ensure()

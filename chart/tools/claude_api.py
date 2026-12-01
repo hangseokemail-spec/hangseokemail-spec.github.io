@@ -45,7 +45,21 @@ DEFAULT = {
 }
 
 
+def _roles():
+    """허브 core/models/roles.json(모델 등급표, 12/1 O-hq-모델정책) — 새 모델 가격·옛 모델 자동 교체."""
+    try:
+        r = json.load(open(os.path.join(ROOT, "..", "core", "models", "roles.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+    for k, v in (r.get("prices") or {}).items():
+        if isinstance(v, dict) and k not in PRICES:
+            PRICES[k] = {x: float(v.get(x, 0)) for x in ("in", "out", "cw", "cr")}
+    return r
+
+
 def config():
+    R = _roles()
+    rep, tiers = R.get("replaced") or {}, R.get("tiers") or {}
     p = os.path.join(ROOT, "db", "api", "config.json")
     c = json.load(open(p)) if os.path.exists(p) else {}
     out = json.loads(json.dumps(DEFAULT))
@@ -53,6 +67,8 @@ def config():
         if isinstance(v, dict) and isinstance(out.get(k), dict): out[k].update(v)
         else: out[k] = v
     for k, m in list(out["models"].items()):
+        if m in rep and (tiers.get(rep[m]) or {}).get("model"):   # 옛 모델 → 그 등급의 지금 모델
+            m = out["models"][k] = tiers[rep[m]]["model"]
         if m not in PRICES: out["models"][k] = DEFAULT["models"].get(k, "claude-opus-5-5")
     return out
 

@@ -1,17 +1,17 @@
 # 지휘 본부 주문서
 
-## O-hq-융합 융합 운영 — 결과 채점·과목 신뢰도·앱마다 예측 기록·과목 지도 갱신·주간 드라이브 사본 (12/1 11:08 선생님 "그래 진행해")  [상태: 새로]
+## O-hq-융합 융합 운영 — 결과 채점·과목 신뢰도·앱마다 예측 기록·과목 지도 갱신·주간 드라이브 사본 (12/1 11:08 선생님 "그래 진행해")  [상태: 완료(2026-12-01 15:55 — 지휘 본부 직접: fusion_score.py·서버 fusion-score·Bridge RUN.md 신뢰도·hub 앱 지침, 드라이브 사본은 일요일 브리핑 몫, 회신 2026-12-01-1555-hq-오후주문넷)]
 - 원본(지휘 본부가 씀): `core/fusion/README.md`·`FLOW.md`·`flow.json`·`subjects/*`·`links.jsonl`·`outcomes.jsonl`·`trust.json`.
 - 할 일:
-  1. 채점 코드 `core/tools/fusion_score.py`: `core/calls`·`core/scores`(투자)와 `core/fusion/outcomes.jsonl`(투자 밖, check.when 지난 것)을 읽어 숫자로 가릴 수 있는 것은 채점, 말로 된 것은 '판정 대기' 목록으로. 과목×분야 최근 90일 적중률 → 베이즈 줄임(사전 1.0, 표본 20 미만이면 1.0 쪽으로) → 0.5~1.5 배수로 `trust.json`. 바뀐 배수는 `core/decisions/` 줄(type: trust). 서버 작업 `fusion-score`(작은 자리, 토큰 0, 매일 23:40).
+  1. 채점 코드 `core/tools/fusion_score.py`: `core/fusion/outcomes.jsonl`·Picker `chart/db/grades.json`·`core/decisions/scoreboard.json`을 읽어 숫자로 가릴 수 있는 것은 채점, 말로 된 것은 '판정 대기' 목록으로. 과목×분야 최근 90일 적중률 → 베이즈 줄임(사전 1.0, 표본 20 미만이면 1.0 쪽으로) → 0.5~1.5 배수로 `trust.json`. 바뀐 배수는 `core/decisions/` 줄(type: trust). 서버 작업 `fusion-score`(작은 자리, 토큰 0, 매일 23:40).
   2. Bridge 종합(core/bridge)이 과목 의견을 섞을 때 `trust.json` 배수를 읽게 한 줄(RUN.md) — 판단 근거에 배수를 밝힘. 아침 정시 창에는 쓰지 않음.
   3. 앱 지침에 `core/fusion/README.md` 한 단락씩(news-data CLAUDE.md, seoks CLAUDE.md, 허브 chart/·stock/·core/bridge, top100-work, guru13f): ① 일 끝날 때 `core/fusion/subjects/<과목>.md` 최근 발견 한 줄 ② 판단은 예측 한 줄로(투자 calls, 그 밖 outcomes) ③ 확신 80 규칙 ④ 다른 과목에 쓸 만한 것은 links.jsonl 한 줄.
-  4. 서버 작업 `fusion-archive`(일요일 15:50): `core/fusion/`·`core/calls`·`core/scores`·`core/decisions` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에(서버 backup-drive와 같은 방법).
+  4. 서버 작업 `fusion-archive`(일요일 15:50): `core/fusion/`·`core/decisions`·`core/ops/ask` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에(서버 backup-drive와 같은 방법).
   5. 실행기에 안 붙은 과목(nova·계정 B 게임·lawyer)은 편지로 같은 내용(lawyer는 비공개 우편함, 요지만).
   6. 회신 한 장 + 각 앱 신호함 공지.
 - 실행: A 실행기
 
-## O-hq-외부AI GPT·제미나이 CLI에 공통 지침·전략실 연락 길 (12/1 10:46 선생님 "gpt나 제미나이한테도 … 석스 위키는 채울 수 있으니 … 연락도 컨트롤 … 너는 웹상의 내 대리인")  [상태: 새로]
+## O-hq-외부AI GPT·제미나이 CLI에 공통 지침·전략실 연락 길 (12/1 10:46 선생님 "gpt나 제미나이한테도 … 석스 위키는 채울 수 있으니 … 연락도 컨트롤 … 너는 웹상의 내 대리인")  [상태: 완료(2026-12-01 15:55 — agents_sync.py·서버 agents-sync·우편함 폴더. 남음: 텔레그램 봇 [전략실 편지] 한 줄 — 텔레그램 창구 서버판 이전 작업에서)]
 - 지침 원본(지휘 본부가 씀): `core/agents/AGENTS.md`(코덱스)·`GEMINI.md`(제미나이)·`WEB.md`(웹, 선생님이 붙여 넣음). routes.json에 `gpt`·`gemini`(via: mailbox) 넣음.
 - 할 일:
   1. 서버 작업 `agents-sync`(jobs.json, 작은 자리, 토큰 0, 매일 05:50 + 허브 `core/agents/**`가 바뀌면): 서버에서 GPT·제미나이 CLI를 돌리는 사용자(텔레그램 창구·nd-* 작업 — `codex` lane 확인)의 `~/.codex/AGENTS.md`·`~/.gemini/GEMINI.md`를 허브 원본으로 덮어씀. 그 사용자가 seoks-ledger `wiki/선생님.md`를 읽을 수 있게 `~/seoks-wiki/선생님.md` 사본도 함께(권한 600, 같은 작업이 seoks-ledger에서 그 파일만 받음).
@@ -21,7 +21,7 @@
   5. 회신 한 장.
 - 실행: A 실행기
 
-## O-hq-모델정책 새 모델 자동 반영·스킬 정기 점검·앱마다 등급으로 모델 읽기 (12/1 10:31 선생님 "새로운 모델이 나오고 성능이 좋아지면 … 자동으로 수정 … 스킬 전체를 가장 상위모델이 확인 … 빼도 괜찮아 … 가중치 조절 등에 들어가는 모델도 자동으로 … 각 앱에 전달")  [상태: 새로]
+## O-hq-모델정책 새 모델 자동 반영·스킬 정기 점검·앱마다 등급으로 모델 읽기 (12/1 10:31 선생님 "새로운 모델이 나오고 성능이 좋아지면 … 자동으로 수정 … 스킬 전체를 가장 상위모델이 확인 … 빼도 괜찮아 … 가중치 조절 등에 들어가는 모델도 자동으로 … 각 앱에 전달")  [상태: 완료(2026-12-01 15:55 — model_watch.py·서버 model-watch·roles.json replaced/prices·Picker 등급 해석·hub 앱 지침·Nova 편지, 스킬 점검은 top 등급 진행 중)]
 - 정책 원본: `core/models/README.md`, 역할표 `core/models/roles.json`(지휘 본부가 12/1 씀).
 - 할 일:
   1. 서버 작업 `model-watch`를 `core/runner/jobs.json`에 넣는다(작은 자리, 토큰 0, 매일 09:13): `GET https://api.anthropic.com/v1/models`(키 `ANTHROPIC_API_KEY`, keyhealth.py `c_anthropic`과 같은 방식) → `roles.json known_models`에 없는 id가 있으면 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-새모델-<id>.md`(급함: 즉시, 할 일: core/models/README.md 3절). 장부 `state/model_seen.json`으로 같은 모델 한 번만.
@@ -32,7 +32,7 @@
   6. 회신 한 장 + 각 앱 신호함에 공지 편지(다음 정기) — 받는 곳 paper·seoks·picker·stock·top100·guru13f·bridge·nova.
 - 실행: A 실행기
 
-## O-hq-질문사용량 앱별 질문하기(Claude API) 사용량 모니터링 (12/1 10:02 선생님 "여러 잡지에 질문하기 api 붙여놓은거 사용량 체크..어떤 앱에서 질문 소요가 크고 대략 어느정도 사용하는지 모니터링 붙여놔")  [상태: 새로]
+## O-hq-질문사용량 앱별 질문하기(Claude API) 사용량 모니터링 (12/1 10:02 선생님 "여러 잡지에 질문하기 api 붙여놓은거 사용량 체크..어떤 앱에서 질문 소요가 크고 대략 어느정도 사용하는지 모니터링 붙여놔")  [상태: 완료(2026-12-01 15:55 — picker_api /usage·브라우저 4곳 기록·ask_usage.py·서버 ask-usage·경보. Nova 정확 토큰은 편지)]
 - 지금 상태(지휘 본부 조사 12/1 10:10): Claude API를 부르는 곳은 여섯 곳인데 **기록이 남는 곳은 Picker 판정 하나뿐**이다.
   | 앱 | 기능 | 부르는 길 | 지금 기록 |
   |---|---|---|---|

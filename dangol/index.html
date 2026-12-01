@@ -888,6 +888,18 @@ function aiErr(status, msg){
   if (status === 400 && /credit|balance/i.test(msg || "")) return "API 계정의 크레딧이 부족해요. Claude 콘솔에서 충전한 뒤 다시 물어봐 주세요.";
   return "답을 받지 못했어요." + (msg ? ` (${msg})` : "") + " 인터넷 연결이나 설정의 키·모델을 확인해 주세요.";
 }
+// 질문하기 사용량 한 줄(숫자만, 질문·답 내용 없음) → 서버 /usage. seoks.app에서만. 실패해도 화면은 그대로(주문 O-hq-질문사용량 12/1)
+function seoksUsage(app, feature, model, u) {
+  try {
+    if (location.hostname !== 'seoks.app' || !u) return;
+    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-5': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
+    const p = P[model] || P['claude-opus-5-5'];
+    const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
+    const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;
+    fetch('https://picker-api.3-34-169-45.sslip.io/usage', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ app, feature, model: String(model || '').slice(0, 40), in: i, out: o, cache_write: cw, cache_read: cr, usd: +usd.toFixed(6) }) }).catch(() => {});
+  } catch (e) { /* 기록 실패는 무시 */ }
+}
 async function callClaude(messages, onText, maxTokens){
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -895,7 +907,7 @@ async function callClaude(messages, onText, maxTokens){
     body: JSON.stringify({model: aiModel(), max_tokens: maxTokens || 1500, stream: true, system: aiSystem(), messages})
   });
   if (!res.ok){ let m = ""; try { const j = await res.json(); m = j.error && j.error.message || ""; } catch(e){} throw {status: res.status, msg: m}; }
-  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "";
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", usage = {};
   for (;;){
     const {value, done} = await rd.read(); if (done) break;
     buf += dec.decode(value, {stream: true});
@@ -904,10 +916,13 @@ async function callClaude(messages, onText, maxTokens){
       const data = ev.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
       if (!data) continue;
       let j; try { j = JSON.parse(data); } catch(e){ continue; }
+      if (j.type === "message_start") Object.assign(usage, (j.message || {}).usage || {});
+      if (j.type === "message_delta") Object.assign(usage, j.usage || {});
       if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta"){ text += j.delta.text; onText(text); }
       if (j.type === "error") throw {status: 529, msg: j.error && j.error.message};
     }
   }
+  seoksUsage("dangol", "ask", aiModel(), usage);
   return text;
 }
 const TALK_SIG = {want: "읽고 싶다", skip: "관심 없다", read: "이미 읽었다", liked: "읽고 좋았다", disliked: "읽고 별로였다"};
@@ -923,6 +938,7 @@ async function claudeOnce(model, system, user, maxTokens){
   });
   if (!res.ok) throw {status: res.status};
   const j = await res.json();
+  seoksUsage("dangol", "learn", model, j.usage);
   return (j.content || []).filter(c => c.type === "text").map(c => c.text).join("");
 }
 // 질문·답 한 번을 읽고, 선생님이 직접 말한 취향과 작품 이야기만 뽑는다
