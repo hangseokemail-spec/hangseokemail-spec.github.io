@@ -97,3 +97,4 @@
 {"kind": "run", "date": "2026-12-01", "at": "07:22:25", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:22", "edition": "정식", "late_min": null, "missing": null, "note": "의장 판정일. r2 일꾼 3명은 SendMessage로 이어 가 토큰 재지 못함. 엔진 풍향계 404 임시 수정"}
 {"kind": "run", "date": "2026-12-01", "at": "08:45:05", "app": "hq", "task": "브리지본판점검", "start": "08:42", "end": "08:46", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-01", "at": "08:58:37", "app": "top100", "task": "묵음", "start": "08:45", "end": "08:58", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-01", "at": "09:02:15", "app": "hq", "task": "주문서실행기-아침진단·수정판·재발방지", "start": "07:14", "end": "09:05", "edition": "자동", "late_min": null, "missing": null, "note": "O-paper-12호수정판·O-hq-재발방지 바로 실행, 일꾼 없음(주 세션만 — 토큰 재지 못함)"}
