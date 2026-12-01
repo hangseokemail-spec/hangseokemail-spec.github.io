@@ -138,5 +138,6 @@
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` | 11/29 |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT — 맡은 일, 전략실에 결과·위키 편지 | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` | 12/1 |
 | 제미나이 (gemini) | 외부 | 제미나이 CLI·웹 — 이중 수집·조사, 전략실에 편지 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` | 12/1 |
+| 탐구 슈퍼앱 (inquiry) | B → A 인수 예정 | 과학 대회 주제 추천 → 보고서·발표·교수 연결 | (저장소 만들 예정) | `core/signal/inquiry/inbox/` | 12/1 |
 | 개인 변호사 (lawyer) | A | 개인 법률 상담 — 내용 비공개, 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | (확인 전) | 비공개 — seoks-ledger `mail/lawyer/out/` | 12/1 열림·등록 대기 |
 - 새 줄은 등록 편지를 받은 전략실·실행기·수신기가 넣는다. '받는 길'은 그 프로젝트가 읽을 수 있는 곳: 깃허브가 붙으면 `core/signal/<이름>/inbox/`, 비공개면 seoks-ledger `mail/<이름>/out/`, 깃허브가 없으면 드라이브 `AI/Seoks App/회신함/<이름>/`.
