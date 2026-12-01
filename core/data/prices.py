@@ -186,6 +186,8 @@ def yahoo_daily(sym, start=None, hosts=('query2', 'query1')):
         if e.get('denominator'):
             splits[dt.datetime.fromtimestamp(e['date'] + off, dt.timezone.utc).date().isoformat()] = e['numerator'] / e['denominator']
     now = now_kst(); mk = market_of(sym)
+    reg = ((meta.get('currentTradingPeriod') or {}).get('regular') or {})
+    reg_day = dt.datetime.fromtimestamp(reg['start'] + off, dt.timezone.utc).date() if reg.get('start') else None
     rows = []
     for i, t in enumerate(ts):
         d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
@@ -194,6 +196,8 @@ def yahoo_daily(sym, start=None, hosts=('query2', 'query1')):
             continue  # 장중·마감 직후의 덜 끝난 봉
         if mk == 'kr' and d >= now.date() and now.hour * 60 + now.minute < 16 * 60:
             continue
+        if mk in ('kr', 'other') and reg and d == reg_day and time.time() < reg.get('end', 0) + 900:
+            continue  # 아시아·유럽 지수 등: 그 거래소의 오늘 장이 끝나기 전 봉(12/1 ^N225 장중 봉이 들어온 일)
         if c is None:
             if i == len(ts) - 1 and meta.get('regularMarketPrice') and dt.datetime.fromtimestamp(meta.get('regularMarketTime', 0, dt.timezone.utc) + off).date() == d:
                 c = meta['regularMarketPrice']  # 반일장 등 마지막 봉 종가가 빈 날
