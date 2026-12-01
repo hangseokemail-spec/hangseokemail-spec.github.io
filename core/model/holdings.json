@@ -1,6 +1,6 @@
 {
  "_설명": "Seok's Bridge 모델 보유 변화(core/model/holdings.py가 trades.jsonl·시세로 만들고 엔진이 날마다 덧붙인다). w=미국 종가 비중%, in=새로 든 종목, out=빠진 종목, chg=비중이 바뀐 종목(trade=체결 여부), reason=주문 이유. 투자 권유 아님.",
- "updated": "2026-12-01T22:25:16+00:00",
+ "updated": "2026-12-01T22:29:08+00:00",
  "base": "2026-11-25",
  "days": [
   {
@@ -334,35 +334,15 @@
   }
  ],
  "next": {
-  "asof": "2026-12-01T22:25:16+00:00",
+  "asof": "2026-12-01T22:29:08+00:00",
   "last_date": "2026-12-01",
   "m1": {
    "buys": [
     {
      "t": "QQQ",
      "w": 11.0,
-     "cond_w": 27.0,
+     "cond_w": 25.0,
      "orders": [
-      {
-       "id": "m1-1126-12",
-       "type": "market",
-       "edition": "2026-11-26",
-       "from": "2026-11-27",
-       "until": null,
-       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면 더 싣는다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://hangseokemail-spec.github.io/chart/"
-        },
-        {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
-        }
-       ],
-       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
-       "w": 12.0
-      },
       {
        "id": "m1-1126-14",
        "type": "market",
@@ -404,26 +384,6 @@
        "w": 6.0
       },
       {
-       "id": "m1-1128-03",
-       "type": "market",
-       "edition": "2026-11-28",
-       "from": "2026-11-30",
-       "until": null,
-       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. 분산일이 날짜로 빠져 생기는 '경계'에는 반응하지 않는다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://seoks.app/chart/"
-        },
-        {
-         "label": "11/28 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-28"
-        }
-       ],
-       "cond": "Picker 위험 바늘이 '주의·정상'이면",
-       "w": 4.0
-      },
-      {
        "id": "m1-1201-03",
        "type": "limit",
        "edition": "2026-12-01",
@@ -463,6 +423,50 @@
        ],
        "w": 6.0,
        "sh": 8
+      },
+      {
+       "id": "m1-1202-01",
+       "type": "market",
+       "edition": "2026-12-02",
+       "from": "2026-12-10",
+       "until": null,
+       "reason": "S&P 500이 50일선을 되찾으면 지수 몫을 싣는다. 고용보고서와 금리 결정이 끝난 12/9 종가부터 조건을 보고, 10년물이 5%를 넘어 크기는 12%에서 10%로 줄였다",
+       "links": [
+        {
+         "label": "Paper 핫이슈 h3",
+         "url": "https://seoks.app/news/#/2026-12-02/hot/h3"
+        },
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
+        }
+       ],
+       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
+       "w": 10.0
+      },
+      {
+       "id": "m1-1202-02",
+       "type": "market",
+       "edition": "2026-12-02",
+       "from": "2026-12-10",
+       "until": null,
+       "reason": "꼭지 점수가 40 이하로 걷히면 싣는다. 50일선 칸과 같은 날 켜지기 쉬워 같은 날짜(12/9 종가부터)로 맞췄다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
+        }
+       ],
+       "cond": "Picker 위험 바늘이 '주의·정상'이면",
+       "w": 4.0
       }
      ]
     },
@@ -654,6 +658,38 @@
        "sh": 15
       }
      ]
+    },
+    {
+     "t": "APH",
+     "w": 3.0,
+     "cond_w": 0.0,
+     "orders": [
+      {
+       "id": "m1-1202-10",
+       "type": "limit",
+       "edition": "2026-12-02",
+       "from": "2026-12-02",
+       "until": "2026-12-18",
+       "reason": "AI 서버를 잇는 연결 부품은 칩보다 바꾸기 어려운 병목이고 영업이익률 28.73%라 금리 5%에도 버틴다. 하루 5.71% 오른 자리는 쫓지 않고 첫 지지 76.95 바로 위에서만 받는다",
+       "links": [
+        {
+         "label": "Picker APH",
+         "url": "https://seoks.app/chart/#APH"
+        },
+        {
+         "label": "TOP100 APH",
+         "url": "https://seoks.app/top100/#co-aph"
+        },
+        {
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
+        }
+       ],
+       "limit": 77,
+       "w": 3.0,
+       "sh": 38
+      }
+     ]
     }
    ],
    "conds": [
@@ -834,24 +870,6 @@
      "group": "꼭지 경보"
     },
     {
-     "id": "m1-1126-26",
-     "type": "market",
-     "edition": "2026-11-26",
-     "from": "2026-11-27",
-     "until": null,
-     "reason": "낙폭 차단기 1단: 총자산이 고점 대비 8% 빠지면 지수 몫 전량 매도",
-     "links": [
-      {
-       "label": "11/26 Bridge 총평",
-       "url": "https://seoks.app/desk/#brief/2026-11-26"
-      }
-     ],
-     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
-     "t": "QQQ",
-     "size": "전량",
-     "group": "낙폭 차단기"
-    },
-    {
      "id": "m1-1126-27",
      "type": "market",
      "edition": "2026-11-26",
@@ -1002,6 +1020,212 @@
      "t": "PANW",
      "size": "전량",
      "group": "손절"
+    },
+    {
+     "id": "m1-1202-03",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "안쪽 낙폭 선: 총자산이 고점 대비 8% 빠지면 지수 몫 절반을 판다(전량에서 바꿈 — 몸통을 한 번에 털지 않게)",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "QQQ",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-04",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 경고선(-15%): 남은 지수 몫을 다시 절반으로. 개별 종목은 12%에서 이미 모두 정리된다",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 15% 이상 빠지면",
+     "t": "QQQ",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-05",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 위험선(-20%): 지수 몫을 한 번 더 절반으로 줄여 주식 비중을 25% 아래로 둔다",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 20% 이상 빠지면",
+     "t": "QQQ",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-06",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반(PANW·TXN·TSM과 같은 틀)",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "LLY",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-07",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "LLY",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-08",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반(PANW·TXN·TSM과 같은 틀)",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "ABBV",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-09",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "ABBV",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-11",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "손절. 둘째 지지 71.05 아래",
+     "links": [
+      {
+       "label": "Picker APH",
+       "url": "https://seoks.app/chart/#APH"
+      },
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "APH 종가가 $70.50 아래로 내려가면",
+     "t": "APH",
+     "size": "전량",
+     "group": "손절"
+    },
+    {
+     "id": "m1-1202-12",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 8% 이상 빠지면",
+     "t": "APH",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-13",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 12% 이상 빠지면",
+     "t": "APH",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m1-1202-14",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "꼭지 심각이면 절반 축소(PANW·TXN·TSM과 같은 틀)",
+     "links": [
+      {
+       "label": "Picker 꼭지·바닥",
+       "url": "https://seoks.app/chart/"
+      },
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "Picker 위험 바늘이 '심각'이면",
+     "t": "APH",
+     "size": "50%",
+     "group": "꼭지 경보"
     }
    ]
   },
@@ -1010,48 +1234,8 @@
     {
      "t": "SPY",
      "w": 8.0,
-     "cond_w": 20.0,
+     "cond_w": 15.0,
      "orders": [
-      {
-       "id": "m2-1126-11",
-       "type": "market",
-       "edition": "2026-11-26",
-       "from": "2026-11-27",
-       "until": null,
-       "reason": "사다리 2칸: SPY 종가가 50일선을 되찾으면",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://hangseokemail-spec.github.io/chart/"
-        },
-        {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
-        }
-       ],
-       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
-       "w": 15.0
-      },
-      {
-       "id": "m2-1128-02",
-       "type": "market",
-       "edition": "2026-11-28",
-       "from": "2026-11-30",
-       "until": null,
-       "reason": "꼭지 점수가 40 이하(주의)까지 걷히면 싣는다. '경계' 칸은 FOMC 뒤 판에서 다시 건다",
-       "links": [
-        {
-         "label": "Picker 꼭지·바닥",
-         "url": "https://seoks.app/chart/"
-        },
-        {
-         "label": "11/28 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-28"
-        }
-       ],
-       "cond": "Picker 위험 바늘이 '주의·정상'이면",
-       "w": 5.0
-      },
       {
        "id": "m2-1128-01-go",
        "type": "market",
@@ -1071,6 +1255,50 @@
        ],
        "w": 8.0,
        "sh": 10
+      },
+      {
+       "id": "m2-1202-01",
+       "type": "market",
+       "edition": "2026-12-02",
+       "from": "2026-12-10",
+       "until": null,
+       "reason": "S&P 500이 50일선을 되찾으면 지수 몸통을 늘린다. 200일선 칸이 이미 10주를 실었고 고용보고서와 금리 결정이 이어져, 12/9 종가부터 조건을 보고 크기는 15%에서 10%로 줄였다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "Paper 매크로",
+         "url": "https://seoks.app/news/#/2026-12-02/macro"
+        },
+        {
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
+        }
+       ],
+       "cond": "SPY 종가가 50일 이동평균 위로 올라서면",
+       "w": 10.0
+      },
+      {
+       "id": "m2-1202-02",
+       "type": "market",
+       "edition": "2026-12-02",
+       "from": "2026-12-10",
+       "until": null,
+       "reason": "꼭지 점수가 40 이하로 걷히면 싣는다. 50일선 칸과 같은 날 켜지기 쉬워 같은 날짜(12/9 종가부터)로 맞췄다",
+       "links": [
+        {
+         "label": "Picker 꼭지·바닥",
+         "url": "https://seoks.app/chart/"
+        },
+        {
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
+        }
+       ],
+       "cond": "Picker 위험 바늘이 '주의·정상'이면",
+       "w": 5.0
       }
      ]
     },
@@ -1189,27 +1417,27 @@
      "cond_w": 0.0,
      "orders": [
       {
-       "id": "m2-1126-09",
+       "id": "m2-1202-03",
        "type": "limit",
-       "edition": "2026-11-26",
-       "from": "2026-11-30",
+       "edition": "2026-12-02",
+       "from": "2026-12-02",
        "until": "2026-12-08",
-       "reason": "호르무즈 위험에 대한 보험. 사요 1차(지지 204.31, 손익비 2.69)",
+       "reason": "금리를 밀어 올리는 유가(WTI 1주 +7.55%)에 맞서는 몫. 어중간하던 204.31을 거두고 첫 지지 206.52 바로 위에서 받는다",
        "links": [
         {
          "label": "Picker CVX",
-         "url": "https://hangseokemail-spec.github.io/chart/#CVX"
+         "url": "https://seoks.app/chart/#CVX"
         },
         {
-         "label": "Paper 핫이슈 h9",
-         "url": "https://hangseokemail-spec.github.io/news/#/2026-11-26/hot/h9"
+         "label": "Paper 총평",
+         "url": "https://seoks.app/news/#/2026-12-02/column"
         },
         {
-         "label": "11/26 Bridge 총평",
-         "url": "https://seoks.app/desk/#brief/2026-11-26"
+         "label": "12/2 Bridge 총평",
+         "url": "https://seoks.app/desk/#brief/2026-12-02"
         }
        ],
-       "limit": 204.31,
+       "limit": 207,
        "w": 2.0,
        "sh": 9
       }
@@ -1590,13 +1818,122 @@
      "t": "MA",
      "size": "전량",
      "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-04",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 9% 이상 빠지면",
+     "t": "SPY",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-05",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 9% 이상 빠지면",
+     "t": "XLV",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-06",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 9% 이상 빠지면",
+     "t": "XLP",
+     "size": "50%",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-07",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 10.5% 이상 빠지면",
+     "t": "SPY",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-08",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 10.5% 이상 빠지면",
+     "t": "XLV",
+     "size": "전량",
+     "group": "낙폭 차단기"
+    },
+    {
+     "id": "m2-1202-09",
+     "type": "market",
+     "edition": "2026-12-02",
+     "from": "2026-12-02",
+     "until": null,
+     "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다",
+     "links": [
+      {
+       "label": "12/2 Bridge 총평",
+       "url": "https://seoks.app/desk/#brief/2026-12-02"
+      }
+     ],
+     "cond": "모델 총자산이 고점보다 10.5% 이상 빠지면",
+     "t": "XLP",
+     "size": "전량",
+     "group": "낙폭 차단기"
     }
    ]
   },
   "editions": [
    "2026-11-26",
    "2026-11-28",
-   "2026-12-01"
+   "2026-12-01",
+   "2026-12-02"
   ]
  }
 }

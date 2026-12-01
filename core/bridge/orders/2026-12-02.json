@@ -1,0 +1,383 @@
+{
+ "edition": "2026-12-02",
+ "asof": "2026-12-01",
+ "orders": [
+  {
+   "model": "m1",
+   "cancel": "m1-1126-12"
+  },
+  {
+   "id": "m1-1202-01",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "w": 0.1,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 50
+   },
+   "not_before": "2026-12-10",
+   "reason": "S&P 500이 50일선을 되찾으면 지수 몫을 싣는다. 고용보고서와 금리 결정이 끝난 12/9 종가부터 조건을 보고, 10년물이 5%를 넘어 크기는 12%에서 10%로 줄였다",
+   "links": [
+    {
+     "label": "Paper 핫이슈 h3",
+     "url": "https://seoks.app/news/#/2026-12-02/hot/h3"
+    },
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1128-03"
+  },
+  {
+   "id": "m1-1202-02",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "buy",
+   "w": 0.04,
+   "cond": {
+    "kind": "picker_band",
+    "bands": [
+     "주의",
+     "정상"
+    ]
+   },
+   "not_before": "2026-12-10",
+   "reason": "꼭지 점수가 40 이하로 걷히면 싣는다. 50일선 칸과 같은 날 켜지기 쉬워 같은 날짜(12/9 종가부터)로 맞췄다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m1",
+   "cancel": "m1-1126-26"
+  },
+  {
+   "id": "m1-1202-03",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 8
+   },
+   "reason": "안쪽 낙폭 선: 총자산이 고점 대비 8% 빠지면 지수 몫 절반을 판다(전량에서 바꿈 — 몸통을 한 번에 털지 않게)"
+  },
+  {
+   "id": "m1-1202-04",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 15
+   },
+   "reason": "낙폭 경고선(-15%): 남은 지수 몫을 다시 절반으로. 개별 종목은 12%에서 이미 모두 정리된다"
+  },
+  {
+   "id": "m1-1202-05",
+   "model": "m1",
+   "t": "QQQ",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 20
+   },
+   "reason": "낙폭 위험선(-20%): 지수 몫을 한 번 더 절반으로 줄여 주식 비중을 25% 아래로 둔다"
+  },
+  {
+   "id": "m1-1202-06",
+   "model": "m1",
+   "t": "LLY",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 8
+   },
+   "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반(PANW·TXN·TSM과 같은 틀)"
+  },
+  {
+   "id": "m1-1202-07",
+   "model": "m1",
+   "t": "LLY",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 12
+   },
+   "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량"
+  },
+  {
+   "id": "m1-1202-08",
+   "model": "m1",
+   "t": "ABBV",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 8
+   },
+   "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반(PANW·TXN·TSM과 같은 틀)"
+  },
+  {
+   "id": "m1-1202-09",
+   "model": "m1",
+   "t": "ABBV",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 12
+   },
+   "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량"
+  },
+  {
+   "id": "m1-1202-10",
+   "model": "m1",
+   "t": "APH",
+   "side": "buy",
+   "type": "limit",
+   "limit": 77,
+   "w": 0.03,
+   "valid_until": "2026-12-18",
+   "reason": "AI 서버를 잇는 연결 부품은 칩보다 바꾸기 어려운 병목이고 영업이익률 28.73%라 금리 5%에도 버틴다. 하루 5.71% 오른 자리는 쫓지 않고 첫 지지 76.95 바로 위에서만 받는다",
+   "links": [
+    {
+     "label": "Picker APH",
+     "url": "https://seoks.app/chart/#APH"
+    },
+    {
+     "label": "TOP100 APH",
+     "url": "https://seoks.app/top100/#co-aph"
+    }
+   ]
+  },
+  {
+   "id": "m1-1202-11",
+   "model": "m1",
+   "t": "APH",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "close_below",
+    "t": "APH",
+    "level": 70.5
+   },
+   "reason": "손절. 둘째 지지 71.05 아래",
+   "links": [
+    {
+     "label": "Picker APH",
+     "url": "https://seoks.app/chart/#APH"
+    }
+   ]
+  },
+  {
+   "id": "m1-1202-12",
+   "model": "m1",
+   "t": "APH",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 8
+   },
+   "reason": "개별 종목 첫 낙폭 선: 총자산이 고점 대비 8% 빠지면 절반"
+  },
+  {
+   "id": "m1-1202-13",
+   "model": "m1",
+   "t": "APH",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 12
+   },
+   "reason": "개별 종목 둘째 낙폭 선: 총자산이 고점 대비 12% 빠지면 전량"
+  },
+  {
+   "id": "m1-1202-14",
+   "model": "m1",
+   "t": "APH",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "picker_band",
+    "bands": [
+     "심각"
+    ]
+   },
+   "reason": "꼭지 심각이면 절반 축소(PANW·TXN·TSM과 같은 틀)",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-11"
+  },
+  {
+   "id": "m2-1202-01",
+   "model": "m2",
+   "t": "SPY",
+   "side": "buy",
+   "w": 0.1,
+   "cond": {
+    "kind": "sma_above",
+    "t": "SPY",
+    "n": 50
+   },
+   "not_before": "2026-12-10",
+   "reason": "S&P 500이 50일선을 되찾으면 지수 몸통을 늘린다. 200일선 칸이 이미 10주를 실었고 고용보고서와 금리 결정이 이어져, 12/9 종가부터 조건을 보고 크기는 15%에서 10%로 줄였다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    },
+    {
+     "label": "Paper 매크로",
+     "url": "https://seoks.app/news/#/2026-12-02/macro"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1128-02"
+  },
+  {
+   "id": "m2-1202-02",
+   "model": "m2",
+   "t": "SPY",
+   "side": "buy",
+   "w": 0.05,
+   "cond": {
+    "kind": "picker_band",
+    "bands": [
+     "주의",
+     "정상"
+    ]
+   },
+   "not_before": "2026-12-10",
+   "reason": "꼭지 점수가 40 이하로 걷히면 싣는다. 50일선 칸과 같은 날 켜지기 쉬워 같은 날짜(12/9 종가부터)로 맞췄다",
+   "links": [
+    {
+     "label": "Picker 꼭지·바닥",
+     "url": "https://seoks.app/chart/"
+    }
+   ]
+  },
+  {
+   "model": "m2",
+   "cancel": "m2-1126-09"
+  },
+  {
+   "id": "m2-1202-03",
+   "model": "m2",
+   "t": "CVX",
+   "side": "buy",
+   "type": "limit",
+   "limit": 207,
+   "w": 0.02,
+   "valid_until": "2026-12-08",
+   "reason": "금리를 밀어 올리는 유가(WTI 1주 +7.55%)에 맞서는 몫. 어중간하던 204.31을 거두고 첫 지지 206.52 바로 위에서 받는다",
+   "links": [
+    {
+     "label": "Picker CVX",
+     "url": "https://seoks.app/chart/#CVX"
+    },
+    {
+     "label": "Paper 총평",
+     "url": "https://seoks.app/news/#/2026-12-02/column"
+    }
+   ]
+  },
+  {
+   "id": "m2-1202-04",
+   "model": "m2",
+   "t": "SPY",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 9
+   },
+   "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로"
+  },
+  {
+   "id": "m2-1202-05",
+   "model": "m2",
+   "t": "XLV",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 9
+   },
+   "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로"
+  },
+  {
+   "id": "m2-1202-06",
+   "model": "m2",
+   "t": "XLP",
+   "side": "sell",
+   "frac": 0.5,
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 9
+   },
+   "reason": "낙폭 경고선(-9%): 주식 비중을 절반 이하로"
+  },
+  {
+   "id": "m2-1202-07",
+   "model": "m2",
+   "t": "SPY",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 10.5
+   },
+   "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다"
+  },
+  {
+   "id": "m2-1202-08",
+   "model": "m2",
+   "t": "XLV",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 10.5
+   },
+   "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다"
+  },
+  {
+   "id": "m2-1202-09",
+   "model": "m2",
+   "t": "XLP",
+   "side": "sell",
+   "shares": "all",
+   "cond": {
+    "kind": "nav_dd_ge",
+    "value": 10.5
+   },
+   "reason": "낙폭 위험선(-10.5%): 주식 0%. 개별 종목은 7% 선에서 이미 모두 정리된다"
+  }
+ ]
+}
