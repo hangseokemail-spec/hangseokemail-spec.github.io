@@ -548,7 +548,8 @@
     $('#h-src').innerHTML = v.src === 'ai'
       ? `<b>판정자 A·B·C${d.ai && d.ai.d ? ' + 의견 종합' : ' 합의'}</b> · ${esc(v.date)} 판정 · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})` + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '')
       : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '')
-        + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '');
+        + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '')
+        + (v.ai_opinion ? ` · 주간 판정자 A·B·C 의견(${esc(v.ai_opinion.date || '')}): <b>${esc(v.ai_opinion.verdict)}</b>` : '');
     $('#h-headline').textContent = v.headline || '';
     $('#h-watch').innerHTML = (v.watch || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>특별히 볼 것 없음</li>';
 

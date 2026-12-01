@@ -16,6 +16,9 @@ STATS = json.load(open(os.path.join(ROOT, "data", "stats.json")))
 VOL_CUT = STATS["meta"]["vol_cut"]
 CHART_BARS = 320
 AI_FRESH_DAYS = 9  # AI 판정이 이 기간(달력일) 안이면 화면 맨 위에 AI 판정을 쓴다
+# 2026-12-02 선생님 "판정 내릴때 짧게 보고 바로바로 바꾸라고": 화면 판정은 다각도 모델(매일 종가 + 장중 30분마다 다시 계산)이 정한다.
+# 주 1회 판정자 A·B·C(AI) 판정은 화면을 덮지 않고 '판정자 의견'(view.ai_opinion)으로만 붙는다. 되돌리려면 "ai".
+VIEW_SOURCE = "model"
 
 
 def r(x, n=2):
@@ -354,6 +357,10 @@ def apply_ai(res):
         return res
     f = ai["final"]
     model_view = res["view"]   # 모델 화면 판정(엇갈림 '올림'에 씀)
+    if VIEW_SOURCE == "model":
+        model_view["ai_opinion"] = {"verdict": f["verdict"], "confidence": f.get("confidence"), "date": ai.get("date"),
+                                    "headline": f.get("headline") or f.get("summary"), "levels": f.get("levels")}
+        return res
     res["view"] = {"src": "ai", "verdict": f["verdict"], "confidence": f.get("confidence"), "headline": f.get("headline") or f.get("summary"),
                    "watch": f.get("watch") or [], "plan": f.get("plan") or [], "date": ai.get("date"), "phase_label": f.get("phase_label")}
     # AI 판정과 모델이 크게 엇갈릴 때(2026-12-02 판정 점검 — 선생님 "시장을 못 따라가는 듯"):
