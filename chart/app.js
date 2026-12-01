@@ -130,7 +130,9 @@
   function t10Pick(z) {   // 지금 가격(15~30분 지연)이 있으면 그것으로 가격 조건을 다시 본다
     const lv = liveOf(z.t, z.asof), px = lv ? lv.p : z.close, b1 = z.buy[0];
     const lim = b1 != null ? b1 + (T10.rule.atr_k || 1) * z.atr : null;
-    const ok = !(z.stop != null && px <= z.stop) && (z.now_buy || (lim != null && px <= lim));
+    const dm = T10.rule.dec_min;   // 모델 점수 하한(10단계 중, 2026-12-02) — 예전 기록 파일엔 없어 그때 규칙 그대로 보인다
+    const sc = dm == null || (z.dec != null && z.dec >= dm);
+    const ok = sc && !(z.stop != null && px <= z.stop) && (z.now_buy || (lim != null && px <= lim));
     return { ...z, px, live: !!lv, b1, lim, ok, gap: lim != null ? (px / lim - 1) * 100 : null };
   }
   /* 'SEPA 지수란?' 설명(오늘의 TOP10 아래, 기본은 접힘) */
@@ -295,7 +297,8 @@
       </div>
       ${n ? `<ol class="t10-list">${picks.map(row).join('')}</ol>` : ''}
       <div class="t10-more"><details class="t10-how"><summary>어떻게 골랐나</summary>
-        <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개) ② 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ③ RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ④ 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>
+        <p>시총 상위 100 + 요청 종목 ${c.base ?? '–'}개 가운데 ① 판정이 매수·분할매수(${c.buy_side ?? '–'}개)${T10.rule.dec_min != null ? ` ② 다각도 모델 점수가 10단계 중 ${T10.rule.dec_min}단계 이상 — 판정이 좋아도 점수가 아래쪽 절반이면 뺌(${c.score_ok ?? '–'}개) ③` : ' ②'} 상승 추세 또는 상승 추세 중 조정(${c.phase_ok ?? '–'}개) ${T10.rule.dec_min != null ? '④' : '③'} RSI 70 미만 — 과열 추격 안 함(${c.rsi_ok ?? '–'}개) ${T10.rule.dec_min != null ? '⑤' : '④'} 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR) 이하이고 손절가 위. 모델 점수가 높은 순으로 최대 10개만, 없으면 0개예요.</p>${T10.rule.dec_min != null ? `
+        <p>②는 2026-12-02에 더했어요. 지난 3년을 매주 다시 돌려 보니, 나머지 조건을 통과한 종목 가운데 모델 점수 6단계 이상은 20거래일 뒤 시장보다 평균 1~3% 더 갔고, 5단계 이하는 시장과 비슷하거나 조금 못 갔어요(앞 기간 +1.2% 대 −0.2%, 뒤 기간 +2.7% 대 +0.1%). 다만 주마다 들쭉날쭉해서 차이가 확실하다고 말할 만큼은 아니에요.</p>` : ''}
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>${SEPA_HELP}</div>`;
     box.hidden = false;
@@ -531,7 +534,7 @@
     $('#h-sv').outerHTML = `<span id="h-sv">${d.sepa ? sepaChip(S.ok === false ? null : S.verdict, S.stage, S.tt_pass, S.rs_rating, 'lg') : ''}</span>`;
     const m = d.model;
     $('#h-src').innerHTML = v.src === 'ai'
-      ? `<b>판정자 A·B·C${d.ai && d.ai.d ? ' + 의견 종합' : ' 합의'}</b> · ${esc(v.date)} 판정 · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})`
+      ? `<b>판정자 A·B·C${d.ai && d.ai.d ? ' + 의견 종합' : ' 합의'}</b> · ${esc(v.date)} 판정 · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})` + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '')
       : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '');
     $('#h-headline').textContent = v.headline || '';
     $('#h-watch').innerHTML = (v.watch || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>특별히 볼 것 없음</li>';
@@ -1085,7 +1088,7 @@
     await loadIntra();
     const IM = intraOk() ? Object.fromEntries(INTRA.list.map((x) => [x.t, x])) : null;
     const top = IX.list.filter((x) => x.top).sort((p, q) => p.rk - q.rk)
-      .map((x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, intra: true } : x; });
+      .map((x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, cf: i.cf, av: i.av, intra: true } : x; });
     const cnt = (f) => top.filter(f).length;
     /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
     const T = mk.turn || {};
@@ -1112,7 +1115,7 @@
         <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
         <div class="tn">${esc(x.n)}</div>
         ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
-        <div class="tv">${esc(x.v)}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
+        <div class="tv">${esc(x.v)}${x.cf ? `<span class="intra-tag" title="${x.cf === 'down' ? `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 관망으로 낮춤` : `판정자는 ${esc(x.av)}, 다각도 모델은 ${esc(x.mv)}(10단계 중 ${x.d}단계) — 판정은 판정자 것 그대로`}">${x.cf === 'down' ? '엇갈림 · 낮춤' : '엇갈림 · 모델 ' + esc(x.mv)}</span>` : ''}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
         <div class="tph"><span>${esc(x.p)}</span>${sepaChip(x.sv, x.st, x.tt, x.rs, 'sm')}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}

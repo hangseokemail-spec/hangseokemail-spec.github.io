@@ -17,6 +17,35 @@ LABELS = ["상승 추세 중 조정", "하락 추세 중 반등", "조정이 깊
 ROLE = {"A": "추세·국면", "B": "패턴·매매 가격", "C": "위험·반대 근거", "D": "의견 종합"}
 
 
+# ── AI 판정과 다각도 모델이 크게 엇갈릴 때(2026-12-02 판정 점검, 근거 수치는 engine.py apply_ai 주석과 db/reviews/verdict_check_2026-12-02.json)
+CONFLICT_DEC_DOWN = 1    # AI가 매수 쪽인데 모델이 10단계 중 이 단계 이하면 화면 판정을 관망으로 낮춘다(2단계는 뒤 기간에서 나쁘지 않아 뺌)
+CONFLICT_DEC_UP = 8      # AI가 매수 쪽이 아닌데 모델이 이 단계 이상이고 모델 판정이 매수 쪽이면 '엇갈림' 표시(판정은 그대로)
+BUY_SIDE = ("매수", "분할매수")
+
+
+def reconcile(view, model):
+    """AI 판정으로 만든 화면 판정(view)을 다각도 모델과 맞춰 본다. view를 고쳐서 돌려준다.
+    - 낮춤(down): AI 매수 쪽 + 모델 1단계 → 화면 판정 '관망', 원래 AI 판정은 view.ai_verdict에 남긴다(AI 기록·채점은 db/judgments 그대로).
+    - 표시만(up): AI 관망·파는 쪽 + 모델 8단계 이상(모델 판정 매수 쪽) → 판정은 그대로 두고 view.conflict만 붙인다.
+    """
+    if not view or view.get("src") != "ai" or not model: return view
+    dec, mv, av = model.get("dec_up"), model.get("verdict"), view.get("verdict")
+    if dec is None: return view
+    if av in BUY_SIDE and dec <= CONFLICT_DEC_DOWN:
+        view["ai_verdict"] = av; view["ai_headline"] = view.get("headline")
+        view["verdict"] = "관망"
+        view["conflict"] = {"kind": "down", "ai": av, "model": mv, "dec": dec,
+                            "note": f"판정자는 {av}였지만 다각도 모델이 10단계 중 {dec}단계(시장보다 약할 쪽)라 관망으로 낮췄습니다. 모델이 {CONFLICT_DEC_DOWN + 1}단계 이상으로 올라오면 판정자 판정으로 돌아갑니다."}
+        view["headline"] = f"판정자 {av} · 모델 {dec}단계로 엇갈려 관망 — " + (view.get("ai_headline") or "")
+        # 계획: '지금 매수'는 빼고 'N차 매수'는 '분할매수 검토'로 바꾼다(새 목록 — ai.final의 원래 계획은 건드리지 않음)
+        view["plan"] = [dict(r, do="분할매수 검토") if "매수" in (r.get("do") or "") else dict(r)
+                        for r in (view.get("plan") or []) if not (r.get("when") == "지금" and "매수" in (r.get("do") or ""))]
+    elif av not in BUY_SIDE and dec >= CONFLICT_DEC_UP and mv in BUY_SIDE:
+        view["conflict"] = {"kind": "up", "ai": av, "model": mv, "dec": dec,
+                            "note": f"판정자는 {av}이지만 다각도 모델은 {mv}(10단계 중 {dec}단계)로 엇갈립니다. 판정은 판정자 것을 그대로 보여 줍니다."}
+    return view
+
+
 def weights():
     p = os.path.join(ROOT, "db", "weights.json")
     w = json.load(open(p)) if os.path.exists(p) else {}
@@ -84,11 +113,15 @@ def write_ai(tk, judges, agg, d_out, reasons, date, basis_date):
     data["view"] = {"src": "ai", "verdict": final["verdict"], "confidence": final.get("confidence"),
                     "headline": final.get("headline") or final.get("summary"), "watch": final.get("watch") or [],
                     "plan": final.get("plan") or v.get("plan") or [], "date": date, "phase_label": final.get("phase_label")}
+    reconcile(data["view"], data.get("model"))   # 모델과 크게 엇갈리면 낮춤·표시(AI 기록 final은 그대로)
     json.dump(data, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
     ip = os.path.join(ROOT, "data", "index.json")
     ix = json.load(open(ip))
     for x in ix["list"]:
-        if x["t"] == tk: x["ai"] = True; x["v"] = final["verdict"]; x["src"] = "ai"
+        if x["t"] == tk:
+            x["ai"] = True; x["v"] = data["view"]["verdict"]; x["src"] = "ai"
+            x.pop("cf", None); x.pop("av", None)
+            if data["view"].get("conflict"): x["cf"] = data["view"]["conflict"]["kind"]; x["av"] = final["verdict"]
     json.dump(ix, open(ip, "w"), ensure_ascii=False, separators=(",", ":"))
     return {"t": tk, "phase": data["phase"], "votes": {k: {"verdict": j["verdict"], "confidence": j.get("confidence")} for k, j in judges.items()},
             "agg": agg, "d": bool(d_out), "final": {"verdict": final["verdict"], "confidence": final.get("confidence"), "levels": final.get("levels")}}

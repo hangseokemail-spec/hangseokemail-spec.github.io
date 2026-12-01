@@ -8,6 +8,7 @@ import features as F
 import model as M
 import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
 from signals import load_csv, detect
+import aggregate as AG   # AI 판정과 모델이 엇갈릴 때 맞추는 규칙(reconcile)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -354,6 +355,14 @@ def apply_ai(res):
     f = ai["final"]
     res["view"] = {"src": "ai", "verdict": f["verdict"], "confidence": f.get("confidence"), "headline": f.get("headline") or f.get("summary"),
                    "watch": f.get("watch") or [], "plan": f.get("plan") or [], "date": ai.get("date"), "phase_label": f.get("phase_label")}
+    # AI 판정과 모델이 크게 엇갈릴 때(2026-12-02 판정 점검 — 선생님 "시장을 못 따라가는 듯"):
+    # AI 매수 쪽 + 모델 1단계면 화면 판정을 관망으로 낮춘다. 모델은 매일(장중 임시 판정도) 다시 계산하므로 주 1회 AI 판정이 묵어도 이 낮춤은 그날그날 걸리고 풀린다.
+    # 근거(표본 밖 2012~, 5거래일 간격, 20거래일 뒤 시장 대비): 판정자가 사는 꼴(추세 조건 7개 이상·스테이지 2·상승 추세) 가운데
+    #   모델 1단계   = 앞(2023-10~2025-06) −0.64%·적중 43.4%(n 2,755) / 뒤(2025-07~) −0.78%·44.2%(n 2,819) / 전체 −0.24%·46.9%(n 17,605)
+    #   같은 꼴 2단계 이상 = 앞 +0.42%·50.2% / 뒤 +1.20%·50.2% / 전체 +0.31%·50.7%. 15해 중 10해에서 1단계 쪽이 더 나빴다.
+    #   2단계만 보면 앞 −0.43% / 뒤 +0.86%로 갈려서 경계를 1단계로 잡았다(aggregate.CONFLICT_DEC_DOWN).
+    # 한계: 판정자 자신의 성적이 아니라 '판정자가 사는 꼴'로 대신 본 것(AI 판정 채점은 아직 20일치가 없음) — db/grades.json에 AI 20일 채점 60건이 쌓이면 다시 본다.
+    AG.reconcile(res["view"], res.get("model"))
     return res
 
 
@@ -450,9 +459,15 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         res = apply_ai(res)
         vw = res["view"]
         if intraday:
+            # 화면 판정이 AI면 가격선도 AI 최종 가격선(TOP10·종가 판정과 같게) — 12/02 고침
+            lv = ((res.get("ai") or {}).get("final") or {}).get("levels") if vw["src"] == "ai" else None
+            lv = lv or res["levels"]
             live_rows.append({"t": tk, "v": vw["verdict"], "src": vw["src"], "mv": res["model"]["verdict"], "d": res["model"]["dec_up"],
-                              "pct": res["model"].get("pct"), "p": res["phase"], "pr": res["price"], "c": res["chg1d"],
-                              "buy": res["levels"]["buy"], "stop": res["levels"]["stop"], "sell": res["levels"]["sell"],
+                              "pct": res["model"].get("pct"), "p": vw.get("phase_label") or res["phase"], "pr": res["price"], "c": res["chg1d"],
+                              "buy": lv.get("buy"), "stop": lv.get("stop"), "sell": lv.get("sell"),
+                              "rsi": round(res["trend"]["rsi14"], 1) if res["trend"].get("rsi14") is not None else None,
+                              "atr": round(res["trend"]["atr14"], 2) if res["trend"].get("atr14") is not None else None,
+                              **({"cf": vw["conflict"]["kind"], "av": vw["conflict"]["ai"]} if vw.get("conflict") else {}),
                               **({"sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
             continue
         json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
@@ -463,10 +478,12 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
                       "c": res["chg1d"], "r1": res["stock_state"]["r1"], "d2": res["trend"]["dist200"], "pr": res["price"],
                       "pct": res["model"].get("pct"), "sig": recent_sig, "mv": res["model"]["verdict"],
                       "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"],
+                      **({"cf": vw["conflict"]["kind"], "av": vw["conflict"]["ai"]} if vw.get("conflict") else {}),
                       **({"rs": res["sepa"].get("rs_rating"), "tt": res["sepa"]["tt_pass"], "st": res["sepa"]["stage"], "sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
         snap.append({"t": tk, "close": res["price"], "verdict": res["model"]["verdict"], "view": vw["verdict"], "src": vw["src"],
                      "p_up": res["model"]["p_up"], "p_bottom": res["model"]["p_bottom"], "p_top": res["model"]["p_top"],
                      "dec": res["model"]["dec_up"], "phase": res["phase"], "atr": res["trend"]["atr14"],
+                     **({"cf": vw["conflict"]["kind"], "ai_view": vw["conflict"]["ai"]} if vw.get("conflict") else {}),   # 엇갈림 규칙을 나중에 채점하려고 남김
                      "buy": res["levels"]["buy"], "stop": res["levels"]["stop"], "sell": res["levels"]["sell"]})
     if intraday:
         return live_rows, mkt, str(last_day.date())

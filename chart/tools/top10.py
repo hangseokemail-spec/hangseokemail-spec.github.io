@@ -5,10 +5,11 @@
 매일(engine이 index.json을 쓴 뒤) data/top10.json을 쓴다. 토큰 없음, 코드만.
 조건 — 시총 상위 100 + 요청 종목 가운데
   1) 화면 판정(AI 판정이 있으면 그것, 없으면 다각도 모델)이 매수 또는 분할매수
-  2) 국면이 상승 추세 또는 상승 추세 중 조정(하락 추세·조정이 깊어짐·반등은 뺌)
-  3) RSI(14) 70 미만(과열 추격 매수 안 함)
-  4) 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR 1배) 이하이고 손절가보다 위
-     — 가격 조건은 화면이 '지금 가격'(15~30분 지연)으로 다시 따진다. 그래서 1)~3)을 통과한 후보(pool)를 모두 적는다.
+  2) 다각도 모델 점수가 10단계 중 6단계 이상(위쪽 절반) — 2026-12-02 더함(검증실 표본 밖 비교, 아래 DEC_MIN 주석)
+  3) 국면이 상승 추세 또는 상승 추세 중 조정(하락 추세·조정이 깊어짐·반등은 뺌)
+  4) RSI(14) 70 미만(과열 추격 매수 안 함)
+  5) 지금 가격이 1차 매수가 + 하루 평균 변동폭(ATR 1배) 이하이고 손절가보다 위
+     — 가격 조건은 화면이 '지금 가격'(15~30분 지연)으로 다시 따진다. 그래서 1)~4)를 통과한 후보(pool)를 모두 적는다.
 정렬: 다각도 모델 점수 백분위가 높은 순. 최대 10개.
 사용: python3 top10.py   (engine이 부른다)
 """
@@ -18,6 +19,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 OK_VERDICT = ("매수", "분할매수")
 OK_PHASE = ("상승 추세", "상승 추세 중 조정")
+# 모델 점수 하한(10단계 중 몇 단계 이상). 2026-12-02 검증실: AI 판정이 매수 쪽이어도 모델 점수가 바닥(1~5단계)인 종목이
+# TOP10을 채우던 문제(11/27·11/30 BRK-B·V·MA·KO, 모델 백분위 3~7%). 지난 3년 매주 표본 밖 예측으로 나머지 조건(국면·RSI·가격)을
+# 통과한 종목을 점수 단계로 나눠 보면 20거래일 시장 대비 수익이 앞 기간(2023-10~2025-06) 6단계 이상 +1.15% vs 5단계 이하 −0.16%,
+# 뒤 기간(2025-07~2026-10) +2.70% vs +0.13% — 두 기간 모두, 5·60거래일도 같은 방향. 모의 기록(top10_hist.sim)은 모델 판정만 써서
+# 늘 8단계 이상이었으므로, 이 하한은 실제 화면을 검증된 모의 규칙 쪽으로 맞추는 것이다. 근거 표: 허브 회신(검증실 2026-12-02 TOP10 규칙 검증).
+DEC_MIN = 6
 RSI_MAX = 70
 ATR_K = 1.0
 MAX_N = 10
@@ -32,7 +39,7 @@ def build():
     except Exception:
         pass
     base = [x for x in ix["list"] if x.get("top") or x["t"] in watch]
-    pool, cnt = [], {"base": len(base), "buy_side": 0, "phase_ok": 0, "rsi_ok": 0}
+    pool, cnt = [], {"base": len(base), "buy_side": 0, "score_ok": 0, "phase_ok": 0, "rsi_ok": 0}
     for x in base:
         try:
             d = json.load(open(os.path.join(ROOT, "data", "t", f"{x['t']}.json")))
@@ -42,6 +49,9 @@ def build():
         if v.get("verdict") not in OK_VERDICT:
             continue
         cnt["buy_side"] += 1
+        if (d["model"].get("dec_up") or 0) < DEC_MIN:
+            continue
+        cnt["score_ok"] += 1
         phase = v.get("phase_label") or d.get("phase")
         if phase not in OK_PHASE:
             continue
@@ -71,7 +81,7 @@ def build():
     tail = (meta.get("calibration", {}).get("up20", {}) or {}).get("tail", {})
     out = {
         "asof": ix["asof"], "made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "market": ix.get("market", {}),
-        "rule": {"verdict": list(OK_VERDICT), "phase": list(OK_PHASE), "rsi_max": RSI_MAX, "atr_k": ATR_K, "max": MAX_N},
+        "rule": {"verdict": list(OK_VERDICT), "dec_min": DEC_MIN, "phase": list(OK_PHASE), "rsi_max": RSI_MAX, "atr_k": ATR_K, "max": MAX_N},
         "counts": cnt, "pool": pool, "picks_close": picks,
         "hist": {"상위 10%": tail.get("상위 10%"), "상위 2%": tail.get("상위 2%")},
     }

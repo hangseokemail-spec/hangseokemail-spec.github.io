@@ -139,7 +139,9 @@ def real_perf(px_dir):
 
 
 def sim(px_dir, wf_path, years=3):
-    """같은 규칙을 지난 n년 매주 다시 돌린다: 표본 밖 확률 → 10단계(지금 모델 경계) → 판정, 국면, RSI, 1차 매수가 + ATR 1배 이하·손절 위."""
+    """같은 규칙을 지난 n년 매주 다시 돌린다: 표본 밖 확률 → 10단계(지금 모델 경계) → 판정, 점수 하한, 국면, RSI, 1차 매수가 + ATR 1배 이하·손절 위.
+    모의에는 AI 판정이 없어 판정 = 다각도 모델 판정뿐이다(매수 쪽 = 8단계 이상). 그래서 점수 하한(top10.DEC_MIN, 6단계)은 여기서는 늘 통과하고,
+    실제 화면에서 'AI 판정은 매수 쪽인데 모델 점수는 낮은' 종목을 막는 데 쓰인다 — 그런 종목의 성적은 모의 기록으로 알 수 없다."""
     import talib, engine as E, model as M, top10 as T
     import features as F
     meta = _j(os.path.join(ROOT, "data", "model", "meta.json"))
@@ -166,7 +168,7 @@ def sim(px_dir, wf_path, years=3):
             ma = [float(c.rolling(n).mean().iloc[-1]) for n in (20, 50, 200)]
             phase, _ = E.phase_of(E.state4(r12, r1), price > ma[2])
             v = str(M.verdict_from(np.array([dec]), np.array([phase == "하락 추세"]))[0])
-            if v not in T.OK_VERDICT or phase not in T.OK_PHASE: continue
+            if v not in T.OK_VERDICT or dec < T.DEC_MIN or phase not in T.OK_PHASE: continue
             rsi = float(talib.RSI(c.values, 14)[-1])
             if rsi >= T.RSI_MAX: continue
             a = float(talib.ATR(df.high.values, df.low.values, c.values, 14)[-1])
