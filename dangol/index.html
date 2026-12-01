@@ -477,47 +477,62 @@ function shelfOf(sec, L, A){
   if (changed){ S.shown[sec] = out; saveState(); }
   return out;
 }
-/* ── 2주마다 새로 정리: 더 잘 맞는 작품이 들어오면 애매한 추천만 바꾼다 ── */
-const roundId = () => (D.version || "").slice(0, 10);
+/* ── 매주 새로 정리(2026-12-01 선생님 지시 "계속 그대로 두지 말고 최신 추천 버전으로 1주일에 한번씩 바꿔줘")
+   주마다(월요일 기준) 처음 열 때 칸마다 최신 점수로 다시 고른다. 최근 회차에 이미 나온 작품은 조금씩 뒤로 미뤄서
+   매주 서가가 바뀌고, 직접 고르신 작품은 앞쪽에 오되 돌아가며 나온다. 고정 작품(별이삼샵)은 그대로. ── */
+const pad2 = n => String(n).padStart(2, "0");
+function weekKey(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+const roundId = () => "W" + weekKey();
+const ROT_PEN = 0.35, LAST_PEN = 0.3, CHOSEN_BONUS = 0.4, NEW_BONUS = 0.15;
+function weeklyShelf(sec, L, A, recent, sinceDate){
+  const CH = new Set(D.chosen || []);
+  const lr = recent[recent.length - 1], lastShelf = new Set(lr && lr.sections[sec] ? lr.sections[sec].map(x => x.id) : []);
+  const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
+  const pool = candidates(sec, L, A, otherShown(sec))
+    .filter(c => CH.has(W[c.id].title) || pct(c.raw) >= 55)
+    .map(c => ({...c, adj: c.raw + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) - ROT_PEN * seen(c.id) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)}))
+    .sort((a, b) => b.adj - a.adj);
+  const pick = [], ips = new Set(), authors = {};
+  const ok = id => !pick.includes(id) && !ips.has(W[id].ip) && (authors[W[id].author] || 0) < 2;
+  const take = id => { pick.push(id); ips.add(W[id].ip); authors[W[id].author] = (authors[W[id].author] || 0) + 1; };
+  for (const id of pinsOf(sec, A)) take(id);
+  for (const c of pool){ if (pick.length >= 5) break; if (ok(c.id)) take(c.id); }
+  return pick;
+}
 function runRound(){
-  const rid = roundId(); if (!rid || S.history.some(h => h.id === rid)) return null;
+  const rid = roundId(); if (S.history.some(h => h.id === rid)) return null;
   const L = learn(), A = computeArchive();
   const first = !S.history.length;
   const last = S.history[S.history.length - 1];
-  const rec = {id: rid, at: Date.now(), sections: {}, out: {}};
+  const recent = S.history.slice(-3);
+  const sinceDate = last ? (last.ver || (last.id || "").replace(/^W/, "")) : "";
+  const rec = {id: rid, ver: (D.version || "").slice(0, 10), at: Date.now(), sections: {}, out: {}};
   let changed = 0;
   const score = id => pct(rawScore(W[id], L));
   for (const s of D.sections){
     const sec = s.id;
-    let cur = shelfOf(sec, L, A).slice();
-    const before = new Set(last && last.sections[sec] ? last.sections[sec].map(x => x.id) : cur);
+    const old = shelfOf(sec, L, A).slice();
+    const before = new Set(last && last.sections[sec] ? last.sections[sec].map(x => x.id) : old);
+    let cur = old;
     const outs = [];
     if (!first){
-      for (const id of before){
+      const next = weeklyShelf(sec, L, A, recent, sinceDate);
+      if (next.length){ cur = next; }
+      for (const id of new Set([...before, ...old])){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
-        const pinIn = cur.some(x => PIN.has(x) && !before.has(x));
-        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : W[id].dated ? "해마다 새로 나와 그해에만 쓸모 있는 책이라서" : pinIn && !D.picks[sec].some(p => p.id === id) ? "주변 강력 추천 작품에 자리를 내줘서" : "다시 추천으로 바뀌어서"});
+        outs.push({id, why: r ? (r.status === "dismissed" ? "관심 없다고 하셔서" : "다 읽으셔서") : A[id] ? "보관함으로 옮겨서" : W[id].dated ? "해마다 새로 나와 그해에만 쓸모 있는 책이라서" : "이번 주 새 추천으로 바꿔서"});
       }
-      const pool = candidates(sec, L, A, new Set([...cur, ...otherShown(sec)]));
-      let swaps = 0;
-      for (const c of pool){
-        if (cur.some(id => W[id].ip === W[c.id].ip)) continue;
-        if (cur.length < 5){ cur.push(c.id); continue; }
-        let wi = -1; cur.forEach((id, i) => { if (PIN.has(id)) return; if (wi < 0 || score(id) < score(cur[wi])) wi = i; });
-        if (wi < 0) break;
-        const weak = cur[wi];
-        if (swaps < 3 && score(weak) < 85 && pct(c.raw) - score(weak) >= 4){ outs.push({id: weak, why: "더 잘 맞는 작품이 들어와서"}); cur[wi] = c.id; swaps++; changed++; }
-        else break;
-      }
-      cur.sort((a, b) => (PIN.has(b) - PIN.has(a)) || score(b) - score(a));
-      if (swaps){ S.shown[sec] = cur; S.shown[sec + "_rerolled"] = true; if (!cur.includes(S.explore[sec])) delete S.explore[sec]; }
+      for (const id of cur) if (!old.includes(id)){ S.filled[id] = Date.now(); changed++; }
+      for (const id of old) if (!cur.includes(id)) delete S.filled[id];
+      S.shown[sec] = cur; S.shown[sec + "_rerolled"] = true;
+      if (!cur.includes(S.explore[sec])) delete S.explore[sec];
     }
     rec.sections[sec] = cur.map((id, i) => ({id, rank: i + 1, pct: score(id), badge: badgeFor(W[id], rawScore(W[id], L), sec), status: first ? "처음" : (before.has(id) ? "유지" : "새로")}));
     rec.out[sec] = outs;
   }
   rec.changed = changed;
-  S.history.push(rec); S.history.sort((a, b) => a.id < b.id ? -1 : 1);
+  S.history.push(rec); S.history.sort((a, b) => a.at - b.at);
   saveState();
   return rec;
 }
@@ -538,7 +553,7 @@ function reroll(sec){
   const explore = tries.length ? tries[Math.floor(Math.random() * tries.length)] : null;
   if (explore){ take(explore); S.explore[sec] = explore.id; } else { delete S.explore[sec]; }
   for (const c of pool.concat(jit(all.filter(c => pct(c.raw) >= 50)))){ if (pick.length >= 5) break; if (ok(c)) take(c); }
-  if (!pick.length){ toast("이 칸에서 더 꺼낼 작품이 없어요. 2주마다 새 작품을 채워 둘게요."); return; }
+  if (!pick.length){ toast("이 칸에서 더 꺼낼 작품이 없어요. 매주 새 작품을 채워 둘게요."); return; }
   S.shown[sec] = pick; saveState(); renderAll(); pushState();
   document.getElementById("sec-" + sec).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   toast(pick.length < 5 ? `${SEC[sec].name} 칸에 꼭 맞는 작품이 ${pick.length}개뿐이라 그만큼만 꺼냈어요.` : `${SEC[sec].name} 칸을 다시 골라 뒀어요.`);
@@ -593,7 +608,7 @@ function renderHistory(){
   const tabs = [{id: "all", name: "전체"}].concat(D.sections);
   let html = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
     <h2 class="sheet__title" id="histTitle">지난 추천 비교</h2>
-    <p class="hist__lead">2주마다 새 작품이 들어오면 더 잘 맞는 작품으로 애매한 추천만 바꿔요. 회차마다 몇 위였는지, 언제 들어오고 빠졌는지 한 표로 볼 수 있어요.</p>
+    <p class="hist__lead">매주 월요일, 처음 여실 때 최신 점수로 칸마다 다시 골라요. 최근에 나왔던 작품은 조금씩 뒤로 미뤄서 매주 새 얼굴이 올라와요. 회차마다 몇 위였는지, 언제 들어오고 빠졌는지 한 표로 볼 수 있어요.</p>
     <div class="seg" role="group" aria-label="칸 고르기">${tabs.map(t => `<button type="button" data-hsec="${t.id}" aria-pressed="${t.id === histSec}">${esc(t.name)}</button>`).join("")}</div>`;
   if (!H.length){ $("#historyBody").innerHTML = html + `<p class="hist__empty">아직 쌓인 회차가 없어요.</p>`; return; }
   const secs = histSec === "all" ? D.sections.map(x => x.id) : [histSec];
@@ -1063,9 +1078,8 @@ function renderBoard(L, A){
   }).join("");
 }
 function nextRound(){
-  const d = new Date(), day = d.getDate(), m = d.getMonth() + 1, late = d.getHours() >= 21;
-  if (day < 15 || (day === 15 && !late)) return day === 1 && !late ? "오늘 저녁" : `${m}월 15일`;
-  return `${m === 12 ? 1 : m + 1}월 1일`;
+  const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+  return `${d.getMonth() + 1}월 ${d.getDate()}일(월)`;
 }
 function renderIntro(){
   const n = D.sections.reduce((k, s) => k + (S.shown[s.id] || []).length, 0);
@@ -1073,13 +1087,13 @@ function renderIntro(){
   $("#introTaste").textContent = D.headline;
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `자료 ${D.version}`;
+  $("#footVer").textContent = `v1.1 · 자료 ${D.version}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
   if (!last || !last.changed || S.noteSeen === last.id){ el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<div><span>${md(last.id)}에 새 작품을 살펴 ${last.changed}권을 더 잘 맞는 작품으로 바꿨어요. 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
+  el.innerHTML = `<div><span>${md(last.id)} 주 새 추천으로 ${last.changed}권을 바꿨어요. 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
 }
 function freshList(L, A){
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
