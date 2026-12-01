@@ -105,6 +105,13 @@ def freshness():
     except Exception:
         pass
     out.append(('Picker 판정', US, f"{t10.get('asof')} (만든 때 {t10.get('made')})", _ok))
+    # 모델 엔진(O-hq-시세판정점검 12/1): 엔진이 마지막 미국 거래일까지 체결·평가했나(장중 Picker 판이면 엔진이 그날을 미룬다)
+    try:
+        vw = json.load(open(mpath('view.json'), encoding='utf-8'))
+    except Exception:  # noqa
+        vw = {}
+    out.append(('모델 엔진', US, vw.get('asof') + (' (가격 묵음)' if vw.get('stale') else '') if vw.get('asof') else None,
+                vw.get('asof') == US and not vw.get('missing_bars')))
     # TOP100: 일봉은 매일(신선도 감시 top100_daily), 펀더 표(top100.json snap)는 실적 갱신 화·목·토에만 바뀐다.
     # 예전에는 snap == 미국 날짜를 요구해 화요일 아침마다 '늦음'이 되었다(2026-11-30 리허설에서 고침).
     # 묶음이 쓰는 것은 top100.json(펀더·기간 수익률)뿐이라 펀더가 7일 안이면 통과. 일봉 날짜는 참고로만 보인다

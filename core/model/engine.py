@@ -195,6 +195,17 @@ def market_ctx():
     mt = jload(os.path.join(ROOT, 'chart', 'data', 'market_turn.json'), {}) or {}
     tr = mt.get('turn') or {}
     ctx['top_band'], ctx['asof'] = tr.get('top_band'), tr.get('asof')
+    # 장중에 만든 Picker 판은 쓰지 않는다(O-hq-시세판정점검 12/1: 11/30 뉴욕 15:04에 만든 판이 asof만 그날이라 07:25 엔진이 그 띠로 판정함).
+    # 만든 시각이 그날 미국 마감 + 3분 전이면 asof를 비워 그날 판정을 다음 실행으로 미룬다(Picker 조건이 걸려 있을 때만 그날 전체가 미뤄짐).
+    made = mt.get('made') or tr.get('made') or (jload(os.path.join(ROOT, 'chart', 'data', 'top10.json'), {}) or {}).get('made')
+    if ctx['asof'] and made:
+        try:
+            mdt = dt.datetime.fromisoformat(str(made).replace('Z', '+00:00'))
+            if mdt < close_time(dt.date.fromisoformat(ctx['asof'])) + dt.timedelta(minutes=3):
+                print(f"Picker 판이 장중(만든 때 {made})이라 {ctx['asof']} Picker 판정은 미룸")
+                ctx['picker_intraday'], ctx['asof'] = made, None
+        except ValueError:
+            pass
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
         import ghfetch  # Pages가 막혀도 GitHub API로 읽는다(O-hq-5)
@@ -403,6 +414,20 @@ def main():
                          'pnl_pct': round(100 * (close[t] / p['cost'] - 1), 2), 'since': p['since']})
         view['models'][mid] = {'nav': round(v, 2), 'cash': round(m['cash'], 2), 'cash_w': round(100 * m['cash'] / v, 2),
                                'pos': rows, 'orders': [o for o in m['orders'] if o['status'] == 'open']}
+    # 가격 신선도(O-hq-시세판정점검 12/1): 엔진 날짜 = 끝난 마지막 미국 거래일(마감 + 20분)인가, 보유 종목 봉이 그날 있나
+    now = dt.datetime.now(NY)
+    exp = now.date()
+    if not (is_open(exp) and now >= close_time(exp) + dt.timedelta(minutes=20)):
+        exp -= dt.timedelta(days=1)
+        while not is_open(exp):
+            exp -= dt.timedelta(days=1)
+    exp = exp.isoformat()
+    miss = sorted({t for m in st['models'].values() for t in m['pos'] if st['last_date'] not in bars(t, START)[0]})
+    view.update(expected=exp, stale=st['last_date'] < exp, missing_bars=miss)
+    if ctx.get('picker_intraday'):
+        view['picker_intraday'] = ctx['picker_intraday']
+    if view['stale'] or miss:
+        print(f"가격 묵음: 엔진 {st['last_date']} / 기대 {exp}" + (f" / 그날 봉 없음 {', '.join(miss)}" if miss else ''))
     # 토스증권 종가 교차 확인(두 번째 원천 — core/toss/read.py로만, 값은 바꾸지 않고 경고만. 없으면 건너뜀)
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'bridge'))

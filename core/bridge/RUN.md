@@ -7,13 +7,15 @@
 > **텔레그램 모델 포트(11/29 선생님 "모델 포트 있는거 보면 분석실에게 전달하면 브리핑에 쓸거야")**: 세션에 seoks-ledger가 붙어 있으면 `reports/telegram/getfeed/mp_queue.jsonl`에서 지난 발행 뒤 새 줄을 읽어(원문은 같은 저장소 `reports/<경로>`) Brief '시장의 시각' 재료로 쓴다 — 공개에는 증권사·티커·편입/편출만, 비중 숫자·리포트 문장은 쓰지 않는다. 없으면 건너뜀(발행을 늦추지 않음). `core/mp/README.md` 끝 줄.
 > **토스·한투 자료(허브 공지 2026-11-29, `core/toss/PLAN.md` 4절·8-4절)**: 토스·한투 자료는 `core/toss/read.py`로만 읽는다(토스·한투를 직접 부르지 않고 키를 묻지 않는다). 엔진은 토스 `us_daily` 종가로 교차 확인만(0.5% 넘게 다르면 경고, 값은 야후 그대로), 묶음 9-1절(`core/bridge/toss_brief.py`)에 개미 쏠림·순 신고가·국내 수급·국내 신용 과열이 들어간다. 자료가 없으면(None) 그 절은 빠지고 원래 원천 그대로 — 발행을 늦추지 않는다. 세션에 seoks-ledger가 붙어 있으면 `TOSS_LEDGER=<그 복제 폴더>`를 주고 돌린다. 첫 달은 참고(그림자)만, 근거 문장에는 출처 "토스증권"·"한국투자증권"을 단다. 편입은 12/31 전후 평가 → 선생님 확인 → core/decisions.
 
+> **가격 신선도 검사(O-hq-시세판정점검 12/1)**: 엔진·묶음은 가격 날짜 = 마지막 미국 거래일, Picker 판은 마감 뒤에 만든 것만 쓰고 아니면 그날 판정을 미루며 판에 가격 묵음으로 밝힌다. 엔진은 `view.json`에 `expected`·`stale`·`missing_bars`를 쓰고, `bundle.py --check`의 '모델 엔진' 줄이 엔진 날짜를 본다(그래서 1절 기다리기는 엔진을 먼저 돌리고 `--check`).
+
 ## 0. 준비
 1. 저장소 붙이기: `add_repo`(hangseokemail-spec/hangseokemail-spec.github.io, push) → `git clone --depth 1 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io /home/claude/hangseokemail-spec.github.io` → `register_repo_root`.
 2. 오늘이 발행일인지: Seok's Paper가 나오는 날(화~토, 미국 휴장 다음 날 쉼)만 낸다. `core/calendar.json`으로 어제(미국 날짜)가 정규장이었는지 본다. 아니면 아무것도 하지 않고 끝낸다.
 3. 이미 오늘 판이 있으면(`core/bridge/editions/<오늘>.json`) 끝낸다(겹쳐 돌지 않게).
 
 ## 1. 자료 기다리기 — 마감이 먼저 (선생님 결정 11/28: '모든 자료는 일단 마감 시한을 지키고')
-- 약속 시각 **08:30**(08:28:30 푸시). `python3 core/bridge/bundle.py --check`가 0으로 끝날 때까지 5분마다 `git pull --rebase` 후 다시 본다(Picker 판정은 이 저장소 액션이 커밋한다).
+- 약속 시각 **08:30**(08:28:30 푸시). 5분마다 `git checkout -- core/model && git pull --rebase && python3 core/model/engine.py && python3 core/bridge/bundle.py --check`를 0으로 끝날 때까지 되풀이한다(엔진 결과는 서버 엔진과 같아 기다리는 동안 버렸다가 다시 만들어도 된다 — 기다리는 동안 core/model은 손대지 않는다)(Picker 판정은 이 저장소 액션이 커밋한다).
 - **07:20까지 안 되면 축소판**: 들어온 자료로 협의를 시작하고, 빠진 자료는 판에 '빠짐: <무엇>'으로 밝힌다. 주문은 빠진 자료에 기대는 것을 내지 않는다(기존 대기 주문 유지).
 - 빠졌던 자료가 그날 들어오면 그날 다시 보고, 판단이 바뀌면 **수정판**(판 머리 「수정판 HH:MM — 무엇을 고쳤나」, 원판은 남김)을 낸다. 바뀌지 않으면 '확인 HH:MM — 판단 그대로' 한 줄만.
 - **아침 준비표(O-hq-재발방지, 선생님 12/1 07:12)**: 묶음을 시작할 때 `core/fresh/ready-<오늘>.json`(서버 fresh-ready가 06:50까지 적음)을 읽어 missing·bad 항목(예: Picker 장중 판)은 판에 '빠짐: <무엇>'으로 밝히고 그 자료에 기대는 주문은 내지 않는다. 08:40 서버 morning-audit이 늦게 들어온 재료를 찾으면 지휘 본부가 위 수정판 규칙대로 수정판을 낸다.
