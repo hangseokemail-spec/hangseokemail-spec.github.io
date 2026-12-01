@@ -299,6 +299,10 @@ def urgent_screen(meter, tk, reason):
 
 def one(tk, mode="auto", reason=""):
     tk = tk.upper().replace(".", "-")
+    # 12/02 선생님: 처음 판정은 시총 상위 100 안 종목만(그 밖은 화면에서도 단추를 없앰). 이미 판정한 종목의 재판정·긴급은 그대로.
+    top, have = scope()
+    if tk not in top and tk not in have:
+        raise SystemExit(f"{tk}: 시총 상위 100 밖이라 처음 판정을 하지 않음")
     meter = C.Meter("sayo", tk)
     deliver = "정시"   # 재판정 기본(처음 판정이면 sayo.py prep이 즉시로 바꿈)
     if mode == "urgent":

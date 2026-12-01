@@ -405,6 +405,14 @@
     const N0 = H ? sayoNow(d, H) : null;
     $('#tk-badge').className = 'tk-badge ' + (N0 ? SV(N0.v) : '');
     $('#tk-badge').textContent = N0 ? N0.v : '';
+    const inTop = IX && IX.list.some((x) => x.t === tk && x.top);
+    if (!H && IX && !inTop) {   // 12/02 선생님: 시총 100위 밖은 판정 의뢰를 받지 않음(단추 없이 안내만)
+      pane.innerHTML = `<div class="card sy-empty sy-out"><img class="sy-sorry" src="img/sayo-sorry.webp?v=2" alt="" width="180" height="180" loading="lazy">
+        <h3>미안해요, ${esc(tk)}는 아직 판정해 드릴 수 없어요</h3>
+        <p><b>사요? 마요?</b>는 <b>미국 시가총액 상위 100개 기업</b>만 판정해요. 기업 세부 분석·주간 점검 자료가 그 100곳에만 있어서, 그 밖의 종목은 근거가 모자란 판정이 되기 쉽거든요.</p>
+        <p class="hint">대신 위 <b>차트 분석</b> 탭에서 가격·거래량으로 본 기술적 판정과 살 자리·손절선은 그대로 볼 수 있어요. 시총 순위는 매달 2일에 다시 확인해서, 100위 안에 들어오면 판정할 수 있게 돼요.</p></div>`;
+      return;
+    }
     if (!H) {
       pane.innerHTML = `<div class="card sy-empty"><div class="sy-q">?</div><h3>${esc(tk)}, 사요? 마요?</h3>
         <p>아직 이 종목의 판정이 없어요. 의뢰하시면 기술 담당·기업 담당·시장 담당 셋이 따로 판단하고, 자산관리사가 <b>사요 · 기다려요 · 마요</b>와 가격 계획을 정해 답해 드려요.</p>
