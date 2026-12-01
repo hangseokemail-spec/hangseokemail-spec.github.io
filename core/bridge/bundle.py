@@ -388,6 +388,22 @@ def main():
             A(f"  - 보유 {r['t']} {r['sh']}주 평단 {r['cost']} 현재 {r['px']} 비중 {r['w']}% 손익 {r['pnl_pct']}%")
         for o in v.get('orders', []):
             A(f"  - 대기 {o['id']} {o['t']} {o['side']} {o.get('type')} {o.get('limit','')} {o.get('cond') or ''} 기한 {o.get('valid_until','')}")
+    # 목표·낙폭 브레이크·규칙판(2026-12-02 선생님 결정 — core/model/target, 서버 bridge-target 06:20)
+    try:
+        tj = json.load(open(os.path.join(ROOT, 'core/model/target/today.json'), encoding='utf-8'))
+        A(f"\n## 8-1. 목표·낙폭 브레이크·규칙판 (core/model/target/today.json, {tj.get('date')} 미국 마감 기준)\n")
+        for mid, (nm, tg, cap, wn, sp) in {'m1': ('Alpha', 0.15, 0.25, 0.6, 0.8), 'm2': ('Keel', 0.12, 0.15, 0.6, 0.7)}.items():
+            ser = [x for x in (nav.get(mid) or []) if x]
+            dd = 1 - ser[-1] / max(ser) if ser else 0.0
+            stage = '위험' if dd >= sp * cap else '경고' if dd >= wn * cap else '정상'
+            A(f"- {mid} {nm}: 목표 연 {tg:.0%}·낙폭 한도 −{cap:.0%}. 모델 고점 대비 −{dd:.1%} → **{stage}** (경고 −{wn * cap:.1%}, 위험 −{sp * cap:.1%}) — COMMITTEE.md 0절 브레이크")
+            rp = tj.get('portfolios', {}).get(nm, {})
+            A(f"  - 규칙판 {nm}: {rp.get('logic', '')} → 다음 장 {rp.get('holdings')} 노출 {rp.get('exposure')} (규칙판 자기 낙폭 단계 {rp.get('stage')})")
+        sp_ = tj.get('portfolios', {}).get('Spinnaker', {})
+        A(f"- 규칙 전용 Spinnaker(연 25%·−40%, 레버리지 허용, 협의체 주문 없음): {sp_.get('holdings')} 노출 {sp_.get('exposure')} 단계 {sp_.get('stage')}")
+        A(f"- 규칙판 시장 신호: {tj.get('signals')}")
+    except Exception as e:
+        A(f'\n## 8-1. 목표 규칙판 — 읽지 못함({e})')
     # 살 수 있는 범위(선생님 결정 11/28: ETF 목록 + 시총 상위 100) 밖 대기 매수·보유를 코드가 짚어 준다(2026-11-30 리허설에서 더함)
     try:
         uj = json.load(open(os.path.join(ROOT, 'core/model/universe.json'), encoding='utf-8'))

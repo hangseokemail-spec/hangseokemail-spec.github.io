@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-01 21:40 KST — O-hq-리포트함일원화(report-sync·report-gather, tg-getfeed-pdf·report-keep 리포트함 올리기)",
+ "updated": "2026-12-02 04:50 KST — O-hq-목표루프(bridge-target 06:20·06:36 Bridge 목표 규칙판)",
  "lanes": [
   "codex",
   "live-chart",
@@ -50,6 +50,32 @@
    "where_why": "가벼움(1초)",
    "mem_mb": 25,
    "mem_src": "잼 25MB"
+  },
+  {
+   "name": "bridge-target",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 6 * * 2-6",
+    "36 6 * * 2-6"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 core/model/target/loop.py"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "core/model/target/today.json",
+     "core/model/target/live.json",
+     "core/model/target/state.json",
+     "core/model/target/ledger.csv"
+    ],
+    "message": "Bridge 목표 규칙판: 다음 장 비중 {kst_date}(서버 bridge-target)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "O-hq-목표루프(2026-12-02 선생님 \"자동실행 붙여\"·\"오늘 나오는 것부터 바로 적용\"): Keel·Alpha·Spinnaker 규칙판 — 미국 마감 뒤 비중·낙폭 단계·실전 추적, 분기 첫 실행에 재선택(약 1분). Bridge 묶음 8-1절이 06:43에 읽는다. 시세는 야후(yfinance)·캐시 $RUNNER_CACHE/bridge_target_px.csv"
   },
   {
    "name": "chart-daily",

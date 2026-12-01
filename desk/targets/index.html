@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seok's Bridge 목표 모델</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Seok's Bridge 목표 모델(desk/targets) — 자료 core/model/target/today.json·live.json(서버 작업 bridge-target이 화~토 06:20 갱신)
+   VOICE: 차분한 운용 보고서 — 목표 숫자 셋이 주인공, 벤치마크는 작게
+   IDEA: 항해 계기판 — Keel(용골)·Alpha·Spinnaker(순풍 돛), 목표 지점을 지도에 찍는다
+   PICTURE: 세 카드의 큰 목표 숫자
+   COLOUR and TYPE: 남색 바탕, 청록·노랑·주홍 세 포트폴리오 색, Red Hat Display/Text
+   LAYOUT: 제목 → 세 카드 → 작은 글씨 벤치마크 표 */
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#111d45;--ink:#eef1fb;--mut:#9aa6cf;--line:#26346b;
+--keel:#4fc1c6;--alpha:#f7e463;--spin:#e8452c;--bench:#7d89b8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "Red Hat Display",sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mut);margin:0;max-width:62ch}
+.date{font:500 14px "Red Hat Display",sans-serif;color:var(--keel);margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--bg2);border-radius:14px;padding:22px;border-top:4px solid var(--c)}
+.card h2{font:800 24px/1.1 "Red Hat Display",sans-serif;margin:0}
+.card .kr{color:var(--mut);font-size:14px;margin:2px 0 16px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.nums div{background:#0b1433;border-radius:10px;padding:10px 12px}
+.nums b{display:block;font:800 clamp(26px,3vw,34px)/1 "Red Hat Display",sans-serif;color:var(--c);white-space:nowrap}
+.nums span{font-size:13px;color:var(--mut)}
+.meter{height:10px;border-radius:5px;background:linear-gradient(90deg,#2a3a78 0 50%,#6b5a2a 50% 80%,#7a2a2a 80%);position:relative;margin:6px 0 4px}
+.meter i{position:absolute;top:-4px;width:3px;height:18px;background:var(--ink);border-radius:2px;left:var(--p,0%);opacity:.35}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.now{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.now strong{color:var(--ink);font-weight:700;font-size:16px}
+.now .lab{display:block;font-size:13px}
+.val{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.val th,.val td{padding:4px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.val th:first-child,.val td:first-child{text-align:left;color:var(--mut)}
+.val th{font-weight:500;color:var(--mut)}
+em.ok,em.no{font-style:normal;font-size:12px;margin-left:4px;padding:1px 5px;border-radius:4px}
+em.ok{background:#173f3a;color:#7fe0c4}em.no{background:#4a2420;color:#ffb3a6}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;font-size:14px}
+.loop div{background:var(--bg2);border-radius:12px;padding:16px}
+.loop h3{font:800 16px/1.2 "Red Hat Display",sans-serif;margin:0 0 6px}
+.loop p{margin:0;color:#c9d0ee}
+h2.sec{font:800 22px/1.2 "Red Hat Display",sans-serif;margin:0 0 12px}
+@media(max-width:860px){.loop{grid-template-columns:minmax(0,1fr)}}
+.card p.rule{font-size:14px;margin:12px 0 0;color:var(--ink)}
+.bench{margin-top:8px;font-size:13px;color:var(--mut)}
+.bench table{border-collapse:collapse;width:100%;max-width:720px}
+.bench th,.bench td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.bench th:first-child,.bench td:first-child{text-align:left}
+.bench th{font-weight:500;color:var(--mut)}
+.bench td{color:#c9d0ee}
+.bench p{margin:8px 0 0;max-width:80ch}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:12.5px}}
+.top{display:flex;gap:14px;align-items:center;font-size:14px;margin-bottom:18px}.top a{color:var(--mut);text-decoration:none}.top a:hover{color:var(--ink)}
+.card .logic{font-size:14px;color:#c9d0ee;margin:0 0 14px}
+.trig{font-size:13px;color:var(--mut);margin-top:6px}
+.log{font-size:13px;color:var(--mut)}.log li{margin:4px 0}
+.err{background:#4a2420;color:#ffd6cf;padding:12px 16px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<section class="band">
+  <nav class="top"><a href="../">‹ Seok's Bridge</a><a href="/">가판대</a></nav>
+  <p class="date" id="date">자료를 읽는 중</p>
+  <h1 id="h1">세 모델, 세 가지 로직</h1>
+  <p class="lede" id="lede">Keel은 느린 추세로 지키고, Alpha는 가장 강한 성장 ETF로 갈아타고, Spinnaker는 추세가 살아 있을 때 레버리지로 크게 탑니다.</p>
+</section>
+<section class="band" style="padding-top:0"><div class="cards" id="cards"></div></section>
+<section class="band" style="padding-top:0">
+  <h2 class="sec">피드백 루프</h2>
+  <div class="loop">
+   <div><h3>매일 · 미국 마감 뒤</h3><p>서버가 06:20에 시세를 받아 세 로직으로 다음 장 비중과 낙폭 단계를 계산하고, 실전 추적과 장부에 기록합니다. 낙폭 방어가 언제나 먼저입니다.</p></div>
+   <div><h3>분기 첫 실행 · 재선택</h3><p>모델마다 후보 설정을 그날까지 자료로 다시 채점합니다. 낙폭이 한도의 85%를 넘는 후보는 빼고, 지금 설정보다 연수익이 1%p 넘게 나을 때만 바꾸고 아래 변경 기록에 남깁니다.</p></div>
+   <div><h3>반기 · 목표 진단</h3><p>1·7월에 실전 수익과 낙폭 사용률을 목표와 비교해 보고합니다. 후보 범위를 넓히는 것은 2007년부터의 전진검증에서 지금보다 나을 때만, 석스님 승인 뒤에 합니다.</p></div>
+  </div>
+  <ul class="log" id="log"></ul>
+  <p class="bench">전진검증: 1999~2006년 자료로 고른 설정을 2007년부터 분기마다 다시 고르며 굴린 모의 성과(매매 비용 0.05%, 레버리지 ETF 보수·조달비 반영). 실전 추적은 2026년 12월 1일 종가 100에서 시작하며, 전날 마감에 정한 비중을 다음 날 실제 ETF 수익률에 적용합니다. 투자 권유가 아닙니다.</p>
+</section>
+<section class="band bench" style="padding-top:0">
+  <div class="scroll"><table>
+    <thead><tr><th>비교 지수</th><th>10년 연평균</th><th>10년 최대 낙폭</th><th>30년 연평균</th><th>30년 최대 낙폭</th></tr></thead>
+    <tbody id="btab"></tbody></table></div>
+  <p>배당 재투자, 2026년 11월 30일 기준. 10년은 2016년 12월~2026년 11월, 30년은 1996년 12월~2026년 11월. 30년 연평균은 연도별 수익률로 계산한 근삿값이며, 나스닥 100의 1999년 이전 값은 지수 수익률에 배당을 더해 추정했습니다.</p>
+</section>
+</main>
+<script>
+{
+const META={Keel:{kr:'용골 · 안정형',c:'var(--keel)'},Alpha:{kr:'알파 · 시장 초과형',c:'var(--alpha)'},Spinnaker:{kr:'스피네이커 · 공격형',c:'var(--spin)'}};
+const B=[{n:'S&P 500',r10:14.5,m10:34,w10:'2020년',r30:9.9,m30:55,w30:'2007~09년'},{n:'나스닥 100',r10:19.7,m10:35,w10:'2021~22년',r30:13.1,m30:83,w30:'2000~02년'}];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>(v*100).toFixed(1), pc=v=>(v>=0?'+':'−')+f1(Math.abs(v))+'%';
+const mark=(v,t,low)=>low?(v<=t?'<em class="ok">달성</em>':'<em class="no">초과</em>'):(v>=t?'<em class="ok">달성</em>':'<em class="no">미달</em>');
+document.getElementById('btab').innerHTML=B.map(b=>`<tr><td>${b.n}</td><td>연 ${b.r10}%</td><td>−${b.m10}% (${b.w10})</td><td>연 ${b.r30}%</td><td>−${b.m30}% (${b.w30})</td></tr>`).join('');
+function trig(k,s){
+  if(k==='Keel') return `다시 들어가는 조건: SPY·QQQ가 150일선 +1% 위(지금 SPY ${pc(s.SPY_vs_150)}, QQQ ${pc(s.QQQ_vs_150)})`;
+  if(k==='Alpha'){const top=Object.entries(s.growth_momentum||{}).slice(0,3).map(([a,v])=>`${esc(a)} ${pc(v)}`).join(' · ');return `관문: SPY 150일선 +2% 위에서 열림(지금 ${pc(s.SPY_vs_150)}). 모멘텀 상위: ${top}`;}
+  return `1배: QQQ 50일선 위(지금 ${pc(s.QQQ_vs_50)}) · 레버리지: 150일선 +1% 위(지금 ${pc(s.QQQ_vs_150)})`;
+}
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+Promise.all([get('../../core/model/target/today.json'),get('../../core/model/target/live.json').catch(()=>null)]).then(([T,L])=>{
+  document.getElementById('date').textContent=`${T.date} 미국 마감 기준 · ${T.made} 계산`;
+  const P=T.portfolios, ks=Object.keys(P);
+  const out=ks.filter(k=>P[k].exposure<0.05);
+  document.getElementById('h1').textContent=out.length===3?'오늘은 세 모델 모두 방어 중입니다':out.length?`${out.join('·')}는 방어, 나머지는 시장에`:'세 모델 모두 시장에 들어가 있습니다';
+  document.getElementById('cards').innerHTML=ks.map(k=>{const p=P[k],m=META[k]||{},cap=p.cap*100,t=p.target*100,v=p.validation||{oos:[0,0],ten:[0,0]};
+   const ddp=Math.min(100,p.model_drawdown/p.cap*100);
+   const hold=Object.entries(p.holdings).map(([a,w])=>`${esc(a)} ${Math.round(w*100)}%`).join(' · ');
+   const lv=p.live||{};
+   return `<article class="card" style="--c:${m.c}">
+    <h2>${esc(k)}</h2><div class="kr">${esc(m.kr)}</div>
+    <p class="logic">${esc(p.logic)}</p>
+    <div class="nums"><div><b>연 ${t}%</b><span>목표 수익률</span></div><div><b>−${cap}%</b><span>최대 낙폭 한도</span></div></div>
+    <div class="meter" style="background:linear-gradient(90deg,#2a3a78 0 ${p.warn*100}%,#6b5a2a ${p.warn*100}% ${p.stop*100}%,#7a2a2a ${p.stop*100}%)"><i style="--p:${ddp}%;opacity:1"></i></div>
+    <div class="mlab"><span>규칙 고점 대비 −${f1(p.model_drawdown)}%</span><span>경고 −${(cap*p.warn).toFixed(1)}% · 위험 −${(cap*p.stop).toFixed(1)}%</span></div>
+    <div class="now"><span class="lab">다음 장 비중 · ${esc(p.stage)} · 노출 ${Math.round(p.exposure*100)}%</span><strong>${hold}</strong><div class="trig">${trig(k,T.signals||{})}</div>
+     <div class="trig">실전 추적(${esc(lv.since||'')}~): ${lv.ret!=null?pc(lv.ret):'—'} · 고점 대비 ${lv.drawdown!=null?'−'+f1(lv.drawdown)+'%':'—'}</div></div>
+    <table class="val"><tr><th></th><th>연수익</th><th>최대 낙폭</th></tr>
+     <tr><td>2007~ 전진검증</td><td>${f1(v.oos[0])}% ${mark(v.oos[0]*100,t)}</td><td>−${f1(v.oos[1])}% ${mark(v.oos[1]*100,cap,1)}</td></tr>
+     <tr><td>최근 10년</td><td>${f1(v.ten[0])}% ${mark(v.ten[0]*100,t)}</td><td>−${f1(v.ten[1])}% ${mark(v.ten[1]*100,cap,1)}</td></tr></table>
+   </article>`}).join('');
+  document.getElementById('log').innerHTML=(T.changes||[]).slice().reverse().map(c=>`<li>${esc(c.date)} ${esc(c.portfolio)} — ${esc(c.why)}</li>`).join('');
+}).catch(e=>{document.getElementById('cards').innerHTML='<p class="err">자료를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+{
+ "date": "2026-11-30",
+ "made": "2026-12-02 04:43 KST",
+ "note": "모의 규칙 모델. 투자 권유가 아님. 신호는 미국 종가 기준, 다음 장에 반영.",
+ "portfolios": {
+  "Keel": {
+   "target": 0.12,
+   "cap": 0.15,
+   "warn": 0.6,
+   "stop": 0.7,
+   "logic": "느린 추세 + 목표 변동성: SPY·QQQ 반반, 150일선 위일 때만, 주식 최대 80%, 남는 돈은 국채(추세가 꺾이면 단기 국채)",
+   "validation": {
+    "oos": [
+     0.093,
+     0.127
+    ],
+    "ten": [
+     0.111,
+     0.126
+    ]
+   },
+   "stage": "경고",
+   "exposure": 0.0,
+   "holdings": {
+    "IEF": 1.0
+   },
+   "model_drawdown": 0.0929,
+   "sim_ten_year": {
+    "cagr": 0.1114,
+    "mdd": 0.1261
+   },
+   "config": {
+    "q": 0.5,
+    "n": 150,
+    "tv": 0.14,
+    "maxE": 0.8,
+    "lev": 1.0,
+    "warn": 0.6,
+    "stop": 0.7,
+    "m_warn": 0.5,
+    "m_stop": 0.0,
+    "band": 0.01
+   },
+   "live": {
+    "since": "2026-12-01",
+    "ret": 0.0,
+    "drawdown": 0.0,
+    "mdd": 0.0
+   }
+  },
+  "Alpha": {
+   "target": 0.15,
+   "cap": 0.25,
+   "warn": 0.6,
+   "stop": 0.8,
+   "logic": "성장 ETF 모멘텀 회전: QQQ·SMH·XLK·XLY·XLC·SPY·IWM 중 3·6·12개월 수익 평균 상위 3개를 월말에 교체. SPY가 150일선 −2% 아래로 내려가면 국채·단기 국채로, +2% 위로 올라오면 그날 다시 고름",
+   "validation": {
+    "oos": [
+     0.125,
+     0.212
+    ],
+    "ten": [
+     0.159,
+     0.212
+    ]
+   },
+   "stage": "위험",
+   "exposure": 0.0,
+   "holdings": {
+    "BIL": 1.0
+   },
+   "model_drawdown": 0.2012,
+   "sim_ten_year": {
+    "cagr": 0.1556,
+    "mdd": 0.2121
+   },
+   "config": {
+    "N": 3,
+    "lb": [
+     3,
+     6,
+     12
+    ],
+    "uni": "growth",
+    "stopma": null,
+    "gate": 150,
+    "gb": 0.02,
+    "warn": 0.6,
+    "stop": 0.8,
+    "m_warn": 0.5,
+    "m_stop": 0.25
+   },
+   "live": {
+    "since": "2026-12-01",
+    "ret": 0.0,
+    "drawdown": 0.0,
+    "mdd": 0.0
+   }
+  },
+  "Spinnaker": {
+   "target": 0.25,
+   "cap": 0.4,
+   "warn": 0.5,
+   "stop": 0.7,
+   "logic": "두 속도 레버리지: QQQ가 50일선 위면 1배, 150일선 위면 변동성 목표로 최대 2배(넘는 몫은 TQQQ). 둘 다 아래면 국채·단기 국채",
+   "validation": {
+    "oos": [
+     0.155,
+     0.408
+    ],
+    "ten": [
+     0.214,
+     0.268
+    ]
+   },
+   "stage": "정상",
+   "exposure": 0.0,
+   "holdings": {
+    "IEF": 1.0
+   },
+   "model_drawdown": 0.1915,
+   "sim_ten_year": {
+    "cagr": 0.21,
+    "mdd": 0.2685
+   },
+   "config": {
+    "tv": 0.3,
+    "maxE": 2,
+    "nf": 50,
+    "rb": 0,
+    "two": 1,
+    "part": 1.0,
+    "warn": 0.5,
+    "stop": 0.7,
+    "m_warn": 0.5,
+    "m_stop": 0.25
+   },
+   "live": {
+    "since": "2026-12-01",
+    "ret": 0.0,
+    "drawdown": 0.0,
+    "mdd": 0.0
+   }
+  }
+ },
+ "signals": {
+  "SPY_vs_150": -0.0235,
+  "QQQ_vs_50": -0.0657,
+  "QQQ_vs_150": -0.0714,
+  "IEF_trend_up": true,
+  "growth_momentum": {
+   "XLY": 0.0294,
+   "SPY": 0.0063,
+   "IWM": 0.0008,
+   "XLC": -0.0332,
+   "QQQ": -0.0388,
+   "XLK": -0.052,
+   "SMH": -0.0526
+  }
+ },
+ "changes": [
+  {
+   "date": "2026-12-02",
+   "portfolio": "Keel",
+   "from": null,
+   "to": {
+    "q": 0.5,
+    "n": 150,
+    "tv": 0.14,
+    "maxE": 0.8,
+    "lev": 1.0,
+    "warn": 0.6,
+    "stop": 0.7,
+    "m_warn": 0.5,
+    "m_stop": 0.0,
+    "band": 0.01
+   },
+   "why": "첫 설정 — 1999~2006 자료로 고른 설정이 2007~2026 분기 재선택에서도 그대로 유지됨(전진검증 연 9.3%·낙폭 −12.7%)"
+  },
+  {
+   "date": "2026-12-02",
+   "portfolio": "Alpha",
+   "from": null,
+   "to": {
+    "N": 3,
+    "lb": [
+     3,
+     6,
+     12
+    ],
+    "uni": "growth",
+    "stopma": null,
+    "gate": 150,
+    "gb": 0.02,
+    "warn": 0.6,
+    "stop": 0.8,
+    "m_warn": 0.5,
+    "m_stop": 0.25
+   },
+   "why": "첫 설정 — 성장 ETF 회전 상위 3개(3·6·12개월), SPY 150일선 ±2% 관문. 2007~ 전진검증 연 12.5%·낙폭 −21.2%, 최근 10년 연 15.9%"
+  },
+  {
+   "date": "2026-12-02",
+   "portfolio": "Spinnaker",
+   "from": null,
+   "to": {
+    "tv": 0.3,
+    "maxE": 2,
+    "nf": 50,
+    "rb": 0,
+    "two": 1,
+    "part": 1.0,
+    "warn": 0.5,
+    "stop": 0.7,
+    "m_warn": 0.5,
+    "m_stop": 0.25
+   },
+   "why": "첫 설정 — 두 속도 레버리지, 2007~ 전진검증 연 15.5%·낙폭 −40.8%(2008년), 최근 10년 연 21.4%·−26.8%"
+  }
+ ]
+}
