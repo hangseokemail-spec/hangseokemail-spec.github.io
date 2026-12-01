@@ -19,6 +19,7 @@
 
 ## 주간 보고가 읽는 곳
 - 허브 `core/ops/run_log.jsonl`, `chart/db/api/runs/`
+- 허브 `core/ops/ask/<YYYY-MM>.json` — 앱별 질문하기·Claude API 사용량(서버 작업 ask-usage가 매일 23:50, 주문 O-hq-질문사용량 12/1)
 - news-data `data/ops/<날짜>_usage.json`, `data/ops/api_log.jsonl`
 - seoks·top100-work·seoks-ledger의 `data/ops/api_log.jsonl`(있으면)
 - `core/fresh/punctuality.jsonl`(정시), 예약 목록의 실행 기록(list_triggers last_run)

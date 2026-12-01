@@ -1,5 +1,27 @@
 # 지휘 본부 주문서
 
+## O-hq-질문사용량 앱별 질문하기(Claude API) 사용량 모니터링 (12/1 10:02 선생님 "여러 잡지에 질문하기 api 붙여놓은거 사용량 체크..어떤 앱에서 질문 소요가 크고 대략 어느정도 사용하는지 모니터링 붙여놔")  [상태: 새로]
+- 지금 상태(지휘 본부 조사 12/1 10:10): Claude API를 부르는 곳은 여섯 곳인데 **기록이 남는 곳은 Picker 판정 하나뿐**이다.
+  | 앱 | 기능 | 부르는 길 | 지금 기록 |
+  |---|---|---|---|
+  | Nova | '무엇이든 물어보세요' | 서버 nova-ask(127.0.0.1:8787, nova 저장소 `편집실/site/ask_server/nova_ask.py`) | journal에 '답함 … 질문 N자 답 N자'만 — 토큰·달러 없음 |
+  | Picker | 판정(사요·자동) | 서버 picker-api | `chart/db/api/runs/` — 11/28~12/1 사흘 sayo 64회 $52.16 · sayo-auto 7회 $29.68 |
+  | Picker | 종목 '물어보기' | 브라우저 → api.anthropic.com(`chart/api.js` 386줄) | 그 기기 localStorage(`seoks-picker-ask-usd-v1`)에만 |
+  | Seok's Stock | AI 해설 | 브라우저(`stock/js/core/ai.js` 13줄) | 없음 |
+  | 단골 책방 | '물어보기' | 브라우저(`dangol/index.html` 892·919줄) | 없음 |
+  | 가판대 | 카드 요약 쓰기 | 브라우저(`ai.js`) | 없음 |
+- 할 일:
+  1. **공통 기록 한 줄 형식**: `{at, app, feature, model, in, out, cache_read, cache_write, usd, src: server|browser}` — 질문·답 내용은 절대 넣지 않는다. 단가는 `chart/db/api/config.json` 가격표 하나를 함께 쓴다.
+  2. **받는 곳**: 서버 `core/runner/picker_api.py`에 `POST /usage`(CORS는 seoks.app 출처만, 한 IP 분당 30줄, 칸 검사 — 숫자·짧은 이름만) → 서버 `/srv/seoks/state/ask_usage.jsonl`에 덧붙임. 키 없음.
+  3. **브라우저 네 곳**(chart/api.js 물어보기, stock/js/core/ai.js, dangol/index.html, ai.js): 응답의 `usage`를 받아 `navigator.sendBeacon('https://picker-api.3-34-169-45.sslip.io/usage', …)`로 한 줄 보냄(실패해도 화면은 그대로, seoks.app 아닌 주소에서는 안 보냄). dangol·ai.js는 허브 다른 앱 폴더라 그 지침(dangol/README.md 등)을 읽고 그 한 줄만 넣는다.
+  4. **Nova 질문 서버**: nova 저장소는 실행기에 안 붙어 있으므로, 우선 서버 작업이 nova-ask journal의 '답함' 줄을 하루 단위로 세어(질문 수·글자 수 → 토큰 추정, 표에 `[추정]`) 넣는다. 정확한 토큰은 `core/signal/nova/inbox/`에 편지(다음 정기): nova_ask.py가 응답 `usage`를 `/var/lib/nova-ask/usage.jsonl`에 한 줄씩 쓰게 고쳐 달라 — 고쳐지면 서버 작업이 그 파일을 읽는다.
+  5. **집계 서버 작업 `ask-usage`**(jobs.json, 작은 자리, 토큰 0, 매일 23:50): ask_usage.jsonl + `chart/db/api/runs/` + nova 집계를 합쳐 허브 `core/ops/ask/<YYYY-MM>.json`(앱·기능별 횟수·토큰·달러, 날짜별)과 `core/ops/ask/README.md` 맨 위 '이번 달 표'를 고쳐 커밋(바뀔 때만).
+  6. **경보**: 하루 합계 $5 넘거나 한 앱이 이번 달 $30 넘으면 `core/signal/hq/inbox/`에 편지(급함: 즉시 — 수신기가 선생님 휴대폰 한 줄). 같은 경보는 하루 한 번.
+  7. **보고에 넣기**: 매주 일 06:53 「토큰 사용 조사」와 12/5 「주간 토큰 보고」가 `core/ops/ask/`도 읽도록 `core/ops/README.md` '주간 보고가 읽는 곳'에 한 줄.
+  8. 회신: 처음 하루치 표(앱별)를 회신에 붙인다. Picker 판정이 사흘 $82로 가장 큰 몫인지, 질문하기는 얼마인지 비교 한 단락.
+- 지킬 것: 키는 어디에도 쓰지 않는다. 질문·답 내용, 아이 이름은 기록하지 않는다. 화~토 04:20~08:45 chart/에는 쓰지 않는다.
+- 실행: A 실행기
+
 ## O-hq-1 계정 A에 이관 예약 만들기  [상태: 완료(11/26)]
 - 만든 예약 7개(현황판 코멘트·가중치, 사요, Picker 주간·월간, TOP100 화목·토)는 `handover.json`에 id와 함께 적었다. 처음에는 점검 모드로만 돌고, B가 옛 예약을 끈 뒤(b_off) 본 실행을 한다.
 
