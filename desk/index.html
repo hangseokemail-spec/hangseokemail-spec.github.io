@@ -1170,7 +1170,7 @@ async function showEtf() {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0];
     AE_ST.etf = e && e.code;
     el.innerHTML = `<h1 class="ae-h1">액티브 ETF ${b.n_etfs}개가 담고 있는 미국 주식</h1>
-      <div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span><span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
+      <div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span>${b.asof_note ? `<span><b>${b.asof_note}</b></span>` : ''}<span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
       <p class="ae-sub">운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개 · 운용사 홈페이지(TIME·ACE·KODEX)는 그날, 나머지(WiseReport)는 하루 늦게 들어온다</p>
       <h2 class="sec">오늘 산 것 · 판 것</h2><p class="ae-asof">ETF마다 보유 ${aeHoldDay(b)}를 바로 앞 보유일과 비교</p>${aeFlow(b)}
       <h2 class="sec">모든 회사가 공통으로 많이 든 것 TOP10 <small>몇 개 ETF가 들고 있나</small></h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeBars(b.common.slice(0, 10), b.n_etfs, 'c')}

@@ -172,6 +172,21 @@ def picker_items():
     else:
         st, det = 'ok', f'asof {top.get("asof")}'
     item('picker', 'Picker TOP10 종가 판정', '06:45', st, det, md, 'chart-daily', used_by='bridge')
+    # 전 종목 기술적 분석(O-picker-전종목실시간 4, 12/2 선생님 "기술적 분석은 s&P500안의 기업 다 실시간으로"):
+    # index.json 목록(전 종목 약 524)과 장중 intraday.json 목록이 모두 차 있고 기준일이 그날인가 — 묵은 종목 수를 detail에
+    ix = raw(ROOT_REPO, 'chart/data/index.json') or {}
+    n_ix = len(ix.get('list') or [])
+    iv = raw(ROOT_REPO, 'chart/data/intraday.json') or {}
+    n_iv = len(iv.get('list') or [])
+    if ix.get('asof', '') < U.isoformat():
+        st2 = 'missing'
+    elif n_ix < 480:
+        st2 = 'bad'
+    else:
+        st2 = 'ok'
+    det2 = f'종목 {n_ix}개 기준일 {ix.get("asof")} · 장중 판 {n_iv}개({iv.get("asof")})' + (' · 전 종목이 아님(480 미만)' if st2 == 'bad' else '')
+    item('picker_all', 'Picker 전 종목 기술적 분석(S&P 500 + 상위 100)', '06:45', st2, det2, md if st2 == 'ok' else None, 'chart-daily',
+         sev='mid', used_by='picker 화면')
 
 
 def fresh_items():
