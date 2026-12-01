@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-30T23:57:07+09:00",
+ "checked_at": "2026-12-01T09:55:29+09:00",
  "secrets_present": {
   "ANTHROPIC_API_KEY": true,
   "CLOUDFLARE_ACCOUNT_ID": true,
@@ -59,22 +59,35 @@
   "GEMINI_RESEARCH_KEY": "선택 — 없으면 코드가 GEMINI_API_KEY(무료 등급)로 넘어감. 유료 프로젝트 키라 대체하지 않음"
  },
  "jobs": {
-  "nd-close": {},
+  "nd-close": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T06:07:55.836938+09:00",
+   "last_end": "2026-12-01T06:07:55.836938+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 39,
+    "cg_mb": 399
+   },
+   "mem_peak": {
+    "rss_mb": 39,
+    "cg_mb": 399
+   }
+  },
   "nd-gemini-tasks": {},
   "nd-research-gemini": {},
   "nd-seokscope-gemini": {},
   "top100-quotes": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T23:32:37.656556+09:00",
-   "last_end": "2026-11-30T23:32:37.656556+09:00",
+   "last_ok": "2026-12-01T06:09:31.581676+09:00",
+   "last_end": "2026-12-01T06:09:31.581676+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 105,
-    "cg_mb": 140
+    "rss_mb": 102,
+    "cg_mb": 380
    },
    "mem_peak": {
     "rss_mb": 105,
-    "cg_mb": 140
+    "cg_mb": 454
    }
   },
   "stock-fund": {
@@ -92,13 +105,13 @@
    }
   },
   "freeze": {
-   "last_status": "ok",
-   "last_ok": "2026-11-29T12:20:52.673770+09:00",
-   "last_end": "2026-11-29T12:20:52.673770+09:00",
+   "last_status": "skip",
+   "last_ok": "2026-12-01T08:50:11.313856+09:00",
+   "last_end": "2026-12-01T08:50:11.313856+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 20,
-    "cg_mb": 181
+    "rss_mb": 47,
+    "cg_mb": 186
    },
    "mem_peak": {
     "rss_mb": 47,
@@ -107,27 +120,27 @@
   },
   "backup-repos": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T03:01:26.887320+09:00",
-   "last_end": "2026-11-30T03:01:26.887320+09:00",
+   "last_ok": "2026-12-01T03:01:10.808428+09:00",
+   "last_end": "2026-12-01T03:01:10.808428+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cg_mb": 592
+    "rss_mb": 165,
+    "cg_mb": 883
    },
    "mem_peak": {
-    "rss_mb": 23,
-    "cg_mb": 592
+    "rss_mb": 165,
+    "cg_mb": 883
    }
   },
   "backup-drive": {},
   "etf-us-changes": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T20:14:17.157705+09:00",
-   "last_end": "2026-11-30T20:14:17.157705+09:00",
+   "last_ok": "2026-12-01T03:30:23.555452+09:00",
+   "last_end": "2026-12-01T03:30:23.555452+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 46,
-    "cg_mb": 46
+    "rss_mb": 14,
+    "cg_mb": 13
    },
    "mem_peak": {
     "rss_mb": 46,
@@ -192,12 +205,12 @@
   },
   "tg-getfeed": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T22:17:16.805851+09:00",
-   "last_end": "2026-11-30T22:17:16.805851+09:00",
+   "last_ok": "2026-12-01T08:17:15.708973+09:00",
+   "last_end": "2026-12-01T08:17:15.708973+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cg_mb": 23
+    "rss_mb": 22,
+    "cg_mb": 12
    },
    "mem_peak": {
     "rss_mb": 23,
@@ -218,7 +231,20 @@
     "cg_mb": 706
    }
   },
-  "stock-toss-check": {},
+  "stock-toss-check": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T07:20:23.704086+09:00",
+   "last_end": "2026-12-01T07:20:23.704086+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 30,
+    "cg_mb": 12
+   },
+   "mem_peak": {
+    "rss_mb": 30,
+    "cg_mb": 12
+   }
+  },
   "mp-probe2": {
    "last_status": "ok",
    "last_ok": "2026-11-30T09:28:42.019831+09:00",
@@ -235,26 +261,26 @@
   },
   "report-keep": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T09:21:30.030428+09:00",
-   "last_end": "2026-11-30T09:21:30.030428+09:00",
+   "last_ok": "2026-12-01T09:44:21.191261+09:00",
+   "last_end": "2026-12-01T09:44:21.191261+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 122,
-    "cg_mb": 631
+    "rss_mb": 115,
+    "cg_mb": 1088
    },
    "mem_peak": {
     "rss_mb": 122,
-    "cg_mb": 631
+    "cg_mb": 1088
    }
   },
   "nd-collect": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T04:41:21.800899+09:00",
-   "last_end": "2026-11-30T04:41:21.800899+09:00",
+   "last_ok": "2026-12-01T04:29:29.315926+09:00",
+   "last_end": "2026-12-01T04:29:29.315926+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 32,
-    "cg_mb": 34
+    "rss_mb": 39,
+    "cg_mb": 40
    },
    "mem_peak": {
     "rss_mb": 118,
@@ -263,15 +289,15 @@
   },
   "nd-telegram": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T03:41:39.571538+09:00",
-   "last_end": "2026-11-30T03:41:39.571538+09:00",
+   "last_ok": "2026-12-01T03:46:20.731626+09:00",
+   "last_end": "2026-12-01T03:46:20.731626+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 103,
-    "cg_mb": 121
+    "rss_mb": 144,
+    "cg_mb": 177
    },
    "mem_peak": {
-    "rss_mb": 122,
+    "rss_mb": 144,
     "cg_mb": 626
    }
   },
@@ -291,15 +317,15 @@
   },
   "nd-reddit-gemini": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T07:48:30.245090+09:00",
-   "last_end": "2026-11-29T07:48:30.245090+09:00",
+   "last_ok": "2026-12-01T05:32:17.010331+09:00",
+   "last_end": "2026-12-01T05:32:17.010331+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 13,
-    "cg_mb": 863
+    "rss_mb": 34,
+    "cg_mb": 36
    },
    "mem_peak": {
-    "rss_mb": 13,
+    "rss_mb": 34,
     "cg_mb": 863
    }
   },
@@ -323,40 +349,40 @@
   },
   "core-decisions": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T07:35:20.918393+09:00",
-   "last_end": "2026-11-30T07:35:20.918393+09:00",
+   "last_ok": "2026-12-01T07:35:14.903327+09:00",
+   "last_end": "2026-12-01T07:35:14.903327+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 20,
     "cg_mb": 12
    },
    "mem_peak": {
-    "rss_mb": 20,
-    "cg_mb": 12
+    "rss_mb": 22,
+    "cg_mb": 15
    }
   },
   "core-fresh": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T13:10:47.741148+09:00",
-   "last_end": "2026-11-30T13:10:47.741148+09:00",
+   "last_ok": "2026-12-01T07:40:34.373094+09:00",
+   "last_end": "2026-12-01T07:40:34.373094+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 24,
-    "cg_mb": 26
+    "cg_mb": 27
    },
    "mem_peak": {
     "rss_mb": 24,
-    "cg_mb": 26
+    "cg_mb": 27
    }
   },
   "core-orders": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T22:53:48.847811+09:00",
-   "last_end": "2026-11-30T22:53:48.847811+09:00",
+   "last_ok": "2026-12-01T09:51:55.473634+09:00",
+   "last_end": "2026-12-01T09:51:55.473634+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cg_mb": 561
+    "rss_mb": 22,
+    "cg_mb": 20
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -365,12 +391,12 @@
   },
   "deploy-site": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T23:07:04.809358+09:00",
-   "last_end": "2026-11-30T23:07:04.809358+09:00",
+   "last_ok": "2026-12-01T09:55:20.087610+09:00",
+   "last_end": "2026-12-01T09:55:20.087610+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 232,
-    "cg_mb": 602
+    "rss_mb": 262,
+    "cg_mb": 793
    },
    "mem_peak": {
     "rss_mb": 520,
@@ -379,12 +405,12 @@
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T19:14:25.791222+09:00",
-   "last_end": "2026-11-29T19:14:25.791222+09:00",
+   "last_ok": "2026-11-30T23:57:14.765637+09:00",
+   "last_end": "2026-11-30T23:57:14.765637+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 22,
-    "cg_mb": 12
+    "rss_mb": 20,
+    "cg_mb": 11
    },
    "mem_peak": {
     "rss_mb": 22,
@@ -421,12 +447,12 @@
   },
   "signal-watch": {
    "last_status": "skip",
-   "last_ok": "2026-11-30T23:50:13.339811+09:00",
-   "last_end": "2026-11-30T23:50:13.339811+09:00",
+   "last_ok": "2026-12-01T09:50:25.649913+09:00",
+   "last_end": "2026-12-01T09:50:25.649913+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cg_mb": 556
+    "rss_mb": 22,
+    "cg_mb": 227
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -435,12 +461,12 @@
   },
   "mailbox-bridge": {
    "last_status": "skip",
-   "last_ok": "2026-11-30T23:55:14.659443+09:00",
-   "last_end": "2026-11-30T23:55:14.659443+09:00",
+   "last_ok": "2026-12-01T09:50:16.654934+09:00",
+   "last_end": "2026-12-01T09:50:16.654934+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cg_mb": 555
+    "rss_mb": 22,
+    "cg_mb": 225
    },
    "mem_peak": {
     "rss_mb": 23,
@@ -449,8 +475,8 @@
   },
   "toss-master": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T05:20:28.154295+09:00",
-   "last_end": "2026-11-30T05:20:28.154295+09:00",
+   "last_ok": "2026-12-01T05:20:23.184536+09:00",
+   "last_end": "2026-12-01T05:20:23.184536+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 28,
@@ -463,12 +489,12 @@
   },
   "toss-us-close": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T16:54:18.034354+09:00",
-   "last_end": "2026-11-29T16:54:18.034354+09:00",
+   "last_ok": "2026-12-01T07:05:06.693511+09:00",
+   "last_end": "2026-12-01T07:05:06.693511+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 25,
-    "cg_mb": 27
+    "rss_mb": 23,
+    "cg_mb": 13
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -477,16 +503,16 @@
   },
   "toss-us-live": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T23:31:03.346914+09:00",
-   "last_end": "2026-11-30T23:31:03.346914+09:00",
+   "last_ok": "2026-12-01T05:30:17.856810+09:00",
+   "last_end": "2026-12-01T05:30:17.856810+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 23,
-    "cg_mb": 13
+    "cg_mb": 12
    },
    "mem_peak": {
     "rss_mb": 23,
-    "cg_mb": 13
+    "cg_mb": 747
    }
   },
   "toss-kr-close": {
@@ -519,26 +545,26 @@
   },
   "kis-us-close": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T17:21:24.534323+09:00",
-   "last_end": "2026-11-29T17:21:24.534323+09:00",
+   "last_ok": "2026-12-01T06:25:18.932358+09:00",
+   "last_end": "2026-12-01T06:25:18.932358+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 24,
-    "cg_mb": 13
+    "rss_mb": 25,
+    "cg_mb": 16
    },
    "mem_peak": {
-    "rss_mb": 24,
+    "rss_mb": 25,
     "cg_mb": 26
    }
   },
   "kis-us-news": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T18:35:16.262939+09:00",
-   "last_end": "2026-11-30T18:35:16.262939+09:00",
+   "last_ok": "2026-12-01T06:28:15.796566+09:00",
+   "last_end": "2026-12-01T06:28:15.796566+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 22,
-    "cg_mb": 11
+    "cg_mb": 13
    },
    "mem_peak": {
     "rss_mb": 22,
@@ -547,8 +573,8 @@
   },
   "kis-kr-funds": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T18:45:18.499929+09:00",
-   "last_end": "2026-11-30T18:45:18.499929+09:00",
+   "last_ok": "2026-12-01T07:15:18.480913+09:00",
+   "last_end": "2026-12-01T07:15:18.480913+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 22,
@@ -575,11 +601,11 @@
   },
   "key-health": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T19:05:29.842747+09:00",
-   "last_end": "2026-11-30T19:05:29.842747+09:00",
+   "last_ok": "2026-12-01T07:50:49.674195+09:00",
+   "last_end": "2026-12-01T07:50:49.674195+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
+    "rss_mb": 22,
     "cg_mb": 23
    },
    "mem_peak": {
@@ -603,12 +629,12 @@
   },
   "etf-board": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T20:45:29.486253+09:00",
-   "last_end": "2026-11-30T20:45:29.486253+09:00",
+   "last_ok": "2026-12-01T03:50:42.129257+09:00",
+   "last_end": "2026-12-01T03:50:42.129257+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 26,
-    "cg_mb": 26
+    "cg_mb": 27
    },
    "mem_peak": {
     "rss_mb": 26,
@@ -644,14 +670,30 @@
     "cg_mb": 12
    }
   },
-  "nd-research-gpt": {
+  "fresh-ready": {},
+  "morning-audit": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T20:20:36.336227+09:00",
-   "last_end": "2026-11-30T20:20:36.336227+09:00",
+   "last_ok": "2026-12-01T08:40:25.625190+09:00",
+   "last_end": "2026-12-01T08:40:25.625190+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 195,
-    "cg_mb": 548
+    "rss_mb": 31,
+    "cg_mb": 31
+   },
+   "mem_peak": {
+    "rss_mb": 31,
+    "cg_mb": 31
+   }
+  },
+  "log-tail": {},
+  "nd-research-gpt": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T04:35:57.647044+09:00",
+   "last_end": "2026-12-01T04:35:57.647044+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 196,
+    "cg_mb": 517
    },
    "mem_peak": {
     "rss_mb": 203,
@@ -666,9 +708,9 @@
   "nd-codex-login": {},
   "xcheck": {},
   "chart-live": {
-   "last_status": "ok",
-   "last_ok": "2026-11-30T23:32:14.053499+09:00",
-   "last_end": "2026-11-30T23:32:14.053499+09:00",
+   "last_status": "skip",
+   "last_ok": "2026-12-01T06:46:23.419035+09:00",
+   "last_end": "2026-12-01T06:46:23.419035+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 29,
@@ -676,18 +718,32 @@
    },
    "mem_peak": {
     "rss_mb": 29,
-    "cg_mb": 30
+    "cg_mb": 378
    }
   },
-  "bridge-model": {},
-  "chart-daily": {
+  "chart-intraday": {},
+  "bridge-model": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T21:03:46.101813+09:00",
-   "last_end": "2026-11-29T21:03:46.101813+09:00",
+   "last_ok": "2026-12-01T07:25:29.861435+09:00",
+   "last_end": "2026-12-01T07:25:29.861435+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 268,
-    "cg_mb": 622
+    "rss_mb": 27,
+    "cg_mb": 26
+   },
+   "mem_peak": {
+    "rss_mb": 27,
+    "cg_mb": 26
+   }
+  },
+  "chart-daily": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T09:03:52.424062+09:00",
+   "last_end": "2026-12-01T09:03:52.424062+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 269,
+    "cg_mb": 664
    },
    "mem_peak": {
     "rss_mb": 270,
@@ -696,12 +752,12 @@
   },
   "chart-sayo-flags": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T21:04:06.531025+09:00",
-   "last_end": "2026-11-29T21:04:06.531025+09:00",
+   "last_ok": "2026-12-01T09:20:37.052378+09:00",
+   "last_end": "2026-12-01T09:20:37.052378+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 35,
-    "cg_mb": 419
+    "cg_mb": 226
    },
    "mem_peak": {
     "rss_mb": 35,
@@ -710,15 +766,15 @@
   },
   "chart-api-sayo-auto": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T10:51:20.854673+09:00",
-   "last_end": "2026-11-29T10:51:20.854673+09:00",
+   "last_ok": "2026-12-01T09:19:38.227857+09:00",
+   "last_end": "2026-12-01T09:19:38.227857+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 32,
-    "cg_mb": 471
+    "rss_mb": 34,
+    "cg_mb": 260
    },
    "mem_peak": {
-    "rss_mb": 32,
+    "rss_mb": 34,
     "cg_mb": 471
    }
   },
@@ -727,19 +783,32 @@
   "stock-add-ticker": {},
   "stock-data": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T16:51:43.019499+09:00",
-   "last_end": "2026-11-30T16:51:43.019499+09:00",
+   "last_ok": "2026-12-01T09:21:56.666049+09:00",
+   "last_end": "2026-12-01T09:21:56.666049+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 103,
-    "cg_mb": 132
+    "rss_mb": 70,
+    "cg_mb": 313
    },
    "mem_peak": {
     "rss_mb": 103,
     "cg_mb": 973
    }
   },
-  "top100-daily": {},
+  "top100-daily": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T06:52:55.781400+09:00",
+   "last_end": "2026-12-01T06:52:55.781400+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 173,
+    "cg_mb": 199
+   },
+   "mem_peak": {
+    "rss_mb": 173,
+    "cg_mb": 199
+   }
+  },
   "top100-admin": {},
   "etf-backfill": {},
   "etf-check": {},
@@ -765,34 +834,108 @@
     "cg_mb": 61
    }
   },
-  "keys-work-auto": {},
-  "keys-work-signal": {
+  "prices-backfill": {
    "last_status": "ok",
-   "last_ok": "2026-11-29T11:16:33.728404+09:00",
-   "last_end": "2026-11-29T11:16:33.728404+09:00",
+   "last_ok": "2026-12-01T09:31:31.064085+09:00",
+   "last_end": "2026-12-01T09:31:31.064085+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 81,
-    "cg_mb": 109
+    "rss_mb": 1162,
+    "cg_mb": 1146
    },
    "mem_peak": {
-    "rss_mb": 81,
-    "cg_mb": 320
+    "rss_mb": 1162,
+    "cg_mb": 1146
+   }
+  },
+  "prices-daily": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T09:51:34.196455+09:00",
+   "last_end": "2026-12-01T09:51:34.196455+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 82,
+    "cg_mb": 84
+   },
+   "mem_peak": {
+    "rss_mb": 82,
+    "cg_mb": 370
+   }
+  },
+  "prices-kr": {},
+  "prices-live": {},
+  "prices-shadow": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T09:35:41.682595+09:00",
+   "last_end": "2026-12-01T09:35:41.682595+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 33,
+    "cg_mb": 366
+   },
+   "mem_peak": {
+    "rss_mb": 34,
+    "cg_mb": 698
+   }
+  },
+  "prices-archive": {},
+  "prices-doctor": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T09:45:36.685674+09:00",
+   "last_end": "2026-12-01T09:45:36.685674+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 333
+   },
+   "mem_peak": {
+    "rss_mb": 22,
+    "cg_mb": 333
+   }
+  },
+  "top100-earn-watch": {},
+  "keys-work-auto": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T07:40:16.713737+09:00",
+   "last_end": "2026-12-01T07:40:16.713737+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 22,
+    "cg_mb": 11
+   },
+   "mem_peak": {
+    "rss_mb": 22,
+    "cg_mb": 369
+   }
+  },
+  "keys-work-signal": {
+   "last_status": "ok",
+   "last_ok": "2026-12-01T06:56:58.973479+09:00",
+   "last_end": "2026-12-01T06:56:58.973479+09:00",
+   "fail_streak": 0,
+   "mem": {
+    "rss_mb": 144,
+    "cg_mb": 368
+   },
+   "mem_peak": {
+    "rss_mb": 150,
+    "cg_mb": 476
    }
   },
   "seoks-macro-db": {
    "last_status": "ok",
-   "last_ok": "2026-11-30T18:36:18.180447+09:00",
-   "last_end": "2026-11-30T18:36:18.180447+09:00",
+   "last_ok": "2026-12-01T06:09:44.830188+09:00",
+   "last_end": "2026-12-01T06:09:44.830188+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 23,
-    "cg_mb": 13
+    "cg_mb": 315
    },
    "mem_peak": {
     "rss_mb": 24,
-    "cg_mb": 13
+    "cg_mb": 315
    }
-  }
+  },
+  "seoks-fg": {}
  }
 }
