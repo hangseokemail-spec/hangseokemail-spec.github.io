@@ -3685,7 +3685,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs deploy-site --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs chart-intraday,deploy-site --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {

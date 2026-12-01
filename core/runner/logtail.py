@@ -2,7 +2,7 @@
 """서버 작업 로그 끝을 허브로(12/1 O-hq-12월1일판단 — deploy-site 08:25 실패 원인 보기).
 깨우기 `core/runner/kick/log-tail.txt`로 돈다. 비밀값이 섞이지 않게 긴 글자열·키 냄새 나는 줄은 가린다.
 쓰는 법: logtail.py --root /srv/seoks --jobs deploy-site --out core/ops/logtail.txt [--n 80]"""
-import argparse, glob, os, re, datetime as dt
+import argparse, glob, json, os, re, datetime as dt
 
 LONG = re.compile(r'[A-Za-z0-9_\-+/=]{28,}')
 RISKY = re.compile(r'(token|secret|password|passwd|authorization|bearer|api[_-]?key|cookie)', re.I)
@@ -33,6 +33,21 @@ def main():
     out = [f'# 서버 작업 로그 끝 — {dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds")}', '']
     for j in A.jobs.split(','):
         out += [f'## {j}.log (끝 {A.n}줄)', *tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), '']
+        # 실행기 상태 칸(시작했나·미룸·줄 대기)과 오늘·어제 실행 기록(12/2 picker 편지 — chart-intraday 23:47 회차 확인)
+        keep = ('pending', 'last_slot', 'last_start', 'last_end', 'last_status', 'last_ok', 'fail_streak', 'runs_day', 'oom_retry', 'init')
+        for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
+            try:
+                js = (json.load(open(f, encoding='utf-8')).get('jobs') or {}).get(j)
+            except (OSError, ValueError):
+                js = None
+            if js:
+                out += [f'## 상태 {os.path.basename(f)} · {j}', clean(json.dumps({k: js[k] for k in keep if k in js}, ensure_ascii=False)), '']
+        q = os.path.join(A.root, 'state', 'queue', j)
+        out += [f'## 줄 대기 표시(state/queue/{j}): {"있음" if os.path.exists(q) else "없음"}', '']
+        rows = []
+        for f in sorted(glob.glob(os.path.join(A.root, 'state', 'log', '*.jsonl')))[-2:]:
+            rows += [clean(x) for x in open(f, encoding='utf-8', errors='replace') if f'"job": "{j}"' in x]
+        out += [f'## 실행 기록(state/log 최근 이틀) · {j} {len(rows)}줄', *rows[-20:], '']
     # wrangler 자체 기록(배포 실패 메모가 가리키는 곳) — 최근 3개의 오류 둘레만
     homes = {os.path.expanduser('~'), os.path.join(A.root, 'home')}
     logs = sorted({p for h in homes for p in glob.glob(os.path.join(h, '.config', '.wrangler', 'logs', '*.log'))}, key=os.path.getmtime)[-3:]
