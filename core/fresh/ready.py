@@ -291,12 +291,52 @@ def pool_items():
     item('pool', '공동 시세 풀 일봉', '06:30', st_, det, got, 'prices-daily', sev='mid', used_by='picker·stock·top100·bridge·paper·wind(전환 뒤)')
 
 
+def judge_items():
+    """판정 앱 가격 날짜(O-hq-시세판정점검, 12/1): 판정·계산에 쓰는 가격이 마지막 미국 거래일(U)인지 앱이 남긴 검사 줄로 본다.
+    Picker는 picker_items(장중 판 포함). 검사 줄이 아직 없는 앱(옛 코드로 돈 날)은 'bad'가 아니라 'ok·검사 줄 없음'으로만(첫날 오경보 막기)."""
+    u = U.isoformat()
+    # Stock — stock/data/meta.json us_expect(YYYYMMDD)·us_stale(미국 주식·ETF)
+    m = raw(ROOT_REPO, 'stock/data/meta.json') or {}
+    exp, stale = m.get('us_expect'), m.get('us_stale') or []
+    if exp is None:
+        st, det = ('ok', '검사 줄 없음(옛 수집) · updated ' + str(m.get('updated'))) if m else ('missing', 'meta 못 읽음')
+    elif str(exp).replace('-', '') != u.replace('-', ''):
+        st, det = 'bad', f'us_expect {exp}(기대 {u})'
+    elif stale:
+        st, det = 'bad', f'묵은 미국 종목 {len(stale)}개: ' + ', '.join(map(str, stale[:6]))
+    else:
+        st, det = 'ok', f'us_expect {exp} · 묵음 0'
+    item('px:stock', 'Stock 백테스트 가격 날짜', '06:55', st, det, None, 'stock-data', sev='mid', used_by='stock')
+    # TOP100 — data 가지 health.json(expected·late) 없으면 quotes.json px_date
+    h = raw('top100', 'health.json', ref='data') or {}
+    if h:
+        late = h.get('late') or []
+        st = 'ok' if h.get('expected') == u and len(late) <= 5 else 'bad'
+        det = f'expected {h.get("expected")}(기대 {u}) · 늦음 {len(late)}' + (': ' + ', '.join(late[:6]) if late else '')
+    else:
+        q = raw('top100', 'quotes.json', ref='data') or {}
+        pxd = q.get('px_date')
+        st, det = ('ok', '검사 줄 없음(옛 수집) · asOf ' + str(q.get('asOf'))) if pxd is None else (('ok' if pxd >= u else 'bad'), f'px_date {pxd}(기대 {u})')
+    item('px:top100', 'TOP100 가격 날짜', '07:05', st, det, None, 'top100-daily', sev='mid', used_by='top100,bridge')
+    # Bridge 모델 엔진 — core/model/view.json asof·stale·missing_bars
+    v = raw(ROOT_REPO, 'core/model/view.json') or {}
+    miss = v.get('missing_bars') or []
+    if v.get('asof') != u:
+        st, det = 'missing', f'엔진 asof {v.get("asof")}(기대 {u})'
+    elif v.get('stale') or miss:
+        st, det = 'bad', f'가격 묵음 · 봉 없음 {", ".join(miss[:6])}'
+    else:
+        st, det = 'ok', f'엔진 asof {u}'
+    item('px:model', 'Bridge 모델 엔진 가격 날짜', '07:35', st, det, None, 'bridge-model', sev='mid', used_by='bridge')
+
+
 def main():
     paper_items()
     wind_items()
     picker_items()
     fresh_items()
     pool_items()
+    judge_items()
     if '--audit' in args:
         paper_published()
         bridge_items()
