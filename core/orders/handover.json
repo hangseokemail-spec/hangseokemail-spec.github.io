@@ -155,5 +155,15 @@
   "a_check": "2026-11-30 20:17 지휘 본부 대화가 만듦(선생님 20:09 지시) — 서버 xcheck(GPT·Gemini)·notify-relay(텔레그램)와 짝",
   "a_issue": "",
   "by": "지휘 본부"
+ },
+ "fusion_briefing": {
+  "name": "일요일 성장 정리·융합 브리핑",
+  "a_trigger": [
+   "trig_017QzYeBV8NMm7gnj3nTGCNt"
+  ],
+  "a_time": "일 16:31 → 17:00 텔레그램",
+  "a_check": "2026-12-01 만듦(전략실, 선생님 그릴 미 Q6)",
+  "a_issue": "",
+  "note": "옛 '주간 성장 정리' trig_01BfkTr6V7nJDTMmGZkAgY9s(일 20:51)는 12/1 끔 — 이 예약이 합쳐서 함"
  }
 }
