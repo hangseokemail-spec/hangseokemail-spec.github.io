@@ -3,7 +3,7 @@ import { loadPx, loadMonthly, assetInfo, assetCats } from './data.js';
 import { isFundMetric, loadFundPrep } from './fund.js';
 import { FACTORS, needsFund, metricNeed, rankPool, pickWeights, capWeights } from './factors.js';
 export { capWeights };
-import { dayToYm, ymAdd, firstDayOfYm, todayYm, ymDiff, parseYm } from './dates.js';
+import { dayToYm, dayToIso, ymAdd, firstDayOfYm, todayYm, ymDiff, parseYm } from './dates.js';
 import { planTiming, checkMask, alignTo, monthlyRet, DEF_LABEL } from './signals.js';
 
 export const FX_KEY = 'FX_USDKRW';
@@ -60,10 +60,16 @@ function currencyOf(key) {
   return a?.cur || (/^\d{6}$|^[0-9A-Z]{6}$/.test(key) && /\d/.test(key) ? 'KRW' : 'USD');
 }
 
-/** 마지막으로 완결된 달(진행 중인 이번 달은 제외) */
-function lastCompleteYm(lastDay) {
+/** 마지막으로 완결된 달(진행 중인 이번 달은 제외).
+ *  checkEnd: 일별 시세의 마지막 날이 그 달 마지막 평일보다 앞이면(펀드 NAV가 늦거나 갱신이 멈춘 자료) 그 달은 아직 미완결로 본다
+ *  (2026-12-01 O-hq-시세판정점검). 월말이 휴장일이면 다음 달 첫 시세가 들어올 때까지 하루이틀 한 달 앞에서 끝난다. */
+function lastCompleteYm(lastDay, checkEnd = false) {
   const ym = dayToYm(lastDay);
-  return ym >= todayYm() ? ymAdd(todayYm(), -1) : ym;
+  if (ym >= todayYm()) return ymAdd(todayYm(), -1);
+  if (!checkEnd) return ym;
+  let d = firstDayOfYm(ymAdd(ym, 1)) - 1;
+  while ((d + 4) % 7 === 0 || (d + 4) % 7 === 6) d--;   // epoch day 0 = 1970-01-01(목) → 0=일, 6=토
+  return lastDay < d ? ymAdd(ym, -1) : ym;
 }
 
 /** 여러 시계열을 합집합 달력에 맞춰 기준통화 가격 배열로 */
@@ -158,8 +164,13 @@ async function runStatic(s, onProgress) {
     notes.push(`${nameOf(late)} 데이터가 ${fmtYm(dayToYm(pxs[late].day[0]))}부터 있어서 시작을 ${fmtYm(earliest)}로 늦췄습니다.`);
     startYm = earliest;
   }
-  let endYm = s.end ? parseYm(s.end) : lastCompleteYm(commonLast);
-  endYm = Math.min(endYm, lastCompleteYm(commonLast));
+  const lastFull = lastCompleteYm(commonLast, true);
+  let endYm = s.end ? parseYm(s.end) : lastFull;
+  if (Math.min(s.end ? endYm : Infinity, lastCompleteYm(commonLast)) > lastFull) {
+    const k0 = [...keys, ...(needFx ? [FX_KEY] : [])].reduce((a, k) => (pxs[k].day[pxs[k].day.length - 1] < pxs[a].day[pxs[a].day.length - 1] ? k : a), keys[0]);
+    notes.push(`${nameOf(k0)} 시세가 ${dayToIso(commonLast)}까지라 ${fmtYm(dayToYm(commonLast))}은 아직 끝난 달로 보지 않고 ${fmtYm(lastFull)}까지 계산했습니다.`);
+  }
+  endYm = Math.min(endYm, lastFull);
   if (endYm < startYm) throw new Error('기간이 너무 짧습니다. 시작·끝 달을 확인해 주세요.');
 
   const warm = tm ? 460 : 0; // 이동평균 등 신호 계산용 앞 구간

@@ -149,6 +149,7 @@ async function openDataStatus() {
   const s = sheet(`<h3>시세 데이터베이스</h3>
     <p>미국 주식 ${by('US', 'stock')} · 미국 ETF ${by('US', 'etf')} · 국내 주식 ${by('KR', 'stock')} · 국내 ETF ${by('KR', 'etf')} · 지수·환율 ${by('IDX')}종목, 미국은 1985년·국내는 2000년부터(상장 이후) 일별 시세와 배당 이력.</p>
     <p class="cap">마지막 갱신: ${esc(meta.updated ? new Date(meta.updated).toLocaleString('ko-KR') : '–')}${meta.incremental != null ? ` · 증분 ${meta.incremental} · 전체 ${meta.full}` : ''}${meta.failed?.length ? ` · 실패 ${meta.failed.length}종목(${esc(meta.failed.slice(0, 5).map((x) => x[0]).join(', '))})` : ''}</p>
+    ${meta.us_stale_n ? `<p class="cap t-bad">미국 시세 ${meta.us_stale_n}종목이 ${esc(String(meta.us_expect).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'))}보다 묵음(${esc((meta.us_stale || []).slice(0, 5).join(', '))}${meta.us_stale_n > 5 ? ' 등' : ''}) — 다음 갱신 때 다시 받아요.</p>` : ''}
     <p class="cap">매일 미국장·국내장 마감 뒤 자동으로 새 날짜만 붙이고, 일요일에 전체를 다시 점검해요. 목록에 없는 종목은 종목 검색창에서 ‘추가 요청’을 누르면 몇 분 안에 들어와요.</p>
     <div class="actions"><button class="btn" type="button" data-close>닫기</button></div>`);
   $('[data-close]', s.root).onclick = s.close;

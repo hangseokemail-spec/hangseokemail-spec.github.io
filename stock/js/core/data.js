@@ -76,10 +76,19 @@ async function withLive(key, o) {
   if (!LIVE_ON || !it?.y || !o?.c?.length) return o;
   const v = await quote(it.y);
   if (!v || !(v[0] > 0)) return o;
-  const ymd = ymdIn(v[2], it.m === 'KR' || /\.(KS|KQ)$|^\^K|KRW/.test(it.y) ? 'Asia/Seoul' : 'America/New_York');
+  const tz = it.m === 'KR' || /\.(KS|KQ)$|^\^K|KRW/.test(it.y) ? 'Asia/Seoul' : 'America/New_York';
+  const ymd = ymdIn(v[2], tz);
   const day0 = ymdToDay(o.d0); let lastDay = day0; for (const d of o.dd) lastDay += d;
   const today = ymdToDay(ymd);
   if (today < lastDay) return o;
+  // 장중 값은 표시만(liveOf), 백테스트 시세 배열에는 붙이지 않는다(2026-12-01 O-hq-시세판정점검).
+  // 시세 날짜가 그 시장의 오늘이고 지금이 정규장 마감 + 15분 전이면 장중으로 본다(국내 15:45, 미국 16:15 현지 — 5분봉 시각은 마감 전에 끝나기도 해서 지금 시각으로 판단).
+  // 환율(24시간)은 마감이 없어 지금처럼 붙인다. 반일장(13:00 마감)은 16:15까지 저장된 종가를 쓴다.
+  if (!/KRW/.test(it.y)) {
+    const nowS = Date.now() / 1000;
+    const hm = +new Date(nowS * 1000).toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(':', '');
+    if (ymd === ymdIn(nowS, tz) && hm < (tz === 'Asia/Seoul' ? 1545 : 1615)) return { ...o, live: { ts: v[2], chg: v[1], ymd, intraday: true } };
+  }
   const c = o.c.slice(), dd = o.dd.slice();
   if (today === lastDay) c[c.length - 1] = v[0]; else { c.push(v[0]); dd.push(today - lastDay); }
   return { ...o, c, dd, live: { ts: v[2], chg: v[1], ymd } };

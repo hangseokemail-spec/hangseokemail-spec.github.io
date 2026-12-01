@@ -115,6 +115,7 @@ def yahoo_chart(sym, period1=START_TS):
     res = res[0]
     meta = res.get("meta", {})
     off = meta.get("gmtoffset", 0) or 0
+    is_fx = meta.get("instrumentType") == "CURRENCY" or sym.endswith("=X")
     ts = res.get("timestamp") or []
     q = (res.get("indicators", {}).get("quote") or [{}])[0]
     closes = q.get("close") or []
@@ -124,8 +125,16 @@ def yahoo_chart(sym, period1=START_TS):
         c = closes[i] if i < len(closes) else None
         if c is None or c <= 0:
             continue
-        d = ymd(dt.datetime.fromtimestamp(t + off, dt.UTC).date())
-        rows[d] = (c, adj[i] if i < len(adj) else None)
+        dd_ = dt.datetime.fromtimestamp(t + off, dt.UTC).date()
+        if is_fx and dd_.weekday() >= 5:
+            continue  # 환율 주말 행은 거래일이 아니라 버림(앞으로만 — 2026-12-01 O-hq-시세판정점검)
+        rows[ymd(dd_)] = (c, adj[i] if i < len(adj) else None)
+    # 장중 오늘 봉은 저장하지 않음: 정규장 마감 + 15분 전이면 오늘 날짜 봉을 버린다(2026-12-01 O-hq-시세판정점검).
+    # 환율(24시간 거래)은 마감 개념이 없어 그대로 둔다 — 증분 수집의 겹침 대조(0.2%)가 다음 회차에 바로잡는다.
+    tp = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    if not is_fx and tp.get("end") and time.time() < tp["end"] + 900:
+        today_bar = ymd(dt.datetime.fromtimestamp(tp["end"] + off, dt.UTC).date())
+        rows.pop(today_bar, None)
     dmap = {}
     evs = res.get("events") or {}
     for kind in ("dividends", "capitalGains"):  # 펀드의 자본이득 분배도 재투자 대상
@@ -691,6 +700,33 @@ def fetch_one(u):
     return key, meta, chk, changed
 
 
+def last_us_session():
+    """마지막으로 끝난 미국 거래일(YYYYMMDD 정수). 허브 공동 시세풀 core/data/prices.py와 같은 규칙(마감+15분, 반일장 반영),
+    그 파일이 없으면 core/calendar.json으로 직접 계산."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "..", "core", "data"))
+        import prices  # noqa: E402
+        return int(prices.last_us_session(grace_min=15).strftime("%Y%m%d"))
+    except Exception:  # noqa: BLE001
+        pass
+    from zoneinfo import ZoneInfo
+    try:
+        cal = json.load(open(os.path.join(ROOT, "..", "core", "calendar.json"), encoding="utf-8")).get("us", {})
+    except Exception:  # noqa: BLE001
+        cal = {}
+    closed, half = set(cal.get("closed") or {}), set(cal.get("half_days") or [])
+    ny = dt.datetime.now(ZoneInfo("America/New_York"))
+    d = ny.date()
+    for _ in range(10):
+        iso = d.isoformat()
+        if d.weekday() < 5 and iso not in closed:
+            close = dt.datetime.combine(d, dt.time(13 if iso in half else 16), ZoneInfo("America/New_York"))
+            if ny >= close + dt.timedelta(minutes=15):
+                break
+        d -= dt.timedelta(days=1)
+    return int(d.strftime("%Y%m%d"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -757,10 +793,20 @@ def main():
     write_json(os.path.join(DATA, "kr_all.json"), {"updated": now, **kr_all})
     build_monthly(items)
     bad = sorted(checks.items(), key=lambda x: -x[1])[:15]
+    # 가격 신선도 검사(2026-12-01 O-hq-시세판정점검): 마지막으로 끝난 미국 거래일(마감+15분, 반일장 반영)보다 묵은 종목
+    exp = last_us_session()
+    kind = {u["k"]: (u.get("m"), u.get("t")) for u in U}
+    us_stale = sorted(k for k, m in ok.items() if kind.get(k, (None,))[0] == "US" and kind[k][1] in ("stock", "etf") and m["end"] < exp)
+    us_stale += sorted(x["k"] for x in items if x["k"] not in ok and x.get("m") == "US" and x.get("t") in ("stock", "etf") and x.get("e", 0) < exp)
+    # 뮤추얼펀드는 NAV가 마감 몇 시간 뒤에 나와 06:40 회차엔 하루 늦는 게 보통 — 따로 적어 오해 없게
+    us_stale_fund = sorted(k for k, m in ok.items() if kind.get(k) == ("US", "fund") and m["end"] < exp)
+    if us_stale:
+        log(f"  묵은 미국 시세 {len(us_stale)}종목 (기대 {exp}): {', '.join(us_stale[:10])}")
     write_json(os.path.join(DATA, "meta.json"), {
         "updated": now, "fetched": len(ok), "incremental": modes["inc"], "full": modes["full"],
         "failed": fail, "files_changed": changed,
         "tr_check_worst": bad,
+        "us_expect": exp, "us_stale": us_stale[:100], "us_stale_n": len(us_stale), "us_stale_fund": us_stale_fund,
     })
     log(f"done ok={len(ok)} (증분 {modes['inc']}, 전체 {modes['full']}) fail={len(fail)} changed={changed}")
     for k, e in fail[:30]:

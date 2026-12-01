@@ -16,7 +16,8 @@ async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
       'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json',
       'anthropic-dangerous-direct-browser-access': 'true',
     },
-    body: JSON.stringify({ model: modelFor(use), max_tokens: maxTokens, system, messages: [{ role: 'user', content }] }),
+    // 시스템 프롬프트는 늘 같아 프롬프트 캐시를 건다(5분 안 재호출 시 그 부분 입력비 약 90%↓, 최소 길이보다 짧으면 그냥 캐시 안 됨 — 2026-12-01 O-hq-시세판정점검)
+    body: JSON.stringify({ model: modelFor(use), max_tokens: maxTokens, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] }),
   });
   if (!r.ok) {
     const t = await r.text().catch(() => '');
