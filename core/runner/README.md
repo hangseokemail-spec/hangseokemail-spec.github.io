@@ -157,6 +157,7 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 
 ## 6. 깃허브 Actions 끄기 (겹침 막기)
 갈래 **`wip/actions-off`**에 준비만 해 두었다: 워크플로 yml 맨 위에 `# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것` 한 줄, `schedule:`의 cron 줄은 주석. **서버가 실제로 도는 것(runner_status.json 커밋·그날 작업 커밋)을 확인한 뒤** 지휘 본부가 각 저장소 main에 합친다(허브는 갈래 합치기, 다른 저장소 seoks·seoks-ledger·top100·news-data는 같은 이름 갈래). push 트리거(트리거 파일)는 그대로 두지만 Actions가 멈춰 있어 돌지 않는다 — 깃허브가 살아나면 서버와 같이 돌 수 있으니 그때 `on.push`도 막는다(이 갈래에 이미 적용).
+- **합침 끝(2026-12-01 10:0x — O-hq-12월1일판단 ⑦)**: 12/1 아침 서버 흐름이 돈 것을 보고 다섯 저장소(허브·seoks-ledger·seoks·news-data·top100) main에 합쳤다(허브 chart-api.yml은 11/29 '서버로 옮김' 머리말에 맞춰 손으로 풂). `dispatch.yml`(서브 지휘선 — Actions가 살아나면 쓰려고 둔 것)만 예약이 살아 있다. Claude 배포 예약 5개는 deploy-site 한도 문제가 이틀 풀린 것이 확인될 때까지 안전망으로 둔다(끄기는 지휘 본부).
 
 ## 7. 알려진 한계·남은 일
 - 이슈로 켜는 작업(stock-add-ticker·top100-admin)은 서버가 받을 길이 없다 → 화면이 요청 파일을 저장소에 쓰는 길로 바꾸는 것은 그 앱 주문감. Picker 화면 단추는 8절 받는 곳으로 옮김(11/29).
