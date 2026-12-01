@@ -3,7 +3,7 @@
  "us_date": "2026-12-01",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-02 05:03 KST",
+ "made": "2026-12-02 06:13 KST",
  "items": [
   {
    "id": "tg",
@@ -53,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "wait",
+   "status": "ok",
    "detail": "S&P 기준일 2026-12-01 · 미국 마감 06:00",
-   "at": "04:34",
+   "at": "06:09",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -77,7 +77,7 @@
    "need_by": "06:30",
    "status": "wait",
    "detail": "date 2026-11-30",
-   "at": null,
+   "at": "06:07",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -101,7 +101,7 @@
    "need_by": "06:45",
    "status": "wait",
    "detail": "asof 2026-11-30",
-   "at": "05:01",
+   "at": "05:13",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -111,8 +111,8 @@
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
    "status": "wait",
-   "detail": "asof 2026-11-30(기대 2026-12-01) · 묵음 0 · 실패 0 · 장중 마지막 12-02 04:37",
-   "at": "09:51",
+   "detail": "asof 2026-11-30(기대 2026-12-01) · 묵음 0 · 실패 0 · 장중 마지막 12-02 06:11",
+   "at": "06:12",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -127,8 +127,7 @@
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock",
-   "retried": "05:03"
+   "used_by": "stock"
   },
   {
    "id": "px:top100",
@@ -158,10 +157,15 @@
    "at": "05:03",
    "mode": "retry",
    "summary": "bad 1 · ok 6 · wait 6"
+  },
+  {
+   "at": "06:13",
+   "mode": "retry",
+   "summary": "bad 1 · ok 7 · wait 5"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "bad 1 · ok 6 · wait 6"
+ "summary": "bad 1 · ok 7 · wait 5"
 }
