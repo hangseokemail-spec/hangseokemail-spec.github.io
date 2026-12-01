@@ -353,6 +353,7 @@ def apply_ai(res):
         res["view"]["ai_note"] = f"AI 판정({ai.get('date')})이 오래되어 모델 판정을 보여 줍니다."
         return res
     f = ai["final"]
+    model_view = res["view"]   # 모델 화면 판정(엇갈림 '올림'에 씀)
     res["view"] = {"src": "ai", "verdict": f["verdict"], "confidence": f.get("confidence"), "headline": f.get("headline") or f.get("summary"),
                    "watch": f.get("watch") or [], "plan": f.get("plan") or [], "date": ai.get("date"), "phase_label": f.get("phase_label")}
     # AI 판정과 모델이 크게 엇갈릴 때(2026-12-02 판정 점검 — 선생님 "시장을 못 따라가는 듯"):
@@ -363,6 +364,16 @@ def apply_ai(res):
     #   2단계만 보면 앞 −0.43% / 뒤 +0.86%로 갈려서 경계를 1단계로 잡았다(aggregate.CONFLICT_DEC_DOWN).
     # 한계: 판정자 자신의 성적이 아니라 '판정자가 사는 꼴'로 대신 본 것(AI 판정 채점은 아직 20일치가 없음) — db/grades.json에 AI 20일 채점 60건이 쌓이면 다시 본다.
     AG.reconcile(res["view"], res.get("model"))
+    # 올림(2026-12-02 선생님 "너가 권하는 순서대로" — 담당 B 제안 5-2의 1안): 판정자 관망·파는 쪽인데 모델 8단계 이상이면 화면은 모델 판정·모델 가격 계획.
+    # 근거(표본 밖, 20거래일 시장 대비): '판정자가 사는 꼴이 아님 + 모델 8단계 이상' 전체 +0.65%(n 90,829)·앞 +0.65%(적중 49.4%)·뒤 +3.21%(60.6%).
+    # 앞 기간 적중이 약해 AI 20일 채점 60건이 쌓이면 db/log의 cf로 다시 본다(MONTHLY 2-3). 판정자 원판정은 ai.final·db/judgments에 그대로.
+    cf = res["view"].get("conflict") or {}
+    if cf.get("kind") == "up":
+        v = dict(model_view)
+        v["ai_verdict"] = res["view"]["verdict"]; v["ai_headline"] = res["view"].get("headline")
+        v["conflict"] = dict(cf, kind="up", note=f"판정자는 {cf['ai']}였지만 다각도 모델이 10단계 중 {cf['dec']}단계(시장보다 강할 쪽)라 모델 판정 {cf['model']}을 보여 줍니다. 모델이 8단계 아래로 내려가면 판정자 판정으로 돌아갑니다.")
+        v["ai_date"] = ai.get("date")
+        res["view"] = v
     return res
 
 

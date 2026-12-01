@@ -26,7 +26,7 @@ BUY_SIDE = ("매수", "분할매수")
 def reconcile(view, model):
     """AI 판정으로 만든 화면 판정(view)을 다각도 모델과 맞춰 본다. view를 고쳐서 돌려준다.
     - 낮춤(down): AI 매수 쪽 + 모델 1단계 → 화면 판정 '관망', 원래 AI 판정은 view.ai_verdict에 남긴다(AI 기록·채점은 db/judgments 그대로).
-    - 표시만(up): AI 관망·파는 쪽 + 모델 8단계 이상(모델 판정 매수 쪽) → 판정은 그대로 두고 view.conflict만 붙인다.
+    - 올림(up): AI 관망·파는 쪽 + 모델 8단계 이상(모델 판정 매수 쪽) → 여기선 view.conflict만 붙이고, engine.apply_ai가 화면을 모델 판정으로 바꾼다(12/02 선생님 결정).
     """
     if not view or view.get("src") != "ai" or not model: return view
     dec, mv, av = model.get("dec_up"), model.get("verdict"), view.get("verdict")

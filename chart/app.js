@@ -539,7 +539,8 @@
     const m = d.model;
     $('#h-src').innerHTML = v.src === 'ai'
       ? `<b>판정자 A·B·C${d.ai && d.ai.d ? ' + 의견 종합' : ' 합의'}</b> · ${esc(v.date)} 판정 · 다각도 모델은 <b>${esc(m.verdict)}</b>(10단계 중 ${m.dec_up})` + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '')
-      : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '');
+      : `<b>다각도 모델</b> · 점수 상위 ${11 - m.dec_up}0% 구간(10단계 중 ${m.dec_up}) · 과거 같은 구간 20거래일 뒤 시장보다 잘 간 비율 ${num(m.hist.hit, 0)}%` + (v.ai_note ? ` · ${esc(v.ai_note)}` : '')
+        + (v.conflict ? ` · <b>엇갈림</b> — ${esc(v.conflict.note)}` : '');
     $('#h-headline').textContent = v.headline || '';
     $('#h-watch').innerHTML = (v.watch || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>특별히 볼 것 없음</li>';
 
@@ -1119,7 +1120,7 @@
         <div class="tt"><a class="tile-a" href="#${esc(x.t)}"><b>${esc(x.t)}</b></a>${x.ai ? '<span class="aib">AI</span>' : ''}<span class="rk">${x.rk}위</span></div>
         <div class="tn">${esc(x.n)}</div>
         ${(() => { const lv = liveOf(x.t, IX.asof); const p = lv ? lv.p : x.pr, c = lv ? lv.chg : x.c; return `<div class="tp"><span>${lv ? '<i class="ldot"></i>' : ''}${num(p)}</span><span class="${(c ?? 0) >= 0 ? 'up' : 'dn'}">${sgn(c, 2)}</span></div>`; })()}
-        <div class="tv">${esc(x.v)}${x.cf ? `<span class="intra-tag" title="${x.cf === 'down' ? `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 관망으로 낮춤` : `판정자는 ${esc(x.av)}, 다각도 모델은 ${esc(x.mv)}(10단계 중 ${x.d}단계) — 판정은 판정자 것 그대로`}">${x.cf === 'down' ? '엇갈림 · 낮춤' : '엇갈림 · 모델 ' + esc(x.mv)}</span>` : ''}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
+        <div class="tv">${esc(x.v)}${x.cf ? `<span class="intra-tag" title="${x.cf === 'down' ? `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 관망으로 낮춤` : `판정자는 ${esc(x.av)}, 다각도 모델은 10단계 중 ${x.d}단계 — 엇갈려 모델 판정을 보여 줌`}">${x.cf === 'down' ? '엇갈림 · 낮춤' : '엇갈림 · 모델 판정'}</span>` : ''}${x.intra ? `<span class="intra-tag" title="장중 임시 판정${x.was ? ` — 종가 판정은 ${esc(x.was)}` : ''}">${x.was ? `장중 바뀜 · 종가 ${esc(x.was)}` : '장중'}</span>` : ''}</div>
         <div class="tph"><span>${esc(x.p)}</span>${sepaChip(x.sv, x.st, x.tt, x.rs, 'sm')}</div>
         <div class="tbar" title="모델 점수 백분위"><i style="width:${x.pct ?? 50}%"></i></div>
         ${(x.sig || []).length ? `<div class="tsig">${x.sig.map(esc).join(' · ')}</div>` : ''}
