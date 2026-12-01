@@ -394,6 +394,39 @@
    "mem_src": "추정(표준 라이브러리)"
   },
   {
+   "name": "chart-intraday",
+   "lane": "live-chart",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "17,47 23 * * 1-5",
+    "17,47 0-5 * * 2-6"
+   ],
+   "late_ok_min": 20,
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "(cd chart/tools && python intraday.py \"$RUNNER_CACHE/chart_px\")"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "chart/data/intraday.json"
+    ],
+    "message": "차트: 장중 임시 판정 {utc}"
+   },
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "heavy": true,
+   "where": "server",
+   "where_why": "chart-daily 시세 캐시를 읽음(임시 폴더에 복사), 토큰 없음",
+   "mem_mb": 300,
+   "mem_src": "chart-daily와 같은 계산(잰 RSS 294MB) — heavy, 장중(23:17~05:47 KST)은 게임 시간 밖",
+   "need_1201": "아니오(장중)",
+   "tested": "클라우드 12/1 04:55 KST 미국 장중: 시세 22초(544종목) + 계산 약 2분 → 99종목, 시장 '조정'",
+   "note": "2026-12-01 선생님 지시(신호 편지 picker 20261201-0510) — 장중 30분마다 지금 가격을 오늘 봉으로 넣어 종가 판정과 같은 계산, data/intraday.json만 씀. 캐시는 읽기만(임시 폴더에 복사). 토큰 없음. 시각은 chart-live(:02·:32)와 겹치지 않게 :17·:47"
+  },
+  {
    "name": "core-decisions",
    "workflow": "core-decisions.yml",
    "lane": "signal",
