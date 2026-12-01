@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261201a">
+<link rel="stylesheet" href="style.css?v=20261202d">
 </head>
 <body>
 <header class="top">
@@ -52,6 +52,17 @@
     <button type="button" role="tab" data-tk="chart" class="on" aria-selected="true">차트 분석</button>
     <button type="button" role="tab" data-tk="sayo" aria-selected="false">사요? 마요?<span class="tk-badge" id="tk-badge"></span></button>
   </div>
+  <!-- 두 판정이 어떻게 다른지 한 줄 + 접는 비교(2026-12-02 선생님 요청 "다르다는 내용을 간단하면서 직관적으로") -->
+  <details class="tk-diff" id="tk-diff" hidden>
+    <summary><span id="tk-diff-line"></span><i>둘은 뭐가 달라요?</i></summary>
+    <div class="tkd-grid">
+      <div class="tkd-col"><b>📈 차트 분석</b><span class="tkd-q">"차트만 보면 지금 살 자리인가?"</span>
+        <ul><li>보는 것: 가격·거래량만</li><li>판정: 매수 · 분할매수 · 관망 · 분할매도 · 매도</li><li>누가: 계산 모델(매일·장중 30분) + 주 1회 판정자 A·B·C</li><li>오늘의 TOP10이 이걸로 골라요</li></ul></div>
+      <div class="tkd-col"><b>🧑‍💼 사요? 마요?</b><span class="tkd-q">"회사·시장·뉴스까지 보면 사도 될까?"</span>
+        <ul><li>보는 것: 차트 분석 + 기업 분석 + 시장(풍향계) + 신문</li><li>판정: 사요 · 기다려요 · 마요 + 가격 계획</li><li>누가: 자산관리사 AI(바뀐 일이 있을 때만 다시 판정)</li><li>지금 가격은 미리 만든 가격표로 바로 다시 따져요</li></ul></div>
+    </div>
+    <p class="tkd-foot">그래서 둘이 다를 수 있어요. 예) 차트는 '분할매수'인데 사요? 마요?는 '기다려요' — 차트상 살 자리는 왔지만, 시장·뉴스를 보면 한발 물러서자는 뜻이에요. 둘이 같은 쪽이면 더 믿을 만하고, 다르면 사요? 마요?의 이유를 먼저 읽어 보세요.</p>
+  </details>
 
   <!-- 1. 한눈에: 판단 · 지금 볼 것 · 앞으로 계획 -->
   <section class="hero card" id="hero" hidden>
@@ -184,6 +195,6 @@
 
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="api.js?v=20261201u"></script>
-<script src="app.js?v=20261202c"></script>
+<script src="app.js?v=20261202d"></script>
 </body>
 </html>

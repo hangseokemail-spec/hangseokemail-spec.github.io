@@ -385,6 +385,10 @@
     const sy = TK.tab === 'sayo';
     ['#hero', '#chart-card', '#more'].forEach((q) => ($(q).hidden = sy));
     $('#sayo-pane').hidden = !sy;
+    const dl = $('#tk-diff-line');
+    if (dl) { $('#tk-diff').hidden = !!$('#tk-tabs').hidden;
+      dl.innerHTML = sy ? '<b>사요? 마요?</b> = 차트 + 회사·시장·뉴스까지 본 <b>자산관리사</b> 판단'
+                        : '<b>차트 분석</b> = 가격·거래량만 본 <b>기술적</b> 판단'; }
     document.querySelectorAll('#tk-tabs [data-tk]').forEach((b) => { const on = b.dataset.tk === TK.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
   function switchTk(t) {
@@ -495,7 +499,7 @@
   }
 
   function showMsg(html) { const m = $('#state-msg'); m.innerHTML = html; m.hidden = !html; }
-  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; $('#sayo-pane').hidden = true; $('#ask-card').hidden = !on; if (on) applyTkTab(); }
+  function showBlocks(on) { ['#hero', '#chart-card', '#more'].forEach((s) => ($(s).hidden = !on)); $('#tk-tabs').hidden = !on; if (!on && $('#tk-diff')) $('#tk-diff').hidden = true; $('#sayo-pane').hidden = true; $('#ask-card').hidden = !on; if (on) applyTkTab(); }
 
   async function load(tk) {
     tk = normTk(tk);
