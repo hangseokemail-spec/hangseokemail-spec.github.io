@@ -1,1 +1,1 @@
-{"updated":"2026-12-01T00:21:41Z","fetched":889,"incremental":887,"full":2,"failed":[],"files_changed":14,"tr_check_worst":[["FX_USDKRW",0.0],["0167Z0",0.0]],"us_expect":20261130,"us_stale":[],"us_stale_n":0,"us_stale_fund":["VBMFX","VFINX","VGSIX","VGTSX","VTSMX","VUSTX"]}
+{"updated":"2026-12-01T07:51:54Z","fetched":889,"incremental":882,"full":7,"failed":[],"files_changed":639,"tr_check_worst":[["131290",0.0],["0256C0",0.0]],"us_expect":20261130,"us_stale":[],"us_stale_n":0,"us_stale_fund":[]}
