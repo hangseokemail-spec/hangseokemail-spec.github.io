@@ -15,7 +15,7 @@
 | 명화 탐정 | art | hangseokemail-spec/art(비공개) | art/HANDOVER.md | **있음**(11/30 09:30, v1.4 운영 중, 하다 만 일 없음) | 프로젝트 지침 → docs/b-project-instructions.md 복사됨 |
 | 오목 별빛 대모험 | omok | hangseokemail-spec/omok | omok/HANDOVER.md | 아직 없음 — 11/30 첫판 부탁 편지 | 모름 — 첫판 때 복사 |
 | 데스크 마스코트 | deskmascot | hangseokemail-spec/deskmascot(비공개) | deskmascot/HANDOVER.md | **있음**(11/30 09:45, v1.9 소스, 임시 카드 틀) | CLAUDE.md에 지침, 스킬 seoks-handover는 B에 아직 없음(선생님이 zip 올리면 끝) |
-| **탐구 슈퍼앱** | inquiry | **없음**(선생님이 github.com/new에서 `inquiry` 비공개로 만들면 B가 올림) | B 대화가 인수 카드를 `core/signal/hq/inbox/<시각>-inquiry-인수카드.md`로 | **A로 인수 예정**(12/1 선생님 "계정 A로 넘겨 빨리 완성") — 인수 카드 기다림 | 지침·스킬·자료 전부 — 카드 때 목록 |
+| **탐구 슈퍼앱** | inquiry | hangseokemail-spec/inquiry(비공개, 12/1 15:36 전략실이 만듦 — 비어 있음, B가 코드·HANDOVER.md 올림) | B 대화가 인수 카드를 `core/signal/hq/inbox/<시각>-inquiry-인수카드.md`로 | **A로 인수 예정**(12/1 선생님 "계정 A로 넘겨 빨리 완성") — 인수 카드 기다림 | 지침·스킬·자료 전부 — 카드 때 목록 |
 
 ## 2. 이어받는 순서 (계정 A에서)
 1. 계정 A에 새 claude.ai 프로젝트를 만든다(앱 하나에 하나).
