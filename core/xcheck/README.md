@@ -8,6 +8,10 @@
 3. 확인 예약이 결과를 읽고, 갈리거나 틀린 것은 스스로 웹으로 다시 보고 원인(어느 수집·파일)과 대안을 `report/<날짜>.md`·회신에 쓴다.
 4. 텔레그램 보고는 `core/notify/out/*.md` → 서버 `notify-relay`가 `seoks-notify`로 보낸다(결과 `core/notify/sent.json`). 안 되면 앱 알림.
 
+## 순서(12/1 O-hq-12월2일준비 ⑪)
+- Gemini 먼저 → `out/<날짜>.json`(`gpt_state: 대기`)을 그 자리에서 푸시 → GPT(Codex, 읽기 전용 샌드박스 + `--output-last-message` 마지막 답)를 덧붙여 다시 씀(`gpt_state` ok·오류). '대기'로 남은 out은 다음 실행에서 GPT만 다시. `--gemini-only`면 Gemini만.
+- 12/1에 결과가 안 온 까닭: 감시 경로가 폴더 이름이라 서버 작업이 한 번도 안 돎(runner.py 고침). Codex 쪽은 이미 읽기 전용 + 마지막 답이었다. 예비 길 `core/runner/kick/xcheck.txt`.
+
 ## 판정
 - 허용 오차: 지수·주가 0.3%, 금리 0.03%p(`tol_abs`), 환율 0.3%, 원자재 0.5%, 비트코인 1.5%(시각 차).
 - `맞음` = 찾은 쪽 모두 맞음 · `갈림` = 하나는 맞고 하나는 다름 · `틀림 의심` = 둘 다 다름 · `확인 못 함` = 둘 다 못 찾음.

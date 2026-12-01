@@ -416,7 +416,8 @@ def tree_sig(d, paths, exclude=()):
         if '\t' not in line:
             continue
         meta, path = line.split('\t', 1)
-        if any(path == p or fnmatch.fnmatch(path, p) for p in paths) and not any(fnmatch.fnmatch(path, x) for x in exclude):
+        # 폴더 이름만 쓴 감시(예 'core/notify/out')는 그 아래 파일 전부 — 12/1 notify-relay·xcheck가 이 구멍으로 한 번도 안 돎(O-hq-12월2일준비 ⑩⑪)
+        if any(path == p or fnmatch.fnmatch(path, p) or path.startswith(p.rstrip('/') + '/') for p in paths) and not any(fnmatch.fnmatch(path, x) for x in exclude):
             h.update((path + meta.split()[2]).encode())
     return h.hexdigest()[:16]
 

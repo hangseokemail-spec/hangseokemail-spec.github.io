@@ -3220,13 +3220,13 @@
    ],
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
-    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — Gemini 먼저 그대로, GPT는 오류로 적힘\"",
     "python3 core/xcheck/xcheck.py"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
    ],
-   "timeout_min": 30,
+   "timeout_min": 40,
    "commit": [
     {
      "paths": [
@@ -3247,7 +3247,7 @@
    "where_why": "Codex 인증·Gemini 키가 서버에만",
    "mem_mb": 300,
    "mem_src": "추정(nd-research-gpt와 같은 Codex CLI)",
-   "note": "선생님 지시 2026-11-30 20:09 — 발행 숫자를 GPT·Gemini와 교차 확인. 지휘 본부 확인 예약이 core/xcheck/req/<날짜>.json을 올리면 돌고 out/<날짜>.json을 올림(규칙 core/xcheck/README.md)",
+   "note": "선생님 지시 2026-11-30 20:09 — 발행 숫자를 GPT·Gemini와 교차 확인. 지휘 본부 확인 예약이 core/xcheck/req/<날짜>.json을 올리면 돌고 out/<날짜>.json을 올림(규칙 core/xcheck/README.md) · 12/1 O-hq-12월2일준비 ⑪: Gemini 먼저 → out(gpt_state '대기')을 그 자리에서 푸시 → GPT(Codex 읽기 전용 + 마지막 답)를 덧붙여 다시 씀. 12/1까지 한 번도 안 돈 까닭은 감시 경로가 폴더 이름('core/xcheck/req')이라 파일에 안 맞던 것 — runner.py tree_sig가 폴더 이름도 받게 고침. 예비 길: core/runner/kick/xcheck.txt",
    "need_1201": "좋음(12/1 첫 확인)"
   },
   {
@@ -3276,7 +3276,7 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json"
+   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt"
   },
   {
    "name": "notify-check",
@@ -3299,6 +3299,97 @@
    "mem_mb": 20,
    "mem_src": "추정",
    "note": "보내지 않고 seoks-notify가 실행기 사용자로 보이는지만(12/1 아침 보고 전 확인)"
+  },
+  {
+   "name": "rehearsal-1202",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-01T22:30",
+   "once_until": "2026-12-02T01:00",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env_opt": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "FINVIZ_API_KEY",
+    "FINVIZ_AUTH",
+    "FRED_KEY",
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET",
+    "ONESIGNAL_KEY",
+    "TG_API_HASH",
+    "TG_API_ID",
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY",
+    "GITHUB_TOKEN"
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN"
+   },
+   "vars": {
+    "REHEARSAL_ENV_NAMES": "CLOUDFLARE_ACCOUNT_ID,CLOUDFLARE_API_TOKEN,FINVIZ_API_KEY,FINVIZ_AUTH,FRED_KEY,KIS_APP_KEY,KIS_APP_SECRET,ONESIGNAL_KEY,TG_API_HASH,TG_API_ID,TOSS_CLIENT_ID,TOSS_CLIENT_SECRET,GEMINI_API_KEY,GEMINI_RESEARCH_KEY,GITHUB_TOKEN"
+   },
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "if python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load >/dev/null 2>&1; then echo ok > \"$RUNNER_TMP/codex_load\"; else echo 실패 > \"$RUNNER_TMP/codex_load\"; fi",
+    "python3 core/ops/rehearsal.py --date 2026-12-02 --out core/ops/rehearsal-2026-12-02.md"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save >/dev/null 2>&1 || true"
+   ],
+   "timeout_min": 15,
+   "commit": [
+    {
+     "paths": [
+      "core/ops/rehearsal-2026-12-02.md"
+     ],
+     "message": "아침 리허설(마른 실행) 12/2 대비 {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(리허설) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "키·Codex 인증·서버 IP의 원천 응답은 서버에서만",
+   "mem_mb": 300,
+   "mem_src": "추정(Codex CLI 짧은 시험 한 번)",
+   "note": "O-hq-12월2일준비(12/1 선생님 16:39 \"내일은 문제없게\"): 22:30 코드만 마른 실행 — 내일 아침 작업표·키 상태·GitHub 토큰·Codex 로그인과 읽기 전용 짧은 답·Gemini·수집 원천 응답(야후 마지막 봉 날짜 포함)·ready.py --date 2026-12-02 --dry. 키 값은 안 씀. 빨간 줄은 주문서 실행기가(편지 core/signal/hq/inbox/20261201-2235-리허설-확인.md). 다시 돌리려면 once 값을 바꾸거나 core/runner/kick/rehearsal-1202.txt"
+  },
+  {
+   "name": "morning-brief-1202",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-02T07:20",
+   "once_until": "2026-12-02T09:00",
+   "cmd": [
+    "python3 core/notify/morning_brief.py",
+    "python3 core/notify/send.py"
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "core/notify/out",
+     "core/notify/sent.json"
+    ],
+    "message": "아침 준비 요약 텔레그램 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "O-hq-12월2일준비: 12/2 07:20 준비표(core/fresh/ready-2026-12-02.json)·신선도(status.json)·교차 확인(xcheck out·report) 요약 한 통 → core/notify/out/20261202-0720-아침준비.md를 쓰고 그 자리에서 send.py로 보냄(notify-relay 감시는 예비). 문제 줄은 원인·대안 한 줄씩, 없으면 '모두 정상'"
   },
   {
    "lane": "prices",

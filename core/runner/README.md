@@ -58,7 +58,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `checkouts` | 같이 받을 저장소 `{repo, branch, link}` — link 자리에 바로가기(예 top100 data 갈래를 `d`로, 배포의 `{tmp}/src/news`) |
 | `cron` | **KST** 5칸(분 시 일 월 요일, 요일 0·7=일). 워크플로의 UTC를 옮겨 적음 |
 | `daily` `late_ok_min` | 하루 한 번 성공이면 그날 남은 시각은 건너뜀 · 늦게 깨었을 때 줍는 한도(분) |
-| `watch` | `{repo, branch, paths, exclude}` — 그 경로 내용이 바뀌면 돎(워크플로의 push 트리거, 예 news-data `.github/triggers/close`) |
+| `watch` | `{repo, branch, paths, exclude}` — 그 경로 내용이 바뀌면 돎(워크플로의 push 트리거, 예 news-data `.github/triggers/close`). 폴더 이름만 써도 그 아래 파일 전부(12/1 — 그 전에는 글롭 없는 폴더 이름이 파일에 안 맞아 notify-relay·xcheck가 한 번도 안 돎, O-hq-12월2일준비) |
 | `after` | 이 작업들이 성공하면 바로 이어 돎(`이름:changed`면 그 작업이 실제로 올렸을 때만) |
 | `after_skip_why` | 앞 작업이 이 이유(`watch`·`cron`·`manual`·`queue`…)로 돌아 성공했으면 따라 돌지 않음 — 상태의 `last_ok_why`를 봄(11/29, chart-api-sayo-auto는 `["watch"]`) |
 | `skip_if` `skip_on` | 이 명령이 0으로 끝나면 '이미 됨'으로 건너뜀 · 어떤 이유일 때만 볼지(기본 cron·after·queue) |

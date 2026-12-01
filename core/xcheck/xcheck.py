@@ -12,6 +12,8 @@ import datetime as dt, glob, json, os, re, subprocess, sys, tempfile, urllib.req
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 GEM_BASE = 'https://generativelanguage.googleapis.com/v1beta'
+GPT_TIMEOUT = int(os.environ.get('XCHECK_GPT_TIMEOUT', '900'))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 
 
 def ask_text(items):
@@ -31,19 +33,26 @@ def jfrom(text):
 
 
 def run_gpt(prompt):
+    """Codex CLI — 읽기 전용 샌드박스 + 마지막 답(--output-last-message는 CLI가 직접 씀). 서버 Codex가 파일 쓰기를 막는 일(11/30~)을
+    피하는 길(news-data reddit_research.py·research_gpt.py와 같은 방식, O-hq-재발방지). 실패하면 종료 코드·끝 줄(토큰 줄 뺌)을 남긴다."""
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
     base = ['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
     try:
-        r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=1200)
+        r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
         if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
-            r = subprocess.run(base + [prompt], cwd=work, capture_output=True, text=True, timeout=1200)
+            r = subprocess.run(base + [prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
         data = jfrom(txt) or jfrom(r.stdout)
         if not data:
-            return {'error': 'JSON 없음: ' + '\n'.join((r.stdout + r.stderr).splitlines()[-4:])[-300:]}
+            tail = [l for l in (r.stdout + r.stderr).splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-4:]
+            return {'error': f'JSON 없음(rc={r.returncode}): ' + '\n'.join(tail)[-300:]}
         return data
+    except FileNotFoundError:
+        return {'error': 'codex 명령 없음'}
+    except subprocess.TimeoutExpired:
+        return {'error': f'{GPT_TIMEOUT}초 넘음'}
     except Exception as e:
         return {'error': f'{type(e).__name__}: {str(e)[:200]}'}
 
@@ -109,41 +118,77 @@ def close(a, b, it):
     return abs(a - b) <= abs(b) * tol / 100 + 1e-9
 
 
+def build(req, gem, gpt, t0):
+    """gpt가 None이면 아직 대기(Gemini만으로 먼저 판정)."""
+    items = req.get('items', [])
+    gi = {x.get('id'): x for x in ((gpt or {}).get('items') or [])}
+    mi = {x.get('id'): x for x in (gem.get('items') or [])}
+    rows = []
+    for it in items:
+        pub = num(it.get('value'))
+        g, m = gi.get(it['id'], {}), mi.get(it['id'], {})
+        gv, mv = num(g.get('value')), num(m.get('value'))
+        cg, cm = close(pub, gv, it), close(pub, mv, it)
+        got = [c for c in (cg, cm) if c is not None]
+        verdict = ('확인 못 함' if not got else '맞음' if all(got) else '틀림 의심' if not any(got) else '갈림')
+        rows.append({'id': it['id'], 'app': it.get('app'), 'label': it['label'], 'published': pub,
+                     'gpt': gv, 'gpt_src': g.get('source'), 'gpt_url': g.get('url'), 'gpt_asof': g.get('asof'),
+                     'gemini': mv, 'gemini_src': m.get('source'), 'gemini_url': m.get('url'), 'gemini_asof': m.get('asof'),
+                     'verdict': verdict})
+    return {'date': req.get('date'), 'started': t0.isoformat(timespec='seconds'),
+            'finished': dt.datetime.now(KST).isoformat(timespec='seconds'),
+            'gpt_state': '대기' if gpt is None else ('오류' if gpt.get('error') else 'ok'),
+            'gpt_error': (gpt or {}).get('error'), 'gemini_error': gem.get('error'), 'gemini_model': gem.get('model'),
+            'gemini_raw': {k: v for k, v in gem.items() if k != 'model'},
+            'summary': {v: sum(r['verdict'] == v for r in rows) for v in ('맞음', '갈림', '틀림 의심', '확인 못 함')},
+            'rows': rows}
+
+
+def push_now(msg):
+    """서버(실행기 안)에서만: Gemini 결과를 GPT를 기다리지 않고 바로 올린다. 실패해도 계속(마지막 커밋은 실행기가)."""
+    if not os.environ.get('RUNNER_JOB'):
+        return
+    g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    g('add', 'core/xcheck/out')
+    if g('diff', '--cached', '--quiet').returncode == 0:
+        return
+    g('commit', '-qm', msg)
+    g('pull', '--rebase', '-q', 'origin', 'main')
+    r = g('push', '-q', 'origin', 'HEAD:main')
+    print('Gemini 먼저 올림' if r.returncode == 0 else 'Gemini 먼저 올리기 실패(마지막에 실행기가 올림)')
+
+
 def main():
-    reqs = sorted(glob.glob(os.path.join(HERE, 'req', '*.json')))
-    todo = [p for p in reqs if not os.path.exists(os.path.join(HERE, 'out', os.path.basename(p)))]
+    """순서(O-hq-12월2일준비 ⑪, 12/1): Gemini 먼저 → out/<날짜>.json(gpt_state '대기')을 바로 올림 → GPT(Codex) 결과가 오면 덧붙여 다시 씀.
+    out이 '대기'로 남아 있으면(지난번 GPT가 중간에 끊김) 다음 실행에서 Gemini 결과는 그대로 두고 GPT만 다시."""
+    only_gem = '--gemini-only' in sys.argv
+    todo = []
+    for p in sorted(glob.glob(os.path.join(HERE, 'req', '*.json'))):
+        op = os.path.join(HERE, 'out', os.path.basename(p))
+        old = json.load(open(op, encoding='utf-8')) if os.path.exists(op) else None
+        if old is None or (old.get('gpt_state') == '대기' and not only_gem):
+            todo.append((p, op, old))
     if not todo:
         print('할 일 없음')
         return
-    for p in todo:
+    for p, op, old in todo:
         req = json.load(open(p, encoding='utf-8'))
-        items = req.get('items', [])
-        prompt = ask_text(items)
+        prompt = ask_text(req.get('items', []))
         t0 = dt.datetime.now(KST)
-        gpt, gem = run_gpt(prompt), run_gemini(prompt)
-        gi = {x.get('id'): x for x in (gpt.get('items') or [])}
-        mi = {x.get('id'): x for x in (gem.get('items') or [])}
-        rows, bad = [], 0
-        for it in items:
-            pub = num(it.get('value'))
-            g, m = gi.get(it['id'], {}), mi.get(it['id'], {})
-            gv, mv = num(g.get('value')), num(m.get('value'))
-            cg, cm = close(pub, gv, it), close(pub, mv, it)
-            got = [c for c in (cg, cm) if c is not None]
-            verdict = ('확인 못 함' if not got else '맞음' if all(got) else '틀림 의심' if not any(got) else '갈림')
-            if verdict in ('틀림 의심', '갈림'):
-                bad += 1
-            rows.append({'id': it['id'], 'app': it.get('app'), 'label': it['label'], 'published': pub,
-                         'gpt': gv, 'gpt_src': g.get('source'), 'gpt_url': g.get('url'), 'gpt_asof': g.get('asof'),
-                         'gemini': mv, 'gemini_src': m.get('source'), 'gemini_url': m.get('url'), 'gemini_asof': m.get('asof'),
-                         'verdict': verdict})
-        out = {'date': req.get('date'), 'started': t0.isoformat(timespec='seconds'),
-               'finished': dt.datetime.now(KST).isoformat(timespec='seconds'),
-               'gpt_error': gpt.get('error'), 'gemini_error': gem.get('error'), 'gemini_model': gem.get('model'),
-               'summary': {v: sum(r['verdict'] == v for r in rows) for v in ('맞음', '갈림', '틀림 의심', '확인 못 함')},
-               'rows': rows}
-        json.dump(out, open(os.path.join(HERE, 'out', os.path.basename(p)), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print(os.path.basename(p), out['summary'], 'gpt오류' if gpt.get('error') else '', 'gemini오류' if gem.get('error') else '')
+        if old and old.get('gemini_raw') is not None:
+            gem = dict(old['gemini_raw'], model=old.get('gemini_model'))
+        else:
+            gem = run_gemini(prompt)
+            first = build(req, gem, None, t0)
+            json.dump(first, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print(os.path.basename(p), 'Gemini 먼저:', first['summary'], 'gemini오류 ' + str(gem.get('error')) if gem.get('error') else '')
+            push_now(f"교차 확인 {req.get('date')} — Gemini 먼저(GPT 대기)")
+        if only_gem:
+            continue
+        gpt = run_gpt(prompt)
+        out = build(req, gem, gpt, t0)
+        json.dump(out, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(os.path.basename(p), out['summary'], 'gpt오류 ' + str(gpt.get('error'))[:200] if gpt.get('error') else 'GPT 덧붙임')
 
 
 if __name__ == '__main__':
