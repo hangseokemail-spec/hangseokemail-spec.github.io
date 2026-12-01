@@ -61,6 +61,9 @@
    ],
    "daily": true,
    "daily_recheck": true,
+   "priority": 7,
+   "mem_mb": 120,
+   "mem_src": "12/2 로컬 실측 117MB·3초(시세 캐시 있을 때, 처음은 야후 전체 받기로 수십 초)",
    "cmd": [
     "python3 core/model/target/loop.py"
    ],
