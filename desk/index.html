@@ -1206,6 +1206,7 @@ async function briefInd(el, asof) {
       <div class="ind-g"><div><h3 class="up">▲ 강한 산업</h3><ol>${top.slice(0, 5).map(x => row(x, true)).join('')}</ol></div>
         <div><h3 class="down">▼ 약한 산업</h3><ol>${bot.slice(0, 5).map(x => row(x, false)).join('')}</ol></div></div>
       <p class="ind-hl"><b>52주 신고가 <span class="num up">${nh ?? '—'}</span>개</b>${b.nh_sp500 != null ? ` (S&P500 ${b.nh_sp500}개)` : ''} · <b>신저가 <span class="num down">${nl ?? '—'}</span>개</b>${tilt ? ` — ${tilt}` : ''}</p>
+      ${(b.nl_list || []).filter(r => r.sp).length ? `<p class="ind-tk"><b class="lb">S&P500 신저가</b>${b.nl_list.filter(r => r.sp).slice(0, 10).map(r => `<span>${esc(r.t)} <em class="${r.chg >= 0 ? 'up' : 'down'}">${pc(r.chg)}</em></span>`).join('')}</p>` : ''}
       ${sp.length ? `<p class="ind-tk"><b class="lb">S&P500 신고가</b>${sp.map(r => `<span>${esc(r.t)} <em class="${r.chg >= 0 ? 'up' : 'down'}">${pc(r.chg)}</em></span>`).join('')}</p>` : ''}
       <p class="note">약 145개 세부 산업의 시가총액 가중 등락 상위·하위 5개, 신고가·신저가는 미국 상장 ${br.universe ? fmt(br.universe, 0) + '종목' : '전 종목'} 기준. <a href="/seoks/?tab=ind">산업 풍향계 전체 보기</a></p></div>`;
   } catch (err) { box.remove(); }

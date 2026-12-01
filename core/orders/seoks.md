@@ -36,3 +36,11 @@
 - 완료 기준: 다음 Bridge 묶음의 '같은 지표 대조' 줄에서 10년물·VIX가 어긋나지 않음, 회신 한 장(core/signal/hq/inbox/ 다음 정기).
 - 실행: 풍향계(현황판 프로젝트 대화 또는 정기 예약)
 - 편지: core/signal/seoks/inbox/20261130-2040-지표기준-맞추기.md
+
+## O-seoks-신저가목록 현황판 board JSON에 52주 신저가 종목 목록(`nl_list`) 더하기 (12/2 06:38 선생님 "산업풍향계 브릿지에도 — 강한 산업 약한 산업, 신고가 신저가 정도만 매일")  [상태: 새로]
+- 왜: Bridge Brief에 12/2부터 '산업 풍향계'(강한·약한 산업 5개씩, 신고가·신저가 수, S&P500 신고가 종목)를 현황판 `data/board/<날짜>.json`에서 그대로 읽어 보여 준다(허브 67c6c7d, desk/index.html `briefInd`). 신고가는 `nh_list`가 있지만 신저가는 `breadth.nl` 숫자뿐이라 어떤 종목이 무너지는지 못 보여 준다.
+- 할 일: board JSON에 `nl_list`를 `nh_list`와 같은 모양(`[{t, chg, sp}]`, 우선주·SPAC 제외, 시가총액 순, 최대 60개)으로 더하고 `nl_sp500`(S&P500 신저가 수)도 넣는다. 현황판 화면은 바꾸지 않아도 된다.
+- 지휘 본부가 할 것: 들어오면 Bridge Brief에 'S&P500 신저가' 줄을 더한다(지금 코드는 `nl_list`가 없으면 줄을 숨김 — 그대로 두면 됨).
+- 지킬 것: 화~토 04:20~08:45 발행 보호 창에는 하지 않는다. 기존 키 이름·모양은 바꾸지 않는다(Bridge가 `ind_top`·`ind_bottom`·`breadth.nh`·`breadth.nl`·`nh_sp500`·`nh_list`를 읽음).
+- 완료 기준: 다음 거래일 board JSON에 `nl_list`·`nl_sp500`, 회신 한 장(core/signal/hq/inbox/ 다음 정기).
+- 실행: 풍향계(현황판 프로젝트 대화 또는 정기 예약) · 급함: 다음 정기
