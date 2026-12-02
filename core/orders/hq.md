@@ -474,3 +474,7 @@ index e1e811d..b224040 100755
 - 할 일: ① 결정 줄 D-hq-2026-12-03-2 먼저 ② 같은 잣대(넣기 ①~④·빼기 6주 연속·월간 후진 제거·과적합 막기 a~d) 원본 core/factors/README.md, 후보 core/factors/candidates.md(맨 위 고르는 기준), 결과 core/factors/cycle/<YYYY-MM>.md ③ 반영: core/WIKI.md·seoks-ledger wiki/선생님.md·core/projects/hq.md·core/decisions/APP_DECIDE.md·core/projects/lab.md(월간 심사 → 팩터 순환 월간)·seoks.md, 다른 앱(Picker·TOP100·Paper) 규칙 원본에 '같은 방식 적용 가능' 한 줄 ④ seoks WEIGHTS.md(분기 '지표 넣고 빼기 = 선생님 확인' → 이 순환, ±0.05·월 1회 크기 조정은 그대로)와 드라이브 지침서 새 판 — 아침 정시 창이라 08:45 뒤 ⑤ 회신 core/orders/replies/2026-12-03-HHMM-hq-O-hq-팩터순환.md·알림.
 - 실행: A 실행기
 
+
+## O-hq-자료지도 자료 지도(어디에 뭐가 있나) 자동 생성 + 새 원천 들어올 때 정해진 순서(채우고 알리기) 상설 규칙 (12/3 05:48 전략실, 선생님 05:46 "새로운 정보 오는 대로 데이터 풀에 채우고 앱들에게 잘 알리고.. 새롭게 뭔가 만들 때도 어디에 뭐가 있는지를 쉽게 알 수 있게 목록 같은 거 정리도 잘 해놓고", 토큰 40만)  [상태: 진행(2026-12-03 05:55 — A 실행기 자료지도 세션)]
+- 할 일: ① `core/tools/catalog.py`가 SOURCES.md·consumers.json·core/series/registry.json·core/runner/jobs.json·각 status.json을 읽어 `core/data/CATALOG.md`(사람용)·`core/data/catalog.json`(코드용)을 자동 생성(항목마다 무엇·분류·원천(키 이름만)·주기·어디에·읽는 법·상태·쓰는 앱·마지막 갱신·신선도, 맨 위 분류별 개수·오늘 새로 들어온 것·막힌 것·키가 필요한데 없는 것), 서버 작업 `catalog` 매일 06:50·18:50 ② `core/data/README.md` 맨 위 새 원천 체크리스트 ①~⑦(서버 시험 → 풀 수집·경로 → 등록 → catalog.py → 앱 우편함 편지·주문 줄 → 팩터 순환 후보 → 회신), 오늘 붙은 원천은 ⑤ 편지까지 소급 ③ '새로 만들 때 자료 지도 먼저' 한 줄 — 허브 CLAUDE.md·core/projects/hq.md·core/b/README.md·각 앱 CLAUDE.md(seoks·news-data는 08:45 뒤)·WIKI 선생님 편 두 줄 ④ 화면 `/desk/#data` 자료 지도 탭(08:45 뒤) ⑤ 회신·알림.
+- 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음)
