@@ -5556,6 +5556,135 @@
     "always": true
    },
    "note": "O-hq-핵심매크로-원자재(12/3 선생님 05:32 \"원자재 관련 지표는 필요없어?\"): 야후 원자재 9종 + CFTC 분해 보고서(원유·금·구리) → core/series/us_cmdty.json. 회차당 외부 호출 약 12번. 점수 밖(표시 전용). 같은 주문의 macro-us 작업이 생기면 그 cmd에 합쳐도 된다(시각 같음). 실패해도 끝 상태 0(status에 오류)."
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "macro-more-daily",
+   "where_why": "키 없음·표준 라이브러리 · 서버 시세 풀 일봉을 읽음",
+   "mem_mb": 250,
+   "mem_src": "추정(종목 600개 × 4년 일봉을 한 번에 읽음, 12/3 로컬 15초)",
+   "timeout_min": 10,
+   "cron": [
+    "36 6 * * 2-6",
+    "50 7 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/data/macro_more.py daily --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/us_breadth.json",
+     "core/series/us_ratios.json",
+     "core/series/us_cboe.json",
+     "core/data/macro_more"
+    ],
+    "message": "시장 내부 자료: 폭·HYG/IEF·구리/금·CBOE 풋콜·SKEW {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-핵심매크로-보탬(12/3 선생님 05:29 \"다른 필요한 데이터 있으면 말해\"): 공동 시세 풀 일봉(prices-daily 06:12 뒤)으로 S&P500·나스닥100 200일선·50일선 위 비율·등락선·신고가−신저가(core/series/us_breadth.json, 후보 M10), HYG÷IEF·구리÷금(us_ratios.json, M11·M12), CBOE 일별 풋콜·SKEW(us_cboe.json — 풍향계 손 입력 pc 자동화, 손 입력은 대조용). 07:50은 07:40 빠진 시세 다시 받은 뒤 한 번 더. 실패해도 다른 작업 영향 없음(status.json)"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "macro-more-short",
+   "where_why": "키 없음·표준 라이브러리",
+   "mem_mb": 60,
+   "mem_src": "추정(FINRA 파일 하나 0.5MB)",
+   "timeout_min": 5,
+   "cron": [
+    "15 9 * * 2-6",
+    "15 21 * * 2-6"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 core/data/macro_more.py short --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/us_short.json",
+     "core/data/macro_more"
+    ],
+    "message": "FINRA 공매도 거래 비중 {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-핵심매크로-보탬: FINRA Reg SHO 일별 CNMSshvol 파일(미 동부 18시쯤 올라옴 → 09:15 본판, 21:15 빠진 날 줍기) — 시장 전체 공매도 거래 비중·TOP100 종목(top100 data 갈래 meta.json). 최근 6거래일 중 빈 날만"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "macro-more-weekly",
+   "where_why": "키 없음·표준 라이브러리",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "timeout_min": 5,
+   "cron": [
+    "10 10 * * 5"
+   ],
+   "late_ok_min": 720,
+   "cmd": [
+    "python3 core/data/macro_more.py margin --hub .",
+    "python3 core/data/macro_more.py aaii --hub .",
+    "python3 core/data/macro_more.py ici --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/us_margin.json",
+     "core/series/us_mmf.json",
+     "core/data/macro_more"
+    ],
+    "message": "FINRA 신용잔고·AAII·ICI MMF {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-핵심매크로-보탬: FINRA 신용잔고 월간 엑셀(풍향계 손 입력 margin 자동화 — 손 입력은 대조용), AAII 주간 심리·ICI 주간 MMF(둘 다 봇 차단이 잦음 — 막히면 status.json에 '막힘'만, 손 입력 그대로). 금요일 10:10(AAII 목 공개·ICI 수/목 공개 뒤)"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "kiwoom-flow-hist",
+   "where_why": "키움 실전 앱키 — 허용 IP 서버만, 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 40,
+   "once": "2026-12-03T10:05",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/data/kiwoom.py kr-flow-hist --hub . --days 1000",
+    "python3 core/factors/m13_test.py --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/kr_flow_daily.json",
+     "core/factors/macro_trial_2026-12-03_M13.json"
+    ],
+    "message": "국내 수급 과거(키움 ka10051 코스피 종합)·M13 시험 {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-핵심매크로-보탬 M13: 키움 ka10051 업종별투자자순매수의 코스피 종합 줄을 영업일마다 거꾸로 1000일(초당 4건 안쪽, 약 5분) → core/series/kr_flow_daily.json, 이어서 m13_test.py(외국인 20일 누적 순매수 vs KOSPI 20·60일 뒤, 별도 표 — 풍향계 채택 판단 아님). base_dt 과거 조회가 안 되면 3번째 같은 값에서 멈추고 기록. 매일 값은 kiwoom-kr 16:30이 같은 파일에 한 줄씩"
   }
  ],
  "server": {

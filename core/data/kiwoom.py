@@ -472,6 +472,10 @@ def kr(hub):
     r, s = etf_all(c, day, hub)
     write_part(hub, 'kr_etf', {**out, 'ok': r.ok and s['n'] > 0, 'asof': day, 'tr': 'ka40004', 'result': r.brief(), 'summary': s}, c)
     briefs, fs = kr_flow(c, day)
+    try:  # M13 시계열(O-hq-핵심매크로-보탬): 종합 줄을 core/series/kr_flow_daily.json에 하루 한 줄
+        _flow_put(hub, {day: {k: {x: v.get(x) for x in ('외국인', '기관계', '개인', '연기금')} for k, v in fs.items() if '외국인' in v}})
+    except Exception as e:  # noqa: BLE001
+        print('수급 시계열 못 씀:', e)
     ok = any(b.get('rows') for b in briefs.values())
     write_part(hub, 'kr_flow', {'made': now_kst().isoformat(timespec='minutes'), 'ok': ok, 'asof': day, 'tr': 'ka10051·ka90009',
                                 'result': briefs, 'summary': fs, 'note': 'Paper·Bridge 한국 시장 한 줄용 원자료 — 지금 화면에 안 씀'}, c)
@@ -655,12 +659,74 @@ def diag(hub):
     return 0
 
 
+# ───────────── 국내 시장 투자자 순매수 일별 시계열(O-hq-핵심매크로-보탬 M13, 2026-12-03) ─────────────
+FLOW_SERIES = 'kr_flow_daily.json'
+
+
+def _flow_put(hub, rows):
+    p = os.path.join(hub, 'core', 'series', FLOW_SERIES)
+    try:
+        old = json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        old = {}
+    data = old.get('data', {}); data.update(rows)
+    data = {k: data[k] for k in sorted(data)}
+    jsave(p, {'what': '국내 시장(코스피·코스닥 종합) 투자자별 순매수 — 키움 ka10051 업종별투자자순매수의 종합 줄, 억원(금액 기준)',
+              'cols': {'외국인': '외국인 순매수 억원', '기관계': '기관 합계', '개인': '개인', '연기금': '연기금'},
+              'use': 'M13(외국인 코스피 20영업일 누적 순매수, 부호 +, KOSPI 20·60일 뒤 별도 표 — core/factors/m13_test.py) · Paper 한국면·Bridge 한국 판단 재료',
+              'updated': now_kst().isoformat(timespec='minutes'), 'n': len(data), 'last': max(data) if data else None, 'data': data}, indent=None)
+    return len(data)
+
+
+def _flow_day(c, base, markets=(('0', '코스피', '001'), ('1', '코스닥', '101'))):
+    out = {}
+    for mk, name, tot in markets:
+        r = c.call('ka10051', {'mrkt_tp': mk, 'amt_qty_tp': '0', 'base_dt': base, 'stex_tp': '1'}, list_key='inds_netprps')
+        rows = r.rows or []
+        t = next((x for x in rows if str(x.get('inds_cd', '')).split('_')[0] == tot), None) or \
+            next((x for x in rows if '종합' in str(x.get('inds_nm', ''))), None)
+        if t:
+            out[name] = {NET[k]: num(t.get(k)) for k in ('frgnr_netprps', 'orgn_netprps', 'ind_netprps', 'endw_netprps')}
+    return out
+
+
+def kr_flow_hist(hub, days=1000):
+    """과거 영업일을 하루씩 거꾸로(코스피 종합 줄만). base_dt를 무시하고 같은 값을 주면 3번째에서 멈추고 기록."""
+    c = Client()
+    if not c.has_keys():
+        print('키 없음 — 건너뜀'); return 0
+    d = dt.date.fromisoformat(kst_today()) if isinstance(kst_today(), str) else kst_today()
+    rows, prev, same, n = {}, None, 0, 0
+    while n < days:
+        d -= dt.timedelta(days=1)
+        if d.weekday() >= 5:
+            continue
+        n += 1
+        v = _flow_day(c, d.strftime('%Y%m%d'), markets=(('0', '코스피', '001'),))
+        if not v:
+            continue
+        key = json.dumps(v, sort_keys=True)
+        same = same + 1 if key == prev else 0
+        prev = key
+        if same >= 2:
+            print(f'{d}: 앞날과 같은 값 3번 — base_dt 과거 조회가 안 되는 것으로 보고 멈춤'); rows.pop(d.isoformat(), None); break
+        rows[d.isoformat()] = v
+        if len(rows) % 50 == 0:
+            _flow_put(hub, rows); print(f'{d} 까지 {len(rows)}일')
+    k = _flow_put(hub, rows)
+    print(f'국내 수급 과거: {len(rows)}일 받음(호출 {c.calls}), 시계열 {k}일')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['kr-shadow', 'kr', 'us', 'probe', 'diag'])
+    ap.add_argument('what', choices=['kr-shadow', 'kr', 'us', 'probe', 'diag', 'kr-flow-hist'])
     ap.add_argument('--hub', default=os.getcwd() if os.path.isdir(os.path.join(os.getcwd(), 'core', 'data')) else HUB)
     ap.add_argument('--limit', type=int)
+    ap.add_argument('--days', type=int, default=1000)
     a = ap.parse_args()
+    if a.what == 'kr-flow-hist':
+        return kr_flow_hist(a.hub, a.days)
     if a.what == 'kr-shadow':
         return kr_shadow(a.hub, a.limit)
     if a.what == 'kr':

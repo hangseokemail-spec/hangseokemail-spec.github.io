@@ -18,6 +18,7 @@
 | 야후 원자재 선물·ETF + CFTC 분해 보고서(키 없음) | 서버 `core/data/macro_cmdty.py` | WTI·브렌트·천연가스·금·은·구리·DBC·DBA·BDRY 일봉, 금/은·브렌트−WTI, 원유·금·구리 관리 자금 순포지션(미결제약정 대비 %)·3년 백분위, 후보 M14~M16 값 | 점수 밖(표시 전용) — 12/3 시험에서 M14~M16 모두 채택 안 됨(`core/factors/macro_trial_2026-12-03_원자재_결과.json`). 선물은 근월 연결(만기 바뀔 때 틈) | O-hq-핵심매크로-원자재 |
 | 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
 | 한국은행 ECOS(12/3 더함) | 서버(`ECOS_API_KEY`, 무료, `core/data/feed_ecos.py`) | 한국 거시 공식 통계 — 기준금리·국고채 3년/10년·원/달러(매매기준율)·수출(통관)·M2·경상수지 + 100대 통계 오늘 값 | 일별은 그날 저녁, 월별은 한두 달 늦게 나옴 | O-hq-키확인 |
+| 시장 내부 무료 자료(키 없음, 12/3 O-hq-핵심매크로-보탬) | 서버 `core/data/macro_more.py` | 풀 일봉으로 직접 계산한 시장 폭(S&P500·나스닥100 200일선·50일선 위 비율·등락선·신고가−신저가), HYG÷IEF·구리÷금, CBOE 일별 풋콜·SKEW, FINRA 공매도 거래 비중(Reg SHO)·신용잔고(월간) | 시장 폭은 지금 구성 종목 기준(생존 편향). AAII·ICI는 봇 차단(12/3 403) — 손 입력·빈 칸 그대로. 키움 신용잔고·고객예탁금은 TR 규격 확인 전 | O-hq-핵심매크로-보탬 |
 
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)
 | 묶음 | 원천(1순위 ↔ 대조) | 시각 KST | 허브 요약 |
@@ -38,6 +39,12 @@
 | 원자재(유가·구리·금·DBC·COT) | 야후 · CFTC | 06:05(화~토) · 18:30(월~금) | `core/series/us_cmdty.json`(board·derived·candidates·cot·hist 2023-06~) |
 | VIX 기간 구조 | 야후(풀) | 06:12(prices-daily) | 풀 bars `^VIX9D`·`^VIX3M`·`^VIX6M` |
 | 한국 거시(ECOS) | 한국은행 ECOS | 평일 18:20(macro-ecos) | `core/series/ecos_<id>.json`(일별 400일·월별 60개월) · `ecos_key100.json` · `ecos_status.json` |
+| 미국 시장 폭(M10) | 풀 일봉 | 화~토 06:36·07:50(macro-more-daily) | `core/series/us_breadth.json` |
+| HYG÷IEF·구리÷금(M11·M12) | 풀 일봉 | 06:36·07:50 | `core/series/us_ratios.json` |
+| CBOE 풋콜·SKEW | CBOE | 06:36·07:50 | `core/series/us_cboe.json` |
+| 공매도 거래 비중(시장·TOP100) | FINRA Reg SHO | 화~토 09:15·21:15 | `core/series/us_short.json` |
+| 신용잔고(월)·AAII·ICI MMF | FINRA·AAII·ICI | 금 10:10 | `core/series/us_margin.json`·`us_mmf.json` · `core/data/macro_more/status.json` |
+| 국내 시장 투자자 순매수 일별(M13) | 키움 ka10051 종합 줄 | 16:30(kiwoom-kr) · 12/3 10:05 과거 1000일(kiwoom-flow-hist) | `core/series/kr_flow_daily.json` |
 
 ## 3. 앱별 가져가기 (모두 풀 파일 읽기, `mode: shadow`로 시작 — `consumers.json` 같은 칸)
 | 앱 | 새로 가져갈 것 | 화면에는 | 주문 |
@@ -56,6 +63,7 @@
 | Paper·Bridge | '시장이 보는 확률' 한 줄(event_odds.json) | 편집국·COMMITTEE 판단 | O-hq-무료원천3(consumers.json 등록) |
 | Wind(매크로 보조판)·Paper·Bridge | 원자재 줄 — 유가·구리/금·금·DBC 값·3년 위치·1주 변화, COT 원유·금·구리(`us_cmdty.json`) | 표시 전용(점수 밖), 화면은 08:45 뒤 매크로 보조판과 함께 | O-hq-핵심매크로-원자재 |
 | Bridge·Paper·Stock | 한국 거시(ECOS) — Bridge 한국 판단 재료, Paper 한국면 숫자 확인, Stock 국내 ETF 해석(금리·환율 국면) | 그림자(화면·점수에 안 씀 — 쓰려면 각 앱 규칙, 풍향계·점수는 검증실 심사) | O-hq-키확인 |
+| 증시 풍향계·Bridge·Paper·TOP100 | 시장 폭·HYG/IEF·구리/금·풋콜·SKEW·신용잔고(풍향계 손 입력 pc·margin 자동화, 손 입력은 대조), 공매도 비중(TOP100), 국내 수급 일별(Paper 한국면·Bridge 한국 판단) | 그림자 — 풍향계 점수는 시뮬레이션 통과분만(core/factors/macro_trial_2026-12-03_*, 통과하면 바로 공식) | O-hq-핵심매크로-보탬 |
 
 ## 4. 전환 판단 (전략실 몫 — 앱은 기다림)
 - **2주 일치율 99% 넘으면**: 국내 일봉 1순위 → 키움(ka10081), 국내 ETF 목록 1순위 → 공공데이터(이미 Stock 목록은 풀 먼저).
