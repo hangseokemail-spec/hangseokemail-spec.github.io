@@ -37,5 +37,17 @@
   "last_ok": "2026-12-02T16:02:46+09:00",
   "ok": true,
   "with_symbols": 2
+ },
+ "feed-sec": {
+  "at": "2026-12-02T16:05:03+09:00",
+  "cik_added": 99,
+  "error_sample": [],
+  "errors": 0,
+  "events_added": 2537,
+  "facts_refetched": 99,
+  "fail_streak": 0,
+  "last_ok": "2026-12-02T16:05:03+09:00",
+  "ok": true,
+  "series_rows_added": 15841
  }
 }

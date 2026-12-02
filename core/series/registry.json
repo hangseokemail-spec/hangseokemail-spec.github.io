@@ -390,6 +390,3406 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "sec:AAPL.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AAPL.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AAPL.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AAPL.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABBV.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABBV.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ABBV.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABBV.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABT.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABT.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ABT.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ABT.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ACN.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ACN.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ACN.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ACN.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ADI.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ADI.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ADI.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ADI.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMAT.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMAT.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AMAT.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMAT.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMD.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMD.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AMD.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMD.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMD.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AMGN.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMGN.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AMGN.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMGN.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMZN.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMZN.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AMZN.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMZN.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AMZN.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ANET.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ANET.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ANET.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ANET.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ANET.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:APH.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:APH.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:APH.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:APH.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ARM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ARM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ARM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ARM.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AVGO.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AVGO.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AVGO.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AVGO.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AVGO.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:AXP.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AXP.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:AXP.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BABA.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BABA.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BAC.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BAC.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BLK.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BLK.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BLK.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BRK-B.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BRK-B.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:BRK-B.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:BRK-B.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:C.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:C.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:C.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CAT.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CAT.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CAT.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CAT.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CAT.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:COP.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:COP.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:COP.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:COP.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:COP.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:COST.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:COST.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:COST.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:COST.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRM.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CRWD.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRWD.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CRWD.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CSCO.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CSCO.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CSCO.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CSCO.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CSCO.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CVX.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CVX.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:CVX.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:CVX.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DE.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DE.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DE.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DE.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DE.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DELL.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DELL.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DELL.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DELL.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DELL.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DHR.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DHR.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DHR.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DHR.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DHR.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DIS.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DIS.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:DIS.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DIS.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:DIS.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GE.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GE.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GE.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GE.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GE.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GEV.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GEV.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GEV.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GEV.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GEV.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GILD.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GILD.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GILD.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GILD.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GOOGL.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GOOGL.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GOOGL.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GOOGL.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GOOGL.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:GS.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:GS.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:HD.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:HD.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:HD.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:HD.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:HD.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:IBM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:IBM.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:IBM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:IBM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:IBM.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:INTC.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:INTC.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:INTC.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:INTC.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:INTC.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:JNJ.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:JNJ.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:JNJ.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:JNJ.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:JPM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:JPM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KLAC.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KLAC.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:KLAC.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KLAC.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KLAC.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:KO.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KO.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:KO.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:KO.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LIN.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LIN.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:LIN.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LIN.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LIN.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:LLY.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LLY.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:LLY.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LLY.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LRCX.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LRCX.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:LRCX.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LRCX.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:LRCX.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MA.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MA.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MA.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MA.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MCD.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MCD.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MCD.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MCD.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:META.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:META.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:META.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MRK.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MRK.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MRK.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MRK.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MS.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MS.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MSFT.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MSFT.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MSFT.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MSFT.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MSFT.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MU.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MU.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:MU.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MU.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:MU.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:NEE.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:NEE.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NEE.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NFLX.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NFLX.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NFLX.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NVDA.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NVDA.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:NVDA.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NVDA.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:NVDA.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ORCL.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ORCL.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:ORCL.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ORCL.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:ORCL.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PANW.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PANW.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PANW.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PANW.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PANW.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PEP.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PEP.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PEP.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PEP.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PFE.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PFE.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PFE.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PFE.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PFE.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PG.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PG.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PG.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PG.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PLTR.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PLTR.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PLTR.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PLTR.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PM.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:PM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:PM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:QCOM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:QCOM.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:QCOM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:QCOM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:QCOM.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:RTX.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:RTX.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:RTX.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:RTX.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:RTX.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:SCHW.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SCHW.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SCHW.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SHOP.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SHOP.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:SHOP.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SHOP.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SPCX.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SPCX.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:SPCX.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SPCX.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:SPCX.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:T.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:T.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:T.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:T.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:T.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TM.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMO.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMO.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TMO.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMO.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMO.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TMUS.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMUS.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TMUS.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMUS.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TMUS.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TSLA.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TSLA.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TSLA.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TSLA.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TSLA.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TXN.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TXN.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:TXN.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:TXN.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNH.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNH.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:UNH.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNH.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNH.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:UNP.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNP.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNP.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:UNP.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:V.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:V.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:V.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:V.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:VZ.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:VZ.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:VZ.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:VZ.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WELL.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WELL.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WFC.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WFC.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMB.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMB.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:WMB.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMB.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMB.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
+   "id": "sec:WMT.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMT.inventory",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "inventory — 분기 말 잔액"
+  },
+  {
+   "id": "sec:WMT.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:WMT.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:XOM.capex",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "capex — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:XOM.opcf",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "opcf — 3개월 값(누적은 빼서)"
+  },
+  {
+   "id": "sec:XOM.revenue",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [],
+   "history": "companyfacts 전체",
+   "note": "revenue — 3개월 값(누적은 빼서)"
+  },
+  {
    "id": "twse:rev_2303",
    "stage": "관찰",
    "src": "twse",
