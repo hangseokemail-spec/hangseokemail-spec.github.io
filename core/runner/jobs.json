@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 12:57 KST — toss-ws-test-1202 한 번(웹소켓 데몬 낮 시험) · toss-stream-watch·report",
+ "updated": "2026-12-02 14:40 KST — 새 판 0단계: 사요·마요·주간 AI 판정 5개 끔(chart-api-sayo-request는 /calc 때문에 유지), chart-daily 사요 단계 뺌, prices-daily 메모리 1200",
  "lanes": [
   "codex",
   "live-chart",
@@ -112,8 +112,7 @@
     "mkdir -p \"$RUNNER_CACHE/chart_px\"",
     "(cd chart/tools && python fetch.py \"$RUNNER_CACHE/chart_px\")",
     "(cd chart/tools && python engine.py \"$RUNNER_CACHE/chart_px\" --daily)",
-    "(cd chart/tools && python top10_hist.py daily \"$RUNNER_CACHE/chart_px\") || echo \"TOP10 기록 실패\"",
-    "(cd chart/tools && python sayo.py daily \"$RUNNER_CACHE/chart_px\") || echo \"사요 daily 실패\""
+    "(cd chart/tools && python top10_hist.py daily \"$RUNNER_CACHE/chart_px\") || echo \"TOP10 기록 실패\""
    ],
    "timeout_min": 40,
    "commit": {
@@ -134,7 +133,8 @@
    "mem_mb": 300,
    "mem_src": "잼 RSS 294MB",
    "daily_recheck": true,
-   "daily_recheck_why": "12/1 05:01 장중 판(코드 푸시 감시) 뒤 06:35·07:45가 daily로 건너뜀 → 정시엔 skip_if(checks.py chart-asof: asof·만든 시각이 마감 뒤인지)로 다시 판단"
+   "daily_recheck_why": "12/1 05:01 장중 판(코드 푸시 감시) 뒤 06:35·07:45가 daily로 건너뜀 → 정시엔 skip_if(checks.py chart-asof: asof·만든 시각이 마감 뒤인지)로 다시 판단",
+   "note": "12/2 사요 daily 단계 뺌(새 판 0단계)"
   },
   {
    "name": "chart-sayo-flags",
@@ -162,7 +162,9 @@
    "where": "server",
    "where_why": "가벼움",
    "mem_mb": 40,
-   "mem_src": "추정"
+   "mem_src": "추정",
+   "enabled": false,
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
   },
   {
    "name": "chart-api-sayo-auto",
@@ -205,7 +207,9 @@
    "mem_src": "추정(requests)",
    "after_skip_why": [
     "watch"
-   ]
+   ],
+   "enabled": false,
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
   },
   {
    "name": "chart-api-sayo-weekend",
@@ -237,7 +241,9 @@
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 60,
-   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
+   "enabled": false,
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
   },
   {
    "name": "chart-api-sayo-seed",
@@ -302,7 +308,9 @@
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 60,
-   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음"
+   "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
+   "enabled": false,
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
   },
   {
    "name": "chart-api-weekly",
@@ -352,7 +360,9 @@
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 200,
-   "mem_src": "추정(시세 준비 pandas)"
+   "mem_src": "추정(시세 준비 pandas)",
+   "enabled": false,
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
   },
   {
    "name": "chart-api-sayo-request",
@@ -378,13 +388,14 @@
      "08:45"
     ]
    ],
-   "note": "O-picker-받는곳(11/29 선생님 승인 '2번 진행해' — 검증실 질문 2번 안 A): 화면 단추(다시·꼼꼼히·긴급·바로)를 깃허브 없이 서버 받는 곳(core/runner/picker_api.py serve, systemd seoks-picker-api 127.0.0.1:8795(8790은 블록팡 API 몫), https://picker-api.3-34-169-45.sslip.io)이 받아 큐(/srv/seoks/state/picker/req)에 넣고 wake/에 표시 → 이 작업이 1분 안에 줄 서서 차례로 '그 종목 계산(묵었으면) → sayo_api.py one → api_commit.py'. 상태는 요청 파일(queued·running·done·error)로 받는 곳 GET /status가 돌려줌. 키가 없으면 요청마다 error(no-api-key)로 남기고 작업은 성공. 아침 창 04:20~08:45엔 시작 안 함(요청은 줄에 남음). 시각표(cron)는 두지 않음 — 무거운 작업 10분 칸을 안 차지하게(memgrid 0). 작업이 깨져 남은 요청은 다음 새 요청 때 함께 처리, 3시간 넘은 running은 error로 정리",
+   "note": "O-picker-받는곳(11/29 선생님 승인 '2번 진행해' — 검증실 질문 2번 안 A): 화면 단추(다시·꼼꼼히·긴급·바로)를 깃허브 없이 서버 받는 곳(core/runner/picker_api.py serve, systemd seoks-picker-api 127.0.0.1:8795(8790은 블록팡 API 몫), https://picker-api.3-34-169-45.sslip.io)이 받아 큐(/srv/seoks/state/picker/req)에 넣고 wake/에 표시 → 이 작업이 1분 안에 줄 서서 차례로 '그 종목 계산(묵었으면) → sayo_api.py one → api_commit.py'. 상태는 요청 파일(queued·running·done·error)로 받는 곳 GET /status가 돌려줌. 키가 없으면 요청마다 error(no-api-key)로 남기고 작업은 성공. 아침 창 04:20~08:45엔 시작 안 함(요청은 줄에 남음). 시각표(cron)는 두지 않음 — 무거운 작업 10분 칸을 안 차지하게(memgrid 0). 작업이 깨져 남은 요청은 다음 새 요청 때 함께 처리, 3시간 넘은 running은 error로 정리 · 12/2 사요 갈래는 폐지, /calc(기술적 분석 즉시 계산)만 남기므로 켜 둠 — O-picker-사요폐지 1",
    "need_1201": "아니오",
    "where": "server",
    "where_why": "Anthropic 키(서버 비밀값)·서버 받는 곳 큐",
    "mem_mb": 300,
    "mem_src": "추정 — 분석 자료가 묵었을 때 그 종목 계산(chart-daily 잰 RSS 294MB와 같은 패키지), 판정만이면 60MB 안팎. heavy 아님(게임 시간에도 화면 단추는 돎 — 그때 한도 700M 안, chart-daily는 350M에서도 끝남)",
-   "tested": "작업공간 가짜 키·--simulate로 받는 곳→큐→work→status 확인(11/29)"
+   "tested": "작업공간 가짜 키·--simulate로 받는 곳→큐→work→status 확인(11/29)",
+   "enabled": true
   },
   {
    "name": "chart-live",
@@ -3704,8 +3715,8 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
-   "mem_mb": 80,
-   "mem_src": "추정(표준 라이브러리, 6병렬 — 클라우드 시험 1종목 40년치 수 MB)",
+   "mem_mb": 1200,
+   "mem_src": "12/2 실측 RSS 약 1,073MB(전체 회차) — 흐름 처리로 줄이기 전까지 1200",
    "name": "prices-daily",
    "priority": 6,
    "cron": [

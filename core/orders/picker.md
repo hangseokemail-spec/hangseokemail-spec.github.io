@@ -85,3 +85,4 @@
 - 지킬 것: 기술적 분석(전 종목)·장중·TOP10·판정자 A·B·C·`/calc`·06:35 판 모양은 바꾸지 않는다. 화~토 04:20~08:45 쓰기 금지.
 - 완료 기준: 12/3 06:35 이후 사요 관련 서버 작업이 하나도 돌지 않음(실행기 장부), Claude API 사요 비용 0, Bridge 08:30 정상 발행, Picker 화면에 사요 탭 없음, `/calc` 정상. 회신 `core/orders/replies/<날짜>-<시각>-picker-사요폐지.md`.
 - 실행: A 실행기(급함 — 다음 사요 작업 전)
+- **새 판 0단계 반영(지휘 본부 12/2 14:40, 선생님 13:14 "사요마요 다 빼고" + 전략회의 최종안 `claude/금융-새판-최종안-1판-2026-12-02.md`)**: jobs.json에서 `chart-sayo-flags`·`chart-api-sayo-auto`·`chart-api-sayo-weekend`·`chart-api-sayo-redo` `enabled:false`(지우지 않고 끔 — 보관은 0단계 7번 jobs_archive 때), `chart-daily`의 `sayo.py daily` 단계 뺌, **`chart-api-weekly`(주간 AI 판정자 A·B·C)도 끔** — 위 '지킬 것'의 판정자 A·B·C 유지 줄은 이것으로 바뀜. 남은 일: ① `weekly.py`로 코드만 쓰는 주간 보고(토 10:43, AI 0)를 새 작업 `chart-weekly`로 ② 사요 판정 179건은 20거래일이 차는 1/2까지 코드로 채점(`core/fusion/outcomes.jsonl`)한 뒤 닫기 ③ 화면·Bridge의 사요 줄 숨기기(위 2·3번 그대로).

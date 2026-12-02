@@ -116,6 +116,7 @@
 - Claude API 기록: Picker 판정 `chart/db/api/runs/`(11/28~12/1 사흘 약 $82 — sayo $52·자동 $30). 질문하기는 12/1부터 기록 — 브라우저 앱은 서버 `/usage`로, 모으기는 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보. 11월 Picker 판정 $66.79.
 - 구독: 클로드 울트라 계정 2개. GPT·제미나이 CLI는 텔레그램 창구(서버판 이전 중)에서 함께 씀.
 
+- **금융 새 판**(12/2 14:40 전략회의 — Opus 3·Fable 의장·Fable 검토관, 프로젝트 문서 `claude/금융-새판-최종안-1판-2026-12-02.md`): 한 앱 = 한 질문, 행동 조언·노출 숫자는 Bridge만, 뿌리는 논리 카드(ai·semi·cyber), 데이터 풀 bars·series·events × raw→clean→feature→judgment(`known_at`), AI는 Bridge 총평·SEOKONOMY 판정·실적 직후 논리 한 줄(+Paper 집필), 0~3단계(큰 전환은 한 주에 하나). **0단계 12/2**: 사요·마요·Picker 주간 AI 판정 끔(jobs.json, 예약 「사요? 마요? 자동 갱신」 끔), chart-daily 사요 단계 뺌, prices-daily mem 1200.
 - **Bridge 모델 포트폴리오 = 규칙 모델 셋**(12/2 10:00 협의체 모델 m1·m2 은퇴, bridge-model 끔, 협의체 주문 없음, 화면 /desk/#model — /desk/targets/는 넘김만) · **Bridge 목표 규칙판**(12/2 O-hq-목표루프): Keel 연 12%·−15% / Alpha 15%·−25% / Spinnaker 25%·−40%(레버리지 허용, 규칙 전용). 세 로직 따로(`core/model/target/README.md`), 서버 bridge-target 화~토 06:20·06:36 → 묶음 8-1절 → 협의체 낙폭 브레이크(COMMITTEE.md 0절), 화면 `/desk/targets/`, 분기 재선택·반기 진단.
 - **모델은 등급으로**(12/1): `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-5 · work=claude-sonnet-5-5 · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`가 알아채고 심사·그림자·기록 뒤 자동 교체, 스킬은 top 모델이 분기마다·top 교체 때 점검(`core/models/README.md`).
 
