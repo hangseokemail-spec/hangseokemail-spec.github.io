@@ -3384,7 +3384,9 @@
     "KIS_APP_SECRET",
     "DATA_GO_KR_KEY",
     "ALPHAVANTAGE_KEY",
-    "SEC_UA"
+    "SEC_UA",
+    "NAVER_CLIENT_ID",
+    "NAVER_CLIENT_SECRET"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
