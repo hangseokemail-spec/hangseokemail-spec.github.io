@@ -226,5 +226,41 @@
    "insider_transactions"
   ],
   "paid": []
+ },
+ "eia": {
+  "name": "EIA_API_KEY",
+  "looked_for": [
+   "EIA_API_KEY",
+   "EIA_KEY"
+  ],
+  "at": "2026-12-03 05:53 KST",
+  "order": "O-hq-EIA",
+  "key_len": 40,
+  "tests": {
+   "WCESTUS1_주간": {
+    "http": 200,
+    "sec": 0.65,
+    "ok": true,
+    "total": "2305",
+    "rows": 5,
+    "last_period": "2026-11-27",
+    "last_value": "422194",
+    "units": "MBBL",
+    "fields": [
+     "area-name",
+     "duoarea",
+     "period",
+     "process",
+     "process-name",
+     "product",
+     "product-name",
+     "series",
+     "series-description",
+     "units",
+     "value"
+    ]
+   }
+  },
+  "verdict": "됨 — EIA_API_KEY, 5건, 최근 주 2026-11-27"
  }
 }
