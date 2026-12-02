@@ -502,6 +502,55 @@ def us_compare(hub, counts):
     return cmp
 
 
+def us_daily(c, hub, day, spec):
+    """미국 일봉(usa06012) — TOP100·Bridge 종목만, 서버 kiwoom/<날짜>/us_daily.json(prices.alt_daily 모양) + 풀 종가와 대조(그림자).
+    거래소(ND 나스닥·NY 뉴욕·NA 아멕스)는 처음 한 번 차례로 시험해 서버 us_exch.json에 기억한다."""
+    sys.path.insert(0, HERE)
+    import prices as P
+    pool = P.pool_dir()
+    uni = (jload(os.path.join(pool, 'universe.json'), {}) or {}).get('syms', {}) if pool else {}
+    apps = set(spec.get('apps') or ['top100', 'bridge'])
+    tick = sorted(s for s, v in uni.items() if apps & set(v.get('apps', [])) and P.market_of(s) == 'us' and not s.startswith('^'))
+    exp = data_root()
+    exch_p = os.path.join(exp, 'us_exch.json')
+    exch = jload(exch_p, {}) or {}
+    body0 = dict((spec.get('bodies') or [{}])[0])
+    syms, fails, ok_n, cmp_n, diffs = {}, [], 0, 0, []
+    for t in tick:
+        code = t.replace('-', '.')
+        tried = [exch[t]] if t in exch else ['ND', 'NY', 'NA']
+        got = None
+        for ex in tried:
+            r = c.call('usa06012', {**body0, 'stk_cd': code, 'stex_tp': ex}, path=spec.get('path', '/api/us/chart'), max_pages=1)
+            if r.ok and r.rows:
+                got = (ex, r.rows); break
+        if not got:
+            if t in exch:
+                exch.pop(t, None)   # 거래소가 바뀌었을 수 있음 — 다음 번에 다시 차례로
+            fails.append(t); continue
+        exch[t] = got[0]
+        rows = sorted(got[1], key=lambda x: str(x.get('dt', '')))[-5:]
+        syms[t] = [[ymd(x.get('dt')), px(x.get('open_pric')), px(x.get('high_pric')), px(x.get('low_pric')),
+                    px(x.get('cur_prc')), num(x.get('acc_trde_qty'))] for x in rows]
+        ok_n += 1
+        bars = {b['date']: b for b in P.read_bars(os.path.join(pool, 'bars', P.fname(t) + '.csv'))[-10:]} if pool else {}
+        k = syms[t][-1]; b = bars.get(k[0])
+        if b and b.get('close') and k[4]:
+            cmp_n += 1
+            dlt = k[4] / b['close'] - 1
+            if abs(dlt) > 0.002:
+                diffs.append({'sym': t, 'd': k[0], 'kiwoom': k[4], 'pool': round(b['close'], 4), 'pct': round(dlt * 100, 2)})
+    jsave(exch_p, exch)
+    if syms:
+        jsave(os.path.join(data_root(day), 'us_daily.json'), {'feed': 'kiwoom usa06012', 'made': now_kst().isoformat(timespec='minutes'),
+                                                              'rows': 'd,o,h,l,c,v', 'syms': syms}, indent=None)
+    return {'universe': len(tick), 'got': ok_n, 'fail_n': len(fails), 'fails': fails[:20], 'compared': cmp_n,
+            'match_rate': round((cmp_n - len(diffs)) / cmp_n, 4) if cmp_n else None, 'diff_n': len(diffs),
+            'top_diffs': sorted(diffs, key=lambda x: -abs(x['pct']))[:10],
+            'asof': max((v[-1][0] for v in syms.values() if v), default=None),
+            'exchanges': {e: sum(1 for v in exch.values() if v == e) for e in ('ND', 'NY', 'NA')}}
+
+
 def us(hub, probe=False):
     c = Client()
     day = kst_today()
@@ -510,8 +559,12 @@ def us(hub, probe=False):
     if not c.has_keys():
         out['error'] = '키 없음 — 건너뜀'; write_part(hub, 'us', out); print(out['error']); return 0
     res, saved, counts = {}, {}, {}
+    daily_sum = None
     for t in spec.get('us', []):
         if not t.get('api_id') or (t.get('enabled') is False and not probe):
+            continue
+        if t.get('id') == 'us_daily' and t.get('enabled') and not probe:
+            daily_sum = us_daily(c, hub, day, t)
             continue
         today = now_kst().strftime('%Y%m%d')
         bodies = [{k: (today if v == '__TODAY__' else v) for k, v in b.items()} for b in (t.get('bodies') or [t.get('body') or {}])]
@@ -540,7 +593,11 @@ def us(hub, probe=False):
     if saved:
         jsave(os.path.join(data_root(day), 'us_rank.json'), {'made': out['made'], **saved}, indent=None)
     ok = bool(saved)
-    write_part(hub, 'us', {**out, 'ok': ok, 'asof': day, 'result': res, 'summary': us_compare(hub, counts),
+    summ = us_compare(hub, counts)
+    if daily_sum:
+        summ['us_daily'] = daily_sum
+        ok = ok or bool(daily_sum.get('got'))
+    write_part(hub, 'us', {**out, 'ok': ok, 'asof': day, 'result': res, 'summary': summ,
                            'note': '미국 순위 TR은 규격 확인 단계(kiwoom_trs.json) — 오류 문구(rc·msg)로 본문 칸을 맞춘다. 신고가/신저가 개수는 풍향계·Picker와 교차 확인만(그림자)'}, c)
     print(f"키움 미국: {json.dumps({k: (v['rc'], v['rows']) for k, v in res.items()}, ensure_ascii=False)} · 호출 {c.calls}")
     return 0

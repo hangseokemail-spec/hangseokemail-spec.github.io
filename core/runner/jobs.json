@@ -3964,7 +3964,7 @@
    "cmd": [
     "python3 core/data/kiwoom.py us --hub ."
    ],
-   "timeout_min": 6,
+   "timeout_min": 20,
    "commit": {
     "paths": [
      "core/data/kiwoom"
@@ -3972,7 +3972,7 @@
     "message": "키움 원천: 미국 순위 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
     "theirs": true
    },
-   "note": "O-hq-키움풀(12/3): 미국 순위 TR(usa24101 신고가/신저가 등 — core/data/kiwoom_trs.json, 규격 확인 단계) → 개수를 풍향계 Finviz nh/nl·Picker hilo와 나란히(교차 확인 그림자). 미국 마감 뒤 06:20, 작은 자리"
+   "note": "O-hq-키움풀(12/3): 미국 순위 TR(usa24101 신고가/신저가 등 — core/data/kiwoom_trs.json, 규격 확인 단계) → 개수를 풍향계 Finviz nh/nl·Picker hilo와 나란히(교차 확인 그림자). 미국 마감 뒤 06:20, 작은 자리 · 12/3: 미국 일봉 usa06012(TOP100·Bridge 종목, 거래소는 처음 한 번 ND→NY→NA 시험 뒤 기억) → 서버 kiwoom/<날짜>/us_daily.json(prices.alt_daily — O-top100-미국일봉대체) + 풀 종가 대조. 약 150호출"
   },
   {
    "repo": "hangseokemail-spec.github.io",
