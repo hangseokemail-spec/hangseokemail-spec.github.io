@@ -36,8 +36,8 @@
    "O-hq-증권상품시세",
    "O-bridge-국내ETF괴리"
   ],
-  "pending": false,
-  "done_hash": "775ec864509d"
+  "pending": true,
+  "done_hash": "13d350ef9680"
  },
  "paper": {
   "hash": "7621045f85fc",
