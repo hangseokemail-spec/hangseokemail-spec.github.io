@@ -16,6 +16,7 @@ Claude가 한 글을 한 번 읽고 **소화 카드**(put_cards) → **묶음**(
     python3 core/data/digest.py put cards.json                                  # 카드 넣기(같은 id는 한 번)
     python3 core/data/digest.py build am|pm|week|auto [--date YYYY-MM-DD]            # 묶음 만들기 → share/digest/
     python3 core/data/digest.py usage [--weeks 4]                               # 소스별 주간 쓰임 → core/data/feeds/usage.json
+    python3 core/data/digest.py sync <seoks-ledger 경로>                          # 서버: 우편함 카드·쓰임 넣기 + 읽기 줄·묶음 내보내기(아래 '다리')
     python3 core/data/digest.py selftest
 
 두는 곳(비공개 — 서버 장부 자리, ledger.root()):
@@ -377,7 +378,85 @@ def selftest():
         raise AssertionError('cls 검사 안 됨')
     except ValueError:
         pass
+    # 다리(sync): 우편함 카드·쓰임 → 장부, 읽기 줄·묶음 → 저장소
+    repo = os.path.join(tmp, 'ledger_repo')
+    ib = os.path.join(repo, 'digest', 'inbox')
+    os.makedirs(ib)
+    json.dump([{'event_id': 'news:n1', 'cls': '매크로', 'claim': '고용 둔화가 숫자로 확인됐다'}], open(os.path.join(ib, 'c1.json'), 'w'))
+    json.dump([{'event_id': 'news:n1', 'cls': '엉뚱', 'claim': 'x'}], open(os.path.join(ib, 'c2.json'), 'w'))
+    open(os.path.join(ib, 'p.used.jsonl'), 'w').write(json.dumps({'card': 'card:blog:b:1', 'app': 'paper', 'where': 't'}) + '\n')
+    r = sync(repo)
+    assert r['cards_added'] == 1 and r['used_added'] == 1 and r['bad'] == ['c2.json'] and r['queue'] == 0, r
+    assert os.path.exists(os.path.join(repo, 'digest', 'queue', 'latest.json'))
+    assert r['digests_copied'] >= 3 and not glob.glob(os.path.join(ib, '*.json'))
     print('digest selftest 통과 —', tmp)
+
+
+# ── 서버 장부 ↔ 비공개 저장소 다리(ⓐ, 2026-12-02 A 실행기) ──
+# 서버 장부(<RUNNER_ROOT>/data)는 클라우드 Claude 세션이 직접 못 닿는다. 그래서 서버 작업 digest-sync가
+# 비공개 seoks-ledger의 digest/ 폴더를 우편함으로 쓴다:
+#   digest/inbox/*.json        ← Claude 카드 쓰기 세션이 올린 카드 목록([{event_id, cls, claim, …}])
+#   digest/inbox/*.used.jsonl  ← 클라우드 앱(Paper 등)이 남긴 쓰임 한 줄씩 {card, app, where}
+#   → 서버가 put_cards·mark_used로 장부에 넣고 inbox/done/<날짜>/로 옮김(오류 난 파일은 inbox/bad/ + .err)
+#   digest/queue/latest.json   → 아직 카드가 없는 글(읽기 줄, 등급 순 — 카드 쓰기 세션이 읽음)
+#   digest/out/<날짜>-<때>.json → 최근 묶음 사본(클라우드 앱이 읽음, 14일 지난 것은 지움)
+def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
+    base = os.path.join(repo, 'digest')
+    inbox, out, qdir = (os.path.join(base, x) for x in ('inbox', 'out', 'queue'))
+    for p in (inbox, out, qdir):
+        os.makedirs(p, exist_ok=True)
+    day = now().date().isoformat()
+    done = os.path.join(inbox, 'done', day)
+    bad = os.path.join(inbox, 'bad')
+    evs = {e['id']: e for e in ledger.get_events(since=(now() - dt.timedelta(days=14)).date().isoformat())}
+    added = used = 0
+    errs = []
+    for f in sorted(glob.glob(os.path.join(inbox, '*'))):
+        if os.path.isdir(f) or f.endswith('.err') or os.path.basename(f).startswith('.'):
+            continue
+        name = os.path.basename(f)
+        try:
+            if name.endswith('.used.jsonl'):
+                rows = _jl(f)
+                by = {}
+                for u in rows:
+                    by.setdefault((u.get('app') or '?', u.get('where') or ''), []).append(u['card'])
+                for (app, where), ids in by.items():
+                    used += mark_used(ids, app, where)
+            elif name.endswith('.json'):
+                cards = json.load(open(f, encoding='utf-8'))
+                if isinstance(cards, dict):
+                    cards = cards.get('cards') or []
+                added += put_cards(cards, evs)
+            else:
+                continue
+            os.makedirs(done, exist_ok=True)
+            os.replace(f, os.path.join(done, name))
+        except Exception as ex:  # 한 파일이 틀려도 나머지는 넣는다
+            os.makedirs(bad, exist_ok=True)
+            os.replace(f, os.path.join(bad, name))
+            open(os.path.join(bad, name + '.err'), 'w', encoding='utf-8').write(f'{type(ex).__name__}: {ex}\n')
+            errs.append(name)
+    rows = queue(limit, hours)
+    q = {'made_at': now().isoformat(timespec='seconds'), 'made_today': made_today(), 'cap': DAILY_CAP, 'n': len(rows),
+         'items': [{'event_id': e['id'], 'kind': e['kind'], 'src_key': src_key(e), 'grade': e.get('grade'),
+                    'title': e.get('title'), 'link': e.get('link'), 'path': (e.get('metrics') or {}).get('path'),
+                    'summary': e.get('summary'), 'known_at': e['known_at']} for e in rows]}
+    json.dump(q, open(os.path.join(qdir, 'latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    src = share_dir()
+    cut = (now() - dt.timedelta(days=keep_days)).date().isoformat()
+    copied = 0
+    for f in glob.glob(os.path.join(src, '*.json')):
+        name = os.path.basename(f)
+        if name[:10] >= cut:
+            dst = os.path.join(out, name)
+            if not os.path.exists(dst) or open(f, 'rb').read() != open(dst, 'rb').read():
+                open(dst, 'wb').write(open(f, 'rb').read())
+                copied += 1
+    for f in glob.glob(os.path.join(out, '*.json')):
+        if os.path.basename(f)[:10] < cut:
+            os.remove(f)
+    return {'cards_added': added, 'used_added': used, 'bad': errs, 'queue': len(rows), 'digests_copied': copied}
 
 
 def main():
@@ -387,6 +466,7 @@ def main():
     p = sub.add_parser('put'); p.add_argument('file')
     b = sub.add_parser('build'); b.add_argument('when', choices=list(WINDOWS) + ['auto']); b.add_argument('--date')
     u = sub.add_parser('usage'); u.add_argument('--weeks', type=int, default=OFF_WEEKS)
+    y = sub.add_parser('sync'); y.add_argument('repo'); y.add_argument('--hours', type=int, default=48)
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'queue':
@@ -408,6 +488,9 @@ def main():
             when = 'week' if n.weekday() == 5 and n.hour == 6 else ('am' if n.hour < 12 else 'pm')
         d = build_digest(when, a.date)
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False))
+    elif a.cmd == 'sync':
+        r = sync(a.repo, hours=a.hours)
+        print('digest-sync', json.dumps(r, ensure_ascii=False))
     elif a.cmd == 'usage':
         d = usage(a.weeks)
         print(f'카드 {d["cards"]} · 쓰인 {d["used_cards"]} · 앱별 {d["by_app"]} · off {d["off"]} · 알림 {d["notify"]}')

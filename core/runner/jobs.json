@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 14:40 KST — 새 판 0단계: 사요·마요·주간 AI 판정 5개 끔(chart-api-sayo-request는 /calc 때문에 유지), chart-daily 사요 단계 뺌, prices-daily 메모리 1200",
+ "updated": "2026-12-02 19:50 KST — digest-sync 더함(O-hq-정보원소화 ⓐ, 소화 카드 우편함 다리)",
  "lanes": [
   "codex",
   "live-chart",
@@ -4434,6 +4434,52 @@
    },
    "where": "server",
    "note": "O-hq-정보원소화: 소스별 주간 '쓰인 카드 ÷ 만든 카드'(개수만) → core/data/feeds/usage.json. 4주 연속 0이면 off(읽기 줄에서 뺌), 예외(이웃 블로그·한경 유료·A 장문 증권사)는 notify만. 일요일 21:17 위키 점검이 읽어 선생님 편 '끈 소스' 한 줄"
+  },
+  {
+   "name": "digest-sync",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "cron": [
+    "55 4 * * *",
+    "55 5 * * *",
+    "25 17 * * *",
+    "25 18 * * *",
+    "5 6 * * 6"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "digest/kick.txt",
+      "digest/inbox/*.json",
+      "digest/inbox/*.jsonl"
+     ],
+     "exclude": [
+      "digest/inbox/done/*",
+      "digest/inbox/bad/*"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "priority": 5,
+   "mem_mb": 60,
+   "timeout_min": 5,
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/data/digest.py\" sync \"$PWD\""
+   ],
+   "commit": {
+    "paths": [
+     "digest"
+    ],
+    "message": "digest-sync: 소화 카드 우편함·읽기 줄·묶음 사본 {kst_date} {kst_hm}(서버)"
+   },
+   "note": "O-hq-정보원소화 ⓐ(12/2 A 실행기): 서버 장부(카드·쓰임)와 클라우드 세션 사이의 다리. seoks-ledger digest/inbox/*.json(카드)·*.used.jsonl(쓰임)을 장부에 넣고 inbox/done/<날짜>/로, 틀린 파일은 inbox/bad/ + .err. 읽기 줄 digest/queue/latest.json, 최근 14일 묶음 사본 digest/out/<날짜>-<am|pm|week>.json. 04:55·17:25 = 카드 쓰기 세션(05:00·17:30 권장, 05:40·18:10까지 푸시) 전 읽기 줄, 05:55·18:25·토 06:05 = digest-build 뒤 묶음 사본. 우편함에 파일이 올라오거나 digest/kick.txt를 바꾸면 바로(watch)."
   }
  ],
  "server": {

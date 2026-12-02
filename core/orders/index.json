@@ -25,8 +25,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "79301424584c",
-  "updated": "2026-12-02 19:14 KST",
+  "hash": "d5199e5027f5",
+  "updated": "2026-12-02 19:35 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -36,13 +36,11 @@
   "done_hash": "994dbbc98a2c"
  },
  "paper": {
-  "hash": "b45fb3255319",
-  "updated": "2026-12-02 18:59 KST",
-  "open": [
-   "O-paper-7"
-  ],
-  "pending": true,
-  "done_hash": "be2a48063060"
+  "hash": "0b08c016e6e8",
+  "updated": "2026-12-02 19:35 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "0b08c016e6e8"
  },
  "picker": {
   "hash": "9d1a8dfff557",

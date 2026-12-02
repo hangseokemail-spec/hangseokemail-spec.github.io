@@ -34,3 +34,4 @@
 - 묶음: `am` 05:50(전날 18:00 뒤 — Paper·풍향계·Bridge·Picker) · `pm` 18:20(TOP100·Active ETF·저녁 점검) · `week` 토 06:00(SEOKONOMY) → 서버 `share/digest/<날짜>-<때>.json`, 읽기 `digest.get_digest(때)`. 앱은 원천을 따로 긁지 않고 묶음·카드만 읽는다.
 - 쓰면 `digest.mark_used([카드 id], app, where)` — 발행물에 실제로 쓴 것만. 소스별 주간 쓰임은 `core/data/feeds/usage.json`(개수만), 4주 연속 0이면 off(예외 이웃 블로그·한경 유료·A 장문 증권사는 선생님께 먼저 알림), 다시 켜기는 `on` 목록 한 줄.
 
+- **클라우드 세션 다리(ⓐ, 12/2 A 실행기)**: 서버 장부는 클라우드 Claude가 못 닿으니 서버 작업 `digest-sync`(04:55·05:55·17:25·18:25·토 06:05 + 우편함 감시)가 비공개 seoks-ledger `digest/`를 우편함으로 쓴다 — 읽기 줄 `digest/queue/latest.json` → 카드 쓰기 세션이 글을 읽고 `digest/inbox/<YYYYMMDD-HHMM>-<누가>.json`(카드 목록) 푸시 → 서버가 장부에 넣음(틀린 파일은 `inbox/bad/` + `.err`). 클라우드 앱은 묶음 사본 `digest/out/<날짜>-<때>.json`을 읽고, 쓴 카드는 `digest/inbox/<YYYYMMDD-HHMM>-<앱>.used.jsonl`(한 줄 `{card, app, where}`)로 남긴다. 서버에서 도는 앱(Bridge 묶음 등)은 `digest.mark_used`를 바로 부른다. 쓰는 법은 seoks-ledger `digest/README.md`.

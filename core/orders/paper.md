@@ -48,7 +48,7 @@
 - 할 일: ① news `assets/app.js` — 네 키(usdkrw·wti·gold·btc)를 SEOKS 표에 넣고, 현황판 데이터베이스에 없으면 그 호 `macro.mini`로 그림(이번 호부터) ② news-data 조립 도구가 네 칸에 key를 채움 + 검사기에 '차트 없는 지표 칸' 규칙 + EDITOR.md 한 줄 ③ seoks `data/db/`에 네 시계열(키 없는 야후 일봉)을 매일 쌓는 서버 작업(jobs.json) ④ 배포 뒤 seoks.app/news/#/2026-11-28/macro 확인.
 - 실행: A 실행기
 
-## O-paper-7 X·한경 수집 예약을 선생님 컴퓨터에 다시 묶기 (11/29 이전 리허설 — 12/1 위험)  [상태: 새로]
+## O-paper-7 X·한경 수집 예약을 선생님 컴퓨터에 다시 묶기 (11/29 이전 리허설 — 12/1 위험)  [상태: 완료(2026-12-02 19:55 — A 실행기 확인: 12/2 저녁 18:13·19:13 회차가 X·한경을 실제로 모아 news-data에 커밋(20aecca·217ae4e·d00110d) = 컴퓨터에서 돎. 남은 ④ news-data CLAUDE.md 수집 줄 시각(07:54·17:54 → 저녁 18:13, 19:13·20:13 재시도)·일간지 지침서 새 판은 Paper 저녁 점검 몫으로 회신 core/signal/paper/inbox/20261202-1955-hq-회신-저녁점검.md, ⑤ 바탕화면 리포트 폴더는 12/1 경제 리포트함 일원화로 필요 없음)]
 - 왜: 예약 trig_0172JgRmASqkompJht4PDJWV(매일 18:13·19:13·20:13)가 list_triggers에 bound_device 없이 나옴 — 컴퓨터에 안 묶인 예약은 클라우드에서 돌아 1단계에서 '컴퓨터 꺼짐'으로 끝난다(news-data CLAUDE.md 수집 줄: 클라우드에서 만든 예약은 no_signed_approval). 그러면 11/30(월) 저녁 수집이 빠져 12/1 제12호의 X·한경 칸이 빈다.
 - 할 일: ① **컴퓨터에 연결된 Paper 편집국 대화**(desktop-knu9eat)에서 list_triggers로 이 예약의 bound_device를 확인 ② 없으면 같은 지시문·같은 시각(`CRON_TZ=Asia/Seoul 13 18,19,20 * * *`)으로 `requires_local_device: true` 예약을 새로 만들고(그 대화의 승인 한 번) 옛 예약을 끈다 ③ 허브 handover.json pc_collect.a_trigger·a_check를 새 id로 ④ news-data CLAUDE.md 수집 줄의 '07:54·17:54'·새 id를 '저녁 1회 18:13(19:13·20:13 재시도)'로 고침(드라이브 일간지 지침서도 새 판) ⑤ 바탕화면 '리포트' 폴더를 그 예약에 붙임.
 - 완료 기준: list_triggers에 bound_device가 desktop-knu9eat, 11/30 저녁 수집 pc_collect_status.json에 x_passes·hk_passes가 17:00 뒤로 찍힘.
