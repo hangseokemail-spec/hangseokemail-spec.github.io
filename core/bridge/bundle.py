@@ -407,6 +407,34 @@ def main():
         A('\n## 9-1. 토스증권·한국투자증권 (두 번째 원천 · 첫 달은 참고만 — 근거 문장에 출처 "토스증권"·"한국투자증권")\n')
         L.extend(tl)
 
+    # ---------------- 매크로 보조판·사건 확률판 (O-hq-핵심매크로-즉시 12/3 — 점수 밖 참고, 없으면 건너뜀)
+    try:
+        mb = get('core/series/us_macro_board.json', 'macro_board', local='core/series/us_macro_board.json')
+        od = get('core/data/odds.json', 'odds', local='core/data/odds.json')
+        ml = []
+        for c in (mb.get('cards') or []):
+            if c.get('lev_net_pct'):
+                l, a = c['lev_net_pct'], c.get('am_net_pct') or {}
+                ml.append(f"- {c.get('name')}: 헤지펀드 순포지션 {l.get('value')}%(3년 중 {l.get('pos_3y')}) · 운용사 {a.get('value')}%(3년 중 {a.get('pos_3y')}) · {c.get('report_date')} 기준")
+            elif c.get('items'):
+                ml.append(f"- {c.get('name')}: " + '; '.join(f"{x.get('term')} 응찰 {x.get('bid_to_cover')}배·{x.get('high_yield')}%" for x in c['items'][:4]))
+            else:
+                ex = ''.join(f" · {k} {c[k]}" for k in ('chg_4w', 'chg_13w_pct', 'max_60d') if c.get(k) is not None)
+                ml.append(f"- {c.get('name')}: {c.get('value')} {c.get('unit') or ''} · 1주 변화 {c.get('chg_1w')} · 3년 중 위치 {c.get('pos_3y')}{ex} · {c.get('date')} 기준")
+        ql = []
+        for q in (od.get('questions') or []):
+            d = q.get('chg_1d_pp') if q.get('unit') == '확률' else q.get('chg_1d')
+            src = ' / '.join(f"{n} {(q.get(k) or {}).get('now')}" for k, n in (('kalshi', 'Kalshi'), ('poly', 'Polymarket')) if q.get(k))
+            ql.append(f"- {q.get('q')}: {q.get('now')} ({'확률' if q.get('unit') == '확률' else q.get('unit')}) · 하루 변화 {d}{'%p' if q.get('unit') == '확률' else ''}{' ★크게 움직임' if q.get('big_move') else ''} · 24시간 거래 ${q.get('vol24')} · {src}")
+        if ml or ql:
+            A(f"\n## 9-2. 매크로 보조판·사건 확률판 (점수 밖 참고 — 12/3 시험 통과 0, 판단 재료로만 · 보조판 {mb.get('updated')} · 확률 {od.get('updated')})\n")
+            L.extend(ml)
+            if ql:
+                A('- 사건 확률(Kalshi·Polymarket 읽기만, 24시간 2만 달러 미만 뺌):')
+                L.extend('  ' + x for x in ql)
+    except Exception as e:  # noqa — 보조판 때문에 묶음이 멈추면 안 된다
+        print(f'주의 · 매크로 보조판 못 읽음: {e}')
+
     A('\n## 10. 일정\n')
     A(f'- 미국 휴장·조기 폐장(core/calendar.json): 휴장 {[d for d in CAL["closed"] if d >= US][:4]}, 조기 폐장 {CAL.get("half_days")}')
     A('- 확인된 일정(Paper·SEOKONOMY·모델 기록): 12/9 FOMC 결과, 12/9 AVGO 실적, 12/14 ORCL 실적, 12/17 MU 실적, 12/7 LLY 이노베이션 데이')
@@ -426,9 +454,9 @@ def main():
 
 # 자리별 묶음(12/1 O-hq-12월1일판단 ⑥ — 분석가마다 필요한 절만, COMMITTEE.md 1절 표). 커밋하지 않는 /tmp에 둔다.
 # 전체 묶음이 원본이고(publish.py 숫자 검사도 전체 묶음), 자리 묶음에 없는 절이 필요하면 전체 묶음에서 그 절만 찾아 읽는다.
-SEATS = {'A': ['0', '1', '2', '5', '8', '9', '9-1', '10', '11'],
+SEATS = {'A': ['0', '1', '2', '5', '8', '9', '9-1', '9-2', '10', '11'],
          'B': ['0', '1', '3', '4', '6', '7', '8', '9', '10', '11'],
-         'C': ['0', '2', '3', '8', '9', '9-1', '10', '11']}
+         'C': ['0', '2', '3', '8', '9', '9-1', '9-2', '10', '11']}
 
 
 def write_seats(text, out):
