@@ -1,45 +1,42 @@
 {
- "made": "2026-12-03T05:17+09:00",
- "ok": false,
+ "made": "2026-12-03T05:19+09:00",
+ "ok": true,
  "asof": "2026-12-03",
  "result": {
-  "us_hilo": {
+  "us_hilo@/api/us/stkinfo": {
    "http": 200,
-   "rc": 1,
-   "msg": "잘못된 요청입니다[1504:해당 URI에서는 지원하는 API ID가 아닙니다. API ID=usa24101, URI=/api/us/rkinfo]",
-   "rows": 0,
+   "rc": 0,
+   "msg": "정상적으로 처리되었습니다",
+   "rows": 25,
    "pages": 1,
    "body": {}
   },
-  "us_hilo#1": {
+  "us_hilo": {
    "http": 200,
-   "rc": 1,
-   "msg": "잘못된 요청입니다[1504:해당 URI에서는 지원하는 API ID가 아닙니다. API ID=usa24101, URI=/api/us/rkinfo]",
-   "rows": 0,
-   "pages": 1,
-   "body": {
-    "stex_tp": "ND"
-   }
-  },
-  "us_hilo#2": {
-   "http": 200,
-   "rc": 1,
-   "msg": "잘못된 요청입니다[1504:해당 URI에서는 지원하는 API ID가 아닙니다. API ID=usa24101, URI=/api/us/rkinfo]",
-   "rows": 0,
-   "pages": 1,
-   "body": {
-    "excd": "ND"
-   }
-  },
-  "us_hilo#3": {
-   "http": 200,
-   "rc": 1,
-   "msg": "잘못된 요청입니다[1504:해당 URI에서는 지원하는 API ID가 아닙니다. API ID=usa24101, URI=/api/us/rkinfo]",
-   "rows": 0,
-   "pages": 1,
-   "body": {
-    "mrkt_tp": "ND"
-   }
+   "rc": 0,
+   "msg": "정상적으로 처리되었습니다",
+   "rows": 75,
+   "pages": 3,
+   "body": {},
+   "path": "/api/us/stkinfo",
+   "keys": [
+    "acc_trde_qty",
+    "buy_bid",
+    "cur_prc",
+    "flu_rt",
+    "high_pric",
+    "low_pric",
+    "mgn_type",
+    "pre_trde_rt",
+    "pred_pre",
+    "pred_pre_sig",
+    "pred_trde_qty",
+    "sel_bid",
+    "stex_tp",
+    "stk_cd",
+    "stk_enm",
+    "stk_nm"
+   ]
   }
  },
  "summary": {
@@ -59,7 +56,9 @@
    "of": 521,
    "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
   },
-  "kiwoom": {}
+  "kiwoom": {
+   "rows": 75
+  }
  },
  "note": "미국 순위 TR은 규격 확인 단계(kiwoom_trs.json) — 오류 문구(rc·msg)로 본문 칸을 맞춘다. 신고가/신저가 개수는 풍향계·Picker와 교차 확인만(그림자)",
  "calls": 4,

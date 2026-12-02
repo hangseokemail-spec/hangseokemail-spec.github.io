@@ -1,17 +1,38 @@
 {
  "_설명": "키움 REST 원천 요약(O-hq-키움풀). 원본은 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 — core/data/PRICES.md 8절. 모두 그림자(점수·화면에 안 씀)",
- "updated": "2026-12-03T05:17+09:00",
+ "updated": "2026-12-03T05:19+09:00",
  "parts": {
-  "probe": {
-   "made": "2026-12-03T05:17+09:00",
+  "kr_shadow": {
+   "made": "2026-12-03T05:19+09:00",
+   "asof": "2026-12-02",
    "ok": true,
-   "calls": 5,
+   "summary": {
+    "universe": 40,
+    "got": 40,
+    "compared": 40,
+    "match": 25,
+    "match_rate": 0.625,
+    "adj_match_rate": 0.625,
+    "diff_n": 15,
+    "no_pool_day": 0,
+    "fail_n": 0,
+    "rate_14d": 0.625,
+    "days_14d": 1,
+    "switch_candidate": false
+   },
+   "calls": 40,
+   "token_ok": true
+  },
+  "probe": {
+   "made": "2026-12-03T05:19+09:00",
+   "ok": true,
+   "calls": 4,
    "token_ok": true
   },
   "us": {
-   "made": "2026-12-03T05:17+09:00",
+   "made": "2026-12-03T05:19+09:00",
    "asof": "2026-12-03",
-   "ok": false,
+   "ok": true,
    "summary": {
     "wind_nh": {
      "d": "2026-12-01",
@@ -29,7 +50,9 @@
      "of": 521,
      "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
     },
-    "kiwoom": {}
+    "kiwoom": {
+     "rows": 75
+    }
    },
    "calls": 4,
    "token_ok": true

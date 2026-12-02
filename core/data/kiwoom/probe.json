@@ -1,10 +1,10 @@
 {
- "made": "2026-12-03T05:17+09:00",
+ "made": "2026-12-03T05:19+09:00",
  "ok": true,
  "mode": "real",
  "token": {
   "ok": true,
-  "cached": false,
+  "cached": true,
   "exp": "2026-12-04T04:44:53+09:00"
  },
  "result": {
@@ -176,5 +176,5 @@
    }
   }
  },
- "calls": 5
+ "calls": 4
 }
