@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 12:40 KST — toss-ws-probe-1202 한 번(O-hq-토스실시간 ① 문서·손잡기 확인)",
+ "updated": "2026-12-02 12:35 KST — toss-stream-watch·toss-stream-report(O-hq-토스실시간 웹소켓 데몬 감시·확인)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2663,6 +2663,66 @@
     "always": true
    },
    "note": "O-hq-토스실시간 ①: 공식 문서(llms.txt·웹소켓·openapi 쪽)를 원장 snap/toss/docs/에 받고, wss 손잡기만(구독 안 보냄). 결과 summary.json을 읽고 A 실행기가 stream.py를 쓴다",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "toss-stream-watch",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "데몬 상태 파일이 서버 공유 폴더에 있음",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 2,
+   "cron": [
+    "*/5 22,23 * * 1-5",
+    "*/5 0-6 * * 2-6"
+   ],
+   "late_ok_min": 4,
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-closed",
+   "skip_on": [
+    "cron"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/toss/stream_check.py watch"
+   ],
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "토스 웹소켓 감시 편지 {kst_date} {kst_hm}(서버)"
+   },
+   "note": "O-hq-토스실시간: seoks-toss-stream 데몬 상태가 3분 넘게 묵으면 횟수, 5분 감시 3번 연달아면 hq 편지(하루 한 번). 다시 켜기는 systemd WatchdogSec·Restart=always. 설치 전이면 조용히 끝",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "toss-stream-report",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "데몬 상태·그림자 기록이 서버에 있음",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 2,
+   "cron": [
+    "40 23 * * 1-5",
+    "50 8 * * 2-6"
+   ],
+   "late_ok_min": 30,
+   "cmd": [
+    "python3 core/toss/stream_check.py report"
+   ],
+   "commit": {
+    "paths": [
+     "core/toss/live_check.json",
+     "core/toss/shadow_ws.jsonl",
+     "core/signal/hq/inbox"
+    ],
+    "message": "토스 웹소켓 확인 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "O-hq-토스실시간 ⑦: 23:40 KST(개장 10분 뒤) 실제 수신 확인 — 장중인데 못 받으면 hq 편지 · 08:50 지난 밤 그림자 요약(웹소켓 vs REST 30분 값 0.3% 안 비율)을 허브 core/toss/shadow_ws.jsonl 하루 한 줄. 12/4 실행기가 이틀 값으로 REST 작업을 예비로 돌릴지 판단",
    "need_1201": "아니오"
   },
   {

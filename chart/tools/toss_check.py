@@ -135,6 +135,10 @@ def live(res, tickers):
         if not miss: return res, []
         R = _reader()
         px = R.price_map("us_live", max_age_h=1) if R else {}
+        try:   # 토스 웹소켓 실시간(3분 안)이 있으면 그 값이 먼저 — O-hq-토스실시간(서버 데몬 없으면 {} 그대로)
+            px = dict(px or {}, **R.live_map(3)) if R else px
+        except Exception:
+            pass
         if not px: return res, []
         prev = R.close_map("us_daily", max_age_h=36) if R else {}
         now = int(dt.datetime.now(dt.timezone.utc).timestamp())
