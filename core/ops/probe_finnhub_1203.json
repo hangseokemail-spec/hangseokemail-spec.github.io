@@ -1,0 +1,99 @@
+{
+ "at": "2026-12-03 05:30 KST",
+ "order": "O-hq-핀허브",
+ "key": "있음",
+ "key_name": "FINNHUB_API_KEY",
+ "note": "무료 범위 4가지만 1초 간격. 키 값·응답 값은 안 적음(코드·건수·필드 이름만)",
+ "tests": {
+  "quote": {
+   "code": 200,
+   "sec": 0.27,
+   "rate_limit": "60",
+   "rate_remaining": "59",
+   "fields": [
+    "c",
+    "d",
+    "dp",
+    "h",
+    "l",
+    "o",
+    "pc",
+    "t"
+   ],
+   "has_price": true
+  },
+  "earnings_calendar": {
+   "code": 200,
+   "sec": 4.17,
+   "rate_limit": "60",
+   "rate_remaining": "59",
+   "count": 174,
+   "fields": [
+    "date",
+    "epsActual",
+    "epsEstimate",
+    "hour",
+    "quarter",
+    "revenueActual",
+    "revenueEstimate",
+    "symbol",
+    "year"
+   ],
+   "dates": [
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09"
+   ]
+  },
+  "recommendation": {
+   "code": 200,
+   "sec": 1.03,
+   "rate_limit": "60",
+   "rate_remaining": "58",
+   "count": 4,
+   "fields": [
+    "buy",
+    "hold",
+    "period",
+    "sell",
+    "strongBuy",
+    "strongSell",
+    "symbol"
+   ],
+   "last_period": "2026-12-01"
+  },
+  "insider_transactions": {
+   "code": 200,
+   "sec": 1.0,
+   "rate_limit": "60",
+   "rate_remaining": "59",
+   "count": 145,
+   "fields": [
+    "change",
+    "currency",
+    "filingDate",
+    "id",
+    "isDerivative",
+    "name",
+    "share",
+    "source",
+    "symbol",
+    "transactionCode",
+    "transactionDate",
+    "transactionPrice"
+   ],
+   "last_filing": "2026-11-30"
+  }
+ },
+ "ok": [
+  "quote",
+  "earnings_calendar",
+  "recommendation",
+  "insider_transactions"
+ ],
+ "paid": []
+}
