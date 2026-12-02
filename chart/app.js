@@ -1213,10 +1213,10 @@
     const byInd = {}; L.forEach((x) => { const g = SUBIND && SUBIND[x.t]; if (g) (byInd[g] = byInd[g] || []).push(x); });
     const inds = Object.entries(byInd).filter(([, xs]) => xs.filter((x) => x.rs != null).length >= 3).map(([g, xs]) => ({
       g: koInd(g), s: xs[0].s, n: xs.length, rs: sAvg(xs.map((x) => x.rs)), m1: sMed(xs.map((x) => x.r1)), a200: xs.filter((x) => (x.d2 ?? -1) > 0).length / xs.length * 100,
-      lead: xs.slice().sort((p, q) => (q.rs ?? 0) - (p.rs ?? 0)).slice(0, 3) })).sort((p, q) => q.rs - p.rs);
+      lead: xs.slice().sort((p, q) => (q.rs ?? 0) - (p.rs ?? 0)) })).sort((p, q) => q.rs - p.rs);
     const indBar = (z, cls) => `<div class="ib-row"><div class="ib-top"><b>${esc(z.g)}</b><span class="ib-sec">${esc(z.s)} · ${z.n}종목</span></div>
-        <div class="ib-track"><i class="${cls}" style="width:${num(z.rs, 0)}%"></i><span>상대강도 ${num(z.rs, 0)}</span></div>
-        <div class="ib-meta">1개월 ${sgn(z.m1)} · 200일선 위 ${num(z.a200, 0)}% · 대표 ${z.lead.map((x) => `<a href="#${esc(x.t)}" title="${esc(x.n)}">${esc(x.t)}</a>`).join(' ')}</div></div>`;
+        <div class="ib-track"><i class="${cls}" style="width:${num(z.rs, 0)}%"></i><span${z.rs < 32 ? ` class="out" style="padding-left:calc(${num(z.rs, 0)}% + 8px)"` : ''}>상대강도 ${num(z.rs, 0)}</span></div>
+        <div class="ib-meta">${z.lead.map((x) => `<a href="#${esc(x.t)}" title="${esc(x.n)} · 상대강도 ${num(x.rs, 0)}">${esc(x.t)}</a>`).join('')}</div></div>`;
 
     /* ② 표: 모든 칸 정렬 */
     const COLS = [['s', '섹터', 'txt'], ...pers.map(([k, lab]) => [k, lab, 'ret']), ['d200', '200일선 대비', 'd200'], ['a200s', '200일선 위 종목', 'pct'], ['ups', '상승 추세 종목', 'pct'], ['rs', '평균 상대강도', 'n0'], ['nhc', '신고가', 'n0'], ['nlc', '신저가', 'n0']];
