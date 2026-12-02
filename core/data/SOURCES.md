@@ -15,6 +15,7 @@
 | Finnhub 무료 API | 서버(`FINNHUB_API_KEY`, 분당 60회, `core/data/finnhub.py`) | 미국 실적 발표 일정(장 전·뒤, EPS·매출 예상/실제), 애널리스트 추천 추세, 내부자 거래 — 12/3 시험 4가지 모두 무료로 됨(`core/ops/probe_finnhub_1203.json`) | 분당 60회라 종목 많이는 못 돎(TOP100 주 1회). 시세는 쓰지 않음(야후·키움·알파카로 충분) | O-hq-핀허브 |
 | 미국 재무부 FiscalData(키 없음) | 서버 `core/data/macro_free.py tga` | TGA 일별 닫는 잔고(2015~, 10억 달러) — FRED WTREGEN(주간, 목~수 7일 평균에 가까움: 12/3 대조 152주 중 105주가 1% 안)보다 며칠 빠름 | 미 동부 다음 영업일 16시쯤 올라옴, 2022-04 전은 줄 이름이 다름(코드가 맞춤) | O-hq-무료원천3 |
 | Kalshi·Polymarket 공개 API(키 없음) | 서버 `core/data/macro_free.py odds` | 시장이 보는 확률 — 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비, 두 곳 10%p 넘게 다르면 표시 | 매크로 시장만(정치·선거·스포츠 안 받음), 경기침체는 두 곳 기준이 조금 다름(NBER 그해 vs 그해 말까지) | O-hq-무료원천3 |
+| 야후 원자재 선물·ETF + CFTC 분해 보고서(키 없음) | 서버 `core/data/macro_cmdty.py` | WTI·브렌트·천연가스·금·은·구리·DBC·DBA·BDRY 일봉, 금/은·브렌트−WTI, 원유·금·구리 관리 자금 순포지션(미결제약정 대비 %)·3년 백분위, 후보 M14~M16 값 | 점수 밖(표시 전용) — 12/3 시험에서 M14~M16 모두 채택 안 됨(`core/factors/macro_trial_2026-12-03_원자재_결과.json`). 선물은 근월 연결(만기 바뀔 때 틈) | O-hq-핵심매크로-원자재 |
 | 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
 | 한국은행 ECOS(12/3 더함) | 서버(`ECOS_API_KEY`, 무료, `core/data/feed_ecos.py`) | 한국 거시 공식 통계 — 기준금리·국고채 3년/10년·원/달러(매매기준율)·수출(통관)·M2·경상수지 + 100대 통계 오늘 값 | 일별은 그날 저녁, 월별은 한두 달 늦게 나옴 | O-hq-키확인 |
 
@@ -34,6 +35,7 @@
 | TOP100 애널리스트 추천 추세·내부자 거래(90일) | Finnhub | 일 09:40(주 1회) | `core/data/fh_reco.json` · `core/data/fh_insider.json` |
 | TGA 일별 | 재무부 FiscalData | 06:40 · 19:40(화~토) | `core/series/tga_daily.json` · `core/data/macro_free/status.json` |
 | 매크로 사건 확률 | Kalshi ↔ Polymarket | 06:45 · 18:45(매일) | `core/series/event_odds.json`(120일 기록·flags) |
+| 원자재(유가·구리·금·DBC·COT) | 야후 · CFTC | 06:05(화~토) · 18:30(월~금) | `core/series/us_cmdty.json`(board·derived·candidates·cot·hist 2023-06~) |
 | VIX 기간 구조 | 야후(풀) | 06:12(prices-daily) | 풀 bars `^VIX9D`·`^VIX3M`·`^VIX6M` |
 | 한국 거시(ECOS) | 한국은행 ECOS | 평일 18:20(macro-ecos) | `core/series/ecos_<id>.json`(일별 400일·월별 60개월) · `ecos_key100.json` · `ecos_status.json` |
 
@@ -52,6 +54,7 @@
 | TOP100 | 애널리스트 추천 추세·내부자 거래(`fh_reco.json`·`fh_insider.json`) | 그림자(기업분석 참고, 점수에 안 씀) | O-hq-핀허브 |
 | 증시 풍향계 | 순유동성 일별판(WALCL−TGA 일별−RRP)·60일 변화, VIX/VIX3M, 사건 확률 심리 | 그림자만(seoks data/shadow — core/series 등록은 검증실 매달 심사) | O-seoks-무료원천그림자 |
 | Paper·Bridge | '시장이 보는 확률' 한 줄(event_odds.json) | 편집국·COMMITTEE 판단 | O-hq-무료원천3(consumers.json 등록) |
+| Wind(매크로 보조판)·Paper·Bridge | 원자재 줄 — 유가·구리/금·금·DBC 값·3년 위치·1주 변화, COT 원유·금·구리(`us_cmdty.json`) | 표시 전용(점수 밖), 화면은 08:45 뒤 매크로 보조판과 함께 | O-hq-핵심매크로-원자재 |
 | Bridge·Paper·Stock | 한국 거시(ECOS) — Bridge 한국 판단 재료, Paper 한국면 숫자 확인, Stock 국내 ETF 해석(금리·환율 국면) | 그림자(화면·점수에 안 씀 — 쓰려면 각 앱 규칙, 풍향계·점수는 검증실 심사) | O-hq-키확인 |
 
 ## 4. 전환 판단 (전략실 몫 — 앱은 기다림)
