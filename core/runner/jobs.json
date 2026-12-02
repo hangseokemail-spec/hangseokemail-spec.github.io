@@ -3384,7 +3384,7 @@
   },
   {
    "name": "etf-probe",
-   "lane": "slow",
+   "lane": "signal",
    "repo": "seoks-ledger",
    "checkouts": [
     {
