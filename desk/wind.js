@@ -17,7 +17,7 @@
   };
   // Bridge 색 체계로 다시 칠하는 변수(풍향계 style.css의 :root 변수를 덮음)
   const THEME = `--bg:transparent;--panel:#ffffff;--card:#f6f8f9;--card2:#eef2f3;--line:#dde4e7;--line2:#cbd5d9;
-    --text:#14232e;--sub:#22323d;--muted:#46555f;--gold:#9a7420;--gold2:#7d5e18;--up:#1f8a5b;--down:#c2401c;--accent:#2456c8;`;
+    --text:#14232e;--sub:#1f2e38;--muted:#3a4852;--gold:#9a7420;--gold2:#7d5e18;--up:#1f8a5b;--down:#c2401c;--accent:#2456c8;`;
 
   // 색 바꾸기 규칙: 어두운 바탕색 → 아주 옅은 같은 빛깔, 밝은 글자색 → 진한 먹색, 파스텔 글자색 → 진하게
   const hex = c => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
@@ -88,7 +88,30 @@
   window.WIND_ZONE = zoneWord;
   // 12/2 선생님: 핵심 도표(풍향계·사분면)와 코멘트만 펼치고, 해석·과거·지표 상세는 접어 둔다
   const KEEP = el => el.matches('.wtop, .grid.g2:first-child, .wk, .pts, .wfold, .wfix') ;
+  // 사분면: 네 칸을 또렷한 색으로 다시 칠하고 글자·점을 진하게(12/2 "사분면 그래프가 가시성이 떨어짐")
+  const QUAD = [['#f4cccc', '#9b1c1c'], ['#f7e0b2', '#7a4d00'], ['#d3ddf3', '#1f3f8a'], ['#c9ebd8', '#14683e']];
+  function quad(view) {
+    view.querySelectorAll('.quad svg').forEach(svg => {
+      if (svg.dataset.qx) return; svg.dataset.qx = 1;
+      const rects = [...svg.querySelectorAll('rect')].filter(r => +r.getAttribute('width') > 40 && +r.getAttribute('height') > 40).slice(0, 4);
+      rects.forEach((r, i) => r.setAttribute('fill', QUAD[i][0]));
+      const texts = [...svg.querySelectorAll('text')];
+      texts.slice(0, 8).forEach((t, i) => { t.setAttribute('fill', QUAD[Math.floor(i / 2)][1]); t.setAttribute('opacity', i % 2 ? '.95' : '1'); if (!(i % 2)) t.setAttribute('font-weight', '800'); });
+      texts.slice(8).forEach(t => { if (!/^#9a7420$/i.test(t.getAttribute('fill') || '')) t.setAttribute('fill', '#14232e'); });
+      svg.querySelectorAll('line').forEach(l => { if (!l.getAttribute('stroke-dasharray') && +(l.getAttribute('opacity') || 1) < 1) { l.setAttribute('stroke', '#3d4f5c'); l.setAttribute('opacity', '.9'); l.setAttribute('stroke-width', '2'); } });
+      svg.querySelectorAll('circle').forEach((c, i, all) => { c.setAttribute('stroke', '#ffffff'); c.setAttribute('stroke-width', '1.5'); if (i === all.length - 1) { c.setAttribute('fill', '#9a6400'); } else c.setAttribute('fill', '#4a5a66'); });
+    });
+  }
+  const OPEN = /나스닥|시장의 변화|시장 체력|강세주|앞으로 이렇게/;
   function tidy(view) {
+    quad(view);
+    // 심리 탭: 사분면은 풍향계 탭과 겹치니 빼고, 그 칸에 '10개 지표'를 넣는다
+    const tab = (document.querySelector('#v-wind .wtab.on') || {}).dataset?.t;
+    if (tab === 'tc') {
+      const g = view.querySelector(':scope > .grid.g2'), q = g && g.querySelector('.quad');
+      const ind = [...view.querySelectorAll(':scope > .card, :scope > details.wfold > .card')].find(c => /개 지표/.test((c.querySelector('h3') || {}).textContent || ''));
+      if (q && ind) { const fold = ind.parentElement.matches('details.wfold') ? ind.parentElement : null; ind.classList.add('wtiles'); q.replaceWith(ind); if (fold) fold.remove(); }
+    }
     // 수정판 안내는 맨 아래 작은 글씨로
     view.querySelectorAll('.wcard > .note, .card > .note').forEach(n => { if (!n.classList.contains('wfix') && /^수정판/.test(n.textContent.trim())) { n.classList.add('wfix'); view.appendChild(n); } });
     // 종합의견 상자(심리·유동성 탭) 숨김 — 할 말은 코멘트가 한다
@@ -96,6 +119,7 @@
     // 코멘트 바로 아래 '판단 보조…' 안내와 탭 이동 안내는 작게
     [...view.children].forEach((el, i) => {
       if (KEEP(el) || (i === 0)) return;
+      if (OPEN.test(((el.querySelector('h3, .mh') || el.firstElementChild || el).textContent || '').slice(0, 30))) return;
       if (el.matches('.note, .wsmall')) { if (!el.classList.contains('wsmall')) el.classList.add('wsmall'); return; }
       const h = el.querySelector('h3, .mh') || el.firstElementChild || el;
       const title = (h.textContent || '').trim().split('\n')[0].slice(0, 40) || '자세히';
@@ -113,7 +137,13 @@
   const READ_CSS = `
     ${W}{color:#14232e;font-size:15px}
     ${W} .card{background:#fff!important;border:1px solid #dde4e7!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(20,35,46,.05)}
-    ${W} .cap,${W} .note,${W} .muted,${W} .sb{color:#4a5a64!important;text-align:left!important;letter-spacing:0!important}
+    ${W} .cap,${W} .note,${W} .muted,${W} .sb{color:#3a4852!important;text-align:left!important;letter-spacing:0!important}
+    ${W} .quad svg{filter:none!important}
+    ${W} .wtiles .grid.tg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+    ${W} .wtiles .grid.tg>*{background:#f8fafa!important;border:1px solid #cbd5d9!important;border-radius:10px!important;color:#14232e!important;padding:8px 10px!important}
+    ${W} .wtiles .grid.tg>* *{color:#14232e}
+    ${W} .wtiles .cap{font-size:12.5px}
+    ${W} .card b,${W} .card strong{color:#14232e}
     ${W} h3{font-family:var(--serif)!important;font-weight:900!important;font-size:19px!important;letter-spacing:-.02em}
     ${W} .wtop,${W} .grid.g2:first-child{align-items:stretch!important}
     ${W} .wtop>.card,${W} .grid.g2:first-child>.card{height:100%;display:flex;flex-direction:column}
