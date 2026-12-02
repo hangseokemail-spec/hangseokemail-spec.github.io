@@ -131,3 +131,4 @@
 {"kind": "agent", "date": "2026-12-02", "at": "11:11:42", "app": "picker", "task": "monthly", "role": "채점자2", "model": "opus", "tokens": 129353, "tools": 11, "ms": 81205, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-02", "at": "11:11:42", "app": "picker", "task": "monthly", "start": "10:37", "end": "11:15", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-02", "at": "11:42:29", "app": "hq", "task": "주문서실행기-정기1117", "start": "11:26", "end": "11:45", "edition": "자동", "late_min": null, "missing": null, "note": "편지 15장·VIX 수정판·close_fix·리포트함 확인, 하위 일꾼 없음"}
+{"kind": "run", "date": "2026-12-02", "at": "11:48:39", "app": "hq", "task": "주문서실행기-바로-새프로젝트흐름", "start": "11:43", "end": "11:50", "edition": "자동", "late_min": null, "missing": null, "note": "지시서는 수신기가 먼저 처리 — 남은 picker 3(/calc) 구현, 하위 일꾼 없음"}
