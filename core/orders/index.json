@@ -25,8 +25,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "d15cc9adc772",
-  "updated": "2026-12-02 11:35 KST",
+  "hash": "dad6e270ce66",
+  "updated": "2026-12-02 11:42 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -69,7 +69,8 @@
   "open": [
    "O-stock-리포트함"
   ],
-  "pending": true
+  "pending": false,
+  "done_hash": "dfd6e942e290"
  },
  "top100": {
   "hash": "b1964cacf0bd",

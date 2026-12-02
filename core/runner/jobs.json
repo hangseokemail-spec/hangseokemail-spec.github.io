@@ -3056,7 +3056,7 @@
    "lane": "slow",
    "repo": "seoks-ledger",
    "where": "server",
-   "timeout_min": 15,
+   "timeout_min": 40,
    "cron": [
     "37 10 * * *",
     "37 22 * * *"
@@ -3092,7 +3092,7 @@
    "where_why": "링크된 네이버 리서치 원문을 크롬으로 받음",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만)"
+   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분"
   },
   {
    "name": "stock-toss-check",
@@ -3263,12 +3263,12 @@
    "name": "report-gather",
    "lane": "slow",
    "repo": "seoks-ledger",
-   "once": "2026-12-01T22:50",
-   "once_until": "2026-12-02T03:30",
+   "once": "2026-12-02T13:00",
+   "once_until": "2026-12-02T20:00",
    "cmd": [
     "python3 \"$RUNNER_HUB/core/reports/drive.py\" gather --ledger ."
    ],
-   "timeout_min": 90,
+   "timeout_min": 240,
    "nice": 15,
    "commit": {
     "paths": [
@@ -3280,7 +3280,7 @@
    "where_why": "서버 share/reports/keep 원문과 드라이브 연결이 서버에만",
    "mem_mb": 80,
    "mem_src": "추정(rclone 받기·올리기)",
-   "note": "O-hq-리포트함일원화 ③ 한 번 모으기(지우지 않음): seoks-ledger reports/<YYYY-MM>/ PDF·서버 share/reports/keep 원문·드라이브 AI/Seoks App/리포트·AI/석스 페이퍼/리포트(그 안 적용완료 → 반영완료)를 리포트함으로 복사. 같은 md5면 건너뜀, 옛 자리는 그대로. 개수는 reports/drive/gather.json. 다시 돌리려면 once 값을 바꿈",
+   "note": "O-hq-리포트함일원화 ③ 한 번 모으기(지우지 않음): seoks-ledger reports/<YYYY-MM>/ PDF·서버 share/reports/keep 원문·드라이브 AI/Seoks App/리포트·AI/석스 페이퍼/리포트(그 안 적용완료 → 반영완료)를 리포트함으로 복사. 같은 md5면 건너뜀, 옛 자리는 그대로. 개수는 reports/drive/gather.json. 다시 돌리려면 once 값을 바꿈 · 12/2 실행기: 12/1 22:50 첫 회차가 90분 한도로 끊김(rc=124) → 같은 md5는 건너뛰므로 12/2 13:00에 한도 240분으로 다시",
    "tested": "12/1 작업공간 가짜 rclone으로 네 곳 복사·두 번째 실행 모두 '이미 있음' 시험"
   },
   {
