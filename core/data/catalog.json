@@ -24,10 +24,19 @@
   "alpaca:us_daily",
   "alpaca:us_live",
   "kiwoom:kr_daily",
+  "home_pc",
   "kiwoom:kr_etf_nav",
   "kiwoom:kr_etf_all",
   "datagokr_etf:etf_fund_flow",
   "datagokr_etf:kr_etf_daily",
+  "ecos:base_rate",
+  "ecos:current_account",
+  "ecos:exports",
+  "ecos:key100",
+  "ecos:ktb10y",
+  "ecos:ktb3y",
+  "ecos:m2",
+  "ecos:usdkrw",
   "macro_free:tga_daily",
   "macro_more:us_mmf",
   "macro_more:us_ratios",
@@ -471,7 +480,8 @@
      "name": "Active ETF"
     }
    ],
-   "fresh": "-"
+   "fresh": "-",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "kiwoom:kr_etf_nav",
@@ -657,7 +667,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:current_account",
@@ -685,7 +696,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:exports",
@@ -713,7 +725,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:key100",
@@ -741,7 +754,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:ktb10y",
@@ -781,7 +795,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:ktb3y",
@@ -821,7 +836,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:m2",
@@ -841,7 +857,8 @@
    "status": "그림자",
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "id": "ecos:usdkrw",
@@ -881,7 +898,8 @@
    ],
    "last": "2026-12-03 05:32",
    "max_age_h": 75.0,
-   "fresh": "ok"
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
   },
   {
    "cat": "매크로·유동성",

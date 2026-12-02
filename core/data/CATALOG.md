@@ -14,10 +14,19 @@
 - `alpaca:us_daily` 풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보 — 미국 가격, 그림자
 - `alpaca:us_live` 스냅샷 최근 체결(IEX) vs 풀 quote.json — 미국 가격, 그림자
 - `kiwoom:kr_daily` 국내 일봉(수정주가) 최근 5봉 — 풀(야후·네이버)과 같은 날 종가 대조, 0.2% 넘으면 기록 — 국내 가격, 그림자
+- `home_pc` RISE 2개 그날 보유(KB 사이트가 서버 IP 차단) — 꺼지면 WiseReport로 하루 늦게 — ETF, 공식
 - `kiwoom:kr_etf_nav` Active ETF 53개 NAV·괴리율·추적오차(O-etf-6) — ETF, 공식
 - `kiwoom:kr_etf_all` 국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량 — ETF, 그림자
 - `datagokr_etf:etf_fund_flow` 상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합 — ETF, 막힘
 - `datagokr_etf:kr_etf_daily` 국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가 — ETF, 막힘
+- `ecos:base_rate` 722Y001/M/0101000 한국은행 기준금리 — 매크로·유동성, 그림자
+- `ecos:current_account` 301Y013/M/000000 경상수지(백만달러) — 매크로·유동성, 그림자
+- `ecos:exports` 901Y118/M/T002 수출금액(통관, 천달러) — 매크로·유동성, 그림자
+- `ecos:key100` KeyStatisticList 100대 통계지표 최신 값 — 매크로·유동성, 그림자
+- `ecos:ktb10y` 817Y002/D/010210000 국고채 10년 — 매크로·유동성, 그림자
+- `ecos:ktb3y` 817Y002/D/010200000 국고채 3년 — 매크로·유동성, 그림자
+- `ecos:m2` 161Y005/M/BBHS00 M2(평잔, 계절조정) — 매크로·유동성, 그림자
+- `ecos:usdkrw` 731Y001/D/0000001 원/달러 매매기준율 — 매크로·유동성, 그림자
 - `macro_free:tga_daily` TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름 — 매크로·유동성, 그림자
 - `macro_more:us_mmf` 표시 전용. 봇 차단(12/3 시험 403) — 막히면 빈 채로 — 매크로·유동성, 그림자
 - `macro_more:us_ratios` HYG÷IEF·구리÷금, M11·M12(60일 변화율) — 매크로·유동성, 그림자
