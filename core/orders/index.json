@@ -57,13 +57,14 @@
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "5bfbe584c27b",
-  "updated": "2026-12-02 08:49 KST",
+  "hash": "f4372e6d6156",
+  "updated": "2026-12-02 17:16 KST",
   "open": [
    "O-seoks-리포트함",
-   "O-seoks-신저가목록"
+   "O-seoks-신저가목록",
+   "O-seoks-코멘트관점"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "5bfbe584c27b"
  },
  "stock": {
