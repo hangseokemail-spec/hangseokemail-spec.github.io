@@ -66,7 +66,7 @@ h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(
 .dateline b{color:var(--ink);font-weight:700}
 .confirm{margin:-4px 0 8px;font-size:12.5px;color:var(--mute);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
 .confirm b{color:var(--ink2);font-weight:600}
-h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px);line-height:1.3;letter-spacing:-.035em;margin:0;max-width:none}
+h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px);line-height:1.3;letter-spacing:-.035em;margin:0;max-width:none;text-align:justify;text-align-last:left;word-break:keep-all}
 .lede{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.9;color:var(--ink2);margin:20px 0 0;max-width:none;text-align:justify;word-break:keep-all}
 .review{max-width:none;margin-top:22px}
 .review p{font-size:16.5px;line-height:1.9;margin:0 0 14px;text-align:justify;word-break:keep-all}
@@ -107,6 +107,27 @@ h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px
 .diff .two b{display:block;font-size:15px;margin-bottom:2px;text-align:left}
 .diff .same{margin:12px 0 0;font-size:14.5px;color:var(--ink2);padding-top:10px;border-top:1px dashed var(--rule)}
 
+/* 12/2 선생님 "아~ 도망가라는 거구나, 조심하라는 거구나, 사라는 거구나" — 세 계기판을 한 마디로 */
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin-top:22px;padding:16px 20px;border-radius:14px;border:2px solid var(--vc);background:color-mix(in srgb,var(--vc) 9%,#fff)}
+.verdict .word{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;color:var(--vc);line-height:1}
+.verdict .do{font-size:17px;font-weight:800;line-height:1.5;text-align:left}
+.verdict .why{font-size:13.5px;color:var(--ink2);line-height:1.6;text-align:left}
+.verdict .why span{display:inline-block;margin-right:10px;white-space:nowrap}
+.verdict .scale{grid-column:1/-1;display:flex;gap:4px;margin-top:6px}
+.verdict .scale i{flex:1;height:7px;border-radius:4px;background:#dfe5e8}
+.verdict .scale i.on{background:var(--vc)}
+.verdict .ends{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+@media (max-width:600px){.verdict{grid-template-columns:1fr}.verdict .word{grid-row:auto}}
+/* 12/2 선생님: 세 모델 원형 그래프 한 줄에 셋 — 비교하기 편하게 */
+.donuts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.donuts3>div{background:var(--card);border:1px solid var(--hair);border-top:4px solid var(--c);border-radius:14px;padding:12px 12px 14px;text-align:center}
+.donuts3 h3{margin:0 0 4px;font-size:16px;font-weight:900}
+.donuts3 h3 small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.donuts3 svg{width:100%;max-width:190px;height:auto;display:block;margin:0 auto}
+.donuts3 ul{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px;text-align:left}
+.donuts3 li{display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px dashed var(--hair)}
+.donuts3 li b{font-weight:800}
+@media (max-width:600px){.donuts3{gap:6px}.donuts3>div{padding:8px 6px 10px}.donuts3 h3{font-size:14px}.donuts3 ul{font-size:11.5px}}
 .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .gauge{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 14px 16px;text-align:center}
 .gauge h3{margin:0;font-size:15.5px;font-weight:800}
@@ -671,6 +692,23 @@ const STANCE_TAKE = {
 };
 const windTake = p => p >= 80 ? '석 달 앞만 보면 기회 쪽이다. 크게 빠지는 날 겁먹고 다 팔 이유는 적다.' : p >= 50 ? '날씨가 평범하니 이 바늘보다 위험 바늘을 더 눈여겨본다.' : '바람이 약하다. 좋은 뉴스가 나와도 오름세가 오래가지 않을 수 있다.';
 const RISK_TAKE = {'정상': '평소처럼 투자해도 된다.', '주의': '새로 살 때 한 번 더 따져 본다.', '경계': '한 번에 많이 사지 말고 나눠 산다.', '위험': '앞으로 2~4주는 흔들림이 클 수 있다. 한 번에 많이 사지 말고, 산 것은 팔 값을 미리 정해 둔다.', '심각': '주식 비중을 줄이고 현금을 늘릴 때다.'};
+const VERDICT = {  // 국면(Brief 결론)이 뼈대, 위험·방향 바늘이 단서를 붙인다
+  '공격': {w: '사라', c: '#1f7a4d', d: '오를 힘이 강하다. 계획한 만큼 산다.'},
+  '확대': {w: '조금씩 더 사라', c: '#4f8a3a', d: '흐름이 좋아진다. 나눠서 비중을 늘린다.'},
+  '중립': {w: '기다려라', c: '#6b7b85', d: '새로 사지 말고 가진 것을 점검한다.'},
+  '축소': {w: '조심해라', c: '#c98a2e', d: '서둘러 사지 않는다. 사더라도 조금만, 나눠서.'},
+  '방어': {w: '도망가라', c: '#c2401c', d: '새로 사지 말고 비중을 줄인다.'}};
+function verdictHtml(e, dir, risk) {
+  const v = VERDICT[e.stance] || VERDICT['중립'], i = Math.max(0, STANCE.indexOf(e.stance)), extra = [];
+  if (['위험', '심각'].includes(risk.label) && e.stance !== '방어') extra.push('앞으로 2~4주는 급락을 조심');
+  if ((dir.pct || 0) >= 80 && ['축소', '방어'].includes(e.stance)) extra.push('크게 빠지는 날 겁먹고 다 팔지는 않는다');
+  if ((dir.pct || 0) < 50 && ['공격', '확대'].includes(e.stance)) extra.push('오름세가 오래가지 않을 수 있다');
+  return `<div class="verdict" style="--vc:${v.c}"><div class="word">${esc(v.w)}</div>
+    <div class="do">${esc(v.d)}${extra.length ? ' 단, ' + esc(extra.join(', ')) + '.' : ''}</div>
+    <div class="why"><span>국면 <b>${esc(e.stance)}</b></span><span>방향 바늘 <b>${fmt(dir.pct)}</b>/100</span><span>위험 바늘 <b>${fmt(risk.value)}</b> ${esc(risk.label || '')}</span></div>
+    <div class="scale">${['사라', '조금씩 더 사라', '기다려라', '조심해라', '도망가라'].map((x, k) => `<i class="${k === i ? 'on' : ''}" title="${x}"></i>`).join('')}</div>
+    <div class="ends"><span>사라</span><span>기다려라</span><span>도망가라</span></div></div>`;
+}
 async function loadEdition(date) {
   D.eidx = D.eidx || await get('../core/bridge/editions/index.json');
   const ed = date && D.eidx.list.includes(date) ? date : D.eidx.latest;
@@ -695,6 +733,7 @@ async function showBrief(date) {
       ${e.confirm ? (() => { const c = String(e.confirm), i = c.indexOf(': '); return `<p class="confirm" title="${esc(c)}">✓ <b>${esc(i > 0 ? c.slice(0, i) : c)}</b>${i > 0 ? ' · ' + esc(c.slice(i + 1).trim()) : ''}</p>`; })() : ''}
       <h1 class="head">${esc(e.headline)}</h1>
       <p class="lede" data-g>${esc(e.lede)}</p>
+      ${verdictHtml(e, dir, risk)}
       <div class="gauges">
         <div class="gauge"><h3>오늘의 국면<small>오늘 시장을 대하는 태도</small></h3>${dial(Object.assign(STANCE_SEGS.map((g, i) => i === si ? g : {...g, color: '#e4eaec', ink: '#7a8992'}), {ends: STANCE_SEGS.ends}), (si + .5) / 5, wide)}
           <div class="v">${esc(e.stance)}</div>${gtext(G[0])}</div>
@@ -806,6 +845,8 @@ function donut(rows, color) {
   const tot = rows.reduce((x, y) => x + y.plan, 0), segs = rows.map(x => ({w: x.plan, c: color[x.t]}));
   if (tot < 100) segs.push({w: 100 - tot, c: '#e4eaec'});
   const p = (a, rr) => `${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`;
+  const full = segs.filter(g => g.w > 0).length === 1;  // 한 종목 100%면 원 하나(호 시작·끝이 겹쳐 안 보이던 문제, 12/2)
+  if (full) { const g = segs.find(x => x.w > 0); s += `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${g.c}" stroke-width="${R - r}"/>`; segs.length = 0; }
   segs.forEach(g => { if (g.w <= 0) return; const a1 = a0 + Math.min(g.w, 99.999) / 100 * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0;
     s += `<path d="M${p(a0, R)}A${R} ${R} 0 ${big} 1 ${p(a1, R)}L${p(a1, r)}A${r} ${r} 0 ${big} 0 ${p(a0, r)}Z" fill="${g.c}" stroke="#fff" stroke-width="1.5"/>`; a0 = a1; });
   const stock = rows.filter(x => !CASHLIKE.includes(x.t)).reduce((x, y) => x + y.plan, 0);
@@ -1068,7 +1109,7 @@ function wkDraw() {
 }
 /* ---------- Model Portfolio: 규칙 모델 셋(2026-12-02 선생님 결정 — 협의체 모델 둘 은퇴). 자료 core/model/target/(서버 bridge-target 화~토 06:20) ---------- */
 const RM = {Keel: {ko: '용골 · 안정형', c: '#1f6f6a'}, Alpha: {ko: '알파 · 시장 초과형', c: '#9c7a2b'}, Spinnaker: {ko: '스피네이커 · 공격형', c: '#7a4fb0'}, SPY: {ko: 'S&P 500', c: '#7a8992'}, QQQ: {ko: '나스닥 100', c: '#3d4f5c'}};
-const RH = {QQQ: '#3d4f5c', TQQQ: '#7a4fb0', QLD: '#9a7cc8', SPY: '#7a8992', SMH: '#b0673a', XLK: '#3e7cb1', XLY: '#4f8a5b', XLC: '#8a4f6e', IWM: '#6d6fa8', IEF: '#c9a85a', GLD: '#d4b23c', BIL: '#cbd5d9'};
+const RH = {QQQ: '#3d4f5c', TQQQ: '#7a4fb0', QLD: '#9a7cc8', SPY: '#7a8992', SMH: '#b0673a', XLK: '#3e7cb1', XLY: '#4f8a5b', XLC: '#8a4f6e', IWM: '#6d6fa8', IEF: '#c9a85a', GLD: '#d4b23c', BIL: '#9fb0b8'};
 const PER = [['1M', '1개월'], ['3M', '3개월'], ['YTD', '연초 이후'], ['1Y', '1년']];
 const RHN = {BIL: '단기 국채(현금처럼)', IEF: '중기 국채', TQQQ: '나스닥 100 3배', QLD: '나스닥 100 2배', GLD: '금'};
 async function loadRM() {
@@ -1133,6 +1174,8 @@ async function showModel() {
   el.innerHTML = `
     <h1 class="mt">세 모델 포트폴리오</h1>
     <p class="note read">${L ? kdate(L.start) : ''} 미국 종가에 세 모델과 S&amp;P 500·나스닥 100을 모두 10만 달러로 놓고 시작했다. 미국 장이 끝나면 서버가 규칙대로 다음 장 비중을 정하고, 평가는 실제 ETF 수익률로 코드가 한다. ${out.length === 3 ? '오늘은 세 모델 모두 방어 중이다 — 추세가 살아날 때까지 국채에서 기다린다.' : out.length ? `${out.join('·')}는 방어 중, ${ks.filter(k => !out.includes(k)).join('·')}는 시장에 들어가 있다.` : '세 모델 모두 시장에 들어가 있다.'} 투자 권유가 아니다.</p>
+    <div class="donuts3">${ks.map(k => { const rows = Object.entries(P[k].holdings || {}).sort((x, y) => y[1] - x[1]).map(([t, w]) => ({t, plan: w * 100})), color = {}; rows.forEach(x => color[x.t] = RH[x.t] || '#5b6b75');
+      return `<div style="--c:${RM[k].c}"><h3>${k}<small>${RM[k].ko}</small></h3>${donut(rows, color)}<ul>${rows.slice(0, 5).map(x => `<li><span><i class="dot" style="background:${color[x.t]}"></i><b>${esc(x.t)}</b></span><span class="num">${fmt(x.plan, 0)}%</span></li>`).join('')}</ul></div>`; }).join('')}</div>
     <div class="ports three">${ks.map(k => rmCard(k, P[k], s)).join('')}</div>
     <h2 class="sec">지수와 수익률 비교 <small>같은 날 10만 달러에서 출발 · 검증은 2007년부터 모의</small></h2>
     <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th><th>2007~ 연수익</th><th class="opt">2007~ 최대 낙폭</th></tr></thead><tbody>
