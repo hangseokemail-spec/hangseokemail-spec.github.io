@@ -54,6 +54,60 @@
         "stock": {"mode": "primary", "feeds": ["kr_etf_daily"], "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3"}
       }
     },
+    "ecos": {
+      "name": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+      "code": "core/data/feed_ecos.py",
+      "keys": [
+        "ECOS_API_KEY"
+      ],
+      "job": "macro-ecos 평일 18:20(서버)",
+      "hub": "core/series/ecos_<id>.json(작은 시계열) · ecos_key100.json(100대 통계 오늘 값) · ecos_status.json(머리)",
+      "feeds": {
+        "base_rate": "722Y001/M/0101000 한국은행 기준금리",
+        "usdkrw": "731Y001/D/0000001 원/달러 매매기준율",
+        "ktb3y": "817Y002/D/010200000 국고채 3년",
+        "ktb10y": "817Y002/D/010210000 국고채 10년",
+        "exports": "901Y118/M/T002 수출금액(통관, 천달러)",
+        "m2": "161Y005/M/BBHS00 M2(평잔, 계절조정)",
+        "current_account": "301Y013/M/000000 경상수지(백만달러)",
+        "key100": "KeyStatisticList 100대 통계지표 최신 값"
+      },
+      "consumers": {
+        "bridge": {
+          "mode": "shadow",
+          "feeds": [
+            "base_rate",
+            "ktb3y",
+            "ktb10y",
+            "usdkrw",
+            "exports",
+            "current_account"
+          ],
+          "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀"
+        },
+        "paper": {
+          "mode": "shadow",
+          "feeds": [
+            "usdkrw",
+            "ktb3y",
+            "ktb10y",
+            "base_rate",
+            "key100"
+          ],
+          "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단"
+        },
+        "stock": {
+          "mode": "shadow",
+          "feeds": [
+            "base_rate",
+            "ktb3y",
+            "ktb10y",
+            "usdkrw"
+          ],
+          "use": "국내 ETF 백테스트 해석(금리·환율 국면) — 화면엔 아직 안 씀"
+        }
+      }
+    },
     "alpaca": {
       "name": "알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용)",
       "code": "core/data/alpaca.py",

@@ -15,6 +15,7 @@
 | 미국 재무부 FiscalData(키 없음) | 서버 `core/data/macro_free.py tga` | TGA 일별 닫는 잔고(2015~, 10억 달러) — FRED WTREGEN(주간, 목~수 7일 평균에 가까움: 12/3 대조 152주 중 105주가 1% 안)보다 며칠 빠름 | 미 동부 다음 영업일 16시쯤 올라옴, 2022-04 전은 줄 이름이 다름(코드가 맞춤) | O-hq-무료원천3 |
 | Kalshi·Polymarket 공개 API(키 없음) | 서버 `core/data/macro_free.py odds` | 시장이 보는 확률 — 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비, 두 곳 10%p 넘게 다르면 표시 | 매크로 시장만(정치·선거·스포츠 안 받음), 경기침체는 두 곳 기준이 조금 다름(NBER 그해 vs 그해 말까지) | O-hq-무료원천3 |
 | 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
+| 한국은행 ECOS(12/3 더함) | 서버(`ECOS_API_KEY`, 무료, `core/data/feed_ecos.py`) | 한국 거시 공식 통계 — 기준금리·국고채 3년/10년·원/달러(매매기준율)·수출(통관)·M2·경상수지 + 100대 통계 오늘 값 | 일별은 그날 저녁, 월별은 한두 달 늦게 나옴 | O-hq-키확인 |
 
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)
 | 묶음 | 원천(1순위 ↔ 대조) | 시각 KST | 허브 요약 |
@@ -31,6 +32,7 @@
 | TGA 일별 | 재무부 FiscalData | 06:40 · 19:40(화~토) | `core/series/tga_daily.json` · `core/data/macro_free/status.json` |
 | 매크로 사건 확률 | Kalshi ↔ Polymarket | 06:45 · 18:45(매일) | `core/series/event_odds.json`(120일 기록·flags) |
 | VIX 기간 구조 | 야후(풀) | 06:12(prices-daily) | 풀 bars `^VIX9D`·`^VIX3M`·`^VIX6M` |
+| 한국 거시(ECOS) | 한국은행 ECOS | 평일 18:20(macro-ecos) | `core/series/ecos_<id>.json`(일별 400일·월별 60개월) · `ecos_key100.json` · `ecos_status.json` |
 
 ## 3. 앱별 가져가기 (모두 풀 파일 읽기, `mode: shadow`로 시작 — `consumers.json` 같은 칸)
 | 앱 | 새로 가져갈 것 | 화면에는 | 주문 |
@@ -44,6 +46,7 @@
 | Paper·SEOKONOMY | 국내 업종·외국인·기관 수급 한 줄, 알파카 뉴스 피드 | 편집국 판단 | O-paper-키움수급 |
 | 증시 풍향계 | 순유동성 일별판(WALCL−TGA 일별−RRP)·60일 변화, VIX/VIX3M, 사건 확률 심리 | 그림자만(seoks data/shadow — core/series 등록은 검증실 매달 심사) | O-seoks-무료원천그림자 |
 | Paper·Bridge | '시장이 보는 확률' 한 줄(event_odds.json) | 편집국·COMMITTEE 판단 | O-hq-무료원천3(consumers.json 등록) |
+| Bridge·Paper·Stock | 한국 거시(ECOS) — Bridge 한국 판단 재료, Paper 한국면 숫자 확인, Stock 국내 ETF 해석(금리·환율 국면) | 그림자(화면·점수에 안 씀 — 쓰려면 각 앱 규칙, 풍향계·점수는 검증실 심사) | O-hq-키확인 |
 
 ## 4. 전환 판단 (전략실 몫 — 앱은 기다림)
 - **2주 일치율 99% 넘으면**: 국내 일봉 1순위 → 키움(ka10081), 국내 ETF 목록 1순위 → 공공데이터(이미 Stock 목록은 풀 먼저).

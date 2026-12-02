@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -5206,6 +5206,37 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 요청 8번 안팎)",
    "need_1201": "아니오"
+  },
+  {
+   "name": "macro-ecos",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "ECOS_API_KEY"
+   ],
+   "cron": [
+    "20 18 * * 1-5"
+   ],
+   "once": "2026-12-03T05:32",
+   "once_until": "2026-12-03T12:00",
+   "cmd": [
+    "python3 core/data/feed_ecos.py --out core/series"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/series/ecos_*.json"
+    ],
+    "message": "한국은행 ECOS 경제통계 {kst_date} {kst_hm}(서버) — O-hq-키확인",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 8번)",
+   "need_1201": "아니오",
+   "note": "O-hq-키확인(12/3 선생님 05:16 한국은행 키): ECOS 7계열(기준금리·원/달러·국고채 3년/10년·수출·M2·경상수지) 일별 400일·월별 60개월 + 100대 통계 오늘 값 → core/series/ecos_<id>.json·ecos_key100.json·ecos_status.json. 그림자(화면·점수에 안 씀) — 쓰는 곳 consumers.json sources.ecos. 12/3 05:32 첫 실행 한 번(once), 그 뒤 평일 18:20"
   }
  ],
  "server": {
