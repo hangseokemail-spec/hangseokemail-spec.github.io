@@ -253,8 +253,7 @@
         <span class="t10-v ${VC(p.v)}">${esc(p.v || '')}</span>
         <span class="t10-ph">${esc(p.p || '')}${kind === 'real' && p.sepa ? sepaChip(p.sepa.sv, p.sepa.st, p.sepa.tt, p.sepa.rs) : ''}</span>
         <span class="t10-px">그날 종가 <b>${num(p.px)}</b>${p.b1 != null ? ` · 1차 매수 ${num(p.b1)}` : ''}</span>
-        ${res(p)}
-        <span class="t10-btns">${coBtn(p.t)}</span></li>`;
+        ${res(p)}</li>`;
     const xs = kind === 'sim' ? picks.map((p) => p.x20) : picks.map((p) => (p.x20 != null ? p.x20 : (p.since || 0) > 0 ? p.xnow : null)).filter((v) => v != null);
     const good = xs.filter((v) => v > 0).length;
     const verdict = !n ? '이날은 고른 종목이 없었어요.' : !xs.length ? '아직 결과가 나올 만큼 날이 지나지 않았어요.'
@@ -291,7 +290,6 @@
         <span class="t10-ph">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}</span>
         <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
-        <span class="t10-btns">${z.top === false ? '' : coBtn(z.t)}</span>
       </li>`;
     box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${calBtn()}</div></div>${calHtml()}
       <div class="t10-hero t${tier}">
