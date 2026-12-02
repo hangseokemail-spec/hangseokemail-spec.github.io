@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-03 06:50 KST",
- "ok": true,
+ "checked_at": "2026-12-03 07:43 KST",
+ "ok": false,
  "items": [
   {
    "id": "paper",
    "app": "Seok's Paper",
    "owner": "다른 계정 · Paper 프로젝트",
    "retry": null,
-   "expected": "2026-12-02",
-   "actual": "2026-12-02",
+   "expected": "2026-12-03",
+   "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
   },
@@ -27,7 +27,7 @@
    "app": "증시 풍향계",
    "owner": "다른 계정 · 현황판 프로젝트",
    "retry": null,
-   "expected": "2026-12-01",
+   "expected": "2026-12-02",
    "actual": "2026-12-02",
    "state": "ok",
    "msg": ""
@@ -47,7 +47,7 @@
    "app": "Seok's Picker 판정",
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
-   "expected": "2026-12-01",
+   "expected": "2026-12-02",
    "actual": "2026-12-02",
    "state": "ok",
    "msg": "",
@@ -78,10 +78,10 @@
    "app": "TOP100 일봉",
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
-   "expected": "2026-12-01",
+   "expected": "2026-12-02",
    "actual": "2026-12-01",
-   "state": "ok",
-   "msg": ""
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "top100_live",
@@ -98,7 +98,7 @@
    "app": "TOP100 가격 날짜",
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
-   "expected": "2026-12-01",
+   "expected": "2026-12-02",
    "actual": "2026-12-02",
    "state": "ok",
    "msg": ""
@@ -139,11 +139,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "5.05",
-   "expected": "2026-12-01",
+   "actual": "5.08",
+   "expected": "2026-12-02",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-02"
+   "pub": "2026-12-03"
   },
   {
    "id": "content:paper:spx",
@@ -151,11 +151,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "7,404.20",
-   "expected": "2026-12-01",
+   "actual": "7,401.26",
+   "expected": "2026-12-02",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-02"
+   "pub": "2026-12-03"
   },
   {
    "id": "content:paper:vix",
@@ -163,11 +163,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "19.26",
-   "expected": "2026-12-01",
+   "actual": "18.38",
+   "expected": "2026-12-02",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-02"
+   "pub": "2026-12-03"
   },
   {
    "id": "content:paper:kospi",
@@ -175,11 +175,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "5,284.58",
-   "expected": "2026-12-01",
+   "actual": "5,348.86",
+   "expected": "2026-12-02",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-02"
+   "pub": "2026-12-03"
   },
   {
    "id": "content:wind:spx",
@@ -422,5 +422,5 @@
  "content_warn": [
   "content:wind:fg"
  ],
- "summary": "늦음 0 · 주의 7 (내용 1)"
+ "summary": "늦음 1 · 주의 7 (내용 1)"
 }
