@@ -278,6 +278,118 @@
    "note": "SLC 2Gb 256MBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
   },
   {
+   "id": "fred:BAMLH0A0HYM2",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "하이일드 스프레드",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:CPIAUCSL",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "소비자물가(CPI)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DFF",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "연방기금 실효금리",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DGS10",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "미 10년물 금리",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DGS2",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "미 2년물 금리",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:DTWEXBGS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "달러 지수(광의)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:ICSA",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "신규 실업수당 청구",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:RRPONTSYD",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "역레포 잔액",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:T10Y2Y",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "10년−2년",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:T10Y3M",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "10년−3개월",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:UNRATE",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "실업률",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:VIXCLS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "VIX",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:WALCL",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "연준 총자산",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:WTREGEN",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "재무부 일반계정(TGA)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "twse:rev_2303",
    "stage": "관찰",
    "src": "twse",

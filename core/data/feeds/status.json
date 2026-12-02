@@ -14,5 +14,18 @@
   "last_ok": "2026-12-02T15:59:29+09:00",
   "ok": true,
   "taiwan_rows_added": 20
+ },
+ "feed-macro": {
+  "at": "2026-12-02T16:00:38+09:00",
+  "earnings_dates": 6,
+  "eps_snapshots": 6,
+  "error_sample": [],
+  "errors": 0,
+  "fail_streak": 0,
+  "fred_rows_added": 28159,
+  "last_ok": "2026-12-02T16:00:38+09:00",
+  "macro_dates": 42,
+  "nasdaq_failed_days": 0,
+  "ok": true
  }
 }
