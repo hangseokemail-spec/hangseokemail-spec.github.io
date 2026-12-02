@@ -1,6 +1,6 @@
 {
   "_설명": "공동 시세 풀을 가져가는 앱 목록(O-hq-공동시세풀 2026-12-01). 앱마다 필요한 종목(universe)·일봉 깊이(daily_from)·장중 빈도(live_min, 0이면 장중 안 씀)·묵어도 되는 한도(max_age)·전환 상태(mode). pool.py는 이 파일의 합집합만 받는다. 앱이 새 종목이 필요하면 universe에 경로나 static을 더한다(코드는 그대로). mode: shadow = 앱이 예전처럼 직접 받고 풀과 비교만 / pool = 풀 먼저, 풀에 없거나 묵었을 때만 앱이 직접 / off = 아직 안 씀. 규칙 원본 core/data/PRICES.md",
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "pool": {
     "daily_rounds_kst": {"us": ["06:12", "06:26 예비(묵은 것만)", "07:40 예비(묵은 것만)"], "kr": ["16:40", "17:20 예비(묵은 것만)"]},
     "live_every_min": 5,
@@ -28,10 +28,12 @@
         "etf": {"mode": "primary", "feeds": ["kr_etf_nav"], "use": "Active ETF 탭 괴리율·NAV(O-etf-6 — 이미 화면 몫)"},
         "etf_all": {"mode": "shadow", "feeds": ["kr_etf_all"], "use": "Active ETF 탭·Bridge 국내 ETF — ka40003 값과 서로 대조(nav_check), 화면엔 아직 안 씀"},
         "prices_kr": {"mode": "shadow", "feeds": ["kr_daily"], "use": "공동 시세 풀 국내 일봉 — 2주 일치율 99% 넘으면 국내 1순위 전환 후보(전략실 판단)"},
-        "picker": {"mode": "shadow", "feeds": ["us_rank"], "use": "신고가 개수 교차 확인(Picker hilo vs 키움)"},
-        "wind": {"mode": "shadow", "feeds": ["us_rank"], "use": "시장 폭 nh/nl 교차 확인(Finviz vs 키움) — 점수 편입은 검증실 심사 뒤"},
-        "paper": {"mode": "shadow", "feeds": ["kr_flow"], "use": "한국 시장 한 줄 원자료(외국인·기관·개인 순매수) — 지금 지면에 안 씀"},
-        "bridge": {"mode": "shadow", "feeds": ["kr_flow", "kr_etf_all"], "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀"}
+        "picker": {"mode": "shadow", "feeds": ["us_rank"], "use": "신고가 개수 교차 확인(Picker hilo vs 키움) · 미국 업종별 기간 수익률(usa23000) 섹터 흐름 대조(O-picker-키움교차)"},
+        "wind": {"mode": "shadow", "feeds": ["us_rank"], "use": "시장 폭 nh/nl 교차 확인(Finviz vs 키움) — 점수 편입은 검증실 심사 뒤(O-seoks-키움폭)"},
+        "paper": {"mode": "shadow", "feeds": ["kr_flow"], "use": "한국 시장 한 줄 원자료(외국인·기관·개인 순매수) — 지금 지면에 안 씀 — 편집국 판단(O-paper-키움수급)"},
+        "bridge": {"mode": "shadow", "feeds": ["kr_flow", "kr_etf_all"], "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀 · 국내 ETF 괴리율 그림자(O-bridge-국내ETF괴리)"},
+        "stock": {"mode": "shadow", "feeds": ["kr_etf_all"], "use": "Stock 국내 ETF 목록 2순위(서버 etf_all.json — stock/tools/fetch_data.py pool_etf_list). 가격 ka10081은 2주 일치율 99% 뒤(O-stock-국내ETF 12/3)"},
+        "top100": {"mode": "shadow", "feeds": ["us_daily(usa06012)"], "use": "야후 실패 때 미국 일봉 대체 비교 — 화면 값은 그대로(O-top100-미국일봉대체)"}
       }
     },
     "datagokr_etf": {
@@ -48,7 +50,8 @@
       },
       "consumers": {
         "etf": {"mode": "shadow", "feeds": ["etf_fund_flow"], "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만"},
-        "hq": {"mode": "shadow", "feeds": ["kr_etf_daily"], "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인"}
+        "hq": {"mode": "shadow", "feeds": ["kr_etf_daily"], "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인"},
+        "stock": {"mode": "primary", "feeds": ["kr_etf_daily"], "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3"}
       }
     },
     "alpaca": {
@@ -90,10 +93,18 @@
           "feeds": [
             "news"
           ],
-          "use": "편집국이 쓸 수 있게 쌓기만 — 지금 지면에 안 씀"
-        }
+          "use": "편집국이 쓸 수 있게 쌓기만 — 지금 지면에 안 씀 · 편집국 판단(O-paper-키움수급)"
+        },
+        "top100": {"mode": "shadow", "feeds": ["us_daily"], "use": "미국 일봉 대체 2순위(키움 다음) — 야후 실패 때 비교만(O-top100-미국일봉대체)"}
       }
-    }
+    },
+    "home_pc": {
+      "name": "선생님 집 컴퓨터(내장 브라우저 예약 08:10·19:10)",
+      "what": "RISE 2개 그날 보유(KB 사이트가 서버 IP 차단) — 꺼지면 WiseReport로 하루 늦게",
+      "where": "seoks-ledger snap/etf/home/RISE-<날짜>.json(비공개)",
+      "consumers": {"etf": {"mode": "primary", "use": "Active ETF 판 RISE 그날 보유(O-etf-5)"}}
+    },
+    "_plan": "원천별 강점·풀 묶음·앱별 가져가기·전환 기준은 core/data/SOURCES.md(O-hq-새원천배분 12/3)"
   },
   "consumers": {
     "picker": {
