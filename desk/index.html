@@ -1026,6 +1026,7 @@ function wkDraw() {
 /* ---------- Model Portfolio: 규칙 모델 셋(2026-12-02 선생님 결정 — 협의체 모델 둘 은퇴). 자료 core/model/target/(서버 bridge-target 화~토 06:20) ---------- */
 const RM = {Keel: {ko: '용골 · 안정형', c: '#1f6f6a'}, Alpha: {ko: '알파 · 시장 초과형', c: '#9c7a2b'}, Spinnaker: {ko: '스피네이커 · 공격형', c: '#7a4fb0'}, SPY: {ko: 'S&P 500', c: '#7a8992'}, QQQ: {ko: '나스닥 100', c: '#3d4f5c'}};
 const RH = {QQQ: '#3d4f5c', TQQQ: '#7a4fb0', QLD: '#9a7cc8', SPY: '#7a8992', SMH: '#b0673a', XLK: '#3e7cb1', XLY: '#4f8a5b', XLC: '#8a4f6e', IWM: '#6d6fa8', IEF: '#c9a85a', GLD: '#d4b23c', BIL: '#cbd5d9'};
+const PER = [['1M', '1개월'], ['3M', '3개월'], ['YTD', '연초 이후'], ['1Y', '1년']];
 const RHN = {BIL: '단기 국채(현금처럼)', IEF: '중기 국채', TQQQ: '나스닥 100 3배', QLD: '나스닥 100 2배', GLD: '금'};
 async function loadRM() {
   if (D.rm) return D.rm;
@@ -1096,6 +1097,14 @@ async function showModel() {
         return `<tr><td><i class="dot" style="background:${RM[k].c}"></i><b>${nm(k)}</b></td><td>${n ? usd(n[n.length - 1] * 1000) : '–'}</td><td class="${cls(r)}"><b>${pct(r)}</b></td><td class="opt">${n ? pct(-mddOf(n)) : '–'}</td><td class="opt">${p ? fmt(p.exposure * 100, 0) + '%' : '100%'}</td>
         <td>${h ? fmt(h[0] * 100, 1) + '%' : '–'}${p ? ` <small>/ 목표 ${fmt(p.target * 100, 0)}%</small>` : ''}</td><td class="opt">${h ? '−' + fmt(h[1] * 100, 1) + '%' : '–'}${p ? ` <small>/ 한도 −${fmt(p.cap * 100, 0)}%</small>` : ''}</td></tr>`; }).join('')}
     </tbody></table>
+    <h2 class="sec">기간별 성적 <small>1개월부터 지수와 같은 기간으로 비교 · 실전 기록</small></h2>
+    <table class="board num"><thead><tr><th>이름</th>${PER.map(([k, n]) => `<th class="${k === '1Y' ? 'opt' : ''}">${n}</th>`).join('')}</tr></thead><tbody>
+      ${ks.map(k => { const pr = P[k].periods || {}, bn = (P[k].validation || {}).bench || 'SPY';
+        return `<tr><td><i class="dot" style="background:${RM[k].c}"></i><b>${k}</b><small> · ${bn === 'SPY' ? 'S&amp;P' : '나스닥'}과 비교</small></td>${PER.map(([q]) => { const x = pr[q]; if (!x) return '<td>–</td>'; const g = (x.m - x[bn]) * 100;
+          return `<td class="${q === '1Y' ? 'opt' : ''}"><b class="${cls(x.m)}">${pct(x.m * 100)}</b><small class="${cls(g)}"> ${(g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toFixed(2)}%p</small></td>`; }).join('')}</tr>`; }).join('')}
+      ${['SPY', 'QQQ'].map(b => `<tr><td><i class="dot" style="background:${RM[b].c}"></i><b>${nm(b)}</b></td>${PER.map(([q]) => { const x = (P[ks[0]].periods || {})[q]; return `<td class="${q === '1Y' ? 'opt' : ''} ${x ? cls(x[b]) : ''}">${x ? pct(x[b] * 100) : '–'}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table>
+    <p class="note">${(() => { const d = ((P[ks[0]].periods || {})['1M'] || {}).days || 0; return d < 21 ? `실전이 ${L ? kdate(L.start) : ''} 시작이라 1개월이 차기 전(지금 ${d}거래일)에는 시작 이후 성적이다. ` : ''; })()}%p는 비교 지수보다 낫거나(+) 뒤진(−) 정도. 2007년부터 검증하면 ${ks.map(k => { const v = P[k].validation || {}; return `${k}${k === 'Keel' ? '은' : '는'} ${v.bench === 'QQQ' ? '나스닥을' : 'S&amp;P를'} 이긴 달이 ${fmt((v.mwin || 0) * 100, 0)}%, 열 달에 한 번은 ${fmt(Math.abs((v.mp10 || 0) * 100), 1)}%p 넘게 뒤졌다`; }).join(' · ')}. 추세가 꺾이면 현금으로 피했다가 늦게 돌아오는 구조라 반등 초반 한두 달은 지수에 뒤지기 쉽다. 그 범위보다 크게 <b>3달 연속</b> 뒤지면 분기를 기다리지 않고 설정을 다시 고른다.${(() => { const M = T.monthly || {}, ms = Object.keys(M).sort().slice(-3); return ms.length ? ' 최근 월 성적(비교 지수 대비): ' + ms.map(m => `${m.slice(5)}월 ` + ks.map(k => { const x = M[m][k]; return x ? `${k} ${(x.gap > 0 ? '+' : x.gap < 0 ? '−' : '') + Math.abs(x.gap * 100).toFixed(1)}%p${x.out_band ? '(범위 밖)' : ''}` : ''; }).join(', ')).join(' / ') : ''; })()}</p>
     <div class="chartbox"><div class="ctl"><div class="legend">${['Keel', 'Alpha', 'Spinnaker', 'SPY', 'QQQ'].map(k => `<span><i style="background:${k === 'QQQ' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : RM[k].c};${k.length > 3 ? '' : 'opacity:.55'}"></i>${nm(k)}</span>`).join('')}</div>
       <div class="rng">${[['live', '실전'], ['hist', '검증 2007~']].map(([k, nn]) => `<button data-rm="${k}" aria-pressed="${(D.rmMode || 'live') === k}">${nn}</button>`).join('')}</div></div>
       <div id="rm-ch"></div>

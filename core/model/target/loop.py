@@ -27,9 +27,12 @@ CACHE = os.path.join(os.environ.get('RUNNER_CACHE', '/tmp'), 'bridge_target_px.c
 P = lambda f: os.path.join(HERE, f)
 MARGIN, HYST = 0.85, 0.01
 VALID = {  # 2007~ 분기 재선택 전진검증(모의, 비용 반영) — 2026-12-02 작성. 후보 묶음을 바꾸면 다시 잰다
-    'Keel': dict(oos=[0.093, 0.127], ten=[0.111, 0.126]),
-    'Alpha': dict(oos=[0.125, 0.212], ten=[0.159, 0.212]),
-    'Spinnaker': dict(oos=[0.155, 0.408], ten=[0.214, 0.268])}
+    'Keel': dict(oos=[0.093, 0.127], ten=[0.111, 0.126], bench='SPY', mwin=0.44, mp10=-0.033),
+    'Alpha': dict(oos=[0.125, 0.212], ten=[0.159, 0.212], bench='SPY', mwin=0.51, mp10=-0.051),
+    'Spinnaker': dict(oos=[0.155, 0.408], ten=[0.214, 0.268], bench='QQQ', mwin=0.49, mp10=-0.056)}
+# 단기 점검(12/2 선생님 "1달 성과부터 지수와 비교해 볼테니 감안해서"): mwin=2007~ 비교 지수를 이긴 달 비율, mp10=지수 대비 월 성적 하위 10%(정상 범위의 아래 끝).
+# 실전 월 성적이 mp10보다 나쁜 달이 3달 연속이면 분기를 기다리지 않고 다음 실행에서 재선택한다(조기 재선택).
+# 12/2 시험: 분기 재선택 점수에 월간 지수 대비 성적을 넣거나 Alpha에 S&P 바닥 몫을 두는 안은 낙폭만 키우고 월 성적은 거의 못 바꿔 넣지 않았다.
 LOGIC = {'Keel': '느린 추세 + 목표 변동성: SPY·QQQ 반반, 150일선 위일 때만, 주식 최대 80%, 남는 돈은 국채(추세가 꺾이면 단기 국채)',
          'Alpha': '성장 ETF 모멘텀 회전: QQQ·SMH·XLK·XLY·XLC·SPY·IWM 중 3·6·12개월 수익 평균 상위 3개를 월말에 교체. SPY가 150일선 −2% 아래로 내려가면 국채·단기 국채로, +2% 위로 올라오면 그날 다시 고름',
          'Spinnaker': '두 속도 레버리지: QQQ가 50일선 위면 1배, 150일선 위면 변동성 목표로 최대 2배(넘는 몫은 TQQQ). 둘 다 아래면 국채·단기 국채'}
@@ -131,7 +134,8 @@ def main():
     today = d.dK.index[-1]
     st = json.load(open(P('state.json')))
     qs = pd.Timestamp(today.year, 3 * ((today.month - 1) // 3) + 1, 1)
-    due = pd.Timestamp(st['last_review']) < qs
+    early = st.get('early_due')  # 단기 점검이 건 조기 재선택
+    due = pd.Timestamp(st['last_review']) < qs or bool(early)
     out = {'date': str(today.date()), 'made': pd.Timestamp.now(tz='Asia/Seoul').strftime('%Y-%m-%d %H:%M KST'),
            'note': '모의 규칙 모델. 투자 권유가 아님. 신호는 미국 종가 기준, 다음 장에 반영.', 'portfolios': {}}
     hold_all = {}
@@ -139,8 +143,10 @@ def main():
         cur = st['cfg'][k]
         if due:
             new, why = review(d, k, cur)
+            if early and k in early.get('models', []) and not why:
+                st['log'].append({'date': str(today.date()), 'portfolio': k, 'from': cur, 'to': cur, 'why': f"조기 재선택({early['why']}) — 다시 채점했지만 더 나은 설정이 없어 그대로"})
             if why:
-                st['log'].append({'date': str(today.date()), 'portfolio': k, 'from': cur, 'to': new, 'why': why})
+                st['log'].append({'date': str(today.date()), 'portfolio': k, 'from': cur, 'to': new, 'why': (f"조기 재선택({early['why']}) — " if early else '') + why})
                 cur = new
             st['cfg'][k] = cur
         s, hold_all[k], g_, X_ = d.run(k, cur)
@@ -173,9 +179,43 @@ def main():
         n = np.array(live['nav'][k]); out['portfolios'][k]['live'] = dict(
             since=live['start'], ret=round(float(n[-1] / n[0] - 1), 4),
             drawdown=round(float(1 - n[-1] / n.max()), 4), mdd=round(float((1 - n / np.maximum.accumulate(n)).max()), 4))
+    # 기간별 성적(실전): 1개월(21거래일)·3개월(63)·연초 이후·1년(252) — 모델과 S&P·나스닥
+    def per(n, back):
+        n = np.array(n); b = max(0, len(n) - 1 - back)
+        return round(float(n[-1] / n[b] - 1), 4)
+    ds = live['dates']; y0 = next((i for i, x in enumerate(ds) if x[:4] == ds[-1][:4]), 0)
+    y0 = max(0, y0 - 1) if y0 > 0 else 0
+    for k in E.TARGETS:
+        pr = {}
+        for lab, back in (('1M', 21), ('3M', 63), ('YTD', len(ds) - 1 - y0), ('1Y', 252)):
+            pr[lab] = {'m': per(live['nav'][k], back), 'SPY': per(live['bench']['SPY'], back), 'QQQ': per(live['bench']['QQQ'], back),
+                       'days': min(back, len(ds) - 1)}
+        out['portfolios'][k]['periods'] = pr
+    # 월말 점검: 끝난 달마다 비교 지수 대비 성적을 적고, 정상 범위(mp10) 밖 뒤처짐이 3달 연속이면 조기 재선택을 건다
+    mon = st.setdefault('monthly', {})
+    idx_m = {}
+    for i, x in enumerate(ds):
+        idx_m.setdefault(x[:7], []).append(i)
+    months = sorted(idx_m)
+    for a, b in zip(months[:-1], months[1:]):  # 마지막(진행 중) 달은 빼고
+        if a in mon:
+            continue
+        i0, i1 = max(0, idx_m[a][0] - 1), idx_m[a][-1]
+        mon[a] = {}
+        for k in E.TARGETS:
+            bn = VALID[k]['bench']; mr = live['nav'][k][i1] / live['nav'][k][i0] - 1; br_ = live['bench'][bn][i1] / live['bench'][bn][i0] - 1
+            mon[a][k] = dict(m=round(mr, 4), bench=bn, b=round(br_, 4), gap=round(mr - br_, 4), out_band=bool(mr - br_ < VALID[k]['mp10']))
+    last3 = sorted(mon)[-3:]
+    lag = [k for k in E.TARGETS if len(last3) == 3 and all(mon[m].get(k, {}).get('out_band') for m in last3)]
+    if early:
+        st.pop('early_due', None)
+    elif lag and st.get('early_month') != last3[-1]:
+        st['early_due'] = {'models': lag, 'why': f"{', '.join(lag)}가 {last3[0]}~{last3[-1]} 3달 연속 지수보다 정상 범위 밖으로 뒤처짐"}
+        st['early_month'] = last3[-1]
+    out['monthly'] = {m: mon[m] for m in sorted(mon)[-12:]}
     if due and today.month in (1, 7):
         out['diagnosis'] = {k: dict(live=out['portfolios'][k]['live'], target=E.TARGETS[k]) for k in E.TARGETS}
-    if due:
+    if due and not early:
         st['last_review'] = str(today.date())
     out['changes'] = st['log'][-5:]
     json.dump(st, open(P('state.json'), 'w'), ensure_ascii=False, indent=1)
