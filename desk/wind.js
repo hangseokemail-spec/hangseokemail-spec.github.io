@@ -12,12 +12,12 @@
   const COLOR = {
     '#98acd0': '#5b6b75', '#dfe7f7': '#2c3d48', '#e8eef8': '#2c3d48', '#f5f8ff': '#14232e', '#c6d4ee': '#3d4f5c',
     '#3a5890': '#dde4e7', '#8ea3cc': '#6b7b85', '#f5cf6a': '#9a7420', '#ffe08a': '#9a7420', '#3ee0a1': '#1f8a5b',
-    '#ff7b8a': '#c2401c', '#a9b6cf': '#7a8992', '#334155': '#cbd5d9', '#475569': '#9aa8b0', '#cbd5e1': '#7a8992',
+    '#ff7b8a': '#c2401c', '#a9b6cf': '#56656e', '#334155': '#cbd5d9', '#475569': '#9aa8b0', '#cbd5e1': '#7a8992',
     '#7dd3fc': '#2b86c5', '#fbbf24': '#c9971c', '#6ee7a0': '#2f9e63', '#a3e635': '#6b9a12',
   };
   // Bridge 색 체계로 다시 칠하는 변수(풍향계 style.css의 :root 변수를 덮음)
   const THEME = `--bg:transparent;--panel:#ffffff;--card:#f6f8f9;--card2:#eef2f3;--line:#dde4e7;--line2:#cbd5d9;
-    --text:#14232e;--sub:#2c3d48;--muted:#5b6b75;--gold:#9a7420;--gold2:#7d5e18;--up:#1f8a5b;--down:#c2401c;--accent:#2456c8;`;
+    --text:#14232e;--sub:#22323d;--muted:#46555f;--gold:#9a7420;--gold2:#7d5e18;--up:#1f8a5b;--down:#c2401c;--accent:#2456c8;`;
 
   // 색 바꾸기 규칙: 어두운 바탕색 → 아주 옅은 같은 빛깔, 밝은 글자색 → 진한 먹색, 파스텔 글자색 → 진하게
   const hex = c => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
@@ -27,7 +27,7 @@
   function relight(prop, c) {
     const L = lum(c);
     if (/^(background|background-color|border|border-[a-z-]+|box-shadow|outline|fill)$/.test(prop)) return L < 0.38 ? mix(c, '#ffffff', 0.86) : c;
-    if (prop === 'color') return L > 0.82 ? '#14232e' : L > 0.6 ? mix(c, '#000000', 0.5) : c;
+    if (prop === 'color') return L > 0.78 ? '#14232e' : L > 0.5 ? mix(c, '#000000', 0.6) : c;
     return c;
   }
   const fixCssColors = css => css.replace(/([a-z-]+)\s*:\s*([^;{}]+)/g, (m, prop, val) =>
@@ -66,17 +66,26 @@
     js = js.replace(/(["'`])data\//g, `$1${BASE}data/`).replace(/(["'`])assets\//g, `$1${BASE}assets/`);
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
     js = js.replace(/history\.replaceState\(/g, '(function(){})(');  // Bridge 주소(#wind)를 지우지 않게
-    js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.84) : lum(c) > 0.86 ? '#2c3d48' : c));
+    js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.84) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
     return js;
   }
 
+  const ZONE_WORD = [['강한 역풍', '도망가라'], ['강한 순풍', '사라'], ['역풍', '조심해라'], ['순풍', '조금씩 사라'], ['무풍', '기다려라']];
+  const zoneWord = t => ZONE_WORD.reduce((a, [k, v]) => a.split(k).join(v), t);
+  function rewordZones(node) {
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    while (w.nextNode()) if (/역풍|순풍|무풍/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+    hits.forEach(n => { n.nodeValue = zoneWord(n.nodeValue); });
+  }
+  window.WIND_ZONE = zoneWord;
   let started = false;
   async function mount(root) {
     if (started) return;
     started = true;
     root.innerHTML = `<div class="wapp">
       <div class="wbar"><span id="title" class="wtitle"></span><span class="stampw"><span class="stamp" id="stamp"></span>
-        <button class="calbtn" id="calbtn" aria-label="날짜 고르기">날짜</button><span id="calpop"></span></span>
+        <button class="calbtn" id="calbtn" aria-label="지난 자료 보기">지난 자료 보기</button><span id="calpop"></span></span>
         <button id="pushbtn" hidden></button><button id="bell" hidden><span id="bellcnt" hidden></span></button><span id="newsp" hidden></span></div>
       <nav class="wtabs" role="tablist">
         <button class="wtab" data-t="wind" role="tab">풍향계</button>
@@ -94,6 +103,11 @@
       const st = document.createElement('style');
       st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '#v-wind .wapp')) + `#v-wind .wapp{${THEME}}`;
       document.head.appendChild(st);
+      st.textContent += `#v-wind .wapp .verdict{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
+      const view = root.querySelector('#view');
+      let busy = false;
+      new MutationObserver(() => { if (busy) return; busy = true; rewordZones(view); rewordZones(root.querySelector('#title')); busy = false; })
+        .observe(view, {childList: true, subtree: true, characterData: true});
       new Function(fixCode(js))();
       caption(root);
       root.querySelectorAll('.wtab').forEach(b => b.addEventListener('click', () => setTimeout(() => caption(root), 0)));
@@ -114,7 +128,7 @@
     const on = root.querySelector('.wtab[aria-selected="true"], .wtab.on, .wtab.active');
     const t = on ? on.dataset.t : (new URLSearchParams(location.search).get('tab') || 'wind');
     const c = root.querySelector('#wcap');
-    if (c) c.textContent = CAP[t] || '';
+    if (c) c.innerHTML = (CAP[t] || '') + (t === 'wind' && window.WIND_FACT ? `<span class="wfact2">${zoneWord(window.WIND_FACT)}</span>` : '');
   }
 
   window.WIND = {mount};

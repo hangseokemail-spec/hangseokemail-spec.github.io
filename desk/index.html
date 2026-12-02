@@ -92,7 +92,7 @@ h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px
 #v-wind .wscale .mk{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
 #v-wind .wfact{margin:12px 0 0;font-size:15px;line-height:1.7;text-align:justify}
 #v-wind .wsum .big small{font-size:12.5px}
-#v-wind .wapp{margin-top:28px;padding-top:14px;border-top:2px solid var(--ink)}
+#v-wind .wapp{margin-top:10px;padding-top:14px;border-top:2px solid var(--ink)}
 #v-wind .wapp .wbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #v-wind .wapp .wtitle{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:-.02em;flex:1}
 #v-wind .wapp .stampw{position:relative;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
@@ -100,7 +100,8 @@ h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px
 #v-wind .wapp .wtabs{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
 #v-wind .wapp .wtab{padding:8px 14px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink2);font-weight:700;font-size:14px;white-space:nowrap}
 #v-wind .wapp .wtab.on{background:var(--ink);border-color:var(--ink);color:#fff}
-#v-wind .wapp .wcap{margin:10px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+#v-wind .wapp .wcap{margin:10px 0 0;font-size:14.5px;color:var(--ink);line-height:1.7}
+#v-wind .wapp .wcap .wfact2{display:block;margin-top:6px;padding:8px 12px;background:#fff;border:1px solid var(--hair);border-left:4px solid var(--brass);border-radius:0;text-align:justify}
 #v-wind .wapp .sheet{background:transparent!important;border:0!important;padding:0!important;margin-top:8px}
 #v-wind .wload{color:var(--mute);padding:20px 0}
 @media (max-width:700px){#v-wind .wsum{grid-template-columns:1fr}#v-wind .wxnow{grid-template-columns:1fr;gap:10px}#v-wind .wscale i span{display:none}}
@@ -804,32 +805,17 @@ async function showWind() {
   const el = $('#v-wind');
   if (el.dataset.done) return;
   el.dataset.done = 1;
-  el.innerHTML = `<div id="wind-sum"></div><div id="wind-app"></div>`;
+  el.innerHTML = `<p class="dateline"><b>증시 풍향계</b> · 숫자와 차트만 싣고, 오늘 어떻게 할지는 <a href="#brief">Brief</a>가 한마디로 말한다</p><div id="wind-app"></div>`;
+  // 12/2 선생님 "위에 무풍, 최근 3년 백분위, 두 재료 … 이거 빼고 안에 자연스럽게" → 풍향계 첫 화면 설명 줄 안에 사실 한 줄로
   try {
     const [w, t] = await Promise.all([get('/seoks/data/wind.json'), get('../chart/data/market_turn.json').catch(() => null)]);
     const last = a => Array.isArray(a) ? a[a.length - 1] : a;
-    const score = last(w.w), p3 = last(w.pct3y), pct1w = Array.isArray(w.pct3y) ? w.pct3y[w.pct3y.length - 6] : null;
-    const Z = w.zones || [], zi = Math.max(0, Z.findLastIndex ? Z.findLastIndex(z => score >= z.from) : Z.map(z => score >= z.from).lastIndexOf(true)), zone = Z[zi] || {};
-    const st = ((w.stats || {}).spx || {})['60'] || {}, zs = st[zone.name] || {}, all = st['전체'] || {};
-    const tr = (t && t.turn) || {};
-    const segs = Z.map((z, k) => { const to = k + 1 < Z.length ? Z[k + 1].from : 100; return `<i style="flex:${to - z.from};background:${z.color}${k === zi ? '' : '55'}" title="${esc(z.name)} ${z.from}~${to}"><span>${esc(z.name)}</span></i>`; }).join('');
-    $('#wind-sum').innerHTML = `
-      <p class="dateline"><b>증시 풍향계</b> · 미국 ${kdate(last(w.dates) || w.end)} 마감 · 숫자만 싣고 판단은 <a href="#brief">Brief</a>가 한다</p>
-      <div class="wxnow">
-        <div class="wl"><span class="lab">오늘 시장의 바람</span><div class="wz" style="color:${zone.color || 'var(--ink)'}">${esc(zone.name || '')}</div><div class="ws num">${fmt(score)}<small>점</small></div></div>
-        <div class="wr"><div class="wscale">${segs}<b class="mk" style="left:${Math.min(99, Math.max(1, score))}%"></b></div>
-          <p class="wfact">과거 3년 동안 <b>${esc(zone.name || '')}</b>이었던 날(${fmt(zs.n || 0, 0)}일) 뒤 석 달, S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 날의 비율은 <b>${fmt(zs.win, 0)}%</b>였다. (전체 평균 ${pct(all.mean)}, ${fmt(all.win, 0)}%)</p></div>
-      </div>
-      <div class="wsum">
-        <div><b>최근 3년 백분위</b><div class="big num">${fmt(p3)}<small>/ 100</small></div><span class="note">3년 중 ${fmt(p3)}%의 날보다 바람이 세다 · 1주 전 ${pct1w == null ? '—' : fmt(pct1w)}</span></div>
-        <div><b>두 재료</b><div class="big num">${fmt(last(w.sent))}<small>심리</small> ${fmt(last(w.liq))}<small>돈</small></div><span class="note">점수 = 심리 ${fmt((w.weights || {}).sent * 100, 0)}% + 유동성 ${fmt((w.weights || {}).liq * 100, 0)}%</span></div>
-        <div><b>꼭지 · 바닥 점수</b><div class="big num">${fmt(tr.top_score)}<small>${esc(tr.top_band || '')}</small></div><span class="note">바닥 ${fmt(tr.bottom_score)} ${esc(tr.bottom_band || '')} · Picker 계산</span></div>
-      </div>`;
-    gloss($('#wind-sum'));
-  } catch (err) {
-    $('#wind-sum').innerHTML = `<div class="empty">풍향계 숫자를 읽지 못했습니다.</div>`;
-  }
-  if (!window.WIND) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'wind.js?v=1'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+    const score = last(w.w), p3 = last(w.pct3y), Z = w.zones || [];
+    const zone = Z.filter(z => score >= z.from).pop() || {}, st = ((w.stats || {}).spx || {})['60'] || {}, zs = st[zone.name] || {};
+    const word = (window.WIND_ZONE || (x => x))(zone.name || ''), tr = (t && t.turn) || {};
+    window.WIND_FACT = `지금 <b>${esc(word)}</b> 구간(${fmt(score)}점, 3년 백분위 ${fmt(p3)}) — 과거 3년 이 구간이던 ${fmt(zs.n || 0, 0)}일 뒤 석 달 S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 비율 <b>${fmt(zs.win, 0)}%</b> · 꼭지 점수 ${fmt(tr.top_score)} ${esc(tr.top_band || '')}`;
+  } catch (err) {}
+  if (!window.WIND) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'wind.js?v=3'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
   if (window.WIND) WIND.mount($('#wind-app'));
 }
 
