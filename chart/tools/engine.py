@@ -492,7 +492,8 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
                    "r1": float(s.iloc[-1] / s.iloc[-22] - 1), "r12": float(s.iloc[-1] / s.iloc[-253] - 1)}
     if not intraday:
         try:   # 섹터 흐름 탭(12/2 선생님 "S&P 500 섹터별 수익률 한눈에") → data/sectors.json, 코드·토큰 0
-            write_sectors(px_dir, last_day)
+            import sectors as SEC
+            SEC.build(px_dir)
         except Exception as e:
             print("섹터 수익률 계산 실패", repr(e))
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)

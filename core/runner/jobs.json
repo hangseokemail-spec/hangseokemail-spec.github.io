@@ -308,6 +308,42 @@
    "note": "12/2 사요 daily 단계 뺌(새 판 0단계)"
   },
   {
+   "name": "chart-sectors",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "41 6 * * 2-6",
+    "51 7 * * 2-6"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "chart/tools/sectors.py"
+     ]
+    }
+   ],
+   "priority": 6,
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "(cd chart/tools && python sectors.py \"$RUNNER_CACHE/chart_px\")"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "chart/data/sectors.json",
+     "chart/data/hilo.json"
+    ],
+    "message": "Picker 섹터 흐름: 섹터 수익률·52주 고저 {utc}"
+   },
+   "where": "server",
+   "mem_mb": 150,
+   "note": "12/2 선생님 'Picker 섹터 흐름 탭 — 섹터별 1일~1년 수익률, 200일선 대비 %, 신고가·신저가'. chart-daily가 받아 둔 캐시 시세만 읽음(새로 받지 않음, 코드·토큰 0). engine.py도 매일 같은 함수를 부름"
+  },
+  {
    "name": "chart-sayo-flags",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
