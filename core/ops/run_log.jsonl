@@ -169,3 +169,9 @@
 {"kind": "run", "date": "2026-12-03", "at": "06:35:18", "app": "hq", "task": "O-hq-핵심매크로-즉시", "start": "05:31", "end": "06:36", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "api", "date": "2026-12-03", "at": "06:35:18", "app": "hq", "task": "", "service": "fred_cftc_kalshi_poly", "model": "키없음", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 47.0, "note": null}
 {"kind": "run", "date": "2026-12-03", "at": "06:38:47", "app": "hq", "task": "O-hq-EIA", "start": "05:42", "end": "06:46", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 175276, "tools": 12, "ms": 162596, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 122771, "tools": 13, "ms": 41615, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "role": "종목 원인 일꾼", "model": "opus", "tokens": 148333, "tools": 41, "ms": 124811, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "role": "기사 읽기", "model": "web-fetch", "tokens": 53567, "tools": 3, "ms": 39140, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "role": "풋콜 확인", "model": "web-fetch", "tokens": 21135, "tools": 1, "ms": 9060, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-03", "at": "06:40:02", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:40", "edition": "정식", "late_min": null, "missing": null, "note": null}
