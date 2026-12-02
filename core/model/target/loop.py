@@ -48,7 +48,8 @@ def prices():
     start = '1993-01-01' if old is None else str((old.index[-1] - pd.Timedelta(days=12)).date())
     new = yf.download(TICKERS, start=start, progress=False, auto_adjust=True)['Close']
     new.index = pd.to_datetime(new.index).tz_localize(None)
-    df = new if old is None else pd.concat([old[~old.index.isin(new.index)], new]).sort_index()
+    # 야후가 이미 받은 날을 빈 칸으로 돌려줄 때가 있다(12/2 11:32 — 12/1 줄이 통째로 비어 하루 전 자료로 되돌아감). 새 값이 있는 칸만 덮는다
+    df = new if old is None else new.combine_first(old).sort_index()
     df = df[[c for c in TICKERS if c in df]]
     if df[['SPY', 'QQQ']].iloc[-1].isna().any():
         df = df.iloc[:-1]  # 마지막 줄이 덜 찼으면 버림
@@ -132,6 +133,12 @@ def main():
     px = prices()
     d = Data(px)
     today = d.dK.index[-1]
+    try:
+        prev = json.load(open(P('today.json'))).get('date')
+    except Exception:  # noqa
+        prev = None
+    if prev and str(today.date()) < prev:
+        print(f'시세가 {today.date()}까지뿐인데 이미 {prev} 결과가 있음 — 덮어쓰지 않고 끝냄(야후 자료 공백)'); return
     st = json.load(open(P('state.json')))
     qs = pd.Timestamp(today.year, 3 * ((today.month - 1) // 3) + 1, 1)
     early = st.get('early_due')  # 단기 점검이 건 조기 재선택
