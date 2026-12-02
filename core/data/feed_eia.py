@@ -55,30 +55,33 @@ def scrub(s):
     return s[:200]
 
 
-DEADLINE = [time.time() + 270]  # 작업 한도 5분 안에 끝내고 status를 쓰기 위해(4분 30초 뒤엔 다시 시도하지 않음)
+DEADLINE = [time.time() + 270]  # 작업 한도 5분 안에 끝내고 status를 쓰기 위해(4분 30초 뒤엔 새 요청을 하지 않음)
 
 
-def get(path, params):
+class Busy(RuntimeError):
+    """5xx·연결 실패 — 요청을 작게 나눠 다시."""
+
+
+def get(path, params, tries=2):
     url = BASE + path + '?' + urllib.parse.urlencode(params)
     last = None
-    for i in range(4):
+    for i in range(tries):
         if time.time() > DEADLINE[0]:
             raise RuntimeError((last or '') + ' · 시간 한도(4분 30초)')
         CALLS['eia'] += 1
         try:
             req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'seoks feed_eia/1'})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 return json.loads(r.read().decode('utf-8'))
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf-8', 'replace')[:300]
             last = f'HTTP {e.code} {scrub(body)}'
-            if e.code in (400, 401, 403, 404):
-                break
+            if e.code < 500 and e.code != 429:
+                raise RuntimeError(last)
         except Exception as e:  # 연결 실패 — 종류 이름만
             last = type(e).__name__
-        if i < 3:
-            time.sleep((5, 15, 30)[i])  # 12/3 첫 실행: 큰 요청에 503이 잇달아 — 길게 쉬고 다시
-    raise RuntimeError(last or '알 수 없음')
+        time.sleep(3)
+    raise Busy(last or '알 수 없음')
 
 
 def fnum(v):
@@ -89,47 +92,59 @@ def fnum(v):
         return None
 
 
-def fetch(key, sid, route):
-    """[(YYYY-MM-DD, 값)] 오름차순. 신규 경로 + facets(1000건씩 나눠 받음)를 먼저, 안 되면 옛 seriesid 길.
-    12/3 첫 실행에서 seriesid·5000건 한 번에 받기가 503으로 잇달아 막히고, seriesid는 한 주 늦은 값을 줬다(WPULEUS3)."""
-    rows, errs = None, []
+PAGES = (500, 100, 25, 5)  # 12/3: 시험(5건)은 되는데 1000·5000건 요청은 503이 잇달아 — 503이면 더 작게
+
+
+def fetch(key, sid, route, old):
+    """[(YYYY-MM-DD, 값)] 오름차순, 지난 파일 값(old: {주: 값})과 합침. 신규 경로 + facets를 최신부터 받다가
+    START보다 옛날이 나오거나, 지난 값이 START까지 다 있고 이미 가진 주에 닿으면 멈춤(평소엔 1~2번 요청).
+    503이면 쪽 크기를 500 → 100 → 25 → 5로 줄여 같은 자리부터 다시. 시간 한도에 걸리면 받은 데까지 합쳐 돌려줌(partial)."""
+    full_old = bool(old) and min(old) <= (dt.date.fromisoformat(START) + dt.timedelta(days=7)).isoformat()
+    errs, partial = [], False
     for rt in route.split('|'):
-        got, off = [], 0
+        got, off, pi, jumped = {}, 0, 0, False
         try:
-            while True:  # 시험(probe)과 같은 모양 — start 없이 최신부터 1000건씩, START보다 옛날이 나오면 멈춤
-                j = get(rt + '/data/', [('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
-                                        ('facets[series][]', sid),
-                                        ('sort[0][column]', 'period'), ('sort[0][direction]', 'desc'),
-                                        ('offset', str(off)), ('length', '1000')])
+            while True:
+                n = PAGES[pi]
+                try:
+                    j = get(rt + '/data/', [('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
+                                            ('facets[series][]', sid),
+                                            ('sort[0][column]', 'period'), ('sort[0][direction]', 'desc'),
+                                            ('offset', str(off)), ('length', str(n))])
+                except Busy as e:
+                    if pi + 1 < len(PAGES):
+                        pi += 1
+                        continue
+                    raise RuntimeError(str(e))
                 resp = (j or {}).get('response') or {}
                 data = resp.get('data') or []
-                got += data
+                for r in data:
+                    p, v = str(r.get('period') or '')[:10], fnum(r.get('value'))
+                    if len(p) == 10 and v is not None:
+                        got[p] = v
                 off += len(data)
-                if (not data or off >= int(resp.get('total') or 0)
-                        or str(data[-1].get('period') or '9999') < START):
+                lastp = str(data[-1].get('period') or '9999')[:10] if data else ''
+                if not data or off >= int(resp.get('total') or 0) or lastp < START:
                     break
-                time.sleep(0.6)
+                if lastp in old:
+                    if full_old:
+                        break
+                    if not jumped:  # 지난 실행이 시간 한도로 덜 받았으면 가진 데 밑부터 이어 받기
+                        jumped = True
+                        off += sum(1 for q in old if q < lastp)
+                time.sleep(0.4)
         except RuntimeError as e:
-            errs.append(f'{rt}: {e}')
-            continue
+            if got and '시간 한도' in str(e):
+                partial = True
+            else:
+                errs.append(f'{rt}: {e}')
+                continue
         if got:
-            rows = got
-            break
+            merged = dict(old)
+            merged.update(got)
+            return sorted((p, v) for p, v in merged.items() if p >= START), partial
         errs.append(f'{rt}: 0건')
-    if rows is None:
-        try:
-            j = get(f'seriesid/PET.{sid}.W', [('api_key', key), ('start', START), ('length', '5000')])
-            rows = ((j or {}).get('response') or {}).get('data') or None
-        except RuntimeError as e:
-            errs.append(f'seriesid: {e}')
-        if not rows:
-            raise RuntimeError(' / '.join(errs) or '0건')
-    out = {}
-    for r in rows:
-        p, v = str(r.get('period') or '')[:10], fnum(r.get('value'))
-        if len(p) == 10 and v is not None and p >= START:
-            out[p] = v
-    return sorted(out.items())
+    raise RuntimeError(' / '.join(errs) or '0건')
 
 
 def build(rows):
@@ -193,8 +208,14 @@ def main():
         SECRET.append(key)
         series = dict(res.get('series') or {})
         for sid, nm, unit, route in SERIES:
+            if time.time() > DEADLINE[0]:
+                status['fail'][sid] = '시간 한도 — 다음 회차'
+                continue
             try:
-                rows = fetch(key, sid, route)
+                old = {r[0]: r[1] for r in ((series.get(sid) or {}).get('rows') or [])}
+                rows, partial = fetch(key, sid, route, old)
+                if partial:
+                    status.setdefault('partial', []).append(sid)
                 r5 = build(rows)
                 last = r5[-1]
                 series[sid] = {'name': nm, 'unit': unit, 'first': r5[0][0], 'last_week': last[0], 'n': len(r5),
@@ -221,7 +242,7 @@ def main():
     w = (res.get('series') or {}).get('WCESTUS1', {}).get('last')
     if w:
         print(f"  원유 상업 재고 {w['week']}: 5년 평균 대비 {w['vs5_pct']}% · 전주 {w['wow']}")
-    sys.exit(0 if not status['fail'] else 1)
+    sys.exit(0 if not status['fail'] and not status.get('partial') else 1)
 
 
 if __name__ == '__main__':
