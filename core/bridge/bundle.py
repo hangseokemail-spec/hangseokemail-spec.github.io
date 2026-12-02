@@ -55,8 +55,9 @@ def expected_us():
         return d.isoformat()
     now = dt.datetime.now(NY)
     d = now.date()
-    cut = 14 if d.isoformat() in CAL.get('half_days', []) else 17  # 조기 폐장(13:00)은 14시부터 끝난 장
-    if not (is_open(d) and now.hour >= cut):
+    # 장 끝 문턱 = VIX 마감 16:15 ET(조기 폐장일 13:15). 예전 17시라 06:43 KST(뉴욕 16:43) 시작 때 하루 늦게 나왔다(12/2 신호 편지).
+    cut = 13 * 60 + 15 if d.isoformat() in CAL.get('half_days', []) else 16 * 60 + 15
+    if not (is_open(d) and now.hour * 60 + now.minute >= cut):
         d -= dt.timedelta(days=1)
         while not is_open(d):
             d -= dt.timedelta(days=1)
