@@ -206,11 +206,18 @@ def datagokr_retry(v):
               '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('주식시세정보_getStockPriceInfo',
               'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo'
-              '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey=')]
+              '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey='),
+             ('관세청_수출입_비교(12/2 승인)',
+              'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?strtYymm=202509&endYymm=202509&hsSgn=8542&serviceKey=')]
     for name, url in tests:
         for label, k in dg_forms(v):
             info, j, text = get(url + k)
-            info = dg_parse(info, j, text)
+            t = text or ''
+            if name.startswith('관세청') and not isinstance(j, dict) and '<resultCode>' in t:
+                info['resultCode'] = t[t.find('<resultCode>') + 12:t.find('</resultCode>')]
+                info['ok'] = info['resultCode'] == '00'
+            else:
+                info = dg_parse(info, j, text)
             if name.startswith('주식') and info.get('fields'):
                 f = info['fields']
                 info['adjusted_field'] = [x for x in f if 'adj' in x.lower() or '수정' in x]
@@ -262,6 +269,10 @@ def run_dg_only(out_path, skip_if_ok):
     vv = verdict_dg_retry(r)
     r['verdict_etf'], r['verdict_stock'] = vv['etf'], vv['stock']
     r['verdict'] = ('됨' if vv['etf'].startswith('됨') else '안 됨') + ' — 증권상품시세: ' + vv['etf'] + ' / 주식시세정보: ' + vv['stock']
+    cmp = [v for k, v in (r.get('tests') or {}).items() if k.startswith('관세청')]
+    r['verdict_customs'] = ('됨(키 자체 정상 — 증권상품시세는 반영 대기)' if any(v.get('ok') for v in cmp)
+                            else '안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)') if cmp else None
+    r['verdict'] += ' / 관세청 비교: ' + str(r['verdict_customs'])
     prev['data_go_kr'] = r
     prev.setdefault('history', []).append({'at': r['at'], 'mode': 'dg-only', 'data_go_kr': r['verdict']})
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

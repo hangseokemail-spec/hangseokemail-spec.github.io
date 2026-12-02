@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:58 KST — probe-keys-1203-dg15(06:21 예비) 더함(O-hq-키확인-재시험, 승인 2건 확인) · 2026-12-03 06:05 KST — catalog(자료 지도 06:50·18:50) 더함, O-hq-자료지도 · 이전: 2026-12-03 05:50 KST — probe-keys-1203-retry를 05:51 공공데이터만으로 당김·probe-keys-1203-dg2(06:51 예비) 더함(O-hq-키확인-재시험) · 2026-12-03 05:48 KST — probe-eia-1203·macro-eia 더함(O-hq-EIA, EIA 주간 석유 재고) · 2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:59 KST — probe-keys-1203-dg-now(06:00, 관세청 비교 더함) · 2026-12-03 05:58 KST — probe-keys-1203-dg15(06:21 예비) 더함(O-hq-키확인-재시험, 승인 2건 확인) · 2026-12-03 06:05 KST — catalog(자료 지도 06:50·18:50) 더함, O-hq-자료지도 · 이전: 2026-12-03 05:50 KST — probe-keys-1203-retry를 05:51 공공데이터만으로 당김·probe-keys-1203-dg2(06:51 예비) 더함(O-hq-키확인-재시험) · 2026-12-03 05:48 KST — probe-eia-1203·macro-eia 더함(O-hq-EIA, EIA 주간 석유 재고) · 2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -5474,6 +5474,34 @@
     "always": true
    },
    "note": "O-hq-키확인-재시험(12/3 05:46 선생님 \"공공데이터 다시 넣음\"): 공공데이터만 — 증권상품시세 getETFPriceInfo(V2 뺌)·주식시세정보 getStockPriceInfo를 키 두 방식(+공백 뺀 방식)으로, data_go_kr 칸만 덮어씀. 07:30 예비를 05:51로 당김",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "once_until": "2026-12-03T23:30",
+   "timeout_min": 4,
+   "nice": 15,
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 8번 안팎)",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "probe-keys-1203-dg-now",
+   "once": "2026-12-03T06:00",
+   "cmd": [
+    "python3 core/runner/probe_keys.py --dg-only --out core/ops/probe_keys_1203.json"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/probe_keys_1203.json"
+    ],
+    "message": "공공데이터 키 1시간 뒤 다시 시험 {kst_date} {kst_hm}(서버) — O-hq-키확인-재시험",
+    "always": true
+   },
+   "note": "O-hq-키확인-재시험(선생님 05:58 활용신청 현황 — 증권상품시세 12/3 승인·관세청 12/2 승인, 주식시세정보 신청 없음): 관세청 비교를 더해 바로 한 번",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "env_opt": [
