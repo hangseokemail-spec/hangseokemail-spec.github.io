@@ -4,6 +4,8 @@
 
 새 대화에서 저장소 쓰기 권한은 그 대화에서 선생님이 허락해야 한다(11/28 확인). 예비 창구 프로젝트를 쓸 때만 첫 말에 "<저장소> push 권한으로 붙여도 돼"를 넣는다. 평소 일은 지휘 본부가 주문서 실행기로 하므로 필요 없다.
 
+
+**새 프로젝트(2026-12-02 선생님)**: 새 프로젝트는 전략실(이 프로젝트) 대화에서 먼저 꺼내 전략실이 이름·명부 `준비` 줄·규칙 원본(`core/projects/<이름>.md`)·지침 칸 글을 만든 뒤 선생님이 claude.ai 새 프로젝트를 만들어 독립한다. 첫 대화의 등록 편지로 명부가 `준비` → 등록 날짜(hq.md 20).
 ## Seoks App(통합 전략팀)
 ```
 이 프로젝트(Seoks App(통합 전략팀))의 규칙 원본은 깃허브 hangseokemail-spec/hangseokemail-spec.github.io 의 core/projects/hq.md 다. 대화를 시작하면 그 파일을 끝까지 먼저 읽고 그대로 따른다(저장소를 붙였으면 그 파일을, 아니면 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/projects/hq.md 를 읽는다). 이 지침 칸과 그 파일이 다르면 그 파일이 이긴다.

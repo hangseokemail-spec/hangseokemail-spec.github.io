@@ -13,7 +13,7 @@
   python3 core/reports/telegram.py          # 새 글만
   python3 core/reports/telegram.py --pdf    # 새 글 + 그 안의 네이버 리서치 원문(크롬 필요)
 """
-import datetime as dt, html, json, os, re, sys, urllib.request
+import datetime as dt, html, json, os, re, sys, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 OUT = os.environ.get('REPORT_PDF_DIR', '/tmp/reports')
@@ -250,13 +250,20 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
         from playwright.async_api import async_playwright
         async with async_playwright() as p:
             b = await p.chromium.launch()
+            # 12/2 O-hq-새프로젝트흐름 3: 서버 15분 시간 초과로 죽으면 links.json을 못 써서 같은 건을 매번 다시 열었다 —
+            # 예산(기본 11분)이 지나면 새 건을 열지 않고 멈춰, 연 건까지 저장하고 나머지는 다음 회차로.
+            t0 = time.monotonic()
+            budget = int(os.environ.get('TG_PDF_BUDGET_SEC', '660'))
             for v in todo:
+                if time.monotonic() - t0 > budget:
+                    print(f'시간 예산 {budget}초 지남 — 남은 건은 다음 회차로')
+                    break
                 page_cat = 'daily' if v['cat'] in ('daily', 'market') else v['cat']
                 pg = await b.new_page(locale='ko-KR')
                 urls = []
                 pg.on('request', lambda q: urls.append(q.url))
                 try:
-                    await pg.goto(f"https://stock.naver.com/research/{page_cat}/{v['nid']}", wait_until='networkidle', timeout=60000)
+                    await pg.goto(f"https://stock.naver.com/research/{page_cat}/{v['nid']}", wait_until='networkidle', timeout=40000)
                     await pg.wait_for_timeout(2000)
                     title = (await pg.title()).split(' - ')[0].split(' : ')[0].strip()
                 except Exception:

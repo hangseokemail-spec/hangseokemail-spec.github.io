@@ -16,11 +16,15 @@ PERIODIC = {'10-Q', '10-K', '20-F', '40-F', '10-Q/A', '10-K/A'}
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+LAST_ERR = {}
+
+
 def get(url):
     for i in range(3):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
-        except Exception:
+        except Exception as e:  # 12/2: 실패 까닭을 실패 메모에 남김(70/70 실패 원인 가리기)
+            LAST_ERR['e'] = f"{type(e).__name__} {getattr(e, 'code', '') or ''}".strip()
             time.sleep(2 + i * 3)
     return None
 
@@ -50,6 +54,7 @@ def main():
             json.dump(cmap, open(cp, 'w'))
     today = dt.datetime.now(KST).date().isoformat()
     new, overdue, miss = [], [], []
+    nocik = 0
     for t in tickers:
         try:
             meta = json.load(open(os.path.join(A.site, 'data', f'{t}.json'), encoding='utf-8'))['meta']
@@ -60,6 +65,7 @@ def main():
         written = (meta.get('written') or '1900.01.01').replace('.', '-')
         nxt = meta.get('next_earn') or ''
         cik = cmap.get(t) or cmap.get(t.replace('-', '.'))
+        nocik += not cik
         s = None
         if cik:
             raw = get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json')
@@ -100,7 +106,8 @@ def main():
         except ValueError:
             old = {}
     if len(miss) > len(tickers) / 2:  # SEC가 막혔으면 '할 일 없음'으로 잘못 알리지 않게 — 파일은 그대로 두고 실패로 끝냄
-        raise SystemExit(f'SEC를 거의 못 읽음({len(miss)}/{len(tickers)}) — earn_status.json 그대로, 실패로 끝냄')
+        raise SystemExit(f'SEC를 거의 못 읽음({len(miss)}/{len(tickers)} · CIK 표 {len(cmap)}개 · CIK 없음 {nocik} · '
+                         f'마지막 오류 {LAST_ERR.get("e", "없음")}) — earn_status.json 그대로, 실패로 끝냄')
     body = {'new': new, 'overdue': overdue, 'unread': miss}
     if {k: old.get(k) for k in body} == body:
         print(f'바뀐 것 없음 — 새 실적 {len(new)} · 예정일 지남 {len(overdue)} · 못 읽음 {len(miss)} (파일 그대로)')
