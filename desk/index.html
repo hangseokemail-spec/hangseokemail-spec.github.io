@@ -58,6 +58,21 @@ h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(
 
 .term{all:unset;cursor:pointer;border-bottom:1.5px dotted var(--brass)}
 .term:hover,.term:focus-visible{background:#f3ead4}
+/* ---------- 자료 지도(#data, 숨김 탭 — O-hq-자료지도 12/3) ---------- */
+#v-data .dm-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:14px 0 6px}
+#v-data .dm-sum button{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:8px 10px;text-align:left;font-size:13.5px;color:var(--ink2);font-weight:700;cursor:pointer}
+#v-data .dm-sum button b{display:block;font-size:20px;color:var(--ink)}
+#v-data .dm-sum button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}#v-data .dm-sum button[aria-pressed=true] b{color:#fff}
+#v-data .dm-q{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;font-size:15px;margin:8px 0 4px;background:#fff}
+#v-data .dm-it{border-top:1px solid var(--hair);padding:12px 0}
+#v-data .dm-it h3{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink)}
+#v-data .dm-it h3 code{font-size:12.5px;color:var(--mute);font-weight:600;margin-right:6px}
+#v-data .dm-chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid var(--rule);color:var(--ink2);vertical-align:2px}
+#v-data .dm-chip.s0{background:var(--ink);color:#fff;border-color:var(--ink)}#v-data .dm-chip.s4,#v-data .dm-chip.warn{background:#fbecea;border-color:#d9a19a;color:#8a2c22}
+#v-data .dm-it dl{display:grid;grid-template-columns:72px 1fr;gap:2px 10px;margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+#v-data .dm-it dt{color:var(--mute);font-weight:700}#v-data .dm-it dd{margin:0;overflow-wrap:anywhere}
+#v-data .dm-list{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.65;color:var(--ink2)}
+.dm-foot{max-width:1120px;margin:-70px auto 40px;padding:0 20px;box-sizing:border-box;font-size:13px;color:var(--mute)}
 #pop{position:absolute;z-index:50;max-width:min(340px,88vw);background:var(--ink);color:#f3f6f7;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 10px 30px rgba(20,35,46,.25);display:none;text-align:left}
 #pop b{display:block;color:var(--brass2);margin-bottom:2px}
 #pop.on{display:block}
@@ -539,7 +554,9 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 <section class="view" id="v-wind" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-model" role="tabpanel"><div class="empty">모델을 불러오는 중입니다.</div></section>
 <section class="view" id="v-etf" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-data" role="tabpanel"><div class="empty">자료 지도를 불러오는 중입니다.</div></section>
 </main>
+<p class="dm-foot"><a href="#data">자료 지도</a> — 데이터 풀에 무엇이 어디에 있나</p>
 <div id="pop" role="dialog" aria-live="polite"></div>
 
 <script>
@@ -642,18 +659,55 @@ document.addEventListener('click', ev => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('on'); });
 
+/* ---------- 자료 지도 (#data — O-hq-자료지도 12/3, 원본 core/data/catalog.json, 공개 정보만) ---------- */
+const DM = {cat: '', q: ''};
+async function showData(cat) {
+  const el = $('#v-data');
+  let d;
+  try { d = D.cat = D.cat || await get('../core/data/catalog.json'); } catch (err) { el.innerHTML = '<div class="empty">자료 지도를 아직 못 읽었습니다.</div>'; return; }
+  if (cat !== undefined) DM.cat = decodeURIComponent(cat || '');
+  const SR = {'공식': 0, '그림자': 1, '표시 전용': 2, '쉼': 3, '막힘': 4};
+  const by = {}; d.items.forEach(i => by[i.id] = i);
+  const li = (ids, f) => ids.length ? `<ul class="dm-list">${ids.map(f).join('')}</ul>` : '<p class="ae-asof">없음</p>';
+  const item = i => `<div class="dm-it"><h3><code>${esc(i.id)}</code>${esc(i.name)}<span class="dm-chip s${SR[i.status] ?? 1}">${esc(i.status)}</span>${i.fresh === '⚠' ? '<span class="dm-chip warn">늦음</span>' : ''}</h3>
+    <dl>${i.alt && i.status === '막힘' ? `<dt>대안</dt><dd>${esc(i.alt)}</dd>` : ''}<dt>원천</dt><dd>${esc(i.source || '')}${(i.keys || []).length ? ` <small>(키 ${esc(i.keys.join(', '))})</small>` : ''}</dd>
+    ${i.freq ? `<dt>주기</dt><dd>${esc(i.freq)}</dd>` : ''}${i.where ? `<dt>어디에</dt><dd>${esc(i.where)}</dd>` : ''}${i.read ? `<dt>읽는 법</dt><dd><code>${esc(i.read)}</code></dd>` : ''}
+    <dt>쓰는 앱</dt><dd>${esc((i.apps || []).map(a => a.name).join(', ') || '–')}</dd><dt>마지막</dt><dd>${esc(i.last || '–')}${i.first_seen ? ` · 들어온 날 ${esc(i.first_seen)}` : ''}</dd></dl></div>`;
+  const draw = () => {
+    const q = DM.q.trim().toLowerCase();
+    const rows = d.items.filter(i => (!DM.cat || i.cat === DM.cat) && (!q || JSON.stringify(i).toLowerCase().includes(q)));
+    $('#dm-rows').innerHTML = rows.length ? rows.map(item).join('') : '<div class="empty">맞는 자료가 없습니다.</div>';
+    $('#dm-n').textContent = `${rows.length}개`;
+    el.querySelectorAll('.dm-sum button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === DM.cat));
+  };
+  el.innerHTML = `<h1 class="ae-h1">자료 지도 — 어디에 뭐가 있나</h1>
+    <p class="ae-asof">공동 데이터 풀 ${d.total}개 · ${esc((d.updated || '').slice(0, 16).replace('T', ' '))} KST 자동 생성 · ${Object.entries(d.by_status || {}).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>
+    <p class="ae-asof">새 기능·새 앱을 만들 때는 먼저 여기서 찾는다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 키 값·보유는 싣지 않는다.</p>
+    <div class="dm-sum"><button data-c=""><b>${d.total}</b>전체</button>${Object.entries(d.counts).map(([k, v]) => `<button data-c="${esc(k)}"><b>${v}</b>${esc(k)}</button>`).join('')}</div>
+    <h2 class="sec">오늘 새로 들어온 것 <small>${(d.new_today || []).length}개</small></h2>${li(d.new_today || [], id => `<li>${esc((by[id] || {}).name || id)} <small>${esc((by[id] || {}).cat || '')}</small></li>`)}
+    <h2 class="sec">막힌 것과 대안</h2>${li(d.blocked || [], b => `<li><b>${esc(b.name)}</b> — ${esc(b.alt || '')}</li>`)}
+    ${(d.stale || []).length ? `<h2 class="sec">늦은 것</h2>${li(d.stale, id => `<li>${esc((by[id] || {}).name || id)} — 마지막 ${esc((by[id] || {}).last || '?')}</li>`)}` : ''}
+    <h2 class="sec">모든 자료 <small id="dm-n"></small></h2>
+    <input class="dm-q" id="dm-q" type="search" placeholder="찾기 — 예: 금리, VIX, ETF, fred:DGS10" value="${esc(DM.q)}" aria-label="자료 찾기">
+    <div id="dm-rows"></div>`;
+  el.querySelectorAll('.dm-sum button').forEach(b => b.onclick = () => { DM.cat = b.dataset.c; draw(); });
+  $('#dm-q').oninput = ev => { DM.q = ev.target.value; draw(); };
+  draw();
+}
+
 /* ---------- 탭과 주소 ---------- */
 function route() {
   pop.classList.remove('on');
   let [v, a] = location.hash.replace(/^#/, '').split('/');
   if (v === 'street') v = 'etf';  // 11/30 Street MP → Active ETF (옛 주소)
-  const view = ['brief', 'wind', 'model', 'etf'].includes(v) ? v : 'brief';  // 12/2 선생님: Lens 뺌(옛 #lens 주소는 Brief로)
+  const view = ['brief', 'wind', 'model', 'etf', 'data'].includes(v) ? v : 'brief';  // data = 자료 지도(숨김 탭, 12/3)  // 12/2 선생님: Lens 뺌(옛 #lens 주소는 Brief로)
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   if (view === 'brief') showBrief(a);
   if (view === 'wind') showWind();
   if (view === 'model') showModel();
   if (view === 'etf') showEtf(a);
+  if (view === 'data') showData(a);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
 addEventListener('hashchange', route);
