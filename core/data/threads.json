@@ -1,0 +1,15 @@
+{
+  "note": "읽기 흐름의 '실(thread)' 목록 — 일간지가 사건에 꼬리표로 달고 주간지가 엮는다. 석 달 움직임이 없으면 closed. 첫 판 2026-12-02 지휘 본부.",
+  "threads": [
+    {"id": "ai-capex", "name": "빅테크 AI 설비투자", "def": "하이퍼스케일러 설비투자 규모·가이던스와 그 돈이 매출로 돌아오는지", "axis": ["ai"], "since": "2026-12-02", "closes_when": "설비투자 축소가 2분기 연속 확인"},
+    {"id": "memory-cycle", "name": "메모리 사이클", "def": "DRAM·HBM·NAND 가격·재고·증설과 AI 수요", "axis": ["semi"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "foundry-packaging", "name": "파운드리·후공정 병목", "def": "선단 공정·첨단 패키징 용량과 대만 월매출", "axis": ["semi"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "export-control", "name": "칩 수출 통제·대중 정책", "def": "BIS 규정·청문회·관세가 칩 판매에 닿는지", "axis": ["semi", "ai"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "ai-monetization", "name": "AI 수익화", "def": "AI 서비스 매출·가격·사용량, 투자 대비 회수 의심", "axis": ["ai"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "security-platform", "name": "보안 플랫폼 통합", "def": "보안 지출의 플랫폼 쏠림·RPO·가이던스", "axis": ["cyber"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "power-grid", "name": "전력·데이터센터 인프라", "def": "전력 수요·전력망·냉각 투자", "axis": ["ai"], "since": "2026-12-02", "closes_when": ""},
+    {"id": "rates-liquidity", "name": "금리·유동성", "def": "연준·장기금리·달러·재정이 위험자산 할인율에 닿는 경로", "axis": [], "since": "2026-12-02", "closes_when": ""},
+    {"id": "consumer-labor", "name": "소비·고용", "def": "고용·임금·소비 지표와 경기 둔화 여부", "axis": [], "since": "2026-12-02", "closes_when": ""},
+    {"id": "sector-rotation", "name": "섹터 순환", "def": "돈이 세 축 밖 어디로 가는지(Picker 섹터 흐름·후보 섹터)", "axis": [], "since": "2026-12-02", "closes_when": ""}
+  ]
+}
