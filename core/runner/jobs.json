@@ -3112,11 +3112,10 @@
    "name": "alpaca-first",
    "lane": "signal",
    "cmd": [
-    "python3 core/data/alpaca.py daily --hub .",
-    "python3 core/data/alpaca.py news --hub ."
+    "python3 core/data/alpaca.py daily --hub ."
    ],
    "timeout_min": 10,
-   "once": "2026-12-03T05:39",
+   "once": "2026-12-03T05:43",
    "once_until": "2026-12-03T23:30",
    "commit": {
     "paths": [

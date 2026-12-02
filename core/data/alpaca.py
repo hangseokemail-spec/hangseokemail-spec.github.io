@@ -132,8 +132,10 @@ def bars(c, syms, start, end, feed):
         chunk = syms[i:i + 100]
         tok = None
         for _ in range(50):
-            p = {'symbols': ','.join(chunk), 'timeframe': '1Day', 'start': start, 'end': end, 'feed': feed,
+            p = {'symbols': ','.join(chunk), 'timeframe': '1Day', 'start': start, 'feed': feed,
                  'adjustment': 'raw', 'limit': 10000}
+            if end:  # 무료 계정 SIP는 end를 빼야 '15분 전까지'로 알아서 맞춤(날짜만 주면 그날 끝으로 읽혀 403 — 12/3 첫 실행)
+                p['end'] = end
             if tok:
                 p['page_token'] = tok
             code, j = c.get('/v2/stocks/bars', p)
@@ -181,14 +183,17 @@ def daily(hub, limit=None):
         syms = syms[:limit]
     exp = P.expected_date('SPY')
     start = (exp - dt.timedelta(days=10)).isoformat()
-    end = (exp + dt.timedelta(days=1)).isoformat()
+    end = None
     amap = {to_alp(s): s for s in syms}
     feed = 'sip'
     code, got = bars(c, list(amap), start, end, feed)
-    if code in (402, 403) or (code == 200 and not got):
+    if code != 200 or not got:
+        out['sip_fail'] = code
         feed = 'iex'
         code, got = bars(c, list(amap), start, end, feed)
     out['feed'] = feed
+    for a in got:   # 기대 날짜 뒤(장중 덜 끝난 봉)는 버림
+        got[a] = [b for b in got[a] if b['t'][:10] <= exp.isoformat()]
     keep, cmp_rows, diffs, near, backup, no_alp, vol_ratio = {}, 0, [], 0, [], [], []
     for a, s in amap.items():
         bs = sorted(got.get(a) or [], key=lambda b: b['t'])
