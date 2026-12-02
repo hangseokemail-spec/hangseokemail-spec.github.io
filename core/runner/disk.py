@@ -1,0 +1,257 @@
+"""서버 디스크 살피기·임시 파일 정리·감시 (O-hq-서버공간, 2026-12-03 선생님 "급하게 쓸거 아니면 구글 드라이브에 넣어서 보관해.
+룰을 바꾸고 이 공간을 효율적으로 쓰자"). 서버 실행기 작업 disk-survey-1203(한 번)·disk-watch(매시)가 부른다. 클로드 토큰 0.
+
+  disk.py survey --out core/ops/disk_survey.json        df + /tmp·/srv/seoks 큰 것 목록(이름·크기·주인·이름 갈래별 개수)
+  disk.py clean  --hours 48 [--dry]                      실행기 사용자 몫 /tmp·<뿌리>/tmp 항목 중 그 시간 넘게 안 바뀐 것 지움
+                                                          (지금 열린 파일이 있는 항목은 건너뜀 — /proc/*/fd 확인)
+  disk.py watch  --out core/ops/disk.json                매시 df. 80% 넘으면 휴대폰 한 줄(하루 한 번), 90% 넘으면 72시간 지난
+                                                          임시 파일 정리 + 허브 core/signal/hq/inbox/ 에 '즉시' 편지(하루 한 번)
+
+키·본문은 다루지 않는다. 기록에는 경로·크기만(긴 글자열은 가림)."""
+import argparse, datetime as dt, json, os, pwd, re, shutil, subprocess, sys, time
+
+KST = dt.timezone(dt.timedelta(hours=9))
+ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
+HUB = os.environ.get('RUNNER_HUB') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TMP_DIRS = ['/tmp', os.path.join(ROOT, 'tmp')]
+GB = 1024 ** 3
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def mask(s):
+    return re.sub(r'[A-Za-z0-9_\-]{24,}', '[가림]', s)
+
+
+def df(path='/'):
+    u = shutil.disk_usage(path)
+    return {'total_gb': round(u.total / GB, 1), 'used_gb': round(u.used / GB, 1), 'free_gb': round(u.free / GB, 1),
+            'pct': round(u.used / u.total * 100, 1)}
+
+
+def du_k(path, depth=1):
+    """du -x -k -d N → [(크기KB, 경로)] (못 읽는 곳은 건너뜀)"""
+    try:
+        r = subprocess.run(['du', '-x', '-k', '-d', str(depth), path], capture_output=True, text=True, timeout=600)
+    except Exception:
+        return []
+    out = []
+    for line in r.stdout.splitlines():
+        p = line.split('\t', 1)
+        if len(p) == 2 and p[0].isdigit():
+            out.append((int(p[0]), p[1]))
+    return out
+
+
+def owner(path):
+    try:
+        return pwd.getpwuid(os.lstat(path).st_uid).pw_name
+    except Exception:
+        return '?'
+
+
+def newest_mtime(path, cap=20000):
+    """항목 안에서 가장 최근에 바뀐 시각(파일 cap개까지만 봄)"""
+    try:
+        m = os.lstat(path).st_mtime
+    except Exception:
+        return None
+    if os.path.isdir(path) and not os.path.islink(path):
+        n = 0
+        for dp, dns, fns in os.walk(path):
+            for f in dns + fns:
+                try:
+                    m = max(m, os.lstat(os.path.join(dp, f)).st_mtime)
+                except Exception:
+                    pass
+                n += 1
+                if n >= cap:
+                    return m
+    return m
+
+
+def open_paths():
+    """지금 열린 파일·작업 폴더(읽을 수 있는 프로세스만)"""
+    s = set()
+    for pid in os.listdir('/proc'):
+        if not pid.isdigit():
+            continue
+        for sub in ('cwd',):
+            try:
+                s.add(os.readlink(f'/proc/{pid}/{sub}'))
+            except Exception:
+                pass
+        try:
+            for fd in os.listdir(f'/proc/{pid}/fd'):
+                try:
+                    s.add(os.readlink(f'/proc/{pid}/fd/{fd}'))
+                except Exception:
+                    pass
+        except Exception:
+            pass
+    return s
+
+
+def group_name(n):
+    """seoks-site-abc123 → seoks-site-*, tmpXyz → tmp*"""
+    g = re.sub(r'[-_.]?[A-Za-z0-9]{6,}$', '*', n)
+    return g if g != n else re.sub(r'\d+', '#', n)
+
+
+def survey(a):
+    rep = {'at': now().strftime('%Y-%m-%d %H:%M'), 'df': df('/'), 'tmp_top': [], 'tmp_groups': [], 'srv_top': [], 'other': {}}
+    items = []
+    for base in TMP_DIRS:
+        if not os.path.isdir(base):
+            continue
+        for k, p in du_k(base, 2):
+            if p != base:
+                items.append((k, p))
+    items.sort(reverse=True)
+    rep['tmp_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p), 'owner': owner(p),
+                       'age_h': round((time.time() - (newest_mtime(p, 3000) or time.time())) / 3600, 1)}
+                      for k, p in items[:20]]
+    groups = {}
+    for base in TMP_DIRS:
+        for k, p in du_k(base, 1):
+            if p == base:
+                continue
+            g = (base, group_name(os.path.basename(p)), owner(p))
+            c = groups.setdefault(g, [0, 0])
+            c[0] += 1
+            c[1] += k
+    rep['tmp_groups'] = sorted(({'dir': b, 'name': mask(n), 'owner': o, 'count': c, 'gb': round(kb / 1024 / 1024, 2)}
+                                for (b, n, o), (c, kb) in groups.items()), key=lambda x: -x['gb'])[:20]
+    srv = [(k, p) for k, p in du_k(ROOT, 2) if p != ROOT]
+    srv.sort(reverse=True)
+    rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:20]]
+    for p in ('/var/log/journal', '/var/cache', '/home/seoks-agent'):
+        t = du_k(p, 0)
+        rep['other'][p] = round(t[-1][0] / 1024 / 1024, 2) if t else '못 읽음'
+    write(a.out, rep)
+    print(f"디스크 {rep['df']['pct']}% · /tmp 큰 것 {len(rep['tmp_top'])}개 기록 → {a.out}")
+
+
+def clean(hours, dry=False):
+    me = os.getuid()
+    cut = time.time() - hours * 3600
+    opened = open_paths()
+    freed, n, skipped = 0, 0, 0
+    for base in TMP_DIRS:
+        if not os.path.isdir(base):
+            continue
+        for name in os.listdir(base):
+            p = os.path.join(base, name)
+            try:
+                st = os.lstat(p)
+            except Exception:
+                continue
+            if st.st_uid != me or name.startswith(('.X', '.ICE', 'systemd-', 'snap-')):
+                continue
+            m = newest_mtime(p)
+            if m is None or m > cut:
+                continue
+            if any(o == p or o.startswith(p + '/') for o in opened):
+                skipped += 1
+                continue
+            size = sum(k for k, _ in du_k(p, 0)[-1:]) * 1024
+            if not dry:
+                if os.path.isdir(p) and not os.path.islink(p):
+                    shutil.rmtree(p, ignore_errors=True)
+                else:
+                    try:
+                        os.remove(p)
+                    except Exception:
+                        continue
+            freed += size
+            n += 1
+    msg = f"{'(시험) ' if dry else ''}{hours}시간 지난 임시 항목 {n}개 {round(freed / GB, 2)}GB 지움 · 열려 있어 건너뜀 {skipped}"
+    print(msg)
+    return {'n': n, 'gb': round(freed / GB, 2), 'skipped_open': skipped}
+
+
+def notify(text):
+    sys.path.insert(0, os.path.join(HUB, 'core', 'notify'))
+    try:
+        import send as notify_send
+        r = notify_send.send(text)
+        print(f'휴대폰 알림: {r}')
+    except Exception as e:
+        print(f'휴대폰 알림 못 보냄: {type(e).__name__}')
+
+
+def write(path, obj):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(path + '.tmp', path)
+
+
+def watch(a):
+    t = now()
+    d = df('/')
+    state_p = os.path.join(ROOT, 'state', 'disk_watch.json')
+    try:
+        state = json.load(open(state_p))
+    except Exception:
+        state = {}
+    today = t.strftime('%Y-%m-%d')
+    rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
+    if d['pct'] >= 90:
+        rec['level'] = 'high'
+        rec['clean'] = clean(72)
+        after = df('/')
+        rec['after'] = after
+        if state.get('high') != today:
+            state['high'] = today
+            notify(f"서버 디스크 {d['pct']}% — 72시간 지난 임시 파일 정리 뒤 {after['pct']}%. 지휘 본부에 즉시 편지")
+            letter = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f"{t:%Y%m%d-%H%M}-서버-디스크-{int(d['pct'])}.md")
+            os.makedirs(os.path.dirname(letter), exist_ok=True)
+            open(letter, 'w', encoding='utf-8').write(
+                f"# 서버 디스크 {d['pct']}% — 자동 정리 뒤 {after['pct']}%\n\n"
+                f"- 보낸 곳: 서버 disk-watch\n- 받는 곳: hq\n- 급함: 즉시\n"
+                f"- 할 일: 서버 디스크가 90%를 넘었다. 72시간 지난 임시 파일을 지웠고(약 {rec['clean']['gb']}GB) 지금 {after['pct']}%다. "
+                f"core/ops/disk.json을 보고 큰 것을 찾아(disk-survey 작업의 once 값을 바꿔 다시 돌리면 core/ops/disk_survey.json) 원인 작업을 고친다.\n"
+                f"- 읽을 파일: core/ops/disk.json, core/runner/disk.py, core/skills/seoks-storage/SKILL.md\n- 마감: 없음\n"
+                f"- 회신 받을 곳: core/orders/replies/\n")
+    elif d['pct'] >= 80:
+        rec['level'] = 'warn'
+        if state.get('warn') != today:
+            state['warn'] = today
+            notify(f"서버 디스크 {d['pct']}%(남은 {d['free_gb']}GB) — 80% 넘음. 90%가 되면 자동 정리")
+    write(state_p, state)
+    try:
+        hist = json.load(open(a.out)).get('hist', [])
+    except Exception:
+        hist = []
+    # 허브 커밋을 줄이려고: 괜찮을 때는 6시간마다(0·6·12·18시)와 단계가 바뀔 때만 파일을 고친다
+    prev = state.get('last_level')
+    state['last_level'] = rec['level']
+    write(state_p, state)
+    if rec['level'] == 'ok' and prev == 'ok' and t.hour % 6 != 0 and os.path.exists(a.out):
+        print(f"디스크 {d['pct']}% (ok) — 기록 안 고침")
+        return
+    hist = (hist + [{'at': rec['at'], 'pct': d['pct']}])[-48:]
+    write(a.out, {**rec, 'goal': '60% 아래', 'hist': hist})
+    print(f"디스크 {d['pct']}% ({rec['level']})")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    s = sp.add_parser('survey'); s.add_argument('--out', required=True)
+    c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true')
+    w = sp.add_parser('watch'); w.add_argument('--out', required=True)
+    a = ap.parse_args()
+    if a.cmd == 'survey':
+        survey(a)
+    elif a.cmd == 'clean':
+        clean(a.hours, a.dry)
+    else:
+        watch(a)
+
+
+if __name__ == '__main__':
+    main()

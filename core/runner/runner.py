@@ -837,6 +837,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 'GITHUB_REPOSITORY': f'{OWNER}/{repo}',
                 'GITHUB_EVENT_NAME': {'cron': 'schedule', 'watch': 'push'}.get(why, 'workflow_dispatch'),
                 'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_TMP': tmp, 'RUNNER_CACHE': root('cache'),
+                'TMPDIR': tmp,  # O-hq-서버공간(12/3): 작업의 tempfile도 작업 임시 폴더에 — 끝나면 아래 finally가 지움(/tmp 38GB 재발 막기)
                 'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'], 'RUNNER_DOW': str(t0.isoweekday()),
                 'RUNNER_CHANGED': ' '.join(changed), 'RUNNER_LANE': lane, 'RUNNER_JOB': name,
                 'GIT_TERMINAL_PROMPT': '0',

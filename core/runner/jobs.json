@@ -3211,13 +3211,16 @@
    ],
    "timeout_min": 30,
    "nice": 19,
-   "note": "O-hq-14(11/29): 저장소 전부 git 거울(/srv/seoks/backup/mirror, 처음만 전체·그 뒤 이어 받기) → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일. 커밋 없음(결과는 backup/last.json·실행 기록). 03:35를 넘겨 늦게 깨면 아침(텔레그램 03:40~)을 막지 않게 09:00 뒤로",
+   "note": "O-hq-14(11/29): 저장소 전부 git 거울(/srv/seoks/backup/mirror, 처음만 전체·그 뒤 이어 받기) → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일. 커밋 없음(결과는 backup/last.json·실행 기록). 03:35를 넘겨 늦게 깨면 아침(텔레그램 03:40~)을 막지 않게 09:00 뒤로 · 12/3 O-hq-서버공간(선생님 \"급하게 쓸거 아니면 구글 드라이브에\"): 서버 스냅숏은 최근 1벌만(BACKUP_KEEP_DAYS=1) — 긴 보관은 backup-drive(드라이브 주 1회 4벌)",
    "need_1201": "아니오",
    "mem_measured": "전체 거울 11/29 클라우드: 받는 데 10초(news-data 216MB)·허브 67MB·etf 63MB 등 합계 약 0.4GB(+bios·nova 등 못 잼) — 팩 스레드 1·창 64MB로 묶음, 추정 100~250MB",
    "where": "server",
    "where_why": "서버 디스크 백업",
    "mem_mb": 250,
-   "mem_src": "추정 100~250MB"
+   "mem_src": "추정 100~250MB",
+   "vars": {
+    "BACKUP_KEEP_DAYS": "1"
+   }
   },
   {
    "name": "backup-drive",
@@ -5858,7 +5861,99 @@
    },
    "note": "O-hq-자료지도(12/3 선생님 05:46): consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json·각 status.json에서 자료 지도 core/data/CATALOG.md(사람용)·catalog.json(코드용)을 다시 만든다 — 하루 두 번은 신선도(마지막 갱신·⚠)만 새로. 원천을 더하는 주문은 마지막 단계로 직접 돌린다(core/data/README.md 체크리스트 ④)"
   },
-  {"name": "macro-us", "once": "2026-12-03T06:30", "once_until": "2026-12-03T12:00", "lane": "signal", "repo": "hangseokemail-spec.github.io", "where": "server", "where_why": "키 없는 공개 원천 — 작은 자리(표준 라이브러리)", "mem_mb": 40, "mem_src": "추정(표준 라이브러리, 요청 약 45번)", "need_1201": "아니오", "nice": 15, "timeout_min": 8, "cron": ["5 6 * * 2-6", "30 18 * * 1-5"], "late_ok_min": 120, "cmd": ["python3 core/data/macro_us.py all --hub ."], "commit": {"paths": ["core/series/us_vol.json", "core/series/us_infl.json", "core/series/us_nowcast.json", "core/series/us_cot.json", "core/series/us_liq.json", "core/series/us_treasury.json", "core/series/us_macro_board.json", "core/data/odds.json", "core/data/macro_us_status.json"], "message": "미국 핵심 매크로 보조판·사건 확률판 {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-즉시", "theirs": true, "always": true}, "note": "O-hq-핵심매크로-즉시(12/3 선생님 05:26~05:27 \"핵심 정보면 바로바로 넣자 … 넣고 검증하자\"): MOVE·VIX 기간구조(풀 우선)·기대인플레(T5YIE·T5YIFR·DFII10)·GDPNow·CFTC TFF(ES·NQ·TY·DX)·지준·역레포·상설레포(뉴욕 연준)·ECB+BOJ 달러·재무부 4주 순발행(Debt to the Penny)·입찰(TreasuryDirect) → core/series/us_*.json·us_macro_board.json, 사건 확률판(Kalshi·Polymarket 읽기만, 24시간 2만 달러 하한) → core/data/odds.json. 점수 밖(12/3 시험 통과 0 — core/factors/macro_trial_2026-12-03.md). 회차당 외부 호출 약 45번. 실패해도 끝 상태 0(macro_us_status.json에 오류). FRED는 UA 'Mozilla/5.0'·Accept 머리말을 막아 코드가 따로 씀."}
+  {
+   "name": "macro-us",
+   "once": "2026-12-03T06:30",
+   "once_until": "2026-12-03T12:00",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없는 공개 원천 — 작은 자리(표준 라이브러리)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 약 45번)",
+   "need_1201": "아니오",
+   "nice": 15,
+   "timeout_min": 8,
+   "cron": [
+    "5 6 * * 2-6",
+    "30 18 * * 1-5"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 core/data/macro_us.py all --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/us_vol.json",
+     "core/series/us_infl.json",
+     "core/series/us_nowcast.json",
+     "core/series/us_cot.json",
+     "core/series/us_liq.json",
+     "core/series/us_treasury.json",
+     "core/series/us_macro_board.json",
+     "core/data/odds.json",
+     "core/data/macro_us_status.json"
+    ],
+    "message": "미국 핵심 매크로 보조판·사건 확률판 {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-즉시",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-핵심매크로-즉시(12/3 선생님 05:26~05:27 \"핵심 정보면 바로바로 넣자 … 넣고 검증하자\"): MOVE·VIX 기간구조(풀 우선)·기대인플레(T5YIE·T5YIFR·DFII10)·GDPNow·CFTC TFF(ES·NQ·TY·DX)·지준·역레포·상설레포(뉴욕 연준)·ECB+BOJ 달러·재무부 4주 순발행(Debt to the Penny)·입찰(TreasuryDirect) → core/series/us_*.json·us_macro_board.json, 사건 확률판(Kalshi·Polymarket 읽기만, 24시간 2만 달러 하한) → core/data/odds.json. 점수 밖(12/3 시험 통과 0 — core/factors/macro_trial_2026-12-03.md). 회차당 외부 호출 약 45번. 실패해도 끝 상태 0(macro_us_status.json에 오류). FRED는 UA 'Mozilla/5.0'·Accept 머리말을 막아 코드가 따로 씀."
+  },
+  {
+   "name": "disk-survey-1203",
+   "once": "2026-12-03T09:05",
+   "once_until": "2026-12-03T13:00",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 core/runner/disk.py survey --out core/ops/disk_survey_before.json",
+    "python3 core/runner/disk.py clean --hours 48",
+    "python3 core/runner/disk.py survey --out core/ops/disk_survey.json",
+    "python3 core/runner/disk.py watch --out core/ops/disk.json"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/disk_survey_before.json",
+     "core/ops/disk_survey.json",
+     "core/ops/disk.json"
+    ],
+    "message": "서버 디스크 살피기·48시간 지난 임시 파일 정리 {kst_date} {kst_hm}(서버) — O-hq-서버공간",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "서버 디스크",
+   "mem_mb": 40,
+   "mem_src": "추정(du·파이썬)",
+   "note": "O-hq-서버공간(12/3): /tmp·/srv/seoks 큰 것 상위 20·이름 갈래별 개수(정리 전·뒤) + 실행기 사용자 몫 48시간 넘은 /tmp·/srv/seoks/tmp 항목 정리(열린 파일 있는 항목 건너뜀). 다시 하려면 once 값을 바꿈"
+  },
+  {
+   "name": "disk-watch",
+   "cron": [
+    "13 * * * *"
+   ],
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 core/runner/disk.py watch --out core/ops/disk.json"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/disk.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "서버 디스크 {kst_hm}(서버 disk-watch)"
+   },
+   "where": "server",
+   "where_why": "서버 디스크",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "note": "O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록"
+  }
  ],
  "server": {
   "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",

@@ -29,7 +29,7 @@
 | 층 | 무엇 | 원본 |
 |---|---|---|
 | 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
-| 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0 | `core/runner/README.md`, `jobs.json` |
+| 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0. 디스크: 서버엔 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, 감시 disk-watch 매시(12/3 O-hq-서버공간) | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` 1-1절 |
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 배포 예약이 여러 저장소 main을 모아 올림(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |

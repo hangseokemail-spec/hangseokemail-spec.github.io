@@ -10,6 +10,13 @@
 | 임시 | AWS 서버(`/srv/seoks/…`, 실행기 `$RUNNER_ROOT`) | 내려받은 원문·중간 파일·캐시 | 7~14일 |
 | 영구 원본 | 구글 드라이브 `AI/원장 보관/` | 지난 원장 묶음, 리포트 원문, 저장소 백업 | 지우지 않음 |
 
+## 1-1. 서버 = 지금 쓰는 것만 (2026-12-03 선생님 "급하게 쓸거 아니면 구글 드라이브에 넣어서 보관해. 룰을 바꾸고 이 공간을 효율적으로 쓰자" — O-hq-서버공간)
+- 서버에 두는 것(뜨거운 자료): 시세 풀 90일 · 사건·지표 장부 최근 30일 · 리포트 원문은 소화 카드 만든 뒤 7일 · 작업 중 임시 파일. **그 밖은 드라이브 `AI/원장 보관/<분야>/<YYYY>/<MM>/`** — 올린 뒤 md5 확인하고 서버에서 지운다(드라이브에서는 지우지 않음).
+- 백업: 서버 `/srv/seoks/backup`은 거울 + 최근 1벌(backup-repos `BACKUP_KEEP_DAYS=1`), 긴 보관은 드라이브(backup-drive 주 1회).
+- 임시 파일: 실행기가 작업마다 `TMPDIR=/srv/seoks/tmp/<작업>-<시각>/`을 주고 끝나면 비운다(runner.py). 스스로 `tempfile.mkdtemp`를 쓰는 코드는 끝날 때 `try/finally`로 지운다(12/3 deploy_cf.py가 배포마다 /tmp에 258MB를 남겨 38GB·디스크 90%). /tmp·/srv/seoks/tmp 3일 지난 파일은 systemd-tmpfiles가 지운다(root 설정).
+- journal 상한 200M(journald `SystemMaxUse`), apt·npm 캐시 주 1회 비움(root 설정).
+- 목표 **디스크 60% 아래**. 감시 `disk-watch`(매시, core/runner/disk.py → core/ops/disk.json): 80% 휴대폰 한 줄, 90% 72시간 지난 임시 파일 자동 정리 + `core/signal/hq/inbox/` 즉시 편지. 큰 것 목록은 `disk-survey-*` 작업(once 값을 바꿔 다시) → core/ops/disk_survey.json.
+
 ## 2. 드라이브 자리 (`AI/원장 보관/`)
 - `금융/<YYYY>/<MM>/<원천>.csv.gz` — 90일 지난 원장·스냅샷을 달마다 묶어서
 - `리포트/<YYYY>/<MM>/` — 증권사·텔레그램 리포트 PDF 원문(경제 리포트함 `AI/경제 리포트함`은 앱이 읽고 반영하는 곳, 이쪽은 원문 보관)
