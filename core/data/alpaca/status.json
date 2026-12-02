@@ -1,23 +1,23 @@
 {
  "_설명": "알파카 시세 data API 원천 요약(O-hq-알파카). 값은 서버 /srv/seoks/data/alpaca/<날짜>/에만 — 여기는 개수·일치율·시각. mode shadow = 쌓고 비교만. core/data/PRICES.md 10절",
  "daily": {
-  "made": "2026-12-03T05:39+09:00",
+  "made": "2026-12-03T05:43+09:00",
   "ok": true,
   "asof": "2026-12-01",
-  "feed": "iex",
+  "feed": "sip",
   "universe": 631,
-  "got": 624,
-  "compared": 624,
-  "match": 623,
-  "알파카 일치율": 0.9984,
-  "near_rate": 0.8253,
-  "diff_n": 1,
+  "got": 625,
+  "compared": 625,
+  "match": 625,
+  "알파카 일치율": 1.0,
+  "near_rate": 0.9968,
+  "diff_n": 0,
   "backup_n": 0,
-  "no_alpaca_n": 7,
-  "vol_ratio_median": 0.051,
-  "rate_14d": 0.9984,
+  "no_alpaca_n": 6,
+  "vol_ratio_median": 1.014,
+  "rate_14d": 1.0,
   "days_14d": 1,
   "backup_candidate": false
  },
- "updated": "2026-12-03T05:39+09:00"
+ "updated": "2026-12-03T05:43+09:00"
 }
