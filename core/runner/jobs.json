@@ -255,6 +255,39 @@
    "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함"
   },
   {
+   "name": "feed-blogs",
+   "once": "2026-12-02T19:30",
+   "once_until": "2026-12-03T04:00",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/feed-blogs"
+    ]
+   },
+   "cron": [
+    "40 5 * * *",
+    "10 12,18,22 * * *"
+   ],
+   "priority": 5,
+   "mem_mb": 40,
+   "cmd": [
+    "python3 core/data/feed_blogs.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json"
+    ],
+    "message": "feed-blogs: 이웃 블로그 RSS {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "공개 RSS rss.blog.naver.com — 로그인 없음, 가벼움",
+   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 원문 전체는 받지 않음(제목·링크·시각·RSS 요약만 서버 장부)"
+  },
+  {
    "name": "chart-daily",
    "workflow": "chart-daily.yml",
    "lane": "main",
