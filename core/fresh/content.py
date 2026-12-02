@@ -244,7 +244,10 @@ def wind(ref, now):
     extra = {}
     if G and G < us_close(U) + dt.timedelta(minutes=15):
         extra['vix'] = f'숫자판 {G:%H:%M} 생성(VIX 최종 {us_close(U) + dt.timedelta(minutes=15):%H:%M} 전)'
-    asof = lt.get('asof') or {}
+    asof = dict(lt.get('asof') or {})
+    # 숫자판에 보이는 10년물은 야후 ^TNX 그날 종가(indices.us10y.asof) — latest.asof.us10y는 점수용 FRED 관측일이라 하루 늦는 게 정상(O-seoks-지표기준, 12/2 오탐)
+    if (ind.get('us10y') or {}).get('asof'):
+        asof['us10y'] = ind['us10y']['asof']
     if asof.get('us10y') and asof['us10y'] < U.isoformat():
         extra['us10y'] = f'asof {asof["us10y"]}'
     rows = value_rows('wind', '증시 풍향계', vals, U, KR, ref, now, extra)
