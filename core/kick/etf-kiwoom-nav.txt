@@ -1,0 +1,2 @@
+# etf-kiwoom-nav-kick 깨우기 — 이 파일을 고치면 서버가 키움 REST로 core/etf/nav.json을 한 번 다시 만든다(O-etf-6)
+2026-12-03 05:05 A 실행기 — O-etf-6 첫 실행(키 넣은 뒤 확인)
