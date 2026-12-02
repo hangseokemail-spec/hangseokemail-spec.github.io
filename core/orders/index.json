@@ -27,8 +27,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "02d791b32a83",
-  "updated": "2026-12-03 05:31 KST",
+  "hash": "775ec864509d",
+  "updated": "2026-12-03 05:33 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -36,8 +36,8 @@
    "O-hq-증권상품시세",
    "O-bridge-국내ETF괴리"
   ],
-  "pending": true,
-  "done_hash": "13d350ef9680"
+  "pending": false,
+  "done_hash": "775ec864509d"
  },
  "paper": {
   "hash": "7621045f85fc",
