@@ -107,11 +107,11 @@ POOL_ROOT = os.environ.get("SEOKS_DATA") or os.path.join(os.environ.get("RUNNER_
 
 
 def _newest(paths, max_days=10):
-    """가장 새 파일(수정 시각 max_days일 안)만."""
+    """가장 새 파일(이름이 날짜라 이름 순 — 앞 거래일 채우기로 옛 파일이 나중에 써져도 안 헷갈림), 수정 시각 max_days일 안만."""
     paths = [x for x in paths if os.path.isfile(x)]
     if not paths:
         return None
-    p = max(paths, key=os.path.getmtime)
+    p = max(paths, key=lambda x: (os.path.basename(os.path.dirname(x)), os.path.basename(x)))
     return p if time.time() - os.path.getmtime(p) < max_days * 86400 else None
 
 
@@ -120,7 +120,8 @@ def pool_etf_list():
     1순위 공공데이터 증권상품시세(서버 krx_etf/<기준일>.json, T+1 공식) → 2순위 키움 ka40004(서버 kiwoom/<날짜>/etf_all.json).
     서버에서만 있는 파일이라 없으면 ({}, None) — 그때는 네이버 목록만 쓴다. 앱은 원천을 직접 부르지 않는다."""
     import glob
-    cands = [("datago", _newest(glob.glob(os.path.join(POOL_ROOT, "krx_etf", "*.json")))),
+    cands = [("datago", _newest(glob.glob(os.path.join(POOL_ROOT, "krx_etf", "*.json"))
+                                + glob.glob(os.path.join(POOL_ROOT, "..", "cache", "krx_etf", "*.json")))),
              ("kiwoom", _newest(glob.glob(os.path.join(POOL_ROOT, "kiwoom", "*", "etf_all.json"))))]
     for src, path in cands:
         if not path:
@@ -138,7 +139,10 @@ def pool_etf_list():
                 nm = (x or {}).get("name") or (x or {}).get("itmsNm") if isinstance(x, dict) else None
                 out[str(cd).strip().upper()[-6:]] = (nm or "").strip()
         elif isinstance(rows, list):
+            cols = j.get("cols") if isinstance(j, dict) else None  # 공공데이터 판: cols + rows(줄마다 [srtnCd, itmsNm, …])
             for x in rows:
+                if isinstance(x, list) and cols:
+                    x = dict(zip(cols, x))
                 if not isinstance(x, dict):
                     continue
                 cd = x.get("code") or x.get("srtnCd") or x.get("stk_cd") or x.get("k")
