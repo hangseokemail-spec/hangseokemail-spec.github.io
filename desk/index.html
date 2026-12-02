@@ -167,6 +167,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}
 table.t th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:6px 8px}
 table.t td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
 table.t tr.now td{background:#f3ead4;font-weight:700}
+@media(max-width:640px){table.t.odds th:nth-child(4),table.t.odds td:nth-child(4),table.t.odds th:nth-child(5),table.t.odds td:nth-child(5){display:none}}
 
 .changes{list-style:none;margin:0;padding:0}
 .changes li{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
@@ -656,6 +657,7 @@ function route() {
   pop.classList.remove('on');
   let [v, a] = location.hash.replace(/^#/, '').split('/');
   if (v === 'street') v = 'etf';  // 11/30 Street MP → Active ETF (옛 주소)
+  if (v === 'odds') v = 'brief';  // 12/3 사건 확률판은 Brief 아래(O-hq-핵심매크로-즉시)
   const view = ['brief', 'wind', 'model', 'etf'].includes(v) ? v : 'brief';  // 12/2 선생님: Lens 뺌(옛 #lens 주소는 Brief로)
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
@@ -821,6 +823,7 @@ async function showBrief(date) {
     D.curEd = ed; archFill(ed);
     gloss(el);
     briefEtf(el.querySelector('.read') || el);
+    briefOdds(el.querySelector('.read') || el);
   } catch (err) {
     el.innerHTML = `<div class="empty">총평 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`;
   }
@@ -1453,6 +1456,25 @@ async function briefInd(el, asof) {
       ${chips(sp, 'S&P500 신고가')}${chips(nlsp, 'S&P500 신저가')}
       <p class="note">약 145개 세부 산업의 시가총액 가중 등락 상위·하위 5개 · 신고가·신저가는 미국 상장 ${br.universe ? fmt(br.universe, 0) + '종목' : '전 종목'} 기준 · <a href="/seoks/?tab=ind">산업 풍향계 전체 보기</a></p></div>`;
   } catch (err) { box.remove(); }
+}
+/* ---------- 사건 확률판 (O-hq-핵심매크로-즉시, 2026-12-03 — 허브 core/data/odds.json, Kalshi·Polymarket 읽기만, 점수 밖) ---------- */
+async function briefOdds(el) {
+  let o; try { o = await get('/core/data/odds.json'); } catch (err) { try { o = await get('../core/data/odds.json'); } catch (e2) { return; } }
+  const qs = (o.questions || []); if (!qs.length) return;
+  const pv = (q, x) => x == null ? '–' : q.unit === '확률' ? fmt(x * 100, x < 0.1 ? 1 : 0) + '%' : fmt(x, Math.abs(x) >= 100 ? 0 : 2) + (q.unit === '%' ? '%' : ' ' + q.unit);
+  const dl = q => { const d = q.unit === '확률' ? q.chg_1d_pp : q.chg_1d; if (d == null) return '–'; const u = q.unit === '확률' ? '%p' : (q.unit === '%' ? '%p' : ''); return `<span class="${cls(d)}">${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d), Math.abs(d) < 1 ? 2 : 1)}${u}</span>`; };
+  const src = q => [q.kalshi ? `Kalshi ${pv(q, q.kalshi.now)}` : '', q.poly ? `Polymarket ${pv(q, q.poly.now)}` : ''].filter(Boolean).join(' · ');
+  const vol = v => v >= 1e6 ? '$' + fmt(v / 1e6, 1) + 'M' : '$' + fmt(v / 1e3, 0) + 'K';
+  const box = document.createElement('div'); box.id = 'odds';
+  const big = qs.filter(q => q.big_move);
+  box.innerHTML = `<h2 class="sec">사건 확률판 <small>돈을 건 시장이 매기는 확률 · ${esc(o.updated || '')}</small></h2>
+    ${big.length ? `<p><b>하루 새 크게 움직인 것</b> ${big.map(q => `${esc(q.q.replace(/ \(KX[^)]*\)/, ''))} ${dl(q)}`).join(' · ')}</p>` : ''}
+    <table class="t odds"><thead><tr><th>질문</th><th>지금</th><th>어제 대비</th><th>24시간 거래</th><th>출처</th></tr></thead><tbody>
+    ${qs.map(q => `<tr${q.big_move ? ' class="now"' : ''}><td>${esc(q.q.replace(/ \(KX[^)]*\)/, ''))}${q.gap_pp != null && Math.abs(q.gap_pp) >= 10 ? ' <span class="down">두 곳 차이 ' + fmt(Math.abs(q.gap_pp), 0) + '%p</span>' : ''}</td><td class="num"><b>${pv(q, q.now)}</b></td><td class="num">${dl(q)}</td><td class="num">${vol(q.vol24 || 0)}</td><td>${src(q)}</td></tr>`).join('')}</tbody></table>
+    <p class="note">Kalshi·Polymarket 공개 시세를 읽기만 한다(거래·계정 없음). 24시간 거래 2만 달러 미만 질문은 뺐다. 물가·고용은 '시장 중앙 예상'(확률 50%를 지나는 값). 판단 재료이고 점수에는 넣지 않는다 — 12/3 시험에서 침체 확률·인하 기대의 하루하루 변화는 앞날 수익과 관계가 거의 없었다.</p>`;
+  const tail = el.querySelector('.note[style]');
+  (tail ? tail.parentNode.insertBefore(box, tail) : el.appendChild(box));
+  if (location.hash.replace(/^#/, '').split('/')[0] === 'odds') box.scrollIntoView({block: 'start'});
 }
 async function briefEtf(el) {
   let b; try { b = await loadAE(); } catch (err) { return; }
