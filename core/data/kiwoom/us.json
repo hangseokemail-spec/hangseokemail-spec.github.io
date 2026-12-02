@@ -1,5 +1,5 @@
 {
- "made": "2026-12-03T05:19+09:00",
+ "made": "2026-12-03T05:25+09:00",
  "ok": true,
  "asof": "2026-12-03",
  "result": {
@@ -13,10 +13,10 @@
   },
   "us_hilo": {
    "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 75,
-   "pages": 3,
+   "rc": 6,
+   "msg": "내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)",
+   "rows": 250,
+   "pages": 11,
    "body": {},
    "path": "/api/us/stkinfo",
    "keys": [
@@ -36,6 +36,65 @@
     "stk_cd",
     "stk_enm",
     "stk_nm"
+   ],
+   "first3": [
+    {
+     "mgn_type": "100",
+     "stex_tp": "NA",
+     "stk_cd": "AAAA",
+     "stk_nm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION",
+     "stk_enm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION ETF",
+     "cur_prc": "+29.7400",
+     "pred_pre_sig": "2",
+     "pred_pre": "+0.1100",
+     "flu_rt": "+0.37",
+     "acc_trde_qty": "11066",
+     "pre_trde_rt": "-47.17",
+     "sel_bid": "+29.7500",
+     "buy_bid": "+29.7100",
+     "high_pric": "29.6800",
+     "low_pric": "29.4700",
+     "pred_trde_qty": "20949"
+    },
+    {
+     "mgn_type": "100",
+     "stex_tp": "NA",
+     "stk_cd": "AAAU",
+     "stk_nm": "금현물 골드만삭스 ETF",
+     "stk_enm": "GOLDMAN SACHS PHYSICAL GOLD ETF UNIT",
+     "cur_prc": "+36.0950",
+     "pred_pre_sig": "2",
+     "pred_pre": "+0.5250",
+     "flu_rt": "+1.48",
+     "acc_trde_qty": "289254",
+     "pre_trde_rt": "-78.18",
+     "sel_bid": "+36.1000",
+     "buy_bid": "+36.0900",
+     "high_pric": "35.9950",
+     "low_pric": "35.4350",
+     "pred_trde_qty": "1326070"
+    },
+    {
+     "mgn_type": "100",
+     "stex_tp": "NA",
+     "stk_cd": "AAOG",
+     "stk_nm": "레버리지셰어즈 어플라이드 옵토일렉트로",
+     "stk_enm": "LEVERAGE SHARES 2X LONG AAOI DAILY ETF",
+     "cur_prc": "-0.2460",
+     "pred_pre_sig": "5",
+     "pred_pre": "-0.0117",
+     "flu_rt": "-4.54",
+     "acc_trde_qty": "1330800",
+     "pre_trde_rt": "-74.44",
+     "sel_bid": "-0.2470",
+     "buy_bid": "-0.2456",
+     "high_pric": "0.2792",
+     "low_pric": "0.2312",
+     "pred_trde_qty": "5208456"
+    }
+   ],
+   "stex": [
+    "NA"
    ]
   }
  },
@@ -57,11 +116,11 @@
    "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
   },
   "kiwoom": {
-   "rows": 75
+   "rows": 250
   }
  },
  "note": "미국 순위 TR은 규격 확인 단계(kiwoom_trs.json) — 오류 문구(rc·msg)로 본문 칸을 맞춘다. 신고가/신저가 개수는 풍향계·Picker와 교차 확인만(그림자)",
- "calls": 4,
+ "calls": 12,
  "token": {
   "ok": true,
   "cached": true,

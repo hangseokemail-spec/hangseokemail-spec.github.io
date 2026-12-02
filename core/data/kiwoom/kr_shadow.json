@@ -1,5 +1,5 @@
 {
- "made": "2026-12-03T05:19+09:00",
+ "made": "2026-12-03T05:25+09:00",
  "ok": true,
  "src": "ka10081(주식일봉, 수정주가) vs 공동 시세 풀(야후·네이버)",
  "asof": "2026-12-02",
@@ -13,6 +13,8 @@
   "diff_n": 15,
   "no_pool_day": 0,
   "fail_n": 0,
+  "prev_day_compared": 40,
+  "prev_day_match_rate": 0.675,
   "rate_14d": 0.625,
   "days_14d": 1,
   "switch_candidate": false
