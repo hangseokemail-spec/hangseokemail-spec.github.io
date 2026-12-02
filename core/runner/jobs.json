@@ -393,6 +393,8 @@
   {
    "name": "chart-api-sayo-request",
    "workflow": "chart-api.yml",
+   "enabled": false,
+   "off_note": "2026-12-02 15:16 새 판 1단계 — 선생님 13:14 \"사요마요 다 빼고\": 마지막 사요 길(요청 처리)도 끔",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "priority": 4,
