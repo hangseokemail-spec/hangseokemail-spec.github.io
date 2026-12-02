@@ -190,7 +190,7 @@ def main():
     n_nocmp = sum(1 for e in etfs if e['cmp'] != 'ok')
     head = f"{top_d[5:7].lstrip('0')}/{top_d[8:].lstrip('0')} 보유 {n_same}개 · 하루 늦음 {n_late}개" if top_d else ''
     if head and n_nocmp:
-        head += f' · 비교 못 함 {n_nocmp}개'
+        head += f' · 사고판 것 계산 못 함 {n_nocmp}개(앞 거래일 보유 없음 — 보유·비중·수익률은 정상)'
     for e in etfs:
         e['late'] = bool(e['asof'] and top_d and e['asof'] != top_d)
     out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': top_d, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
