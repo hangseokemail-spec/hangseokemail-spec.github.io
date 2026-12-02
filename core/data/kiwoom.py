@@ -38,7 +38,7 @@ READ_TRS = {
     'ka10051': '/api/dostk/sect',    # 업종별투자자순매수
     'ka90009': '/api/dostk/rkinfo',  # 외국인기관매매상위
 }
-US_READ = {'/api/us/rkinfo', '/api/us/chart', '/api/us/mrkcond', '/api/us/stkinfo', '/api/us/sect'}
+US_READ = {'/api/us/rkinfo', '/api/us/chart', '/api/us/mrkcond', '/api/us/stkinfo', '/api/us/sect', '/api/us/invtinfo'}
 FORBID_PREFIX = ('kt', 'ust')                       # 국내 주문·계좌(kt), 미국 주문·계좌·환전(ust)
 FORBID_PATH = ('/acnt', '/ordr', '/exchange', '/crdordr', '/websocket')
 GAP = 0.22                                          # 초당 5건 안쪽(요청 사이 최소 간격)
@@ -434,7 +434,8 @@ def kr_flow(c, day):
         r = c.call('ka10051', {'mrkt_tp': mk, 'amt_qty_tp': '0', 'base_dt': base, 'stex_tp': '1'}, list_key='inds_netprps')
         briefs[f'ka10051_{name}'] = r.brief()
         rows = [{'cd': str(x.get('inds_cd', '')).split('_')[0], 'nm': str(x.get('inds_nm', '')).strip(),
-                 'chg_pct': num(x.get('flu_rt')), **{k: num(x.get(k)) for k in NET}} for x in r.rows]
+                 'chg_pct': (num(x.get('flu_rt')) or 0) / 100,   # ka10051 flu_rt는 ×100 정수('122' = 1.22%, 12/3 실측)
+                 **{k: num(x.get(k)) for k in NET}} for x in r.rows]
         res[f'sect_{name}'] = rows
         t = next((x for x in rows if x['cd'] == tot), None) or next((x for x in rows if '종합' in x['nm']), None)
         if t:
@@ -450,6 +451,7 @@ def kr_flow(c, day):
                 return [str(x.get(pfx + '_stk_nm', '')).strip() for x in r.rows[:5] if x.get(pfx + '_stk_nm')]
             summ.setdefault(name, {})['외국인_순매수_상위'] = col('for_netprps')
             summ[name]['기관_순매수_상위'] = col('orgn_netprps')
+            summ[name]['상위_금액_단위'] = '백만원 추정(ka90009 *_amt, 12/3 실측 SK하이닉스 28155)'
     jsave(os.path.join(data_root(day), 'kr_flow.json'), {'made': now_kst().isoformat(timespec='minutes'), 'base_dt': base, **res}, indent=None)
     return briefs, summ
 
@@ -506,10 +508,20 @@ def us(hub, probe=False):
         if not t.get('api_id') or (t.get('enabled') is False and not probe):
             continue
         bodies = t.get('bodies') or [t.get('body') or {}]
+        paths = [t.get('path')] + ([p for p in t.get('try_paths', []) if p != t.get('path')] if probe else [])
+        path = None
+        for pth in paths:  # 1504(이 주소에서 안 받는 API ID)면 다음 주소 — probe 때만
+            r = c.call(t['api_id'], bodies[0], path=pth, list_key=t.get('list_key'), max_pages=1)
+            res[t['id'] + '@' + pth] = {**r.brief(), 'body': bodies[0]}
+            if '1504' not in r.msg:
+                path = pth
+                break
+        if not path:
+            continue
         for b in (bodies if probe else bodies[:1]):
-            r = c.call(t['api_id'], b, path=t.get('path'), list_key=t.get('list_key'), max_pages=t.get('max_pages', 3))
+            r = c.call(t['api_id'], b, path=path, list_key=t.get('list_key'), max_pages=t.get('max_pages', 3))
             k = t['id'] + ('' if b == bodies[0] else '#' + str(bodies.index(b)))
-            res[k] = {**r.brief(), 'body': b}
+            res[k] = {**r.brief(), 'body': b, 'path': path}
             if r.rows:
                 res[k]['keys'] = sorted(r.rows[0].keys())[:40]
                 saved[k] = r.rows[:300]

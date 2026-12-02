@@ -3872,7 +3872,8 @@
     }
    ],
    "cmd": [
-    "python3 core/data/kiwoom.py probe --hub ."
+    "python3 core/data/kiwoom.py probe --hub .",
+    "python3 core/data/kiwoom.py kr-shadow --hub . --limit 40 || true"
    ],
    "timeout_min": 5,
    "commit": {
@@ -3883,7 +3884,7 @@
     "always": true,
     "theirs": true
    },
-   "note": "O-hq-키움풀 손 실행 — core/kick/kiwoom.txt를 고치면 돎: 토큰·국내 TR 넷(ka10081·ka40004·ka10051·ka90009) 한 번씩 + 미국 TR 본문 후보를 차례로 → core/data/kiwoom/probe.json·us.json(rc·msg·응답 칸 이름)"
+   "note": "O-hq-키움풀 손 실행 — core/kick/kiwoom.txt를 고치면 돎: 토큰·국내 TR 넷(ka10081·ka40004·ka10051·ka90009) 한 번씩 + 미국 TR 본문 후보를 차례로 → core/data/kiwoom/probe.json·us.json(rc·msg·응답 칸 이름) · 국내 일봉 그림자 40종목 맛보기(같은 날 16:40 정시 판이 덮어씀)"
   },
   {
    "name": "key-health",
