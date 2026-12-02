@@ -799,7 +799,7 @@ async function showBrief(date) {
         <p>방향 바늘은 석 달, 위험 바늘은 2~4주를 본다. 오늘처럼 방향은 좋은데 위험도 높으면 "지금은 조금만, 오르는 것이 확인될 때마다 더"가 맞다. 둘 다 좋으면 싣고, 둘 다 나쁘면 줄인다.</p>
       </div></details>
       <div class="read">
-      ${rv.length ? `<h2 class="sec">오늘의 시장 총평 <small>굵은 글씨만 읽어도 오늘의 핵심</small></h2><div class="review" data-g>${rv.map((x, i) => typeof x === 'string' ? `<p>${esc(x)}</p>`
+      ${rv.length ? `<h2 class="sec">오늘의 시장 총평</h2><div class="review" data-g>${rv.map((x, i) => typeof x === 'string' ? `<p>${esc(x)}</p>`
         : `<div class="kp"><span class="n">${i + 1}</span><h3>${esc(x.t)}</h3><p>${esc(x.b)}</p>${(x.links || []).length ? `<div class="links">${x.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</div>`).join('')}</div>` : ''}
       <h2 class="sec">무엇이 바뀌었고, 무슨 뜻인가</h2>
       <ol class="changes">${(e.changes || []).map(c => `<li data-g><h3>${esc(c.title)}</h3><dl><dt>사실</dt><dd>${esc(c.fact)}</dd><dt>뜻</dt><dd>${esc(c.meaning)}</dd></dl>${(c.links || []).length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ol>
