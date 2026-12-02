@@ -90,3 +90,13 @@
 - 원칙: 앱은 원천(키움·알파카·공공데이터)을 직접 부르지 않고 풀 파일만 읽는다. 키 값은 어디에도 쓰지 않는다. 키움·알파카는 조회만.
 - 완료 기준: 그림자 줄이 화~토 하루 한 줄, 회신 한 장.
 - 실행: A 실행기(08:45 뒤 정기)
+
+## O-seoks-무료원천그림자 순유동성 일별판(TGA 일별)·VIX 기간 구조·사건 확률 그림자 (12/3 O-hq-무료원천3)  [상태: 새로 — 08:45 뒤(풍향계 아침 창)]
+- 할 일: 풀이 쌓기 시작한 무료 원천 3개를 풍향계가 **기록만**(점수·가중치·화면 그대로).
+  ① 순유동성 일별판: `scripts/liq2.py` 순유동성(WALCL − WTREGEN − RRPONTSYD)의 TGA 자리에 허브 `core/series/tga_daily.json`(재무부 DTS 일별, 10억 달러, 2015~)을 넣은 판을 나란히 계산 → `data/shadow/netliq_daily.jsonl`에 날마다 한 줄(날짜·주간판 값·일별판 값·두 판 60거래일 변화·그 날 쓴 TGA 날짜와 WTREGEN 날짜 → 일별판이 며칠 앞선지). 참고: 12/3 실행기 대조에서 WTREGEN은 목~수 7일 평균에 가깝다(152주 중 105주가 1% 안) — 일별판은 수요일 값을 기다리지 않아 보통 2~6일 빠름.
+  ② VIX 기간 구조: 공동 시세 풀(`core/data/prices.py get_daily`)의 ^VIX·^VIX9D·^VIX3M·^VIX6M 종가 → VIX/VIX3M·VIX9D/VIX(1 넘으면 단기 공포가 장기보다 큼)를 같은 파일이나 `data/shadow/vix_term.jsonl`에.
+  ③ 사건 확률 심리: 허브 `core/series/event_odds.json`의 다음 FOMC·경기침체·CPI 확률(Kalshi·Polymarket, flags 포함)을 `data/shadow/event_odds.jsonl`에 하루 한 줄.
+  ④ core/series 등록 후보로 검증실 매달 심사에 올림(registry.json `stage: 관찰` 후보 — `treasury:tga_daily`, `odds:macro`, `yahoo:vix_term`): 넣는 것은 검증실 심사 → core/series 등록 → 시험실(WEIGHTS.md) 뒤.
+- 원칙: 원천(재무부·Kalshi·Polymarket·야후)을 직접 부르지 않고 허브 파일·풀만 읽는다. 투자 권유 문장 없음.
+- 완료 기준: 화~토 그림자 줄 하루 한 줄씩, 회신 한 장(일별판이 평균 며칠 앞서는지 첫 수치 포함).
+- 실행: A 실행기(08:45 뒤 정기)

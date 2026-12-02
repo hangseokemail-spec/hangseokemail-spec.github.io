@@ -27,8 +27,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "b13a68a79b52",
-  "updated": "2026-12-03 05:26 KST",
+  "hash": "4015d5b006d6",
+  "updated": "2026-12-03 05:30 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -59,13 +59,14 @@
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "8590e66d7b86",
-  "updated": "2026-12-03 05:12 KST",
+  "hash": "73f8f86a4370",
+  "updated": "2026-12-03 05:30 KST",
   "open": [
    "O-seoks-리포트함",
    "O-seoks-신저가목록",
    "O-seoks-유동성2판",
-   "O-seoks-키움폭"
+   "O-seoks-키움폭",
+   "O-seoks-무료원천그림자"
   ],
   "pending": true,
   "done_hash": "08acf0054402"
@@ -81,8 +82,8 @@
   "done_hash": "dfd6e942e290"
  },
  "top100": {
-  "hash": "2088e4c82cd8",
-  "updated": "2026-12-03 05:22 KST",
+  "hash": "31ae36028d8e",
+  "updated": "2026-12-03 05:30 KST",
   "open": [],
   "pending": false,
   "done_hash": "2088e4c82cd8"

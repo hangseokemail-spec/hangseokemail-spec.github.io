@@ -447,7 +447,7 @@ index e1e811d..b224040 100755
 - 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음, 토큰 한도 20만)
 
 
-## O-hq-무료원천3 가입·키 없는 무료 원천 3개를 공동 데이터 풀에 — 재무부 TGA 일별·사건 확률(Kalshi·Polymarket)·VIX 기간 구조 (12/3 05:13 전략실, 선생님 05:12 "1번 바로 진행해")  [상태: 진행(2026-12-03 05:35 — A 실행기)]
+## O-hq-무료원천3 가입·키 없는 무료 원천 3개를 공동 데이터 풀에 — 재무부 TGA 일별·사건 확률(Kalshi·Polymarket)·VIX 기간 구조 (12/3 05:13 전략실, 선생님 05:12 "1번 바로 진행해")  [상태: 완료(2026-12-03 05:31 — A 실행기, 회신 replies/2026-12-03-0531-hq-O-hq-무료원천3.md · 풍향계 그림자 기록은 O-seoks-무료원천그림자 08:45 뒤)]
 - 할 일: ① 재무부 FiscalData DTS operating_cash_balance → TGA 일별(2015~ 백필), 서버 작업 `macro-tga-daily` 화~토 06:40 + 예비 19:40(daily), 허브 core/series/tga_daily.json + status. 쓰임: 풍향계 유동성 2판 순유동성(WALCL−TGA−RRP)을 주간 WTREGEN → 일별 TGA로 바꾸면 며칠 빨라지는지 그림자(seoks data/shadow, 점수 그대로) — core/series 등록 후보로 seoks 주문 한 줄 ② Kalshi(trade-api/v2 공개 읽기)·Polymarket(gamma-api) 매크로 사건만(다음 FOMC·미국 경기침체·CPI, 정치·선거·스포츠 안 받음) — `macro-event-odds` 06:45·18:45, 서버 90일 + 허브 core/series/event_odds.json, 두 곳 10%p 넘게 다르면 표시, consumers.json 등록(풍향계 심리 그림자·Paper·Bridge '시장이 보는 확률') ③ 풀 universe에 ^VIX9D·^VIX3M·^VIX6M(consumers.json wind static) → 풍향계 VIX/VIX3M 그림자 ④ 셋 다 실패해도 다른 작업에 영향 없게(작은 자리, 외부 호출 수 ops), SOURCES.md 표 세 줄, 회신·STATUS·ops.
 - 원칙: 풀에 한 번·앱은 풀에서·그림자부터. 키 없음.
 - 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음, 토큰 한도 50만)

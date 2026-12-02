@@ -5,13 +5,16 @@
 
 원칙: **서버가 한 번만 받아 풀에 넣고, 앱은 풀 파일만 읽는다**(앱이 키움·알파카·공공데이터를 직접 부르지 않음). 새 값은 **그림자(비교·기록)로 시작** → 일치율이 쌓이면 전략실이 1순위 전환을 판단. 점수·가중치에 들어가는 것은 각 앱 규칙(풍향계는 검증실 심사 → `core/series` 등록 → 시험실). 키움·알파카는 **조회만** — 주문·계좌 주소는 코드에 없다. 키 값은 서버 비밀값에만(이름만: `KIWOOM_APP_KEY`·`KIWOOM_APP_SECRET`, `DATA_GO_KR_KEY`, `ALPACA_API_KEY_ID`·`ALPACA_API_SECRET`).
 
-## 1. 원천 4개
+## 1. 원천 4개 + 무료 3개(키 없음, 12/3 O-hq-무료원천3)
 | 원천 | 어디서 | 강점 | 한계 | 주문 |
 |---|---|---|---|---|
 | 키움 REST API | 서버(실전 키, IP 3.34.169.45 등록) | 당일 국내 ETF NAV·괴리율(ka40003·ka40004), 국내 일봉 수정주가(ka10081), 미국 일봉(usa06012), 미국 신고가·신저가(주식 usa24100·ETF usa24101), 미국 업종별 기간 수익률(usa23000), 순위, 국내 업종·외국인·기관 수급(ka10051·ka90009) | ETF 구성종목(PDF) 없음. 미국 값은 마감 뒤 회차에 받아야 함 | O-hq-키움풀·O-etf-6 |
 | 공공데이터 증권상품시세 | 서버(`DATA_GO_KR_KEY`) | 국내 ETF 전체(약 1,000) 공식 일별 시세·NAV·상장좌수·순자산총액 — 정답 확인·긴 역사·자금 흐름 | **T+1**(다음 영업일 13시 뒤). 구성종목 없음 | O-hq-증권상품시세 |
 | 알파카 data API | 서버(무료 계정, 분당 200회, `core/data/alpaca.py`) | 미국 일봉·스냅숏·뉴스 공식 API — 야후가 막힐 때 대체 | 무료 IEX는 일부 거래소 → 종가 대조 필요(12/3 시험: QQQ 0.21%, NVDA 0.01% 차이 — `core/ops/probe_alpaca.json`) | O-hq-알파카 |
 | 집 컴퓨터(내장 브라우저) | 선생님 컴퓨터 예약 08:10·19:10 | RISE 2개 그날 보유(KB 사이트가 서버 차단) | 컴퓨터가 꺼지면 하루 늦음(WiseReport로 대신) | O-etf-5 |
+| 미국 재무부 FiscalData(키 없음) | 서버 `core/data/macro_free.py tga` | TGA 일별 닫는 잔고(2015~, 10억 달러) — FRED WTREGEN(주간, 목~수 7일 평균에 가까움: 12/3 대조 152주 중 105주가 1% 안)보다 며칠 빠름 | 미 동부 다음 영업일 16시쯤 올라옴, 2022-04 전은 줄 이름이 다름(코드가 맞춤) | O-hq-무료원천3 |
+| Kalshi·Polymarket 공개 API(키 없음) | 서버 `core/data/macro_free.py odds` | 시장이 보는 확률 — 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비, 두 곳 10%p 넘게 다르면 표시 | 매크로 시장만(정치·선거·스포츠 안 받음), 경기침체는 두 곳 기준이 조금 다름(NBER 그해 vs 그해 말까지) | O-hq-무료원천3 |
+| 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
 
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)
 | 묶음 | 원천(1순위 ↔ 대조) | 시각 KST | 허브 요약 |
@@ -25,6 +28,9 @@
 | 국내 업종·외국인·기관 수급 | 키움 | 16:30 | `core/data/kiwoom/kr_flow.json` |
 | 미국 뉴스 | 알파카 | 08:10·20:10 | 사건 장부 `alpaca_news`(비공개 그림자) · `core/data/feeds/status.json` |
 | RISE 그날 보유 | 집 컴퓨터 | 08:10·19:10 | seoks-ledger `snap/etf/home/` (비공개) |
+| TGA 일별 | 재무부 FiscalData | 06:40 · 19:40(화~토) | `core/series/tga_daily.json` · `core/data/macro_free/status.json` |
+| 매크로 사건 확률 | Kalshi ↔ Polymarket | 06:45 · 18:45(매일) | `core/series/event_odds.json`(120일 기록·flags) |
+| VIX 기간 구조 | 야후(풀) | 06:12(prices-daily) | 풀 bars `^VIX9D`·`^VIX3M`·`^VIX6M` |
 
 ## 3. 앱별 가져가기 (모두 풀 파일 읽기, `mode: shadow`로 시작 — `consumers.json` 같은 칸)
 | 앱 | 새로 가져갈 것 | 화면에는 | 주문 |
@@ -36,6 +42,8 @@
 | TOP100 | 미국 일봉 대체 원천(야후 실패 때 키움 → 알파카) | 그림자 | O-top100-미국일봉대체 |
 | Bridge | 국내 ETF NAV·괴리율(국내 ETF 담을 때 비싸게 사는지) | 그림자 | O-bridge-국내ETF괴리 |
 | Paper·SEOKONOMY | 국내 업종·외국인·기관 수급 한 줄, 알파카 뉴스 피드 | 편집국 판단 | O-paper-키움수급 |
+| 증시 풍향계 | 순유동성 일별판(WALCL−TGA 일별−RRP)·60일 변화, VIX/VIX3M, 사건 확률 심리 | 그림자만(seoks data/shadow — core/series 등록은 검증실 매달 심사) | O-seoks-무료원천그림자 |
+| Paper·Bridge | '시장이 보는 확률' 한 줄(event_odds.json) | 편집국·COMMITTEE 판단 | O-hq-무료원천3(consumers.json 등록) |
 
 ## 4. 전환 판단 (전략실 몫 — 앱은 기다림)
 - **2주 일치율 99% 넘으면**: 국내 일봉 1순위 → 키움(ka10081), 국내 ETF 목록 1순위 → 공공데이터(이미 Stock 목록은 풀 먼저).

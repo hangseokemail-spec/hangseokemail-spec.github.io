@@ -104,6 +104,23 @@
       "where": "seoks-ledger snap/etf/home/RISE-<날짜>.json(비공개)",
       "consumers": {"etf": {"mode": "primary", "use": "Active ETF 판 RISE 그날 보유(O-etf-5)"}}
     },
+    "macro_free": {
+      "name": "가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03)",
+      "code": "core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) universe(아래 wind static)",
+      "keys": [],
+      "server": "/srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
+      "hub": "core/series/tga_daily.json · core/series/event_odds.json · core/data/macro_free/status.json · calls.jsonl(외부 호출 수)",
+      "feeds": {
+        "tga_daily": {"src": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)", "job": "macro-tga-daily 화~토 06:40 + 예비 19:40", "file": "core/series/tga_daily.json", "what": "TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름"},
+        "event_odds": {"src": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)", "job": "macro-event-odds 06:45·18:45", "file": "core/series/event_odds.json", "what": "다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음"},
+        "vix_term": {"src": "야후(풀)", "job": "prices-daily", "file": "풀 bars/^VIX9D·^VIX3M·^VIX6M", "what": "VIX 기간 구조(VIX/VIX3M)"}
+      },
+      "consumers": {
+        "wind": {"mode": "shadow", "feeds": ["tga_daily", "event_odds", "vix_term"], "use": "순유동성 일별판(WALCL−TGA 일별−RRP)·VIX/VIX3M·사건 확률 심리 그림자(O-seoks-무료원천그림자) — 점수는 검증실 심사 뒤"},
+        "paper": {"mode": "shadow", "feeds": ["event_odds"], "use": "편집국 판단 — 총평 '시장이 보는 확률' 한 줄 재료"},
+        "bridge": {"mode": "shadow", "feeds": ["event_odds", "tga_daily"], "use": "아침 총평 재료로 읽을 수 있음 — 판단 반영은 COMMITTEE 규칙대로"}
+      }
+    },
     "_plan": "원천별 강점·풀 묶음·앱별 가져가기·전환 기준은 core/data/SOURCES.md(O-hq-새원천배분 12/3)"
   },
   "consumers": {
@@ -188,8 +205,9 @@
       "name": "증시 풍향계",
       "jobs": ["keys-work-auto(macro_db.py)"],
       "universe": [
-        {"static": ["KRW=X", "CL=F", "GC=F", "BTC-USD", "^GSPC", "^IXIC", "^DJI", "^NDX", "^VIX", "DX-Y.NYB", "^KS11"]}
+        {"static": ["KRW=X", "CL=F", "GC=F", "BTC-USD", "^GSPC", "^IXIC", "^DJI", "^NDX", "^VIX", "DX-Y.NYB", "^KS11", "^VIX9D", "^VIX3M", "^VIX6M"]}
       ],
+      "vix_term": "O-hq-무료원천3(12/3): ^VIX9D·^VIX3M·^VIX6M 더함(야후, 풀) — 풍향계가 풀에서 VIX/VIX3M 비율(1 넘으면 단기 공포가 장기보다 큼)을 그림자로 기록(O-seoks-무료원천그림자, 점수엔 안 씀)",
       "daily_from": "2010-01-01",
       "needs": "매크로 4개(macro_db) 종가. 지수는 지금 네이버(.INX 등)·10년물은 FRED DGS10 — 출처를 바꾸면 R 바늘이 흔들리므로 그림자 비교 뒤 WEIGHTS.md 순서로만(O-seoks-지표기준과 함께)",
       "live_min": 0,
