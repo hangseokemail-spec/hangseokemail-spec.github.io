@@ -66,19 +66,76 @@
     js = js.replace(/(["'`])data\//g, `$1${BASE}data/`).replace(/(["'`])assets\//g, `$1${BASE}assets/`);
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
     js = js.replace(/history\.replaceState\(/g, '(function(){})(');  // Bridge 주소(#wind)를 지우지 않게
-    js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.84) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
+    js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.66) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
     return js;
   }
 
   const ZONE_WORD = [['강한 역풍', '도망가라'], ['강한 순풍', '사라'], ['역풍', '조심해라'], ['순풍', '조금씩 사라'], ['무풍', '기다려라']];
-  const zoneWord = t => ZONE_WORD.reduce((a, [k, v]) => a.split(k).join(v), t);
+  const PRE = [['역풍·순풍이 뭔가요?', '구간 이름(사라 ~ 도망가라)은 무슨 뜻인가요?'], ['역풍·순풍', '구간 이름'], ['심리(트렌드캐치)', '심리'], ['심리 (트렌드캐치)', '심리'], ['트렌드캐치', '심리']];
+  const JOSA = {'이': '가', '은': '는', '을': '를', '과': '와', '으로': '로', '이라': '라', '이다': '다', '이며': '며', '이고': '고'};
+  const zoneWord = t => {
+    t = PRE.reduce((a, [k, v]) => a.split(k).join(v), t);
+    t = ZONE_WORD.reduce((a, [k, v]) => a.split(k).join(v), t);
+    return t.replace(/(도망가라|조심해라|기다려라|사라)(['’”]?)(으로|이라|이다|이며|이고|이|은|을|과)(?![가-힣])/g, (m, w, q, j) => w + q + JOSA[j])
+            .replace(/(도망가라|조심해라|기다려라|사라)(['’”]?)(이라|이다|이며|이고)/g, (m, w, q, j) => w + q + JOSA[j]);
+  };
   function rewordZones(node) {
     const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     const hits = [];
-    while (w.nextNode()) if (/역풍|순풍|무풍/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+    while (w.nextNode()) if (/역풍|순풍|무풍|트렌드캐치/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
     hits.forEach(n => { n.nodeValue = zoneWord(n.nodeValue); });
   }
   window.WIND_ZONE = zoneWord;
+  // 12/2 선생님: 핵심 도표(풍향계·사분면)와 코멘트만 펼치고, 해석·과거·지표 상세는 접어 둔다
+  const KEEP = el => el.matches('.wtop, .grid.g2:first-child, .wk, .pts, .wfold, .wfix') ;
+  function tidy(view) {
+    // 수정판 안내는 맨 아래 작은 글씨로
+    view.querySelectorAll('.wcard > .note, .card > .note').forEach(n => { if (!n.classList.contains('wfix') && /^수정판/.test(n.textContent.trim())) { n.classList.add('wfix'); view.appendChild(n); } });
+    // 종합의견 상자(심리·유동성 탭) 숨김 — 할 말은 코멘트가 한다
+    view.querySelectorAll('.opinion').forEach(n => { if (!n.hidden) n.hidden = true; });
+    // 코멘트 바로 아래 '판단 보조…' 안내와 탭 이동 안내는 작게
+    [...view.children].forEach((el, i) => {
+      if (KEEP(el) || (i === 0)) return;
+      if (el.matches('.note, .wsmall')) { if (!el.classList.contains('wsmall')) el.classList.add('wsmall'); return; }
+      const h = el.querySelector('h3, .mh') || el.firstElementChild || el;
+      const title = (h.textContent || '').trim().split('\n')[0].slice(0, 40) || '자세히';
+      const d = document.createElement('details'); d.className = 'wfold';
+      d.innerHTML = `<summary>${title.replace(/</g, '&lt;')}</summary>`;
+      el.replaceWith(d); d.appendChild(el);
+    });
+    // 코멘트 카드를 맨 위 도표 바로 아래로
+    const pts = view.querySelector(':scope > .pts'), top = view.querySelector(':scope > .wtop, :scope > .grid.g2');
+    const wk = view.querySelector(':scope > .wk');
+    const want = [top, wk, pts].filter(Boolean);
+    if (pts && top && want.some((e, i) => i && e.previousElementSibling !== want[i - 1])) top.after(...want.slice(1));
+  }
+  const W = '#v-wind .wapp';
+  const READ_CSS = `
+    ${W}{color:#14232e;font-size:15px}
+    ${W} .card{background:#fff!important;border:1px solid #dde4e7!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(20,35,46,.05)}
+    ${W} .cap,${W} .note,${W} .muted,${W} .sb{color:#4a5a64!important;text-align:left!important;letter-spacing:0!important}
+    ${W} h3{font-family:var(--serif)!important;font-weight:900!important;font-size:19px!important;letter-spacing:-.02em}
+    ${W} .wtop,${W} .grid.g2:first-child{align-items:stretch!important}
+    ${W} .wtop>.card,${W} .grid.g2:first-child>.card{height:100%;display:flex;flex-direction:column}
+    ${W} .quad svg,${W} .quad canvas{flex:1}
+    ${W} .wcard svg{filter:saturate(1.45) contrast(1.08)}
+    ${W} .quad svg{filter:saturate(1.35) contrast(1.06)}
+    ${W} .wnow .big,${W} .wnow b{color:#14232e!important}
+    ${W} .wk{display:flex!important;gap:8px;flex-wrap:wrap;margin:12px 0}
+    ${W} .wkc{flex:1 1 200px;display:flex!important;align-items:baseline;gap:8px;padding:9px 12px!important;min-height:0!important;background:#fff!important;border:1px solid #dde4e7!important;border-left:4px solid #7a8992!important;border-radius:10px!important;text-align:left}
+    ${W} .wkc.t-up{border-left-color:#1f8a5b!important}${W} .wkc.t-down{border-left-color:#c2401c!important}
+    ${W} .wkc .tg{font-size:12.5px;color:#4a5a64;white-space:nowrap}${W} .wkc .tg em{display:none}
+    ${W} .wkc b{font-size:15.5px!important;white-space:nowrap}${W} .wkc .sb,${W} .wkc .more{display:none!important}
+    ${W} .pts{border-left:4px solid #9a7420!important}
+    ${W} .pts ol li{font-size:15.5px;line-height:1.75}
+    ${W} details.wfold{margin:10px 0;border:1px solid #cbd5d9;border-radius:12px;background:#f8fafa}
+    ${W} details.wfold>summary{cursor:pointer;padding:12px 16px;font-weight:800;font-size:15px;list-style:none}
+    ${W} details.wfold>summary::-webkit-details-marker{display:none}
+    ${W} details.wfold>summary::before{content:"＋";display:inline-block;width:22px;color:#9a7420}
+    ${W} details.wfold[open]>summary::before{content:"－"}
+    ${W} details.wfold>*:not(summary){margin:0 12px 12px}
+    ${W} .wfix,${W} .wsmall{font-size:12px!important;color:#6b7b85!important;margin-top:8px}
+  `;
   let started = false;
   async function mount(root) {
     if (started) return;
@@ -91,7 +148,7 @@
         <button class="wtab" data-t="wind" role="tab">풍향계</button>
         <button class="wtab" data-t="board" role="tab">미국 증시 현황</button>
         <button class="wtab" data-t="ind" role="tab">산업 풍향계</button>
-        <button class="wtab" data-t="tc" role="tab">심리(트렌드캐치)</button>
+        <button class="wtab" data-t="tc" role="tab">심리</button>
         <button class="wtab" data-t="lq" role="tab">유동성</button>
       </nav>
       <p class="wcap" id="wcap"></p>
@@ -103,11 +160,16 @@
       const st = document.createElement('style');
       st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '#v-wind .wapp')) + `#v-wind .wapp{${THEME}}`;
       document.head.appendChild(st);
-      st.textContent += `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
+      st.textContent += READ_CSS + `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
       const view = root.querySelector('#view');
       let busy = false;
-      new MutationObserver(() => { if (busy) return; busy = true; rewordZones(view); rewordZones(root.querySelector('#title')); busy = false; })
-        .observe(view, {childList: true, subtree: true, characterData: true});
+      let tmr = 0;
+      const mo = new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(() => {
+        mo.disconnect();
+        try { rewordZones(view); rewordZones(root.querySelector('#title')); rewordZones(root.querySelector('.wtabs')); rewordZones(root.querySelector('#datebar')); tidy(view); } finally { mo.observe(view, {childList: true, subtree: true, characterData: true}); mo.observe(root.querySelector('#datebar'), {childList: true, subtree: true}); }
+      }, 30); });
+      mo.observe(view, {childList: true, subtree: true, characterData: true});
+      mo.observe(root.querySelector('#datebar'), {childList: true, subtree: true});
       new Function(fixCode(js))();
       caption(root);
       root.querySelectorAll('.wtab').forEach(b => b.addEventListener('click', () => setTimeout(() => caption(root), 0)));
@@ -121,7 +183,7 @@
     wind: '시장에 부는 바람(심리 + 돈의 흐름)을 0~100 점수로. 점수가 어느 구간이고, 과거 그 구간 뒤에 지수가 어땠는지를 본다.',
     board: '어제 미국 증시 한눈에 — 지수·금리·달러·원자재와 오른 종목·내린 종목 수.',
     ind: '약 145개 세부 산업 중 돈이 몰린 곳과 빠진 곳, 52주 신고가·신저가 개수.',
-    tc: '투자자 심리 점수. 공포 ← 불안 · 중립 · 과열 → 광기. 극단일수록 반대로 움직일 때가 많다.',
+    tc: '투자자 심리 점수. 공포 ← 불안 · 중립 · 과열 → 광기. 극단일수록 시장이 반대로 움직일 때가 많다.',
     lq: '시장에 도는 돈의 양. 경색 ← 긴축 · 중립 · 우호 → 풍부. 돈이 풍부할수록 주가에 바람이 분다.',
   };
   function caption(root) {
