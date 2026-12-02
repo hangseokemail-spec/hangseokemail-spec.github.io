@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-03T05:56+09:00",
+ "updated": "2026-12-03T05:58+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -189,7 +189,7 @@
     "alpaca-daily"
    ],
    "freq": "화~토 07:52",
-   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "where": "core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
    "hub": "core/data/alpaca/status.json",
    "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
    "status": "그림자",
@@ -226,7 +226,7 @@
     "alpaca-live"
    ],
    "freq": "화~토 00:35·02:35·04:35",
-   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "where": "core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
    "hub": "core/data/alpaca/status.json",
    "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
    "status": "그림자",
@@ -381,7 +381,7 @@
     "prices-kr"
    ],
    "freq": "평일 16:40·17:20",
-   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "where": "core/data/kiwoom/status.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
    "hub": "core/data/kiwoom/status.json",
    "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
    "status": "그림자",
@@ -528,9 +528,9 @@
     "kiwoom-kr"
    ],
    "freq": "평일 16:30",
-   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
-   "hub": "core/data/kiwoom/status.json",
-   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "where": "core/data/kiwoom/kr_etf.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/kr_etf.json",
+   "read": "json core/data/kiwoom/kr_etf.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
    "status": "그림자",
    "apps": [
     {
@@ -572,7 +572,7 @@
     "etf-krx-daily"
    ],
    "freq": "평일 14:10·17:10",
-   "where": "core/data/krx_etf/status.json · core/data/krx_etf/flows.json · core/ops/probe_datagokr_etf.json · core/ops/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
    "hub": "core/data/krx_etf/status.json",
    "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
    "status": "막힘",
@@ -604,7 +604,7 @@
     "etf-krx-daily"
    ],
    "freq": "평일 14:10·17:10",
-   "where": "core/data/krx_etf/status.json · core/data/krx_etf/flows.json · core/ops/probe_datagokr_etf.json · core/ops/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
    "hub": "core/data/krx_etf/status.json",
    "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
    "status": "막힘",
@@ -1266,9 +1266,9 @@
     "macro-more-weekly"
    ],
    "freq": "금 10:10",
-   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
-   "hub": "core/data/macro_more/status.json",
-   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "where": "core/series/us_mmf.json",
+   "hub": "core/series/us_mmf.json",
+   "read": "json core/series/us_mmf.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_mmf.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
@@ -1393,9 +1393,9 @@
     "kiwoom-kr"
    ],
    "freq": "평일 16:30",
-   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
-   "hub": "core/data/kiwoom/status.json",
-   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "where": "core/data/kiwoom/kr_flow.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/kr_flow.json",
+   "read": "json core/data/kiwoom/kr_flow.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
    "status": "그림자",
    "apps": [
     {
@@ -1431,9 +1431,9 @@
     "kiwoom-us"
    ],
    "freq": "화~토 06:20",
-   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
-   "hub": "core/data/kiwoom/status.json",
-   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "where": "core/data/kiwoom/us.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/us.json",
+   "read": "json core/data/kiwoom/us.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
    "status": "그림자",
    "apps": [
     {
@@ -1465,7 +1465,7 @@
     "prices-daily"
    ],
    "freq": "화~토 06:12·06:26·07:40",
-   "where": "core/series/tga_daily.json · core/series/event_odds.json · core/data/macro_free/status.json · core/data/macro_free/calls.jsonl · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
+   "where": "core/data/macro_free/status.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
    "hub": "core/data/macro_free/status.json",
    "read": "core/data/prices.py get_daily(['^VIX3M']) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) …",
    "status": "그림자",
@@ -1493,7 +1493,7 @@
     "macro-more-weekly"
    ],
    "freq": "금 10:10",
-   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
+   "where": "core/data/macro_more/status.json",
    "hub": "core/data/macro_more/status.json",
    "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
    "status": "그림자",
@@ -1514,9 +1514,9 @@
     "kiwoom-kr"
    ],
    "freq": "평일 16:30",
-   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
-   "hub": "core/data/macro_more/status.json",
-   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "where": "core/series/kr_flow_daily.json",
+   "hub": "core/series/kr_flow_daily.json",
+   "read": "json core/series/kr_flow_daily.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/kr_flow_daily.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
    "status": "그림자",
    "apps": [
     {
@@ -2470,9 +2470,9 @@
     "alpaca-news"
    ],
    "freq": "매일 08:10·20:10",
-   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "where": "core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
    "hub": "core/data/alpaca/status.json",
-   "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
+   "read": "core/data/ledger.py get_events(kinds=['alpaca_news']) · 코드 core/data/alpaca.py",
    "status": "그림자",
    "apps": [
     {

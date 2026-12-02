@@ -397,6 +397,15 @@ def collect():
                     fpath = hp[0]; break
                 if hp and glob.glob(os.path.join(HUB, re.sub(r'<[^>]+>', '*', hp[0]))):
                     fpath = hp[0]; break
+            if not fpath and f.get('file') and src_hub:  # 'us_rank.json'처럼 폴더 없는 이름 → 원천 허브 폴더에서
+                cand = os.path.dirname(src_hub[0]) + '/' + f['file'].split('·')[0].strip()
+                if os.path.exists(os.path.join(HUB, cand)):
+                    fpath = cand
+            if not fpath and src_hub:  # 묶음 이름이 파일 이름으로 시작(us_rank → us.json, kr_etf_all → kr_etf.json)
+                stems = [(os.path.splitext(os.path.basename(h))[0], h) for h in src_hub if h.endswith('.json')]
+                hit = sorted([(len(st), h) for st, h in stems if fid.startswith(st) and st not in ('status',)], reverse=True)
+                if hit:
+                    fpath = hit[0][1]
             fjobs = jobs.find(f.get('job') or '') or jobs.find(src_jobs_text)
             # 쓰는 앱: feeds 목록이 있으면 그 안에 든 앱만, 없으면 use 글에 묶음 이름이 있거나 아무 묶음도 안 적었으면
             apps = []
@@ -408,17 +417,18 @@ def collect():
                     apps.append({'app': a, 'mode': c.get('mode'), 'use': short(c.get('use'), 90)})
             st = sorted((MODE_STATUS.get(a.get('mode'), '그림자') for a in apps), key=lambda x: STATUS_RANK[x])
             status = st[0] if st else '그림자'
-            where = fpath or ' · '.join(src_hub) or s.get('where') or ''
+            where = fpath or stat_file or (src_hub[0] if src_hub else '') or s.get('where') or ''
             if s.get('server'):
                 where = f"{where} · 서버 {short(s['server'], 80)}" if where else f"서버 {short(s['server'], 80)}"
             iid = sid if fid == '_all' else f'{sid}:{fid}'
+            mk = re.search(r'사건 장부 kind (\w+)', name or '')
             items.append({
                 'id': iid, 'name': short(name, 120), 'cat': CAT_RULES.get(iid) or CAT_RULES.get(sid) or '매크로·유동성',
                 'source': short(s.get('name'), 80), 'keys': keys, 'jobs': fjobs,
                 'freq': cron_text(jobs.crons(fjobs)) or short(f.get('job') or src_jobs_text, 60) or (s.get('timing') and short(s['timing'], 60)) or '',
                 'where': where, 'hub': fpath or stat_file or (src_hub[0] if src_hub else None),
                 'status_file': stat_file, 'timing': short(s.get('timing'), 120) if s.get('timing') else None,
-                'read': ("core/data/prices.py get_daily(['^VIX3M'])" if 'bars' in (f.get('file') or '') else read_hint(fpath or (src_hub[0] if src_hub else ''))) + (f" · 코드 {short(s.get('code'), 60)}" if s.get('code') else ''),
+                'read': (f"core/data/ledger.py get_events(kinds=['{mk.group(1)}'])" if mk else "core/data/prices.py get_daily(['^VIX3M'])" if 'bars' in (f.get('file') or '') else read_hint(fpath or (src_hub[0] if src_hub else ''))) + (f" · 코드 {short(s.get('code'), 60)}" if s.get('code') else ''),
                 'status': status, 'apps': apps, 'note': short(f.get('src') or f.get('tr') or f.get('op') or '', 80),
                 'since': src_since or since_of(name),
             })
