@@ -3738,7 +3738,8 @@
    "commit": [
     {
      "paths": [
-      "core/etf/board.json"
+      "core/etf/board.json",
+      "core/etf/hist"
      ],
      "message": "Active ETF 판 {kst_date} {kst_hm}(서버)"
     },

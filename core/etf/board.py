@@ -19,6 +19,7 @@ NOW = dt.datetime.now(KST)
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = {'spx': ('360750', 'S&P500'), 'ndx': ('133690', '나스닥100')}
 PERIODS = {'1w': 5, '1m': 21, '3m': 63, '6m': 126, 'max': 199}
+CANDLES = 300   # YTD(12/2 20:38 선생님 "시장을 이긴 상품에 YTD 하나 더")는 지난해 마지막 종가가 있어야 해서 200 → 300
 QTY_EPS = 0.02
 HOUSE_SHORT = {'삼성액티브자산운용': '삼성액티브', '삼성자산운용': '삼성', '한국투자신탁운용': '한국투자', '미래에셋자산운용': '미래에셋',
                '타임폴리오자산운용': '타임폴리오', 'KB자산운용': 'KB', '신한자산운용': '신한', 'NH-Amundi자산운용': 'NH-Amundi',
@@ -44,7 +45,7 @@ def toss_closes(codes):
     for c in codes:
         for sym in (c, 'A' + c):
             try:
-                r = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': 200, 'adjusted': 'true'})
+                r = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': CANDLES, 'adjusted': 'true'})
                 bars = [(b['timestamp'][:10], float(b['closePrice'])) for b in (r or {}).get('candles', []) if b.get('closePrice')]
                 if bars:
                     out[c] = sorted(bars)
@@ -69,6 +70,14 @@ def rets(bars):
                 out[k] = round((last / base - 1) * 100, 2)
     out['from'] = bars[-(PERIODS['max'] + 1)][0] if len(bars) > PERIODS['max'] else bars[0][0]
     out['asof'] = bars[-1][0]
+    # YTD: 지난해 마지막 종가 기준. 올해 상장(받은 일봉이 다 올해이고 개수가 요청보다 적음)이면 첫날부터, 일봉이 모자라 지난해까지 못 닿으면 비움
+    y0 = bars[-1][0][:4] + '-01-01'
+    prev = [v for d, v in bars if d < y0]
+    if prev and prev[-1]:
+        out['ytd'] = round((last / prev[-1] - 1) * 100, 2)
+    elif len(bars) < CANDLES and bars[0][1]:
+        out['ytd'] = round((last / bars[0][1] - 1) * 100, 2)
+        out['ytd_from'] = bars[0][0]
     return out
 
 
@@ -151,6 +160,15 @@ def main():
             if base and bars:
                 bm[k] = round((bars[-1][1] / base - 1) * 100, 2)
         e['ret']['bmax'] = bm
+        yf = e['ret'].get('ytd_from')   # 올해 상장 ETF는 기준도 그 첫날부터
+        if yf:
+            by = {}
+            for k, (c, n) in BENCH.items():
+                bars = closes.get(c) or []
+                base = next((v for d, v in bars if d >= yf), None)
+                if base and bars:
+                    by[k] = round((bars[-1][1] / base - 1) * 100, 2)
+            e['ret']['bytd'] = by
 
     # 집계
     N = len(etfs)
@@ -188,18 +206,25 @@ def main():
     n_same = sum(1 for e in etfs if e['asof'] == top_d)
     n_late = sum(1 for e in etfs if e['asof'] and e['asof'] != top_d)
     n_nocmp = sum(1 for e in etfs if e['cmp'] != 'ok')
-    head = f"{top_d[5:7].lstrip('0')}/{top_d[8:].lstrip('0')} 보유 {n_same}개 · 하루 늦음 {n_late}개" if top_d else ''
-    if head and n_nocmp:
-        head += f' · 사고판 것 계산 못 함 {n_nocmp}개(앞 거래일 보유 없음 — 보유·비중·수익률은 정상)'
+    # 12/2 20:35 선생님 "15개 늦음, 잘못 계산함 이런 말 자체를 빼 — 38개 중 30개 반영이면 30/38 형태로만, 100%면 표현하지 말 것"
+    n_ok = sum(1 for e in etfs if e['asof'] == top_d and e['cmp'] == 'ok')
+    head = f"{n_ok}/{N}" if top_d and n_ok < N else ''
     for e in etfs:
         e['late'] = bool(e['asof'] and top_d and e['asof'] != top_d)
     out = {'updated': NOW.isoformat(timespec='minutes'), 'asof': top_d, 'asof_range': [asofs[0], asofs[-1]] if asofs else None,
            'n_same_day': n_same, 'n_late': n_late, 'n_nocmp': n_nocmp, 'asof_note': head,
            'n_etfs': N, 'n_houses': len({e.get('house') for e in etfs}), 'n_brands': len(houses),
-           'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS),
+           'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS) + ['ytd'],
            'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
-           'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유(운용사 홈페이지 그날 자료가 먼저, 홈페이지 원천이 없는 SOL·PLUS·HANARO·에셋플러스·마이티 등만 WiseReport라 하루 늦음) · 샀다/팔았다는 바로 앞 거래일 대비 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
+           'n_ok': n_ok,
+           'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유 · 샀다/팔았다는 바로 앞 거래일 대비 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # 지난 호에서도 Active ETF를 볼 수 있게(12/2 20:36 선생님) — 그날(KST) 마지막 판을 core/etf/hist/<날짜>.json 에 남긴다
+    hd = os.path.join(os.path.dirname(os.path.abspath(a.out)), 'hist')
+    os.makedirs(hd, exist_ok=True)
+    json.dump(out, open(os.path.join(hd, NOW.strftime('%Y-%m-%d') + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    days = sorted(f[:-5] for f in os.listdir(hd) if f[:4].isdigit() and f.endswith('.json'))
+    json.dump({'list': days}, open(os.path.join(hd, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     day = out['asof'] or NOW.strftime('%Y-%m-%d')
     json.dump(snap, open(os.path.join(a.hist, f'{day}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     nchg = sum(len(e['chg'].get(k, [])) for e in etfs for k in ('new', 'out', 'buy', 'sell'))

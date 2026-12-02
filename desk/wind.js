@@ -55,6 +55,9 @@
     `${W5} .lqh4{color:#14232e!important}${W5} .lqh4 .w{color:#5b6b75!important}${W5} .lqmean{color:#3a4852!important}${W5} .lqchg{color:#44525b!important}` +
     `${W5} .lqnow .v{color:#14232e!important;font-size:24px!important}${W5} .lqnow .ob{color:#7a4b00!important;background:#ffedc2!important}` +
     `${W5} .lqtip{background:#fff!important;border:1px solid #cbd5d9!important;color:#14232e!important;box-shadow:0 4px 14px rgba(20,35,46,.12)!important}${W5} .lqtip .d{color:#5b6b75!important}` +
+    // 미국 증시 현황 지수 카드의 '전일 …' 표(12/2 20:34 "검은 바탕이라 안이 안 보임 → 흰 글씨"), 대표 신고가 '왜 신고가인가'
+    `${W5} .ich-bl{color:#fff!important;font-weight:600!important}` +
+    `${W5} .fc .why{background:#fff7e0!important;border-left:3px solid #9a6400!important;color:#14232e!important}${W5} .fc .why .k{color:#7a4b00!important;font-weight:800!important}` +
     `${W5} .lqfold::after{color:#44525b!important;border-color:#cbd5d9!important}${W5} .lqrg select{background:#fff!important;color:#14232e!important;border:1px solid #cbd5d9!important}`;
   const fixCssColors = css => css.replace(/([a-z-]+)\s*:\s*([^;{}]+)/g, (m, prop, val) =>
     prop.startsWith('--') ? m : `${prop}:${val.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, c => relight(prop, c))}`);
