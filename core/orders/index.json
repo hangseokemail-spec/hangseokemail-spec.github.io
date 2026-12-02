@@ -57,11 +57,12 @@
   "done_hash": "048e63bda2ac"
  },
  "seoks": {
-  "hash": "b19f7aa4c8be",
-  "updated": "2026-12-02 18:13 KST",
+  "hash": "9c90ace2d9ef",
+  "updated": "2026-12-02 18:24 KST",
   "open": [
    "O-seoks-리포트함",
-   "O-seoks-신저가목록"
+   "O-seoks-신저가목록",
+   "O-seoks-유동성2판"
   ],
   "pending": true,
   "done_hash": "88db6c746c00"
