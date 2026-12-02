@@ -2,7 +2,7 @@
 
   python sectors.py <시세 캐시 폴더>
   → data/sectors.json : SPY + 섹터 ETF 11개의 1일·1주·1개월·3개월·6개월·연초 이후·1년 수익률, 200일선 대비 %
-  → data/hilo.json    : 종목별 52주(252거래일, 종가 기준) 고점·저점 대비 %, 신고가(nh)·신저가(nl)
+  → data/hilo.json    : 종목별 52주(252거래일, 종가 기준) 고점·저점 대비 %, 신고가(nh)·신저가(nl), 기간 수익률(r)
 시세는 chart-daily(fetch.py)가 받아 둔 캐시만 읽는다(새로 받지 않음). 가벼운 작업(작은 자리, mem_mb 90).
 """
 import json, os, sys
@@ -63,6 +63,10 @@ def hilo(px_dir):
         asof = max(asof or c.index[-1], c.index[-1])
         hi, lo, now = float(c.max()), float(c.min()), float(c.iloc[-1])
         x = {"h": r((now / hi - 1) * 100, 1), "l": r((now / lo - 1) * 100, 1)}
+        a = df.close.dropna()   # 기간 수익률(세부 산업을 기간 단추대로 줄 세우려고 — 12/2 선생님)
+        prev = a[a.index.year < a.index[-1].year]
+        x["r"] = {"d1": ret(a, 1), "w1": ret(a, 5), "m1": ret(a, 21), "m3": ret(a, 63), "m6": ret(a, 126),
+                  "ytd": r((a.iloc[-1] / prev.iloc[-1] - 1) * 100) if len(prev) else None, "y1": ret(a, 252)}
         if now >= hi: x["nh"] = 1
         if now <= lo: x["nl"] = 1
         out[u["t"]] = x

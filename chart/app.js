@@ -1209,14 +1209,27 @@
         <b class="sb-v ${v >= 0 ? 'up' : 'dn'}">${sgn(v)}</b></div>`; };
     const spyV = spy && spy[SEC_PER];
     const ahead = byPer.filter((x) => spyV != null && x[SEC_PER] > spyV).length;
-    /* 세부 산업(종목 3개 이상) — 평균 RS 등급 순 */
+    /* 세부 산업(종목 3개 이상) — 위 기간 단추의 기간 수익률(산업 안 종목 단순 평균)로 줄 세움(12/2 선생님 "기간 바꾸면 같이 바뀌어야") */
+    const pr = (x) => { const r = ((HL[x.t] || {}).r || {})[SEC_PER]; return r != null ? r : (SEC_PER === 'm1' ? x.r1 : null); };
+    const secRet = Object.fromEntries(secs.map((x) => [x.s, x[SEC_PER]]));
     const byInd = {}; L.forEach((x) => { const g = SUBIND && SUBIND[x.t]; if (g) (byInd[g] = byInd[g] || []).push(x); });
-    const inds = Object.entries(byInd).filter(([, xs]) => xs.filter((x) => x.rs != null).length >= 3).map(([g, xs]) => ({
-      g: koInd(g), s: xs[0].s, n: xs.length, rs: sAvg(xs.map((x) => x.rs)), m1: sMed(xs.map((x) => x.r1)), a200: xs.filter((x) => (x.d2 ?? -1) > 0).length / xs.length * 100,
-      lead: xs.slice().sort((p, q) => (q.rs ?? 0) - (p.rs ?? 0)) })).sort((p, q) => q.rs - p.rs);
-    const indBar = (z, cls) => `<div class="ib-row"><div class="ib-top"><b>${esc(z.g)}</b><span class="ib-sec">${esc(z.s)} · ${z.n}종목</span></div>
-        <div class="ib-track"><i class="${cls}" style="width:${num(z.rs, 0)}%"></i><span${z.rs < 32 ? ` class="out" style="padding-left:calc(${num(z.rs, 0)}% + 8px)"` : ''}>상대강도 ${num(z.rs, 0)}</span></div>
-        <div class="ib-meta">${z.lead.map((x) => `<a href="#${esc(x.t)}" title="${esc(x.n)} · 상대강도 ${num(x.rs, 0)}">${esc(x.t)}</a>`).join('')}</div></div>`;
+    const indAll = Object.entries(byInd).filter(([, xs]) => xs.length >= 3).map(([g, xs]) => {
+      const v = sAvg(xs.map(pr)), sr = secRet[xs[0].s];
+      return { key: g, g: koInd(g), s: xs[0].s, n: xs.length, v, vs: v != null && sr != null ? v - sr : null,
+        lead: xs.slice().sort((p, q) => (pr(q) ?? -1e9) - (pr(p) ?? -1e9)) }; });
+    const inds = indAll.filter((z) => z.v != null).sort((p, q) => q.v - p.v);
+    const indMax = Math.max(1, ...inds.slice(0, 5).concat(inds.slice(-5)).map((z) => Math.abs(z.v)));
+    const indBar = (z) => { const up = z.v >= 0, w = Math.max(3, Math.abs(z.v) / indMax * 100), out = w < 34;
+      return `<div class="ib-row"><div class="ib-top"><b>${esc(z.g)}</b><span class="ib-sec">${esc(z.s)} · ${z.n}종목</span></div>
+        <div class="ib-track"><i class="${up ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></i><span${out ? ` class="out" style="padding-left:calc(${w.toFixed(1)}% + 8px)"` : ''}>${sgn(z.v)}${z.vs != null ? ` · 섹터보다 ${sgn(z.vs, 1, '%p')}` : ''}</span></div>
+        <div class="ib-meta">${z.lead.map((x) => { const r = pr(x); return `<a href="#${esc(x.t)}" title="${esc(x.n)}" class="${r == null ? '' : r >= 0 ? 'u' : 'd'}">${esc(x.t)}<em>${r == null ? '' : sgn(r, 1)}</em></a>`; }).join('')}</div></div>`; };
+    /* 세 축 산업 자리(산업 단위까지만 — 공개 화면) */
+    const AXIS_IND = [['Semiconductors', '반도체'], ['Semiconductor Materials & Equipment', '반도체'], ['Systems Software', '사이버보안'], ['Application Software', '소프트웨어'], ['Internet Services & Infrastructure', 'AI 인프라'], ['Interactive Media & Services', '빅테크']];
+    const axisRows = AXIS_IND.map(([k, ax]) => { const z = indAll.find((y) => y.key === k); if (!z || z.v == null) return '';
+      const rk = inds.indexOf(z) + 1;
+      return `<div class="ax-row"><span class="ax-nm">${esc(z.g)}<em>${esc(ax)}</em></span><span class="ax-rk"><b>${rk}</b> / ${inds.length}위</span>
+        <span class="ax-pos"><i style="left:${((rk - 1) / Math.max(1, inds.length - 1) * 100).toFixed(1)}%"></i></span><b class="${z.v >= 0 ? 'up' : 'dn'}">${sgn(z.v)}</b><span class="ax-vs">${z.vs != null ? `섹터보다 ${sgn(z.vs, 1, '%p')}` : ''}</span></div>`; }).join('');
+    const hasPer = Object.values(HL).some((v) => v.r);
 
     /* ② 표: 모든 칸 정렬 */
     const COLS = [['s', '섹터', 'txt'], ...pers.map(([k, lab]) => [k, lab, 'ret']), ['d200', '200일선 대비', 'd200'], ['a200s', '200일선 위 종목', 'pct'], ['ups', '상승 추세 종목', 'pct'], ['rs', '평균 상대강도', 'n0'], ['nhc', '신고가', 'n0'], ['nlc', '신저가', 'n0']];
@@ -1248,12 +1261,13 @@
           <div class="sh-box dn"><span>가장 약한 섹터</span><b>${esc(worst.s)}</b><em>${sgn(worst[SEC_PER])}</em></div></div>` : ''}
         <div class="sb-wrap">${spy && spyV != null ? bar(spy, 'spy') : ''}${byPer.map((x) => bar(x)).join('')}</div>
         <p class="hint">${esc(perLab(SEC_PER))} 수익률 · 섹터 ETF ${esc(asof)} 종가 · 오른쪽 빨강 = 오름, 왼쪽 파랑 = 내림${SECS && SECS.partial ? ' · 지금은 1개월·6개월만 있어요(곧 1일~1년이 채워져요)' : ''}</p>
-        <h3 class="sec-sub">세부 산업 — 상대강도가 가장 센 곳 · 가장 약한 곳</h3>
+        <h3 class="sec-sub">세부 산업 — ${esc(perLab(SEC_PER))} 수익률이 가장 높은 곳 · 낮은 곳</h3>
         <div class="sec-two">
-          <div class="sec-col up"><h3>강한 산업 5</h3>${inds.slice(0, 5).map((z) => indBar(z, 'up')).join('')}</div>
-          <div class="sec-col dn"><h3>약한 산업 5</h3>${inds.slice(-5).reverse().map((z) => indBar(z, 'dn')).join('')}</div>
+          <div class="sec-col up"><h3>강한 산업 5</h3>${inds.slice(0, 5).map(indBar).join('')}</div>
+          <div class="sec-col dn"><h3>약한 산업 5</h3>${inds.slice(-5).reverse().map(indBar).join('')}</div>
         </div>
-        <p class="hint">상대강도(1~99) = 최근 1년 수익률을 S&amp;P 500 전 종목과 비교한 순위(최근 3개월 두 배 무게), 산업 안 종목들의 평균. 99에 가까울수록 시장을 이기는 중. 종목이 3개 이상인 산업만.</p>
+        <p class="hint">산업 수익률 = 그 산업 S&amp;P 500 종목(3개 이상)의 ${esc(perLab(SEC_PER))} 수익률 단순 평균. '섹터보다'는 속한 섹터 ETF와의 차이 — 섹터가 빠져도 버티는 산업, 섹터가 올라도 뒤처지는 산업이 보여요. 종목은 같은 기간 수익률 순.${!hasPer && SEC_PER !== 'm1' ? ' (종목별 기간 수익률이 아직 없어 곧 채워져요)' : ''}</p>
+        ${axisRows ? `<h3 class="sec-sub">세 축 산업은 지금 어디쯤 <small class="hint">${esc(perLab(SEC_PER))} · 전체 ${inds.length}개 산업 중 순위</small></h3><div class="ax-wrap">${axisRows}</div>` : ''}
       </div>
       <div class="card">
         <div class="card-head"><h2>S&amp;P 500 섹터별 수익률</h2><span class="hint">칸 이름을 누르면 정렬 · 한 번 더 누르면 반대로</span></div>
