@@ -7,11 +7,12 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "1451b04f0b3c",
-  "updated": "2026-12-03 05:02 KST",
+  "hash": "6d7ef0a4bd56",
+  "updated": "2026-12-03 05:12 KST",
   "open": [
    "O-etf-4",
-   "O-etf-6"
+   "O-etf-6",
+   "O-etf-새원천정리"
   ],
   "pending": true,
   "done_hash": "ecef16aae93e"
@@ -26,58 +27,65 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "ddcf16ea9fe9",
-  "updated": "2026-12-03 05:09 KST",
+  "hash": "4e830585912e",
+  "updated": "2026-12-03 05:12 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
-   "O-hq-공동시세풀-2"
+   "O-hq-공동시세풀-2",
+   "O-bridge-국내ETF괴리"
   ],
   "pending": true,
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "0b08c016e6e8",
-  "updated": "2026-12-02 19:35 KST",
-  "open": [],
-  "pending": false,
+  "hash": "7621045f85fc",
+  "updated": "2026-12-03 05:12 KST",
+  "open": [
+   "O-paper-키움수급"
+  ],
+  "pending": true,
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
-  "hash": "9d1a8dfff557",
-  "updated": "2026-12-02 18:07 KST",
+  "hash": "11c4b9e695f3",
+  "updated": "2026-12-03 05:12 KST",
   "open": [
    "O-picker-리포트함",
-   "O-picker-사요폐지"
+   "O-picker-사요폐지",
+   "O-picker-키움교차"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "08acf0054402",
-  "updated": "2026-12-02 19:50 KST",
+  "hash": "8590e66d7b86",
+  "updated": "2026-12-03 05:12 KST",
   "open": [
    "O-seoks-리포트함",
    "O-seoks-신저가목록",
-   "O-seoks-유동성2판"
+   "O-seoks-유동성2판",
+   "O-seoks-키움폭"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "08acf0054402"
  },
  "stock": {
-  "hash": "dfd6e942e290",
-  "updated": "2026-11-29 20:35 KST",
+  "hash": "6959cfc262d0",
+  "updated": "2026-12-03 05:12 KST",
   "open": [
    "O-stock-리포트함"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "dfd6e942e290"
  },
  "top100": {
-  "hash": "b1964cacf0bd",
-  "updated": "2026-12-01 20:47 KST",
-  "open": [],
-  "pending": false,
+  "hash": "4517bfc33044",
+  "updated": "2026-12-03 05:12 KST",
+  "open": [
+   "O-top100-미국일봉대체"
+  ],
+  "pending": true,
   "done_hash": "d25a905acd27"
  }
 }
