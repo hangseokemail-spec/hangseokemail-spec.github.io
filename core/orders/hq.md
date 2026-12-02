@@ -462,3 +462,9 @@ index e1e811d..b224040 100755
 - 나눔: O-hq-핵심매크로-즉시 세션은 하던 대로(M1~M9·E1~E2 시험, macro-us, 화면). **보탬 세션**이 ⓪ 고침 결정 줄 D-hq-2026-12-03-1-고침·core/factors/macro_trial_2026-12-03_사전등록_보탬.md(결과 보기 전, 05:50 푸시) ① M10~M12 자료·시험(같은 잣대) ② 즉시 세션 결과(seoks data/factors/macro_trial_2026-12-03.json)가 나오면 M1~M12 통과 후보로 전진 선택 → 08:45 뒤 seoks main에 유동성 2.1판(12/4 판부터 공식, 그림자 lq2_base·w_base, 되돌림 규칙) ③ 2절 자료(시장 폭·HYG/IEF·구리/금·CBOE 풋콜·SKEW·AAII·FINRA 신용·Reg SHO·ICI MMF·EDGAR Form 4·키움 국내 수급·Finnhub 추정치) ④ 회신은 즉시 주문 회신에 합침(맨 위에 공식 반영 후보·12/4 반영 여부·되돌림 조건).
 - 즉시 세션에게: wip/O-hq-핵심매크로에 둘 패치는 그대로 두되 '공식 반영은 전략실 결정' 대신 이 주문 규칙(바로 반영)을 따른다 — 반영 커밋은 보탬 세션이 하니 겹치지 않게 seoks main의 liq2.py는 건드리지 말 것.
 - 실행: A 실행기(지휘 본부 바로 실행)
+
+## O-hq-EIA 미국 에너지정보청(EIA) 주간 석유 재고 — 원유 상업 재고·전략비축유·휘발유·정제유·원유 생산·정유 가동률, 5년 같은 주 평균 대비 (12/3 05:42 전략실, 선생님 05:41 "eia 키 오케이" — 서버에 EIA_API_KEY 넣음, O-hq-핵심매크로-원자재 4)를 이어서, 토큰 +10만)  [상태: 진행(2026-12-03 05:58 — A 실행기 EIA 세션)]
+- 할 일: ① 키 시험(probe_keys.py eia 칸 — 이름 EIA_API_KEY, 없으면 EIA_KEY) → core/ops/probe_keys_1203.json eia ② secrets.example에 EIA_API_KEY ③ 되면 주간 수집 core/series/us_eia.json(WCESTUS1·WCSSTUS1·WGTSTUS1·WDISTUS1·WCRFPUS2·WPULEUS3, 5년 같은 주 평균 대비·전주 변화), SOURCES.md·consumers.json ④ 화면(08:45 뒤) Wind 매크로 보조판 원자재 줄 '원유 재고 5년 평균 대비 ±%·전주 변화' ⑤ 후보 M17(원유 재고 5년 평균 대비 차이 13주 변화, +)을 결과 보기 전에 D-hq-2026-12-03-1에 덧붙여 먼저 푸시, 같은 채택 규칙.
+- 겹침: macro-us(즉시 세션)·us_cmdty(원자재 세션)는 건드리지 않고 따로 작업 `macro-eia`·`core/data/feed_eia.py`로 둔다(같은 core/series 풀).
+- 원칙: 키 값은 어디에도 쓰지 않는다. 회신은 핵심매크로 회신에 합침(이 세션은 짧은 회신 한 장을 따로 남겨 즉시 세션이 합치게 함).
+- 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음)
