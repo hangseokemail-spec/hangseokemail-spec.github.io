@@ -73,3 +73,9 @@
 - 할 일: seoks assets/app.js 새 색(TCC·LQC)·클래스(tc1~5·lq1~5)·심리 표정 face/tc1~5.svg·유동성 12번째 타일 'E. 은행 단기자금 SOFR−IORB'·style.css 어두운 화면 블록·meta.js 설명을 뜻 설명으로 / 허브 desk/wind.js COLOR 9색 + LEVEL_CSS / FABLE.md ★절 표정 한 줄, 드라이브 지침서 새 판, STATUS.
 - 지킬 것: 12/3 03:30까지 main, 못 하면 `wip/O-seoks-가시성` + 회신(옛 화면 그대로 발행). 화~토 04:20~08:45 desk/·seoks에 쓰지 않음.
 - 실행: A 실행기(지휘 본부 바로 실행, 급함 즉시)
+
+## O-seoks-12지표차트 유동성 12지표 × 나스닥100 차트를 저장소 안 페이지로 (12/2 18:25 선생님 "무조건 3시 반까지", 18:34 "저장소 안의 페이지로 옮겨, 오류 없게")  [상태: 완료(2026-12-02 18:50 — A 실행기, seoks 4f83cd1 · 회신 replies/2026-12-02-1850-seoks-12지표차트.md)]
+- 할 일: 드라이브 패치 「O-seoks-12지표차트_liq12_page.patch」(id 1o_QieHzbWcGvcpGXVxPS1DtLrNQq2mzD)로 seoks에 liq12.html 새로·유동성 탭 링크·app.js v18, README·WIKI·STATUS 한 줄.
+- 완료 기준: https://seoks.app/seoks/liq12.html 이 열리고 차트 12개, 콘솔 오류 없음, 유동성 탭에 링크.
+- 실행: A 실행기(지휘 본부 채팅이 덧붙인 말로 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음)
+

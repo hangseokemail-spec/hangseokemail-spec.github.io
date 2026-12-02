@@ -138,3 +138,4 @@
 {"kind": "run", "date": "2026-12-02", "at": "18:07:03", "app": "hq", "task": "주문서실행기", "start": "18:00", "end": "18:20", "edition": "자동", "late_min": null, "missing": null, "note": "O-picker-사요폐지 정리(확인만 남음), 우편함·편지 없음"}
 {"kind": "run", "date": "2026-12-02", "at": "18:24:01", "app": "hq", "task": "주문서실행기-바로-유동성2판", "start": "18:11", "end": "18:31", "edition": "자동", "late_min": null, "missing": null, "note": "유동성 2판+보탬 적용, 서버 수집 시험 통과, 확인만 12/3"}
 {"kind": "run", "date": "2026-12-02", "at": "18:33:07", "app": "seoks", "task": "O-seoks-가시성", "start": "18:30", "end": "18:47", "edition": null, "late_min": null, "missing": null, "note": "A 실행기 바로 실행, 일꾼 없음(주 세션만 — 토큰 재지 못함), 드라이브 패치 적용·로컬 화면 확인"}
+{"kind": "run", "date": "2026-12-02", "at": "18:48:22", "app": "seoks", "task": "O-seoks-12지표차트", "start": "18:40", "end": "18:52", "edition": "자동", "late_min": null, "missing": null, "note": null}
