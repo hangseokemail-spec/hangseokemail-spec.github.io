@@ -31,3 +31,11 @@
   6. 고친 뒤 서버에서 `etf-us-changes`·`etf-board`를 한 번 손 실행(kick)해 12/1 보유로 다시 만들고, 결과 날짜 분포를 회신에.
 - 완료 기준: 12/2 20:10 판에서 54개 중 그날(12/2) 보유가 대부분(하루 늦음은 이유와 함께 표시), flow 0줄 아님, Paper 12/3 호 04:40 준비에서 파일을 읽음. 회신 `core/orders/replies/<날짜>-<시각>-etf-O-etf-3.md`.
 - 실행: A 실행기(급함 — 정기 실행이라도 먼저)
+
+## O-etf-4 그날 보유 100% — 홈페이지 원천이 없거나 실패한 15개 채우기 (12/2 20:38 선생님 "앞으로는 100%가 항상 되면 좋겠어", 전략실 O-desk-1202밤 4)  [상태: 진행(2026-12-02 21:15 — A 실행기: SOL·HANARO·에셋플러스 원천 더함, PLUS·마이티·RISE 서버 시험 중)]
+- 대상(12/2 판 하루 늦음 15): 에셋플러스 5·PLUS 3·SOL 1·HANARO 2·RISE 2·KIWOOM 1·마이티 1.
+- 한 일(21:00~): etf-tracker c36baeb — `sources.py`에 신한 SOL(soletf.com `/api/fund/pdfList`, WORK_DT로 날짜 확인)·NH-Amundi HANARO(펀드 페이지 maxBaseDate + 보유 목록)·에셋플러스(`/data/etf/ETF_PDF_<이름>.txt`, 그날 하나만) / `registry.py` SOL 2·HANARO 2·에셋플러스 5 / `us_changes.py` 이름이 SOL이면 검색으로 펀드코드. 클라우드에서 12/2 자료로 시험: SOL 19·156행(그날), 에셋플러스 5개 그날 16~35행, HANARO는 21:00 현재 최신 보유일이 12/1(그날 자료가 밤늦게·다음 날 올라오는 집 — 올라오면 받음). SOL 종목 이름 맞춤 18/19.
+- 서버 시험 작업 `etf-probe`(허브 jobs.json, 깨우기 `core/kick/etf-probe.txt`, 결과 비공개 원장 `snap/etf/probe/`): PLUS 상품 페이지·DB(마이티) 후보 주소·RISE(riseetf.co.kr·kbam)·키움 공개 페이지를 서버에서 GET.
+- 하지 않은 것: ① KRX 정보데이터시스템 — etf-tracker CLAUDE.md 2절 '약관상 자동 수집 금지'라 시험하지 않음 ② KIWOOM — 서버가 중간 인증서를 빠뜨려 생기는 오류. 인증서 검증을 끄는 길은 쓰지 않음, 정석은 빠진 중간 인증서를 서버 CA 묶음에 더하기(지휘 본부 판단) ③ 막힌 사이트를 브라우저 흉내로 돌아가기(etf-tracker 2절 '막으면 우회하지 않는다').
+- 첫날 주의: 원천이 WiseReport → 홈페이지로 바뀐 ETF는 첫날 '비교 못 함'(거짓 변화 막기) → n/N의 분자(그날 보유·비교 정상)는 바뀐 다음 날부터 늘어난다.
+- 실행: A 실행기
