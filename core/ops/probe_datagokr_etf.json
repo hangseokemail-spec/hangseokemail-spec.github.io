@@ -1,7 +1,7 @@
 {
- "at": "2026-12-03T05:29+09:00",
+ "at": "2026-12-03T07:36+09:00",
  "order": "O-hq-증권상품시세",
- "service": "data.go.kr 15094806 apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService",
+ "service": "data.go.kr 15094806 apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService(_V2)",
  "key": "DATA_GO_KR_KEY 있음",
  "traffic_limit": "공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건",
  "etf": {
@@ -20,10 +20,12 @@
   },
   "sample_069500": null,
   "errors": [
-   "getETFPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "getETFPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "getETFPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
+   "GetSecuritiesProductInfoService_V2/getETFPriceInfo/quoted/https: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService_V2/getETFPriceInfo/quoted/http: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getETFPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getETFPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
+   "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
   ]
  },
  "etn": {
@@ -32,10 +34,10 @@
   "count_that_day": null,
   "fields": [],
   "errors": [
-   "getETNPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "getETNPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "getETNPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "getETNPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
+   "GetSecuritiesProductInfoService/getETNPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getETNPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getETNPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
+   "GetSecuritiesProductInfoService/getETNPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
   ]
  },
  "elw": {
@@ -44,13 +46,13 @@
   "count_that_day": null,
   "fields": [],
   "errors": [
-   "getELWPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "getELWPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "getELWPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "getELWPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
+   "GetSecuritiesProductInfoService/getELWPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getELWPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
+   "GetSecuritiesProductInfoService/getELWPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
+   "GetSecuritiesProductInfoService/getELWPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
   ]
  },
  "ok": false,
- "why": "getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED — 승인 직후면 1~2시간 뒤 예비 시험(etf-krx-probe-retry)",
- "calls": 12
+ "why": "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED — 승인 직후면 1~2시간 뒤 예비 시험(etf-krx-probe-retry)",
+ "calls": 24
 }
