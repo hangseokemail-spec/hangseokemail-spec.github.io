@@ -103,7 +103,7 @@
       const st = document.createElement('style');
       st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '#v-wind .wapp')) + `#v-wind .wapp{${THEME}}`;
       document.head.appendChild(st);
-      st.textContent += `#v-wind .wapp .verdict{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
+      st.textContent += `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
       const view = root.querySelector('#view');
       let busy = false;
       new MutationObserver(() => { if (busy) return; busy = true; rewordZones(view); rewordZones(root.querySelector('#title')); busy = false; })
