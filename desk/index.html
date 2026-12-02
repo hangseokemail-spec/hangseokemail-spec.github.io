@@ -479,6 +479,15 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-hs button small{display:block;font-size:12px;font-weight:600;opacity:.7}
 .ae-hs button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
 .ae-brief{background:var(--card);border:1px solid var(--rule);padding:16px 18px}.ae-brief p{margin:4px 0}
+/* O-etf-6(12/3): 키움 REST NAV·괴리율 — core/etf/nav.json(서버 etf-kiwoom-nav, 평일 16:25). 파일이 없으면 아무것도 안 보임 */
+.ae-nav{margin:-4px 0 12px;font-size:14px;color:var(--ink2)}.ae-nav b{font-size:16px;font-variant-numeric:tabular-nums}
+.ae-nv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ae-nv>div{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--c);padding:10px 14px}
+.ae-nv .hi{--c:var(--up)} .ae-nv .lo{--c:var(--down)}
+.ae-nv h3{margin:0 0 6px;font-size:15px;font-weight:800;color:var(--c)}
+.ae-nv ol{margin:0;padding:0;list-style:none}.ae-nv li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--hair);font-size:14px}.ae-nv li:last-child{border-bottom:0}
+.ae-nv li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ae-nv li b{font-variant-numeric:tabular-nums;color:var(--c)}.ae-nv .none{color:var(--mute);font-size:14px}
+@media (max-width:560px){.ae-nv{grid-template-columns:minmax(0,1fr)}}
 .ind-brief{background:var(--card);border:1px solid var(--rule);padding:18px 20px}
 .ind-head{font-family:var(--serif);font-size:19px;line-height:1.45;margin:0 0 14px;text-wrap:balance}.ind-head b{font-weight:900}
 .ind-nh{margin:0 0 16px}.ind-nh-n{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
@@ -1291,6 +1300,24 @@ const aeOk = b => { const N = (b.etfs || []).length, k = (b.etfs || []).filter(e
 const aeNote = s => String(s || '').replace(/\(운용사 홈페이지[^)]*\)/g, '').replace(/[^·]*하루 늦[^·]*·?/g, '').replace(/\s+·\s+·/g, ' ·');
 const aePriceDay = b => AE_WD(b.price_asof || ((b.bench || {}).spx || {ret: {}}).ret.asof);
 async function loadAE() { D.ae = D.ae || await get('../core/etf/board.json'); return D.ae; }
+// O-etf-6(12/3 선생님 "키움 API를 서버에서"): NAV·괴리율(키움 REST ka40003) — 없으면 null, 화면에 아무것도 안 그림
+let AE_NAV = null;
+async function loadNAV() { if (!('nav' in D)) D.nav = await get('../core/etf/nav.json').catch(() => null); return D.nav; }
+const aeDisp = v => v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 2)}%`;
+function aeNavLine(e) {
+  const n = AE_NAV && AE_NAV.etfs && AE_NAV.etfs[e.code];
+  if (!n || n.disp == null) return '';
+  return `<p class="ae-nav">괴리율 <b class="${n.disp > 0 ? 'up' : n.disp < 0 ? 'down' : ''}">${aeDisp(n.disp)}</b> · NAV ${n.nav != null ? fmt(n.nav, 0) + '원' : '–'} · 종가 ${n.close != null ? fmt(n.close, 0) + '원' : '–'} <small>(${AE_WD(n.d)} · +면 NAV보다 비싸게, −면 싸게 거래됨)</small></p>`;
+}
+function aeNavBox(b) {
+  const N = AE_NAV && AE_NAV.etfs; if (!N) return '';
+  const rows = b.etfs.map(e => [e, N[e.code]]).filter(([, n]) => n && n.disp != null);
+  if (!rows.length) return '';
+  const hi = rows.filter(([, n]) => n.disp > 0).sort((x, y) => y[1].disp - x[1].disp).slice(0, 3);
+  const lo = rows.filter(([, n]) => n.disp < 0).sort((x, y) => x[1].disp - y[1].disp).slice(0, 3);
+  const ol = arr => arr.length ? `<ol>${arr.map(([e, n]) => `<li><span title="${esc(e.name)}">${esc(e.name)}</span><b>${aeDisp(n.disp)}</b></li>`).join('')}</ol>` : '<div class="none">없음</div>';
+  return `<h2 class="sec">NAV와 장 가격 <small>${AE_WD(AE_NAV.asof)} 종가 · 키움증권</small></h2><div class="ae-nv"><div class="hi"><h3>▲ NAV보다 비싸게 거래된 ETF</h3>${ol(hi)}</div><div class="lo"><h3>▼ NAV보다 싸게 거래된 ETF</h3>${ol(lo)}</div></div><p class="note">괴리율 = (그날 종가 ÷ NAV − 1) — +는 NAV보다 비싸게, −는 싸게 거래됐다는 뜻. 투자 권유가 아니다.</p>`;
+}
 // 지난 호 Active ETF(12/2 20:36 선생님 "지난 호를 바꾸면 그대로 Active ETF 칸에 남게") — core/etf/hist/<그날>.json
 async function loadAEday(d) {
   if (!d) return loadAE();
@@ -1324,7 +1351,7 @@ function aeEtfCard(e, b) {
   const bn = b.bench[AE_ST.bench] || {}, br = bn.ret || {};
   const r = e.ret || {}, ch = e.chg || {};
   const chips = (arr, c, lab, f) => arr && arr.length ? `<div class="ae-chg ${c}">${lab} ${arr.map(x => `<span title="${esc(x[1])}">${esc(x[0])}${f ? ' ' + f(x) : ''}</span>`).join('')}</div>` : '';
-  return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>
+  return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>${aeNavLine(e)}
     <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${aeBs(e, b, k)}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
     ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
     ${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}</div>`;
@@ -1358,6 +1385,7 @@ async function showEtf(day) {
     else past = `<p class="ae-asof" style="margin-top:-4px">${wd(day)} 호의 Active ETF 판은 남아 있지 않아 최신 판을 보여 준다(12/2부터 날마다 쌓임)</p>`;
   }
   D.curEd = day || latestEd; archFill(D.curEd);
+  AE_NAV = past ? null : await loadNAV();  // 지난 호에는 그날 NAV가 없어 안 보임
   const draw = () => {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0];
     AE_ST.etf = e && e.code;
@@ -1371,6 +1399,7 @@ async function showEtf(day) {
       <div class="ae-seg" data-k="per">${Object.entries(AE_P).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.per}">${v}</button>`).join('')}</div>
       ${aeWin(b)}
       <h2 class="sec">운용사·브랜드별</h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeHouse(b)}
+      ${aeNavBox(b)}
       <h2 class="sec">ETF별 <small>목록에서 누르면 바뀐다</small></h2>
       <label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       ${e ? aeEtfCard(e, b) : ''}
