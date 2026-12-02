@@ -700,3 +700,30 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 .sy-out h3{font-size:18px}
 .t10-tier{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;white-space:nowrap;border:1px solid}
 .t10-tier.high{color:#c92a2a;border-color:#ffa8a8;background:#fff5f5}.t10-tier.cand{color:#5c636a;border-color:#ced4da;background:#f8f9fa}
+/* 12/2 섹터 흐름 탭 */
+.bd-tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.bd-tabs button{border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:var(--ink2);padding:8px 14px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.bd-tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:800}
+.sec-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sec-col{border:1px solid var(--line);border-radius:14px;padding:14px}
+.sec-col.up{background:linear-gradient(var(--up-soft),#fff 60%)}.sec-col.dn{background:linear-gradient(var(--dn-soft),#fff 60%)}
+.sec-col h3{margin:0 0 8px;font-size:15px}.sec-col.up h3{color:var(--up)}.sec-col.dn h3{color:var(--dn)}
+.sec-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sec-chip{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.sec-chip.up{color:var(--up)}.sec-chip.dn{color:var(--dn)}
+.ind-list{margin:0;padding-left:18px;display:grid;gap:8px}
+.ind-h{display:flex;justify-content:space-between;gap:8px}.ind-h b{font-size:14px}.ind-rs{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.ind-m{font-size:12px;color:var(--mute)}
+.ind-t{display:flex;gap:6px;margin-top:2px}.ind-t a,.hl-tk{font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 6px}
+.sec-wrap{overflow-x:auto}
+.sec-t{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+.sec-t th{font-size:12px;color:var(--mute);font-weight:600;padding:6px;text-align:right;border-bottom:1px solid var(--line)}.sec-t th:first-child{text-align:left}
+.sec-t th button{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:2px 4px;border-radius:5px}.sec-t th button.on{background:var(--ink);color:#fff}
+.sec-t td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.sec-nm{text-align:left!important}.sec-nm em{font-style:normal;color:var(--mute);font-size:11.5px;margin-left:6px}
+.sec-v.on{font-weight:800}.sec-b{color:var(--ink2)}.sec-b .dn{color:var(--dn)}
+.sec-spy td{background:var(--soft);font-weight:700}
+.hl-bar{display:grid;grid-template-columns:84px 1fr 28px;align-items:center;gap:8px;font-size:12.5px;margin:3px 0}
+.hl-bar i{height:8px;border-radius:4px}.hl-bar i.up{background:var(--up)}.hl-bar i.dn{background:var(--dn)}.hl-bar b{text-align:right}
+.hl-tks{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+@media(max-width:700px){.sec-two{grid-template-columns:1fr}}

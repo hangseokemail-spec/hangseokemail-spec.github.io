@@ -384,6 +384,44 @@ def apply_ai(res):
     return res
 
 
+SECTOR_ETFS = [("XLK", "정보기술"), ("XLC", "커뮤니케이션"), ("XLY", "경기소비재"), ("XLF", "금융"), ("XLV", "헬스케어"), ("XLI", "산업재"),
+               ("XLE", "에너지"), ("XLB", "소재"), ("XLP", "필수소비재"), ("XLU", "유틸리티"), ("XLRE", "부동산")]
+
+
+def _ret(s, n):
+    return r((s.iloc[-1] / s.iloc[-1 - n] - 1) * 100, 2) if len(s) > n else None
+
+
+def write_sectors(px_dir, last_day):
+    """S&P 500 섹터 ETF 11개 + SPY의 기간별 수익률(1일·1주·1개월·3개월·6개월·연초 이후·12개월)과 200일선 위치."""
+    rows = []
+    for e, ko in [("SPY", "S&P 500")] + SECTOR_ETFS:
+        df = F.load_px(px_dir, e)
+        if df is None or df.empty: continue
+        s = df.close[df.index <= last_day].dropna()
+        if len(s) < 30: continue
+        prev = s[s.index.year < s.index[-1].year]
+        rows.append({"etf": e, "s": ko, "px": r(s.iloc[-1], 2), "d1": _ret(s, 1), "w1": _ret(s, 5), "m1": _ret(s, 21), "m3": _ret(s, 63),
+                     "m6": _ret(s, 126), "ytd": r((s.iloc[-1] / prev.iloc[-1] - 1) * 100, 2) if len(prev) else None, "y1": _ret(s, 252),
+                     "above200": bool(len(s) >= 200 and s.iloc[-1] > s.rolling(200).mean().iloc[-1])})
+    if len(rows) > 5:
+        json.dump({"asof": str(last_day.date()), "list": rows}, open(os.path.join(ROOT, "data", "sectors.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+
+
+def hilo52(df):
+    """52주(252거래일) 종가 기준 신고가·신저가와 거리(섹터 흐름 탭용)."""
+    try:
+        c = df.close.dropna().iloc[-252:]
+        if len(c) < 120: return {}
+        hi, lo, now = float(c.max()), float(c.min()), float(c.iloc[-1])
+        out = {"h52": r((now / hi - 1) * 100, 1), "l52": r((now / lo - 1) * 100, 1)}
+        if now >= hi: out["nh"] = 1
+        if now <= lo: out["nl"] = 1
+        return out
+    except Exception:
+        return {}
+
+
 def market_state(m, px_dir):
     last = m.iloc[-1]
     st = state4(float(last.spy_r12), float(last.spy_r1))
@@ -452,6 +490,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         s = df.close
         secs[e] = {"above200": bool(s.iloc[-1] > s.rolling(200).mean().iloc[-1]), "r6": float(s.iloc[-1] / s.iloc[-127] - 1),
                    "r1": float(s.iloc[-1] / s.iloc[-22] - 1), "r12": float(s.iloc[-1] / s.iloc[-253] - 1)}
+    if not intraday:
+        try:   # 섹터 흐름 탭(12/2 선생님 "S&P 500 섹터별 수익률 한눈에") → data/sectors.json, 코드·토큰 0
+            write_sectors(px_dir, last_day)
+        except Exception as e:
+            print("섹터 수익률 계산 실패", repr(e))
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)
     index, snap, live_rows = [], [], []
     for x in sel:
@@ -495,6 +538,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         index.append({"t": tk, "n": res["name"], "s": res["sector"], "v": vw["verdict"], "src": vw["src"], "p": res["phase"],
                       "c": res["chg1d"], "r1": res["stock_state"]["r1"], "d2": res["trend"]["dist200"], "pr": res["price"],
                       "pct": res["model"].get("pct"), "sig": recent_sig, "mv": res["model"]["verdict"],
+                      **hilo52(df),
                       "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"],
                       **({"cf": vw["conflict"]["kind"], "av": vw["conflict"]["ai"]} if vw.get("conflict") else {}),
                       **({"rs": res["sepa"].get("rs_rating"), "tt": res["sepa"]["tt_pass"], "st": res["sepa"]["stage"], "sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
