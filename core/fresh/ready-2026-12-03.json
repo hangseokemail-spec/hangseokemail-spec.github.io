@@ -3,7 +3,7 @@
  "us_date": "2026-12-02",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-03 06:44 KST",
+ "made": "2026-12-03 06:53 KST",
  "items": [
   {
    "id": "tg",
@@ -133,8 +133,8 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "bad",
-   "detail": "us_expect 20261201(기대 2026-12-02)",
+   "status": "ok",
+   "detail": "us_expect 20261202 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
@@ -230,6 +230,11 @@
    "at": "06:44",
    "mode": "retry",
    "summary": "bad 3 · late 3 · missing 1 · ok 11 · wait 1"
+  },
+  {
+   "at": "06:53",
+   "mode": "retry",
+   "summary": "bad 2 · late 3 · missing 1 · ok 12 · wait 1"
   }
  ],
  "retried": [
@@ -237,5 +242,5 @@
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 3 · late 3 · missing 1 · ok 11 · wait 1"
+ "summary": "bad 2 · late 3 · missing 1 · ok 12 · wait 1"
 }
