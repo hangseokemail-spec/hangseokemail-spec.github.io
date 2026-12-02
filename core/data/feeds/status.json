@@ -39,15 +39,15 @@
   "with_symbols": 2
  },
  "feed-sec": {
-  "at": "2026-12-02T16:05:03+09:00",
-  "cik_added": 99,
+  "at": "2026-12-02T16:17:51+09:00",
+  "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 2537,
-  "facts_refetched": 99,
+  "events_added": 567,
+  "facts_refetched": 122,
   "fail_streak": 0,
-  "last_ok": "2026-12-02T16:05:03+09:00",
+  "last_ok": "2026-12-02T16:17:51+09:00",
   "ok": true,
-  "series_rows_added": 15841
+  "series_rows_added": 11371
  }
 }
