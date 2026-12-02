@@ -366,3 +366,7 @@ index e1e811d..b224040 100755
 - 완료 기준: 내일(12/2) 09:00 report-keep·tg-getfeed-pdf 새 원문이 리포트함에 생기고 시트 줄이 생김, 반영 표시한 시험 줄 하나가 30분 안에 반영완료로 옮겨짐, 한 번 모으기 개수(옮긴 곳별), 회신 `core/orders/replies/<날짜>-<시각>-hq-리포트함일원화.md`.
 - 지킬 것: 화~토 04:20~08:45에는 news-data·news·seoks 등 발행 저장소에 쓰지 않음(이 주문은 허브 core/·서버만). O-hq-12월2일준비가 아직 진행이면 그쪽을 먼저.
 - 실행: A 실행기
+
+## O-hq-토스실시간 장중 가격을 토스 웹소켓 실시간으로 (12/2 12:05 선생님 "1번 하는데 토큰 비용 크지 않고 코드로 자동 기능 가능하다면 이걸로 바꿔. 지금" — 드라이브 지시서 seoks-ledger dispatch/hq/20261202-1206)  [상태: 진행(2026-12-02 12:15 — 신호 수신기)]
+- 실행: 신호 수신기(못 끝낸 몫은 A 실행기). 목표: 30분·5분 폴링 → 토스 Open API 웹소켓 상주 데몬(LLM 토큰 0), 읽는 쪽은 share/toss/live/quotes.json 먼저(3분 안), 묵으면 지금 경로. 그림자 이틀 뒤 12/4 판단.
+- 할 일: ① 공식 문서로 웹소켓 한도 확인 ② core/toss/stream.py ③ stream_install.sh·러너 감시 ④ read.py·prices.py get_quote ⑤ 그림자 core/toss/shadow_ws.jsonl ⑥ 문서 ⑦ 23:40 once 확인.
