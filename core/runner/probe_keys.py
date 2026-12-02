@@ -12,7 +12,7 @@ core/ops/probe_keys_1203.json 에 적는다. 키 값·응답 본문은 적지 �
 --retry: 지난 결과에서 안 된 쪽만 다시(둘 다 됐으면 아무것도 안 함).
 --only eia: 미국 에너지정보청(EIA) 키만 시험해 같은 파일 eia 칸에 덧붙임(O-hq-EIA, 12/3 선생님 05:41 "eia 키 오케이").
   이름 EIA_API_KEY(없으면 EIA_KEY) → api.eia.gov v2 petroleum/stoc/wstk WCESTUS1 주간 최근 5개 — HTTP 코드·건수·최근 주만.
---dg-only(O-hq-키확인-재시험, 12/3 05:46 선생님 "공공데이터 다시 넣음"): 공공데이터만 — 증권상품시세 getETFPriceInfo(V2 뺌)와
+--dg-only(O-hq-키확인-재시험 — 12/3 06:15 선생님 승인 여섯: 증권상품·주식시세·지수시세·주식배당·파생상품시세·관세청, 12/3 05:46 선생님 "공공데이터 다시 넣음"): 공공데이터만 — 증권상품시세 getETFPriceInfo(V2 뺌)와
   금융위원회 주식시세정보 getStockPriceInfo(활용신청 따로)를 키 두 방식(+ 키 안에 공백이 있으면 공백 뺀 방식)으로.
   결과는 data_go_kr 칸만 덮어쓰고 history에 한 줄. --skip-if-ok면 이미 '됨'일 때 건너뜀(1시간 뒤 예비).
 """
@@ -207,6 +207,18 @@ def datagokr_retry(v):
              ('주식시세정보_getStockPriceInfo',
               'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo'
               '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey='),
+             ('지수시세정보_getStockMarketIndex',
+              'https://apis.data.go.kr/1160100/service/GetMarketIndexInfoService/getStockMarketIndex'
+              '?resultType=json&numOfRows=5&pageNo=1&idxNm=%EC%BD%94%EC%8A%A4%ED%94%BC&serviceKey='),
+             ('주식배당정보_getDiviInfo_V2',
+              'https://apis.data.go.kr/1160100/GetStocDiviInfoService_V2/getDiviInfo_V2'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
+             ('파생상품시세정보_getStockFuturesPriceInfo',
+              'https://apis.data.go.kr/1160100/service/GetDerivativeProductInfoService/getStockFuturesPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
+             ('파생상품시세정보_getOptionsPriceInfo',
+              'https://apis.data.go.kr/1160100/service/GetDerivativeProductInfoService/getOptionsPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('관세청_수출입_비교(12/2 승인)',
               'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?strtYymm=202509&endYymm=202509&hsSgn=8542&serviceKey=')]
     for name, url in tests:
@@ -269,6 +281,12 @@ def run_dg_only(out_path, skip_if_ok):
     vv = verdict_dg_retry(r)
     r['verdict_etf'], r['verdict_stock'] = vv['etf'], vv['stock']
     r['verdict'] = ('됨' if vv['etf'].startswith('됨') else '안 됨') + ' — 증권상품시세: ' + vv['etf'] + ' / 주식시세정보: ' + vv['stock']
+    for pre in ('지수시세정보', '주식배당정보', '파생상품시세정보'):
+        sub = {k: v for k, v in (r.get('tests') or {}).items() if k.startswith(pre)}
+        if sub:
+            okk = [k.split('_', 2)[1] for k, v in sub.items() if v.get('ok')]
+            r['verdict_' + pre] = ('됨 — ' + '·'.join(okk)) if okk else ('안 됨 — ' + '/'.join(sorted({str(v.get('errMsg') or v.get('resultMsg') or v.get('http')) for v in sub.values()})))
+            r['verdict'] += f' / {pre}: ' + r['verdict_' + pre]
     cmp = [v for k, v in (r.get('tests') or {}).items() if k.startswith('관세청')]
     r['verdict_customs'] = ('됨(키 자체 정상 — 증권상품시세는 반영 대기)' if any(v.get('ok') for v in cmp)
                             else '안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)') if cmp else None

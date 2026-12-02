@@ -27,14 +27,15 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "8b2c09ab8f5f",
-  "updated": "2026-12-03 06:03 KST",
+  "hash": "15e53c3780ec",
+  "updated": "2026-12-03 06:14 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2",
    "O-hq-증권상품시세",
    "O-bridge-국내ETF괴리",
+   "O-hq-공공데이터3",
    "O-hq-핵심매크로-보탬"
   ],
   "pending": true,

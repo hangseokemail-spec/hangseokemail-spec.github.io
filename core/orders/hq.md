@@ -441,6 +441,12 @@ index e1e811d..b224040 100755
 - 원칙: 키 값은 어디에도 쓰지 않는다(상태 코드·메시지·건수만).
 - 실행: A 실행기(급함, 토큰 한도 20만)
 
+## O-hq-공공데이터3 공공데이터 새 세 API를 공동 데이터 풀에 — 지수시세·주식배당·파생상품시세 (12/3 06:15 선생님 "공공 포털에서 더 필요한거 말해" → 전략실 추천 셋 → 선생님 06:15 여섯 개 승인 화면)  [상태: 새로 — 키가 통한 뒤(core/ops/probe_keys_1203.json data_go_kr verdict가 '됨'이 된 다음 실행부터)]
+- 주소(06:14 가짜 키로 경로 확인, 모두 사유 30 = 주소 맞음): 지수 `1160100/service/GetMarketIndexInfoService/getStockMarketIndex`(채권·파생 지수 getBondMarketIndex·getDerivationProductMarketIndex도 있음) · 배당 **`1160100/GetStocDiviInfoService_V2/getDiviInfo_V2`**(service 없는 V2 경로 — 옛 경로는 없음) · 파생 `1160100/service/GetDerivativeProductInfoService/getStockFuturesPriceInfo`·`getOptionsPriceInfo`. 키는 기존 DATA_GO_KR_KEY 하나.
+- 할 일: ① 서버 수집기 하나(core/data/feed_datagokr_more.py, 작은 자리, 평일 14:20 + 예비 17:20 — T+1) → 지수: 코스피·코스닥·KRX 업종지수 일별(첫날 3년 채우기) `core/data/krx_index/` · 배당: 국내 보통주 배당 기준일·주당배당금(첫날 5년) `core/data/kr_div/` · 파생: 코스피200 선물 시세·미결제약정, 옵션 콜·풋 거래대금·미결제 → 한국 풋콜 `core/data/kr_deriv/` ② 쓰임(그림자부터): Stock 국내 개별주 총수익(배당 재투자) 보정 — 키움 수정주가는 현금배당 빠짐 / 코스피·코스닥 공식값을 토스 kr_index와 대조 → 2주 일치 99%면 1순위 / 한국 풋콜·선물 미결제를 풍향계·Bridge 한국 심리 그림자 칸(표시 전용) ③ SOURCES.md·PRICES.md 절·consumers.json·catalog 다시 만들기 ④ 앱 알림(stock·seoks·bridge·paper 주문서에 한 줄씩, 08:45 뒤) ⑤ 회신.
+- 원칙: 앱은 풀 파일만 읽는다. 키 값은 어디에도 쓰지 않는다. 트래픽은 오퍼레이션마다 하루 10,000건 안(첫날 채우기 포함 하루 수백 건).
+- 실행: A 실행기(정기 — 키가 통한 뒤 첫 실행)
+
 ## O-hq-키확인-재시험 공공데이터 키 다시 넣은 뒤 바로 다시 시험 — 증권상품시세 getETFPriceInfo·주식시세정보 getStockPriceInfo (12/3 05:46 전략실, 선생님 05:45 "공공데이터 다시 넣음")  [상태: 진행(2026-12-03 06:03 — A 실행기: 06:01 서버 시험 — 키 모양 정상(64자 16진수)인데 어제 승인된 관세청까지 세 API 모두 NOT_REGISTERED → 키 전체 미반영 또는 서버 값이 포털 키와 다름 · 06:21·06:51 예비 · 주식시세정보는 활용신청 필요(선생님) — 회신 replies/2026-12-03-0603-hq-O-hq-키확인-재시험-관세청비교.md)]
 - 할 일: ① probe-keys-1203-retry를 바로(공공데이터만, 두 방식) → probe_keys_1203.json data_go_kr ② 되면 O-hq-증권상품시세 예비(07:35) 당김·주식시세정보를 O-stock-국내개별주 백업 원천으로(배당 반영 확인) ③ 안 되면 1시간 뒤 한 번 더 ④ 회신 맨 위 한 줄.
 - 원칙: 키 값은 어디에도 쓰지 않는다.
