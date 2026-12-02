@@ -342,8 +342,31 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
     return res
 
 
+def toss_live(now=None, max_age_min=3):
+    """토스 웹소켓 데몬(core/toss/stream.py)이 10초마다 쓰는 $RUNNER_ROOT/share/toss/live/quotes.json.
+    {종목: (가격, 체결 시각, 나이 분)} — max_age_min 안의 값만. 파일이 없거나 묵으면 {} → 원래 경로(풀·야후)."""
+    now = now or now_kst()
+    path = os.environ.get('TOSS_LIVE') or os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'toss', 'live', 'quotes.json')
+    try:
+        j = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for t, v in (j.get('q') or {}).items():
+        try:
+            at = dt.datetime.fromisoformat(v['t'])
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=now.tzinfo)
+            age = (now - at).total_seconds() / 60
+            if -1 <= age <= max_age_min:
+                out[t] = (float(v['p']), v['t'], round(max(age, 0), 1))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
-    """지금 가격. 풀 quote.json이 max_age_min보다 묵었거나 없으면 allow_fetch면 spark로 바로."""
+    """지금 가격. 장중이면 토스 웹소켓 live(3분 안)를 먼저, 그다음 풀 quote.json, 묵었거나 없으면 allow_fetch면 spark로 바로."""
     now = now or now_kst()
     p = pool_dir()
     q, at = {}, None
@@ -354,9 +377,17 @@ def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
         except Exception:
             q, at = {}, None
     opened = us_market_open(now)
+    live = toss_live(now) if opened else {}
     out, need = {}, []
     for t in dict.fromkeys(tickers):
         v = q.get(t)
+        lv = live.get(t)
+        if lv is not None:      # 토스 웹소켓 실시간(3분 안) 먼저 — O-hq-토스실시간
+            prev = v[3] if v is not None else None
+            out[t] = {'price': lv[0], 'chg_pct': round((lv[0] / prev - 1) * 100, 2) if prev else (v[1] if v else None),
+                      'time': lv[1], 'prev_close': prev, 'volume': v[4] if v is not None and len(v) > 4 else None,
+                      'age_min': lv[2], 'stale': False, 'src': 'toss-ws', 'open': opened}
+            continue
         age = (now - at).total_seconds() / 60 if at else None
         # 장이 닫혀 있으면 마지막 값이 곧 종가 — 마감 뒤에 받은 값이면 안 묵음
         stale = v is None or age is None or (opened and age > max_age_min) or (not opened and at < us_close_kst(last_us_session(now)) and market_of(t) == 'us')

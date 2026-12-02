@@ -93,6 +93,17 @@ def price_map(kind='us_prices', max_age_h=20):
     return out
 
 
+def live_map(max_age_min=3):
+    """토스 웹소켓 실시간(core/toss/stream.py → $RUNNER_ROOT/share/toss/live/quotes.json) 종목 → 가격.
+    max_age_min 안의 체결만. 서버 밖·데몬 없음·묵음이면 {} → us_live·풀·야후로 (O-hq-토스실시간)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+    try:
+        import prices
+        return {t: v[0] for t, v in prices.toss_live(max_age_min=max_age_min).items()}
+    except Exception:  # noqa
+        return {}
+
+
 if __name__ == '__main__':
     for k in sys.argv[1:] or ['us_daily']:
         src, _, k = k.rpartition(':')            # 한투는 kis:us_breadth

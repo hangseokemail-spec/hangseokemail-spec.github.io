@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 10:05 KST — 협의체 모델 은퇴: bridge-model 끔(규칙 모델 셋 bridge-target만)",
+ "updated": "2026-12-02 12:40 KST — toss-ws-probe-1202 한 번(O-hq-토스실시간 ① 문서·손잡기 확인)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2636,6 +2636,34 @@
    ],
    "note": "O-hq-토스: 미국 장중 30분마다(:00·:30) 현재가·환율 → 서버 공유 폴더만(커밋 없음). chart-live·top100-quotes(:02·:32)가 2분 뒤 읽을 수 있게",
    "need_1201": "아니오(장중)"
+  },
+  {
+   "name": "toss-ws-probe-1202",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나 · 클라우드는 developers.tossinvest.com 이 프록시로 막힘",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 5,
+   "once": "2026-12-02T12:50",
+   "once_until": "2026-12-02T20:30",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/toss/ws_probe.py\" --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss/docs"
+    ],
+    "message": "토스 웹소켓 문서·손잡기 확인 {kst_date} {kst_hm} KST — O-hq-토스실시간",
+    "always": true
+   },
+   "note": "O-hq-토스실시간 ①: 공식 문서(llms.txt·웹소켓·openapi 쪽)를 원장 snap/toss/docs/에 받고, wss 손잡기만(구독 안 보냄). 결과 summary.json을 읽고 A 실행기가 stream.py를 쓴다",
+   "need_1201": "아니오"
   },
   {
    "lane": "signal",

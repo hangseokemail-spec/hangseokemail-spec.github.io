@@ -12,6 +12,7 @@
 |---|---|---|
 | toss-master | 매일 05:20 | 종목 마스터 `master_kospi`·`master_kosdaq`·`master_nyse`·`master_nasdaq`·`master_amex`, 장 캘린더 `calendar`(KR·US), 일요일엔 `sectors`(토스 섹터 목록) |
 | **toss-us-close** | 화~토 **06:07 첫 판 → 06:20 확정 판**(07:05 예비) | 미국 유니버스 약 590종목(Picker 유니버스·모델 포트 ETF·시장 ETF): `us_daily`(수정주가 일봉 최근 5개 — **종가는 이것**), `us_prices`(마감 직후 현재가 — 애프터마켓이 섞일 수 있음), `us_rank`(시장 거래대금·급등·급락·**토스 고객 거래대금** 상위 100, 섹터 랭킹 — 토요일엔 1주도), `fx`(원/달러), `calendar_us` |
+| **웹소켓 실시간(준비 중, O-hq-토스실시간)** | 미국 정규장 상주 | `core/toss/stream.py`(만드는 중) → `share/toss/live/quotes.json`(10초마다). 읽기는 `prices.get_quote`·`read.live_map()`가 3분 안 값을 먼저, 없으면 아래 경로. 12/2 `toss-ws-probe-1202`가 공식 문서·손잡기 확인 → 원장 `snap/toss/docs/summary.json` |
 | toss-us-live | 미국 장중 :00·:30 | `us_live`(현재가·환율) — **서버 공유 폴더에만**(커밋 안 함) |
 | toss-kr-close | 월~금 15:45(16:20 예비) | `kr_index`(코스피·코스닥·국채 2·3·5·10·20·30년 지금 값과 일봉), `kr_rank`(국내 랭킹·섹터 랭킹, 금요일엔 1주도), `fx` — 국내 장 없는 날 건너뜀 |
 | toss-kr-flow | 월~금 18:30·20:40 | `kr_flow`(코스피·코스닥 투자자별 매수·매도 대금 최근 5일 — 개인·외국인·기관 세부, 투자자별 순매수·순매도 상위) |
