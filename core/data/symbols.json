@@ -1,0 +1,1635 @@
+{
+ "_설명": "공통 종목 키(새 판 2번). 시총 100위(Picker top) + 모델 ETF + 손으로 더한 감시 종목. axis는 ai|semi|cyber — 논리 카드(4번)에서 정한다. cik는 feed-sec(3번)이 채운다.",
+ "updated": "2026-12-02",
+ "symbols": [
+  {
+   "sym": "AAPL",
+   "name": "Apple Inc.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ABBV",
+   "name": "AbbVie",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ABT",
+   "name": "Abbott Laboratories",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ACN",
+   "name": "Accenture",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ADI",
+   "name": "Analog Devices",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AGG",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AMAT",
+   "name": "Applied Materials",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AMD",
+   "name": "Advanced Micro Devices",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AMGN",
+   "name": "Amgen",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AMZN",
+   "name": "Amazon",
+   "type": "stock",
+   "sector": "경기소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ANET",
+   "name": "Arista Networks",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "APH",
+   "name": "Amphenol",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ARM",
+   "name": "Arm Holdings plc",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ASML",
+   "name": "ASML Holding N.V.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AVGO",
+   "name": "Broadcom",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AXP",
+   "name": "American Express",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "AZN",
+   "name": "AstraZeneca PLC",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BABA",
+   "name": "Alibaba Group Holding Limited",
+   "type": "stock",
+   "sector": "경기소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BAC",
+   "name": "Bank of America",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BHP",
+   "name": "BHP Group Limited",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BIL",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BLK",
+   "name": "BlackRock",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BND",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BRK-B",
+   "name": "Berkshire Hathaway",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "BUD",
+   "name": "Anheuser-Busch Inbev SA",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "C",
+   "name": "Citigroup",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "CAT",
+   "name": "Caterpillar Inc.",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "COP",
+   "name": "ConocoPhillips",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "COST",
+   "name": "Costco",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "CRM",
+   "name": "Salesforce",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "CRWD",
+   "name": "CrowdStrike",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "CSCO",
+   "name": "Cisco",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "CVX",
+   "name": "Chevron Corporation",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DBC",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DE",
+   "name": "Deere & Company",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DELL",
+   "name": "Dell Technologies",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DGRO",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DHR",
+   "name": "Danaher Corporation",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DIA",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "DIS",
+   "name": "Walt Disney Company (The)",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "EEM",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "EFA",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "EWJ",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "EWT",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "EWY",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "FXI",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GE",
+   "name": "GE Aerospace",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GEV",
+   "name": "GE Vernova",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GILD",
+   "name": "Gilead Sciences",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GLD",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GOOGL",
+   "name": "Alphabet Inc. (Class A)",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "GS",
+   "name": "Goldman Sachs",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "HD",
+   "name": "Home Depot (The)",
+   "type": "stock",
+   "sector": "경기소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "HSBC",
+   "name": "HSBC Holdings plc.",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "HYG",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IAU",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IBB",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IBM",
+   "name": "IBM",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IEF",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IGV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "INDA",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "INTC",
+   "name": "Intel",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ITA",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ITB",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IVV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "IWM",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "JNJ",
+   "name": "Johnson & Johnson",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "JPM",
+   "name": "JPMorgan Chase",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "KLAC",
+   "name": "KLA Corporation",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "KO",
+   "name": "Coca-Cola Company (The)",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "KRE",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "LIN",
+   "name": "Linde plc",
+   "type": "stock",
+   "sector": "소재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "LLY",
+   "name": "Lilly (Eli)",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "LQD",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "LRCX",
+   "name": "Lam Research",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MA",
+   "name": "Mastercard",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MCD",
+   "name": "McDonald's",
+   "type": "stock",
+   "sector": "경기소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MCHI",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MDY",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "META",
+   "name": "Meta Platforms",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MRK",
+   "name": "Merck & Co.",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MS",
+   "name": "Morgan Stanley",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MSFT",
+   "name": "Microsoft",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MTUM",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MU",
+   "name": "Micron Technology",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "MUFG",
+   "name": "Mitsubishi UFJ Financial Group Inc.",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "NEE",
+   "name": "NextEra Energy",
+   "type": "stock",
+   "sector": "유틸리티",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "NFLX",
+   "name": "Netflix",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "NVDA",
+   "name": "Nvidia",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "NVO",
+   "name": "Novo Nordisk A/S",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "NVS",
+   "name": "Novartis AG",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "ORCL",
+   "name": "Oracle Corporation",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PANW",
+   "name": "Palo Alto Networks",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PEP",
+   "name": "PepsiCo",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PFE",
+   "name": "Pfizer",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PG",
+   "name": "Procter & Gamble",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PLTR",
+   "name": "Palantir Technologies",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "PM",
+   "name": "Philip Morris International",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "QCOM",
+   "name": "Qualcomm",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "QQQ",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "QQQM",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "QUAL",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "RSP",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "RTX",
+   "name": "RTX Corporation",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "RY",
+   "name": "Royal Bank Of Canada",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SAN",
+   "name": "Banco Santander S.A.",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SAP",
+   "name": "SAP  SE",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SCHD",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SCHW",
+   "name": "Charles Schwab Corporation",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SGOV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SHEL",
+   "name": "Shell PLC",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SHOP",
+   "name": "Shopify Inc.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SHY",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SKHY",
+   "name": "SK hynix Inc.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SLV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SMH",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SONY",
+   "name": "Sony Group Corporation",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SOXX",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SPCX",
+   "name": "Space Exploration Technologies Corp.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SPLV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "SPY",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "T",
+   "name": "AT&T",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TD",
+   "name": "Toronto Dominion Bank (The)",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TIP",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TLT",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TM",
+   "name": "Toyota Motor Corporation",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TMO",
+   "name": "Thermo Fisher Scientific",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TMUS",
+   "name": "T-Mobile US",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TSLA",
+   "name": "Tesla, Inc.",
+   "type": "stock",
+   "sector": "경기소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TSM",
+   "name": "Taiwan Semiconductor Manufacturing Company Ltd.",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TTE",
+   "name": "TotalEnergies SE",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "TXN",
+   "name": "Texas Instruments",
+   "type": "stock",
+   "sector": "정보기술",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "UNH",
+   "name": "UnitedHealth Group",
+   "type": "stock",
+   "sector": "헬스케어",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "UNP",
+   "name": "Union Pacific Corporation",
+   "type": "stock",
+   "sector": "산업재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "USMV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "USO",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "V",
+   "name": "Visa Inc.",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VEA",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VIG",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VLUE",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VOO",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VTI",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VWO",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "VZ",
+   "name": "Verizon",
+   "type": "stock",
+   "sector": "커뮤니케이션",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "WELL",
+   "name": "Welltower",
+   "type": "stock",
+   "sector": "부동산",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "WFC",
+   "name": "Wells Fargo",
+   "type": "stock",
+   "sector": "금융",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "WMB",
+   "name": "Williams Companies",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "WMT",
+   "name": "Walmart",
+   "type": "stock",
+   "sector": "필수소비재",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XBI",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XHB",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLB",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLC",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLE",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLF",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLI",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLK",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLP",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLRE",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLU",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLV",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XLY",
+   "type": "etf",
+   "axis": [],
+   "name": null,
+   "name_ko": null
+  },
+  {
+   "sym": "XOM",
+   "name": "ExxonMobil",
+   "type": "stock",
+   "sector": "에너지",
+   "cik": null,
+   "axis": [],
+   "industry": null,
+   "toss": null,
+   "kis": null,
+   "name_ko": null
+  }
+ ]
+}
