@@ -1141,7 +1141,7 @@
   const SEC_ETF = { 정보기술: 'XLK', 커뮤니케이션: 'XLC', 경기소비재: 'XLY', 금융: 'XLF', 헬스케어: 'XLV', 산업재: 'XLI', 에너지: 'XLE', 소재: 'XLB', 필수소비재: 'XLP', 유틸리티: 'XLU', 부동산: 'XLRE' };
   const SEC_P = [['d1', '1일'], ['w1', '1주'], ['m1', '1개월'], ['m3', '3개월'], ['m6', '6개월'], ['ytd', '연초 이후'], ['y1', '1년']];
   let BD = (() => { try { return localStorage.getItem('pk-bd') || 'stocks'; } catch (e) { return 'stocks'; } })();
-  let SECS = null, HILO = null, SUBIND = null, SUBKO = {}, SEC_PER = 'm1', SEC_SORT = { k: 'm1', dir: -1 };
+  let SECS = null, HILO = null, WHY = null, SUBIND = null, SUBKO = {}, SEC_PER = 'm1', SEC_SORT = { k: 'm1', dir: -1 };
   function parseCSV(txt) {
     const out = []; let row = [], f = '', q = false;
     for (let i = 0; i < txt.length; i++) {
@@ -1165,6 +1165,7 @@
       }
     }
     if (!HILO) HILO = await getJSON('data/hilo.json').catch(() => ({ list: {} }));
+    if (!WHY) WHY = await getJSON('data/why.json').catch(() => ({}));
     if (!SUBIND) {
       SUBIND = {};
       SUBKO = await getJSON('db/subind_ko.json').catch(() => ({}));
@@ -1185,6 +1186,11 @@
     const isNH = (x) => hasHL ? !!(HL[x.t] || {}).nh : ((KW && (KW.new_high || []).includes(x.t)) || (x.sig || []).some((g) => g.includes('52주 신고가')));
     const isNL = (x) => hasHL ? !!(HL[x.t] || {}).nl : ((KW && (KW.new_low || []).includes(x.t)) || (x.sig || []).some((g) => g.includes('52주 신저가')));
     const koInd = (g) => SUBKO[g] || g;
+    /* '왜 움직였나' 한 줄(구독 예약이 매일 아침 data/why.json에 씀 — 사실·원인만, 사라·팔라 없음) */
+    const W = WHY || {}, wOk = W.asof && W.asof === ((SECS && SECS.asof) || IX.asof);
+    const wSec = wOk ? Object.fromEntries((W.sectors || []).map((x) => [x.s, x.line])) : {};
+    const wInd = wOk ? Object.fromEntries((W.industries || []).map((x) => [x.g, x.line])) : {};
+    const wTk = wOk ? Object.fromEntries([...(W.nh || []), ...(W.nl || []), ...(W.movers || [])].map((x) => [x.t, x.line])) : {};
     /* 섹터별 종목 통계 */
     const bySec = {}; L.forEach((x) => (bySec[x.s] = bySec[x.s] || []).push(x));
     const st = Object.fromEntries(Object.entries(bySec).map(([s, xs]) => [s, {
@@ -1220,7 +1226,7 @@
     const inds = indAll.filter((z) => z.v != null).sort((p, q) => q.v - p.v);
     const indMax = Math.max(1, ...inds.slice(0, 5).concat(inds.slice(-5)).map((z) => Math.abs(z.v)));
     const indBar = (z) => { const up = z.v >= 0, w = Math.max(3, Math.abs(z.v) / indMax * 100), out = w < 34;
-      return `<div class="ib-row"><div class="ib-top"><b>${esc(z.g)}</b><span class="ib-sec">${esc(z.s)} · ${z.n}종목</span></div>
+      return `<div class="ib-row"><div class="ib-top"><b>${esc(z.g)}</b><span class="ib-sec">${esc(z.s)} · ${z.n}종목</span></div>${wInd[z.g] ? `<p class="why-line">${esc(wInd[z.g])}</p>` : ''}
         <div class="ib-track"><i class="${up ? 'up' : 'dn'}" style="width:${w.toFixed(1)}%"></i><span${out ? ` class="out" style="padding-left:calc(${w.toFixed(1)}% + 8px)"` : ''}>${sgn(z.v)}${z.vs != null ? ` · 섹터보다 ${sgn(z.vs, 1, '%p')}` : ''}</span></div>
         <div class="ib-meta">${z.lead.map((x) => { const r = pr(x); return `<a href="#${esc(x.t)}" title="${esc(x.n)}" class="${r == null ? '' : r >= 0 ? 'u' : 'd'}">${esc(x.t)}<em>${r == null ? '' : sgn(r, 1)}</em></a>`; }).join('')}</div></div>`; };
     /* 세 축 산업 자리(산업 단위까지만 — 공개 화면) */
@@ -1248,7 +1254,7 @@
     const maxB = Math.max(1, ...Object.values(st).map((s) => Math.max(s.nh.length, s.nl.length)));
     const hlBlock = (k, cls) => Object.entries(st).filter(([, s]) => s[k].length).sort((p, q) => q[1][k].length - p[1][k].length)
       .map(([s, v]) => `<div class="hl-sec"><div class="hl-bar"><span>${esc(s)}</span><i class="${cls}" style="width:${(v[k].length / maxB * 100).toFixed(0)}%"></i><b>${v[k].length}</b></div>
-        <div class="hl-tks">${v[k].slice().sort((p, q) => (q.rs ?? 0) - (p.rs ?? 0)).map((x) => `<a class="hl-tk ${cls}" href="#${esc(x.t)}" title="${esc(x.n)}"><b>${esc(x.t)}</b><em>${esc((x.n || '').replace(/,? Inc\.?$|,? Corp(oration)?\.?$|,? Co\.?$/,'').slice(0, 18))}</em></a>`).join('')}</div></div>`).join('') || '<p class="hint">오늘은 없어요.</p>';
+        <div class="hl-tks">${v[k].slice().sort((p, q) => (q.rs ?? 0) - (p.rs ?? 0)).map((x) => `<a class="hl-tk ${cls}" href="#${esc(x.t)}" title="${esc(x.n)}"><b>${esc(x.t)}</b><em>${esc((x.n || '').replace(/,? Inc\.?$|,? Corp(oration)?\.?$|,? Co\.?$/,'').slice(0, 18))}</em></a>`).join('')}</div>${v[k].filter((x) => wTk[x.t]).map((x) => `<p class="why-line"><b>${esc(x.t)}</b> ${esc(wTk[x.t])}</p>`).join('')}</div>`).join('') || '<p class="hint">오늘은 없어요.</p>';
     const MT = await getJSON('data/market_turn.json').catch(() => null);
     const asof = (SECS && SECS.asof) || IX.asof;
 
@@ -1261,6 +1267,7 @@
           <div class="sh-box dn"><span>가장 약한 섹터</span><b>${esc(worst.s)}</b><em>${sgn(worst[SEC_PER])}</em></div></div>` : ''}
         <div class="sb-wrap">${spy && spyV != null ? bar(spy, 'spy') : ''}${byPer.map((x) => bar(x)).join('')}</div>
         <p class="hint">${esc(perLab(SEC_PER))} 수익률 · 섹터 ETF ${esc(asof)} 종가 · 오른쪽 빨강 = 오름, 왼쪽 파랑 = 내림${SECS && SECS.partial ? ' · 지금은 1개월·6개월만 있어요(곧 1일~1년이 채워져요)' : ''}</p>
+        ${Object.keys(wSec).length ? `<div class="why-box"><h4>왜 움직였나</h4>${secs.filter((x) => wSec[x.s]).sort((p, q) => (q[SEC_PER] ?? 0) - (p[SEC_PER] ?? 0)).map((x) => `<p><b class="${(x[SEC_PER] ?? 0) >= 0 ? 'up' : 'dn'}">${esc(x.s)}</b> ${esc(wSec[x.s])}</p>`).join('')}${W.note ? `<p class="hint">${esc(W.note)}</p>` : ''}</div>` : ''}
         <h3 class="sec-sub">세부 산업 — ${esc(perLab(SEC_PER))} 수익률이 가장 높은 곳 · 낮은 곳</h3>
         <div class="sec-two">
           <div class="sec-col up"><h3>강한 산업 5</h3>${inds.slice(0, 5).map(indBar).join('')}</div>
