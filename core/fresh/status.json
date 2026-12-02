@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-02 07:42 KST",
- "ok": false,
+ "checked_at": "2026-12-02 13:11 KST",
+ "ok": true,
  "items": [
   {
    "id": "paper",
@@ -51,7 +51,7 @@
    "actual": "2026-12-01",
    "state": "ok",
    "msg": "",
-   "made": "12-02 06:40"
+   "made": "12-02 11:17"
   },
   {
    "id": "picker_live",
@@ -68,7 +68,7 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-11-30",
+   "expected": "2026-12-01",
    "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
@@ -88,23 +88,27 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "state": "unknown",
-   "msg": "읽기 실패: HTTPError"
+   "actual": "12-02 06:54",
+   "expected": "장 밖(검사 안 함)",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_px",
    "app": "TOP100 가격 날짜",
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
-   "state": "warn",
-   "msg": "읽기 실패: HTTPError (시험 줄 ~2026-12-03: 주의로만)"
+   "expected": "2026-12-01",
+   "actual": "2026-12-01",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_web",
    "app": "TOP100 화면 가격 날짜",
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
-   "expected": "2026-11-30",
+   "expected": "2026-12-01",
    "actual": "2026-12-01",
    "state": "ok",
    "msg": ""
@@ -157,11 +161,11 @@
    "id": "content:paper:vix",
    "app": "Seok's Paper · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "19.20",
+   "actual": "19.26",
    "expected": "2026-12-01",
-   "msg": "VIX 발행 19.20 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "msg": "",
    "owner": "paper",
    "pub": "2026-12-02"
   },
@@ -193,11 +197,11 @@
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "19.19",
+   "actual": "19.26",
    "expected": "2026-12-01",
-   "msg": "VIX 발행 19.19 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "msg": "",
    "owner": "wind",
    "pub": "2026-12-01"
   },
@@ -205,11 +209,11 @@
    "id": "content:wind:us10y",
    "app": "증시 풍향계 · 미 10년물",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
    "actual": "5.05",
    "expected": "2026-12-01",
-   "msg": "미 10년물 발행 5.05(asof 2026-11-30) · 기대 2026-12-01 값 5.054",
+   "msg": "",
    "owner": "wind",
    "pub": "2026-12-01"
   },
@@ -241,11 +245,11 @@
    "id": "content:bridge:vix",
    "app": "Seok's Bridge · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "19.20",
+   "actual": "19.26",
    "expected": "2026-12-01",
-   "msg": "VIX 발행 19.20 · 기대 2026-12-01 값 19.26 — 최종(마감+15분) 전 값으로 보임",
+   "msg": "",
    "owner": "bridge",
    "pub": "2026-12-02"
   },
@@ -403,11 +407,6 @@
   }
  ],
  "retry": [],
- "content_warn": [
-  "content:paper:vix",
-  "content:wind:vix",
-  "content:wind:us10y",
-  "content:bridge:vix"
- ],
- "summary": "늦음 1 · 주의 5 (내용 4)"
+ "content_warn": [],
+ "summary": "모두 최신"
 }

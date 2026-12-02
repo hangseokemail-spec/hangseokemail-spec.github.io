@@ -15,3 +15,6 @@
 {"app": "paper", "date": "2026-12-01", "due": "07:00", "pushed_at": "06:52:13", "late_min": -3.5, "on_time": true, "live_at": "06:56:27", "live_src": "deploy-site"}
 {"app": "wind", "date": "2026-12-01", "due": "06:30", "pushed_at": "06:05:54", "late_min": -20.9, "on_time": true, "live_at": "06:09:05", "live_src": "deploy-site"}
 {"app": "bridge", "date": "2026-12-01", "due": "08:30", "pushed_at": "07:22:42", "late_min": 3.5, "on_time": false, "live_at": "08:33:31", "live_src": "deploy-site"}
+{"app": "bridge", "date": "2026-12-02", "due": "08:30", "pushed_at": "07:29:15", "live_at": "07:39:14", "live_src": "deploy-site", "late_min": -50.8, "on_time": true}
+{"app": "paper", "date": "2026-12-02", "due": "07:00", "pushed_at": "06:55:25", "live_at": "06:56:45", "live_src": "deploy-site", "late_min": -3.2, "on_time": true}
+{"app": "wind", "date": "2026-12-02", "due": "06:30", "pushed_at": "06:07:07", "live_at": "06:26:32", "live_src": "deploy-site", "late_min": -3.5, "on_time": true}
