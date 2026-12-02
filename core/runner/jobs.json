@@ -3028,9 +3028,6 @@
    ],
    "late_ok_min": 120,
    "daily": true,
-   "after": [
-    "prices-daily"
-   ],
    "cmd": [
     "python3 core/data/alpaca.py daily --hub ."
    ],
@@ -3100,6 +3097,36 @@
     "theirs": true
    },
    "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "알파카 키는 서버에만(/etc/seoks/secrets.env) · 풀 자리(/srv/seoks/data/prices)를 읽음",
+   "env": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "name": "alpaca-first",
+   "lane": "signal",
+   "cmd": [
+    "python3 core/data/alpaca.py daily --hub .",
+    "python3 core/data/alpaca.py news --hub ."
+   ],
+   "timeout_min": 10,
+   "once": "2026-12-03T05:39",
+   "once_until": "2026-12-03T23:30",
+   "commit": {
+    "paths": [
+     "core/data/alpaca",
+     "core/data/feeds/status.json"
+    ],
+    "message": "알파카 원천: 첫 실행(일봉 그림자·뉴스) {kst_date} {kst_hm}(서버) — O-hq-알파카",
+    "theirs": true
+   },
+   "note": "O-hq-알파카 첫 실행 한 번(once) — 깨우기 파일은 큰 자리가 붙잡혀 읽히지 않아 작은 자리 once로. alpaca-daily·alpaca-news의 정시 상태와 따로라 07:52·08:10 정시 판은 그대로 돈다"
   },
   {
    "lane": "signal",
