@@ -1,0 +1,23 @@
+[
+ {
+  "date": "2026-12-02",
+  "top_n": 100,
+  "entered": [
+   {
+    "t": "ACN",
+    "name": "Accenture",
+    "rank": 97,
+    "mcap": 159.4
+   }
+  ],
+  "left": [
+   {
+    "t": "TJX",
+    "name": "TJX Companies",
+    "old_rank": 98,
+    "still_in_universe": true
+   }
+  ],
+  "skipped_low_volume": []
+ }
+]
