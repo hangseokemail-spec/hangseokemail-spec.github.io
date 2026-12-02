@@ -3946,7 +3946,8 @@
    ],
    "cmd": [
     "python3 core/data/kiwoom.py probe --hub .",
-    "python3 core/data/kiwoom.py kr-shadow --hub . --limit 40 || true"
+    "python3 core/data/kiwoom.py kr-shadow --hub . --limit 40 || true",
+    "python3 core/data/kiwoom.py diag --hub . || true"
    ],
    "timeout_min": 5,
    "commit": {

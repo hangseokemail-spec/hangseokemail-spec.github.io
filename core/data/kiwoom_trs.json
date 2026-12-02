@@ -12,8 +12,8 @@
     {}
    ],
    "count_as": "rows",
-   "enabled": true,
-   "status": "12/3 05:3x 시험: usa24101은 /api/us/stkinfo에서 받음(본문 {} = 기본값, 한 쪽 25행, 칸 stk_cd·stk_nm·stk_enm·cur_prc·flu_rt·high_pric·low_pric·stex_tp·acc_trde_qty 등). 신고가/신저가·거래소를 고르는 본문 칸 이름은 아직 모름 — 기본값이 무엇인지(신고가인지, 어느 거래소인지)는 행의 high_pric·cur_prc로 확인 중. 칸 이름을 알면 bodies에 신고가·신저가 두 본문을 넣고 count_as를 nh/nl로",
+   "enabled": false,
+   "status": "12/3 05:25 시험: usa24101은 /api/us/stkinfo에서 받지만 본문 {}(기본값)은 아멕스(NA) 종목을 이름 순으로 늘어놓은 시세 목록(11쪽째 내부 오류 3003) — 신고가/신저가만 고르는 본문 칸을 몰라 정기 실행은 껐다(enabled false). 칸 이름(거래소·신고/신저 구분·기간)을 키움 공식 규격에서 확인하면 bodies에 두 본문(신고가·신저가)·count_as nh/nl을 넣고 다시 켠다",
    "try_paths": [
     "/api/us/stkinfo",
     "/api/us/mrkcond",
@@ -22,7 +22,7 @@
     "/api/us/chart",
     "/api/us/rkinfo"
    ],
-   "max_pages": 40
+   "max_pages": 3
   },
   {
    "id": "us_mcap_top",

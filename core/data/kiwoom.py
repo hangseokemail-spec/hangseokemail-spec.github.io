@@ -572,9 +572,33 @@ def probe(hub):
     return 0
 
 
+def diag(hub):
+    """국내 그림자에서 다른 종목 몇 개를 거래소 꼬리표별(없음·_AL 통합·_NX 넥스트레이드)로 다시 받아 풀 값과 나란히 — 원인 가르기."""
+    sys.path.insert(0, HERE)
+    import prices as P
+    c = Client()
+    ks = jload(os.path.join(hub_dir(hub), 'kr_shadow.json'), {}) or {}
+    pool = P.pool_dir()
+    base = now_kst().strftime('%Y%m%d')
+    out = []
+    for dd in (ks.get('top_diffs') or [])[:5]:
+        s_ = dd['sym']; code = s_.split('.')[0]
+        bars = {b['date']: b for b in P.read_bars(os.path.join(pool, 'bars', P.fname(s_) + '.csv'))[-5:]} if pool else {}
+        row = {'sym': s_, 'pool': {d: bars[d]['close'] for d in sorted(bars)[-2:]}}
+        for sfx in ('', '_AL', '_NX'):
+            r = c.call('ka10081', {'stk_cd': code + sfx, 'base_dt': base, 'upd_stkpc_tp': '1'}, list_key='stk_dt_pole_chart_qry')
+            rr = sorted(r.rows, key=lambda x: str(x.get('dt', '')), reverse=True)[:2]
+            row['kw' + (sfx or '_plain')] = {ymd(x.get('dt')): px(x.get('cur_prc')) for x in rr} if r.ok else {'rc': r.rc, 'msg': r.msg[:60]}
+        out.append(row)
+    write_part(hub, 'diag', {'made': now_kst().isoformat(timespec='minutes'), 'ok': bool(out), 'rows': out,
+                             'note': '꼬리표 없음 = 기본, _AL = KRX+NXT 통합, _NX = 넥스트레이드 — 풀(야후)과 맞는 쪽이 원인'}, c)
+    print('키움 진단:', json.dumps(out, ensure_ascii=False)[:600])
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['kr-shadow', 'kr', 'us', 'probe'])
+    ap.add_argument('what', choices=['kr-shadow', 'kr', 'us', 'probe', 'diag'])
     ap.add_argument('--hub', default=os.getcwd() if os.path.isdir(os.path.join(os.getcwd(), 'core', 'data')) else HUB)
     ap.add_argument('--limit', type=int)
     a = ap.parse_args()
@@ -584,6 +608,8 @@ def main():
         return kr(a.hub)
     if a.what == 'us':
         return us(a.hub)
+    if a.what == 'diag':
+        return diag(a.hub)
     return probe(a.hub)
 
 
