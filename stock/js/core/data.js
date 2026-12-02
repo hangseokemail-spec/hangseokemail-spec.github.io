@@ -41,7 +41,60 @@ export async function loadUniverse() {
   const byKey = new Map();
   for (const it of j.items) byKey.set(it.k, it);
   universe = { updated: j.updated, items: j.items, byKey };
+  await mergeKrStocks(universe);
   return universe;
+}
+
+/* ---- 국내 개별 종목 전체(O-stock-국내개별주 12/3, 선생님 "백테스트에 한국 개별주식도"): 목록은 허브 core/data/kr_universe.json(키움 ka10099),
+   시세는 data/kr/h·y/<코드>.json(키움 ka10081 수정주가 — 분할·증자 반영, 현금 배당은 빠짐). 이미 목록에 있는 국내 종목(야후, 배당 포함)은 그대로 둔다.
+   브라우저에서만 읽고(테스트·Node는 건너뜀), 못 읽으면 예전 목록 그대로. 아직 안 채운 종목은 ready 0 → 고르면 '준비 중'. */
+let krVersion = '';
+const KR_UNI_URL = () => new URL('../../../core/data/kr_universe.json', import.meta.url);
+async function mergeKrStocks(U) {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+  try {
+    const r = await fetch(KR_UNI_URL(), { cache: 'no-cache' });
+    if (!r.ok) return;
+    const j = await r.json();
+    krVersion = j.updated || '';
+    const ci = Object.fromEntries((j.cols || []).map((c, i) => [c, i]));
+    for (const row of j.rows || []) {
+      const k = row[ci.k];
+      if (!k || U.byKey.has(k)) continue;
+      const m = row[ci.m] === 'KQ' ? 'KQ' : 'KS';
+      const f = row[ci.f] || '';
+      const it = { k, y: `${k}.${m}`, n: row[ci.n] || k, m: 'KR', t: 'stock', g: m === 'KQ' ? '코스닥' : '코스피', sec: row[ci.g] || '', cur: 'KRW', al: [],
+        kr: 1, ready: row[ci.ready] ? 1 : 0, s: row[ci.d0] || row[ci.s] || 0, e: row[ci.e] || 0, del: row[ci.del] || 0, f, rk: 0 };
+      U.items.push(it); U.byKey.set(k, it);
+    }
+  } catch { /* 목록 없음 — 예전 그대로 */ }
+}
+async function krPiece(part, key) {
+  const url = new URL(`../../data/kr/${part}/${encodeURIComponent(key)}.json`, import.meta.url);
+  if (krVersion) url.searchParams.set('v', krVersion);
+  const r = await fetch(url, { cache: krVersion ? 'default' : 'no-cache' });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`kr/${part}/${key}: ${r.status}`);
+  return r.json();
+}
+/** 국내 개별 종목(키움) 시세: 작년 말까지(h) + 올해(y)를 이어 Stock px 모양으로 */
+async function loadKrRaw(it) {
+  if (!it.ready) throw new Error(`${it.n}(${it.k})은(는) 시세를 채우는 중이에요(준비 중). 며칠 안에 고를 수 있어요.`);
+  const [h, y] = await Promise.all([krPiece('h', it.k), krPiece('y', it.k)]);
+  const parts = [h, y].filter((o) => o && o.c && o.c.length);
+  if (!parts.length) throw new Error(`${it.n}(${it.k}) 시세가 아직 올라오지 않았어요(준비 중).`);
+  const o = { k: it.k, d0: parts[0].d0, dd: [], c: [], dv: [], src: 'kiwoom' };
+  let prev = null;
+  for (const p of parts) {
+    let d = ymdToDay(p.d0);
+    for (let i = 0; i < p.c.length; i++) {
+      if (i) d += p.dd[i - 1];
+      if (prev !== null && d <= prev) continue;
+      if (prev !== null) o.dd.push(d - prev);
+      o.c.push(p.c[i]); prev = d;
+    }
+  }
+  return o;
 }
 export function getUniverse() { return universe; }
 export function assetInfo(key) { return universe?.byKey.get(key) || null; }
@@ -98,7 +151,9 @@ export function liveOf(key) { const it = assetInfo(key); const c = it?.y && live
 /** 종목 일별 시세 → {key, day: Int32Array, close, tr(총수익지수), pr(가격지수=close)} */
 export async function loadPx(key) {
   if (pxCache.has(key)) return pxCache.get(key);
-  const p = loader(`px/${encodeURIComponent(key)}.json`).then((o) => withLive(key, o)).then((o) => { const d = decodePx(o); if (o.live) d.live = o.live; return d; });
+  const kr = assetInfo(key);
+  const raw = kr?.kr ? loadKrRaw(kr) : loader(`px/${encodeURIComponent(key)}.json`);
+  const p = raw.then((o) => withLive(key, o)).then((o) => { const d = decodePx(o); if (o.live) d.live = o.live; return d; });
   pxCache.set(key, p);
   try { return await p; } catch (e) { pxCache.delete(key); throw e; }
 }

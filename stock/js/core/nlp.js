@@ -109,6 +109,7 @@ function findAssets(s, mask) {
   for (const it of U.items) {
     if (it.t === 'index' && !/^IDX_/.test(it.k)) continue;
     if (it.m === 'IDX') continue;
+    if (it.kr) { add(it.n, it.k, 3); add(it.k, it.k, 6); continue; } // 국내 전 종목(키움 목록): 짧은 이름이 일반어와 겹치지 않게 3글자 이상만
     add(it.n, it.k, 2);
     add(it.n.replace(/\s+/g, ''), it.k, 3);
     for (const a of it.al || []) add(a, it.k, 2);

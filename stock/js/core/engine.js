@@ -152,6 +152,8 @@ async function runStatic(s, onProgress) {
   const sumW = assets.reduce((t, a) => t + +a.w, 0);
   const W = Float64Array.from(assets.map((a) => +a.w / sumW));
   if (Math.abs(sumW - 100) > 0.01) notes.push(`비중 합이 ${round2(sumW)}%라서 100%로 맞춰 계산했습니다.`);
+  const krNoDiv = keys.filter((k) => assetInfo(k)?.kr);
+  if (krNoDiv.length) notes.push(`${krNoDiv.map(nameOf).join(', ')}은(는) 키움 수정주가(분할·증자 반영)로 계산해 현금 배당이 빠진 가격 수익률이에요.`);
 
   // 공통 시작: 가장 늦게 시작한 자산 기준
   let commonFirst = Math.max(...keys.map((k) => pxs[k].day[0]));

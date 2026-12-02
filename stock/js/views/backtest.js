@@ -23,8 +23,8 @@ const PRICE_METRICS = { mcap: '시가총액', mom: '모멘텀(수익률)', lowvo
 const METRICS = { ...PRICE_METRICS, ...Object.fromEntries(Object.entries(FUND_METRICS).map(([k, v]) => [`f:${k}`, v.short])), ...Object.fromEntries(Object.entries(FACTORS).map(([k, v]) => [k, v.short])) };
 const ffText = (r) => (r.ff?.key && FUND_METRICS[r.ff.key] && r.ff.min != null && r.ff.min !== '' ? `(${FUND_METRICS[r.ff.key].short} ${r.ff.min}% 이상만)` : '');
 const REB = { none: '안 함', M: '매월 말', Q: '분기 말', S: '반기 말', A: '매년 말', band: '밴드' };
-const BENCH_PRESETS = [['SPY', 'S&P 500 (SPY)'], ['QQQ', '나스닥100 (QQQ)'], ['069500', '코스피200 (KODEX 200)'], ['VT', '전세계 (VT)'], ['', '비교 안 함']];
-const COMPARE_PRESETS = [['SPY', 'S&P 500'], ['QQQ', '나스닥100'], ['069500', '코스피200'], ['229200', '코스닥150'], ['VT', '전세계 주식'], ['SCHD', '미국 배당'], ['AGG', '미국 종합채권'], ['GLD', '금'], ['360750', 'TIGER 미국S&P500'], ['133690', 'TIGER 미국나스닥100']];
+const BENCH_PRESETS = [['SPY', 'S&P 500 (SPY)'], ['QQQ', '나스닥100 (QQQ)'], ['069500', '코스피200 (KODEX 200)'], ['IDX_KS11', '코스피 지수'], ['IDX_KQ11', '코스닥 지수'], ['VT', '전세계 (VT)'], ['', '비교 안 함']];
+const COMPARE_PRESETS = [['SPY', 'S&P 500'], ['QQQ', '나스닥100'], ['069500', '코스피200'], ['229200', '코스닥150'], ['IDX_KS11', '코스피 지수'], ['IDX_KQ11', '코스닥 지수'], ['VT', '전세계 주식'], ['SCHD', '미국 배당'], ['AGG', '미국 종합채권'], ['GLD', '금'], ['360750', 'TIGER 미국S&P500'], ['133690', 'TIGER 미국나스닥100']];
 const MAX_COMPARE = 6, MAX_HISTORY = 10;
 const compareColor = (i) => css(`--compare-${(i % 6) + 1}`) || css('--series-bm');
 /** 비교 대상 목록(예전 저장값 benchmark 하나도 받아 줌) */
@@ -701,7 +701,15 @@ function renderEditor(pf) {
   $('#eqW', box)?.addEventListener('click', () => { pf.assets.forEach((a) => { a.w = +(100 / pf.assets.length).toFixed(2); }); renderEditor(pf); markStale(); });
   $('#normW', box)?.addEventListener('click', () => { pf.assets.forEach((a) => { a.w = +(a.w * 100 / sum).toFixed(2); }); renderEditor(pf); markStale(); });
 }
-export function kindLabel(it) { return it.m === 'US' ? (it.t === 'etf' ? '미국 ETF' : it.t === 'fund' ? '미국 펀드' : '미국 주식') : it.m === 'KR' ? (it.t === 'etf' ? `국내 ETF${listedNote(it)}` : '국내 주식') : it.g; }
+export function kindLabel(it) { return it.m === 'US' ? (it.t === 'etf' ? '미국 ETF' : it.t === 'fund' ? '미국 펀드' : '미국 주식') : it.m === 'KR' ? (it.t === 'etf' ? `국내 ETF${listedNote(it)}` : `국내 주식${krStockNote(it)}`) : it.g; }
+/** 국내 개별 종목: 시장(KOSPI·KOSDAQ)과 상태 — 키움 원천(it.kr)은 배당 미반영·준비 중·상장폐지 표시(O-stock-국내개별주 12/3) */
+function krStockNote(it) {
+  const mk = it.g === '코스닥' ? ' · KOSDAQ' : it.g === '코스피' ? ' · KOSPI' : '';
+  if (!it.kr) return mk;
+  const f = it.f || '';
+  return mk + (/p/.test(f) ? ' · 우선주' : '') + (/s/.test(f) ? ' · 스팩' : '') + (/w/.test(f) ? ' · 관리종목' : '')
+    + (it.del ? ` · ${String(it.del).replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')} 상장폐지` : '') + (it.ready ? ' · 배당 미반영' : ' · 준비 중');
+}
 /** 국내 ETF 상장 3년 안이면 ' · 2026.10.20 상장'(시세 첫날 = 상장일, 백테스트 시작은 그 다음 달부터 자동) */
 function listedNote(it) {
   const s = +it.s || 0; if (!s) return '';
