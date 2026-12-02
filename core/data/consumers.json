@@ -33,6 +33,23 @@
         "paper": {"mode": "shadow", "feeds": ["kr_flow"], "use": "한국 시장 한 줄 원자료(외국인·기관·개인 순매수) — 지금 지면에 안 씀"},
         "bridge": {"mode": "shadow", "feeds": ["kr_flow", "kr_etf_all"], "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀"}
       }
+    },
+    "datagokr_etf": {
+      "name": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-03)",
+      "key": "DATA_GO_KR_KEY(서버에만, 계정당 하나 — 활용신청만 API마다)",
+      "timing": "T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천",
+      "code": "core/data/feed_krx_etf.py (probe·daily)",
+      "jobs": "etf-krx-probe(손, core/kick/etf-krx-probe.txt) · etf-krx-probe-retry(12/3 07:35 한 번) · etf-krx-daily(평일 14:10 + 예비 17:10, daily)",
+      "server": "/srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/krx_etf.jsonl.gz — archive.py)",
+      "hub": "core/data/krx_etf/status.json(기준일·건수·호출 수) · flows.json(액티브 ETF 최근 5일 설정·환매 어림, 억원) · core/ops/probe_datagokr_etf.json(시험) · feeds/status.json 'etf-krx-daily'(키움 NAV 대조 일치율)",
+      "feeds": {
+        "kr_etf_daily": {"op": "getETFPriceInfo(_V2)", "what": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가"},
+        "etf_fund_flow": {"op": "계산", "what": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합"}
+      },
+      "consumers": {
+        "etf": {"mode": "shadow", "feeds": ["etf_fund_flow"], "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만"},
+        "hq": {"mode": "shadow", "feeds": ["kr_etf_daily"], "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인"}
+      }
     }
   },
   "consumers": {

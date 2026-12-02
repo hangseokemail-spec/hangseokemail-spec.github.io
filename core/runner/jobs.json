@@ -3672,7 +3672,7 @@
     "message": "공공데이터 증권상품시세 {kst_date} {kst_hm}(서버) — O-hq-증권상품시세",
     "theirs": true
    },
-   "note": "O-hq-증권상품시세(12/3 선생님 05:04 \"공공데이터포털에서 증권상품시세정보 api 받았어\"): 금융위원회_증권상품시세정보(data.go.kr 15094806) 하루치 — 전체 ETF(약 1,000개)를 서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 archive.py)에, 허브는 core/data/krx_etf/status.json(기준일·건수)·flows.json(액티브 ETF 최근 5일 설정·환매 어림 억원 → board.py가 board.json fund 칸)과 feeds/status.json 'etf-krx-daily'(키움 NAV 같은 날 대조 일치율). 자료는 기준일 다음 영업일 13시 뒤(T+1)라 평일 14:10 + 예비 17:10. 시험이 성공하면 바로 한 번(after). 규칙 core/data/PRICES.md 8절",
+   "note": "O-hq-증권상품시세(12/3 선생님 05:04 \"공공데이터포털에서 증권상품시세정보 api 받았어\"): 금융위원회_증권상품시세정보(data.go.kr 15094806) 하루치 — 전체 ETF(약 1,000개)를 서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 archive.py)에, 허브는 core/data/krx_etf/status.json(기준일·건수)·flows.json(액티브 ETF 최근 5일 설정·환매 어림 억원 → board.py가 board.json fund 칸)과 feeds/status.json 'etf-krx-daily'(키움 NAV 같은 날 대조 일치율). 자료는 기준일 다음 영업일 13시 뒤(T+1)라 평일 14:10 + 예비 17:10. 시험이 성공하면 바로 한 번(after). 규칙 core/data/PRICES.md 9절",
    "need_1201": "아니오"
   },
   {

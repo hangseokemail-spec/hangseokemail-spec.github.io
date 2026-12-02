@@ -83,3 +83,13 @@ q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {�
 - 보관: 서버 날짜 폴더는 90일, 통째로 90일 지난 달은 `archive.py`(매달 1일 03:30)가 드라이브 `AI/원장 보관/금융/<YYYY>/<MM>/kiwoom.tar.gz`로 올리고 확인 뒤 지움. 드라이브 연결이 막혀도 120일 지난 폴더는 kiwoom.py가 지움(서버가 넘치지 않게).
 - 감시: key-health(19:05·07:50)가 토큰 + ka40003 한 건으로 `KIWOOM` 확인 → 거부·실패 3일이면 hq 편지 `급함: 즉시`(기존 흐름). 각 작업의 성공·실패·호출 수는 `core/data/kiwoom/status.json`.
 - 전환 기준: 국내 일봉 2주(14일 중 10일 이상) 일치율 99% 넘으면 `kr_shadow.json` `switch_candidate: true` → 실행기가 '국내 키움 1순위' 전환을 회신(바꾸는 건 전략실 판단, 바꾸면 pool.py 국내 받기 순서만 고침).
+
+## 9. 공공데이터 증권상품시세 원천 (O-hq-증권상품시세, 2026-12-03)
+선생님 12/3 05:04 "공공데이터포털에서 증권상품시세정보 api 받았어". 금융위원회_증권상품시세정보(data.go.kr 15094806, `apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService` — getETFPriceInfo(_V2)·getETNPriceInfo·getELWPriceInfo).
+- **언제 쓰나**: 자료가 **기준일 다음 영업일 13시 뒤(T+1)** 올라온다. 그래서 **당일 판단은 키움**(8절 kr_etf_nav·kr_etf_all), 이 원천은 **하루 늦은 정답 확인과 긴 역사**(상장좌수·순자산총액이 날마다 쌓임).
+- 키: 서버의 기존 `DATA_GO_KR_KEY`(인증키는 계정당 하나 — 새 API는 활용신청만, 새 이름 안 만듦). 키 모양(Decoding/Encoding)은 수집기가 둘 다 시도해 맞는 쪽을 씀. key-health는 관세청·증권상품시세 둘 중 하나라도 되면 키 ok(못 쓰는 쪽은 why에 — 활용신청·승인 문제).
+- 작업(서버, 작은 자리 `prices` 줄, 예상 50MB): `etf-krx-probe`(손 — `core/kick/etf-krx-probe.txt`) → `core/ops/probe_datagokr_etf.json`(필드·건수·기준일·ETN/ELW) · `etf-krx-probe-retry`(12/3 07:35 한 번 — 승인 직후 SERVICE_KEY_IS_NOT_REGISTERED 대비, 첫 시험이 성공했으면 건너뜀) · `etf-krx-daily`(평일 14:10 + 예비 17:10, daily, 시험 성공 직후에도 한 번).
+- 두는 곳: 서버 `/srv/seoks/data/krx_etf/<기준일>.json`(전체 ETF 약 1,000줄, 칸 `srtnCd·itmsNm·clpr·nav·stLstgCnt·nPptTotAmt·trqu·trPrc·mrktTotAmt·bssIdxIdxNm·bssIdxClpr·fltRt`, 한 줄 JSON) — 90일, 통째로 90일 지난 달은 `archive.py`가 드라이브 `AI/원장 보관/금융/<YYYY>/<MM>/krx_etf.jsonl.gz`. 처음 돌 때 앞 거래일 6개를 채움(자금 흐름 계산용).
+- 허브(작은 요약): `core/data/krx_etf/status.json`(기준일·건수·호출 수·빠진 칸) · `flows.json`(Active ETF 판 ETF마다 최근 5거래일 **(상장좌수 변화 × 그날 NAV) 합 = 설정(+)·환매(−) 어림, 억원** `f5`, 마지막 하루 `d1`, 순자산총액 `aum`) · `core/data/feeds/status.json` 'etf-krx-daily'(키움 NAV와 **같은 날** 대조 — 0.1% 안 일치 수·완전 일치·가장 큰 차이).
+- 쓰임(그림자부터): `core/etf/board.py`가 flows.json을 읽어 board.json ETF마다 `fund` 칸(값 없으면 칸 없음)과 머리 `fund_asof`. 화면(Bridge Active ETF 카드 '최근 5일 자금 유입' 한 줄, 사실만)은 08:45 뒤 desk 작업.
+- 트래픽: 공공데이터포털 개발계정 기본 **하루 10,000건(오퍼레이션마다)**. 이 작업은 하루 약 3~20건(첫날 채우기 포함).

@@ -331,7 +331,7 @@ def daily(a):
     st = {'at': now.isoformat(timespec='minutes'), 'ok': True, 'basDt': d.isoformat(), 'n': len(rows), 'op': api.op,
           'calls': CALLS['n'], 'fetched_days': got, 'server_files': len(files), 'missing_fields': [WANT[k] for k in WANT if k not in fields],
           'flows_etfs': len(flows), 'nav_check': nav_check, 'traffic_limit': TRAFFIC,
-          'about': '서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 core/data/archive.py) — 여기는 개수·기준일만. 규칙 core/data/PRICES.md 8절'}
+          'about': '서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 core/data/archive.py) — 여기는 개수·기준일만. 규칙 core/data/PRICES.md 9절'}
     json.dump(st, open(st_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     feed.report('etf-krx-daily', True, basDt=d.isoformat(), n=len(rows), calls=CALLS['n'], fetched_days=len(got),
                 flows_etfs=len(flows), nav_check=nav_check)
