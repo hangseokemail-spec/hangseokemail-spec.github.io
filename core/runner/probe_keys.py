@@ -12,6 +12,9 @@ core/ops/probe_keys_1203.json 에 적는다. 키 값·응답 본문은 적지 �
 --retry: 지난 결과에서 안 된 쪽만 다시(둘 다 됐으면 아무것도 안 함).
 --only eia: 미국 에너지정보청(EIA) 키만 시험해 같은 파일 eia 칸에 덧붙임(O-hq-EIA, 12/3 선생님 05:41 "eia 키 오케이").
   이름 EIA_API_KEY(없으면 EIA_KEY) → api.eia.gov v2 petroleum/stoc/wstk WCESTUS1 주간 최근 5개 — HTTP 코드·건수·최근 주만.
+--dg-only(O-hq-키확인-재시험, 12/3 05:46 선생님 "공공데이터 다시 넣음"): 공공데이터만 — 증권상품시세 getETFPriceInfo(V2 뺌)와
+  금융위원회 주식시세정보 getStockPriceInfo(활용신청 따로)를 키 두 방식(+ 키 안에 공백이 있으면 공백 뺀 방식)으로.
+  결과는 data_go_kr 칸만 덮어쓰고 history에 한 줄. --skip-if-ok면 이미 '됨'일 때 건너뜀(1시간 뒤 예비).
 """
 import argparse
 import datetime as dt
@@ -184,6 +187,88 @@ def datagokr(v):
     return out
 
 
+def dg_forms(v):
+    forms = [('디코딩키를 인코딩해 넣음', urllib.parse.quote(urllib.parse.unquote(v), safe='')),
+             ('받은 그대로 넣음', v)]
+    if any(c.isspace() or ord(c) > 127 for c in v):
+        forms = forms[:1]
+        nv = ''.join(c for c in v if not c.isspace())
+        forms.append(('공백 뺀 키를 인코딩해 넣음', urllib.parse.quote(urllib.parse.unquote(nv), safe='')))
+    elif forms[0][1] == forms[1][1]:
+        forms = forms[:1]
+    return forms
+
+
+def datagokr_retry(v):
+    out = {}
+    tests = [('증권상품시세_getETFPriceInfo',
+              'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
+             ('주식시세정보_getStockPriceInfo',
+              'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey=')]
+    for name, url in tests:
+        for label, k in dg_forms(v):
+            info, j, text = get(url + k)
+            info = dg_parse(info, j, text)
+            if name.startswith('주식') and info.get('fields'):
+                f = info['fields']
+                info['adjusted_field'] = [x for x in f if 'adj' in x.lower() or '수정' in x]
+                info['dividend_note'] = ('수정주가 칸 있음' if info['adjusted_field'] else
+                                         '수정주가 칸 없음 — clpr는 배당·분할 미반영 원가격(백업은 가격 대조·빈칸 메우기용, 수익률 계산엔 배당 보정 따로)')
+            out[f'{name}_{label}'] = info
+            time.sleep(0.5)
+    return out
+
+
+def verdict_dg_retry(r):
+    t = r.get('tests') or {}
+    if not r.get('present'):
+        return {'etf': '안 됨 — 서버 비밀값 DATA_GO_KR_KEY 없음', 'stock': '안 됨 — 키 없음'}
+    res = {}
+    for key, pre in (('etf', '증권상품시세'), ('stock', '주식시세정보')):
+        sub = {k: v for k, v in t.items() if k.startswith(pre)}
+        good = [k for k, v in sub.items() if v.get('ok')]
+        if good:
+            res[key] = '됨 — ' + good[0].split('_', 2)[-1] + f" (건수 {sub[good[0]].get('totalCount')}, 기준일 {sub[good[0]].get('basDt')})"
+            continue
+        msgs = sorted({str(v.get('errMsg') or v.get('returnAuthMsg') or v.get('resultMsg') or v.get('error') or v.get('http')) for v in sub.values()})
+        if any('NOT_REGISTERED' in m for m in msgs):
+            why = 'SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨)'
+        elif any('NO_OPENAPI' in m for m in msgs):
+            why = 'NO_OPENAPI_SERVICE(주소·서비스 없음)'
+        else:
+            why = ' / '.join(msgs)
+        res[key] = '안 됨 — ' + why
+    return res
+
+
+def run_dg_only(out_path, skip_if_ok):
+    prev = {}
+    if os.path.exists(out_path):
+        try:
+            prev = json.load(open(out_path, encoding='utf-8'))
+        except Exception:
+            prev = {}
+    if skip_if_ok and str((prev.get('data_go_kr') or {}).get('verdict', '')).startswith('됨'):
+        print('공공데이터: 이미 됨 — 건너뜀')
+        return
+    v = (os.environ.get('DATA_GO_KR_KEY') or '').strip()
+    r = {'present': bool(v), 'order': 'O-hq-키확인-재시험', 'at': kst_now().strftime('%Y-%m-%d %H:%M KST')}
+    if v:
+        SECRET_VALS.extend([v, urllib.parse.unquote(v), ''.join(c for c in v if not c.isspace())])
+        r['key_shape'] = shape(v)
+        r['tests'] = datagokr_retry(v)
+    vv = verdict_dg_retry(r)
+    r['verdict_etf'], r['verdict_stock'] = vv['etf'], vv['stock']
+    r['verdict'] = ('됨' if vv['etf'].startswith('됨') else '안 됨') + ' — 증권상품시세: ' + vv['etf'] + ' / 주식시세정보: ' + vv['stock']
+    prev['data_go_kr'] = r
+    prev.setdefault('history', []).append({'at': r['at'], 'mode': 'dg-only', 'data_go_kr': r['verdict']})
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    json.dump(prev, open(out_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('공공데이터:', r['verdict'])
+
+
 def verdict_ecos(r):
     if not r.get('name'):
         return '안 됨 — 서버 비밀값에 한국은행 키 이름이 없음(후보 ' + '·'.join(NAMES_ECOS[:4]) + ' …)'
@@ -307,8 +392,12 @@ if __name__ == '__main__':
     ap.add_argument('--out', default='core/ops/probe_keys_1203.json')
     ap.add_argument('--retry', action='store_true')
     ap.add_argument('--only', choices=['eia'])
+    ap.add_argument('--dg-only', action='store_true')
+    ap.add_argument('--skip-if-ok', action='store_true')
     a = ap.parse_args()
-    if a.only == 'eia':
+    if a.dg_only:
+        run_dg_only(a.out, a.skip_if_ok)
+    elif a.only == 'eia':
         run_eia(a.out)
     else:
         run(a.out, a.retry)
