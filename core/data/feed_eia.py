@@ -36,8 +36,8 @@ SERIES = [  # id, 이름, 단위, 신규 경로(옛 seriesid 길이 안 될 때)
     ('WCSSTUS1', '전략비축유(SPR)', '천 배럴', 'petroleum/stoc/wstk'),
     ('WGTSTUS1', '휘발유 재고', '천 배럴', 'petroleum/stoc/wstk'),
     ('WDISTUS1', '정제유(디젤·난방유) 재고', '천 배럴', 'petroleum/stoc/wstk'),
-    ('WCRFPUS2', '미국 원유 생산', '천 배럴/일', 'petroleum/sum/sndw'),
-    ('WPULEUS3', '정유 가동률', '%', 'petroleum/sum/sndw'),
+    ('WCRFPUS2', '미국 원유 생산', '천 배럴/일', 'petroleum/sum/sndw|petroleum/crd/crpdn'),
+    ('WPULEUS3', '정유 가동률', '%', 'petroleum/sum/sndw|petroleum/pnp/wiup'),
 ]
 CALLS = {'eia': 0}
 SECRET = []
@@ -58,7 +58,7 @@ def scrub(s):
 def get(path, params):
     url = BASE + path + '?' + urllib.parse.urlencode(params)
     last = None
-    for i in range(3):
+    for i in range(4):
         CALLS['eia'] += 1
         try:
             req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'seoks feed_eia/1'})
@@ -71,7 +71,8 @@ def get(path, params):
                 break
         except Exception as e:  # 연결 실패 — 종류 이름만
             last = type(e).__name__
-        time.sleep(2 + 3 * i)
+        if i < 3:
+            time.sleep((5, 15, 30)[i])  # 12/3 첫 실행: 큰 요청에 503이 잇달아 — 길게 쉬고 다시
     raise RuntimeError(last or '알 수 없음')
 
 
@@ -84,30 +85,39 @@ def fnum(v):
 
 
 def fetch(key, sid, route):
-    """[(YYYY-MM-DD, 값)] 오름차순. 옛 seriesid 길 먼저, 안 되면 신규 경로 + facets."""
-    rows, err = None, None
-    try:
-        j = get(f'seriesid/PET.{sid}.W', [('api_key', key), ('start', START), ('length', '5000')])
-        data = ((j or {}).get('response') or {}).get('data') or []
-        if data:
-            rows = data
-    except RuntimeError as e:
-        err = f'seriesid: {e}'
+    """[(YYYY-MM-DD, 값)] 오름차순. 신규 경로 + facets(1000건씩 나눠 받음)를 먼저, 안 되면 옛 seriesid 길.
+    12/3 첫 실행에서 seriesid·5000건 한 번에 받기가 503으로 잇달아 막히고, seriesid는 한 주 늦은 값을 줬다(WPULEUS3)."""
+    rows, errs = None, []
+    for rt in route.split('|'):
+        got, off = [], 0
+        try:
+            while True:
+                j = get(rt + '/data/', [('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
+                                        ('facets[series][]', sid), ('start', START),
+                                        ('sort[0][column]', 'period'), ('sort[0][direction]', 'asc'),
+                                        ('offset', str(off)), ('length', '1000')])
+                resp = (j or {}).get('response') or {}
+                data = resp.get('data') or []
+                got += data
+                off += len(data)
+                if not data or off >= int(resp.get('total') or 0):
+                    break
+                time.sleep(0.6)
+        except RuntimeError as e:
+            errs.append(f'{rt}: {e}')
+            continue
+        if got:
+            rows = got
+            break
+        errs.append(f'{rt}: 0건')
     if rows is None:
-        rows, off = [], 0
-        while True:
-            j = get(route + '/data/', [('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
-                                       ('facets[series][]', sid), ('start', START),
-                                       ('sort[0][column]', 'period'), ('sort[0][direction]', 'asc'),
-                                       ('offset', str(off)), ('length', '5000')])
-            resp = (j or {}).get('response') or {}
-            data = resp.get('data') or []
-            rows += data
-            off += len(data)
-            if not data or off >= int(resp.get('total') or 0):
-                break
+        try:
+            j = get(f'seriesid/PET.{sid}.W', [('api_key', key), ('start', START), ('length', '5000')])
+            rows = ((j or {}).get('response') or {}).get('data') or None
+        except RuntimeError as e:
+            errs.append(f'seriesid: {e}')
         if not rows:
-            raise RuntimeError((err + ' / ' if err else '') + '신규 경로도 0건')
+            raise RuntimeError(' / '.join(errs) or '0건')
     out = {}
     for r in rows:
         p, v = str(r.get('period') or '')[:10], fnum(r.get('value'))
