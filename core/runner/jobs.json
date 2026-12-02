@@ -111,6 +111,8 @@
   },
   {
    "name": "feed-sec",
+   "once": "2026-12-02T15:50",
+   "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "watch": {
@@ -146,6 +148,8 @@
   },
   {
    "name": "feed-macro",
+   "once": "2026-12-02T15:50",
+   "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "watch": {
@@ -180,6 +184,8 @@
   },
   {
    "name": "feed-industry",
+   "once": "2026-12-02T15:50",
+   "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "watch": {
@@ -213,6 +219,8 @@
   },
   {
    "name": "feed-reports",
+   "once": "2026-12-02T15:50",
+   "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "watch": {
