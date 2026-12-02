@@ -451,3 +451,8 @@ index e1e811d..b224040 100755
 - 할 일: ① 재무부 FiscalData DTS operating_cash_balance → TGA 일별(2015~ 백필), 서버 작업 `macro-tga-daily` 화~토 06:40 + 예비 19:40(daily), 허브 core/series/tga_daily.json + status. 쓰임: 풍향계 유동성 2판 순유동성(WALCL−TGA−RRP)을 주간 WTREGEN → 일별 TGA로 바꾸면 며칠 빨라지는지 그림자(seoks data/shadow, 점수 그대로) — core/series 등록 후보로 seoks 주문 한 줄 ② Kalshi(trade-api/v2 공개 읽기)·Polymarket(gamma-api) 매크로 사건만(다음 FOMC·미국 경기침체·CPI, 정치·선거·스포츠 안 받음) — `macro-event-odds` 06:45·18:45, 서버 90일 + 허브 core/series/event_odds.json, 두 곳 10%p 넘게 다르면 표시, consumers.json 등록(풍향계 심리 그림자·Paper·Bridge '시장이 보는 확률') ③ 풀 universe에 ^VIX9D·^VIX3M·^VIX6M(consumers.json wind static) → 풍향계 VIX/VIX3M 그림자 ④ 셋 다 실패해도 다른 작업에 영향 없게(작은 자리, 외부 호출 수 ops), SOURCES.md 표 세 줄, 회신·STATUS·ops.
 - 원칙: 풀에 한 번·앱은 풀에서·그림자부터. 키 없음.
 - 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음, 토큰 한도 50만)
+
+## O-hq-핵심매크로-즉시 핵심 매크로 정보는 바로 넣고 검증 — MOVE·VIX 기간구조·기대인플레·GDPNow·COT·지준/SRF·재무부 순발행·세계 유동성·사건 확률판 + 시뮬레이션 (12/3 05:29 전략실, 선생님 05:26~05:27 "핵심 정보면 바로바로 넣자", "넣고 검증하자. 아직 틀도 없는데 뭐", "대신 시뮬레이션은 해보자" — O-hq-무료원천3을 넓힘)  [상태: 진행(2026-12-03 05:45 — A 실행기)]
+- 규칙(선생님 05:27): 핵심 매크로 정보는 화면·해석에 먼저, 점수 반영은 시뮬레이션 통과한 것만 — 검증실 월간 심사 → core/series 순서의 예외(선생님 확인 끝).
+- 할 일: ⓪ 결정 줄 D-hq-2026-12-03-1(factor_add_trial, 미리 정한 후보·잣대 core/factors/macro_trial_2026-12-03_사전등록.md) 먼저 푸시 ① 서버 작업 `macro-us`(평일 06:05·18:30) → core/series/us_*.json, 사건 확률판 core/data/odds.json, SOURCES·consumers ② 화면(08:45 뒤): Wind 유동성 탭 '매크로 보조판', Bridge '사건 확률판', brief.py '매크로_보조'·'사건_확률', FABLE ★절 한 줄 ③ 시뮬레이션 M1~M9·E1~E2 → seoks data/factors/macro_trial_2026-12-03.json·core/factors/ 요약, 통과+②개선 후보만 wip/O-hq-핵심매크로 ④ 회신 core/orders/replies/2026-12-03-HHMM-hq-O-hq-핵심매크로.md.
+- 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 100만)

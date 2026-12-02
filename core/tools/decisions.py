@@ -20,7 +20,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 APPS = {"hq", "paper", "seokonomy", "seoks", "picker", "top100", "etf", "stock", "guru13f",
         "editorial", "model_book", "my_book"}
 KINDS = {"review", "advice", "decision", "grade", "correction", "pointer"}
-TYPES = {"weight", "factor_add", "factor_drop", "model_swap", "rule_change", "keep",
+TYPES = {"weight", "factor_add", "factor_add_trial", "factor_drop", "model_swap", "rule_change", "keep",
          "editorial", "model_book", "my_book"}
 VERDICTS = {"맞음", "틀림", "판단불가"}
 ANSWERS = {"받아들임", "고쳐 받아들임", "거절"}
