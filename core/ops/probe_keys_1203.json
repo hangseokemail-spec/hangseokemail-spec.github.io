@@ -1,5 +1,5 @@
 {
- "at": "2026-12-03 05:22 KST",
+ "at": "2026-12-03 05:26 KST",
  "order": "O-hq-키확인",
  "mode": "first",
  "note": "키 이름·상태·건수·필드만(값·본문 없음)",
@@ -20,7 +20,7 @@
   "tests": {
    "KeyStatisticList": {
     "http": 200,
-    "sec": 0.12,
+    "sec": 0.15,
     "ok": true,
     "total": 101,
     "rows": 10,
@@ -36,7 +36,7 @@
    },
    "731Y001_원달러_일별": {
     "http": 200,
-    "sec": 0.1,
+    "sec": 0.14,
     "ok": true,
     "rows": 25,
     "item": "원/미국달러(매매기준율)",
@@ -61,7 +61,7 @@
    },
    "722Y001_기준금리_월별": {
     "http": 200,
-    "sec": 0.09,
+    "sec": 0.15,
     "ok": true,
     "rows": 7,
     "item": "한국은행 기준금리",
@@ -89,8 +89,17 @@
  },
  "data_go_kr": {
   "present": true,
-  "key_has_percent": false,
-  "key_len": 30,
+  "key_shape": {
+   "len": 30,
+   "inner_space": true,
+   "non_ascii": 0,
+   "hex_only": false,
+   "base64_only": false,
+   "ends_eq": false,
+   "has_percent": false,
+   "quote_chars": 0,
+   "expect": "공공데이터포털 일반 인증키는 보통 64자 16진수(새 형식) 또는 88~100자 base64(Decoding, ==로 끝남)"
+  },
   "tests": {
    "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
@@ -98,13 +107,6 @@
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
-    "ok": false
-   },
-   "증권상품시세_getETFPriceInfo_받은 그대로 넣음": {
-    "http": null,
-    "error": "InvalidURL",
-    "sec": 0.0,
-    "text": "",
     "ok": false
    },
    "증권상품시세_getETFPriceInfo_V2_디코딩키를 인코딩해 넣음": {
@@ -115,16 +117,9 @@
     "returnReasonCode": "12",
     "ok": false
    },
-   "증권상품시세_getETFPriceInfo_V2_받은 그대로 넣음": {
-    "http": null,
-    "error": "InvalidURL",
-    "sec": 0.0,
-    "text": "",
-    "ok": false
-   },
    "관세청_수출입_비교": {
     "http": 403,
-    "sec": 0.04,
+    "sec": 0.06,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
