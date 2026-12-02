@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2814,6 +2814,35 @@
    "need_1201": "-",
    "where": "server",
    "where_why": "서버 IP·서버 메모리에서 재야 하는 시험"
+  },
+  {
+   "name": "probe-alpaca",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "once": "2026-12-03T05:12",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/runner/probe_alpaca.py --out core/ops/probe_alpaca.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_alpaca.json"
+    ],
+    "message": "알파카 시세 API 시험 {kst_date} {kst_hm}(서버) — O-hq-알파카",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 4번)",
+   "note": "O-hq-알파카(12/3 선생님 05:02 \"알파카 오케이. 확인해보고\"): 알파카 시세 data API(data.alpaca.markets)만 — 일봉 IEX·SIP, 스냅샷, 뉴스를 한 번씩 불러 상태 코드·건수·마지막 날짜·한도 머리말만 core/ops/probe_alpaca.json에. 주문·계좌 주소는 코드가 막음. 키가 없으면 '없음'만 적고 끝(실패 아님). 다시 하려면 once 값을 바꾸거나 core/runner/kick/probe-alpaca.txt를 고침",
+   "need_1201": "아니오"
   },
   {
    "name": "backup-repos",
