@@ -441,6 +441,11 @@ index e1e811d..b224040 100755
 - 원칙: 키 값은 어디에도 쓰지 않는다(상태 코드·메시지·건수만).
 - 실행: A 실행기(급함, 토큰 한도 20만)
 
+## O-hq-키확인-재시험 공공데이터 키 다시 넣은 뒤 바로 다시 시험 — 증권상품시세 getETFPriceInfo·주식시세정보 getStockPriceInfo (12/3 05:46 전략실, 선생님 05:45 "공공데이터 다시 넣음")  [상태: 진행(2026-12-03 05:56 — A 실행기: 05:53 서버 시험 — 키 모양 정상(64자 16진수)이나 둘 다 NOT_REGISTERED, 승인 반영 대기 · 06:51 예비 probe-keys-1203-dg2 · 07:35 etf-krx-probe-retry · 09:20 kr-stocks-probe-datagokr가 이어 봄, 회신 replies/2026-12-03-*-hq-O-hq-키확인-재시험.md)]
+- 할 일: ① probe-keys-1203-retry를 바로(공공데이터만, 두 방식) → probe_keys_1203.json data_go_kr ② 되면 O-hq-증권상품시세 예비(07:35) 당김·주식시세정보를 O-stock-국내개별주 백업 원천으로(배당 반영 확인) ③ 안 되면 1시간 뒤 한 번 더 ④ 회신 맨 위 한 줄.
+- 원칙: 키 값은 어디에도 쓰지 않는다.
+- 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음, 토큰 한도 10만)
+
 ## O-hq-핀허브 Finnhub 무료 API를 공동 데이터 풀 원천으로 — 실적 일정·애널리스트 추천·내부자 거래 그림자 (12/3 05:19 전략실, 선생님 05:18 "finhub 오케이" — 서버에 FINNHUB_API_KEY 넣음)  [상태: 완료(2026-12-03 05:55 — A 실행기, 회신 replies/2026-12-03-0555-hq-O-hq-핀허브.md · 서버 시험 4가지 모두 무료로 200, fh-earnings·fh-weekly 첫 실행 통과)]
 - 할 일: ① 서버 한 번 시험 probe-finnhub-1203(무료 4가지 /quote·/calendar/earnings·/stock/recommendation·/stock/insider-transactions → core/ops/probe_finnhub_1203.json, probe_keys_1203.json finnhub 칸, 403은 '유료') ② secrets.example에 FINNHUB_API_KEY ③ 되면 SOURCES.md·consumers.json 등록, 그림자로: 실적 일정(일요일 + 평일 18:40) core/data/earnings_cal.json · 추천 추세·내부자 거래(TOP100 종목, 주 1회) core/data/fh_reco.json·fh_insider.json — 1초 간격, 실패하면 그날 건너뜀 ④ 회신 한 장.
 - 원칙: 키 값은 어디에도 쓰지 않는다(상태 코드·건수·필드 이름만).
