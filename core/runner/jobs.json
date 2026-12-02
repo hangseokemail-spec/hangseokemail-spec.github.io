@@ -2249,6 +2249,45 @@
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험"
   },
   {
+   "name": "etf-us-changes-kick",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "etf-tracker",
+     "branch": "main",
+     "link": "et"
+    }
+   ],
+   "cron": null,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-us-changes.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "A=$(grep '^args:' \"$RUNNER_HUB/core/kick/etf-us-changes.txt\" | tail -1 | cut -d: -f2- | tr -cd 'A-Za-z0-9 _./-'); A1=${A%% / *}; case \"$A\" in *' / '*) A2=${A#* / } ;; *) A2= ;; esac; echo \"1: $A1 / 2: $A2\"; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A1 && { [ -z \"$A2\" ] || python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $A2; }"
+   ],
+   "timeout_min": 60,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "snap/etf/us_changes",
+     "snap/etf/us_hold"
+    ],
+    "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
+   },
+   "where": "server",
+   "where_why": "서버(서울)라 모든 운용사 홈페이지(TIME·ACE·KODEX·KoAct·TIGER·RISE·KIWOOM)에 닿음 · 네이버·WiseReport·한투 공개 종목 마스터 — 비밀값 없음",
+   "mem_mb": 120,
+   "mem_src": "etf-us-changes와 같음",
+   "need_1201": "아니오",
+   "note": "O-etf-5(12/3): 손 실행용 — core/kick/etf-us-changes.txt 맨 아래 'args: <us_changes.py 인자>[ / <두 번째 실행 인자>]' 줄로 돈다(예 'args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03'). 인자는 영문·숫자·-./_ 만 남김. 끝나면 core/kick/etf-board.txt를 건드려 판을 다시 만든다"
+  },
+  {
    "name": "etf-us-changes-redo-1202",
    "lane": "slow",
    "repo": "seoks-ledger",
