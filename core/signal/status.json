@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-02T00:52:31+09:00",
+ "updated": "2026-12-02T11:43:56+09:00",
  "letters": {
-  "core/signal/picker/inbox/20261129-1900-공지-공용자료실.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-11-29T19:03:51+09:00"
-  },
   "core/signal/picker/inbox/20261129-2045-공지-경제리포트함.md": {
    "app": "picker",
    "status": "next-regular",
@@ -203,6 +198,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-01T20:47:13+09:00"
+  },
+  "core/signal/top100/inbox/20261202-1145-hq-회신-earn-watch.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-02T11:43:56+09:00"
   }
  }
 }
