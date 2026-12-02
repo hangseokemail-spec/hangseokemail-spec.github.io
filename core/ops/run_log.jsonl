@@ -162,3 +162,4 @@
 {"kind": "run", "date": "2026-12-03", "at": "05:45:14", "app": "hq", "task": "O-hq-핵심매크로-원자재", "start": "05:36", "end": "05:45", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 둘째, 하위 일꾼 없음 · 외부 호출 야후 약 15·CFTC 6·FRED 8(무료, 키 없음)"}
 {"kind": "run", "date": "2026-12-03", "at": "05:50:55", "app": "hq", "task": "O-hq-팩터순환", "start": "05:47", "end": "05:50", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 팩터순환 세션, 하위 일꾼 없음, 외부 API 없음 · 주 세션 토큰은 재지 못함(약 15만 안쪽 추정 금지 — 기록만)"}
 {"kind": "run", "date": "2026-12-03", "at": "05:52:29", "app": "hq", "task": "O-hq-핀허브", "start": "05:21", "end": "05:55", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행 — 주 세션 토큰은 재지 못함, Finnhub 요청 약 205회(무료)"}
+{"kind": "agent", "date": "2026-12-03", "at": "05:54:28", "app": "hq", "task": "O-hq-키확인-재시험", "role": "주세션", "model": "opus", "tokens": 0, "tools": 14, "ms": 540000, "service": "claude_sub"}
