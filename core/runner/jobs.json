@@ -5073,7 +5073,7 @@
   },
   {
    "name": "probe-keys-1203",
-   "once": "2026-12-03T05:20",
+   "once": "2026-12-03T05:26",
    "cmd": [
     "python3 core/runner/probe_keys.py --out core/ops/probe_keys_1203.json"
    ],

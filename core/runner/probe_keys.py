@@ -140,11 +140,21 @@ def dg_parse(info, j, text):
     return info
 
 
+def shape(v):
+    """키 모양만(값 없음): 길이·글자 종류 — 잘못 붙여 넣었는지 가르기."""
+    import string
+    b64 = set(string.ascii_letters + string.digits + '+/=')
+    return {'len': len(v), 'inner_space': any(c.isspace() for c in v), 'non_ascii': sum(ord(c) > 127 for c in v),
+            'hex_only': all(c in string.hexdigits for c in v), 'base64_only': all(c in b64 for c in v),
+            'ends_eq': v.endswith('='), 'has_percent': '%' in v, 'quote_chars': sum(c in '"\'' for c in v),
+            'expect': '공공데이터포털 일반 인증키는 보통 64자 16진수(새 형식) 또는 88~100자 base64(Decoding, ==로 끝남)'}
+
+
 def datagokr(v):
     forms = [('디코딩키를 인코딩해 넣음', urllib.parse.quote(urllib.parse.unquote(v), safe='')),
              ('받은 그대로 넣음', v)]
-    if forms[0][1] == forms[1][1]:
-        forms = forms[:1]
+    if forms[0][1] == forms[1][1] or any(c.isspace() or ord(c) > 127 for c in v):
+        forms = forms[:1]  # 같거나, 주소에 그대로 못 넣는 글자(공백·한글)가 있으면 한 방식만
     out = {}
     base = 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/'
     for op in ('getETFPriceInfo', 'getETFPriceInfo_V2'):
@@ -232,7 +242,7 @@ def run(out_path, retry):
         r = {'present': bool(v)}
         if v:
             SECRET_VALS.extend([v, urllib.parse.unquote(v)])
-            r.update(key_has_percent='%' in v, key_len=len(v))
+            r['key_shape'] = shape(v)
             r['tests'] = datagokr(v)
         r['verdict'] = verdict_dg(r)
         res['data_go_kr'] = r
