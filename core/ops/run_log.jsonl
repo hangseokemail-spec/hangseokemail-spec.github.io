@@ -164,3 +164,4 @@
 {"kind": "run", "date": "2026-12-03", "at": "05:52:29", "app": "hq", "task": "O-hq-핀허브", "start": "05:21", "end": "05:55", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행 — 주 세션 토큰은 재지 못함, Finnhub 요청 약 205회(무료)"}
 {"kind": "agent", "date": "2026-12-03", "at": "05:54:28", "app": "hq", "task": "O-hq-키확인-재시험", "role": "주세션", "model": "opus", "tokens": 0, "tools": 14, "ms": 540000, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-03", "at": "05:58:20", "app": "hq", "task": "O-hq-핵심매크로-보탬", "start": "05:33", "end": "06:10", "edition": null, "late_min": null, "missing": null, "note": "보탬 세션: 규칙 사전등록·M10~M12 시험·전진 선택(고름 없음)·macro_more.py·서버 작업 4·외부 호출 야후 533·FRED 8·CBOE 7·FINRA 8·nasdaq 1·AAII 1·ICI 1"}
+{"kind": "run", "date": "2026-12-03", "at": "05:58:34", "app": "etf", "task": "O-etf-5", "start": "04:10", "end": "06:05", "edition": "자동", "late_min": null, "missing": null, "note": null}
