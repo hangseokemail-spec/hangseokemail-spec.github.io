@@ -99,11 +99,12 @@
 - 미국 휴장 다음 날은 Paper·풍향계·Bridge 쉼(`core/calendar.json`, projects.json `usMarketClosed`).
 
 ## 7. 가중치·판단 바꾸기 (모든 앱 공통) — 원본 `core/decisions/APP_DECIDE.md`
-1. 자기 앱 **변경 주에만**: 풍향계 = 주간은 점검·그림자만, 월 ±0.05, 분기 구조 변경 / Paper = 1·15일, 요소마다 지금 값의 0.8~1.25배 / Picker = 월간 2일.
+1. 자기 앱 **변경 주에만**: 풍향계 = 주간은 점검·그림자만, 월 ±0.05, 분기 구조 변경(지표 넣고 빼기는 아래 6 순환) / Paper = 1·15일, 요소마다 지금 값의 0.8~1.25배 / Picker = 월간 2일.
 2. 순서: due.json 읽기 → **채점 먼저**(grade) → 선택지 셋 이상(유지 포함) → 고르고 **미리 예측**·자신감 → 권고에 답 → `python3 core/tools/decisions.py add` 로 **기록 먼저 푸시** → 그 뒤 실제 파일 변경 → 옛 판을 `shadow/`에서 review_on까지 계속 계산.
 3. 결정은 각 앱(위원회)이 마지막에. 합동 검토 권고는 읽을거리. 같은 날 다른 앱이 바꿨으면 하루 미룸.
 4. 자료 가중: 긴 리포트 A 1.5 > 리포트·추천 B 1.2 · 선생님 이웃 블로그 6곳 1.2 > 기사 C 1.0 > SNS D 0.5, 화자 명부 `core/voices/speakers.json`(`core/reports/WEIGHTS.md`).
 5. 성과 판정: 3·6개월 = 분석 보고, 1년 예비, 3년 본 판정(모델 포트 시작 11/26).
+6. **넣고 빼기 순환(팩터 순환, 12/03)** — 원본 `core/factors/README.md`, 후보 `candidates.md`: 같은 잣대로 시험 → 조금이라도 좋으면 편입(축마다 월 최대 2개) → 매일 뺀 판 그림자 → 6주 연속 0.05 넘게 나쁘면 자동으로 뺌·매달 첫 일요일 후진 제거. 선생님께 매번 묻지 않음. 검증실 월간(첫 회 2027-01-03)·풍향계 일요일 점검이 돌림.
 
 ## 8. 자료 — 어디서 받나
 - 시세: 서버 공동 시세 풀 `prices-*`(장중 5분 prices-live), 토스·한투는 **`core/toss/read.py`로만**(키 묻지 않음). 장중 실시간은 **토스 웹소켓 데몬** systemd `seoks-toss-stream`(`core/toss/stream.py`, 연결 1개·구독 100종목·정규장만, 10초마다 서버 `share/toss/live/quotes.json` → `get_quote`가 3분 안 값 먼저) · 감시 `toss-stream-watch`(5분)·확인 `toss-stream-report`(23:40·08:50, 허브 `core/toss/live_check.json`·`shadow_ws.jsonl`) · 설치 root 한 번 `core/toss/stream_install.sh`(12/2 O-hq-토스실시간).
