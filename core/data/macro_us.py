@@ -424,9 +424,29 @@ def p_yes(m, ago=None):
     return p
 
 
+MON = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], 1)}
+
+
+def ko_when(s):
+    """'December 31' · 'December 3, 2026' → '12월 31일까지'(못 바꾸면 그대로)."""
+    m = re.match(r'([A-Z][a-z]+) (\d{1,2})(?:, (\d{4}))?$', (s or '').strip())
+    return f'{MON[m.group(1)]}월 {int(m.group(2))}일까지' if m and m.group(1) in MON else s
+
+
+def ko_fed(s):
+    s = (s or '').strip()
+    m = re.match(r'(Hike|Cut) (\d+) ?bps', s, re.I)
+    if m:
+        return f"{int(m.group(2)) / 100:.2f}%p {'인상' if m.group(1).lower() == 'hike' else '인하'}"
+    if re.search(r'hold|no change|maintain', s, re.I):
+        return '동결'
+    return s
+
+
 def p_nearest_open(e):
-    """'…by <날짜>?' 사건에서 아직 열린, 마감이 가장 가까운 시장."""
-    ms = [m for m in e.get('markets', []) if m.get('active') and not m.get('closed')]
+    """'…by <날짜>?' 사건에서 아직 열린, 마감이 가장 가까운 시장 — 일주일 안에 끝나는 시장은 건너뜀(그날 끝나는 시장은 확률이 0·1로 쏠림)."""
+    lim = (now_kst() + dt.timedelta(days=7)).strftime('%Y-%m-%d')
+    ms = [m for m in e.get('markets', []) if m.get('active') and not m.get('closed') and (m.get('endDate') or '9') >= lim]
     ms.sort(key=lambda m: m.get('endDate') or '9')
     return ms[0] if ms else None
 
@@ -439,7 +459,7 @@ def q_poly_binary(qid, title, slug_or_prefix, tag=None, nearest=False, kind='지
     if not m:
         return None
     v24 = fnum(m.get('volume24hr')) or 0
-    return {'id': qid, 'q': title + (f" — {m.get('groupItemTitle')}" if nearest and m.get('groupItemTitle') else ''), 'kind': kind,
+    return {'id': qid, 'q': title + (f" — {ko_when(m.get('groupItemTitle'))}" if nearest and m.get('groupItemTitle') else ''), 'kind': kind,
             'unit': '확률', 'poly': {'now': p_yes(m), '1d': p_yes(m, '1d'), '1w': p_yes(m, '1w'), 'vol24': round(v24), 'slug': e.get('slug')},
             'vol24': round(v24)}
 
@@ -533,7 +553,7 @@ def odds(hub):
             if not r:
                 return None
             ek, best, em = r
-            o = {'id': qid, 'q': f"{label} 연준 결정 — 가장 유력: {best.get('yes_sub_title') or best.get('subtitle')} ({ek})", 'kind': '연준', 'unit': '확률',
+            o = {'id': qid, 'q': f"{label} 연준 결정 — 가장 유력: {ko_fed(best.get('yes_sub_title') or best.get('subtitle'))} ({ek})", 'kind': '연준', 'unit': '확률',
                  'kalshi': {'now': k_prob(best), '1d': k_prob(best, True), '1w': None, 'vol24': k_vol24(em), 'event': ek}, 'vol24': k_vol24(em)}
             mon = {'JAN': 'january', 'FEB': 'february', 'MAR': 'march', 'APR': 'april', 'MAY': 'may', 'JUN': 'june', 'JUL': 'july',
                    'AUG': 'august', 'SEP': 'september', 'OCT': 'october', 'NOV': 'november', 'DEC': 'december'}.get(ek[-3:])
