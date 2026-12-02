@@ -9,20 +9,11 @@
    "path": "/api/us/stkinfo",
    "list_key": null,
    "bodies": [
-    {},
-    {
-     "stex_tp": "ND"
-    },
-    {
-     "excd": "ND"
-    },
-    {
-     "mrkt_tp": "ND"
-    }
+    {}
    ],
    "count_as": "rows",
    "enabled": true,
-   "status": "규격 확인 중 — 12/3 05:17 시험: /api/us/rkinfo는 1504(이 주소에서 안 받는 API ID). probe가 try_paths를 차례로 시험해 1504가 아닌 주소를 찾는다(us.json result)",
+   "status": "12/3 05:3x 시험: usa24101은 /api/us/stkinfo에서 받음(본문 {} = 기본값, 한 쪽 25행, 칸 stk_cd·stk_nm·stk_enm·cur_prc·flu_rt·high_pric·low_pric·stex_tp·acc_trde_qty 등). 신고가/신저가·거래소를 고르는 본문 칸 이름은 아직 모름 — 기본값이 무엇인지(신고가인지, 어느 거래소인지)는 행의 high_pric·cur_prc로 확인 중. 칸 이름을 알면 bodies에 신고가·신저가 두 본문을 넣고 count_as를 nh/nl로",
    "try_paths": [
     "/api/us/stkinfo",
     "/api/us/mrkcond",
@@ -30,7 +21,8 @@
     "/api/us/sect",
     "/api/us/chart",
     "/api/us/rkinfo"
-   ]
+   ],
+   "max_pages": 40
   },
   {
    "id": "us_mcap_top",

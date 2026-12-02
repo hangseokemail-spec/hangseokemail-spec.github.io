@@ -329,6 +329,7 @@ def kr_shadow(hub, limit=None):
         syms = syms[:limit]
     base = now_kst().strftime('%Y%m%d')
     keep, cmp_rows, diffs, adj_ok, fails, no_pool = {}, [], [], 0, [], 0
+    prev_n = prev_ok = 0
     for s in syms:
         code = s.split('.')[0]
         r = c.call('ka10081', {'stk_cd': code, 'base_dt': base, 'upd_stkpc_tp': '1'}, list_key='stk_dt_pole_chart_qry')
@@ -339,6 +340,10 @@ def kr_shadow(hub, limit=None):
                     px(x.get('cur_prc')), num(x.get('trde_qty')), num(x.get('trde_prica'))] for x in rows]
         bars = P.read_bars(os.path.join(pool, 'bars', P.fname(s) + '.csv'))[-15:] if pool else []
         bd = {b['date']: b for b in bars}
+        if len(keep[s]) > 1:  # 전날 봉 — 둘 다 확정된 값이라 '마지막 날 시각 차이'(NXT 애프터마켓 등)와 '원천 차이'를 가른다
+            k1 = keep[s][1]; b1 = bd.get(k1[0])
+            if b1 and b1.get('close') and k1[4]:
+                prev_n += 1; prev_ok += abs(k1[4] / b1['close'] - 1) <= 0.002
         k0 = keep[s][0]
         b = bd.get(k0[0])
         if not b or not b.get('close') or not k0[4]:
@@ -378,7 +383,8 @@ def kr_shadow(hub, limit=None):
     out.update(ok=bool(keep), asof=asof, summary={
         'universe': len(syms), 'got': len(keep), 'compared': n_cmp, 'match': match, 'match_rate': rate,
         'adj_match_rate': round(adj_ok / n_cmp, 4) if n_cmp else None, 'diff_n': len(diffs), 'no_pool_day': no_pool,
-        'fail_n': len(fails), 'rate_14d': rate14, 'days_14d': len(h14),
+        'fail_n': len(fails), 'prev_day_compared': prev_n, 'prev_day_match_rate': round(prev_ok / prev_n, 4) if prev_n else None,
+        'rate_14d': rate14, 'days_14d': len(h14),
         'switch_candidate': bool(rate14 is not None and rate14 >= 0.99 and len(h14) >= 10)},
         top_diffs=sorted(diffs, key=lambda x: -abs(x['pct']))[:12], first_fail=fails[0] if fails else None,
         rule='같은 날 종가: 키움 수정주가 vs 풀 close(분할 반영)가 0.2% 넘게 다르면 다름. adj_match는 풀 adjclose(배당까지 반영) 기준 참고')
