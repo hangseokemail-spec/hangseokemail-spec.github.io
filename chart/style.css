@@ -754,3 +754,5 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 .hl-tk{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;text-decoration:none;border-radius:7px;padding:2px 7px;color:var(--ink)}
 .hl-tk.up{background:var(--up-soft)}.hl-tk.dn{background:var(--dn-soft)}.hl-tk b{font-weight:800}.hl-tk em{font-style:normal;color:var(--ink2);font-size:11px}
 @media(max-width:700px){.sec-two,.sec-head{grid-template-columns:1fr}.sb-row{grid-template-columns:96px 1fr 56px}}
+/* 12/2 선생님: 사요? 마요? 폐지 — 종목 화면의 탭(차트 분석 | 사요? 마요?)과 둘 비교 안내를 숨김(코드는 남김, 탭은 늘 차트 분석) */
+#tk-tabs,#tk-diff{display:none!important}
