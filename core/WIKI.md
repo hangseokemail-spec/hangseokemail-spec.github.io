@@ -57,7 +57,7 @@
 | TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 화·목 10:23·토 13:23, 일봉·시세 서버 |
 | 구루 13F | /guru13f/ | guru13f | 2·5·8·11월 18일 10:23(화면 코드 없음 — O-guru13f-1) |
 | 가판대(홈) | seoks.app/ | 허브 맨 위 | 예약 없음 — 카드 요약은 각 앱이 발행 때 직접 씀(12/2 요약 예약·설정 탭 없앰, 허브 CLAUDE.md 5절) |
-| Nova·바이오인포·AI 사용설명서·결·오목 | /nova/ 등 | 각 저장소 | Nova 금 22:00 |
+| Nova·바이오인포·AI 사용설명서·결·오목 | /nova/(seoks.app/nova/) 등 | 각 저장소 | Nova 금 22:00 |
 | 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·데스크 마스코트) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
 - 폐간: 바이오스·Seok's Question(11/29), ETF 트래커 화면(정수만).
 
@@ -137,7 +137,7 @@
 | 증시 풍향계 (seoks) | A | 현황판 | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` | 11/28 |
 | Seoks 검증실 (lab) | A | Picker·사요·Stock | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` | 11/28 |
 | 기업 서재 (top100) | A | TOP100·13F | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` | 11/28 |
-| Nova (nova) | A | 서아 주간 과학지 | nova / 금 22:00 | `core/signal/nova/inbox/` | — |
+| Nova (nova) | A(프로젝트 「서아 신문」) | 서아 주간 과학지 — 사이트 https://seoks.app/nova/ (옛 github.io/nova 닫힘), 탭 '생각 산책'(옛 퀴즈 — 노바가 글로 묻고 아이가 말로 답하는 문답법·생각 지도, 수학 문제 뺌)·무엇이든 물어보세요(말로 묻기·2000자), 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` | 변경 12/2 |
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` | 11/29 |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT — 맡은 일, 전략실에 결과·위키 편지 | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` | 12/1 |
 | 제미나이 (gemini) | 외부 | 제미나이 CLI·웹 — 이중 수집·조사, 전략실에 편지 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` | 12/1 |
