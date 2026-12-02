@@ -3414,8 +3414,8 @@
    },
    "where": "server",
    "where_why": "서울 IP로 PLUS·마이티·RISE·키움 공개 페이지 접속 시험(클라우드 세션은 닿지 않음)",
-   "mem_mb": 40,
-   "mem_src": "추정(표준 라이브러리)",
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬 — mp-probe와 같음)",
    "note": "O-etf-4(12/2 선생님 \"앞으로는 100%가 항상\"): 한 번씩 쓰는 시험 — 깨우기 파일로만 돎. 주소 목록은 etf-tracker pipeline/probe_urls.json, 결과는 비공개 원장 snap/etf/probe"
   },
   {
