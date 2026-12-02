@@ -87,9 +87,11 @@ for v in (e.get('voices') or {}).get('agree', []) + (e.get('voices') or {}).get(
 cs = e.get('card_summary', '')
 if cs and (len(cs) > 130 or cs.endswith('…') or cs.endswith('...') or not cs.endswith(('.', '?', '다', '요'))):
     err.append(f'가판대 한 줄 요약 규칙(130자 안, 완결된 한 문장, 말줄임표 금지): {cs}')
-for k in ('m1', 'm2', 'same'):
-    if not (e.get('models_diff') or {}).get(k):
-        err.append(f'두 모델 차이 칸 빔: models_diff.{k}')
+RETIRED = J('core/model/models.json', {}).get('retired_committee')  # 2026-12-02 협의체 모델 둘 은퇴 → 규칙 모델 셋(core/model/target)
+if not RETIRED:
+    for k in ('m1', 'm2', 'same'):
+        if not (e.get('models_diff') or {}).get(k):
+            err.append(f'두 모델 차이 칸 빔: models_diff.{k}')
 if len(e.get('changes', [])) != 3:
     err.append('바뀐 것은 셋이어야 함')
 if len(e.get('falsifiers', [])) != 3:
@@ -129,7 +131,9 @@ if od.get('edition') != ED:
 ids = [o.get('id') for o in od.get('orders', []) if not o.get('cancel')]
 if len(ids) != len(set(ids)):
     err.append('주문 id가 겹침')
-for mid in ('m1', 'm2'):
+if RETIRED and [o for o in od.get('orders', []) if not o.get('cancel')]:
+    err.append('협의체 모델(m1·m2)은 2026-12-02에 은퇴 — 모델 주문을 내지 않는다(orders 빈 목록). 모델 포트폴리오는 규칙 모델 셋(core/model/target)이 굴린다')
+for mid in (() if RETIRED else ('m1', 'm2')):
     m = st['models'][mid]
     names = set(m['pos']) | {o['t'] for o in m['orders'] if o['status'] == 'open' and o['side'] == 'buy'}
     names |= {o['t'] for o in od.get('orders', []) if o.get('model') == mid and o.get('side') == 'buy'}  # 같은 주문이 이미 state에 있어도 집합이라 겹치지 않음

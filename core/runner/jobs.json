@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 07:18 KST — O-etf-3(etf-us-changes 모든 집 그날 보유·21:40 예비, 한 번 작업 etf-us-changes-redo-1202·kis-etf-probe-1202, xlrd) · 2026-12-02 04:50 KST — O-hq-목표루프(bridge-target 06:20·06:36 Bridge 목표 규칙판)",
+ "updated": "2026-12-02 10:05 KST — 협의체 모델 은퇴: bridge-model 끔(규칙 모델 셋 bridge-target만)",
  "lanes": [
   "codex",
   "live-chart",
@@ -15,6 +15,8 @@
  "jobs": [
   {
    "name": "bridge-model",
+   "enabled": false,
+   "off_note": "2026-12-02 10:00 선생님 결정으로 협의체 모델 둘(m1·m2) 은퇴 — 체결 엔진을 끔(기록은 core/model/에 남김). 모델 포트폴리오는 규칙 모델 셋(bridge-target)",
    "workflow": "bridge-model.yml",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",

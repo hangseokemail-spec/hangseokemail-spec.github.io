@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Seok's Bridge — 오늘의 총평과 두 모델</title>
-<meta name="description" content="석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평, 두 모델 포트폴리오(Alpha·Keel)와 지수 비교, 종목 렌즈.">
+<title>Seok's Bridge — 오늘의 총평과 세 모델</title>
+<meta name="description" content="석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평, 세 모델 포트폴리오(Keel·Alpha·Spinnaker)와 지수 비교, 종목 렌즈.">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Cpath d='M12 44a20 20 0 0 1 40 0' fill='none' stroke='%239c7a2b' stroke-width='5'/%3E%3Cpath d='M32 44 44 26' stroke='%23edf1f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -442,6 +442,13 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 @media (max-width:560px){.ae-io{grid-template-columns:minmax(0,1fr)}.ae-ret{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:no-preference){ .hand{transition:transform .9s cubic-bezier(.3,1.4,.5,1)} }
 @media print{header.top,details,#pop{display:none!important} body{background:#fff} .view{display:none!important} #v-brief{display:block!important}}
+
+/* 규칙 모델 셋(12/2) — 기존 .port·.why2 모양 그대로, 세 칸만 */
+.ports.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ports.three .mix{grid-template-columns:104px 1fr;gap:12px}.ports.three .kpis b{font-size:16px}
+.why2.three{grid-template-columns:repeat(3,minmax(0,1fr))}.why2.three>div>h3{border-bottom-color:var(--c)}.why2.three .reasons{margin:0;padding-left:18px;font-size:14px;line-height:1.6}
+.rm-hv td{font-size:13.5px;vertical-align:top}.rm-hv td.chg{font-weight:800}.board small{font-weight:500;color:var(--mute);font-size:11.5px}
+@media (max-width:1100px){.ports.three,.why2.three{grid-template-columns:1fr}.ports.three .mix{grid-template-columns:170px 1fr}}
+@media (max-width:640px){.ports.three .mix{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -456,7 +463,6 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
     <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio</button>
     <button class="tab" role="tab" data-v="etf" aria-selected="false">Active ETF</button>
     <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
-    <a class="tablink" href="targets/">Targets ›</a>
   </nav>
 </header>
 
@@ -467,7 +473,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 <section class="view" id="v-lens" role="tabpanel">
   <form class="search" id="lens-form"><input id="lens-q" placeholder="티커 (예: TSM)" aria-label="티커" autocomplete="off"><button>보기</button></form>
   <div class="chips" id="lens-chips"></div>
-  <div class="lens" id="lens-out"><p class="note">두 모델이 가진 종목과 오늘 총평에 나온 종목이 위에 있습니다. 다른 종목은 티커를 넣으면 됩니다.</p></div>
+  <div class="lens" id="lens-out"><p class="note">세 모델이 가진 종목과 오늘 총평에 나온 종목이 위에 있습니다. 다른 종목은 티커를 넣으면 됩니다.</p></div>
 </section>
 </main>
 <div id="pop" role="dialog" aria-live="polite"></div>
@@ -588,7 +594,7 @@ function route() {
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
 addEventListener('hashchange', route);
 let rt, lastW = innerWidth;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if ($('#v-model').classList.contains('on')) drawCharts(); if ($('#v-brief').classList.contains('on')) route(); }, 250); });
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; if ($('#v-model').classList.contains('on')) rmChart(); if ($('#v-brief').classList.contains('on')) route(); }, 250); });
 
 /* ---------- 머리줄 '지난 호' 고르기 (O-desk-주간표: 신선도 표시 자리) ---------- */
 function archFill(cur) {
@@ -710,7 +716,7 @@ async function showBrief(date) {
       ${e.scored ? `<p class="note">지난 판 채점: ${esc(e.scored)}</p>` : ''}
       <h2 class="sec">다가오는 일정</h2>
       <ul class="watch" data-g>${(e.watch || []).map(w => `<li><time>${sdate(w.date)}</time><span>${esc(w.what)}</span></li>`).join('')}</ul>
-      <p class="note" style="margin-top:22px">두 모델 포트폴리오가 오늘 무엇을 샀고 왜 샀는지는 <a href="#model">Model Portfolio</a>에 있다.</p>
+      <p class="note" style="margin-top:22px">세 모델 포트폴리오(Keel·Alpha·Spinnaker)가 오늘 무엇을 들고 있는지는 <a href="#model">Model Portfolio</a>에 있다.</p>
       </div>`;
     D.curEd = ed; archFill(ed);
     gloss(el);
@@ -1017,73 +1023,105 @@ function wkDraw() {
     <p class="note" style="margin:8px 0 0">모델 칸은 그날 장 마감 보유(비중 큰 순 3개, %)와 그날 수익률이다. 주간은 그 주 마지막 거래일이 반영되면 확정된다. 수익률은 오르면 빨강, 내리면 파랑.</p>`;
   box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { D.wk = Math.max(0, Math.min(L.length - 1, D.wk + +b.dataset.wk)); wkDraw(); });
 }
+/* ---------- Model Portfolio: 규칙 모델 셋(2026-12-02 선생님 결정 — 협의체 모델 둘 은퇴). 자료 core/model/target/(서버 bridge-target 화~토 06:20) ---------- */
+const RM = {Keel: {ko: '용골 · 안정형', c: '#1f6f6a'}, Alpha: {ko: '알파 · 시장 초과형', c: '#9c7a2b'}, Spinnaker: {ko: '스피네이커 · 공격형', c: '#7a4fb0'}, SPY: {ko: 'S&P 500', c: '#7a8992'}, QQQ: {ko: '나스닥 100', c: '#3d4f5c'}};
+const RH = {QQQ: '#3d4f5c', TQQQ: '#7a4fb0', QLD: '#9a7cc8', SPY: '#7a8992', SMH: '#b0673a', XLK: '#3e7cb1', XLY: '#4f8a5b', XLC: '#8a4f6e', IWM: '#6d6fa8', IEF: '#c9a85a', GLD: '#d4b23c', BIL: '#cbd5d9'};
+const RHN = {BIL: '단기 국채(현금처럼)', IEF: '중기 국채', TQQQ: '나스닥 100 3배', QLD: '나스닥 100 2배', GLD: '금'};
+async function loadRM() {
+  if (D.rm) return D.rm;
+  const [today, live, hist, led] = await Promise.all(['today.json', 'live.json', 'history.json'].map(f => get('../core/model/target/' + f).catch(() => null)).concat(get('../core/model/target/ledger.csv', true).catch(() => '')));
+  if (!today) throw new Error('today');
+  return D.rm = {today, live, hist, led};
+}
+function rmTrig(k, s) {
+  if (k === 'Keel') return `다시 들어가는 선: SPY·QQQ가 150일선 +1% 위 (지금 SPY ${pct((s.SPY_vs_150 || 0) * 100, 1)}, QQQ ${pct((s.QQQ_vs_150 || 0) * 100, 1)})`;
+  if (k === 'Alpha') return `관문: SPY 150일선 +2% 위에서 열림 (지금 ${pct((s.SPY_vs_150 || 0) * 100, 1)}) · 모멘텀 상위 ${Object.keys(s.growth_momentum || {}).slice(0, 3).map(esc).join(' · ')}`;
+  return `1배: QQQ 50일선 위 (지금 ${pct((s.QQQ_vs_50 || 0) * 100, 1)}) · 레버리지: QQQ 150일선 +1% 위 (지금 ${pct((s.QQQ_vs_150 || 0) * 100, 1)})`;
+}
+function rmCard(k, p, s) {
+  const m = RM[k], l = p.live || {}, cap = p.cap * 100, h = Object.entries(p.holdings || {}).sort((x, y) => y[1] - x[1]);
+  const rows = h.map(([t, w]) => ({t, plan: w * 100})), color = {}; rows.forEach(x => color[x.t] = RH[x.t] || '#5b6b75');
+  const L = D.rm.live, nav = L ? L.nav[k] : null, now = nav ? nav[nav.length - 1] * 1000 : 100000, ret = (l.ret || 0) * 100;
+  const spy = L ? (L.bench.SPY[L.bench.SPY.length - 1] / L.bench.SPY[0] - 1) * 100 : 0, gap = ret - spy;
+  return `<article class="port" style="border-top-color:${m.c}">
+    <h2>${k}<small>${m.ko}</small></h2><p class="goal">목표 연 ${fmt(p.target * 100, 0)}% · 최대 낙폭 −${fmt(cap, 0)}%. ${esc(p.logic)}</p>
+    <div class="kpis num"><div><span>총자산</span><b>${usd(now)}</b></div><div><span>누적 수익</span><b class="${cls(ret)}">${pct(ret)}</b></div><div><span>S&amp;P 500보다</span><b class="${cls(gap)}">${(gap > 0 ? '+' : gap < 0 ? '−' : '') + Math.abs(gap).toFixed(2)}%p</b></div></div>
+    <div class="mix">${donut(rows, color)}<table class="hold" data-g><tbody>
+      ${rows.map(x => `<tr><td><i class="dot" style="background:${color[x.t]}"></i><b>${esc(x.t)}</b> <span class="nm">${esc(RHN[x.t] || NAMES[x.t] || '')}</span></td><td class="w num">${fmt(x.plan, 0)}%</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="note" style="margin:10px 0 0">낙폭 단계 <b>${esc(p.stage)}</b>(규칙 고점 대비 −${fmt(p.model_drawdown * 100, 1)}%, 경고 −${fmt(cap * p.warn, 1)}% · 위험 −${fmt(cap * p.stop, 1)}%). ${rmTrig(k, s)}. ${kdate(D.rm.today.date)} 마감 기준 다음 장 비중.</p>
+  </article>`;
+}
+function rmChart() {
+  const box = $('#rm-ch'); if (!box) return;
+  const R = D.rm, mode = D.rmMode || 'live', keys = ['Keel', 'Alpha', 'Spinnaker', 'SPY', 'QQQ'];
+  let X, S;
+  if (mode === 'live' && R.live) { X = R.live.dates; S = {Keel: R.live.nav.Keel, Alpha: R.live.nav.Alpha, Spinnaker: R.live.nav.Spinnaker, SPY: R.live.bench.SPY, QQQ: R.live.bench.QQQ}; }
+  else if (R.hist) { X = R.hist.dates; S = Object.fromEntries(keys.map(k => [k, R.hist[k]])); }
+  else { box.innerHTML = '<p class="empty">그래프 자료가 없습니다.</p>'; return; }
+  const W = box.clientWidth || 600, H = Math.max(220, Math.min(360, W * .5)), pl = 46, pr = 96, pt = 10, pb = 26, logy = mode === 'hist';
+  const all = keys.flatMap(k => S[k] || []).filter(v => v > 0), lo = Math.min(...all), hi = Math.max(...all);
+  const f = v => logy ? Math.log(v) : v, y0 = f(lo * (logy ? .95 : .995)), y1 = f(hi * (logy ? 1.05 : 1.005));
+  const xx = i => pl + (X.length > 1 ? i / (X.length - 1) : .5) * (W - pl - pr), yy = v => pt + (1 - (f(v) - y0) / (y1 - y0)) * (H - pt - pb);
+  const ticks = logy ? [50, 100, 200, 400, 800, 1600, 3200].filter(v => v >= lo * .95 && v <= hi * 1.05) : [lo, (lo + hi) / 2, hi];
+  const xt = mode === 'hist' ? X.map((d, i) => [d, i]).filter(([d], i) => i === 0 || d.endsWith('-01') && +d.slice(0, 4) % (W < 520 ? 5 : 2) === 1) : X.map((d, i) => [d, i]).filter((_, i, a) => a.length < 8 || i % Math.ceil(a.length / 6) === 0);
+  const last = keys.map(k => [k, (S[k] || []).slice(-1)[0]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  let ly = -99; const lab = last.map(([k, v]) => { let y = yy(v); if (y < ly + 14) y = ly + 14; ly = y; return `<text x="${W - pr + 6}" y="${y + 4}" fill="${RM[k].c}" font-size="11.5" font-weight="700">${k === 'SPY' ? 'S&P' : k === 'QQQ' ? 'NDX' : k} ${fmt(v, 0)}</text>`; }).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="모델과 지수 성장 비교">
+    ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="#dde4e7"/><text x="${pl - 6}" y="${yy(v) + 4}" text-anchor="end" font-size="11" fill="#5b6b75">${fmt(v, 0)}</text>`).join('')}
+    ${xt.map(([d, i]) => `<text x="${xx(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6b75">${mode === 'hist' ? d.slice(0, 4) : sdate(d)}</text>`).join('')}
+    ${keys.map(k => S[k] ? `<polyline fill="none" stroke="${RM[k].c}" stroke-width="${k.length > 3 ? 2.2 : 1.4}" ${k === 'QQQ' ? 'stroke-dasharray="5 4"' : ''} opacity="${k.length > 3 ? 1 : .7}" points="${S[k].map((v, i) => xx(i).toFixed(1) + ',' + yy(v).toFixed(1)).join(' ')}"/>` : '').join('')}
+    ${lab}</svg>`;
+}
 async function showModel() {
   const el = $('#v-model');
-  try { await loadModel(); } catch (e) { el.innerHTML = '<div class="empty">모델 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
-  const {cfg, nav, trades} = D.m, keys = ['m1', 'm2', 'spy', 'qqq'];
-  let E = null; try { E = await loadEdition(); } catch (e) {}
-  try { D.pt = D.pt || await get('data/port_table.json'); } catch (e) { D.pt = null; }
-  try { D.hv = D.hv || await get('../core/model/holdings.json'); } catch (e) { D.hv = null; }
-  try { D.cal = D.cal || (await get('../core/calendar.json')).us; } catch (e) { D.cal = D.cal || {closed: {}, half_days: []}; }
-  const md = (E && E.models_diff) || {};
-  const last = k => nav[k][nav[k].length - 1], ret = k => (last(k) / nav[k][0] - 1) * 100, range = D.range || 'all';
+  try { await loadRM(); } catch (e) { el.innerHTML = '<div class="empty">모델 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
+  const {today: T, live: L, hist: Hh, led} = D.rm, P = T.portfolios, ks = Object.keys(P), s = T.signals || {};
+  const cg = (a, b) => (a / b) ** (1 / ((Hh ? Hh.dates.length - 1 : 12) / 12)) - 1;
+  const hv = k => { if (!Hh) return null; const v = Hh[k]; let pk = 0, dd = 0; v.forEach(x => { pk = Math.max(pk, x); dd = Math.max(dd, 1 - x / pk); }); return [cg(v[v.length - 1], v[0]), dd]; };
+  const lr = k => { const n = L ? (L.nav[k] || L.bench[k]) : null; return n ? n[n.length - 1] / n[0] - 1 : null; };
+  const rows = (led || '').trim().split('\n').slice(1).map(r => r.split(',')).filter(r => r.length >= 7);
+  const days = [...new Set(rows.map(r => r[0]))].sort().reverse().slice(0, 15);
+  const hcell = (d, k) => { const r = rows.find(x => x[0] === d && x[1] === k); return r ? r[4].split(' ').filter(Boolean).map(x => { const [t, w] = x.split(':'); return `${esc(t)} ${fmt(w * 100, 0)}%`; }).join(' · ') : '–'; };
+  const out = ks.filter(k => P[k].exposure < .05);
+  const navOf = k => L ? (L.nav[k] || L.bench[k]) : null, mddOf = n => { let pk = 0, dd = 0; (n || []).forEach(x => { pk = Math.max(pk, x); dd = Math.max(dd, 1 - x / pk); }); return dd * 100; };
+  const nm = k => k === 'SPY' ? 'S&amp;P 500' : k === 'QQQ' ? '나스닥 100' : k;
   el.innerHTML = `
-    <h1 class="mt">두 모델 포트폴리오</h1>
-    <p class="note read">${kdate(cfg.base.date)} 미국 종가에 두 모델과 S&amp;P 500·나스닥 100을 모두 10만 달러로 놓고 시작했다. 매일 아침 시장 판단에 맞춰 사고팔고, 체결과 평가는 코드가 한다. 투자 권유가 아니라, 석스 앱 전부를 묶은 판단이 실제로 맞는지 시험하는 모델이다.</p>
-    ${md.m1 ? `<section class="diff" data-g><h3>두 모델은 이렇게 다르다</h3><div class="two">
-      <div><b><i class="dot" style="background:var(--alpha)"></i>Alpha · 시장을 이겨라</b>${esc(md.m1)}</div>
-      <div class="k"><b><i class="dot" style="background:var(--keel)"></i>Keel · 시장만큼, 낙폭은 작게</b>${esc(md.m2)}</div></div>
-      ${md.same ? `<p class="same">${esc(md.same)}</p>` : ''}</section>` : ''}
-    <div class="ports">${portPanel('m1')}${portPanel('m2')}</div>
-    ${E ? `<h2 class="sec">오늘 모델이 한 일 <small>${kdate(E.edition)} 총평 기준</small></h2>
-    <div class="today" data-g><div><b>Alpha</b>${esc(E.model_today?.m1 || '')}</div><div class="k"><b>Keel</b>${esc(E.model_today?.m2 || '')}</div></div>
-    ${(E.changes || []).some(c => c.impact) ? `<ul class="react" data-g>${E.changes.filter(c => c.impact).map(c => `<li><b>시장 변화: ${esc(c.title)}</b>${esc(c.impact)}</li>`).join('')}</ul>` : ''}` : ''}
-    <h2 class="sec">지수와 수익률 비교 <small>같은 날 10만 달러에서 출발</small></h2>
-    <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th></tr></thead><tbody>
-      ${keys.map(k => `<tr><td><i class="dot" style="background:${MC[k]}"></i><b>${MN[k]}</b></td><td>${usd(last(k))}</td><td class="${cls(ret(k))}"><b>${pct(ret(k))}</b></td><td class="opt">${pct(mdd(nav[k]))}</td><td class="opt">${k.startsWith('m') ? fmt(nav.expo[k][nav.expo[k].length - 1], 0) + '%' : '100%'}</td></tr>`).join('')}
+    <h1 class="mt">세 모델 포트폴리오</h1>
+    <p class="note read">${L ? kdate(L.start) : ''} 미국 종가에 세 모델과 S&amp;P 500·나스닥 100을 모두 10만 달러로 놓고 시작했다. 미국 장이 끝나면 서버가 규칙대로 다음 장 비중을 정하고, 평가는 실제 ETF 수익률로 코드가 한다. ${out.length === 3 ? '오늘은 세 모델 모두 방어 중이다 — 추세가 살아날 때까지 국채에서 기다린다.' : out.length ? `${out.join('·')}는 방어 중, ${ks.filter(k => !out.includes(k)).join('·')}는 시장에 들어가 있다.` : '세 모델 모두 시장에 들어가 있다.'} 투자 권유가 아니다.</p>
+    <div class="ports three">${ks.map(k => rmCard(k, P[k], s)).join('')}</div>
+    <h2 class="sec">지수와 수익률 비교 <small>같은 날 10만 달러에서 출발 · 검증은 2007년부터 모의</small></h2>
+    <table class="board num"><thead><tr><th>이름</th><th>총자산</th><th>누적</th><th class="opt">최대 낙폭</th><th class="opt">주식 비중</th><th>2007~ 연수익</th><th class="opt">2007~ 최대 낙폭</th></tr></thead><tbody>
+      ${ks.concat(['SPY', 'QQQ']).map(k => { const n = navOf(k), r = n ? (n[n.length - 1] / n[0] - 1) * 100 : null, p = P[k], h = p ? [p.validation.oos[0], p.validation.oos[1]] : hv(k);
+        return `<tr><td><i class="dot" style="background:${RM[k].c}"></i><b>${nm(k)}</b></td><td>${n ? usd(n[n.length - 1] * 1000) : '–'}</td><td class="${cls(r)}"><b>${pct(r)}</b></td><td class="opt">${n ? pct(-mddOf(n)) : '–'}</td><td class="opt">${p ? fmt(p.exposure * 100, 0) + '%' : '100%'}</td>
+        <td>${h ? fmt(h[0] * 100, 1) + '%' : '–'}${p ? ` <small>/ 목표 ${fmt(p.target * 100, 0)}%</small>` : ''}</td><td class="opt">${h ? '−' + fmt(h[1] * 100, 1) + '%' : '–'}${p ? ` <small>/ 한도 −${fmt(p.cap * 100, 0)}%</small>` : ''}</td></tr>`; }).join('')}
     </tbody></table>
-    <div class="chartbox"><div class="ctl"><div class="legend">${keys.map(k => `<span><i style="background:${k === 'qqq' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : MC[k]};${k.startsWith('m') ? '' : 'opacity:.55'}"></i>${MN[k]}</span>`).join('')}</div>
-      <div class="rng">${[['1m', '1개월'], ['3m', '3개월'], ['all', '전체']].map(([k, nn]) => `<button data-r="${k}" aria-pressed="${range === k}">${nn}</button>`).join('')}</div></div>
-      <div class="mini2">${['m1', 'm2'].map(m => `<div class="mini"><h4 id="mh-${m}"></h4><div id="ch-${m}"></div><p class="dd num" id="dd-${m}"></p></div>`).join('')}</div>
-      ${nav.dates.length < 4 ? '<p class="note" style="margin:6px 0 0">첫 주다. 거래일이 쌓이면 선이 길어진다.</p>' : ''}</div>
-    <h2 class="sec">주간 표 <small>미국 장 마감 기준 · 그날 포트와 일간 수익률</small></h2>
-    <div id="wk-box"></div>
-    <h2 class="sec">보유 변화 <small>날마다 무엇을 들고 있었나 · 미국 장 마감 기준 · 최근이 위</small></h2>
-    <div class="hv-ctl"><div class="seg" role="group" aria-label="모델 고르기">${[['both', '나란히'], ['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button type="button" data-hvm="${k}" aria-pressed="${(D.hvm || 'both') === k}">${nn}</button>`).join('')}</div>
-      <p class="hv-lg"><span><b style="color:#2f7d4f">+ 새로</b> 들어온 종목</span><span><b style="color:#7d8a92;text-decoration:line-through">− 빠짐</b> 나간 종목</span><span><b class="up">▲</b>/<b class="down">▼</b> 비중이 바뀐 종목(매매, 또는 가격만으로 2%p 넘게)</span><span><b style="color:var(--brass2)">예정</b>(점선) 아직 체결 안 된 주문</span><span>표시가 붙은 칸을 누르면 이유가 나온다</span></p></div>
-    <div id="hv-box" class="hv-wrap"></div>
-    <details class="fold pt-fold" id="pt-fold"><summary>전체 날짜 보기 — 날짜별 포트 변화 (처음부터, 최근이 위)</summary><div class="in">
-    <div class="pt-ctl"><div class="rng" role="group" aria-label="모델 고르기">${[['m1', 'Alpha'], ['m2', 'Keel']].map(([k, nn]) => `<button data-pm="${k}" aria-pressed="${(D.ptm || 'm1') === k}">${nn}</button>`).join('')}</div>
-      <p class="note" style="margin:0"><span class="up">▲ 산 것·늘린 것</span> · <span class="down">▼ 판 것·줄인 것</span> (수익률도 오르면 빨강·내리면 파랑). 기본은 그날 바뀐 종목만 — 줄을 누르면 그날 전체 보유가 열린다.</p></div>
-    <div id="pt-box" class="pt">${D.pt ? '' : '<p class="empty">표 자료를 읽지 못했다. 잠시 뒤 다시 열어 주세요.</p>'}</div>
-    </div></details>
-    <h2 class="sec">무엇을 왜 사고, 언제 파나</h2>
-    <div class="why2"><div><h3>Alpha · 시장을 이겨라</h3>${reasons('m1')}</div><div class="k"><h3>Keel · 시장만큼, 낙폭은 작게</h3>${reasons('m2')}</div></div>
-    <details class="fold"><summary>매매 내역 보기 (처음부터 모두)</summary><div class="in">
-      <div class="filters"><select id="f-m" aria-label="모델"><option value="">두 모델</option><option value="m1">Alpha</option><option value="m2">Keel</option></select><select id="f-side" aria-label="종류"><option value="">전체</option><option value="buy">매수</option><option value="sell">매도</option><option value="div">배당</option></select><input id="f-t" placeholder="티커" aria-label="티커로 거르기"></div>
-      <div class="tbl"><table class="list num" id="tr-tbl"><thead><tr><th>날짜</th><th>모델</th><th>종목</th><th>종류</th><th class="r">수량</th><th class="r">가격</th><th class="r">금액</th><th class="r">손익</th><th>이유</th></tr></thead><tbody></tbody></table></div>
-    </div></details>
-    <details class="fold"><summary>모델 규칙과 체결 방식</summary><div class="in" data-g>${cfg.models.map(m => `<h4>${m.name} · ${m.ko}</h4><ul>${m.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`).join('')}<h4>체결 방식</h4><ul>${cfg.execution.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div></details>`;
-  const tr = trades.slice().reverse();
-  const fill = () => { const m = $('#f-m').value, s = $('#f-side').value, q = $('#f-t').value.trim().toUpperCase();
-    const rows = tr.filter(t => (!m || t.model === m) && (!s || t.side === s) && (!q || t.t.includes(q)));
-    $('#tr-tbl tbody').innerHTML = rows.map(t => `<tr><td>${sdate(t.date)}</td><td>${MN[t.model]}</td><td><b>${t.t}</b></td><td class="${t.side === 'buy' ? 'up' : t.side === 'sell' ? 'down' : ''}">${{buy: '매수', sell: '매도', div: '배당'}[t.side]}</td><td class="r">${fmt(t.shares)}</td><td class="r">$${fmt(t.price, 2)}</td><td class="r">${usd(t.value)}</td><td class="r ${cls(t.pnl)}">${t.pnl == null ? '' : (t.pnl > 0 ? '+' : '') + usd(t.pnl)}</td><td>${esc(t.reason)}${t.edition ? ` <a href="#brief/${t.edition}">그날 총평</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">아직 체결된 매매가 없다. 첫 주문은 다음 미국 정규장 시가에 체결된다.</td></tr>'; };
-  ['#f-m', '#f-side'].forEach(s => $(s).onchange = fill); $('#f-t').oninput = fill; fill();
-  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { D.range = b.dataset.r; el.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawCharts(); });
-  el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { D.ptm = b.dataset.pm; el.querySelectorAll('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); ptDraw(); });
-  el.querySelectorAll('[data-hvm]').forEach(b => b.onclick = () => { D.hvm = b.dataset.hvm; el.querySelectorAll('[data-hvm]').forEach(x => x.setAttribute('aria-pressed', x === b)); hvDraw(); });
-  hvDraw();
-  if (D.pt) ptDraw();
-  drawCharts();
-  wkDraw();
-  gloss(el);
+    <div class="chartbox"><div class="ctl"><div class="legend">${['Keel', 'Alpha', 'Spinnaker', 'SPY', 'QQQ'].map(k => `<span><i style="background:${k === 'QQQ' ? 'repeating-linear-gradient(90deg,#3d4f5c 0 7px,transparent 7px 11px)' : RM[k].c};${k.length > 3 ? '' : 'opacity:.55'}"></i>${nm(k)}</span>`).join('')}</div>
+      <div class="rng">${[['live', '실전'], ['hist', '검증 2007~']].map(([k, nn]) => `<button data-rm="${k}" aria-pressed="${(D.rmMode || 'live') === k}">${nn}</button>`).join('')}</div></div>
+      <div id="rm-ch"></div>
+      <p class="note" style="margin:6px 0 0" id="rm-chn"></p></div>
+    <h2 class="sec">보유 변화 <small>미국 장 마감 기준 다음 장 비중 · 바뀐 칸은 굵게 · 최근이 위</small></h2>
+    <div class="tbl"><table class="list rm-hv"><thead><tr><th>마감일</th>${ks.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>
+      ${days.map((d, i) => `<tr><td class="num">${sdate(d)}</td>${ks.map(k => { const c = hcell(d, k), prev = days[i + 1] ? hcell(days[i + 1], k) : c; return `<td class="${c !== prev ? 'chg' : ''}">${c}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="4">기록이 쌓이는 중이다.</td></tr>`}
+    </tbody></table></div>
+    <h2 class="sec">무엇을 보고, 언제 바꾸나</h2>
+    <div class="why2 three">${ks.map(k => `<div style="--c:${RM[k].c}"><h3>${k} · ${RM[k].ko}</h3><ul class="reasons"><li>${esc(P[k].logic)}</li><li>낙폭 방어: 규칙 고점 대비 −${fmt(P[k].cap * P[k].warn * 100, 1)}%에서 노출 절반, −${fmt(P[k].cap * P[k].stop * 100, 1)}%에서 ${k === 'Keel' ? '주식 0%' : '노출 4분의 1'}. 추세가 20거래일 이어지면 풀고 고점을 다시 잡는다.</li><li>검증(2007~): 연 ${fmt(P[k].validation.oos[0] * 100, 1)}% · 최대 낙폭 −${fmt(P[k].validation.oos[1] * 100, 1)}%, 최근 10년 연 ${fmt(P[k].validation.ten[0] * 100, 1)}%</li></ul></div>`).join('')}</div>
+    <details class="fold"><summary>스스로 고쳐 나가는 법과 설정 변경 기록</summary><div class="in" data-g><ul>
+      <li><b>매일</b> 미국 장이 끝나면 서버(06:20)가 세 규칙으로 다음 장 비중과 낙폭 단계를 정하고 실전 기록에 적는다. 낙폭 방어가 언제나 먼저다.</li>
+      <li><b>분기마다</b> 모델마다 후보 설정을 그날까지의 자료로 다시 채점해, 낙폭 한도의 85%를 넘는 후보는 빼고 지금보다 연수익이 1%p 넘게 나을 때만 바꾼다.</li>
+      <li><b>반기마다</b> 1·7월에 실전 수익과 낙폭 사용률을 목표와 견줘 보고한다. 규칙의 범위를 넓히는 일은 검증을 통과하고 선생님 승인을 받은 뒤에만 한다.</li></ul>
+      ${(T.changes || []).length ? `<h4>설정 변경 기록</h4><ul>${T.changes.slice().reverse().map(c => `<li>${sdate(c.date)} ${esc(c.portfolio)} — ${esc(c.why)}</li>`).join('')}</ul>` : ''}</div></details>
+    <details class="fold"><summary>체결 방식</summary><div class="in" data-g><ul><li>미국 종가로 신호를 보고 다음 장 비중을 정한다. 실전 추적은 그 비중에 다음 날 실제 ETF 수익률을 곱하고, 바뀐 비중만큼 0.05%를 비용으로 뺀다.</li><li>Spinnaker만 레버리지 ETF(TQQQ)를 쓴다. Keel·Alpha는 레버리지·인버스를 쓰지 않는다.</li><li>12/1까지 협의체가 굴리던 옛 모델 둘(Alpha·Keel)의 기록은 저장소 core/model/에 그대로 남아 있다.</li></ul></div></details>`;
+  const note = () => { $('#rm-chn').textContent = (D.rmMode || 'live') === 'hist' ? '로그 눈금 · 2007년 첫 거래일 100 · 분기마다 설정을 다시 고르며 굴린 모의 성과(비용 반영)' : (L && L.dates.length < 4 ? '실전은 이제 시작했다. 거래일이 쌓이면 선이 길어진다.' : '12/1 종가 100 · 실제 ETF 수익률로 매일 덧붙인다'); };
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { D.rmMode = b.dataset.rm; el.querySelectorAll('[data-rm]').forEach(x => x.setAttribute('aria-pressed', x === b)); rmChart(); note(); });
+  rmChart(); note(); gloss(el);
 }
 
 /* ---------- Lens ---------- */
 async function showLens(t) {
-  try { await loadModel(); } catch (e) {}
+  try { await loadRM(); } catch (e) {}
   const set = new Set();
-  if (D.m) ['m1', 'm2'].forEach(m => Object.keys(D.m.cards[m] || {}).filter(x => x !== 'closed').forEach(x => set.add(x)));
+  if (D.rm) Object.values(D.rm.today.portfolios).forEach(p => Object.keys(p.holdings || {}).filter(x => x !== 'BIL').forEach(x => set.add(x)));
   try { D.eidx = D.eidx || await get('../core/bridge/editions/index.json'); const e = D.ed?.[D.eidx.latest] || await get(`../core/bridge/editions/${D.eidx.latest}.json`); (e.tickers || []).forEach(x => set.add(x)); } catch (e) {}
   $('#lens-chips').innerHTML = [...set].sort().map(x => `<button data-t="${x}" aria-pressed="${x === t}">${x}</button>`).join('');
   $('#lens-chips').querySelectorAll('button').forEach(b => b.onclick = () => location.hash = 'lens/' + b.dataset.t);
@@ -1093,12 +1131,12 @@ async function showLens(t) {
   out.innerHTML = '<p class="note">여러 앱에서 읽는 중입니다.</p>';
   const [pk, sy, tp] = await Promise.all([get(`/chart/data/t/${t}.json`).catch(() => null), get(`/chart/data/sayo/${t}.json`).catch(() => null), D.top100 ? Promise.resolve(D.top100) : get('/top100/data/top100.json').then(d => D.top100 = d).catch(() => null)]);
   const r = tp && tp.rows.find(x => x.t === t), s = sy && (sy.history || [])[0];
-  const hold = D.m ? ['m1', 'm2'].map(m => { const c = (D.m.cards[m] || {})[t]; if (!c) return ''; const x = planOf(m).rows.find(y => y.t === t); return `<span class="s" style="color:${MC[m]}">${MN[m]}</span> 계획 비중 ${fmt(x ? x.plan : 0, 0)}%${c.why?.[0] ? ` — ${esc(c.why[0].text)}` : ''}`; }).filter(Boolean) : [];
+  const hold = D.rm ? Object.entries(D.rm.today.portfolios).filter(([k, p]) => (p.holdings || {})[t]).map(([k, p]) => `<span class="s" style="color:${RM[k].c}">${k}</span> 다음 장 비중 ${fmt(p.holdings[t] * 100, 0)}%`) : [];
   if (!pk && !r && !s && !hold.length) { out.innerHTML = `<p class="empty">${esc(t)}는 Picker·TOP100 어디에도 없고 모델도 갖고 있지 않습니다. 티커를 다시 확인해 주세요.</p>`; return; }
   const tr = pk?.trend || {}, md = pk?.model || {}, lv = pk?.levels || {};
   out.innerHTML = `<h1>${esc(t)}${coLink(t)}</h1><p class="sub">${esc(pk?.name || r?.n || NAMES[t] || '')} ${pk ? `· $${fmt(pk.price, 2)} <span class="${cls(pk.chg1d)}">${pct(pk.chg1d)}</span> · ${esc(pk.asof)} 종가` : ''}</p>
     <ul class="eyes" data-g>
-      <li><b>모델</b><div>${hold.length ? hold.join('<br>') : '두 모델 모두 갖고 있지 않다.'}</div></li>
+      <li><b>모델</b><div>${hold.length ? hold.join('<br>') : '세 모델 모두 갖고 있지 않다.'}</div></li>
       ${!pk && !r ? `<li><b>다른 앱</b><div>ETF라 Picker·TOP100이 다루지 않는다. 근거는 모델 카드와 총평에 있다.</div></li>` : ''}
       ${pk ? `<li><b>추세</b><div><span class="s">${esc(pk.phase)}</span>. ${esc(pk.phase_note || '')} 200일선 대비 ${pct(tr.dist200, 1)}, RSI ${fmt(tr.rsi14, 1)}. 지지선 ${(lv.supports || []).slice(0, 2).map(x => '$' + x.price).join(', ') || '–'}, 저항선 ${(lv.resistances || []).slice(0, 2).map(x => '$' + x.price).join(', ') || '–'}. <a href="/chart/#${t}">Picker</a></div></li>
       <li><b>단기 모델</b><div><span class="s">${esc(md.verdict || '–')}</span>, 20거래일 뒤 오를 확률 ${fmt(md.p_up, 1)}%(평소 ${fmt(md.base_up, 1)}%). ${esc(pk.view?.headline || '')}</div></li>` : ''}

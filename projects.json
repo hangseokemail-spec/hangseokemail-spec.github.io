@@ -94,7 +94,7 @@
       "id": "bridge",
       "name": "Seok's Bridge",
       "kind": "아침 총평",
-      "desc": "석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평(Brief), 10만 달러 모델 포트폴리오 둘(Alpha 시장을 이겨라 · Keel 낙폭은 작게)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
+      "desc": "석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평(Brief), 규칙으로 움직이는 모델 포트폴리오 셋(Keel 연 12%·Alpha 15%·Spinnaker 25% 목표)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
       "group": "daily",
       "tab": "market",
       "url": "/desk/",

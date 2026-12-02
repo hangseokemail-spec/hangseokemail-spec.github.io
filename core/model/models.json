@@ -30,7 +30,7 @@
    "target": {"ret": 0.12, "mdd": 0.15, "set": "2026-12-02 선생님 결정", "brake": "고점 대비 −9% 경고(노출 절반), −10.5% 위험(주식 0%)"}
   }
  ],
- "rule_models": "규칙 전용 Keel·Alpha·Spinnaker 규칙판(core/model/target, 화면 /desk/targets/). Spinnaker(연 25%·−40%, 레버리지 ETF 허용)는 협의체 주문 없이 규칙만으로 굴린다.",
+ "retired_committee": "2026-12-02 선생님 결정(09:56 \"기존에 2개 있는 모델 포트 지우고 3개로\"): 협의체가 굴리던 m1 Alpha·m2 Keel은 12/1 장 마감으로 은퇴(기록은 nav.json·trades.jsonl·state.json에 그대로). Bridge 모델 포트폴리오는 규칙 모델 셋 Keel(연 12%·−15%)·Alpha(15%·−25%)·Spinnaker(25%·−40%, 레버리지 ETF 허용) — core/model/target, 서버 bridge-target이 매일 굴림. 협의체는 주문하지 않는다.",
  "execution": [
   "주문은 그날 아침 논설과 함께 정하고, 그 뒤 첫 미국 정규장에서 체결한다(앞선 정보 사용 금지)",
   "시장가: 시가 체결. 지정가 매수: 시가가 지정가 이하면 시가, 아니면 장중 저가가 닿으면 지정가. 매도는 반대",

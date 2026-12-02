@@ -105,13 +105,12 @@ def freshness():
     except Exception:
         pass
     out.append(('Picker 판정', US, f"{t10.get('asof')} (만든 때 {t10.get('made')})", _ok))
-    # 모델 엔진(O-hq-시세판정점검 12/1): 엔진이 마지막 미국 거래일까지 체결·평가했나(장중 Picker 판이면 엔진이 그날을 미룬다)
+    # 모델(12/2부터 규칙 모델 셋 — core/model/target, 서버 bridge-target 06:20·06:36): 마지막 미국 거래일 마감으로 계산했나
     try:
-        vw = json.load(open(mpath('view.json'), encoding='utf-8'))
+        _tj = json.load(open(os.path.join(ROOT, 'core/model/target/today.json'), encoding='utf-8'))
     except Exception:  # noqa
-        vw = {}
-    out.append(('모델 엔진', US, vw.get('asof') + (' (가격 묵음)' if vw.get('stale') else '') if vw.get('asof') else None,
-                vw.get('asof') == US and not vw.get('missing_bars')))
+        _tj = {}
+    out.append(('규칙 모델', US, f"{_tj.get('date')} (만든 때 {_tj.get('made')})" if _tj.get('date') else None, _tj.get('date') == US))
     # TOP100: 일봉은 매일(신선도 감시 top100_daily), 펀더 표(top100.json snap)는 실적 갱신 화·목·토에만 바뀐다.
     # 예전에는 snap == 미국 날짜를 요구해 화요일 아침마다 '늦음'이 되었다(2026-11-30 리허설에서 고침).
     # 묶음이 쓰는 것은 top100.json(펀더·기간 수익률)뿐이라 펀더가 7일 안이면 통과. 일봉 날짜는 참고로만 보인다
@@ -373,55 +372,23 @@ def main():
         A(f'- 최신 분기 {g[0].get("latest")}, 가격 기준 {g[0].get("price_asof")}. 분기 자료라 오늘 판단에는 배경으로만 쓴다.')
     A('\n## 7. 액티브 ETF 트래커 — 잠긴 앱이라 원자료는 쓰지 않는다. Paper의 ETF 소식만 근거로 쓸 수 있다(링크 ' + f'{PL}/etf).')
 
-    # ---------------- 모델 상태
-    A('\n## 8. 모델 포트 지금 상태 (core/model/view.json, 엔진 계산)\n')
-    view = json.load(open(mpath('view.json'))) if os.path.exists(mpath('view.json')) else {}
-    nav = json.load(open(mpath('nav.json'))) if os.path.exists(mpath('nav.json')) else {}
-    cfg = json.load(open(os.path.join(ROOT, 'core/model/models.json')))
-    if nav:
-        A(f"- 마지막 평가일 {nav['dates'][-1]}: " + ', '.join(f"{k} {nav[k][-1]:,.0f}" for k in ['m1', 'm2', 'spy', 'qqq']))
-    for m in cfg['models']:
-        v = (view.get('models') or {}).get(m['id'], {})
-        A(f"- {m['id']} {m['name']}({m['ko']}): 목표 {m['goal']} 규칙 {m['rules']}")
-        A(f"  - 총자산 {v.get('nav')}, 현금 {v.get('cash')} ({v.get('cash_w')}%)")
-        for r in v.get('pos', []):
-            A(f"  - 보유 {r['t']} {r['sh']}주 평단 {r['cost']} 현재 {r['px']} 비중 {r['w']}% 손익 {r['pnl_pct']}%")
-        for o in v.get('orders', []):
-            A(f"  - 대기 {o['id']} {o['t']} {o['side']} {o.get('type')} {o.get('limit','')} {o.get('cond') or ''} 기한 {o.get('valid_until','')}")
-    # 목표·낙폭 브레이크·규칙판(2026-12-02 선생님 결정 — core/model/target, 서버 bridge-target 06:20)
+    # ---------------- 모델 포트폴리오(2026-12-02 선생님 결정: 협의체 모델 둘을 지우고 규칙 모델 셋으로 — core/model/target)
+    A('\n## 8. 모델 포트폴리오 — 규칙 모델 셋 (core/model/target, 협의체는 주문하지 않는다)\n')
     try:
         tj = json.load(open(os.path.join(ROOT, 'core/model/target/today.json'), encoding='utf-8'))
-        A(f"\n## 8-1. 목표·낙폭 브레이크·규칙판 (core/model/target/today.json, {tj.get('date')} 미국 마감 기준)\n")
-        for mid, (nm, tg, cap, wn, sp) in {'m1': ('Alpha', 0.15, 0.25, 0.6, 0.8), 'm2': ('Keel', 0.12, 0.15, 0.6, 0.7)}.items():
-            ser = [x for x in (nav.get(mid) or []) if x]
-            dd = 1 - ser[-1] / max(ser) if ser else 0.0
-            stage = '위험' if dd >= sp * cap else '경고' if dd >= wn * cap else '정상'
-            A(f"- {mid} {nm}: 목표 연 {tg:.0%}·낙폭 한도 −{cap:.0%}. 모델 고점 대비 −{dd:.1%} → **{stage}** (경고 −{wn * cap:.1%}, 위험 −{sp * cap:.1%}) — COMMITTEE.md 0절 브레이크")
-            rp = tj.get('portfolios', {}).get(nm, {})
-            A(f"  - 규칙판 {nm}: {rp.get('logic', '')} → 다음 장 {rp.get('holdings')} 노출 {rp.get('exposure')} (규칙판 자기 낙폭 단계 {rp.get('stage')})")
-        sp_ = tj.get('portfolios', {}).get('Spinnaker', {})
-        A(f"- 규칙 전용 Spinnaker(연 25%·−40%, 레버리지 허용, 협의체 주문 없음): {sp_.get('holdings')} 노출 {sp_.get('exposure')} 단계 {sp_.get('stage')}")
-        A(f"- 규칙판 시장 신호: {tj.get('signals')}")
+        lv = json.load(open(os.path.join(ROOT, 'core/model/target/live.json'), encoding='utf-8'))
+        A(f"- {tj.get('date')} 미국 마감 기준 다음 장 비중(만든 때 {tj.get('made')}). 실전 추적은 {lv.get('start')} 종가 100에서 시작.")
+        for k, p in tj.get('portfolios', {}).items():
+            v = p.get('validation', {}); l_ = p.get('live', {})
+            A(f"- {k}: 목표 연 {p['target']:.0%}·낙폭 한도 −{p['cap']:.0%}. 로직: {p.get('logic')}")
+            A(f"  - 다음 장 {p.get('holdings')} 노출 {p.get('exposure')} · 낙폭 단계 {p.get('stage')}(규칙 고점 대비 −{p.get('model_drawdown', 0):.1%}) · 실전 {l_.get('ret')} 고점 대비 −{l_.get('drawdown')}")
+            A(f"  - 검증: 2007~ 연 {v.get('oos', [0, 0])[0]:.1%}·−{v.get('oos', [0, 0])[1]:.1%}, 최근 10년 연 {v.get('ten', [0, 0])[0]:.1%}·−{v.get('ten', [0, 0])[1]:.1%}")
+        A(f"- 시장 신호: {tj.get('signals')}")
+        if tj.get('changes'):
+            A(f"- 최근 설정 변경: {tj['changes'][-1]}")
+        A('- 총평 안에서는 모델 이야기를 쓰지 않는다(Model Portfolio 화면이 이 자료로 스스로 그린다). orders.json은 빈 목록으로 낸다.')
     except Exception as e:
-        A(f'\n## 8-1. 목표 규칙판 — 읽지 못함({e})')
-    # 살 수 있는 범위(선생님 결정 11/28: ETF 목록 + 시총 상위 100) 밖 대기 매수·보유를 코드가 짚어 준다(2026-11-30 리허설에서 더함)
-    try:
-        uj = json.load(open(os.path.join(ROOT, 'core/model/universe.json'), encoding='utf-8'))
-        univ = set(uj.get('etf', [])) | {x['t'] for x in json.load(open(os.path.join(ROOT, 'chart/data/index.json'))).get('list', []) if x.get('top')}
-        A(f'- 살 수 있는 범위: ETF {len(uj.get("etf", []))}개(core/model/universe.json) + 시총 상위 100 개별 종목(chart/data/index.json top). 범위 밖 매수는 발행 검사가 막는다.')
-        for mid, m in (st_.get('models') or {}).items():
-            ob = sorted({o['t'] for o in m.get('orders', []) if o.get('status') == 'open' and o.get('side') == 'buy' and o['t'] not in univ})
-            oid = [o['id'] for o in m.get('orders', []) if o.get('status') == 'open' and o['t'] in ob]
-            hp = sorted(t for t in m.get('pos', {}) if t not in univ)
-            if ob:
-                A(f'  - **{mid} 범위 밖 대기 주문 {ob} → 이번 판에서 cancel하고 카드는 closed로**: {oid}')
-            if hp:
-                A(f'  - {mid} 범위 밖 보유 {hp} → 바로 팔지 않고 다음 월간 점검 때 정리')
-    except Exception as x:  # noqa
-        A(f'- 범위 확인 못 함: {x}')
-    cards = mpath('cards.json')
-    if os.path.exists(cards):
-        A('- 종목 근거 카드(어제까지): ' + open(cards, encoding='utf-8').read()[:6000])
+        A(f'- 규칙 모델 자료를 읽지 못함({e})')
 
     # ---------------- 어제 논설과 채점할 조건
     A('\n## 9. 지난 논설과 채점할 조건\n')
