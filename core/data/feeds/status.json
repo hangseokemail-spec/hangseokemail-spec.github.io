@@ -1,17 +1,17 @@
 {
  "_설명": "새 원천 수집기 상태(새 판 3번). 값은 서버 장부에만 — 여기는 개수·오류·시각. fail_streak 3 이상이면 지휘 본부가 본다.",
  "feed-industry": {
-  "at": "2026-12-02T15:59:29+09:00",
+  "at": "2026-12-02T18:42:09+09:00",
   "customs": "ok",
   "customs_rows_added": 0,
-  "dram_rows_added": 23,
+  "dram_rows_added": 0,
   "error_sample": [
    "customs 8542: HTTP 403 · https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
    "customs 854232: HTTP 403 · https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-02T15:59:29+09:00",
+  "last_ok": "2026-12-02T18:42:09+09:00",
   "ok": true,
   "taiwan_rows_added": 20
  },
