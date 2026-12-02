@@ -81,7 +81,10 @@ q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {�
 | 국내 ETF 전체시세 | ka40004 `/api/dostk/etf` | kiwoom-kr 평일 16:30 | 서버 `etf_all.json`, 허브 `kr_etf.json`(개수·Active 대조·괴리 상·하위 5) | Active ETF 탭·Bridge 국내 ETF(shadow) |
 | Active ETF NAV·괴리율 | ka40003 `/api/dostk/etf` | etf-kiwoom-nav 평일 16:25(O-etf-6) | 허브 `core/etf/nav.json` | Active ETF 탭(primary) |
 | 업종별 투자자 순매수·외국인/기관 매매 상위 | ka10051 `/api/dostk/sect` · ka90009 `/api/dostk/rkinfo` | kiwoom-kr 평일 16:30 | 서버 `kr_flow.json`, 허브 `kr_flow.json`(코스피·코스닥 개인·외국인·기관 억원, 상위 5) | Paper·Bridge 한국 시장 한 줄(shadow, 지금 화면에 안 씀) |
-| 미국 신고가/신저가(·시총·거래대금 상위) | usa24101 외 `/api/us/rkinfo` | kiwoom-us 화~토 06:20 | 서버 `us_rank.json`, 허브 `us.json`(rc·msg·개수, 풍향계 nh/nl·Picker hilo와 나란히) | Picker·풍향계 시장 폭 교차 확인(shadow) — **규격 확인 단계** |
+| 미국 일봉 최근 5봉(TOP100·Bridge 종목) | usa06012 `/api/us/chart` 본문 {stk_cd, stex_tp ND·NY·NA} | kiwoom-us 화~토 06:20 | 서버 `us_daily.json`(prices.alt_daily 모양)·`us_exch.json`(거래소 기억), 허브 `us.json` summary.us_daily(풀 종가 대조) | TOP100 미국 일봉 대체(shadow, O-top100-미국일봉대체) |
+| 미국 신고가/신저가(주식 usa24100·ETF usa24101)·업종 수익률(usa23000) | `/api/us/stkinfo`·`/api/us/sect` | (정기 꺼 둠 — 규격 확인 중) | 허브 `us.json` result(시험 결과) | Picker·풍향계 시장 폭 교차 확인(shadow) |
+- 12/3 서버 첫 시험(05:17~05:31): 토큰·ka10081(600행)·ka40004(한 쪽 100행)·ka10051(28행, `flu_rt`·`cur_prc`는 ×100 정수)·ka90009(25행, `*_amt`는 백만원으로 보임) 모두 정상. usa24101·usa24100은 `/api/us/rkinfo`에서 1504(그 주소의 API ID 아님) → `/api/us/stkinfo`에서 받지만 본문 {}이면 이름 순 시세 목록이라 신고/신저 구분 칸을 알아야 함. usa23000은 `/api/us/sect`에서 0행. 규격표 `kiwoom_trs.json`만 고치면 켜진다.
+- 12/3 국내 그림자 맛보기(40종목): 같은 날 종가 일치 25/40(62.5%), 전날 봉도 27/40 — 키움 꼬리표 없음·`_AL`(통합)·`_NX`가 서로 같고 풀(야후) 값만 0.4~2.5% 다름. 마지막 날 시각 차이가 아니라 원천 차이 → 어느 쪽이 KRX 공식 종가인지 제3 원천(공공데이터 주식시세)으로 가린 뒤 전환 판단(회신 replies/2026-12-03-0532-hq-O-hq-키움풀.md).
 - 손 실행: `core/kick/kiwoom.txt`를 한 줄 바꿔 푸시 → `kiwoom-probe`(토큰·국내 TR 넷·미국 본문 후보) → 허브 `core/data/kiwoom/probe.json`·`us.json`.
 - 보관: 서버 날짜 폴더는 90일, 통째로 90일 지난 달은 `archive.py`(매달 1일 03:30)가 드라이브 `AI/원장 보관/금융/<YYYY>/<MM>/kiwoom.tar.gz`로 올리고 확인 뒤 지움. 드라이브 연결이 막혀도 120일 지난 폴더는 kiwoom.py가 지움(서버가 넘치지 않게).
 - 감시: key-health(19:05·07:50)가 토큰 + ka40003 한 건으로 `KIWOOM` 확인 → 거부·실패 3일이면 hq 편지 `급함: 즉시`(기존 흐름). 각 작업의 성공·실패·호출 수는 `core/data/kiwoom/status.json`.
