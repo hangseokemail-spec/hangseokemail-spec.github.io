@@ -29,10 +29,17 @@ import feed  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
-BASE = 'apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService'
-ETF_OPS = ['getETFPriceInfo_V2', 'getETFPriceInfo']   # 주문서가 준 이름(_V2) 먼저, 안 되면 옛 이름
-ETN_OPS = ['getETNPriceInfo_V2', 'getETNPriceInfo']
-ELW_OPS = ['getELWPriceInfo_V2', 'getELWPriceInfo']
+BASE = 'apis.data.go.kr/1160100/service'
+SVC = 'GetSecuritiesProductInfoService'
+
+
+def ops_for(kind):
+    # 주문서가 준 이름(_V2) 먼저. 12/3 05:29 첫 시험: 옛 서비스 아래 _V2 오퍼레이션은 NO_OPENAPI_SERVICE(없음),
+    # 옛 이름은 SERVICE_KEY_IS_NOT_REGISTERED(승인 대기) → 새 판이 서비스 이름째 _V2일 수 있어 그 길도 본다
+    return [f'{SVC}_V2/get{kind}PriceInfo_V2', f'{SVC}_V2/get{kind}PriceInfo', f'{SVC}/get{kind}PriceInfo_V2', f'{SVC}/get{kind}PriceInfo']
+
+
+ETF_OPS, ETN_OPS, ELW_OPS = ops_for('ETF'), ops_for('ETN'), ops_for('ELW')
 COLS = ['srtnCd', 'itmsNm', 'clpr', 'nav', 'stLstgCnt', 'nPptTotAmt', 'trqu', 'trPrc', 'mrktTotAmt', 'bssIdxIdxNm', 'bssIdxClpr', 'fltRt']
 WANT = {'nav': 'NAV', 'nPptTotAmt': '순자산총액', 'stLstgCnt': '상장좌수', 'bssIdxIdxNm': '기초지수명', 'bssIdxClpr': '기초지수 종가'}
 TRAFFIC = '공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건'
@@ -166,7 +173,7 @@ def num(v):
 # ---------------------------------------------------------------- 시험
 def probe(a):
     now = feed.now()
-    out = {'at': now.isoformat(timespec='minutes'), 'order': 'O-hq-증권상품시세', 'service': 'data.go.kr 15094806 ' + BASE,
+    out = {'at': now.isoformat(timespec='minutes'), 'order': 'O-hq-증권상품시세', 'service': 'data.go.kr 15094806 ' + BASE + '/' + SVC + '(_V2)',
            'key': 'DATA_GO_KR_KEY ' + ('있음' if key_forms() else '없음'), 'traffic_limit': TRAFFIC}
     if not key_forms():
         out.update(ok=False, why='DATA_GO_KR_KEY 없음')
