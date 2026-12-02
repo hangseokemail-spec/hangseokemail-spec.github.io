@@ -49,7 +49,7 @@ nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{displa
 
 main{max-width:1120px;margin:0 auto;padding:0 20px 110px}
 .view{display:none} .view.on{display:block}
-.read{max-width:780px}
+.read{max-width:none}
 h2.sec{font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:-.02em;margin:48px 0 14px;padding-top:14px;border-top:2px solid var(--ink)}
 h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(--mute);margin-left:8px;letter-spacing:0}
 .note{font-size:13.5px;color:var(--mute);line-height:1.65}
@@ -66,10 +66,25 @@ h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(
 .dateline b{color:var(--ink);font-weight:700}
 .confirm{margin:-4px 0 8px;font-size:12.5px;color:var(--mute);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}
 .confirm b{color:var(--ink2);font-weight:600}
-h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px);line-height:1.3;letter-spacing:-.035em;margin:0;max-width:920px}
-.lede{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.9;color:var(--ink2);margin:20px 0 0;max-width:780px}
-.review{max-width:780px;margin-top:22px}
-.review p{font-size:16.5px;line-height:1.9;margin:0 0 14px}
+h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px);line-height:1.3;letter-spacing:-.035em;margin:0;max-width:none}
+.lede{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.9;color:var(--ink2);margin:20px 0 0;max-width:none;text-align:justify;word-break:keep-all}
+.review{max-width:none;margin-top:22px}
+.review p{font-size:16.5px;line-height:1.9;margin:0 0 14px;text-align:justify;word-break:keep-all}
+/* 12/2 선생님: 총평 = 오늘 꼭 알아야 할 것에 큰 번호 + 굵은 중제목 → 시간 없으면 굵은 글씨만 */
+.review .kp{display:grid;grid-template-columns:46px 1fr;gap:4px 12px;margin:0 0 22px}
+.review .kp .n{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:38px;line-height:1;color:var(--brass)}
+.review .kp h3{margin:2px 0 0;font-size:19px;line-height:1.45;font-weight:900;letter-spacing:-.02em;text-align:left}
+.review .kp p{margin:6px 0 0}
+.review .kp .links{grid-column:2;margin-top:6px}
+.review .kp .links a{font-size:13.5px;margin-right:12px;color:var(--brass);text-decoration:none;border-bottom:1px solid currentColor}
+@media (max-width:600px){.review .kp{grid-template-columns:34px 1fr}.review .kp .n{font-size:30px}.review .kp h3{font-size:17.5px}}
+#v-wind .wsum{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+#v-wind .wsum>div{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 16px}
+#v-wind .wsum b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+#v-wind .wsum .big{font-size:28px;font-weight:900;letter-spacing:-.02em}
+#v-wind .wsum .big small{font-size:14px;color:var(--mute);margin-left:6px;font-weight:700}
+#v-wind iframe{width:100%;height:1700px;border:1px solid var(--hair);border-radius:14px;margin-top:10px;background:#fff}
+@media (max-width:700px){#v-wind .wsum{grid-template-columns:1fr}#v-wind iframe{height:2200px}}
 .gauge p.take{margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule)}
 .gauge p.take b{color:var(--brass);margin-right:4px}
 .gtexts{display:none}
@@ -460,6 +475,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="brief" aria-selected="true">Brief</button>
+    <button class="tab" role="tab" data-v="wind" aria-selected="false">Wind</button>
     <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio</button>
     <button class="tab" role="tab" data-v="etf" aria-selected="false">Active ETF</button>
     <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
@@ -468,6 +484,7 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 
 <main>
 <section class="view on" id="v-brief" role="tabpanel"><div class="empty">총평을 불러오는 중입니다.</div></section>
+<section class="view" id="v-wind" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-model" role="tabpanel"><div class="empty">모델을 불러오는 중입니다.</div></section>
 <section class="view" id="v-etf" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-lens" role="tabpanel">
@@ -583,10 +600,11 @@ function route() {
   pop.classList.remove('on');
   let [v, a] = location.hash.replace(/^#/, '').split('/');
   if (v === 'street') v = 'etf';  // 11/30 Street MP → Active ETF (옛 주소)
-  const view = ['brief', 'model', 'etf', 'lens'].includes(v) ? v : 'brief';
+  const view = ['brief', 'wind', 'model', 'etf', 'lens'].includes(v) ? v : 'brief';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   if (view === 'brief') showBrief(a);
+  if (view === 'wind') showWind();
   if (view === 'model') showModel();
   if (view === 'etf') showEtf();
   if (view === 'lens') showLens(a);
@@ -643,6 +661,14 @@ const windLine = p => p >= 80 ? `최근 3년 중 상위 ${Math.max(1, 100 - p)}%
 const RISK_LINE = {'정상': '꺾일 신호가 거의 없다.', '주의': '꺾일 신호가 조금 보인다.', '경계': '꺾일 신호가 늘고 있다. 새로 사는 것은 조심.', '위험': '고점에서 꺾일 신호가 많다. 앞으로 2~4주는 조심.', '심각': '꺾일 신호가 크게 켜졌다. 주식을 줄일 때.'};
 
 /* ---------- Brief ---------- */
+function OLDV(e, V) { return `<h2 class="sec">시장의 시각 <small>여러 앱이 시장을 어떻게 보는가</small></h2>
+<div class="views" data-g>
+  <h3>모두가 같이 보는 것</h3>${(V.agree || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<div class="apps">근거: ${esc((v.apps || []).join(', '))}</div></div>`).join('')}
+  <h3>엇갈리는 것</h3>${(V.split || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<ul class="sides">${(v.sides || []).map(x => `<li><b>${esc(x.app)}</b><span>${esc(x.says)}</span></li>`).join('')}</ul></div>`).join('')}
+</div>
+<h2 class="sec">틀렸다고 볼 조건 셋 <small>다음 판부터 채점한다</small></h2>
+<ul class="fals" data-g>${(e.falsifiers || []).map(f => `<li>${esc(f.text)}<span class="m num">${esc(f.metric)} ${esc(f.op)} ${typeof f.value === 'number' ? fmt(f.value, f.value % 1 ? 2 : 0) : esc(f.value)}<span class="by">${sdate(f.by)}까지</span></span></li>`).join('')}</ul>`; }
+
 const STANCE_TAKE = {
   '공격': '오를 힘이 강하다. 망설이기보다 계획한 만큼 사는 편이 낫다.',
   '확대': '흐름이 좋아지고 있다. 조금씩 비중을 늘려도 된다.',
@@ -703,16 +729,11 @@ async function showBrief(date) {
         <p>방향 바늘은 석 달, 위험 바늘은 2~4주를 본다. 오늘처럼 방향은 좋은데 위험도 높으면 "지금은 조금만, 오르는 것이 확인될 때마다 더"가 맞다. 둘 다 좋으면 싣고, 둘 다 나쁘면 줄인다.</p>
       </div></details>
       <div class="read">
-      ${rv.length ? `<h2 class="sec">오늘의 시장 총평</h2><div class="review" data-g>${rv.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+      ${rv.length ? `<h2 class="sec">오늘의 시장 총평 <small>굵은 글씨만 읽어도 오늘의 핵심</small></h2><div class="review" data-g>${rv.map((x, i) => typeof x === 'string' ? `<p>${esc(x)}</p>`
+        : `<div class="kp"><span class="n">${i + 1}</span><h3>${esc(x.t)}</h3><p>${esc(x.b)}</p>${(x.links || []).length ? `<div class="links">${x.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</div>`).join('')}</div>` : ''}
       <h2 class="sec">무엇이 바뀌었고, 무슨 뜻인가</h2>
       <ol class="changes">${(e.changes || []).map(c => `<li data-g><h3>${esc(c.title)}</h3><dl><dt>사실</dt><dd>${esc(c.fact)}</dd><dt>뜻</dt><dd>${esc(c.meaning)}</dd></dl>${(c.links || []).length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ol>
-      <h2 class="sec">시장의 시각 <small>여러 앱이 시장을 어떻게 보는가</small></h2>
-      <div class="views" data-g>
-        <h3>모두가 같이 보는 것</h3>${(V.agree || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<div class="apps">근거: ${esc((v.apps || []).join(', '))}</div></div>`).join('')}
-        <h3>엇갈리는 것</h3>${(V.split || []).map(v => `<div class="v1"><b>${esc(v.what)}</b>${v.detail ? `<p>${esc(v.detail)}</p>` : ''}<ul class="sides">${(v.sides || []).map(x => `<li><b>${esc(x.app)}</b><span>${esc(x.says)}</span></li>`).join('')}</ul></div>`).join('')}
-      </div>
-      <h2 class="sec">틀렸다고 볼 조건 셋 <small>다음 판부터 채점한다</small></h2>
-      <ul class="fals" data-g>${(e.falsifiers || []).map(f => `<li>${esc(f.text)}<span class="m num">${esc(f.metric)} ${esc(f.op)} ${typeof f.value === 'number' ? fmt(f.value, f.value % 1 ? 2 : 0) : esc(f.value)}<span class="by">${sdate(f.by)}까지</span></span></li>`).join('')}</ul>
+      ${rv.some(x => typeof x === 'object') ? `<details class="fold" data-g><summary>틀렸다고 볼 조건 셋 — 채점 숫자</summary><div class="in"><ul class="fals">${(e.falsifiers || []).map(f => `<li>${esc(f.text)}<span class="m num">${esc(f.metric)} ${esc(f.op)} ${typeof f.value === 'number' ? fmt(f.value, f.value % 1 ? 2 : 0) : esc(f.value)}<span class="by">${sdate(f.by)}까지</span></span></li>`).join('')}</ul></div></details>` : OLDV(e, V)}
       ${e.scored ? `<p class="note">지난 판 채점: ${esc(e.scored)}</p>` : ''}
       <h2 class="sec">다가오는 일정</h2>
       <ul class="watch" data-g>${(e.watch || []).map(w => `<li><time>${sdate(w.date)}</time><span>${esc(w.what)}</span></li>`).join('')}</ul>
@@ -720,10 +741,39 @@ async function showBrief(date) {
       </div>`;
     D.curEd = ed; archFill(ed);
     gloss(el);
-    briefInd(el.querySelector('.read') || el, e.asof);
     briefEtf(el.querySelector('.read') || el);
   } catch (err) {
     el.innerHTML = `<div class="empty">총평 파일을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`;
+  }
+}
+
+/* ---------- Wind: 증시 풍향계·현황판을 Bridge 안으로(12/2 선생님 "b로 가자. 개별 수치들이 궁금할 수 있는데 앱을 옮겨 다니는 건 별로")
+   위: 핵심 숫자(판단 문장 없음 — 말은 Brief만) · 가운데: 산업 풍향계 · 아래: 풍향계 앱 전체를 그대로(고치는 곳은 풍향계 한 곳) ---------- */
+async function showWind() {
+  const el = $('#v-wind');
+  if (el.dataset.done) return;
+  try {
+    const [w, t] = await Promise.all([get('/seoks/data/wind.json'), get('../chart/data/market_turn.json').catch(() => null)]);
+    const last = a => Array.isArray(a) ? a[a.length - 1] : a;
+    const score = last(w.w), pct = last(w.pct3y), pct1w = Array.isArray(w.pct3y) ? w.pct3y[w.pct3y.length - 6] : null;
+    const zone = ((w.zones || []).filter(z => score >= z.from).pop() || {}).name || '';
+    const tr = (t && t.turn) || {};
+    el.innerHTML = `
+      <p class="dateline"><b>증시 풍향계</b> · 미국 ${kdate(last(w.dates) || w.end)} 마감 기준 · 숫자만 싣고 해석은 <a href="#brief">Brief</a>가 한다</p>
+      <div class="wsum">
+        <div><b>풍향계 점수 · 구간</b><div class="big num">${fmt(score)}<small>${esc(zone)}</small></div><span class="note">심리 ${fmt(last(w.sent))} · 유동성 ${fmt(last(w.liq))}</span></div>
+        <div><b>최근 3년 백분위</b><div class="big num">${fmt(pct)}<small>/ 100</small></div><span class="note">1주 전 ${pct1w == null ? '—' : fmt(pct1w)}</span></div>
+        <div><b>꼭지 점수 · 바닥 점수</b><div class="big num">${fmt(tr.top_score)}<small>${esc(tr.top_band || '')}</small></div><span class="note">바닥 ${fmt(tr.bottom_score)} ${esc(tr.bottom_band || '')}</span></div>
+      </div>
+      <div class="read" id="wind-ind"></div>
+      <h2 class="sec">풍향계·현황판 전체 <small>지표별 그래프·과거 통계·현황판을 여기서 그대로</small></h2>
+      <iframe id="wind-app" title="증시 풍향계 전체" loading="lazy" src="/seoks/?tab=wind&embed=1"></iframe>
+      <p class="note">따로 열기: <a href="/seoks/?tab=wind">풍향계</a> · <a href="/seoks/?tab=ind">산업 풍향계</a></p>`;
+    el.dataset.done = 1;
+    briefInd($('#wind-ind'), last(w.dates));
+    gloss(el);
+  } catch (err) {
+    el.innerHTML = `<div class="empty">풍향계 자료를 읽지 못했습니다. <a href="/seoks/?tab=wind">풍향계 열기</a></div>`;
   }
 }
 
@@ -1162,7 +1212,8 @@ const AE_WD = d => d ? `${sdate(d)}(${'일월화수목금토'[new Date(d + 'T12:
 const aeHoldDay = b => b.asof_range ? (b.asof_range[0] !== b.asof_range[1] ? `${AE_WD(b.asof_range[0])}~${AE_WD(b.asof_range[1])}` : AE_WD(b.asof_range[0])) : '–';
 const aePriceDay = b => AE_WD(b.price_asof || ((b.bench || {}).spx || {ret: {}}).ret.asof);
 async function loadAE() { D.ae = D.ae || await get('../core/etf/board.json'); return D.ae; }
-const aeB = (e, b, k) => k === 'max' && e.ret && e.ret.bmax && e.ret.bmax[AE_ST.bench] != null ? e.ret.bmax[AE_ST.bench] : ((b.bench[AE_ST.bench] || {}).ret || {})[k];
+const aeB = (e, b, k, bk = AE_ST.bench) => k === 'max' && e.ret && e.ret.bmax && e.ret.bmax[bk] != null ? e.ret.bmax[bk] : ((b.bench[bk] || {}).ret || {})[k];
+const aeBs = (e, b, k) => Object.keys(b.bench).map(bk => { const v = aeB(e, b, k, bk); return `${esc(b.bench[bk].name)} ${v == null ? '–' : (v > 0 ? '+' : '') + fmt(v, 1) + '%'}`; }).join('<br>');  // 12/2 선생님: ETF별 수익률에 S&P500·나스닥100 둘 다
 const aePct = (v, d = 1) => v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${fmt(v, d)}%</span>`;
 function aeAgg(etfs) {
   const m = {};
@@ -1187,7 +1238,7 @@ function aeEtfCard(e, b) {
   const r = e.ret || {}, ch = e.chg || {};
   const chips = (arr, c, lab, f) => arr && arr.length ? `<div class="ae-chg ${c}">${lab} ${arr.map(x => `<span title="${esc(x[1])}">${esc(x[0])}${f ? ' ' + f(x) : ''}</span>`).join('')}</div>` : '';
   return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>
-    <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${esc(bn.name || '')} ${aeB(e, b, k) == null ? '–' : (aeB(e, b, k) > 0 ? '+' : '') + fmt(aeB(e, b, k), 1) + '%'}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
+    <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${aeBs(e, b, k)}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
     ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
     ${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}</div>`;
 }

@@ -56,7 +56,7 @@ if not e:
     print('논설 초안이 없음'); sys.exit(1)
 
 # ---- 틀
-for k in ('headline', 'stance', 'exposure', 'lede', 'review', 'card_summary', 'models_diff', 'changes', 'voices', 'model_today', 'falsifiers', 'watch', 'committee'):
+for k in ('headline', 'stance', 'exposure', 'lede', 'review', 'card_summary', 'changes', 'falsifiers', 'watch', 'committee'):  # 12/2: voices는 총평 안으로, 모델 칸은 협의체 은퇴로 빠짐
     if not e.get(k):
         err.append(f'빈 칸: {k}')
 if e.get('stance') not in ('공격', '확대', '중립', '축소', '방어'):
@@ -81,12 +81,21 @@ for word in ('Alpha', 'Keel', '모델', '지정가', '손절'):
     if word in BRIEF:
         err.append(f"Brief(시장 이야기) 칸에 모델 이야기 '{word}'가 있음 — model_today·changes[].impact·카드로 옮길 것")
 rv = e.get('review') or []
-# 2026-12-02 선생님 "좀 더 길고 자세하게": 권장 문단 6~8개·2,500~3,500자, 막는 선은 5~9개·2,200~3,800자
+# 12/2 선생님 개편: 항목 {t 중제목, b 본문, links} 6~8개 — 옛 문자열 문단도 읽는다
+if isinstance(rv, list) and rv and isinstance(rv[0], dict):
+    for x in rv:
+        if not x.get('t') or not x.get('b'):
+            err.append('총평 항목마다 t(굵은 중제목)와 b(본문)가 있어야 함')
+            break
+        if len(x['t']) > 60:
+            warn.append(f"총평 중제목이 김({len(x['t'])}자, 45자 안 권장): {x['t'][:30]}…")
+    rv = [x.get('t', '') + ' ' + x.get('b', '') for x in rv]
+# 2026-12-02 선생님 "좀 더 길고 자세하게": 권장 6~8개·2,500~3,500자, 막는 선은 5~9개·2,200~3,800자
 if not isinstance(rv, list) or not 5 <= len(rv) <= 9 or not 2200 <= len(''.join(rv)) <= 3800:
     err.append(f"시장 총평(review)은 문단 6~8개, 모두 합쳐 2,500~3,500자(지금 {len(rv) if isinstance(rv, list) else '?'}개·{len(''.join(rv)) if isinstance(rv, list) else '?'}자)")
 elif not 6 <= len(rv) <= 8 or not 2500 <= len(''.join(rv)) <= 3500:
     warn.append(f"시장 총평 권장(문단 6~8개·2,500~3,500자)에서 벗어남: {len(rv)}개·{len(''.join(rv))}자")
-for v in (e.get('voices') or {}).get('agree', []) + (e.get('voices') or {}).get('split', []):
+for v in ((e.get('voices') or {}).get('agree', []) + (e.get('voices') or {}).get('split', [])) if e.get('voices') else []:
     if not v.get('detail'):
         err.append(f"시장의 시각 「{v.get('what')}」에 detail(풀어 쓴 설명)이 없음")
 cs = e.get('card_summary', '')
@@ -109,7 +118,7 @@ for c in e.get('changes', []):
         err.append(f"바뀐 것 「{c.get('title')}」에 근거 링크가 없음")
 body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'review', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
 txt = re.sub(r'"(url|label)": "[^"]*"', '', body)
-plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|detail|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
+plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|detail|apps|sides|app|says|m1|m2|text|metric|op|value|by|t|b|label|url)\b', '', txt)
 if not 3500 <= len(plain) <= 7000:  # 2026-12-02 총평을 늘리며 3,500~7,000(예전 11/30 1,800~5,000)
     warn.append(f'본문 분량 {len(plain)}자(권장 3,500~7,000자, 시장 총평 포함)')
 
