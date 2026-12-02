@@ -83,8 +83,27 @@ h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px
 #v-wind .wsum b{display:block;font-size:13px;color:var(--mute);font-weight:600}
 #v-wind .wsum .big{font-size:28px;font-weight:900;letter-spacing:-.02em}
 #v-wind .wsum .big small{font-size:14px;color:var(--mute);margin-left:6px;font-weight:700}
-#v-wind iframe{width:100%;height:1700px;border:1px solid var(--hair);border-radius:14px;margin-top:10px;background:#fff}
-@media (max-width:700px){#v-wind .wsum{grid-template-columns:1fr}#v-wind iframe{height:2200px}}
+#v-wind .wxnow{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center;margin-top:18px;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:18px 20px}
+#v-wind .wxnow .lab{font-size:13px;color:var(--mute);font-weight:600}
+#v-wind .wxnow .wz{font-family:var(--serif);font-weight:900;font-size:40px;letter-spacing:-.04em;line-height:1.1}
+#v-wind .wxnow .ws{font-size:20px;font-weight:900}#v-wind .wxnow .ws small{font-size:13px;color:var(--mute);margin-left:3px}
+#v-wind .wscale{position:relative;display:flex;gap:3px;height:34px;margin-top:4px}
+#v-wind .wscale i{display:flex;align-items:center;justify-content:center;border-radius:6px;font-style:normal;font-size:12px;font-weight:700;color:#14232e;overflow:hidden;white-space:nowrap}
+#v-wind .wscale .mk{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+#v-wind .wfact{margin:12px 0 0;font-size:15px;line-height:1.7;text-align:justify}
+#v-wind .wsum .big small{font-size:12.5px}
+#v-wind .wapp{margin-top:28px;padding-top:14px;border-top:2px solid var(--ink)}
+#v-wind .wapp .wbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#v-wind .wapp .wtitle{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:-.02em;flex:1}
+#v-wind .wapp .stampw{position:relative;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+#v-wind .wapp .calbtn{border:1px solid var(--rule);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ink);background:#fff}
+#v-wind .wapp .wtabs{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
+#v-wind .wapp .wtab{padding:8px 14px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink2);font-weight:700;font-size:14px;white-space:nowrap}
+#v-wind .wapp .wtab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#v-wind .wapp .wcap{margin:10px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+#v-wind .wapp .sheet{background:transparent!important;border:0!important;padding:0!important;margin-top:8px}
+#v-wind .wload{color:var(--mute);padding:20px 0}
+@media (max-width:700px){#v-wind .wsum{grid-template-columns:1fr}#v-wind .wxnow{grid-template-columns:1fr;gap:10px}#v-wind .wscale i span{display:none}}
 .gauge p.take{margin-top:6px;padding-top:6px;border-top:1px dashed var(--rule)}
 .gauge p.take b{color:var(--brass);margin-right:4px}
 .gtexts{display:none}
@@ -108,16 +127,16 @@ h1.head{font-family:var(--serif);font-weight:900;font-size:clamp(27px,4.6vw,42px
 .diff .same{margin:12px 0 0;font-size:14.5px;color:var(--ink2);padding-top:10px;border-top:1px dashed var(--rule)}
 
 /* 12/2 선생님 "아~ 도망가라는 거구나, 조심하라는 거구나, 사라는 거구나" — 세 계기판을 한 마디로 */
-.verdict{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin-top:22px;padding:16px 20px;border-radius:14px;border:2px solid var(--vc);background:color-mix(in srgb,var(--vc) 9%,#fff)}
-.verdict .word{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;color:var(--vc);line-height:1}
-.verdict .do{font-size:17px;font-weight:800;line-height:1.5;text-align:left}
-.verdict .why{font-size:13.5px;color:var(--ink2);line-height:1.6;text-align:left}
-.verdict .why span{display:inline-block;margin-right:10px;white-space:nowrap}
-.verdict .scale{grid-column:1/-1;display:flex;gap:4px;margin-top:6px}
-.verdict .scale i{flex:1;height:7px;border-radius:4px;background:#dfe5e8}
-.verdict .scale i.on{background:var(--vc)}
-.verdict .ends{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-@media (max-width:600px){.verdict{grid-template-columns:1fr}.verdict .word{grid-row:auto}}
+.bverdict{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin-top:22px;padding:16px 20px;border-radius:14px;border:2px solid var(--vc);background:color-mix(in srgb,var(--vc) 9%,#fff)}
+.bverdict .word{grid-row:span 2;font-family:var(--serif);font-weight:900;font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;color:var(--vc);line-height:1}
+.bverdict .do{font-size:17px;font-weight:800;line-height:1.5;text-align:left}
+.bverdict .why{font-size:13.5px;color:var(--ink2);line-height:1.6;text-align:left}
+.bverdict .why span{display:inline-block;margin-right:10px;white-space:nowrap}
+.bverdict .scale{grid-column:1/-1;display:flex;gap:4px;margin-top:6px}
+.bverdict .scale i{flex:1;height:7px;border-radius:4px;background:#dfe5e8}
+.bverdict .scale i.on{background:var(--vc)}
+.bverdict .ends{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+@media (max-width:600px){.bverdict{grid-template-columns:1fr}.bverdict .word{grid-row:auto}}
 /* 12/2 선생님: 세 모델 원형 그래프 한 줄에 셋 — 비교하기 편하게 */
 .donuts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .donuts3>div{background:var(--card);border:1px solid var(--hair);border-top:4px solid var(--c);border-radius:14px;padding:12px 12px 14px;text-align:center}
@@ -703,7 +722,7 @@ function verdictHtml(e, dir, risk) {
   if (['위험', '심각'].includes(risk.label) && e.stance !== '방어') extra.push('앞으로 2~4주는 급락을 조심');
   if ((dir.pct || 0) >= 80 && ['축소', '방어'].includes(e.stance)) extra.push('크게 빠지는 날 겁먹고 다 팔지는 않는다');
   if ((dir.pct || 0) < 50 && ['공격', '확대'].includes(e.stance)) extra.push('오름세가 오래가지 않을 수 있다');
-  return `<div class="verdict" style="--vc:${v.c}"><div class="word">${esc(v.w)}</div>
+  return `<div class="bverdict" style="--vc:${v.c}"><div class="word">${esc(v.w)}</div>
     <div class="do">${esc(v.d)}${extra.length ? ' 단, ' + esc(extra.join(', ')) + '.' : ''}</div>
     <div class="why"><span>국면 <b>${esc(e.stance)}</b></span><span>방향 바늘 <b>${fmt(dir.pct)}</b>/100</span><span>위험 바늘 <b>${fmt(risk.value)}</b> ${esc(risk.label || '')}</span></div>
     <div class="scale">${['사라', '조금씩 더 사라', '기다려라', '조심해라', '도망가라'].map((x, k) => `<i class="${k === i ? 'on' : ''}" title="${x}"></i>`).join('')}</div>
@@ -779,34 +798,39 @@ async function showBrief(date) {
   }
 }
 
-/* ---------- Wind: 증시 풍향계·현황판을 Bridge 안으로(12/2 선생님 "b로 가자. 개별 수치들이 궁금할 수 있는데 앱을 옮겨 다니는 건 별로")
-   위: 핵심 숫자(판단 문장 없음 — 말은 Brief만) · 가운데: 산업 풍향계 · 아래: 풍향계 앱 전체를 그대로(고치는 곳은 풍향계 한 곳) ---------- */
+/* ---------- Wind: 증시 풍향계를 Bridge 안에 녹여 넣음(12/2 선생님 "억지로 가져온 느낌이 아니라 여기에 딱 들어맞게", "더 직관적이고 보기 편하게")
+   위: 오늘 바람 한 장(구간 막대 + 과거 그 구간 뒤 지수 성적 — 사실만, 판단은 Brief) · 아래: 풍향계 다섯 화면(원본 코드를 Bridge 색으로, desk/wind.js) ---------- */
 async function showWind() {
   const el = $('#v-wind');
   if (el.dataset.done) return;
+  el.dataset.done = 1;
+  el.innerHTML = `<div id="wind-sum"></div><div id="wind-app"></div>`;
   try {
     const [w, t] = await Promise.all([get('/seoks/data/wind.json'), get('../chart/data/market_turn.json').catch(() => null)]);
     const last = a => Array.isArray(a) ? a[a.length - 1] : a;
-    const score = last(w.w), pct = last(w.pct3y), pct1w = Array.isArray(w.pct3y) ? w.pct3y[w.pct3y.length - 6] : null;
-    const zone = ((w.zones || []).filter(z => score >= z.from).pop() || {}).name || '';
+    const score = last(w.w), p3 = last(w.pct3y), pct1w = Array.isArray(w.pct3y) ? w.pct3y[w.pct3y.length - 6] : null;
+    const Z = w.zones || [], zi = Math.max(0, Z.findLastIndex ? Z.findLastIndex(z => score >= z.from) : Z.map(z => score >= z.from).lastIndexOf(true)), zone = Z[zi] || {};
+    const st = ((w.stats || {}).spx || {})['60'] || {}, zs = st[zone.name] || {}, all = st['전체'] || {};
     const tr = (t && t.turn) || {};
-    el.innerHTML = `
-      <p class="dateline"><b>증시 풍향계</b> · 미국 ${kdate(last(w.dates) || w.end)} 마감 기준 · 숫자만 싣고 해석은 <a href="#brief">Brief</a>가 한다</p>
-      <div class="wsum">
-        <div><b>풍향계 점수 · 구간</b><div class="big num">${fmt(score)}<small>${esc(zone)}</small></div><span class="note">심리 ${fmt(last(w.sent))} · 유동성 ${fmt(last(w.liq))}</span></div>
-        <div><b>최근 3년 백분위</b><div class="big num">${fmt(pct)}<small>/ 100</small></div><span class="note">1주 전 ${pct1w == null ? '—' : fmt(pct1w)}</span></div>
-        <div><b>꼭지 점수 · 바닥 점수</b><div class="big num">${fmt(tr.top_score)}<small>${esc(tr.top_band || '')}</small></div><span class="note">바닥 ${fmt(tr.bottom_score)} ${esc(tr.bottom_band || '')}</span></div>
+    const segs = Z.map((z, k) => { const to = k + 1 < Z.length ? Z[k + 1].from : 100; return `<i style="flex:${to - z.from};background:${z.color}${k === zi ? '' : '55'}" title="${esc(z.name)} ${z.from}~${to}"><span>${esc(z.name)}</span></i>`; }).join('');
+    $('#wind-sum').innerHTML = `
+      <p class="dateline"><b>증시 풍향계</b> · 미국 ${kdate(last(w.dates) || w.end)} 마감 · 숫자만 싣고 판단은 <a href="#brief">Brief</a>가 한다</p>
+      <div class="wxnow">
+        <div class="wl"><span class="lab">오늘 시장의 바람</span><div class="wz" style="color:${zone.color || 'var(--ink)'}">${esc(zone.name || '')}</div><div class="ws num">${fmt(score)}<small>점</small></div></div>
+        <div class="wr"><div class="wscale">${segs}<b class="mk" style="left:${Math.min(99, Math.max(1, score))}%"></b></div>
+          <p class="wfact">과거 3년 동안 <b>${esc(zone.name || '')}</b>이었던 날(${fmt(zs.n || 0, 0)}일) 뒤 석 달, S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 날의 비율은 <b>${fmt(zs.win, 0)}%</b>였다. (전체 평균 ${pct(all.mean)}, ${fmt(all.win, 0)}%)</p></div>
       </div>
-      <div class="read" id="wind-ind"></div>
-      <h2 class="sec">풍향계·현황판 전체 <small>지표별 그래프·과거 통계·현황판을 여기서 그대로</small></h2>
-      <iframe id="wind-app" title="증시 풍향계 전체" loading="lazy" src="/seoks/?tab=wind&embed=1"></iframe>
-      <p class="note">따로 열기: <a href="/seoks/?tab=wind">풍향계</a> · <a href="/seoks/?tab=ind">산업 풍향계</a></p>`;
-    el.dataset.done = 1;
-    briefInd($('#wind-ind'), last(w.dates));
-    gloss(el);
+      <div class="wsum">
+        <div><b>최근 3년 백분위</b><div class="big num">${fmt(p3)}<small>/ 100</small></div><span class="note">3년 중 ${fmt(p3)}%의 날보다 바람이 세다 · 1주 전 ${pct1w == null ? '—' : fmt(pct1w)}</span></div>
+        <div><b>두 재료</b><div class="big num">${fmt(last(w.sent))}<small>심리</small> ${fmt(last(w.liq))}<small>돈</small></div><span class="note">점수 = 심리 ${fmt((w.weights || {}).sent * 100, 0)}% + 유동성 ${fmt((w.weights || {}).liq * 100, 0)}%</span></div>
+        <div><b>꼭지 · 바닥 점수</b><div class="big num">${fmt(tr.top_score)}<small>${esc(tr.top_band || '')}</small></div><span class="note">바닥 ${fmt(tr.bottom_score)} ${esc(tr.bottom_band || '')} · Picker 계산</span></div>
+      </div>`;
+    gloss($('#wind-sum'));
   } catch (err) {
-    el.innerHTML = `<div class="empty">풍향계 자료를 읽지 못했습니다. <a href="/seoks/?tab=wind">풍향계 열기</a></div>`;
+    $('#wind-sum').innerHTML = `<div class="empty">풍향계 숫자를 읽지 못했습니다.</div>`;
   }
+  if (!window.WIND) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'wind.js?v=1'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+  if (window.WIND) WIND.mount($('#wind-app'));
 }
 
 /* ---------- Model ---------- */

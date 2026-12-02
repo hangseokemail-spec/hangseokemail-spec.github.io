@@ -147,3 +147,4 @@
 
 - **공동 데이터 풀(새 판 2번, 12/2)**: 시세 `core/data/prices.py` + 지표·사건·일정 `core/data/ledger.py`(문서 `core/data/LEDGER.md`), 공통 종목 키 `core/data/symbols.json`. 앱은 원천을 직접 부르지 않고 읽는 함수만 쓴다. 채우는 수집기 `feed-sec`·`feed-macro`·`feed-industry`·`feed-reports`(서버, 상태 `core/data/feeds/status.json`).
 - **Bridge 탭(12/2)**: Brief · Wind(풍향계·현황판 통째 + 핵심 숫자·산업 풍향계) · Model Portfolio · Active ETF. Lens는 뺌(필요한 종목 정보는 TOP100 종목 카드로). Active ETF 수집 18:30·20:10(보충), 화면 18:50·20:45.
+- **풍향계 통합(12/2 선생님)**: 증시 풍향계는 가판대에서 내리고 Bridge Wind 탭에 녹여 넣음 — `desk/wind.js`가 풍향계 원본 코드(/seoks/assets/app.js·style.css)를 브라우저에서 읽어 Bridge 색으로 바꿔 그린다(내용·계산은 seoks 저장소 한 곳에서만 고침). 맨 위 '오늘 시장의 바람' 한 장(구간 막대 + 과거 그 구간 뒤 S&P 성적). 풍향계 수집·발행은 그대로.
