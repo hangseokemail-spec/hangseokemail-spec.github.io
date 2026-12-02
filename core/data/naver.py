@@ -33,7 +33,23 @@ OFFICIAL = {'day': 25000, 'month': 775000}
 # 앱별 하루 질의 예산(합 ≤ DAY_STOP). 첫 쓰임 Paper·Bridge 아침 한국어 뉴스(12/2 주문).
 APP_BUDGET = {'paper': 400, 'bridge': 300, 'keyhealth': 2, 'hq': 98}
 assert sum(APP_BUDGET.values()) <= DAY_STOP
-URL = {'news': 'https://openapi.naver.com/v1/search/news.json', 'blog': 'https://openapi.naver.com/v1/search/blog.json'}
+# 12/2 19:02 정정: 키는 NAVER API HUB(네이버 클라우드 플랫폼) 발급분 — 옛 openapi.naver.com 주소·X-Naver-Client-* 헤더는 통하지 않음
+URL = {'news': 'https://naverapihub.apigw.ntruss.com/search/v1/news', 'blog': 'https://naverapihub.apigw.ntruss.com/search/v1/blog'}
+KEY_LEN = {'NAVER_CLIENT_ID': 10, 'NAVER_CLIENT_SECRET': 40}   # 정상 길이(옛 20/10 아님) — keyhealth 길이 검사 기준
+
+
+def headers(cid, sec):
+    return {'X-NCP-APIGW-API-KEY-ID': cid, 'X-NCP-APIGW-API-KEY': sec, 'User-Agent': 'seoks-naver/1.0'}
+
+
+def key_shape():
+    """값은 안 찍고 길이만 본다. 맞으면 None, 틀리면 '길이 …' 한 줄."""
+    bad = []
+    for k, n in KEY_LEN.items():
+        got = len(os.environ.get(k, '').strip())
+        if got != n:
+            bad.append(f'{k} 길이 {got}자(정상 {n}자)')
+    return ' · '.join(bad) or None
 
 
 def _path():
@@ -115,7 +131,7 @@ def search(query, kind='news', app='hq', display=20, start=1, sort='date'):
     if not cid or not sec or kind not in URL:
         return None
     url = URL[kind] + '?' + urllib.parse.urlencode({'query': query, 'display': min(int(display), 100), 'start': start, 'sort': sort})
-    hdr = {'X-Naver-Client-Id': cid, 'X-Naver-Client-Secret': sec, 'User-Agent': 'seoks-naver/1.0'}
+    hdr = headers(cid, sec)
     err = None
     for attempt in range(2):                    # 첫 호출 + 재호출 1번까지, 둘 다 센다
         ok, st = _take(app)
@@ -128,7 +144,7 @@ def search(query, kind='news', app='hq', display=20, start=1, sort='date'):
             return doc.get('items', [])
         except RuntimeError as e:
             err = str(e).split(' · ')[0]
-            if 'HTTP 4' in err and 'HTTP 429' not in err:   # 키 거부·잘못된 질의는 다시 부르지 않음
+            if 'HTTP 4' in err:   # 키 거부·잘못된 질의·429(하루 한도 초과)는 다시 부르지 않음
                 break
     _report(error=f'{kind}: {err}')
     return None

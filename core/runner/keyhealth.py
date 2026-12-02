@@ -43,7 +43,7 @@ INFO = {
     'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
     'ALPHAVANTAGE_KEY': ('Alpha Vantage 무료 키(실적 콜 녹취)', 'sudo seoks-secret ALPHAVANTAGE_KEY', 'alphavantage.co > Get Free API Key'),
     'SEC_UA': ('SEC 접속 이름(이름 + 메일)', 'sudo seoks-secret SEC_UA', '"Seoks Research 메일주소" 형식 — 키 아님'),
-    'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'developers.naver.com > Application > 내 애플리케이션 > Seoks App'),
+    'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
@@ -153,11 +153,16 @@ def c_secua(v):  # 12/2 SEC는 키 대신 접속 이름(이름 + 메일)을 요�
 def c_naver():  # 12/2 네이버 검색 — 하루 1번(저녁 회차)만 뉴스 검색 1회, 셈은 core/data/naver.py 장부(본부 상한 1,000/일)
     sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
     import naver
+    shape = naver.key_shape()          # ID 10자·Secret 40자(API HUB 발급분) — 값은 안 찍음
+    if shape:
+        return 'bad', shape
     ok, why = naver._take('keyhealth')
     if not ok:
         return 'skip', '네이버 검색 상한·예산 — ' + str(why)
     code, _, _ = http(naver.URL['news'] + '?query=' + urllib.parse.quote('코스피') + '&display=1',
-                      {'X-Naver-Client-Id': os.environ['NAVER_CLIENT_ID'].strip(), 'X-Naver-Client-Secret': os.environ['NAVER_CLIENT_SECRET'].strip()})
+                      naver.headers(os.environ['NAVER_CLIENT_ID'].strip(), os.environ['NAVER_CLIENT_SECRET'].strip()))
+    if code == 429:
+        return 'skip', '하루 한도 초과(429)'
     return by_status(code), None
 
 
