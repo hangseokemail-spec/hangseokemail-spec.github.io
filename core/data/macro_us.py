@@ -348,6 +348,18 @@ def series(hub):
              'tga_last': (tga.get('rows') or tga.get('data') or [None])[-1] if isinstance(tga.get('rows') or tga.get('data'), list) else None,
              'trial': {'date': '2026-12-03', 'result': '9후보 중 잣대 1~4와 풍향계 개선을 모두 통과한 것 없음 — GDPNow·지준·세계 CB 자산은 방향 통과(1월 재시험)', 'doc': 'core/factors/macro_trial_2026-12-03.md'},
              'status': st}
+    # EIA 원유 상업 재고(O-hq-EIA 12/3) — 원자재 줄에 '5년 같은 주 평균 대비 %·전주 대비 %' 한 칸(값이 없으면 안 넣음)
+    try:
+        ew = (((jload(os.path.join(hub, 'core', 'series', 'us_eia.json')) or {}).get('series') or {}).get('WCESTUS1') or {}).get('last') or {}
+        if ew.get('vs5_pct') is not None:
+            prev = (ew.get('value') or 0) - (ew.get('wow') or 0)
+            board['cmdty_brief']['oil_stock'] = {
+                'name': '원유 재고 5년 평균 대비(%)', 'value': ew['vs5_pct'], 'unit': '%',
+                'chg_1w_pct': round(ew['wow'] / prev * 100, 2) if ew.get('wow') is not None and prev else None,
+                'pos_3y': None, 'date': ew.get('week')}
+            board['more']['EIA 석유 재고'] = 'core/series/us_eia.json'
+    except Exception as e:  # noqa: BLE001
+        st['fail']['eia_brief'] = str(e)[:120]
     jsave(os.path.join(hub, 'core', 'series', 'us_macro_board.json'), board)
     return st
 
