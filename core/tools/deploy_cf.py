@@ -97,9 +97,25 @@ def main():
     ap.add_argument('--out', help='모은 폴더를 남길 곳(기본: 임시 폴더)')
     a = ap.parse_args()
 
-    site = a.out or tempfile.mkdtemp(prefix='seoks-site-')
-    if os.path.exists(site) and a.out:
-        shutil.rmtree(site)
+    # O-hq-배포임시폴더(12/3): 임시 폴더(seoks-site-·seoks-extra-)는 끝나면 반드시 지운다 — 배포마다 약 258MB가 /tmp에 쌓여 디스크 90%가 됐다
+    tmpdirs = []
+    if a.out:
+        site = a.out
+        if os.path.exists(site):
+            shutil.rmtree(site)
+    else:
+        site = tempfile.mkdtemp(prefix='seoks-site-')
+        tmpdirs.append(site)
+    try:
+        build_and_deploy(a, site, tmpdirs)
+    finally:
+        for d in tmpdirs:
+            shutil.rmtree(d, ignore_errors=True)
+        if tmpdirs and a.dry:
+            print(f'임시 폴더 지움: {", ".join(tmpdirs)} (남기려면 --out)')
+
+
+def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
     missing = []
     for name in SUBSITES:
@@ -115,7 +131,9 @@ def main():
     for name, (dst_rel, skip, (repo, branch)) in EXTRA.items():
         src = os.path.join(a.src, name)
         if not os.path.isdir(src):
-            src = os.path.join(tempfile.mkdtemp(prefix='seoks-extra-'), name)
+            tmp = tempfile.mkdtemp(prefix='seoks-extra-')
+            tmpdirs.append(tmp)
+            src = os.path.join(tmp, name)
             r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', branch, f'https://github.com/hangseokemail-spec/{repo}.git', src],
                                capture_output=True, text=True, timeout=300)
             if r.returncode != 0 or not os.path.isdir(src):
