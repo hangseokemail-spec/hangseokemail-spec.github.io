@@ -33,6 +33,9 @@ def brand_of(e):
     return b if b == h else f'{b} ({h})'
 
 
+PARTIAL = set()
+
+
 def toss_closes(codes):
     """종목코드 → [(날짜, 종가)] 오래된 것부터. 토스 비밀값이 없으면 빈 dict."""
     if not (os.environ.get('TOSS_CLIENT_ID') and os.environ.get('TOSS_CLIENT_SECRET')):
@@ -45,11 +48,24 @@ def toss_closes(codes):
     for c in codes:
         for sym in (c, 'A' + c):
             try:
-                r = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': CANDLES, 'adjusted': 'true'})
+                # 토스 candles는 한 번에 최대 200개(openapi count maximum 200) — 300을 주면 아무것도 안 와서 12/2 20:50 판 수익률이
+                # 다 비었다. 200개를 받고 가장 오래된 봉이 아직 올해면 nextBefore로 앞 구간(100개)을 한 번 더 받는다(YTD용 지난해 마지막 종가).
+                r = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': 200, 'adjusted': 'true'})
                 bars = [(b['timestamp'][:10], float(b['closePrice'])) for b in (r or {}).get('candles', []) if b.get('closePrice')]
-                if bars:
-                    out[c] = sorted(bars)
-                    break
+                if not bars:
+                    continue
+                bars = sorted(bars)
+                nb = (r or {}).get('nextBefore')
+                if nb and len(bars) >= 200 and bars[0][0] >= bars[-1][0][:4] + '-01-01':
+                    try:
+                        r2 = t.get('/api/v1/candles', {'symbol': sym, 'interval': '1d', 'count': CANDLES - 200, 'adjusted': 'true', 'before': nb})
+                        more = [(b['timestamp'][:10], float(b['closePrice'])) for b in (r2 or {}).get('candles', []) if b.get('closePrice')]
+                        seen = {d for d, _ in bars}
+                        bars = sorted([x for x in more if x[0] not in seen] + bars)
+                    except (TossError, TypeError, ValueError, KeyError):
+                        PARTIAL.add(c)   # 앞 구간을 못 받음 — 올해 상장으로 잘못 보지 않게 YTD를 비운다
+                out[c] = bars
+                break
             except TossError:
                 continue
             except (TypeError, ValueError, KeyError):
@@ -58,7 +74,7 @@ def toss_closes(codes):
     return out
 
 
-def rets(bars):
+def rets(bars, partial=False):
     if not bars or len(bars) < 2:
         return {}
     last = bars[-1][1]
@@ -75,7 +91,7 @@ def rets(bars):
     prev = [v for d, v in bars if d < y0]
     if prev and prev[-1]:
         out['ytd'] = round((last / prev[-1] - 1) * 100, 2)
-    elif len(bars) < CANDLES and bars[0][1]:
+    elif not partial and len(bars) < CANDLES and bars[0][1]:
         out['ytd'] = round((last / bars[0][1] - 1) * 100, 2)
         out['ytd_from'] = bars[0][0]
     return out
@@ -146,8 +162,8 @@ def main():
     # 수익률
     closes = toss_closes([e['code'] for e in etfs] + [b[0] for b in BENCH.values()])
     for e in etfs:
-        e['ret'] = rets(closes.get(e['code']))
-    bench = {k: {'code': c, 'name': n, 'ret': rets(closes.get(c))} for k, (c, n) in BENCH.items()}
+        e['ret'] = rets(closes.get(e['code']), e['code'] in PARTIAL)
+    bench = {k: {'code': c, 'name': n, 'ret': rets(closes.get(c), c in PARTIAL)} for k, (c, n) in BENCH.items()}
     # '200일'은 ETF마다 출발일이 다를 수 있어(늦게 상장) 기준도 그 ETF 출발일부터 잰다
     for e in etfs:
         f = (e.get('ret') or {}).get('from')
