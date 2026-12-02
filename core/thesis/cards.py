@@ -78,11 +78,26 @@ def card_ai():
                     'asof': last, 'yoy_pct': round(y, 1) if y is not None else None,
                     'history': [[d, round(tot[d] / 1e9, 1)] for d in q],
                     'break': '합계가 전 분기보다 줄어든 분기가 2번 연속', 'status': '닿음' if drops >= 2 else '근처' if drops == 1 else '멀음'})
-        ratios = [caps[s][last] / ocf[s][near(last, ocf[s].keys())] * 100 for s in big
-                  if ocf[s] and near(last, ocf[s].keys()) and ocf[s][near(last, ocf[s].keys())] > 0]
-        r = statistics.mean(ratios) if ratios else None
-        ind.append({'id': 'capex_ocf', 'name': '설비투자 ÷ 영업현금흐름(4사 평균)', 'value': round(r, 1) if r else None, 'unit': '%', 'asof': last,
-                    'break': '80% 초과가 2분기 연속', 'status': status(r, lambda v: v > 80, lambda v: v > 70)})
+        def ratio_at(d):
+            rs = [caps[s][d] / ocf[s][near(d, ocf[s].keys())] * 100 for s in big
+                  if ocf[s] and near(d, ocf[s].keys()) and ocf[s][near(d, ocf[s].keys())] > 0]
+            return statistics.mean(rs) if rs else None
+        r, r_prev = ratio_at(last), ratio_at(q[-2]) if len(q) > 1 else None
+        # 12/2 석스님 결정 B: 많이 쓰는 것만으로는 깨지지 않는다 — 많이 쓰는데(100% 초과가 이어짐) 매출 성장이 꺾일 때 깨짐
+        decel = []
+        for sym, m in rev.items():
+            ks = sorted(m)[-3:]
+            gs = [yoy(m, k) for k in ks]
+            if len(gs) == 3 and None not in gs and gs[2] < gs[1] < gs[0]:
+                decel.append(sym)
+        hot = r is not None and r > 100 and (r_prev or 0) > 100
+        st = '닿음' if hot and len(decel) >= 2 else ('근처' if (r or 0) > 100 or len(decel) >= 2 else '멀음')
+        ind.append({'id': 'capex_ocf', 'name': '설비투자 ÷ 영업현금흐름(4사 평균) + 클라우드 둔화', 'value': round(r, 1) if r else None, 'unit': '%', 'asof': last,
+                    'prev': round(r_prev, 1) if r_prev else None,
+                    'per_company': {s: round(caps[s][last] / ocf[s][near(last, ocf[s].keys())] * 100) for s in big if ocf[s] and near(last, ocf[s].keys())},
+                    'decelerating_2q': decel,
+                    'break': '100% 초과가 2분기 연속이면서, 클라우드 3사 중 2사의 매출 성장이 2분기 연속 둔화 (12/2 석스님 결정 B)',
+                    'status': st, 'note': '100% 초과만이면 근처(경계) — Brief가 매일 경계로 짚는다'})
     g = {s: yoy(m, max(m)) for s, m in rev.items() if m}
     vals = [v for v in g.values() if v is not None]
     ind.append({'id': 'cloud_rev', 'name': '클라우드 3사 매출 성장률(회사 전체 매출 — 클라우드 부문은 실적 한 줄에서)', 'value': {s: round(v, 1) for s, v in g.items() if v is not None},
@@ -98,9 +113,22 @@ def card_semi():
     ind = []
     tw = S('twse:rev_watch_yoy')
     v = tw[-1]['value'] if tw else None
-    ind.append({'id': 'tw_rev', 'name': f'대만 AI·반도체 공급망 {19}사 월매출 합 전년비', 'value': v, 'unit': '%', 'asof': tw[-1]['date'] if tw else None,
+    roles = AXES['semi'].get('tw_roles', {})
+    up, byrole, tot = 0, {}, 0
+    for role, codes in roles.items():
+        cur = ly = 0
+        for c in codes:
+            a, b = S(f'twse:rev_{c}'), S(f'twse:ly_{c}')
+            if a and b and a[-1]['date'] == b[-1]['date']:
+                tot += 1
+                up += a[-1]['value'] > b[-1]['value']
+                cur, ly = cur + a[-1]['value'], ly + b[-1]['value']
+        if ly:
+            byrole[role] = round((cur / ly - 1) * 100, 1)
+    ind.append({'id': 'tw_rev', 'name': '대만 AI 서버 부품·공정 대표 19사 월매출 합 전년비', 'value': v, 'unit': '%', 'asof': tw[-1]['date'] if tw else None,
+                'breadth': f'{up}/{tot}사 증가' if tot else None, 'by_role': byrole,
                 'break': '3개월 연속 감소(전년비 음수)', 'status': status(v, lambda x: False, lambda x: x < 0),
-                'note': '연속 개월 수는 쌓이면서 셈(12/2부터)'})
+                'note': '합계는 TSMC·폭스콘·Quanta가 끈다 — 늘어난 회사 수·역할별을 함께 본다(12/2). 연속 개월 수는 12/2부터 셈'})
     ex = S('customs:exp_hs8542')
     ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
@@ -158,7 +186,7 @@ def build():
     for f in (card_ai, card_semi, card_cyber):
         c = f()
         st = [i['status'] for i in c['indicators']]
-        c.update(made=now, draft=True, touched=st.count('닿음'), near=st.count('근처'), missing=st.count('자료 없음'),
+        c.update(made=now, draft=False, confirmed='2026-12-02 석스님(AI 깨짐 조건 B, 나머지는 초안 그대로 — 언제든 고침)', touched=st.count('닿음'), near=st.count('근처'), missing=st.count('자료 없음'),
                  price_rule='가격은 깨짐 조건이 아니다 — 축 ETF가 150일선 아래 10주면 \'논리 점검 요청\'만')
         out.append(c)
     return out

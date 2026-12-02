@@ -57,6 +57,8 @@ def taiwan(errs):
                 continue
             sid = f'twse:rev_{code}'
             n += ledger.put_series(sid, [{'date': month, 'value': val, 'known_at': known}])
+            if ly:
+                n += ledger.put_series(f'twse:ly_{code}', [{'date': month, 'value': ly, 'known_at': known}])
             ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~(최신 한 달씩 쌓음)',
                             note=f'{TW_WATCH[code]} 월매출')
             months.setdefault(month, {})[code] = (val, known, ly)

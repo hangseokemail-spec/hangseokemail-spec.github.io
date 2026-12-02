@@ -2,17 +2,131 @@
  "_설명": "논리 카드 축 소속(새 판 4번, 2026-12-02 초안 — 석스님과 대화로 확정). 축당 감시 15~20종목. 보유 여부는 여기 쓰지 않는다(공개 저장소).",
  "ai": {
   "thesis": "빅테크의 설비투자가 계속 늘고, 그 돈이 매출로 돌아온다",
-  "capex4": ["MSFT", "GOOGL", "AMZN", "META"],
-  "cloud3": ["MSFT", "GOOGL", "AMZN"],
-  "watch": ["MSFT", "GOOGL", "AMZN", "META", "ORCL", "NVDA", "AVGO", "ANET", "VRT", "CEG", "VST", "PLTR", "NOW", "CRM", "DELL", "SMCI", "ETN", "GEV"]
+  "capex4": [
+   "MSFT",
+   "GOOGL",
+   "AMZN",
+   "META"
+  ],
+  "cloud3": [
+   "MSFT",
+   "GOOGL",
+   "AMZN"
+  ],
+  "watch": [
+   "MSFT",
+   "GOOGL",
+   "AMZN",
+   "META",
+   "ORCL",
+   "NVDA",
+   "AVGO",
+   "ANET",
+   "VRT",
+   "CEG",
+   "VST",
+   "PLTR",
+   "NOW",
+   "CRM",
+   "DELL",
+   "SMCI",
+   "ETN",
+   "GEV"
+  ]
  },
  "semi": {
   "thesis": "AI 수요가 메모리·파운드리·후공정의 병목을 조인다",
-  "inv_days": ["NVDA", "AVGO", "AMD", "MU", "AMAT", "LRCX", "KLAC", "QCOM", "INTC", "ADI", "TXN", "MRVL", "ON", "MCHP"],
-  "watch": ["NVDA", "AVGO", "AMD", "MU", "TSM", "ASML", "AMAT", "LRCX", "KLAC", "QCOM", "INTC", "ADI", "TXN", "MRVL", "ARM", "ON", "MCHP", "SNPS", "CDNS"]
+  "inv_days": [
+   "NVDA",
+   "AVGO",
+   "AMD",
+   "MU",
+   "AMAT",
+   "LRCX",
+   "KLAC",
+   "QCOM",
+   "INTC",
+   "ADI",
+   "TXN",
+   "MRVL",
+   "ON",
+   "MCHP"
+  ],
+  "watch": [
+   "NVDA",
+   "AVGO",
+   "AMD",
+   "MU",
+   "TSM",
+   "ASML",
+   "AMAT",
+   "LRCX",
+   "KLAC",
+   "QCOM",
+   "INTC",
+   "ADI",
+   "TXN",
+   "MRVL",
+   "ARM",
+   "ON",
+   "MCHP",
+   "SNPS",
+   "CDNS"
+  ],
+  "tw_roles": {
+   "파운드리": [
+    "2330",
+    "2303",
+    "5347"
+   ],
+   "칩 설계": [
+    "2454",
+    "2379",
+    "3034",
+    "3443",
+    "3661",
+    "5274"
+   ],
+   "후공정": [
+    "3711"
+   ],
+   "AI 서버 조립": [
+    "2317",
+    "2382",
+    "3231",
+    "6669"
+   ],
+   "전력·냉각": [
+    "2308",
+    "3017"
+   ],
+   "네트워크": [
+    "2345"
+   ],
+   "웨이퍼·컨트롤러": [
+    "6488",
+    "8299"
+   ]
+  }
  },
  "cyber": {
   "thesis": "보안 지출은 경기와 상관없이 늘고 플랫폼으로 모인다",
-  "watch": ["CRWD", "PANW", "FTNT", "ZS", "NET", "OKTA", "S", "TENB", "QLYS", "RBRK", "VRNS", "CYBR", "CHKP", "GEN", "AKAM"]
+  "watch": [
+   "CRWD",
+   "PANW",
+   "FTNT",
+   "ZS",
+   "NET",
+   "OKTA",
+   "S",
+   "TENB",
+   "QLYS",
+   "RBRK",
+   "VRNS",
+   "CYBR",
+   "CHKP",
+   "GEN",
+   "AKAM"
+  ]
  }
 }
