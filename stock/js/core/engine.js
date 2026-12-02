@@ -161,7 +161,11 @@ async function runStatic(s, onProgress) {
   let startYm = s.start ? parseYm(s.start) : earliest;
   if (startYm < earliest) {
     const late = keys.reduce((a, k) => (pxs[k].day[0] > pxs[a].day[0] ? k : a), keys[0]);
-    notes.push(`${nameOf(late)} 데이터가 ${fmtYm(dayToYm(pxs[late].day[0]))}부터 있어서 시작을 ${fmtYm(earliest)}로 늦췄습니다.`);
+    const li = assetInfo(late);
+    // 국내 ETF는 시세 첫날 = 상장일(O-stock-국내ETF 12/3) — 상장이 짧으면 시작을 상장 다음 달로 자동으로 맞춘다
+    notes.push(li && li.m === 'KR' && li.t === 'etf'
+      ? `${nameOf(late)}은(는) ${dayToIso(pxs[late].day[0])}에 상장한 국내 ETF라 시작을 상장 다음 달인 ${fmtYm(earliest)}로 맞췄습니다.`
+      : `${nameOf(late)} 데이터가 ${fmtYm(dayToYm(pxs[late].day[0]))}부터 있어서 시작을 ${fmtYm(earliest)}로 늦췄습니다.`);
     startYm = earliest;
   }
   const lastFull = lastCompleteYm(commonLast, true);
@@ -171,7 +175,12 @@ async function runStatic(s, onProgress) {
     notes.push(`${nameOf(k0)} 시세가 ${dayToIso(commonLast)}까지라 ${fmtYm(dayToYm(commonLast))}은 아직 끝난 달로 보지 않고 ${fmtYm(lastFull)}까지 계산했습니다.`);
   }
   endYm = Math.min(endYm, lastFull);
-  if (endYm < startYm) throw new Error('기간이 너무 짧습니다. 시작·끝 달을 확인해 주세요.');
+  if (endYm < startYm) {
+    const late = keys.reduce((a, k) => (pxs[k].day[0] > pxs[a].day[0] ? k : a), keys[0]);
+    const li = assetInfo(late);
+    if (li && li.m === 'KR' && li.t === 'etf' && dayToYm(pxs[late].day[0]) >= ymAdd(lastFull, -1)) throw new Error(`${nameOf(late)}은(는) ${dayToIso(pxs[late].day[0])}에 상장해 아직 끝난 달이 없어요. 상장 다음 달이 끝나면 백테스트할 수 있어요.`);
+    throw new Error('기간이 너무 짧습니다. 시작·끝 달을 확인해 주세요.');
+  }
 
   const warm = tm ? 460 : 0; // 이동평균 등 신호 계산용 앞 구간
   const fromDay = firstDayOfYm(startYm) - 20 - warm; // 앵커(직전 달 마지막 거래일) 포함용

@@ -701,7 +701,13 @@ function renderEditor(pf) {
   $('#eqW', box)?.addEventListener('click', () => { pf.assets.forEach((a) => { a.w = +(100 / pf.assets.length).toFixed(2); }); renderEditor(pf); markStale(); });
   $('#normW', box)?.addEventListener('click', () => { pf.assets.forEach((a) => { a.w = +(a.w * 100 / sum).toFixed(2); }); renderEditor(pf); markStale(); });
 }
-export function kindLabel(it) { return it.m === 'US' ? (it.t === 'etf' ? '미국 ETF' : it.t === 'fund' ? '미국 펀드' : '미국 주식') : it.m === 'KR' ? (it.t === 'etf' ? '국내상장 ETF' : '국내 주식') : it.g; }
+export function kindLabel(it) { return it.m === 'US' ? (it.t === 'etf' ? '미국 ETF' : it.t === 'fund' ? '미국 펀드' : '미국 주식') : it.m === 'KR' ? (it.t === 'etf' ? `국내 ETF${listedNote(it)}` : '국내 주식') : it.g; }
+/** 국내 ETF 상장 3년 안이면 ' · 2026.10.20 상장'(시세 첫날 = 상장일, 백테스트 시작은 그 다음 달부터 자동) */
+function listedNote(it) {
+  const s = +it.s || 0; if (!s) return '';
+  const now = new Date(); const cut = (now.getFullYear() - 3) * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  return s >= cut ? ` · ${String(s).replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')} 상장` : '';
+}
 
 /** 검색 자동완성(ARIA combobox). allowRequest: DB에 없는 종목 추가 요청 링크 */
 export function attachSearch(input, onPick, allowRequest = false) {

@@ -103,6 +103,54 @@ def naver_etf_list():
              "mcap": (x.get("marketSum") or 0) * 1e8, "nav": x.get("nav")} for x in items]
 
 
+POOL_ROOT = os.environ.get("SEOKS_DATA") or os.path.join(os.environ.get("RUNNER_ROOT", "/srv/seoks"), "data")
+
+
+def _newest(paths, max_days=10):
+    """가장 새 파일(수정 시각 max_days일 안)만."""
+    paths = [x for x in paths if os.path.isfile(x)]
+    if not paths:
+        return None
+    p = max(paths, key=os.path.getmtime)
+    return p if time.time() - os.path.getmtime(p) < max_days * 86400 else None
+
+
+def pool_etf_list():
+    """공동 데이터 풀의 국내 ETF 전체 목록(O-stock-국내ETF 2026-12-03, core/data/SOURCES.md).
+    1순위 공공데이터 증권상품시세(서버 krx_etf/<기준일>.json, T+1 공식) → 2순위 키움 ka40004(서버 kiwoom/<날짜>/etf_all.json).
+    서버에서만 있는 파일이라 없으면 ({}, None) — 그때는 네이버 목록만 쓴다. 앱은 원천을 직접 부르지 않는다."""
+    import glob
+    cands = [("datago", _newest(glob.glob(os.path.join(POOL_ROOT, "krx_etf", "*.json")))),
+             ("kiwoom", _newest(glob.glob(os.path.join(POOL_ROOT, "kiwoom", "*", "etf_all.json"))))]
+    for src, path in cands:
+        if not path:
+            continue
+        try:
+            j = json.load(open(path, encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        rows = j
+        if isinstance(j, dict):
+            rows = j.get("etfs") or j.get("items") or j.get("rows") or j.get("data") or {}
+        out = {}
+        if isinstance(rows, dict):
+            for cd, x in rows.items():
+                nm = (x or {}).get("name") or (x or {}).get("itmsNm") if isinstance(x, dict) else None
+                out[str(cd).strip().upper()[-6:]] = (nm or "").strip()
+        elif isinstance(rows, list):
+            for x in rows:
+                if not isinstance(x, dict):
+                    continue
+                cd = x.get("code") or x.get("srtnCd") or x.get("stk_cd") or x.get("k")
+                nm = x.get("name") or x.get("itmsNm") or x.get("stk_nm") or x.get("n") or ""
+                if cd:
+                    out[str(cd).strip().upper().lstrip("A")[-6:]] = str(nm).strip()
+        out = {k: v for k, v in out.items() if re.fullmatch(r"[0-9A-Z]{6}", k)}
+        if len(out) >= 300:  # 목록이 너무 짧으면 덜 받은 판 — 다음 원천으로
+            return out, src
+    return {}, None
+
+
 # ---------------------------------------------------------------- 야후
 def yahoo_chart(sym, period1=START_TS):
     now = int(time.time()) + 86400
@@ -284,7 +332,7 @@ def build_monthly(items):
             g = "US_ETF"
         elif it["m"] == "KR" and it["t"] == "stock":
             g = "KR_STOCK"
-        elif it["m"] == "KR" and it["t"] == "etf":
+        elif it["m"] == "KR" and it["t"] == "etf" and it.get("rk") != 0:
             g = "KR_ETF"
         if g:
             groups[g].append(it["k"])
@@ -361,7 +409,23 @@ def build_universe():
 
     kospi = naver_stock_rank("KOSPI", 5)   # 상위 500 (이름·시세 목록용)
     kosdaq = naver_stock_rank("KOSDAQ", 3)  # 상위 300
-    etfs = naver_etf_list()
+    # 국내 ETF 목록(O-stock-국내ETF 12/3): 풀(공공데이터 → 키움) + 네이버 — 상장 ETF 전부(레버리지·인버스 포함).
+    # 상장폐지된 것은 어느 목록에도 없어 저절로 빠진다(이미 받은 시세 파일은 남김).
+    pool, pool_src = pool_etf_list()
+    try:
+        etfs = naver_etf_list()
+    except Exception as e:  # noqa: BLE001
+        if not pool:
+            raise
+        log(f"  네이버 ETF 목록 실패 — 풀({pool_src})만 씀: {str(e)[:80]}")
+        etfs = []
+    have = {e["code"] for e in etfs}
+    for cd, nm in pool.items():
+        if cd not in have:
+            etfs.append({"code": cd, "name": nm or cd, "price": None, "mcap": 0, "nav": None})
+    global KR_ETF_SRC
+    KR_ETF_SRC = {"src": pool_src or "naver", "pool": len(pool), "naver": len(have), "all": len(etfs)}
+    log(f"  국내 ETF 목록 {len(etfs)}개 (풀 {pool_src or '없음'} {len(pool)} · 네이버 {len(have)})")
     kr_all = {"stocks": [], "etfs": []}
     for s in kospi + kosdaq:
         kr_all["stocks"].append([s["code"], s["name"], s["ex"], s["price"], s["mcap"], s["shares"]])
@@ -382,12 +446,16 @@ def build_universe():
                   "shares": (s or {}).get("shares")})
     kw = re.compile("|".join(re.escape(k) for k in KR_ETF_KEYWORDS))
     for i, e in enumerate(etfs):
-        if i < 250 or kw.search(e["name"]):
-            if e["code"] in seen:
-                continue
-            seen.add(e["code"])
-            U.append({"k": e["code"], "y": f"{e['code']}.KS", "n": e["name"], "m": "KR", "t": "etf",
-                      "g": "국내 ETF", "cur": "KRW", "al": []})
+        if e["code"] in seen:
+            continue
+        seen.add(e["code"])
+        row = {"k": e["code"], "y": f"{e['code']}.KS", "n": e["name"], "m": "KR", "t": "etf",
+               "g": "국내 ETF", "cur": "KRW", "al": []}
+        # 순위 전략(국내 ETF 목록 monthly_KR_ETF)은 예전 후보 그대로(시총 상위 250 + 키워드) — 전부 넣으면
+        # 레버리지·인버스가 모멘텀·저변동성 순위에 섞여 전략 뜻이 바뀐다. 나머지는 직접 고르기·검색용(rk 0).
+        if not (i < 250 or kw.search(e["name"])):
+            row["rk"] = 0
+        U.append(row)
 
     extra = os.path.join(DATA, "extra_tickers.txt")
     if os.path.exists(extra):
@@ -406,6 +474,7 @@ def build_universe():
     return U, kr_all
 
 
+KR_ETF_SRC = {}  # 국내 ETF 목록 원천·개수(meta.json kr_etf)
 FULL = False  # --full 이면 모든 종목을 처음부터 다시 받음
 
 
@@ -806,6 +875,7 @@ def main():
         "updated": now, "fetched": len(ok), "incremental": modes["inc"], "full": modes["full"],
         "failed": fail, "files_changed": changed,
         "tr_check_worst": bad,
+        "kr_etf": KR_ETF_SRC,
         "us_expect": exp, "us_stale": us_stale[:100], "us_stale_n": len(us_stale), "us_stale_fund": us_stale_fund,
     })
     log(f"done ok={len(ok)} (증분 {modes['inc']}, 전체 {modes['full']}) fail={len(fail)} changed={changed}")
