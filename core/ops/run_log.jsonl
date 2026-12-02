@@ -152,3 +152,5 @@
 {"kind": "api", "date": "2026-12-03", "at": "05:30:11", "app": "hq", "task": "", "service": "fiscaldata", "model": "-", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 3.0, "note": null}
 {"kind": "api", "date": "2026-12-03", "at": "05:30:11", "app": "hq", "task": "", "service": "kalshi", "model": "-", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 4.0, "note": null}
 {"kind": "api", "date": "2026-12-03", "at": "05:30:11", "app": "hq", "task": "", "service": "polymarket", "model": "-", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 7.0, "note": null}
+{"kind": "run", "date": "2026-12-03", "at": "05:31:22", "app": "hq", "task": "O-hq-증권상품시세", "start": "05:06", "end": "05:36", "edition": "자동", "late_min": null, "missing": null, "note": "A 실행기 바로 실행 — 주 세션 토큰은 재는 길 없음, 하위 일꾼 없음"}
+{"kind": "api", "date": "2026-12-03", "at": "05:31:22", "app": "hq", "task": "", "service": "datagokr", "model": "etf-probe", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 12.0, "note": "공공데이터포털 증권상품시세 시험 호출 12건(서버, 키 승인 대기) · 일일 트래픽 한도 개발계정 10,000건/오퍼레이션"}
