@@ -7,6 +7,7 @@
   드라이브에 올라간 것(크기·MD5)을 확인한 뒤에만 서버에서 지운다(core/storage/README.md 세 층).
 - --ledger면 seoks-ledger snap/{toss,kis,finviz,top100_quotes}/<YYYY-MM-DD>/ 중 90일 지난 날짜 폴더도
   달마다 snap-<원천>.tar.gz 로 같은 자리에 올리고 확인 뒤 git rm(커밋은 작업이 함).
+- 같은 길로 서버 krx_etf/<날짜>.json(공공데이터 증권상품시세 하루치, O-hq-증권상품시세)도 krx_etf.jsonl.gz 로.
 - bars/(종목별 긴 일봉)는 옮기지 않는다 — 앱 판정에 쓰는 작업 시계열이고 야후에서 언제든 다시 지을 수 있다.
 - 드라이브 연결: rclone 원격 'seoks-drive:'가 있으면 그것, 없으면 환경 변수 GDRIVE_RCLONE_TOKEN(backup.sh와 같은 방식, 설정 파일에 토큰을 쓰지 않음).
   둘 다 없으면 아무것도 지우지 않고 manifest.json archive에 '드라이브 연결 없음'과 기다리는 달만 적는다(실패로 치지 않음).
@@ -110,7 +111,8 @@ def main():
     tmp = os.path.join(pool, 'archive_tmp'); os.makedirs(tmp, exist_ok=True)
     report = {'at': P.now_kst().isoformat(timespec='minutes'), 'cutoff': cutoff.isoformat(), 'moved': [], 'pending': [], 'deleted_files': 0}
     jobs = []
-    for kind, pat, name, packer in (('journal', '*.csv', 'prices.csv.gz', pack_journal), ('intraday', '*.jsonl', 'intraday.jsonl.gz', pack_lines)):
+    for kind, pat, name, packer in (('journal', '*.csv', 'prices.csv.gz', pack_journal), ('intraday', '*.jsonl', 'intraday.jsonl.gz', pack_lines),
+                                    ('../krx_etf', '20??-??-??.json', 'krx_etf.jsonl.gz', pack_lines)):   # O-hq-증권상품시세 12/3 — 한 줄 JSON 하루치
         for ym, fs in months_due(glob.glob(os.path.join(pool, kind, pat)), cutoff).items():
             jobs.append((ym, name, fs, packer, None))
     if a.ledger:

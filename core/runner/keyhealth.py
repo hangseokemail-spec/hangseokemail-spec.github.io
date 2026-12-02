@@ -41,7 +41,7 @@ INFO = {
     'KIWOOM': ('키움증권 REST API(조회 전용)', 'sudo seoks-secret KIWOOM_APP_KEY · KIWOOM_APP_SECRET', 'openapi.kiwoom.com > 앱키 관리(허용 IP 3.34.169.45 확인, 실전)'),
     'KIS': ('한국투자증권 Open API', 'sudo seoks-secret KIS_APP_KEY · KIS_APP_SECRET', 'apiportal.koreainvestment.com > 앱 관리'),
     'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
-    'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
+    'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입·증권상품시세)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
     'ALPHAVANTAGE_KEY': ('Alpha Vantage 무료 키(실적 콜 녹취)', 'sudo seoks-secret ALPHAVANTAGE_KEY', 'alphavantage.co > Get Free API Key'),
     'SEC_UA': ('SEC 접속 이름(이름 + 메일)', 'sudo seoks-secret SEC_UA', '"Seoks Research 메일주소" 형식 — 키 아님'),
     'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
@@ -124,15 +124,25 @@ def c_finviz(v):
     return by_status(code), None
 
 
-def c_datagokr(v):  # 12/2 관세청 품목별 수출입실적(반도체 HS 8542)
-    code, _, b = http('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + urllib.parse.quote(v, safe='')
-                      + '&strtYymm=202509&endYymm=202509&hsSgn=8542')
-    t = b.decode('utf-8', 'ignore')
-    if '<resultCode>00' in t or '"resultCode":"00"' in t:
-        return 'ok', None
-    if 'NOT_REGISTERED' in t or 'SERVICE_KEY' in t or code in (401, 403):
-        return 'bad', None
-    return 'err', None
+def c_datagokr(v):  # 12/2 관세청 품목별 수출입실적(반도체 HS 8542) · 12/3 증권상품시세(O-hq-증권상품시세) — 키는 하나, 활용신청은 API마다
+    k = v if '%' in v else urllib.parse.quote(v, safe='')
+    got = {}
+    for name, url in (('관세청', 'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + k
+                       + '&strtYymm=202509&endYymm=202509&hsSgn=8542'),
+                      ('증권상품시세', 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo?serviceKey=' + k
+                       + '&resultType=json&numOfRows=1&pageNo=1')):
+        code, _, b = http(url)
+        t = b.decode('utf-8', 'ignore')
+        if '<resultCode>00' in t or '"resultCode":"00"' in t:
+            got[name] = 'ok'
+        elif 'NOT_REGISTERED' in t or 'SERVICE_KEY' in t or code in (401, 403):
+            got[name] = 'bad'
+        else:
+            got[name] = 'err'
+    why = ' · '.join(f'{n} {s}' for n, s in got.items())
+    if 'ok' in got.values():   # 키 자체는 살아 있음 — 못 쓰는 API는 활용신청·승인 문제
+        return 'ok', why
+    return ('bad' if 'bad' in got.values() else 'err'), why
 
 
 def c_alphav(v):  # 12/2 실적 콜 녹취 시험용(무료 하루 25회 — 확인은 1회)

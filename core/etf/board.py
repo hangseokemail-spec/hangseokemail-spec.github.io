@@ -186,6 +186,19 @@ def main():
                     by[k] = round((bars[-1][1] / base - 1) * 100, 2)
             e['ret']['bytd'] = by
 
+    # 설정·환매 어림(O-hq-증권상품시세 12/3) — 공공데이터 증권상품시세(T+1)로 etf-krx-daily가 만든 core/data/krx_etf/flows.json.
+    # ETF별 최근 5거래일 (상장좌수 변화 × NAV) 합, 억원. 파일·값이 없으면 칸을 넣지 않는다(그림자부터 — 화면 한 줄은 사실만)
+    fund_asof = None
+    try:
+        fl = json.load(open(os.path.join(HERE, '..', 'data', 'krx_etf', 'flows.json'), encoding='utf-8'))
+        fund_asof = fl.get('asof')
+        for e in etfs:
+            f = (fl.get('etfs') or {}).get(e['code'])
+            if f and f.get('f5') is not None:
+                e['fund'] = {'f5': f['f5'], 'd1': f.get('d1'), 'n': f.get('n'), 'aum': f.get('aum'), 'asof': fund_asof}
+    except (OSError, ValueError):
+        pass
+
     # 집계
     N = len(etfs)
 
@@ -232,7 +245,7 @@ def main():
            'n_etfs': N, 'n_houses': len({e.get('house') for e in etfs}), 'n_brands': len(houses),
            'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS) + ['ytd'],
            'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
-           'n_ok': n_ok,
+           'n_ok': n_ok, 'fund_asof': fund_asof,
            'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유 · 샀다/팔았다는 바로 앞 거래일 대비 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 지난 호에서도 Active ETF를 볼 수 있게(12/2 20:36 선생님) — 그날(KST) 마지막 판을 core/etf/hist/<날짜>.json 에 남긴다
