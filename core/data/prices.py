@@ -446,6 +446,59 @@ def paper_marker(bars, hist_days=0):
     return o
 
 
+ALT_SRCS = ('kiwoom', 'alpaca')   # 미국 일봉 대체 순서(SOURCES.md 4절: 키움 1 → 알파카 2)
+
+
+def alt_root(src):
+    """대체 원천 서버 자리: 키움 core/data/kiwoom.py data_root, 알파카 core/data/alpaca.py data_root와 같게"""
+    if src == 'kiwoom' and os.environ.get('KIWOOM_DATA'):
+        return os.environ['KIWOOM_DATA']
+    for base in (os.environ.get('RUNNER_ROOT'), '/srv/seoks'):
+        if base and os.path.isdir(os.path.join(base, 'data', src)):
+            return os.path.join(base, 'data', src)
+    return None
+
+
+def alt_daily(tickers, date=None, srcs=ALT_SRCS, days_back=3, now=None):
+    """미국 일봉 대체 원천(O-top100-미국일봉대체 12/3) — 야후가 실패한 날 앱이 비교·대체용으로 읽는 자리.
+    풀 작업이 이미 받아 둔 서버 파일만 읽는다(원천을 부르지 않음): `<원천 자리>/<KST 날짜>/us_daily.json`
+    모양 {'feed', 'rows': 'd,o,h,l,c,v', 'syms': {야후 기호: [[d,o,h,l,c,v], …]}} — 알파카는 alpaca-daily(07:52, SIP),
+    키움 usa06012는 규격 확인 뒤 같은 모양으로 쓰면 저절로 읽힌다(없으면 건너뜀).
+    돌려줌 {종목: {원천: {'date','open','high','low','close','volume','feed','file'}}} — date를 주면 그날 봉만, 없으면 마지막 봉.
+    KST 오늘부터 days_back일 폴더를 새것부터 본다."""
+    want = list(dict.fromkeys(tickers))
+    out = {}
+    today = (now or now_kst()).date()
+    for src in srcs:
+        base = alt_root(src)
+        if not base:
+            continue
+        left = set(want)
+        for k in range(days_back + 1):
+            if not left:
+                break
+            day = (today - dt.timedelta(days=k)).isoformat()
+            p = os.path.join(base, day, 'us_daily.json')
+            try:
+                with open(p, encoding='utf-8') as f:
+                    j = json.load(f)
+            except (OSError, ValueError):
+                continue
+            syms = j.get('syms') or {}
+            for t in list(left):
+                rows = syms.get(t) or syms.get(t.replace('.', '-')) or []
+                if date:
+                    rows = [r for r in rows if r and r[0] == date]
+                if not rows:
+                    continue
+                r = rows[-1]
+                out.setdefault(t, {})[src] = {'date': r[0], 'open': r[1], 'high': r[2], 'low': r[3], 'close': r[4],
+                                              'volume': r[5] if len(r) > 5 else None, 'feed': j.get('feed') or '',
+                                              'file': f'{src}/{day}/us_daily.json'}
+                left.discard(t)
+    return out
+
+
 if __name__ == '__main__':  # 손 점검: python3 prices.py AAPL ^GSPC KRW=X
     ts = sys.argv[1:] or ['SPY']
     r = get_daily(ts, since=dt.date.today() - dt.timedelta(days=10), app='cli')
