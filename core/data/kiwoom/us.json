@@ -1,303 +1,17 @@
 {
- "made": "2026-12-03T05:29+09:00",
+ "made": "2026-12-03T06:37+09:00",
  "ok": true,
  "asof": "2026-12-03",
- "result": {
-  "us_hilo@/api/us/stkinfo": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 25,
-   "pages": 1,
-   "body": {}
-  },
-  "us_hilo": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 75,
-   "pages": 3,
-   "body": {},
-   "path": "/api/us/stkinfo",
-   "keys": [
-    "acc_trde_qty",
-    "buy_bid",
-    "cur_prc",
-    "flu_rt",
-    "high_pric",
-    "low_pric",
-    "mgn_type",
-    "pre_trde_rt",
-    "pred_pre",
-    "pred_pre_sig",
-    "pred_trde_qty",
-    "sel_bid",
-    "stex_tp",
-    "stk_cd",
-    "stk_enm",
-    "stk_nm"
-   ],
-   "first3": [
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAAA",
-     "stk_nm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION",
-     "stk_enm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION ETF",
-     "cur_prc": "+29.7400",
-     "pred_pre_sig": "2",
-     "pred_pre": "+0.1100",
-     "flu_rt": "+0.37",
-     "acc_trde_qty": "11066",
-     "pre_trde_rt": "-47.17",
-     "sel_bid": "+29.7400",
-     "buy_bid": "+29.7000",
-     "high_pric": "29.6800",
-     "low_pric": "29.4700",
-     "pred_trde_qty": "20949"
-    },
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAAU",
-     "stk_nm": "금현물 골드만삭스 ETF",
-     "stk_enm": "GOLDMAN SACHS PHYSICAL GOLD ETF UNIT",
-     "cur_prc": "+36.1050",
-     "pred_pre_sig": "2",
-     "pred_pre": "+0.5350",
-     "flu_rt": "+1.50",
-     "acc_trde_qty": "290554",
-     "pre_trde_rt": "-78.08",
-     "sel_bid": "+36.1100",
-     "buy_bid": "+36.1000",
-     "high_pric": "35.9950",
-     "low_pric": "35.4350",
-     "pred_trde_qty": "1326070"
-    },
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAOG",
-     "stk_nm": "레버리지셰어즈 어플라이드 옵토일렉트로",
-     "stk_enm": "LEVERAGE SHARES 2X LONG AAOI DAILY ETF",
-     "cur_prc": "-0.2493",
-     "pred_pre_sig": "5",
-     "pred_pre": "-0.0084",
-     "flu_rt": "-3.26",
-     "acc_trde_qty": "1333292",
-     "pre_trde_rt": "-74.40",
-     "sel_bid": "-0.2497",
-     "buy_bid": "-0.2486",
-     "high_pric": "0.2792",
-     "low_pric": "0.2312",
-     "pred_trde_qty": "5208456"
-    }
-   ],
-   "stex": [
-    "NA"
-   ]
-  },
-  "us_hilo_stk@/api/us/stkinfo": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 25,
-   "pages": 1,
-   "body": {}
-  },
-  "us_hilo_stk": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 75,
-   "pages": 3,
-   "body": {},
-   "path": "/api/us/stkinfo",
-   "keys": [
-    "acc_trde_qty",
-    "buy_bid",
-    "cur_prc",
-    "flu_rt",
-    "high_pric",
-    "low_pric",
-    "mgn_type",
-    "pre_trde_rt",
-    "pred_pre",
-    "pred_pre_sig",
-    "pred_trde_qty",
-    "sel_bid",
-    "stex_tp",
-    "stk_cd",
-    "stk_enm",
-    "stk_nm"
-   ],
-   "first3": [
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAAA",
-     "stk_nm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION",
-     "stk_enm": "AMPLIUS AGGRESSIVE ASSET ALLOCATION ETF",
-     "cur_prc": "+29.7400",
-     "pred_pre_sig": "2",
-     "pred_pre": "+0.1100",
-     "flu_rt": "+0.37",
-     "acc_trde_qty": "11066",
-     "pre_trde_rt": "-47.17",
-     "sel_bid": "+29.7400",
-     "buy_bid": "+29.7000",
-     "high_pric": "29.6800",
-     "low_pric": "29.4700",
-     "pred_trde_qty": "20949"
-    },
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAAU",
-     "stk_nm": "금현물 골드만삭스 ETF",
-     "stk_enm": "GOLDMAN SACHS PHYSICAL GOLD ETF UNIT",
-     "cur_prc": "+36.1050",
-     "pred_pre_sig": "2",
-     "pred_pre": "+0.5350",
-     "flu_rt": "+1.50",
-     "acc_trde_qty": "290554",
-     "pre_trde_rt": "-78.08",
-     "sel_bid": "+36.1100",
-     "buy_bid": "+36.1000",
-     "high_pric": "35.9950",
-     "low_pric": "35.4350",
-     "pred_trde_qty": "1326070"
-    },
-    {
-     "mgn_type": "100",
-     "stex_tp": "NA",
-     "stk_cd": "AAOG",
-     "stk_nm": "레버리지셰어즈 어플라이드 옵토일렉트로",
-     "stk_enm": "LEVERAGE SHARES 2X LONG AAOI DAILY ETF",
-     "cur_prc": "-0.2493",
-     "pred_pre_sig": "5",
-     "pred_pre": "-0.0084",
-     "flu_rt": "-3.26",
-     "acc_trde_qty": "1333292",
-     "pre_trde_rt": "-74.40",
-     "sel_bid": "-0.2497",
-     "buy_bid": "-0.2486",
-     "high_pric": "0.2792",
-     "low_pric": "0.2312",
-     "pred_trde_qty": "5208456"
-    }
-   ],
-   "stex": [
-    "NA"
-   ]
-  },
-  "us_daily@/api/us/chart": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 100,
-   "pages": 1,
-   "body": {
-    "stk_cd": "AAPL",
-    "stex_tp": "ND"
-   }
-  },
-  "us_daily": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 100,
-   "pages": 1,
-   "body": {
-    "stk_cd": "AAPL",
-    "stex_tp": "ND"
-   },
-   "path": "/api/us/chart",
-   "keys": [
-    "acc_trde_prica",
-    "acc_trde_qty",
-    "cur_prc",
-    "dt",
-    "flu_rt",
-    "high_pric",
-    "low_pric",
-    "open_pric",
-    "pred_pre",
-    "upd_rt",
-    "upd_stkpc_tp"
-   ],
-   "first3": [
-    {
-     "cur_prc": "351.5750",
-     "pred_pre": "+0.3850",
-     "flu_rt": "+0.11",
-     "acc_trde_qty": "11191289",
-     "acc_trde_prica": "3932670709",
-     "open_pric": "352.0050",
-     "high_pric": "352.3050",
-     "low_pric": "349.4600",
-     "dt": "20261202",
-     "upd_stkpc_tp": "",
-     "upd_rt": ""
-    },
-    {
-     "cur_prc": "351.1900",
-     "pred_pre": "-2.8100",
-     "flu_rt": "-0.80",
-     "acc_trde_qty": "38480745",
-     "acc_trde_prica": "13802903006",
-     "open_pric": "350.9850",
-     "high_pric": "351.7200",
-     "low_pric": "348.4500",
-     "dt": "20261201",
-     "upd_stkpc_tp": "",
-     "upd_rt": ""
-    },
-    {
-     "cur_prc": "354.0000",
-     "pred_pre": "-4.5400",
-     "flu_rt": "-1.28",
-     "acc_trde_qty": "62214861",
-     "acc_trde_prica": "22061486203",
-     "open_pric": "359.0450",
-     "high_pric": "359.4400",
-     "low_pric": "352.1100",
-     "dt": "20261130",
-     "upd_stkpc_tp": "",
-     "upd_rt": ""
-    }
-   ],
-   "stex": [
-    ""
-   ]
-  },
-  "us_sect@/api/us/sect": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 0,
-   "pages": 1,
-   "body": {}
-  },
-  "us_sect": {
-   "http": 200,
-   "rc": 0,
-   "msg": "정상적으로 처리되었습니다",
-   "rows": 0,
-   "pages": 1,
-   "body": {},
-   "path": "/api/us/sect"
-  }
- },
+ "result": {},
  "summary": {
   "wind_nh": {
-   "d": "2026-12-01",
-   "v": 96.0,
+   "d": "2026-12-02",
+   "v": 125.0,
    "src": "풍향계 data/db (Finviz)"
   },
   "wind_nl": {
-   "d": "2026-12-01",
-   "v": 136.0,
+   "d": "2026-12-02",
+   "v": 116.0,
    "src": "풍향계 data/db (Finviz)"
   },
   "picker_at_high": {
@@ -306,12 +20,100 @@
    "of": 521,
    "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
   },
-  "kiwoom": {
-   "rows": 75
+  "kiwoom": {},
+  "us_daily": {
+   "universe": 128,
+   "got": 126,
+   "fail_n": 2,
+   "fails": [
+    "BRK-A",
+    "BRK-B"
+   ],
+   "compared": 126,
+   "match_rate": 0.627,
+   "diff_n": 47,
+   "top_diffs": [
+    {
+     "sym": "CRM",
+     "d": "2026-12-02",
+     "kiwoom": 174.6,
+     "pool": 192.37,
+     "pct": -9.24
+    },
+    {
+     "sym": "ISRG",
+     "d": "2026-12-02",
+     "kiwoom": 429.5263,
+     "pool": 420.49,
+     "pct": 2.15
+    },
+    {
+     "sym": "SAP",
+     "d": "2026-12-02",
+     "kiwoom": 202.0,
+     "pool": 205.44,
+     "pct": -1.67
+    },
+    {
+     "sym": "MUFG",
+     "d": "2026-12-02",
+     "kiwoom": 20.9,
+     "pool": 20.57,
+     "pct": 1.6
+    },
+    {
+     "sym": "EWT",
+     "d": "2026-12-02",
+     "kiwoom": 92.4,
+     "pool": 91.22,
+     "pct": 1.29
+    },
+    {
+     "sym": "IGV",
+     "d": "2026-12-02",
+     "kiwoom": 99.2,
+     "pool": 100.4,
+     "pct": -1.2
+    },
+    {
+     "sym": "AZN",
+     "d": "2026-12-02",
+     "kiwoom": 184.3,
+     "pool": 186.41,
+     "pct": -1.13
+    },
+    {
+     "sym": "SHOP",
+     "d": "2026-12-02",
+     "kiwoom": 141.21,
+     "pool": 142.56,
+     "pct": -0.95
+    },
+    {
+     "sym": "CRWD",
+     "d": "2026-12-02",
+     "kiwoom": 237.124,
+     "pool": 239.25,
+     "pct": -0.89
+    },
+    {
+     "sym": "TJX",
+     "d": "2026-12-02",
+     "kiwoom": 137.6,
+     "pool": 136.62,
+     "pct": 0.72
+    }
+   ],
+   "asof": "2026-12-02",
+   "exchanges": {
+    "ND": 39,
+    "NY": 84,
+    "NA": 3
+   }
   }
  },
  "note": "미국 순위 TR은 규격 확인 단계(kiwoom_trs.json) — 오류 문구(rc·msg)로 본문 칸을 맞춘다. 신고가/신저가 개수는 풍향계·Picker와 교차 확인만(그림자)",
- "calls": 12,
+ "calls": 222,
  "token": {
   "ok": true,
   "cached": true,

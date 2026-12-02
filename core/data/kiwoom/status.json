@@ -1,6 +1,6 @@
 {
  "_설명": "키움 REST 원천 요약(O-hq-키움풀). 원본은 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 — core/data/PRICES.md 8절. 모두 그림자(점수·화면에 안 씀)",
- "updated": "2026-12-03T05:29+09:00",
+ "updated": "2026-12-03T06:37+09:00",
  "parts": {
   "diag": {
    "made": "2026-12-03T05:29+09:00",
@@ -38,18 +38,18 @@
    "token_ok": true
   },
   "us": {
-   "made": "2026-12-03T05:29+09:00",
+   "made": "2026-12-03T06:37+09:00",
    "asof": "2026-12-03",
    "ok": true,
    "summary": {
     "wind_nh": {
-     "d": "2026-12-01",
-     "v": 96.0,
+     "d": "2026-12-02",
+     "v": 125.0,
      "src": "풍향계 data/db (Finviz)"
     },
     "wind_nl": {
-     "d": "2026-12-01",
-     "v": 136.0,
+     "d": "2026-12-02",
+     "v": 116.0,
      "src": "풍향계 data/db (Finviz)"
     },
     "picker_at_high": {
@@ -58,11 +58,99 @@
      "of": 521,
      "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
     },
-    "kiwoom": {
-     "rows": 75
+    "kiwoom": {},
+    "us_daily": {
+     "universe": 128,
+     "got": 126,
+     "fail_n": 2,
+     "fails": [
+      "BRK-A",
+      "BRK-B"
+     ],
+     "compared": 126,
+     "match_rate": 0.627,
+     "diff_n": 47,
+     "top_diffs": [
+      {
+       "sym": "CRM",
+       "d": "2026-12-02",
+       "kiwoom": 174.6,
+       "pool": 192.37,
+       "pct": -9.24
+      },
+      {
+       "sym": "ISRG",
+       "d": "2026-12-02",
+       "kiwoom": 429.5263,
+       "pool": 420.49,
+       "pct": 2.15
+      },
+      {
+       "sym": "SAP",
+       "d": "2026-12-02",
+       "kiwoom": 202.0,
+       "pool": 205.44,
+       "pct": -1.67
+      },
+      {
+       "sym": "MUFG",
+       "d": "2026-12-02",
+       "kiwoom": 20.9,
+       "pool": 20.57,
+       "pct": 1.6
+      },
+      {
+       "sym": "EWT",
+       "d": "2026-12-02",
+       "kiwoom": 92.4,
+       "pool": 91.22,
+       "pct": 1.29
+      },
+      {
+       "sym": "IGV",
+       "d": "2026-12-02",
+       "kiwoom": 99.2,
+       "pool": 100.4,
+       "pct": -1.2
+      },
+      {
+       "sym": "AZN",
+       "d": "2026-12-02",
+       "kiwoom": 184.3,
+       "pool": 186.41,
+       "pct": -1.13
+      },
+      {
+       "sym": "SHOP",
+       "d": "2026-12-02",
+       "kiwoom": 141.21,
+       "pool": 142.56,
+       "pct": -0.95
+      },
+      {
+       "sym": "CRWD",
+       "d": "2026-12-02",
+       "kiwoom": 237.124,
+       "pool": 239.25,
+       "pct": -0.89
+      },
+      {
+       "sym": "TJX",
+       "d": "2026-12-02",
+       "kiwoom": 137.6,
+       "pool": 136.62,
+       "pct": 0.72
+      }
+     ],
+     "asof": "2026-12-02",
+     "exchanges": {
+      "ND": 39,
+      "NY": 84,
+      "NA": 3
+     }
     }
    },
-   "calls": 12,
+   "calls": 222,
    "token_ok": true
   }
  },
