@@ -12,7 +12,7 @@
 - 지표 id는 `원천:이름`(예 `fred:DGS10`, `twse:monthly_rev_2330`, `customs:hs8542`). 새 지표는 `ledger.register()`로 `core/series/registry.json`에 한 줄.
 - 모든 값에 `known_at`. 수정치는 새 줄(`rev`). 과거 시점 판단·백테스트는 `asof`로 그때 알던 값만.
 - 사건 `private` 기본 True, 공공 원천(`PUBLIC_SRC`)만 False. 공개 화면에는 `public_only=True`로 읽는다.
-- 출처 등급 A 인뎁스·증권사 장문 / B 일반 리포트 / C 기사 / D SNS — 고정.
+- 출처 등급 A 인뎁스·증권사 장문 / B 일반 리포트 / C 기사 / D SNS — 고정(12/2 덧붙임: 한경 유료 기사는 A + `metrics.tier: hankyung_paid`(무게 1.4, A 바로 아래), 이웃 블로그 6곳은 C + `neighbor_blog`(1.2) — 무게표 원본 `core/reports/WEIGHTS.md` 1절).
 - 공통 종목 키 `core/data/symbols.json`(`python3 core/data/ledger.py symbols`): 시총 100위 + 모델 ETF(12/2 162개). axis(ai·semi·cyber)는 4번 논리 카드, cik는 3번 feed-sec이 채운다.
 - 서버 밖(클라우드 대화)에서는 `core/data/store/`(깃 제외)에 쌓인다 — 시험용.
 - 점검: `python3 core/data/ledger.py selftest`·`status`.

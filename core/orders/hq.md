@@ -374,3 +374,24 @@ index e1e811d..b224040 100755
 - **지휘 본부 서버 작업(root 한 번)**: Lightsail 웹 터미널에서 `sudo bash /srv/seoks/hub/core/toss/stream_install.sh` — 설치 전에는 23:40 확인이 '확인-실패' 편지를 낸다(정상 신호).
 - 12/4 판단(A 실행기 12/4 정기): 허브 core/toss/shadow_ws.jsonl 두 줄의 within_0_3가 0.95 이상이면 jobs.json toss-us-live에 skip_if(웹소켓 status 3분 안이면 건너뜀)를 달아 예비로. 구독 100종목 밖 종목은 REST·풀 그대로라 작업 자체는 남긴다.
 - 이어서(실행: A 실행기, 12/2 21:17 정기 또는 지휘 본부가 바로 실행): ⓐ seoks-ledger `snap/toss/docs/summary.json`(12:50 서버 작업 결과 — 문서 쪽·웹소켓 줄·wss 손잡기 응답)과 같은 폴더의 문서 원문을 읽고 한도(연결 수·구독 수·PING·미국 장·구독 형식)를 회신에 적는다. 문서에 웹소켓 절이 없거나 손잡기가 401/404면 stream.py를 쓰지 말고 '확신 N' 질문으로 전략실에. ⓑ `core/toss/stream.py`(연결 1개, 토큰 파일 잠금 재사용 — toss.py Toss._read_tok/_issue, 지수 백오프, core/runner/checks.py us-closed 때 끊음, 10초마다 `share/toss/live/quotes.json` = {"at","source":"toss-ws","q":{종목:{"p","t"(KST ISO)}}} 원자적 쓰기 — 읽는 쪽 prices.toss_live()가 이 모양을 이미 읽음, status.json) ⓒ `stream_install.sh`(systemd seoks-toss-stream, MemoryMax 50M — root 한 줄은 회신 '지휘 본부 서버 작업') + 러너 감시 작업 ⓓ 그림자 `core/toss/shadow_ws.jsonl` ⓔ README·WIKI·PRICES 줄 ⓕ 23:40 once 확인 작업. 구독 종목 우선순위: TOP100·Bridge 모델·풍향계 → Picker 나머지.
+
+## O-hq-리포트소화실 리포트 소화실 — 리포트·한경 유료 한 건을 한 번만 읽어 '소화 카드', 앱은 카드를 읽고 쓰면 카드 id를 남김 (12/2 19:06 선생님 "열심히 리포트들 모으는데 그것도 일간지, 주간지 등에 다 반영되는 거지? 쌓아만 놓고 반영 안하면 의미가 없음.. 기업분석, 산업분석,, 매크로 분석 등 어딘가에 활용해줘" — 드라이브 지시서 seoks-ledger dispatch/hq/done/20261202-1907-…-1912-hq-리포트소화실-반영의무.md)  [상태: 새로]
+- 지금(12/2 19:10): 반영 기록 시트 12/2 17건 중 실제 반영 0(시험 1) · feed-reports 사건 322건 중 종목 키 2건 · Paper 리포트 탭 11/29 뺌, SEOKONOMY 리포트 인뎁스는 12/5 제3호부터.
+- ① 소화 카드(서버 + Claude 한 번 읽기): 리포트함 새 원문마다 분류(기업·산업·매크로·전략/자산배분·기타)·핵심 주장 한 줄·근거 숫자 3개 이내·종목 키(`core/data/symbols.json`, 국내·미국)·산업 키·의견/목표가 변화·유효 기간 → 공동 풀 사건 장부(비공개). 한경 유료 기사(O-hq 출처무게 12/2 19:14 — 등급 A + `hankyung_paid`)·이웃 블로그 6곳 새 글도 같은 틀.
+- ② 반영 길: 기업 → TOP100 종목 카드 '증권가 시각'(최근 카드 3개·의견 변화), Bridge MP 보유 종목이면 총평 근거 한 줄 · 산업 → Bridge Wind 산업 줄, SEOKONOMY 리포트 인뎁스 · 매크로·전략 → Bridge Brief '시장의 시각', Paper 매크로 면·총평 한 줄, 풍향계 해석 참고 · 주간 → SEOKONOMY 토요일 리포트 인뎁스에서 한 주 카드를 분류별로 융합(기업·산업·매크로 각 1꼭지 이상).
+- ③ 반영 의무: 앱 발행 코드가 쓴 카드 id를 남기면 report-sync가 반영 기록 시트에 적음. 7일 안에 안 쓰인 리포트는 일요일 위키 점검에서 '안 쓴 리포트 n건'(목표 0) → 선생님 편 주간 한 줄, 계속 안 쓰이는 출처는 수집에서 빼자는 제안.
+- ④ 공개 화면엔 증권사·제목·핵심 한 줄·링크만(비중 숫자·문장 통째 금지). ⑤ 비용: 한 건 = 읽기 1회, 하루 상한 40건(넘으면 A·B 먼저), run_log에 토큰.
+- ⑥ 앱별 주문으로 나눔: O-top100·O-bridge·O-paper·O-seoks 리포트카드 — 각 앱 지침에 '리포트는 소화 카드로 읽고 쓰면 카드 id를 남긴다' 한 줄. WIKI '데이터' 줄 갱신.
+- 화~토 04:20~08:45에는 news-data·news·seoks·허브 chart/·desk/·core/bridge에 쓰지 않음. 확신 80 미만이면 전략실에 묻기.
+- 실행: A 실행기(12/2 21:17 정기 또는 지휘 본부가 바로 실행). O-hq-정보원풀(아래)과 한 번에 설계 — 카드 틀·장부는 하나.
+
+## O-hq-정보원풀 모든 글 원천(리포트·기사·한경 유료·X·블로그·유튜브·텔레그램)을 공동 풀 사건 장부 한 곳에, 묶음으로 공유 (12/2 19:07 선생님 "이것들 다 공통 데이터 풀에 모으는거 맞지? … 기사든 x든 블로그든.. 그 내용을 어떻게 공유하고 있는거지?" — 드라이브 지시서 seoks-ledger dispatch/hq/done/20261202-1908-…-1918-hq-정보원전부-공동풀-한곳.md, O-hq-리포트소화실을 넓힘)  [상태: 새로]
+- 지금(12/2 19:15): 사건 장부를 읽는 앱 없음(get_events 호출처는 selftest뿐) · 리포트는 제목 수준 사건만 · 기사·X·한경·유튜브·텔레그램은 Paper(news-data) 수집기가 따로 모아 자기 지면에만 — 풀에 안 들어감.
+- ① kind = report · news · hankyung · x · blog · youtube · telegram 을 사건 장부 한 곳에. Paper 수집기에도 put_events 한 줄(수집 자체는 그대로, 그림자 2일 뒤 서버 feed-news 일원화 검토).
+- ② 소화 카드는 kind와 상관없이 O-hq-리포트소화실 틀, 한 글 = 읽기 1회. 등급은 `core/reports/WEIGHTS.md` 1절(리포트 A > 한경 유료 A- > 이웃 블로그 6곳 ≥ 기사 B/C > 그 밖 SNS D).
+- ③ 묶음: 05:50 아침(전날 18:00 뒤 카드 — Paper·풍향계·Bridge·Picker), 18:20 저녁(TOP100·Active ETF·저녁 점검), 토 06:00 주간(SEOKONOMY). 서버 `share/digest/<날짜>-am.json` 등 + `get_digest(때)`.
+- ④ 앱은 원천을 따로 긁지 않고 묶음·카드만 읽음. 쓰면 카드 id를 발행물에 → 반영 기록 자동.
+- ⑤ 선생님 보기: Bridge 잠긴 탭 'Inbox'(가칭) — 오늘 카드(출처·등급·핵심 한 줄·어느 앱이 썼나·링크). 공개 화면엔 두지 않음.
+- ⑥ WIKI '데이터' 줄과 `core/data/LEDGER.md`에 kind 목록·묶음 시각.
+- 다른 앱 저장소(news-data 등) 고침과 예약 바꿈은 A 실행기 몫(예약은 채팅 몫이면 회신 첫 줄 '채팅 몫'). 화~토 04:20~08:45 보호 창 지킴.
+- 실행: A 실행기
