@@ -71,3 +71,17 @@
 - 완료 기준: 12/2 밤 장중에 BE·아무 S&P 500 종목을 열면 그날 장중 값 기준(또는 12/1 종가 이상)으로 보임, 12/3 06:35 판에서 526종목 asof 모두 12/2. 회신 `core/orders/replies/<날짜>-<시각>-picker-전종목실시간.md` + 검증실 inbox 한 장.
 - 실행: A 실행기(급함 — 08:45 뒤 첫 실행이 먼저)
 - 지휘 본부 판단(12/2 11:30 — 지휘 본부 채팅 지시서 O-hq-새프로젝트흐름 3, 신호 수신기가 옮겨 적음): 남은 3은 회신의 대안 '받는 곳 POST /calc → wake_dir → 실행기 작업 chart-ticker-calc(engine 한 종목·커밋)' 길로 **진행 — 동의(확신 85)**. 다음 A 실행기 실행이 그대로 한다(화~토 04:20~08:45 chart/ 쓰기 금지 그대로).
+
+## O-picker-사요폐지 사요? 마요?(AI 판정) 기능 빼기 (12/2 13:03 선생님 "사요 마요 기능에 비해 너무 과도한 짐이 되는거 같으니 그 기능 자체를 빼자")  [상태: 새로]
+- 배경: 금융 앱 업그레이드 협의(12/2, 프로젝트 문서 `claude/금융앱-업그레이드-협의결과-1판-2026-12-02.md`) — 사요 비용 한 달 약 $160 속도(한도 $100), 판정 99개 중 96개 '기다려요', 채점 0건, 재판정 98건 중 바뀐 것 0.
+- 이미 한 것(지휘 본부 채팅 12/2 13:05): `chart/db/api/config.json` `auto_sayo: false`(→ chart-api-sayo-auto·weekend·seed·redo 관문이 건너뜀), `chart/SAYO.md`·`chart/CLAUDE.md` 맨 위 폐지 줄. 예약 「사요? 마요? 자동 갱신」(trig_01K6VWsSFCgRnT1Ypa4c2nUk, 화~토 10:17) 끄기는 채팅에서 막힘 → SAYO.md 맨 위 줄로 '할 일 없음'에 멈춤 — **채팅 몫으로 회신 첫 줄에**(선생님이 예약 화면에서 끄거나 다음 채팅이 끔).
+- 할 일:
+  1. `core/runner/jobs.json`에서 `chart-sayo-flags`·`chart-api-sayo-auto`·`chart-api-sayo-weekend`·`chart-api-sayo-seed`·`chart-api-sayo-redo` 지움. **`chart-api-sayo-request`는 `/calc`(기술적 분석 즉시 계산, O-picker-전종목실시간 3)도 맡으니 지우지 말고 사요 판정 요청 갈래만 막는다**(받는 곳 `POST /sayo`는 410 '폐지' 답, `/calc`는 그대로 — 이름은 그대로 두거나 `chart-api-calc`로 바꾸면 jobs·README·WIKI 같이).
+  2. 화면 `chart/`: 종목 화면 탭 '사요? 마요?'·'판정 의뢰하기'·'긴급 재판정 요청' 단추, 설정 창의 사요 담당 모델 여섯 칸·auto_sayo 칸 없앰(판정자 A·B·C·질문 답변 모델은 그대로). TOP10·보드에 사요 흔적 있으면 정리. `sayo.py daily`(06:35 chart-daily 안 재평가 표시·채점) 단계 뺌.
+  3. Seok's Bridge: `core/bridge/bundle.py` '사요? 마요? (종목별 최신 판정)' 구역과 `uni`의 sayo 합집합, `core/bridge/publish.py`의 sayo 읽기, `desk/index.html` 1141행 `/chart/data/sayo/` 불러오기 뺌 — **화~토 04:20~08:45 밖에서**, 다음 날 06:43 제작이 깨지지 않게 로컬로 한 번 돌려 봄.
+  4. 기록은 지우지 않는다: `chart/data/sayo/`·`chart/db/sayo/`는 `chart/db/archive/sayo-2026-12/`로 옮기거나 그대로 두고 화면만 안 읽게(깃허브 무게가 문제면 드라이브 `AI/원장 보관/`으로).
+  5. 지침 정리: chart/CLAUDE.md 표의 사요 줄(27~29·42~48행 등)·MONTHLY.md 사요 품질 점검, `core/WIKI.md` 3절 Picker 줄('사요 10:17' 뺌)·5절, `core/orders/handover.json` sayo 항목 `b_off`/`a_issue`에 '폐지 12/2', `core/runner/checks.py` chart-api-gate sayo-auto, core/STATUS.md 한 줄.
+  6. Picker 검증실에 알림(`core/signal/picker/inbox/` 다음 정기).
+- 지킬 것: 기술적 분석(전 종목)·장중·TOP10·판정자 A·B·C·`/calc`·06:35 판 모양은 바꾸지 않는다. 화~토 04:20~08:45 쓰기 금지.
+- 완료 기준: 12/3 06:35 이후 사요 관련 서버 작업이 하나도 돌지 않음(실행기 장부), Claude API 사요 비용 0, Bridge 08:30 정상 발행, Picker 화면에 사요 탭 없음, `/calc` 정상. 회신 `core/orders/replies/<날짜>-<시각>-picker-사요폐지.md`.
+- 실행: A 실행기(급함 — 다음 사요 작업 전)

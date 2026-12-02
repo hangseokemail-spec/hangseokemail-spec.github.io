@@ -1,3 +1,5 @@
+> **2026-12-02 13:03 선생님 결정: 사요? 마요?(AI 판정) 기능 폐지** — 자동 판정 끔(`db/api/config.json` `auto_sayo: false`), 예약·작업은 판정하지 말 것. 기술적 분석(전 종목)·TOP10·판정자 A·B·C·`/calc` 즉시 계산은 그대로. 정리 주문 `core/orders/picker.md` O-picker-사요폐지.
+
 # Seok's Picker(예전 이름 Seok's Chart) — 이 폴더를 고치는 Claude에게
 
 이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.
