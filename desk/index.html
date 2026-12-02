@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seok's Bridge — 오늘의 총평과 세 모델</title>
-<meta name="description" content="석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평, 세 모델 포트폴리오(Keel·Alpha·Spinnaker)와 지수 비교, 종목 렌즈.">
+<meta name="description" content="석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평, 세 모델 포트폴리오(Keel·Alpha·Spinnaker)와 지수 비교, 풍향계(Wind), 액티브 ETF.">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Cpath d='M12 44a20 20 0 0 1 40 0' fill='none' stroke='%239c7a2b' stroke-width='5'/%3E%3Cpath d='M32 44 44 26' stroke='%23edf1f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -478,7 +478,6 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
     <button class="tab" role="tab" data-v="wind" aria-selected="false">Wind</button>
     <button class="tab" role="tab" data-v="model" aria-selected="false">Model Portfolio</button>
     <button class="tab" role="tab" data-v="etf" aria-selected="false">Active ETF</button>
-    <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
   </nav>
 </header>
 
@@ -487,11 +486,6 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 <section class="view" id="v-wind" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-model" role="tabpanel"><div class="empty">모델을 불러오는 중입니다.</div></section>
 <section class="view" id="v-etf" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
-<section class="view" id="v-lens" role="tabpanel">
-  <form class="search" id="lens-form"><input id="lens-q" placeholder="티커 (예: TSM)" aria-label="티커" autocomplete="off"><button>보기</button></form>
-  <div class="chips" id="lens-chips"></div>
-  <div class="lens" id="lens-out"><p class="note">세 모델이 가진 종목과 오늘 총평에 나온 종목이 위에 있습니다. 다른 종목은 티커를 넣으면 됩니다.</p></div>
-</section>
 </main>
 <div id="pop" role="dialog" aria-live="polite"></div>
 
@@ -600,14 +594,13 @@ function route() {
   pop.classList.remove('on');
   let [v, a] = location.hash.replace(/^#/, '').split('/');
   if (v === 'street') v = 'etf';  // 11/30 Street MP → Active ETF (옛 주소)
-  const view = ['brief', 'wind', 'model', 'etf', 'lens'].includes(v) ? v : 'brief';
+  const view = ['brief', 'wind', 'model', 'etf'].includes(v) ? v : 'brief';  // 12/2 선생님: Lens 뺌(옛 #lens 주소는 Brief로)
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   if (view === 'brief') showBrief(a);
   if (view === 'wind') showWind();
   if (view === 'model') showModel();
   if (view === 'etf') showEtf();
-  if (view === 'lens') showLens(a);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
 addEventListener('hashchange', route);

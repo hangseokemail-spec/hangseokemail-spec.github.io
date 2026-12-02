@@ -146,3 +146,4 @@
 - 새 줄은 등록 편지를 받은 전략실·실행기·수신기가 넣는다. '받는 길'은 그 프로젝트가 읽을 수 있는 곳: 깃허브가 붙으면 `core/signal/<이름>/inbox/`, 비공개면 seoks-ledger `mail/<이름>/out/`, 깃허브가 없으면 드라이브 `AI/Seoks App/회신함/<이름>/`. 새 프로젝트는 전략실 대화에서 먼저 `준비` 줄로 들어오고 첫 대화의 등록 편지로 독립한다(hq.md 20, 12/2).
 
 - **공동 데이터 풀(새 판 2번, 12/2)**: 시세 `core/data/prices.py` + 지표·사건·일정 `core/data/ledger.py`(문서 `core/data/LEDGER.md`), 공통 종목 키 `core/data/symbols.json`. 앱은 원천을 직접 부르지 않고 읽는 함수만 쓴다. 채우는 수집기 `feed-sec`·`feed-macro`·`feed-industry`·`feed-reports`(서버, 상태 `core/data/feeds/status.json`).
+- **Bridge 탭(12/2)**: Brief · Wind(풍향계·현황판 통째 + 핵심 숫자·산업 풍향계) · Model Portfolio · Active ETF. Lens는 뺌(필요한 종목 정보는 TOP100 종목 카드로). Active ETF 수집 18:30·20:10(보충), 화면 18:50·20:45.
