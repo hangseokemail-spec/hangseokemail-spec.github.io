@@ -1,6 +1,6 @@
 # 자료 지도 — 어디에 뭐가 있나
 
-> 자동 생성 `core/tools/catalog.py` · 2026-12-03 05:58 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
+> 자동 생성 `core/tools/catalog.py` · 2026-12-03 06:00 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
 > **새 기능·새 앱을 만들 때는 먼저 이 지도를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청**(허브 `core/signal/hq/inbox/`). 새 원천을 붙이는 순서는 `core/data/README.md` 맨 위.
 
 ## 요약 — 모두 79개
@@ -86,7 +86,7 @@
 ## ETF (6)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
-| `etf:board` Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리) | 공식 | 운용사 홈페이지·WiseReport·키움·공공데이터 | 평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50 | core/etf/board.json · 비공개 seoks-ledger snap/etf/us_changes/<발행일>.json | json core/etf/board.json | Seok's Bridge, Paper·SEOKONOMY | 2026-12-03 03:51 |
+| `etf:board` Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리) | 공식 | 운용사 홈페이지·WiseReport·키움·공공데이터 | 평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50 | core/etf/board.json · 비공개 seoks-ledger snap/etf/us_changes/<발행일>.json | json core/etf/board.json | Seok's Bridge, Paper·SEOKONOMY | 2026-12-03 05:58 |
 | `home_pc` RISE 2개 그날 보유(KB 사이트가 서버 IP 차단) — 꺼지면 WiseReport로 하루 늦게 | 공식 | 선생님 집 컴퓨터(내장 브라우저 예약 08:10·19:10) |  | seoks-ledger snap/etf/home/RISE-<날짜>.json(비공개) |  | Active ETF | - |
 | `kiwoom:kr_etf_nav` Active ETF 53개 NAV·괴리율·추적오차(O-etf-6)<br>ka40003 | 공식 | 키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45) (KIWOOM_APP_KEY, KIWOOM_APP_SECRET) | 평일 16:25·18:05 | core/etf/nav.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo… | json core/etf/nav.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미… | Active ETF | 2026-12-03 04:59 |
 | `kiwoom:kr_etf_all` 국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량<br>ka40004 | 그림자 | 키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45) (KIWOOM_APP_KEY, KIWOOM_APP_SECRET) | 평일 16:30 | core/data/kiwoom/kr_etf.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo… | json core/data/kiwoom/kr_etf.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미… | Active ETF, Seok's Bridge, Seok's Stock | 2026-12-03 05:29 |
@@ -145,7 +145,7 @@
 ## 원자재 (2)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
-| `eia` WCESTUS1 원유 상업 재고(SPR 제외, 천 배럴) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 · WCRFPUS2 미국 원유 생산(천 배럴/일) · WPUL… | 표시 전용 | 미국 에너지정보청 EIA 주간 석유 현황(api.eia.gov v2, 무료 키, 조회 전용) (EIA_API_KEY) | 목 06:05 / 금 06:05 | core/series/us_eia.json | json core/series/us_eia.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_eia.json) · 코드 core/data/feed_eia.py · 시험 core/runner/probe_keys.py --only… | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | - ? |
+| `eia` WCESTUS1 원유 상업 재고(SPR 제외, 천 배럴) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 · WCRFPUS2 미국 원유 생산(천 배럴/일) · WPUL… | 표시 전용 | 미국 에너지정보청 EIA 주간 석유 현황(api.eia.gov v2, 무료 키, 조회 전용) (EIA_API_KEY) | 목 06:05 / 금 06:05 | core/series/us_eia.json | json core/series/us_eia.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_eia.json) · 코드 core/data/feed_eia.py · 시험 core/runner/probe_keys.py --only… | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 05:55 |
 | `macro_cmdty` 야후 CL=F·BZ=F·NG=F·GC=F·SI=F·HG=F·DBC·DBA·BDRY, 금/은·브렌트−WTI, CFTC 분해 보고서 원유·금·구리 관리 자금 순포지션 %·3년 백분위, 후보 M14~M16 값(12/3 … | 표시 전용 | 원자재 매크로(O-hq-핵심매크로-원자재, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_cmdty.json | json core/series/us_cmdty.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cmdty.json) · 코드 core/data/macro_cmdty.py | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 05:38 |
 
 ## 사건 확률 (3)
