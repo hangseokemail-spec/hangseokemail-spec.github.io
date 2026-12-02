@@ -3130,6 +3130,12 @@
    "name": "key-health",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/key-health"
+    ]
+   },
    "cron": [
     "5 19 * * *",
     "50 7 * * *"
@@ -3152,7 +3158,10 @@
     "TOSS_CLIENT_ID",
     "TOSS_CLIENT_SECRET",
     "KIS_APP_KEY",
-    "KIS_APP_SECRET"
+    "KIS_APP_SECRET",
+    "DATA_GO_KR_KEY",
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"

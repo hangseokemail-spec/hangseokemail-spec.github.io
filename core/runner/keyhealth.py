@@ -40,6 +40,9 @@ INFO = {
     'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
     'KIS': ('한국투자증권 Open API', 'sudo seoks-secret KIS_APP_KEY · KIS_APP_SECRET', 'apiportal.koreainvestment.com > 앱 관리'),
     'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
+    'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
+    'ALPHAVANTAGE_KEY': ('Alpha Vantage 무료 키(실적 콜 녹취)', 'sudo seoks-secret ALPHAVANTAGE_KEY', 'alphavantage.co > Get Free API Key'),
+    'SEC_UA': ('SEC 접속 이름(이름 + 메일)', 'sudo seoks-secret SEC_UA', '"Seoks Research 메일주소" 형식 — 키 아님'),
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
@@ -116,6 +119,34 @@ def c_finviz(v):
     if code in (200, 401, 403) and b'<html' in b[:2000].lower():
         return 'bad', None
     return by_status(code), None
+
+
+def c_datagokr(v):  # 12/2 관세청 품목별 수출입실적(반도체 HS 8542)
+    code, _, b = http('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + urllib.parse.quote(v, safe='')
+                      + '&strtYymm=202509&endYymm=202509&hsSgn=8542')
+    t = b.decode('utf-8', 'ignore')
+    if '<resultCode>00' in t or '"resultCode":"00"' in t:
+        return 'ok', None
+    if 'NOT_REGISTERED' in t or 'SERVICE_KEY' in t or code in (401, 403):
+        return 'bad', None
+    return 'err', None
+
+
+def c_alphav(v):  # 12/2 실적 콜 녹취 시험용(무료 하루 25회 — 확인은 1회)
+    code, _, b = http('https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=' + urllib.parse.quote(v))
+    t = b.decode('utf-8', 'ignore')
+    if 'Global Quote' in t and '"01. symbol"' in t:
+        return 'ok', None
+    if 'Invalid API' in t or 'apikey is invalid' in t:
+        return 'bad', None
+    return 'err', None  # 'Note'·'Information'(한도)은 err
+
+
+def c_secua(v):  # 12/2 SEC는 키 대신 접속 이름(이름 + 메일)을 요구
+    if '@' not in v:
+        return 'bad', None
+    code, _, _ = http('https://data.sec.gov/submissions/CIK0000320193.json', {'User-Agent': v})
+    return by_status(code, bad_codes=(403,)), None
 
 
 def c_fred(v):
@@ -197,10 +228,11 @@ def run_checks():
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
             ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
-            ('DART_API_KEY', c_dart)]
+            ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('SEC_UA', c_secua)]
+    ALWAYS = {'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
-        if not v or (used is not None and name not in used):
+        if not v or (used is not None and name not in used and name not in ALWAYS):
             continue
         if v in seen_vals:                      # 같은 값(Finviz 셋 등)은 한 번만 묻고 결과를 나눠 씀
             out[name] = dict(out[seen_vals[v]], same_as=seen_vals[v])
