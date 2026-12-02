@@ -40,7 +40,7 @@ APP_ID = {'wind': 'seoks', 'etf_all': 'etf'}  # 우편함 이름으로 맞춤
 # 원천·묶음 → 분류(원본에 분류 칸이 없어서 여기 한 번만). 키: '원천' 또는 '원천:묶음'
 CAT_RULES = {
     'kiwoom': '국내 가격', 'kiwoom:kr_etf_all': 'ETF', 'kiwoom:kr_etf_nav': 'ETF', 'kiwoom:kr_flow': '심리·포지션',
-    'kiwoom:us_rank': '심리·포지션',
+    'kiwoom:us_rank': '심리·포지션', 'macro_us:odds': '사건 확률', 'macro_us:us_cot': '심리·포지션', 'macro_us:us_vol': '심리·포지션',
     'datagokr_etf': 'ETF', 'ecos': '매크로·유동성', 'alpaca': '미국 가격', 'alpaca:news': '뉴스·리포트',
     'home_pc': 'ETF', 'macro_free': '매크로·유동성', 'macro_free:event_odds': '사건 확률', 'macro_free:vix_term': '심리·포지션',
     'macro_cmdty': '원자재', 'finnhub': '실적·기업', 'eia': '원자재',
@@ -52,7 +52,7 @@ MODE_STATUS = {'primary': '공식', 'pool': '공식', 'shadow': '그림자', 'di
 STATUS_RANK = {'공식': 0, '그림자': 1, '표시 전용': 2, '쉼': 3, '막힘': 4}
 SRC_STATUS = {  # 원천 → (상태 파일, 그 안의 칸) — 마지막 갱신 시각·오류
     'kiwoom': ('core/data/kiwoom/status.json', None), 'alpaca': ('core/data/alpaca/status.json', None),
-    'macro_free': ('core/data/macro_free/status.json', None), 'macro_more': ('core/data/macro_more/status.json', None),
+    'macro_free': ('core/data/macro_free/status.json', None), 'macro_more': ('core/data/macro_more/status.json', None), 'macro_us': ('core/data/macro_us_status.json', None),
     'ecos': ('core/series/ecos_status.json', None), 'datagokr_etf': ('core/data/krx_etf/status.json', None),
 }
 TS_KEYS = ('updated', 'at', 'made', 'checked_at', 'generated', 'generated_at', 'asof_kst', 'last_ok', 'built', 'ts', 'time')

@@ -19,6 +19,7 @@
 | 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
 | 한국은행 ECOS(12/3 더함) | 서버(`ECOS_API_KEY`, 무료, `core/data/feed_ecos.py`) | 한국 거시 공식 통계 — 기준금리·국고채 3년/10년·원/달러(매매기준율)·수출(통관)·M2·경상수지 + 100대 통계 오늘 값 | 일별은 그날 저녁, 월별은 한두 달 늦게 나옴 | O-hq-키확인 |
 | 시장 내부 무료 자료(키 없음, 12/3 O-hq-핵심매크로-보탬) | 서버 `core/data/macro_more.py` | 풀 일봉으로 직접 계산한 시장 폭(S&P500·나스닥100 200일선·50일선 위 비율·등락선·신고가−신저가), HYG÷IEF·구리÷금, CBOE 일별 풋콜·SKEW, FINRA 공매도 거래 비중(Reg SHO)·신용잔고(월간) | 시장 폭은 지금 구성 종목 기준(생존 편향). AAII·ICI는 봇 차단(12/3 403) — 손 입력·빈 칸 그대로. 키움 신용잔고·고객예탁금은 TR 규격 확인 전 | O-hq-핵심매크로-보탬 |
+| 미국 핵심 매크로 보조판·사건 확률판(키 없음, 12/3 O-hq-핵심매크로-즉시) | 서버 `core/data/macro_us.py series·odds`(작업 `macro-us` 화~토 06:05·월~금 18:30) | MOVE·VIX 기간구조·기대인플레(T5YIE·5y5y)·실질금리·GDPNow·CFTC 금융선물 포지션(ES·NQ·TY·DX)·지준·역레포·상설레포·ECB+BOJ 달러·재무부 4주 순발행·국채 입찰 → `core/series/us_*.json`·보조판 한 장 `us_macro_board.json` / 사건 확률판 `core/data/odds.json`(Kalshi·Polymarket 읽기만, 지정학·유가 포함, 24시간 2만 달러 하한, 현재·1일·1주 전) | 모두 점수 밖(12/3 시험 통과 0 — `core/factors/macro_trial_2026-12-03.md`). FRED는 UA `Mozilla/5.0`·Accept 머리말을 막음, 국채 입찰 테일은 공개 원천 없음, 뉴욕 연준 Staff Nowcast는 공개 파일 없음 | O-hq-핵심매크로-즉시 |
 | 미국 에너지정보청 EIA(12/3 더함) | 서버(`EIA_API_KEY`, 무료, `core/data/feed_eia.py`) | 주간 석유 현황(WPSR) — 원유 상업 재고·전략비축유·휘발유·정제유 재고, 원유 생산, 정유 가동률(2003~), 5년 같은 주 평균 대비·전주 변화 | 주간(미 동부 수 10:30 발표, 휴일 주는 하루 밀림). 후보 M17만 시험, 나머지 표시 전용 | O-hq-EIA |
 
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)

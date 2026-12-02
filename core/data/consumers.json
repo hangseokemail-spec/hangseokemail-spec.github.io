@@ -9,6 +9,79 @@
     "archive": "드라이브 AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz · intraday.jsonl.gz (매달 1일 03:30, 확인 뒤 서버에서 지움)"
   },
   "sources": {
+    "macro_us": {
+      "name": "미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03)",
+      "code": "core/data/macro_us.py (series·odds)",
+      "keys": [],
+      "hub": "core/series/us_vol.json · us_infl.json · us_nowcast.json · us_cot.json · us_liq.json · us_treasury.json · us_macro_board.json · core/data/odds.json · core/data/macro_us_status.json",
+      "job": "macro-us 화~토 06:05 · 월~금 18:30",
+      "timing": "06:05 회차는 풀(06:12) 전이라 VIX 기간구조·MOVE는 야후에서 직접(5번)",
+      "feeds": {
+        "us_vol": {
+          "src": "야후 ^MOVE·^VIX9D·^VIX·^VIX3M·^VIX6M(풀이 최신이면 풀)",
+          "what": "채권 변동성 MOVE, VIX 기간구조 9일÷3개월·VIX÷3개월 — 표시 전용(12/3 시험 M1·M2 탈락: 미리 정한 부호와 반대로 강함)"
+        },
+        "us_infl": {
+          "src": "FRED T5YIE·T5YIFR·DFII10",
+          "what": "5년 기대인플레·5년 뒤 5년 기대인플레·10년 실질금리 — 표시 전용"
+        },
+        "us_nowcast": {
+          "src": "FRED GDPNOW(+ 매 회차 찍어 둔 판, 2026-08~ ALFRED로 채움)",
+          "what": "애틀랜타 연준 GDPNow·4주 변화(같은 분기끼리) — 표시 전용(12/3 시험 M3 방향 통과, 풍향계 개선은 한쪽만)"
+        },
+        "us_cot": {
+          "src": "CFTC TFF 공개 API(gpe5-46if) 13874A·209742·043602·098662",
+          "what": "레버리지 펀드·자산운용사 순포지션 %(미결제약정 대비)·3년 위치, 매주 금 공개 — 표시 전용"
+        },
+        "us_liq": {
+          "src": "FRED WRESBAL·RRPONTSYD·ECBASSETSW·JPNASSETS·DEXUSEU·DEXJPUS + 뉴욕 연준 Markets API 상설레포",
+          "what": "은행 지준(13주 변화)·역레포·상설레포 사용액·ECB+BOJ 자산 달러 합 — 표시 전용"
+        },
+        "us_treasury": {
+          "src": "재무부 FiscalData Debt to the Penny + TreasuryDirect 입찰",
+          "what": "재무부 4주 순발행(대중 보유 국가부채 20영업일 변화)·최근 쿠폰채 입찰 응찰률·최고 금리(테일은 공개 원천 없음) — 표시 전용"
+        },
+        "us_macro_board": {
+          "src": "위 여섯 묶음 + us_cmdty·tga_daily 요약",
+          "what": "매크로 보조판 카드 16장 — Wind 유동성 탭·Bridge·brief.py '매크로_보조'"
+        },
+        "odds": {
+          "src": "Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음)",
+          "what": "사건 확률판 — 다음·그다음 FOMC·인하 횟수·침체·CPI·실업률·고용·GDP·유가·호르무즈·이란·러우·대만, 24시간 2만 달러 미만 뺌, 현재·1일·1주 전, 두 곳 나란히 — Bridge '사건 확률판'·brief.py '사건_확률'"
+        }
+      },
+      "consumers": {
+        "wind": {
+          "mode": "display",
+          "feeds": [
+            "us_vol",
+            "us_infl",
+            "us_nowcast",
+            "us_cot",
+            "us_liq",
+            "us_treasury",
+            "us_macro_board"
+          ],
+          "use": "유동성 탭 '매크로 보조판'(점수 밖) · brief.py '매크로_보조'"
+        },
+        "bridge": {
+          "mode": "display",
+          "feeds": [
+            "us_macro_board",
+            "odds"
+          ],
+          "use": "'사건 확률판' 카드 · Brief 자료 묶음"
+        },
+        "paper": {
+          "mode": "display",
+          "feeds": [
+            "odds",
+            "us_macro_board"
+          ],
+          "use": "확률판에서 하루 ±10%p 넘게 움직인 질문 한 줄(편집국 판단)"
+        }
+      }
+    },
     "_설명": "풀에 들어오는 원천(O-hq-키움풀 2026-12-03). 야후·네이버는 위 pool(일봉·장중), 아래는 그 밖의 원천. 앱은 원천을 직접 부르지 않고 풀 파일을 읽는다. mode: shadow = 쌓고 비교만(점수·화면에 안 씀) / primary = 그 값을 1순위로 씀. 점수·가중치 편입은 각 앱 규칙(풍향계는 검증실 심사 → core/series 등록 → 시험실)",
     "kiwoom": {
       "name": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",

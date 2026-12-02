@@ -1,14 +1,14 @@
 # 자료 지도 — 어디에 뭐가 있나
 
-> 자동 생성 `core/tools/catalog.py` · 2026-12-03 06:00 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
+> 자동 생성 `core/tools/catalog.py` · 2026-12-03 06:06 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
 > **새 기능·새 앱을 만들 때는 먼저 이 지도를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청**(허브 `core/signal/hq/inbox/`). 새 원천을 붙이는 순서는 `core/data/README.md` 맨 위.
 
-## 요약 — 모두 79개
+## 요약 — 모두 87개
 | 미국 가격 | 국내 가격 | ETF | 매크로·유동성 | 심리·포지션 | 원자재 | 사건 확률 | 실적·기업 | 뉴스·리포트 |
 |---|---|---|---|---|---|---|---|---|
-| 6 | 3 | 6 | 25 | 16 | 2 | 3 | 10 | 8 |
+| 6 | 3 | 6 | 30 | 18 | 2 | 4 | 10 | 8 |
 
-상태: 공식 18 · 그림자 54 · 표시 전용 2 · 막힘 5 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
+상태: 공식 18 · 그림자 54 · 표시 전용 10 · 막힘 5 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
 
 ### 오늘 새로 들어온 것
 - `alpaca:us_daily` 풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보 — 미국 가격, 그림자
@@ -30,6 +30,11 @@
 - `macro_free:tga_daily` TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름 — 매크로·유동성, 그림자
 - `macro_more:us_mmf` 표시 전용. 봇 차단(12/3 시험 403) — 막히면 빈 채로 — 매크로·유동성, 그림자
 - `macro_more:us_ratios` HYG÷IEF·구리÷금, M11·M12(60일 변화율) — 매크로·유동성, 그림자
+- `macro_us:us_infl` 5년 기대인플레·5년 뒤 5년 기대인플레·10년 실질금리 — 표시 전용 — 매크로·유동성, 표시 전용
+- `macro_us:us_liq` 은행 지준(13주 변화)·역레포·상설레포 사용액·ECB+BOJ 자산 달러 합 — 표시 전용 — 매크로·유동성, 표시 전용
+- `macro_us:us_macro_board` 매크로 보조판 카드 16장 — Wind 유동성 탭·Bridge·brief.py '매크로_보조' — 매크로·유동성, 표시 전용
+- `macro_us:us_nowcast` 애틀랜타 연준 GDPNow·4주 변화(같은 분기끼리) — 표시 전용(12/3 시험 M3 방향 통과, 풍향계 개선은 한쪽만) — 매크로·유동성, 표시 전용
+- `macro_us:us_treasury` 재무부 4주 순발행(대중 보유 국가부채 20영업일 변화)·최근 쿠폰채 입찰 응찰률·최고 금리(테일은 공개 원천 없음) — 표시 전용 — 매크로·유동성, 표시 전용
 - `kiwoom:kr_flow` 업종별 투자자 순매수(억원)·외국인/기관 매매 상위 — 심리·포지션, 그림자
 - `kiwoom:us_rank` 미국 신고가/신저가·(시총·거래대금 상위는 api-id 확인 뒤) — 심리·포지션, 그림자
 - `macro_free:vix_term` VIX 기간 구조(VIX/VIX3M) — 심리·포지션, 그림자
@@ -39,9 +44,12 @@
 - `macro_more:us_cboe` 풋콜 전체·주식·지수·SPX·VIX·ETP(오늘부터 쌓임), SKEW(2023~) — 풍향계 손 입력 pc 자동화(손 입력은 대조용) — 심리·포지션, 그림자
 - `macro_more:us_margin` 증거금 계좌 차변 잔고(2018~) — 풍향계 손 입력 margin 자동화(손 입력은 대조용) — 심리·포지션, 그림자
 - `macro_more:us_short` 공매도 거래 비중 시장 전체·TOP100 종목(최근 120거래일) — 심리·포지션, 그림자
+- `macro_us:us_cot` 레버리지 펀드·자산운용사 순포지션 %(미결제약정 대비)·3년 위치, 매주 금 공개 — 표시 전용 — 심리·포지션, 표시 전용
+- `macro_us:us_vol` 채권 변동성 MOVE, VIX 기간구조 9일÷3개월·VIX÷3개월 — 표시 전용(12/3 시험 M1·M2 탈락: 미리 정한 부호와 반대로 강함) — 심리·포지션, 표시 전용
 - `eia` WCESTUS1 원유 상업 재고(SPR 제외, 천 배럴) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 · WCRFPUS2 미국 원유 생산(천 배럴/일) · WPUL… — 원자재, 표시 전용
 - `macro_cmdty` 야후 CL=F·BZ=F·NG=F·GC=F·SI=F·HG=F·DBC·DBA·BDRY, 금/은·브렌트−WTI, CFTC 분해 보고서 원유·금·구리 관리 자금 순포지션 %·3년 백분위, 후보 M14~M16 값(12/3 … — 원자재, 표시 전용
 - `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음 — 사건 확률, 그림자
+- `macro_us:odds` 사건 확률판 — 다음·그다음 FOMC·인하 횟수·침체·CPI·실업률·고용·GDP·유가·호르무즈·이란·러우·대만, 24시간 2만 달러 미만 뺌, 현재·1일·1주 전, 두 곳 나란히 — Bridge '사건 확률판'·b… — 사건 확률, 표시 전용
 - `finnhub:earnings_cal` 미국 실적 발표 일정 오늘~+14일(장 전·장 뒤, EPS·매출 예상과 실제) — 실적·기업, 그림자
 - `finnhub:insider` TOP100 내부자 거래 최근 90일(장내 매수·매도 건수·주식 수·금액, 최근 5건) — 실적·기업, 그림자
 - `finnhub:reco` TOP100 애널리스트 추천 추세(강력매수~강력매도 인원, 최근 4달) — 실적·기업, 그림자
@@ -93,7 +101,7 @@
 | `datagokr_etf:etf_fund_flow` 상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합 | 막힘 — 키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천 | 공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0… (DATA_GO_KR_KEY) | 평일 14:10·17:10 | core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관… | json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily) | Active ETF·그림자 | - ? |
 | `datagokr_etf:kr_etf_daily` 국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가 | 막힘 — 키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천 | 공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0… (DATA_GO_KR_KEY) | 평일 14:10·17:10 | core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관… | json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily) | 지휘 본부·그림자, Seok's Stock·공식 | - ? |
 
-## 매크로·유동성 (25)
+## 매크로·유동성 (30)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
 | `ecos:base_rate` 722Y001/M/0101000 한국은행 기준금리 | 그림자 | 한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용) (ECOS_API_KEY) | 평일 18:20 | core/series/ecos_base_rate.json | json core/series/ecos_base_rate.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_base_rate.json) · 코드 core/data/feed_ecos.py | Seok's Bridge, Paper·SEOKONOMY, Seok's Stock | 2026-12-03 05:32 |
@@ -121,8 +129,13 @@
 | `macro_free:tga_daily` TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름<br>미국 재무부 FiscalData DTS operating_cash_balance(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 화~토 06:40·19:40 | core/series/tga_daily.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/tga_daily.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/tga_daily.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Seok's Bridge | 2026-12-03 05:26 |
 | `macro_more:us_mmf` 표시 전용. 봇 차단(12/3 시험 403) — 막히면 빈 채로<br>ICI 주간 MMF | 그림자 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) | 금 10:10 | core/series/us_mmf.json | json core/series/us_mmf.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_mmf.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a… | - | 2026-12-03 05:42 |
 | `macro_more:us_ratios` HYG÷IEF·구리÷금, M11·M12(60일 변화율)<br>풀 HYG·IEF(수정종가)·HG=F·GC=F | 그림자 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) | 화~토 06:36·07:50 | core/series/us_ratios.json | json core/series/us_ratios.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_ratios.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a… | 증시 풍향계, Seok's Bridge | 2026-12-03 05:42 |
+| `macro_us:us_infl` 5년 기대인플레·5년 뒤 5년 기대인플레·10년 실질금리 — 표시 전용<br>FRED T5YIE·T5YIFR·DFII10 | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_infl.json | json core/series/us_infl.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_infl.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:04 |
+| `macro_us:us_liq` 은행 지준(13주 변화)·역레포·상설레포 사용액·ECB+BOJ 자산 달러 합 — 표시 전용<br>FRED WRESBAL·RRPONTSYD·ECBASSETSW·JPNASSETS·DEXUSEU·DEXJPUS + 뉴욕 연준 Markets API… | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_liq.json | json core/series/us_liq.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_liq.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:05 |
+| `macro_us:us_macro_board` 매크로 보조판 카드 16장 — Wind 유동성 탭·Bridge·brief.py '매크로_보조'<br>위 여섯 묶음 + us_cmdty·tga_daily 요약 | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_macro_board.json | json core/series/us_macro_board.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_macro_board.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계, Seok's Bridge, Paper·SEOKONOMY | 2026-12-03 06:05 |
+| `macro_us:us_nowcast` 애틀랜타 연준 GDPNow·4주 변화(같은 분기끼리) — 표시 전용(12/3 시험 M3 방향 통과, 풍향계 개선은 한쪽만)<br>FRED GDPNOW(+ 매 회차 찍어 둔 판, 2026-08~ ALFRED로 채움) | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_nowcast.json | json core/series/us_nowcast.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_nowcast.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:04 |
+| `macro_us:us_treasury` 재무부 4주 순발행(대중 보유 국가부채 20영업일 변화)·최근 쿠폰채 입찰 응찰률·최고 금리(테일은 공개 원천 없음) — 표시 전용<br>재무부 FiscalData Debt to the Penny + TreasuryDirect 입찰 | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_treasury.json | json core/series/us_treasury.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_treasury.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:05 |
 
-## 심리·포지션 (16)
+## 심리·포지션 (18)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
 | `kis:kr` 한국투자증권 국내 신용÷예탁·펀드·전망(kr_funds·kr_view) | 그림자 | 한국투자증권 (KIS_APP_KEY, KIS_APP_SECRET) | 평일 15:50·18:45 / 화~토 07:15 | 비공개 seoks-ledger snap/kis/latest/<종류>.json | core/toss/read.py load('kr_funds', src='kis') | 증시 풍향계, Paper·SEOKONOMY | - ? |
@@ -138,6 +151,8 @@
 | `macro_more:us_short` 공매도 거래 비중 시장 전체·TOP100 종목(최근 120거래일)<br>FINRA Reg SHO 일별 CNMSshvol | 그림자 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) | 화~토 09:15·21:15 | core/series/us_short.json | json core/series/us_short.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_short.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a… | TOP100 | 2026-12-03 05:42 |
 | `toss:kr_flow` 토스 코스피·코스닥 투자자별 매수·매도 대금(최근 5일) | 그림자 | 토스증권 (TOSS_CLIENT_ID, TOSS_CLIENT_SECRET) | 평일 18:30·20:40 | 비공개 seoks-ledger snap/toss/latest/kr_flow.json | core/toss/read.py load('kr_flow') | 증시 풍향계, Seok's Bridge, Paper·SEOKONOMY | - ? |
 | `toss:us_rank` 토스 고객 거래대금 상위·급등락 수(서학개미 관심) | 그림자 | 토스증권 (TOSS_CLIENT_ID, TOSS_CLIENT_SECRET) | 화~토 06:07·06:20·07:05 | 비공개 seoks-ledger snap/toss/latest/us_rank.json | core/toss/read.py load('us_rank') | Paper·SEOKONOMY, 증시 풍향계, Seok's Bridge, 구루 13F | - ? |
+| `macro_us:us_cot` 레버리지 펀드·자산운용사 순포지션 %(미결제약정 대비)·3년 위치, 매주 금 공개 — 표시 전용<br>CFTC TFF 공개 API(gpe5-46if) 13874A·209742·043602·098662 | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_cot.json | json core/series/us_cot.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cot.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:05 |
+| `macro_us:us_vol` 채권 변동성 MOVE, VIX 기간구조 9일÷3개월·VIX÷3개월 — 표시 전용(12/3 시험 M1·M2 탈락: 미리 정한 부호와 반대로 강함)<br>야후 ^MOVE·^VIX9D·^VIX·^VIX3M·^VIX6M(풀이 최신이면 풀) | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_vol.json | json core/series/us_vol.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_vol.json) · 코드 core/data/macro_us.py (series·odds) | 증시 풍향계 | 2026-12-03 06:04 |
 | `macro_more:edgar_form4` edgar_form4 — Finnhub 내부자 거래가 12/3 무료로 됨 | 막힘 — Finnhub 내부자 거래가 12/3 무료로 됨(fh-weekly) — EDGAR Form 4는 Finnhub가 막히면 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) |  |  |  | - | - |
 | `macro_more:eps_revision` eps_revision — Finnhub /stock/eps-estimate는 유료 | 막힘 — Finnhub /stock/eps-estimate는 유료 — 무료 대안 없음 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) |  |  |  | - | - |
 | `macro_more:kr_credit_deposit` kr_credit_deposit — 키움 신용잔고·고객예탁금 TR은 규격 확인 전 | 막힘 — 키움 신용잔고·고객예탁금 TR은 규격 확인 전(추측으로 TR을 더하지 않음) | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) |  |  |  | - | - |
@@ -146,14 +161,15 @@
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
 | `eia` WCESTUS1 원유 상업 재고(SPR 제외, 천 배럴) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 · WCRFPUS2 미국 원유 생산(천 배럴/일) · WPUL… | 표시 전용 | 미국 에너지정보청 EIA 주간 석유 현황(api.eia.gov v2, 무료 키, 조회 전용) (EIA_API_KEY) | 목 06:05 / 금 06:05 | core/series/us_eia.json | json core/series/us_eia.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_eia.json) · 코드 core/data/feed_eia.py · 시험 core/runner/probe_keys.py --only… | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 05:55 |
-| `macro_cmdty` 야후 CL=F·BZ=F·NG=F·GC=F·SI=F·HG=F·DBC·DBA·BDRY, 금/은·브렌트−WTI, CFTC 분해 보고서 원유·금·구리 관리 자금 순포지션 %·3년 백분위, 후보 M14~M16 값(12/3 … | 표시 전용 | 원자재 매크로(O-hq-핵심매크로-원자재, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_cmdty.json | json core/series/us_cmdty.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cmdty.json) · 코드 core/data/macro_cmdty.py | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 05:38 |
+| `macro_cmdty` 야후 CL=F·BZ=F·NG=F·GC=F·SI=F·HG=F·DBC·DBA·BDRY, 금/은·브렌트−WTI, CFTC 분해 보고서 원유·금·구리 관리 자금 순포지션 %·3년 백분위, 후보 M14~M16 값(12/3 … | 표시 전용 | 원자재 매크로(O-hq-핵심매크로-원자재, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/series/us_cmdty.json | json core/series/us_cmdty.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cmdty.json) · 코드 core/data/macro_cmdty.py | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 06:05 |
 
-## 사건 확률 (3)
+## 사건 확률 (4)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
 | `calendar:market` 미국·한국 휴장일·반일장 달력<br>해마다 12월에 다음 해를 더함 | 공식 | 지휘 본부(손) |  | core/calendar.json | core/data/prices.py calendar() · last_us_session() | Seok's Picker, Seok's Stock, TOP100, Seok's Bridge, Paper·SEOKONOMY, 증시 풍향계, Active ETF | - |
 | `ledger:calendar` 경제지표 발표 일정(CPI·고용·GDP·PCE·FOMC…)·Nasdaq 실적 달력 | 공식 | FRED·Nasdaq (FRED_KEY) | 화~토 06:05 / 매일 18:05 | 서버 /srv/seoks/data/calendar/upcoming.json | core/data/ledger.py get_calendar(days=7) | Seok's Bridge, Paper·SEOKONOMY, 증시 풍향계 | - ? |
 | `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음<br>Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 매일 06:45·18:45 | core/series/event_odds.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/event_odds.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/event_odds.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-03 05:26 |
+| `macro_us:odds` 사건 확률판 — 다음·그다음 FOMC·인하 횟수·침체·CPI·실업률·고용·GDP·유가·호르무즈·이란·러우·대만, 24시간 2만 달러 미만 뺌, 현재·1일·1주 전, 두 곳 나란히 — Bridge '사건 확률판'·b…<br>Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음) | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/data/odds.json | json core/data/odds.json · 코드 core/data/macro_us.py (series·odds) | Seok's Bridge, Paper·SEOKONOMY | 2026-12-03 06:04 |
 
 ## 실적·기업 (10)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
