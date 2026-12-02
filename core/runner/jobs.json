@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 19:50 KST — digest-sync 더함(O-hq-정보원소화 ⓐ, 소화 카드 우편함 다리)",
+ "updated": "2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -3456,6 +3456,90 @@
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬 — mp-probe와 같음)",
    "note": "O-etf-4(12/2 선생님 \"앞으로는 100%가 항상\"): 한 번씩 쓰는 시험 — 깨우기 파일로만 돎. 주소 목록은 etf-tracker pipeline/probe_urls.json, 결과는 비공개 원장 snap/etf/probe"
+  },
+  {
+   "name": "etf-kiwoom-nav",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "env_map": {
+    "APP_KEY": "KIWOOM_APP_KEY",
+    "APP_SECRET": "KIWOOM_APP_SECRET"
+   },
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "cmd": [
+    "python3 core/etf/kiwoom_nav.py --board core/etf/board.json --out core/etf/nav.json --status core/etf/nav_status.json"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/etf/nav.json",
+     "core/etf/nav_status.json"
+    ],
+    "message": "Active ETF NAV·괴리율(키움) {kst_date} {kst_hm}(서버) — O-etf-6",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 53건 요청)",
+   "cron": [
+    "25 16 * * 1-5",
+    "5 18 * * 1-5"
+   ],
+   "daily": true,
+   "daily_recheck": true,
+   "skip_if": "python3 -c \"import json,sys,datetime as d; j=json.load(open('core/etf/nav.json')); sys.exit(0 if j.get('asof')==(d.datetime.utcnow()+d.timedelta(hours=9)).strftime('%Y-%m-%d') else 1)\"",
+   "note": "O-etf-6(12/3 선생님 04:44~04:51 \"키움 API를 서버에서, 컴퓨터 꺼져도 매일\"): 키움 REST ka40003(ETF일별추이)로 board.json의 ETF마다 최근 거래일 종가·NAV·괴리율(navetfdispty_rt)·추적오차율(trace_eor_rt÷100)·거래량 → core/etf/nav.json. 부르는 TR은 토큰 au10001과 ka40003 둘뿐(코드가 다른 주소를 막음 — 주문·계좌 TR 없음). 16:25 본판, 18:05는 nav.json asof가 오늘이 아닐 때만(skip_if). 상태·오류 코드는 core/etf/nav_status.json(8030 = 모드 불일치)",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "etf-kiwoom-nav-kick",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "env_map": {
+    "APP_KEY": "KIWOOM_APP_KEY",
+    "APP_SECRET": "KIWOOM_APP_SECRET"
+   },
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "cmd": [
+    "python3 core/etf/kiwoom_nav.py --board core/etf/board.json --out core/etf/nav.json --status core/etf/nav_status.json"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/etf/nav.json",
+     "core/etf/nav_status.json"
+    ],
+    "message": "Active ETF NAV·괴리율(키움) {kst_date} {kst_hm}(서버) — O-etf-6",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 53건 요청)",
+   "cron": null,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-kiwoom-nav.txt"
+     ]
+    }
+   ],
+   "note": "O-etf-6 손 실행용 — core/kick/etf-kiwoom-nav.txt를 고치면 돎(정시 작업 etf-kiwoom-nav와 상태를 따로 둬 정시 판을 건너뛰게 하지 않음)",
+   "need_1201": "아니오"
   },
   {
    "name": "key-health",
