@@ -25,14 +25,12 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "14031918b108",
-  "updated": "2026-12-02 19:11 KST",
+  "hash": "79301424584c",
+  "updated": "2026-12-02 19:14 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
-   "O-hq-공동시세풀-2",
-   "O-hq-리포트소화실",
-   "O-hq-정보원풀"
+   "O-hq-공동시세풀-2"
   ],
   "pending": true,
   "done_hash": "994dbbc98a2c"
