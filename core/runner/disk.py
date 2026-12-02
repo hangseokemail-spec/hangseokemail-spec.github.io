@@ -96,6 +96,9 @@ def open_paths():
 
 def group_name(n):
     """seoks-site-abc123 → seoks-site-*, tmpXyz → tmp*"""
+    m = re.match(r'(.+?-)[A-Za-z0-9_]{6,10}$', n)
+    if m:
+        return m.group(1) + '*'
     g = re.sub(r'[-_.]?[A-Za-z0-9]{6,}$', '*', n)
     return g if g != n else re.sub(r'\d+', '#', n)
 
@@ -134,7 +137,7 @@ def survey(a):
     print(f"디스크 {rep['df']['pct']}% · /tmp 큰 것 {len(rep['tmp_top'])}개 기록 → {a.out}")
 
 
-def clean(hours, dry=False):
+def clean(hours, dry=False, prefix=None):
     me = os.getuid()
     cut = time.time() - hours * 3600
     opened = open_paths()
@@ -149,6 +152,8 @@ def clean(hours, dry=False):
             except Exception:
                 continue
             if st.st_uid != me or name.startswith(('.X', '.ICE', 'systemd-', 'snap-')):
+                continue
+            if prefix and not name.startswith(tuple(prefix)):
                 continue
             m = newest_mtime(p)
             if m is None or m > cut:
@@ -242,13 +247,13 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('survey'); s.add_argument('--out', required=True)
-    c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true')
+    c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     a = ap.parse_args()
     if a.cmd == 'survey':
         survey(a)
     elif a.cmd == 'clean':
-        clean(a.hours, a.dry)
+        clean(a.hours, a.dry, a.prefix)
     else:
         watch(a)
 

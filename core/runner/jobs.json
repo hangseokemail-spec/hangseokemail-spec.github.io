@@ -5953,6 +5953,32 @@
    "mem_mb": 30,
    "mem_src": "추정",
    "note": "O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록"
+  },
+  {
+   "name": "disk-clean-site-1203",
+   "once": "2026-12-03T09:10",
+   "once_until": "2026-12-03T13:00",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 core/runner/disk.py clean --hours 0.5 --prefix seoks-site- --prefix seoks-extra-",
+    "python3 core/runner/disk.py survey --out core/ops/disk_survey.json",
+    "python3 core/runner/disk.py watch --out core/ops/disk.json"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/disk_survey.json",
+     "core/ops/disk.json"
+    ],
+    "message": "서버 /tmp 배포 임시 폴더 정리 {kst_date} {kst_hm}(서버) — O-hq-배포임시폴더",
+    "always": true
+   },
+   "where": "server",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "note": "O-hq-배포임시폴더(12/3): 고치기 전 deploy_cf.py가 남긴 /tmp/seoks-site-*·seoks-extra-* 중 30분 넘은 것만(열린 것 건너뜀) 한 번 지움 — 08:55 살피기에 26개 약 7GB"
   }
  ],
  "server": {
