@@ -55,14 +55,19 @@ def scrub(s):
     return s[:200]
 
 
+DEADLINE = [time.time() + 270]  # 작업 한도 5분 안에 끝내고 status를 쓰기 위해(4분 30초 뒤엔 다시 시도하지 않음)
+
+
 def get(path, params):
     url = BASE + path + '?' + urllib.parse.urlencode(params)
     last = None
     for i in range(4):
+        if time.time() > DEADLINE[0]:
+            raise RuntimeError((last or '') + ' · 시간 한도(4분 30초)')
         CALLS['eia'] += 1
         try:
             req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'seoks feed_eia/1'})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read().decode('utf-8'))
         except urllib.error.HTTPError as e:
             body = e.read().decode('utf-8', 'replace')[:300]
@@ -91,16 +96,17 @@ def fetch(key, sid, route):
     for rt in route.split('|'):
         got, off = [], 0
         try:
-            while True:
+            while True:  # 시험(probe)과 같은 모양 — start 없이 최신부터 1000건씩, START보다 옛날이 나오면 멈춤
                 j = get(rt + '/data/', [('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
-                                        ('facets[series][]', sid), ('start', START),
-                                        ('sort[0][column]', 'period'), ('sort[0][direction]', 'asc'),
+                                        ('facets[series][]', sid),
+                                        ('sort[0][column]', 'period'), ('sort[0][direction]', 'desc'),
                                         ('offset', str(off)), ('length', '1000')])
                 resp = (j or {}).get('response') or {}
                 data = resp.get('data') or []
                 got += data
                 off += len(data)
-                if not data or off >= int(resp.get('total') or 0):
+                if (not data or off >= int(resp.get('total') or 0)
+                        or str(data[-1].get('period') or '9999') < START):
                     break
                 time.sleep(0.6)
         except RuntimeError as e:
