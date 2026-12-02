@@ -17,6 +17,8 @@
     // 5단계 색(2026-12-02 Fable 협의안 — 심리 TCC·유동성 LQC의 밝은 화면 짝)
     '#4d8dff': '#1d4ed8', '#5ee0ff': '#0ea5e9', '#8493ab': '#94a3b8', '#ff9f45': '#f97316', '#ff5a5f': '#dc2626',
     '#d9691e': '#9a3412', '#ffc21f': '#f5a400', '#8ff5e6': '#12b5cb', '#22d3ee': '#0b6e86',
+    // 유동성 12지표 차트(2026-12-02): 지표 선·나스닥 선·눈금선
+    '#6ea8ff': '#2456c8', '#ff9d5c': '#c2410c', '#2a3f6b': '#e6ecef',
   };
   // Bridge 색 체계로 다시 칠하는 변수(풍향계 style.css의 :root 변수를 덮음)
   const THEME = `--bg:transparent;--panel:#ffffff;--card:#f6f8f9;--card2:#eef2f3;--line:#dde4e7;--line2:#cbd5d9;
@@ -47,7 +49,13 @@
     `${W5} .tile .n{font-size:13.5px!important;font-weight:600!important;color:#3a4852!important}${W5} .tile .v{font-size:26px!important;font-weight:800!important;color:#14232e!important}` +
     `${W5} .tile .f{font-size:12px!important;font-weight:500;color:#44525b!important}${W5} .tile .f .up{color:#12703f!important;font-weight:700}${W5} .tile .f .down{color:#b3261e!important;font-weight:700}` +
     `${W5} .tile .v .ob{font-size:11px!important;font-weight:700!important;color:#7a4b00!important;background:#ffedc2!important;padding:1px 6px!important;border-radius:4px!important}` +
-    `@media (max-width:560px){${W5} .tile .v{font-size:21px!important}}`;
+    `@media (max-width:560px){${W5} .tile .v{font-size:21px!important}}` +
+    // 돈의 4가지 측면 A~D·지표 묶음 이름(12/2 19:15 "글자색 바꿔줘"), 게이지 구간 이름, 12지표 차트 카드
+    `${W5} .catlb,${W5} .cat .cn{color:#1f3f8a!important;font-weight:800!important}${W5} .gz-lab{fill:#14232e!important;stroke:none!important}` +
+    `${W5} .lqh4{color:#14232e!important}${W5} .lqh4 .w{color:#5b6b75!important}${W5} .lqmean{color:#3a4852!important}${W5} .lqchg{color:#44525b!important}` +
+    `${W5} .lqnow .v{color:#14232e!important;font-size:24px!important}${W5} .lqnow .ob{color:#7a4b00!important;background:#ffedc2!important}` +
+    `${W5} .lqtip{background:#fff!important;border:1px solid #cbd5d9!important;color:#14232e!important;box-shadow:0 4px 14px rgba(20,35,46,.12)!important}${W5} .lqtip .d{color:#5b6b75!important}` +
+    `${W5} .lqfold::after{color:#44525b!important;border-color:#cbd5d9!important}${W5} .lqrg select{background:#fff!important;color:#14232e!important;border:1px solid #cbd5d9!important}`;
   const fixCssColors = css => css.replace(/([a-z-]+)\s*:\s*([^;{}]+)/g, (m, prop, val) =>
     prop.startsWith('--') ? m : `${prop}:${val.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, c => relight(prop, c))}`);
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -88,19 +96,21 @@
     return js;
   }
 
-  const ZONE_WORD = [['강한 역풍', '도망가라'], ['강한 순풍', '사라'], ['역풍', '조심해라'], ['순풍', '조금씩 사라'], ['무풍', '기다려라']];
-  const PRE = [['역풍·순풍이 뭔가요?', '구간 이름(사라 ~ 도망가라)은 무슨 뜻인가요?'], ['역풍·순풍', '구간 이름'], ['심리(트렌드캐치)', '심리'], ['심리 (트렌드캐치)', '심리'], ['트렌드캐치', '심리']];
+  // 구간 이름(2026-12-02 19:15 선생님 "도망가, 조심해, 기다려, 천천히 사, 빨리 사로 바꾸고 위치 잘 잡고")
+  const ZONE_WORD = [['강한 역풍', '도망가'], ['강한 순풍', '빨리 사'], ['역풍', '조심해'], ['순풍', '천천히 사'], ['무풍', '기다려'],
+    ['도망가라', '도망가'], ['조심해라', '조심해'], ['기다려라', '기다려'], ['조금씩 사라', '천천히 사']];
+  const PRE = [['역풍·순풍이 뭔가요?', '구간 이름(빨리 사 ~ 도망가)은 무슨 뜻인가요?'], ['(사라 ~ 도망가라)', '(빨리 사 ~ 도망가)'], ['역풍·순풍', '구간 이름'], ['심리(트렌드캐치)', '심리'], ['심리 (트렌드캐치)', '심리'], ['트렌드캐치', '심리']];
   const JOSA = {'이': '가', '은': '는', '을': '를', '과': '와', '으로': '로', '이라': '라', '이다': '다', '이며': '며', '이고': '고'};
   const zoneWord = t => {
     t = PRE.reduce((a, [k, v]) => a.split(k).join(v), t);
     t = ZONE_WORD.reduce((a, [k, v]) => a.split(k).join(v), t);
-    return t.replace(/(도망가라|조심해라|기다려라|사라)(['’”]?)(으로|이라|이다|이며|이고|이|은|을|과)(?![가-힣])/g, (m, w, q, j) => w + q + JOSA[j])
-            .replace(/(도망가라|조심해라|기다려라|사라)(['’”]?)(이라|이다|이며|이고)/g, (m, w, q, j) => w + q + JOSA[j]);
+    return t.replace(/(도망가|조심해|기다려|천천히 사|빨리 사)(['’”]?)(으로|이라|이다|이며|이고|이|은|을|과)(?![가-힣])/g, (m, w, q, j) => w + q + JOSA[j])
+            .replace(/(도망가|조심해|기다려|천천히 사|빨리 사)(['’”]?)(이라|이다|이며|이고)/g, (m, w, q, j) => w + q + JOSA[j]);
   };
   function rewordZones(node) {
     const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     const hits = [];
-    while (w.nextNode()) if (/역풍|순풍|무풍|트렌드캐치/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+    while (w.nextNode()) if (/역풍|순풍|무풍|트렌드캐치|도망가라|조심해라|기다려라|조금씩 사라/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
     hits.forEach(n => { n.nodeValue = zoneWord(n.nodeValue); });
   }
   window.WIND_ZONE = zoneWord;
@@ -117,6 +127,10 @@
       texts.slice(0, 8).forEach((t, i) => { t.setAttribute('fill', QUAD[Math.floor(i / 2)][1]); t.setAttribute('opacity', i % 2 ? '.95' : '1'); if (!(i % 2)) t.setAttribute('font-weight', '800'); });
       texts.slice(8).forEach(t => { if (!/^#9a7420$/i.test(t.getAttribute('fill') || '')) t.setAttribute('fill', '#14232e'); });
       svg.querySelectorAll('line').forEach(l => { if (!l.getAttribute('stroke-dasharray') && +(l.getAttribute('opacity') || 1) < 1) { l.setAttribute('stroke', '#3d4f5c'); l.setAttribute('opacity', '.9'); l.setAttribute('stroke-width', '2'); } });
+      // 이번 주 점 이름표 칩: 흰 바탕·금색 테두리·진한 글자(12/2 "12/1 심리 3.2 유동성 2.9 잘 안 보여")
+      svg.querySelectorAll('.qcur-bg').forEach(r => { r.setAttribute('fill', '#ffffff'); r.setAttribute('stroke', '#9a6400'); r.setAttribute('stroke-width', '2'); });
+      svg.querySelectorAll('.qcur-ln').forEach(l => l.setAttribute('stroke', '#9a6400'));
+    svg.querySelectorAll('.qcur-tx').forEach(t => { t.setAttribute('fill', '#14232e'); t.setAttribute('font-weight', '800'); t.removeAttribute('stroke'); });
       svg.querySelectorAll('circle').forEach((c, i, all) => { c.setAttribute('stroke', '#ffffff'); c.setAttribute('stroke-width', '1.5'); if (i === all.length - 1) { c.setAttribute('fill', '#9a6400'); } else c.setAttribute('fill', '#4a5a66'); });
     });
   }
