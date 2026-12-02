@@ -1,1 +1,1 @@
-{"updated":"2026-12-02T21:13:09Z","fetched":1613,"incremental":1613,"full":0,"failed":[],"files_changed":0,"tr_check_worst":[],"kr_etf":{"src":"naver","pool":0,"naver":1194,"all":1194},"us_expect":20261201,"us_stale":[],"us_stale_n":0,"us_stale_fund":[]}
+{"updated":"2026-12-02T21:48:02Z","fetched":1613,"incremental":1613,"full":0,"failed":[],"files_changed":245,"tr_check_worst":[],"kr_etf":{"src":"naver","pool":0,"naver":1194,"all":1194},"us_expect":20261202,"us_stale":[],"us_stale_n":0,"us_stale_fund":["VBMFX","VFINX","VGSIX","VGTSX","VTSMX","VUSTX"]}
