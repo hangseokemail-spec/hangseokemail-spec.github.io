@@ -36,12 +36,13 @@
   "done_hash": "994dbbc98a2c"
  },
  "paper": {
-  "hash": "be2a48063060",
-  "updated": "2026-12-02 08:49 KST",
+  "hash": "83d03e043c80",
+  "updated": "2026-12-02 15:37 KST",
   "open": [
-   "O-paper-7"
+   "O-paper-7",
+   "O-paper-해석층"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "be2a48063060"
  },
  "picker": {
