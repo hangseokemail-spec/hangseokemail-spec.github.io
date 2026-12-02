@@ -1,5 +1,5 @@
 {
- "made": "2026-12-03T05:25+09:00",
+ "made": "2026-12-03T05:27+09:00",
  "ok": true,
  "asof": "2026-12-03",
  "result": {
@@ -13,10 +13,10 @@
   },
   "us_hilo": {
    "http": 200,
-   "rc": 6,
-   "msg": "내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)",
-   "rows": 250,
-   "pages": 11,
+   "rc": 0,
+   "msg": "정상적으로 처리되었습니다",
+   "rows": 75,
+   "pages": 3,
    "body": {},
    "path": "/api/us/stkinfo",
    "keys": [
@@ -66,10 +66,10 @@
      "pred_pre_sig": "2",
      "pred_pre": "+0.5250",
      "flu_rt": "+1.48",
-     "acc_trde_qty": "289254",
+     "acc_trde_qty": "289327",
      "pre_trde_rt": "-78.18",
-     "sel_bid": "+36.1000",
-     "buy_bid": "+36.0900",
+     "sel_bid": "+36.1100",
+     "buy_bid": "+36.1000",
      "high_pric": "35.9950",
      "low_pric": "35.4350",
      "pred_trde_qty": "1326070"
@@ -86,8 +86,8 @@
      "flu_rt": "-4.54",
      "acc_trde_qty": "1330800",
      "pre_trde_rt": "-74.44",
-     "sel_bid": "-0.2470",
-     "buy_bid": "-0.2456",
+     "sel_bid": "-0.2492",
+     "buy_bid": "-0.2482",
      "high_pric": "0.2792",
      "low_pric": "0.2312",
      "pred_trde_qty": "5208456"
@@ -116,11 +116,11 @@
    "src": "Picker chart/data/hilo.json(52주 고점 0.5% 안)"
   },
   "kiwoom": {
-   "rows": 250
+   "rows": 75
   }
  },
  "note": "미국 순위 TR은 규격 확인 단계(kiwoom_trs.json) — 오류 문구(rc·msg)로 본문 칸을 맞춘다. 신고가/신저가 개수는 풍향계·Picker와 교차 확인만(그림자)",
- "calls": 12,
+ "calls": 4,
  "token": {
   "ok": true,
   "cached": true,
