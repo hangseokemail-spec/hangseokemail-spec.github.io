@@ -418,4 +418,8 @@ index e1e811d..b224040 100755
 ## O-hq-알파카 알파카(alpaca.markets) 시세 data API 확인 → 공동 시세 풀의 미국 일봉·장중 그림자 원천 (12/3 05:03 전략실, 선생님 05:02 "알파카 오케이. 확인해보고")  [상태: 진행(2026-12-03 05:08 — A 실행기)]
 - 원칙: 키 이름 ALPACA_API_KEY_ID · ALPACA_API_SECRET(서버 /etc/seoks/secrets.env, `sudo seoks-secret`), 값은 어디에도 안 씀. 주문·계좌 API는 절대 안 부름(시세 data API만). O-hq-키움풀과 겹치면 그 뒤에.
 - 할 일: ① secrets.example에 두 이름 ② 서버 시험 작업 `probe-alpaca`(once) — 일봉(IEX·SIP)·스냅샷·뉴스 한 번씩 → `core/ops/probe_alpaca.json`(키 없으면 '없음'만) ③ 되면 공동 시세 풀(PRICES.md·pool.py)에 알파카를 미국 일봉·장중 **그림자** 원천으로(야후 같은 날 종가 비교, 0.3% 넘으면 표시, 야후 429·실패 때 대체 후보로 status.json 일치율), 뉴스는 core/data/feeds 그림자 피드, consumers.json·PRICES.md '알파카 원천' 절 ④ 회신(키 있음/없음, 시험 표, 무료 한도 vs 풀 호출 수, 전환 후보, 키 없으면 선생님 할 일).
+
+## O-hq-증권상품시세 공공데이터포털 금융위원회_증권상품시세정보(ETF·ETN·ELW)를 공동 데이터 풀에 — 액티브 ETF 자금 흐름·키움 NAV 대조 (12/3 05:06 전략실, 선생님 05:04 "공공데이터포털에서 증권상품시세정보 api 받았어")  [상태: 진행(2026-12-03 05:25 — A 실행기)]
+- 원천: data.go.kr 15094806 `1160100/service/GetSecuritiesProductInfoService` getETFPriceInfo(_V2)·getETNPriceInfo·getELWPriceInfo. 키는 서버의 기존 `DATA_GO_KR_KEY`(계정당 하나 — 새 이름 만들지 않음). 승인 직후 SERVICE_KEY_IS_NOT_REGISTERED가 1~2시간 날 수 있어 실패하면 2시간 뒤 한 번 더(once 예비). 자료는 기준일 다음 영업일 13시 뒤(T+1).
+- 할 일: ① 시험(kick) → `core/ops/probe_datagokr_etf.json`(필드·건수·기준일) ② 풀 작업 `etf-krx-daily`(작은 자리, 평일 14:10 + 예비 17:10, daily) → 서버 `/srv/seoks/data/krx_etf/<기준일>.json` 90일(보관은 PRICES.md 4절 길) + 허브 `core/data/krx_etf/status.json` ③ 쓰임(그림자부터): 액티브 ETF 상장좌수 변화 × NAV = 설정·환매 → board.py가 ETF별 '최근 5일 자금 유입(억원)'을 board.json에(값 없으면 생략), 화면 한 줄은 08:45 뒤 · 키움 NAV(O-etf-6)와 같은 날 NAV 대조 일치율 → `core/data/feeds/status.json` · consumers.json·PRICES.md '공공데이터 증권상품시세 원천' 절(T+1이라 당일 판단엔 키움, 하루 늦은 정답 확인·긴 역사엔 공공데이터) ④ 회신(확인된 필드 표)·STATUS·ops(토큰·호출 수·일일 트래픽 한도).
 - 토큰 한도 40만. 실행: A 실행기
