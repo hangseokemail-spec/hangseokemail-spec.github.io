@@ -1,3 +1,4 @@
 # etf-us-changes-kick 깨우기 — 맨 아래 args: 줄을 바꾸면 서버가 그 인자로 us_changes.py를 돌린다(O-etf-5, jobs.json 설명)
 2026-12-03 04:20 A 실행기 — O-etf-5: 12/2 다시 받기(HANARO·같은 날 홈페이지 보호) → 12/1 홈페이지로 원천 바뀐 첫날 비교 풀기(SOL·PLUS·KIWOOM)
+2026-12-03 05:22 A 실행기 — 다시 깨움(첫 깨우기가 새 작업의 첫 기록으로 삼켜졌을 수 있어서)
 args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03
