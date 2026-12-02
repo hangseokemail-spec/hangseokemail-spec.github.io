@@ -3,7 +3,7 @@
  "us_date": "2026-12-02",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-03 04:50 KST",
+ "made": "2026-12-03 06:44 KST",
  "items": [
   {
    "id": "tg",
@@ -20,21 +20,20 @@
    "id": "collect",
    "app": "Finviz·시장·실적 수집",
    "need_by": "04:45",
-   "status": "missing",
+   "status": "late",
    "detail": "",
-   "at": null,
+   "at": "05:25",
    "retry": "nd-collect",
    "sev": "high",
-   "used_by": "paper",
-   "retried": "04:50"
+   "used_by": "paper"
   },
   {
    "id": "research_gpt",
    "app": "GPT 조사원",
    "need_by": "04:55",
-   "status": "wait",
+   "status": "late",
    "detail": "",
-   "at": null,
+   "at": "05:50",
    "retry": "nd-research-gpt",
    "sev": "high",
    "used_by": "paper"
@@ -43,8 +42,8 @@
    "id": "reddit",
    "app": "레딧(GPT — Gemini는 12/1 끔)",
    "need_by": "05:45",
-   "status": "bad",
-   "detail": "글 0개",
+   "status": "ok",
+   "detail": "글 26개",
    "at": null,
    "retry": null,
    "sev": "low",
@@ -54,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "wait",
-   "detail": "S&P 기준일 없음 · 미국 마감 06:00",
-   "at": null,
+   "status": "late",
+   "detail": "S&P 기준일 2026-12-02 · 미국 마감 06:00",
+   "at": "06:21",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -76,9 +75,9 @@
    "id": "wind",
    "app": "증시 풍향계 숫자판",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "date 2026-12-01",
-   "at": null,
+   "status": "ok",
+   "detail": "date 2026-12-02",
+   "at": "06:06",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -87,7 +86,7 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "wait",
+   "status": "missing",
    "detail": "fg 2026-12-01 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
    "at": null,
    "retry": null,
@@ -100,9 +99,9 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "asof 2026-12-01",
-   "at": "21:05",
+   "status": "ok",
+   "detail": "asof 2026-12-02",
+   "at": "06:42",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -111,9 +110,9 @@
    "id": "picker_all",
    "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "종목 524개 기준일 2026-12-01 · 장중 판 522개(2026-12-02)",
-   "at": null,
+   "status": "ok",
+   "detail": "종목 524개 기준일 2026-12-02 · 장중 판 522개(2026-12-02)",
+   "at": "06:42",
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
@@ -122,9 +121,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "asof 2026-12-01(기대 2026-12-02) · 묵음 0 · 실패 0 · 장중 마지막 12-03 04:46",
-   "at": "07:40",
+   "status": "ok",
+   "detail": "asof 2026-12-02 · 묵음 2 · 실패 0 · 장중 마지막 12-03 06:09",
+   "at": "06:27",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -139,8 +138,7 @@
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock",
-   "retried": "04:50"
+   "used_by": "stock"
   },
   {
    "id": "px:top100",
@@ -151,8 +149,7 @@
    "at": null,
    "retry": "top100-daily",
    "sev": "mid",
-   "used_by": "top100,bridge",
-   "retried": "04:50"
+   "used_by": "top100,bridge"
   },
   {
    "id": "px:model",
@@ -164,6 +161,63 @@
    "retry": "bridge-model",
    "sev": "mid",
    "used_by": "bridge"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 7,401.26 · 기대 2026-12-02",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 18.33 · 기대 2026-12-02",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5.08 · 기대 2026-12-02",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5,348.86 · 기대 2026-12-02",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "need_by": "06:30",
+   "status": "bad",
+   "detail": "CNN 공포·탐욕 발행 ?(asof 2026-12-01) · 기대 2026-12-02 값",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wind",
+   "no_rev": true,
+   "table_only": true
   }
  ],
  "runs": [
@@ -171,6 +225,11 @@
    "at": "04:50",
    "mode": "retry",
    "summary": "bad 3 · missing 1 · ok 2 · wait 8"
+  },
+  {
+   "at": "06:44",
+   "mode": "retry",
+   "summary": "bad 3 · late 3 · missing 1 · ok 11 · wait 1"
   }
  ],
  "retried": [
@@ -178,5 +237,5 @@
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 3 · missing 1 · ok 2 · wait 8"
+ "summary": "bad 3 · late 3 · missing 1 · ok 11 · wait 1"
 }
