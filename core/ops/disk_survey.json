@@ -1,0 +1,360 @@
+{
+ "at": "2026-12-03 08:55",
+ "df": {
+  "total_gb": 57.1,
+  "used_gb": 22.2,
+  "free_gb": 34.9,
+  "pct": 38.9
+ },
+ "tmp_top": [
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-m5fxu3pr",
+   "owner": "seoks",
+   "age_h": 0.1
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-wpm6nb9l",
+   "owner": "seoks",
+   "age_h": 0.4
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-wnz_pqmz",
+   "owner": "seoks",
+   "age_h": 0.2
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-dm7snufd",
+   "owner": "seoks",
+   "age_h": 0.5
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-4luifqto",
+   "owner": "seoks",
+   "age_h": 0.5
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-q394r4x1",
+   "owner": "seoks",
+   "age_h": 0.9
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-9_w98nkg",
+   "owner": "seoks",
+   "age_h": 0.7
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-l3xb6dob",
+   "owner": "seoks",
+   "age_h": 0.8
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-r5hc2vo_",
+   "owner": "seoks",
+   "age_h": 1.0
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-97nd66nh",
+   "owner": "seoks",
+   "age_h": 1.2
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-g28dx306",
+   "owner": "seoks",
+   "age_h": 1.3
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-qrvhy4nx",
+   "owner": "seoks",
+   "age_h": 1.4
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-_om3rpp0",
+   "owner": "seoks",
+   "age_h": 1.6
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-ovwcgyfb",
+   "owner": "seoks",
+   "age_h": 1.7
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-toqfmyoy",
+   "owner": "seoks",
+   "age_h": 1.8
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-jkv6u4cm",
+   "owner": "seoks",
+   "age_h": 1.9
+  },
+  {
+   "gb": 0.27,
+   "path": "/tmp/seoks-site-1naga05h",
+   "owner": "seoks",
+   "age_h": 1.9
+  },
+  {
+   "gb": 0.26,
+   "path": "/tmp/seoks-site-h6mldm0u",
+   "owner": "seoks",
+   "age_h": 1.9
+  },
+  {
+   "gb": 0.26,
+   "path": "/tmp/seoks-site-zude0fbf",
+   "owner": "seoks",
+   "age_h": 2.1
+  },
+  {
+   "gb": 0.26,
+   "path": "/tmp/seoks-site-pr6ptcqr",
+   "owner": "seoks",
+   "age_h": 2.1
+  }
+ ],
+ "tmp_groups": [
+  {
+   "dir": "/tmp",
+   "name": "seoks-site*",
+   "owner": "seoks",
+   "count": 21,
+   "gb": 5.53
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-r#hc#vo_",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.27
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-9*",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.27
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-wnz_pqmz",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.27
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-*",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.27
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-zigt#f_#",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.26
+  },
+  {
+   "dir": "/tmp",
+   "name": "seoks-site-jmf#t_ot",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.26
+  },
+  {
+   "dir": "/tmp",
+   "name": "sayo",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.01
+  },
+  {
+   "dir": "/tmp",
+   "name": "us_changes*",
+   "owner": "seoks",
+   "count": 7,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "[가림].service*",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "*",
+   "owner": "seoks",
+   "count": 10,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "tgpdf*",
+   "owner": "seoks",
+   "count": 4,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "[가림].service*",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "snap-private-tmp",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "us_changes_*",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "us_changes_#rgih_#",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "node-compile-cache",
+   "owner": "ubuntu",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": ".X#-unix",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "update-check",
+   "owner": "seoks",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "tmux-#",
+   "owner": "seoks-agent",
+   "count": 1,
+   "gb": 0.0
+  }
+ ],
+ "srv_top": [
+  {
+   "gb": 1.71,
+   "path": "/srv/seoks/repos"
+  },
+  {
+   "gb": 1.71,
+   "path": "/srv/seoks/repos/all"
+  },
+  {
+   "gb": 1.48,
+   "path": "/srv/seoks/backup"
+  },
+  {
+   "gb": 0.98,
+   "path": "/srv/seoks/home"
+  },
+  {
+   "gb": 0.85,
+   "path": "/srv/seoks/venv"
+  },
+  {
+   "gb": 0.85,
+   "path": "/srv/seoks/venv/lib"
+  },
+  {
+   "gb": 0.77,
+   "path": "/srv/seoks/node"
+  },
+  {
+   "gb": 0.74,
+   "path": "/srv/seoks/backup/2026-12-02"
+  },
+  {
+   "gb": 0.63,
+   "path": "/srv/seoks/node/lib"
+  },
+  {
+   "gb": 0.58,
+   "path": "/srv/seoks/backup/2026-11-30"
+  },
+  {
+   "gb": 0.58,
+   "path": "/srv/seoks/home/.cache"
+  },
+  {
+   "gb": 0.45,
+   "path": "/srv/seoks/share"
+  },
+  {
+   "gb": 0.45,
+   "path": "/srv/seoks/share/reports"
+  },
+  {
+   "gb": 0.36,
+   "path": "/srv/seoks/data"
+  },
+  {
+   "gb": 0.35,
+   "path": "/srv/seoks/data/prices"
+  },
+  {
+   "gb": 0.35,
+   "path": "/srv/seoks/home/.npm"
+  },
+  {
+   "gb": 0.27,
+   "path": "/srv/seoks/cache"
+  },
+  {
+   "gb": 0.27,
+   "path": "/srv/seoks/cache/chart_px"
+  },
+  {
+   "gb": 0.27,
+   "path": "/srv/seoks/hub"
+  },
+  {
+   "gb": 0.16,
+   "path": "/srv/seoks/backup/mirror"
+  }
+ ],
+ "other": {
+  "/var/log/journal": 0.54,
+  "/var/cache": 0.35,
+  "/home/seoks-agent": 0.0
+ }
+}
