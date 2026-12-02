@@ -1,0 +1,85 @@
+{
+ "at": "2026-12-03 05:12 KST",
+ "order": "O-hq-알파카",
+ "key": "있음",
+ "note": "시세 data API만 부름(주문·계좌 주소 없음). 값·본문은 안 적음",
+ "iex_vs_sip_close_pct": {
+  "QQQ": 0.214,
+  "NVDA": 0.007
+ },
+ "tests": {
+  "bars_iex": {
+   "code": 200,
+   "sec": 0.59,
+   "rate_limit": "200",
+   "rate_remaining": "199",
+   "rate_reset": "1796242343",
+   "symbols": {
+    "SPY": 0,
+    "QQQ": 4,
+    "NVDA": 11
+   },
+   "last_date": "2026-12-02",
+   "last_close": {
+    "QQQ": 609.75,
+    "NVDA": 152.945
+   },
+   "last_volume": {
+    "QQQ": 1590028,
+    "NVDA": 2643163
+   }
+  },
+  "bars_sip": {
+   "code": 200,
+   "sec": 0.6,
+   "rate_limit": "200",
+   "rate_remaining": "199",
+   "rate_reset": "1796242344",
+   "symbols": {
+    "SPY": 0,
+    "QQQ": 4,
+    "NVDA": 11
+   },
+   "last_date": "2026-12-02",
+   "last_close": {
+    "QQQ": 608.45,
+    "NVDA": 152.935
+   },
+   "last_volume": {
+    "QQQ": 134997667,
+    "NVDA": 158464774
+   }
+  },
+  "snapshots_iex": {
+   "code": 200,
+   "sec": 0.56,
+   "rate_limit": "200",
+   "rate_remaining": "199",
+   "rate_reset": "1796242344",
+   "count": 3,
+   "latest_trade_t": {
+    "SPY": "2026-12-02T20:12:22.205950021Z",
+    "QQQ": "2026-12-02T20:12:15.498859599Z",
+    "NVDA": "2026-12-02T20:12:23.133549715Z"
+   },
+   "daily_bar_t": {
+    "SPY": "2026-12-02T05:00:00Z",
+    "QQQ": "2026-12-02T05:00:00Z",
+    "NVDA": "2026-12-02T05:00:00Z"
+   }
+  },
+  "news": {
+   "code": 200,
+   "sec": 0.54,
+   "rate_limit": "200",
+   "rate_remaining": "199",
+   "rate_reset": "1796242345",
+   "count": 3,
+   "last_created": "2026-12-02T20:01:21Z",
+   "sources": [
+    "fiscal.ai"
+   ]
+  }
+ },
+ "summary": "200 응답 4/4: bars_iex, bars_sip, snapshots_iex, news"
+}
