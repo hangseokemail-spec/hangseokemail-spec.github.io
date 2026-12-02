@@ -1,0 +1,136 @@
+{
+ "at": "2026-12-03 05:22 KST",
+ "order": "O-hq-키확인",
+ "mode": "first",
+ "note": "키 이름·상태·건수·필드만(값·본문 없음)",
+ "ecos": {
+  "name": "ECOS_API_KEY",
+  "looked_for": [
+   "ECOS_API_KEY",
+   "BOK_API_KEY",
+   "ECOS_KEY",
+   "BOK_KEY",
+   "ECOS_AUTH_KEY",
+   "BOK_ECOS_KEY",
+   "BANK_OF_KOREA_KEY",
+   "KOREA_BANK_KEY",
+   "ECOS"
+  ],
+  "key_len": 20,
+  "tests": {
+   "KeyStatisticList": {
+    "http": 200,
+    "sec": 0.12,
+    "ok": true,
+    "total": 101,
+    "rows": 10,
+    "first": "M1(협의통화, 평잔)",
+    "first_value": "1358413.9",
+    "fields": [
+     "CLASS_NAME",
+     "CYCLE",
+     "DATA_VALUE",
+     "KEYSTAT_NAME",
+     "UNIT_NAME"
+    ]
+   },
+   "731Y001_원달러_일별": {
+    "http": 200,
+    "sec": 0.1,
+    "ok": true,
+    "rows": 25,
+    "item": "원/미국달러(매매기준율)",
+    "last_time": "20261202",
+    "last_value": "1324.7",
+    "fields": [
+     "DATA_VALUE",
+     "ITEM_CODE1",
+     "ITEM_CODE2",
+     "ITEM_CODE3",
+     "ITEM_CODE4",
+     "ITEM_NAME1",
+     "ITEM_NAME2",
+     "ITEM_NAME3",
+     "ITEM_NAME4",
+     "STAT_CODE",
+     "STAT_NAME",
+     "TIME",
+     "UNIT_NAME",
+     "WGT"
+    ]
+   },
+   "722Y001_기준금리_월별": {
+    "http": 200,
+    "sec": 0.09,
+    "ok": true,
+    "rows": 7,
+    "item": "한국은행 기준금리",
+    "last_time": "202611",
+    "last_value": "3.25",
+    "fields": [
+     "DATA_VALUE",
+     "ITEM_CODE1",
+     "ITEM_CODE2",
+     "ITEM_CODE3",
+     "ITEM_CODE4",
+     "ITEM_NAME1",
+     "ITEM_NAME2",
+     "ITEM_NAME3",
+     "ITEM_NAME4",
+     "STAT_CODE",
+     "STAT_NAME",
+     "TIME",
+     "UNIT_NAME",
+     "WGT"
+    ]
+   }
+  },
+  "verdict": "됨 — ECOS_API_KEY, 시험 3/3 통과"
+ },
+ "data_go_kr": {
+  "present": true,
+  "key_has_percent": false,
+  "key_len": 30,
+  "tests": {
+   "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
+    "http": 403,
+    "sec": 0.06,
+    "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
+    "returnAuthMsg": "등록되지 않은 서비스키",
+    "returnReasonCode": "30",
+    "ok": false
+   },
+   "증권상품시세_getETFPriceInfo_받은 그대로 넣음": {
+    "http": null,
+    "error": "InvalidURL",
+    "sec": 0.0,
+    "text": "",
+    "ok": false
+   },
+   "증권상품시세_getETFPriceInfo_V2_디코딩키를 인코딩해 넣음": {
+    "http": 400,
+    "sec": 0.05,
+    "errMsg": "NO_OPENAPI_SERVICE_ERROR",
+    "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
+    "returnReasonCode": "12",
+    "ok": false
+   },
+   "증권상품시세_getETFPriceInfo_V2_받은 그대로 넣음": {
+    "http": null,
+    "error": "InvalidURL",
+    "sec": 0.0,
+    "text": "",
+    "ok": false
+   },
+   "관세청_수출입_비교": {
+    "http": 403,
+    "sec": 0.04,
+    "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
+    "returnAuthMsg": "등록되지 않은 서비스키",
+    "returnReasonCode": "30",
+    "ok": false
+   }
+  },
+  "verdict": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED — 활용신청 승인이 게이트웨이에 아직 반영 안 됨(보통 1~2시간, 길면 하루); 같은 키 관세청 API 도 안 됨(키 자체 문제 가능)"
+ }
+}
