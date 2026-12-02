@@ -14,6 +14,9 @@
     '#3a5890': '#dde4e7', '#8ea3cc': '#6b7b85', '#f5cf6a': '#9a7420', '#ffe08a': '#9a7420', '#3ee0a1': '#1f8a5b',
     '#ff7b8a': '#c2401c', '#a9b6cf': '#56656e', '#334155': '#cbd5d9', '#475569': '#9aa8b0', '#cbd5e1': '#7a8992',
     '#7dd3fc': '#2b86c5', '#fbbf24': '#c9971c', '#6ee7a0': '#2f9e63', '#a3e635': '#6b9a12',
+    // 5단계 색(2026-12-02 Fable 협의안 — 심리 TCC·유동성 LQC의 밝은 화면 짝)
+    '#4d8dff': '#1d4ed8', '#5ee0ff': '#0ea5e9', '#8493ab': '#94a3b8', '#ff9f45': '#f97316', '#ff5a5f': '#dc2626',
+    '#d9691e': '#9a3412', '#ffc21f': '#f5a400', '#8ff5e6': '#12b5cb', '#22d3ee': '#0b6e86',
   };
   // Bridge 색 체계로 다시 칠하는 변수(풍향계 style.css의 :root 변수를 덮음)
   const THEME = `--bg:transparent;--panel:#ffffff;--card:#f6f8f9;--card2:#eef2f3;--line:#dde4e7;--line2:#cbd5d9;
@@ -30,6 +33,21 @@
     if (prop === 'color') return L > 0.78 ? '#14232e' : L > 0.5 ? mix(c, '#000000', 0.6) : c;
     return c;
   }
+  // 5단계 알약·띠·큰 숫자·히트맵의 밝은 화면 값(2026-12-02 선생님 "색이 안 보인다, 글씨도" → Fable 협의안, WCAG 대비 4.8 이상).
+  // 자동 색 바꾸기(fixCssColors)를 거치지 않고 맨 뒤에 붙인다.
+  const W5 = '#v-wind .wapp';
+  const LV = {tc1: ['#1d4ed8', '#ffffff', '#1d4ed8', '#1d4ed8'], tc2: ['#0ea5e9', '#06141f', '#0ea5e9', '#0369a1'], tc3: ['#cfd8e3', '#14232e', '#94a3b8', '#475569'],
+    tc4: ['#f97316', '#1a0d02', '#f97316', '#c2410c'], tc5: ['#dc2626', '#ffffff', '#dc2626', '#b91c1c'],
+    lq1: ['#9a3412', '#ffffff', '#9a3412', '#9a3412'], lq2: ['#f5a400', '#1f1300', '#f5a400', '#946200'], lq3: ['#cfd8e3', '#14232e', '#94a3b8', '#475569'],
+    lq4: ['#12b5cb', '#03181f', '#12b5cb', '#0e7490'], lq5: ['#0b6e86', '#ffffff', '#0b6e86', '#0b6e86']};   // [알약 바탕, 알약 글씨, 띠, 큰 숫자]
+  const LEVEL_CSS = Object.entries(LV).map(([k, [bg, fg, band, ink]]) =>
+    `${W5} .pill.${k},${W5} .hm .cl.lv.${k}{background:${bg}!important;color:${fg}!important${k.endsWith('3') ? ';box-shadow:inset 0 0 0 1px #8493ab' : ''}}` +
+    `${W5} .tile.band.${k}{border-left:4px solid ${band}!important}${W5} .ink.${k}{color:${ink}!important;filter:none!important}`).join('') +
+    `${W5} .pill{font-size:12.5px!important;font-weight:700!important;padding:3px 10px!important}${W5} .pill.nodata{background:#e2e8ec!important;color:#3a4852!important}` +
+    `${W5} .tile .n{font-size:13.5px!important;font-weight:600!important;color:#3a4852!important}${W5} .tile .v{font-size:26px!important;font-weight:800!important;color:#14232e!important}` +
+    `${W5} .tile .f{font-size:12px!important;font-weight:500;color:#44525b!important}${W5} .tile .f .up{color:#12703f!important;font-weight:700}${W5} .tile .f .down{color:#b3261e!important;font-weight:700}` +
+    `${W5} .tile .v .ob{font-size:11px!important;font-weight:700!important;color:#7a4b00!important;background:#ffedc2!important;padding:1px 6px!important;border-radius:4px!important}` +
+    `@media (max-width:560px){${W5} .tile .v{font-size:21px!important}}`;
   const fixCssColors = css => css.replace(/([a-z-]+)\s*:\s*([^;{}]+)/g, (m, prop, val) =>
     prop.startsWith('--') ? m : `${prop}:${val.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, c => relight(prop, c))}`);
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -190,7 +208,7 @@
       const st = document.createElement('style');
       st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '#v-wind .wapp')) + `#v-wind .wapp{${THEME}}`;
       document.head.appendChild(st);
-      st.textContent += READ_CSS + `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
+      st.textContent += READ_CSS + LEVEL_CSS + `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
       const view = root.querySelector('#view');
       let busy = false;
       let tmr = 0;
