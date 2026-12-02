@@ -415,7 +415,7 @@ index e1e811d..b224040 100755
 - 할 일: ① `core/data/kiwoom.py` 공통 호출기(토큰 au10001 캐시·초당 제한·부호/×100 정리), O-etf-6 NAV 코드도 이 호출기로 ② prices-kr에 ka10081 그림자(야후·네이버 대비 0.2%) → status.json '키움 일치율', 2주 99% 넘으면 1순위 전환 회신 ③ 키움에만 있는 것: ka40004 국내 ETF 전체시세·usa24101 미국 신고가/신저가·미국 시총/거래대금 상위 일부·ka10051·ka90009 → 서버 `/srv/seoks/data/kiwoom/<날짜>/` 90일 + 허브 `core/data/kiwoom/status.json` ④ consumers.json 'kiwoom' 원천·소비자 shadow, PRICES.md '키움 원천' 절, key-health 키움 토큰 확인 ⑤ 회신 표(할 수 있게 된 것/그림자/전환 후보)·STATUS·ops.
 - 토큰 한도 100만. 실행: A 실행기
 
-## O-hq-알파카 알파카(alpaca.markets) 시세 data API 확인 → 공동 시세 풀의 미국 일봉·장중 그림자 원천 (12/3 05:03 전략실, 선생님 05:02 "알파카 오케이. 확인해보고")  [상태: 진행(2026-12-03 05:08 — A 실행기)]
+## O-hq-알파카 알파카(alpaca.markets) 시세 data API 확인 → 공동 시세 풀의 미국 일봉·장중 그림자 원천 (12/3 05:03 전략실, 선생님 05:02 "알파카 오케이. 확인해보고")  [상태: 완료(2026-12-03 05:50 — A 실행기, 회신 replies/2026-12-03-0550-hq-O-hq-알파카.md)]
 - 원칙: 키 이름 ALPACA_API_KEY_ID · ALPACA_API_SECRET(서버 /etc/seoks/secrets.env, `sudo seoks-secret`), 값은 어디에도 안 씀. 주문·계좌 API는 절대 안 부름(시세 data API만). O-hq-키움풀과 겹치면 그 뒤에.
 - 할 일: ① secrets.example에 두 이름 ② 서버 시험 작업 `probe-alpaca`(once) — 일봉(IEX·SIP)·스냅샷·뉴스 한 번씩 → `core/ops/probe_alpaca.json`(키 없으면 '없음'만) ③ 되면 공동 시세 풀(PRICES.md·pool.py)에 알파카를 미국 일봉·장중 **그림자** 원천으로(야후 같은 날 종가 비교, 0.3% 넘으면 표시, 야후 429·실패 때 대체 후보로 status.json 일치율), 뉴스는 core/data/feeds 그림자 피드, consumers.json·PRICES.md '알파카 원천' 절 ④ 회신(키 있음/없음, 시험 표, 무료 한도 vs 풀 호출 수, 전환 후보, 키 없으면 선생님 할 일).
 
