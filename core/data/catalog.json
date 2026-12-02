@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-03T06:06+09:00",
+ "updated": "2026-12-03T06:52+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -114,7 +114,7 @@
    "freq": "미국 장중 5분마다",
    "where": "서버 /srv/seoks/data/prices/quote.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-03 05:36",
+   "last": "2026-12-03 06:09",
    "read": "core/data/prices.py get_quote(['SPY'], max_age_min=10)",
    "status": "공식",
    "apps": [
@@ -143,7 +143,7 @@
    "freq": "06:12·06:26 예비(묵은 것만)·07:40 예비(묵은 것만)",
    "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-02 07:40",
+   "last": "2026-12-03 06:27",
    "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
    "status": "공식",
    "apps": [
@@ -178,7 +178,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 1292개(앱별 picker 544, stock 890, top100 126, bridge 16, paper 25, wind 11) · 규칙 core/data/PRICES.md",
+   "note": "종목 2018개(앱별 picker 544, stock 1613, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 73.5,
    "fresh": "ok",
@@ -370,7 +370,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 1292개(앱별 picker 544, stock 890, top100 126, bridge 16, paper 25, wind 11) · 규칙 core/data/PRICES.md",
+   "note": "종목 2018개(앱별 picker 544, stock 1613, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 74.3,
    "fresh": "ok",
@@ -403,7 +403,7 @@
    ],
    "note": "ka10081",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:29",
+   "last": "2026-12-03 06:37",
    "max_age_h": 74.3,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -562,7 +562,7 @@
    ],
    "note": "ka40004",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:29",
+   "last": "2026-12-03 06:37",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1260,7 +1260,7 @@
    ],
    "note": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:26",
+   "last": "2026-12-03 06:46",
    "max_age_h": 62.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1280,7 +1280,7 @@
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1314,7 +1314,7 @@
    ],
    "note": "풀 HYG·IEF(수정종가)·HG=F·GC=F",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1342,7 +1342,7 @@
    ],
    "note": "FRED T5YIE·T5YIFR·DFII10",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:04",
+   "last": "2026-12-03 06:31",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1370,7 +1370,7 @@
    ],
    "note": "FRED WRESBAL·RRPONTSYD·ECBASSETSW·JPNASSETS·DEXUSEU·DEXJPUS + 뉴욕 연준 Markets API…",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:05",
+   "last": "2026-12-03 06:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1410,7 +1410,7 @@
    ],
    "note": "위 여섯 묶음 + us_cmdty·tga_daily 요약",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:05",
+   "last": "2026-12-03 06:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1438,7 +1438,7 @@
    ],
    "note": "FRED GDPNOW(+ 매 회차 찍어 둔 판, 2026-08~ ALFRED로 채움)",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:04",
+   "last": "2026-12-03 06:31",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1466,7 +1466,7 @@
    ],
    "note": "재무부 FiscalData Debt to the Penny + TreasuryDirect 입찰",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:05",
+   "last": "2026-12-03 06:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1573,7 +1573,7 @@
    ],
    "note": "ka10051·ka90009",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:29",
+   "last": "2026-12-03 06:37",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1611,7 +1611,7 @@
    ],
    "note": "usa24101 외(규격 확인 중)",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:29",
+   "last": "2026-12-03 06:37",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1639,7 +1639,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:26",
+   "last": "2026-12-03 06:52",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1659,7 +1659,7 @@
    "status": "그림자",
    "note": "aaii.com sentiment.xls",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1694,7 +1694,7 @@
    ],
    "note": "키움 ka10051 종합 줄",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1734,7 +1734,7 @@
    ],
    "note": "공동 시세 풀 일봉(S&P500 chart/db/universe.json, 나스닥100 nasdaq.com 목록 중 풀에 있는 것)",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1762,7 +1762,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 06:46",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1920,7 +1920,7 @@
    ],
    "note": "CFTC TFF 공개 API(gpe5-46if) 13874A·209742·043602·098662",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:05",
+   "last": "2026-12-03 06:31",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1948,7 +1948,7 @@
    ],
    "note": "야후 ^MOVE·^VIX9D·^VIX·^VIX3M·^VIX6M(풀이 최신이면 풀)",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:04",
+   "last": "2026-12-03 06:31",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2000,7 +2000,7 @@
    "jobs": [
     "macro-eia"
    ],
-   "freq": "목 06:05 / 금 06:05",
+   "freq": "목 06:05·10:05·14:05·21:05 / 금 06:05·14:05",
    "where": "core/series/us_eia.json",
    "hub": "core/series/us_eia.json",
    "read": "json core/series/us_eia.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_eia.json) · 코드 core/data/feed_eia.py · 시험 core/runner/probe_keys.py --only…",
@@ -2026,8 +2026,8 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:55",
-   "max_age_h": 147.0,
+   "last": "2026-12-03 06:33",
+   "max_age_h": 139.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
   },
@@ -2182,7 +2182,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:26",
+   "last": "2026-12-03 06:51",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2216,7 +2216,7 @@
    ],
    "note": "Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:04",
+   "last": "2026-12-03 06:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
