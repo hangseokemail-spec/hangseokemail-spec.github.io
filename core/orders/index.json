@@ -64,14 +64,15 @@
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "73f8f86a4370",
-  "updated": "2026-12-03 05:30 KST",
+  "hash": "ca22441a4a19",
+  "updated": "2026-12-03 08:50 KST",
   "open": [
    "O-seoks-리포트함",
    "O-seoks-신저가목록",
    "O-seoks-유동성2판",
    "O-seoks-키움폭",
-   "O-seoks-무료원천그림자"
+   "O-seoks-무료원천그림자",
+   "O-seoks-유동성2"
   ],
   "pending": true,
   "done_hash": "08acf0054402"
