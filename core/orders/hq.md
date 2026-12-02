@@ -469,3 +469,8 @@ index e1e811d..b224040 100755
 - 겹침: macro-us(즉시 세션)·us_cmdty(원자재 세션)는 건드리지 않고 따로 작업 `macro-eia`·`core/data/feed_eia.py`로 둔다(같은 core/series 풀).
 - 원칙: 키 값은 어디에도 쓰지 않는다. 회신은 핵심매크로 회신에 합침(이 세션은 짧은 회신 한 장을 따로 남겨 즉시 세션이 합치게 함).
 - 실행: A 실행기(지휘 본부 바로 실행 — 주문서에 줄이 없어 실행기가 기록용으로 적음)
+
+## O-hq-팩터순환 넣고 빼기 순환(팩터 순환)을 상설 규칙으로 — 같은 잣대 시뮬레이션 → 조금이라도 좋으면 편입 → 주기 평가 → 나빠지면 뺌 (12/3 05:44 전략실, 선생님 05:42 "뭐든지 지속적으로 얻을 수 있는 정보 중 너가 좋다고 판단한 건 동일 잣대로 시뮬레이션 돌려보고 조금이라도 좋으면 넣어. 그리고 주기적으로 평가하고 아니다 싶으면 빼야지", 토큰 40만, O-hq-핵심매크로 묶음 뒤)  [상태: 진행(2026-12-03 05:55 — A 실행기 팩터순환 세션)]
+- 할 일: ① 결정 줄 D-hq-2026-12-03-2 먼저 ② 같은 잣대(넣기 ①~④·빼기 6주 연속·월간 후진 제거·과적합 막기 a~d) 원본 core/factors/README.md, 후보 core/factors/candidates.md(맨 위 고르는 기준), 결과 core/factors/cycle/<YYYY-MM>.md ③ 반영: core/WIKI.md·seoks-ledger wiki/선생님.md·core/projects/hq.md·core/decisions/APP_DECIDE.md·core/projects/lab.md(월간 심사 → 팩터 순환 월간)·seoks.md, 다른 앱(Picker·TOP100·Paper) 규칙 원본에 '같은 방식 적용 가능' 한 줄 ④ seoks WEIGHTS.md(분기 '지표 넣고 빼기 = 선생님 확인' → 이 순환, ±0.05·월 1회 크기 조정은 그대로)와 드라이브 지침서 새 판 — 아침 정시 창이라 08:45 뒤 ⑤ 회신 core/orders/replies/2026-12-03-HHMM-hq-O-hq-팩터순환.md·알림.
+- 실행: A 실행기
+
