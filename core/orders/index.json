@@ -7,10 +7,11 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "cba867e0deae",
-  "updated": "2026-12-03 04:56 KST",
+  "hash": "1451b04f0b3c",
+  "updated": "2026-12-03 05:02 KST",
   "open": [
-   "O-etf-4"
+   "O-etf-4",
+   "O-etf-6"
   ],
   "pending": true,
   "done_hash": "ecef16aae93e"
