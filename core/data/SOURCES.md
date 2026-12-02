@@ -19,6 +19,7 @@
 | 야후 VIX 기간 지수(풀) | 공동 시세 풀 universe(`consumers.json` wind static) | ^VIX9D·^VIX3M·^VIX6M — VIX/VIX3M(1 넘으면 단기 공포가 장기보다 큼) | 야후가 막히면 같이 빔(풀 규칙대로) | O-hq-무료원천3 |
 | 한국은행 ECOS(12/3 더함) | 서버(`ECOS_API_KEY`, 무료, `core/data/feed_ecos.py`) | 한국 거시 공식 통계 — 기준금리·국고채 3년/10년·원/달러(매매기준율)·수출(통관)·M2·경상수지 + 100대 통계 오늘 값 | 일별은 그날 저녁, 월별은 한두 달 늦게 나옴 | O-hq-키확인 |
 | 시장 내부 무료 자료(키 없음, 12/3 O-hq-핵심매크로-보탬) | 서버 `core/data/macro_more.py` | 풀 일봉으로 직접 계산한 시장 폭(S&P500·나스닥100 200일선·50일선 위 비율·등락선·신고가−신저가), HYG÷IEF·구리÷금, CBOE 일별 풋콜·SKEW, FINRA 공매도 거래 비중(Reg SHO)·신용잔고(월간) | 시장 폭은 지금 구성 종목 기준(생존 편향). AAII·ICI는 봇 차단(12/3 403) — 손 입력·빈 칸 그대로. 키움 신용잔고·고객예탁금은 TR 규격 확인 전 | O-hq-핵심매크로-보탬 |
+| 미국 에너지정보청 EIA(12/3 더함) | 서버(`EIA_API_KEY`, 무료, `core/data/feed_eia.py`) | 주간 석유 현황(WPSR) — 원유 상업 재고·전략비축유·휘발유·정제유 재고, 원유 생산, 정유 가동률(2003~), 5년 같은 주 평균 대비·전주 변화 | 주간(미 동부 수 10:30 발표, 휴일 주는 하루 밀림). 후보 M17만 시험, 나머지 표시 전용 | O-hq-EIA |
 
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)
 | 묶음 | 원천(1순위 ↔ 대조) | 시각 KST | 허브 요약 |
@@ -45,6 +46,7 @@
 | 공매도 거래 비중(시장·TOP100) | FINRA Reg SHO | 화~토 09:15·21:15 | `core/series/us_short.json` |
 | 신용잔고(월)·AAII·ICI MMF | FINRA·AAII·ICI | 금 10:10 | `core/series/us_margin.json`·`us_mmf.json` · `core/data/macro_more/status.json` |
 | 국내 시장 투자자 순매수 일별(M13) | 키움 ka10051 종합 줄 | 16:30(kiwoom-kr) · 12/3 10:05 과거 1000일(kiwoom-flow-hist) | `core/series/kr_flow_daily.json` |
+| 미국 석유 재고·생산·정유 가동률 | EIA | 목 06:05(예비 금 06:05) | `core/series/us_eia.json`(series 6계열·m17) |
 
 ## 3. 앱별 가져가기 (모두 풀 파일 읽기, `mode: shadow`로 시작 — `consumers.json` 같은 칸)
 | 앱 | 새로 가져갈 것 | 화면에는 | 주문 |

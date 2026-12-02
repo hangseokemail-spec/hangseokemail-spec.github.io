@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:48 KST — probe-eia-1203·macro-eia 더함(O-hq-EIA, EIA 주간 석유 재고) · 2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -5685,6 +5685,70 @@
     "always": true
    },
    "note": "O-hq-핵심매크로-보탬 M13: 키움 ka10051 업종별투자자순매수의 코스피 종합 줄을 영업일마다 거꾸로 1000일(초당 4건 안쪽, 약 5분) → core/series/kr_flow_daily.json, 이어서 m13_test.py(외국인 20일 누적 순매수 vs KOSPI 20·60일 뒤, 별도 표 — 풍향계 채택 판단 아님). base_dt 과거 조회가 안 되면 3번째 같은 값에서 멈추고 기록. 매일 값은 kiwoom-kr 16:30이 같은 파일에 한 줄씩"
+  },
+  {
+   "name": "probe-eia-1203",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "EIA_API_KEY",
+    "EIA_KEY"
+   ],
+   "once": "2026-12-03T05:50",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/runner/probe_keys.py --only eia --out core/ops/probe_keys_1203.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_keys_1203.json"
+    ],
+    "message": "EIA 키 시험 {kst_date} {kst_hm}(서버) — O-hq-EIA",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 1번)",
+   "note": "O-hq-EIA(12/3 선생님 05:41 \"eia 키 오케이\"): api.eia.gov v2 petroleum/stoc/wstk WCESTUS1 주간 최근 5개 한 번 — 키 이름(EIA_API_KEY, 없으면 EIA_KEY)·HTTP 코드·건수·최근 주만 core/ops/probe_keys_1203.json eia 칸(다른 칸은 그대로). 다시 하려면 once 값을 바꿈",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "macro-eia",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "EIA_API_KEY",
+    "EIA_KEY"
+   ],
+   "cron": [
+    "5 6 * * 4",
+    "5 6 * * 5"
+   ],
+   "late_ok_min": 180,
+   "once": "2026-12-03T05:52",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/data/feed_eia.py --hub ."
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/series/us_eia.json"
+    ],
+    "message": "EIA 주간 석유 재고 {kst_date} {kst_hm}(서버) — O-hq-EIA",
+    "theirs": true,
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 6번·자료 2003~ 6계열)",
+   "note": "O-hq-EIA(12/3): EIA 주간 석유 현황 6계열(원유 상업 재고 WCESTUS1·전략비축유 WCSSTUS1·휘발유 WGTSTUS1·정제유 WDISTUS1·원유 생산 WCRFPUS2·정유 가동률 WPULEUS3, 2003~) → core/series/us_eia.json(5년 같은 주 평균 대비·전주 변화, 후보 M17 재료 m17). 발표 미 동부 수 10:30(겨울 목 00:30 KST) → 목 06:05 본판, 금 06:05 예비(휴일로 밀린 주). 매번 전부 다시 받음(호출 6번). 실패해도 끝 상태 1만(status 칸, 지난 값 유지). 12/3 05:52 첫 실행 한 번(once)",
+   "need_1201": "아니오"
   }
  ],
  "server": {

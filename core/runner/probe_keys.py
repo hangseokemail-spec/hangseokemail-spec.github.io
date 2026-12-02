@@ -10,6 +10,8 @@ core/ops/probe_keys_1203.json 에 적는다. 키 값·응답 본문은 적지 �
   (디코딩 키를 인코딩해 넣기 / 받은 그대로 넣기)으로, 같은 키로 관세청 품목별 수출입(이미 활용신청된 것)도 한 번 —
   키 자체가 안 되는지, 새 API 활용신청만 아직인지 가른다.
 --retry: 지난 결과에서 안 된 쪽만 다시(둘 다 됐으면 아무것도 안 함).
+--only eia: 미국 에너지정보청(EIA) 키만 시험해 같은 파일 eia 칸에 덧붙임(O-hq-EIA, 12/3 선생님 05:41 "eia 키 오케이").
+  이름 EIA_API_KEY(없으면 EIA_KEY) → api.eia.gov v2 petroleum/stoc/wstk WCESTUS1 주간 최근 5개 — HTTP 코드·건수·최근 주만.
 """
 import argparse
 import datetime as dt
@@ -22,7 +24,8 @@ import urllib.request
 
 NAMES_ECOS = ['ECOS_API_KEY', 'BOK_API_KEY', 'ECOS_KEY', 'BOK_KEY', 'ECOS_AUTH_KEY', 'BOK_ECOS_KEY',
               'BANK_OF_KOREA_KEY', 'KOREA_BANK_KEY', 'ECOS']
-ALLOWED = ('https://ecos.bok.or.kr/api/', 'https://apis.data.go.kr/', 'http://apis.data.go.kr/')
+ALLOWED = ('https://ecos.bok.or.kr/api/', 'https://apis.data.go.kr/', 'http://apis.data.go.kr/', 'https://api.eia.gov/')
+NAMES_EIA = ['EIA_API_KEY', 'EIA_KEY']
 SECRET_VALS = []
 
 
@@ -210,6 +213,50 @@ def verdict_dg(r):
     return f'안 됨 — {why}; 같은 키 관세청 API {"됨(키 자체는 정상)" if cmp_ok else "도 안 됨(키 자체 문제 가능)"}'
 
 
+def eia(key):
+    q = urllib.parse.urlencode([('api_key', key), ('frequency', 'weekly'), ('data[0]', 'value'),
+                                ('facets[series][]', 'WCESTUS1'), ('sort[0][column]', 'period'),
+                                ('sort[0][direction]', 'desc'), ('length', '5')])
+    info, j, text = get('https://api.eia.gov/v2/petroleum/stoc/wstk/data/?' + q)
+    resp = (j or {}).get('response') if isinstance(j, dict) else None
+    if isinstance(resp, dict):
+        rows = resp.get('data') or []
+        info.update(ok=bool(rows), total=resp.get('total'), rows=len(rows),
+                    last_period=(rows[0].get('period') if rows else None),
+                    last_value=(rows[0].get('value') if rows else None),
+                    units=(rows[0].get('units') if rows else None),
+                    fields=sorted(rows[0].keys()) if rows else [])
+    else:
+        err = (j or {}).get('error') if isinstance(j, dict) else None
+        info.update(ok=False, message=scrub(err if err else (text or '').strip()[:120]))
+    return {'WCESTUS1_주간': info}
+
+
+def run_eia(out_path):
+    prev = None
+    if os.path.exists(out_path):
+        try:
+            prev = json.load(open(out_path, encoding='utf-8'))
+        except Exception:
+            prev = None
+    res = dict(prev or {})
+    name = next((n for n in NAMES_EIA if (os.environ.get(n) or '').strip()), None)
+    r = {'name': name, 'looked_for': NAMES_EIA, 'at': kst_now().strftime('%Y-%m-%d %H:%M KST'), 'order': 'O-hq-EIA'}
+    if name:
+        key = os.environ[name].strip()
+        SECRET_VALS.append(key)
+        r['key_len'] = len(key)
+        r['tests'] = eia(key)
+        t = r['tests']['WCESTUS1_주간']
+        r['verdict'] = (f'됨 — {name}, {t.get("rows")}건, 최근 주 {t.get("last_period")}' if t.get('ok')
+                        else f'안 됨 — {name}, HTTP {t.get("http") or t.get("error")} {t.get("message") or ""}'.strip())
+    else:
+        r['verdict'] = '안 됨 — 서버 비밀값에 EIA_API_KEY·EIA_KEY 없음'
+    res['eia'] = r
+    json.dump(res, open(out_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('EIA:', r['verdict'])
+
+
 def run(out_path, retry):
     prev = None
     if os.path.exists(out_path):
@@ -259,5 +306,9 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='core/ops/probe_keys_1203.json')
     ap.add_argument('--retry', action='store_true')
+    ap.add_argument('--only', choices=['eia'])
     a = ap.parse_args()
-    run(a.out, a.retry)
+    if a.only == 'eia':
+        run_eia(a.out)
+    else:
+        run(a.out, a.retry)
