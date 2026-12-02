@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""논리 카드 세 장 — 현재 값 계산과 깨짐 조건 판정 (새 판 4번, 2026-12-02).
+
+석스님 포트의 세 축(빅테크 AI·반도체·사이버보안)마다 "산 논리"를 숫자 몇 개로 지켜본다.
+파는 이유는 점수가 아니라 이 카드의 깨짐 조건이다(최종안 5절). 가격은 깨짐 조건이 아니다.
+
+입력: 공동 데이터 풀(ledger)의 sec:<종목>.* · twse:* · dram:* · customs:*
+      축 소속은 core/thesis/axes.json(감시 종목 축당 15~20).
+출력: 카드 JSON(지표마다 현재 값·직전 값·깨짐 조건·상태 '멀음|근처|닿음|자료 없음').
+      원본 카드(조건 숫자 확정본)는 비공개 seoks-ledger thesis/<축>.json, 공개 쪽은 축 상태만(5번 '오늘 지도').
+
+    python3 core/thesis/cards.py [--out 폴더]   # 기본 출력: 표준 출력
+"""
+import datetime as dt
+import json
+import os
+import statistics
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+import ledger  # noqa: E402
+
+AXES = json.load(open(os.path.join(HERE, 'axes.json'), encoding='utf-8'))
+
+
+def S(sid):
+    return ledger.get_series(sid).get(sid) or []
+
+
+def qmap(sym, name):
+    return {r['date']: r['value'] for r in S(f'sec:{sym}.{name}') if isinstance(r['value'], float)}
+
+
+def near(d, keys, days=20):
+    """d 날짜와 가장 가까운 키(±days)."""
+    t = dt.date.fromisoformat(d)
+    best = min(keys, key=lambda k: abs((dt.date.fromisoformat(k) - t).days), default=None)
+    return best if best and abs((dt.date.fromisoformat(best) - t).days) <= days else None
+
+
+def yoy(m, d):
+    prev = near((dt.date.fromisoformat(d) - dt.timedelta(days=365)).isoformat(), m.keys())
+    return (m[d] / m[prev] - 1) * 100 if prev and m[prev] else None
+
+
+def last_n(m, n):
+    return sorted(m)[-n:]
+
+
+def status(v, cond, near_gap):
+    """cond(v) → 닿음, cond(v ± gap) → 근처."""
+    if v is None:
+        return '자료 없음'
+    if cond(v):
+        return '닿음'
+    return '근처' if near_gap(v) else '멀음'
+
+
+# ── ai ──
+def card_ai():
+    big = AXES['ai']['capex4']
+    caps = {s: qmap(s, 'capex') for s in big}
+    ocf = {s: qmap(s, 'opcf') for s in big}
+    rev = {s: qmap(s, 'revenue') for s in AXES['ai']['cloud3']}
+    common = sorted(set.intersection(*[set(m) for m in caps.values()])) if all(caps.values()) else []
+    tot = {d: sum(caps[s][d] for s in big) for d in common}
+    q = sorted(tot)[-6:]
+    ind = []
+    if q:
+        last = q[-1]
+        prev_y = near((dt.date.fromisoformat(last) - dt.timedelta(days=365)).isoformat(), tot.keys())
+        y = (tot[last] / tot[prev_y] - 1) * 100 if prev_y else None
+        drops = 0
+        for a, b in zip(q[-3:], q[-2:]):
+            drops = drops + 1 if tot[b] < tot[a] else 0
+        ind.append({'id': 'capex4', 'name': '빅테크 4사 분기 설비투자 합', 'value': round(tot[last] / 1e9, 1), 'unit': '10억 달러',
+                    'asof': last, 'yoy_pct': round(y, 1) if y is not None else None,
+                    'history': [[d, round(tot[d] / 1e9, 1)] for d in q],
+                    'break': '합계가 전 분기보다 줄어든 분기가 2번 연속', 'status': '닿음' if drops >= 2 else '근처' if drops == 1 else '멀음'})
+        ratios = [caps[s][last] / ocf[s][near(last, ocf[s].keys())] * 100 for s in big
+                  if ocf[s] and near(last, ocf[s].keys()) and ocf[s][near(last, ocf[s].keys())] > 0]
+        r = statistics.mean(ratios) if ratios else None
+        ind.append({'id': 'capex_ocf', 'name': '설비투자 ÷ 영업현금흐름(4사 평균)', 'value': round(r, 1) if r else None, 'unit': '%', 'asof': last,
+                    'break': '80% 초과가 2분기 연속', 'status': status(r, lambda v: v > 80, lambda v: v > 70)})
+    g = {s: yoy(m, max(m)) for s, m in rev.items() if m}
+    vals = [v for v in g.values() if v is not None]
+    ind.append({'id': 'cloud_rev', 'name': '클라우드 3사 매출 성장률(회사 전체 매출 — 클라우드 부문은 실적 한 줄에서)', 'value': {s: round(v, 1) for s, v in g.items() if v is not None},
+                'unit': '% 전년비', 'break': '3사 중 2사가 2분기 연속 5%p 넘게 둔화', 'status': '자료 없음' if not vals else '멀음',
+                'note': '부문(Azure·Google Cloud·AWS) 성장률은 SEC 숫자에 없어 실적 직후 \'논리 변화 한 줄\'이 채운다 — 그 전까지 회사 전체 매출로 대신'})
+    ind.append({'id': 'guide', 'name': '다음 해 설비투자 가이던스 방향', 'value': None, 'break': '4사 중 2사 이상 하향', 'status': '자료 없음',
+                'note': '실적 직후 논리 변화 한 줄(Alpha Vantage 녹취 시험 뒤)이 채운다'})
+    return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
+
+
+# ── semi ──
+def card_semi():
+    ind = []
+    tw = S('twse:rev_watch_yoy')
+    v = tw[-1]['value'] if tw else None
+    ind.append({'id': 'tw_rev', 'name': f'대만 AI·반도체 공급망 {19}사 월매출 합 전년비', 'value': v, 'unit': '%', 'asof': tw[-1]['date'] if tw else None,
+                'break': '3개월 연속 감소(전년비 음수)', 'status': status(v, lambda x: False, lambda x: x < 0),
+                'note': '연속 개월 수는 쌓이면서 셈(12/2부터)'})
+    ex = S('customs:exp_hs8542')
+    ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
+    ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
+                'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 키 등록 뒤 채워짐'})
+    dr = S('dram:ddr5_16gb_2gx8_4800_5600')
+    ind.append({'id': 'dram', 'name': '메모리 현물가 13주 변화(DDR5 16Gb)', 'value': None, 'unit': '%', 'now': dr[-1]['value'] if dr else None,
+                'break': '−20% 이하이면서 한국 수출 조건과 겹침', 'status': '자료 없음', 'note': '12/2부터 쌓는 중 — 13주 뒤(3월 초)부터 판정'})
+    days = []
+    for s in AXES['semi']['inv_days']:
+        inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')
+        pts = []
+        for d in last_n(inv, 3):
+            c = near(d, cogs.keys())
+            if c and cogs[c] > 0:
+                pts.append(inv[d] / (cogs[c] / 91))
+        if len(pts) >= 3:
+            days.append((s, pts))
+    med_now = statistics.median([p[-1] for _, p in days]) if days else None
+    rising2 = sum(1 for _, p in days if p[-1] > p[-2] > p[-3])
+    ind.append({'id': 'inv_days', 'name': '축 기업 재고일수(중앙값)', 'value': round(med_now) if med_now else None, 'unit': '일',
+                'detail': {s: [round(x) for x in p] for s, p in days}, 'rising_2q': rising2, 'of': len(days),
+                'break': '2분기 연속 늘면서 가이던스 하향(대표 기업 절반 이상)', 'status': '근처' if days and rising2 * 2 >= len(days) else ('멀음' if days else '자료 없음')})
+    ind.append({'id': 'guide', 'name': '장비·파운드리 설비투자 가이던스', 'value': None, 'break': '대표 기업 절반 이상 하향', 'status': '자료 없음',
+                'note': '실적 직후 논리 변화 한 줄이 채운다'})
+    return {'axis': 'semi', 'thesis': AXES['semi']['thesis'], 'indicators': ind}
+
+
+# ── cyber ──
+def card_cyber():
+    growth, gap = {}, {}
+    for s in AXES['cyber']['watch']:
+        rev, rpo = qmap(s, 'revenue'), qmap(s, 'rpo')
+        if rev:
+            g = yoy(rev, max(rev))
+            if g is not None:
+                growth[s] = g
+            if rpo:
+                rg = yoy(rpo, max(rpo))
+                if rg is not None and g is not None:
+                    gap[s] = rg - g
+    med = statistics.median(growth.values()) if growth else None
+    mg = statistics.median(gap.values()) if gap else None
+    ind = [{'id': 'rev_growth', 'name': '축 기업 매출 성장률 중앙값', 'value': round(med, 1) if med else None, 'unit': '% 전년비',
+            'detail': {s: round(v, 1) for s, v in growth.items()}, 'break': '2분기 연속 15% 아래',
+            'status': status(med, lambda v: v < 15, lambda v: v < 18)},
+           {'id': 'rpo_gap', 'name': 'RPO(남은 계약) 성장 − 매출 성장(중앙값)', 'value': round(mg, 1) if mg is not None else None, 'unit': '%p',
+            'detail': {s: round(v, 1) for s, v in gap.items()}, 'break': '2분기 연속 음수', 'status': status(mg, lambda v: False, lambda v: v < 0)},
+           {'id': 'guide', 'name': '가이던스 방향', 'value': None, 'break': '축 기업 절반 이상 하향', 'status': '자료 없음', 'note': '실적 직후 논리 변화 한 줄'}]
+    return {'axis': 'cyber', 'thesis': AXES['cyber']['thesis'], 'indicators': ind}
+
+
+def build():
+    now = dt.datetime.now(ledger.KST).isoformat(timespec='minutes')
+    out = []
+    for f in (card_ai, card_semi, card_cyber):
+        c = f()
+        st = [i['status'] for i in c['indicators']]
+        c.update(made=now, draft=True, touched=st.count('닿음'), near=st.count('근처'), missing=st.count('자료 없음'),
+                 price_rule='가격은 깨짐 조건이 아니다 — 축 ETF가 150일선 아래 10주면 \'논리 점검 요청\'만')
+        out.append(c)
+    return out
+
+
+if __name__ == '__main__':
+    cards = build()
+    if '--out' in sys.argv:
+        d = sys.argv[sys.argv.index('--out') + 1]
+        os.makedirs(d, exist_ok=True)
+        for c in cards:
+            json.dump(c, open(os.path.join(d, f'{c["axis"]}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('카드', len(cards), '장 →', d)
+    else:
+        print(json.dumps(cards, ensure_ascii=False, indent=1))

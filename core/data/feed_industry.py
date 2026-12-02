@@ -52,17 +52,22 @@ def taiwan(errs):
             try:
                 month, known = roc_month(r['資料年月']), roc_date(r['出表日期'])
                 val = float(r['營業收入-當月營收'])
+                ly = float(r.get('營業收入-去年當月營收') or 0)
             except (KeyError, ValueError):
                 continue
             sid = f'twse:rev_{code}'
             n += ledger.put_series(sid, [{'date': month, 'value': val, 'known_at': known}])
             ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~(최신 한 달씩 쌓음)',
                             note=f'{TW_WATCH[code]} 월매출')
-            months.setdefault(month, {})[code] = (val, known)
+            months.setdefault(month, {})[code] = (val, known, ly)
     for month, got in months.items():    # 대표 기업이 다 나온 달만 합계(빠진 기업이 있으면 그 달은 아직)
         if len(got) >= len(TW_WATCH) - 2:
-            n += ledger.put_series('twse:rev_watch_sum', [{'date': month, 'value': sum(v for v, _ in got.values()),
-                                                           'known_at': max(k for _, k in got.values())}])
+            cur, ly, kn = sum(v[0] for v in got.values()), sum(v[2] for v in got.values()), max(v[1] for v in got.values())
+            n += ledger.put_series('twse:rev_watch_sum', [{'date': month, 'value': cur, 'known_at': kn}])
+            if ly:
+                n += ledger.put_series('twse:rev_watch_yoy', [{'date': month, 'value': round((cur / ly - 1) * 100, 2), 'known_at': kn}])
+    ledger.register('twse:rev_watch_yoy', src='twse', unit='%', freq='월', axis=['semi'], history='2026-12~',
+                    note='대표 19사 월매출 합의 전년 같은 달 대비(원천의 去年當月營收로 계산) — semi 카드 깨짐 조건')
     ledger.register('twse:rev_watch_sum', src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~',
                     note=f'대만 AI·반도체 공급망 {len(TW_WATCH)}사 월매출 합(2사까지 빠져도 셈) — semi 카드 깨짐 조건')
     return n

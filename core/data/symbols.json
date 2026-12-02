@@ -56,7 +56,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000006281",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -70,12 +72,23 @@
    "name_ko": null
   },
   {
+   "sym": "AKAM",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001086222"
+  },
+  {
    "sym": "AMAT",
    "name": "Applied Materials",
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000006951",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -87,7 +100,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000002488",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -111,7 +126,9 @@
    "type": "stock",
    "sector": "경기소비재",
    "cik": "0001018724",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -123,7 +140,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001596532",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -147,7 +166,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001973239",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -159,7 +180,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000937966",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -171,7 +194,10 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001730168",
-   "axis": [],
+   "axis": [
+    "ai",
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -312,6 +338,33 @@
    "name_ko": null
   },
   {
+   "sym": "CDNS",
+   "type": "stock",
+   "axis": [
+    "semi"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0000813672"
+  },
+  {
+   "sym": "CEG",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001868275"
+  },
+  {
+   "sym": "CHKP",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001015922"
+  },
+  {
    "sym": "COP",
    "name": "ConocoPhillips",
    "type": "stock",
@@ -341,7 +394,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001108524",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -353,7 +408,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001535527",
-   "axis": [],
+   "axis": [
+    "cyber"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -384,6 +441,14 @@
    "name_ko": null
   },
   {
+   "sym": "CYBR",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2"
+  },
+  {
    "sym": "DBC",
    "type": "etf",
    "axis": [],
@@ -408,7 +473,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001571996",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -467,6 +534,15 @@
    "name_ko": null
   },
   {
+   "sym": "ETN",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001551182"
+  },
+  {
    "sym": "EWJ",
    "type": "etf",
    "axis": [],
@@ -488,6 +564,15 @@
    "name_ko": null
   },
   {
+   "sym": "FTNT",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001262039"
+  },
+  {
    "sym": "FXI",
    "type": "etf",
    "axis": [],
@@ -507,12 +592,23 @@
    "name_ko": null
   },
   {
+   "sym": "GEN",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0000849399"
+  },
+  {
    "sym": "GEV",
    "name": "GE Vernova",
    "type": "stock",
    "sector": "산업재",
    "cik": "0001996810",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -543,7 +639,9 @@
    "type": "stock",
    "sector": "커뮤니케이션",
    "cik": "0001652044",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -645,7 +743,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000050863",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -709,7 +809,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000319201",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -771,7 +873,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000707549",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -809,6 +913,15 @@
    "name_ko": null
   },
   {
+   "sym": "MCHP",
+   "type": "stock",
+   "axis": [
+    "semi"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0000827054"
+  },
+  {
    "sym": "MDY",
    "type": "etf",
    "axis": [],
@@ -821,7 +934,9 @@
    "type": "stock",
    "sector": "커뮤니케이션",
    "cik": "0001326801",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -838,6 +953,15 @@
    "toss": null,
    "kis": null,
    "name_ko": null
+  },
+  {
+   "sym": "MRVL",
+   "type": "stock",
+   "axis": [
+    "semi"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001835632"
   },
   {
    "sym": "MS",
@@ -857,7 +981,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000789019",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -876,7 +1002,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000723125",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -907,6 +1035,15 @@
    "name_ko": null
   },
   {
+   "sym": "NET",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001477333"
+  },
+  {
    "sym": "NFLX",
    "name": "Netflix",
    "type": "stock",
@@ -919,12 +1056,24 @@
    "name_ko": null
   },
   {
+   "sym": "NOW",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001373715"
+  },
+  {
    "sym": "NVDA",
    "name": "Nvidia",
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001045810",
-   "axis": [],
+   "axis": [
+    "ai",
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -955,12 +1104,32 @@
    "name_ko": null
   },
   {
+   "sym": "OKTA",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001660134"
+  },
+  {
+   "sym": "ON",
+   "type": "stock",
+   "axis": [
+    "semi"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001097864"
+  },
+  {
    "sym": "ORCL",
    "name": "Oracle Corporation",
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001341439",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -972,7 +1141,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001327567",
-   "axis": [],
+   "axis": [
+    "cyber"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -1020,7 +1191,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001321655",
-   "axis": [],
+   "axis": [
+    "ai"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -1044,11 +1217,22 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000804328",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
    "name_ko": null
+  },
+  {
+   "sym": "QLYS",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001107843"
   },
   {
    "sym": "QQQ",
@@ -1070,6 +1254,15 @@
    "axis": [],
    "name": null,
    "name_ko": null
+  },
+  {
+   "sym": "RBRK",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001943896"
   },
   {
    "sym": "RSP",
@@ -1101,6 +1294,15 @@
    "toss": null,
    "kis": null,
    "name_ko": null
+  },
+  {
+   "sym": "S",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001583708"
   },
   {
    "sym": "SAN",
@@ -1203,11 +1405,29 @@
    "name_ko": null
   },
   {
+   "sym": "SMCI",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001375365"
+  },
+  {
    "sym": "SMH",
    "type": "etf",
    "axis": [],
    "name": null,
    "name_ko": null
+  },
+  {
+   "sym": "SNPS",
+   "type": "stock",
+   "axis": [
+    "semi"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0000883241"
   },
   {
    "sym": "SONY",
@@ -1279,6 +1499,15 @@
    "name_ko": null
   },
   {
+   "sym": "TENB",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001660280"
+  },
+  {
    "sym": "TIP",
    "type": "etf",
    "axis": [],
@@ -1346,7 +1575,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0001046179",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -1370,7 +1601,9 @@
    "type": "stock",
    "sector": "정보기술",
    "cik": "0000097476",
-   "axis": [],
+   "axis": [
+    "semi"
+   ],
    "industry": null,
    "toss": null,
    "kis": null,
@@ -1453,6 +1686,33 @@
    "axis": [],
    "name": null,
    "name_ko": null
+  },
+  {
+   "sym": "VRNS",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001361113"
+  },
+  {
+   "sym": "VRT",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001674101"
+  },
+  {
+   "sym": "VST",
+   "type": "stock",
+   "axis": [
+    "ai"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001692819"
   },
   {
    "sym": "VTI",
@@ -1630,6 +1890,15 @@
    "toss": null,
    "kis": null,
    "name_ko": null
+  },
+  {
+   "sym": "ZS",
+   "type": "stock",
+   "axis": [
+    "cyber"
+   ],
+   "added": "axis-watch 12/2",
+   "cik": "0001713683"
   }
  ]
 }

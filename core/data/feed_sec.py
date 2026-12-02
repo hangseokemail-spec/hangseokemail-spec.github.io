@@ -25,8 +25,9 @@ UA = os.environ.get('SEC_UA', '').strip()
 GAP = 0.12
 FACTS = {  # 지표 이름: (us-gaap 개념 후보, 기간형인가)
     'capex': (['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'], True),
-    'revenue': (['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], True),
+    'revenue': (['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'Revenues', 'SalesRevenueNet'], True),
     'opcf': (['NetCashProvidedByUsedInOperatingActivities'], True),
+    'cogs': (['CostOfRevenue', 'CostOfGoodsAndServicesSold', 'CostOfGoodsSold'], True),
     'inventory': (['InventoryNet'], False),
     'rpo': (['RevenueRemainingPerformanceObligation'], False),
 }
@@ -135,17 +136,29 @@ def facts(s):
     g = d.get('facts', {}).get('us-gaap', {})
     n = 0
     for name, (concepts, duration) in FACTS.items():
-        units = next((g[c]['units'].get('USD') for c in concepts if c in g and g[c].get('units', {}).get('USD')), None)
-        if not units:
+        # 회사가 쓰는 개념이 해마다 바뀐다(예: 설비투자 PPE → ProductiveAssets) — 후보를 모두 읽어
+        # 최근까지 이어지는 개념이 겹치는 날짜를 덮도록 합친다(12/2 카드 초안에서 2017년에 멈춘 문제).
+        per = []
+        for c in concepts:
+            units = g.get(c, {}).get('units', {}).get('USD')
+            if not units:
+                continue
+            if duration:
+                m = {en: (v, f) for en, (v, f) in quarterly(units).items()}
+            else:
+                first = {}
+                for e in units:
+                    if e.get('form', '').split('/')[0] in ('10-Q', '10-K') and (e['end'] not in first or e['filed'] < first[e['end']]['filed']):
+                        first[e['end']] = e
+                m = {en: (e['val'], e['filed']) for en, e in first.items()}
+            if m:
+                per.append((max(m), m))
+        if not per:
             continue
-        if duration:
-            rows = [{'date': en, 'value': v, 'known_at': f} for en, (v, f) in sorted(quarterly(units).items())]
-        else:
-            first = {}
-            for e in units:
-                if e.get('form', '').split('/')[0] in ('10-Q', '10-K') and (e['end'] not in first or e['filed'] < first[e['end']]['filed']):
-                    first[e['end']] = e
-            rows = [{'date': en, 'value': e['val'], 'known_at': e['filed']} for en, e in sorted(first.items())]
+        merged = {}
+        for _, m in sorted(per, key=lambda x: x[0]):
+            merged.update(m)
+        rows = [{'date': en, 'value': v, 'known_at': f} for en, (v, f) in sorted(merged.items())]
         sid = f'sec:{s["sym"]}.{name}'
         n += ledger.put_series(sid, rows)
         ledger.register(sid, src='sec', unit='USD', freq='분기', axis=s.get('axis') or [], history='companyfacts 전체',
