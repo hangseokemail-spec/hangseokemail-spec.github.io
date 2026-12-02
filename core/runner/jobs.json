@@ -2324,7 +2324,8 @@
     }
    ],
    "min_gap_min": 5,
-   "max_per_day": 30,
+   "max_per_day": 60,
+   "max_per_day_why": "12/2 30 → 60: 11:33에 하루 한도 30을 다 써서 오후 푸시(Picker 수정 등)가 seoks.app에 안 나갔음(선생님 '하나도 안 바뀜'). 한 번 50초·메모리 300MB 안팎이라 60이어도 부담 작음",
    "fast_watch": [
     {
      "repo": "seoks",
