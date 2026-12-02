@@ -1,0 +1,68 @@
+{
+ "about": "한국은행 ECOS → 공동 데이터 풀(core/data/feed_ecos.py, 서버 macro-ecos 평일 18:20). 그림자 — 화면·점수에 안 씀",
+ "at": "2026-12-03 05:32 KST",
+ "order": "O-hq-키확인",
+ "series": {
+  "base_rate": {
+   "ok": true,
+   "rows": 62,
+   "last": [
+    "2026-11",
+    3.25
+   ]
+  },
+  "usdkrw": {
+   "ok": true,
+   "rows": 270,
+   "last": [
+    "2026-12-02",
+    1324.7
+   ]
+  },
+  "ktb3y": {
+   "ok": true,
+   "rows": 270,
+   "last": [
+    "2026-12-02",
+    3.739
+   ]
+  },
+  "ktb10y": {
+   "ok": true,
+   "rows": 270,
+   "last": [
+    "2026-12-02",
+    3.93
+   ]
+  },
+  "exports": {
+   "ok": true,
+   "rows": 61,
+   "last": [
+    "2026-10",
+    115409957.0
+   ]
+  },
+  "m2": {
+   "ok": true,
+   "rows": 60,
+   "last": [
+    "2026-09",
+    4283907.8
+   ]
+  },
+  "current_account": {
+   "ok": true,
+   "rows": 60,
+   "last": [
+    "2026-09",
+    61457.5
+   ]
+  }
+ },
+ "key100": {
+  "ok": true,
+  "rows": 101
+ },
+ "ok": true
+}
