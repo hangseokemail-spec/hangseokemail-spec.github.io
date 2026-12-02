@@ -1,1 +1,1 @@
-2026-12-02 11:32 KST 주문서 실행기 — 리포트함 확인(report-sync·report-gather·tg-getfeed-pdf)·top100-earn-watch 실패 까닭 보기
+2026-12-02 11:40 KST 주문서 실행기 — 다시 깨움(바뀐 --jobs 반영 뒤)
