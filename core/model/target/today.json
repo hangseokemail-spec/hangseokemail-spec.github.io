@@ -1,6 +1,6 @@
 {
- "date": "2026-12-01",
- "made": "2026-12-02 06:43 KST",
+ "date": "2026-11-30",
+ "made": "2026-12-02 11:32 KST",
  "note": "모의 규칙 모델. 투자 권유가 아님. 신호는 미국 종가 기준, 다음 장에 반영.",
  "portfolios": {
   "Keel": {
@@ -17,16 +17,19 @@
     "ten": [
      0.111,
      0.126
-    ]
+    ],
+    "bench": "SPY",
+    "mwin": 0.44,
+    "mp10": -0.033
    },
    "stage": "경고",
    "exposure": 0.0,
    "holdings": {
-    "BIL": 1.0
+    "IEF": 1.0
    },
-   "model_drawdown": 0.1048,
+   "model_drawdown": 0.0929,
    "sim_ten_year": {
-    "cagr": 0.1109,
+    "cagr": 0.1114,
     "mdd": 0.1261
    },
    "config": {
@@ -46,6 +49,32 @@
     "ret": 0.0,
     "drawdown": 0.0,
     "mdd": 0.0
+   },
+   "periods": {
+    "1M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "3M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "YTD": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "1Y": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    }
    }
   },
   "Alpha": {
@@ -62,16 +91,19 @@
     "ten": [
      0.159,
      0.212
-    ]
+    ],
+    "bench": "SPY",
+    "mwin": 0.51,
+    "mp10": -0.051
    },
    "stage": "위험",
    "exposure": 0.0,
    "holdings": {
     "BIL": 1.0
    },
-   "model_drawdown": 0.2011,
+   "model_drawdown": 0.2012,
    "sim_ten_year": {
-    "cagr": 0.1585,
+    "cagr": 0.1556,
     "mdd": 0.2121
    },
    "config": {
@@ -95,6 +127,32 @@
     "ret": 0.0,
     "drawdown": 0.0,
     "mdd": 0.0
+   },
+   "periods": {
+    "1M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "3M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "YTD": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "1Y": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    }
    }
   },
   "Spinnaker": {
@@ -111,16 +169,19 @@
     "ten": [
      0.214,
      0.268
-    ]
+    ],
+    "bench": "QQQ",
+    "mwin": 0.49,
+    "mp10": -0.056
    },
-   "stage": "경고",
+   "stage": "정상",
    "exposure": 0.0,
    "holdings": {
-    "BIL": 1.0
+    "IEF": 1.0
    },
-   "model_drawdown": 0.2021,
+   "model_drawdown": 0.1915,
    "sim_ten_year": {
-    "cagr": 0.2126,
+    "cagr": 0.21,
     "mdd": 0.2685
    },
    "config": {
@@ -140,24 +201,51 @@
     "ret": 0.0,
     "drawdown": 0.0,
     "mdd": 0.0
+   },
+   "periods": {
+    "1M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "3M": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "YTD": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    },
+    "1Y": {
+     "m": 0.0,
+     "SPY": 0.0,
+     "QQQ": 0.0,
+     "days": 0
+    }
    }
   }
  },
  "signals": {
-  "SPY_vs_150": -0.0156,
-  "QQQ_vs_50": -0.047,
-  "QQQ_vs_150": -0.0547,
-  "IEF_trend_up": false,
+  "SPY_vs_150": -0.0235,
+  "QQQ_vs_50": -0.0657,
+  "QQQ_vs_150": -0.0714,
+  "IEF_trend_up": true,
   "growth_momentum": {
-   "XLY": 0.0447,
-   "SPY": 0.0145,
-   "IWM": 0.0063,
-   "XLC": -0.0138,
-   "QQQ": -0.0218,
-   "SMH": -0.0247,
-   "XLK": -0.0326
+   "XLY": 0.0294,
+   "SPY": 0.0063,
+   "IWM": 0.0008,
+   "XLC": -0.0332,
+   "QQQ": -0.0388,
+   "XLK": -0.052,
+   "SMH": -0.0526
   }
  },
+ "monthly": {},
  "changes": [
   {
    "date": "2026-12-02",
