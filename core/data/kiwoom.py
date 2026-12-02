@@ -530,6 +530,8 @@ def us(hub, probe=False):
             res[k] = {**r.brief(), 'body': b, 'path': path}
             if r.rows:
                 res[k]['keys'] = sorted(r.rows[0].keys())[:40]
+                res[k]['first3'] = r.rows[:3]                     # 공개 시세 세 줄 — 기본값이 신고가인지·어느 거래소인지 보는 용
+                res[k]['stex'] = sorted({str(x.get('stex_tp', '')) for x in r.rows})[:10]
                 saved[k] = r.rows[:300]
                 if t.get('count_as'):
                     counts[t['count_as']] = len(r.rows)
