@@ -1,85 +1,220 @@
-# 서버 작업 로그 끝 — 2026-12-02T11:36:09+09:00
+# 서버 작업 로그 끝 — 2026-12-02T11:40:02+09:00
 
-## chart-intraday.log (끝 80줄)
+## report-sync.log (끝 80줄)
 
-===== 2026-12-02 00:25:04 KST chart-intraday (cron 00:17) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 14%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 281, 'cg_mb': 884}
+===== 2026-12-02 02:07:14 KST report-sync (cron 02:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 37}
 
-===== 2026-12-02 00:47:09 KST chart-intraday (cron 00:47) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 20%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 281, 'cg_mb': 652}
+===== 2026-12-02 02:37:10 KST report-sync (cron 02:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 38}
 
-===== 2026-12-02 01:17:11 KST chart-intraday (cron 01:17) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 28%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 280, 'cg_mb': 644}
+===== 2026-12-02 03:07:10 KST report-sync (cron 03:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 37}
 
-===== 2026-12-02 01:47:13 KST chart-intraday (cron 01:47) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 35%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 278, 'cg_mb': 612}
+===== 2026-12-02 03:37:30 KST report-sync (cron 03:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 37}
 
-===== 2026-12-02 02:17:15 KST chart-intraday (cron 02:17) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 43%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 279, 'cg_mb': 567}
+===== 2026-12-02 04:07:02 KST report-sync (cron 04:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 49, 'cg_mb': 48}
 
-===== 2026-12-02 02:53:15 KST chart-intraday (cron 02:47) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 52%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 281, 'cg_mb': 561}
+===== 2026-12-02 04:37:28 KST report-sync (cron 04:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 38}
 
-===== 2026-12-02 03:17:13 KST chart-intraday (cron 03:17) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 58%
-장중 판정 99종목 · 종가 판정과 다름 0 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 280, 'cg_mb': 528}
+===== 2026-12-02 05:07:15 KST report-sync (cron 05:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 38}
 
-===== 2026-12-02 03:54:55 KST chart-intraday (cron 03:47) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 68%
-장중 판정 524종목 · 종가 판정과 다름 380 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 273, 'cg_mb': 658}
+===== 2026-12-02 05:37:02 KST report-sync (cron 05:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 38}
 
-===== 2026-12-02 04:17:15 KST chart-intraday (cron 04:17) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 74%
-장중 판정 524종목 · 종가 판정과 다름 385 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 280, 'cg_mb': 567}
+===== 2026-12-02 06:08:10 KST report-sync (cron 06:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 41}
 
-===== 2026-12-02 04:51:04 KST chart-intraday (cron 04:47) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 82%
-장중 판정 524종목 · 종가 판정과 다름 396 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 281, 'cg_mb': 557}
+===== 2026-12-02 06:37:05 KST report-sync (cron 06:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 43}
 
-===== 2026-12-02 05:17:13 KST chart-intraday (cron 05:17) =====
-시세 31초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 89%
-장중 판정 524종목 · 종가 판정과 다름 458 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 282, 'cg_mb': 561}
+===== 2026-12-02 07:07:03 KST report-sync (cron 07:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 49, 'cg_mb': 38}
 
-===== 2026-12-02 05:47:12 KST chart-intraday (cron 05:47) =====
-시세 32초 · 받음 544 · 실패 0 · 오늘 봉 544 · 장 경과 97%
-장중 판정 524종목 · 종가 판정과 다름 462 · 시장 조정
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 282, 'cg_mb': 614}
+===== 2026-12-02 07:39:02 KST report-sync (cron 07:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 40}
 
-## 상태 state-live-chart.json · chart-intraday
-{"last_slot": "2026-12-02T05:47:00+09:00", "last_start": "2026-12-02T05:47:12.770127+09:00", "last_end": "2026-12-02T05:51:56.172620+09:00", "last_status": "ok", "last_ok": "2026-12-02T05:51:56.172620+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 12}, "oom_retry": 0, "init": "2026-12-01T09:27:05.347464+09:00"}
+===== 2026-12-02 08:07:15 KST report-sync (cron 08:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 36}
 
-## 줄 대기 표시(state/queue/chart-intraday): 없음
+===== 2026-12-02 08:37:13 KST report-sync (cron 08:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 47, 'cg_mb': 37}
 
-## 실행 기록(state/log 최근 이틀) · chart-intraday 12줄
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "00:17", "start": "2026-12-02T00:25:04+09:00", "end": "2026-12-02T00:28:33+09:00", "sec": 208, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 281, "cg_mb": 884}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "00:47", "start": "2026-12-02T00:47:09+09:00", "end": "2026-12-02T00:50:41+09:00", "sec": 212, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 281, "cg_mb": 652}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "01:17", "start": "2026-12-02T01:17:11+09:00", "end": "2026-12-02T01:20:42+09:00", "sec": 210, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 280, "cg_mb": 644}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "01:47", "start": "2026-12-02T01:47:13+09:00", "end": "2026-12-02T01:50:40+09:00", "sec": 206, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 278, "cg_mb": 612}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "02:17", "start": "2026-12-02T02:17:15+09:00", "end": "2026-12-02T02:20:44+09:00", "sec": 209, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 279, "cg_mb": 567}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "02:47", "start": "2026-12-02T02:53:15+09:00", "end": "2026-12-02T02:56:40+09:00", "sec": 205, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 281, "cg_mb": 561}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "03:17", "start": "2026-12-02T03:17:13+09:00", "end": "2026-12-02T03:20:42+09:00", "sec": 208, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 280, "cg_mb": 528}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "03:47", "start": "2026-12-02T03:54:55+09:00", "end": "2026-12-02T03:59:20+09:00", "sec": 264, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 273, "cg_mb": 658}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "04:17", "start": "2026-12-02T04:17:15+09:00", "end": "2026-12-02T04:21:54+09:00", "sec": 278, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 280, "cg_mb": 567}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "04:47", "start": "2026-12-02T04:51:04+09:00", "end": "2026-12-02T04:55:34+09:00", "sec": 269, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 281, "cg_mb": 557}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "05:17", "start": "2026-12-02T05:17:13+09:00", "end": "2026-12-02T05:21:42+09:00", "sec": 268, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 282, "cg_mb": 561}
-{"job": "chart-intraday", "lane": "live-chart", "why": "cron", "slot": "05:47", "start": "2026-12-02T05:47:12+09:00", "end": "2026-12-02T05:51:56+09:00", "sec": 283, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 282, "cg_mb": 614}
+===== 2026-12-02 09:20:04 KST report-sync (cron 09:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 시트 쓰기 안 됨(HTTPError: HTTP Error 403: Forbidden) — 장부 17줄 대기
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 49, 'cg_mb': 41}
+
+===== 2026-12-02 09:37:04 KST report-sync (cron 09:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 시트 쓰기 안 됨(HTTPError: HTTP Error 403: Forbidden) — 장부 17줄 대기
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 49, 'cg_mb': 38}
+
+===== 2026-12-02 10:07:06 KST report-sync (cron 10:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 시트 쓰기 안 됨(HTTPError: HTTP Error 403: Forbidden) — 장부 17줄 대기
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 49, 'cg_mb': 39}
+
+===== 2026-12-02 10:37:13 KST report-sync (cron 10:37) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 시트 쓰기 안 됨(HTTPError: HTTP Error 403: Forbidden) — 장부 17줄 대기
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 37}
+
+===== 2026-12-02 11:07:06 KST report-sync (cron 11:07) =====
+시트 0줄 · 반영완료로 옮김 0 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 시트 쓰기 안 됨(HTTPError: HTTP Error 403: Forbidden) — 장부 17줄 대기
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 48, 'cg_mb': 37}
+
+===== 2026-12-02 11:38:04 KST report-sync (cron 11:37) =====
+시트 17줄 · 반영완료로 옮김 1 · 실패 0 · 리포트함에 없음 0 · 시트 새 줄 0 · 옮김 칸 쓰기 안 됨(HTTPError) — moved.jsonl에만
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 40}
+
+## 상태 state-signal.json · report-sync
+{"last_slot": "2026-12-02T11:37:00+09:00", "last_start": "2026-12-02T11:38:04.938091+09:00", "last_end": "2026-12-02T11:38:37.141233+09:00", "last_status": "ok", "last_ok": "2026-12-02T11:38:37.141233+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 24}, "oom_retry": 0, "init": "2026-12-01T21:24:04.231117+09:00"}
+
+## 줄 대기 표시(state/queue/report-sync): 없음
+
+## 실행 기록(state/log 최근 이틀) · report-sync 27줄
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "02:07", "start": "2026-12-02T02:07:14+09:00", "end": "2026-12-02T02:07:38+09:00", "sec": 24, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 48, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "02:37", "start": "2026-12-02T02:37:10+09:00", "end": "2026-12-02T02:37:49+09:00", "sec": 39, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 48, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "03:07", "start": "2026-12-02T03:07:10+09:00", "end": "2026-12-02T03:07:48+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 48, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "03:37", "start": "2026-12-02T03:37:30+09:00", "end": "2026-12-02T03:37:35+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "04:07", "start": "2026-12-02T04:07:02+09:00", "end": "2026-12-02T04:08:47+09:00", "sec": 104, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 49, "cg_mb": 48}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "04:37", "start": "2026-12-02T04:37:28+09:00", "end": "2026-12-02T04:37:33+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "05:07", "start": "2026-12-02T05:07:15+09:00", "end": "2026-12-02T05:07:36+09:00", "sec": 21, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "05:37", "start": "2026-12-02T05:37:02+09:00", "end": "2026-12-02T05:38:46+09:00", "sec": 103, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "06:07", "start": "2026-12-02T06:08:10+09:00", "end": "2026-12-02T06:08:49+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 41}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "06:37", "start": "2026-12-02T06:37:05+09:00", "end": "2026-12-02T06:37:47+09:00", "sec": 42, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 43}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "07:07", "start": "2026-12-02T07:07:03+09:00", "end": "2026-12-02T07:08:49+09:00", "sec": 105, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 49, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "07:37", "start": "2026-12-02T07:39:02+09:00", "end": "2026-12-02T07:40:52+09:00", "sec": 109, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 40}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "08:07", "start": "2026-12-02T08:07:15+09:00", "end": "2026-12-02T08:07:37+09:00", "sec": 22, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 48, "cg_mb": 36}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "08:37", "start": "2026-12-02T08:37:13+09:00", "end": "2026-12-02T08:37:53+09:00", "sec": 39, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 47, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "09:07", "start": "2026-12-02T09:20:04+09:00", "end": "2026-12-02T09:21:50+09:00", "sec": 106, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 49, "cg_mb": 41}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "09:37", "start": "2026-12-02T09:37:04+09:00", "end": "2026-12-02T09:38:52+09:00", "sec": 107, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 49, "cg_mb": 38}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "10:07", "start": "2026-12-02T10:07:06+09:00", "end": "2026-12-02T10:07:46+09:00", "sec": 40, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 49, "cg_mb": 39}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "10:37", "start": "2026-12-02T10:37:13+09:00", "end": "2026-12-02T10:37:37+09:00", "sec": 23, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 48, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "11:07", "start": "2026-12-02T11:07:06+09:00", "end": "2026-12-02T11:07:45+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 48, "cg_mb": 37}
+{"job": "report-sync", "lane": "signal", "why": "cron", "slot": "11:37", "start": "2026-12-02T11:38:04+09:00", "end": "2026-12-02T11:38:37+09:00", "sec": 32, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 48, "cg_mb": 40}
+
+## report-gather.log (끝 80줄)
+
+===== 2026-12-01 22:53:04 KST report-gather (once 22:50) =====
+----- 끝: 실패 rc=124  메모리 {'rss_mb': 83, 'cg_mb': 457}
+
+## 상태 state-slow.json · report-gather
+{"last_slot": "2026-12-01T22:50:00+09:00", "last_start": "2026-12-01T22:53:04.412639+09:00", "last_end": "2026-12-02T00:23:15.429219+09:00", "last_status": "fail", "fail_streak": 1, "runs_day": {"d": "2026-12-01", "n": 1}, "oom_retry": 0, "init": "2026-12-01T21:24:04.231117+09:00"}
+
+## 줄 대기 표시(state/queue/report-gather): 없음
+
+## 실행 기록(state/log 최근 이틀) · report-gather 1줄
+{"job": "report-gather", "lane": "slow", "why": "once", "slot": "22:50", "start": "2026-12-01T22:53:04+09:00", "end": "2026-12-02T00:23:15+09:00", "sec": 5411, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(90분)", "rss_mb": 83, "cg_mb": 457}
+
+## tg-getfeed-pdf.log (끝 80줄)
+
+===== 2026-11-29 18:05:49 KST tg-getfeed-pdf (watch) =====
+새 글 300건, 리포트 링크 누적 89건
+원문 받음 38 / 40
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 117, 'cg_mb': 513}
+
+===== 2026-11-29 18:13:36 KST tg-getfeed-pdf (watch) =====
+새 글 0건, 리포트 링크 누적 89건
+링크 29건 확인 — 원문 보관(미국·15쪽 이상) 3건, 모델 포트 1건, 버림 26건, PDF 없음 0건
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 118, 'cg_mb': 618}
+
+===== 2026-11-29 22:37:14 KST tg-getfeed-pdf (cron 22:37) =====
+새 글 1건, 리포트 링크 누적 89건
+링크 9건 확인 — 원문 보관(미국) 5건(깊은 분석 15쪽 이상 0·요지 5), 드라이브 0건, 모델 포트 0건, 버림 4건, PDF 없음 0건
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 119, 'cg_mb': 489}
+
+===== 2026-11-30 10:37:14 KST tg-getfeed-pdf (cron 10:37) =====
+새 글 1건, 리포트 링크 누적 148건
+링크 39건 확인 — 원문 보관(미국) 23건(깊은 분석 15쪽 이상 5·요지 18), 드라이브 0건, 모델 포트 1건, 버림 16건, PDF 없음 0건
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 117, 'cg_mb': 625}
+
+===== 2026-11-30 22:37:13 KST tg-getfeed-pdf (cron 22:37) =====
+새 글 1건, 리포트 링크 누적 165건
+링크 22건 확인 — 원문 보관(미국) 10건(깊은 분석 15쪽 이상 3·요지 7), 드라이브 0건, 모델 포트 1건, 버림 10건, PDF 없음 2건
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 117, 'cg_mb': 706}
+
+===== 2026-12-01 10:37:13 KST tg-getfeed-pdf (cron 10:37) =====
+새 글 0건, 리포트 링크 누적 218건
+링크 38건 확인 — 원문 보관(미국) 19건(깊은 분석 15쪽 이상 2·요지 17), 드라이브 0건, 모델 포트 0건, 버림 17건, PDF 없음 2건
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 111, 'cg_mb': 945}
+
+===== 2026-12-01 22:37:43 KST tg-getfeed-pdf (cron 22:37) =====
+새 글 0건, 리포트 링크 누적 225건
+node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: write EPIPE
+    at afterWriteDispatched (node:‹가림›:161:15)
+    at writeGeneric (node:‹가림›:152:3)
+    at Socket._writeGeneric (node:net:954:11)
+    at Socket._write (node:net:966:8)
+    at writeOrBuffer (node:internal/streams/writable:570:12)
+    at _write (node:internal/streams/writable:499:10)
+    at Writable.write (node:internal/streams/writable:508:10)
+    at PipeTransport.send (/srv/seoks/venv/lib/python3.‹가림›.js:51:21)
+    at dispatcherConnection.onmessage (/srv/seoks/venv/lib/python3.‹가림›.js:59:57)
+    at DispatcherConnection.sendEvent (/srv/seoks/venv/lib/python3.‹가림›.js:178:10)
+Emitted 'error' event on Socket instance at:
+    at emitErrorNT (node:internal/streams/destroy:169:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:128:3)
+    at process.processTicksAndRejections (node:‹가림›:82:21) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+
+Node.js v20.18.0
+----- 끝: 실패 rc=124  메모리 {'rss_mb': 53, 'cg_mb': 1029}
+
+===== 2026-12-02 10:37:46 KST tg-getfeed-pdf (cron 10:37) =====
+새 글 3건, 리포트 링크 누적 281건
+----- 끝: 실패 rc=124  메모리 {'rss_mb': 52, 'cg_mb': 701}
+
+## 상태 state-slow.json · tg-getfeed-pdf
+{"last_slot": "2026-12-02T10:37:00+09:00", "last_start": "2026-12-02T10:37:46.825484+09:00", "last_end": "2026-12-02T10:52:58.803482+09:00", "last_status": "fail", "last_ok": "2026-12-01T10:41:45.390772+09:00", "fail_streak": 2, "runs_day": {"d": "2026-12-02", "n": 1}, "oom_retry": 0, "init": "2026-11-29T18:03:04.069902+09:00"}
+
+## 줄 대기 표시(state/queue/tg-getfeed-pdf): 없음
+
+## 실행 기록(state/log 최근 이틀) · tg-getfeed-pdf 3줄
+{"job": "tg-getfeed-pdf", "lane": "slow", "why": "cron", "slot": "10:37", "start": "2026-12-01T10:37:13+09:00", "end": "2026-12-01T10:41:45+09:00", "sec": 271, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 111, "cg_mb": 945}
+{"job": "tg-getfeed-pdf", "lane": "slow", "why": "cron", "slot": "22:37", "start": "2026-12-01T22:37:43+09:00", "end": "2026-12-01T22:52:55+09:00", "sec": 911, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(15분)", "rss_mb": 53, "cg_mb": 1029}
+{"job": "tg-getfeed-pdf", "lane": "slow", "why": "cron", "slot": "10:37", "start": "2026-12-02T10:37:46+09:00", "end": "2026-12-02T10:52:58+09:00", "sec": 911, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(15분)", "rss_mb": 52, "cg_mb": 701}
+
+## top100-earn-watch.log (끝 80줄)
+
+===== 2026-12-01 22:05:21 KST top100-earn-watch (cron 22:05) =====
+SEC를 거의 못 읽음(70/70) — earn_status.json 그대로, 실패로 끝냄
+----- 끝: 실패 rc=1  메모리 {'rss_mb': 22, 'cg_mb': 22}
+
+===== 2026-12-02 09:07:22 KST top100-earn-watch (cron 09:05) =====
+SEC를 거의 못 읽음(70/70) — earn_status.json 그대로, 실패로 끝냄
+----- 끝: 실패 rc=1  메모리 {'rss_mb': 22, 'cg_mb': 55}
+
+## 상태 state-main.json · top100-earn-watch
+{"last_slot": "2026-12-02T09:05:00+09:00", "last_start": "2026-12-02T09:07:22.196279+09:00", "last_end": "2026-12-02T09:07:41.804495+09:00", "last_status": "fail", "fail_streak": 2, "runs_day": {"d": "2026-12-02", "n": 1}, "oom_retry": 0, "init": "2026-12-01T09:54:06.979242+09:00"}
+
+## 줄 대기 표시(state/queue/top100-earn-watch): 없음
+
+## 실행 기록(state/log 최근 이틀) · top100-earn-watch 2줄
+{"job": "top100-earn-watch", "lane": "main", "why": "cron", "slot": "22:05", "start": "2026-12-01T22:05:21+09:00", "end": "2026-12-01T22:05:39+09:00", "sec": 17, "status": "fail", "pushed": false, "seat": "big", "note": "SEC를 거의 못 읽음(70/70) — earn_status.json 그대로, 실패로 끝냄", "rss_mb": 22, "cg_mb": 22}
+{"job": "top100-earn-watch", "lane": "main", "why": "cron", "slot": "09:05", "start": "2026-12-02T09:07:22+09:00", "end": "2026-12-02T09:07:41+09:00", "sec": 19, "status": "fail", "pushed": false, "seat": "light", "note": "SEC를 거의 못 읽음(70/70) — earn_status.json 그대로, 실패로 끝냄", "rss_mb": 22, "cg_mb": 55}
 
 ## deploy-site.log (끝 80줄)
 ✨ Uploading _headers
@@ -164,7 +299,7 @@ Cloudflare 일시 오류로 보임 — 25초 뒤 한 번 더
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 229, 'cg_mb': 549}
 
 ## 상태 state-signal.json · deploy-site
-{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:**"], "at": "2026-12-02T11:33:58.873245+09:00"}, "last_slot": "2026-12-02T08:32:00+09:00", "last_start": "2026-12-02T11:32:33.450191+09:00", "last_end": "2026-12-02T11:33:58.868082+09:00", "last_status": "ok", "last_ok": "2026-12-02T11:33:58.868082+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 50}, "oom_re
+{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:**"], "at": "2026-12-02T11:37:42.215349+09:00"}, "last_slot": "2026-12-02T08:32:00+09:00", "last_start": "2026-12-02T11:32:33.450191+09:00", "last_end": "2026-12-02T11:33:58.868082+09:00", "last_status": "ok", "last_ok": "2026-12-02T11:33:58.868082+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-02", "n": 50}, "oom_re
 
 ## 줄 대기 표시(state/queue/deploy-site): 없음
 
