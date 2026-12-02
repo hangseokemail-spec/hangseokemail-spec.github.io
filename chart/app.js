@@ -396,7 +396,7 @@
     document.querySelectorAll('#tk-tabs [data-tk]').forEach((b) => { const on = b.dataset.tk === TK.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
   function switchTk(t) {
-    TK.tab = t === 'sayo' ? 'sayo' : 'chart';
+    TK.tab = 'chart';   // 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지) — 늘 차트 분석 탭
     applyTkTab();
     if (TK.tab === 'sayo' && cur) {   // 누를 때마다 최신 판정·재평가 표시·지금 가격을 다시 읽어 맞춘다
       const c0 = cur;

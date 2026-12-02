@@ -1,6 +1,7 @@
 """주간 작업의 코드 부분(AI 판정 전·후).
   python3 weekly.py prep <시세 폴더> <작업 폴더>   종목 목록(시총 상위 100은 월간에 정한 그대로) → 시세 받기 → 전 종목 분석·기록 → 채점 → AI 자료 묶음
   python3 weekly.py report <작업 폴더>            AI 반영 뒤 주간 보고서 db/reviews/week-{기준일}.md
+  python3 weekly.py code <시세 폴더>              AI 없는 주간(2026-12-02 판정자 A·B·C·사요 폐지 — O-picker-사요폐지): 시세·전 종목 분석·채점 → 코드 보고서(토큰 0)
 """
 import os, sys, json, glob, datetime as dt
 import universe, fetch, engine, grade, packets
@@ -57,6 +58,38 @@ def report(work):
     print(p)
 
 
+def code(px):
+    """AI 판정 없이 주간 코드 단계만 — 서버 작업 chart-weekly(토 10:43). 판정자 A·B·C·D는 2026-12-02 끔."""
+    u = universe.build(offline=True)
+    print("종목", u["count"], f"시총 상위 {u['top_n']}", "순위 기준일", u.get("rank_asof"))
+    full = not os.path.exists(os.path.join(px, "SPY.csv"))
+    fetch.main(px, full=full)
+    engine.run(px)
+    g = grade.run(px)
+    print("채점 기록", g["n_records"])
+    ix = json.load(open(os.path.join(ROOT, "data", "index.json")))
+    mk = ix.get("market") or {}
+    gs = json.load(open(os.path.join(ROOT, "db", "grades.json")))
+    cnt = {}
+    for r in ix.get("list") or []:
+        v = r.get("v")
+        if v: cnt[v] = cnt.get(v, 0) + 1
+    asof = ix.get("asof")
+    L = [f"# 주간 검토 {asof} 종가 기준(코드만 — AI 판정 없음)", "",
+         f"- 시장: SPY {mk.get('state')} (12개월 {mk.get('r12')}%, 1개월 {mk.get('r1')}%, 200일선 {'위' if mk.get('above200') else '아래'}), 시장 폭 {mk.get('breadth200')}%, VIX {mk.get('vix')}, 분산일 {mk.get('dist25')}일",
+         "- 모델 판정 분포: " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items(), key=lambda z: -z[1])) or "–"),
+         "- 판정자 A·B·C·D와 사요? 마요?는 2026-12-02 선생님 결정으로 멈춤 — 화면 판정은 다각도 모델", "",
+         "## 채점(시장 대비, 판단 수익 = 방향 × 초과수익)", "", "| 출처 | 기간 | 20일 채점 수 | 적중률 | 판단 수익(20일) | 5일 적중률 |", "|---|---|---|---|---|---|"]
+    for per in ("최근4주", "최근13주", "전체"):
+        for src, e in (gs.get("by_src") or {}).get(per, {}).items():
+            L.append(f"| {src} | {per} | {e.get('n20', 0)} | {e.get('hit20', '–')} | {e.get('edge20', '–')} | {e.get('hit5', '–')} |")
+    os.makedirs(os.path.join(ROOT, "db", "reviews"), exist_ok=True)
+    p = os.path.join(ROOT, "db", "reviews", f"week-{asof}.md")
+    open(p, "w").write("\n".join(L) + "\n")
+    print(p)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "prep": prep(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "code": code(sys.argv[2])
     else: report(sys.argv[2])

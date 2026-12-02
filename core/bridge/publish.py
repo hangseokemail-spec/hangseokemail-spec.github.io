@@ -124,7 +124,7 @@ if not 3500 <= len(plain) <= 7000:  # 2026-12-02 총평을 늘리며 3,500~7,000
 
 # ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
 src = open(os.path.join(ROOT, os.path.join(DIR, 'bundle.md') if DIR else f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()
-for f in glob.glob(f'{RAWD}/*.json') + glob.glob(os.path.join(ROOT, 'chart/data/t/*.json')) + glob.glob(os.path.join(ROOT, 'chart/data/sayo/*.json')):
+for f in glob.glob(f'{RAWD}/*.json') + glob.glob(os.path.join(ROOT, 'chart/data/t/*.json')):  # 사요 판정은 12/2 폐지로 뺌(O-picker-사요폐지)
     try:
         src += open(f, encoding='utf-8').read()
     except Exception:  # noqa

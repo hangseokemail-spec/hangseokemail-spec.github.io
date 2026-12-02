@@ -1258,7 +1258,7 @@ async function showLens(t) {
   if (!t) return;
   const out = $('#lens-out');
   out.innerHTML = '<p class="note">여러 앱에서 읽는 중입니다.</p>';
-  const [pk, sy, tp] = await Promise.all([get(`/chart/data/t/${t}.json`).catch(() => null), get(`/chart/data/sayo/${t}.json`).catch(() => null), D.top100 ? Promise.resolve(D.top100) : get('/top100/data/top100.json').then(d => D.top100 = d).catch(() => null)]);
+  const [pk, sy, tp] = await Promise.all([get(`/chart/data/t/${t}.json`).catch(() => null), Promise.resolve(null) /* 사요? 마요? 12/2 폐지(O-picker-사요폐지) */, D.top100 ? Promise.resolve(D.top100) : get('/top100/data/top100.json').then(d => D.top100 = d).catch(() => null)]);
   const r = tp && tp.rows.find(x => x.t === t), s = sy && (sy.history || [])[0];
   const hold = D.rm ? Object.entries(D.rm.today.portfolios).filter(([k, p]) => (p.holdings || {})[t]).map(([k, p]) => `<span class="s" style="color:${RM[k].c}">${k}</span> 다음 장 비중 ${fmt(p.holdings[t] * 100, 0)}%`) : [];
   if (!pk && !r && !s && !hold.length) { out.innerHTML = `<p class="empty">${esc(t)}는 Picker·TOP100 어디에도 없고 모델도 갖고 있지 않습니다. 티커를 다시 확인해 주세요.</p>`; return; }

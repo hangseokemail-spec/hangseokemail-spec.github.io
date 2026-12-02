@@ -135,3 +135,4 @@
 {"kind": "run", "date": "2026-12-02", "at": "12:22:29", "app": "hq", "task": "주문서실행기-정기1217", "start": "12:13", "end": "12:27", "edition": "자동", "late_min": null, "missing": null, "note": "미룬 편지 2장(seoks late_fix 넓힘·지침서 새 판, bridge 기대 날짜 16:15·낙폭선은 은퇴로 불필요), 주문은 모두 다른 실행 몫·시각 전, 하위 일꾼 없음"}
 {"kind": "run", "date": "2026-12-02", "at": "13:08:54", "app": "hq", "task": "주문서실행기-바로-토스실시간", "start": "12:22", "end": "13:15", "edition": "자동", "late_min": null, "missing": null, "note": "웹소켓 데몬·설치·감시·낮 시험 통과, root 설치만 남음, 하위 일꾼 없음"}
 {"kind": "run", "date": "2026-12-02", "at": "17:23:43", "app": "hq", "task": "주문서실행기", "start": "17:19", "end": "17:26", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-02", "at": "18:07:03", "app": "hq", "task": "주문서실행기", "start": "18:00", "end": "18:20", "edition": "자동", "late_min": null, "missing": null, "note": "O-picker-사요폐지 정리(확인만 남음), 우편함·편지 없음"}

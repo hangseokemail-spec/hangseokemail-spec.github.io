@@ -47,10 +47,11 @@
   "done_hash": "be2a48063060"
  },
  "picker": {
-  "hash": "1cafc8f777b2",
-  "updated": "2026-12-02 18:02 KST",
+  "hash": "9d1a8dfff557",
+  "updated": "2026-12-02 18:07 KST",
   "open": [
-   "O-picker-리포트함"
+   "O-picker-리포트함",
+   "O-picker-사요폐지"
   ],
   "pending": true,
   "done_hash": "048e63bda2ac"

@@ -10,6 +10,7 @@
 
 HTTP
   POST /sayo     {"ticker":"NVDA","mode":"다시|꼼꼼히|긴급|바로","reason":"…"}  → 202 {"req","queued_at","state":"queued","position"}
+                 ※ 2026-12-02 사요? 마요? 폐지(O-picker-사요폐지) — 지금은 인증 뒤 410 {"error":"closed"}(SAYO_CLOSED)
   GET  /status?req=<req>                                                 → {"req","state":queued|running|done|error,"ticker","mode","queued_at","started_at","finished_at","result"}
   GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
   POST /usage    {"app","feature","model","in","out","cache_read","cache_write","usd"} → 204  (키 없음, seoks.app 출처만, 한 주소 분당 30줄)
@@ -38,6 +39,7 @@ DAY_LIMIT = 20
 TICKER_GAP_S = 600
 FAIL_LIMIT, FAIL_WINDOW_S = 10, 600
 MAX_BODY = 4096
+SAYO_CLOSED = True   # 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지): POST /sayo → 410, 줄 선 사요 요청은 판정 없이 닫음
 STALE_RUNNING_S = 3 * 3600      # 작업이 죽어 'running'으로 남은 요청은 3시간 뒤 error
 MODES = {'다시': 'auto', '바로': 'auto', '꼼꼼히': 'panel4', '긴급': 'urgent',
          'auto': 'auto', 'panel4': 'panel4', 'full': 'full', 'urgent': 'urgent', '처음부터': 'full'}
@@ -529,6 +531,9 @@ def make_handler(app):
                     raise ValueError
             except (ValueError, UnicodeDecodeError):
                 return self.send(400, {'error': 'bad-json'})
+            # 사요? 마요? 폐지(2026-12-02 13:03 선생님, 주문 O-picker-사요폐지) — 판정 요청은 받지 않는다. /calc·/quote는 그대로
+            if SAYO_CLOSED:
+                return self.send(410, {'error': 'closed', 'note': '사요? 마요? 판정은 2026-12-02 폐지됐어요 — 기술적 분석은 그대로예요'})
             code, obj = app.sayo(body)
             extra = {'Retry-After': str(obj['retry_after_s'])} if obj.get('retry_after_s') else None
             self.send(code, obj, extra)
@@ -715,6 +720,9 @@ def work(A):
         try:
             if mode == 'calc':
                 do_calc(q, o, hub, tools, A.simulate)
+            elif SAYO_CLOSED:   # 폐지 전에 줄 선 사요 요청 — 판정하지 않고 닫는다(O-picker-사요폐지)
+                o.update(state='error', error='closed', finished_at=iso(),
+                         result={'note': '사요? 마요? 판정은 2026-12-02 폐지됐어요 — 지난 판정 기록은 그대로예요'})
             elif A.simulate:
                 time.sleep(0.2)
                 o.update(state='done', finished_at=iso(), result={'ticker': tk, 'verdict': '시험', 'headline': '시험 실행(--simulate)', 'pending': False})

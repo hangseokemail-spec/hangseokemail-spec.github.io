@@ -52,7 +52,7 @@
 | Seok's Paper | /news/ | news-data(비공개 작업) → news | 화~토 04:26 → 07:00, 비상판 06:49, 저녁 점검 18:40 |
 | SEOKONOMY | /news/seokonomy/ | news-data → news | 토 06:26 → 07:30 |
 | 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 |
-| Seok's Picker·사요 | /chart/ | 허브 `chart/` + 서버 picker-api | 판정 06:35(서버), 사요 10:17, 주간 일 13:43, 월간 2일 10:37, 장중 15분·intraday |
+| Seok's Picker | /chart/ | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`, `/sayo`는 410) | 판정 06:35(서버), 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 15분·intraday — 사요? 마요?·판정자 A·B·C는 12/2 폐지(지난 판정 채점만 1/2까지) |
 | Seok's Stock | /stock/ | 허브 `stock/` | 시세 매일(서버) |
 | TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 화·목 10:23·토 13:23, 일봉·시세 서버 |
 | 구루 13F | /guru13f/ | guru13f | 2·5·8·11월 18일 10:23(화면 코드 없음 — O-guru13f-1) |

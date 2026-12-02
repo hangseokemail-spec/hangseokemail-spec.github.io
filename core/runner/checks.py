@@ -56,6 +56,9 @@ def chart_api_gate(job):
     if not os.environ.get('ANTHROPIC_API_KEY'):
         print('API 키 없음 — 예약(Claude)이 맡음')
         return 0
+    if job == 'sayo-auto':   # 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지) — 설정과 상관없이 늘 건너뜀
+        print('사요? 마요? 폐지 — 건너뜀')
+        return 0
     c = j('chart/db/api/config.json', {}) or {}
     if not c.get({'weekly': 'auto_weekly', 'sayo-auto': 'auto_sayo'}[job], True):
         print('설정에서 꺼짐')

@@ -306,20 +306,12 @@ def main():
     t10 = json.load(open(os.path.join(ROOT, 'chart/data/top10.json')))
     A(f'- 오늘의 TOP10 종가 판정 규칙: {json.dumps(t10.get("rule"), ensure_ascii=False)[:400]}')
     A(f'- 종가 TOP 선정: {t10.get("picks_close")} · 개수 {t10.get("counts")}')
-    A('\n**사요? 마요? (종목별 최신 판정)**')
-    sayo = {}
-    for f in sorted(glob.glob(os.path.join(ROOT, 'chart/data/sayo/*.json'))):
-        s = json.load(open(f))
-        if 'ticker' not in s:
-            continue
-        h = (s.get('history') or [{}])[0]
-        sayo[s['ticker']] = h
-        A(f'- {s["ticker"]} {h.get("date")} 「{h.get("verdict")}」 확신 {h.get("confidence")} — {h.get("headline")} (링크 {SITE}/chart/#{s["ticker"]})')
+    # 사요? 마요?는 2026-12-02 폐지(O-picker-사요폐지) — 묶음에 넣지 않는다(기록 chart/data/sayo/는 그대로)
 
     # ---------------- 종목 표 (Picker + TOP100)
     tp = get('top100/data/top100.json', 'top100')
     rows = {r['t']: r for r in tp.get('rows', [])}
-    uni = set(sayo) | set(t10.get('picks_close') or [])
+    uni = set(t10.get('picks_close') or [])
     for h in p.get('hot', []):
         uni |= set(h.get('tickers', []))
     for c in (p.get('company') or {}).get('cards', []):

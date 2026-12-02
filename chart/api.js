@@ -139,16 +139,9 @@
     await loadCfg();
     const k = keys(), am = askModel();
     body.innerHTML = `
-      <section class="api-sec" id="api-sec-pk"><h3>1. 판정 단추 비밀번호</h3>
-        <p class="hint">'다시 판정'·'꼼꼼히'·'긴급 재판정'·'바로 판정하기'를 Picker 서버로 보내는 비밀번호예요. <b>이 기기 브라우저에만</b> 저장되고 저장소·기록에는 남지 않아요. 다른 기기에서는 한 번 더 넣어 주세요.</p>
-        <p class="hint">서버 비밀값은 지휘 본부가 넣어요 — 선생님은 받은 비밀번호만 여기에.</p>
-        <div class="api-msg" id="api-pkmsg"></div>
-        <label class="api-f"><span>판정 단추 비밀번호</span><input type="password" id="api-pk" autocomplete="off" spellcheck="false" placeholder="받은 비밀번호" value="${esc(k.pk || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-pk">보기</button></label>
-        <div class="api-row"><button type="button" class="api-btn" data-api="savepk">저장하고 확인</button></div>
-        <p class="hint" id="api-pkstate"></p>
-      </section>
-      <section class="api-sec" id="api-sec-key"><h3>2. 질문하기 — Claude API 키</h3>
-        <p class="hint">종목 화면 아래 '물어보기'에만 써요(판정 단추에는 필요 없어요). 키는 <b>이 기기 브라우저에만</b> 저장되고 공개 저장소·코드에는 남지 않아요.</p>
+      <!-- 1. 판정 단추 비밀번호: 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지)로 뺌 — 기술적 분석 즉시 계산(/calc)은 비밀번호가 필요 없음 -->
+      <section class="api-sec" id="api-sec-key"><h3>1. 질문하기 — Claude API 키</h3>
+        <p class="hint">종목 화면 아래 '물어보기'에만 써요. 키는 <b>이 기기 브라우저에만</b> 저장되고 공개 저장소·코드에는 남지 않아요.</p>
         <label class="api-f"><span>Claude API 키</span><input type="password" id="api-ck" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(k.ck || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-ck">보기</button></label>
         <div class="api-row"><button type="button" class="api-btn" data-api="savekeys">확인하고 저장</button><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>
         <div class="api-msg" id="api-keymsg"></div>
@@ -156,10 +149,9 @@
         <label class="api-f sm"><span>질문할 때 앞 대화</span><span class="api-two">최근 <input type="number" min="0" max="20" id="api-hist" value="${k.hist ?? 6}"> 번까지만 함께 보내기</span></label>
         <div class="api-row"><button type="button" class="api-btn sub" data-api="saveask">질문 설정 저장</button><span class="api-msg" id="api-askmsg"></span></div>
       </section>
-      <section class="api-sec"><h3>3. 이번 달 사용액</h3><div id="api-use"><p class="hint">불러오는 중…</p></div></section>`;
-    renderUse(); pkState();
-    if (notice) msg('api-pkmsg', notice, true);
-    const f = focus === 'key' ? $('#api-ck') : focus === 'pk' || notice ? $('#api-pk') : null;
+      <section class="api-sec"><h3>2. 이번 달 사용액</h3><div id="api-use"><p class="hint">불러오는 중…</p></div></section>`;
+    renderUse();
+    const f = focus === 'key' ? $('#api-ck') : null;
     if (f) f.focus();
   }
   async function pkState() {

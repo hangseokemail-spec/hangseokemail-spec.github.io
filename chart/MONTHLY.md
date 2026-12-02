@@ -24,7 +24,9 @@ cd chart/tools && python3 monthly.py /tmp/chart_px /tmp/chart_month
 - 고른 논문마다 `{id, status: 채택|참고|기각, area, stance(+|−|±|방법론), finding(결론 한 문장), use(앱 활용 한 문장), test(채택이면 시험 방법)}`를 `/tmp/chart_month/papers_judged.json`에 쓰고 `python3 papers.py --add /tmp/chart_month/papers_judged.json`. 판정하지 않은 후보도 '검토함'으로 남아 다음 달에 다시 나오지 않는다.
 - **채택**(차트로 계산 가능한 새 신호)이면: `features.py`의 FEATURES에 특징을 더하고(각도·화면 이름 포함), 데이터셋을 다시 만들어 `model.py`로 걷어가기 검증을 돌려 비교한다. 전체·최근 3년 AUC가 모두 나아질 때만 남기고, 아니면 되돌린 뒤 논문 status를 '참고(시험했으나 개선 없음)'로 바꾼다. 결과는 `db/ideas.json`에 `{date, paper, feature, before, after, kept}`로 남긴다.
 
-## 2-1. 사요? 마요? 품질 점검 (99안 — 선생님 결정 2026-11-25 "지속적인 품질 관리계획은 들어가 있어야 하고")
+## 2-1. 사요? 마요? 품질 점검 — **폐지(2026-12-02 13:03 선생님, O-picker-사요폐지): 하지 않는다.** 2027-01-02까지 `db/sayo/grades.json`(chart-daily가 코드로 채점) 요약만 월간 보고서에 한 줄, 1월 월간에서 마지막 요약을 `core/fusion/outcomes.jsonl`에 남기고 닫는다. 아래는 옛 절차(기록)
+
+### (옛) 99안 — 선생님 결정 2026-11-25 "지속적인 품질 관리계획은 들어가 있어야 하고"
 SAYO.md 8절 '품질 관리 계획'의 월간 몫. 기준값은 `tools/sayo.py` 맨 위(Q_TARGET 99 · Q_WARN 97 · Q_FLOOR 95).
 1. **그림자 비교**: `cd chart/tools && python3 sayo.py audit pick` — 지난 35일 안 한 명 갱신(팀 '하나') 하나를 골라 그때 묶음을 `/tmp/sayo_audit/<티커>/packet.json`, 그때 답을 `light_final.json`으로 꺼낸다('대상 없음'이면 2로).
    - 같은 묶음으로 SAYO.md 2절 **넷**을 돌린다(작업 폴더만 `/tmp/sayo_audit/<티커>/` — opinion 셋 + `final.json`).
