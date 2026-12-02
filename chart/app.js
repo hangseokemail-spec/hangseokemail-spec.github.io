@@ -525,11 +525,50 @@
     showMsg(`<b>${esc(tk)}</b> 불러오는 중…`);
     try {
       const [d] = await Promise.all([getJSON(`data/t/${encodeURIComponent(tk)}.json`), loadHist(tk), loadSayo(tk)]);
-      showMsg(''); cur = d; render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
+      showMsg(''); cur = d; const hc = $('#h-calc'); if (hc) hc.remove(); render(d); recentAdd(tk); renderRecent(); window.scrollTo(0, 0);
+      freshen(d);
       if (window.PickerAPI) window.PickerAPI.askRender();
     } catch (e) {
       showBlocks(false);
       showMsg(`<b>${esc(tk)}</b>는 아직 분석 자료가 없습니다.<br>지금은 S&amp;P 500 전 종목과 미국 상장 시가총액 상위 100개 기업(ADR 포함)이 들어 있어요. 다른 종목은 프로젝트 채팅에서 "${esc(tk)} 분석"을 요청하면 추가합니다.<div class="msg-co">${coBtn(tk)}</div>`);
+    }
+  }
+
+  /* 찾아본 종목은 즉시(2026-12-02 O-picker-전종목실시간 3): 종목 파일 기준일이 목록(index.json) 기준일보다 묵었으면
+     Picker 받는 곳(POST /calc)에 그 한 종목 기술적 분석을 맡기고, 끝나면 새 결과로 다시 그린다(토큰 없음, 보통 1~3분).
+     서버가 안 되면 '○일 종가 기준' 띠를 크게 남긴다. */
+  const CALC = {};
+  async function freshen(d) {
+    try { if (!IX) IX = await getJSON('data/index.json'); } catch (e) { return; }
+    const tk = d.ticker;
+    if (!IX || !IX.asof || !d.asof || d.asof >= IX.asof || CALC[tk]) return;
+    CALC[tk] = 'run';
+    const note = (h) => {
+      if (!cur || cur.ticker !== tk) return;
+      let el = $('#h-calc');
+      if (!el) { $('#h-asof').insertAdjacentHTML('afterend', '<span id="h-calc" class="asof"></span>'); el = $('#h-calc'); }
+      el.innerHTML = h;
+    };
+    note(` · <b>${esc(d.asof)} 종가 기준</b> — 최신 종가(${esc(IX.asof)})로 다시 계산하는 중…`);
+    try {
+      let r = await fetch(`${QSRV}/calc`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ticker: tk }), cache: 'no-store' });
+      const j = await r.json();
+      if (!j.req) throw new Error(j.error || String(r.status));
+      for (let i = 0; i < 48; i++) {   // 5초마다, 최대 4분
+        await new Promise((ok) => setTimeout(ok, 5000));
+        r = await fetch(`${QSRV}/calc?req=${encodeURIComponent(j.req)}`, { cache: 'no-store' });
+        const st = await r.json();
+        if (st.state === 'done' && st.data && st.data.asof) {
+          CALC[tk] = 'done';
+          if (cur && cur.ticker === tk) { cur = st.data; render(st.data); note(` · ${esc(st.data.asof)} 종가로 방금 다시 계산했어요`); }
+          return;
+        }
+        if (st.state === 'error') throw new Error('error');
+      }
+      throw new Error('timeout');
+    } catch (e) {
+      CALC[tk] = 'fail';
+      note(` · <b class="dn">${esc(d.asof)} 종가 기준이에요</b>(최신 ${esc(IX.asof)}) — 지금은 다시 계산하지 못했어요. 매일 06:35 판에 새로 나와요`);
     }
   }
 

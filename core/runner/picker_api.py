@@ -16,7 +16,11 @@ HTTP
        앱별 질문하기 사용량 기록(주문 O-hq-질문사용량 12/1) — 질문·답 내용은 받지 않는다. <dir>/usage/<KST날짜>.jsonl 에 한 줄.
   GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
        야후 spark(20개씩 한 번에, 지연 거의 없음)를 서버가 대신 받아 종목마다 60초 묶어 둠 — 화면이 1분마다 불러도 야후에는 1분에 한 번. 같은 주소 10분 200번까지.
-  인증: 헤더 X-Picker-Key 를 서버 비밀값 PICKER_REQ_KEY(키 파일)와 상수시간 비교. 비밀값이 없으면 /sayo·/status는 모두 거절(503 no-server-key).
+  POST /calc    {"ticker":"BE"}  (키 없음, seoks.app 출처만 — 2026-12-02 O-picker-전종목실시간 3 '찾아본 종목은 즉시')   → 202 {"req","state","position"}
+       티커 화면이 연 종목 파일이 묵었을 때(기준일 < 보드 기준일) 그 한 종목 기술적 분석만 다시 계산(토큰 0, AI 판정 없음).
+       분석 범위(S&P 500 + 시총 상위 100 — <dir>/calc_universe.json, 실행기가 씀) 안 종목만, 한 주소 분당 3번, 하루 300건, 같은 티커 10분 안이면 그 요청을 돌려줌.
+  GET  /calc?req=<req>   (키 없음, 계산 요청만)                          → {"req","state",…,"data":<새 chart/data/t/<티커>.json>(done일 때)}
+  인증(/sayo·/status): 헤더 X-Picker-Key 를 서버 비밀값 PICKER_REQ_KEY(키 파일)와 상수시간 비교. 비밀값이 없으면 /sayo·/status는 모두 거절(503 no-server-key).
   CORS: Origin 이 https://seoks.app 일 때만 허용(OPTIONS 204). 하루(KST) 받아들인 요청 20건까지(429 day-limit), 같은 티커 10분에 1번(429 ticker-wait).
   틀린 키는 같은 주소에서 10분에 10번까지(넘으면 429 too-many-fails).
 
@@ -39,6 +43,7 @@ MODES = {'다시': 'auto', '바로': 'auto', '꼼꼼히': 'panel4', '긴급': 'u
          'auto': 'auto', 'panel4': 'panel4', 'full': 'full', 'urgent': 'urgent', '처음부터': 'full'}
 TICKER_RE = re.compile(r'^[A-Z0-9][A-Z0-9.\-]{0,9}$')
 REQ_RE = re.compile(r'^[a-z0-9]{6,24}$')
+CALC_DAY_LIMIT, CALC_IP_LIMIT, CALC_IP_WINDOW = 300, 3, 60
 QUOTE_RE = re.compile(r'^[A-Z0-9^][A-Z0-9.\-=^]{0,11}$')   # 야후 기호 그대로(BRK-B·005930.KS·^GSPC·KRW=X)
 
 
@@ -224,6 +229,7 @@ class App:
         self.key_file = key_file
         self._key, self._key_sig = None, None
         self.fails = {}          # 주소 → [시각…]
+        self.calc_hits = {}      # /calc 주소 → [시각…]
         self.flock = threading.Lock()
 
     def key(self):
@@ -288,6 +294,7 @@ class App:
             L = self.q.all()
             t = now()
             today = t.date().isoformat()
+            L = [o for o in L if o.get('mode') != 'calc']   # 계산 요청(/calc)은 따로 센다
             n_today = sum(1 for o in L if str(o.get('queued_at', '')).startswith(today))
             if n_today >= DAY_LIMIT:
                 return 429, {'error': 'day-limit', 'limit_day': DAY_LIMIT}
@@ -305,6 +312,65 @@ class App:
             self.q.poke(rid)
             pos = sum(1 for x in L if x.get('state') in ('queued', 'running')) + 1
         return 202, {'req': rid, 'queued_at': o['queued_at'], 'state': 'queued', 'position': pos}
+
+    def calc_allow(self, ip):
+        t = time.time()
+        with self.flock:
+            h = [x for x in self.calc_hits.get(ip, []) if t - x < CALC_IP_WINDOW]
+            if len(h) >= CALC_IP_LIMIT:
+                self.calc_hits[ip] = h
+                return False
+            self.calc_hits[ip] = h + [t]
+            if len(self.calc_hits) > 3000:
+                self.calc_hits = {k: v for k, v in self.calc_hits.items() if v and t - v[-1] < CALC_IP_WINDOW}
+            return True
+
+    def calc(self, body):
+        tk = str(body.get('ticker', '')).strip().upper().replace('.', '-')
+        if not TICKER_RE.match(tk):
+            return 400, {'error': 'bad-ticker'}
+        try:   # 분석 범위 — 실행기(work)가 chart/db/universe.json에서 씀. 없으면 모양 검사만
+            uni = set(json.load(open(os.path.join(self.q.d, 'calc_universe.json'), encoding='utf-8')).get('t') or [])
+        except (OSError, ValueError):
+            uni = set()
+        if uni and tk not in uni:
+            return 400, {'error': 'not-in-universe'}
+        with self.q.lock:
+            self.q.ensure()
+            L = [o for o in self.q.all() if o.get('mode') == 'calc']
+            t = now()
+            for o in reversed(L):   # 같은 티커 10분 안 요청은 그것을 돌려줌(새로 줄 세우지 않음)
+                if o.get('ticker') == tk:
+                    try:
+                        age = (t - dt.datetime.fromisoformat(o['queued_at'])).total_seconds()
+                    except (KeyError, ValueError):
+                        continue
+                    if age < TICKER_GAP_S and o.get('state') != 'error':
+                        return 200, {'req': o['req'], 'state': o.get('state'), 'queued_at': o.get('queued_at'), 'same': True}
+            today = t.date().isoformat()
+            if sum(1 for o in L if str(o.get('queued_at', '')).startswith(today)) >= CALC_DAY_LIMIT:
+                return 429, {'error': 'day-limit', 'limit_day': CALC_DAY_LIMIT}
+            rid = t.strftime('%m%d%H%M') + _sec.token_hex(4)
+            o = {'req': rid, 'state': 'queued', 'ticker': tk, 'mode': 'calc', 'mode_in': 'calc', 'queued_at': iso(t)}
+            self.q.write(o)
+            self.q.poke(rid)
+            pos = sum(1 for x in self.q.all() if x.get('state') in ('queued', 'running'))
+        return 202, {'req': rid, 'queued_at': o['queued_at'], 'state': 'queued', 'position': pos}
+
+    def calc_status(self, rid):
+        if not rid or not REQ_RE.match(rid):
+            return 400, {'error': 'bad-req'}
+        o = self.q.read(rid)
+        if not o or o.get('mode') != 'calc':
+            return 404, {'error': 'no-such-req'}
+        r = public(o)
+        if o.get('state') == 'done':
+            try:
+                with open(os.path.join(self.q.req, rid + '.tdata'), encoding='utf-8') as f:
+                    r['data'] = json.load(f)
+            except (OSError, ValueError):
+                pass
+        return 200, r
 
     def status(self, rid):
         if not rid or not REQ_RE.match(rid):
@@ -384,6 +450,11 @@ def make_handler(app):
                 if not tk:
                     return self.send(400, {'error': 'no-ticker'})
                 return self.send(200, {'at': int(time.time()), 'q': QUOTES.get(tk)})
+            if u.path == '/calc':
+                if self.bad_origin():
+                    return self.send(403, {'error': 'origin'})
+                code, obj = app.calc_status((parse_qs(u.query).get('req') or [''])[0])
+                return self.send(code, obj)
             if u.path != '/status':
                 return self.send(404, {'error': 'not-found'})
             if self.bad_origin():
@@ -420,6 +491,25 @@ def make_handler(app):
                 self.send_header('Content-Length', '0')
                 self.end_headers()
                 return
+            if u.path == '/calc':
+                if self.headers.get('Origin') != ORIGIN:
+                    return self.send(403, {'error': 'origin'})
+                if not app.calc_allow(self.client_ip()):
+                    return self.send(429, {'error': 'too-many'}, {'Retry-After': '60'})
+                try:
+                    n = int(self.headers.get('Content-Length') or 0)
+                except ValueError:
+                    n = -1
+                if n <= 0 or n > 256:
+                    return self.send(400, {'error': 'bad-body'})
+                try:
+                    body = json.loads(self.rfile.read(n).decode('utf-8'))
+                    if not isinstance(body, dict):
+                        raise ValueError
+                except (ValueError, UnicodeDecodeError):
+                    return self.send(400, {'error': 'bad-json'})
+                code, obj = app.calc(body)
+                return self.send(code, obj)
             if u.path != '/sayo':
                 return self.send(404, {'error': 'not-found'})
             if self.bad_origin():
@@ -542,6 +632,57 @@ def sweep(q):
             q.unwake(rid)
 
 
+def write_universe(q, hub):
+    """받는 곳이 /calc 요청을 분석 범위(S&P 500 + 시총 상위 100) 안 종목만 받게 목록을 큐 폴더에 둔다."""
+    try:
+        uni = json.load(open(os.path.join(hub, 'chart', 'db', 'universe.json'), encoding='utf-8'))['list']
+        p = os.path.join(q.d, 'calc_universe.json')
+        tmp = p + '.tmp%d' % os.getpid()
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump({'at': iso(), 't': sorted({x['t'] for x in uni if x.get('t')})}, f)
+        os.chmod(tmp, 0o664)
+        os.replace(tmp, p)
+    except (OSError, ValueError, KeyError) as e:
+        print('분석 범위 목록 못 씀:', e, flush=True)
+
+
+def do_calc(q, o, hub, tools, simulate=False):
+    """/calc 요청 — 그 한 종목 기술적 분석만 다시(토큰 0). 결과 파일을 req/<req>.tdata로 두면 받는 곳이 바로 돌려준다."""
+    tk = o['ticker']
+    tp = os.path.join(hub, 'chart', 'data', 't', f'{tk}.json')
+    steps, pushed = [], None
+    if simulate:
+        time.sleep(0.2)
+        steps.append('simulate')
+    elif need_calc(hub, tk):
+        cache = os.path.join(os.environ.get('RUNNER_CACHE', '/tmp'), 'chart_px')   # 06:35 chart-daily와 같은 시세 묶음(전 종목) — 그 종목만 새로 받음
+        os.makedirs(cache, exist_ok=True)
+        for c in (['python', 'fetch.py', cache, '--only', tk], ['python', 'engine.py', cache, tk]):
+            rc, tail = run(c, tools, 600)
+            if rc:
+                raise RuntimeError(f'{c[1]} 실패: ' + (tail[-1] if tail else f'rc={rc}'))
+        steps.append('calc')
+        crc, _ = run(['python', 'api_commit.py', f'Picker: {tk} 기술적 분석 바로 다시 계산(서버 받는 곳 /calc)', f'chart/data/t/{tk}.json', f'chart/data/h/{tk}.json'], tools, 300)   # 한 종목이면 engine이 index.json은 안 씀(20개 넘을 때만)
+        pushed = crc == 0
+    else:
+        steps.append('fresh')   # 그사이 06:35 판 등으로 이미 새로워짐
+    try:
+        d = json.load(open(tp, encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f'결과 파일 없음: {e}')
+    dp = os.path.join(q.req, o['req'] + '.tdata')
+    with open(dp + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.chmod(dp + '.tmp', 0o664)
+    os.replace(dp + '.tmp', dp)
+    r = {'ticker': tk, 'asof': d.get('asof'), 'steps': steps, 'verdict': (d.get('view') or {}).get('verdict')}
+    if pushed is not None:
+        r['pushed'] = pushed
+        if not pushed:
+            r['note'] = '계산은 했지만 올리기에 실패 — 이 화면에는 새 값, 다음 자동 커밋 때 올라가요'
+    o.update(state='done', finished_at=iso(), result=r)
+
+
 def work(A):
     q = Q(A.dir)
     hub = os.path.abspath(A.hub)
@@ -549,12 +690,22 @@ def work(A):
     if not os.path.isdir(tools):
         sys.exit(f'chart/tools 없음: {tools}')
     sweep(q)
+    write_universe(q, hub)
+    for n in os.listdir(q.req):   # 하루 지난 계산 결과 파일 정리
+        if n.endswith('.tdata'):
+            try:
+                if time.time() - os.path.getmtime(os.path.join(q.req, n)) > 86400:
+                    os.remove(os.path.join(q.req, n))
+            except OSError:
+                pass
     done = 0
+    ncalc = 0
     fails = 0
     while done < A.max:
         L = [o for o in q.all() if o.get('state') == 'queued']
         if not L:
             break
+        L.sort(key=lambda o: (o.get('mode') != 'calc', o.get('queued_at', '')))   # 계산 요청(몇 초)을 판정(몇 분)보다 먼저
         o = L[0]
         rid, tk, mode = o['req'], o['ticker'], o['mode']
         q.unwake(rid)
@@ -562,7 +713,9 @@ def work(A):
         q.write(o)
         print(f'── 요청 {rid}: {tk} {mode}', flush=True)
         try:
-            if A.simulate:
+            if mode == 'calc':
+                do_calc(q, o, hub, tools, A.simulate)
+            elif A.simulate:
                 time.sleep(0.2)
                 o.update(state='done', finished_at=iso(), result={'ticker': tk, 'verdict': '시험', 'headline': '시험 실행(--simulate)', 'pending': False})
             elif not os.environ.get('ANTHROPIC_API_KEY'):
@@ -601,9 +754,14 @@ def work(A):
             o.update(state='error', error='exception', finished_at=iso(), result={'note': mask(str(e))[:200]})
         q.write(o)
         print(f'── 요청 {rid}: {o["state"]}', flush=True)
-        done += 1
+        if mode == 'calc':   # 계산 요청은 판정 한도(--max)에 넣지 않되 한 번에 30건까지
+            ncalc += 1
+            if ncalc >= 30:
+                done = A.max
+        else:
+            done += 1
         fails += o['state'] == 'error'
-    print(f'처리 {done}건(실패 {fails})', flush=True)
+    print(f'처리 판정 {done if done < A.max or not ncalc else done}건 · 계산 {ncalc}건(실패 {fails})', flush=True)
     # 실패해도 작업은 성공으로 끝낸다 — 요청마다 상태 파일에 남겼고, 실행기의 '2번 연달아 실패' 회신은 작업 자체가 깨졌을 때만
 
 

@@ -45,6 +45,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | 토 10:43 KST(예비 14:13) | `.github/workflows/chart-api.yml`(weekly) → `tools/weekly_api.py` | 주간 1~4단계를 Claude API로(배치면 절반 값). 키가 없거나 설정에서 끄면 아무것도 안 하고 예약 「차트 판정 주간 검토」가 한다(WEEKLY.md 맨 위) |
 | 토·일 13:17 KST | 서버 작업(지휘 본부에 요청 — `sayo_api.py auto weekend`) | **항상 최신(11/29 선생님 결정)**: 평일에 한 명 + 검토로 임시 갱신한 50위 밖 네 명 조건 종목을 네 명이 확정(하루 2) + 상위 100 빈 종목 처음 판정(하루 6). 재판정은 다음 정시가 24시간 넘게 남으면(주말) 바로 반영 |
 | 요청 때(화면 단추) | Picker 서버 받는 곳(`POST /sayo` → 실행기 작업 `chart-api-sayo-request`, 허브 `core/runner/README.md` 8절 — 2026-11-29 O-picker-화면전환, `chart-api.yml`은 '서버로 옮김 — 쓰지 않음') → `tools/sayo_api.py one` | '긴급 재판정 요청'(심사 뒤 즉시)·'바로 판정하기'(처음, 즉시) — SAYO.md 2-1·6-1. '다시 판정'·'꼼꼼히' 단추는 11/29 선생님 결정으로 없앰(정기 판정이 다시 보고, 급한 사건만 긴급) |
+| 요청 때(화면 자동) | Picker 받는 곳 `POST /calc`·`GET /calc`(허브 `core/runner/README.md` 8절) → 실행기 `chart-api-sayo-request` | **찾아본 종목은 즉시**(2026-12-02 O-picker-전종목실시간 3): 티커 화면을 열었는데 종목 파일 기준일이 `index.json` 기준일보다 묵었으면 `app.js` `freshen`이 그 한 종목 기술적 분석을 서버에 맡기고(토큰 0, 보통 1~3분) 새 결과로 다시 그림. 서버가 안 되면 '○일 종가 기준이에요' 띠 |
 
 요청 종목 하나 판단: 시세 받기(`fetch.py <시세 폴더> --only XXX,SPY,…`; 시장 폭 계산을 위해 universe 전체 시세가 필요하면 전체를 받는다) → `engine.py <시세 폴더> XXX` → `packets.py`로 묶음 → `prompts/judges.md`대로 A·B·C → `aggregate.py week` → 필요하면 D → 다시 `aggregate.py week`.
 
