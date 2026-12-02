@@ -31,6 +31,7 @@ FACTS = {  # 지표 이름: (us-gaap 개념 후보, 기간형인가)
     'inventory': (['InventoryNet'], False),
     'rpo': (['RevenueRemainingPerformanceObligation'], False),
 }
+FACTS_VER = 2  # 지표 계산법을 바꾸면 올린다 → 다음 실행에 모든 회사 지표를 다시 받음(12/2 개념 합치기·원가 추가)
 FORMS = {'8-K', '10-Q', '10-K', '4', '10-Q/A', '10-K/A'}
 
 
@@ -176,7 +177,7 @@ def main():
     if added_cik:
         feed.save_symbols(rows)
     since = (feed.now().date() - dt.timedelta(days=120)).isoformat()   # 첫 실행은 넉 달치
-    allfacts = '--facts-all' in sys.argv
+    allfacts = '--facts-all' in sys.argv or st.get('facts_ver') != FACTS_VER
     ev, ser, errs, refetched = 0, 0, [], 0
     for s in rows:
         if not s.get('cik'):
@@ -190,6 +191,7 @@ def main():
                 refetched += 1
         except Exception as e:  # noqa — 한 종목 실패가 전체를 막지 않게
             errs.append(f'{s["sym"]}: {e}'[:120])
+    st['facts_ver'] = FACTS_VER
     save_state(st)
     ok = len(errs) <= max(3, len(rows) // 10)
     feed.report('feed-sec', ok, cik_added=added_cik, events_added=ev, series_rows_added=ser, facts_refetched=refetched,
