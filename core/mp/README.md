@@ -13,7 +13,7 @@ Seok's Bridge `desk/`의 Street MP 탭과 Brief 'Street MP' 칸이 `core/mp/late
 ```
 - `cad`: `Daily` · `Weekly` · `Twice`(월 2회) · `Monthly`.
 - 주간·월간은 새 호가 나올 때까지 같은 줄을 그대로 둔다(덮어쓰기는 새 호가 나온 날만).
-- `fresh`: 전날 Bridge 발행(07:50) 뒤에 들어온 새 호면 true(그날 Brief '새로 나온 호'·'새로 담음/빠짐'에 쓰임).
+- `fresh`: 전날 Bridge 발행(08:30) 뒤에 들어온 새 호면 true(그날 Brief '새로 나온 호'·'새로 담음/빠짐'에 쓰임).
 - `added`/`dropped`: 바로 앞 호와 비교한 편입·편출(리포트에 편입/편출 표기가 있으면 그것을 우선).
 - `ref: true`(키움)는 합의 셈에서 뺀다. Daily도 합의 셈에서 뺀다.
 - 공개 화면이라 종목 티커·편입/편출·원문 링크만 둔다. 증권사 비중 숫자와 리포트 문장은 넣지 않는다.

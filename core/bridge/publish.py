@@ -9,7 +9,8 @@
   검사  core/model/holdings.json 모양(holdings.check — 보유 변화 장부, 엔진이 씀)
 
 사용  python3 core/bridge/publish.py <판>          검사만
-      python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기
+      python3 core/bridge/publish.py <판> --write  검사를 통과하면 쓰기(바로 공개 — 늦은 판·수정판)
+      python3 core/bridge/publish.py <판> --hold   검사를 통과하면 대기판만 쓰기(정시 공개는 서버 bridge-release, 12/2)
       python3 core/bridge/publish.py <판> --dir core/bridge/rehearsal/<판>   리허설 검사(공개 안 함, 2026-11-30)
           그 폴더의 edition.json·orders.json·bundle.md·cards.json·model_before/{state,view}.json을 읽는다. --write와 함께 쓸 수 없다.
 끝 코드 0 = 통과, 1 = 고쳐야 함.
@@ -19,8 +20,9 @@ import json, os, re, sys, glob, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ED = sys.argv[1]
 WRITE = '--write' in sys.argv
+HOLD = '--hold' in sys.argv  # 12/2 선생님 "미리 준비했다가 시간 되면 내보내는 형식": 대기판만 쓰고 공개는 서버 bridge-release(08:27)
 DIR = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else None
-if DIR and WRITE:
+if DIR and (WRITE or HOLD):
     print('리허설(--dir)은 쓰기(--write)를 하지 않는다'); sys.exit(1)
 RAWD = f'/tmp/bridge/raw/{ED}' + ('-rehearsal' if DIR else '')
 BANNED = {'TQQQ', 'SQQQ', 'SOXL', 'SOXS', 'UPRO', 'SPXU', 'SPXL', 'SPXS', 'SH', 'PSQ', 'QID', 'QLD', 'SSO', 'SDS', 'TNA', 'TZA',
@@ -236,7 +238,11 @@ e['needles'] = {
              'note': f"바닥 점수 {mt['bottom_score']}({mt['bottom_band']}), 권고 노출 {mt['exposure']}%."}}
 e['edition'], e['asof'] = ED, od.get('asof', e.get('asof'))
 e['tickers'] = sorted({o['t'] for o in od.get('orders', []) if o.get('t')} | {t for m in cards.values() if isinstance(m, dict) for t in m if t != 'closed'})
-if WRITE:
+if HOLD and not WRITE:
+    os.makedirs(os.path.join(ROOT, 'core/bridge/hold'), exist_ok=True)
+    json.dump(e, open(os.path.join(ROOT, f'core/bridge/hold/{ED}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'통과 · 대기판을 썼음(core/bridge/hold/{ED}.json) — 08:27 서버 bridge-release가 08:30에 맞춰 공개')
+elif WRITE:
     os.makedirs(os.path.join(ROOT, 'core/bridge/editions'), exist_ok=True)
     json.dump(e, open(os.path.join(ROOT, f'core/bridge/editions/{ED}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     idx = J('core/bridge/editions/index.json', {'list': []})

@@ -205,7 +205,7 @@ def next_date(sid, issued):
 
 
 def is_fresh(issued):
-    # 전날 Bridge 발행(07:50, 주말이면 금요일) 뒤에 들어온 호 = 오늘 Brief의 '새로 나온 호'
+    # 전날 Bridge 발행(08:30, 주말이면 금요일) 뒤에 들어온 호 = 오늘 Brief의 '새로 나온 호'
     d = NOW.date() - dt.timedelta(days=1)
     while d.isoweekday() > 5:
         d -= dt.timedelta(days=1)

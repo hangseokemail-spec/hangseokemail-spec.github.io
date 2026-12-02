@@ -45,7 +45,7 @@
     "message": "Bridge 모델 엔진: 체결·평가 {utc_date}",
     "theirs": true
    },
-   "need_1201": "꼭(07:50 Bridge)",
+   "need_1201": "꼭(08:30 Bridge)",
    "tested": "4초(14:48 실제 올림 42d24d0)",
    "mem_measured": "RSS 25MB(1초)",
    "where": "server",
@@ -82,6 +82,32 @@
    },
    "where": "server",
    "note": "O-hq-목표루프(2026-12-02 선생님 \"자동실행 붙여\"·\"오늘 나오는 것부터 바로 적용\"): Keel·Alpha·Spinnaker 규칙판 — 미국 마감 뒤 비중·낙폭 단계·실전 추적, 분기 첫 실행에 재선택(약 1분). Bridge 묶음 8-1절이 06:43에 읽는다. 시세는 야후(yfinance)·캐시 $RUNNER_CACHE/bridge_target_px.csv"
+  },
+  {
+   "name": "bridge-release",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "27 8 * * 2-6"
+   ],
+   "priority": 9,
+   "mem_mb": 40,
+   "cmd": [
+    "python3 core/bridge/release.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/bridge/editions/**",
+     "core/bridge/hub.json",
+     "summaries.json",
+     "desk/data/port_table.json"
+    ],
+    "message": "Bridge {kst_date} 정시 공개(서버 bridge-release — 대기판을 공개 칸으로)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "12/2 선생님 \"자동판 나오면 애매하니까 그냥 제대로 내보내.. 대신 미리 준비했다가 시간 되면 내보내는 형식\": 아침 예약이 publish.py --hold로 core/bridge/hold/<판>.json을 두면 08:27에 공개 칸으로 옮김 → deploy-site 정시 창(08:25~08:35)이 08:30 전에 반영. 대기판이 없거나 이미 공개됐으면 아무것도 안 함. 코드 자동판은 없음"
   },
   {
    "name": "chart-daily",
@@ -2145,11 +2171,11 @@
     {
      "repo": "hangseokemail-spec.github.io",
      "days": "2-6",
-     "from": "07:45",
-     "to": "07:55",
+     "from": "08:25",
+     "to": "08:35",
      "every_s": 30,
      "offset_s": 5,
-     "why": "Bridge 07:48:30 푸시(desk/·core/bridge) → 07:50 공개(2026-12-02 선생님 결정, 예전 08:30)"
+     "why": "Bridge 대기판을 서버 bridge-release가 08:27에 공개 커밋 → 08:30 공개(12/2 선생님 \"미리 준비했다가 시간 되면\")"
     }
    ],
    "checkouts": [

@@ -41,7 +41,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 3. 지금 실린 것 (2026-11-26)
 | 탭 | id | 이름 | 주소 | 주기(projects.json `schedule`) | 누가 발행 |
 |---|---|---|---|---|---|
-| 시장·투자 | bridge | Seok's Bridge | /desk/ | 화~토 07:50(12/2 선생님 결정, 예전 08:30·08:10), `usMarket`(`hub` 어댑터 `core/bridge/hub.json`, 요약은 발행 때 publish.py가 직접 넣음) — 아침 총평·모델 둘(Alpha·Keel)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
+| 시장·투자 | bridge | Seok's Bridge | /desk/ | 화~토 08:30(대기판을 08:27 서버 bridge-release가 공개 — 12/2 선생님 결정, 예전 08:10), `usMarket`(`hub` 어댑터 `core/bridge/hub.json`, 요약은 발행 때 publish.py가 직접 넣음) — 아침 총평·모델 둘(Alpha·Keel)·종목 렌즈 | Seoks 통합 지휘 본부(claude.ai 「Seoks App」, `desk/`·`core/`) |
 | 시장·투자 | news | Seok's Paper | /news/ | 화~토 07:00(06:30 풍향계 반영 — 11/28 선생님 결정, 예전 06:20), 미국 휴장 다음 날 쉼(`usMarket`) | news-data 아침 신문 작업(12/1부터 계정 A 「Seok's Paper 편집국」) |
 | 시장·투자 | seoks | 증시 풍향계 | /seoks/?tab=wind | 화~토 06:30(11/28 선생님 결정, 예전 06:20), `usMarket` | seoks 저장소 |
 | 시장·투자 | seokonomy | SEOKONOMY | /news/seokonomy/ | 토 07:30(그날 06:20 일간지까지 반영 — 11/28 선생님 지시, 예전 08:00) | 주간지 채팅(news-data `WEEKLY.md`) — 발행 뒤 summaries.json에 요약을 직접 넣음 |

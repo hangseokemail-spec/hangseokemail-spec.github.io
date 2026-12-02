@@ -2,7 +2,7 @@
 
 예약 「Seok's Bridge 아침 총평」(계정 A, 화~토 06:43 KST)이 이 파일을 읽고 그대로 한다. 예약 지시문은 "이 파일을 읽고 그대로"뿐이라, 절차를 바꿀 때는 이 파일만 고친다. 세부 규칙은 `COMMITTEE.md`.
 
-> **신호 미룸 편지(O-hq-18, 2026-11-29)**: 판을 푸시해 발행을 마친 뒤(07:50 공개 확인 뒤, 발행 전에는 읽지도 않음) 허브 `core/signal/bridge/inbox/*.md` 중 `미룸:` 줄이 있는 편지를 이 절차 안에서 처리하고, 편지에 `처리: <날짜 시각> Bridge 아침 예약` 한 줄을 더해 `inbox/done/`으로 `git mv`, 회신은 `core/signal/hq/inbox/`(급함: 다음 정기)에 한 장. 규칙은 허브 `core/signal/README.md` 6절(겹침 규칙). 미룸 편지가 없으면 아무것도 하지 않는다.
+> **신호 미룸 편지(O-hq-18, 2026-11-29)**: 판을 푸시해 발행을 마친 뒤(08:30 공개 확인 뒤, 발행 전에는 읽지도 않음) 허브 `core/signal/bridge/inbox/*.md` 중 `미룸:` 줄이 있는 편지를 이 절차 안에서 처리하고, 편지에 `처리: <날짜 시각> Bridge 아침 예약` 한 줄을 더해 `inbox/done/`으로 `git mv`, 회신은 `core/signal/hq/inbox/`(급함: 다음 정기)에 한 장. 규칙은 허브 `core/signal/README.md` 6절(겹침 규칙). 미룸 편지가 없으면 아무것도 하지 않는다.
 > **지휘 본부에 묻거나 요청할 때(O-hq-신호알림, 2026-11-29 선생님 "급한건 즉시라고 표기하라고")**: 허브 `core/signal/hq/inbox/`에 편지 한 장(틀은 허브 `core/signal/README.md` 2절). 급한 일은 반드시 `급함: 즉시`(서버가 신호 수신기를 바로 깨워 몇 분 안에 처리, 선생님 휴대폰에 한 줄 알림), 나머지는 `급함: 다음 정기`(실행기 정기 12:17·21:17이 줍는다). 회신·보고는 `다음 정기`. 키·개인 정보·보유 종목은 쓰지 않는다(비공개 내용은 seoks-ledger `mail/<앱>/`에 두고 경로만).
 > **텔레그램 모델 포트(11/29 선생님 "모델 포트 있는거 보면 분석실에게 전달하면 브리핑에 쓸거야")**: 세션에 seoks-ledger가 붙어 있으면 `reports/telegram/getfeed/mp_queue.jsonl`에서 지난 발행 뒤 새 줄을 읽어(원문은 같은 저장소 `reports/<경로>`) Brief '시장의 시각' 재료로 쓴다 — 공개에는 증권사·티커·편입/편출만, 비중 숫자·리포트 문장은 쓰지 않는다. 없으면 건너뜀(발행을 늦추지 않음). `core/mp/README.md` 끝 줄.
 > **토스·한투 자료(허브 공지 2026-11-29, `core/toss/PLAN.md` 4절·8-4절)**: 토스·한투 자료는 `core/toss/read.py`로만 읽는다(토스·한투를 직접 부르지 않고 키를 묻지 않는다). 엔진은 토스 `us_daily` 종가로 교차 확인만(0.5% 넘게 다르면 경고, 값은 야후 그대로), 묶음 9-1절(`core/bridge/toss_brief.py`)에 개미 쏠림·순 신고가·국내 수급·국내 신용 과열이 들어간다. 자료가 없으면(None) 그 절은 빠지고 원래 원천 그대로 — 발행을 늦추지 않는다. 세션에 seoks-ledger가 붙어 있으면 `TOSS_LEDGER=<그 복제 폴더>`를 주고 돌린다. 첫 달은 참고(그림자)만, 근거 문장에는 출처 "토스증권"·"한국투자증권"을 단다. 편입은 12/31 전후 평가 → 선생님 확인 → core/decisions.
@@ -15,11 +15,11 @@
 3. 이미 오늘 판이 있으면(`core/bridge/editions/<오늘>.json`) 끝낸다(겹쳐 돌지 않게).
 
 ## 1. 자료 기다리기 — 마감이 먼저 (선생님 결정 11/28: '모든 자료는 일단 마감 시한을 지키고')
-- 약속 시각 **07:50**(07:48:30 푸시 — 2026-12-02 선생님 결정, 예전 08:30. 출근길 7시 반 무렵에 맞추고, 실제 끝나는 시각 07:22~07:30보다 20분 여유). 5분마다 `git checkout -- core/model && git pull --rebase && python3 core/model/engine.py && python3 core/bridge/bundle.py --check`를 0으로 끝날 때까지 되풀이한다(엔진 결과는 서버 엔진과 같아 기다리는 동안 버렸다가 다시 만들어도 된다 — 기다리는 동안 core/model은 손대지 않는다)(Picker 판정은 이 저장소 액션이 커밋한다).
-- **07:00까지 안 되면 축소판**: 들어온 자료로 협의를 시작하고, 빠진 자료는 판에 '빠짐: <무엇>'으로 밝힌다. 주문은 빠진 자료에 기대는 것을 내지 않는다(기존 대기 주문 유지).
+- 약속 시각 **08:30 공개**. **미리 만들어 대기판으로 두고, 공개는 서버가 시각에 맞춰 한다**(2026-12-02 선생님 "자동판 나오면 애매하니까 그냥 제대로 내보내.. 대신 미리 준비했다가 시간 되면 내보내는 형식", "내가 보기 시작하는 시간은 오전 9시 전후니까 여유 많음"). 판은 보통 07:30 전에 다 만들어진다(12/1·12/2 실측 39~47분) — 다 만들면 4절대로 `--hold`로 대기판을 올리고 끝낸다. 서버 `bridge-release`(08:27)가 대기판을 공개 칸으로 옮긴다. **코드 자동판은 내지 않는다** — 늦으면 늦은 대로 제대로 된 판을 낸다. 5분마다 `git checkout -- core/model && git pull --rebase && python3 core/model/engine.py && python3 core/bridge/bundle.py --check`를 0으로 끝날 때까지 되풀이한다(엔진 결과는 서버 엔진과 같아 기다리는 동안 버렸다가 다시 만들어도 된다 — 기다리는 동안 core/model은 손대지 않는다)(Picker 판정은 이 저장소 액션이 커밋한다).
+- **07:40까지 자료가 안 되면 축소판**: 들어온 자료로 협의를 시작하고, 빠진 자료는 판에 '빠짐: <무엇>'으로 밝힌다. 주문은 빠진 자료에 기대는 것을 내지 않는다(기존 대기 주문 유지).
 - 빠졌던 자료가 그날 들어오면 그날 다시 보고, 판단이 바뀌면 **수정판**(판 머리 「수정판 HH:MM — 무엇을 고쳤나」, 원판은 남김)을 낸다. 바뀌지 않으면 판 JSON `confirm` 칸에 '확인 HH:MM — 판단 그대로: 이유' 한 줄만(desk 총평 머리에 작은 한 줄로 보임 — 12/1 지휘 본부 결정).
 - **아침 준비표(O-hq-재발방지, 선생님 12/1 07:12)**: 묶음을 시작할 때 `core/fresh/ready-<오늘>.json`(서버 fresh-ready가 06:50까지 적음)을 읽어 missing·bad 항목(예: Picker 장중 판)은 판에 '빠짐: <무엇>'으로 밝히고 그 자료에 기대는 주문은 내지 않는다. 08:40 서버 morning-audit이 늦게 들어온 재료를 찾으면 지휘 본부가 위 수정판 규칙대로 수정판을 낸다.
-- 휴장 다음 날이 아닌데 07:50까지 축소판도 못 내면 `core/bridge/editions/index.json`의 `skipped`에 `{날짜, 이유}`를 더하고, 11:30까지 낼 수 있으면 늦은 판으로 낸다(정시 기록에 늦음으로 남는다).
+- 휴장 다음 날이 아닌데 08:30까지 축소판도 못 내면 `core/bridge/editions/index.json`의 `skipped`에 `{날짜, 이유}`를 더하고, 11:30까지 낼 수 있으면 늦은 판으로 낸다(정시 기록에 늦음으로 남는다).
 
 ## 2. 엔진과 묶음
 - `python3 core/model/engine.py` (전날 밤 체결·평가·조건 판정) → `python3 core/bridge/bundle.py`
@@ -38,10 +38,11 @@
 
 ## 4. 검증과 발행
 1. `python3 core/bridge/publish.py <판>` — '고칠 것'이 있으면 집필자에게 한 번 고치게 한다. 그래도 남으면 내지 않고 1절 '휴간'처럼 `skipped`에 적고 끝낸다.
-2. `python3 core/bridge/publish.py <판> --write` → `python3 core/model/engine.py`(새 주문 받기). `--write`가 가판대 카드 피드 `core/bridge/hub.json`과 `summaries.json`의 bridge 요약 한 줄(card_summary)도 함께 쓴다. 엔진이 모델별 일별 보유·들고 난 종목·이유 장부 `core/model/holdings.json`을 날마다 덧붙이고(`core/model/holdings.py`, 화면 「보유 변화」 — 커밋에 함께 넣는다), Model Book '날짜별 포트 변화' 표 `desk/data/port_table.json`도 `core/bridge/port_table.py`로 장부에서 다시 만든다(커밋에 함께 넣는다. 따로 고칠 때는 `python3 core/bridge/port_table.py`).
+2. **정시 판(08:20 전에 다 됨) = 대기판**: `python3 core/bridge/publish.py <판> --hold` → `core/bridge/hold/<판>.json`(바늘까지 채운 완성본). 그 뒤 3·4·6·7단계를 하고 끝낸다 — 공개 칸(editions·hub.json·summaries.json·포트 변화 표)은 **건드리지 않는다**. 08:27 서버 `bridge-release`(`core/bridge/release.py`)가 대기판을 공개 칸으로 옮기고 커밋·푸시 → 08:30 공개. 커밋 메시지는 `Bridge <판> 대기판: <판단 한 줄>`. 휴대폰 알림(7단계)은 '08:30 공개 예정'으로.
+   **늦은 판(08:20 넘어 다 됨)·수정판** = 아래처럼 바로 공개: `python3 core/bridge/publish.py <판> --write` → `python3 core/model/engine.py`(새 주문 받기). `--write`가 가판대 카드 피드 `core/bridge/hub.json`과 `summaries.json`의 bridge 요약 한 줄(card_summary)도 함께 쓴다. 엔진이 모델별 일별 보유·들고 난 종목·이유 장부 `core/model/holdings.json`을 날마다 덧붙이고(`core/model/holdings.py`, 화면 「보유 변화」 — 커밋에 함께 넣는다), Model Book '날짜별 포트 변화' 표 `desk/data/port_table.json`도 `core/bridge/port_table.py`로 장부에서 다시 만든다(커밋에 함께 넣는다. 따로 고칠 때는 `python3 core/bridge/port_table.py`).
 3. 판단 기록(PLAN 3-4절, `core/decisions/README.md`): `python3 core/tools/decisions.py add '<JSON>'`로 두 줄 — ① app `editorial`, type `editorial`: chosen=판단 한 줄·국면, prediction은 틀렸다고 볼 조건 1번(metric·baseline·success_if·fail_if·horizon_days), confidence는 협의체 평균 확신/100, review_on은 그 조건의 기한 ② app `model_book`, type `model_book`: 그날 주문 요약(바뀐 것만; 주문이 없으면 type keep), prediction은 '20거래일 뒤 Alpha−QQQ, Keel 최대 낙폭 vs SPY'. by는 "Opus×3 협의" 또는 "Fable 의장 판정".
 4. `git pull --rebase` → 커밋(신원 hangseokemail-spec) → 푸시. 커밋 메시지 `Bridge <판> 아침 총평: <판단 한 줄>`.
-5. 서버 deploy-site 정시 창(07:45~07:55, 30초 감시) 뒤 https://seoks.app/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
+5. (늦은 판·수정판만) 서버 deploy-site 정시 창(08:25~08:35, 30초 감시) 또는 푸시 감시 뒤 https://seoks.app/desk/ 와 `core/bridge/editions/<판>.json` 실제 주소로 확인.
 6. 측정(core/ops/README.md, 선생님 지시 11/28 — 조용한 날·그림자 일꾼은 `분석가B:quiet|…`·`분석가A:shadow-r1|…`처럼 표시해 절감량을 따로 셀 수 있게): 분석가·의장 일꾼마다 완료 알림의 토큰을 `python3 core/tools/runlog.py add bridge 아침총평 "분석가A:r1|opus|토큰|도구수|밀리초" …`로, 주 세션은 `runlog.py run bridge 아침총평 --start HH:MM --end HH:MM --edition 정식|축소`로 적고 커밋에 함께 넣는다.
 7. 휴대폰 알림 한 줄(PushNotification이 있으면): `<판단 한 줄> — Alpha ○○% · Keel ○○% (지수 대비 ±○%p)`.
 (예전 '끝에 core/bridge/runlog.jsonl에 한 줄'은 없앴다 — 측정은 6단계 `core/ops/run_log.jsonl` 하나, 2026-11-30 리허설에서 정리.)
@@ -50,7 +51,7 @@
 - 폴더 `core/bridge/rehearsal/<판>/`: `model_before/`(그날 아침 엔진 상태 사본: `git show <그날 엔진 커밋>:core/model/{state,view,nav,cards}.json`), `bundle.md`, `memos/`, `edition.json`·`orders.json`·`cards.json`.
 - 묶음: `python3 core/bridge/bundle.py --ed <판> --out <폴더> --model-dir <폴더>/model_before [--check]` (원본은 `/tmp/bridge/raw/<판>-rehearsal/`).
 - 검사: `python3 core/bridge/publish.py <판> --dir <폴더>` — `--write`와 같이 쓰면 멈춘다. 엔진(새 주문 받기)·decisions·hub/summaries/editions는 건드리지 않는다.
-- 시간 잣대: 묶음 끝 → 검사 통과가 **48분 안**(07:00 축소판 시작 → 07:48:30 푸시, 12/2 발행 07:50으로 당기며 바꿈 — 예전 68분). 첫 리허설은 15분, 실제 판(12/1·12/2)은 시작부터 39~47분. 총평이 길어져(2,500~3,500자) 의장 집필이 5분쯤 늘 수 있다.
+- 시간 잣대: 대기판을 **08:20까지** 올린다(07:40 축소판 시작 → 08:20, 40분). 첫 리허설은 15분, 실제 판(12/1·12/2)은 시작부터 39~47분. 총평이 길어져(2,500~3,500자) 의장 집필이 5분쯤 늘 수 있다.
 
 ## 4-2. 문제는 전략실로 (선생님 지시 2026-11-30 "문제는 전략실로 다 보내")
 - 판을 만들다 찾은 문제(자료 늦음·숫자 어긋남·검사 실패·엔진·절차 구멍 등)는 선생님께 보고로 넘기지 않고 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-bridge-<제목>.md` 편지 한 장에 모두 적어 전략실(지휘 본부)로 보낸다(틀은 `core/signal/README.md` 2절, 문제마다 대안 함께). 그날 발행·12시간 안 판에 걸리면 `급함: 즉시`, 아니면 `급함: 다음 정기`. 휴대폰 알림에는 "전략실에 보냄(편지 이름)" 한 줄만.
