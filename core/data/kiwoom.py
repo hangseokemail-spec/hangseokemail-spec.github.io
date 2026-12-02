@@ -33,6 +33,7 @@ HOSTS = {'real': 'https://api.kiwoom.com', 'mock': 'https://mockapi.kiwoom.com'}
 READ_TRS = {
     'au10001': '/oauth2/token',      # 접근 토큰
     'ka10081': '/api/dostk/chart',   # 주식일봉차트(수정주가)
+    'ka10099': '/api/dostk/stkinfo', # 종목정보 리스트(코스피·코스닥 전 종목) — kr_stocks.py(O-stock-국내개별주)
     'ka40003': '/api/dostk/etf',     # ETF일별추이(NAV·괴리율) — core/etf/kiwoom_nav.py
     'ka40004': '/api/dostk/etf',     # ETF전체시세
     'ka10051': '/api/dostk/sect',    # 업종별투자자순매수

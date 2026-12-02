@@ -113,3 +113,11 @@ q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {�
 | 뉴스 | `/v1beta1/news` | `alpaca-news` 08:10·20:10 | 사건 장부 kind `alpaca_news`(비공개, 등급 C, `metrics.shadow`) · 상태 `core/data/feeds/status.json` `feed-alpaca-news` | Paper 편집국이 `get_events(kinds='alpaca_news')`로 쓸 수 있게 쌓기만(지금 지면에 안 씀) |
 - 손 실행: `core/runner/kick/alpaca-daily.txt`(또는 `alpaca-news.txt`)를 한 줄 바꿔 푸시. 키·통로 시험은 `probe-alpaca`(→ `core/ops/probe_alpaca.json`). 키 확인은 key-health(`ALPACA`).
 - 보관: 서버 날짜 폴더 90일(alpaca.py가 지움). 일봉은 야후·알파카에서 언제든 다시 받을 수 있어 드라이브로 옮기지 않는다.
+
+## 11. 국내 개별 종목 긴 시세 — Seok's Stock 백테스트 (O-stock-국내개별주, 2026-12-03)
+선생님 12/3 05:23 "백테스트에 한국 개별주식도 넣을 수 있으면 넣자". 코스피·코스닥 전 종목(보통주 + 표시 붙인 우선주·스팩·관리종목·리츠)을 키움 REST로 2000년(또는 상장일)부터 받아 둔다. 코드 `core/data/kr_stocks.py`(호출기는 kiwoom.py — 조회 TR만, ka10099 목록·ka10081 수정주가).
+- **두는 곳**: 목록 허브 `core/data/kr_universe.json`(cols+rows, 화면이 직접 읽음) · 가격 허브 저장소 **`stock-kr` 갈래**(main과 따로, **늘 커밋 하나로 덮어씀** — 지난 기록이 쌓이지 않아 저장소가 커지지 않음) `h/<코드>.json`(작년 말까지, 분할·증자 때만 바뀜)·`y/<코드>.json`(올해, 날마다) — 모양은 Stock px와 같은 열 형식 `{"k","d0","dd","c","v"}`(c 수정 종가·v 거래량) · 배포 `deploy_cf.py` EXTRA가 seoks.app `/stock/data/kr/`로 · 요약 `core/data/kr_stocks/status.json`·`shadow_log.jsonl`.
+- **서버 작업**: `kr-stocks-first`(12/3 09:00 한 번) · `kr-stocks-daily` 평일 20:20(목록 하루 한 번 + 채운 종목마다 최신 한 쪽, 오늘 봉은 시간외 20:00 뒤에만) · `kr-stocks-fill` 21:40·00:40·03:10, 주말 10:10·13:10·16:10 더(회차마다 35분, 시총 상위 코스피 200·코스닥 150 먼저 → 시총 순 → 우선주) · `kr-stocks-probe-datagokr`(12/3 09:20 한 번 — 공공데이터 '금융위원회_주식시세정보'가 같은 키로 되는지, `core/ops/probe_datagokr_stock.json`). 모두 `slow` 줄·작은 자리, 아침 정시 창 피함.
+- **수정주가 바뀜**: 증분 회차가 겹친 날 종가가 0.1% 넘게 바뀐 걸 보면(분할·증자) 그 종목을 다음 채우기 회차에서 처음부터 다시 받는다. 현금 배당은 키움 수정주가에 없다 → 이 원천 종목은 **가격 수익률**(화면에 '배당 미반영' 표시). 야후로 받는 기존 국내 164종목(배당 포함)은 그대로 Stock px를 쓴다.
+- **상장폐지**: 목록에서 사라지면 `del`(그날)로 남기고 가격 파일도 남김(생존편향 줄이기). 목록이 평소의 80% 밑이면 받기 실패로 보고 폐지 표시를 하지 않는다.
+- **그림자(첫 1주)**: 회차마다 야후 기반 Stock px가 있는 종목(국내 약 164)의 최근 5일 종가를 대조(0.5%) → `shadow_log.jsonl`, status `shadow.mode`(7일 뒤 일치율 99% 넘으면 'primary 후보' — 기존 164종목을 키움으로 바꿀지는 전략실 판단).

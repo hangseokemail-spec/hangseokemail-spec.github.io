@@ -19,7 +19,9 @@ SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-
 # raw.githubusercontent가 404라, 배포 때 /top100/gh-data/로 복사해 화면·감시가 seoks.app에서 읽는다). 없으면 알림만.
 # 12/1 오후: 서버 deploy-site는 실었지만 Claude 배포 예약(클라우드)이 --src에 이 갈래 없이 올려 운영판에서 /top100/gh-data/가 사라졌다
 # → --src에 없으면 공개 저장소 그 갈래를 얕게 받아 싣는다(O-hq-12월2일준비 ⑦). 받기도 실패하면 알림만.
-EXTRA = {'top100-data': ('top100/gh-data', {'README.md'}, ('top100', 'data'))}
+# 2026-12-03 O-stock-국내개별주: 국내 개별 종목 시세(키움 수정주가)는 허브 저장소 stock-kr 갈래(늘 커밋 하나)에만 있어 /stock/data/kr/로 싣는다.
+EXTRA = {'top100-data': ('top100/gh-data', {'README.md'}, ('top100', 'data')),
+         'stock-kr': ('stock/data/kr', {'README.md', '_state.json'}, ('hangseokemail-spec.github.io', 'stock-kr'))}
 SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'

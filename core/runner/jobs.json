@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2490,6 +2490,11 @@
     },
     {
      "repo": "omok"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "why": "국내 개별 종목 시세 갈래(kr-stocks-daily·fill이 올림) → seoks.app /stock/data/kr/ — 2026-12-03 O-stock-국내개별주"
     }
    ],
    "min_gap_min": 5,
@@ -2574,6 +2579,11 @@
     {
      "repo": "omok",
      "link": "{tmp}/src/omok"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "link": "{tmp}/src/stock-kr"
     }
    ],
    "env": [
@@ -4792,6 +4802,177 @@
    "vars": {
     "KIWOOM_MODE": "real"
    }
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 종목 하나씩 — selftest 7천 봉 수 MB)",
+   "need_1201": "아니오",
+   "lane": "slow",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "link": "{tmp}/krsite"
+    }
+   ],
+   "commit": {
+    "paths": [
+     "core/data/kr_universe.json",
+     "core/data/kr_stocks"
+    ],
+    "message": "국내 개별 종목 목록·요약 {kst_date} {kst_hm}(서버) — O-stock-국내개별주",
+    "theirs": true
+   },
+   "name": "kr-stocks-first",
+   "once": "2026-12-03T09:00",
+   "once_until": "2026-12-03T12:50",
+   "cmd": [
+    "python3 core/data/kr_stocks.py run --site \"$RUNNER_TMP/krsite\" --hub . --mode fill --minutes 40 --push --force-list"
+   ],
+   "timeout_min": 50,
+   "note": "O-stock-국내개별주 첫 회차(한 번): 목록 + 첫 40분 채우기 — 아침 정시 창 뒤 09:00. 게임 시간(13시) 전에 끝남"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 종목 하나씩 — selftest 7천 봉 수 MB)",
+   "need_1201": "아니오",
+   "lane": "slow",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "link": "{tmp}/krsite"
+    }
+   ],
+   "commit": {
+    "paths": [
+     "core/data/kr_universe.json",
+     "core/data/kr_stocks"
+    ],
+    "message": "국내 개별 종목 목록·요약 {kst_date} {kst_hm}(서버) — O-stock-국내개별주",
+    "theirs": true
+   },
+   "name": "kr-stocks-daily",
+   "cron": [
+    "20 20 * * 1-5"
+   ],
+   "late_ok_min": 180,
+   "daily": true,
+   "cmd": [
+    "python3 core/data/kr_stocks.py run --site \"$RUNNER_TMP/krsite\" --hub . --mode daily --minutes 45 --push"
+   ],
+   "timeout_min": 55,
+   "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 종목 하나씩 — selftest 7천 봉 수 MB)",
+   "need_1201": "아니오",
+   "lane": "slow",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "link": "{tmp}/krsite"
+    }
+   ],
+   "commit": {
+    "paths": [
+     "core/data/kr_universe.json",
+     "core/data/kr_stocks"
+    ],
+    "message": "국내 개별 종목 목록·요약 {kst_date} {kst_hm}(서버) — O-stock-국내개별주",
+    "theirs": true
+   },
+   "name": "kr-stocks-fill",
+   "cron": [
+    "40 21 * * *",
+    "40 0 * * *",
+    "10 3 * * *",
+    "10 10 * * 0,6",
+    "10 13 * * 0,6",
+    "10 16 * * 0,6"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 core/data/kr_stocks.py run --site \"$RUNNER_TMP/krsite\" --hub . --mode fill --minutes 35 --push"
+   ],
+   "timeout_min": 45,
+   "note": "O-stock-국내개별주: 처음 채우기(2000년~ 또는 상장일~, 시총 상위 코스피 200·코스닥 150 먼저, 그다음 시총 순, 우선주는 끝) — 회차마다 35분, 키움 0.22초 간격. 다 채우면 다시 채울 것(분할·증자)만 몇 초. 아침 정시 창(04:20~08:45)과 키움 다른 작업 시각(06:20·16:25~16:40·19:05)은 피함"
+  },
+  {
+   "name": "kr-stocks-probe-datagokr",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "once": "2026-12-03T09:20",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/data/kr_stocks.py probe-datagokr --hub ."
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_stock.json"
+    ],
+    "message": "공공데이터 주식시세정보 한 번 시험(서버) — O-stock-국내개별주",
+    "theirs": true
+   },
+   "note": "O-stock-국내개별주 ①: 금융위원회_주식시세정보(GetStockSecuritiesInfoService/getStockPriceInfo)가 같은 DATA_GO_KR_KEY로 되는지 한 번만(키움 대체 원천 후보). 활용신청이 따로 필요하면 SERVICE_KEY_IS_NOT_REGISTERED — 회신의 선생님 할 일"
   },
   {
    "lane": "prices",
