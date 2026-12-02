@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""feed-industry — 반도체 축 산업 지표 (새 판 3번, 2026-12-02).
+
+- 대만 월매출(TWSE 상장 t187ap05_L + TPEx 장외 mopsfin_t187ap05_O): 최신 한 달치만 주므로 매일 받아 날짜가 바뀔 때만 쌓는다.
+  series twse:rev_<코드> (값 = 당월 매출, 천 대만달러), known_at = 出表日期. 대표 기업 합계 twse:rev_watch_sum.
+- 메모리 현물가(DRAMeXchange 첫 화면 표): series dram:<품목> = Session Average. 값은 서버에만 — 공개 화면에는 4주 변화 방향만(최종안 1절).
+- 한국 반도체 수출(관세청 품목별 수출입실적, 공공데이터포털): series customs:exp_hs<코드> (달러), 최근 13개월을 매번 다시 받아 수정치는 새 줄.
+  키 DATA_GO_KR_KEY가 없거나 아직 등록 전이면 그 칸만 건너뛴다.
+
+    python3 core/data/feed_industry.py
+"""
+import datetime as dt
+import html
+import os
+import re
+import sys
+import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import feed  # noqa: E402
+import ledger  # noqa: E402
+
+TW_WATCH = {  # 코드: 이름 — AI·반도체 공급망 대표(파운드리·설계·후공정·서버 조립·전력·냉각·네트워크)
+    '2330': 'TSMC', '2454': 'MediaTek', '2303': 'UMC', '3711': 'ASE', '2308': 'Delta', '2317': 'Hon Hai',
+    '2382': 'Quanta', '3231': 'Wistron', '6669': 'Wiwynn', '2345': 'Accton', '3017': 'AVC', '2379': 'Realtek',
+    '3034': 'Novatek', '3443': 'GUC', '3661': 'Alchip', '5274': 'ASPEED', '6488': 'GlobalWafers', '8299': 'Phison',
+    '5347': 'VIS',
+}
+HS = {'8542': '집적회로(반도체 전체)', '854232': '메모리'}
+
+
+def roc_month(s):   # '11510' → '2026-10-01'
+    return f'{int(s[:-2]) + 1911}-{s[-2:]}-01'
+
+
+def roc_date(s):    # '1151117' → '2026-11-17'
+    return f'{int(s[:-4]) + 1911}-{s[-4:-2]}-{s[-2:]}'
+
+
+def taiwan(errs):
+    n, months = 0, {}
+    for url in ('https://openapi.twse.com.tw/v1/opendata/t187ap05_L', 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'):
+        try:
+            rows = feed.get(url)
+        except Exception as e:  # noqa
+            errs.append(f'taiwan: {e}'[:120])
+            continue
+        for r in rows:
+            code = r.get('公司代號')
+            if code not in TW_WATCH:
+                continue
+            try:
+                month, known = roc_month(r['資料年月']), roc_date(r['出表日期'])
+                val = float(r['營業收入-當月營收'])
+            except (KeyError, ValueError):
+                continue
+            sid = f'twse:rev_{code}'
+            n += ledger.put_series(sid, [{'date': month, 'value': val, 'known_at': known}])
+            ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~(최신 한 달씩 쌓음)',
+                            note=f'{TW_WATCH[code]} 월매출')
+            months.setdefault(month, {})[code] = (val, known)
+    for month, got in months.items():    # 대표 기업이 다 나온 달만 합계(빠진 기업이 있으면 그 달은 아직)
+        if len(got) >= len(TW_WATCH) - 2:
+            n += ledger.put_series('twse:rev_watch_sum', [{'date': month, 'value': sum(v for v, _ in got.values()),
+                                                           'known_at': max(k for _, k in got.values())}])
+    ledger.register('twse:rev_watch_sum', src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~',
+                    note=f'대만 AI·반도체 공급망 {len(TW_WATCH)}사 월매출 합(2사까지 빠져도 셈) — semi 카드 깨짐 조건')
+    return n
+
+
+def dram(errs):
+    if feed.now().weekday() >= 5:
+        return 0
+    try:
+        h = feed.get('https://www.dramexchange.com/', raw=True).decode('utf-8', 'ignore')
+    except Exception as e:  # noqa
+        errs.append(f'dram: {e}'[:120])
+        return 0
+    today, n, seen = feed.now().date().isoformat(), 0, 0
+    for tid, body in re.findall(r'<tbody id="(tb_[A-Za-z]+SpotPrice)">(.*?)</tbody>', h, re.S):
+        for tr in re.findall(r'<tr>(.*?)</tr>', body, re.S):
+            tds = re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)
+            if len(tds) < 6:
+                continue
+            name = ' '.join(html.unescape(re.sub(r'<[^>]+>', '', tds[0])).split())
+            avg = re.sub(r'<[^>]+>', '', tds[5]).strip()
+            if name == 'Item' or not re.fullmatch(r'\d+(\.\d+)?', avg):
+                continue
+            seen += 1
+            slug = re.sub(r'[^0-9A-Za-z]+', '_', name).strip('_').lower()
+            sid = f'dram:{slug}'
+            n += ledger.put_series(sid, [{'date': today, 'value': avg, 'known_at': feed.now().isoformat(timespec='seconds')}])
+            ledger.register(sid, src='dramexchange', unit='달러', freq='평일', axis=['semi'], history='2026-12~(과거 없음)',
+                            note=f'{name} 현물 평균({tid}) — 값은 서버에만, 공개는 4주 방향만')
+    if not seen:
+        errs.append('dram: 표를 못 읽음(화면이 바뀌었을 수 있음)')
+    return n
+
+
+def customs(errs):
+    key = os.environ.get('DATA_GO_KR_KEY', '').strip()
+    if not key:
+        return 0, '키 없음'
+    t = feed.now().date().replace(day=1)
+    end = (t - dt.timedelta(days=1)).strftime('%Y%m')
+    start = (t.replace(year=t.year - 1)).strftime('%Y%m')
+    n = 0
+    for hs, desc in HS.items():
+        url = ('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
+               + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}')
+        try:
+            x = feed.get(url, raw=True).decode('utf-8', 'ignore')
+        except Exception as e:  # noqa
+            errs.append(f'customs {hs}: {e}'[:120])
+            continue
+        if '<resultCode>00' not in x:
+            msg = (re.findall(r'<returnAuthMsg>(.*?)</returnAuthMsg>|<resultMsg>(.*?)</resultMsg>', x) or [('', '응답 이상')])[0]
+            errs.append(f'customs {hs}: {"".join(msg)[:80]}')
+            continue
+        tot = {}
+        for it in re.findall(r'<item>(.*?)</item>', x, re.S):
+            y = (re.findall(r'<year>(.*?)</year>', it) or [''])[0].strip()
+            v = (re.findall(r'<expDlr>(.*?)</expDlr>', it) or [''])[0].strip()
+            if not re.fullmatch(r'\d{4}\.\d{2}', y) or not v:
+                continue
+            tot[y] = tot.get(y, 0) + float(v)
+        rows = [{'date': f'{y[:4]}-{y[5:]}-01', 'value': v, 'known_at': feed.now().isoformat(timespec='seconds')} for y, v in sorted(tot.items())]
+        sid = f'customs:exp_hs{hs}'
+        n += ledger.put_series(sid, rows)
+        ledger.register(sid, src='customs', unit='달러', freq='월', axis=['semi'], history='최근 13개월부터 쌓음',
+                        note=f'한국 {desc} 수출(HS {hs}) — known_at은 받은 시각(발표는 다음 달 중순)')
+    return n, 'ok'
+
+
+def main():
+    errs = []
+    tw = taiwan(errs)
+    dr = dram(errs)
+    cu, cu_state = customs(errs)
+    ok = not any(e.startswith('taiwan') for e in errs)
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state,
+                errors=len(errs), error_sample=errs[:5])
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

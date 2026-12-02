@@ -17,3 +17,13 @@
 - 서버 밖(클라우드 대화)에서는 `core/data/store/`(깃 제외)에 쌓인다 — 시험용.
 - 점검: `python3 core/data/ledger.py selftest`·`status`.
 - 채우는 쪽(3번): `feed-sec`·`feed-macro`·`feed-industry`·`feed-reports`.
+
+## 채우는 수집기(새 판 3번, 12/2) — 서버 작업, 값은 서버 장부에만·허브엔 상태 `core/data/feeds/status.json`
+| 작업 | 시각(KST) | 원천 → 장부 |
+|---|---|---|
+| `feed-sec` | 화~토 06:42, 월~금 22:30 | SEC submissions → 사건(8k_earnings·8k·10q·10k·form4), companyfacts → `sec:<종목>.capex·revenue·opcf·inventory·rpo`(3개월 값, 누적은 빼서). 공통 종목 키 CIK도 채움. SEC_UA |
+| `feed-macro` | 화~토 06:05, 매일 18:05 | FRED 지표 14개 `fred:<id>` + 발표 일정(CPI·고용·GDP·PCE·PPI·소매·산업생산·실업수당·FOMC) + Nasdaq 실적 달력·EPS 추정치 사진 `nasdaq:epsfc_<종목>`. FRED_KEY |
+| `feed-industry` | 매일 18:25 | 대만 대표 19사 월매출 `twse:rev_<코드>`·합계 `twse:rev_watch_sum` + DRAMeXchange 현물 `dram:<품목>`(평일) + 관세청 반도체 수출 `customs:exp_hs8542`·`hs854232`. DATA_GO_KR_KEY |
+| `feed-reports` | 매시 52분 | 드라이브 경제 리포트함 → 사건 `report`(비공개, A·B) |
+- 손으로 다시 돌리기: `core/runner/triggers/<작업>` 파일 내용을 바꿔 푸시.
+- 12/2 시험: SEC(MSFT 공시 60건·분기 capex 2025Q1 16.8→2026Q3 39.4억 달러… 단위 10억), 대만 월매출 20줄·DRAM 23품목 정상. Nasdaq·관세청은 이 대화 자리에서 막혀 서버 첫 실행으로 확인.

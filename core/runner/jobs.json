@@ -110,6 +110,143 @@
    "note": "12/2 선생님 \"자동판 나오면 애매하니까 그냥 제대로 내보내.. 대신 미리 준비했다가 시간 되면 내보내는 형식\": 아침 예약이 publish.py --hold로 core/bridge/hold/<판>.json을 두면 08:27에 공개 칸으로 옮김 → deploy-site 정시 창(08:25~08:35)이 08:30 전에 반영. 대기판이 없거나 이미 공개됐으면 아무것도 안 함. 코드 자동판은 없음"
   },
   {
+   "name": "feed-sec",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/feed-sec"
+    ]
+   },
+   "cron": [
+    "42 6 * * 2-6",
+    "30 22 * * 1-5"
+   ],
+   "priority": 5,
+   "mem_mb": 180,
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "cmd": [
+    "python3 core/data/feed_sec.py"
+   ],
+   "timeout_min": 40,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json",
+     "core/series/registry.json",
+     "core/data/symbols.json"
+    ],
+    "message": "feed-sec: 새 원천 수집 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시"
+  },
+  {
+   "name": "feed-macro",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/feed-macro"
+    ]
+   },
+   "cron": [
+    "5 6 * * 2-6",
+    "5 18 * * *"
+   ],
+   "priority": 5,
+   "mem_mb": 80,
+   "env_opt": [
+    "FRED_KEY"
+   ],
+   "cmd": [
+    "python3 core/data/feed_macro.py"
+   ],
+   "timeout_min": 20,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json",
+     "core/series/registry.json"
+    ],
+    "message": "feed-macro: 새 원천 수집 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "새 판 3번(12/2): FRED 지표 14개·발표 일정 30일 + Nasdaq 실적 달력 14일·EPS 추정치 사진"
+  },
+  {
+   "name": "feed-industry",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/feed-industry"
+    ]
+   },
+   "cron": [
+    "25 18 * * *"
+   ],
+   "priority": 5,
+   "mem_mb": 60,
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "cmd": [
+    "python3 core/data/feed_industry.py"
+   ],
+   "timeout_min": 20,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json",
+     "core/series/registry.json"
+    ],
+    "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232)"
+  },
+  {
+   "name": "feed-reports",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": {
+    "repo": "hangseokemail-spec.github.io",
+    "paths": [
+     "core/runner/triggers/feed-reports"
+    ]
+   },
+   "cron": [
+    "52 * * * *"
+   ],
+   "priority": 5,
+   "mem_mb": 60,
+   "env_opt": [
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "cmd": [
+    "python3 core/data/feed_reports.py"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json",
+     "core/series/registry.json"
+    ],
+    "message": "feed-reports: 새 원천 수집 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함"
+  },
+  {
    "name": "chart-daily",
    "workflow": "chart-daily.yml",
    "lane": "main",
