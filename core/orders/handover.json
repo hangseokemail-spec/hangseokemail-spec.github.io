@@ -165,5 +165,16 @@
   "a_check": "2026-12-01 만듦(전략실, 선생님 그릴 미 Q6)",
   "a_issue": "",
   "note": "옛 '주간 성장 정리' trig_01BfkTr6V7nJDTMmGZkAgY9s(일 20:51)는 12/1 끔 — 이 예약이 합쳐서 함"
+ },
+ "dispatch_pickup": {
+  "name": "지휘 본부 지시함 줍기 (매시 07분, 07~23시)",
+  "a_trigger": [
+   "trig_016sF8ekw7mi4TpkiVFCjmhb"
+  ],
+  "a_time": "꺼짐 2026-12-02 12:18",
+  "a_check": "2026-12-02 12:18 지휘 본부 채팅이 끔(지우지 않음, 선생님 결정 'A로 가자') — 예약 설정에 저장소 칸이 없어 add_repo를 못 해 '저장소 못 붙임'으로 끝나던 것(12/2 12:08)",
+  "a_issue": "",
+  "note": "같은 일은 서버 작업 drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger dispatch/ → 신호 수신기, O-hq-드라이브감시)가 한다",
+  "by": "지휘 본부"
  }
 }

@@ -1,19 +1,19 @@
 # 서브 지휘선 `core/dispatch/` — 드라이브 지시함으로 앱에 지시를 내려보내는 길
 
-상태: **서버 drive-inbox가 2분마다 직접 줍는다**(2026-12-01 O-hq-드라이브감시 — 1-1절). 깃허브 Actions 길(`dispatch.yml`)은 계정 단위로 꺼져 있어(11/29·11/30 'Actions has been disabled for this user') 쉬고, 줍기 예약(`trig_016sF8ekw7mi4TpkiVFCjmhb`)은 drive-inbox가 이틀 맞게 돈 뒤 하루 두 번(12:07·21:07) 안전망으로 줄일 예정(예약 고치기는 지휘 본부 채팅).
+상태: **서버 drive-inbox가 2분마다 직접 줍는다**(2026-12-01 O-hq-드라이브감시 — 1-1절). 깃허브 Actions 길(`dispatch.yml`)은 계정 단위로 꺼져 있어(11/29·11/30 'Actions has been disabled for this user') 쉬고, 줍기 예약(`trig_016sF8ekw7mi4TpkiVFCjmhb`)은 **2026-12-02 12:18 꺼짐**(선생님 결정 'A로 가자' — 예약에 저장소 칸이 없어 지시서를 못 옮기던 것). 드라이브 지시함 길은 서버 drive-inbox 하나다. 아래 '줍기 예약' 줄은 옛 기록.
 
 주문 O-hq-서브지휘선(2026-11-29 21:41 선생님 "대안1, 만들어"). 설계: 프로젝트 문서 `claude/서브연락선-깃허브액션-설계-1판-2026-11-29.md`.
 
 ## 0. 지시 길 셋 (PLAN.md 소통 칸)
 1. **직접 실행** — 지휘 본부 채팅이 앱 예약(주문서 실행기 등)을 바로 부른다. 막힐 때가 있다.
 2. **신호줄** — `core/signal/<앱>/inbox/` 편지 → 서버 `signal-watch` → 「Seoks 신호 수신기」(`core/signal/README.md`). 그대로 둔다.
-3. **서브 지휘선(이 폴더)** — 드라이브 지시함 → 줍기 예약 → `core/dispatch/<받는 곳>/` 푸시 → 깃허브 Actions 「서브 지휘선」(`.github/workflows/dispatch.yml`) → 신호 수신기 → 처리 뒤 `done/` 이동·회신.
+3. **서브 지휘선(이 폴더)** — 드라이브 지시함 → 서버 drive-inbox가 seoks-ledger `dispatch/<받는 곳>/`로(옛 길: 줍기 예약 → `core/dispatch/<받는 곳>/` 푸시 → 깃허브 Actions 「서브 지휘선」(`.github/workflows/dispatch.yml`)) → 신호 수신기 → 처리 뒤 `done/` 이동·회신.
 
 ## 1. 흐름과 자리
 | 단계 | 누가 | 어디 |
 |---|---|---|
 | 지시서 쓰기 | 지휘 본부·선생님 | 드라이브 `AI/Seoks App/지시함`(`1c8vcBm13oaw0Soo6d0RdmUwXunenUdrU`), 틀 「00 지시서 틀」 |
-| 줍기 | 예약 「지휘 본부 지시함 줍기」(`trig_016sF8ekw7mi4TpkiVFCjmhb`, 매시 07분 07~23시) | 드라이브 → 허브 `core/dispatch/<받는 곳>/<YYYYMMDD-HHMM>-<앱>-<제목>.md` 푸시, 드라이브 원본은 `지시함/전달됨`(`1EczFiN3dN1hg0ckcLtDvSFK6CCqAUXHm`)으로. **옮기기만 하고 지시를 실행하지 않는다** |
+| 줍기 | (꺼짐 12/2 12:18 — 지금은 서버 drive-inbox) 예약 「지휘 본부 지시함 줍기」(`trig_016sF8ekw7mi4TpkiVFCjmhb`, 매시 07분 07~23시) | 드라이브 → 허브 `core/dispatch/<받는 곳>/<YYYYMMDD-HHMM>-<앱>-<제목>.md` 푸시, 드라이브 원본은 `지시함/전달됨`(`1EczFiN3dN1hg0ckcLtDvSFK6CCqAUXHm`)으로. **옮기기만 하고 지시를 실행하지 않는다** |
 | 깨우기 | Actions 「서브 지휘선」(`core/dispatch/dispatch.py`) | 푸시 감지 → 새 지시서를 모아 수신기 **한 번** 부름(지시서 여럿이면 한 번에 묶음). 장부 `log.jsonl` |
 | 처리 | 「Seoks 신호 수신기」(`trig_01BMFPhUT8AhYNuoinpm4L2Q`) | 아래 4절 |
 
