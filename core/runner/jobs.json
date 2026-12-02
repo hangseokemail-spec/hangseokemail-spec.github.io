@@ -4393,6 +4393,47 @@
    "where_why": "CLI가 서버에서 돎",
    "mem_mb": 20,
    "mem_src": "추정"
+  },
+  {
+   "name": "digest-build",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 5 * * *",
+    "20 18 * * *",
+    "0 6 * * 6"
+   ],
+   "priority": 5,
+   "mem_mb": 40,
+   "cmd": [
+    "python3 core/data/digest.py build auto"
+   ],
+   "timeout_min": 3,
+   "where": "server",
+   "note": "O-hq-정보원소화(12/2 19:22): 소화 카드 묶음 am 05:50(Paper·풍향계·Bridge·Picker)·pm 18:20(TOP100·Active ETF·저녁 점검)·week 토 06:00(SEOKONOMY) → $RUNNER_ROOT/share/digest/<날짜>-<때>.json. LLM 없음·커밋 없음(비공개). 카드 쓰기(Claude 읽기)는 따로"
+  },
+  {
+   "name": "digest-usage",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "0 21 * * 0"
+   ],
+   "priority": 5,
+   "mem_mb": 40,
+   "cmd": [
+    "python3 core/data/digest.py usage"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/data/feeds/usage.json"
+    ],
+    "message": "digest-usage: 소스별 주간 쓰임 {kst_date}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "note": "O-hq-정보원소화: 소스별 주간 '쓰인 카드 ÷ 만든 카드'(개수만) → core/data/feeds/usage.json. 4주 연속 0이면 off(읽기 줄에서 뺌), 예외(이웃 블로그·한경 유료·A 장문 증권사)는 notify만. 일요일 21:17 위키 점검이 읽어 선생님 편 '끈 소스' 한 줄"
   }
  ],
  "server": {

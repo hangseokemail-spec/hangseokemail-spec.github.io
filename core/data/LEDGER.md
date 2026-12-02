@@ -28,3 +28,9 @@
 | `feed-blogs` | 05:40·12:10·18:10·22:10 | 선생님 이웃 네이버 블로그 6곳 공개 RSS → 사건 `blog`(비공개, 등급 C + `metrics.tier` `neighbor_blog`·`weight` 1.2, 제목·링크·시각·RSS 요약만, 종목 키 태그). 검색 API 안 씀. 상태 `feed-blogs.blogs`(채널 제목·마지막 글·실패 수·14일 stale) (12/2 O-hq-블로그RSS) |
 - 손으로 다시 돌리기: `core/runner/triggers/<작업>` 파일 내용을 바꿔 푸시.
 - 12/2 시험: SEC(MSFT 공시 60건·분기 capex 2025Q1 16.8→2026Q3 39.4억 달러… 단위 10억), 대만 월매출 20줄·DRAM 23품목 정상. Nasdaq·관세청은 이 대화 자리에서 막혀 서버 첫 실행으로 확인.
+
+## 정보원 소화 — 소화 카드·묶음·쓰임 (O-hq-정보원소화, 12/2 19:30) — `core/data/digest.py`
+- 사건 장부의 글(kind `report`·`hankyung`·`blog`·`news`·`x`·`youtube`·`telegram`)을 Claude가 **한 번만** 읽어 소화 카드(비공개 `<장부>/cards/<날짜>.jsonl`): 분류·핵심 한 줄·근거 숫자 3개 이내·종목/산업 키·의견 변화·유효 기간. 읽기 순서 A → 한경 유료 → B → 이웃 블로그 → C → D, 하루 40건.
+- 묶음: `am` 05:50(전날 18:00 뒤 — Paper·풍향계·Bridge·Picker) · `pm` 18:20(TOP100·Active ETF·저녁 점검) · `week` 토 06:00(SEOKONOMY) → 서버 `share/digest/<날짜>-<때>.json`, 읽기 `digest.get_digest(때)`. 앱은 원천을 따로 긁지 않고 묶음·카드만 읽는다.
+- 쓰면 `digest.mark_used([카드 id], app, where)` — 발행물에 실제로 쓴 것만. 소스별 주간 쓰임은 `core/data/feeds/usage.json`(개수만), 4주 연속 0이면 off(예외 이웃 블로그·한경 유료·A 장문 증권사는 선생님께 먼저 알림), 다시 켜기는 `on` 목록 한 줄.
+

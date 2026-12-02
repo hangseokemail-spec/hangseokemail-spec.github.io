@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""정보원 소화 — 소화 카드·묶음·쓰임 장부 (O-hq-정보원소화, 2026-12-02 19:22 — O-hq-리포트소화실 + O-hq-정보원풀을 하나로).
+
+선생님 12/2 19:10 "열심히 정보만 모으고 소화 못하고 버리는건 아닌지 … 지속적으로 활용되지 않는 소스는 버려도 될것 같아."
+
+흐름: 수집기(feed-reports·feed-blogs·Paper 수집기 …) → 사건 장부(ledger events) → **읽기 줄(queue)** →
+Claude가 한 글을 한 번 읽고 **소화 카드**(put_cards) → **묶음**(am 05:50 · pm 18:20 · week 토 06:00) →
+앱은 묶음·카드만 읽고, 발행물에 쓴 카드 id를 **mark_used**로 남김 → 소스마다 주간 '쓰인 카드 ÷ 만든 카드'(usage.json).
+
+    import sys; sys.path.insert(0, '<허브>/core/data'); import digest
+    digest.get_digest('am')                       # 오늘 아침 묶음(없으면 그 자리에서 만듦)
+    digest.mark_used(['card:report:…'], app='bridge', where='2026-12-03 시장의 시각')
+
+손으로:
+    python3 core/data/digest.py queue [--limit 40] [--hours 48] [--out q.json]   # 아직 카드가 없는 글(등급 순)
+    python3 core/data/digest.py put cards.json                                  # 카드 넣기(같은 id는 한 번)
+    python3 core/data/digest.py build am|pm|week|auto [--date YYYY-MM-DD]            # 묶음 만들기 → share/digest/
+    python3 core/data/digest.py usage [--weeks 4]                               # 소스별 주간 쓰임 → core/data/feeds/usage.json
+    python3 core/data/digest.py selftest
+
+두는 곳(비공개 — 서버 장부 자리, ledger.root()):
+    <root>/cards/<만든 KST 날짜>.jsonl     소화 카드
+    <root>/used/<YYYY-MM>.jsonl            쓰임 기록 {card, app, where, at}
+    <share>/digest/<날짜>-<am|pm|week>.json 묶음(share = $RUNNER_ROOT/share, 서버 밖이면 <root>/share)
+허브(공개)에는 core/data/feeds/usage.json — 소스 키별 개수만(문장·제목 없음).
+
+카드 규칙(지시서 원문 요지)
+- 한 글 = 읽기 1회. 하루 상한 40건(넘으면 A·한경 유료·B·이웃 블로그 순).
+- 칸: cls(기업·산업·매크로·전략·기타) · claim(핵심 주장 한 줄) · nums(근거 숫자 3개 이내) · syms(symbols.json 키) ·
+  inds(산업 키) · view(의견·목표가 변화, 없으면 빈칸) · valid_until(유효 기간).
+- 공개 화면에는 증권사·제목·핵심 한 줄·링크만. 문장 통째·비중 숫자 금지.
+- 끄는 기준 때문에 억지로 카드를 쓰지 않는다 — 실제로 발행물에 쓴 것만 mark_used.
+"""
+import argparse
+import datetime as dt
+import glob
+import hashlib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ledger  # noqa: E402
+
+KST = ledger.KST
+CLS = ('기업', '산업', '매크로', '전략', '기타')
+KINDS = ('report', 'hankyung', 'blog', 'news', 'x', 'youtube', 'telegram')
+DAILY_CAP = 40
+NUMS_MAX = 3
+OFF_WEEKS = 4
+# 끄기 전에 선생님께 먼저 알림만(자동으로 끄지 않음) — 지시서 '예외'
+PROTECT = ('blog:', 'hankyung', 'report:A')
+USAGE = os.path.join(HERE, 'feeds', 'usage.json')
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def _ts(s):
+    return ledger._ts(s)
+
+
+def _jl(path):
+    out = []
+    if os.path.exists(path):
+        for line in open(path, encoding='utf-8'):
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    return out
+
+
+def _append(path, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'a', encoding='utf-8') as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+
+
+def share_dir():
+    base = os.path.join(os.environ['RUNNER_ROOT'], 'share') if os.environ.get('RUNNER_ROOT') else os.path.join(ledger.root(), 'share')
+    p = os.path.join(base, 'digest')
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+# ── 소스 키·우선순위 ──
+def src_key(e):
+    """소스(끄고 켜는 단위). report는 증권사, blog는 블로그, x·youtube·telegram은 계정·채널, news는 매체."""
+    k, m = e.get('kind'), e.get('metrics') or {}
+    if k == 'report':
+        return f'report:{m.get("broker") or "?"}'
+    if k == 'blog':
+        return f'blog:{m.get("blog") or "?"}'
+    if k == 'hankyung' or m.get('tier') == 'hankyung_paid':
+        return 'hankyung'
+    who = m.get('account') or m.get('channel') or m.get('outlet') or m.get('source') or '?'
+    return f'{k}:{who}'
+
+
+def rank(e):
+    """읽는 순서: A 장문 → 한경 유료 → B → 이웃 블로그 → C → D. 같으면 최근 것 먼저."""
+    m = e.get('metrics') or {}
+    if m.get('tier') == 'hankyung_paid' or e.get('kind') == 'hankyung':
+        r = 1
+    elif m.get('tier') == 'neighbor_blog':
+        r = 3
+    else:
+        r = {'A': 0, 'B': 2, 'C': 4, 'D': 5}.get(e.get('grade'), 6)
+    return r
+
+
+def card_id(event_id):
+    return f'card:{event_id}'
+
+
+# ── 카드 ──
+def _card_files():
+    return sorted(glob.glob(os.path.join(ledger.root(), 'cards', '*.jsonl')))
+
+
+def get_cards(since=None, until=None, cls=None, syms=None, asof=None, ids=None):
+    """카드 목록(made_at 순). since/until은 ISO 시각 또는 날짜."""
+    lo, hi, lim = _ts(since), _ts(until), _ts(asof)
+    cls = set([cls] if isinstance(cls, str) else cls or [])
+    syms = set([syms] if isinstance(syms, str) else syms or [])
+    ids = set(ids or [])
+    out = []
+    for f in _card_files():
+        for c in _jl(f):
+            t = _ts(c.get('made_at'))
+            if (lo and t < lo) or (hi and t > hi) or (lim and t > lim):
+                continue
+            if cls and c.get('cls') not in cls:
+                continue
+            if syms and not syms & set(c.get('syms') or []):
+                continue
+            if ids and c['id'] not in ids:
+                continue
+            out.append(c)
+    return sorted(out, key=lambda c: c['made_at'])
+
+
+def _have_cards():
+    return {c['event_id'] for f in _card_files() for c in _jl(f)}
+
+
+def _norm_card(c, ev=None):
+    c = dict(c)
+    if not c.get('event_id'):
+        raise ValueError('카드에 event_id가 없음')
+    ev = ev or {}
+    c['id'] = card_id(c['event_id'])
+    c.setdefault('kind', ev.get('kind'))
+    c.setdefault('src_key', src_key(ev) if ev else c.get('src_key'))
+    c.setdefault('grade', ev.get('grade'))
+    c.setdefault('weight', (ev.get('metrics') or {}).get('weight'))
+    c.setdefault('title', ev.get('title'))
+    c.setdefault('link', ev.get('link'))
+    c.setdefault('known_at', ev.get('known_at'))
+    if c.get('cls') not in CLS:
+        raise ValueError(f'cls는 {CLS} 중 하나: {c.get("cls")}')
+    if not (c.get('claim') or '').strip():
+        raise ValueError('claim(핵심 한 줄)이 비었음')
+    c['nums'] = list(c.get('nums') or [])[:NUMS_MAX]
+    c['syms'] = sorted(set(c.get('syms') or []))
+    c['inds'] = sorted(set(c.get('inds') or []))
+    c.setdefault('view', '')
+    c.setdefault('valid_until', None)
+    c['private'] = True
+    c.setdefault('made_at', now().isoformat(timespec='seconds'))
+    c.setdefault('by', 'claude')
+    return c
+
+
+def put_cards(cards, events_by_id=None):
+    """같은 event_id는 한 번만. 더한 수."""
+    have = _have_cards()
+    events_by_id = events_by_id or {}
+    rows = []
+    for c in cards:
+        c = _norm_card(c, events_by_id.get(c.get('event_id')))
+        if c['event_id'] in have:
+            continue
+        have.add(c['event_id'])
+        rows.append(c)
+    by_day = {}
+    for c in rows:
+        by_day.setdefault(_ts(c['made_at']).astimezone(KST).date().isoformat(), []).append(c)
+    for day, rs in by_day.items():
+        _append(os.path.join(ledger.root(), 'cards', f'{day}.jsonl'), rs)
+    return len(rows)
+
+
+def made_today():
+    day = now().date().isoformat()
+    return len(_jl(os.path.join(ledger.root(), 'cards', f'{day}.jsonl')))
+
+
+def queue(limit=DAILY_CAP, hours=48, kinds=KINDS):
+    """아직 카드가 없는 글을 읽는 순서로. 오늘 이미 만든 수만큼 상한에서 뺀다."""
+    since = (now() - dt.timedelta(hours=hours)).date().isoformat()
+    have = _have_cards()
+    off = set(load_usage().get('off') or [])
+    evs = [e for e in ledger.get_events(kinds=list(kinds), since=since)
+           if e['id'] not in have and src_key(e) not in off]
+    evs.sort(key=lambda e: (rank(e), -_ts(e['known_at']).timestamp()))
+    room = max(0, limit - made_today())
+    return evs[:room]
+
+
+# ── 묶음 ──
+WINDOWS = {
+    # 때: (시작 = 기준일 전날/당일 시각, 끝 = 기준일 시각) — 지시서 ③
+    'am': ('-1 18:00', '0 05:50'),    # Paper·풍향계·Bridge·Picker
+    'pm': ('0 05:50', '0 18:20'),     # TOP100·Active ETF·저녁 점검
+    'week': ('-7 06:00', '0 06:00'),  # SEOKONOMY(토)
+}
+
+
+def _at(day, spec):
+    off, hm = spec.split()
+    d = dt.date.fromisoformat(day) + dt.timedelta(days=int(off))
+    h, m = map(int, hm.split(':'))
+    return dt.datetime(d.year, d.month, d.day, h, m, tzinfo=KST)
+
+
+def build_digest(when='am', day=None):
+    if when not in WINDOWS:
+        raise ValueError('때는 am·pm·week')
+    day = day or now().date().isoformat()
+    lo, hi = (_at(day, s) for s in WINDOWS[when])
+    cards = [c for c in get_cards(since=lo.isoformat(), until=hi.isoformat())]
+    cards.sort(key=lambda c: (rank({'grade': c.get('grade'), 'kind': c.get('kind'),
+                                     'metrics': {'tier': 'hankyung_paid' if c.get('src_key') == 'hankyung' else
+                                                 ('neighbor_blog' if str(c.get('src_key')).startswith('blog:') else None)}}),
+                              c['made_at']))
+    by_cls = {k: [c['id'] for c in cards if c.get('cls') == k] for k in CLS}
+    doc = {'when': when, 'date': day, 'from': lo.isoformat(), 'to': hi.isoformat(),
+           'made_at': now().isoformat(timespec='seconds'), 'n': len(cards),
+           'by_cls': {k: v for k, v in by_cls.items() if v}, 'cards': cards,
+           '_설명': '소화 카드 묶음(비공개). 앱은 이 카드만 읽고, 발행물에 쓴 카드 id를 digest.mark_used로 남긴다. 공개 화면엔 증권사·제목·핵심 한 줄·링크만.'}
+    p = os.path.join(share_dir(), f'{day}-{when}.json')
+    tmp = p + '.tmp'
+    json.dump(doc, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+    return doc
+
+
+def get_digest(when='am', day=None, rebuild=False):
+    day = day or now().date().isoformat()
+    p = os.path.join(share_dir(), f'{day}-{when}.json')
+    if not rebuild and os.path.exists(p):
+        try:
+            return json.load(open(p, encoding='utf-8'))
+        except ValueError:
+            pass
+    return build_digest(when, day)
+
+
+# ── 쓰임 ──
+def mark_used(card_ids, app, where=''):
+    """발행물에 실제로 쓴 카드만. 같은 (카드, 앱, 곳)은 한 번."""
+    at = now()
+    path = os.path.join(ledger.root(), 'used', f'{at:%Y-%m}.jsonl')
+    seen = {(u['card'], u['app'], u.get('where')) for u in _jl(path)}
+    rows = []
+    for cid in card_ids or []:
+        cid = cid if str(cid).startswith('card:') else card_id(cid)
+        if (cid, app, where) in seen:
+            continue
+        seen.add((cid, app, where))
+        rows.append({'card': cid, 'app': app, 'where': where, 'at': at.isoformat(timespec='seconds')})
+    if rows:
+        _append(path, rows)
+    return len(rows)
+
+
+def used_rows():
+    return [u for f in sorted(glob.glob(os.path.join(ledger.root(), 'used', '*.jsonl'))) for u in _jl(f)]
+
+
+def _week(d):
+    y, w, _ = d.isocalendar()
+    return f'{y}-W{w:02d}'
+
+
+def load_usage():
+    try:
+        return json.load(open(USAGE, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def usage(weeks=OFF_WEEKS, write=True):
+    """소스 키마다 주별 {made, used}. 4주 연속(카드가 있었는데) 쓰인 0 → off 후보.
+    예외(이웃 블로그·한경 유료·A 장문 증권사)는 off하지 않고 notify에만."""
+    cards = get_cards()
+    used_ids = {u['card'] for u in used_rows()}
+    apps = {}
+    for u in used_rows():
+        apps[u['app']] = apps.get(u['app'], 0) + 1
+    tab = {}
+    a_brokers = set()
+    for c in cards:
+        k = c.get('src_key') or '?'
+        w = _week(_ts(c['made_at']).astimezone(KST).date())
+        row = tab.setdefault(k, {}).setdefault(w, {'made': 0, 'used': 0})
+        row['made'] += 1
+        row['used'] += c['id'] in used_ids
+        if c.get('kind') == 'report' and c.get('grade') == 'A':
+            a_brokers.add(k)
+    cur = _week(now().date())
+    last = sorted({_week(now().date() - dt.timedelta(weeks=i)) for i in range(1, weeks + 1)})  # 다 지난 주만
+    prev = load_usage()
+    off, notify = set(prev.get('off') or []), []
+    for k, ws in tab.items():
+        if len(ws) < weeks or any(ws.get(w, {}).get('used', 0) for w in last) or not all(w in ws for w in last):
+            continue
+        if k.startswith(PROTECT[:2]) or k in a_brokers:
+            notify.append(k)
+        else:
+            off.add(k)
+    off -= set(prev.get('on') or [])  # 다시 켜기 한 줄: on 목록에 넣으면 off에서 빠짐
+    n_cards = len(cards)
+    doc = {'at': now().isoformat(timespec='seconds'), 'week': cur,
+           'cards': n_cards, 'used_cards': len(used_ids & {c['id'] for c in cards}),
+           'by_app': apps, 'sources': tab, 'off': sorted(off), 'notify': sorted(set(notify)),
+           'on': prev.get('on') or [],
+           '_설명': ('O-hq-정보원소화: 소스별 주간 만든 카드·쓰인 카드(개수만). 4주 연속 쓰인 0이면 off(수집·읽기 줄에서 뺌), '
+                    '예외(이웃 블로그·한경 유료·A 장문 증권사)는 notify — 선생님께 먼저 알림. 다시 켜기는 on 목록에 소스 키 한 줄.')}
+    if write:
+        os.makedirs(os.path.dirname(USAGE), exist_ok=True)
+        open(USAGE, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
+    return doc
+
+
+def is_off(key):
+    return key in set(load_usage().get('off') or [])
+
+
+# ── 시험 ──
+def selftest():
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    os.environ['SEOKS_DATA_DIR'] = tmp
+    os.environ.pop('RUNNER_ROOT', None)
+    global USAGE
+    USAGE = os.path.join(tmp, 'usage.json')
+    t = now()
+    evs = [
+        {'id': 'report:x1', 'src': 'report', 'kind': 'report', 'known_at': (t - dt.timedelta(hours=3)).isoformat(), 'grade': 'A', 'title': '반도체 인뎁스', 'metrics': {'broker': '갑증권'}},
+        {'id': 'blog:b:1', 'src': 'blog', 'kind': 'blog', 'known_at': (t - dt.timedelta(hours=2)).isoformat(), 'grade': 'C', 'title': '글', 'metrics': {'blog': 'b', 'tier': 'neighbor_blog', 'weight': 1.2}},
+        {'id': 'news:n1', 'src': 'news', 'kind': 'news', 'known_at': (t - dt.timedelta(hours=1)).isoformat(), 'grade': 'C', 'title': '기사', 'metrics': {'outlet': '을일보'}},
+    ]
+    ledger.put_events(evs)
+    q = queue()
+    assert [e['id'] for e in q] == ['report:x1', 'blog:b:1', 'news:n1'], [e['id'] for e in q]
+    ev = {e['id']: e for e in evs}
+    n = put_cards([{'event_id': 'report:x1', 'cls': '산업', 'claim': 'HBM 공급 부족이 내년까지 이어진다', 'nums': ['a', 'b', 'c', 'd'], 'syms': ['MU']},
+                   {'event_id': 'blog:b:1', 'cls': '매크로', 'claim': '금리 인하 기대가 앞서 갔다'}], ev)
+    assert n == 2 and put_cards([{'event_id': 'report:x1', 'cls': '산업', 'claim': '중복'}], ev) == 0
+    assert len(get_cards()[0]['nums']) == 3 and get_cards()[0]['src_key'] == 'report:갑증권'
+    assert [e['id'] for e in queue()] == ['news:n1']
+    for when in ('am', 'pm', 'week'):
+        build_digest(when)
+    tmr = (t + dt.timedelta(days=1)).date().isoformat()
+    assert get_digest('week', tmr)['n'] == 2, get_digest('week', tmr)['n']
+    assert mark_used(['card:report:x1'], 'bridge', 'x') == 1 and mark_used(['report:x1'], 'bridge', 'x') == 0
+    u = usage()
+    assert u['used_cards'] == 1 and u['by_app'] == {'bridge': 1}
+    try:
+        put_cards([{'event_id': 'news:n1', 'cls': '엉뚱', 'claim': 'x'}], ev)
+        raise AssertionError('cls 검사 안 됨')
+    except ValueError:
+        pass
+    print('digest selftest 통과 —', tmp)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    q = sub.add_parser('queue'); q.add_argument('--limit', type=int, default=DAILY_CAP); q.add_argument('--hours', type=int, default=48); q.add_argument('--out')
+    p = sub.add_parser('put'); p.add_argument('file')
+    b = sub.add_parser('build'); b.add_argument('when', choices=list(WINDOWS) + ['auto']); b.add_argument('--date')
+    u = sub.add_parser('usage'); u.add_argument('--weeks', type=int, default=OFF_WEEKS)
+    sub.add_parser('selftest')
+    a = ap.parse_args()
+    if a.cmd == 'queue':
+        rows = queue(a.limit, a.hours)
+        out = [{'event_id': e['id'], 'kind': e['kind'], 'src_key': src_key(e), 'grade': e.get('grade'), 'title': e.get('title'),
+                'link': e.get('link'), 'path': (e.get('metrics') or {}).get('path'), 'summary': e.get('summary'), 'known_at': e['known_at']}
+               for e in rows]
+        s = json.dumps(out, ensure_ascii=False, indent=1)
+        (open(a.out, 'w', encoding='utf-8').write(s) if a.out else print(s))
+        print(f'읽기 줄 {len(out)}건(오늘 만든 카드 {made_today()} / 상한 {DAILY_CAP})', file=sys.stderr)
+    elif a.cmd == 'put':
+        cards = json.load(open(a.file, encoding='utf-8'))
+        evs = {e['id']: e for e in ledger.get_events(since=(now() - dt.timedelta(days=14)).date().isoformat())}
+        print('카드 더함', put_cards(cards, evs))
+    elif a.cmd == 'build':
+        when = a.when
+        if when == 'auto':  # 서버 작업용: 토 06시대 week, 낮 12시 전 am, 뒤 pm
+            n = now()
+            when = 'week' if n.weekday() == 5 and n.hour == 6 else ('am' if n.hour < 12 else 'pm')
+        d = build_digest(when, a.date)
+        print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False))
+    elif a.cmd == 'usage':
+        d = usage(a.weeks)
+        print(f'카드 {d["cards"]} · 쓰인 {d["used_cards"]} · 앱별 {d["by_app"]} · off {d["off"]} · 알림 {d["notify"]}')
+    else:
+        selftest()
+
+
+if __name__ == '__main__':
+    main()
