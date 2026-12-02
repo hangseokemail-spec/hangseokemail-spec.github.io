@@ -423,3 +423,15 @@ index e1e811d..b224040 100755
 - 원천: data.go.kr 15094806 `1160100/service/GetSecuritiesProductInfoService` getETFPriceInfo(_V2)·getETNPriceInfo·getELWPriceInfo. 키는 서버의 기존 `DATA_GO_KR_KEY`(계정당 하나 — 새 이름 만들지 않음). 승인 직후 SERVICE_KEY_IS_NOT_REGISTERED가 1~2시간 날 수 있어 실패하면 2시간 뒤 한 번 더(once 예비). 자료는 기준일 다음 영업일 13시 뒤(T+1).
 - 할 일: ① 시험(kick) → `core/ops/probe_datagokr_etf.json`(필드·건수·기준일) ② 풀 작업 `etf-krx-daily`(작은 자리, 평일 14:10 + 예비 17:10, daily) → 서버 `/srv/seoks/data/krx_etf/<기준일>.json` 90일(보관은 PRICES.md 4절 길) + 허브 `core/data/krx_etf/status.json` ③ 쓰임(그림자부터): 액티브 ETF 상장좌수 변화 × NAV = 설정·환매 → board.py가 ETF별 '최근 5일 자금 유입(억원)'을 board.json에(값 없으면 생략), 화면 한 줄은 08:45 뒤 · 키움 NAV(O-etf-6)와 같은 날 NAV 대조 일치율 → `core/data/feeds/status.json` · consumers.json·PRICES.md '공공데이터 증권상품시세 원천' 절(T+1이라 당일 판단엔 키움, 하루 늦은 정답 확인·긴 역사엔 공공데이터) ④ 회신(확인된 필드 표)·STATUS·ops(토큰·호출 수·일일 트래픽 한도).
 - 토큰 한도 40만. 실행: A 실행기
+
+
+## O-hq-새원천배분 데이터 풀 새 원천 4개(키움·공공데이터 증권상품시세·알파카·집 컴퓨터 RISE) 배분 계획 → 허브 문서·앱마다 알림 (12/3 05:12 전략실, 선생님 05:06 "새 정보 바탕으로 필요한 정보 체크하고 데이터 풀에 넣고.. 어찌 가져갈지 계획 세워서 애들한테 알려")  [상태: 진행(2026-12-03 05:15 — A 실행기)]
+- 할 일: core/data/SOURCES.md(원천 표·풀 묶음 표·앱별 가져가기 표·전환 기준), PRICES.md 맨 위 링크, consumers.json 원천·앱 칸(shadow), 앱 주문 한 줄씩(stock·seoks·picker·top100·paper·etf·hq) + seoks-ledger mail/<앱>/out/2026-12-03-0515-새원천.md.
+- 계획 원본: core/data/SOURCES.md(O-hq-새원천배분 12/3) · 프로젝트 문서 claude/데이터풀-새원천-배분계획-1판-2026-12-03.md
+- 실행: A 실행기(지휘 본부 바로 실행, 토큰 한도 100만)
+
+## O-bridge-국내ETF괴리 Bridge — 국내 ETF NAV·괴리율 그림자 재료 (12/3 O-hq-새원천배분)  [상태: 새로 — 08:45 뒤(desk·core/bridge 아침 창)]
+- 할 일: 모델이 국내 ETF를 담거나 렌즈에 올릴 때 core/etf/nav.json(액티브 53)·키움 etf_all(국내 ETF 전체, 서버 kiwoom-kr 16:30 → core/data/kiwoom/kr_etf.json)의 괴리율을 '비싸게 사는지' 확인 재료로 **기록만**(core/bridge 그림자 줄). 화면·판단에는 2주 대조 뒤 전략실 판단.
+- 원칙: 앱은 원천(키움·알파카·공공데이터)을 직접 부르지 않고 풀 파일만 읽는다. 키 값은 어디에도 쓰지 않는다. 키움·알파카는 조회만.
+- 완료 기준: 그림자 기록이 하루 한 줄 쌓임, 회신 한 장.
+- 실행: A 실행기(08:45 뒤 정기)
