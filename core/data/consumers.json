@@ -175,6 +175,7 @@
         "bridge": {"mode": "shadow", "feeds": ["event_odds", "tga_daily"], "use": "아침 총평 재료로 읽을 수 있음 — 판단 반영은 COMMITTEE 규칙대로"}
       }
     },
+    "finnhub": {"name": "Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회)", "code": "core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 core/runner/probe_finnhub.py", "keys": ["FINNHUB_API_KEY"], "limit": "무료 분당 60회(머리말 X-RateLimit-Limit 60, 12/3 확인) — 수집기는 요청마다 1.05초 간격, 429면 30초 쉬고 다시, 실패하면 그날 건너뜀", "test": "core/ops/probe_finnhub_1203.json — 12/3 05:30 서버 시험 4가지 모두 200(유료 막힘 없음): quote·실적 일정(7일 174건)·추천 추세(NVDA 4달)·내부자 거래(AAPL 145건)", "hub": "core/data/earnings_cal.json · core/data/fh_reco.json · core/data/fh_insider.json", "feeds": {"earnings_cal": {"what": "미국 실적 발표 일정 오늘~+14일(장 전·장 뒤, EPS·매출 예상과 실제)", "job": "fh-earnings 일~금 18:40 KST", "file": "core/data/earnings_cal.json"}, "reco": {"what": "TOP100 애널리스트 추천 추세(강력매수~강력매도 인원, 최근 4달)", "job": "fh-weekly 일 09:40 KST", "file": "core/data/fh_reco.json"}, "insider": {"what": "TOP100 내부자 거래 최근 90일(장내 매수·매도 건수·주식 수·금액, 최근 5건)", "job": "fh-weekly 일 09:40 KST", "file": "core/data/fh_insider.json"}}, "consumers": {"bridge": {"mode": "shadow", "use": "이번 주 실적 일정 — 판단 재료(earnings_cal)"}, "paper": {"mode": "shadow", "use": "일간지·주간지 일정 칸 재료(earnings_cal)"}, "seoks": {"mode": "shadow", "use": "Bridge Wind 이번 주 일정(earnings_cal)"}, "top100": {"mode": "shadow", "use": "기업분석 그림자 — 추천 추세·내부자 거래(fh_reco·fh_insider), 실적 일정 대조"}}},
     "_plan": "원천별 강점·풀 묶음·앱별 가져가기·전환 기준은 core/data/SOURCES.md(O-hq-새원천배분 12/3)"
   },
   "consumers": {

@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Finnhub(finnhub.io) 무료 API → 공동 데이터 풀 그림자 — O-hq-핀허브(2026-12-03).
+
+  python3 core/data/finnhub.py earnings --hub .   # 실적 발표 일정(오늘~+14일, 미국 동부 날짜) → core/data/earnings_cal.json
+  python3 core/data/finnhub.py reco --hub .       # TOP100 애널리스트 추천 추세(최근 4달) → core/data/fh_reco.json
+  python3 core/data/finnhub.py insider --hub .    # TOP100 내부자 거래(최근 90일 요약·최근 5건) → core/data/fh_insider.json
+  python3 core/data/finnhub.py weekly --hub .     # reco + insider
+
+원칙: 서버가 한 번만 받아 풀에 넣고 앱은 이 파일만 읽는다(앱이 Finnhub를 직접 부르지 않음). 모두 그림자(mode: shadow) —
+화면·점수에 넣는 것은 각 앱 규칙. 무료 분당 60회 → 요청마다 1초 간격. 키(FINNHUB_API_KEY, 없으면 FINNHUB_KEY·FINNHUB_TOKEN)는
+서버 비밀값에만, 어디에도 적지 않는다. 키가 없거나 첫 요청이 실패하면 그날은 파일을 건드리지 않고 정상 종료(건너뜀).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = 'https://finnhub.io/api/v1/'
+NAMES = ('FINNHUB_API_KEY', 'FINNHUB_KEY', 'FINNHUB_TOKEN')
+TOP100_URL = 'https://raw.githubusercontent.com/hangseokemail-spec/top100/data/meta.json'
+GAP = 1.05  # 초 — 무료 분당 60회 아래
+
+
+def now_kst():
+    return dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+
+
+def us_today():
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).date()
+
+
+def key():
+    for n in NAMES:
+        v = (os.environ.get(n) or '').strip()
+        if v:
+            return v
+    return ''
+
+
+_last = [0.0]
+
+
+def call(path, params, k):
+    wait = GAP - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    url = BASE + path.lstrip('/') + '?' + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={'X-Finnhub-Token': k, 'Accept': 'application/json',
+                                               'User-Agent': 'seoks-pool/1'})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            code, body = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        code, body = e.code, b''
+        if e.code == 429:  # 한도 — 한 번 쉬고 다시
+            time.sleep(30)
+            _last[0] = time.time()
+            return call(path, params, k)
+    except Exception as e:
+        _last[0] = time.time()
+        return None, type(e).__name__
+    _last[0] = time.time()
+    if code != 200:
+        return None, f'HTTP {code}'
+    try:
+        return json.loads(body.decode('utf-8', 'replace') or 'null'), None
+    except Exception:
+        return None, 'JSON 아님'
+
+
+def jsave(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+    os.replace(tmp, p)
+
+
+def top100():
+    try:
+        with urllib.request.urlopen(urllib.request.Request(TOP100_URL, headers={'User-Agent': 'seoks-pool/1'}),
+                                    timeout=20) as r:
+            t = json.loads(r.read().decode('utf-8')).get('top') or []
+        return [s for s in t if isinstance(s, str)][:100]
+    except Exception as e:
+        print('TOP100 목록 못 받음:', type(e).__name__)
+        return []
+
+
+def head(kind, extra=None):
+    h = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'source': 'Finnhub(finnhub.io 무료)', 'kind': kind,
+         'mode': 'shadow', 'order': 'O-hq-핀허브',
+         'note': '그림자 — 화면·점수에 넣는 것은 각 앱 규칙. 원천을 직접 부르지 말고 이 파일을 읽는다(core/data/SOURCES.md)'}
+    h.update(extra or {})
+    return h
+
+
+def do_earnings(hub, k):
+    syms = set(top100())
+    d0 = us_today()
+    d1 = d0 + dt.timedelta(days=14)
+    j, err = call('/calendar/earnings', {'from': d0.isoformat(), 'to': d1.isoformat()}, k)
+    if j is None:
+        print('실적 일정 실패 — 오늘 건너뜀:', err)
+        return 0
+    rows = (j or {}).get('earningsCalendar') or []
+    cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'epsActual', 'revenueActual', 'quarter', 'year']
+    keep = []
+    for r in rows:
+        s = r.get('symbol')
+        keep.append([r.get(c) for c in cols] + [s in syms])  # 무료 응답은 2주 수백 건 — 다 남김(12/3 시험 7일 174건)
+    keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
+    out = head('earnings_calendar', {'from': d0.isoformat(), 'to': d1.isoformat(), 'total': len(rows),
+                                     'kept': len(keep), 
+                                     'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
+                                     'cols': cols + ['top100'], 'rows': keep,
+                                     'top100_this_week': sorted({x[1] for x in keep if x[-1] and x[0] and x[0] <= (d0 + dt.timedelta(days=7)).isoformat()})})
+    jsave(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), out)
+    print(f'실적 일정 {len(rows)}건 중 {len(keep)}건 저장')
+    return 1
+
+
+def do_reco(hub, k, syms):
+    data, fail = {}, []
+    for s in syms:
+        j, err = call('/stock/recommendation', {'symbol': s}, k)
+        if j is None or not isinstance(j, list):
+            fail.append(s)
+            if len(fail) >= 10 and not data:
+                break
+            continue
+        rows = sorted(j, key=lambda r: r.get('period') or '', reverse=True)[:4]
+        data[s] = [[r.get('period'), r.get('strongBuy'), r.get('buy'), r.get('hold'), r.get('sell'), r.get('strongSell')]
+                   for r in rows]
+    if not data:
+        print('추천 추세 모두 실패 — 오늘 건너뜀')
+        return 0
+    out = head('recommendation_trend', {'cols': ['period', 'strongBuy', 'buy', 'hold', 'sell', 'strongSell'],
+                                        'count': len(data), 'fail': fail, 'data': data})
+    jsave(os.path.join(hub, 'core', 'data', 'fh_reco.json'), out)
+    print(f'추천 추세 {len(data)}종목(실패 {len(fail)})')
+    return 1
+
+
+def do_insider(hub, k, syms):
+    d0 = us_today()
+    frm = (d0 - dt.timedelta(days=90)).isoformat()
+    data, fail = {}, []
+    for s in syms:
+        j, err = call('/stock/insider-transactions', {'symbol': s, 'from': frm, 'to': d0.isoformat()}, k)
+        if j is None or not isinstance(j, dict):
+            fail.append(s)
+            if len(fail) >= 10 and not data:
+                break
+            continue
+        rows = j.get('data') or []
+        buy = [r for r in rows if r.get('transactionCode') == 'P' and not r.get('isDerivative')]
+        sell = [r for r in rows if r.get('transactionCode') == 'S' and not r.get('isDerivative')]
+        rows.sort(key=lambda r: (r.get('transactionDate') or '', r.get('filingDate') or ''), reverse=True)
+        data[s] = {
+            'n': len(rows),
+            'buy_n': len(buy), 'buy_sh': sum(abs(r.get('change') or 0) for r in buy),
+            'sell_n': len(sell), 'sell_sh': sum(abs(r.get('change') or 0) for r in sell),
+            'buy_usd': round(sum(abs(r.get('change') or 0) * (r.get('transactionPrice') or 0) for r in buy)),
+            'sell_usd': round(sum(abs(r.get('change') or 0) * (r.get('transactionPrice') or 0) for r in sell)),
+            'last_filing': max((r.get('filingDate') or '' for r in rows), default=None) or None,
+            'recent': [[r.get('transactionDate'), r.get('name'), r.get('transactionCode'), r.get('change'),
+                        r.get('transactionPrice')] for r in rows[:5]],
+        }
+    if not data:
+        print('내부자 거래 모두 실패 — 오늘 건너뜀')
+        return 0
+    out = head('insider_transactions', {'from': frm, 'to': d0.isoformat(),
+                                        'codes': {'P': '장내 매수', 'S': '장내 매도', 'M': '옵션 행사', 'A': '보상 지급',
+                                                  'F': '세금 원천징수', 'G': '증여'},
+                                        'recent_cols': ['transactionDate', 'name', 'code', 'change', 'price'],
+                                        'note2': 'buy·sell은 장내 매수(P)·매도(S)만 — 옵션 행사·보상은 n에만',
+                                        'count': len(data), 'fail': fail, 'data': data})
+    jsave(os.path.join(hub, 'core', 'data', 'fh_insider.json'), out)
+    print(f'내부자 거래 {len(data)}종목(실패 {len(fail)})')
+    return 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('what', choices=['earnings', 'reco', 'insider', 'weekly'])
+    ap.add_argument('--hub', default='.')
+    ap.add_argument('--limit', type=int, default=0, help='시험용: 종목 수 제한')
+    a = ap.parse_args()
+    k = key()
+    if not k:
+        print('Finnhub 키 없음 — 건너뜀')
+        return 0
+    if a.what == 'earnings':
+        do_earnings(a.hub, k)
+        return 0
+    syms = top100()
+    if a.limit:
+        syms = syms[:a.limit]
+    if not syms:
+        print('종목 목록 없음 — 건너뜀')
+        return 0
+    if a.what in ('reco', 'weekly'):
+        do_reco(a.hub, k, syms)
+    if a.what in ('insider', 'weekly'):
+        do_insider(a.hub, k, syms)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

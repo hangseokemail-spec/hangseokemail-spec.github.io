@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -2917,6 +2917,71 @@
    "mem_src": "추정(표준 라이브러리, 요청 4번)",
    "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub 무료 범위 4가지(/quote AAPL · /calendar/earnings 오늘~+7일 · /stock/recommendation NVDA · /stock/insider-transactions AAPL)를 1초 간격으로 한 번씩 — HTTP 코드·건수·첫 항목 필드 이름만 core/ops/probe_finnhub_1203.json과 probe_keys_1203.json finnhub 칸에. 403은 '유료'. 키 이름은 FINNHUB_API_KEY(없으면 FINNHUB_KEY·FINNHUB_TOKEN). 키가 없으면 '없음'만 적고 끝. 다시 하려면 core/runner/kick/probe-finnhub-1203.txt를 고침",
    "need_1201": "아니오"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Finnhub 키는 서버에만(/etc/seoks/secrets.env)",
+   "env": [
+    "FINNHUB_API_KEY"
+   ],
+   "need_1201": "아니오",
+   "lane": "signal",
+   "nice": 15,
+   "name": "fh-earnings",
+   "cron": [
+    "40 18 * * 0-5"
+   ],
+   "late_ok_min": 180,
+   "once": "2026-12-03T05:40",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/data/finnhub.py earnings --hub ."
+   ],
+   "timeout_min": 3,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 1~2번)",
+   "commit": {
+    "paths": [
+     "core/data/earnings_cal.json"
+    ],
+    "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
+    "theirs": true
+   },
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 오늘~+14일(미국 동부 날짜) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Finnhub 키는 서버에만(/etc/seoks/secrets.env)",
+   "env": [
+    "FINNHUB_API_KEY"
+   ],
+   "need_1201": "아니오",
+   "lane": "signal",
+   "nice": 15,
+   "name": "fh-weekly",
+   "cron": [
+    "40 9 * * 0"
+   ],
+   "late_ok_min": 360,
+   "once": "2026-12-03T05:45",
+   "once_until": "2026-12-03T23:30",
+   "cmd": [
+    "python3 core/data/finnhub.py weekly --hub ."
+   ],
+   "timeout_min": 10,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 200번·1초 간격 약 3.5분)",
+   "commit": {
+    "paths": [
+     "core/data/fh_reco.json",
+     "core/data/fh_insider.json"
+    ],
+    "message": "Finnhub 애널리스트 추천·내부자 거래 그림자(TOP100) {kst_date} {kst_hm}(서버) — O-hq-핀허브",
+    "theirs": true
+   },
+   "note": "O-hq-핀허브: TOP100 종목(공개 top100 data meta.json top[])의 /stock/recommendation(최근 4달) → core/data/fh_reco.json, /stock/insider-transactions(최근 90일 — 장내 매수 P·매도 S 집계, 최근 5건) → core/data/fh_insider.json. 일요일 09:40 KST 주 1회, 1.05초 간격(무료 분당 60회). 그림자 — TOP100·기업분석 재료. 모두 실패하면 파일 그대로"
   },
   {
    "repo": "hangseokemail-spec.github.io",
