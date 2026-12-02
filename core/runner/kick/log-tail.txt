@@ -1,1 +1,1 @@
-2026-12-02 00:26 KST 신호 수신기 — 다시 깨움(chart-intraday 칸, 작업표 반영 뒤)
+2026-12-02 11:50 KST 주문서 실행기 — 리포트함 확인(report-sync·report-gather·tg-getfeed-pdf)·top100-earn-watch 실패 까닭 보기

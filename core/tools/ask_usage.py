@@ -11,7 +11,7 @@
 쓰는 곳
   core/ops/ask/<YYYY-MM>.json   {"days": {날짜: {app|feature: {n, in, out, usd, est}}}, "month": {...}}
   core/ops/ask/README.md        맨 위 '이번 달 표'(앱·기능별 횟수·토큰·달러, 큰 순)
-  경보: 하루 합계 $5 넘음, 또는 한 앱 이번 달 $30 넘음 → core/signal/hq/inbox/ 편지(급함: 즉시), 같은 경보 하루 한 번(<state>/ask_alert.json)
+  경보: 하루 합계 $5 넘음(Picker는 따로 $20), 또는 한 앱 이번 달 $30 넘음(Picker $90) → core/signal/hq/inbox/ 편지(급함: 즉시), 같은 경보 하루 한 번(<state>/ask_alert.json)
 질문·답 내용은 어디에도 쓰지 않는다.
 """
 import argparse, datetime as dt, glob, json, os, re, subprocess
@@ -19,6 +19,9 @@ import argparse, datetime as dt, glob, json, os, re, subprocess
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DAY_ALERT, MONTH_ALERT = 5.0, 30.0
+# 앱별 기준(12/2 수신기 회신 제안 1 — Picker는 선생님이 정한 월 한도 $100 안에서 auto가 스스로 줄이므로 하루 $20·한 달 $90(한도의 90%))
+APP_DAY = {'picker': 20.0}
+APP_MONTH = {'picker': 90.0}
 NOVA_PRICE = (2.0, 10.0)   # work 등급(소네트) 백만 토큰당 입·출력 달러 — 추정용
 
 
@@ -120,23 +123,31 @@ def main():
     rp = os.path.join(HUB, 'core', 'ops', 'ask', 'README.md')
     head = f"# 질문하기·Claude API 사용량 (core/ops/ask)\n\n서버 작업 ask-usage가 매일 23:50 고친다(`core/tools/ask_usage.py`). 주문 O-hq-질문사용량(12/1). ~ = 추정.\n\n## 이번 달 표 ({day[:7]}, {M['updated']} 기준)\n{tbl}\n"
     old = open(rp, encoding='utf-8').read() if os.path.exists(rp) else ''
-    tail = old.split('\n## 읽는 법', 1)[1] if '\n## 읽는 법' in old else '\n- 브라우저 앱: Picker 물어보기·Stock AI·단골 책방·가판대 요약(서버 /usage) · 서버 판정: chart/db/api/runs · Nova: 질문 서버 journal 추정.\n- 경보: 하루 $5·한 앱 한 달 $30 넘으면 전략실 편지(즉시).\n'
+    tail = old.split('\n## 읽는 법', 1)[1] if '\n## 읽는 법' in old else '\n- 브라우저 앱: Picker 물어보기·Stock AI·단골 책방·가판대 요약(서버 /usage) · 서버 판정: chart/db/api/runs · Nova: 질문 서버 journal 추정.\n- 경보: 하루 $5·한 앱 한 달 $30(Picker는 하루 $20·한 달 $90) 넘으면 전략실 편지(즉시).\n'
     open(rp, 'w', encoding='utf-8').write(head + '\n## 읽는 법' + tail)
     # 경보
     ap_ = os.path.join(A.state, 'ask_alert.json')
     sent = jload(ap_, {})
     msgs = []
     dsum = sum(v['usd'] for v in d.values())
-    if dsum > DAY_ALERT and sent.get('day') != day:
-        msgs.append(f'오늘({day}) Claude API 합계 ${dsum:.2f} — 하루 기준 ${DAY_ALERT:.0f} 넘음')
+    day_app = {}
+    for k, v in d.items():
+        day_app[k.split('|')[0]] = day_app.get(k.split('|')[0], 0) + v['usd']
+    rest = sum(u for a, u in day_app.items() if a not in APP_DAY)
+    over = [f'{a} ${u:.2f}(기준 ${APP_DAY[a]:.0f})' for a, u in day_app.items() if a in APP_DAY and u > APP_DAY[a]]
+    if rest > DAY_ALERT:
+        over.append(f'그 밖의 앱 합계 ${rest:.2f}(기준 ${DAY_ALERT:.0f})')
+    if over and sent.get('day') != day:
+        msgs.append(f'오늘({day}) Claude API 합계 ${dsum:.2f} — 하루 기준 넘음: ' + ', '.join(over))
         sent['day'] = day
     by_app = {}
     for k, v in M['month'].items():
         by_app[k.split('|')[0]] = by_app.get(k.split('|')[0], 0) + v['usd']
     for a, u in by_app.items():
         tag = f'{day[:7]}:{a}'
-        if u > MONTH_ALERT and tag not in sent.get('month', []):
-            msgs.append(f'{a} 이번 달 ${u:.2f} — 한 달 기준 ${MONTH_ALERT:.0f} 넘음')
+        lim = APP_MONTH.get(a, MONTH_ALERT)
+        if u > lim and tag not in sent.get('month', []):
+            msgs.append(f'{a} 이번 달 ${u:.2f} — 한 달 기준 ${lim:.0f} 넘음')
             sent.setdefault('month', []).append(tag)
     if msgs:
         stamp = dt.datetime.now(KST).strftime('%Y%m%d-%H%M')
