@@ -2331,6 +2331,23 @@
    "enabled": false
   },
   {
+   "name": "etf-kick-stop-1203",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-03T05:37",
+   "once_until": "2026-12-03T06:30",
+   "cmd": [
+    "pgrep -af 'us_changes.py --ledger' || true; pkill -TERM -f 'us_changes.py --ledger . --calendar .*--edition 2026-12-03' && echo '끊음' || echo '돌던 것 없음'; sleep 5; pgrep -af 'us_changes.py --ledger' || echo '남은 것 없음'"
+   ],
+   "timeout_min": 2,
+   "mem_mb": 10,
+   "mem_src": "pkill 한 줄",
+   "where": "server",
+   "where_why": "서버에서 멈춘 내 작업 끊기",
+   "need_1201": "아니오",
+   "note": "O-etf-5 비상(12/3 05:35 A 실행기): etf-us-changes-kick 두 번째 실행(05:26~)이 12/1 앞날 수집에서 멈춰 큰 자리를 60분 붙잡음 → Paper nd-collect 등 아침 큰 작업이 밀림. 그 us_changes.py(--edition 2026-12-03)만 끊는다. 한 번만"
+  },
+  {
    "name": "etf-us-changes-redo-1202",
    "lane": "slow",
    "repo": "seoks-ledger",
