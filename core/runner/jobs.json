@@ -3383,6 +3383,42 @@
    "note": "한 번만 쓰는 시험 — 깨우기 파일로만 돎"
   },
   {
+   "name": "etf-probe",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "checkouts": [
+    {
+     "repo": "etf-tracker",
+     "branch": "main",
+     "link": "et"
+    }
+   ],
+   "cron": null,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/etf-probe.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 et/pipeline/probe_web.py --urls et/pipeline/probe_urls.json --out snap/etf/probe"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "snap/etf/probe"
+    ],
+    "message": "운용사 홈페이지 접속 시험 {kst_date} {kst_hm}(서버) — O-etf-4"
+   },
+   "where": "server",
+   "where_why": "서울 IP로 PLUS·마이티·RISE·키움 공개 페이지 접속 시험(클라우드 세션은 닿지 않음)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "O-etf-4(12/2 선생님 \"앞으로는 100%가 항상\"): 한 번씩 쓰는 시험 — 깨우기 파일로만 돎. 주소 목록은 etf-tracker pipeline/probe_urls.json, 결과는 비공개 원장 snap/etf/probe"
+  },
+  {
    "name": "key-health",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
