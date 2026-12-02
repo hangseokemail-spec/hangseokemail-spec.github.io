@@ -73,11 +73,12 @@
   "done_hash": "08acf0054402"
  },
  "stock": {
-  "hash": "79a45cf8189c",
-  "updated": "2026-12-03 05:31 KST",
+  "hash": "755841f17b07",
+  "updated": "2026-12-03 05:42 KST",
   "open": [
    "O-stock-리포트함",
-   "O-stock-국내ETF"
+   "O-stock-국내ETF",
+   "O-stock-국내개별주"
   ],
   "pending": true,
   "done_hash": "dfd6e942e290"
