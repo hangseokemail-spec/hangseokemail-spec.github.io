@@ -41,7 +41,22 @@ a:hover{text-decoration:underline}
 /* 위 막대 */
 .top{position:sticky;top:0;z-index:20;height:var(--nav);background:rgba(245,245,247,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
 .top__in{max-width:1400px;margin:0 auto;height:100%;display:flex;align-items:center;gap:16px;padding:0 24px}
-.top__brand{font-weight:700;font-size:18px;letter-spacing:-.025em;margin-right:auto;white-space:nowrap}
+.top__brand{font-weight:700;font-size:18px;letter-spacing:-.025em;white-space:nowrap}
+.mode{display:flex;background:rgba(0,0,0,.06);border-radius:980px;padding:3px;margin-right:auto}
+.mode button{border:0;background:none;border-radius:980px;padding:5px 14px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.mode button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vfilter{max-width:1400px;margin:0 auto 14px;padding:0 24px;display:grid;gap:8px}
+.vfilter .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vfilter .row>span{font-size:13px;color:var(--ink2);margin-right:4px;min-width:30px}
+.vfilter button{border:1px solid var(--line2);background:var(--card);border-radius:980px;padding:5px 12px;font-size:13.5px;cursor:pointer}
+.vfilter button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.vfilter .note{font-size:13px;color:var(--ink2)}
+.shelf__top{display:block;font-size:12px;color:var(--ink2);font-weight:500;letter-spacing:0;margin-top:2px}
+.score3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.score3 div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.score3 b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.score3 span{font-size:12px;color:var(--ink2)}
+.scorenote{font-size:12.5px;color:var(--ink2);margin:4px 0 0}
 .top__nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .top__nav::-webkit-scrollbar{display:none}
 .top__nav button{border:0;background:none;border-radius:980px;padding:7px 12px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -77,7 +92,7 @@ a:hover{text-decoration:underline}
 .book__row:hover .book__title{color:var(--c)}
 .book__no{font-size:21px;font-weight:300;color:var(--c);font-variant-numeric:tabular-nums;text-align:center;line-height:1}
 .book__title{display:block;font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.02em}
-.book__meta{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.book__meta{display:block;font-size:13px;color:var(--ink2);margin-top:2px;word-break:keep-all}
 .book__meta em{font-style:normal;margin-left:6px;padding:0 6px;border:1px solid var(--line2);border-radius:980px;font-size:11.5px}
 .book.is-done .book__title{color:var(--ink2)}
 .book__tags{display:flex;gap:4px;align-items:center}
@@ -239,6 +254,11 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
   .intro__side{margin-left:0;text-align:left}
   .legend{justify-content:flex-start}
   .board{padding:0 12px 32px;gap:12px}
+  .vfilter{padding:0 12px}
+  .vfilter .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .vfilter .row::-webkit-scrollbar{display:none}
+  .vfilter button{white-space:nowrap;flex:none}
+  .mode button{padding:5px 10px}
   .roundnote{padding:0 12px}
   .traits,.facts{grid-template-columns:1fr}
   footer{padding:0 16px 40px}
@@ -260,11 +280,12 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 <div id="app" hidden>
   <header class="top"><div class="top__in">
     <span class="top__brand">단골 책방</span>
+    <div class="mode" role="group" aria-label="책과 영상"><button type="button" data-mode="book" aria-pressed="true">책</button><button type="button" data-mode="video" aria-pressed="false">영상</button></div>
     <nav class="top__nav" aria-label="메뉴">
       <button type="button" data-panel="taste">취향</button>
       <button type="button" data-panel="fresh" id="navFresh" hidden>새로 들어온 작품<b id="cntFresh"></b></button>
       <button type="button" data-history="all">지난 추천</button>
-      <button type="button" data-panel="log">읽은 책<b id="cntLog"></b></button>
+      <button type="button" data-panel="log"><span id="logName">읽은 책</span><b id="cntLog"></b></button>
       <button type="button" data-panel="archive">보관함<b id="cntArchive"></b></button>
       <button type="button" id="openAsk" class="nav-ask">물어보기</button>
       <button type="button" id="openSettings">설정</button>
@@ -282,10 +303,11 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
     </div>
   </section>
   <div class="roundnote" id="roundNote" hidden></div>
+  <div class="vfilter" id="vfilter" hidden></div>
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골 책방. 혼자 보는 서가예요. 작품을 누르면 핵심 이유가 펼쳐져요.</span><span id="footVer"></span></footer>
+  <footer><span>단골 책방. 혼자 보는 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -331,7 +353,7 @@ function loadState(){
   const s = store.get(K.state) || {};
   s.ratings = s.ratings || {}; s.restored = s.restored || {}; s.shown = s.shown || {}; s.explore = s.explore || {};
   s.history = Array.isArray(s.history) ? s.history : [];
-  s.filled = s.filled || {};
+  s.filled = s.filled || {}; s.bench = s.bench || {}; s.mode = s.mode === "video" ? "video" : "book"; s.vf = s.vf || {genre: "", ott: ""};
   s.talk = s.talk || {}; s.talk.log = s.talk.log || []; s.talk.notes = s.talk.notes || []; s.talk.works = s.talk.works || {};
   return s;
 }
@@ -386,9 +408,17 @@ function rawScore(w, L){
   const pk = PICK[w.id] || NOTE[w.id];
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
   if (w.mood >= 4) raw -= 0.12 * (w.mood - 3);
+  // 영상: 좋아하신 작가·작품이 원작이면 더한다(로또 1등도 출근합니다 = 서인하, 재벌집 막내아들 = 산경 등)
+  if (w.video && w.adapt && likedOrig(w.adapt)) raw += 0.35;
   const tw = S.talk.works[w.id];
   if (tw && !tw.off) raw += tw.signal === "want" ? 0.5 : tw.signal === "skip" ? -0.9 : 0;
   return raw;
+}
+const likedCache = {};
+function likedOrig(adapt){
+  if (adapt in likedCache) return likedCache[adapt];
+  const names = []; (D.liked || []).forEach(l => { if (l.by) names.push(...String(l.by).split(/[·,]/).map(x => x.trim()).filter(x => x.length > 1)); if (l.title && !/작품들|책들/.test(l.title)) names.push(l.title); });
+  return (likedCache[adapt] = names.some(n => adapt.includes(n)));
 }
 const pct = raw => clamp(Math.round(50 + 49 * Math.tanh(0.6 * raw)), 5, 99);
 const specific = tags => tags.filter(t => !GENERIC.some(g => t.includes(g)));
@@ -401,7 +431,7 @@ function computeArchive(){
     const r = S.ratings[id]; if (signal(r) > -0.4) continue;
     const src = W[id]; if (!src) continue;
     for (const w of D.works){
-      if (w.id === id || w.read || PIN.has(w.id) || (S.ratings[w.id] && !S.ratings[w.id].deleted) || S.restored[w.id] || out[w.id]) continue;
+      if (w.id === id || isVideo(w) !== isVideo(src) || w.read || PIN.has(w.id) || (S.ratings[w.id] && !S.ratings[w.id].deleted) || S.restored[w.id] || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
       else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
@@ -417,40 +447,54 @@ function computeArchive(){
 const authorKey = a => String(a).replace(/\(.*?\)/g, "").split(/[·,]/)[0].trim();
 const isOut = (id, A) => { const r = S.ratings[id]; return !!A[id] || !!(r && !r.deleted) || !!(W[id] && W[id].dated); };
 
-function candidates(sec, L, A, skip){
+/* ── 추천 순서(2026-12-03 선생님 지시 "조회수, 판매량, 다양한 사이트 리뷰, 그리고 내가 선호하는것들을 종합…
+   1순위는 내가 선호하는 풀 중에서 나머지를 찾으면 되. 내가 주는 별표를 기록해두고 이걸 바탕으로 가중치")
+   1) 선호 풀: 취향 일치도 62% 이상이거나 직접 고르신 작품. 취향 점수(raw)에는 별점·감상평·대화로 배운 가중치가 들어 있다.
+   2) 순위 = 취향 + 리뷰(여러 사이트 평점을 0~100으로) + 인기(조회수·판매량·관객·시청률을 0~100으로). 자료가 없으면 보통값.
+   3) 선호 풀을 먼저 다 세우고, 모자라면 풀 밖에서 같은 순위로 채운다. 칸마다 10위까지 고르고 화면에는 5위까지. ── */
+const POOL_PCT = 62, TOP_N = 10, SHOW_N = 5;
+const REV_W = 0.45, POP_W = 0.3;
+const hasQ = w => w.rev != null || w.pop != null;
+function quality(w){ return REV_W * ((w.rev ?? 60) - 60) / 30 + POP_W * ((w.pop ?? 50) - 50) / 50; }
+function inPool(w, raw){ return (D.chosen || []).includes(w.title) || pct(raw) >= POOL_PCT; }
+function rankKey(w, raw){ return (inPool(w, raw) ? 10 : 0) + raw + quality(w); }
+function candidates(sec, L, A, skip, filt){
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
-    .filter(w => w.section === sec && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip))
-    .map(w => ({id:w.id, raw:rawScore(w, L)}))
-    .sort((a,b) => b.raw - a.raw);
+    .filter(w => w.section === sec && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
+    .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
+    .sort((a,b) => b.key - a.key);
 }
 const pinsOf = (sec, A) => [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
 function otherShown(sec){
   const out = new Set();
-  for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || D.picks[s.id].map(p => p.id))) out.add(id); }
+  for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
   return out;
 }
 function shelfOf(sec, L, A){
   // 손으로 고른 추천이 바뀌면(다시 추천을 누르지 않은 칸만) 새 목록으로 맞추고, 새로 들어온 작품에 '새로' 표시
-  const sig = D.picks[sec].map(p => p.id).join(",");
+  const sig = (D.picks[sec] || []).map(p => p.id).join(",");
   S.picksSig = S.picksSig || {};
   if (S.picksSig[sec] !== sig){
     const old = new Set(S.shown[sec] || []);
-    const fresh = D.picks[sec].filter(p => W[p.id] && !old.has(p.id) && !isOut(p.id, A));
+    const fresh = (D.picks[sec] || []).filter(p => W[p.id] && !old.has(p.id) && !isOut(p.id, A));
     if (S.shown[sec] && !S.shown[sec + "_rerolled"] && fresh.length){
       for (const p of fresh) S.filled[p.id] = Date.now();
       delete S.shown[sec];
     }
     S.picksSig[sec] = sig;
   }
-  const prev = (S.shown[sec] || D.picks[sec].map(p => p.id)).filter(id => W[id]);
+  const prev = (S.shown[sec] || (D.picks[sec] || []).map(p => p.id)).filter(id => W[id]);
   const kept = prev.filter(id => !isOut(id, A));
   const others = otherShown(sec);
   const pins = pinsOf(sec, A);
   const pool = candidates(sec, L, A, new Set([...kept, ...others, ...pins]));
   const ips = new Set(kept.map(id => W[id].ip));
-  const next = () => { while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
-  const base = D.picks[sec].map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
+  const bench = (S.bench[sec] || []).filter(id => W[id] && !isOut(id, A) && !kept.includes(id) && !others.has(id));
+  const next = () => {
+    while (bench.length){ const id = bench.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); S.bench[sec] = (S.bench[sec] || []).filter(x => x !== id); return id; } }
+    while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
+  const base = (D.picks[sec] || []).map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
   const nextBase = () => { while (base.length){ const id = base.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); return id; } } return null; };
   const out = [];
   let changed = !S.shown[sec];
@@ -460,12 +504,12 @@ function shelfOf(sec, L, A){
     if (rep){ out.push(rep); S.filled[rep] = Date.now(); }
   }
   // 꼭 추천할 작품: 없으면 맨 앞에 넣고, 기본 추천에 없는 작품(없으면 맨 끝)을 하나 뺀다
-  const baseIds = new Set(D.picks[sec].map(p => p.id));
+  const baseIds = new Set((D.picks[sec] || []).map(p => p.id));
   for (const pid of pins.slice().reverse()){
     const at = out.indexOf(pid);
     if (at === 0) continue;
     if (at > 0){ out.splice(at, 1); out.unshift(pid); changed = true; continue; }
-    if (out.length >= 5){
+    if (out.length >= SHOW_N){
       let drop = -1;
       for (let i = out.length - 1; i >= 0; i--) if (!baseIds.has(out[i]) && !PIN.has(out[i])){ drop = i; break; }
       if (drop < 0) for (let i = out.length - 1; i >= 0; i--) if (!PIN.has(out[i])){ drop = i; break; }
@@ -473,7 +517,7 @@ function shelfOf(sec, L, A){
     }
     out.unshift(pid); S.filled[pid] = Date.now(); changed = true;
   }
-  while (out.length < 5){ const rep = next(); if (!rep) break; out.push(rep); S.filled[rep] = Date.now(); changed = true; }
+  while (out.length < SHOW_N){ const rep = next(); if (!rep) break; out.push(rep); S.filled[rep] = Date.now(); changed = true; }
   if (changed){ S.shown[sec] = out; saveState(); }
   return out;
 }
@@ -490,13 +534,13 @@ function weeklyShelf(sec, L, A, recent, sinceDate){
   const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
   const pool = candidates(sec, L, A, otherShown(sec))
     .filter(c => CH.has(W[c.id].title) || pct(c.raw) >= 55)
-    .map(c => ({...c, adj: c.raw + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) - ROT_PEN * seen(c.id) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)}))
+    .map(c => ({...c, adj: c.key + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) - ROT_PEN * seen(c.id) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)}))
     .sort((a, b) => b.adj - a.adj);
   const pick = [], ips = new Set(), authors = {};
   const ok = id => !pick.includes(id) && !ips.has(W[id].ip) && (authors[W[id].author] || 0) < 2;
   const take = id => { pick.push(id); ips.add(W[id].ip); authors[W[id].author] = (authors[W[id].author] || 0) + 1; };
   for (const id of pinsOf(sec, A)) take(id);
-  for (const c of pool){ if (pick.length >= 5) break; if (ok(c.id)) take(c.id); }
+  for (const c of pool){ if (pick.length >= TOP_N) break; if (ok(c.id)) take(c.id); }
   return pick;
 }
 function runRound(){
@@ -506,7 +550,7 @@ function runRound(){
   const last = S.history[S.history.length - 1];
   const recent = S.history.slice(-3);
   const sinceDate = last ? (last.ver || (last.id || "").replace(/^W/, "")) : "";
-  const rec = {id: rid, ver: (D.version || "").slice(0, 10), at: Date.now(), sections: {}, out: {}};
+  const rec = {id: rid, ver: (D.version || "").slice(0, 10), at: Date.now(), sections: {}, out: {}, bench: {}};
   let changed = 0;
   const score = id => pct(rawScore(W[id], L));
   for (const s of D.sections){
@@ -515,9 +559,9 @@ function runRound(){
     const before = new Set(last && last.sections[sec] ? last.sections[sec].map(x => x.id) : old);
     let cur = old;
     const outs = [];
-    if (!first){
-      const next = weeklyShelf(sec, L, A, recent, sinceDate);
-      if (next.length){ cur = next; }
+    if (!first || (last && !last.sections[sec])){
+      const top = weeklyShelf(sec, L, A, recent, sinceDate);
+      if (top.length){ cur = top.slice(0, SHOW_N); S.bench[sec] = top.slice(SHOW_N); rec.bench[sec] = S.bench[sec].slice(); }
       for (const id of new Set([...before, ...old])){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
@@ -528,7 +572,7 @@ function runRound(){
       S.shown[sec] = cur; S.shown[sec + "_rerolled"] = true;
       if (!cur.includes(S.explore[sec])) delete S.explore[sec];
     }
-    rec.sections[sec] = cur.map((id, i) => ({id, rank: i + 1, pct: score(id), badge: badgeFor(W[id], rawScore(W[id], L), sec), status: first ? "처음" : (before.has(id) ? "유지" : "새로")}));
+    rec.sections[sec] = cur.map((id, i) => ({id, rank: i + 1, pct: score(id), badge: badgeFor(W[id], rawScore(W[id], L), sec), status: first || (last && !last.sections[sec]) ? "처음" : (before.has(id) ? "유지" : "새로")}));
     rec.out[sec] = outs;
   }
   rec.changed = changed;
@@ -543,7 +587,7 @@ function reroll(sec){
   const all = candidates(sec, L, A, otherShown(sec));
   const jit = list => list.map(c => ({...c, j: c.raw + Math.random() * 0.25})).sort((a,b) => b.j - a.j);
   const good = all.filter(c => pct(c.raw) >= 60);
-  const pool = good.map(c => ({...c, j: c.raw + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
+  const pool = good.map(c => ({...c, j: c.key + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
   const pick = [], ips = new Set(), authors = {};
   const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
   const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
@@ -552,8 +596,9 @@ function reroll(sec){
   const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
   const explore = tries.length ? tries[Math.floor(Math.random() * tries.length)] : null;
   if (explore){ take(explore); S.explore[sec] = explore.id; } else { delete S.explore[sec]; }
-  for (const c of pool.concat(jit(all.filter(c => pct(c.raw) >= 50)))){ if (pick.length >= 5) break; if (ok(c)) take(c); }
+  for (const c of pool.concat(jit(all.filter(c => pct(c.raw) >= 50)))){ if (pick.length >= SHOW_N) break; if (ok(c)) take(c); }
   if (!pick.length){ toast("이 칸에서 더 꺼낼 작품이 없어요. 매주 새 작품을 채워 둘게요."); return; }
+  S.bench[sec] = all.filter(c => !pick.includes(c.id) && ok(c)).slice(0, TOP_N - pick.length).map(c => c.id);
   S.shown[sec] = pick; saveState(); renderAll(); pushState();
   document.getElementById("sec-" + sec).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   toast(pick.length < 5 ? `${SEC[sec].name} 칸에 꼭 맞는 작품이 ${pick.length}개뿐이라 그만큼만 꺼냈어요.` : `${SEC[sec].name} 칸을 다시 골라 뒀어요.`);
@@ -586,10 +631,12 @@ function badgeFor(w, raw, sec){
   return p >= 86 ? "찰떡" : p >= 62 ? "좋아하실 거예요" : "새로운 도전";
 }
 const starsText = n => "★".repeat(n) + "☆".repeat(5 - n);
-const cleanTitle = t => t.replace(/ \(웹툰\)$/, "");
+const cleanTitle = t => t.replace(/ \((웹툰|드라마|영화|애니)\)$/, "");
+const isVideo = w => !!(w && SEC[w.section] && SEC[w.section].kind === "video");
+const secsOf = mode => D.sections.filter(s => (s.kind === "video") === (mode === "video"));
 function goLink(w){
   const main = w.links.find(l => l.main) || w.links[0];
-  const label = w.platform ? `${w.platform}에서 보기` : (w.medium === "웹소설" || w.medium === "웹툰") ? "연재처 찾기" : "책 찾아보기";
+  const label = isVideo(w) ? (w.ott && w.ott.length ? `${w.ott[0]}에서 보기` : "볼 곳 찾기") : w.platform ? `${w.platform}에서 보기` : (w.medium === "웹소설" || w.medium === "웹툰") ? "연재처 찾기" : "책 찾아보기";
   return {url: main.url, label};
 }
 
@@ -653,33 +700,35 @@ function openSheet(id){
   current = id;
   const L = learn(), raw = rawScore(w, L), c = copyFor(w, L), r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
   const sec = w.section; draftStars = r ? (r.stars || 0) : 0;
-  const links = w.links.map(l => `<a class="pill ${l.main ? "" : "pill--ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}${l.main ? "에서 보기" : "에서 찾기"}</a>`).join("");
+  const links = w.links.map(l => `<a class="pill ${l.main ? "" : "pill--ghost"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || (l.name + (l.main ? "에서 보기" : "에서 찾기")))}</a>`).join("");
   const facts = [
     ["어떤 이야기", w.intro],
     c.moment ? ["이럴 때 꺼내 보세요", c.moment] : null,
     ["미리 알아 둘 점", c.caution],
-    ["작품 정보", [w.medium, w.year && `${w.year}년 시작`, w.status].filter(Boolean).join(", ")],
+    ["작품 정보", [w.medium, w.sub && isVideo(w) ? w.sub : "", w.year && (isVideo(w) ? `${w.year}년` : `${w.year}년 시작`), w.status, isVideo(w) && w.adapt ? `원작 ${w.adapt}` : ""].filter(Boolean).join(", ")],
   ].filter(Boolean);
   $("#sheetBody").innerHTML = `
     <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
     <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
     <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
-    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
+    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${isVideo(w) ? (w.ott && w.ott.length ? `, ${esc(w.ott.join("·"))}` : "") : w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
     <div class="sheet__links">${links}</div>
-    <div class="meter"><div class="meter__row"><span>취향 일치도</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
+    <div class="meter"><div class="meter__row"><span>취향 일치도${inPool(w, raw) ? " · 선호 풀" : ""}</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
+    <div class="score3"><div><span>취향</span><b>${pct(raw)}</b></div><div><span>리뷰</span><b>${w.rev != null ? w.rev : "–"}</b></div><div><span>인기</span><b>${w.pop != null ? w.pop : "–"}</b></div></div>
+    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "리뷰·인기 자료는 매주 일요일에 채워요."} 순서는 선호 풀(취향 ${POOL_PCT}% 이상·직접 고르신 작품)을 먼저 세우고, 그 안에서 리뷰와 인기를 더해 정해요. 별점을 남기실수록 취향 점수가 바뀌어요.</p>
     <p class="sheet__hook">${esc(c.hook)}</p>
     <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
     <div class="rate">
-      <h3>${r ? (r.status === "dismissed" ? "관심 없다고 하신 작품" : "읽은 책 기록") : "다 읽으셨나요?"}</h3>
-      <p class="hint">별점을 남기면 읽은 책으로 옮기고, 서가의 그 자리에는 다음으로 잘 맞는 작품을 바로 꺼내 둬요. 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요.</p>
+      <h3>${r ? (r.status === "dismissed" ? "관심 없다고 하신 작품" : isVideo(w) ? "본 작품 기록" : "읽은 책 기록") : isVideo(w) ? "다 보셨나요?" : "다 읽으셨나요?"}</h3>
+      <p class="hint">별점을 남기면 ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮기고, 서가의 그 자리에는 다음으로 잘 맞는 작품을 바로 꺼내 둬요. 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요.</p>
       <div class="stars-input" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${n === draftStars}" aria-label="별 ${n}개" data-star="${n}" class="${n <= draftStars ? "on" : ""}">★</button>`).join("")}</div>
       <label class="sr" for="review">감상평</label>
       <textarea id="review" placeholder="어땠는지 편하게 적어 주세요. 예: 초반은 답답했는데 중반부터 몰입됐어요.">${esc(r ? r.review || "" : "")}</textarea>
       <div class="rate__actions">
         <button class="pill" type="button" id="saveRate">저장하기</button>
-        <button class="pill pill--ghost" type="button" id="readOnly">별점 없이 다 읽음</button>
+        <button class="pill pill--ghost" type="button" id="readOnly">${isVideo(w) ? "별점 없이 다 봄" : "별점 없이 다 읽음"}</button>
         <button class="pill pill--ghost" type="button" id="dismiss">관심 없어요</button>
         ${r ? `<button class="textlink" type="button" id="clearRate">기록 지우기</button>` : ""}
       </div>
@@ -707,7 +756,7 @@ function commit(rec){
   let msg;
   if (!rec) msg = `${name} 기록을 지웠어요. 다시 추천 후보로 돌아갔어요.`;
   else if (rec.status === "dismissed") msg = `${name}은(는) 보관함으로 옮겼어요.`;
-  else msg = `${name}을(를) 읽은 책으로 옮겼어요.`;
+  else msg = `${name}을(를) ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮겼어요.`;
   const sub = pos >= 0 ? (S.shown[sec] || [])[pos] : null;
   if (rec && sub && sub !== id) msg += ` 그 자리에 '${cleanTitle(W[sub].title)}'을(를) 꺼내 뒀어요.`;
   else if (rec && pos >= 0) msg += ` 이 칸에서 더 꺼낼 작품이 없어요.`;
@@ -804,7 +853,7 @@ const aiKey = () => store.get(K.aiKey) || "";
 const aiModel = () => { const m = store.get(K.aiModel); return AI_MODELS.some(x => x.id === m) ? m : AI_MODELS[0].id; };
 const aiModelName = () => (AI_MODELS.find(x => x.id === aiModel()) || AI_MODELS[0]).name;
 let chat = store.get(K.aiChat) || [], asking = false;
-const ASK_HINTS = ["지금 서가에서 뭐부터 읽을까요?", "무빙 같은 작품 더 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
+const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "무빙 같은 작품 더 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
 
 function aiContext(){
   const L = learn(), A = computeArchive(), secName = id => (D.sections.find(s => s.id === id) || {}).name || id;
@@ -830,7 +879,7 @@ function aiContext(){
   if (arch.length) lines.push(`보관함(낮은 평가와 결이 비슷해 뺀 작품): ${arch.map(id => cleanTitle(W[id].title)).join(", ")}`);
   lines.push("지금 서가(칸별 순위, 배지, 일치도, 핵심):");
   D.sections.forEach(s => {
-    const ids = (S.shown[s.id] || D.picks[s.id].map(p => p.id)).filter(id => W[id]);
+    const ids = (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id)).filter(id => W[id]);
     lines.push(`[${s.name}]`);
     ids.forEach((id, i) => { const w = W[id]; lines.push(`${i + 1}. 「${cleanTitle(w.title)}」 ${w.author}${w.platform ? " · " + w.platform : ""} · ${badgeFor(w, rawScore(w, L), s.id)} · ${pct(rawScore(w, L))}% · ${keysFor(w, L).join(" / ")}`); });
   });
@@ -838,12 +887,12 @@ function aiContext(){
   D.works.forEach(w => {
     if (w.dated) return;
     const tag = w.read ? "이미 읽음" : (S.ratings[w.id] && !S.ratings[w.id].deleted) ? "기록 있음" : A[w.id] ? "보관함" : "";
-    lines.push(`- ${secName(w.section)} | 「${cleanTitle(w.title)}」 | ${w.author}${w.platform ? " | " + w.platform : ""} | ${(w.tags || []).join(",")} | ${(w.intro || "").slice(0, 70)} | ${pct(rawScore(w, L))}%${tag ? " | " + tag : ""}`);
+    lines.push(`- ${secName(w.section)} | 「${cleanTitle(w.title)}」 | ${w.author}${w.platform ? " | " + w.platform : ""} | ${(w.tags || []).join(",")} | ${(w.intro || "").slice(0, 70)} | ${pct(rawScore(w, L))}%${w.rev != null ? " | 리뷰 " + w.rev : ""}${w.pop != null ? " | 인기 " + w.pop : ""}${tag ? " | " + tag : ""}`);
   });
   return lines.join("\n");
 }
 function aiSystem(){
-  return `너는 고등학교 생물 교사인 선생님 한 분만 쓰는 맞춤 서가 「단골 책방」의 책방 주인이다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·생물 책에 대해 묻는 것에 답한다.
+  return `너는 고등학교 생물 교사인 선생님 한 분만 쓰는 맞춤 서가 「단골 책방」의 책방 주인이다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·생물 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
 지킬 것:
 - 반드시 한국어로만 쓴다(영어 문장 금지, 원제가 꼭 필요할 때만 괄호로). 해요체, 짧고 따뜻하게. 보통 3~8문장, 목록은 다섯 줄 이내.
 - 작품 제목은 꼭 「」로 감싼다(예: 「화산귀환」). 앱이 이 표시로 작품 카드를 연결한다.
@@ -1055,7 +1104,7 @@ function bookRow(w, sec, rank, L){
   return `<li class="book${open ? " is-open" : ""}${done ? " is-done" : ""}">
     <button class="book__row" type="button" aria-expanded="${open}" aria-controls="more-${w.id}" data-toggle="${w.id}">
       <span class="book__no">${rank}</span>
-      <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${esc(w.author)}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}</span></span>
+      <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${isVideo(w) ? `${esc([w.year, (w.sub || "").split(",")[0]].filter(Boolean).join(" · "))}${(w.ott || []).slice(0, 2).map(o => `<em>${esc(o)}</em>`).join("")}` : `${esc(w.author)}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}`}</span></span>
       <span class="book__tags">${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
     </button>
     <div class="book__more" id="more-${w.id}"${open ? "" : " hidden"}>
@@ -1068,13 +1117,32 @@ function bookRow(w, sec, rank, L){
     </div>
   </li>`;
 }
+const VF_DEF = {genres: ["법정·법조", "메디컬", "오피스·직장", "경제·금융", "범죄·수사", "액션", "코미디", "사극·역사", "SF·판타지", "미스터리·추리", "휴먼·성장", "스포츠", "실화", "애니메이션"], otts: ["넷플릭스", "디즈니+", "티빙", "웨이브", "쿠팡플레이", "Apple TV+"]};
+const vfMatch = w => (!S.vf.genre || (w.sub || "").split(/\s*,\s*/).includes(S.vf.genre)) && (!S.vf.ott || (w.ott || []).includes(S.vf.ott));
+function renderFilter(){
+  const el = $("#vfilter");
+  if (S.mode !== "video"){ el.hidden = true; return; }
+  el.hidden = false;
+  const G = D.genres || VF_DEF.genres, O = D.otts || VF_DEF.otts;
+  const btn = (k, v, name) => `<button type="button" data-vf="${k}" data-v="${esc(v)}" aria-pressed="${S.vf[k] === v}">${esc(name)}</button>`;
+  const on = S.vf.genre || S.vf.ott;
+  el.innerHTML = `<div class="row" role="group" aria-label="장르"><span>장르</span>${btn("genre", "", "전체")}${G.map(g => btn("genre", g, g)).join("")}</div>
+    <div class="row" role="group" aria-label="볼 곳"><span>볼 곳</span>${btn("ott", "", "전체")}${O.map(o => btn("ott", o, o)).join("")}</div>
+    ${on ? `<p class="note">고른 조건 안에서 칸마다 TOP 10을 다시 세워 5위까지 보여 드려요. 이번 주 서가는 그대로예요.</p>` : ""}`;
+}
+function filteredTop(sec, L, A){
+  const top = candidates(sec, L, A, new Set(), vfMatch), pick = [], ips = new Set();
+  for (const c of top){ if (pick.length >= SHOW_N) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); } }
+  return pick;
+}
 function renderBoard(L, A){
-  $("#board").innerHTML = D.sections.map(s => {
-    const ids = shelfOf(s.id, L, A);
+  const filt = S.mode === "video" && (S.vf.genre || S.vf.ott);
+  $("#board").innerHTML = secsOf(S.mode).map(s => {
+    const ids = filt ? filteredTop(s.id, L, A) : shelfOf(s.id, L, A);
     return `<section class="shelf" id="sec-${s.id}" style="--c:${s.color || "#1d1d1f"}" aria-labelledby="h-${s.id}">
-      <header class="shelf__head"><h2 id="h-${s.id}">${esc(s.name)}</h2>
+      <header class="shelf__head"><h2 id="h-${s.id}">${esc(s.name)}<span class="shelf__top">${filt ? `${esc([S.vf.genre, S.vf.ott].filter(Boolean).join(" · "))} TOP 10 중 1~5위` : "TOP 10 중 1~5위"}</span></h2>
         <div class="shelf__tools"><button type="button" data-history="${s.id}">지난 추천</button><button type="button" data-reroll="${s.id}">다시 추천</button></div></header>
-      <ol class="books">${ids.map((id, i) => bookRow(W[id], s.id, i + 1, L)).join("")}</ol></section>`;
+      <ol class="books">${ids.length ? ids.map((id, i) => bookRow(W[id], s.id, i + 1, L)).join("") : `<li class="book"><p class="pnote" style="padding:10px">이 조건에 맞는 작품이 아직 없어요.</p></li>`}</ol></section>`;
   }).join("");
 }
 function nextRound(){
@@ -1082,26 +1150,29 @@ function nextRound(){
   return `${d.getMonth() + 1}월 ${d.getDate()}일(월)`;
 }
 function renderIntro(){
-  const n = D.sections.reduce((k, s) => k + (S.shown[s.id] || []).length, 0);
-  $("#introTitle").textContent = `오늘 꺼내 둔 ${n}권`;
+  const n = secsOf(S.mode).reduce((k, s) => k + (S.shown[s.id] || []).length, 0);
+  $("#introTitle").textContent = S.mode === "video" ? `오늘 골라 둔 ${n}편` : `오늘 꺼내 둔 ${n}권`;
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
+  $("#logName").textContent = S.mode === "video" ? "본 작품" : "읽은 책";
   $("#introTaste").textContent = D.headline;
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `v1.1 · 자료 ${D.version}`;
+  $("#footVer").textContent = `v1.2 · 자료 ${D.version}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
   if (!last || !last.changed || S.noteSeen === last.id){ el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<div><span>${md(last.id)} 주 새 추천으로 ${last.changed}권을 바꿨어요. 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
+  el.innerHTML = `<div><span>${md(last.id)} 주 새 추천으로 ${last.changed}개를 바꿨어요. 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
 }
 function freshList(L, A){
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
-  return D.works.filter(w => w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id])
+  return D.works.filter(w => inMode(w.id) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !(S.ratings[w.id] && !S.ratings[w.id].deleted) && !A[w.id])
     .map(w => ({w, raw: rawScore(w, L)})).filter(x => pct(x.raw) >= 55).sort((a, b) => b.raw - a.raw).slice(0, 12);
 }
-const logItems = () => Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted && r.status !== "dismissed").sort((a, b) => b[1].at - a[1].at);
+const inMode = id => isVideo(W[id]) === (S.mode === "video");
+const logItems = () => Object.entries(S.ratings).filter(([id, r]) => W[id] && inMode(id) && !r.deleted && r.status !== "dismissed").sort((a, b) => b[1].at - a[1].at);
 const dismissedItems = () => Object.entries(S.ratings).filter(([id, r]) => W[id] && !r.deleted && r.status === "dismissed").sort((a, b) => b[1].at - a[1].at);
 function renderCounts(L, A){
   const na = Object.keys(A).length + dismissedItems().length, nl = logItems().length, nf = freshList(L, A).length;
@@ -1167,9 +1238,10 @@ function freshHTML(L, A){
   }).join("")}</ul>`;
 }
 const PANEL_TITLE = {taste: "주인장이 본 취향", archive: "보관함", log: "읽은 책", fresh: "새로 들어온 작품", talk: "대화 기록"};
+const panelTitle = k => k === "log" && S.mode === "video" ? "본 작품" : PANEL_TITLE[k];
 function fillPanel(kind, L, A){
   const body = kind === "taste" ? tasteHTML(L) : kind === "archive" ? archiveHTML(A) : kind === "log" ? logHTML() : kind === "talk" ? talkHTML() : freshHTML(L, A);
-  $("#panelBody").innerHTML = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button><h2 class="sheet__title" id="panelTitle">${PANEL_TITLE[kind]}</h2>${body}`;
+  $("#panelBody").innerHTML = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button><h2 class="sheet__title" id="panelTitle">${panelTitle(kind)}</h2>${body}`;
 }
 function openPanel(kind){
   panelKind = kind; fillPanel(kind, learn(), computeArchive());
@@ -1177,7 +1249,7 @@ function openPanel(kind){
 }
 function renderAll(){
   const L = learn(), A = computeArchive();
-  renderIntro(); renderRoundNote(); renderBoard(L, A); renderCounts(L, A);
+  renderIntro(); renderRoundNote(); renderFilter(); renderBoard(L, A); renderCounts(L, A);
   if ($("#panel").open && panelKind) fillPanel(panelKind, L, A);
   if ($("#history").open) renderHistory();
 }
@@ -1202,6 +1274,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, a"); if (!t) return;
   const d = t.dataset;
   if (d.toggle){ toggleBook(d.toggle); return; }
+  if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
+  if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
   if (d.qstar){ quickRate(d.id, +d.qstar); return; }
   if (d.open){ ["panel", "history"].forEach(x => { if ($("#" + x).open) $("#" + x).close(); }); openSheet(d.open); return; }
   if (d.history){ const last = S.history[S.history.length - 1]; if (last){ S.noteSeen = last.id; saveState(); renderRoundNote(); } openHistory(d.history); return; }
@@ -1283,7 +1357,7 @@ function start(){
   $("#lock").hidden = true; $("#app").hidden = false;
   const rec = runRound();
   renderAll();
-  if (rec && rec.changed) toast(`새 작품이 들어와서 추천 ${rec.changed}권을 바꿨어요.`);
+  if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
   if (endpoint()) pullState().then(() => { if (rec) pushState(); });
 }
 $("#lockForm").addEventListener("submit", async e => {
