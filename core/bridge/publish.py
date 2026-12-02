@@ -79,8 +79,11 @@ for word in ('Alpha', 'Keel', '모델', '지정가', '손절'):
     if word in BRIEF:
         err.append(f"Brief(시장 이야기) 칸에 모델 이야기 '{word}'가 있음 — model_today·changes[].impact·카드로 옮길 것")
 rv = e.get('review') or []
-if not isinstance(rv, list) or not 3 <= len(rv) <= 6 or not 600 <= len(''.join(rv)) <= 1600:
-    err.append('시장 총평(review)은 문단 3~6개, 모두 합쳐 600~1,600자')
+# 2026-12-02 선생님 "좀 더 길고 자세하게": 권장 문단 6~8개·2,500~3,500자, 막는 선은 5~9개·2,200~3,800자
+if not isinstance(rv, list) or not 5 <= len(rv) <= 9 or not 2200 <= len(''.join(rv)) <= 3800:
+    err.append(f"시장 총평(review)은 문단 6~8개, 모두 합쳐 2,500~3,500자(지금 {len(rv) if isinstance(rv, list) else '?'}개·{len(''.join(rv)) if isinstance(rv, list) else '?'}자)")
+elif not 6 <= len(rv) <= 8 or not 2500 <= len(''.join(rv)) <= 3500:
+    warn.append(f"시장 총평 권장(문단 6~8개·2,500~3,500자)에서 벗어남: {len(rv)}개·{len(''.join(rv))}자")
 for v in (e.get('voices') or {}).get('agree', []) + (e.get('voices') or {}).get('split', []):
     if not v.get('detail'):
         err.append(f"시장의 시각 「{v.get('what')}」에 detail(풀어 쓴 설명)이 없음")
@@ -105,8 +108,8 @@ for c in e.get('changes', []):
 body = json.dumps({k: e.get(k) for k in ('headline', 'lede', 'review', 'changes', 'voices', 'model_today', 'falsifiers')}, ensure_ascii=False)
 txt = re.sub(r'"(url|label)": "[^"]*"', '', body)
 plain = re.sub(r'[{}\[\]",:]|\b(title|fact|meaning|impact|links|agree|split|what|detail|apps|sides|app|says|m1|m2|text|metric|op|value|by)\b', '', txt)
-if not 1800 <= len(plain) <= 5000:  # 선생님 결정 2026-11-30 "본문 분량은 5000자로 하자"(예전 권장 1,800~3,600)
-    warn.append(f'본문 분량 {len(plain)}자(권장 1,800~5,000자, 시장 총평 포함)')
+if not 3500 <= len(plain) <= 7000:  # 2026-12-02 총평을 늘리며 3,500~7,000(예전 11/30 1,800~5,000)
+    warn.append(f'본문 분량 {len(plain)}자(권장 3,500~7,000자, 시장 총평 포함)')
 
 # ---- 숫자 대조: 묶음·원본·주문에 있는 숫자만
 src = open(os.path.join(ROOT, os.path.join(DIR, 'bundle.md') if DIR else f'core/bridge/bundle/{ED}.md'), encoding='utf-8').read()

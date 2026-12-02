@@ -239,7 +239,7 @@ def bridge_items():
     if NOW < at('08:35'):
         return
     hub = raw(ROOT_REPO, 'core/bridge/hub.json') or {}
-    item('bridge_pub', "Seok's Bridge 발행", '08:30', 'ok' if hub.get('date') == D else 'missing', f'hub.json {hub.get("date")}', None, None)
+    item('bridge_pub', "Seok's Bridge 발행", '07:50', 'ok' if hub.get('date') == D else 'missing', f'hub.json {hub.get("date")}', None, None)
 
 
 ROOT_REPO = 'hangseokemail-spec.github.io'
@@ -364,7 +364,7 @@ def content_items():
         item('content', '내용 검사', '07:15', 'bad', f'검사 실패: {type(e).__name__}', None, None, sev='low')
         return
     want = {'paper': D, 'bridge': D, 'wind': U.isoformat()}
-    need = {'paper': '07:00', 'bridge': '08:30', 'wind': '06:30'}
+    need = {'paper': '07:00', 'bridge': '07:50', 'wind': '06:30'}
     for r in rows:
         own = r.get('owner')
         if own not in want or r.get('pub') != want[own] or r.get('state') == 'skip':

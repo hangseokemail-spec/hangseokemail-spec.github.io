@@ -48,7 +48,7 @@
 ## 3. 앱과 저장소
 | 앱 | 주소 | 저장소(작업 → 화면) | 정기 |
 |---|---|---|---|
-| Seok's Bridge | /desk/ | 허브 `desk/`·`core/bridge/` | 화~토 06:43 제작 → 08:30 |
+| Seok's Bridge | /desk/ | 허브 `desk/`·`core/bridge/` | 화~토 06:43 제작 → 07:50(12/2 결정, 예전 08:30) |
 | Seok's Paper | /news/ | news-data(비공개 작업) → news | 화~토 04:26 → 07:00, 비상판 06:49, 저녁 점검 18:40 |
 | SEOKONOMY | /news/seokonomy/ | news-data → news | 토 06:26 → 07:30 |
 | 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 |

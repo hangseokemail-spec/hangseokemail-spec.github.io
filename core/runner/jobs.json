@@ -45,7 +45,7 @@
     "message": "Bridge 모델 엔진: 체결·평가 {utc_date}",
     "theirs": true
    },
-   "need_1201": "꼭(08:30 Bridge)",
+   "need_1201": "꼭(07:50 Bridge)",
    "tested": "4초(14:48 실제 올림 42d24d0)",
    "mem_measured": "RSS 25MB(1초)",
    "where": "server",
@@ -2145,11 +2145,11 @@
     {
      "repo": "hangseokemail-spec.github.io",
      "days": "2-6",
-     "from": "08:25",
-     "to": "08:35",
+     "from": "07:45",
+     "to": "07:55",
      "every_s": 30,
      "offset_s": 5,
-     "why": "Bridge 08:28:30 푸시(desk/·core/bridge) → 08:30 공개"
+     "why": "Bridge 07:48:30 푸시(desk/·core/bridge) → 07:50 공개(2026-12-02 선생님 결정, 예전 08:30)"
     }
    ],
    "checkouts": [
