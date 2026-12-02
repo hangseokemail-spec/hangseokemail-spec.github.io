@@ -5902,7 +5902,7 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2026-12-03T09:05",
+   "once": "2026-12-03T08:52",
    "once_until": "2026-12-03T13:00",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
