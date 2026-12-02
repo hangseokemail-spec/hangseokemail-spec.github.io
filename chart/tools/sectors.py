@@ -3,7 +3,7 @@
   python sectors.py <시세 캐시 폴더>
   → data/sectors.json : SPY + 섹터 ETF 11개의 1일·1주·1개월·3개월·6개월·연초 이후·1년 수익률, 200일선 대비 %
   → data/hilo.json    : 종목별 52주(252거래일, 종가 기준) 고점·저점 대비 %, 신고가(nh)·신저가(nl)
-시세는 chart-daily(fetch.py)가 받아 둔 캐시만 읽는다(새로 받지 않음).
+시세는 chart-daily(fetch.py)가 받아 둔 캐시만 읽는다(새로 받지 않음). 가벼운 작업(작은 자리, mem_mb 90).
 """
 import json, os, sys
 import pandas as pd
