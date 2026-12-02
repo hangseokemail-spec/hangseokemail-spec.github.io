@@ -1,4 +1,521 @@
 {
  "_설명": "공동 팩터·자료 등록부(PLAN 3-2절). 한 번 쌓기 시작한 자료는 판단에서 빠져도 수집을 멈추지 않는다. 단계: 관찰 → 사용 → 뺌(뺌이어도 수집은 계속).",
- "series": []
+ "series": [
+  {
+   "id": "dram:128gb_tlc",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "128Gb TLC 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:256gb_tlc",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "256Gb TLC 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:512gb_tlc",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "512Gb TLC 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr3_4gb_512mx8_1600_1866",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR3 4Gb 512Mx8 1600/1866 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr4_16gb_2gx8_3200",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR4 16Gb (2Gx8) 3200 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr4_16gb_2gx8_ett",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR4 16Gb (2Gx8) eTT 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr4_8gb_1gx8_3200",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR4 8Gb (1Gx8) 3200 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr4_8gb_1gx8_ett",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR4 8Gb (1Gx8) eTT 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr4_udimm_16gb_3200",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR4 UDIMM 16GB 3200 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr5_16gb_2gx8_4800_5600",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR5 16Gb (2Gx8) 4800/5600 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr5_16gb_2gx8_ett",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR5 16Gb (2Gx8) eTT 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr5_rdimm_32gb_4800_5600",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR5 RDIMM 32GB 4800/5600 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:ddr5_udimm_16gb_4800_5600",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "DDR5 UDIMM 16GB 4800/5600 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:gddr5_8gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "GDDR5 8Gb 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:gddr6_8gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "GDDR6 8Gb 현물 평균(tb_ModuleSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:microsd_128gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MicroSD 128GB 현물 평균(tb_MemCardSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:microsd_16gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MicroSD 16GB 현물 평균(tb_MemCardSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:microsd_32gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MicroSD 32GB 현물 평균(tb_MemCardSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:microsd_64gb",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MicroSD 64GB 현물 평균(tb_MemCardSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:mlc_32gb_4gbx8",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MLC 32Gb 4GBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:mlc_64gb_8gbx8",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "MLC 64Gb 8GBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:slc_1gb_128mbx8",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "SLC 1Gb 128MBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "dram:slc_2gb_256mbx8",
+   "stage": "관찰",
+   "src": "dramexchange",
+   "unit": "달러",
+   "freq": "평일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(과거 없음)",
+   "note": "SLC 2Gb 256MBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+  },
+  {
+   "id": "twse:rev_2303",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "UMC 월매출"
+  },
+  {
+   "id": "twse:rev_2308",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Delta 월매출"
+  },
+  {
+   "id": "twse:rev_2317",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Hon Hai 월매출"
+  },
+  {
+   "id": "twse:rev_2330",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "TSMC 월매출"
+  },
+  {
+   "id": "twse:rev_2345",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Accton 월매출"
+  },
+  {
+   "id": "twse:rev_2379",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Realtek 월매출"
+  },
+  {
+   "id": "twse:rev_2382",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Quanta 월매출"
+  },
+  {
+   "id": "twse:rev_2454",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "MediaTek 월매출"
+  },
+  {
+   "id": "twse:rev_3017",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "AVC 월매출"
+  },
+  {
+   "id": "twse:rev_3034",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Novatek 월매출"
+  },
+  {
+   "id": "twse:rev_3231",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Wistron 월매출"
+  },
+  {
+   "id": "twse:rev_3443",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "GUC 월매출"
+  },
+  {
+   "id": "twse:rev_3661",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Alchip 월매출"
+  },
+  {
+   "id": "twse:rev_3711",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "ASE 월매출"
+  },
+  {
+   "id": "twse:rev_5274",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "ASPEED 월매출"
+  },
+  {
+   "id": "twse:rev_5347",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "VIS 월매출"
+  },
+  {
+   "id": "twse:rev_6488",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "GlobalWafers 월매출"
+  },
+  {
+   "id": "twse:rev_6669",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Wiwynn 월매출"
+  },
+  {
+   "id": "twse:rev_8299",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Phison 월매출"
+  },
+  {
+   "id": "twse:rev_watch_sum",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~",
+   "note": "대만 AI·반도체 공급망 19사 월매출 합(2사까지 빠져도 셈) — semi 카드 깨짐 조건"
+  }
+ ]
 }
