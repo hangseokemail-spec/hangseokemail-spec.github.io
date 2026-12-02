@@ -39,6 +39,7 @@ INFO = {
     'DART_API_KEY': ('DART 오픈API 키', 'sudo seoks-secret DART_API_KEY', 'opendart.fss.or.kr > 인증키 신청·관리'),
     'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
     'KIWOOM': ('키움증권 REST API(조회 전용)', 'sudo seoks-secret KIWOOM_APP_KEY · KIWOOM_APP_SECRET', 'openapi.kiwoom.com > 앱키 관리(허용 IP 3.34.169.45 확인, 실전)'),
+    'ALPACA': ('알파카 시세 data API(조회 전용)', 'sudo seoks-secret ALPACA_API_KEY_ID · ALPACA_API_SECRET', 'alpaca.markets > Paper 계정 > API Keys(Regenerate)'),
     'KIS': ('한국투자증권 Open API', 'sudo seoks-secret KIS_APP_KEY · KIS_APP_SECRET', 'apiportal.koreainvestment.com > 앱 관리'),
     'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
     'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입·증권상품시세)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
@@ -52,7 +53,8 @@ JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FI
             'freeze': 'FINVIZ_KEY', 'deploy-site': 'CLOUDFLARE_API_TOKEN', 'stock-fund': 'DART_API_KEY',
             'nd-reddit-gemini': 'GEMINI_API_KEY', 'nd-gemini-tasks': 'GEMINI_API_KEY', 'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
             'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS',
-            'etf-kiwoom-nav': 'KIWOOM', 'kiwoom-kr': 'KIWOOM', 'kiwoom-us': 'KIWOOM'}
+            'etf-kiwoom-nav': 'KIWOOM', 'kiwoom-kr': 'KIWOOM', 'kiwoom-us': 'KIWOOM',
+            'alpaca-daily': 'ALPACA', 'alpaca-live': 'ALPACA', 'alpaca-news': 'ALPACA'}
 
 
 def now():
@@ -248,6 +250,17 @@ def c_kiwoom():
     return ('bad' if str(r.rc) in ('3', '8005', '8030', '8050', '8052') else 'err'), f'ka40003 {r.rc} {r.msg[:60]}'
 
 
+def c_alpaca():
+    """O-hq-알파카(12/3): 시세 data API 일봉 한 건(SPY, IEX) — 주문·계좌 주소는 부르지 않음."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+    import alpaca
+    c = alpaca.Client()
+    code, j = c.get('/v2/stocks/bars', {'symbols': 'SPY', 'timeframe': '1Day', 'limit': 1, 'feed': 'iex'}, tries=1)
+    if code == 200:
+        return 'ok', None
+    return ('bad' if code in (401, 403) else 'err'), f'bars {code}'
+
+
 def used_keys():
     """켜져 있는 작업이 실제로 쓰는 키만 검사(꺼 둔 기능의 키로 헛알림 안 가게 — 11/29 유튜브 수집 끈 뒤 YouTube 키가 거부로 나옴)."""
     try:
@@ -312,6 +325,12 @@ def run_checks():
             out['KIWOOM'] = {'status': st, 'expires': None, **({'why': why} if why else {})}
         except Exception as e:  # noqa
             out['KIWOOM'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    if env.get('ALPACA_API_KEY_ID') and env.get('ALPACA_API_SECRET'):
+        try:
+            st, why = c_alpaca()
+            out['ALPACA'] = {'status': st, 'expires': None, **({'why': why} if why else {})}
+        except Exception as e:  # noqa
+            out['ALPACA'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
     if env.get('NAVER_CLIENT_ID') and env.get('NAVER_CLIENT_SECRET'):
         if now().hour < 12:                     # 하루 1번 — 저녁 19:05 회차만(아침 07:50은 건너뜀)
             out['NAVER'] = {'status': 'skip', 'expires': None, 'why': '하루 1번(저녁 회차)만 확인'}

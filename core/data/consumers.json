@@ -50,6 +50,49 @@
         "etf": {"mode": "shadow", "feeds": ["etf_fund_flow"], "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만"},
         "hq": {"mode": "shadow", "feeds": ["kr_etf_daily"], "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인"}
       }
+    },
+    "alpaca": {
+      "name": "알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용)",
+      "code": "core/data/alpaca.py",
+      "keys": [
+        "ALPACA_API_KEY_ID",
+        "ALPACA_API_SECRET"
+      ],
+      "forbid": "주문·계좌 주소(api.alpaca.markets·paper-api.alpaca.markets)는 코드에 없음 — 호출기가 data.alpaca.markets 조회 세 주소만 허용",
+      "limit": "무료 분당 200회(머리말 X-RateLimit-Limit, 12/3 확인) · SIP는 15분 지난 값만(무료) · 장중 실시간은 IEX(거래소 한 곳)",
+      "server": "/srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+      "hub": "core/data/alpaca/status.json(daily·live 머리) · daily.json · daily_log.jsonl · core/data/feeds/status.json feed-alpaca-news",
+      "feeds": {
+        "us_daily": {
+          "job": "alpaca-daily 07:52(화~토)",
+          "what": "풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보"
+        },
+        "us_live": {
+          "job": "alpaca-live 00:35·02:35·04:35(미국 장중)",
+          "what": "스냅샷 최근 체결(IEX) vs 풀 quote.json"
+        },
+        "news": {
+          "job": "alpaca-news 08:10·20:10",
+          "what": "뉴스 → 사건 장부 kind alpaca_news(비공개 그림자)"
+        }
+      },
+      "consumers": {
+        "hq": {
+          "mode": "shadow",
+          "feeds": [
+            "us_daily",
+            "us_live"
+          ],
+          "use": "풀 미국 일봉·장중 교차 확인 — 2주 99%·10일이면 야후 429·실패 때 대체 원천 후보(회신 뒤 지휘 본부 판단)"
+        },
+        "paper": {
+          "mode": "shadow",
+          "feeds": [
+            "news"
+          ],
+          "use": "편집국이 쓸 수 있게 쌓기만 — 지금 지면에 안 씀"
+        }
+      }
     }
   },
   "consumers": {

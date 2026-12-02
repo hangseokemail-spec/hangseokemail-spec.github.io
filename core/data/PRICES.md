@@ -93,3 +93,17 @@ q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {�
 - 허브(작은 요약): `core/data/krx_etf/status.json`(기준일·건수·호출 수·빠진 칸) · `flows.json`(Active ETF 판 ETF마다 최근 5거래일 **(상장좌수 변화 × 그날 NAV) 합 = 설정(+)·환매(−) 어림, 억원** `f5`, 마지막 하루 `d1`, 순자산총액 `aum`) · `core/data/feeds/status.json` 'etf-krx-daily'(키움 NAV와 **같은 날** 대조 — 0.1% 안 일치 수·완전 일치·가장 큰 차이).
 - 쓰임(그림자부터): `core/etf/board.py`가 flows.json을 읽어 board.json ETF마다 `fund` 칸(값 없으면 칸 없음)과 머리 `fund_asof`. 화면(Bridge Active ETF 카드 '최근 5일 자금 유입' 한 줄, 사실만)은 08:45 뒤 desk 작업.
 - 트래픽: 공공데이터포털 개발계정 기본 **하루 10,000건(오퍼레이션마다)**. 이 작업은 하루 약 3~20건(첫날 채우기 포함).
+
+## 10. 알파카 원천 (O-hq-알파카, 2026-12-03)
+선생님 12/3 05:02 "알파카 오케이. 확인해보고". 알파카(alpaca.markets) 시세 data API(무료 Paper 계정 키, 서버에만)는 풀의 **미국 일봉·장중 그림자 원천**이다 — 앱은 알파카를 직접 부르지 않는다. 지금은 쌓고 비교만(점수·화면에 안 씀).
+- **코드**: `core/data/alpaca.py` 하나. 부르는 주소는 data.alpaca.markets의 `/v2/stocks/bars`·`/v2/stocks/snapshots`·`/v1beta1/news` 셋뿐 — 주문·계좌(api.alpaca.markets·paper-api)는 코드에 없고 호출기가 막는다. 키 `ALPACA_API_KEY_ID`·`ALPACA_API_SECRET`(secrets.example).
+- **무료 한도**: 분당 200회(응답 머리말 X-RateLimit-Limit, 12/3 시험). SIP(전 거래소 통합)는 **15분 지난 값만** — 그래서 일봉은 SIP로 받는다. 장중 실시간은 IEX(거래소 한 곳) — 체결가·거래량이 통합과 다를 수 있다(12/3 시험: 장중 QQQ IEX 609.75 vs SIP 608.45, 0.21%).
+- **풀 호출 수와 비교**: 일봉 655종목(지수 빼면 약 600)은 100개씩 묶어 하루 약 7회, 장중 130종목 스냅샷은 회차당 2회 — 분당 200회 한도의 몇 %도 안 쓴다(야후는 일봉 1종목 1회·장중 20개 묶음 7회).
+
+| 무엇 | 주소 | 작업(KST) | 두는 곳 | 쓰는 곳(mode) |
+|---|---|---|---|---|
+| 미국 일봉 그림자 | `/v2/stocks/bars` 1Day raw, SIP(안 되면 IEX) | `alpaca-daily` 화~토 07:52(prices-daily 07:40 뒤) | 서버 `alpaca/<날짜>/us_daily.json`·`us_shadow.json`, 허브 `core/data/alpaca/status.json`·`daily.json`·`daily_log.jsonl`, `core/data/prices/status.json` `alpaca.알파카 일치율` | 풀(야후) 같은 날 close와 0.3%(0.05% 안은 near) — 야후에 그날 봉이 없고 알파카엔 있으면 **대체 후보**. 2주 99%·10일이면 `backup_candidate` → 지휘 본부가 '야후 429·실패 때 알파카' 판단(shadow) |
+| 장중 그림자 | `/v2/stocks/snapshots` IEX 최근 체결 | `alpaca-live` 00:35·02:35·04:35(미국 장중, 휴장 건너뜀) | 서버 `alpaca/<날짜>/live.jsonl`(커밋 없음) → 허브 `status.json` `live`(alpaca-daily가 묶음) | 풀 quote.json(야후 spark)과 0.3% 대조(shadow) |
+| 뉴스 | `/v1beta1/news` | `alpaca-news` 08:10·20:10 | 사건 장부 kind `alpaca_news`(비공개, 등급 C, `metrics.shadow`) · 상태 `core/data/feeds/status.json` `feed-alpaca-news` | Paper 편집국이 `get_events(kinds='alpaca_news')`로 쓸 수 있게 쌓기만(지금 지면에 안 씀) |
+- 손 실행: `core/runner/kick/alpaca-daily.txt`(또는 `alpaca-news.txt`)를 한 줄 바꿔 푸시. 키·통로 시험은 `probe-alpaca`(→ `core/ops/probe_alpaca.json`). 키 확인은 key-health(`ALPACA`).
+- 보관: 서버 날짜 폴더 90일(alpaca.py가 지움). 일봉은 야후·알파카에서 언제든 다시 받을 수 있어 드라이브로 옮기지 않는다.

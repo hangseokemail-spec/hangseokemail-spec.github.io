@@ -383,6 +383,14 @@ def status(hub):
         out['kiwoom'] = {'키움 일치율': s.get('match_rate'), '2주 일치율': s.get('rate_14d'), '2주 날 수': s.get('days_14d'),
                          'asof': kw.get('asof'), 'compared': s.get('compared'), 'diff_n': s.get('diff_n'),
                          '전환 후보': s.get('switch_candidate'), 'src': 'core/data/kiwoom/kr_shadow.json'}
+    try:  # O-hq-알파카(12/3): 미국 일봉 알파카 그림자 — '알파카 일치율'(2주 99%·10일이면 야후 실패 때 대체 후보)
+        al = (jload(os.path.join(hub, 'core', 'data', 'alpaca', 'status.json'), {}) or {}).get('daily') or {}
+        if al.get('compared'):
+            out['alpaca'] = {'알파카 일치율': al.get('알파카 일치율'), '2주 일치율': al.get('rate_14d'), '2주 날 수': al.get('days_14d'),
+                             'asof': al.get('asof'), 'feed': al.get('feed'), 'compared': al.get('compared'), 'diff_n': al.get('diff_n'),
+                             '대체 후보': al.get('backup_candidate'), 'src': 'core/data/alpaca/status.json'}
+    except Exception:
+        pass
     d = os.path.join(hub, 'core', 'data', 'prices')
     os.makedirs(d, exist_ok=True)
     jsave(os.path.join(d, 'status.json'), out, indent=1)

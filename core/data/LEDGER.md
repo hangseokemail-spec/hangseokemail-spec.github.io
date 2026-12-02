@@ -26,6 +26,7 @@
 | `feed-industry` | 매일 18:25 | 대만 대표 19사 월매출 `twse:rev_<코드>`·합계 `twse:rev_watch_sum` + DRAMeXchange 현물 `dram:<품목>`(평일) + 관세청 반도체 수출 `customs:exp_hs8542`·`hs854232`. DATA_GO_KR_KEY |
 | `feed-reports` | 매시 52분 | 드라이브 경제 리포트함 → 사건 `report`(비공개, A·B) |
 | `feed-blogs` | 05:40·12:10·18:10·22:10 | 선생님 이웃 네이버 블로그 6곳 공개 RSS → 사건 `blog`(비공개, 등급 C + `metrics.tier` `neighbor_blog`·`weight` 1.2, 제목·링크·시각·RSS 요약만, 종목 키 태그). 검색 API 안 씀. 상태 `feed-blogs.blogs`(채널 제목·마지막 글·실패 수·14일 stale) (12/2 O-hq-블로그RSS) |
+| `alpaca-news` | 08:10·20:10 | 알파카 /v1beta1/news(무료 키, 시세 data API) → 사건 `alpaca_news`(비공개, 등급 C, `metrics.shadow` — 그림자, 지금 앱·화면에 안 씀). 상태 `feed-alpaca-news` (12/3 O-hq-알파카, PRICES.md 10절) |
 - 손으로 다시 돌리기: `core/runner/triggers/<작업>` 파일 내용을 바꿔 푸시.
 - 12/2 시험: SEC(MSFT 공시 60건·분기 capex 2025Q1 16.8→2026Q3 39.4억 달러… 단위 10억), 대만 월매출 20줄·DRAM 23품목 정상. Nasdaq·관세청은 이 대화 자리에서 막혀 서버 첫 실행으로 확인.
 
