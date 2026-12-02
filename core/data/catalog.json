@@ -1,0 +1,2474 @@
+{
+ "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
+ "updated": "2026-12-03T05:56+09:00",
+ "counts": {
+  "미국 가격": 6,
+  "국내 가격": 3,
+  "ETF": 6,
+  "매크로·유동성": 25,
+  "심리·포지션": 16,
+  "원자재": 2,
+  "사건 확률": 3,
+  "실적·기업": 10,
+  "뉴스·리포트": 8
+ },
+ "by_status": {
+  "공식": 18,
+  "그림자": 54,
+  "표시 전용": 2,
+  "쉼": 0,
+  "막힘": 5
+ },
+ "total": 79,
+ "new_today": [
+  "alpaca:us_daily",
+  "alpaca:us_live",
+  "kiwoom:kr_daily",
+  "kiwoom:kr_etf_nav",
+  "kiwoom:kr_etf_all",
+  "datagokr_etf:etf_fund_flow",
+  "datagokr_etf:kr_etf_daily",
+  "macro_free:tga_daily",
+  "macro_more:us_mmf",
+  "macro_more:us_ratios",
+  "kiwoom:kr_flow",
+  "kiwoom:us_rank",
+  "macro_free:vix_term",
+  "macro_more:aaii",
+  "macro_more:kr_flow_daily",
+  "macro_more:us_breadth",
+  "macro_more:us_cboe",
+  "macro_more:us_margin",
+  "macro_more:us_short",
+  "eia",
+  "macro_cmdty",
+  "macro_free:event_odds",
+  "finnhub:earnings_cal",
+  "finnhub:insider",
+  "finnhub:reco",
+  "alpaca:news"
+ ],
+ "blocked": [
+  {
+   "id": "datagokr_etf:etf_fund_flow",
+   "name": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합",
+   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천"
+  },
+  {
+   "id": "datagokr_etf:kr_etf_daily",
+   "name": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가",
+   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천"
+  },
+  {
+   "id": "macro_more:edgar_form4",
+   "name": "edgar_form4 — Finnhub 내부자 거래가 12/3 무료로 됨",
+   "alt": "Finnhub 내부자 거래가 12/3 무료로 됨(fh-weekly) — EDGAR Form 4는 Finnhub가 막히면"
+  },
+  {
+   "id": "macro_more:eps_revision",
+   "name": "eps_revision — Finnhub /stock/eps-estimate는 유료",
+   "alt": "Finnhub /stock/eps-estimate는 유료 — 무료 대안 없음"
+  },
+  {
+   "id": "macro_more:kr_credit_deposit",
+   "name": "kr_credit_deposit — 키움 신용잔고·고객예탁금 TR은 규격 확인 전",
+   "alt": "키움 신용잔고·고객예탁금 TR은 규격 확인 전(추측으로 TR을 더하지 않음)"
+  }
+ ],
+ "stale": [
+  "ledger:feed-reports"
+ ],
+ "keys_bad": [
+  "DATA_GO_KR_KEY"
+ ],
+ "keys_unknown": [
+  "TG_API_HASH",
+  "TG_API_ID"
+ ],
+ "items": [
+  {
+   "id": "pool:live",
+   "name": "장중 지금 가격(공동 시세 풀 quote.json)",
+   "cat": "미국 가격",
+   "source": "야후(공동 시세 풀)",
+   "jobs": [
+    "prices-live"
+   ],
+   "freq": "미국 장중 5분마다",
+   "where": "서버 /srv/seoks/data/prices/quote.json",
+   "hub": "core/data/prices/status.json",
+   "last": "2026-12-03 05:36",
+   "read": "core/data/prices.py get_quote(['SPY'], max_age_min=10)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "picker",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "note": "종목 131/131",
+   "since": "2026-12-01",
+   "fresh": "ok",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "id": "pool:us_daily",
+   "name": "미국 일봉(공동 시세 풀 — 분할 반영 OHLC·조정가, 1985~)",
+   "cat": "미국 가격",
+   "source": "야후·네이버(공동 시세 풀)",
+   "jobs": [
+    "prices-daily"
+   ],
+   "freq": "06:12·06:26 예비(묵은 것만)·07:40 예비(묵은 것만)",
+   "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
+   "hub": "core/data/prices/status.json",
+   "last": "2026-12-02 07:40",
+   "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "picker",
+     "mode": "shadow",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "name": "TOP100"
+    },
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "종목 1292개(앱별 picker 544, stock 890, top100 126, bridge 16, paper 25, wind 11) · 규칙 core/data/PRICES.md",
+   "since": "2026-12-01",
+   "max_age_h": 73.5,
+   "fresh": "ok",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "id": "alpaca:us_daily",
+   "name": "풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보",
+   "cat": "미국 가격",
+   "source": "알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용)",
+   "keys": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "jobs": [
+    "alpaca-daily"
+   ],
+   "freq": "화~토 07:52",
+   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "hub": "core/data/alpaca/status.json",
+   "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "hq",
+     "mode": "shadow",
+     "use": "풀 미국 일봉·장중 교차 확인 — 2주 99%·10일이면 야후 429·실패 때 대체 원천 후보(회신 뒤 지휘 본부 판단)",
+     "name": "지휘 본부"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "미국 일봉 대체 2순위(키움 다음) — 야후 실패 때 비교만(O-top100-미국일봉대체)",
+     "name": "TOP100"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:43",
+   "max_age_h": 75.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "alpaca:us_live",
+   "name": "스냅샷 최근 체결(IEX) vs 풀 quote.json",
+   "cat": "미국 가격",
+   "source": "알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용)",
+   "keys": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "jobs": [
+    "alpaca-live"
+   ],
+   "freq": "화~토 00:35·02:35·04:35",
+   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "hub": "core/data/alpaca/status.json",
+   "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "hq",
+     "mode": "shadow",
+     "use": "풀 미국 일봉·장중 교차 확인 — 2주 99%·10일이면 야후 429·실패 때 대체 원천 후보(회신 뒤 지휘 본부 판단)",
+     "name": "지휘 본부"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:43",
+   "max_age_h": 71.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "toss:us_daily",
+   "name": "토스 미국 일봉(수정주가 최근 5개)·종가 대조",
+   "cat": "미국 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-close"
+   ],
+   "where": "서버 /srv/seoks/share/toss/latest/us_daily.json · 비공개 seoks-ledger snap/toss/latest/us_daily.json",
+   "read": "core/toss/read.py close_map('us_daily')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "picker",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "stock",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "야후 종가 교차 확인·실패 종목 보충. 공개에는 계산 결과만, 출처 '토스증권'",
+   "since": "2026-11-29",
+   "freq": "화~토 06:07·06:20·07:05",
+   "max_age_h": 74.0,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "toss:us_live",
+   "name": "토스 미국 장중 현재가(웹소켓 실시간 포함)",
+   "cat": "미국 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-live",
+    "toss-stream-watch"
+   ],
+   "where": "서버 공유 폴더에만(커밋 안 함)",
+   "read": "core/toss/read.py live_map() · price_map('us_live', max_age_h=1)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "picker",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "평일 5분마다(22~23시)·22:00·22:30·23:00·23:30 / 화~토 30분마다(00~05시)·5분마다(00~06시)",
+   "max_age_h": 66.1,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "pool:kr_daily",
+   "name": "국내 일봉(공동 시세 풀 — 코스피·코스닥·국내 ETF)",
+   "cat": "국내 가격",
+   "source": "야후·네이버(공동 시세 풀)",
+   "jobs": [
+    "prices-kr"
+   ],
+   "freq": "16:40·17:20 예비(묵은 것만)",
+   "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
+   "hub": "core/data/prices/status.json",
+   "last": "2026-12-02 17:21",
+   "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "picker",
+     "mode": "shadow",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "name": "TOP100"
+    },
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "종목 1292개(앱별 picker 544, stock 890, top100 126, bridge 16, paper 25, wind 11) · 규칙 core/data/PRICES.md",
+   "since": "2026-12-01",
+   "max_age_h": 74.3,
+   "fresh": "ok",
+   "first_seen": "2026-12-01"
+  },
+  {
+   "id": "kiwoom:kr_daily",
+   "name": "국내 일봉(수정주가) 최근 5봉 — 풀(야후·네이버)과 같은 날 종가 대조, 0.2% 넘으면 기록",
+   "cat": "국내 가격",
+   "source": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+   "keys": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "jobs": [
+    "prices-kr"
+   ],
+   "freq": "평일 16:40·17:20",
+   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/status.json",
+   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "prices_kr",
+     "mode": "shadow",
+     "use": "공동 시세 풀 국내 일봉 — 2주 일치율 99% 넘으면 국내 1순위 전환 후보(전략실 판단)",
+     "name": "시세 풀(국내 일봉)"
+    }
+   ],
+   "note": "ka10081",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:29",
+   "max_age_h": 74.3,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "toss:kr_index",
+   "name": "토스 코스피·코스닥·국채 2~30년·랭킹·환율(kr_index·kr_rank·fx)",
+   "cat": "국내 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-kr-close"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/{kr_index,kr_rank,fx}.json",
+   "read": "core/toss/read.py load('kr_index') · load('fx')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "평일 15:45·16:20",
+   "max_age_h": 74.4,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "etf:board",
+   "name": "Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리)",
+   "cat": "ETF",
+   "source": "운용사 홈페이지·WiseReport·키움·공공데이터",
+   "jobs": [
+    "etf-board",
+    "etf-us-changes"
+   ],
+   "where": "core/etf/board.json · 비공개 seoks-ledger snap/etf/us_changes/<발행일>.json",
+   "read": "json core/etf/board.json",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "hub": "core/etf/board.json",
+   "since": "2026-11-30",
+   "freq": "평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50",
+   "last": "2026-12-03 03:51",
+   "max_age_h": 65.7,
+   "fresh": "ok",
+   "first_seen": "2026-11-30"
+  },
+  {
+   "id": "home_pc",
+   "name": "RISE 2개 그날 보유(KB 사이트가 서버 IP 차단) — 꺼지면 WiseReport로 하루 늦게",
+   "cat": "ETF",
+   "source": "선생님 집 컴퓨터(내장 브라우저 예약 08:10·19:10)",
+   "where": "seoks-ledger snap/etf/home/RISE-<날짜>.json(비공개)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "etf",
+     "mode": "primary",
+     "use": "Active ETF 판 RISE 그날 보유(O-etf-5)",
+     "name": "Active ETF"
+    }
+   ],
+   "fresh": "-"
+  },
+  {
+   "id": "kiwoom:kr_etf_nav",
+   "name": "Active ETF 53개 NAV·괴리율·추적오차(O-etf-6)",
+   "cat": "ETF",
+   "source": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+   "keys": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "jobs": [
+    "etf-kiwoom-nav"
+   ],
+   "freq": "평일 16:25·18:05",
+   "where": "core/etf/nav.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/etf/nav.json",
+   "read": "json core/etf/nav.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "etf",
+     "mode": "primary",
+     "use": "Active ETF 탭 괴리율·NAV(O-etf-6 — 이미 화면 몫)",
+     "name": "Active ETF"
+    }
+   ],
+   "note": "ka40003",
+   "since": "2026-12-03",
+   "last": "2026-12-03 04:59",
+   "max_age_h": 73.3,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kiwoom:kr_etf_all",
+   "name": "국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량",
+   "cat": "ETF",
+   "source": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+   "keys": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "jobs": [
+    "kiwoom-kr"
+   ],
+   "freq": "평일 16:30",
+   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/status.json",
+   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "etf",
+     "mode": "shadow",
+     "use": "Active ETF 탭·Bridge 국내 ETF — ka40003 값과 서로 대조(nav_check), 화면엔 아직 안 씀",
+     "name": "Active ETF"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀 · 국내 ETF 괴리율 그림자(O-bridge-국내ETF괴리)",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "use": "Stock 국내 ETF 목록 2순위(서버 etf_all.json — stock/tools/fetch_data.py pool_etf_list). 가격 ka1008…",
+     "name": "Seok's Stock"
+    }
+   ],
+   "note": "ka40004",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:29",
+   "max_age_h": 75.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "datagokr_etf:etf_fund_flow",
+   "name": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합",
+   "cat": "ETF",
+   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
+   "keys": [
+    "DATA_GO_KR_KEY"
+   ],
+   "jobs": [
+    "etf-krx-probe-retry",
+    "etf-krx-daily"
+   ],
+   "freq": "평일 14:10·17:10",
+   "where": "core/data/krx_etf/status.json · core/data/krx_etf/flows.json · core/ops/probe_datagokr_etf.json · core/ops/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "hub": "core/data/krx_etf/status.json",
+   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
+   "status": "막힘",
+   "apps": [
+    {
+     "app": "etf",
+     "mode": "shadow",
+     "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만",
+     "name": "Active ETF"
+    }
+   ],
+   "note": "계산",
+   "since": "2026-12-03",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "datagokr_etf:kr_etf_daily",
+   "name": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가",
+   "cat": "ETF",
+   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
+   "keys": [
+    "DATA_GO_KR_KEY"
+   ],
+   "jobs": [
+    "etf-krx-probe-retry",
+    "etf-krx-daily"
+   ],
+   "freq": "평일 14:10·17:10",
+   "where": "core/data/krx_etf/status.json · core/data/krx_etf/flows.json · core/ops/probe_datagokr_etf.json · core/ops/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "hub": "core/data/krx_etf/status.json",
+   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
+   "status": "막힘",
+   "apps": [
+    {
+     "app": "hq",
+     "mode": "shadow",
+     "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인",
+     "name": "지휘 본부"
+    },
+    {
+     "app": "stock",
+     "mode": "primary",
+     "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3",
+     "name": "Seok's Stock"
+    }
+   ],
+   "note": "getETFPriceInfo(_V2)",
+   "since": "2026-12-03",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "ecos:base_rate",
+   "name": "722Y001/M/0101000 한국은행 기준금리",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_base_rate.json",
+   "hub": "core/series/ecos_base_rate.json",
+   "read": "json core/series/ecos_base_rate.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_base_rate.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "use": "국내 ETF 백테스트 해석(금리·환율 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Stock"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:current_account",
+   "name": "301Y013/M/000000 경상수지(백만달러)",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_current_account.json",
+   "hub": "core/series/ecos_current_account.json",
+   "read": "json core/series/ecos_current_account.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_current_account.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:exports",
+   "name": "901Y118/M/T002 수출금액(통관, 천달러)",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_exports.json",
+   "hub": "core/series/ecos_exports.json",
+   "read": "json core/series/ecos_exports.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_exports.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:key100",
+   "name": "KeyStatisticList 100대 통계지표 최신 값",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_key100.json",
+   "hub": "core/series/ecos_key100.json",
+   "read": "json core/series/ecos_key100.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_key100.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:ktb10y",
+   "name": "817Y002/D/010210000 국고채 10년",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_ktb10y.json",
+   "hub": "core/series/ecos_ktb10y.json",
+   "read": "json core/series/ecos_ktb10y.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_ktb10y.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "use": "국내 ETF 백테스트 해석(금리·환율 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Stock"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:ktb3y",
+   "name": "817Y002/D/010200000 국고채 3년",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_ktb3y.json",
+   "hub": "core/series/ecos_ktb3y.json",
+   "read": "json core/series/ecos_ktb3y.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_ktb3y.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "use": "국내 ETF 백테스트 해석(금리·환율 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Stock"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:m2",
+   "name": "161Y005/M/BBHS00 M2(평잔, 계절조정)",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_m2.json",
+   "hub": "core/series/ecos_m2.json",
+   "read": "json core/series/ecos_m2.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_m2.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "id": "ecos:usdkrw",
+   "name": "731Y001/D/0000001 원/달러 매매기준율",
+   "cat": "매크로·유동성",
+   "source": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
+   "keys": [
+    "ECOS_API_KEY"
+   ],
+   "jobs": [
+    "macro-ecos"
+   ],
+   "freq": "평일 18:20",
+   "where": "core/series/ecos_usdkrw.json",
+   "hub": "core/series/ecos_usdkrw.json",
+   "read": "json core/series/ecos_usdkrw.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_usdkrw.json) · 코드 core/data/feed_ecos.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 판단 재료(금리·환율·수출 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국면 숫자 확인(원/달러·국고채) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "stock",
+     "mode": "shadow",
+     "use": "국내 ETF 백테스트 해석(금리·환율 국면) — 화면엔 아직 안 씀",
+     "name": "Seok's Stock"
+    }
+   ],
+   "last": "2026-12-03 05:32",
+   "max_age_h": 75.0,
+   "fresh": "ok"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:BAMLH0A0HYM2",
+   "name": "하이일드 스프레드 (fred:BAMLH0A0HYM2)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:BAMLH0A0HYM2'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:CPIAUCSL",
+   "name": "소비자물가(CPI) (fred:CPIAUCSL)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:CPIAUCSL'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:DFF",
+   "name": "연방기금 실효금리 (fred:DFF)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:DFF'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:DGS10",
+   "name": "미 10년물 금리 (fred:DGS10)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:DGS10'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:DGS2",
+   "name": "미 2년물 금리 (fred:DGS2)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:DGS2'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:DTWEXBGS",
+   "name": "달러 지수(광의) (fred:DTWEXBGS)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:DTWEXBGS'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:ICSA",
+   "name": "신규 실업수당 청구 (fred:ICSA)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:ICSA'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:RRPONTSYD",
+   "name": "역레포 잔액 (fred:RRPONTSYD)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:RRPONTSYD'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:T10Y2Y",
+   "name": "10년−2년 (fred:T10Y2Y)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:T10Y2Y'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:T10Y3M",
+   "name": "10년−3개월 (fred:T10Y3M)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:T10Y3M'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:UNRATE",
+   "name": "실업률 (fred:UNRATE)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:UNRATE'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:VIXCLS",
+   "name": "VIX (fred:VIXCLS)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:VIXCLS'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:WALCL",
+   "name": "연준 총자산 (fred:WALCL)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:WALCL'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:WTREGEN",
+   "name": "재무부 일반계정(TGA) (fred:WTREGEN)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:WTREGEN'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-02 16:00",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "macro_free:tga_daily",
+   "name": "TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름",
+   "cat": "매크로·유동성",
+   "source": "가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03)",
+   "jobs": [
+    "macro-tga-daily"
+   ],
+   "freq": "화~토 06:40·19:40",
+   "where": "core/series/tga_daily.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
+   "hub": "core/series/tga_daily.json",
+   "read": "json core/series/tga_daily.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/tga_daily.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) …",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "순유동성 일별판(WALCL−TGA 일별−RRP)·VIX/VIX3M·사건 확률 심리 그림자(O-seoks-무료원천그림자) — 점수는 검증실 심사 뒤",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "아침 총평 재료로 읽을 수 있음 — 판단 반영은 COMMITTEE 규칙대로",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:26",
+   "max_age_h": 62.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_mmf",
+   "name": "표시 전용. 봇 차단(12/3 시험 403) — 막히면 빈 채로",
+   "cat": "매크로·유동성",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-weekly"
+   ],
+   "freq": "금 10:10",
+   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
+   "hub": "core/data/macro_more/status.json",
+   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "note": "ICI 주간 MMF",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_ratios",
+   "name": "HYG÷IEF·구리÷금, M11·M12(60일 변화율)",
+   "cat": "매크로·유동성",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-daily"
+   ],
+   "freq": "화~토 06:36·07:50",
+   "where": "core/series/us_ratios.json",
+   "hub": "core/series/us_ratios.json",
+   "read": "json core/series/us_ratios.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_ratios.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "시장 폭·신용 가격·풋콜·신용잔고 그림자 — 점수는 시뮬레이션 통과분만(core/factors/macro_trial_2026-12-03_*)",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "풀 HYG·IEF(수정종가)·HG=F·GC=F",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 73.8,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kis:kr",
+   "name": "한국투자증권 국내 신용÷예탁·펀드·전망(kr_funds·kr_view)",
+   "cat": "심리·포지션",
+   "source": "한국투자증권",
+   "keys": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "jobs": [
+    "kis-kr-funds",
+    "kis-kr-view"
+   ],
+   "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json",
+   "read": "core/toss/read.py load('kr_funds', src='kis')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "평일 15:50·18:45 / 화~토 07:15",
+   "max_age_h": 59.6,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "kis:us",
+   "name": "한국투자증권 미국 신고가·수급·뉴스(us_breadth·us_flow·us_news)",
+   "cat": "심리·포지션",
+   "source": "한국투자증권",
+   "keys": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "jobs": [
+    "kis-us-close",
+    "kis-us-news"
+   ],
+   "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json",
+   "read": "core/toss/read.py load('us_breadth', src='kis')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "guru13f",
+     "name": "구루 13F"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "note": "거래소당 100개 한도 — summary.capped면 '일부'",
+   "since": "2026-11-29",
+   "freq": "화~토 06:25·06:28·07:10 / 매일 18:35",
+   "max_age_h": 27.0,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "kiwoom:kr_flow",
+   "name": "업종별 투자자 순매수(억원)·외국인/기관 매매 상위",
+   "cat": "심리·포지션",
+   "source": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+   "keys": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "jobs": [
+    "kiwoom-kr"
+   ],
+   "freq": "평일 16:30",
+   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/status.json",
+   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "한국 시장 한 줄 원자료(외국인·기관·개인 순매수) — 지금 지면에 안 씀 — 편집국 판단(O-paper-키움수급)",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀 · 국내 ETF 괴리율 그림자(O-bridge-국내ETF괴리)",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "ka10051·ka90009",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:29",
+   "max_age_h": 75.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kiwoom:us_rank",
+   "name": "미국 신고가/신저가·(시총·거래대금 상위는 api-id 확인 뒤)",
+   "cat": "심리·포지션",
+   "source": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+   "keys": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "jobs": [
+    "kiwoom-us"
+   ],
+   "freq": "화~토 06:20",
+   "where": "core/data/kiwoom/status.json · core/data/kiwoom/kr_shadow.json · core/data/kiwoom/kr_etf.json · core/data/kiwoom/kr_flow.json · core/data/kiwoom/us.json · core/data/kiwoom/kr_shadow_log.jsonl · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo…",
+   "hub": "core/data/kiwoom/status.json",
+   "read": "json core/data/kiwoom/status.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "picker",
+     "mode": "shadow",
+     "use": "신고가 개수 교차 확인(Picker hilo vs 키움) · 미국 업종별 기간 수익률(usa23000) 섹터 흐름 대조(O-picker-키움교차)",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "시장 폭 nh/nl 교차 확인(Finviz vs 키움) — 점수 편입은 검증실 심사 뒤(O-seoks-키움폭)",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "usa24101 외(규격 확인 중)",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:29",
+   "max_age_h": 75.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_free:vix_term",
+   "name": "VIX 기간 구조(VIX/VIX3M)",
+   "cat": "심리·포지션",
+   "source": "가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03)",
+   "jobs": [
+    "prices-daily"
+   ],
+   "freq": "화~토 06:12·06:26·07:40",
+   "where": "core/series/tga_daily.json · core/series/event_odds.json · core/data/macro_free/status.json · core/data/macro_free/calls.jsonl · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
+   "hub": "core/data/macro_free/status.json",
+   "read": "core/data/prices.py get_daily(['^VIX3M']) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) …",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "순유동성 일별판(WALCL−TGA 일별−RRP)·VIX/VIX3M·사건 확률 심리 그림자(O-seoks-무료원천그림자) — 점수는 검증실 심사 뒤",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "야후(풀)",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:26",
+   "max_age_h": 73.5,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:aaii",
+   "name": "봇 차단(12/3 시험 403) — 손 입력 그대로, 열리면 자동",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-weekly"
+   ],
+   "freq": "금 10:10",
+   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
+   "hub": "core/data/macro_more/status.json",
+   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "note": "aaii.com sentiment.xls",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:kr_flow_daily",
+   "name": "코스피·코스닥 외국인·기관·개인·연기금 순매수(억원) — M13·Paper 한국면·Bridge 한국 판단(토스 그림자 '국내 신용÷예탁'과 대조)",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "kiwoom-flow-hist",
+    "kiwoom-kr"
+   ],
+   "freq": "평일 16:30",
+   "where": "core/series/us_breadth.json · core/series/us_ratios.json · core/series/us_cboe.json · core/series/us_short.json · core/series/us_margin.json · core/series/us_mmf.json · core/series/kr_flow_daily.json · core/data/macro_more/status.json",
+   "hub": "core/data/macro_more/status.json",
+   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "키움 ka10051 종합 줄",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 75.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_breadth",
+   "name": "200일선·50일선 위 비율, 등락선, 52주 신고가−신저가, M10(200일선 위 비율 60일 변화). 지금 구성 종목 기준(생존 편향)",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-daily"
+   ],
+   "freq": "화~토 06:36·07:50",
+   "where": "core/series/us_breadth.json",
+   "hub": "core/series/us_breadth.json",
+   "read": "json core/series/us_breadth.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_breadth.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "시장 폭·신용 가격·풋콜·신용잔고 그림자 — 점수는 시뮬레이션 통과분만(core/factors/macro_trial_2026-12-03_*)",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "공동 시세 풀 일봉(S&P500 chart/db/universe.json, 나스닥100 nasdaq.com 목록 중 풀에 있는 것)",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 73.8,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_cboe",
+   "name": "풋콜 전체·주식·지수·SPX·VIX·ETP(오늘부터 쌓임), SKEW(2023~) — 풍향계 손 입력 pc 자동화(손 입력은 대조용)",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-daily"
+   ],
+   "freq": "화~토 06:36·07:50",
+   "where": "core/series/us_cboe.json",
+   "hub": "core/series/us_cboe.json",
+   "read": "json core/series/us_cboe.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cboe.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "시장 폭·신용 가격·풋콜·신용잔고 그림자 — 점수는 시뮬레이션 통과분만(core/factors/macro_trial_2026-12-03_*)",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 73.8,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_margin",
+   "name": "증거금 계좌 차변 잔고(2018~) — 풍향계 손 입력 margin 자동화(손 입력은 대조용)",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-weekly"
+   ],
+   "freq": "금 10:10",
+   "where": "core/series/us_margin.json",
+   "hub": "core/series/us_margin.json",
+   "read": "json core/series/us_margin.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_margin.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "시장 폭·신용 가격·풋콜·신용잔고 그림자 — 점수는 시뮬레이션 통과분만(core/factors/macro_trial_2026-12-03_*)",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "FINRA 신용잔고 월간 엑셀",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:us_short",
+   "name": "공매도 거래 비중 시장 전체·TOP100 종목(최근 120거래일)",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "jobs": [
+    "macro-more-short"
+   ],
+   "freq": "화~토 09:15·21:15",
+   "where": "core/series/us_short.json",
+   "hub": "core/series/us_short.json",
+   "read": "json core/series/us_short.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_short.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "",
+     "name": "TOP100"
+    }
+   ],
+   "note": "FINRA Reg SHO 일별 CNMSshvol",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:42",
+   "max_age_h": 63.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "toss:kr_flow",
+   "name": "토스 코스피·코스닥 투자자별 매수·매도 대금(최근 5일)",
+   "cat": "심리·포지션",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-kr-flow"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/kr_flow.json",
+   "read": "core/toss/read.py load('kr_flow')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "평일 18:30·20:40",
+   "max_age_h": 72.8,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "toss:us_rank",
+   "name": "토스 고객 거래대금 상위·급등락 수(서학개미 관심)",
+   "cat": "심리·포지션",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-close"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/us_rank.json",
+   "read": "core/toss/read.py load('us_rank')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "guru13f",
+     "name": "구루 13F"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "화~토 06:07·06:20·07:05",
+   "max_age_h": 74.0,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "macro_more:edgar_form4",
+   "name": "edgar_form4 — Finnhub 내부자 거래가 12/3 무료로 됨",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "status": "막힘",
+   "note": "Finnhub 내부자 거래가 12/3 무료로 됨(fh-weekly) — EDGAR Form 4는 Finnhub가 막히면",
+   "alt": "Finnhub 내부자 거래가 12/3 무료로 됨(fh-weekly) — EDGAR Form 4는 Finnhub가 막히면",
+   "since": "2026-12-03",
+   "fresh": "-",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:eps_revision",
+   "name": "eps_revision — Finnhub /stock/eps-estimate는 유료",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "status": "막힘",
+   "note": "Finnhub /stock/eps-estimate는 유료 — 무료 대안 없음",
+   "alt": "Finnhub /stock/eps-estimate는 유료 — 무료 대안 없음",
+   "since": "2026-12-03",
+   "fresh": "-",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_more:kr_credit_deposit",
+   "name": "kr_credit_deposit — 키움 신용잔고·고객예탁금 TR은 규격 확인 전",
+   "cat": "심리·포지션",
+   "source": "시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03)",
+   "status": "막힘",
+   "note": "키움 신용잔고·고객예탁금 TR은 규격 확인 전(추측으로 TR을 더하지 않음)",
+   "alt": "키움 신용잔고·고객예탁금 TR은 규격 확인 전(추측으로 TR을 더하지 않음)",
+   "since": "2026-12-03",
+   "fresh": "-",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "eia",
+   "name": "WCESTUS1 원유 상업 재고(SPR 제외, 천 배럴) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 · WCRFPUS2 미국 원유 생산(천 배럴/일) · WPUL…",
+   "cat": "원자재",
+   "source": "미국 에너지정보청 EIA 주간 석유 현황(api.eia.gov v2, 무료 키, 조회 전용)",
+   "keys": [
+    "EIA_API_KEY"
+   ],
+   "jobs": [
+    "macro-eia"
+   ],
+   "freq": "목 06:05 / 금 06:05",
+   "where": "core/series/us_eia.json",
+   "hub": "core/series/us_eia.json",
+   "read": "json core/series/us_eia.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_eia.json) · 코드 core/data/feed_eia.py · 시험 core/runner/probe_keys.py --only…",
+   "status": "표시 전용",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "display",
+     "use": "매크로 보조판 원자재 줄 '원유 재고 5년 평균 대비 ±%·전주 변화'(08:45 뒤, 점수 밖) · M17 시험 통과 시 유동성 축(사전등록 core/fact…",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "paper",
+     "mode": "display",
+     "use": "목요일 호 원자재 숫자(재고·생산·가동률) — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "display",
+     "use": "자료 묶음 '원자재' — 판단 반영은 COMMITTEE 규칙대로",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "since": "2026-12-03",
+   "max_age_h": 147.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "macro_cmdty",
+   "name": "야후 CL=F·BZ=F·NG=F·GC=F·SI=F·HG=F·DBC·DBA·BDRY, 금/은·브렌트−WTI, CFTC 분해 보고서 원유·금·구리 관리 자금 순포지션 %·3년 백분위, 후보 M14~M16 값(12/3 …",
+   "cat": "원자재",
+   "source": "원자재 매크로(O-hq-핵심매크로-원자재, 2026-12-03)",
+   "jobs": [
+    "macro-cmdty"
+   ],
+   "freq": "화~토 06:05 / 평일 18:30",
+   "where": "core/series/us_cmdty.json",
+   "hub": "core/series/us_cmdty.json",
+   "read": "json core/series/us_cmdty.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_cmdty.json) · 코드 core/data/macro_cmdty.py",
+   "status": "표시 전용",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "display",
+     "use": "매크로 보조판 원자재 줄(08:45 뒤, 점수 밖)",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "paper",
+     "mode": "display",
+     "use": "자료 묶음 '원자재' — 편집국 판단",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "display",
+     "use": "자료 묶음 '원자재' — 판단 반영은 COMMITTEE 규칙대로",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:38",
+   "max_age_h": 63.4,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "calendar:market",
+   "name": "미국·한국 휴장일·반일장 달력",
+   "cat": "사건 확률",
+   "source": "지휘 본부(손)",
+   "where": "core/calendar.json",
+   "read": "core/data/prices.py calendar() · last_us_session()",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "picker",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "stock",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "etf",
+     "name": "Active ETF"
+    }
+   ],
+   "note": "해마다 12월에 다음 해를 더함",
+   "since": "2026-11-26",
+   "fresh": "-",
+   "first_seen": "2026-11-26"
+  },
+  {
+   "id": "ledger:calendar",
+   "name": "경제지표 발표 일정(CPI·고용·GDP·PCE·FOMC…)·Nasdaq 실적 달력",
+   "cat": "사건 확률",
+   "source": "FRED·Nasdaq",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "where": "서버 /srv/seoks/data/calendar/upcoming.json",
+   "read": "core/data/ledger.py get_calendar(days=7)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    }
+   ],
+   "since": "2026-12-02",
+   "freq": "화~토 06:05 / 매일 18:05",
+   "max_age_h": 27.0,
+   "fresh": "?",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "macro_free:event_odds",
+   "name": "다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음",
+   "cat": "사건 확률",
+   "source": "가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03)",
+   "jobs": [
+    "macro-event-odds"
+   ],
+   "freq": "매일 06:45·18:45",
+   "where": "core/series/event_odds.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일)",
+   "hub": "core/series/event_odds.json",
+   "read": "json core/series/event_odds.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/event_odds.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) …",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "순유동성 일별판(WALCL−TGA 일별−RRP)·VIX/VIX3M·사건 확률 심리 그림자(O-seoks-무료원천그림자) — 점수는 검증실 심사 뒤",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "편집국 판단 — 총평 '시장이 보는 확률' 한 줄 재료",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "아침 총평 재료로 읽을 수 있음 — 판단 반영은 COMMITTEE 규칙대로",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:26",
+   "max_age_h": 15.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "app:guru13f",
+   "name": "구루 13F 분기 매매·합의(앱이 만든 공개 자료)",
+   "cat": "실적·기업",
+   "source": "SEC 13F(구루 앱)",
+   "where": "hangseokemail-spec/guru13f data/stats.json · data/firms/<id>.json",
+   "read": "seoks.app/guru13f/data/stats.json (quarter.buy10·sell10·consensus)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "note": "분기마다(2·5·8·11월 18일)",
+   "since": "2026-11-26",
+   "fresh": "-",
+   "first_seen": "2026-11-26"
+  },
+  {
+   "id": "app:top100",
+   "name": "TOP100 기업 목록·분석 자료(앱이 만든 공개 자료)",
+   "cat": "실적·기업",
+   "source": "TOP100 앱",
+   "jobs": [
+    "top100-daily"
+   ],
+   "where": "hangseokemail-spec/top100 data 갈래 meta.json·top100.json",
+   "read": "seoks.app/top100/data/top100.json",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-11-26",
+   "freq": "화~토 06:52",
+   "max_age_h": 75.0,
+   "fresh": "?",
+   "first_seen": "2026-11-26"
+  },
+  {
+   "id": "symbols:keys",
+   "name": "공통 종목 키(시총 100위 + 모델 ETF, axis·CIK)",
+   "cat": "실적·기업",
+   "source": "지휘 본부",
+   "where": "core/data/symbols.json",
+   "read": "python3 core/data/ledger.py symbols · json core/data/symbols.json",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-12-02",
+   "fresh": "-",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "finnhub:earnings_cal",
+   "name": "미국 실적 발표 일정 오늘~+14일(장 전·장 뒤, EPS·매출 예상과 실제)",
+   "cat": "실적·기업",
+   "source": "Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회)",
+   "keys": [
+    "FINNHUB_API_KEY"
+   ],
+   "jobs": [
+    "fh-earnings"
+   ],
+   "freq": "일~금 18:40",
+   "where": "core/data/earnings_cal.json",
+   "hub": "core/data/earnings_cal.json",
+   "read": "json core/data/earnings_cal.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "이번 주 실적 일정 — 판단 재료(earnings_cal)",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "일간지·주간지 일정 칸 재료(earnings_cal)",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "seoks",
+     "mode": "shadow",
+     "use": "Bridge Wind 이번 주 일정(earnings_cal)",
+     "name": "증시 풍향계"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:40",
+   "max_age_h": 51.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "finnhub:insider",
+   "name": "TOP100 내부자 거래 최근 90일(장내 매수·매도 건수·주식 수·금액, 최근 5건)",
+   "cat": "실적·기업",
+   "source": "Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회)",
+   "keys": [
+    "FINNHUB_API_KEY"
+   ],
+   "jobs": [
+    "fh-weekly"
+   ],
+   "freq": "일 09:40",
+   "where": "core/data/fh_insider.json",
+   "hub": "core/data/fh_insider.json",
+   "read": "json core/data/fh_insider.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업분석 그림자 — 추천 추세·내부자 거래(fh_reco·fh_insider), 실적 일정 대조",
+     "name": "TOP100"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:51",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "finnhub:reco",
+   "name": "TOP100 애널리스트 추천 추세(강력매수~강력매도 인원, 최근 4달)",
+   "cat": "실적·기업",
+   "source": "Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회)",
+   "keys": [
+    "FINNHUB_API_KEY"
+   ],
+   "jobs": [
+    "fh-weekly"
+   ],
+   "freq": "일 09:40",
+   "where": "core/data/fh_reco.json",
+   "hub": "core/data/fh_reco.json",
+   "read": "json core/data/fh_reco.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업분석 그림자 — 추천 추세·내부자 거래(fh_reco·fh_insider), 실적 일정 대조",
+     "name": "TOP100"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:48",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "cat": "실적·기업",
+   "jobs": [
+    "feed-industry"
+   ],
+   "freq": "매일 18:25",
+   "where": "서버 /srv/seoks/data/series/dramexchange_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:dramexchange",
+   "name": "DRAMeXchange 메모리 현물 가격 — 23계열",
+   "source": "dramexchange",
+   "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
+   "note": "단계 관찰 · 예 dram:128gb_tlc",
+   "last": "2026-12-02 18:42",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
+   "keys": [
+    "SEC_UA"
+   ],
+   "jobs": [
+    "feed-sec"
+   ],
+   "freq": "화~토 06:42 / 평일 22:30",
+   "where": "서버 /srv/seoks/data/series/sec_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:sec",
+   "name": "SEC 기업 재무(capex·매출·영업현금·재고·RPO, 분기) — 522계열",
+   "source": "sec",
+   "read": "core/data/ledger.py get_series(['sec:AAPL.capex'])",
+   "note": "단계 관찰 · 예 sec:AAPL.capex",
+   "last": "2026-12-02 16:17",
+   "max_age_h": 66.8,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
+   "jobs": [
+    "feed-industry"
+   ],
+   "freq": "매일 18:25",
+   "where": "서버 /srv/seoks/data/series/twse_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:twse",
+   "name": "대만 AI·반도체 공급망 19사 월매출 — 21계열",
+   "source": "twse",
+   "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
+   "note": "단계 관찰 · 예 twse:rev_2303",
+   "last": "2026-12-02 18:42",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "toss:master",
+   "name": "토스 국내·미국 종목 목록(상장·폐지)",
+   "cat": "실적·기업",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-master"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/master_*.json",
+   "read": "core/toss/read.py load('master_us')",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "stock",
+     "name": "Seok's Stock"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "매일 05:20",
+   "max_age_h": 27.0,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "digest:cards",
+   "name": "정보원 소화 카드·아침/저녁/주간 묶음(리포트·기사·블로그·뉴스를 한 번만 읽은 요약)",
+   "cat": "뉴스·리포트",
+   "source": "사건 장부 → Claude 소화",
+   "jobs": [
+    "digest-build",
+    "digest-sync",
+    "digest-usage"
+   ],
+   "where": "서버 share/digest/<날짜>-<am|pm|week>.json · 비공개 seoks-ledger digest/",
+   "read": "core/data/digest.py get_digest('am') · 쓰면 mark_used([...], app=…)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "hub": "core/data/feeds/usage.json",
+   "note": "소스마다 주간 '쓰인 카드 ÷ 만든 카드' — 안 쓰이는 소스는 끔",
+   "since": "2026-12-02",
+   "freq": "매일 04:55·05:50·05:55·17:25·18:20·18:25 / 토 06:00·06:05 / 일 21:00",
+   "max_age_h": 14.5,
+   "fresh": "?",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "ledger:feed-blogs",
+   "name": "선생님 이웃 네이버 블로그 6곳 공개 RSS → 사건 blog(비공개, 등급 C + metrics.tier neighbor_blog·weight 1.2, 제목·링크·시각·RSS 요약만, 종목 키 태그). 검색 AP…",
+   "cat": "뉴스·리포트",
+   "source": "선생님 이웃 네이버 블로그 6곳 공개 RSS",
+   "jobs": [
+    "feed-blogs"
+   ],
+   "freq": "매일 05:40·12:10·18:10·22:10",
+   "where": "서버 /srv/seoks/data/events/<날짜>.jsonl(사건 장부, 비공개)",
+   "hub": "core/data/feeds/status.json",
+   "read": "core/data/ledger.py get_events(kinds=[…])",
+   "status": "공식",
+   "since": "2026-12-02",
+   "last": "2026-12-03 05:39",
+   "max_age_h": 10.5,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "ledger:feed-reports",
+   "name": "드라이브 경제 리포트함 → 사건 report(비공개, A·B)",
+   "cat": "뉴스·리포트",
+   "source": "드라이브 경제 리포트함",
+   "jobs": [
+    "feed-reports"
+   ],
+   "freq": "매일 24회/일",
+   "where": "서버 /srv/seoks/data/events/<날짜>.jsonl(사건 장부, 비공개)",
+   "hub": "core/data/feeds/status.json",
+   "read": "core/data/ledger.py get_events(kinds=[…])",
+   "status": "공식",
+   "since": "2026-12-02",
+   "last": "2026-12-02 16:02",
+   "max_age_h": 4.0,
+   "fresh": "⚠",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "id": "reports:drive",
+   "name": "드라이브 경제 리포트함(선생님·앱이 넣는 PDF)",
+   "cat": "뉴스·리포트",
+   "source": "구글 드라이브 AI/경제 리포트함",
+   "jobs": [
+    "feed-reports",
+    "report-sync"
+   ],
+   "where": "드라이브 AI/경제 리포트함 → 사건 장부 kind report(비공개)",
+   "read": "core/data/ledger.py get_events(kinds=['report']) · 규칙 core/reports/README.md",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    },
+    {
+     "app": "stock",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "seoks",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "picker",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "guru13f",
+     "name": "구루 13F"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "매일 24회/일·30분마다",
+   "max_age_h": 3.5,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "reports:latest",
+   "name": "그날 많이 본 증권사 리포트 목록(제목·증권사·주소)",
+   "cat": "뉴스·리포트",
+   "source": "네이버 증권 리서치",
+   "jobs": [
+    "core-reports"
+   ],
+   "where": "core/reports/latest.json · core/reports/daily/<날짜>.json",
+   "read": "json core/reports/latest.json (top10·top10_company·all)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "hub": "core/reports/latest.json",
+   "note": "받는 법 원본 core/reports/SOURCES.md",
+   "since": "2026-11-29",
+   "freq": "평일 10:07·21:27",
+   "last": "2026-12-02 21:31",
+   "max_age_h": 63.7,
+   "fresh": "ok",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "reports:mp",
+   "name": "증권사 모델 포트폴리오(Street MP) 편입·편출",
+   "cat": "뉴스·리포트",
+   "source": "증권사 리서치(네이버·텔레그램)",
+   "jobs": [
+    "core-mp"
+   ],
+   "where": "core/mp/latest.json · core/mp/<시리즈>/<발간일>.json",
+   "read": "json core/mp/latest.json (시리즈·상태는 core/mp/README.md)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "guru13f",
+     "name": "구루 13F"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "hub": "core/mp/latest.json",
+   "since": "2026-11-29",
+   "last": "2026-11-29 17:34",
+   "fresh": "쉼",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "reports:pdf",
+   "name": "리포트 원문 PDF·텔레그램 @getfeed 글·링크",
+   "cat": "뉴스·리포트",
+   "source": "네이버·텔레그램",
+   "keys": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "jobs": [
+    "tg-getfeed",
+    "tg-getfeed-pdf",
+    "report-keep"
+   ],
+   "where": "비공개 seoks-ledger reports/<YYYY-MM>/ · reports/telegram/getfeed/<날짜>.jsonl",
+   "read": "공개 화면엔 제목·증권사·주소만 — 원문은 비공개 원장에서",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    }
+   ],
+   "since": "2026-11-29",
+   "freq": "매일 12회/일(00~22시)·10:37·22:37 / 평일 09:00",
+   "max_age_h": 5.0,
+   "fresh": "?",
+   "first_seen": "2026-11-29"
+  },
+  {
+   "id": "alpaca:news",
+   "name": "뉴스 → 사건 장부 kind alpaca_news(비공개 그림자)",
+   "cat": "뉴스·리포트",
+   "source": "알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용)",
+   "keys": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "jobs": [
+    "alpaca-news"
+   ],
+   "freq": "매일 08:10·20:10",
+   "where": "core/data/alpaca/status.json · core/data/alpaca/daily.json · core/data/alpaca/daily_log.jsonl · core/data/feeds/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일)",
+   "hub": "core/data/alpaca/status.json",
+   "read": "json core/data/alpaca/status.json · 코드 core/data/alpaca.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "편집국이 쓸 수 있게 쌓기만 — 지금 지면에 안 씀 · 편집국 판단(O-paper-키움수급)",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 05:43",
+   "max_age_h": 15.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  }
+ ]
+}

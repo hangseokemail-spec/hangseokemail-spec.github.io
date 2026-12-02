@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:50 KST — probe-keys-1203-retry를 05:51 공공데이터만으로 당김·probe-keys-1203-dg2(06:51 예비) 더함(O-hq-키확인-재시험) · 2026-12-03 05:48 KST — probe-eia-1203·macro-eia 더함(O-hq-EIA, EIA 주간 석유 재고) · 2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 06:05 KST — catalog(자료 지도 06:50·18:50) 더함, O-hq-자료지도 · 이전: 2026-12-03 05:50 KST — probe-keys-1203-retry를 05:51 공공데이터만으로 당김·probe-keys-1203-dg2(06:51 예비) 더함(O-hq-키확인-재시험) · 2026-12-03 05:48 KST — probe-eia-1203·macro-eia 더함(O-hq-EIA, EIA 주간 석유 재고) · 2026-12-03 05:50 KST — macro-cmdty 더함(O-hq-핵심매크로-원자재, 키 없는 무료 원천) · 2026-12-03 05:55 KST — kr-stocks-first·daily·fill·probe-datagokr 더함, deploy-site에 stock-kr 갈래(O-stock-국내개별주) · 2026-12-03 05:35 KST — fh-earnings·fh-weekly 더함(O-hq-핀허브, 그림자) · 2026-12-03 05:31 KST — macro-ecos 더함(O-hq-키확인, ECOS 그림자) · 2026-12-03 05:45 KST — macro-tga-daily·macro-event-odds 더함(O-hq-무료원천3, 키 없는 무료 원천) · 2026-12-03 05:30 KST — probe-finnhub-1203 더함(O-hq-핀허브, 한 번 시험) · 2026-12-03 05:45 KST — top100-alt-shadow 더함(O-top100-미국일봉대체, 풀 대체 일봉 그림자) · 2026-12-03 05:24 KST — probe-keys-1203·retry 더함(O-hq-키확인, 한 번 시험) · 2026-12-03 05:20 KST — alpaca-daily·live·news 더함(O-hq-알파카, 그림자) · 2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -5768,6 +5768,35 @@
    "mem_src": "추정(표준 라이브러리, 요청 6번·자료 2003~ 6계열)",
    "note": "O-hq-EIA(12/3): EIA 주간 석유 현황 6계열(원유 상업 재고 WCESTUS1·전략비축유 WCSSTUS1·휘발유 WGTSTUS1·정제유 WDISTUS1·원유 생산 WCRFPUS2·정유 가동률 WPULEUS3, 2003~) → core/series/us_eia.json(5년 같은 주 평균 대비·전주 변화, 후보 M17 재료 m17). 발표 미 동부 수 10:30(겨울 목 00:30 KST) → 목 06:05 본판, 금 06:05 예비(휴일로 밀린 주). 매번 전부 다시 받음(호출 6번). 실패해도 끝 상태 1만(status 칸, 지난 값 유지). 12/3 05:52 첫 실행 한 번(once)",
    "need_1201": "아니오"
+  },
+  {
+   "name": "catalog",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "허브 파일만 읽는 작은 일(표준 라이브러리, 1초 안팎)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "nice": 15,
+   "timeout_min": 3,
+   "cron": [
+    "50 6 * * *",
+    "50 18 * * *"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 core/tools/catalog.py"
+   ],
+   "commit": {
+    "paths": [
+     "core/data/CATALOG.md",
+     "core/data/catalog.json"
+    ],
+    "message": "자료 지도 신선도 {kst_date} {kst_hm}(서버) — O-hq-자료지도",
+    "theirs": true
+   },
+   "note": "O-hq-자료지도(12/3 선생님 05:46): consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json·각 status.json에서 자료 지도 core/data/CATALOG.md(사람용)·catalog.json(코드용)을 다시 만든다 — 하루 두 번은 신선도(마지막 갱신·⚠)만 새로. 원천을 더하는 주문은 마지막 단계로 직접 돌린다(core/data/README.md 체크리스트 ④)"
   }
  ],
  "server": {
