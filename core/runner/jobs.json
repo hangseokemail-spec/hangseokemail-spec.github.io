@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-02 12:35 KST — toss-stream-watch·toss-stream-report(O-hq-토스실시간 웹소켓 데몬 감시·확인)",
+ "updated": "2026-12-02 12:57 KST — toss-ws-test-1202 한 번(웹소켓 데몬 낮 시험) · toss-stream-watch·report",
  "lanes": [
   "codex",
   "live-chart",
@@ -2723,6 +2723,34 @@
     "always": true
    },
    "note": "O-hq-토스실시간 ⑦: 23:40 KST(개장 10분 뒤) 실제 수신 확인 — 장중인데 못 받으면 hq 편지 · 08:50 지난 밤 그림자 요약(웹소켓 vs REST 30분 값 0.3% 안 비율)을 허브 core/toss/shadow_ws.jsonl 하루 한 줄. 12/4 실행기가 이틀 값으로 REST 작업을 예비로 돌릴지 판단",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "toss-ws-test-1202",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "where": "server",
+   "where_why": "토스증권 허용 IP가 서버 고정 IP(3.34.169.45) 하나",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 3,
+   "once": "2026-12-02T13:05",
+   "once_until": "2026-12-02T20:30",
+   "cmd": [
+    "mkdir -p snap/toss/docs && python3 \"$RUNNER_HUB/core/toss/stream.py\" --once 45 --live \"$RUNNER_ROOT/state/toss/ws_test\" --state \"$RUNNER_ROOT/state/toss\" && cp \"$RUNNER_ROOT/state/toss/ws_test/status.json\" snap/toss/docs/stream_test.json"
+   ],
+   "commit": {
+    "paths": [
+     "snap/toss/docs"
+    ],
+    "message": "토스 웹소켓 데몬 낮 시험(연결·인증·구독 ack) {kst_date} {kst_hm} KST — O-hq-토스실시간",
+    "always": true
+   },
+   "note": "O-hq-토스실시간 ⑦ 낮 시험: stream.py --once 45초 — 손잡기·구독 선언(100종목)·ack(subscribed·rejected)·pong까지. 정규장 밖이라 장중 값은 안 씀(시험 폴더에만). 결과 원장 snap/toss/docs/stream_test.json",
    "need_1201": "아니오"
   },
   {
