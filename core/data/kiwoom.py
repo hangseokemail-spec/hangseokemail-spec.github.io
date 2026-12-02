@@ -513,7 +513,8 @@ def us(hub, probe=False):
     for t in spec.get('us', []):
         if not t.get('api_id') or (t.get('enabled') is False and not probe):
             continue
-        bodies = t.get('bodies') or [t.get('body') or {}]
+        today = now_kst().strftime('%Y%m%d')
+        bodies = [{k: (today if v == '__TODAY__' else v) for k, v in b.items()} for b in (t.get('bodies') or [t.get('body') or {}])]
         paths = [t.get('path')] + ([p for p in t.get('try_paths', []) if p != t.get('path')] if probe else [])
         path = None
         for pth in paths:  # 1504(이 주소에서 안 받는 API ID)면 다음 주소 — probe 때만

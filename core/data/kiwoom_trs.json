@@ -1,6 +1,6 @@
 {
  "_설명": "키움 REST 조회 TR 규격표(O-hq-키움풀 2026-12-03). 국내 TR(ka…)은 core/data/kiwoom.py에 박혀 있고, 미국 TR은 여기서 읽는다 — 본문 칸이 틀리면 코드를 고치지 말고 이 표만 고친다. api_id는 'usa'로 시작하고 path가 /api/us/rkinfo·chart·mrkcond·stkinfo·sect일 때만 부른다(주문 ust2…·계좌 ust21…·/acnt·/ordr·/exchange는 kiwoom.py가 막음). bodies의 첫 본문이 정기 실행용, probe(손 실행)는 차례로 다 시험해 오류 문구(return_msg)를 core/data/kiwoom/us.json에 남긴다. 확인된 규격: 순위 경로 /api/us/rkinfo(순위 35개 — 단 usa24101은 거기서 1504, 12/3 실측)·거래소 ND(나스닥)·NY(뉴욕)·NA(아멕스) — 공개 해설(알고랩 2026-09) 기준. usa24101의 본문 칸 이름은 아직 확인 전.",
- "updated": "2026-12-03 05:40",
+ "updated": "2026-12-03 05:55",
  "us": [
   {
    "id": "us_hilo",
@@ -23,6 +23,83 @@
     "/api/us/rkinfo"
    ],
    "max_pages": 3
+  },
+  {
+   "id": "us_hilo_stk",
+   "api_id": "usa24100",
+   "name": "미국 신고가/신저가(주식)",
+   "path": "/api/us/stkinfo",
+   "try_paths": [
+    "/api/us/stkinfo",
+    "/api/us/mrkcond",
+    "/api/us/chart",
+    "/api/us/sect",
+    "/api/us/rkinfo",
+    "/api/us/invtinfo"
+   ],
+   "list_key": null,
+   "bodies": [
+    {}
+   ],
+   "max_pages": 3,
+   "enabled": false,
+   "status": "probe로 주소·기본값 확인(SOURCES.md: 주식 usa24100·ETF usa24101)"
+  },
+  {
+   "id": "us_daily",
+   "api_id": "usa06012",
+   "name": "미국 일봉",
+   "path": "/api/us/chart",
+   "try_paths": [
+    "/api/us/stkinfo",
+    "/api/us/mrkcond",
+    "/api/us/chart",
+    "/api/us/sect",
+    "/api/us/rkinfo",
+    "/api/us/invtinfo"
+   ],
+   "list_key": null,
+   "bodies": [
+    {
+     "stk_cd": "AAPL",
+     "stex_tp": "ND"
+    },
+    {
+     "stk_cd": "AAPL",
+     "stex_tp": "ND",
+     "base_dt": "__TODAY__"
+    },
+    {
+     "stk_cd": "AAPL",
+     "stex_tp": "ND",
+     "base_dt": "__TODAY__",
+     "upd_stkpc_tp": "1"
+    }
+   ],
+   "max_pages": 1,
+   "enabled": false,
+   "status": "공개 해설: 일봉 usa06012 /api/us/chart, 시각 칸 dt, 거래소 ND·NY·NA. 본문 칸은 probe로 확인 → 맞으면 kiwoom-us가 서버 kiwoom/<날짜>/us_daily.json(prices.alt_daily 모양)을 씀"
+  },
+  {
+   "id": "us_sect",
+   "api_id": "usa23000",
+   "name": "미국 업종별 기간 수익률",
+   "path": "/api/us/sect",
+   "try_paths": [
+    "/api/us/stkinfo",
+    "/api/us/mrkcond",
+    "/api/us/chart",
+    "/api/us/sect",
+    "/api/us/rkinfo",
+    "/api/us/invtinfo"
+   ],
+   "list_key": null,
+   "bodies": [
+    {}
+   ],
+   "max_pages": 2,
+   "enabled": false,
+   "status": "probe로 주소·기본값 확인(O-picker-키움교차 섹터 흐름 대조용)"
   },
   {
    "id": "us_mcap_top",
