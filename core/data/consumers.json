@@ -8,6 +8,33 @@
     "keep_days_server": 90,
     "archive": "드라이브 AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz · intraday.jsonl.gz (매달 1일 03:30, 확인 뒤 서버에서 지움)"
   },
+  "sources": {
+    "_설명": "풀에 들어오는 원천(O-hq-키움풀 2026-12-03). 야후·네이버는 위 pool(일봉·장중), 아래는 그 밖의 원천. 앱은 원천을 직접 부르지 않고 풀 파일을 읽는다. mode: shadow = 쌓고 비교만(점수·화면에 안 씀) / primary = 그 값을 1순위로 씀. 점수·가중치 편입은 각 앱 규칙(풍향계는 검증실 심사 → core/series 등록 → 시험실)",
+    "kiwoom": {
+      "name": "키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45)",
+      "code": "core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미국 TR 규격표)",
+      "keys": ["KIWOOM_APP_KEY", "KIWOOM_APP_SECRET"],
+      "forbid": "주문(kt1xxxx·ust2xxxx·/ordr)·계좌(kt0xxxx·ust21xxx·/acnt)·환전(/exchange) TR은 코드에 없음 — 호출기가 막음",
+      "server": "/srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoom.tar.gz — archive.py)",
+      "hub": "core/data/kiwoom/status.json(머리) · kr_shadow.json · kr_etf.json · kr_flow.json · us.json · kr_shadow_log.jsonl",
+      "feeds": {
+        "kr_daily": {"tr": "ka10081", "job": "prices-kr 16:40(평일)", "file": "kr_daily.json·kr_shadow.json", "what": "국내 일봉(수정주가) 최근 5봉 — 풀(야후·네이버)과 같은 날 종가 대조, 0.2% 넘으면 기록"},
+        "kr_etf_all": {"tr": "ka40004", "job": "kiwoom-kr 16:30(평일)", "file": "etf_all.json", "what": "국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량"},
+        "kr_etf_nav": {"tr": "ka40003", "job": "etf-kiwoom-nav 16:25(평일)", "file": "허브 core/etf/nav.json", "what": "Active ETF 53개 NAV·괴리율·추적오차(O-etf-6)"},
+        "kr_flow": {"tr": "ka10051·ka90009", "job": "kiwoom-kr 16:30(평일)", "file": "kr_flow.json", "what": "업종별 투자자 순매수(억원)·외국인/기관 매매 상위"},
+        "us_rank": {"tr": "usa24101 외(규격 확인 중)", "job": "kiwoom-us 06:20(화~토)", "file": "us_rank.json", "what": "미국 신고가/신저가·(시총·거래대금 상위는 api-id 확인 뒤)"}
+      },
+      "consumers": {
+        "etf": {"mode": "primary", "feeds": ["kr_etf_nav"], "use": "Active ETF 탭 괴리율·NAV(O-etf-6 — 이미 화면 몫)"},
+        "etf_all": {"mode": "shadow", "feeds": ["kr_etf_all"], "use": "Active ETF 탭·Bridge 국내 ETF — ka40003 값과 서로 대조(nav_check), 화면엔 아직 안 씀"},
+        "prices_kr": {"mode": "shadow", "feeds": ["kr_daily"], "use": "공동 시세 풀 국내 일봉 — 2주 일치율 99% 넘으면 국내 1순위 전환 후보(전략실 판단)"},
+        "picker": {"mode": "shadow", "feeds": ["us_rank"], "use": "신고가 개수 교차 확인(Picker hilo vs 키움)"},
+        "wind": {"mode": "shadow", "feeds": ["us_rank"], "use": "시장 폭 nh/nl 교차 확인(Finviz vs 키움) — 점수 편입은 검증실 심사 뒤"},
+        "paper": {"mode": "shadow", "feeds": ["kr_flow"], "use": "한국 시장 한 줄 원자료(외국인·기관·개인 순매수) — 지금 지면에 안 씀"},
+        "bridge": {"mode": "shadow", "feeds": ["kr_flow", "kr_etf_all"], "use": "한국 시장 한 줄·국내 ETF — 지금 화면에 안 씀"}
+      }
+    }
+  },
   "consumers": {
     "picker": {
       "name": "Seok's Picker",

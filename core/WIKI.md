@@ -107,6 +107,7 @@
 
 ## 8. 자료 — 어디서 받나
 - 시세: 서버 공동 시세 풀 `prices-*`(장중 5분 prices-live), 토스·한투는 **`core/toss/read.py`로만**(키 묻지 않음). 장중 실시간은 **토스 웹소켓 데몬** systemd `seoks-toss-stream`(`core/toss/stream.py`, 연결 1개·구독 100종목·정규장만, 10초마다 서버 `share/toss/live/quotes.json` → `get_quote`가 3분 안 값 먼저) · 감시 `toss-stream-watch`(5분)·확인 `toss-stream-report`(23:40·08:50, 허브 `core/toss/live_check.json`·`shadow_ws.jsonl`) · 설치 root 한 번 `core/toss/stream_install.sh`(12/2 O-hq-토스실시간).
+- 키움 REST(12/3 O-hq-키움풀): 풀의 원천 하나 — `core/data/kiwoom.py`(조회 TR만, 주문·계좌는 코드가 막음, 토큰 캐시 서버 state/kiwoom). prices-kr 16:40 ka10081 그림자(일치율 → `core/data/prices/status.json` kiwoom), kiwoom-kr 16:30 ETF 전체·수급, kiwoom-us 06:20 미국 순위(규격 확인 중), etf-kiwoom-nav 16:25 Active ETF NAV. 서버 `/srv/seoks/data/kiwoom/<날짜>/` 90일 · 허브 `core/data/kiwoom/` · 규칙 `core/data/PRICES.md` 8절 · 손 실행 `core/kick/kiwoom.txt`.
 - 리포트: `core/reports/SOURCES.md`(텔레그램 리포트방·Street MP 등), 드라이브 `AI/경제 리포트함`(반영하면 반영완료로 옮기고 시트에 한 줄). 12/1부터 서버가 텔레그램·네이버 리포트를 받자마자 리포트함에 올리고(`tg-getfeed-pdf`·`report-keep`), 시트에 '반영한 앱'이 적힌 파일은 `report-sync`(30분마다)가 반영완료로 옮긴다 — `core/reports/drive.py`, 지우지 않음(O-hq-리포트함일원화).
 - 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
 - 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안') — 날짜 + **내용 기준**(`core/fresh/content.py`: Paper·풍향계·Bridge의 코스피·VIX·10년물·S&P·공포탐욕을 야후 그날 값·asof와 대조, 어긋나면 warn 높음 — check.py·ready.py가 씀), Picker는 판 만든 시각(made ≥ 미국 마감+3분)까지. 정시 기록 `punctuality.py`는 서버 deploy-site 실제 배포 끝 시각(없으면 '어림' → 다음 회차가 고침).

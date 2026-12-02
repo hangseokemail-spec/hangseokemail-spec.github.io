@@ -38,6 +38,7 @@ INFO = {
     'ANTHROPIC_API_KEY': ('Claude API 키', 'sudo seoks-secret ANTHROPIC_API_KEY', 'console.anthropic.com > API Keys'),
     'DART_API_KEY': ('DART 오픈API 키', 'sudo seoks-secret DART_API_KEY', 'opendart.fss.or.kr > 인증키 신청·관리'),
     'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
+    'KIWOOM': ('키움증권 REST API(조회 전용)', 'sudo seoks-secret KIWOOM_APP_KEY · KIWOOM_APP_SECRET', 'openapi.kiwoom.com > 앱키 관리(허용 IP 3.34.169.45 확인, 실전)'),
     'KIS': ('한국투자증권 Open API', 'sudo seoks-secret KIS_APP_KEY · KIS_APP_SECRET', 'apiportal.koreainvestment.com > 앱 관리'),
     'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
     'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
@@ -50,7 +51,8 @@ INFO = {
 JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FINVIZ_API_KEY', 'keys-work-auto': 'FINVIZ_AUTH',
             'freeze': 'FINVIZ_KEY', 'deploy-site': 'CLOUDFLARE_API_TOKEN', 'stock-fund': 'DART_API_KEY',
             'nd-reddit-gemini': 'GEMINI_API_KEY', 'nd-gemini-tasks': 'GEMINI_API_KEY', 'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
-            'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS'}
+            'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS',
+            'etf-kiwoom-nav': 'KIWOOM', 'kiwoom-kr': 'KIWOOM', 'kiwoom-us': 'KIWOOM'}
 
 
 def now():
@@ -222,6 +224,20 @@ def c_kis():
         return ('bad' if bad else 'err'), None
 
 
+def c_kiwoom():
+    """O-hq-키움풀(12/3): 토큰(au10001, 캐시 먼저) + ETF일별추이 한 건(ka40003 KODEX 200) — 키·허용 IP·모드를 한 번에 본다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+    import kiwoom
+    c = kiwoom.Client()
+    if not c.token():
+        ti = c.token_info
+        return ('bad' if ti.get('http') in (401, 403) or str(ti.get('rc')) not in ('None', '') else 'err'), ('토큰 실패 ' + str(ti.get('rc')) + ' ' + str(ti.get('msg', ''))[:60])
+    r = c.call('ka40003', {'stk_cd': '069500'}, list_key='etfdaly_trnsn')
+    if r.ok:
+        return 'ok', None
+    return ('bad' if str(r.rc) in ('3', '8005', '8030', '8050', '8052') else 'err'), f'ka40003 {r.rc} {r.msg[:60]}'
+
+
 def used_keys():
     """켜져 있는 작업이 실제로 쓰는 키만 검사(꺼 둔 기능의 키로 헛알림 안 가게 — 11/29 유튜브 수집 끈 뒤 YouTube 키가 거부로 나옴)."""
     try:
@@ -280,6 +296,12 @@ def run_checks():
             out['KIS'] = dict(zip(('status', 'expires'), c_kis()))
         except Exception as e:  # noqa
             out['KIS'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    if env.get('KIWOOM_APP_KEY') and env.get('KIWOOM_APP_SECRET'):
+        try:
+            st, why = c_kiwoom()
+            out['KIWOOM'] = {'status': st, 'expires': None, **({'why': why} if why else {})}
+        except Exception as e:  # noqa
+            out['KIWOOM'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
     if env.get('NAVER_CLIENT_ID') and env.get('NAVER_CLIENT_SECRET'):
         if now().hour < 12:                     # 하루 1번 — 저녁 19:05 회차만(아침 07:50은 건너뜀)
             out['NAVER'] = {'status': 'skip', 'expires': None, 'why': '하루 1번(저녁 회차)만 확인'}

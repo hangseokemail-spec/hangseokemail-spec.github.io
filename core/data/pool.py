@@ -377,6 +377,12 @@ def status(hub):
            'universe': {'all': len(syms), 'live': sum(1 for v in syms.values() if v.get('live')), 'apps': per, 'errors': uni.get('errors', [])},
            'modes': {a: c.get('mode') for a, c in cons.items()},
            'sample': sample}
+    kw = jload(os.path.join(hub, 'core', 'data', 'kiwoom', 'kr_shadow.json'), {}) or {}
+    if kw.get('summary'):  # O-hq-키움풀(12/3): 국내 일봉 키움 그림자 — '키움 일치율'(2주 99% 넘으면 국내 1순위 전환 후보)
+        s = kw['summary']
+        out['kiwoom'] = {'키움 일치율': s.get('match_rate'), '2주 일치율': s.get('rate_14d'), '2주 날 수': s.get('days_14d'),
+                         'asof': kw.get('asof'), 'compared': s.get('compared'), 'diff_n': s.get('diff_n'),
+                         '전환 후보': s.get('switch_candidate'), 'src': 'core/data/kiwoom/kr_shadow.json'}
     d = os.path.join(hub, 'core', 'data', 'prices')
     os.makedirs(d, exist_ok=True)
     jsave(os.path.join(d, 'status.json'), out, indent=1)

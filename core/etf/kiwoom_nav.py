@@ -3,62 +3,24 @@
 
 선생님 12/3 04:44~04:51 "키움 API를 서버에서, 컴퓨터 꺼져도 매일".
 - 부르는 것은 딱 둘: 토큰 발급(au10001, /oauth2/token)과 ETF일별추이(ka40003, /api/dostk/etf).
-  주문·계좌 TR은 부르지 않는다 — 아래 ALLOWED 밖의 주소·api-id는 코드가 막는다.
+  주문·계좌 TR은 부르지 않는다 — 공통 호출기 core/data/kiwoom.py의 허용 목록 밖 주소·api-id는 막힌다(12/3 O-hq-키움풀로 옮김).
 - 대상: core/etf/board.json 의 etfs[].code (Active ETF 판에 실린 ETF).
 - 결과: core/etf/nav.json {asof, made, n_ok, n_fail, calls, etfs:{code:{d, close, nav, disp, te, vol}}}
   disp = NAV 대비 ETF 괴리율(%, navetfdispty_rt, + 비싸게·− 싸게), te = 추적오차율(%, trace_eor_rt ÷ 100).
 - 상태: core/etf/nav_status.json (성공·실패 수, 오류 코드·문구, 첫 ETF 원본 한 줄 — 공개 시세만, 키·토큰은 안 씀)
 - 키: APP_KEY·APP_SECRET(작업표 env_map) 또는 KIWOOM_APP_KEY·KIWOOM_APP_SECRET. KIWOOM_MODE=real|mock.
 """
-import argparse, datetime as dt, json, os, sys, time, urllib.request, urllib.error
+import argparse, datetime as dt, json, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+import kiwoom  # noqa: E402 — 공통 호출기(O-hq-키움풀): 토큰 캐시·초당 제한·조회 TR 허용 목록(주문·계좌 TR은 막음)
 
 KST = dt.timezone(dt.timedelta(hours=9))
-HOSTS = {'real': 'https://api.kiwoom.com', 'mock': 'https://mockapi.kiwoom.com'}
-ALLOWED = {('/oauth2/token', 'au10001'), ('/api/dostk/etf', 'ka40003')}
-GAP = 0.25          # 초당 4건 안쪽
-calls = 0
-
-
-def post(host, path, api_id, body, token=None, tries=3):
-    global calls
-    if (path, api_id) not in ALLOWED:
-        raise SystemExit(f'막음: 허용 안 된 주소 {path} {api_id}')
-    h = {'Content-Type': 'application/json;charset=UTF-8', 'api-id': api_id}
-    if token:
-        h.update({'authorization': 'Bearer ' + token, 'cont-yn': 'N', 'next-key': ''})
-    last = None
-    for i in range(tries):
-        calls += 1
-        req = urllib.request.Request(host + path, data=json.dumps(body).encode(), headers=h, method='POST')
-        try:
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return r.status, json.loads(r.read().decode('utf-8') or '{}')
-        except urllib.error.HTTPError as e:
-            try:
-                j = json.loads(e.read().decode('utf-8') or '{}')
-            except Exception:
-                j = {}
-            last = (e.code, j)
-            if e.code == 429 or str(j.get('return_code')) == '5':
-                time.sleep(1.5 * (i + 1)); continue
-            return last
-        except Exception as e:  # 네트워크
-            last = (0, {'return_msg': type(e).__name__ + ': ' + str(e)[:120]})
-            time.sleep(1.0 * (i + 1))
-    return last
 
 
 def num(v, signed=True):
-    if v is None:
-        return None
-    s = str(v).strip().replace(',', '')
-    if s in ('', '-', '+'):
-        return None
-    try:
-        x = float(s)
-    except ValueError:
-        return None
-    return x if signed else abs(x)
+    x = kiwoom.num(v)
+    return x if (signed or x is None) else abs(x)
 
 
 def rows_of(j):
@@ -77,20 +39,18 @@ def main():
     ap.add_argument('--status', default='core/etf/nav_status.json')
     a = ap.parse_args()
     now = dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M+09:00')
-    mode = (os.environ.get('KIWOOM_MODE') or 'real').strip().lower()
-    host = HOSTS.get(mode, HOSTS['real'])
-    key = os.environ.get('APP_KEY') or os.environ.get('KIWOOM_APP_KEY')
-    sec = os.environ.get('APP_SECRET') or os.environ.get('KIWOOM_APP_SECRET')
+    cl = kiwoom.Client()
+    mode = cl.mode
     st = {'made': now, 'mode': mode, 'ok': False}
 
     def done(rc):
-        st['calls'] = calls
+        st['calls'] = cl.calls
         with open(a.status, 'w', encoding='utf-8') as f:
             json.dump(st, f, ensure_ascii=False, indent=1)
         print(json.dumps({k: v for k, v in st.items() if k != 'sample'}, ensure_ascii=False))
         sys.exit(rc)
 
-    if not key or not sec:
+    if not cl.has_keys():
         st['error'] = '키 없음(KIWOOM_APP_KEY·KIWOOM_APP_SECRET)'
         done(0)
     board = json.load(open(a.board, encoding='utf-8'))
@@ -98,24 +58,21 @@ def main():
     names = {e['code']: e.get('name', '') for e in board.get('etfs', [])}
     st['n_target'] = len(codes)
 
-    code, j = post(host, '/oauth2/token', 'au10001',
-                   {'grant_type': 'client_credentials', 'appkey': key, 'secretkey': sec})
-    tok = (j or {}).get('token')
+    tok = cl.token()
     if not tok:
+        ti = cl.token_info
         st['error'] = '토큰 실패'
-        st['http'] = code
-        st['return_code'] = (j or {}).get('return_code')
-        st['return_msg'] = str((j or {}).get('return_msg', ''))[:200]
+        st['http'] = ti.get('http')
+        st['return_code'] = ti.get('rc')
+        st['return_msg'] = str(ti.get('msg', ''))[:200]
         done(1)
 
     out, fails, dates = {}, [], []
     for c in codes:
-        time.sleep(GAP)
-        code, j = post(host, '/api/dostk/etf', 'ka40003', {'stk_cd': c}, tok)
-        rows = rows_of(j or {})
-        if code != 200 or str((j or {}).get('return_code', 0)) not in ('0', 'None') or not rows:
-            fails.append({'code': c, 'http': code, 'rc': (j or {}).get('return_code'),
-                          'msg': str((j or {}).get('return_msg', ''))[:80]})
+        res = cl.call('ka40003', {'stk_cd': c}, list_key='etfdaly_trnsn')
+        rows = res.rows or rows_of(res.j)
+        if not res.ok or not rows:
+            fails.append({'code': c, 'http': res.http, 'rc': res.rc, 'msg': res.msg[:80]})
             continue
         r = rows[0]
         if 'sample' not in st:
@@ -142,7 +99,7 @@ def main():
     asof = max(dates) if dates else None
     res = {'asof': asof, 'made': now, 'src': '키움증권 REST API ka40003(ETF일별추이)',
            'note': 'disp = NAV 대비 장 가격 괴리율(%) — +는 NAV보다 비싸게, −는 싸게 거래됨. te = 추적오차율(%). 투자 권유가 아님',
-           'n_ok': len(out), 'n_fail': len(fails), 'calls': calls, 'etfs': out}
+           'n_ok': len(out), 'n_fail': len(fails), 'calls': cl.calls, 'etfs': out}
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=0, sort_keys=False)
     st.update(ok=True, asof=asof)

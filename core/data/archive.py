@@ -118,6 +118,10 @@ def main():
             ds = [d for d in glob.glob(os.path.join(a.ledger, 'snap', src, '20??-??-??')) if os.path.isdir(d)]
             for ym, dirs in months_due(ds, cutoff).items():
                 jobs.append((ym, f'snap-{src}.tar.gz', dirs, 'tar', a.ledger))
+    kroot = os.path.join(os.path.dirname(pool), 'kiwoom')  # O-hq-키움풀(12/3): 서버 키움 날짜 폴더도 같은 길(90일 지난 달 → 드라이브)
+    kds = [d for d in glob.glob(os.path.join(kroot, '20??-??-??')) if os.path.isdir(d)]
+    for ym, dirs in months_due(kds, cutoff).items():
+        jobs.append((ym, 'kiwoom.tar.gz', dirs, 'tar', kroot))
     for ym, name, fs, packer, ledger in sorted(jobs):
         y, mo = ym.split('-')
         dest = f'{BASE}/{y}/{mo}/{name}'
@@ -133,7 +137,9 @@ def main():
         if upload_verified(rem, out, dest):
             report['moved'].append(dest)
             for f in fs:
-                if ledger:
+                if ledger == kroot:
+                    shutil.rmtree(f, ignore_errors=True)
+                elif ledger:
                     subprocess.run(['git', '-C', ledger, 'rm', '-r', '-q', os.path.relpath(f, ledger)], check=False)
                 else:
                     os.remove(f)

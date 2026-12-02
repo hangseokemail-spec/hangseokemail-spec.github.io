@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
+ "updated": "2026-12-03 05:30 KST — kiwoom-kr·kiwoom-us·kiwoom-probe 더함, prices-kr에 키움 그림자·key-health에 키움(O-hq-키움풀) · 2026-12-03 05:08 KST — probe-alpaca 더함(O-hq-알파카, 한 번 시험) · 2026-12-03 05:05 KST — etf-kiwoom-nav·kick 더함(O-etf-6, 키움 REST ETF NAV·괴리율)",
  "lanes": [
   "codex",
   "live-chart",
@@ -3571,6 +3571,125 @@
    "need_1201": "아니오"
   },
   {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "name": "kiwoom-kr",
+   "lane": "signal",
+   "cron": [
+    "30 16 * * 1-5"
+   ],
+   "late_ok_min": 60,
+   "daily": true,
+   "cmd": [
+    "python3 core/data/kiwoom.py kr --hub ."
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/data/kiwoom"
+    ],
+    "message": "키움 원천: 국내 ETF 전체·수급 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
+    "theirs": true
+   },
+   "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "name": "kiwoom-us",
+   "lane": "signal",
+   "cron": [
+    "20 6 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "daily": true,
+   "checkouts": [
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    }
+   ],
+   "cmd": [
+    "python3 core/data/kiwoom.py us --hub ."
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/data/kiwoom"
+    ],
+    "message": "키움 원천: 미국 순위 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
+    "theirs": true
+   },
+   "note": "O-hq-키움풀(12/3): 미국 순위 TR(usa24101 신고가/신저가 등 — core/data/kiwoom_trs.json, 규격 확인 단계) → 개수를 풍향계 Finviz nh/nl·Picker hilo와 나란히(교차 확인 그림자). 미국 마감 뒤 06:20, 작은 자리"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키움 실전 앱키 — 허용 IP에 서버 3.34.169.45만 등록(선생님 12/3), 키는 서버에만",
+   "env": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   },
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "name": "kiwoom-probe",
+   "lane": "signal",
+   "cron": null,
+   "checkouts": [
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/kiwoom.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/kiwoom.py probe --hub ."
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/data/kiwoom"
+    ],
+    "message": "키움 원천 시험 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
+    "always": true,
+    "theirs": true
+   },
+   "note": "O-hq-키움풀 손 실행 — core/kick/kiwoom.txt를 고치면 돎: 토큰·국내 TR 넷(ka10081·ka40004·ka10051·ka90009) 한 번씩 + 미국 TR 본문 후보를 차례로 → core/data/kiwoom/probe.json·us.json(rc·msg·응답 칸 이름)"
+  },
+  {
    "name": "key-health",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -3607,7 +3726,9 @@
     "ALPHAVANTAGE_KEY",
     "SEC_UA",
     "NAVER_CLIENT_ID",
-    "NAVER_CLIENT_SECRET"
+    "NAVER_CLIENT_SECRET",
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
@@ -3627,7 +3748,7 @@
    "where_why": "키는 서버에만 — 토스·한투는 허용 IP·토큰 파일도 서버",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "O-hq-키알림(11/29 선생님 17:36 \"api가 마감되어 정보가 더 안들어오면 나한테 알림줘. 다시 발급받아 넣게\"): 키마다 싼 확인 한 번 → 만료·거부가 3일 이어지거나 키 쓰는 작업이 3일 넘게 성공 없으면(선생님 18:03), 만료일 아는 키는 3일 전 hq 편지(급함: 즉시) → 신호 수신기가 휴대폰 한 줄 알림. 같은 상태는 3일에 한 번만. 19:05(저녁)·07:50",
+   "note": "O-hq-키알림(11/29 선생님 17:36 \"api가 마감되어 정보가 더 안들어오면 나한테 알림줘. 다시 발급받아 넣게\"): 키마다 싼 확인 한 번 → 만료·거부가 3일 이어지거나 키 쓰는 작업이 3일 넘게 성공 없으면(선생님 18:03), 만료일 아는 키는 3일 전 hq 편지(급함: 즉시) → 신호 수신기가 휴대폰 한 줄 알림. 같은 상태는 3일에 한 번만. 19:05(저녁)·07:50 · 12/3 O-hq-키움풀: 키움 토큰+ka40003 한 건 확인(KIWOOM)",
    "need_1201": "좋음"
   },
   {
@@ -4237,16 +4358,26 @@
    "late_ok_min": 30,
    "cmd": [
     "python3 core/data/pool.py daily --group kr --only-stale",
+    "python3 core/data/kiwoom.py kr-shadow --hub . || echo '키움 그림자 실패 — 풀 회차는 그대로'",
     "python3 core/data/pool.py status --hub ."
    ],
-   "timeout_min": 25,
+   "timeout_min": 40,
    "commit": {
     "paths": [
-     "core/data/prices"
+     "core/data/prices",
+     "core/data/kiwoom"
     ],
-    "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
+    "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)",
+    "theirs": true
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞)"
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞) · O-hq-키움풀(12/3): 국내 일봉에 키움 ka10081(수정주가)을 그림자 원천으로 — 같은 날 종가를 풀과 대조(0.2%), core/data/kiwoom/kr_shadow.json·status.json '키움 일치율'. 키 없거나 실패해도 풀 회차는 그대로(|| echo). 636종목 × 1호출(초당 5건 안) 약 4분 → 한도 40분",
+   "env_opt": [
+    "KIWOOM_APP_KEY",
+    "KIWOOM_APP_SECRET"
+   ],
+   "vars": {
+    "KIWOOM_MODE": "real"
+   }
   },
   {
    "lane": "prices",

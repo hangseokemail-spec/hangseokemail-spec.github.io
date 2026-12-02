@@ -66,3 +66,20 @@ q = prices.get_quote(['AAPL'], max_age_min=10, app='top100')               # {�
 ## 7. 점검
 - 서버 morning-audit(`core/fresh/ready.py --audit`) '공동 시세 풀' 항목: 일봉 asof = 마지막 미국 거래일인지, 장중 마지막 시각(장중일 때 15분 안), 앱별 묵음(`misses/`·shadow). 
 - 신선도 감시(`core/fresh/feeds.json`)는 앱별 출처 대신 풀 하나(`core/data/prices/status.json`)를 본다 — 앱 줄은 전환이 끝나면 뺀다.
+
+## 8. 키움 원천 (O-hq-키움풀, 2026-12-03)
+선생님 12/3 04:55 "키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐". 키움증권 REST API(실전·조회 전용, 앱키 허용 IP = 서버 3.34.169.45)는 풀의 **원천 하나**다 — 앱은 키움을 직접 부르지 않고 풀 파일을 읽는다. 점수·가중치에 들어가는 것은 각 앱 규칙대로(풍향계는 검증실 심사 → core/series 등록 → 시험실). 지금은 **쌓고 그림자 비교까지만**.
+- **코드**: `core/data/kiwoom.py` 하나(토큰 au10001 캐시 — 서버 `$RUNNER_ROOT/state/kiwoom`, 만료 10분 전까지 재사용 · 요청 사이 0.22초 · 429/1700은 쉬고 다시 · 연속조회 cont-yn/next-key · 값 정리: 가격 `px()` 부호 떼기, `num()` 부호 유지, ×100 칸은 TR마다 다름 — ka40003 trace_eor_rt ÷100, ka40004 trace_eor_rt 그대로 %). `core/etf/kiwoom_nav.py`(O-etf-6)도 이 호출기를 쓴다. 미국 TR 본문은 `core/data/kiwoom_trs.json`에서 — 칸이 틀리면 코드 대신 표를 고친다.
+- **주문·계좌 TR 금지**: 주문(kt1xxxx·ust2xxxx·`/ordr`)·계좌(kt0xxxx·ust21xxx·`/acnt`)·환전(`/exchange`)은 코드에 없고, 호출기가 허용 목록(READ_TRS + `usa…`이면서 `/api/us/rkinfo·chart·mrkcond·stkinfo·sect`) 밖을 SystemExit으로 막는다.
+
+| 받는 것 | TR | 서버 작업·시각(KST) | 두는 곳 | 쓰는 곳(mode) |
+|---|---|---|---|---|
+| 국내 일봉 최근 5봉(수정주가) | ka10081 `/api/dostk/chart` | prices-kr 평일 16:40(풀 국내 회차 뒤 같은 작업) | 서버 `kiwoom/<날짜>/kr_daily.json`·`kr_shadow.json`, 허브 `core/data/kiwoom/kr_shadow.json`·`kr_shadow_log.jsonl`, `core/data/prices/status.json` `kiwoom.키움 일치율` | 풀 국내 일봉(shadow) — 같은 날 종가 0.2% |
+| 국내 ETF 전체시세 | ka40004 `/api/dostk/etf` | kiwoom-kr 평일 16:30 | 서버 `etf_all.json`, 허브 `kr_etf.json`(개수·Active 대조·괴리 상·하위 5) | Active ETF 탭·Bridge 국내 ETF(shadow) |
+| Active ETF NAV·괴리율 | ka40003 `/api/dostk/etf` | etf-kiwoom-nav 평일 16:25(O-etf-6) | 허브 `core/etf/nav.json` | Active ETF 탭(primary) |
+| 업종별 투자자 순매수·외국인/기관 매매 상위 | ka10051 `/api/dostk/sect` · ka90009 `/api/dostk/rkinfo` | kiwoom-kr 평일 16:30 | 서버 `kr_flow.json`, 허브 `kr_flow.json`(코스피·코스닥 개인·외국인·기관 억원, 상위 5) | Paper·Bridge 한국 시장 한 줄(shadow, 지금 화면에 안 씀) |
+| 미국 신고가/신저가(·시총·거래대금 상위) | usa24101 외 `/api/us/rkinfo` | kiwoom-us 화~토 06:20 | 서버 `us_rank.json`, 허브 `us.json`(rc·msg·개수, 풍향계 nh/nl·Picker hilo와 나란히) | Picker·풍향계 시장 폭 교차 확인(shadow) — **규격 확인 단계** |
+- 손 실행: `core/kick/kiwoom.txt`를 한 줄 바꿔 푸시 → `kiwoom-probe`(토큰·국내 TR 넷·미국 본문 후보) → 허브 `core/data/kiwoom/probe.json`·`us.json`.
+- 보관: 서버 날짜 폴더는 90일, 통째로 90일 지난 달은 `archive.py`(매달 1일 03:30)가 드라이브 `AI/원장 보관/금융/<YYYY>/<MM>/kiwoom.tar.gz`로 올리고 확인 뒤 지움. 드라이브 연결이 막혀도 120일 지난 폴더는 kiwoom.py가 지움(서버가 넘치지 않게).
+- 감시: key-health(19:05·07:50)가 토큰 + ka40003 한 건으로 `KIWOOM` 확인 → 거부·실패 3일이면 hq 편지 `급함: 즉시`(기존 흐름). 각 작업의 성공·실패·호출 수는 `core/data/kiwoom/status.json`.
+- 전환 기준: 국내 일봉 2주(14일 중 10일 이상) 일치율 99% 넘으면 `kr_shadow.json` `switch_candidate: true` → 실행기가 '국내 키움 1순위' 전환을 회신(바꾸는 건 전략실 판단, 바꾸면 pool.py 국내 받기 순서만 고침).
