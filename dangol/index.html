@@ -460,6 +460,16 @@ function basePref(tag){
   return (prefCache[tag] = best);
 }
 const DAY = 864e5, REST_DAYS = 28, SKIP_SIG = -0.25;
+/* 한 번 평가한 작품은 다시 추천하지 않는다(2026-12-03 선생님 "내가 한번 평가한게 다시 추천으로 올라오지 않게").
+   별점·다 읽음·관심 없음을 남긴 작품과, 같은 작품의 다른 판(웹소설↔웹툰처럼 같은 원제목, 같은 책/영상 쪽)을 뺀다.
+   '안 볼래요'만 4주 쉬고 돌아온다. 로그인 안 한 화면은 석스님이 평가한 목록(publicTaste.seen)도 뺀다. 평가를 지우면 다시 후보. */
+function ratedSet(){
+  const set = new Set(), add = w => w && set.add((w.video ? "v|" : "b|") + w.ip);
+  for (const id in S.ratings){ const r = S.ratings[id]; if (r && !r.deleted && r.status !== "skip") add(W[id]); }
+  if (!OWNER && !MEMBER && D.publicTaste) for (const id of D.publicTaste.seen || []) add(W[id]);
+  return set;
+}
+const ratedOut = w => ratedSet().has((w.video ? "v|" : "b|") + w.ip);
 function activeRating(id){ const r = S.ratings[id]; if (!r || r.deleted) return null; if (r.status === "skip" && Date.now() - r.at > REST_DAYS * DAY) return null; return r; }
 function signal(r){
   if (!r || r.deleted) return 0;
@@ -544,7 +554,7 @@ function computeArchive(){
   return out;
 }
 const authorKey = a => String(a).replace(/\(.*?\)/g, "").split(/[·,]/)[0].trim();
-const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && (W[id].dated || !ageOK(W[id])));
+const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && (W[id].dated || !ageOK(W[id]) || ratedOut(W[id])));
 
 /* ── 추천 순서(2026-12-03 선생님 지시 "조회수, 판매량, 다양한 사이트 리뷰, 그리고 내가 선호하는것들을 종합…
    1순위는 내가 선호하는 풀 중에서 나머지를 찾으면 되. 내가 주는 별표를 기록해두고 이걸 바탕으로 가중치")
@@ -568,7 +578,7 @@ const ageLabel = w => w.age === "전체" ? "전체" : w.age ? `${w.age}세` : ""
 function candidates(sec, L, A, skip, filt){
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
-    .filter(w => w.section === sec && ageOK(w) && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
+    .filter(w => w.section === sec && ageOK(w) && !ratedOut(w) && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
     .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
     .sort((a,b) => b.key - a.key);
 }
@@ -931,7 +941,9 @@ async function pushState(){
 function publicTaste(){
   // 로그인 없이 보는 사람에게 줄 석스님 취향 무게(개별 별점·감상평은 넣지 않는다)
   const L = learn(), r = o => Object.fromEntries(Object.entries(o).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-  return {tag: r(L.tag), author: r(L.author), ip: r(L.ip), at: Date.now()};
+  // seen: 석스님이 평가한 작품 id(별점·감상평 없이 목록만) — 로그인 안 한 화면에서도 다시 추천하지 않게
+  const seen = Object.entries(S.ratings).filter(([id, x]) => W[id] && x && !x.deleted && x.status !== "skip").map(([id]) => id);
+  return {tag: r(L.tag), author: r(L.author), ip: r(L.ip), seen, at: Date.now()};
 }
 async function pullState(){
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return false;
@@ -1321,7 +1333,7 @@ function renderRoundNote(){
 function freshList(L, A){
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
-  return D.works.filter(w => inMode(w.id) && ageOK(w) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
+  return D.works.filter(w => inMode(w.id) && ageOK(w) && !ratedOut(w) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
     .map(w => ({w, raw: rawScore(w, L)})).filter(x => pct(x.raw) >= 55).sort((a, b) => b.raw - a.raw).slice(0, 12);
 }
 const inMode = id => isVideo(W[id]) === (S.mode === "video");
