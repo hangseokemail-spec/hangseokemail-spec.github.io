@@ -473,6 +473,29 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .ae-ret div{background:var(--panel);border:1px solid var(--hair);padding:6px;text-align:center;font-size:12px;color:var(--mute)}
 .ae-ret b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .ae-ret small{display:block;font-size:11px}
+/* 12/4 선생님: ETF별 카드 — 종목 나라별 비중 원형(막대 옆 빈 칸, 카드 높이는 그대로) */
+.ae-etf{position:relative}
+.ae-etf-b{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:14px;align-items:start}
+.ae-cty{background:var(--panel);border:1px solid var(--hair);padding:12px}
+.ae-cty h4{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--ink2)}
+.ae-pie{width:150px;aspect-ratio:1;border-radius:50%;margin:0 auto 10px;position:relative}
+.ae-pie::after{content:'';position:absolute;inset:24%;border-radius:50%;background:var(--panel)}
+.ae-pie span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-size:11.5px;color:var(--mute);font-weight:700;line-height:1.15;text-align:center}
+.ae-pie span b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ae-cty ul{list-style:none;margin:0;padding:0}
+.ae-cty li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;padding:2px 0}
+.ae-cty li i{width:10px;height:10px;border-radius:2px}
+.ae-cty li b{font-variant-numeric:tabular-nums}
+.ae-cty li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-cty p{margin:8px 0 0;font-size:11px;color:var(--mute);line-height:1.4}
+@media (max-width:760px){
+  .ae-etf-b{grid-template-columns:minmax(0,1fr)}
+  .ae-etf h3,.ae-etf .who{padding-right:88px}
+  .ae-cty{position:absolute;top:12px;right:12px;width:78px;padding:0;background:none;border:0}
+  .ae-cty h4,.ae-cty ul,.ae-cty p{display:none}
+  .ae-pie{width:78px;margin:0}.ae-pie::after{background:var(--card)}
+  .ae-pie span{font-size:9.5px}.ae-pie span b{font-size:14px}
+}
 .ae-chg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ae-chg span{font-size:13.5px;font-weight:800;padding:3px 8px;border:1.5px solid currentColor}
 .ae-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px;margin:0 0 12px}
@@ -1350,6 +1373,35 @@ function aeFlow(b) {
   if (!any) return `<p class="note">ETF마다 바로 앞 보유일과 비교한다. 비교할 지난 보유가 아직 없다 — 첫 비교는 다음 보유가 들어오는 저녁(평일 20:45)부터 실린다.</p>`;
   return `<div class="ae-io"><div class="in"><h3>▲ 산 것 (새로 담음·수량 늘림)</h3>${li(ins, 'new', 'buy')}</div><div class="out"><h3>▼ 판 것 (뺌·수량 줄임)</h3>${li(outs.map(f => ({...f, x: f.sell})), 'sell', 'out').replace(/새로 /g, '줄임 ')}</div></div><p class="note">숫자는 그렇게 움직인 ETF 개수. 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서).</p>`;
 }
+// 12/4 선생님 "개별 ETF 누르면 종목의 국가별 구성비율을 원형 그래프로" — 판(board.json)은 미국 상장 종목만 가지므로
+// 미국 상장분은 회사 본사 나라로 나누고(ADR·캐나다 등), 100%에서 모자란 몫은 '미국 밖 상장·현금'으로 둔다.
+const AE_CTRY = (() => { const m = {}, g = {
+  '대만': 'TSM ASX', '한국': 'SKHY', '일본': 'MFG MUFG SMFG SONY TAK TM', '중국': 'BABA BIDU BILI JD LI NIO NTES PDD TAL TME XPEV ZLAB LEGN WRD PONY ONC SY',
+  '네덜란드': 'ASML NXPI ING NBIS ARGX QURE', '영국': 'ARM AZN BCS BP BTI DEO GSK HSBC LYG NGG NWG RELX SHEL UL RIO ARQQ AU',
+  '캐나다': 'AEM B BMO BN BNS CCJ CLS CM CNI CNQ CP ENB FNV MFC PBA RY SHOP SU TD TRP WPM MDA HUT BTQ IMAX XNDU',
+  '덴마크': 'NVO GMAB ASND', '독일': 'SAP DB BNTX', '프랑스': 'SNY TTE', '스위스': 'NVS UBS ONON', '아일랜드': 'ICLR JAZZ ALKS',
+  '인도': 'HDB IBN', '스페인': 'BBVA', '칠레': 'BSAC', '벨기에': 'BUD', '이탈리아': 'E', '핀란드': 'NOK', '스웨덴': 'SPOT',
+  '호주': 'BHP', '이스라엘': 'TEVA TSEM', '싱가포르': 'SE JOYY', '노르웨이': 'FLNG', '우루과이': 'MELI', '브라질': 'NU VINP'};
+  Object.entries(g).forEach(([c, ts]) => ts.split(' ').forEach(t => m[t] = c)); return m; })();
+const AE_CC = ['#14232e', '#9c7a2b', '#3f7f6e', '#a5523d', '#6b5ca5', '#7d8a92'], AE_REST = '#cfd8dc';
+function aeCtry(e) {
+  const f = {}; let tot = 0;
+  (e.top || []).forEach(([t, , w]) => { const c = AE_CTRY[t] || '미국'; f[c] = (f[c] || 0) + w; tot += w; });
+  if (!tot) return '';
+  const us = f['미국'] || 0; delete f['미국'];
+  let fo = Object.entries(f).sort((x, y) => y[1] - x[1]);
+  if (fo.length > 4) fo = [...fo.slice(0, 3), ['그 밖 나라', fo.slice(3).reduce((a, x) => a + x[1], 0)]];
+  const rows = [['미국', us], ...fo].filter(r => r[1] > 0).map((r, i) => [...r, AE_CC[i] || AE_CC[5]]);
+  const rest = Math.max(0, 100 - tot);
+  if (rest >= 0.5) rows.push(['미국 밖 상장·현금', rest, AE_REST]);
+  const sum = rows.reduce((a, r) => a + r[1], 0) || 1;
+  let acc = 0;
+  const grad = rows.map(([, w, c]) => { const a = acc; acc += w / sum * 100; return `${c} ${a.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
+  const tip = rows.map(r => `${r[0]} ${fmt(r[1], 1)}%`).join(' · ');
+  return `<div class="ae-cty" title="${esc(tip)}"><h4>나라별 비중</h4><div class="ae-pie" style="background:conic-gradient(${grad})" role="img" aria-label="${esc(tip)}"><span>미국<b>${fmt(us / sum * 100, 0)}%</b></span></div>
+    <ul>${rows.map(([n, w, c]) => `<li><i style="background:${c}"></i><span>${esc(n)}</span><b>${fmt(w, 1)}%</b></li>`).join('')}</ul>
+    <p>회사 본사 나라 기준. 이 판은 미국에 상장된 종목만 모아서, 한국·일본·유럽 등 현지 상장 종목과 현금은 회색 한 칸으로 묶었다.</p></div>`;
+}
 function aeEtfCard(e, b) {
   const bn = b.bench[AE_ST.bench] || {}, br = bn.ret || {};
   const r = e.ret || {}, ch = e.chg || {};
@@ -1357,7 +1409,7 @@ function aeEtfCard(e, b) {
   return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>${aeNavLine(e)}
     <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${aeBs(e, b, k)}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
     ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
-    ${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}</div>`;
+    <div class="ae-etf-b">${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}${aeCtry(e)}</div></div>`;
 }
 function aeWin(b) {
   const bn = b.bench[AE_ST.bench], k = AE_ST.per, bv = bn && bn.ret ? bn.ret[k] : null;
