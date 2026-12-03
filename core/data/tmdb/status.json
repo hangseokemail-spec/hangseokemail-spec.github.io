@@ -1,0 +1,24 @@
+{
+ "at": "2026-12-03T10:25:49+09:00",
+ "source": "TMDB(themoviedb.org)",
+ "key": "TMDB_API_KEY",
+ "private": "seoks-ledger snap/tmdb/latest.json",
+ "by": "core/data/feed_tmdb.py(서버 media-tmdb)",
+ "ok": true,
+ "done": "2026-12-03T10:30:31+09:00",
+ "seconds": 282,
+ "counts": {
+  "titles": 60,
+  "matched": 60,
+  "failed": 0,
+  "trending_movie": 40,
+  "trending_tv": 40,
+  "kr_movie": 40,
+  "kr_tv": 40,
+  "calls": 277,
+  "call_fail": 0
+ },
+ "titles_error": null,
+ "list_errors": null,
+ "failed_ids": []
+}
