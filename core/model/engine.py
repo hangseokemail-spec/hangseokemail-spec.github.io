@@ -246,6 +246,8 @@ def trade(trades, mid, m, d, o, sh, px, why):
 
 def fill_day(st, d, trades):
     for mid, m in st['models'].items():
+        if mid in RETIRED and d > RETIRED[mid]:
+            continue
         # 배당(그 전날 보유분)
         for t, p in list(m['pos'].items()):
             _, div, spl = bars(t, START)
@@ -334,6 +336,8 @@ def cond_text(c):
 def trigger_day(st, d, ctx):
     nxt = next_open(dt.date.fromisoformat(d)).isoformat()
     for mid, m in st['models'].items():
+        if mid in RETIRED and d > RETIRED[mid]:
+            continue
         ctx['mid'] = mid
         for o in m['orders']:
             if o['status'] != 'open' or not o.get('cond'):
@@ -358,8 +362,10 @@ def trigger_day(st, d, ctx):
 def main():
     global START
     global CASH_LIKE
+    global RETIRED
     cfg = jload(os.path.join(MD, 'models.json'))
     CASH_LIKE = cfg.get('cash_like', [])
+    RETIRED = cfg.get('retired') or {}
     START = dt.date.fromisoformat(cfg['base']['date'])
     st = load_state()
     trades = []
@@ -377,6 +383,12 @@ def main():
         for m in cfg['models']:
             nav['expo'][m['id']].append(0)
     ingest_orders(st, trades)
+    # 은퇴 모델(models.json retired: {id: 은퇴일}) — 남은 대기·조건 주문은 체결하지 않고 void(12/3 Bridge 편지 ①: 은퇴한 m1·m2가 12/2 시가에 체결되던 문제)
+    for mid, rd in (cfg.get('retired') or {}).items():
+        for o in st['models'].get(mid, {}).get('orders', []):
+            if o['status'] == 'open':
+                o['status'] = 'void'
+                o['void_why'] = f'은퇴({rd} 장 마감)'
     ctx = market_ctx()
     spy_days = sorted(k for k in bars('SPY', START)[0] if k > st['last_date'])
     for d in spy_days:
@@ -470,5 +482,6 @@ def main():
 
 START = None
 CASH_LIKE = []
+RETIRED = {}
 if __name__ == '__main__':
     main()
