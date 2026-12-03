@@ -1,14 +1,14 @@
 # 자료 지도 — 어디에 뭐가 있나
 
-> 자동 생성 `core/tools/catalog.py` · 2026-12-03 13:46 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
+> 자동 생성 `core/tools/catalog.py` · 2026-12-03 13:56 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
 > **새 기능·새 앱을 만들 때는 먼저 이 지도를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청**(허브 `core/signal/hq/inbox/`). 새 원천을 붙이는 순서는 `core/data/README.md` 맨 위.
 
-## 요약 — 모두 92개
+## 요약 — 모두 94개
 | 미국 가격 | 국내 가격 | ETF | 매크로·유동성 | 심리·포지션 | 원자재 | 사건 확률 | 실적·기업 | 뉴스·리포트 | 문화·콘텐츠 |
 |---|---|---|---|---|---|---|---|---|---|
-| 6 | 3 | 6 | 30 | 18 | 2 | 4 | 10 | 8 | 5 |
+| 6 | 3 | 6 | 30 | 18 | 2 | 4 | 10 | 8 | 7 |
 
-상태: 공식 23 · 그림자 54 · 표시 전용 10 · 막힘 5 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
+상태: 공식 25 · 그림자 54 · 표시 전용 10 · 막힘 5 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
 
 ### 오늘 새로 들어온 것
 - `alpaca:us_daily` 풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보 — 미국 가격, 그림자
@@ -54,8 +54,10 @@
 - `finnhub:insider` TOP100 내부자 거래 최근 90일(장내 매수·매도 건수·주식 수·금액, 최근 5건) — 실적·기업, 그림자
 - `finnhub:reco` TOP100 애널리스트 추천 추세(강력매수~강력매도 인원, 최근 4달) — 실적·기업, 그림자
 - `alpaca:news` 뉴스 → 사건 장부 kind alpaca_news(비공개 그림자) — 뉴스·리포트, 그림자
-- `kobis:titles` 단골 책방 영화 후보 → movieCd·대표 국적·개봉일·(4주 안이면) 누적 관객 — 문화·콘텐츠, 공식
+- `kobis:audience` 영화별 극장 누적 관객 — 2004~ 주간 10위 장부(snap/kobis/weekly_archive.json)에서 최댓값·최고 순위·10위 주 수 → snap/kobis/audience.json — 문화·콘텐츠, 공식
+- `kobis:titles` 단골 책방 영화 후보 → movieCd·대표 국적·개봉일·누적 관객 — 문화·콘텐츠, 공식
 - `kobis:weekly` 주간 박스오피스(weekGb=0) 최근 4주 — 순위·영화명·movieCd·개봉일·주간/누적 관객·한국/외국 — 문화·콘텐츠, 공식
+- `tmdb:buzz` 작품마다 kobis_audience(극장 누적 관객, KOBIS 장부) · naver_blog(네이버 블로그 후기 글 수 — 입소문 크기) — 문화·콘텐츠, 공식
 - `tmdb:pool` 장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지) — 문화·콘텐츠, 공식
 - `tmdb:titles` 단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 — 문화·콘텐츠, 공식
 - `tmdb:trending` 이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40 — 문화·콘텐츠, 공식
@@ -72,7 +74,7 @@
 
 ### 키가 필요한데 안 통하거나 확인 기록 없는 것(이름만)
 - 안 통함: DATA_GO_KR_KEY
-- 확인 기록 없음(keyhealth·시험 결과에 아직 없음 — 첫 실행 뒤 채워짐): KOBIS_API_KEY, TG_API_HASH, TG_API_ID, TMDB_API_KEY
+- 확인 기록 없음(keyhealth·시험 결과에 아직 없음 — 첫 실행 뒤 채워짐): KOBIS_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET, TG_API_HASH, TG_API_ID, TMDB_API_KEY
 
 ## 읽는 법 세 가지
 - 시세: `import sys; sys.path.insert(0, '<허브>/core/data'); import prices` → `prices.get_daily(['SPY'])`, `prices.get_quote(['SPY'])` (규칙 `PRICES.md`)
@@ -202,12 +204,14 @@
 | `reports:pdf` 리포트 원문 PDF·텔레그램 @getfeed 글·링크 | 공식 | 네이버·텔레그램 (TG_API_ID, TG_API_HASH) | 매일 12회/일(00~22시)·10:37·22:37 / 평일 09:00 | 비공개 seoks-ledger reports/<YYYY-MM>/ · reports/telegram/getfeed/<날짜>.jsonl | 공개 화면엔 제목·증권사·주소만 — 원문은 비공개 원장에서 | Paper·SEOKONOMY, Seok's Bridge, TOP100 | - ? |
 | `alpaca:news` 뉴스 → 사건 장부 kind alpaca_news(비공개 그림자) | 그림자 | 알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용) (ALPACA_API_KEY_ID, ALPACA_API_SECRET) | 매일 08:10·20:10 | core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일) | core/data/ledger.py get_events(kinds=['alpaca_news']) · 코드 core/data/alpaca.py | Paper·SEOKONOMY | 2026-12-03 07:54 |
 
-## 문화·콘텐츠 (5)
+## 문화·콘텐츠 (7)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
-| `kobis:titles` 단골 책방 영화 후보 → movieCd·대표 국적·개봉일·(4주 안이면) 누적 관객 | 공식 | KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용) (KOBIS_API_KEY) | 일 19:30 | core/data/kobis/status.json | json core/data/kobis/status.json · 코드 core/data/feed_kobis.py | 단골 책방 | 2026-12-03 10:25 |
-| `kobis:weekly` 주간 박스오피스(weekGb=0) 최근 4주 — 순위·영화명·movieCd·개봉일·주간/누적 관객·한국/외국 | 공식 | KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용) (KOBIS_API_KEY) | 일 19:30 | core/data/kobis/status.json | json core/data/kobis/status.json · 코드 core/data/feed_kobis.py | 단골 책방 | 2026-12-03 10:25 |
-| `tmdb:pool` 장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지) | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
-| `tmdb:titles` 단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
-| `tmdb:trending` 이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
+| `kobis:audience` 영화별 극장 누적 관객 — 2004~ 주간 10위 장부(snap/kobis/weekly_archive.json)에서 최댓값·최고 순위·10위 주 수 → snap/kobis/audience.json | 공식 | KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용) (KOBIS_API_KEY) | 일 19:10 | core/data/kobis/status.json | json core/data/kobis/status.json · 코드 core/data/feed_kobis.py | 단골 책방 | 2026-12-03 10:25 |
+| `kobis:titles` 단골 책방 영화 후보 → movieCd·대표 국적·개봉일·누적 관객 | 공식 | KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용) (KOBIS_API_KEY) | 일 19:10 | core/data/kobis/status.json | json core/data/kobis/status.json · 코드 core/data/feed_kobis.py | 단골 책방 | 2026-12-03 10:25 |
+| `kobis:weekly` 주간 박스오피스(weekGb=0) 최근 4주 — 순위·영화명·movieCd·개봉일·주간/누적 관객·한국/외국 | 공식 | KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용) (KOBIS_API_KEY) | 일 19:10 | core/data/kobis/status.json | json core/data/kobis/status.json · 코드 core/data/feed_kobis.py | 단골 책방 | 2026-12-03 10:25 |
+| `tmdb:buzz` 작품마다 kobis_audience(극장 누적 관객, KOBIS 장부) · naver_blog(네이버 블로그 후기 글 수 — 입소문 크기) | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
+| `tmdb:pool` 장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지) | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
+| `tmdb:titles` 단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
+| `tmdb:trending` 이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 10:25 |
 

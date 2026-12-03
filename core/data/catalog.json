@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-03T13:46+09:00",
+ "updated": "2026-12-03T13:56+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -11,16 +11,16 @@
   "사건 확률": 4,
   "실적·기업": 10,
   "뉴스·리포트": 8,
-  "문화·콘텐츠": 5
+  "문화·콘텐츠": 7
  },
  "by_status": {
-  "공식": 23,
+  "공식": 25,
   "그림자": 54,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 5
  },
- "total": 92,
+ "total": 94,
  "new_today": [
   "alpaca:us_daily",
   "alpaca:us_live",
@@ -65,8 +65,10 @@
   "finnhub:insider",
   "finnhub:reco",
   "alpaca:news",
+  "kobis:audience",
   "kobis:titles",
   "kobis:weekly",
+  "tmdb:buzz",
   "tmdb:pool",
   "tmdb:titles",
   "tmdb:trending"
@@ -106,6 +108,8 @@
  ],
  "keys_unknown": [
   "KOBIS_API_KEY",
+  "NAVER_CLIENT_ID",
+  "NAVER_CLIENT_SECRET",
   "TG_API_HASH",
   "TG_API_ID",
   "TMDB_API_KEY"
@@ -2748,8 +2752,8 @@
    "first_seen": "2026-12-03"
   },
   {
-   "id": "kobis:titles",
-   "name": "단골 책방 영화 후보 → movieCd·대표 국적·개봉일·(4주 안이면) 누적 관객",
+   "id": "kobis:audience",
+   "name": "영화별 극장 누적 관객 — 2004~ 주간 10위 장부(snap/kobis/weekly_archive.json)에서 최댓값·최고 순위·10위 주 수 → snap/kobis/audience.json",
    "cat": "문화·콘텐츠",
    "source": "KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용)",
    "keys": [
@@ -2758,7 +2762,36 @@
    "jobs": [
     "media-kobis"
    ],
-   "freq": "일 19:30",
+   "freq": "일 19:10",
+   "where": "core/data/kobis/status.json",
+   "hub": "core/data/kobis/status.json",
+   "read": "json core/data/kobis/status.json · 코드 core/data/feed_kobis.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 — 극장 흥행(누적 관객)·이번 주 박스오피스",
+     "name": "단골 책방"
+    }
+   ],
+   "last": "2026-12-03 10:25",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kobis:titles",
+   "name": "단골 책방 영화 후보 → movieCd·대표 국적·개봉일·누적 관객",
+   "cat": "문화·콘텐츠",
+   "source": "KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용)",
+   "keys": [
+    "KOBIS_API_KEY"
+   ],
+   "jobs": [
+    "media-kobis"
+   ],
+   "freq": "일 19:10",
    "where": "core/data/kobis/status.json",
    "hub": "core/data/kobis/status.json",
    "read": "json core/data/kobis/status.json · 코드 core/data/feed_kobis.py",
@@ -2787,7 +2820,7 @@
    "jobs": [
     "media-kobis"
    ],
-   "freq": "일 19:30",
+   "freq": "일 19:10",
    "where": "core/data/kobis/status.json",
    "hub": "core/data/kobis/status.json",
    "read": "json core/data/kobis/status.json · 코드 core/data/feed_kobis.py",
@@ -2806,12 +2839,46 @@
    "first_seen": "2026-12-03"
   },
   {
+   "id": "tmdb:buzz",
+   "name": "작품마다 kobis_audience(극장 누적 관객, KOBIS 장부) · naver_blog(네이버 블로그 후기 글 수 — 입소문 크기)",
+   "cat": "문화·콘텐츠",
+   "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
+   "keys": [
+    "TMDB_API_KEY",
+    "NAVER_CLIENT_ID",
+    "NAVER_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "media-tmdb"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/tmdb/status.json",
+   "hub": "core/data/tmdb/status.json",
+   "read": "json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가",
+     "name": "단골 책방"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 10:25",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
    "id": "tmdb:pool",
    "name": "장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지)",
    "cat": "문화·콘텐츠",
    "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
    "keys": [
-    "TMDB_API_KEY"
+    "TMDB_API_KEY",
+    "NAVER_CLIENT_ID",
+    "NAVER_CLIENT_SECRET"
    ],
    "jobs": [
     "media-tmdb"
@@ -2841,7 +2908,9 @@
    "cat": "문화·콘텐츠",
    "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
    "keys": [
-    "TMDB_API_KEY"
+    "TMDB_API_KEY",
+    "NAVER_CLIENT_ID",
+    "NAVER_CLIENT_SECRET"
    ],
    "jobs": [
     "media-tmdb"
@@ -2871,7 +2940,9 @@
    "cat": "문화·콘텐츠",
    "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
    "keys": [
-    "TMDB_API_KEY"
+    "TMDB_API_KEY",
+    "NAVER_CLIENT_ID",
+    "NAVER_CLIENT_SECRET"
    ],
    "jobs": [
     "media-tmdb"

@@ -5,6 +5,9 @@
   ① 주간 박스오피스(weekGb=0, 월~일) 최근 4주 — 순위·영화명·movieCd·개봉일·주간 관객·누적 관객(audiAcc)·한국/외국(repNationCd K 목록으로 가름)
   ② 비공개 seoks-ledger docs/dangol/video_titles.json의 영화(kind=movie)마다 searchMovieList로 movieCd·대표 국적·개봉일,
      4주 박스오피스에 있으면 누적 관객을 함께
+  ③ 관객 수 장부(선생님 12/3 14시 "영화는 관객수 … 이런 정보 써"): 2004년부터 매주 주간 박스오피스 10위를
+     snap/kobis/weekly_archive.json에 모아(처음 한 번 약 1,200회, 그 뒤는 빠진 주만) → 영화마다 누적 관객 최댓값·최고 순위·10위 안 주 수
+     → snap/kobis/audience.json(feed_tmdb.py가 TMDB 작품에 kobis_audience로 붙임). 10위 안에 든 적 없는 작은 영화는 없음
 저장: 비공개 seoks-ledger snap/kobis/latest.json + snap/kobis/<YYYY-MM-DD>.json
       허브 core/data/kobis/status.json(받은 수·실패 수·시각만 — 작품 이름 없음)
 호출: 한 번에 약 8 + 영화 수(하루 3,000회 한도 안).
@@ -84,6 +87,71 @@ def weekly(target, nation=None):
     return b, None
 
 
+ARCHIVE_FROM = dt.date(2004, 1, 4)  # 일요일
+
+
+def norm_title(s):
+    return ''.join(ch for ch in (s or '').lower() if ch.isalnum())
+
+
+def build_archive(ledger, sun, limit):
+    """주간 10위 장부를 채우고(빠진 주만, 최근부터) 영화별 관객 요약을 만든다."""
+    path = os.path.join(ledger, 'snap', 'kobis', 'weekly_archive.json')
+    try:
+        arc = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        arc = {'about': 'KOBIS 주간 박스오피스 10위 장부(2004~, weekGb=0). 비공개. 원본 core/data/feed_kobis.py', 'weeks': {}}
+    weeks = arc.setdefault('weeks', {})
+    want, d = [], sun
+    while d >= ARCHIVE_FROM:
+        if d.isoformat() not in weeks:
+            want.append(d)
+        d -= dt.timedelta(days=7)
+    got, errs = 0, 0
+    for tgt in want[:limit]:
+        b, err = weekly(tgt)
+        if not b:
+            errs += 1
+            if errs >= 15:
+                break
+            continue
+        weeks[tgt.isoformat()] = [[num(x.get('rank')), x.get('movieCd'), x.get('movieNm'), x.get('openDt') or None,
+                                   num(x.get('audiCnt')), num(x.get('audiAcc'))] for x in b.get('weeklyBoxOfficeList') or []]
+        got += 1
+    arc['at'] = kst_now().strftime('%Y-%m-%dT%H:%M:%S+09:00')
+    arc['row'] = 'rank·movieCd·movieNm·openDt·audiCnt(주간)·audiAcc(누적)'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(arc, f, ensure_ascii=False, separators=(',', ':'))
+    films = {}
+    for wk, rows in weeks.items():
+        for rank, cd, nm, od, wc, ac in rows:
+            if not cd:
+                continue
+            m = films.setdefault(cd, {'movieCd': cd, 'movieNm': nm, 'openDt': od, 'audiAcc': 0, 'best_rank': rank or 99,
+                                      'top10_weeks': 0, 'first_week': wk, 'last_week': wk})
+            m['top10_weeks'] += 1
+            if ac and ac > m['audiAcc']:
+                m['audiAcc'] = ac
+            if rank and rank < m['best_rank']:
+                m['best_rank'] = rank
+            m['first_week'] = min(m['first_week'], wk)
+            m['last_week'] = max(m['last_week'], wk)
+            if od and not m['openDt']:
+                m['openDt'] = od
+    aud = {
+        'about': '영화별 극장 누적 관객(KOBIS 주간 10위 장부에서 가장 큰 누적 값 — 10위 밖으로 나간 뒤 관객은 빠져 실제보다 조금 적을 수 있음). 비공개. 원본 core/data/feed_kobis.py',
+        'at': arc['at'], 'weeks_in_archive': len(weeks), 'from': ARCHIVE_FROM.isoformat(),
+        'fields': 'films.<movieCd> = movieCd·movieNm·openDt·audiAcc·best_rank·top10_weeks·first_week·last_week · by_title.<정규화 제목> = [movieCd…](공백·기호 뺀 소문자)',
+        'films': films, 'by_title': {},
+    }
+    for cd, m in films.items():
+        aud['by_title'].setdefault(norm_title(m['movieNm']), []).append(cd)
+    with open(os.path.join(ledger, 'snap', 'kobis', 'audience.json'), 'w', encoding='utf-8') as f:
+        json.dump(aud, f, ensure_ascii=False, separators=(',', ':'))
+    return {'archive_weeks': len(weeks), 'archive_new': got, 'archive_left': max(0, len(want) - got), 'films': len(films)}, films
+
+
 def main():
     global KEY
     ap = argparse.ArgumentParser()
@@ -91,6 +159,7 @@ def main():
     ap.add_argument('--titles', default='docs/dangol/video_titles.json')
     ap.add_argument('--status', default='core/data/kobis/status.json')
     ap.add_argument('--weeks', type=int, default=4)
+    ap.add_argument('--backfill', type=int, default=1300, help='한 번에 채울 빠진 주 수(하루 3,000회 한도 안)')
     a = ap.parse_args()
 
     KEY = (os.environ.get('KOBIS_API_KEY') or '').strip()
@@ -137,6 +206,12 @@ def main():
         print('주간 박스오피스 못 받음', werr)
         return 1
 
+    # ③ 관객 수 장부
+    arc_counts, films = build_archive(a.ledger, sun, a.backfill)
+    for cd, v in acc.items():
+        if cd in films and not v.get('audiAcc'):
+            v['audiAcc'] = films[cd]['audiAcc']
+
     # ② 후보 영화 → movieCd
     try:
         tj = json.load(open(os.path.join(a.ledger, a.titles), encoding='utf-8'))
@@ -174,7 +249,8 @@ def main():
                          movieNmEn=m.get('movieNmEn') or None, openDt=m.get('openDt') or None, prdtYear=m.get('prdtYear') or None,
                          repNationNm=m.get('repNationNm') or None, repGenreNm=m.get('repGenreNm') or None,
                          prdtStatNm=m.get('prdtStatNm') or None,
-                         audiAcc=(acc.get(cd) or {}).get('audiAcc'), audiAcc_week=(acc.get(cd) or {}).get('week')))
+                         audiAcc=(acc.get(cd) or {}).get('audiAcc') or (films.get(cd) or {}).get('audiAcc'),
+                         audiAcc_week=(acc.get(cd) or {}).get('week') or (films.get(cd) or {}).get('last_week')))
 
     done = kst_now()
     out = {
@@ -182,12 +258,13 @@ def main():
         'at': done.strftime('%Y-%m-%dT%H:%M:%S+09:00'),
         'fields': {
             'weeks[]': 'target(그 주 일요일)·range(YYYYMMDD~YYYYMMDD)·list[]: rank·movieNm·movieCd·openDt·audiCnt(주간 관객)·audiAcc(누적 관객)·salesAcc·scrnCnt·rankInten·rankOldAndNew·repNationCd(K 한국/F 외국)',
-            'titles[]': 'id·title·year_in·country_in(후보 원본) + match(exact/partial/none)·movieCd·movieNm·movieNmEn·openDt·prdtYear·repNationNm·repGenreNm·prdtStatNm·audiAcc(최근 4주 박스오피스에 있을 때만, 없으면 null)·audiAcc_week',
+            'titles[]': 'id·title·year_in·country_in(후보 원본) + match(exact/partial/none)·movieCd·movieNm·movieNmEn·openDt·prdtYear·repNationNm·repGenreNm·prdtStatNm·audiAcc(최근 4주 또는 2004~ 주간 10위 장부에서, 10위에 든 적 없으면 null)·audiAcc_week',
+            '관객 장부': 'snap/kobis/audience.json(영화별 누적 관객) · snap/kobis/weekly_archive.json(2004~ 주간 10위)',
         },
         'weeks': weeks, 'titles': rows, 'failed': failed,
         'counts': {'weeks': len(weeks), 'week_rows': sum(len(w['list']) for w in weeks), 'movies': len(rows),
                    'matched': sum(1 for r in rows if r.get('movieCd')), 'with_audiAcc': sum(1 for r in rows if r.get('audiAcc')),
-                   'failed': len(failed), 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
+                   'failed': len(failed), **arc_counts, 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
     }
     snap = os.path.join(a.ledger, 'snap', 'kobis')
     os.makedirs(snap, exist_ok=True)

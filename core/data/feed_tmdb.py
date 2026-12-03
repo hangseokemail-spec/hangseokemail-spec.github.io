@@ -7,6 +7,9 @@
   ③ 장르 풀(단골 편지 20261203-1350, 선생님 "장르별로도 10개씩 나와야지.. 풀을 충분히 늘려놔"):
      국내/해외 × 영화/드라마 네 칸 × 장르마다 discover 투표 수 상위 30 + 최근 2년 인기 상위 15 → pool
      (Kids·Reality·Talk·News·Soap 장르 작품은 뺌 — 성인용 서가). --no-pool이면 건너뜀
+  ④ 덧붙임(선생님 12/3 14시 "영화는 관객수, 블로그 등의 리뷰 … 이런 정보 써"): 모든 작품 줄에
+     kobis_audience(극장 누적 관객 — snap/kobis/audience.json, feed_kobis.py가 먼저 만듦) ·
+     naver_blog(네이버 블로그 '"제목" 영화/드라마 후기' 글 수 — 입소문 크기, NAVER_CLIENT_ID·SECRET 있을 때만)
 저장: 비공개 seoks-ledger snap/tmdb/latest.json + snap/tmdb/<YYYY-MM-DD>.json(작품 목록은 비공개에만)
       허브 core/data/tmdb/status.json(받은 수·실패 수·시각만 — 작품 이름 없음)
 쓰는 곳(consumers.json sources.tmdb): 단골 책방 영상 탭 점수.
@@ -310,6 +313,70 @@ def build_pool(cache, top=30, recent=15, workers=6):
     return {'since_recent': since, 'cells': cells, 'items': items}, counts, errs, len(dropped)
 
 
+def norm_title(s):
+    return ''.join(ch for ch in (s or '').lower() if ch.isalnum())
+
+
+def load_audience(ledger):
+    try:
+        return json.load(open(os.path.join(ledger, 'snap', 'kobis', 'audience.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def match_audience(row, aud):
+    if not aud or row.get('kind') != 'movie':
+        return None
+    films, bt = aud.get('films') or {}, aud.get('by_title') or {}
+    try:
+        y = int(str(row.get('year') or '')[:4])
+    except ValueError:
+        y = None
+    for t in (row.get('tmdb_title'), row.get('original_title')):
+        cds = bt.get(norm_title(t)) or []
+        best = None
+        for cd in cds:
+            f = films.get(cd) or {}
+            try:
+                fy = int((f.get('openDt') or f.get('first_week') or '')[:4])
+            except ValueError:
+                fy = None
+            if y and fy and abs(fy - y) > 1:
+                continue
+            if not y and len(cds) > 1:
+                continue
+            if not best or (f.get('audiAcc') or 0) > (best.get('audiAcc') or 0):
+                best = f
+        if best:
+            return {k: best.get(k) for k in ('movieCd', 'audiAcc', 'best_rank', 'top10_weeks', 'openDt')}
+    return None
+
+
+NAVER = {'id': '', 'secret': ''}
+
+
+def naver_blog(row):
+    title = (row.get('tmdb_title') or '').strip()
+    if not title or not NAVER['id']:
+        return None
+    q = f'"{title}" ' + ('영화 후기' if row.get('kind') == 'movie' else '드라마 후기')
+    url = 'https://openapi.naver.com/v1/search/blog.json?' + urllib.parse.urlencode({'query': q, 'display': 1})
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'X-Naver-Client-Id': NAVER['id'], 'X-Naver-Client-Secret': NAVER['secret'],
+                                                       'User-Agent': 'seoks-tmdb/1'})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                time.sleep(0.12)
+                return json.loads(r.read().decode('utf-8', 'replace')).get('total')
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                return None
+            time.sleep(2 + 3 * i)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+            time.sleep(1.5 + 2 * i)
+    return None
+
+
 def main():
     global KEY
     ap = argparse.ArgumentParser()
@@ -398,6 +465,24 @@ def main():
     if not a.no_pool:
         pool, pool_counts, pool_err, pool_dropped = build_pool(cache, a.pool_top, a.pool_recent)
 
+    # ④ 관객 수·블로그 후기 수 덧붙임
+    NAVER['id'] = (os.environ.get('NAVER_CLIENT_ID') or '').strip()
+    NAVER['secret'] = (os.environ.get('NAVER_CLIENT_SECRET') or '').strip()
+    aud = load_audience(a.ledger)
+    all_rows = [r for r in rows if r.get('tmdb_id')] + [r for v in trend.values() for r in v] + list(((pool or {}).get('items') or {}).values())
+    uniq = {}
+    for r in all_rows:
+        uniq.setdefault((r.get('kind'), r.get('tmdb_id')), r)
+    extra = {k: {'kobis_audience': match_audience(r, aud)} for k, r in uniq.items()}
+    if NAVER['id']:
+        with ThreadPoolExecutor(4) as ex:
+            for k, n in zip(uniq.keys(), ex.map(naver_blog, uniq.values())):
+                extra[k]['naver_blog'] = n
+    for r in all_rows:
+        r.update(extra.get((r.get('kind'), r.get('tmdb_id'))) or {})
+    with_aud = sum(1 for v in extra.values() if v.get('kobis_audience'))
+    with_blog = sum(1 for v in extra.values() if v.get('naver_blog') is not None)
+
     done = kst_now()
     out = {
         'about': 'TMDB 영화·드라마 정보(단골 책방 영상 후보 + 한국 기준 이번 주 인기). 비공개 — 작품 목록은 여기에만. 원본 core/data/feed_tmdb.py',
@@ -407,12 +492,14 @@ def main():
             'titles[]': 'id·title·kind_in·year_in·country_in(후보 원본) + match(year+country/year/year±1/country/first/none) + 아래 공통',
             '공통': 'tmdb_id·kind(movie|tv)·tmdb_title·original_title·date·year·vote_average(0~10)·vote_count·popularity·genres[]·origin_country[]·original_language·kr_flatrate[](한국 정액제: 넷플릭스·디즈니+·티빙·웨이브·쿠팡플레이·Apple TV+·왓챠…)·kr_providers{flatrate,free,ads,rent,buy}·kr_link·poster_path(image_base 뒤에 붙임)·overview(300자)·tv: seasons·episodes·status / movie: runtime',
             'trending.<목록>[]': 'rank + 공통 — trending_movie·trending_tv(TMDB 주간 인기, 전 세계) · kr_movie·kr_tv(한국에서 정액제로 볼 수 있는 인기순)',
+            '덧붙임': 'kobis_audience{movieCd·audiAcc(극장 누적 관객)·best_rank·top10_weeks·openDt} — 영화만, KOBIS 주간 10위에 든 적 있을 때(없으면 null) · naver_blog = 네이버 블로그 \'"제목" 영화/드라마 후기\' 글 수(입소문 크기 — 평점 아님, 흔한 제목은 부풀 수 있음)',
             'pool': '장르 풀 — cells.<칸>.<TMDB 장르 id> = {genre(한국어 이름)·top[](투표 수 상위, vote_count≥30)·recent[](최근 2년 인기, top과 겹치면 뺌)·ids[](합친 순서)·n} · 칸: kr_movie(국내 영화)·world_movie(해외 영화)·kr_tv(국내 드라마)·world_tv(해외 드라마) · items."<kind>:<tmdb_id>" = 공통 필드(한 작품은 한 번만, 여러 장르에 걸침) · Kids·Reality·Talk·News·Soap 장르 작품은 뺌 · since_recent = 최근 기준일',
         },
         'titles': rows, 'trending': trend, 'pool': pool, 'failed': failed,
         'counts': {'titles': len(titles or []), 'matched': sum(1 for r in rows if r.get('tmdb_id')), 'failed': len(failed),
                    **{k: len(v) for k, v in trend.items()}, 'pool_items': len((pool or {}).get('items') or {}),
-                   'pool_dropped': pool_dropped, 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
+                   'pool_dropped': pool_dropped, 'with_audience': with_aud, 'with_blog': with_blog,
+                   'audience_file': bool(aud), 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
     }
     snap = os.path.join(a.ledger, 'snap', 'tmdb')
     os.makedirs(snap, exist_ok=True)
