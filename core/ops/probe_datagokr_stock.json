@@ -1,0 +1,11 @@
+{
+ "made": "2026-12-03T09:40+09:00",
+ "service": "금융위원회_주식시세정보 getStockPriceInfo",
+ "key": "DATA_GO_KR_KEY 있음",
+ "ok": false,
+ "errors": [
+  "getStockPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
+  "getStockPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
+ ],
+ "why": "SERVICE_KEY_IS_NOT_REGISTERED이면 공공데이터포털에서 이 API(금융위원회_주식시세정보) 활용신청이 따로 필요"
+}
