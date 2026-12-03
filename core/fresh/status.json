@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-04 06:52 KST",
- "ok": true,
+ "checked_at": "2026-12-04 07:43 KST",
+ "ok": false,
  "items": [
   {
    "id": "paper",
    "app": "Seok's Paper",
    "owner": "다른 계정 · Paper 프로젝트",
    "retry": null,
-   "expected": "2026-12-03",
-   "actual": "2026-12-03",
+   "expected": "2026-12-04",
+   "actual": "2026-12-04",
    "state": "ok",
    "msg": ""
   },
@@ -27,7 +27,7 @@
    "app": "증시 풍향계",
    "owner": "다른 계정 · 현황판 프로젝트",
    "retry": null,
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
@@ -47,7 +47,7 @@
    "app": "Seok's Picker 판정",
    "owner": "이 저장소 · chart-daily 액션",
    "retry": "chart-daily.yml",
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-03",
    "state": "ok",
    "msg": "",
@@ -69,7 +69,7 @@
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
    "expected": "2026-12-02",
-   "actual": "2026-12-02",
+   "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
   },
@@ -78,10 +78,10 @@
    "app": "TOP100 일봉",
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-02",
-   "state": "ok",
-   "msg": ""
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "top100_live",
@@ -98,7 +98,7 @@
    "app": "TOP100 가격 날짜",
    "owner": "다른 계정 · TOP100 프로젝트(top100-quotes·top100-daily)",
    "retry": null,
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
@@ -140,10 +140,10 @@
    "state": "ok",
    "sev": "high",
    "actual": "5.08",
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   },
   {
    "id": "content:paper:spx",
@@ -151,11 +151,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "7,401.26",
-   "expected": "2026-12-02",
+   "actual": "7,405.98",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   },
   {
    "id": "content:paper:vix",
@@ -163,11 +163,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "18.38",
-   "expected": "2026-12-02",
+   "actual": "18.40",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   },
   {
    "id": "content:paper:kospi",
@@ -175,11 +175,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "5,348.86",
-   "expected": "2026-12-02",
+   "actual": "5,518.27",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "paper",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   },
   {
    "id": "content:wind:spx",
@@ -272,18 +272,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 150.57
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 151.72
+     "date": "2026-12-03",
+     "close": 150.57
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -296,18 +295,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 346.85
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 350.95
+     "date": "2026-12-03",
+     "close": 346.85
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -320,18 +318,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 467.11
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 476.54
+     "date": "2026-12-03",
+     "close": 467.11
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -344,18 +341,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 376.05
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 370.61
+     "date": "2026-12-03",
+     "close": 376.05
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -368,18 +364,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 344.08
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 340.36
+     "date": "2026-12-03",
+     "close": 344.08
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -392,18 +387,17 @@
    "state": "late",
    "newest": "2026-12-03",
    "behind": [
-    "Stock",
     "TOP100"
    ],
-   "spread_pct": 0,
+   "spread_pct": 0.0,
    "src": {
     "Picker": {
      "date": "2026-12-03",
      "close": 1390.95
     },
     "Stock": {
-     "date": "2026-12-02",
-     "close": 1410.55
+     "date": "2026-12-03",
+     "close": 1390.95
     },
     "TOP100": {
      "date": "2026-12-02",
@@ -414,5 +408,5 @@
  ],
  "retry": [],
  "content_warn": [],
- "summary": "늦음 0 · 주의 6"
+ "summary": "늦음 1 · 주의 6"
 }
