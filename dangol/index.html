@@ -110,6 +110,7 @@ a:hover{text-decoration:underline}
 .tag--try{color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
 .tag--done{color:var(--ink2);background:var(--bg)}
 .tag--new{color:var(--new);box-shadow:inset 0 0 0 1px currentColor}
+.tag--near{color:var(--ink2);box-shadow:inset 0 0 0 1px currentColor}
 .legend .tag--best,.legend .tag--must{background:var(--ink)} .legend .tag--must{box-shadow:none} .legend .tag--good{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .book__more{padding:0 10px 12px 44px}
 .keys{list-style:none;margin:0;padding:0}
@@ -627,6 +628,13 @@ function shelfOf(sec, L, A){
     if (!b.includes(pid)){ b.splice(Math.min(b.length, TOP_N - SHOW_N - 1), 0, pid); b.length = Math.min(b.length, TOP_N - SHOW_N); changed = true; }
   }
   while (out.length < SHOW_N){ const rep = next(); if (!rep) break; out.push(rep); S.filled[rep] = Date.now(); changed = true; }
+  // 대기 명단은 늘 5개: 빈자리를 채우느라 꺼낸 만큼 후보에서 다시 채운다(2026-12-03 선생님 "후보가 미리 대기하고 있어야")
+  const bk = (S.bench[sec] || []).filter(id => W[id] && !isOut(id, A) && !out.includes(id) && !others.has(id));
+  if (bk.length < TOP_N - SHOW_N){
+    const bips = new Set([...out, ...bk].map(id => W[id].ip));
+    for (const c of candidates(sec, L, A, new Set([...out, ...bk, ...others]))){ if (bk.length >= TOP_N - SHOW_N) break; if (!bips.has(W[c.id].ip)){ bips.add(W[c.id].ip); bk.push(c.id); } }
+  }
+  if (bk.join() !== (S.bench[sec] || []).join()){ S.bench[sec] = bk; changed = true; }
   if (changed){ S.shown[sec] = out; saveState(); }
   return out;
 }
@@ -1259,7 +1267,7 @@ function bookRow(w, sec, rank, L, bench){
     <button class="book__row" type="button" aria-expanded="${open}" aria-controls="more-${w.id}" data-toggle="${w.id}">
       <span class="book__no">${rank}</span>
       <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${isVideo(w) ? `${esc([w.year, (w.sub || "").split(",")[0], ageLabel(w)].filter(Boolean).join(" · "))}${(w.ott || []).slice(0, 2).map(o => `<em>${esc(o)}</em>`).join("")}` : `${esc(w.author)}${w.age === "19" ? " · 19세" : ""}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}`}</span></span>
-      <span class="book__tags">${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
+      <span class="book__tags">${NEAR.has(w.id) ? `<span class="tag tag--near" title="고른 조건에 딱 맞지는 않지만 가장 가까운 결">비슷한 결</span>` : ""}${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
     </button>
     <div class="book__more" id="more-${w.id}"${open ? "" : " hidden"}>
       <ul class="keys">${keysFor(w, L).map(k => `<li>${esc(k)}</li>`).join("")}</ul>
@@ -1273,7 +1281,15 @@ function bookRow(w, sec, rank, L, bench){
   </li>`;
 }
 const VF_DEF = {genres: ["법정·법조", "메디컬", "오피스·직장", "경제·금융", "범죄·수사", "액션", "코미디", "사극·역사", "SF·판타지", "미스터리·추리", "휴먼·성장", "스포츠", "실화", "애니메이션"], otts: ["넷플릭스", "디즈니+", "티빙", "웨이브", "쿠팡플레이", "Apple TV+", "왓챠"]};
-const vfMatch = w => (!S.vf.genre || (w.sub || "").split(/\s*,\s*/).includes(S.vf.genre)) && (!S.vf.ott || (w.ott || []).includes(S.vf.ott));
+/* 장르 판정(2026-12-03 선생님 "장르별로 골라도 각 장르별로도 10개씩"): 세부 장르 칩(TMDB 장르 포함) + 태그로 본다 */
+const GENRE_TAGS = {"법정·법조": ["법조", "법정", "변호", "검사", "판사"], "메디컬": ["의사", "메디컬", "의학", "병원"], "오피스·직장": ["오피스", "직장", "회사", "조직"],
+  "경제·금융": ["경제", "금융", "투자", "주식", "돈"], "범죄·수사": ["수사", "범죄", "형사", "추적"], "액션": ["액션", "전쟁", "첩보", "격투"], "코미디": ["코미디", "유머"],
+  "사극·역사": ["사극", "역사", "전쟁", "궁중"], "SF·판타지": ["SF", "판타지", "초능력", "우주", "과학"], "미스터리·추리": ["미스터리", "추리", "반전", "복선"],
+  "휴먼·성장": ["휴먼", "성장", "감동", "가족", "힐링"], "스포츠": ["스포츠"], "실화": ["실화"], "애니메이션": ["애니메이션"]};
+const genreHit = (w, g) => (w.sub || "").split(/\s*,\s*/).includes(g) || (w.tags || []).some(t => (GENRE_TAGS[g] || []).some(k => t.includes(k)));
+const genreNear = (w, g) => (w.tags || []).filter(t => (GENRE_TAGS[g] || []).some(k => t.includes(k) || k.includes(t))).length;
+const vfMatch = w => (!S.vf.genre || genreHit(w, S.vf.genre)) && (!S.vf.ott || (w.ott || []).includes(S.vf.ott));
+let NEAR = new Set();
 function renderFilter(){
   const el = $("#vfilter");
   if (S.mode !== "video"){ el.hidden = true; return; }
@@ -1292,12 +1308,20 @@ function benchOf(sec, L, A, shown){
   return out;
 }
 function filteredTop(sec, L, A, n){
-  const top = candidates(sec, L, A, new Set(), vfMatch), pick = [], ips = new Set();
-  for (const c of top){ if (pick.length >= (n || SHOW_N)) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); } }
-  return pick;
+  const want = TOP_N, top = candidates(sec, L, A, new Set(), vfMatch), pick = [], ips = new Set();
+  for (const c of top){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); } }
+  if (pick.length < want){
+    // 조건에 딱 맞는 게 모자라면 가까운 결(같은 볼 곳 → 장르 태그가 겹치는 것 → 점수순)로 10개를 채우고 '비슷한 결'로 표시
+    const g = S.vf.genre, o = S.vf.ott;
+    const rest = candidates(sec, L, A, new Set(pick)).filter(c => !pick.includes(c.id))
+      .map(c => ({...c, near: (o && (W[c.id].ott || []).includes(o) ? 2 : 0) + (g ? genreNear(W[c.id], g) : 0)}))
+      .sort((a, b) => b.near - a.near || b.key - a.key);
+    for (const c of rest){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); NEAR.add(c.id); } }
+  }
+  return pick.slice(0, n || SHOW_N);
 }
 function renderBoard(L, A){
-  const filt = S.mode === "video" && (S.vf.genre || S.vf.ott);
+  const filt = S.mode === "video" && (S.vf.genre || S.vf.ott); NEAR = new Set();
   $("#board").innerHTML = secsOf(S.mode).map(s => {
     const open = !!S.expand[s.id];
     const ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A);
