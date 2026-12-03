@@ -1,7 +1,7 @@
 # 생활 속 몬스터 잡기(city-monster) — 인수인계
 
 - 마지막: 2026-12-03 18:20 (계정 B 「생활 속 몬스터 잡기」)
-- 지금: v1.0 (집 안 1인용) — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
+- 지금: v2.0 「헌터 필드」(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
 - 들어간 것: 오픈스트리트맵(Leaflet 1.9.4) 지도·내 위치(watchPosition) · 약 50m 칸 × 15분 단위 같은 계산으로 몬스터 배치(서버 없음, 반경 320m) · '근처에 부르기(시험)' 단추(12~27m) · 60m 안이면 카메라 화면(getUserMedia 뒤 카메라) + 나침반(webkitCompassHeading)·기울기(beta)로 몬스터 위치 · 공을 위로 쓸어 던지기·명중 판정·흔들림 3번·잡힘 확률 · 도감 6종(창작: 이끼콩·물방울깨비·불씨눈·번개떡·바람솜·돌멩구) localStorage · 시속 15km 넘으면 잡기 멈춤 · 아래 v0.1 표시
 - 아티팩트로는 못 올림(카메라·위치·센서가 막힌 틀) → 허브 저장소 폴더로 올림.
 - 다음 한 걸음: 석스님이 아이폰(사파리·크롬)으로 시험 → 느낀 점 받기 → 카카오맵 키(KAKAO_MAP_JS_KEY) 받으면 지도 교체·장소 종류별 몬스터, 몬스터 그림은 공용 자료실/힉스필드로.
@@ -22,3 +22,14 @@
   - 임시 주소 https://city-monster.3-34-169-45.sslip.io 200 ssl=0 확인, 기존 gugutop·blockpang·chilgyo·paldomarble·art 200, caddy·gugutop active.
   - 주소 이름: 선생님 결정 citymon(전략실 권장 citymonster 대신). 깃허브 전용 저장소는 이 세션이 못 만들어(403) 허브 폴더를 원본으로 씀.
   - 남은 일: 선생님 Cloudflare DNS(A citymon → 3.34.169.45, 프록시 끔) → "DNS 했어" → seoks-hq-report로 전략실 보고.
+- v2.0(12/3 20:00, 선생님 기획 A·B·C·D 모두 선택 + "서로 다른 전장을 선택"):
+  - 헌터 이름(아이디): 첫 화면에서 입력 → 이 폰에 기억(hf-profiles·hf-cur), 여러 명 고르기. 도감 hf-dex-<이름>(v1 cm1-dex는 첫 헌터로 옮김), 클리어 hf-clear-<이름>, 랭킹 hf-rank(전장별 탭).
+  - 전장 팩(코드 ROOMS·FIELDS — 한 덩어리 더하면 새 전장): 우리 집 AR 5방(거실·부엌[빨리 쏨]·침실[캄캄·손전등]·욕실[비눗방울]·현관[두더지 자주]) 방마다 몬스터 목록·보스 / 360° 전장 3곳(성벽·마법 숲·우주 기지 — 카메라 없이 360° 그림 배경, 사방에서 다가옴, 레이더, 등 뒤 덮침) / 하늘 비행(폰 기울여 조종, 구름·고리, 앞에서 다가오는 적). 목표 마릿수 → 보스 → 클리어 별 1~3 → 다음 전장.
+  - 보스 9(img/b1~b9_{idle,atk,hurt}.webp): 몰아 쏘기 3발·돌진·부하 소환, 반 이하에서 화남, 보스 체력바 위쪽.
+  - 흔들기 조작(devicemotion, 로비에서 끄기 가능): 휘두르기(회전 330°/s)=검(조준점 둘레 여럿, 비행은 미사일) · 찌르기(z 가속 15)=화살 · 빠르게 흔들기(x 방향 3번 바뀜)=방패 2.5초 · 들어올리기(y 가속 15)=번개(화면 전체, 10초). 버튼(검·방패·번개)도 있음. 문턱값은 실제 폰에서 맞춰야 함.
+  - 배경: img/pano_{castle,forest,space,sky}.webp(2048×1024 360°), 비행은 pano_flight.webp(하늘만 잘라 좌우 거울로 이음).
+  - 그림 비용: 보스 9 + 배경 4 = 약 23크레딧(누적 약 77, 전략실 상한 100 안).
+  - 도감: 탭(전체·우리 집·성벽·숲·우주·하늘·보스), 진행 막대, 누르면 세 표정·사는 곳·행동·약점·기록.
+  - 점검용 #test: __cm.spawn(id,az)·boss()·gesture(k)·kills(n)·state()·hurt(d).
+  - 원본은 index.html 하나(조각 파일 지움). 몬스터 목록을 고치면 design/monsters.json을 고치고 index.html의 `const MONS=/*MONS*/[...]` 줄을 다시 채운다.
+- 서버 주소: Caddy 블록을 hunter.seoks.app, city-monster.3-34-169-45.sslip.io로 바꿈(12/3 19:10, citymon은 뺌). 선생님 DNS 대기(A hunter → 3.34.169.45, 프록시 끔).
