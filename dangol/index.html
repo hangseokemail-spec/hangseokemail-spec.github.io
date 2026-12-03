@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#f5f5f7">
-<title>단골 책방</title>
+<title>단골집</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231d1d1f%27/%3E%3Crect x=%2716%27 y=%2714%27 width=%2710%27 height=%2736%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2729%27 y=%2720%27 width=%279%27 height=%2730%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2741%27 y=%2716%27 width=%278%27 height=%2734%27 rx=%272%27 transform=%27rotate(8 45 33)%27 fill=%27%23f5f5f7%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -37,6 +37,13 @@ a:hover{text-decoration:underline}
 .lock__go:disabled{opacity:.5;cursor:progress}
 .lock__remember{display:inline-flex;gap:8px;align-items:center;color:var(--ink2);font-size:15px;margin-top:16px;cursor:pointer}
 .lock__error{color:#d70015;font-size:15px;min-height:22px;margin:12px 0 0}
+.fld{display:block;margin:12px 0 0;font-size:14px;color:var(--ink2)}
+.fld input{display:block;width:100%;margin-top:6px;border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-size:17px;background:var(--card);color:var(--ink)}
+.quiz__q{margin:22px 0 0}.quiz__q h3{font-size:16px;margin:0 0 4px}.quiz__q .qn{color:var(--ink3);font-size:13px;margin:0 0 8px}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}.chipset label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:980px;padding:8px 14px;font-size:14.5px;cursor:pointer;background:var(--card)}
+.chipset input{position:absolute;opacity:0;pointer-events:none}.chipset label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.quiz__q textarea{width:100%;min-height:70px;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit}
+.who{font-weight:600}
 
 /* 위 막대 */
 .top{position:sticky;top:0;z-index:20;height:var(--nav);background:rgba(245,245,247,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
@@ -274,26 +281,29 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 <body>
 <main id="lock" aria-labelledby="lock-title">
   <div class="lock__inner">
-    <h1 class="lock__name" id="lock-title">단골 책방</h1>
+    <h1 class="lock__name" id="lock-title">단골집</h1>
     <p class="lock__sub" id="lockMsg">서가를 꺼내는 중이에요.</p>
   </div>
 </main>
 <!-- 2026-12-03 v2.0 선생님 지시: 서가는 누구나 보고, 별점·감상평·안 볼래요만 열쇠(예전과 같은 열쇠)로 막는다 -->
 <dialog id="owner" aria-labelledby="ownerTitle">
-  <form class="sheet" id="ownerForm" autocomplete="off">
+  <form class="sheet" id="ownerForm" autocomplete="on">
     <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-    <h2 class="sheet__title" id="ownerTitle">별점은 주인만 남길 수 있어요</h2>
-    <p class="hint">취향이 섞이지 않게 별점·감상평·안 볼래요는 열쇠를 넣은 기기에서만 남겨요. 서가는 누구나 볼 수 있어요.</p>
-    <label class="sr" for="pass">열쇠</label>
-    <div class="lock__field"><input id="pass" type="password" placeholder="열쇠" autocomplete="current-password" required><button class="lock__go" id="goBtn" type="submit">확인</button></div>
+    <h2 class="sheet__title" id="ownerTitle">로그인</h2>
+    <p class="hint" id="ownerLead">로그인하면 처음 몇 가지 질문으로 취향을 잡고, 별점을 남길수록 내 서가로 바뀌어요. 로그인하지 않으면 석스님 서가를 구경해요.</p>
+    <label class="fld">아이디<input id="uid" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+    <label class="fld">비번<input id="pass" type="password" autocomplete="current-password" required></label>
     <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
+    <div class="rate__actions"><button class="pill" id="goBtn" type="submit">들어가기</button><button class="pill pill--ghost" type="button" id="signupBtn">처음이에요, 새로 만들기</button></div>
+    <p class="hint">비번은 다른 사이트에서 쓰는 것과 다르게 만들어 주세요. 비번은 이 기기에서 풀 수 없는 값으로 바꾼 뒤에만 보내고 저장해요.</p>
     <p class="lock__error" id="lockError" role="alert"></p>
   </form>
 </dialog>
+<dialog id="quiz" aria-labelledby="quizTitle"><form class="sheet" id="quizForm"></form></dialog>
 
 <div id="app" hidden>
   <header class="top"><div class="top__in">
-    <span class="top__brand">단골 책방</span>
+    <span class="top__brand">단골집</span>
     <div class="mode" role="group" aria-label="책과 영상"><button type="button" data-mode="book" aria-pressed="true">책</button><button type="button" data-mode="video" aria-pressed="false">영상</button></div>
     <nav class="top__nav" aria-label="메뉴">
       <button type="button" data-panel="taste">취향</button>
@@ -302,6 +312,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
       <button type="button" data-panel="log"><span id="logName">읽은 책</span><b id="cntLog"></b></button>
       <button type="button" data-panel="archive">보관함<b id="cntArchive"></b></button>
       <button type="button" id="openAsk" class="nav-ask">물어보기</button>
+      <button type="button" id="whoBtn" class="who">로그인</button>
       <button type="button" id="openSettings">설정</button>
     </nav>
   </div></header>
@@ -321,7 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골 책방. 혼자 보는 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
+  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 로그인하지 않으면 석스님 서가를, 로그인하면 내 취향 서가를 보여 드려요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -358,12 +369,60 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, pendingOwner = null;
+let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, MEMBER = false, ME = null, pendingOwner = null;
+/* ── 계정(2026-12-03 v2.1 선생님 지시): 로그인 없이 = 석스님 서가(별점으로 배운 취향까지), 아이디·비번 = 각자 서가.
+   주인(석스)은 예전 열쇠 그대로, 회원은 구글 시트(Apps Script)에 사람마다 기록을 둔다. 비번은 PBKDF2로 바꾼 값만 보낸다. ── */
+const K2 = {member: "dangol.member", guest: "dangol.state.guest"};
+const stateKey = () => OWNER ? K.state : MEMBER ? "dangol.state.m." + ME.id : K2.guest;
+const memberEp = () => (D && D.endpoint) || "";
+const canRate = () => OWNER || MEMBER;
+async function deriveKey(id, pw){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(pw.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name: "PBKDF2", salt: enc.encode("dangoljip|" + id.normalize("NFC")), iterations: 150000, hash: "SHA-256"}, base, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function callMember(body){
+  const ep = memberEp(); if (!ep) throw new Error("noep");
+  const r = await fetch(ep, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function loadPublicTaste(){
+  const ep = memberEp(); if (!ep) return;
+  try { const j = await (await fetch(`${ep}?type=publicTaste`)).json(); if (j && j.ok && j.taste) D.publicTaste = j.taste; } catch (e) {}
+}
+function slimState(){
+  return {ratings: S.ratings, restored: S.restored, shown: S.shown, bench: S.bench, filled: S.filled, history: S.history.slice(-12), quiz: S.quiz || null,
+    reset: S.reset, expand: S.expand, mode: S.mode, vf: S.vf, explore: S.explore, at: S.at, talk: {notes: S.talk.notes, works: S.talk.works, log: S.talk.log.slice(-30)}};
+}
+let memberTimer = null;
+function memberPush(){
+  if (!MEMBER || !memberEp()) return;
+  clearTimeout(memberTimer);
+  memberTimer = setTimeout(() => {
+    callMember({type: "save", id: ME.id, key: ME.key, state: slimState(), quizSummary: S.quiz ? S.quiz.summary : ""})
+      .then(j => setSync(j.ok ? `내 기록을 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `저장하지 못했어요. ${j.error || ""}`))
+      .catch(() => setSync("저장하지 못했어요. 인터넷 연결을 확인해 주세요."));
+  }, 1200);
+}
+async function memberPull(){
+  if (!MEMBER || !memberEp()) return;
+  try {
+    const j = await callMember({type: "login", id: ME.id, key: ME.key});
+    if (!j.ok){ toast(j.error || "로그인 정보가 맞지 않아요. 다시 로그인해 주세요."); return; }
+    if (j.state && (j.state.at || 0) > (S.at || 0)){ S = normState(j.state); store.set(stateKey(), S); setPrefs(); runRound(); renderAll(); }
+    else if (!j.state || (S.at || 0) > (j.state.at || 0)) memberPush();
+  } catch (e) {}
+}
+function setWho(){
+  const b = $("#whoBtn"); if (!b) return;
+  b.textContent = OWNER ? "석스님" : MEMBER ? `${ME.id}님` : "로그인";
+}
 async function loadShelf(){ const r = await fetch("shelf.json", {cache:"no-store"}); if (!r.ok) throw new Error("net"); return r.json(); }
 /* 열쇠가 맞으면 vault.json(시트 연결 정보만 암호화)을 풀어 주인으로 연다 */
 async function unlockOwner(pass){ const v = await openVault(pass); D.sync = v.sync || null; OWNER = true; }
 function asOwner(fn){
-  if (OWNER) return fn();
+  if (canRate()) return fn();
   pendingOwner = fn; $("#lockError").textContent = ""; $("#pass").value = "";
   const d = $("#owner"); if (!d.open) d.showModal(); setTimeout(() => $("#pass").focus(), 60);
 }
@@ -371,22 +430,33 @@ const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
 const GENERIC = ["성장","코미디","사이다","먼치킨","유머","힐링","우정","동료애","청춘","액션","입문"];
 
-function loadState(){
-  const s = store.get(K.state) || {};
+function normState(s){
+  s = s || {};
   s.ratings = s.ratings || {}; s.restored = s.restored || {}; s.shown = s.shown || {}; s.explore = s.explore || {};
   s.history = Array.isArray(s.history) ? s.history : [];
   s.filled = s.filled || {}; s.bench = s.bench || {}; s.expand = s.expand || {}; s.mode = s.mode === "video" ? "video" : "book"; s.vf = s.vf || {genre: "", ott: ""};
   s.talk = s.talk || {}; s.talk.log = s.talk.log || []; s.talk.notes = s.talk.notes || []; s.talk.works = s.talk.works || {};
   return s;
 }
-function saveState(){ S.at = Date.now(); store.set(K.state, S); }
+function loadState(){ return normState(store.get(stateKey())); }
+function saveState(){ S.at = Date.now(); store.set(stateKey(), S); }
 
 /* ── 취향 계산 ── */
 const prefCache = {};
+let PREFS = null;
+function setPrefs(){
+  for (const k in prefCache) delete prefCache[k];
+  if (!MEMBER){ PREFS = D.tagPrefs; return; }
+  const P = {}; for (const k in D.tagPrefs) P[k] = 0.25 * D.tagPrefs[k];
+  const q = (S.quiz && S.quiz.tags) || {};
+  for (const k in q) P[k] = clamp((P[k] || 0) + q[k], -1.2, 1.3);
+  PREFS = P;
+}
 function basePref(tag){
   if (tag in prefCache) return prefCache[tag];
+  const P = PREFS || D.tagPrefs;
   let best = 0, len = 0;
-  for (const k in D.tagPrefs){ if (tag.includes(k) && k.length > len){ best = D.tagPrefs[k]; len = k.length; } }
+  for (const k in P){ if (tag.includes(k) && k.length > len){ best = P[k]; len = k.length; } }
   return (prefCache[tag] = best);
 }
 const DAY = 864e5, REST_DAYS = 28, SKIP_SIG = -0.25;
@@ -404,6 +474,7 @@ function signal(r){
 }
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
+  if (!OWNER && !MEMBER && D.publicTaste){ const T = D.publicTaste; Object.assign(L.tag, T.tag || {}); Object.assign(L.author, T.author || {}); Object.assign(L.ip, T.ip || {}); return L; }
   for (const id in S.ratings){
     const r = S.ratings[id], w = W[id]; if (!w || r.deleted) continue;
     const s = signal(r); if (!s) continue;
@@ -430,13 +501,14 @@ function rawScore(w, L){
   let raw = sum / Math.sqrt(n);
   raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
-  const pk = PICK[w.id] || NOTE[w.id];
+  const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
   if (w.mood >= 4) raw -= 0.15 * (w.mood - 3);
   // 완결작 위주(2026-12-03 선생님 답: 완결된 것 위주, 길이 상관없음)
-  if (/완결|단권|개정증보판/.test(w.status || "")) raw += 0.12;
+  if ((!MEMBER || (S.quiz && S.quiz.completed)) && /완결|단권|개정증보판/.test(w.status || "")) raw += 0.12;
+  if (MEMBER && S.quiz && S.quiz.newBias){ const y = parseInt(w.year, 10) || 0; if (y) raw += (y >= 2024 ? 1 : -0.5) * S.quiz.newBias; }
   // 영상: 좋아하신 작가·작품이 원작이면 더한다(로또 1등도 출근합니다 = 서인하, 재벌집 막내아들 = 산경 등)
-  if (w.video && w.adapt && likedOrig(w.adapt)) raw += 0.35;
+  if (!MEMBER && w.video && w.adapt && likedOrig(w.adapt)) raw += 0.35;
   const tw = S.talk.works[w.id];
   if (tw && !tw.off) raw += tw.signal === "want" ? 0.5 : tw.signal === "skip" ? -0.9 : 0;
   return raw;
@@ -488,11 +560,11 @@ function rankKey(w, raw){ return blend(w, raw) / 20; }
 function candidates(sec, L, A, skip, filt){
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
-    .filter(w => w.section === sec && !w.read && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
+    .filter(w => w.section === sec && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
     .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
     .sort((a,b) => b.key - a.key);
 }
-const pinsOf = (sec, A) => [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
+const pinsOf = (sec, A) => MEMBER ? [] : [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
 function otherShown(sec){
   const out = new Set();
   for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
@@ -577,7 +649,7 @@ function pickTen(sec, good, all, pins){
   return pick.sort((a, b) => (adj[b] ?? -99) - (adj[a] ?? -99));
 }
 function weeklyShelf(sec, L, A, recent, sinceDate, fresh){
-  const CH = new Set(D.chosen || []);
+  const CH = new Set(MEMBER ? [] : D.chosen || []);
   const lr = recent[recent.length - 1], lastShelf = new Set(lr && lr.sections[sec] ? lr.sections[sec].map(x => x.id) : []);
   const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
   // 한 번 추천했다가 고르지 않은 작품도 버리지 않는다: 최근 3회차에 없었으면 조금 올려 다시 꽂는다(2026-12-03 선생님 지시)
@@ -670,9 +742,13 @@ function auto(w, L){
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "손으로 쓴 추천이 아니라 취향 점수로 고른 작품이에요.";
   return {hook, why, moment:"", caution, proof:w.buzz || ""};
 }
-function copyFor(w, L){ return PICK[w.id] || NOTE[w.id] || auto(w, L); }
+function plainCopy(w){
+  const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "첫 질문 답과 별점으로 고른 작품이에요.";
+  return {hook: w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro, why: [w.intro], moment: "", caution, proof: w.buzz || ""};
+}
+function copyFor(w, L){ return MEMBER ? plainCopy(w) : (PICK[w.id] || NOTE[w.id] || auto(w, L)); }
 function badgeFor(w, raw, sec){
-  if (PIN.has(w.id)) return "강력 추천";
+  if (PIN.has(w.id) && !MEMBER) return "강력 추천";
   if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
   if (PICK[w.id] && !S.shown[sec + "_rerolled"]) return PICK[w.id].badge;
   const p = pct(raw);
@@ -771,7 +847,7 @@ function openSheet(id){
     <div class="rate">
       <h3>${r ? (r.status === "skip" ? "안 볼래요로 쉬는 작품" : r.status === "dismissed" ? "관심 없다고 하신 작품" : isVideo(w) ? "본 작품 기록" : "읽은 책 기록") : isVideo(w) ? "다 보셨나요?" : "다 읽으셨나요?"}</h3>
       <p class="hint">별점을 남기면 ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮기고 그 자리에 다음 작품을 꺼내 둬요. 별 셋은 '볼 만했지만 비슷한 건 안 찾음'으로 읽고, 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요. 안 볼래요는 별점 없이 4주 쉬었다가 다시 후보로 돌아와요.</p>
-      ${OWNER ? "" : `<p class="hint">별점·감상평은 열쇠를 넣은 주인만 남길 수 있어요. 누르면 열쇠를 물어봐요.</p>`}
+      ${canRate() ? "" : `<p class="hint">별점·감상평은 로그인하면 남길 수 있어요. 내 별점은 내 서가에만 쓰여요.</p>`}
       <div class="stars-input" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${n === draftStars}" aria-label="별 ${n}개" data-star="${n}" class="${n <= draftStars ? "on" : ""}">★</button>`).join("")}</div>
       <label class="sr" for="review">감상평</label>
       <textarea id="review" placeholder="어땠는지 편하게 적어 주세요. 예: 초반은 답답했는데 중반부터 몰입됐어요.">${esc(r ? r.review || "" : "")}</textarea>
@@ -817,7 +893,7 @@ function commit(rec){
 }
 
 /* ── 구글 시트 동기화 ── */
-const endpoint = () => store.get(K.endpoint) || (D.sync && D.sync.endpoint) || "";
+const endpoint = () => store.get(K.endpoint) || (D.sync && D.sync.endpoint) || (D && D.endpoint) || "";
 let syncNote = "";
 function setSync(t){ syncNote = t; const el = $("#syncState"); if (el) el.textContent = t; }
 function tables(){
@@ -834,13 +910,19 @@ function tables(){
   return {ratings, archive, history, talk, talkNotes};
 }
 async function pushState(){
+  if (MEMBER) return memberPush();
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return;
   const t = tables();
   try {
-    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes})});
+    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes, publicTaste: publicTaste()})});
     const j = await res.json();
     setSync(j.ok ? `구글 시트에 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `시트에 저장하지 못했어요. ${j.error || ""}`);
   } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
+}
+function publicTaste(){
+  // 로그인 없이 보는 사람에게 줄 석스님 취향 무게(개별 별점·감상평은 넣지 않는다)
+  const L = learn(), r = o => Object.fromEntries(Object.entries(o).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 100) / 100]));
+  return {tag: r(L.tag), author: r(L.author), ip: r(L.ip), at: Date.now()};
 }
 async function pullState(){
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return false;
@@ -887,7 +969,7 @@ function openSettings(){
       <p class="sync-state" id="aiState">${aiKey() ? `키가 저장돼 있어요 (끝자리 ${esc(aiKey().slice(-4))}).` : "아직 키를 넣지 않았어요."}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
-    <section><h3>주인 확인</h3><p>${OWNER ? "이 기기는 주인으로 열려 있어 별점을 남길 수 있어요. 풀면 서가는 그대로 보이고 별점만 다시 막혀요." : "지금은 구경 모드예요. 별점을 남기려면 열쇠를 넣어 주세요."}</p><div class="rate__actions">${OWNER ? `<button class="pill pill--ghost" type="button" id="lockNow">이 기기에서 주인 확인 풀기</button>` : `<button class="pill" type="button" id="ownerIn">열쇠 넣기</button>`}</div></section>`;
+    <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하지 않아 석스님 서가를 보고 있어요. 로그인하면 처음 질문 몇 개로 내 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
   $("#settings").showModal();
 }
 
@@ -942,7 +1024,7 @@ function aiContext(){
   return lines.join("\n");
 }
 function aiSystem(){
-  return `너는 고등학교 생물 교사인 선생님 한 분만 쓰는 맞춤 서가 「단골 책방」의 책방 주인이다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
+  return `너는 맞춤 서가 「단골집」의 주인이다. 지금 쓰는 사람은 ${MEMBER ? ME.id + "님(회원)" : "석스님(고등학교 생물 교사, 이 서가를 만든 분)"}이고 아래에서 '선생님'은 이 사람을 가리킨다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
 지킬 것:
 - 반드시 한국어로만 쓴다(영어 문장 금지, 원제가 꼭 필요할 때만 괄호로). 해요체, 짧고 따뜻하게. 보통 3~8문장, 목록은 다섯 줄 이내.
 - 작품 제목은 꼭 「」로 감싼다(예: 「화산귀환」). 앱이 이 표시로 작품 카드를 연결한다.
@@ -1132,6 +1214,7 @@ const TAGCLS = {"강력 추천": "must", "찰떡": "best", "좋아하실 거예�
 let openId = null, panelKind = null;
 
 function keysFor(w, L){
+  if (MEMBER) return [w.intro, w.forWhom ? `이런 분께: ${w.forWhom}` : "", w.mood >= 4 ? "분위기가 어두운 편이에요" : /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요" : ""].filter(Boolean).slice(0, 3);
   const c = PICK[w.id] || NOTE[w.id];
   if (c && c.keys && c.keys.length) return c.keys.slice(0, 3);
   if (c) return [c.hook].concat((c.why || []).slice(0, 2)).slice(0, 3);
@@ -1215,10 +1298,10 @@ function renderIntro(){
   $("#introTitle").textContent = S.mode === "video" ? `오늘 골라 둔 ${n}편` : `오늘 꺼내 둔 ${n}권`;
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
   $("#logName").textContent = S.mode === "video" ? "본 작품" : "읽은 책";
-  $("#introTaste").textContent = D.headline;
+  $("#introTaste").textContent = MEMBER ? (S.quiz ? `${ME.id}님 취향: ${S.quiz.summary}` : `${ME.id}님, 처음 질문에 답하면 서가가 내 취향으로 바뀌어요.`) : OWNER ? D.headline : `석스님 서가예요. ${D.headline} 로그인하면 내 취향 서가로 바뀌어요.`;
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `${D.appVersion || "v2.0"} · 자료 ${D.version}${OWNER ? " · 주인" : " · 구경 모드"}`;
+  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함(석스님 서가)"}`; setWho();
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
@@ -1242,7 +1325,20 @@ function renderCounts(L, A){
   $("#cntFresh").textContent = nf ? nf : "";
   $("#navFresh").hidden = !nf;
 }
+function memberTasteHTML(L){
+  const entries = Object.entries(L.tag).filter(([, v]) => Math.abs(v) >= 0.2);
+  const up = entries.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8), down = entries.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  const chips = list => list.length ? `<ul class="chips">${list.map(([k]) => `<li>${esc(k)}</li>`).join("")}</ul>` : `<p class="pnote">아직 없어요</p>`;
+  const q = S.quiz;
+  return `<p class="sheet__hook" style="margin-top:14px">${q ? `${esc(ME.id)}님은 ${esc(q.summary)} 쪽을 고르셨어요.` : "아직 첫 질문에 답하지 않으셨어요."}</p>
+    <div class="rate__actions"><button class="pill pill--ghost" type="button" id="redoQuiz">${q ? "첫 질문 다시 하기" : "첫 질문 하기"}</button></div>
+    ${q && q.liked && q.liked.length ? `<h3 class="psub">재밌게 보셨다는 작품</h3><ul class="chips">${q.liked.filter(id => W[id]).map(id => `<li>${esc(cleanTitle(W[id].title))}</li>`).join("")}</ul>` : ""}
+    <h3 class="psub">별점으로 바뀐 취향</h3>
+    ${logItems().length ? `<p class="pnote">더 찾을게요</p>${chips(up)}<p class="pnote">덜 찾을게요</p>${chips(down)}` : `<p class="pnote">별점을 남기시면 여기에서 취향이 어떻게 바뀌는지 보여 드려요.</p>`}
+    <p class="pnote">${esc(ME.id)}님 별점은 ${esc(ME.id)}님 서가에만 쓰여요. 서가는 매주 월요일에 바뀌고, 새 작품은 2주마다 들어와요.</p>`;
+}
 function tasteHTML(L){
+  if (MEMBER) return memberTasteHTML(L);
   const entries = Object.entries(L.tag).filter(([, v]) => Math.abs(v) >= 0.2);
   const up = entries.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const down = entries.filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 8);
@@ -1350,7 +1446,7 @@ document.addEventListener("click", e => {
   if (d.hint){ sendAsk(d.hint); return; }
   if (d.unnote){ const n = S.talk.notes.find(x => x.id === d.unnote); if (n) n.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 취향을 지웠어요. 추천에서도 빠져요."); return; }
   if (d.unwork){ const v = S.talk.works[d.unwork]; if (v) v.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 작품 이야기를 지웠어요."); return; }
-  if (d.talkact && !OWNER){ asOwner(() => toast("주인 확인됐어요. 단추를 한 번 더 눌러 주세요.")); return; }
+  if (d.talkact && !canRate()){ asOwner(() => toast("주인 확인됐어요. 단추를 한 번 더 눌러 주세요.")); return; }
   if (d.talkact){
     const id = d.id, st = +(d.stars || 0);
     S.ratings[id] = d.talkact === "dismiss" ? {stars: 0, review: "", status: "dismissed", at: Date.now()} : {stars: st, review: "", status: "read", at: Date.now()};
@@ -1362,7 +1458,7 @@ document.addEventListener("click", e => {
   if (d.restore){ S.restored[d.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
   if (t.hasAttribute("data-close")){ t.closest("dialog").close(); return; }
   if (d.star){ asOwner(() => { draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); }); return; }
-  if (["saveRate", "readOnly", "dismiss", "skip", "clearRate"].includes(t.id) && !OWNER){ asOwner(() => t.click()); return; }
+  if (["saveRate", "readOnly", "dismiss", "skip", "clearRate"].includes(t.id) && !canRate()){ asOwner(() => t.click()); return; }
   switch (t.id){
     case "saveRate": {
       const review = $("#review").value.trim();
@@ -1407,13 +1503,125 @@ document.addEventListener("click", e => {
       const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), ...S}, null, 1)], {type: "application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
-    case "lockNow": store.del(K.pass); location.reload(); return;
-    case "ownerIn": $("#settings").close(); asOwner(() => { renderIntro(); }); return;
+    case "lockNow": store.del(K.pass); store.del(K2.member); location.reload(); return;
+    case "redoQuiz": $("#settings").close(); openQuiz(); return;
+    case "whoBtn": if (canRate()) openSettings(); else asOwner(() => {}); return;
+    case "signupBtn": signupMode = true; $("#ownerForm").requestSubmit(); return;
+    case "ownerIn": $("#settings").close(); asOwner(() => {}); return;
   }
 });
-["sheet", "panel", "history", "settings", "ask", "owner"].forEach(id => {
+["sheet", "panel", "history", "settings", "ask", "owner", "quiz"].forEach(id => {
   const dl = document.getElementById(id);
   dl.addEventListener("click", e => { if (e.target === dl) dl.close(); });
+});
+
+/* ── 첫 질문(2026-12-03 v2.1: 로그인한 사람의 취향을 처음 한 번 잡는다 — 석스님께 드린 그릴미 질문을 누구나 답할 수 있게 다듬음) ──
+   고른 답마다 태그 무게를 더해 그 사람의 기본 취향(setPrefs)을 만든다. 별점이 쌓이면 learn()이 그 위에 덧붙는다. */
+const QUIZ = [
+  {id: "hero", q: "끌리는 주인공은요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["실력으로 증명하는 전문가", {전문직: .8, 의사: .5, 법조: .5, 오피스: .4, 직업: .5}],
+    ["세고 능청스러운 주인공", {먼치킨: .7, 코미디: .4, 사이다: .6}],
+    ["밑바닥에서 버티는 보통 사람", {성장: .6, 역전극: .6, 현실: .4}],
+    ["함께 강해지는 팀", {팀: .7, 동료: .6, 스포츠: .4}],
+    ["머리로 판을 짜는 전략가", {두뇌: .7, 심리전: .7, 전략: .6}]]},
+  {id: "world", q: "좋아하는 이야기 세계는요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["회귀·상태창 같은 현대 판타지", {회귀: .7, 상태창: .5, 레벨업: .5, 시스템: .5}],
+    ["무협", {무협: .7, "문파 재건": .4, 강호: .5}],
+    ["마법과 기사의 판타지", {하이판타지: .5, 마법: .6, 세계관: .5, 기사: .4}],
+    ["회사·학교 같은 현실 배경", {직장: .6, 학교: .5, 일상: .5, 오피스: .4}],
+    ["SF·미래", {SF: .7, 우주: .5, AI: .4}]]},
+  {id: "moment", q: "가장 짜릿한 순간은요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["무너진 것을 다시 일으킬 때", {재건: .6, "문파 재건": .6, "사람 키우기": .4, 영지: .4}],
+    ["묵직하게 갚아 줄 때", {복수: .7, 사이다: .3}],
+    ["전략으로 전쟁을 이길 때", {전쟁: .6, 전략: .6, 전술: .5, 지휘: .5}],
+    ["단서를 따라가 진실을 밝힐 때", {추리: .6, 미스터리: .5, "단서 추적": .6, 수사: .4}],
+    ["조금씩 강해지는 성장", {성장: .6, 레벨업: .4, 노력: .5}]]},
+  {id: "mood", q: "분위기는 어떤 쪽이 좋아요?", n: "하나만", multi: false, opts: [
+    ["밝고 웃긴 쪽", {코미디: .6, 유머: .5, 힐링: .3, 다크: -.5, 우울: -.6}],
+    ["대부분 밝게, 가끔 묵직하게", {감동: .3, 다크: -.2, 우울: -.4}],
+    ["묵직하고 진지하게", {정치: .3, 역사: .3, 실화: .3, 코미디: -.1}],
+    ["어둡고 서늘한 것도 좋아요", {다크: .5, 스릴러: .4, 미스터리: .4, 공포: .2}]]},
+  {id: "avoid", q: "피하고 싶은 것은요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["우울하거나 비극으로 끝나는 이야기", {우울: -.8, 비극: -.8, 새드엔딩: -.8, 피폐: -.7}],
+    ["잔인한 장면", {고어: -.8, 잔혹: -.7, 폭력: -.4, 공포: -.4}],
+    ["느린 전개", {"느린 전개": -.6, 잔잔: -.3}],
+    ["어려운 설정", {난해: -.6, 하이판타지: -.3}],
+    ["딱히 없어요", {}]]},
+  {id: "romance", q: "로맨스는요?", n: "하나만", multi: false, opts: [
+    ["좋아해요", {로맨스: .6, 연애: .5, 로판: .4}],
+    ["곁들이는 정도면 좋아요", {로맨스: .1}],
+    ["거의 없었으면 해요", {로맨스: -.5, 연애: -.4, 로판: -.6}]]},
+  {id: "work", q: "일하는 사람 이야기라면 어느 분야가 끌려요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["법정·변호사·검사", {법정: .7, 법조: .6, 변호: .5, 검사: .5}],
+    ["의사·병원", {의사: .7, 메디컬: .7}],
+    ["회사·투자·재벌", {경제: .5, 투자: .6, 기업: .5, 재벌: .5, 금융: .4}],
+    ["형사·수사·프로파일러", {수사: .7, 범죄: .4, 프로파일: .6}],
+    ["요리·가게·장사", {요리: .6, 가게: .5, 창업: .4}]]},
+  {id: "nonfic", q: "책(비문학)은 어떤 게 좋아요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["돈·투자", {투자: .6, 돈: .5, 주식: .4, 금융: .3}],
+    ["데이터로 통념 깨기", {데이터: .6, "통념 깨기": .6, "인지 편향": .3}],
+    ["역사·문명의 큰 그림", {역사: .6, 문명: .5, "큰 그림": .5}],
+    ["심리·사람 관계", {심리: .6, 인간관계: .5, 상담: .4, 조직: .3}],
+    ["과학·생물·뇌", {과학: .6, 진화: .4, 뇌과학: .4, 유전: .4, "최신 과학": .4}],
+    ["바로 쓰는 실용·습관", {습관: .5, 실천: .5, 실용: .5, 자기계발: .4}]]},
+  {id: "screen", q: "영화·드라마는 어떤 장르가 좋아요?", n: "여러 개 골라도 돼요", multi: true, opts: [
+    ["액션·전쟁·사극", {액션: .5, 전쟁: .4, 사극: .5}],
+    ["SF·판타지", {SF: .6, 판타지: .3, 우주: .3}],
+    ["범죄·스릴러·수사", {범죄: .5, 스릴러: .5, 수사: .4}],
+    ["코미디·힐링", {코미디: .5, 힐링: .5, 가족: .3}],
+    ["법정·의학·직장", {법정: .4, 의사: .4, 오피스: .4}],
+    ["실화", {실화: .6}]]},
+  {id: "length", q: "길이와 완결은요?", n: "하나만", multi: false, opts: [
+    ["완결된 것 위주", {}, {completed: true}],
+    ["연재 중이어도 괜찮아요", {}, {}],
+    ["짧게 끝나는 게 좋아요", {단권: .4, 완결: .2}, {completed: true}]]},
+  {id: "fresh", q: "검증된 명작과 요즘 화제작 중에는요?", n: "하나만", multi: false, opts: [
+    ["검증된 명작 위주", {}, {newBias: -0.15}],
+    ["반반", {}, {newBias: 0}],
+    ["요즘 화제작 위주", {}, {newBias: 0.2}]]},
+  {id: "liked", q: "최근 재밌게 본 작품이 있으면 적어 주세요", n: "쉼표로 나눠 몇 개든. 서가에 있는 작품이면 '재밌게 봄'으로 기록하고 비슷한 작품을 더 찾아요", text: true},
+];
+function openQuiz(){
+  const prev = (S.quiz && S.quiz.answers) || {};
+  $("#quizForm").innerHTML = `<button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <h2 class="sheet__title" id="quizTitle">${MEMBER ? esc(ME.id) + "님" : ""} 취향 알아보기</h2>
+    <p class="hint">${QUIZ.length}가지만 골라 주세요. 1분이면 돼요. 답에 맞춰 서가를 바로 다시 골라요. 별점을 남길수록 더 정확해져요.</p>
+    ${QUIZ.map((x, qi) => `<div class="quiz__q"><h3>${qi + 1}. ${esc(x.q)}</h3><p class="qn">${esc(x.n)}</p>${x.text
+      ? `<textarea name="${x.id}" placeholder="예: 화산귀환, 미생, 범죄도시">${esc(prev[x.id] || "")}</textarea>`
+      : `<div class="chipset">${x.opts.map((o, oi) => `<label><input type="${x.multi ? "checkbox" : "radio"}" name="${x.id}" value="${oi}"${(prev[x.id] || []).includes(oi) ? " checked" : ""}>${esc(o[0])}</label>`).join("")}</div>`}</div>`).join("")}
+    <div class="rate__actions" style="margin-top:22px"><button class="pill" type="submit">이대로 서가 만들기</button></div>
+    <p class="lock__error" id="quizError" role="alert"></p>`;
+  const d = $("#quiz"); if (!d.open) d.showModal();
+}
+const normT = t => String(t || "").replace(/\s|\(.*?\)|[!?.,·:]/g, "").toLowerCase();
+$("#quizForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData($("#quizForm")), answers = {}, tags = {}, labels = [];
+  let opts = {completed: false, newBias: 0};
+  for (const x of QUIZ){
+    if (x.text){ answers[x.id] = String(f.get(x.id) || "").trim(); continue; }
+    const picked = f.getAll(x.id).map(Number);
+    answers[x.id] = picked;
+    for (const i of picked){
+      const o = x.opts[i]; if (!o) continue;
+      if (Object.keys(o[1]).length || o[2]) labels.push(o[0]);
+      for (const k in o[1]) tags[k] = (tags[k] || 0) + o[1][k];
+      if (o[2]) opts = {...opts, ...o[2]};
+    }
+  }
+  if (!labels.length){ $("#quizError").textContent = "하나라도 골라 주세요."; return; }
+  // 재밌게 본 작품: 서가에 있으면 별 5개로 기록
+  const liked = [];
+  for (const t of answers.liked.split(/[,\n、]/).map(x => normT(x)).filter(x => x.length >= 2)){
+    const w = D.works.find(w => { const n = normT(cleanTitle(w.title)); return n === t || (t.length >= 3 && (n.includes(t) || t.includes(n) && n.length >= 3)); });
+    if (w && !liked.includes(w.id)){ liked.push(w.id); if (!activeRating(w.id)) S.ratings[w.id] = {stars: 5, review: "첫 질문에서 재밌게 봤다고 함", status: "read", at: Date.now()}; }
+  }
+  for (const k in tags) tags[k] = clamp(tags[k], -1.2, 1.2);
+  S.quiz = {at: Date.now(), answers, tags, completed: !!opts.completed, newBias: opts.newBias || 0, liked, summary: labels.slice(0, 6).join(", ")};
+  S.reset = D.reset; S.expand = {};
+  setPrefs(); $("#quiz").close();
+  const rec = runRound(true); saveState(); renderAll(); pushState();
+  toast(`취향에 맞춰 칸마다 10개를 다시 골랐어요.${liked.length ? ` 재밌게 보신 ${liked.length}편은 읽은 책에 남겼어요.` : ""}`);
 });
 
 /* ── 시작 ── */
@@ -1423,8 +1631,9 @@ function start(){
   for (const s of D.sections) SEC[s.id] = s;
   for (const sec in D.picks) for (const p of D.picks[sec]) PICK[p.id] = p;
   NOTE = D.notes || {};
-  S = loadState();
+  S = loadState(); setPrefs();
   $("#lock").hidden = true; $("#app").hidden = false;
+  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
   let rec;
   if (D.reset && S.reset !== D.reset){ S.reset = D.reset; S.expand = {}; rec = runRound(true); saveState(); }
   else rec = runRound();
@@ -1433,20 +1642,40 @@ function start(){
   else if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
   if (endpoint()) pullState().then(() => { if (rec) pushState(); });
 }
+let signupMode = false;
+function switchAccount(){
+  S = loadState(); setPrefs();
+  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
+  const rec = (D.reset && S.reset !== D.reset) ? (S.reset = D.reset, runRound(true)) : runRound();
+  saveState(); renderAll();
+  return rec;
+}
 $("#ownerForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const pass = $("#pass").value, btn = $("#goBtn");
+  const id = $("#uid").value.trim(), pass = $("#pass").value, btn = $("#goBtn"), signup = signupMode; signupMode = false;
+  if (!id || !pass){ $("#lockError").textContent = "아이디와 비번을 넣어 주세요."; return; }
   btn.disabled = true; $("#lockError").textContent = "";
   try {
-    await unlockOwner(pass);
-    if ($("#remember").checked) store.set(K.pass, pass);
-    const fn = pendingOwner; pendingOwner = null;
-    $("#owner").close(); renderIntro();
-    if (endpoint()) await pullState();
-    toast("주인 확인됐어요. 이제 별점을 남길 수 있어요.");
-    if (fn) fn();
+    if (id === (D.ownerId || "석스")){
+      await unlockOwner(pass);
+      if ($("#remember").checked) store.set(K.pass, pass);
+      MEMBER = false; ME = null;
+    } else {
+      if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요. 지금은 석스님 서가를 구경해 주세요."; return; }
+      if (pass.length < 4){ $("#lockError").textContent = "비번은 4자 이상으로 해 주세요."; return; }
+      const key = await deriveKey(id, pass);
+      const j = await callMember({type: signup ? "signup" : "login", id, key});
+      if (!j.ok){ $("#lockError").textContent = j.error || "들어가지 못했어요."; return; }
+      OWNER = false; MEMBER = true; ME = {id, key};
+      if ($("#remember").checked) store.set(K2.member, ME); else store.del(K2.member);
+      if (j.state) store.set("dangol.state.m." + id, normState(j.state));
+    }
+    pendingOwner = null; $("#owner").close();
+    switchAccount();
+    if (OWNER && endpoint()) pullState();
+    toast(OWNER ? "석스님, 어서 오세요. 별점을 남길 수 있어요." : (S.quiz ? `${id}님 서가로 바꿨어요.` : `${id}님, 반가워요. 몇 가지만 여쭤볼게요.`));
   } catch (err){
-    $("#lockError").textContent = err.message === "key" ? "열쇠가 맞지 않아요. 다시 확인해 주세요." : "확인하지 못했어요. 인터넷 연결을 확인해 주세요.";
+    $("#lockError").textContent = err.message === "key" ? "아이디나 비번이 맞지 않아요." : "들어가지 못했어요. 인터넷 연결을 확인해 주세요.";
     $("#pass").select();
   } finally { btn.disabled = false; }
 });
@@ -1456,7 +1685,10 @@ $("#owner").addEventListener("close", () => { pendingOwner = null; });
   catch (e){ $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
   const saved = store.get(K.pass);
   if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key") store.del(K.pass); } }
+  if (!OWNER){ const m = store.get(K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
+  if (!OWNER && !MEMBER) await loadPublicTaste();
   start();
+  if (MEMBER) memberPull();
 })();
 
 </script>
