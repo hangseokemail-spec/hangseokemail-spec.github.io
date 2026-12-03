@@ -273,15 +273,23 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 </head>
 <body>
 <main id="lock" aria-labelledby="lock-title">
-  <form class="lock__inner" id="lockForm" autocomplete="off">
+  <div class="lock__inner">
     <h1 class="lock__name" id="lock-title">단골 책방</h1>
-    <p class="lock__sub">문을 열 열쇠를 넣어 주세요.</p>
+    <p class="lock__sub" id="lockMsg">서가를 꺼내는 중이에요.</p>
+  </div>
+</main>
+<!-- 2026-12-03 v2.0 선생님 지시: 서가는 누구나 보고, 별점·감상평·안 볼래요만 열쇠(예전과 같은 열쇠)로 막는다 -->
+<dialog id="owner" aria-labelledby="ownerTitle">
+  <form class="sheet" id="ownerForm" autocomplete="off">
+    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <h2 class="sheet__title" id="ownerTitle">별점은 주인만 남길 수 있어요</h2>
+    <p class="hint">취향이 섞이지 않게 별점·감상평·안 볼래요는 열쇠를 넣은 기기에서만 남겨요. 서가는 누구나 볼 수 있어요.</p>
     <label class="sr" for="pass">열쇠</label>
-    <div class="lock__field"><input id="pass" type="password" placeholder="열쇠" autocomplete="current-password" required><button class="lock__go" id="goBtn" type="submit">들어가기</button></div>
+    <div class="lock__field"><input id="pass" type="password" placeholder="열쇠" autocomplete="current-password" required><button class="lock__go" id="goBtn" type="submit">확인</button></div>
     <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
     <p class="lock__error" id="lockError" role="alert"></p>
   </form>
-</main>
+</dialog>
 
 <div id="app" hidden>
   <header class="top"><div class="top__in">
@@ -350,7 +358,15 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set();
+let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, pendingOwner = null;
+async function loadShelf(){ const r = await fetch("shelf.json", {cache:"no-store"}); if (!r.ok) throw new Error("net"); return r.json(); }
+/* 열쇠가 맞으면 vault.json(시트 연결 정보만 암호화)을 풀어 주인으로 연다 */
+async function unlockOwner(pass){ const v = await openVault(pass); D.sync = v.sync || null; OWNER = true; }
+function asOwner(fn){
+  if (OWNER) return fn();
+  pendingOwner = fn; $("#lockError").textContent = ""; $("#pass").value = "";
+  const d = $("#owner"); if (!d.open) d.showModal(); setTimeout(() => $("#pass").focus(), 60);
+}
 const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
 const GENERIC = ["성장","코미디","사이다","먼치킨","유머","힐링","우정","동료애","청춘","액션","입문"];
@@ -755,6 +771,7 @@ function openSheet(id){
     <div class="rate">
       <h3>${r ? (r.status === "skip" ? "안 볼래요로 쉬는 작품" : r.status === "dismissed" ? "관심 없다고 하신 작품" : isVideo(w) ? "본 작품 기록" : "읽은 책 기록") : isVideo(w) ? "다 보셨나요?" : "다 읽으셨나요?"}</h3>
       <p class="hint">별점을 남기면 ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮기고 그 자리에 다음 작품을 꺼내 둬요. 별 셋은 '볼 만했지만 비슷한 건 안 찾음'으로 읽고, 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요. 안 볼래요는 별점 없이 4주 쉬었다가 다시 후보로 돌아와요.</p>
+      ${OWNER ? "" : `<p class="hint">별점·감상평은 열쇠를 넣은 주인만 남길 수 있어요. 누르면 열쇠를 물어봐요.</p>`}
       <div class="stars-input" role="radiogroup" aria-label="별점">${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${n === draftStars}" aria-label="별 ${n}개" data-star="${n}" class="${n <= draftStars ? "on" : ""}">★</button>`).join("")}</div>
       <label class="sr" for="review">감상평</label>
       <textarea id="review" placeholder="어땠는지 편하게 적어 주세요. 예: 초반은 답답했는데 중반부터 몰입됐어요.">${esc(r ? r.review || "" : "")}</textarea>
@@ -817,7 +834,7 @@ function tables(){
   return {ratings, archive, history, talk, talkNotes};
 }
 async function pushState(){
-  const ep = endpoint(); if (!ep) return;
+  const ep = endpoint(); if (!ep || !OWNER || !D.sync) return;
   const t = tables();
   try {
     const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes})});
@@ -826,7 +843,7 @@ async function pushState(){
   } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
 }
 async function pullState(){
-  const ep = endpoint(); if (!ep) return false;
+  const ep = endpoint(); if (!ep || !OWNER || !D.sync) return false;
   try {
     const res = await fetch(`${ep}?token=${encodeURIComponent(D.sync.token)}`);
     const j = await res.json();
@@ -870,7 +887,7 @@ function openSettings(){
       <p class="sync-state" id="aiState">${aiKey() ? `키가 저장돼 있어요 (끝자리 ${esc(aiKey().slice(-4))}).` : "아직 키를 넣지 않았어요."}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
-    <section><h3>잠그기</h3><p>이 기기에 기억한 열쇠를 지우고 잠금 화면으로 돌아가요. 기록은 그대로 남아요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="lockNow">이 기기에서 잠그기</button></div></section>`;
+    <section><h3>주인 확인</h3><p>${OWNER ? "이 기기는 주인으로 열려 있어 별점을 남길 수 있어요. 풀면 서가는 그대로 보이고 별점만 다시 막혀요." : "지금은 구경 모드예요. 별점을 남기려면 열쇠를 넣어 주세요."}</p><div class="rate__actions">${OWNER ? `<button class="pill pill--ghost" type="button" id="lockNow">이 기기에서 주인 확인 풀기</button>` : `<button class="pill" type="button" id="ownerIn">열쇠 넣기</button>`}</div></section>`;
   $("#settings").showModal();
 }
 
@@ -1201,7 +1218,7 @@ function renderIntro(){
   $("#introTaste").textContent = D.headline;
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `${D.appVersion || "v2.0"} · 자료 ${D.version}`;
+  $("#footVer").textContent = `${D.appVersion || "v2.0"} · 자료 ${D.version}${OWNER ? " · 주인" : " · 구경 모드"}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
@@ -1323,8 +1340,8 @@ document.addEventListener("click", e => {
   if (d.toggle){ toggleBook(d.toggle); return; }
   if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
   if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
-  if (d.qstar){ quickRate(d.id, +d.qstar); return; }
-  if (d.skip){ current = d.skip; commit({stars: 0, review: "", status: "skip"}); return; }
+  if (d.qstar){ asOwner(() => quickRate(d.id, +d.qstar)); return; }
+  if (d.skip){ asOwner(() => { current = d.skip; commit({stars: 0, review: "", status: "skip"}); }); return; }
   if (d.expand){ S.expand[d.expand] = !S.expand[d.expand]; saveState(); renderBoard(learn(), computeArchive()); return; }
   if (d.open){ ["panel", "history"].forEach(x => { if ($("#" + x).open) $("#" + x).close(); }); openSheet(d.open); return; }
   if (d.history){ const last = S.history[S.history.length - 1]; if (last){ S.noteSeen = last.id; saveState(); renderRoundNote(); } openHistory(d.history); return; }
@@ -1333,6 +1350,7 @@ document.addEventListener("click", e => {
   if (d.hint){ sendAsk(d.hint); return; }
   if (d.unnote){ const n = S.talk.notes.find(x => x.id === d.unnote); if (n) n.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 취향을 지웠어요. 추천에서도 빠져요."); return; }
   if (d.unwork){ const v = S.talk.works[d.unwork]; if (v) v.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 작품 이야기를 지웠어요."); return; }
+  if (d.talkact && !OWNER){ asOwner(() => toast("주인 확인됐어요. 단추를 한 번 더 눌러 주세요.")); return; }
   if (d.talkact){
     const id = d.id, st = +(d.stars || 0);
     S.ratings[id] = d.talkact === "dismiss" ? {stars: 0, review: "", status: "dismissed", at: Date.now()} : {stars: st, review: "", status: "read", at: Date.now()};
@@ -1343,7 +1361,8 @@ document.addEventListener("click", e => {
   if (d.undismiss){ S.ratings[d.undismiss] = {deleted: true, at: Date.now()}; saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.undismiss].title)}'을(를) 다시 추천 후보로 돌려놨어요.`); return; }
   if (d.restore){ S.restored[d.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
   if (t.hasAttribute("data-close")){ t.closest("dialog").close(); return; }
-  if (d.star){ draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); return; }
+  if (d.star){ asOwner(() => { draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); }); return; }
+  if (["saveRate", "readOnly", "dismiss", "skip", "clearRate"].includes(t.id) && !OWNER){ asOwner(() => t.click()); return; }
   switch (t.id){
     case "saveRate": {
       const review = $("#review").value.trim();
@@ -1389,9 +1408,10 @@ document.addEventListener("click", e => {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
     case "lockNow": store.del(K.pass); location.reload(); return;
+    case "ownerIn": $("#settings").close(); asOwner(() => { renderIntro(); }); return;
   }
 });
-["sheet", "panel", "history", "settings", "ask"].forEach(id => {
+["sheet", "panel", "history", "settings", "ask", "owner"].forEach(id => {
   const dl = document.getElementById(id);
   dl.addEventListener("click", e => { if (e.target === dl) dl.close(); });
 });
@@ -1413,23 +1433,30 @@ function start(){
   else if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
   if (endpoint()) pullState().then(() => { if (rec) pushState(); });
 }
-$("#lockForm").addEventListener("submit", async e => {
+$("#ownerForm").addEventListener("submit", async e => {
   e.preventDefault();
   const pass = $("#pass").value, btn = $("#goBtn");
   btn.disabled = true; $("#lockError").textContent = "";
   try {
-    D = await openVault(pass);
+    await unlockOwner(pass);
     if ($("#remember").checked) store.set(K.pass, pass);
-    start();
+    const fn = pendingOwner; pendingOwner = null;
+    $("#owner").close(); renderIntro();
+    if (endpoint()) await pullState();
+    toast("주인 확인됐어요. 이제 별점을 남길 수 있어요.");
+    if (fn) fn();
   } catch (err){
-    $("#lockError").textContent = err.message === "key" ? "열쇠가 맞지 않아요. 다시 확인해 주세요." : "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
+    $("#lockError").textContent = err.message === "key" ? "열쇠가 맞지 않아요. 다시 확인해 주세요." : "확인하지 못했어요. 인터넷 연결을 확인해 주세요.";
     $("#pass").select();
   } finally { btn.disabled = false; }
 });
+$("#owner").addEventListener("close", () => { pendingOwner = null; });
 (async () => {
+  try { D = await loadShelf(); }
+  catch (e){ $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
   const saved = store.get(K.pass);
-  if (saved){ try { D = await openVault(saved); start(); return; } catch (e){ if (e.message === "key"){ store.del(K.pass); $("#lockError").textContent = "열쇠가 바뀌었어요. 새 열쇠를 넣어 주세요."; } } }
-  $("#pass").focus();
+  if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key") store.del(K.pass); } }
+  start();
 })();
 
 </script>
