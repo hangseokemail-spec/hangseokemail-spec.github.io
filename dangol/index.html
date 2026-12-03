@@ -544,7 +544,7 @@ function computeArchive(){
   return out;
 }
 const authorKey = a => String(a).replace(/\(.*?\)/g, "").split(/[·,]/)[0].trim();
-const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && W[id].dated);
+const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && (W[id].dated || !ageOK(W[id])));
 
 /* ── 추천 순서(2026-12-03 선생님 지시 "조회수, 판매량, 다양한 사이트 리뷰, 그리고 내가 선호하는것들을 종합…
    1순위는 내가 선호하는 풀 중에서 나머지를 찾으면 되. 내가 주는 별표를 기록해두고 이걸 바탕으로 가중치")
@@ -557,10 +557,18 @@ const hasQ = w => w.rev != null || w.pop != null;
 function blend(w, raw){ return TASTE_W * pct(raw) + REV_W * (w.rev ?? 60) + POP_W * (w.pop ?? 50); }
 function inPool(w, raw){ return (D.chosen || []).includes(w.title) || pct(raw) >= POOL_PCT; }
 function rankKey(w, raw){ return blend(w, raw) / 20; }
+/* ── 나이(2026-12-03 v2.2 선생님 지시): 첫 질문에서 초등·중고등·성인을 고르면 그 나이에 맞는 작품만 후보로 쓴다.
+   작품 연령(시트 Z열) 전체/12/15/19 — 초등 = 전체·12, 중고등 = 15까지, 성인 = 전부. 로그인 안 함·석스님 = 성인. ── */
+const AGE_MAX = {kid: 12, teen: 15, adult: 99}, AGE_NAME = {kid: "초등학생", teen: "중고등학생", adult: "성인"};
+const userAge = () => (MEMBER && S && S.quiz && S.quiz.age) || "adult";
+const ageNum = w => w.age === "전체" ? 0 : parseInt(w.age, 10) || (w.video ? 19 : 15);
+// 석스님 서가(주인·로그인 안 함)에는 초등용(어린이 태그) 후보를 올리지 않는다
+const ageOK = w => ageNum(w) <= AGE_MAX[userAge()] && (MEMBER || !w.tags.includes("어린이"));
+const ageLabel = w => w.age === "전체" ? "전체" : w.age ? `${w.age}세` : "";
 function candidates(sec, L, A, skip, filt){
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
-    .filter(w => w.section === sec && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
+    .filter(w => w.section === sec && ageOK(w) && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
     .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
     .sort((a,b) => b.key - a.key);
 }
@@ -757,7 +765,8 @@ function badgeFor(w, raw, sec){
 const starsText = n => "★".repeat(n) + "☆".repeat(5 - n);
 const cleanTitle = t => t.replace(/ \((웹툰|드라마|영화|애니)\)$/, "");
 const isVideo = w => !!(w && SEC[w.section] && SEC[w.section].kind === "video");
-const secsOf = mode => D.sections.filter(s => (s.kind === "video") === (mode === "video"));
+// 나이에 맞는 작품이 2편도 안 되는 칸은 그 사람에게 숨긴다(초등에 웹소설·무협·드라마 등)
+const secsOf = mode => D.sections.filter(s => (s.kind === "video") === (mode === "video") && (userAge() === "adult" || D.works.filter(w => w.section === s.id && ageOK(w)).length >= 2));
 function goLink(w){
   const main = w.links.find(l => l.main) || w.links[0];
   const label = isVideo(w) ? (w.ott && w.ott.length ? `${w.ott[0]}에서 보기` : "볼 곳 찾기") : w.platform ? `${w.platform}에서 보기` : (w.medium === "웹소설" || w.medium === "웹툰") ? "연재처 찾기" : "책 찾아보기";
@@ -1237,7 +1246,7 @@ function bookRow(w, sec, rank, L, bench){
   return `<li class="book${bench ? " book--bench" : ""}${open ? " is-open" : ""}${done ? " is-done" : ""}">
     <button class="book__row" type="button" aria-expanded="${open}" aria-controls="more-${w.id}" data-toggle="${w.id}">
       <span class="book__no">${rank}</span>
-      <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${isVideo(w) ? `${esc([w.year, (w.sub || "").split(",")[0]].filter(Boolean).join(" · "))}${(w.ott || []).slice(0, 2).map(o => `<em>${esc(o)}</em>`).join("")}` : `${esc(w.author)}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}`}</span></span>
+      <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${isVideo(w) ? `${esc([w.year, (w.sub || "").split(",")[0], ageLabel(w)].filter(Boolean).join(" · "))}${(w.ott || []).slice(0, 2).map(o => `<em>${esc(o)}</em>`).join("")}` : `${esc(w.author)}${w.age === "19" ? " · 19세" : ""}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}`}</span></span>
       <span class="book__tags">${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
     </button>
     <div class="book__more" id="more-${w.id}"${open ? "" : " hidden"}>
@@ -1312,7 +1321,7 @@ function renderRoundNote(){
 function freshList(L, A){
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
-  return D.works.filter(w => inMode(w.id) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
+  return D.works.filter(w => inMode(w.id) && ageOK(w) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
     .map(w => ({w, raw: rawScore(w, L)})).filter(x => pct(x.raw) >= 55).sort((a, b) => b.raw - a.raw).slice(0, 12);
 }
 const inMode = id => isVideo(W[id]) === (S.mode === "video");
@@ -1518,6 +1527,10 @@ document.addEventListener("click", e => {
 /* ── 첫 질문(2026-12-03 v2.1: 로그인한 사람의 취향을 처음 한 번 잡는다 — 석스님께 드린 그릴미 질문을 누구나 답할 수 있게 다듬음) ──
    고른 답마다 태그 무게를 더해 그 사람의 기본 취향(setPrefs)을 만든다. 별점이 쌓이면 learn()이 그 위에 덧붙는다. */
 const QUIZ = [
+  {id: "age", q: "나이대를 골라 주세요", n: "나이에 맞는 작품만 골라요. 영화·드라마는 관람 등급(초등은 전체·12세, 중고등은 15세까지)으로 나눠요", multi: false, opts: [
+    ["초등학생", {어린이: .9, 동화: .4, 학습만화: .4, 애니메이션: .3}, {age: "kid"}],
+    ["중학생·고등학생", {성장: .3, 학교: .3, 어린이: -.3}, {age: "teen"}],
+    ["성인", {어린이: -.5}, {age: "adult"}]]},
   {id: "hero", q: "끌리는 주인공은요?", n: "여러 개 골라도 돼요", multi: true, opts: [
     ["실력으로 증명하는 전문가", {전문직: .8, 의사: .5, 법조: .5, 오피스: .4, 직업: .5}],
     ["세고 능청스러운 주인공", {먼치킨: .7, 코미디: .4, 사이다: .6}],
@@ -1597,7 +1610,7 @@ const normT = t => String(t || "").replace(/\s|\(.*?\)|[!?.,·:]/g, "").toLowerC
 $("#quizForm").addEventListener("submit", e => {
   e.preventDefault();
   const f = new FormData($("#quizForm")), answers = {}, tags = {}, labels = [];
-  let opts = {completed: false, newBias: 0};
+  let opts = {completed: false, newBias: 0, age: ""};
   for (const x of QUIZ){
     if (x.text){ answers[x.id] = String(f.get(x.id) || "").trim(); continue; }
     const picked = f.getAll(x.id).map(Number);
@@ -1609,15 +1622,16 @@ $("#quizForm").addEventListener("submit", e => {
       if (o[2]) opts = {...opts, ...o[2]};
     }
   }
-  if (!labels.length){ $("#quizError").textContent = "하나라도 골라 주세요."; return; }
+  if (!opts.age){ $("#quizError").textContent = "1번 나이대를 골라 주세요."; return; }
+  if (labels.length < 2){ $("#quizError").textContent = "나이 말고도 하나 이상 골라 주세요."; return; }
   // 재밌게 본 작품: 서가에 있으면 별 5개로 기록
   const liked = [];
   for (const t of answers.liked.split(/[,\n、]/).map(x => normT(x)).filter(x => x.length >= 2)){
-    const w = D.works.find(w => { const n = normT(cleanTitle(w.title)); return n === t || (t.length >= 3 && (n.includes(t) || t.includes(n) && n.length >= 3)); });
+    const w = D.works.find(w => { if (!ageOK(w)) return false; const n = normT(cleanTitle(w.title)); return n === t || (t.length >= 3 && (n.includes(t) || t.includes(n) && n.length >= 3)); });
     if (w && !liked.includes(w.id)){ liked.push(w.id); if (!activeRating(w.id)) S.ratings[w.id] = {stars: 5, review: "첫 질문에서 재밌게 봤다고 함", status: "read", at: Date.now()}; }
   }
   for (const k in tags) tags[k] = clamp(tags[k], -1.2, 1.2);
-  S.quiz = {at: Date.now(), answers, tags, completed: !!opts.completed, newBias: opts.newBias || 0, liked, summary: labels.slice(0, 6).join(", ")};
+  S.quiz = {at: Date.now(), answers, tags, age: opts.age, completed: !!opts.completed, newBias: opts.newBias || 0, liked, summary: labels.slice(0, 7).join(", ")};
   S.reset = D.reset; S.expand = {};
   setPrefs(); $("#quiz").close();
   const rec = runRound(true); saveState(); renderAll(); pushState();
@@ -1633,7 +1647,7 @@ function start(){
   NOTE = D.notes || {};
   S = loadState(); setPrefs();
   $("#lock").hidden = true; $("#app").hidden = false;
-  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
+  if (MEMBER && (!S.quiz || !S.quiz.age)){ S.reset = D.reset; renderAll(); openQuiz(); return; }
   let rec;
   if (D.reset && S.reset !== D.reset){ S.reset = D.reset; S.expand = {}; rec = runRound(true); saveState(); }
   else rec = runRound();
@@ -1645,7 +1659,7 @@ function start(){
 let signupMode = false;
 function switchAccount(){
   S = loadState(); setPrefs();
-  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
+  if (MEMBER && (!S.quiz || !S.quiz.age)){ S.reset = D.reset; renderAll(); openQuiz(); return; }
   const rec = (D.reset && S.reset !== D.reset) ? (S.reset = D.reset, runRound(true)) : runRound();
   saveState(); renderAll();
   return rec;
