@@ -7,13 +7,10 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "75def8b0a107",
-  "updated": "2026-12-03 21:21 KST",
-  "open": [
-   "O-etf-6",
-   "O-etf-새원천정리"
-  ],
-  "pending": true,
+  "hash": "429fa1a5d044",
+  "updated": "2026-12-03 21:22 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "ecef16aae93e"
  },
  "guru13f": {
