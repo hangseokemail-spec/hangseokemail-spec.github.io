@@ -85,7 +85,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="ctrl"><label><input type="checkbox" id="gestOn" checked> 흔들기 조작 켜기</label>
    <b>걸어 다니는 AR</b> 우리 집은 실제로 걸어 다니며 싸워요 — 초록 원 안에서, 주변에 부딪힐 것이 없는 넓은 곳에서 해요.<br>
    <b>옆으로 휘두르기</b> 검 베기(가까운 적 여럿) · <b>앞으로 찌르기</b> 화살 · <b>빠르게 흔들기</b> 방패 2.5초 · <b>위로 번쩍 들기</b> 번개(화면 전체) — 버튼으로도 할 수 있어요.</div>
-  <p id="credit">걸어 다니는 AR: 8th Wall Engine — Niantic Spatial 제작, © Niantic Spatial, <a href="https://github.com/8thwall/engine/blob/main/LICENSE">8th Wall Engine 라이선스</a>에 따라 사용, 보증 없음(라이선스의 보증 부인 조항 참고)</p>
+  <p id="credit">배경음악: 석스 공용 자료실(수노로 만든 곡), 숲 — MintoDog(CC0). 걸어 다니는 AR: 8th Wall Engine — Niantic Spatial 제작, © Niantic Spatial, <a href="https://github.com/8thwall/engine/blob/main/LICENSE">8th Wall Engine 라이선스</a>에 따라 사용, 보증 없음(라이선스의 보증 부인 조항 참고)</p>
 </section>
 
 <!-- 게임 -->
@@ -327,7 +327,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.1</div>
+<div class="ver">v3.2</div>
 
 <script>
 {
@@ -413,6 +413,12 @@ function openLobby(){$('me').textContent=`${prof} · 바꾸기`;
 
 // ===== 소리 =====
 let ac=null,sndOn=true;
+// 배경음악(공용 자료실 곡 — music/*.m4a). 아이폰은 첫 터치 때 한 번 풀어 둬야 나중에 재생된다
+let bgm=null,bgmCur='';
+function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.volume=.42}return bgm}
+document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})},{once:true,capture:true});
+function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;if(!sndOn||!bgmCur){a.pause();return}const src='music/'+bgmCur+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
+function bgmStop(){bgmCur='';if(bgm)bgm.pause()}
 function beep(f,d=.08,type='square',v=.05,slide=0){if(!sndOn||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const SFX={fire:()=>beep(220,.25,'sawtooth',.05,-150),ice:()=>beep(900,.2,'triangle',.06,600),arrow:()=>beep(700,.08,'square',.03,-300),hit:()=>beep(160,.12,'square',.07,-80),
  hurt:()=>beep(120,.3,'sawtooth',.08,-60),win:()=>{beep(523,.1,'triangle',.07);setTimeout(()=>beep(784,.18,'triangle',.07),110)},warn:()=>beep(880,.06,'square',.04),
@@ -526,7 +532,7 @@ function spawn(m,anc,o={}){const now=performance.now(),r=RAR[m.rar];
  return e}
 function setFace(e,f,ms=0){if(e.face!==f){e.face=f;e.im.src=img(e.m,f)}e.faceT=ms?performance.now()+ms:0}
 function spawnBoss(){const F=FIELDS[G.field],b=byId(G.field==='home'?ROOMS[G.room].boss:F.boss);
- const e=G.world?spawnW(b,{spread:.5}):spawn(b,G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py-10,z:260}:{kind:'dir',az:camH(),el:b.fly?10:4});G.boss=e;e.nextAtk=performance.now()+3000;
+ const e=G.world?spawnW(b,{spread:.5}):spawn(b,G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py-10,z:260}:{kind:'dir',az:camH(),el:b.fly?10:4});G.boss=e;e.nextAtk=performance.now()+3000;bgmPlay('boss');
  const bn=$('banner');bn.textContent=`보스 등장! ${b.name}`;bn.style.display='block';setTimeout(()=>bn.style.display='none',2000);SFX.wave();
  $('bossBar').style.display='block';$('bossN').textContent=b.name;$('bossF').style.width='100%';$('goal').textContent='';drawHUD()}
 
@@ -726,7 +732,7 @@ function defeat(e){const m=e.m;if(e.shadow&&xrScene)xrScene.remove(e.shadow);e.d
  say(e.sx,e.sy-20,`+${pts}`,'big');if(first){G.newDex++;toast(`새 몬스터! ${m.name} 도감에 올렸어요`,1800)}
  if(m.ground)G.moleCD=performance.now()+(G.room==='door'?6000:15000);
  if(e.wave)checkWave();
- if(e.boss){G.bossDone=true;G.boss=null;$('bossBar').style.display='none';setTimeout(stageClear,1200)}
+ if(e.boss){G.bossDone=true;G.boss=null;bgmPlay(G.field);$('bossBar').style.display='none';setTimeout(stageClear,1200)}
  else if(!G.boss&&!G.bossDone&&G.kills>=G.goal)setTimeout(()=>{if(G&&!G.boss&&!G.bossDone&&!G.dead)spawnBoss()},1500);
  if(G.field==='home'&&!mons.some(x=>!x.wave)&&!G.boss)$('hint').textContent=ROOMS[G.room].tip;drawHUD()}
 
@@ -1031,7 +1037,7 @@ function drawInd(){const W=innerWidth,H=innerHeight;let i=0;for(const e of mons)
 
 // ===== 쓰러짐(회색 화면) · 클리어 · 랭킹 =====
 function addRank(){if(!G||G.score<=0||G.ranked)return;G.ranked=1;ranks.push({name:prof,score:G.score,kills:G.kills,field:G.field,room:G.room||'',date:new Date().toLocaleDateString('ko-KR')});ranks.sort((a,b)=>b.score-a.score);ranks=ranks.slice(0,60);sv('hf-rank',ranks)}
-function die(){G.dead=true;clearShots();G.hp=0;$('game').classList.add('dead');drawHUD();SFX.hurt();for(const e of mons)e.el.classList.remove('wind');addRank();
+function die(){G.dead=true;bgmStop();clearShots();G.hp=0;$('game').classList.add('dead');drawHUD();SFX.hurt();for(const e of mons)e.el.classList.remove('wind');addRank();
  setTimeout(()=>{const r=ranks.filter(x=>x.field===G.field),pos=r.findIndex(x=>x.score===G.score&&x.name===prof)+1;
   $('ovSc').textContent=`${G.score.toLocaleString()}점`;$('ovP').textContent=`${stageName()} · ${G.kills}마리${G.newDex?` · 새 몬스터 ${G.newDex}`:''}${pos&&pos<=10?` · 이 전장 ${pos}위!`:''}`;$('over').style.display='flex'},1400)}
 function stageClear(){if(!G||G.dead)return;SFX.clear();const st=G.hp>70?3:G.hp>35?2:1,key=G.field==='home'?'home:'+G.room:G.field;clears[key]=Math.max(clears[key]||0,st);sv('hf-clear-'+prof,clears);
@@ -1041,11 +1047,11 @@ function nextStage(){if(G.field==='home'){const i=ROOM_ORDER.indexOf(G.room);ret
 $('clNext').onclick=()=>{const n=nextStage();stopXR();if(n)play(n[0],n[1])};
 $('clLobby').onclick=$('toLobby').onclick=()=>endGame();
 $('again').onclick=()=>{stopXR();play(G.field,G.room)};
-function endGame(){stopXR();G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
+function endGame(){stopXR();bgmStop();G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
  stopCam();paused=false;$('pause').style.display='none';$('over').style.display='none';$('clear').style.display='none';openLobby()}
 
 // ===== 시작 =====
-async function play(field,room){await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+async function play(field,room){bgmPlay(field);await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  const Fd=FIELDS[field];const P=(field==='home'?ROOMS[room].pool:Fd.pool).map(byId);for(const m of P)for(const f of['idle','atk','hurt'])new Image().src=img(m,f);
  drawArms();show('game');newGame(field,room);
  if(Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
@@ -1059,10 +1065,10 @@ async function play(field,room){await askSensors();try{ac=ac||new (window.AudioC
  else{stopCam();$('hint').textContent=Fd.flight?(sensorOK?'폰을 좌우·앞뒤로 기울여 조종! 고리를 통과하고 적을 쏘세요':'화면을 끌어서 조종하세요'):(sensorOK?'폰을 들고 몸을 돌려 사방을 살피세요! 레이더의 빨간 점을 조심':'화면을 끌어서 둘러보세요');
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
  if(!sensorOK)setTimeout(()=>{if(G&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
-$('pauseB').onclick=()=>{if(!G||G.dead)return;paused=true;$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex'};
-$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};
+$('pauseB').onclick=()=>{if(!G||G.dead)return;paused=true;$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';if(bgm)bgm.pause()};
+$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now();bgmPlay()};
 $('quit').onclick=()=>{$('pause').style.display='none';paused=false;if(G&&G.score>0&&!G.dead)die();else endGame()};
-$('snd').onchange=e=>sndOn=e.target.checked;
+$('snd').onchange=e=>{sndOn=e.target.checked;if(!sndOn&&bgm)bgm.pause()};
 $('kSword').addEventListener('pointerdown',e=>{e.preventDefault();slash()});$('kShield').addEventListener('pointerdown',e=>{e.preventDefault();shieldUp()});$('kBolt').addEventListener('pointerdown',e=>{e.preventDefault();bolt()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.dead&&!paused)$('pauseB').click()});
 
@@ -1110,7 +1116,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>openLobby());
 // ===== 처음 =====
 if(prof&&profiles.includes(prof)){useProf(prof);openLobby()}else{drawLogin();show('login')}
 // 점검용(주소 끝 #test)
-if(location.hash==='#test')window.__cm={env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
+if(location.hash==='#test')window.__cm={bgm:()=>bgm&&[bgm.src.split("/").pop(),bgm.paused,+bgm.currentTime.toFixed(1)],env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
 }
 
 </script>
