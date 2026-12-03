@@ -1148,7 +1148,7 @@
         <i class="gap"></i>
         <div class="st"><i class="dot"></i><span>불러오는 중</span></div>
       </div>`;
-    const mark = () => { markSeen([p.id]); paintRead(); };
+    const mark = () => { markSeen([p.id]); recordUse(p.sid || p.id); paintRead(); };
     a.addEventListener('click', mark);
     a.addEventListener('auxclick', (e) => { if (e.button === 1) mark(); });
     return a;
@@ -1292,6 +1292,82 @@
   let eqTimer = 0;
   const equalizeSoon = () => { clearTimeout(eqTimer); eqTimer = setTimeout(equalize, 120); };
 
+  /* ---------- 자주 쓴 순서 · 탭 안 갈래 · 접기 (2026-12-03 선생님 "최근에 많이 이용한 순으로 한 줄, 나머지는 접어두자 … 탭 안에 탭") ---------- */
+  // 카드를 누른 시각을 기기에만 적는다(서버로 안 보냄). 순서는 월요일(KST)마다 한 번, 지난 7일 연 횟수로 정하고 주중엔 바꾸지 않는다.
+  // 새로 올라온 앱(projects.json added 날짜부터 7일)은 맨 앞. 탭 설정 subs(갈래)가 있는 탭만: 갈래 칩 + '전체'일 때 한 줄 넘는 카드는 접힌 목록으로.
+  const USESTORE = 'seoks-hub-use-v1';
+  function useLoad() { try { return JSON.parse(localStorage.getItem(USESTORE)) || {}; } catch (err) { return {}; } }
+  function useSave(u) { try { localStorage.setItem(USESTORE, JSON.stringify(u)); } catch (err) { /* 저장 못 해도 그만 */ } }
+  function weekStart(t) { // 이번 주 월요일 0시(KST)의 시각
+    const d = new Date(t + KST); const wd = (d.getUTCDay() + 6) % 7;
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd) - KST;
+  }
+  function recordUse(id) {
+    const u = useLoad(); u.log = u.log || {};
+    const now = Date.now(), cut = now - 35 * DAY;
+    u.log[id] = (u.log[id] || []).filter((t) => t > cut).concat(now).slice(-200);
+    useSave(u);
+  }
+  function weeklyCounts() {
+    const u = useLoad(), ws = weekStart(Date.now());
+    if (u.rank && u.rank.week === ws) return u.rank.counts || {};
+    const counts = {};
+    Object.entries(u.log || {}).forEach(([id, ts]) => { const n = ts.filter((t) => t >= ws - 7 * DAY && t < ws).length; if (n) counts[id] = n; });
+    u.rank = { week: ws, counts }; useSave(u);
+    return counts;
+  }
+  const projOf = (sid) => (state.cfg.projects || []).find((p) => (p.sid || p.id) === sid) || {};
+  function addedFresh(sid) { const a = projOf(sid).added; return !!a && Date.now() - new Date(a + 'T00:00:00+09:00').getTime() < 7 * DAY; }
+  function rankCards(cards, ord) {
+    const counts = weeklyCounts();
+    const base = (c, i) => (Array.isArray(ord) && ord.indexOf(c.dataset.sid) >= 0 ? ord.indexOf(c.dataset.sid) : 50 + i);
+    return cards.map((c, i) => ({ c, i, f: addedFresh(c.dataset.sid), a: projOf(c.dataset.sid).added || '', n: counts[c.dataset.sid] || 0, b: base(c, i) }))
+      .sort((x, y) => (y.f - x.f) || (x.f && y.f ? y.a.localeCompare(x.a) : 0) || (y.n - x.n) || (x.b - y.b))
+      .map((x) => x.c);
+  }
+  function rowCap() { // 이 기기에서 카드 한 줄에 들어가는 장 수
+    if (LIST_MODE.matches || HCARD.matches) return 4;
+    const board = $('#main'); if (!board) return 6;
+    const cs = getComputedStyle(board);
+    const w = board.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(2, Math.floor((w + CW_GAP2) / (CW_MIN2 + CW_GAP2)));
+  }
+  state.sub = {}; state.open = {};
+  function paintSubs(t, cards, ord) {
+    const box = $('#subs'), fold = $('#fold');
+    if (!box || !fold) return;
+    box.hidden = true; fold.hidden = true; box.innerHTML = ''; fold.innerHTML = '';
+    if (!t || !Array.isArray(t.subs) || !t.subs.length) return false;
+    const cur = t.subs.some((g) => g.id === state.sub[t.id]) ? state.sub[t.id] : 'all';
+    box.innerHTML = [{ id: 'all', name: '전체' }, ...t.subs].map((g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${esc(g.name)}</button>`).join('');
+    box.hidden = false;
+    box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { state.sub[t.id] = b.dataset.sub; showTab(t.id); }));
+    const ranked = rankCards(cards, ord);
+    ranked.forEach((c, i) => { c.style.order = i; });
+    if (cur !== 'all') {
+      const ids = (t.subs.find((g) => g.id === cur) || {}).ids || [];
+      ranked.forEach((c) => { if (!ids.includes(c.dataset.sid)) c.hidden = true; });
+      return true;
+    }
+    const cap = rowCap();
+    if (ranked.length <= cap) return true;
+    const rest = ranked.slice(cap);
+    if (!state.open[t.id]) rest.forEach((c) => { c.hidden = true; });
+    const mini = rest.map((c) => {
+      const cv = $('.cv', c);
+      // 표지 SVG의 id를 바꿔 붙인다(같은 id가 숨은 카드 안에 있으면 그라데이션이 비어 보임)
+      const art = cv ? cv.innerHTML.replace(/id="([^"]+)"/g, 'id="$1-mini"').replace(/url\(#([^)]+)\)/g, 'url(#$1-mini)').replace(/href="#([^"]+)"/g, 'href="#$1-mini"') : '';
+      return `<a class="mini" href="${esc(c.getAttribute('href'))}" data-sid="${esc(c.dataset.sid)}" style="--ac:${esc(c.style.getPropertyValue('--ac'))}"><span class="mcv ${cv ? esc(cv.className) : ''}">${art}</span><span class="mn">${esc(($('.name', c) || {}).textContent || '')}</span></a>`;
+    }).join('');
+    fold.innerHTML = state.open[t.id]
+      ? `<button type="button" class="foldbtn" id="foldbtn">접기 ▴</button>`
+      : `<span class="fl">나머지 ${rest.length}개</span><div class="minis">${mini}</div><button type="button" class="foldbtn" id="foldbtn">모두 펼치기 ▾</button>`;
+    fold.hidden = false;
+    fold.querySelectorAll('.mini').forEach((m) => m.addEventListener('click', () => { recordUse(m.dataset.sid); markSeen([m.dataset.sid]); }));
+    $('#foldbtn').addEventListener('click', () => { state.open[t.id] = !state.open[t.id]; showTab(t.id); });
+    return true;
+  }
+
   /* ---------- 탭 ---------- */
   // 탭: '새로 나온 것'(안 본 호) · projects.json의 tabs · '전체'. 프로젝트는 tab 값으로 들어간다.
   const tabOf = (p) => ((state.cfg.tabs || []).some((t) => t.id === p.tab) ? p.tab : 'etc');
@@ -1317,7 +1393,7 @@
       : `<button class="tab" role="tab" type="button" data-tab="${esc(t.id)}" aria-selected="false">${esc(t.name)}<i class="tdot" aria-hidden="true"></i><em class="tn"></em></button>`).join('');
     bar.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
     const main = $('#main');
-    main.innerHTML = '<p class="tabnote" id="tabnote" hidden></p><div class="grid" id="grid"></div><p class="empty" id="empty" hidden></p><section class="settings" id="settings" hidden></section>';
+    main.innerHTML = '<p class="tabnote" id="tabnote" hidden></p><div class="subs" id="subs" role="group" aria-label="갈래" hidden></div><div class="grid" id="grid"></div><div class="fold" id="fold" hidden></div><p class="empty" id="empty" hidden></p><section class="settings" id="settings" hidden></section>';
     ps.forEach((p) => { const c = cardShell(p); c.dataset.tab = tabOf(p); $('#grid').appendChild(c); });
   }
 
@@ -1365,6 +1441,8 @@
       if (Array.isArray(ord)) { const i = ord.indexOf(c.dataset.sid); c.style.order = i < 0 ? 99 : i; } else c.style.order = '';
       if (on) shown++;
     });
+    const tcfg = (state.tabs || []).find((t) => t.id === id);
+    paintSubs(tcfg, [...document.querySelectorAll('#grid .card')].filter((c) => !c.hidden), ord);
     const empty = $('#empty');
     empty.hidden = shown > 0 || id === 'settings';
     // 설정 탭: 카드 대신 설정 화면(ai.js가 그린다)
@@ -1466,7 +1544,8 @@
     setInterval(() => { if (!document.hidden) refresh(); }, REFRESH);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - state.last > 5 * 60e3) refresh(); });
     window.addEventListener('pageshow', (e) => { if (e.persisted) paintRead(); }); // 뒤로 가기로 돌아왔을 때
-    window.addEventListener('resize', equalizeSoon);
+    let rzTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(() => showTab(state.tab), 150); }); // 한 줄 장 수가 바뀌니 접기부터 다시
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalize);
     window.addEventListener('storage', (e) => { if (e.key === STORE) paintRead(); }); // 다른 탭에서 읽었을 때
   }

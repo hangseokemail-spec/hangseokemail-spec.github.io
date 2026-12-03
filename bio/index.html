@@ -119,6 +119,24 @@ button{font:inherit}
 .board{--cw:236px;padding-top:14px}
 .wrap.board{max-width:1320px}  /* 카드 5장이 한 줄에 들어갈 자리. 열은 가운데 정렬이라 4장 이하 탭은 그대로 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,var(--cw));justify-content:center;gap:30px var(--cg,22px);margin-top:22px}
+/* 탭 안 갈래 칩 · 접힌 목록(2026-12-03 선생님 — 자주 쓴 순 한 줄, 나머지는 접어 두고 목록은 보이게) */
+.subs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.sub{padding:6px 15px;border:1px solid var(--hair);border-radius:999px;background:#fff;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.sub:hover{color:var(--ink)}
+.sub[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fold{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;max-width:1080px;margin:20px auto 6px;padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.7)}
+.fold .fl{font-size:13.5px;font-weight:600;color:var(--soft)}
+.minis{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px}
+.mini{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.mini:hover .mn{text-decoration:underline}
+.mcv{position:relative;display:block;width:30px;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:#ececf0;flex:none;container-type:inline-size}
+.mcv>*{width:100%;height:100%;display:block}
+.mcv img{object-fit:cover}
+.mcv.cv-fb,.mcv.cv-plain{background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 80%,#fff),color-mix(in srgb,var(--ac) 55%,#000))}
+.mcv.cv-fb *,.mcv .cv-overlay{display:none}
+.foldbtn{padding:5px 12px;border:0;border-radius:999px;background:none;color:var(--link);font-size:13.5px;font-weight:600;cursor:pointer}
+.foldbtn:hover{text-decoration:underline}
+@media (max-width:600px) and (orientation:portrait){.subs{margin-top:10px}.sub{padding:5px 12px;font-size:13px}.fold{margin-top:14px}}
 .empty{margin:60px 0 20px;text-align:center;font-size:17px;color:var(--mute)}
 
 /* 카드 — 기본은 세로(표지 위, 글 아래) */
@@ -337,6 +355,6 @@ footer a{color:#424245}
   <span>파란 점은 아직 안 연 새 호예요. 이 기기에서 가판대를 거쳐 연 것만 기억해요. <a href="#" id="forget">읽음 기록 지우기</a></span>
   <span id="checked"></span>
 </footer>
-<script src="hub.js?v=1202a" defer></script>
+<script src="hub.js?v=1203f" defer></script>
 </body>
 </html>
