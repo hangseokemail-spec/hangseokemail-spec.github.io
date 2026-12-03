@@ -1283,6 +1283,8 @@ function bookRow(w, sec, rank, L, bench){
 const VF_DEF = {genres: ["액션", "범죄·법정", "미스터리·추리", "코미디", "휴먼·성장", "역사·실화", "SF·판타지·애니", "직업·전문직"], otts: ["넷플릭스", "디즈니+", "티빙", "웨이브", "쿠팡플레이", "Apple TV+", "왓챠"]};
 /* 장르 판정(2026-12-03 선생님 "장르별로 골라도 각 장르별로도 10개씩"): 세부 장르 칩(TMDB 장르 포함) + 태그로 본다
    2026-12-03 14:15 선생님 "영화가 없으면 범주의 세부 장르를 조금 줄여도 됨" → 14개를 8개로 묶음(작품이 적은 법정·메디컬·오피스·경제·스포츠·애니·실화를 큰 갈래에 합침) */
+/* 2026-12-03 14:18 선생님 "역사 실화는 드라마 칸에서 빼자" — 이 장르를 고르면 영화 칸만 보인다 */
+const GENRE_ONLY = {"역사·실화": ["kmovie", "fmovie"]};
 const GENRE_SUBS = {"범죄·법정": ["범죄·수사", "법정·법조"], "SF·판타지·애니": ["SF·판타지", "애니메이션"], "직업·전문직": ["메디컬", "오피스·직장", "경제·금융"], "휴먼·성장": ["휴먼·성장", "스포츠"], "역사·실화": ["사극·역사", "실화"]};
 const GENRE_TAGS = {"범죄·법정": ["수사", "범죄", "형사", "추적", "법조", "법정", "변호", "검사", "판사"], "액션": ["액션", "전쟁", "첩보", "격투"], "코미디": ["코미디", "유머"],
   "역사·실화": ["사극", "역사", "전쟁", "궁중", "실화", "시대"], "SF·판타지·애니": ["SF", "판타지", "초능력", "우주", "과학", "애니메이션"], "미스터리·추리": ["미스터리", "추리", "반전", "복선"],
@@ -1299,7 +1301,7 @@ function renderFilter(){
   const G = D.genres || VF_DEF.genres, O = D.otts || VF_DEF.otts;
   const btn = (k, v, name) => `<button type="button" data-vf="${k}" data-v="${esc(v)}" aria-pressed="${S.vf[k] === v}">${esc(name)}</button>`;
   const on = S.vf.genre || S.vf.ott;
-  el.innerHTML = `<div class="row" role="group" aria-label="장르"><span>장르</span>${btn("genre", "", "전체")}${G.map(g => btn("genre", g, g)).join("")}</div>
+  el.innerHTML = `<div class="row" role="group" aria-label="장르"><span>장르</span>${btn("genre", "", "전체")}${G.map(g => btn("genre", g, GENRE_ONLY[g] ? `${g}(영화)` : g)).join("")}</div>
     <div class="row" role="group" aria-label="볼 곳"><span>볼 곳</span>${btn("ott", "", "전체")}${O.map(o => btn("ott", o, o)).join("")}</div>
     ${on ? `<p class="note">고른 조건 안에서 칸마다 TOP 10을 다시 세워 5위까지 보여 드려요. 이번 주 서가는 그대로예요.</p>` : ""}`;
 }
@@ -1324,7 +1326,8 @@ function filteredTop(sec, L, A, n){
 }
 function renderBoard(L, A){
   const filt = S.mode === "video" && (S.vf.genre || S.vf.ott); NEAR = new Set();
-  $("#board").innerHTML = secsOf(S.mode).map(s => {
+  const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf(S.mode).filter(s => !only || only.includes(s.id));
+  $("#board").innerHTML = secs.map(s => {
     const open = !!S.expand[s.id];
     const ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A);
     const top = ids.slice(0, SHOW_N), more = open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : [];
@@ -1334,7 +1337,7 @@ function renderBoard(L, A){
         <div class="shelf__tools"><button type="button" data-history="${s.id}">지난 추천</button><button type="button" data-reroll="${s.id}">다시 추천</button></div></header>
       <ol class="books">${top.length ? top.map((id, i) => bookRow(W[id], s.id, i + 1, L)).join("") : `<li class="book"><p class="pnote" style="padding:10px">이 조건에 맞는 작품이 아직 없어요.</p></li>`}${more.length ? `<li class="benchline" aria-hidden="true">6~10위</li>` + more.map((id, i) => bookRow(W[id], s.id, SHOW_N + i + 1, L, true)).join("") : ""}</ol>
       ${top.length ? `<button class="expand" type="button" data-expand="${s.id}" aria-expanded="${open}">${open ? "접기" : "6~10위 펴기"}</button>` : ""}</section>`;
-  }).join("");
+  }).join("") + (only ? `<p class="pnote" style="padding:4px 2px">${esc(S.vf.genre)}는 영화 칸에서만 골라요. 드라마는 '전체'나 다른 장르로 보세요.</p>` : "");
 }
 function nextRound(){
   const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
