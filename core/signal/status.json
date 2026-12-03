@@ -1,27 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-02T18:07:58+09:00",
+ "updated": "2026-12-03T21:06:23+09:00",
  "letters": {
-  "core/signal/picker/inbox/20261201-0910-회신-장중판정·quote.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-01T09:20:09+09:00"
-  },
-  "core/signal/picker/inbox/20261201-1033-공지-모델등급.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-01T10:34:28+09:00"
-  },
-  "core/signal/picker/inbox/20261201-1110-공지-융합운영.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-01T11:13:11+09:00"
-  },
-  "core/signal/picker/inbox/20261201-2035-hq-리포트함일원화.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-01T20:29:28+09:00"
-  },
   "core/signal/picker/inbox/20261202-0055-회신-장중판정-실행기기록.md": {
    "app": "picker",
    "status": "next-regular",
@@ -36,6 +16,11 @@
    "app": "picker",
    "status": "next-regular",
    "at": "2026-12-02T18:07:58+09:00"
+  },
+  "core/signal/picker/inbox/20261203-2045-카드요약-필수.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-03T21:06:23+09:00"
   },
   "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "seoks",
@@ -98,6 +83,11 @@
    "status": "next-regular",
    "at": "2026-12-02T12:23:20+09:00"
   },
+  "core/signal/seoks/inbox/20261203-2045-카드요약-필수.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-03T21:06:23+09:00"
+  },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
    "status": "next-regular",
@@ -143,6 +133,11 @@
    "app": "stock",
    "status": "next-regular",
    "at": "2026-12-01T20:29:28+09:00"
+  },
+  "core/signal/stock/inbox/20261203-2045-카드요약-필수.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-03T21:06:23+09:00"
   },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
@@ -203,6 +198,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-02T11:43:56+09:00"
+  },
+  "core/signal/top100/inbox/20261203-2045-카드요약-필수.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-03T21:06:23+09:00"
   }
  }
 }
