@@ -1,7 +1,7 @@
 # 생활 속 몬스터 잡기(city-monster) — 인수인계
 
 - 마지막: 2026-12-03 18:20 (계정 B 「생활 속 몬스터 잡기」)
-- 지금: v2.0 「헌터 필드」(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
+- 지금: v2.1 「헌터 필드」(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
 - 들어간 것: 오픈스트리트맵(Leaflet 1.9.4) 지도·내 위치(watchPosition) · 약 50m 칸 × 15분 단위 같은 계산으로 몬스터 배치(서버 없음, 반경 320m) · '근처에 부르기(시험)' 단추(12~27m) · 60m 안이면 카메라 화면(getUserMedia 뒤 카메라) + 나침반(webkitCompassHeading)·기울기(beta)로 몬스터 위치 · 공을 위로 쓸어 던지기·명중 판정·흔들림 3번·잡힘 확률 · 도감 6종(창작: 이끼콩·물방울깨비·불씨눈·번개떡·바람솜·돌멩구) localStorage · 시속 15km 넘으면 잡기 멈춤 · 아래 v0.1 표시
 - 아티팩트로는 못 올림(카메라·위치·센서가 막힌 틀) → 허브 저장소 폴더로 올림.
 - 다음 한 걸음: 석스님이 아이폰(사파리·크롬)으로 시험 → 느낀 점 받기 → 카카오맵 키(KAKAO_MAP_JS_KEY) 받으면 지도 교체·장소 종류별 몬스터, 몬스터 그림은 공용 자료실/힉스필드로.
@@ -33,3 +33,4 @@
   - 점검용 #test: __cm.spawn(id,az)·boss()·gesture(k)·kills(n)·state()·hurt(d).
   - 원본은 index.html 하나(조각 파일 지움). 몬스터 목록을 고치면 design/monsters.json을 고치고 index.html의 `const MONS=/*MONS*/[...]` 줄을 다시 채운다.
 - 서버 주소: Caddy 블록을 hunter.seoks.app, city-monster.3-34-169-45.sslip.io로 바꿈(12/3 19:10, citymon은 뺌). 선생님 DNS 대기(A hunter → 3.34.169.45, 프록시 끔).
+- v2.1(12/3 20:30, 선생님 "다양한 발사 장치를 버튼에 갈아 낄 수 있게"): 무기고 — 발사 장치 12종(불덩이·얼음·화살·물대포[누르고 있으면 연사]·전기 그물[2초 마비]·폭탄[포물선·넓은 폭발·화면 흔들림]·레이저[즉시 명중·정중앙 2.5배]·독침[5초 지속]·부메랑[가는 길 관통·돌아오며 한 번 더]·별똥 산탄[5발 퍼짐]·꽃가루[4초 잠]·회오리[끌어모음]). 기본 넷, 나머지는 도감 3·6·9…24종에서 열림. 버튼 3칸에 골라 끼움(hf-load-<이름>). 코드 WEP·IC·ARMORY 한 줄 더하면 새 무기. 흔들기: 찌르기=3번 칸, 비행 휘두르기=1번 칸.
