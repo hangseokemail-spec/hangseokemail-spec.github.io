@@ -3,7 +3,7 @@
  "us_date": "2026-12-03",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-04 06:16 KST",
+ "made": "2026-12-04 06:48 KST",
  "items": [
   {
    "id": "tg",
@@ -53,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "ok",
+   "status": "late",
    "detail": "S&P 기준일 2026-12-03 · 미국 마감 06:00",
-   "at": "06:07",
+   "at": "06:21",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -99,9 +99,9 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "asof 2026-12-02",
-   "at": "06:42",
+   "status": "ok",
+   "detail": "asof 2026-12-03",
+   "at": "06:40",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -110,9 +110,9 @@
    "id": "picker_all",
    "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "종목 524개 기준일 2026-12-02 · 장중 판 523개(2026-12-03)",
-   "at": null,
+   "status": "ok",
+   "detail": "종목 524개 기준일 2026-12-03 · 장중 판 523개(2026-12-03)",
+   "at": "06:40",
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
@@ -121,9 +121,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "asof 2026-12-02(기대 2026-12-03) · 묵음 0 · 실패 0 · 장중 마지막 12-04 06:01",
-   "at": "06:13",
+   "status": "ok",
+   "detail": "asof 2026-12-03 · 묵음 1 · 실패 0 · 장중 마지막 12-04 06:01",
+   "at": "06:26",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -157,6 +157,17 @@
    "need_by": "06:30",
    "status": "ok",
    "detail": "발행 7,405.98 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 18.41 · 기대 2026-12-03",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -208,11 +219,16 @@
    "at": "06:16",
    "mode": "retry",
    "summary": "bad 2 · ok 12 · wait 3"
+  },
+  {
+   "at": "06:48",
+   "mode": "retry",
+   "summary": "bad 2 · late 1 · ok 15"
   }
  ],
  "retried": [
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 2 · ok 12 · wait 3"
+ "summary": "bad 2 · late 1 · ok 15"
 }
