@@ -11,7 +11,8 @@ SEC 공시 목록(data.sec.gov submissions — 키 없음, 공개 API, UA에 연
 """
 import argparse, datetime as dt, json, os, time, urllib.request
 
-UA = {'User-Agent': 'Seoks personal research (seoks.app) hangseokemail-spec@users.noreply.github.com'}
+# SEC는 GitHub noreply 주소를 단 접속 이름을 403으로 막는다(12/3 TOP100 편지 1030) — 선생님이 넣은 서버 비밀값 SEC_UA("이름 메일", feed_sec.py와 같음)를 먼저 쓴다
+UA = {'User-Agent': (os.environ.get('SEC_UA') or '').strip() or 'Seoks personal research (seoks.app) hangseokemail-spec@users.noreply.github.com'}
 PERIODIC = {'10-Q', '10-K', '20-F', '40-F', '10-Q/A', '10-K/A'}
 KST = dt.timezone(dt.timedelta(hours=9))
 

@@ -5195,6 +5195,7 @@
   },
   {
    "name": "top100-earn-watch",
+   "env_opt": ["SEC_UA"],
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
