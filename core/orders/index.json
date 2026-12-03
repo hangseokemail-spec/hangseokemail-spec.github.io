@@ -44,11 +44,12 @@
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "09167341da3f",
-  "updated": "2026-12-03 14:08 KST",
+  "hash": "1dd85ff4537a",
+  "updated": "2026-12-03 14:09 KST",
   "open": [
    "O-paper-키움수급",
-   "O-paper-가벼운읽기"
+   "O-paper-가벼운읽기",
+   "O-paper-읽기그림자"
   ],
   "pending": true,
   "done_hash": "0b08c016e6e8"
