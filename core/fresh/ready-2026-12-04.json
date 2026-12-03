@@ -1,0 +1,169 @@
+{
+ "date": "2026-12-04",
+ "us_date": "2026-12-03",
+ "us_close_kst": "06:00",
+ "edition": true,
+ "made": "2026-12-04 04:53 KST",
+ "items": [
+  {
+   "id": "tg",
+   "app": "텔레그램(Paper 재료)",
+   "need_by": "04:20",
+   "status": "ok",
+   "detail": "",
+   "at": "03:53",
+   "retry": "nd-telegram",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "collect",
+   "app": "Finviz·시장·실적 수집",
+   "need_by": "04:45",
+   "status": "ok",
+   "detail": "",
+   "at": "04:29",
+   "retry": "nd-collect",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "research_gpt",
+   "app": "GPT 조사원",
+   "need_by": "04:55",
+   "status": "ok",
+   "detail": "",
+   "at": "04:36",
+   "retry": "nd-research-gpt",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "reddit",
+   "app": "레딧(GPT — Gemini는 12/1 끔)",
+   "need_by": "05:45",
+   "status": "ok",
+   "detail": "글 27개",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "close",
+   "app": "미국 마감 숫자(nd-close)",
+   "need_by": "06:12",
+   "status": "wait",
+   "detail": "S&P 기준일 2026-12-03 · 미국 마감 06:00",
+   "at": "04:29",
+   "retry": "nd-close",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "x_hk",
+   "app": "X·한경 저녁 수집(선생님 컴퓨터)",
+   "need_by": "04:30",
+   "status": "ok",
+   "detail": "2026-12-03 저녁",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "wind",
+   "app": "증시 풍향계 숫자판",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "date 2026-12-02",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper,bridge"
+  },
+  {
+   "id": "wind_fg",
+   "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
+   "need_by": "06:25",
+   "status": "wait",
+   "detail": "fg 2026-12-01 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper,bridge",
+   "no_rev": true,
+   "table_only": true
+  },
+  {
+   "id": "picker",
+   "app": "Picker TOP10 종가 판정",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "asof 2026-12-02",
+   "at": "06:42",
+   "retry": "chart-daily",
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "picker_all",
+   "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "종목 524개 기준일 2026-12-02 · 장중 판 523개(2026-12-03)",
+   "at": null,
+   "retry": "chart-daily",
+   "sev": "mid",
+   "used_by": "picker 화면"
+  },
+  {
+   "id": "pool",
+   "app": "공동 시세 풀 일봉",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "asof 2026-12-02(기대 2026-12-03) · 묵음 2 · 실패 0 · 장중 마지막 12-04 04:46",
+   "at": "07:40",
+   "retry": "prices-daily",
+   "sev": "mid",
+   "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
+   "no_rev": true
+  },
+  {
+   "id": "px:stock",
+   "app": "Stock 백테스트 가격 날짜",
+   "need_by": "06:55",
+   "status": "bad",
+   "detail": "us_expect 20261202(기대 2026-12-03)",
+   "at": null,
+   "retry": "stock-data",
+   "sev": "mid",
+   "used_by": "stock",
+   "retried": "04:53"
+  },
+  {
+   "id": "px:top100",
+   "app": "TOP100 가격 날짜",
+   "need_by": "07:05",
+   "status": "bad",
+   "detail": "expected 2026-12-02(기대 2026-12-03) · 늦음 0",
+   "at": null,
+   "retry": "top100-daily",
+   "sev": "mid",
+   "used_by": "top100,bridge",
+   "retried": "04:53"
+  }
+ ],
+ "runs": [
+  {
+   "at": "04:53",
+   "mode": "retry",
+   "summary": "bad 2 · ok 5 · wait 6"
+  }
+ ],
+ "retried": [
+  "stock-data",
+  "top100-daily"
+ ],
+ "summary": "bad 2 · ok 5 · wait 6"
+}
