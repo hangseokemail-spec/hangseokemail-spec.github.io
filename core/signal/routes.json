@@ -169,6 +169,14 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱 — 2026-12-03 17:55 등록 편지(신호 수신기). 서버 우편함 in/mongle/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/mongle/inbox/)에 쓴 편지는 서버 out/mongle/로. 서버 /opt/mongle(사용자 mongle, 127.0.0.1:18200). 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "city-monster": {
+   "name": "헌터 필드(옛 생활 속 몬스터 잡기)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 2026-12-03 20:40 등록 편지(신호 수신기). 허브 city-monster/에 직접 커밋(전용 저장소 없음), 서버 /opt/city-monster/www(정적, 포트 없음, 10분 rsync), Caddy hunter.seoks.app. 이 폴더(core/signal/city-monster/inbox/)에 쓴 편지는 서버 out/city-monster/로도 감. 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {

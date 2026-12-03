@@ -124,6 +124,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | ~~question~~ (2026-11-29 폐간 — 호기심 탭·카드 뺌, /question/·/curious/ 302) | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo·paldo·art | 읽지 않음(static) | 각 전용 SVG |
 | mongle | 읽지 않음(static) | 그림 표지 `icons/mongle-cover.svg`(앱 title.webp를 3:4로 잘라 제호를 얹음, `cover.style: plain`) |
+| hunter | 읽지 않음(static) | 그림 표지 `icons/hunter-cover.svg`(앱 pano_castle을 3:4로 잘라 성벽 골렘 보스 b6·조준점·제호를 얹음, `cover.style: plain`) |
 
 ## 가판대로 돌아가는 단추 (home.js)
 
