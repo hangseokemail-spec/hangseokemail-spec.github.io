@@ -40,10 +40,12 @@
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "eb44428da974",
-  "updated": "2026-12-03 18:57 KST",
-  "open": [],
-  "pending": false,
+  "hash": "0238558d769a",
+  "updated": "2026-12-04 05:56 KST",
+  "open": [
+   "O-paper-생각장부-2"
+  ],
+  "pending": true,
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
