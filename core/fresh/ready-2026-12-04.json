@@ -3,7 +3,7 @@
  "us_date": "2026-12-03",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-04 06:53 KST",
+ "made": "2026-12-04 07:17 KST",
  "items": [
   {
    "id": "tg",
@@ -133,8 +133,8 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "bad",
-   "detail": "us_expect 20261202(기대 2026-12-03)",
+   "status": "ok",
+   "detail": "us_expect 20261203 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
@@ -150,6 +150,50 @@
    "retry": "top100-daily",
    "sev": "mid",
    "used_by": "top100,bridge"
+  },
+  {
+   "id": "content:paper:us10y",
+   "app": "Seok's Paper · 미 10년물",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 5.08 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:spx",
+   "app": "Seok's Paper · S&P 500",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 7,405.98 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:vix",
+   "app": "Seok's Paper · VIX",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 18.40 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "content:paper:kospi",
+   "app": "Seok's Paper · 코스피",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "발행 5,518.27 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper"
   },
   {
    "id": "content:wind:spx",
@@ -207,6 +251,17 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "paper_pub",
+   "app": "Seok's Paper 발행",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "굳힘 06:52 · 발행 06:58",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -229,11 +284,17 @@
    "at": "06:53",
    "mode": "retry",
    "summary": "bad 2 · late 1 · ok 15"
+  },
+  {
+   "at": "07:17",
+   "mode": "audit",
+   "summary": "bad 1 · late 1 · ok 21"
   }
  ],
  "retried": [
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 2 · late 1 · ok 15"
+ "summary": "bad 1 · late 1 · ok 21",
+ "letter": "core/signal/hq/inbox/20261204-0717-아침점검.md"
 }
