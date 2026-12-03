@@ -341,6 +341,11 @@ def judge_items():
         st, det = ('ok', '검사 줄 없음(옛 수집) · asOf ' + str(q.get('asOf'))) if pxd is None else (('ok' if pxd >= u else 'bad'), f'px_date {pxd}(기대 {u})')
     item('px:top100', 'TOP100 가격 날짜', '07:05', st, det, None, 'top100-daily', sev='mid', used_by='top100,bridge')
     # Bridge 모델 엔진 — core/model/view.json asof·stale·missing_bars
+    # 서버 작업 bridge-model이 꺼져 있으면(2026-12-02 협의체 모델 은퇴) 검사하지 않는다 — 12/3 거짓 경보 고침
+    jobs = raw(ROOT_REPO, 'core/runner/jobs.json') or {}
+    jl = jobs.get('jobs', jobs) if isinstance(jobs, dict) else jobs
+    if isinstance(jl, list) and any(isinstance(j, dict) and j.get('name') == 'bridge-model' and j.get('enabled') is False for j in jl):
+        return
     v = raw(ROOT_REPO, 'core/model/view.json') or {}
     miss = v.get('missing_bars') or []
     if v.get('asof') != u:
