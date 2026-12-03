@@ -3,7 +3,7 @@
  "us_date": "2026-12-03",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-04 06:48 KST",
+ "made": "2026-12-04 06:53 KST",
  "items": [
   {
    "id": "tg",
@@ -222,6 +222,11 @@
   },
   {
    "at": "06:48",
+   "mode": "retry",
+   "summary": "bad 2 · late 1 · ok 15"
+  },
+  {
+   "at": "06:53",
    "mode": "retry",
    "summary": "bad 2 · late 1 · ok 15"
   }
