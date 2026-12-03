@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-03T09:57+09:00",
+ "updated": "2026-12-03T13:46+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -11,16 +11,16 @@
   "사건 확률": 4,
   "실적·기업": 10,
   "뉴스·리포트": 8,
-  "문화·콘텐츠": 4
+  "문화·콘텐츠": 5
  },
  "by_status": {
-  "공식": 22,
+  "공식": 23,
   "그림자": 54,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 5
  },
- "total": 91,
+ "total": 92,
  "new_today": [
   "alpaca:us_daily",
   "alpaca:us_live",
@@ -67,6 +67,7 @@
   "alpaca:news",
   "kobis:titles",
   "kobis:weekly",
+  "tmdb:pool",
   "tmdb:titles",
   "tmdb:trending"
  ],
@@ -1701,7 +1702,7 @@
    ],
    "note": "키움 ka10051 종합 줄",
    "since": "2026-12-03",
-   "last": "2026-12-03 09:41",
+   "last": "2026-12-03 10:05",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2033,7 +2034,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 06:33",
+   "last": "2026-12-03 10:05",
    "max_age_h": 139.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2642,7 +2643,7 @@
    "note": "받는 법 원본 core/reports/SOURCES.md",
    "since": "2026-11-29",
    "freq": "평일 10:07·21:27",
-   "last": "2026-12-02 21:31",
+   "last": "2026-12-03 10:12",
    "max_age_h": 63.7,
    "fresh": "ok",
    "first_seen": "2026-11-29"
@@ -2770,8 +2771,9 @@
      "name": "단골 책방"
     }
    ],
+   "last": "2026-12-03 10:25",
    "max_age_h": 171.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -2798,8 +2800,39 @@
      "name": "단골 책방"
     }
    ],
+   "last": "2026-12-03 10:25",
    "max_age_h": 171.0,
-   "fresh": "?",
+   "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "tmdb:pool",
+   "name": "장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지)",
+   "cat": "문화·콘텐츠",
+   "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
+   "keys": [
+    "TMDB_API_KEY"
+   ],
+   "jobs": [
+    "media-tmdb"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/tmdb/status.json",
+   "hub": "core/data/tmdb/status.json",
+   "read": "json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가",
+     "name": "단골 책방"
+    }
+   ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 10:25",
+   "max_age_h": 171.0,
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -2826,8 +2859,10 @@
      "name": "단골 책방"
     }
    ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 10:25",
    "max_age_h": 171.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -2854,8 +2889,10 @@
      "name": "단골 책방"
     }
    ],
+   "since": "2026-12-03",
+   "last": "2026-12-03 10:25",
    "max_age_h": 171.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   }
  ]

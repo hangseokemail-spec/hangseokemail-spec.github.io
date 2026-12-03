@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
+ "updated": "2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
  "lanes": [
   "codex",
   "live-chart",
@@ -5638,7 +5638,7 @@
    "cmd": [
     "python3 core/data/feed_tmdb.py --ledger \"$RUNNER_TMP/ledger\" --status core/data/tmdb/status.json"
    ],
-   "timeout_min": 15,
+   "timeout_min": 40,
    "nice": 15,
    "commit": [
     {
@@ -5658,10 +5658,10 @@
    ],
    "where": "server",
    "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
-   "mem_mb": 40,
+   "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "단골 책방 편지 20261203-0808(선생님 08:07 TMDB 키): 비공개 seoks-ledger docs/dangol/video_titles.json 후보마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 + trending/week·discover(watch_region=KR) 영화·드라마 각 40편 → 비공개 snap/tmdb/latest.json·<날짜>.json, 허브엔 core/data/tmdb/status.json(수·시각만). 일 19:30(단골 책방 예약 20:41 전), 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-tmdb.txt. 약 300회 호출·1~2분"
+   "note": "단골 책방 편지 20261203-0808(선생님 08:07 TMDB 키): 비공개 seoks-ledger docs/dangol/video_titles.json 후보마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 + trending/week·discover(watch_region=KR) 영화·드라마 각 40편 → 비공개 snap/tmdb/latest.json·<날짜>.json, 허브엔 core/data/tmdb/status.json(수·시각만). 일 19:30(단골 책방 예약 20:41 전), 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-tmdb.txt. 약 300회 호출·1~2분 · 12/3 14시 단골 편지 20261203-1350(선생님 장르별 10편): ③ 장르 풀(국내/해외×영화/드라마 × 장르 23종, 투표 수 상위 30 + 최근 2년 인기 15, 일꾼 6명) 더함 → snap/tmdb/latest.json pool, 약 2,000회 호출·10분 안팎이라 시간 한도 40분"
   },
   {
    "name": "media-kobis",

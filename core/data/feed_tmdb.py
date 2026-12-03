@@ -4,6 +4,9 @@
 서버가 일요일 19:30 KST 한 번(단골 책방 예약 20:41 전) 받는다.
   ① 비공개 seoks-ledger docs/dangol/video_titles.json(영상 후보) 하나하나 → TMDB id·평점·투표 수·인기도·장르·한국 볼 곳
   ② 한국 기준 이번 주 인기: trending/week(영화·드라마) 각 40편 + discover(watch_region=KR, 정액제) 각 40편, 같은 항목
+  ③ 장르 풀(단골 편지 20261203-1350, 선생님 "장르별로도 10개씩 나와야지.. 풀을 충분히 늘려놔"):
+     국내/해외 × 영화/드라마 네 칸 × 장르마다 discover 투표 수 상위 30 + 최근 2년 인기 상위 15 → pool
+     (Kids·Reality·Talk·News·Soap 장르 작품은 뺌 — 성인용 서가). --no-pool이면 건너뜀
 저장: 비공개 seoks-ledger snap/tmdb/latest.json + snap/tmdb/<YYYY-MM-DD>.json(작품 목록은 비공개에만)
       허브 core/data/tmdb/status.json(받은 수·실패 수·시각만 — 작품 이름 없음)
 쓰는 곳(consumers.json sources.tmdb): 단골 책방 영상 탭 점수.
@@ -16,7 +19,9 @@ import datetime as dt
 import json
 import os
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -25,6 +30,18 @@ API = 'https://api.themoviedb.org/3/'
 LANG = 'ko-KR'
 KEY = ''
 CALLS = {'n': 0, 'fail': 0}
+LOCK = threading.Lock()
+
+# ③ 장르 풀 — TMDB 장르 id
+POOL_GENRES = {
+    'movie': {28: '액션', 12: '모험', 16: '애니메이션', 35: '코미디', 80: '범죄', 99: '다큐', 18: '드라마', 10751: '가족',
+              14: '판타지', 36: '역사', 9648: '미스터리', 878: 'SF', 53: '스릴러', 10752: '전쟁'},
+    'tv': {10759: '액션&어드벤처', 16: '애니메이션', 35: '코미디', 80: '범죄', 99: '다큐', 18: '드라마', 9648: '미스터리',
+           10765: 'SF&판타지', 10768: '전쟁&정치'},
+}
+POOL_CELLS = {'kr_movie': ('movie', True), 'world_movie': ('movie', False), 'kr_tv': ('tv', True), 'world_tv': ('tv', False)}
+POOL_DROP_IDS = {10762, 10763, 10764, 10766, 10767}  # Kids·News·Reality·Soap·Talk
+POOL_DROP_NAMES = {'Kids', 'News', 'Reality', 'Soap', 'Talk', '키즈', '뉴스', '리얼리티', '연속극', '토크'}
 
 # TMDB KR 제공처 이름 → 한국어 이름(없으면 원래 이름 그대로)
 PROVIDER_KO = [
@@ -51,11 +68,12 @@ def call(path, **params):
     url = API + path + '?' + urllib.parse.urlencode(params)
     err = ''
     for i in range(3):
-        CALLS['n'] += 1
+        with LOCK:
+            CALLS['n'] += 1
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'seoks-tmdb/1', 'Accept': 'application/json'})
             with urllib.request.urlopen(req, timeout=25) as r:
-                time.sleep(0.06)  # TMDB 한도(초당 약 50)보다 훨씬 느리게
+                time.sleep(0.06)  # TMDB 한도(초당 약 50)보다 훨씬 느리게(일꾼 6명이어도 한도 안)
                 return json.loads(r.read().decode('utf-8', 'replace')), None
         except urllib.error.HTTPError as e:
             err = f'HTTP {e.code}'
@@ -67,7 +85,8 @@ def call(path, **params):
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as e:
             err = type(e).__name__
         time.sleep(1.5 + 2 * i)
-    CALLS['fail'] += 1
+    with LOCK:
+        CALLS['fail'] += 1
     return None, scrub(err)
 
 
@@ -201,6 +220,96 @@ def top_list(path, n, **params):
     return out[:n], errs
 
 
+def pool_discover(kind, kr, gid, n, recent_from=None, max_pages=4):
+    """discover 한 갈래 → 조건 맞는 id 목록(최대 n). 해외는 결과에서 한국 작품을 뺌(TMDB에 '나라 제외' 칸이 없음)."""
+    params = {'with_genres': gid, 'include_adult': 'false', 'without_genres': ','.join(str(x) for x in sorted(POOL_DROP_IDS)) if kind == 'tv' else None}
+    if kr:
+        params['with_origin_country'] = 'KR'
+    if recent_from:
+        params['sort_by'] = 'popularity.desc'
+        params['primary_release_date.gte' if kind == 'movie' else 'first_air_date.gte'] = recent_from
+        params['vote_count.gte'] = 5
+    else:
+        params['sort_by'] = 'vote_count.desc'
+        params['vote_count.gte'] = 30
+    out, err, page = [], None, 1
+    while len(out) < n and page <= max_pages:
+        d, err = call(f'discover/{kind}', language=LANG, page=page, **params)
+        if not d:
+            break
+        for r in d.get('results') or []:
+            if not r.get('id') or r['id'] in out:
+                continue
+            if set(r.get('genre_ids') or []) & POOL_DROP_IDS:
+                continue
+            is_kr = 'KR' in (r.get('origin_country') or []) or r.get('original_language') == 'ko'
+            if not kr and is_kr:
+                continue
+            out.append(r['id'])
+        if page >= (d.get('total_pages') or 1):
+            break
+        page += 1
+    return out[:n], err
+
+
+def build_pool(cache, top=30, recent=15, workers=6):
+    since = (kst_now() - dt.timedelta(days=730)).strftime('%Y-%m-%d')
+    cells, errs = {}, {}
+    jobs = [(cell, kind, kr, gid, gname) for cell, (kind, kr) in POOL_CELLS.items() for gid, gname in POOL_GENRES[kind].items()]
+
+    def one(j):
+        cell, kind, kr, gid, gname = j
+        a, e1 = pool_discover(kind, kr, gid, top)
+        b, e2 = pool_discover(kind, kr, gid, recent, recent_from=since, max_pages=2)
+        return j, a, b, e1 or e2
+
+    with ThreadPoolExecutor(workers) as ex:
+        found = list(ex.map(one, jobs))
+    need = set()
+    for (cell, kind, kr, gid, gname), a, b, e in found:
+        ids = list(dict.fromkeys(a + b))
+        cells.setdefault(cell, {})[str(gid)] = {'genre': gname, 'top': a, 'recent': [x for x in b if x not in a], 'ids': ids}
+        if e and not ids:
+            errs[f'{cell}:{gid}'] = e
+        need.update((kind, x) for x in ids)
+    todo = [k for k in need if k not in cache]
+
+    def det(k):
+        return k, detail(*k)[0]
+
+    with ThreadPoolExecutor(workers) as ex:
+        for k, row in ex.map(det, todo):
+            cache[k] = row
+    items, dropped = {}, set()
+    for kind, tid in need:
+        row = cache.get((kind, tid))
+        if not row:
+            continue
+        if set(row.get('genres') or []) & POOL_DROP_NAMES:
+            dropped.add(f'{kind}:{tid}')
+            continue
+        items[f'{kind}:{tid}'] = row
+    for cell, (kind, kr) in POOL_CELLS.items():
+        for g in cells.get(cell, {}).values():
+            keep = []
+            for x in g['ids']:
+                row = items.get(f'{kind}:{x}')
+                if not row:
+                    continue
+                oc = row.get('origin_country') or []
+                is_kr = 'KR' in oc or (not oc and row.get('original_language') == 'ko')
+                if kr == is_kr:
+                    keep.append(x)
+            g['top'] = [x for x in g['top'] if x in keep]
+            g['recent'] = [x for x in g['recent'] if x in keep]
+            g['ids'] = keep
+            g['n'] = len(keep)
+    used = {f'{POOL_CELLS[c][0]}:{x}' for c, gs in cells.items() for g in gs.values() for x in g['ids']}
+    items = {k: v for k, v in items.items() if k in used}
+    counts = {c: {g['genre']: g['n'] for g in gs.values()} for c, gs in cells.items()}
+    return {'since_recent': since, 'cells': cells, 'items': items}, counts, errs, len(dropped)
+
+
 def main():
     global KEY
     ap = argparse.ArgumentParser()
@@ -208,6 +317,9 @@ def main():
     ap.add_argument('--titles', default='docs/dangol/video_titles.json', help='ledger 안 상대 경로')
     ap.add_argument('--status', default='core/data/tmdb/status.json', help='허브 공개 상태 파일')
     ap.add_argument('--top', type=int, default=40)
+    ap.add_argument('--no-pool', action='store_true', help='③ 장르 풀 건너뜀')
+    ap.add_argument('--pool-top', type=int, default=30)
+    ap.add_argument('--pool-recent', type=int, default=15)
     a = ap.parse_args()
 
     KEY = (os.environ.get('TMDB_API_KEY') or '').strip()
@@ -281,6 +393,11 @@ def main():
         if errs:
             list_err[name] = errs[0]
 
+    # ③ 장르 풀
+    pool, pool_counts, pool_err, pool_dropped = None, None, None, 0
+    if not a.no_pool:
+        pool, pool_counts, pool_err, pool_dropped = build_pool(cache, a.pool_top, a.pool_recent)
+
     done = kst_now()
     out = {
         'about': 'TMDB 영화·드라마 정보(단골 책방 영상 후보 + 한국 기준 이번 주 인기). 비공개 — 작품 목록은 여기에만. 원본 core/data/feed_tmdb.py',
@@ -290,10 +407,12 @@ def main():
             'titles[]': 'id·title·kind_in·year_in·country_in(후보 원본) + match(year+country/year/year±1/country/first/none) + 아래 공통',
             '공통': 'tmdb_id·kind(movie|tv)·tmdb_title·original_title·date·year·vote_average(0~10)·vote_count·popularity·genres[]·origin_country[]·original_language·kr_flatrate[](한국 정액제: 넷플릭스·디즈니+·티빙·웨이브·쿠팡플레이·Apple TV+·왓챠…)·kr_providers{flatrate,free,ads,rent,buy}·kr_link·poster_path(image_base 뒤에 붙임)·overview(300자)·tv: seasons·episodes·status / movie: runtime',
             'trending.<목록>[]': 'rank + 공통 — trending_movie·trending_tv(TMDB 주간 인기, 전 세계) · kr_movie·kr_tv(한국에서 정액제로 볼 수 있는 인기순)',
+            'pool': '장르 풀 — cells.<칸>.<TMDB 장르 id> = {genre(한국어 이름)·top[](투표 수 상위, vote_count≥30)·recent[](최근 2년 인기, top과 겹치면 뺌)·ids[](합친 순서)·n} · 칸: kr_movie(국내 영화)·world_movie(해외 영화)·kr_tv(국내 드라마)·world_tv(해외 드라마) · items."<kind>:<tmdb_id>" = 공통 필드(한 작품은 한 번만, 여러 장르에 걸침) · Kids·Reality·Talk·News·Soap 장르 작품은 뺌 · since_recent = 최근 기준일',
         },
-        'titles': rows, 'trending': trend, 'failed': failed,
+        'titles': rows, 'trending': trend, 'pool': pool, 'failed': failed,
         'counts': {'titles': len(titles or []), 'matched': sum(1 for r in rows if r.get('tmdb_id')), 'failed': len(failed),
-                   **{k: len(v) for k, v in trend.items()}, 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
+                   **{k: len(v) for k, v in trend.items()}, 'pool_items': len((pool or {}).get('items') or {}),
+                   'pool_dropped': pool_dropped, 'calls': CALLS['n'], 'call_fail': CALLS['fail']},
     }
     snap = os.path.join(a.ledger, 'snap', 'tmdb')
     os.makedirs(snap, exist_ok=True)
@@ -303,7 +422,8 @@ def main():
 
     ok = bool(out['counts']['matched']) or not titles
     write_status(ok=ok, done=out['at'], seconds=round((done - started).total_seconds()),
-                 counts=out['counts'], titles_error=terr, list_errors=list_err or None,
+                 counts=out['counts'], pool_counts=pool_counts, pool_errors=pool_err or None,
+                 titles_error=terr, list_errors=list_err or None,
                  failed_ids=[f['id'] for f in failed][:60])
     print(json.dumps(out['counts'], ensure_ascii=False))
     return 0 if ok else 1

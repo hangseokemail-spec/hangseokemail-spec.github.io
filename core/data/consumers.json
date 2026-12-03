@@ -135,10 +135,11 @@
       "hub": "core/data/tmdb/status.json(받은 수·실패 수·시각만) — 작품 자료는 비공개 seoks-ledger snap/tmdb/latest.json",
       "feeds": {
         "titles": "단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳",
-        "trending": "이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40"
+        "trending": "이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40",
+        "pool": "장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지)"
       },
       "consumers": {
-        "dangol": {"mode": "primary", "feeds": ["titles", "trending"], "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가"}
+        "dangol": {"mode": "primary", "feeds": ["titles", "trending", "pool"], "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가"}
       }
     },
     "kobis": {
