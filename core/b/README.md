@@ -47,6 +47,7 @@
 | 명화 탐정(명화 틀린그림 찾기) | art | /opt/art/app(코드)·/opt/art/data(기록) | art.seoks.app(임시 art.3-34-169-45.sslip.io) | 11/29 20:10 등록·21:26 v1.0 출시·21:56 v1.1(서양 59판 더해 107판) 편지 → 가판대 놀이 탭 카드(신호 수신기). Node 서버 127.0.0.1:18120, systemd `art`(사용자 art), Caddy 블록 추가. 저장소 hangseokemail-spec/art(비공개, main — 11/29 생김, CLAUDE.md·HQ_NOTES.md·HANDOVER.md). 계정은 앱 안 가입. 11/30 v1.2('가족 순위'→'대전 순위', 꾸미기 아이템)·v1.3(같은 아이디 두 기기 막음·결과 문구)·v1.4 운영. 서버 자동 배포 통로 요청(11/30 08:15)은 선생님 확인 중(토큰 범위·다른 앱 서버) |
 | 오목 별빛 대모험 | omok | /opt/omok/www(정적) | 카드 seoks.app/omok/ · 서버 임시 omok.3-34-169-45.sslip.io | 11/29 20:22 등록. 저장소 hangseokemail-spec/omok, 파이어베이스 omok-byeolbit(무료) |
 | 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만. 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — v1.9 소스·CLAUDE.md·HANDOVER.md·HQ_NOTES.md) |
+| 단골 책방 | dangol | (서버 안 씀 — 허브 `dangol/` 정적, 자료 vault.json 암호화) | seoks.app/dangol/ (가판대 서재 카드) | 12/3 07:25 등록(신호 수신기). 프로젝트 「만화, 판타지 소설, 도서 추천앱」, 예약 일 20:41(trig_01DqtKhMAWMr9xX85MLfEXME). 영상 탭 착수 — 원천 TMDB·KOBIS(서버 비밀값, 12/3) |
 
 ## 4. 계정 B가 혼자 하는 것 / 본부에 묻는 것
 - 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`), 멈출 때마다 인수 카드(`HANDOVER.md`) 갱신. 새 게임 시작·업데이트 때 `core/b/GAME_PLAYBOOK.md`를 먼저 읽고 '늘 넣는 것'을 처음부터 넣는다. 선생님 수정 요청은 앱 저장소 `FEEDBACK.md`에 한 줄씩(스킬 seoks-handover 3-1절).
