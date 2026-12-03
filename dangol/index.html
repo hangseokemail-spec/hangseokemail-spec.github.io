@@ -291,7 +291,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
   <form class="sheet" id="ownerForm" autocomplete="on">
     <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
     <h2 class="sheet__title" id="ownerTitle">로그인</h2>
-    <p class="hint" id="ownerLead">로그인하면 처음 몇 가지 질문으로 취향을 잡고, 별점을 남길수록 내 서가로 바뀌어요. 로그인하지 않으면 석스님 서가를 구경해요.</p>
+    <p class="hint" id="ownerLead">로그인하면 처음 몇 가지 질문으로 취향을 잡고, 별점을 남길수록 내 서가로 바뀌어요.</p>
     <label class="fld">아이디<input id="uid" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
     <label class="fld">비번<input id="pass" type="password" autocomplete="current-password" required></label>
     <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
@@ -333,7 +333,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 로그인하지 않으면 석스님 서가를, 로그인하면 내 취향 서가를 보여 드려요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
+  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 로그인하면 내 취향 서가로 바뀌어요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -998,7 +998,7 @@ function openSettings(){
       <p class="sync-state" id="aiState">${aiKey() ? `키가 저장돼 있어요 (끝자리 ${esc(aiKey().slice(-4))}).` : "아직 키를 넣지 않았어요."}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
-    <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하지 않아 석스님 서가를 보고 있어요. 로그인하면 처음 질문 몇 개로 내 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
+    <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하면 처음 질문 몇 개로 내 취향 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
   $("#settings").showModal();
 }
 
@@ -1348,10 +1348,12 @@ function renderIntro(){
   $("#introTitle").textContent = S.mode === "video" ? `오늘 골라 둔 ${n}편` : `오늘 꺼내 둔 ${n}권`;
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
   $("#logName").textContent = S.mode === "video" ? "본 작품" : "읽은 책";
-  $("#introTaste").textContent = MEMBER ? (S.quiz ? `${ME.id}님 취향: ${S.quiz.summary}` : `${ME.id}님, 처음 질문에 답하면 서가가 내 취향으로 바뀌어요.`) : OWNER ? D.headline : `석스님 서가예요. ${D.headline} 로그인하면 내 취향 서가로 바뀌어요.`;
+  $("#introTaste").textContent = MEMBER ? (S.quiz ? `${ME.id}님 취향: ${S.quiz.summary}` : `${ME.id}님, 처음 질문에 답하면 서가가 내 취향으로 바뀌어요.`) : OWNER ? D.headline : "로그인하면 내 취향 서가로 바뀌어요.";
+  // 2026-12-03 v2.3 선생님 지시: 로그인 안 한 사람에게는 석스님 취향 설명·취향 자세히를 보이지 않는다
+  document.querySelectorAll('[data-panel="taste"]').forEach(b => { b.hidden = !OWNER && !MEMBER; });
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함(석스님 서가)"}`; setWho();
+  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함"}`; setWho();
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
@@ -1711,7 +1713,7 @@ $("#ownerForm").addEventListener("submit", async e => {
       if ($("#remember").checked) store.set(K.pass, pass);
       MEMBER = false; ME = null;
     } else {
-      if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요. 지금은 석스님 서가를 구경해 주세요."; return; }
+      if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요."; return; }
       if (pass.length < 4){ $("#lockError").textContent = "비번은 4자 이상으로 해 주세요."; return; }
       const key = await deriveKey(id, pass);
       const j = await callMember({type: signup ? "signup" : "login", id, key});
