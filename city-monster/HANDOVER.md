@@ -17,4 +17,8 @@
   - 뒤로 가면 작아짐: 화면 안에 다 들어온 같은 물건 상자 크기 변화로 zoom 어림(전략실 회신 A안). 센서 없으면 화면 끌어서 둘러보기.
   - 바닥을 1.5초 비추면(beta<62) 두더지. 25초 아무것도 없으면 나는 몬스터. 3분마다 웨이브 4~7마리(75초 안에 다 잡으면 +1000·체력 30).
   - 점검용: 주소 끝 #test → window.__cm.spawn(id,'dir',az)·wave()·state()·hurt(d).
-- 서버 올리기(진행 중): 깃허브 새 저장소는 이 세션이 못 만듦(403) → 서버가 허브 사본(/srv/seoks/hub/city-monster)을 /opt/city-monster/www로 복사하고 10분마다 맞춤. 주소 citymonster.seoks.app(전략실 권장). Lightsail 콘솔 로그인 대기(선생님).
+- 서버(12/3 18:45 올림, seoks-app-upload ① 화면만): /opt/city-monster/www(root, 읽기만) ← 서버의 허브 사본 /srv/seoks/hub/city-monster를 rsync(design·HANDOVER 뺌). 자동 맞춤 /etc/cron.d/city-monster-sync(10분마다) — 허브 city-monster/를 고쳐 푸시하면 서버 허브 사본이 갱신된 뒤 10분 안에 반영. 새 포트·서비스 없음.
+  - Caddy 블록 `citymon.seoks.app, city-monster.3-34-169-45.sslip.io` → root /opt/city-monster/www, file_server, no-cache(백업 /etc/caddy/Caddyfile.bak.1203-18xx).
+  - 임시 주소 https://city-monster.3-34-169-45.sslip.io 200 ssl=0 확인, 기존 gugutop·blockpang·chilgyo·paldomarble·art 200, caddy·gugutop active.
+  - 주소 이름: 선생님 결정 citymon(전략실 권장 citymonster 대신). 깃허브 전용 저장소는 이 세션이 못 만들어(403) 허브 폴더를 원본으로 씀.
+  - 남은 일: 선생님 Cloudflare DNS(A citymon → 3.34.169.45, 프록시 끔) → "DNS 했어" → seoks-hq-report로 전략실 보고.
