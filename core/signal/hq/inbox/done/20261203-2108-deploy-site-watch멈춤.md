@@ -7,3 +7,5 @@
 - 읽을 파일: core/runner/jobs.json(deploy-site), core/runner/kick/deploy-site.txt
 - 마감: 2026-12-03 22:40 KST
 - 회신 받을 곳: core/orders/replies/ (고장일 때만, 정상이면 replylog 한 줄)
+
+- 처리: 2026-12-03 22:23 주문서 실행기 — 22:17 정기 배포 뒤 seoks.app에 subs·헌터 카드 반영 확인. 원인 추정(감시 하루 한도 60 소진 + 깨우기 미처리)과 고칠 길은 replies/2026-12-03-2200-hq-정기편지.md 덧붙임(판단 필요)
