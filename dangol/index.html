@@ -111,6 +111,12 @@ a:hover{text-decoration:underline}
 .tag--done{color:var(--ink2);background:var(--bg)}
 .tag--new{color:var(--new);box-shadow:inset 0 0 0 1px currentColor}
 .tag--near{color:var(--ink2);box-shadow:inset 0 0 0 1px currentColor}
+.tag--rank{color:#fff;background:#e50914}
+.ot{margin:0 0 18px;padding:14px 16px;border-radius:16px;background:var(--card,#f5f5f7)}
+.ot h2{font-size:15px;margin:0 0 8px}.ot h2 small{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+.ot__row{display:flex;gap:10px;align-items:baseline;margin:4px 0}.ot__row b{flex:0 0 64px;font-size:13px}
+.ot__row ol{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0;list-style:none;font-size:13px}
+.ot__go{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .legend .tag--best,.legend .tag--must{background:var(--ink)} .legend .tag--must{box-shadow:none} .legend .tag--good{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .book__more{padding:0 10px 12px 44px}
 .keys{list-style:none;margin:0;padding:0}
@@ -1258,6 +1264,16 @@ function newThisRound(id, sec){
   const H = S.history; if (H.length < 2) return false;
   return (H[H.length - 1].sections[sec] || []).some(x => x.id === id && x.status === "새로");
 }
+/* 2026-12-03 선생님 "넷플릭스 디즈니+ 순위 받아오면 됨": 키노라이츠 OTT 순위 10위 안이면 "넷플릭스 3위" 표시 */
+const otRankTag = w => { const e = Object.entries(w.otRank || {}).filter(([, n]) => n <= 10).sort((a, b) => a[1] - b[1])[0];
+  return e ? `<span class="tag tag--rank" title="키노라이츠 ${esc(e[0])} 인기 순위(${esc(D.otAt || "")})">${esc(e[0])} ${e[1]}위</span>` : ""; };
+function otBox(){  /* 영상 탭 맨 위: 지금 OTT 인기 순위(키노라이츠, 주 1회) — 서가 추천과 따로 보여 준다 */
+  const T = D.otTop || {}; if (S.mode !== "video" || !Object.keys(T).length) return "";
+  const byT = {}; for (const w of Object.values(W)) if (isVideo(w)) byT[cleanTitle(w.title).replace(/\s+/g, "")] = w;
+  const row = (o, ts) => `<div class="ot__row"><b>${esc(o)}</b><ol>${ts.slice(0, 10).map((t, i) => { const w = byT[t.replace(/\s+/g, "")];
+    return `<li>${i + 1}. ${w ? `<button type="button" class="ot__go" data-otgo="${esc(w.id)}">${esc(t)}</button>` : esc(t)}</li>`; }).join("")}</ol></div>`;
+  return `<section class="ot" aria-label="지금 OTT 인기 순위"><h2>지금 OTT 인기 <small>키노라이츠 ${esc(D.otAt || "")} 기준 · 내 취향과 무관한 전체 인기</small></h2>${Object.entries(T).map(([o, ts]) => row(o, ts)).join("")}</section>`;
+}
 function bookRow(w, sec, rank, L, bench){
   const raw = rawScore(w, L), r = S.ratings[w.id], done = r && !r.deleted && (r.stars || r.status === "read");
   const badge = badgeFor(w, raw, sec), open = openId === w.id, go = goLink(w);
@@ -1267,7 +1283,7 @@ function bookRow(w, sec, rank, L, bench){
     <button class="book__row" type="button" aria-expanded="${open}" aria-controls="more-${w.id}" data-toggle="${w.id}">
       <span class="book__no">${rank}</span>
       <span class="book__text"><span class="book__title">${esc(cleanTitle(w.title))}</span><span class="book__meta">${isVideo(w) ? `${esc([w.year, (w.sub || "").split(",")[0], ageLabel(w)].filter(Boolean).join(" · "))}${(w.ott || []).slice(0, 2).map(o => `<em>${esc(o)}</em>`).join("")}` : `${esc(w.author)}${w.age === "19" ? " · 19세" : ""}${w.platform ? `<em>${esc(w.platform)}</em>` : ""}`}</span></span>
-      <span class="book__tags">${NEAR.has(w.id) ? `<span class="tag tag--near" title="고른 조건에 딱 맞지는 않지만 가장 가까운 결">비슷한 결</span>` : ""}${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
+      <span class="book__tags">${otRankTag(w)}${NEAR.has(w.id) ? `<span class="tag tag--near" title="고른 조건에 딱 맞지는 않지만 가장 가까운 결">비슷한 결</span>` : ""}${newThisRound(w.id, sec) || S.filled[w.id] ? `<span class="tag tag--new">새로</span>` : ""}${tag}</span>
     </button>
     <div class="book__more" id="more-${w.id}"${open ? "" : " hidden"}>
       <ul class="keys">${keysFor(w, L).map(k => `<li>${esc(k)}</li>`).join("")}</ul>
@@ -1327,7 +1343,7 @@ function filteredTop(sec, L, A, n){
 function renderBoard(L, A){
   const filt = S.mode === "video" && (S.vf.genre || S.vf.ott); NEAR = new Set();
   const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf(S.mode).filter(s => !only || only.includes(s.id));
-  $("#board").innerHTML = secs.map(s => {
+  $("#board").innerHTML = otBox() + secs.map(s => {
     const open = !!S.expand[s.id];
     const ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A);
     const top = ids.slice(0, SHOW_N), more = open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : [];
@@ -1487,6 +1503,7 @@ document.addEventListener("click", e => {
   const d = t.dataset;
   if (d.toggle){ toggleBook(d.toggle); return; }
   if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
+  if (d.otgo){ const el = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (el){ if (openId !== d.otgo) toggleBook(d.otgo); const n = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (n) n.scrollIntoView({block: "center"}); } else toast("이 작품은 지금 서가 10위 안에 없어요. 취향 점수로는 아래쪽이에요."); return; }
   if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
   if (d.qstar){ asOwner(() => quickRate(d.id, +d.qstar)); return; }
   if (d.skip){ asOwner(() => { current = d.skip; commit({stars: 0, review: "", status: "skip"}); }); return; }
