@@ -3,7 +3,7 @@
  "us_date": "2026-12-03",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-04 07:17 KST",
+ "made": "2026-12-04 08:40 KST",
  "items": [
   {
    "id": "tg",
@@ -118,12 +118,23 @@
    "used_by": "picker 화면"
   },
   {
+   "id": "fresh:top100_daily",
+   "app": "TOP100 일봉",
+   "need_by": "06:55",
+   "status": "missing",
+   "detail": "late · 있어야 할 날 2026-12-03 · 실제 2026-12-02 1거래일 늦음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": ""
+  },
+  {
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "ok",
+   "status": "late",
    "detail": "asof 2026-12-03 · 묵음 1 · 실패 0 · 장중 마지막 12-04 06:01",
-   "at": "06:26",
+   "at": "07:41",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -253,11 +264,55 @@
    "table_only": true
   },
   {
+   "id": "content:bridge:vix",
+   "app": "Seok's Bridge · VIX",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "발행 18.40 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "content:bridge:us10y",
+   "app": "Seok's Bridge · 미 10년물",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "발행 5.08 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "content:bridge:spx",
+   "app": "Seok's Bridge · S&P 500",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "발행 7,405.98 · 기대 2026-12-03",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
    "id": "paper_pub",
    "app": "Seok's Paper 발행",
    "need_by": "07:00",
    "status": "ok",
    "detail": "굳힘 06:52 · 발행 06:58",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
+  },
+  {
+   "id": "bridge_pub",
+   "app": "Seok's Bridge 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-04",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -289,12 +344,17 @@
    "at": "07:17",
    "mode": "audit",
    "summary": "bad 1 · late 1 · ok 21"
+  },
+  {
+   "at": "08:40",
+   "mode": "audit",
+   "summary": "bad 1 · late 2 · missing 1 · ok 24"
   }
  ],
  "retried": [
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 1 · late 1 · ok 21",
- "letter": "core/signal/hq/inbox/20261204-0717-아침점검.md"
+ "summary": "bad 1 · late 2 · missing 1 · ok 24",
+ "letter": "core/signal/hq/inbox/20261204-0840-아침점검.md"
 }
