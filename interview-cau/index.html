@@ -55,6 +55,9 @@ background:rgba(255,255,255,.07);color:#eaf5f6;display:grid;gap:2px;text-align:c
 .ab b{font-size:13px;font-weight:600}.ab i{font-style:normal;font-size:11px;opacity:.72}
 .cmenu{margin-top:9px;width:100%;padding:11px;border:1px dashed rgba(255,255,255,.28);
 border-radius:12px;background:none;color:#cfe6ea;font-size:14px}
+.ver{margin:12px 0 0;text-align:center;text-align-last:center;font-size:11.5px;
+letter-spacing:.06em;color:rgba(234,245,246,.42)}
+.end .ver{color:var(--mute);margin-top:16px}
 /* 화면이 짧은 휴대폰: 시작 버튼과 영역 버튼이 첫 화면에 들어오게 줄인다 */
 @media (max-height:780px) and (max-width:899px){
  #cover{padding-top:14px;padding-bottom:16px}
@@ -165,11 +168,7 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
    <p class="kick">지원 대학 면접 · 서류 기반 개인 면접</p>
    <h1>30개의 질문.<br>30번의 고비.<br><em>그리고 합격.</em></h1>
    <p class="sub">고비는 여기서 다 넘고 가자. 한 번에 하나씩.</p>
-   <ul class="tips">
-    <li><b>1</b>답은 외우지 말고 뼈대만 기억해. 말은 그 자리에서 만들면 돼.</li>
-    <li><b>2</b>숫자를 물으면 먼저 바로잡고, 왜 그랬는지 설명하면 충분해.</li>
-    <li><b>3</b>모르면 모른다고 해도 괜찮아. 아는 데까지만 정확하게.</li>
-   </ul>
+   <ul class="tips"><li><b>1</b>답은 외우지 말고 뼈대만 기억해. 말은 그 자리에서 만들면 돼.</li><li><b>2</b>숫자를 물으면 먼저 바로잡고, 왜 그랬는지 설명하면 충분해.</li><li><b>3</b>모르면 모른다고 해도 괜찮아. 아는 데까지만 정확하게.</li></ul>
   </div>
   <div class="cR">
    <svg class="art" viewBox="0 0 760 240" role="img" aria-label="격자에서 안장면으로, 그리고 다공성 구조로 이어지는 그림">
@@ -206,6 +205,7 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
    <button class="start" id="btnStart">처음부터 해보자</button>
    <div class="abs"><button class="ab c1" data-lo="0" data-hi="4"><b>3학년 생명</b><i>5문항</i></button><button class="ab c2" data-lo="5" data-hi="9"><b>3학년 화학·수학</b><i>5문항</i></button><button class="ab c3" data-lo="10" data-hi="14"><b>3학년 물리·데이터</b><i>5문항</i></button><button class="ab c4" data-lo="15" data-hi="23"><b>2학년</b><i>9문항</i></button><button class="ab c5" data-lo="24" data-hi="29"><b>1학년·진로</b><i>6문항</i></button></div>
    <button class="cmenu" id="btnMenu0">문항 목록 보기</button>
+   <p class="ver">v1.2</p>
   </div>
  </div>
 </header>
@@ -875,6 +875,7 @@ padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var
 <p class="q big">여기까지 왔어. 끝까지 한 번 돌았으면 그걸로 충분해.</p>
 <div class="sum"><div><b id="sumAll">00:00</b><span>전체 시간</span></div><div><b id="sumAvg">00:00</b><span>문항당 평균</span></div></div>
 <p class="note">답은 외우는 게 아니라 뼈대만 기억하면 돼. 막히면 아는 데까지 말하고, 모르면 모른다고 해도 괜찮아.</p>
+<p class="ver">v1.2</p>
 </section></div></main>
 
 <nav class="nav">

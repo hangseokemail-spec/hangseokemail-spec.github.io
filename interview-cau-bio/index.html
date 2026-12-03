@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>면접 연습 · 생물 7문항</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 옆에서 같이 앉아 있는 선생님. 긴장을 누르지 않고 다음 한 걸음만 가리킨다.
+   IDEA: 1학년 곡면 → 2학년 구조 → 3학년 소재로 이어지는 한 벌의 카드.
+   COLOUR and TYPE: 심해 남청 바탕에 민트와 호박색, IBM Plex Sans KR.
+   LAYOUT: 한 화면에 한 문항. 질문 · 타이머 · 접힌 패널이 세로로 하나씩. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f8f8,#0b1518);--paper:light-dark(#fff,#112127);
+--ink:light-dark(#10222a,#e6f0f2);--mute:light-dark(#5b7079,#9cb2b9);
+--line:light-dark(#dce6e9,#22363d);
+--mint:light-dark(#0a6a58,#56d3af);--mintbg:light-dark(#e7f4f0,#0f2f2a);
+--gold:light-dark(#8f6200,#f3c15a);--goldp:#f3c15a;
+--coral:light-dark(#b4412a,#ff9578);--coralbg:light-dark(#fdf0ec,#2b1813);
+--warn:light-dark(#b4412a,#ff9578)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.68 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+overflow-x:clip;-webkit-text-size-adjust:100%}
+p,li,h4,.q,.src{text-align:justify;text-justify:auto;text-align-last:left;word-break:keep-all;overflow-wrap:break-word}
+button{font-family:inherit;word-break:keep-all;cursor:pointer}
+:focus-visible{outline:3px solid var(--goldp);outline-offset:2px;border-radius:8px}
+
+/* 표지 */
+#cover{min-height:100svh;display:flex;align-items:center;
+padding:clamp(18px,4vw,48px) max(5vw,16px);color:#eaf5f6;
+background:radial-gradient(130% 88% at 50% 106%,#1a5366 0%,#123443 38%,#0a2230 70%,#07181f 100%)}
+.cw{max-width:1080px;margin:0 auto;width:100%;display:grid;gap:clamp(14px,2.4vw,26px)}
+@media(min-width:900px){.cw{grid-template-columns:1.15fr .85fr;align-items:center}
+.cL{grid-column:1}.cR{grid-column:2}}
+.kick{margin:0 0 8px;font-size:14px;letter-spacing:.02em;color:#8fd9c2}
+h1{margin:0 0 8px;font-size:clamp(28px,6.4vw,50px);line-height:1.12;font-weight:700;text-wrap:balance}
+h1 em{font-style:normal;color:var(--goldp)}
+.sub{margin:0 0 16px;font-size:clamp(14px,3.4vw,17px);color:#b9d5dd}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.tips li{text-align:left;text-align-last:left;display:flex;gap:9px;align-items:baseline;background:rgba(255,255,255,.07);
+border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 13px;font-size:14.5px;line-height:1.5}
+.tips b{flex:none;color:var(--goldp);font-size:12.5px}
+.art{display:block;width:100%;height:auto;max-height:26svh;margin:0 0 10px}
+.start{display:block;width:100%;margin:16px 0 10px;padding:17px;border:0;border-radius:16px;
+background:var(--goldp);color:#0a2230;font-size:19px;font-weight:700}
+.abs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(min-width:700px){.abs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ab{text-align:center;padding:10px 6px;border:1px solid rgba(255,255,255,.2);border-radius:12px;
+background:rgba(255,255,255,.07);color:#eaf5f6;display:grid;gap:2px;text-align:center;line-height:1.3}
+.ab b{font-size:13px;font-weight:600}.ab i{font-style:normal;font-size:11px;opacity:.72}
+.cmenu{margin-top:9px;width:100%;padding:11px;border:1px dashed rgba(255,255,255,.28);
+border-radius:12px;background:none;color:#cfe6ea;font-size:14px}
+.ver{margin:12px 0 0;text-align:center;text-align-last:center;font-size:11.5px;
+letter-spacing:.06em;color:rgba(234,245,246,.42)}
+.end .ver{color:var(--mute);margin-top:16px}
+/* 화면이 짧은 휴대폰: 시작 버튼과 영역 버튼이 첫 화면에 들어오게 줄인다 */
+@media (max-height:780px) and (max-width:899px){
+ #cover{padding-top:14px;padding-bottom:16px}
+ .art{max-height:17svh;margin-bottom:6px}
+ h1{font-size:clamp(25px,6vw,34px)}
+ .sub{margin-bottom:10px;font-size:14px}
+ .tips{gap:5px}
+ .tips li{padding:7px 11px;font-size:13.5px;line-height:1.45}
+ .start{margin:10px 0 8px;padding:14px;font-size:17px}
+ .ab{padding:8px 5px}
+ .cmenu{margin-top:7px;padding:9px}
+}
+@media (max-height:660px) and (max-width:899px){
+ .art{display:none}
+ .kick{margin-bottom:5px}
+ h1{font-size:clamp(23px,5.6vw,30px);margin-bottom:5px}
+ .tips li{padding:6px 10px;font-size:13px;line-height:1.4}
+ .tips b{font-size:12px}
+}
+
+/* 덱 */
+#deck{display:none}#deck.on{display:block}
+#cover.off{display:none}
+.bar{position:fixed;left:0;right:0;top:0;height:3px;background:var(--line);z-index:5}
+.bar i{display:block;height:100%;background:var(--mint);transition:width .25s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.wrap{max-width:860px;margin:0 auto;padding:12px max(4.6vw,15px) 90px}
+.sl{display:none;min-height:calc(100svh - 150px);flex-direction:column}
+.sl.on{display:flex}
+.meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:4px 0 10px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--mintbg);color:var(--mint);font-weight:600}
+.c2{background:light-dark(#fdf3e2,#2e2411);color:var(--gold)}
+.c3{background:light-dark(#eaf0fb,#15233a);color:light-dark(#2b4f93,#8fb4ee)}
+.c4{background:light-dark(#f3ecfa,#241a33);color:light-dark(#6a3fa0,#c3a4ee)}
+.c5{background:var(--coralbg);color:var(--coral)}
+.src{font-size:12.5px;color:var(--mute)}
+.q{margin:2px 0 14px;font-weight:600;line-height:1.56;
+font-size:clamp(17px,min(4.4vw,3.1svh),27px)}
+.q.big{text-align:center;text-align-last:center}
+.tm{display:grid;gap:8px;justify-items:center;padding:10px 0 4px}
+.tnum{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.02em;
+font-size:clamp(38px,min(12.5vw,8svh),64px);line-height:1}
+.tnum.w1{color:var(--gold)}.tnum.w2{color:var(--warn)}
+.tbtn{display:flex;gap:8px}
+.tbtn button{min-height:52px;padding:0 24px;border-radius:13px;border:1px solid var(--line);
+background:var(--paper);color:var(--ink);font-size:16px;font-weight:600}
+.tbtn .go{background:var(--mint);color:light-dark(#fff,#06201b);border-color:transparent;min-width:128px}
+.pans{margin-top:auto;padding-top:14px}
+.pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pb{min-height:46px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;
+background:var(--paper);color:var(--ink);font-size:13.5px;font-weight:600}
+.pb.on{background:var(--mintbg);border-color:var(--mint);color:var(--mint)}
+.pan{display:none;margin-top:9px;padding:13px 15px;background:var(--paper);
+border:1px solid var(--line);border-radius:14px;font-size:14.6px}
+.pan.on{display:block}
+.pan ul,.pan ol{margin:0;padding-left:1.15em}.pan li{margin:4px 0}
+.pan h4{margin:11px 0 5px;font-size:13px;color:var(--mint);font-weight:600}
+.pan h4:first-child{margin-top:0}
+.pan h4.av{color:var(--coral)}.pan .avoid li{color:var(--coral)}
+.tq li{margin:6px 0}
+.end{justify-content:center;text-align:center}
+.sum{display:flex;gap:12px;justify-content:center;margin:12px 0 18px}
+.sum div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 22px;display:grid;gap:3px}
+.sum b{font-size:30px;font-variant-numeric:tabular-nums}
+.sum span{font-size:12px;color:var(--mute)}
+.note{color:var(--mute);font-size:14.5px;text-align:center;text-align-last:center;max-width:34ch;margin:0 auto}
+
+.nav{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;gap:8px;
+padding:0 max(4.6vw,15px);background:light-dark(rgba(255,255,255,.93),rgba(11,21,24,.93));
+border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:6}
+#deck:not(.on)~.nav{display:none}
+.nav button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;
+background:var(--paper);color:var(--ink);font-size:14px;font-weight:600}
+.pos{flex:1;text-align:center;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nav #btnHome{color:var(--mint);border-color:light-dark(#bfe0d7,#2d5349)}
+@media (max-width:430px){.nav .lbl{display:none}.nav button{padding:0 13px}.nav{gap:6px}}
+
+#menu{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;
+padding:16px max(4.6vw,15px) 40px}
+#menu.on{display:block}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:860px;margin:0 auto 12px}
+.mh h2{margin:0;font-size:19px}
+.mh button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-weight:600}
+.mhb{display:flex;gap:7px;flex:none}
+.mh #btnHome2{color:var(--mint);border-color:light-dark(#bfe0d7,#2d5349)}
+.mlist{max-width:860px;margin:0 auto;display:grid;gap:6px}
+.mi{display:grid;grid-template-columns:auto auto 1fr;gap:9px;align-items:center;text-align:left;
+padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:13.6px}
+.mn{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.mc{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--mintbg);color:var(--mint);white-space:nowrap}
+.mt{text-align:left;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.checks{max-width:860px;margin:18px auto 0;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:11px 14px}
+.checks summary{cursor:pointer;font-weight:600;font-size:14px}
+.checks ol{margin:9px 0 2px;padding-left:1.2em;font-size:13.6px;color:var(--mute)}
+.checks li{margin:7px 0}.checks b{color:var(--ink)}
+@media print{
+ .nav,#cover,.tm,.pbtns{display:none!important}
+ #deck{display:block!important} .sl{display:block!important;min-height:0;page-break-after:always}
+ .pan{display:block!important} .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+
+<header id="cover">
+ <div class="cw">
+  <div class="cL">
+   <p class="kick">지원 대학 면접 · 생명 분야 집중</p>
+   <h1>7개의 질문.<br>생물만 모았어.<br><em>여기가 네 자리.</em></h1>
+   <p class="sub">약한 데만 골라서 한 번 더. 소리 내어 답해 보자.</p>
+   <ul class="tips"><li><b>1</b>실험은 '왜 그 방법을 골랐나'까지 말해야 끝이야.</li><li><b>2</b>한계를 먼저 말하면 방어가 아니라 설명이 돼.</li><li><b>3</b>모르는 건 모른다고 하고, 어떻게 확인할지를 말해.</li></ul>
+  </div>
+  <div class="cR">
+   <svg class="art" viewBox="0 0 760 240" role="img" aria-label="배지의 집락, 전기영동 밴드, 하이드로겔 그물을 나란히 그린 그림">
+<defs>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3c4"/><stop offset="1" stop-color="#2f9c8a"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd37a"/><stop offset="1" stop-color="#e59b22"/></linearGradient>
+</defs>
+<g fill="none" stroke="url(#gA)" stroke-width="1.6">
+<circle cx="118" cy="126" r="64"/><circle cx="118" cy="126" r="56" opacity=".4"/>
+<path d="M78 96 C100 108 140 92 158 104 M78 112 C104 126 138 108 156 120 M84 132 C106 146 134 130 150 140" opacity=".75"/>
+</g>
+<g fill="url(#gA)" opacity=".85">
+<circle cx="96" cy="152" r="4"/><circle cx="112" cy="162" r="6"/><circle cx="132" cy="150" r="3.4"/>
+<circle cx="146" cy="160" r="4.6"/><circle cx="120" cy="140" r="2.6"/><circle cx="104" cy="168" r="2.4"/>
+</g>
+<g fill="none" stroke="url(#gB)" stroke-width="1.6">
+<rect x="300" y="66" width="152" height="124" rx="7"/>
+<path d="M350 66 L350 190 M402 66 L402 190" opacity=".45"/>
+<path d="M312 60 L336 60 M364 60 L388 60 M416 60 L440 60" stroke="#f3c15a" stroke-width="3"/>
+</g>
+<g stroke="#f3c15a" fill="none" stroke-width="5" stroke-linecap="round" opacity=".92">
+<path d="M314 92 L336 92"/><path d="M314 120 L336 120"/><path d="M314 156 L336 156"/>
+<path d="M366 100 L388 100"/><path d="M366 140 L388 140"/>
+<path d="M418 88 L440 88"/><path d="M418 118 L440 118"/><path d="M418 134 L440 134"/><path d="M418 166 L440 166"/>
+</g>
+<g fill="none" stroke="url(#gA)" stroke-width="1.5">
+<path d="M520 80 C556 64 596 96 632 80 C668 64 700 96 724 84"/>
+<path d="M520 112 C556 96 596 128 632 112 C668 96 700 128 724 116" opacity=".85"/>
+<path d="M520 144 C556 128 596 160 632 144 C668 128 700 160 724 148" opacity=".7"/>
+<path d="M520 176 C556 160 596 192 632 176 C668 160 700 192 724 180" opacity=".55"/>
+<path d="M546 72 L546 184 M598 86 L598 196 M650 72 L650 184 M702 86 L702 192" opacity=".35"/>
+</g>
+<g fill="url(#gA)" opacity=".5">
+<circle cx="572" cy="128" r="5"/><circle cx="624" cy="96" r="3.4"/><circle cx="676" cy="160" r="4.2"/>
+</g>
+<g stroke="#9fdcc9" stroke-width="1.2" opacity=".45" fill="none">
+<path d="M190 126 L292 126" stroke-dasharray="4 5"/><path d="M460 126 L512 126" stroke-dasharray="4 5"/>
+</g>
+<g fill="#9fdcc9" opacity=".8" font-size="12" font-family="inherit">
+<text x="94" y="214">집락</text><text x="354" y="214">밴드</text><text x="586" y="214">하이드로겔</text>
+</g>
+</svg>
+   <button class="start" id="btnStart">처음부터 해보자</button>
+   <div class="abs"><button class="ab c1" data-lo="0" data-hi="1"><b>미생물</b><i>2문항</i></button><button class="ab c2" data-lo="2" data-hi="3"><b>인공피부</b><i>2문항</i></button><button class="ab c3" data-lo="4" data-hi="4"><b>단백질</b><i>1문항</i></button><button class="ab c4" data-lo="5" data-hi="6"><b>논문·진로</b><i>2문항</i></button></div>
+   <button class="cmenu" id="btnMenu0">문항 목록 보기</button>
+   <p class="ver">v1.0</p>
+  </div>
+ </div>
+</header>
+
+<div class="bar"><i id="barI" style="width:0"></i></div>
+<main id="deck"><div class="wrap"><section class="sl" data-i="0" data-area="A" data-lo="0" data-hi="1">
+<div class="meta"><span class="chip c1">미생물 실험</span><span class="src">노트 2쪽 (9/16~9/18, 배지아트 수행평가)</span></div>
+<p class="q">배지아트에서 화장실과 흙에서 세균을 수집해 고체 배지에 배양하고 단일 집락을 순수분리했다고 적었습니다. 정체를 모르는 환경 세균을 학교에서 배양할 때 지켜야 할 안전 수칙을 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t0">00:00</div>
+  <div class="tbtn"><button class="go" data-t="0">답변 시작</button><button class="rs" data-t="0">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a0">꼬리 질문</button>
+    <button class="pb" data-p="b0">질문 의도</button>
+    <button class="pb" data-p="c0">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a0"><ol class="tq"><li>순수분리한 집락 가운데 사람에게 병을 일으키는 균이 섞여 있을 가능성은 어떻게 다루셨습니까?</li><li>실험이 끝난 배지는 어떻게 처리해야 합니까?</li></ol></div>
+  <div class="pan" id="b0"><ul><li>미생물을 다루는 사람으로서 위험을 인식하는지 확인합니다.</li><li>자기 실험의 안전 조건을 스스로 설계할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c0">
+    <h4>본 질문에 답할 때</h4><ul><li>배양 전후 손 소독과 접종 도구의 화염 멸균, 뚜껑을 완전히 열지 않고 비스듬히 여는 조작을 먼저 듭니다.</li><li>배양이 끝난 배지는 테이프로 봉해 열지 않고, 얼굴 가까이 가져가거나 냄새를 맡지 않는다는 점을 덧붙입니다.</li><li>배양 온도를 사람 체온인 37℃ 대신 실온이나 30℃ 이하로 두면 사람에게 감염되는 균이 자랄 가능성을 낮출 수 있다고 말합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>색과 모양만으로는 종을 알 수 없으므로 모든 집락을 잠재적 위험으로 보고 다뤘다고 답합니다. 실제로 종을 알려면 16S rRNA 염기서열 분석 같은 별도 방법이 필요하다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>고압증기멸균기로 멸균한 뒤 폐기하고, 멸균 장비가 없으면 소독액에 담가 처리한다고 답합니다. 일반 쓰레기로 그냥 버리지 않습니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘흙이나 화장실 세균이라 위험하지 않다고 생각했다’고 답하면, 미생물을 다루는 기본자세를 의심받습니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="1" data-area="A" data-lo="0" data-hi="1">
+<div class="meta"><span class="chip c1">미생물 실험</span><span class="src">노트 2쪽 (9/16~9/18, 배지아트 — 평판법 표)</span></div>
+<p class="q">획선평판법은 순수분리에, 주입평판법과 도말평판법은 대량생산에 쓴다고 표로 정리했습니다. 배지아트에서 획선평판법을 먼저 쓴 이유를 말씀해 주십시오.</p>
+<div class="tm">
+  <div class="tnum" id="t1">00:00</div>
+  <div class="tbtn"><button class="go" data-t="1">답변 시작</button><button class="rs" data-t="1">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a1">꼬리 질문</button>
+    <button class="pb" data-p="b1">질문 의도</button>
+    <button class="pb" data-p="c1">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a1"><ol class="tq"><li>주입평판법과 도말평판법을 똑같이 대량생산으로 묶으셨는데, 두 방법의 차이는 무엇입니까?</li><li>흰색 균이 너무 빨리 자라 흰색만 며칠 뒤에 그렸다고 적었습니다. 이 조정이 실험의 어떤 부분을 바꿉니까?</li></ol></div>
+  <div class="pan" id="b1"><ul><li>기법을 목적에 맞게 골랐는지 확인합니다.</li><li>자기가 한 조작의 부작용까지 따져 보는지 봅니다.</li></ul></div>
+  <div class="pan" id="c1">
+    <h4>본 질문에 답할 때</h4><ul><li>여러 균이 섞인 환경 시료에서 한 종류만 얻어야 했기 때문이라고 말합니다.</li><li>획선평판법은 선을 그어 가며 균을 점점 묽게 퍼뜨리므로, 마지막 구획에서 세포 하나에서 유래한 집락을 얻을 수 있다고 설명합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>주입평판법은 녹인 배지에 시료를 섞어 굳히므로 집락이 배지 속에도 생기고, 도말평판법은 굳은 배지 표면에 시료를 펴므로 집락이 표면에만 생깁니다. 표면 집락은 색과 모양을 관찰하기 쉽습니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>균마다 접종 시점이 달라져 같은 조건에서의 비교는 못 하게 됩니다. 다만 이 활동의 목적은 균 사이의 비교가 아니라 집락 경계를 살린 그림이었으므로, 목적에 맞는 조정이었다고 구분해 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>세 방법의 이름만 나열하고 왜 그것을 골랐는지 말하지 않으면, 표를 옮겨 적은 수준으로 보입니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="2" data-area="B" data-lo="2" data-hi="3">
+<div class="meta"><span class="chip c2">인공피부 소재</span><span class="src">노트 3쪽 (9/18~9/19, 자율탐구 — 키토산-젤라틴 드레싱)</span></div>
+<p class="q">젤라틴이 피부의 세포외기질을 모사하는 근거로, 진피 세포외기질의 대표 단백질이 콜라겐이고 젤라틴은 콜라겐을 가수분해해 얻는다고 적었습니다. 가수분해에서 콜라겐이 잃는 구조는 무엇이고, 그 때문에 모사에 어떤 한계가 생깁니까?</p>
+<div class="tm">
+  <div class="tnum" id="t2">00:00</div>
+  <div class="tbtn"><button class="go" data-t="2">답변 시작</button><button class="rs" data-t="2">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a2">꼬리 질문</button>
+    <button class="pb" data-p="b2">질문 의도</button>
+    <button class="pb" data-p="c2">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a2"><ol class="tq"><li>그 한계를 줄이려면 재료를 어떻게 손봐야 합니까?</li><li>그런데도 이번 실험에서 젤라틴을 쓴 것은 합리적이었다고 보십니까?</li></ol></div>
+  <div class="pan" id="b2"><ul><li>구조와 기능을 연결해 이해했는지 확인합니다.</li><li>재료 선택의 타협을 설명할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c2">
+    <h4>본 질문에 답할 때</h4><ul><li>콜라겐은 세 가닥이 꼬인 삼중나선이고, 가수분해로 그 나선이 풀리고 사슬이 끊어진 것이 젤라틴이라고 말합니다.</li><li>삼중나선이 만들던 섬유 다발과 기계적 강도, 세포가 붙는 자리의 입체적 배열이 사라진다고 설명합니다.</li><li>따라서 화학 조성은 비슷해도 구조는 달라, 세포가 진피에서 받는 물리적 신호까지는 재현하지 못한다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>가교제로 사슬을 다시 묶어 강도와 안정성을 올리거나, 세포가 달라붙는 서열을 가진 펩타이드를 붙이는 방법을 듭니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>이번 실험은 살아 있는 세포를 쓰지 않고 수분 유지와 물리적 차단만 봤으므로 구조 재현이 꼭 필요하지 않았고, 다루기 쉽고 겔을 만들기 좋은 젤라틴이 적절했다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘젤라틴은 콜라겐에서 왔으니 사실상 같다’고 답하면, 구조를 묻는 질문에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="3" data-area="B" data-lo="2" data-hi="3">
+<div class="meta"><span class="chip c2">인공피부 소재</span><span class="src">노트 3쪽 (9/18~9/19, 색소 침투 실험)</span></div>
+<p class="q">색소 침투 실험으로 항균성을 말할 수 있느냐는 물음에, 색소는 세균을 단순화해 대신한 모사물질이므로 확인할 수 있는 것은 물리적 차단 능력뿐이라고 스스로 적었습니다. 그렇다면 키토산의 항균성을 실제로 확인하려면 어떤 실험을 설계하시겠습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t3">00:00</div>
+  <div class="tbtn"><button class="go" data-t="3">답변 시작</button><button class="rs" data-t="3">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a3">꼬리 질문</button>
+    <button class="pb" data-p="b3">질문 의도</button>
+    <button class="pb" data-p="c3">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a3"><ol class="tq"><li>그 실험에서 대조군을 어떻게 두어야 합니까?</li><li>색소 분자와 세균은 크기가 크게 다릅니다. 그 차이는 차단 실험의 해석에 어떻게 작용합니까?</li></ol></div>
+  <div class="pan" id="b3"><ul><li>주장과 측정법을 맞추는 능력을 확인합니다.</li><li>미생물 실험을 스스로 설계할 수 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c3">
+    <h4>본 질문에 답할 때</h4><ul><li>고체 배지에 시험균을 고르게 깔고 드레싱 조각을 올린 뒤, 둘레에 균이 자라지 않은 구역의 지름을 재는 방법을 듭니다.</li><li>또는 액체배지에 균과 소재를 함께 넣고 일정 시간 뒤 살아남은 균 수를 세는 방법을 함께 제시합니다.</li><li>그람 양성과 그람 음성 균주를 각각 하나씩 두어 작용 범위를 보겠다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>소재를 올리지 않은 배지, 키토산이 빠진 젤라틴만의 조각, 알려진 항균제를 올린 양성 대조군을 둡니다. 키토산을 녹였던 산성 용매만 올린 용매 대조군도 필요합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>세균이 색소 분자보다 훨씬 크므로, 색소가 통과하지 못했다면 세균도 물리적으로는 막힌다고 볼 수 있습니다. 그 반대는 성립하지 않으므로, 이 실험은 차단 능력의 하한만 보여 준다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>항균성과 차단 능력을 다시 뒤섞어 말하면, 스스로 적어 둔 구분을 지키지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="4" data-area="C" data-lo="4" data-hi="4">
+<div class="meta"><span class="chip c3">단백질 분석</span><span class="src">노트 2쪽 (9/16~9/18, SDS-PAGE 수행평가)</span></div>
+<p class="q">SDS의 역할로 입체구조를 풀고, 단백질 고유의 전하 차이를 없애고, 표면에 일정하게 음전하를 부여한다고 적었습니다. 이렇게 전하를 균일하게 만들어서 얻는 것과 잃는 것은 각각 무엇입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t4">00:00</div>
+  <div class="tbtn"><button class="go" data-t="4">답변 시작</button><button class="rs" data-t="4">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a4">꼬리 질문</button>
+    <button class="pb" data-p="b4">질문 의도</button>
+    <button class="pb" data-p="c4">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a4"><ol class="tq"><li>분자량이 같은데 밴드 위치가 어긋나는 단백질이 있다면 어떤 경우를 의심하겠습니까?</li><li>단백질을 소재로 쓰려면 분자적 특성을 먼저 분석해야 한다고 적었습니다. SDS-PAGE만으로는 알 수 없는 특성은 무엇입니까?</li></ol></div>
+  <div class="pan" id="b4"><ul><li>분석법이 보는 것과 못 보는 것을 구분하는지 확인합니다.</li><li>측정의 전제를 이해하고 있는지 봅니다.</li></ul></div>
+  <div class="pan" id="c4">
+    <h4>본 질문에 답할 때</h4><ul><li>얻는 것은 이동 속도가 오직 크기에만 좌우되어 분자량을 비교할 수 있게 된다는 점이라고 말합니다.</li><li>잃는 것은 전하와 입체구조에 담긴 정보, 그리고 단백질이 원래 가지던 기능이라고 설명합니다.</li><li>SDS와 가열로 변성시켰으므로 효소라면 활성을 확인할 수 없다는 점을 분명히 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>당이나 인산기가 붙어 SDS가 결합하는 양이 달라진 경우, 막단백질처럼 소수성이 강한 경우, 또는 변성이 덜 된 경우를 의심하겠다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>삼차구조와 접힘 상태, 다른 분자와 결합하는지, 효소라면 그 활성입니다. 이런 것은 원래 구조를 유지한 채 보는 방법이 따로 필요하다고 답합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘SDS가 음전하를 주니 크기대로 분리된다’까지만 말하고 한계를 말하지 않으면, 질문의 뒷부분이 비게 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="5" data-area="D" data-lo="5" data-hi="6">
+<div class="meta"><span class="chip c4">논문 읽기와 진로</span><span class="src">노트 2쪽 (9/16~9/18, OLED 상처치료 패치 논문)</span></div>
+<p class="q">OLED 패치 논문에서 생쥐 실험 결과가 대조군 대비 2배 빠른 회복이었다고 적었습니다. ‘2배 빠르다’는 것은 구체적으로 무엇을 비교한 값이겠습니까?</p>
+<div class="tm">
+  <div class="tnum" id="t5">00:00</div>
+  <div class="tbtn"><button class="go" data-t="5">답변 시작</button><button class="rs" data-t="5">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a5">꼬리 질문</button>
+    <button class="pb" data-p="b5">질문 의도</button>
+    <button class="pb" data-p="c5">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a5"><ol class="tq"><li>그 논문의 대조군을 어떻게 두어야 이 수치가 빛의 효과를 보여 준다고 할 수 있습니까?</li><li>생쥐에서 얻은 결과를 사람에게 그대로 적용하기 어려운 이유를 하나만 들어 주십시오.</li></ol></div>
+  <div class="pan" id="b5"><ul><li>논문의 수치를 비판적으로 읽는지 확인합니다.</li><li>동물 실험 결과의 적용 범위를 아는지 봅니다.</li></ul></div>
+  <div class="pan" id="c5">
+    <h4>본 질문에 답할 때</h4><ul><li>상처 면적이 일정 비율까지 줄어드는 데 걸린 날짜일 수도 있고, 같은 날짜에 남아 있는 상처 면적의 비일 수도 있다고 두 경우를 나눕니다.</li><li>둘은 뜻이 다르므로 논문에서 어느 쪽인지 확인해야 하며, 지금은 확인하지 못했다고 솔직히 말합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>패치를 붙이지 않은 군, 빛을 켜지 않은 패치를 붙인 군, 약물만 넣고 빛은 쓰지 않은 군이 함께 있어야 빛의 기여를 가를 수 있다고 답합니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>생쥐 피부는 사람보다 얇고 상처가 수축으로 아무는 비중이 커서 치유 방식 자체가 다르다고 답합니다. 피부 두께가 다르면 빛이 들어가는 깊이도 달라진다는 점을 들어도 됩니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘2배 빨랐으니 효과가 확실하다’로 끝내면, 수치를 그대로 받아들인 답이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl" data-i="6" data-area="D" data-lo="5" data-hi="6">
+<div class="meta"><span class="chip c4">논문 읽기와 진로</span><span class="src">노트 2쪽 (9/16~9/18, 연구 동기와 다짐)</span></div>
+<p class="q">2학년 때 본 혈당조절 콘택트렌즈 논문에서 질병을 치료하는 소재에 흥미가 생겼고, 3학년에는 빛과 약물을 결합한 상처 치료 패치로 옮겨 왔다고 적었습니다. 두 소재를 나란히 놓고 보면 공통된 설계 원리는 무엇입니까?</p>
+<div class="tm">
+  <div class="tnum" id="t6">00:00</div>
+  <div class="tbtn"><button class="go" data-t="6">답변 시작</button><button class="rs" data-t="6">다시</button></div>
+</div>
+<div class="pans">
+  <div class="pbtns">
+    <button class="pb" data-p="a6">꼬리 질문</button>
+    <button class="pb" data-p="b6">질문 의도</button>
+    <button class="pb" data-p="c6">답변 가이드라인</button>
+  </div>
+  <div class="pan" id="a6"><ol class="tq"><li>두 소재 모두 몸에 닿아 있습니다. 생체적합성을 평가할 때 무엇부터 확인해야 합니까?</li><li>소재의 물성에서 나아가 생체신호와의 상호작용까지 고려한 연구를 하겠다고 적었습니다. 그 연구를 하나만 구체적으로 말씀해 주십시오.</li></ol></div>
+  <div class="pan" id="b6"><ul><li>2년에 걸친 관심의 흐름을 스스로 설명하는지 확인합니다.</li><li>지원 학부에서 하고 싶은 일이 자기 탐구에서 나왔는지 봅니다.</li></ul></div>
+  <div class="pan" id="c6">
+    <h4>본 질문에 답할 때</h4><ul><li>몸에서 나는 신호를 읽어 그에 맞춰 반응하는 소재라는 점이 공통이라고 말합니다.</li><li>렌즈는 눈물의 포도당을, 패치는 상처의 ROS를 읽고 각각 약물 방출로 응답한다고 짝을 지어 설명합니다.</li><li>사람이 따로 조작하지 않아도 몸 상태에 맞춰진다는 점에서, 수동적인 기존 재료와 다르다고 정리합니다.</li></ul>
+    <h4>꼬리 질문 ①에 답할 때</h4><ul><li>세포 독성이 없는지, 면역 반응이나 염증을 일으키지 않는지, 분해 산물이 해롭지 않은지를 듭니다. 닿아 있는 시간이 길수록 기준이 엄격해진다고 덧붙입니다.</li></ul>
+    <h4>꼬리 질문 ②에 답할 때</h4><ul><li>키토산-젤라틴 드레싱에 ROS나 pH에 반응하는 성분을 넣어, 상처 상태에 따라 약물이 나오는 드레싱을 만들어 보고 싶다는 식으로 자기 탐구에서 출발한 연구를 말합니다.</li></ul>
+    <h4 class="av">이렇게는 답하지 마세요</h4><ul class="avoid"><li>‘바이오소재에 관심이 생겼다’는 말만 되풀이하면, 흐름을 묻는 질문에 답하지 못한 것이 됩니다.</li></ul>
+  </div>
+</div>
+</section><section class="sl end" data-i="7" data-area="Z" data-lo="0" data-hi="7">
+<p class="q big">여기까지 왔어. 끝까지 한 번 돌았으면 그걸로 충분해.</p>
+<div class="sum"><div><b id="sumAll">00:00</b><span>전체 시간</span></div><div><b id="sumAvg">00:00</b><span>문항당 평균</span></div></div>
+<p class="note">답은 외우는 게 아니라 뼈대만 기억하면 돼. 막히면 아는 데까지 말하고, 모르면 모른다고 해도 괜찮아.</p>
+<p class="ver">v1.0</p>
+</section></div></main>
+
+<nav class="nav">
+ <button id="btnPrev" aria-label="이전 문항">←<span class="lbl"> 이전</span></button>
+ <button id="btnHome" aria-label="표지로 가기">표지</button>
+ <span class="pos" id="pos">1 / 7</span>
+ <button id="btnMenu">목록</button>
+ <button id="btnNext" aria-label="다음 문항"><span class="lbl">다음 </span>→</button>
+</nav>
+
+<div id="menu">
+ <div class="mh"><h2>문항 목록</h2><div class="mhb"><button id="btnHome2">표지로</button><button id="btnClose">닫기</button></div></div>
+ <div class="mlist"><button class="mi" data-go="0"><span class="mn">Q01</span><span class="mc c1">미생물</span><span class="mt">배지아트에서 화장실과 흙에서 세균을 수집해 고체 배지에 배양하고 단일 집락을 순수분…</span></button><button class="mi" data-go="1"><span class="mn">Q02</span><span class="mc c1">미생물</span><span class="mt">획선평판법은 순수분리에, 주입평판법과 도말평판법은 대량생산에 쓴다고 표로 정리했습니…</span></button><button class="mi" data-go="2"><span class="mn">Q03</span><span class="mc c2">인공피부</span><span class="mt">젤라틴이 피부의 세포외기질을 모사하는 근거로, 진피 세포외기질의 대표 단백질이 콜라…</span></button><button class="mi" data-go="3"><span class="mn">Q04</span><span class="mc c2">인공피부</span><span class="mt">색소 침투 실험으로 항균성을 말할 수 있느냐는 물음에, 색소는 세균을 단순화해 대신…</span></button><button class="mi" data-go="4"><span class="mn">Q05</span><span class="mc c3">단백질</span><span class="mt">SDS의 역할로 입체구조를 풀고, 단백질 고유의 전하 차이를 없애고, 표면에 일정하…</span></button><button class="mi" data-go="5"><span class="mn">Q06</span><span class="mc c4">논문·진로</span><span class="mt">OLED 패치 논문에서 생쥐 실험 결과가 대조군 대비 2배 빠른 회복이었다고 적었습…</span></button><button class="mi" data-go="6"><span class="mn">Q07</span><span class="mc c4">논문·진로</span><span class="mt">2학년 때 본 혈당조절 콘택트렌즈 논문에서 질병을 치료하는 소재에 흥미가 생겼고, …</span></button></div>
+ 
+</div>
+
+<script>
+(function(){
+ var N=7, cur=0, lo=0, hi=6;
+ var sl=[].slice.call(document.querySelectorAll('.sl'));
+ var cover=document.getElementById('cover'), deck=document.getElementById('deck');
+ var pos=document.getElementById('pos'), barI=document.getElementById('barI');
+ var menu=document.getElementById('menu');
+ var sec=new Array(N+1).fill(0), run=null, running=-1;
+ function mm(s){s=Math.max(0,Math.floor(s));return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+(s%60)).slice(-2);}
+ function paint(i){var el=document.getElementById('t'+i); if(!el)return;
+  el.textContent=mm(sec[i]); el.className='tnum'+(sec[i]>=90?' w2':(sec[i]>=60?' w1':''));}
+ function stop(){if(run){clearInterval(run);run=null;} if(running>=0){var b=document.querySelector('.go[data-t="'+running+'"]'); if(b)b.textContent='답변 시작';} running=-1;}
+ function show(i){
+  stop();
+  cur=Math.max(lo,Math.min(hi,i));
+  sl.forEach(function(s){s.classList.remove('on');});
+  if(sl[cur])sl[cur].classList.add('on');
+  document.querySelectorAll('.pan.on').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.pb.on').forEach(function(p){p.classList.remove('on');});
+  var tot=Math.min(hi,N-1)-lo+1, k=cur-lo+1;
+  if(cur>=N){pos.textContent='마무리'; barI.style.width='100%';
+   var all=sec.reduce(function(a,b){return a+b;},0), cnt=sec.filter(function(x){return x>0;}).length||1;
+   document.getElementById('sumAll').textContent=mm(all);
+   document.getElementById('sumAvg').textContent=mm(all/cnt);
+  } else {pos.textContent=k+' / '+tot; barI.style.width=(k/tot*100)+'%'; paint(cur);}
+  window.scrollTo(0,0);
+ }
+ function open(a,b,i){lo=a;hi=b;cover.classList.add('off');deck.classList.add('on');show(i);}
+ document.getElementById('btnStart').onclick=function(){open(0,N,0);};
+ document.querySelectorAll('.ab').forEach(function(b){b.onclick=function(){
+   open(+b.dataset.lo,+b.dataset.hi,+b.dataset.lo);};});
+ document.getElementById('btnNext').onclick=function(){if(cur<hi)show(cur+1);else if(hi<N)show(cur);else show(cur);};
+ document.getElementById('btnPrev').onclick=function(){show(cur-1);};
+ document.getElementById('btnMenu').onclick=function(){menu.classList.add('on');};
+ document.getElementById('btnMenu0').onclick=function(){menu.classList.add('on');};
+ document.getElementById('btnClose').onclick=function(){menu.classList.remove('on');};
+ function goCover(){stop();menu.classList.remove('on');deck.classList.remove('on');
+   cover.classList.remove('off');window.scrollTo(0,0);}
+ document.getElementById('btnHome').onclick=goCover;
+ document.getElementById('btnHome2').onclick=goCover;
+ document.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.go, a=sl[i];
+   menu.classList.remove('on');
+   open(+a.dataset.lo,+a.dataset.hi,i);};});
+ document.querySelectorAll('.pb').forEach(function(b){b.onclick=function(){
+   var p=document.getElementById(b.dataset.p), on=p.classList.contains('on');
+   p.classList.toggle('on',!on); b.classList.toggle('on',!on);};});
+ document.querySelectorAll('.go').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.t;
+   if(running===i){stop();return;}
+   stop(); running=i; b.textContent='일시정지';
+   run=setInterval(function(){sec[i]++;paint(i);},1000);};});
+ document.querySelectorAll('.rs').forEach(function(b){b.onclick=function(){
+   var i=+b.dataset.t; if(running===i)stop(); sec[i]=0; paint(i);};});
+ document.addEventListener('keydown',function(ev){
+   if(menu.classList.contains('on')){if(ev.key==='Escape')menu.classList.remove('on');return;}
+   if(!deck.classList.contains('on'))return;
+   if(ev.key==='ArrowRight')show(cur+1);
+   else if(ev.key==='ArrowLeft')show(cur-1);
+   else if(ev.key==='Escape'){goCover();}
+ });
+ var x0=null,y0=null;
+ deck.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;},{passive:true});
+ deck.addEventListener('touchend',function(ev){
+   if(x0===null)return; var dx=ev.changedTouches[0].clientX-x0, dy=ev.changedTouches[0].clientY-y0;
+   if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6){show(cur+(dx<0?1:-1));}
+   x0=null;},{passive:true});
+})();
+</script>
+</body>
+</html>
