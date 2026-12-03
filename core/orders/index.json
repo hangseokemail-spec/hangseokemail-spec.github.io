@@ -27,8 +27,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "89db6f177d92",
-  "updated": "2026-12-03 12:31 KST",
+  "hash": "00eab5dc7541",
+  "updated": "2026-12-03 13:37 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -38,7 +38,8 @@
    "O-hq-공공데이터3",
    "O-hq-핵심매크로-즉시",
    "O-hq-핵심매크로-보탬",
-   "O-hq-EIA"
+   "O-hq-EIA",
+   "O-hq-군살빼기"
   ],
   "pending": true,
   "done_hash": "13d350ef9680"
