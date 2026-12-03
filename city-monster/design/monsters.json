@@ -1,0 +1,482 @@
+[
+ {
+  "id": 1,
+  "name": "콩콩이",
+  "mood": "귀여움",
+  "type": "풀",
+  "rar": 1,
+  "fly": 0,
+  "act": "hop",
+  "atk": "leaf",
+  "spots": [
+   "potted plant",
+   "vase"
+  ],
+  "desc": "화분 잎 뒤에 숨어 낮잠 자는 콩. 잎사귀를 휙휙 날려요.",
+  "look": "a tiny round green sprout-bean creature with two fresh leaves on its head and big sparkly eyes"
+ },
+ {
+  "id": 2,
+  "name": "물뿜이",
+  "mood": "귀여움",
+  "type": "물",
+  "rar": 1,
+  "fly": 0,
+  "act": "hop",
+  "atk": "drop",
+  "spots": [
+   "sink",
+   "bottle",
+   "cup"
+  ],
+  "desc": "싱크대 물방울에서 태어났어요. 볼이 빵빵해지면 물을 뿜어요.",
+  "look": "a chubby blue water-drop creature with a little water spout on top and puffy cheeks"
+ },
+ {
+  "id": 3,
+  "name": "찌릿떡",
+  "mood": "귀여움",
+  "type": "전기",
+  "rar": 1,
+  "fly": 0,
+  "act": "dash",
+  "atk": "spark",
+  "spots": [
+   "tv",
+   "laptop",
+   "remote"
+  ],
+  "desc": "TV 뒤에서 전기를 몰래 먹는 떡. 신나면 돌진해요.",
+  "look": "a squishy yellow rice-cake creature with a lightning-bolt antenna and a cheeky grin"
+ },
+ {
+  "id": 4,
+  "name": "먼지뭉치",
+  "mood": "웃김",
+  "type": "바람",
+  "rar": 1,
+  "fly": 1,
+  "act": "bounce",
+  "atk": "dust",
+  "spots": [
+   "couch",
+   "bed",
+   "chair"
+  ],
+  "desc": "소파 밑 먼지가 뭉쳐 생겼어요. 재채기로 먼지 구름을 날려요.",
+  "look": "a fluffy grey dust-bunny ball with huge googly eyes and a big nose about to sneeze"
+ },
+ {
+  "id": 5,
+  "name": "양말도둑",
+  "mood": "웃김",
+  "type": "어둠",
+  "rar": 2,
+  "fly": 0,
+  "act": "thief",
+  "atk": "sock",
+  "spots": [
+   "bed",
+   "backpack",
+   "suitcase",
+   "handbag"
+  ],
+  "desc": "짝 잃은 양말은 다 얘 짓이에요. 들키면 후다닥 도망가요.",
+  "look": "a mischievous long floppy striped sock creature wearing a little black bandit eye-mask"
+ },
+ {
+  "id": 6,
+  "name": "냉장고유령",
+  "mood": "무서움",
+  "type": "얼음",
+  "rar": 3,
+  "fly": 1,
+  "act": "ghost",
+  "atk": "icicle",
+  "spots": [
+   "refrigerator"
+  ],
+  "desc": "냉장고 문을 열 때마다 스르르 빠져나와요. 사라졌다 나타나요.",
+  "look": "a pale icy-blue ghost with frosty drips, glowing hollow cyan eyes and a wispy tail, spooky but kid-friendly"
+ },
+ {
+  "id": 7,
+  "name": "탄빵괴물",
+  "mood": "웃김",
+  "type": "불",
+  "rar": 2,
+  "fly": 0,
+  "act": "dash",
+  "atk": "crumb",
+  "spots": [
+   "toaster",
+   "microwave",
+   "oven"
+  ],
+  "desc": "너무 구워져서 화가 잔뜩 났어요. 탄 부스러기를 던져요.",
+  "look": "a grumpy burnt toast-slice monster with smoke rising from its top, tiny arms and angry eyebrows"
+ },
+ {
+  "id": 8,
+  "name": "식탁거미",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 0,
+  "act": "blink",
+  "atk": "web",
+  "spots": [
+   "dining table",
+   "chair"
+  ],
+  "desc": "식탁 밑에서 눈 여섯 개로 지켜봐요. 순간이동해요.",
+  "look": "a fuzzy dark-purple cartoon spider with six glowing red eyes, small fangs and eight thin legs, creepy but kid-friendly"
+ },
+ {
+  "id": 9,
+  "name": "책벌레",
+  "mood": "재밌음",
+  "type": "풀",
+  "rar": 2,
+  "fly": 0,
+  "act": "split",
+  "atk": "plane",
+  "spots": [
+   "book"
+  ],
+  "desc": "책을 너무 많이 먹어서 똑똑해졌어요. 맞으면 둘로 나뉘어요.",
+  "look": "a chubby green bookworm with round glasses and a folded paper hat"
+ },
+ {
+  "id": 10,
+  "name": "채널도깨비",
+  "mood": "웃김",
+  "type": "전기",
+  "rar": 2,
+  "fly": 0,
+  "act": "blink",
+  "atk": "spark",
+  "spots": [
+   "remote",
+   "tv",
+   "keyboard"
+  ],
+  "desc": "채널을 휙휙 돌리듯 여기저기 순간이동하는 장난꾸러기.",
+  "look": "a small mischievous orange goblin with a TV-antenna horn and remote-control buttons on its belly"
+ },
+ {
+  "id": 11,
+  "name": "솜인형좀비",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 0,
+  "act": "tank",
+  "atk": "punch",
+  "spots": [
+   "teddy bear",
+   "couch"
+  ],
+  "desc": "버려진 곰인형이 깨어났어요. 느리지만 주먹이 세요.",
+  "look": "a stitched-up teddy-bear zombie with one missing button eye, patched fur, stuffing poking out and a glowing green eye, spooky-cute"
+ },
+ {
+  "id": 12,
+  "name": "시계부엉이",
+  "mood": "재밌음",
+  "type": "바람",
+  "rar": 2,
+  "fly": 1,
+  "act": "sniper",
+  "atk": "feather",
+  "spots": [
+   "clock"
+  ],
+  "desc": "멀리서 정확한 시간에 깃털을 쏴요. 째깍째깍.",
+  "look": "a round brown owl with a clock face on its belly and gear-shaped eyes"
+ },
+ {
+  "id": 13,
+  "name": "젤리푸딩",
+  "mood": "귀여움",
+  "type": "물",
+  "rar": 1,
+  "fly": 0,
+  "act": "split",
+  "atk": "jelly",
+  "spots": [
+   "cup",
+   "bowl",
+   "dining table"
+  ],
+  "desc": "말랑말랑 흔들리는 푸딩. 맞으면 작은 푸딩 둘이 돼요.",
+  "look": "a wobbly pink pudding slime with a cherry on top and a happy face"
+ },
+ {
+  "id": 14,
+  "name": "가방아귀",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 0,
+  "act": "mimic",
+  "atk": "chomp",
+  "spots": [
+   "backpack",
+   "suitcase",
+   "handbag"
+  ],
+  "desc": "평범한 가방인 척하다가 지퍼 입을 쩍 벌려요.",
+  "look": "a backpack monster whose zipper is a wide mouth full of pointy teeth, with one big yellow eye on the flap"
+ },
+ {
+  "id": 15,
+  "name": "폰박쥐",
+  "mood": "무서움",
+  "type": "전기",
+  "rar": 3,
+  "fly": 1,
+  "act": "fly8",
+  "atk": "wave",
+  "spots": [
+   "cell phone",
+   "laptop"
+  ],
+  "desc": "화면 불빛을 좋아하는 박쥐. 초음파를 쏘며 날아다녀요.",
+  "look": "a sleek black bat with glowing smartphone-screen wings and big sound-wave ears"
+ },
+ {
+  "id": 16,
+  "name": "그림자손",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 1,
+  "act": "ghost",
+  "atk": "claw",
+  "spots": [
+   "couch",
+   "bed"
+  ],
+  "desc": "침대 밑 어둠에서 손을 뻗어요. 보일 때만 맞힐 수 있어요.",
+  "look": "a shadowy creature made of dark smoky mist with long clawed hands and two glowing white eyes, spooky but kid-friendly"
+ },
+ {
+  "id": 17,
+  "name": "거품오리",
+  "mood": "귀여움",
+  "type": "물",
+  "rar": 1,
+  "fly": 0,
+  "act": "bounce",
+  "atk": "bubble",
+  "spots": [
+   "sink",
+   "bottle",
+   "toilet"
+  ],
+  "desc": "비눗방울을 뽀글뽀글. 통통 튀어 다녀요.",
+  "look": "a yellow rubber-duck-like creature covered in shiny soap bubbles"
+ },
+ {
+  "id": 18,
+  "name": "용암도롱뇽",
+  "mood": "재밌음",
+  "type": "불",
+  "rar": 2,
+  "fly": 0,
+  "act": "dash",
+  "atk": "fire",
+  "spots": [
+   "oven",
+   "microwave"
+  ],
+  "desc": "오븐 열기를 먹고 사는 용암 바위 도롱뇽. 갈라진 틈에서 불똥이 튀어요.",
+  "look": "a squat four-legged newt-like creature made of dark charcoal lava rock with glowing magma cracks, a stubby rock tail and a wide frog-like mouth"
+ },
+ {
+  "id": 19,
+  "name": "바위거북",
+  "mood": "재밌음",
+  "type": "바위",
+  "rar": 2,
+  "fly": 0,
+  "act": "shield",
+  "atk": "rock",
+  "spots": [
+   "dining table",
+   "chair",
+   "bench"
+  ],
+  "desc": "등껍질로 공격을 막아요. 불덩이엔 약해요.",
+  "look": "a slow turtle whose shell is a mossy boulder, with sleepy half-closed eyes"
+ },
+ {
+  "id": 20,
+  "name": "꿈먹는양",
+  "mood": "귀여움",
+  "type": "바람",
+  "rar": 1,
+  "fly": 0,
+  "act": "sleep",
+  "atk": "cloud",
+  "spots": [
+   "bed",
+   "couch"
+  ],
+  "desc": "늘 졸고 있어요. 깨우면 구름 펀치를 날려요.",
+  "look": "a sleepy fluffy sheep made of white clouds wearing a blue nightcap"
+ },
+ {
+  "id": 21,
+  "name": "밤톨박쥐",
+  "mood": "귀여움",
+  "type": "어둠",
+  "rar": 1,
+  "fly": 1,
+  "act": "swoop",
+  "atk": "claw",
+  "spots": [
+   "couch",
+   "clock"
+  ],
+  "desc": "밤톨만 한 꼬마 박쥐. 쏜살같이 내리꽂았다가 휙 올라가요.",
+  "look": "a tiny round chestnut-brown bat with oversized ears, tiny fangs and big shiny eyes, wings spread"
+ },
+ {
+  "id": 22,
+  "name": "붉은눈박쥐",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 1,
+  "act": "swarm",
+  "atk": "wave",
+  "spots": [
+   "bed"
+  ],
+  "desc": "꼭 셋이서 몰려다니는 흡혈박쥐. 초음파를 쏴요.",
+  "look": "a spooky purple vampire bat with tattered wings, glowing red eyes and sharp fangs, creepy but kid-friendly, wings spread"
+ },
+ {
+  "id": 23,
+  "name": "전등나방",
+  "mood": "재밌음",
+  "type": "전기",
+  "rar": 2,
+  "fly": 1,
+  "act": "zigzag",
+  "atk": "spark",
+  "spots": [
+   "tv",
+   "laptop"
+  ],
+  "desc": "불빛을 따라 지그재그로 날아요. 꼬리 전구가 번쩍!",
+  "look": "a fuzzy moth creature with a glowing lightbulb abdomen, feathery antennae and patterned wings spread"
+ },
+ {
+  "id": 24,
+  "name": "풍선해파리",
+  "mood": "귀여움",
+  "type": "물",
+  "rar": 1,
+  "fly": 1,
+  "act": "float",
+  "atk": "bubble",
+  "spots": [
+   "sink",
+   "bottle"
+  ],
+  "desc": "방 안을 둥둥 떠다니는 풍선 해파리. 물방울을 뿌려요.",
+  "look": "a floating translucent jellyfish shaped like a shiny party balloon with curly ribbon tentacles"
+ },
+ {
+  "id": 25,
+  "name": "종이비행기새",
+  "mood": "웃김",
+  "type": "바람",
+  "rar": 2,
+  "fly": 1,
+  "act": "circle",
+  "atk": "plane",
+  "spots": [
+   "book"
+  ],
+  "desc": "책장에서 접혀 나온 새. 빙글빙글 돌며 종이비행기를 날려요.",
+  "look": "a goofy bird creature folded from colorful origami paper, flying with paper wings spread"
+ },
+ {
+  "id": 26,
+  "name": "눈알날개",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 1,
+  "act": "sniper",
+  "atk": "wave",
+  "spots": [
+   "tv",
+   "laptop"
+  ],
+  "desc": "커다란 눈 하나에 박쥐 날개. 멀리서 빤히 노려보다 쏴요.",
+  "look": "a big floating eyeball creature with small bat wings and a few red veins, creepy but kid-friendly"
+ },
+ {
+  "id": 27,
+  "name": "꼬마용",
+  "mood": "재밌음",
+  "type": "불",
+  "rar": 3,
+  "fly": 1,
+  "act": "fly8",
+  "atk": "fire",
+  "spots": [
+   "oven",
+   "microwave"
+  ],
+  "desc": "오븐 열기에 알이 부화했어요. 작은 날개로 날며 불을 뿜어요.",
+  "look": "a chubby red baby dragon with tiny wings, little horns and a puff of flame from its mouth"
+ },
+ {
+  "id": 28,
+  "name": "장판두더지",
+  "mood": "웃김",
+  "type": "바위",
+  "rar": 1,
+  "fly": 0,
+  "ground": 1,
+  "act": "burrow",
+  "atk": "rock",
+  "spots": [],
+  "desc": "장판 밑을 파고 다니는 두더지. 쏙 나왔다 쏙 들어가요.",
+  "look": "a chubby brown mole with a big pink nose, goofy buck teeth and large digging claws, shown from the waist up as if popping out of the floor"
+ },
+ {
+  "id": 29,
+  "name": "헬멧두더지",
+  "mood": "귀여움",
+  "type": "바위",
+  "rar": 2,
+  "fly": 0,
+  "ground": 1,
+  "act": "burrow",
+  "atk": "rock",
+  "spots": [],
+  "desc": "전등 달린 헬멧을 쓴 꼬마 두더지. 흙덩이를 던져요.",
+  "look": "a cute pale-yellow baby mole wearing a tiny miner's hard hat with a lamp, sleepy happy eyes, shown from the waist up as if popping out of the floor"
+ },
+ {
+  "id": 30,
+  "name": "가시두더지",
+  "mood": "무서움",
+  "type": "어둠",
+  "rar": 3,
+  "fly": 0,
+  "ground": 1,
+  "act": "burrow",
+  "atk": "claw",
+  "spots": [],
+  "desc": "등에 가시가 돋은 두더지. 바닥에서 솟구쳐 할퀴어요.",
+  "look": "a spiky dark mole-like creature with glowing orange eyes, sharp claws and back spines, creepy but kid-friendly, shown from the waist up as if popping out of the floor"
+ }
+]
