@@ -27,6 +27,9 @@
 | ⑤ 결과 장부 | 판단(예측) → 실제 결과 → 채점 → 신뢰도 | `core/fusion/outcomes.jsonl`(모든 과목 공통 예측·채점) + 이미 있는 성적(Picker `chart/db/grades.json`, 결정 채점 `core/decisions/scoreboard.json`) → `trust.json`·`pending.json`·`trust_log.jsonl` | 각 과목이 예측을 적고, 서버 fusion-score(매일 23:40, 코드)가 숫자 채점·신뢰도, 말로 된 결과는 일요일 브리핑의 top 등급이 grade 줄 |
 - 저장 세 층(`core/storage/README.md`): 깃허브 90일 → 서버 7~14일 → **드라이브 영구**. 주 1회 일요일 브리핑 예약이 `core/fusion/`·`core/decisions/`·`core/ops/ask/` 전체를 드라이브 `AI/원장 보관/fusion/<YYYY-MM-DD>/`에 사본(서버에는 드라이브 토큰이 없어 브리핑 예약의 드라이브 연결로).
 
+- **대화 → 위키 주간 정리(2026-12-03 선생님 "나랑 하는 대화는 다 들어가는 게 아니고 핵심만, 정리해서")**: 일요일 융합 브리핑은 지난 7일 출퇴근 대화가 남긴 비공개 seoks-ledger `wiki/생각장부.md`(새 생각·증거·어제 배운 것)와 `wiki/대화재료/`를 읽고, 오래 갈 핵심(관심사·투자 생각·판단 기준)만 `wiki/선생님.md` 해당 절에 한두 줄로 정리해 넣는다. 그날 시세·잡담은 넣지 않는다. 대화 중 바로 넣은 줄과 겹치면 합친다.
+
+
 ## 3. 결과로 가리기 — 과목 신뢰도
 - 모든 판단은 **예측 한 줄**로 `core/fusion/outcomes.jsonl`에 남긴다: `{kind:"predict", id, at, subject, area, claim, check:{what, when, success}, confidence}` — 채점은 `{kind:"grade", ref, at, score:1|0.5|0, why, by}`. 투자 앱은 자기 장부(Picker 판정 기록 등)가 따로 있으면 그것도 fusion-score가 읽는다(예: Nova "이 결의 글은 별 4 이상", 게임 "이 수정 뒤 플레이 시간 늘어남", 수업 "이 활동 뒤 이해도").
 - 결과가 나오면 채점(맞음 1 / 틀림 0 / 부분 0.5, 이유 한 줄). 숫자는 자동(코드), 말로 된 결과는 `top` 등급이 판정.
