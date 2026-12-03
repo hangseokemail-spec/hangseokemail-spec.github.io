@@ -242,7 +242,8 @@ zones = wind['zones']
 zn = [z['name'] for z in zones if wind['w'][-1] >= z['from']][-1]
 e['needles'] = {
     'direction': {'pct': wind['pct3y'][-1], 'label': f"점수 {wind['w'][-1]} {zn}",
-                  'note': f"1주 전 {wind['pct3y'][-6]}백분위. 80 이상이면 공포가 지나간 뒤 구간."},
+                  'note': f"1주 전 {wind['pct3y'][-6]}백분위. 80 이상이면 공포가 지나간 뒤 구간."
+                          + (f" 유동성 {(wind.get('liq_ext') or [None])[-1]} — 지표는 엇갈림(풍향계 유동성 탭)." if (wind.get('liq_ext') or [None])[-1] else "")},
     'risk': {'value': mt['top_score'], 'label': mt['top_band'], 'items': mt.get('top_items'),
              'note': f"바닥 점수 {mt['bottom_score']}({mt['bottom_band']}), 권고 노출 {mt['exposure']}%."}}
 e['edition'], e['asof'] = ED, od.get('asof', e.get('asof'))

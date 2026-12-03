@@ -46,7 +46,7 @@
 - 범위: etf-tracker·seoks-ledger·허브 core/etf·core/kick만(아침 창 04:20~08:45 — chart/·desk/·core/bridge·seoks·news 안 건드림). 토큰 한도 60만.
 - 실행: A 실행기(급함)
 
-## O-etf-6 키움 REST API로 액티브 ETF NAV·괴리율 매일 — 서버 작업 (12/3 04:55 전략실, 선생님 04:44~04:51 "키움 API를 서버에서, 컴퓨터 꺼져도 매일")  [상태: 새로 — 남은 일 하나: 08:45 뒤(09:17 정기 실행) `wip/O-etf-6` 갈래(desk/index.html 한 커밋 4223d16)를 main에 합치고 seoks.app/desk/#etf에서 'NAV와 장 가격' 칸·ETF 카드 괴리율 줄이 보이는지 본 뒤 [상태: 완료]. 서버 작업·첫 실행은 끝(12/3 04:59 53/53, 회신 replies/2026-12-03-0503-etf-O-etf-6.md)]
+## O-etf-6 키움 REST API로 액티브 ETF NAV·괴리율 매일 — 서버 작업 (12/3 04:55 전략실, 선생님 04:44~04:51 "키움 API를 서버에서, 컴퓨터 꺼져도 매일")  [상태: 새로 — 남은 일 하나: 08:45 뒤(09:17 정기 실행) `wip/O-etf-6` 갈래(desk/index.html 한 커밋 4223d16)를 main에 합치고 seoks.app/desk/#etf에서 'NAV와 장 가격' 칸·ETF 카드 괴리율 줄이 보이는지 본 뒤 [상태: 완료(2026-12-03 12:30 — A 실행기: wip/O-etf-6 desk 한 커밋을 main에 옮김(74d4273e), seoks.app/desk/ 괴리율 줄 확인 — 같은 회신)]. 서버 작업·첫 실행은 끝(12/3 04:59 53/53, 회신 replies/2026-12-03-0503-etf-O-etf-6.md)]
 - 배경: 선생님이 키움 개발자센터 앱키에 서버 IP 3.34.169.45 허용 등록, 04:50 서버에 KIWOOM_APP_KEY·KIWOOM_APP_SECRET(실전, 조회 전용) 넣음. `seoks-secret --list`는 secrets.example에 있는 이름만 보여 줌.
 - 할 일: ① secrets.example에 두 이름 ② 서버 작업 `etf-kiwoom-nav`(signal, 평일 16:25 + 예비 18:05) — ka40003(ETF일별추이)로 board.json의 ETF마다 최근 거래일 종가·NAV·괴리율·추적오차율(÷100)·거래량 → core/etf/nav.json, 주문·계좌 TR 금지, 키 없으면 skip-secret ③ core/kick/etf-kiwoom-nav.txt로 한 번 돌려 확인(8030 = 모드 불일치, IP 미등록 오류는 그대로 회신) ④ 08:45 뒤 desk/index.html Active ETF 카드에 '괴리율 ±x.xx%' 한 줄 + 'NAV보다 비싸게/싸게 거래된 ETF' 각 3개(nav.json 없으면 안 보임, wind.js 영향 없음, 사실만) ⑤ 회신·STATUS·ops(키움 호출 수).
 - 실행: A 실행기
