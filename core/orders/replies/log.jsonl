@@ -6,3 +6,4 @@
 {"t": "2026-12-03 19:31", "order": "signal-20261203-2040-city-monster", "by": "신호 수신기", "result": "헌터 필드 등록 — 가판대 놀이 카드 hunter·routes/B표/WIKI 명부, 자료실은 21:17 정리 대기, 놀이 8장 탭 나누기 선생님 확인", "app": "city-monster"}
 {"t": "2026-12-03 21:20", "order": "O-etf-4", "by": "A 실행기 21:17", "result": "완료 — 12/3 판 그날 49/53·비교 53/53, 남은 RISE 2(컴퓨터 예약 채팅 몫)·HANARO 2(예비 회차)"}
 {"t": "2026-12-03 21:21", "order": "O-etf-새원천정리", "by": "A 실행기 21:17", "result": "완료 — core/etf/README.md 원천 한 장 표·etf-tracker 지침 한 줄(3933a24)", "commit": "c2bce7a9"}
+{"t": "2026-12-03 21:25", "order": "signal-dangol-1203", "by": "A 실행기 일꾼", "result": "단골집·명화 탐정 편지 12장 처리 — 위키 12절·선생님 편·허브 CLAUDE.md 단골집 줄 갱신, 카드는 이미 맞아 손대지 않음", "commit": "765a5f69"}
