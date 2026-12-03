@@ -44,15 +44,10 @@
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "75936cb992a4",
-  "updated": "2026-12-03 16:43 KST",
-  "open": [
-   "O-paper-키움수급",
-   "O-paper-가벼운읽기",
-   "O-paper-읽기그림자",
-   "O-paper-생각장부"
-  ],
-  "pending": true,
+  "hash": "eb44428da974",
+  "updated": "2026-12-03 18:57 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
