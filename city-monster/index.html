@@ -36,9 +36,10 @@ h1,h2,.btn,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <section id="start" class="screen on">
   <div id="hero"></div>
   <h1>생활 속<br>몬스터 잡기</h1>
-  <p>우리 동네를 걸으면 몬스터가 나타나요. 가까이 가서 카메라로 찾고, 위로 쓸어 던져 잡아 도감을 채우세요.</p>
-  <div class="row"><button class="btn" id="go">탐험 시작</button><button class="btn ghost" id="dexBtn0">도감</button></div>
-  <p class="note">위치·카메라·동작 센서 허용을 물어봐요. 위치는 이 폰 안에서만 쓰고 어디에도 보내지 않아요.<br>걸으면서 화면만 보지 마세요. 차도 근처에서는 하지 않아요.</p>
+  <p>우리 동네를 걸으면 몬스터가 나타나요. 가까이 가서 카메라로 찾고, 불덩이와 화살로 물리쳐 도감을 채우세요.</p>
+  <div class="row"><button class="btn" id="homeGo">집 안 탐험</button><button class="btn" id="go">동네 탐험</button><button class="btn ghost" id="dexBtn0">도감</button></div>
+  <p style="font-size:14px">집 안 탐험: 카메라로 방을 비추면 TV·소파·화분 같은 물건 위에 몬스터가 숨어 있어요.</p>
+  <p class="note">위치·카메라·동작 센서 허용을 물어봐요. 위치와 카메라 화면은 이 폰 안에서만 쓰고 어디에도 보내지 않아요.<br>걸으면서 화면만 보지 마세요. 차도 근처에서는 하지 않아요.</p>
 </section>
 
 <!-- 지도 화면 -->
@@ -66,11 +67,36 @@ h1,h2,.btn,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mon{position:absolute;width:150px;height:150px;left:0;top:0;transform:translate(-50%,-50%);transition:opacity .3s}
 #mon svg{width:100%;height:100%;animation:bob 1.2s ease-in-out infinite;filter:drop-shadow(0 10px 6px rgba(0,0,0,.35))}
-#ball{position:absolute;width:64px;height:64px;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);touch-action:none}
+#ball{display:none}
+#cross{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;z-index:3;transition:transform .15s}
+#cross.on{transform:translate(-50%,-50%) scale(1.2)}#cross.on circle,#cross.on path{stroke:#ff3b30}
+#arms{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:none;justify-content:center;gap:26px;z-index:6}
+.wbtn{width:84px;height:84px;border-radius:50%;border:3px solid #fff;color:#fff;font-family:Jua;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.4);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wbtn svg{width:34px;height:34px}.wbtn.cd{opacity:.45}
+#wFire{background:radial-gradient(circle at 40% 35%,#ffb347,#e2470f)}#wArrow{background:radial-gradient(circle at 40% 35%,#8fd3ff,#2b6cb0)}
+#hpw{position:absolute;left:15%;right:15%;top:-14px;height:10px;border-radius:6px;background:rgba(0,0,0,.45);border:2px solid #fff;overflow:hidden}
+#hpf{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3b30,#ffd23f 60%,#7ed957);transition:width .25s}
+.shot{position:absolute;left:0;top:0;pointer-events:none;z-index:7}
+.shot.fire{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff6b0 10%,#ffb020 40%,#ff4d00 70%,rgba(255,77,0,0) 72%);box-shadow:0 0 30px 12px rgba(255,120,0,.7)}
+.boom{position:absolute;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:7;background:radial-gradient(circle,#fff 0,#ffd23f 30%,#ff5a00 60%,rgba(255,90,0,0) 70%);animation:boom .45s ease-out forwards}
+@keyframes boom{to{width:220px;height:220px;opacity:0}}
+.dmg{position:absolute;transform:translate(-50%,-50%);font-family:Jua;font-size:30px;color:#fff;-webkit-text-stroke:1.5px #10231b;pointer-events:none;z-index:8;animation:dmg .8s ease-out forwards}
+@keyframes dmg{to{transform:translate(-50%,-160%);opacity:0}}
+#mon.hurt svg{filter:brightness(2.2) drop-shadow(0 0 10px #fff)}
+#mon.dead{transition:transform .6s,opacity .6s;transform:translate(-50%,-50%) scale(.1) rotate(200deg);opacity:0}
 #arTop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:5}
 #hint{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:15px}
 #arrow{position:absolute;top:50%;font-size:40px;color:#fff;text-shadow:0 2px 6px #000;display:none;transform:translateY(-50%)}
 #flyBall{position:absolute;width:64px;height:64px;display:none;pointer-events:none}
+.box{position:absolute;border:2px solid rgba(200,241,105,.8);border-radius:10px;pointer-events:none;transition:all .25s}
+.box span{position:absolute;left:-2px;top:-24px;background:rgba(200,241,105,.92);color:#10231b;font-size:12px;padding:1px 8px;border-radius:8px;white-space:nowrap}
+#peek{position:absolute;width:110px;height:70px;overflow:hidden;display:none;transform:translateX(-50%);z-index:4}
+#peek div{position:absolute;left:0;top:0;width:110px;height:110px;animation:peek 1.4s ease-in-out infinite}
+@keyframes peek{0%,100%{transform:translateY(45%)}50%{transform:translateY(-12%)}}
+#peekBubble{position:absolute;display:none;z-index:5;background:#fff;border-radius:14px;padding:4px 10px;font-family:Jua;font-size:15px;transform:translate(-50%,-100%);box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+#found{position:absolute;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top));display:none;flex-wrap:wrap;gap:6px;z-index:5}
+@keyframes jump{0%{transform:translate(-50%,-10%) scale(.6)}60%{transform:translate(-50%,-90%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1)}}
+#mon.jump{animation:jump .6s ease-out}
 #result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,30,20,.55);z-index:9}
 #result .card{background:var(--paper);border-radius:24px;padding:22px;text-align:center;width:min(320px,86vw)}
 #result h2{margin:6px 0;font-size:28px}
@@ -80,8 +106,11 @@ h1,h2,.btn,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="arTop"><button class="btn ghost" id="back">← 지도</button><div class="chip" id="arInfo"></div></div>
   <div id="arrow"></div>
   <div id="mon"></div>
-  <div id="hint">폰을 들어 몬스터를 찾고, 공을 위로 쓸어 던지세요</div>
+  <div id="boxes"></div><div id="found"></div><div id="peek"><div></div></div><div id="peekBubble">!</div>
+  <div id="hint">조준점에 몬스터를 맞추고 불덩이나 화살을 쏘세요</div>
   <div id="ball"></div>
+  <svg id="cross" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="3"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="3" fill="#fff"/></svg>
+  <div id="arms"><div class="wbtn" id="wFire"><svg viewBox="0 0 40 40"><path d="M20 3c4 8 12 12 12 22a12 12 0 01-24 0c0-6 3-9 6-12 0 5 2 7 4 7-2-6 0-12 2-17z" fill="#fff6b0"/></svg>불덩이</div><div class="wbtn" id="wArrow"><svg viewBox="0 0 40 40"><path d="M20 3l7 10h-5v18h-4V13h-5z" fill="#fff"/><path d="M16 31l4 6 4-6" fill="none" stroke="#fff" stroke-width="2.5"/></svg>화살</div></div>
   <div id="flyBall"></div>
   <div id="result"><div class="card"><div id="resPic"></div><h2 id="resT"></h2><p id="resP"></p><button class="btn" id="resOk">확인</button></div></div>
 </section>
@@ -105,7 +134,7 @@ h1,h2,.btn,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 </section>
 
 <div id="toast"></div>
-<div class="ver">v0.1</div>
+<div class="ver">v0.3</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -195,54 +224,123 @@ $('summon').onclick=()=>{if(!me){toast('위치를 먼저 찾아야 해요');retu
  extra.push({key:'t'+Date.now(),m,pos});drawMons();toast(`${m.name}이(가) ${Math.round(d)}m 근처에 나타났어요!`)};
 
 // ---------- 잡기 화면 ----------
-let cur=null,stream=null,raf=0,throws=0,busy=false,wig=0;
+let cur=null,stream=null,raf=0,throws=0,busy=false,wig=0,mode='geo';
 function tryCatch(s){if(!me)return;const d=dist(me,s.pos);
  if(speed>4.2){toast('멈춰 서서 잡아요');return}
  if(d>CATCH_R){toast(`${Math.round(d)}m 떨어져 있어요. ${Math.round(d-CATCH_R)+1}m 더 가까이!`);return}
  openAR(s,d)}
-async function openAR(s,d){cur={s,b:bearing(me,s.pos),d};throws=0;busy=false;show('arS');
- $('mon').innerHTML=svg(s.m);$('mon').style.opacity=1;$('ball').innerHTML=BALL;$('flyBall').innerHTML=BALL;$('ball').style.visibility='visible';
+async function openAR(s,d){mode='geo';homeUI(false);cur={s,b:bearing(me,s.pos),d};throws=0;busy=false;show('arS');
+ setMon(s.m);$('mon').style.opacity=1;arms(true);
  $('arInfo').textContent=`${s.m.name} · ${s.m.type} · ${Math.round(d)}m`;
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('cam').srcObject=stream}catch(e){toast('카메라를 못 켜서 배경 화면으로 할게요')}
  cancelAnimationFrame(raf);loop()}
 function monXY(){const W=innerWidth,H=innerHeight;wig+=.02;let x=W/2+Math.sin(wig)*W*.08,y=H*.42;
  if(heading!=null){const off=((cur.b-heading+540)%360)-180;x=W/2+off/60*W+Math.sin(wig)*14;y=H*.45+(beta-85)*H/45}
  y=Math.max(H*.12,Math.min(H*.7,y));return{x,y}}
-function loop(){if(!cur)return;const p=monXY(),W=innerWidth,m=$('mon');m.style.left=p.x+'px';m.style.top=p.y+'px';
+function loop(){if(!cur)return;const p=monXY(),W=innerWidth,m=$('mon');p.x+=dg.x;m.style.left=p.x+'px';m.style.top=p.y+'px';
  const sc=Math.max(.55,Math.min(1.3,40/Math.max(cur.d,8)+.45));m.style.width=m.style.height=150*sc+'px';
  const a=$('arrow');if(p.x<-40){a.style.display='block';a.style.left='10px';a.textContent='◀'}else if(p.x>W+40){a.style.display='block';a.style.left=(W-50)+'px';a.textContent='▶'}else a.style.display='none';
  raf=requestAnimationFrame(loop)}
-function closeAR(){cancelAnimationFrame(raf);cur=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}show('mapS');setTimeout(()=>map.invalidateSize(),50)}
+function closeAR(){cancelAnimationFrame(raf);cur=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ if(mode==='home'){homeStop();show('start');return}show('mapS');setTimeout(()=>map.invalidateSize(),50)}
 $('back').onclick=closeAR;
 
-// 위로 쓸어 던지기
-let t0=null;const ball=$('ball');
-ball.addEventListener('pointerdown',e=>{if(busy)return;t0={x:e.clientX,y:e.clientY,t:performance.now()};ball.setPointerCapture(e.pointerId)});
-ball.addEventListener('pointerup',e=>{if(!t0||busy)return;const dx=e.clientX-t0.x,dy=e.clientY-t0.y,dt=performance.now()-t0.t;t0=null;
- if(dy>-50){toast('위로 힘껏 쓸어 올려요',1000);return}throwBall(dx,dy,dt)});
-function throwBall(dx,dy,dt){busy=true;throws++;const W=innerWidth,H=innerHeight,br=ball.getBoundingClientRect();
- const sx=br.left+br.width/2,sy=br.top+br.height/2,pow=Math.min(1.4,(-dy/Math.max(dt,60))*0.9);
- const tx=sx+dx*1.8,ty=Math.max(H*.08,sy-H*.55*pow);ball.style.visibility='hidden';const f=$('flyBall');f.style.display='block';
- const T=650,st=performance.now();
- (function step(n){const k=Math.min(1,(n-st)/T),x=sx+(tx-sx)*k,y=sy+(ty-sy)*k-Math.sin(k*Math.PI)*H*.12,s=1-k*.55;
-  f.style.left=(x-32*s)+'px';f.style.top=(y-32*s)+'px';f.style.width=f.style.height=64*s+'px';
-  if(k<1)return requestAnimationFrame(step);
-  const mr=$('mon').getBoundingClientRect(),cx=mr.left+mr.width/2,cy=mr.top+mr.height/2;
-  if(Math.hypot(x-cx,y-cy)<mr.width*.45)hit(x,y);else miss()})(st)}
-function miss(){$('flyBall').style.display='none';
- if(throws>=6)return flee();toast('빗나갔어요!',900);setTimeout(()=>{ball.style.visibility='visible';busy=false},500)}
-function hit(){const m=cur.s.m;$('mon').style.opacity=0;let n=0;const f=$('flyBall');
- const shake=setInterval(()=>{f.style.transform=`rotate(${n%2?-18:18}deg)`;n++;if(n<6)return;clearInterval(shake);f.style.transform='';
-  const luck=Math.random()<m.p; if(luck)win();else{f.style.display='none';$('mon').style.opacity=1;toast('공에서 튀어나왔어요!',1100);if(throws>=6)return flee();ball.style.visibility='visible';busy=false}},260)}
+// ---------- 전투: 조준점에 맞추고 불덩이·화살 ----------
+const WEP={fire:{dmg:[26,38],r:38,T:420,cd:900},arrow:{dmg:[13,20],r:6,T:160,cd:320}};
+// 상성: 불덩이는 풀·바람에 잘 통하고 물·바위엔 약함 / 화살은 바람에 잘 통하고 바위엔 약함
+const EFF={fire:{풀:1.5,바람:1.5,물:.5,바위:.6},arrow:{바람:1.6,바위:.5,전기:1.2}};
+let hp=0,maxhp=100,cool={fire:0,arrow:0},dg={x:0,tx:0},fightT=0;
+function setMon(m){const e=$('mon');e.classList.remove('dead','hurt');e.innerHTML=svg(m)+'<div id="hpw"><i id="hpf"></i></div>';
+ maxhp=hp=Math.round(60/m.p);dg={x:0,tx:0};busy=false;fightT=performance.now()+45000}
+function arms(on){$('arms').style.display=on?'flex':'none';$('cross').style.display=on?'block':'none'}
+function aimed(){const r=$('mon').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;return Math.hypot(innerWidth/2-cx,innerHeight/2-cy)<r.width*.42}
+function tick(){if(!cur||busy||$('mon').style.opacity==='0')return;$('cross').classList.toggle('on',aimed());
+ dg.x+=(dg.tx-dg.x)*.06;if(Math.random()<.008)dg.tx=(Math.random()-.5)*innerWidth*.5;
+ const left=Math.ceil((fightT-performance.now())/1000);if(fightT){if(left<=0){busy=true;arms(false);return flee()}$('arInfo').textContent=`${cur.s.m.name} · ${cur.s.m.type} · ${left}초`}}
+function shoot(k){if(!cur||busy)return;const n=performance.now();if(n<cool[k])return;const w=WEP[k];cool[k]=n+w.cd;
+ const btn=$(k==='fire'?'wFire':'wArrow');btn.classList.add('cd');setTimeout(()=>btn.classList.remove('cd'),w.cd);
+ const W=innerWidth,H=innerHeight,sx=W/2+(k==='fire'?-40:40),sy=H-120,tx=W/2,ty=H/2,e=document.createElement('div');e.className='shot '+k;
+ if(k==='arrow')e.innerHTML='<svg width="18" height="70" viewBox="0 0 18 70"><path d="M9 0l8 14H11v44H7V14H1z" fill="#e8f4ff" stroke="#10231b" stroke-width="1.5"/><path d="M3 58l6 10 6-10z" fill="#ff5a5a"/></svg>';
+ $('arS').appendChild(e);const ang=Math.atan2(tx-sx,sy-ty)*180/Math.PI;
+ (function step(t){const q=Math.min(1,(t-n)/w.T),x=sx+(tx-sx)*q,y=sy+(ty-sy)*q-(k==='fire'?Math.sin(q*Math.PI)*60:0),sc=1-q*.5;
+  e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${k==='arrow'?ang:0}deg) scale(${sc})`;
+  if(q<1)return requestAnimationFrame(step);e.remove();impact(k,tx,ty)})(n)}
+function fx(cls,x,y,txt){const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(txt)e.textContent=txt;$('arS').appendChild(e);setTimeout(()=>e.remove(),900)}
+function impact(k,x,y){if(!cur||busy)return;if(k==='fire')fx('boom',x,y);
+ const r=$('mon').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(x-cx,y-cy),rad=r.width*.42;
+ if(d>rad+WEP[k].r){fx('dmg',x,y-30,'빗나감');return}
+ const w=WEP[k],m=cur.s.m,ef=EFF[k][m.type]||1,crit=k==='arrow'&&d<rad*.35;
+ let dm=Math.round((w.dmg[0]+Math.random()*(w.dmg[1]-w.dmg[0]))*ef*(crit?2:1));hp=Math.max(0,hp-dm);
+ fx('dmg',cx,r.top+20,(crit?'정중앙! ':'')+dm);if(ef>1)toast('잘 통해요!',700);else if(ef<1)toast('잘 안 통해요…',700);
+ const mo=$('mon');mo.classList.add('hurt');setTimeout(()=>mo.classList.remove('hurt'),120);if(navigator.vibrate)navigator.vibrate(40);
+ $('hpf').style.width=(hp/maxhp*100)+'%';if(Math.random()<.45)dg.tx=(Math.random()-.5)*innerWidth*.55;
+ if(hp<=0){busy=true;arms(false);mo.classList.add('dead');setTimeout(win,650)}}
+$('wFire').addEventListener('pointerdown',e=>{e.preventDefault();shoot('fire')});
+$('wArrow').addEventListener('pointerdown',e=>{e.preventDefault();shoot('arrow')});
+setInterval(tick,30);
 function win(){const s=cur.s,m=s.m;caught[s.key]=Date.now();sv('cm-caught-v1',prune(caught));
  const e=dex[m.id]||{n:0,first:new Date().toLocaleDateString('ko-KR')};e.n++;dex[m.id]=e;sv('cm-dex-v1',dex);
  if(mks[s.key]){map.removeLayer(mks[s.key]);delete mks[s.key]}updCnt();
- result(m,`${m.name}을(를) 잡았어요!`,e.n===1?'도감에 새로 올렸어요.':`${e.n}마리째예요.`)}
-function flee(){result(cur.s.m,'도망쳤어요…','다음에 다시 만나요.',true)}
-function result(m,t,p,gone){$('flyBall').style.display='none';$('resPic').innerHTML=`<div style="width:120px;height:120px;margin:auto;${gone?'opacity:.35':''}">${svg(m)}</div>`;
+ result(m,`${m.name}을(를) 물리쳤어요!`,e.n===1?'도감에 새로 올렸어요.':`${e.n}번째로 물리쳤어요.`)}
+function flee(){if(mode==='home'&&tgt)fled[tgt.c]=Date.now()+3e5;result(cur.s.m,'도망쳤어요…','다음에 다시 만나요.',true)}
+function result(m,t,p,gone){arms(false);fightT=0;$('flyBall').style.display='none';$('resPic').innerHTML=`<div style="width:120px;height:120px;margin:auto;${gone?'opacity:.35':''}">${svg(m)}</div>`;
  $('resT').textContent=t;$('resP').textContent=p;$('result').style.display='flex'}
-$('resOk').onclick=()=>{$('result').style.display='none';closeAR()};
+$('resOk').onclick=()=>{$('result').style.display='none';if(mode==='home')homeReset();else closeAR()};
 function prune(o){const lim=Date.now()-864e5;for(const k in o)if(o[k]<lim)delete o[k];return o}
+
+
+// ---------- 집 안 탐험: 카메라 속 물건을 폰 안에서 알아보고(COCO-SSD) 그 위에 몬스터를 숨김 ----------
+const SPOTS={tv:['TV',3],laptop:['노트북',3],remote:['리모컨',3],keyboard:['키보드',3],'cell phone':['휴대폰',3],mouse:['마우스',3],
+ 'potted plant':['화분',0],vase:['꽃병',0],refrigerator:['냉장고',1],sink:['싱크대',1],bottle:['병',1],cup:['컵',1],
+ microwave:['전자레인지',2],oven:['오븐',2],toaster:['토스터',2],clock:['시계',2],couch:['소파',4],bed:['침대',4],'teddy bear':['인형',4],
+ chair:['의자',5],'dining table':['식탁',5],book:['책',5],backpack:['가방',4],suitcase:['여행가방',5]};
+let model=null,detOn=false,hs='scan',tgt=null,fled={},boxEls=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+function hasMon(c){return rng(hash(c,today()))()<.7&&!caught['home:'+c+':'+today()]&&!(fled[c]>Date.now())}
+function homeUI(on){arms(!on);$('found').style.display=on?'flex':'none';$('boxes').innerHTML='';boxEls=[];
+ $('peek').style.display='none';$('peekBubble').style.display='none'}
+function loadJS(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function openHome(){mode='home';hs='scan';tgt=null;cur=null;show('arS');homeUI(true);$('mon').style.opacity=0;$('ball').innerHTML=BALL;$('flyBall').innerHTML=BALL;
+ $('arInfo').textContent='집 안 탐험';$('hint').textContent='몬스터 탐지기를 준비하는 중… (처음엔 10초쯤)';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});$('cam').srcObject=stream;await $('cam').play()}
+ catch(e){$('hint').textContent='카메라를 못 켰어요. 설정에서 카메라 허용을 켜 주세요';return}
+ try{if(!model){await loadJS('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await loadJS('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+  model=await cocoSsd.load({base:'lite_mobilenet_v2'})}}catch(e){$('hint').textContent='탐지기를 못 불러왔어요. 인터넷 연결을 확인해 주세요';return}
+ $('hint').textContent='방을 천천히 비춰 보세요. TV·소파·화분 근처에 숨어 있을지도!';detOn=true;detect();cancelAnimationFrame(raf);homeLoop()}
+function homeStop(){detOn=false;hs='scan';tgt=null;homeUI(false)}
+function homeReset(){hs='scan';tgt=null;cur=null;$('mon').style.opacity=0;$('mon').classList.remove('jump');arms(false);
+ $('hint').textContent='다른 물건도 비춰 보세요';}
+function toScreen(b){const v=$('cam'),vw=v.videoWidth,vh=v.videoHeight,W=innerWidth,H=innerHeight,k=Math.max(W/vw,H/vh),ox=(W-vw*k)/2,oy=(H-vh*k)/2;
+ return{x:b[0]*k+ox,y:b[1]*k+oy,w:b[2]*k,h:b[3]*k}}
+async function detect(){if(!detOn||mode!=='home')return;const v=$('cam');
+ if(v.readyState>=2&&v.videoWidth){let r=[];try{r=await model.detect(v,8,.45)}catch(e){}
+  const seen=r.filter(o=>SPOTS[o.class]).map(o=>({c:o.class,b:toScreen(o.bbox),sc:o.score}));
+  // 찾은 물건 표시
+  $('found').innerHTML=[...new Set(seen.map(o=>SPOTS[o.c][0]))].map(n=>`<span class="chip">${n}</span>`).join('');
+  while(boxEls.length<seen.length){const d=document.createElement('div');d.className='box';d.innerHTML='<span></span>';$('boxes').appendChild(d);boxEls.push(d)}
+  boxEls.forEach((d,i)=>{const o=seen[i];if(!o||hs==='out'){d.style.display='none';return}d.style.display='block';
+   Object.assign(d.style,{left:o.b.x+'px',top:o.b.y+'px',width:o.b.w+'px',height:o.b.h+'px'});d.firstChild.textContent=SPOTS[o.c][0]});
+  // 숨은 몬스터 정하기·따라가기
+  if(tgt){const m=seen.filter(o=>o.c===tgt.c).sort((a,b)=>b.b.w*b.b.h-a.b.w*a.b.h)[0];
+   if(m){tgt.b=m.b;tgt.lost=0;tgt.n++}else if(++tgt.lost>8&&hs!=='out'){tgt=null;hs='scan';$('peek').style.display='none';$('peekBubble').style.display='none'}}
+  if(!tgt&&hs==='scan'){const c=seen.filter(o=>hasMon(o.c)).sort((a,b)=>b.b.w*b.b.h-a.b.w*a.b.h)[0];
+   if(c){const r2=rng(hash(c.c,today(),'mon'));let x=r2()*TOTW,mm=MONS[SPOTS[c.c][1]];if(r2()<.25)for(const k of MONS){if((x-=k.w)<0){mm=k;break}}
+    tgt={c:c.c,b:c.b,n:1,lost:0,m:mm,sb:{...c.b}}}}
+  if(tgt&&hs==='scan'&&tgt.n>=3){hs='peek';$('peek').firstChild.innerHTML=svg(tgt.m);$('peek').style.display='block';$('peekBubble').style.display='block';
+   $('hint').textContent=`${SPOTS[tgt.c][0]} 쪽에 뭔가 있어요! 눌러 보세요`;if(navigator.vibrate)navigator.vibrate(60)}}
+ setTimeout(detect,120)}
+function homeLoop(){if(mode!=='home'||!detOn)return;
+ if(tgt){const s=tgt.sb,b=tgt.b;for(const k of['x','y','w','h'])s[k]+=(b[k]-s[k])*.35;
+  if(hs==='peek'){const pk=$('peek'),top=s.y<90;pk.style.left=(s.x+s.w*.5)+'px';pk.style.top=(top?s.y+10:s.y-70)+'px';
+   $('peekBubble').style.left=(s.x+s.w*.5+40)+'px';$('peekBubble').style.top=(top?s.y+10:s.y-60)+'px'}
+  if(hs==='out'){const m=$('mon');m.style.left=(s.x+s.w*.5+dg.x+Math.sin(wig+=.03)*12)+'px';m.style.top=Math.max(110,Math.min(innerHeight*.62,s.y+s.h*.35))+'px'}}
+ raf=requestAnimationFrame(homeLoop)}
+$('peek').onclick=()=>{if(hs!=='peek'||!tgt)return;hs='out';$('peek').style.display='none';$('peekBubble').style.display='none';
+ const m=$('mon'),sz=Math.max(120,Math.min(200,tgt.sb.w*.6));m.style.width=m.style.height=sz+'px';setMon(tgt.m);m.style.opacity=1;
+ m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');boxEls.forEach(d=>d.style.display='none');
+ cur={s:{key:'home:'+tgt.c+':'+today(),m:tgt.m},d:5};busy=false;arms(true);
+ $('arInfo').textContent=`${tgt.m.name} · ${tgt.m.type}`;$('hint').textContent=`${tgt.m.name}이(가) 튀어나왔어요! 조준점에 맞추고 쏘세요`};
+$('homeGo').onclick=async()=>{await askSensors();openHome()};
 
 // ---------- 도감 ----------
 let from='start';
