@@ -127,6 +127,34 @@
         "stock": {"mode": "primary", "feeds": ["kr_etf_daily"], "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3"}
       }
     },
+    "tmdb": {
+      "name": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
+      "code": "core/data/feed_tmdb.py",
+      "keys": ["TMDB_API_KEY"],
+      "job": "media-tmdb 일 19:30(서버)",
+      "hub": "core/data/tmdb/status.json(받은 수·실패 수·시각만) — 작품 자료는 비공개 seoks-ledger snap/tmdb/latest.json",
+      "feeds": {
+        "titles": "단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳",
+        "trending": "이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40"
+      },
+      "consumers": {
+        "dangol": {"mode": "primary", "feeds": ["titles", "trending"], "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가"}
+      }
+    },
+    "kobis": {
+      "name": "KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용)",
+      "code": "core/data/feed_kobis.py",
+      "keys": ["KOBIS_API_KEY"],
+      "job": "media-kobis 일 19:30(서버)",
+      "hub": "core/data/kobis/status.json(받은 수·실패 수·시각만) — 작품 자료는 비공개 seoks-ledger snap/kobis/latest.json",
+      "feeds": {
+        "weekly": "주간 박스오피스(weekGb=0) 최근 4주 — 순위·영화명·movieCd·개봉일·주간/누적 관객·한국/외국",
+        "titles": "단골 책방 영화 후보 → movieCd·대표 국적·개봉일·(4주 안이면) 누적 관객"
+      },
+      "consumers": {
+        "dangol": {"mode": "primary", "feeds": ["weekly", "titles"], "use": "단골 책방 영상 탭 — 극장 흥행(누적 관객)·이번 주 박스오피스"}
+      }
+    },
     "ecos": {
       "name": "한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용)",
       "code": "core/data/feed_ecos.py",

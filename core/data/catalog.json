@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-03T06:52+09:00",
+ "updated": "2026-12-03T09:57+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -10,16 +10,17 @@
   "원자재": 2,
   "사건 확률": 4,
   "실적·기업": 10,
-  "뉴스·리포트": 8
+  "뉴스·리포트": 8,
+  "문화·콘텐츠": 4
  },
  "by_status": {
-  "공식": 18,
+  "공식": 22,
   "그림자": 54,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 5
  },
- "total": 87,
+ "total": 91,
  "new_today": [
   "alpaca:us_daily",
   "alpaca:us_live",
@@ -63,7 +64,11 @@
   "finnhub:earnings_cal",
   "finnhub:insider",
   "finnhub:reco",
-  "alpaca:news"
+  "alpaca:news",
+  "kobis:titles",
+  "kobis:weekly",
+  "tmdb:titles",
+  "tmdb:trending"
  ],
  "blocked": [
   {
@@ -99,8 +104,10 @@
   "DATA_GO_KR_KEY"
  ],
  "keys_unknown": [
+  "KOBIS_API_KEY",
   "TG_API_HASH",
-  "TG_API_ID"
+  "TG_API_ID",
+  "TMDB_API_KEY"
  ],
  "items": [
   {
@@ -143,7 +150,7 @@
    "freq": "06:12·06:26 예비(묵은 것만)·07:40 예비(묵은 것만)",
    "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-03 06:27",
+   "last": "2026-12-03 07:40",
    "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
    "status": "공식",
    "apps": [
@@ -216,7 +223,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:43",
+   "last": "2026-12-03 07:54",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -247,7 +254,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:43",
+   "last": "2026-12-03 07:54",
    "max_age_h": 71.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1280,7 +1287,7 @@
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 09:41",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1314,7 +1321,7 @@
    ],
    "note": "풀 HYG·IEF(수정종가)·HG=F·GC=F",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 07:51",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1659,7 +1666,7 @@
    "status": "그림자",
    "note": "aaii.com sentiment.xls",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 09:41",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1694,7 +1701,7 @@
    ],
    "note": "키움 ka10051 종합 줄",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 09:41",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1734,7 +1741,7 @@
    ],
    "note": "공동 시세 풀 일봉(S&P500 chart/db/universe.json, 나스닥100 nasdaq.com 목록 중 풀에 있는 것)",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 07:51",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1762,7 +1769,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-03 06:46",
+   "last": "2026-12-03 07:51",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1818,7 +1825,7 @@
    ],
    "note": "FINRA Reg SHO 일별 CNMSshvol",
    "since": "2026-12-03",
-   "last": "2026-12-03 05:42",
+   "last": "2026-12-03 09:41",
    "max_age_h": 63.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2534,7 +2541,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-03 05:39",
+   "last": "2026-12-03 08:11",
    "max_age_h": 10.5,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2734,9 +2741,121 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:43",
+   "last": "2026-12-03 07:54",
    "max_age_h": 15.0,
    "fresh": "ok",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kobis:titles",
+   "name": "단골 책방 영화 후보 → movieCd·대표 국적·개봉일·(4주 안이면) 누적 관객",
+   "cat": "문화·콘텐츠",
+   "source": "KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용)",
+   "keys": [
+    "KOBIS_API_KEY"
+   ],
+   "jobs": [
+    "media-kobis"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/kobis/status.json",
+   "hub": "core/data/kobis/status.json",
+   "read": "json core/data/kobis/status.json · 코드 core/data/feed_kobis.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 — 극장 흥행(누적 관객)·이번 주 박스오피스",
+     "name": "단골 책방"
+    }
+   ],
+   "max_age_h": 171.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "kobis:weekly",
+   "name": "주간 박스오피스(weekGb=0) 최근 4주 — 순위·영화명·movieCd·개봉일·주간/누적 관객·한국/외국",
+   "cat": "문화·콘텐츠",
+   "source": "KOBIS 영화진흥위원회 오픈API(kobis.or.kr, 무료 키, 조회 전용)",
+   "keys": [
+    "KOBIS_API_KEY"
+   ],
+   "jobs": [
+    "media-kobis"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/kobis/status.json",
+   "hub": "core/data/kobis/status.json",
+   "read": "json core/data/kobis/status.json · 코드 core/data/feed_kobis.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 — 극장 흥행(누적 관객)·이번 주 박스오피스",
+     "name": "단골 책방"
+    }
+   ],
+   "max_age_h": 171.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "tmdb:titles",
+   "name": "단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳",
+   "cat": "문화·콘텐츠",
+   "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
+   "keys": [
+    "TMDB_API_KEY"
+   ],
+   "jobs": [
+    "media-tmdb"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/tmdb/status.json",
+   "hub": "core/data/tmdb/status.json",
+   "read": "json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가",
+     "name": "단골 책방"
+    }
+   ],
+   "max_age_h": 171.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
+   "id": "tmdb:trending",
+   "name": "이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40",
+   "cat": "문화·콘텐츠",
+   "source": "TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용)",
+   "keys": [
+    "TMDB_API_KEY"
+   ],
+   "jobs": [
+    "media-tmdb"
+   ],
+   "freq": "일 19:30",
+   "where": "core/data/tmdb/status.json",
+   "hub": "core/data/tmdb/status.json",
+   "read": "json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "dangol",
+     "mode": "primary",
+     "use": "단골 책방 영상 탭 추천 점수(평점·인기·볼 곳) — 비공개 서가",
+     "name": "단골 책방"
+    }
+   ],
+   "max_age_h": 171.0,
+   "fresh": "?",
    "first_seen": "2026-12-03"
   }
  ]

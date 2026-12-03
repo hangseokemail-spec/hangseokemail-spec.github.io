@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
+ "updated": "2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
  "lanes": [
   "codex",
   "live-chart",
@@ -4182,7 +4182,9 @@
     "NAVER_CLIENT_ID",
     "NAVER_CLIENT_SECRET",
     "KIWOOM_APP_KEY",
-    "KIWOOM_APP_SECRET"
+    "KIWOOM_APP_SECRET",
+    "TMDB_API_KEY",
+    "KOBIS_API_KEY"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
@@ -5605,6 +5607,116 @@
    "mem_src": "추정(표준 라이브러리, 요청 8번)",
    "need_1201": "아니오",
    "note": "O-hq-키확인(12/3 선생님 05:16 한국은행 키): ECOS 7계열(기준금리·원/달러·국고채 3년/10년·수출·M2·경상수지) 일별 400일·월별 60개월 + 100대 통계 오늘 값 → core/series/ecos_<id>.json·ecos_key100.json·ecos_status.json. 그림자(화면·점수에 안 씀) — 쓰는 곳 consumers.json sources.ecos. 12/3 05:32 첫 실행 한 번(once), 그 뒤 평일 18:20"
+  },
+  {
+   "name": "media-tmdb",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "env": [
+    "TMDB_API_KEY"
+   ],
+   "cron": [
+    "30 19 * * 0"
+   ],
+   "late_ok_min": 60,
+   "once": "2026-12-03T10:25",
+   "once_until": "2026-12-03T16:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/media-tmdb.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/feed_tmdb.py --ledger \"$RUNNER_TMP/ledger\" --status core/data/tmdb/status.json"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": [
+    {
+     "paths": [
+      "core/data/tmdb/status.json"
+     ],
+     "message": "TMDB 영화·드라마 상태 {kst_date} {kst_hm}(서버 media-tmdb) — 단골 책방 원천",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/tmdb"
+     ],
+     "message": "TMDB 영화·드라마 {kst_date} {kst_hm}(서버 media-tmdb) — 단골 책방 원천"
+    }
+   ],
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "단골 책방 편지 20261203-0808(선생님 08:07 TMDB 키): 비공개 seoks-ledger docs/dangol/video_titles.json 후보마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 + trending/week·discover(watch_region=KR) 영화·드라마 각 40편 → 비공개 snap/tmdb/latest.json·<날짜>.json, 허브엔 core/data/tmdb/status.json(수·시각만). 일 19:30(단골 책방 예약 20:41 전), 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-tmdb.txt. 약 300회 호출·1~2분"
+  },
+  {
+   "name": "media-kobis",
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "env": [
+    "KOBIS_API_KEY"
+   ],
+   "cron": [
+    "30 19 * * 0"
+   ],
+   "late_ok_min": 60,
+   "once": "2026-12-03T10:25",
+   "once_until": "2026-12-03T16:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/media-kobis.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/feed_kobis.py --ledger \"$RUNNER_TMP/ledger\" --status core/data/kobis/status.json"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": [
+    {
+     "paths": [
+      "core/data/kobis/status.json"
+     ],
+     "message": "KOBIS 박스오피스 상태 {kst_date} {kst_hm}(서버 media-kobis) — 단골 책방 원천",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/kobis"
+     ],
+     "message": "KOBIS 박스오피스 {kst_date} {kst_hm}(서버 media-kobis) — 단골 책방 원천"
+    }
+   ],
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "단골 책방 편지 20261203-0822(선생님 08:21 KOBIS 키): 주간 박스오피스(weekGb=0) 최근 4주(전체 + 한국 K로 국적 가름) + 후보 영화 searchMovieList → movieCd·국적·개봉일·4주 안이면 누적 관객 → 비공개 snap/kobis/latest.json·<날짜>.json, 허브엔 core/data/kobis/status.json. 일 19:30, 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-kobis.txt. 약 40회 호출(하루 3,000 한도)"
   },
   {
    "lane": "signal",

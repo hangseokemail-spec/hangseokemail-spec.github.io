@@ -28,12 +28,12 @@ HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '
 KST = dt.timezone(dt.timedelta(hours=9))
 RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/'
 
-CATS = ['미국 가격', '국내 가격', 'ETF', '매크로·유동성', '심리·포지션', '원자재', '사건 확률', '실적·기업', '뉴스·리포트']
+CATS = ['미국 가격', '국내 가격', 'ETF', '매크로·유동성', '심리·포지션', '원자재', '사건 확률', '실적·기업', '뉴스·리포트', '문화·콘텐츠']
 
 APP_NAMES = {
     'wind': '증시 풍향계', 'seoks': '증시 풍향계', 'picker': "Seok's Picker", 'stock': "Seok's Stock",
     'top100': 'TOP100', 'bridge': "Seok's Bridge", 'paper': 'Paper·SEOKONOMY', 'etf': 'Active ETF',
-    'etf_all': 'Active ETF', 'hq': '지휘 본부', 'guru13f': '구루 13F', 'prices_kr': '시세 풀(국내 일봉)',
+    'etf_all': 'Active ETF', 'hq': '지휘 본부', 'guru13f': '구루 13F', 'prices_kr': '시세 풀(국내 일봉)', 'dangol': '단골 책방',
 }
 APP_ID = {'wind': 'seoks', 'etf_all': 'etf'}  # 우편함 이름으로 맞춤
 
@@ -47,6 +47,7 @@ CAT_RULES = {
     'macro_more': '심리·포지션', 'macro_more:us_ratios': '매크로·유동성', 'macro_more:us_mmf': '매크로·유동성',
     'fred': '매크로·유동성', 'sec': '실적·기업', 'twse': '실적·기업', 'dramexchange': '실적·기업', 'customs': '실적·기업',
     'feed-reports': '뉴스·리포트', 'feed-blogs': '뉴스·리포트',
+    'tmdb': '문화·콘텐츠', 'kobis': '문화·콘텐츠',  # 12/3 단골 책방 영상 원천
 }
 MODE_STATUS = {'primary': '공식', 'pool': '공식', 'shadow': '그림자', 'display': '표시 전용', 'off': '쉼'}
 STATUS_RANK = {'공식': 0, '그림자': 1, '표시 전용': 2, '쉼': 3, '막힘': 4}
@@ -54,6 +55,7 @@ SRC_STATUS = {  # 원천 → (상태 파일, 그 안의 칸) — 마지막 갱�
     'kiwoom': ('core/data/kiwoom/status.json', None), 'alpaca': ('core/data/alpaca/status.json', None),
     'macro_free': ('core/data/macro_free/status.json', None), 'macro_more': ('core/data/macro_more/status.json', None), 'macro_us': ('core/data/macro_us_status.json', None),
     'ecos': ('core/series/ecos_status.json', None), 'datagokr_etf': ('core/data/krx_etf/status.json', None),
+    'tmdb': ('core/data/tmdb/status.json', None), 'kobis': ('core/data/kobis/status.json', None),
 }
 TS_KEYS = ('updated', 'at', 'made', 'checked_at', 'generated', 'generated_at', 'asof_kst', 'last_ok', 'built', 'ts', 'time')
 

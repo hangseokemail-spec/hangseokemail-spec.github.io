@@ -41,6 +41,8 @@
 | 원자재(유가·구리·금·DBC·COT) | 야후 · CFTC | 06:05(화~토) · 18:30(월~금) | `core/series/us_cmdty.json`(board·derived·candidates·cot·hist 2023-06~) |
 | VIX 기간 구조 | 야후(풀) | 06:12(prices-daily) | 풀 bars `^VIX9D`·`^VIX3M`·`^VIX6M` |
 | 한국 거시(ECOS) | 한국은행 ECOS | 평일 18:20(macro-ecos) | `core/series/ecos_<id>.json`(일별 400일·월별 60개월) · `ecos_key100.json` · `ecos_status.json` |
+| 영화·드라마 정보(단골 책방 후보·이번 주 인기) | TMDB | 일 19:30(media-tmdb) | 비공개 seoks-ledger `snap/tmdb/latest.json` · 허브 `core/data/tmdb/status.json`(수·시각만) |
+| 주간 박스오피스(4주)·영화 코드·누적 관객 | KOBIS(영화진흥위원회) | 일 19:30(media-kobis) | 비공개 seoks-ledger `snap/kobis/latest.json` · 허브 `core/data/kobis/status.json`(수·시각만) |
 | 미국 시장 폭(M10) | 풀 일봉 | 화~토 06:36·07:50(macro-more-daily) | `core/series/us_breadth.json` |
 | HYG÷IEF·구리÷금(M11·M12) | 풀 일봉 | 06:36·07:50 | `core/series/us_ratios.json` |
 | CBOE 풋콜·SKEW | CBOE | 06:36·07:50 | `core/series/us_cboe.json` |

@@ -46,6 +46,8 @@ INFO = {
     'ALPHAVANTAGE_KEY': ('Alpha Vantage 무료 키(실적 콜 녹취)', 'sudo seoks-secret ALPHAVANTAGE_KEY', 'alphavantage.co > Get Free API Key'),
     'SEC_UA': ('SEC 접속 이름(이름 + 메일)', 'sudo seoks-secret SEC_UA', '"Seoks Research 메일주소" 형식 — 키 아님'),
     'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
+    'TMDB_API_KEY': ('TMDB API 키(v3, 단골 책방 영상)', 'sudo seoks-secret TMDB_API_KEY', 'themoviedb.org > 설정 > API > API 키(짧은 v3 키)'),
+    'KOBIS_API_KEY': ('KOBIS 오픈API 키(영화진흥위원회, 단골 책방 영상)', 'sudo seoks-secret KOBIS_API_KEY', 'kobis.or.kr/kobisopenapi > 키 발급/조회'),
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
@@ -54,6 +56,7 @@ JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FI
             'nd-reddit-gemini': 'GEMINI_API_KEY', 'nd-gemini-tasks': 'GEMINI_API_KEY', 'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
             'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS',
             'etf-kiwoom-nav': 'KIWOOM', 'kiwoom-kr': 'KIWOOM', 'kiwoom-us': 'KIWOOM',
+            'media-tmdb': 'TMDB_API_KEY', 'media-kobis': 'KOBIS_API_KEY',
             'alpaca-daily': 'ALPACA', 'alpaca-live': 'ALPACA', 'alpaca-news': 'ALPACA'}
 
 
@@ -200,6 +203,26 @@ def c_anthropic(v):
     return by_status(code), None
 
 
+def c_tmdb(v):  # 12/3 단골 책방 — 설정 조회 한 번(가장 쌈)
+    code, _, _ = http('https://api.themoviedb.org/3/configuration?api_key=' + urllib.parse.quote(v))
+    return by_status(code, bad_codes=(401, 403)), None
+
+
+def c_kobis(v):  # 12/3 단골 책방 — 2주 전 주간 박스오피스 한 번. 키가 틀리면 200에 faultInfo
+    tgt = (now() - dt.timedelta(days=14)).strftime('%Y%m%d')
+    code, _, body = http('https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchWeeklyBoxOfficeList.json?weekGb=0&targetDt='
+                         + tgt + '&key=' + urllib.parse.quote(v))
+    if code != 200:
+        return by_status(code), None
+    try:
+        j = json.loads(body)
+    except (TypeError, ValueError):
+        return 'err', None
+    if 'faultInfo' in j:
+        return 'bad', 'KOBIS 오류 ' + str((j.get('faultInfo') or {}).get('errorCode'))
+    return ('ok' if 'boxOfficeResult' in j else 'err'), None
+
+
 def c_dart(v):
     import re
     raw = v
@@ -284,7 +307,8 @@ def run_checks():
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
             ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
-            ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('SEC_UA', c_secua)]
+            ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('SEC_UA', c_secua),
+            ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
     ALWAYS = {'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
