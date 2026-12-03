@@ -187,3 +187,4 @@
 {"kind": "agent", "date": "2026-12-04", "at": "06:32:09", "app": "seoks", "task": "아침코멘트", "role": "뉴스 조사 일꾼", "model": "opus", "tokens": 138824, "tools": 19, "ms": 112839, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-04", "at": "06:32:09", "app": "seoks", "task": "아침코멘트", "role": "종목 원인 일꾼", "model": "opus", "tokens": 138598, "tools": 26, "ms": 112431, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-04", "at": "06:32:09", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:32", "edition": "정식", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-04", "at": "07:00:12", "app": "paper", "task": "paper-daily", "start": "04:27", "end": "06:58", "edition": "제15호", "late_min": 0.0, "missing": 0, "note": "일꾼 39명 460만 토큰, 힉스필드 3장 약 6크레딧"}
