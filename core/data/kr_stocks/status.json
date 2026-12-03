@@ -1,99 +1,43 @@
 {
- "made": "2026-12-03T09:00+09:00",
- "mode": "fill",
+ "made": "2026-12-03T20:20+09:00",
+ "mode": "daily",
  "ok": true,
- "list": "코스피 935 · 코스닥 1838",
- "calls": 7755,
+ "list": "오늘 이미 받음",
+ "calls": 11759,
  "token": {
   "ok": true,
   "cached": true,
   "exp": "2026-12-04T04:44:53+09:00"
  },
- "minutes": 39.1,
+ "minutes": 44.2,
  "universe": {
   "live": 2773,
-  "ready": 1000,
+  "ready": 2542,
   "delisted": 0,
   "common": 2661,
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
+  "daily": 1000,
+  "daily_new": 1000,
   "adjusted": 0,
-  "filled": 1065,
-  "fill_rows": 4228388,
-  "pages": 7755,
-  "fails": 15,
+  "filled": 1542,
+  "fill_rows": 5907138,
+  "pages": 11759,
+  "fails": 0,
   "skipped_time": 0
  },
- "fails": [
-  {
-   "k": "207940",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "005380",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "028260",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "010060",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "251270",
-   "err": "http 200 rc 6 내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)"
-  },
-  {
-   "k": "280360",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "000250",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "064760",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "009410",
-   "err": "http 200 rc 6 내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)"
-  },
-  {
-   "k": "215200",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "008060",
-   "err": "http 502 rc None "
-  },
-  {
-   "k": "272450",
-   "err": "http 502 rc None "
-  }
- ],
- "fill_eta": "남은 1773종목 — 이 회차 속도(1065종목)로 채우기 회차 약 2번",
- "rows_per_page": 545.2,
+ "fails": [],
+ "fill_eta": "남은 231종목 — 이 회차 속도(1542종목)로 채우기 회차 약 1번",
+ "rows_per_page": 502.4,
  "shadow": {
   "today": {
    "day": "2026-12-03",
-   "n": 737,
-   "match": 423,
-   "rate": 0.5739,
-   "diff_n": 314,
+   "n": 827,
+   "match": 486,
+   "rate": 0.5877,
+   "diff_n": 341,
    "top": [
-    {
-     "k": "278470",
-     "d": 20261126,
-     "kiwoom": 324000,
-     "stock_px": 298500.0,
-     "pct": 8.54
-    },
     {
      "k": "078930",
      "d": 20261130,
@@ -109,25 +53,11 @@
      "pct": 6.2
     },
     {
-     "k": "041510",
-     "d": 20261126,
-     "kiwoom": 103800,
-     "stock_px": 100200.0,
-     "pct": 3.59
-    },
-    {
      "k": "062040",
      "d": 20261201,
      "kiwoom": 132700,
      "stock_px": 128700.0,
      "pct": 3.11
-    },
-    {
-     "k": "277810",
-     "d": 20261126,
-     "kiwoom": 481000,
-     "stock_px": 467000.0,
-     "pct": 3.0
     },
     {
      "k": "319660",
@@ -156,13 +86,34 @@
      "kiwoom": 114400,
      "stock_px": 117600.0,
      "pct": -2.72
+    },
+    {
+     "k": "009830",
+     "d": 20261201,
+     "kiwoom": 22850,
+     "stock_px": 22250.0,
+     "pct": 2.7
+    },
+    {
+     "k": "240810",
+     "d": 20261202,
+     "kiwoom": 72500,
+     "stock_px": 74500.0,
+     "pct": -2.68
+    },
+    {
+     "k": "237690",
+     "d": 20261127,
+     "kiwoom": 89100,
+     "stock_px": 86800.0,
+     "pct": 2.65
     }
    ]
   },
   "days": 1,
-  "rate_7d": 0.5739,
+  "rate_7d": 0.5877,
   "tol_pct": 0.5,
   "mode": "shadow"
  },
- "publish": "올림 a2386dd8"
+ "publish": "올림 e576bade"
 }
