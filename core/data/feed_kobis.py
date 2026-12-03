@@ -118,6 +118,8 @@ def build_archive(ledger, sun, limit):
         weeks[tgt.isoformat()] = [[num(x.get('rank')), x.get('movieCd'), x.get('movieNm'), x.get('openDt') or None,
                                    num(x.get('audiCnt')), num(x.get('audiAcc'))] for x in b.get('weeklyBoxOfficeList') or []]
         got += 1
+        if got % 100 == 0:
+            print(f'관객 장부 {got}주 채움 ({CALLS["n"]}회)', flush=True)
     arc['at'] = kst_now().strftime('%Y-%m-%dT%H:%M:%S+09:00')
     arc['row'] = 'rank·movieCd·movieNm·openDt·audiCnt(주간)·audiAcc(누적)'
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -159,7 +161,7 @@ def main():
     ap.add_argument('--titles', default='docs/dangol/video_titles.json')
     ap.add_argument('--status', default='core/data/kobis/status.json')
     ap.add_argument('--weeks', type=int, default=4)
-    ap.add_argument('--backfill', type=int, default=1300, help='한 번에 채울 빠진 주 수(하루 3,000회 한도 안)')
+    ap.add_argument('--backfill', type=int, default=400, help='한 번에 채울 빠진 주 수(최근부터, 약 5분 — 다 찰 때까지 실행마다 이어 채움)')
     a = ap.parse_args()
 
     KEY = (os.environ.get('KOBIS_API_KEY') or '').strip()
