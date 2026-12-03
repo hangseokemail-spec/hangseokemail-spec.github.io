@@ -2720,6 +2720,40 @@
    "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)"
   },
   {
+   "name": "art-deploy",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 15,
+   "skip_if": "python3 core/runner/art_deploy.py idle --state \"$RUNNER_ROOT/state\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/runner/art_deploy.py run --state \"$RUNNER_ROOT/state\" --src \"$RUNNER_CACHE/art-src\" --hub ."
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "core/signal/art/inbox",
+     "core/signal/hq/inbox"
+    ],
+    "message": "명화 탐정 자동 배포 {kst_date} {kst_hm}(서버 art-deploy)"
+   },
+   "note": "O-hq-art자동배포(2026-12-04 02:55 선생님 \"자동 배포 통로 승인\", 편지 20261204-0300): 10분마다 비공개 hangseokemail-spec/art main 머리 커밋을 보고(ls-remote), 바뀌었으면 얕게 받아 VERSION이 서버(/opt/art/app VERSION 또는 화면 버전)보다 클 때만 root 도우미 seoks-art-deploy(sudo, 그 파일 하나만 허용)가 /opt/art/app tgz 백업(최근 2개, /opt/art/backup) → server.js·game.json·puzzles.json·package*.json·VERSION·www/ 복사(/opt/art/data 손대지 않음) → lock 바뀔 때만 npm ci(--ignore-scripts) → 서버 파일 바뀔 때만 art 재시작 → /api/health(puzzles 수)·화면 버전 확인, 실패면 백업으로 되돌림. 결과는 core/signal/art/inbox/(우편함 out/art/), 실패는 hq에도. 같은 커밋 실패는 다시 안 함. 도우미·sudoers 설치는 선생님 한 번: sudo bash /srv/seoks/hub/core/runner/art_deploy/install.sh(그 전에는 건너뜀). deploy.sh를 고치면 install.sh를 다시 돌려야 반영",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "다른 앱 서버 폴더(/opt/art)·서비스를 바꿈 — 서버에서만",
+   "mem_mb": 80,
+   "mem_src": "추정 — git 얕은 받기(그림·음악 약 145MB, 첫 회만 큼)·npm ci(ws 하나)"
+  },
+  {
    "name": "drive-inbox",
    "lane": "signal",
    "priority": 5,
@@ -5195,7 +5229,9 @@
   },
   {
    "name": "top100-earn-watch",
-   "env_opt": ["SEC_UA"],
+   "env_opt": [
+    "SEC_UA"
+   ],
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
