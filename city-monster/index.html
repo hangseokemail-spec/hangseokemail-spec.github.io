@@ -188,6 +188,11 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #xrc{position:absolute;inset:0;width:100%;height:100%;display:none}
 #game.dead #xrc{filter:grayscale(1) brightness(.5);transition:filter 1.2s}
 #credit{max-width:760px;margin:14px auto 0;font-size:11.5px;opacity:.55;text-align:center}#credit a{color:inherit}
+#bIntro{position:absolute;inset:0;z-index:300;background:#000;display:none;overflow:hidden}#bIntro.on{display:block}#bVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bIntro .bWarn{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);text-align:center;font:26px Jua;color:#ffd23f;letter-spacing:2px;text-shadow:0 0 12px #f00,0 2px 0 #000;animation:bw .5s steps(2) infinite}@keyframes bw{50%{opacity:.35}}
+#bIntro .bCap{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:linear-gradient(90deg,rgba(150,0,20,.85),rgba(40,0,10,.7));border-left:6px solid #ffd23f;border-radius:12px;padding:10px 14px;color:#fff;transform:translateX(-120%);animation:bc .5s .6s forwards}@keyframes bc{to{transform:none}}
+#bIntro .bCap b{display:block;font:28px Jua;color:#ffd23f}#bIntro .bCap span{font:16px Jua;opacity:.95}
+#bSkip{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:20px;font:15px Jua;padding:7px 14px}
 #edgeW{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:none;align-items:center;background:rgba(220,30,40,.88);color:#fff;font:20px Jua;padding:14px 20px;border-radius:16px;z-index:30;text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
 #mode3Row{display:flex;gap:6px;margin:2px 0 10px}#mode3Row button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua;padding:10px;border-radius:14px}#mode3Row button.on{background:#5ad8ff;color:var(--ink);border-color:#5ad8ff}
 #modeRow{grid-column:1/-1;display:flex;gap:6px}#modeRow button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua}#modeRow button.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
@@ -260,6 +265,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
     <div id="meBox"><b><span id="meT">체력 100</span><span id="scT">0점</span></b><div id="meBar"><i id="meF"></i></div></div>
     <div id="waveC"><span id="waveL">웨이브</span><br><span id="waveT">3:00</span><small id="killT">0마리</small></div></div>
   <div id="goal"></div>
+  <div id="bIntro"><video id="bVid" playsinline webkit-playsinline preload="auto"></video><div class="bWarn">⚠ 보스 등장 ⚠</div><div class="bCap"><b id="bName"></b><span id="bSkill"></span></div><button id="bSkip">건너뛰기 ›</button></div>
   <div id="bossBar"><b id="bossN"></b><div class="bar"><i id="bossF"></i></div></div>
   <div id="radar"></div>
   <div id="found"></div><div id="combo"></div>
@@ -327,7 +333,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.2</div>
+<div class="ver">v3.3</div>
 
 <script>
 {
@@ -531,7 +537,18 @@ function spawn(m,anc,o={}){const now=performance.now(),r=RAR[m.rar];
  if(m.act==='swarm'&&!o.mini)for(const k of[1,2])spawn(m,anc.kind==='w3'?{kind:'w3',w:{...anc.w,x:anc.w.x+(k*2-3)*.45}}:anc.kind==='f3d'?{...anc,x:anc.x+(k*2-3)*14,y:anc.y+8,z:anc.z+10}:{...anc,az:anc.az!=null?anc.az+k*12-18:anc.az,sb:anc.sb?{...anc.sb}:undefined},{mini:1,wave:o.wave,phase:e.phase+k*2.1});
  return e}
 function setFace(e,f,ms=0){if(e.face!==f){e.face=f;e.im.src=img(e.m,f)}e.faceT=ms?performance.now()+ms:0}
-function spawnBoss(){const F=FIELDS[G.field],b=byId(G.field==='home'?ROOMS[G.room].boss:F.boss);
+// 보스 등장 영상(힉스필드, video/boss1~9.mp4 — 보스마다 스킬을 보여 주는 5초, 소리 포함)
+const bVid=()=>$('bVid');
+document.addEventListener('pointerdown',()=>{const v=bVid();if(v.dataset.ok)return;v.dataset.ok=1;v.muted=true;v.play().then(()=>{v.pause();v.muted=false}).catch(()=>{v.muted=false})},{once:true,capture:true});
+function bossId(){return G.field==='home'?ROOMS[G.room].boss:FIELDS[G.field].boss}
+function prepBossVid(){try{const v=bVid(),n=bossId()-100,src='video/boss'+n+'.mp4';v.poster='img/bintro'+n+'.webp';if(!v.src.endsWith(src)){v.src=src;v.load()}}catch(e){}}
+function bossSting(){beep(70,.7,'sawtooth',.09,-30);setTimeout(()=>beep(55,.9,'square',.07,-20),250);setTimeout(()=>{beep(880,.15,'square',.04);setTimeout(()=>beep(660,.15,'square',.04),180)},500)}
+function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b=byId(bossId()),box=$('bIntro'),v=bVid();paused=true;if(bgm)bgm.pause();
+ $('bName').textContent=b.name;$('bSkill').textContent=b.desc;box.classList.add('on');if(sndOn)bossSting();
+ let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);v.pause();box.classList.remove('on');if(!G||G.dead)return;paused=false;last=performance.now();G.introOn=0;spawnBoss(true)};
+ let tm=setTimeout(end,7500);v.onended=end;v.onerror=()=>{clearTimeout(tm);tm=setTimeout(end,3000)};$('bSkip').onclick=end;
+ try{prepBossVid();v.currentTime=0;v.muted=!sndOn;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{clearTimeout(tm);tm=setTimeout(end,3000)})})}catch(e){setTimeout(end,2500)}}
+function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=byId(bossId());
  const e=G.world?spawnW(b,{spread:.5}):spawn(b,G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py-10,z:260}:{kind:'dir',az:camH(),el:b.fly?10:4});G.boss=e;e.nextAtk=performance.now()+3000;bgmPlay('boss');
  const bn=$('banner');bn.textContent=`보스 등장! ${b.name}`;bn.style.display='block';setTimeout(()=>bn.style.display='none',2000);SFX.wave();
  $('bossBar').style.display='block';$('bossN').textContent=b.name;$('bossF').style.width='100%';$('goal').textContent='';drawHUD()}
@@ -1047,11 +1064,11 @@ function nextStage(){if(G.field==='home'){const i=ROOM_ORDER.indexOf(G.room);ret
 $('clNext').onclick=()=>{const n=nextStage();stopXR();if(n)play(n[0],n[1])};
 $('clLobby').onclick=$('toLobby').onclick=()=>endGame();
 $('again').onclick=()=>{stopXR();play(G.field,G.room)};
-function endGame(){stopXR();bgmStop();G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
+function endGame(){stopXR();bgmStop();$('bIntro').classList.remove('on');try{$('bVid').pause()}catch(e){}G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
  stopCam();paused=false;$('pause').style.display='none';$('over').style.display='none';$('clear').style.display='none';openLobby()}
 
 // ===== 시작 =====
-async function play(field,room){bgmPlay(field);await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+async function play(field,room){bgmPlay(field);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  const Fd=FIELDS[field];const P=(field==='home'?ROOMS[room].pool:Fd.pool).map(byId);for(const m of P)for(const f of['idle','atk','hurt'])new Image().src=img(m,f);
  drawArms();show('game');newGame(field,room);
  if(Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
@@ -1116,7 +1133,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>openLobby());
 // ===== 처음 =====
 if(prof&&profiles.includes(prof)){useProf(prof);openLobby()}else{drawLogin();show('login')}
 // 점검용(주소 끝 #test)
-if(location.hash==='#test')window.__cm={bgm:()=>bgm&&[bgm.src.split("/").pop(),bgm.paused,+bgm.currentTime.toFixed(1)],env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
+if(location.hash==='#test')window.__cm={boss:()=>spawnBoss(),bgm:()=>bgm&&[bgm.src.split("/").pop(),bgm.paused,+bgm.currentTime.toFixed(1)],env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
 }
 
 </script>
