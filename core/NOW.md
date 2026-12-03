@@ -1,4 +1,4 @@
-# 지금 판 — 2026-12-03 21:37 KST (자동, core/tools/now.py)
+# 지금 판 — 2026-12-04 00:43 KST (자동, core/tools/now.py)
 세션은 이 한 장부터 읽는다. 자세한 것은 그때만 `core/WIKI.md`·선생님 편 해당 절·주문서 원문.
 
 ## 금지·시간 창
@@ -7,7 +7,7 @@
 - 시작 전 `core/tools/claim.py take <키>` · 화면·설정 바꾸기 전 `decision_guard.py check` · 회신 파일은 막힘·판단·선생님 할 일·채팅 몫만(나머지 `replylog.py add`)
 
 ## 선생님 할 일 · 채팅 몫 대기
-- 회신 LAST_READ 2026-12-02 11:30 뒤 51장 안 읽음
+- 회신 LAST_READ 2026-12-02 11:30 뒤 52장 안 읽음
 
 ## 진행 중 주문 (새로·진행·막힘 — 원문 core/orders/<앱>.md)
 - **guru13f**: 1(새로)
