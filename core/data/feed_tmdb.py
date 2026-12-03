@@ -9,7 +9,8 @@
      (Kids·Reality·Talk·News·Soap 장르 작품은 뺌 — 성인용 서가). --no-pool이면 건너뜀
   ④ 덧붙임(선생님 12/3 14시 "영화는 관객수, 블로그 등의 리뷰 … 이런 정보 써"): 모든 작품 줄에
      kobis_audience(극장 누적 관객 — snap/kobis/audience.json, feed_kobis.py가 먼저 만듦) ·
-     naver_blog(네이버 블로그 '"제목" 영화/드라마 후기' 글 수 — 입소문 크기, NAVER_CLIENT_ID·SECRET 있을 때만)
+     naver_blog(네이버 블로그 '"제목" 영화/드라마 후기' 글 수 — 입소문 크기. core/data/naver.py 앱 'dangol' 예산 안에서만,
+     지난 값은 이어 씀. 12/3 현재 예산 0 — 선생님 결정 전에는 부르지 않음)
 저장: 비공개 seoks-ledger snap/tmdb/latest.json + snap/tmdb/<YYYY-MM-DD>.json(작품 목록은 비공개에만)
       허브 core/data/tmdb/status.json(받은 수·실패 수·시각만 — 작품 이름 없음)
 쓰는 곳(consumers.json sources.tmdb): 단골 책방 영상 탭 점수.
@@ -28,6 +29,8 @@ from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # core/data/naver.py
 
 API = 'https://api.themoviedb.org/3/'
 LANG = 'ko-KR'
@@ -352,30 +355,13 @@ def match_audience(row, aud):
     return None
 
 
-NAVER = {'id': '', 'secret': ''}
-
-
 def naver_blog(row):
+    """네이버 블로그 '"제목" 영화/드라마 후기' 글 수. 반드시 core/data/naver.py(본부 상한·앱 예산)로만 — 예산 없으면 None."""
     title = (row.get('tmdb_title') or '').strip()
-    if not title or not NAVER['id']:
+    if not title:
         return None
-    q = f'"{title}" ' + ('영화 후기' if row.get('kind') == 'movie' else '드라마 후기')
-    url = 'https://openapi.naver.com/v1/search/blog.json?' + urllib.parse.urlencode({'query': q, 'display': 1})
-    for i in range(3):
-        try:
-            req = urllib.request.Request(url, headers={'X-Naver-Client-Id': NAVER['id'], 'X-Naver-Client-Secret': NAVER['secret'],
-                                                       'User-Agent': 'seoks-tmdb/1'})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                time.sleep(0.12)
-                return json.loads(r.read().decode('utf-8', 'replace')).get('total')
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                return None
-            time.sleep(2 + 3 * i)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
-            time.sleep(1.5 + 2 * i)
-    return None
-
+    import naver
+    return naver.search_total(f'"{title}" ' + ('영화 후기' if row.get('kind') == 'movie' else '드라마 후기'), kind='blog', app='dangol')
 
 def main():
     global KEY
@@ -466,18 +452,25 @@ def main():
         pool, pool_counts, pool_err, pool_dropped = build_pool(cache, a.pool_top, a.pool_recent)
 
     # ④ 관객 수·블로그 후기 수 덧붙임
-    NAVER['id'] = (os.environ.get('NAVER_CLIENT_ID') or '').strip()
-    NAVER['secret'] = (os.environ.get('NAVER_CLIENT_SECRET') or '').strip()
     aud = load_audience(a.ledger)
+    old_blog = {}  # 지난 실행의 블로그 글 수를 이어 씀 — 새 작품만 부름(예산 아끼기)
+    try:
+        prev = json.load(open(os.path.join(a.ledger, 'snap', 'tmdb', 'latest.json'), encoding='utf-8'))
+        for r in list(((prev.get('pool') or {}).get('items') or {}).values()) + (prev.get('titles') or []):
+            if r.get('naver_blog') is not None:
+                old_blog[(r.get('kind'), r.get('tmdb_id'))] = r['naver_blog']
+    except (OSError, ValueError, AttributeError):
+        pass
     all_rows = [r for r in rows if r.get('tmdb_id')] + [r for v in trend.values() for r in v] + list(((pool or {}).get('items') or {}).values())
     uniq = {}
     for r in all_rows:
         uniq.setdefault((r.get('kind'), r.get('tmdb_id')), r)
     extra = {k: {'kobis_audience': match_audience(r, aud)} for k, r in uniq.items()}
-    if NAVER['id']:
-        with ThreadPoolExecutor(4) as ex:
-            for k, n in zip(uniq.keys(), ex.map(naver_blog, uniq.values())):
-                extra[k]['naver_blog'] = n
+    for k, r in uniq.items():  # 차례로(예산이 떨어지면 None만 돌아옴)
+        n = old_blog.get(k)
+        if n is None and os.environ.get('NAVER_CLIENT_ID'):
+            n = naver_blog(r)
+        extra[k]['naver_blog'] = n
     for r in all_rows:
         r.update(extra.get((r.get('kind'), r.get('tmdb_id'))) or {})
     with_aud = sum(1 for v in extra.values() if v.get('kobis_audience'))

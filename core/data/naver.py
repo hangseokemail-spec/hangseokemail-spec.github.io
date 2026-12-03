@@ -32,6 +32,7 @@ DAY_STOP, DAY_WARN, MONTH_STOP = 1000, 500, 15000
 OFFICIAL = {'day': 25000, 'month': 775000}
 # 앱별 하루 질의 예산(합 ≤ DAY_STOP). 첫 쓰임 Paper·Bridge 아침 한국어 뉴스(12/2 주문).
 APP_BUDGET = {'paper': 400, 'bridge': 300, 'keyhealth': 2, 'hq': 98}
+# 'dangol'(단골집 블로그 후기 글 수, feed_tmdb.py)은 예산 0 — 선생님이 몫을 정하기 전에는 부르지 않음(12/3 15:40)
 assert sum(APP_BUDGET.values()) <= DAY_STOP
 # 12/2 19:02 정정: 키는 NAVER API HUB(네이버 클라우드 플랫폼) 발급분 — 옛 openapi.naver.com 주소·X-Naver-Client-* 헤더는 통하지 않음
 URL = {'news': 'https://naverapihub.apigw.ntruss.com/search/v1/news', 'blog': 'https://naverapihub.apigw.ntruss.com/search/v1/blog'}
@@ -148,6 +149,25 @@ def search(query, kind='news', app='hq', display=20, start=1, sort='date'):
                 break
     _report(error=f'{kind}: {err}')
     return None
+
+
+def search_total(query, kind='blog', app='hq'):
+    """검색 결과 '전체 글 수'(total) 하나만 — display=1, 한 번 = 1회로 셈. 상한·예산·키 없음이면 None."""
+    cid, sec = os.environ.get('NAVER_CLIENT_ID', '').strip(), os.environ.get('NAVER_CLIENT_SECRET', '').strip()
+    if not cid or not sec or kind not in URL:
+        return None
+    ok, st = _take(app)
+    if not ok:
+        _report(stopped=st)
+        return None
+    url = URL[kind] + '?' + urllib.parse.urlencode({'query': query, 'display': 1, 'sort': 'sim'})
+    try:
+        doc = feed.get(url, headers=headers(cid, sec), tries=1, timeout=20)
+    except RuntimeError as e:
+        _report(error=f'{kind}: ' + str(e).split(' · ')[0])
+        return None
+    _report()
+    return doc.get('total')
 
 
 def _selftest():

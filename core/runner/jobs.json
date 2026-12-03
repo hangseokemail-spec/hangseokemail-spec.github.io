@@ -5664,7 +5664,7 @@
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "단골 책방 편지 20261203-0808(선생님 08:07 TMDB 키): 비공개 seoks-ledger docs/dangol/video_titles.json 후보마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 + trending/week·discover(watch_region=KR) 영화·드라마 각 40편 → 비공개 snap/tmdb/latest.json·<날짜>.json, 허브엔 core/data/tmdb/status.json(수·시각만). 일 19:30(단골 책방 예약 20:41 전), 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-tmdb.txt. 약 300회 호출·1~2분 · 12/3 14시 단골 편지 20261203-1350(선생님 장르별 10편): ③ 장르 풀(국내/해외×영화/드라마 × 장르 23종, 투표 수 상위 30 + 최근 2년 인기 15, 일꾼 6명) 더함 → snap/tmdb/latest.json pool, 약 2,000회 호출·10분 안팎이라 시간 한도 40분 · 12/3 14:30 선생님 \"영화는 관객수, 블로그 리뷰\": ④ 모든 작품에 kobis_audience(snap/kobis/audience.json — media-kobis가 19:10에 먼저 만듦)·naver_blog(네이버 블로그 후기 글 수, NAVER 키) 덧붙임"
+   "note": "단골 책방 편지 20261203-0808(선생님 08:07 TMDB 키): 비공개 seoks-ledger docs/dangol/video_titles.json 후보마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 + trending/week·discover(watch_region=KR) 영화·드라마 각 40편 → 비공개 snap/tmdb/latest.json·<날짜>.json, 허브엔 core/data/tmdb/status.json(수·시각만). 일 19:30(단골 책방 예약 20:41 전), 12/3 10:25 첫 실행 한 번(once), 손 실행은 core/kick/media-tmdb.txt. 약 300회 호출·1~2분 · 12/3 14시 단골 편지 20261203-1350(선생님 장르별 10편): ③ 장르 풀(국내/해외×영화/드라마 × 장르 23종, 투표 수 상위 30 + 최근 2년 인기 15, 일꾼 6명) 더함 → snap/tmdb/latest.json pool, 약 2,000회 호출·10분 안팎이라 시간 한도 40분 · 12/3 14:30 선생님 \"영화는 관객수, 블로그 리뷰\": ④ 모든 작품에 kobis_audience(snap/kobis/audience.json — media-kobis가 19:10에 먼저 만듦)·naver_blog(네이버 블로그 후기 글 수 — core/data/naver.py 앱 dangol 예산 안에서만, 지금 예산 0이라 비어 있음) 덧붙임"
   },
   {
    "name": "media-kobis",
