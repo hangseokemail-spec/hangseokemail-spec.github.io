@@ -1,1 +1,2 @@
 2026-12-02 16:37 KST 지휘 본부 — Picker sectors.json·hilo.json 첫 자료 반영
+2026-12-03 13:56 KST 주문서 실행기 — 단골집 편지(배포 반영 지연, seoks.app shelf.json 12:17 판 vs 저장소 13:52 판) 한 번 다시 배포
