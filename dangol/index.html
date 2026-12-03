@@ -307,7 +307,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골 책방. 혼자 보는 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.</span><span id="footVer"></span></footer>
+  <footer><span>단골 책방. 혼자 보는 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -1117,7 +1117,7 @@ function bookRow(w, sec, rank, L){
     </div>
   </li>`;
 }
-const VF_DEF = {genres: ["법정·법조", "메디컬", "오피스·직장", "경제·금융", "범죄·수사", "액션", "코미디", "사극·역사", "SF·판타지", "미스터리·추리", "휴먼·성장", "스포츠", "실화", "애니메이션"], otts: ["넷플릭스", "디즈니+", "티빙", "웨이브", "쿠팡플레이", "Apple TV+"]};
+const VF_DEF = {genres: ["법정·법조", "메디컬", "오피스·직장", "경제·금융", "범죄·수사", "액션", "코미디", "사극·역사", "SF·판타지", "미스터리·추리", "휴먼·성장", "스포츠", "실화", "애니메이션"], otts: ["넷플릭스", "디즈니+", "티빙", "웨이브", "쿠팡플레이", "Apple TV+", "왓챠"]};
 const vfMatch = w => (!S.vf.genre || (w.sub || "").split(/\s*,\s*/).includes(S.vf.genre)) && (!S.vf.ott || (w.ott || []).includes(S.vf.ott));
 function renderFilter(){
   const el = $("#vfilter");
@@ -1157,7 +1157,7 @@ function renderIntro(){
   $("#introTaste").textContent = D.headline;
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `v1.2 · 자료 ${D.version}`;
+  $("#footVer").textContent = `v1.3 · 자료 ${D.version}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
