@@ -21,3 +21,4 @@
 {"app": "wind", "date": "2026-12-03", "due": "06:30", "pushed_at": "06:06:01", "live_at": "06:11:52", "live_src": "deploy-site", "late_min": -18.1, "on_time": true}
 {"app": "paper", "date": "2026-12-03", "due": "07:00", "pushed_at": "06:52:27", "live_at": "06:55:40", "live_src": "deploy-site", "late_min": -4.3, "on_time": true}
 {"app": "bridge", "date": "2026-12-03", "due": "08:30", "pushed_at": "08:27:07", "live_at": "08:28:24", "live_src": "deploy-site", "late_min": -1.6, "on_time": true}
+{"app": "wind", "date": "2026-12-04", "due": "06:30", "pushed_at": "06:06:02", "live_at": "06:14:49", "live_src": "deploy-site", "late_min": -15.2, "on_time": true}
