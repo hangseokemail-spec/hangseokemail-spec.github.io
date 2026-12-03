@@ -123,6 +123,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
 | ~~question~~ (2026-11-29 폐간 — 호기심 탭·카드 뺌, /question/·/curious/ 302) | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo·paldo·art | 읽지 않음(static) | 각 전용 SVG |
+| mongle | 읽지 않음(static) | 그림 표지 `icons/mongle-cover.svg`(앱 title.webp를 3:4로 잘라 제호를 얹음, `cover.style: plain`) |
 
 ## 가판대로 돌아가는 단추 (home.js)
 

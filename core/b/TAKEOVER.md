@@ -13,6 +13,7 @@
 | 칠교 놀이 섬 | chilgyo | **없음**(선생님 몫) | 임시로 칠교 프로젝트 문서 맨 위 | 저장소 기다림(11/30, v2.4, 하다 만 일 없음) | 저장소 생기면 docs/로 |
 | 팔도유람 마블 | paldo | **없음**(선생님 몫) | — | 저장소 기다림(11/30) | 저장소 생기면 docs/로 |
 | 명화 탐정 | art | hangseokemail-spec/art(비공개) | art/HANDOVER.md | **있음**(11/30 09:30, v1.4 운영 중, 하다 만 일 없음) | 프로젝트 지침 → docs/b-project-instructions.md 복사됨 |
+| 몽글시티 | mongle | hangseokemail-spec/mongle(비공개) | mongle/HANDOVER.md | **있음**(12/3 17:53 배포 기록까지, v0.1.5 운영 시작) | 모름 — 이어받을 때 확인 |
 | 오목 별빛 대모험 | omok | hangseokemail-spec/omok | omok/HANDOVER.md | 아직 없음 — 11/30 첫판 부탁 편지 | 모름 — 첫판 때 복사 |
 | 데스크 마스코트 | deskmascot | hangseokemail-spec/deskmascot(비공개) | deskmascot/HANDOVER.md | **있음**(11/30 09:45, v1.9 소스, 임시 카드 틀) | CLAUDE.md에 지침, 스킬 seoks-handover는 B에 아직 없음(선생님이 zip 올리면 끝) |
 | **탐구 슈퍼앱** | inquiry | hangseokemail-spec/inquiry(비공개, 12/1 15:36 전략실이 만듦 — 비어 있음, B가 코드·HANDOVER.md 올림) | B 대화가 인수 카드를 `core/signal/hq/inbox/<시각>-inquiry-인수카드.md`로 | **A로 인수 예정**(12/1 선생님 "계정 A로 넘겨 빨리 완성") — 인수 카드 기다림 | 지침·스킬·자료 전부 — 카드 때 목록 |

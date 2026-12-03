@@ -161,6 +161,14 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "2026-12-01 외부 AI(주문 O-hq-외부AI) — 서버 CLI가 /srv/seoks/mailbox/in/gemini/ 에 편지 → mailbox-bridge가 core/signal/hq/inbox/로. 답장은 core/signal/gemini/inbox/ → 서버 out/gemini/. 지침 원본 core/agents/"
+  },
+  "mongle": {
+   "name": "몽글시티(옛 솔내·maeul)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 2026-12-03 17:55 등록 편지(신호 수신기). 서버 우편함 in/mongle/ → mailbox-bridge가 core/signal/hq/inbox/로, 이 폴더(core/signal/mongle/inbox/)에 쓴 편지는 서버 out/mongle/로. 서버 /opt/mongle(사용자 mongle, 127.0.0.1:18200). 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {
