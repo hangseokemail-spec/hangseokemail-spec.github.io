@@ -6,7 +6,8 @@
 - **다른 프로젝트·다른 계정에서 연락**: 스킬 「전략실 연락」(`core/skills/seoks-hq-contact/SKILL.md` — 다른 계정은 이 파일을 스킬로 올림). 0절·12절.
 - **선생님 편(비공개)**: 선생님의 선호·생각·문제·등록한 스킬은 공개 저장소에 둘 수 없어 비공개 seoks-ledger `wiki/선생님.md`에 있다 — 선생님과 대화하는 세션은 이 위키와 함께 **둘 다** 먼저 읽는다(선생님 12/1 "나랑 대화하면서 필요한 모든 걸 넣어줘"). 대화에서 새 선호·결정·문제가 나오면 전략실이 그 자리에서 고친다.
 - **융합 운영·흐름표**(12/1): 모든 프로젝트 = 과목. 흐름표 `core/fusion/FLOW.md`(그림)·`flow.json`(AI용), 과목 지도 `core/fusion/subjects/`, 연결 장부 `links.jsonl`, 결과·신뢰도 `outcomes.jsonl`·`trust.json`. **확신 80** 미만이면 묻기. 일요일 17:00 텔레그램 아이디어 브리핑.
-- **읽는 순서**: 이 위키 → 선생님 편 → `core/projects/hq.md`(규칙 원본) → 회신함 `core/orders/replies/`의 `LAST_READ` 뒤 → `core/STATUS.md`. 자세한 것이 필요할 때만 각 줄의 '원본'을 연다.
+- **지금 판 먼저(12/03 O-hq-군살빼기)**: 세션은 `core/NOW.md`(서버 `now`가 매시 10분·주문서 푸시 때 자동 생성, 3.5KB 안 — 진행 중 주문·최근 결정·고정 결정·금지 창·선생님 할 일·채팅 몫)부터 읽고, 이 위키는 찾아보는 사전으로 필요한 절만 연다. 공통 도구: `core/tools/claim.py`(선점) · `decision_guard.py`(선생님 결정 대조, 고정 결정 `core/decisions/pins.jsonl`) · `replylog.py`(정상 회신 한 줄 `replies/log.jsonl` — 회신 파일은 막힘·판단·선생님 할 일·채팅 몫만) · runner `retry` 칸(재시도 장치) · 자동화 지도 `core/ops/automation_map.md`.
+- **읽는 순서**: (지금 판) → 이 위키 → 선생님 편 → `core/projects/hq.md`(규칙 원본) → 회신함 `core/orders/replies/`의 `LAST_READ` 뒤 → `core/STATUS.md`. 자세한 것이 필요할 때만 각 줄의 '원본'을 연다.
 - **고치는 규칙**: 구조·연락 길·예약·저장소가 바뀌면 그 일을 한 세션이 **같은 커밋에서 이 위키의 그 줄**을 고친다(주문서 실행기·수신기 포함). 길게 쓰지 않는다 — 한 줄 요약과 원본 위치만. 날짜는 `(MM/DD)`.
 - 마지막 전체 점검: 2026-12-01 (지휘 본부)
 
@@ -87,7 +88,7 @@
 | TOP100 실적 | 화·목 10:23 / 토 13:23 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
-| 서버 코드 작업(토큰 0) | model-watch 09:13 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 | `core/runner/jobs.json` |
+| 서버 코드 작업(토큰 0) | model-watch 09:13 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) | `core/runner/jobs.json` |
 | 토큰 조사 | 일 06:53 | trig_01DLG6kQfD6Fubz24s6dkt2e |
 | **성장 정리·융합 브리핑** | 일 16:31 → 17:00 텔레그램 | trig_017QzYeBV8NMm7gnj3nTGCNt (옛 20:51 성장 정리는 12/1 끔) |
 - 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만들어야 한다. 예약 만들기·고치기·끄기는 지휘 본부만.

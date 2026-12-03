@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""선점(claim) — 같은 일을 두 세션이 겹쳐 돌지 않게 (O-hq-군살빼기 ③, 2026-12-03).
+
+  python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음
+  python3 core/tools/claim.py release <작업키> --by "<누가>" [--force]
+  python3 core/tools/claim.py check <작업키>                           # 0 = 비었음(또는 만료), 1 = 잡혀 있음
+  python3 core/tools/claim.py list
+
+- 선점 파일: 허브 core/claims/<작업키>.json — {"key","by","at","until"}(KST). 먼저 푸시한 세션만 진행한다.
+- ttl(기본 60분)이 지나면 만료 — 다른 세션이 가져갈 수 있다(죽은 세션이 잡고 있어도 막히지 않게).
+- 작업키 예: order-O-hq-군살빼기 · signal-<편지 파일 이름> · paper-evening-2026-12-03 · bridge-brief-2026-12-04
+  (주문은 order-<번호>, 편지는 signal-<파일 이름>, 정해진 매일 일은 <앱>-<일>-<날짜>)
+- 허브 저장소 뿌리(core/ 위)에서 돈다. 커밋 신원은 hangseokemail-spec. 푸시가 밀리면 원격을 다시 보고,
+  남이 먼저 잡았으면 내 선점 커밋만 되돌리고 1로 끝낸다(다른 바뀐 파일은 건드리지 않음).
+- --no-git: 파일만 쓰고 커밋·푸시하지 않음(시험용).
+"""
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DIR = os.path.join(HUB, "core", "claims")
+IDENT = ["-c", "user.name=hangseokemail-spec", "-c", "user.email=hangseokemail-spec@users.noreply.github.com"]
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def opt(args, name, default=None):
+    if name in args:
+        i = args.index(name)
+        v = args[i + 1]
+        del args[i:i + 2]
+        return v
+    return default
+
+
+def flag(args, name):
+    if name in args:
+        args.remove(name)
+        return True
+    return False
+
+
+def git(*a, check=True):
+    r = subprocess.run(["git", *a], cwd=HUB, capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(f"git {' '.join(a)}: {r.stderr.strip()[:300]}")
+    return r
+
+
+def safe_key(k):
+    k = re.sub(r"[\\/:*?\"<>|\s]+", "-", k.strip())
+    if not k:
+        raise SystemExit("작업키가 비었다")
+    return k[:120]
+
+
+def path(k):
+    return os.path.join(DIR, safe_key(k) + ".json")
+
+
+def rel(k):
+    return os.path.relpath(path(k), HUB)
+
+
+def load(k, text=None):
+    try:
+        return json.loads(text) if text is not None else json.load(open(path(k), encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def alive(c):
+    if not c:
+        return False
+    try:
+        return dt.datetime.fromisoformat(c["until"]) > now()
+    except (KeyError, ValueError):
+        return False
+
+
+def remote_claim(k):
+    git("fetch", "-q", "origin", "main", check=False)
+    r = git("show", f"origin/main:{rel(k)}", check=False)
+    return load(k, r.stdout) if r.returncode == 0 else None
+
+
+def push_with_retry(msg_paths, k, me):
+    for _ in range(3):
+        if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
+            return True
+        rc = remote_claim(k)
+        if rc and alive(rc) and rc.get("by") != me:
+            return False
+        if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
+            git("rebase", "--abort", check=False)
+            return False
+    return False
+
+
+def take(k, me, ttl, nogit):
+    if not nogit:
+        git("pull", "-q", "--rebase", "origin", "main", check=False)
+    c = load(k)
+    if alive(c) and c.get("by") != me:
+        print(f"잡혀 있음: {c.get('by')} · {c.get('at')} ~ {c.get('until')}")
+        return 1
+    t = now()
+    rec = {"key": safe_key(k), "by": me, "at": t.isoformat(timespec="minutes"),
+           "until": (t + dt.timedelta(minutes=ttl)).isoformat(timespec="minutes")}
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(rec, open(path(k), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if nogit:
+        print("선점(파일만):", json.dumps(rec, ensure_ascii=False))
+        return 0
+    git("add", rel(k))
+    git(*IDENT, "commit", "-q", "-m", f"선점: {rec['key']} ({me})", "--", rel(k))
+    if push_with_retry(None, k, me):
+        print("선점:", json.dumps(rec, ensure_ascii=False))
+        return 0
+    # 남이 먼저 잡음 — 내 선점 커밋만 되돌린다(다른 파일·커밋은 그대로)
+    head_msg = git("log", "-1", "--format=%s").stdout.strip()
+    if head_msg.startswith(f"선점: {rec['key']}"):
+        git("reset", "-q", "--soft", "HEAD~1", check=False)
+        git("restore", "-q", "--staged", rel(k), check=False)
+    git("checkout", "-q", "origin/main", "--", rel(k), check=False)
+    rc = remote_claim(k)
+    print(f"잡혀 있음(먼저 푸시한 세션): {rc.get('by') if rc else '?'}")
+    return 1
+
+
+def release(k, me, force, nogit):
+    if not nogit:
+        git("pull", "-q", "--rebase", "origin", "main", check=False)
+    c = load(k)
+    if not c:
+        print("선점 없음")
+        return 0
+    if c.get("by") != me and not force and alive(c):
+        print(f"남의 선점이라 풀지 않음: {c.get('by')}")
+        return 1
+    os.remove(path(k))
+    if nogit:
+        print("풀림(파일만)")
+        return 0
+    git("rm", "-q", "--cached", "--ignore-unmatch", rel(k), check=False)
+    git(*IDENT, "commit", "-q", "-m", f"선점 풀기: {safe_key(k)} ({me})", "--", rel(k), check=False)
+    for _ in range(3):
+        if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
+            print("풀림")
+            return 0
+        if git("pull", "-q", "--rebase", "origin", "main", check=False).returncode:
+            git("rebase", "--abort", check=False)
+            break
+    print("풀기 푸시 실패 — ttl이 지나면 저절로 만료")
+    return 0
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd, args = argv[0], argv[1:]
+    me = opt(args, "--by", os.environ.get("CLAIM_BY", "이름 없는 세션"))
+    ttl = int(opt(args, "--ttl", "60"))
+    force = flag(args, "--force")
+    nogit = flag(args, "--no-git")
+    if cmd == "list":
+        if os.path.isdir(DIR):
+            for f in sorted(os.listdir(DIR)):
+                if f.endswith(".json"):
+                    c = load(f[:-5])
+                    print(("살아 있음 " if alive(c) else "만료 ") + json.dumps(c, ensure_ascii=False))
+        return 0
+    if not args:
+        print("작업키가 필요하다", file=sys.stderr)
+        return 2
+    k = args[0]
+    if cmd == "take":
+        return take(k, me, ttl, nogit)
+    if cmd == "release":
+        return release(k, me, force, nogit)
+    if cmd == "check":
+        c = load(k)
+        if alive(c):
+            print(f"잡혀 있음: {c.get('by')} ~ {c.get('until')}")
+            return 1
+        print("비었음")
+        return 0
+    print("모르는 명령:", cmd, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

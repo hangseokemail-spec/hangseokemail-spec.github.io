@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
+ "updated": "2026-12-03 14:00 KST — now(지금 판)·dg-key-retry(공공데이터 키 재시도) 더함, macro-eia에 retry, runner 재시도 장치(O-hq-군살빼기) · 2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
  "lanes": [
   "codex",
   "live-chart",
@@ -4005,7 +4005,8 @@
    "late_ok_min": 120,
    "after": [
     "etf-krx-probe",
-    "etf-krx-probe-retry"
+    "etf-krx-probe-retry",
+    "dg-key-retry"
    ],
    "cmd": [
     "python3 core/data/feed_krx_etf.py daily --board core/etf/board.json --nav core/etf/nav.json"
@@ -5941,8 +5942,13 @@
    "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 요청 6번·자료 2003~ 6계열)",
-   "note": "O-hq-EIA(12/3): EIA 주간 석유 현황 6계열(원유 상업 재고 WCESTUS1·전략비축유 WCSSTUS1·휘발유 WGTSTUS1·정제유 WDISTUS1·원유 생산 WCRFPUS2·정유 가동률 WPULEUS3, 2003~) → core/series/us_eia.json(5년 같은 주 평균 대비·전주 변화, 후보 M17 재료 m17). 발표 미 동부 수 10:30(겨울 목 00:30 KST) → 목 06:05 본판, 목 10:05·14:05·21:05·금 06:05·14:05 예비(휴일로 밀린 주·EIA 503 — 12/3 첫날 05:55~06:33 데이터 API가 503만 줌, 시험 05:53은 됨). 이어 받기라 이미 받은 주는 요청 1~2번. 매번 전부 다시 받음(호출 6번). 실패해도 끝 상태 1만(status 칸, 지난 값 유지). 12/3 05:52 첫 실행 한 번(once)",
-   "need_1201": "아니오"
+   "note": "O-hq-EIA(12/3): EIA 주간 석유 현황 6계열(원유 상업 재고 WCESTUS1·전략비축유 WCSSTUS1·휘발유 WGTSTUS1·정제유 WDISTUS1·원유 생산 WCRFPUS2·정유 가동률 WPULEUS3, 2003~) → core/series/us_eia.json(5년 같은 주 평균 대비·전주 변화, 후보 M17 재료 m17). 발표 미 동부 수 10:30(겨울 목 00:30 KST) → 목 06:05 본판, 목 10:05·14:05·21:05·금 06:05·14:05 예비(휴일로 밀린 주·EIA 503 — 12/3 첫날 05:55~06:33 데이터 API가 503만 줌, 시험 05:53은 됨). 이어 받기라 이미 받은 주는 요청 1~2번. 매번 전부 다시 받음(호출 6번). 실패해도 끝 상태 1만(status 칸, 지난 값 유지). 12/3 05:52 첫 실행 한 번(once) · 12/3 13:50 재시도 장치(retry 3번·30분, 23:30까지 — 끝까지 안 되면 hq 편지 한 장, O-hq-군살빼기)",
+   "need_1201": "아니오",
+   "retry": {
+    "times": 3,
+    "every_min": 30,
+    "until": "23:30"
+   }
   },
   {
    "name": "catalog",
@@ -6091,6 +6097,87 @@
    "mem_mb": 30,
    "mem_src": "추정",
    "note": "O-hq-배포임시폴더(12/3): 고치기 전 deploy_cf.py가 남긴 /tmp/seoks-site-*·seoks-extra-* 중 30분 넘은 것만(열린 것 건너뜀) 한 번 지움 — 08:55 살피기에 26개 약 7GB"
+  },
+  {
+   "name": "dg-key-retry",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "5 14 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 180,
+   "retry": {
+    "times": 8,
+    "every_min": 60,
+    "until": "22:30"
+   },
+   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_keys_1203.json')); sys.exit(0 if str((d.get('data_go_kr') or {}).get('verdict','')).startswith('됨') and json.load(open('core/ops/probe_datagokr_etf.json')).get('ok') else 1)\"",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "cmd": [
+    "python3 core/runner/probe_keys.py --dg-only --out core/ops/probe_keys_1203.json",
+    "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_keys_1203.json')); v=str((d.get('data_go_kr') or {}).get('verdict','')); print(v[:200]); sys.exit(0 if v.startswith('됨') else 1)\"",
+    "python3 core/data/feed_krx_etf.py probe"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_keys_1203.json",
+     "core/ops/probe_datagokr_etf.json"
+    ],
+    "message": "공공데이터 키 재시도 {kst_date} {kst_hm}(서버 dg-key-retry) — O-hq-군살빼기",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 10번 안팎)",
+   "need_1201": "아니오",
+   "note": "O-hq-군살빼기 ④(12/3 13:50): 공공데이터포털 키 재시험을 클로드 재시험 회신(12/3에만 4장) 대신 서버 재시도 장치로 — 매일 14:05 한 번, 안 되면 60분마다 8번(22:30까지), 끝까지 안 되면 core/signal/hq/inbox/에 편지 한 장. 이미 '됨'이면 건너뜀(skip_if). 되면 증권상품시세 probe까지 돌려 etf-krx-daily가 뒤이어(after) 돎. 옛 once 작업 probe-keys-1203-*·etf-krx-probe-retry는 기록으로 둠(once_until 지나 안 돎)"
+  },
+  {
+   "name": "now",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 * * * *"
+   ],
+   "late_ok_min": 50,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/orders/*.md",
+      "core/orders/replies/**",
+      "core/decisions/20*.jsonl",
+      "core/decisions/pins.jsonl"
+     ]
+    }
+   ],
+   "min_gap_min": 5,
+   "max_per_day": 60,
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/now.py"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/NOW.md"
+    ],
+    "message": "지금 판 {kst_date} {kst_hm}(서버 now)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "허브 파일만 읽는 작은 일(표준 라이브러리, 1초 안팎)",
+   "mem_mb": 25,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "O-hq-군살빼기 ②(12/3): '지금 판' core/NOW.md(3.5KB 안) — 주문서 새로·진행·막힘, 최근 14일 결정·고정 결정(pins), 선생님 할 일·채팅 몫, 한 줄 회신. 매시 10분 + 주문서·회신·결정 푸시 때. 머리 시각만 다르면 다시 쓰지 않음(커밋 줄이기)"
   }
  ],
  "server": {

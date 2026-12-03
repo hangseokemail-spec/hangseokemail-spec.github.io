@@ -3,6 +3,7 @@
 주문 O-hq-16(2026-11-29 07:45 선생님 "일단 신호줄 만들어두고 한번만 해보면서 테스트"). 정기 실행(2시간마다 등)을 기다리지 않고, **편지를 넣으면 서버가 1분 안에 보고 그 앱 예약을 바로 깨운다.** 감시는 서버 코드라 Claude 토큰을 쓰지 않는다 — 토큰은 깨워진 예약이 그 편지 한 장만 처리할 때만 든다.
 
 ## 0. 깨우는 대상 = 「Seoks 신호 수신기」 하나 (O-hq-17, 11/29)
+- **군살빼기(O-hq-군살빼기, 12/3) — 수신기·앱 예약이 편지마다 먼저**: ① `core/NOW.md`(지금 판)부터 읽는다(WIKI는 필요할 때 그 절만) ② `python3 core/tools/claim.py take signal-<편지 파일 이름> --by "신호 수신기"` — 1이면 다른 세션이 처리 중이니 건너뜀 ③ 화면·설정을 바꾸는 편지는 `core/tools/decision_guard.py check`(2면 하지 않고 회신에 '결정과 충돌') ④ 정상 처리 보고는 회신 편지·회신 파일 대신 `core/tools/replylog.py add` 한 줄 — 막힘·판단 필요·선생님 할 일·채팅 몫이 있을 때만 회신 파일/편지.
 - **서브 지휘선 지시서도 같은 방식으로 처리한다(O-hq-서브지휘선, 11/29)** — 덧붙인 말이 `[서브 지휘선]`으로 시작하면 `core/dispatch/<받는 곳>/` 지시서를 받는 곳(폴더 이름표 `core/dispatch/README.md` 2절)대로 이 README 4·6·8절처럼 처리하고, 끝나면 `- 처리:` 줄을 더해 `core/dispatch/<받는 곳>/done/`으로 옮기고 회신한다(자세히는 `core/dispatch/README.md` 4절).
 - **드라이브 지시함은 서버 `drive-inbox`가 2분마다 비공개 seoks-ledger `dispatch/<받는 곳>/`로 옮기고 수신기를 깨운다(O-hq-드라이브감시, 12/1)** — 덧붙인 말에 `seoks-ledger dispatch/`가 있으면 장부 쪽 지시서다. 처리 뒤 장부 `dispatch/<받는 곳>/done/`으로 옮기고, 드라이브에서 온 지시의 답은 seoks-ledger `dispatch/회신/<보낸 곳>/` 한 장(서버가 드라이브 `AI/Seoks App/회신함/<보낸 곳>/`에 올림 — `core/dispatch/README.md` 1-1·4-1절).
 - 채팅에서 만든 예약에는 API 트리거를 붙일 수 없어, 선생님이 claude.ai/code/routines 에서 **API 트리거만 달린 루틴 「Seoks 신호 수신기」(`trig_01BMFPhUT8AhYNuoinpm4L2Q`, 저장소: 허브·seoks·news-data·seoks-ledger)** 를 만들었다. **모든 앱의 '즉시' 편지는 이 루틴 하나를 깨운다**(토큰 비밀값 `SIG_TOKEN_hq` — 감시는 `SIG_TOKEN_HQ`로 넣어도 찾는다).

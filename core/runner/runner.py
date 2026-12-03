@@ -931,6 +931,68 @@ def fail_reply(lane, job, js, res):
         drop_locks(rl)
 
 
+def retry_plan(job, js, res, why, slot, changed, t1, rec):
+    """재시도 장치(O-hq-군살빼기 ④, 12/3): 작업표 `retry: {times, every_min, until}`.
+    실패하면 every_min분 뒤 다시(최대 times번, until "HH:MM" KST 그날 시각까지). 성공하면 횟수를 0으로.
+    끝까지 안 되면 True — 부르는 쪽이 hq 편지함에 편지 한 장(fail_letter). 클로드가 재시험 회신을 되풀이해 쓰지 않게."""
+    rt = job.get('retry')
+    if not rt:
+        return False
+    if res['ok']:
+        js.pop('retry_n', None)
+        return False
+    if res['ok'] is not False or js.get('pending'):  # 건너뜀·비밀값 없음·OOM 재시도 중이면 손대지 않음
+        return False
+    n = js.get('retry_n', 0)
+    nb = t1 + dt.timedelta(minutes=int(rt.get('every_min', 30)))
+    ok_time = True
+    if rt.get('until'):
+        try:
+            hh, mm = (int(x) for x in str(rt['until']).split(':'))
+            ok_time = nb <= t1.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        except ValueError:
+            pass
+    if n < int(rt.get('times', 3)) and ok_time:
+        js['retry_n'] = n + 1
+        js['fail_streak'] = max(0, js.get('fail_streak', 1) - 1)  # 다시 돌릴 것이니 연달아 실패로 세지 않음
+        js['pending'] = {'why': why, 'changed': changed, 'at': t1.isoformat(), 'retry': f'retry {n + 1}', 'not_before': nb.isoformat()}
+        if slot:
+            js['pending']['slot'] = slot.isoformat()
+        rec['retry_at'] = nb.isoformat(timespec='minutes')
+        return False
+    js['retry_n'] = 0
+    rec['retry_gave_up'] = n
+    return True
+
+
+def fail_letter(lane, job, js, res):
+    """재시도를 다 쓰고도 안 되면 hq 편지함에 편지 한 장(다음 정기 — 실행기 정기 실행이 줍는다)."""
+    rl = take_locks([f'repo-{HUB_REPO}@main'])
+    if rl is None:
+        say('편지는 못 씀(허브 폴더를 다른 작업이 쓰는 중) — 다음 실패 때', job['name'])
+        return
+    try:
+        d = ensure_repo(lane, HUB_REPO, 'main')
+        t = now_kst()
+        rt = job.get('retry') or {}
+        p = os.path.join(d, 'core', 'signal', 'hq', 'inbox', f'{t:%Y-%m-%d-%H%M}-서버-{job["name"]}-재시도끝.md')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        body = (f'# 서버 작업 {job["name"]} — 재시도 {rt.get("times", 3)}번 뒤에도 실패\n\n'
+                f'- 보낸 곳: 서버 runner(줄 {lane})\n- 받는 곳: hq\n- 급함: 다음 정기\n'
+                f'- 할 일: {job["name"]}이(가) {rt.get("every_min", 30)}분 간격 재시도를 다 썼다. 마지막 메모: {res.get("note", "")[:300]}'
+                f' — 원인(키·원천·코드)을 보고 고치거나, 선생님 손이 필요하면 "이것만 해 주세요"로 묶는다.\n'
+                f'- 읽을 파일: core/runner/jobs.json({job["name"]}), core/ops/runner_log.jsonl\n'
+                f'- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n\n'
+                f'{job.get("note", "")[:400]}\n')
+        open(p, 'w', encoding='utf-8').write(body)
+        commit_push(d, {'paths': [os.path.relpath(p, d)], 'message': f'서버 실행기: {job["name"]} 재시도 끝 — hq 편지'},
+                    {'branch': 'main'}, DEFAULT_AUTHOR, None, A.no_push, open(os.devnull, 'w'))
+    except Exception as e:
+        say('편지 쓰기 실패', mask(str(e)))
+    finally:
+        drop_locks(rl)
+
+
 def rec_start(st, job, slot):
     """시작 표시(부르는 쪽이 상태 잠금 안에서 부르고 상태를 쓴다)."""
     name = job['name']
@@ -998,9 +1060,12 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
                 js['oom_retry'] = 0
         elif res['ok'] is not None:
             js['oom_retry'] = 0
+        gave_up = retry_plan(job, js, res, why, slot, changed, t1, rec)  # 재시도 장치(O-hq-군살빼기 ④)
         if not (res['status'] == 'skip' and job.get('log_skip') is False):  # 자주 도는 감시(신호줄)는 '건너뜀'을 기록에 안 남김
             write_log(rec)
-        if res['ok'] is False and not js.get('pending'):
+        if gave_up:
+            fail_letter(lane, job, js, res)
+        elif res['ok'] is False and not js.get('pending') and not job.get('retry'):
             fail_reply(lane, job, js, res)
         jdump(st, state_path(lane))
     finally:

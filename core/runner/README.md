@@ -45,7 +45,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 ```
 - **줄(lane)** = 예전 깃허브 concurrency 묶음. 2GB 모드에서는 큰 자리 하나·작은 자리 하나로 돈다(0절). 지금 줄 9개: `main`(Picker·Stock·TOP100·Bridge) `slow`(얼리기·국내 실적) `seoks`(풍향계) `paper`(Paper 수집·스크리닝) `codex`(GPT 작업) `quick`(Paper 마감·Gemini — 편집국이 부름) `signal`(주문 색인·판단 기록·신선도·배포·기록) `live-chart` `live-top100`(장중 고리).
 - 모든 작업은 `seoks.slice` 안: 메모리 상한(0절 시간대 한도), CPU 몫 20(구구탑보다 뒤), nice 15, 입출력 idle, OOMScoreAdjust +500.
-- **같은 날 성공했으면 건너뜀**(`daily: true` — 예비 시각용), 작업 줄 잠금(flock), **2번 연달아 실패하면** `core/orders/replies/`에 회신 한 장(`fail_reply_after`로 바꿈). 비밀값이 없으면 실패가 아니라 `skip-secret`으로 적고 건너뜀.
+- **같은 날 성공했으면 건너뜀**(`daily: true` — 예비 시각용), 작업 줄 잠금(flock), **2번 연달아 실패하면** `core/orders/replies/`에 회신 한 장(`fail_reply_after`로 바꿈) — `retry` 칸이 있는 작업은 재시도를 다 쓴 뒤 hq 편지 한 장만(2절). 비밀값이 없으면 실패가 아니라 `skip-secret`으로 적고 건너뜀.
 - **꺼졌다 켜지면**: `daily` 작업은 그날 0시부터, 나머지는 `late_ok_min`(기본 90분) 안의 놓친 시각을 **한 번** 줍는다. 처음 설치한 날은 지난 시각을 줍지 않고 기록만 한다.
 - 실행 환경은 Actions 흉내: `TZ=UTC`, `GITHUB_WORKSPACE`·`GITHUB_OUTPUT`·`GITHUB_EVENT_NAME`, 그리고 `RUNNER_SLOT`(KST HH:MM)·`RUNNER_DOW`(1=월…7=일)·`RUNNER_WHY`(cron·watch·after·queue·manual)·`RUNNER_CHANGED`·`RUNNER_TMP`·`RUNNER_CACHE`(시세 캐시가 남아 매번 처음부터 안 받음).
 
@@ -75,6 +75,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
 | `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
 | `log_skip` | `false`면 skip_if로 건너뛴 실행을 실행 기록(runner_log)에 남기지 않음 — 자주 도는 감시용(signal-watch, O-hq-16) |
+| `retry` | `{times, every_min, until}` — 실패하면 every_min분 뒤 다시(최대 times번, until "HH:MM" KST 그날까지). 끝까지 안 되면 `core/orders/replies/` 회신 대신 `core/signal/hq/inbox/<시각>-서버-<작업>-재시도끝.md` 편지 한 장(다음 정기). 재시도 중엔 연달아 실패로 세지 않음(O-hq-군살빼기 12/3 — 키·원천 재시험을 클로드 회신 대신 서버가) |
 | `heavy` `not_during` | 게임 시간(13~21시)에 시작 안 함 · 이 창(`[["04:20","08:45"]]`)에 시작 안 함 — 둘 다 풀리는 시각까지 미룸 |
 | `where` `where_why` `cloud_candidate` `mem_measured` | 어디서 돌까(`server`·`cloud` — cloud면 서버는 안 돌림) · 서버여야 하는 까닭 · 클라우드로 옮길 수 있는 까닭 · 잰 메모리 |
 | `mem_mb` `mem_src` | 예상 최대 메모리(MB, 가장 큰 프로세스) · 그 근거(잼/추정) — 작은 자리 여부·무거운 작업 시각 분산에 씀 |
