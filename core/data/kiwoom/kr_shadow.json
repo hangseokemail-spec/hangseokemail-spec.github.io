@@ -1,77 +1,122 @@
 {
- "made": "2026-12-03T16:41+09:00",
+ "made": "2026-12-03T17:21+09:00",
  "ok": true,
  "src": "ka10081(주식일봉, 수정주가) vs 공동 시세 풀(야후·네이버)",
  "asof": "2026-12-03",
  "summary": {
   "universe": 1358,
-  "got": 1351,
-  "compared": 783,
-  "match": 687,
-  "match_rate": 0.8774,
-  "adj_match_rate": 0.8774,
+  "got": 1355,
+  "compared": 930,
+  "match": 834,
+  "match_rate": 0.8968,
+  "adj_match_rate": 0.8968,
   "diff_n": 96,
-  "no_pool_day": 568,
-  "fail_n": 7,
-  "prev_day_compared": 783,
-  "prev_day_match_rate": 0.8238,
-  "rate_14d": 0.8774,
+  "no_pool_day": 425,
+  "fail_n": 3,
+  "prev_day_compared": 931,
+  "prev_day_match_rate": 0.8507,
+  "rate_14d": 0.8968,
   "days_14d": 1,
   "switch_candidate": false
  },
  "top_diffs": [
   {
-   "sym": "138930.KS",
-   "d": "2026-12-03",
-   "kiwoom": 13680.0,
-   "pool_close": 13370.0,
-   "pool_adj": 13370.0,
-   "pct": 2.32,
-   "src": ""
-  },
-  {
-   "sym": "064400.KS",
-   "d": "2026-12-03",
-   "kiwoom": 92100.0,
-   "pool_close": 90800.0,
-   "pool_adj": 90800.0,
-   "pct": 1.43,
-   "src": ""
-  },
-  {
    "sym": "267260.KS",
    "d": "2026-12-03",
-   "kiwoom": 600000.0,
+   "kiwoom": 603000.0,
    "pool_close": 592000.0,
    "pool_adj": 592000.0,
-   "pct": 1.35,
+   "pct": 1.86,
    "src": ""
   },
   {
-   "sym": "047040.KS",
+   "sym": "278470.KS",
    "d": "2026-12-03",
-   "kiwoom": 12480.0,
-   "pool_close": 12350.0,
-   "pool_adj": 12350.0,
-   "pct": 1.05,
-   "src": ""
-  },
-  {
-   "sym": "012750.KS",
-   "d": "2026-12-03",
-   "kiwoom": 104700.0,
-   "pool_close": 105700.0,
-   "pool_adj": 105700.0,
-   "pct": -0.95,
+   "kiwoom": 320000.0,
+   "pool_close": 315500.0,
+   "pool_adj": 315500.0,
+   "pct": 1.43,
    "src": ""
   },
   {
    "sym": "007660.KS",
    "d": "2026-12-03",
-   "kiwoom": 85600.0,
+   "kiwoom": 86000.0,
    "pool_close": 84800.0,
    "pool_adj": 84800.0,
-   "pct": 0.94,
+   "pct": 1.42,
+   "src": ""
+  },
+  {
+   "sym": "000150.KS",
+   "d": "2026-12-03",
+   "kiwoom": 746000.0,
+   "pool_close": 736000.0,
+   "pool_adj": 736000.0,
+   "pct": 1.36,
+   "src": ""
+  },
+  {
+   "sym": "353200.KS",
+   "d": "2026-12-03",
+   "kiwoom": 92100.0,
+   "pool_close": 90900.0,
+   "pool_adj": 90900.0,
+   "pct": 1.32,
+   "src": ""
+  },
+  {
+   "sym": "034020.KS",
+   "d": "2026-12-03",
+   "kiwoom": 55400.0,
+   "pool_close": 54700.0,
+   "pool_adj": 54700.0,
+   "pct": 1.28,
+   "src": ""
+  },
+  {
+   "sym": "310210.KQ",
+   "d": "2026-12-03",
+   "kiwoom": 157300.0,
+   "pool_close": 155500.0,
+   "pool_adj": 155500.0,
+   "pct": 1.16,
+   "src": ""
+  },
+  {
+   "sym": "009150.KS",
+   "d": "2026-12-03",
+   "kiwoom": 1072000.0,
+   "pool_close": 1060000.0,
+   "pool_adj": 1060000.0,
+   "pct": 1.13,
+   "src": ""
+  },
+  {
+   "sym": "047040.KS",
+   "d": "2026-12-03",
+   "kiwoom": 12490.0,
+   "pool_close": 12350.0,
+   "pool_adj": 12350.0,
+   "pct": 1.13,
+   "src": ""
+  },
+  {
+   "sym": "064400.KS",
+   "d": "2026-12-03",
+   "kiwoom": 91800.0,
+   "pool_close": 90800.0,
+   "pool_adj": 90800.0,
+   "pct": 1.1,
+   "src": ""
+  },
+  {
+   "sym": "131290.KQ",
+   "d": "2026-12-03",
+   "kiwoom": 181400.0,
+   "pool_close": 179600.0,
+   "pool_adj": 179600.0,
+   "pct": 1.0,
    "src": ""
   },
   {
@@ -82,55 +127,10 @@
    "pool_adj": 97600.0,
    "pct": 0.92,
    "src": ""
-  },
-  {
-   "sym": "034020.KS",
-   "d": "2026-12-03",
-   "kiwoom": 55200.0,
-   "pool_close": 54700.0,
-   "pool_adj": 54700.0,
-   "pct": 0.91,
-   "src": ""
-  },
-  {
-   "sym": "011070.KS",
-   "d": "2026-12-03",
-   "kiwoom": 337000.0,
-   "pool_close": 334000.0,
-   "pool_adj": 334000.0,
-   "pct": 0.9,
-   "src": ""
-  },
-  {
-   "sym": "192820.KS",
-   "d": "2026-12-03",
-   "kiwoom": 331500.0,
-   "pool_close": 334500.0,
-   "pool_adj": 334500.0,
-   "pct": -0.9,
-   "src": ""
-  },
-  {
-   "sym": "138040.KS",
-   "d": "2026-12-03",
-   "kiwoom": 133600.0,
-   "pool_close": 134800.0,
-   "pool_adj": 134800.0,
-   "pct": -0.89,
-   "src": ""
-  },
-  {
-   "sym": "353200.KS",
-   "d": "2026-12-03",
-   "kiwoom": 91700.0,
-   "pool_close": 90900.0,
-   "pool_adj": 90900.0,
-   "pct": 0.88,
-   "src": ""
   }
  ],
  "first_fail": {
-  "sym": "0007G0.KS",
+  "sym": "0113G0.KS",
   "http": 200,
   "rc": 6,
   "msg": "내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)",
