@@ -12,7 +12,7 @@
 | 주문서 실행기 정기(09~23시 2시간마다) | pending·우편함 확인 → 대부분 "새 주문·편지 없음" | 기계적(확인) + 판단(주문 처리) | 클로드 예약 trig_01P11CDU8MKN8HUG4bZ9azLb | 확인은 서버 `orders_index.py`(이미 pending 계산) — 정기 횟수를 13:17·21:17 둘로 줄이고(README 원래 설계), 급한 것은 지휘 본부가 바로 실행 | ⬜ 채팅 몫(지시문 시각) |
 | 신호 수신기 | 즉시 편지 한 장 처리 | 판단 | 서버가 깨움 trig_01BMFPhUT8AhYNuoinpm4L2Q | — (깨우기는 이미 서버 signal-watch) · 서버 실패 편지는 retry 뒤 한 장만 | ✅ 깨우기 / — 처리 |
 | 공공데이터 키 다시 확인(한 번, 12/3 18:45, 선생님 컴퓨터) | 키 상태 보고 한 줄 | 기계적 | 클로드 예약 trig_01VkDz37Ykx7S6m2WbpghGwf | 서버 `dg-key-retry`(매일 14:05 + 60분×8, 끝까지 안 되면 hq 편지) | ✅ 서버 판 생김 → 예약 끄기 |
-| RISE ETF 보유 받기(07:00·19:00, 선생님 컴퓨터) | kbam API JSON 받아 봉인·푸시·kick | 기계적 | 클로드 예약 trig_01P7bZzdJshbcJ8vgt8m357R | 서버는 kbam이 시간 초과라 못 받음(O-etf-5). 대안: 선생님 컴퓨터의 작은 예약 스크립트(작업 스케줄러 + python) — 클로드 없이. 컴퓨터에 스크립트를 깔려면 선생님 한 번 | ⬜ 판단 필요(아래 3절) |
+| RISE ETF 보유 받기(07:00·19:00, 선생님 컴퓨터) | kbam API JSON 받아 봉인·푸시·kick | 기계적 | 클로드 예약 trig_01P7bZzdJshbcJ8vgt8m357R | 서버는 kbam이 시간 초과라 못 받음(O-etf-5). 대안: 선생님 컴퓨터의 작은 예약 스크립트(작업 스케줄러 + python) — 클로드 없이. 컴퓨터에 스크립트를 깔려면 선생님 한 번. **지시문이 옛 길(etf-tracker 봉인 우편함 — 꺼짐)을 씀 → seoks-ledger `snap/etf/home/`으로 고치기가 먼저(채팅 몫, 12/3)** | ⬜ 판단 필요(아래 3절) |
 | Picker 섹터 흐름 '왜 움직였나'(화~토 07:13) | 섹터·산업·신고가 원인 한 줄(웹 검색) | 섞임 | 클로드 예약 trig_01ULBh3M3e41M6CxVc8BdMDs | 서버 GPT(codex 줄)·제미나이 줄 + 공개 사건 묶음 — 1주 그림자 비교 뒤 | ⬜ |
 | Paper 저녁 점검(매일 18:40) | 주문 확인·편지·리포트 큐 → report_deep 작성·threads.json 사본·정시 확인 | 섞임 | 클로드 예약 trig_01Bj6SmRkGk8VFgEdm59hH8T | 기계 몫(threads.json 사본·정시 확인·편지 유무)은 서버 작업으로, 리포트 글만 클로드 — 할 일 없으면 클로드를 안 깨우게 | ⬜ |
 | 토큰 사용 조사(일 06:53, 12/31까지) | 기록 파일 집계 표 | 기계적 | 클로드 예약 trig_01DLG6kQfD6Fubz24s6dkt2e | 서버 스크립트(`runlog.py week` 확장) → 표만 텔레그램 | ⬜ |
@@ -44,4 +44,5 @@
 1. `trig_01VkDz37Ykx7S6m2WbpghGwf` 공공데이터 키 다시 확인(오늘 18:45 한 번) — 서버 `dg-key-retry`가 대신(끝까지 안 되면 hq 편지).
 2. 확인 뒤 끄기: 사요 판정 `trig_01K6VWsSFCgRnT1Ypa4c2nUk`(기능 폐지), xcheck 12/1 `trig_013tduXKbdUW4sbLDwavVnA8`(일회), 클로드 배포 예약(남아 있으면 — 서버 deploy-site가 맡음).
 3. 주문서 실행기 정기 시각: 09~23시 2시간마다 → 13:17·21:17 둘(바로 실행은 그대로). 하루 클로드 실행 8번 → 2번.
+5. **RISE 예약 지시문 고치기(오늘 19:00 전)**: 봉인·etf-tracker inbox 대신 seoks-ledger `snap/etf/home/RISE-<날짜>.json`(etf-tracker CLAUDE.md O-etf-5) — seoks-ledger가 안 붙어 있으면 다시 만들기.
 4. 출근 브리핑 지시문에 한 줄: "시작할 때 허브 core/NOW.md부터, 같은 날 두 번 돌지 않게 `claim.py take brief-morning-<날짜>`" (12/3 06:35 회신의 odds 한 줄과 함께).
