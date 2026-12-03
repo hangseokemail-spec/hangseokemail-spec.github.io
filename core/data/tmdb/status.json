@@ -1,12 +1,12 @@
 {
- "at": "2026-12-03T13:49:17+09:00",
+ "at": "2026-12-03T15:18:11+09:00",
  "source": "TMDB(themoviedb.org)",
  "key": "TMDB_API_KEY",
  "private": "seoks-ledger snap/tmdb/latest.json",
  "by": "core/data/feed_tmdb.py(서버 media-tmdb)",
  "ok": true,
- "done": "2026-12-03T13:58:38+09:00",
- "seconds": 560,
+ "done": "2026-12-03T15:30:39+09:00",
+ "seconds": 748,
  "counts": {
   "titles": 118,
   "matched": 118,
@@ -17,7 +17,10 @@
   "kr_tv": 40,
   "pool_items": 1076,
   "pool_dropped": 0,
-  "calls": 1453,
+  "with_audience": 425,
+  "with_blog": 0,
+  "audience_file": true,
+  "calls": 1448,
   "call_fail": 0
  },
  "pool_counts": {
