@@ -254,7 +254,9 @@ def retry(path):
     new = []
     for i in ITEMS:
         j = i.get('retry')
-        if j and i['status'] in ('missing', 'bad') and j not in done:
+        # 기한(need_by) 전의 bad는 다시 줄 세우지 않는다(12/4 아침 점검: 04:53에 미국 마감 전 top100-daily를 돌려
+        # daily 칸을 써 버려 06:52 정시 판이 건너뛰고, 'retried'에 들어가 기한 뒤 재시도도 막힘 — 12/3·12/4 두 번)
+        if j and i['status'] in ('missing', 'bad') and j not in done and NOW >= at(i['need_by']):
             if not DRY:
                 subprocess.run([sys.executable, os.path.join(os.environ.get('RUNNER_HUB', ROOT), 'core', 'runner', 'runner.py'), 'queue', j,
                                 '--root', os.environ.get('RUNNER_ROOT', '/srv/seoks')])

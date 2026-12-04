@@ -1187,6 +1187,8 @@
   },
   {
    "name": "top100-daily",
+   "daily_recheck": true,
+   "daily_recheck_why": "12/3·12/4 미국 마감(06:00) 전 재시도(queue)가 '오늘 성공'으로 잡혀 06:52 정시 판이 건너뜀 → 정시엔 늘 다시 돈다(40초, 야후만)",
    "workflow": "daily.yml",
    "lane": "main",
    "repo": "top100",
