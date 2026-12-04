@@ -193,7 +193,8 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #bIntro .bCap{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:linear-gradient(90deg,rgba(150,0,20,.85),rgba(40,0,10,.7));border-left:6px solid #ffd23f;border-radius:12px;padding:10px 14px;color:#fff;transform:translateX(-120%);animation:bc .5s .6s forwards}@keyframes bc{to{transform:none}}
 #bIntro .bCap b{display:block;font:28px Jua;color:#ffd23f}#bIntro .bCap span{font:16px Jua;opacity:.95}
 #bSkip{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:20px;font:15px Jua;padding:7px 14px}
-#edgeW{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:none;align-items:center;background:rgba(220,30,40,.88);color:#fff;font:20px Jua;padding:14px 20px;border-radius:16px;z-index:30;text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
+#edgeW{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:none;flex-direction:column;gap:10px;align-items:center;background:rgba(220,30,40,.88);color:#fff;font:20px Jua;padding:14px 20px;border-radius:16px;z-index:30;text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
+#edgeW button{background:#fff;color:#c8102e;border:0;border-radius:12px;font:17px Jua;padding:8px 16px}
 #mode3Row{display:flex;gap:6px;margin:2px 0 10px}#mode3Row button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua;padding:10px;border-radius:14px}#mode3Row button.on{background:#5ad8ff;color:var(--ink);border-color:#5ad8ff}
 #modeRow{grid-column:1/-1;display:flex;gap:6px}#modeRow button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua}#modeRow button.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
 .shot.water{width:24px;height:36px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 30%,#fff,#7fd3ff 50%,#1c7cc9);box-shadow:0 0 10px #7fd3ff}
@@ -270,7 +271,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="radar"></div>
   <div id="found"></div><div id="combo"></div>
   <div id="banner"></div>
-  <div id="hint"></div><div id="edgeW">선 밖으로 나왔어요! 안쪽으로 돌아오세요</div>
+  <div id="hint"></div><div id="edgeW"><div>선 밖으로 나왔어요!<br>안쪽으로 돌아오세요</div><button id="edgeHere">여기를 가운데로</button></div>
   <div id="skills">
     <div class="sk" id="kSword"><svg viewBox="0 0 24 24"><path d="M19 2l3 3-11 11-3-3zM7 14l3 3-2 2-1-1-3 3-1-1 3-3-1-1z" fill="#fff"/></svg>검</div>
     <div class="sk" id="kShield"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#fff"/></svg>방패</div>
@@ -333,7 +334,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.3</div>
+<div class="ver">v3.4</div>
 
 <script>
 {
@@ -803,14 +804,21 @@ function startXR(){const c=$('xrc');c.style.display='block';c.width=innerWidth;c
    scene.add(new THREE.AmbientLight(0xffffff,G&&G.v3d?.25:1));
    const RR=G&&G.v3d?WALK_R:ARENA_R;ringMesh=new THREE.Mesh(new THREE.RingGeometry(RR-.06,RR,64),new THREE.MeshBasicMaterial({color:G&&G.v3d?ENVC[G.field]:0xc8f169,transparent:true,opacity:G&&G.v3d?.3:.55,side:THREE.DoubleSide}));ringMesh.rotation.x=-Math.PI/2;ringMesh.position.y=.01;scene.add(ringMesh);
    shadowGeo=new THREE.CircleGeometry(.5,24);shadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35});if(G&&G.v3d)buildEnv(G.field,scene)},
-  onUpdate:({processCpuResult})=>{const r=processCpuResult&&processCpuResult.reality;if(r&&r.trackingStatus)XRtrack=r.trackingStatus;
+  onUpdate:({processCpuResult})=>{const r=processCpuResult&&processCpuResult.reality;if(r&&r.trackingStatus)XRtrack=r.trackingStatus;if(window.__forceTrack)XRtrack=window.__forceTrack;
    if(G&&G.v3d&&xrScene)for(const o of xrScene.children)if(o.type==='Group'&&o!==ENV&&o.visible)o.visible=false; // 엔진의 바닥 가림판(검게 가림)은 3D 전장에선 끈다
    if(xrCam&&window.__fakeCam){const f=window.__fakeCam;xrCam.position.set(f.x,1.3,f.z);xrCam.rotation.set(f.pitch||0,f.yaw||0,0,'YXZ');xrCam.updateMatrixWorld()}
+   if(xrCam&&G&&G.arenaSet){const jx=xrCam.position.x-WP.x,jz=xrCam.position.z-WP.z;if(Math.hypot(jx,jz)>.5)shiftWorld(jx,jz)}
    if(xrCam){WP.x=xrCam.position.x;WP.y=xrCam.position.y;WP.z=xrCam.position.z;tq.set(0,0,-1).applyQuaternion(xrCam.quaternion);const l=Math.hypot(tq.x,tq.z)||1;WP.fx=tq.x/l;WP.fz=tq.z/l}},
   onCanvasSizeChange:()=>{const c=$('xrc');c.width=innerWidth;c.height=innerHeight}}]);
  XR8.run({canvas:c,allowedDevices:XR8.XrConfig.device().ANY});XRon=true;XRtrack=''}
 function stopXR(){if(XRon){try{XR8.stop();XR8.clearCameraPipelineModules()}catch(e){}XRon=false}$('xrc').style.display='none';
  if(xrScene){for(const o of xrScene.children.slice())if(o.userData.sh)xrScene.remove(o);if(ENV)xrScene.remove(ENV);xrScene.fog=null}ENV=null;envFx=[];OBST=[];xrCam=null;$('edgeW').style.display='none'}
+function shiftWorld(dx,dz){ARENA.x+=dx;ARENA.z+=dz;if(ENV){ENV.position.x+=dx;ENV.position.z+=dz;for(const o of OBST)if(o.x!=null){o.x+=dx;o.z+=dz}}
+ if(ringMesh){ringMesh.position.x=ARENA.x;ringMesh.position.z=ARENA.z}for(const e of mons)if(e.anc&&e.anc.kind==='w3'){e.anc.w.x+=dx;e.anc.w.z+=dz}}
+// 지금 서 있는 자리를 새 가운데로(전장·몬스터를 함께 옮김 — 몬스터와의 거리는 그대로)
+function recenterHere(msg){const ox=ARENA.x,oz=ARENA.z,ah=G&&G.v3d?0:1.2;shiftWorld(WP.x+WP.fx*ah-ox,WP.z+WP.fz*ah-oz);
+ if(ENV){ENV.rotation.y=Math.atan2(-WP.fx,-WP.fz);ENV.updateMatrixWorld(true);const v=new THREE.Vector3();for(const o of OBST){v.set(o.lx,0,o.lz);ENV.localToWorld(v);o.x=v.x;o.z=v.z}}
+ G.outT=0;G.outWarn=false;$('edgeW').style.display='none';if(ENV)ENV.visible=true;if(msg)toast(msg,1800)}
 function recenterArena(){const ah=G&&G.v3d?0:1.2;ARENA.x=WP.x+WP.fx*ah;ARENA.z=WP.z+WP.fz*ah;placeEnv();if(ringMesh){ringMesh.position.x=ARENA.x;ringMesh.position.z=ARENA.z}}
 // 월드 좌표 → 화면. 뒤에 있으면 behind
 function proj(x,y,z,h){if(!xrCam)return null;const W=innerWidth,H=innerHeight;xrCam.updateMatrixWorld();
@@ -998,8 +1006,11 @@ function buildEnv(field,scene){ENV=new THREE.Group();ENV.visible=false;envFx=[];
 function placeEnv(){if(!ENV)return;ENV.position.set(ARENA.x,0,ARENA.z);ENV.rotation.y=Math.atan2(-WP.fx,-WP.fz);ENV.updateMatrixWorld(true);
  const v=new THREE.Vector3();for(const o of OBST){v.set(o.lx,0,o.lz);ENV.localToWorld(v);o.x=v.x;o.z=v.z}ENV.visible=true}
 function pushObs(w){for(const o of OBST){if(o.x==null)continue;const dx=w.x-o.x,dz=w.z-o.z,d=Math.hypot(dx,dz)||.01;if(d<o.r){w.x=o.x+dx/d*o.r;w.z=o.z+dz/d*o.r}}}
-function envTick(t,dt){if(!ENV||!G.arenaSet)return;const out=Math.hypot(WP.x-ARENA.x,WP.z-ARENA.z)>WALK_R+.3;
- ENV.visible=!out;if(out!==!!G.outWarn){G.outWarn=out;$('edgeW').style.display=out?'flex':'none';if(out)SFX.warn()}
+function envTick(t,dt){if(!ENV||!G.arenaSet)return;
+ const far=XRtrack==='NORMAL'&&Math.hypot(WP.x-ARENA.x,WP.z-ARENA.z)>WALK_R+.3;G.outT=far?(G.outT||0)+dt:0;
+ if(far&&performance.now()-(G.setAt||0)<8000){recenterHere();return}
+ if(G.outT>5){recenterHere('그 자리를 새 가운데로 잡았어요');return}
+ const out=G.outT>.8;ENV.visible=!out;if(out!==!!G.outWarn){G.outWarn=out;$('edgeW').style.display=out?'flex':'none';if(out)SFX.warn()}
  for(const f of envFx)f(t,dt)}
 function drawRadarW(){const R=$('radar');let h='';const rx=-WP.fz,rz=WP.fx;for(const e of mons){if(e.dying||e.anc.kind!=='w3')continue;const dx=e.anc.w.x-WP.x,dz=e.anc.w.z-WP.z,s=34/4;
  const x=clamp((dx*rx+dz*rz)*s,-38,38),y=clamp((dx*WP.fx+dz*WP.fz)*s,-38,38),d=Math.hypot(dx,dz);
@@ -1011,7 +1022,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now
  if(G&&!G.dead&&!paused&&$('game').classList.contains('on')&&$('clear').style.display!=='flex'){const Fd=FIELDS[G.field];
   if(Fd.pano&&!Fd.flight&&!G.world&&!G.wait3){drawPano();drawRadar();spawn360(now)}
   if(Fd.flight)flightTick(now,dt);
-  if(G.world){if(XRtrack==='NORMAL'&&!G.arenaSet){G.arenaSet=1;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
+  if(G.world){if(XRtrack==='NORMAL'){G.normT=(G.normT||0)+dt}else G.normT=0;if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
   const p=G.peek;if(p){const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}
   let aim=false;
   for(const e of mons.slice()){if(e.dying)continue;behave(e,now,t,dt);if(e.dying)continue;if(e.lunge)lungeStep(e,now);
@@ -1083,6 +1094,7 @@ async function play(field,room){bgmPlay(field);setTimeout(()=>{if(G)prepBossVid(
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
  if(!sensorOK)setTimeout(()=>{if(G&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
 $('pauseB').onclick=()=>{if(!G||G.dead)return;paused=true;$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';if(bgm)bgm.pause()};
+$('edgeHere').onclick=()=>{if(G&&G.world)recenterHere('여기가 새 가운데예요')};
 $('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now();bgmPlay()};
 $('quit').onclick=()=>{$('pause').style.display='none';paused=false;if(G&&G.score>0&&!G.dead)die();else endGame()};
 $('snd').onchange=e=>{sndOn=e.target.checked;if(!sndOn&&bgm)bgm.pause()};
