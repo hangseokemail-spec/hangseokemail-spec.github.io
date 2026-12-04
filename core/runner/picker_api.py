@@ -333,10 +333,17 @@ class App:
             return 400, {'error': 'bad-ticker'}
         try:   # 분석 범위 — 실행기(work)가 chart/db/universe.json에서 씀. 없으면 모양 검사만
             uni = set(json.load(open(os.path.join(self.q.d, 'calc_universe.json'), encoding='utf-8')).get('t') or [])
-        except (OSError, ValueError):
+        except (OSError, ValueError, AttributeError, TypeError):
             uni = set()
         if uni and tk not in uni:
             return 400, {'error': 'not-in-universe'}
+        try:   # 12/4 A 실행기: 큐 쓰기 실패가 처리기를 죽여 Caddy 502만 보이던 것 → 어느 단계·어떤 오류인지 돌려준다(경로·내용 없음)
+            return self._calc_queue(tk)
+        except Exception as e:  # noqa: BLE001 — 처리기가 죽으면 받는 쪽엔 502만 남는다
+            print('calc 큐 쓰기 실패:', repr(e), flush=True)
+            return 503, {'error': 'queue', 'why': type(e).__name__, 'errno': getattr(e, 'errno', None)}
+
+    def _calc_queue(self, tk):
         with self.q.lock:
             self.q.ensure()
             L = [o for o in self.q.all() if o.get('mode') == 'calc']

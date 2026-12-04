@@ -23,16 +23,14 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "9bbd7f8c6dde",
-  "updated": "2026-12-03 13:48 KST",
+  "hash": "833434a9f415",
+  "updated": "2026-12-04 12:25 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2",
-   "O-hq-증권상품시세",
    "O-bridge-국내ETF괴리",
    "O-hq-공공데이터3",
-   "O-hq-핵심매크로-즉시",
    "O-hq-핵심매크로-보탬",
    "O-hq-EIA"
   ],
@@ -51,11 +49,10 @@
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
-  "hash": "11c4b9e695f3",
-  "updated": "2026-12-03 05:12 KST",
+  "hash": "2ed4d4cbcae7",
+  "updated": "2026-12-04 12:25 KST",
   "open": [
    "O-picker-리포트함",
-   "O-picker-사요폐지",
    "O-picker-키움교차"
   ],
   "pending": true,
@@ -75,15 +72,13 @@
   "done_hash": "08acf0054402"
  },
  "stock": {
-  "hash": "755841f17b07",
-  "updated": "2026-12-03 05:42 KST",
+  "hash": "99fd4787cfd2",
+  "updated": "2026-12-04 12:25 KST",
   "open": [
-   "O-stock-리포트함",
-   "O-stock-국내ETF",
-   "O-stock-국내개별주"
+   "O-stock-리포트함"
   ],
-  "pending": true,
-  "done_hash": "dfd6e942e290"
+  "pending": false,
+  "done_hash": "99fd4787cfd2"
  },
  "top100": {
   "hash": "31ae36028d8e",
