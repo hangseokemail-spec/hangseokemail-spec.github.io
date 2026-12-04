@@ -337,7 +337,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.6</div>
+<div class="ver">v3.7</div>
 
 <script>
 {
@@ -539,12 +539,15 @@ function onSeen(){const W=innerWidth;
  boxEls.forEach((d,i)=>{const o=seen[i];if(!o){d.style.display='none';return}d.style.display='block';Object.assign(d.style,{left:o.b.x+'px',top:o.b.y+'px',width:o.b.w+'px',height:o.b.h+'px'});d.firstChild.textContent=SPOT[o.c]});
  for(const m of mons)if(m.anc.kind==='box'){const b=seen.filter(o=>o.c===m.anc.cls).sort((a,b)=>Math.hypot(a.b.x-m.anc.b.x,a.b.y-m.anc.b.y)-Math.hypot(b.b.x-m.anc.b.x,b.b.y-m.anc.b.y))[0];
   if(b&&Math.hypot(b.b.x-m.anc.b.x,b.b.y-m.anc.b.y)<W*.45){m.anc.b=b.b;m.anc.lost=0}else m.anc.lost++}
- const p=G.peek;if(p){const b=seen.filter(o=>o.c===p.c)[0];if(b){p.b=b.b;p.lost=0}else if(++p.lost>10){p.el.remove();G.peek=null}}
- if(!G.peek&&!G.boss&&!mons.some(m=>!m.wave)){for(const o of seen.slice().sort((a,b)=>b.b.w*b.b.h-a.b.w*a.b.h)){const s=spotState(o.c);if(s.empty||s.done)continue;
-  if(++s.n>=3){const e=document.createElement('div');e.className='peek';e.innerHTML=`<img src="${img(s.m,'idle')}" alt=""><i>!</i>`;$('world').appendChild(e);
-   G.peek={c:o.c,b:o.b,sb:{...o.b},lost:0,el:e,m:s.m};e.onclick=openPeek;$('hint').textContent=`${SPOT[o.c]} 쪽에 뭔가 숨어 있어요! 눌러 보세요`;SFX.warn();break}}}}
-function openPeek(){const p=G.peek;if(!p)return;p.el.remove();G.peek=null;Object.assign(G.spots[p.c],{done:1,until:performance.now()+60000});
- spawn(p.m,{kind:'box',cls:p.c,b:p.b,sb:{...p.b},lost:0});$('hint').textContent=`${p.m.name} 등장! 조준점에 맞추고 쏘거나 휘둘러요`;SFX.pop()}
+ const p=G.peek;if(p){const b=seen.filter(o=>o.c===p.c)[0];if(b){p.b=b.b;p.lost=0}else if(p.az==null&&++p.lost>10){p.el.remove();G.peek=null}}
+ const live=mons.filter(m=>!m.wave&&!m.dying).length,cap=Math.min(1+Math.floor(G.kills/3),3);
+ if(!G.peek&&!G.boss&&live<cap){for(const o of seen.slice().sort((a,b)=>b.b.w*b.b.h-a.b.w*a.b.h)){const s=spotState(o.c);if(s.empty||s.done)continue;
+  if(++s.n>=2){const e=document.createElement('div');e.className='peek';e.innerHTML=`<img src="${img(s.m,'idle')}" alt=""><i>!</i>`;$('world').appendChild(e);
+   const dd=scrDir(o.b.x+o.b.w/2,o.b.y+o.b.h*.35);G.peek={c:o.c,b:o.b,sb:{...o.b},lost:0,el:e,m:s.m,t0:performance.now(),az:sensorOK?dd.az:null,el2:dd.el};e.onclick=()=>openPeek();$('hint').textContent=`${SPOT[o.c]} 쪽에 뭔가 숨어 있어요! 눌러 보세요`;SFX.warn();break}}}}
+function scrDir(x,y){const W=innerWidth,H=innerHeight;return{kind:'dir',az:(camH()+(x-W/2)/W*FX+360)%360,el:(beta-90)-(y-H/2)/H*FY}}
+function openPeek(auto){const p=G.peek;if(!p)return;p.el.remove();G.peek=null;if(G.spots[p.c])Object.assign(G.spots[p.c],{done:1,until:performance.now()+60000});
+ const anc=p.az!=null&&aimOK()?{kind:'dir',az:p.az,el:p.el2}:{kind:'box',cls:p.c,b:p.b,sb:{...p.b},lost:0};
+ spawn(p.m,anc);$('hint').textContent=auto?`${p.m.name}이(가) 뛰쳐나왔어요! 조준점에 맞추고 쏘세요`:`${p.m.name} 등장! 조준점에 맞추고 쏘거나 휘둘러요`;SFX.pop()}
 
 // --- 몬스터 만들기 ---
 function spawn(m,anc,o={}){const now=performance.now(),r=RAR[m.rar];
@@ -557,7 +560,7 @@ function spawn(m,anc,o={}){const now=performance.now(),r=RAR[m.rar];
   nextAtk:now+rnd(2600,4000),nextMove:now+rnd(600,1400),wind:0,lunge:0,frozen:0,slow:0,burn:0,burnTick:0,shield:0,nextShield:now+4000,
   sleep:m.act==='sleep',ghost:1,ghostT:now+2200,escape:m.act==='thief'?now+16000:0,split:0,mini:!!o.mini,wave:!!o.wave,boss:!!m.boss,z0:zoom,phase:o.phase??Math.random()*6,up:0,upT:now+500,sx:-999,sy:-999,size:100,
   adv:anc.kind==='dir'&&FIELDS[G.field].pano&&!m.boss?.45:null,advR:1/rnd(13,19),atkN:0};
- if(e.sleep)el.classList.add('sleep');if(o.ox!=null){e.ox=e.tx=o.ox;e.oy=e.ty=o.oy}
+ if(e.sleep){el.classList.add('sleep');e.wakeAt=now+rnd(5000,8000)}if(o.ox!=null){e.ox=e.tx=o.ox;e.oy=e.ty=o.oy}
  if(m.act==='burrow')e.apT=0,e.appr=1;
  if(anc.kind==='f3d'){e.apT=0;e.appr=1}
  mons.push(e);
@@ -613,7 +616,10 @@ function behave(e,now,t,dt){const W=innerWidth,H=innerHeight,m=e.m;if(now<e.froz
   case 'blink':if(now>e.nextMove){e.nextMove=now+rnd(2400,3400)/sp;poofAt(e.sx,e.sy);e.ox=e.tx=rnd(-.3,.3)*W;e.oy=e.ty=rnd(-.12,.08)*H}break;
   case 'ghost':if(now>e.ghostT){e.ghost=!e.ghost;e.ghostT=now+(e.ghost?2400:1400);e.el.classList.toggle('ghostoff',!e.ghost)}
    if(now>e.nextMove){e.nextMove=now+rnd(1500,2500);e.tx=rnd(-.22,.22)*W;e.ty=rnd(-.08,.06)*H}break;
-  case 'sleep':if(!e.sleep&&now>e.nextMove){e.nextMove=now+rnd(1400,2200);e.tx=rnd(-.14,.14)*W}break;
+  case 'sleep':// 꿈먹는양: 졸면서도 둥실둥실 떠다니고, 5~8초 지나면 저절로 깨서 돌아다님
+   if(e.sleep){e.tx=Math.sin(t*.5+ph)*W*.12;e.ty=Math.sin(t*1.1+ph)*H*.025;if(!e.sleepT&&now>(e.wakeAt||0)){e.sleep=0;e.el.classList.remove('sleep');say(e.sx,e.sy-e.size*.6,'깼다!');e.nextAtk=now+1200;e.wakeAt=now+rnd(9000,13000)}}
+   else{if(now>e.nextMove){e.nextMove=now+rnd(900,1600);e.tx=rnd(-.24,.24)*W;e.ty=rnd(-.06,.05)*H}if(now>(e.wakeAt||1e15)&&!e.wind){e.sleep=1;e.el.classList.add('sleep');e.wakeAt=now+rnd(4000,6000);say(e.sx,e.sy-e.size*.6,'쿨쿨…')}}
+   break;
   case 'burrow':if(now>e.upT){e.up=!e.up;e.el.classList.toggle('down',!e.up);
     if(e.up){e.upT=now+rnd(1800,2800)/sp;SFX.pop();for(let i=0;i<8;i++)put('dirt',e.sx,e.sy+e.size*.35,'',600,{'--dx':rnd(-70,70)+'px','--dy':rnd(-80,-20)+'px'});e.nextAtk=Math.min(e.nextAtk,now+rnd(700,1300))}
     else{e.upT=now+rnd(800,1400);e.wind=0;e.el.classList.remove('wind');setTimeout(()=>{if(!e.dying&&!e.up){e.ox=e.tx=rnd(-.28,.28)*W;e.oy=e.ty=rnd(-.06,.1)*H}},250)}}
@@ -752,7 +758,7 @@ function damage(e,k,d,part=1){if(e.dying)return;const now=performance.now(),m=e.
  else if(m.act!=='burrow'&&!e.boss&&e.anc.kind!=='f3d'){e.ox+=rnd(-30,30);e.oy-=12}if(!e.boss){e.wind=0;e.el.classList.remove('wind')}
  if(e.adv!=null)e.adv=Math.max(.45,e.adv-(k==='sword'?.25:.12));
  if(e.anc.kind==='f3d'&&!e.boss)e.anc.z+=8;
- if(e.sleep&&fx!=='sleep'){e.sleep=0;e.sleepT=0;e.el.classList.remove('sleep');say(e.sx,e.sy-e.size*.6,'깼다!');e.nextAtk=now+1500}
+ if(e.sleep&&fx!=='sleep'){e.sleep=0;e.sleepT=0;e.wakeAt=now+rnd(9000,13000);e.el.classList.remove('sleep');say(e.sx,e.sy-e.size*.6,'깼다!');e.nextAtk=now+1500}
  if(fx==='burn'&&part===1){e.burn=now+2600;e.burnTick=now+500;e.el.classList.add('burn');for(let i=0;i<6;i++)put('ember',e.sx+rnd(-30,30),e.sy+rnd(-20,20),'',800,{'--dx':rnd(-40,40)+'px'})}
  if(fx==='freeze'){e.charge=0;e.frozen=now+(e.boss?1200:2500);e.slow=now+5500;e.lunge=0;e.appr=1;e.el.classList.add('frozen');if(m.act==='burrow')e.upT=Math.max(e.upT,now+2600);for(let i=0;i<10;i++)put('shard',e.sx,e.sy,'',700,{'--dx':rnd(-90,90)+'px','--dy':rnd(-90,60)+'px'})}
  if(fx==='stun'){e.charge=0;e.stun=now+(e.boss?900:2000);e.wind=0;e.lunge=0;e.el.classList.add('stun');for(let i=0;i<8;i++)put('spark',e.sx,e.sy,'',600,{'--dx':rnd(-70,70)+'px','--dy':rnd(-70,50)+'px'})}
@@ -1076,14 +1082,15 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now
   if(Fd.flight)flightTick(now,dt);
   if(G.world&&!xrWatch(now,dt))return requestAnimationFrame(frame);
   if(G.world){if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
-  const p=G.peek;if(p){const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}
+  const p=G.peek;if(p){if(now-p.t0>4000)openPeek(true);else if(p.az!=null&&aimOK()){const px=W/2+ang(p.az,camH())/FX*W,py=H/2-(p.el2-(beta-90))/FY*H;p.el.style.left=px+'px';p.el.style.top=(py-60)+'px'}
+   else{const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}}
   let aim=false;
   for(const e of mons.slice()){if(e.dying)continue;behave(e,now,t,dt);if(e.dying)continue;if(e.lunge)lungeStep(e,now);
    if(e.faceT&&now>e.faceT)setFace(e,'idle');
    if(e.frozen&&now>e.frozen){e.frozen=0;e.el.classList.remove('frozen');e.el.classList.add('slow');say(e.sx,e.sy-e.size*.5,'느려짐')}
    if(e.slow&&now>e.slow){e.slow=0;e.el.classList.remove('slow')}
    if(e.stun&&now>e.stun){e.stun=0;e.el.classList.remove('stun')}
-   if(e.sleepT&&now>e.sleepT){e.sleepT=0;e.sleep=0;e.el.classList.remove('sleep');say(e.sx,e.sy-e.size*.5,'깼다!')}
+   if(e.sleepT&&now>e.sleepT){e.sleepT=0;e.sleep=0;e.wakeAt=now+rnd(9000,13000);e.el.classList.remove('sleep');say(e.sx,e.sy-e.size*.5,'깼다!')}
    if(e.poison){if(now>e.poison){e.poison=0;e.el.classList.remove('poison')}else{if(Math.random()<dt*6)put('pbub',e.sx+rnd(-e.size*.25,e.size*.25),e.sy-e.size*.2,'',900,{'--dx':rnd(-20,20)+'px'});
     if(now>e.poisonTick){e.poisonTick=now+500;e.hp-=3;e.el.querySelector('.hp i').style.width=Math.max(0,e.hp/e.max*100)+'%';if(e.boss)$('bossF').style.width=Math.max(0,e.hp/e.max*100)+'%';say(e.sx+rnd(-30,30),e.sy-e.size*.3,'3','bad');if(e.hp<=0){defeat(e);continue}}}}
    if(e.burn){if(now>e.burn){e.burn=0;e.el.classList.remove('burn')}else{if(Math.random()<dt*9)put('smoke',e.sx+rnd(-e.size*.25,e.size*.25),e.sy-e.size*.3,'',1300,{'--dx':rnd(-30,30)+'px'});
@@ -1106,7 +1113,7 @@ function homeExtras(now){const W=innerWidth,H=innerHeight,R=ROOMS[G.room];
   const P=pool().filter(m=>m.ground),m=pickW(P.length?P:GROUND);spawn(m,{kind:'dir',az:camH()+rnd(-12,12),el:beta-90+rnd(-4,4)});$('hint').textContent=`바닥이 들썩들썩! ${m.name}이 나타났어요`}}else G.lowSince=0;
  bubbles(now,W,H,R);
  // 아무것도 못 찾고 25초 → 날아옴
- if(mons.length||G.peek)G.lastAction=now;else if(now-G.lastAction>25000){G.lastAction=now;const P=pool().filter(m=>m.fly),m=pickW(P.length?P:FLY);spawn(m,{kind:'dir'});toast(`${m.name}이(가) 나타났어요!`)}}
+ const live=mons.filter(m=>!m.dying&&!m.wave).length;if(live||G.peek)G.lastAction=now;else if(now-G.lastAction>(model?7000:4000)){G.lastAction=now;const P=pool().filter(m=>!m.ground),m=pickW(P.length?P:FLY);spawn(m,{kind:'dir',az:camH()+rnd(-20,20)});toast(`${m.name}이(가) 나타났어요!`)}}
 function bubbles(now,W,H,R){
  if(R.mech==='bubble'&&now>G.nextBub&&document.querySelectorAll('.bubble').length<7){G.nextBub=now+rnd(900,1800);const s=rnd(50,110),b=document.createElement('div');b.className='bubble';
   b.style.width=b.style.height=s+'px';b.style.left=rnd(0,W-s)+'px';b.dataset.y=H;b.style.top=H+'px';b.dataset.v=rnd(25,55);$('world').appendChild(b)}
