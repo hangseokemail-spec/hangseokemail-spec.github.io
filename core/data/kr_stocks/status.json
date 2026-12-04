@@ -1,15 +1,11 @@
 {
- "made": "2026-12-05T00:41+09:00",
+ "made": "2026-12-05T03:10+09:00",
  "mode": "fill",
  "ok": true,
- "list": "코스피 935 · 코스닥 1837",
- "calls": 24,
- "token": {
-  "ok": true,
-  "cached": true,
-  "exp": "2026-12-05T06:20:17+09:00"
- },
- "minutes": 0.4,
+ "list": "오늘 이미 받음",
+ "calls": 0,
+ "token": {},
+ "minutes": 0.3,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -21,15 +17,15 @@
   "daily": 0,
   "daily_new": 0,
   "adjusted": 0,
-  "filled": 2,
-  "fill_rows": 13272,
-  "pages": 24,
+  "filled": 0,
+  "fill_rows": 0,
+  "pages": 0,
   "fails": 0,
   "skipped_time": 0
  },
  "fails": [],
  "fill_eta": null,
- "rows_per_page": 553.0,
+ "rows_per_page": null,
  "shadow": {
   "today": {
    "day": "2026-12-05",
@@ -115,5 +111,5 @@
   "tol_pct": 0.5,
   "mode": "shadow"
  },
- "publish": "올림 e9892778"
+ "publish": "바뀐 것 없음"
 }
