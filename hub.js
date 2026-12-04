@@ -1337,7 +1337,11 @@
     const box = $('#subs'), fold = $('#fold');
     if (!box || !fold) return;
     box.hidden = true; fold.hidden = true; box.innerHTML = ''; fold.innerHTML = '';
-    if (!t || !Array.isArray(t.subs) || !t.subs.length) return false;
+    if (!t) return false;
+    if (!Array.isArray(t.subs) || !t.subs.length) { // 갈래 없는 탭('전체'·'오늘' 포함)도 6장 넘으면 나머지는 접는다(2026-12-04 선생님 "가판대 전체에서 보여지는 건 6개까지만")
+      const vis = cards.slice().sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
+      return foldRest(t, vis, MAXSHOW);
+    }
     const cur = t.subs.some((g) => g.id === state.sub[t.id]) ? state.sub[t.id] : 'all';
     box.innerHTML = [{ id: 'all', name: '전체' }, ...t.subs].map((g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${esc(g.name)}</button>`).join('');
     box.hidden = false;
@@ -1349,7 +1353,11 @@
       ranked.forEach((c) => { if (!ids.includes(c.dataset.sid)) c.hidden = true; });
       return true;
     }
-    const cap = rowCap();
+    return foldRest(t, ranked, Math.min(rowCap(), MAXSHOW));
+  }
+  const MAXSHOW = 6; // 한 화면에 카드로 보이는 최대 장 수 — 나머지는 접힌 목록(2026-12-04 선생님)
+  function foldRest(t, ranked, cap) {
+    const fold = $('#fold');
     if (ranked.length <= cap) return true;
     const rest = ranked.slice(cap);
     if (!state.open[t.id]) rest.forEach((c) => { c.hidden = true; });
