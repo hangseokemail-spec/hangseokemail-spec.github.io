@@ -177,6 +177,14 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱 — 2026-12-03 20:40 등록 편지(신호 수신기). 허브 city-monster/에 직접 커밋(전용 저장소 없음), 서버 /opt/city-monster/www(정적, 포트 없음, 10분 rsync), Caddy hunter.seoks.app. 이 폴더(core/signal/city-monster/inbox/)에 쓴 편지는 서버 out/city-monster/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "beat": {
+   "name": "비트 팡팡(리듬게임)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 2026-12-04 08:30 등록 편지(신호 수신기). 저장소 hangseokemail-spec/beat(비공개, main, 원본 game/), 서버 /opt/beat/www(정적, 포트 없음), Caddy beat.seoks.app. 이 폴더(core/signal/beat/inbox/)에 쓴 편지는 서버 out/beat/로도 감. 수신기를 깨우지 않음(via: mailbox)"
   }
  },
  "receiver": {
