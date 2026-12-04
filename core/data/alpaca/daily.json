@@ -1,9 +1,9 @@
 {
- "made": "2026-12-04T07:53+09:00",
+ "made": "2026-12-05T07:53+09:00",
  "ok": true,
  "src": "알파카 /v2/stocks/bars 1Day raw(SIP, 무료는 15분 지난 값) vs 공동 시세 풀 close(야후, 분할 반영 체결가)",
  "feed": "sip",
- "asof": "2026-12-03",
+ "asof": "2026-12-04",
  "summary": {
   "universe": 631,
   "got": 625,
@@ -14,9 +14,9 @@
   "diff_n": 0,
   "backup_n": 0,
   "no_alpaca_n": 6,
-  "vol_ratio_median": 1.011,
+  "vol_ratio_median": 1.01,
   "rate_14d": 1.0,
-  "days_14d": 2,
+  "days_14d": 3,
   "backup_candidate": false
  },
  "top_diffs": [],
