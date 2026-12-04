@@ -3,7 +3,7 @@
  "us_date": "2026-12-04",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-05 06:12 KST",
+ "made": "2026-12-05 06:26 KST",
  "items": [
   {
    "id": "tg",
@@ -53,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "ok",
+   "status": "late",
    "detail": "S&P 기준일 2026-12-04 · 미국 마감 06:00",
-   "at": "06:07",
+   "at": "06:21",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -86,7 +86,7 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "wait",
+   "status": "missing",
    "detail": "fg 2026-12-03 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
    "at": null,
    "retry": null,
@@ -123,7 +123,7 @@
    "need_by": "06:30",
    "status": "wait",
    "detail": "asof 2026-12-03(기대 2026-12-04) · 묵음 1 · 실패 0 · 장중 마지막 12-05 06:11",
-   "at": "07:41",
+   "at": "06:13",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -157,6 +157,17 @@
    "need_by": "06:30",
    "status": "ok",
    "detail": "발행 7,297.07 · 기대 2026-12-04",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 21.78 · 기대 2026-12-04",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -208,8 +219,13 @@
    "at": "06:12",
    "mode": "retry",
    "summary": "bad 3 · ok 10 · wait 4"
+  },
+  {
+   "at": "06:26",
+   "mode": "retry",
+   "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
   }
  ],
  "retried": [],
- "summary": "bad 3 · ok 10 · wait 4"
+ "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
 }
