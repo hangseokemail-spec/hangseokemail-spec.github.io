@@ -1,23 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-04T05:54:59+09:00",
+ "updated": "2026-12-05T07:45:34+09:00",
  "letters": {
-  "core/signal/seoks/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-11-29T16:47:17+09:00"
-  },
-  "core/signal/seoks/inbox/20261129-1720-한투-자료-활용-추가.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-11-29T17:18:18+09:00"
-  },
-  "core/signal/seoks/inbox/20261129-1735-공지-토스·한투-자료-통합.md": {
-   "app": "seoks",
-   "status": "fired",
-   "at": "2026-11-29T17:42:17+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNxPF4oMpjJTLe8gTFp"
-  },
   "core/signal/seoks/inbox/20261129-1735-리포트-받는-법.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -72,6 +56,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-12-04T05:54:59+09:00"
+  },
+  "core/signal/seoks/inbox/20261205-0744-hq-전체공지-가판대요약.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-05T07:45:34+09:00"
   },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
@@ -133,6 +122,11 @@
    "app": "stock",
    "status": "next-regular",
    "at": "2026-12-04T05:54:59+09:00"
+  },
+  "core/signal/stock/inbox/20261205-0744-hq-전체공지-가판대요약.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-05T07:45:34+09:00"
   },
   "core/signal/top100/inbox/20261129-1655-토스증권-자료-쓰는-법.md": {
    "app": "top100",
@@ -203,6 +197,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-04T05:54:59+09:00"
+  },
+  "core/signal/top100/inbox/20261205-0744-hq-전체공지-가판대요약.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-05T07:45:34+09:00"
   }
  }
 }
