@@ -2722,6 +2722,78 @@
    "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)"
   },
   {
+   "name": "card-sync",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/signal/hq/inbox/*.md",
+      "core/signal/hq/inbox/done/*.md"
+     ]
+    }
+   ],
+   "cron": [
+    "*/15 * * * *"
+   ],
+   "late_ok_min": 20,
+   "skip_if": "python3 core/tools/card_sync.py idle",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/card_sync.py run"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "projects.json",
+     "core/signal"
+    ],
+    "message": "가판대 카드 문구 자동 반영 {kst_date} {kst_hm}(서버 card-sync)"
+   },
+   "note": "O-hq-카드요약자동(12/5 07:39 선생님 \"애들이 뭐든 발행할때 요약본 제대로 보내라고 해서 가판대 올라올때 설명 자동으로 들어가게 해줘\"): hq 편지함 새 편지의 '가판대 카드' 칸(카드 굵은 줄·작은 줄·요약·한 줄 소개)을 projects.json에 그대로 → deploy-site가 seoks.app 배포. 등록·업데이트 편지에 칸이 없거나 규칙(글자 수·말줄임표)에 어긋나면 그 앱 core/signal/<앱>/inbox/로 자동 되묻기(앱마다 12시간 1번). 장부 core/signal/card_sync.json. 규칙 core/signal/README.md 2-1절",
+   "where": "server",
+   "where_why": "기계적인 일(군살빼기) — Claude 토큰 없이",
+   "mem_mb": 25,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "-",
+   "tested": "12/5 작업공간 — 12/5 편지 15장으로 칠교·비트 팡팡 반영, 되묻기 거름 확인"
+  },
+  {
+   "name": "card-check",
+   "lane": "signal",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 10 * * *",
+    "10 23 * * *",
+    "40 15 * * 6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/tools/card_sync.py check"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/signal"
+    ],
+    "message": "가판대 요약 빠짐 점검 {kst_date} {kst_hm}(서버 card-check)"
+   },
+   "note": "O-hq-카드요약자동: 호가 있는 앱(Paper·SEOKONOMY·Nova·Bridge·13F) 최신 호 summary가 비면(발행 90분 뒤) 그 앱 신호줄 폴더에 되묻는 편지 한 장(호마다 한 번). 10:10(아침 발행 뒤)·23:10(Nova 금 22:00 뒤)·토 15:40",
+   "where": "server",
+   "where_why": "기계적인 일",
+   "mem_mb": 25,
+   "mem_src": "추정",
+   "need_1201": "-"
+  },
+  {
    "name": "drive-inbox",
    "lane": "signal",
    "priority": 5,

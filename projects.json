@@ -552,9 +552,9 @@
       "accent": "#ff6fae",
       "source": {
         "type": "static",
-        "label": "휴대폰으로 바로 · 난이도 5단계",
-        "title": "여섯 섬 · 그림 26가지",
-        "summary": "섬마다 숨은 그림을 일곱 조각으로 맞춰 도감 친구를 모으고, 내가 만든 문제는 형제에게 도전장으로 보낼 수 있어요."
+        "label": "그림 66가지 · 두 벌 14조각 도전",
+        "title": "아홉 섬 + 왕칠교 성",
+        "summary": "섬 아홉 곳의 그림 46가지에, 두 벌 14조각으로 만드는 왕칠교 성 20가지까지! 도감을 모으고 형제와 대전도 해요."
       },
       "statusText": "언제든 놀 수 있어요",
       "cover": {
@@ -661,16 +661,17 @@
       "id": "beat",
       "name": "비트 팡팡",
       "kind": "리듬게임",
-      "desc": "동물 밴드와 함께 치는 아이들 리듬게임",
+      "desc": "네 친구 밴드와 함께 치는 아이들 리듬게임",
       "group": "always",
       "tab": "play",
       "url": "https://beat.seoks.app/",
       "accent": "#ff2fa6",
       "source": {
         "type": "static",
-        "label": "휴대폰·컴퓨터로 바로",
-        "title": "9곡 · 난이도 4단계 · 둘이서 대결",
-        "cover": "icons/beat-cover.svg"
+        "label": "휴대폰으로 바로 · 둘이서는 태블릿",
+        "title": "15곡 · 곡마다 레벨 1~10",
+        "cover": "icons/beat-cover.svg",
+        "summary": "네 친구 밴드와 음표에 맞춰 톡톡 치면 내 소리가 노래에 더해져요. 들어 보고 곡을 고르고 별을 모아 선물도 받아요."
       },
       "statusText": "언제든 놀 수 있어요",
       "cover": {

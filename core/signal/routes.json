@@ -185,6 +185,14 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱 — 2026-12-04 08:30 등록 편지(신호 수신기). 저장소 hangseokemail-spec/beat(비공개, main, 원본 game/), 서버 /opt/beat/www(정적, 포트 없음), Caddy beat.seoks.app. 이 폴더(core/signal/beat/inbox/)에 쓴 편지는 서버 out/beat/로도 감. 수신기를 깨우지 않음(via: mailbox)"
+  },
+  "gyeol": {
+   "name": "결·모둠결(계정 B)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "mailbox",
+   "note": "계정 B 앱 — 12/5 card-sync 공지 때 폴더 만듦(결 편지의 받는 길이 core/signal/gyeol/inbox/). 이 폴더에 쓴 편지는 서버 out/gyeol/로도 감. 수신기를 깨우지 않음"
   }
  },
  "receiver": {
