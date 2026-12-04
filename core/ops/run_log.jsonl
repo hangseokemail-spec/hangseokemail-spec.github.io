@@ -197,3 +197,7 @@
 {"kind": "agent", "date": "2026-12-05", "at": "06:39:43", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 179532, "tools": 8, "ms": 150142, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-05", "at": "06:39:43", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 124597, "tools": 10, "ms": 38021, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-05", "at": "06:39:43", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:41", "edition": "정식", "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-12-05", "at": "07:18:19", "app": "bridge", "task": "아침총평", "role": "분석가A:r1", "model": "opus", "tokens": 144809, "tools": 18, "ms": 211165, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-05", "at": "07:18:19", "app": "bridge", "task": "아침총평", "role": "분석가B:r1", "model": "opus", "tokens": 133684, "tools": 11, "ms": 167381, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-05", "at": "07:18:19", "app": "bridge", "task": "아침총평", "role": "분석가C:r1", "model": "opus", "tokens": 130758, "tools": 13, "ms": 203519, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-05", "at": "07:18:20", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:18", "edition": "정식", "late_min": null, "missing": null, "note": null}
