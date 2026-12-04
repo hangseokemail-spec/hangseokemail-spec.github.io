@@ -1,5 +1,5 @@
 {
- "made": "2026-12-03T16:25+09:00",
+ "made": "2026-12-04T16:25+09:00",
  "mode": "real",
  "ok": true,
  "n_target": 53,
@@ -7,39 +7,26 @@
   "code": "0236J0",
   "name": "마이티 미국피지컬AI액티브",
   "row": {
-   "cntr_dt": "20261203",
-   "cur_prc": "+8875",
-   "pre_sig": "2",
-   "pred_pre": "+200",
-   "pre_rt": "+2.31",
-   "trde_qty": "36996",
-   "nav": "-8760.32",
-   "acc_trde_prica": "325",
+   "cntr_dt": "20261204",
+   "cur_prc": "-8645",
+   "pre_sig": "5",
+   "pred_pre": "-230",
+   "pre_rt": "-2.59",
+   "trde_qty": "10383",
+   "nav": "+8982.29",
+   "acc_trde_prica": "92",
    "navidex_dispty_rt": "0.00",
-   "navetfdispty_rt": "+1.29",
-   "trace_eor_rt": "2023",
+   "navetfdispty_rt": "-3.90",
+   "trace_eor_rt": "1995",
    "trace_cur_prc": "0",
    "trace_pred_pre": "0",
    "trace_pre_sig": "3"
   },
   "n_rows": 30
  },
- "n_ok": 52,
- "n_fail": 1,
- "fails": [
-  {
-   "code": "411420",
-   "http": 200,
-   "rc": 6,
-   "msg": "내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)"
-  }
- ],
- "first_fail": {
-  "code": "411420",
-  "http": 200,
-  "rc": 6,
-  "msg": "내부 호출시 오류가 발생하였습니다[3003](-995:fail to getConnection ax_fid)"
- },
- "asof": "2026-12-03",
+ "n_ok": 53,
+ "n_fail": 0,
+ "fails": [],
+ "asof": "2026-12-04",
  "calls": 53
 }
