@@ -868,7 +868,7 @@ async function showWind() {
     const word = (window.WIND_ZONE || (x => x))(zone.name || ''), tr = (t && t.turn) || {};
     window.WIND_FACT = `지금 <b>${esc(word)}</b> 구간(${fmt(score)}점, 3년 백분위 ${fmt(p3)}) — 과거 3년 이 구간이던 ${fmt(zs.n || 0, 0)}일 뒤 석 달 S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 비율 <b>${fmt(zs.win, 0)}%</b> · 꼭지 점수 ${fmt(tr.top_score)} ${esc(tr.top_band || '')}`;
   } catch (err) {}
-  if (!window.WIND) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'wind.js?v=10'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
+  if (!window.WIND) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'wind.js?v=11'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
   if (window.WIND) WIND.mount($('#wind-app'));
 }
 

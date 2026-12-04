@@ -93,6 +93,9 @@
 
   function fixCode(js) {
     js = js.replace(/(["'`])data\//g, `$1${BASE}data/`).replace(/(["'`])assets\//g, `$1${BASE}assets/`);
+    // 12/4 선생님 "섹터 강도 누르면 차트 안에 수치가 없음": 지난 값 차트 목록(data/db/catalog.json)의 file이 'data/db/…' 상대 경로라
+    // Bridge 주소(/desk/) 기준으로 읽혀 44개 지표 차트가 모두 비었다 → getJSON이 받는 상대 경로도 /seoks/로 돌린다
+    js = js.replace(/async function getJSON\(url\) \{/, `async function getJSON(url) { if (/^data\\//.test(url)) url = "${BASE}" + url;`);
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
     js = js.replace(/history\.replaceState\(/g, '(function(){})(');  // Bridge 주소(#wind)를 지우지 않게
     js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.66) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
