@@ -8,19 +8,19 @@
   {
    "path": ".",
    "owner": "seoks",
-   "group": "seoks",
+   "group": "seoks-pq",
    "mode": "0o2770"
   },
   {
    "path": "req",
    "owner": "seoks",
-   "group": "seoks",
+   "group": "seoks-pq",
    "mode": "0o2770"
   },
   {
    "path": "wake",
    "owner": "seoks",
-   "group": "seoks",
+   "group": "seoks-pq",
    "mode": "0o2770"
   },
   {
@@ -28,14 +28,10 @@
    "missing": true
   }
  ],
- "fixed": [
-  ".",
-  "req",
-  "wake"
- ],
+ "fixed": [],
  "not_mine": [],
  "errors": [],
  "files_bad": 0,
  "files_total": 0,
- "verdict": "고침"
+ "verdict": "고칠 것 없음"
 }
