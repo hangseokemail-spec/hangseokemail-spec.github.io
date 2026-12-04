@@ -3,7 +3,7 @@
 마지막으로 읽은 본부 편지: core/signal/city-monster/inbox/20261203-1745-hq-회신-v1설계.md
 
 - 마지막: 2026-12-03 18:20 (계정 B 「생활 속 몬스터 잡기」)
-- 지금: v3.5 「헌터 필드」(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
+- 지금: v3.6 「헌터 필드」(주소 hunter.seoks.app — 12/3 19:02 선생님 "이름은 hunter로", 제목은 선생님 "배틀필드류 제목 멋지네" → 실제 게임 이름은 피해 '헌터 필드') — `city-monster/index.html` 한 파일. 주소 https://hangseokemail-spec.github.io/city-monster/ (seoks.app/city-monster/ 는 deploy-site 반영 뒤)
 - 들어간 것: 오픈스트리트맵(Leaflet 1.9.4) 지도·내 위치(watchPosition) · 약 50m 칸 × 15분 단위 같은 계산으로 몬스터 배치(서버 없음, 반경 320m) · '근처에 부르기(시험)' 단추(12~27m) · 60m 안이면 카메라 화면(getUserMedia 뒤 카메라) + 나침반(webkitCompassHeading)·기울기(beta)로 몬스터 위치 · 공을 위로 쓸어 던지기·명중 판정·흔들림 3번·잡힘 확률 · 도감 6종(창작: 이끼콩·물방울깨비·불씨눈·번개떡·바람솜·돌멩구) localStorage · 시속 15km 넘으면 잡기 멈춤 · 아래 v0.1 표시
 - 아티팩트로는 못 올림(카메라·위치·센서가 막힌 틀) → 허브 저장소 폴더로 올림.
 - 다음 한 걸음: 석스님이 아이폰(사파리·크롬)으로 시험 → 느낀 점 받기 → 카카오맵 키(KAKAO_MAP_JS_KEY) 받으면 지도 교체·장소 종류별 몬스터, 몬스터 그림은 공용 자료실/힉스필드로.
@@ -67,3 +67,4 @@
   - 헤드리스 확인: 새 코드 방향 오차 최대 1.2°(위·아래 볼 때 4°), 몬스터 프레임당 이동 1~4px. 걷기 1.5m 튐·끊긴 채 1m 흘러감 → 몬스터 화면 위치 변화 0px. 추적 못 잡음 → 12초에 제자리 360°로 넘어가 몬스터 등장·사냥 됨.
   - 점검용 #test 추가: __cm.sens()(heading·beta·gamma)·resetH()·g()·mons()·track()·arenaXY()·wp(). 걷기 시험은 window.__forceTrack='NORMAL'을 줘야 함(안 주면 10초 뒤 제자리로 넘어감).
   - 남은 확인(아이폰): 제자리 360°에서 몸을 돌릴 때 배경·몬스터가 부드럽게 따라오는지 / 걷기 모드에서 추적이 몇 초 만에 잡히는지, 자동 전환이 너무 잦지 않은지(문턱값: 10초·5번) / 전환 뒤 숨바꼭질 카메라가 다시 켜지는지 / 하늘 비행 좌우 기울기 감도(이제 실제 기울기 각이라 예전보다 덜 민감할 수 있음 — flightTick의 /22).
+- v3.6(12/4 18:25, 선생님 "제자리만 남겨줘, 오류 나는 거 넣지 말고"): 걸어 다니는 방식(8th Wall 걷기 AR·3D 전장)을 끔 — `const WALK_ON=false`(openLobby 바로 위). 엔진은 아예 불러오지 않음. 로비: 우리 집은 '▶ 시작하기(다음 방: ○○)' 하나 = 물건 숨바꼭질, 성벽·숲·우주·하늘은 카드를 누르면 바로 시작(360°). 전장 설명·태그·안내문에서 걷기 문구와 8th Wall 출처를 뺌. 걷기 코드(startXR·buildEnv 등)와 3D 질감 그림은 지우지 않고 남겨 둠 — 다시 켜려면 WALK_ON=true(로비 단추도 되살려야 함).

@@ -83,9 +83,8 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="loadMini"></div>
   <div id="fields"></div>
   <div id="ctrl"><label><input type="checkbox" id="gestOn" checked> 흔들기 조작 켜기</label>
-   <b>걸어 다니기</b> 초록 원(또는 바닥 색 원) 안에서, 주변에 부딪힐 것이 없는 넓은 곳에서 해요. 위치를 못 잡으면 게임이 알아서 제자리 방식으로 바꿔요.<br>
    <b>옆으로 휘두르기</b> 검 베기(가까운 적 여럿) · <b>앞으로 찌르기</b> 화살 · <b>빠르게 흔들기</b> 방패 2.5초 · <b>위로 번쩍 들기</b> 번개(화면 전체) — 버튼으로도 할 수 있어요.</div>
-  <p id="credit">배경음악: 석스 공용 자료실(수노로 만든 곡), 숲 — MintoDog(CC0). 걸어 다니는 AR: 8th Wall Engine — Niantic Spatial 제작, © Niantic Spatial, <a href="https://github.com/8thwall/engine/blob/main/LICENSE">8th Wall Engine 라이선스</a>에 따라 사용, 보증 없음(라이선스의 보증 부인 조항 참고)</p>
+  <p id="credit">배경음악: 석스 공용 자료실(수노로 만든 곡), 숲 — MintoDog(CC0).</p>
 </section>
 
 <!-- 게임 -->
@@ -338,7 +337,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.5</div>
+<div class="ver">v3.6</div>
 
 <script>
 {
@@ -376,9 +375,9 @@ const ROOMS={
 const ROOM_ORDER=['living','kitchen','bedroom','bath','door'];
 const FIELDS={
  home:{name:'우리 집',cam:1,goal:8,desc:'카메라로 방을 비추면 물건 뒤 몬스터가! 방마다 다른 몬스터와 보스'},
- castle:{name:'성벽 전장',pano:'castle',pool:[19,11,8,30,22,21,7,28],boss:106,goal:16,desc:'해자와 성벽에 둘러싸인 성 안마당 — 걸어 다니며 군단을 막아라'},
- forest:{name:'마법 숲',pano:'forest',pool:[1,9,24,23,25,29,16,20],boss:107,goal:18,desc:'연못과 거대한 나무 사이, 반딧불 숲에서 싸워라'},
- space:{name:'우주 기지',pano:'space',pool:[15,26,10,3,6,27,12],boss:108,goal:20,desc:'깊은 원자로 위 공중 발판 — 난간 아래를 내려다봐'},
+ castle:{name:'성벽 전장',pano:'castle',pool:[19,11,8,30,22,21,7,28],boss:106,goal:16,desc:'사방에서 몰려오는 군단을 막아라 — 몸을 돌려 360° 둘러보기'},
+ forest:{name:'마법 숲',pano:'forest',pool:[1,9,24,23,25,29,16,20],boss:107,goal:18,desc:'반딧불 숲 사이로 다가오는 몬스터들'},
+ space:{name:'우주 기지',pano:'space',pool:[15,26,10,3,6,27,12],boss:108,goal:20,desc:'창밖 우주에서 몰려오는 침입자를 막아라'},
  sky:{name:'하늘 비행',pano:'sky',flight:1,pool:[21,22,23,24,25,26,27,4,12,15,6],boss:109,goal:16,desc:'폰을 기울여 조종! 고리를 통과하며 하늘 몬스터 격추'}};
 const ORDER=['home','castle','forest','space','sky'];
 function habitats(m){const h=[];for(const k of ROOM_ORDER){const r=ROOMS[k];if(r.pool.includes(m.id)||r.boss===m.id)h.push('우리 집 '+r.name)}
@@ -413,18 +412,20 @@ function best(f){const r=ranks.filter(x=>x.field===f&&x.name===prof);return r.le
 // 성벽·숲·우주는 카드를 누르면 그 카드 안에 두 단추(걸어 다니는 3D / 제자리 360°)가 나온다.
 let homeRoom=null,openF=null;
 const nextRoom=()=>ROOM_ORDER.find(r=>!clears['home:'+r])||ROOM_ORDER[0];
+// v3.6(12/4 선생님 "제자리만 남겨줘, 오류 나는 거 넣지 말고"): 걸어 다니는 방식(8th Wall)은 끔. 다시 켜려면 true
+const WALK_ON=false;
 function openLobby(){$('me').textContent=`${prof} · 바꾸기`;
  const room=homeRoom&&ROOMS[homeRoom]?homeRoom:nextRoom(),allCl=ROOM_ORDER.every(r=>clears['home:'+r]),rl=`${homeRoom?'고른 방':allCl?'다시 도전':'다음 방'}: ${ROOMS[room].name}`;
  const card=f=>{const F=FIELDS[f],bg=F.pano?`background-image:url(img/pano_${F.pano}.webp);background-size:auto 100%;background-position:${f==='sky'?'40%':'50%'} 50%`:'background:linear-gradient(135deg,#3b2a6b,#14324a)';
   const b=byId(F.boss||101),bs=best(f),cl=f==='home'?ROOM_ORDER.filter(r=>clears['home:'+r]).length+'/5 방':(clears[f]?'★'.repeat(clears[f]):''),two=F.pano&&!F.flight;
-  const modes=f==='home'?`<div class="modes on"><button data-go="walk">걸어 다니며 싸우기<small>${rl}</small></button><button data-go="hide">물건 숨바꼭질<small>${rl}</small></button></div><button class="pickR" id="pickR">다른 방 고르기 ${$('rooms')&&$('rooms').classList.contains('on')?'▲':'▼'}</button>`
-   :two?`<div class="modes ${openF===f?'on':''}"><button data-go="walk">걸어 다니는 3D<small>넓은 곳에서 · 실제로 걸어요</small></button><button data-go="stand">제자리 360°<small>서서 몸만 돌려요</small></button></div>`:'';
+  const modes=f==='home'?`<div class="modes on"><button data-go="hide" style="flex:1">▶ 시작하기<small>${rl}</small></button></div><button class="pickR" id="pickR">다른 방 고르기 ${$('rooms')&&$('rooms').classList.contains('on')?'▲':'▼'}</button>`
+   :'';
   return `<div class="field" data-f="${f}" style="${bg}"><img class="boss" src="${img(b,'idle')}" alt=""><div class="in"><h2>${F.name}</h2><p>${F.desc}</p>
-   <span class="tagl ${F.cam?'cam':''}">${F.cam?'카메라 AR':F.flight?'조종 비행':'걸어 다니는 3D · 제자리 360°'}</span>${cl?` <span class="tagl" style="background:#ffd23f">${cl}</span>`:''}${bs?`<div class="best">내 최고 ${bs.toLocaleString()}점</div>`:''}${two&&openF!==f?'<div class="best" style="color:#c8f169">눌러서 방식 고르기 ▼</div>':''}${F.flight?'<div class="best" style="color:#c8f169">누르면 바로 시작 ▶</div>':''}</div>${modes}</div>`};
+   <span class="tagl ${F.cam?'cam':''}">${F.cam?'카메라 AR':F.flight?'조종 비행':'360° 전장'}</span>${cl?` <span class="tagl" style="background:#ffd23f">${cl}</span>`:''}${bs?`<div class="best">내 최고 ${bs.toLocaleString()}점</div>`:''}${f!=='home'?'<div class="best" style="color:#c8f169">누르면 바로 시작 ▶</div>':''}</div>${modes}</div>`};
  const rOn=$('rooms')&&$('rooms').classList.contains('on');
  $('fields').innerHTML=card('home')+`<div id="rooms" class="${rOn?'on':''}">${ROOM_ORDER.map(r=>`<button data-r="${r}" class="${clears['home:'+r]?'clear':''} ${r===room?'sel':''}">${ROOMS[r].name}<small>${ROOMS[r].sub}</small></button>`).join('')}</div>`+ORDER.slice(1).map(card).join('');
  $('fields').querySelectorAll('.field').forEach(c=>{const f=c.dataset.f,F=FIELDS[f];
-  c.onclick=()=>{if(f==='home')return;if(F.flight){play(f);return}openF=openF===f?null:f;openLobby()};
+  c.onclick=()=>{if(f==='home')return;play(f)};
   c.querySelectorAll('.modes button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();xrBad=false; // 직접 고른 방식은 다시 시도해 본다
    if(f==='home'){sv('hf-mode',b.dataset.go);const r=homeRoom&&ROOMS[homeRoom]?homeRoom:nextRoom();homeRoom=null;play('home',r)}else{sv('hf-mode3',b.dataset.go);openF=null;play(f)}})});
  $('pickR').onclick=ev=>{ev.stopPropagation();$('rooms').classList.toggle('on');$('pickR').textContent='다른 방 고르기 '+($('rooms').classList.contains('on')?'▲':'▼')};
@@ -1137,10 +1138,10 @@ async function startHide(room){const g=G;$('cam').style.display='block';$('found
 async function play(field,room){bgmPlay(field);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  const Fd=FIELDS[field];const P=(field==='home'?ROOMS[room].pool:Fd.pool).map(byId);for(const m of P)for(const f of['idle','atk','hurt'])new Image().src=img(m,f);
  drawArms();show('game');newGame(field,room);const g=G;
- if(Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
+ if(WALK_ON&&Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
   if(await loadXR()&&G===g){G.world=true;G.v3d=true;G.wait3=0;ARENA_R=2.5;WALK_R=2.8;try{startXR();toast('부딪힐 물건이 없는 넓은 곳(지름 6m쯤)에서 하세요!',2800);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=G.v3d=false;stopXR()}}
   if(G!==g)return;G.wait3=0;$('pano').style.display='block';toast('3D 전장을 못 켜서 제자리 360°로 할게요',2600)}
- if(Fd.cam&&ld('hf-mode','walk')==='walk'&&!xrBad){ARENA_R=3.5;$('hint').textContent='걸어 다니는 AR을 준비하는 중… (처음엔 10초쯤)';$('cam').style.display='none';$('found').style.display='none';
+ if(WALK_ON&&Fd.cam&&ld('hf-mode','walk')==='walk'&&!xrBad){ARENA_R=3.5;$('hint').textContent='걸어 다니는 AR을 준비하는 중… (처음엔 10초쯤)';$('cam').style.display='none';$('found').style.display='none';
   if(await loadXR()&&G===g){G.world=true;try{startXR();toast('주변에 부딪힐 물건이 없는 넓은 곳에서 하세요!',2600);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=false;stopXR()}}
   if(G!==g)return;toast('걸어 다니는 AR을 못 켜서 물건 숨바꼭질로 할게요',2600)}
  if(Fd.cam)await startHide(room);
