@@ -83,7 +83,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="loadMini"></div>
   <div id="fields"></div>
   <div id="ctrl"><label><input type="checkbox" id="gestOn" checked> 흔들기 조작 켜기</label>
-   <b>걸어 다니는 AR</b> 우리 집은 실제로 걸어 다니며 싸워요 — 초록 원 안에서, 주변에 부딪힐 것이 없는 넓은 곳에서 해요.<br>
+   <b>걸어 다니기</b> 초록 원(또는 바닥 색 원) 안에서, 주변에 부딪힐 것이 없는 넓은 곳에서 해요. 위치를 못 잡으면 게임이 알아서 제자리 방식으로 바꿔요.<br>
    <b>옆으로 휘두르기</b> 검 베기(가까운 적 여럿) · <b>앞으로 찌르기</b> 화살 · <b>빠르게 흔들기</b> 방패 2.5초 · <b>위로 번쩍 들기</b> 번개(화면 전체) — 버튼으로도 할 수 있어요.</div>
   <p id="credit">배경음악: 석스 공용 자료실(수노로 만든 곡), 숲 — MintoDog(CC0). 걸어 다니는 AR: 8th Wall Engine — Niantic Spatial 제작, © Niantic Spatial, <a href="https://github.com/8thwall/engine/blob/main/LICENSE">8th Wall Engine 라이선스</a>에 따라 사용, 보증 없음(라이선스의 보증 부인 조항 참고)</p>
 </section>
@@ -194,9 +194,13 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #bIntro .bCap b{display:block;font:28px Jua;color:#ffd23f}#bIntro .bCap span{font:16px Jua;opacity:.95}
 #bSkip{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:20px;font:15px Jua;padding:7px 14px}
 #edgeW{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:none;flex-direction:column;gap:10px;align-items:center;background:rgba(220,30,40,.88);color:#fff;font:20px Jua;padding:14px 20px;border-radius:16px;z-index:30;text-align:center;box-shadow:0 0 0 4px rgba(255,255,255,.5)}
+#trkW{position:absolute;left:50%;top:118px;transform:translateX(-50%);display:none;background:rgba(20,16,40,.78);color:#ffd23f;font:14px Jua;padding:6px 12px;border-radius:12px;z-index:29;white-space:nowrap;pointer-events:none}
 #edgeW button{background:#fff;color:#c8102e;border:0;border-radius:12px;font:17px Jua;padding:8px 16px}
-#mode3Row{display:flex;gap:6px;margin:2px 0 10px}#mode3Row button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua;padding:10px;border-radius:14px}#mode3Row button.on{background:#5ad8ff;color:var(--ink);border-color:#5ad8ff}
-#modeRow{grid-column:1/-1;display:flex;gap:6px}#modeRow button{flex:1;background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);font:15px Jua}#modeRow button.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.field .modes{position:relative;z-index:3;display:none;gap:8px;padding:0 14px 14px}.field .modes.on{display:flex}
+.field .modes button{flex:1;border:0;border-radius:16px;padding:11px 6px;background:var(--lime);color:var(--ink);font:17px Jua;line-height:1.2;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.field .modes button+button{background:#7ad3ff}.field .modes button small{display:block;font:12px "Gowun Dodum";margin-top:2px;opacity:.85}
+.field .pickR{position:relative;z-index:3;display:block;margin:-4px 14px 12px;border:0;background:none;color:#fff;font:14px Jua;opacity:.9;padding:4px 0;cursor:pointer}
+#rooms button.sel{outline:4px solid var(--lime)}
 .shot.water{width:24px;height:36px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 30%,#fff,#7fd3ff 50%,#1c7cc9);box-shadow:0 0 10px #7fd3ff}
 .shot.net{width:74px;height:74px;border-radius:14px;background:repeating-linear-gradient(0deg,transparent 0 11px,#ffe14d 11px 14px),repeating-linear-gradient(90deg,transparent 0 11px,#ffe14d 11px 14px);box-shadow:0 0 16px #ffe14d}
 .shot.bomb{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a9a9a,#1e1e1e);box-shadow:0 0 0 3px #555,0 -10px 0 -6px #ffb020}
@@ -271,7 +275,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
   <div id="radar"></div>
   <div id="found"></div><div id="combo"></div>
   <div id="banner"></div>
-  <div id="hint"></div><div id="edgeW"><div>선 밖으로 나왔어요!<br>안쪽으로 돌아오세요</div><button id="edgeHere">여기를 가운데로</button></div>
+  <div id="hint"></div><div id="trkW">위치를 다시 찾는 중… 바닥을 천천히 비춰 주세요</div><div id="edgeW"><div>선 밖으로 나왔어요!<br>안쪽으로 돌아오세요</div><button id="edgeHere">여기를 가운데로</button></div>
   <div id="skills">
     <div class="sk" id="kSword"><svg viewBox="0 0 24 24"><path d="M19 2l3 3-11 11-3-3zM7 14l3 3-2 2-1-1-3 3-1-1 3-3-1-1z" fill="#fff"/></svg>검</div>
     <div class="sk" id="kShield"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#fff"/></svg>방패</div>
@@ -334,7 +338,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v3.4</div>
+<div class="ver">v3.5</div>
 
 <script>
 {
@@ -405,16 +409,26 @@ $('me').onclick=()=>{drawLogin();$('nameIn').value='';show('login')};
 
 // ===== 전장 고르기 =====
 function best(f){const r=ranks.filter(x=>x.field===f&&x.name===prof);return r.length?Math.max(...r.map(x=>x.score)):0}
+// v3.5: 방식 단추를 누르면 바로 시작. 우리 집은 카드 안의 두 단추(걸어 다니며 싸우기 / 물건 숨바꼭질) — 방은 아직 안 깬 다음 방을 자동으로.
+// 성벽·숲·우주는 카드를 누르면 그 카드 안에 두 단추(걸어 다니는 3D / 제자리 360°)가 나온다.
+let homeRoom=null,openF=null;
+const nextRoom=()=>ROOM_ORDER.find(r=>!clears['home:'+r])||ROOM_ORDER[0];
 function openLobby(){$('me').textContent=`${prof} · 바꾸기`;
+ const room=homeRoom&&ROOMS[homeRoom]?homeRoom:nextRoom(),allCl=ROOM_ORDER.every(r=>clears['home:'+r]),rl=`${homeRoom?'고른 방':allCl?'다시 도전':'다음 방'}: ${ROOMS[room].name}`;
  const card=f=>{const F=FIELDS[f],bg=F.pano?`background-image:url(img/pano_${F.pano}.webp);background-size:auto 100%;background-position:${f==='sky'?'40%':'50%'} 50%`:'background:linear-gradient(135deg,#3b2a6b,#14324a)';
-  const b=byId(F.boss||101),bs=best(f),cl=f==='home'?ROOM_ORDER.filter(r=>clears['home:'+r]).length+'/5 방':(clears[f]?'★'.repeat(clears[f]):'');
+  const b=byId(F.boss||101),bs=best(f),cl=f==='home'?ROOM_ORDER.filter(r=>clears['home:'+r]).length+'/5 방':(clears[f]?'★'.repeat(clears[f]):''),two=F.pano&&!F.flight;
+  const modes=f==='home'?`<div class="modes on"><button data-go="walk">걸어 다니며 싸우기<small>${rl}</small></button><button data-go="hide">물건 숨바꼭질<small>${rl}</small></button></div><button class="pickR" id="pickR">다른 방 고르기 ${$('rooms')&&$('rooms').classList.contains('on')?'▲':'▼'}</button>`
+   :two?`<div class="modes ${openF===f?'on':''}"><button data-go="walk">걸어 다니는 3D<small>넓은 곳에서 · 실제로 걸어요</small></button><button data-go="stand">제자리 360°<small>서서 몸만 돌려요</small></button></div>`:'';
   return `<div class="field" data-f="${f}" style="${bg}"><img class="boss" src="${img(b,'idle')}" alt=""><div class="in"><h2>${F.name}</h2><p>${F.desc}</p>
-   <span class="tagl ${F.cam?'cam':''}">${F.cam?'카메라 AR':F.flight?'조종 비행':ld('hf-mode3','walk')==='walk'?'걸어 다니는 3D':'360° 전장'}</span>${cl?` <span class="tagl" style="background:#ffd23f">${cl}</span>`:''}${bs?`<div class="best">내 최고 ${bs.toLocaleString()}점</div>`:''}${f==='home'?'<div class="best" style="color:#c8f169">눌러서 방 고르기 ▼</div>':''}</div></div>`};
- const md=ld('hf-mode','walk');$('fields').innerHTML=card('home')+`<div id="rooms"><div id="modeRow"><button data-m="walk" class="${md==='walk'?'on':''}">걸어 다니며 싸우기</button><button data-m="hide" class="${md==='hide'?'on':''}">물건 숨바꼭질</button></div>${ROOM_ORDER.map(r=>`<button data-r="${r}" class="${clears['home:'+r]?'clear':''}">${ROOMS[r].name}<small>${ROOMS[r].sub}</small></button>`).join('')}</div><div id="mode3Row"><button data-m3="walk" class="${ld('hf-mode3','walk')==='walk'?'on':''}">걸어 다니는 3D 전장</button><button data-m3="stand" class="${ld('hf-mode3','walk')==='stand'?'on':''}">제자리 360°</button></div>`+ORDER.slice(1).map(card).join('');
- $('fields').querySelectorAll('.field').forEach(c=>c.onclick=()=>{if(c.dataset.f==='home'){$('rooms').classList.toggle('on');return}play(c.dataset.f)});
- $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>play('home',b.dataset.r));
- $('mode3Row').querySelectorAll('button').forEach(b=>b.onclick=()=>{sv('hf-mode3',b.dataset.m3);openLobby()});
- $('modeRow').querySelectorAll('button').forEach(b=>b.onclick=()=>{sv('hf-mode',b.dataset.m);$('modeRow').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+   <span class="tagl ${F.cam?'cam':''}">${F.cam?'카메라 AR':F.flight?'조종 비행':'걸어 다니는 3D · 제자리 360°'}</span>${cl?` <span class="tagl" style="background:#ffd23f">${cl}</span>`:''}${bs?`<div class="best">내 최고 ${bs.toLocaleString()}점</div>`:''}${two&&openF!==f?'<div class="best" style="color:#c8f169">눌러서 방식 고르기 ▼</div>':''}${F.flight?'<div class="best" style="color:#c8f169">누르면 바로 시작 ▶</div>':''}</div>${modes}</div>`};
+ const rOn=$('rooms')&&$('rooms').classList.contains('on');
+ $('fields').innerHTML=card('home')+`<div id="rooms" class="${rOn?'on':''}">${ROOM_ORDER.map(r=>`<button data-r="${r}" class="${clears['home:'+r]?'clear':''} ${r===room?'sel':''}">${ROOMS[r].name}<small>${ROOMS[r].sub}</small></button>`).join('')}</div>`+ORDER.slice(1).map(card).join('');
+ $('fields').querySelectorAll('.field').forEach(c=>{const f=c.dataset.f,F=FIELDS[f];
+  c.onclick=()=>{if(f==='home')return;if(F.flight){play(f);return}openF=openF===f?null:f;openLobby()};
+  c.querySelectorAll('.modes button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();xrBad=false; // 직접 고른 방식은 다시 시도해 본다
+   if(f==='home'){sv('hf-mode',b.dataset.go);const r=homeRoom&&ROOMS[homeRoom]?homeRoom:nextRoom();homeRoom=null;play('home',r)}else{sv('hf-mode3',b.dataset.go);openF=null;play(f)}})});
+ $('pickR').onclick=ev=>{ev.stopPropagation();$('rooms').classList.toggle('on');$('pickR').textContent='다른 방 고르기 '+($('rooms').classList.contains('on')?'▲':'▼')};
+ $('rooms').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{homeRoom=b.dataset.r;openLobby()});
  $('loadMini').innerHTML='지금 무기: '+loadout.map(k=>`<i style="background:radial-gradient(circle at 40% 35%,${WEP[k].col[0]},${WEP[k].col[1]})" title="${WEP[k].name}"><svg viewBox="0 0 40 40">${IC[k]}</svg></i>`).join('');
  show('lobby')}
 
@@ -435,12 +449,23 @@ const SFX={fire:()=>beep(220,.25,'sawtooth',.05,-150),ice:()=>beep(900,.2,'trian
 
 // ===== 센서: 나침반·기울기·움직임 =====
 let heading=null,beta=90,gamma=0,sensorOK=false,sensorAsked=false;
-function onOri(e){let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=360-e.alpha;
- if(h!=null){sensorOK=true;heading=heading==null?h:(heading+ang(h,heading)*.3+360)%360}if(e.beta!=null)beta+=(e.beta-beta)*.3;if(e.gamma!=null)gamma+=(e.gamma-gamma)*.3}
+// v3.5: 나침반(webkitCompassHeading)·alpha를 그대로 쓰면 폰을 세워 들 때(beta≈90) 180° 튀거나 흔들린다(짐벌 락).
+// 그래서 alpha·beta·gamma로 회전 행렬을 만들어 '카메라(폰 뒷면)가 향하는 방향'을 직접 구한다. 북쪽이 필요 없으니 상대 방향이면 충분.
+// heading = 카메라가 보는 수평 방향(도, 오른쪽으로 돌면 커짐) · beta = 90+카메라 올려본 각 · gamma = 화면 오른쪽이 내려간 각
+const D2R=Math.PI/180;
+function onOri(e){if(e.alpha==null||e.beta==null||e.gamma==null)return;
+ const a=e.alpha*D2R,b=e.beta*D2R,g=e.gamma*D2R,cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+ const bx=-cA*sG-cG*sA*sB,by=-sA*sG+cA*cG*sB,bz=-cB*cG; // 카메라가 향하는 방향(동·북·위)
+ const tx=-cB*sA,ty=cA*cB;                             // 폰 위쪽 끝이 향하는 방향(수평 성분)
+ const vx=bx-bz*tx,vy=by-bz*ty;                         // 바닥·천장을 볼 때는 폰 위쪽 방향으로 이어 붙여 방향이 끊기지 않게
+ if(Math.hypot(vx,vy)>.2){const h=(Math.atan2(vx,vy)/D2R+360)%360;sensorOK=true;heading=heading==null?h:(heading+ang(h,heading)*.35+360)%360}
+ beta+=(90+Math.asin(clamp(bz,-1,1))/D2R-beta)*.35;
+ const so=((screen.orientation&&screen.orientation.angle)??window.orientation??0),rz=so===90?-sB:(so===270||so===-90)?sB:so===180?cB*sG:-cB*sG; // 화면 오른쪽 축의 높이 성분(가로로 돌려도 맞게)
+ gamma+=(Math.asin(clamp(-rz,-1,1))/D2R-gamma)*.35}
 async function askSensors(){if(sensorAsked)return;sensorAsked=true;
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
- addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMotion)}
+ addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMotion)}
 const FX=60,FY=80,camH=()=>heading??0;
 // 센서가 없으면 화면을 끌어서 둘러보기(하늘 비행은 끌어서 조종)
 let dragMode=false,dragP=null,joy=null;const aimOK=()=>sensorOK||dragMode;
@@ -558,9 +583,10 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  if(a.kind==='box'){const s=a.sb,b=a.b;if(a.lost<6)for(const k of['x','y','w','h'])s[k]+=(b[k]-s[k])*.3;
   x=s.x+s.w/2;y=clamp(s.y+s.h*.3,120,H*.72);size=clamp(Math.sqrt(s.w*s.h)*.62,80,300);e.el.classList.toggle('lost',a.lost>=6)}
- else if(a.kind==='w3'){const r=proj(a.w.x,a.w.y,a.w.z,wHeight(e));if(!r||r.behind){x=r&&r.side<0?-400:W+400;y=H/2;size=100}else{x=r.x;y=r.y;size=Math.min(r.px*1.15,W*1.4)}return{x,y,size:size*e.appr}}
+ else if(a.kind==='w3'){const r=proj(a.w.x,a.w.y,a.w.z,wHeight(e));if(!r||r.behind){if(r&&(!e.bs||Math.abs(r.tx)>.45))e.bs=r.side;x=(e.bs||1)<0?-400:W+400;y=H/2;size=100}else{e.bs=0;x=r.x;y=r.y;size=Math.min(r.px*1.15,W*1.4)}return{x,y,size:size*e.appr}}
  else if(a.kind==='f3d'){const k=W*.9/Math.max(6,a.z);x=W/2+(a.x-F3.px)*k;y=H/2+(a.y-F3.py)*k;size=Math.min((e.boss?150:70)*k,W*1.05)}
- else{x=W/2+ang(a.az,camH())/FX*W;y=H/2-(a.el-(beta-90))/FY*H;if(!aimOK()){x=W/2+ang(a.az,0)/FX*W;y=e.m.ground?H*.62:H*.5-a.el*4}
+ else{let d=ang(a.az,camH());if(Math.abs(d)>150){if(!e.bs)e.bs=d<0?-1:1;d=e.bs*Math.abs(d)}else e.bs=0; // 바로 등 뒤(±180°)에서 ◀▶가 번갈아 뜨지 않게
+  x=W/2+d/FX*W;y=H/2-(a.el-(beta-90))/FY*H;if(!aimOK()){x=W/2+ang(a.az,0)/FX*W;y=e.m.ground?H*.62:H*.5-a.el*4}
   size=(e.m.fly?125:e.m.ground?150:140)*clamp(zoom/e.z0,.4,2.5)*(e.boss?1.9:1)}
  size*=e.appr*(e.m.act==='sniper'&&a.kind!=='f3d'?.7:1)*(e.mini?.6:1)*(e.adv??1);return{x:x+(a.kind==='f3d'?0:e.ox),y:y+(a.kind==='f3d'?0:e.oy),size}}
 
@@ -799,7 +825,7 @@ function startXR(){const c=$('xrc');c.style.display='block';c.width=innerWidth;c
  XR8.clearCameraPipelineModules();
  XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(),XR8.Threejs.pipelineModule(),XR8.XrController.pipelineModule(),{
   name:'hunter',
-  onStart:()=>{const {scene,camera}=XR8.Threejs.xrScene();xrScene=scene;xrCam=camera;camera.position.set(0,1.3,0);for(const o of scene.children.slice())if(o!==camera)scene.remove(o);scene.fog=null;
+  onStart:()=>{if(G)G.camAt=performance.now();const {scene,camera}=XR8.Threejs.xrScene();xrScene=scene;xrCam=camera;camera.position.set(0,1.3,0);for(const o of scene.children.slice())if(o!==camera)scene.remove(o);scene.fog=null;
    XR8.XrController.updateCameraProjectionMatrix({origin:camera.position,facing:camera.quaternion});
    scene.add(new THREE.AmbientLight(0xffffff,G&&G.v3d?.25:1));
    const RR=G&&G.v3d?WALK_R:ARENA_R;ringMesh=new THREE.Mesh(new THREE.RingGeometry(RR-.06,RR,64),new THREE.MeshBasicMaterial({color:G&&G.v3d?ENVC[G.field]:0xc8f169,transparent:true,opacity:G&&G.v3d?.3:.55,side:THREE.DoubleSide}));ringMesh.rotation.x=-Math.PI/2;ringMesh.position.y=.01;scene.add(ringMesh);
@@ -807,11 +833,14 @@ function startXR(){const c=$('xrc');c.style.display='block';c.width=innerWidth;c
   onUpdate:({processCpuResult})=>{const r=processCpuResult&&processCpuResult.reality;if(r&&r.trackingStatus)XRtrack=r.trackingStatus;if(window.__forceTrack)XRtrack=window.__forceTrack;
    if(G&&G.v3d&&xrScene)for(const o of xrScene.children)if(o.type==='Group'&&o!==ENV&&o.visible)o.visible=false; // 엔진의 바닥 가림판(검게 가림)은 3D 전장에선 끈다
    if(xrCam&&window.__fakeCam){const f=window.__fakeCam;xrCam.position.set(f.x,1.3,f.z);xrCam.rotation.set(f.pitch||0,f.yaw||0,0,'YXZ');xrCam.updateMatrixWorld()}
-   if(xrCam&&G&&G.arenaSet){const jx=xrCam.position.x-WP.x,jz=xrCam.position.z-WP.z;if(Math.hypot(jx,jz)>.5)shiftWorld(jx,jz)}
+   if(xrCam&&G&&G.arenaSet){const jx=xrCam.position.x-WP.x,jz=xrCam.position.z-WP.z,jd=Math.hypot(jx,jz),tn=performance.now(),jdt=Math.min(.1,(tn-(WP.t||tn))/1000);WP.t=tn;
+    // v3.5: ① 추적이 끊긴 동안(NORMAL 아님)은 위치를 믿지 않고 전장·몬스터를 나와 함께 옮긴다(제자리에서 둘러보기만 되는 상태로 얌전히 버팀)
+    //        ② 사람이 낼 수 없는 속도(초속 3.5m 넘게, 한 번에 12cm 넘게)로 튀면 그만큼 상쇄. 큰 튐(25cm 넘게)은 세어 두었다가 잦으면 제자리 모드로 바꾼다
+    if(XRtrack!=='NORMAL'){if(jd>0)shiftWorld(jx,jz)}else if(jd>Math.max(.12,3.5*jdt)){shiftWorld(jx,jz);if(jd>.25)(G.jumps=G.jumps||[]).push(tn)}}
    if(xrCam){WP.x=xrCam.position.x;WP.y=xrCam.position.y;WP.z=xrCam.position.z;tq.set(0,0,-1).applyQuaternion(xrCam.quaternion);const l=Math.hypot(tq.x,tq.z)||1;WP.fx=tq.x/l;WP.fz=tq.z/l}},
   onCanvasSizeChange:()=>{const c=$('xrc');c.width=innerWidth;c.height=innerHeight}}]);
- XR8.run({canvas:c,allowedDevices:XR8.XrConfig.device().ANY});XRon=true;XRtrack=''}
-function stopXR(){if(XRon){try{XR8.stop();XR8.clearCameraPipelineModules()}catch(e){}XRon=false}$('xrc').style.display='none';
+ XR8.run({canvas:c,allowedDevices:XR8.XrConfig.device().ANY});XRon=true;XRtrack='';if(G){G.xrAt=performance.now();G.camAt=0}}
+function stopXR(){if(XRon){try{XR8.stop();XR8.clearCameraPipelineModules()}catch(e){}XRon=false}$('xrc').style.display='none';$('trkW').style.display='none';
  if(xrScene){for(const o of xrScene.children.slice())if(o.userData.sh)xrScene.remove(o);if(ENV)xrScene.remove(ENV);xrScene.fog=null}ENV=null;envFx=[];OBST=[];xrCam=null;$('edgeW').style.display='none'}
 function shiftWorld(dx,dz){ARENA.x+=dx;ARENA.z+=dz;if(ENV){ENV.position.x+=dx;ENV.position.z+=dz;for(const o of OBST)if(o.x!=null){o.x+=dx;o.z+=dz}}
  if(ringMesh){ringMesh.position.x=ARENA.x;ringMesh.position.z=ARENA.z}for(const e of mons)if(e.anc&&e.anc.kind==='w3'){e.anc.w.x+=dx;e.anc.w.z+=dz}}
@@ -820,9 +849,31 @@ function recenterHere(msg){const ox=ARENA.x,oz=ARENA.z,ah=G&&G.v3d?0:1.2;shiftWo
  if(ENV){ENV.rotation.y=Math.atan2(-WP.fx,-WP.fz);ENV.updateMatrixWorld(true);const v=new THREE.Vector3();for(const o of OBST){v.set(o.lx,0,o.lz);ENV.localToWorld(v);o.x=v.x;o.z=v.z}}
  G.outT=0;G.outWarn=false;$('edgeW').style.display='none';if(ENV)ENV.visible=true;if(msg)toast(msg,1800)}
 function recenterArena(){const ah=G&&G.v3d?0:1.2;ARENA.x=WP.x+WP.fx*ah;ARENA.z=WP.z+WP.fz*ah;placeEnv();if(ringMesh){ringMesh.position.x=ARENA.x;ringMesh.position.z=ARENA.z}}
+// v3.5 걷기 감시: 추적이 안 잡히거나 자꾸 끊기면 '확실히 되는' 제자리 모드로 스스로 바꾼다(아이들이 멈춘 화면 앞에 서 있지 않게)
+// 돌려주는 값 false = 방금 제자리 모드로 바꿨음(이번 프레임은 건너뜀)
+let xrBad=false;
+function xrWatch(now,dt){const ok=XRtrack==='NORMAL';G.normT=ok?(G.normT||0)+dt:0;G.lostT=ok?0:(G.lostT||0)+dt;
+ if(!G.arenaSet){ // 시작: 카메라가 켜지고 10초(카메라가 안 켜지면 25초) 안에 추적이 안 잡히면 포기
+  if(G.camAt?now-G.camAt>10000:now-(G.xrAt||now)>25000){fallbackStand('걷기 추적을 못 잡아서 제자리 모드로 할게요');return false}
+  return true}
+ const lim=$('trkW');if(lim){const on=G.lostT>.6;if(on!==!!G.lostWarn){G.lostWarn=on;lim.style.display=on?'block':'none'}}
+ if(G.jumps&&G.jumps.length){G.jumps=G.jumps.filter(t=>now-t<20000)}
+ if(G.lostT>10||(G.jumps&&G.jumps.length>=5)){fallbackStand('걷기 추적이 불안정해서 제자리 모드로 바꿨어요');return false}
+ return true}
+// 걷기(8th Wall) → 제자리 모드. 3D 전장은 제자리 360°로, 우리 집은 물건 숨바꼭질로. 몬스터·체력·점수는 그대로 이어 간다
+function fallbackStand(msg){if(!G||!G.world)return;xrBad=true;const home=G.field==='home',h0=camH();
+ for(const e of mons.slice()){if(e.anc.kind!=='w3')continue;const w=e.anc.w,dx=w.x-WP.x,dz=w.z-WP.z,f=dx*WP.fx+dz*WP.fz,r=dx*-WP.fz+dz*WP.fx,m=e.m;
+  if(e.shadow&&xrScene){xrScene.remove(e.shadow);e.shadow=null}
+  if(home&&m.ground){e.dying=1;e.el.remove();continue}
+  e.anc={kind:'dir',az:h0+Math.atan2(r,f)/D2R,el:m.ground?-18:m.fly?rnd(5,18):m.boss?4:rnd(-6,4)};e.charge=0;e.bit=0;e.rise=0;e.bs=0;e.appr=1;e.z0=zoom;
+  if(!home&&!m.boss){e.adv=.6;e.advR=1/rnd(13,19)}}
+ mons=mons.filter(e=>!e.dying||e.el.isConnected);for(const s of eshots.slice())if(s.w3)killShot(s);
+ stopXR();G.world=false;G.v3d=false;G.wait3=0;$('trkW').style.display='none';
+ if(home)startHide(G.room);else{$('pano').style.display='block';$('radar').style.display='block';$('hint').textContent=sensorOK?'폰을 들고 몸을 돌려 사방을 살피세요! 레이더의 빨간 점을 조심':'화면을 끌어서 둘러보세요'}
+ if(msg)toast(msg,3000)}
 // 월드 좌표 → 화면. 뒤에 있으면 behind
 function proj(x,y,z,h){if(!xrCam)return null;const W=innerWidth,H=innerHeight;xrCam.updateMatrixWorld();
- tv.set(x,y,z).applyMatrix4(xrCam.matrixWorldInverse);if(tv.z>-.05)return{behind:1,side:tv.x<0?-1:1};
+ tv.set(x,y,z).applyMatrix4(xrCam.matrixWorldInverse);if(tv.z>-.05)return{behind:1,side:tv.x<0?-1:1,tx:tv.x};
  tv.set(x,y,z).project(xrCam);const sx=(tv.x+1)/2*W,sy=(1-tv.y)/2*H;
  tq.set(x,y+h,z).project(xrCam);return{x:sx,y:sy,px:Math.abs((1-tq.y)/2*H-sy)}}
 const hdist=w=>Math.hypot(w.x-WP.x,w.z-WP.z);
@@ -877,7 +928,7 @@ function moveShots3(dt){for(const s of eshots.slice()){if(!s.w3)continue;s.p.x+=
  const r=proj(s.p.x,s.p.y,s.p.z,.22);if(!r||r.behind){s.el.style.display='none';continue}s.el.style.display='block';s.sx=r.x;s.sy=r.y;s.size=clamp(r.px,10,innerWidth*1.2);
  Object.assign(s.el.style,{left:r.x+'px',top:r.y+'px',width:s.size+'px',height:s.size+'px'})}}
 // 월드 모드 등장: 방 안에 계속, 보스는 목표 마릿수 뒤
-function spawnWorldTick(now){if(XRtrack&&XRtrack!=='NORMAL'){$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}if(!G.arenaSet)return;
+function spawnWorldTick(now){if(!G.arenaSet)return;
  const n=mons.filter(m=>!m.boss).length,cap=Math.min(2+Math.floor(G.kills/4),G.boss?2:G.v3d?5:4);if(n>=cap||now<G.nextSpawn)return;
  G.nextSpawn=now+rnd(2500,4500);const P=pool(),m=pickW(P);const e=spawnW(m,{spread:G.kills<2?1:3.2});
  if(G.kills<1)$('hint').textContent=`${m.name} 등장! 다가가서 휘두르거나 조준해서 쏘세요. 날아오면 옆으로 비키기!`}
@@ -1022,7 +1073,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now
  if(G&&!G.dead&&!paused&&$('game').classList.contains('on')&&$('clear').style.display!=='flex'){const Fd=FIELDS[G.field];
   if(Fd.pano&&!Fd.flight&&!G.world&&!G.wait3){drawPano();drawRadar();spawn360(now)}
   if(Fd.flight)flightTick(now,dt);
-  if(G.world){if(XRtrack==='NORMAL'){G.normT=(G.normT||0)+dt}else G.normT=0;if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
+  if(G.world&&!xrWatch(now,dt))return requestAnimationFrame(frame);
+  if(G.world){if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
   const p=G.peek;if(p){const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}
   let aim=false;
   for(const e of mons.slice()){if(e.dying)continue;behave(e,now,t,dt);if(e.dying)continue;if(e.lunge)lungeStep(e,now);
@@ -1079,17 +1131,19 @@ function endGame(){stopXR();bgmStop();$('bIntro').classList.remove('on');try{$('
  stopCam();paused=false;$('pause').style.display='none';$('over').style.display='none';$('clear').style.display='none';openLobby()}
 
 // ===== 시작 =====
+// 물건 숨바꼭질(카메라 + 물건 인식) 시작 — 걷기 AR을 못 켰거나 도중에 불안정해졌을 때도 여기로 온다
+async function startHide(room){const g=G;$('cam').style.display='block';$('found').style.display='flex';$('hint').textContent='몬스터 탐지기를 준비하는 중… (처음엔 10초쯤)';await startCam();await loadModel();if(G!==g||!G){if(!G)stopCam();return}
+ $('hint').textContent=model?ROOMS[room].tip:'탐지기를 못 불러왔어요. 날아오는 몬스터·두더지만 나와요';if(!detOn){detOn=true;detect()}}
 async function play(field,room){bgmPlay(field);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  const Fd=FIELDS[field];const P=(field==='home'?ROOMS[room].pool:Fd.pool).map(byId);for(const m of P)for(const f of['idle','atk','hurt'])new Image().src=img(m,f);
- drawArms();show('game');newGame(field,room);
- if(Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
-  if(await loadXR()&&G){G.world=true;G.v3d=true;G.wait3=0;ARENA_R=2.5;WALK_R=2.8;try{startXR();toast('부딪힐 물건이 없는 넓은 곳(지름 6m쯤)에서 하세요!',2800);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=G.v3d=false;stopXR()}}
-  if(!G)return;G.wait3=0;$('pano').style.display='block';toast('3D 전장을 못 켜서 제자리 360°로 할게요',2600)}
- if(Fd.cam&&ld('hf-mode','walk')==='walk'){ARENA_R=3.5;$('hint').textContent='걸어 다니는 AR을 준비하는 중… (처음엔 10초쯤)';$('cam').style.display='none';$('found').style.display='none';
-  if(await loadXR()&&G){G.world=true;try{startXR();toast('주변에 부딪힐 물건이 없는 넓은 곳에서 하세요!',2600);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=false;stopXR()}}
-  if(!G)return;toast('걸어 다니는 AR을 못 켜서 물건 숨바꼭질로 할게요',2600);$('cam').style.display='block';$('found').style.display='flex'}
- if(Fd.cam){$('hint').textContent='몬스터 탐지기를 준비하는 중… (처음엔 10초쯤)';await startCam();await loadModel();if(!G)return;
-  $('hint').textContent=model?ROOMS[room].tip:'탐지기를 못 불러왔어요. 날아오는 몬스터·두더지만 나와요';detOn=true;detect()}
+ drawArms();show('game');newGame(field,room);const g=G;
+ if(Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
+  if(await loadXR()&&G===g){G.world=true;G.v3d=true;G.wait3=0;ARENA_R=2.5;WALK_R=2.8;try{startXR();toast('부딪힐 물건이 없는 넓은 곳(지름 6m쯤)에서 하세요!',2800);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=G.v3d=false;stopXR()}}
+  if(G!==g)return;G.wait3=0;$('pano').style.display='block';toast('3D 전장을 못 켜서 제자리 360°로 할게요',2600)}
+ if(Fd.cam&&ld('hf-mode','walk')==='walk'&&!xrBad){ARENA_R=3.5;$('hint').textContent='걸어 다니는 AR을 준비하는 중… (처음엔 10초쯤)';$('cam').style.display='none';$('found').style.display='none';
+  if(await loadXR()&&G===g){G.world=true;try{startXR();toast('주변에 부딪힐 물건이 없는 넓은 곳에서 하세요!',2600);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=false;stopXR()}}
+  if(G!==g)return;toast('걸어 다니는 AR을 못 켜서 물건 숨바꼭질로 할게요',2600)}
+ if(Fd.cam)await startHide(room);
  else{stopCam();$('hint').textContent=Fd.flight?(sensorOK?'폰을 좌우·앞뒤로 기울여 조종! 고리를 통과하고 적을 쏘세요':'화면을 끌어서 조종하세요'):(sensorOK?'폰을 들고 몸을 돌려 사방을 살피세요! 레이더의 빨간 점을 조심':'화면을 끌어서 둘러보세요');
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
  if(!sensorOK)setTimeout(()=>{if(G&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
@@ -1145,7 +1199,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>openLobby());
 // ===== 처음 =====
 if(prof&&profiles.includes(prof)){useProf(prof);openLobby()}else{drawLogin();show('login')}
 // 점검용(주소 끝 #test)
-if(location.hash==='#test')window.__cm={boss:()=>spawnBoss(),bgm:()=>bgm&&[bgm.src.split("/").pop(),bgm.paused,+bgm.currentTime.toFixed(1)],env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
+if(location.hash==='#test')window.__cm={sens:()=>({h:camH(),b:beta,g:gamma}),resetH:()=>{heading=null},g:()=>G,mons:()=>mons,track:()=>XRtrack,arenaXY:()=>({...ARENA}),wp:()=>({...WP}),boss:()=>spawnBoss(),bgm:()=>bgm&&[bgm.src.split("/").pop(),bgm.paused,+bgm.currentTime.toFixed(1)],env:()=>ENV,scene:()=>xrScene,dbg:()=>[xrCam.fov,xrCam.near,xrCam.far,Array.from(xrCam.projectionMatrix.elements).map(v=>+v.toFixed(4))],calm:()=>{G.nextSpawn=1e13;G.hp=1e9;mons.slice().forEach(m=>remove(m))},arena:()=>{G.arenaSet=1;recenterArena()},cam:(x,z,yaw,pitch)=>{window.__fakeCam={x,z,yaw,pitch}},spawn:(id,az)=>G.world?spawnW(byId(id),{spread:0,at:az!=null?{x:WP.x+WP.fx*az,z:WP.z+WP.fz*az}:undefined}):spawn(byId(id),G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py,z:120}:{kind:'dir',az}),boss:()=>spawnBoss(),state:()=>({field:G&&G.field,hp:G&&G.hp,score:G&&G.score,kills:G&&G.kills,mons:mons.map(m=>m.m.name),dead:G&&G.dead,boss:!!(G&&G.boss)}),hurt:d=>hurtMe(d),gesture:k=>gesture(k),kills:n=>{G.kills=n}};
 }
 
 </script>
