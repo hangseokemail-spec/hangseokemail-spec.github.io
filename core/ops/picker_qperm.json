@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-04T21:40+09:00",
+ "me": "seoks",
+ "group": "seoks-pq",
+ "group_ok": true,
+ "in_group": true,
+ "before": [
+  {
+   "path": ".",
+   "owner": "seoks",
+   "group": "seoks",
+   "mode": "0o2770"
+  },
+  {
+   "path": "req",
+   "owner": "seoks",
+   "group": "seoks",
+   "mode": "0o2770"
+  },
+  {
+   "path": "wake",
+   "owner": "seoks",
+   "group": "seoks",
+   "mode": "0o2770"
+  },
+  {
+   "path": "usage",
+   "missing": true
+  }
+ ],
+ "fixed": [
+  ".",
+  "req",
+  "wake"
+ ],
+ "not_mine": [],
+ "errors": [],
+ "files_bad": 0,
+ "files_total": 0,
+ "verdict": "고침"
+}
