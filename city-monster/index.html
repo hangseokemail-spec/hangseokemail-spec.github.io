@@ -454,6 +454,39 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 @keyframes rays{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(90deg)}}
 .cfx.nightmare .base{background:radial-gradient(circle,rgba(255,154,213,.6),rgba(255,154,213,0) 70%)}
 .cfx.nightmare .bb{inset:auto;left:var(--x);top:60%;width:26%;height:26%;border-radius:50%;border:3px solid #c77dff;background:radial-gradient(circle at 35% 30%,#fff 0 12%,rgba(150,60,220,.55) 14%);opacity:0;animation:puff 1.1s ease-out var(--d) forwards}
+/* v4.6 콤보 20가지 — 새 상태 덧칠·이펙트 조각 */
+.mon[data-st=netted] .stl{display:block;border-radius:30%;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,224,102,.85) 10px 13px),repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,224,102,.85) 10px 13px)}
+.mon[data-st=poison] .stl{display:block;border-radius:45%;background:radial-gradient(circle at 25% 70%,rgba(184,107,255,.7) 0 8%,transparent 9%),radial-gradient(circle at 70% 60%,rgba(123,227,107,.7) 0 7%,transparent 8%),radial-gradient(circle at 50% 30%,rgba(184,107,255,.6) 0 6%,transparent 7%);animation:drip 1.4s linear infinite reverse}
+.mon[data-st=pinned] .stl{display:block;border-radius:50%;border:4px dashed rgba(255,107,107,.85);inset:18%}
+.mon[data-st=dazed] .stl{display:block;inset:auto;left:10%;right:10%;top:-2%;height:26%;border-radius:50%;border:3px dotted #ffd23f;animation:spin .9s linear infinite}
+.mon[data-st=starry] .stl{display:block;border-radius:45%;background:radial-gradient(circle at 20% 30%,#fff59d 0 3%,transparent 4%),radial-gradient(circle at 75% 25%,#fff59d 0 3%,transparent 4%),radial-gradient(circle at 40% 70%,#fff 0 2.5%,transparent 3.5%),radial-gradient(circle at 65% 60%,#ffd23f 0 3%,transparent 4%),radial-gradient(circle at 30% 50%,#ffd23f 0 2.5%,transparent 3.5%);animation:drip 2s linear infinite}
+.cfx .base{background:radial-gradient(circle,var(--sc),transparent 70%)}
+.cfx .ring{border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--a),var(--b),var(--a));-webkit-mask:radial-gradient(circle,transparent 45%,#000 47%);mask:radial-gradient(circle,transparent 45%,#000 47%);opacity:0;animation:spin .3s linear infinite,fnado 1s ease-out .5s forwards}
+.cfx .burst{border-radius:50%;background:radial-gradient(circle,#fff 0,var(--a) 25%,var(--b) 50%,transparent 70%);opacity:0;animation:burst .7s ease-out .6s forwards}
+.cfx .rays2{inset:-60%;border-radius:50%;background:repeating-conic-gradient(#ff5a5a 0 6deg,#ffd23f 6deg 12deg,#5fd88a 12deg 18deg,#4fa8ec 18deg 24deg,#b388ff 24deg 30deg,transparent 30deg 45deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);opacity:0;animation:spin 1s linear infinite,rays 1s ease-out .45s forwards}
+.cfx .bub{inset:auto;left:var(--x);top:60%;width:26%;height:26%;border-radius:50%;border:3px solid var(--a);background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--b) 14%);opacity:0;animation:puff 1.1s ease-out var(--d) forwards}
+.cfx .zz{fill:none;stroke:#fff59d;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffd23f);opacity:0;animation:zap .1s steps(2) .35s 8,zapo .1s .35s forwards}
+.cfx .tg{border-radius:50%;background:radial-gradient(circle,#ff5a5a 0 10%,#fff 10% 22%,#ffd23f 22% 34%,#fff 34% 46%,#ff5a5a 46% 58%,transparent 60%);opacity:0;animation:tgp .8s ease-out .35s forwards}
+@keyframes tgp{0%{opacity:0;transform:scale(1.8)}35%{opacity:1;transform:scale(.85)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.cfx .mud{inset:auto;left:-5%;right:-5%;bottom:-8%;height:0;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse at 50% 30%,#b9824a,#6b4423 70%);box-shadow:inset 0 6px 0 rgba(255,255,255,.25);animation:mudup .5s ease-out .35s forwards}
+@keyframes mudup{to{height:52%}}
+.cfx .sl{inset:auto;left:-30%;width:45%;height:7%;top:var(--y);border-radius:8px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:0;animation:slide .45s ease-in-out var(--d) 3}
+@keyframes slide{0%{opacity:0;transform:translateX(0)}30%{opacity:1}100%{opacity:0;transform:translateX(320%)}}
+.cfx .ex{inset:auto;left:50%;top:-2%;font:72px Jua;color:#ffd23f;-webkit-text-stroke:3px #14121f;transform:translateX(-50%) scale(0);animation:expop .45s cubic-bezier(.3,1.7,.5,1) .35s forwards}
+@keyframes expop{to{transform:translateX(-50%) scale(1)}}
+.cfx .nt{border-radius:30%;background:repeating-linear-gradient(45deg,transparent 0 9px,var(--a) 9px 13px),repeating-linear-gradient(-45deg,transparent 0 9px,var(--a) 9px 13px);animation:basep .45s ease-out forwards}
+.cfx .nt.f{opacity:0;filter:drop-shadow(0 0 6px #ff7a00);animation:fin .4s ease-in .35s forwards}
+@keyframes fin{to{opacity:1}}
+.cfx .ar{inset:auto;left:47%;width:6%;top:50%;height:70%;border-radius:4px;background:linear-gradient(#fff6a0,#ff7a00 40%,rgba(255,90,0,0));filter:drop-shadow(0 0 6px #ff7a00);opacity:0;animation:arin .25s ease-out .3s forwards}
+@keyframes arin{from{transform:translateY(90%);opacity:0}to{transform:none;opacity:1}}
+.cfx .dsh{border-radius:50%;border:8px dashed rgba(220,240,255,.9);animation:spin .4s linear infinite,tornf .5s ease-in .3s forwards}
+#labOut .labfx{position:relative;width:min(320px,86vw);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden}#labOut .labfx img{width:100%;height:100%;object-fit:cover}
+#labOut .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+#labOut .chips button{border:0;border-radius:999px;background:#fff6cf;padding:5px 10px 5px 5px;font:14px Jua;color:#4b2f86;display:flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 0 #f0d98a}
+#labOut .chips button i{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}#labOut .chips button i svg{width:16px;height:16px}
+#labOut .new{font:20px Jua;color:#ff3d7f;animation:pop .5s}
+.cc.hid .rcp i.q{background:#e7e2f3;color:#9a93ad;font:16px Jua;font-style:normal}
+#cbCount{font:15px Jua;color:#c2410c;margin-left:6px}
 #armS #labClose{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #labOut .steps{display:flex;align-items:stretch;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
 #labOut .steps>div{background:#f6f3ff;border-radius:14px;padding:8px 8px 6px;min-width:84px;display:flex;flex-direction:column;align-items:center}
@@ -537,14 +570,14 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
  <div id="slots"></div><div id="wgrid"></div>
  <h3>특수 기술 <small style="font:13px Gowun Dodum;color:#5d5670">오른쪽 단추 3칸 · 흔들기: 휘두르기=1번, 빠르게 흔들기=2번, 번쩍 들기=3번</small></h3><div id="sslots"></div><div id="sgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:760px;margin:14px auto"></div>
  <h3>🧪 콤보 실험실 <small style="font:13px Gowun Dodum;color:#5d5670">무엇을 먼저, 무엇을 다음에 맞힐지 넣고 실험해 봐요</small></h3><div id="lab"><div class="lslots"><button class="lslot on" id="labA">①</button><span class="plus">→</span><button class="lslot" id="labB">②</button><button class="btn" id="labGo">실험! ▶</button></div><div id="labOut"></div><div id="labPick"></div></div>
- <h3>콤보 도감 <small style="font:13px Gowun Dodum;color:#5d5670">눌러 보면 실험실에서 영상으로 봐요</small></h3><div id="clist"></div><button class="btn" id="labClose" data-back>← 전장 고르기</button></section>
+ <h3>콤보 도감 <span id="cbCount"></span> <small style="font:13px Gowun Dodum;color:#5d5670">❔는 아직 못 찾은 콤보 — 눌러서 짝을 찾아봐요</small></h3><div id="clist"></div><button class="btn" id="labClose" data-back>← 전장 고르기</button></section>
 <section id="dexS" class="screen page"><header><h2>몬스터 도감</h2><button class="btn ghost sm" data-back>닫기</button></header><div class="chips" id="dexTabs"></div><div id="dexSum"></div><div id="grid"></div></section>
 <section id="achS" class="screen page"><header><h2>🏆 업적 · 자랑판</h2><button class="btn ghost sm" data-back>닫기</button></header><div class="sum" id="achSum"></div><div id="achG"></div></section>
 <section id="rankS" class="screen page"><header><h2>랭킹</h2><button class="btn ghost sm" data-back>닫기</button></header><div class="seg"><button data-w="world" class="on">🌏 모두의 기록</button><button data-w="me">📱 이 폰 기록</button></div><div class="chips" id="rankTabs"></div><div class="chips" id="rankDiff"></div><p id="rankNote"></p><ol id="rankL"></ol></section>
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><div id="dmTier"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v4.5.1</div>
+<div class="ver">v4.6</div>
 
 <script>
 {
@@ -1039,6 +1072,7 @@ function damage(e,k,d,part=1){if(e.dying)return;const now=performance.now(),m=e.
  if(fx==='pull')e.pulled=now+2500;
  if(fx==='pull'&&!e.boss){if(e.anc.kind==='w3'){const w=e.anc.w;w.x+=(WP.x+WP.fx*1.4-w.x)*.6;w.z+=(WP.z+WP.fz*1.4-w.z)*.6}else if(e.anc.kind==='f3d')e.anc.x+=(F3.px-e.anc.x)*.7;else{e.ox*=.15;e.tx=e.ox;e.oy*=.15;e.ty=e.oy}}
  if(fx==='soak'){e.wet=now+4500;e.el.classList.add('wet');if(e.adv!=null)e.adv=Math.max(.45,e.adv-.06);if(e.anc.kind==='f3d'&&!e.boss)e.anc.z+=6}
+ if(k==='net')e.netted=now+3000;if(k==='arrow'&&part===1)e.pinned=now+4000;if(k==='star')e.starry=now+4000;if(k==='quake')e.dazed=now+(e.boss?1200:2000);
  if(fx==='stick')put('stuck',e.sx+rnd(-e.size*.2,e.size*.2),e.sy+rnd(-e.size*.25,e.size*.05),'<svg width="12" height="40" viewBox="0 0 12 40"><path d="M6 0v34" stroke="#e8f4ff" stroke-width="3"/><path d="M1 30l5 10 5-10z" fill="#ff5a5a"/></svg>',600);
  if(m.act==='split'&&!e.split&&!e.mini&&e.hp<e.max*.5&&e.hp>0){e.split=1;spawn(m,e.anc.kind==='w3'?{kind:'w3',w:{...e.anc.w,x:e.anc.w.x+.5}}:{...e.anc,sb:e.anc.sb?{...e.anc.sb}:undefined},{mini:1,wave:e.wave,ox:e.ox+80,oy:e.oy});say(e.sx,e.sy-e.size*.6,'나뉘었다!','big')}
  if(m.act==='blink'&&Math.random()<.5)e.nextMove=now+300;
@@ -1091,7 +1125,7 @@ function useSkill(k){if(!G||G.dead||paused)return;if(k==='sword')return slash();
   if(!any)say(W/2,H/2-40,'땅 위에 적이 없어요')}}
 
 // --- 콤보: 순서대로 맞히면 터져요 ---
-const STATE={frozen:{i:'🧊',n:'꽁꽁',d:2500,c:'#9be7ff'},sticky:{i:'🟢',n:'끈적끈적',d:6000,c:'#9bd42a'},wet:{i:'💧',n:'흠뻑 젖음',d:4500,c:'#4fa8ec'},lit:{i:'✨',n:'반짝 빛남',d:5000,c:'#ffd23f'},burn:{i:'🔥',n:'불붙음',d:2600,c:'#ff7a00'},pulled:{i:'🌀',n:'빨려 듦',d:2500,c:'#b8f0ff'},sleep:{i:'💤',n:'쿨쿨 잠',d:4000,c:'#ff9ad5'}};
+const STATE={frozen:{i:'🧊',n:'꽁꽁',d:2500,c:'#9be7ff'},sticky:{i:'🟢',n:'끈적끈적',d:6000,c:'#9bd42a'},wet:{i:'💧',n:'흠뻑 젖음',d:4500,c:'#4fa8ec'},lit:{i:'✨',n:'반짝 빛남',d:5000,c:'#ffd23f'},burn:{i:'🔥',n:'불붙음',d:2600,c:'#ff7a00'},pulled:{i:'🌀',n:'빨려 듦',d:2500,c:'#b8f0ff'},sleep:{i:'💤',n:'쿨쿨 잠',d:4000,c:'#ff9ad5'},netted:{i:'🕸️',n:'그물에 걸림',d:3000,c:'#ffe066'},poison:{i:'🟣',n:'중독',d:5000,c:'#b86bff'},pinned:{i:'🏹',n:'화살 꽂힘',d:4000,c:'#ff6b6b'},dazed:{i:'💫',n:'어질어질',d:2000,c:'#ffb347'},starry:{i:'⭐',n:'별가루',d:4000,c:'#fff176'}};
 const stUntil=(e,k)=>k==='sleep'?(e.sleep?e.sleepT:0):e[k]||0;
 function drawState(e,now){let k=null;for(const x in STATE)if(stUntil(e,x)>now){k=x;break}
  if(k!==e.stK){e.stK=k;if(k){e.el.dataset.st=k;e.el.style.setProperty('--sc',STATE[k].c);e.el.querySelector('.sti b').textContent=STATE[k].i}else delete e.el.dataset.st}
@@ -1104,8 +1138,20 @@ const CFXH={
  blast:'<b class="base"></b><b class="fire"></b>',
  firenado:'<b class="base"></b><b class="fire"></b>',
  prism:'<b class="base"></b><b class="rays"></b>',
- nightmare:'<b class="base"></b>'+[25,45,65,35,55,75].map((x,i)=>`<b class="bb" style="--x:${x}%;--d:${.3+i*.09}s"></b>`).join('')};
-function comboFx(e,c){const el=document.createElement('div'),sz=Math.max(120,e.size*1.15);el.className='cfx '+c.id;Object.assign(el.style,{left:e.sx+'px',top:e.sy+'px',width:sz+'px',height:sz+'px'});
+ nightmare:'<b class="base"></b>'+[25,45,65,35,55,75].map((x,i)=>`<b class="bb" style="--x:${x}%;--d:${.3+i*.09}s"></b>`).join(''),
+ storm:'<b class="base"></b><b class="ring" style="--a:#1c7cc9;--b:#c8f0ff"></b>'+[15,35,55,75,45].map((x,i)=>`<b class="bub" style="--x:${x}%;--d:${.45+i*.08}s;--a:#4fa8ec;--b:rgba(120,200,255,.45)"></b>`).join(''),
+ mud:'<b class="base"></b><b class="mud"></b><b class="burst" style="--a:#d8a86a;--b:#6b4423"></b>',
+ slip:'<b class="base"></b>'+[25,45,65].map((y,i)=>`<b class="sl" style="--y:${y}%;--d:${.3+i*.1}s"></b>`).join('')+'<b class="burst" style="--a:#c8f0ff;--b:#7da31a"></b>',
+ gather:'<b class="dsh"></b><b class="burst" style="--a:#ffd23f;--b:#ff5a8a"></b>',
+ iceprism:'<b class="base"></b><b class="rays2"></b>',
+ wakeup:'<b class="base"></b><b class="burst" style="--a:#fff59d;--b:#ff9ad5"></b><span class="ex">!</span>',
+ netfire:'<b class="nt" style="--a:rgba(255,224,102,.95)"></b><b class="nt f" style="--a:#ff7a00"></b><b class="burst" style="--a:#ffd23f;--b:#ff5a00"></b>',
+ toxwind:'<b class="base"></b><b class="ring" style="--a:#7a3fd1;--b:#7be36b"></b>'+[20,40,60,80].map((x,i)=>`<b class="bub" style="--x:${x}%;--d:${.4+i*.09}s;--a:#7be36b;--b:rgba(150,60,220,.5)"></b>`).join(''),
+ rod:'<b class="base"></b><svg viewBox="0 0 100 100"><path class="zz" d="M58 -40 L44 -5 L56 0 L50 30"/><path class="zz" d="M50 30 L30 60 M50 30 L72 64 M50 30 L48 80"/></svg><b class="burst" style="--a:#fff59d;--b:#6a3fd1"></b>',
+ bullseye:'<b class="base"></b><b class="tg"></b>',
+ galaxy:'<b class="base"></b><b class="ring" style="--a:#5a3fd1;--b:#ffd23f"></b><b class="burst" style="--a:#fff59d;--b:#7c4dff"></b>',
+ firearrow:'<b class="base"></b><b class="ar"></b><b class="burst" style="--a:#ffd23f;--b:#ff5a00"></b>'};
+function comboFx(e,c){const el=document.createElement('div'),sz=Math.max(120,e.size*1.15);el.className='cfx '+c.id;el.style.setProperty('--sc',STATE[c.st].c+'cc');Object.assign(el.style,{left:e.sx+'px',top:e.sy+'px',width:sz+'px',height:sz+'px'});
  el.innerHTML=(CFXH[c.id]||'')+`<span class="tag">${STATE[c.st].i} + ${c.name}!</span>`;$('world').appendChild(el);setTimeout(()=>el.remove(),1700)}
 const COMBOS=[
  {id:'shock',st:'wet',a:['water'],b:['bolt','net','chain'],name:'감전 폭발',recipe:'물대포 → 번개·전기 그물·연쇄 번개',desc:'젖은 적에게 전기! 2.5배, 둘레의 젖은 적에게도 번져요',mul:2.5,test:(e,k,n)=>e.wet>n&&['bolt','net','chain'].includes(k)},
@@ -1115,8 +1161,20 @@ const COMBOS=[
  {id:'blast',st:'sticky',a:['goo'],b:['fire'],name:'대폭발',recipe:'끈끈이 → 불덩이',desc:'끈적한 적에 불이 붙으면 쾅! 2.2배, 둘레까지 불붙어요',mul:2.2,test:(e,k,n)=>e.sticky>n&&k==='fire'},
  {id:'firenado',st:'pulled',a:['tornado'],b:['fire'],name:'불 회오리',recipe:'회오리 → 불덩이',desc:'끌려온 적 모두에게 불이 옮겨붙어요. 1.8배',mul:1.8,test:(e,k,n)=>e.pulled>n&&k==='fire'},
  {id:'prism',st:'lit',a:['flare'],b:['laser'],name:'빛 굴절',recipe:'빛 구슬 → 레이저',desc:'빛난 적에게 레이저는 무조건 3배',mul:3,test:(e,k,n)=>e.lit>n&&k==='laser'},
- {id:'nightmare',st:'sleep',a:['pollen'],b:['poison'],name:'악몽',recipe:'꽃가루 → 독침',desc:'잠든 적에게 독 — 2배, 독 피해도 3배',mul:2,test:(e,k,n)=>e.sleep&&k==='poison'}];
-function comboOf(e,k,n){return COMBOS.find(c=>c.test(e,k,n))||null}
+ {id:'nightmare',st:'sleep',a:['pollen'],b:['poison'],name:'악몽',recipe:'꽃가루 → 독침',desc:'잠든 적에게 독 — 2배, 독 피해도 3배',mul:2,test:(e,k,n)=>e.sleep&&k==='poison'},
+ {id:'wakeup',st:'sleep',a:['pollen'],b:['bomb','quake'],name:'깜짝 기상',recipe:'꽃가루 → 폭탄·땅울림',desc:'자는 적을 깜짝 놀래요! 2.5배, 놀라서 2초 굳어요',mul:2.5,test:(e,k,n)=>e.sleep&&(k==='bomb'||k==='quake')},
+ {id:'storm',st:'wet',a:['water'],b:['tornado'],name:'물폭풍',recipe:'물대포 → 회오리',desc:'물기둥이 휘감아요. 1.8배, 둘레 적도 모두 흠뻑 젖어요(그다음 번개면 감전 폭발이 줄줄이!)',mul:1.8,test:(e,k,n)=>e.wet>n&&k==='tornado'},
+ {id:'mud',st:'wet',a:['water'],b:['quake'],name:'진흙탕',recipe:'물대포 → 땅울림',desc:'젖은 땅을 쾅! 진흙에 빠져 6초 동안 아주 느려져요. 1.8배',mul:1.8,test:(e,k,n)=>e.wet>n&&k==='quake'},
+ {id:'slip',st:'sticky',a:['goo'],b:['water'],name:'미끌미끌',recipe:'끈끈이 → 물대포',desc:'끈끈이에 물이 닿으면 미끌! 넘어져서 2초 기절, 1.8배',mul:1.8,brk:1,test:(e,k,n)=>e.sticky>n&&k==='water'},
+ {id:'gather',st:'pulled',a:['tornado'],b:['bomb','star'],name:'한데 모아 쾅',recipe:'회오리 → 폭탄·별똥 산탄',desc:'회오리로 모은 적에게 한 방! 2.5배, 끌려온 적 모두 같이 맞아요',mul:2.5,test:(e,k,n)=>e.pulled>n&&(k==='bomb'||k==='star')},
+ {id:'iceprism',st:'frozen',a:['ice'],b:['laser','flare'],name:'얼음 프리즘',recipe:'얼음 → 레이저·빛 구슬',desc:'얼음이 빛을 무지개로 갈라요. 2.5배, 무지개 빛이 둘레 적 셋에게 튀어요',mul:2.5,test:(e,k,n)=>e.frozen>n&&(k==='laser'||k==='flare')},
+ {id:'firearrow',st:'burn',a:['fire'],b:['arrow'],name:'불화살',recipe:'불덩이 → 화살',desc:'화살이 불을 옮겨 받아 불화살! 2.2배, 불이 3초 더 활활',mul:2.2,test:(e,k,n)=>e.burn>n&&k==='arrow'},
+ {id:'netfire',st:'netted',a:['net'],b:['fire'],name:'그물 불꽃',recipe:'전기 그물 → 불덩이',desc:'그물 줄을 따라 불이 번져요. 2배, 4초 동안 활활 + 꼼짝 못 해요',mul:2,brk:1,test:(e,k,n)=>e.netted>n&&k==='fire'},
+ {id:'toxwind',st:'poison',a:['poison'],b:['tornado'],name:'독 회오리',recipe:'독침 → 회오리',desc:'독이 회오리를 타고 퍼져요. 1.8배, 둘레 적 모두 중독',mul:1.8,test:(e,k,n)=>e.poison>n&&k==='tornado'},
+ {id:'rod',st:'pinned',a:['arrow'],b:['bolt','chain'],name:'피뢰침',recipe:'화살 → 번개·연쇄 번개',desc:'꽂힌 화살이 번개를 끌어당겨요. 2.5배, 1.5초 찌릿 기절',mul:2.5,test:(e,k,n)=>e.pinned>n&&(k==='bolt'||k==='chain')},
+ {id:'bullseye',st:'dazed',a:['quake'],b:['arrow','laser','boomer'],name:'과녁 명중',recipe:'땅울림 → 화살·레이저·부메랑',desc:'어질어질 멈춘 적은 과녁! 무조건 정중앙 2.5배',mul:2.5,test:(e,k,n)=>e.dazed>n&&['arrow','laser','boomer'].includes(k)},
+ {id:'galaxy',st:'starry',a:['star'],b:['flare'],name:'은하수',recipe:'별똥 산탄 → 빛 구슬',desc:'별가루가 빛나 은하수로! 2.2배, 별가루 묻은 적 모두 같이 맞아요',mul:2.2,test:(e,k,n)=>e.starry>n&&k==='flare'}];
+function comboOf(e,k,n){if(n-(e.cbT||0)<600)return null;return COMBOS.find(c=>c.test(e,k,n))||null}
 function comboHit(e,c,n){const W=innerWidth;setTimeout(achCheck,900);e.cbT=n;G.med.combo++;G.hitStop=n+380;comboFx(e,c);setTimeout(()=>{if(G)praise('콤보! '+c.name,`${STATE[c.st].i} ${STATE[c.st].n} 위에 맞혔어요 · ×${c.mul}`,cbIcons(c))},650);
  [660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*70));G.score+=150;
  const first=!combos[c.id];combos[c.id]=(combos[c.id]||0)+1;sv('hf-combo-'+prof,combos);if(first){G.score+=300;toast(`새 콤보 발견! ${c.name} (+300)`,1800)}
@@ -1129,7 +1187,20 @@ function comboHit(e,c,n){const W=innerWidth;setTimeout(achCheck,900);e.cbT=n;G.m
   for(const o of mons.slice())if(o!==e&&!o.dying&&o.ghost&&Math.hypot(o.sx-e.sx,o.sy-e.sy)<230){o.burn=n+2600;o.burnTick=n+500;o.el.classList.add('burn');damage(o,'fire',99,.6)}}
  if(c.id==='firenado')for(const o of mons.slice())if(!o.dying&&o.pulled>n){o.pulled=0;o.burn=n+3000;o.burnTick=n+400;o.el.classList.add('burn');if(o!==e)damage(o,'fire',99,.5)}
  if(c.id==='nightmare')e.poisonMul=3;
- if(c.id==='prism')put('boom pink',e.sx,e.sy,'',500)}
+ if(c.id==='prism')put('boom pink',e.sx,e.sy,'',500);
+ const near=(r,f)=>{for(const o of mons.slice())if(o!==e&&!o.dying&&o.ghost&&Math.hypot(o.sx-e.sx,o.sy-e.sy)<r)f(o)};
+ if(c.id==='wakeup'){e.stun=n+(e.boss?900:2000);e.el.classList.add('stun')}
+ if(c.id==='storm'){e.wet=n+4500;near(280,o=>{o.wet=n+4500;o.el.classList.add('wet');put('boom ice',o.sx,o.sy,'',400)})}
+ if(c.id==='mud'){e.wet=0;e.el.classList.remove('wet');e.slow=n+6000;e.stun=n+(e.boss?600:1200);e.el.classList.add('stun');for(let i=0;i<8;i++)put('dirt',e.sx,e.sy+e.size*.3,'',700,{'--dx':rnd(-80,80)+'px','--dy':rnd(-80,-20)+'px'})}
+ if(c.id==='slip'){e.sticky=0;e.el.classList.remove('sticky');e.stun=n+(e.boss?900:2000);e.el.classList.add('stun')}
+ if(c.id==='gather'){const P=mons.filter(o=>o!==e&&!o.dying&&o.pulled>n);e.pulled=0;P.forEach(o=>o.pulled=0);put('boom blast',e.sx,e.sy,'',700);P.forEach((o,i)=>setTimeout(()=>{if(!o.dying)damage(o,'bomb',99,1.2)},80*(i+1)))}
+ if(c.id==='iceprism'){e.frozen=0;e.el.classList.remove('frozen');const T=mons.filter(o=>o!==e&&!o.dying&&o.ghost).sort((a,b)=>Math.hypot(a.sx-e.sx,a.sy-e.sy)-Math.hypot(b.sx-e.sx,b.sy-e.sy)).slice(0,3);T.forEach((o,i)=>setTimeout(()=>{if(o.dying)return;zap(e.sx,e.sy,o.sx,o.sy);put('boom pink',o.sx,o.sy,'',400);damage(o,'laser',99,.8)},120*(i+1)))}
+ if(c.id==='firearrow'){setTimeout(()=>{if(!e.dying){e.burn=performance.now()+3000;e.burnTick=performance.now()+400;e.el.classList.add('burn')}},0);for(let i=0;i<8;i++)put('ember',e.sx+rnd(-30,30),e.sy+rnd(-20,20),'',800,{'--dx':rnd(-40,40)+'px'})}
+ if(c.id==='netfire'){e.netted=0;setTimeout(()=>{if(!e.dying){const t=performance.now();e.burn=t+4000;e.burnTick=t+400;e.stun=t+(e.boss?900:2000);e.el.classList.add('burn','stun')}},0)}
+ if(c.id==='toxwind'){near(280,o=>{o.poison=n+5000;o.poisonTick=n+500;o.el.classList.add('poison');put('boom green',o.sx,o.sy,'',400)})}
+ if(c.id==='rod'){e.pinned=0;e.stun=n+(e.boss?900:1500);e.el.classList.add('stun');for(let i=0;i<8;i++)put('spark',e.sx,e.sy,'',600,{'--dx':rnd(-70,70)+'px','--dy':rnd(-70,50)+'px'})}
+ if(c.id==='bullseye'){e.dazed=0;say(e.sx,e.sy-e.size*.7,'🎯 정중앙!','big')}
+ if(c.id==='galaxy'){const P=mons.filter(o=>o!==e&&!o.dying&&o.starry>n);e.starry=0;P.forEach(o=>o.starry=0);P.forEach((o,i)=>setTimeout(()=>{if(o.dying)return;zap(e.sx,e.sy,o.sx,o.sy);put('boom pinkf',o.sx,o.sy,'',450);damage(o,'flare',99,1.2)},90*(i+1)))}}
 function zap(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1);put('chain',x1,y1,'',300,{width:d+'px'}).style.transform=`rotate(${Math.atan2(y2-y1,x2-x1)}rad)`}
 
 // --- 반사 거울: 날아오던 것을 가장 가까운 적(보스 먼저)에게 돌려보냄 ---
@@ -1677,7 +1748,10 @@ const ingInfo=k=>WEP[k]&&WEP[k].col&&IC[k]?{n:WEP[k].name,col:WEP[k].col,ic:IC[k
 const ingI=(k,sz=40)=>{const I=ingInfo(k);return `<i style="background:radial-gradient(circle at 40% 35%,${I.col[0]},${I.col[1]})"><svg viewBox="0 0 ${I.v} ${I.v}">${I.ic}</svg></i>`};
 function cbIcons(c){return `<div class="ic">${ingI(c.a[0])}<em>→</em>${ingI(c.b[0])}</div>`}
 const ingLocked=k=>{const have=Object.keys(dex).filter(x=>+x<100).length;return WEP[k]&&WEP[k].unlock!=null&&have<WEP[k].unlock?WEP[k].unlock:0};
-let lab={a:null,b:null,on:'a'};
+let lab={a:null,b:null,on:'a'},labFound={};
+const cbSeen=id=>!!(combos[id]||labFound[id]);
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const stOf=k=>{const c=COMBOS.find(c=>c.a.includes(k));return c?STATE[c.st]:null};
 function drawLab(){const sl=(id,k)=>{const b=$(id);b.classList.toggle('full',!!k);b.classList.toggle('on',lab.on===(id==='labA'?'a':'b'));
   if(k){const I=ingInfo(k);b.style.background=`radial-gradient(circle at 40% 35%,${I.col[0]},${I.col[1]})`;b.innerHTML=`<svg viewBox="0 0 ${I.v} ${I.v}">${I.ic}</svg><span>${I.n}</span>`}else{b.style.background='';b.textContent=id==='labA'?'①':'②'}};
  sl('labA',lab.a);sl('labB',lab.b);
@@ -1685,14 +1759,19 @@ function drawLab(){const sl=(id,k)=>{const b=$(id);b.classList.toggle('full',!!k
  $('labPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{lab[lab.on]=b.dataset.k;beep(520+(lab.on==='b'?200:0),.06,'triangle',.05);lab.on=lab.on==='a'?'b':'a';drawLab()})}
 function runLab(){drawLab();const o=$('labOut');if(!lab.a||!lab.b){o.innerHTML='<div class="no">①과 ② 두 칸을 모두 채워요</div>';return}
  const c=COMBOS.find(c=>c.a.includes(lab.a)&&c.b.includes(lab.b));
- if(!c){const nx=COMBOS.filter(c=>c.a.includes(lab.a)),pv=COMBOS.filter(c=>c.b.includes(lab.b));
-  const SA=COMBOS.find(c=>c.a.includes(lab.a));o.innerHTML=`<div class="no">💨 콤보가 안 생겨요 — 따로따로 맞아요</div>${SA?`<div class="tl">${ingInfo(lab.a).n}을(를) 맞히면 ${STATE[SA.st].i} ${STATE[SA.st].n} ${(STATE[SA.st].d/1000).toFixed(1).replace('.0','')}초 — 그 안에 맞는 짝을 넣어야 해요</div>`:''}<p>${nx.length?`<b>${ingInfo(lab.a).n}</b> 다음에는 ${[...new Set(nx.flatMap(c=>c.b))].map(k=>'<b>'+ingInfo(k).n+'</b>').join(' · ')}을(를) 넣어 봐요`:pv.length?`<b>${ingInfo(lab.b).n}</b> 앞에는 ${[...new Set(pv.flatMap(c=>c.a))].map(k=>'<b>'+ingInfo(k).n+'</b>').join(' · ')}을(를) 넣어 봐요`:'물대포·끈끈이·얼음·불덩이로 시작해 봐요'}</p>`;beep(220,.2,'sine',.05,-60);return}
+ if(!c){const A=lab.a,B=lab.b,nx=COMBOS.filter(c=>c.a.includes(A)),pv=COMBOS.filter(c=>c.b.includes(B)),SA=stOf(A),rev=COMBOS.find(c=>c.a.includes(B)&&c.b.includes(A));
+  const chip=(a,b,t)=>`<button data-a="${a}" data-b="${b}">${ingI(a)}${ingI(b)}${t}</button>`;
+  let h=`<div class="no">🤔 이 순서로는 아무 일도 안 일어나요</div>`;
+  if(rev)h+=`<div class="tl">앗, <b>순서를 바꾸면</b> 무언가 생겨요!</div><div class="chips">${chip(B,A,'순서 바꿔 보기')}</div>`;
+  if(SA&&nx.length)h+=`<div class="tl">${jo(ingInfo(A).n,'을','를')} 맞히면 ${SA.i} ${SA.n} ${(SA.d/1000).toFixed(1).replace('.0','')}초 — 그 안에 맞는 짝은 ${[...new Set(nx.flatMap(c=>c.b))].length}가지예요. 하나 골라 봐요!</div><div class="chips">${[...new Set(nx.flatMap(c=>c.b))].filter(b=>b!==B).map(b=>chip(A,b,ingInfo(b).n)).join('')}</div>`;
+  else{const fin=COMBOS.filter(c=>c.b.includes(A));h+=`<div class="tl">${jo(ingInfo(A).n,'은','는')} 몬스터에 상태를 남기지 않는 <b>마무리 기술</b>이에요. ②에 넣고, ①은 이 중에서!</div><div class="chips">${[...new Set(fin.flatMap(c=>c.a))].map(a=>chip(a,A,ingInfo(a).n)).join('')||chip('water','bolt','물대포 → 번개')}</div>`}
+  o.innerHTML=h;o.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{lab.a=b.dataset.a;lab.b=b.dataset.b;lab.on='a';runLab()});beep(330,.15,'sine',.04,-60);return}
  const lk=[lab.a,lab.b].filter(ingLocked).map(k=>`🔒 ${ingInfo(k).n}은(는) 도감 ${ingLocked(k)}종이면 열려요`).join('<br>');
- const S=STATE[c.st],sec=(S.d/1000).toFixed(1).replace('.0','');
- o.innerHTML=`<video src="video/combo_${c.id}.mp4?v=45" poster="img/combo_${c.id}.webp?v=45" playsinline autoplay loop></video><h4>💥 ${c.name}</h4><div class="steps"><div>${ingI(lab.a)}<b>① ${ingInfo(lab.a).n}</b><small>${S.i} ${S.n} ${sec}초</small></div><span>→</span><div>${ingI(lab.b)}<b>② ${ingInfo(lab.b).n}</b><small>${sec}초 안에 맞히기</small></div><span>=</span><div><i style="background:#fff6cf">💥</i><b>${c.name}</b><small>피해 ×${c.mul}</small></div></div><div class="tl">①을 맞히면 몬스터 머리 위에 ${S.i} 고리가 생기고 줄어들어요.<br>고리가 다 줄기 전에 같은 몬스터에게 ②를 맞히면 콤보!</div><p>${c.desc}</p><p style="font:15px Jua;color:#4b2f86">게임에서 피해 ×${c.mul}${combos[c.id]?` · 지금까지 ${combos[c.id]}번 터뜨림`:' · 아직 못 터뜨려 봤어요!'}</p>${lk?`<p>${lk}</p>`:''}<div class="row2"><button class="btn eq" id="labEq" ${lk?'disabled':''}>이 조합 끼우기</button><button class="btn ghost" id="labAgain">다른 조합 해 보기</button></div>`;
+ const S=STATE[c.st],sec=(S.d/1000).toFixed(1).replace('.0',''),isNew=!cbSeen(c.id);labFound[c.id]=1;sv('hf-labfound-'+prof,labFound);const nf=COMBOS.filter(x=>cbSeen(x.id)).length;
+ o.innerHTML=`<video src="video/combo_${c.id}.mp4?v=46" poster="img/combo_${c.id}.webp?v=46" playsinline autoplay loop></video>${isNew?`<div class="new">🎉 새 콤보 발견! (${nf}/${COMBOS.length})</div>`:''}<h4>💥 ${c.name}</h4><div class="steps"><div>${ingI(lab.a)}<b>① ${ingInfo(lab.a).n}</b><small>${S.i} ${S.n} ${sec}초</small></div><span>→</span><div>${ingI(lab.b)}<b>② ${ingInfo(lab.b).n}</b><small>${sec}초 안에 맞히기</small></div><span>=</span><div><i style="background:#fff6cf">💥</i><b>${c.name}</b><small>피해 ×${c.mul}</small></div></div><div class="tl">①을 맞히면 몬스터 머리 위에 ${S.i} 고리가 생기고 줄어들어요.<br>고리가 다 줄기 전에 같은 몬스터에게 ②를 맞히면 콤보!</div><p>${c.desc}</p><p style="font:15px Jua;color:#4b2f86">게임에서 피해 ×${c.mul}${combos[c.id]?` · 지금까지 ${combos[c.id]}번 터뜨림`:' · 아직 못 터뜨려 봤어요!'}</p>${lk?`<p>${lk}</p>`:''}<div class="row2"><button class="btn eq" id="labEq" ${lk?'disabled':''}>이 조합 끼우기</button><button class="btn ghost" id="labAgain">다른 조합 해 보기</button></div>`;
  $('labAgain').onclick=()=>{lab={a:null,b:null,on:'a'};o.innerHTML='';drawLab();$('lab').scrollIntoView({behavior:'smooth',block:'start'})};
- const v=o.querySelector('video');v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
- [660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*70));
+ const v=o.querySelector('video');v.onerror=()=>{const d=document.createElement('div');d.className='labfx';d.innerHTML=`<img src="img/dummy.webp" alt=""><div class="cfx ${c.id}" style="left:50%;top:52%;width:62%;height:62%;--sc:${S.c}cc">${CFXH[c.id]||''}</div>`;v.replaceWith(d);const r=()=>{const x=d.querySelector('.cfx');if(!x)return;const y=x.cloneNode(true);x.replaceWith(y)};d._t=setInterval(()=>{if(!d.isConnected)return clearInterval(d._t);r()},2200)};v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+ [660,880,1320].concat(isNew?[1760,2093]:[]).forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*70));if(isNew)drawCombos();
  const eq=$('labEq');if(eq)eq.onclick=()=>{const put2=(k,i)=>{if(WEP[k]&&IC[k]&&ARMORY.includes(k)){const j=loadout.indexOf(k);if(j>=0&&j!==i)loadout[j]=loadout[i];loadout[i]=k}else if(SKILLS[k]){const j=skillLoad.indexOf(k);if(j>=0&&j!==0)skillLoad[j]=skillLoad[0];skillLoad[0]=k}};
   put2(lab.a,0);put2(lab.b,1);sv('hf-load-'+prof,loadout);sv('hf-skill-'+prof,skillLoad);toast(`${ingInfo(lab.a).n} → ${ingInfo(lab.b).n} 끼웠어요!`,1400);drawArmory()}}
 $('labA').onclick=()=>{lab.on='a';drawLab()};$('labB').onclick=()=>{lab.on='b';drawLab()};$('labGo').onclick=runLab;
@@ -1713,8 +1792,11 @@ function drawSkillsArmory(){
  $('sslots').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{skSlot=+b.dataset.i;drawSkillsArmory()});
  $('sgrid').innerHTML=Object.keys(SKILLS).map(k=>{const S=SKILLS[k];return `<div class="wc ${skillLoad[skSlot]===k?'on':''}" data-k="${k}"><i style="background:radial-gradient(circle at 40% 35%,${S.col[0]},${S.col[1]})"><svg viewBox="0 0 24 24">${S.ic}</svg></i><b>${S.name}</b><span class="st">다시 쓰기 ${Math.round(S.cd/1000)}초</span><small>${S.desc}</small></div>`}).join('');
  $('sgrid').querySelectorAll('.wc').forEach(c=>c.onclick=()=>{const k=c.dataset.k,j=skillLoad.indexOf(k);if(j>=0&&j!==skSlot)skillLoad[j]=skillLoad[skSlot];skillLoad[skSlot]=k;sv('hf-skill-'+prof,skillLoad);toast(`기술 ${skSlot+1}번 칸에 ${SKILLS[k].name}!`,900);skSlot=(skSlot+1)%3;drawSkillsArmory()});
- $('clist').innerHTML=COMBOS.map(c=>{const f=combos[c.id];return `<div class="cc ${f?'':'no'}" data-c="${c.id}"><b>${f?'💥 ':'❔ '}${c.name}</b><div class="rcp">${ingI(c.a[0])}→${c.b.map(k=>ingI(k)).join('')}</div><div class="rc">${c.recipe}</div><small>${c.desc}${f?` · ${f}번 터뜨림`:''}</small></div>`}).join('')}
-{const _da=drawArmory;drawArmory=function(){_da();drawSkillsArmory();drawLab();$('clist').querySelectorAll('.cc').forEach(d=>d.onclick=()=>{const c=COMBOS.find(x=>x.id===d.dataset.c);lab.a=c.a[0];lab.b=c.b[0];lab.on='a';drawLab();runLab();$('lab').scrollIntoView({behavior:'smooth',block:'start'})})}}
+ drawCombos()}
+function drawCombos(){const nf=COMBOS.filter(x=>cbSeen(x.id)).length;$('cbCount').textContent=`발견 ${nf} / ${COMBOS.length}`;
+ $('clist').innerHTML=COMBOS.map(c=>{const f=combos[c.id],seen=cbSeen(c.id);return seen?`<div class="cc ${f?'':'no'}" data-c="${c.id}"><b>${f?'💥 ':'🧪 '}${c.name}</b><div class="rcp">${ingI(c.a[0])}→${c.b.map(k=>ingI(k)).join('')}</div><div class="rc">${c.recipe}</div><small>${c.desc}${f?` · ${f}번 터뜨림`:' · 실험실에서만 봤어요 — 게임에서 터뜨려 봐요!'}</small></div>`:`<div class="cc no hid" data-c="${c.id}" data-h="1"><b>❔ ???</b><div class="rcp">${ingI(c.a[0])}→<i class="q">?</i></div><small>${ingInfo(c.a[0]).n} 다음에 무엇을 맞히면 될까요? 눌러서 실험!</small></div>`}).join('');
+ $('clist').querySelectorAll('.cc').forEach(d=>d.onclick=()=>{const c=COMBOS.find(x=>x.id===d.dataset.c);lab.a=c.a[0];lab.on='b';if(d.dataset.h){lab.b=null;drawLab();$('labOut').innerHTML=`<div class="tl">①에 ${ingInfo(c.a[0]).n}을(를) 넣었어요. ②에 무엇을 넣으면 콤보가 될까요? 아래에서 골라 실험!</div>`}else{lab.b=c.b[0];lab.on='a';drawLab();runLab()}$('lab').scrollIntoView({behavior:'smooth',block:'start'})})}
+{const _da=drawArmory;drawArmory=function(){labFound=ld('hf-labfound-'+prof,{});_da();drawSkillsArmory();drawLab()}}
 // ===== 랭킹 =====
 let rankTab='all',rankDiff='all',rankW='world';
 function rankRow(r,i){const md=i<3?['🥇','🥈','🥉'][i]:i+1,me=r.name===prof;
