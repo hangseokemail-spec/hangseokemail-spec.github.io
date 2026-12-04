@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-04 07:43 KST",
- "ok": false,
+ "checked_at": "2026-12-04 13:10 KST",
+ "ok": true,
  "items": [
   {
    "id": "paper",
@@ -68,7 +68,7 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
@@ -79,16 +79,16 @@
    "owner": "다른 계정 · TOP100 프로젝트(daily.yml)",
    "retry": null,
    "expected": "2026-12-03",
-   "actual": "2026-12-02",
-   "state": "late",
-   "msg": "1거래일 늦음"
+   "actual": "2026-12-03",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_live",
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-04 06:09",
+   "actual": "12-04 09:13",
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
@@ -108,7 +108,7 @@
    "app": "TOP100 화면 가격 날짜",
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "actual": "2026-12-03",
    "state": "ok",
    "msg": ""
@@ -242,16 +242,28 @@
    "pub": "2026-12-03"
   },
   {
+   "id": "content:bridge:vix",
+   "app": "Seok's Bridge · VIX",
+   "kind": "content",
+   "state": "ok",
+   "sev": "high",
+   "actual": "18.40",
+   "expected": "2026-12-03",
+   "msg": "",
+   "owner": "bridge",
+   "pub": "2026-12-04"
+  },
+  {
    "id": "content:bridge:us10y",
    "app": "Seok's Bridge · 미 10년물",
    "kind": "content",
    "state": "ok",
    "sev": "high",
    "actual": "5.08",
-   "expected": "2026-12-02",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "bridge",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   },
   {
    "id": "content:bridge:spx",
@@ -259,21 +271,19 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "7,401.26",
-   "expected": "2026-12-02",
+   "actual": "7,405.98",
+   "expected": "2026-12-03",
    "msg": "",
    "owner": "bridge",
-   "pub": "2026-12-03"
+   "pub": "2026-12-04"
   }
  ],
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -285,18 +295,16 @@
      "close": 150.57
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 151.72
+     "date": "2026-12-03",
+     "close": 150.57
     }
    }
   },
   {
    "ticker": "AAPL",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -308,18 +316,16 @@
      "close": 346.85
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 350.95
+     "date": "2026-12-03",
+     "close": 346.85
     }
    }
   },
   {
    "ticker": "MSFT",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -331,18 +337,16 @@
      "close": 467.11
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 476.54
+     "date": "2026-12-03",
+     "close": 467.11
     }
    }
   },
   {
    "ticker": "TSM",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -354,18 +358,16 @@
      "close": 376.05
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 370.61
+     "date": "2026-12-03",
+     "close": 376.05
     }
    }
   },
   {
    "ticker": "AVGO",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -377,18 +379,16 @@
      "close": 344.08
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 340.36
+     "date": "2026-12-03",
+     "close": 344.08
     }
    }
   },
   {
    "ticker": "LLY",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-03",
-   "behind": [
-    "TOP100"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -400,13 +400,13 @@
      "close": 1390.95
     },
     "TOP100": {
-     "date": "2026-12-02",
-     "close": 1410.55
+     "date": "2026-12-03",
+     "close": 1390.95
     }
    }
   }
  ],
  "retry": [],
  "content_warn": [],
- "summary": "늦음 1 · 주의 6"
+ "summary": "모두 최신"
 }
