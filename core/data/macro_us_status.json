@@ -1,1 +1,1 @@
-{"updated":"2026-12-04 18:32 KST","last":{"series":{"ok":["us_vol","us_infl","us_nowcast","us_cot","us_liq","us_treasury"],"fail":{}},"odds":{"n":8,"dropped":5,"errors":{}}},"calls":{"yahoo":5,"fred":10,"cftc":4,"nyfed":4,"fiscal":1,"treasurydirect":1,"kalshi":10,"polymarket":11}}
+{"updated":"2026-12-05 06:07 KST","last":{"series":{"ok":["us_vol","us_infl","us_nowcast","us_cot","us_liq","us_treasury"],"fail":{}},"odds":{"n":5,"dropped":8,"errors":{}}},"calls":{"yahoo":5,"fred":10,"cftc":4,"nyfed":4,"fiscal":1,"treasurydirect":1,"kalshi":10,"polymarket":11}}
