@@ -478,5 +478,47 @@
   "spots": [],
   "desc": "등에 가시가 돋은 두더지. 바닥에서 솟구쳐 할퀴어요.",
   "look": "a spiky dark mole-like creature with glowing orange eyes, sharp claws and back spines, creepy but kid-friendly, shown from the waist up as if popping out of the floor"
+ },
+ {
+  "id": 31,
+  "name": "불씨두꺼비",
+  "mood": "귀여움",
+  "type": "불",
+  "rar": 2,
+  "fly": 0,
+  "act": "hop",
+  "atk": "fire",
+  "spots": [],
+  "desc": "용암 웅덩이에서 퐁퐁 튀어나와요. 볼이 빵빵해지면 불씨를 뱉어요.",
+  "faces": 1,
+  "look": "round chubby ember toad, charcoal bumpy skin with glowing orange cracks, flame on head"
+ },
+ {
+  "id": 32,
+  "name": "아기그림자거미",
+  "mood": "귀여움",
+  "type": "어둠",
+  "rar": 1,
+  "fly": 0,
+  "act": "swarm",
+  "atk": "web",
+  "spots": [],
+  "desc": "거미 여왕의 아기들. 꼭 셋이서 몰려다니며 톡 깨물어요.",
+  "faces": 1,
+  "look": "tiny fuzzy purple baby spider, four big glowing cyan eyes, striped legs"
+ },
+ {
+  "id": 33,
+  "name": "눈뭉치펭귄",
+  "mood": "웃김",
+  "type": "얼음",
+  "rar": 2,
+  "fly": 0,
+  "act": "bounce",
+  "atk": "snow",
+  "spots": [],
+  "desc": "눈을 꾹꾹 뭉쳐 만든 펭귄. 배로 미끄러지며 눈덩이를 던져요.",
+  "faces": 1,
+  "look": "snowball penguin, pebble beak, red knitted scarf, icicle eyebrows"
  }
 ]
