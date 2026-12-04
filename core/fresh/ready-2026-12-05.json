@@ -3,7 +3,7 @@
  "us_date": "2026-12-04",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-05 04:53 KST",
+ "made": "2026-12-05 06:12 KST",
  "items": [
   {
    "id": "tg",
@@ -53,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "wait",
+   "status": "ok",
    "detail": "S&P 기준일 2026-12-04 · 미국 마감 06:00",
-   "at": "04:29",
+   "at": "06:07",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -75,9 +75,9 @@
    "id": "wind",
    "app": "증시 풍향계 숫자판",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "date 2026-12-03",
-   "at": null,
+   "status": "ok",
+   "detail": "date 2026-12-04",
+   "at": "06:05",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -122,7 +122,7 @@
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
    "status": "wait",
-   "detail": "asof 2026-12-03(기대 2026-12-04) · 묵음 1 · 실패 0 · 장중 마지막 12-05 04:46",
+   "detail": "asof 2026-12-03(기대 2026-12-04) · 묵음 1 · 실패 0 · 장중 마지막 12-05 06:11",
    "at": "07:41",
    "retry": "prices-daily",
    "sev": "mid",
@@ -150,6 +150,52 @@
    "retry": "top100-daily",
    "sev": "mid",
    "used_by": "top100,bridge"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 7,297.07 · 기대 2026-12-04",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5.02 · 기대 2026-12-04",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5,241.55 · 기대 2026-12-04",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "need_by": "06:30",
+   "status": "bad",
+   "detail": "CNN 공포·탐욕 발행 ?(asof 2026-12-03) · 기대 2026-12-04 값",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wind",
+   "no_rev": true,
+   "table_only": true
   }
  ],
  "runs": [
@@ -157,8 +203,13 @@
    "at": "04:53",
    "mode": "retry",
    "summary": "bad 2 · ok 5 · wait 6"
+  },
+  {
+   "at": "06:12",
+   "mode": "retry",
+   "summary": "bad 3 · ok 10 · wait 4"
   }
  ],
  "retried": [],
- "summary": "bad 2 · ok 5 · wait 6"
+ "summary": "bad 3 · ok 10 · wait 4"
 }
