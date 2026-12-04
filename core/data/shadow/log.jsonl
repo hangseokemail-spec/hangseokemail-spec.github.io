@@ -34,3 +34,9 @@
 {"day": "2026-12-04", "app": "paper", "n": 25, "diff": 1, "date_diff": 1, "pool_missing": 0, "ok": false}
 {"day": "2026-12-04", "app": "wind", "n": 4, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": true}
 {"day": "2026-12-04", "app": "bridge", "n": 0, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": null}
+{"day": "2026-12-05", "app": "picker", "n": 543, "diff": 1, "date_diff": 1, "pool_missing": 0, "ok": false}
+{"day": "2026-12-05", "app": "stock", "n": 1484, "diff": 0, "date_diff": 9, "pool_missing": 30, "ok": true}
+{"day": "2026-12-05", "app": "top100", "n": 125, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": true}
+{"day": "2026-12-05", "app": "paper", "n": 25, "diff": 1, "date_diff": 1, "pool_missing": 0, "ok": false}
+{"day": "2026-12-05", "app": "wind", "n": 4, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": true}
+{"day": "2026-12-05", "app": "bridge", "n": 0, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": null}
