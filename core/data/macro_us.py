@@ -360,9 +360,61 @@ def series(hub):
             board['more']['EIA 석유 재고'] = 'core/series/us_eia.json'
     except Exception as e:  # noqa: BLE001
         st['fail']['eia_brief'] = str(e)[:120]
+    try:
+        board['more_brief'] = extra_brief(hub)
+        board['more']['시장 폭·신용·옵션'] = 'core/series/us_breadth·us_ratios·us_cboe·us_margin.json (macro_more.py)'
+    except Exception as e:  # noqa: BLE001
+        st['fail']['more_brief'] = str(e)[:120]
     jsave(os.path.join(hub, 'core', 'series', 'us_macro_board.json'), board)
     return st
 
+
+
+def extra_brief(hub):
+    """시장 폭·신용·옵션 한 줄(O-hq-핵심매크로-보탬 남은 것 1, 12/4) — 모두 표시 전용(점수 밖, M10~M12 시험 탈락).
+    core/data/macro_more.py가 쌓은 us_breadth·us_ratios·us_cboe·us_margin의 마지막 값만 옮긴다."""
+    out = []
+
+    def last(name):
+        d = (jload(os.path.join(hub, 'core', 'series', name + '.json')) or {}).get('data') or {}
+        ks = sorted(d)
+        return (ks[-1], d[ks[-1]], ks[-2] if len(ks) > 1 else None, d[ks[-2]] if len(ks) > 1 else None) if ks else (None, {}, None, None)
+    try:
+        dt, r, _, _ = last('us_breadth')
+        sp = (r or {}).get('spx') or {}
+        if sp.get('a200') is not None:
+            out.append({'name': 'S&P500 200일선 위', 'value': sp['a200'], 'unit': '%', 'chg': sp.get('m10'), 'chg_label': '60일', 'chg_unit': '%p', 'date': dt})
+        if sp.get('nhnl') is not None:
+            out.append({'name': 'S&P500 신고가−신저가', 'value': sp['nhnl'], 'unit': '개', 'note': f"신고가 {sp.get('nh')} · 신저가 {sp.get('nl')}", 'date': dt})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        dt, r, _, _ = last('us_ratios')
+        if (r or {}).get('m11') is not None:
+            out.append({'name': 'HYG÷IEF 60일 변화', 'value': r['m11'], 'unit': '%', 'signed': True, 'date': dt})
+        if (r or {}).get('m12') is not None:
+            out.append({'name': '구리÷금 60일 변화', 'value': r['m12'], 'unit': '%', 'signed': True, 'date': dt})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        d = (jload(os.path.join(hub, 'core', 'series', 'us_cboe.json')) or {}).get('data') or {}
+        pcd = [k for k in sorted(d) if (d[k].get('pc') or {}).get('total') is not None]
+        if pcd:
+            pc = d[pcd[-1]]['pc']
+            out.append({'name': '풋콜 전체', 'value': pc['total'], 'unit': '', 'note': f"주식 {pc.get('equity')}", 'date': pcd[-1]})
+        skd = [k for k in sorted(d) if d[k].get('skew') is not None]
+        if skd:
+            out.append({'name': 'SKEW', 'value': d[skd[-1]]['skew'], 'unit': '', 'date': skd[-1]})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        dt, r, _, pr = last('us_margin')
+        if (r or {}).get('debit_mn'):
+            chg = round((r['debit_mn'] / pr['debit_mn'] - 1) * 100, 2) if (pr or {}).get('debit_mn') else None
+            out.append({'name': 'FINRA 신용잔고', 'value': round(r['debit_mn'] / 1e6, 3), 'unit': '조 달러', 'chg': chg, 'chg_label': '전월', 'chg_unit': '%', 'date': (dt or '')[:7]})
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 # ------------------------------------------------------------------ 사건 확률판
 KAL = 'https://api.elections.kalshi.com/trade-api/v2'

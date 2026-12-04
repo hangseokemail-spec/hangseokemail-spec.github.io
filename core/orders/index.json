@@ -23,16 +23,14 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "833434a9f415",
-  "updated": "2026-12-04 12:25 KST",
+  "hash": "d90b45254c16",
+  "updated": "2026-12-04 21:25 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2",
    "O-bridge-국내ETF괴리",
-   "O-hq-공공데이터3",
-   "O-hq-핵심매크로-보탬",
-   "O-hq-EIA"
+   "O-hq-공공데이터3"
   ],
   "pending": true,
   "done_hash": "13d350ef9680"
@@ -45,8 +43,8 @@
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
-  "hash": "2ed4d4cbcae7",
-  "updated": "2026-12-04 12:25 KST",
+  "hash": "3d9bb2219e30",
+  "updated": "2026-12-04 21:25 KST",
   "open": [
    "O-picker-리포트함",
    "O-picker-키움교차"

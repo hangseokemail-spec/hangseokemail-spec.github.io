@@ -193,3 +193,4 @@
 {"kind": "agent", "date": "2026-12-04", "at": "07:14:24", "app": "bridge", "task": "아침총평", "role": "분석가C:r1", "model": "opus", "tokens": 125528, "tools": 13, "ms": 153814, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-04", "at": "07:14:24", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:14", "edition": "정식", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-04", "at": "12:25:27", "app": "hq", "task": "주문서 실행기 12:17 정기", "start": "12:18", "end": "12:33", "edition": "자동", "late_min": null, "missing": null, "note": "확인 다섯 건(stock 국내ETF·국내개별주 완료, 핵심매크로-즉시 완료, 증권상품시세 막힘-선생님, 사요폐지 /calc 502 진단 고침). 하위 일꾼 없음(주 세션 토큰은 재는 길 없음), 외부 API 없음"}
+{"kind": "run", "date": "2026-12-04", "at": "21:25:42", "app": "hq", "task": "주문서 실행기 21:17 정기", "start": "21:18", "end": "21:30", "edition": "자동", "late_min": null, "missing": null, "note": "보탬·EIA 완료, Picker /calc 큐 권한 서버 작업, 우편함 새 편지 없음, 하위 일꾼 없음(주 세션 토큰은 재지 못함)"}

@@ -5197,7 +5197,9 @@
   },
   {
    "name": "top100-earn-watch",
-   "env_opt": ["SEC_UA"],
+   "env_opt": [
+    "SEC_UA"
+   ],
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
@@ -6183,6 +6185,31 @@
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
    "note": "O-hq-군살빼기 ②(12/3): '지금 판' core/NOW.md(3.5KB 안) — 주문서 새로·진행·막힘, 최근 14일 결정·고정 결정(pins), 선생님 할 일·채팅 몫, 한 줄 회신. 매시 10분 + 주문서·회신·결정 푸시 때. 머리 시각만 다르면 다시 쓰지 않음(커밋 줄이기)"
+  },
+  {
+   "name": "picker-qperm-1204",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-04T21:40",
+   "once_until": "2026-12-05T04:00",
+   "cmd": [
+    "python3 core/runner/picker/qperm.py --dir \"$RUNNER_ROOT/state/picker\" --out core/ops/picker_qperm.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/picker_qperm.json"
+    ],
+    "message": "Picker 받는 곳 큐 폴더 권한 진단·고침 {kst_date} {kst_hm}(서버) — O-picker-사요폐지",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "받는 곳 큐 폴더 /srv/seoks/state/picker 가 서버에만",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "O-picker-사요폐지 남은 것(12/4 21시 실행기): /calc POST가 503 queue PermissionError(errno 13). 실행기(seoks) 주인인 req·wake 폴더·파일만 그룹 seoks-pq·2770/g+rw로 되돌리고, 다른 주인이면 보고만(root 설치 다시). 결과 core/ops/picker_qperm.json(이름·권한·주인만). 다시 하려면 once 값을 바꿈"
   }
  ],
  "server": {
