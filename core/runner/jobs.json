@@ -6319,6 +6319,38 @@
    "mem_mb": 20,
    "mem_src": "추정(printf+send.py)",
    "note": "12/5 10:05 선생님 \"월욜 오후에 … 7시 58분쯤 알림\" — 새 금융 판 구축 시작 알림 한 번"
+  },
+  {
+   "name": "earnings-sync",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/30 * * * *"
+   ],
+   "late_ok_min": 30,
+   "cmd": [
+    "python3 core/data/earnings/sync.py --root /srv/seoks/data/earnings --out core/data/earnings"
+   ],
+   "timeout_min": 25,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/data/earnings"
+    ],
+    "message": "어닝콜 목록 {kst_date} {kst_hm}(서버 earnings-sync)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)과 녹취 원문이 서버에만",
+   "env_opt": [
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "mem_mb": 60,
+   "mem_src": "추정(rclone copy·표준 라이브러리)",
+   "note": "2026-12-05 석스님 \"어닝콜 정보를 너가 알아볼 수 있는 특정 장소에 모집\": GPT·제미나이·계정 B가 서버 /srv/seoks/data/earnings에 모은 녹취를 드라이브 AI/원장 보관/어닝콜로 복사(지우지 않음), _ops 목록 셋은 원문 없이 허브 core/data/earnings/로. 바뀐 게 없으면 커밋 없음. 규칙 core/data/earnings/README.md"
   }
  ],
  "server": {
