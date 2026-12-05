@@ -3,7 +3,7 @@
 
 규칙 원본: core/data/earnings/README.md (2026-12-05 석스님 지시).
 - 서버 /srv/seoks/data/earnings 를 드라이브 'AI/원장 보관/어닝콜' 로 rclone copy(지우지 않음).
-- _ops/targets.json·index.json·routes.jsonl 을 허브 core/data/earnings/ 로 — 긴 글 칸은 잘라 원문이 공개되지 않게.
+- _ops/targets.json·index.json·routes.jsonl·checks.jsonl 을 허브 core/data/earnings/ 로 — 긴 글 칸은 잘라 원문이 공개되지 않게.
 - 바뀐 게 없으면 아무 파일도 고치지 않는다(빈 커밋 없음).
 
   python3 core/data/earnings/sync.py [--root /srv/seoks/data/earnings] [--out core/data/earnings]
@@ -80,17 +80,19 @@ def main():
         counts[name] = len(d.get('items', d) if isinstance(d, dict) else d)
         if write_if_changed(os.path.join(a.out, name), json.dumps(d, ensure_ascii=False, indent=1) + '\n'):
             changed.append(name)
-    p = os.path.join(a.root, '_ops', 'routes.jsonl')
-    if os.path.exists(p):
+    for jl in ('routes.jsonl', 'checks.jsonl'):
+        p = os.path.join(a.root, '_ops', jl)
+        if not os.path.exists(p):
+            continue
         rows = []
         for line in open(p, encoding='utf-8', errors='replace').read().splitlines()[-3000:]:
             try:
                 rows.append(json.dumps(clean(json.loads(line)), ensure_ascii=False))
             except Exception:
                 continue
-        counts['routes.jsonl'] = len(rows)
-        if write_if_changed(os.path.join(a.out, 'routes.jsonl'), '\n'.join(rows) + ('\n' if rows else '')):
-            changed.append('routes.jsonl')
+        counts[jl] = len(rows)
+        if write_if_changed(os.path.join(a.out, jl), '\n'.join(rows) + ('\n' if rows else '')):
+            changed.append(jl)
     files = sum(1 for _, _, fs in os.walk(a.root) for f in fs if f.endswith('.md'))
     st = {'files_md': files, 'lists': counts, 'drive': drive}
     sig = hashlib.md5(json.dumps(st, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

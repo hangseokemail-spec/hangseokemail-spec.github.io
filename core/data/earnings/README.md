@@ -15,9 +15,10 @@
 | 녹취 원문 | `/srv/seoks/data/earnings/<티커>/<티커>_FY<연도>Q<n>_<콜날짜>.md` | `AI/원장 보관/어닝콜/<티커>/…`(같은 이름) |
 | 대상·경로 지도(제미나이) | `/srv/seoks/data/earnings/_ops/targets.json` | `AI/원장 보관/어닝콜/_ops/` |
 | 수집 목록(GPT) | `/srv/seoks/data/earnings/_ops/index.json` | 〃 |
+| 검수 기록(제미나이) | `/srv/seoks/data/earnings/_ops/checks.jsonl`(더하기만 — GPT 수집기가 돌 때 index.json `check`에 합침) | 〃 |
 | 경로 기록(모두) | `/srv/seoks/data/earnings/_ops/routes.jsonl`(한 줄씩 더하기만) | 〃 |
 | 자동화 판정(계정 B) | — | `AI/원장 보관/어닝콜/_ops/자동화판정-B.md`(드라이브에 직접) |
-- 서버 작업 `earnings-sync`(30분마다, 토큰 0)가 서버 자리 → 드라이브로 복사하고(지우지 않음), `_ops`의 목록 세 개는 **원문 없이** 허브 `core/data/earnings/`에도 올린다.
+- 서버 작업 `earnings-sync`(30분마다, 토큰 0)가 서버 자리 → 드라이브로 복사하고(지우지 않음), `_ops`의 목록 넷은 **원문 없이** 허브 `core/data/earnings/`에도 올린다.
 - **녹취 원문은 공개 저장소(허브)에 절대 올리지 않는다** — 남의 저작물이다. 개인 연구용으로 비공개 자리에만.
 - 석스님이 손으로 긁어 준 것은 드라이브 `AI/원장 보관/어닝콜/<티커>/`에 같은 이름 규칙으로(경로 `M-manual`).
 
@@ -40,6 +41,7 @@ has_qa: true
 ### 목록 틀
 - `index.json`: `{"updated": "...", "items": [{"t","fy","fq","call_date","route","file","words","has_qa","speakers","check":"ok|partial|bad|unchecked","checked_by","note"}]}` — **원문 문장을 넣지 않는다**(note는 100자 안).
 - `routes.jsonl` 한 줄: `{"at","by":"gpt|gemini|claude-b","t","fq","route","url","result":"ok|empty|blocked|paywall|limit|error|none","ms","note","auto":"yes|maybe|no"}` — 실패도 반드시 적는다(자동화 판정의 재료).
+- `checks.jsonl` 한 줄: `{"at","t","fy","fq","check":"ok|partial|bad","why"}` — why 100자 안, 원문 문장 금지.
 - `targets.json`: `[{"t","rank","name","ir_url","official_transcript":"html|pdf|prepared_remarks|none","sec_exhibit":true|false,"webcast_url","last_call":{"date","fq"},"next_call","public_sites":[{"site","url","robots":"allow|disallow|unknown","tos_note"}],"note"}]`
 
 ## 3. 경로(루트) 이름 — 기록할 때 이 이름만
@@ -56,7 +58,7 @@ has_qa: true
 **금지**: 로그인이 필요한 유료 사이트 자동 긁기(시킹알파 포함), 캡차·봇 차단 우회, 약관이 금지한 사이트, 키 값을 파일·편지·로그에 쓰기.
 
 ## 4. 몫
-- **제미나이 — 정찰·검수**: ① 60곳 `targets.json`(IR 녹취 유무·SEC 첨부 여부·지난 콜·다음 콜·공개 사이트와 robots) ② GPT가 받은 원문 검수(분기 맞음·Q&A 있음·잘림 없음 → `check`).
+- **제미나이 — 정찰·검수**: ① 60곳 `targets.json`(IR 녹취 유무·SEC 첨부 여부·지난 콜·다음 콜·공개 사이트와 robots) ② GPT가 받은 원문 검수(분기 맞음·Q&A 있음·잘림 없음 → `checks.jsonl`, index.json은 GPT만 쓴다).
 - **GPT — 수집 엔지니어**: 수집기 하나(`/srv/seoks/work/earnings/collect.py`)를 짜서 R1 → R2 → R3 → R4 순으로 받고 `index.json`·`routes.jsonl`을 쓴다. 허브 코드는 고치지 않는다(전략실이 옮겨 붙임).
 - **클로드 계정 B — 자동화 판정관**: 기록을 읽고 경로마다 자동화 가능(합법·안정·한도·지연·비용) 판정, 앞으로 돌릴 방식(실적 달력 `core/data/earnings_cal.json` → 콜 다음 날 받기) 설계, 끝내 빈 칸은 석스님께 드릴 목록.
 - 끝나면 각자 전략실에 결과 편지(`core/agents/AGENTS.md` 4절 틀, `급함: 다음 정기`).
