@@ -6321,36 +6321,35 @@
    "note": "12/5 10:05 선생님 \"월욜 오후에 … 7시 58분쯤 알림\" — 새 금융 판 구축 시작 알림 한 번"
   },
   {
-   "name": "earnings-sync",
+   "name": "earnings-collect",
    "lane": "signal",
-   "priority": 7,
-   "repo": "hangseokemail-spec.github.io",
-   "cron": [
-    "*/30 * * * *"
-   ],
-   "late_ok_min": 30,
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "once": "2026-12-05T11:00",
+   "once_until": "2026-12-05T21:00",
    "cmd": [
-    "python3 core/data/earnings/sync.py --root /srv/seoks/data/earnings --out core/data/earnings"
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers MSFT,GOOGL,META --state \"$RUNNER_ROOT/state/earnings\""
    ],
-   "timeout_min": 25,
+   "timeout_min": 15,
    "nice": 15,
-   "commit": {
-    "paths": [
-     "core/data/earnings"
-    ],
-    "message": "어닝콜 목록 {kst_date} {kst_hm}(서버 earnings-sync)",
-    "theirs": true
-   },
-   "where": "server",
-   "where_why": "드라이브 연결(rclone seoks-drive:)과 녹취 원문이 서버에만",
    "env_opt": [
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA",
     "GDRIVE_RCLONE_TOKEN",
     "GDRIVE_CLIENT_ID",
     "GDRIVE_CLIENT_SECRET"
    ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "어닝콜 전문 {kst_date} {kst_hm}(서버 earnings-collect)"
+   },
+   "where": "server",
+   "where_why": "키(ALPHAVANTAGE_KEY)와 드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 60,
-   "mem_src": "추정(rclone copy·표준 라이브러리)",
-   "note": "2026-12-05 석스님 \"어닝콜 정보를 너가 알아볼 수 있는 특정 장소에 모집\": GPT·제미나이·계정 B가 서버 /srv/seoks/data/earnings에 모은 녹취를 드라이브 AI/원장 보관/어닝콜로 복사(지우지 않음), _ops 목록 셋은 원문 없이 허브 core/data/earnings/로. 바뀐 게 없으면 커밋 없음. 규칙 core/data/earnings/README.md"
+   "mem_src": "추정(표준 라이브러리·rclone)",
+   "note": "O-hq-어닝콜수집(12/5 석스님 \"시총 60위까지 어닝콜 전문\" · \"실제 되는지 테스트\"): 받는 자리 계약(프로젝트 문서 claude/어닝콜-받는자리-계약-2026-12-05.md) 그대로 — 원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/<발표일>-<티커>.json. 1단계 시험 3콜(MSFT·GOOGL·META) 한 번. 1월 하순부터 실적 달력으로 60개 상시(once 대신 cron으로 바꿈). 규칙 core/earnings/README.md"
   }
  ],
  "server": {

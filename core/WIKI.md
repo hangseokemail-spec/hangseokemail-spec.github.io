@@ -122,7 +122,7 @@
 - 새 원천 배분(12/3 O-hq-새원천배분): 원천 4개(키움·공공데이터 증권상품시세·알파카·집 컴퓨터 RISE)가 무엇을 주고 앱이 무엇을 언제부터 가져가나·전환 기준은 `core/data/SOURCES.md` 한 장(앱 칸은 `consumers.json`). Stock은 국내 ETF 전체 목록을 풀(공공데이터 → 키움) + 네이버로(O-stock-국내ETF).
 - Finnhub(12/3 O-hq-핀허브): 무료 키 `FINNHUB_API_KEY`(분당 60회) — `core/data/finnhub.py`. fh-earnings 일~금 18:40 미국 실적 발표 일정 오늘~+14일 → `core/data/earnings_cal.json`(Bridge·Paper·Wind 일정 재료), fh-weekly 일 09:40 TOP100 애널리스트 추천 추세·내부자 거래 → `core/data/fh_reco.json`·`fh_insider.json`(TOP100 그림자). 1.05초 간격, 실패하면 그날 건너뜀. 시험 `core/ops/probe_finnhub_1203.json`(4가지 모두 무료로 됨).
 - 리포트: `core/reports/SOURCES.md`(텔레그램 리포트방·Street MP 등), 드라이브 `AI/경제 리포트함`(반영하면 반영완료로 옮기고 시트에 한 줄). 12/1부터 서버가 텔레그램·네이버 리포트를 받자마자 리포트함에 올리고(`tg-getfeed-pdf`·`report-keep`), 시트에 '반영한 앱'이 적힌 파일은 `report-sync`(30분마다)가 반영완료로 옮긴다 — `core/reports/drive.py`, 지우지 않음(O-hq-리포트함일원화).
-- 어닝콜 녹취(12/5 석스님): 시총 1~60위 4분기 — 규칙 `core/data/earnings/README.md`. 원문은 서버 `/srv/seoks/data/earnings/` → 드라이브 `AI/원장 보관/어닝콜/`(`earnings-sync` 30분마다, 지우지 않음), 허브 `core/data/earnings/`엔 원문 없는 목록만. 몫: 제미나이 정찰·검수 / GPT 수집기 / 계정 B 자동화 판정 → 전략실이 서버 작업으로 굳힘.
+- 어닝콜 전문(12/5 석스님, O-hq-어닝콜수집): 시총 1~60위 — 규칙 `core/earnings/README.md`. 받는 자리 계약: 원문 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt`, 정리본 seoks-ledger `digest/calls/`. 서버 `earnings-collect`(Alpha Vantage + SEC 날짜, 토큰 0) — 12/5 시험 3콜, 1월 하순부터 실적 달력으로 상시.
 - 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
 - 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안') — 날짜 + **내용 기준**(`core/fresh/content.py`: Paper·풍향계·Bridge의 코스피·VIX·10년물·S&P·공포탐욕을 야후 그날 값·asof와 대조, 어긋나면 warn 높음 — check.py·ready.py가 씀), Picker는 판 만든 시각(made ≥ 미국 마감+3분)까지. 정시 기록 `punctuality.py`는 서버 deploy-site 실제 배포 끝 시각(없으면 '어림' → 다음 회차가 고침).
 
