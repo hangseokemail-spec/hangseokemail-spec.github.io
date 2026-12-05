@@ -16,7 +16,7 @@
 | Picker 섹터 흐름 '왜 움직였나'(화~토 07:13) | 섹터·산업·신고가 원인 한 줄(웹 검색) | 섞임 | 클로드 예약 trig_01ULBh3M3e41M6CxVc8BdMDs | 서버 GPT(codex 줄)·제미나이 줄 + 공개 사건 묶음 — 1주 그림자 비교 뒤 | ⬜ |
 | Paper 저녁 점검(매일 18:40) | 주문 확인·편지·리포트 큐 → report_deep 작성·threads.json 사본·정시 확인 | 섞임 | 클로드 예약 trig_01Bj6SmRkGk8VFgEdm59hH8T | 기계 몫(threads.json 사본·정시 확인·편지 유무)은 서버 작업으로, 리포트 글만 클로드 — 할 일 없으면 클로드를 안 깨우게 | ⬜ |
 | 토큰 사용 조사(일 06:53, 12/31까지) | 기록 파일 집계 표 | 기계적 | 클로드 예약 trig_01DLG6kQfD6Fubz24s6dkt2e | 서버 스크립트(`runlog.py week` 확장) → 표만 텔레그램 | ⬜ |
-| seoks.app 배포(handover) | 배포 | 기계적 | 서버 deploy-site | — | ✅(서버) — 클로드 배포 예약이 남아 있으면 끄기(확인 필요) |
+| seoks.app 배포(handover) | 배포 | 기계적 | 서버 deploy-site | — | ✅(서버) — 클로드 배포 예약 5개(trig_013VWEGa…·01KmccWX…·01HdZAMZ…·01Sa9TBY…·01JK4b76…) 12/5 선생님 결정으로 끔 |
 | 사요 판정(trig_01K6VWsSFCgRnT1Ypa4c2nUk) | AI 판정 | — | 클로드 예약 | O-picker-사요폐지로 기능 없앰 | ⬜ 켜져 있으면 끄기(확인 필요) |
 | xcheck 12/1(trig_013tduXKbdUW4sbLDwavVnA8) | 일회 교차 확인 | — | 클로드 예약 | 서버 xcheck가 맡음 | ⬜ 켜져 있으면 끄기(확인 필요) |
 | Paper 일간지·비상판·주간지·가중치 | 신문·주간지 제작 | 판단 | 클로드 예약 | — (수집·마감 숫자는 이미 서버) | — |

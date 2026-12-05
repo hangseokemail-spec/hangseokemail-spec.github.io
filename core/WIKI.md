@@ -16,7 +16,8 @@
 
 - **캐릭터 시트 먼저**(12/4 07:36 선생님 결정): 주요 캐릭터(주인공·동료·보스·마스코트·반복 등장 몬스터/NPC)는 낱장부터 뽑지 않고 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸, 16칸 금지)를 먼저 확정하고, 힉스필드 캐릭터 요소·공용 자료실·앱 `assets/characters/<이름>/`에 두어 이후 모든 그림의 참조로 쓴다. 계정 B 모든 게임과 **계정 A의 그림 쓰는 프로젝트(서아잡지 Nova, 홈페이지 등)도 같은 규칙**. 등록한 스킬: seoks-character-sheet(계정 A 등록됨, 계정 B 원본 `core/b/skills/seoks-character-sheet/SKILL.md`). 선생님 편 7·9절.
 
-- **표지 그림은 「표지 그림실」만**(12/05 선생님 결정): 힉스필드 표지(Paper·SEOKONOMY·Nova·가판대·앱 표지)는 예약 「표지 그림실」(화~토 05:46·매일 20:46)만 그린다. 다른 세션은 `mcp__Higgsfield__*`로 표지를 만들지 않고 Paper는 `data/covers/<날짜>/hf_requests.json`, 나머지는 `core/assets/cover_requests/`에 요청 파일. 그림실은 요청 파일만 받고 다른 부탁은 거절. 원본 `core/assets/COVER_STUDIO.md`, 장부 `core/assets/cover_studio/ledger.jsonl`.
+- **금융 앱 표지 그림은 「표지 그림실」만**(12/05 선생님 결정): Paper·SEOKONOMY·풍향계·Bridge·Picker·Stock·13F·TOP100·Active ETF·가판대 금융 탭 표지는 예약 「표지 그림실」(trig_01HPMRH33iSCMNvE2cXBuH7r, 화~토 05:46·매일 20:46)만 힉스필드로 그린다. 다른 세션은 표지를 직접 만들지 않고 Paper는 `data/covers/<날짜>/hf_requests.json`, 나머지는 `core/assets/cover_requests/`에 요청 파일. 그림실은 요청 파일만 받고 다른 부탁은 거절. 금융 밖 앱(Nova·게임)은 앞 줄 상한 안에서 각자. 원본 `core/assets/COVER_STUDIO.md`, 장부 `core/assets/cover_studio/ledger.jsonl`.
+- **조사 중복 금지 — 이미 읽은 사실은 다시 찾지 않는다(전체 지침, 2026-12-05 선생님 "2번으로 가자. 이거 전체 지침으로 확정해서 뿌려")**: 웹 검색·페이지 열기 전에 이미 받은 자료(그날 묶음·읽기 일꾼 주제 JSON·사건풀·소화 카드·원인 카드 `core/data/why/`·조사원 요약·다른 앱 결과물)를 먼저 본다. 거기 **출처와 함께** 있는 사실·숫자는 다시 찾지 않고 그 출처를 그대로 쓴다. '출처 3곳 이상'·'숫자마다 원문 열기' 같은 확인 규칙은 **새로 찾은 사실**과 출처 없이 텔레그램·X·SNS에서만 나온 숫자에만 적용한다. 같은 사실을 두 일꾼이 따로 찾지 않는다(나눠 받은 몫만). 품질 규칙(숫자는 자료에 있는 것만, 확인 못 하면 partial·rumor·추정 표시)은 그대로.
 - **힉스필드 크레딧 상한**(2026-12-05 06:42 석스님 결정 — 크레딧이 늘어 50% 올림): 앱 하나 기본 **150**(예전 100), citymonster(헌터 필드) **225**(예전 150), 따로 정한 예외 상한이 있는 앱은 그 값 × 1.5. **새 상한 초과는 석스님 허락 후** — 얼마를 더·무엇에 쓰는지 한 줄로 여쭙고 답을 받은 뒤에만 쓴다. 새 상한의 절반을 넘기면 석스님께 한 줄 알린다. 계정 A·B의 힉스필드 쓰는 모든 앱(Nova·Paper 포함).
 
 - **전략실이 전문 팀 대신 묻기**(12/1): 선생님이 법률·시장 등 다른 분야를 물으면 그 팀 스킬(seoks-lawyer 등)을 바로 불러 답을 받고, 위키와 맞춰 최적의 답과 실행 방안을 낸다(hq.md 15). 긴 사안은 그 팀 비공개 우편함에 요지.
@@ -38,7 +39,7 @@
 | 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
 | 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0. 디스크: 서버엔 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, 감시 disk-watch 매시(12/3 O-hq-서버공간) | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` 1-1절 |
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
-| 화면 | Cloudflare **seoks.app** — 배포 예약이 여러 저장소 main을 모아 올림(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
+| 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림(클로드 배포 예약 5개는 12/05 선생님 결정으로 끔)(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |
 - 계정 B는 **게임 등 개별 앱 작업실**로만 남음(투자 앱은 전부 A). B 관리판 `core/b/README.md`.
 
