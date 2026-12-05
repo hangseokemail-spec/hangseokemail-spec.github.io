@@ -23,8 +23,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "a95094b52fee",
-  "updated": "2026-12-05 12:51 KST",
+  "hash": "d8f66c2e2a0f",
+  "updated": "2026-12-05 13:54 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -32,7 +32,8 @@
    "O-bridge-국내ETF괴리",
    "O-hq-공공데이터3",
    "O-bridge-확신80",
-   "O-hq-실적풀"
+   "O-hq-실적풀",
+   "O-hq-어닝콜보조길"
   ],
   "pending": true,
   "done_hash": "13d350ef9680"
