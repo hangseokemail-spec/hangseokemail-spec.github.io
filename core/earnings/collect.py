@@ -186,20 +186,14 @@ def rclone_remote():
     return 'seoks-drive:' if 'seoks-drive:' in rs else None
 
 
-def drive_put(local, rel):
+def drive_push(stage):
+    """stage 폴더 전체를 한 번에 올린다(--no-traverse — 리포트함이 커서 파일마다 올리면 한 장에 4분 걸렸음, 12/5 시험)."""
     rm = rclone_remote()
     if not rm:
         return 'rclone·seoks-drive: 없음'
-    dest = f'{rm}{DRIVE_BASE}/{rel}'
-    r = subprocess.run(['rclone', 'copyto', local, dest, '--low-level-retries', '5', '-q'], capture_output=True, text=True, timeout=600)
-    if r.returncode:
-        return 'rclone 실패 ' + (r.stderr or '')[-160:]
-    chk = subprocess.run(['rclone', 'lsjson', dest], capture_output=True, text=True, timeout=120)
-    try:
-        size = json.loads(chk.stdout)[0]['Size']
-    except Exception:
-        return '올림 확인 실패'
-    return 'ok' if size == os.path.getsize(local) else f'크기 다름 {size}'
+    r = subprocess.run(['rclone', 'copy', stage, f'{rm}{DRIVE_BASE}', '--no-traverse', '--transfers', '4',
+                        '--low-level-retries', '5', '-q'], capture_output=True, text=True, timeout=1200)
+    return 'ok' if r.returncode == 0 else 'rclone 실패 ' + (r.stderr or '')[-160:]
 
 
 def top_tickers(n):
@@ -267,28 +261,31 @@ def main():
             qword = ['first', 'second', 'third', 'fourth'][info['q_num'] - 1]
             q_check = 'match' if re.search(qword + r' (fiscal )?quarter|q' + str(info['q_num']) + r'\b', head) else 'mismatch'
             rel = f"{season(info['call_date'])}/{sym}-{info['call_date']}.txt"
-            local = os.path.join(tmp, f'{sym}.txt')
+            local = os.path.join(tmp, 'up', rel)
+            os.makedirs(os.path.dirname(local), exist_ok=True)
             with open(local, 'w', encoding='utf-8') as f:
                 f.write(f"# {sym} {info['company']} — {info['fiscal_q']} 어닝콜 (발표 {info['call_date']}) · 출처 Alpha Vantage {it['av_quarter']}\n\n")
                 for r in prepared + qa:
                     f.write(f"{r['speaker']} ({r['role']}): {r['text']}\n\n")
-            drive = '건너뜀(--no-drive)' if a.no_drive else drive_put(local, rel)
             doc = {'sym': sym, 'company': info['company'], 'fiscal_q': info['fiscal_q'], 'call_date': info['call_date'],
                    'known_at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'Alpha Vantage EARNINGS_CALL_TRANSCRIPT',
                    'url': url, 'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{DRIVE_BASE}/{rel}',
                    'sec_url': info['sec_url'], 'av_quarter': it['av_quarter'], 'q_check': q_check, 'date_src': info['date_src']}
             json.dump(doc, open(os.path.join(out, name), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             it.update(result='ok', q_check=q_check, date_src=info['date_src'], words=words, turns=len(prepared) + len(qa), prepared=len(prepared), qa=len(qa),
-                      speakers=len({r['speaker'] for r in prepared + qa}), drive=drive, text_path=doc['text_path'])
+                      speakers=len({r['speaker'] for r in prepared + qa}), text_path=doc['text_path'])
             status['items'].append(it)
+        status['av_used_today'] = AV_CAP - quota.left()
+        sp = os.path.join(out, '_status.json')
+        json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        if not a.no_drive:
+            os.makedirs(os.path.join(tmp, 'up'), exist_ok=True)
+            shutil.copy(sp, os.path.join(tmp, 'up', '_status.json'))
+            status['drive'] = drive_push(os.path.join(tmp, 'up'))
+            json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     finally:
         routes.close()
         shutil.rmtree(tmp, ignore_errors=True)
-    status['av_used_today'] = AV_CAP - quota.left()
-    sp = os.path.join(out, '_status.json')
-    json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    if not a.no_drive:
-        status['drive_status'] = drive_put(sp, '_status.json')
     print(json.dumps(status, ensure_ascii=False))
 
 
