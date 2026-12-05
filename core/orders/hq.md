@@ -558,12 +558,19 @@ index e1e811d..b224040 100755
 - 확인(선생님): 실적 트래킹이 꼭 별도 earn-pack(드라이브 코드 그대로 서버 예약)을 원하면 그건 새 서버 작업이라 선생님 결정 — 기본안은 '안 둠(풀 확장)'.
 - 실행: A 실행기(화~토 04:20~08:45 밖)
 
-## O-hq-어닝콜보조길 [상태: 새로 — ②는 EQUIBLES_KEY가 서버에 들어온 뒤] 어닝콜 수집기(earnings-collect)에 Equibles·공개 녹취 페이지 보조 길 (12/5 13:55 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1348-earnings-…녹취록-무료-자동수집-추가.md)
+## O-hq-어닝콜보조길 [상태: 새로 — 12/5 14:35 v2로 바뀜(ROIC.AI 1순위) · 키 길은 ROIC_KEY·EQUIBLES_KEY가 서버에 들어온 뒤] 어닝콜 수집기(earnings-collect)에 Equibles·공개 녹취 페이지 보조 길 (12/5 13:55 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1348-earnings-…녹취록-무료-자동수집-추가.md)
 - 배경: 실적 트래킹(earnings)이 '녹취록 무료 자동 수집'(시총 100위, Alpha Vantage·Equibles 무료 키, 매일, 토큰 0)을 서버 배치 요청에 더해 달라고 함. **이미 O-hq-어닝콜수집의 `earnings-collect`(매일 09:40·17:10, 시총 1~100, R1 Alpha Vantage, 12/5 오후 기준 정리본 19콜)가 같은 일을 하고 있어 새 작업은 두지 않는다.** 받는 자리도 계약(`core/earnings/README.md` 1절 — 드라이브 `AI/경제 리포트함/어닝콜/`·seoks-ledger `digest/calls/`) 그대로 — 실적 트래킹 `02_원자료/녹취록/`에 따로 두지 않고 거기서 읽는다.
 - 할 일(빠진 몫만):
   1. `collect.py`에 R1b Equibles(`api.equibles.com/v1`, 무료 하루 100회 → 90회 상한, 키 `EQUIBLES_KEY`) — Alpha Vantage가 없음·한도일 때만. 키가 없으면 그 길만 건너뛰고 `_status.json`에 'EQUIBLES_KEY 없음'(지금 R1처럼). 과거 깊이·응답 모양은 키 들어온 뒤 `--probe`로 3콜 시험하고 README 5절에 기록.
   2. R4-public 예비 길로 공개 녹취 페이지(Motley Fool) — R1·R1b 모두 없고 발표 3일 지난 칸만, `core/earnings/README.md` 4절 규칙대로(robots·약관 확인, 서버 스크립트 하루 30쪽 아래).
   3. 메우기 속도: 두 길을 합치면 하루 약 110칸 → 100곳×4분기 전부 약 1주(지금 약 3주). README 2절 '속도' 줄 고치기.
   4. 끝나면 실적 트래킹 드라이브 회신함(seoks-ledger `dispatch/회신/earnings/`)에 '쓸 수 있음' 한 장 — 정리본 읽는 자리와 `call` 칸 알짜(가이던스 문장·부정어 비율·질문 주제·말투 변화)는 그 프로젝트가 정리본에서 뽑는다.
-- 선생님 몫(한 번): equibles.com 가입 → 대시보드에서 키 → 서버 SSH에서 `sudo seoks-secret EQUIBLES_KEY` 한 줄(값을 물으면 붙여 넣기). ALPHAVANTAGE_KEY는 이미 들어가 있음.
+- 선생님 몫(한 번): roic.ai·equibles.com 가입해 키를 받고 서버 SSH에서 `sudo seoks-secret ROIC_KEY` · `sudo seoks-secret EQUIBLES_KEY`(값을 물으면 붙여 넣기). ALPHAVANTAGE_KEY는 이미 들어가 있음(12/5 v2).
+- **v2 바꿈(12/5 14:35 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1429-earnings-…녹취록-최종안-v2.md — v1 할 일 1·2를 아래로 대신)**:
+  - 길 순서: **새 콜**은 R1a ROIC.AI(무료 분당 5회·하루 제한 없음, 회사당 최근 2건만 → 새 콜 전용, 키 `ROIC_KEY`) → R1b Equibles(하루 90회 상한, `EQUIBLES_KEY`) → R1 Alpha Vantage(지금 그대로 23회) → R4-public Motley Fool → R3-ir 회사 IR. **지난 콜 메우기**는 Equibles(최근 28분기 안팎) + Alpha Vantage만(ROIC.AI 무료는 과거가 없음). 키 없는 길은 건너뛰고 `_status.json`에 'ROIC_KEY 없음'처럼.
+  - 실트 확인 사항(12/5 석스님 크롬): Equibles 공개 페이지에 약 88곳, 빠짐 AAPL·CVX·ASML·SAN·AZN·TM·BABA·SHEL·MUFG·CRM·SKHY → 이 12곳 최신 콜은 ROIC.AI에 다 있음(SKHY 포함, 6-K로 돌릴 필요 없음). **BRK-B는 어닝콜이 없어 대상에서 뺀다**(`_missing.json`에 '콜 없음'으로 확정).
+  - 호출: 종목당 목록 1 + 원문 1 = 2회, 시즌 최대 하루 20곳 = 40회로 한도 안. 받은 분기는 다시 안 받음(지금 `_coverage.json` 그대로), 성공한 길·시각은 `_routes.jsonl`.
+  - 시각: 지금 09:40·17:10에 **시즌(1·4·7·10월 중순~다음 달 말) 22:40 한 번 더**(미국 장 끝난 뒤 콜). 발표일은 지금처럼 SEC 8-K 2.02 + 나스닥 실적 달력(`api.nasdaq.com/api/calendar/earnings?date=`)을 앞날 예고로 더해 '발표일~+7일' 칸만 새 콜로 시도.
+  - 그대로 두는 것(실트 v2와 다른 점, 회신에 설명): 받는 자리는 1절 계약(드라이브 `경제 리포트함/어닝콜/`·seoks-ledger `digest/calls/`) — 실트 `02_원자료/녹취록/`에 따로 쌓지 않음. 서버 SQLite FTS5 검색 색인은 2단계(정리본이 50콜 넘으면 `digest/calls/` 위에 서버 한 파일로 — 분석실은 검색 결과 문단만 읽음). `call` 칸 알짜 뽑기·새 변곡 규칙 4개는 실트 몫(정리본에서 코드로). 매일 알림 없음 — 주 1회(월 07:10) `_coverage.json`을 드라이브 `실적 트래킹/05_그림자테스트/녹취록_커버리지.csv`로도 내보내고, 7일 넘게 못 받은 새 콜이 생길 때만 알림.
+  - 속도: 세 길이면 메우기 하루 약 110칸 → 약 1주(지금 약 3주).
 - 실행: A 실행기(화~토 04:20~08:45 밖)
