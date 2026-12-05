@@ -44,12 +44,12 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-05T10:21:47+09:00",
-  "events_added": 75,
+  "at": "2026-12-05T10:53:34+09:00",
+  "events_added": 11,
   "fail_streak": 0,
-  "files": 397,
+  "files": 408,
   "grade_a": 158,
-  "last_ok": "2026-12-05T10:21:47+09:00",
+  "last_ok": "2026-12-05T10:53:34+09:00",
   "ok": true,
   "with_symbols": 4
  },
