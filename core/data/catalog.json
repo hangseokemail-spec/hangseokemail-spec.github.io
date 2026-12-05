@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-05T18:50+09:00",
+ "updated": "2026-12-06T06:51+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -50,18 +50,17 @@
   }
  ],
  "stale": [
-  "series:sec"
+  "series:sec",
+  "alpaca:news"
  ],
  "keys_bad": [
   "DATA_GO_KR_KEY"
  ],
  "keys_unknown": [
-  "KOBIS_API_KEY",
   "NAVER_CLIENT_ID",
   "NAVER_CLIENT_SECRET",
   "TG_API_HASH",
-  "TG_API_ID",
-  "TMDB_API_KEY"
+  "TG_API_ID"
  ],
  "items": [
   {
@@ -1221,7 +1220,7 @@
    ],
    "note": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-05 06:45",
+   "last": "2026-12-05 19:41",
    "max_age_h": 62.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1241,7 +1240,7 @@
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
-   "last": "2026-12-05 09:15",
+   "last": "2026-12-05 21:15",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1600,7 +1599,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-05 18:45",
+   "last": "2026-12-06 06:48",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1620,7 +1619,7 @@
    "status": "그림자",
    "note": "aaii.com sentiment.xls",
    "since": "2026-12-03",
-   "last": "2026-12-05 09:15",
+   "last": "2026-12-05 21:15",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1779,7 +1778,7 @@
    ],
    "note": "FINRA Reg SHO 일별 CNMSshvol",
    "since": "2026-12-03",
-   "last": "2026-12-05 09:15",
+   "last": "2026-12-05 21:15",
    "max_age_h": 63.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2143,7 +2142,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-05 18:45",
+   "last": "2026-12-06 06:47",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2495,7 +2494,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-05 18:10",
+   "last": "2026-12-06 05:40",
    "max_age_h": 10.5,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2514,7 +2513,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-05 17:52",
+   "last": "2026-12-06 05:52",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2697,7 +2696,7 @@
    "since": "2026-12-03",
    "last": "2026-12-05 07:53",
    "max_age_h": 15.0,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-12-03"
   },
   {
