@@ -558,7 +558,7 @@ index e1e811d..b224040 100755
 - 확인(선생님): 실적 트래킹이 꼭 별도 earn-pack(드라이브 코드 그대로 서버 예약)을 원하면 그건 새 서버 작업이라 선생님 결정 — 기본안은 '안 둠(풀 확장)'.
 - 실행: A 실행기(화~토 04:20~08:45 밖)
 
-## O-hq-어닝콜보조길 [상태: 새로 — 12/5 14:35 v2로 바뀜(ROIC.AI 1순위) · 키 길은 ROIC_KEY·EQUIBLES_KEY가 서버에 들어온 뒤] 어닝콜 수집기(earnings-collect)에 Equibles·공개 녹취 페이지 보조 길 (12/5 13:55 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1348-earnings-…녹취록-무료-자동수집-추가.md)
+## O-hq-어닝콜보조길 [상태: 새로 — 12/5 14:48 v3로 확정(Equibles 1·ROIC.AI 2·Alpha Vantage 3, v1·v2 대신) · 키 길은 ROIC_KEY·EQUIBLES_KEY가 서버에 들어온 뒤] 어닝콜 수집기(earnings-collect)에 Equibles·공개 녹취 페이지 보조 길 (12/5 13:55 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1348-earnings-…녹취록-무료-자동수집-추가.md)
 - 배경: 실적 트래킹(earnings)이 '녹취록 무료 자동 수집'(시총 100위, Alpha Vantage·Equibles 무료 키, 매일, 토큰 0)을 서버 배치 요청에 더해 달라고 함. **이미 O-hq-어닝콜수집의 `earnings-collect`(매일 09:40·17:10, 시총 1~100, R1 Alpha Vantage, 12/5 오후 기준 정리본 19콜)가 같은 일을 하고 있어 새 작업은 두지 않는다.** 받는 자리도 계약(`core/earnings/README.md` 1절 — 드라이브 `AI/경제 리포트함/어닝콜/`·seoks-ledger `digest/calls/`) 그대로 — 실적 트래킹 `02_원자료/녹취록/`에 따로 두지 않고 거기서 읽는다.
 - 할 일(빠진 몫만):
   1. `collect.py`에 R1b Equibles(`api.equibles.com/v1`, 무료 하루 100회 → 90회 상한, 키 `EQUIBLES_KEY`) — Alpha Vantage가 없음·한도일 때만. 키가 없으면 그 길만 건너뛰고 `_status.json`에 'EQUIBLES_KEY 없음'(지금 R1처럼). 과거 깊이·응답 모양은 키 들어온 뒤 `--probe`로 3콜 시험하고 README 5절에 기록.
@@ -573,4 +573,10 @@ index e1e811d..b224040 100755
   - 시각: 지금 09:40·17:10에 **시즌(1·4·7·10월 중순~다음 달 말) 22:40 한 번 더**(미국 장 끝난 뒤 콜). 발표일은 지금처럼 SEC 8-K 2.02 + 나스닥 실적 달력(`api.nasdaq.com/api/calendar/earnings?date=`)을 앞날 예고로 더해 '발표일~+7일' 칸만 새 콜로 시도.
   - 그대로 두는 것(실트 v2와 다른 점, 회신에 설명): 받는 자리는 1절 계약(드라이브 `경제 리포트함/어닝콜/`·seoks-ledger `digest/calls/`) — 실트 `02_원자료/녹취록/`에 따로 쌓지 않음. 서버 SQLite FTS5 검색 색인은 2단계(정리본이 50콜 넘으면 `digest/calls/` 위에 서버 한 파일로 — 분석실은 검색 결과 문단만 읽음). `call` 칸 알짜 뽑기·새 변곡 규칙 4개는 실트 몫(정리본에서 코드로). 매일 알림 없음 — 주 1회(월 07:10) `_coverage.json`을 드라이브 `실적 트래킹/05_그림자테스트/녹취록_커버리지.csv`로도 내보내고, 7일 넘게 못 받은 새 콜이 생길 때만 알림.
   - 속도: 세 길이면 메우기 하루 약 110칸 → 약 1주(지금 약 3주).
+- **v3 확정(12/5 14:48 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1441-earnings-…녹취록-확정본-v3-+-코드.md — v2 길 순서·시각 줄을 아래로 대신, 나머지 v2 줄은 그대로)**:
+  - 길 순서(새 콜·메우기 공통): **R1b Equibles**(하루 80회, 한도 100 — `GET /v1/stocks/{T}/investor-events?eventType=EarningsCall` → `/v1/stocks/{T}/earnings-calls/{FY}/{FQ}/speakers?limit=200&offset=`, `Authorization: Bearer`, `hasMore`로 페이지) → **R1a ROIC.AI**(분당 5회 = 13초 간격, 회사당 최근 2건 — `api.roic.ai/v3.0.0/company-events?identifier=EXCH:SYM&content=transcript` → `documents/transcripts/{id}/raw`, 화자 없음, 거래소 접두어는 첫 회 찾아 상태에 저장) → **R1 Alpha Vantage**(20회) → R4-public → R3-ir. SEC 8-K/6-K 실적발표문은 녹취록이 아니라 품질 1 연결만(수집기는 SEC를 녹취록 길로 부르지 않음).
+  - 품질 `quality` 칸을 정리본에 더함: 3 = 화자·발표/Q&A 갖춘 전문(Equibles·AV), 2 = 화자 없는 원시 전사(ROIC.AI — Q&A 구분이 확인되면 3), 1 = 실적발표문만, 0 = 없음. **더 높은 품질일 때만 바꿔 넣고, 3이면 다시 시도하지 않음.** Q&A 나눔: ① 역할 Analyst 첫 발언 ② 진행자의 질문 안내 문장 ③ 둘 다 없으면 발표부로만 두고 품질 한 단계 낮춤.
+  - 시도 날: 발표 당일·+1·+3·+7·+14, 일정 없는 종목은 주 1회 나눠 점검, 429·예산 끝이면 멈추고 다음 날 이어받기. 일정 백업에 나스닥 달력(`api.nasdaq.com/api/calendar/earnings?date=`). 달력분기 환산 = 기간 끝 −45일(없으면 콜 날짜 −75일) — MU(9월 결산)로 시험.
+  - 시각: **시즌 22:40 추가는 하지 않는다**(v3 '하루 1회 단순화'). 새 서버 cron(07:10 transcripts.py)과 따로 SQLite 장부는 두지 않고 지금 `earnings-collect`(09:40·17:10 — 09:40이 미국 콜 끝난 다음 아침이라 v3 07:10과 같은 몫)에 길만 더한다. 실트 드라이브 `06_수집코드/transcripts.py`는 주소·응답 모양 참고로만 읽는다.
+  - 시험 9곳: NVDA·TSM·AAPL·CRM·ASML·SHEL·BRK-B(콜 없음 확정)·SKHY·MU — 분기 맞음·발표/Q&A 나눔·중복 없음·재실행 이어받기·길별 품질 기록. 키 들어온 뒤 `--probe`로.
 - 실행: A 실행기(화~토 04:20~08:45 밖)
