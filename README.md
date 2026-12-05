@@ -125,7 +125,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo·paldo·art | 읽지 않음(static) | 각 전용 SVG |
 | mongle | 읽지 않음(static) | 그림 표지 `icons/mongle-cover.svg`(앱 title.webp를 3:4로 잘라 제호를 얹음, `cover.style: plain`) |
 | hunter | 읽지 않음(static) | 그림 표지 `icons/hunter-cover.svg`(앱 pano_castle을 3:4로 잘라 성벽 골렘 보스 b6·조준점·제호를 얹음, `cover.style: plain`) |
-| beat | 읽지 않음(static) | 그림 표지 `icons/beat-cover.svg`(앱 bg_neon을 3:4로 잘라 네 줄 레인·음표 보석(notes/q0~3)·고양이·곰·로봇 밴드(band/*_0)·제호를 얹음, `cover.style: plain`) |
+| beat | 읽지 않음(static) | 그림 표지 `icons/beat-cover-v2.jpg`(12/5 v2.0 — 앱 키비주얼 game/img/v2/key.jpg를 3:4·600×800으로 자름, `cover.style: plain`. 옛 v1 표지 `icons/beat-cover.svg`는 남김) |
 
 ## 가판대로 돌아가는 단추 (home.js)
 
