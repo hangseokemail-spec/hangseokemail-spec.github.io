@@ -548,3 +548,4 @@ index e1e811d..b224040 100755
 - 실행: 어닝콜 수집 채팅(전략실 채팅) — A 실행기 몫 아님
 - 진행(12/5 10:55 수집 채팅): 수집기 `core/earnings/collect.py`(규칙 `core/earnings/README.md`) — 받는 자리 계약 그대로. 서버 `earnings-collect` 11:00 뒤 한 번 시험 3콜(MSFT·GOOGL·META). 작업공간 시험: SEC 발표일·회계 분기 7곳 맞음, Alpha Vantage 응답 틀(demo 키 IBM) 확인.
 - 12/5 11:25 시험 3콜 도착: 드라이브 `AI/경제 리포트함/어닝콜/2026Q4/` MSFT-2026-10-28(FY2027Q1)·GOOGL-2026-10-28(FY2026Q3)·META-2026-10-21(FY2026Q3), 분기 맞음, seoks-ledger `digest/calls/` 정리본. **새 판 소화 쪽 확인 차례.** 60곳 덮는지 확인(`--probe`)은 석스님 확인 뒤.
+- 12/5 12:07 석스님 "바로 수집하자 … 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI" → `earnings-collect` 매일 09:40·17:10(오늘 12:30 한 번 더), 시총 1~100 최근 콜 → 앞 3분기, **지난 콜은 `backfill: true` — 새 판 저녁 소화는 `backfill: false`만 카드로 읽는다(계약 보탬)**. 빈 칸 `_missing.json` → GPT(서버 CLI)·제미나이. 활용 계획 프로젝트 문서 `claude/어닝콜-활용계획-1판-2026-12-05.md`.

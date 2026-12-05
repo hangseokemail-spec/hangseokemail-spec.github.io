@@ -5,22 +5,30 @@
   1. 원문(영구): 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt`
      (<YYYY>Q<n> = 발표일이 속한 달력 분기 = 실적 시즌. 회계 분기는 정리본 fiscal_q에)
   2. 정리본(비공개): seoks-ledger `digest/calls/<발표일>-<티커>.json`
-     {sym, company, fiscal_q, call_date, known_at, source, url, sections:{prepared, qa}, text_path}
+     {sym, company, fiscal_q, call_date, known_at, source, url, sections:{prepared, qa}, text_path, backfill, …}
+     backfill=true(발표 7일 넘어 받은 지난 콜)는 보관·분석용 — 새 판 저녁 소화는 backfill=false만 카드로 읽는다.
   3. 공개 저장소에는 원문을 두지 않는다. 키는 환경 변수로만 읽고 어디에도 쓰지 않는다.
 
-경로: R1 Alpha Vantage EARNINGS_CALL_TRANSCRIPT(ALPHAVANTAGE_KEY, 무료 하루 25회 → 23회까지).
-발표일·회계 분기는 SEC 공시(8-K 2.02 날짜, 10-K 결산월)로 정한다(SEC_UA).
-기록: digest/calls/_status.json(원문 없음) · digest/calls/_routes.jsonl(시도 모두) — 상태는 드라이브 어닝콜/_status.json에도.
+하루 한 번(여러 번 돌아도 됨) 하는 일 — 순서:
+  ① 들어온 함 넣기: 서버 /srv/seoks/data/earnings/inbox/*.txt(GPT·제미나이) + 드라이브 어닝콜/_inbox/*.txt(석스님 손)
+  ② 새 콜(발표 14일 안): 재시도 간격 D+1·2·4·7·14
+  ③ 메우기: 시총 순서로 각 회사 최근 콜 → 그 앞 콜(--back)
+  R1 Alpha Vantage EARNINGS_CALL_TRANSCRIPT(ALPHAVANTAGE_KEY, 무료 하루 25회 → 23회). 발표일·회계 분기는 SEC 8-K 2.02(외국 기업은 TOP100 earn, 최근 1콜만).
+기록(원문 없음, 드라이브 어닝콜/에도): _status.json · _coverage.json(칸마다 결과) · _missing.json(빈 칸 — GPT·제미나이 몫) · _routes.jsonl(시도 모두)
 
-  collect.py --ledger <seoks-ledger> --tickers MSFT,GOOGL,META [--top 60] [--state DIR] [--quarter 2027Q1] [--no-drive]
+  collect.py --ledger <seoks-ledger> [--top 100] [--back 3] [--tickers MSFT,GOOGL] [--state DIR] [--no-drive]
 """
-import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import argparse, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DRIVE_BASE = 'AI/경제 리포트함/어닝콜'
+WORK = os.environ.get('EARN_WORK', '/srv/seoks/data/earnings')  # GPT·제미나이가 넣는 inbox/, 빈 칸 목록 _missing.json
 AV_CAP = 23
+RETRY_DAYS = [1, 2, 4, 7, 14]  # 새 콜: 첫 시도 뒤 이만큼 지나서 다시
+OLD_RETRY = 14                 # 지난 콜이 비면 14일 뒤 한 번 더, 그다음 빈 칸 확정
 UTC = dt.timezone.utc
 SEC_UA = (os.environ.get('SEC_UA') or '').strip() or 'Seoks personal research seoks.app@gmail.com'
+TODAY = dt.date.today()
 
 
 def http_json(url, headers=None, tries=3):
@@ -35,7 +43,21 @@ def http_json(url, headers=None, tries=3):
     return None, err
 
 
-# ---------- SEC: 발표일·회계 분기 ----------
+def jload(p, default):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except Exception:
+        return default
+
+
+def jsave(p, d):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    tmp = p + '.tmp'
+    json.dump(d, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
+
+# ---------- 대상·SEC ----------
 _TOP = {}
 
 
@@ -52,7 +74,7 @@ def top100_earn(sym):
             try:
                 m, d, y = (int(x) for x in r['earn'].strip().split('/'))
                 e = dt.date(y, m, d)
-                return e.isoformat() if e <= dt.date.today() else None
+                return e.isoformat() if e <= TODAY else None
             except Exception:
                 return None
     return None
@@ -65,46 +87,18 @@ def cik_of(sym):
                 return s['cik'].zfill(10)
     except Exception:
         pass
-    d, _ = http_json('https://www.sec.gov/files/company_tickers.json', {'User-Agent': SEC_UA})
-    for v in (d or {}).values():
-        if v.get('ticker', '').upper() == sym.replace('-', '.').upper() or v.get('ticker', '').upper() == sym.upper():
+    if 'tick' not in _TOP:
+        _TOP['tick'], _ = http_json('https://www.sec.gov/files/company_tickers.json', {'User-Agent': SEC_UA})
+    for v in (_TOP['tick'] or {}).values():
+        if v.get('ticker', '').upper() in (sym.upper(), sym.replace('-', '.').upper(), sym.replace('-', '').upper()):
             return str(v['cik_str']).zfill(10)
     return None
 
 
-def sec_info(sym):
-    """{company, call_date, fye_month, period_end, fiscal_q, sec_url} 또는 (None, 이유)."""
-    cik = cik_of(sym)
-    if not cik:
-        return None, 'CIK 없음'
-    d, err = http_json(f'https://data.sec.gov/submissions/CIK{cik}.json', {'User-Agent': SEC_UA})
-    if not d:
-        return None, f'SEC submissions {err}'
-    r = d.get('filings', {}).get('recent', {})
-    forms, dates, items, acc, rdates = (r.get(k, []) for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate'))
-    call = None
-    for i, f in enumerate(forms):
-        if f == '8-K' and '2.02' in (items[i] or ''):
-            call = i
-            break
-    if call is not None:
-        call_date, date_src = dates[call], 'SEC 8-K 2.02'
-    else:  # 외국 기업(6-K)은 어느 6-K가 실적인지 공시만으로 모름 → TOP100 지난 실적일
-        call_date, date_src = top100_earn(sym), 'TOP100 earn'
-        if not call_date:
-            return None, '8-K 2.02도 TOP100 실적일도 없음'
-        call = next((i for i, f in enumerate(forms) if f == '6-K' and dates[i] >= call_date), 0)
-    # 결산월: 가장 최근 10-K(20-F)의 reportDate — 52·53주 결산(예: 9/27, 10/2)은 7일 빼서 달을 맞춘다
-    fye = None
-    for i, f in enumerate(forms):
-        if f in ('10-K', '20-F', '40-F') and rdates[i]:
-            fye = (dt.date.fromisoformat(rdates[i]) - dt.timedelta(days=7)).month
-            break
-    if not fye:
-        fye = 12 if str(d.get('fiscalYearEnd') or '1231')[:2] == '12' else int(str(d.get('fiscalYearEnd'))[:2])
+def fiscal_of(call_date, fye):
+    """발표일 직전에 끝난 분기(결산월 fye 기준) → (fy, q, 분기 말 연, 월)."""
     cd = dt.date.fromisoformat(call_date)
-    # 발표일 직전에 끝난 분기 말(결산월 기준 3개월 간격)
-    ends = sorted({(fye - 3 * k - 1) % 12 + 1 for k in range(4)})
+    ends = {(fye - 3 * k - 1) % 12 + 1 for k in range(4)}
     y, m = cd.year, cd.month
     for _ in range(14):
         m -= 1
@@ -113,47 +107,88 @@ def sec_info(sym):
         if m in ends:
             break
     q = ((m - fye - 1) % 12) // 3 + 1
-    fy = y if m <= fye else y + 1
-    a = acc[call].replace('-', '')
-    return {'company': d.get('name'), 'cik': cik, 'call_date': call_date, 'date_src': date_src, 'fye_month': fye,
-            'period_end_month': f'{y}-{m:02d}', 'fiscal_q': f'FY{fy}Q{q}', 'av_quarter': f'{fy}Q{q}',
-            'cal_quarter': f'{y}Q{(m - 1) // 3 + 1}', 'q_num': q,
-            'sec_url': f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{a}/'}, None
+    return (y if m <= fye else y + 1), q, y, m
+
+
+def sec_calls(sym, back, cache_dir):
+    """최근 콜 목록(최신 먼저, 최대 back+1개) 또는 (None, 이유)."""
+    cik = cik_of(sym)
+    if not cik:
+        return None, 'CIK 없음(SEC 미등록 — 비상장·신규 상장일 수 있음)'
+    cp = os.path.join(cache_dir, f'sec_{cik}_{TODAY.isoformat()}.json') if cache_dir else None
+    d = jload(cp, None) if cp and os.path.exists(cp) else None
+    if d is None:
+        d, err = http_json(f'https://data.sec.gov/submissions/CIK{cik}.json', {'User-Agent': SEC_UA})
+        if not d:
+            return None, f'SEC submissions {err}'
+        if cp:
+            for old in glob.glob(os.path.join(cache_dir, f'sec_{cik}_*.json')):
+                os.remove(old)
+            jsave(cp, {'name': d.get('name'), 'fiscalYearEnd': d.get('fiscalYearEnd'), 'filings': {'recent': {
+                k: d.get('filings', {}).get('recent', {}).get(k, [])[:400] for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate')}}})
+        time.sleep(0.15)
+    r = d.get('filings', {}).get('recent', {})
+    forms, dates, items, acc, rdates = (r.get(k, []) for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate'))
+    fye = None
+    for i, f in enumerate(forms):
+        if f in ('10-K', '20-F', '40-F') and rdates[i]:
+            fye = (dt.date.fromisoformat(rdates[i]) - dt.timedelta(days=7)).month
+            break
+    if not fye:
+        fe = str(d.get('fiscalYearEnd') or '1231')
+        fye = int(fe[:2]) if fe[:2].isdigit() else 12
+    picks = []
+    for i, f in enumerate(forms):
+        if f == '8-K' and '2.02' in (items[i] or ''):
+            if picks and (dt.date.fromisoformat(picks[-1][0]) - dt.date.fromisoformat(dates[i])).days < 45:
+                continue  # 같은 분기 고침 공시
+            picks.append((dates[i], i, 'SEC 8-K 2.02'))
+            if len(picks) > back:
+                break
+    if not picks:  # 외국 기업(6-K): 어느 6-K가 실적인지 공시만으로는 모름 → TOP100 지난 실적일, 최근 1콜만
+        e = top100_earn(sym)
+        if not e:
+            return None, '8-K 2.02도 TOP100 실적일도 없음(어닝콜을 안 하는 회사일 수 있음)'
+        picks = [(e, next((i for i, f in enumerate(forms) if f == '6-K' and dates[i] >= e), 0), 'TOP100 earn')]
+    out = []
+    for call_date, i, src in picks:
+        fy, q, y, m = fiscal_of(call_date, fye)
+        a = acc[i].replace('-', '') if i < len(acc) else ''
+        out.append({'sym': sym, 'company': d.get('name'), 'call_date': call_date, 'date_src': src, 'fye_month': fye,
+                    'fiscal_q': f'FY{fy}Q{q}', 'q_num': q, 'fiscal': f'{fy}Q{q}', 'calendar': f'{y}Q{(m - 1) // 3 + 1}',
+                    'sec_url': f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{a}/' if a else ''})
+    return out, None
 
 
 # ---------- R1 Alpha Vantage ----------
 class Quota:
     def __init__(self, state):
         self.p = os.path.join(state, 'av_quota.json') if state else None
-        self.d = {}
-        if self.p and os.path.exists(self.p):
-            try:
-                self.d = json.load(open(self.p))
-            except Exception:
-                self.d = {}
+        self.d = jload(self.p, {}) if self.p else {}
         self.day = dt.datetime.now(UTC).strftime('%Y-%m-%d')
+        self.blocked = False
 
     def left(self):
-        return AV_CAP - self.d.get(self.day, 0)
+        return 0 if self.blocked else AV_CAP - self.d.get(self.day, 0)
 
     def use(self):
         self.d = {self.day: self.d.get(self.day, 0) + 1}
         if self.p:
-            os.makedirs(os.path.dirname(self.p), exist_ok=True)
-            json.dump(self.d, open(self.p, 'w'))
+            jsave(self.p, self.d)
 
 
 def av_transcript(sym, quarter, key):
     base = f'https://www.alphavantage.co/query?function=EARNINGS_CALL_TRANSCRIPT&symbol={urllib.parse.quote(sym)}&quarter={quarter}'
     d, err = http_json(base + '&apikey=' + urllib.parse.quote(key), tries=2)
     if d is None:
-        return None, base, f'error {err}'
-    if 'Information' in d or 'Note' in d:
-        return None, base, 'limit'
+        return None, base, f'error {err}', ''
+    info = d.get('Information') or d.get('Note') or ''
+    if info:
+        return None, base, ('premium' if re.search(r'premium', info, re.I) else 'limit'), info[:120]
     if 'Error Message' in d:
-        return None, base, 'error 응답'
+        return None, base, 'error 응답', str(d['Error Message'])[:120]
     t = d.get('transcript') or []
-    return (t or None), base, ('ok' if t else 'empty')
+    return (t or None), base, ('ok' if t else 'empty'), ''
 
 
 def prev_q(q):
@@ -162,13 +197,29 @@ def prev_q(q):
 
 
 # ---------- 나누기·쓰기 ----------
-def split(turns):
-    rows = [{'speaker': (t.get('speaker') or '').strip(), 'role': (t.get('title') or '').strip(),
-             'text': (t.get('content') or '').strip()} for t in turns]
+def to_rows(turns):
+    rows = []
+    for t in turns:
+        r = {'speaker': (t.get('speaker') or '').strip(), 'role': (t.get('title') or t.get('role') or '').strip(),
+             'text': (t.get('content') or t.get('text') or '').strip()}
+        try:
+            r['sentiment'] = float(t['sentiment'])
+        except Exception:
+            pass
+        rows.append(r)
+    return rows
+
+
+def split(rows):
     qa = next((i for i, r in enumerate(rows) if re.search(r'analyst', r['role'] + ' ' + r['speaker'], re.I)), None)
     if qa is not None and qa > 0 and re.search(r'operator', rows[qa - 1]['role'] + rows[qa - 1]['speaker'], re.I):
         qa -= 1
     return (rows, []) if qa is None else (rows[:qa], rows[qa:])
+
+
+def avg(xs):
+    xs = [x for x in xs if isinstance(x, float)]
+    return round(sum(xs) / len(xs), 3) if xs else None
 
 
 def season(call_date):
@@ -176,6 +227,39 @@ def season(call_date):
     return f'{d.year}Q{(d.month - 1) // 3 + 1}'
 
 
+def q_check_of(prepared, q_num):
+    head = ' '.join(r['text'] for r in prepared[:4]).lower()
+    qword = ['first', 'second', 'third', 'fourth'][q_num - 1]
+    return 'match' if re.search(qword + r' (fiscal )?quarter|q' + str(q_num) + r'\b', head) else 'mismatch'
+
+
+def write_call(c, rows, source, url, route, out, stage, extra=None):
+    """받는 자리 두 곳에 쓴다(드라이브는 stage에 모았다가 한 번에)."""
+    prepared, qa = split(rows)
+    words = sum(len(r['text'].split()) for r in rows)
+    rel = f"{season(c['call_date'])}/{c['sym']}-{c['call_date']}.txt"
+    local = os.path.join(stage, rel)
+    os.makedirs(os.path.dirname(local), exist_ok=True)
+    with open(local, 'w', encoding='utf-8') as f:
+        f.write(f"# {c['sym']} {c.get('company') or ''} — {c['fiscal_q']} 어닝콜 (발표 {c['call_date']}) · 출처 {source}\n\n")
+        for r in rows:
+            f.write(f"{r['speaker']} ({r['role']}): {r['text']}\n\n")
+    qc = q_check_of(prepared, c['q_num']) if c.get('q_num') else 'unknown'
+    backfill = (TODAY - dt.date.fromisoformat(c['call_date'])).days > 7
+    doc = {'sym': c['sym'], 'company': c.get('company'), 'fiscal_q': c['fiscal_q'], 'call_date': c['call_date'],
+           'known_at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': source, 'url': url,
+           'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{DRIVE_BASE}/{rel}', 'backfill': backfill,
+           'route': route, 'q_check': qc, 'date_src': c.get('date_src'), 'sec_url': c.get('sec_url', ''),
+           'stats': {'words': words, 'turns': len(rows), 'prepared': len(prepared), 'qa': len(qa),
+                     'speakers': len({r['speaker'] for r in rows}),
+                     'sentiment_prepared': avg([r.get('sentiment') for r in prepared]), 'sentiment_qa': avg([r.get('sentiment') for r in qa])}}
+    if extra:
+        doc.update(extra)
+    jsave(os.path.join(out, f"{c['call_date']}-{c['sym']}.json"), doc)
+    return {'result': 'ok', 'route': route, 'q_check': qc, 'words': words, 'qa': len(qa), 'backfill': backfill, 'text_path': doc['text_path']}
+
+
+# ---------- 드라이브 ----------
 def rclone_remote():
     if not shutil.which('rclone'):
         return None
@@ -187,7 +271,7 @@ def rclone_remote():
 
 
 def drive_push(stage):
-    """stage 폴더 전체를 한 번에 올린다(--no-traverse — 리포트함이 커서 파일마다 올리면 한 장에 4분 걸렸음, 12/5 시험)."""
+    """stage 폴더 전체를 한 번에(--no-traverse — 리포트함이 커서 파일마다 올리면 한 장에 4분, 12/5 시험)."""
     rm = rclone_remote()
     if not rm:
         return 'rclone·seoks-drive: 없음'
@@ -196,115 +280,254 @@ def drive_push(stage):
     return 'ok' if r.returncode == 0 else 'rclone 실패 ' + (r.stderr or '')[-160:]
 
 
-def top_tickers(n):
-    rows = top100_rows()
-    if not rows:
-        sys.exit('top100.json 못 읽음')
-    return [r['t'] for r in sorted(rows, key=lambda r: r['rank'])[:n]]
+def drive_inbox_pull(dest):
+    """석스님이 드라이브 어닝콜/_inbox/에 넣은 .txt를 받아 오고, 드라이브 쪽은 _inbox/done/으로 옮긴다(지우지 않음)."""
+    rm = rclone_remote()
+    if not rm:
+        return []
+    src = f'{rm}{DRIVE_BASE}/_inbox'
+    ls = subprocess.run(['rclone', 'lsf', src, '--files-only', '--include', '*.txt'], capture_output=True, text=True, timeout=120)
+    got = []
+    for name in [x for x in ls.stdout.splitlines() if x.strip()]:
+        local = os.path.join(dest, 'drive__' + name)
+        if subprocess.run(['rclone', 'copyto', f'{src}/{name}', local, '-q'], timeout=300).returncode == 0:
+            subprocess.run(['rclone', 'moveto', f'{src}/{name}', f'{src}/done/{TODAY.isoformat()}_{name}', '-q'], timeout=300)
+            got.append(local)
+    return got
 
 
+# ---------- 들어온 함 ----------
+HEAD_RE = re.compile(r'^#\s*(\w+)\s*:\s*(.+?)\s*$')
+TURN_RE = re.compile(r'^(.{1,80}?) \(([^()]{0,120})\):\s?(.*)$')
+
+
+def parse_inbox(path):
+    meta, rows, cur = {}, [], None
+    for line in open(path, encoding='utf-8', errors='replace').read().splitlines():
+        m = HEAD_RE.match(line)
+        if m and not rows:
+            meta[m.group(1).lower()] = m.group(2)
+            continue
+        t = TURN_RE.match(line)
+        if t:
+            cur = {'speaker': t.group(1).strip(), 'role': t.group(2).strip(), 'text': t.group(3).strip()}
+            rows.append(cur)
+        elif cur is not None and line.strip():
+            cur['text'] += ' ' + line.strip()
+    return meta, rows
+
+
+def ingest(paths, out, stage, routes_log):
+    done = []
+    for p in paths:
+        meta, rows = parse_inbox(p)
+        sym, cd, fq = (meta.get('sym') or '').upper(), meta.get('call_date', ''), meta.get('fiscal_q', '')
+        why = None
+        if not (sym and re.match(r'\d{4}-\d{2}-\d{2}$', cd) and re.match(r'FY\d{4}Q[1-4]$', fq)):
+            why = '머리(sym·call_date·fiscal_q) 틀림'
+        elif len(rows) < 8 or sum(len(r['text'].split()) for r in rows) < 2500:
+            why = f'발언 {len(rows)}줄 — 너무 짧음(2,500단어 아래)'
+        route = meta.get('route', 'M-manual')
+        if why:
+            routes_log(t=sym or os.path.basename(p), fq=fq, route=route, url=meta.get('url', ''), result='bad', note=why)
+            bad = os.path.join(os.path.dirname(p), 'bad')
+            os.makedirs(bad, exist_ok=True)
+            shutil.move(p, os.path.join(bad, os.path.basename(p)))
+            done.append({'sym': sym, 'call_date': cd, 'result': 'bad', 'why': why, 'route': route})
+            continue
+        c = {'sym': sym, 'company': meta.get('company'), 'call_date': cd, 'fiscal_q': fq, 'q_num': int(fq[-1]), 'date_src': 'inbox'}
+        res = write_call(c, rows, meta.get('source') or route, meta.get('url', ''), route, out, stage,
+                         {'fetched_by': meta.get('by', '')})
+        routes_log(t=sym, fq=fq, route=route, url=meta.get('url', ''), result='ok', note=f"inbox {meta.get('by', '')}")
+        ok = os.path.join(os.path.dirname(p), 'done')
+        os.makedirs(ok, exist_ok=True)
+        shutil.move(p, os.path.join(ok, os.path.basename(p)))
+        done.append({'sym': sym, 'call_date': cd, **res})
+    return done
+
+
+# ---------- 본체 ----------
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--tickers', default='')
-    ap.add_argument('--top', type=int, default=0)
+    ap.add_argument('--top', type=int, default=100)
+    ap.add_argument('--back', type=int, default=3, help='최근 콜 앞으로 몇 분기 더 메울지')
     ap.add_argument('--state', default='')
-    ap.add_argument('--quarter', default='', help='시험용: Alpha Vantage 분기를 강제(예 2024Q1)')
     ap.add_argument('--no-drive', action='store_true')
-    ap.add_argument('--probe', action='store_true', help='덮는지만 확인 — 받는 자리에 떨구지 않음(새 판 소화가 옛 콜을 읽지 않게), _coverage.json에 기록')
     a = ap.parse_args()
     key = (os.environ.get('ALPHAVANTAGE_KEY') or '').strip()
     out = os.path.join(a.ledger, 'digest', 'calls')
     os.makedirs(out, exist_ok=True)
-    syms = [s.strip().upper() for s in a.tickers.split(',') if s.strip()] or top_tickers(a.top or 60)
-    quota = Quota(a.state)
-    now = dt.datetime.now(UTC).isoformat(timespec='seconds')
-    status = {'at': now, 'contract': 'claude/어닝콜-받는자리-계약-2026-12-05.md', 'items': []}
-    routes = open(os.path.join(out, '_routes.jsonl'), 'a', encoding='utf-8')
+    state = a.state or os.path.join(out, '.state')
+    cache = os.path.join(state, 'sec')
+    os.makedirs(cache, exist_ok=True)
+    inbox = os.path.join(WORK, 'inbox')
+    try:
+        os.makedirs(inbox, exist_ok=True)
+        os.chmod(WORK, 0o2775); os.chmod(inbox, 0o2775)
+    except OSError:
+        inbox = None
+    quota = Quota(state)
+    qmap = jload(os.path.join(state, 'av_qmap.json'), {})      # 티커별로 맞은 분기 방식(fiscal|calendar)
     cov_p = os.path.join(out, '_coverage.json')
-    cov = json.load(open(cov_p, encoding='utf-8')) if os.path.exists(cov_p) else {}
+    cov = jload(cov_p, {})                                    # 'SYM|발표일' → {result, tries:[날짜], …}
+    status = {'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'contract': 'claude/어닝콜-받는자리-계약-2026-12-05.md',
+              'got': [], 'inbox': [], 'av': {}}
+    routes = open(os.path.join(out, '_routes.jsonl'), 'a', encoding='utf-8')
 
     def log(**kw):
         routes.write(json.dumps({'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), **kw}, ensure_ascii=False) + '\n')
 
     tmp = tempfile.mkdtemp(prefix='earn-')
+    stage = os.path.join(tmp, 'up')
+    os.makedirs(stage)
     try:
+        # ① 들어온 함
+        paths = sorted(glob.glob(os.path.join(inbox, '*.txt'))) if inbox else []
+        if inbox and not a.no_drive:
+            paths += drive_inbox_pull(inbox)
+        status['inbox'] = ingest(sorted(set(paths)), out, stage, log)
+        for x in status['inbox']:
+            if x.get('result') == 'ok':
+                cov[f"{x['sym']}|{x['call_date']}"] = {'result': 'ok', 'route': x['route']}
+
+        # 대상 칸 만들기
+        rows = top100_rows()
+        rank = {r['t']: r['rank'] for r in rows}
+        syms = [s.strip().upper() for s in a.tickers.split(',') if s.strip()] or \
+               [r['t'] for r in sorted(rows, key=lambda r: r['rank'])[:a.top]]
+        cells, sec_fail = [], {}
         for sym in syms:
-            it = {'sym': sym}
-            info, why = sec_info(sym)
-            time.sleep(0.3)
-            if not info:
-                it.update(result='sec_fail', why=why); log(t=sym, route='sec', result='error', note=why)
-                status['items'].append(it); continue
-            it.update(call_date=info['call_date'], fiscal_q=info['fiscal_q'])
-            name = f"{info['call_date']}-{sym}.json"
-            if a.probe and cov.get(sym, {}).get('call_date') == info['call_date']:
-                it.update(result='have_probe'); status['items'].append(it); continue
-            if os.path.exists(os.path.join(out, name)):
-                it.update(result='have'); status['items'].append(it); continue
+            calls, why = sec_calls(sym, a.back, cache)
+            if not calls:
+                sec_fail[sym] = why
+                continue
+            for depth, c in enumerate(calls):
+                c['depth'], c['rank'] = depth, rank.get(sym, 999)
+                cells.append(c)
+
+        def due(c):
+            k = f"{c['sym']}|{c['call_date']}"
+            v = cov.get(k, {})
+            if v.get('result') == 'ok' or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")):
+                return False
+            tries = v.get('tries', [])
+            if not tries:
+                return True
+            last = dt.date.fromisoformat(tries[-1])
+            age = (TODAY - dt.date.fromisoformat(c['call_date'])).days
+            if age <= 14 + 14:  # 새 콜: D+1·2·4·7·14
+                n = len(tries)
+                return n <= len(RETRY_DAYS) and (TODAY - dt.date.fromisoformat(tries[0])).days >= RETRY_DAYS[min(n, len(RETRY_DAYS)) - 1]
+            return len(tries) < 2 and (TODAY - last).days >= OLD_RETRY
+
+        def exhausted(c):
+            v = cov.get(f"{c['sym']}|{c['call_date']}", {})
+            if v.get('result') != 'empty':
+                return False
+            n = len(v.get('tries', []))
+            age = (TODAY - dt.date.fromisoformat(c['call_date'])).days
+            return n > len(RETRY_DAYS) if age <= 28 else n >= 2
+
+        new = [c for c in cells if (TODAY - dt.date.fromisoformat(c['call_date'])).days <= 14]
+        old = [c for c in cells if c not in new]
+        order = sorted(new, key=lambda c: c['rank']) + sorted(old, key=lambda c: (c['depth'], c['rank']))
+        queue = [c for c in order if due(c)]
+
+        # ②·③ Alpha Vantage
+        for c in queue:
             if not key:
-                it.update(result='no_key', why='ALPHAVANTAGE_KEY 없음'); status['items'].append(it); continue
-            tries = [a.quarter] if a.quarter else list(dict.fromkeys([info['av_quarter'], info['cal_quarter'], prev_q(info['av_quarter'])]))
-            turns = None
-            for q in tries:
+                status['av']['stop'] = 'ALPHAVANTAGE_KEY 없음'
+                break
+            if quota.left() <= 0:
+                status['av']['stop'] = 'limit' if quota.blocked else f'오늘 {AV_CAP}회 다 씀'
+                break
+            k = f"{c['sym']}|{c['call_date']}"
+            mode = qmap.get(c['sym'])
+            cands = [c['fiscal'], c['calendar']] if mode != 'calendar' else [c['calendar'], c['fiscal']]
+            if not mode:
+                cands.append(prev_q(c['fiscal']))
+            cands = list(dict.fromkeys(cands))[: (1 if mode else 3)]
+            turns, got_q = None, None
+            for q in cands:
                 if quota.left() <= 0:
-                    it.update(result='quota', why=f'오늘 {AV_CAP}회 다 씀'); break
+                    break
                 t0 = time.time()
-                turns, url, res = av_transcript(sym, q, key)
+                turns, url, res, note = av_transcript(c['sym'], q, key)
                 quota.use()
-                log(t=sym, fq=q, route='R1-alphavantage', url=url, result=res, ms=int((time.time() - t0) * 1000))
-                if res == 'limit':
-                    it.update(result='limit'); break
+                log(t=c['sym'], call_date=c['call_date'], fq=q, route='R1-alphavantage', url=url, result=res,
+                    ms=int((time.time() - t0) * 1000), note=note)
+                if res in ('limit', 'premium'):
+                    quota.blocked = True
+                    status['av']['stop'] = f'{res}: {note}'
+                    break
                 if turns:
-                    it['av_quarter'] = q; break
+                    got_q = q
+                    break
                 time.sleep(1.2)
-            if not turns:
-                it.setdefault('result', 'empty')
-                if a.probe and it['result'] == 'empty':
-                    cov[sym] = {'call_date': info['call_date'], 'fiscal_q': info['fiscal_q'], 'result': 'empty', 'tried': tries}
-                status['items'].append(it); continue
-            prepared, qa = split(turns)
-            words = sum(len(r['text'].split()) for r in prepared + qa)
-            head = ' '.join(r['text'] for r in prepared[:4]).lower()
-            qword = ['first', 'second', 'third', 'fourth'][info['q_num'] - 1]
-            q_check = 'match' if re.search(qword + r' (fiscal )?quarter|q' + str(info['q_num']) + r'\b', head) else 'mismatch'
-            if a.probe:
-                cov[sym] = {'call_date': info['call_date'], 'fiscal_q': info['fiscal_q'], 'result': 'ok', 'av_quarter': it['av_quarter'],
-                            'q_check': q_check, 'words': words, 'qa': len(qa), 'date_src': info['date_src']}
-                it.update(result='probe_ok', q_check=q_check, words=words, qa=len(qa)); status['items'].append(it); continue
-            rel = f"{season(info['call_date'])}/{sym}-{info['call_date']}.txt"
-            local = os.path.join(tmp, 'up', rel)
-            os.makedirs(os.path.dirname(local), exist_ok=True)
-            with open(local, 'w', encoding='utf-8') as f:
-                f.write(f"# {sym} {info['company']} — {info['fiscal_q']} 어닝콜 (발표 {info['call_date']}) · 출처 Alpha Vantage {it['av_quarter']}\n\n")
-                for r in prepared + qa:
-                    f.write(f"{r['speaker']} ({r['role']}): {r['text']}\n\n")
-            doc = {'sym': sym, 'company': info['company'], 'fiscal_q': info['fiscal_q'], 'call_date': info['call_date'],
-                   'known_at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': 'Alpha Vantage EARNINGS_CALL_TRANSCRIPT',
-                   'url': url, 'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{DRIVE_BASE}/{rel}',
-                   'sec_url': info['sec_url'], 'av_quarter': it['av_quarter'], 'q_check': q_check, 'date_src': info['date_src']}
-            json.dump(doc, open(os.path.join(out, name), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            it.update(result='ok', q_check=q_check, date_src=info['date_src'], words=words, turns=len(prepared) + len(qa), prepared=len(prepared), qa=len(qa),
-                      speakers=len({r['speaker'] for r in prepared + qa}), text_path=doc['text_path'])
-            status['items'].append(it)
-        status['av_used_today'] = AV_CAP - quota.left()
-        if a.probe:
-            json.dump(cov, open(cov_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            status['coverage'] = {'ok': sum(v['result'] == 'ok' for v in cov.values()), 'empty': sum(v['result'] == 'empty' for v in cov.values()), 'of': len(syms)}
-        sp = os.path.join(out, '_probe_status.json' if a.probe else '_status.json')
-        json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            v = cov.setdefault(k, {})
+            if turns:
+                rws = to_rows(turns)
+                prepared, _ = split(rws)
+                if q_check_of(prepared, c['q_num']) == 'mismatch' and not mode and got_q == prev_q(c['fiscal']):
+                    # 앞 분기 콜을 잘못 집었을 수 있음 → 받지 않고 기록만
+                    v.update(result='empty', note='앞 분기 후보만 응답(분기 불일치)')
+                    v.setdefault('tries', []).append(TODAY.isoformat())
+                    continue
+                qmap[c['sym']] = 'fiscal' if got_q == c['fiscal'] else ('calendar' if got_q == c['calendar'] else qmap.get(c['sym'], ''))
+                res = write_call(c, rws, 'Alpha Vantage EARNINGS_CALL_TRANSCRIPT', url, 'R1-alphavantage', out, stage,
+                                 {'av_quarter': got_q})
+                cov[k] = {'result': 'ok', 'route': 'R1-alphavantage', 'fiscal_q': c['fiscal_q'], 'q_check': res['q_check']}
+                status['got'].append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal_q': c['fiscal_q'], **res})
+            elif not quota.blocked:
+                v.update(result='empty', fiscal_q=c['fiscal_q'], tried_q=cands)
+                v.setdefault('tries', []).append(TODAY.isoformat())
+
+        # 빈 칸 목록(GPT·제미나이 몫): 재시도가 끝났거나 SEC로 날짜를 못 정한 칸
+        missing = []
+        for c in order:
+            k = f"{c['sym']}|{c['call_date']}"
+            v = cov.get(k, {})
+            if exhausted(c):
+                missing.append({'sym': c['sym'], 'rank': c['rank'], 'company': c.get('company'), 'call_date': c['call_date'],
+                                'fiscal_q': c['fiscal_q'], 'date_src': c['date_src'], 'why': v.get('note') or 'Alpha Vantage 빈 응답(재시도 끝)'})
+        for sym, why in sec_fail.items():
+            missing.append({'sym': sym, 'rank': rank.get(sym, 999), 'call_date': None, 'fiscal_q': None, 'why': why})
+        for c in old:  # 외국 기업은 최근 1콜만 잡히므로 그 앞 분기도 빈 칸으로
+            if c['date_src'] == 'TOP100 earn' and c['depth'] == 0 and a.back:
+                missing.append({'sym': c['sym'], 'rank': c['rank'], 'call_date': None, 'fiscal_q': f'{c["fiscal_q"]} 앞 {a.back}분기',
+                                'why': '외국 기업 — SEC 공시로 지난 발표일을 못 정함(앞 분기들)'})
+        missing.sort(key=lambda m: (m['rank'], m.get('call_date') or ''))
+
+        total = len(order)
+        have = sum(1 for c in order if cov.get(f"{c['sym']}|{c['call_date']}", {}).get('result') == 'ok'
+                   or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")))
+        latest = [c for c in order if c['depth'] == 0]
+        have_latest = sum(1 for c in latest if cov.get(f"{c['sym']}|{c['call_date']}", {}).get('result') == 'ok'
+                          or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")))
+        status['progress'] = {'cells': total, 'have': have, 'latest_have': have_latest, 'latest_of': len(latest),
+                              'missing': len(missing), 'queue_left': max(0, len([c for c in order if due(c)])),
+                              'av_used_today': AV_CAP - quota.left() if not quota.blocked else 'blocked'}
+        jsave(cov_p, cov)
+        jsave(os.path.join(state, 'av_qmap.json'), qmap)
+        jsave(os.path.join(out, '_missing.json'), {'at': status['at'], 'items': missing})
+        jsave(os.path.join(out, '_status.json'), status)
+        if os.path.isdir(WORK):
+            try:
+                jsave(os.path.join(WORK, '_missing.json'), {'at': status['at'], 'items': missing})
+            except OSError:
+                pass
         if not a.no_drive:
-            os.makedirs(os.path.join(tmp, 'up'), exist_ok=True)
-            shutil.copy(sp, os.path.join(tmp, 'up', '_probe_status.json' if a.probe else '_status.json'))
-            for extra in ('_coverage.json', '_routes.jsonl'):
-                if os.path.exists(os.path.join(out, extra)):
-                    shutil.copy(os.path.join(out, extra), os.path.join(tmp, 'up', extra))
-            status['drive'] = drive_push(os.path.join(tmp, 'up'))
-            json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            routes.flush()
+            for extra in ('_status.json', '_coverage.json', '_missing.json', '_routes.jsonl'):
+                shutil.copy(os.path.join(out, extra), os.path.join(stage, extra))
+            status['drive'] = drive_push(stage)
+            jsave(os.path.join(out, '_status.json'), status)
     finally:
         routes.close()
         shutil.rmtree(tmp, ignore_errors=True)
-    print(json.dumps(status, ensure_ascii=False))
+    print(json.dumps({k: status.get(k) for k in ('progress', 'av', 'drive')} | {'got': len(status['got']), 'inbox': len(status['inbox'])}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
