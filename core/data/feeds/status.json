@@ -16,14 +16,14 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-05T12:10:54+09:00",
+  "at": "2026-12-05T18:10:55+09:00",
   "blogs": {
    "doctordk": {
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-04T18:50:53+09:00",
-    "new": 50,
+    "last_post": "2026-12-05T13:44:20+09:00",
+    "new": 1,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -32,7 +32,7 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-04T09:36:19+09:00",
-    "new": 50,
+    "new": 0,
     "nick": "이그전(추정)",
     "stale": false
    },
@@ -41,7 +41,7 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-04T08:00:00+09:00",
-    "new": 50,
+    "new": 0,
     "nick": "오일전문가(임인홍)",
     "stale": false
    },
@@ -50,7 +50,7 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-05T07:49:53+09:00",
-    "new": 50,
+    "new": 0,
     "nick": "메르",
     "stale": false
    },
@@ -59,7 +59,7 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-04T21:25:36+09:00",
-    "new": 50,
+    "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -68,15 +68,15 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-04T19:00:29+09:00",
-    "new": 50,
+    "new": 0,
     "nick": "농구천재(추정)",
     "stale": false
    }
   },
   "blogs_ok": 6,
-  "events_added": 300,
+  "events_added": 1,
   "fail_streak": 0,
-  "last_ok": "2026-12-05T12:10:54+09:00",
+  "last_ok": "2026-12-05T18:10:55+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
