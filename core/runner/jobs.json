@@ -6358,6 +6358,28 @@
      ]
     }
    ]
+  },
+  {
+   "name": "earnings-diag",
+   "lane": "quick",
+   "priority": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-05T13:05",
+   "once_until": "2026-12-05T18:00",
+   "cmd": [
+    "python3 -c \"import json,os,glob;R=os.environ['RUNNER_ROOT'];o=[];[o.append(f+': '+json.dumps((json.load(open(f)) or {}).get('earnings-collect'),ensure_ascii=False)) for f in glob.glob(R+'/state/state-*.json')];L=R+'/logs/earnings-collect.log';o.append('--- log tail');o.append(open(L,errors='replace').read()[-3000:] if os.path.exists(L) else '(로그 없음)');q=R+'/state/queue';o.append('queue: '+str(os.listdir(q) if os.path.isdir(q) else []));open('core/ops/earnings_diag.txt','w').write(chr(10).join(o))\""
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/ops/earnings_diag.txt"
+    ],
+    "message": "어닝콜 수집 진단 {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 20,
+   "note": "12/5 12:30 earnings-collect 결과가 드라이브에 안 보여 상태·로그 끝만 한 번 봄(키 없음, 원문 없음). 끝나면 지움"
   }
  ],
  "server": {
