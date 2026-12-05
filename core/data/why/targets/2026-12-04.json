@@ -1,0 +1,260 @@
+{
+ "date": "2026-12-04",
+ "made": "2026-12-05 12:24",
+ "by": "why_targets.py",
+ "board": "/home/claude/seoks/data/board/2026-12-04.json",
+ "items": [
+  {
+   "t": "COHR",
+   "chg": -9.53,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Coherent Corp"
+  },
+  {
+   "t": "ORCL",
+   "chg": -9.44,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Oracle Corp"
+  },
+  {
+   "t": "FTNT",
+   "chg": 8.31,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Fortinet Inc"
+  },
+  {
+   "t": "AMD",
+   "chg": -8.14,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Advanced Micro Devices Inc"
+  },
+  {
+   "t": "NVDA",
+   "chg": -7.91,
+   "why_for": [
+    "시총 상위 ±3%"
+   ],
+   "name": "NVIDIA Corp"
+  },
+  {
+   "t": "AVGO",
+   "chg": -7.89,
+   "why_for": [
+    "시총 상위 ±3%"
+   ],
+   "name": "Broadcom Inc"
+  },
+  {
+   "t": "AKAM",
+   "chg": 7.28,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Akamai Technologies Inc"
+  },
+  {
+   "t": "F",
+   "chg": 5.83,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Ford Motor Co"
+  },
+  {
+   "t": "TSM",
+   "chg": -4.69,
+   "why_for": [
+    "Bridge 모델 보유·관심 ±3%"
+   ]
+  },
+  {
+   "t": "TXN",
+   "chg": -4.22,
+   "why_for": [
+    "Bridge 모델 보유·관심 ±3%"
+   ]
+  },
+  {
+   "t": "MSFT",
+   "chg": -3.71,
+   "why_for": [
+    "시총 상위 ±3%"
+   ],
+   "name": "Microsoft Corp"
+  },
+  {
+   "t": "TSLA",
+   "chg": -3.35,
+   "why_for": [
+    "시총 상위 ±3%"
+   ],
+   "name": "Tesla Inc"
+  },
+  {
+   "t": "APH",
+   "chg": -3.35,
+   "why_for": [
+    "Bridge 모델 보유·관심 ±3%"
+   ]
+  },
+  {
+   "t": "VRSN",
+   "chg": 3.27,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "GEN",
+   "chg": 3.03,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "SJM",
+   "chg": 2.7,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "EW",
+   "chg": 2.58,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "DGX",
+   "chg": 2.2,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "BIIB",
+   "chg": -2.18,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "SN",
+   "chg": 1.83,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "REGN",
+   "chg": 1.74,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "AMGN",
+   "chg": 1.64,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "CDW",
+   "chg": 1.53,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "ADP",
+   "chg": 1.47,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "LH",
+   "chg": 1.4,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "OMC",
+   "chg": 1.3,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "AWK",
+   "chg": 1.13,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "BBY",
+   "chg": 1.13,
+   "why_for": [
+    "52주 신고가"
+   ]
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLV",
+   "chg": 1.57,
+   "chg_1m": -2.26,
+   "why_for": [
+    "1일 상위"
+   ]
+  },
+  {
+   "s": "XLRE",
+   "chg": 1.07,
+   "chg_1m": -1.68,
+   "why_for": [
+    "1일 상위"
+   ]
+  },
+  {
+   "s": "XLI",
+   "chg": -0.96,
+   "chg_1m": 0.7,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLK",
+   "chg": -3.76,
+   "chg_1m": -8.89,
+   "why_for": [
+    "1일 하위",
+    "1개월 하위"
+   ]
+  },
+  {
+   "s": "XLC",
+   "chg": -0.55,
+   "chg_1m": 2.92,
+   "why_for": [
+    "1개월 상위"
+   ]
+  }
+ ],
+ "note": [
+  "신저가 목록 없음 — 현황판 nl_list 없음(O-seoks-신저가목록 전)·공동 시세 풀 없는 곳"
+ ]
+}

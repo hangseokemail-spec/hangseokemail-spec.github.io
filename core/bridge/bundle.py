@@ -435,6 +435,22 @@ def main():
     except Exception as e:  # noqa — 보조판 때문에 묶음이 멈추면 안 된다
         print(f'주의 · 매크로 보조판 못 읽음: {e}')
 
+    # ---------------- 원인 카드(O-hq-원인카드 12/5 — 종목 원인은 풍향계 4절이 한 번만 찾고 여기서는 읽기만)
+    try:
+        wc = get(f'core/data/why/{US}.json', 'why', local=f'core/data/why/{US}.json')
+        if wc.get('items') or wc.get('sectors'):
+            A(f"\n## 9-3. 원인 카드 — 미국 {US} (core/data/why/, 풍향계 4절이 {wc.get('made')}에 씀 · 종목 원인은 이 문장 그대로, 따로 찾지 않는다)\n")
+            for it in wc.get('items') or []:
+                src = ', '.join(s.split('|')[0] for s in (it.get('src') or []))
+                A(f"- {it.get('t')} {fmt(it.get('chg'))}% [{it.get('kind', '기타')}·{it.get('sure', '확인')}] {it.get('why')}" + (f" — {src}" if src else ''))
+            for s in wc.get('sectors') or []:
+                src = ', '.join(x.split('|')[0] for x in (s.get('src') or []))
+                A(f"- [섹터] {s.get('s')}: {s.get('why')}" + (f" — {src}" if src else ''))
+        else:
+            A(f"\n## 9-3. 원인 카드 — 미국 {US} 카드 없음(풍향계 4절 전이거나 12/8 판 전). 원인이 꼭 필요한 종목만 자리 규칙대로 찾는다.\n")
+    except Exception as e:  # noqa — 카드 때문에 묶음이 멈추면 안 된다
+        print(f'주의 · 원인 카드 못 읽음: {e}')
+
     A('\n## 10. 일정\n')
     A(f'- 미국 휴장·조기 폐장(core/calendar.json): 휴장 {[d for d in CAL["closed"] if d >= US][:4]}, 조기 폐장 {CAL.get("half_days")}')
     A('- 확인된 일정(Paper·SEOKONOMY·모델 기록): 12/9 FOMC 결과, 12/9 AVGO 실적, 12/14 ORCL 실적, 12/17 MU 실적, 12/7 LLY 이노베이션 데이')
@@ -454,9 +470,9 @@ def main():
 
 # 자리별 묶음(12/1 O-hq-12월1일판단 ⑥ — 분석가마다 필요한 절만, COMMITTEE.md 1절 표). 커밋하지 않는 /tmp에 둔다.
 # 전체 묶음이 원본이고(publish.py 숫자 검사도 전체 묶음), 자리 묶음에 없는 절이 필요하면 전체 묶음에서 그 절만 찾아 읽는다.
-SEATS = {'A': ['0', '1', '2', '5', '8', '9', '9-1', '9-2', '10', '11'],
-         'B': ['0', '1', '3', '4', '6', '7', '8', '9', '10', '11'],
-         'C': ['0', '2', '3', '8', '9', '9-1', '9-2', '10', '11']}
+SEATS = {'A': ['0', '1', '2', '5', '8', '9', '9-1', '9-2', '9-3', '10', '11'],
+         'B': ['0', '1', '3', '4', '6', '7', '8', '9', '9-3', '10', '11'],
+         'C': ['0', '2', '3', '8', '9', '9-1', '9-2', '9-3', '10', '11']}
 
 
 def write_seats(text, out):
