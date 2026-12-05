@@ -38,10 +38,12 @@
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "1b9f62d8f959",
-  "updated": "2026-12-04 18:55 KST",
-  "open": [],
-  "pending": false,
+  "hash": "cf0ac35d5ef5",
+  "updated": "2026-12-05 09:56 KST",
+  "open": [
+   "O-hq-VIX수정판-1205"
+  ],
+  "pending": true,
   "done_hash": "0b08c016e6e8"
  },
  "picker": {
