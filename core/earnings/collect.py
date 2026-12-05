@@ -211,6 +211,7 @@ def main():
     ap.add_argument('--state', default='')
     ap.add_argument('--quarter', default='', help='시험용: Alpha Vantage 분기를 강제(예 2024Q1)')
     ap.add_argument('--no-drive', action='store_true')
+    ap.add_argument('--probe', action='store_true', help='덮는지만 확인 — 받는 자리에 떨구지 않음(새 판 소화가 옛 콜을 읽지 않게), _coverage.json에 기록')
     a = ap.parse_args()
     key = (os.environ.get('ALPHAVANTAGE_KEY') or '').strip()
     out = os.path.join(a.ledger, 'digest', 'calls')
@@ -220,6 +221,8 @@ def main():
     now = dt.datetime.now(UTC).isoformat(timespec='seconds')
     status = {'at': now, 'contract': 'claude/어닝콜-받는자리-계약-2026-12-05.md', 'items': []}
     routes = open(os.path.join(out, '_routes.jsonl'), 'a', encoding='utf-8')
+    cov_p = os.path.join(out, '_coverage.json')
+    cov = json.load(open(cov_p, encoding='utf-8')) if os.path.exists(cov_p) else {}
 
     def log(**kw):
         routes.write(json.dumps({'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), **kw}, ensure_ascii=False) + '\n')
@@ -235,6 +238,8 @@ def main():
                 status['items'].append(it); continue
             it.update(call_date=info['call_date'], fiscal_q=info['fiscal_q'])
             name = f"{info['call_date']}-{sym}.json"
+            if a.probe and cov.get(sym, {}).get('call_date') == info['call_date']:
+                it.update(result='have_probe'); status['items'].append(it); continue
             if os.path.exists(os.path.join(out, name)):
                 it.update(result='have'); status['items'].append(it); continue
             if not key:
@@ -254,12 +259,19 @@ def main():
                     it['av_quarter'] = q; break
                 time.sleep(1.2)
             if not turns:
-                it.setdefault('result', 'empty'); status['items'].append(it); continue
+                it.setdefault('result', 'empty')
+                if a.probe and it['result'] == 'empty':
+                    cov[sym] = {'call_date': info['call_date'], 'fiscal_q': info['fiscal_q'], 'result': 'empty', 'tried': tries}
+                status['items'].append(it); continue
             prepared, qa = split(turns)
             words = sum(len(r['text'].split()) for r in prepared + qa)
             head = ' '.join(r['text'] for r in prepared[:4]).lower()
             qword = ['first', 'second', 'third', 'fourth'][info['q_num'] - 1]
             q_check = 'match' if re.search(qword + r' (fiscal )?quarter|q' + str(info['q_num']) + r'\b', head) else 'mismatch'
+            if a.probe:
+                cov[sym] = {'call_date': info['call_date'], 'fiscal_q': info['fiscal_q'], 'result': 'ok', 'av_quarter': it['av_quarter'],
+                            'q_check': q_check, 'words': words, 'qa': len(qa), 'date_src': info['date_src']}
+                it.update(result='probe_ok', q_check=q_check, words=words, qa=len(qa)); status['items'].append(it); continue
             rel = f"{season(info['call_date'])}/{sym}-{info['call_date']}.txt"
             local = os.path.join(tmp, 'up', rel)
             os.makedirs(os.path.dirname(local), exist_ok=True)
@@ -276,11 +288,17 @@ def main():
                       speakers=len({r['speaker'] for r in prepared + qa}), text_path=doc['text_path'])
             status['items'].append(it)
         status['av_used_today'] = AV_CAP - quota.left()
-        sp = os.path.join(out, '_status.json')
+        if a.probe:
+            json.dump(cov, open(cov_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            status['coverage'] = {'ok': sum(v['result'] == 'ok' for v in cov.values()), 'empty': sum(v['result'] == 'empty' for v in cov.values()), 'of': len(syms)}
+        sp = os.path.join(out, '_probe_status.json' if a.probe else '_status.json')
         json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         if not a.no_drive:
             os.makedirs(os.path.join(tmp, 'up'), exist_ok=True)
-            shutil.copy(sp, os.path.join(tmp, 'up', '_status.json'))
+            shutil.copy(sp, os.path.join(tmp, 'up', '_probe_status.json' if a.probe else '_status.json'))
+            for extra in ('_coverage.json', '_routes.jsonl'):
+                if os.path.exists(os.path.join(out, extra)):
+                    shutil.copy(os.path.join(out, extra), os.path.join(tmp, 'up', extra))
             status['drive'] = drive_push(os.path.join(tmp, 'up'))
             json.dump(status, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     finally:

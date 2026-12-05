@@ -547,3 +547,4 @@ index e1e811d..b224040 100755
 - 회신: 수집 채팅이 받는 자리 준비를 마치면 `replylog.py add O-hq-어닝콜수집 …` 한 줄.
 - 실행: 어닝콜 수집 채팅(전략실 채팅) — A 실행기 몫 아님
 - 진행(12/5 10:55 수집 채팅): 수집기 `core/earnings/collect.py`(규칙 `core/earnings/README.md`) — 받는 자리 계약 그대로. 서버 `earnings-collect` 11:00 뒤 한 번 시험 3콜(MSFT·GOOGL·META). 작업공간 시험: SEC 발표일·회계 분기 7곳 맞음, Alpha Vantage 응답 틀(demo 키 IBM) 확인.
+- 12/5 11:25 시험 3콜 도착: 드라이브 `AI/경제 리포트함/어닝콜/2026Q4/` MSFT-2026-10-28(FY2027Q1)·GOOGL-2026-10-28(FY2026Q3)·META-2026-10-21(FY2026Q3), 분기 맞음, seoks-ledger `digest/calls/` 정리본. **새 판 소화 쪽 확인 차례.** 60곳 덮는지 확인(`--probe`)은 석스님 확인 뒤.
