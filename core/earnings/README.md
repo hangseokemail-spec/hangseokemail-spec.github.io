@@ -1,27 +1,43 @@
 # 어닝콜 전문 수집 — 규칙 원본 (주문 O-hq-어닝콜수집, 2026-12-05)
 
-석스님: "시총 60위까지는 어닝콜 전문을 수집해 보려고 해. 가장 중요한 등급의 고급 자료가 될 듯" · "어떤 루트를 통해서 수집했는지 다 기록 … 자동화 시킬 수 있는지 여부를 파악" · "이렇게 해도 안 되면 나한테 말하면 내가 긁어다 줄게".
-**받는 자리는 계약대로**(프로젝트 문서 `claude/어닝콜-받는자리-계약-2026-12-05.md`, 주문 `core/orders/hq.md` O-hq-어닝콜수집) — 새 금융 판(석스 브리프·석코노미)이 그 자리에서 바로 읽는다. 수집 방법은 이 파일이 정한다.
+석스님: "시총 60위까지는 어닝콜 전문을 수집해 보려고 해. 가장 중요한 등급의 고급 자료가 될 듯" · 12:07 "바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI한테 … 데이터 잘 보관해놓고 … 산업의 변화 흐름, 우리의 가설 검증, 전체 케파 확인 등 써먹을 일이 너무 많은 자료".
+받는 자리는 계약대로(프로젝트 문서 `claude/어닝콜-받는자리-계약-2026-12-05.md`). 쓰는 법은 프로젝트 문서 `claude/어닝콜-활용계획-1판-2026-12-05.md`.
 
 ## 1. 받는 자리 (계약 — 바꾸지 않는다)
-1. 원문(영구): 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일 YYYY-MM-DD>.txt` — `<YYYY>Q<n>`은 **발표일이 속한 달력 분기(실적 시즌)**. 회계 분기는 정리본 `fiscal_q`.
-2. 정리본(비공개): seoks-ledger `digest/calls/<발표일>-<티커>.json` = `{sym, company, fiscal_q, call_date, known_at(UTC ISO), source, url, sections:{prepared:[{speaker, role, text}], qa:[…]}, text_path}` (+ 덧붙임 `sec_url`·`av_quarter`·`q_check`·`date_src`).
-3. 공개 저장소·공개 화면에는 원문을 두지 않는다(저작권·약관). 키는 서버 비밀값에만.
-- 수집 기록(원문 없음): seoks-ledger `digest/calls/_status.json`(마지막 실행 결과, 드라이브 `어닝콜/_status.json`에도) · `digest/calls/_routes.jsonl`(시도한 길 모두 — 실패 포함, 자동화 판정 재료).
-- 석스님이 손으로 긁어 준 것: 드라이브 같은 자리·같은 이름 규칙(.txt) — 정리본은 다음 수집기 실행이 만든다(경로 `M-manual`, 남은 일).
+1. 원문(영구): 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt` — `<YYYY>Q<n>` = 발표일이 속한 달력 분기(실적 시즌).
+2. 정리본(비공개): seoks-ledger `digest/calls/<발표일>-<티커>.json` = 계약 칸 + `backfill`·`route`·`q_check`·`date_src`·`sec_url`·`av_quarter`·`stats`(단어·발언 수·Alpha Vantage 감성 평균 — 발표/Q&A), 발언 줄마다 `sentiment`(있으면).
+3. **`backfill: true`** = 발표 7일 넘어 받은 지난 콜(보관·분석용). **새 판 저녁 소화는 `backfill: false`만 카드로 읽는다** — 지난 콜 수백 개를 한꺼번에 읽어 토큰을 쓰지 않게.
+4. 공개 저장소·공개 화면에는 원문을 두지 않는다. 키는 서버 비밀값에만.
+- 기록(원문 없음, 드라이브 `어닝콜/`에도 같은 이름): `_status.json`(마지막 실행) · `_coverage.json`(칸마다 결과) · `_missing.json`(빈 칸 — GPT·제미나이 몫, 서버 `/srv/seoks/data/earnings/_missing.json`에도) · `_routes.jsonl`(시도한 길 모두).
 
-## 2. 수집기 — `core/earnings/collect.py` (서버 작업 `earnings-collect`, 토큰 0)
-- 발표일: SEC 8-K 항목 2.02 날짜(미국) · 외국 기업(6-K)은 TOP100 `earn`. 회계 분기: 최근 10-K 결산월로 계산.
-- R1 Alpha Vantage `EARNINGS_CALL_TRANSCRIPT`(`ALPHAVANTAGE_KEY`, 무료 하루 25회 → 23회까지, 서버 상태 `state/earnings/av_quota.json`). 분기 후보 회계 → 달력 → 앞 분기 최대 3회.
-- 분기 맞음 점검 `q_check`: 앞부분 발언에 '<n>번째 quarter'가 있으면 match. mismatch면 카드에 쓰기 전 확인.
-- 이미 있는 정리본은 건너뛴다(다시 돌려도 됨).
+## 2. 수집기 — `core/earnings/collect.py` (서버 작업 `earnings-collect`, 매일 09:40·17:10, 토큰 0)
+1. **들어온 함**: 서버 `/srv/seoks/data/earnings/inbox/*.txt`(GPT·제미나이) + 드라이브 `어닝콜/_inbox/*.txt`(석스님 손) → 받는 자리 두 곳에 넣고 `done/`으로(틀린 것은 `bad/`).
+2. **새 콜**(발표 14일 안): Alpha Vantage 재시도 D+1·2·4·7·14.
+3. **메우기**: 시총 1~100 순서로 각 회사 최근 콜 전부 → 그 앞 3분기. 지난 콜이 비면 14일 뒤 한 번 더, 그다음 빈 칸 확정.
+- R1 Alpha Vantage `EARNINGS_CALL_TRANSCRIPT`(무료 하루 25회 → 23회). 티커마다 맞은 분기 방식(회계·달력)을 `av_qmap.json`에 적어 다음부터 1회. 한도·유료 안내(`Information`)는 그 자리에서 멈추고 앞부분을 기록.
+- 발표일·회계 분기: SEC 8-K 2.02(같은 분기 고침 공시 45일 안은 하나로) + 최근 10-K 결산월. 외국 기업(6-K)은 TOP100 `earn`으로 최근 1콜만 — 앞 분기는 빈 칸 목록으로.
+- 속도: 100곳×4분기 ≈ 400칸, 하루 23회 → 최근 콜 약 5일, 전부 약 3주(1월 하순 실적 시즌 전에 끝).
 
-## 3. 단계 (계약 순서)
-1. **시험 3콜** MSFT·GOOGL·META — 12/5 11:25 `earnings-collect` 성공(셋 다 첫 분기 후보에서 받음·분기 맞음, 8천~9.6천 단어, Q&A 25~30줄) → 새 판 소화가 카드로 읽는지 확인. 수집기에 `--probe`(받는 자리에 떨구지 않고 덮는지만 `_coverage.json`에) 있음 — 60곳 확인을 돌릴지는 석스님 확인 뒤.
-2. **정찰·판정**(12월): 제미나이 = 60곳 경로 지도, 계약 밖 길(IR·SEC 첨부·공개 사이트) / 클로드 계정 B = 경로별 자동화 판정·빈칸 목록 / GPT = R1이 비는 회사의 대체 경로 수집기 시험. 결과 편지는 `core/signal/hq/inbox/`(GPT·제미나이는 서버 우편함).
-3. **1월 하순 실적 시즌부터 60개 상시**: `earnings-collect`를 cron으로(`core/data/earnings_cal.json`에서 전날 발표한 60곳만) — 하루 25회 안에 충분.
-- 유료 원천이 필요하면 석스님께 한 줄로 여쭌다. 끝내 비는 칸은 석스님 손 목록(티커·분기·링크).
+## 3. 들어온 함 틀 (GPT·제미나이·석스님 손 공통)
+파일 이름 `<티커>-<발표일>.txt`, 맨 위 머리 줄 + 발언 줄(빈 줄로 나눔):
+```
+# sym: TSM
+# company: Taiwan Semiconductor Manufacturing
+# call_date: 2026-10-15
+# fiscal_q: FY2026Q3
+# route: R3-ir
+# url: https://…(키·토큰 없는 주소)
+# by: gemini
 
-## 4. 경로 이름 (`_routes.jsonl`에 이 이름만)
-R1-alphavantage · R2-sec(8-K·6-K EX-99 준비 발언) · R3-ir(회사 IR 공식 녹취) · R4-public(로그인 없는 공개 페이지 — robots 허용·약관 OK일 때만) · R5-audio(웹캐스트 받아쓰기 — 판정만) · R6-mail(시킹알파 메일 알림 — 지메일은 본부) · M-manual(석스님).
+C.C. Wei (Chairman and CEO): …
+Jane Doe (Analyst, Morgan Stanley): …
+```
+- 애널리스트 줄의 괄호에는 꼭 `Analyst`를 넣는다(Q&A를 거기서 나눔). 2,500단어 아래·머리 틀림은 `bad/`.
+
+## 4. 경로 이름 (`route`)
+R1-alphavantage · R2-sec(8-K·6-K EX-99 준비 발언) · R3-ir(회사 IR 공식 녹취·PDF) · R4-public(로그인 없는 공개 페이지 — robots 허용·약관 OK, 서버 스크립트로 하루 30쪽 아래) · R5-audio(웹캐스트 받아쓰기 — 판정만) · R6-mail(시킹알파 메일 — 지메일은 본부) · M-manual(석스님).
 **금지**: 로그인 유료 사이트 자동 긁기(시킹알파 포함), 캡차·봇 차단 우회, 키 값을 파일·편지·로그에 쓰기.
+
+## 5. 기록
+- 12/5 11:00·11:25 시험 3콜(MSFT·GOOGL·META) 성공 — 첫 분기 후보에서 받음·분기 맞음, 8천~9.6천 단어, Q&A 25~30줄. 첫 실행은 파일마다 드라이브 올리기가 4분씩 걸려 시한에 끊김 → 한 번에 올리기로 고침.
+- 12/5 계정 B 1차 판정(허브 `core/signal/hq/inbox/20261205-1050-b-earnings-자동화판정.md`)에서 받은 것: 분기 방식 기억(av_qmap)·유료 안내와 한도 구분·앞 분기 메우기·재시도 간격.
