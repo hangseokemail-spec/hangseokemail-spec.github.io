@@ -23,15 +23,14 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "873246ad8b6a",
-  "updated": "2026-12-05 12:12 KST",
+  "hash": "f135de0603aa",
+  "updated": "2026-12-05 12:25 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
    "O-hq-공동시세풀-2",
    "O-bridge-국내ETF괴리",
    "O-hq-공공데이터3",
-   "O-hq-원인카드",
    "O-bridge-확신80"
   ],
   "pending": true,
@@ -42,7 +41,7 @@
   "updated": "2026-12-05 12:21 KST",
   "open": [],
   "pending": false,
-  "done_hash": "0b08c016e6e8"
+  "done_hash": "d4840fc0fe6b"
  },
  "picker": {
   "hash": "3d9bb2219e30",
