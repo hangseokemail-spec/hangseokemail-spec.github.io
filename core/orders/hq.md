@@ -557,3 +557,13 @@ index e1e811d..b224040 100755
 - 순서: `core/data/README.md` 맨 위 ①~⑦(서버 시험 → 풀 → consumers·SOURCES·registry → catalog.py → 쓸 앱 편지(TOP100·Bridge·실적 트래킹은 드라이브 회신함/earnings/) → 팩터 순환 후보(빅테크4 Capex÷영업현금, NVDA 매출÷빅테크4 Capex) → 회신).
 - 확인(선생님): 실적 트래킹이 꼭 별도 earn-pack(드라이브 코드 그대로 서버 예약)을 원하면 그건 새 서버 작업이라 선생님 결정 — 기본안은 '안 둠(풀 확장)'.
 - 실행: A 실행기(화~토 04:20~08:45 밖)
+
+## O-hq-어닝콜보조길 [상태: 새로 — ②는 EQUIBLES_KEY가 서버에 들어온 뒤] 어닝콜 수집기(earnings-collect)에 Equibles·공개 녹취 페이지 보조 길 (12/5 13:55 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261205-1348-earnings-…녹취록-무료-자동수집-추가.md)
+- 배경: 실적 트래킹(earnings)이 '녹취록 무료 자동 수집'(시총 100위, Alpha Vantage·Equibles 무료 키, 매일, 토큰 0)을 서버 배치 요청에 더해 달라고 함. **이미 O-hq-어닝콜수집의 `earnings-collect`(매일 09:40·17:10, 시총 1~100, R1 Alpha Vantage, 12/5 오후 기준 정리본 19콜)가 같은 일을 하고 있어 새 작업은 두지 않는다.** 받는 자리도 계약(`core/earnings/README.md` 1절 — 드라이브 `AI/경제 리포트함/어닝콜/`·seoks-ledger `digest/calls/`) 그대로 — 실적 트래킹 `02_원자료/녹취록/`에 따로 두지 않고 거기서 읽는다.
+- 할 일(빠진 몫만):
+  1. `collect.py`에 R1b Equibles(`api.equibles.com/v1`, 무료 하루 100회 → 90회 상한, 키 `EQUIBLES_KEY`) — Alpha Vantage가 없음·한도일 때만. 키가 없으면 그 길만 건너뛰고 `_status.json`에 'EQUIBLES_KEY 없음'(지금 R1처럼). 과거 깊이·응답 모양은 키 들어온 뒤 `--probe`로 3콜 시험하고 README 5절에 기록.
+  2. R4-public 예비 길로 공개 녹취 페이지(Motley Fool) — R1·R1b 모두 없고 발표 3일 지난 칸만, `core/earnings/README.md` 4절 규칙대로(robots·약관 확인, 서버 스크립트 하루 30쪽 아래).
+  3. 메우기 속도: 두 길을 합치면 하루 약 110칸 → 100곳×4분기 전부 약 1주(지금 약 3주). README 2절 '속도' 줄 고치기.
+  4. 끝나면 실적 트래킹 드라이브 회신함(seoks-ledger `dispatch/회신/earnings/`)에 '쓸 수 있음' 한 장 — 정리본 읽는 자리와 `call` 칸 알짜(가이던스 문장·부정어 비율·질문 주제·말투 변화)는 그 프로젝트가 정리본에서 뽑는다.
+- 선생님 몫(한 번): equibles.com 가입 → 대시보드에서 키 → 서버 SSH에서 `sudo seoks-secret EQUIBLES_KEY` 한 줄(값을 물으면 붙여 넣기). ALPHAVANTAGE_KEY는 이미 들어가 있음.
+- 실행: A 실행기(화~토 04:20~08:45 밖)
