@@ -15,6 +15,73 @@
    "fiscal.ai"
   ]
  },
+ "feed-blogs": {
+  "at": "2026-12-05T12:10:54+09:00",
+  "blogs": {
+   "doctordk": {
+    "channel": "군포금융치료센터",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-04T18:50:53+09:00",
+    "new": 50,
+    "nick": "의교창(추정)",
+    "stale": false
+   },
+   "egzion": {
+    "channel": "이그전: 이은택의 매크로 투자 전략",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-04T09:36:19+09:00",
+    "new": 50,
+    "nick": "이그전(추정)",
+    "stale": false
+   },
+   "oilpro1": {
+    "channel": "오일전문가",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-04T08:00:00+09:00",
+    "new": 50,
+    "nick": "오일전문가(임인홍)",
+    "stale": false
+   },
+   "ranto28": {
+    "channel": "메르의 블로그",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-05T07:49:53+09:00",
+    "new": 50,
+    "nick": "메르",
+    "stale": false
+   },
+   "ssh_fedinsight": {
+    "channel": "매크로 비욘드(성상현)",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-04T21:25:36+09:00",
+    "new": 50,
+    "nick": "매크로 비욘드(레오성)",
+    "stale": false
+   },
+   "tosoha1": {
+    "channel": "이것 또한 지나가리라",
+    "fail": 0,
+    "items": 50,
+    "last_post": "2026-12-04T19:00:29+09:00",
+    "new": 50,
+    "nick": "농구천재(추정)",
+    "stale": false
+   }
+  },
+  "blogs_ok": 6,
+  "events_added": 300,
+  "fail_streak": 0,
+  "last_ok": "2026-12-05T12:10:54+09:00",
+  "ok": true,
+  "tier": "neighbor_blog",
+  "total": 6,
+  "weight": 1.2
+ },
  "feed-industry": {
   "at": "2026-12-02T18:42:09+09:00",
   "customs": "ok",
