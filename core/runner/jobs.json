@@ -115,12 +115,14 @@
    "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/feed-sec"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/feed-sec"
+     ]
+    }
+   ],
    "cron": [
     "42 6 * * 2-6",
     "30 22 * * 1-5"
@@ -152,12 +154,14 @@
    "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/feed-macro"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/feed-macro"
+     ]
+    }
+   ],
    "cron": [
     "5 6 * * 2-6",
     "5 18 * * *"
@@ -188,12 +192,14 @@
    "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/feed-industry"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/feed-industry"
+     ]
+    }
+   ],
    "cron": [
     "25 18 * * *"
    ],
@@ -223,12 +229,14 @@
    "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/feed-reports"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/feed-reports"
+     ]
+    }
+   ],
    "cron": [
     "52 * * * *"
    ],
@@ -260,12 +268,14 @@
    "once_until": "2026-12-03T04:00",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/feed-blogs"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/feed-blogs"
+     ]
+    }
+   ],
    "cron": [
     "40 5 * * *",
     "10 12,18,22 * * *"
@@ -4222,12 +4232,14 @@
    "name": "key-health",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "watch": {
-    "repo": "hangseokemail-spec.github.io",
-    "paths": [
-     "core/runner/triggers/key-health"
-    ]
-   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/triggers/key-health"
+     ]
+    }
+   ],
    "cron": [
     "5 19 * * *",
     "50 7 * * *"
