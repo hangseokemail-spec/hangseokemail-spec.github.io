@@ -24,6 +24,7 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 DRIVE_BASE = 'AI/경제 리포트함/어닝콜'
 WORK = os.environ.get('EARN_WORK', '/srv/seoks/data/earnings')  # GPT·제미나이가 넣는 inbox/, 빈 칸 목록 _missing.json
 AV_CAP = 23
+AV_GAP = 2.5  # 무료 키는 초당 1회 — 넉넉히
 RETRY_DAYS = [1, 2, 4, 7, 14]  # 새 콜: 첫 시도 뒤 이만큼 지나서 다시
 OLD_RETRY = 14                 # 지난 콜이 비면 14일 뒤 한 번 더, 그다음 빈 칸 확정
 UTC = dt.timezone.utc
@@ -184,7 +185,15 @@ def av_transcript(sym, quarter, key):
         return None, base, f'error {err}', ''
     info = d.get('Information') or d.get('Note') or ''
     if info:
-        return None, base, ('premium' if re.search(r'premium', info, re.I) else 'limit'), info[:120]
+        if re.search(r'spreading out|per second|sparingly', info, re.I):
+            kind = 'rate'      # 초당 1회 넘김(12/5 13:20 실측) — 쉬었다가 같은 분기 한 번 더
+        elif re.search(r'per day|daily', info, re.I):
+            kind = 'limit'
+        elif re.search(r'premium', info, re.I):
+            kind = 'premium'
+        else:
+            kind = 'limit'
+        return None, base, kind, info[:160]
     if 'Error Message' in d:
         return None, base, 'error 응답', str(d['Error Message'])[:120]
     t = d.get('transcript') or []
@@ -453,19 +462,23 @@ def main():
             for q in cands:
                 if quota.left() <= 0:
                     break
+                time.sleep(AV_GAP)
                 t0 = time.time()
                 turns, url, res, note = av_transcript(c['sym'], q, key)
                 quota.use()
+                if res == 'rate' and quota.left() > 0:
+                    time.sleep(8)
+                    turns, url, res, note = av_transcript(c['sym'], q, key)
+                    quota.use()
                 log(t=c['sym'], call_date=c['call_date'], fq=q, route='R1-alphavantage', url=url, result=res,
                     ms=int((time.time() - t0) * 1000), note=note)
-                if res in ('limit', 'premium'):
+                if res in ('limit', 'premium', 'rate'):
                     quota.blocked = True
                     status['av']['stop'] = f'{res}: {note}'
                     break
                 if turns:
                     got_q = q
                     break
-                time.sleep(1.2)
             if quota.blocked and not turns:
                 break
             v = cov.setdefault(k, {})
