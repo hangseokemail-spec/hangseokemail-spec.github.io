@@ -193,6 +193,14 @@
    "home_routine": "",
    "via": "mailbox",
    "note": "계정 B 앱 — 12/5 card-sync 공지 때 폴더 만듦(결 편지의 받는 길이 core/signal/gyeol/inbox/). 이 폴더에 쓴 편지는 서버 out/gyeol/로도 감. 수신기를 깨우지 않음"
+  },
+  "earnings": {
+   "name": "실적 트래킹(계정 B)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "note": "계정 B 프로젝트 「실적 트래킹」 — 2026-12-05 12:48 드라이브 지시서 등록(신호 수신기). 저장소 없음, 받는 길은 드라이브 AI/Seoks App/회신함/earnings/(seoks-ledger dispatch/회신/earnings/). 수신기를 깨우지 않음(via: hold)"
   }
  },
  "receiver": {
