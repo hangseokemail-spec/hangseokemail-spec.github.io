@@ -125,11 +125,11 @@ def sec_calls(sym, back, cache_dir):
         if cp:
             for old in glob.glob(os.path.join(cache_dir, f'sec_{cik}_*.json')):
                 os.remove(old)
-            jsave(cp, {'name': d.get('name'), 'fiscalYearEnd': d.get('fiscalYearEnd'), 'filings': {'recent': {
+            jsave(cp, {'name': d.get('name'), 'fiscalYearEnd': d.get('fiscalYearEnd'), 'filings': {'files': d.get('filings', {}).get('files', []), 'recent': {
                 k: d.get('filings', {}).get('recent', {}).get(k, [])[:400] for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate')}}})
         time.sleep(0.15)
     r = d.get('filings', {}).get('recent', {})
-    forms, dates, items, acc, rdates = (r.get(k, []) for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate'))
+    forms, dates, items, acc, rdates = (list(r.get(k, [])) for k in ('form', 'filingDate', 'items', 'accessionNumber', 'reportDate'))
     fye = None
     for i, f in enumerate(forms):
         if f in ('10-K', '20-F', '40-F') and rdates[i]:
@@ -146,6 +146,31 @@ def sec_calls(sym, back, cache_dir):
             picks.append((dates[i], i, 'SEC 8-K 2.02'))
             if len(picks) > back:
                 break
+    if len(picks) <= back and any(f in ('10-Q', '10-K') for f in forms):
+        # 큰 은행처럼 공시가 많은 회사는 '최근' 목록이 몇 주치뿐 → 옛 공시 쪽(files)에서 8-K 2.02를 더 찾는다(12/5 JPM·BAC·MS·WFC·GS·C)
+        cutoff = (TODAY - dt.timedelta(days=430)).isoformat()
+        for fmeta in sorted(d.get('filings', {}).get('files', []), key=lambda x: x.get('filingTo', ''), reverse=True)[:4]:
+            if fmeta.get('filingTo', '') < cutoff or len(picks) > back:
+                break
+            ep = os.path.join(cache_dir, f"sec_{cik}_{fmeta['name'].replace('.json', '')}_{TODAY.isoformat()}.json") if cache_dir else None
+            e = jload(ep, None) if ep and os.path.exists(ep) else None
+            if e is None:
+                e, _ = http_json('https://data.sec.gov/submissions/' + fmeta['name'], {'User-Agent': SEC_UA})
+                time.sleep(0.15)
+                if not e:
+                    break
+                e = {k: e.get(k, []) for k in ('form', 'filingDate', 'items', 'accessionNumber')}
+                if ep:
+                    jsave(ep, e)
+            for j, f in enumerate(e.get('form', [])):
+                if f == '8-K' and '2.02' in (e['items'][j] or ''):
+                    dj = e['filingDate'][j]
+                    if dj < cutoff or (picks and (dt.date.fromisoformat(picks[-1][0]) - dt.date.fromisoformat(dj)).days < 45):
+                        continue
+                    forms.append(f); dates.append(dj); items.append(e['items'][j]); acc.append(e['accessionNumber'][j])
+                    picks.append((dj, len(forms) - 1, 'SEC 8-K 2.02'))
+                    if len(picks) > back:
+                        break
     if not picks:  # 외국 기업(6-K): 어느 6-K가 실적인지 공시만으로는 모름 → TOP100 지난 실적일, 최근 1콜만
         e = top100_earn(sym)
         if not e:
@@ -509,10 +534,10 @@ def main():
                                 'fiscal_q': c['fiscal_q'], 'date_src': c['date_src'], 'why': v.get('note') or 'Alpha Vantage 빈 응답(재시도 끝)'})
         for sym, why in sec_fail.items():
             missing.append({'sym': sym, 'rank': rank.get(sym, 999), 'call_date': None, 'fiscal_q': None, 'why': why})
-        for c in old:  # 외국 기업은 최근 1콜만 잡히므로 그 앞 분기도 빈 칸으로
+        for c in old:  # 외국 기업(또는 SEC로 지난 발표일을 못 찾은 회사)은 최근 1콜만 잡히므로 그 앞 분기도 빈 칸으로
             if c['date_src'] == 'TOP100 earn' and c['depth'] == 0 and a.back:
                 missing.append({'sym': c['sym'], 'rank': c['rank'], 'call_date': None, 'fiscal_q': f'{c["fiscal_q"]} 앞 {a.back}분기',
-                                'why': '외국 기업 — SEC 공시로 지난 발표일을 못 정함(앞 분기들)'})
+                                'why': 'SEC 8-K 2.02로 지난 발표일을 못 찾음(외국 기업 6-K 등) — 앞 분기들'})
         missing.sort(key=lambda m: (m['rank'], m.get('call_date') or ''))
 
         total = len(order)
