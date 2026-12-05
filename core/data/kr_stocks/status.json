@@ -1,10 +1,14 @@
 {
- "made": "2026-12-05T21:41+09:00",
+ "made": "2026-12-06T00:41+09:00",
  "mode": "fill",
  "ok": true,
- "list": "오늘 이미 받음",
+ "list": "코스피 935 · 코스닥 1837",
  "calls": 0,
- "token": {},
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-06T06:24:01+09:00"
+ },
  "minutes": 0.3,
  "universe": {
   "live": 2772,
@@ -28,7 +32,7 @@
  "rows_per_page": null,
  "shadow": {
   "today": {
-   "day": "2026-12-05",
+   "day": "2026-12-06",
    "n": 840,
    "match": 419,
    "rate": 0.4988,
@@ -106,8 +110,8 @@
     }
    ]
   },
-  "days": 3,
-  "rate_7d": 0.5283,
+  "days": 4,
+  "rate_7d": 0.5209,
   "tol_pct": 0.5,
   "mode": "shadow"
  },
