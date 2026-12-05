@@ -466,6 +466,8 @@ def main():
                     got_q = q
                     break
                 time.sleep(1.2)
+            if quota.blocked and not turns:
+                break
             v = cov.setdefault(k, {})
             if turns:
                 rws = to_rows(turns)

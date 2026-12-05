@@ -6325,12 +6325,12 @@
    "lane": "signal",
    "priority": 6,
    "repo": "seoks-ledger",
-   "once": "2026-12-05T11:25",
-   "once_until": "2026-12-05T21:00",
+   "once": "2026-12-05T13:20",
+   "once_until": "2026-12-05T16:00",
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers MSFT,GOOGL,META --state \"$RUNNER_ROOT/state/earnings\""
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\""
    ],
-   "timeout_min": 30,
+   "timeout_min": 40,
    "nice": 15,
    "env_opt": [
     "ALPHAVANTAGE_KEY",
@@ -6349,7 +6349,7 @@
    "where_why": "키(ALPHAVANTAGE_KEY)와 드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리·rclone)",
-   "note": "O-hq-어닝콜수집(12/5 석스님 \"시총 60위까지 어닝콜 전문\" · \"실제 되는지 테스트\"): 받는 자리 계약(프로젝트 문서 claude/어닝콜-받는자리-계약-2026-12-05.md) 그대로 — 원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/<발표일>-<티커>.json. 1단계 시험 3콜(MSFT·GOOGL·META) 한 번. 1월 하순부터 실적 달력으로 60개 상시(once 대신 cron으로 바꿈). 규칙 core/earnings/README.md · 12/5 11:00 첫 시험: MSFT·GOOGL 드라이브 도착(정상, 분기 맞음), 파일마다 올리기가 4분씩 걸려 15분 시한에 META 전에 끊김 → 한 번에 올리기(--no-traverse)·시한 30분으로 11:25 다시",
+   "note": "O-hq-어닝콜수집 — 12/5 12:07 석스님 \"바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI\": 받는 자리 계약 그대로(원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/). 매일 09:40(UTC 날 바뀐 뒤 — Alpha Vantage 무료 23회)·17:10(들어온 함·남은 한도), 12/5만 13:20 한 번 더(once). 순서: 들어온 함(서버 /srv/seoks/data/earnings/inbox·드라이브 어닝콜/_inbox) → 새 콜(14일 안, D+1·2·4·7·14) → 메우기(시총 1~100 최근 콜 → 앞 3분기). 지난 콜은 backfill:true — 새 판 저녁 소화는 backfill:false만 카드. 빈 칸 _missing.json(서버·드라이브) → GPT·제미나이. kick core/runner/kick/earnings-collect.txt. 12/5 11:00·11:25 시험 3콜 성공. 규칙 core/earnings/README.md",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -6357,29 +6357,12 @@
       "core/runner/kick/earnings-collect.txt"
      ]
     }
-   ]
-  },
-  {
-   "name": "earnings-diag",
-   "lane": "quick",
-   "priority": 3,
-   "repo": "hangseokemail-spec.github.io",
-   "once": "2026-12-05T13:12",
-   "once_until": "2026-12-05T18:00",
-   "cmd": [
-    "python3 -c \"import json,os,glob;R=os.environ['RUNNER_ROOT'];o=[];[o.append(f+': '+json.dumps(((json.load(open(f)) or {}).get('jobs') or {}).get('earnings-collect'),ensure_ascii=False)) for f in glob.glob(R+'/state/state-*.json')];o.append('lanes: '+open(R+'/state/lanes.txt').read() if os.path.exists(R+'/state/lanes.txt') else 'lanes 없음');L=R+'/logs/earnings-collect.log';o.append('--- log tail');o.append(open(L,errors='replace').read()[-1500:] if os.path.exists(L) else '(로그 없음)');open('core/ops/earnings_diag.txt','w').write(chr(10).join(o))\""
    ],
-   "timeout_min": 3,
-   "commit": {
-    "paths": [
-     "core/ops/earnings_diag.txt"
-    ],
-    "message": "어닝콜 수집 진단 {kst_hm}(서버)",
-    "theirs": true
-   },
-   "where": "server",
-   "mem_mb": 20,
-   "note": "12/5 12:30 earnings-collect 결과가 드라이브에 안 보여 상태·로그 끝만 한 번 봄(키 없음, 원문 없음). 끝나면 지움"
+   "cron": [
+    "40 9 * * *",
+    "10 17 * * *"
+   ],
+   "late_ok_min": 180
   }
  ],
  "server": {
