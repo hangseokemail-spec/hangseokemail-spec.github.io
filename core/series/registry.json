@@ -278,6 +278,90 @@
    "note": "SLC 2Gb 256MBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
   },
   {
+   "id": "ecos:base_rate",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "연%",
+   "freq": "월",
+   "axis": [
+    "kr_rates"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "한국은행 기준금리(722Y001) — core/series/ecos_base_rate.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:current_account",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "백만달러",
+   "freq": "월",
+   "axis": [
+    "kr_trade"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "경상수지(301Y013) — core/series/ecos_current_account.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:exports",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "천달러",
+   "freq": "월",
+   "axis": [
+    "kr_trade"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "수출금액 통관(901Y118) — core/series/ecos_exports.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:ktb10y",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "연%",
+   "freq": "평일",
+   "axis": [
+    "kr_rates"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "국고채 10년(817Y002) — core/series/ecos_ktb10y.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:ktb3y",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "연%",
+   "freq": "평일",
+   "axis": [
+    "kr_rates"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "국고채 3년(817Y002) — core/series/ecos_ktb3y.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:m2",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "십억원",
+   "freq": "월",
+   "axis": [
+    "kr_liquidity"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "M2 평잔·계절조정(161Y005) — core/series/ecos_m2.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "ecos:usdkrw",
+   "stage": "관찰",
+   "src": "ecos",
+   "unit": "원",
+   "freq": "평일",
+   "axis": [
+    "kr_fx"
+   ],
+   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
+   "note": "원/달러 매매기준율(731Y001) — core/series/ecos_usdkrw.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
    "id": "fred:BAMLH0A0HYM2",
    "stage": "관찰",
    "src": "fred",
@@ -6368,90 +6452,6 @@
    ],
    "history": "2026-12~",
    "note": "대표 19사 월매출 합의 전년 같은 달 대비(원천의 去年當月營收로 계산) — semi 카드 깨짐 조건"
-  },
-  {
-   "id": "ecos:base_rate",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "연%",
-   "freq": "월",
-   "axis": [
-    "kr_rates"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "한국은행 기준금리(722Y001) — core/series/ecos_base_rate.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:usdkrw",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "원",
-   "freq": "평일",
-   "axis": [
-    "kr_fx"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "원/달러 매매기준율(731Y001) — core/series/ecos_usdkrw.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:ktb3y",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "연%",
-   "freq": "평일",
-   "axis": [
-    "kr_rates"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "국고채 3년(817Y002) — core/series/ecos_ktb3y.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:ktb10y",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "연%",
-   "freq": "평일",
-   "axis": [
-    "kr_rates"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "국고채 10년(817Y002) — core/series/ecos_ktb10y.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:exports",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "천달러",
-   "freq": "월",
-   "axis": [
-    "kr_trade"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "수출금액 통관(901Y118) — core/series/ecos_exports.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:m2",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "십억원",
-   "freq": "월",
-   "axis": [
-    "kr_liquidity"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "M2 평잔·계절조정(161Y005) — core/series/ecos_m2.json, 서버 macro-ecos(O-hq-키확인 12/3)"
-  },
-  {
-   "id": "ecos:current_account",
-   "stage": "관찰",
-   "src": "ecos",
-   "unit": "백만달러",
-   "freq": "월",
-   "axis": [
-    "kr_trade"
-   ],
-   "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
-   "note": "경상수지(301Y013) — core/series/ecos_current_account.json, 서버 macro-ecos(O-hq-키확인 12/3)"
   }
  ]
 }
