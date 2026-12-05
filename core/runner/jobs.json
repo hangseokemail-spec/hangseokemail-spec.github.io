@@ -6363,6 +6363,84 @@
     "10 17 * * *"
    ],
    "late_ok_min": 180
+  },
+  {
+   "name": "probe-earnings-v2",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "env_opt": [
+    "ROIC_API_KEY",
+    "ROICAI_API_KEY",
+    "ROIC_KEY",
+    "EQUIBLES_API_KEY",
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_API_KEY",
+    "ALPHA_VANTAGE_API_KEY",
+    "ALPHAVANTAGE_KEY"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 6개사×최대 9회)",
+   "need_1201": "아니오",
+   "once": "2026-12-05T15:10",
+   "once_until": "2026-12-05T23:30",
+   "cmd": [
+    "python3 core/earnings/probe_earnings_sources_v2.py > core/ops/probe_earnings_v2_1205.json || true"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/probe_earnings_v2_1205.json"
+    ],
+    "message": "어닝콜 녹취 소스 실측 {kst_date} {kst_hm}(서버) — earnings 지시서 v4",
+    "always": true
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/probe-earnings-v2.txt"
+     ]
+    }
+   ],
+   "note": "earnings(계정 B 「실적 트래킹」) 드라이브 지시서 20261205-1444 '녹취록 v4 서버 실측 요청' — 석스님 12/5 \"정말 되는지 시험한 뒤 되면 운영\": probe_earnings_sources_v2.py(드라이브 06_수집코드 원본 그대로)로 6개사(AAPL·CVX·ASML·TM·SHEL·CRM)의 Equibles·ROIC.AI·Alpha Vantage 응답 비교. 출력은 상태·분기·글자 수·질의응답/끝맺음 단서만(전문·키·주소 없음). 키가 없는 소스는 '인증 환경 없음'으로 끝(실패 아님). 운영 수집기·DB는 건드리지 않음. cron 등록은 결과 보고 석스님 확인 뒤 · 1차(12/5 15:10): 키 유무·ROIC/Equibles 확인 — Alpha Vantage는 오늘 earnings-collect가 한도를 쓴 뒤라 429일 수 있음. 다시 하려면 core/runner/kick/probe-earnings-v2.txt를 고침"
+  },
+  {
+   "name": "probe-earnings-v2-av",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "env_opt": [
+    "ROIC_API_KEY",
+    "ROICAI_API_KEY",
+    "ROIC_KEY",
+    "EQUIBLES_API_KEY",
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_API_KEY",
+    "ALPHA_VANTAGE_API_KEY",
+    "ALPHAVANTAGE_KEY"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 6개사×최대 9회)",
+   "need_1201": "아니오",
+   "once": "2026-12-06T09:12",
+   "once_until": "2026-12-06T09:35",
+   "cmd": [
+    "python3 core/earnings/probe_earnings_sources_v2.py > core/ops/probe_earnings_v2_1206.json || true"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/probe_earnings_v2_1206.json"
+    ],
+    "message": "어닝콜 녹취 소스 실측 2차 {kst_date} {kst_hm}(서버) — earnings 지시서 v4",
+    "always": true
+   },
+   "note": "earnings(계정 B 「실적 트래킹」) 드라이브 지시서 20261205-1444 '녹취록 v4 서버 실측 요청' — 석스님 12/5 \"정말 되는지 시험한 뒤 되면 운영\": probe_earnings_sources_v2.py(드라이브 06_수집코드 원본 그대로)로 6개사(AAPL·CVX·ASML·TM·SHEL·CRM)의 Equibles·ROIC.AI·Alpha Vantage 응답 비교. 출력은 상태·분기·글자 수·질의응답/끝맺음 단서만(전문·키·주소 없음). 키가 없는 소스는 '인증 환경 없음'으로 끝(실패 아님). 운영 수집기·DB는 건드리지 않음. cron 등록은 결과 보고 석스님 확인 뒤 · 2차(12/6 09:12): Alpha Vantage 하루 한도가 새로 찬 뒤(09:00 KST)·earnings-collect 09:40 전에 한 번 — AV 최대 6회를 씀(그날 수집은 약 17회)"
   }
  ],
  "server": {
