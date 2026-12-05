@@ -178,5 +178,25 @@
   "note": "같은 일은 서버 작업 drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger dispatch/ → 신호 수신기, O-hq-드라이브감시)가 한다",
   "by": "지휘 본부"
  },
- "notes": []
+ "notes": [],
+ "cover_studio": {
+  "name": "표지 그림실 — 금융 앱 표지 전담",
+  "a_trigger": "trig_01HPMRH33iSCMNvE2cXBuH7r",
+  "cron": "KST 05:46·20:46 매일(Paper는 화~토 05:46)",
+  "made": "2026-12-05 09:45 지휘 본부 채팅(선생님 결정 09:00·09:40)",
+  "rule": "core/assets/COVER_STUDIO.md"
+ },
+ "turned_off": [
+  {
+   "at": "2026-12-05 09:45",
+   "ids": [
+    "trig_013VWEGaC55HcFWqxjRdKm8V",
+    "trig_01KmccWX9KVKTMUH1bLHGqjT",
+    "trig_01HdZAMZSg8cnJ66LNLqXVXV",
+    "trig_01Sa9TBY1zFWc2Keo7NPifZw",
+    "trig_01JK4b76uKcyjxBxWAZZBvet"
+   ],
+   "why": "seoks.app 클로드 배포 예약 5개 — 서버 deploy-site가 같은 일(선생님 결정)"
+  }
+ ]
 }
