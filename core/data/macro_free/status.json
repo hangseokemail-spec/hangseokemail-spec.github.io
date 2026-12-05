@@ -1,7 +1,7 @@
 {
  "_설명": "무료 원천 3개(O-hq-무료원천3 12/3) 상태 — 재무부 TGA 일별·사건 확률(Kalshi·Polymarket)·VIX 기간 구조(풀 universe). 규칙 core/data/SOURCES.md 1·2절",
  "odds": {
-  "at": "2026-12-05T18:45+09:00",
+  "at": "2026-12-06T06:47+09:00",
   "ok": true,
   "events": [
    "cpi_mom_next",
@@ -17,7 +17,7 @@
    "polymarket": 7
   }
  },
- "updated": "2026-12-05T19:41+09:00",
+ "updated": "2026-12-06T06:48+09:00",
  "tga": {
   "at": "2026-12-05T19:41+09:00",
   "ok": true,
