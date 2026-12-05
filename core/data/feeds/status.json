@@ -16,14 +16,14 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-05T18:10:55+09:00",
+  "at": "2026-12-05T22:10:54+09:00",
   "blogs": {
    "doctordk": {
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-05T13:44:20+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -74,9 +74,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-05T18:10:55+09:00",
+  "last_ok": "2026-12-05T22:10:54+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
