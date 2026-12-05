@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-05T07:45:34+09:00",
+ "updated": "2026-12-05T09:10:02+09:00",
  "letters": {
-  "core/signal/seoks/inbox/20261129-1735-리포트-받는-법.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-11-29T17:30:41+09:00"
-  },
   "core/signal/seoks/inbox/20261129-1900-공지-공용자료실.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -61,6 +56,11 @@
    "app": "seoks",
    "status": "next-regular",
    "at": "2026-12-05T07:45:34+09:00"
+  },
+  "core/signal/seoks/inbox/20261205-0955-지침서새판-요청.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-05T09:10:02+09:00"
   },
   "core/signal/stock/inbox/20261129-1700-토스증권-자료-쓰는-법.md": {
    "app": "stock",
