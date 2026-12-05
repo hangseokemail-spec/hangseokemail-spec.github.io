@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05 07:43 KST",
+ "checked_at": "2026-12-06 08:40 KST",
  "ok": true,
  "items": [
   {
@@ -17,7 +17,7 @@
    "app": "SEOKONOMY",
    "owner": "다른 계정 · Paper 프로젝트",
    "retry": null,
-   "expected": "2026-11-28",
+   "expected": "2026-12-05",
    "actual": "2026-12-05",
    "state": "ok",
    "msg": ""
@@ -68,7 +68,7 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-12-03",
+   "expected": "2026-12-04",
    "actual": "2026-12-04",
    "state": "ok",
    "msg": ""
@@ -108,7 +108,7 @@
    "app": "TOP100 화면 가격 날짜",
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
-   "expected": "2026-12-03",
+   "expected": "2026-12-04",
    "actual": "2026-12-04",
    "state": "ok",
    "msg": ""
@@ -161,11 +161,11 @@
    "id": "content:paper:vix",
    "app": "Seok's Paper · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "21.82",
+   "actual": "21.67",
    "expected": "2026-12-04",
-   "msg": "VIX 발행 21.82 · 기대 2026-12-04 값 21.67 — 최종(마감+15분) 전 값으로 보임",
+   "msg": "",
    "owner": "paper",
    "pub": "2026-12-05"
   },
@@ -197,11 +197,11 @@
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "21.78",
+   "actual": "21.67",
    "expected": "2026-12-04",
-   "msg": "VIX 발행 21.78 · 기대 2026-12-04 값 21.67 — 최종(마감+15분) 전 값으로 보임",
+   "msg": "",
    "owner": "wind",
    "pub": "2026-12-04"
   },
@@ -245,13 +245,13 @@
    "id": "content:bridge:vix",
    "app": "Seok's Bridge · VIX",
    "kind": "content",
-   "state": "ok",
+   "state": "warn",
    "sev": "high",
-   "actual": "18.40",
-   "expected": "2026-12-03",
-   "msg": "",
+   "actual": "21.82",
+   "expected": "2026-12-04",
+   "msg": "VIX 발행 21.82 · 기대 2026-12-04 값 21.67 — 최종(마감+15분) 전 값으로 보임",
    "owner": "bridge",
-   "pub": "2026-12-04"
+   "pub": "2026-12-05"
   },
   {
    "id": "content:bridge:us10y",
@@ -259,23 +259,11 @@
    "kind": "content",
    "state": "ok",
    "sev": "high",
-   "actual": "5.08",
-   "expected": "2026-12-03",
+   "actual": "5.02",
+   "expected": "2026-12-04",
    "msg": "",
    "owner": "bridge",
-   "pub": "2026-12-04"
-  },
-  {
-   "id": "content:bridge:spx",
-   "app": "Seok's Bridge · S&P 500",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "7,405.98",
-   "expected": "2026-12-03",
-   "msg": "",
-   "owner": "bridge",
-   "pub": "2026-12-04"
+   "pub": "2026-12-05"
   }
  ],
  "prices": [
@@ -408,9 +396,8 @@
  ],
  "retry": [],
  "content_warn": [
-  "content:paper:vix",
-  "content:wind:vix",
-  "content:wind:fg"
+  "content:wind:fg",
+  "content:bridge:vix"
  ],
- "summary": "늦음 0 · 주의 3 (내용 3)"
+ "summary": "늦음 0 · 주의 2 (내용 2)"
 }
