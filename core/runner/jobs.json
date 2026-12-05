@@ -6349,7 +6349,15 @@
    "where_why": "키(ALPHAVANTAGE_KEY)와 드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리·rclone)",
-   "note": "O-hq-어닝콜수집(12/5 석스님 \"시총 60위까지 어닝콜 전문\" · \"실제 되는지 테스트\"): 받는 자리 계약(프로젝트 문서 claude/어닝콜-받는자리-계약-2026-12-05.md) 그대로 — 원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/<발표일>-<티커>.json. 1단계 시험 3콜(MSFT·GOOGL·META) 한 번. 1월 하순부터 실적 달력으로 60개 상시(once 대신 cron으로 바꿈). 규칙 core/earnings/README.md · 12/5 11:00 첫 시험: MSFT·GOOGL 드라이브 도착(정상, 분기 맞음), 파일마다 올리기가 4분씩 걸려 15분 시한에 META 전에 끊김 → 한 번에 올리기(--no-traverse)·시한 30분으로 11:25 다시"
+   "note": "O-hq-어닝콜수집(12/5 석스님 \"시총 60위까지 어닝콜 전문\" · \"실제 되는지 테스트\"): 받는 자리 계약(프로젝트 문서 claude/어닝콜-받는자리-계약-2026-12-05.md) 그대로 — 원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/<발표일>-<티커>.json. 1단계 시험 3콜(MSFT·GOOGL·META) 한 번. 1월 하순부터 실적 달력으로 60개 상시(once 대신 cron으로 바꿈). 규칙 core/earnings/README.md · 12/5 11:00 첫 시험: MSFT·GOOGL 드라이브 도착(정상, 분기 맞음), 파일마다 올리기가 4분씩 걸려 15분 시한에 META 전에 끊김 → 한 번에 올리기(--no-traverse)·시한 30분으로 11:25 다시",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-collect.txt"
+     ]
+    }
+   ]
   }
  ],
  "server": {
