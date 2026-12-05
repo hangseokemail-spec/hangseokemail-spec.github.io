@@ -6282,6 +6282,31 @@
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
    "note": "O-picker-사요폐지 남은 것(12/4 21시 실행기): /calc POST가 503 queue PermissionError(errno 13). 실행기(seoks) 주인인 req·wake 폴더·파일만 그룹 seoks-pq·2770/g+rw로 되돌리고, 다른 주인이면 보고만(root 설치 다시). 결과 core/ops/picker_qperm.json(이름·권한·주인만). 다시 하려면 once 값을 바꿈"
+  },
+  {
+   "name": "remind-1207-1958",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-07T19:58",
+   "once_until": "2026-12-07T20:30",
+   "cmd": [
+    "printf '%s\\n' '석스님, 곧 20시 토큰 초기화예요. 20:05에 새 금융 판(석스 브리프·석코노미) 구축을 시작하니 통합 전략팀 대화를 열어 두세요. 12/8(화) 08:30 석스 브리프 제1호.' > core/notify/out/20261207-1958-새판구축알림.md",
+    "python3 core/notify/send.py || true"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/notify/out",
+     "core/notify/sent.json"
+    ],
+    "message": "새 판 구축 알림 텔레그램 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
+   "mem_mb": 20,
+   "mem_src": "추정(printf+send.py)",
+   "note": "12/5 10:05 선생님 \"월욜 오후에 … 7시 58분쯤 알림\" — 새 금융 판 구축 시작 알림 한 번"
   }
  ],
  "server": {
