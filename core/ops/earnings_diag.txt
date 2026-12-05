@@ -1,0 +1,39 @@
+/srv/seoks/state/state-quick.json: null
+/srv/seoks/state/state-live-top100.json: null
+/srv/seoks/state/state-slow.json: null
+/srv/seoks/state/state-paper.json: null
+/srv/seoks/state/state-signal.json: null
+/srv/seoks/state/state-codex.json: null
+/srv/seoks/state/state-live-chart.json: null
+/srv/seoks/state/state-main.json: null
+/srv/seoks/state/state-seoks.json: null
+--- log tail
+
+===== 2026-12-05 11:00:03 KST earnings-collect (once 11:00) =====
+Traceback (most recent call last):
+  File "/srv/seoks/hub/core/earnings/collect.py", line 296, in <module>
+    main()
+  File "/srv/seoks/hub/core/earnings/collect.py", line 275, in main
+    drive = '건너뜀(--no-drive)' if a.no_drive else drive_put(local, rel)
+                                                    ^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/seoks/hub/core/earnings/collect.py", line 197, in drive_put
+    chk = subprocess.run(['rclone', 'lsjson', dest], capture_output=True, text=True, timeout=120)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['rclone', 'lsjson', 'seoks-drive:AI/경제 리포트함/어닝콜/2026Q4/GOOGL-2026-10-28.txt']' timed out after 120 seconds
+----- 끝: 실패 rc=1  메모리 {'rss_mb': 48, 'cg_mb': 52}
+
+===== 2026-12-05 11:25:11 KST earnings-collect (once 11:25) =====
+{"at": "2026-12-05T02:25:12+00:00", "contract": "claude/어닝콜-받는자리-계약-2026-12-05.md", "items": [{"sym": "MSFT", "call_date": "2026-10-28", "fiscal_q": "FY2027Q1", "av_quarter": "2027Q1", "result": "ok", "q_check": "match", "date_src": "SEC 8-K 2.02", "words": 7997, "turns": 32, "prepared": 5, "qa": 27, "speakers": 11, "text_path": "AI/경제 리포트함/어닝콜/2026Q4/MSFT-2026-10-28.txt"}, {"sym": "GOOGL", "call_date": "2026-10-28", "fiscal_q": "FY2026Q3", "av_quarter": "2026Q3", "result": "ok", "q_check": "match", "date_src": "SEC 8-K 2.02", "words": 8646, "turns": 36, "prepared": 6, "qa": 30, "speakers": 13, "text_path": "AI/경제 리포트함/어닝콜/2026Q4/GOOGL-2026-10-28.txt"}, {"sym": "META", "call_date": "2026-10-21", "fiscal_q": "FY2026Q3", "av_quarter": "2026Q3", "result": "ok", "q_check": "match", "date_src": "SEC 8-K 2.02", "words": 9649, "turns": 29, "prepared": 4, "qa": 25, "speakers": 11, "text_path": "AI/경제 리포트함/어닝콜/2026Q4/META-2026-10-21.txt"}], "av_used_today": 5, "drive": "ok"}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 44}
+
+queue: []
