@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-06T06:51+09:00",
+ "updated": "2026-12-06T18:50+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -50,6 +50,7 @@
   }
  ],
  "stale": [
+  "macro_more:kr_flow_daily",
   "series:sec",
   "alpaca:news"
  ],
@@ -887,7 +888,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLH0A0HYM2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -910,7 +911,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:CPIAUCSL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -933,7 +934,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DFF'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -956,7 +957,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS10'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -979,7 +980,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1002,7 +1003,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DTWEXBGS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1025,7 +1026,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ICSA'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1048,7 +1049,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RRPONTSYD'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1071,7 +1072,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y2Y'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1094,7 +1095,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y3M'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1117,7 +1118,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:UNRATE'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1140,7 +1141,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VIXCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1163,7 +1164,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WALCL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1186,7 +1187,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WTREGEN'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-05 18:05",
+   "last": "2026-12-06 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1599,7 +1600,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-06 06:48",
+   "last": "2026-12-06 18:45",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1656,7 +1657,7 @@
    "since": "2026-12-03",
    "last": "2026-12-03 10:05",
    "max_age_h": 75.0,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-12-03"
   },
   {
@@ -2142,7 +2143,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-06 06:47",
+   "last": "2026-12-06 18:45",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2294,7 +2295,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-04 18:40",
+   "last": "2026-12-06 18:40",
    "max_age_h": 51.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2324,7 +2325,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:51",
+   "last": "2026-12-06 09:44",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2354,7 +2355,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 05:48",
+   "last": "2026-12-06 09:42",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2374,7 +2375,7 @@
    "source": "dramexchange",
    "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
    "note": "단계 관찰 · 예 dram:128gb_tlc",
-   "last": "2026-12-05 18:25",
+   "last": "2026-12-06 18:25",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2417,7 +2418,7 @@
    "source": "twse",
    "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
    "note": "단계 관찰 · 예 twse:rev_2303",
-   "last": "2026-12-05 18:25",
+   "last": "2026-12-06 18:25",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2494,7 +2495,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-06 05:40",
+   "last": "2026-12-06 18:10",
    "max_age_h": 10.5,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2513,7 +2514,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-06 05:52",
+   "last": "2026-12-06 17:53",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
