@@ -111,14 +111,14 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-06T21:52:48+09:00",
-  "events_added": 0,
+  "at": "2026-12-06T22:53:46+09:00",
+  "events_added": 13,
   "fail_streak": 0,
-  "files": 418,
-  "grade_a": 159,
-  "last_ok": "2026-12-06T21:52:48+09:00",
+  "files": 431,
+  "grade_a": 164,
+  "last_ok": "2026-12-06T22:53:46+09:00",
   "ok": true,
-  "with_symbols": 5
+  "with_symbols": 7
  },
  "feed-sec": {
   "at": "2026-12-02T16:17:51+09:00",
