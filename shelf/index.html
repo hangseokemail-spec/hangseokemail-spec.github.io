@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자료실 — TOP100 · Stock · 13F</title>
+<meta name="description" content="석스 투자 자료실 — TOP100 기업 분석, Seok's Stock 백테스트, 구루들의 13F.">
+<meta name="theme-color" content="#edf1f2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="../brief/brief.css?v=1">
+<style>
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:30px 0 0}
+.shelf a{display:flex;flex-direction:column;gap:8px;min-height:230px;padding:22px 22px 18px;background:var(--card);border:1px solid var(--hair);border-top:4px solid var(--c);border-radius:16px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.shelf a:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,35,46,.10)}
+.shelf .k{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--c)}
+.shelf h2{margin:0;font-family:var(--serif);font-weight:900;font-size:28px;letter-spacing:-.02em}
+.shelf p{margin:0;font-size:15px;line-height:1.75;color:var(--ink2);text-align:left}
+.shelf .d{margin-top:auto;font-size:13px;color:var(--mute);font-weight:700}
+.shelf .go{font-size:14px;font-weight:800;color:var(--c)}
+@media (max-width:860px){ .shelf{grid-template-columns:1fr} .shelf a{min-height:0} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar"><a class="back" href="/">‹ 가판대</a><span class="brand">자료실</span><span class="edl"><a href="/brief/" style="text-decoration:none">석스 브리프 ›</a></span></div>
+</header>
+<main>
+  <div class="shelf">
+    <a href="/top100/" style="--c:#1f6f6a"><span class="k">TOP100</span><h2>기업 분석</h2><p>미국 시가총액 상위 100개 기업의 실적·밸류에이션·목표가·다음 실적일을 한 표로.</p><span class="d" id="d-top100"></span><span class="go">열기 ›</span></a>
+    <a href="/stock/#backtest" style="--c:#9c7a2b"><span class="k">SEOK'S STOCK</span><h2>백테스트</h2><p>미국·한국 주식과 ETF로 새 전략을 과거 시세에 돌려 보고 수익과 낙폭을 비교한다.</p><span class="d" id="d-stock"></span><span class="go">열기 ›</span></a>
+    <a href="/guru13f/" style="--c:#7a4fb0"><span class="k">13F</span><h2>구루들의 움직임</h2><p>큰손들이 분기마다 미국 당국에 내는 보유 보고(13F)로 무엇을 사고 팔았는지.</p><span class="d" id="d-13f"></span><span class="go">열기 ›</span></a>
+  </div>
+</main>
+<script>
+(() => {
+  const get = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const kd = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return isNaN(d) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  const put = (id, t) => { if (t) document.getElementById(id).textContent = t; };
+  get('/top100/data/top100.json').then(d => d && put('d-top100', kd(d.snap) && `${kd(d.snap)} 미국 종가 기준`));
+  get('/stock/data/meta.json').then(d => d && put('d-stock', kd(d.updated) && `시세 ${kd(d.updated)} 갱신`));
+  get('/guru13f/data/stats.json').then(d => { const i = Array.isArray(d) && d.find(r => r.sec === 'info'); if (!i || !i.latest) return; const m = +i.latest.slice(5, 7); put('d-13f', `${i.latest.slice(0, 4)}년 ${Math.ceil(m / 3)}분기 보고까지`); });
+})();
+</script>
+<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
+<script src="https://hangseokemail-spec.github.io/home.js" defer></script>
+</body>
+</html>

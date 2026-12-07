@@ -38,6 +38,8 @@ def serve(overlay):
 
         def translate_path(self, path):
             p = super().translate_path(path)
+            if path.split('?')[0] == '/chart/view.html' and not os.path.exists(p):  # 배포 때 복사하는 종목 창 — 로컬은 원본으로
+                p = os.path.join(ROOT, 'chart', 'index.html')
             if overlay:
                 rel = os.path.relpath(p, ROOT)
                 o = os.path.join(overlay, rel)
@@ -136,6 +138,18 @@ async def main(a):
                     print(f"{w:>4} {t:<7} {'문제 ' + ' / '.join(prob) if prob else '좋음'}{'  (' + ' '.join(line) + ')' if line else ''}")
                 elif line:
                     print(f"{w:>4} {t:<7} 좋음  ({' '.join(line)})")
+            if not a.tabs:  # 곁 페이지: 자료실·석코노미(오류·가로 넘침만)
+                for pg in ('shelf/', 'seokonomy/'):
+                    n0 = len(errs)
+                    await page.goto(base + pg, wait_until='networkidle')
+                    await page.wait_for_timeout(300)
+                    hs = await page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+                    e = errs[n0:]
+                    prob = (['가로 넘침'] if hs else []) + ([f'오류 {len(e)}: ' + ' | '.join(x[:120] for x in e[:3])] if e else [])
+                    await page.screenshot(path=f"{OUT}/{w}_{pg.strip('/')}.png")
+                    bad += bool(prob)
+                    if prob or a.all:
+                        print(f"{w:>4} {pg:<11} {'문제 ' + ' / '.join(prob) if prob else '좋음'}")
             await ctx.close()
         await b.close()
     print(f'합계: 문제 {bad}칸 / {len(SIZES) * len(tabs)}칸 · 화면 {OUT}/')
