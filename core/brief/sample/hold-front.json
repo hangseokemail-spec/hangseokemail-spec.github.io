@@ -37,7 +37,7 @@
     "link": "메모리 사이클 실 — 가격과 주가가 어긋난 첫날.",
     "would_fail": "다음 메모리 계약 가격이 내리면 오늘 하락은 앞선 신호였다.",
     "src": [], "cards": [], "conf": 80, "by": "축 기자 semi", "research": 0},
-   {"rank": 4, "title": "보안은 엇갈렸다 — 가장 늦게 깎이는 예산", "axis": ["cyber"], "off_axis": false, "window": null, "thread": "security-budget",
+   {"rank": 4, "title": "보안은 엇갈렸다 — 가장 늦게 깎이는 예산", "axis": ["cyber"], "off_axis": false, "window": null, "thread": "security-platform",
     "fact": ["크라우드스트라이크는 ⟦px:CRWD|d1|pct2⟧였다.", "팔로알토는 ⟦px:PANW|d1|pct2⟧ 움직였다.", "나스닥 100보다 두 종목 모두 덜 빠졌다."],
     "numrow": [{"label": "CRWD", "tok": "⟦px:CRWD|d1|pct2⟧"}, {"label": "PANW", "tok": "⟦px:PANW|d1|pct2⟧"}],
     "meaning": "AI 매도에서 보안이 버틴 건 보안이 AI 수혜주가 아니라서가 아니라, 기업 예산에서 가장 늦게 깎이는 항목이기 때문이다. 경기 의심이 커질수록 이 성격은 더 값을 받는다. 보안 축은 이번 주 AI 축과 갈라질 수 있는 유일한 기술 축이다.",
