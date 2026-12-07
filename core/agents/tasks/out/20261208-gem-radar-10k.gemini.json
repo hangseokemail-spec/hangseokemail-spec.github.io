@@ -1,0 +1,261 @@
+{
+ "id": "20261208-gem-radar-10k",
+ "to": "gemini",
+ "title": "실적 레이더 선 후보 — NVDA·MRVL·CRDO·NTAP 최근 10-K의 주요 고객·공급처",
+ "model": "gemini-3.1-pro-preview",
+ "started": "2026-12-08T06:52:26+09:00",
+ "finished": "2026-12-08T06:54:04+09:00",
+ "grounding": [
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGja1HHxFSQ8T0vcPi1ZUfRVum1rscNqmOXkS4UPsDV_OKy910iqLcwTPBvOWAw5qofrcv_71NUx7PexFdYryjLoM8p5N3_Ae-Tf3EwNlVl9GEcxq4aixCp74cYyG0nz3le_29ezjLLFRCBl1084qA6kcLzaZ7s_T5KmsO185DwuBU-cmnuI_6LC4g="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHrPTLblsFWepp3VUuj9w0RtvU_N0GE6JPubrSqiTPXIn_hrExre2aqi564lO6BzYL9LOsuwA9LwXvBKfgNvZfuqxHI1ADA-EE0H-kE8wdsMo_zhYJzDminmPEwWHEHqlv9714pWQOlm4v5D-w0kkawTw40XxqqPRhsONJAlrh2xvTWyZV6LRVLVXg="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2NzibIg8hujc-hWfrWEeuo4SvbJizxVod1hx1OBvTJLn_diGlfiCz1y__BydS5RrIZlNS7WecYVvjWU0KgYpbb1wK2d-0nOeumUla-HGyTXFVNdNniO1rLwrKYSNoH6AC0Kvr-5gY7aaspqxl33sGWDTGpXI9NCivh89w29DIaTtNEMV6Xk-p1yE="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFWrr-FF0MhMGtgbmtYGdGqJ4a_qyre8IYpPWyEbaHfzdUB0klExyqwt-mKUWYmb4J-s2Xz1vj1P8OqGvpwgdCTVBMkjgk22KXS6iyYEj8CVy9I4QbufJnr0UaxP-SyJz_FSHHEPJYiZoEtow2v83ULLqYlEBL6yy0g9Z03YVjHGgjO_dtkKFrkXVA="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFiYn5whw77SDeZJe1yFUeFnVScsj9S8TATUfCUmEXwW31m6uSUwOOTcAHPJhGN4eqXodT3d-68vowKJOziM3R2_bgI27xdhNl8GnY_dGLBEDxofbNF-eXFUVwrbntaK_T4aNmrW-6zTlD1McElNZBZZX6rDrHDSnAkz8JmxmH8xAq2sCMzOt2ZrX4="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpImZ0pC8igHJ4OoJAVd354tqgxQmgmRyFzgkGr1HTF-RvzzKvPFmsUm0Wn0j_piY96PKUNstaSSwKfvBGhpjUJYSrT3nHOOvunXJB3cZKyyGMf2hDgJiBMk7zZV16CNd_B_kJhuCX4BiVU-BheQwm_Q-Rnrf1AjtXDbtYGnLzsMmxEyU0CKfJMaI="
+  },
+  {
+   "title": "sec.gov",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEavOBgGVS8-ivd8opSB7v-7Wyaj9WBBIiby0NLn1d46spHLhv5anstPnGCzaemzkRTDFN_iR7igKfdR8Bnifvfc11h-KdhAjUGR2HbTpCBRAsK-PqICGP7MD8cPHn4dVfzn23HICuoh30pQMgRV8eLnWPYOKK89zzKwOVEwCiJX2XujLqwlAu2fVc="
+  }
+ ],
+ "queries": [
+  "\"NVIDIA\" \"Form 10-K\" \"2026\" \"Taiwan Semiconductor\" OR \"TSMC\" OR \"Samsung\" OR \"SK Hynix\" OR \"Foxconn\" OR \"Customer A\" site:sec.gov",
+  "\"Marvell Technology\" \"Form 10-K\" \"2026\" \"Taiwan Semiconductor\" OR \"TSMC\" OR \"Customer\" site:sec.gov",
+  "\"ntap-20260424\" \"contract manufacturer\" site:sec.gov",
+  "\"Credo Technology\" \"Form 10-K\" \"2026\" \"TSMC\" OR \"Customer\" site:sec.gov",
+  "\"mrvl-20260131\" \"10% of net revenue\" site:sec.gov",
+  "\"ntap-20260424\" \"10% of\" site:sec.gov",
+  "\"crdo-20260502\" \"10% or more\" site:sec.gov"
+ ],
+ "result": {
+  "filings": [
+   {
+    "ticker": "NVDA",
+    "form": "10-K",
+    "fiscal_year": "2026",
+    "filed": "2026-02-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+   },
+   {
+    "ticker": "MRVL",
+    "form": "10-K",
+    "fiscal_year": "2026",
+    "filed": "2026-03-11",
+    "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm"
+   },
+   {
+    "ticker": "CRDO",
+    "form": "10-K",
+    "fiscal_year": "2026",
+    "filed": "2026-06-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1807794/000162828026043303/crdo-20260502.htm"
+   },
+   {
+    "ticker": "NTAP",
+    "form": "10-K",
+    "fiscal_year": "2026",
+    "filed": "2026-06-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1002047/000119312526259683/ntap-20260424.htm"
+   }
+  ],
+  "links": [
+   {
+    "ticker": "NVDA",
+    "counterparty": "Taiwan Semiconductor Manufacturing Company Limited",
+    "counterparty_ticker": "TSM",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "반도체 웨이퍼 생산을 위한 파운드리로 이용함"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "Samsung Electronics Co., Ltd.",
+    "counterparty_ticker": "005930.KS",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "반도체 웨이퍼 생산 파운드리 및 메모리 공급처로 이용함"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "SK Hynix Inc.",
+    "counterparty_ticker": "000660.KS",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "메모리 공급처로 이용함"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "Micron Technology, Inc.",
+    "counterparty_ticker": "MU",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "메모리 공급처로 이용함"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "Hon Hai Precision Industry Co., Ltd.",
+    "counterparty_ticker": "2317.TW",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "최종 제품의 조립, 테스트 및 패키징을 수행하는 위탁 생산처"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "Wistron Corporation",
+    "counterparty_ticker": "3231.TW",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "최종 제품의 조립, 테스트 및 패키징을 수행하는 위탁 생산처"
+   },
+   {
+    "ticker": "NVDA",
+    "counterparty": "Fabrinet",
+    "counterparty_ticker": "FN",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "최종 제품의 조립, 테스트 및 패키징을 수행하는 위탁 생산처"
+   },
+   {
+    "ticker": "MRVL",
+    "counterparty": "익명 고객 A",
+    "counterparty_ticker": null,
+    "relation": "customer",
+    "basis": "10-K 주요 고객",
+    "share_pct": 14,
+    "item": "Item 8",
+    "note": "직접 고객(Direct Customer)으로 순매출의 14%를 차지함"
+   },
+   {
+    "ticker": "MRVL",
+    "counterparty": "익명 유통업체 A",
+    "counterparty_ticker": null,
+    "relation": "customer",
+    "basis": "10-K 주요 고객",
+    "share_pct": 37,
+    "item": "Item 8",
+    "note": "유통 고객(Distributor)으로 순매출의 37%를 차지함"
+   },
+   {
+    "ticker": "MRVL",
+    "counterparty": "Taiwan Semiconductor Manufacturing Company Limited",
+    "counterparty_ticker": "TSM",
+    "relation": "supplier",
+    "basis": "10-K 위험 요인",
+    "share_pct": null,
+    "item": "Item 1A",
+    "note": "첨단 공정 노드 웨이퍼의 유일한 파운드리 공급처로 의존에 따른 위험이 언급됨"
+   },
+   {
+    "ticker": "CRDO",
+    "counterparty": "익명 고객 A",
+    "counterparty_ticker": null,
+    "relation": "customer",
+    "basis": "10-K 주요 고객",
+    "share_pct": 10,
+    "item": "Item 1",
+    "note": "총 매출의 10% 이상을 차지하는 주요 고객 중 하나로 언급됨"
+   },
+   {
+    "ticker": "CRDO",
+    "counterparty": "익명 고객 B",
+    "counterparty_ticker": null,
+    "relation": "customer",
+    "basis": "10-K 주요 고객",
+    "share_pct": 10,
+    "item": "Item 1",
+    "note": "총 매출의 10% 이상을 차지하는 주요 고객 중 하나로 언급됨"
+   },
+   {
+    "ticker": "CRDO",
+    "counterparty": "Amazon.com NV Investment Holdings LLC",
+    "counterparty_ticker": "AMZN",
+    "relation": "customer",
+    "basis": "10-K 주요 고객",
+    "share_pct": null,
+    "item": "주석 번호",
+    "note": "고객 신주인수권(Customer Warrant)을 행사한 주요 고객으로 언급됨"
+   },
+   {
+    "ticker": "CRDO",
+    "counterparty": "Taiwan Semiconductor Manufacturing Company Limited",
+    "counterparty_ticker": "TSM",
+    "relation": "supplier",
+    "basis": "10-K 공급처",
+    "share_pct": null,
+    "item": "주석 번호",
+    "note": "모든 집적 회로(IC) 생산을 위탁하는 파운드리"
+   },
+   {
+    "ticker": "NTAP",
+    "counterparty": "U.S. public sector markets",
+    "counterparty_ticker": null,
+    "relation": "customer",
+    "basis": "10-K 위험 요인",
+    "share_pct": 10,
+    "item": "Item 1A",
+    "note": "미국 연방 및 주 정부 등 공공 부문이 순매출의 10%를 차지하며 수요 변동 위험이 언급됨"
+   },
+   {
+    "ticker": "NTAP",
+    "counterparty": "NVIDIA",
+    "counterparty_ticker": "NVDA",
+    "relation": "partner",
+    "basis": "10-K 주요 고객",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "통합 솔루션 제공을 위해 협력하는 주요 기술 파트너로 언급됨"
+   },
+   {
+    "ticker": "NTAP",
+    "counterparty": "Cisco",
+    "counterparty_ticker": "CSCO",
+    "relation": "partner",
+    "basis": "10-K 주요 고객",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "통합 솔루션 제공을 위해 협력하는 주요 기술 파트너로 언급됨"
+   },
+   {
+    "ticker": "NTAP",
+    "counterparty": "Microsoft",
+    "counterparty_ticker": "MSFT",
+    "relation": "partner",
+    "basis": "10-K 주요 고객",
+    "share_pct": null,
+    "item": "Item 1",
+    "note": "통합 솔루션 제공을 위해 협력하는 주요 기술 파트너로 언급됨"
+   }
+  ]
+ }
+}
