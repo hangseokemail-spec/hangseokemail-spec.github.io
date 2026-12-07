@@ -462,7 +462,7 @@
     ],
     "off_axis": false,
     "window": null,
-    "thread": "security-budget",
+    "thread": "security-platform",
     "fact": [
      "크라우드스트라이크는 {{n14}}였다.",
      "팔로알토는 {{n15}} 움직였다.",
@@ -680,6 +680,11 @@
      "measure": "rel",
      "ref": "2026-12-04",
      "vs": "px:^GSPC"
+    },
+    "base": {
+     "persist": true,
+     "clim": 0.6,
+     "clim_n": 255
     }
    }
   ]
@@ -751,6 +756,11 @@
      "measure": "rel",
      "ref": "2026-12-04",
      "vs": "px:^GSPC"
+    },
+    "base": {
+     "persist": false,
+     "clim": 0.55,
+     "clim_n": 240
     }
    }
   ]
