@@ -1,0 +1,567 @@
+{
+ "v": 1,
+ "edition": "2026-12-08",
+ "no": 0,
+ "asof": "2026-12-04",
+ "state": "hold",
+ "published_at": null,
+ "late": false,
+ "rehearsal": true,
+ "sample": true,
+ "_시험판": "시험 판 — 계약 1판 모양 맞추기용. 문장은 자리 채움이고 사실이 아니다. 숫자는 모두 ⟦⟧ 토큰(잠금 전 모양). 공개·채점·이탈 장부에 넣지 않는다.",
+ "revisions": [],
+ "nums": {},
+ "checks": {},
+ "front": {
+  "summary": "[시험 판] 오늘의 상승은 수요가 확인된 상승이 아니라 기대가 연장된 상승이다.",
+  "meaning": {
+   "line": "[시험] 기대는 연장됐고, 확인은 다음 달로 밀렸다",
+   "why": "시험 판 문장이다. 지수를 끈 힘은 숫자로 확인된 수요가 아니라 내년 투자 계획에 대한 기대였고, 금리와 변동성은 그 기대를 막지 않을 만큼 조용했다.",
+   "axes": {
+    "ai": "설비 투자 기대가 한 번 더 연장됐다.",
+    "semi": "메모리 가격과 주가가 같은 방향을 가리켰다.",
+    "cyber": "업종 동반 상승이 끝나고 분화가 시작됐다."
+   },
+   "fork": {
+    "text": "다음 주 금요일까지 반도체가 시장보다 나으면 사이클 해석이 이어진다.",
+    "pid": "P-brief-2026-12-08-1"
+   },
+   "stance": "bull"
+  },
+  "hot": [
+   {
+    "rank": 1,
+    "title": "[시험] AI 서버 수요 기대가 다시 지수를 끌었다",
+    "axis": [
+     "ai"
+    ],
+    "off_axis": false,
+    "window": null,
+    "thr": "ai-capex",
+    "fact": [
+     "나스닥100은 ⟦px:^NDX|last|num1⟧로 마감해 하루 ⟦px:^NDX|d1|pct1⟧ 움직였다.",
+     "엔비디아는 하루 ⟦px:NVDA|d1|pct1⟧, 닷새 ⟦px:NVDA|d5|pct1⟧ 변했다.",
+     "S&P500은 ⟦px:^GSPC|last|num1⟧(⟦px:^GSPC|d1|pct1⟧)로 장을 마쳤다.",
+     "대형 클라우드 기업의 설비 투자 발언이 장중 매수의 근거로 거론됐다."
+    ],
+    "numrow": [
+     {
+      "label": "나스닥100",
+      "tok": "⟦px:^NDX|d1|pct1⟧"
+     },
+     {
+      "label": "엔비디아",
+      "tok": "⟦px:NVDA|d1|pct1⟧"
+     },
+     {
+      "label": "S&P500",
+      "tok": "⟦px:^GSPC|d1|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 지수를 끈 것은 실적 숫자가 아니라 내년 설비 투자 계획에 대한 기대였고, 이는 같은 기대가 꺾이면 같은 속도로 되돌릴 수 있다는 뜻이다. 그래서 오늘의 상승은 수요가 확인된 상승이 아니라 기대가 연장된 상승으로 읽는 편이 맞고, 다음 확인 지점은 다음 달 실적 시즌의 가이던스다. 기대와 확인 사이의 간격이 넓어질수록 작은 실망에도 변동성이 커진다.",
+    "link": "AI 축의 '설비 투자 사이클' 실에 찬성 증거 한 건을 더한다.",
+    "wrong_if": "다음 주 대형 클라우드 한 곳이라도 설비 투자 계획을 낮추면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:1"
+    ],
+    "conf": 85,
+    "by": "축-ai",
+    "research": 0
+   },
+   {
+    "rank": 2,
+    "title": "[시험] 메모리 현물 가격과 반도체 지수가 같은 방향을 가리켰다",
+    "axis": [
+     "semi"
+    ],
+    "off_axis": false,
+    "window": null,
+    "thr": "memory-cycle",
+    "fact": [
+     "필라델피아 반도체 지수는 ⟦px:^SOX|last|num1⟧로 하루 ⟦px:^SOX|d1|pct1⟧, 닷새 ⟦px:^SOX|d5|pct1⟧ 변했다.",
+     "마이크론은 하루 ⟦px:MU|d1|pct1⟧, 스무 거래일 ⟦px:MU|d20|pct1⟧ 움직였다.",
+     "낸드 현물 가격은 스무 거래일 동안 ⟦dram:128gb_tlc|d20|pct1⟧ 변했다."
+    ],
+    "numrow": [
+     {
+      "label": "SOX",
+      "tok": "⟦px:^SOX|d1|pct1⟧"
+     },
+     {
+      "label": "마이크론",
+      "tok": "⟦px:MU|d1|pct1⟧"
+     },
+     {
+      "label": "낸드 현물",
+      "tok": "⟦dram:128gb_tlc|d20|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 가격 지표와 주가가 같은 쪽을 가리킬 때 메모리 사이클 판단의 신뢰도가 올라간다. 다만 현물 가격은 계약 가격보다 먼저 움직이고 먼저 꺾이는 경향이 있어, 이 동행이 몇 주 더 이어지는지가 사이클의 길이를 가늠하는 잣대가 된다. 주가가 현물보다 앞서 달리고 있다면 이미 기대의 일부를 가격에 담았다는 뜻이기도 하다.",
+    "link": "반도체 축 '메모리 사이클' 실의 상태를 유지 쪽으로 본다.",
+    "wrong_if": "현물 가격이 두 주 연속 내리는데 주가만 오르면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:2"
+    ],
+    "conf": 80,
+    "by": "축-semi",
+    "research": 0
+   },
+   {
+    "rank": 3,
+    "title": "[시험] 사이버 보안주는 실적 발표 뒤 엇갈렸다",
+    "axis": [
+     "cyber"
+    ],
+    "off_axis": false,
+    "window": null,
+    "thr": "cyber-consolidation",
+    "fact": [
+     "크라우드스트라이크는 하루 ⟦px:CRWD|d1|pct1⟧ 움직였다.",
+     "사이버 보안 ETF는 닷새 ⟦px:CIBR|d5|pct1⟧ 변했다.",
+     "보안 플랫폼 통합 수요가 여러 회사 실적 발표에서 반복해 언급됐다."
+    ],
+    "numrow": [
+     {
+      "label": "크라우드스트라이크",
+      "tok": "⟦px:CRWD|d1|pct1⟧"
+     },
+     {
+      "label": "보안 ETF 5일",
+      "tok": "⟦px:CIBR|d5|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 업종 전체가 함께 오르던 국면이 끝나고 플랫폼을 가진 소수와 단일 제품 회사가 갈리는 국면으로 넘어가고 있다는 신호로 읽힌다. 이런 분화는 업종 ETF의 성과를 평범하게 만들고 종목 선택의 비중을 키우며, 통합 수요의 수혜가 어디로 모이는지가 다음 분기의 핵심 질문이 된다.",
+    "link": "사이버 축 '플랫폼 통합' 실에 찬성 증거.",
+    "wrong_if": "단일 제품 회사들이 다음 분기 가이던스를 일제히 올리면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:3"
+    ],
+    "conf": 72,
+    "by": "축-cyber",
+    "research": 0
+   },
+   {
+    "rank": 4,
+    "title": "[시험] 금리 곡선은 단기물이 더 움직였다",
+    "axis": [],
+    "off_axis": true,
+    "window": "macro",
+    "thr": "win-macro",
+    "fact": [
+     "미 2년물 금리는 ⟦fred:DGS2|last|num2⟧%로 하루 ⟦fred:DGS2|d1|bp⟧ 변했다.",
+     "미 10년물 금리는 ⟦fred:DGS10|last|num2⟧%로 하루 ⟦fred:DGS10|d1|bp⟧ 변했다.",
+     "다음 연준 회의를 앞두고 금리 선물 시장의 인하 기대가 조정됐다."
+    ],
+    "numrow": [
+     {
+      "label": "미 2년",
+      "tok": "⟦fred:DGS2|d1|bp⟧"
+     },
+     {
+      "label": "미 10년",
+      "tok": "⟦fred:DGS10|d1|bp⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 단기물이 더 크게 움직였다는 것은 시장이 경기보다 연준의 다음 한 수를 다시 계산하고 있다는 뜻이다. 장기 성장 기대가 바뀐 것이 아니라 정책 경로의 시점이 바뀐 것이어서, 성장주 가치평가에는 제한적이지만 단기 자금 흐름과 달러에는 곧바로 영향을 준다. 고용 지표 하나가 이 계산을 다시 뒤집을 수 있다.",
+    "link": "창문 '매크로·정책' — 세 축 모두의 할인율에 닿는다.",
+    "wrong_if": "다음 고용 지표 뒤 장기물이 단기물보다 크게 움직이면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:4"
+    ],
+    "conf": 78,
+    "by": "창문-1",
+    "research": 0
+   },
+   {
+    "rank": 5,
+    "title": "[시험] 유가와 금이 반대로 움직였다",
+    "axis": [],
+    "off_axis": true,
+    "window": "energy",
+    "thr": "win-energy",
+    "fact": [
+     "WTI는 ⟦json:us_cmdty#board.wti.value|last|usd⟧로 한 주 ⟦json:us_cmdty#board.wti.chg_1w_pct|last|pct1⟧ 변했다.",
+     "금은 ⟦json:us_cmdty#board.gold.value|last|usd⟧로 한 주 ⟦json:us_cmdty#board.gold.chg_1w_pct|last|pct1⟧ 변했다.",
+     "달러 지수는 ⟦px:DX-Y.NYB|last|num2⟧(⟦px:DX-Y.NYB|d1|pct1⟧)였다."
+    ],
+    "numrow": [
+     {
+      "label": "WTI 1주",
+      "tok": "⟦json:us_cmdty#board.wti.chg_1w_pct|last|pct1⟧"
+     },
+     {
+      "label": "금 1주",
+      "tok": "⟦json:us_cmdty#board.gold.chg_1w_pct|last|pct1⟧"
+     },
+     {
+      "label": "달러",
+      "tok": "⟦px:DX-Y.NYB|d1|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 경기 민감 원자재와 안전 자산이 반대로 움직일 때는 시장이 성장과 위험 중 무엇을 더 걱정하는지가 드러난다. 이번 주의 조합은 수요 둔화보다 공급 쪽 변수에 무게가 실렸다는 뜻으로 읽히며, 에너지 비용이 물가 경로를 통해 금리 기대로 되돌아오는 고리를 다시 지켜봐야 한다는 신호다.",
+    "link": "창문 '에너지' — 물가 경로를 거쳐 매크로 실로 이어진다.",
+    "wrong_if": "다음 주 재고 통계에서 수요 감소가 확인되면 공급 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:5"
+    ],
+    "conf": 70,
+    "by": "창문-1",
+    "research": 0
+   },
+   {
+    "rank": 6,
+    "title": "[시험] 경기 소비재와 필수 소비재의 간격이 벌어졌다",
+    "axis": [],
+    "off_axis": true,
+    "window": "consumer",
+    "thr": "win-consumer",
+    "fact": [
+     "경기 소비재 ETF는 닷새 ⟦px:XLY|d5|pct1⟧, 필수 소비재 ETF는 닷새 ⟦px:XLP|d5|pct1⟧ 변했다.",
+     "러셀2000은 ⟦px:^RUT|last|num1⟧(⟦px:^RUT|d1|pct1⟧)로 마감했다.",
+     "연말 쇼핑 시즌 초기 판매 집계가 업계 단체에서 발표됐다."
+    ],
+    "numrow": [
+     {
+      "label": "XLY 5일",
+      "tok": "⟦px:XLY|d5|pct1⟧"
+     },
+     {
+      "label": "XLP 5일",
+      "tok": "⟦px:XLP|d5|pct1⟧"
+     },
+     {
+      "label": "러셀2000",
+      "tok": "⟦px:^RUT|d1|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 두 소비재 묶음의 간격은 시장이 가계의 지갑을 어떻게 보는지 보여 주는 가장 싼 지표다. 간격이 벌어졌다는 것은 소비 둔화 걱정이 잠시 물러났다는 뜻이고, 소형주가 함께 움직였다면 그 낙관이 대형 기술주 밖으로도 번지고 있다는 신호다. 연말 판매가 기대에 못 미치면 이 간격은 빠르게 닫힌다.",
+    "link": "창문 '소비' — AI 축 밖의 경기 확인 장치.",
+    "wrong_if": "연말 판매 최종 집계가 지난해보다 약하면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:6"
+    ],
+    "conf": 68,
+    "by": "창문-2",
+    "research": 0
+   },
+   {
+    "rank": 7,
+    "title": "[시험] 아시아 증시는 엔화와 중국 정책을 함께 봤다",
+    "axis": [],
+    "off_axis": true,
+    "window": "china",
+    "thr": "win-china",
+    "fact": [
+     "코스피는 ⟦px:^KS11|last|num1⟧(⟦px:^KS11|d1|pct1⟧), 닛케이는 ⟦px:^N225|last|num1⟧(⟦px:^N225|d1|pct1⟧)였다.",
+     "중국 대형주 ETF는 닷새 ⟦px:FXI|d5|pct1⟧, 일본 ETF는 닷새 ⟦px:EWJ|d5|pct1⟧ 변했다.",
+     "원/달러는 ⟦px:KRW=X|last|num1⟧(⟦px:KRW=X|d1|pct1⟧)였다."
+    ],
+    "numrow": [
+     {
+      "label": "코스피",
+      "tok": "⟦px:^KS11|d1|pct1⟧"
+     },
+     {
+      "label": "닛케이",
+      "tok": "⟦px:^N225|d1|pct1⟧"
+     },
+     {
+      "label": "원/달러",
+      "tok": "⟦px:KRW=X|d1|pct1⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 아시아 시장의 방향을 가른 것은 각국 기업 실적보다 환율과 중국 정책 기대였다. 이는 미국 반도체 사이클의 수혜가 한국 시장에 그대로 옮겨 오지 않을 수 있다는 뜻이며, 원화 약세가 이어지면 외국인 수급이 반도체 업종의 상승을 상쇄하는 구조가 반복될 수 있다.",
+    "link": "창문 '중국' — 반도체 축의 공급망과 수급으로 이어진다.",
+    "wrong_if": "원화가 강세로 돌아서는데도 외국인 매도가 이어지면 이 해석은 틀린다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:7"
+    ],
+    "conf": 66,
+    "by": "창문-2",
+    "research": 0
+   },
+   {
+    "rank": 8,
+    "title": "[시험] 변동성 지표는 낮은 자리에 머물렀다",
+    "axis": [],
+    "off_axis": true,
+    "window": "macro",
+    "thr": "win-macro",
+    "fact": [
+     "VIX는 ⟦px:^VIX|last|num1⟧로 하루 ⟦px:^VIX|d1|pct1⟧ 변했다.",
+     "VIX의 지난 일 년 백분위는 ⟦px:^VIX|pctile1y|num0⟧이다.",
+     "하이일드 스프레드는 ⟦fred:BAMLH0A0HYM2|last|num2⟧%로 닷새 ⟦fred:BAMLH0A0HYM2|d5|bp⟧ 변했다.",
+     "주식 변동성과 신용 위험 가격이 같은 주에 함께 낮은 자리를 지켰다."
+    ],
+    "numrow": [
+     {
+      "label": "VIX",
+      "tok": "⟦px:^VIX|last|num1⟧"
+     },
+     {
+      "label": "VIX 1년 백분위",
+      "tok": "⟦px:^VIX|pctile1y|num0⟧"
+     },
+     {
+      "label": "HY 스프레드",
+      "tok": "⟦fred:BAMLH0A0HYM2|d5|bp⟧"
+     }
+    ],
+    "meaning": "시험 판 문장이다. 주식과 신용 양쪽의 위험 가격이 모두 낮다는 것은 시장이 꼬리 위험에 거의 값을 매기지 않고 있다는 뜻이다. 낮은 변동성 자체가 하락 신호는 아니지만, 이런 자리에서는 작은 충격에도 변동성이 비대칭으로 튀어 오르기 쉬워 노출을 늘리는 판단의 문턱을 높여야 한다.",
+    "link": "창문 '매크로' — 국면 판단(Brief)의 입력.",
+    "wrong_if": "VIX가 낮은 채로 신용 스프레드도 계속 좁혀지면 경고 해석은 과했다.",
+    "src": [
+     {
+      "name": "시험 원천(시세 풀)",
+      "url": "",
+      "grade": "A"
+     }
+    ],
+    "cards": [
+     "sample:2026-12-04:8"
+    ],
+    "conf": 75,
+    "by": "창문-1",
+    "research": 0
+   }
+  ],
+  "street": [
+   {
+    "broker": "[시험] 가증권",
+    "title": "반도체 업종 전망",
+    "url": "",
+    "grade": "A",
+    "thesis": "메모리 가격 반등이 내년 상반기까지 이어진다고 본다.",
+    "view": "up",
+    "target_dir": "up",
+    "target_chg_pct": "⟦card:sample:report-1|n1|pct1⟧",
+    "same_as_us": true,
+    "card": "sample:report-1"
+   },
+   {
+    "broker": "[시험] 나증권",
+    "title": "AI 인프라 점검",
+    "url": "",
+    "grade": "A",
+    "thesis": "설비 투자 증가율이 내년 하반기부터 꺾인다고 본다.",
+    "view": "down",
+    "target_dir": "down",
+    "target_chg_pct": "⟦card:sample:report-2|n1|pct1⟧",
+    "same_as_us": false,
+    "card": "sample:report-2"
+   },
+   {
+    "broker": "[시험] 다증권",
+    "title": "사이버 보안 플랫폼",
+    "url": "",
+    "grade": "B",
+    "thesis": "플랫폼 통합 수혜가 상위 두 회사에 집중된다고 본다.",
+    "view": "keep",
+    "target_dir": "none",
+    "target_chg_pct": null,
+    "same_as_us": true,
+    "card": "sample:report-3"
+   }
+  ],
+  "contra": {
+   "text": "시험 판 문장이다. 기대가 연장된 것이 아니라 연말 자금이 몰린 계절적 움직임일 수 있다. 설비 투자 계획은 이미 가격에 들어 있고, 새로 확인된 수요 숫자는 없다.",
+   "would_show": "연말 뒤 첫 두 주에 거래량 없이 지수가 되돌리면 반론이 맞다.",
+   "target": "meaning"
+  },
+  "ticker": [
+   {
+    "label": "S&P500",
+    "tok": "⟦px:^GSPC|d1|pct1⟧"
+   },
+   {
+    "label": "나스닥100",
+    "tok": "⟦px:^NDX|d1|pct1⟧"
+   },
+   {
+    "label": "미 10년",
+    "tok": "⟦fred:DGS10|d1|bp⟧"
+   },
+   {
+    "label": "VIX",
+    "tok": "⟦px:^VIX|last|num1⟧"
+   },
+   {
+    "label": "원/달러",
+    "tok": "⟦px:KRW=X|d1|pct1⟧"
+   }
+  ],
+  "calendar": [
+   {
+    "date": "2026-12-09",
+    "time": "",
+    "what": "[시험] 일정 자리"
+   }
+  ],
+  "preds": [
+   {
+    "kind": "predict",
+    "id": "P-brief-2026-12-08-1",
+    "ed": "2026-12-08",
+    "area": "rehearsal:brief-front",
+    "seat": "편집장",
+    "claim": "[시험] 다음 주 금요일까지 필라델피아 반도체 지수가 S&P500보다 낫다",
+    "axis": "semi",
+    "thread": "memory-cycle",
+    "horizon": "1w",
+    "confidence": 0.58,
+    "check": {
+     "series": "px:^SOX",
+     "op": ">=",
+     "value": 0,
+     "by": "2026-12-11",
+     "measure": "rel",
+     "ref": "2026-12-04",
+     "vs": "px:^GSPC"
+    }
+   }
+  ]
+ },
+ "brief": {
+  "regime": {
+   "name": "[시험] 상승 추세 · 낮은 변동성",
+   "pctile": "⟦px:^VIX|pctile1y|num0⟧",
+   "why": "시험 판 문장이다. 지수 추세는 위, 변동성과 신용 위험 가격은 낮은 자리다."
+  },
+  "exposure": {
+   "Keel": {
+    "rule": "⟦model:Keel|rule|num0⟧",
+    "sib": "⟦model:Keel|sib|num0⟧",
+    "brief": null,
+    "dev_pp": 0,
+    "why": "",
+    "pid": null
+   },
+   "Alpha": {
+    "rule": "⟦model:Alpha|rule|num0⟧",
+    "sib": "⟦model:Alpha|sib|num0⟧",
+    "brief": null,
+    "dev_pp": 5,
+    "why": "[시험] 형제 규칙 중간값이 규칙값보다 높고 반도체 동행 신호가 이어져 조금 더 싣는다.",
+    "pid": "P-brief-2026-12-08-3"
+   },
+   "Spinnaker": {
+    "rule": "⟦model:Spinnaker|rule|num0⟧",
+    "sib": "⟦model:Spinnaker|sib|num0⟧",
+    "brief": null,
+    "dev_pp": -5,
+    "why": "[시험] 변동성이 낮은 자리라 공격 모델의 문턱을 높인다.",
+    "pid": "P-brief-2026-12-08-2"
+   }
+  },
+  "todo": [],
+  "yesterday": null,
+  "seats": [
+   {
+    "seat": "A",
+    "line": "[시험] 국면·유동성 자리 한 줄"
+   },
+   {
+    "seat": "B",
+    "line": "[시험] 세 축·종목 자리 한 줄"
+   },
+   {
+    "seat": "C",
+    "line": "[시험] 변방 자리 — 변방 5건 중 소비 한 건을 핫이슈 6으로 올림"
+   }
+  ],
+  "by": "의장",
+  "fallback": false,
+  "preds": [
+   {
+    "kind": "predict",
+    "id": "P-brief-2026-12-08-2",
+    "ed": "2026-12-08",
+    "area": "rehearsal:brief",
+    "seat": "의장",
+    "claim": "[시험] 1주 뒤 VIX가 기준일보다 높다",
+    "axis": "",
+    "thread": "win-macro",
+    "horizon": "1w",
+    "confidence": 0.55,
+    "check": {
+     "series": "px:^VIX",
+     "op": ">",
+     "value": 0,
+     "by": "2026-12-11",
+     "measure": "chg",
+     "ref": "2026-12-04"
+    }
+   },
+   {
+    "kind": "predict",
+    "id": "P-brief-2026-12-08-3",
+    "ed": "2026-12-08",
+    "area": "rehearsal:brief",
+    "seat": "분석가 B",
+    "claim": "[시험] 4주 뒤 마이크론이 반도체 ETF보다 낫다",
+    "axis": "semi",
+    "thread": "memory-cycle",
+    "horizon": "4w",
+    "confidence": 0.6,
+    "check": {
+     "series": "px:MU",
+     "op": ">=",
+     "value": 0,
+     "by": "2027-01-04",
+     "measure": "rel",
+     "ref": "2026-12-04",
+     "vs": "px:SOXX"
+    }
+   }
+  ]
+ }
+}
