@@ -229,3 +229,5 @@
 ## 13. 선택으로 남긴 칸(1판)
 
 `front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.todo·yesterday·seats·fallback·locked_seat` · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
+
+- (12/7 전략실, 계정 B 검수) 예측 `by`가 미국 휴장일이면 채점은 그날 이전 마지막 거래일 값으로 한다. 쓰는 쪽은 거래일만 쓴다(RUN-front 규칙). 일별 계열 stale 기준은 그대로(하루 넘게) — 화면이 숫자마다 기준일을 보여 준다.
