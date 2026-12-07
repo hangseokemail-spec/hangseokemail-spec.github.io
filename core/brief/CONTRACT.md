@@ -20,7 +20,7 @@
 | 검사 결과 | 허브 `core/brief/check/<날짜>-<HHMM>.json` | 비공개 취급 | `lock.py --pre` → 예약 ②③('고칠 것') |
 | 보유 암호문 | 허브 `core/brief/vault/<판>.json` = `{v:1,kdf:"PBKDF2-SHA256",iter:250000,salt,iv,ct}` | 공개(암호문만) | `release.py`(서버 비밀값 `BRIEF_LOCK_PASS`) → 화면 lock.js (판정 3) |
 | 보유 평문 | **seoks-ledger** `brief/lock/<판>.json` | 비공개 | 판단 사슬 → `release.py` (허브에 평문 금지) |
-| 시험 모드 | 허브 `core/brief/rehearsal/ON` = `{"until":"2026-12-08T03:45","ed":"2026-12-08"}` | — | 본부 → `today.py` (until 지나거나 그날 03:45 KST 지나면 무시, 판정 18) |
+| 시험 모드 | 허브 `core/brief/rehearsal/ON` = `{"until":"2026-12-08T03:45","ed":"2026-12-08","asof":"2026-12-04"}`(ed·asof 선택 — 없으면 다음 발행일·그 시각에 종가 난 마지막 미국 거래일) | — | 본부 → `today.py` (until 지나거나 그날 03:45 KST 지나면 무시, 판정 18) |
 | 시험 산출 | 허브 `core/brief/rehearsal/<판>/` (front·brief·locked·edition 사본) | 비공개 취급 | 시험 모드의 모든 단계(공개·outcomes·deviation 안 건드림) |
 | 전환 기록 | 허브 `core/brief/switch.json` = `{ed,at,merged:bool,commit,reason}` | 비공개 취급 | `brief-switch` 08:22 → 되돌리기(`git revert <commit>`) |
 | 숫자 지도 | 허브 `core/brief/series_map.json` | 공개 | 본부·B → `numfill.py` (S3 6절 원천 표를 옮김, 판정 7) |
@@ -58,6 +58,17 @@
 | `nums{}` | 필수 | `{{nN}}` → `{v,unit,asof,src}` (6절). 화면은 이것만 읽어 숫자를 그림 |
 | `checks{}` | 필수 | `lock.py`가 채움(9절). 화면은 표시하지 않아도 됨 |
 | `rehearsal`·`sample` | 선택 | 시험 판이면 true → 화면 머리 띠 '시험 판' |
+
+**대기판과 잠근 판의 차이(한 모양, 상태만 다름)**
+| | 대기판 `hold/…`(state `hold`) | 잠근 판 `locked/…`(state `locked`) → 공개 판(state `published`) |
+|---|---|---|
+| 숫자 | 글 속 `⟦…⟧` 토큰, `nums:{}` | `{{nN}}` + `nums.nN` |
+| `no` | 0(모름) | `release.py`가 매김 |
+| `exposure.*` | `rule`·`sib` 토큰, `brief:null`, `dev_pp` 손 숫자 | 모두 숫자 |
+| `street[].target_chg_pct` | 카드 토큰 `⟦card:<id>#n1|…|pct1⟧` 또는 null | `{{nN}}` 또는 null |
+| `checks` | `{}` | `lock.py`가 채움 |
+| `_시험판` | 시험 판에만 있는 설명 칸(화면은 무시, `sample:true`면 '시험 판' 띠) | — |
+화면(A)은 시험 판을 그릴 때 **로컬 흉내 numfill**(토큰을 `{{nN}}`로 바꾸고 `nums.nN={v:"—"}`)로 잠근 판 모양을 만들어 쓴다 — 진짜 값은 B의 `numfill.py`가 넣는다.
 
 ## 3. Front 원고 칸 (S2 이름, 판정 5·9)
 
@@ -210,6 +221,10 @@
 - `core/brief/editions/index.json` = `{updated, editions:[{edition,no,asof,title,summary,published_at,late,revised}]}` (최신이 맨 앞)
 - `core/seokonomy/issues/index.json` = `{issues:[{issue,date,headline,summary,reading,range}]}` (가판대 index 어댑터 칸 그대로). 호 원고 칸은 S1 3절(`story·depth·verdict·next·nums`) — 12/10까지 '선택'.
 
-## 12. 선택으로 남긴 칸(1판)
+## 12. today.py 출력 (B·C가 읽는 칸)
+
+`{now,tz,rehearsal,date,publish,asof,write_root,next,why,slot,do}` + `--slot digest`면 `digest`(`am·pm·none`)·`for`(pm이 만드는 판 날짜)·`weekly_draft`(금요일), 시험 모드면 `until`. 끝 코드 0=할 일 있음·3=쉼·2=오류. **`write_root`를 그대로 쓰면 시험·실전 경로가 저절로 갈린다**(실전 `core/brief/hold/<날짜>/`, 시험 `core/brief/rehearsal/<판>/`, 주간 `core/seokonomy/hold/<토>/`).
+
+## 13. 선택으로 남긴 칸(1판)
 
 `front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.todo·yesterday·seats·fallback·locked_seat` · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
