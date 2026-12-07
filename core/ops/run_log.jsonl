@@ -244,3 +244,4 @@
 {"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-A", "model": "opus", "tokens": 166667, "tools": 20, "ms": 143980, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-B", "model": "opus", "tokens": 162554, "tools": 23, "ms": 158752, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-C", "model": "opus", "tokens": 147067, "tools": 30, "ms": 513985, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-08", "at": "08:40:53", "app": "brief", "task": "판단", "start": "06:58", "end": "08:40", "edition": null, "late_min": null, "missing": 0, "note": "제1호: 대기판 07:10, 계정 B 검수 25건 반영 07:50(lock --pre 통과·경고 0), 서버 precheck·lock 08:43까지 결과 없음 → hq 즉시 편지"}
