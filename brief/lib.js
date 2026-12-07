@@ -142,14 +142,17 @@ const RISK_LINE = {'정상': '꺾일 신호가 거의 없다.', '주의': '꺾�
 const NUM_CHG = new Set(['d1', 'd5', 'd20', 'ytd', 'chg', 'rel']);
 function numParts(n) {
   const v = n.v ?? n.value, unit = n.unit ?? n.u ?? '';
-  const m = /⟦([^|⟧]*)\|?([^|⟧]*)\|?([^⟧]*)⟧/.exec(n.tok || '') || [];
+  const m = /^⟦?([^|⟧]*)\|?([^|⟧]*)\|?([^⟧]*)⟧?$/.exec(n.tok || '') || [];  // 'px:MU|d1|pct1' 또는 '⟦…⟧'
   const measure = n.measure || m[2] || '', f = n.fmt || m[3] || '';
   const signed = n.signed ?? (NUM_CHG.has(measure) || /^pct/.test(f) || unit === 'bp' || unit === '%p' || f === 'bp');  // 계약 6절: pct1·pct2는 부호 붙임
   return {v, unit, measure, f, signed};
 }
 function numText(n) {
   if (!n) return null;
-  if (n.text || typeof n.d === 'string') return {t: String(n.text || n.d), c: ''};  // 계약 6절: nums.nN.d = 표시 문자열
+  if (n.text || typeof n.d === 'string') {  // 계약 6절: nums.nN.d = 표시 문자열(numfill이 만듦) — 그대로 쓰고 변화 값이면 색만
+    const {v, signed} = numParts(n), x = Number(v), t = String(n.text || n.d).replace(/^-/, '−');
+    return {t: signed && x > 0 && !/^[+]/.test(t) ? '+' + t : t, c: signed && !isNaN(x) ? cls(x) : ''};
+  }
   let {v, unit, f, signed} = numParts(n);
   if (!unit && /^pct/.test(f)) unit = '%'; if (!unit && f === 'bp') unit = 'bp';
   if (Array.isArray(v)) return {t: v.map(x => fmt(x, 0)).join(' · '), c: ''};
@@ -164,7 +167,7 @@ function numText(n) {
 // 글 한 덩이 → HTML. 숫자 토큰은 <b class="n">로, 키가 없으면 '–'(점검 도구가 data-miss를 센다). **굵게**만 받는다.
 function fillNums(s, nums) {
   nums = nums || {};
-  return esc(s).replace(/\{\{\s*([^}\s]+)\s*\}\}|⟦[^⟧]*⟧/g, (all, k) => {
+  return esc(s).replace(/\[숫자 빠짐\]/g, '⟦빠짐⟧').replace(/\{\{\s*([^}\s]+)\s*\}\}|⟦[^⟧]*⟧/g, (all, k) => {
     const n = k ? nums[k] : null, t = numText(n);
     if (!t) { console.warn('숫자 키 없음', all); return `<b class="n miss" data-miss="${esc(k || all)}">–</b>`; }
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
