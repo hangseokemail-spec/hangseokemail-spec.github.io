@@ -117,6 +117,7 @@ S2 1-1 공통 칸 + `report{}`(S3 칸, 판정 8):
  "check":{"series":"px:MU","op":">=","value":0,"by":"2026-12-15","measure":"rel","ref":"2026-12-07","vs":"px:SOXX"},
  "base":{"persist":true,"clim":0.53,"clim_n":750}}
 ```
+- 클라우드 예약(풀 없음)에서는 `predict.py check … --fetch`로 검사만 한다(야후 직접 — 숫자 끼우기는 서버 lock.py가 풀로만).
 - 필수 `check.series·op·value·by`. `op` `> >= < <=`. `measure` `level|chg|rel`(rel이면 `vs` 필수). `series`가 풀에 없으면 `predict.py check`가 거절. `base`는 predict.py가 넣는다(쓰는 쪽은 비움). 말로만 가릴 예측(check 없음)은 `area:"explore"`로 주 2건까지.
 
 ## 8. 석코노미 (S1 3절, 판정 12)

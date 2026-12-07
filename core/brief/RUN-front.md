@@ -47,7 +47,7 @@ python3 core/brief/select.py slate --cards <seoks-ledger>/digest/day/<판>/am.js
 > 1) 카드에 있는 사실은 다시 찾지 않는다. **conf 80 미만 항목만** 원문·웹을 찾되 **항목당 3회, 판 전체 30회**까지 — 찾을 때마다 `core/brief/draft/<판>/research.jsonl`에 `{"at","by","hot":N,"q","url"}` 한 줄(30줄이 차면 멈춤).
 > 2) **사실 칸의 숫자는 모두 `⟦series|measure|fmt⟧` 토큰**(예 `⟦sox|d1|pct2⟧`, `⟦px:MU|d5|pct2⟧`, `⟦us10y|last|rate2⟧`, 카드 숫자는 `⟦card:<event_id>#0⟧`). 숫자를 직접 치지 않는다 — 잠금 때 코드가 풀 값으로 끼운다. 풀에 없는 숫자는 카드 토큰으로만.
 > 3) `fact`는 무엇이 일어났나(3~4줄), `meaning`은 이면의 뜻 — **사실보다 길게**, 세 축·실과 어떻게 이어지는지(`link`), 무엇이 보이면 틀린지(`would_fail`).
-> 4) 핫이슈마다 갈림길이 분명하면 예측 한 줄(계약 7절, `check.series·op·value·by`)을 `preds`로 — `python3 core/brief/predict.py check <파일>`이 통과해야 한다.
+> 4) 핫이슈마다 갈림길이 분명하면 예측 한 줄(계약 7절, `check.series·op·value·by`)을 `preds`로 — `python3 core/brief/predict.py check <파일> --fetch`가 통과해야 한다.
 > 5) 비중·매수·매도 말은 쓰지 않는다(그건 Brief). 원문 문장 통째·보유 금지. 리포트는 증권사·제목·한 줄만.
 > 6) 다 쓴 항목은 바로 `core/brief/draft/<판>/hot-<rank>.json`으로 푸시한다(늦어도 쓴 만큼은 잠금에 들어간다). 증권가 기자는 `street.json`(`{"street":[…],"contra":{…}}`).
 
@@ -60,7 +60,7 @@ python3 core/brief/select.py slate --cards <seoks-ledger>/digest/day/<판>/am.js
    ```
    python3 core/brief/select.py check core/brief/hold/<판>/front.json
    python3 core/brief/numfill.py bare core/brief/hold/<판>/front.json      # [실패]가 있으면 그 줄을 토큰으로 고침
-   python3 core/brief/predict.py check core/brief/hold/<판>/front.json --write
+   python3 core/brief/predict.py check core/brief/hold/<판>/front.json --write --fetch
    ```
    서버 `lock.py --pre`가 있으면 그 '고칠 것'을 기자에게 **한 번** 고치게 한다.
 3. 07:40에 푸시. 못 쓴 자리는 빈 칸으로 두고 `checks.gaps[]`에 칸 이름(화면은 숨김 — '준비 중' 같은 문구를 쓰지 않는다).

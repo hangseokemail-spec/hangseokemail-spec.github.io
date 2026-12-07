@@ -40,7 +40,7 @@ cd <허브> && git pull --rebase -q && python3 core/brief/today.py --slot judge 
 - 세 메모를 읽고 `core/brief/hold/<판>/brief.json`(계약 5절: `regime{name,pctile,why}`·`exposure{Keel,Alpha,Spinnaker:{rule,sib,brief,dev_pp,why,pid}}`·`todo`(있을 때만)·`seats`·`by:"의장"`·`fallback:false`·`preds`)을 **08:05까지** 푸시.
 - 갈리면 의장이 판정하고 `why`에 이유를 남긴다. `rule`·`sib`는 `today.json`에서 그대로 옮긴다(손으로 바꾸지 않음). `dev_pp = brief − rule`, |dev_pp| ≤ 10.
 - 편집장 `meaning.json`을 `hold/<판>/front.json`의 `front.meaning`·`summary`·`front.preds`에 넣는다(front.json이 아직 없으면 `meaning.json`을 그대로 두면 lock.py가 합침).
-- 검사: `python3 core/brief/predict.py check core/brief/hold/<판>/brief.json --write` · `python3 core/brief/numfill.py bare core/brief/hold/<판>/brief.json`.
+- 검사: `python3 core/brief/predict.py check core/brief/hold/<판>/brief.json --write --fetch` · `python3 core/brief/numfill.py bare core/brief/hold/<판>/brief.json`.
 
 ## 3. 고침 (08:05~08:18)
 - 서버 `brief-precheck`가 08:05·08:12에 `core/brief/check/<판>-<HHMM>.json`을 쓴다(숫자·형식·금지어·빠짐·축 밖·±10%p·예측). `git pull`해서 '고칠 것'을 08:18까지 고친다.

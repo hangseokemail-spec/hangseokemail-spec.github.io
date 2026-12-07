@@ -39,7 +39,7 @@ cd <허브> && git pull --rebase -q && python3 core/brief/today.py --slot weekly
 - 검사(09:40):
   ```
   python3 core/brief/numfill.py bare core/seokonomy/hold/<토>/seokonomy.json
-  python3 core/brief/predict.py check core/seokonomy/hold/<토>/seokonomy.json --write
+  python3 core/brief/predict.py check core/seokonomy/hold/<토>/seokonomy.json --write --fetch
   # 서버 lock.py --pre --weekly 가 있으면 그 결과도
   ```
 - 09:50 전에 푸시. 서버가 09:50에 잠그고(numfill로 숫자 끼움) 09:57에 `core/seokonomy/issues/<토>.json`+`index.json`으로 공개한다.
