@@ -43,6 +43,17 @@ TOPIC_KO = {'demand': '수요', 'supply': '공급', 'guidance': '전망', 'margi
             'inventory': '재고', 'china': '중국', 'competition': '경쟁', 'ai': 'AI'}
 
 
+def josa(word, a, b):
+    """받침 있으면 a(이·을·으로), 없으면 b(가·를·로). 한글이 아니면 b."""
+    ch = (word or ' ')[-1]
+    if '가' <= ch <= '힣':
+        jong = (ord(ch) - 0xAC00) % 28
+        if a == '으로' and jong == 8:  # ㄹ 받침은 '로'
+            return word + b
+        return word + (a if jong else b)
+    return word + (a if ch.isdigit() and ch in '0136789' else b)
+
+
 def jl(p, d=None):
     try:
         return json.load(open(p, encoding='utf-8'))
@@ -76,8 +87,7 @@ def sec_quarter(nums, tk, call_date):
 def numbers_from(tk, call_date, nums, t100row, old8):
     i, qs = sec_quarter(nums, tk, call_date)
     n = {}
-    if old8 and old8.get('numbers', {}).get('period_end') and (i is None or 'press' in (old8['numbers'].get('src') or '').lower()
-                                                                or old8['numbers'].get('revenue')):
+    if old8 and old8.get('numbers', {}).get('revenue'):
         o = old8['numbers']
         n = {'revenue': o.get('revenue'), 'rev_yoy': o.get('revenue_yoy_pct'), 'rev_yoy_prev': o.get('prev_revenue_yoy_pct'),
              'rev_qoq': o.get('revenue_qoq_pct'), 'gm': o.get('gross_margin_pct'), 'gm_chg_bp': o.get('gross_margin_qoq_bp'),
@@ -122,7 +132,7 @@ def warnings_from(n):
     for k, name in (('inv_yoy', '재고'), ('ar_yoy', '매출채권')):
         v = n.get(k)
         if v is not None and v - ry >= 10:
-            w.append(f'{name}가 매출보다 {v - ry:.0f}%p 빨리 늘어남(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
+            w.append(f'{josa(name, "이", "가")} 매출보다 {v - ry:.0f}%p 빨리 늘어남(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
     return w
 
 
@@ -167,34 +177,43 @@ def signal_of(n, tone, node):
 
 
 def verdict_of(n, tone, warns, changed):
+    """판정(코드 규칙 — DESIGN 판정 규칙). line은 근거 신호를 사람 말로 이어 붙임(숫자 포함), note는 Gemini 한 줄 정리."""
     good, bad = [], []
     ry, rp = n.get('rev_yoy'), n.get('rev_yoy_prev')
     gd = guide_dir_of(n, tone)
     if gd == 'raise':
-        good.append('전망 올림')
+        good.append(('전망 올림', '전망을 올림'))
     if gd == 'lower':
-        bad.append('전망 내림')
+        bad.append(('전망 내림', '전망을 내림'))
     if ry is not None and rp is not None:
         if ry - rp > 2:
-            good.append(f'성장 빨라짐({fmt_pct(rp)}→{fmt_pct(ry)})')
+            good.append((f'성장 빨라짐({fmt_pct(rp)}→{fmt_pct(ry)})', f'매출 성장 {fmt_pct(rp)}→{fmt_pct(ry)}로 빨라짐'))
         elif ry - rp < -2:
-            bad.append(f'성장 느려짐({fmt_pct(rp)}→{fmt_pct(ry)})')
-    b = n.get('gm_chg_bp')
-    if b is not None:
-        if b >= 50:
-            good.append(f'이익률 오름(+{b / 100:.1f}%p)')
-        elif b <= -50:
-            bad.append(f'이익률 내림(−{abs(b) / 100:.1f}%p)')
+            bad.append((f'성장 느려짐({fmt_pct(rp)}→{fmt_pct(ry)})', f'매출 성장 {fmt_pct(rp)}→{fmt_pct(ry)}로 느려짐'))
+    bp = n.get('gm_chg_bp')
+    if bp is not None:
+        if bp >= 50:
+            good.append((f'이익률 오름(+{bp / 100:.1f}%p)', f'이익률 {bp / 100:.1f}%p 오름'))
+        elif bp <= -50:
+            bad.append((f'이익률 내림(−{abs(bp) / 100:.1f}%p)', f'이익률 {abs(bp) / 100:.1f}%p 깎임'))
     if warns:
-        bad.append('재고·채권 경고')
-    if any(c.get('kind') == 'risk' for c in changed or []):
-        bad.append('새 위험')
+        bad.append(('재고·채권 경고', '재고·채권이 매출보다 빨리 늚'))
+    # 새 위험(changed kind risk)은 거의 모든 콜에 하나씩 나와 판정을 흐려 판정에는 안 넣음 — 화면 '달라진 말'에서 보임(12/8)
     tag = 'good' if good and not bad else ('bad' if bad and not good else 'mixed')
     label = {'good': '좋아짐', 'bad': '나빠짐', 'mixed': '섞임'}[tag]
-    line = (tone or {}).get('note') or ''
-    if not line:
-        line = ' · '.join((good + bad)[:3])
-    return {'tag': tag, 'label': label, 'line': line, 'why': good + bad}
+    g, b_ = [x[1] for x in good], [x[1] for x in bad]
+    if good and bad:
+        line = f"{', '.join(g[:2])}. 그러나 {', '.join(b_[:2])}"
+    elif good or bad:
+        line = ', '.join((g or b_)[:3])
+    else:
+        line = (f'매출 {fmt_pct(ry)}, ' if ry is not None else '') + '뚜렷하게 달라진 신호 없음'
+    if not re.search(r'\d', line) and ry is not None:
+        line = f'매출 {fmt_pct(ry)} · ' + line
+    say = (tone or {}).get('say') or ''
+    if len(line) < 26 and say:
+        line = f'{line} — {say}'
+    return {'tag': tag, 'label': label, 'line': line, 'why': [x[0] for x in good + bad], 'note': (tone or {}).get('note')}
 
 
 def reaction_read(tag, d1):
@@ -220,10 +239,10 @@ def links_for(tk, edges, ko):
             rel = REL_KO.get(ev.get('relation'), ev.get('relation') or '관계')
             if ev.get('kind') == '10-K':
                 conf = 'confirmed'
-                parts.append(f'{byk} 10-K가 {otk}를 {rel}로 적음')
+                parts.append(f"{byk} 10-K가 {josa(otk, '을', '를')} {josa(rel, '으로', '로')} 적음")
             elif ev.get('kind') in ('카드 언급', 'card', '콜'):
                 conf = conf if conf == 'confirmed' else 'said'
-                parts.append(f'{byk} 콜에서 {otk}를 {rel}로 언급')
+                parts.append(f"{byk} 콜에서 {josa(otk, '을', '를')} {josa(rel, '으로', '로')} 언급")
             elif ev.get('kind', '').startswith('8-K'):
                 conf = conf if conf == 'confirmed' else 'said'
                 parts.append(f'{byk} 보도자료에 {otk} 언급')
@@ -376,8 +395,8 @@ def main():
                 names[f"{ch['id']}/{nd['id']}"] = nd.get('short') or nd.get('name')
     hot_line = ''
     if hot:
-        hot_line = f" — {names.get(hot[0][1], hot[0][1])}이(가) 가장 뜨겁고 {names.get(hot[-1][1], hot[-1][1])}이(가) 가장 식었다" if len(hot) > 1 else ''
-    season = f'{len(rep)}곳 중 {raise_n}곳이 전망을 올렸지만 {down_after}곳은 발표 다음 날 주가가 내렸다{hot_line}'
+        hot_line = f" — {josa(names.get(hot[0][1], hot[0][1]), '이', '가')} 가장 뜨겁고 {josa(names.get(hot[-1][1], hot[-1][1]), '이', '가')} 가장 식었다" if len(hot) > 1 else ''
+    season = '' if not rep else f'{len(rep)}곳 중 {raise_n}곳이 전망을 올렸지만 {down_after}곳은 발표 다음 날 주가가 내렸다{hot_line}'
     mk = old.get('market') or {}
     market = {'state': mk.get('state'), 'line': (f"나스닥 고점 대비 −{abs(mk['qqq_dd']):.1f}% · VIX {mk.get('vix')}" if mk.get('qqq_dd') is not None else None),
               'asof': mk.get('asof')}
