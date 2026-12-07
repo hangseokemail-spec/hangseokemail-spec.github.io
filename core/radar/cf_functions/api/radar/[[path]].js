@@ -1,0 +1,30 @@
+// seoks.app/api/radar/* → 레이더 문답 API 서버(Caddy radar.3-34-169-45.sslip.io → 127.0.0.1:8830)로 넘기는 Cloudflare Pages 함수.
+// 같은 주소(seoks.app)라 잠금 쿠키(Path=/api/radar, HttpOnly)가 그대로 오간다. 키·비밀번호는 여기 없음(서버가 해시로 확인).
+// 원본: 허브 core/radar/cf_functions — 배포기 core/tools/deploy_cf.py가 functions/로 실어 올림(2026-12-08 O-hq-실적레이더 v2).
+const UPSTREAM = 'https://radar.3-34-169-45.sslip.io';
+
+export async function onRequest(ctx) {
+  const req = ctx.request;
+  const u = new URL(req.url);
+  const h = new Headers();
+  for (const k of ['cookie', 'content-type', 'accept', 'user-agent']) {
+    const v = req.headers.get(k);
+    if (v) h.set(k, v);
+  }
+  h.set('X-Radar-Client-IP', req.headers.get('CF-Connecting-IP') || '');  // 틀린 비밀번호 막기를 사람마다 세려고
+  const init = { method: req.method, headers: h, redirect: 'manual' };
+  if (req.method !== 'GET' && req.method !== 'HEAD') init.body = await req.text();
+  try {
+    const r = await fetch(UPSTREAM + u.pathname + u.search, init);
+    const out = new Headers();
+    for (const k of ['content-type', 'set-cookie', 'cache-control']) {
+      const v = r.headers.get(k);
+      if (v) out.set(k, v);
+    }
+    out.set('X-Robots-Tag', 'noindex');
+    return new Response(r.body, { status: r.status, headers: out });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: '레이더 서버에 닿지 못함' }), {
+      status: 502, headers: { 'content-type': 'application/json; charset=utf-8' } });
+  }
+}

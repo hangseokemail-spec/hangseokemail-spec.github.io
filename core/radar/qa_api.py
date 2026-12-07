@@ -250,7 +250,7 @@ def explain(store, key, n, model=None):
 PW_SHA256 = '4f9f10b304cfe9b2b11fcb1387f694e18f08ea358c7e9f567434d3ad6cbd7fc4'
 COOKIE = 'radar_auth'
 COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1년
-FAIL_MAX, FAIL_WIN, BLOCK_S = 5, 600, 600   # 10분 안 5번 틀리면 10분 막음
+FAIL_MAX, FAIL_WIN, BLOCK_S, FAIL_ALL = 5, 600, 600, 30   # 10분 안 한 사람 5번(전체 30번) 틀리면 10분 막음
 
 
 class Gate:
@@ -286,6 +286,9 @@ class Gate:
 
     def blocked(self, ip):
         with self.lock:
+            allf = [t for v in self.fails.values() for t in v if time.time() - t < FAIL_WIN]
+            if len(allf) >= FAIL_ALL:  # 머리글을 바꿔 가며 두드리는 경우: 전체 30번이면 모두 10분 막음
+                return True
             xs = [t for t in self.fails.get(ip, []) if time.time() - t < max(FAIL_WIN, BLOCK_S)]
             self.fails[ip] = xs
             recent = [t for t in xs if time.time() - t < FAIL_WIN]
@@ -302,7 +305,7 @@ class Gate:
 def serve(store, port, allow_origin, gate=None):
     class H(http.server.BaseHTTPRequestHandler):
         def _ip(self):
-            return (self.headers.get('CF-Connecting-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
+            return (self.headers.get('X-Radar-Client-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
 
         def _raw(self, code, body, ctype, extra=None):
             b = body if isinstance(body, bytes) else body.encode('utf-8')

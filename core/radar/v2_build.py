@@ -346,18 +346,21 @@ def main():
         sig = signal_of(n, tone, node)
         fq = c.get('fq') or ''
         m = re.match(r'FY(\d{4})Q(\d)', fq)
-        qa = []
+        # 문답 목록은 늘 코드로 나눈 덩어리 전부(calls_in) — 미리 만든 요지가 있으면 그 칸을 덧붙임(비공개판만, 공개판은 목록만)
         pre = tk in PRE_QA and bool(c.get('qa_style_ok'))
-        if pre:
-            for it in c.get('qa') or []:
-                qa.append({'n': it.get('n'), 'topic': it.get('topic'), 'asker': it.get('asker'), 'firm': it.get('firm_ko') or it.get('firm'),
-                           'q_short': it.get('q_short'), 'q_ko': it.get('q_ko'), 'a_by': it.get('a_by'), 'a_role': it.get('a_role'),
-                           'a_ko': it.get('a_ko'), 'quote': it.get('quote'), 'loc': f"qa#{it.get('n')}"})
-        else:  # 문답 목록만(코드로 나눈 질문자·소속·답한 사람·순번) — 풀이는 누를 때 API
-            ci = jl(os.path.join(L, 'radar', 'calls_in', f"{tk}-{c.get('fq')}.json"), {}) or {}
-            for b in ci.get('qa', []):
-                by = list(dict.fromkeys(t['speaker'] for t in b['turns'] if t['kind'] == 'a'))
-                qa.append({'n': b['n'], 'asker': b['asker'], 'firm': b['firm'], 'a_by': '·'.join(by), 'loc': b['loc'], 'api': True})
+        made = {it.get('n'): it for it in (c.get('qa') or [])} if pre else {}
+        ci = jl(os.path.join(L, 'radar', 'calls_in', f"{tk}-{c.get('fq')}.json"), {}) or {}
+        qa = []
+        for b in ci.get('qa', []):
+            by = list(dict.fromkeys(t['speaker'] for t in b['turns'] if t['kind'] == 'a'))
+            x = {'n': b['n'], 'asker': b['asker'], 'firm': b['firm'], 'a_by': '·'.join(by), 'loc': b['loc']}
+            it = made.get(b['n'])
+            if it:
+                x.update({'topic': it.get('topic'), 'firm': it.get('firm_ko') or b['firm'], 'q_short': it.get('q_short'), 'q_ko': it.get('q_ko'),
+                          'a_by': it.get('a_by') or x['a_by'], 'a_role': it.get('a_role'), 'a_ko': it.get('a_ko'), 'quote': it.get('quote')})
+            else:
+                x['api'] = True
+            qa.append(x)
         co.update({
             'status': 'reported', 'period': f'FY{m.group(1)} {m.group(2)}분기' if m else fq, 'fq': fq, 'period_end': n.get('period_end'),
             'call_date': c.get('call_date'), 'verdict': v, 'numbers': n, 'reaction': rr, 'changed': changed, 'warnings': warns,

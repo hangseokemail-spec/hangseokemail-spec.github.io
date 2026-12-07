@@ -7058,6 +7058,41 @@
     }
    ],
    "note": "O-hq-실적레이더 v2(12/8 08:34 석스님 \"질의응답 한글 풀이는 클릭하면 소넷 API로… 시총 20위 안 회사들만 미리\"): core/radar/qa_api.py를 127.0.0.1:8830에 잠깐 띄워 미리 안 만든 문답 2개를 Sonnet(core/models/roles.json work)으로 풀이 → 다시 불러 저장분(radar/qa_cache/) 확인 → 끔. 결과 radar/qa_cache/_test.json(시간·캐시 여부만). 공개 주소·Caddy 길·상주 서비스는 석스님 확인 뒤(지휘 본부). 다시 하려면 kick 파일을 고침"
+  },
+  {
+   "name": "radar-sync",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "7,37 * * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/radar/server/sync.py\" --ledger . --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "radar/qa_cache"
+    ],
+    "message": "레이더 누른 풀이 보관 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "서비스 자료 폴더 /srv/seoks/state/radar-data가 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(파일 복사)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-sync.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-실적레이더 v2(12/8): 비공개 장부 radar/calls_in·calls_ko → 잠금 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹) / 누를 때 만든 풀이 radar/qa_cache → 장부 보관. 설치 전(폴더 없음)이면 '설치 전'만 찍고 끝. 시간당 2번(:07·:37)"
   }
  ],
  "server": {

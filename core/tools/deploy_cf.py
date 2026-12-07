@@ -167,14 +167,23 @@ def build_and_deploy(a, site, tmpdirs):
     env = dict(os.environ, **load_env(a.env))
     # 1GB 서버(O-hq-9): 깔아 둔 wrangler를 바로 부른다 — npx를 거치면 메모리가 두 배(잰 값 묶음 166MB ↔ 308MB 이상)
     wr = shutil.which('wrangler', path=env.get('PATH'))
-    cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', site, '--project-name', PROJECT,
+    # Pages 함수(2026-12-08 실적 레이더 — seoks.app/api/radar/* 만 서버로 넘김): 허브 core/radar/cf_functions → <임시>/functions.
+    # wrangler는 실행 위치의 functions/를 읽으므로, 함수가 있으면 모음 폴더 밖 임시 폴더에서 돌린다(정적 파일·_headers·_redirects는 그대로).
+    run_dir = site
+    fsrc = os.path.join(a.hub, 'core', 'radar', 'cf_functions')
+    if os.path.isdir(fsrc):
+        run_dir = tempfile.mkdtemp(prefix='seoks-fn-')
+        tmpdirs.append(run_dir)
+        shutil.copytree(fsrc, os.path.join(run_dir, 'functions'))
+        print('Pages 함수 실음: ' + ', '.join(sorted(os.path.relpath(os.path.join(r, f), fsrc) for r, _, fs in os.walk(fsrc) for f in fs)))
+    cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', os.path.abspath(site), '--project-name', PROJECT,
                                                              '--branch', 'main', '--commit-dirty=true']
     env.setdefault('NODE_OPTIONS', '--max-old-space-size=256')
     # Cloudflare 쪽 일시 오류(12/1 08:25 'Failed to publish your Function. Got error: Unknown internal error occurred.')는
     # 25초 쉬고 한 번만 다시 올린다(O-hq-12월1일판단 ⑤). 다른 오류(인증·파일)는 바로 실패.
     import time
     for attempt in (1, 2):
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=site)
+        r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=run_dir)
         out = (r.stdout + r.stderr)
         tail = out.strip().splitlines()[-6:]
         print('\n'.join(l for l in tail if 'TOKEN' not in l))
