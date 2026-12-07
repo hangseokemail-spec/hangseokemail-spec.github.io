@@ -6704,22 +6704,32 @@
     "until": "11:58"
    },
    "timeout_min": 6,
-   "commit": {
-    "paths": [
-     "core/brief/locked",
-     "core/brief/check",
-     "core/brief/rehearsal",
-     "core/fusion/outcomes.jsonl",
-     "core/brief/deviation.jsonl"
-    ],
-    "message": "brief-lock: 잠금 {kst_date} {kst_hm}(서버)",
-    "theirs": true
-   },
+   "commit": [
+    {
+     "paths": [
+      "core/brief/locked",
+      "core/brief/check",
+      "core/brief/rehearsal",
+      "core/fusion/outcomes.jsonl",
+      "core/brief/deviation.jsonl"
+     ],
+     "message": "brief-lock: 잠금 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "paths": [
+      "core/brief/check/*-lock-err.json"
+     ],
+     "message": "brief-lock: 잠금 실패 사유 {kst_date} {kst_hm}(서버 — 사유가 바뀔 때만)",
+     "theirs": true,
+     "always": true
+    }
+   ],
    "where": "server",
    "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값) · 12/8 O-hq-브리프잠금 대안 B: 실패해도 check/<판>-lock-err.json(사유가 바뀔 때만 내용이 바뀜)은 커밋 — 대기판 쪽이 원인을 보고 고칠 수 있게."
   },
   {
    "name": "brief-lock-deadline",
@@ -6754,6 +6764,46 @@
    "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): 석스님 12/7 20:15 '빠짐 표기로라도 공개' + 21:05 '내일 좀 늦어도 되니까 제대로 1호로' → 전략실 판단 마감 12:00(10:00에서 늦춤). 이미 잠겼으면 할 일 없음. 아니면 사실 칸 손 숫자·못 채운 줄을 [숫자 빠짐]으로 두고, 판단 없으면 규칙값으로 잠금 → brief-switch·brief-release가 뒤이어 돎. front 대기판이 아예 없어도 잠근다: 코드 칸(숫자 띠·일정)만 든 front(_missing)로 Front 칸은 '빠짐' 표기, 막는 검사 없음(반드시 공개)"
   },
   {
+   "name": "brief-lock-early",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "once": "2026-12-08T09:45",
+   "once_until": "2026-12-08T11:30",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "skip_if": "test -f core/brief/locked/2026-12-08.json || test -f core/brief/editions/2026-12-08.json",
+   "skip_on": [
+    "once",
+    "queue",
+    "cron",
+    "after"
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --deadline --date 2026-12-08"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/brief/locked",
+     "core/brief/check",
+     "core/fusion/outcomes.jsonl",
+     "core/brief/deviation.jsonl"
+    ],
+    "message": "brief-lock-early: 창간호 앞당긴 마감 잠금 {kst_date} {kst_hm}(서버 — 빠진 숫자는 수정판)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
+   "mem_mb": 90,
+   "mem_src": "brief-lock과 같음",
+   "note": "O-hq-브리프잠금(12/8 석스님 08:45 \"A\"): 창간호 brief-lock이 저장소 잠금 경합(radar-ko 55분)으로 08:20에 못 돌았음. 09:45까지 정규 잠금이 안 되면 --deadline으로 잠가(사실 칸 못 채운 숫자는 [숫자 빠짐]) 바로 전환·공개, 빠진 숫자는 --revise 수정판. 이미 잠겼거나 공개됐으면 건너뜀. 12:00 brief-lock-deadline은 안전망으로 그대로."
+  },
+  {
    "name": "brief-switch",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -6766,7 +6816,8 @@
    "late_ok_min": 3,
    "after": [
     "brief-lock",
-    "brief-lock-deadline"
+    "brief-lock-deadline",
+    "brief-lock-early"
    ],
    "skip_if": "python3 core/runner/brief_switch.py --skip",
    "skip_on": [
@@ -6803,6 +6854,7 @@
    "after": [
     "brief-lock",
     "brief-lock-deadline",
+    "brief-lock-early",
     "brief-switch"
    ],
    "checkouts": [
@@ -6924,7 +6976,17 @@
    "where_why": "Gemini 키·Codex 인증이 서버에만, 녹취·요지는 비공개 장부라 공개 일감 통로를 못 씀",
    "mem_mb": 300,
    "mem_src": "추정(agent-tasks와 같음)",
-   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py)."
+   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during).",
+   "not_during": [
+    [
+     "04:00",
+     "09:30"
+    ],
+    [
+     "11:50",
+     "12:30"
+    ]
+   ]
   },
   {
    "name": "earnings-collect-radar8",

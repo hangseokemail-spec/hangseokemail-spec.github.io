@@ -628,7 +628,7 @@ index e1e811d..b224040 100755
   - 면(남은 일, 12/14까지): 메모리 산업 온도계 기준선 코드 — 한국 수출(`ecos:exports`, 반도체 품목은 feed_ecos에 더할 것)·대만 월매출(`twse:rev_*`, 메모리·패키징 계열)·풀의 메모리 관련 시세(MU·SNDK·WDC·SKHY 등) → 점수 하루 한 번(코드). 자리는 레이더 시험판과 맞춰 `core/earnings/thermo.py`(결과 seoks-ledger `radar/thermo/memory.json`).
 
 
-## O-hq-브리프잠금 [상태: 새로 — 급함, 12:00 전] 석스 브리프 창간호 잠금이 서버에서 안 돎 → 대안 A로 손 잠금·공개 (12/8 08:46 전략실, 석스님 08:45 "A")
+## O-hq-브리프잠금 [상태: 진행(2026-12-08 08:58 — A 실행기: 원인 = 서버 저장소 잠금 경합(radar-ko 55분 작업이 허브·seoks-ledger 잠금을 쥐어 brief-precheck·brief-lock이 못 돎, 08:35~ 레이더 커밋 연속). 고침: radar-ko not_during 04:00~09:30·11:50~12:30, brief-lock 실패 사유 lock-err 커밋(대안 B), 09:45 앞당긴 마감 잠금 brief-lock-early(정규 잠금이 그때까지 안 되면 --deadline). 08:44 깨우기로 brief-lock 줄 서 있음 — 레이더가 끝나면 바로 돎)] 석스 브리프 창간호 잠금이 서버에서 안 돎 → 대안 A로 손 잠금·공개 (12/8 08:46 전략실, 석스님 08:45 "A")
 - 근거 편지: core/signal/hq/inbox/20261208-0843-brief-서버잠금-안돎.md (대기판 07:50 완료·`lock.py --pre` 통과·경고 0, 그런데 brief-precheck·brief-lock 결과 커밋이 08:43까지 없음).
 - 할 일(선점 `claim.py take signal-20261208-0843-brief-서버잠금-안돎.md` — 수신기가 잡았으면 건너뜀):
   1. 서버에서 `LEDGER_DIR=… python3 core/brief/tools/lock.py --lock --date 2026-12-08`를 손으로 한 번 돌려 실패 원인을 본다(runner 로그·runner_status.json의 brief-lock 칸도).

@@ -597,6 +597,21 @@ def save_check(res, tag):
     d = os.path.join(OUT, WR, 'check') if REH else os.path.join(BRIEF, 'check')
     jsave(os.path.join(d, f'{ED}-{NOW:%H%M}.json'), out)
     jsave(os.path.join(d, f'{ED}.json'), out)
+    if tag == 'lock' and not res.get('ok'):
+        save_lock_err(d, res)
+
+
+def save_lock_err(d, res):
+    """잠금 실패 사유 한 장(O-hq-브리프잠금 대안 B, 12/8): brief-lock이 실패해도 서버가 이 파일만은 커밋한다(jobs.json commit always).
+    사유가 같으면 내용이 안 바뀌어(시각은 처음 본 때 since만) 3분마다 다시 해도 커밋이 쌓이지 않는다."""
+    p = os.path.join(d, f'{ED}-lock-err.json')
+    old = jload(p) if os.path.exists(p) else None
+    body = {'edition': ED, 'errors': list(res.get('errors') or [])[:40], 'warns': list(res.get('warns') or [])[:20],
+            'src': res.get('src'), 'stats': res.get('stats') or {}}
+    same = isinstance(old, dict) and {k: old.get(k) for k in body} == body
+    body['since'] = old.get('since') if same else NOW.isoformat(timespec='minutes')
+    if not same:
+        jsave(p, body)
 
 
 def report(res, head):
