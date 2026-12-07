@@ -24,6 +24,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 ### 편집장(top) — Front ① 오늘의 의미 · **블라인드**
 - 입력(이것만): `D/hot-*.json`·`L/…/gist.json`·Wind(seoks 저장소 `data/comments/<asof>.json` 맨 위와 `core/series/` 매크로 보조판) · `D/street.json`. **주지 않는 것**: `core/model/**`·`core/brief/vault/**`·seoks-ledger `brief/lock/**`·`H/brief.json`·채점표·어제 노출. 지시문에 이 경로를 적지 않는다.
 - 쓰는 것(계약 3절): `meaning.line`(오늘 규정 한 문장) → `meaning.why`(왜, 한 단락) → `meaning.axes{ai,semi,cyber}`(셋 다 칸, 빈 문자열 허용) → `meaning.fork{text,pid}`(내일 갈림길 + 예측 한 줄, `pid`=`P-brief-<date>-1`) → `meaning.stance`(`bull·bear·neutral`) · `summary`(가판대 한 문장, 한다체, 제목 되풀이·말줄임표 금지, 결론으로 맺거나 질문으로 끝냄).
+- (12/7 시험판 계정 B 검수) `summary`는 `meaning.line`의 낱말·말을 되풀이하지 않는다(가판대 카드에 제목과 함께 보임). `meaning.why`의 근거(업종 등락·신고가 수 등)는 hot의 사실 칸·토큰에 있는 것만 — 없으면 그 문장을 뺀다. 자리별 예측이 fork와 반대 쪽에 걸리면 fork 끝에 한 줄 밝힌다. 의장 `brief` 문장에 '확신 74' 같은 손 숫자를 쓰지 않는다(확신은 칸으로).
 - 갈림길 예측은 `preds`에 넣고 `python3 core/brief/tools/predict.py check H/front.json --ed <date>` 통과. 행동 조언(사라·팔라·비중)과 모델 이름은 Front에 쓰지 않는다. 숫자는 ⟦⟧ 토큰만.
 - 기자 원고와 갈리면 고치지 말고 의장에게 한 줄로 알린다(`contra`가 반박할 대상이 바뀌면 `contra.target`만 맞춤).
 

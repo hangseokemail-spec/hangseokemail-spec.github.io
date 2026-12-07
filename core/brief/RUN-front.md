@@ -47,6 +47,15 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 5. 자기 점검: `python3 core/brief/tools/numfill.py lint D/hot-N.json` 문제 0(클라우드엔 풀이 없어 모양·계열·풀 존재만 본다 — 값은 08:20 서버가 채움).
 6. 증권가 기자: `street` 3편 `{broker,title,url,grade,thesis(우리 말로 한 문장),view,target_dir,target_chg_pct(후보의 카드 토큰 그대로 또는 null),same_as_us,card}` — **목표가 숫자 금지**(방향·변화율 토큰만), `same_as_us:false` 1편 이상. 후보에 반대가 0이면 `"contra_none":"반대 시각 없음(후보 0)"`. `contra {text(가장 강한 반론 한 단락), would_show(맞으려면 보여야 할 것), target("meaning" 또는 "hot:N")}`.
 7. 행동 조언(사라·팔라·비중)은 Front에 쓰지 않는다. 보유·모델 이름(Keel·Alpha·Spinnaker)도 쓰지 않는다.
+8. **시험판 검수에서 나온 것(12/7 계정 B `core/b/results/20261208/review_rehearsal.json` — 신호 수신기 반영)**:
+   - 사건의 **까닭**을 fact에 적는다(예: 보고서 지연이면 회사가 밝힌 사유). 까닭이 빠지면 meaning이 작아지고, 이미 나온 일을 '아직 볼 것'으로 쓰게 된다.
+   - 같은 계열은 한 원천 — 시세 풀에 있는 값(`⟦us10y|last|num2⟧` 등)은 카드 토큰으로 다시 찍지 않는다(카드 숫자는 리포트 인용일 때만). 금리·지수 **수준**은 `num2`(부호 붙는 `pct`는 변화율에만).
+   - 구간 숫자에는 구간을 적는다(예 '11/26~12/3 6거래일'), 옆 numrow 라벨과 구간이 다르면 라벨에도. 단위(토큰/초·억달러)를 빠뜨리지 않는다. 대상이 확인 안 된 카드 숫자(지수 전체인지 업종인지, 몇 년인지)는 '증권사 추정'으로 낮추고 conf 80 미만.
+   - 리포트 `src`·`street`의 url이 없으면(비공개) `title`·`date`를 꼭 넣고 `note:"비공개 리포트"`. 같은 증권사 등급은 리포트 카드의 grade 하나로.
+   - `same_as_us`는 결론으로 판단한다 — 우리 핫이슈와 반대 결론이면 false. `contra`는 '초점 차이'가 아니라 판 결론의 반대(가장 센 약세·강세 시각)를 겨눈다.
+   - 축 밖 3건은 **서로 다른 실·다른 사건**(같은 FOMC 이야기 둘이면 하나로 합치고 창문을 하나 더 — 계정 B 창문 씨앗 `core/b/results/<날짜>/window_seeds.json`이 있으면 거기서).
+   - `pred.check.series`는 `series_map.json`·풀에 있는 것만(없는 티커는 쓰지 않음 — 12/7 시험판 px:SNDK predict fail), `by`는 미국 거래일(주말·휴장일 금지).
+   - meaning은 그 항목만의 결론으로 맺는다 — '다음 확인 지점은 …'은 `wrong_if`로 옮기고, '…라는 뜻이다'를 판 전체에서 되풀이하지 않는다. 단일 리포트·다른 시험 환경 근거면 단정 대신 '가설'.
 
 ## 4. 원인 카드 (06:12)
 12/9까지는 풍향계 코멘트 예약이 `core/data/why/<미국 날짜>.json`을 대신 쓴다 — 이 예약은 읽기만. 12/10부터 원인 일꾼(work)이 그 파일이 없을 때만 `core/tools/why_targets.py` 대상의 원인 카드를 쓴다(그날 날짜 기사로 확인된 것만, 아니면 '추정').
