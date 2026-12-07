@@ -1,4 +1,4 @@
-# 지금 판 — 2026-12-07 21:22 KST (자동, core/tools/now.py)
+# 지금 판 — 2026-12-07 21:28 KST (자동, core/tools/now.py)
 세션은 이 한 장부터 읽는다. 자세한 것은 그때만 `core/WIKI.md`·선생님 편 해당 절·주문서 원문.
 
 ## 금지·시간 창
@@ -7,7 +7,7 @@
 - 시작 전 `core/tools/claim.py take <키>` · 화면·설정 바꾸기 전 `decision_guard.py check` · 회신 파일은 막힘·판단·선생님 할 일·채팅 몫만(나머지 `replylog.py add`)
 
 ## 선생님 할 일 · 채팅 몫 대기
-- 회신 LAST_READ 2026-12-07 20:19 뒤 1장 안 읽음
+- 회신 LAST_READ 2026-12-07 20:19 뒤 3장 안 읽음
 - [막힘·선생님] O-hq-증권상품시세: 막힘 — 선생님(2026-12-04 12:25 A 실행기: 12/3 14:10·17:10 etf-krx-daily, 12/3…
 
 ## 진행 중 주문 (새로·진행·막힘 — 원문 core/orders/<앱>.md)
@@ -25,8 +25,8 @@
 - 12-07 hq 팩터 순환 편입 문턱(core/factors/READ…: 같은 잣대를 여러 기간(또는 시드)으로 재 잡은 잡음 σ보다 크게(Δ > 1σ) 좋으면 편입. 0.4~1σ…
 
 ## 최근 한 줄 회신 (replies/log.jsonl)
-- 12-05 11:34 O-hq-어닝콜수집 — 받는 자리 준비·시험 3콜 도착(MSFT·GOOGL·META, 분기 맞음) — 새 판 소화 확인 차례
-- 12-05 12:21 O-hq-VIX수정판-1205 — Paper 제16호·풍향계 12/4 판 VIX 21.67 수정판 완료(마감 20분 늦음), 재발 방지 판단은 회신 파일
-- 12-05 12:25 O-hq-원인카드 — 1·2·5 끝(why_targets.py·why/README·Bridge 묶음 9-3절), 3·4·6은 12/7까지 정기, …
-- 12-07 20:19 서버-core-decisions — 12/3부터 매일 실패 원인 = decisions.py가 pins.jsonl(kind 없음)까지 읽어 KeyError — 달…
 - 12-07 20:19 회신읽기-1202-1207 — LAST_READ 뒤 회신 72장 대조 — 해결 확인: kr-stocks-fill·tg-getfeed-pdf·top100-e…
+- 12-07 21:26 O-hq-원인카드 — 3 풍향계 DAILY 4절·FABLE(seoks 036647b)·6 Paper EDITOR 한 줄(news-data c243…
+- 12-07 21:26 O-hq-한경큰리포트 — 1 서버 일회 작업 hk-big-once(21:50~03:30) — hk_big.py가 목록 19건 중 리포트함에 없는 것만…
+- 12-07 21:26 O-hq-GPT종료준비 — 1·2 목록·대안 core/agents/GPT_END.md(12줄) — 3 바꾸기는 12/15 조사원 그림자 → 12/18 …
+- 12-07 21:26 편지-소화-지메일라벨 — 대안 ② — RUN-digest 2-1 보낸 곳 기준 몫, 시킹 알파는 구독 끊김(최근 메일 없음) 확인
