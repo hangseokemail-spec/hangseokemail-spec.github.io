@@ -1,0 +1,758 @@
+#!/usr/bin/env python3
+"""석스 브리프 잠금 (서버 작업 brief-precheck 08:05·08:12 / brief-lock 08:20, 2026-12-07 C 서버).
+
+판정표(core/council/2026-12-05-two-papers/runbook/RUNBOOK.md 1절) 2·3·7·10번대로:
+  대기판   core/brief/hold/<날짜>/front.json · brief.json   (예약 셋이 씀)
+  검사 결과 core/brief/check/<날짜>.json(마지막) · check/<날짜>-<HHMM>.json
+  잠근 판  core/brief/locked/<날짜>.json                     (08:20, release.py가 08:27에 공개)
+  공개 판  core/brief/editions/<날짜>.json                   (수정판만 여기서 바로 고침)
+
+    python3 core/brief/tools/lock.py --pre  [--date D] [--src 파일|폴더]   검사만(통과 0 · 고칠 것 1)
+    python3 core/brief/tools/lock.py --lock [--date D] [--src 파일|폴더]   합침·숫자 끼움·예측 등록 → locked/
+    python3 core/brief/tools/lock.py --revise [--date D] --src 파일 [--why 이유]   공개 판 수정판('수정판 HH:MM')
+    python3 core/brief/tools/lock.py --lock --deadline [--date D]   마감 잠금(석스님 12/7 20:15 — 창간호 10:00): 손 숫자·못 채운
+        사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 규칙값, 빈 칸은 '빠짐'으로 둔 채 잠근다(front 대기판이 아예 없을 때만 못 잠금)
+    공통: --out 폴더(쓰는 뿌리를 바꿈 — 시험용), --now 2026-12-08T08:20 (시각 고정 — 시험용)
+
+--src 는 시험 판(core/brief/sample/<날짜>.json — front·brief를 한 파일에 담은 것) 또는 front.json·brief.json이 든 폴더.
+숫자는 쓰는 글에 ⟦series|measure|fmt⟧ 토큰으로만 — 사실 칸에 토큰 아닌 숫자(%·$·bp·억·조 …)가 있으면 '손 숫자'로 막는다.
+코드는 판단 문장을 쓰지 않는다(15절): 판단(brief)이 끝내 없으면 규칙값 숫자만 싣고 brief.fallback='판단 빠짐'.
+검사 함수는 core/brief/tools/checks.py(B)가 있으면 그것을, 숫자 끼우기는 core/brief/numfill.py(B)가 있으면 그것을 쓴다.
+"""
+import datetime as dt
+import glob
+import importlib.util
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+KST = dt.timezone(dt.timedelta(hours=9))
+A = sys.argv[1:]
+
+
+def arg(name, d=None):
+    return A[A.index(name) + 1] if name in A and A.index(name) + 1 < len(A) else d
+
+
+NOW = dt.datetime.fromisoformat(arg('--now')).replace(tzinfo=KST) if arg('--now') else dt.datetime.now(KST)
+OUT = os.path.abspath(arg('--out')) if arg('--out') else ROOT
+BRIEF = os.path.join(OUT, 'core', 'brief')
+
+
+def _today():
+    """계약 12절: today.py의 date·asof·rehearsal·write_root·publish를 그대로 따른다."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import today as T  # noqa: E402
+        d = dt.date.fromisoformat(arg('--date')) if arg('--date') else None
+        out, _ = T.judge(NOW, d, 'brief')
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f'[알림] today.py 못 읽음 — 오늘 날짜로: {type(e).__name__}: {e}'[:200])
+        ed = arg('--date') or NOW.date().isoformat()
+        return {'date': ed, 'publish': True, 'rehearsal': False, 'asof': None, 'write_root': f'core/brief/hold/{ed}/'}
+
+
+TD = _today()
+ED = TD['date']
+REH = bool(TD.get('rehearsal'))
+WR = TD.get('write_root') or f'core/brief/hold/{ED}/'
+if not REH and WR.rstrip('/').endswith('hold'):
+    WR = WR.rstrip('/') + f'/{ED}/'
+# 시험 모드: 잠근 판·공개 판 사본은 rehearsal/<판>/ 안(공개·outcomes·deviation 안 건드림)
+LOCKED = os.path.join(OUT, WR, 'locked.json') if REH else os.path.join(BRIEF, 'locked', f'{ED}.json')
+EDITION = os.path.join(OUT, WR, 'edition.json') if REH else os.path.join(BRIEF, 'editions', f'{ED}.json')
+
+TOK = re.compile(r'⟦[^⟧]*⟧')            # 쓰는 글의 숫자 토큰
+FILLED = re.compile(r'\{\{\s*n\d+\s*\}\}')  # 잠근 뒤 토큰
+# 토큰 아닌 숫자: 단위가 붙은 수(날짜·호수·차례 제외)
+BARE = re.compile(r'(?<![\w.⟦{])[-+−]?\d[\d,]*(?:\.\d+)?\s*(?:%p?|퍼센트|bp|배|억|조|만\s*달러|달러|원|엔|위안|포인트|pt)(?![가-힣A-Za-z])'
+                  r'|[$€£₩]\s?\d[\d,]*(?:\.\d+)?')
+PROCESS_WORDS = ('Opus', 'Fable', '협의체')  # 독자 글에 만든 과정 낱말 금지(11/27 규칙) — 막음
+SOFT_WORDS = ('분석가', '편집장', '기자 ')  # '파월 의장'·'FOMC 위원'은 시장 낱말이라 빼고, 이 셋은 경고만
+GUIDE_WORDS = ('준비 중', '곧 공개', '안내:', '잠시 후')  # 15절 '안내 문구 쓰지 않음'
+MODELS = ('Keel', 'Alpha', 'Spinnaker')
+
+
+def P(*a):
+    return os.path.join(ROOT, *a)
+
+
+def jload(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return d
+
+
+def jsave(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    json.dump(obj, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
+
+def mod(*cands):
+    """B가 내보낸 모듈이 있으면 읽는다(없으면 None)."""
+    for rel in cands:
+        p = P(*rel.split('/'))
+        if os.path.exists(p):
+            try:
+                spec = importlib.util.spec_from_file_location(os.path.splitext(os.path.basename(p))[0] + '_b', p)
+                m = importlib.util.module_from_spec(spec)
+                sys.path.insert(0, os.path.dirname(p))
+                spec.loader.exec_module(m)
+                return m
+            except Exception as e:  # noqa: BLE001
+                print(f'[알림] {rel} 읽기 실패 — 최소 검사로: {type(e).__name__}: {e}'[:300])
+    return None
+
+
+CHECKS = mod('core/brief/tools/checks.py')
+SRC_ASOF = None  # 시험 판(--src, sample:true)의 asof — load_src가 채움
+SRC_SAMPLE = False
+NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
+PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
+
+
+# ───────────── 읽기 ─────────────
+def load_cards():
+    """⟦card:…⟧용 카드: --cards 파일들 > 시험 판 옆 cards-<판>.json > seoks-ledger digest/day/<판>/am·pm.json(--ledger 또는 LEDGER_DIR)."""
+    paths = []
+    if arg('--cards'):
+        paths += [x for x in arg('--cards').split(',') if x]
+    src = arg('--src')
+    if src:
+        sp = src if os.path.isabs(src) else P(src)
+        paths.append(os.path.join(os.path.dirname(sp) if os.path.isfile(sp) else sp, f'cards-{ED}.json'))
+    led = arg('--ledger') or os.environ.get('LEDGER_DIR')
+    if led:
+        paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
+    out = []
+    for p_ in paths:
+        d = jload(p_ if os.path.isabs(p_) else P(p_))
+        if isinstance(d, dict):
+            d = d.get('cards') or []
+        if isinstance(d, list):
+            out += [c for c in d if isinstance(c, dict)]
+    return out
+
+
+CARDS = None
+
+
+def cards():
+    global CARDS
+    if CARDS is None:
+        CARDS = load_cards()
+    return CARDS
+
+def load_src():
+    """(front, brief, 어디서) — --src가 없으면 대기판."""
+    src = arg('--src')
+    if src:
+        sp = src if os.path.isabs(src) else P(src)
+        if os.path.isdir(sp):
+            return jload(os.path.join(sp, 'front.json')), jload(os.path.join(sp, 'brief.json')), os.path.relpath(sp, ROOT)
+        d = jload(sp)
+        if d is None:
+            return None, None, src
+        global SRC_ASOF
+        global SRC_SAMPLE
+        if d.get('sample') or d.get('rehearsal'):
+            SRC_ASOF = d.get('asof')
+            SRC_SAMPLE = True
+        if 'front' in d or 'brief' in d:
+            return d.get('front'), d.get('brief'), os.path.relpath(sp, ROOT)
+        return d, d.get('exposure') and d, os.path.relpath(sp, ROOT)  # 한 덩어리 판
+    hd = os.path.join(ROOT, WR)
+    return jload(os.path.join(hd, 'front.json')), jload(os.path.join(hd, 'brief.json')), os.path.relpath(hd, ROOT)
+
+
+def texts(o, path=''):
+    """(경로, 글) 모두."""
+    if isinstance(o, str):
+        yield path, o
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            yield from texts(v, f'{path}.{k}' if path else k)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from texts(v, f'{path}[{i}]')
+
+
+def bare_numbers(t):
+    if NUMFILL and hasattr(NUMFILL, 'bare_numbers'):
+        try:
+            return list(NUMFILL.bare_numbers(t))
+        except Exception:  # noqa: BLE001
+            pass
+    t = TOK.sub(' ', FILLED.sub(' ', t or ''))
+    return [m.group(0).strip() for m in BARE.finditer(t)]
+
+
+FACT_KEYS = re.compile(r'(^|\.)(fact|numrow)(\[|\.|$)')
+META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|card|research|state|asof|edition|v|fallback|check|preds|thr|window|axis|axes|rank|conf|tok)(\[|\.|$)')
+
+
+# ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
+MISSING = '[숫자 빠짐]'
+HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line')  # 잠금을 막는 것
+
+
+def tlen(t):
+    """의미·사실 글자 수 — 토큰은 6자로 셈(계약 3절)."""
+    return len(FILLED.sub('x' * 6, TOK.sub('x' * 6, t or '')))
+
+
+def check(front, brief, mode='pre'):
+    """{'ok','errors','warns','stats','checks'} — errors는 --pre에서 막고, --lock은 HARD로 시작하는 것만 막는다."""
+    err, warn = [], []
+    ck = {'nums': 'ok', 'bare': 0, 'missing': 0, 'banned': 0, 'off_axis': 0, 'street_diff': 0, 'fringe': 0,
+          'blind': True, 'exposure_band': 'ok', 'predict': 'ok', 'contra': 'ok'}
+    if not front:
+        err.append('front 대기판 없음')
+    if not brief:
+        (warn if mode == 'lock' else err).append('brief 대기판 없음' + (' — 규칙값 대체판(by:규칙값)' if mode == 'lock' else ''))
+    f = front or {}
+    b = brief or {}
+    if f:
+        sm = (f.get('summary') or '').strip()
+        if not sm:
+            err.append('front.summary(카드 한 문장) 빈 칸')
+        elif sm.endswith(('…', '...')):
+            err.append('front.summary가 말줄임표로 끝남')
+        m = f.get('meaning') if isinstance(f.get('meaning'), dict) else {}
+        if not (m.get('line') or '').strip():
+            err.append('front.meaning.line(오늘의 의미 한 줄) 빈 칸')
+        for k in ('why', 'axes', 'fork', 'stance'):
+            if m.get(k) in (None, '', {}):
+                err.append(f'meaning.{k} 빈 칸')
+        if isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
+            err.append('meaning.axes는 ai·semi·cyber 세 칸')
+        if m.get('stance') and m['stance'] not in ('bull', 'bear', 'neutral'):
+            err.append(f"meaning.stance {m['stance']} — bull·bear·neutral")
+        hot = f.get('hot') or []
+        if len(hot) != 8:
+            err.append(f'핫이슈 {len(hot)}건(정확히 8)')
+        off = 0
+        for i, h in enumerate(hot):
+            if not isinstance(h, dict):
+                err.append(f'hot[{i}] 모양이 아님'); continue
+            for k in ('rank', 'title', 'fact', 'numrow', 'meaning', 'link', 'wrong_if', 'src'):
+                if h.get(k) in (None, '', []):
+                    err.append(f'hot[{i}].{k} 빈 칸')
+            ax = h.get('axis')
+            if not isinstance(ax, list) or any(x not in ('ai', 'semi', 'cyber') for x in ax):
+                err.append(f'hot[{i}].axis는 [] 또는 ai·semi·cyber')
+            elif not ax:
+                off += 1
+                if not h.get('window'):
+                    err.append(f'hot[{i}] 축 밖인데 window 없음')
+                if h.get('off_axis') is not True:
+                    warn.append(f'hot[{i}].off_axis가 true가 아님(axis==[])')
+            fl = h.get('fact') if isinstance(h.get('fact'), list) else [h.get('fact') or '']
+            if isinstance(h.get('fact'), list) and not 3 <= len(fl) <= 4:
+                err.append(f'hot[{i}].fact {len(fl)}줄(3~4줄)')
+            nr = h.get('numrow') or []
+            if isinstance(nr, list) and nr and not 2 <= len(nr) <= 4:
+                warn.append(f'hot[{i}].numrow {len(nr)}칸(2~4)')
+            ft, mt = ' '.join(str(x) for x in fl), str(h.get('meaning') or '')
+            if ft and mt and tlen(mt) <= tlen(ft):
+                err.append(f'hot[{i}] 의미({tlen(mt)}자)가 사실({tlen(ft)}자)보다 길지 않음')
+        ck['off_axis'] = off
+        if hot and off < 3:
+            err.append(f'축 밖 핫이슈 {off}건(최소 3 — 편협 방지)')
+        st = f.get('street') or []
+        if not st:
+            err.append('증권가(street) 0건')
+        elif len(st) < 3:
+            warn.append(f'증권가 {len(st)}편(3편 기준)')
+        ck['street_diff'] = sum(1 for x in st if isinstance(x, dict) and x.get('same_as_us') is False)
+        if st and not ck['street_diff'] and not f.get('contra_none'):
+            err.append('반대 리포트(same_as_us:false) 0편 — 후보 0이면 contra_none 문구')
+        for i, x in enumerate(st):
+            if isinstance(x, dict):
+                for k in ('view', 'target_dir'):
+                    if x.get(k) not in (None, 'up', 'keep', 'down', 'new', 'none'):
+                        err.append(f'street[{i}].{k} {x.get(k)} — up·keep·down·new·none')
+                for k in ('target', 'tp_from', 'tp_to', 'target_price'):
+                    if x.get(k) not in (None, ''):
+                        err.append(f'street[{i}].{k} — 목표가 숫자는 공개 판에 싣지 않음(판정 9)'); ck['banned'] += 1
+        c = f.get('contra') if isinstance(f.get('contra'), dict) else {}
+        if not (c.get('text') or '').strip() or not (c.get('would_show') or '').strip():
+            err.append('반대로 보면(contra.text·would_show) 빈 칸'); ck['contra'] = 'miss'
+        if 'exposure' in json.dumps(f, ensure_ascii=False):
+            err.append('Front에 exposure — 블라인드 위반'); ck['blind'] = False
+    # 손 숫자·숫자 빠짐 — 사실 칸은 막고, 나머지는 경고
+    for part, doc in (('front', f), ('brief', b)):
+        for path, t in texts(doc):
+            if META_KEYS.search(path) or (part == 'brief' and re.search(r'exposure\.\w+\.(rule|sib|brief|dev_pp)', path)):
+                continue
+            fact = part == 'front' and bool(FACT_KEYS.search(path))
+            if MISSING in t:
+                ck['missing'] += t.count(MISSING)
+                (err.append(f'숫자 빠짐(사실 칸) {part}.{path}') if fact else warn.append(f'숫자 빠짐 {part}.{path}'))
+            bn = bare_numbers(t.replace(MISSING, ' '))
+            if not bn:
+                continue
+            ck['bare'] += len(bn)
+            if fact:
+                err.append(f'손 숫자 {part}.{path}: {", ".join(bn[:3])} — ⟦토큰⟧으로')
+            else:
+                warn.append(f'토큰 아닌 숫자 {part}.{path}: {", ".join(bn[:3])}')
+    if ck['missing'] or any(e.startswith('손 숫자') for e in err):
+        ck['nums'] = 'bad'
+    # 독자 글 금지어
+    reader = json.dumps({k: v for k, v in f.items() if k not in ('preds',)}, ensure_ascii=False)
+    reader += json.dumps({k: v for k, v in b.items() if k not in ('preds', 'by', 'seats', 'fallback', 'locked_seat')}, ensure_ascii=False)
+    reader = re.sub(r'"by"\s*:\s*"[^"]*"', '', reader)
+    for w in PROCESS_WORDS:
+        if w in reader:
+            err.append(f"독자 글에 만든 과정 낱말 '{w}'")
+    for w in SOFT_WORDS:
+        if w in reader:
+            warn.append(f"독자 글에 '{w.strip()}' — 만든 과정 이야기면 빼기")
+    for w in GUIDE_WORDS:
+        if w in reader:
+            err.append(f"안내 문구 '{w}'(15절 — 쓰지 않음)")
+    # 노출(계약 4절 — 대기판은 dev_pp·why·pid만, brief = rule + dev_pp)
+    if b:
+        if b.get('by') not in ('의장', '편집장 대체', '규칙값'):
+            err.append(f"brief.by {b.get('by')} — 의장·편집장 대체·규칙값")
+        if not isinstance(b.get('regime'), dict) or not b['regime'].get('name'):
+            (warn if b.get('by') == '규칙값' else err).append('brief.regime.name 빈 칸')
+        ex = b.get('exposure') or {}
+        for m in MODELS:
+            x = ex.get(m)
+            if not isinstance(x, dict):
+                err.append(f'exposure.{m} 없음'); ck['exposure_band'] = 'bad'; continue
+            try:
+                dv = float(x.get('dev_pp') or 0)
+            except (TypeError, ValueError):
+                err.append(f'exposure.{m}.dev_pp 숫자가 아님'); ck['exposure_band'] = 'bad'; continue
+            if abs(dv) > 10 + 1e-9:
+                (warn if mode == 'lock' else err).append(f'노출 {m}: dev_pp {dv:+g}%p(±10 넘음' + (' — 잠금 때 ±10으로 자름)' if mode == 'lock' else ')'))
+                ck['exposure_band'] = 'clip'
+            if dv and (not x.get('why') or not x.get('pid')):
+                err.append(f'노출 {m}: dev_pp {dv:+g}인데 why·pid 빈 칸'); ck['exposure_band'] = 'bad'
+    # 예측 줄(계약 7절)
+    preds = [p for p in (f.get('preds') or []) + (b.get('preds') or []) if isinstance(p, dict)]
+    ids = {p.get('id') for p in preds}
+    for i, p in enumerate(preds):
+        c = p.get('check') or {}
+        miss = [k for k in ('id', 'ed', 'area', 'seat', 'claim', 'horizon', 'confidence') if p.get(k) in (None, '')]
+        miss += [f'check.{k}' for k in ('series', 'op', 'value', 'by') if c.get(k) in (None, '')]
+        if miss:
+            err.append(f'예측 {p.get("id") or i}: {"·".join(miss)} 빈 칸'); ck['predict'] = 'bad'
+        elif c.get('op') not in ('>=', '<=', '>', '<', '=='):
+            err.append(f'예측 {p.get("id") or i}: op {c.get("op")} 모름'); ck['predict'] = 'bad'
+    fork_pid = ((f.get('meaning') or {}).get('fork') or {}).get('pid') if isinstance((f.get('meaning') or {}).get('fork'), dict) else None
+    for pid in [fork_pid] + [x.get('pid') for x in ((b.get('exposure') or {}).values()) if isinstance(x, dict)]:
+        if pid and pid not in ids:
+            warn.append(f'예측 id {pid}가 preds에 없음')
+    if PREDICT and hasattr(PREDICT, 'check') and preds:
+        try:
+            for i, p in enumerate(preds):
+                r = PREDICT.check(p)
+                bad = r if isinstance(r, list) else (r.get('errors') if isinstance(r, dict) else ([] if r in (True, None) else [str(r)]))
+                for e in bad or []:
+                    err.append(f'예측 {p.get("id") or i}: {e}'); ck['predict'] = 'bad'
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'predict.check 실패(형식 검사만): {type(e).__name__}')
+    # B의 검사 모음 checks.run(계약 9절) — 있으면 그 결과를 더하고 checks 칸은 B 값을 씀
+    if CHECKS and hasattr(CHECKS, 'run'):
+        try:
+            asof = (SRC_ASOF or TD.get('asof'))
+            r = CHECKS.run(f if front else None, b if brief else None, mode=mode, ed=ED, asof=asof, rehearsal=REH or SRC_SAMPLE, cards=cards())
+            def line(x):
+                if not isinstance(x, dict):
+                    return str(x)
+                w, t = x.get('where', ''), x.get('what', '')
+                if '손 숫자' in t and 'hot[' in w and ('.fact' in w or '.numrow' in w):
+                    return f'손 숫자 {w}: {t} [B]'
+                if '못 채움' in t and 'hot[' in w and ('.fact' in w or '.numrow' in w):
+                    return f'숫자 빠짐(사실 칸) {w}: {t} [B]'
+                return f'[B] {w}: {t}'
+            have = set(err)
+            for x in r.get('fail', []):
+                ln = line(x)
+                if ln not in have:
+                    err.append(ln); have.add(ln)
+            for x in r.get('fix', []):
+                (err if mode == 'pre' else warn).append(line(x))
+            warn += [line(x) for x in r.get('warn', [])]
+            for k, v in (r.get('checks') or {}).items():
+                ck[k] = v
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'checks.run 실패(최소 검사만): {type(e).__name__}: {e}'[:200])
+    fr = (b.get('seats') or []) if b else []
+    ck['fringe'] = 5 if any(isinstance(x, dict) and x.get('seat') == 'C' for x in fr) else ck['fringe']
+    stats = {'hot': len(f.get('hot') or []), 'off_axis': ck['off_axis'], 'street': len(f.get('street') or []), 'preds': len(preds),
+             'tokens': sum(len(TOK.findall(t)) for _, t in texts([f, b])), 'checks_b': bool(CHECKS), 'numfill_b': bool(NUMFILL)}
+    return {'ok': not err, 'errors': err, 'warns': warn, 'stats': stats, 'checks': ck}
+
+
+# ───────────── 숫자 끼우기 ─────────────
+def asof_us(ed):
+    """판 날짜(KST) → 미국 종가 날짜: 전 평일, 휴장일은 건너뜀(projects.json usMarketClosed)."""
+    closed = set((jload(P('projects.json'), {}) or {}).get('usMarketClosed') or [])
+    d = dt.date.fromisoformat(ed) - dt.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d -= dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def numfill(doc, asof):
+    """B의 numfill.fill → ⟦⟧를 {{nK}}로, nums{nK:{v,unit,asof,src}}. 못 채운 토큰은 '[숫자 빠짐]'."""
+    errs, nums = [], {}
+    if NUMFILL and hasattr(NUMFILL, 'fill'):
+        try:
+            try:
+                r = NUMFILL.fill(doc, asof, cards())
+            except TypeError:
+                r = NUMFILL.fill(doc, asof)
+            doc2, got, e2 = (r + (None,) * 3)[:3] if isinstance(r, tuple) else (r, [], [])
+            doc = doc2 if doc2 is not None else doc
+            errs += [(f"{x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" if isinstance(x, dict) else str(x)) for x in (e2 or [])]
+            if isinstance(got, dict):
+                nums.update(got)
+            elif isinstance(got, list):
+                for i, g in enumerate(got, 1):
+                    if isinstance(g, dict):
+                        k = g.get('key') or g.get('id') or f'n{len(nums) + 1}'
+                        nums[k] = {'v': g.get('value', g.get('v')), 'unit': g.get('unit', g.get('u')), 'asof': g.get('date', g.get('asof')),
+                                   'src': g.get('src'), 'tok': g.get('tok'), 'known_at': g.get('known_at')}
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'numfill 실패: {type(e).__name__}: {e}'[:300])
+    else:
+        errs.append('numfill.py 없음 — 토큰을 못 채움')
+    # 남은 ⟦⟧(B가 {{}}로 바꾸지 않았거나 못 채운 것)
+    left = []
+
+    def walk(o):
+        if isinstance(o, str):
+            def rep(m):
+                left.append(m.group(0)); return '[숫자 빠짐]'
+            return TOK.sub(rep, o)
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        return o
+    doc = walk(doc)
+    if left:
+        errs.append(f'못 채운 토큰 {len(left)}개: {", ".join(left[:5])}')
+    return doc, nums, errs, len(left)
+
+
+# ───────────── 쓰기 ─────────────
+def rule_fallback():
+    """판단이 끝내 없을 때(계약 5절): 규칙값 토큰만, 문장 칸은 비움 — by:'규칙값', fallback:true."""
+    return {'regime': {'name': '', 'pctile': None, 'why': ''},
+            'exposure': {m: {'rule': f'⟦model:{m}|rule|num0⟧', 'sib': f'⟦model:{m}|sib|num0⟧', 'brief': None, 'dev_pp': 0, 'why': '', 'pid': None}
+                         for m in MODELS},
+            'by': '규칙값', 'fallback': True}
+
+
+def resolve(v, nums):
+    """'{{n5}}' → nums.n5.v (숫자면 그대로). 못 풀면 None."""
+    if isinstance(v, (int, float)) or v is None:
+        return v
+    if isinstance(v, list):
+        return [resolve(x, nums) for x in v]
+    m = re.fullmatch(r'\s*\{\{\s*(n\d+)\s*\}\}\s*', str(v))
+    if m:
+        x = (nums.get(m.group(1)) or {}).get('v')
+        if isinstance(x, list):
+            return x
+        try:
+            return float(x) if x not in (None, '', '—') else None
+        except (TypeError, ValueError):
+            return None
+    try:
+        return float(str(v).replace('%', '').strip())
+    except ValueError:
+        return None
+
+
+def fix_exposure(doc, warn):
+    """잠근 판의 노출은 모두 숫자: rule·sib는 nums에서, brief = rule + dev_pp(±10으로 자름). B의 checks.apply_exposure가 있으면 그것."""
+    if CHECKS and hasattr(CHECKS, 'apply_exposure'):
+        ex0 = (doc.get('brief') or {}).get('exposure') or {}
+        for m in MODELS:  # '{{nN}}' 꼴이 남았으면 숫자로 먼저
+            x = ex0.get(m)
+            if isinstance(x, dict):
+                for k in ('rule', 'sib'):
+                    if isinstance(x.get(k), str):
+                        x[k] = resolve(x[k], doc['nums'])
+        try:
+            doc['brief'], w = CHECKS.apply_exposure(doc['brief'])
+            warn += [f'노출: {x}' for x in w]
+            return
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'apply_exposure 실패 — 내 계산으로: {type(e).__name__}')
+    ex = (doc.get('brief') or {}).get('exposure') or {}
+    for m in MODELS:
+        x = ex.get(m)
+        if not isinstance(x, dict):
+            continue
+        rule = resolve(x.get('rule'), doc['nums'])
+        sib = resolve(x.get('sib'), doc['nums'])
+        try:
+            dv = float(x.get('dev_pp') or 0)
+        except (TypeError, ValueError):
+            dv = 0.0
+        if abs(dv) > 10:
+            warn.append(f'노출 {m}: dev_pp {dv:+g} → {10 if dv > 0 else -10:+d}으로 자름')
+            dv = 10.0 if dv > 0 else -10.0
+        if rule is None:
+            warn.append(f'노출 {m}: 규칙값을 못 찾음(model:{m}|rule) — 노출 칸 숫자 빠짐')
+            x.update({'rule': None, 'sib': sib if isinstance(sib, list) else None, 'brief': None, 'dev_pp': dv})
+            continue
+        if x.get('brief') not in (None, '') and resolve(x.get('brief'), doc['nums']) not in (None, rule + dv):
+            warn.append(f'노출 {m}: brief와 rule+dev_pp가 어긋남 — dev_pp가 이김')
+        x.update({'rule': round(rule, 1), 'sib': sib if isinstance(sib, list) else None,
+                  'brief': round(max(0.0, min(100.0, rule + dv)), 1), 'dev_pp': dv})
+
+
+def register_preds(doc, ed):
+    """예측 줄 → core/fusion/outcomes.jsonl(같은 id는 한 번). 시험 모드·rehearsal: 영역은 넣지 않음."""
+    if REH or doc.get('sample'):
+        return 0
+    p = os.path.join(OUT, 'core', 'fusion', 'outcomes.jsonl')
+    have = set()
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            try:
+                have.add(json.loads(line).get('id'))
+            except ValueError:
+                pass
+    preds = [x for x in ((doc.get('front') or {}).get('preds') or []) + ((doc.get('brief') or {}).get('preds') or []) if isinstance(x, dict)]
+    new = []
+    for i, x in enumerate(preds, 1):
+        x = dict(x)
+        if str(x.get('area', '')).startswith('rehearsal:'):
+            continue
+        x.setdefault('kind', 'predict')
+        x.setdefault('id', f'P-brief-{ed}-{i}')
+        x.setdefault('ed', ed)
+        x.setdefault('area', 'brief')
+        x.setdefault('subject', 'invest')
+        x.setdefault('at', NOW.isoformat(timespec='minutes'))
+        c = x.get('check') or {}
+        if c.get('by') and not c.get('when'):
+            c['when'] = c['by']  # 옛 채점기(fusion-score)가 읽는 칸
+        if x['id'] in have:
+            continue
+        new.append(x)
+    if new:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'a', encoding='utf-8') as fh:
+            for x in new:
+                fh.write(json.dumps(x, ensure_ascii=False) + '\n')
+    return len(new)
+
+
+def log_deviation(doc, ed):
+    """이탈 장부 core/brief/deviation.jsonl(모델마다 하루 한 줄). 시험은 안 씀."""
+    if REH or doc.get('sample'):
+        return 0
+    ex = (doc.get('brief') or {}).get('exposure') or {}
+    p = os.path.join(OUT, 'core', 'brief', 'deviation.jsonl')
+    old = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+    rows = []
+    for m in MODELS:
+        x = ex.get(m)
+        if isinstance(x, dict) and x.get('rule') is not None and f'"ed": "{ed}", "model": "{m}"' not in old:
+            rows.append({'ed': ed, 'model': m, 'rule': x['rule'], 'sib': x.get('sib'), 'brief': x.get('brief'), 'dev_pp': x.get('dev_pp'),
+                         'why': x.get('why') or None, 'pid': x.get('pid'), 'by': (doc.get('brief') or {}).get('by'),
+                         'at': NOW.isoformat(timespec='minutes')})
+    if rows:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'a', encoding='utf-8') as fh:
+            for r in rows:
+                fh.write(json.dumps(r, ensure_ascii=False) + '\n')
+    return len(rows)
+
+
+def envelope(front, brief, state, src_doc=None):
+    """계약 2절 겉봉."""
+    sd = src_doc or {}
+    asof = sd.get('asof') if sd.get('sample') or REH and sd.get('asof') else None  # 시험 판은 자기 asof(계약 판정 17)
+    return {'v': 1, 'edition': ED, 'no': sd.get('no') or 0, 'asof': asof or TD.get('asof') or sd.get('asof') or (front or {}).get('asof'),
+            'state': state, 'published_at': None, 'late': False,
+            'rehearsal': REH or bool(sd.get('rehearsal')), 'sample': bool(sd.get('sample')),
+            'revisions': [], 'nums': {}, 'checks': {}, 'front': front or {}, 'brief': brief}
+
+
+def save_check(res, tag):
+    out = dict(res, at=NOW.isoformat(timespec='minutes'), edition=ED, mode=tag, rehearsal=REH)
+    d = os.path.join(OUT, WR, 'check') if REH else os.path.join(BRIEF, 'check')
+    jsave(os.path.join(d, f'{ED}-{NOW:%H%M}.json'), out)
+    jsave(os.path.join(d, f'{ED}.json'), out)
+
+
+def report(res, head):
+    print(f"{head} · {'통과' if res['ok'] else '고칠 것 %d' % len(res['errors'])} · 경고 {len(res['warns'])} · {json.dumps(res['stats'], ensure_ascii=False)}")
+    for e in res['errors'][:40]:
+        print('  ✗', e)
+    for w in res['warns'][:20]:
+        print('  ·', w)
+
+
+def src_doc():
+    sp = arg('--src')
+    if not sp:
+        return {}
+    sp = sp if os.path.isabs(sp) else P(sp)
+    d = jload(sp) if os.path.isfile(sp) else None
+    return d if isinstance(d, dict) else {}
+
+
+def skip_day():
+    if not TD.get('publish') and not REH and not arg('--src') and not arg('--date'):
+        print(f"오늘은 발행 없음({TD.get('why') or ED}) — 할 일 없음")
+        return True
+    return False
+
+
+def cmd_pre():
+    if skip_day():
+        return 0
+    front, brief, where = load_src()
+    res = check(front, brief, 'pre')
+    res['src'] = where
+    save_check(res, 'pre')
+    report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
+    return 0 if res['ok'] else 1
+
+
+def lock_doc(front, brief, where, state, sd=None):
+    """(doc, res, hard) — 합침 → 숫자 끼움 → 노출 숫자화 → 끼운 판으로 검사(mode lock)."""
+    pre_warn = []
+    if not brief:
+        if CHECKS and hasattr(CHECKS, 'rule_only_brief'):
+            try:
+                brief = CHECKS.rule_only_brief()
+            except Exception as e:  # noqa: BLE001
+                pre_warn.append(f'rule_only_brief 실패 — 규칙값 토큰으로: {type(e).__name__}')
+        brief = brief or rule_fallback()
+        pre_warn.append('brief 대기판 없음 — 규칙값 대체판(by:규칙값)')
+    doc = envelope(front, brief, state, sd)
+    doc, nums, nerr, left = numfill(doc, doc['asof'])
+    doc['nums'] = dict(doc.get('nums') or {}, **nums)
+    fix_exposure(doc, pre_warn)
+    res = check(doc['front'], doc['brief'], 'lock')
+    res['warns'] = pre_warn + res['warns']
+    for e in nerr:
+        (res['errors'] if e.startswith('numfill.py 없음') else res['warns']).append(e)
+    for i, h in enumerate((doc['front'] or {}).get('hot') or []):
+        if isinstance(h, dict) and MISSING in json.dumps({k: h.get(k) for k in ('fact', 'numrow')}, ensure_ascii=False):
+            ln = f'숫자 빠짐(사실 칸) hot[{i}] — 토큰을 못 채움'
+            if not any(x.startswith(f'숫자 빠짐(사실 칸) front.hot[{i}]') for x in res['errors']):
+                res['errors'].append(ln)
+    res['checks']['missing'] = sum(t.count(MISSING) for _, t in texts([doc['front'], doc['brief']]))
+    if res['checks']['missing']:
+        res['checks']['nums'] = 'bad'
+    if '--deadline' in A:
+        n = deadline_scrub(doc)
+        if n:
+            res['warns'].append(f'마감 잠금: 사실 칸 {n}줄을 [숫자 빠짐]으로 바꿈')
+        res['errors'] = [e for e in res['errors'] if not e.startswith(('손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', 'numfill.py 없음'))]
+        res['checks']['deadline'] = True
+    hard = [e for e in res['errors'] if e.startswith(HARD) or e.startswith('numfill.py 없음')]
+    res['ok'] = not hard
+    doc['checks'] = dict(res['checks'], ok=res['ok'], hard=hard, soft=[e for e in res['errors'] if e not in hard],
+                         warns=res['warns'][:60], left_tokens=left, at=NOW.isoformat(timespec='minutes'), src=where)
+    return doc, res, hard
+
+
+def deadline_scrub(doc):
+    """마감 잠금: 사실 칸(hot[].fact·numrow)에서 손 숫자·[숫자 빠짐]이 든 줄을 '[숫자 빠짐]' 한 마디로(코드는 문장을 쓰지 않음)."""
+    n = 0
+    for h in (doc.get('front') or {}).get('hot') or []:
+        if not isinstance(h, dict):
+            continue
+        if isinstance(h.get('fact'), list):
+            for i, t in enumerate(h['fact']):
+                if isinstance(t, str) and (MISSING in t or bare_numbers(t.replace(MISSING, ' '))):
+                    h['fact'][i] = MISSING; n += 1
+        for c in h.get('numrow') or []:
+            if isinstance(c, dict) and isinstance(c.get('tok'), str) and (MISSING in c['tok'] or bare_numbers(c['tok'])):
+                c['tok'] = MISSING; n += 1
+    return n
+
+
+def cmd_lock():
+    if skip_day():
+        return 0
+    if os.path.exists(LOCKED) and '--force' not in A:
+        print(f'이미 잠금({ED}) — 할 일 없음(--force로 다시)')
+        return 0
+    if os.path.exists(EDITION):
+        print(f'이미 공개({ED}) — 고칠 것은 --revise')
+        return 0
+    front, brief, where = load_src()
+    if not front:
+        print(f'front 대기판 없음({where}) — 잠그지 않음(전환·공개 없음, 생기면 다시 잠금)')
+        save_check({'ok': False, 'errors': ['front 대기판 없음'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
+        return 1
+    doc, res, hard = lock_doc(front, brief, where, 'locked', src_doc())
+    save_check(res, 'lock')
+    report(res, f"잠금 {ED}{' (시험)' if REH else ''}")
+    if hard and '--allow' not in A:
+        print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+        return 1
+    doc['locked_at'] = NOW.isoformat(timespec='minutes')
+    jsave(LOCKED, doc)
+    np_ = register_preds(doc, ED)
+    nd = log_deviation(doc, ED)
+    print(f'잠금 · {os.path.relpath(LOCKED, OUT)} · 숫자 {len(doc["nums"])} · 못 채움 {doc["checks"]["left_tokens"]} · 예측 등록 {np_} · 이탈 기록 {nd}'
+          + (' · 판단 빠짐(규칙값)' if doc['brief'].get('by') == '규칙값' else '') + (f" · 남은 고칠 것 {len(doc['checks']['soft'])}" if doc['checks']['soft'] else ''))
+    return 0
+
+
+def cmd_revise():
+    old = jload(EDITION)
+    if not old:
+        print(f'공개 판 없음({ED}) — 수정판은 공개 뒤에만')
+        return 1
+    if not arg('--src'):
+        print('--src 고친 판(파일·폴더)이 필요'); return 1
+    front, brief, where = load_src()
+    front = front or old.get('front')
+    brief = brief or old.get('brief')
+    doc, res, hard = lock_doc(front, brief, where, 'revised', old)
+    report(res, f'수정판 검사 {ED}')
+    if hard and '--allow' not in A:
+        print('막음: 수정판도 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 안 냄'); return 1
+    hm = NOW.strftime('%H:%M')
+    for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal'):
+        if old.get(k) is not None:
+            doc[k] = old[k]
+    doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침'}]
+    jsave(EDITION, doc)
+    if not REH:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import release  # noqa: E402 — 같은 폴더
+        release.write_index_hub(doc, OUT, NOW, revised=hm)
+    print(f'수정판 {hm} · {os.path.relpath(EDITION, OUT)}' + ('' if REH else ' · index·hub.json 갱신'))
+    return 0
+
+
+def main():
+    if '--pre' in A:
+        return cmd_pre()
+    if '--lock' in A:
+        return cmd_lock()
+    if '--revise' in A:
+        return cmd_revise()
+    print(__doc__)
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())
