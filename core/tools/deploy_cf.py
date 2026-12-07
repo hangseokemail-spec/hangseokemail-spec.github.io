@@ -23,8 +23,6 @@ SUBSITES = ['news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-
 EXTRA = {'top100-data': ('top100/gh-data', {'README.md'}, ('top100', 'data')),
          'stock-kr': ('stock/data/kr', {'README.md', '_state.json'}, ('hangseokemail-spec.github.io', 'stock-kr'))}
 SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
-# 석스 브리프 대기·잠금 칸은 seoks.app에 싣지 않는다(계약 core/brief/CONTRACT.md 1절 '공개 아니오' — 08:20 잠근 판이 08:30 전에 보이지 않게).
-PRIVATE = ['core/brief/hold', 'core/brief/draft', 'core/brief/check', 'core/brief/locked', 'core/brief/rehearsal', 'core/seokonomy/hold']
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
 NEW = 'seoks.app'
@@ -119,8 +117,6 @@ def main():
 
 def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
-    for rel in PRIVATE:
-        shutil.rmtree(os.path.join(site, rel), ignore_errors=True)
     missing = []
     for name in SUBSITES:
         src = os.path.join(a.src, name)

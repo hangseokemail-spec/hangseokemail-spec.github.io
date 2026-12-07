@@ -93,7 +93,6 @@
    "priority": 9,
    "mem_mb": 40,
    "cmd": [
-    "if [ \"$(TZ=Asia/Seoul date +%F)\" = 2026-12-08 ] && [ ! -f core/brief/defer.txt ]; then echo \"12/8 석스 브리프 창간일 — 옛 Bridge는 공개하지 않음(석스님 결정 1). 03:30에 미룸이면 core/brief/defer.txt를 두면 평소대로\"; exit 0; fi",
     "python3 core/bridge/release.py"
    ],
    "timeout_min": 5,
@@ -109,170 +108,6 @@
    },
    "where": "server",
    "note": "12/2 선생님 \"자동판 나오면 애매하니까 그냥 제대로 내보내.. 대신 미리 준비했다가 시간 되면 내보내는 형식\": 아침 예약이 publish.py --hold로 core/bridge/hold/<판>.json을 두면 08:27에 공개 칸으로 옮김 → deploy-site 정시 창(08:25~08:35)이 08:30 전에 반영. 대기판이 없거나 이미 공개됐으면 아무것도 안 함. 코드 자동판은 없음"
-  },
-  {
-   "name": "brief-clean",
-   "lane": "main",
-   "repo": "seoks-ledger",
-   "after": [
-    "nd-collect"
-   ],
-   "cron": [
-    "0 5 * * 2-6"
-   ],
-   "priority": 5,
-   "mem_mb": 90,
-   "checkouts": [
-    {
-     "repo": "news-data",
-     "link": "{tmp}/nd"
-    }
-   ],
-   "skip_if": "[ -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\" ]",
-   "cmd": [
-    "ED=$(TZ=Asia/Seoul date +%F)",
-    "T=\"$RUNNER_TMP/nd/tools/shadow_triage.py\"",
-    "if [ ! -f \"$T\" ]; then echo \"shadow_triage.py 없음 — 소화는 digest/queue/latest.json으로(계약 1절)\"; exit 0; fi",
-    "mkdir -p \"digest/clean/$ED-am\"",
-    "python3 \"$T\" prep --out \"digest/clean/$ED-am\"",
-    "touch \"digest/clean/$ED-am/clean.done\""
-   ],
-   "timeout_min": 20,
-   "commit": {
-    "paths": [
-     "digest/clean"
-    ],
-    "message": "brief-clean: 정리층 {kst_date} {kst_hm}(서버)",
-    "theirs": true
-   },
-   "where": "server",
-   "note": "석스 브리프(S2 3절·계약 1절): nd-collect 뒤(예비 05:00) 수집 원문을 덩이로 정리 → seoks-ledger digest/clean/<판>-am/chunk-N.jsonl + clean.done. 인자 'prep --out'은 S2의 추정 — shadow_triage.py가 없거나 실패하면 clean.done이 없고 소화(예약 ①)가 digest/queue/latest.json으로 간다"
-  },
-  {
-   "name": "brief-precheck",
-   "lane": "main",
-   "repo": "hangseokemail-spec.github.io",
-   "cron": [
-    "5 8 * * 2-6",
-    "12 8 * * 2-6"
-   ],
-   "priority": 8,
-   "mem_mb": 60,
-   "checkouts": [
-    {
-     "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
-    }
-   ],
-   "cmd": [
-    "ED=$(TZ=Asia/Seoul date +%F)",
-    "python3 core/brief/lock.py --pre --soft --cards \"$RUNNER_TMP/ledger/digest/day/$ED/am.json\" \"$RUNNER_TMP/ledger/digest/day/$ED/pm.json\""
-   ],
-   "timeout_min": 5,
-   "commit": {
-    "paths": [
-     "core/brief/check",
-     "core/brief/rehearsal"
-    ],
-    "message": "brief-precheck: 대기판 검사 {kst_date} {kst_hm}(서버)",
-    "theirs": true
-   },
-   "where": "server",
-   "note": "석스 브리프 08:05·08:12: lock.py --pre(손 숫자·⟦⟧·금지 문장·축 밖 3·빈 칸·예측 모양) → core/brief/check/<판>-<HHMM>.json. 예약 ③이 08:18까지 고침. --soft라 고칠 것이 있어도 작업은 성공(결과 파일이 알림)"
-  },
-  {
-   "name": "brief-lock",
-   "lane": "main",
-   "repo": "hangseokemail-spec.github.io",
-   "cron": [
-    "20 8 * * 2-6"
-   ],
-   "priority": 9,
-   "mem_mb": 60,
-   "checkouts": [
-    {
-     "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
-    }
-   ],
-   "cmd": [
-    "ED=$(TZ=Asia/Seoul date +%F)",
-    "python3 core/brief/lock.py --lock --cards \"$RUNNER_TMP/ledger/digest/day/$ED/am.json\" \"$RUNNER_TMP/ledger/digest/day/$ED/pm.json\""
-   ],
-   "timeout_min": 5,
-   "commit": {
-    "paths": [
-     "core/brief/locked",
-     "core/fusion/outcomes.jsonl",
-     "core/brief/deviation.jsonl",
-     "core/brief/rehearsal"
-    ],
-    "message": "brief-lock: 판 잠금 {kst_date} {kst_hm}(서버 — 숫자 끼움·예측 등록)",
-    "theirs": true
-   },
-   "where": "server",
-   "note": "석스 브리프 08:20(판정 3·10): hold/<판>/front.json·brief.json(+편집장 draft/<판>/meaning.json) → numfill(풀만, fetch 없음) → core/brief/locked/<판>.json, 예측 → core/fusion/outcomes.jsonl, 노출 이탈 → core/brief/deviation.jsonl. 판단 없으면 규칙값만(by 규칙값). 손 숫자·⟦⟧ 남음·금지 문장·Front 없음이면 잠그지 않고 실패(본부 편지) — 고친 뒤 core/runner/kick/brief-lock.txt를 바꿔 다시"
-  },
-  {
-   "name": "brief-switch",
-   "lane": "main",
-   "repo": "hangseokemail-spec.github.io",
-   "cron": [
-    "22 8 8 12 *"
-   ],
-   "priority": 9,
-   "mem_mb": 80,
-   "cmd": [
-    "python3 core/brief/switch.py --ed $(TZ=Asia/Seoul date +%F)"
-   ],
-   "timeout_min": 10,
-   "retry": {
-    "times": 40,
-    "every_min": 5,
-    "until": "12:00"
-   },
-   "commit": {
-    "paths": [
-     "core/brief/switch.json"
-    ],
-    "message": "brief-switch: 전환 기록 {kst_date} {kst_hm}(서버)",
-    "theirs": true
-   },
-   "where": "server",
-   "note": "12/8 한 번(판정 11): 08:22 잠근 판이 있고 lock.py --verify를 통과하면 wip/brief-switch를 main에 한 커밋(squash)으로 합쳐 직접 올리고 번호를 core/brief/switch.json에(되돌리기 = git revert 그 번호, 6절 R2). 창간일엔 잠근 판이 설 때까지 5분마다 12:00까지 다시(석스님 결정 1 — 옛 Bridge로 돌아가지 않음). 이미 전환했으면 아무것도 안 함"
-  },
-  {
-   "name": "brief-release",
-   "lane": "main",
-   "repo": "hangseokemail-spec.github.io",
-   "cron": [
-    "27 8 * * 2-6"
-   ],
-   "priority": 9,
-   "mem_mb": 40,
-   "watch": [
-    {
-     "repo": "hangseokemail-spec.github.io",
-     "paths": [
-      "core/brief/locked/**"
-     ]
-    }
-   ],
-   "cmd": [
-    "python3 core/brief/release.py"
-   ],
-   "timeout_min": 5,
-   "commit": {
-    "paths": [
-     "core/brief/editions",
-     "core/brief/hub.json",
-     "core/brief/rehearsal"
-    ],
-    "message": "석스 브리프 {kst_date} 공개(서버 brief-release — 잠근 판을 공개 칸으로)",
-    "theirs": true
-   },
-   "where": "server",
-   "note": "석스 브리프 08:27(core/bridge release 방식): locked/<판>.json → editions/<판>.json·editions/index.json·hub.json(가판대 summary·cover) → deploy-site 정시 창 08:25~08:35. 잠근 판 푸시를 감시해 늦은 판(창간호)은 고쳐 잠근 즉시 공개하되, 그날 08:27 전에는 아무것도 안 함. 잠근 판 없으면 할 일 없음(코드 자동판 없음)"
   },
   {
    "name": "feed-sec",
@@ -2618,16 +2453,7 @@
       "core/decisions/*",
       "core/kick/*",
       "core/runner/*",
-      "core/model/*",
-      "core/brief/hold/*",
-      "core/brief/draft/*",
-      "core/brief/check/*",
-      "core/brief/locked/*",
-      "core/brief/rehearsal/*",
-      "core/brief/vault/*",
-      "core/brief/deviation.jsonl",
-      "core/brief/switch.json",
-      "core/seokonomy/hold/*"
+      "core/model/*"
      ]
     },
     {
@@ -2638,18 +2464,6 @@
      ],
      "bypass_cap": true,
      "why": "Bridge 발행·수정판·confirm 푸시 — 정시 창 밖이어도 한도 없이 즉시(12/1 O-hq-12월1일판단 ⑤)"
-    },
-    {
-     "repo": "hangseokemail-spec.github.io",
-     "paths": [
-      "brief/**",
-      "seokonomy/**",
-      "core/brief/editions/**",
-      "core/brief/hub.json",
-      "core/seokonomy/issues/**"
-     ],
-     "bypass_cap": true,
-     "why": "판정 16(12/7): 석스 브리프·석코노미 공개·수정판·화면 푸시만 한도 없이 즉시. hold·draft·check·locked·rehearsal은 배포를 부르지 않음(위 exclude)"
     },
     {
      "repo": "news",
@@ -3858,10 +3672,8 @@
    "mem_src": "추정(헤드리스 크롬)",
    "timeout_min": 20,
    "cron": [
-    "47 8 * * 1-5",
-    "57 11 * * 1-5",
-    "27 21 * * 1-5",
-    "37 23 * * 1-5"
+    "7 10 * * 1-5",
+    "27 21 * * 1-5"
    ],
    "cmd": [
     "REPORT_PDF_DIR=\"$RUNNER_TMP/ledger/reports\" python3 core/reports/top.py"
@@ -3889,8 +3701,7 @@
       "core/kick/core-reports.txt"
      ]
     }
-   ],
-   "cron_why": "판정 15(12/7): S3 기준 하루 4번(08:07·11:57·21:27·23:47, 13~21시 피함) — 08:07은 브리프 잠금 창(08:05~08:30)과 겹쳐 08:47로 · 23:47은 chart-intraday(무거움)와 같은 10분 칸이라 23:37(memgrid 겹침을 늘리지 않음)"
+   ]
   },
   {
    "lane": "signal",
