@@ -42,10 +42,12 @@
   "done_hash": "13d350ef9680"
  },
  "paper": {
-  "hash": "d4840fc0fe6b",
-  "updated": "2026-12-05 12:21 KST",
-  "open": [],
-  "pending": false,
+  "hash": "553082a070c6",
+  "updated": "2026-12-08 07:21 KST",
+  "open": [
+   "O-paper-읽기그림자-2"
+  ],
+  "pending": true,
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
