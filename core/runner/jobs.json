@@ -6682,6 +6682,30 @@
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 + 암호화)",
    "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만"
+  },
+  {
+   "name": "hk-big-once",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "once": "2026-12-07T21:50",
+   "once_until": "2026-12-08T03:30",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/hk_big.py\" --ledger . --list \"$RUNNER_HUB/core/reports/hk_big_1207.json\""
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/drive"
+    ],
+    "message": "한경 큰 리포트 한 번 받기 {kst_date} {kst_hm} — 올림 {out:up|0}건(서버 hk-big-once)"
+   },
+   "where": "server",
+   "where_why": "클라우드는 한경 컨센서스가 프록시 403 · 드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + rclone 올리기)",
+   "note": "O-hq-한경큰리포트 1(12/7 21:10 신호 수신기, research 지시서): research가 고른 한경 컨센서스 20쪽 이상 산업 리포트 19건 중 리포트함·반영완료에 같은 제목이 없는 것만 report_idx를 목록에서 찾아 4초 간격으로 받아 리포트함에(drive.py Box, md5 중복 건너뜀, 지우기 없음). 403·429 두 번 연달아면 멈춤 → 결과 seoks-ledger reports/drive/hk_big.json verdict '서버 막힘'(대안: 선생님 PC Remote Control). 다시 돌리려면 once 값을 바꿈 — 12/7 A 실행기",
+   "tested": "12/7 클라우드: 문법·목록 파싱·제목 비교만(한경은 클라우드에서 403이라 실제 받기는 서버 첫 회차)"
   }
  ],
  "server": {
