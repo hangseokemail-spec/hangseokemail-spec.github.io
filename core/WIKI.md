@@ -79,6 +79,7 @@
 | 신호 수신기 | 즉시 편지 처리 | 서버 signal-watch가 API로 깨움. **붙은 저장소: 허브·seoks·news-data·seoks-ledger만** → top100·top100-work·guru13f·nova 일은 못 함(6-1: 미룸 줄만, 실행기가 대신). 지시문은 웹에서만 고침 | README 0·6절, `routes.json` |
 | 서버 우편함 | 계정 B 앱 ↔ 본부 | 서버 `/srv/seoks/mailbox/in/<앱>/` → mailbox-bridge → `core/signal/hq/inbox/`. 답장은 `core/signal/<앱>/inbox/` → 서버 `out/<앱>/` | README 9절 |
 | 비공개 우편함 | 개인 정보가 든 편지 | seoks-ledger `mail/<앱>/in`·`out` | 실행기 지시문 2-1 |
+| 계정 B 통로(12/7) | 전략실 → 계정 B 일감·결과 | A가 `core/b/inbox/*.md` 일감을 쓰면 계정 B 예약 「B 실행기」(하루 7번)가 처리 → `core/b/results/`·`core/signal/hq/inbox/*-b-결과.md`. 석스님이 나르지 않음 | `core/b/CHANNEL.md` |
 | 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → **서버 drive-inbox 2분마다**(rclone `seoks-drive:`) → 비공개 seoks-ledger `dispatch/<받는 곳>/` → 수신기 깨움. 답은 장부 `dispatch/회신/<보낸 곳>/` → 서버가 드라이브 `회신함/<보낸 곳>/`로(12/01). 드라이브 지시함 길은 서버 drive-inbox 하나뿐(줍기 예약은 12/2 12:18 꺼짐) | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`, 예비 `core/runner/kick/notify-relay.txt`) · 12/2 07:20 아침 준비 요약은 once 작업 morning-brief-1202가 직접 보냄 | `core/notify/README.md` |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
