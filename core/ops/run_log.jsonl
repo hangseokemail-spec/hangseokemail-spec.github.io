@@ -235,3 +235,8 @@
 {"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "창문-2", "model": "opus-5.5(상속)", "tokens": 125077, "tools": 7, "ms": 75164, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "증권가", "model": "opus-5.5(상속)", "tokens": 151646, "tools": 6, "ms": 73955, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "05:52", "edition": "정식", "late_min": null, "missing": 0, "note": "창간호 Front 대기판 07:40 전 완료 — 핫이슈 8(축 밖 3)·증권가 3(반대 2)·예측 8, 재조사 3회(hot-8). 남은 고칠 것은 편집장 칸뿐. 08:07 서버 검사 다시 봄"}
+{"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 189917, "tools": 11, "ms": 169810, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "원인 조사 1", "model": "opus", "tokens": 136366, "tools": 14, "ms": 50629, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "원인·실적 조사 2", "model": "opus", "tokens": 145732, "tools": 26, "ms": 65683, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "시장 기사 읽기", "model": "opus", "tokens": 82114, "tools": 6, "ms": 58629, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:42", "edition": "정식", "late_min": null, "missing": 1, "note": null}
