@@ -580,3 +580,10 @@ index e1e811d..b224040 100755
   - 시각: **시즌 22:40 추가는 하지 않는다**(v3 '하루 1회 단순화'). 새 서버 cron(07:10 transcripts.py)과 따로 SQLite 장부는 두지 않고 지금 `earnings-collect`(09:40·17:10 — 09:40이 미국 콜 끝난 다음 아침이라 v3 07:10과 같은 몫)에 길만 더한다. 실트 드라이브 `06_수집코드/transcripts.py`는 주소·응답 모양 참고로만 읽는다.
   - 시험 9곳: NVDA·TSM·AAPL·CRM·ASML·SHEL·BRK-B(콜 없음 확정)·SKHY·MU — 분기 맞음·발표/Q&A 나눔·중복 없음·재실행 이어받기·길별 품질 기록. 키 들어온 뒤 `--probe`로.
 - 실행: A 실행기(화~토 04:20~08:45 밖)
+
+## O-hq-GPT종료준비 [상태: 새로 — 12/14까지 목록·대안, 12/20까지 바꿈] GPT(Codex) 의존 작업을 제미나이·클로드로 옮기기 (12/7 20:27 전략실, 석스님 "이달 말이면 gpt는 구독을 끊을 생각 … gemini와 클로드 2계정을 이용해 볼까 … 12월 21일까지만 이용할 수 있어")
+- 12/21부터 GPT(Codex CLI·웹)를 쓸 수 없다고 보고 준비한다. 그 전까지는 남은 사용량 안에서 그대로 쓴다(12/7 기준 주간 84% 남음 — 제미나이 주간 1% 사용).
+- 1) `core/runner/jobs.json`에서 lane `codex`·Codex 인증을 쓰는 작업 전부(nd-research-gpt·nd-reddit gpt·nd-cover·nd-chart-art·nd-seokscope-gpt·xcheck GPT 쪽·agent-tasks gpt 등)와 지시문·코드의 GPT 호출을 목록으로 → `core/agents/GPT_END.md`.
+- 2) 작업마다 대안: 제미나이(API+검색)로 바꿈 / 클로드 예약으로 흡수 / 끔(쓰임 장부로 안 쓰이는 것). 교차 확인(xcheck)은 제미나이 단독 + 클로드 확인으로.
+- 3) 12/20까지 바꾸고, 12/21 00:00 이후 Codex 인증 작업이 실패 편지를 쏟지 않게 막는다(`enabled:false`). `core/agents/AGENTS.md`·`core/WIKI.md` GPT 줄 고침.
+- 실행: A 실행기(화~토 04:20~08:45 밖). 끝나면 replylog 한 줄.
