@@ -43,7 +43,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 탭 | id | 이름 | 주소 | 주기(projects.json `schedule`) | 누가 발행 |
 |---|---|---|---|---|---|
 | 금융 | brief | 석스 브리프 | /brief/ | 화~토 08:30(`usMarket`, 서버 brief-lock 08:20 → brief-release 08:27, 창간호 12/8만 다 고친 뒤 공개) — `hub` 어댑터 `core/brief/hub.json`(release.py가 `summary`·`cover`=/icons/brief-cover.svg를 직접 넣음) | Seoks 통합 지휘 본부(`brief/`·`core/brief/`, 2026-12-08 창간 — 옛 bridge·news·풍향계·chart 화면을 한 판으로) |
-| 금융 | seokonomy | 석코노미 | /news/seokonomy/ → 12/12부터 /seokonomy/ | 토 10:00 — 12/12 새 제1호까지 `static`, 그 뒤 `index` 어댑터 `core/seokonomy/issues/index.json` | Seoks 통합 지휘 본부(예약 ④ → seokonomy-lock 09:50·release 09:57) |
+| 금융 | seokonomy | 석코노미 | /seokonomy/(옛 /news/seokonomy/는 MOVED가 넘김) | 토 10:00 — 12/12 새 제1호까지 `static` 표지, 그 뒤 `index` 어댑터 `core/seokonomy/issues/index.json` | Seoks 통합 지휘 본부(예약 ④ → seokonomy-lock 09:50·release 09:57) |
 | 금융 | shelf | 자료실 | /shelf/ | 언제든 — `static`, 표지 `icons/shelf-cover.svg`(overlay) | TOP100·Seok's Stock·구루들의 13F를 한 곳에서 여는 문(각 앱은 그대로 — /top100/ /stock/ /guru13f/) |
 | (내림 12/8) | bridge·news·seokonomy(옛)·guru13f·stock·chart | 옛 금융 카드 6장 | /desk/ /news/ /seoks/ /chart/ → /brief/(배포 때 `core/tools/deploy_cf.py` `MOVED`가 index.html만 넘김 쪽으로 — 받는 쪽 파일이 묶음에 있을 때만, 저장소 파일·data는 그대로) | — | 2026-12-08 석스 브리프 전환(RUNBOOK 판정 11, 갈래 wip/brief-switch를 08:22 brief-switch가 합침). summaries.json 줄은 기록으로 둠. 옛 화면 파일 정리는 12/21 |
 | (내림 12/2) | seoks | 증시 풍향계 → Bridge Wind 탭 | /desk/#wind (원본 /seoks/ 운용 유지) | 화~토 06:30(11/28 선생님 결정, 예전 06:20), `usMarket` | seoks 저장소 |

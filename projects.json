@@ -154,7 +154,7 @@
       "desc": "토 10:00 — 이야기 지도·세 축 깊이·내 논리 판정·다음 주 후보",
       "group": "weekly",
       "tab": "market",
-      "url": "/news/seokonomy/",
+      "url": "/seokonomy/",
       "accent": "#7A1426",
       "source": {
         "type": "static",
@@ -173,7 +173,7 @@
         ],
         "time": "10:00"
       },
-      "read": "12/12 새 제1호부터 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꾸고 url을 /seokonomy/로. 그 전까지 static(옛 /news/seokonomy/는 /seokonomy/가 배포 묶음에 생기면 deploy_cf.py MOVED가 넘김)",
+      "read": "새 틀 /seokonomy/(첫 호 12/12 토 10:00 — 그때까지 static 표지). 첫 호 공개 커밋에서 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
       "summaryTone": "한다체"
     },
     {
