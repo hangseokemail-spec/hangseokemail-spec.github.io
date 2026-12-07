@@ -9,6 +9,7 @@
     python3 core/brief/tools/predict.py selftest
 
     import predict; ok, errs, line = predict.check_line(line, ed='2026-12-08', asof='2026-12-04')
+    import predict; errs = predict.check(line)        # lock.py용 짧은 이름(오류 목록)
 """
 import argparse
 import datetime as dt
@@ -213,6 +214,12 @@ def check_line(line, ed=None, asof=None, rehearsal=None, with_base=True):
     return not errs, errs, line
 
 
+def check(line, ed=None, asof=None, rehearsal=None):
+    """lock.py(C)가 부르는 짧은 이름 — 오류 목록(빈 목록이면 통과). base는 붙이지 않음."""
+    ok, errs, _ = check_line(line, ed=ed, asof=asof, rehearsal=rehearsal, with_base=False)
+    return errs
+
+
 def lines_of(doc):
     """판·대기판·배열·jsonl에서 예측 줄 꺼내기 → [(경로, 줄)]"""
     if isinstance(doc, list):
@@ -224,6 +231,8 @@ def lines_of(doc):
             out += [(f'{part}.preds[{i}]', x) for i, x in enumerate(d.get('preds') or [])]
     if doc.get('kind') == 'predict':
         out.append(('', doc))
+    if isinstance(doc.get('pred'), dict):  # 기자 원고 hot-N.json의 예측 한 줄
+        out.append(('pred', doc['pred']))
     return out
 
 
@@ -244,7 +253,7 @@ def selftest():
             'check': {'series': 'sox', 'op': '>=', 'value': 0, 'by': '2026-12-11', 'measure': 'rel', 'ref': '2026-12-04', 'vs': 'px:^GSPC'}}
     ok, errs, l2 = check_line(good, ed='2026-12-08', with_base=False)
     assert ok, errs
-    assert l2['check']['series'] == 'px:^SOX'
+    assert l2['check']['series'] == 'px:^SOX' and check(good) == []
     bad = dict(good, id='P-x', confidence=1.5, check={'series': 'px:NOPE_ZZ', 'op': '=>', 'value': '0', 'by': '2026-12-01', 'measure': 'rel'})
     ok, errs, _ = check_line(bad, ed='2026-12-08', with_base=False)
     assert not ok and len(errs) >= 6, errs

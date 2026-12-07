@@ -8,6 +8,7 @@ CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 
     python3 core/brief/tools/brief_select.py check  <slate.json|front.json|판.json> [--min-off N]      # 끝 코드 0 통과·1 실패
     python3 core/brief/tools/brief_select.py fringe --date D [--root …] [--merged …/triage/merged.json] [--out …]
     python3 core/brief/tools/brief_select.py street --date D [--root …] [--cards pm.json …] [--stance bull|bear|neutral]
+    python3 core/brief/tools/brief_select.py assemble --draft <draft 폴더> --out <write_root>front.json   # 기자 원고 → 대기판 Front(편집장 칸은 보존)
     python3 core/brief/tools/brief_select.py selftest
 
 규칙(코드가 정함 — 판단 문장은 쓰지 않는다)
@@ -265,6 +266,50 @@ def street(cards, stance=None, date=None, hours=72):
             '_설명': 'same_as_us는 증권가 기자가 판단해 정한다(contra=true면 반대 후보). 목표가 숫자는 싣지 않는다 — 변화율 토큰만.'}
 
 
+# ── 대기판 Front 합치기(코드 — 문장을 쓰지 않고 모으기만) ──
+def assemble(draft, out_path):
+    """draft/hot-N.json(핫이슈 한 건, 선택 칸 pred) + street.json({street, contra, contra_none}) + ticker.json(선택)
+    → 대기판 front.json(계약 3절, 잠금 전 모양). 이미 있는 front.json의 summary·meaning·preds(편집장 몫)는 지킨다."""
+    old = _load(out_path, {}) or {}
+    hots = []
+    for f in sorted(glob.glob(os.path.join(draft, 'hot-*.json')), key=lambda x: int(''.join(c for c in os.path.basename(x) if c.isdigit()) or 0)):
+        h = _load(f)
+        if isinstance(h, dict) and h.get('title'):
+            hots.append(h)
+    preds = [p for p in (old.get('preds') or []) if isinstance(p, dict)]
+    have = {p.get('id') for p in preds}
+    for h in hots:
+        p = h.pop('pred', None)
+        if isinstance(p, dict) and p.get('id') not in have:
+            preds.append(p)
+            have.add(p.get('id'))
+        h['axis'] = [a for a in (h.get('axis') or []) if a in AXES]
+        h['off_axis'] = not h['axis']
+    hots.sort(key=lambda h: h.get('rank') or 99)
+    for i, h in enumerate(hots, 1):
+        h['rank'] = i
+    st = _load(os.path.join(draft, 'street.json'), {}) or {}
+    front = {
+        'summary': old.get('summary') or '',
+        'meaning': old.get('meaning') or {},
+        'hot': hots,
+        'street': st.get('street') or old.get('street') or [],
+        'contra': st.get('contra') or old.get('contra') or {},
+        'preds': preds,
+    }
+    if st.get('contra_none') or old.get('contra_none'):
+        front['contra_none'] = st.get('contra_none') or old.get('contra_none')
+    tk = _load(os.path.join(draft, 'ticker.json')) or old.get('ticker')
+    if tk:
+        front['ticker'] = tk.get('ticker') if isinstance(tk, dict) else tk
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    tmp = out_path + '.tmp'
+    open(tmp, 'w', encoding='utf-8').write(json.dumps(front, ensure_ascii=False, indent=1) + '\n')
+    os.replace(tmp, out_path)
+    return {'hot': len(hots), 'off_axis': sum(1 for h in hots if h['off_axis']), 'street': len(front['street']), 'preds': len(preds),
+            'kept_meaning': bool(old.get('meaning'))}
+
+
 # ── 시험 ──
 def selftest():
     def card(i, score, axis, window=None, thr=None, conf=85):
@@ -302,6 +347,21 @@ def selftest():
     st = street(reps, stance='bull')
     assert st['contra_n'] == 1 and st['contra'][0]['card'] == 'r2' and st['candidates'][0]['target_chg_pct'].startswith('⟦card:r1')
     assert street(reps[:1], stance='bull')['contra_none'] == CONTRA_NONE
+    # 합치기: 편집장 칸 보존, pred 모음, off_axis 다시 셈
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    dr = os.path.join(tmp, 'draft')
+    os.makedirs(dr)
+    for i in range(1, 4):
+        json.dump({'rank': i, 'title': f'제목 {i}', 'axis': ['ai'] if i == 1 else [], 'off_axis': False, 'fact': ['a', 'b', 'c'],
+                   'pred': {'id': f'P-brief-2026-12-08-{i}'}}, open(os.path.join(dr, f'hot-{i}.json'), 'w'), ensure_ascii=False)
+    json.dump({'street': [{'broker': '갑'}], 'contra': {'text': 't', 'would_show': 'w', 'target': 'meaning'}}, open(os.path.join(dr, 'street.json'), 'w'))
+    outp = os.path.join(tmp, 'hold', 'front.json')
+    os.makedirs(os.path.dirname(outp))
+    json.dump({'summary': '편집장 문장', 'meaning': {'line': 'x'}, 'preds': [{'id': 'P-brief-2026-12-08-9'}]}, open(outp, 'w'), ensure_ascii=False)
+    r = assemble(dr, outp)
+    fr2 = json.load(open(outp, encoding='utf-8'))
+    assert r['hot'] == 3 and r['off_axis'] == 2 and fr2['summary'] == '편집장 문장' and len(fr2['preds']) == 4 and 'pred' not in fr2['hot'][0]
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'])
 
 
@@ -312,10 +372,14 @@ def main():
     c = sub.add_parser('check'); c.add_argument('file'); c.add_argument('--min-off', type=int)
     f = sub.add_parser('fringe'); f.add_argument('--date', required=True); f.add_argument('--root'); f.add_argument('--merged'); f.add_argument('--out')
     s = sub.add_parser('street'); s.add_argument('--date', required=True); s.add_argument('--root'); s.add_argument('--cards', nargs='*'); s.add_argument('--stance'); s.add_argument('--out')
+    m = sub.add_parser('assemble'); m.add_argument('--draft', required=True); m.add_argument('--out', required=True)
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         return selftest()
+    if a.cmd == 'assemble':
+        print(json.dumps(assemble(a.draft, a.out), ensure_ascii=False))
+        return
     if a.cmd == 'check':
         ok, msgs = check(_load(a.file, {}), a.min_off)
         print('통과' if ok else '실패: ' + ' / '.join(msgs))

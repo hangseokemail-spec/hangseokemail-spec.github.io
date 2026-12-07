@@ -21,7 +21,8 @@ brief.exposure 안처럼 칸 값 전체가 토큰 하나면 {{nN}} 대신 숫자
 
     python3 core/brief/tools/numfill.py fill  doc.json --asof 2026-12-04 [--cards am.json …] [--out filled.json]
     python3 core/brief/tools/numfill.py scan  doc.json            # 토큰 아닌 손 숫자 찾기(checks.py와 같은 함수)
-    python3 core/brief/tools/numfill.py list  doc.json            # 글에 든 토큰과 풀에 있는지만
+    python3 core/brief/tools/numfill.py list  doc.json --asof D   # 글에 든 토큰과 채운 값(풀 있는 자리)
+    python3 core/brief/tools/numfill.py lint  hot-1.json …        # 기자 자기 점검: 토큰 모양·계열·풀 존재 + 손 숫자(풀 없는 클라우드에서도 됨)
     python3 core/brief/tools/numfill.py fixture --asof 2026-12-04 --dir /tmp/pool   # 서버 밖 시험용 풀(야후·FRED에서 받아 둠)
     python3 core/brief/tools/numfill.py selftest
 """
@@ -413,6 +414,62 @@ def resolve(tok_body, asof, idx=None):
             'label': spec.get('label'), 'stale': stale(spec, d, asof)}, None
 
 
+# ── 풀 없이 토큰 검사(클라우드 기자용) ──
+def pool_here():
+    """이 자리에 시세 풀이 있나(서버·시험 풀). 없으면 클라우드 — 값은 못 채우고 lint만."""
+    import prices
+    return bool(prices.pool_dir())
+
+
+def lint_token(body):
+    """값을 읽지 않고 모양·계열 존재만 → 오류 문자열 또는 None. 카드 토큰은 모양만."""
+    body = body.strip()
+    if not body:
+        return '빈 토큰'
+    if body.startswith('card:'):
+        parts = body[5:].split('|')
+        head = parts[0]
+        ok = ('#' in head and len(parts) == 1) or (len(parts) >= 2 and parts[1].strip())
+        return None if ok and head.strip('#') else '카드 토큰 모양 ⟦card:<id>#N⟧ 또는 ⟦card:<id>|nN|fmt⟧'
+    parts = [x.strip() for x in body.split('|')]
+    if body.startswith('model:'):
+        if parts[0][6:] not in ('Keel', 'Alpha', 'Spinnaker'):
+            return f'모델 이름 모름 {parts[0][6:]}'
+        return None if len(parts) < 2 or parts[1] in ('rule', 'sib') else f'모델 measure는 rule·sib: {parts[1]}'
+    if len(parts) == 2:
+        parts.append('num2')
+    if len(parts) != 3:
+        return '토큰 모양 ⟦series|measure|fmt⟧'
+    name, measure, fmt = parts
+    spec = spec_of(name)
+    if not spec:
+        return f'모르는 계열 {name}'
+    if spec.get('private'):
+        return f'공개 금지 계열(값은 서버에만) {name}'
+    if measure not in MEASURES:
+        return f'measure는 {MEASURES}'
+    if fmt not in FMTS:
+        return f'fmt는 {FMTS}'
+    import predict
+    ok, how = predict.in_pool(spec['series'])
+    return None if ok else f'풀에 없음({how}) {spec["series"]}'
+
+
+def lint(doc):
+    """→ [(path, tok, 오류)] — 풀이 있으면 실제로 풀어 보고, 없으면 모양·계열만."""
+    out = []
+    idx = card_index(doc.get('cards') if isinstance(doc, dict) else None)
+    live = pool_here()
+    for path, t in tokens(doc):
+        if live and not t.startswith('card:'):
+            _, err = resolve(t, dt.date.today().isoformat(), idx)
+        else:
+            err = lint_token(t)
+        if err:
+            out.append((path, t, err))
+    return out
+
+
 # ── 문서 전체 ──
 def _walk(x, path, fn):
     if isinstance(x, dict):
@@ -649,6 +706,7 @@ def main():
     f = sub.add_parser('fill'); f.add_argument('doc'); f.add_argument('--asof', required=True); f.add_argument('--cards', nargs='*'); f.add_argument('--out'); f.add_argument('--fixture')
     s = sub.add_parser('scan'); s.add_argument('doc')
     l = sub.add_parser('list'); l.add_argument('doc'); l.add_argument('--asof', required=True); l.add_argument('--fixture')
+    t = sub.add_parser('lint'); t.add_argument('doc', nargs='+'); t.add_argument('--fixture')
     x = sub.add_parser('fixture'); x.add_argument('--asof', required=True); x.add_argument('--dir', required=True); x.add_argument('--doc', nargs='*', default=[])
     sub.add_parser('selftest')
     a = ap.parse_args()
@@ -681,6 +739,22 @@ def main():
         for p, t in tokens(doc):
             num, err = resolve(t, a.asof, card_index(doc.get('cards')))
             print(f'{p}: ⟦{t}⟧ → {num["d"] if num else "빠짐: " + err}')
+    elif a.cmd == 'lint':
+        bad = 0
+        for pth in a.doc:
+            doc = json.load(open(pth, encoding='utf-8'))
+            for p_, t_, e_ in lint(doc):
+                print(f'{pth} {p_}: ⟦{t_}⟧ — {e_}')
+                bad += 1
+            hits = []
+            _walk({k: v for k, v in doc.items() if not k.startswith('_')} if isinstance(doc, dict) else doc, '',
+                  lambda x, q: (hits.extend((q, h) for h in bare_numbers(x)) or x))
+            for p_, h_ in hits:
+                fact = bool(re.search(r'(hot\[\d+\]\.)?(fact|numrow)', p_)) and 'label' not in p_
+                print(f'{pth} {p_}: 손 숫자 {h_}' + (' — 사실 칸이라 잠금 실패' if fact else ' — 경고'))
+                bad += fact
+        print(f'토큰 검사 {"(풀 있음 — 실제 값)" if pool_here() else "(풀 없음 — 모양·계열만)"} · 문제 {bad}', file=sys.stderr)
+        sys.exit(1 if bad else 0)
     elif a.cmd == 'fixture':
         print(json.dumps(build_fixture(a.asof, a.dir, a.doc), ensure_ascii=False))
     else:
