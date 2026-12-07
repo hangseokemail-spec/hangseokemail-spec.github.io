@@ -16,14 +16,14 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-07T05:40:54+09:00",
+  "at": "2026-12-07T12:10:53+09:00",
   "blogs": {
    "doctordk": {
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-06T23:23:52+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -31,8 +31,8 @@
     "channel": "이그전: 이은택의 매크로 투자 전략",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-04T09:36:19+09:00",
-    "new": 0,
+    "last_post": "2026-12-07T09:56:03+09:00",
+    "new": 1,
     "nick": "이그전(추정)",
     "stale": false
    },
@@ -49,7 +49,7 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-07T00:10:00+09:00",
+    "last_post": "2026-12-07T07:24:25+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
@@ -58,8 +58,8 @@
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-06T18:58:13+09:00",
-    "new": 0,
+    "last_post": "2026-12-07T07:47:55+09:00",
+    "new": 1,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -74,9 +74,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 2,
+  "events_added": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-07T05:40:54+09:00",
+  "last_ok": "2026-12-07T12:10:53+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
