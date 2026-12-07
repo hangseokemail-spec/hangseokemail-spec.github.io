@@ -594,3 +594,8 @@ index e1e811d..b224040 100755
 - 2(선생님 확인 필요 — 새 정기 작업): 매주 한 번 서버가 한경 컨센서스 산업 리포트 쪽수를 세어 20쪽 이상만 리포트함에(research 제안). 1이 되면 report-keep에 한경 원천을 더하는 쪽(새 예약 대신 기존 작업 확장)을 권함.
   - (12/7 21:35 신호 수신기) 선생님 12/07 21:21 결정 "꾸준히 매일 찾아서 올리는 역할을 하자, 하루 최대 10개까지" — research 3번째 편지(seoks-ledger dispatch/hq/done/20261207-2122-research-…). 방향: 1의 verdict가 '끝'이면 **새 예약 없이 report-keep(평일 09:00)에 한경 컨센서스 산업·시장·경제 20쪽↑(기준 SOURCES.md 2-7, 정기물 빼고)을 더한다** — 실행 전 선생님 한 줄 확인(새 원천을 정기 작업에 붙이는 일). '서버 막힘'이면 research의 대안 B(선생님 PC 19:13 예약 — research가 지시문 보유)를 선생님께. 어느 쪽이든 research 회신함에 결과 한 줄.
   - (12/7 21:45 신호 수신기) **선생님 확인 받음 — 12/07 21:37 "서버가 매일 하게"**(research 4번째 지시서 seoks-ledger dispatch/hq/done/20261207-2138-research-…로 전달). 그래서 2의 실행 조건은 hk-big-once verdict 하나뿐: 12/8 03:30 뒤 첫 정기(A 실행기)가 seoks-ledger `reports/drive/hk_big.json`을 보고 **'끝'이면 report-keep(평일 09:00)에 한경 컨센서스 산업·시장·경제 원천을 더해 매일 돌림**(기준 SOURCES.md 2-7: 20쪽↑·정기물 제외·관심 축 7:그 밖 3·한 증권사/한 섹터 하루 3건·하루 최대 10건, 새 예약 아님) → research 회신함에 한 줄. **'서버 막힘'이면** 서버 확장 없이 research 회신함에 '서버 막힘'만(B 지시문은 research가 그때 선생님께 드림). hk_big_1207.json에 research가 준 report_idx 19개를 넣었고, research가 21:20에 이미 올린 3건(654566·654515·654493)은 건너뜀.
+
+## O-hq-석코노미예약 [상태: 새로 — 12/10까지] 석코노미 예약을 새 판 경로로 다시 만들기 (12/7 23:20 전략실)
+- 20:05 자동 세션이 만든 「석코노미 — 주간지」 예약(trig_01AyARxDb37p5Qtht8FS4hm8)은 되돌린 판의 경로(core/brief/RUN-weekly.md·core/brief/today.py)를 가리켜 12/7 23:19에 껐다. 그 세션의 RUN-weekly.md는 갈래 `wip/brief-alt`에 있다.
+- 12/10까지: CONTRACT 경로(core/brief/tools/today.py --slot weekly, core/seokonomy/hold/<토>/)로 RUN-weekly.md를 다시 쓰고(alt 판을 바탕으로), 서버 seokonomy-lock(토 09:50)·release(09:57) 작업, 화면(seokonomy/) 칸 맞추기, 예약 다시 만들기(채팅 몫 — 토 08:35). 첫 호 12/12 10:00.
+- 실행: 전략실 채팅(예약) + A 실행기(코드)

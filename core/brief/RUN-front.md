@@ -83,3 +83,7 @@ python3 core/tools/runlog.py run brief 의미쓰기 --start HH:MM --end HH:MM [-
 - 안내 문구('준비 중'·'곧 공개'·'업데이트 예정')를 원고 어디에도 쓰지 않는다. 못 쓴 칸은 비우고 lock이 '빠짐'으로 처리한다.
 - 코드는 판단 문장을 쓰지 않는다 — slate·assemble·check는 순서·모양·숫자만.
 - 확신 80 미만 항목은 `conf`에 그대로 적는다(화면이 '확신 N' 표시).
+
+## 12/7 시험판에서 배운 것 (전략실)
+- 숫자 토큰 뒤에 단위(%·%p·bp·원)를 또 쓰지 않는다 — 토큰이 단위까지 넣는다(⟦us10y|last|num2⟧ → "5.02%"). numfill이 겹친 단위를 빼지만 쓰는 쪽이 먼저 지킨다.
+- 예측(preds)의 `check.series`는 `core/brief/series_map.json` 별칭이나 풀에 있는 종목만(시험판 SNDK처럼 풀에 없으면 채점이 실패). 모르면 SMH·SOXX·MU 같은 풀 종목으로.
