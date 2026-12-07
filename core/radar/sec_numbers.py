@@ -14,7 +14,8 @@ import argparse, datetime as D, json, os, sys, time, urllib.request
 
 UA = os.environ.get('SEC_UA') or 'SeoksRadarPreview research contact@example.com'
 DUR = {  # 항목: 후보 태그(앞이 우선)
-    'revenue': ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'],
+    'revenue': ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenuesNetOfInterestExpense',
+                'RevenueFromContractWithCustomerIncludingAssessedTax'],  # 뒤 둘: 은행·증권(JPM·MS)·일부 소비재
     'cost_of_revenue': ['CostOfRevenue', 'CostOfGoodsAndServicesSold'],
     'gross_profit': ['GrossProfit'],
     'op_income': ['OperatingIncomeLoss'],
