@@ -1,0 +1,204 @@
+{
+ "ed": "2026-12-08",
+ "kind": "hold-review-1",
+ "reviewer": "계정 B",
+ "reviewed": [
+  "core/brief/hold/2026-12-08/front.json",
+  "core/brief/hold/2026-12-08/brief.json"
+ ],
+ "file_state": {
+  "front": "있음",
+  "brief": "있음"
+ },
+ "started": "07:35",
+ "finished": "07:39",
+ "web_searches": 12,
+ "summary": "① hot[1] 블랜치 발언을 '엔비디아·젠슨 황 범죄 증거 없음'으로 키웠고(보도는 '엔비디아는 표적 아님', 황 조사 여부엔 답 피함) ② hot[4] NSA 건은 '오픈AI·앤트로픽에 중단 요청'인데 구글을 더하고 '규제 검토'로 바꿨다. ③ 과정 낱말(편집장·분석가) 2곳과 예측 P-2·P-3의 날짜(월요일↔12/15)·주장↔검사 어긋남을 고치면 된다. 기계 검사(lock.py --pre)는 통과·경고 2, 고용(-6천 명·4.0%)·23시간 거래(12/6 개시)·테슬라 8-K(12/7)·오라클 CDS 최고는 웹에서 맞게 확인.",
+ "counts": {
+  "높음": 2,
+  "중간": 13,
+  "낮음": 10
+ },
+ "items": [
+  {
+   "where": "front.hot[1].fact[0]",
+   "problem": "블랜치 법무장관이 '엔비디아와 젠슨 황의 범죄 증거는 없다고 밝혔다'고 썼지만, 확인한 보도들은 엔비디아가 법무부 반도체 수사의 표적이 아니고 '좋은 기업 시민'이라고 했을 뿐 젠슨 황 개인 조사 여부에는 답을 피했다고 전한다. 황 개인까지 '증거 없음'으로 묶으면 과장이고, 발언 시점도 12/3이라 12/7 새 소식처럼 읽힌다.",
+   "fix": "'블랜치 법무장관은 12/3 엔비디아가 법무부 반도체 수사의 표적이 아니라고 했지만 젠슨 황 개인 조사 여부에는 답하지 않았고, 수사는 엔비디아 칩을 사들인 기업들의 수출통제 위반 여부로 이어진다.'로 바꾸고, meaning 첫 문장의 '경영진이 형사 책임을 지는 꼬리 위험은 줄었지만'은 '회사가 표적이 아니라는 확인으로 꼬리 위험은 줄었지만'으로 낮춘다.",
+   "severity": "높음",
+   "source": "RealClearPolitics 2026-12-03 'AG Blanche: Nvidia Is A Good Corporate Citizen And Not A Target'(realclearpolitics.com) · Al Jazeera 2026-11-24 'Todd Blanche declines to confirm if Nvidia's Jensen Huang was investigated'(aljazeera.com) · ABC7 'Attorney General Blanche sidesteps questions'"
+  },
+  {
+   "where": "front.hot[4].fact[0]",
+   "problem": "'NSA가 규제를 검토하자 구글·오픈AI·앤트로픽이 연구를 잠시 멈췄다'고 했지만, 확인한 보도(NYT 인용)는 NSA가 오픈AI와 앤트로픽에 암호 관련 연구를 멈춰 달라고 '요청'했다는 내용이다. 구글은 보도 제목·요지에 없고, '규제 검토'와 '요청'은 무게가 다르다.",
+   "fix": "'미 국가안보국(NSA)이 오픈AI와 앤트로픽에 AI로 암호의 약점을 찾는 연구를 잠시 멈춰 달라고 요청했다고 뉴욕타임스가 보도했다. 해독 기법이 밖으로 새어 나갈 수 있다는 우려가 배경이고, 연구자 보안 인가·결과 사전 검토 같은 관리 방안도 거론된다.' — 구글은 원문(한경 202612075109i)에 실제로 있으면만 남긴다.",
+   "severity": "높음",
+   "source": "cybernews.com 'NSA asked OpenAI and Anthropic to pause encryption-risk research' · aiweekly.co 'NYT: NSA quietly asked OpenAI and Anthropic to pause cryptography research' (2026-12 초)"
+  },
+  {
+   "where": "front.meaning.fork.text · brief.regime.why",
+   "problem": "독자 글에 만든 과정 낱말이 들어 있다 — fork의 '편집장은 앞쪽…에 건다', regime.why의 '분석가 셋이 모두 규칙값 대기로 모였고'. lock.py --pre가 경고 2건으로 잡는다(07:36 임시 폴더 실행, 통과·경고 2).",
+   "fix": "fork 끝: '— 오늘 판단은 앞쪽, 곧 2년물이 내려오지 않는 쪽에 건다.' / regime.why: '…앞서지만 모델이 담는 지수 밖이다. 세 모델 모두 규칙값을 그대로 따르는 쪽이 맞고, 1면에 없는 위험으로는 데이터센터 전력비 부담을 더한다(모의 모델 기준).'",
+   "severity": "중간",
+   "source": "lock.py --pre 경고(2026-12-08 07:36 임시 폴더 실행) · 계약서 3절"
+  },
+  {
+   "where": "brief.preds[0](P-2)·brief.preds[1](P-3).claim/check.by",
+   "problem": "주장문은 '다음 주 월요일까지'인데 check.by가 2026-12-15(화)다. 다음 주 월요일은 12/14. P-5는 12/14로 맞게 썼다. 채점일이 주장과 하루 어긋난다.",
+   "fix": "P-2·P-3 check.by를 2026-12-14로 바꾸거나, 주장문을 '다음 주 화요일(12/15) 종가까지'로 고친다. 같은 판 예측 끝날짜를 12/11·12/14 둘로 맞추는 쪽을 권한다.",
+   "severity": "중간",
+   "source": "달력(2026-12-14 월요일) · 계약서 7절"
+  },
+  {
+   "where": "brief.preds[1](P-3).check",
+   "problem": "주장은 'SPY가 150일선을 되찾을 만큼 반등하지 못한다'인데 검사는 'SPY 12/7 대비 +4% 미만'이다. 150일선까지 거리가 실제로 4%인지 판에 근거가 없어, 맞고 틀림이 주장과 따로 놀 수 있다. exposure 셋이 모두 이 예측(pid)에 기대고 있어 더 중요하다.",
+   "fix": "150일선 계열이 풀에 있으면 그것으로(series SPY, op '<', value = 150일선 값을 코드로), 없으면 주장문을 '다음 주 월요일 종가까지 SPY가 12/7보다 4% 넘게 오르지 못한다(150일선 회복에 필요한 폭으로 잡음)'처럼 검사와 같은 말로 바꾼다.",
+   "severity": "중간",
+   "source": "계약서 7절(claim과 check가 같은 것을 말해야 채점이 뜻을 가짐)"
+  },
+  {
+   "where": "front.meaning.line ↔ brief.exposure.Spinnaker.why",
+   "problem": "1면 제목은 '겁은 제자리'이고 meaning.why도 '심리 점수 1주 전과 같음·VIX 공황 문턱 아래'라고 하는데, Brief Spinnaker why는 '단기 공포가 석 달 뒤보다 커진 역전'(VIX 기간구조 역전)을 근거로 든다. 같은 판 안에서 겁의 상태를 반대로 말한다.",
+   "fix": "둘 중 하나로 맞춘다. 역전이 사실이면 meaning.why에 '다만 단기 변동성이 석 달짜리보다 높아진 역전은 겁이 아주 없지는 않다는 표시'를 한 문장 넣고 line을 '겁보다 돈값이 시장을 누른다'로 낮춘다. 역전이 아니면 Spinnaker why에서 그 구절을 뺀다.",
+   "severity": "중간",
+   "source": "판 내부 대조(front.meaning, brief.exposure)"
+  },
+  {
+   "where": "front.hot[5].fact[0]·src",
+   "problem": "'외부 사이버 공격으로 전 세계 생산을 멈췄다'는 큰 사실을 D등급 중계 출처 셋으로만 받친다. 웹 검색(3회)에서는 2025년 랜섬웨어 건만 나오고 12/7 전 세계 생산 중단 보도는 확인하지 못했다. 조선일보 주소가 있지만 출처 이름이 '가치투자클럽'(중계 채널)으로 적혀 등급도 D다.",
+   "fix": "src를 {name:'조선일보', url:(지금 조선 주소), grade:'B'}로 바로잡고 회사 공시·보도자료를 하나 더 붙인다. 원문이 '일부 공장'이면 fact를 '…공격을 받아 여러 나라 공장의 생산을 멈췄고'로 줄인다. 원문 확인 전이면 conf를 80→65로 내리고 fact 끝에 '(회사 공식 설명 전)'을 단다.",
+   "severity": "중간",
+   "source": "웹 검색: therecord.media·techradar(2025 랜섬웨어), 2026-12 건 미확인"
+  },
+  {
+   "where": "front.hot[5].fact[3]·numrow[2].label",
+   "problem": "'사고 당일 ⟦px:373220.KS|d1|pct1⟧'이라 했지만 d1은 기준일(12/7 한국장) 하루 변화다. fact[0]은 12/7에 이미 '순차 재가동'이라 사고는 그 전(주말)일 가능성이 커서, '사고 당일'이 아닐 수 있다.",
+   "fix": "fact[3]을 'LG에너지솔루션 주가는 12/7 하루 ⟦px:373220.KS|d1|pct1⟧ 움직였다.'로, numrow 라벨을 'LG엔솔 12/7 하루'로 바꾼다. 사고 뒤 첫 거래일이 12/7이 맞으면 '사고 뒤 첫 거래일(12/7)'로 쓴다.",
+   "severity": "중간",
+   "source": "계약서 6절(measure d1 = 기준일 전일 대비)"
+  },
+  {
+   "where": "front.hot[1].meaning",
+   "problem": "fact에 없는 사실로 해석을 세운다 — '씨티가 목표가를 이익 전망 조정보다 크게 낮춘 것'(fact엔 EPS 하향만 있고 목표가 하향 폭이 없음), '이미 늦어진 분기 보고서'(fact에 없음). 근거 없는 비교라 '배수가 줄었다'는 결론이 비약이 된다.",
+   "fix": "fact[3]에 씨티 목표가 하향 폭을 카드 토큰(target_chg_pct, 숫자 아닌 변화율)으로 넣거나, meaning을 '씨티가 매수 의견을 지키며 이익 전망은 조금만 내린 것은, 걱정이 이익보다 배수 쪽이라는 판단으로 읽힌다'로 바꾼다. '늦어진 분기 보고서'는 fact에 한 줄 더하거나 meaning에서 뺀다.",
+   "severity": "중간",
+   "source": "계약서 3절(meaning은 fact에서 나와야 함)"
+  },
+  {
+   "where": "front.hot[4].meaning",
+   "problem": "fact는 '규제 검토'·'전해졌다' 수준인데 meaning이 '허가받은 사람만 다루는 영역으로 묶으려 한다', '실제로 쓸 수 있는 공격 능력에 가깝다고 본다는 신호', '은행·통신·공공기관도 예산 항목으로 올릴 수밖에 없다'로 단정한다. 끝 문장이 스스로 '근거 대부분이 보도와 SNS'라고 인정해 앞뒤가 어긋난다.",
+   "fix": "'묶으려 한다'→'묶는 방안까지 거론된다', '공격 능력에 가깝다고 본다는 신호'→'실험실 밖 위험으로 볼 여지가 있다는 신호', '올릴 수밖에 없다'→'올릴 이유가 커졌다'.",
+   "severity": "중간",
+   "source": "계약서 3절·검수 기준 ②"
+  },
+  {
+   "where": "front.hot[4].fact[2]",
+   "problem": "'이더리움 재단이 BN254 곡선이 약해져 토네이도 캐시가 더는 안전하지 않다며 인출을 권했다'는 매우 큰 주장인데 출처가 @coinbureau(D) 하나뿐이다. 웹 검색에서 재단 공지는 찾지 못했다(옛 토네이도 거버넌스 사건만 나옴).",
+   "fix": "재단 블로그·공식 X 주소를 src에 붙이지 못하면 이 줄을 '…인출을 권했다는 소식이 돌았다(공식 공지 확인 전)'로 낮추거나 빼고, 3줄로 줄인다(fact 3줄 허용).",
+   "severity": "중간",
+   "source": "웹 검색 'Ethereum Foundation BN254 Tornado Cash' — 공식 공지 미발견"
+  },
+  {
+   "where": "front.hot[7].fact[2]·meaning",
+   "problem": "12/7(월) WTI 하락을 '미국 원유 재고가 늘었다는 소식' 탓으로 쓰지만 월요일에는 EIA·API 주간 재고 발표가 없다(직전 EIA는 12/2). meaning의 '걸프 다른 나라 선적은 전쟁 전 수준에 상당 부분 회복', '내년 공급 과잉 전망'은 fact·src에 없는 새 사실이다.",
+   "fix": "fact[2]를 '같은 무렵 유가는 긴장과 따로 움직였다 — 지난주 미국 원유 재고 증가와 내년 공급 과잉 전망이 무게를 실었고, 기준일 WTI는…'처럼 시점을 밝히고, 걸프 선적 회복은 출처 하나를 src에 더하거나 meaning에서 '…으로 전해져'로 낮춘다.",
+   "severity": "중간",
+   "source": "EIA 주간 석유 현황 발표 요일(수요일) · 계약서 3절"
+  },
+  {
+   "where": "front.hot[1]·hot[2]·hot[3]·hot[5].src[].name/grade",
+   "problem": "src 이름이 원문 매체가 아니라 중계 채널이다 — WSJ 주소에 '하나증권 미국주식 강재구'(C), 블룸버그 주소에 '우주방산AI로봇 아카이브'(D), SEC 공시 주소에 '하나증권 미국주식 강재구'(C), 전자신문 주소에 '루팡'(D), 조선 주소에 '가치투자클럽'(D). 1차 원문(SEC·블룸버그)이 D·C로 매겨져 출처 등급이 거꾸로다.",
+   "fix": "url 도메인 기준으로 name을 고친다: wsj.com→'WSJ'(B), bloomberg.com→'블룸버그'(B), sec.gov→'SEC 공시(코어위브 예비투자설명서)'(A), etnews.com→'전자신문'(C), chosun.com→'조선일보'(B). 중계 채널 이름은 빼거나 via 칸으로.",
+   "severity": "중간",
+   "source": "front.hot[*].src 원문 주소 대조"
+  },
+  {
+   "where": "front.hot[0].src",
+   "problem": "conf 88인 1위 기사의 출처가 텔레그램·X·코인니스(C·D)뿐이다. 고용 수치(-6천 명·실업률 4.0%)는 웹에서 맞게 확인됐지만 출처 칸엔 1차 자료가 없다.",
+   "fix": "BLS 고용 보고서(bls.gov, A)와 칼시 금리 시장 페이지(kalshi.com/markets/kxfedhike, B)를 src 맨 앞에 더한다.",
+   "severity": "중간",
+   "source": "Fox Business·stockanalysis.com 2026-12-04 'US economy unexpectedly shed 6,000 jobs… unemployment rate falls to 4.0%' · kalshi.com fed-rate-odds"
+  },
+  {
+   "where": "front.street[1](신한)",
+   "problem": "리포트 제목은 'AI 불안 지속과 잔존한 긴축 경계'인데 thesis는 'AI 자금조달 불안은 오히려 누그러졌다'로 제목과 반대다. same_as_us:false 판정이 이 thesis에 기대므로, 요약이 원문을 거꾸로 읽었으면 반대 리포트 수가 1편으로 준다.",
+   "fix": "카드 report:45a9eb81… 원문에서 '누그러졌다'가 맞는지 확인. 맞으면 thesis 앞에 '제목과 달리'를 붙여 독자가 헷갈리지 않게 하고, 틀리면 same_as_us:true로 바꾼다(키움 1편으로도 street_diff 통과).",
+   "severity": "중간",
+   "source": "front.street[1] 제목·thesis 대조"
+  },
+  {
+   "where": "front.hot[2].fact[1]",
+   "problem": "오라클 CDS 사상 최고의 배경을 오픈AI 매출 부진 보도 하나로 썼지만, 같은 날 보도들은 채권자 소송과 AI 설비투자 부담을 함께 든다.",
+   "fix": "'배경으로는 채권자 소송과 AI 설비투자 부담, 오픈AI 매출이 4분기 목표에 못 미친다는 보도가 함께 꼽힌다.'",
+   "severity": "낮음",
+   "source": "roic.ai 2026-12-04 'Oracle's credit default swaps hit record high as bondholder lawsuit and AI spending weigh'"
+  },
+  {
+   "where": "front.hot[6].fact[3]·front.preds(P-17).thread",
+   "problem": "테슬라·스페이스X 합병 결렬은 23시간 거래 기사와 다른 사건인데 같은 hot에 붙었고, 예측 P-17 thread가 'new:us-23h-trading'이다. 8-K(12/7)는 실제로 있어 사실은 맞다.",
+   "fix": "P-17 thread를 'new:tsla-spacex'로 바꾸고, fact[3] 앞에 '시간 연장 첫날 장면으로는'을 붙여 23시간 장에서 공시 충격이 바로 반영된 사례로 묶는다.",
+   "severity": "낮음",
+   "source": "SEC EDGAR Tesla Form 8-K 2026-12-07(tsla-20261207.htm)"
+  },
+  {
+   "where": "front.contra·hot[3].fact[2]·hot[6].numrow[0]·hot[1].fact[3]",
+   "problem": "lock 금지어·블라인드 검사는 통과했지만 낱말 필터가 엄격해지면 걸릴 말이 있다 — contra '주식 비중이 가벼워', hot[3]·P-14 '범용 D램 비중이 큰', hot[6] 라벨 '아시아 투자자 미국 주식 보유', hot[1] '매수 의견'.",
+   "fix": "'주식을 적게 들고 있어', '범용 D램 몫이 큰', '아시아 투자자의 미국 주식', '매수 의견'은 증권사 등급 이름이라 그대로 두되 따옴표로 '매수' 의견.",
+   "severity": "낮음",
+   "source": "계약서 9절 금지어·블라인드"
+  },
+  {
+   "where": "front.contra",
+   "problem": "반론은 충분히 세고 would_show도 관측 가능하지만, 근거로 든 대신·SK 리포트가 street·src 어디에도 없어 독자가 확인할 길이 없다. '수사 범위가 넓어지지 않고'는 관측 기준이 흐리다.",
+   "fix": "contra에 근거 카드 id를 더하거나 '대신 주간 전략' 같은 출처 이름을 괄호로. would_show의 수사 조건은 '12/9 청문회 뒤 법무부·상무부가 새 조사 대상을 발표하지 않고'로 바꾼다.",
+   "severity": "낮음",
+   "source": "계약서 3절 contra"
+  },
+  {
+   "where": "front.summary",
+   "problem": "'수요일 점도표'는 미국 시간이고 한국 독자에겐 목요일 새벽(12/10 04:00)이다. 또 '반도체의 방향은 실적보다 점도표가 먼저 정한다'는 hot[1](엔비디아는 회계·통관 서류가 움직인다)과 결이 조금 다르다.",
+   "fix": "'…묶였으니, 이번 주 반도체의 방향은 실적보다 한국 시간 목요일 새벽 나올 점도표가 먼저 정한다.'",
+   "severity": "낮음",
+   "source": "front.hot[0].fact[0](결과 한국 12/10 04:00)"
+  },
+  {
+   "where": "front.hot[6].window",
+   "problem": "23시간 거래는 거시가 아니라 시장 제도 변화라 window 'macro'가 어색하다. 축 밖 3건이 딱 하한이라 창문 배분이 더 눈에 띈다.",
+   "fix": "window를 'policy'로.",
+   "severity": "낮음",
+   "source": "계약서 3절 창문 8"
+  },
+  {
+   "where": "front.preds·brief.preds[].axis",
+   "problem": "axis 칸에 'macro'·'geo'·'bio' 같은 창문 이름이 들어 있다. 계약서 예시는 세 축(ai·semi·cyber) 값이다.",
+   "fix": "축 밖 예측은 axis를 비우거나 빼고 window 칸(macro·geo·bio)으로 옮긴다.",
+   "severity": "낮음",
+   "source": "계약서 7절 예시"
+  },
+  {
+   "where": "front.hot[0].numrow ↔ brief.preds[0](P-2)",
+   "problem": "Front의 미 10년물은 us10y = px:^TNX(야후)인데 Brief 예측 P-2는 fred:DGS10으로 채점한다. 같은 금리를 두 계열로 쓰면 1~2bp 차이로 판정이 갈릴 수 있다. P-2 check.measure 'level'도 계약서 6절 measure 목록(last…)과 이름이 다르다(predict.py는 통과).",
+   "fix": "P-2를 series 'us10y' 또는 Front를 fred:DGS10으로 하나로 통일하고, measure는 predict.py가 받는 이름 중 계약서와 같은 'last'를 쓸 수 있으면 그쪽으로.",
+   "severity": "낮음",
+   "source": "core/brief/series_map.json(us10y→px:^TNX) · 계약서 6·7절"
+  },
+  {
+   "where": "brief.preds[2](P-5).claim",
+   "problem": "'목요일 이벤트 몰림(FOMC·브로드컴 실적·CPI)' — FOMC 결과는 미국 수요일(한국 목요일 새벽)이라 시간대가 섞였다.",
+   "fix": "'한국 시간 목요일 전후로 몰린 이벤트(FOMC 결과·브로드컴 실적·11월 CPI)'.",
+   "severity": "낮음",
+   "source": "front.hot[0].fact[0]"
+  },
+  {
+   "where": "front.street[*].url",
+   "problem": "세 편 모두 url이 빈 문자열(비공개 리포트). 화면에서 출처 링크가 비어 보인다.",
+   "fix": "url을 null로 두고 note '비공개 리포트'만 보이게 하거나, 증권사 리서치 목록 주소를 넣는다.",
+   "severity": "낮음",
+   "source": "계약서 3절 street 칸"
+  }
+ ],
+ "notes": [
+  "lock.py --pre를 임시 폴더(--out, --now 07:45 고정)로 07:36에 돌림: ok, errors 0, warns 2, off_axis 3, street_diff 2, blind true, banned 0, exposure_band ok, predict ok.",
+  "이 클라우드엔 시세 풀이 없어 토큰 값(SPY 150일선·VIX 기간구조·DGS10 4.85 기준)은 확인하지 못했다 — 서버 numfill 뒤 2차 검수에서 본다.",
+  "LG엔솔 전 세계 생산 중단·이더리움 BN254 공지는 웹에서 확인 못 함(틀렸다는 증거도 없음) — 원문 확인 권고."
+ ]
+}
