@@ -532,7 +532,12 @@ def fill(doc, asof_us, cards=None, inline=INLINE):
             nums[key] = num
             by_tok[body] = key
             return '{{' + key + '}}'
-        return TOK_RE.sub(rep, s)
+        r = TOK_RE.sub(rep, s)
+
+        def dedup(m):  # 기자가 토큰 뒤에 단위를 또 쓴 경우(⟦us10y|last|num2⟧% → 5.02%%) 겹친 단위를 뺀다 — 12/7 시험판
+            d = str((nums.get(m.group(1)) or {}).get('d') or '')
+            return '{{' + m.group(1) + '}}' if d.endswith(m.group(2)) else m.group(0)
+        return re.sub(r'\{\{(n\d+)\}\}(%p|%|bp|원|달러)', dedup, r)
 
     out = {}
     for k, v in doc.items():
