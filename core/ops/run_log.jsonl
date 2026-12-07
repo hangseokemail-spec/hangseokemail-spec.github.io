@@ -203,3 +203,9 @@
 {"kind": "run", "date": "2026-12-05", "at": "07:18:20", "app": "bridge", "task": "아침총평", "start": "06:43", "end": "07:18", "edition": "정식", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-05", "at": "12:25:38", "app": "hq", "task": "주문서실행기-정기1217", "start": "12:18", "end": "12:25", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-07", "at": "20:19:33", "app": "hq", "task": "자료채우기-소화·저녁점검-2026-12-07", "start": "20:06", "end": "20:19", "edition": "비상", "late_min": null, "missing": 13, "note": "주말 예약 실패분: 리포트 카드 27장(seoks-ledger digest/inbox + digest/day/2026-12-08/pm.json), Paper report_deep 8·brief 16, paper 편지 3장 처리·1장 보류. 어닝콜은 계정 B로 넘김. 주 세션 토큰은 재는 길 없음"}
+{"kind": "agent", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-pm-시험", "role": "judge", "model": "opus", "tokens": 246293, "tools": 21, "ms": 133143, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-pm-시험", "role": "work", "model": "sonnet", "tokens": 136192, "tools": 7, "ms": 45473, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-am-시험", "role": "fast", "model": "haiku", "tokens": 88600, "tools": 4, "ms": 30057, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-am-시험", "role": "fast", "model": "haiku", "tokens": 88808, "tools": 2, "ms": 31438, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-am-시험", "role": "judge", "model": "opus", "tokens": 120104, "tools": 5, "ms": 124762, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-07", "at": "20:48:10", "app": "brief", "task": "소화-시험", "start": "20:39", "end": "20:48", "edition": "축소", "late_min": null, "missing": 1, "note": "pm 7장 더함(A2·B5), am 시험 사건20·변방5·요지4, 정리층 없음"}
