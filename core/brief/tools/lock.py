@@ -74,6 +74,7 @@ PROCESS_WORDS = ('Opus', 'Fable', '협의체')  # 독자 글에 만든 과정 �
 SOFT_WORDS = ('분석가', '편집장', '기자 ')  # '파월 의장'·'FOMC 위원'은 시장 낱말이라 빼고, 이 셋은 경고만
 GUIDE_WORDS = ('준비 중', '곧 공개', '안내:', '잠시 후')  # 15절 '안내 문구 쓰지 않음'
 MODELS = ('Keel', 'Alpha', 'Spinnaker')
+WAIT_BRIEF = {'2026-12-08': '10:00'}  # 판단을 마감까지 기다리는 날(창간호) — 그 밖의 날은 08:20에 판단이 없으면 바로 규칙값
 
 
 def P(*a):
@@ -699,6 +700,11 @@ def cmd_lock():
     if not front:
         print(f'front 대기판 없음({where}) — 잠그지 않음(전환·공개 없음, 생기면 다시 잠금)')
         save_check({'ok': False, 'errors': ['front 대기판 없음'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
+        return 1
+    if not brief and ED in WAIT_BRIEF and '--deadline' not in A and not REH and not arg('--src'):
+        # 창간호(석스님 12/7 20:15): 판단이 오면 그때 잠그고, 10:00 마감 잠금까지 없을 때만 규칙값 대체판
+        print(f'brief 대기판 없음 — 창간호는 {WAIT_BRIEF[ED]} 마감까지 판단을 기다림(그때 규칙값 대체판)')
+        save_check({'ok': False, 'errors': ['brief 대기판 없음(창간호 마감 전 — 기다림)'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
         return 1
     doc, res, hard = lock_doc(front, brief, where, 'locked', src_doc())
     save_check(res, 'lock')
