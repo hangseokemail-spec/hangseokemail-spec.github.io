@@ -600,10 +600,21 @@ index e1e811d..b224040 100755
 - 12/10까지: CONTRACT 경로(core/brief/tools/today.py --slot weekly, core/seokonomy/hold/<토>/)로 RUN-weekly.md를 다시 쓰고(alt 판을 바탕으로), 서버 seokonomy-lock(토 09:50)·release(09:57) 작업, 화면(seokonomy/) 칸 맞추기, 예약 다시 만들기(채팅 몫 — 토 08:35). 첫 호 12/12 10:00.
 - 실행: 전략실 채팅(예약) + A 실행기(코드)
 
-## O-hq-실적레이더 [상태: 진행(2026-12-08 06:55 — 1 서버 한 번 작업 걸어 둠·2·3 끝) — 4 키 대기] 실적 레이더(옛 기업분석 top100 확장) 등록·배치 회신과 녹취록 합치기 (12/8 06:30 전략실, 계정 B 「실적 트래킹」 12/6 편지 넷 — seoks-ledger dispatch/hq/done/20261206-0707·1409·2048·2127)
-- **범위(12/8 06:31 석스님 "실적 레이더는 분기실적, 어닝콜 스크립트와 공식 자료들이 우선 … 센티멘트 이런 건 우리 일간지 주간지 자료 활용")**: 레이더가 직접 모으는 것은 ① 분기 실적 숫자(SEC XBRL 10-Q·10-K, 해외 6-K·20-F) ② 어닝콜 녹취록 ③ 공식 자료(8-K 보도자료·실적 슬라이드·주주서한·IR 가이던스·10-K 사업 위험·고객 집중) 셋뿐. 감성·뉴스·주가 반응 해석·애널리스트 시각·거시는 새로 모으지 않고 석스 브리프·석코노미 자료(소화 카드 `digest:cards`·리포트 카드·Wind·공동 풀)를 읽기만. 설계 확정본의 감성 지표 칸은 '브리프 자료에서 읽기'로 바꾸자고 회신함.
-- 겹치는 줄은 그 주문을 따른다: 숫자 수집 = O-hq-실적풀(feed-sec 확장, 별도 earn-pack·SQLite 없음) · 녹취록 수집기·받는 자리 = O-hq-어닝콜수집(`core/earnings/README.md`) · Equibles·ROIC 키 길 = O-hq-어닝콜보조길.
-- 한 일: 1 `core/earnings/import_drive.py` + 서버 한 번 작업 `earnings-import-drive`(12/8 06:55~13:00, kick `core/runner/kick/earnings-import-drive.txt`) — 드라이브 `AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*` → seoks-ledger `digest/calls/`(backfill:true, route b-drive-equibles|roic, 발표일은 SEC 8-K 2.02 회계 분기로 맞춤, ±10일 있으면 건너뜀, 품질 3,000단어·Q&A 표지·끝 잘림) + `_coverage.json` '있음' → 이어서 collect.py를 키 없이 돌려 `_status.json` progress·queue만 다시 셈(Alpha Vantage 23회는 빈 칸에만). 결과 `digest/calls/_import_drive.json`. 2 회신 드라이브 `AI/Seoks App/회신함/earnings/` 「20261208-전략실-실적레이더-배치회신」. 3 위키 12절 명부 earnings 줄·8절 어닝콜 줄, `core/data/feed_macro.py`에 FRED 셋(투자등급 스프레드 BAMLC0A0CM·소매판매 RSAFS·필라델피아 연준 제조업 GACDFSA066MSFRBPHI — ISM 대용) 더함.
-- 다음 걸음(차례): ① 합치기 결과 확인(`_import_drive.json` fail·no_date → `_missing.json`과 합쳐 크롬 빈 칸 메우기 목록으로 회신함에) ② **L1 추출기 `core/earnings/extract.py`**(어닝콜 활용계획 1판 L1 — 정리본에서 가이던스 문장·숫자 언급·질문 주제·부정어 비율을 코드로, 토큰 0, 결과 seoks-ledger `radar/calls/<발표일>-<티커>.json`, 원문 문장은 공개 자리에 안 씀) ③ feed-sec FACTS 확장(O-hq-실적풀) ④ 레이더 결과 자리 seoks-ledger `radar/`(cards·chain·map) 틀 — 계정 B가 쓰고 본부는 읽기 ⑤ top100 화면 확장 순서: 기업 카드에 '최근 콜 날짜·바뀐 말 한 줄'(숫자·요약만) → 밸류 체인 탭 → 산업 지도 → 관계도(화~토 04:20~08:45 밖, top100 저장소). 파일럿 6곳(NVDA·MSFT·TSM·MU·AAPL·JPM) 한 분기 먼저.
-- 석스님 손(이름만): ROIC_KEY · EQUIBLES_KEY(서버 `sudo seoks-secret`) — ALPHAVANTAGE_KEY는 서버에 있음(유료 전환 여부는 키 둘이 들어온 뒤 판단). 텔레그램 녹취록 누락 알림은 기존 notify 길로(새 봇 없음).
+## O-hq-실적레이더 [상태: 진행(2026-12-08 07:05 — 1 서버 한 번 작업 걸어 둠·2·3 끝) — 파일럿 6곳 대기, 키 둘 대기] 실적 레이더(옛 기업분석 top100 확장) 등록·배치 회신과 녹취록 합치기 (12/8 06:30 전략실, 계정 B 「실적 트래킹」 12/6 편지 넷 — seoks-ledger dispatch/hq/done/20261206-0707·1409·2048·2127)
+- **기준 = 설계 확정본 드라이브 「07_실적레이더_설계문서_최종_20261206」(석스님 확정) — 핵심은 점·선·면(12/8 06:33 석스님 "점선면의 개념 도입하기로 했는데 그 부분이 이 앱의 핵심")**:
+  - 점 = 기업 카드: 발표 즉시 상위 등급이 녹취록·보도자료로 한 장, 숫자는 코드(SEC XBRL — 공동 풀에서), 주장은 원문 인용(카드는 비공개 DB에만, 공개 화면엔 숫자·한 줄).
+  - 선 = 밸류 체인: 카드 언급·10-K로 후보, 코드 신뢰도(공시35·상호20·반복20·강도15·최근10), 새 선은 월간 협의체 고유 권한, 교차 기업 주시 목록.
+  - 면 = 산업 지도: 온도계 점수 매일(코드)·주간 판단(상위)·월간 협의체 4위원(월 확정 기준선 + 주간 잠정). 월간 선행(대만 월매출 `twse:`·한국 수출 `ecos:exports`·소매판매·제조업 지수 — 공동 풀).
+  - 관계도 탭(기본 묶음 8개는 석스님 확인 대기).
+- **모으는 것(12/8 06:31 석스님 "분기실적, 어닝콜 스크립트와 공식 자료들이 우선 … 센티멘트 이런 건 우리 일간지 주간지 자료 활용")**: ① 분기 실적 숫자(SEC XBRL 10-Q·10-K, 해외 6-K·20-F) ② 어닝콜 녹취록 ③ 공식 자료(8-K 보도자료·실적 슬라이드·주주서한·IR 가이던스·10-K 사업 위험·고객 집중) 셋뿐. 감성·뉴스·주가 반응 해석·애널리스트 시각·거시는 새로 모으지 않고 석스 브리프·석코노미 자료(소화 카드 `digest:cards`·리포트 카드·Wind·공동 풀)를 읽기만. 설계본의 서프라이즈·1일·5일 반응은 `core/data/earnings_cal.json`(Finnhub 예상·실제)·공동 시세 풀(`prices.py get_daily`)에서 코드로 계산.
+- **보관(설계 존중, 겹침만 막음)**: 카드·체인·지도 결과 = 서버 SQLite `/srv/seoks/radar/radar.db`(영구, 레이더 작업만 씀) — 주 1회 `sqlite3 .backup` 사본을 드라이브 `AI/실적 트래킹/radar_db/`로(backup.sh drive에 한 줄, DB가 생기면 본부가 더함). SEC 숫자는 feed-sec 확장 공동 풀에서 읽어 넣음(O-hq-실적풀 — 같은 SEC를 두 번 받지 않음), 녹취록은 seoks-ledger `digest/calls/`에서 읽음. 일간지용 04:00 스냅숏 = radar.db → seoks-ledger `radar/snapshot/<날짜>.json`(비공개, 브리프·석코노미가 읽음).
+- 겹치는 줄은 그 주문을 따른다: 숫자 수집 = O-hq-실적풀 · 녹취록 수집기·받는 자리 = O-hq-어닝콜수집(`core/earnings/README.md`) · Equibles·ROIC 키 길 = O-hq-어닝콜보조길.
+- 한 일: 1 `core/earnings/import_drive.py` + 서버 한 번 작업 `earnings-import-drive`(12/8 06:55~13:00, kick `core/runner/kick/earnings-import-drive.txt`) — 드라이브 `AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*` → seoks-ledger `digest/calls/`(backfill:true, route b-drive-equibles|roic, 발표일은 SEC 8-K 2.02 회계 분기로 맞춤, ±10일 있으면 건너뜀, 품질 3,000단어·Q&A 표지·끝 잘림) + `_coverage.json` '있음' → 이어서 collect.py를 키 없이 돌려 `_status.json` progress·queue만 다시 셈(Alpha Vantage 23회는 빈 칸에만). 결과 `digest/calls/_import_drive.json`. 2 회신 드라이브 `AI/Seoks App/회신함/earnings/` 「20261208-전략실-실적레이더-배치회신」. 3 위키 12절 명부 earnings 줄·8절 어닝콜 줄, `core/data/feed_macro.py`에 FRED 셋(투자등급 스프레드 BAMLC0A0CM·소매판매 RSAFS·필라델피아 연준 제조업 GACDFSA066MSFRBPHI — ISM 대용).
+- 다음 걸음(점·선·면 차례):
+  ① 합치기 결과 확인 — `_import_drive.json` fail·no_date를 `_missing.json`과 합쳐 크롬 빈 칸 메우기 목록으로 회신함에.
+  ② **점(파일럿)**: 6곳(NVDA·MSFT·TSM·MU·AAPL·JPM) 한 분기 기업 카드 — 재료 = 공동 풀 SEC 숫자 + `digest/calls/` + 8-K 보도자료, L1 추출기 `core/earnings/extract.py`(어닝콜 활용계획 1판 L1 — 가이던스 문장·숫자 언급·질문 주제·부정어 비율, 코드·토큰 0)를 먼저 → 카드 작성은 계정 B 레이더 작업, 결과 radar.db. 동시에 feed-sec FACTS 확장(O-hq-실적풀).
+  ③ **선**: 파일럿 카드 언급·10-K로 체인 후보와 신뢰도 점수(코드) → 첫 월간 협의체가 선 확정.
+  ④ **면**: 온도계 점수(코드, 매일) → 주간 판단 → 월간 협의체 기준선.
+  ⑤ 화면: top100 저장소 화면을 점(기업 카드에 최근 콜 날짜·바뀐 말 한 줄, 숫자·요약만) → 선(밸류 체인 탭) → 면(산업 지도) → 관계도 순서로(화~토 04:20~08:45 밖). 100곳 확대는 파일럿 점검 뒤.
+- 석스님 손(이름만): ROIC_KEY · EQUIBLES_KEY(서버 `sudo seoks-secret`) — ALPHAVANTAGE_KEY는 이미 서버에 있음. 관계도 기본 묶음 8개 확인. 녹취록 48시간 누락 알림은 기존 텔레그램 notify 길(새 봇 없음).
 - 실행: A 실행기(화~토 04:20~08:45 밖)
