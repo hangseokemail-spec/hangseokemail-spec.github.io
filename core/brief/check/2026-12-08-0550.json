@@ -1,0 +1,48 @@
+{
+ "ok": false,
+ "errors": [
+  "brief 대기판 없음",
+  "front.summary(카드 한 문장) 빈 칸",
+  "front.meaning.line(오늘의 의미 한 줄) 빈 칸",
+  "meaning.why 빈 칸",
+  "meaning.axes 빈 칸",
+  "meaning.fork 빈 칸",
+  "meaning.stance 빈 칸",
+  "[B] front.meaning.line: 오늘의 의미 line 빠짐",
+  "[B] front.meaning.why: 오늘의 의미 why 빠짐",
+  "[B] front.meaning.axes: 세 축 칸(ai·semi·cyber) 셋 다",
+  "[B] front.meaning.fork: 내일 갈림길 빠짐",
+  "[B] front.meaning.stance: stance는 bull·bear·neutral",
+  "[B] front.summary: 가판대 한 문장 빠짐"
+ ],
+ "warns": [
+  "[B] brief: Brief 원고 없음 — 잠금 때 규칙값 대체(rule_only_brief)"
+ ],
+ "stats": {
+  "hot": 8,
+  "off_axis": 3,
+  "street": 3,
+  "preds": 8,
+  "tokens": 70,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 3,
+  "street_diff": 2,
+  "fringe": "ok",
+  "blind": true,
+  "exposure_band": "none",
+  "predict": "ok",
+  "contra": "ok"
+ },
+ "src": "core/brief/hold/2026-12-08",
+ "at": "2026-12-08T05:50+09:00",
+ "edition": "2026-12-08",
+ "mode": "pre",
+ "rehearsal": false
+}
