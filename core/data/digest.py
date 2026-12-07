@@ -304,7 +304,15 @@ def _norm_brief(c, typed):
     return c
 
 
+def _is_backfill(c):
+    """밀린 몫 메움 카드(주말 예약 실패분 등) — 하루 상한 셈에서 뺀다(선생님 2026-12-07 '대안1').
+    표시: 카드 칸 backfill:true, 또는 12/7 메움분처럼 by에 '자료 채우기'."""
+    return c.get('backfill') is True or '자료 채우기' in str(c.get('by') or '')
+
+
 def _cap_key(c):
+    if _is_backfill(c):
+        return None
     if c['type'] == 'report':
         g = c.get('grade') or (c.get('report') or {}).get('grade')
         return ('report', g) if g in REPORT_CAPS else None
@@ -595,6 +603,12 @@ def _selftest_brief(ev):
              'report': {'broker': '병증권', 'title': 't', 'view': '상향', 'read': 'full'}} for i in range(7)]
     assert put_cards(reps) == 5 and len(LAST_SKIPPED) == 2
     assert get_cards(ids=['card:report:a0'])[0]['report']['view'] == 'up'
+    # 메움 카드(backfill)는 상한에 걸리지도, 셈에 들지도 않는다
+    bf = [{'event_id': f'report:bf{i}', 'type': 'report', 'grade': 'A', 'cls': '산업', 'claim': f'메움 {i}', 'backfill': True,
+           'report': {'broker': '정증권', 'title': 't'}} for i in range(3)]
+    bf.append({'event_id': 'report:bf9', 'type': 'report', 'grade': 'A', 'cls': '산업', 'claim': '메움 옛 표시',
+               'by': 'claude(자료 채우기 일꾼 E)', 'report': {'broker': '정증권', 'title': 't'}})
+    assert put_cards(bf) == 4 and not LAST_SKIPPED, LAST_SKIPPED
     fr = [{'event_id': f'fr:{i}', 'type': 'fringe', 'claim': f'변방 {i}'} for i in range(6)]
     assert put_cards(fr) == 5
     try:

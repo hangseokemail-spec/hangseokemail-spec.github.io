@@ -180,6 +180,7 @@
 **공통 칸(S2)** — `event_id·type(event|report|blog|fringe|gist)·cls·claim·nums[]·syms·inds·axis·thr·window·conf(0~100)·score·stance(bull|bear|neutral)·src[{name,url,grade,src_key}]·members·valid_until·by`.
 - `nums[i]` = `{v,u,what,date,src,page}` — `page`만 S3에서 더함(선택).
 - 새 칸은 모두 기본값이 있는 선택 칸(옛 사슬 안 깨짐).
+- 선택 칸 `backfill:true` = 밀린 몫 메움 카드 — 하루 상한(event 60·report A 5·B 15·blog 20·fringe 5)에 걸리지도 셈에 들지도 않는다. 옛 표시 `by`에 '자료 채우기'도 같게 본다(선생님 2026-12-07 '대안1', `digest._is_backfill`).
 
 **`report{}` 안(S3 칸)** — `rid·grade(A|B)·broker·analyst·title·date·pages·thesis·evidence[]·view{rating,target,estimate}·target_chg_pct·vs_consensus·risks[]·read(full|abstract)·url·drive`.
 - `view.*` 값 = `up·keep·down·new·none`. `target_chg_pct`는 숫자(공개엔 이것과 방향만). `tp_from·tp_to`(목표가 숫자)는 **비공개 카드에만**, 공개 판·화면에는 싣지 않는다.
