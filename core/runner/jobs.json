@@ -4134,12 +4134,13 @@
    "timeout_min": 10,
    "commit": {
     "paths": [
-     "core/data/kiwoom"
+     "core/data/kiwoom",
+     "core/series/kr_flow_daily.json"
     ],
     "message": "키움 원천: 국내 ETF 전체·수급 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
     "theirs": true
    },
-   "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만"
+   "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만 · 12/7 고침(C 서버): 12/3부터 '올리기 5번 실패(부딪힘)' — kr()가 core/series/kr_flow_daily.json에도 한 줄 쓰는데 커밋 경로에 없어 작업 폴더가 더러운 채 pull --rebase가 매번 거절됨. 커밋 경로에 더함(손 실행 core/runner/kick/kiwoom-kr.txt)"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -4707,7 +4708,8 @@
    "timeout_min": 3,
    "commit": {
     "paths": [
-     "core/notify/sent.json"
+     "core/notify/sent.json",
+     "core/signal/hq/inbox"
     ],
     "message": "텔레그램 중계 {kst_date} {kst_hm}",
     "always": true
@@ -4716,7 +4718,11 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt"
+   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림",
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ]
   },
   {
    "name": "notify-check",
