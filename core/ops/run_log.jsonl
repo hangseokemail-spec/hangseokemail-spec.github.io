@@ -218,3 +218,4 @@
 {"kind": "agent", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "role": "창문-1", "model": "opus-5-5", "tokens": 142539, "tools": 9, "ms": 171362, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "role": "증권가", "model": "opus-5-5", "tokens": 120256, "tools": 3, "ms": 49113, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "start": "21:19", "end": "21:28", "edition": "축소", "late_min": null, "missing": 0, "note": "시험판 12/8(rehearsal) — 기자 3, 재조사 0, 기자 몫 고칠 것 0, 편집장 칸은 예약 ③ 몫"}
+{"kind": "run", "date": "2026-12-07", "at": "21:27:49", "app": "hq", "task": "주문서실행기", "start": "21:18", "end": "22:03", "edition": "자동", "late_min": null, "missing": null, "note": null}
