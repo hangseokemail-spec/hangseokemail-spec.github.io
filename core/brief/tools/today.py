@@ -15,7 +15,8 @@
   - 휴장일: core/calendar.json us.closed, 없으면 projects.json usMarketClosed.
   - 시험 모드: core/brief/rehearsal/ON 이 있고 지금이 until 전(그리고 그날 03:45 KST 전)이면
     rehearsal=true, 판 날짜는 파일의 ed(없으면 다음 발행일), 쓰는 곳 core/brief/rehearsal/<판>/.
-    ON 파일: JSON {"until":"2026-12-08T03:45","ed":"2026-12-08"} 또는 첫 줄에 until 시각만.
+    ON 파일: JSON {"until":"2026-12-08T03:45","ed":"2026-12-08","asof":"2026-12-04"} 또는 첫 줄에 until 시각만.
+    시험 asof: 파일 값 > 지금 시점에 종가가 난 마지막 미국 거래일(12/8 새벽이면 12/4).
 """
 import argparse
 import datetime as dt
@@ -104,7 +105,19 @@ def rehearsal(now):
         until = cap
     if now >= until:
         return None
-    return {'until': until.isoformat(timespec='minutes'), 'ed': o.get('ed')}
+    return {'until': until.isoformat(timespec='minutes'), 'ed': o.get('ed'), 'asof': o.get('asof')}
+
+
+def last_closed_us(now):
+    """now(KST) 시점에 종가가 난 마지막 미국 거래일. 미국 마감 16:00 ET ≈ 06:00 KST(겨울)·05:00(여름) — 넉넉히 06:15로 본다."""
+    d = now.date()
+    us_today = d - dt.timedelta(days=1)  # KST 아침의 미국 날짜
+    if now.time() < dt.time(6, 15):
+        us_today -= dt.timedelta(days=1)
+    x = us_today
+    while not us_open(x):
+        x -= dt.timedelta(days=1)
+    return x
 
 
 def judge(now, date_arg=None, slot=None):
@@ -114,7 +127,8 @@ def judge(now, date_arg=None, slot=None):
     if reh:
         ed = dt.date.fromisoformat(reh['ed']) if reh.get('ed') else next_publish(d)
         out.update({'rehearsal': True, 'until': reh['until'], 'date': ed.isoformat(),
-                    'publish': True, 'asof': last_us_before(ed).isoformat(),
+                    'publish': True,
+                    'asof': reh.get('asof') or min(last_us_before(ed), last_closed_us(now)).isoformat(),
                     'write_root': f'core/brief/rehearsal/{ed.isoformat()}/',
                     'slot': slot or 'brief', 'do': True, 'why': '시험 모드(rehearsal/ON)'})
         if slot == 'digest':
