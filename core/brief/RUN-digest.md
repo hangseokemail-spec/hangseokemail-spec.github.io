@@ -45,6 +45,7 @@ cd <허브> && git pull --rebase -q && python3 core/brief/today.py --slot digest
 1. 입력: seoks-ledger `digest/queue/<판>-reports.json`(서버 pick 결과), 없으면 `digest/queue/latest.json`. `<판>`은 today.py가 준 **다음 판 날짜**.
 2. 리포트 A(판정 등급 A)는 **judge가 전문**(5편 안), B는 **work가 앞 3쪽+결론 쪽**(15편 안), 블로그·뉴스레터는 work(20편 안). 같은 리포트(증권사·제목·날짜 같음)는 한 장으로 묶는다.
 3. 카드(계약 6절 + `report{}`): `type:"report"`, `claim` 완결된 한 문장(제목 되풀이 금지), `nums` 본문 숫자 3개 안(`v·u·what·date·page`, 만들거나 계산하지 않음), `report.evidence` 2~3줄, `report.view{rating,target,estimate}` 본문에 적힌 대로만(`up|keep|down|new|none`), `report.target_chg_pct`(본문 숫자가 있을 때만), `report.vs_consensus`, `report.risks` 둘, `axis`·`thr`는 계약 값만, `conf` 0~100, `stance`. 원문 문장은 옮기지 않는다. 못 읽은 A는 `a_skipped`에 이유.
+3-1. **지메일 리서치 메일(12/7 본부 — 석스님 지메일 관리는 본부 몫)**: Gmail 도구(ToolSearch `select:mcp__Gmail__search_threads,mcp__Gmail__get_thread,mcp__Gmail__label_thread`)로 `newer_than:1d (from:seekingalpha.com OR label:석스-리서치)`를 찾아 본문을 읽고, 새로 찾은 리서치·뉴스레터 메일에는 라벨 「석스-리서치」를 붙인다. 시킹알파 구독(석스님 유료): Wall Street Breakfast·Must Reads·Macro View·Tech Daily·Energy Investing·Stocks & Sectors·Weekly Headlines·Stock Ideas·Morning Briefing·포트폴리오 다이제스트. work가 쓸모 있는 글만 `type:"report"`(B, `src:["seekingalpha:<뉴스레터>"]`, `private:true`) 카드로 — 블로그·뉴스레터 20편 상한 안에 센다. 원문 문장 통째 금지, 공개 화면엔 제목·출처만. Gmail 도구가 이 예약에서 안 되면 건너뛰고 편지에 한 줄(대안: Apps Script로 라벨 메일을 드라이브에 떨굼).
 4. 쓰기·푸시: seoks-ledger `digest/day/<판>/pm.json`(`{"edition","when":"pm","cards":[…],"a_skipped":[]}`) + `digest/inbox/<판>-pm.json`.
 
 ## 3. 금요일 pm 덧붙임 — 주간 실 초안
