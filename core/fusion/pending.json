@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "pending": [
   {
    "kind": "predict",
@@ -31,6 +31,22 @@
     "success": "취업자 수 +9만 이상이고 10년물 마감 5.00% 이상"
    },
    "thread": "rates-liquidity",
+   "confidence": 0.6
+  },
+  {
+   "kind": "predict",
+   "id": "P-paper-2026-12-05-1",
+   "at": "2026-12-05T06:58+09:00",
+   "subject": "invest",
+   "area": "paper",
+   "claim": "12/7(월) 동일가중 S&P500이 시총가중 S&P500보다 잘 버티고 하이일드 스프레드가 3.77% 아래에 머물면, 12/4 하락은 AI 전체의 붕괴가 아니라 고객 신용에 따른 재평가라는 오늘 판단이 맞다",
+   "check": {
+    "what": "12/7 마감 기준 동일가중 S&P500 ETF(RSP) 등락률에서 시총가중 S&P500 ETF(SPY) 등락률을 뺀 값, 그리고 그날 확인되는 최신 미국 하이일드 스프레드(현황판·FRED)",
+    "metric": "12/7 마감 기준 동일가중 S&P500 ETF(RSP) 등락률에서 시총가중 S&P500 ETF(SPY) 등락률을 뺀 값, 그리고 그날 확인되는 최신 미국 하이일드 스프레드(현황판·FRED)",
+    "when": "2026-12-07",
+    "success": "RSP 등락률이 SPY 등락률 이상이고, 최신 하이일드 스프레드가 3.77% 미만"
+   },
+   "thread": "sector-rotation",
    "confidence": 0.6
   }
  ]
