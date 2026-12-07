@@ -1,0 +1,52 @@
+# RUN-digest — 예약 ① 「석스 소화」 절차 (원본, 2026-12-07 B 공정)
+
+지시문은 고정이고 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`가 원본(이 파일과 다르면 계약서). 한국어로만.
+
+## 예약 지시문 (그대로 붙임 — cron `CRON_TZ=Asia/Seoul 50 4,18 * * 1-6`, 주 세션 judge, 저장소 허브·seoks-ledger·seoks·news-data·guru13f)
+```
+너는 석스 브리프의 소화 담당이다. 한국어로만 쓴다. 허브 core/brief/RUN-digest.md를 끝까지 읽고 그대로 한다.
+0) python3 core/brief/tools/today.py --slot digest 의 digest 칸으로 정한다: am · pm · none(바로 끝). 끝 코드 3이면 끝.
+그다음 RUN-digest.md의 am 또는 pm 절차를 따른다. 원문 문장 통째·보유·비중 금지, nums는 원문 숫자만.
+끝: runlog.py add·run 줄 커밋. 문제는 core/signal/hq/inbox/ 편지(대안 함께).
+```
+
+## 0. 공통
+- 자리: 허브 = 이 저장소, 장부 = seoks-ledger(비공개). 아래 `L/` = seoks-ledger 뿌리. 환경 `LEDGER_DIR`에 그 경로를 넣고 시작한다(`export LEDGER_DIR=<seoks-ledger 경로>` — triage·brief_select·lock이 같이 읽음).
+- 판정: `python3 core/brief/tools/today.py --slot digest` → JSON. `digest`=am|pm|none, `date`, pm이면 `for`(만드는 판 날짜)·`weekly_draft`(금요일), `rehearsal`(시험 모드)·`until`.
+- **시험 모드**(`rehearsal:true`, 허브 `core/brief/rehearsal/ON`이 있고 03:45 전): am 결과는 `L/digest/rehearsal/<date>/`에만 쓴다(실전 `day/`·`inbox/`는 건드리지 않음). 12/8판 실전 pm(판정 20)은 **12/7 밤에 이미 들어갔다**(`L/digest/day/2026-12-08/pm.json` 리포트 카드 27장 — A 10·B 17) — 다시 돌리지 않고 아래 '이미 만든 카드 건너뛰기'만 따른다 → am 축소(덩이 2, fast 2명).
+- 카드 칸은 계약 8절(digest.py 확장과 같음): `event_id·type·cls·claim·nums[{v,u,what,date,src,page}]·syms·inds·axis(ai·semi·cyber만, 축 밖은 [])·thr(core/data/threads.json id·win-<창문>·new:이름, 새 실 하루 2개)·window·conf(0~100)·score(0~100)·stance(bull|bear|neutral)·src[{name,url,grade,src_key}]·members·valid_until·by`. 리포트는 `report{rid,grade,broker,analyst,title,date,pages,thesis,evidence[],view{rating,target,estimate},target_chg_pct,vs_consensus,risks[],read,url,drive}`, 값은 `up·keep·down·new·none`.
+- 상한(digest.py가 넣을 때 자름): event 60 · report A 5 · B 15 · blog 20 · fringe 5 · gist 3 /일. 토큰 상한 am 70만·pm 50만 — 넘으면 그 단계에서 멈추고 쓴 데까지 푸시, runlog `--note '상한'`.
+- **이미 만든 카드 건너뛰기(모든 회차)**: 쓰기 전에 그 날짜 `L/digest/day/<날짜>/am.json`·`pm.json`이 있으면 먼저 읽어 `event_id`·`report.rid`·`members` 집합을 만든다. 입력 항목이 그 집합에 있으면 **원문을 다시 열지 않고 건너뛴다**(같은 리포트를 증권사·제목·날짜로 묶은 것도 같은 것으로 본다). 새 카드는 **덧붙이고**(파일을 통째로 갈지 않음), 상한은 이미 든 카드까지 세어 남은 자리만 쓴다 — 예: 12/8판 pm은 A 10·B 17이 이미 있어 A·B 리포트는 더 넣지 않고 지메일·블로그 몫만 남는다.
+- 넣기: 카드 배열을 `L/digest/inbox/<date>-<am|pm>-cards.json`에 두면 서버 digest-sync가 장부에 넣는다(`core/data/digest.py sync`). 같은 내용을 `L/digest/day/<date>/am.json`(또는 `pm.json`) `{"date","when","cards":[…]}`로도 둔다 — 의미 쓰기·판단·선정 코드가 이 파일을 읽는다.
+
+## 1. am (화~토 04:50, 마감 05:38)
+1. **정리층 기다리기**: `L/digest/clean/<date>-am/clean.done`을 05:05까지 1분마다(`git -C $LEDGER_DIR pull -q`). 없으면 덩이 대신 `L/digest/queue/latest.json`의 items와 어제 `day/<어제>/am.json` 카드로 가고 gist `missing`에 `"정리층"`을 적는다.
+2. **fast 분류**: `python3 core/brief/tools/triage.py prompts --date <date>` → 덩이마다 지시문 하나. fast 일꾼 3~4명(덩이 하나씩, 모델 fast)에게 그대로 준다. 결과 `L/digest/day/<date>/triage/cls-N.tsv` (`id<TAB>축<TAB>상|중|하<TAB>주제`). 시험 모드는 덩이 2개만.
+3. **합치기**: `python3 core/brief/tools/triage.py merge --date <date>` → `triage/judge_input.txt`(judge 몫)·`merged.json`(변방 재료). 출력의 `missing_chunks`가 있으면 gist `missing`에 `"덩이 N"`.
+4. **judge 1명**(이 세션 또는 judge 일꾼): `judge_input.txt` + `L/digest/threads/ledger.json`(실 장부, 없으면 `core/data/threads.json`) + 어제 `gist.json`만 읽고
+   - 사건 카드 60장 안(`type:"event"`, `conf·score·axis·thr` 필수, 같은 사건은 `members`로 묶음, 숫자는 원문 숫자만 `nums`에),
+   - 요지 `gist.json` = `{"date","lines":[{text,cards,axis}](8줄 안),"more":[conf 80 미만 카드 id],"fringe":[],"new_threads":[2개 안],"missing":[]}`.
+   - 축 밖 사건(매크로·정책·지정학·에너지·소비·바이오·중국·유럽일본)을 낮게 매기지 않는다 — 선정 코드가 축 밖 3건을 강제하니 score를 정직하게.
+5. **변방 5**: `python3 core/brief/tools/brief_select.py fringe --date <date> --out L/digest/day/<date>/triage/fringe.json` → judge가 5건을 `type:"fringe"` 카드로(원글을 직접 읽고 한 줄 claim). gist `fringe`에 그 id 5개.
+6. **쓰기·푸시**: `day/<date>/am.json`·`gist.json`, `inbox/<date>-am-cards.json`(사건+변방). 05:38까지 못 끝내면 **쓴 데까지 푸시**(마감 먼저). 시험 모드는 `L/digest/rehearsal/<date>/`에 같은 이름으로.
+
+## 2. pm (월~금 18:50 — `for` 판용)
+1. 입력: `L/digest/queue/<for>-reports.json`, 없으면 `L/digest/queue/latest.json`(판정 14). 위에서부터. 먼저 0절 '이미 만든 카드 건너뛰기'로 `day/<for>/pm.json`에 든 것을 뺀다.
+2. 리포트 A: judge가 **전문**(`<rid>.txt` 또는 PDF 텍스트)을 읽고 카드, 5편 안. B: work 일꾼이 앞 3쪽+결론 1쪽, 15편 안. 블로그·뉴스레터·지메일: work 20편 안(아래 2-1과 합쳐서). 같은 리포트는 증권사·제목·날짜로 묶는다(`members`).
+2-1. **지메일 라벨(Gmail 커넥터로 읽기만 — 보내기·라벨 바꾸기·지우기 안 함)**: 라벨 「석스-리서치」·「시킹 알파」·「FactSet」·「야데니 QuickTakes」에서 지난 회차 뒤에 온 것만(`label:<라벨> newer_than:1d`, 월요일은 `newer_than:3d`) 찾는다. 「시킹 알파」는 1,300통이 넘으니 **검색 결과 목록의 제목·보낸 곳만 보고** 축·종목·매크로에 닿는 것을 고른다(본문 일괄 열기 금지). 몫(블로그 20 안): 석스-리서치 8 · 시킹 알파 6 · 야데니 3 · FactSet 3 — 모자란 라벨 몫은 다른 라벨로 넘긴다. 고른 메일만 한 통씩 열어 **제목·요지만** 카드로: `type:"blog"`, `event_id:"gmail:<메시지 id>"`(다음 회차 건너뛰기 열쇠), `claim`=요지를 우리 말 한 문장(원문 문장·제목 옮기지 않음), `nums`=본문에 적힌 숫자만 3개까지, `src[{name:"<라벨>·<보낸 곳>",url:null,grade:"C",src_key:"gmail:<라벨>"}]`, `axis`·`thr`·`conf`·`score`·`stance`. 커넥터가 없거나 막히면 이 단계는 건너뛰고 `missing`에 `"지메일"`만 적는다.
+3. 리포트 카드 지시(A·B 공통, 일꾼에게 그대로): claim = 결국 무엇을 주장하나 완결된 한 문장(제목 되풀이 금지) · nums = 본문 숫자 3개까지(단위·기준 시점·쪽, 만들거나 다시 계산하지 않음) · evidence 2~3줄 · view = 본문에 적힌 대로(없으면 none) · vs_consensus = 본문이 밝힌 다른 점(없으면 '같음') · risks 둘 · axis·thr = 계약 키만 · conf 0~100 · stance. 원문 문장은 옮기지 않는다. 보유·포트는 보지 않는다. 못 쓴 A는 이유와 함께 `a_skipped`.
+4. 쓰기: `L/digest/day/<for>/pm.json` `{"date":"<for>","when":"pm","cards":[…],"a_skipped":[…]}` + `inbox/<for>-pm-cards.json`.
+5. 금요일(`weekly_draft:true`): judge가 실 장부를 주간 실 초안으로 — `L/digest/threads/ledger.json`의 각 실 `week_draft`(상위 8실·흐름·깨짐 조건·반대 증거). 석코노미가 토 08:35에 읽는다.
+6. 12/8판 pm은 12/7 밤에 이미 끝났다(A 10·B 17) — 12/8 회차부터는 위 건너뛰기로 새 것만 더한다.
+
+## 3. 끝
+```
+python3 core/tools/runlog.py add brief 소화-<am|pm> "<자리>|<모델>|<토큰>|<도구수>|<밀리초>" …   # 일꾼마다, 도구가 알려 준 값만
+python3 core/tools/runlog.py run brief 소화-<am|pm> --start HH:MM --end HH:MM [--edition 축소] [--missing N] [--note …]
+```
+허브 커밋 신원 `hangseokemail-spec`. 문제는 `core/signal/hq/inbox/` 편지 — 무엇이 · 왜 · 대안 하나 이상.
+
+## 4. 지키기(금지 줄)
+- 원문 문장 통째·보유·비중·계좌 숫자 금지. 공개 저장소(허브)에는 카드·요지를 두지 않는다(seoks-ledger만).
+- 안내 문구('준비 중'·'곧 공개')를 어디에도 쓰지 않는다. 빈 것은 비워 두고 `missing`에 이름만.
+- 코드가 판단 문장을 쓰지 않는다 — 요지·카드 문장은 judge가, 코드는 숫자·순서·상한만.
