@@ -627,3 +627,14 @@ index e1e811d..b224040 100755
   - 한도: `core/ops/quota.json`(서버·A·B 한 통 — Equibles 하루 90 중 서버 60·A 15·B 15, AV 23 서버만, ROIC 분당 5·새 콜 전용 A 당일 우선, 레이더 시험판 ROIC 20회). **12/18 06:00~09:00 ROIC·Equibles는 A 당일 작업 전용 잠금**(collect.py가 읽음). 쓴 쪽이 쓴 수를 남김(B는 `calls_used`).
   - 면(남은 일, 12/14까지): 메모리 산업 온도계 기준선 코드 — 한국 수출(`ecos:exports`, 반도체 품목은 feed_ecos에 더할 것)·대만 월매출(`twse:rev_*`, 메모리·패키징 계열)·풀의 메모리 관련 시세(MU·SNDK·WDC·SKHY 등) → 점수 하루 한 번(코드). 자리는 레이더 시험판과 맞춰 `core/earnings/thermo.py`(결과 seoks-ledger `radar/thermo/memory.json`).
 
+
+## O-hq-브리프잠금 [상태: 새로 — 급함, 12:00 전] 석스 브리프 창간호 잠금이 서버에서 안 돎 → 대안 A로 손 잠금·공개 (12/8 08:46 전략실, 석스님 08:45 "A")
+- 근거 편지: core/signal/hq/inbox/20261208-0843-brief-서버잠금-안돎.md (대기판 07:50 완료·`lock.py --pre` 통과·경고 0, 그런데 brief-precheck·brief-lock 결과 커밋이 08:43까지 없음).
+- 할 일(선점 `claim.py take signal-20261208-0843-brief-서버잠금-안돎.md` — 수신기가 잡았으면 건너뜀):
+  1. 서버에서 `LEDGER_DIR=… python3 core/brief/tools/lock.py --lock --date 2026-12-08`를 손으로 한 번 돌려 실패 원인을 본다(runner 로그·runner_status.json의 brief-lock 칸도).
+  2. 원인이 시세 풀에 없는 숫자 토큰이면 그 사실 칸만 `--deadline`(빠짐 표기)로 잠근다 → `locked/2026-12-08.json`·checks 통과 → brief-switch가 합치고 release·deploy로 바로 공개(`late:true`, `published_at`). 실행기가 jobs.json 새 줄을 못 읽은 것이면 실행기를 다시 읽혀 brief-lock을 즉시 돌린다.
+  3. 공개 뒤 빠진 숫자는 `--revise` 수정판으로 채운다.
+  4. 재발 막기(대안 B): brief-lock이 실패해도 `core/brief/check/<판>-lock-err.json`을 커밋하게 commit 조건을 바꾼다(12/9 08:20 전에).
+- 12:00 `brief-lock-deadline`은 안전망으로 그대로 둔다(끄지 않음). 옛 Paper·Bridge로 되돌리지 않는다(RUNBOOK).
+- 회신: 공개 시각·원인·수정판 여부를 replylog 한 줄, 막히면 회신 파일 + 확신 80 규칙.
+- 실행: A 실행기(지금 바로)
