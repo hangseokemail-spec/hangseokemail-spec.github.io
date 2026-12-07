@@ -18,11 +18,18 @@ import argparse, datetime as dt, glob, json, os, re, sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 YEARS = set(range(1990, 2041))
+CONTR = [("we're", 'we are'), ("they're", 'they are'), ("you're", 'you are'), ("it's", 'it is'), ("that's", 'that is'),
+         ("there's", 'there is'), ("we've", 'we have'), ("they've", 'they have'), ("i've", 'i have'), ("we'll", 'we will'),
+         ("it'll", 'it will'), ("i'm", 'i am'), ("don't", 'do not'), ("doesn't", 'does not'), ("didn't", 'did not'),
+         ("isn't", 'is not'), ("aren't", 'are not'), ("won't", 'will not'), ("can't", 'cannot'), ("we'd", 'we would'),
+         ("let's", 'let us'), ("what's", 'what is'), ("haven't", 'have not'), ("wasn't", 'was not')]
 
 
 def norm(s):
     s = (s or '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"').replace('—', '-').replace('–', '-').replace('\xa0', ' ')
     s = re.sub(r'\s+', ' ', s.lower()).strip()
+    for a, b in CONTR:
+        s = s.replace(a, b)
     return s.strip(' .,"\'')
 
 
@@ -67,6 +74,8 @@ def en_numbers(text):
         if unit:
             out.add(('n', v * MULT[unit]))
         out.add(('n', v))
+    for m in re.finditer(r'(\d[\d,]*(?:\.\d+)?)\s*(?:to|-|–|and|or)\s*\$?\d[\d,]*(?:\.\d+)?\s*(trillion|billion|million)', text or '', re.I):
+        out.add(('n', float(m.group(1).replace(',', '')) * MULT[m.group(2).lower()]))
     for m in re.finditer(r'\b(a|one|an)\s+(trillion|billion|million)|(trillion|billion|million)-dollar', text or '', re.I):
         u = (m.group(2) or m.group(3)).lower()
         out.add(('n', MULT[u]))
@@ -89,6 +98,7 @@ def ko_numbers(text):
             v += float(num.replace(',', '')) * KMULT[u]
         return f' {v:.0f} '
     t = re.sub(r'\d[\d,]*(?:\.\d+)?\s*(?:조|억)\s+\d[\d,]*(?:\.\d+)?\s*(?:억|만)(?:\s+\d[\d,]*\s*만)?', comb, t)
+    t = re.sub(r'\d[\d,]*(?:\.\d+)?\s*(?:%|달러|억|만)?\s*대', ' ', t)  # '10%대 후반'·'50달러대' 같은 어림
     for m in KO_NUM.finditer(t):
         raw = m.group(1).replace(',', '')
         try:
@@ -128,6 +138,10 @@ def num_in(kind, v, pool):
             continue
         if x == v or (v and abs(x - v) / abs(v) < 0.011):
             return True
+        if kind == 'n' and k == 'n' and v >= 1e8 and x < 1e4:  # 원문이 단위를 생략('call it 22 plus' = 220억 달러)
+            for u in (1e9, 1e6, 1e12):
+                if abs(v / u - x) < 1e-6 * max(1, x):
+                    return True
         if kind == 'n' and k == 'n' and v >= 1e3:  # 반올림(3,890억 → 3,900억)
             if abs(x - v) / v < 0.03:
                 return True
@@ -311,6 +325,10 @@ def main():
                 if not fs:
                     continue
                 d = json.load(open(fs[-1], encoding='utf-8'))
+                res = d.get('result') if isinstance(d.get('result'), dict) else {}
+                if (part == 'qa' and not isinstance(res.get('qa'), list)) or (part == 'card' and not any(k in res for k in ('prepared', 'claims', 'changed', 'tone'))):
+                    rec[f'{part}.{who}'] = {'bad_shape': str(res.get('error') or list(res)[:4])[:120]}
+                    continue
                 v = int(re.search(r'\.v(\d+)\.json$', fs[-1]).group(1))
                 if part == 'qa':
                     rows, missing, dup = check_qa(c, d)
@@ -331,7 +349,7 @@ def main():
                     else:
                         best['card_gpt'] = (d, cc, v)
         # GPT 대조
-        if 'qa' in best and 'qa_gpt' in best:
+        if 'qa' in best and 'qa_gpt' in best and 'pass' in rec.get('qa.gpt', {}):
             g, gr = best['qa'][0]['result']['qa'], best['qa_gpt'][0]['result']['qa']
             gm = {x.get('n'): x for x in g}
             same_topic, numj = 0, []
@@ -418,8 +436,8 @@ def main():
         json.dump(plan, open(a.redo_plan, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # 짧은 요약
     for key, rec in report['keys'].items():
-        q = rec.get('qa.gemini')
-        cd = rec.get('card.gemini')
+        q = rec.get('qa.gemini') if 'pass' in rec.get('qa.gemini', {}) else None
+        cd = rec.get('card.gemini') if 'counts' in rec.get('card.gemini', {}) else None
         if not q and not cd:
             continue
         s = f"{key}: "
