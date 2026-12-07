@@ -6,6 +6,7 @@
 import argparse, json, os
 ap = argparse.ArgumentParser()
 ap.add_argument('--data', required=True); ap.add_argument('--chains'); ap.add_argument('--chainjs'); ap.add_argument('--out', required=True)
+ap.add_argument('--qa-api', default='', help='문답 풀이 API 주소(예: https://…). 비면 미리 만든 풀이만 보이고 누르기 풀이는 꺼짐')
 a = ap.parse_args()
 here = os.path.dirname(os.path.abspath(__file__))
 tpl = open(os.path.join(here, 'app.html')).read()
@@ -15,6 +16,6 @@ chains = json.load(open(a.chains)) if a.chains and os.path.exists(a.chains) else
 cjs = open(a.chainjs).read().replace('</script', '<\\/script') if a.chainjs and os.path.exists(a.chainjs) else ''
 META = '<meta name="claude:search" content="회사를 검색하면 판정·숫자·달라진 말·체인 자리·얽힌 회사·산업 온도·질의응답이 한 화면에 나오는 실적 레이더">'
 tpl = tpl.replace('<title>실적 레이더</title>', '<title>실적 레이더</title>\n' + META, 1)
-out = tpl.replace('/*__DATA__*/{}', js(data)).replace('/*__CHAINS__*/null', js(chains)).replace('/*__CHAINJS__*/', cjs)
+out = tpl.replace('/*__DATA__*/{}', js(data)).replace('/*__CHAINS__*/null', js(chains)).replace('/*__CHAINJS__*/', cjs).replace("/*__QA_API__*/''", js(a.qa_api))
 open(a.out, 'w').write(out)
 print(a.out, os.path.getsize(a.out), 'bytes', '| chains' if chains else '| chains 없음(대체 그림)', '| chain.js' if cjs else '| chain.js 없음')

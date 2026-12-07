@@ -172,6 +172,23 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 <script>/*__CHAINJS__*/</script>
 <script>
 const R = /*__DATA__*/{};
+const QA_API = /*__QA_API__*/'';   // 문답 풀이 API 주소(render.py --qa-api). 비면 누르기 풀이 꺼짐
+function qaBody(x) {
+  return `<div class="blk"><span class="lb">질문${x.asker ? ' · ' + esc(x.asker) : ''}</span>${esc(x.q_ko)}</div>${x.a_ko ? `<div class="blk a"><span class="lb">답${x.a_by ? ' · ' + esc(x.a_by) + (x.a_role ? ' ' + esc(x.a_role) : '') : ''}</span>${esc(x.a_ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>` : ''}`;
+}
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!d.open || !d.dataset || !d.dataset.qaCall || d.dataset.qaDone || !QA_API) return;
+  const key = 'radar-qa:' + d.dataset.qaCall + ':' + d.dataset.qaN;
+  const put = (it) => { d.dataset.qaDone = '1'; const tp = d.querySelector('.tp'); if (tp && it.topic) tp.textContent = it.topic; const qs = d.querySelector('.qs'); if (qs && it.q_short) qs.firstChild.textContent = it.q_short; d.querySelector('.body').innerHTML = qaBody(it); };
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return put(c); } catch (_) {}
+  fetch(QA_API.replace(/\/$/, '') + '/radar/qa?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN))
+    .then(r => r.json()).then(j => {
+      if (!j.ok) throw new Error(j.error || '실패');
+      try { localStorage.setItem(key, JSON.stringify(j.item)); } catch (_) {}
+      put(j.item);
+    }).catch(err => { const w = d.querySelector('.qa-wait'); if (w) w.textContent = '풀이를 못 불러옴 — ' + err.message; });
+}, true);
 const CHAINS = /*__CHAINS__*/null;
 const C = R.companies || {};
 if (CHAINS && CHAINS.home) for (const t in C) { const h = CHAINS.home[t]; if (h !== undefined) { C[t].chain = h ? h.split('/')[0] : null; C[t].node = h ? h.split('/')[1] : null; } }
@@ -340,7 +357,10 @@ function company(c) {
   if (pr.length) H.push(`<section><div class="wrap"><h2>경영진 준비 발언 <span class="mu" style="font-weight:500">주제 ${pr.length}개</span></h2><div class="qa">${pr.map(x => `<details><summary><span class="tp">${esc(x.topic)}</span><span class="qs">${esc((x.ko || '').split(/(?<=[.다])\s/)[0])}<span class="who">${esc(x.by || '')}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk a">${esc(x.ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div></div></details>`).join('')}</div></div></section>`);
   // 질의응답
   const qa = c.qa || [];
-  if (qa.length) H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qa.length}개 · 누르면 답까지${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2><div class="qa">${qa.map(x => `<details><summary><span class="tp">${esc(x.topic)}</span><span class="qs">${esc(x.q_short)}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk"><span class="lb">질문${x.asker ? ' · ' + esc(x.asker) : ''}</span>${esc(x.q_ko)}</div>${x.a_ko ? `<div class="blk a"><span class="lb">답${x.a_by ? ' · ' + esc(x.a_by) + (x.a_role ? ' ' + esc(x.a_role) : '') : ''}</span>${esc(x.a_ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>` : ''}</div></details>`).join('')}</div></div></section>`);
+  const qaPre = (x) => `<details><summary><span class="tp">${esc(x.topic)}</span><span class="qs">${esc(x.q_short)}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body">${qaBody(x)}</div></details>`;
+  // 미리 안 만든 문답: 목록(질문자·소속·답한 사람)만 — 누르면 풀이 API(QA_API)로 받아 넣음(석스님 12/8 08:34)
+  const qaApi = (x) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}"><summary><span class="tp">질문 ${x.n}</span><span class="qs">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}<span class="who">${x.a_by ? '답 · ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">${QA_API ? '풀이를 불러오는 중…' : '한국어 풀이 준비 중 — 누르면 풀어 주는 기능은 공개 확인 뒤 열린다'}</div></div></details>`;
+  if (qa.length) H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qa.length}개 · 누르면 답까지${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2><div class="qa">${qa.map(x => x.api ? qaApi(x) : qaPre(x)).join('')}</div></div></section>`);
   $('#view').innerHTML = H.join('');
   document.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const f = $('#f-' + b.dataset.fold); f.classList.toggle('on'); b.textContent = f.classList.contains('on') ? '접기' : b.textContent.replace('접기', ''); });
   placeChain(c);

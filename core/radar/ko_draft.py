@@ -247,8 +247,12 @@ def lane(ledger, jobs):
         t0 = now()
         fn = run_gemini if it['who'] == 'gemini' else run_gpt
         res = fn(instr, data, int(min(20 * 60, left() - 60)))
-        if not res.get('error') and it['part'] == 'qa' and isinstance(res.get('data'), list):
-            res['data'] = {'qa': res['data']}  # 목록만 돌려준 답(12/8 v2 일부)
+        if not res.get('error') and isinstance(res.get('data'), list):  # 목록으로 감싼 답(12/8 v2 일부)
+            dd = res['data']
+            if len(dd) == 1 and isinstance(dd[0], dict) and (('qa' in dd[0]) or it['part'] == 'card'):
+                res['data'] = dd[0]
+            elif it['part'] == 'qa':
+                res['data'] = {'qa': dd}
         if not res.get('error'):
             why = bad_result(it['part'], res.get('data'))
             if why:
