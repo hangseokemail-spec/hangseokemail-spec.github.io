@@ -6961,6 +6961,41 @@
     }
    ],
    "note": "O-hq-실적레이더 v2(12/8 radar-data): 시총 100위 밖 레이더 8개사 중 녹취가 없는 칸(CRDO·SNOW 최근 콜, MRVL·NTAP·MDB·CRDO·SNOW 직전 콜)만 Equibles로 메움 — Alpha Vantage 안 씀(ALPHAVANTAGE_KEY 안 넘김), 드라이브 안 씀. 같은 수집기(core/earnings/collect.py, 고치지 않음)를 --tickers로만 부름. 다시 하려면 kick 파일을 고침"
+  },
+  {
+   "name": "radar-qa-api-test",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/radar/qa_api_test.py\" --ledger . --port 8830 --state \"$RUNNER_ROOT/state/radar_qa\""
+   ],
+   "timeout_min": 8,
+   "nice": 10,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "commit": {
+    "paths": [
+     "radar/qa_cache"
+    ],
+    "message": "레이더 문답 API 서버 안 시험 {kst_date} {kst_hm}(127.0.0.1)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY와 비공개 녹취 사본이 서버에만 — 127.0.0.1에서만 띄웠다 끔",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 http.server)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-qa-api-test.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-실적레이더 v2(12/8 08:34 석스님 \"질의응답 한글 풀이는 클릭하면 소넷 API로… 시총 20위 안 회사들만 미리\"): core/radar/qa_api.py를 127.0.0.1:8830에 잠깐 띄워 미리 안 만든 문답 2개를 Sonnet(core/models/roles.json work)으로 풀이 → 다시 불러 저장분(radar/qa_cache/) 확인 → 끔. 결과 radar/qa_cache/_test.json(시간·캐시 여부만). 공개 주소·Caddy 길·상주 서비스는 석스님 확인 뒤(지휘 본부). 다시 하려면 kick 파일을 고침"
   }
  ],
  "server": {
