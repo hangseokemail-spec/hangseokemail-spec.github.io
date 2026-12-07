@@ -72,7 +72,6 @@ call = 이번 분기 콜, prev = 지난 분기 콜(없으면 null). 아래 JSON�
          "note":"이번 분기를 한 줄로, 숫자 하나 이상 넣은 30~45자 한국어","say":"경영진 한마디 요약 20~40자(인용 아님)","risk_new":["새로 드러난 위험 한 줄들"]}}
 """
 
-GPT_FILE_NOTE = '\n[입력] 작업 폴더의 call.json 파일을 끝까지 읽고 그 내용으로만 답한다(웹 검색 쓰지 않음).\n'
 
 
 def now():
@@ -155,14 +154,14 @@ def run_gemini(instr, data, timeout_s):
 
 # ───────────── GPT (Codex CLI, 읽기 전용 — 입력은 작업 폴더 파일) ─────────────
 def run_gpt(instr, data, timeout_s):
+    """입력은 표준 입력으로(12/8 첫 실행에서 읽기 전용 샌드박스가 작업 폴더 파일을 못 읽음)."""
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
-    json.dump(data, open(os.path.join(work, 'call.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     last = os.path.join(work, 'last.txt')
-    prompt = instr + GPT_FILE_NOTE
+    prompt = instr + '\n[입력 JSON — 웹 검색 쓰지 말고 이 내용으로만]\n' + json.dumps(data, ensure_ascii=False)
     try:
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last, prompt],
-                           cwd=work, capture_output=True, text=True, timeout=timeout_s)
+        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last, '-'],
+                           cwd=work, input=prompt, capture_output=True, text=True, timeout=timeout_s)
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
         d = jfrom(txt) or jfrom(r.stdout)
         if d is None:
@@ -174,6 +173,17 @@ def run_gpt(instr, data, timeout_s):
         return {'error': f'{timeout_s}초 넘음'}
     except Exception as e:
         return {'error': f'{type(e).__name__}: {str(e)[:200]}'}
+
+
+def bad_result(part, d):
+    """모양이 틀린 답(예: {'error': '파일을 못 읽음'})은 실패로 본다."""
+    if not isinstance(d, dict):
+        return '답이 JSON 객체가 아님'
+    if part == 'qa' and not isinstance(d.get('qa'), list):
+        return '답에 qa 목록 없음: ' + str(d.get('error') or list(d)[:5])[:150]
+    if part == 'card' and not any(k in d for k in ('prepared', 'claims', 'changed', 'tone')):
+        return '답에 카드 칸 없음: ' + str(d.get('error') or list(d)[:5])[:150]
+    return None
 
 
 # ───────────── 쓰기·올리기 ─────────────
@@ -211,7 +221,11 @@ def todo(ledger, plan, only):
                 v = int(r.get('v', 1))
                 base = os.path.join(ledger, 'radar', 'calls_ko', 'draft', f'{key}.{part}.{who}.v{v}')
                 if os.path.exists(base + '.json'):
-                    continue
+                    try:
+                        if not bad_result(part, json.load(open(base + '.json')).get('result')):
+                            continue
+                    except Exception:
+                        pass
                 if os.path.exists(base + '.err.json') and json.load(open(base + '.err.json')).get('tries', 0) >= MAX_TRY:
                     continue
                 if not os.path.exists(os.path.join(ledger, 'radar', 'calls_in', key + '.json')):
@@ -230,11 +244,17 @@ def lane(ledger, jobs):
         t0 = now()
         fn = run_gemini if it['who'] == 'gemini' else run_gpt
         res = fn(instr, data, int(min(20 * 60, left() - 60)))
+        if not res.get('error'):
+            why = bad_result(it['part'], res.get('data'))
+            if why:
+                res = {'error': why, 'model': res.get('model')}
         meta = {'key': it['key'], 'part': it['part'], 'who': it['who'], 'v': it['v'], 'model': res.get('model'),
                 'started': t0.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'),
                 'src': c.get('src'), 'prev_src': (c.get('prev') or {}).get('src'), 'usage': res.get('usage'), 'finish': res.get('finish')}
         os.makedirs(os.path.dirname(it['base']), exist_ok=True)
         if res.get('error'):
+            if os.path.exists(it['base'] + '.json'):
+                os.remove(it['base'] + '.json')
             ep = it['base'] + '.err.json'
             old = json.load(open(ep)) if os.path.exists(ep) else {}
             json.dump(dict(meta, error=res['error'], tries=old.get('tries', 0) + 1), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
