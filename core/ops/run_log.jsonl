@@ -214,3 +214,7 @@
 {"kind": "agent", "date": "2026-12-07", "at": "20:52:40", "app": "brief", "task": "소화-am-시험", "role": "fast", "model": "haiku", "tokens": 85854, "tools": 2, "ms": 29540, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-07", "at": "20:52:40", "app": "brief", "task": "소화-am-시험", "role": "fast", "model": "haiku", "tokens": 86145, "tools": 2, "ms": 20198, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-07", "at": "20:52:40", "app": "brief", "task": "소화-시험", "start": "20:48", "end": "20:52", "edition": "축소", "late_min": null, "missing": 1, "note": "수동 점화 2회째: 새 도구 am 코드 단계 시험, 선생님 대안1(정리층 손 실행·메움 카드 상한 예외)"}
+{"kind": "agent", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "role": "축-1", "model": "opus-5-5", "tokens": 130918, "tools": 5, "ms": 115484, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "role": "창문-1", "model": "opus-5-5", "tokens": 142539, "tools": 9, "ms": 171362, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "role": "증권가", "model": "opus-5-5", "tokens": 120256, "tools": 3, "ms": 49113, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-07", "at": "21:27:45", "app": "brief", "task": "의미쓰기", "start": "21:19", "end": "21:28", "edition": "축소", "late_min": null, "missing": 0, "note": "시험판 12/8(rehearsal) — 기자 3, 재조사 0, 기자 몫 고칠 것 0, 편집장 칸은 예약 ③ 몫"}
