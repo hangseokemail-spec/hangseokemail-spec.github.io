@@ -121,15 +121,15 @@
   "with_symbols": 7
  },
  "feed-sec": {
-  "at": "2026-12-02T16:17:51+09:00",
+  "at": "2026-12-07T22:32:07+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 567,
-  "facts_refetched": 122,
+  "events_added": 143,
+  "facts_refetched": 5,
   "fail_streak": 0,
-  "last_ok": "2026-12-02T16:17:51+09:00",
+  "last_ok": "2026-12-07T22:32:07+09:00",
   "ok": true,
-  "series_rows_added": 11371
+  "series_rows_added": 26
  }
 }
