@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""실적 레이더 v2 — 어닝콜 문답·준비 발언 한국어 요지 초안(서버 작업 radar-ko, Gemini 주력 + GPT 대조).
+
+녹취·요지는 비공개라 공개 일감 통로(core/agents/tasks — 프롬프트·결과가 허브에 남음)를 쓰지 않고, 이 작업이
+비공개 seoks-ledger를 직접 읽고 쓴다. 허브에는 이 코드와 계획표(티커·분기 이름만)만 둔다.
+
+  읽기: <ledger>/radar/calls_in/<키>.json   (core/radar/qa_split.py가 만든 준비 발언·문답 덩어리, 키 = <티커>-FY<연도>Q<분기>)
+  계획: core/radar/ko_plan.json  {"gemini": ["NVDA-FY2027Q3", …], "gpt": [키 5개], "redo": {"<키>.<부분>": {"v": 2, "note": "고칠 점"}}}
+  쓰기: <ledger>/radar/calls_ko/draft/<키>.<qa|card>.<gemini|gpt>.v<판>.json  (실패는 같은 이름 .err.json, 최대 2번)
+  한 건 끝날 때마다 seoks-ledger에 바로 커밋·푸시(서버 실행기 안에서만).
+  python3 core/radar/ko_draft.py --ledger <seoks-ledger> [--only NVDA-FY2027Q3] [--check] [--dry]
+문장 복제 금지: 요지 풀이 + 원문 짧은 인용(15단어 미만) 하나만. 키 값은 출력하지 않는다. 표준 라이브러리만.
+"""
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
+try:
+    from run import gem_models, jfrom  # 일감 통로와 같은 모델 고르기·JSON 꺼내기
+except Exception:  # 통로 코드가 바뀌어도 이 작업은 돈다
+    gem_models = None
+
+    def jfrom(t):
+        t = re.sub(r'```(?:json)?', '', t or '').strip()
+        try:
+            return json.loads(t)
+        except Exception:
+            i = t.find('{')
+            return json.JSONDecoder().raw_decode(t[i:])[0] if i >= 0 else None
+
+KST = dt.timezone(dt.timedelta(hours=9))
+GEM_BASE = 'https://generativelanguage.googleapis.com/v1beta'
+BUDGET_S = int(os.environ.get('RADAR_KO_BUDGET_S', str(50 * 60)))
+MAX_TRY = 2
+T0 = time.time()
+LOCK = threading.Lock()
+
+COMMON = """너는 미국 상장사 실적 발표 콜 녹취록을 한국 개인 투자자에게 풀어 주는 분석가다. 입력은 JSON이다(loc = 발언 위치).
+지킬 것:
+- 한국어로 쓴다. 회사·제품·사람 이름은 원어 그대로 둬도 된다.
+- 원문 문장을 한 문장씩 옮겨 번역하지 않는다. 내용을 이해해 한국어로 다시 정리한다(요지 풀이). 단 숫자·기간·조건·단서·전제·비교 대상·누가 무엇을 말했는지는 하나도 빠뜨리지 않는다.
+- 숫자는 원문 값 그대로 한국어 단위로 옮긴다($390 billion → 3,900억 달러, $1.2B → 12억 달러, 75% → 75%, 200 basis points → 200bp). 원문에 없는 숫자를 만들거나 계산해 넣지 않는다.
+- quote는 원문에서 한 글자도 바꾸지 않고 그대로 복사한 연속 구절, 5~14단어(15단어 미만). 고쳐 쓰거나 이어 붙이거나 생략 부호(…)를 넣지 않는다. quote_loc·loc은 그 구절이 실제로 들어 있는 발언의 loc 그대로.
+- 매수·매도 권유, 투자 의견, 원문에 없는 추측은 쓰지 않는다.
+- 마지막 답은 JSON 하나만(설명·코드 울타리 없이).
+"""
+
+QA_TASK = """[할 일 — 문답]
+입력 call.qa 배열의 덩어리(질문 하나와 그에 대한 경영진 답 전부, turns의 kind q=질문·a=답)마다 정확히 하나씩, 같은 순서로, 하나도 빠짐없이 만든다:
+{"qa":[{"n":덩어리 n 그대로,
+  "topic":"한국어 2~4자 주제(수요·마진·가이던스·설비투자·가격·경쟁·중국·재고·공급·고객·제품·자본배분·규제·비용·AI 등)",
+  "asker":"질문자 이름(원문 그대로)", "firm_ko":"소속 한국어 표기(Morgan Stanley→모건스탠리, Bank of America→뱅크오브아메리카, 모르면 원문)",
+  "q_short":"목록에 쓸 질문 한 줄, 25자 안팎",
+  "q_ko":"질문 요지 1~2문장(후속 질문도 포함)",
+  "a_by":"답한 사람(여럿이면 '이름1·이름2')", "a_role":"직함 한국어(CEO·CFO·사장 등)",
+  "a_ko":"답 요지 풀이 — 숫자·조건·단서·누가 무엇을 말했는지 빠짐없이. 4~6문장, 답이 길고 정보가 많으면 9문장까지. 답한 사람이 여럿이면 '○○는 …, ○○는 …'처럼 나눠 쓴다.",
+  "quote":"답(kind a) 발언에서 가장 핵심인 원문 구절 그대로, 15단어 미만",
+  "quote_loc":"그 구절이 든 발언의 loc(예 qa#3.2)"}]}
+"""
+
+CARD_TASK = """[할 일 — 카드 말 칸]
+call = 이번 분기 콜, prev = 지난 분기 콜(없으면 null). 아래 JSON을 만든다:
+{"prepared":[{"topic":"주제 2~4자","by":"말한 사람","ko":"준비 발언 그 주제 요지 2~4문장, 숫자 빠짐없이","quote":"원문 그대로 15단어 미만","loc":"prepared#…"}],   // 주제별 4~8개, 중요한 순서
+ "claims":[{"topic":"주제","dir":"up|down|mixed","text":"경영진 핵심 주장 한국어 한 줄(숫자 포함)","quote":"원문 그대로","loc":"…"}],   // 5~8개
+ "changed":[{"kind":"new|up|down|gone|risk","text":"지난 분기 대비 무엇이 달라졌는지 한국어 한 줄(지난번 → 이번이 드러나게)",
+             "quote":"이번 분기 원문 그대로 15단어 미만 또는 null","loc":"이번 loc 또는 null",
+             "prev_quote":"지난 분기 원문 그대로 15단어 미만 또는 null","prev_loc":"지난 분기 loc 또는 null"}],   // 3~4개. new=이번에 새로 꺼낸 말, up/down=같은 주제의 강도·숫자가 오르내림, gone=지난번 강조했는데 이번엔 안 한 말(quote null, prev_quote 필수), risk=새 위험. prev가 null이면 kind는 new·risk만.
+ "guide":[{"item":"다음 분기 매출 등","value":"원문 숫자 그대로 한국어 단위","vs_prev":"올림|유지|내림|처음|모름","quote":"원문 그대로","loc":"…"}],
+ "watch":["다음 분기에 확인할 것 — 구체적 숫자·사건·날짜로 3개"],
+ "tone":{"supply":"tight|balanced|loose|null(경영진이 수요가 공급보다 많다·공급이 모자란다고 말하면 tight)","guide_dir":"raise|maintain|lower|mixed|none",
+         "note":"이번 분기를 한 줄로, 숫자 하나 이상 넣은 30~45자 한국어","say":"경영진 한마디 요약 20~40자(인용 아님)","risk_new":["새로 드러난 위험 한 줄들"]}}
+"""
+
+GPT_FILE_NOTE = '\n[입력] 작업 폴더의 call.json 파일을 끝까지 읽고 그 내용으로만 답한다(웹 검색 쓰지 않음).\n'
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def left():
+    return BUDGET_S - (time.time() - T0)
+
+
+def compact_call(c, with_prev):
+    def turns(ts, prefix=None):
+        return [{'loc': t['loc'], 'speaker': t['speaker'], 'role': t.get('role') or '', 'text': t['text']} for t in ts]
+
+    def pack(x):
+        qa = []
+        for b in x.get('qa', []):
+            qa.append({'n': b['n'], 'asker': b['asker'], 'firm': b['firm'],
+                       'turns': [{'loc': f"{b['loc']}.{i}", 'kind': t['kind'], 'speaker': t['speaker'], 'role': t.get('role') or '', 'text': t['text']}
+                                 for i, t in enumerate(b['turns'])]})
+        return {'ticker': x.get('ticker'), 'fq': x.get('fq'), 'call_date': x.get('call_date'),
+                'prepared': turns(x.get('prepared', [])), 'qa': qa,
+                'closing': turns(x.get('closing', []))}
+    out = {'call': pack(c)}
+    if with_prev:
+        p = c.get('prev')
+        out['prev'] = (dict(pack(p), ticker=c.get('ticker')) if p else None)
+    return out
+
+
+def build_prompt(c, part, note=''):
+    task = QA_TASK if part == 'qa' else CARD_TASK
+    extra = f'\n[지난번 초안에서 고칠 점 — 반드시 반영]\n{note}\n' if note else ''
+    return COMMON + task + extra, compact_call(c, with_prev=(part == 'card'))
+
+
+# ───────────── Gemini ─────────────
+def gem_req(url, body, timeout):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode())
+
+
+def run_gemini(instr, data, timeout_s):
+    key = os.environ.get('GEMINI_RESEARCH_KEY') or os.environ.get('GEMINI_API_KEY')
+    if not key:
+        return {'error': 'Gemini 키 없음'}
+    models = (gem_models(key) if gem_models else None) or ['gemini-2.5-pro', 'gemini-2.5-flash']
+    text = instr + '\n[입력 JSON]\n' + json.dumps(data, ensure_ascii=False)
+    err = ''
+    for model in models:
+        for mo in (65536, 32768):
+            if left() < 90:
+                return {'error': (err + ' / ' if err else '') + '시간 예산 다 씀'}
+            body = {'contents': [{'parts': [{'text': text}]}],
+                    'generationConfig': {'temperature': 0.2, 'maxOutputTokens': mo, 'responseMimeType': 'application/json'}}
+            try:
+                res = gem_req(f'{GEM_BASE}/models/{model}:generateContent?key={key}', body, timeout=min(timeout_s, max(90, int(left()))))
+                cand = (res.get('candidates') or [{}])[0]
+                txt = ''.join(p.get('text', '') for p in (cand.get('content') or {}).get('parts', []) if not p.get('thought'))
+                data_out = jfrom(txt)
+                use = res.get('usageMetadata') or {}
+                if data_out is not None:
+                    return {'data': data_out, 'model': model, 'finish': cand.get('finishReason'),
+                            'usage': {k: use.get(k) for k in ('promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount', 'totalTokenCount')}}
+                err = f'{model}: JSON 없음({cand.get("finishReason")})'
+                break
+            except urllib.error.HTTPError as e:
+                err = f'{model}: HTTP {e.code}'
+                if e.code == 400 and mo == 65536:
+                    continue  # 출력 한도가 큰 탓일 수 있음 — 한 번 줄여서
+                if e.code == 429:
+                    time.sleep(20)
+                break
+            except Exception as e:
+                err = f'{model}: {type(e).__name__}'
+                break
+    return {'error': err}
+
+
+# ───────────── GPT (Codex CLI, 읽기 전용 — 입력은 작업 폴더 파일) ─────────────
+def run_gpt(instr, data, timeout_s):
+    work = tempfile.mkdtemp()
+    subprocess.run(['git', 'init', '-q'], cwd=work)
+    json.dump(data, open(os.path.join(work, 'call.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    last = os.path.join(work, 'last.txt')
+    prompt = instr + GPT_FILE_NOTE
+    try:
+        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last, prompt],
+                           cwd=work, capture_output=True, text=True, timeout=timeout_s)
+        txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
+        d = jfrom(txt) or jfrom(r.stdout)
+        if d is None:
+            return {'error': f'JSON 없음(rc={r.returncode})'}
+        return {'data': d, 'model': 'codex'}
+    except FileNotFoundError:
+        return {'error': 'codex 명령 없음'}
+    except subprocess.TimeoutExpired:
+        return {'error': f'{timeout_s}초 넘음'}
+    except Exception as e:
+        return {'error': f'{type(e).__name__}: {str(e)[:200]}'}
+
+
+# ───────────── 쓰기·올리기 ─────────────
+def push(ledger, paths, msg):
+    if not os.environ.get('RUNNER_JOB'):
+        return
+    with LOCK:
+        g = lambda *a: subprocess.run(['git', *a], cwd=ledger, capture_output=True, text=True, timeout=120)
+        g('add', *paths)
+        if g('diff', '--cached', '--quiet').returncode == 0:
+            return
+        g('commit', '-qm', msg)
+        for _ in range(3):
+            g('pull', '--rebase', '--autostash', '-q', 'origin', 'main')
+            if g('push', '-q', 'origin', 'HEAD:main').returncode == 0:
+                return
+            time.sleep(5)
+        print('바로 올리기 실패(마지막에 실행기가 올림):', msg)
+
+
+def todo(ledger, plan, only):
+    items = []
+    redo = plan.get('redo', {})
+    for who in ('gemini', 'gpt'):
+        keys = plan.get(who) or []
+        if keys == 'all':
+            keys = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ledger, 'radar', 'calls_in', '*.json')))
+        for key in keys:
+            if only and key not in only:
+                continue
+            for part in ('qa', 'card'):
+                r = redo.get(f'{key}.{part}') or {}
+                if r.get('who') and r['who'] != who:
+                    r = {}
+                v = int(r.get('v', 1))
+                base = os.path.join(ledger, 'radar', 'calls_ko', 'draft', f'{key}.{part}.{who}.v{v}')
+                if os.path.exists(base + '.json'):
+                    continue
+                if os.path.exists(base + '.err.json') and json.load(open(base + '.err.json')).get('tries', 0) >= MAX_TRY:
+                    continue
+                if not os.path.exists(os.path.join(ledger, 'radar', 'calls_in', key + '.json')):
+                    continue
+                items.append({'key': key, 'part': part, 'who': who, 'v': v, 'note': r.get('note', ''), 'base': base})
+    return items
+
+
+def lane(ledger, jobs):
+    for it in jobs:
+        if left() < 240:
+            print(it['key'], it['part'], it['who'], '시간 예산 모자라 다음 실행으로')
+            continue
+        c = json.load(open(os.path.join(ledger, 'radar', 'calls_in', it['key'] + '.json'), encoding='utf-8'))
+        instr, data = build_prompt(c, it['part'], it['note'])
+        t0 = now()
+        fn = run_gemini if it['who'] == 'gemini' else run_gpt
+        res = fn(instr, data, int(min(20 * 60, left() - 60)))
+        meta = {'key': it['key'], 'part': it['part'], 'who': it['who'], 'v': it['v'], 'model': res.get('model'),
+                'started': t0.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'),
+                'src': c.get('src'), 'prev_src': (c.get('prev') or {}).get('src'), 'usage': res.get('usage'), 'finish': res.get('finish')}
+        os.makedirs(os.path.dirname(it['base']), exist_ok=True)
+        if res.get('error'):
+            ep = it['base'] + '.err.json'
+            old = json.load(open(ep)) if os.path.exists(ep) else {}
+            json.dump(dict(meta, error=res['error'], tries=old.get('tries', 0) + 1), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            p, msg = ep, f"레이더 요지 실패 {it['key']}.{it['part']}.{it['who']}: {res['error'][:80]}"
+        else:
+            p = it['base'] + '.json'
+            json.dump(dict(meta, result=res['data']), open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            ep = it['base'] + '.err.json'
+            if os.path.exists(ep):
+                os.remove(ep)
+            msg = f"레이더 요지 초안 {it['key']}.{it['part']}.{it['who']} v{it['v']}"
+        print(msg, f"({(now() - t0).seconds}초)")
+        push(ledger, [os.path.relpath(p, ledger)] + ([os.path.relpath(ep, ledger)] if os.path.exists(ep) else []), msg)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--ledger', required=True)
+    ap.add_argument('--plan', default=os.path.join(HERE, 'ko_plan.json'))
+    ap.add_argument('--only', action='append', default=[])
+    ap.add_argument('--check', action='store_true', help='할 일이 없으면 0, 있으면 1(실행기 skip_if)')
+    ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--lanes', type=int, default=int(os.environ.get('RADAR_KO_LANES', '3')), help='Gemini 동시 줄 수')
+    a = ap.parse_args()
+    ledger = os.path.realpath(a.ledger)
+    plan = json.load(open(a.plan, encoding='utf-8'))
+    items = todo(ledger, plan, set(a.only))
+    if a.check:
+        sys.exit(1 if items else 0)
+    print(f'할 일 {len(items)}건:', ', '.join(f"{i['key']}.{i['part']}.{i['who']}" for i in items[:80]))
+    if a.dry or not items:
+        if a.dry and items:
+            instr, data = build_prompt(json.load(open(os.path.join(ledger, 'radar', 'calls_in', items[0]['key'] + '.json'))), items[0]['part'])
+            print('프롬프트 길이', len(instr), '입력 글자', len(json.dumps(data, ensure_ascii=False)))
+        return
+    gem = [i for i in items if i['who'] == 'gemini']
+    gpt = [i for i in items if i['who'] == 'gpt']
+    n = max(1, a.lanes)
+    groups = [gem[k::n] for k in range(n)] + [gpt]
+    ths = [threading.Thread(target=lane, args=(ledger, g)) for g in groups if g]
+    for t in ths:
+        t.start()
+    for t in ths:
+        t.join()
+
+
+if __name__ == '__main__':
+    main()
