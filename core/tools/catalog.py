@@ -424,12 +424,15 @@ def collect():
                 where = f"{where} · 서버 {short(s['server'], 80)}" if where else f"서버 {short(s['server'], 80)}"
             iid = sid if fid == '_all' else f'{sid}:{fid}'
             mk = re.search(r'사건 장부 kind (\w+)', name or '')
+            # 12/7: 묶음마다 따로 도는 수집(예 alpaca-news → feeds/status.json 'feed-alpaca-news')은 그 칸 시각으로 — 원천 상태 파일(일봉) 시각으로 잘못 ⚠가 뜨던 것
+            fst0 = jload('core/data/feeds/status.json', {}) or {}
+            skey = next((k for j in fjobs for k in (f'feed-{j}', j) if isinstance(fst0.get(k), dict)), None) if fid != '_all' else None
             items.append({
                 'id': iid, 'name': short(name, 120), 'cat': CAT_RULES.get(iid) or CAT_RULES.get(sid) or '매크로·유동성',
                 'source': short(s.get('name'), 80), 'keys': keys, 'jobs': fjobs,
                 'freq': cron_text(jobs.crons(fjobs)) or short(f.get('job') or src_jobs_text, 60) or (s.get('timing') and short(s['timing'], 60)) or '',
                 'where': where, 'hub': fpath or stat_file or (src_hub[0] if src_hub else None),
-                'status_file': stat_file, 'timing': short(s.get('timing'), 120) if s.get('timing') else None,
+                'status_file': stat_file, 'status_key': skey, 'timing': short(s.get('timing'), 120) if s.get('timing') else None,
                 'read': (f"core/data/ledger.py get_events(kinds=['{mk.group(1)}'])" if mk else "core/data/prices.py get_daily(['^VIX3M'])" if 'bars' in (f.get('file') or '') else read_hint(fpath or (src_hub[0] if src_hub else ''))) + (f" · 코드 {short(s.get('code'), 60)}" if s.get('code') else ''),
                 'status': status, 'apps': apps, 'note': short(f.get('src') or f.get('tr') or f.get('op') or '', 80),
                 'since': src_since or since_of(name),
