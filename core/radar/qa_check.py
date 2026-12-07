@@ -67,6 +67,9 @@ def en_numbers(text):
         if unit:
             out.add(('n', v * MULT[unit]))
         out.add(('n', v))
+    for m in re.finditer(r'\b(a|one|an)\s+(trillion|billion|million)|(trillion|billion|million)-dollar', text or '', re.I):
+        u = (m.group(2) or m.group(3)).lower()
+        out.add(('n', MULT[u]))
     for w, v in WORDNUM.items():
         if re.search(r'\b' + w + r'\b', text or '', re.I):
             out.add(('n', float(v)))
@@ -79,6 +82,13 @@ def ko_numbers(text):
     t = re.sub(r'(FY|CY|Q|H)\s?\d+', ' ', text or '')  # FY28·Q4 같은 이름
     t = re.sub(r'\d+\s?(?:년|분기|월|일|세대|nm|나노|단계|번째|차례|위)', ' ', t)
     t = re.sub(r'[A-Za-z]+\d+[A-Za-z]*', ' ', t)  # HBM4E·M5 같은 제품 이름
+    # '16억 8,000만', '2조 5,000억' 같은 겹단위 → 한 값으로
+    def comb(m):
+        v = 0.0
+        for num, u in re.findall(r'(\d[\d,]*(?:\.\d+)?)\s*(조|억|만)', m.group(0)):
+            v += float(num.replace(',', '')) * KMULT[u]
+        return f' {v:.0f} '
+    t = re.sub(r'\d[\d,]*(?:\.\d+)?\s*(?:조|억)\s+\d[\d,]*(?:\.\d+)?\s*(?:억|만)(?:\s+\d[\d,]*\s*만)?', comb, t)
     for m in KO_NUM.finditer(t):
         raw = m.group(1).replace(',', '')
         try:
