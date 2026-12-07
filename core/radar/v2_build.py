@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""실적 레이더 v2 — radar.json · signals.json 만들기(코드, AI 0). 모양 약속: radar-v2 data-schema.md(DESIGN.md radar.json + ★).
+
+읽는 것
+  허브(공개): core/data/symbols.json · core/data/earnings_cal.json · chart/data/t·stock/data/px(주가) · TOP100 표(seoks.app/top100/data/top100.json 사본)
+  작업 폴더: numbers.json(core/radar/sec_numbers.py) · chains.json(radar-chain) · top100.json
+  비공개 seoks-ledger: radar/calls_ko/<키>.json(qa_check 통과본) · radar/data/data.json(1차 시험판 8개사 — 보도자료 숫자·가이던스·관계선) · digest/calls(있는 콜 목록)
+쓰는 것: <out>/radar.json · <out>/signals.json  (비공개 — 공개 허브·seoks.app에 올리지 않는다)
+
+  python3 core/radar/v2_build.py --hub . --ledger <seoks-ledger> --work <작업 폴더> --out <폴더>
+"""
+import argparse, datetime as D, glob, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from build import load_px, reaction  # 1차 시험판과 같은 주가 반응 계산
+
+KO = {  # chains.json names에 없는 회사(시총 100위 + 8개사)
+    'BRK-A': '버크셔 해서웨이', 'SPCX': '스페이스X', 'SKHY': 'SK하이닉스', 'GOOGL': '알파벳(구글)', 'LLY': '일라이릴리',
+    'NFLX': '넷플릭스', 'SAP': 'SAP', 'ANET': '아리스타', 'IBM': 'IBM', 'MUFG': '미쓰비시UFJ', 'BABA': '알리바바', 'CRWD': '크라우드스트라이크',
+    'DELL': '델', 'GILD': '길리어드', 'AXP': '아메리칸익스프레스', 'DIS': '디즈니', 'GEV': 'GE버노바', 'TD': 'TD은행', 'MCD': '맥도날드',
+    'VZ': '버라이즌', 'APH': '암페놀', 'PEP': '펩시코', 'KLAC': 'KLA', 'C': '씨티그룹', 'ARM': 'Arm', 'TTE': '토탈에너지',
+    'BLK': '블랙록', 'ADI': '아날로그디바이스', 'BHP': 'BHP', 'ABT': '애보트', 'QCOM': '퀄컴', 'WELL': '웰타워', 'TMUS': 'T모바일',
+    'NEE': '넥스트에라', 'SHOP': '쇼피파이', 'UNP': '유니언퍼시픽', 'DE': '디어', 'SAN': '산탄데르', 'SONY': '소니', 'SCHW': '찰스슈왑',
+    'DHR': '다나허', 'PFE': '화이자', 'COP': '코노코필립스', 'TJX': 'TJX', 'T': 'AT&T', 'ISRG': '인튜이티브서지컬', 'BX': '블랙스톤',
+    'CB': '처브', 'AMGN': '암젠', 'WFC': '웰스파고', 'GS': '골드만삭스', 'LIN': '린데', 'CAT': '캐터필러', 'TM': '도요타',
+}
+ALIAS_KO = {'NVDA': ['엔비', '엔디비아'], 'GOOGL': ['구글', '알파벳'], 'META': ['페북', '페이스북'], 'BRK-A': ['버크셔'], 'LLY': ['릴리'],
+            'TSM': ['대만반도체', '티에스엠씨'], 'SKHY': ['하이닉스', '에스케이하이닉스'], 'JPM': ['제이피모건'], 'MSFT': ['마소', 'ms'],
+            'AMZN': ['아마존'], 'AAPL': ['애플'], 'AVGO': ['브로드컴'], 'MU': ['마이크론'], 'ANT': ['앤트로픽', '클로드'], 'SPCX': ['스페이스엑스'],
+            'PLTR': ['팔란'], 'COST': ['코스트코'], 'UNH': ['유나이티드'], 'HD': ['홈디포'], 'PG': ['피앤지', '프록터앤갬블'], 'KO': ['코크', '코카콜라'],
+            'JNJ': ['존슨앤드존슨', '제이앤제이'], 'V': ['비자'], 'MA': ['마스터카드'], 'XOM': ['엑슨'], 'CVX': ['셰브런'], 'MRVL': ['마벨'],
+            'CRDO': ['크레도'], 'NTAP': ['넷앱'], 'SNOW': ['스노플레이크', '스노우'], 'MDB': ['몽고디비', '몽고'], 'CRM': ['세일즈포스']}
+SECTOR_KO = {'Technology': '기술', 'Communication Services': '통신·인터넷', 'Consumer Cyclical': '경기 소비재', 'Consumer Defensive': '필수 소비재',
+             'Healthcare': '헬스케어', 'Financial': '금융', 'Financial Services': '금융', 'Energy': '에너지', 'Industrials': '산업재',
+             'Basic Materials': '소재', 'Real Estate': '부동산', 'Utilities': '유틸리티'}
+EXTRA8 = {'MRVL': ('Marvell Technology', 'Technology'), 'CRDO': ('Credo Technology', 'Technology'), 'NTAP': ('NetApp', 'Technology'),
+          'CRM': ('Salesforce', 'Technology'), 'SNOW': ('Snowflake', 'Technology'), 'MDB': ('MongoDB', 'Technology')}
+NONE_WHY = {'BRK-A': '버크셔는 실적 콜을 열지 않는다(연례 주주총회만) — 분기 숫자만 본다',
+            'ANT': '비상장 시절 자료뿐 — 상장사 실적 콜 녹취가 아직 없다'}
+REL_KO = {'customer': '고객', 'supplier': '공급처', 'partner': '협력사', 'competitor': '경쟁사', 'supply': '공급', 'investment': '투자'}
+TOPIC_KO = {'demand': '수요', 'supply': '공급', 'guidance': '전망', 'margin': '이익률', 'pricing': '가격', 'capex': '설비투자', 'customers': '고객',
+            'inventory': '재고', 'china': '중국', 'competition': '경쟁', 'ai': 'AI'}
+
+
+def jl(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except Exception:
+        return d
+
+
+def r1(x):
+    return None if x is None else round(x, 1)
+
+
+def fmt_pct(v, plus=True):
+    if v is None:
+        return None
+    return (f'+{v:.0f}%' if v >= 0 else f'−{abs(v):.0f}%') if abs(v) >= 10 else (f'+{v:.1f}%' if v >= 0 else f'−{abs(v):.1f}%')
+
+
+def sec_quarter(nums, tk, call_date):
+    """콜 날짜 바로 앞(100일 안)에 끝난 SEC 분기 — 없으면 None(아직 10-Q/10-K 안 나옴)."""
+    qs = (nums.get(tk) or {}).get('quarters') or []
+    if not qs or not call_date:
+        return None, qs
+    cd = D.date.fromisoformat(call_date)
+    for i in range(len(qs) - 1, -1, -1):
+        e = D.date.fromisoformat(qs[i]['end'])
+        if 0 <= (cd - e).days <= 100:
+            return i, qs
+    return None, qs
+
+
+def numbers_from(tk, call_date, nums, t100row, old8):
+    i, qs = sec_quarter(nums, tk, call_date)
+    n = {}
+    if old8 and old8.get('numbers', {}).get('period_end') and (i is None or 'press' in (old8['numbers'].get('src') or '').lower()
+                                                                or old8['numbers'].get('revenue')):
+        o = old8['numbers']
+        n = {'revenue': o.get('revenue'), 'rev_yoy': o.get('revenue_yoy_pct'), 'rev_yoy_prev': o.get('prev_revenue_yoy_pct'),
+             'rev_qoq': o.get('revenue_qoq_pct'), 'gm': o.get('gross_margin_pct'), 'gm_chg_bp': o.get('gross_margin_qoq_bp'),
+             'op_margin': o.get('op_margin_pct'), 'eps': o.get('eps'), 'guide_dir': o.get('guide_dir'),
+             'guide_next_vs_actual': o.get('guide_next_vs_actual_pct'), 'beat_vs_guide': o.get('beat_vs_guide_pct'),
+             'fy_change': o.get('fy_change'), 'inv_yoy': o.get('inventory_yoy_pct'), 'ar_yoy': o.get('receivables_yoy_pct'),
+             'capex': o.get('capex'), 'rpo': o.get('rpo'), 'period_end': o.get('period_end'), 'src': '보도자료·SEC XBRL'}
+        if i is not None:
+            q = qs[i]
+            n.setdefault('capex_yoy', q.get('capex_yoy_pct'))
+            n['rpo_yoy'] = q.get('rpo_yoy_pct')
+        return n
+    if i is not None:
+        q, p = qs[i], (qs[i - 1] if i else {})
+        m = lambda k: (round(q[k] / 1e6, 1) if q.get(k) is not None else None)
+        n = {'revenue': m('revenue'), 'rev_yoy': q.get('revenue_yoy_pct'), 'rev_yoy_prev': p.get('revenue_yoy_pct'),
+             'rev_qoq': q.get('revenue_qoq_pct'), 'gm': q.get('gross_margin_pct'), 'gm_chg_bp': q.get('gross_margin_qoq_bp'),
+             'op_margin': q.get('op_margin_pct'), 'eps': r1(q.get('eps_diluted')) if q.get('eps_diluted') is None else round(q['eps_diluted'], 2),
+             'inv_yoy': q.get('inventory_yoy_pct'), 'ar_yoy': q.get('receivables_yoy_pct'), 'capex': m('capex'), 'capex_yoy': q.get('capex_yoy_pct'),
+             'rpo': m('rpo'), 'rpo_yoy': q.get('rpo_yoy_pct'), 'period_end': q.get('end'), 'src': 'SEC XBRL'}
+        return n
+    if t100row:
+        return {'rev_yoy': t100row.get('sq'), 'gm': t100row.get('gm'), 'op_margin': t100row.get('om'), 'src': 'TOP100 표(최근 분기·참고)',
+                'period_end': None}
+    return {}
+
+
+def history_from(tk, nums, upto=None):
+    qs = (nums.get(tk) or {}).get('quarters') or []
+    out = []
+    for q in qs[-8:]:
+        out.append({'end': q['end'], 'revenue': round(q['revenue'] / 1e6, 1) if q.get('revenue') else None, 'yoy': q.get('revenue_yoy_pct'),
+                    'gm': q.get('gross_margin_pct'), 'om': q.get('op_margin_pct'), 'eps': round(q['eps_diluted'], 2) if q.get('eps_diluted') is not None else None})
+    return out
+
+
+def warnings_from(n):
+    w = []
+    ry = n.get('rev_yoy')
+    if ry is None:
+        return w
+    for k, name in (('inv_yoy', '재고'), ('ar_yoy', '매출채권')):
+        v = n.get(k)
+        if v is not None and v - ry >= 10:
+            w.append(f'{name}가 매출보다 {v - ry:.0f}%p 빨리 늘어남(전년 대비 {name} {fmt_pct(v)}, 매출 {fmt_pct(ry)})')
+    return w
+
+
+def guide_dir_of(n, tone):
+    g = n.get('guide_dir') or (tone or {}).get('guide_dir')
+    return {'raise': 'raise', 'up': 'raise', 'lower': 'lower', 'down': 'lower', 'maintain': 'maintain', 'mixed': 'mixed'}.get(g, None if g in (None, 'none') else g)
+
+
+def signal_of(n, tone, node):
+    """radar-chain 점수 규칙(12/8 합의): +1 가속(+2%p 넘게)·−1 감속·+1 올림&다음 분기 성장≥이번·−1 내림 → 합으로, 공급 부족이면 slow→hold."""
+    ry, rp = n.get('rev_yoy'), n.get('rev_yoy_prev')
+    gd = guide_dir_of(n, tone)
+    if ry is None and gd is None:
+        return None
+    s = 0
+    acc = (ry - rp) if (ry is not None and rp is not None) else None
+    if acc is not None:
+        s += 1 if acc > 2 else (-1 if acc < -2 else 0)
+    gnext = n.get('guide_next_vs_actual')
+    if gd == 'raise' and (gnext is None or n.get('rev_qoq') is None or gnext >= n.get('rev_qoq')):
+        s += 1
+    if gd == 'lower':
+        s -= 1
+    tight = (tone or {}).get('supply') == 'tight'
+    state = 'accel' if s > 0 else ('slow' if s < 0 else 'hold')
+    if tight and state == 'slow':
+        state = 'hold'
+    # 마디에 맞는 숫자 하나
+    if node == 'memory' and n.get('gm') is not None:
+        label, val = '매출총이익률', f"{n['gm']:.0f}%"
+    elif node == 'cloud' and n.get('capex_yoy') is not None:
+        label, val = '설비투자 전년比', fmt_pct(n['capex_yoy'])
+    elif node in ('apps', 'data', 'software') and n.get('rpo_yoy') is not None:
+        label, val = '수주잔고(RPO) 전년比', fmt_pct(n['rpo_yoy'])
+    elif ry is not None:
+        label, val = '매출 전년比', fmt_pct(ry)
+    else:
+        label, val = None, None
+    m = {'accel': 'up', 'hold': 'flat', 'slow': 'down'}
+    return {'state': state, 'value': val, 'say': (tone or {}).get('say'), 'short_supply': tight,
+            'signal': m[state], 'num': {'label': label, 'value': val}, 'label': label, 'tight': tight, 'score': s}
+
+
+def verdict_of(n, tone, warns, changed):
+    good, bad = [], []
+    ry, rp = n.get('rev_yoy'), n.get('rev_yoy_prev')
+    gd = guide_dir_of(n, tone)
+    if gd == 'raise':
+        good.append('전망 올림')
+    if gd == 'lower':
+        bad.append('전망 내림')
+    if ry is not None and rp is not None:
+        if ry - rp > 2:
+            good.append(f'성장 빨라짐({fmt_pct(rp)}→{fmt_pct(ry)})')
+        elif ry - rp < -2:
+            bad.append(f'성장 느려짐({fmt_pct(rp)}→{fmt_pct(ry)})')
+    b = n.get('gm_chg_bp')
+    if b is not None:
+        if b >= 50:
+            good.append(f'이익률 오름(+{b / 100:.1f}%p)')
+        elif b <= -50:
+            bad.append(f'이익률 내림(−{abs(b) / 100:.1f}%p)')
+    if warns:
+        bad.append('재고·채권 경고')
+    if any(c.get('kind') == 'risk' for c in changed or []):
+        bad.append('새 위험')
+    tag = 'good' if good and not bad else ('bad' if bad and not good else 'mixed')
+    label = {'good': '좋아짐', 'bad': '나빠짐', 'mixed': '섞임'}[tag]
+    line = (tone or {}).get('note') or ''
+    if not line:
+        line = ' · '.join((good + bad)[:3])
+    return {'tag': tag, 'label': label, 'line': line, 'why': good + bad}
+
+
+def reaction_read(tag, d1):
+    if d1 is None:
+        return None
+    if tag == 'good':
+        return '기대 이미 반영' if d1 < -1.5 else ('좋게 받음' if d1 > 1.5 else '담담')
+    if tag == 'bad':
+        return '나쁜 소식 이미 반영' if d1 > 1.5 else ('실망' if d1 < -1.5 else '담담')
+    return '엇갈림 속 상승' if d1 > 1.5 else ('엇갈림 속 하락' if d1 < -1.5 else '담담')
+
+
+def links_for(tk, edges, ko):
+    out = []
+    for e in edges or []:
+        if tk not in (e.get('a'), e.get('b')):
+            continue
+        other = e['b'] if e['a'] == tk else e['a']
+        conf, parts = 'guess', []
+        for ev in e.get('evidence', []):
+            by = ev.get('by')
+            byk, otk = ko.get(by, by), ko.get(other if by == tk else tk, other if by == tk else tk)
+            rel = REL_KO.get(ev.get('relation'), ev.get('relation') or '관계')
+            if ev.get('kind') == '10-K':
+                conf = 'confirmed'
+                parts.append(f'{byk} 10-K가 {otk}를 {rel}로 적음')
+            elif ev.get('kind') in ('카드 언급', 'card', '콜'):
+                conf = conf if conf == 'confirmed' else 'said'
+                parts.append(f'{byk} 콜에서 {otk}를 {rel}로 언급')
+            elif ev.get('kind', '').startswith('8-K'):
+                conf = conf if conf == 'confirmed' else 'said'
+                parts.append(f'{byk} 보도자료에 {otk} 언급')
+        if not parts:
+            continue
+        rel = e.get('type')
+        if rel == 'supply':
+            rel = 'supplier' if e['a'] == other else 'customer'
+        out.append({'ticker': other, 'rel': rel, 'conf': conf, 'line': ' · '.join(dict.fromkeys(parts))[:120]})
+    # 같은 상대는 하나로(확인 > 말 > 추정)
+    rank = {'confirmed': 0, 'said': 1, 'guess': 2}
+    best = {}
+    for x in out:
+        if x['ticker'] not in best or rank[x['conf']] < rank[best[x['ticker']]['conf']]:
+            best[x['ticker']] = x
+    return sorted(best.values(), key=lambda x: rank[x['conf']])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hub', required=True)
+    ap.add_argument('--ledger', required=True)
+    ap.add_argument('--work', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--asof', default=D.date.today().isoformat())
+    a = ap.parse_args()
+    W, L, H = a.work, a.ledger, a.hub
+    t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
+    nums = jl(os.path.join(W, 'numbers.json'), {})
+    chains = jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
+    old = jl(os.path.join(L, 'radar', 'data', 'data.json'), {})
+    old8 = {c['ticker']: c for c in old.get('cards', [])}
+    cal = jl(os.path.join(H, 'core', 'data', 'earnings_cal.json'), {})
+    calrows = {}
+    for r in cal.get('rows', []):
+        d = dict(zip(cal['cols'], r))
+        calrows.setdefault(d['symbol'], d['date'])
+    home = chains.get('home', {})
+    ko = dict(KO)
+    ko.update({k: v for k, v in (chains.get('names') or {}).items()})
+    spy, _ = load_px(H, 'SPY')
+    calls = {}
+    for p in glob.glob(os.path.join(L, 'radar', 'calls_ko', '*-FY*.json')):
+        c = jl(p)
+        if c and c.get('qa') is not None:
+            tk = os.path.basename(p).split('-FY')[0]
+            if tk not in calls or (c.get('call_date') or '') > (calls[tk].get('call_date') or ''):
+                calls[tk] = c
+    have_digest = {os.path.basename(p)[11:-5] for p in glob.glob(os.path.join(L, 'digest', 'calls', '????-??-??-*.json'))}
+    have_in = {os.path.basename(p).split('-FY')[0] for p in glob.glob(os.path.join(L, 'radar', 'calls_in', '*.json'))}
+
+    rows = sorted(t100, key=lambda r: r['rank'])
+    universe = [(r['t'], r) for r in rows] + [(t, None) for t in EXTRA8 if t not in {r['t'] for r in rows}]
+    companies, signals = {}, {}
+    for tk, r in universe:
+        en = (r or {}).get('n') or EXTRA8.get(tk, (tk,))[0]
+        sec = SECTOR_KO.get((r or {}).get('sec') or EXTRA8.get(tk, ('', 'Technology'))[1], (r or {}).get('sec'))
+        hn = home.get(tk)
+        chain, node = (hn.split('/', 1) if hn else (None, None))
+        name_ko = ko.get(tk, en)
+        al = {tk.lower(), en.lower(), re.sub(r'\b(inc|corp|co|plc|ltd|holdings?|group|technologies|technology|platforms|adr|sa|ag|nv|se)\b\.?', '', en.lower()).strip(' .,&'),
+              name_ko, name_ko.replace(' ', '')} | set(ALIAS_KO.get(tk, []))
+        nd = calrows.get(tk) or ((r or {}).get('earn') or '').strip()
+        if nd and '/' in nd:
+            mm, dd, yy = nd.split('/')
+            nd = f'{yy}-{int(mm):02d}-{int(dd):02d}'
+        nd = nd if nd and nd > a.asof else None
+        co = {'ticker': tk, 'ko': name_ko, 'en': en, 'alias': sorted(x for x in al if x), 'chain': chain, 'node': node,
+              'mcap_rank': (r or {}).get('rank'), 'sector_ko': sec, 'next_date': nd}
+        c = calls.get(tk)
+        if not c:
+            if tk in NONE_WHY:
+                co.update(status='none', none_why=NONE_WHY[tk])
+            elif nd and tk not in have_in:
+                co.update(status='upcoming')
+            else:
+                co.update(status='pending')
+            n = numbers_from(tk, None, nums, r, None) if r else {}
+            if n.get('rev_yoy') is not None:
+                co['numbers'] = n
+            companies[tk] = co
+            signals[tk] = {'signal': None, 'name': name_ko}
+            continue
+        tone = c.get('tone') or {}
+        o8 = old8.get(tk)
+        if o8 and o8.get('call_date') != c.get('call_date'):
+            o8 = None
+        n = numbers_from(tk, c.get('call_date'), nums, r, o8)
+        warns = warnings_from(n)
+        changed = [{'kind': x.get('kind'), 'text': x.get('text'), 'quote': x.get('quote'), 'prev_quote': x.get('prev_quote'), 'loc': x.get('loc')}
+                   for x in (c.get('changed') or [])][:4]
+        if not changed:
+            changed = [{'kind': 'new', 'text': x.get('text'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('claims') or [])[:3]]
+        v = verdict_of(n, tone, warns, changed)
+        rx = reaction(H, tk, c['call_date'], spy) if c.get('call_date') else None
+        rr = None
+        if rx:
+            rr = {'d1': rx.get('d1'), 'd1_excess': rx.get('d1_excess'), 'd5': rx.get('d5'), 'since': rx.get('last_chg'),
+                  'since_date': rx.get('last_date'), 'd5_partial': rx.get('d5_partial'), 'read': reaction_read(v['tag'], rx.get('d1'))}
+        sig = signal_of(n, tone, node)
+        fq = c.get('fq') or ''
+        m = re.match(r'FY(\d{4})Q(\d)', fq)
+        qa = []
+        for it in c.get('qa') or []:
+            qa.append({'n': it.get('n'), 'topic': it.get('topic'), 'asker': it.get('asker'), 'firm': it.get('firm_ko') or it.get('firm'),
+                       'q_short': it.get('q_short'), 'q_ko': it.get('q_ko'), 'a_by': it.get('a_by'), 'a_role': it.get('a_role'),
+                       'a_ko': it.get('a_ko'), 'quote': it.get('quote'), 'loc': f"qa#{it.get('n')}"})
+        co.update({
+            'status': 'reported', 'period': f'FY{m.group(1)} {m.group(2)}분기' if m else fq, 'fq': fq, 'period_end': n.get('period_end'),
+            'call_date': c.get('call_date'), 'verdict': v, 'numbers': n, 'reaction': rr, 'changed': changed, 'warnings': warns,
+            'claims': [{'topic': TOPIC_KO.get(x.get('topic'), x.get('topic')), 'dir': x.get('dir'), 'text': x.get('text'), 'quote': x.get('quote')}
+                       for x in (c.get('claims') or [])][:8],
+            'guide': [{'item': x.get('item'), 'value': x.get('value'), 'vs_prev': x.get('vs_prev'), 'quote': x.get('quote')} for x in (c.get('guide') or [])][:6],
+            'watch': (c.get('watch') or [])[:3], 'risk_new': tone.get('risk_new') or [],
+            'links': links_for(tk, old.get('edges'), ko), 'signal': sig, 'history': history_from(tk, nums),
+            'prepared': [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('prepared') or [])],
+            'qa': qa, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
+        })
+        companies[tk] = co
+        sg = dict(sig or {'signal': None})
+        sg.update(q=fq, date=c.get('call_date'), name=name_ko)
+        signals[tk] = sg
+
+    # 마디 온도
+    node_temp = {}
+    for tk, co in companies.items():
+        if co.get('status') != 'reported' or not co.get('chain') or not co.get('signal'):
+            continue
+        k = f"{co['chain']}/{co['node']}"
+        node_temp.setdefault(k, []).append(co['signal']['score'])
+    nt = {}
+    for k, ss in node_temp.items():
+        mean = sum(ss) / len(ss)
+        ph = '가속' if mean > 0.33 else ('둔화' if mean < -0.33 else '유지')
+        acc, hold, slow = sum(1 for s in ss if s > 0), sum(1 for s in ss if s == 0), sum(1 for s in ss if s < 0)
+        nt[k] = {'score': round(50 + 25 * mean), 'phase': ph, 'n': len(ss),
+                 'line': f'{len(ss)}곳 중 가속 {acc}·유지 {hold}·둔화 {slow}'}
+    # 시작 화면 한 문장
+    rep = [c for c in companies.values() if c.get('status') == 'reported']
+    raise_n = sum(1 for c in rep if guide_dir_of(c['numbers'], {}) == 'raise' or 'raise' == ((c.get('signal') or {}).get('state') and None))
+    raise_n = sum(1 for c in rep if '전망 올림' in c['verdict']['why'])
+    down_after = sum(1 for c in rep if (c.get('reaction') or {}).get('d1') is not None and c['reaction']['d1'] < 0)
+    good = sum(1 for c in rep if c['verdict']['tag'] == 'good')
+    bad = sum(1 for c in rep if c['verdict']['tag'] == 'bad')
+    hot = sorted(((v['score'], k) for k, v in nt.items() if v['n'] >= 2), reverse=True)
+    names = {}
+    for ch in chains.get('chains', []):
+        for st in ch.get('steps', []):
+            for nd in st.get('nodes', []):
+                names[f"{ch['id']}/{nd['id']}"] = nd.get('short') or nd.get('name')
+    hot_line = ''
+    if hot:
+        hot_line = f" — {names.get(hot[0][1], hot[0][1])}이(가) 가장 뜨겁고 {names.get(hot[-1][1], hot[-1][1])}이(가) 가장 식었다" if len(hot) > 1 else ''
+    season = f'{len(rep)}곳 중 {raise_n}곳이 전망을 올렸지만 {down_after}곳은 발표 다음 날 주가가 내렸다{hot_line}'
+    mk = old.get('market') or {}
+    market = {'state': mk.get('state'), 'line': (f"나스닥 고점 대비 −{abs(mk['qqq_dd']):.1f}% · VIX {mk.get('vix')}" if mk.get('qqq_dd') is not None else None),
+              'asof': mk.get('asof')}
+    out = {'asof': a.asof, 'built_at': D.datetime.now(D.timezone(D.timedelta(hours=9))).isoformat(timespec='minutes'),
+           'market': market, 'season_line': season, 'chains': 'chains.json', 'node_temp': nt,
+           'counts': {'companies': len(companies), 'reported': len(rep), 'good': good, 'bad': bad,
+                      'pending': sum(1 for c in companies.values() if c['status'] == 'pending'),
+                      'upcoming': sum(1 for c in companies.values() if c['status'] == 'upcoming'),
+                      'none': sum(1 for c in companies.values() if c['status'] == 'none')},
+           'companies': companies}
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'asof': a.asof, 'by': signals}, open(os.path.join(a.out, 'signals.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"회사 {len(companies)} · 카드 {len(rep)} · {season}")
+    for c in rep:
+        print(f"  {c['ticker']:5s} {c['verdict']['label']} {c['verdict']['line'][:50]} | 신호 {(c.get('signal') or {}).get('state')} {(c.get('signal') or {}).get('value')} | 문답 {len(c['qa'])} | 반응 {(c.get('reaction') or {}).get('d1')}")
+
+
+if __name__ == '__main__':
+    main()

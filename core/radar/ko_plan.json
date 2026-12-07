@@ -1,6 +1,8 @@
 {
  "_설명": "실적 레이더 v2 어닝콜 한국어 요지 초안 계획(티커·분기 이름만 — 녹취·요지는 비공개 seoks-ledger radar/calls_ko/draft/). 코드 core/radar/ko_draft.py, 서버 작업 radar-ko. 12/8 radar-data",
  "gemini": [
+  "SNOW-FY2027Q3",
+  "CRDO-FY2027Q2",
   "CRM-FY2027Q3",
   "MDB-FY2027Q3",
   "MRVL-FY2027Q3",
@@ -61,5 +63,21 @@
   "PANW-FY2027Q1",
   "TMO-FY2026Q3"
  ],
- "redo": {}
+ "redo": {
+  "MRVL-FY2027Q3.card": {
+   "v": 2,
+   "who": "gemini",
+   "note": "지난 분기 콜(prev)이 새로 붙었다 — changed는 반드시 지난 분기 대비(new/up/down/gone/risk)로 쓰고 prev_quote를 채운다."
+  },
+  "NTAP-FY2027Q2.card": {
+   "v": 2,
+   "who": "gemini",
+   "note": "지난 분기 콜(prev)이 새로 붙었다 — changed는 반드시 지난 분기 대비(new/up/down/gone/risk)로 쓰고 prev_quote를 채운다."
+  },
+  "MDB-FY2027Q3.card": {
+   "v": 2,
+   "who": "gemini",
+   "note": "지난 분기 콜(prev)이 새로 붙었다 — changed는 반드시 지난 분기 대비(new/up/down/gone/risk)로 쓰고 prev_quote를 채운다."
+  }
+ }
 }
