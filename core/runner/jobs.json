@@ -6925,6 +6925,42 @@
    "mem_mb": 300,
    "mem_src": "추정(agent-tasks와 같음)",
    "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py)."
+  },
+  {
+   "name": "earnings-collect-radar8",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers CRDO,SNOW,MRVL,NTAP,MDB --back 1 --state \"$RUNNER_ROOT/state/earnings\" --no-drive"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "실적 레이더 8개사 녹취 메우기 {kst_date} {kst_hm}(서버 Equibles)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "EQUIBLES_KEY가 서버에만",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-collect-radar8.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-실적레이더 v2(12/8 radar-data): 시총 100위 밖 레이더 8개사 중 녹취가 없는 칸(CRDO·SNOW 최근 콜, MRVL·NTAP·MDB·CRDO·SNOW 직전 콜)만 Equibles로 메움 — Alpha Vantage 안 씀(ALPHAVANTAGE_KEY 안 넘김), 드라이브 안 씀. 같은 수집기(core/earnings/collect.py, 고치지 않음)를 --tickers로만 부름. 다시 하려면 kick 파일을 고침"
   }
  ],
  "server": {
