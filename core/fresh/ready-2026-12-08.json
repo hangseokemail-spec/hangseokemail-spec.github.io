@@ -3,7 +3,7 @@
  "us_date": "2026-12-07",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-08 07:08 KST",
+ "made": "2026-12-08 07:24 KST",
  "items": [
   {
    "id": "tg",
@@ -133,25 +133,23 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "bad",
-   "detail": "us_expect 20261204(기대 2026-12-07)",
+   "status": "ok",
+   "detail": "us_expect 20261207 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock",
-   "retried": "07:08"
+   "used_by": "stock"
   },
   {
    "id": "px:top100",
    "app": "TOP100 가격 날짜",
    "need_by": "07:05",
-   "status": "bad",
-   "detail": "expected 2026-12-04(기대 2026-12-07) · 늦음 0",
+   "status": "ok",
+   "detail": "expected 2026-12-07(기대 2026-12-07) · 늦음 0",
    "at": null,
    "retry": "top100-daily",
    "sev": "mid",
-   "used_by": "top100,bridge",
-   "retried": "07:08"
+   "used_by": "top100,bridge"
   },
   {
    "id": "content:wind:spx",
@@ -209,6 +207,17 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "paper_pub",
+   "app": "Seok's Paper 발행",
+   "need_by": "07:00",
+   "status": "missing",
+   "detail": "굳힘  · 발행 ",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -231,6 +240,11 @@
    "at": "07:08",
    "mode": "retry",
    "summary": "bad 4 · late 1 · missing 1 · ok 12"
+  },
+  {
+   "at": "07:24",
+   "mode": "audit",
+   "summary": "bad 2 · late 1 · missing 2 · ok 14"
   }
  ],
  "retried": [
@@ -238,5 +252,6 @@
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 4 · late 1 · missing 1 · ok 12"
+ "summary": "bad 2 · late 1 · missing 2 · ok 14",
+ "letter": "core/signal/hq/inbox/20261208-0724-아침점검.md"
 }
