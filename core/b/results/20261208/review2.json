@@ -1,0 +1,153 @@
+{
+ "ed": "2026-12-08",
+ "kind": "review-2",
+ "reviewer": "계정 B",
+ "reviewed": [
+  "core/brief/hold/2026-12-08/front.json",
+  "core/brief/hold/2026-12-08/brief.json",
+  "core/b/results/20261208/review.json"
+ ],
+ "file_state": {
+  "locked": "없음(08:41 기준)",
+  "editions": "없음(08:41 기준)",
+  "hold": "07:50 e724cdb 1차 반영본"
+ },
+ "started": "08:40",
+ "finished": "08:42",
+ "web_searches": 6,
+ "summary": "1차 25건 중 20건이 고쳐졌고 lock.py --pre도 통과·경고 0이다(08:41 임시 폴더). 수정판에 꼭 넣을 셋: ① LG엔솔 '전 세계 생산 중단'은 여전히 원문 확인이 안 되니 '여러 라인·공식 범위 발표 전'으로 낮추고 conf 65 ② NSA 건이 fact는 '요청'인데 axes.cyber·wrong_if에 '규제'가 남아 맞춘다 ③ P-3 주장문의 채점 설명 괄호를 빼고 '4% 넘게 오르지 못한다'로 검사와 같은 말로 쓴다.",
+ "counts": {
+  "높음": 0,
+  "중간": 3,
+  "낮음": 10
+ },
+ "prev_fixed": [
+  "front.hot[1].fact[0](블랜치 발언)",
+  "front.hot[4].fact[0](NSA 요청·구글 뺌)",
+  "front.meaning.fork.text·brief.regime.why(과정 낱말)",
+  "brief.preds P-2·P-3 check.by(12/14)",
+  "front.meaning.line↔Spinnaker.why(겁 상태 맞춤)",
+  "front.hot[5].fact[3]·numrow 라벨(12/7 하루)",
+  "front.hot[1].meaning(씨티 근거)",
+  "front.hot[4].meaning(단정 낮춤)",
+  "front.hot[4].fact[2](이더리움 공지 확인 전)",
+  "front.hot[7].fact[2]·meaning(유가 시점·걸프 선적)",
+  "front.hot[*].src name/grade(원문 매체·via)",
+  "front.hot[0].src(BLS·칼시 추가)",
+  "front.street[1](신한 '제목과 달리')",
+  "front.hot[2].fact[1](오라클 CDS 배경)",
+  "front.hot[6].fact[3]·P-17 thread",
+  "front.summary(한국 시간 목요일 새벽)",
+  "front.hot[6].window(policy)",
+  "preds axis 칸(창문 이름 → window)",
+  "brief.preds P-5 시간대",
+  "front.street[*].url(null·비공개 리포트)"
+ ],
+ "prev_open": [
+  "front.hot[5].fact[0](전 세계 생산 중단 원문 확인 — 출처 이름만 고침)",
+  "brief.preds P-3(150일선 거리 근거 — 괄호로만 덧댐)",
+  "brief.preds P-2(DGS10↔us10y·손 숫자 4.85)",
+  "front.hot[1](늦어진 분기 보고서 — wrong_if에 남음)",
+  "front.contra(대신·SK 근거 출처)",
+  "front낱말(hot[3].meaning '비중이 큰' 남음)"
+ ],
+ "notes": [
+  "lock.py --pre(--out 임시 폴더): 통과, 경고 0, hot 8·off_axis 3·street 3·preds 13·tokens 86.",
+  "잠근 판·공개 판이 아직 없어 nums{}·checks{} 대조는 못 했다 — 08:20 잠금 뒤라면 locked/가 생겨야 하는데 08:41 origin/main에 없다(잠금 지연 여부는 본부가 확인).",
+  "레타트루타이드의 젭바운드 직접 비교 3상 우위(P-8)는 웹에서 보도 확인됨.",
+  "NSA가 오픈AI·앤트로픽에 중단 요청(NYT 인용)은 웹에서 다시 확인됨."
+ ],
+ "items": [
+  {
+   "where": "front.hot[5].fact[0]·meaning(LG엔솔 '전 세계 생산 중단')",
+   "problem": "1차 뒤 출처 이름만 조선일보(B)로 바뀌고 '외부 사이버 공격으로 전 세계 생산을 멈췄다'는 문장은 그대로다. 2차 웹 검색에서도 확인되는 것은 2025년 해외 법인 랜섬웨어 건뿐이고 12/7 전 세계 생산 중단 보도는 찾지 못했다. meaning도 '해킹 한 번에 세계적으로 멈췄다'로 같은 단정을 되풀이한다. conf는 70(1차 권고 65).",
+   "fix": "원문(조선 기사·회사 공시)에서 범위를 확인하기 전이면 fact[0]을 'LG에너지솔루션이 외부 사이버 공격을 받아 여러 생산라인을 멈췄고(회사의 공식 범위 발표 확인 전), 12/7 기준 …만 순차 재가동에 들어갔다.'로, meaning의 '세계적으로 멈췄다'를 '여러 라인이 한꺼번에 멈췄다'로 낮추고 conf를 65로.",
+   "severity": "중간",
+   "source": "웹 검색 2회(2차) — therecord.media·scworld 등은 2025년 건만"
+  },
+  {
+   "where": "front.meaning.axes.cyber · hot[4].wrong_if · hot[4].link",
+   "problem": "hot[4].fact는 1차대로 NSA의 '요청'으로 고쳤지만 다른 칸에 '규제'가 남았다 — axes.cyber 'AI 암호 연구 규제 움직임', wrong_if 'NSA 규제가 공식 발표 없이 흐지부지되고'. link의 '모델 능력 자체가 국가안보 관리 대상이 되는 첫 사례'도 요청 보도 하나로는 단정이 세다. 같은 판 안에서 요청·규제가 섞인다.",
+   "fix": "axes.cyber: 'AI 암호 연구 규제 움직임'→'AI 암호 연구 중단 요청'. wrong_if: 'NSA 규제가 공식 발표 없이'→'NSA 요청이 공식 조치로 이어지지 않고'. link: '…관리 대상이 되는 첫 사례다'→'…관리 대상으로 거론되기 시작했다'.",
+   "severity": "중간",
+   "source": "cybernews 등 NYT 인용 보도 — '오픈AI·앤트로픽에 중단 요청'으로 확인"
+  },
+  {
+   "where": "brief.preds[1](P-3).claim",
+   "problem": "1차 지적(주장↔검사 어긋남)을 주장문에 괄호 '(검사 값은 그 거리를 반올림한 상승률)'로 덧대 독자 문장에 채점 방법 설명이 들어갔다. 150일선까지 거리가 실제로 약 4%라는 근거는 여전히 판 어디에도 없고, exposure 세 칸의 pid가 모두 이 예측이다.",
+   "fix": "주장문을 '다음 주 월요일 종가까지 SPY가 12/7 종가보다 4% 넘게 오르지 못해, 세 모델이 주식으로 돌아갈 조건이 생기지 않는다'로 바꾸고 괄호를 뺀다. 150일선 거리는 풀 계열이 있으면 exposure.Keel.why에 토큰으로 한 번 보여 준다(없으면 '150일선' 언급을 why에만 둔다).",
+   "severity": "중간",
+   "source": "hold brief.json"
+  },
+  {
+   "where": "brief.preds[0](P-2).check",
+   "problem": "1차 낮음 항목 그대로 — Front 10년물은 us10y(⟦us10y|…⟧)인데 P-2는 fred:DGS10·value 4.85(손 숫자)·measure 'level'로 채점한다. 4.85가 12/7 값인지 판에 근거가 없다. lock --pre는 통과.",
+   "fix": "series를 'us10y'로, value는 12/7 종가 기준 변화로 바꿔 {op:'>=',value:0,measure:'chg',ref:'2026-12-07'}처럼 P-1과 같은 꼴로 맞춘다(손 숫자 없앰).",
+   "severity": "낮음",
+   "source": "CONTRACT 6절, front.hot[0].numrow"
+  },
+  {
+   "where": "front.hot[1].wrong_if",
+   "problem": "'엔비디아가 늦어진 분기 보고서를 내며'의 '늦어진 분기 보고서'가 fact 어디에도 없다(1차에서 meaning 쪽은 고쳐졌고 wrong_if에 남음).",
+   "fix": "'엔비디아가 특수관계자 거래를 재작성 없이 정리하고 대만 출하 재점검에서 위반이 없다고 밝힌 뒤에도…'로 '늦어진 분기 보고서'를 뺀다.",
+   "severity": "낮음",
+   "source": "hold front.json"
+  },
+  {
+   "where": "front.hot[1].title",
+   "problem": "'법무부 고비 넘자'는 회사가 표적이 아니라는 말만 있고 젠슨 황 개인 조사엔 답을 피했다는 고친 fact[0]과 어긋나, 위험이 끝난 것처럼 읽힌다.",
+   "fix": "'엔비디아, 수사 표적은 벗었지만 회계·출하 불씨'.",
+   "severity": "낮음",
+   "source": "hold front.json fact[0]"
+  },
+  {
+   "where": "front.hot[4].fact[1]",
+   "problem": "'앤트로픽·오픈AI가 미공개 모델로 기존 암호의 수학적 약점을 찾아 양자내성 전환을 2027년 상반기로 당겼다'는 큰 주장인데 출처가 한경(C) 하나이고 회사 공식 발표 주소가 없다. 2차 검색에서도 회사 발표는 확인하지 못했다.",
+   "fix": "문장 끝에 '(보도 기준, 회사 공식 설명 전)'을 붙이거나, 회사 블로그 주소를 src에 더한다.",
+   "severity": "낮음",
+   "source": "웹 검색(NSA 건)에서 회사 발표 미확인"
+  },
+  {
+   "where": "front.hot[3].meaning",
+   "problem": "fact[2]는 1차대로 '범용 D램 몫이 큰'으로 고쳤지만 meaning에 '범용 D램 비중이 큰 마이크론'이 남았다(낱말 필터가 엄격해지면 걸릴 말).",
+   "fix": "'비중이 큰'→'몫이 큰'.",
+   "severity": "낮음",
+   "source": "hold front.json"
+  },
+  {
+   "where": "brief.preds[2](P-5).claim",
+   "problem": "조사 오류 — '이벤트(FOMC 결과·브로드컴 실적·11월 CPI)을'.",
+   "fix": "'…11월 CPI)를'.",
+   "severity": "낮음",
+   "source": "hold brief.json"
+  },
+  {
+   "where": "brief.preds[3](P-8).check.by",
+   "problem": "다른 예측은 12/11·12/14로 맞췄는데 P-8만 2026-12-15(화)다. 주장문엔 날짜가 없어 채점일이 독자에게 안 보인다.",
+   "fix": "check.by를 2026-12-14로 맞추고 주장문에 '12/14까지'를 넣는다.",
+   "severity": "낮음",
+   "source": "hold brief.json"
+  },
+  {
+   "where": "front.preds(P-17).window",
+   "problem": "hot[6]은 window를 'policy'로 고쳤는데 같은 실의 예측 P-17(테슬라·스페이스X)은 여전히 'macro'다.",
+   "fix": "P-17 window를 'policy'로(또는 개별 종목 사건이라 window 없이 off-axis 표시만).",
+   "severity": "낮음",
+   "source": "hold front.json"
+  },
+  {
+   "where": "front.contra",
+   "problem": "1차 낮음 항목 일부 남음 — would_show는 고쳐졌지만 근거로 든 대신·SK 리포트가 street·src 어디에도 없어 독자가 확인할 길이 없다.",
+   "fix": "contra에 근거 카드 id(대신·SK 주간 리포트)를 더하거나 본문에 '(대신 주간 전략, SK 주간)'처럼 출처 이름을 괄호로 넣는다.",
+   "severity": "낮음",
+   "source": "hold front.json"
+  },
+  {
+   "where": "front.preds[*].seat · brief.preds[*].seat · brief.by",
+   "problem": "seat 값이 '편집장'·'분석-A'·'창문-1', brief.by가 '의장'이다. 화면이 이 칸을 그리면 1차에서 뺀 과정 낱말이 다시 나온다.",
+   "fix": "화면(desk)이 seat·by를 그리는지 확인하고, 그린다면 잠금 때 숨기거나 '1면'·'모델 판단'처럼 독자용 이름으로 바꾼다.",
+   "severity": "낮음",
+   "source": "hold front.json·brief.json"
+  }
+ ]
+}
