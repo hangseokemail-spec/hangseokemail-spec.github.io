@@ -3,7 +3,7 @@
  "us_date": "2026-12-07",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-08 06:17 KST",
+ "made": "2026-12-08 06:26 KST",
  "items": [
   {
    "id": "tg",
@@ -53,13 +53,12 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "missing",
+   "status": "late",
    "detail": "S&P 기준일 2026-12-07 · 미국 마감 06:00",
-   "at": "04:42",
+   "at": "06:21",
    "retry": "nd-close",
    "sev": "high",
-   "used_by": "paper",
-   "retried": "06:17"
+   "used_by": "paper"
   },
   {
    "id": "x_hk",
@@ -87,7 +86,7 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "wait",
+   "status": "missing",
    "detail": "fg 2026-12-04 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
    "at": null,
    "retry": null,
@@ -164,6 +163,17 @@
    "used_by": "wind"
   },
   {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 23.33 · 기대 2026-12-07",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
    "id": "content:wind:us10y",
    "app": "증시 풍향계 · 미 10년물",
    "need_by": "06:30",
@@ -209,10 +219,15 @@
    "at": "06:17",
    "mode": "retry",
    "summary": "bad 3 · missing 1 · ok 9 · wait 4"
+  },
+  {
+   "at": "06:26",
+   "mode": "retry",
+   "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
   }
  ],
  "retried": [
   "nd-close"
  ],
- "summary": "bad 3 · missing 1 · ok 9 · wait 4"
+ "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
 }
