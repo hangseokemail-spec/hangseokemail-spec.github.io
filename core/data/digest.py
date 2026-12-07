@@ -54,6 +54,22 @@ OFF_WEEKS = 4
 PROTECT = ('blog:', 'hankyung', 'report:A')
 USAGE = os.path.join(HERE, 'feeds', 'usage.json')
 
+# ── 석스 브리프 새 판 칸(S2 1-1, 2026-12-07) — 모두 기본값 있는 선택 칸. 옛 Paper·Bridge 카드는 그대로 통과한다 ──
+TYPES = ('event', 'report', 'blog', 'fringe', 'gist')
+AXES = ('ai', 'semi', 'cyber')
+STANCES = ('bull', 'bear', 'neutral')
+STANCE_ALIAS = {'긍정': 'bull', '부정': 'bear', '중립': 'neutral', 'positive': 'bull', 'negative': 'bear'}
+VIEWS = ('up', 'keep', 'down', 'new', 'none')
+VIEW_ALIAS = {'상향': 'up', '유지': 'keep', '하향': 'down', '신규': 'new', '없음': 'none', '': 'none'}
+# 창문 실 8(S2 5절) — threads.json에 아직 없어도 받는다
+WIN_THREADS = ('win-macro', 'win-policy', 'win-geo', 'win-energy', 'win-consumer', 'win-bio', 'win-china', 'win-eujp')
+NEW_THR_DAILY = 2
+# type별 하루 상한 — type 칸을 직접 단 카드(새 판)만 센다. 옛 사슬 카드는 DAILY_CAP(읽기 줄)만.
+TYPE_CAPS = {'event': 60, 'blog': 20, 'fringe': 5, 'gist': 3}
+REPORT_CAPS = {'A': 5, 'B': 15}
+THREADS_JSON = os.path.join(HERE, 'threads.json')
+LAST_SKIPPED = []  # 마지막 put_cards에서 상한·중복 아닌 이유로 뺀 카드 [{event_id, why}]
+
 
 def now():
     return dt.datetime.now(KST)
@@ -154,6 +170,9 @@ def _norm_card(c, ev=None):
     if not c.get('event_id'):
         raise ValueError('카드에 event_id가 없음')
     ev = ev or {}
+    typed = bool(c.get('type'))  # 새 판 카드인가(type을 직접 달았나)
+    if typed and not c.get('cls'):
+        c['cls'] = '기타'
     c['id'] = card_id(c['event_id'])
     c.setdefault('kind', ev.get('kind'))
     c.setdefault('src_key', src_key(ev) if ev else c.get('src_key'))
@@ -174,18 +193,171 @@ def _norm_card(c, ev=None):
     c['private'] = True
     c.setdefault('made_at', now().isoformat(timespec='seconds'))
     c.setdefault('by', 'claude')
+    _norm_brief(c, typed)
     return c
+
+
+def _known_threads():
+    try:
+        ids = {t['id'] for t in json.load(open(THREADS_JSON, encoding='utf-8')).get('threads') or []}
+    except (OSError, ValueError):
+        ids = set()
+    return ids | set(WIN_THREADS)
+
+
+def _clip(v, lo=0, hi=100):
+    if v in (None, ''):
+        return None
+    try:
+        return max(lo, min(hi, int(round(float(v)))))
+    except (TypeError, ValueError):
+        return None
+
+
+def _norm_brief(c, typed):
+    """S2 1-1 새 칸: type·conf·score·axis·thr·window·stance·src·members·report. 고칠 수 있는 건 고치고 _warn에 적는다.
+    구조가 틀린 것(type 이름)만 ValueError — 우편함에서 그 파일만 bad로."""
+    warn = []
+    t = c.get('type')
+    if t:
+        if t not in TYPES:
+            raise ValueError(f'type은 {TYPES} 중 하나: {t}')
+    else:
+        t = 'report' if c.get('kind') == 'report' else 'event'
+    c['type'] = t
+    for k in ('conf', 'score'):
+        raw = c.get(k)
+        c[k] = _clip(raw)
+        if raw not in (None, '') and c[k] is None:
+            warn.append(f'{k} 숫자 아님: {raw}')
+    ax = c.get('axis') or []
+    ax = [ax] if isinstance(ax, str) else list(ax)
+    bad = [a for a in ax if a not in AXES]
+    if bad:
+        warn.append(f'축 밖 이름 버림: {bad}')
+    c['axis'] = [a for a in AXES if a in ax]
+    thr = c.get('thr') if c.get('thr') is not None else c.get('threads')
+    thr = [thr] if isinstance(thr, str) else list(thr or [])
+    known = _known_threads()
+    keep = []
+    for x in thr:
+        if x in known or (isinstance(x, str) and x.startswith('new:') and len(x) > 4):
+            if x not in keep:
+                keep.append(x)
+        else:
+            warn.append(f'모르는 실 버림: {x}')
+    c['thr'] = keep
+    c.pop('threads', None)
+    c.setdefault('window', None)
+    st = c.get('stance')
+    if st in (None, ''):
+        c['stance'] = None
+    else:
+        st = STANCE_ALIAS.get(st, st)
+        if st not in STANCES:
+            warn.append(f'stance 모름: {st}')
+            st = None
+        c['stance'] = st
+    src = c.get('src')
+    if isinstance(src, dict):
+        src = [src]
+    rows = []
+    for x in src or []:
+        if isinstance(x, dict):
+            rows.append({k: x.get(k) for k in ('name', 'url', 'grade', 'src_key') if x.get(k) is not None})
+    if not rows and typed and c.get('src_key'):
+        rows = [{'src_key': c['src_key'], 'grade': c.get('grade'), 'name': c.get('title')}]
+    c['src'] = rows
+    c['members'] = list(c.get('members') or [])
+    rep = c.get('report')
+    if rep is not None:
+        if not isinstance(rep, dict):
+            warn.append('report가 객체 아님 — 버림')
+            rep = None
+        else:
+            rep = dict(rep)
+            v = rep.get('view')
+            if isinstance(v, dict):  # S3 풍부한 칸 {rating,target,estimate}
+                rep['view'] = {k: VIEW_ALIAS.get(x, x) for k, x in v.items()}
+            elif v is not None:
+                v = VIEW_ALIAS.get(v, v)
+                if v not in VIEWS:
+                    warn.append(f'report.view 모름: {v}')
+                    v = 'none'
+                rep['view'] = v
+            if rep.get('read') not in (None, 'full', 'abstract'):
+                warn.append(f"report.read 모름: {rep.get('read')}")
+                rep['read'] = None
+    c['report'] = rep
+    nums = []
+    for n in c.get('nums') or []:
+        if isinstance(n, dict) and 'v' not in n and 'value' in n:  # S3 모양 {label,value,unit,asof,page} → S2 이름
+            n = dict(n)
+            n['v'] = n.pop('value')
+            n.setdefault('u', n.pop('unit', None))
+            n.setdefault('what', n.pop('label', None))
+            n.setdefault('date', n.pop('asof', None))
+        nums.append(n)
+    c['nums'] = nums
+    if warn:
+        c['_warn'] = warn
+    return c
+
+
+def _cap_key(c):
+    if c['type'] == 'report':
+        g = c.get('grade') or (c.get('report') or {}).get('grade')
+        return ('report', g) if g in REPORT_CAPS else None
+    return (c['type'], None) if c['type'] in TYPE_CAPS else None
+
+
+def _cap_of(key):
+    t, g = key
+    return REPORT_CAPS[g] if t == 'report' else TYPE_CAPS[t]
 
 
 def put_cards(cards, events_by_id=None):
     """같은 event_id는 한 번만. 더한 수."""
     have = _have_cards()
     events_by_id = events_by_id or {}
+    del LAST_SKIPPED[:]
     rows = []
+    counts, new_thr = {}, {}
+    def _day(c):
+        return _ts(c['made_at']).astimezone(KST).date().isoformat()
+    def _load_day(day):
+        if day in counts:
+            return
+        counts[day], new_thr[day] = {}, set()
+        for o in _jl(os.path.join(ledger.root(), 'cards', f'{day}.jsonl')):
+            if not o.get('_typed'):
+                continue
+            k = _cap_key(o) if o.get('type') else None
+            if k:
+                counts[day][k] = counts[day].get(k, 0) + 1
+            new_thr[day] |= {x for x in o.get('thr') or [] if x.startswith('new:')}
     for c in cards:
+        typed = bool(isinstance(c, dict) and c.get('type'))
         c = _norm_card(c, events_by_id.get(c.get('event_id')))
         if c['event_id'] in have:
             continue
+        if typed:
+            c['_typed'] = True
+            day = _day(c)
+            _load_day(day)
+            k = _cap_key(c)
+            if k and counts[day].get(k, 0) >= _cap_of(k):
+                LAST_SKIPPED.append({'event_id': c['event_id'], 'why': f'하루 상한 {k[0]}{k[1] or ""} {_cap_of(k)}'})
+                continue
+            fresh = [x for x in c['thr'] if x.startswith('new:') and x not in new_thr[day]]
+            room = max(0, NEW_THR_DAILY - len(new_thr[day]))
+            if len(fresh) > room:
+                drop = fresh[room:]
+                c['thr'] = [x for x in c['thr'] if x not in drop]
+                c.setdefault('_warn', []).append(f'새 실 하루 {NEW_THR_DAILY}개 넘어 버림: {drop}')
+            new_thr[day] |= {x for x in c['thr'] if x.startswith('new:')}
+            if k:
+                counts[day][k] = counts[day].get(k, 0) + 1
         have.add(c['event_id'])
         rows.append(c)
     by_day = {}
@@ -218,7 +390,7 @@ WINDOWS = {
     # 때: (시작 = 기준일 전날/당일 시각, 끝 = 기준일 시각) — 지시서 ③
     'am': ('-1 18:00', '0 05:50'),    # Paper·풍향계·Bridge·Picker
     'pm': ('0 05:50', '0 18:20'),     # TOP100·Active ETF·저녁 점검
-    'week': ('-7 06:00', '0 06:00'),  # SEOKONOMY(토)
+    'week': ('-7 08:32', '0 08:32'),  # 석코노미(토 08:32 week 묶음 → 08:35 제작, S2 1-1 ⑤ 2026-12-07)
 }
 
 
@@ -296,6 +468,13 @@ def load_usage():
         return {}
 
 
+def card_src_keys(c):
+    """카드 하나가 기대는 소스 키들 — 새 판 카드는 src 목록의 src_key마다(사건 카드는 여러 소스를 묶음), 옛 카드는 src_key 하나."""
+    keys = [x.get('src_key') for x in c.get('src') or [] if isinstance(x, dict) and x.get('src_key')]
+    keys = list(dict.fromkeys(keys))
+    return keys or [c.get('src_key') or '?']
+
+
 def usage(weeks=OFF_WEEKS, write=True):
     """소스 키마다 주별 {made, used}. 4주 연속(카드가 있었는데) 쓰인 0 → off 후보.
     예외(이웃 블로그·한경 유료·A 장문 증권사)는 off하지 않고 notify에만."""
@@ -307,13 +486,13 @@ def usage(weeks=OFF_WEEKS, write=True):
     tab = {}
     a_brokers = set()
     for c in cards:
-        k = c.get('src_key') or '?'
         w = _week(_ts(c['made_at']).astimezone(KST).date())
-        row = tab.setdefault(k, {}).setdefault(w, {'made': 0, 'used': 0})
-        row['made'] += 1
-        row['used'] += c['id'] in used_ids
-        if c.get('kind') == 'report' and c.get('grade') == 'A':
-            a_brokers.add(k)
+        for k in card_src_keys(c):
+            row = tab.setdefault(k, {}).setdefault(w, {'made': 0, 'used': 0})
+            row['made'] += 1
+            row['used'] += c['id'] in used_ids
+            if c.get('kind') == 'report' and c.get('grade') == 'A':
+                a_brokers.add(k)
     cur = _week(now().date())
     last = sorted({_week(now().date() - dt.timedelta(weeks=i)) for i in range(1, weeks + 1)})  # 다 지난 주만
     prev = load_usage()
@@ -389,7 +568,44 @@ def selftest():
     assert r['cards_added'] == 1 and r['used_added'] == 1 and r['bad'] == ['c2.json'] and r['queue'] == 0, r
     assert os.path.exists(os.path.join(repo, 'digest', 'queue', 'latest.json'))
     assert r['digests_copied'] >= 3 and not glob.glob(os.path.join(ib, '*.json'))
+    _selftest_brief(ev)
     print('digest selftest 통과 —', tmp)
+
+
+def _selftest_brief(ev):
+    """새 판 칸(S2 1-1) — 옛 카드는 그대로, 새 카드는 고쳐서 받고 상한을 지킨다."""
+    old = get_cards(ids=['card:report:x1'])[0]
+    assert old['type'] == 'report' and old['axis'] == [] and old['conf'] is None and old['src'] == [] and old['report'] is None
+    assert '_typed' not in old
+    n = put_cards([{'event_id': 'cl:t:hbm', 'type': 'event', 'claim': 'HBM 가격이 또 올랐다', 'conf': 130, 'score': '72',
+                    'axis': ['semi', 'bio'], 'thr': ['memory-cycle', 'new:hbm4', 'new:x', 'new:y', 'zzz'], 'stance': '긍정',
+                    'src': [{'name': '갑', 'src_key': 'report:갑증권', 'grade': 'A'}, {'name': '을', 'src_key': 'news:을일보'}],
+                    'members': ['news:n1'], 'nums': [{'label': 'HBM', 'value': '23.5', 'unit': '%', 'asof': '2026-12-07'}]}])
+    assert n == 1, n
+    c = get_cards(ids=['card:cl:t:hbm'])[0]
+    assert c['cls'] == '기타' and c['conf'] == 100 and c['score'] == 72 and c['axis'] == ['semi'] and c['stance'] == 'bull'
+    assert c['thr'] == ['memory-cycle', 'new:hbm4', 'new:x'], c['thr']  # 새 실 하루 2개
+    assert c['nums'][0]['v'] == '23.5' and c['nums'][0]['u'] == '%' and any('모르는 실' in w for w in c['_warn'])
+    assert card_src_keys(c) == ['report:갑증권', 'news:을일보']
+    # 새 실은 같은 날 다음 카드에서도 2개를 넘지 않는다
+    put_cards([{'event_id': 'cl:t:2', 'type': 'event', 'claim': 'x', 'thr': ['new:z', 'new:hbm4']}])
+    assert get_cards(ids=['card:cl:t:2'])[0]['thr'] == ['new:hbm4']
+    # report 칸 통과·view 이름 바꾸기, 리포트 A 하루 5편
+    reps = [{'event_id': f'report:a{i}', 'type': 'report', 'grade': 'A', 'cls': '산업', 'claim': f'논지 {i}',
+             'report': {'broker': '병증권', 'title': 't', 'view': '상향', 'read': 'full'}} for i in range(7)]
+    assert put_cards(reps) == 5 and len(LAST_SKIPPED) == 2
+    assert get_cards(ids=['card:report:a0'])[0]['report']['view'] == 'up'
+    fr = [{'event_id': f'fr:{i}', 'type': 'fringe', 'claim': f'변방 {i}'} for i in range(6)]
+    assert put_cards(fr) == 5
+    try:
+        put_cards([{'event_id': 'x:1', 'type': 'story', 'claim': 'x'}])
+        raise AssertionError('type 검사 안 됨')
+    except ValueError:
+        pass
+    u = usage(write=False)
+    assert 'news:을일보' in u['sources'] and 'report:갑증권' in u['sources']
+    lo, hi = (_at('2026-12-12', x) for x in WINDOWS['week'])
+    assert hi.hour == 8 and hi.minute == 32
 
 
 # ── 서버 장부 ↔ 비공개 저장소 다리(ⓐ, 2026-12-02 A 실행기) ──
@@ -483,9 +699,9 @@ def main():
         print('카드 더함', put_cards(cards, evs))
     elif a.cmd == 'build':
         when = a.when
-        if when == 'auto':  # 서버 작업용: 토 06시대 week, 낮 12시 전 am, 뒤 pm
+        if when == 'auto':  # 서버 작업용: 토 06~09시 week(새 판 08:32), 낮 12시 전 am, 뒤 pm
             n = now()
-            when = 'week' if n.weekday() == 5 and n.hour == 6 else ('am' if n.hour < 12 else 'pm')
+            when = 'week' if n.weekday() == 5 and 6 <= n.hour <= 9 else ('am' if n.hour < 12 else 'pm')
         d = build_digest(when, a.date)
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False))
     elif a.cmd == 'sync':
