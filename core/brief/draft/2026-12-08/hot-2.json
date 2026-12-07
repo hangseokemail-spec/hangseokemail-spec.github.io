@@ -1,0 +1,100 @@
+{
+ "rank": 2,
+ "title": "엔비디아, 법무부 고비 넘자 회계·출하 불씨",
+ "axis": [
+  "ai",
+  "semi"
+ ],
+ "off_axis": false,
+ "window": null,
+ "thr": "export-control",
+ "fact": [
+  "블랜치 법무장관이 엔비디아와 젠슨 황의 범죄 증거는 없다고 밝혔지만, 수사는 엔비디아 칩을 사들인 기업들이 수출통제를 어겼는지로 옮겨 가 계속된다.",
+  "WSJ는 젠슨 황과 메가스피드 임원의 사적 관계 때문에, 청문회에서 ⟦card:cl:2026-12-08:nvda-megaspeed-restate#1⟧ 규모로 언급된 두 회사 거래를 특수관계자 거래로 공시했어야 했을 수 있고 그렇다면 과거 재무제표를 다시 써야 할 수 있다고 보도했다. 회사는 재무상태표 오류는 아니라는 입장이다.",
+  "구매처의 수출통제 위반 수사가 이어지는 가운데 엔비디아가 대만에서 나간 통제 품목 출하가 미국 규정을 지켰는지 재점검한다고 밝히자, 대만 가권지수가 장중 최대 ⟦card:cl:2026-12-08:nvda-taiwan-review#1⟧, TSMC가 ⟦card:cl:2026-12-08:nvda-taiwan-review#3⟧ 넘게 밀렸다.",
+  "증권가는 지배구조 문제가 당분간 실적 이야기를 덮는다며 목표가를 잇달아 낮췄다. 씨티는 매수 의견을 유지한 채 2028년 주당순이익 전망을 ⟦card:cl:2026-12-08:nvda-target-cuts#3⟧ 안팎 내렸고, 베어드는 중국 수요 부진에 따른 GPU 과잉을 경고했다."
+ ],
+ "numrow": [
+  {
+   "label": "엔비디아 12/7 하루",
+   "tok": "⟦px:NVDA|d1|pct1⟧"
+  },
+  {
+   "label": "TSMC ADR 12/7 하루",
+   "tok": "⟦px:TSM|d1|pct1⟧"
+  },
+  {
+   "label": "대만 가권지수 12/7 장중 최대 낙폭",
+   "tok": "⟦card:cl:2026-12-08:nvda-taiwan-review#1⟧"
+  },
+  {
+   "label": "필라델피아 반도체 12/7 하루",
+   "tok": "⟦sox|d1|pct1⟧"
+  }
+ ],
+ "meaning": "법무부 발언으로 경영진이 형사 책임을 지는 꼬리 위험은 줄었지만, 시장이 엔비디아에 매기는 할인은 사라지지 않고 '언제 끝날지 모르는 서류 문제'로 모양을 바꿨다. 수사의 초점이 칩을 산 쪽으로 옮겨 갔다는 것은 엔비디아가 피고석에서 증인석으로 물러났다는 의미지만, 구매처가 규정을 어겼다면 그 매출이 얼마나 이어질지, 앞으로 출하 승인이 얼마나 까다로워질지가 새 질문으로 남는다. 대만 출하 재점검이 대만 증시와 TSMC까지 흔든 것도 같은 맥락이다. 시장은 이 문제를 한 회사의 지배구조가 아니라 대만에서 조립·출하되는 AI 서버 공급망 전체의 통관 위험으로 읽기 시작했다. 메가스피드 건은 재무상태표 숫자를 바꾸지 않더라도 공시 누락이 확인되면 내부통제 약점으로 기록되고, 이미 늦어진 분기 보고서와 겹쳐 기관 투자자의 보유 기준까지 건드릴 수 있다. 씨티가 매수 의견을 지키면서도 목표가를 이익 전망 조정보다 크게 낮춘 것은, 이익이 줄어서라기보다 같은 이익에 매길 배수가 줄었다는 판단으로 읽힌다. 그래서 당분간 엔비디아 주가를 움직이는 것은 AI 수요가 아니라 회계·통관 서류가 언제 깨끗해지느냐이고, 그 답이 나오기 전에는 좋은 수요 소식도 할인을 다 지우지 못할 공산이 크다.",
+ "link": "반도체 축 'export-control' 실의 무게가 칩을 파는 쪽 규제에서 칩을 산 쪽의 위반 수사와 대만 출하 서류로 옮겨 갔다. AI 축에서는 최대 공급사의 할인이 길어지면 'ai-capex' 실의 수혜 기대도 함께 눌릴 수 있다.",
+ "wrong_if": "엔비디아가 늦어진 분기 보고서를 내며 특수관계자 거래를 재작성 없이 정리하고 대만 출하 재점검에서 위반이 없다고 밝힌 뒤에도 주가가 반도체 지수보다 계속 약하면, 할인의 원인은 서류가 아니라 수요(중국 부진·GPU 과잉) 쪽으로 다시 읽어야 한다.",
+ "src": [
+  {
+   "name": "하나증권 미국주식 강재구",
+   "url": "https://www.wsj.com/business/why-jensen-huangs-affair-is-now-an-accounting-nightmare-for-nvidia-4d1b3e27",
+   "grade": "C"
+  },
+  {
+   "name": "한투증권 미국/중국전략 정정영",
+   "url": "https://wallstreetcn.com/livenews/3211183?ivk=1#from=android",
+   "grade": "C"
+  },
+  {
+   "name": "하나 중국/신흥국 전략 김경환",
+   "url": "https://t.me/HANAchina/73528",
+   "grade": "C"
+  },
+  {
+   "name": "급등일보 미국주식🇺🇸 속보·매크로·리서치",
+   "url": "https://t.me/FastStockNewsUSA/25176",
+   "grade": "C"
+  },
+  {
+   "name": "@KobeissiLetter",
+   "url": "https://x.com/KobeissiLetter/status/2129601515660935339",
+   "grade": "D"
+  },
+  {
+   "name": "TNBfolio",
+   "url": "https://t.me/TNBfolio/72263",
+   "grade": "D"
+  }
+ ],
+ "cards": [
+  "cl:2026-12-08:nvda-doj-no-evidence",
+  "cl:2026-12-08:nvda-megaspeed-restate",
+  "cl:2026-12-08:nvda-taiwan-review",
+  "cl:2026-12-08:nvda-target-cuts"
+ ],
+ "conf": 80,
+ "by": "축-ai",
+ "research": 0,
+ "pred": {
+  "kind": "predict",
+  "id": "P-brief-2026-12-08-12",
+  "ed": "2026-12-08",
+  "area": "brief-front",
+  "seat": "축-ai",
+  "claim": "회계·출하 서류 불확실성이 이어져 엔비디아가 12/11까지 12/7 종가 대비 반도체 ETF(SMH)보다 같거나 못한 성과를 낸다.",
+  "axis": "semi",
+  "thread": "export-control",
+  "horizon": "1w",
+  "confidence": 0.55,
+  "check": {
+   "series": "px:NVDA",
+   "op": "<=",
+   "value": 0,
+   "by": "2026-12-11",
+   "measure": "rel",
+   "ref": "2026-12-07",
+   "vs": "px:SMH"
+  }
+ }
+}
