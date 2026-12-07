@@ -13,10 +13,14 @@
   ① 들어온 함 넣기: 서버 /srv/seoks/data/earnings/inbox/*.txt(GPT·제미나이) + 드라이브 어닝콜/_inbox/*.txt(석스님 손)
   ② 새 콜(발표 14일 안): 재시도 간격 D+1·2·4·7·14
   ③ 메우기: 시총 순서로 각 회사 최근 콜 → 그 앞 콜(--back)
-  R1 Alpha Vantage EARNINGS_CALL_TRANSCRIPT(ALPHAVANTAGE_KEY, 무료 하루 25회 → 23회). 발표일·회계 분기는 SEC 8-K 2.02(외국 기업은 TOP100 earn, 최근 1콜만).
+  길 순서(12/8 O-hq-어닝콜보조길): R1b Equibles(EQUIBLES_KEY, 하루 100회 통 중 서버 몫 — core/ops/quota.json) → R1 Alpha Vantage
+  EARNINGS_CALL_TRANSCRIPT(ALPHAVANTAGE_KEY, 무료 하루 25회 → 23회, 서버만). R1a ROIC.AI(ROIC_KEY)는 서버 키가 들어오고 응답 모양을 --probe로
+  확인한 뒤 켠다(지금은 claude.ai ROIC 커넥터를 계정 A 당일 작업이 씀). quota.json의 잠금 창(12/18 06:00~09:00 KST 등)에는 그 원천을 안 씀.
+  발표일·회계 분기는 SEC 8-K 2.02(외국 기업은 TOP100 earn, 최근 1콜만).
 기록(원문 없음, 드라이브 어닝콜/에도): _status.json · _coverage.json(칸마다 결과) · _missing.json(빈 칸 — GPT·제미나이 몫) · _routes.jsonl(시도 모두)
 
-  collect.py --ledger <seoks-ledger> [--top 100] [--back 3] [--tickers MSFT,GOOGL] [--state DIR] [--no-drive]
+  collect.py --ledger <seoks-ledger> [--top 100] [--back 3] [--tickers MSFT,GOOGL] [--state DIR] [--no-drive] [--probe N]
+  --probe N: 줄의 빈 칸 N개만 Equibles로 받아 보고 응답 모양(쪽수·발언 수·직함·단어)을 digest/calls/_probe_equibles.json에(원문 없음)
 """
 import argparse, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
@@ -24,6 +28,8 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 DRIVE_BASE = 'AI/경제 리포트함/어닝콜'
 WORK = os.environ.get('EARN_WORK', '/srv/seoks/data/earnings')  # GPT·제미나이가 넣는 inbox/, 빈 칸 목록 _missing.json
 AV_CAP = 23
+QUOTA_BOOK = os.path.join(HUB, 'core', 'ops', 'quota.json')   # 원천별 한도·몫·잠금(서버·계정 A·B가 한 통을 나눠 씀)
+EQ_BASE = 'https://api.equibles.com/v1'
 AV_GAP = 2.5  # 무료 키는 초당 1회 — 넉넉히
 RETRY_DAYS = [1, 2, 4, 7, 14]  # 새 콜: 첫 시도 뒤 이만큼 지나서 다시
 OLD_RETRY = 14                 # 지난 콜이 비면 14일 뒤 한 번 더, 그다음 빈 칸 확정
@@ -208,14 +214,18 @@ def sec_calls(sym, back, cache_dir):
 
 # ---------- R1 Alpha Vantage ----------
 class Quota:
-    def __init__(self, state):
-        self.p = os.path.join(state, 'av_quota.json') if state else None
+    def __init__(self, state, name='av', cap=AV_CAP):
+        self.p = os.path.join(state, f'{name}_quota.json') if state else None
         self.d = jload(self.p, {}) if self.p else {}
         self.day = dt.datetime.now(UTC).strftime('%Y-%m-%d')
+        self.cap = cap
         self.blocked = False
 
     def left(self):
-        return 0 if self.blocked else AV_CAP - self.d.get(self.day, 0)
+        return 0 if self.blocked else max(0, self.cap - self.d.get(self.day, 0))
+
+    def used(self):
+        return self.d.get(self.day, 0)
 
     def use(self):
         self.d = {self.day: self.d.get(self.day, 0) + 1}
@@ -250,6 +260,78 @@ def prev_q(q):
     return f'{y - 1}Q4' if n == 1 else f'{y}Q{n - 1}'
 
 
+# ---------- 한도 장부(core/ops/quota.json) ----------
+def quota_book():
+    return jload(QUOTA_BOOK, {})
+
+
+def server_cap(src, default):
+    try:
+        return int(quota_book()['sources'][src]['share']['server'])
+    except Exception:
+        return default
+
+
+def locked(src, who='server', now=None):
+    """잠금 창 안이고 그 창이 who에게 열려 있지 않으면 이유 글."""
+    now = now or dt.datetime.now(UTC)
+    for lk in quota_book().get('locks', []):
+        if src not in lk.get('sources', []) or who in lk.get('only', []):
+            continue
+        try:
+            a, b = dt.datetime.fromisoformat(lk['from']), dt.datetime.fromisoformat(lk['to'])
+        except Exception:
+            continue
+        if a <= now <= b:
+            return f"잠금 {lk['from']}~{lk['to']} ({lk.get('why', '')})"
+    return None
+
+
+# ---------- R1b Equibles ----------
+def eq_transcript(sym, fiscal, key, quota):
+    """(turns|None, url, result, note, meta). fiscal='2027Q1'(회사 회계 기준 — Equibles도 회사 회계). 쪽마다 1회 셈(limit 200)."""
+    fy, q = fiscal[:4], fiscal[-1]
+    base = f'{EQ_BASE}/stocks/{urllib.parse.quote(sym)}/earnings-calls/{fy}/{q}/speakers'
+    turns, offset, meta, pages = [], 0, {}, 0
+    while True:
+        if quota.left() <= 0:
+            return None, base, 'limit', '서버 몫 다 씀', meta
+        req = urllib.request.Request(f'{base}?limit=200&offset={offset}',
+                                     headers={'Authorization': 'Bearer ' + key, 'User-Agent': 'seoks-research'})
+        try:
+            r = urllib.request.urlopen(req, timeout=40)
+            d = json.loads(r.read().decode('utf-8', 'replace'))
+            quota.use()
+            pages += 1
+        except urllib.error.HTTPError as e:
+            if e.code < 500:
+                quota.use()
+            if e.code == 404:
+                return None, base, 'empty', '404', meta
+            if e.code == 429:
+                quota.blocked = True
+                return None, base, 'limit', '429', meta
+            if e.code in (401, 403):
+                quota.blocked = True
+                return None, base, 'error 키', str(e.code), meta
+            return None, base, f'error {e.code}', '', meta
+        except Exception as e:
+            return None, base, f'error {type(e).__name__}', '', meta
+        if not meta:
+            meta = {k: d.get(k) for k in ('callDate', 'eventTitle', 'totalTurnCount', 'isFiledRecord', 'hasSpeakerLabels', 'fiscalYear', 'fiscalQuarter')}
+        for t in d.get('data') or []:
+            turns.append({'speaker': t.get('speakerName') or f"Speaker {t.get('speakerIndex')}", 'title': t.get('speakerRole') or '',
+                          'content': t.get('text') or ''})
+        if not d.get('hasMore') or not d.get('data') or pages >= 5:
+            break
+        offset += d.get('turnCount') or len(d.get('data') or [])
+        time.sleep(1.0)
+    meta['pages'] = pages
+    if meta.get('isFiledRecord'):
+        return None, base, 'empty', '회사가 낸 요약본(받아쓰기 아님)', meta
+    return (turns or None), base, ('ok' if turns else 'empty'), '', meta
+
+
 # ---------- 나누기·쓰기 ----------
 def to_rows(turns):
     rows = []
@@ -264,10 +346,20 @@ def to_rows(turns):
     return rows
 
 
+QA_CUE = re.compile(r"question[- ]and[- ]answer|q\s*&\s*a\b|first question|open (?:up )?the (?:call|line|floor)s? (?:up )?(?:to|for) questions|"
+                    r"(?:take|begin|start) (?:our |the )?(?:first )?questions?|introduce the first questioner|questions from analysts", re.I)
+
+
 def split(rows):
     qa = next((i for i, r in enumerate(rows) if re.search(r'analyst', r['role'] + ' ' + r['speaker'], re.I)), None)
     if qa is not None and qa > 0 and re.search(r'operator', rows[qa - 1]['role'] + rows[qa - 1]['speaker'], re.I):
         qa -= 1
+    if qa is None:  # 직함이 없는 녹취(ROIC·회사 게시본 등): 사회자의 질문 안내에서 나눔(12/8)
+        for k, r in enumerate(rows[1:], 1):
+            if QA_CUE.search(r['text'][:600]):
+                op = re.search(r'operator|moderator', r['speaker'] + r['role'], re.I)
+                qa = k if op else (k + 1 if k + 1 < len(rows) else None)
+                break
     return (rows, []) if qa is None else (rows[:qa], rows[qa:])
 
 
@@ -409,8 +501,10 @@ def main():
     ap.add_argument('--back', type=int, default=3, help='최근 콜 앞으로 몇 분기 더 메울지')
     ap.add_argument('--state', default='')
     ap.add_argument('--no-drive', action='store_true')
+    ap.add_argument('--probe', type=int, default=0, help='Equibles로 빈 칸 N개만 시험(AV 안 씀)')
     a = ap.parse_args()
     key = (os.environ.get('ALPHAVANTAGE_KEY') or '').strip()
+    eq_key = (os.environ.get('EQUIBLES_KEY') or '').strip()
     out = os.path.join(a.ledger, 'digest', 'calls')
     os.makedirs(out, exist_ok=True)
     state = a.state or os.path.join(out, '.state')
@@ -423,11 +517,14 @@ def main():
     except OSError:
         inbox = None
     quota = Quota(state)
+    eq_quota = Quota(state, 'eq', server_cap('equibles', 60))
+    if a.probe:
+        key = ''  # 시험은 Equibles만
     qmap = jload(os.path.join(state, 'av_qmap.json'), {})      # 티커별로 맞은 분기 방식(fiscal|calendar)
     cov_p = os.path.join(out, '_coverage.json')
     cov = jload(cov_p, {})                                    # 'SYM|발표일' → {result, tries:[날짜], …}
     status = {'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'contract': 'claude/어닝콜-받는자리-계약-2026-12-05.md',
-              'got': [], 'inbox': [], 'av': {}}
+              'got': [], 'inbox': [], 'av': {}, 'eq': {}}
     routes = open(os.path.join(out, '_routes.jsonl'), 'a', encoding='utf-8')
 
     def log(**kw):
@@ -489,15 +586,52 @@ def main():
         order = sorted(new, key=lambda c: c['rank']) + sorted(old, key=lambda c: (c['depth'], c['rank']))
         queue = [c for c in order if due(c)]
 
-        # ②·③ Alpha Vantage
+        # ②·③ R1b Equibles → R1 Alpha Vantage
+        eq_lock = locked('equibles')
+        if not eq_key:
+            status['eq']['stop'] = 'EQUIBLES_KEY 없음'
+        elif eq_lock:
+            status['eq']['stop'] = eq_lock
+        probe = []
+        if a.probe:
+            queue = queue[:a.probe]
         for c in queue:
+            k = f"{c['sym']}|{c['call_date']}"
+            ev = cov.get(k, {}).get('eq_empty')
+            eq_skip = bool(ev) and (TODAY - dt.date.fromisoformat(ev)).days < OLD_RETRY and not a.probe
+            if eq_key and not eq_lock and eq_quota.left() > 0 and not eq_skip:
+                t0 = time.time()
+                turns, url, res, note, meta = eq_transcript(c['sym'], c['fiscal'], eq_key, eq_quota)
+                log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result=res,
+                    ms=int((time.time() - t0) * 1000), note=note)
+                if a.probe:
+                    rws0 = to_rows(turns or [])
+                    pr0, qa0 = split(rws0) if rws0 else ([], [])
+                    probe.append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal': c['fiscal'], 'result': res, 'note': note,
+                                  'meta': meta, 'turns': len(rws0), 'qa_turns': len(qa0), 'words': sum(len(r['text'].split()) for r in rws0),
+                                  'roles': sorted({r['role'] for r in rws0 if r['role']})[:12],
+                                  'q_check': q_check_of(pr0, c['q_num']) if pr0 and c.get('q_num') else None})
+                if res in ('limit', 'error 키'):
+                    status['eq']['stop'] = f'{res}: {note}'
+                elif res == 'empty':
+                    cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()  # 14일 안에는 Equibles를 다시 안 물음
+                if turns:
+                    rws = to_rows(turns)
+                    res2 = write_call(c, rws, 'Equibles API(earnings-calls speakers)', url, 'R1b-equibles', out, stage,
+                                      {'eq_meta': {x: meta.get(x) for x in ('callDate', 'eventTitle', 'hasSpeakerLabels', 'pages')}})
+                    cov[k] = {'result': 'ok', 'route': 'R1b-equibles', 'fiscal_q': c['fiscal_q'], 'q_check': res2['q_check']}
+                    status['got'].append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal_q': c['fiscal_q'], **res2})
+                    continue
+            if a.probe:
+                continue
             if not key:
                 status['av']['stop'] = 'ALPHAVANTAGE_KEY 없음'
-                break
+                continue
             if quota.left() <= 0:
-                status['av']['stop'] = 'limit' if quota.blocked else f'오늘 {AV_CAP}회 다 씀'
-                break
-            k = f"{c['sym']}|{c['call_date']}"
+                status['av']['stop'] = status['av'].get('stop') or ('limit' if quota.blocked else f'오늘 {AV_CAP}회 다 씀')
+                if not (eq_key and not eq_lock and eq_quota.left() > 0):
+                    break
+                continue
             mode = qmap.get(c['sym'])
             cands = [c['fiscal'], c['calendar']] if mode != 'calendar' else [c['calendar'], c['fiscal']]
             if not mode:
@@ -525,6 +659,8 @@ def main():
                     got_q = q
                     break
             if quota.blocked and not turns:
+                if eq_key and not eq_lock and eq_quota.left() > 0:
+                    continue
                 break
             v = cov.setdefault(k, {})
             if turns:
@@ -568,8 +704,11 @@ def main():
                           or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")))
         status['progress'] = {'cells': total, 'have': have, 'latest_have': have_latest, 'latest_of': len(latest),
                               'missing': len(missing), 'queue_left': max(0, len([c for c in order if due(c)])),
-                              'av_used_today': AV_CAP - quota.left() if not quota.blocked else 'blocked'}
+                              'av_used_today': AV_CAP - quota.left() if not quota.blocked else 'blocked',
+                              'eq_used_today': eq_quota.used(), 'eq_cap': eq_quota.cap}
         jsave(cov_p, cov)
+        if a.probe:
+            jsave(os.path.join(out, '_probe_equibles.json'), {'at': status['at'], 'n': a.probe, 'eq_used': eq_quota.used(), 'items': probe})
         jsave(os.path.join(state, 'av_qmap.json'), qmap)
         jsave(os.path.join(out, '_missing.json'), {'at': status['at'], 'items': missing})
         jsave(os.path.join(out, '_status.json'), status)

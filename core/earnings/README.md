@@ -18,6 +18,13 @@
 - 발표일·회계 분기: SEC 8-K 2.02(같은 분기 고침 공시 45일 안은 하나로) + 최근 10-K 결산월. 외국 기업(6-K)은 TOP100 `earn`으로 최근 1콜만 — 앞 분기는 빈 칸 목록으로.
 - 속도: 100곳×4분기 ≈ 400칸, 하루 23회 → 최근 콜 약 5일, 전부 약 3주(1월 하순 실적 시즌 전에 끝).
 
+## 2-1. 12/8 더한 것 (O-hq-어닝콜보조길·O-hq-실적레이더)
+- **R1b Equibles**(`EQUIBLES_KEY`): `GET https://api.equibles.com/v1/stocks/<티커>/earnings-calls/<회계연도>/<분기>/speakers?limit=200&offset=` (Bearer 머리, 쪽마다 1회, 회사 회계 기준). 새 콜·지난 콜 모두 Equibles → Alpha Vantage 순서. 빈 응답·회사 요약본(`isFiledRecord`)은 14일 안 다시 안 물음. 몫·잠금은 **`core/ops/quota.json`**(서버 하루 60, 12/18 06:00~09:00 잠금). 시험 `--probe N` → `_probe_equibles.json`.
+- **R1a ROIC.AI**: 서버 키 미정 — 지금은 claude.ai ROIC 커넥터(`mcp__Roic_MCP__*`, 무료 = 회사당 최근 2콜, 분당 5)를 계정 A 당일 작업이 씀. 키가 들어오면 `company-events?identifier=…&content=transcript` 응답 모양을 probe로 본 뒤 켬.
+- 직함 없는 녹취(ROIC·회사 게시본)는 사회자의 질문 안내에서 Q&A를 나눔(`split`).
+- **`import_drive.py`**: 계정 B 크롬 수집분(드라이브 `AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*`)을 정리본으로 합침 — 서버 한 번 작업 `earnings-import-drive`, 결과 `_import_drive.json`. 앞으로 크롬은 빈 칸 메우기만(아래 3절 틀로 `어닝콜/_inbox/`).
+- **`watch.py`**(서버 `earnings-watch`, 실적 당일 2분마다): SEC 8-K 2.02 보도자료 → 숫자 줄·가이던스 문장(코드), IR 준비 원고 → seoks-ledger `digest/calls/live/<미 동부 날짜>-<티커>/`(status·press·prepared). 녹취록은 안 받음(당일 창은 계정 A 몫). 리허설 `--date <지난 발표일>`.
+
 ## 3. 들어온 함 틀 (GPT·제미나이·석스님 손 공통)
 파일 이름 `<티커>-<발표일>.txt`, 맨 위 머리 줄 + 발언 줄(빈 줄로 나눔):
 ```

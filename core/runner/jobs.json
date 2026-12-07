@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 06:45 KST — earnings-import-drive(계정 B 드라이브 녹취록 합치기, 한 번) 더함 — O-hq-실적레이더",
+ "updated": "2026-12-08 07:25 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
  "lanes": [
   "codex",
   "live-chart",
@@ -4299,7 +4299,9 @@
     "KIWOOM_APP_KEY",
     "KIWOOM_APP_SECRET",
     "TMDB_API_KEY",
-    "KOBIS_API_KEY"
+    "KOBIS_API_KEY",
+    "EQUIBLES_KEY",
+    "ROIC_KEY"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
@@ -6370,7 +6372,8 @@
     "SEC_UA",
     "GDRIVE_RCLONE_TOKEN",
     "GDRIVE_CLIENT_ID",
-    "GDRIVE_CLIENT_SECRET"
+    "GDRIVE_CLIENT_SECRET",
+    "EQUIBLES_KEY"
    ],
    "commit": {
     "paths": [
@@ -6382,7 +6385,7 @@
    "where_why": "키(ALPHAVANTAGE_KEY)와 드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리·rclone)",
-   "note": "O-hq-어닝콜수집 — 12/5 12:07 석스님 \"바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI\": 받는 자리 계약 그대로(원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/). 매일 09:40(UTC 날 바뀐 뒤 — Alpha Vantage 무료 23회)·17:10(들어온 함·남은 한도), 12/5만 13:20·13:35 한 번 더(once — 13:20은 초당 1회 넘김 안내에 멈춤, 간격 2.5초로 고침). 순서: 들어온 함(서버 /srv/seoks/data/earnings/inbox·드라이브 어닝콜/_inbox) → 새 콜(14일 안, D+1·2·4·7·14) → 메우기(시총 1~100 최근 콜 → 앞 3분기). 지난 콜은 backfill:true — 새 판 저녁 소화는 backfill:false만 카드. 빈 칸 _missing.json(서버·드라이브) → GPT·제미나이. kick core/runner/kick/earnings-collect.txt. 12/5 11:00·11:25 시험 3콜 성공. 규칙 core/earnings/README.md",
+   "note": "O-hq-어닝콜수집 — 12/5 12:07 석스님 \"바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI\": 받는 자리 계약 그대로(원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/). 매일 09:40(UTC 날 바뀐 뒤 — Alpha Vantage 무료 23회)·17:10(들어온 함·남은 한도), 12/5만 13:20·13:35 한 번 더(once — 13:20은 초당 1회 넘김 안내에 멈춤, 간격 2.5초로 고침). 순서: 들어온 함(서버 /srv/seoks/data/earnings/inbox·드라이브 어닝콜/_inbox) → 새 콜(14일 안, D+1·2·4·7·14) → 메우기(시총 1~100 최근 콜 → 앞 3분기). 지난 콜은 backfill:true — 새 판 저녁 소화는 backfill:false만 카드. 빈 칸 _missing.json(서버·드라이브) → GPT·제미나이. kick core/runner/kick/earnings-collect.txt. 12/5 11:00·11:25 시험 3콜 성공. 규칙 core/earnings/README.md · 12/8 O-hq-어닝콜보조길: R1b Equibles(EQUIBLES_KEY, 서버 몫 하루 60 — core/ops/quota.json) → R1 Alpha Vantage 순서, 빈 응답은 14일 안 다시 안 물음, quota.json 잠금 창(12/18 06:00~09:00)엔 Equibles 안 씀",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -6437,6 +6440,112 @@
    ],
    "need_1201": "아니오",
    "note": "O-hq-실적레이더 1번(12/8): 계정 B가 12/6 석스님 크롬으로 받은 녹취록(드라이브 AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*) → seoks-ledger digest/calls/<발표일>-<티커>.json(받는 자리 계약 칸, backfill:true, route b-drive-equibles|roic, text_path=02 원문 자리 — 원문 다시 복사 안 함) + _coverage.json '있음'. 발표일은 SEC 8-K 2.02 회계 분기에 맞춰 수집기 칸 열쇠와 같게. 같은 티커 ±10일 정리본이 있으면 건너뜀. 품질 3,000단어·Q&A 표지·끝 잘림 — 어긋난 것은 _import_drive.json fail(빈 칸 메우기 몫). 둘째 줄 collect.py는 ALPHAVANTAGE_KEY 없이 돌아 Alpha Vantage를 쓰지 않고 진행 수(_status.json progress·queue)만 다시 셈 — av.stop '키 없음'은 이 작업 표시, 09:40 정시가 덮어씀. 다시 하려면 kick/earnings-import-drive.txt를 고침(같은 콜은 건너뛰므로 여러 번 돌아도 됨)"
+  },
+  {
+   "name": "earnings-probe-equibles",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "once": "2026-12-08T07:30",
+   "once_until": "2026-12-08T13:00",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\" --probe 3 --no-drive"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "Equibles 녹취 시험 3콜 {kst_date} {kst_hm}(서버) — O-hq-어닝콜보조길",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "EQUIBLES_KEY가 서버에만",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-probe-equibles.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-어닝콜보조길 --probe 3(12/8 석스님 EQUIBLES_KEY 넣음): 수집기 줄의 빈 칸 3개만 Equibles(/v1/stocks/<티커>/earnings-calls/<회계연도>/<분기>/speakers)로 받아 응답 모양(쪽수·발언 수·직함·단어·분기 일치)을 seoks-ledger digest/calls/_probe_equibles.json에(원문 없음), 받은 콜은 정리본으로. Alpha Vantage 안 씀. 다시 하려면 kick 파일을 고침"
+  },
+  {
+   "name": "earnings-watch",
+   "lane": "signal",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "cron": [
+    "50-58/2 5 18 12 *",
+    "*/2 6-8 18 12 *",
+    "0 9 18 12 *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym MU"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls/live"
+    ],
+    "message": "실적 당일 감시 MU {kst_hm}(서버 earnings-watch) — O-hq-실적레이더"
+   },
+   "where": "server",
+   "where_why": "SEC·IR 페이지를 2분마다 — 클라우드 작업실은 SEC가 막힐 때가 있음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 2~4번)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-watch.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-실적레이더 첫 가동 = MU FQ1-27(미 12/17 장 뒤 → 한국 12/18 06:01 보도자료·06:30 콜): 12/18 05:50~09:00 KST 2분마다 EDGAR MU 8-K(2.02) → EX-99.1 글·숫자 줄·가이던스 문장(코드) + Micron IR 준비 원고(있으면) → 비공개 seoks-ledger digest/calls/live/2026-12-17-MU/status.json(stage waiting→press→prepared)·press.json. 바뀐 것 없으면 파일을 안 고쳐 커밋 없음. 녹취록은 여기서 안 받음(06~09시 ROIC·Equibles는 계정 A 당일 작업 전용 — core/ops/quota.json 잠금, 그 뒤 earnings-collect). 카드 작성 예약(계정 A, 12/18 06:35)이 status.json을 읽음. 다른 회사로 쓸 때는 --sym·cron만 바꿈"
+  },
+  {
+   "name": "earnings-watch-rehearsal",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "once": "2026-12-15T06:00",
+   "once_until": "2026-12-15T12:00",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym MU --date 2026-09-30"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls/live"
+    ],
+    "message": "MU 리허설(FQ4 9/30 자료) {kst_hm}(서버) — O-hq-실적레이더",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "당일과 같은 자리에서 시험",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "O-hq-실적레이더 12/15 리허설: MU FQ4(미 2026-09-30) 8-K를 '오늘 나온 것'처럼 다시 돌려 digest/calls/live/2026-09-30-MU-rehearsal/ — 같은 날 계정 A 리허설 세션이 이 파일로 1차 카드를 07:40까지 써 봄(12/8 작업실 시험: 보도자료 숫자 줄 8·가이던스 8·표 줄 120 잡힘)"
   },
   {
    "name": "agent-tasks",

@@ -44,6 +44,8 @@ INFO = {
     'ONESIGNAL_KEY': ('OneSignal 알림 키(풍향계)', 'sudo seoks-secret ONESIGNAL_KEY', 'OneSignal 대시보드 > Settings > Keys & IDs'),
     'DATA_GO_KR_KEY': ('공공데이터포털 키(관세청 수출입·증권상품시세)', 'sudo seoks-secret DATA_GO_KR_KEY', 'data.go.kr > 마이페이지 > 일반 인증키(Decoding) — 새 키는 등록까지 1시간~하루 걸릴 수 있음'),
     'ALPHAVANTAGE_KEY': ('Alpha Vantage 무료 키(실적 콜 녹취)', 'sudo seoks-secret ALPHAVANTAGE_KEY', 'alphavantage.co > Get Free API Key'),
+    'EQUIBLES_KEY': ('Equibles 무료 키(어닝콜 녹취 — 하루 100회, MCP와 같은 통)', 'sudo seoks-secret EQUIBLES_KEY', 'equibles.com > Dashboard > API keys(전체 키를 만들 때 복사)'),
+    'ROIC_KEY': ('ROIC.AI 키(새 어닝콜 녹취 — 무료는 회사당 최근 2콜)', 'sudo seoks-secret ROIC_KEY', 'roic.ai > API'),
     'SEC_UA': ('SEC 접속 이름(이름 + 메일)', 'sudo seoks-secret SEC_UA', '"Seoks Research 메일주소" 형식 — 키 아님'),
     'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
     'TMDB_API_KEY': ('TMDB API 키(v3, 단골 책방 영상)', 'sudo seoks-secret TMDB_API_KEY', 'themoviedb.org > 설정 > API > API 키(짧은 v3 키)'),
@@ -158,6 +160,16 @@ def c_alphav(v):  # 12/2 실적 콜 녹취 시험용(무료 하루 25회 — 확
     if 'Invalid API' in t or 'apikey is invalid' in t:
         return 'bad', None
     return 'err', None  # 'Note'·'Information'(한도)은 err
+
+
+def c_equibles(v):  # 12/8 O-hq-어닝콜보조길 — 확인 1회(하루 100회 통에서 1)
+    code, _, _ = http('https://api.equibles.com/v1/stocks/AAPL/prices?limit=1', {'Authorization': 'Bearer ' + v})
+    return by_status(code, bad_codes=(401, 403)), None
+
+
+def c_roic(v):  # 12/8 — 목록 1건만(무료 분당 5회)
+    code, _, _ = http('https://api.roic.ai/v3.0.0/company-events?identifier=NASDAQ:AAPL&limit=1&apikey=' + urllib.parse.quote(v))
+    return by_status(code, bad_codes=(401, 403)), None
 
 
 def c_secua(v):  # 12/2 SEC는 키 대신 접속 이름(이름 + 메일)을 요구
@@ -307,9 +319,9 @@ def run_checks():
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
             ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
-            ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('SEC_UA', c_secua),
+            ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
-    ALWAYS = {'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
+    ALWAYS = {'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
         if not v or (used is not None and name not in used and name not in ALWAYS):

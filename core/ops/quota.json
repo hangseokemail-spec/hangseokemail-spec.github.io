@@ -1,0 +1,29 @@
+{
+ "about": "원천 한도 장부 — 서버·계정 A·계정 B가 같은 계정·같은 한도 통을 나눠 쓴다(12/8 석스님: 계정 B도 같은 사람이라 ROIC 커넥터·Equibles·Alpha Vantage가 같은 한도). 지휘 본부만 고친다. 쓴 쪽이 쓴 수를 남긴다: 서버 = seoks-ledger digest/calls/_status.json progress(eq_used_today·av_used_today) · 계정 A 작업 = 결과 파일의 calls_used 칸 · 계정 B = core/b/results/ 결과 파일의 calls_used 칸. 몫을 넘기면 멈추고 기록(core/b/CHANNEL.md).",
+ "updated": "2026-12-08 07:20 KST — 처음 만듦(O-hq-실적레이더·O-hq-어닝콜보조길)",
+ "sources": {
+  "equibles": {
+   "limit": {"day": 100, "reset": "00:00 UTC(09:00 KST)", "note": "REST·MCP 한 통. 쪽마다 1회(녹취 limit 200이면 보통 1콜 1회), 400·403·404도 셈, 5xx는 안 셈"},
+   "cap_day": 90,
+   "share": {"server": 60, "A": 15, "B": 15},
+   "who": "server = core/earnings/collect.py R1b(새 콜·지난 콜 메우기) · A = 당일 MU 카드·레이더 시험판(아래 radar_preview) · B = 이웃 카드의 빈 칸만"
+  },
+  "alphavantage": {
+   "limit": {"day": 25, "reset": "UTC 날짜"},
+   "cap_day": 23,
+   "share": {"server": 23, "A": 0, "B": 0},
+   "who": "서버 earnings-collect만(R1, Equibles 다음)"
+  },
+  "roic": {
+   "limit": {"per_min": 5, "depth": "무료 = 회사당 최근 2콜(목록·원문만), 달력은 유료라 막힘"},
+   "use": "새 콜 전용 — 당일 계정 A 작업이 먼저. 다른 날은 B 이웃 카드에 써도 됨(분당 5회 안)",
+   "share": {"server": 0, "A": "당일 우선", "B": "당일 아닌 날, 빈 칸만"},
+   "radar_preview": "레이더 시험판(계정 A, 12/10까지) ROIC 20회 · Equibles는 A 몫(15) 안",
+   "server_key": "ROIC_KEY 서버 미정 — 들어오면 collect.py R1a를 --probe로 응답 모양 확인 뒤 켬"
+  }
+ },
+ "locks": [
+  {"sources": ["roic", "equibles"], "from": "2026-12-18T06:00:00+09:00", "to": "2026-12-18T09:00:00+09:00", "only": ["A"],
+   "why": "MU FQ1-27 실적 당일 — 계정 A 당일 카드 작업 전용(서버 수집기·B는 이 창에 안 씀)"}
+ ]
+}
