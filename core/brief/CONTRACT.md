@@ -11,6 +11,8 @@
 ## 1. 경로 (쓰는 쪽 → 읽는 쪽)
 | 무엇 | 경로 | 쓰는 쪽 | 읽는 쪽 | 공개 |
 |---|---|---|---|---|
+| 덩이 결과·합친 목록 | seoks-ledger `digest/day/<판>/tri/tri-N.jsonl` → `merged.json`(triage.py merge), `fringe.json`(select.py fringe) | 예약 ① am | 예약 ① am | 아니오 |
+| 선정표 | `core/brief/draft/<판>/slate.json`(select.py slate) | 예약 ② | 예약 ②, lock.py --pre | 아니오 |
 | 초안 조각 | `core/brief/draft/<판>/`(hot-N.json·street.json·slate.json·research.jsonl·r1-<자리>.md) | 예약 ②③ | 예약 ②③, lock.py --pre | 아니오(배포 묶음 제외) |
 | 대기판 Front | `core/brief/hold/<판>/front.json` | 예약 ② 의미 쓰기(07:40까지), 편집장이 `meaning`만 덧씀 | lock.py | 아니오 |
 | 대기판 Brief | `core/brief/hold/<판>/brief.json` | 예약 ③ 의장(08:05까지) | lock.py | 아니오 |
@@ -21,8 +23,9 @@
 | 가판대 | `core/brief/hub.json` | release.py | hub.js `hub` 어댑터 | 예 |
 | 보유 암호문 | `core/brief/vault/<판>.json` = `{v,kdf,iter:250000,salt,iv,ct}` | release.py(서버 비밀값 `BRIEF_LOCK_PASS`) | 화면 lock.js | 예(암호문만) |
 | 숫자 지도 | `core/brief/series_map.json` | 사람(본부) | numfill.py, predict.py | 예 |
-| 시험 판 | `core/brief/rehearsal/<판>/{front,brief,locked,edition}.json` | 시험 모드의 모든 단계 | 본부 | 아니오 |
+| 시험 판 | `core/brief/rehearsal/<판>/{front,brief,locked,edition}.json`·`draft/` | 시험 모드의 예약 ②③·lock·release | 본부 | 아니오 |
 | 시험 모드 스위치 | `core/brief/rehearsal/ON` | 본부 | today.py | 아니오 |
+| 시험 소화물 | seoks-ledger `digest/rehearsal/<판>/am.json`·`gist.json`·`tri/`(비공개라 허브 아님) | 시험 모드 예약 ① am | 시험 모드 예약 ②③ | 아니오 |
 | 표본 | `core/brief/sample/2026-12-08.json`(공개 판 모양)·`hold-front.json`(토큰 남은 대기판) | 본부 | 화면·코드 시험 | 예 |
 | 소화물 | seoks-ledger `digest/day/<판>/am.json`·`pm.json`·`gist.json`, 사본 `digest/inbox/` | 예약 ① | 예약 ②③④ | 아니오(비공개 저장소) |
 | 정리층 | seoks-ledger `digest/clean/<판>-am/chunk-N.jsonl`+`clean.done` | 서버 brief-clean | 예약 ① | 아니오 |
