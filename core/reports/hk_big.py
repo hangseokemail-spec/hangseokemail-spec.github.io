@@ -113,17 +113,21 @@ def main():
         todo = []
         for it in items:
             t = norm(it['title'])[:10]
-            if any(t and t in h for h in have):
+            if it.get('research_up'):
+                res['n']['skip_have'] += 1
+                res['items'].append({**it, 'st': '이미 있음(research 올림)'})
+            elif any(t and t in h for h in have):
                 res['n']['skip_have'] += 1
                 res['items'].append({**it, 'st': '이미 있음'})
             else:
                 todo.append(it)
         blocked = 0
         try:
-            rows = list_pages(spec['sdate'], spec['edate']) if todo else []
+            need = [it for it in todo if not it.get('idx')]
+            rows = list_pages(spec['sdate'], spec['edate']) if need else []
             res['list_rows'] = len(rows)
             for it in todo:
-                idx = find_idx(it, rows)
+                idx = it.get('idx') or find_idx(it, rows)
                 if not idx:
                     rows2 = list_pages(spec['sdate'], spec['edate'], it['title'][:20])
                     idx = find_idx(it, rows2)
