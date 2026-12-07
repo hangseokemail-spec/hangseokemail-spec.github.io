@@ -686,3 +686,4 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 .tape em{font-style:normal;font-size:13px;font-weight:700;margin-left:2px}
 .src small{color:var(--mute);font-weight:700}
 .axes3 p,.st p,.ew{text-align:left}
+@media (max-width:600px){ .mean p,.fact .fl p,.lede{text-align:left} }
