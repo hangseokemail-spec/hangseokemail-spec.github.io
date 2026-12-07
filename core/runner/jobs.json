@@ -6369,7 +6369,74 @@
     "10 17 * * *"
    ],
    "late_ok_min": 180
-  }
+  },
+ {
+  "name": "agent-tasks",
+  "lane": "codex",
+  "repo": "hangseokemail-spec.github.io",
+  "watch": [
+   {
+    "paths": [
+     "core/agents/tasks/req"
+    ]
+   }
+  ],
+  "once": "2026-12-08T06:25",
+  "cron": [
+   "10,40 22-23 7 12 *"
+  ],
+  "skip_if": "python3 core/agents/tasks/run.py --check",
+  "skip_on": [
+   "cron",
+   "once",
+   "watch",
+   "queue",
+   "after"
+  ],
+  "checkouts": [
+   {
+    "repo": "news-data",
+    "link": "{tmp}/nd"
+   }
+  ],
+  "env": [
+   "TG_API_ID",
+   "TG_API_HASH"
+  ],
+  "env_opt": [
+   "GEMINI_RESEARCH_KEY",
+   "GEMINI_API_KEY"
+  ],
+  "cmd": [
+   "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+   "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — Gemini 일감은 그대로, GPT 일감은 오류로 적힘\"",
+   "python3 core/agents/tasks/run.py"
+  ],
+  "finally": [
+   "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+  ],
+  "timeout_min": 40,
+  "commit": [
+   {
+    "paths": [
+     "core/agents/tasks/out"
+    ],
+    "message": "일감 통로 {kst_date} {kst_hm}(서버 GPT·Gemini)"
+   },
+   {
+    "checkout": "{tmp}/nd",
+    "paths": [
+     "config/codex_auth.enc"
+    ],
+    "message": "Codex 인증 갱신(일감 통로) {kst_date}"
+   }
+  ],
+  "where": "server",
+  "where_why": "Codex 인증·Gemini 키가 서버에만",
+  "mem_mb": 300,
+  "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
+  "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt"
+ }
  ],
  "server": {
   "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
