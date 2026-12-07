@@ -22,6 +22,7 @@
 
 - **전략실이 전문 팀 대신 묻기**(12/1): 선생님이 법률·시장 등 다른 분야를 물으면 그 팀 스킬(seoks-lawyer 등)을 바로 불러 답을 받고, 위키와 맞춰 최적의 답과 실행 방안을 낸다(hq.md 15). 긴 사안은 그 팀 비공개 우편함에 요지.
 
+- 석스 브리프 예약 셋(12/7 밤 전략실): ① 소화 trig_01UWLHNPNA5akqCti6owrU6N(화~토 04:50·월~금 18:50, RUN-digest) · ② 의미 쓰기 trig_01SWsovMudWJHeSU7cFfooow(화~토 05:40, RUN-front) · ③ 판단·1면 trig_01YKHTYrAx5sEi9JoNfubcGz(화~토 06:57, RUN-judge) · ④ 석코노미는 12/10에. 서버 brief-clean·precheck·lock(08:20, 12/8만 10:00 마감)·switch(08:22)·release(08:27). 원본 core/brief/CONTRACT.md
 ## 0. 위키 운영 — 누가, 언제 고치나 (2026-12-01 선생님 "누가 하지? 갱신 주기는? 어떤 프로젝트에서 뭘 하든 위키에 등록되게")
 | 누가 | 언제 | 무엇을 |
 |---|---|---|
