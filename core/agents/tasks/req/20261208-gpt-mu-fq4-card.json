@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gpt-mu-fq4-card",
+ "to": "gpt",
+ "title": "Micron FQ4-26(2026-09-30 발표) 독립 기업 카드 — 사전 표본 대조",
+ "want": "json",
+ "timeout_min": 25,
+ "use": "실적 레이더 점(기업 카드) 표본 대조 — 계정 A·B 카드와 독립으로 같은 분기를 써서 숫자·주장 일치율을 봄(교차), O-hq-실적레이더",
+ "prompt": "너는 실적 카드 작성자다. Micron Technology(MU)의 회계 2026년 4분기 실적(미국 2026-09-30 장 마감 뒤 발표)을 공개 자료로 한 장 카드로 정리하라. 자료: SEC 8-K 보도자료(EX-99.1), Micron IR 발표 자료, 공개된 실적 콜 요약. 숫자는 보도자료에 있는 그대로만, 없으면 null(추정 금지).\n출력 JSON(키 그대로): {\"ticker\":\"MU\",\"fiscal_year\":2026,\"fiscal_quarter\":4,\"call_date\":\"YYYY-MM-DD\",\"source\":\"gpt-web\",\"numbers\":{\"revenue\":\"\",\"revenue_yoy_pct\":null,\"gross_margin_pct\":null,\"op_margin_pct\":null,\"eps\":\"\",\"guide_revenue_mid\":\"\",\"capex\":\"\"},\"claims\":[{\"text\":\"경영진 주장 한국어 한 문장\",\"quote\":\"원문 15단어 미만\",\"where\":\"보도자료|콜 발표|콜 Q&A + 말한 사람\"}],\"mentions\":[{\"company\":\"\",\"relation\":\"customer|supplier|partner|competitor\",\"quote\":\"\",\"where\":\"\"}],\"tone\":{\"demand\":\"up|flat|down\",\"supply\":\"tight|balanced|loose\",\"guide\":\"raise|hold|cut|none\",\"note\":\"한 줄\"},\"watch\":[\"다음 분기에 확인할 것 1~3개\"],\"sources\":[{\"name\":\"\",\"date\":\"YYYY-MM-DD\",\"url\":\"https://...\"}]}\nclaims 5~8개. 인용은 꼭 15단어 미만."
+}

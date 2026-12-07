@@ -1,0 +1,10 @@
+{
+ "id": "20261218-gpt-mu-fq1-card",
+ "to": "gpt",
+ "title": "Micron FQ1-27(미 12/17 발표) 당일 독립 기업 카드 — 계정 A 카드와 대조",
+ "want": "json",
+ "not_before": "2026-12-18T06:40+09:00",
+ "timeout_min": 25,
+ "use": "MU 첫 가동 당일 대조 — 계정 A 1차 카드(07:40 마감)와 숫자·가이던스·주장 대조. 서버가 결과를 푸시하면 A 당일 예약이 07:30쯤 읽음, O-hq-실적레이더",
+ "prompt": "너는 실적 카드 작성자다. Micron Technology(MU)가 미국 2026년 12월 17일(목, 동부 장 마감 뒤) 발표한 회계 2027년 1분기 실적을 지금 나와 있는 공개 자료로 한 장 카드로 정리하라. 자료: SEC 8-K 보도자료(EX-99.1, 약 16:01 ET), Micron IR 'prepared remarks'·발표 자료, 공개된 콜 요약(콜은 16:30 ET). 아직 없는 자료는 쓰지 않는다. 숫자는 보도자료 그대로만, 없으면 null(추정 금지). 특히 다음 분기(FQ2-27) 가이던스 매출·총마진·EPS 범위와 HBM·데이터센터 언급을 빠뜨리지 마라.\n출력 JSON(키 그대로): {\"ticker\":\"MU\",\"fiscal_year\":2027,\"fiscal_quarter\":1,\"call_date\":\"2026-12-17\",\"source\":\"gpt-web\",\"numbers\":{\"revenue\":\"\",\"revenue_yoy_pct\":null,\"gross_margin_pct\":null,\"op_margin_pct\":null,\"eps\":\"\",\"guide_revenue_mid\":\"\",\"capex\":\"\"},\"guidance\":{\"revenue\":\"범위 그대로\",\"gross_margin\":\"\",\"eps\":\"\"},\"claims\":[{\"text\":\"경영진 주장 한국어 한 문장\",\"quote\":\"원문 15단어 미만\",\"where\":\"보도자료|준비 원고|콜 Q&A + 말한 사람\"}],\"mentions\":[{\"company\":\"\",\"relation\":\"customer|supplier|partner|competitor\",\"quote\":\"\",\"where\":\"\"}],\"tone\":{\"demand\":\"up|flat|down\",\"supply\":\"tight|balanced|loose\",\"guide\":\"raise|hold|cut|none\",\"note\":\"한 줄\"},\"watch\":[\"\"],\"sources\":[{\"name\":\"\",\"date\":\"YYYY-MM-DD\",\"url\":\"https://...\"}]}\nclaims 5~8개. 인용은 꼭 15단어 미만."
+}

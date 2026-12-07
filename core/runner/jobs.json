@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 07:25 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
+ "updated": "2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
  "lanes": [
   "codex",
   "live-chart",

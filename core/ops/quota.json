@@ -1,6 +1,6 @@
 {
  "about": "원천 한도 장부 — 서버·계정 A·계정 B가 같은 계정·같은 한도 통을 나눠 쓴다(12/8 석스님: 계정 B도 같은 사람이라 ROIC 커넥터·Equibles·Alpha Vantage가 같은 한도). 지휘 본부만 고친다. 쓴 쪽이 쓴 수를 남긴다: 서버 = seoks-ledger digest/calls/_status.json progress(eq_used_today·av_used_today) · 계정 A 작업 = 결과 파일의 calls_used 칸 · 계정 B = core/b/results/ 결과 파일의 calls_used 칸. 몫을 넘기면 멈추고 기록(core/b/CHANNEL.md).",
- "updated": "2026-12-08 07:20 KST — 처음 만듦(O-hq-실적레이더·O-hq-어닝콜보조길)",
+ "updated": "2026-12-08 06:50 KST — 처음 만듦(O-hq-실적레이더·O-hq-어닝콜보조길)",
  "sources": {
   "equibles": {
    "limit": {"day": 100, "reset": "00:00 UTC(09:00 KST)", "note": "REST·MCP 한 통. 쪽마다 1회(녹취 limit 200이면 보통 1콜 1회), 400·403·404도 셈, 5xx는 안 셈"},

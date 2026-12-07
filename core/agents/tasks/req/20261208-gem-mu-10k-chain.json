@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gem-mu-10k-chain",
+ "to": "gemini",
+ "title": "Micron FY2026 10-K — 고객 집중·공급망 언급 → 밸류 체인 선 후보",
+ "want": "json",
+ "timeout_min": 25,
+ "use": "실적 레이더 선(밸류 체인) 후보 — MU FQ1-27(12/18) 첫 가동 준비, O-hq-실적레이더",
+ "prompt": "너는 공시 읽기 담당이다. Micron Technology(MU)의 가장 최근 연차 보고서 10-K(회계연도 2026, 2026년 10월 전후 SEC 제출)를 SEC EDGAR에서 찾아 읽어라. 특히 Item 1(사업), Item 1A(위험 요인), 매출 집중(major customers·concentration) 주석, 공급망(suppliers, equipment, materials, foundry, packaging) 언급을 본다.\n뽑을 것: 1) 고객 집중 — 매출 10% 넘는 고객 수와 비중(공시 그대로, 이름이 공시돼 있으면 이름), 2) 고객·파트너·공급사·경쟁사로 언급된 회사 이름과 관계, 3) HBM·AI 데이터센터 관련 고객·공급 언급, 4) 공급망 위험(지역·단일 공급원·장비).\n각 항목에 10-K 안 위치(Item 번호·섹션 이름)와 원문 15단어 미만 인용을 단다. 공시에 없는 관계는 넣지 않는다(추정 금지 — 꼭 필요하면 [추정] 표시하고 근거).\n출력 JSON: {\"filing\":{\"form\":\"10-K\",\"fiscal_year\":2026,\"filed\":\"YYYY-MM-DD\",\"url\":\"https://www.sec.gov/...\"},\"customer_concentration\":[{\"who\":\"이름 또는 'Customer A'\",\"share_pct\":숫자|null,\"quote\":\"15단어 미만\",\"where\":\"Item·섹션\"}],\"links\":[{\"company\":\"티커 또는 이름\",\"relation\":\"customer|supplier|partner|competitor\",\"topic\":\"HBM|DRAM|NAND|장비|소재|패키징|기타\",\"quote\":\"15단어 미만\",\"where\":\"Item·섹션\"}],\"supply_risks\":[{\"what\":\"한 줄\",\"quote\":\"15단어 미만\",\"where\":\"\"}]}"
+}
