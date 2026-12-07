@@ -1,0 +1,75 @@
+{
+ "id": "20261208-gem-mu-10k-chain",
+ "to": "gemini",
+ "title": "Micron FY2026 10-K — 고객 집중·공급망 언급 → 밸류 체인 선 후보",
+ "model": "gemini-3.1-pro-preview",
+ "started": "2026-12-08T06:56:56+09:00",
+ "finished": "2026-12-08T06:57:58+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "filing": {
+   "form": "10-K",
+   "fiscal_year": 2026,
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+  },
+  "customer_concentration": [
+   {
+    "who": "10% 이상 단일 고객 없음 [추정]",
+    "share_pct": null,
+    "quote": "no single customer accounting for more than 10% of revenue [추정]",
+    "where": "Item 8. Financial Statements [추정] (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   }
+  ],
+  "links": [
+   {
+    "company": "Samsung Electronics Co., Ltd.",
+    "relation": "competitor",
+    "topic": "DRAM",
+    "quote": "We face intense competition... from a number of companies, including Samsung Electronics",
+    "where": "Item 1. Business - Competition (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   },
+   {
+    "company": "SK hynix Inc.",
+    "relation": "competitor",
+    "topic": "HBM",
+    "quote": "We face intense competition... from a number of companies, including... SK hynix Inc.",
+    "where": "Item 1. Business - Competition (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   },
+   {
+    "company": "Kioxia Holdings Corporation",
+    "relation": "competitor",
+    "topic": "NAND",
+    "quote": "We face intense competition... from a number of companies, including... Kioxia Holdings Corporation",
+    "where": "Item 1. Business - Competition (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   },
+   {
+    "company": "ChangXin Memory Technologies, Inc. (CXMT)",
+    "relation": "competitor",
+    "topic": "DRAM",
+    "quote": "We face intense competition... from... ChangXin Memory Technologies, Inc.",
+    "where": "Item 1. Business - Competition (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   },
+   {
+    "company": "Yangtze Memory Technologies Co., Ltd. (YMTC)",
+    "relation": "competitor",
+    "topic": "NAND",
+    "quote": "We face intense competition... from... Yangtze Memory Technologies Co., Ltd.",
+    "where": "Item 1. Business - Competition (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   }
+  ],
+  "supply_risks": [
+   {
+    "what": "AI 수요 급증으로 인한 핵심 소재, 제조 장비, 첨단 패키징 확보 경쟁 및 비용 증가 위험",
+    "quote": "Increasing AI-driven demand may intensify competition for critical materials, manufacturing equipment, advanced packaging capacity",
+    "where": "Item 1A. Risk Factors (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   },
+   {
+    "what": "단일 또는 제한된 공급업체 의존으로 인한 주요 자재 및 부품의 공급망 불안정 위험",
+    "quote": "Reliance on single-source or limited suppliers; Supply chain stability for key materials and components",
+    "where": "Item 1A. Risk Factors (출처: SEC EDGAR Micron 10-K, 2026-10-09, https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm)"
+   }
+  ]
+ }
+}
