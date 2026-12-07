@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""석스 브리프 선정 — 핫이슈 8·축 밖 최소치·변방 5·반대 리포트 (S2 5절 · CONTRACT 9절, 2026-12-07 B 공정).
+
+CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 스크립트가 표준 모듈 select를 가릴 수 있어
+(파이썬이 select를 내장으로 안 넣은 서버에서는 subprocess가 깨짐) `brief_select.py`로 둔다.
+
+    python3 core/brief/tools/brief_select.py slate  --date D [--root <seoks-ledger>] [--cards am.json] [--out draft/D/slate.json]
+    python3 core/brief/tools/brief_select.py check  <slate.json|front.json|판.json> [--min-off N]      # 끝 코드 0 통과·1 실패
+    python3 core/brief/tools/brief_select.py fringe --date D [--root …] [--merged …/triage/merged.json] [--out …]
+    python3 core/brief/tools/brief_select.py street --date D [--root …] [--cards pm.json …] [--stance bull|bear|neutral]
+    python3 core/brief/tools/brief_select.py selftest
+
+규칙(코드가 정함 — 판단 문장은 쓰지 않는다)
+- slate: score 순 8건. 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
+  그래도 모자라면 ① 지난 72시간 카드 중 창문 실(thr win-* 또는 window 칸) ② 이번 주 창문 짝(ISO 주로 4주 한 바퀴)의 '창문 메모' 자리.
+- fringe: 변방 5 — 하·중으로 매겨진 축 밖 글에서, 상위 3 출처 밖, 창문(축 이름)·출처가 겹치지 않게.
+- street: 72시간 리포트 카드 중 우리 stance와 반대이거나 컨센서스와 다른 것 = 반대 후보. 0이면 '반대 시각 없음(후보 0)'.
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, HERE)
+import triage  # noqa: E402
+
+AXES = ('ai', 'semi', 'cyber')
+WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
+WIN_THR = {w: f'win-{w}' for w in WINDOWS}
+DESK1 = ('macro', 'policy', 'geo', 'energy')          # 창문 기자 1: 매크로·정책
+N_HOT = 8
+MIN_OFF = 3
+OFF_SCORE = 40
+FRINGE_N = 5
+BALANCE = os.path.join(HUB, 'core', 'brief', 'balance.json')
+CONTRA_NONE = '반대 시각 없음(후보 0)'
+OPP = {'bull': 'bear', 'bear': 'bull'}
+
+
+def min_off():
+    try:
+        return int(json.load(open(BALANCE, encoding='utf-8')).get('min_off') or MIN_OFF)
+    except (OSError, ValueError, TypeError):
+        return MIN_OFF
+
+
+def week_windows(date):
+    """ISO 주로 이번 주 창문 짝 둘(4주 한 바퀴)."""
+    w = dt.date.fromisoformat(date).isocalendar()[1] % 4
+    return [WINDOWS[2 * w], WINDOWS[2 * w + 1]]
+
+
+def _cards(doc):
+    if doc is None:
+        return []
+    if isinstance(doc, list):
+        return doc
+    return doc.get('cards') or []
+
+
+def _load(p, default=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return default
+
+
+def day_cards(root, date, kinds=('am',)):
+    out = []
+    for k in kinds:
+        out += _cards(_load(os.path.join(root, 'digest', 'day', date, f'{k}.json')))
+    return out
+
+
+def recent_cards(root, date, hours=72, kinds=('am', 'pm')):
+    d0 = dt.date.fromisoformat(date)
+    out = []
+    for i in range(0, hours // 24 + 1):
+        out += day_cards(root, (d0 - dt.timedelta(days=i)).isoformat(), kinds)
+    return out
+
+
+def _off(c):
+    return not [a for a in (c.get('axis') or []) if a in AXES]
+
+
+def _window_of(c):
+    w = c.get('window')
+    if w in WINDOWS:
+        return w
+    for t in c.get('thr') or []:
+        if isinstance(t, str) and t.startswith('win-') and t[4:] in WINDOWS:
+            return t[4:]
+    return None
+
+
+def _desk(c):
+    ax = [a for a in (c.get('axis') or []) if a in AXES]
+    if ax:
+        return f'축-{ax[0]}'
+    w = _window_of(c)
+    return '창문-1' if (w in DESK1 or w is None and c.get('cls') == '매크로') else '창문-2'
+
+
+def _slot(c, why):
+    return {'card': c.get('event_id'), 'title': c.get('claim') or c.get('title') or '', 'axis': [a for a in (c.get('axis') or []) if a in AXES],
+            'off_axis': _off(c), 'window': _window_of(c), 'thr': c.get('thr') or [], 'score': c.get('score'), 'conf': c.get('conf'),
+            'research': (c.get('conf') if isinstance(c.get('conf'), (int, float)) else 60) < 80, 'desk': _desk(c), 'why': why}
+
+
+def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
+    """→ {ed, items[8], min_off, off_n, fixes[], week_windows}"""
+    need_off = min_off() if need_off is None else need_off
+    pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'gist') and c.get('type') != 'gist' and c.get('event_id')]
+    seen, uniq = set(), []
+    for c in sorted(pool, key=lambda c: (-(c.get('score') or 0), -(c.get('conf') or 0))):
+        if c['event_id'] in seen:
+            continue
+        seen.add(c['event_id'])
+        uniq.append(c)
+    pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
+    fixes = []
+    off_n = sum(1 for s in pick if s['off_axis'])
+    rest_off = [c for c in uniq[N_HOT:] if _off(c) and (c.get('score') or 0) >= OFF_SCORE]
+    while off_n < need_off and rest_off:
+        on = [i for i, s in enumerate(pick) if not s['off_axis']]
+        if not on and len(pick) >= N_HOT:
+            break
+        c = rest_off.pop(0)
+        if len(pick) < N_HOT:
+            pick.append(_slot(c, '축 밖 보정'))
+            fixes.append({'add': c['event_id']})
+        else:
+            j = on[-1]
+            fixes.append({'out': pick[j]['card'], 'in': c['event_id'], 'why': f'축 밖 {off_n}<{need_off}'})
+            pick[j] = _slot(c, '축 밖 보정')
+        off_n += 1
+    if off_n < need_off:  # ① 72시간 창문 실 카드
+        have = {s['card'] for s in pick}
+        wins = [c for c in (recent or []) if c.get('event_id') not in have and _off(c) and _window_of(c)]
+        wins.sort(key=lambda c: -(c.get('score') or 0))
+        for c in wins:
+            if off_n >= need_off:
+                break
+            on = [i for i, s in enumerate(pick) if not s['off_axis']]
+            s = _slot(c, '창문 실 72시간')
+            if len(pick) < N_HOT:
+                pick.append(s)
+            elif on:
+                fixes.append({'out': pick[on[-1]]['card'], 'in': c['event_id'], 'why': '창문 실 72시간'})
+                pick[on[-1]] = s
+            else:
+                break
+            off_n += 1
+    if off_n < need_off:  # ② 창문 메모 자리(기자가 실 장부 next_check로 씀)
+        ww = week_windows(date)
+        k = 0
+        while off_n < need_off:
+            w = ww[k % 2]
+            k += 1
+            nxt = (ledger_threads or {}).get(WIN_THR[w], {}).get('next_check') if isinstance(ledger_threads, dict) else None
+            s = {'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
+                 'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '창문 메모', 'next_check': nxt}
+            on = [i for i, x in enumerate(pick) if not x['off_axis']]
+            if len(pick) < N_HOT:
+                pick.append(s)
+            elif on:
+                fixes.append({'out': pick[on[-1]]['card'], 'in': f'창문 메모:{w}', 'why': '축 밖 후보 모자람'})
+                pick[on[-1]] = s
+            else:
+                break
+            off_n += 1
+    while len(pick) < N_HOT:  # 카드가 8장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
+        w = week_windows(date)[len(pick) % 2]
+        pick.append({'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
+                     'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '카드 모자람 — 창문 메모'})
+        off_n += 1
+    pick.sort(key=lambda s: (s['why'] in ('창문 메모', '카드 모자람 — 창문 메모'), -(s['score'] or 0)))
+    for i, s in enumerate(pick, 1):
+        s['rank'] = i
+    return {'ed': date, 'items': pick, 'min_off': need_off, 'off_n': sum(1 for s in pick if s['off_axis']), 'fixes': fixes,
+            'week_windows': week_windows(date),
+            '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상.'}
+
+
+def check(doc, need_off=None):
+    """slate·front·판 어느 쪽이든 → (ok, msgs)"""
+    need_off = min_off() if need_off is None else need_off
+    if isinstance(doc, dict) and 'front' in doc:
+        doc = doc['front']
+    items = doc.get('items') if isinstance(doc, dict) and 'items' in doc else (doc or {}).get('hot') or []
+    msgs = []
+    if len(items) != N_HOT:
+        msgs.append(f'핫이슈 {len(items)}건(정확히 {N_HOT})')
+    off = sum(1 for s in items if not [a for a in (s.get('axis') or []) if a in AXES])
+    if off < need_off:
+        msgs.append(f'축 밖 {off}건 < {need_off}건')
+    cards = [s.get('card') for s in items if s.get('card')]
+    if len(cards) != len(set(cards)):
+        msgs.append('같은 카드가 두 자리에')
+    return not msgs, msgs
+
+
+def fringe(merged, n=FRINGE_N):
+    """변방 n건 — 축 밖·하/중·상위 3 출처 밖·창문·출처 다양하게. → [{id,axis,topic,rank,src,ch,title,link}]"""
+    src_count = {}
+    for x in (merged.get('low') or []) + (merged.get('mid_off') or []):
+        k = x.get('ch') or x.get('src') or '?'
+        src_count[k] = src_count.get(k, 0) + 1
+    top3 = {k for k, _ in sorted(src_count.items(), key=lambda kv: -kv[1])[:3]} if len(src_count) > 5 else set()
+    allc = [x for x in (merged.get('mid_off') or []) + (merged.get('low') or [])
+            if x.get('axis') not in AXES and x.get('rank') in ('하', '중', '버림?')]
+    key = lambda x: ({'중': 0, '하': 1}.get(x.get('rank'), 2), -(x.get('dup') or 1), -(x.get('views') or 0))
+    outer = sorted([x for x in allc if (x.get('ch') or x.get('src') or '?') not in top3], key=key)
+    inner = sorted([x for x in allc if (x.get('ch') or x.get('src') or '?') in top3], key=key)
+    seen_id, out, used_ax, used_ch = set(), [], set(), set()
+    for strict, cand in ((2, outer), (1, outer), (0, outer), (2, inner), (1, inner), (0, inner)):
+        # 상위 3 출처 밖에서 창문·출처 둘 다 새것 → 하나만 새것 → 아무거나, 그래도 모자라면 상위 3 출처 안에서 같은 순서
+        for x in cand:
+            if len(out) >= n:
+                break
+            if x['id'] in seen_id:
+                continue
+            new_ax, new_ch = x.get('axis') not in used_ax, (x.get('ch') or x.get('src')) not in used_ch
+            if (strict == 2 and new_ax and new_ch) or (strict == 1 and (new_ax or new_ch)) or strict == 0:
+                out.append({k: x.get(k) for k in ('id', 'axis', 'topic', 'rank', 'src', 'ch', 'title', 'link')})
+                seen_id.add(x['id'])
+                used_ax.add(x.get('axis'))
+                used_ch.add(x.get('ch') or x.get('src'))
+    return out
+
+
+def street(cards, stance=None, date=None, hours=72):
+    """리포트 카드 → {candidates, contra, contra_n, contra_none}. 공개 칸 이름(CONTRACT 3절 street)으로 미리 채움(목표가 숫자 없음)."""
+    reps = [c for c in cards if c.get('type') == 'report' or c.get('kind') == 'report' or c.get('report')]
+    if date:
+        lo = (dt.date.fromisoformat(date) - dt.timedelta(hours=hours)).isoformat()
+        reps = [c for c in reps if str((c.get('report') or {}).get('date') or c.get('made_at') or date)[:10] >= lo[:10]]
+
+    def view_of(c):
+        v = (c.get('report') or {}).get('view')
+        if isinstance(v, dict):
+            return v.get('target') or v.get('rating') or 'none'
+        return v or 'none'
+
+    def is_contra(c):
+        vc = str((c.get('report') or {}).get('vs_consensus') or c.get('vs_consensus') or '').strip()
+        diff_cons = bool(vc) and vc != '같음'
+        opp = stance in OPP and c.get('stance') == OPP[stance]
+        return opp or diff_cons
+
+    rows = []
+    for c in sorted(reps, key=lambda c: ({'A': 0, 'B': 1}.get(c.get('grade') or (c.get('report') or {}).get('grade'), 2), -(c.get('conf') or 0))):
+        r = c.get('report') or {}
+        rows.append({'card': c.get('event_id'), 'broker': r.get('broker'), 'title': r.get('title') or c.get('title'), 'url': r.get('url') or c.get('link') or '',
+                     'grade': c.get('grade') or r.get('grade'), 'thesis': c.get('claim'), 'view': (r.get('view') or {}).get('rating') if isinstance(r.get('view'), dict) else view_of(c),
+                     'target_dir': view_of(c), 'target_chg_pct': ('⟦card:%s|target_chg_pct|pct1⟧' % c.get('event_id')) if isinstance(r.get('target_chg_pct'), (int, float)) else None,
+                     'stance': c.get('stance'), 'contra': is_contra(c)})
+    contra = [x for x in rows if x['contra']]
+    return {'candidates': rows, 'contra': contra, 'contra_n': len(contra), 'contra_none': None if contra else CONTRA_NONE,
+            '_설명': 'same_as_us는 증권가 기자가 판단해 정한다(contra=true면 반대 후보). 목표가 숫자는 싣지 않는다 — 변화율 토큰만.'}
+
+
+# ── 시험 ──
+def selftest():
+    def card(i, score, axis, window=None, thr=None, conf=85):
+        return {'event_id': f'cl:{i}', 'type': 'event', 'claim': f'사건 {i}', 'score': score, 'axis': axis, 'window': window, 'thr': thr or [], 'conf': conf}
+    # 축 밖 2건짜리 가짜 입력 → 3건으로 고쳐짐
+    cards = [card(i, 90 - i, ['semi'] if i % 2 else ['ai']) for i in range(6)] + \
+            [card(10, 70, [], 'macro'), card(11, 65, [], 'energy'), card(12, 55, [], 'geo'), card(13, 30, [], 'bio')]
+    s = slate(cards, '2026-12-08', need_off=3)
+    assert len(s['items']) == 8 and s['off_n'] == 3, s
+    assert any(f.get('in') == 'cl:12' for f in s['fixes']), s['fixes']
+    assert check(s, 3)[0]
+    # 축 밖 후보가 모자라면(score 40 미만만) 창문 실 72시간 → 창문 메모
+    cards2 = [card(i, 90 - i, ['semi']) for i in range(9)] + [card(13, 30, [], 'bio')]
+    recent = [card(20, 50, [], 'china', ['win-china'])]
+    s2 = slate(cards2, '2026-12-08', need_off=3, recent=recent)
+    whys = [x['why'] for x in s2['items']]
+    assert s2['off_n'] == 3 and '창문 실 72시간' in whys and whys.count('창문 메모') == 2, whys
+    assert {x['window'] for x in s2['items'] if x['why'] == '창문 메모'} <= set(week_windows('2026-12-08'))
+    ok, msgs = check({'hot': [{'axis': ['ai']}] * 6 + [{'axis': []}] * 2}, 3)
+    assert not ok and any('축 밖 2건' in m for m in msgs)
+    # 카드 4장뿐인 날
+    s3 = slate(cards[:4], '2026-12-08', need_off=3)
+    assert len(s3['items']) == 8 and s3['off_n'] >= 3
+    # 변방 5: 축 밖·출처·창문 다양하게, 상위 3 출처 밖
+    low = [{'id': f'x{i}', 'axis': ax, 'rank': '하', 'src': 'tg', 'ch': ch, 'dup': 1, 'views': 100 - i, 'title': f't{i}'}
+           for i, (ax, ch) in enumerate([('bio', '큰방'), ('bio', '큰방'), ('china', '큰방'), ('geo', '둘방'), ('geo', '둘방'), ('energy', '셋방'),
+                                         ('energy', '셋방'), ('eujp', 'a'), ('consumer', 'b'), ('policy', 'c'), ('ai', 'd'), ('macro', 'e')])]
+    fr = fringe({'topics': [], 'low': low, 'mid_off': []})
+    assert len(fr) == 5 and len({x['axis'] for x in fr}) == 5 and all(x['axis'] != 'ai' for x in fr), fr
+    assert len([x for x in fr if x['ch'] in ('큰방', '둘방', '셋방')]) == 1, fr  # 상위 3 출처 밖이 4건뿐이라 1건만 안에서
+    # 반대 리포트 1편
+    reps = [{'event_id': 'r1', 'type': 'report', 'grade': 'A', 'claim': '메모리 좋다', 'stance': 'bull', 'report': {'broker': '갑', 'view': {'target': 'up'}, 'target_chg_pct': 10}},
+            {'event_id': 'r2', 'type': 'report', 'grade': 'B', 'claim': '메모리 고점', 'stance': 'bear', 'report': {'broker': '을', 'view': 'down'}},
+            {'event_id': 'r3', 'type': 'report', 'grade': 'B', 'claim': '보안 무난', 'stance': 'neutral', 'report': {'broker': '병', 'vs_consensus': '같음'}}]
+    st = street(reps, stance='bull')
+    assert st['contra_n'] == 1 and st['contra'][0]['card'] == 'r2' and st['candidates'][0]['target_chg_pct'].startswith('⟦card:r1')
+    assert street(reps[:1], stance='bull')['contra_none'] == CONTRA_NONE
+    print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('slate'); p.add_argument('--date', required=True); p.add_argument('--root'); p.add_argument('--cards', nargs='*'); p.add_argument('--out'); p.add_argument('--min-off', type=int)
+    c = sub.add_parser('check'); c.add_argument('file'); c.add_argument('--min-off', type=int)
+    f = sub.add_parser('fringe'); f.add_argument('--date', required=True); f.add_argument('--root'); f.add_argument('--merged'); f.add_argument('--out')
+    s = sub.add_parser('street'); s.add_argument('--date', required=True); s.add_argument('--root'); s.add_argument('--cards', nargs='*'); s.add_argument('--stance'); s.add_argument('--out')
+    sub.add_parser('selftest')
+    a = ap.parse_args()
+    if a.cmd == 'selftest':
+        return selftest()
+    if a.cmd == 'check':
+        ok, msgs = check(_load(a.file, {}), a.min_off)
+        print('통과' if ok else '실패: ' + ' / '.join(msgs))
+        sys.exit(0 if ok else 1)
+    root = triage.ledger_root(getattr(a, 'root', None))
+    out = None
+    if a.cmd == 'slate':
+        cards = []
+        for pth in a.cards or [os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
+            cards += _cards(_load(pth))
+        led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
+        recent = [c for c in recent_cards(root, a.date) if c not in cards]
+        out = slate(cards, a.date, a.min_off, recent, led)
+        print(f'핫이슈 {len(out["items"])} · 축 밖 {out["off_n"]}/{out["min_off"]} · 보정 {len(out["fixes"])}', file=sys.stderr)
+    elif a.cmd == 'fringe':
+        m = _load(a.merged or os.path.join(root, 'digest', 'day', a.date, 'triage', 'merged.json'), {})
+        out = {'ed': a.date, 'fringe': fringe(m)}
+        print(f'변방 {len(out["fringe"])}건', file=sys.stderr)
+    elif a.cmd == 'street':
+        cards = []
+        for pth in a.cards or []:
+            cards += _cards(_load(pth))
+        if not a.cards:
+            cards = recent_cards(root, a.date, kinds=('pm',))
+        out = street(cards, a.stance, a.date)
+        print(f'리포트 후보 {len(out["candidates"])} · 반대 {out["contra_n"]}', file=sys.stderr)
+    s = json.dumps(out, ensure_ascii=False, indent=1)
+    if getattr(a, 'out', None):
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        open(a.out, 'w', encoding='utf-8').write(s + '\n')
+    else:
+        print(s)
+
+
+if __name__ == '__main__':
+    main()
