@@ -294,6 +294,8 @@ def stale(spec, d, asof):
 def card_index(cards):
     idx = {}
     for c in cards or []:
+        if not isinstance(c, dict):  # hot[].cards는 event_id 문자열 목록(계약 3절) — 색인할 카드 본문이 아님
+            continue
         for k in (c.get('id'), c.get('event_id')):
             if k:
                 idx[k] = c

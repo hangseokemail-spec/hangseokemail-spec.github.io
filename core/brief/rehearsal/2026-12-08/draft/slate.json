@@ -1,0 +1,166 @@
+{
+ "ed": "2026-12-08",
+ "items": [
+  {
+   "card": "cl:2026-12-08:fomc-week",
+   "title": "이번 주 FOMC의 금리 인상은 사실상 정해졌고, 증권가의 의견은 내년 점도표가 추가 인상을 얼마나 남길지와 이번이 마지막 인상인지에서 갈린다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 92,
+   "conf": 88,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "rank": 1
+  },
+  {
+   "card": "cl:2026-12-08:compressed-tape",
+   "title": "지난주 급락은 AI 수익화 의심과 엔비디아 공시 지연이 겹친 충격이었지만 시장 폭은 무너지지 않아, 목요일 이벤트 몰림 전까지는 쉬어 가는 압축 장세로 읽힌다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "export-control"
+   ],
+   "score": 85,
+   "conf": 85,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 2
+  },
+  {
+   "card": "cl:2026-12-08:ai-weak-link",
+   "title": "AI의 약한 고리는 수요가 아니라 네오클라우드의 자금조달이며, 고객 돈으로 짓는 오라클과 전환사채로 버티는 네비우스에 비해 코어위브는 성장을 줄여 생존을 택하는 처지라는 진단이다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "ai-monetization"
+   ],
+   "score": 82,
+   "conf": 82,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 3
+  },
+  {
+   "card": "cl:2026-12-08:us-jobs-rates",
+   "title": "11월 고용 감소가 큰 폭 인상 기대를 꺾어 달러와 미 국채금리를 끌어내렸지만, 주간으로는 긴축 경계와 강한 지표가 더 크게 반영돼 장기금리는 높은 자리를 지켰다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "rates-liquidity",
+    "consumer-labor"
+   ],
+   "score": 80,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "rank": 4
+  },
+  {
+   "card": "cl:2026-12-08:kospi-trend-test",
+   "title": "코스피는 외국인 반도체 매수와 수출 호조로 반등 동력을 확인했지만 하락 추세 상단에서 꺾여, 1차 반등은 끝나고 추세 전환을 시험받는 구간에 들어섰다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle",
+    "export-control"
+   ],
+   "score": 78,
+   "conf": 80,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "rank": 5
+  },
+  {
+   "card": "cl:2026-12-08:dec-rebound",
+   "title": "미국 증시의 가을 하락은 침체나 신용 위기가 아닌 긴축·밸류에이션 조정이어서 끝자락에 왔고, FOMC를 지나면 이익 성장을 바탕으로 반도체·AI 인프라가 반등을 이끌 수 있다는 낙관이 나왔다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "rates-liquidity"
+   ],
+   "score": 72,
+   "conf": 82,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 6
+  },
+  {
+   "card": "cl:2026-12-08:minimax-m4",
+   "title": "중국 MiniMax M4는 희소 어텐션과 SSD 캐시 같은 소프트웨어로 자국 칩의 HBM 열위를 상당 부분 메웠고, 이는 추론 인프라에서 NAND·eSSD의 몫이 커질 수 있다는 신호다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "export-control",
+    "memory-cycle"
+   ],
+   "score": 72,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 7
+  },
+  {
+   "card": "cl:2026-12-08:ultra-long-supply",
+   "title": "보험사가 듀레이션 갭을 상당 부분 메워 초장기 국고채의 든든한 수요가 사라졌으므로, 내년 초장기 구간 가격은 수요보다 정부의 발행 물량이 정한다는 분석이다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 50,
+   "conf": 82,
+   "research": false,
+   "desk": "창문-1",
+   "why": "축 밖 보정",
+   "rank": 8
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-08:ai-funding-relief",
+   "in": "cl:2026-12-08:ultra-long-supply",
+   "why": "축 밖 2<3"
+  }
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상."
+}
