@@ -91,7 +91,9 @@ def split_qa(rows):
 def quality(rows, qa, mark):
     words = sum(len(r['text'].split()) for r in rows)
     last = rows[-1]['text'].rstrip() if rows else ''
-    cut = (not last) or last.endswith(('...', '…')) or not re.search(r'[.!?)"\]’”]$', last)
+    # 끝 잘림: 말줄임으로 끝나거나, 마침표 없이 긴 발언 중간에서 끊긴 경우만(12/8 첫 실행 31건이 '감사 인사·연결 종료' 무마침표로 걸려 완화)
+    tail_ok = re.search(r'[.!?)"\]’”]$', last) or re.search(r'(?i)thank|conclude|disconnect|goodbye|have a (?:good|great)', last[-200:])
+    cut = (not last) or last.endswith(('...', '…')) or (not tail_ok and len(last.split()) > 25)
     q = {'words': words, 'qa_mark': mark or '', 'qa_turns': len(qa), 'cut': bool(cut)}
     why = []
     if words < 3000:
@@ -162,6 +164,20 @@ def main():
         cov_p = os.path.join(out, '_coverage.json')
         cov = C.jload(cov_p, {})
         sec_cache = {}
+
+        def fye_of(sym):
+            cik = C.cik_of(sym)
+            for f in sorted(glob.glob(os.path.join(cache, f'sec_{cik}_20*.json')), reverse=True) if cik else []:
+                fe = str(C.jload(f, {}).get('fiscalYearEnd') or '')
+                if fe[:2].isdigit():
+                    return int(fe[:2])
+            return None
+
+        def lag_of(calls, fye):
+            """같은 회사 평소 '분기 말 → 발표' 간격(일). 없으면 35일."""
+            xs = [(dt.date.fromisoformat(c['call_date']) - q_end(int(c['fiscal'][:4]), int(c['fiscal'][-1]), fye)).days for c in calls]
+            xs = sorted(x for x in xs if 5 <= x <= 120)
+            return xs[len(xs) // 2] if xs else 35
         rep = {'at': dt.datetime.now(C.UTC).isoformat(timespec='seconds'), 'src': SRC, 'files': sum(len(v) for v in groups.values()),
                'quarters': len(groups), 'added': [], 'skip_have': [], 'fail': [], 'no_date': []}
 
@@ -169,7 +185,7 @@ def main():
             if sym not in sec_cache:
                 calls, why = C.sec_calls(sym, 6, cache)
                 fye = calls[0].get('fye_month') if calls else None
-                sec_cache[sym] = (calls or [], fye or 12, why)
+                sec_cache[sym] = (calls or [], fye or fye_of(sym) or 12, why)
             calls, fye, sec_why = sec_cache[sym]
             fy, q = int(fq[2:6]), int(fq[-1])
             cands.sort(key=lambda x: PREFER.get(x[1].group('src'), 9))
@@ -198,11 +214,17 @@ def main():
                         near = [c for c in calls if abs((dt.date.fromisoformat(c['call_date']) - dt.date.fromisoformat(call_date)).days) <= 10]
                         if near:
                             sec, call_date, date_src = near[0], near[0]['call_date'], date_src + ' → SEC 발표일로 맞춤'
+                if not call_date:  # 12/8: 큰 은행(SEC 최근 목록이 짧음)·외국 기업 — 분기 말 + 같은 회사 평소 간격으로 추정, date_est 표시
+                    qe = q_end(fy, q, fye)
+                    est = qe + dt.timedelta(days=lag_of(calls, fye))
+                    if est <= dt.date.today():
+                        call_date, date_src = est.isoformat(), '추정(분기 말 + 같은 회사 평소 간격) — 날짜 확인 필요'
                 if not call_date:
                     rep['no_date'].append({'sym': sym, 'fiscal_q': fq, 'file': name, 'why': sec_why or 'SEC에 그 분기 없음·보도자료 날짜 없음'})
                     break
                 cd = dt.date.fromisoformat(call_date)
-                if any(abs((x - cd).days) <= 10 for x in have.get(sym, [])):
+                win = 20 if date_src.startswith('추정') else 10
+                if any(abs((x - cd).days) <= win for x in have.get(sym, [])):
                     rep['skip_have'].append(f'{sym}|{call_date}')
                     break
                 prepared, qa, mark = split_qa(rows)
@@ -221,7 +243,7 @@ def main():
                        'source': SOURCE_NAME.get(src, src), 'url': url,
                        'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{SRC}/{name}', 'backfill': True,
                        'route': f'b-drive-{src}', 'q_check': qc, 'date_src': date_src, 'sec_url': (sec or {}).get('sec_url', ''),
-                       'fetched_by': 'account-b chrome 2026-12-06', 'quality': qual,
+                       'fetched_by': 'account-b chrome 2026-12-06', 'quality': qual, 'date_est': date_src.startswith('추정'),
                        'stats': {'words': qual['words'], 'turns': len(rows), 'prepared': len(prepared), 'qa': len(qa),
                                  'speakers': len({r['speaker'] for r in rows}), 'sentiment_prepared': None, 'sentiment_qa': None}}
                 if not a.dry:
