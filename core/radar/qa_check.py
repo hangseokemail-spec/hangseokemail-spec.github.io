@@ -406,7 +406,8 @@ def main():
                 qa.append(it)
             fin = {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'src': c.get('src'),
                    'prev_src': (c.get('prev') or {}).get('src'), 'model': d.get('model'), 'draft_v': v,
-                   'checked_at': report['at'], 'n_blocks': len(c['qa']), 'missing': missing, 'qa': qa}
+                   'checked_at': report['at'], 'n_blocks': len(c['qa']), 'missing': missing, 'qa': qa,
+                   'qa_style_ok': sum(1 for r in rows if any('1인칭' in p for p in r['problems'])) <= max(1, len(rows) // 10)}
             if 'card' in best:
                 cd, cc, cv = best['card']
                 res = dict(cd.get('result') or {})

@@ -36,6 +36,8 @@ SECTOR_KO = {'Technology': '기술', 'Communication Services': '통신·인터�
              'Basic Materials': '소재', 'Real Estate': '부동산', 'Utilities': '유틸리티'}
 EXTRA8 = {'MRVL': ('Marvell Technology', 'Technology'), 'CRDO': ('Credo Technology', 'Technology'), 'NTAP': ('NetApp', 'Technology'),
           'CRM': ('Salesforce', 'Technology'), 'SNOW': ('Snowflake', 'Technology'), 'MDB': ('MongoDB', 'Technology')}
+PRE_QA = set('AAPL NVDA MSFT GOOGL AMZN TSM SPCX META TSLA AVGO LLY WMT SKHY JPM MU V AMD JNJ CRM MRVL CRDO NTAP SNOW MDB'.split())
+# ↑ 문답 요지를 미리 만들어 내장하는 곳(석스님 12/8 08:34 — 시총 20위 + 처음 8개사). 나머지는 문답 목록만, 누르면 qa_api.
 NONE_WHY = {'BRK-A': '버크셔는 실적 콜을 열지 않는다(연례 주주총회만) — 분기 숫자만 본다',
             'ANT': '비상장 시절 자료뿐 — 상장사 실적 콜 녹취가 아직 없다'}
 REL_KO = {'customer': '고객', 'supplier': '공급처', 'partner': '협력사', 'competitor': '경쟁사', 'supply': '공급', 'investment': '투자'}
@@ -346,10 +348,17 @@ def main():
         fq = c.get('fq') or ''
         m = re.match(r'FY(\d{4})Q(\d)', fq)
         qa = []
-        for it in c.get('qa') or []:
-            qa.append({'n': it.get('n'), 'topic': it.get('topic'), 'asker': it.get('asker'), 'firm': it.get('firm_ko') or it.get('firm'),
-                       'q_short': it.get('q_short'), 'q_ko': it.get('q_ko'), 'a_by': it.get('a_by'), 'a_role': it.get('a_role'),
-                       'a_ko': it.get('a_ko'), 'quote': it.get('quote'), 'loc': f"qa#{it.get('n')}"})
+        pre = tk in PRE_QA and c.get('qa_style_ok', True)
+        if pre:
+            for it in c.get('qa') or []:
+                qa.append({'n': it.get('n'), 'topic': it.get('topic'), 'asker': it.get('asker'), 'firm': it.get('firm_ko') or it.get('firm'),
+                           'q_short': it.get('q_short'), 'q_ko': it.get('q_ko'), 'a_by': it.get('a_by'), 'a_role': it.get('a_role'),
+                           'a_ko': it.get('a_ko'), 'quote': it.get('quote'), 'loc': f"qa#{it.get('n')}"})
+        else:  # 문답 목록만(코드로 나눈 질문자·소속·답한 사람·순번) — 풀이는 누를 때 API
+            ci = jl(os.path.join(L, 'radar', 'calls_in', f"{tk}-{c.get('fq')}.json"), {}) or {}
+            for b in ci.get('qa', []):
+                by = list(dict.fromkeys(t['speaker'] for t in b['turns'] if t['kind'] == 'a'))
+                qa.append({'n': b['n'], 'asker': b['asker'], 'firm': b['firm'], 'a_by': '·'.join(by), 'loc': b['loc'], 'api': True})
         co.update({
             'status': 'reported', 'period': f'FY{m.group(1)} {m.group(2)}분기' if m else fq, 'fq': fq, 'period_end': n.get('period_end'),
             'call_date': c.get('call_date'), 'verdict': v, 'numbers': n, 'reaction': rr, 'changed': changed, 'warnings': warns,
@@ -359,7 +368,7 @@ def main():
             'watch': (c.get('watch') or [])[:3], 'risk_new': tone.get('risk_new') or [],
             'links': links_for(tk, old.get('edges'), ko), 'signal': sig, 'history': history_from(tk, nums),
             'prepared': [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('prepared') or [])],
-            'qa': qa, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
+            'qa': qa, 'qa_call': f"{tk}-{fq}", 'qa_pre': pre, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
         })
         companies[tk] = co
         sg = dict(sig or {'signal': None})
