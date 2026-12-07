@@ -41,6 +41,10 @@ HEADERS = """/*
 # 바이오스 2026-11-29 선생님 "지난호 주소도 다 없애줘"(O-hq-바이오스폐간-2). 저장소 hangseokemail-spec/bios는 지우지 않음.
 # Seok's Question(호기심 탭) 2026-11-29 12:51 선생님 "이거 폐간"(O-hq-질문폐간). 허브 question/ 폴더는 코드 창고로 남기고 배포에서만 뺌.
 CLOSED = ['bios', 'question', 'curious']
+# 석스 브리프(2026-12-07 C 서버, 계약 1절 '비공개 취급'): 대기판·초안·잠근 판·검사·시험 산출·장부는 seoks.app에 싣지 않는다.
+# 공개는 core/brief/editions/**·hub.json·vault/(암호문)·series_map.json, 석코노미는 core/seokonomy/issues/**만.
+NOT_SERVED = ['core/brief/hold', 'core/brief/draft', 'core/brief/locked', 'core/brief/check', 'core/brief/rehearsal',
+              'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold']
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
 
 
@@ -151,6 +155,9 @@ def build_and_deploy(a, site, tmpdirs):
     open(os.path.join(site, '_headers'), 'w').write(HEADERS)
     for n in CLOSED:  # --src에 남아 있어도 싣지 않음
         shutil.rmtree(os.path.join(site, n), ignore_errors=True)
+    for n in NOT_SERVED:
+        q = os.path.join(site, *n.split('/'))
+        shutil.rmtree(q, ignore_errors=True) if os.path.isdir(q) else (os.path.exists(q) and os.remove(q))
     open(os.path.join(site, '_redirects'), 'w').write(REDIRECTS)
     changed = rewrite(site)
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
