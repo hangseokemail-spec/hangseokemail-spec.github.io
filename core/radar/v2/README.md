@@ -7,6 +7,6 @@
 | `app.html` | 화면 틀(CSS·JS 전부). 자리표 `/*__DATA__*/{}`·`/*__CHAINS__*/null`·`/*__CHAINJS__*/` |
 | `render.py` | app.html + radar.json + chains.json + chain.js → 한 장 index.html |
 | `stub.py` | 1차 data.json → v2 모양 시험 자료(개발용) |
-| `chain.js`·`chains.json` | 실·관계도 부품(radar-chain) — `ChainRadar.thread/mini/graph`. 없으면 app.html의 대체 그림 |
+| `../chain.js`·`../chains.json` | 실·관계도 부품(radar-chain, `core/radar/`) — `ChainRadar.use/thread/mini/graph`. 없으면 app.html의 대체 그림 |
 
-`python3 core/radar/v2/render.py --data radar.json --chains core/radar/v2/chains.json --chainjs core/radar/v2/chain.js --out index.html`
+`python3 core/radar/v2/render.py --data radar.json --chains core/radar/chains.json --chainjs core/radar/chain.js --out index.html`
