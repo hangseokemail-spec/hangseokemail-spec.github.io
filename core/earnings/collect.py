@@ -51,10 +51,30 @@ def jload(p, default):
         return default
 
 
+_SECRET_ENVS = ('ALPHAVANTAGE_KEY', 'GDRIVE_RCLONE_TOKEN', 'GDRIVE_CLIENT_ID', 'GDRIVE_CLIENT_SECRET')
+
+
+def scrub(o):
+    """기록에 키가 새지 않게(12/7): 비밀값 자체·apikey=/token=/key= 쿼리·'API key as XXX'(알파 밴티지 한도 문구)를 ***로. 글·목록·사전 모두."""
+    if isinstance(o, str):
+        for n in _SECRET_ENVS:
+            v = (os.environ.get(n) or '').strip()
+            if len(v) >= 6:
+                o = o.replace(v, '***')
+        o = re.sub(r'(?i)\b(apikey|api_key|access_token|token|key|secret)=([^&\s"\']+)', r'\1=***', o)
+        o = re.sub(r'(?i)(api key(?: as| is|:)?\s+)([A-Z0-9]{8,})', r'\1***', o)
+        return o
+    if isinstance(o, dict):
+        return {k: scrub(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [scrub(v) for v in o]
+    return o
+
+
 def jsave(p, d):
     os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
     tmp = p + '.tmp'
-    json.dump(d, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(scrub(d), open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.replace(tmp, p)
 
 
@@ -218,9 +238,9 @@ def av_transcript(sym, quarter, key):
             kind = 'premium'
         else:
             kind = 'limit'
-        return None, base, kind, info[:160]
+        return None, base, kind, scrub(info)[:160]
     if 'Error Message' in d:
-        return None, base, 'error 응답', str(d['Error Message'])[:120]
+        return None, base, 'error 응답', scrub(str(d['Error Message']))[:120]
     t = d.get('transcript') or []
     return (t or None), base, ('ok' if t else 'empty'), ''
 
@@ -411,7 +431,7 @@ def main():
     routes = open(os.path.join(out, '_routes.jsonl'), 'a', encoding='utf-8')
 
     def log(**kw):
-        routes.write(json.dumps({'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), **kw}, ensure_ascii=False) + '\n')
+        routes.write(json.dumps(scrub({'at': dt.datetime.now(UTC).isoformat(timespec='seconds'), **kw}), ensure_ascii=False) + '\n')
 
     tmp = tempfile.mkdtemp(prefix='earn-')
     stage = os.path.join(tmp, 'up')
