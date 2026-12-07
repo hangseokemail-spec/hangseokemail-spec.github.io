@@ -9,6 +9,7 @@ ChainRadar.thread(el, chains, radar, {onPick, id, focus});  // 시작 화면 실
 ChainRadar.mini(el, chains, radar, 'NVDA', {onPick});       // 회사 한 장 실 띠. → {line, place, chain, node, state} (실 밖이면 line=null, el은 비움)
 ChainRadar.graph(el, radar.companies.NVDA.links, radar, {center:'NVDA', onPick}); // 관계도. → {line, sub, counts}
 ChainRadar.summarize('ai_infra', radar);                    // 그림 없이 제목 문장만. → {line, reach[], bottleneck[], slow[]}
+ChainRadar.nodeStateOf('ai_infra/chip', radar);              // {state, word, n, total, short} — 산업 온도 칸 색·말을 실 띠와 같은 규칙으로
 ChainRadar.placeOf('NVDA');                                 // 'ai_infra/chip' (실 밖이면 null)
 ```
 - `radar` 자리에는 radar.json 통째 / `radar.companies` / signals.json 통째 / `{티커: signal}` 무엇이든 된다.

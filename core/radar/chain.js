@@ -714,6 +714,18 @@
       var r = summarize(c, signals, nodeTemp);
       return { line: r.line, reach: r.reach.map(function (x) { return x.id; }), bottleneck: r.bottleneck.map(function (x) { return x.id; }), slow: r.slow.map(function (x) { return x.id; }) };
     },
+    // 마디 하나의 상태(산업 온도 칸과 실 띠 색을 같은 규칙으로 맞출 때). key = 'ai_infra/chip'
+    nodeStateOf: function (key2, signals, nodeTemp) {
+      var p = String(key2 || '').split('/'), c = DEFS.chains.filter(function (x) { return x.id === p[0]; })[0];
+      if (!c) return null;
+      for (var i = 0; i < c.steps.length; i++) for (var j = 0; j < c.steps[i].nodes.length; j++) {
+        var nd = c.steps[i].nodes[j];
+        if (nd.id !== p[1]) continue;
+        var x = nodeState(c, nd, sigReader(signals), nodeTemp || tempOf(signals));
+        return { state: x.state, word: x.state ? WORD[x.state] : '아직 발표 전', n: x.n, total: x.total, short: x.short };
+      }
+      return null;
+    },
     placeOf: function (ticker) { var p = findPlace(DEFS.chains, key(ticker)); return p ? p.chain.id + '/' + p.node.id : null; },
     _josa: josa
   };
