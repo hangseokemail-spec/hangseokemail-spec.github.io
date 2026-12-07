@@ -240,3 +240,7 @@
 {"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "원인·실적 조사 2", "model": "opus", "tokens": 145732, "tools": 26, "ms": 65683, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "role": "시장 기사 읽기", "model": "opus", "tokens": 82114, "tools": 6, "ms": 58629, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-08", "at": "06:40:43", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:42", "edition": "정식", "late_min": null, "missing": 1, "note": null}
+{"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "편집장", "model": "opus", "tokens": 166901, "tools": 14, "ms": 133815, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-A", "model": "opus", "tokens": 166667, "tools": 20, "ms": 143980, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-B", "model": "opus", "tokens": 162554, "tools": 23, "ms": 158752, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "07:10:25", "app": "brief", "task": "판단", "role": "분석-C", "model": "opus", "tokens": 147067, "tools": 30, "ms": 513985, "service": "claude_sub"}
