@@ -1,0 +1,104 @@
+{
+ "id": "20261208-gpt-mu-fq4-card",
+ "to": "gpt",
+ "title": "Micron FQ4-26(2026-09-30 발표) 독립 기업 카드 — 사전 표본 대조",
+ "model": "codex",
+ "started": "2026-12-08T06:56:56+09:00",
+ "finished": "2026-12-08T06:57:57+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "ticker": "MU",
+  "fiscal_year": 2026,
+  "fiscal_quarter": 4,
+  "call_date": "2026-09-30",
+  "source": "gpt-web",
+  "numbers": {
+   "revenue": "$54.23 billion",
+   "revenue_yoy_pct": null,
+   "gross_margin_pct": 86.8,
+   "op_margin_pct": 80.7,
+   "eps": "$32.87",
+   "guide_revenue_mid": "$61.5 billion",
+   "capex": "$10.77 billion"
+  },
+  "claims": [
+   {
+    "text": "[추정] 산제이 메흐로트라 CEO는 2027 회계연도 실적이 사상 최고였던 2026 회계연도보다 더 강할 것으로 전망했다.",
+    "quote": "we expect an even stronger fiscal 2027",
+    "where": "보도자료 · 산제이 메흐로트라 CEO · [1]"
+   },
+   {
+    "text": "산제이 메흐로트라 CEO는 직전 실적 콜 이후 업계 수요가 더 강해졌다고 밝혔다.",
+    "quote": "Industry demand has strengthened since our last earnings call",
+    "where": "콜 발표 · 산제이 메흐로트라 CEO · [3]"
+   },
+   {
+    "text": "[추정] 산제이 메흐로트라 CEO는 2027·2028 회계연도 메모리와 저장장치 수급이 2026 회계연도보다 더 빠듯할 것으로 전망했다.",
+    "quote": "tighter in fiscal 2027 and 2028 than they were in 2026",
+    "where": "콜 발표 · 산제이 메흐로트라 CEO · [3]"
+   },
+   {
+    "text": "산제이 메흐로트라 CEO는 2027년 달력연도 HBM 공급 물량의 대부분에 대해 전년보다 가격을 크게 높여 계약했다고 밝혔다.",
+    "quote": "with significant price increases year over year",
+    "where": "콜 발표 · 산제이 메흐로트라 CEO · [3]"
+   },
+   {
+    "text": "마크 머피 CFO는 4분기 성과급 인상분이 반영된 재고 원가가 다음 분기 매출총이익률 가이던스에 영향을 줬다고 설명했다.",
+    "quote": "incentive comp is the big driver to that gross margin outlook",
+    "where": "콜 Q&A · 마크 머피 CFO · [4]"
+   }
+  ],
+  "mentions": [
+   {
+    "company": "NVIDIA",
+    "relation": "partner",
+    "quote": "working with NVIDIA on the industry’s first custom-HBM4E implementation",
+    "where": "콜 발표 · 산제이 메흐로트라 CEO · [3]"
+   }
+  ],
+  "tone": {
+   "demand": "up",
+   "supply": "tight",
+   "guide": "none",
+   "note": "[추정] 수요는 강화되고 공급은 빠듯하다는 평가이며, 다음 분기 매출 가이던스는 최초 제시로 분류했다 [1][2][3]. 실적 콜은 미국 동부 2026-09-30 16:30 EDT, 한국 2026-10-01 05:30 KST에 열렸다 [6]."
+  },
+  "watch": [
+   "다음 분기 매출이 가이던스 중간값에 도달하는지 [1][2]",
+   "성과급 인상분을 반영한 재고가 다음 분기 GAAP 매출총이익률에 미친 영향 [1][2][4]",
+   "가격을 인상한 HBM 계약의 출하 진행 상황과 범용 DRAM 대비 매출총이익률 격차 [3][5]"
+  ],
+  "sources": [
+   {
+    "name": "[1] SEC 8-K EX-99.1 Micron 실적 보도자료. numbers 전 항목의 출처이며 마진과 희석 EPS는 GAAP, CapEx는 순액 기준. 전년 동기 대비 매출 증가율은 미기재",
+    "date": "2026-09-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+   },
+   {
+    "name": "[2] Micron IR 2026 회계연도 4분기 실적 발표 슬라이드",
+    "date": "2026-09-30",
+    "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q4/Q4-26-Earnings-Deck.pdf"
+   },
+   {
+    "name": "[3] Micron IR 2026 회계연도 4분기 실적 콜 발표문",
+    "date": "2026-09-30",
+    "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q4/Q4-FY26-Prepared-Remarks.pdf"
+   },
+   {
+    "name": "[4] Stock Analysis 2026 회계연도 4분기 실적 콜 녹취",
+    "date": "2026-09-30",
+    "url": "https://stockanalysis.com/stocks/mu/transcripts/699706-q4-2026/"
+   },
+   {
+    "name": "[5] Investing.com 2026 회계연도 4분기 실적 콜 요약 및 녹취",
+    "date": "2026-09-30",
+    "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-micron-tops-q4-2026-estimates-as-demand-stays-hot-93CH-4925992"
+   },
+   {
+    "name": "[6] Micron IR 2026 회계연도 4분기 실적 콜 일정",
+    "date": "2026-09-30",
+    "url": "https://investors.micron.com/events-and-presentations/"
+   }
+  ]
+ }
+}
