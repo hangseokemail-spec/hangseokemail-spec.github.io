@@ -83,17 +83,17 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-06T18:25:17+09:00",
+  "at": "2026-12-07T18:25:45+09:00",
   "customs": "ok",
   "customs_rows_added": 0,
-  "dram_rows_added": 0,
+  "dram_rows_added": 23,
   "error_sample": [
    "customs 8542: HTTP 403 · https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
    "customs 854232: HTTP 403 · https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList"
   ],
   "errors": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-06T18:25:17+09:00",
+  "last_ok": "2026-12-07T18:25:45+09:00",
   "ok": true,
   "taiwan_rows_added": 0
  },
