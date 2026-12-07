@@ -228,3 +228,10 @@
 {"kind": "agent", "date": "2026-12-08", "at": "05:01:22", "app": "brief", "task": "소화-am", "role": "분류2", "model": "claude-haiku-5-5", "tokens": 204085, "tools": 7, "ms": 167513, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-08", "at": "05:01:22", "app": "brief", "task": "소화-am", "role": "분류3", "model": "claude-haiku-5-5", "tokens": 194654, "tools": 5, "ms": 203212, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-08", "at": "05:01:22", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:02", "edition": null, "late_min": null, "missing": 0, "note": "사건 41·변방 5·요지 8줄, 정리층 3덩이 모두 분류(2022건 중 996건), 변방은 select 후보 중 3건을 주요 사건과 겹쳐 다른 후보로 바꿈"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "축-ai", "model": "opus-5.5(상속)", "tokens": 142825, "tools": 8, "ms": 153688, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "축-semi", "model": "opus-5.5(상속)", "tokens": 120140, "tools": 6, "ms": 62966, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "축-cyber", "model": "opus-5.5(상속)", "tokens": 126068, "tools": 5, "ms": 98211, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "창문-1", "model": "opus-5.5(상속)", "tokens": 160964, "tools": 19, "ms": 192157, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "창문-2", "model": "opus-5.5(상속)", "tokens": 125077, "tools": 7, "ms": 75164, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "role": "증권가", "model": "opus-5.5(상속)", "tokens": 151646, "tools": 6, "ms": 73955, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-08", "at": "05:50:34", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "05:52", "edition": "정식", "late_min": null, "missing": 0, "note": "창간호 Front 대기판 07:40 전 완료 — 핫이슈 8(축 밖 3)·증권가 3(반대 2)·예측 8, 재조사 3회(hot-8). 남은 고칠 것은 편집장 칸뿐. 08:07 서버 검사 다시 봄"}
