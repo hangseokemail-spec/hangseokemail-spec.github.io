@@ -136,14 +136,14 @@
 | 06:57 | 판단·1면(편집장·분석가 3·의장) | 예약 ③ `57 6 * * 2-6` | `hold/<날짜>/brief.json` 08:05, front.meaning |
 | 08:05 · 08:12 | `brief-precheck` = `lock.py --pre` | 서버 | `check/<날짜>-0805.json` |
 | **08:20** | `brief-lock` = `lock.py --lock` (합침·numfill·예측 등록·이탈 장부) | 서버 | `locked/<날짜>.json` |
-| 08:22 | `brief-switch` — **12/8 한정**, `locked/2026-12-08.json`이 있고 `checks` 통과일 때만 `wip/brief-switch` 합침(그 안에 `bridge-release` 끔 포함). 아니면 아무것도 안 함 → 옛 Bridge 08:27 | 서버 | `switch.json` |
+| 08:22~12:10 | `brief-switch` — **12/8 한정**, `locked/2026-12-08.json`이 있고 `checks` 통과면 그 즉시 `wip/brief-switch` 합침. 아니면 기다림(옛 Bridge 공개는 12/7 21:04 폐지, `bridge-release`는 main에서 끔) | 서버 | `switch.json` |
 | 08:27 | `brief-release` = `release.py` | 서버 | `editions/<판>.json`·`index.json`·`hub.json`·`vault/` |
 | **08:30** | 공개(배포 정시 창 08:25~08:35) | 서버 deploy-site | — |
 | 08:47·11:57·21:27·23:47 | `core-reports` (판정 15, 08:07→08:47) | 서버 | 리포트 원문 |
 | 18:50 (월~금) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
 | 토 08:32 → 08:35 → 09:50 → 09:57 → 10:00 | week 묶음 → 석코노미 제작(예약 ④ `35 8 * * 6`) → `seokonomy-lock` → `seokonomy-release` → 공개 | 서버·예약 | `core/seokonomy/…` |
 
-- **12/8 창간호만** 늦어도 된다: 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
+- **12/8 창간호만** 늦어도 된다(마감 12:00 — 12/7 21:05, `brief-lock-deadline`이 Front 원고가 없어도 코드 칸 + 규칙값으로 반드시 잠금): 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
 - 12/8 1호용 리포트 카드: 12/8 00:10 소화를 **실전 pm 한 번**(A 2·B 5)으로 → `digest/day/2026-12-08/pm.json` (판정 20).
 - 판단이 08:10까지 없으면 편집장 대체(`by:"편집장 대체"`), 그래도 없으면 `lock.py`가 규칙값 숫자만(`by:"규칙값"`, 문장 없음).
 

@@ -108,9 +108,9 @@ async function showFront(date) {
       ${axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
       ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fork.by ? `<span class="by">${sdate(fork.by)}에 코드가 채점</span>` : fork.pid ? '<span class="by">다음 판에 코드가 채점</span>' : ''}</div>` : ''}
     </section>
-    ${H.length ? `<h2 class="sec">핫이슈 ${H.length} <small>사실 위에 이면의 의미 · 축 밖 ${outN}건</small></h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : ''}
-    ${S.length ? `<h2 class="sec">증권가는 어떻게 보나 <small>오늘 읽은 리포트 ${S.length}편 · 목표가는 방향과 변화율만</small></h2><div class="bf-street">${S.map(s => streetCard(s, N)).join('')}</div>` : ''}
-    ${C && C.text ? `<h2 class="sec">반대로 보면 <small>오늘 해석에 대한 가장 강한 반론</small></h2><div class="bf-contra"><p data-g>${fillNums(C.text, N)}</p>${C.would_show ? `<p class="ws"><b>반론이 맞으려면 보여야 할 것</b>${fillNums(C.would_show, N)}</p>` : ''}</div>` : ''}
+    ${H.length ? `<h2 class="sec">핫이슈 ${H.length} <small>사실 위에 이면의 의미 · 축 밖 ${outN}건</small></h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
+    ${S.length ? `<h2 class="sec">증권가는 어떻게 보나 <small>오늘 읽은 리포트 ${S.length}편 · 목표가는 방향과 변화율만</small></h2><div class="bf-street">${S.map(s => streetCard(s, N)).join('')}</div>` : `<h2 class="sec">증권가는 어떻게 보나 <span class="miss-t">빠짐</span></h2>`}
+    ${C && C.text ? `<h2 class="sec">반대로 보면 <small>오늘 해석에 대한 가장 강한 반론</small></h2><div class="bf-contra"><p data-g>${fillNums(C.text, N)}</p>${C.would_show ? `<p class="ws"><b>반론이 맞으려면 보여야 할 것</b>${fillNums(C.would_show, N)}</p>` : ''}</div>` : F.contra_none ? '' : `<h2 class="sec">반대로 보면 <span class="miss-t">빠짐</span></h2>`}
     ${(F.calendar || []).length ? `<h2 class="sec">일정 <small>한국 시각</small></h2><ul class="bf-cal num">${F.calendar.map(c => `<li><b>${esc(sdate(c.date))}${c.time ? ' ' + esc(c.time) : ''}</b><span>${fillNums(c.what || '', N)}</span></li>`).join('')}</ul>` : ''}
     <p class="note bf-foot">숫자는 코드가 자료 풀에서 끼워 넣었다(숫자에 마우스를 올리면 기준일·출처). 비중·매매 이야기는 <a href="#brief">Brief</a>에만 싣는다.</p>`;
   gloss(el);

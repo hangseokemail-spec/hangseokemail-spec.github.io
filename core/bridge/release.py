@@ -20,6 +20,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 ED = sys.argv[1] if len(sys.argv) > 1 else dt.datetime.now(KST).date().isoformat()
 
+# 2026-12-07 21:04 석스님 "예전 판 발행은 다 꺼" — 옛 Bridge 공개 폐지. 새 판(석스 브리프)이 깨져도 옛 판으로 돌아가지 않는다.
+if os.environ.get('BRIDGE_OLD_OK') != '1':
+    print('옛 Bridge 공개는 폐지됨(석스님 12/7 21:04) — 아무것도 안 함. 새 판은 core/brief/tools/release.py')
+    sys.exit(0)
+
 
 def P(*a):
     return os.path.join(ROOT, *a)

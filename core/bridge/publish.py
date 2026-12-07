@@ -22,6 +22,9 @@ ED = sys.argv[1]
 WRITE = '--write' in sys.argv
 HOLD = '--hold' in sys.argv  # 12/2 선생님 "미리 준비했다가 시간 되면 내보내는 형식": 대기판만 쓰고 공개는 서버 bridge-release(08:27)
 DIR = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else None
+if (WRITE or HOLD) and os.environ.get('BRIDGE_OLD_OK') != '1':
+    # 2026-12-07 21:04 석스님 "예전 판 발행은 다 꺼" — 옛 Bridge 공개 폐지(검사만은 그대로)
+    print('옛 Bridge 공개(--write·--hold)는 폐지됨(석스님 12/7 21:04) — 쓰지 않음. 새 판은 석스 브리프(core/brief/)'); sys.exit(0)
 if DIR and (WRITE or HOLD):
     print('리허설(--dir)은 쓰기(--write)를 하지 않는다'); sys.exit(1)
 RAWD = f'/tmp/bridge/raw/{ED}' + ('-rehearsal' if DIR else '')

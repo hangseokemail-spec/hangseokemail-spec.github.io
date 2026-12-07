@@ -3,8 +3,8 @@
 
 잠근 판 core/brief/locked/<판>.json이 있고 checks.ok가 참이면 갈래 wip/brief-switch를 main에 합쳐 올린다
 (그 갈래 안: 가판대 금융 카드 3장·옛 주소 넘김·bridge-release 끔·지침 3절). 합친 커밋 번호는 core/brief/switch.json.
-석스님 12/5 결정(창간호는 미루지 않음): 08:22 한 번이 아니라 08:22~10:00 사이 잠근 판이 생기는 즉시 합친다.
-되돌리기: git revert -m 1 <switch.json의 commit> (카드·넘김·bridge-release 끔이 한 번에 되돌아감).
+석스님 12/5 결정(창간호는 미루지 않음): 08:22 한 번이 아니라 08:22~12:00(창간호 마감, 12/7 21:05) 사이 잠근 판이 생기는 즉시 합친다.
+옛 판으로 되돌리지 않는다(석스님 12/7 21:04 — RUNBOOK 6절 R2·R3 폐지). 깨지면 새 판을 lock.py --revise 수정판으로.
 
     python3 core/runner/brief_switch.py --skip   # 0 = 건너뜀(이미 합침·잠근 판 없음·창 밖) / 1 = 지금 할 일 있음  (작업표 skip_if)
     python3 core/runner/brief_switch.py          # 합침 → 올림 → switch.json
@@ -23,7 +23,7 @@ NOW = dt.datetime.now(KST)
 ED = A[A.index('--date') + 1] if '--date' in A else NOW.date().isoformat()
 BR = A[A.index('--branch') + 1] if '--branch' in A else 'wip/brief-switch'
 SW = os.path.join(HUB, 'core', 'brief', 'switch.json')
-WINDOW = (dt.time(8, 20), dt.time(10, 30))  # 창간호 마감 10:00 잠금(brief-lock-deadline)까지 받음
+WINDOW = (dt.time(8, 20), dt.time(12, 15))  # 창간호 마감 12:00 잠금(brief-lock-deadline, 석스님 12/7 21:05)까지 받음
 
 
 def jload(p, d=None):
@@ -53,13 +53,13 @@ def ready():
     if lk.get('sample') or lk.get('rehearsal'):
         return False, '시험 판은 전환 안 함'
     if '--date' not in A and not (WINDOW[0] <= NOW.time() <= WINDOW[1]):
-        return False, f'창 밖({NOW:%H:%M}, 08:20~10:30)'
+        return False, f'창 밖({NOW:%H:%M}, 08:20~12:15)'
     return True, '잠근 판 있음'
 
 
 def write_sw(merged, commit, reason):
     json.dump({'ed': ED, 'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'merged': merged, 'commit': commit, 'reason': reason,
-               'branch': BR, 'revert': f'git revert -m 1 {commit}' if commit else None},
+               'branch': BR, 'revert': None},
               open(SW, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

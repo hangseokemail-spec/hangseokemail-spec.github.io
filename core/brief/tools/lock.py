@@ -10,8 +10,9 @@
     python3 core/brief/tools/lock.py --pre  [--date D] [--src 파일|폴더]   검사만(통과 0 · 고칠 것 1)
     python3 core/brief/tools/lock.py --lock [--date D] [--src 파일|폴더]   합침·숫자 끼움·예측 등록 → locked/
     python3 core/brief/tools/lock.py --revise [--date D] --src 파일 [--why 이유]   공개 판 수정판('수정판 HH:MM')
-    python3 core/brief/tools/lock.py --lock --deadline [--date D]   마감 잠금(석스님 12/7 20:15 — 창간호 10:00): 손 숫자·못 채운
-        사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 규칙값, 빈 칸은 '빠짐'으로 둔 채 잠근다(front 대기판이 아예 없을 때만 못 잠금)
+    python3 core/brief/tools/lock.py --lock --deadline [--date D]   마감 잠금(석스님 12/7 20:15·21:05 — 창간호 12:00): 손 숫자·못 채운
+        사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 규칙값, 빈 칸은 '빠짐'으로 둔 채 잠근다. front 대기판이 아예 없어도
+        코드 칸(숫자 띠·일정)만 든 front(_missing:true)로 잠근다 — 마감 잠금은 막는 검사 없이 반드시 잠금(옛 판으로 돌아가지 않음)
     공통: --out 폴더(쓰는 뿌리를 바꿈 — 시험용), --now 2026-12-08T08:20 (시각 고정 — 시험용)
 
 --src 는 시험 판(core/brief/sample/<날짜>.json — front·brief를 한 파일에 담은 것) 또는 front.json·brief.json이 든 폴더.
@@ -74,7 +75,7 @@ PROCESS_WORDS = ('Opus', 'Fable', '협의체')  # 독자 글에 만든 과정 �
 SOFT_WORDS = ('분석가', '편집장', '기자 ')  # '파월 의장'·'FOMC 위원'은 시장 낱말이라 빼고, 이 셋은 경고만
 GUIDE_WORDS = ('준비 중', '곧 공개', '안내:', '잠시 후')  # 15절 '안내 문구 쓰지 않음'
 MODELS = ('Keel', 'Alpha', 'Spinnaker')
-WAIT_BRIEF = {'2026-12-08': '10:00'}  # 판단을 마감까지 기다리는 날(창간호) — 그 밖의 날은 08:20에 판단이 없으면 바로 규칙값
+WAIT_BRIEF = {'2026-12-08': '12:00'}  # 판단을 마감까지 기다리는 날(창간호) — 그 밖의 날은 08:20에 판단이 없으면 바로 규칙값
 
 
 def P(*a):
@@ -662,7 +663,8 @@ def lock_doc(front, brief, where, state, sd=None):
         n = deadline_scrub(doc)
         if n:
             res['warns'].append(f'마감 잠금: 사실 칸 {n}줄을 [숫자 빠짐]으로 바꿈')
-        res['errors'] = [e for e in res['errors'] if not e.startswith(('손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', 'numfill.py 없음'))]
+        # 12/7 21:05: 마감 잠금은 반드시 공개 — 막는 검사(HARD)는 모두 '고칠 것(soft)'으로 내린다
+        res['errors'] = [e for e in res['errors'] if not e.startswith(HARD + ('numfill.py 없음',))]
         res['checks']['deadline'] = True
     hard = [e for e in res['errors'] if e.startswith(HARD) or e.startswith('numfill.py 없음')]
     res['ok'] = not hard
@@ -687,6 +689,28 @@ def deadline_scrub(doc):
     return n
 
 
+DEFAULT_TICKER = [  # 계약 3절 숫자 띠 기본(S&P500·나스닥100·미10년·VIX·원/달러)
+    {'label': 'S&P500', 'tok': '⟦px:^GSPC|d1|pct1⟧'}, {'label': '나스닥100', 'tok': '⟦px:^NDX|d1|pct1⟧'},
+    {'label': '미 10년', 'tok': '⟦fred:DGS10|d1|bp⟧'}, {'label': 'VIX', 'tok': '⟦px:^VIX|last|num1⟧'},
+    {'label': '원/달러', 'tok': '⟦px:KRW=X|d1|pct1⟧'}]
+
+
+def code_front():
+    """마감 잠금용 front — 코드가 만드는 칸(숫자 띠·일정)만. 문장 칸은 비우고 화면이 칸 이름 옆 '빠짐'(코드는 문장을 쓰지 않음)."""
+    cal = []
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'data'))
+        import ledger as L  # noqa: E402
+        for i in L.get_calendar(7, kinds=['macro'], today=ED):
+            what = i.get('title') or i.get('what') or i.get('name')
+            if what:
+                cal.append({'date': i.get('date'), 'time': '', 'what': str(what)[:60]})
+    except Exception as e:  # noqa: BLE001
+        print(f'[알림] 일정 못 읽음 — 일정 칸 비움: {type(e).__name__}'[:120])
+    return {'_missing': True, 'summary': '', 'meaning': {}, 'hot': [], 'street': [], 'contra': {},
+            'ticker': [dict(x) for x in DEFAULT_TICKER], 'calendar': cal[:8], 'preds': []}
+
+
 def cmd_lock():
     if skip_day():
         return 0
@@ -697,6 +721,11 @@ def cmd_lock():
         print(f'이미 공개({ED}) — 고칠 것은 --revise')
         return 0
     front, brief, where = load_src()
+    if not front and '--deadline' in A:
+        # 12/7 21:05: 마감에 Front 원고가 없어도 잠그지 않고 끝내지 않는다 — 코드 칸만으로 판을 만들고 Front는 '빠짐'
+        front = code_front()
+        where += ' + 코드 front(Front 빠짐)'
+        print('front 대기판 없음 — 마감 잠금: 코드 칸(숫자 띠·일정)만 든 front로 잠금(Front 칸은 빠짐 표기)')
     if not front:
         print(f'front 대기판 없음({where}) — 잠그지 않음(전환·공개 없음, 생기면 다시 잠금)')
         save_check({'ok': False, 'errors': ['front 대기판 없음'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
