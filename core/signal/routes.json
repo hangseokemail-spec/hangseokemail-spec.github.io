@@ -201,6 +201,14 @@
    "home_routine": "",
    "via": "hold",
    "note": "계정 B 프로젝트 「실적 트래킹」 — 2026-12-05 12:48 드라이브 지시서 등록(신호 수신기). 저장소 없음, 받는 길은 드라이브 AI/Seoks App/회신함/earnings/(seoks-ledger dispatch/회신/earnings/). 수신기를 깨우지 않음(via: hold)"
+  },
+  "bioinfo": {
+   "name": "바이오인포 매뉴얼",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "note": "프로젝트 「매뉴얼 만들기」(계정 A로 보임 — 편지에 확인 못 함) — 2026-12-07 전략실 편지 1조 등록(편지 20261204-0601-bioinfo). 저장소 hangseokemail-spec/bioinfo-manual(공개), 예약 없음, 깃허브 Actions 매뉴얼 검사. 답장은 core/signal/bioinfo/inbox/(그 프로젝트가 대화 시작 때 읽음). 수신기를 깨우지 않음(via: hold)"
   }
  },
  "receiver": {
