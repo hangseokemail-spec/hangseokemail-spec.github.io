@@ -1,0 +1,75 @@
+# RUN-judge — 예약 ③ 「석스 브리프 판단·1면」 절차 (원본, 2026-12-07 B 공정)
+
+지시문은 고정, 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`(다르면 계약서). 한국어로만.
+
+## 예약 지시문 (그대로 — cron `CRON_TZ=Asia/Seoul 57 6 * * 2-6`, 주 세션 top(의장 겸), 저장소 허브·seoks-ledger·seoks·news-data·guru13f)
+```
+너는 석스 브리프의 의장이다. 한국어로만 쓴다. 허브 core/brief/RUN-judge.md를 끝까지 읽고 그대로 한다.
+python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) 끝낸다.
+편집장에게 보유·모델을 주지 않는다. 노출은 규칙값에서 ±10%p 안, 0~100 안. 08:20 뒤에는 쓰지 않는다. 보유·계좌는 묻지도 쓰지도 않는다.
+끝: runlog.py add·run 줄과 core/fusion/subjects/invest.md '최근 발견' 한 줄 커밋. 문제는 core/signal/hq/inbox/ 편지(대안 함께).
+```
+
+## 0. 자리와 판정
+- `python3 core/brief/tools/today.py` → `date`(판)·`asof`·`write_root`·`rehearsal`. 끝 코드 3이면 끝.
+- `H` = `write_root`(실전 `core/brief/hold/<date>/`, 시험 `core/brief/rehearsal/<date>/`). 쓰는 파일은 `H/brief.json`과 `H/front.json`의 편집장 칸(`summary`·`meaning`·`preds`의 fork 줄)뿐. 기자 칸(`hot`·`street`·`contra`)은 손대지 않는다.
+- 초안 `D` = 실전 `core/brief/draft/<date>/`, 시험 `core/brief/rehearsal/<date>/draft/`. 분석가 메모 `D/r1-<A|B|C>.md`.
+- 장부 `export LEDGER_DIR=<seoks-ledger 경로>`. 소화물 실전 `L/digest/day/<date>/`, 시험 `L/digest/rehearsal/<date>/`(없으면 `day/`).
+- **시험 모드**(`rehearsal:true`): 분석가 3을 1명(A·B·C 세 메모를 차례로)으로 줄이고, 예측 `area`는 `rehearsal:brief`·`rehearsal:brief-front`. 공개·outcomes·이탈 장부는 건드리지 않는다(lock이 시험 경로만 씀).
+- 예측 id: 편집장 갈림길 `P-brief-<date>-1`, 의장·분석가 `-2`~`-9`, 기자 핫이슈 `-11`~`-18`(RUN-front). 같은 id 두 번 금지.
+
+## 1. 동시에 띄운다 (06:57~07:50)
+
+### 편집장(top) — Front ① 오늘의 의미 · **블라인드**
+- 입력(이것만): `D/hot-*.json`·`L/…/gist.json`·Wind(seoks 저장소 `data/comments/<asof>.json` 맨 위와 `core/series/` 매크로 보조판) · `D/street.json`. **주지 않는 것**: `core/model/**`·`core/brief/vault/**`·seoks-ledger `brief/lock/**`·`H/brief.json`·채점표·어제 노출. 지시문에 이 경로를 적지 않는다.
+- 쓰는 것(계약 3절): `meaning.line`(오늘 규정 한 문장) → `meaning.why`(왜, 한 단락) → `meaning.axes{ai,semi,cyber}`(셋 다 칸, 빈 문자열 허용) → `meaning.fork{text,pid}`(내일 갈림길 + 예측 한 줄, `pid`=`P-brief-<date>-1`) → `meaning.stance`(`bull·bear·neutral`) · `summary`(가판대 한 문장, 한다체, 제목 되풀이·말줄임표 금지, 결론으로 맺거나 질문으로 끝냄).
+- 갈림길 예측은 `preds`에 넣고 `python3 core/brief/tools/predict.py check H/front.json --ed <date>` 통과. 행동 조언(사라·팔라·비중)과 모델 이름은 Front에 쓰지 않는다. 숫자는 ⟦⟧ 토큰만.
+- 기자 원고와 갈리면 고치지 말고 의장에게 한 줄로 알린다(`contra`가 반박할 대상이 바뀌면 `contra.target`만 맞춤).
+
+### 분석가 3(judge) — Brief 재료, 07:50까지 `D/r1-<자리>.md`
+| 자리 | 보는 것 |
+|---|---|
+| A 국면·유동성 | Wind 코멘트·`core/series/`(매크로 보조판)·풀 숫자 |
+| B 세 축·종목 | `chart/data/top10.json`(Picker)·논리 카드·`L/…/pm.json` 리포트 카드 |
+| C 변방 | `gist.fringe` 변방 5건과 score 낮은 카드를 **원글로 직접** 읽음(변방 검사가 C 메모를 본다) |
+- 입력(이것만): 소화물(`am.json`·`pm.json`·`gist.json`) · 숫자판(풀·`core/series/`) · 채점표 `core/fusion/scorecard.json`(없으면 `core/fusion/trust.json`) · `core/model/target/today.json`(형제 범위 `sib` 포함). **어제 판단 성적을 먼저 본다**(scorecard의 `area:brief` 줄 — 30건 전엔 '참고').
+- 메모 모양: 국면 한 줄 · 모델 셋(Keel=방어·Alpha=중립·Spinnaker=공격)마다 `dev_pp`(규칙값에서 얼마나, 정수 %p)·`why`·반증 예측 한 줄 · `seats` 한 줄 · 확신(0~100).
+- **노출 규칙**: 출발은 규칙값. `|dev_pp| ≤ 10`, 그리고 `rule + dev_pp`가 **0~100 안**. 0이 아니면 `why`(이탈 이유)와 `pid`(반증 예측 id — 예측 한 줄을 같이 씀) 필수. 형제 규칙 범위(`sib` 최소~최대) 밖이면 이유를 한 줄 더.
+- 재조사: 확신 80 미만인 판단만 원문·웹을 **항목당 3회, 판당 30회**까지(`D/research.jsonl`에 기자와 같은 줄 모양, `seat:"분석-A"` 등 — 기자 몫과 합쳐 30이면 멈춤). 확신 80 미만은 메모에 그대로 적고 Brief에도 '확신 N'으로 밝힌다.
+
+## 2. 의장이 합친다 (07:50~08:05) → `H/brief.json`
+- 계약 4절 모양 그대로:
+  - `regime{name,pctile,why}` — `pctile`은 토큰 또는 null.
+  - `exposure.Keel/.Alpha/.Spinnaker` = `{rule:"⟦model:<이름>|rule|num0⟧", sib:"⟦model:<이름>|sib|num0⟧", brief:null, dev_pp, why, pid}` — **의장·분석가가 쓰는 숫자는 `dev_pp`뿐**. `brief`는 비워 두면 `lock.py`가 `rule + dev_pp`로 계산(±10으로 자름).
+  - `todo`(오늘 할 일 — 있을 때만, 행동 조언은 여기에만) · `seats[{seat:"A·B·C",line}]`(C 자리 필수 — 변방 검사) · `preds`(이탈 반증 예측 줄들) · `by:"의장"`.
+  - 문장 칸 끝에 "모의 모델 기준"임을 밝힌다(`regime.why` 또는 `todo` 끝 한 구절).
+- 분석가가 갈리면 의장이 판정하고 `regime.why`에 이유 한 구절. 판단을 고를 수 없으면 `dev_pp:0`(규칙값 그대로) — 코드가 대신 문장을 쓰지 않는다.
+- 점검(08:05 전):
+```
+python3 core/brief/tools/predict.py check H/brief.json --ed <date>
+python3 core/brief/tools/numfill.py lint H/brief.json H/front.json
+python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <date> --gist L/…/gist.json [--rehearsal]   # fail 0이어야 함
+```
+- `locked_seat`(보유 잠금 칸)은 서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 **넣지 않는다**. 보유 평문은 seoks-ledger `brief/lock/<판>.json`에만, 허브에는 어떤 모양으로도 쓰지 않는다.
+
+## 3. 고치기 (08:05 → 08:18)
+- 서버 `brief-precheck`가 `core/brief/check/<date>-0805.json`·`-0812.json`을 쓴다(`git pull --rebase`로 받음). `fail` 줄부터 고친다 — `brief.*`는 의장이, `front.meaning`·`summary`는 편집장이, `front.hot…`은 RUN-front 편집 진행에 넘긴다. `fix`는 시간 남을 때만.
+- 08:18까지 마지막 푸시. **08:20 서버가 잠근다 — 그 뒤엔 `H/`에 쓰지 않는다**(고칠 것은 `lock.py --revise`가 맡는 수정판 몫, 의장이 hq 편지로 요청).
+
+## 4. 대체 (휴간 없음)
+- 08:10까지 `H/brief.json`이 없으면 편집장이 규칙값 그대로(모든 `dev_pp:0`)·국면 한 줄·이유 한 단락으로 짧게 쓰고 `by:"편집장 대체"`, `fallback:true`.
+- 그것도 없으면 `lock.py`가 규칙값 숫자만 넣고 `by:"규칙값"` — 문장 칸은 비고 화면이 '판단 빠짐'을 붙인다. 이 예약은 그 칸에 안내 문구를 미리 써 두지 않는다.
+
+## 5. 끝
+```
+python3 core/tools/runlog.py add brief 판단 "<자리>|<모델>|<토큰>|<도구수>|<밀리초>" …   # 편집장·분석가·의장마다, 도구가 알려 준 값만
+python3 core/tools/runlog.py run brief 판단 --start HH:MM --end HH:MM [--edition 축소|대체] [--missing N]
+```
+`core/fusion/subjects/invest.md` '최근 발견'에 한 줄(오늘 판단에서 새로 안 것 — 보유·비중 없이). 허브 커밋 신원 `hangseokemail-spec`, 올리기 전 `git pull --rebase`. 문제는 `core/signal/hq/inbox/` 편지(무엇·왜·대안).
+
+## 6. 지키기(금지 줄)
+- 보유·계좌·실제 비중 숫자는 묻지도 쓰지도 않는다. 노출은 모의 모델(Keel·Alpha·Spinnaker) 값만.
+- 행동 조언은 Brief(`todo`)에만. Front에는 판단·해석까지.
+- 안내 문구('준비 중'·'곧 공개'·'업데이트 예정') 금지 — 못 쓴 칸은 비우고 lock이 '빠짐'으로.
+- 코드는 판단 문장을 쓰지 않는다 — 판단이 끝내 없으면 규칙값 숫자만 + '판단 빠짐'(화면).
+- 원문 문장 통째 금지, 리포트는 증권사·제목·우리 말 한 줄만. 목표가 숫자는 공개 판에 싣지 않는다.
