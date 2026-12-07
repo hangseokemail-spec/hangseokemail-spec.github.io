@@ -11,6 +11,7 @@ python3 core/brief/tools/today.py --slot front 의 끝 코드가 3이면(발행�
 ```
 
 ## 0. 자리와 판정
+- **선점 먼저(중복 예약 막기, 2026-12-07 신호 수신기 — 브리프 시험회차 편지)**: 판정 바로 뒤, 아무것도 쓰기 전에 `python3 core/tools/claim.py take brief-front-<date> --by "<예약 id 또는 이름>" --ttl 120` — 끝 코드 1이면 같은 시각의 다른 예약(의미 쓰기)이 이미 잡았으니 **아무것도 쓰지 않고 끝낸다**. 옛 예약과 새 예약이 함께 켜져 있어도 먼저 잡은 한 세션만 진행한다. 시험 모드는 키 끝에 `-rehearsal`.
 - `python3 core/brief/tools/today.py --slot front` → `date`(판)·`asof`(숫자 기준 미국 거래일)·`write_root`·`rehearsal`.
 - 쓰는 곳: **실전** 초안 `core/brief/draft/<date>/`, 대기판 `core/brief/hold/<date>/front.json`(= `write_root` + `front.json`). **시험 모드** 초안 `core/brief/rehearsal/<date>/draft/`, 대기판 `core/brief/rehearsal/<date>/front.json`. 아래 `D/` = 초안 폴더, `H` = 대기판 파일.
 - 장부: `export LEDGER_DIR=<seoks-ledger 경로>`. 소화물은 실전 `L/digest/day/<date>/`, 시험 `L/digest/rehearsal/<date>/`(없으면 `day/`).

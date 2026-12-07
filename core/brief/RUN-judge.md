@@ -11,6 +11,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 ```
 
 ## 0. 자리와 판정
+- **선점 먼저(중복 예약 막기, 2026-12-07 신호 수신기 — 브리프 시험회차 편지)**: 판정 바로 뒤, 아무것도 쓰기 전에 `python3 core/tools/claim.py take brief-judge-<date> --by "<예약 id 또는 이름>" --ttl 120` — 끝 코드 1이면 같은 시각의 다른 예약(판단·1면)이 이미 잡았으니 **아무것도 쓰지 않고 끝낸다**. 옛 예약과 새 예약이 함께 켜져 있어도 먼저 잡은 한 세션만 진행한다. 시험 모드는 키 끝에 `-rehearsal`.
 - `python3 core/brief/tools/today.py` → `date`(판)·`asof`·`write_root`·`rehearsal`. 끝 코드 3이면 끝.
 - `H` = `write_root`(실전 `core/brief/hold/<date>/`, 시험 `core/brief/rehearsal/<date>/`). 쓰는 파일은 `H/brief.json`과 `H/front.json`의 편집장 칸(`summary`·`meaning`·`preds`의 fork 줄)뿐. 기자 칸(`hot`·`street`·`contra`)은 손대지 않는다.
 - 초안 `D` = 실전 `core/brief/draft/<date>/`, 시험 `core/brief/rehearsal/<date>/draft/`. 분석가 메모 `D/r1-<A|B|C>.md`.

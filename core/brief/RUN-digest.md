@@ -11,6 +11,7 @@
 ```
 
 ## 0. 공통
+- **선점 먼저(중복 예약 막기, 2026-12-07 신호 수신기 — 브리프 시험회차 편지)**: 판정 바로 뒤, 아무것도 쓰기 전에 `python3 core/tools/claim.py take brief-digest-<date>-<am|pm> --by "<예약 id 또는 이름>" --ttl 90` — 끝 코드 1이면 같은 시각의 다른 예약(소화)이 이미 잡았으니 **아무것도 쓰지 않고 끝낸다**. 옛 예약과 새 예약이 함께 켜져 있어도 먼저 잡은 한 세션만 진행한다. 시험 모드는 키 끝에 `-rehearsal`.
 - 자리: 허브 = 이 저장소, 장부 = seoks-ledger(비공개). 아래 `L/` = seoks-ledger 뿌리. 환경 `LEDGER_DIR`에 그 경로를 넣고 시작한다(`export LEDGER_DIR=<seoks-ledger 경로>` — triage·brief_select·lock이 같이 읽음).
 - 판정: `python3 core/brief/tools/today.py --slot digest` → JSON. `digest`=am|pm|none, `date`, pm이면 `for`(만드는 판 날짜)·`weekly_draft`(금요일), `rehearsal`(시험 모드)·`until`.
 - **시험 모드**(`rehearsal:true`, 허브 `core/brief/rehearsal/ON`이 있고 03:45 전): am 결과는 `L/digest/rehearsal/<date>/`에만 쓴다(실전 `day/`·`inbox/`는 건드리지 않음). 12/8판 실전 pm(판정 20)은 **12/7 밤에 이미 들어갔다**(`L/digest/day/2026-12-08/pm.json` 리포트 카드 27장 — A 10·B 17) — 다시 돌리지 않고 아래 '이미 만든 카드 건너뛰기'만 따른다 → am 축소(덩이 2, fast 2명).
