@@ -65,7 +65,7 @@ def serve(overlay):
             self.end_headers()
             self.wfile.write(body)
 
-    httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), H)
+    httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT))
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{httpd.server_address[1]}/'
