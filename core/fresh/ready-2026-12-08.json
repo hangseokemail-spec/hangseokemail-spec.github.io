@@ -3,7 +3,7 @@
  "us_date": "2026-12-07",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-08 06:26 KST",
+ "made": "2026-12-08 07:08 KST",
  "items": [
   {
    "id": "tg",
@@ -99,9 +99,9 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "asof 2026-12-04",
-   "at": "06:40",
+   "status": "ok",
+   "detail": "asof 2026-12-07",
+   "at": "06:39",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -110,9 +110,9 @@
    "id": "picker_all",
    "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "종목 524개 기준일 2026-12-04 · 장중 판 522개(2026-12-07)",
-   "at": null,
+   "status": "ok",
+   "detail": "종목 524개 기준일 2026-12-07 · 장중 판 522개(2026-12-07)",
+   "at": "06:39",
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
@@ -121,9 +121,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "asof 2026-12-04(기대 2026-12-07) · 묵음 1 · 실패 0 · 장중 마지막 12-08 06:11",
-   "at": "06:12",
+   "status": "ok",
+   "detail": "asof 2026-12-07 · 묵음 2 · 실패 0 · 장중 마지막 12-08 06:11",
+   "at": "06:27",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -138,7 +138,8 @@
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock"
+   "used_by": "stock",
+   "retried": "07:08"
   },
   {
    "id": "px:top100",
@@ -149,7 +150,8 @@
    "at": null,
    "retry": "top100-daily",
    "sev": "mid",
-   "used_by": "top100,bridge"
+   "used_by": "top100,bridge",
+   "retried": "07:08"
   },
   {
    "id": "content:wind:spx",
@@ -166,8 +168,8 @@
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "need_by": "06:30",
-   "status": "ok",
-   "detail": "발행 23.33 · 기대 2026-12-07",
+   "status": "bad",
+   "detail": "VIX 발행 23.33 · 기대 2026-12-07 값 23.26 — 최종(마감+15분) 전 값으로 보임",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -224,10 +226,17 @@
    "at": "06:26",
    "mode": "retry",
    "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
+  },
+  {
+   "at": "07:08",
+   "mode": "retry",
+   "summary": "bad 4 · late 1 · missing 1 · ok 12"
   }
  ],
  "retried": [
-  "nd-close"
+  "nd-close",
+  "stock-data",
+  "top100-daily"
  ],
- "summary": "bad 3 · late 1 · missing 1 · ok 10 · wait 3"
+ "summary": "bad 4 · late 1 · missing 1 · ok 12"
 }
