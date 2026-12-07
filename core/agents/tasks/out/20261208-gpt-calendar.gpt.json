@@ -1,0 +1,615 @@
+{
+ "id": "20261208-gpt-calendar",
+ "to": "gpt",
+ "title": "2026-12-08~12-12 미국·한국 시장 일정",
+ "model": "codex",
+ "started": "2026-12-07T22:12:49+09:00",
+ "finished": "2026-12-07T22:19:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "range": "2026-12-08~2026-12-12 KST",
+  "items": [
+   {
+    "date": "2026-12-08",
+    "time_kst": "01:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 뉴욕 연은 소비자기대조사",
+    "consensus": null,
+    "previous": "1년 기대인플레이션 3.91%",
+    "why": "미 동부 12월 7일 11:00. 가계의 기대인플레이션과 노동시장 전망을 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "05:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "10월 소비자신용",
+    "consensus": null,
+    "previous": "9월 연율 6.4% 증가",
+    "why": "미 동부 12월 7일 15:00. 신용카드와 자동차 대출 등 가계 차입 흐름을 보여준다.",
+    "source": {
+     "name": "미 연준 소비자신용 9월 공표자료",
+     "date": "2026-11-06",
+     "url": "https://www.federalreserve.gov/releases/g19/20261106/default.htm"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "08:00",
+    "country": "KR",
+    "kind": "지표",
+    "event": "10월 국제수지 잠정치",
+    "consensus": null,
+    "previous": "9월 경상수지 614.6억달러 흑자",
+    "why": "상품수지와 경상수지로 대외 거래와 원화 수급의 배경을 살필 수 있다.",
+    "source": {
+     "name": "한국은행 주간 보도계획",
+     "date": "2026-12-03",
+     "url": "https://www.bok.or.kr/static/jslibrary/pdfjs/viewer.html?file=%2FfileSrc%2Fportal%2F0cfc8e224fd64565b17e86040514967f%2F2%2Fb8f51ed4b14c4f9abe19e9232b8507c9.pdf"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "12:30",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "호주중앙은행(RBA) 기준금리 결정",
+    "consensus": "4.85%",
+    "previous": "4.85%",
+    "why": "시드니 14:30 결정, 15:30 총재 기자회견. [추정] 스코샤은행 집계는 동결을 예상한다.",
+    "source": {
+     "name": "호주중앙은행 2026년 통화정책회의 일정",
+     "date": "2025-02-07",
+     "url": "https://www.rba.gov.au/media-releases/2025/mr-25-02.html"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "20:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 NFIB 중소기업 낙관지수",
+    "consensus": null,
+    "previous": "97.80",
+    "why": "미 동부 12월 8일 06:00. 중소기업의 채용·투자 여건과 경기 인식을 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "22:15",
+    "country": "US",
+    "kind": "지표",
+    "event": "ADP 주간 민간고용 변화(NER Pulse)",
+    "consensus": null,
+    "previous": "21.000k",
+    "why": "미 동부 12월 8일 08:15. 민간 고용의 단기 변화를 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "22:30",
+    "country": "US",
+    "kind": "지표",
+    "event": "10월 상품·서비스 무역수지",
+    "consensus": null,
+    "previous": "9월 $105.0 billion 적자",
+    "why": "미 동부 12월 8일 08:30. 수출입과 순수출의 성장 기여도를 가늠하는 자료다.",
+    "source": {
+     "name": "미 경제분석국·인구조사국 9월 무역수지 보도자료",
+     "date": "2026-11-05",
+     "url": "https://www.bea.gov/news/2026/us-international-trade-goods-and-services-september-2026"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": "22:30",
+    "country": "US",
+    "kind": "지표",
+    "event": "3분기 생산성·노동비용 수정치",
+    "consensus": null,
+    "previous": "3분기 비농업 노동생산성 속보치 +3.6%",
+    "why": "미 동부 12월 8일 08:30. 생산성과 단위노동비용은 임금 상승이 가격에 미치는 압력을 판단하는 데 쓰인다.",
+    "source": {
+     "name": "미 노동통계국 3분기 생산성·노동비용 속보",
+     "date": "2026-11-05",
+     "url": "https://www.bls.gov/news.release/archives/prod2_11052026.pdf"
+    }
+   },
+   {
+    "date": "2026-12-08",
+    "time_kst": null,
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "12월 FOMC 이틀 회의 개시",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 8~9일 회의이며 개시 시각은 미공개다. 12월 회의 의사록 공개는 미 동부 12월 30일로 잡혀 있다.",
+    "source": {
+     "name": "미 연준 10월 FOMC 의사록",
+     "date": "2026-11-18",
+     "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"
+    }
+   },
+   {
+    "date": "2026-12-09",
+    "time_kst": "08:00",
+    "country": "KR",
+    "kind": "지표",
+    "event": "3분기 국민소득 잠정치",
+    "consensus": null,
+    "previous": "3분기 실질 GDP 속보치 전기 대비 1.0% 증가",
+    "why": "GDP 속보치의 수정 여부와 실질 국민소득 흐름을 확인할 수 있다.",
+    "source": {
+     "name": "한국은행 주간 보도계획",
+     "date": "2026-12-03",
+     "url": "https://www.bok.or.kr/static/jslibrary/pdfjs/viewer.html?file=%2FfileSrc%2Fportal%2F0cfc8e224fd64565b17e86040514967f%2F2%2Fb8f51ed4b14c4f9abe19e9232b8507c9.pdf"
+    }
+   },
+   {
+    "date": "2026-12-09",
+    "time_kst": "18:10",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "ECB 크리스틴 라가르드 총재 공개 인터뷰",
+    "consensus": null,
+    "previous": null,
+    "why": "런던 09:10. ECB의 다음 금리 결정을 앞두고 총재의 성장·물가 판단을 확인할 기회다.",
+    "source": {
+     "name": "유럽중앙은행 주간 일정",
+     "date": "2026-12-04",
+     "url": "https://www.ecb.europa.eu/press/calendars/weekly/html/index.ga.html"
+    }
+   },
+   {
+    "date": "2026-12-09",
+    "time_kst": "19:00",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "영란은행 세라 브리든 부총재·사샤 밀스 상원 증언",
+    "consensus": null,
+    "previous": null,
+    "why": "런던 10:00. 금융서비스 규제 샌드박스에 관한 영란은행의 입장을 들을 수 있다.",
+    "source": {
+     "name": "영란은행 주간 행사 일정",
+     "date": "2026-12-04",
+     "url": "https://www.bankofengland.co.uk/events/upcoming-events"
+    }
+   },
+   {
+    "date": "2026-12-09",
+    "time_kst": "21:55",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "ECB 필립 레인 수석이코노미스트 공개 행사",
+    "consensus": null,
+    "previous": null,
+    "why": "런던 12:55. [추정] ECB의 다음 회의를 앞두고 정책위원의 경기 판단을 들을 수 있다.",
+    "source": {
+     "name": "유럽중앙은행 주간 일정",
+     "date": "2026-12-04",
+     "url": "https://www.ecb.europa.eu/press/calendars/weekly/html/index.ga.html"
+    }
+   },
+   {
+    "date": "2026-12-09",
+    "time_kst": "23:45",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "캐나다중앙은행 기준금리 결정",
+    "consensus": "2.75%",
+    "previous": "2.50%",
+    "why": "오타와 09:45. [추정] 스코샤은행 집계는 인상을 예상하며 결정문은 캐나다달러와 단기금리의 변수다.",
+    "source": {
+     "name": "스코샤은행 글로벌 주간 전망",
+     "date": "2026-11-27",
+     "url": "https://www.scotiabank.com/content/dam/scotiabank/sub-brands/scotiabank-economics/english/documents/the-global-week-ahead/globalweekahead20261127.pdf#page=14"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "00:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 기존주택 판매",
+    "consensus": "3.70m",
+    "previous": "3.75m",
+    "why": "미 동부 12월 9일 10:00. [추정] 예상치는 뉴욕 연방주택대출은행 집계이며, 판매량은 높은 모기지 금리 아래 주택 수요를 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "00:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "10월 도매판매·도매재고",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 9일 10:00. 도매판매와 재고 흐름을 함께 보면 유통 수요와 재고 축적을 구분할 수 있다.",
+    "source": {
+     "name": "스코샤은행 12월 경제지표 일정",
+     "date": "2026-12-01",
+     "url": "https://www.scotiabank.com/content/dam/scotiabank/sub-brands/scotiabank-economics/english/documents/calendar-of-economic-release-dates/calendarDecember2026.pdf"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "04:00",
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "FOMC 금리 결정·경제전망(SEP)·점도표",
+    "consensus": "25bp 인상",
+    "previous": "3-3/4~4%",
+    "why": "미 동부 12월 9일 14:00. [추정] 시장은 25bp 인상을 예상하며, 점도표는 위원들의 2027년 금리 경로를 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "04:30",
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "케빈 워시 연준 의장 FOMC 기자회견",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 9일 14:30. 의장이 금리 결정과 경제전망의 근거를 설명한다.",
+    "source": {
+     "name": "미 연준 12월 공식 일정",
+     "date": "2025-06-24",
+     "url": "https://www.federalreserve.gov/newsevents/2026-december.htm"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": null,
+    "country": "US",
+    "kind": "실적",
+    "event": "브로드컴(AVGO) 2026회계연도 4분기·연간 실적 — 미국 장 후",
+    "consensus": "EPS $3.83, 매출 $34.5 billion",
+    "previous": "3분기 비GAAP 희석 EPS $3.32, 매출 $29.6 billion",
+    "why": "미 동부 12월 9일 장 마감 후 발표이며 정확한 공표 시각은 미공개다. 콘퍼런스콜은 17:00 ET이고, [추정] 킵링거가 집계한 예상치와 AI 반도체 매출 전망이 관전점이다.",
+    "source": {
+     "name": "브로드컴 투자자관계 실적 발표 공지",
+     "date": "2026-11-09",
+     "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "08:50",
+    "country": "기타",
+    "kind": "지표",
+    "event": "일본은행 11월 기업물가지수",
+    "consensus": null,
+    "previous": null,
+    "why": "기업 간 거래가격으로 일본의 비용 압력을 살필 수 있다.",
+    "source": {
+     "name": "일본은행 공표 일정",
+     "date": "2026-12-04",
+     "url": "https://www.boj.or.jp/en/about/calendar"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "10:00",
+    "country": "KR",
+    "kind": "중앙은행",
+    "event": "한국은행 금융통화위원회 정기회의",
+    "consensus": null,
+    "previous": null,
+    "why": "통화정책방향 결정이 없는 정기회의다. 한국은행 연간 일정에 잡힌 회의이며 개회 시각은 연합인포맥스 주간 일정에 따른다.",
+    "source": {
+     "name": "연합인포맥스 한국은행·금융위·금감원 주간 일정",
+     "date": "2026-12-05",
+     "url": "https://news.einfomax.co.kr/news/articleViewAmp.html?idxno=4448166"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "12:00",
+    "country": "KR",
+    "kind": "지표",
+    "event": "11월 금융시장 동향",
+    "consensus": null,
+    "previous": null,
+    "why": "은행 가계·기업대출과 자금 흐름을 보여준다. 12:00은 엠바고 해제 시각이다.",
+    "source": {
+     "name": "한국은행 주간 보도계획",
+     "date": "2026-12-03",
+     "url": "https://www.bok.or.kr/static/jslibrary/pdfjs/viewer.html?file=%2FfileSrc%2Fportal%2F0cfc8e224fd64565b17e86040514967f%2F2%2Fb8f51ed4b14c4f9abe19e9232b8507c9.pdf"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "15:20",
+    "country": "KR",
+    "kind": "정책·지정학",
+    "event": "한국거래소 12월물 코스피200 선물·옵션 동시 만기",
+    "consensus": null,
+    "previous": null,
+    "why": "결제월 두 번째 목요일이며 만기물 거래는 15:20에 끝난다. [추정] 포지션 청산과 이월로 장 마감 무렵 수급이 달라질 수 있다.",
+    "source": {
+     "name": "한국거래소 코스피200 선물 상품명세",
+     "date": "2026-12-07",
+     "url": "https://www.krx.co.kr/contents/OPN/01/01040201/OPN01040201.jsp"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "17:30",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "스위스국립은행(SNB) 통화정책 평가·금리 결정",
+    "consensus": "0%",
+    "previous": "0%",
+    "why": "취리히 09:30. [추정] ING는 동결을 예상하며, 결정문은 스위스프랑과 물가에 대한 중앙은행의 판단을 보여준다.",
+    "source": {
+     "name": "ING 스위스국립은행 회의 전망",
+     "date": "2026-12-04",
+     "url": "https://think.ing.com/downloads/pdf/article/swiss-national-bank-preview-inflation-offers-no-case-for-a-rate-hike"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "22:30",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 소비자물가지수(CPI)·근원 CPI",
+    "consensus": "전체 전월비 0.00%, 전년비 3.70%. 근원 전월비 0.20%",
+    "previous": "전체 전월비 0.40%, 근원 전월비 0.30%. 전체 전년비 미공표",
+    "why": "미 동부 12월 10일 08:30. [추정] 예상치는 뉴욕 연방주택대출은행 집계이며, FOMC 직후 물가 경로를 다시 평가하는 자료다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "22:30",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 실질임금",
+    "consensus": null,
+    "previous": "실질 평균 주급 전년비 -0.10%",
+    "why": "미 동부 12월 10일 08:30. 물가를 반영한 임금으로 가계 구매력 변화를 보여준다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": "22:30",
+    "country": "US",
+    "kind": "지표",
+    "event": "주간 신규 실업수당 청구",
+    "consensus": null,
+    "previous": "181,000건",
+    "why": "미 동부 12월 10일 08:30. 12월 5일 종료 주의 신규 청구로 해고 흐름을 가늠할 수 있다.",
+    "source": {
+     "name": "미 노동부 직전 주간 실업보험 보도자료",
+     "date": "2026-12-03",
+     "url": "https://www.dol.gov/ui/data.pdf?release=20261203"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "time_kst": null,
+    "country": "US",
+    "kind": "정책·지정학",
+    "event": "미 하원 정보위원회 젠슨 황 비공개 증언",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 10일로 위원회가 공지했다. [추정] 개최 시각이 공개되지 않아 KST 날짜가 12월 11일로 넘어갈 수 있으며, 중국향 AI 칩 수출통제 논의와 관련된다.",
+    "source": {
+     "name": "미 하원 정보위원회 공식 공지",
+     "date": "2026-12-04",
+     "url": "https://intelligence.house.gov/2026/12/04/nvidias-jensen-huang-set-to-appear-for-classified-hearing-before-house-intel-committee-on-december-10/"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": "02:30",
+    "country": "기타",
+    "kind": "중앙은행",
+    "event": "영란은행 빅토리아 클리랜드 외환시장 행사 연설",
+    "consensus": null,
+    "previous": null,
+    "why": "런던 12월 9일 17:30 행사에 해당하는 KST는 12월 10일 02:30이며, 연설문은 런던 12월 11일 10:00에 공개된다. 외환시장 인프라에 관한 발언이다.",
+    "source": {
+     "name": "영란은행 주간 행사 일정",
+     "date": "2026-12-04",
+     "url": "https://www.bankofengland.co.uk/events/upcoming-events"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": "04:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 월간 재정수지",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 10일 14:00. 연방정부 세입·지출과 재정적자 흐름을 보여준다.",
+    "source": {
+     "name": "스코샤은행 12월 경제지표 일정",
+     "date": "2026-12-01",
+     "url": "https://www.scotiabank.com/content/dam/scotiabank/sub-brands/scotiabank-economics/english/documents/calendar-of-economic-release-dates/calendarDecember2026.pdf"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": null,
+    "country": "US",
+    "kind": "실적",
+    "event": "코스트코(COST) 2027회계연도 1분기 실적 — 미국 장 후",
+    "consensus": "EPS $4.93, 매출 $74.8 billion",
+    "previous": "2026회계연도 4분기 희석 EPS $6.75",
+    "why": "미 동부 12월 10일 장 마감 후 발표이며 회사는 콜을 17:00 ET로 안내했다. [추정] 킵링거 집계 예상치와 함께 회원제 소매 수요를 확인할 수 있다.",
+    "source": {
+     "name": "스톡타이탄 주간 실적 일정과 기업 공시 대조",
+     "date": "2026-12-04",
+     "url": "https://www.stocktitan.net/articles/earnings-calendar-week-of-december-7-2026"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": null,
+    "country": "KR",
+    "kind": "지표",
+    "event": "12월 1~10일 수출입 잠정치",
+    "consensus": null,
+    "previous": "11월 1~10일 수출 335억 달러, 수입 247억 달러, 무역수지 88억 달러 흑자",
+    "why": "[추정] 키움증권 주간 일정에 따른 날짜다. 월초 수출입으로 반도체 등 주요 품목의 흐름을 가늠할 수 있다.",
+    "source": {
+     "name": "키움증권 주간 경제지표·이벤트 일정",
+     "date": "2026-12-07",
+     "url": "https://bbn.kiwoom.com/rfCC1788#page=7"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": "12:00",
+    "country": "KR",
+    "kind": "지표",
+    "event": "11월 이후 국제금융·외환시장 동향",
+    "consensus": null,
+    "previous": null,
+    "why": "[추정] 한국은행 잠정 보도계획상 엠바고 해제 시각이다. 원화 환율과 외국인 증권자금 흐름을 점검할 수 있다.",
+    "source": {
+     "name": "한국은행 주간 보도계획",
+     "date": "2026-12-03",
+     "url": "https://www.bok.or.kr/static/jslibrary/pdfjs/viewer.html?file=%2FfileSrc%2Fportal%2F0cfc8e224fd64565b17e86040514967f%2F2%2Fb8f51ed4b14c4f9abe19e9232b8507c9.pdf"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": "15:00",
+    "country": "KR",
+    "kind": "중앙은행",
+    "event": "한국은행·대한상공회의소 공동 세미나와 국내 AI 공급망 보고서",
+    "consensus": null,
+    "previous": null,
+    "why": "[추정] 한국은행 잠정 보도계획상 발표 시각이다. 기업 데이터를 바탕으로 국내 AI 공급망 구조를 분석한다.",
+    "source": {
+     "name": "한국은행 주간 보도계획",
+     "date": "2026-12-03",
+     "url": "https://www.bok.or.kr/static/jslibrary/pdfjs/viewer.html?file=%2FfileSrc%2Fportal%2F0cfc8e224fd64565b17e86040514967f%2F2%2Fb8f51ed4b14c4f9abe19e9232b8507c9.pdf"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": null,
+    "country": "기타",
+    "kind": "지표",
+    "event": "영란은행·사반타 11월 인플레이션 인식 조사",
+    "consensus": null,
+    "previous": null,
+    "why": "[추정] 영란은행 공표 일정에서 날짜를 확인했다. 영국 가계의 물가 인식과 기대인플레이션을 보여준다.",
+    "source": {
+     "name": "영란은행 주간 행사·공표 일정",
+     "date": "2026-12-04",
+     "url": "https://www.bankofengland.co.uk/events/upcoming-events"
+    }
+   },
+   {
+    "date": "2026-12-11",
+    "time_kst": "23:40",
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "오스턴 굴즈비 시카고 연은 총재 경제전망 심포지엄 대담",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 11일 09:40, 시카고 08:40. FOMC 직후 지역 연은 총재의 경기·물가 판단을 들을 수 있다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-12",
+    "time_kst": "00:00",
+    "country": "US",
+    "kind": "지표",
+    "event": "11월 신규 사업체 신청 통계",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 11일 10:00. [추정] 인구조사국 일정에 따른 발표로 신규 사업체 형성의 선행 신호를 보여준다.",
+    "source": {
+     "name": "미 인구조사국 2026년 경제지표 공표 일정",
+     "date": "2026-12-07",
+     "url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html"
+    }
+   },
+   {
+    "date": "2026-12-12",
+    "time_kst": "04:00",
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "크리스토퍼 월러 연준 이사 대담",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 11일 14:00. 애틀랜틱카운슬 포럼에서 지급결제를 주제로 발언한다.",
+    "source": {
+     "name": "뉴욕 연방주택대출은행 주간 시장보고서",
+     "date": "2026-12-04",
+     "url": "https://www.fhlbny.com/w/fi/msd/2026/261204"
+    }
+   },
+   {
+    "date": "2026-12-12",
+    "time_kst": "04:15",
+    "country": "US",
+    "kind": "중앙은행",
+    "event": "리사 쿡 연준 이사 금융안정 분석 연설",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 11일 14:15. [추정] 정확한 시각은 연준 공식 일정에 따르며, 주제는 금융안정 분석이다.",
+    "source": {
+     "name": "미 연준 12월 공식 일정",
+     "date": "2025-06-24",
+     "url": "https://www.federalreserve.gov/newsevents/2026-december.htm"
+    }
+   },
+   {
+    "date": "2026-12-12",
+    "time_kst": "14:00",
+    "country": "US",
+    "kind": "정책·지정학",
+    "event": "미 연방정부 임시예산 시한",
+    "consensus": null,
+    "previous": null,
+    "why": "미 동부 12월 11일 종료 시점인 12월 12일 00:00에 해당한다. [추정] 의회가 연장안이나 본예산을 처리하지 않으면 일부 연방기관의 업무가 중단될 수 있다.",
+    "source": {
+     "name": "미 연방법률 제119-103호",
+     "date": "2026-09-02",
+     "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm"
+    }
+   }
+  ]
+ }
+}
