@@ -389,7 +389,15 @@ def main():
     if a.cmd == 'slate':
         cards = []
         _reh = os.path.join(root, 'digest', 'rehearsal', a.date, 'am.json')  # 시험 모드 소화물(RUN-front 0절)
-        _rh = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rehearsal', 'ON')) and os.path.exists(_reh)
+        # 12/8 Front 편지(20261208-0553): ON 파일이 남아 있기만 해도 시험 카드를 읽던 것 → today.py 판정(until 지나면 실전)을 그대로 쓴다
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import today as _T
+            import datetime as _dt
+            _on = bool(_T.rehearsal(_dt.datetime.now(_T.KST)))
+        except Exception:  # noqa: BLE001
+            _on = False
+        _rh = _on and os.path.exists(_reh)
         for pth in a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
             cards += _cards(_load(pth))
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
