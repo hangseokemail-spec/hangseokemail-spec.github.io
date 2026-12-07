@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>석스 브리프 — 정확한 사실 위에 더 큰 의미</title>
+<meta name="description" content="화~토 08:30 석스 브리프 — 오늘의 의미, 핫이슈 8, 증권가는 어떻게 보나, 반대로 보면, 국면과 노출, 풍향계·차트·모델.">
+<meta name="theme-color" content="#edf1f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Cpath d='M12 44a20 20 0 0 1 40 0' fill='none' stroke='%23c8962f' stroke-width='5'/%3E%3Cpath d='M32 44 44 26' stroke='%23edf1f2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="brief.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="back" href="/">‹ 가판대</a>
+    <span class="brand">석스 브리프</span>
+    <span class="edl" id="edl"></span>
+    <label class="arch" id="arch-l" hidden><span>지난 호</span><select id="arch" aria-label="지난 호 보기"></select></label>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="front" aria-selected="true">Front</button>
+    <button class="tab" role="tab" data-v="brief" aria-selected="false">Brief</button>
+    <button class="tab" role="tab" data-v="wind" aria-selected="false">Wind</button>
+    <button class="tab" role="tab" data-v="chart" aria-selected="false">Chart</button>
+    <button class="tab" role="tab" data-v="models" aria-selected="false">Models</button>
+  </nav>
+</header>
+
+<main>
+<section class="view on" id="v-front" role="tabpanel"></section>
+<section class="view" id="v-brief" role="tabpanel"></section>
+<section class="view" id="v-wind" role="tabpanel"></section>
+<section class="view" id="v-chart" role="tabpanel"></section>
+<section class="view" id="v-models" role="tabpanel"></section>
+</main>
+<div id="pop" role="dialog" aria-live="polite"></div>
+
+<script src="lib.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
+<script src="https://hangseokemail-spec.github.io/home.js" defer></script>
+</body>
+</html>
