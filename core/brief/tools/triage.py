@@ -14,7 +14,7 @@
     python3 core/brief/tools/triage.py prompts --date 2026-12-08 [--root <seoks-ledger>] [--clean <폴더>]   # fast 지시문(덩이마다)
     python3 core/brief/tools/triage.py merge   --date 2026-12-08 [--root <seoks-ledger>] [--clean <폴더>] [--out <폴더>]
     python3 core/brief/tools/triage.py selftest
-seoks-ledger 자리: --root > $SEOKS_LEDGER_DIR > 허브 옆 ../seoks-ledger.
+seoks-ledger 자리: --root > $LEDGER_DIR(lock.py와 같은 이름) > $SEOKS_LEDGER_DIR > 허브 옆 ../seoks-ledger.
 """
 import argparse
 import glob
@@ -45,7 +45,7 @@ FAST_PROMPT = """너는 석스 브리프 아침 소화의 1차 분류 일꾼(fas
 
 
 def ledger_root(arg=None):
-    for p in (arg, os.environ.get('SEOKS_LEDGER_DIR'), os.path.join(os.path.dirname(HUB), 'seoks-ledger')):
+    for p in (arg, os.environ.get('LEDGER_DIR'), os.environ.get('SEOKS_LEDGER_DIR'), os.path.join(os.path.dirname(HUB), 'seoks-ledger')):
         if p and os.path.isdir(p):
             return p
     return arg or os.environ.get('SEOKS_LEDGER_DIR') or os.path.join(os.path.dirname(HUB), 'seoks-ledger')

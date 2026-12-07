@@ -9,7 +9,7 @@
 
 규칙(코드는 판단 문장을 쓰지 않는다):
 - 사실 칸(hot[].fact·numrow)의 손 숫자·'[숫자 빠짐]'·남은 ⟦⟧ = 실패. 의미·반론·Brief 문장 칸은 경고.
-- mode='pre'(08:05·08:12)는 막지 않고 '고칠 것'(fix)을 낸다 — ok는 lock에서 막힐 것이 없는가.
+- mode='pre'(08:05·08:12)는 막지 않는다 — '고칠 것'은 fail(잠금 때 막힐 것) + fix(고치면 좋은 것). ok는 fail이 없는가.
 - mode='lock'(08:20)은 fail이 하나라도 있으면 ok=False. lock.py가 그때 무엇을 할지(그 줄 빼기·'빠짐' 표기)는 C 몫.
 - 판정 문장이 끝내 없으면: Front는 쓴 만큼만, Brief는 rule_only_brief(규칙값 숫자 + by '규칙값' + fallback) — 화면이 '판단 빠짐'을 붙인다.
 
@@ -120,12 +120,16 @@ def token_errors(front, brief, asof, cards=None):
     """대기판(pre)용: 토큰을 미리 풀어 보고 못 찾는 것 → (fail, warn). 실제 바꾸지 않음."""
     fail, warn = [], []
     idx = numfill.card_index(cards)
+    live = numfill.pool_here()  # 풀 없는 자리(클라우드 예약)에서는 값 대신 모양·계열·풀 존재만
     for part, d in (('front', front), ('brief', brief)):
         if not isinstance(d, dict):
             continue
         for path, s in _walk({k: v for k, v in d.items() if not k.startswith('_')}, part, []):
             for t in TOK_RE.findall(s):
-                num, err = numfill.resolve(t, asof, idx)
+                if live or t.startswith('card:') and idx:
+                    num, err = numfill.resolve(t, asof, idx)
+                else:
+                    err = numfill.lint_token(t)
                 if err and not (t.startswith('model:') and '|sib' in t):
                     (fail if is_fact_path(path) else warn).append((path, [f'⟦{t}⟧ {err}']))
     return fail, warn
@@ -438,8 +442,6 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     pb = predict_check(front, brief, ed, asof, rehearsal)
     ch['predict'] = 'ok' if not pb else 'fail'
     (fail if locked else fix).extend(pb)
-    if not locked:  # pre: 실패도 '고칠 것'으로 함께 보임
-        fix = fail + fix
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 
