@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실적 레이더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1d1d1f;--sub:#6e6e73;--faint:#86868b;--line:#e8e8ed;--bg:#fff;--soft:#f5f5f7;--blue:#0071e3;--green:#1a7f37;--red:#d1242f;--amber:#b25f00;--gray:#8e8e93}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+/* 머리 */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--faint);letter-spacing:0;margin-top:-3px}
+.search{position:relative;flex:1;max-width:520px;margin-left:auto}
+.search input{width:100%;height:40px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:0 14px 0 38px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border .15s,background .15s}
+.search input:focus{background:#fff;border-color:var(--blue)}
+.search svg{position:absolute;left:12px;top:11px;width:18px;height:18px;color:var(--faint)}
+.sug{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.12);overflow:hidden;display:none;max-height:60vh;overflow-y:auto}
+.sug.on{display:block}
+.sug button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 14px;text-align:left;border-bottom:1px solid var(--soft)}
+.sug button:last-child{border-bottom:0}
+.sug button.act,.sug button:hover{background:var(--soft)}
+.sug .t{font-weight:700;width:58px;flex:none}
+.sug .n{flex:1}
+.sug .s{font-size:13px;color:var(--faint);white-space:nowrap}
+/* 공통 */
+main{padding-bottom:80px}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0 0 16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.pill.good{background:#e8f5ec;color:var(--green)}.pill.bad{background:#fdecee;color:var(--red)}.pill.mixed{background:#fff4e0;color:var(--amber)}.pill.wait{background:var(--soft);color:var(--sub)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.up{color:var(--green)}.dn{color:var(--red)}.mu{color:var(--sub)}
+.q{color:var(--faint);font-size:13px;font-style:italic;display:block;margin-top:2px}
+.help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--faint);color:var(--faint);font-size:11px;font-weight:700;margin-left:4px;cursor:help;vertical-align:1px;position:relative}
+.help:hover::after,.help:focus::after{content:attr(data-tip);position:absolute;left:50%;top:22px;transform:translateX(-50%);width:240px;background:var(--ink);color:#fff;font-weight:500;font-size:12.5px;line-height:1.5;padding:9px 11px;border-radius:9px;z-index:5;white-space:normal}
+/* 회사 머리 */
+.co-top{padding:40px 0 32px}
+.co-name{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.co-name h1{font-size:40px;line-height:1.15;margin:0;letter-spacing:-.03em;font-weight:800}
+.co-name .tk{font-size:20px;color:var(--sub);font-weight:600}
+.co-meta{color:var(--sub);font-size:14px;margin-top:6px}
+.verdict{margin-top:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.verdict .pill{font-size:15px;padding:6px 14px}
+.verdict p{margin:0;font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.02em;max-width:860px}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.why span{font-size:13px;padding:3px 9px;border-radius:7px;background:var(--soft);color:var(--sub)}
+.why span.g{color:var(--green)}.why span.b{color:var(--red)}
+/* 숫자 */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.tile{background:var(--soft);border-radius:18px;padding:18px 18px 16px;min-width:0}
+.tile .k{font-size:13px;color:var(--sub);font-weight:600}
+.tile .v{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+.tile .d{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.45}
+.tile svg{display:block;margin-top:10px}
+.read{margin-top:16px;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.read b{font-weight:700}
+/* 목록 */
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.items li:last-child{border-bottom:0}
+.items .ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-top:1px}
+.ic.g{background:#e8f5ec;color:var(--green)}.ic.r{background:#fdecee;color:var(--red)}.ic.n{background:var(--soft);color:var(--sub)}.ic.a{background:#fff4e0;color:var(--amber)}
+.items .tx{flex:1;min-width:0;font-size:16px}
+.more{margin-top:10px;font-size:14px;color:var(--blue);font-weight:600}
+.fold{display:none}.fold.on{display:block}
+/* 두 칸 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.temp{display:flex;align-items:baseline;gap:12px}
+.temp .v{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.temp .ph{font-size:18px;font-weight:700}
+.watch{counter-reset:w;list-style:none;margin:0;padding:0}
+.watch li{counter-increment:w;display:flex;gap:12px;padding:9px 0;font-size:16px}
+.watch li::before{content:counter(w);flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.next{margin-top:16px;font-size:14px;color:var(--sub)}
+.next a{color:var(--blue);font-weight:600}
+/* 질의응답 */
+.qa{border-top:1px solid var(--line)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;gap:12px;align-items:flex-start}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary .tp{flex:none;font-size:12.5px;font-weight:700;color:var(--blue);background:#eef5ff;border-radius:6px;padding:3px 8px;margin-top:2px;white-space:nowrap}
+.qa summary .qs{flex:1;font-size:16.5px;font-weight:600}
+.qa summary .who{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-top:2px}
+.qa summary .chev{flex:none;color:var(--faint);transition:transform .2s;margin-top:3px}
+.qa details[open] .chev{transform:rotate(90deg)}
+.qa .body{padding:0 0 20px 0}
+.qa .blk{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:15.5px;line-height:1.75;white-space:pre-wrap}
+.qa .blk .lb{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px;white-space:normal}
+.qa .blk.a{background:#fff;border:1px solid var(--line)}
+/* 시작 화면 */
+.hero{padding:56px 0 36px}
+.hero .eyebrow{font-size:14px;font-weight:700;color:var(--blue)}
+.hero h1{font-size:40px;line-height:1.25;margin:10px 0 0;letter-spacing:-.03em;font-weight:800;max-width:880px}
+.hero .mk{margin-top:14px;color:var(--sub);font-size:15px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li a{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:start;padding:15px 0;border-bottom:1px solid var(--soft)}
+.rows li:last-child a{border-bottom:0}
+.rows .dt{font-size:13px;color:var(--faint);padding-top:3px;font-variant-numeric:tabular-nums}
+.rows .nm{font-weight:700;font-size:17px}
+.rows .nm small{font-weight:600;color:var(--faint);font-size:13px;margin-left:5px}
+.rows .ln{font-size:14.5px;color:var(--sub);margin-top:3px}
+.rows .rx{text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;padding-top:1px}
+.rows .rx small{display:block;font-weight:500;font-size:12px;color:var(--faint)}
+.rows li a:hover .nm{color:var(--blue)}
+.alert li .tx a{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:600}
+.chips a small{color:var(--faint);font-weight:500;margin-left:4px}
+.chips a:hover{border-color:var(--blue);color:var(--blue)}
+.empty{color:var(--sub);font-size:15px}
+/* 실 대체(부품 없을 때) */
+.fb-thread{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.fb-node{flex:1 0 96px;border-radius:14px;padding:12px;background:var(--soft);text-align:center;font-size:13px;color:var(--sub);cursor:pointer}
+.fb-node b{display:block;font-size:15px;color:var(--ink)}
+.fb-node.me{outline:2px solid var(--blue)}
+.fb-node.accel{background:#e8f5ec}.fb-node.slow{background:#fdecee}
+footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
+@media (max-width:820px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  header .wrap{height:56px;gap:10px}
+  .brand small{display:none}
+  .brand{font-size:15px}
+  .co-top{padding:28px 0 24px}
+  .co-name h1{font-size:30px}
+  .co-name .tk{font-size:16px}
+  .verdict p{font-size:21px}
+  .tiles{gap:10px;margin-top:22px}
+  .tile{padding:14px 14px 12px;border-radius:16px}
+  .tile .v{font-size:27px}
+  .tile .d{font-size:12.5px}
+  section{padding:28px 0}
+  .hero{padding:36px 0 24px}
+  .hero h1{font-size:28px}
+  .rows li a{grid-template-columns:1fr auto;gap:4px 12px}
+  .rows .dt{grid-column:1/-1;padding:0}
+  .qa summary .qs{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#">실적 레이더<small id="asof"></small></a>
+  <div class="search">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="회사 찾기 · NVDA · 엔비디아 · nvidia" autocomplete="off" spellcheck="false" aria-label="회사 찾기">
+    <div class="sug" id="sug" role="listbox"></div>
+  </div>
+</div></header>
+<main id="view"></main>
+<script>/*__CHAINJS__*/</script>
+<script>
+const R = /*__DATA__*/{};
+const CHAINS = /*__CHAINS__*/null;
+const C = R.companies || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (v, d=1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+const pp = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%p';
+const cls = v => v == null ? 'mu' : v > 0 ? 'up' : v < 0 ? 'dn' : 'mu';
+const money = m => m == null ? '–' : m >= 1000 ? '$' + (m/1000).toFixed(m >= 100000 ? 0 : 1) + 'B' : '$' + Math.round(m) + 'M';
+const md = s => s ? (+s.slice(5,7)) + '/' + (+s.slice(8,10)) : '';
+const VTXT = {good:'좋아짐', bad:'나빠짐', mixed:'섞임'};
+const NODE_KO = {demand:'최종 수요',software:'소프트웨어',cloud:'클라우드',chip:'칩',foundry:'파운드리',memory:'메모리',network:'연결',storage:'저장',equipment:'장비',power:'전력·냉각'};
+const REL_KO = {customer:'고객', supplier:'공급사', partner:'협력', competitor:'경쟁', supply:'공급', demand:'수요'};
+document.getElementById('asof').textContent = R.asof ? md(R.asof) + ' 기준' : '';
+
+/* ---------- 검색 ---------- */
+const LIST = Object.values(C).map(c => ({c, keys: [c.ticker, c.ko, c.en, ...(c.alias || [])].filter(Boolean).map(s => String(s).toLowerCase().replace(/\s/g, ''))}));
+function find(q) {
+  q = q.toLowerCase().replace(/\s/g, ''); if (!q) return [];
+  const sc = it => { let b = 0; for (const k of it.keys) { if (k === q) b = Math.max(b, 100); else if (k.startsWith(q)) b = Math.max(b, 60); else if (k.includes(q)) b = Math.max(b, 30); } return b ? b + (it.c.status === 'reported' ? 5 : 0) - (it.c.mcap_rank || 99) / 1000 : 0; };
+  return LIST.map(it => [sc(it), it.c]).filter(x => x[0] > 1).sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
+}
+const qi = $('#q'), sug = $('#sug'); let hits = [], act = 0;
+function stateTxt(c) { return c.status === 'reported' ? (VTXT[(c.verdict||{}).tag] || '발표') + ' · ' + md(c.call_date) : c.status === 'upcoming' ? (c.next_date ? md(c.next_date) + ' 발표 예정' : '발표 예정') : c.status === 'pending' ? '준비 중' : '콜 없음'; }
+function drawSug() {
+  hits = find(qi.value); act = 0;
+  sug.innerHTML = hits.length ? hits.map((c, i) => `<button role="option" data-t="${c.ticker}" class="${i===0?'act':''}"><span class="t">${esc(c.ticker)}</span><span class="n">${esc(c.ko)} <span class="mu">${esc(c.en||'')}</span></span><span class="s">${esc(stateTxt(c))}</span></button>`).join('')
+    : (qi.value.trim() ? '<div style="padding:14px" class="empty">찾는 회사가 없어요</div>' : '');
+  sug.classList.toggle('on', !!qi.value.trim());
+}
+qi.addEventListener('input', drawSug);
+qi.addEventListener('focus', () => qi.value.trim() && drawSug());
+qi.addEventListener('keydown', e => {
+  const bs = sug.querySelectorAll('button');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!bs.length) return; act = (act + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs.forEach((b, i) => b.classList.toggle('act', i === act)); }
+  else if (e.key === 'Enter') { if (hits[act]) go(hits[act].ticker); }
+  else if (e.key === 'Escape') { sug.classList.remove('on'); qi.blur(); }
+});
+sug.addEventListener('mousedown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); go(b.dataset.t); } });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) sug.classList.remove('on'); });
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== qi) { e.preventDefault(); qi.focus(); } });
+function go(t) { sug.classList.remove('on'); qi.value = ''; qi.blur(); location.hash = t ? '#' + t : '#'; }
+
+/* ---------- 판정 보조 ---------- */
+function verdictOf(c) {
+  if (c.verdict && c.verdict.tag) return c.verdict;
+  const n = c.numbers || {}, g = [], b = [];
+  if (n.guide_dir === 'raise') g.push('전망 올림'); if (n.guide_dir === 'cut') b.push('전망 내림');
+  const acc = (n.rev_yoy ?? 0) - (n.rev_yoy_prev ?? 0); if (acc > 2) g.push('성장 빨라짐'); if (acc < -2) b.push('성장 느려짐');
+  if ((n.gm_chg_bp ?? 0) >= 50) g.push('이익률 오름'); if ((n.gm_chg_bp ?? 0) <= -50) b.push('이익률 깎임');
+  return {tag: g.length && !b.length ? 'good' : b.length && !g.length ? 'bad' : 'mixed', line: '', good: g, bad: b};
+}
+function readLine(c) {
+  const r = c.reaction || {}, n = c.numbers || {}; if (r.d1 == null) return '';
+  const beat = n.guide_dir === 'raise' || (n.beat_vs_guide ?? 0) > 0;
+  if (beat && r.d1 < -1) return `<b>좋은 숫자에도 주가는 내렸다</b> — 기대가 이미 높았다는 뜻.${r.since != null && r.since < r.d1 - 3 ? ' 그 뒤로도 더 빠졌다(' + pct(r.since) + ').' : ''}`;
+  if (beat && r.d1 > 1) return `<b>좋은 숫자에 주가도 올랐다</b> — 시장이 인정했다.`;
+  if (!beat && r.d1 < -1) return `<b>숫자도 주가도 약했다.</b>`;
+  if (!beat && r.d1 > 1) return `<b>숫자는 약한데 주가는 올랐다</b> — 나쁜 소식이 이미 반영됐다는 뜻.`;
+  return `<b>주가는 거의 움직이지 않았다</b> — 예상대로였다는 뜻.`;
+}
+function spark(vals, w=120, h=30) {
+  vals = vals.filter(v => v != null); if (vals.length < 2) return '';
+  const mx = Math.max(...vals, 0), mn = Math.min(...vals, 0), bw = w / vals.length;
+  const y = v => h - (v - mn) / ((mx - mn) || 1) * h;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${vals.map((v, i) => `<rect x="${i*bw+1.5}" y="${Math.min(y(v), y(0))}" width="${bw-3}" height="${Math.max(1.5, Math.abs(y(v)-y(0)))}" rx="2" fill="${i===vals.length-1?'#1d1d1f':'#c7c7cc'}"/>`).join('')}</svg>`;
+}
+const nodeKey = c => (c.chain || 'ai_infra') + '/' + (c.node || '');
+function nodeName(c) {
+  if (CHAINS && CHAINS.chains) { const ch = (CHAINS.chains.find ? CHAINS.chains.find(x => x.id === c.chain) : CHAINS.chains[c.chain]); const nd = ch && (ch.nodes || []).find(x => x.id === c.node); if (nd) return nd.name; }
+  return NODE_KO[c.node] || c.node || '';
+}
+function chainName(id) {
+  if (CHAINS && CHAINS.chains) { const ch = CHAINS.chains.find ? CHAINS.chains.find(x => x.id === id) : CHAINS.chains[id]; if (ch) return ch.name; }
+  return {ai_infra:'AI 인프라', ai_use:'AI 활용', consumer:'소비·결제', finance:'금융', health:'헬스케어'}[id] || id;
+}
+const SIG = Object.fromEntries(Object.values(C).filter(c => c.signal).map(c => [c.ticker, Object.assign({ticker: c.ticker, name: c.ko, node: c.node, chain: c.chain}, c.signal, {verdict: (verdictOf(c)||{}).tag})]));
+const hasCR = typeof window.ChainRadar === 'object';
+function mount(fn, fb) { const el = document.createElement('div'); try { if (hasCR) { fn(el); if (el.childNodes.length) return el; } } catch (e) { console.error(e); } fb(el); return el; }
+function fbThread(el, chainId, me) {
+  const ids = Object.values(C).filter(c => (c.chain || 'ai_infra') === chainId && c.node);
+  const order = ['demand','software','cloud','chip','foundry','memory','network','storage','equipment','power'];
+  const nodes = [...new Set(ids.map(c => c.node))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  el.innerHTML = '<div class="fb-thread">' + nodes.map(n => {
+    const ms = ids.filter(c => c.node === n), rep = ms.filter(c => c.signal);
+    const st = rep.length ? (rep.filter(c => c.signal.state === 'accel').length > rep.length / 2 ? 'accel' : rep.filter(c => c.signal.state === 'slow').length > rep.length / 2 ? 'slow' : '') : '';
+    return `<div class="fb-node ${st} ${me && me.node === n ? 'me' : ''}" data-t="${(rep[0]||ms[0]).ticker}"><b>${esc(NODE_KO[n]||n)}</b>${ms.map(c => esc(c.ticker)).join(' · ')}</div>`;
+  }).join('') + '</div>';
+  el.querySelectorAll('.fb-node').forEach(x => x.onclick = () => go(x.dataset.t));
+}
+function fbGraph(el, c) {
+  const ls = c.links || []; if (!ls.length) { el.innerHTML = '<p class="empty">아직 확인된 연결이 없어요.</p>'; return; }
+  const CONF = {confirmed: '공시로 확인', said: '콜에서 말함', guess: '추정'};
+  el.innerHTML = '<ul class="items">' + ls.map(l => { const o = C[l.ticker] || {}; const s = SIG[l.ticker];
+    return `<li><span class="ic ${s ? (s.state==='accel'?'g':s.state==='slow'?'r':'n') : 'n'}">${l.rel==='customer'?'→':l.rel==='supplier'?'←':'·'}</span><span class="tx"><a href="#${esc(l.ticker)}"><b>${esc(o.ko || l.ticker)}</b></a> <span class="mu">${esc(REL_KO[l.rel]||l.rel)} · ${esc(CONF[l.conf]||'')}</span>${l.line ? `<span class="q" style="font-style:normal">${esc(l.line)}</span>` : ''}</span></li>`; }).join('') + '</ul>';
+}
+
+/* ---------- 회사 한 장 ---------- */
+function company(c) {
+  const v = verdictOf(c), n = c.numbers || {}, r = c.reaction || {};
+  const H = [];
+  const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c), c.period, c.call_date && md(c.call_date) + ' 발표'].filter(Boolean);
+  H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? c.en : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>`);
+  if (c.status !== 'reported') {
+    const st = c.status === 'upcoming' ? [(c.next_date ? md(c.next_date) + ' 발표 예정' : '발표 예정'), '아직 발표 전이다. 연결된 회사들이 먼저 보낸 신호를 본다.']
+      : c.status === 'pending' ? ['준비 중', '이번 분기 카드를 만드는 중이다.'] : ['실적 콜 없음', c.none_why || '이 회사는 분기 실적 발표 콜이 없다.'];
+    H.push(`<div class="verdict"><span class="pill wait"><i></i>${esc(st[0])}</span><p>${esc(st[1])}</p></div></div></div>`);
+    H.push(`<section><div class="wrap"><h2>실 위의 자리</h2></div><div class="wrap" id="s-mini"></div></section>`);
+    H.push(`<section><div class="wrap"><h2>얽힌 회사</h2><div id="s-graph"></div></div></section>`);
+    $('#view').innerHTML = H.join('');
+    placeChain(c); return;
+  }
+  const GOODW = /올림|빨라|오름|늘|개선|상회|확대/; 
+  const whyL = v.why ? v.why.map(x => [x, GOODW.test(x) && !/재고|채권|위험|깎|내림|느려/.test(x)]) : [...(v.good || []).map(x => [x, true]), ...(v.bad || []).map(x => [x, false])];
+  const why = whyL.map(([x, g]) => `<span class="${g ? 'g' : 'b'}">${esc(x)}</span>`).join('');
+  H.push(`<div class="verdict"><span class="pill ${v.tag}"><i></i>${VTXT[v.tag]}</span><p>${esc(v.line || '')}</p>${why ? `<div class="why">${why}</div>` : ''}</div>`);
+  const hist = (c.history || []);
+  const acc = n.rev_yoy != null && n.rev_yoy_prev != null ? n.rev_yoy - n.rev_yoy_prev : null;
+  const gnext = n.guide_next_vs_actual;
+  H.push(`<div class="tiles">
+    <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${money(n.revenue)} · 지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b></div>${spark(hist.map(h => h.yoy))}</div>
+    <div class="tile"><div class="k">다음 분기 전망</div><div class="v ${n.guide_dir==='raise'?'up':n.guide_dir==='cut'?'dn':''}">${n.guide_dir === 'raise' ? '올림' : n.guide_dir === 'cut' ? '내림' : n.guide_dir === 'keep' ? '유지' : '–'}</div><div class="d">${gnext != null ? '이번 분기보다 ' + pct(gnext) + ' 더 벌겠다' : ''}${n.beat_vs_guide != null ? '<br>지난 전망보다 ' + pct(n.beat_vs_guide) + (n.beat_vs_guide >= 0 ? ' 더 벌었다' : ' 못 벌었다') : ''}${n.fy_change ? '<br>' + esc(n.fy_change) : ''}</div></div>
+    <div class="tile"><div class="k">매출총이익률</div><div class="v">${n.gm != null ? n.gm.toFixed(1) + '%' : '–'}</div><div class="d">전 분기보다 <b class="${cls(n.gm_chg_bp)}">${n.gm_chg_bp == null ? '–' : pp(n.gm_chg_bp / 100)}</b>${n.op_margin != null ? '<br>영업이익률 ' + n.op_margin.toFixed(1) + '%' : ''}</div>${spark(hist.map(h => h.gm))}</div>
+    <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div><div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div></div>
+  </div>`);
+  const rl = readLine(c); if (rl) H.push(`<div class="read">${rl}</div>`);
+  H.push(`</div></div>`);
+  // 달라진 말
+  const ch = c.changed || [], warns = c.warnings || [];
+  const KIC = {new: ['g', '＋'], up: ['g', '↑'], down: ['r', '↓'], gone: ['n', '－'], risk: ['r', '!']};
+  if (ch.length || warns.length) {
+    H.push(`<section><div class="wrap"><h2>달라진 말 <span class="mu" style="font-weight:500">지난 분기 대비</span></h2><ul class="items">`
+      + warns.map(w => `<li><span class="ic a">!</span><span class="tx">${esc(w)}</span></li>`).join('')
+      + ch.map(x => { const k = KIC[x.kind] || KIC.new; return `<li><span class="ic ${k[0]}">${k[1]}</span><span class="tx">${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`; }).join('')
+      + `</ul>`);
+    const cl = (c.claims || []).filter(x => !ch.some(y => y.text === x.text));
+    if (cl.length) H.push(`<button class="more" data-fold="claims">경영진이 한 말 ${cl.length}개 더 보기</button><ul class="items fold" id="f-claims">${cl.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic)}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>`);
+    H.push(`</div></section>`);
+  }
+  // 실·관계도
+  H.push(`<section><div class="wrap"><h2>실 위의 자리 <span class="help" tabindex="0" data-tip="왼쪽(최종 수요)에서 오른쪽(부품·전력)으로 돈이 흘러간다. 색은 그 마디 회사들의 이번 분기 성장: 초록 빨라짐, 회색 비슷, 빨강 느려짐.">?</span></h2></div><div class="wrap" id="s-mini"></div></section>`);
+  H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정. 회사를 누르면 그 회사로 넘어간다.">?</span></h2><div id="s-graph"></div></div></section>`);
+  // 산업 온도 + 다음에 볼 것
+  const nt = (R.node_temp || {})[nodeKey(c)];
+  const peers = Object.values(C).filter(x => x.ticker !== c.ticker && nodeKey(x) === nodeKey(c));
+  const upc = Object.values(C).filter(x => x.status === 'upcoming' && x.next_date && (c.links || []).some(l => l.ticker === x.ticker) || (x.status === 'upcoming' && x.next_date && nodeKey(x) === nodeKey(c))).sort((a, b) => a.next_date.localeCompare(b.next_date));
+  H.push(`<section><div class="wrap two"><div><h2>${esc(nodeName(c) || '산업')} 온도 <span class="help" tabindex="0" data-tip="같은 마디 회사들의 성장 가속·전망 상향·이익률 방향·주가 반응을 0~100으로 합친 값. 50이 보통.">?</span></h2>`
+    + (nt ? `<div class="temp"><span class="v">${nt.score}</span><span class="ph ${nt.phase==='가속'||nt.phase==='상승'?'up':nt.phase==='둔화'||nt.phase==='하강'?'dn':'mu'}">${esc(nt.phase)}</span></div>${nt.line ? `<p style="margin:6px 0 0">${esc(nt.line)}</p>` : ''}` : '<p class="empty">같은 마디 발표가 더 쌓이면 나온다.</p>')
+    + (peers.length ? `<div class="chips" style="margin-top:14px">${peers.map(p => `<a href="#${p.ticker}">${esc(p.ko)}<small>${p.status === 'reported' ? VTXT[verdictOf(p).tag] : p.status === 'upcoming' && p.next_date ? md(p.next_date) : ''}</small></a>`).join('')}</div>` : '')
+    + `</div><div><h2>다음에 볼 것</h2>${(c.watch || []).length ? `<ol class="watch">${c.watch.map(w => `<li><span>${esc(w)}</span></li>`).join('')}</ol>` : '<p class="empty">–</p>'}`
+    + (upc.length ? `<div class="next">곧 발표: ${upc.slice(0, 4).map(x => `<a href="#${x.ticker}">${esc(x.ko)} ${md(x.next_date)}</a>`).join(' · ')}</div>` : '')
+    + `</div></div></section>`);
+  // 준비 발언
+  const pr = c.prepared || [];
+  if (pr.length) H.push(`<section><div class="wrap"><h2>경영진 준비 발언 <span class="mu" style="font-weight:500">주제 ${pr.length}개</span></h2><div class="qa">${pr.map(x => `<details><summary><span class="tp">${esc(x.topic)}</span><span class="qs">${esc((x.ko || '').split(/(?<=[.다])\s/)[0])}<span class="who">${esc(x.by || '')}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk a">${esc(x.ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div></div></details>`).join('')}</div></div></section>`);
+  // 질의응답
+  const qa = c.qa || [];
+  if (qa.length) H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qa.length}개 · 누르면 답까지</span></h2><div class="qa">${qa.map(x => `<details><summary><span class="tp">${esc(x.topic)}</span><span class="qs">${esc(x.q_short)}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk"><span class="lb">질문${x.asker ? ' · ' + esc(x.asker) : ''}</span>${esc(x.q_ko)}</div>${x.a_ko ? `<div class="blk a"><span class="lb">답${x.a_by ? ' · ' + esc(x.a_by) + (x.a_role ? ' ' + esc(x.a_role) : '') : ''}</span>${esc(x.a_ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>` : ''}</div></details>`).join('')}</div></div></section>`);
+  $('#view').innerHTML = H.join('');
+  document.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const f = $('#f-' + b.dataset.fold); f.classList.toggle('on'); b.textContent = f.classList.contains('on') ? '접기' : b.textContent.replace('접기', ''); });
+  placeChain(c);
+}
+function placeChain(c) {
+  const mini = $('#s-mini'), graph = $('#s-graph');
+  if (mini) mini.appendChild(mount(el => ChainRadar.mini(el, CHAINS, SIG, c.ticker, {onPick: go, companies: C}), el => fbThread(el, c.chain || 'ai_infra', c)));
+  if (graph) graph.appendChild(mount(el => ChainRadar.graph(el, c.links || [], SIG, {center: c.ticker, onPick: go, companies: C}), el => fbGraph(el, c)));
+}
+
+/* ---------- 시작 화면 ---------- */
+function home() {
+  const rep = Object.values(C).filter(c => c.status === 'reported').sort((a, b) => (b.call_date || '').localeCompare(a.call_date || ''));
+  const raise = rep.filter(c => (c.numbers || {}).guide_dir === 'raise').length;
+  const fell = rep.filter(c => (c.reaction || {}).d1 < -1).length;
+  const gmDown = rep.filter(c => ((c.numbers || {}).gm_chg_bp ?? 0) <= -50);
+  const line = R.season_line || `${rep.length}곳 중 ${raise}곳이 전망을 올렸지만, 주가는 ${fell}곳이 내렸다.` + (gmDown.length ? ` 이익률이 깎인 곳이 ${gmDown.length}곳.` : '');
+  const H = [];
+  H.push(`<div class="wrap"><div class="hero"><div class="eyebrow">이번 실적 시즌 · ${rep.length}곳 발표</div><h1>${esc(line)}</h1>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div></div>`);
+  const chainIds = [...new Set(Object.values(C).filter(c => c.signal).map(c => c.chain || 'ai_infra'))];
+  H.push(`<section><div class="wrap"><h2>실 — 수요가 어디까지 번졌나 <span class="help" tabindex="0" data-tip="왼쪽 최종 수요에서 오른쪽 부품·전력까지. 마디 색은 그 마디 회사들의 성장 가속(초록)·둔화(빨강). 마디를 누르면 그 회사로.">?</span></h2></div><div class="wrap" id="h-thread"></div></section>`);
+  H.push(`<section><div class="wrap"><h2>최근 발표</h2><ul class="rows">${rep.map(c => { const v = verdictOf(c), r = c.reaction || {}; return `<li><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)}</small></span> <span class="pill ${v.tag}" style="font-size:12.5px;padding:2px 9px;vertical-align:2px"><i></i>${VTXT[v.tag]}</span><div class="ln">${esc(v.line || '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; }).join('')}</ul></div></section>`);
+  const al = [];
+  rep.forEach(c => (c.warnings || []).forEach(w => al.push([c, w])));
+  rep.forEach(c => (c.changed || []).filter(x => x.kind === 'risk').slice(0, 1).forEach(x => al.push([c, x.text])));
+  if (al.length) H.push(`<section><div class="wrap"><h2>경고</h2><ul class="items alert">${al.slice(0, 4).map(([c, w]) => `<li><span class="ic a">!</span><span class="tx"><a href="#${c.ticker}">${esc(c.ko)}</a> ${esc(w)}</span></li>`).join('')}</ul></div></section>`);
+  const up = Object.values(C).filter(c => c.status === 'upcoming').sort((a, b) => (a.next_date || '9').localeCompare(b.next_date || '9'));
+  if (up.length) H.push(`<section><div class="wrap"><h2>곧 발표</h2><div class="chips">${up.slice(0, 12).map(c => `<a href="#${c.ticker}">${esc(c.ko)}<small>${c.next_date ? md(c.next_date) : ''}</small></a>`).join('')}</div></div></section>`);
+  H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · 주가 다음 거래일 종가</div></footer>`);
+  $('#view').innerHTML = H.join('');
+  const th = $('#h-thread');
+  chainIds.forEach(id => {
+    const ch = CHAINS && CHAINS.chains ? (CHAINS.chains.find ? CHAINS.chains.find(x => x.id === id) : CHAINS.chains[id]) : null;
+    th.appendChild(mount(el => ChainRadar.thread(el, ch, SIG, {onPick: go, companies: C, nodeTemp: R.node_temp}), el => fbThread(el, id, null)));
+  });
+}
+
+function route() {
+  const t = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  window.scrollTo(0, 0);
+  if (t && C[t]) { company(C[t]); document.title = C[t].ko + ' — 실적 레이더'; }
+  else { home(); document.title = '실적 레이더'; }
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""실적 레이더 v2 화면 만들기 — app.html에 radar.json·chains.json·chain.js를 넣어 한 장짜리 HTML로.
+  python3 core/radar/v2/render.py --data radar.json [--chains chains.json] [--chainjs chain.js] --out index.html
+결과에는 경영진 말 요지·짧은 인용이 들어가므로 공개 허브·seoks.app에 올리지 않는다(비공개 자리·석스님 확인용).
+"""
+import argparse, json, os
+ap = argparse.ArgumentParser()
+ap.add_argument('--data', required=True); ap.add_argument('--chains'); ap.add_argument('--chainjs'); ap.add_argument('--out', required=True)
+a = ap.parse_args()
+here = os.path.dirname(os.path.abspath(__file__))
+tpl = open(os.path.join(here, 'app.html')).read()
+js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+data = json.load(open(a.data))
+chains = json.load(open(a.chains)) if a.chains and os.path.exists(a.chains) else None
+cjs = open(a.chainjs).read().replace('</script', '<\\/script') if a.chainjs and os.path.exists(a.chainjs) else ''
+out = tpl.replace('/*__DATA__*/{}', js(data)).replace('/*__CHAINS__*/null', js(chains)).replace('/*__CHAINJS__*/', cjs)
+open(a.out, 'w').write(out)
+print(a.out, os.path.getsize(a.out), 'bytes', '| chains' if chains else '| chains 없음(대체 그림)', '| chain.js' if cjs else '| chain.js 없음')

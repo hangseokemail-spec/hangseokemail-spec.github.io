@@ -1,0 +1,12 @@
+# 실적 레이더 v2 화면 코드 (12/8 석스님 피드백 뒤 새 디자인)
+설계: 작업 폴더 `DESIGN.md`(radar-lead). 탭 없이 **검색 → 회사 한 장**(판정 → 숫자 → 달라진 말 → 실 → 얽힌 회사 → 산업 온도·다음에 볼 것 → 준비 발언 → 질의응답)과 **시작 화면**(시즌 한 문장·실 전체·최근 발표·경고·곧 발표).
+**이 폴더에는 코드만.** radar.json(카드·요지·인용)은 비공개 seoks-ledger `radar/v2/`.
+
+| 파일 | 하는 일 |
+|---|---|
+| `app.html` | 화면 틀(CSS·JS 전부). 자리표 `/*__DATA__*/{}`·`/*__CHAINS__*/null`·`/*__CHAINJS__*/` |
+| `render.py` | app.html + radar.json + chains.json + chain.js → 한 장 index.html |
+| `stub.py` | 1차 data.json → v2 모양 시험 자료(개발용) |
+| `chain.js`·`chains.json` | 실·관계도 부품(radar-chain) — `ChainRadar.thread/mini/graph`. 없으면 app.html의 대체 그림 |
+
+`python3 core/radar/v2/render.py --data radar.json --chains core/radar/v2/chains.json --chainjs core/radar/v2/chain.js --out index.html`
