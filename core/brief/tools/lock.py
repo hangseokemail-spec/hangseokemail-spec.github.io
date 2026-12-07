@@ -131,6 +131,8 @@ def load_cards():
         paths.append(os.path.join(os.path.dirname(sp) if os.path.isfile(sp) else sp, f'cards-{ED}.json'))
     led = arg('--ledger') or os.environ.get('LEDGER_DIR')
     if led:
+        if REH or 'rehearsal' in str(src or ''):  # 시험 모드 소화물은 digest/rehearsal/<판>/ (RUN-front 0절 — 없으면 day/). --date를 주면 REH가 꺼지므로 --src로도 판정
+            paths += [os.path.join(led, 'digest', 'rehearsal', ED, f'{x}.json') for x in ('am', 'pm')]
         paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
     out = []
     for p_ in paths:

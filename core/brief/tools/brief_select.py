@@ -388,7 +388,9 @@ def main():
     out = None
     if a.cmd == 'slate':
         cards = []
-        for pth in a.cards or [os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
+        _reh = os.path.join(root, 'digest', 'rehearsal', a.date, 'am.json')  # 시험 모드 소화물(RUN-front 0절)
+        _rh = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rehearsal', 'ON')) and os.path.exists(_reh)
+        for pth in a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
             cards += _cards(_load(pth))
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
