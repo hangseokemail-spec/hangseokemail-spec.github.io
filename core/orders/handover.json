@@ -198,5 +198,14 @@
    ],
    "why": "seoks.app 클로드 배포 예약 5개 — 서버 deploy-site가 같은 일(선생님 결정)"
   }
- ]
+ ],
+ "radar_mu_first_run": {
+  "name": "실적 레이더 MU 첫 가동",
+  "a_trigger": [
+   "trig_017Nccog6W6hRB2RPCvG742x",
+   "trig_0137WckWYutCHC6kAKfLfuNv"
+  ],
+  "a_time": "12/15 06:35 리허설 한 번(trig_017Nccog6W6hRB2RPCvG742x) · 12/18 06:35 MU FQ1-27 당일 카드 한 번(trig_0137WckWYutCHC6kAKfLfuNv) — 12/8 06:55 전략실(실적 레이더 담당), 둘 다 자동 승인·푸시 알림",
+  "note": "주문 O-hq-실적레이더 첫 가동 조. 서버 earnings-watch(12/18 05:50~09:00)·earnings-watch-rehearsal(12/15 06:00) 결과를 읽음. 녹취록은 ROIC 커넥터 먼저"
+ }
 }
