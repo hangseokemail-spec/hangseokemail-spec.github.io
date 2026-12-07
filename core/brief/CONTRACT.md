@@ -59,7 +59,7 @@
 - `no` 판 번호(1부터), `state` `draft|hold|locked|published|revised`. `revisions[]`는 수정판 때만(첫 판은 `[]`).
 - `published_at`은 실제 공개 시각(창간호는 08:30보다 늦을 수 있음 — 판 머리에 그대로 보임).
 - 지난 호 `editions/index.json` = `{"v":1,"latest":"2026-12-08","issues":[{"edition","no","asof","summary","published_at","revised":false}]}`(최신이 앞).
-- 가판대 `hub.json` = 지금 `core/bridge/hub.json`과 같은 칸: `{"key":"<판>","date":"<판>","label":"제N호","title":"<front.meaning.line>","summary":"<summary>","link":"/brief/","publishedAt":"<UTC ISO>"}`.
+- 가판대 `hub.json` = 지금 `core/bridge/hub.json`과 같은 칸: `{"key":"<판>","date":"<판>","label":"제N호","title":"<front.meaning.line>","summary":"<summary>","link":"/brief/","publishedAt":"<UTC ISO>"}`. 선택 칸 `cover`(표지 경로, 기본 `/icons/brief-cover.svg` — release.py가 씀).
 
 ## 4. Front 칸 (`front`)
 ```json
