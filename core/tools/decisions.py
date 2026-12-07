@@ -41,7 +41,9 @@ def today():
 
 def load_all():
     rows = []
-    for f in sorted(glob.glob(os.path.join(DIR, "*.jsonl"))):
+    # 달 장부(YYYY-MM.jsonl)만 읽는다 — pins.jsonl(결정 대조 고정 줄, decision_guard.py 몫)은 kind가 없어
+    # 12/3 13:50부터 core-decisions가 KeyError로 매일 실패했다(2026-12-07 전략실 편지 1조 고침)
+    for f in sorted(glob.glob(os.path.join(DIR, "[0-9][0-9][0-9][0-9]-[0-9][0-9].jsonl"))):
         with open(f, encoding="utf-8") as fh:
             for i, line in enumerate(fh, 1):
                 if not line.strip():
