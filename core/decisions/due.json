@@ -1,6 +1,13 @@
 {
  "_설명": "채점할 날이 지난 결정과 답 기한이 지난 권고. core-decisions 액션이 매일 다시 만든다.",
- "made": "2026-12-07 20:44 KST",
- "to_grade": [],
+ "made": "2026-12-08 07:37 KST",
+ "to_grade": [
+  {
+   "id": "D-editorial-2026-11-28-1",
+   "app": "editorial",
+   "review_on": "2026-12-08",
+   "metric": "S&P 500 종가"
+  }
+ ],
  "unanswered_advice": []
 }
