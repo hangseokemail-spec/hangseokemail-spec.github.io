@@ -1,11 +1,15 @@
 {
- "made": "2026-12-07T03:11+09:00",
- "mode": "fill",
+ "made": "2026-12-07T20:20+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.3,
+ "calls": 2843,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-08T07:51:43+09:00"
+ },
+ "minutes": 21.9,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -14,33 +18,75 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
-  "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "daily": 2752,
+  "daily_new": 2769,
+  "adjusted": 2,
+  "filled": 2,
+  "fill_rows": 4554,
+  "pages": 2781,
+  "fails": 18,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "010120",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "047040",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "025540",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "067160",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "000490",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "417010",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "486510",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "259630",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "096250",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "068290",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "006980",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  },
+  {
+   "k": "348150",
+   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
+  }
+ ],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.6,
  "shadow": {
   "today": {
    "day": "2026-12-07",
-   "n": 840,
-   "match": 419,
-   "rate": 0.4988,
-   "diff_n": 421,
+   "n": 843,
+   "match": 392,
+   "rate": 0.465,
+   "diff_n": 451,
    "top": [
-    {
-     "k": "078930",
-     "d": 20261130,
-     "kiwoom": 77600,
-     "stock_px": 71500.0,
-     "pct": 8.53
-    },
     {
      "k": "043260",
      "d": 20261201,
@@ -56,6 +102,13 @@
      "pct": 3.79
     },
     {
+     "k": "000880",
+     "d": 20261207,
+     "kiwoom": 93100,
+     "stock_px": 89800.0,
+     "pct": 3.67
+    },
+    {
      "k": "001440",
      "d": 20261204,
      "kiwoom": 21650,
@@ -67,6 +120,13 @@
      "d": 20261204,
      "kiwoom": 160600,
      "stock_px": 155700.0,
+     "pct": 3.15
+    },
+    {
+     "k": "078930",
+     "d": 20261207,
+     "kiwoom": 91800,
+     "stock_px": 89000.0,
      "pct": 3.15
     },
     {
@@ -96,20 +156,13 @@
      "kiwoom": 145100,
      "stock_px": 149500.0,
      "pct": -2.94
-    },
-    {
-     "k": "031980",
-     "d": 20261201,
-     "kiwoom": 152600,
-     "stock_px": 148300.0,
-     "pct": 2.9
     }
    ]
   },
   "days": 5,
-  "rate_7d": 0.5165,
+  "rate_7d": 0.5097,
   "tol_pct": 0.5,
   "mode": "shadow"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 b57b8aff"
 }
