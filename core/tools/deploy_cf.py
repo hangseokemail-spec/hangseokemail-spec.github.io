@@ -165,6 +165,10 @@ def main():
 
 def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
+    # 석스 브리프 Chart 탭 종목 창: Picker 원본을 view.html로 복사(MOVED가 /chart/index.html을 넘김 쪽으로 덮기 전에 — 12/7 지휘 본부)
+    _cv = os.path.join(site, 'chart', 'index.html')
+    if os.path.isfile(_cv):
+        shutil.copy2(_cv, os.path.join(site, 'chart', 'view.html'))
     missing = []
     for name in SUBSITES:
         src = os.path.join(a.src, name)
