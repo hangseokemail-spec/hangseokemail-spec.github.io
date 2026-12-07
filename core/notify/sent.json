@@ -26,7 +26,7 @@
  },
  "20261207-1958-새판구축알림.md": {
   "result": "실패 — arg rc=1: for line in open(D + \".env\"): / ^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/.env' | stdin rc=1: for line in open(D + \".env\"): / ^^^^^^^^^^^^^^^^ / PermissionError: [Errno 13] Permission denied: '/home/seoks-agent/.claude/channels/telegram/.env'",
-  "at": "2026-12-07T19:58:14+09:00",
-  "tries": 2
+  "at": "2026-12-07T19:58:41+09:00",
+  "tries": 3
  }
 }
