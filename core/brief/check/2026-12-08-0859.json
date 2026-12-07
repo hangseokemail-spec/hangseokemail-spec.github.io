@@ -1,0 +1,31 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [],
+ "stats": {
+  "hot": 8,
+  "off_axis": 3,
+  "street": 3,
+  "preds": 13,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 3,
+  "street_diff": 2,
+  "fringe": 5,
+  "blind": true,
+  "exposure_band": "ok",
+  "predict": "ok",
+  "contra": "ok"
+ },
+ "at": "2026-12-08T08:59+09:00",
+ "edition": "2026-12-08",
+ "mode": "lock",
+ "rehearsal": false
+}
