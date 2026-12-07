@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-05T09:10:02+09:00",
+ "updated": "2026-12-07T20:43:53+09:00",
  "letters": {
-  "core/signal/seoks/inbox/20261129-1900-공지-공용자료실.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-11-29T19:03:51+09:00"
-  },
   "core/signal/seoks/inbox/20261129-2045-공지-경제리포트함.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -202,6 +197,11 @@
    "app": "top100",
    "status": "next-regular",
    "at": "2026-12-05T07:45:34+09:00"
+  },
+  "core/signal/videdit/inbox/20261207-2020-hq-회신-등록·방식기준.md": {
+   "app": "videdit",
+   "status": "next-regular",
+   "at": "2026-12-07T20:43:53+09:00"
   }
  }
 }
