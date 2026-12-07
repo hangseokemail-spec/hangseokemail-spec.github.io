@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-07 20:40 KST — 석스 브리프 서버 작업 여섯(brief-clean·precheck·lock·lock-deadline·switch·release), core-reports 하루 4번, deploy-site 브리프 경로(C 서버) · 2026-12-03 14:30 KST — media-kobis 관객 장부(일 19:10)·media-tmdb 관객·블로그 후기 수 · 2026-12-03 14:00 KST — now(지금 판)·dg-key-retry(공공데이터 키 재시도) 더함, macro-eia에 retry, runner 재시도 장치(O-hq-군살빼기) · 2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
+ "updated": "2026-12-08 06:45 KST — earnings-import-drive(계정 B 드라이브 녹취록 합치기, 한 번) 더함 — O-hq-실적레이더",
  "lanes": [
   "codex",
   "live-chart",
@@ -6396,6 +6396,47 @@
     "10 17 * * *"
    ],
    "late_ok_min": 180
+  },
+  {
+   "name": "earnings-import-drive",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "once": "2026-12-08T06:55",
+   "once_until": "2026-12-08T13:00",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/import_drive.py\" --ledger . --state \"$RUNNER_ROOT/state/earnings\"",
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "env_opt": [
+    "SEC_UA",
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "계정 B 드라이브 녹취록 합치기 {kst_date} {kst_hm}(서버 earnings-import-drive) — O-hq-실적레이더",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리·rclone, 녹취록 약 381건 ≈ 20MB)",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-import-drive.txt"
+     ]
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "O-hq-실적레이더 1번(12/8): 계정 B가 12/6 석스님 크롬으로 받은 녹취록(드라이브 AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*) → seoks-ledger digest/calls/<발표일>-<티커>.json(받는 자리 계약 칸, backfill:true, route b-drive-equibles|roic, text_path=02 원문 자리 — 원문 다시 복사 안 함) + _coverage.json '있음'. 발표일은 SEC 8-K 2.02 회계 분기에 맞춰 수집기 칸 열쇠와 같게. 같은 티커 ±10일 정리본이 있으면 건너뜀. 품질 3,000단어·Q&A 표지·끝 잘림 — 어긋난 것은 _import_drive.json fail(빈 칸 메우기 몫). 둘째 줄 collect.py는 ALPHAVANTAGE_KEY 없이 돌아 Alpha Vantage를 쓰지 않고 진행 수(_status.json progress·queue)만 다시 셈 — av.stop '키 없음'은 이 작업 표시, 09:40 정시가 덮어씀. 다시 하려면 kick/earnings-import-drive.txt를 고침(같은 콜은 건너뛰므로 여러 번 돌아도 됨)"
   },
   {
    "name": "agent-tasks",
