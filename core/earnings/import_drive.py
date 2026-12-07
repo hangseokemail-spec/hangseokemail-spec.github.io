@@ -233,7 +233,10 @@ def main():
                     rep['fail'].append({'sym': sym, 'fiscal_q': fq, 'call_date': call_date, 'file': name, 'why': ' · '.join(why)})
                     continue  # 다른 출처(roic)가 있으면 그것으로
                 c = {'sym': sym, 'call_date': call_date, 'fiscal_q': fq, 'q_num': q}
-                qc = C.q_check_of(prepared, q)
+                qc = C.q_check_of(prepared, q, fy, fye)
+                if qc == 'mismatch':  # 12/8: 파일 이름의 분기와 녹취 내용의 분기가 다르면 넣지 않음
+                    rep['fail'].append({'sym': sym, 'fiscal_q': fq, 'call_date': call_date, 'file': name, 'why': '분기 불일치(내용 ≠ 이름)'})
+                    continue
                 url = ''
                 mu = re.search(r'https://\S+', head.get('출처', ''))
                 if mu and not re.search(r'(?i)key=|token=', mu.group(0)):
@@ -242,7 +245,7 @@ def main():
                        'fiscal_q': fq, 'call_date': call_date, 'known_at': dt.datetime.now(C.UTC).isoformat(timespec='seconds'),
                        'source': SOURCE_NAME.get(src, src), 'url': url,
                        'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{SRC}/{name}', 'backfill': True,
-                       'route': f'b-drive-{src}', 'q_check': qc, 'date_src': date_src, 'sec_url': (sec or {}).get('sec_url', ''),
+                       'route': f'b-drive-{src}', 'q_check': qc, 'call_kind': C.call_kind_of(rows), 'date_src': date_src, 'sec_url': (sec or {}).get('sec_url', ''),
                        'fetched_by': 'account-b chrome 2026-12-06', 'quality': qual, 'date_est': date_src.startswith('추정'),
                        'stats': {'words': qual['words'], 'turns': len(rows), 'prepared': len(prepared), 'qa': len(qa),
                                  'speakers': len({r['speaker'] for r in rows}), 'sentiment_prepared': None, 'sentiment_qa': None}}

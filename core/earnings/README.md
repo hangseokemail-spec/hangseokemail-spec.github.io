@@ -25,6 +25,9 @@
 - **`import_drive.py`**: 계정 B 크롬 수집분(드라이브 `AI/실적 트래킹/02_원자료(백업)/*__어닝콜__*`)을 정리본으로 합침 — 서버 한 번 작업 `earnings-import-drive`, 결과 `_import_drive.json`. 앞으로 크롬은 빈 칸 메우기만(아래 3절 틀로 `어닝콜/_inbox/`).
 - **`watch.py`**(서버 `earnings-watch`, 실적 당일 2분마다): SEC 8-K 2.02 보도자료 → 숫자 줄·가이던스 문장(코드), IR 준비 원고 → seoks-ledger `digest/calls/live/<미 동부 날짜>-<티커>/`(status·press·prepared). 녹취록은 안 받음(당일 창은 계정 A 몫). 리허설 `--date <지난 발표일>`.
 
+- **분기 검사 새 판(12/8)**: `q_check`는 콜 머리의 '무슨 분기 콜인지' 알리는 첫 문구(…quarter … earnings/results/call)만 본다(가이던스·전년 비교에 안 속게). 회계연도는 fy·fy-1까지 봐줌(HD처럼 시작 연도로 부르는 회사), 'March quarter'식은 결산월로 맞춤. Alpha Vantage·Equibles 응답이 다른 분기면 받지 않고 다음 후보(12/8 CRM·CRWD·DELL — 1월 결산 회사에 달력 분기 후보가 앞 분기 콜을 돌려줌). 전수 점검 `audit.py`(결과 `_audit.json`, 의심은 `_suspect/`).
+- **본 콜 우선(12/8)**: `call_kind` = earnings | post-earnings(발표 뒤 애널리스트 Q&A 콜 — MU는 FQ4-26부터 준비 원고를 IR 문서로 내고 콜은 Q&A만) | other. 가진 파일이 본 콜이 아니면 Equibles에 본 콜을 한 번 묻고, 본 콜이면 정리본을 바꾸고 원래 것은 `digest/calls/extra/`로. 본 콜이 없는 회사(MU)는 카드가 IR 준비 원고(watch.py `prepared`) + Q&A 콜을 합쳐 쓴다.
+
 ## 3. 들어온 함 틀 (GPT·제미나이·석스님 손 공통)
 파일 이름 `<티커>-<발표일>.txt`, 맨 위 머리 줄 + 발언 줄(빈 줄로 나눔):
 ```

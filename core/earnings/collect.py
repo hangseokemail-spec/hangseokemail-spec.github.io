@@ -373,10 +373,61 @@ def season(call_date):
     return f'{d.year}Q{(d.month - 1) // 3 + 1}'
 
 
-def q_check_of(prepared, q_num):
-    head = ' '.join(r['text'] for r in prepared[:4]).lower()
-    qword = ['first', 'second', 'third', 'fourth'][q_num - 1]
-    return 'match' if re.search(qword + r' (fiscal )?quarter|q' + str(q_num) + r'\b', head) else 'mismatch'
+QW = {'first': 1, 'second': 2, 'third': 3, 'fourth': 4}
+MONTHS = {m: i + 1 for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
+                                          'september', 'october', 'november', 'december'])}
+
+
+ANCHOR = re.compile(
+    r"(?:fiscal (?:year )?(?P<y1>20\d\d|'?\d\d) )?(?P<q1>first|second|third|fourth)[- ]quarter(?: of)?(?: fiscal| fy)?(?: year)?(?: ?'?(?P<y2>20\d\d|\d\d))?"
+    r"(?: fiscal(?: year)?(?: ?'?(?P<y3>20\d\d|\d\d)))?,? (?:\w+ ){0,3}?(?:earnings|financial|results|conference|call)"
+    r"|\bq(?P<q2>[1-4]) (?:fy ?|fiscal )?'?(?P<y4>20\d\d|\d\d)? ?(?:\w+ ){0,2}?(?:earnings|financial|results|conference|call)"
+    r"|(?P<mo>january|february|march|april|may|june|july|august|september|october|november|december)[- ]quarter(?: fiscal)?(?: ?'?(?P<y5>20\d\d|\d\d))?,? (?:\w+ ){0,3}?(?:earnings|financial|results|conference|call)")
+
+
+def detect_q(prepared):
+    """콜 머리에서 '무슨 분기 콜인지' 알리는 첫 문구(…quarter … earnings/results/call)만 본다 — {'q','fy','month','how'}.
+    12/8: 가이던스('다음 분기')·전년 비교('작년 1분기')를 세던 첫 판이 TXN·APH·LRCX를 잘못 걸러 바꿈."""
+    head = ' '.join(r['text'] for r in prepared[:4])[:6000].lower()
+    head = re.sub(r"[’`]", "'", head)
+    m = ANCHOR.search(head)
+    norm = lambda y: (int(y.strip("'")) + (2000 if len(y.strip("'")) == 2 else 0)) if y else None
+    if m:
+        if m.group('q1'):
+            return {'q': QW[m.group('q1')], 'fy': norm(m.group('y1') or m.group('y2') or m.group('y3')), 'month': None, 'how': 'anchor'}
+        if m.group('q2'):
+            return {'q': int(m.group('q2')), 'fy': norm(m.group('y4')), 'month': None, 'how': 'anchor'}
+        return {'q': None, 'fy': norm(m.group('y5')), 'month': MONTHS[m.group('mo')], 'how': 'anchor'}
+    return {'q': None, 'fy': None, 'month': None, 'how': None}
+
+
+def q_check_of(prepared, q_num, fy=None, fye=None):
+    """match | mismatch | unknown. 알리는 문구의 분기가 다르면 mismatch. 회계연도는 fy·fy-1 둘 다 아니면 mismatch
+    (HD처럼 시작 연도로 부르는 회사가 있어 1년 차는 봐줌). 분기 말 달로 부르면(LRCX 'March quarter') 결산월로 맞춰 봄."""
+    d = detect_q(prepared)
+    if d['q']:
+        if d['q'] != q_num:
+            return 'mismatch'
+        if d['fy'] and fy and d['fy'] not in (fy, fy - 1):
+            return 'mismatch'
+        return 'match'
+    if d['month'] and fye:
+        end = (fye + 3 * q_num) % 12 or 12
+        return 'match' if d['month'] == end else 'mismatch'
+    return 'unknown'
+
+
+CALL_KIND = re.compile(r'post[- ]earnings|analyst (?:call|day|meeting)|investor (?:day|meeting|conference)|business update call|fireside', re.I)
+
+
+def call_kind_of(rows):
+    """earnings(본 콜) | post-earnings(발표 뒤 애널리스트 Q&A 콜 — 준비 원고는 IR 문서) | other."""
+    head = ' '.join(r['text'] for r in rows[:2])[:1500]
+    if re.search(r'post[- ]earnings', head, re.I):
+        return 'post-earnings'
+    if CALL_KIND.search(head) and not re.search(r'earnings (?:conference )?call|financial (?:results )?conference call|results (?:conference )?call', head, re.I):
+        return 'other'
+    return 'earnings'
 
 
 def write_call(c, rows, source, url, route, out, stage, extra=None):
@@ -390,19 +441,20 @@ def write_call(c, rows, source, url, route, out, stage, extra=None):
         f.write(f"# {c['sym']} {c.get('company') or ''} — {c['fiscal_q']} 어닝콜 (발표 {c['call_date']}) · 출처 {source}\n\n")
         for r in rows:
             f.write(f"{r['speaker']} ({r['role']}): {r['text']}\n\n")
-    qc = q_check_of(prepared, c['q_num']) if c.get('q_num') else 'unknown'
+    qc = q_check_of(prepared, c['q_num'], int(c['fiscal_q'][2:6]) if c.get('fiscal_q') else None, c.get('fye_month')) if c.get('q_num') else 'unknown'
+    kind = call_kind_of(rows)
     backfill = (TODAY - dt.date.fromisoformat(c['call_date'])).days > 7
     doc = {'sym': c['sym'], 'company': c.get('company'), 'fiscal_q': c['fiscal_q'], 'call_date': c['call_date'],
            'known_at': dt.datetime.now(UTC).isoformat(timespec='seconds'), 'source': source, 'url': url,
            'sections': {'prepared': prepared, 'qa': qa}, 'text_path': f'{DRIVE_BASE}/{rel}', 'backfill': backfill,
-           'route': route, 'q_check': qc, 'date_src': c.get('date_src'), 'sec_url': c.get('sec_url', ''),
+           'route': route, 'q_check': qc, 'call_kind': kind, 'date_src': c.get('date_src'), 'sec_url': c.get('sec_url', ''),
            'stats': {'words': words, 'turns': len(rows), 'prepared': len(prepared), 'qa': len(qa),
                      'speakers': len({r['speaker'] for r in rows}),
                      'sentiment_prepared': avg([r.get('sentiment') for r in prepared]), 'sentiment_qa': avg([r.get('sentiment') for r in qa])}}
     if extra:
         doc.update(extra)
     jsave(os.path.join(out, f"{c['call_date']}-{c['sym']}.json"), doc)
-    return {'result': 'ok', 'route': route, 'q_check': qc, 'words': words, 'qa': len(qa), 'backfill': backfill, 'text_path': doc['text_path']}
+    return {'result': 'ok', 'route': route, 'q_check': qc, 'call_kind': kind, 'words': words, 'qa': len(qa), 'backfill': backfill, 'text_path': doc['text_path']}
 
 
 # ---------- 드라이브 ----------
@@ -595,6 +647,33 @@ def main():
         probe = []
         if a.probe:
             queue = queue[:a.probe]
+        # 본 콜 우선(12/8 MU): 가진 파일이 '발표 뒤 애널리스트 콜'(post-earnings)·기타면 Equibles에 본 콜을 한 번 물어,
+        # 본 콜이면 그것을 정리본으로 두고 원래 것은 digest/calls/extra/<발표일>-<티커>-<종류>.json으로 옮김(지우지 않음).
+        if eq_key and not eq_lock and not a.probe:
+            for c in order:
+                k = f"{c['sym']}|{c['call_date']}"
+                fp = os.path.join(out, f"{c['call_date']}-{c['sym']}.json")
+                if eq_quota.left() <= 0 or not os.path.exists(fp) or cov.get(k, {}).get('main_tried'):
+                    continue
+                old_doc = jload(fp, {})
+                kind0 = old_doc.get('call_kind') or call_kind_of((old_doc.get('sections') or {}).get('prepared', []))
+                if kind0 == 'earnings':
+                    continue
+                cov.setdefault(k, {})['main_tried'] = TODAY.isoformat()
+                turns, url, res, note, meta = eq_transcript(c['sym'], c['fiscal'], eq_key, eq_quota)
+                log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result=res, note='본 콜 찾기 ' + note)
+                if not turns:
+                    continue
+                rws = to_rows(turns)
+                pr_, _ = split(rws)
+                if call_kind_of(rws) != 'earnings' or q_check_of(pr_, c['q_num'], int(c['fiscal'][:4]), c.get('fye_month')) == 'mismatch':
+                    continue
+                os.makedirs(os.path.join(out, 'extra'), exist_ok=True)
+                shutil.move(fp, os.path.join(out, 'extra', f"{c['call_date']}-{c['sym']}-{kind0}.json"))
+                res2 = write_call(c, rws, 'Equibles API(earnings-calls speakers)', url, 'R1b-equibles', out, stage,
+                                  {'also': f"extra/{c['call_date']}-{c['sym']}-{kind0}.json"})
+                cov[k].update(result='ok', route='R1b-equibles', q_check=res2['q_check'])
+                status['got'].append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal_q': c['fiscal_q'], 'main_over': kind0, **res2})
         for c in queue:
             k = f"{c['sym']}|{c['call_date']}"
             ev = cov.get(k, {}).get('eq_empty')
@@ -610,11 +689,18 @@ def main():
                     probe.append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal': c['fiscal'], 'result': res, 'note': note,
                                   'meta': meta, 'turns': len(rws0), 'qa_turns': len(qa0), 'words': sum(len(r['text'].split()) for r in rws0),
                                   'roles': sorted({r['role'] for r in rws0 if r['role']})[:12],
-                                  'q_check': q_check_of(pr0, c['q_num']) if pr0 and c.get('q_num') else None})
+                                  'q_check': q_check_of(pr0, c['q_num'], int(c['fiscal'][:4]), c.get('fye_month')) if pr0 and c.get('q_num') else None,
+                                  'call_kind': call_kind_of(rws0) if rws0 else None})
                 if res in ('limit', 'error 키'):
                     status['eq']['stop'] = f'{res}: {note}'
                 elif res == 'empty':
-                    cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()  # 14일 안에는 Equibles를 다시 안 물음
+                    cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()
+                if turns:
+                    pr_, _ = split(to_rows(turns))
+                    if q_check_of(pr_, c['q_num'], int(c['fiscal'][:4]), c.get('fye_month')) == 'mismatch':
+                        log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result='mismatch', note='분기 불일치 — 버림')
+                        cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()
+                        turns = None  # 14일 안에는 Equibles를 다시 안 물음
                 if turns:
                     rws = to_rows(turns)
                     res2 = write_call(c, rws, 'Equibles API(earnings-calls speakers)', url, 'R1b-equibles', out, stage,
@@ -656,6 +742,12 @@ def main():
                     status['av']['stop'] = f'{res}: {note}'
                     break
                 if turns:
+                    pr_, _ = split(to_rows(turns))
+                    if q_check_of(pr_, c['q_num'], int(c['fiscal'][:4]), c.get('fye_month')) == 'mismatch':
+                        # 12/8: 달력 분기 후보가 다른 회계 분기 콜을 돌려준 경우(CRM·DELL) — 받지 않고 다음 후보
+                        log(t=c['sym'], call_date=c['call_date'], fq=q, route='R1-alphavantage', url=url, result='mismatch', note='분기 불일치 — 버림')
+                        turns = None
+                        continue
                     got_q = q
                     break
             if quota.blocked and not turns:
@@ -666,11 +758,6 @@ def main():
             if turns:
                 rws = to_rows(turns)
                 prepared, _ = split(rws)
-                if q_check_of(prepared, c['q_num']) == 'mismatch' and not mode and got_q == prev_q(c['fiscal']):
-                    # 앞 분기 콜을 잘못 집었을 수 있음 → 받지 않고 기록만
-                    v.update(result='empty', note='앞 분기 후보만 응답(분기 불일치)')
-                    v.setdefault('tries', []).append(TODAY.isoformat())
-                    continue
                 qmap[c['sym']] = 'fiscal' if got_q == c['fiscal'] else ('calendar' if got_q == c['calendar'] else qmap.get(c['sym'], ''))
                 res = write_call(c, rws, 'Alpha Vantage EARNINGS_CALL_TRANSCRIPT', url, 'R1-alphavantage', out, stage,
                                  {'av_quarter': got_q})
