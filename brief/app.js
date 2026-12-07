@@ -20,7 +20,7 @@ window.BRIEF_NEED = need;
 /* ---------- 판 목록·판 읽기 ---------- */
 function idxNorm(x) {
   if (!x) return null;
-  let list = x.list || x.editions || x.items || (Array.isArray(x) ? x : []);
+  let list = x.issues || x.list || x.editions || x.items || (Array.isArray(x) ? x : []);
   list = list.map(r => typeof r === 'string' ? {edition: r} : {...r, edition: r.edition || r.ed || r.date || r.key}).filter(r => r.edition);
   list.sort((a, b) => a.edition < b.edition ? -1 : 1);
   return {latest: x.latest || (list.length ? list[list.length - 1].edition : null), list};
@@ -44,34 +44,38 @@ const edOf = e => e.edition || e.ed || F_(e).ed || '';
 const noOf = e => e.no || F_(e).no || '';
 
 /* ---------- 숫자: {{키}} → nums[키] (값·기준일·출처) ---------- */
+// CONTRACT 2절: nums.nK = {v(fmt대로 반올림), unit(% bp $ 원 ''), asof, src, tok "series|measure|fmt"}
+const FMT_D = {pct1: 1, pct2: 2, bp: 0, num0: 0, num1: 1, num2: 2, usd: 2, krw: 1, rate2: 2};
+const SIGNED = new Set(['pct1', 'pct2', 'bp']);
 const CHG = new Set(['d1', 'd5', 'd20', 'ytd', 'chg', 'rel']);
+const tokPart = (n, i) => String((n && n.tok) || '').split('|')[i] || '';
+const isChg = n => SIGNED.has(tokPart(n, 2)) || CHG.has(tokPart(n, 1)) || CHG.has(n.measure) || n.chg === true;
 function numText(n) {
-  if (!n) return '–';
-  if (n.text != null || n.s != null) return String(n.text ?? n.s);
+  if (!n) return '';
+  if (n.text != null) return String(n.text);
   const v = n.v ?? n.value, u = n.unit ?? n.u ?? '';
-  if (v == null || v === '') return '–';
-  if (typeof v !== 'number') return String(v) + (u && !String(v).endsWith(u) ? u : '');
-  const signed = CHG.has(n.measure) || n.chg === true;
-  const d = n.d ?? (u === 'bp' ? 0 : Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 100 ? 1 : 2);
-  const body = fmt(Math.abs(v), d);
-  const sign = signed ? (v > 0 ? '+' : v < 0 ? '−' : '') : (v < 0 ? '−' : '');
-  if (u === '$' || u === 'usd' || u === 'USD') return `${sign}$${body}`;
-  return sign + body + (u === '%' || u === '%p' || u === 'bp' ? u : u ? ' ' + u : '');
+  if (v == null || v === '') return '';
+  if (typeof v !== 'number') return tokPart(n, 2) === 'date' && /^\d{4}-\d\d-\d\d$/.test(v) ? sdate(v) : String(v);
+  const f = tokPart(n, 2), d = f in FMT_D ? FMT_D[f] : (String(v).split('.')[1] || '').length;
+  const body = fmt(Math.abs(v), d), sign = isChg(n) ? (v > 0 ? '+' : v < 0 ? '−' : '') : (v < 0 ? '−' : '');
+  if (u === '$') return `${sign}$${body}`;
+  return sign + body + (u === '%' || u === 'bp' || u === '%p' ? u : u === '원' ? '원' : u ? ' ' + u : '');
 }
 function numCls(n) {
   if (!n) return '';
   const v = n.v ?? n.value;
-  return (CHG.has(n.measure) || n.chg === true) && typeof v === 'number' ? cls(v) : '';
+  return isChg(n) && typeof v === 'number' ? cls(v) : '';
 }
 const numTip = n => n ? [n.asof || n.date ? `기준 ${n.asof || n.date}` : '', n.src || n.source || ''].filter(Boolean).join(' · ') : '';
 function numSpan(N, k) {
   const n = N[k];
+  if (!n) return '';  // nums에 없는 키는 그리지 않는다
   return `<span class="nv ${numCls(n)}" title="${esc(numTip(n))}">${esc(numText(n))}</span>`;
 }
-// 글: 먼저 이스케이프하고 {{키}}만 숫자로 바꾼다. 남은 ⟦…⟧ 토큰은 숫자 대신 '–'
+// 글: 먼저 이스케이프하고 {{키}}만 숫자로 바꾼다. 남은 ⟦…⟧ 토큰은 지운다(공개 판엔 남지 않음 — release가 막음)
 function T(s, N) {
   if (!s) return '';
-  return esc(s).replace(/\{\{\s*([\w.:\-|]+)\s*\}\}/g, (_, k) => numSpan(N || {}, k)).replace(/⟦[^⟧]*⟧/g, '–');
+  return esc(s).replace(/\{\{\s*([\w.:\-|]+)\s*\}\}/g, (_, k) => numSpan(N || {}, k)).replace(/⟦[^⟧]*⟧/g, '');
 }
 const tokKey = t => { const m = String(t || '').match(/\{\{\s*([\w.:\-|]+)\s*\}\}/); return m ? m[1] : t; };
 
@@ -105,8 +109,7 @@ function numRow(h, N) {
 }
 function srcLine(h) {
   const s = arr(h.src).map(x => typeof x === 'string' ? {name: x} : x).filter(x => x && x.name);
-  const parts = s.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name));
-  if (h.link) parts.push(`<a href="${esc(h.link)}" target="_blank" rel="noopener">원문</a>`);
+  const parts = s.map(x => (x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)) + (x.grade ? ` <small>${esc(x.grade)}</small>` : ''));
   return parts.length ? `<p class="src">출처 ${parts.join(' · ')}</p>` : '';
 }
 function hotHtml(h, i, N) {
@@ -114,29 +117,32 @@ function hotHtml(h, i, N) {
   return `<details class="hot" id="hot-${i + 1}" ${open ? 'open' : ''}>
     <summary class="hh"><span class="rk">${h.rank || i + 1}</span><h3>${esc(h.title)}</h3><span class="chips">${chipsOf(h)}</span></summary>
     <div class="hgrid">
-      <div class="fact"><h4>사실</h4><p data-g>${T(h.fact || arr(h.facts).join(' '), N)}</p>${numRow(h, N)}${srcLine(h)}</div>
-      ${has(h.meaning) ? `<div class="mean"><h4>이면의 의미</h4><p data-g>${T(h.meaning, N)}</p></div>` : ''}
+      <div class="fact"><h4>사실</h4><div class="fl" data-g>${arr(h.fact || h.facts).filter(Boolean).map(x => `<p>${T(x, N)}</p>`).join('')}</div>${numRow(h, N)}${srcLine(h)}</div>
+      ${has(h.meaning) ? `<div class="mean"><h4>이면의 의미</h4><p data-g>${T(h.meaning, N)}</p>${has(h.link) ? `<p class="lnk" data-g>${T(h.link, N)}</p>` : ''}</div>` : ''}
     </div>
-    ${has(h.wrong_if) ? `<p class="wrong"><b>틀리려면</b>${T(h.wrong_if, N)}</p>` : ''}
+    ${has(h.would_fail || h.wrong_if) ? `<p class="wrong"><b>틀리려면</b>${T(h.would_fail || h.wrong_if, N)}</p>` : ''}
   </details>`;
 }
 const VIEW = {up: ['▲', '상향', 'up'], down: ['▼', '하향', 'down'], keep: ['–', '유지', ''], hold: ['–', '유지', ''], new: ['●', '신규', ''], none: ['', '', '']};
 function streetHtml(s, N) {
   const v = VIEW[s.view || s.move] || VIEW.none, r = s.report || {};
-  const chg = s.target_chg_pct ?? r.target_chg_pct;
+  const chg = s.tp_chg_pct ?? s.target_chg_pct ?? r.target_chg_pct;
   const diff = s.same_as_us === false || s.same_as_us === 'diff' || s.vs_us === 'diff';
   const title = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title || '');
-  return `<article class="st ${diff ? 'diff' : ''}">
+  return `<article class="st ${diff ? 'vs' : ''}">
     <div class="sh"><b>${esc(s.broker || s.house || r.broker || '')}</b>${s.grade || r.grade ? `<span class="chip">${esc(s.grade || r.grade)}</span>` : ''}${diff ? '<span class="chip dif">우리와 다름</span>' : ''}</div>
     ${title ? `<h4>${title}</h4>` : ''}
     ${has(s.thesis) ? `<p data-g>${T(s.thesis, N)}</p>` : ''}
     ${v[1] ? `<div class="tp ${v[2]}">목표가 ${v[0]} ${v[1]}${chg != null && !isNaN(chg) ? ` <b class="num">${pct(+chg, 1)}</b>` : ''}</div>` : ''}
   </article>`;
 }
+const TAPE = {spx: 'S&P 500', ndx: '나스닥 100', sox: '필라델피아 반도체', us10y: '미 10년물', us2y: '미 2년물', vix: 'VIX', usdkrw: '원/달러', dxy: '달러 지수', wti: 'WTI', gold: '금', btc: '비트코인', kospi: '코스피'};
 function tapeHtml(F, N) {
-  const t = arr(F.tape).map(x => typeof x === 'string' ? {key: x} : {key: tokKey(x.tok || x.key), label: x.label}).filter(x => N[x.key]);
+  // CONTRACT 4절: tape는 짧은 이름 → nums의 tape.<이름>.last·tape.<이름>.d1
+  const t = arr(F.tape).filter(x => typeof x === 'string' && N[`tape.${x}.last`]);
   if (!t.length) return '';
-  return `<div class="tape num">${t.map(x => { const n = N[x.key]; return `<span title="${esc(numTip(n))}"><small>${esc(x.label || n.label || x.key)}</small><b class="${numCls(n)}">${esc(numText(n))}</b></span>`; }).join('')}</div>`;
+  return `<div class="tape num">${t.map(x => { const a = N[`tape.${x}.last`], d = N[`tape.${x}.d1`];
+    return `<span title="${esc(numTip(a))}"><small>${esc(TAPE[x] || x)}</small><b>${esc(numText(a))}</b>${d ? `<em class="${numCls(d)}">${esc(numText(d))}</em>` : ''}</span>`; }).join('')}</div>`;
 }
 function meaningHtml(M, N) {
   if (!has(M)) return '';
@@ -169,15 +175,15 @@ async function showFront(date) {
     ${meaningHtml(F.meaning, N)}
     ${hot.length ? `<h2 class="sec">핫이슈 <small>왼쪽은 사실, 오른쪽은 그 이면의 의미</small></h2><div class="hots">${hot.map((h, i) => hotHtml(h, i, N)).join('')}</div>` : ''}
     ${st.length ? `<h2 class="sec">증권가는 어떻게 보나</h2><div class="street">${st.map(s => streetHtml(s, N)).join('')}</div>` : ''}
-    ${has(C.text) ? `<h2 class="sec">반대로 보면</h2><div class="contra"><p data-g>${T(C.text, N)}</p>${has(C.would_show || C.target) ? `<p class="ws"><b>맞으려면 보여야 할 것</b>${T(C.would_show || C.target, N)}</p>` : ''}</div>` : ''}
+    ${has(C.text) ? `<h2 class="sec">반대로 보면</h2><div class="contra"><p data-g>${T(C.text, N)}</p>${has(C.would_show) ? `<p class="ws"><b>맞으려면 보여야 할 것</b>${T(C.would_show, N)}</p>` : ''}</div>` : ''}
     ${calHtml(F)}`;
   gloss(el);
 }
 
 /* ---------- Brief: 국면 · 노출 모델 셋 · 반증 · 할 일 · 어제 성적 · 보유 잠금 칸 ---------- */
-const P100 = v => v == null || isNaN(v) ? null : Math.abs(+v) <= 1.0001 ? +v * 100 : +v;
-function expRow(k, x) {
-  const rule = P100(x.rule), br = P100(x.brief), sib = arr(x.sib).map(P100).filter(v => v != null);
+const num0 = v => v == null || v === '' || isNaN(v) ? null : +v;  // CONTRACT 5절: 노출은 0~100(%) 그대로
+function expRow(k, x, N) {
+  const rule = num0(x.rule), br = num0(x.brief), sib = arr(x.sib).map(num0).filter(v => v != null);
   const dev = x.dev_pp != null ? +x.dev_pp : rule != null && br != null ? br - rule : null;
   const L = v => `${Math.max(0, Math.min(100, v)).toFixed(2)}%`;
   const band = rule != null ? `<i class="band" style="left:${L(rule - 10)};width:${L(Math.min(100, rule + 10) - Math.max(0, rule - 10))}"></i>` : '';
@@ -188,42 +194,45 @@ function expRow(k, x) {
     <div class="eb"><div class="track">${sr}${band}${rule != null ? `<i class="rule" style="left:${L(rule)}" title="규칙 ${fmt(rule, 0)}%"></i>` : ''}${br != null ? `<i class="ours" style="left:${L(br)}" title="브리프 ${fmt(br, 0)}%"></i>` : ''}</div>
       <div class="ticks"><span>0</span><span>50</span><span>100%</span></div></div>
     <div class="ev num">${rule != null ? `규칙 ${fmt(rule, 0)}%` : ''}${br != null ? ` → <b>브리프 ${fmt(br, 0)}%</b>` : ''}${dev != null ? ` <span class="${cls(dev)}">${dev > 0 ? '+' : dev < 0 ? '−' : '±'}${fmt(Math.abs(dev), 0)}%p</span>` : ''}</div>
-    ${has(x.why) ? `<p class="ew" data-g>${esc(x.why)}</p>` : ''}
+    ${has(x.why) ? `<p class="ew" data-g>${T(x.why, N)}</p>` : ''}
   </div>`;
 }
-function predLine(p) {
+const OPW = {'>': '보다 크면', '>=': '이상이면', '<': '보다 작으면', '<=': '이하면'};
+function predLine(p, N) {
   const c = p.check || {};
-  const cond = c.series ? `${c.series} ${c.op || ''} ${c.value ?? ''}${c.by ? ` · ${sdate(c.by)}까지` : ''}` : '';
-  return `<li>${esc(p.claim || p.text || '')}${cond ? `<span class="m num">${esc(cond)}</span>` : ''}</li>`;
+  const bits = [p.horizon ? {'1d': '하루', '1w': '1주', '4w': '4주', '13w': '13주'}[p.horizon] || p.horizon : '', c.by ? `${sdate(c.by)}에 채점` : '', p.confidence != null ? `확신 ${fmt(p.confidence * (p.confidence <= 1 ? 100 : 1), 0)}` : ''].filter(Boolean);
+  return `<li>${T(p.claim || p.text || '', N)}${bits.length ? `<span class="m num">${esc(bits.join(' · '))}</span>` : ''}</li>`;
 }
-function yHtml(y) {
+function yHtml(y, N) {
   if (!has(y)) return '';
   const items = arr(y.items || y.rows).filter(Boolean);
-  const head = y.hit != null && y.n ? `<b class="num">${fmt(y.hit, 0)} / ${fmt(y.n, 0)}</b> 맞음` : '';
-  return `<h2 class="sec">어제 판단 성적</h2><div class="yday">${head ? `<p>${head}${has(y.text) ? ' · ' + esc(y.text) : ''}</p>` : has(y.text) ? `<p>${esc(y.text)}</p>` : ''}
-    ${items.length ? `<ul>${items.map(r => `<li class="${r.hit === true || r.result === 'hit' ? 'ok' : r.hit === false || r.result === 'miss' ? 'no' : ''}">${esc(r.claim || r.text || '')}${r.value != null ? `<span class="m num">${esc(String(r.value))}</span>` : ''}</li>`).join('')}</ul>` : ''}</div>`;
+  const head = y.n ? `<b class="num">${fmt(y.hit || 0, 0)} / ${fmt(y.n, 0)}</b> 맞음` : '';
+  if (!head && !has(y.text) && !items.length) return '';
+  return `<h2 class="sec">어제 판단 성적</h2><div class="yday">${head || has(y.text) ? `<p>${head}${head && has(y.text) ? ' · ' : ''}${T(y.text, N)}</p>` : ''}
+    ${items.length ? `<ul>${items.map(r => `<li class="${r.hit === true || r.result === 'hit' ? 'ok' : r.hit === false || r.result === 'miss' ? 'no' : ''}">${T(r.claim || r.text || '', N)}</li>`).join('')}</ul>` : ''}</div>`;
 }
+const REG_SEGS = Object.assign([{to: .2, color: '#3d4f5c'}, {to: .4, color: '#7a8992'}, {to: .6, color: '#cbd5d9'}, {to: .8, color: '#c9a85a'}, {to: 1, color: '#9c7a2b'}], {ends: ['0', '100']});
 async function showBrief(date) {
   const el = $('#v-brief');
   const e = await loadEd(date);
   if (!e) { el.innerHTML = ''; return; }
   D.cur = edOf(e); headLine(e); archFill(D.cur);
-  const B = B_(e), R = B.regime || B.phase || {}, X = B.exposure || {};
+  const B = B_(e), R = B.regime || {}, X = B.exposure || {}, N = e.nums || {};
   const si = STANCE.indexOf(R.name);
+  const dl = si >= 0 ? dial(STANCE_SEGS, (si + .5) / 5, true) : R.pctile != null ? dial(REG_SEGS, Math.max(0, Math.min(100, +R.pctile)) / 100) : '';
   const preds = arr(B.preds).filter(p => p && (p.claim || p.text));
-  const fals = arr(B.falsify).filter(Boolean);
   const todo = arr(B.todo).filter(Boolean);
-  const fb = B.fallback || (B.by && B.by !== '의장' ? B.by : '');
+  const tag = B.judgment_missing ? '판단 빠짐' : B.by && B.by !== '의장' ? B.by : '';
   el.innerHTML = `
-    ${has(R.name) ? `<section class="regime"><div class="dialw">${si >= 0 ? dial(STANCE_SEGS, (si + .5) / 5, true) : ''}</div>
-      <div><div class="kick">오늘의 국면${fb ? ` <span class="chip">${esc(typeof fb === 'string' ? fb : '판단 빠짐')}</span>` : ''}</div><h1 class="head">${esc(R.name)}${R.pctile != null ? ` <small class="num">백분위 ${fmt(P100(R.pctile) ?? R.pctile, 0)}</small>` : ''}</h1>${has(R.why) ? `<p class="lede" data-g>${esc(R.why)}</p>` : ''}</div></section>` : ''}
-    ${RMK.some(k => X[k]) ? `<h2 class="sec">노출 <small>모델마다 규칙값에서 브리프 판단으로 · 띠는 규칙 ±10%p</small></h2><div class="exps">${RMK.filter(k => X[k]).map(k => expRow(k, X[k])).join('')}</div>` : ''}
-    ${fals.length || preds.length ? `<h2 class="sec">틀렸다고 볼 조건</h2><ul class="fals" data-g>${fals.map(f => `<li>${esc(typeof f === 'string' ? f : f.text || '')}</li>`).join('')}${preds.map(predLine).join('')}</ul>` : ''}
-    ${todo.length ? `<h2 class="sec">할 일</h2><ul class="todo" data-g>${todo.map(t => `<li>${esc(typeof t === 'string' ? t : t.text || '')}</li>`).join('')}</ul>` : ''}
-    ${yHtml(B.yesterday)}
+    ${has(R.name) ? `<section class="regime">${dl ? `<div class="dialw">${dl}</div>` : '<div></div>'}
+      <div><div class="kick">오늘의 국면${tag ? ` <span class="chip">${esc(tag)}</span>` : ''}</div><h1 class="head">${esc(R.name)}${R.pctile != null ? ` <small class="num">백분위 ${fmt(R.pctile, 0)}</small>` : ''}</h1>${has(R.why) ? `<p class="lede" data-g>${T(R.why, N)}</p>` : ''}</div></section>` : ''}
+    ${RMK.some(k => X[k]) ? `<h2 class="sec">노출 <small>모델마다 규칙값에서 브리프 판단으로 · 띠는 규칙 ±10%p</small></h2><div class="exps">${RMK.filter(k => X[k]).map(k => expRow(k, X[k], N)).join('')}</div>` : ''}
+    ${preds.length ? `<h2 class="sec">틀렸다고 볼 조건 <small>예측으로 등록해 기한에 코드가 채점한다</small></h2><ul class="fals" data-g>${preds.map(p => predLine(p, N)).join('')}</ul>` : ''}
+    ${todo.length ? `<h2 class="sec">할 일</h2><ul class="todo" data-g>${todo.map(t => `<li>${T(typeof t === 'string' ? t : t.text || '', N)}</li>`).join('')}</ul>` : ''}
+    ${yHtml(B.yesterday, N)}
     <div id="vault"></div>`;
   gloss(el);
-  vault(e);
+  if (B.lock) vault(e);
 }
 
 /* ---------- 보유 잠금 칸(단골집 방식: PBKDF2 → AES-GCM). 암호문 파일이 없으면 칸째 숨김 ---------- */
@@ -241,7 +250,6 @@ function vaultBody(x) {
 }
 async function vault(e) {
   const box = $('#vault'); if (!box) return;
-  const B = B_(e); if (!(B.lock || e.vault)) return;
   const v = await get(`../core/brief/vault/${edOf(e)}.json`).catch(() => null);
   if (!v || !v.ct) return;
   const draw = x => { box.innerHTML = `<h2 class="sec">보유 대응</h2><div class="vbody">${vaultBody(x)}</div>`; };
