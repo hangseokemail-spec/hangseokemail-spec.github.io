@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-07T07:51:43+09:00",
+ "checked_at": "2026-12-07T19:06:41+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -12,8 +12,8 @@
    "status": "ok"
   },
   "DART_API_KEY": {
-   "status": "ok",
-   "why": "DART 상태 000 · 길이 40자, 40자 16진수 있음"
+   "status": "err",
+   "why": "답이 JSON 아님(HTTP -1) · 길이 40자, 40자 16진수 있음"
   },
   "DATA_GO_KR_KEY": {
    "status": "bad",
@@ -45,15 +45,14 @@
   "KIWOOM": {
    "status": "suspect",
    "job_fail": [
-    "kiwoom-kr 2번 연속 실패(마지막 성공 없음)"
+    "kiwoom-kr 3번 연속 실패(마지막 성공 없음)"
    ]
   },
   "KOBIS_API_KEY": {
    "status": "ok"
   },
   "NAVER": {
-   "status": "skip",
-   "why": "하루 1번(저녁 회차)만 확인"
+   "status": "ok"
   },
   "ONESIGNAL_KEY": {
    "status": "skip",
