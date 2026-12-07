@@ -1,0 +1,386 @@
+{
+ "about": "계정 B 일감 1(창문 실 씨앗) — 세 축(AI 빅테크·반도체·사이버보안) 밖 여덟 창문의 12/4~12/7 핵심 이야기. 기사 문장은 옮기지 않고 자기 말로 씀. 숫자는 sources에 있는 것만, 확인 못 한 날짜는 '추정'.",
+ "made": "2026-12-07 KST, 계정 B",
+ "window_order": [
+  "매크로",
+  "정책",
+  "지정학",
+  "에너지",
+  "소비",
+  "바이오/헬스케어",
+  "중국",
+  "유럽/일본"
+ ],
+ "notes": [
+  "12/1 전후 기사(사이버먼데이·이보네시맙·유로존 물가·PMI)는 창 범위 직전이지만 12/4~12/7 시장 판단에 그대로 쓰이는 재료라 넣음.",
+  "창문 밖 큰 사건 참고: 워런 버핏 별세(Berkshire 발표, 12/1 화요일로 보임 — 날짜 확인 필요, https://stockanalysis.com/news/warren-buffett-dies-at-96/).",
+  "Axios 12/6 '미·이란 핵협상 준비' 보도로 보이는 기사는 원문 날짜가 6/12일 가능성이 있어 뺌."
+ ],
+ "cards": [
+  {
+   "window": "매크로",
+   "title": "11월 고용이 줄었는데도 다음 주 FOMC 인상은 사실상 확정",
+   "fact": "미 노동부 12/4 발표: 11월 비농업 고용 −6천 명(예상 +8.6만), 9·10월 합계 7.8만 명 하향, 실업률은 4.1%→4.0%. CME FedWatch 기준 12/8~9 FOMC 0.25%p 인상 확률 약 97%(12/4). 현재 목표 범위 3.75~4.00%, 10월 근원 PCE 3.3%.",
+   "why_matters": "인상 자체는 이미 가격에 들어가 있어, 시장의 초점은 점도표가 2027년 추가 인상을 몇 번 그리느냐로 옮겨 갔다. 고용 둔화가 확인되면 1월 추가 인상 기대(약 3분의 2 확률)가 꺾이고, 인플레이션이 다시 튀면 장기금리 부담이 커지는 갈림길이다.",
+   "next": "12/9(수) 14:00 ET FOMC 성명·경제전망(한국 12/10 04:00) → 다음 주 11월 CPI(날짜 확인 못 함)",
+   "sources": [
+    {
+     "name": "ABC News",
+     "date": "2026-12-04",
+     "url": "https://abcnews.com/Business/weak-jobs-report-interest-rates-experts-weigh/story?id=138665075"
+    },
+    {
+     "name": "Stocktwits(로저 퍼거슨 인터뷰)",
+     "date": "2026-12-04",
+     "url": "https://stocktwits.com/news-articles/markets/equity/surprise-jobs-report-won-t-change-december-fed-rate-outlook-says-former-fed-vice-chair-roger-ferguson/cN54CPlR9s5"
+    },
+    {
+     "name": "money365 FOMC 12월 미리보기",
+     "date": "2026-12 초(정확한 날 불명)",
+     "url": "https://www.money365.market/articles/fed-december-2026-meeting-preview"
+    },
+    {
+     "name": "Trading Economics Week Ahead",
+     "date": "2026-12-04",
+     "url": "https://tradingeconomics.com/articles/12042026175734.htm"
+    }
+   ],
+   "conf": 85
+  },
+  {
+   "window": "정책",
+   "title": "12/11 연방 예산 만료 — 이란전 예산 제한이 셧다운 협상의 쟁점",
+   "fact": "9/2 서명된 임시 예산이 12/11 끝나며, 12개 본예산은 하나도 통과되지 않았다. 민주당 일부는 이란전 관련 예산 제한을 조건으로 걸려 하고, 양당 지도부는 단기 연장안을 공개 지지. 예측시장은 12월 셧다운 가능성을 낮게 본다(뉴스위크, 12/4 무렵). 새 의회(민주당 다수)는 1/4 출범.",
+   "why_matters": "셧다운이 나면 경제지표 발표가 밀려 연준 판단 재료가 비고(지난 셧다운 때 고용·물가 발표 지연), 단기 국채·재무부 현금(TGA) 흐름도 출렁인다. 임시 연장이면 싸움은 새 의회로 넘어가 1월 이후 재정·관세 논쟁과 겹친다.",
+   "next": "12/11 자정 예산 만료 → 12/12부터 공백 가능, 1/4 새 의회",
+   "sources": [
+    {
+     "name": "Newsweek",
+     "date": "2026-12 초",
+     "url": "https://newsweek.com/us-government-shutdown-december-deadline-12778991"
+    },
+    {
+     "name": "IBTimes UK",
+     "date": "2026-11-30 무렵",
+     "url": "https://www.ibtimes.co.uk/congress-shutdown-deadline-iran-war-funding-dispute-1836057"
+    },
+    {
+     "name": "NerdWallet",
+     "date": "2026-12 초",
+     "url": "https://www.nerdwallet.com/finance/news/government-shutdown-news"
+    },
+    {
+     "name": "Newsweek(예측시장)",
+     "date": "2026-12-04 무렵",
+     "url": "https://newsweek.com/government-shutdown-oddspossible-impact-on-holiday-travel-12790820"
+    }
+   ],
+   "conf": 75
+  },
+  {
+   "window": "정책",
+   "title": "관세 판이 다시 열린다 — 301조 관세 14개국 제안·미중 휴전 1/10 만료",
+   "fact": "미 정부가 14개 무역상대국에 301조 관세를 제안했다(11월 말 보도). 미·중 관세 휴전은 9월 정상회담에서 2027-01-10까지 2개월 연장됐다. 중간선거 뒤 민주당 지도부는 관세 견제를 공언(11/6, 상원 재무위원장 내정자 와이든).",
+   "why_matters": "관세가 다시 오르면 물가 경로가 흔들려 연준·기업 마진 전망이 함께 바뀐다. 1월 새 의회가 무역 권한 회복을 밀어붙이면 관세 불확실성의 방향이 정치 일정에 묶인다.",
+   "next": "12/14~15 G20 마이애미 미중 정상회담(유력) → 2027-01-10 휴전 만료",
+   "sources": [
+    {
+     "name": "Equiti 주간 전망",
+     "date": "2026-11 말(추정)",
+     "url": "https://www.equiti.com/uae-en/news/trade-reviews/week-ahead-us-jobs-fed-rates-tariffs-market-outlook/"
+    },
+    {
+     "name": "Heritage Foundation",
+     "date": "2026-10-16",
+     "url": "https://www.heritage.org/node/25160637"
+    },
+    {
+     "name": "Bloomberg Government",
+     "date": "2026-11-06",
+     "url": "https://news.bgov.com/international-trade/trump-congress-set-to-clash-on-politically-toxic-tariff-blitz"
+    }
+   ],
+   "conf": 60
+  },
+  {
+   "window": "지정학",
+   "title": "호르무즈 교전이 여름 이후 가장 격렬 — 6월 합의 붕괴, 서로 봉쇄",
+   "fact": "12/2 LNG선 피격(UKMTO), 12/3 기뢰 부설 무인정 격파(CENTCOM 12/4 발표), 이란은 기뢰 충돌 유조선 화재를 주장. 6월 14개항 합의가 무너져 미·이란이 맞봉쇄 중이며, 11/29까지 한 주 통항은 107척으로 18.3% 감소. 이란 측은 '7개 조건' 충족 전 해협을 열지 않겠다는 입장.",
+   "why_matters": "걸프 선적은 전쟁 전의 80% 넘게 돌아왔지만 사건 하나로 유가·LNG·해상보험이 다시 튈 수 있는 구조다. 이란은 걸프 데이터센터·해저케이블도 표적이 될 수 있다고 경고해 에너지 밖 위험도 거론된다.",
+   "next": "카타르 중재 재개 여부, 12/11 미 의회 이란전 예산 논쟁",
+   "sources": [
+    {
+     "name": "Al Jazeera",
+     "date": "2026-12-04",
+     "url": "https://www.aljazeera.com/news/2026/12/4/why-are-attacks-intensifying-in-the-strait-of-hormuz-and-whats-next"
+    },
+    {
+     "name": "Times of Israel(NYT 인용)",
+     "date": "2026-12-02~03",
+     "url": "https://www.timesofisrael.com/us-iran-fighting-around-hormuz-said-to-reach-highest-intensity-since-summer/amp/"
+    },
+    {
+     "name": "Stars and Stripes",
+     "date": "2026-12-04",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-12-04/us-forces-destroy-mine-laying-drone-23662328.html"
+    },
+    {
+     "name": "Khaleej Times(AFP, 카타르 중재)",
+     "date": "2026-12-01",
+     "url": "https://www.khaleejtimes.com/mena/mediator-qatar-efforts-to-revive-us-iran-talks-ongoing"
+    }
+   ],
+   "conf": 80
+  },
+  {
+   "window": "지정학",
+   "title": "우크라이나 — 미·유럽·우크라가 러시아와의 다자 협상 채비",
+   "fact": "12/4 유럽·우크라이나 대표가 미국 특사(위트코프·쿠슈너)와 화상 조율회의를 열어 러시아와의 다음 협상 라운드를 준비했고, 유럽연합은 입장이 '완전히 일치'한다고 밝혔다. 참석자들은 러시아에 시간 끌기를 멈추라고 요구.",
+   "why_matters": "휴전 기대가 커지면 유럽 방산·재건주와 러시아산 에너지 흐름 전망이 함께 움직인다. 다만 영토 문제에서 진전이 없으면 기대가 빠르게 꺼지는 패턴이 반복돼 왔다.",
+   "next": "러시아의 다음 협상 라운드 수락 여부(날짜 미정)",
+   "sources": [
+    {
+     "name": "Kyiv Independent",
+     "date": "2026-12-04 무렵",
+     "url": "https://kyivindependent.com/officials-from-europe-ukraine-us-meet-to-align-positions-ahead-of-peace-talks-with-russia/"
+    }
+   ],
+   "conf": 55
+  },
+  {
+   "window": "에너지",
+   "title": "호르무즈 공격에도 브렌트 주간 −5% — 미 재고 증가가 이겼다",
+   "fact": "12/4 브렌트 90.44달러(−2.7%), WTI 82.19달러(−2.6%)로 브렌트는 주간 약 5% 하락 흐름(로이터). 원인은 미국 원유·제품 재고 증가와 2027년 공급과잉 전망. 12/1에는 기뢰 보도로 브렌트가 94.79달러까지 약 5% 뛰었었다.",
+   "why_matters": "유가가 90달러 안팎에서 사건마다 ±5%씩 흔들리는 장이라 에너지발 물가 압력이 연준·ECB·BOJ 인상 판단에 그대로 들어간다. 위험 프리미엄이 빠지면 기대인플레이션 진정 재료, 다시 붙으면 인상 연장 재료가 된다.",
+   "next": "매주 수요일 EIA 재고(12/9 예상), 12/9 FOMC",
+   "sources": [
+    {
+     "name": "Reuters via GV Wire",
+     "date": "2026-12-04",
+     "url": "https://gvwire.com/?p=280975"
+    },
+    {
+     "name": "Nation Thailand",
+     "date": "2026-12-02",
+     "url": "https://www.nationthailand.com/news/world/40074157"
+    },
+    {
+     "name": "OilPrice.com",
+     "date": "2026-12-04",
+     "url": "https://oilprice.com/Energy/Crude-Oil/Oil-Prices-Tumble-as-Demand-Fears-Overshadow-Hormuz-Risks.html"
+    }
+   ],
+   "conf": 80
+  },
+  {
+   "window": "소비",
+   "title": "사이버위크 온라인 486억 달러, 전년보다 9.9% — 예상을 넘었다",
+   "fact": "어도비 집계(12/1): 추수감사절~사이버먼데이 5일간 미국 온라인 지출 486억 달러(+9.9%, 9월 예상 475억). 사이버먼데이 하루 156억 달러(+9.5%)로 역대 최대, 블랙프라이데이 131억 달러(+11.1%). 전자제품 42억 달러가 1위, 결제의 59%가 휴대폰.",
+   "why_matters": "고금리·고유가에도 연말 소비가 버티면 4분기 성장 추정이 올라가고 연준의 '경기 둔화' 근거는 약해진다. 반대로 할인 의존·후불결제(BNPL) 비중이 크면 마진과 가계 부채 쪽 부담은 따로 봐야 한다.",
+   "next": "12월 중순 11월 소매판매(날짜 확인 못 함), 어도비 시즌 전체(11~12월) 집계 2027년 1월",
+   "sources": [
+    {
+     "name": "Adobe 보도자료",
+     "date": "2026-12-01",
+     "url": "https://news.adobe.com/news/2026/12/us-cyber-monday-hits-record"
+    },
+    {
+     "name": "Anadolu",
+     "date": "2026-12-01",
+     "url": "https://aa.com.tr/en/economy/us-cyber-monday-online-spending-hits-record-156b/4144524"
+    },
+    {
+     "name": "Stock Analysis",
+     "date": "2026-12-02 무렵",
+     "url": "https://stockanalysis.com/news/cyber-monday-online-sales-record-2026/"
+    }
+   ],
+   "conf": 80
+  },
+  {
+   "window": "소비",
+   "title": "미시간대 소비심리 55.7 — 이란전 시작 뒤 최고",
+   "fact": "12/4 12월 예비치 55.7(전월 51.5, 예상 약 53). 기대지수 58.8로 크게 올랐고 현재여건은 50.8로 제자리. 1년 기대인플레이션 3.5%로 낮아짐(전월 값은 매체마다 3.7%·4.3%로 달라 확인 필요).",
+   "why_matters": "기대인플레이션이 내려가면 연준이 인상을 오래 끌 명분이 줄어든다. 다만 지금 여건 지수가 그대로라 체감 경기 회복이라기보다 선거 뒤·유가 하락에 따른 기대 개선에 가깝다.",
+   "next": "12/18 12월 확정치",
+   "sources": [
+    {
+     "name": "Edge Malaysia(블룸버그)",
+     "date": "2026-12-04",
+     "url": "https://theedgemalaysia.com/node/828569"
+    },
+    {
+     "name": "investingLive",
+     "date": "2026-12-04",
+     "url": "https://investinglive.com/news/us-december-umich-prelim-consumer-sentiment-vs-53-0-expected/"
+    },
+    {
+     "name": "Ground News",
+     "date": "2026-12-04",
+     "url": "https://ground.news/article/us-consumer-confidence-improves"
+    }
+   ],
+   "conf": 70
+  },
+  {
+   "window": "바이오/헬스케어",
+   "title": "서밋 이보네시맙, 글로벌 3상에서 키트루다를 처음 이겼다",
+   "fact": "11/30 HARMONi-3 편평 폐암 1차: 이보네시맙+항암이 키트루다+항암 대비 진행·사망 위험 30% 감소, 무진행생존 중앙값 10.4개월 vs 6.4개월. 전체생존은 '유리한 경향'만, 중대 치료관련 이상반응 30.6%. 서밋 주가 하루 약 +88%. 2주 전 FDA가 다른 적응증 신청을 거절한 뒤 나온 결과.",
+   "why_matters": "PD-1×VEGF 이중항체 계열이 면역항암 표준을 바꿀 수 있다는 첫 글로벌 근거라, 키트루다 특허만료를 앞둔 머크와 같은 계열을 사 온 빅파마의 가치 평가가 함께 움직인다. 중국 개발 신약의 글로벌 신뢰도에도 시험대다.",
+   "next": "전체 데이터 학회 발표(날짜 미정), FDA와 허가 논의, 전체생존 최종 분석",
+   "sources": [
+    {
+     "name": "Fierce Pharma",
+     "date": "2026-11-30",
+     "url": "https://www.fiercepharma.com/pharma/summit-ivonescimab-beats-keytruda-combo-global-lung-cancer-trial-30-progression-or-death"
+    },
+    {
+     "name": "OncoDaily",
+     "date": "2026-11-30 무렵",
+     "url": "https://oncodaily.com/technology/ivonescimab645375"
+    },
+    {
+     "name": "Proactive Investors",
+     "date": "2026-11-30",
+     "url": "https://www.proactiveinvestors.com/companies/news/1102671"
+    }
+   ],
+   "conf": 80
+  },
+  {
+   "window": "바이오/헬스케어",
+   "title": "FDA 수장 또 교체 — 브레너 대행 복귀, 12/12 ASH 앞두고 규제 불확실",
+   "fact": "이번 주 케네디 보건장관이 디아만타스 위원장 대행의 퇴임에 맞춰 사라 브레너를 다시 FDA 위원장 대행으로 지명했다(RAPS 12/4). 같은 주 CBER는 지질나노입자(LNP) mRNA 제품의 품질 기준 강화를 발표. 혈액학회(ASH)는 12/12~15 뉴올리언스, 최신 초록은 12/7 공개.",
+   "why_matters": "수장이 자주 바뀌면 승인 일정·기준 예측이 어려워져 승인 대기 바이오주에 할인이 붙는다. mRNA 기준 강화는 백신·mRNA 치료제 개발사 일정에 직접 걸린다.",
+   "next": "12/7 ASH 최신 초록 → 12/12~15 ASH, 12월 FDA 결정 일정(PDUFA 8건 안팎)",
+   "sources": [
+    {
+     "name": "RAPS This Week at FDA",
+     "date": "2026-12-04",
+     "url": "https://www.raps.org/resource/this-week-at-fda-fda-leadership-moves-new-testing-standards-for-mrna-products-and-more.html"
+    },
+    {
+     "name": "Life Science Daily ASH 2026 미리보기",
+     "date": "2026-11 말",
+     "url": "https://lifesciencedaily.news/?p=16988"
+    },
+    {
+     "name": "Merlintrader 12월 촉매 목록",
+     "date": "2026-12 초",
+     "url": "https://www.merlintrader.com/?p=44997"
+    }
+   ],
+   "conf": 70
+  },
+  {
+   "window": "중국",
+   "title": "중국 11월 제조업 PMI 49.4 — 두 달째 위축, 공은 12월 중앙경제공작회의로",
+   "fact": "국가통계국 11/30 발표: 제조업 PMI 49.4(10월 49.3), 50 아래 두 달째, 신규·수출 주문은 다시 감소. 11월 넷째 주 정부가 장중에 증시 안정 방침을 내놓아 기술주가 급등했지만 지표는 여전히 약하다. ING는 2027년 성장 목표가 '4.5% 안팎'으로 조금 낮아질 것으로 예상.",
+   "why_matters": "대규모 부양보다 표적 지원 기조가 이어지면 원자재·아시아 경기민감주의 반등 폭이 제한된다. 이란전 이후 원유 수입·정제를 줄인 중국 수요는 유가의 아래쪽 압력 요인이기도 하다.",
+   "next": "12월 중순 중앙경제공작회의(날짜 추정), 11월 무역·물가 통계(12월 둘째 주 추정)",
+   "sources": [
+    {
+     "name": "중국 국가통계국",
+     "date": "2026-11-30",
+     "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html"
+    },
+    {
+     "name": "CGTN",
+     "date": "2026-11-30",
+     "url": "https://news.cgtn.com/news/2026-11-30/China-s-manufacturing-PMI-edges-up-to-49-4-in-November-1SulqtjWW6A/share_amp.html"
+    },
+    {
+     "name": "뉴스위크 재팬(로이터)",
+     "date": "2026-11-30",
+     "url": "https://www.newsweekjapan.jp/articles/-/341672"
+    },
+    {
+     "name": "Business Insider Japan",
+     "date": "2026-12 초",
+     "url": "https://www.businessinsider.jp/article/2612-china-economy-national-team-stock-market-rescue-outlook-sentiment/"
+    }
+   ],
+   "conf": 75
+  },
+  {
+   "window": "중국",
+   "title": "12/14~15 마이애미 G20 — 올해 네 번째 미중 정상회담 유력",
+   "fact": "G20 정상회의가 12/14~15 트럼프 내셔널 도럴 마이애미에서 열리고 시진핑 참석·정상회담이 유력하다(시카고 국제문제협의회). 미중 관세 휴전은 2027-01-10 만료. 9월 워싱턴 회담은 휴전 2개월 연장과 상호 관세 일부 인하에 그쳤다.",
+   "why_matters": "휴전 재연장·희토류 공급·반도체 수출통제가 같은 테이블에 오르므로, 결과에 따라 중국 관련 공급망과 원자재 가격 전망이 바뀐다. 성과가 없으면 1월 휴전 만료 전 관세 재인상 위험이 다시 부각된다.",
+   "next": "12/14~15 G20 → 2027-01-10 휴전 만료",
+   "sources": [
+    {
+     "name": "Chicago Council on Global Affairs",
+     "date": "2026-12 초(추정)",
+     "url": "https://globalaffairs.org/commentary/analysis/g20-leaders-are-headed-miami-what-expect-2026-summit"
+    },
+    {
+     "name": "Wikipedia 2026 G20 Miami summit",
+     "date": "확인 2026-12-07",
+     "url": "https://en.wikipedia.org/wiki/2026_G20_Miami_summit"
+    },
+    {
+     "name": "Heritage Foundation",
+     "date": "2026-10-16",
+     "url": "https://www.heritage.org/node/25160637"
+    }
+   ],
+   "conf": 70
+  },
+  {
+   "window": "유럽/일본",
+   "title": "유로존 물가 3.7%로 꺾였지만 12/17 ECB 인상은 그대로",
+   "fact": "유로스타트 12/1 속보: 11월 물가 3.7%(10월 4.0%, 예상 3.8~3.9%), 근원 2.4%, 에너지 18.1%(10월 21.0%). 다섯 달 만의 첫 하락. ECB 예금금리는 6·9월 인상으로 2.5%, 발표 전 시장은 12/17 회의에 약 0.24%p 인상을 반영.",
+   "why_matters": "12월 인상은 기정사실이라 관심은 2027년 추가 인상 여부로, 물가 둔화가 이어지면 유로 강세 근거가 약해진다. 국가별 물가 차(이탈리아 5.6%, 독일 2.7%)가 커서 한 번의 금리로 맞추기 어려운 점도 부담이다.",
+   "next": "12/17 ECB 회의·11월 물가 확정치",
+   "sources": [
+    {
+     "name": "investingLive",
+     "date": "2026-12-01",
+     "url": "https://investinglive.com/news/eurozone-november-preliminary-cpi-3-7-vs-3-9-y-y-expected/"
+    },
+    {
+     "name": "Pound Sterling Live",
+     "date": "2026-12-01",
+     "url": "https://www.poundsterlinglive.com/eur/23967-euro-exposed-to-ecb-rate-hike-retreat-as-eurozone-inflation-undershoots"
+    },
+    {
+     "name": "Euronews",
+     "date": "2026-12-01",
+     "url": "https://www.euronews.com/2026/12/01/eurozone-inflation-drops-to-37-where-did-inflation-ease-most"
+    },
+    {
+     "name": "FourWeekMBA",
+     "date": "2026-12-01",
+     "url": "https://fourweekmba.com/ai-eurozone-inflation-cools-to-3-7-as-energy-slows-to-18-1/"
+    }
+   ],
+   "conf": 80
+  },
+  {
+   "window": "유럽/일본",
+   "title": "일본은행 12/17~18 1.5%로 인상 유력 — 달러엔 160 근처",
+   "fact": "우에다 총재가 11/30 다음 회의에서 '적절한' 결정을 하겠다고 말해 1.25%→1.5% 인상이 사실상 예고됐다는 해석(분석가 다수는 3월 말 1.75% 예상). 달러엔은 160 부근. MUFG는 12월 10년 국채금리 2.5~2.9%, 30년물 3.70~4.05% 범위를 제시(11/30).",
+   "why_matters": "미·유럽·일본이 같은 달 함께 올리는 드문 국면이라 엔 캐리 청산과 일본 장기금리 상승이 미국 장기금리를 위로 끌 수 있다. 엔이 더 약해지면 인상 속도가 빨라질 수 있다는 점이 변수다.",
+   "next": "12/17 ECB → 12/17~18 BOJ(결정 12/18 12:00 KST 전후)",
+   "sources": [
+    {
+     "name": "Khaleej Times(로이터)",
+     "date": "2026-11-30",
+     "url": "https://www.khaleejtimes.com/bank-of-japan-chief-signals-strong-chance-of-december-rate-hike"
+    },
+    {
+     "name": "MUFG Research",
+     "date": "2026-11-30",
+     "url": "https://www.mufgresearch.com/rates/japan-economic-financial-weekly-30-november-2026/"
+    },
+    {
+     "name": "Equiti 주간 전망(달러엔 160)",
+     "date": "2026-11 말(추정)",
+     "url": "https://www.equiti.com/jo-en/news/trade-reviews/week-ahead-us-jobs-fed-rates-tariffs-market-outlook/"
+    }
+   ],
+   "conf": 80
+  }
+ ]
+}
