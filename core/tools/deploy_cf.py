@@ -47,6 +47,50 @@ NOT_SERVED = ['core/brief/hold', 'core/brief/draft', 'core/brief/locked', 'core/
               'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold']
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
 
+# 옮긴 앱(2026-12-08 석스 브리프 창간 — S1 6-2): 옛 주소의 index.html만 묶음 안에서 넘김 쪽(JS location.replace + noscript)으로 덮는다.
+# 저장소 파일은 그대로. 302를 쓰지 않는 이유: 해시(#wind 등)는 JS로만 잇고, /seoks/*·/chart/*에 302를 걸면 새 앱이 읽는
+# data/까지 막히며, 넘김 쪽은 200이라 deploy-site 점검(/ /news/ /seoks/ /desk/ /chart/ 200)이 그대로 통과한다.
+# need: 묶음에 이 파일들이 있을 때만 넘긴다(새 화면이 아직 없으면 옛 화면을 그대로 둠 — 빈 주소로 보내지 않게).
+# hash: 옛 해시 첫 마디 → 새 해시, default: 그 밖 · prefix: 옛 해시를 그대로 '<prefix>/<옛 해시>'로(Picker #티커 → #chart/티커).
+MOVED = {
+    'desk': {'need': ['brief/index.html'], 'to': '/brief/', 'default': 'front',
+             'hash': {'brief': 'brief', 'wind': 'wind', 'model': 'models', 'etf': 'models/etf'}},
+    'news': {'need': ['brief/index.html'], 'to': '/brief/', 'default': 'front'},
+    'news/seokonomy': {'need': ['seokonomy/index.html'], 'to': '/seokonomy/'},
+    'seoks': {'need': ['brief/index.html'], 'to': '/brief/', 'default': 'wind'},
+    'chart': {'need': ['brief/index.html', 'chart/view.html'], 'to': '/brief/', 'default': 'chart', 'prefix': 'chart'},
+}
+
+
+def moved_page(spec):
+    """옛 주소 index.html 자리에 둘 넘김 쪽(안내 문구 없이 바로 넘김)."""
+    import json as _j
+    to, dflt = spec['to'], spec.get('default', '')
+    js = ('(function(){var M=%s,P=%s,D=%s,h=location.hash.replace(/^#/,""),s=h.split("/")[0],t=D;'
+          'if(P&&h)t=P+"/"+h;else if(s&&M[s])t=M[s];'
+          'location.replace(%s+(t?"#"+t:""));})();') % (
+        _j.dumps(spec.get('hash', {})), _j.dumps(spec.get('prefix', '')), _j.dumps(dflt), _j.dumps(to))
+    noscript = to + ('#' + dflt if dflt else '')
+    return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            f'<title>석스</title><script>{js}</script>'
+            f'<noscript><meta http-equiv="refresh" content="0;url={noscript}"></noscript></head>'
+            f'<body><noscript><a href="{noscript}">{noscript}</a></noscript></body></html>\n')
+
+
+def apply_moved(site):
+    """MOVED를 묶음에 적용. (넘긴 목록, 건너뛴 목록)."""
+    done, skipped = [], []
+    for old, spec in MOVED.items():
+        idx = os.path.join(site, old, 'index.html')
+        lack = [n for n in spec['need'] if not os.path.isfile(os.path.join(site, n))]
+        if lack or not os.path.isfile(idx):
+            skipped.append(f'/{old}/(' + (f'받는 쪽 없음: {", ".join(lack)}' if lack else '옛 index.html 없음') + ')')
+            continue
+        open(idx, 'w', encoding='utf-8').write(moved_page(spec))
+        t = spec.get('prefix') and f"#{spec['prefix']}/…" or (f"#{spec['default']}" if spec.get('default') else '')
+        done.append(f'/{old}/ → {spec["to"]}{t}' + (' (' + ','.join(f'#{a}→#{b}' for a, b in spec.get('hash', {}).items()) + ')' if spec.get('hash') else ''))
+    return done, skipped
+
 
 def copy_tree(src, dst):
     for root, dirs, files in os.walk(src):
@@ -159,6 +203,8 @@ def build_and_deploy(a, site, tmpdirs):
         q = os.path.join(site, *n.split('/'))
         shutil.rmtree(q, ignore_errors=True) if os.path.isdir(q) else (os.path.exists(q) and os.remove(q))
     open(os.path.join(site, '_redirects'), 'w').write(REDIRECTS)
+    mv, mv_skip = apply_moved(site)
+    print('옛 주소 넘김: ' + ('; '.join(mv) if mv else '없음') + (' · 건너뜀: ' + '; '.join(mv_skip) if mv_skip else ''))
     changed = rewrite(site)
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
     print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')

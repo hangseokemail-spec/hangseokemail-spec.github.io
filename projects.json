@@ -8,14 +8,11 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "모든 앱을 읽고 쓰는 아침 총평·세 모델 포트·풍향계(Bridge), 매일 아침 신문, 토요일 주간지, 분기마다 구루들의 13F, 언제든 꺼내 쓰는 백테스트와 종목 판정.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 언제든 꺼내 쓰는 자료실.",
       "order": [
-        "bridge",
-        "news",
+        "brief",
         "seokonomy",
-        "guru13f",
-        "stock",
-        "chart"
+        "shelf"
       ]
     },
     {
@@ -119,26 +116,22 @@
   ],
   "projects": [
     {
-      "id": "bridge",
-      "name": "Seok's Bridge",
-      "kind": "아침 총평",
-      "desc": "석스 투자 앱 전부를 읽고 쓰는 아침 시장 총평(Brief), 규칙으로 움직이는 모델 포트폴리오 셋(Keel 연 12%·Alpha 15%·Spinnaker 25% 목표)과 S&P 500·나스닥 100 비교, 종목 렌즈(Lens)",
+      "id": "brief",
+      "name": "석스 브리프",
+      "kind": "아침 브리프",
+      "desc": "화~토 08:30 — 오늘의 의미·핫이슈 8·증권가·반대로 보면, 국면·노출, 풍향계·차트·모델",
       "group": "daily",
       "tab": "market",
-      "url": "/desk/",
+      "url": "/brief/",
       "accent": "#c8962f",
+      "added": "2026-12-08",
       "source": {
         "type": "hub",
-        "feed": "/core/bridge/hub.json",
-        "label": "아침 총평",
-        "summary": "일곱 앱의 결론을 하루의 시장 판단 한 장으로 묶고, 그 판단대로 두 모델 포트폴리오를 사고팔아 지수와 겨룬다."
+        "feed": "/core/brief/hub.json",
+        "label": "아침 브리프"
       },
-      "statusText": "Paper 나오는 날 아침 8시쯤",
       "cover": {
-        "style": "bridge",
-        "kicker": "MORNING BRIEF",
-        "sub": "모든 앱을 읽고 하루를 한 장으로",
-        "foot": "총평 · 모델 둘 · 종목 렌즈"
+        "style": "plain"
       },
       "schedule": {
         "days": [
@@ -151,83 +144,57 @@
         "time": "08:30",
         "usMarket": true
       },
-      "read": "https://hangseokemail-spec.github.io/core/bridge/editions/{date}.json 의 card_summary(발행 때 publish.py가 summaries.json에 직접 넣음 — 요약 예약은 건너뜀)",
-      "summaryTone": "한다체"
-    },
-    {
-      "id": "news",
-      "name": "Seok's Paper",
-      "kind": "시장 신문",
-      "desc": "매일 아침 미국 시장을 정리하는 개인 신문",
-      "group": "daily",
-      "tab": "market",
-      "url": "/news/",
-      "schedule": {
-        "days": [
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "time": "07:00",
-        "usMarket": true
-      },
-      "accent": "#e8b04a",
-      "source": {
-        "type": "index",
-        "index": "/news/data/index.json",
-        "list": "editions",
-        "label": "제{issue}호",
-        "title": [
-          "{d.column.title}",
-          "{lead}"
-        ],
-        "cut": " — ",
-        "cover": "/news/data/covers/{date}.jpg",
-        "summary": "{summary}",
-        "detail": "/news/data/editions/{date}.json"
-      },
-      "cover": {
-        "style": "plain"
-      },
-      "read": "https://hangseokemail-spec.github.io/news/data/editions/{date}.json 의 lead와 column(title·standfirst·sections·cards·signals) — 그날 신문 전체의 결론",
+      "read": "https://hangseokemail-spec.github.io/core/brief/hub.json 의 summary(공개 때 core/brief/release.py가 판의 카드 요약을 직접 넣음 — 표지는 hub.json cover = /icons/brief-cover.svg)",
       "summaryTone": "한다체"
     },
     {
       "id": "seokonomy",
-      "name": "SEOKONOMY",
-      "kind": "주간 경제지",
-      "desc": "한 주의 미국 시장을 읽는 주간 경제지",
+      "name": "석코노미",
+      "kind": "주간 판정지",
+      "desc": "토 10:00 — 이야기 지도·세 축 깊이·내 논리 판정·다음 주 후보",
       "group": "weekly",
       "tab": "market",
       "url": "/news/seokonomy/",
-      "schedule": {
-        "days": [
-          6
-        ],
-        "time": "07:30"
-      },
       "accent": "#7A1426",
       "source": {
-        "type": "index",
-        "index": "/news/seokonomy/data/index.json",
-        "list": "issues",
-        "label": "제{issue}호",
-        "title": "{headline}",
-        "summary": "{summary}",
-        "deck": "{reading}",
-        "body": "{summary}",
-        "foot": "{range}"
+        "type": "static",
+        "label": "주간 판정지",
+        "title": "이야기 지도 · 세 축 깊이 · 내 논리 판정"
       },
       "cover": {
         "style": "paper",
         "mast": "SEOKONOMY",
-        "sub": "세코노미 · 주간 시장 경제지",
+        "sub": "석코노미 · 주간 판정지",
         "mastSize": 14
       },
-      "read": "https://hangseokemail-spec.github.io/news/seokonomy/data/{date}.json 의 cover(headline·dek)와 reading(standfirst·glance·sections) — 이번 주 시장 움직임이 무엇을 말했는지의 결론",
+      "schedule": {
+        "days": [
+          6
+        ],
+        "time": "10:00"
+      },
+      "read": "12/12 새 제1호부터 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꾸고 url을 /seokonomy/로. 그 전까지 static(옛 /news/seokonomy/는 /seokonomy/가 배포 묶음에 생기면 deploy_cf.py MOVED가 넘김)",
       "summaryTone": "한다체"
+    },
+    {
+      "id": "shelf",
+      "name": "자료실",
+      "kind": "투자 자료실",
+      "desc": "TOP100 기업 분석 · Stock 백테스트 · 구루들의 13F",
+      "group": "always",
+      "tab": "market",
+      "url": "/shelf/",
+      "accent": "#19c3a6",
+      "source": {
+        "type": "static",
+        "label": "자료실",
+        "title": "TOP100 · Stock · 13F",
+        "cover": "/icons/shelf-cover.svg",
+        "summary": "새 전략은 Stock에서 백테스트하고, 기업은 TOP100에서, 큰돈의 움직임은 13F에서 확인한다."
+      },
+      "cover": {
+        "style": "overlay"
+      }
     },
     {
       "id": "nova",
@@ -309,74 +276,6 @@
         "title": "AI 사용설명서",
         "sub": "처음 하는 사람도 번호대로 따라 하는 AI 활용",
         "foot": "7개 코스 · 카드 49장"
-      }
-    },
-    {
-      "id": "guru13f",
-      "name": "구루들의 움직임",
-      "kind": "13F 트래커",
-      "desc": "투자 구루 18곳이 분기마다 공시하는 13F로 보는 매매",
-      "group": "quarterly",
-      "tab": "market",
-      "url": "/guru13f/",
-      "accent": "#e34948",
-      "schedule": {
-        "every": "quarter",
-        "lagDays": 45
-      },
-      "source": {
-        "type": "guru13f",
-        "stats": "/guru13f/data/stats.json",
-        "names": "/guru13f/data/names_ko.json",
-        "lagDays": 45
-      },
-      "cover": {
-        "style": "guru",
-        "mast": "구루들의 움직임",
-        "kicker": "13F TRACKER"
-      },
-      "read": "https://hangseokemail-spec.github.io/guru13f/ 첫 화면(한눈에 보기)과 https://hangseokemail-spec.github.io/guru13f/data/stats.json 의 이 분기 quarter(buy10·sell10·newbuys·soldouts·consensus)와 signals — 이번 분기 구루들 돈이 어디서 어디로 움직였는지",
-      "summaryTone": "한다체"
-    },
-    {
-      "id": "stock",
-      "name": "Seok's Stock",
-      "kind": "투자 도구",
-      "desc": "한국·미국 주식과 ETF 백테스트, 목표·노후 자금 설계, 내 자산 위험 점검",
-      "group": "always",
-      "tab": "market",
-      "url": "/stock/#backtest",
-      "accent": "#19c3a6",
-      "source": {
-        "type": "stock",
-        "meta": "/stock/data/meta.json",
-        "px": "/stock/data/px/{k}.json",
-        "bench": "SPY",
-        "benchName": "S&P500",
-        "start": "2000-01-03",
-        "summary": "‘최근 3년 시총 1~3위를 매달 리밸런싱’처럼 말로 조건을 쓰면 백테스트하고, 목표·노후 자금과 내 자산의 위험을 구체적인 대안과 함께 보여준다."
-      },
-      "cover": {
-        "style": "stock"
-      }
-    },
-    {
-      "id": "chart",
-      "name": "Seok's Picker",
-      "kind": "종목 고르기 도구",
-      "desc": "미국 주식 티커를 넣으면 살지·기다릴지와 살 자리·손절 자리를 골라 주는 앱. 시총 상위 100 보드, 오늘의 TOP10, 사요? 마요?, 미너비니 점검과 시장 비중",
-      "group": "always",
-      "tab": "market",
-      "url": "/chart/",
-      "accent": "#e03131",
-      "source": {
-        "type": "chart",
-        "top10": "/chart/data/top10.json",
-        "summary": "티커 하나만 넣으면 표본 밖에서 검증한 다각도 모델과 판정자 셋이 살지·기다릴지와 매수·손절·목표 가격을 정하고, 시장 꼭지·바닥 점검으로 얼마나 담을지까지 알려 준다."
-      },
-      "cover": {
-        "style": "chart",
-        "sub": "살 종목과 살 자리를 골라 드려요"
       }
     },
     {
