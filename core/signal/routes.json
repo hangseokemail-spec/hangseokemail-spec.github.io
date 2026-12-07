@@ -209,6 +209,22 @@
    "home_routine": "",
    "via": "hold",
    "note": "프로젝트 「매뉴얼 만들기」(계정 A로 보임 — 편지에 확인 못 함) — 2026-12-07 전략실 편지 1조 등록(편지 20261204-0601-bioinfo). 저장소 hangseokemail-spec/bioinfo-manual(공개), 예약 없음, 깃허브 Actions 매뉴얼 검사. 답장은 core/signal/bioinfo/inbox/(그 프로젝트가 대화 시작 때 읽음). 수신기를 깨우지 않음(via: hold)"
+  },
+  "videdit": {
+   "name": "석스 영상 편집기(계정 B)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "note": "계정 B 프로젝트 「설치형 프로그램 제작」 — 2026-12-06 06:10 등록 편지(전략실 편지 2조 12/7 처리). PC 설치형(서버·예약·키 없음). 이 폴더(core/signal/videdit/inbox/)는 그 대화가 깃허브로 읽음 — 수신기·서버 우편함을 깨우지 않음"
+  },
+  "diagram": {
+   "name": "도식·래칫 스킬 대화(계정 B 일반 대화)",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "note": "계정 B 일반 대화 — 2026-12-07 11:06 새 스킬 seoks-diagram 보고(전략실 편지 2조 처리). 저장소·예약 없음. 이 폴더(core/signal/diagram/inbox/)는 그 대화가 깃허브로 읽음 — 수신기를 깨우지 않음"
   }
  },
  "receiver": {

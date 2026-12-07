@@ -10,7 +10,10 @@
 |---|---|---|---|---|---|
 | 구구탑 | gugutop | hangseokemail-spec/gugutop(비공개) | gugutop/HANDOVER.md | 아직 없음 — 11/30 첫판 부탁 편지 | 모름 — 첫판 때 지침·예약·스킬 복사 |
 | 블록팡 | blockpang | **없음**(선생님이 만들면 본부가 채움) | 편지 20261130-0933(done/)에 첫판 원문 | 저장소 기다림(11/30, v2.2.1) | 저장소 생기면 docs/로 |
-| 칠교 놀이 섬 | chilgyo | **없음**(선생님 몫) | 임시로 칠교 프로젝트 문서 맨 위 | 저장소 기다림(11/30, v2.4, 하다 만 일 없음) | 저장소 생기면 docs/로 |
+| 칠교 놀이 섬 | chilgyo | **없음**(선생님 몫) | 임시로 칠교 프로젝트 문서 맨 위 | 저장소 기다림(12/5 v2.9 운영 중 — 서버 /opt/chilgyo가 사실상 원본) | 저장소 생기면 docs/로 |
+| 헌터 필드 | city-monster | 허브 `city-monster/`(전용 저장소 없음 — 서버가 10분마다 rsync) | city-monster/HANDOVER.md | **있음**(12/5 v4.6.1까지, 점수판 서버 /opt/city-monster/app 포함) | 모름 — 이어받을 때 확인 |
+| 비트 팡팡 | beat | hangseokemail-spec/beat(비공개, 12/4 05:02 생김) | beat/HANDOVER.md·FEEDBACK.md·HQ_NOTES.md | **있음**(12/5 v2.0 서버 반영, 지금 v2.1) | 모름 — 이어받을 때 확인 |
+| 결·모둠결 | gyeol | hangseokemail-spec/gyeol(공개) | gyeol/HANDOVER.md·FEEDBACK.md·docs/(프로젝트 문서 사본) | **있음**(12/5 처음 만듦 — 결 3.9·모둠결 2.4.3, AI 중계 서버 server/ai-relay) | docs/에 프로젝트 문서 사본 있음. 프로젝트 지침 맨 위 관리 문단은 선생님 몫(12/4 편지) |
 | 팔도유람 마블 | paldo | **없음**(선생님 몫) | — | 저장소 기다림(11/30) | 저장소 생기면 docs/로 |
 | 명화 탐정 | art | hangseokemail-spec/art(비공개) | art/HANDOVER.md | **있음**(11/30 09:30, v1.4 운영 중, 하다 만 일 없음) | 프로젝트 지침 → docs/b-project-instructions.md 복사됨 |
 | 몽글시티 | mongle | hangseokemail-spec/mongle(비공개) | mongle/HANDOVER.md | **있음**(12/3 17:53 배포 기록까지, v0.1.5 운영 시작) | 모름 — 이어받을 때 확인 |

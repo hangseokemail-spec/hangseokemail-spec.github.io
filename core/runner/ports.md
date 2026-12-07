@@ -16,9 +16,10 @@
 | 8795 | 127.0.0.1 | seoks-picker-api | 지휘 본부(Picker 받는 곳, https://picker-api.3-34-169-45.sslip.io) | 2026-11-29 11:59 설치 |
 | 8801 | 127.0.0.1 | chilgyo.service(/opt/chilgyo/server/server.js) | 칠교 놀이 섬(계정 B) | 11/29 20:22 칠교 편지로 알려 옴 |
 | 8810 | (앱 편지에 없음) | paldo.service(/opt/paldo) | 팔도유람 마블(계정 B) | 11/29 20:25 팔도 편지로 알려 옴 |
+| 8820 | 127.0.0.1 | gyeol-ai.service(사용자 www-data, /opt/gyeol-ai/server.mjs, MemoryMax 150M) | 결 AI 중계(계정 B 결) | 12/5 04:57 결 편지로 알려 옴(앱이 직접 설치). Caddy "gyeol-ai.3-34-169-45.sslip.io" → reverse_proxy(flush_interval -1), 백업 /etc/caddy/Caddyfile.bak-before-gyeol-ai |
 | 18120 | 127.0.0.1 | art.service(사용자 art, /opt/art/app) | 명화 탐정(계정 B) | 11/29 21:26 출시 편지로 알려 옴. Caddy "art.seoks.app, art.3-34-169-45.sslip.io" → reverse_proxy |
 | 18200 | 127.0.0.1 | mongle.service(사용자 mongle, /opt/mongle/app) | 몽글시티(계정 B) | 12/3 17:55 등록 편지로 알려 옴. Caddy "mongle.seoks.app, mongle.3-34-169-45.sslip.io" → reverse_proxy |
-| 18300 | 127.0.0.1 | city-monster-api (/opt/city-monster/app/server.js) | 헌터 필드(계정 B) | 12/5 06:25 점수판 요청 편지로 알려 옴. 설치 `sudo bash /srv/seoks/hub/city-monster/server/install.sh`(선생님 대기). Caddy hunter 블록 `handle /api/*` → reverse_proxy |
+| 18300 | 127.0.0.1 | city-monster-api (/opt/city-monster/app/server.js) | 헌터 필드(계정 B) | 12/5 06:25 점수판 요청 편지로 알려 옴. 설치 `sudo bash /srv/seoks/hub/city-monster/server/install.sh`(선생님 대기). Caddy hunter 블록 `handle /api/*` → reverse_proxy 12/5 06:14 설치 끝(선생님 직접 실행, 06:15 /api/health ok — 06:20 편지). |
 | 18080 | — | caddy `http_port` 설정값 | — | 80을 피하려는 전역 설정(지우지 않는다) |
 
 - 칠교 놀이 섬(chilgyo.seoks.app)·팔도유람 마블(paldomarble.seoks.app) 같은 앱 서버는 각 앱이 직접 운영한다(2026-11-28 선생님 결정). 8801·8810이 그쪽일 수 있으니 짐작으로 적지 말고 확인한 뒤 적는다.
