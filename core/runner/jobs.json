@@ -5268,7 +5268,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs etf-us-changes-kick,report-sync,report-gather,tg-getfeed-pdf,top100-earn-watch,deploy-site --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
