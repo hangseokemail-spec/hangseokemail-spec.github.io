@@ -49,6 +49,16 @@ CLS = ('기업', '산업', '매크로', '전략', '기타')
 KINDS = ('report', 'hankyung', 'blog', 'news', 'x', 'youtube', 'telegram')
 DAILY_CAP = 40
 NUMS_MAX = 3
+# 석스 브리프 카드 확장(core/brief/CONTRACT.md 6절, S2 1-1 ①②④ — 2026-12-07)
+TYPES = ('event', 'report', 'blog', 'fringe', 'gist')
+AXES = ('ai', 'semi', 'cyber')
+STANCES = {'bull': 'bull', 'bear': 'bear', 'neutral': 'neutral', '긍정': 'bull', '부정': 'bear', '중립': 'neutral'}
+VIEWS = {'up': 'up', 'keep': 'keep', 'down': 'down', 'new': 'new', 'none': 'none',
+         '상향': 'up', '유지': 'keep', '하향': 'down', '신규': 'new', '없음': 'none', '': 'none'}
+WINDOW_THREADS = ('win-macro', 'win-policy', 'win-geo', 'win-energy', 'win-consumer', 'win-bio', 'win-china', 'win-eujp')
+TYPE_CAP = {'event': 60, 'report:A': 5, 'report:B': 15, 'blog': 20, 'fringe': 5}   # 하루(만든 KST 날짜) 상한 — type을 밝힌 카드만
+NEW_THREADS_DAY = 2
+THREADS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'threads.json')
 OFF_WEEKS = 4
 # 끄기 전에 선생님께 먼저 알림만(자동으로 끄지 않음) — 지시서 '예외'
 PROTECT = ('blog:', 'hankyung', 'report:A')
@@ -174,7 +184,93 @@ def _norm_card(c, ev=None):
     c['private'] = True
     c.setdefault('made_at', now().isoformat(timespec='seconds'))
     c.setdefault('by', 'claude')
+    _brief_fields(c)
     return c
+
+
+_THREAD_IDS = None
+
+
+def thread_ids():
+    global _THREAD_IDS
+    if _THREAD_IDS is None:
+        try:
+            _THREAD_IDS = {t['id'] for t in json.load(open(THREADS_FILE, encoding='utf-8')).get('threads', [])}
+        except (OSError, ValueError):
+            _THREAD_IDS = set()
+        _THREAD_IDS |= set(WINDOW_THREADS)
+    return _THREAD_IDS
+
+
+def _clip(v, lo=0, hi=100, default=None):
+    try:
+        return max(lo, min(hi, int(round(float(v)))))
+    except (TypeError, ValueError):
+        return default
+
+
+def _brief_fields(c):
+    """S2 1-1 ① type ② conf·score·axis·thr·window·stance·src·members·report 통과·검사. 제자리에서 고친다."""
+    c['_type_given'] = bool(c.get('type'))
+    t = c.get('type') or ('report' if c.get('kind') == 'report' else 'event')
+    if t not in TYPES:
+        raise ValueError(f'type은 {TYPES} 중 하나: {t}')
+    c['type'] = t
+    c['conf'] = _clip(c.get('conf', c.get('confidence')), default=50)
+    c['score'] = _clip(c.get('score'), default=0)
+    c['axis'] = [a for a in dict.fromkeys(c.get('axis') or []) if a in AXES]
+    thr = c.get('thr', c.get('threads')) or []
+    if isinstance(thr, str):
+        thr = [thr]
+    known = thread_ids()
+    c['thr'] = [x for x in dict.fromkeys(thr) if x in known or (isinstance(x, str) and x.startswith('new:') and len(x) > 4)]
+    w = c.get('window')
+    c['window'] = w if w in WINDOW_THREADS else None
+    c['stance'] = STANCES.get(c.get('stance') or 'neutral', 'neutral')
+    src = c.get('src')
+    if isinstance(src, dict):
+        src = [src]
+    if not isinstance(src, list):
+        src = []
+    clean = []
+    for x in src:
+        if isinstance(x, dict) and (x.get('name') or x.get('url') or x.get('src_key')):
+            g = x.get('grade') if x.get('grade') in ('A', 'B', 'C', 'D') else None
+            clean.append({'name': x.get('name') or '', 'url': x.get('url') or '', 'grade': g,
+                          'src_key': x.get('src_key') or c.get('src_key') or ''})
+    if not clean and c.get('src_key'):
+        clean = [{'name': '', 'url': c.get('link') or '', 'grade': c.get('grade'), 'src_key': c['src_key']}]
+    c['src'] = clean
+    c['members'] = [m for m in dict.fromkeys(c.get('members') or []) if isinstance(m, str)]
+    r = c.get('report')
+    if t == 'report' or r:
+        r = dict(r or {})
+        v = r.get('view')
+        if isinstance(v, dict):
+            r['view'] = {k: VIEWS.get(str(v.get(k) or ''), 'none') for k in ('rating', 'target', 'estimate')}
+        else:
+            r['view'] = {'rating': VIEWS.get(str(v or ''), 'none'), 'target': 'none', 'estimate': 'none'}
+        g = r.get('grade') or c.get('grade')
+        r['grade'] = g if g in ('A', 'B', 'C', 'D') else 'B'
+        try:
+            r['target_chg_pct'] = None if r.get('target_chg_pct') in (None, '') else round(float(r['target_chg_pct']), 1)
+        except (TypeError, ValueError):
+            r['target_chg_pct'] = None
+        for k in ('tp_from', 'tp_to'):          # 목표가 숫자는 비공개 카드에만 — 공개 판으로는 옮기지 않는다
+            if k in r and r[k] in ('', None):
+                r.pop(k)
+        r['read'] = r.get('read') if r.get('read') in ('full', 'abstract') else ('full' if r['grade'] == 'A' else 'abstract')
+        c['report'] = r
+    for n in c['nums']:
+        if isinstance(n, dict):
+            n.setdefault('page', None)
+    return c
+
+
+def _cap_key(c):
+    if c['type'] == 'report':
+        return 'report:A' if (c.get('report') or {}).get('grade', c.get('grade')) == 'A' else 'report:B'
+    return c['type']
 
 
 def put_cards(cards, events_by_id=None):
@@ -182,10 +278,26 @@ def put_cards(cards, events_by_id=None):
     have = _have_cards()
     events_by_id = events_by_id or {}
     rows = []
+    used, new_thr = _today_counts()
     for c in cards:
         c = _norm_card(c, events_by_id.get(c.get('event_id')))
         if c['event_id'] in have:
             continue
+        given = c.pop('_type_given', False)
+        c['type_given'] = given
+        if given:                                   # ④ type을 밝힌 새 카드만 하루 상한(옛 흐름은 12/10까지 그대로)
+            k = _cap_key(c)
+            if used.get(k, 0) >= TYPE_CAP.get(k, 10 ** 6):
+                continue
+            used[k] = used.get(k, 0) + 1
+        keep = []
+        for x in c['thr']:                          # 새 실은 하루 2개
+            if x.startswith('new:') and x not in new_thr:
+                if len(new_thr) >= NEW_THREADS_DAY:
+                    continue
+                new_thr.add(x)
+            keep.append(x)
+        c['thr'] = keep
         have.add(c['event_id'])
         rows.append(c)
     by_day = {}
@@ -194,6 +306,19 @@ def put_cards(cards, events_by_id=None):
     for day, rs in by_day.items():
         _append(os.path.join(ledger.root(), 'cards', f'{day}.jsonl'), rs)
     return len(rows)
+
+
+def _today_counts():
+    """오늘(KST) 만든 카드의 type별 수(type을 밝힌 것만)·오늘 나온 새 실."""
+    day = now().date().isoformat()
+    used, thr = {}, set()
+    for c in _jl(os.path.join(ledger.root(), 'cards', f'{day}.jsonl')):
+        if c.get('type_given'):
+            k = _cap_key(c) if c.get('type') in TYPES else None
+            if k:
+                used[k] = used.get(k, 0) + 1
+        thr |= {x for x in (c.get('thr') or []) if str(x).startswith('new:')}
+    return used, thr
 
 
 def made_today():
@@ -389,6 +514,25 @@ def selftest():
     assert r['cards_added'] == 1 and r['used_added'] == 1 and r['bad'] == ['c2.json'] and r['queue'] == 0, r
     assert os.path.exists(os.path.join(repo, 'digest', 'queue', 'latest.json'))
     assert r['digests_copied'] >= 3 and not glob.glob(os.path.join(ib, '*.json'))
+    # 브리프 카드 확장(S2 1-1 ①②④)
+    c = _norm_card({'event_id': 'news:n9', 'cls': '산업', 'claim': '메모리 가격이 버틴다', 'conf': 130, 'axis': ['semi', 'bio'],
+                    'thr': ['memory-cycle', 'nope', 'new:hbm4'], 'stance': '긍정', 'kind': 'news'})
+    assert c['type'] == 'event' and c['conf'] == 100 and c['axis'] == ['semi'] and c['thr'] == ['memory-cycle', 'new:hbm4'] and c['stance'] == 'bull'
+    r = _norm_card({'event_id': 'report:r9', 'cls': '기업', 'claim': '목표가를 올린다', 'kind': 'report', 'grade': 'A',
+                    'report': {'broker': '갑증권', 'view': {'rating': '유지', 'target': '상향'}, 'target_chg_pct': '12.34'}})
+    assert r['type'] == 'report' and r['report']['view'] == {'rating': 'keep', 'target': 'up', 'estimate': 'none'} and r['report']['target_chg_pct'] == 12.3
+    try:
+        _norm_card({'event_id': 'x:1', 'cls': '산업', 'claim': 'x', 'type': 'rumor'})
+        raise AssertionError('type 검사 안 됨')
+    except ValueError:
+        pass
+    fr = [{'event_id': f'fringe:{i}', 'cls': '기타', 'claim': f'변방 {i}', 'type': 'fringe'} for i in range(7)]
+    assert put_cards(fr) == 5, '변방 하루 5건 상한'
+    ra = [{'event_id': f'report:a{i}', 'cls': '기업', 'claim': f'A {i}', 'type': 'report', 'report': {'grade': 'A'}} for i in range(7)]
+    assert put_cards(ra) == 5, '리포트 A 하루 5편 상한'
+    nt = [{'event_id': f'news:t{i}', 'cls': '산업', 'claim': f't {i}', 'type': 'event', 'thr': [f'new:x{i}']} for i in range(3)]
+    put_cards(nt)
+    assert sum(1 for c in get_cards() if any(str(x).startswith('new:') for x in c.get('thr') or [])) == 2, '새 실 하루 2개'
     print('digest selftest 통과 —', tmp)
 
 
