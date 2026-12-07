@@ -146,8 +146,8 @@ async function showBrief(date) {
   const pv = numVal(R.pctile, N), si = STANCE.indexOf(R.name), pos = si >= 0 ? (si + .5) / 5 : pv != null ? pv / 100 : .5;
   const Y = B.yesterday, todo = (B.todo || []).filter(Boolean);
   el.innerHTML = `${head(e)}
-    <section class="bf-reg">
-      <div class="dial">${dial(si >= 0 ? STANCE_SEGS : WIND_SEGS, pos, si >= 0)}</div>
+    <section class="bf-reg ${si >= 0 ? '' : 'nodial'}">
+      ${si >= 0 ? `<div class="dial">${dial(STANCE_SEGS, pos, true)}</div>` : ''}
       <div><p class="bf-kick">오늘의 국면</p><h1 class="head">${esc(R.name || '판단 빠짐')}${R.pctile != null && R.pctile !== '' ? ` <small class="num">${typeof R.pctile === 'number' ? fmt(R.pctile, 0) : fillNums(String(R.pctile), N)}백분위</small>` : ''}</h1>
         ${R.name && STANCE_LINE[R.name] ? `<p class="lede">${esc(STANCE_LINE[R.name])}</p>` : ''}
         ${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div>

@@ -26,7 +26,7 @@ CACHE = {}
 
 
 def pick_file():
-    for p in ['core/brief/editions/index.json', 'core/brief/sample/2026-12-08.json', 'brief/dev/fixture.json']:
+    for p in ['core/brief/editions/index.json', 'core/brief/sample/2026-12-08.json']:
         if os.path.exists(os.path.join(ROOT, p)):
             return None if p.endswith('index.json') else p
     return None
@@ -136,8 +136,27 @@ async def main(argv):
                     if verbose:
                         print(f'✓ {w:>4} {tab:<7} 좋음' + (f' (핫이슈 {m["hot"]}·증권가 {m["street"]})' if tab == 'front' else ''))
                 await ctx.close()
+        # 자료실·석코노미(빈 틀) — 오류·가로 넘침만
+        if '--tabs' not in argv:
+            for w, h, mobile in SIZES:
+                for path in ('/shelf/', '/seokonomy/#story', '/seokonomy/#next'):
+                    ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile)
+                    page = await ctx.new_page()
+                    errs = []
+                    page.on('pageerror', lambda e, errs=errs: errs.append('페이지 오류: ' + str(e)))
+                    page.on('response', lambda r, errs=errs: errs.append(f'{r.status} {r.url.replace(base, "")}') if r.status >= 400 and 'core/seokonomy/issues/' not in r.url else None)
+                    await page.goto(base + path, wait_until='networkidle', timeout=60000)
+                    await page.wait_for_timeout(400)
+                    m = await page.evaluate("() => ({hs: document.documentElement.scrollWidth > innerWidth + 1, sw: document.documentElement.scrollWidth, raw: (document.body.innerText.match(/\\{\\{|⟦/g) || []).length})")
+                    bad = ([f'오류 {len(errs)}: ' + ' | '.join(e[:100] for e in errs[:3])] if errs else []) + ([f'가로 넘침 {m["sw"]}px'] if m['hs'] else []) + ([f'숫자 토큰 미치환 {m["raw"]}'] if m['raw'] else [])
+                    if bad:
+                        problems += len(bad); print(f'✗ {w:>4} {path:<18} ' + ' · '.join(bad))
+                    else:
+                        ok += 1
+                        if verbose: print(f'✓ {w:>4} {path:<18} 좋음')
+                    await ctx.close()
         await b.close()
-    print(f'합계: 좋음 {ok} · 문제 {problems} (폭 {len(SIZES)} × 탭 {len(tabs)}) · 화면 {OUT}/')
+    print(f'합계: 좋음 {ok} · 문제 {problems} (폭 {len(SIZES)} × 탭 {len(tabs)}' + (' + 자료실·석코노미 9' if '--tabs' not in argv else '') + f') · 화면 {OUT}/')
     return 1 if problems else 0
 
 
