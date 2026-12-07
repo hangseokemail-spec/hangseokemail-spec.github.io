@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 석스 브리프 Chart 종목 창용 사본(12/7, chart/index.html 그대로 복사 — 옛 주소 /chart/를 /brief/#chart로 넘긴 뒤에도 종목 화면이 살게). 원본을 고치면 이 파일도 다시 복사한다. -->
+<title>Seok's Picker · 살 종목과 살 자리를 골라 드려요</title>
+<meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css?v=20261202r">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="/">‹ 가판대</a>
+    <a class="brand" href="#" id="home">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect x="3" y="12" width="5" height="12" rx="1.5" fill="#e03131"/><rect x="5" y="8" width="1" height="20" fill="#e03131"/><rect x="13" y="6" width="5" height="14" rx="1.5" fill="#1c7ed6"/><rect x="15" y="3" width="1" height="21" fill="#1c7ed6"/><rect x="23" y="9" width="5" height="11" rx="1.5" fill="#e03131"/><rect x="25" y="5" width="1" height="19" fill="#e03131"/></svg></span>
+      <div><div class="brand-name">Seok's Picker</div><div class="brand-sub">살 종목과 살 자리를 골라 드려요</div></div>
+    </a>
+    <form id="search" class="search" autocomplete="off">
+      <input id="q" list="tickers" placeholder="티커 입력 (예: AAPL)" aria-label="티커" spellcheck="false" autocapitalize="characters">
+      <datalist id="tickers"></datalist>
+      <button type="submit">분석</button>
+    </form>
+    <!-- 설정(판정 단추 비밀번호·질문하기 Claude API 키·사용액) — api.js -->
+    <button type="button" class="set-btn" data-api="open" aria-label="설정" title="설정 · 판정 단추 비밀번호"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="set-lb">설정</span></button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="recent" id="recent" hidden></div>
+  <section id="state-msg" class="msg" hidden></section>
+
+  <!-- 0. 첫 화면: 시총 상위 100 보드 -->
+  <section id="board" hidden>
+    <!-- 보드 탭(12/2 선생님 "강한·약한 섹터, 신고가·신저가는 탭을 하나 만들어서 한눈에 비교") -->
+    <div class="bd-tabs" id="bd-tabs" role="tablist">
+      <button type="button" role="tab" data-bd="stocks" class="on" aria-selected="true">종목 보드</button>
+      <button type="button" role="tab" data-bd="sectors" aria-selected="false">섹터 흐름</button>
+    </div>
+    <div id="bd-sectors" hidden></div>
+    <div id="bd-stocks">
+    <!-- 오늘의 TOP10: 기술 지표만 보고 '지금 당장 산다면'(최대 10개, 없으면 0개). data/top10.json + 지금 가격 — 11/29 선생님 요청으로 맨 위 -->
+    <div class="card t10" id="b-top10" hidden></div>
+    <!-- 시장 판정: 판정 한 줄만 보이고 수치·꼭지·바닥 점검은 접음(11/29 선생님 요청) -->
+    <div class="card mkt" id="b-mkt"></div>
+    <div class="card">
+      <div class="card-head"><h2>TOP100</h2><span class="hint" id="b-asof"></span></div>
+      <div class="b-sum" id="b-sum"></div>
+      <div class="b-tabs" id="b-tabs"></div>
+      <div class="b-opts"><div class="seg" id="b-group"><button data-g="rank" class="on">시총 순</button><button data-g="sector">섹터별</button></div><span class="hint" id="b-note"></span></div>
+      <div id="b-grid"></div>
+    </div>
+    <!-- 판단 성적표는 12/2 선생님 요청으로 공개 화면에서 뺌(내부 db/grades.json·월간 검토에서만 봄) -->
+    </div>
+  </section>
+
+  <!-- 종목 화면 탭: 차트 분석 | 사요? 마요? -->
+  <div class="tk-tabs" id="tk-tabs" role="tablist" hidden>
+    <button type="button" role="tab" data-tk="chart" class="on" aria-selected="true">차트 분석</button>
+    <button type="button" role="tab" data-tk="sayo" aria-selected="false">사요? 마요?<span class="tk-badge" id="tk-badge"></span></button>
+  </div>
+  <!-- 두 판정이 어떻게 다른지 한 줄 + 접는 비교(2026-12-02 선생님 요청 "다르다는 내용을 간단하면서 직관적으로") -->
+  <details class="tk-diff" id="tk-diff" hidden>
+    <summary><span id="tk-diff-line"></span><i>둘은 뭐가 달라요?</i></summary>
+    <div class="tkd-grid">
+      <div class="tkd-col"><b>📈 차트 분석</b><span class="tkd-q">"차트만 보면 지금 살 자리인가?"</span>
+        <ul><li>보는 것: 가격·거래량만</li><li>판정: 매수 · 분할매수 · 관망 · 분할매도 · 매도</li><li>누가: 계산 모델(매일·장중 30분) + 주 1회 판정자 A·B·C</li><li>오늘의 TOP10이 이걸로 골라요</li></ul></div>
+      <div class="tkd-col"><b>🧑‍💼 사요? 마요?</b><span class="tkd-q">"회사·시장·뉴스까지 보면 사도 될까?"</span>
+        <ul><li>보는 것: 차트 분석 + 기업 분석 + 시장(풍향계) + 신문</li><li>판정: 사요 · 기다려요 · 마요 + 가격 계획</li><li>누가: 자산관리사 AI(바뀐 일이 있을 때만 다시 판정)</li><li>지금 가격은 미리 만든 가격표로 바로 다시 따져요</li></ul></div>
+    </div>
+    <p class="tkd-foot">그래서 둘이 다를 수 있어요. 예) 차트는 '분할매수'인데 사요? 마요?는 '기다려요' — 차트상 살 자리는 왔지만, 시장·뉴스를 보면 한발 물러서자는 뜻이에요. 둘이 같은 쪽이면 더 믿을 만하고, 다르면 사요? 마요?의 이유를 먼저 읽어 보세요.</p>
+  </details>
+
+  <!-- 1. 한눈에: 판단 · 지금 볼 것 · 앞으로 계획 -->
+  <section class="hero card" id="hero" hidden>
+    <div class="h-top">
+      <div class="tick-line"><span id="h-ticker" class="tick"></span><span id="h-name" class="tname"></span><span id="h-chips"></span><span id="h-co"></span></div>
+      <div class="price-line"><span id="h-price" class="price"></span><span id="h-chg" class="chg"></span><span id="h-asof" class="asof"></span></div>
+    </div>
+    <div class="h-verdict">
+      <div class="v-row"><span class="verdict" id="h-verdict"></span><span class="v-conf" id="h-conf"></span><span class="phase-chip" id="h-phase"></span><span id="h-sv"></span></div>
+      <div class="v-src" id="h-src"></div>
+      <p class="headline" id="h-headline"></p>
+    </div>
+    <div class="h-cols">
+      <div class="h-box">
+        <h3>지금 볼 것</h3>
+        <ol class="watch" id="h-watch"></ol>
+      </div>
+      <div class="h-box">
+        <h3>앞으로 계획</h3>
+        <div id="h-ladder"></div>
+        <table class="plan" id="h-plan"></table>
+        <p class="size" id="h-size"></p>
+      </div>
+    </div>
+    <div class="h-odds" id="h-odds"></div>
+    <div class="h-sepa" id="h-sepa"></div>
+  </section>
+
+  <!-- 2. 차트 + RSI + MACD -->
+  <section class="card chart-card" id="chart-card" hidden>
+    <div class="card-head">
+      <div class="seg" id="tf"><button data-tf="d" class="on">일봉</button><button data-tf="w">주봉</button><button data-tf="m">월봉</button></div>
+      <div class="seg" id="range"><button data-n="66">3개월</button><button data-n="130" class="on">6개월</button><button data-n="320">1년+</button></div>
+    </div>
+    <div class="toggles" id="toggles">
+      <button data-k="ma" class="on">이동평균</button><button data-k="plan" class="on">매수·매도·손절</button><button data-k="sup">지지선</button><button data-k="res">저항선</button><button data-k="calls" class="on">매매 콜 화살표</button><button data-k="pat">패턴 표시</button>
+    </div>
+    <div class="chart-wrap"><div id="chart" class="chart"></div><div class="ohlc" id="ohlc"></div></div>
+    <div class="pane-label">RSI(14) <span class="tfn"></span> <span class="hint">70 위 과열 · 30 아래 과매도</span> <button class="g-btn" data-g="rsi14">?</button></div>
+    <div id="chart-rsi" class="chart-sub"></div>
+    <div class="pane-label">MACD(12·26·9) <span class="tfn"></span> <span class="hint">선이 신호선 위면 상승 탄력</span> <button class="g-btn" data-g="macd_h">?</button></div>
+    <div id="chart-macd" class="chart-sub"></div>
+    <div class="chart-read" id="chart-read"></div>
+    <div class="calls-card" id="calls-card"></div>
+    <div class="legend">
+      <span><i class="ln ma20"></i>20일선</span><span><i class="ln ma50"></i>50일선</span><span><i class="ln ma200"></i>200일선</span>
+      <span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>
+    </div>
+  </section>
+
+  <!-- 3. 근거(접어 둠) -->
+  <div id="more" hidden>
+    <details class="card fold" id="f-why">
+      <summary><span>왜 이렇게 판단했나</span><span class="hint">9개 각도 · 시장 상황 · 국면</span></summary>
+      <div class="fold-body">
+        <div class="angles" id="angles"></div>
+        <p class="note" id="model-note"></p>
+        <div class="regimes" id="regimes"></div>
+      </div>
+    </details>
+
+    <details class="card fold" id="f-sepa" hidden>
+      <summary><span>미너비니 SEPA 점검</span><span class="hint" id="sepa-hint"></span></summary>
+      <div class="fold-body sepa" id="sepa-body"></div>
+    </details>
+    <details class="card fold" id="f-ai" hidden>
+      <summary><span>판정자 A·B·C 의견과 의견 종합</span><span class="hint" id="ai-date"></span></summary>
+      <div class="fold-body">
+        <div id="ai-flow" class="ai-flow"></div>
+        <div id="judges" class="judges"></div>
+        <div id="dbox"></div>
+      </div>
+    </details>
+
+    <details class="card fold" id="f-ind">
+      <summary><span>보조지표</span><span class="hint" id="ind-count"></span></summary>
+      <div class="fold-body">
+        <p class="note">이름을 누르면 뜻이 나옵니다. '판단 비중'은 20년 자료로 학습한 모델이 그 지표를 얼마나 쓰는지입니다.</p>
+        <table class="ind" id="ind"></table>
+      </div>
+    </details>
+
+    <details class="card fold" id="f-pat">
+      <summary><span>최근 10거래일 패턴</span><span class="hint" id="pat-count"></span></summary>
+      <div class="fold-body">
+        <p class="note">패턴 이름을 누르면 뜻과 20년 검증 결과가 나옵니다. '근거 없음'은 우연과 구별되지 않은 패턴이라 판단에 쓰지 않습니다.</p>
+        <table class="pats" id="pats"></table>
+      </div>
+    </details>
+
+    <details class="card fold" id="f-num">
+      <summary><span>핵심 수치</span></summary>
+      <div class="fold-body"><div class="metrics" id="metrics"></div></div>
+    </details>
+
+    <details class="card fold" id="f-gl">
+      <summary><span>용어 풀이</span></summary>
+      <div class="fold-body"><dl class="gloss" id="gloss"></dl></div>
+    </details>
+  </div>
+
+  <!-- 사요? 마요?: 기술·기업·시장 담당 셋 + 자산관리사(최종). data/sayo/{티커}.json, 탭 안 '판정 의뢰하기'로 의뢰한 종목만(SAYO.md) -->
+  <section class="sayo-pane" id="sayo-pane" hidden></section>
+
+  <!-- 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(설정에 API 키, api.js) — 두 탭 모두 아래에 -->
+  <section id="ask-card" hidden></section>
+
+  <footer class="foot">
+    <p>시세: 야후 파이낸스 일봉(수정주가). 판단: S&amp;P 500·미국 상장 시총 상위 기업의 20년 자료로 학습하고 해마다 과거로만 학습해 다음 해로 시험한 모델 + 판정자 A·B·C 합의와 의견 종합. 미국 상장 시총 상위 100종목(ADR 포함)과 요청 종목은 매일(미국 장 마감 뒤), 나머지는 매주 토요일 갱신합니다. 시총 순위는 매달 다시 확인해 상위 100을 맞춥니다. 매주 판정을 채점하고 매달 가중치를 다시 맞춥니다.</p>
+    <p>차트: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts. 지표 계산: TA-Lib, ta, pandas-ta-classic(세 라이브러리 값 교차 확인).</p>
+    <p>이 화면은 개인 판단을 돕는 도구이며 투자 자문이 아닙니다. 과거 통계는 미래 수익을 보장하지 않습니다.</p>
+    <p class="ver" id="ver">v0.2 · 2026-11-24</p>
+  </footer>
+</main>
+
+
+<!-- 기업 세부 분석 창: 선생님의 다른 앱 '미국 초거대 기업 TOP100'(/top100/, 다른 저장소)의 기업 화면을 띄우기만 한다. 처음 열 때 app.js가 iframe을 만든다 -->
+<div class="co-ov" id="co-ov" hidden role="dialog" aria-modal="true" aria-labelledby="co-ov-t">
+  <div class="co-sheet">
+    <div class="co-bar">
+      <div class="co-t" id="co-ov-t"><b id="co-ov-tk"></b> 기업 세부 분석<span class="co-src">미국 초거대 기업 TOP100</span></div>
+      <a class="co-open" id="co-open" href="/top100/#top" target="_blank" rel="noopener">새 창<span class="co-lg">으로 열기</span><span aria-hidden="true"> ↗</span></a>
+      <button type="button" class="co-x" id="co-x" aria-label="닫기">×</button>
+    </div>
+    <div class="co-body" id="co-body"></div>
+  </div>
+</div>
+
+<div class="pop" id="pop" hidden><div class="pop-in"><button class="pop-x" aria-label="닫기">×</button><h4 id="pop-t"></h4><p id="pop-b"></p><p class="hint" id="pop-s"></p></div></div>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="api.js?v=20261202t"></script>
+<script src="app.js?v=20261202t"></script>
+</body>
+</html>
