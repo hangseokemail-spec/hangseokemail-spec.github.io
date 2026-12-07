@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gem-radar-10k",
+ "to": "gemini",
+ "title": "실적 레이더 선 후보 — NVDA·MRVL·CRDO·NTAP 최근 10-K의 주요 고객·공급처",
+ "want": "json",
+ "timeout_min": 20,
+ "use": "실적 레이더 시험판(12/9~10) 밸류 체인 '공시 근거' 점수",
+ "prompt": "너는 미국 SEC 공시 조사원이다. 아래 네 회사의 가장 최근 연간 보고서(10-K)에서 '주요 고객(매출 10% 이상 고객, 직접·간접 고객)', '주요 공급처·위탁 생산처(파운드리·패키징·메모리 등)', '위험 요인(Item 1A)에 이름이 나온 거래 상대'를 찾아라.\n회사: NVIDIA(NVDA, 회계연도 1월 말), Marvell Technology(MRVL, 1월 말), Credo Technology(CRDO, 4월 말), NetApp(NTAP, 4월 말).\n- 10-K 원문(sec.gov)과 회사 IR을 우선 본다. 언론 기사만 근거면 basis를 'press'로 적는다.\n- 이름이 공시에 없고 '고객 A' 같은 익명이면 counterparty를 '익명 고객 A'로 두고 share_pct만 적는다.\n- 추정 금지. 못 찾으면 빈 배열.\n출력 JSON 한 개: {\"filings\":[{\"ticker\",\"form\":\"10-K\",\"fiscal_year\",\"filed\",\"url\"}], \"links\":[{\"ticker\",\"counterparty\",\"counterparty_ticker\"(모르면 null),\"relation\":\"customer|supplier|partner|competitor\",\"basis\":\"10-K 주요 고객|10-K 공급처|10-K 위험 요인|press\",\"share_pct\"(공시된 매출 비중 숫자, 없으면 null),\"item\":\"Item 1|Item 1A|Item 7|주석 번호\",\"note\":\"한국어 한 줄\"}]}\n- 원문 문장을 길게 옮기지 말고 note에 한국어로 요약한다."
+}

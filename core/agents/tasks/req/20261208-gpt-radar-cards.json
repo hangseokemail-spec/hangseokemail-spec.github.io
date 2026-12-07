@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gpt-radar-cards",
+ "to": "gpt",
+ "title": "실적 레이더 교차검증 — NVDA FY2027 Q3·CRM FY2027 Q3 카드 독립 판정",
+ "want": "json",
+ "timeout_min": 25,
+ "use": "실적 레이더 시험판 교차검증(설계 3-4: 주제별 direction 일치 + 언급 기업 일치)",
+ "prompt": "너는 실적 분석가다. 다음 두 실적 발표를 각각 독립적으로 읽고 판정하라: ① NVIDIA 회계 2027년 3분기(2026-11-17 발표·콜), ② Salesforce 회계 2027년 3분기(2026-12-02 발표·콜). 회사 보도자료(8-K EX-99.1, IR)와 공개된 어닝콜 녹취·요약을 근거로 쓴다.\n주제 8개마다 경영진 발언의 방향을 고른다: guidance, demand, supply, inventory, capex, customers, pricing, margin. direction은 up|flat|down|mixed|not_discussed, strength는 1~3(표현 강도).\n또 경영진이 콜·보도자료에서 이름을 직접 말한 다른 회사(고객·공급처·협력·경쟁)를 모두 적는다.\n원문 인용은 넣지 않는다(공개 저장소에 올라감) — 판정과 한국어 한 줄 이유만.\n출력 JSON 한 개: {\"cards\":[{\"ticker\":\"NVDA\",\"fiscal_year\":2027,\"fiscal_quarter\":3,\"topics\":{\"guidance\":{\"direction\",\"strength\",\"why\"},…8개},\"mentions\":[{\"company\",\"ticker\"(모르면 null),\"relation\":\"customer|supplier|partner|competitor\"}],\"guide_next_q\":\"보도자료에 적힌 다음 분기 매출 가이던스 문구 그대로의 숫자(예 '$X billion ±2%')\",\"sources\":[\"참고한 주소\"]}, {\"ticker\":\"CRM\",…}]}"
+}
