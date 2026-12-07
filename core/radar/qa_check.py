@@ -230,6 +230,8 @@ def check_qa(c, d):
         row['ko_ok'] = bool(a.strip()) and hangul_ratio(a) > 0.5 and bool((it.get('q_ko') or '').strip())
         if not row['ko_ok']:
             row['problems'].append('요지가 비었거나 한국어가 아님')
+        if re.search(r'(우리|저희|당사)(는|가|의|를|도|에게|에)|습니다[.\s]|입니다[.\s]', a + ' ' + (it.get('q_ko') or '') + ' '):
+            row['problems'].append('1인칭·존댓말(3인칭 한다체 아님)')
         sents = len([s for s in re.split(r'(?<=[.다요음함])\s+', a.strip()) if s])
         row['a_sents'] = sents
         if tot >= 4 and got / tot < 0.4:
