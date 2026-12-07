@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""석스 브리프 아침 소화 — fast 덩이 합치기 (S2 2절 ① 2단계 · CONTRACT 10절, 2026-12-07 B 공정).
+
+흐름(예약 ① 「석스 소화」 am):
+  brief-clean(서버) → seoks-ledger digest/clean/<날짜>-am/chunk-N.jsonl(+clean.done)
+  → fast 일꾼 3~4명이 덩이 하나씩 읽고 digest/day/<날짜>/triage/cls-N.tsv (`id<TAB>축<TAB>중요<TAB>주제`, 상·중·하만 — 버림은 안 적음)
+  → **triage.py merge** → digest/day/<날짜>/triage/judge_input.txt(judge 1명 몫) + merged.json(select.py fringe 재료)
+  → judge가 사건 카드·요지 → digest/day/<날짜>/am.json·gist.json
+
+덩이 줄 모양(둘 다 받음): jsonl 한 줄 {id, src, ch, views, dup, text, link, url, time} · 또는 news-data shadow_triage 꼴
+`id<TAB>조회<TAB>겹침<TAB>앞부분` + 같은 폴더 index.json.
+축 이름: ai·semi·cyber(세 축) · macro·policy·geo·energy·consumer·bio·china·eujp(창문 8) · corp·kr·etc.
+
+    python3 core/brief/tools/triage.py prompts --date 2026-12-08 [--root <seoks-ledger>] [--clean <폴더>]   # fast 지시문(덩이마다)
+    python3 core/brief/tools/triage.py merge   --date 2026-12-08 [--root <seoks-ledger>] [--clean <폴더>] [--out <폴더>]
+    python3 core/brief/tools/triage.py selftest
+seoks-ledger 자리: --root > $SEOKS_LEDGER_DIR > 허브 옆 ../seoks-ledger.
+"""
+import argparse
+import glob
+import json
+import os
+import random
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+AXES = ('ai', 'semi', 'cyber')
+WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
+OTHER = ('corp', 'kr', 'etc')
+RANKS = ('상', '중', '하')
+TOPIC_MAX = 120      # judge 몫(S2 상한 am 70만) — 점수 상위 주제만
+LOW_SAMPLE = 0.10    # 하·안 적힌 글 표본
+URL_RE = re.compile(r'https?://\S+')
+
+FAST_PROMPT = """너는 석스 브리프 아침 소화의 1차 분류 일꾼(fast)이다. 한국어로만 쓴다.
+파일 {chunk} 를 Read로 끝까지 읽는다(잘리면 offset으로 이어 읽기). 한 줄이 글 하나다(id·조회·겹침·앞부분).
+줄마다 미국 주식 투자자에게 오늘 아침 브리프 핫이슈 후보로서의 가치를 매긴다:
+- 축: ai · semi · cyber (세 축) / macro · policy · geo · energy · consumer · bio · china · eujp (창문) / corp(그 밖의 미국 기업) · kr(국내 주식) · etc
+- 중요: 상(꼭 다룰 새 사건·숫자) / 중(다룰 만함) / 하(약함·의견뿐·오래됨 — 그래도 변방 후보) / 버림(광고·인사·잡담·무관)
+- 주제: 사건을 6~14자로(같은 사건이면 같은 낱말로 — 예: 마벨실적, 엔비디아청문회)
+결과는 Write 한 번으로 {out} 에 탭으로 나눈 줄만: `id<TAB>축<TAB>중요<TAB>주제` — 상·중·하인 글만(버림은 적지 않음), 항목당 55자 안. 머리줄·설명 없이.
+도구는 Read와 Write만 쓴다. 보유·비중은 묻지도 쓰지도 않는다. 답은 '완료 N줄' 한 줄만."""
+
+
+def ledger_root(arg=None):
+    for p in (arg, os.environ.get('SEOKS_LEDGER_DIR'), os.path.join(os.path.dirname(HUB), 'seoks-ledger')):
+        if p and os.path.isdir(p):
+            return p
+    return arg or os.environ.get('SEOKS_LEDGER_DIR') or os.path.join(os.path.dirname(HUB), 'seoks-ledger')
+
+
+def paths(date, root=None, clean=None, out=None):
+    r = ledger_root(root)
+    return (clean or os.path.join(r, 'digest', 'clean', f'{date}-am'),
+            out or os.path.join(r, 'digest', 'day', date, 'triage'))
+
+
+def chunk_files(clean):
+    fs = sorted(glob.glob(os.path.join(clean, 'chunk-*.jsonl')) + glob.glob(os.path.join(clean, 'chunk_*.jsonl')) +
+                glob.glob(os.path.join(clean, 'chunk-*.txt')) + glob.glob(os.path.join(clean, 'chunk_*.txt')))
+    return fs
+
+
+def _chunk_no(path):
+    m = re.search(r'(?:chunk|cls)[-_](\d+)', os.path.basename(path))
+    return int(m.group(1)) if m else 0
+
+
+def load_index(clean):
+    """id → 글 {src, ch, views, dup, text, link}"""
+    idx = {}
+    side = os.path.join(clean, 'index.json')
+    if os.path.exists(side):
+        try:
+            idx.update(json.load(open(side, encoding='utf-8')))
+        except ValueError:
+            pass
+    for f in chunk_files(clean):
+        for line in open(f, encoding='utf-8'):
+            line = line.strip()
+            if not line:
+                continue
+            if f.endswith('.jsonl'):
+                try:
+                    it = json.loads(line)
+                except ValueError:
+                    continue
+                iid = it.get('id') or it.get('event_id')
+                if iid:
+                    idx.setdefault(iid, {}).update(it)
+            else:
+                p = line.split('\t')
+                if len(p) >= 4:
+                    e = idx.setdefault(p[0], {})
+                    e.setdefault('views', int(p[1]) if p[1].isdigit() else 0)
+                    e.setdefault('dup', int(p[2]) if p[2].isdigit() else 1)
+                    e.setdefault('text', p[3])
+                    e.setdefault('src', re.sub(r'\d+$', '', p[0]))
+    return idx
+
+
+def prompts(date, root=None, clean=None, out=None):
+    clean, out = paths(date, root, clean, out)
+    return [FAST_PROMPT.format(chunk=f, out=os.path.join(out, f'cls-{_chunk_no(f)}.tsv')) for f in chunk_files(clean)]
+
+
+def _norm_axis(a):
+    a = (a or '').strip().lower()
+    return a if a in AXES + WINDOWS + OTHER else 'etc'
+
+
+def read_cls(out, idx):
+    cls = {}
+    for f in sorted(glob.glob(os.path.join(out, 'cls-*.tsv')) + glob.glob(os.path.join(out, 'cls_*.tsv'))):
+        for line in open(f, encoding='utf-8'):
+            p = line.rstrip('\n').split('\t')
+            if len(p) < 3 or (idx and p[0] not in idx):
+                continue
+            rank = p[2].strip()
+            if rank not in RANKS:
+                continue
+            cls[p[0]] = {'axis': _norm_axis(p[1]), 'rank': rank, 'topic': (p[3].strip()[:20] if len(p) > 3 else '') or '기타'}
+    return cls
+
+
+def merge(date, root=None, clean=None, out=None, seed=None):
+    clean, out = paths(date, root, clean, out)
+    os.makedirs(out, exist_ok=True)
+    idx = load_index(clean)
+    cls = read_cls(out, idx)
+    n_chunks = len(chunk_files(clean))
+    done_chunks = {_chunk_no(f) for f in glob.glob(os.path.join(out, 'cls-*.tsv')) + glob.glob(os.path.join(out, 'cls_*.tsv'))}
+    missing_chunks = sorted({_chunk_no(f) for f in chunk_files(clean)} - done_chunks)
+    by_topic = {}
+    for iid, c in cls.items():
+        if c['rank'] in ('상', '중'):
+            by_topic.setdefault(c['topic'], []).append(iid)
+
+    def g(i, k, d=0):
+        return (idx.get(i) or {}).get(k) or d
+
+    def tscore(ids):
+        return sum(2 if cls[i]['rank'] == '상' else 1 for i in ids) + sum(min(g(i, 'dup', 1), 5) for i in ids) * 0.3 + \
+            0.5 * len({g(i, 'src', '?') for i in ids})
+
+    def topic_axis(ids):
+        votes = {}
+        for i in ids:
+            votes[cls[i]['axis']] = votes.get(cls[i]['axis'], 0) + (2 if cls[i]['rank'] == '상' else 1)
+        return max(votes.items(), key=lambda kv: kv[1])[0]
+
+    topics = sorted(by_topic.items(), key=lambda kv: -tscore(kv[1]))
+    tops = []
+    for t, ids in topics:
+        ids.sort(key=lambda i: (cls[i]['rank'] != '상', -g(i, 'views')))
+        ax = topic_axis(ids)
+        tops.append({'topic': t, 'axis': ax, 'on_axis': ax in AXES, 'rank': '상' if any(cls[i]['rank'] == '상' for i in ids) else '중',
+                     'score': round(tscore(ids), 1), 'n': len(ids), 'src_n': len({g(i, 'src', '?') for i in ids}), 'ids': ids})
+    # 하 + 안 적힌 글 — 변방 재료(select.py fringe)와 judge 표본
+    low = []
+    for i, it in idx.items():
+        c = cls.get(i)
+        if c and c['rank'] in ('상', '중'):
+            continue
+        low.append({'id': i, 'axis': c['axis'] if c else 'etc', 'topic': c['topic'] if c else '', 'rank': c['rank'] if c else '버림?',
+                    'src': it.get('src'), 'ch': it.get('ch') or it.get('pub') or '', 'views': it.get('views') or 0,
+                    'dup': it.get('dup') or 1, 'title': re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:55],
+                    'link': it.get('url') or it.get('link') or ''})
+    mid_off = [{'id': i, 'axis': cls[i]['axis'], 'topic': cls[i]['topic'], 'rank': '중', 'src': g(i, 'src', None), 'ch': g(i, 'ch', ''),
+                'views': g(i, 'views'), 'dup': g(i, 'dup', 1),
+                'title': re.sub(r'\s+', ' ', URL_RE.sub('', g(i, 'text', ''))).strip()[:55], 'link': g(i, 'url', '') or g(i, 'link', '')}
+               for i, c in cls.items() if c['rank'] == '중' and c['axis'] not in AXES]
+    lines = [f'# 석스 브리프 아침 소화 재료 {date} — 주제 {len(tops)}개 · 상·중 글 {sum(t["n"] for t in tops)}건'
+             + (f' · 빠진 덩이 {missing_chunks}' if missing_chunks else '')]
+    for t in tops[:TOPIC_MAX]:
+        lines.append(f'\n## {t["topic"]} ({t["axis"]}{"" if t["on_axis"] else "·축 밖"}) 글 {t["n"]} · 출처 {t["src_n"]} · 점수 {t["score"]}')
+        for i in t['ids'][:4]:
+            it = idx.get(i) or {}
+            body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()
+            body = body[:260] if cls[i]['rank'] == '상' else body[:130]
+            lines.append(f'- {i} [{cls[i]["rank"]}·{it.get("src", "?")}·조회{it.get("views", 0)}·겹침{it.get("dup", 1)}] {body}')
+        if t['n'] > 4:
+            lines.append(f'- (같은 주제 {t["n"] - 4}건 더)')
+    rnd = random.Random(seed or date)
+    sample = rnd.sample(low, max(1, int(len(low) * LOW_SAMPLE))) if low else []
+    lines.append(f'\n# 하·버림 표본 {len(sample)}건 (무작위 {int(LOW_SAMPLE * 100)}%, 전체 {len(low)}건) — 변방 5건은 select.py fringe가 따로 고름')
+    for x in sample:
+        lines.append(f'- {x["id"]} [{x["rank"]}·{x["src"]}·{x["axis"]}] {x["title"]}')
+    open(os.path.join(out, 'judge_input.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    st = {'date': date, 'items': len(idx), 'classified': len(cls), 'chunks': n_chunks, 'missing_chunks': missing_chunks,
+          'rank': {r: sum(1 for c in cls.values() if c['rank'] == r) for r in RANKS},
+          'topics': len(tops), 'topics_off_axis': sum(1 for t in tops if not t['on_axis']), 'low': len(low),
+          'judge_chars': sum(len(x) for x in lines)}
+    doc = {'stats': st, 'topics': tops[:TOPIC_MAX], 'low': low, 'mid_off': mid_off,
+           '_설명': '비공개(seoks-ledger). topics=상·중 주제 묶음(judge 재료), low=하·안 적힌 글, mid_off=축 밖 중 — select.py fringe 재료.'}
+    json.dump(doc, open(os.path.join(out, 'merged.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return st
+
+
+def selftest():
+    import tempfile
+    tmp = tempfile.mkdtemp()
+    clean, out = os.path.join(tmp, 'clean'), os.path.join(tmp, 'out')
+    os.makedirs(clean)
+    os.makedirs(out)
+    rows1 = [{'id': f'tg{i:04d}', 'src': 'tg', 'ch': f'방{i % 3}', 'views': 1000 - i, 'dup': 1 + i % 3, 'text': f'글 {i} https://x.y/{i} 내용'} for i in range(1, 11)]
+    rows2 = [{'id': f'hk{i:04d}', 'src': 'hk', 'ch': '한경', 'views': 0, 'dup': 1, 'text': f'한경 기사 {i}'} for i in range(1, 6)]
+    for n, rows in ((1, rows1), (2, rows2)):
+        open(os.path.join(clean, f'chunk-{n}.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows) + '\n')
+    open(os.path.join(out, 'cls-1.tsv'), 'w', encoding='utf-8').write(
+        'tg0001\tsemi\t상\t마이크론실적\ntg0002\tsemi\t중\t마이크론실적\ntg0003\tmacro\t상\t고용지표\ntg0004\tENERGY\t중\t유가급등\n'
+        'tg0005\tbio\t하\t비만약\ntg0006\tai\t버림\tx\nzzzz\tai\t상\t없는글\ntg0007\tgeo\t중\t중동\n')
+    st = merge('2026-12-08', clean=clean, out=out)
+    assert st['classified'] == 6 and st['missing_chunks'] == [2], st
+    m = json.load(open(os.path.join(out, 'merged.json'), encoding='utf-8'))
+    t0 = m['topics'][0]
+    assert t0['topic'] == '마이크론실적' and t0['n'] == 2 and t0['on_axis'], t0
+    assert {t['topic'] for t in m['topics'] if not t['on_axis']} == {'고용지표', '유가급등', '중동'}
+    assert any(x['id'] == 'tg0005' and x['rank'] == '하' for x in m['low']) and len(m['low']) == 15 - 5
+    assert {x['id'] for x in m['mid_off']} == {'tg0004', 'tg0007'}
+    assert 'https' not in open(os.path.join(out, 'judge_input.txt'), encoding='utf-8').read()
+    ps = prompts('2026-12-08', clean=clean, out=out)
+    assert len(ps) == 2 and 'cls-2.tsv' in ps[1]
+    print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    for name in ('merge', 'prompts'):
+        p = sub.add_parser(name)
+        p.add_argument('--date', required=True)
+        p.add_argument('--root')
+        p.add_argument('--clean')
+        p.add_argument('--out')
+    sub.add_parser('selftest')
+    a = ap.parse_args()
+    if a.cmd == 'merge':
+        print(json.dumps(merge(a.date, a.root, a.clean, a.out), ensure_ascii=False))
+    elif a.cmd == 'prompts':
+        print(json.dumps(prompts(a.date, a.root, a.clean, a.out), ensure_ascii=False, indent=1))
+    else:
+        selftest()
+
+
+if __name__ == '__main__':
+    main()

@@ -150,7 +150,7 @@
 ## 6. 숫자 토큰 (판정 7)
 
 **쓰는 글(초안·대기판)** — `⟦series|measure|fmt⟧`
-- `series`: `px:<티커>`(시세 풀 종가, 예 `px:^GSPC` `px:NVDA` `px:KRW=X`) · `fred:<id>` · `ecos:<id>` · `json:<core/series 파일 이름>#<키 경로>` · `model:<Keel|Alpha|Spinnaker>` · `card:<event_id>#<n>`(카드 nums의 n번째, 원문 숫자). 별칭은 `series_map.json`의 키(예 `spx`→`px:^GSPC`)로 써도 된다.
+- `series`: `px:<티커>`(시세 풀 종가, 예 `px:^GSPC` `px:NVDA` `px:KRW=X`) · `fred:<id>` · `ecos:<id>` · `json:<core/series 파일 이름>#<키 경로>`(점 경로 `board.wti.value`는 hist로 전체 measure, 이력 없는 칸은 `last`만이고 기준일 뒤 값이면 빠짐) · `model:<Keel|Alpha|Spinnaker>` · `card:<event_id>#<n>` 또는 `card:<event_id>|nN|fmt`(카드 nums의 n번째 — **1부터**, 원문 숫자) · `card:<event_id>|target_chg_pct|pct1`(report 칸). registry 등록 원천(예 `dram:`) 중 값이 서버 전용인 것은 거절(B 12/7). 별칭은 `series_map.json`의 키(예 `spx`→`px:^GSPC`)로 써도 된다.
 - `measure`: `last`(값) · `d1`(전일 대비) · `d5` · `d20` · `ytd` · `pctile1y` · `date`(기준일) · 모델은 `rule` · 카드는 생략 가능.
 - `fmt`: `num0` · `num1` · `num2` · `pct1` · `pct2`(부호 붙임) · `bp`(금리 차 bp) · `usd` · `krw` · `date`(M/D).
 - 예: `S&P500은 ⟦px:^GSPC|last|num1⟧로 ⟦px:^GSPC|d1|pct1⟧ 움직였다.` · `미 10년물 ⟦fred:DGS10|last|num2⟧%(⟦fred:DGS10|d1|bp⟧)`.
@@ -204,10 +204,10 @@
 |---|---|---|
 | `core/brief/tools/today.py` | 발행일·asof·시험 모드 판정, 끝 코드 0 발행·3 쉼, `--slot digest|weekly…` | 본부(이 계약) |
 | `core/brief/tools/digest.py`(확장) 또는 기존 `digest.py` 확장 | 8절 카드 칸·검사·상한 | B |
-| `core/brief/tools/triage.py merge` | fast 덩이 합치기 | B |
+| `core/brief/tools/triage.py merge`(+`prompts`) | fast 덩이 합치기 — fast 출력 `digest/day/<날짜>/triage/cls-N.tsv`, 결과 `triage/judge_input.txt`·`merged.json` | B |
 | `core/brief/tools/numfill.py` + `core/brief/series_map.json` | 6절 토큰 채우기·손 숫자 판별 | B |
 | `core/brief/tools/predict.py check` | 7절 형식·풀 존재(12/8은 이것만) | B |
-| `core/brief/tools/select.py slate·fringe·check` | 핫이슈 8·축 밖·변방 5 | B |
+| `core/brief/tools/brief_select.py slate·fringe·check·street` | 핫이슈 8·축 밖·변방 5·반대 리포트 후보. **파일 이름은 `select.py`가 아니라 `brief_select.py`**(B 12/7 — `select.py`가 같은 폴더에 있으면 select를 내장으로 안 넣은 파이썬에서 표준 모듈 select를 가려 subprocess가 깨짐). 지시문의 `select.py`는 이것으로 읽는다 | B |
 | `core/brief/tools/checks.py` | 9절 검사 모음(lock.py가 부름) | B |
 | `core/brief/tools/lock.py --pre / --lock / --revise` | 검사 / 잠금(합침·numfill·예측·이탈) / 수정판 | C |
 | `core/brief/tools/release.py` | 잠근 판 → 공개 판·index·hub·vault | C |
