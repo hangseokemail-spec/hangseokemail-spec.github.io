@@ -1,0 +1,15 @@
+{"_시험판": "시험 판 카드 — 계약 1판 모양 맞추기용(사실 아님). numfill 시험에서 ⟦card:…⟧ 토큰을 채우는 데만 쓴다.",
+ "cards": [
+  {"event_id": "sample:report-1", "type": "report", "cls": "산업", "claim": "[시험] 메모리 가격 반등이 내년 상반기까지 이어진다", "grade": "A",
+   "nums": [{"v": "12.5", "u": "%", "what": "목표가 변화율", "date": "2026-12-04"}], "axis": ["semi"], "thr": ["memory-cycle"], "stance": "bull", "conf": 85,
+   "src": [{"name": "[시험] 가증권", "grade": "A", "src_key": "report:가증권"}],
+   "report": {"broker": "[시험] 가증권", "title": "반도체 업종 전망", "date": "2026-12-04", "view": {"rating": "keep", "target": "up"}, "target_chg_pct": 12.5, "read": "full"}},
+  {"event_id": "sample:report-2", "type": "report", "cls": "기업", "claim": "[시험] 보안 소프트웨어 기대가 앞서 갔다", "grade": "B",
+   "nums": [{"v": "-8.0", "u": "%", "what": "목표가 변화율", "date": "2026-12-04"}], "axis": ["cyber"], "thr": ["security-platform"], "stance": "bear", "conf": 78,
+   "src": [{"name": "[시험] 나증권", "grade": "B", "src_key": "report:나증권"}],
+   "report": {"broker": "[시험] 나증권", "title": "보안 업종 점검", "date": "2026-12-04", "view": {"rating": "down", "target": "down"}, "target_chg_pct": -8.0, "read": "abstract"}},
+  {"event_id": "sample:report-3", "type": "report", "cls": "매크로", "claim": "[시험] 금리 하락이 성장주 밸류에이션을 받친다", "grade": "B",
+   "nums": [], "axis": [], "thr": ["rates-liquidity"], "stance": "bull", "conf": 70,
+   "src": [{"name": "[시험] 다증권", "grade": "B", "src_key": "report:다증권"}],
+   "report": {"broker": "[시험] 다증권", "title": "주간 금리 전략", "date": "2026-12-04", "view": {"rating": "none"}, "target_chg_pct": null, "read": "abstract"}}
+ ]}
