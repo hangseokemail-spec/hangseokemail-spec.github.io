@@ -133,20 +133,22 @@
    "rank": 7
   },
   {
-   "card": "cl:2026-12-08:ultra-long-supply",
-   "title": "보험사가 듀레이션 갭을 상당 부분 메워 초장기 국고채의 든든한 수요가 사라졌으므로, 내년 초장기 구간 가격은 수요보다 정부의 발행 물량이 정한다는 분석이다.",
+   "card": null,
+   "title": "호르무즈 교전 격화에도 유가는 재고에 밀려 주간 하락",
    "axis": [],
    "off_axis": true,
-   "window": null,
+   "window": "energy",
    "thr": [
-    "rates-liquidity"
+    "new:hormuz-oil"
    ],
-   "score": 50,
-   "conf": 82,
+   "score": null,
+   "conf": 80,
    "research": false,
    "desk": "창문-1",
-   "why": "축 밖 보정",
-   "rank": 8
+   "why": "창문 메모",
+   "next_check": "12/9 EIA 재고·카타르 중재 재개 여부",
+   "rank": 8,
+   "seed": "core/b/results/20261207/window_seeds.json#지정학·에너지"
   }
  ],
  "min_off": 3,
@@ -156,6 +158,11 @@
    "out": "cl:2026-12-08:ai-funding-relief",
    "in": "cl:2026-12-08:ultra-long-supply",
    "why": "축 밖 2<3"
+  },
+  {
+   "out": "cl:2026-12-08:ultra-long-supply",
+   "in": "창문 메모(energy, 계정 B 창문 씨앗)",
+   "why": "편집 진행 — 축 밖 3건이 모두 금리라 창문 폭 넓힘(전략실 2단계 요청 window_seeds 사용)"
   }
  ],
  "week_windows": [

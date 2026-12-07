@@ -372,49 +372,77 @@
   },
   {
    "rank": 8,
-   "title": "보험사 수요 빠진 초장기 국고채, 내년 값은 발행 물량이 정한다",
+   "title": "호르무즈 교전 격화에도 유가는 재고에 밀려 한 주 내림세",
    "axis": [],
    "off_axis": true,
-   "window": "macro",
-   "thr": "rates-liquidity",
+   "window": "energy",
+   "thr": "new:hormuz-oil",
    "fact": [
-    "보험사의 올해 1~9월 초장기 국고채 수요는 ⟦card:cl:2026-12-08:ultra-long-supply#1⟧으로 지난해보다 크게 줄었다.",
-    "보험사가 자산과 부채의 만기 차이(듀레이션 갭)를 상당 부분 메워, 초장기물을 꾸준히 사 줄 이유가 줄었다는 분석이다.",
-    "내년 보험사 수요는 ⟦card:cl:2026-12-08:ultra-long-supply#2⟧ 정도로 추정돼, 초장기 구간 가격은 수요보다 정부 발행 물량에 좌우될 것이라는 전망이 나왔다.",
-    "국고채 10년물은 한 주 사이 ⟦ktb10y|d5|bp⟧ 움직여 ⟦ktb10y|last|pct2⟧에 마감했다."
+    "호르무즈 해협에서 12/2 LNG선이 공격받고 12/3 미군이 기뢰를 깔던 무인정을 격파하는 등 교전이 여름 이후 가장 거세졌고, 이란은 기뢰에 부딪힌 유조선에 불이 났다고 주장한다.",
+    "6월 합의가 무너진 뒤 미국과 이란이 서로 봉쇄에 들어가 해협을 지나는 배가 줄었고, 이란은 자기 조건이 채워지기 전에는 해협을 열지 않겠다고 주장한다.",
+    "그런데도 12/4 브렌트는 하루 ⟦brent|d1|pct1⟧ 내려 ⟦brent|last|usd⟧에 마감했고, 한 주로는 ⟦brent|d5|pct1⟧ 움직였다.",
+    "미국 원유·석유제품 재고가 늘고 2027년 공급이 넘칠 것이라는 전망이 위험 프리미엄을 눌렀다는 것이 로이터의 설명이며, WTI도 ⟦wti|last|usd⟧로 함께 밀렸다."
    ],
    "numrow": [
     {
-     "label": "보험사 초장기채 수요(올해 1~9월)",
-     "tok": "⟦card:cl:2026-12-08:ultra-long-supply#1⟧"
+     "label": "브렌트",
+     "tok": "⟦brent|last|usd⟧"
     },
     {
-     "label": "내년 보험사 수요(추정)",
-     "tok": "⟦card:cl:2026-12-08:ultra-long-supply#2⟧"
+     "label": "브렌트 한 주 변화",
+     "tok": "⟦brent|d5|pct1⟧"
     },
     {
-     "label": "국고채 10년",
-     "tok": "⟦ktb10y|last|pct2⟧"
+     "label": "WTI",
+     "tok": "⟦wti|last|usd⟧"
     },
     {
-     "label": "국고채 10년 주간 변화",
-     "tok": "⟦ktb10y|d5|bp⟧"
+     "label": "에너지 ETF(XLE) 한 주 변화",
+     "tok": "⟦px:XLE|d5|pct1⟧"
     }
    ],
-   "meaning": "초장기 국고채 값을 받쳐 온 가장 큰 손이 빠지면서 이 구간의 금리는 수요가 아니라 공급이 정하는 시장으로 바뀌고 있다. 보험사가 만기 차이를 메우던 시기에는 정부가 초장기물을 많이 찍어도 꾸준히 받아 줄 곳이 있었지만, 그 숙제가 상당 부분 끝나면 발행이 늘 때마다 금리가 더 쉽게 오른다. 내년 국고채 발행 계획에서 초장기물 몫이 얼마나 되는지, 그리고 연기금·외국인 같은 다른 매수자가 빈자리를 채우는지가 다음 확인 지점이다. 장기금리가 공급 탓에 오르면 국내 증시 전체의 할인율이 높아지고, 반도체 증설이나 데이터센터처럼 오랜 기간 큰돈을 묶어 두는 투자의 조달 비용도 함께 오른다. 미국 장기금리가 높은 자리를 지키는 지금은 국내 장기물이 미국 금리와 국내 공급이라는 두 쪽에서 동시에 위로 밀릴 수 있다는 점도 눈여겨볼 대목이다.",
-   "link": "금리·유동성 실의 국내 갈래다. 국내 장기금리가 오르면 반도체 축 기업의 증설 자금과 국내 증시의 할인율이 함께 부담을 받는다.",
-   "wrong_if": "내년 초 초장기물 발행이 늘었는데도 초장기 구간 금리가 다른 만기보다 덜 오르거나 오히려 내린다면, 보험사가 비운 자리를 다른 매수자가 메우고 있다는 뜻이다.",
+   "meaning": "총성이 커졌는데 유가가 내렸다는 것은 지금 원유 시장이 해협 사건보다 넘치는 재고를 더 크게 보고 있다는 뜻이다. 걸프 선적이 상당 부분 돌아온 상태라 공격 한 번이 공급을 실제로 끊지는 못하고, 그래서 사건이 날 때마다 유가가 잠깐 튀었다가 재고 숫자에 다시 눌리는 장이 이어진다. 다만 이 균형은 얇다. 봉쇄가 길어지거나 유조선 피해가 확인되면 유가와 LNG, 해상보험료가 한꺼번에 다시 오를 수 있다. 유가는 물가 기대를 거쳐 연준의 인상 판단으로 들어가므로, 위험 프리미엄이 빠지는 지금은 기대인플레이션을 누그러뜨리는 재료지만 다시 붙으면 긴축을 늘리는 재료가 된다. 그 길은 장기금리를 거쳐 이익이 먼 미래에 몰린 AI 기업의 몸값으로 이어진다. 에너지 밖 위험도 있다. 이란은 걸프 지역 데이터센터와 해저케이블도 표적이 될 수 있다고 경고해 왔는데, 이는 걸프에 짓는 AI 데이터센터와 국제 통신망을 지키는 보안 수요로 번질 수 있는 대목이다. 다음 확인 지점은 12/9 미국 원유 재고 발표와 카타르 중재가 다시 시작되는지다.",
+   "link": "유가는 물가 기대와 장기금리를 거쳐 AI 축의 할인율에 닿고, 걸프 데이터센터·해저케이블을 겨냥한 이란의 경고는 사이버 축의 기반시설 보안 수요로 이어질 수 있다. 금리·유동성 실과 함께 새 실 '호르무즈·유가'로 따라간다.",
+   "wrong_if": "다음 미국 원유 재고가 줄었는데도 브렌트가 오르지 않거나, 반대로 재고가 늘었는데 해협 사건만으로 브렌트가 크게 오른다면 '재고가 해협 위험을 이긴다'는 읽기는 틀린 것이다.",
    "src": [
     {
-     "name": "한화",
-     "url": "",
-     "grade": "A"
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/4/why-are-attacks-intensifying-in-the-strait-of-hormuz-and-whats-next",
+     "grade": "C"
+    },
+    {
+     "name": "Times of Israel(NYT 인용)",
+     "url": "https://www.timesofisrael.com/us-iran-fighting-around-hormuz-said-to-reach-highest-intensity-since-summer/amp/",
+     "grade": "C"
+    },
+    {
+     "name": "Stars and Stripes",
+     "url": "https://www.stripes.com/theaters/middle_east/2026-12-04/us-forces-destroy-mine-laying-drone-23662328.html",
+     "grade": "C"
+    },
+    {
+     "name": "Khaleej Times(AFP, 카타르 중재)",
+     "url": "https://www.khaleejtimes.com/mena/mediator-qatar-efforts-to-revive-us-iran-talks-ongoing",
+     "grade": "B"
+    },
+    {
+     "name": "Reuters via GV Wire",
+     "url": "https://gvwire.com/?p=280975",
+     "grade": "B"
+    },
+    {
+     "name": "Nation Thailand",
+     "url": "https://www.nationthailand.com/news/world/40074157",
+     "grade": "C"
+    },
+    {
+     "name": "OilPrice.com",
+     "url": "https://oilprice.com/Energy/Crude-Oil/Oil-Prices-Tumble-as-Demand-Fears-Overshadow-Hormuz-Risks.html",
+     "grade": "C"
     }
    ],
-   "cards": [
-    "cl:2026-12-08:ultra-long-supply"
-   ],
-   "conf": 82,
+   "cards": [],
+   "conf": 80,
    "by": "창문-1",
    "research": 0
   }
