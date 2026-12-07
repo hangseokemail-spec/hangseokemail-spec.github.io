@@ -1,0 +1,174 @@
+{
+ "ed": "2026-12-08",
+ "items": [
+  {
+   "card": "cl:2026-12-08:fomc-dec-hike",
+   "title": "이번 주(12/9~10) FOMC의 25bp 인상(4.00~4.25%)은 시장과 경제학자 대부분이 기정사실로 보고, 남은 쟁점은 1월 연속 인상 여부와 월러 이사의 50bp 반대표다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 90,
+   "conf": 90,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score — 고용(us-jobs-nov)·점도표(fomc-dots-split)를 한 자리로 합침(같은 FOMC 이야기)",
+   "rank": 1
+  },
+  {
+   "card": "cl:2026-12-08:nvda-doj-no-evidence",
+   "title": "블랜치 법무장관이 엔비디아와 젠슨 황의 범죄 증거는 없다고 밝혀 주말 선물이 6% 넘게 올랐지만, 수사는 엔비디아 칩을 산 기업들의 수출통제 위반 쪽으로 계속된다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "export-control"
+   ],
+   "score": 85,
+   "conf": 88,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 2
+  },
+  {
+   "card": "cl:2026-12-08:neocloud-capex-cut",
+   "title": "블룸버그 인텔리전스가 자금조달·인허가·건설 차질을 들어 네오클라우드의 2027~2030년 설비투자 전망을 약 40% 깎았고, 하이퍼스케일러 전망도 일부 낮췄다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "score": 86,
+   "conf": 85,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score — 오라클 CDS(oracle-cds-record)를 같은 자금조달 이야기로 합침",
+   "rank": 3
+  },
+  {
+   "card": "cl:2026-12-08:samsung-dram-q4",
+   "title": "삼성전자가 4분기 D램 가격을 전 분기보다 20% 안팎 올려 주요 고객과 계약했고 HBM·서버 D램 인상폭이 가장 컸지만, 구형 DDR4는 값이 내리기 시작했다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 82,
+   "conf": 85,
+   "research": false,
+   "desk": "축-semi",
+   "why": "편집 진행 — 메모리 계약가·현물가 충돌(반도체 축 빈자리)",
+   "rank": 4
+  },
+  {
+   "card": "cl:2026-12-08:nsa-crypto-rules",
+   "title": "NSA가 AI 기반 암호 연구에 연구자 보안 인가와 결과 사전 검토를 요구하는 규제를 검토하고 구글·오픈AI·앤트로픽이 관련 연구를 멈춰, AI의 암호 해독 능력이 국가안보 관리 대상이 됐다.",
+   "axis": [
+    "ai",
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform",
+    "new:pqc-transition"
+   ],
+   "score": 86,
+   "conf": 88,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "score",
+   "rank": 5
+  },
+  {
+   "card": "cl:2026-12-08:lges-cyberattack",
+   "title": "LG에너지솔루션이 외부 사이버 공격으로 전 세계 생산을 멈췄다가 15개 라인 중 7곳만 재가동했고, LG CNS 클라우드PC 침해 의심까지 겹쳐 수사기관이 직접 내사에 나선다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 84,
+   "conf": 90,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "score",
+   "rank": 6
+  },
+  {
+   "card": "cl:2026-12-08:us-23h-trading",
+   "title": "나스닥과 NYSE Arca가 주 5일·하루 23시간 거래로 넘어가 한국 낮 시간에도 미국 정규장이 열리면서, 아시아 장과 미국 장의 동조화와 거래소 간 자금 경쟁이 빨라진다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "win-macro"
+   ],
+   "score": 80,
+   "conf": 92,
+   "research": false,
+   "desk": "창문-2",
+   "why": "score(축 밖 — 시장 구조, 그 밖)",
+   "rank": 7
+  },
+  {
+   "card": "cl:2026-12-08:iran-blockade",
+   "title": "미군이 오만만에서 대이란 해상 봉쇄를 뚫으려던 유조선을 무력화했고, 호르무즈 인근 F-16 추락은 아군 오인 사격으로 확인돼 봉쇄 작전의 긴장이 이어진다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "win-geo",
+    "win-energy"
+   ],
+   "score": 50,
+   "conf": 78,
+   "research": true,
+   "desk": "창문-1",
+   "why": "편집 진행 — 축 밖 셋을 서로 다른 실로(지정학·에너지, us-jobs-nov 대신)",
+   "rank": 8
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-08:nvda-taiwan-review",
+   "in": "cl:2026-12-08:us-23h-trading",
+   "why": "축 밖 1<3"
+  },
+  {
+   "out": "cl:2026-12-08:samsung-dram-q4",
+   "in": "cl:2026-12-08:us-jobs-nov",
+   "why": "축 밖 2<3"
+  },
+  {
+   "by": "편집 진행",
+   "what": "oracle-cds-record→samsung-dram-q4, us-jobs-nov→iran-blockade, 순서 다시",
+   "why": "같은 이야기 두 자리 합침·축 밖 셋을 서로 다른 실로(RUN-front 3절 8)"
+  }
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상.",
+ "_편집": "실전 소화물(day/2026-12-08/am.json)로 다시 뽑음 — 첫 실행은 남아 있던 rehearsal/ON 때문에 시험 카드를 읽었다."
+}
