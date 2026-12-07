@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-03 14:30 KST — media-kobis 관객 장부(일 19:10)·media-tmdb 관객·블로그 후기 수 · 2026-12-03 14:00 KST — now(지금 판)·dg-key-retry(공공데이터 키 재시도) 더함, macro-eia에 retry, runner 재시도 장치(O-hq-군살빼기) · 2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
+ "updated": "2026-12-07 20:40 KST — 석스 브리프 서버 작업 여섯(brief-clean·precheck·lock·lock-deadline·switch·release), core-reports 하루 4번, deploy-site 브리프 경로(C 서버) · 2026-12-03 14:30 KST — media-kobis 관객 장부(일 19:10)·media-tmdb 관객·블로그 후기 수 · 2026-12-03 14:00 KST — now(지금 판)·dg-key-retry(공공데이터 키 재시도) 더함, macro-eia에 retry, runner 재시도 장치(O-hq-군살빼기) · 2026-12-03 14:00 KST — media-tmdb 장르 풀(시간 한도 40분, 단골 편지) · 2026-12-03 10:05 KST — media-tmdb·media-kobis(일 19:30, 오늘 10:25 첫 실행, 단골 책방 원천) 더함 · 2026-12-03 06:38 KST — macro-eia 예비 회차 더함(EIA 503) · 2026-12-03 06:20 KST — macro-us(06:05·18:30, O-hq-핵심매크로-즉시) 더함",
  "lanes": [
   "codex",
   "live-chart",
@@ -2453,7 +2453,9 @@
       "core/decisions/*",
       "core/kick/*",
       "core/runner/*",
-      "core/model/*"
+      "core/model/*",
+      "core/brief/*",
+      "core/seokonomy/*"
      ]
     },
     {
@@ -2464,6 +2466,18 @@
      ],
      "bypass_cap": true,
      "why": "Bridge 발행·수정판·confirm 푸시 — 정시 창 밖이어도 한도 없이 즉시(12/1 O-hq-12월1일판단 ⑤)"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "brief/**",
+      "seokonomy/**",
+      "core/brief/editions/**",
+      "core/brief/hub.json",
+      "core/seokonomy/issues/**"
+     ],
+     "bypass_cap": true,
+     "why": "석스 브리프·석코노미 공개·수정판 — 정시 창 밖이어도 한도 없이 즉시(12/7 RUNBOOK 판정 16). core/brief의 대기판·초안·잠근 판·검사는 첫 감시에서 빼 하루 한도를 지킴"
     },
     {
      "repo": "news",
@@ -2549,6 +2563,15 @@
      "every_s": 30,
      "offset_s": 5,
      "why": "Bridge 대기판을 서버 bridge-release가 08:27에 공개 커밋 → 08:30 공개(12/2 선생님 \"미리 준비했다가 시간 되면\")"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "days": "6",
+     "from": "09:55",
+     "to": "10:05",
+     "every_s": 30,
+     "offset_s": 5,
+     "why": "석코노미 09:57 seokonomy-release 공개 커밋 → 10:00 공개(12/7 S2 3절, 12/12 첫 호부터)"
     }
    ],
    "checkouts": [
@@ -3672,8 +3695,10 @@
    "mem_src": "추정(헤드리스 크롬)",
    "timeout_min": 20,
    "cron": [
-    "7 10 * * 1-5",
-    "27 21 * * 1-5"
+    "47 8 * * 1-5",
+    "57 11 * * 1-5",
+    "27 21 * * 1-5",
+    "27 23 * * 1-5"
    ],
    "cmd": [
     "REPORT_PDF_DIR=\"$RUNNER_TMP/ledger/reports\" python3 core/reports/top.py"
@@ -3693,7 +3718,7 @@
      "message": "많이 본 리포트 원문 {kst_date} {kst_hm}(서버 core-reports)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/",
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -6370,73 +6395,292 @@
    ],
    "late_ok_min": 180
   },
- {
-  "name": "agent-tasks",
-  "lane": "codex",
-  "repo": "hangseokemail-spec.github.io",
-  "watch": [
-   {
+  {
+   "name": "agent-tasks",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": [
+    {
+     "paths": [
+      "core/agents/tasks/req"
+     ]
+    }
+   ],
+   "once": "2026-12-08T06:25",
+   "cron": [
+    "10,40 22-23 7 12 *"
+   ],
+   "skip_if": "python3 core/agents/tasks/run.py --check",
+   "skip_on": [
+    "cron",
+    "once",
+    "watch",
+    "queue",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "GEMINI_RESEARCH_KEY",
+    "GEMINI_API_KEY"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — Gemini 일감은 그대로, GPT 일감은 오류로 적힘\"",
+    "python3 core/agents/tasks/run.py"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 40,
+   "commit": [
+    {
+     "paths": [
+      "core/agents/tasks/out"
+     ],
+     "message": "일감 통로 {kst_date} {kst_hm}(서버 GPT·Gemini)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(일감 통로) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex 인증·Gemini 키가 서버에만",
+   "mem_mb": 300,
+   "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
+   "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt"
+  },
+  {
+   "name": "brief-clean",
+   "lane": "paper",
+   "repo": "seoks-ledger",
+   "priority": 6,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "after": [
+    "nd-telegram"
+   ],
+   "cron": [
+    "20 4 * * 2-6"
+   ],
+   "late_ok_min": 40,
+   "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/runner/brief_clean.py\" --nd \"$RUNNER_TMP/nd\" --ledger \"$PWD\""
+   ],
+   "timeout_min": 10,
+   "commit": {
     "paths": [
-     "core/agents/tasks/req"
-    ]
-   }
-  ],
-  "once": "2026-12-08T06:25",
-  "cron": [
-   "10,40 22-23 7 12 *"
-  ],
-  "skip_if": "python3 core/agents/tasks/run.py --check",
-  "skip_on": [
-   "cron",
-   "once",
-   "watch",
-   "queue",
-   "after"
-  ],
-  "checkouts": [
-   {
-    "repo": "news-data",
-    "link": "{tmp}/nd"
-   }
-  ],
-  "env": [
-   "TG_API_ID",
-   "TG_API_HASH"
-  ],
-  "env_opt": [
-   "GEMINI_RESEARCH_KEY",
-   "GEMINI_API_KEY"
-  ],
-  "cmd": [
-   "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
-   "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — Gemini 일감은 그대로, GPT 일감은 오류로 적힘\"",
-   "python3 core/agents/tasks/run.py"
-  ],
-  "finally": [
-   "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
-  ],
-  "timeout_min": 40,
-  "commit": [
-   {
-    "paths": [
-     "core/agents/tasks/out"
+     "digest/clean"
     ],
-    "message": "일감 통로 {kst_date} {kst_hm}(서버 GPT·Gemini)"
+    "message": "brief-clean: 정리층 {kst_date} {kst_hm}(서버)"
    },
-   {
-    "checkout": "{tmp}/nd",
+   "where": "server",
+   "where_why": "news-data 원자료(텔레그램)와 비공개 seoks-ledger",
+   "mem_mb": 90,
+   "mem_src": "추정(shadow_triage prep 표준 라이브러리, 글 수천 개)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): nd-telegram(03:40) 뒤 바로, 예비 04:20(clean.done 있으면 건너뜀). news-data tools/shadow_triage.py prep → seoks-ledger digest/clean/<판>-am/chunk-N.jsonl·index.json·clean.done → 아침 소화(04:50). 오늘 원자료가 없으면(시험 00:10) 가장 최근 날짜로. 손 실행 core/runner/kick/brief-clean.txt"
+  },
+  {
+   "name": "brief-precheck",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
+   "cron": [
+    "5 8 * * 2-6",
+    "12 8 * * 2-6"
+   ],
+   "late_ok_min": 5,
+   "cmd": [
+    "python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
+   ],
+   "timeout_min": 5,
+   "commit": {
     "paths": [
-     "config/codex_auth.enc"
+     "core/brief/check"
     ],
-    "message": "Codex 인증 갱신(일감 통로) {kst_date}"
-   }
-  ],
-  "where": "server",
-  "where_why": "Codex 인증·Gemini 키가 서버에만",
-  "mem_mb": 300,
-  "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
-  "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt"
- }
+    "message": "brief-precheck: 잠금 전 검사 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "숫자 끼우기 검사가 서버 시세 풀을 읽음",
+   "mem_mb": 90,
+   "mem_src": "추정(풀 일봉 수십 종목)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀"
+  },
+  {
+   "name": "brief-lock",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "cron": [
+    "20 8 * * 2-6"
+   ],
+   "late_ok_min": 30,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock"
+   ],
+   "retry": {
+    "times": 32,
+    "every_min": 3,
+    "until": "09:58"
+   },
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/brief/locked",
+     "core/brief/check",
+     "core/brief/rehearsal",
+     "core/fusion/outcomes.jsonl",
+     "core/brief/deviation.jsonl"
+    ],
+    "message": "brief-lock: 잠금 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
+   "mem_mb": 90,
+   "mem_src": "추정(풀 일봉 수십 종목)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(09:58까지, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값)"
+  },
+  {
+   "name": "brief-lock-deadline",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "once": "2026-12-08T10:00",
+   "once_until": "2026-12-08T10:40",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --deadline --date 2026-12-08"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/brief/locked",
+     "core/brief/check",
+     "core/fusion/outcomes.jsonl",
+     "core/brief/deviation.jsonl"
+    ],
+    "message": "brief-lock-deadline: 창간호 마감 잠금 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 90,
+   "mem_src": "추정",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): 석스님 12/7 20:15 '창간호 마감 10:00 — 판단 칸이 안 되면 빠짐 표기로라도 10:00에 공개'. 이미 잠겼으면 할 일 없음. 아니면 사실 칸 손 숫자·못 채운 줄을 [숫자 빠짐]으로 두고, 판단 없으면 규칙값으로 잠금 → brief-switch·brief-release가 뒤이어 돎. front 대기판이 아예 없으면 못 잠금"
+  },
+  {
+   "name": "brief-switch",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "cron": [
+    "22-58/2 8 8 12 *",
+    "*/2 9 8 12 *",
+    "0-30/2 10 8 12 *"
+   ],
+   "late_ok_min": 3,
+   "after": [
+    "brief-lock",
+    "brief-lock-deadline"
+   ],
+   "skip_if": "python3 core/runner/brief_switch.py --skip",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/runner/brief_switch.py"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/brief/switch.json"
+    ],
+    "message": "brief-switch: 전환 기록 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정(git 합치기)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): 12/8 한정. locked/2026-12-08.json이 있고 checks.ok면 wip/brief-switch(가판대 금융 3장·옛 주소 넘김·bridge-release 끔·지침)를 main에 --no-ff로 합쳐 올리고 합친 커밋을 core/brief/switch.json에. 08:22부터 2분마다·brief-lock 뒤 바로, 10:30까지(창간호는 잠근 판이 늦게 생겨도 그때 전환 — 석스님 12/5·12/7). 잠근 판이 없으면 아무것도 안 함. 되돌리기 git revert -m 1 <commit>(RUNBOOK 6절 R2)"
+  },
+  {
+   "name": "brief-release",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "cron": [
+    "27 8 * * 2-6"
+   ],
+   "late_ok_min": 30,
+   "after": [
+    "brief-lock",
+    "brief-lock-deadline",
+    "brief-switch"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "env_opt": [
+    "BRIEF_LOCK_PASS"
+   ],
+   "cmd": [
+    "python3 core/brief/tools/release.py --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/brief/editions",
+     "core/brief/hub.json",
+     "core/brief/vault",
+     "core/brief/rehearsal"
+    ],
+    "message": "석스 브리프 {kst_date} 공개(서버 brief-release — 잠근 판을 공개 칸으로)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리 + 암호화)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만"
+  }
  ],
  "server": {
   "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
