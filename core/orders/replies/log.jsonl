@@ -26,3 +26,7 @@
 {"t": "2026-12-05 12:25", "order": "O-hq-원인카드", "by": "A 실행기", "result": "1·2·5 끝(why_targets.py·why/README·Bridge 묶음 9-3절), 3·4·6은 12/7까지 정기, Picker 지시문 채팅 몫", "app": "hq"}
 {"t": "2026-12-07 20:19", "order": "서버-core-decisions", "by": "전략실 편지 1조", "result": "12/3부터 매일 실패 원인 = decisions.py가 pins.jsonl(kind 없음)까지 읽어 KeyError — 달 장부만 읽게 고침, 복사본 시험 rc 0·검사 0건", "commit": "1379927"}
 {"t": "2026-12-07 20:19", "order": "회신읽기-1202-1207", "by": "전략실 편지 1조", "result": "LAST_READ 뒤 회신 72장 대조 — 해결 확인: kr-stocks-fill·tg-getfeed-pdf·top100-earn-watch·macro-eia 정상, 헌터 점수판 설치끝, 놀이 탭은 12/3 갈래 결정, VIX 수정판 완료; 남은 채팅 몫·판단은 전략실 보고로"}
+{"t": "2026-12-07 21:26", "order": "O-hq-원인카드", "by": "A 실행기", "result": "3 풍향계 DAILY 4절·FABLE(seoks 036647b)·6 Paper EDITOR 한 줄(news-data c243b44) 끝 — 12/8 판부터 4절이 원인 카드 씀, 4는 채팅 몫, 7은 12/12", "commit": "036647b"}
+{"t": "2026-12-07 21:26", "order": "O-hq-한경큰리포트", "by": "A 실행기", "result": "1 서버 일회 작업 hk-big-once(21:50~03:30) — hk_big.py가 목록 19건 중 리포트함에 없는 것만 한경 목록에서 번호 찾아 받음, 결과 seoks-ledger reports/drive/hk_big.json 다음 정기 확인", "commit": "a98f56eb"}
+{"t": "2026-12-07 21:26", "order": "O-hq-GPT종료준비", "by": "A 실행기", "result": "1·2 목록·대안 core/agents/GPT_END.md(12줄) — 3 바꾸기는 12/15 조사원 그림자 → 12/18 전환, 나머지 12/20까지"}
+{"t": "2026-12-07 21:26", "order": "편지-소화-지메일라벨", "by": "주문서 실행기", "result": "대안 ② — RUN-digest 2-1 보낸 곳 기준 몫, 시킹 알파는 구독 끊김(최근 메일 없음) 확인", "commit": "87319697"}
