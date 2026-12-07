@@ -1,0 +1,215 @@
+# 석스 브리프 계약서 (1판, 2026-12-07 20:15)
+
+이 한 장이 석스 브리프·석코노미의 **경로·칸 이름·숫자 토큰·시각·코드 이름의 원본**이다. 근거는 `core/council/2026-12-05-two-papers/runbook/RUNBOOK.md` 1절 판정표 1~20(맨 위 석스님 결정 12/5 10:27이 우선) → `final-v2.md` → S1·S2·S3. **이 계약서와 설계서(S1·S2·S3)가 다르면 이 계약서를 따른다.** 화면(A)·공정(B)·서버(C)는 여기 이름만 쓴다.
+
+표기: **필수** = 없으면 `lock.py --pre`가 막음 · 선택 = 없어도 됨(화면은 그 칸을 숨김) · `(판정 N)` = RUNBOOK 1절 N번 줄.
+
+---
+
+## 1. 경로 (판정 1·2·3·4·12·14·18)
+
+| 무엇 | 경로 | 공개 | 쓰는 쪽 → 읽는 쪽 |
+|---|---|---|---|
+| 공개 판 | 허브 `core/brief/editions/<판>.json` (`<판>` = 발행일 `YYYY-MM-DD`) | 공개 | `release.py` → 화면 `brief/` (첫 화면에 JSON 하나만, 판정 1) |
+| 지난 호 목록 | 허브 `core/brief/editions/index.json` | 공개 | `release.py` → 화면 지난 판 목록 |
+| 가판대 카드 | 허브 `core/brief/hub.json` | 공개 | `release.py` → hub.js `hub` 어댑터(hub.js 고치지 않음, 판정 4) |
+| 대기판(Front) | 허브 `core/brief/hold/<날짜>/front.json` | 비공개 취급(배포 묶음 밖) | 예약 ② 의미 쓰기 → `lock.py` |
+| 대기판(Brief) | 허브 `core/brief/hold/<날짜>/brief.json` | 비공개 취급 | 예약 ③ 판단·1면 → `lock.py` (두 예약이 따로 써서 충돌 없음, 판정 2) |
+| 초안 | 허브 `core/brief/draft/<날짜>/` (`hot-N.json`·`street.json`·`slate.json`·`research.jsonl`·`r1-<자리>.md`) | 비공개 취급 | 기자·분석가 → 편집 진행·의장 |
+| 잠근 판 | 허브 `core/brief/locked/<날짜>.json` | 비공개 취급 | `lock.py --lock` 08:20 → `brief-switch`·`release.py` (판정 3) |
+| 검사 결과 | 허브 `core/brief/check/<날짜>-<HHMM>.json` | 비공개 취급 | `lock.py --pre` → 예약 ②③('고칠 것') |
+| 보유 암호문 | 허브 `core/brief/vault/<판>.json` = `{v:1,kdf:"PBKDF2-SHA256",iter:250000,salt,iv,ct}` | 공개(암호문만) | `release.py`(서버 비밀값 `BRIEF_LOCK_PASS`) → 화면 lock.js (판정 3) |
+| 보유 평문 | **seoks-ledger** `brief/lock/<판>.json` | 비공개 | 판단 사슬 → `release.py` (허브에 평문 금지) |
+| 시험 모드 | 허브 `core/brief/rehearsal/ON` = `{"until":"2026-12-08T03:45","ed":"2026-12-08"}` | — | 본부 → `today.py` (until 지나거나 그날 03:45 KST 지나면 무시, 판정 18) |
+| 시험 산출 | 허브 `core/brief/rehearsal/<판>/` (front·brief·locked·edition 사본) | 비공개 취급 | 시험 모드의 모든 단계(공개·outcomes·deviation 안 건드림) |
+| 전환 기록 | 허브 `core/brief/switch.json` = `{ed,at,merged:bool,commit,reason}` | 비공개 취급 | `brief-switch` 08:22 → 되돌리기(`git revert <commit>`) |
+| 숫자 지도 | 허브 `core/brief/series_map.json` | 공개 | 본부·B → `numfill.py` (S3 6절 원천 표를 옮김, 판정 7) |
+| 리포트 입력 | **seoks-ledger** `digest/queue/<발행일>-reports.json`, 없으면 `digest/queue/latest.json` | 비공개 | pick(S3 F7) → 저녁 소화 18:50 (판정 14) |
+| 정리층 | **seoks-ledger** `digest/clean/<날짜>-am/chunk-N.jsonl` + `clean.done` | 비공개 | `brief-clean` → 아침 소화 |
+| 소화 결과 | **seoks-ledger** `digest/day/<날짜>/am.json`·`pm.json`·`gist.json` (사본 `digest/inbox/`) | 비공개 | 소화 → 의미 쓰기·판단·석코노미 |
+| 코드판 요지 | **seoks-ledger** `digest/out/<날짜>-am.json` | 비공개 | digest-build 05:42 → gist 없을 때 의미 쓰기 |
+| 석코노미 공개 | 허브 `core/seokonomy/issues/<토>.json` + `core/seokonomy/issues/index.json` | 공개 | `seokonomy-release` 토 09:57 → 화면 `seokonomy/`·가판대 `index` 어댑터 (판정 12) |
+| 석코노미 대기 | 허브 `core/seokonomy/hold/<토>/seokonomy.json` | 비공개 취급 | 예약 ④ → `seokonomy-lock` 토 09:50 |
+
+- '비공개 취급' = 허브 안이지만 배포 묶음·가판대가 읽지 않는 곳. 보유·계좌·비중 숫자는 여기에도 쓰지 않는다(그건 seoks-ledger만).
+- 옛 S2 경로 `brief/data/editions/…`·`core/brief/lock/…`·`core/brief/weekly/…`는 **쓰지 않는다**.
+- 코드 자리: 공정 코드는 `core/brief/tools/`(예: `core/brief/tools/today.py`). 지시문의 `core/brief/today.py`는 `core/brief/tools/today.py`로 읽는다.
+
+## 2. 공개 판 겉봉 (S1 살림, 판정 5)
+
+```json
+{"v":1, "edition":"2026-12-08", "no":1, "asof":"2026-12-07",
+ "state":"published", "published_at":"2026-12-08T08:30+09:00", "late":false,
+ "rehearsal":false, "sample":false,
+ "revisions":[{"at":"09:12","what":"핫이슈 3 숫자 고침"}],
+ "nums":{"n1":{"v":6870.4,"unit":"pt","asof":"2026-12-04","src":"야후(시세 풀)"}},
+ "checks":{"nums":"ok","bare":0,"missing":0,"banned":0,"off_axis":3,"street_diff":1,"fringe":5,"blind":true,"exposure_band":"ok","predict":"ok"},
+ "front":{…3절…}, "brief":{…4절…}}
+```
+| 칸 | 필수 | 뜻 |
+|---|---|---|
+| `v` | 필수 | 계약 판 번호(지금 1) |
+| `edition` | 필수 | 발행일 KST |
+| `no` | 필수 | 호수 = `editions/index.json` 길이 + 1 (`release.py`가 매김) |
+| `asof` | 필수 | 숫자 기준 미국 거래일(`today.py`의 asof). 시험 판 2026-12-04, 1호 2026-12-07 (판정 17) |
+| `state` | 필수 | `draft·hold·locked·published·revised` |
+| `published_at` | 필수(공개 때) | 실제 공개 시각. **12/8 창간호만** 08:30보다 늦을 수 있고 그때 `late:true` → 화면 머리에 "HH:MM 공개" |
+| `revisions[]` | 필수(빈 배열 가능) | `lock.py --revise`가 덧붙임 → 화면 '수정판 HH:MM' 칩 |
+| `nums{}` | 필수 | `{{nN}}` → `{v,unit,asof,src}` (6절). 화면은 이것만 읽어 숫자를 그림 |
+| `checks{}` | 필수 | `lock.py`가 채움(9절). 화면은 표시하지 않아도 됨 |
+| `rehearsal`·`sample` | 선택 | 시험 판이면 true → 화면 머리 띠 '시험 판' |
+
+## 3. Front 원고 칸 (S2 이름, 판정 5·9)
+
+`front` 필수: `summary`·`meaning`·`hot`(8)·`street`(3)·`contra`. 선택: `ticker`·`calendar`·`preds`.
+
+| 칸 | 필수 | 모양·규칙 |
+|---|---|---|
+| `summary` | 필수 | 가판대 카드 한 문장(한다체, 말줄임표 금지, 제목 되풀이 금지). `hub.json.summary`로 감 |
+| `meaning.line` | 필수 | 오늘을 한 문장으로 규정(1면 제목) |
+| `meaning.why` | 필수 | 왜 — 한 단락 |
+| `meaning.axes` | 필수 | `{ai,semi,cyber}` 각각 한두 문장(빈 문자열 허용, 칸은 셋 다) |
+| `meaning.fork` | 필수 | 내일 갈림길 `{text,pid}` — `pid`는 `preds[]`의 예측 id |
+| `meaning.stance` | 필수 | `bull·bear·neutral` (반대 리포트 고르기 기준) |
+| `hot[]` | 필수, 정확히 8 | 아래 표 |
+| `street[]` | 필수, 3 | `{broker,title,url,grade,thesis,view,target_dir,target_chg_pct,same_as_us,card}` — `view`·`target_dir`는 `up·keep·down·new·none`, **목표가 숫자 금지**(방향·변화율만, 판정 9), `same_as_us:false` 1편 이상(없으면 `contra_none:"반대 시각 없음(후보 0)"`) |
+| `contra` | 필수 | `{text,would_show,target}` — 가장 강한 반론 한 단락 + '맞으려면 보여야 할 것'(`would_show`) + 반박 대상(`target` = `meaning`·`hot:N`) |
+| `ticker` | 선택 | 숫자 띠 `[{label,tok}]` (기본 S&P500·나스닥100·미10년·VIX·원/달러) |
+| `calendar` | 선택 | `[{date,time,what}]` (코드) |
+| `preds` | 선택(있으면 검사) | 7절 예측 줄 배열. Front에서 쓴 것 |
+
+**`hot[i]`**
+| 칸 | 필수 | 규칙 |
+|---|---|---|
+| `rank` | 필수 | 1~8 |
+| `title` | 필수 | 제목 |
+| `axis` | 필수 | `[]` 또는 `ai·semi·cyber` 중. **`[]`(축 밖)이 3건 이상** |
+| `off_axis` | 필수 | `axis==[]`이면 true. 축 밖이면 `window` 필수 |
+| `window` | 선택 | 창문 8: `macro·policy·geo·energy·consumer·bio·china·eujp` |
+| `thr` | 선택 | 실 id(`core/data/threads.json`) 또는 `new:…` |
+| `fact` | 필수 | **3~4줄 배열**. 숫자는 모두 토큰(6절). 손 숫자 0 |
+| `numrow` | 필수 | 숫자 표 한 줄 `[{label,tok}]` 2~4칸 |
+| `meaning` | 필수 | 이면의 의미. **글자 수 > `fact` 합 글자 수**(토큰은 6자로 셈) |
+| `link` | 필수 | 세 축·실 연결 한두 문장 |
+| `wrong_if` | 필수 | 이 해석이 틀리려면 |
+| `src` | 필수 | `[{name,url,grade}]` 1개 이상 |
+| `cards` | 선택 | 근거 카드 `event_id[]` |
+| `conf` | 선택 | 0~100. 80 미만이면 화면에 '확신 N' |
+| `by` | 선택 | 쓴 자리(`축-ai`·`창문-1`…) |
+| `research` | 선택 | 재조사 횟수(항목당 3회 상한) |
+
+## 4. Brief 원고 칸 (S2 이름, 판정 6)
+
+`brief` 필수: `regime`·`exposure`(셋)·`by`. 선택: `todo`·`yesterday`·`seats`·`fallback`·`preds`·`locked_seat`.
+
+| 칸 | 필수 | 모양·규칙 |
+|---|---|---|
+| `regime` | 필수 | `{name,pctile,why}` — `pctile`은 토큰 또는 null |
+| `exposure.Keel` / `.Alpha` / `.Spinnaker` | 필수, 셋 다 | `{rule,sib,brief,dev_pp,why,pid}` — `rule`(규칙값 %)·`sib`=[최소,중간,최대](형제 규칙, 없으면 null)·`brief`(우리 값 %)·`dev_pp`=brief−rule, **\|dev_pp\| ≤ 10**(넘으면 lock이 잘라내고 경고)·`why`(이탈 이유, dev_pp≠0이면 필수)·`pid`(반증 예측 id, dev_pp≠0이면 필수). 이름: Keel=방어·Alpha=중립·Spinnaker=공격 |
+| 대기판에서 쓰는 법 | 필수 | 분석가·의장은 **`dev_pp`(판단, 손 숫자 허용 — 이 칸만)와 `why`·`pid`만** 쓴다. `rule`·`sib`는 토큰 `⟦model:Keel|rule|num0⟧`·`⟦model:Keel|sib|num0⟧`(코드가 `core/model/target/today.json`에서 끼움), `brief`는 비우거나 null — `lock.py`가 `brief = rule + dev_pp`로 계산해 잠근 판에는 숫자로 넣는다. 둘 다 썼는데 어긋나면 `dev_pp`가 이긴다 |
+| `todo` | 선택 | 오늘 할 일(있을 때만) `[문장]`. 행동 조언은 Brief에만 |
+| `yesterday` | 선택 | 어제 판단 성적 `{text,hit,n}` (코드) |
+| `seats` | 선택 | 분석가 자리 요약 `[{seat:"A·B·C",line}]` |
+| `by` | 필수 | `의장` · `편집장 대체` · `규칙값`(판단 빠짐) |
+| `fallback` | 선택 | 대체판이면 true. `by:"규칙값"`이면 문장 칸은 비우고 화면이 '판단 빠짐' 표기(코드는 문장을 쓰지 않음) |
+| `preds` | 선택(있으면 검사) | 7절 예측 줄 |
+| `locked_seat` | 선택 | 보유 잠금 칸 자리표시 `{vault:"core/brief/vault/<판>.json"}`. **서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 칸 자체를 넣지 않는다.** 화면은 이 칸이 없으면 아무것도 그리지 않는다(안내 문구 없음) |
+
+## 5. 시각표 (화~토 KST, 판정 11·14·15·20)
+
+| 시각 | 무엇 | 누가 | 쓰는 곳 |
+|---|---|---|---|
+| 03:40 | 수집(nd-collect 등) → `brief-clean` | 서버 | `digest/clean/…/clean.done` |
+| 04:50 | 아침 소화(사건 카드·요지·변방 5) | 예약 ① 「석스 소화」 `50 4,18 * * 1-6` | `digest/day/<날짜>/am.json·gist.json` |
+| 05:40 | 의미 쓰기(기자 6) | 예약 ② `40 5 * * 2-6` | `draft/<날짜>/` → `hold/<날짜>/front.json` 07:40 |
+| 06:57 | 판단·1면(편집장·분석가 3·의장) | 예약 ③ `57 6 * * 2-6` | `hold/<날짜>/brief.json` 08:05, front.meaning |
+| 08:05 · 08:12 | `brief-precheck` = `lock.py --pre` | 서버 | `check/<날짜>-0805.json` |
+| **08:20** | `brief-lock` = `lock.py --lock` (합침·numfill·예측 등록·이탈 장부) | 서버 | `locked/<날짜>.json` |
+| 08:22 | `brief-switch` — **12/8 한정**, `locked/2026-12-08.json`이 있고 `checks` 통과일 때만 `wip/brief-switch` 합침(그 안에 `bridge-release` 끔 포함). 아니면 아무것도 안 함 → 옛 Bridge 08:27 | 서버 | `switch.json` |
+| 08:27 | `brief-release` = `release.py` | 서버 | `editions/<판>.json`·`index.json`·`hub.json`·`vault/` |
+| **08:30** | 공개(배포 정시 창 08:25~08:35) | 서버 deploy-site | — |
+| 08:47·11:57·21:27·23:47 | `core-reports` (판정 15, 08:07→08:47) | 서버 | 리포트 원문 |
+| 18:50 (월~금) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
+| 토 08:32 → 08:35 → 09:50 → 09:57 → 10:00 | week 묶음 → 석코노미 제작(예약 ④ `35 8 * * 6`) → `seokonomy-lock` → `seokonomy-release` → 공개 | 서버·예약 | `core/seokonomy/…` |
+
+- **12/8 창간호만** 늦어도 된다: 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
+- 12/8 1호용 리포트 카드: 12/8 00:10 소화를 **실전 pm 한 번**(A 2·B 5)으로 → `digest/day/2026-12-08/pm.json` (판정 20).
+- 판단이 08:10까지 없으면 편집장 대체(`by:"편집장 대체"`), 그래도 없으면 `lock.py`가 규칙값 숫자만(`by:"규칙값"`, 문장 없음).
+
+## 6. 숫자 토큰 (판정 7)
+
+**쓰는 글(초안·대기판)** — `⟦series|measure|fmt⟧`
+- `series`: `px:<티커>`(시세 풀 종가, 예 `px:^GSPC` `px:NVDA` `px:KRW=X`) · `fred:<id>` · `ecos:<id>` · `json:<core/series 파일 이름>#<키 경로>` · `model:<Keel|Alpha|Spinnaker>` · `card:<event_id>#<n>`(카드 nums의 n번째, 원문 숫자). 별칭은 `series_map.json`의 키(예 `spx`→`px:^GSPC`)로 써도 된다.
+- `measure`: `last`(값) · `d1`(전일 대비) · `d5` · `d20` · `ytd` · `pctile1y` · `date`(기준일) · 모델은 `rule` · 카드는 생략 가능.
+- `fmt`: `num0` · `num1` · `num2` · `pct1` · `pct2`(부호 붙임) · `bp`(금리 차 bp) · `usd` · `krw` · `date`(M/D).
+- 예: `S&P500은 ⟦px:^GSPC|last|num1⟧로 ⟦px:^GSPC|d1|pct1⟧ 움직였다.` · `미 10년물 ⟦fred:DGS10|last|num2⟧%(⟦fred:DGS10|d1|bp⟧)`.
+
+**잠근 판(08:20 numfill 뒤)** — 글 속 토큰을 등장 순서대로 `{{n1}}` `{{n2}}`…로 바꾸고 겉봉 `nums.nN = {v, unit, asof, src}`를 채운다(같은 토큰은 같은 nN). 화면은 `{{nN}}` + `nums`만 안다(S1 방식). 선택 칸: `nums.nN.tok`(원 토큰, 감사용)·`fmt`·`d`(표시 문자열).
+- 못 찾은 토큰 → 글에 `[숫자 빠짐]`, `checks.missing` +1. **사실 칸(`hot[].fact`·`numrow`)에 하나라도 있으면 lock 실패**(대체: 그 줄을 빼고 '빠짐' 표기는 편집 진행이 08:18까지).
+- 풀만 읽는다(`prices.get_daily(allow_fetch=False)`·`ledger.get_series(asof)`). 기준일이 `asof`보다 하루 넘게 밀리면 `nums.nN.stale:true` → 화면 '지난 값'.
+
+**손 숫자 판별(`numfill.bare_numbers`)** — 토큰 밖 숫자를 찾는다.
+- 거부 대상: 숫자 + `% %p bp $ 달러 원 억 조 만 배 pt 포인트`, 소수점 숫자, 천 단위 쉼표 숫자, 허용 목록에 없는 맨 숫자 2자리 이상.
+- 허용 목록(숫자로 치지 않음): 날짜(`12/4` `12월 4일` `2026-12-04` `4일`·`5월`·`2026년`·`3분기`·`Q3`·`1H26`·`FY26`) · 시각(`08:30` `9시`) · 서수·호수(`제1호` `1호` `3번째` `8건` `3편` `5건` `둘째`) · 만기·기간 이름(`2년물` `10년물` `30년물` `13주물` `3년` `13주` `52주` `200일선` `50일선` `100일`) · 모델·제품·코드 이름(`H100` `B200` `HBM3E` `GPT-5` `S&P500` `S&P 500` `나스닥100` `러셀2000` `10-K` `13F` `Q4` `401k` `5G` `3nm` `2nm` `M7`) · 티커 · 인용 부호 안 고유명 · 축·실 id.
+- **사실 칸에서 1개라도 → 실패**, 의미·반론·Brief 문장 칸 → 경고(`checks.bare`).
+- 목표가·비중·보유 수량 숫자는 토큰으로도 쓰지 않는다(금지어 검사).
+
+## 7. 예측 줄 (S2 1-4 그대로)
+
+```json
+{"kind":"predict","id":"P-brief-2026-12-08-1","ed":"2026-12-08","area":"brief-front|brief|seokonomy|explore","seat":"의장","claim":"…",
+ "axis":"semi","thread":"memory-cycle","horizon":"1d|1w|4w|13w","confidence":0.62,
+ "check":{"series":"px:MU","op":">=","value":0,"by":"2026-12-15","measure":"rel","ref":"2026-12-07","vs":"px:SOXX"},
+ "base":{"persist":true,"clim":0.53,"clim_n":750}}
+```
+필수 `id·ed·area·seat·claim·horizon·confidence·check{series,op,value,by}`. `base`는 `predict.py check`가 넣음(선택). 풀에 없는 series는 거절. 시험 모드는 `area` 앞에 `rehearsal:`를 붙이고 outcomes에 넣지 않음.
+
+## 8. 카드 (digest 카드 확장, 판정 8)
+
+**공통 칸(S2)** — `event_id·type(event|report|blog|fringe|gist)·cls·claim·nums[]·syms·inds·axis·thr·window·conf(0~100)·score·stance(bull|bear|neutral)·src[{name,url,grade,src_key}]·members·valid_until·by`.
+- `nums[i]` = `{v,u,what,date,src,page}` — `page`만 S3에서 더함(선택).
+- 새 칸은 모두 기본값이 있는 선택 칸(옛 사슬 안 깨짐).
+
+**`report{}` 안(S3 칸)** — `rid·grade(A|B)·broker·analyst·title·date·pages·thesis·evidence[]·view{rating,target,estimate}·target_chg_pct·vs_consensus·risks[]·read(full|abstract)·url·drive`.
+- `view.*` 값 = `up·keep·down·new·none`. `target_chg_pct`는 숫자(공개엔 이것과 방향만). `tp_from·tp_to`(목표가 숫자)는 **비공개 카드에만**, 공개 판·화면에는 싣지 않는다.
+
+## 9. 편협 방지 검사 (`lock.py --pre` / `select.py check`)
+
+| 검사 | 통과 조건 | `checks` 칸 |
+|---|---|---|
+| 축 밖 | `hot` 8건 중 `axis==[]` ≥ `balance.min_off`(기본 3) | `off_axis` |
+| 반대로 보면 | `contra.text`·`contra.would_show` 둘 다 비어 있지 않음 | `contra` |
+| 변방 | 소화 `gist.fringe` 5건이 있고 분석가 C 자리 메모가 있음(`brief.seats`에 C) | `fringe` |
+| 블라인드 | Front 기자 입력(`draft/<날짜>/` 지시)에 보유·모델 포트 없음 — Front 원고에 `exposure`·보유 낱말 0 | `blind` |
+| 반대 리포트 | `street`에 `same_as_us:false` ≥ 1, 후보 0이면 `contra_none` 문구만 허용 | `street_diff` |
+| 노출 폭 | 모델 셋 모두 \|dev_pp\| ≤ 10, 이탈 시 `why`·`pid` | `exposure_band` |
+| 숫자 | 사실 칸 손 숫자 0·`[숫자 빠짐]` 0 | `nums`·`bare`·`missing` |
+| 금지어 | Front에 비중·매수·매도 권유·목표가 숫자 0, 원문 통째 0 | `banned` |
+| 예측 | `preds` 모두 `predict.py check` 통과 | `predict` |
+
+## 10. 코드·작업 이름 (판정 10·16)
+
+| 이름 | 하는 일 | 담당 |
+|---|---|---|
+| `core/brief/tools/today.py` | 발행일·asof·시험 모드 판정, 끝 코드 0 발행·3 쉼, `--slot digest|weekly…` | 본부(이 계약) |
+| `core/brief/tools/digest.py`(확장) 또는 기존 `digest.py` 확장 | 8절 카드 칸·검사·상한 | B |
+| `core/brief/tools/triage.py merge` | fast 덩이 합치기 | B |
+| `core/brief/tools/numfill.py` + `core/brief/series_map.json` | 6절 토큰 채우기·손 숫자 판별 | B |
+| `core/brief/tools/predict.py check` | 7절 형식·풀 존재(12/8은 이것만) | B |
+| `core/brief/tools/select.py slate·fringe·check` | 핫이슈 8·축 밖·변방 5 | B |
+| `core/brief/tools/checks.py` | 9절 검사 모음(lock.py가 부름) | B |
+| `core/brief/tools/lock.py --pre / --lock / --revise` | 검사 / 잠금(합침·numfill·예측·이탈) / 수정판 | C |
+| `core/brief/tools/release.py` | 잠근 판 → 공개 판·index·hub·vault | C |
+| 서버 작업 | `brief-clean`·`brief-precheck`(8:05·8:12)·`brief-lock`(8:20)·`brief-switch`(8:22, 12/8 한정)·`brief-release`(8:27), 토 `seokonomy-lock`(9:50)·`seokonomy-release`(9:57) | C |
+| 배포 한도 예외 경로 | `brief/** seokonomy/** core/brief/editions/** core/brief/hub.json core/seokonomy/issues/**` **만**(판정 16 — `core/brief/**` 전체는 넣지 않음) | C |
+| `publish.py` | **만들지 않는다**(판정 10) | — |
+
+## 11. hub.json·index.json 모양
+
+- `core/brief/hub.json` = `{key:"<판>|제N호", date:"<판>", label:"제N호", title:<meaning.line>, summary:<front.summary>, link:"/brief/", publishedAt:"<ISO>"}`
+- `core/brief/editions/index.json` = `{updated, editions:[{edition,no,asof,title,summary,published_at,late,revised}]}` (최신이 맨 앞)
+- `core/seokonomy/issues/index.json` = `{issues:[{issue,date,headline,summary,reading,range}]}` (가판대 index 어댑터 칸 그대로). 호 원고 칸은 S1 3절(`story·depth·verdict·next·nums`) — 12/10까지 '선택'.
+
+## 12. 선택으로 남긴 칸(1판)
+
+`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.todo·yesterday·seats·fallback·locked_seat` · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
