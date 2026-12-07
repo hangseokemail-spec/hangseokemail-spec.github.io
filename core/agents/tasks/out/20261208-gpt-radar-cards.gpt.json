@@ -1,0 +1,648 @@
+{
+ "id": "20261208-gpt-radar-cards",
+ "to": "gpt",
+ "title": "실적 레이더 교차검증 — NVDA FY2027 Q3·CRM FY2027 Q3 카드 독립 판정",
+ "model": "codex",
+ "started": "2026-12-08T06:52:26+09:00",
+ "finished": "2026-12-08T06:54:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "cards": [
+   {
+    "ticker": "NVDA",
+    "fiscal_year": 2027,
+    "fiscal_quarter": 3,
+    "topics": {
+     "guidance": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] 4분기 매출 전망이 3분기 실적을 웃돌고, 경영진은 FY28 매출 성장률 전망을 70%에서 약 75%로 올렸다. [N1, N3]"
+     },
+     "demand": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] 경영진은 AI 인프라 수요가 공급을 크게 웃돌고, 거래 중인 하이퍼스케일러와 네오클라우드에서 NVIDIA 연산 자원이 완전히 가동되고 있다고 설명했다. [N3]"
+     },
+     "supply": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] 기판과 첨단 패키징 공급 계약을 추가하고 Vera Rubin 생산을 확대했으나, 공급은 여전히 수요에 못 미쳤다. [N1, N3]"
+     },
+     "inventory": {
+      "direction": "up",
+      "strength": 2,
+      "why": "[추정] CFO는 Rubin 생산 확대에 대비해 재고가 직전 분기 $31.6 billion에서 $39.7 billion으로 늘었다고 설명했다. [N4]"
+     },
+     "capex": {
+      "direction": "up",
+      "strength": 2,
+      "why": "[추정] 유형·무형자산 관련 매입 지출이 직전 분기 2,677백만 달러에서 4,422백만 달러로 늘었다. [N1]"
+     },
+     "customers": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] 하이퍼스케일과 AI 클라우드·산업·기업 부문이 모두 전분기 대비 성장했고, 주요 클라우드 고객의 Vera Rubin 도입이 확대됐다. [N1, N3]"
+     },
+     "pricing": {
+      "direction": "up",
+      "strength": 2,
+      "why": "[추정] 경영진은 기존 발주 가격을 유지하면서 새해부터 새 가격을 적용할 계획이라고 설명했고, 시장의 GPU 임대료 상승도 언급했다. [N3]"
+     },
+     "margin": {
+      "direction": "mixed",
+      "strength": 3,
+      "why": "[추정] 3분기 매출총이익률은 기존 전망을 웃돌았고, 경영진은 4분기 71.0%~72.0%를 저점으로 FY28에 72%~73%로 회복할 것으로 봤다. [N1, N3]"
+     }
+    },
+    "mentions": [
+     {
+      "company": "Abridge",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Agile Robots",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Amazon Web Services",
+      "ticker": "AMZN",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Amkor Technology",
+      "ticker": "AMKR",
+      "relation": "supplier",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Anthropic",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Applied Compute",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "ASUS",
+      "ticker": "2357",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Black Forest Labs",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Bolt",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Cadence Design Systems",
+      "ticker": "CDNS",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Cisco",
+      "ticker": "CSCO",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "CoreWeave",
+      "ticker": "CRWV",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "CrowdStrike",
+      "ticker": "CRWD",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Dell Technologies",
+      "ticker": "DELL",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Einride",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Firebird",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Foxconn",
+      "ticker": "2317",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Google Cloud",
+      "ticker": "GOOGL",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Harvey",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Hewlett Packard Enterprise",
+      "ticker": "HPE",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "HP Inc.",
+      "ticker": "HPQ",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "IBIDEN",
+      "ticker": "4062",
+      "relation": "supplier",
+      "source": "N1"
+     },
+     {
+      "company": "IREN",
+      "ticker": "IREN",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "JPMorgan Chase",
+      "ticker": "JPM",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "King Yuan Electronics",
+      "ticker": "2449",
+      "relation": "supplier",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Kinsus Interconnect Technology",
+      "ticker": "3189",
+      "relation": "supplier",
+      "source": "N3"
+     },
+     {
+      "company": "Lenovo",
+      "ticker": "0992",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Lila Sciences",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Liquid AI",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Lucid Group",
+      "ticker": "LCID",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "MediaTek",
+      "ticker": "2454",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Mercedes-Benz",
+      "ticker": "MBG",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Mercor",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Microsoft",
+      "ticker": "MSFT",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "MSI",
+      "ticker": "2377",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Nebius",
+      "ticker": "NBIS",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Nokia",
+      "ticker": "NOK",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Nscale",
+      "ticker": null,
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "OpenAI",
+      "ticker": null,
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Oracle Cloud Infrastructure",
+      "ticker": "ORCL",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Palantir Technologies",
+      "ticker": "PLTR",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Perplexity",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Prime Intellect",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Salesforce",
+      "ticker": "CRM",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Samsung Electro-Mechanics",
+      "ticker": "009150",
+      "relation": "supplier",
+      "source": "N1, N3"
+     },
+     {
+      "company": "SB Energy",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Scale AI",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Schneider Electric",
+      "ticker": "SU",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Siliconware Precision Industries",
+      "ticker": null,
+      "relation": "supplier",
+      "source": "N1, N3"
+     },
+     {
+      "company": "SpaceXSI",
+      "ticker": "SPCX",
+      "relation": "customer",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Synopsys",
+      "ticker": "SNPS",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "T-Mobile US",
+      "ticker": "TMUS",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Therma",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "TSMC",
+      "ticker": "TSM",
+      "relation": "supplier",
+      "source": "N3"
+     },
+     {
+      "company": "Unimicron Technology",
+      "ticker": "3037",
+      "relation": "supplier",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Verda",
+      "ticker": null,
+      "relation": "customer",
+      "source": "N1"
+     },
+     {
+      "company": "Vertiv",
+      "ticker": "VRT",
+      "relation": "partner",
+      "source": "N3"
+     },
+     {
+      "company": "Visionbay",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Volkswagen Commercial Vehicles",
+      "ticker": "VOW3",
+      "relation": "partner",
+      "source": "N1"
+     },
+     {
+      "company": "Volvo Cars",
+      "ticker": "VOLCAR B",
+      "relation": "partner",
+      "source": "N1, N3"
+     },
+     {
+      "company": "Waabi",
+      "ticker": null,
+      "relation": "partner",
+      "source": "N3"
+     }
+    ],
+    "guide_next_q": "$130.0 billion, plus or minus 3%",
+    "sources": [
+     "[N1] NVIDIA IR 3분기 실적 보도자료, 2026-11-17. 다음 분기 매출 가이던스 및 콜 일정 2026-11-17 17:00 ET / 2026-11-18 07:00 KST. https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx",
+     "[N2] NVIDIA 8-K EX-99.1 실적 보도자료, 2026-11-17. https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
+     "[N3] NVIDIA IR 공개 어닝콜 녹취, 콜 2026-11-17. https://s201.q4cdn.com/141608511/files/content_files/NVDA-3Q27-Earnings-Transcript.pdf",
+     "[N4] NVIDIA 8-K EX-99.2 CFO 설명자료, 2026-11-17. https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm"
+    ]
+   },
+   {
+    "ticker": "CRM",
+    "fiscal_year": 2027,
+    "fiscal_quarter": 3,
+    "topics": {
+     "guidance": {
+      "direction": "up",
+      "strength": 2,
+      "why": "[추정] 환율 역풍을 반영하고도 FY27 매출 가이던스 중간값을 $75M, 환율 고정 기준으로는 $175M 올렸다. [C1, C3]"
+     },
+     "demand": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] AI 제품 수주가 전년 동기 대비 180% 증가했고, 일부 지역과 커머스의 약세에도 경영진은 자체 사업 성장세가 다시 빨라졌다고 밝혔다. [C3]"
+     },
+     "supply": {
+      "direction": "not_discussed",
+      "strength": 1,
+      "why": "데이터센터 용량 확보는 보도자료의 위험 요인에 포함됐으며, 경영진은 이번 콜에서 공급 여건의 방향을 제시하지 않았다. [C1, C3]"
+     },
+     "inventory": {
+      "direction": "not_discussed",
+      "strength": 1,
+      "why": "보도자료와 콜에서 재고 수준이나 재고 전망에 관한 경영진 설명을 확인하지 못했다. [C1, C3]"
+     },
+     "capex": {
+      "direction": "flat",
+      "strength": 1,
+      "why": "[추정] 분기 자본지출은 전년 동기보다 늘었으나, FY27 자본지출 가이던스는 직전 발표와 같은 매출의 약 1.5%였다. [C1, C4]"
+     },
+     "customers": {
+      "direction": "up",
+      "strength": 3,
+      "why": "[추정] Slack 신규 고객이 전년 동기 대비 41% 늘고, 신규 수주액이 $10 million을 넘는 고객 수가 167% 증가했다. [C1, C3]"
+     },
+     "pricing": {
+      "direction": "mixed",
+      "strength": 2,
+      "why": "[추정] 새 Headless 요금제는 개인 에이전트의 기본 사용량을 기존 좌석에 포함하고, 전사 에이전트의 작업에는 Flex Credits로 과금한다. [C1, C3]"
+     },
+     "margin": {
+      "direction": "mixed",
+      "strength": 2,
+      "why": "[추정] 분기 영업이익률은 전분기보다 높아졌지만, 연간 GAAP 전망은 20.1%에서 20.0%로 낮추고 비GAAP 전망은 34.3%로 유지했다. [C1, C3, C4]"
+     }
+    },
+    "mentions": [
+     {
+      "company": "Amazon Web Services",
+      "ticker": "AMZN",
+      "relation": "partner",
+      "source": "C3"
+     },
+     {
+      "company": "Booking",
+      "ticker": "BKNG",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Cognition",
+      "ticker": null,
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "CrowdStrike",
+      "ticker": "CRWD",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Dell Technologies",
+      "ticker": "DELL",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "EMBERPOINT",
+      "ticker": null,
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "General Motors",
+      "ticker": "GM",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Hugging Face",
+      "ticker": null,
+      "relation": "partner",
+      "source": "C3"
+     },
+     {
+      "company": "Kawasaki",
+      "ticker": null,
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Listen Labs",
+      "ticker": null,
+      "relation": "supplier",
+      "source": "C3"
+     },
+     {
+      "company": "Mastercard",
+      "ticker": "MA",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Meta Platforms",
+      "ticker": "META",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Microsoft",
+      "ticker": "MSFT",
+      "relation": "partner",
+      "source": "C3"
+     },
+     {
+      "company": "Microsoft",
+      "ticker": "MSFT",
+      "relation": "competitor",
+      "source": "C3"
+     },
+     {
+      "company": "Nestlé",
+      "ticker": "NESN",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Newell Brands",
+      "ticker": "NWL",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "OpenAI",
+      "ticker": null,
+      "relation": "partner",
+      "source": "C3"
+     },
+     {
+      "company": "OpenAI",
+      "ticker": null,
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Oracle",
+      "ticker": "ORCL",
+      "relation": "competitor",
+      "source": "C3"
+     },
+     {
+      "company": "RH",
+      "ticker": "RH",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "SAP",
+      "ticker": "SAP",
+      "relation": "competitor",
+      "source": "C3"
+     },
+     {
+      "company": "ServiceNow",
+      "ticker": "NOW",
+      "relation": "competitor",
+      "source": "C3"
+     },
+     {
+      "company": "SharkNinja",
+      "ticker": "SN",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Southwest Airlines",
+      "ticker": "LUV",
+      "relation": "customer",
+      "source": "C3"
+     },
+     {
+      "company": "Stripe",
+      "ticker": null,
+      "relation": "customer",
+      "source": "C3"
+     }
+    ],
+    "guide_next_q": "$12.14 billion to $12.29 billion",
+    "sources": [
+     "[C1] Salesforce IR 3분기 실적 보도자료, 2026-12-02. 다음 분기 매출 가이던스 및 콜 일정 2026-12-02 17:00 ET / 2026-12-03 07:00 KST. https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Third-Quarter-Fiscal-2027-Results/default.aspx",
+     "[C2] Salesforce 8-K EX-99.1 실적 보도자료, 2026-12-02. https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm",
+     "[C3] Nasdaq 게재 Salesforce 어닝콜 녹취 및 요약, 콜 2026-12-02, 게재 2026-12-03. https://www.nasdaq.com/articles/salesforce-crm-q3-2027-earnings-call-transcript",
+     "[C4] Salesforce IR 2분기 실적 보도자료, 2026-08-26. https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Second-Quarter-Fiscal-2027-Results/default.aspx"
+    ]
+   }
+  ]
+ }
+}
