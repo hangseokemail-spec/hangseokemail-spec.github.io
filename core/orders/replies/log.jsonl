@@ -24,3 +24,5 @@
 {"t": "2026-12-05 11:34", "order": "O-hq-어닝콜수집", "by": "전략실 수집 채팅", "result": "받는 자리 준비·시험 3콜 도착(MSFT·GOOGL·META, 분기 맞음) — 새 판 소화 확인 차례", "commit": "eb4f794"}
 {"t": "2026-12-05 12:21", "order": "O-hq-VIX수정판-1205", "by": "A 실행기", "result": "Paper 제16호·풍향계 12/4 판 VIX 21.67 수정판 완료(마감 20분 늦음), 재발 방지 판단은 회신 파일", "commit": "2557099", "app": "paper"}
 {"t": "2026-12-05 12:25", "order": "O-hq-원인카드", "by": "A 실행기", "result": "1·2·5 끝(why_targets.py·why/README·Bridge 묶음 9-3절), 3·4·6은 12/7까지 정기, Picker 지시문 채팅 몫", "app": "hq"}
+{"t": "2026-12-07 20:19", "order": "서버-core-decisions", "by": "전략실 편지 1조", "result": "12/3부터 매일 실패 원인 = decisions.py가 pins.jsonl(kind 없음)까지 읽어 KeyError — 달 장부만 읽게 고침, 복사본 시험 rc 0·검사 0건", "commit": "1379927"}
+{"t": "2026-12-07 20:19", "order": "회신읽기-1202-1207", "by": "전략실 편지 1조", "result": "LAST_READ 뒤 회신 72장 대조 — 해결 확인: kr-stocks-fill·tg-getfeed-pdf·top100-earn-watch·macro-eia 정상, 헌터 점수판 설치끝, 놀이 탭은 12/3 갈래 결정, VIX 수정판 완료; 남은 채팅 몫·판단은 전략실 보고로"}
