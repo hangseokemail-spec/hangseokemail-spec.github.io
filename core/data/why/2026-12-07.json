@@ -1,0 +1,220 @@
+{
+ "date": "2026-12-07",
+ "made": "2026-12-08 06:08",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "SNDK",
+   "chg": -11.35,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 엔비디아 SEC 제출 지연·재무보고 우려로 반도체 ETF SMH가 장중 4.1% 빠진 반도체·AI 하드웨어 동반 약세에 메모리주가 함께 밀린 것으로 보인다.",
+   "src": [
+    "Yahoo Finance(Motley Fool)|https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-7-174419730.html",
+    "The Library Estate|https://thelibraryestate.com/united-states-markets-mid-morning-update-dow-holds-as-tesla-and-chips-drag-the-nasdaq-dec-7-2026/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "TSLA",
+   "chg": -10.36,
+   "why": "테슬라와 스페이스X가 가치평가 등 조건이 맞지 않아 합병 협상을 끝냈다고 공시했다(Reuters·CBS News 인용).",
+   "src": [
+    "The Library Estate|https://thelibraryestate.com/united-states-markets-mid-morning-update-dow-holds-as-tesla-and-chips-drag-the-nasdaq-dec-7-2026/",
+    "Yahoo Finance(Motley Fool)|https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-7-174419730.html"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "BE",
+   "chg": -9.41,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 엔비디아 회계·제출 지연 우려와 AI 투자 수익성 의구심으로 AI 데이터센터 전력 관련주가 함께 약세를 보인 것으로 보인다.",
+   "src": [
+    "Yahoo Finance(Motley Fool)|https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-7-174419730.html"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "COIN",
+   "chg": 7.92,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 이날 비트코인이 약 4만900달러까지 밀렸다가 4만8000달러 위로 되돌아온 반등에 암호화폐 관련주가 따라 오른 것으로 보인다.",
+   "src": [
+    "The Library Estate|https://thelibraryestate.com/united-states-markets-mid-morning-update-dow-holds-as-tesla-and-chips-drag-the-nasdaq-dec-7-2026/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "CHTR",
+   "chg": 6.47,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 기술·반도체주 약세 속 경기방어 성격 통신·케이블주로 자금이 옮겨 가며 11월 말부터 이어진 반등이 계속된 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "NVDA",
+   "chg": -5.72,
+   "why": "분기 SEC 제출 서류가 지연되고 새로 드러난 재무보고 우려에 중국 첨단칩 수출 논란·회계 문제 SEC 조사 언급까지 겹쳐 반도체 ETF SMH가 장중 4.1% 내렸고 AI 투자 수익성 우려가 커졌다.",
+   "src": [
+    "Yahoo Finance(Motley Fool)|https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-7-174419730.html",
+    "The Library Estate|https://thelibraryestate.com/united-states-markets-mid-morning-update-dow-holds-as-tesla-and-chips-drag-the-nasdaq-dec-7-2026/"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "DASH",
+   "chg": 5.37,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 반도체·AI 하드웨어에서 빠진 자금이 소비자 인터넷 플랫폼주로 옮겨 간 순환매로 보인다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "META",
+   "chg": 3.98,
+   "why": "뚜렷한 개별 뉴스 없음 — 추정: 반도체 약세 속 AI 하드웨어 대신 광고 수익을 내는 대형 인터넷주로 자금이 옮겨 간 순환매로 보인다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "CBOE",
+   "chg": 3.22,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 12/3 발표한 11월 거래량에서 지수옵션 일평균이 36.4% 늘며 월간 기록을 세우고 VIX 옵션이 2018년 2월 이후 최대를 기록한 데다, 기술주 급락으로 변동성 거래가 늘 것이라는 기대가 겹쳐 신고가를 이어 갔다.",
+   "src": [
+    "Finviz(PR Newswire)|https://finviz.com/news/430042/cboe-global-markets-reports-trading-volume-for-november-2026"
+   ],
+   "kind": "지표",
+   "sure": "추정"
+  },
+  {
+   "t": "BBY",
+   "chg": -2.79,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 고용 감소(11월 -6,000명) 속 소비 둔화 우려와 기술주 급락이 가전 유통주 차익 실현으로 이어졌다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "MAS",
+   "chg": -2.51,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 금리 결정(12/9)을 앞두고 주택·건자재주 신고가 뒤 차익 실현이 나왔다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "PANW",
+   "chg": -2.46,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 엔비디아·반도체 급락으로 기술주 전반이 밀리며 사이버보안주도 함께 내렸다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "DIS",
+   "chg": 2.23,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 12월 초부터 52주 고점을 잇달아 갈아치운 흐름(12/1 130달러대, 12/4 131달러대) 위에 통신서비스 업종 강세가 더해졌다.",
+   "src": [
+    "Journal Arta|https://journalarta.com/en/2026/12/04/walt-disney-rises-to-131-15-as-the-sp-500-slips/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "GEN",
+   "chg": -2.23,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 기술주 급락 속 소프트웨어·보안주 동반 약세로 신고가 뒤 되밀렸다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "REGN",
+   "chg": 1.61,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 12/1~2 에버코어·씨티 헬스케어 콘퍼런스 발표와 10월 말 호실적으로 커진 성장·파이프라인 기대가 이어지고, 기술주 급락 속 헬스케어로 돈이 옮겨 갔다.",
+   "src": [
+    "Quiver Quantitative|https://www.quiverquant.com/news/Regeneron+rises+as+investor+conference+updates+keep+focus+on+growth+and+pipeline"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "AWK",
+   "chg": 1.29,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 기술주 급락과 금리 인하 기대 속 방어적 수도 유틸리티주로 매수가 몰렸다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "OMC",
+   "chg": 1.11,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 최근 배당 선언과 고점 행진 위에 통신서비스 업종 상대 강세가 더해졌다.",
+   "src": [
+    "Finviz|https://finviz.com/news/430039/omnicom-declares-dividend"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "NDAQ",
+   "chg": 1.01,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 변동성 확대로 거래소 거래량이 늘 것이라는 기대에 CBOE와 함께 거래소주가 강세를 보였다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "MA",
+   "chg": 0.98,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 10월 말 매출 14%·조정 EPS 21% 증가 실적 뒤 이어진 상승 흐름 속, 기술주 급락에도 경기 방어적 결제망 주식으로 매수가 들어왔다.",
+   "src": [
+    "Trefis|https://www.trefis.com/stock/ma/articles/630978/what-was-mastercard-telling-you-before-its-stock-ran/2026-12-03"
+   ],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "TRGP",
+   "chg": -0.86,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 3분기 실적과 2027년 배당 20% 인상 예고로 오른 신고가 뒤 소폭 차익 실현이 나왔다.",
+   "src": [
+    "Finviz|https://finviz.com/news/416553/targa-resources-corp-reports-third-quarter-2026-financial-results-and-announces-expectation-for-a-20-increase-to-its-2027-common-dividend"
+   ],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "LH",
+   "chg": 0.68,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 기술주 급락 속 헬스케어 서비스 방어주로 매수가 이어졌다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "CHD",
+   "chg": -0.6,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 필수소비재 방어주 신고가 뒤 소폭 차익 실현이 나왔다.",
+   "src": [],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "SN",
+   "chg": 0.55,
+   "why": "뚜렷한 12/7 개별 뉴스 없음 — 추정: 12/2 새 헤어드라이어 출시·모건스탠리 콘퍼런스 발표로 6.5% 오른 흐름과 11/4 연간 매출 성장 전망 18~19% 상향 효과가 이어졌다.",
+   "src": [
+    "Trefis|https://www.trefis.com/stock/sn/articles/631044/what-is-driving-sharkninja-stock-higher/2026-12-03"
+   ],
+   "kind": "기타",
+   "sure": "추정"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 Picker 몫(공동 시세 풀 섹터 ETF 12/7 봉 없음). 신고가 종목 원인은 12/7 날짜 기사로 확인 못 해 모두 추정"
+}
