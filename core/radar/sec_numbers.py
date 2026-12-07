@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""실적 레이더 — 기업 카드 숫자 칸(코드가 채움, AI 0).
+
+SEC companyfacts(XBRL)에서 분기 숫자를 뽑는다. 설계 07 3-1 '숫자 칸은 AI가 쓰지 않는다'.
+- 분기 값: 90일 안팎 기간 값. 없으면(4분기·누적 보고) 긴 기간 값 − 앞 누적 값으로 만든다.
+- 시점 값(재고·매출채권·RPO): 그 분기 말 값.
+- 공동 풀(series:sec)이 이 항목을 다 갖추면 그쪽을 먼저 읽는다(O-hq-실적풀). 시험판(12/8)은 풀이
+  서버에만 있고 마진·EPS가 없어 SEC에서 직접 한 번 받는다(회사당 1회, 초당 10회 아래).
+
+  python3 core/radar/sec_numbers.py --out <폴더> NVDA:1045810 CRM:1108524 ...
+결과: <폴더>/numbers.json — {티커: {quarters:[{end, fy, fp, form, filed, revenue, ...}], ...}}
+"""
+import argparse, datetime as D, json, os, sys, time, urllib.request
+
+UA = os.environ.get('SEC_UA') or 'SeoksRadarPreview research contact@example.com'
+DUR = {  # 항목: 후보 태그(앞이 우선)
+    'revenue': ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'],
+    'cost_of_revenue': ['CostOfRevenue', 'CostOfGoodsAndServicesSold'],
+    'gross_profit': ['GrossProfit'],
+    'op_income': ['OperatingIncomeLoss'],
+    'net_income': ['NetIncomeLoss'],
+    'eps_diluted': ['EarningsPerShareDiluted'],
+    'rnd': ['ResearchAndDevelopmentExpense'],
+    'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
+    'op_cash': ['NetCashProvidedByUsedInOperatingActivities'],
+}
+INST = {
+    'inventory': ['InventoryNet'],
+    'receivables': ['AccountsReceivableNetCurrent'],
+    'rpo': ['RevenueRemainingPerformanceObligation'],
+    'deferred_revenue': ['ContractWithCustomerLiabilityCurrent'],
+}
+
+
+def fetch(cik):
+    url = f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json'
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r), url
+
+
+def d(s):
+    return D.date.fromisoformat(s)
+
+
+def units(facts, tag):
+    f = facts.get('us-gaap', {}).get(tag)
+    if not f:
+        return []
+    u = f['units']
+    for k in ('USD', 'USD/shares'):
+        if k in u:
+            return u[k]
+    return next(iter(u.values()))
+
+
+def quarter_ends(facts):
+    """10-Q·10-K 분기 말 날짜(회사 회계 분기) — 매출 태그의 기간 끝."""
+    ends = set()
+    for tag in DUR['revenue']:
+        for x in units(facts, tag):
+            if x.get('form') in ('10-Q', '10-K') and 'start' in x:
+                days = (d(x['end']) - d(x['start'])).days
+                if 80 <= days <= 100 or 350 <= days <= 380 or 170 <= days <= 190 or 260 <= days <= 280:
+                    ends.add(x['end'])
+    return sorted(ends)
+
+
+def dur_value(facts, tags, end, prev_end):
+    """end로 끝나는 분기(약 90일) 값. 없으면 누적 차이로."""
+    for tag in tags:
+        xs = [x for x in units(facts, tag) if 'start' in x and x['end'] == end]
+        if not xs:
+            continue
+        xs.sort(key=lambda x: x.get('filed', ''), reverse=True)
+        for x in xs:
+            if 80 <= (d(x['end']) - d(x['start'])).days <= 100:
+                return x['val'], tag, x.get('accn'), 'q'
+        # 누적 값 − 같은 시작의 앞 분기 누적
+        if prev_end:
+            for x in xs:
+                s = x['start']
+                for y in units(facts, tag):
+                    if y.get('start') == s and y['end'] == prev_end:
+                        return x['val'] - y['val'], tag, x.get('accn'), 'ytd-diff'
+    return None, None, None, None
+
+
+def inst_value(facts, tags, end):
+    for tag in tags:
+        xs = [x for x in units(facts, tag) if 'start' not in x and x['end'] == end]
+        if xs:
+            xs.sort(key=lambda x: x.get('filed', ''), reverse=True)
+            return xs[0]['val'], tag
+    return None, None
+
+
+def build(tk, cik, nq=9):
+    data, url = fetch(cik)
+    facts = data['facts']
+    ends = quarter_ends(facts)
+    # 분기 말만(서로 80일 넘게 떨어진 것)
+    qe = []
+    for e in ends:
+        if not qe or (d(e) - d(qe[-1])).days > 75:
+            qe.append(e)
+    qe = qe[-(nq + 4):]
+    rows = []
+    for i, e in enumerate(qe):
+        prev = qe[i - 1] if i else None
+        row = {'end': e}
+        meta = {}
+        for k, tags in DUR.items():
+            v, tag, accn, how = dur_value(facts, tags, e, prev)
+            row[k] = v
+            if tag:
+                meta[k] = {'tag': tag, 'accn': accn, 'how': how}
+        for k, tags in INST.items():
+            v, tag = inst_value(facts, tags, e)
+            row[k] = v
+            if tag:
+                meta[k] = {'tag': tag}
+        if row['gross_profit'] is None and row['revenue'] is not None and row['cost_of_revenue'] is not None:
+            row['gross_profit'] = row['revenue'] - row['cost_of_revenue']
+            meta['gross_profit'] = {'how': 'revenue-cost'}
+        # 회계 분기 이름(fy·fp)은 그 끝 날짜를 가진 10-Q/10-K 항목에서
+        for x in units(facts, DUR['revenue'][0]) + units(facts, DUR['revenue'][1]):
+            if x['end'] == e and x.get('fy'):
+                row.setdefault('form', x.get('form'))
+                row.setdefault('filed', x.get('filed'))
+                row.setdefault('accn', x.get('accn'))
+        row['src'] = meta
+        rows.append(row)
+    # 파생: 마진·성장률
+    by_end = {r['end']: r for r in rows}
+    for i, r in enumerate(rows):
+        rev = r.get('revenue')
+        if rev:
+            r['gross_margin_pct'] = round(100 * r['gross_profit'] / rev, 1) if r.get('gross_profit') is not None else None
+            r['op_margin_pct'] = round(100 * r['op_income'] / rev, 1) if r.get('op_income') is not None else None
+        prev = rows[i - 1] if i else None
+        yago = next((x for x in rows if 350 <= (d(r['end']) - d(x['end'])).days <= 380), None)
+        for k in ('revenue', 'capex', 'op_income'):
+            if r.get(k) and yago and yago.get(k):
+                r[f'{k}_yoy_pct'] = round(100 * (r[k] / yago[k] - 1), 1)
+            if r.get(k) and prev and prev.get(k):
+                r[f'{k}_qoq_pct'] = round(100 * (r[k] / prev[k] - 1), 1)
+        for k in ('inventory', 'receivables', 'rpo'):
+            if r.get(k) and prev and prev.get(k):
+                r[f'{k}_qoq_pct'] = round(100 * (r[k] / prev[k] - 1), 1)
+            if r.get(k) and yago and yago.get(k):
+                r[f'{k}_yoy_pct'] = round(100 * (r[k] / yago[k] - 1), 1)
+        if r.get('gross_margin_pct') is not None and prev and prev.get('gross_margin_pct') is not None:
+            r['gross_margin_qoq_bp'] = round(100 * (r['gross_margin_pct'] - prev['gross_margin_pct']))
+    rows = rows[-nq:]
+    return {'ticker': tk, 'cik': int(cik), 'name': data.get('entityName'), 'source': url,
+            'fetched_at': D.datetime.now(D.timezone.utc).isoformat(timespec='seconds'), 'quarters': rows}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('pairs', nargs='+', help='티커:CIK')
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, 'numbers.json')
+    res = json.load(open(path)) if os.path.exists(path) else {}
+    for p in a.pairs:
+        tk, cik = p.split(':')
+        try:
+            res[tk] = build(tk, cik)
+            q = res[tk]['quarters'][-1]
+            print(tk, q['end'], q.get('revenue'), q.get('gross_margin_pct'), q.get('op_margin_pct'), q.get('eps_diluted'))
+        except Exception as e:
+            print(tk, '실패', e, file=sys.stderr)
+        time.sleep(0.3)
+    json.dump(res, open(path, 'w'), ensure_ascii=False, indent=1)
+
+
+if __name__ == '__main__':
+    main()

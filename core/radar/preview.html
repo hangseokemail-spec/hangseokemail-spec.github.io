@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실적 레이더 시험판</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e1da;--acc:#1f5eff;--up:#0a8f5a;--down:#d1372c;--mid:#b7791f;--wait:#9a9aa0;--ref:#5b6b8c;--soft:#f0efe9}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;word-break:keep-all}
+header{padding:18px 18px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.3px}
+.lead{color:var(--sub);font-size:13.5px;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--sub);margin-right:4px;white-space:nowrap}
+.badge.b-up{background:#e3f5ec;color:var(--up)}.badge.b-down{background:#fde8e6;color:var(--down)}.badge.b-mid{background:#fbf1de;color:var(--mid)}.badge.b-wait{background:#eee;color:#666}.badge.b-acc{background:#e6edff;color:var(--acc)}
+nav{overflow:hidden;position:sticky;top:0;z-index:5;background:rgba(246,245,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1180px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+nav button{border:0;background:none;padding:8px 12px;border-radius:10px;font-size:14.5px;color:var(--sub);cursor:pointer;white-space:nowrap;font-family:inherit}
+nav button.on{background:var(--ink);color:#fff}
+nav .back{margin-left:auto;color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:14px 12px 60px}
+.panel{display:none}.panel.on{display:block}
+.box{overflow-wrap:anywhere;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.box h2{font-size:17px;margin:0 0 8px}.box h3{font-size:15px;margin:12px 0 6px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.grp{font-size:12px;color:var(--sub);margin:8px 0 2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12.5px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+.claim{border-top:1px solid var(--line);padding:9px 0}
+.claim:first-child{border-top:0}
+.q{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#333;background:var(--soft);padding:2px 6px;border-radius:6px}
+.loc{font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.ok{color:var(--up);font-size:12px}.no{color:var(--down);font-size:12px}.man{color:var(--mid);font-size:12px}
+.arrow-up{color:var(--up);font-weight:700}.arrow-down{color:var(--down);font-weight:700}.arrow-flat{color:var(--sub);font-weight:700}.arrow-mixed{color:var(--mid);font-weight:700}
+.dots{letter-spacing:1px;color:var(--ink);font-size:11px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft);min-width:120px}
+.bar span{display:block;height:100%}
+.legend span{display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:12.5px;color:var(--sub)}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.edge{border-top:1px solid var(--line);padding:10px 0}
+.edge:first-child{border-top:0}
+.therm{position:relative;height:10px;background:linear-gradient(90deg,#d1372c,#e9b949 50%,#0a8f5a);border-radius:6px;margin:8px 0}
+.therm i{position:absolute;top:-4px;width:4px;height:18px;background:var(--ink);border-radius:2px}
+.big{font-size:30px;font-weight:700;letter-spacing:-1px}
+.muted{color:var(--sub);font-size:13px}
+.warn{background:#fff6f5;border-color:#f3c9c4}
+.note{background:#f7f9ff;border-color:#d6e0ff}
+svg text{font-family:inherit}
+.node{cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px}
+.kv b{font-weight:600;color:var(--sub)}
+details summary{cursor:pointer;color:var(--acc);font-size:13.5px}
+@media (max-width:600px){.badge{white-space:normal}body{font-size:14.5px}h1{font-size:19px}.big{font-size:26px}td,th{padding:5px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>실적 레이더 <span class="badge b-acc">시험판 1차</span></h1>
+  <div class="lead" id="lead"></div>
+</header>
+<nav><div class="in" id="tabs"></div></nav>
+<main>
+  <section class="panel" id="p-card"></section>
+  <section class="panel" id="p-chain"></section>
+  <section class="panel" id="p-face"></section>
+  <section class="panel" id="p-graph"></section>
+  <section class="panel" id="p-hist"></section>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NM = t => (D.names[t] || t);
+const fmt = (v, d = 1) => v == null ? '—' : Number(v).toLocaleString('ko-KR', {maximumFractionDigits: d, minimumFractionDigits: 0});
+const usd = v => v == null ? '—' : (Math.abs(v) >= 1000 ? fmt(v / 1000, 2) + 'B' : fmt(v, 1) + 'M');
+const pct = (v, sign = true) => v == null ? '—' : (sign && v > 0 ? '+' : '') + fmt(v, 1) + '%';
+const TOP = {guidance:'가이던스',demand:'수요',supply:'공급',inventory:'재고',capex:'설비투자',customers:'고객',pricing:'가격',margin:'마진',china:'중국'};
+const REL = {customer:'고객',supplier:'공급처',partner:'협력',competitor:'경쟁'};
+const ARW = {up:'<span class="arrow-up">▲</span>',down:'<span class="arrow-down">▼</span>',flat:'<span class="arrow-flat">■</span>',mixed:'<span class="arrow-mixed">◆</span>'};
+const VC = {'진짜':'var(--up)','의심':'var(--mid)','경고':'var(--down)','대기':'var(--wait)','참고':'var(--ref)','확인 중':'var(--ref)'};
+const cards = Object.fromEntries(D.cards.map(c => [c.ticker, c]));
+const TABS = [['card','기업 카드'],['chain','밸류 체인'],['face','산업 지도'],['graph','관계도'],['hist','과거 기록·합 맞춤']];
+let state = {tab: 'card', tk: 'NVDA', edge: null, filt: 'all'};
+
+function chk(c) {
+  if (!c) return '';
+  if (c.match === null) return `<span class="man" title="${esc(c.src)}">◐ 사람 대조</span>`;
+  return (c.match ? '<span class="ok">✓ 원문 일치</span>' : '<span class="no">✗ 원문 없음</span>') + (c.loc_ok === false ? ' <span class="no">위치 다름</span>' : '') + (c.len_ok ? '' : ' <span class="no">15단어 넘음</span>');
+}
+function lead() {
+  const v = D.cards.reduce((a, c) => (a[0] += c.validation.code_checked, a[1] += c.validation.quote_items, a), [0, 0]);
+  $('#lead').innerHTML = `${D.built_at} 만듦 · 회사 ${D.cards.length}곳(최근 1분기) · 밸류 체인 선 ${D.edges.length}개 · 산업 묶음 ${D.faces.length}개 · 인용 ${v[1]}개 중 ${v[0]}개는 코드가 원문과 대조 <br>`
+    + `<span class="badge">숫자 = SEC XBRL·보도자료(코드)</span><span class="badge">말 = 녹취록 인용+위치</span><span class="badge">감성·거시 = 공동 풀 읽기만</span><span class="badge b-down">석스님 확인 전 — 가판대·seoks.app에 안 올림</span>`;
+}
+function tabs() {
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" class="${state.tab === k ? 'on' : ''}">${n}</button>`).join('') + `<button class="back" onclick="history.back()">← 이전으로</button>`;
+  $('#tabs').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => go({tab: b.dataset.t}));
+}
+function go(s, push = true) {
+  state = Object.assign({}, state, s);
+  if (push) history.pushState(state, '', '#' + state.tab + (state.tk ? '/' + state.tk : ''));
+  render();
+}
+window.onpopstate = e => { if (e.state) { state = e.state; render(); } };
+function fromHash() {
+  const h = location.hash.slice(1).split('/');
+  if (h[0] && TABS.some(t => t[0] === h[0])) state.tab = h[0];
+  if (h[1] && cards[h[1]]) state.tk = h[1];
+}
+window.onhashchange = () => { if (!history.state || history.state.tab !== location.hash.slice(1).split('/')[0]) { fromHash(); render(); } };
+
+// ---------- 기업 카드 ----------
+function picker() {
+  return Object.entries(D.groups).map(([g, v]) => `<div class="grp">${esc(v.name)}</div><div class="chips">` +
+    v.members.map(t => cards[t] ? `<button class="chip ${state.tk === t ? 'on' : ''}" onclick="go({tk:'${t}'})">${esc(NM(t))} ${t}</button>` : `<span class="chip" style="opacity:.45" title="발표 전">${esc(NM(t))} ${t} · 12/9 발표 뒤</span>`).join('') + `</div>`).join('');
+}
+function cardView(c) {
+  const n = c.numbers, r = c.reaction || {}, v = c.validation;
+  const rows = [
+    ['매출', usd(n.revenue), `전년 ${pct(n.revenue_yoy_pct)} · 전 분기 ${pct(n.revenue_qoq_pct)}`],
+    ['지난번 가이던스 대비', pct(n.beat_vs_guide_pct), `기준: ${esc(n.guide_basis)} · 직전 가이던스 중간값 ${usd(n.guide_prev_mid)}`],
+    ['다음 분기 가이던스 중간값', usd(n.guide_revenue_mid), `이번 분기보다 ${pct(n.guide_next_vs_actual_pct)} · ${esc(n.fy_change || '')}`],
+    ['매출총이익률(GAAP)', n.gross_margin_pct == null ? '—' : fmt(n.gross_margin_pct) + '%', n.gross_margin_qoq_bp == null ? '' : `전 분기 대비 ${n.gross_margin_qoq_bp > 0 ? '+' : ''}${n.gross_margin_qoq_bp}bp`],
+    ['영업이익률(GAAP)', n.op_margin_pct == null ? '—' : fmt(n.op_margin_pct) + '%', ''],
+    ['희석 EPS(GAAP)', n.eps == null ? '—' : '$' + fmt(n.eps, 2), ''],
+    ['설비투자', usd(n.capex), ''],
+    ['재고', usd(n.inventory), `전 분기 ${pct(n.inventory_qoq_pct)} · 전년 ${pct(n.inventory_yoy_pct)}`],
+    ['매출채권', usd(n.receivables), `전 분기 ${pct(n.receivables_qoq_pct)} · 전년 ${pct(n.receivables_yoy_pct)}`],
+    ['시장 예상(컨센서스) 대비', '빈칸', '발표 직전 예상치를 고정해 둔 자료가 아직 없음 — 다음 발표부터 earnings_cal(핀허브)로 채움'],
+  ];
+  const r3 = D.r3[c.ticker];
+  const claims = c.claims.map(x => `<div class="claim">${ARW[x.direction] || ''} <span class="badge">${TOP[x.topic] || x.topic}</span><span class="dots" title="표현 강도">${'●'.repeat(x.strength)}${'○'.repeat(3 - x.strength)}</span> ${esc(x.text)}<br><span class="q">“${esc(x.quote)}”</span> <span class="loc">${esc(x.where)}</span> ${chk(x.check)}</div>`).join('');
+  const ment = c.mentions.map(m => `<tr><td><b>${esc(m.company)}</b>${m.ticker ? ' <span class="muted">' + m.ticker + '</span>' : ''}</td><td>${REL[m.relation] || m.relation}</td><td><span class="q">“${esc(m.quote)}”</span><br><span class="loc">${esc(m.where)}</span> ${chk(m.check)}</td></tr>`).join('');
+  const risks = (c.risks_new || []).map(x => `<div class="claim">⚠ ${esc(x.text)}<br><span class="q">“${esc(x.quote)}”</span> <span class="loc">${esc(x.where)}</span> ${chk(x.check)}</div>`).join('') || '<div class="muted">없음</div>';
+  const prevB = (D.history[c.ticker] || {}).b_prev;
+  const shift = prevB ? ['demand', 'supply', 'guide'].map(k => `<tr><td>${{demand:'수요',supply:'공급',guide:'가이던스'}[k]}</td><td>${esc((prevB.tone || {})[k])}</td><td>→</td><td><b>${esc(c.tone[k])}</b></td><td>${(prevB.tone || {})[k] === c.tone[k] ? '<span class="muted">같음</span>' : '<span class="badge b-mid">바뀜</span>'}</td></tr>`).join('') : '';
+  return `<div class="box">
+    <h2>${esc(c.name)} <span class="muted">${c.ticker}</span> · FY${c.fiscal_year} ${c.fiscal_quarter}분기 <span class="muted">· 콜 ${c.call_date}</span></h2>
+    <div class="chips"><span class="badge b-acc">${esc(D.groups[c.group].name)}</span>
+      <span class="badge">${esc(c.transcript.provider)} · ${esc(c.transcript.kind)}</span>
+      ${v.quote_match_rate == null ? `<span class="badge b-mid">인용 ${v.quote_items}개 사람 대조(원문이 디스크에 없음)</span>` : `<span class="badge b-up">인용 원문 일치 ${Math.round(v.quote_match_rate * 100)}% · 위치 ${Math.round(v.loc_ok_rate * 100)}% (${v.code_checked}/${v.quote_items})</span>`}
+      ${v.missing_topics.length ? `<span class="badge b-down">빠진 주제 ${v.missing_topics.map(t => TOP[t]).join('·')}</span>` : '<span class="badge b-up">필수 주제 8개 다 있음</span>'}
+      ${v.cross_check ? `<span class="badge ${v.cross_check.gpt >= .85 ? 'b-up' : 'b-mid'}">GPT 교차 일치 ${Math.round(v.cross_check.gpt * 100)}%</span>` : ''}
+      ${c.transcript.note ? `<span class="badge b-mid">${esc(c.transcript.note)}</span>` : ''}</div>
+    <div class="muted">말투 한 줄: ${esc(c.tone.note)}</div>
+  </div>
+  <div class="grid g2">
+    <div class="box"><h3>숫자 칸 <span class="muted">(코드가 채움 — AI 손 안 댐)</span></h3><div class="tw"><table>${rows.map(r => `<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="muted">${r[2]}</td></tr>`).join('')}</table></div>
+      <div class="loc">출처: ${esc(n.src)}<br>가이던스: ${esc((n.guide_src || []).filter(Boolean).join(' / '))}</div>
+      ${r3 ? `<div class="box warn" style="margin-top:8px"><b>R3 재고·채권 경고</b><br>${r3.map(esc).join('<br>')}</div>` : ''}</div>
+    <div class="box"><h3>시장 반응 <span class="muted">(장 마감 뒤 발표 → 발표일 종가 기준)</span></h3>
+      <div class="kv"><b>1일</b><span>${pct(r.d1)} <span class="muted">(S&P500 뺀 초과 ${pct(r.d1_excess)}, ${esc(r.d1_date)})</span></span>
+      <b>5일</b><span>${pct(r.d5)} <span class="muted">(초과 ${pct(r.d5_excess)}, ${esc(r.d5_date)}${r.d5_partial ? ` · 아직 ${r.d5_days}거래일만` : ''})</span></span>
+      <b>지금까지</b><span>${pct(r.last_chg)} <span class="muted">(${esc(r.last_date)})</span></span>
+      <b>해석 칸</b><span><b>${esc(c.reaction_read || '—')}</b></span></div>
+      <div class="loc">시세: ${esc(r.src)} · 비교 기준 SPY(Stock 일봉)</div>
+      <h3>말투(tone)</h3><div class="kv"><b>수요</b><span>${esc(c.tone.demand)}</span><b>공급</b><span>${esc(c.tone.supply)}</span><b>가이던스</b><span>${esc(c.tone.guide)}</span></div>
+      <h3>달라진 말투(직전 분기 대비)</h3>${prevB ? `<table>${shift}</table><div class="loc">직전 카드: 계정 B ${esc(prevB.ticker)} FY${prevB.fiscal_year}Q${prevB.fiscal_quarter}</div>` : `<div class="muted">직전 분기 카드는 계정 B가 쓰는 중 — 들어오면 여기서 바로 비교. 지금은 보도자료의 전망 변화로 대신: <b>${esc(n.fy_change || '—')}</b></div>`}
+    </div>
+  </div>
+  <div class="box"><h3>경영진 주장 <span class="muted">(▲오름 ▼내림 ◆엇갈림 ■그대로 · 점 = 표현 강도)</span></h3>${claims}
+    ${(c.not_discussed || []).length ? `<div class="muted" style="margin-top:6px">말하지 않은 필수 주제: ${c.not_discussed.map(t => TOP[t]).join(', ')} — 말하지 않은 것도 신호</div>` : ''}</div>
+  <div class="grid g2">
+    <div class="box"><h3>언급한 회사 → 밸류 체인 후보</h3><div class="tw"><table><tr><th>회사</th><th>관계</th><th>인용·위치</th></tr>${ment}</table></div></div>
+    <div class="box"><h3>새 위험</h3>${risks}<h3>다음 분기에 확인할 것</h3><ul>${c.watch.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+      <h3>애널리스트가 캐물은 주제</h3><div class="chips">${(c.qa_pressure || []).map(q => `<span class="badge">${esc(q.topic)} ×${q.count}</span>`).join('')}</div></div>
+  </div>`;
+}
+function renderCard() {
+  const c = cards[state.tk] || D.cards[0];
+  $('#p-card').innerHTML = `<div class="box">${picker()}</div>` + cardView(c);
+}
+
+// ---------- 밸류 체인 ----------
+function scoreBar(p) {
+  const col = {'공시':'#1f5eff','상호':'#7a4dff','반복':'#0a8f5a','강도':'#e08a00','최근':'#9a9aa0'};
+  return `<div class="bar" title="${Object.entries(p).map(([k, v]) => k + ' ' + v).join(' · ')}">${Object.entries(p).map(([k, v]) => `<span style="width:${v}%;background:${col[k]}"></span>`).join('')}</div>`;
+}
+function edgeRow(e) {
+  const ev = e.evidence.map(x => x.kind === '10-K' ? `<div class="loc">📄 ${esc(x.by)} 10-K ${esc(x.basis)} (${esc((x.item || []).join(','))}) — ${esc(x.note || '')} <a href="${esc(x.url)}" target="_blank" rel="noopener">원문</a> · 공시 ${x.disclosure_pts}점(코드 확인)</div>`
+    : `<div class="loc">💬 ${esc(x.by)}가 ${REL[x.relation] || x.relation}로 말함: <span class="q">“${esc(x.quote)}”</span> ${esc(x.where)} · ${esc(x.intensity_why)} ${chk(x.check)}</div>`).join('');
+  const verdict = e.verdict;
+  return `<div class="edge" id="e-${esc(e.id)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+     <b>${esc(NM(e.a))}</b> ${e.type === 'supply' ? '→' : (e.type === 'competitor' ? '⚔' : '↔')} <b>${esc(NM(e.b))}</b>
+     <span class="muted">${e.type === 'supply' ? '공급→고객' : (REL[e.type] || e.type)}</span>
+     <span class="badge" style="background:${VC[verdict]};color:#fff">${verdict}${e.rule && e.rule !== '-' ? ' ' + e.rule : ''}</span>
+     <span class="badge ${e.status.startsWith('후보') ? '' : 'b-acc'}">${esc(e.status)}</span>
+     <span class="badge">${e.width}</span>${e.r3 ? '<span class="badge b-down">R3 경고(한쪽 회사 재고·채권)</span>' : ''}</div>
+     <div style="display:flex;gap:10px;align-items:center;margin:6px 0"><b style="min-width:38px">${e.score}점</b>${scoreBar(e.parts)}<span class="muted">${Object.entries(e.parts).map(([k, v]) => k + ' ' + v).join(' · ')}</span></div>
+     <div class="muted">판정 이유: ${esc(e.verdict_why)}${e.r3 ? ' · ' + e.r3.map(esc).join(' / ') : ''}</div>
+     <details><summary>근거 ${e.evidence.length}개 · 반복·상호 계산</summary>${ev}<div class="loc">반복: ${esc(e.parts_why['반복'].join(', '))} · 상호: ${esc(e.parts_why['상호'].join(', '))}</div></details></div>`;
+}
+function renderChain() {
+  const F = {all: () => true, both: e => cards[e.a] && cards[e.b], tenk: e => e.evidence.some(x => x.kind === '10-K'), solid: e => !e.status.startsWith('후보')};
+  const list = D.edges.filter(F[state.filt]);
+  const r5 = Object.entries(D.r5).map(([t, w]) => `<b>${TOP[t]}</b> 쪽 하락 주장이 ${w.length}곳(${w.map(NM).join(', ')})에서 같이 나옴`).join('<br>');
+  $('#p-chain').innerHTML = `
+  <div class="grid g2">
+    <div class="box note"><h2>선 신뢰도 점수(코드, 0~100)</h2>
+      <div class="muted">공시 35(10-K 주요 고객·공급처에 이름 = 35, 위험 요인에만 = 15 — Gemini가 찾은 것을 코드가 10-K 원문에서 다시 확인) + 상호 20(양쪽이 서로 언급; 녹취록 원문 코드 검색 포함) + 반복 20(1분기 5 · 2분기 12 · 3분기+ 20; 직전 분기 보도자료·B 카드) + 강도 15(금액·비중 15 · 제품 10 · 이름만 5) + 최근 10.<br>80+ 굵은 선 · 50~79 보통 · 50 미만 가는 선. 점수는 굵기만 정하고, <b>새 선 확정은 월간 협의체 권한</b> — 화면의 '실선 자격'은 코드 조건(상호·2분기·공시) 통과 표시일 뿐.</div>
+      <div class="legend" style="margin-top:8px"><span><i class="sw" style="background:#1f5eff"></i>공시</span><span><i class="sw" style="background:#7a4dff"></i>상호</span><span><i class="sw" style="background:#0a8f5a"></i>반복</span><span><i class="sw" style="background:#e08a00"></i>강도</span><span><i class="sw" style="background:#9a9aa0"></i>최근</span></div></div>
+    <div class="box ${r5 ? 'warn' : ''}"><h2>체인 전체 신호</h2>
+      ${r5 ? `<div><b>R5 말투 꺾임 전파(잠정)</b><br>${r5}<br><span class="muted">직전 분기 카드가 없어 '이번 분기 하락 주장 수'로 셈 — B 카드가 들어오면 진짜 tone 변화로 다시 계산</span></div>` : ''}
+      <h3>교차 기업 주시 목록 <span class="muted">(서로 다른 묶음 2개 이상의 카드 회사와 연결)</span></h3>
+      <div class="chips">${D.watch.map(w => `<span class="badge ${w.n >= 3 ? 'b-acc' : ''}" title="${esc(w.groups.join(', '))}">${esc(w.name)} · 묶음 ${w.n} · 선 ${w.edges}</span>`).join('')}</div>
+      <div class="muted">규칙: R1 진짜(같은 방향) · R2 의심(한쪽만 좋음) · R3 경고(재고·채권 증가율 − 매출 증가율 ≥10%p, 전년 대비) · R4 의심(고객 설비투자 괴리 — 고객 카드 없어 대기) · R5 경고(3곳+ 같은 주제 약화) · R6 대기(상대 카드 없음)</div></div>
+  </div>
+  <div class="box"><h2>연결선 ${list.length}개</h2>
+    <div class="chips">${[['all','전체'],['both','카드끼리'],['tenk','10-K 근거'],['solid','실선 자격']].map(([k, n]) => `<button class="chip ${state.filt === k ? 'on' : ''}" onclick="go({filt:'${k}'},false)">${n}</button>`).join('')}</div>
+    <div class="legend">${Object.entries(VC).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('')}</div>
+    ${list.map(edgeRow).join('')}</div>`;
+  if (state.edge) { const el = document.getElementById('e-' + state.edge); if (el) { el.scrollIntoView({block: 'center'}); el.style.background = '#fffbe6'; } }
+}
+
+// ---------- 산업 지도 ----------
+function renderFace() {
+  const m = D.market || {};
+  const fc = D.faces.map(f => `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>${esc(f.name)}</h2><span class="badge ${f.score >= 70 ? 'b-up' : f.score >= 55 ? 'b-acc' : f.score >= 40 ? 'b-mid' : 'b-down'}">${f.phase}</span></div>
+    <div class="big">${f.score}<span class="muted" style="font-size:14px"> / 100</span></div><div class="therm"><i style="left:calc(${f.score}% - 2px)"></i></div>
+    <div class="chips">${f.members.map(t => `<button class="chip" onclick="go({tab:'card',tk:'${t}'})">${esc(NM(t))}</button>`).join('')}${f.pending.map(t => `<span class="chip" style="opacity:.45">${esc(NM(t))} 대기</span>`).join('')}</div>
+    <table>${Object.entries(f.parts).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n"><b>${v}</b></td></tr>`).join('')}</table>
+    <details><summary>근거 숫자</summary><table>${Object.entries(f.raw).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${f.members.map((t, i) => `${t} ${esc(v[i] ?? '—')}`).join(' · ')}</td></tr>`).join('')}</table></details></div>`).join('');
+  const mac = (D.macro || []).map(x => `<tr><td>${esc(x.name)}</td><td class="n">${fmt(x.value, 2)} ${esc(x.unit || '')}</td><td class="n">${x.chg_1w == null ? '—' : (x.chg_1w > 0 ? '+' : '') + fmt(x.chg_1w, 2)}</td><td class="n">${x.pos_3y == null ? '—' : fmt(x.pos_3y, 0) + '%'}</td></tr>`).join('');
+  $('#p-face').innerHTML = `<div class="box note"><h2>온도계 산식(시험판 — 코드, 0~100)</h2>
+    <div class="muted">각 항목을 −1~+1로 자른 뒤 비중만큼 점수로 바꿔 더함(0 = 가장 나쁨, 중간 = 50).<br>
+    ① 매출 성장 가속 25 = (이번 분기 전년 대비 성장률 − 직전 분기 성장률) ÷ 10%p · ② 가이던스 상향 비율 15 = (상향 − 하향) ÷ 회사 수 · ③ 다음 분기 가이던스 성장 15 = (다음 분기 가이던스 중간값 ÷ 이번 분기 − 1) ÷ 15% · ④ 매출총이익률 방향 20 = 전 분기 대비 변화 ÷ 200bp · ⑤ 주가 반응 25 = 발표 다음 날 S&P500 대비 초과 ÷ 10%p.<br>
+    70+ 가속 · 55~69 유지 · 40~54 둔화 · 40 미만 꺾임 주의. 설계본 산식(가이던스 기류 30·수요 표현 25·설비투자 20·체인 건강 15·재고 10, 8분기 표준화)은 카드가 쌓이면 바꿈.</div></div>
+  <div class="grid g4">${fc}</div>
+  <div class="grid g2">
+    <div class="box"><h2>거시·심리 옆 패널 <span class="muted">(공동 풀 읽기만)</span></h2>
+      <div class="kv"><b>시장 국면</b><span>${esc(m.state || '—')} <span class="muted">(${esc(m.asof || '')}, Picker 시장 판정)</span></span><b>고점 대비</b><span>SPY ${pct(m.spy_dd)} · QQQ ${pct(m.qqq_dd)}</span><b>VIX</b><span>${fmt(m.vix)}</span><b>꼭지 점수</b><span>${esc(m.top_score)} (${esc(m.top_band)}) · 바닥 ${esc(m.bottom_band)}</span></div>
+      <div class="muted" style="margin-top:6px">산업 온도계가 낮은 이유의 상당 부분이 주가 반응 칸 — 시장 전체가 조정 중이라 '거시 탓'이 섞여 있음(S&P500 대비 초과로 일부만 걸러냄).</div></div>
+    <div class="box"><h2>매크로 보조판 16장 <span class="muted">core/series/us_macro_board.json</span></h2><div class="tw"><table><tr><th>지표</th><th>값</th><th>1주 변화</th><th>3년 위치</th></tr>${mac}</table></div></div>
+  </div>`;
+}
+
+// ---------- 관계도 ----------
+function renderGraph() {
+  const inv = new Set(D.edges.flatMap(e => [e.a, e.b]));
+  const col = t => {
+    if (cards[t]) return {memory: 1, network: 1, compute: 2, software: 3}[cards[t].group];
+    const sup = D.edges.some(e => e.a === t && e.type === 'supply' && cards[e.b]);
+    const cus = D.edges.some(e => e.b === t && e.type === 'supply' && cards[e.a]);
+    if (sup && !cus) return 0;
+    return 4;
+  };
+  const cols = [[], [], [], [], []];
+  [...inv].forEach(t => cols[col(t)].push(t));
+  const W = 1100, colX = [90, 330, 560, 790, 960];
+  const H = Math.max(520, Math.max(...cols.map(c => c.length)) * 38 + 80);
+  const pos = {};
+  cols.forEach((c, i) => {
+    c.sort((x, y) => (cards[x] ? 0 : 1) - (cards[y] ? 0 : 1) || NM(x).localeCompare(NM(y)));
+    c.forEach((t, j) => pos[t] = [colX[i], 60 + (j + .5) * (H - 80) / c.length]);
+  });
+  const watch = new Set(D.watch.map(w => w.ticker));
+  const edges = D.edges.map(e => {
+    const [x1, y1] = pos[e.a], [x2, y2] = pos[e.b];
+    const v = e.verdict;
+    const mx = (x1 + x2) / 2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${VC[v]}" stroke-opacity=".7" stroke-width="${1 + e.score / 22}" ${e.status.startsWith('후보') ? 'stroke-dasharray="5 4"' : ''} style="cursor:pointer" onclick="go({tab:'chain',edge:'${e.id}',filt:'all'})"><title>${esc(NM(e.a))} → ${esc(NM(e.b))} · ${e.score}점 · ${v}</title></path>`;
+  }).join('');
+  const nodes = [...inv].map(t => {
+    const [x, y] = pos[t], c = cards[t];
+    const r = c ? 15 : 8;
+    const fill = c ? ({memory: '#7a4dff', network: '#00a3a3', compute: '#1f5eff', software: '#e08a00'}[c.group]) : '#c9c7bf';
+    const anchor = x > W / 2 ? 'start' : 'end';
+    const tx = x > W / 2 ? x + r + 5 : x - r - 5;
+    const r3 = D.r3[t] ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="none" stroke="#d1372c" stroke-width="2" stroke-dasharray="3 2"><title>R3 경고: ${esc(D.r3[t].join(' / '))}</title></circle>` : '';
+    return `<g class="node" onclick="${c ? `go({tab:'card',tk:'${t}'})` : `go({tab:'chain',filt:'all',edge:null})`}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${watch.has(t) ? '#1d1d1f' : '#fff'}" stroke-width="${watch.has(t) ? 3 : 1.5}"/>${r3}<text x="${c ? x : tx}" y="${c ? y + r + 14 : y + 4}" font-size="${c ? 13 : 11.5}" font-weight="${c ? 700 : 400}" text-anchor="${c ? 'middle' : anchor}" fill="#1d1d1f">${esc(NM(t))}</text></g>`;
+  }).join('');
+  const heads = ['공급처(10-K·언급)', '메모리·저장 / 연결', 'AI 컴퓨트', '소프트웨어(AI 활용)', '고객·협력·경쟁'].map((h, i) => `<text x="${colX[i]}" y="24" font-size="12.5" text-anchor="middle" fill="#6e6e73">${h}</text>`).join('');
+  $('#p-graph').innerHTML = `<div class="box"><h2>관계도 — 공급처 → 회사 → 고객</h2>
+    <div class="legend"><span><i class="sw" style="background:#1f5eff"></i>AI 컴퓨트</span><span><i class="sw" style="background:#00a3a3"></i>네트워킹·연결</span><span><i class="sw" style="background:#7a4dff"></i>메모리·저장</span><span><i class="sw" style="background:#e08a00"></i>소프트웨어</span><span>굵은 테두리 = 교차 기업</span><span>선 굵기 = 신뢰도 점수 · 점선 = 후보 · 색 = 판정</span><span>빨간 점선 고리 = R3 재고·채권 경고</span></div>
+    <div class="legend">${Object.entries(VC).map(([k, v]) => `<span><i class="sw" style="background:${v}"></i>${k}</span>`).join('')}</div>
+    <div class="muted">점을 누르면 기업 카드, 선을 누르면 근거·점수로 갑니다. '← 이전으로'로 돌아옵니다.</div>
+    <div class="tw"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:760px;background:#fbfaf7;border-radius:10px">${heads}${edges}${nodes}</svg></div></div>`;
+}
+
+// ---------- 과거 기록·합 맞춤 ----------
+function spark(vals) {
+  const v = vals.filter(x => x != null); if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), w = 90, h = 24;
+  const pts = vals.map((x, i) => x == null ? null : `${(i / (vals.length - 1) * w).toFixed(1)},${(h - (x - mn) / (mx - mn || 1) * h).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="#1f5eff" stroke-width="1.6"/></svg>`;
+}
+function renderHist() {
+  const c = cards[state.tk] || D.cards[0], h = D.history[c.ticker];
+  const q = h.quarters;
+  const rows = q.map(x => `<tr><td>${x.end}${x.note ? ' <span class="badge b-mid">' + esc(x.note) + '</span>' : ''}</td><td class="n">${usd(x.revenue)}</td><td class="n">${pct(x.yoy)}</td><td class="n">${x.gm == null ? '—' : fmt(x.gm) + '%'}</td><td class="n">${x.om == null ? '—' : fmt(x.om) + '%'}</td><td class="n">${x.eps == null ? '—' : '$' + fmt(x.eps, 2)}</td></tr>`).join('');
+  const fit = (D.fit || []).map(f => `<div class="box"><h3>${esc(f.card_id)} — 계정 A 카드 vs 계정 B 카드</h3>
+     <div class="tw"><table><tr><th>숫자 칸</th><th>A</th><th>B</th><th>일치</th></tr>${f.numbers.map(r => `<tr><td>${r.item}</td><td class="n">${esc(r.a ?? '—')}</td><td class="n">${esc(r.b ?? '—')}</td><td>${r.match == null ? '<span class="muted">비교 불가</span>' : r.match ? '<span class="ok">✓</span>' : '<span class="no">✗</span>'}</td></tr>`).join('')}</table></div>
+     <div class="kv" style="margin-top:8px"><b>주장 겹침</b><span>${f.claims_overlap}쌍 (A ${f.claims_a} · B ${f.claims_b}, 인용 낱말 50% 이상 같으면 같은 주장)</span>
+     <b>언급 회사</b><span>공통 ${esc(f.mentions_common.join(', ') || '없음')} · A만 ${esc(f.mentions_a.filter(x => !f.mentions_common.includes(x)).join(', '))} · B만 ${esc(f.mentions_b.filter(x => !f.mentions_common.includes(x)).join(', '))}</span>
+     <b>tone</b><span>${Object.entries(f.tone).map(([k, v]) => `${k}: A ${esc(v.a)} / B ${esc(v.b)} ${v.match ? '✓' : '✗'}`).join(' · ')}</span>
+     <b>B 인용 정확도</b><span>원문 일치 ${f.b_quote_match}/${f.b_n} · 위치 맞음 ${f.b_loc_ok}/${f.b_n} · 15단어 미만 ${f.b_len_ok}/${f.b_n}</span></div></div>`).join('')
+    || `<div class="box"><h3>합 맞춤 — MU FY2026 4분기(교차 카드)</h3><div class="muted">계정 B 카드가 아직 안 들어옴(오늘 B 실행기 07·09·12·15·18시 뒤 seoks-ledger <code>radar/cards/b/</code>). 들어오면 이 칸이 숫자 일치·주장 겹침·tone 일치·인용 위치 정확도 표로 채워집니다. 계정 A 쪽 MU 카드는 이미 있음(기업 카드 탭).</div></div>`;
+  const cross = (D.cross || []).map(x => `<div class="box"><h3>${esc(NM(x.ticker))} — GPT 독립 판정과 비교 <span class="badge ${x.agreement >= .85 ? 'b-up' : 'b-mid'}">일치율 ${Math.round(x.agreement * 100)}% · ${esc(x.status)}</span></h3>
+     <div class="tw"><table><tr><th>주제</th><th>A(카드)</th><th>GPT</th><th></th><th>GPT 이유</th></tr>${x.topics.map(t => `<tr><td>${TOP[t.topic]}</td><td>${esc(t.a)}</td><td>${esc(t.gpt)}</td><td>${t.score === 1 ? '<span class="ok">✓</span>' : t.score ? '<span class="man">½</span>' : '<span class="no">✗</span>'}</td><td class="muted">${esc(t.gpt_why)}</td></tr>`).join('')}</table></div>
+     <div class="muted">언급 회사: A ${x.mentions_a.length}곳 중 ${x.mentions_hit.length}곳을 GPT도 적음(GPT는 ${x.gpt_mentions_n}곳 적음). 일치율 = (주제 방향 일치 + 언급 일치) ÷ 비교 항목 수(설계 3-4). 85% 아래면 사람 확인 목록.</div></div>`).join('');
+  $('#p-hist').innerHTML = `<div class="box">${picker()}</div>
+   <div class="grid g2"><div class="box"><h2>${esc(c.name)} 분기 숫자 <span class="muted">(SEC XBRL, 최근 8분기)</span></h2>
+     <div class="chips"><span class="badge">매출 ${spark(q.map(x => x.revenue))}</span><span class="badge">매출총이익률 ${spark(q.map(x => x.gm))}</span></div>
+     <div class="tw"><table><tr><th>분기 말</th><th>매출</th><th>전년 대비</th><th>총이익률</th><th>영업이익률</th><th>EPS</th></tr>${rows}</table></div></div>
+     <div class="box"><h2>가이던스 기록</h2><div class="kv"><b>지난번 낸 이번 분기 가이던스</b><span>${usd(c.numbers.guide_prev_mid)} → 실제 ${usd(c.numbers.revenue)} (${pct(c.numbers.beat_vs_guide_pct)})</span><b>이번에 낸 다음 분기</b><span>${usd(c.numbers.guide_revenue_mid)} (${pct(c.numbers.guide_next_vs_actual_pct)})</span><b>연간·내년</b><span>${esc(c.numbers.fy_change || '—')}</span></div>
+     <h3>직전 분기 카드(계정 B)</h3>${h.b_prev ? `<div class="muted">${esc(JSON.stringify(h.b_prev.tone))}</div><ul>${(h.b_prev.claims || []).map(x => `<li>${esc(x.text)} <span class="q">“${esc(x.quote)}”</span> <span class="loc">${esc(x.where)}</span></li>`).join('')}</ul>` : '<div class="muted">아직 없음 — B가 쓰면 자동으로 붙음</div>'}</div></div>
+   <h2 style="font-size:17px;margin:16px 4px 8px">합 맞춤 — 계정 A·B가 같은 틀·같은 판단으로 쓰는가</h2>${fit}
+   <h2 style="font-size:17px;margin:16px 4px 8px">교차검증 — GPT가 따로 본 판정과 맞는가</h2>${cross}`;
+}
+
+function render() {
+  tabs();
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + state.tab));
+  ({card: renderCard, chain: renderChain, face: renderFace, graph: renderGraph, hist: renderHist})[state.tab]();
+}
+(function init() {
+  fromHash();
+  history.replaceState(state, '', location.hash || '#card/NVDA');
+  lead(); render();
+})();
+</script>
+</body>
+</html>
