@@ -78,7 +78,7 @@ function hotItem(h, i, N, wide) {
 const VIEW_MARK = {up: ['▲', '상향', 'up'], down: ['▼', '하향', 'down'], keep: ['–', '유지', ''], hold: ['–', '유지', ''], new: ['●', '신규', ''], none: ['', '', '']};
 function streetCard(s, N) {
   const v = VIEW_MARK[s.target_dir || s.view] || VIEW_MARK.none, ch = s.target_chg_pct ?? (s.report && s.report.target_chg_pct);
-  const chHtml = ch == null || ch === '' || ch === 0 ? '' : typeof ch === 'number' ? `<span class="num ${cls(ch)}">${pct(ch, 1)}</span>` : fillNums(String(ch), N);
+  const chHtml = ch == null || ch === '' || ch === 0 || /숫자 빠짐/.test(ch) ? '' : typeof ch === 'number' ? `<span class="num ${cls(ch)}">${pct(ch, 1)}</span>` : fillNums(String(ch), N);
   const diff = s.same_as_us === false || s.vs_us === 'diff';
   return `<article class="bf-st ${diff ? 'diff' : ''}">
     <p class="who"><b>${esc(s.broker || s.house || '')}</b>${s.grade ? `<span class="g">${esc(s.grade)}</span>` : ''}${diff ? '<span class="bf-chip dif">우리와 다름</span>' : s.same_as_us === true ? '<span class="bf-chip same">우리와 같음</span>' : ''}</p>
