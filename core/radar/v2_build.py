@@ -36,8 +36,7 @@ SECTOR_KO = {'Technology': '기술', 'Communication Services': '통신·인터�
              'Basic Materials': '소재', 'Real Estate': '부동산', 'Utilities': '유틸리티'}
 EXTRA8 = {'MRVL': ('Marvell Technology', 'Technology'), 'CRDO': ('Credo Technology', 'Technology'), 'NTAP': ('NetApp', 'Technology'),
           'CRM': ('Salesforce', 'Technology'), 'SNOW': ('Snowflake', 'Technology'), 'MDB': ('MongoDB', 'Technology')}
-PRE_QA = set('AAPL NVDA MSFT GOOGL AMZN TSM SPCX META TSLA AVGO LLY WMT SKHY JPM MU V AMD JNJ CRM MRVL CRDO NTAP SNOW MDB'.split())
-# ↑ 문답 요지를 미리 만들어 내장하는 곳(석스님 12/8 08:34 — 시총 20위 + 처음 8개사). 나머지는 문답 목록만, 누르면 qa_api.
+from qa_check import PRE_QA  # 문답 요지를 미리 만드는 곳(시총 20위 + 처음 8개사)
 NONE_WHY = {'BRK-A': '버크셔는 실적 콜을 열지 않는다(연례 주주총회만) — 분기 숫자만 본다',
             'ANT': '비상장 시절 자료뿐 — 상장사 실적 콜 녹취가 아직 없다'}
 REL_KO = {'customer': '고객', 'supplier': '공급처', 'partner': '협력사', 'competitor': '경쟁사', 'supply': '공급', 'investment': '투자'}
@@ -348,7 +347,7 @@ def main():
         fq = c.get('fq') or ''
         m = re.match(r'FY(\d{4})Q(\d)', fq)
         qa = []
-        pre = tk in PRE_QA and c.get('qa_style_ok', True)
+        pre = tk in PRE_QA and bool(c.get('qa_style_ok'))
         if pre:
             for it in c.get('qa') or []:
                 qa.append({'n': it.get('n'), 'topic': it.get('topic'), 'asker': it.get('asker'), 'firm': it.get('firm_ko') or it.get('firm'),
@@ -418,6 +417,15 @@ def main():
            'companies': companies}
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # 공개판(석스님 12/8 08:49): 어닝콜 해석(준비 발언 요지·문답 풀이)은 빼고 문답 목록(순번·주제·질문자·소속·답한 사람)만
+    pub = json.loads(json.dumps(out))
+    for co in pub['companies'].values():
+        if co.get('prepared') is not None:
+            co['prepared_n'] = len(co['prepared'])
+            co['prepared'] = []
+        co['qa'] = [{k: x.get(k) for k in ('n', 'topic', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qa') or []]
+        co.pop('qa_pre', None)
+    json.dump(pub, open(os.path.join(a.out, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump({'asof': a.asof, 'by': signals}, open(os.path.join(a.out, 'signals.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"회사 {len(companies)} · 카드 {len(rep)} · {season}")
     for c in rep:

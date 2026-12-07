@@ -126,17 +126,22 @@ def run_gemini(instr, data, timeout_s):
     text = instr + '\n[입력 JSON]\n' + json.dumps(data, ensure_ascii=False)
     err = ''
     for model in models:
-        for mo in (65536, 32768):
+        for mo, think in ((65536, True), (65536, False), (32768, False)):
             if left() < 90:
                 return {'error': (err + ' / ' if err else '') + '시간 예산 다 씀'}
-            body = {'contents': [{'parts': [{'text': text}]}],
-                    'generationConfig': {'temperature': 0.2, 'maxOutputTokens': mo, 'responseMimeType': 'application/json'}}
+            gc = {'temperature': 0.2, 'maxOutputTokens': mo, 'responseMimeType': 'application/json'}
+            if think:  # 생각 토큰이 출력 한도를 먹어 잘린 일(12/8 NVDA v2 — 생각 6.3만)을 막음
+                gc['thinkingConfig'] = {'thinkingBudget': 8192}
+            body = {'contents': [{'parts': [{'text': text}]}], 'generationConfig': gc}
             try:
                 res = gem_req(f'{GEM_BASE}/models/{model}:generateContent?key={key}', body, timeout=min(timeout_s, max(90, int(left()))))
                 cand = (res.get('candidates') or [{}])[0]
                 txt = ''.join(p.get('text', '') for p in (cand.get('content') or {}).get('parts', []) if not p.get('thought'))
                 data_out = jfrom(txt)
                 use = res.get('usageMetadata') or {}
+                if data_out is not None and cand.get('finishReason') == 'MAX_TOKENS':
+                    err = f'{model}: 출력 한도에서 잘림'
+                    break
                 if data_out is not None:
                     return {'data': data_out, 'model': model, 'finish': cand.get('finishReason'),
                             'usage': {k: use.get(k) for k in ('promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount', 'totalTokenCount')}}
@@ -144,8 +149,8 @@ def run_gemini(instr, data, timeout_s):
                 break
             except urllib.error.HTTPError as e:
                 err = f'{model}: HTTP {e.code}'
-                if e.code == 400 and mo == 65536:
-                    continue  # 출력 한도가 큰 탓일 수 있음 — 한 번 줄여서
+                if e.code == 400:
+                    continue  # 생각 설정·출력 한도 탓일 수 있음 — 설정을 바꿔 다시
                 if e.code == 429:
                     time.sleep(20)
                 break

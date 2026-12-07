@@ -17,6 +17,8 @@ GPT 대조: 같은 키에 gpt 초안이 있으면 Gemini 초안과 숫자 겹침
 import argparse, datetime as dt, glob, json, os, re, sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
+# 문답 요지를 미리 만들어 두는 곳(석스님 12/8 08:34 — 시총 20위 + 처음 8개사). 나머지는 누를 때 qa_api가 Sonnet으로.
+PRE_QA = set('AAPL NVDA MSFT GOOGL AMZN TSM SPCX META TSLA AVGO LLY WMT SKHY JPM MU V AMD JNJ CRM MRVL CRDO NTAP SNOW MDB'.split())
 YEARS = set(range(1990, 2041))
 CONTR = [("we're", 'we are'), ("they're", 'they are'), ("you're", 'you are'), ("it's", 'it is'), ("that's", 'that is'),
          ("there's", 'there is'), ("we've", 'we have'), ("they've", 'they have'), ("i've", 'i have'), ("we'll", 'we will'),
@@ -327,6 +329,9 @@ def main():
                 if not fs:
                     continue
                 d = json.load(open(fs[-1], encoding='utf-8'))
+                if isinstance(d.get('result'), list):  # 목록만 돌려준 답
+                    r0 = d['result']
+                    d['result'] = r0[0] if (len(r0) == 1 and isinstance(r0[0], dict) and (part == 'card' or 'qa' in r0[0])) else ({'qa': r0} if part == 'qa' else {})
                 res = d.get('result') if isinstance(d.get('result'), dict) else {}
                 if (part == 'qa' and not isinstance(res.get('qa'), list)) or (part == 'card' and not any(k in res for k in ('prepared', 'claims', 'changed', 'tone'))):
                     rec[f'{part}.{who}'] = {'bad_shape': str(res.get('error') or list(res)[:4])[:120]}
@@ -371,7 +376,7 @@ def main():
         report['keys'][key] = rec
         # 다시 쓰기 계획
         if plan is not None:
-            if 'qa' in best:
+            if 'qa' in best and key.split('-FY')[0] in PRE_QA:  # 문답 다시 쓰기는 미리 만드는 곳만
                 d, rows, missing, dup, v = best['qa']
                 npass = sum(1 for r in rows if not r['problems'])
                 if missing or dup or (rows and npass / max(1, len(c['qa'])) < a.min_pass):
@@ -387,8 +392,8 @@ def main():
                     if plan['redo'].get(k2, {}).get('v', 1) <= v:
                         plan['redo'][k2] = {'v': v + 1, 'who': 'gemini', 'note': '\n'.join(probs[:30])}
         # 최종본 쓰기(통과한 칸만, 틀린 인용은 비움)
-        if a.write and 'qa' in best:
-            d, rows, missing, dup, v = best['qa']
+        if a.write and ('qa' in best or 'card' in best):
+            d, rows, missing, dup, v = best.get('qa') or ({'result': {'qa': []}, 'model': None}, [], [], [], 0)
             rmap = {r.get('n'): r for r in rows}
             qa = []
             for it in sorted(d['result']['qa'], key=lambda x: x.get('n') or 0):
@@ -407,6 +412,7 @@ def main():
             fin = {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'src': c.get('src'),
                    'prev_src': (c.get('prev') or {}).get('src'), 'model': d.get('model'), 'draft_v': v,
                    'checked_at': report['at'], 'n_blocks': len(c['qa']), 'missing': missing, 'qa': qa,
+                   'pre_qa': (c.get('ticker') or key.split('-FY')[0]) in PRE_QA,
                    'qa_style_ok': sum(1 for r in rows if any('1인칭' in p for p in r['problems'])) <= max(1, len(rows) // 10)}
             if 'card' in best:
                 cd, cc, cv = best['card']

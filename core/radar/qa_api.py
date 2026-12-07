@@ -6,11 +6,16 @@
 
   GET /radar/qa?call=<티커>-FY<연도>Q<분기>&n=<문답 번호>   → {ok, cached, model, item:{n,topic,asker,firm,q_short,q_ko,a_by,a_role,a_ko,quote,loc}}
   GET /radar/qa/health                                         → {ok, today, used, cap}
+  GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
+  POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api/radar, HttpOnly·Secure) — 기기마다 기억
+  (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
 - 입력은 콜 id·문답 번호뿐. 원문은 서버의 비공개 장부 사본(<ledger>/radar/calls_in/<id>.json)에서 읽는다. 원문은 돌려주지 않는다.
 - 모델은 core/models/roles.json의 tiers.work.model(지금 Sonnet). 키는 환경 변수 ANTHROPIC_API_KEY(값은 어디에도 쓰지 않음).
 - 저장: <ledger>/radar/qa_cache/<id>/<n>.json — 있으면 그대로 돌려줌. --push면 저장 뒤 장부에 커밋·푸시(묶어서).
 - 하루 상한(KST) 기본 300회 — 넘으면 429. 같은 문답을 동시에 두 번 부르지 않음(잠금).
-- 듣는 곳은 127.0.0.1만(공개 주소·Caddy 길은 석스님 확인 뒤 — 2026-12-08 지휘 본부).
+- 듣는 곳은 127.0.0.1만 — 밖에서는 Caddy(radar.3-34-169-45.sslip.io) → seoks.app/radar/·/api/radar/(Cloudflare Pages 함수가 넘김).
+- --gate: 비밀번호 문지기(석스님 12/8 08:40~46). 입력값 sha256을 PW_SHA256과 비교 → 맞으면 서명 쿠키 30일, 틀리면 비밀번호 화면만,
+  10분 안 5번 틀리면 10분 막음. /radar/ 화면(비공개 장부 radar/v2/index.html)과 /api/radar/qa 둘 다 쿠키 없이는 안 내줌(401).
   python3 core/radar/qa_api.py --ledger <seoks-ledger> [--port 8830] [--cap 300] [--state DIR] [--push] [--allow-origin URL]
   python3 core/radar/qa_api.py --ledger <L> --once NVDA-FY2027Q3 3     # 서버 없이 한 번(시험)
 표준 라이브러리만.
@@ -103,6 +108,17 @@ class Store:
     def cache_path(self, key, n):
         return os.path.join(self.L, 'radar', 'qa_cache', key, f'{n}.json')
 
+    def pre(self, key):
+        """미리 만든 요지(radar/calls_ko/<키>.json — 시총 20위+8개사, 3인칭 검사 통과분). 없으면 None."""
+        p = os.path.join(self.L, 'radar', 'calls_ko', key + '.json')
+        if not os.path.exists(p):
+            return None
+        try:
+            d = json.load(open(p, encoding='utf-8'))
+        except Exception:
+            return None
+        return d
+
     def call(self, key):
         p = os.path.join(self.L, 'radar', 'calls_in', key + '.json')
         return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
@@ -138,8 +154,17 @@ class Store:
                 self.dirty = paths + self.dirty
 
 
+KEY_FILE = None
+
+
+def api_key():
+    if KEY_FILE and os.path.exists(KEY_FILE):
+        return open(KEY_FILE).read().strip()
+    return os.environ.get('ANTHROPIC_API_KEY', '').strip()
+
+
 def claude(block, model, timeout=90):
-    key = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+    key = api_key()
     if not key:
         raise RuntimeError('ANTHROPIC_API_KEY 없음')
     body = {'model': model, 'max_tokens': 2500, 'system': SYSTEM,
@@ -156,6 +181,13 @@ def explain(store, key, n, model=None):
     """(상태 코드, 응답 dict)."""
     if not KEY_RE.match(key or '') or not (1 <= n <= 80):
         return 400, {'ok': False, 'error': '콜 id나 문답 번호가 틀림'}
+    pre = store.pre(key)
+    if pre and pre.get('qa_style_ok') and pre.get('pre_qa'):
+        it = next((x for x in pre.get('qa') or [] if x.get('n') == n), None)
+        if it:
+            item = {k: it.get(k) for k in ('n', 'topic', 'asker', 'q_short', 'q_ko', 'a_by', 'a_role', 'a_ko', 'quote')}
+            item['firm'], item['loc'] = it.get('firm_ko') or it.get('firm'), f'qa#{n}'
+            return 200, {'ok': True, 'cached': True, 'pre': True, 'model': pre.get('model'), 'item': item}
     cp = store.cache_path(key, n)
     if os.path.exists(cp):
         d = json.load(open(cp, encoding='utf-8'))
@@ -214,35 +246,131 @@ def explain(store, key, n, model=None):
         ev.set()
 
 
-def serve(store, port, allow_origin):
+# ───────────── 문지기(석스님 12/8 08:40~46: 비밀번호로 입장 — 해시만 둠, 평문 없음) ─────────────
+PW_SHA256 = '4f9f10b304cfe9b2b11fcb1387f694e18f08ea358c7e9f567434d3ad6cbd7fc4'
+COOKIE = 'radar_auth'
+COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1년
+FAIL_MAX, FAIL_WIN, BLOCK_S = 5, 600, 600   # 10분 안 5번 틀리면 10분 막음
+
+
+class Gate:
+    def __init__(self, state):
+        import hashlib, hmac, secrets
+        self.h, self.hmac, self.secrets = hashlib, hmac, secrets
+        p = os.path.join(state, 'cookie_secret')
+        if not os.path.exists(p):
+            old = os.umask(0o077)
+            open(p, 'w').write(secrets.token_hex(32))
+            os.umask(old)
+        self.secret = open(p).read().strip().encode()
+        self.fails = {}
+        self.lock = threading.Lock()
+
+    def check_pw(self, pw):
+        return self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
+
+    def make(self):
+        exp = str(int(time.time()) + COOKIE_DAYS * 86400)
+        sig = self.hmac.new(self.secret, exp.encode(), self.h.sha256).hexdigest()
+        return f'{exp}.{sig}'
+
+    def ok(self, cookie_header):
+        for part in (cookie_header or '').split(';'):
+            k, _, v = part.strip().partition('=')
+            if k == COOKIE and '.' in v:
+                exp, sig = v.split('.', 1)
+                good = self.hmac.new(self.secret, exp.encode(), self.h.sha256).hexdigest()
+                if exp.isdigit() and int(exp) > time.time() and self.hmac.compare_digest(sig, good):
+                    return True
+        return False
+
+    def blocked(self, ip):
+        with self.lock:
+            xs = [t for t in self.fails.get(ip, []) if time.time() - t < max(FAIL_WIN, BLOCK_S)]
+            self.fails[ip] = xs
+            recent = [t for t in xs if time.time() - t < FAIL_WIN]
+            return len(recent) >= FAIL_MAX and time.time() - xs[-1] < BLOCK_S
+
+    def fail(self, ip):
+        with self.lock:
+            self.fails.setdefault(ip, []).append(time.time())
+
+
+
+
+
+def serve(store, port, allow_origin, gate=None):
     class H(http.server.BaseHTTPRequestHandler):
-        def _send(self, code, obj):
-            b = json.dumps(obj, ensure_ascii=False).encode()
+        def _ip(self):
+            return (self.headers.get('CF-Connecting-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
+
+        def _raw(self, code, body, ctype, extra=None):
+            b = body if isinstance(body, bytes) else body.encode('utf-8')
             self.send_response(code)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Type', ctype)
             self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Robots-Tag', 'noindex')
             if allow_origin:
                 self.send_header('Access-Control-Allow-Origin', allow_origin)
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
             self.send_header('Content-Length', str(len(b)))
             self.end_headers()
             self.wfile.write(b)
 
+        def _send(self, code, obj, extra=None):
+            self._raw(code, json.dumps(obj, ensure_ascii=False), 'application/json; charset=utf-8', extra)
+
+        def _authed(self):
+            return gate is None or gate.ok(self.headers.get('Cookie'))
+
+        def do_POST(self):
+            u = urllib.parse.urlparse(self.path)
+            if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
+                return self._send(404, {'ok': False, 'error': '없는 길'})
+            ip = self._ip()
+            if gate.blocked(ip):
+                return self._send(429, {'ok': False, 'error': '여러 번 틀려서 10분 동안 막혔어요'})
+            n = min(int(self.headers.get('Content-Length') or 0), 2000)
+            raw = self.rfile.read(n).decode('utf-8', 'replace')
+            pw = ''
+            try:
+                pw = (json.loads(raw) or {}).get('pw', '')
+            except Exception:
+                pw = (urllib.parse.parse_qs(raw).get('pw') or [''])[0]
+            if gate.check_pw(pw):
+                ck = f'{COOKIE}={gate.make()}; Path=/api/radar; Max-Age={COOKIE_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax'
+                return self._send(200, {'ok': True, 'days': COOKIE_DAYS}, {'Set-Cookie': ck})
+            gate.fail(ip)
+            return self._send(401, {'ok': False, 'error': '비밀번호가 달라요'})
+
         def do_GET(self):
             u = urllib.parse.urlparse(self.path)
             q = urllib.parse.parse_qs(u.query)
-            if u.path.rstrip('/').endswith('/radar/qa/health'):
+            path = u.path.rstrip('/')
+            if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
                 return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
-            if u.path.rstrip('/').endswith('/radar/qa'):
+            if path.endswith('/radar/me'):
+                return self._send(200, {'ok': True, 'unlocked': self._authed()})
+            if path.endswith('/radar/qa') or path.endswith('/radar/prepared'):
+                if not self._authed():
+                    return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})
+                call = (q.get('call') or [''])[0]
+                if path.endswith('/radar/prepared'):
+                    if not KEY_RE.match(call):
+                        return self._send(400, {'ok': False, 'error': '콜 id가 틀림'})
+                    pre = store.pre(call)
+                    return self._send(200 if pre else 404, {'ok': bool(pre), 'items': (pre or {}).get('prepared') or []})
                 try:
                     n = int((q.get('n') or ['0'])[0])
                 except ValueError:
                     n = 0
-                code, obj = explain(store, (q.get('call') or [''])[0], n)
+                code, obj = explain(store, call, n)
                 return self._send(code, obj)
             return self._send(404, {'ok': False, 'error': '없는 길'})
 
-        def log_message(self, fmt, *args):  # 요청 기록은 짧게(키·원문 없음)
-            sys.stderr.write(f'{now():%H:%M:%S} {self.address_string()} {fmt % args}\n')
+        def log_message(self, fmt, *args):  # 요청 기록은 짧게(키·원문·비밀번호 없음)
+            sys.stderr.write(f'{now():%H:%M:%S} {fmt % args}\n')
 
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H)
     if store.push:
@@ -267,14 +395,18 @@ def main():
     ap.add_argument('--push', action='store_true')
     ap.add_argument('--allow-origin', default='')
     ap.add_argument('--once', nargs=2, metavar=('CALL', 'N'))
+    ap.add_argument('--gate', action='store_true', help='비밀번호 문지기 켬(/radar/ 화면·/api/radar/qa 모두 쿠키 필요)')
+    ap.add_argument('--key-file', help='ANTHROPIC_API_KEY 값만 든 파일(서비스용 — 값은 출력 안 함)')
     a = ap.parse_args()
+    global KEY_FILE
+    KEY_FILE = a.key_file
     store = Store(a.ledger, a.state, a.cap, a.push)
     if a.once:
         code, obj = explain(store, a.once[0], int(a.once[1]))
         print(code, json.dumps(obj, ensure_ascii=False, indent=1))
         store.flush()
         return
-    serve(store, a.port, a.allow_origin)
+    serve(store, a.port, a.allow_origin, Gate(a.state) if a.gate else None)
 
 
 if __name__ == '__main__':
