@@ -1,0 +1,713 @@
+{
+ "version": 1,
+ "asof": "2026-12-08",
+ "owner": "radar-chain",
+ "note": "실 정의. 마디 순서 = 수요 → 공급(화면 왼→오, 휴대폰 위→아래). steps 한 칸에 nodes가 둘 이상이면 갈래(같은 깊이에서 돈이 나뉘어 가는 곳). tickers 순서 = 대표 순서(마디 숫자·한마디는 앞에서부터 발표한 회사). home = 회사 한 장에서 보여 줄 기본 실/마디. private = 상장 안 된 회사(신호 없음, 이름만). home 값이 null = 실 밖(에너지·산업 등) — 회사 한 장에서 실 띠를 숨김. alias = 다른 이름으로 들어온 티커를 이 파일 티커로 바꿈.",
+ "chains": [
+  {
+   "id": "ai_infra",
+   "name": "AI 인프라",
+   "question": "AI 수요가 칩에서 전기까지 어디까지 번졌고, 어디가 막혔나",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "demand",
+       "name": "최종 수요",
+       "short": "수요",
+       "role": "AI를 쓰는 사람·기업 — 모델 회사 사용량",
+       "tickers": [
+        "ANT",
+        "OPENAI",
+        "XAI"
+       ],
+       "private": [
+        "ANT",
+        "OPENAI",
+        "XAI"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "software",
+       "name": "AI 소프트웨어",
+       "short": "소프트웨어",
+       "role": "AI를 제품에 넣어 파는 곳",
+       "tickers": [
+        "PLTR",
+        "CRM",
+        "NOW",
+        "SNOW",
+        "MDB"
+       ],
+       "to_chain": "ai_use"
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "cloud",
+       "name": "클라우드",
+       "short": "클라우드",
+       "role": "데이터센터를 짓는 곳 — 설비투자가 칩 수요",
+       "tickers": [
+        "MSFT",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "ORCL",
+        "CRWV",
+        "NBIS"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "chip",
+       "name": "AI 칩",
+       "short": "칩",
+       "role": "GPU·맞춤칩",
+       "tickers": [
+        "NVDA",
+        "AVGO",
+        "AMD",
+        "INTC"
+       ]
+      },
+      {
+       "id": "server",
+       "name": "서버·랙",
+       "short": "서버",
+       "role": "칩을 서버로 조립",
+       "tickers": [
+        "DELL",
+        "SMCI",
+        "2317.TW"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "foundry",
+       "name": "파운드리·패키징",
+       "short": "파운드리",
+       "role": "칩을 찍고 붙이는 곳",
+       "tickers": [
+        "TSM",
+        "INTC",
+        "AMKR"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "memory",
+       "name": "메모리",
+       "short": "메모리",
+       "role": "HBM·D램",
+       "tickers": [
+        "SKHY",
+        "MU",
+        "005930.KS"
+       ]
+      },
+      {
+       "id": "network",
+       "name": "연결",
+       "short": "연결",
+       "role": "칩·서버를 잇는 선·스위치·광",
+       "tickers": [
+        "MRVL",
+        "ANET",
+        "CRDO",
+        "CSCO",
+        "LITE",
+        "COHR",
+        "FN"
+       ]
+      },
+      {
+       "id": "storage",
+       "name": "저장",
+       "short": "저장",
+       "role": "데이터를 담는 곳",
+       "tickers": [
+        "NTAP",
+        "PSTG",
+        "WDC",
+        "STX"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "equip",
+       "name": "장비",
+       "short": "장비",
+       "role": "칩·메모리 공장 장비",
+       "tickers": [
+        "ASML",
+        "AMAT",
+        "LRCX",
+        "KLAC"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "power",
+       "name": "전력·냉각",
+       "short": "전력",
+       "role": "데이터센터에 전기·냉각",
+       "tickers": [
+        "VRT",
+        "GEV",
+        "ETN",
+        "CEG",
+        "VST"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai_use",
+   "name": "AI 활용",
+   "question": "누가 AI로 실제 돈을 벌기 시작했나",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "apps",
+       "name": "업무 앱",
+       "short": "업무앱",
+       "role": "AI 비서·에이전트를 파는 소프트웨어",
+       "tickers": [
+        "MSFT",
+        "PLTR",
+        "ORCL",
+        "SAP",
+        "CRM",
+        "IBM",
+        "NOW",
+        "INTU",
+        "ADBE"
+       ]
+      },
+      {
+       "id": "ads",
+       "name": "광고·추천",
+       "short": "광고",
+       "role": "AI로 광고·추천을 더 잘 맞히는 곳",
+       "tickers": [
+        "GOOGL",
+        "META",
+        "NFLX"
+       ]
+      },
+      {
+       "id": "device",
+       "name": "기기·비서",
+       "short": "기기",
+       "role": "손 안의 AI",
+       "tickers": [
+        "AAPL"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "data",
+       "name": "데이터·보안",
+       "short": "데이터",
+       "role": "AI가 쓰는 데이터를 담고 지키는 곳",
+       "tickers": [
+        "SNOW",
+        "MDB",
+        "CRWD",
+        "PANW"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "cloud",
+       "name": "클라우드 이용",
+       "short": "클라우드",
+       "role": "앱이 내는 클라우드 사용료",
+       "tickers": [
+        "AMZN",
+        "MSFT",
+        "GOOGL",
+        "ORCL"
+       ],
+       "to_chain": "ai_infra"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "consumer",
+   "name": "소비·결제",
+   "question": "사람들 지갑이 열리고 있나, 어디서 닫히나",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "pay",
+       "name": "결제망",
+       "short": "결제",
+       "role": "카드 결제액 — 소비 온도계",
+       "tickers": [
+        "V",
+        "MA",
+        "AXP"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "retail",
+       "name": "유통",
+       "short": "유통",
+       "role": "물건을 파는 가게",
+       "tickers": [
+        "WMT",
+        "COST",
+        "AMZN",
+        "HD"
+       ]
+      },
+      {
+       "id": "gadget",
+       "name": "기기·자동차",
+       "short": "기기",
+       "role": "큰돈 드는 물건",
+       "tickers": [
+        "AAPL",
+        "TSLA",
+        "TM"
+       ]
+      },
+      {
+       "id": "leisure",
+       "name": "외식·여가",
+       "short": "여가",
+       "role": "밖에서 쓰는 돈",
+       "tickers": [
+        "MCD",
+        "NFLX",
+        "BKNG",
+        "UBER"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "brand",
+       "name": "생활 브랜드",
+       "short": "브랜드",
+       "role": "가게에 물건을 대는 곳",
+       "tickers": [
+        "PG",
+        "KO",
+        "PEP",
+        "PM"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "name": "금융",
+   "question": "돈이 돌고 있나 — 대출·거래·보험 어디가 바쁜가",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "bank",
+       "name": "은행",
+       "short": "은행",
+       "role": "예금을 받아 대출",
+       "tickers": [
+        "JPM",
+        "BAC",
+        "WFC",
+        "C",
+        "HSBC",
+        "RY"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "market",
+       "name": "증권·운용",
+       "short": "증권",
+       "role": "거래·인수합병·자산운용",
+       "tickers": [
+        "GS",
+        "MS",
+        "SCHW",
+        "BX",
+        "KKR"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "insure",
+       "name": "보험·지주",
+       "short": "보험",
+       "role": "위험을 사는 곳",
+       "tickers": [
+        "BRK-A",
+        "PGR",
+        "CB"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "health",
+   "name": "헬스케어",
+   "question": "비만약 같은 새 수요가 약값을 내는 곳부터 공장까지 어디까지 번졌나",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "payer",
+       "name": "지불(보험·약국)",
+       "short": "지불",
+       "role": "약값·진료비를 내는 곳",
+       "tickers": [
+        "UNH",
+        "CVS",
+        "CI",
+        "ELV"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "pharma",
+       "name": "제약",
+       "short": "제약",
+       "role": "약을 만드는 곳",
+       "tickers": [
+        "LLY",
+        "NVO",
+        "JNJ",
+        "ABBV",
+        "MRK",
+        "AZN",
+        "AMGN",
+        "PFE",
+        "NVS"
+       ]
+      },
+      {
+       "id": "device",
+       "name": "의료기기",
+       "short": "기기",
+       "role": "수술 로봇·진단기기",
+       "tickers": [
+        "ISRG",
+        "ABT",
+        "BSX",
+        "SYK",
+        "MDT"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "tools",
+       "name": "생산 도구",
+       "short": "도구",
+       "role": "약 공장 장비·위탁생산",
+       "tickers": [
+        "TMO",
+        "DHR"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "home": {
+  "OPENAI": "ai_infra/demand",
+  "ANT": "ai_infra/demand",
+  "XAI": "ai_infra/demand",
+  "MSFT": "ai_infra/cloud",
+  "AMZN": "ai_infra/cloud",
+  "GOOGL": "ai_infra/cloud",
+  "META": "ai_infra/cloud",
+  "ORCL": "ai_infra/cloud",
+  "CRWV": "ai_infra/cloud",
+  "NBIS": "ai_infra/cloud",
+  "NVDA": "ai_infra/chip",
+  "AVGO": "ai_infra/chip",
+  "AMD": "ai_infra/chip",
+  "DELL": "ai_infra/server",
+  "SMCI": "ai_infra/server",
+  "2317.TW": "ai_infra/server",
+  "TSM": "ai_infra/foundry",
+  "AMKR": "ai_infra/foundry",
+  "MU": "ai_infra/memory",
+  "SKHY": "ai_infra/memory",
+  "005930.KS": "ai_infra/memory",
+  "MRVL": "ai_infra/network",
+  "ANET": "ai_infra/network",
+  "CRDO": "ai_infra/network",
+  "CSCO": "ai_infra/network",
+  "LITE": "ai_infra/network",
+  "COHR": "ai_infra/network",
+  "FN": "ai_infra/network",
+  "NTAP": "ai_infra/storage",
+  "PSTG": "ai_infra/storage",
+  "WDC": "ai_infra/storage",
+  "STX": "ai_infra/storage",
+  "ASML": "ai_infra/equip",
+  "AMAT": "ai_infra/equip",
+  "LRCX": "ai_infra/equip",
+  "KLAC": "ai_infra/equip",
+  "VRT": "ai_infra/power",
+  "GEV": "ai_infra/power",
+  "ETN": "ai_infra/power",
+  "CEG": "ai_infra/power",
+  "VST": "ai_infra/power",
+  "CRM": "ai_use/apps",
+  "NOW": "ai_use/apps",
+  "SAP": "ai_use/apps",
+  "INTU": "ai_use/apps",
+  "ADBE": "ai_use/apps",
+  "PLTR": "ai_use/apps",
+  "NFLX": "ai_use/ads",
+  "AAPL": "ai_use/device",
+  "SNOW": "ai_use/data",
+  "MDB": "ai_use/data",
+  "CRWD": "ai_use/data",
+  "PANW": "ai_use/data",
+  "V": "consumer/pay",
+  "MA": "consumer/pay",
+  "AXP": "consumer/pay",
+  "WMT": "consumer/retail",
+  "COST": "consumer/retail",
+  "HD": "consumer/retail",
+  "TSLA": "consumer/gadget",
+  "MCD": "consumer/leisure",
+  "BKNG": "consumer/leisure",
+  "UBER": "consumer/leisure",
+  "PG": "consumer/brand",
+  "KO": "consumer/brand",
+  "PEP": "consumer/brand",
+  "PM": "consumer/brand",
+  "JPM": "finance/bank",
+  "BAC": "finance/bank",
+  "WFC": "finance/bank",
+  "C": "finance/bank",
+  "GS": "finance/market",
+  "MS": "finance/market",
+  "SCHW": "finance/market",
+  "BX": "finance/market",
+  "KKR": "finance/market",
+  "BRK-A": "finance/insure",
+  "PGR": "finance/insure",
+  "CB": "finance/insure",
+  "UNH": "health/payer",
+  "CVS": "health/payer",
+  "CI": "health/payer",
+  "ELV": "health/payer",
+  "LLY": "health/pharma",
+  "NVO": "health/pharma",
+  "JNJ": "health/pharma",
+  "ABBV": "health/pharma",
+  "MRK": "health/pharma",
+  "AZN": "health/pharma",
+  "AMGN": "health/pharma",
+  "PFE": "health/pharma",
+  "ISRG": "health/device",
+  "ABT": "health/device",
+  "BSX": "health/device",
+  "SYK": "health/device",
+  "MDT": "health/device",
+  "TMO": "health/tools",
+  "DHR": "health/tools",
+  "INTC": "ai_infra/chip",
+  "IBM": "ai_use/apps",
+  "HSBC": "finance/bank",
+  "RY": "finance/bank",
+  "NVS": "health/pharma",
+  "TM": "consumer/gadget",
+  "XOM": null,
+  "CVX": null,
+  "SHEL": null,
+  "GE": null,
+  "RTX": null,
+  "SPCX": null,
+  "CAT": null,
+  "LIN": null,
+  "TXN": null
+ },
+ "names": {
+  "OPENAI": "OpenAI",
+  "ANT": "Anthropic",
+  "XAI": "xAI",
+  "MSFT": "마이크로소프트",
+  "AMZN": "아마존",
+  "GOOGL": "구글",
+  "META": "메타",
+  "ORCL": "오라클",
+  "CRWV": "코어위브",
+  "NBIS": "네비우스",
+  "NVDA": "엔비디아",
+  "AVGO": "브로드컴",
+  "AMD": "AMD",
+  "DELL": "델",
+  "SMCI": "슈퍼마이크로",
+  "2317.TW": "폭스콘",
+  "TSM": "TSMC",
+  "AMKR": "앰코",
+  "MU": "마이크론",
+  "SKHY": "SK하이닉스",
+  "005930.KS": "삼성전자",
+  "MRVL": "마벨",
+  "ANET": "아리스타",
+  "CRDO": "크레도",
+  "CSCO": "시스코",
+  "LITE": "루멘텀",
+  "COHR": "코히런트",
+  "FN": "파브리넷",
+  "NTAP": "넷앱",
+  "PSTG": "퓨어스토리지",
+  "WDC": "웨스턴디지털",
+  "STX": "씨게이트",
+  "ASML": "ASML",
+  "AMAT": "어플라이드",
+  "LRCX": "램리서치",
+  "KLAC": "KLA",
+  "VRT": "버티브",
+  "GEV": "GE버노바",
+  "ETN": "이튼",
+  "CEG": "컨스텔레이션",
+  "VST": "비스트라",
+  "CRM": "세일즈포스",
+  "NOW": "서비스나우",
+  "SAP": "SAP",
+  "INTU": "인튜이트",
+  "ADBE": "어도비",
+  "PLTR": "팔란티어",
+  "NFLX": "넷플릭스",
+  "AAPL": "애플",
+  "SNOW": "스노우플레이크",
+  "MDB": "몽고DB",
+  "CRWD": "크라우드스트라이크",
+  "PANW": "팔로알토",
+  "V": "비자",
+  "MA": "마스터카드",
+  "AXP": "아멕스",
+  "WMT": "월마트",
+  "COST": "코스트코",
+  "HD": "홈디포",
+  "TSLA": "테슬라",
+  "MCD": "맥도날드",
+  "BKNG": "부킹",
+  "UBER": "우버",
+  "PG": "P&G",
+  "KO": "코카콜라",
+  "PEP": "펩시코",
+  "PM": "필립모리스",
+  "JPM": "JP모건",
+  "BAC": "뱅크오브아메리카",
+  "WFC": "웰스파고",
+  "C": "씨티",
+  "GS": "골드만삭스",
+  "MS": "모건스탠리",
+  "SCHW": "슈왑",
+  "BX": "블랙스톤",
+  "KKR": "KKR",
+  "BRK-A": "버크셔",
+  "PGR": "프로그레시브",
+  "CB": "처브",
+  "UNH": "유나이티드헬스",
+  "CVS": "CVS",
+  "CI": "시그나",
+  "ELV": "엘레번스",
+  "LLY": "일라이릴리",
+  "NVO": "노보노디스크",
+  "JNJ": "존슨앤존슨",
+  "ABBV": "애브비",
+  "MRK": "머크",
+  "AZN": "아스트라제네카",
+  "AMGN": "암젠",
+  "PFE": "화이자",
+  "ISRG": "인튜이티브서지컬",
+  "ABT": "애보트",
+  "BSX": "보스턴사이언티픽",
+  "SYK": "스트라이커",
+  "MDT": "메드트로닉",
+  "TMO": "써모피셔",
+  "DHR": "다나허",
+  "3231.TW": "위스트론",
+  "INTC": "인텔",
+  "IBM": "IBM",
+  "HSBC": "HSBC",
+  "RY": "로열은행",
+  "NVS": "노바티스",
+  "TM": "도요타",
+  "XOM": "엑슨모빌",
+  "CVX": "셰브론",
+  "SHEL": "셸",
+  "GE": "GE에어로",
+  "RTX": "RTX",
+  "SPCX": "스페이스X",
+  "CAT": "캐터필러",
+  "LIN": "린데",
+  "TXN": "텍사스인스트루먼트"
+ },
+ "alias": {
+  "ANTHROPIC": "ANT",
+  "000660.KS": "SKHY",
+  "BRK.B": "BRK-A",
+  "BRK-B": "BRK-A",
+  "SAP.DE": "SAP"
+ }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실·관계도 부품 시험 — 실적 레이더 v2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  body{margin:0;background:#fff;font-family:Pretendard,-apple-system,sans-serif;color:#1d1d1f}
+  main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+  h2{font-size:13px;color:#6e6e73;font-weight:600;margin:34px 0 10px;letter-spacing:.02em}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#6e6e73}
+  .bar select{font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:1px solid #d2d2d7}
+  .box{border-top:1px solid #e5e5ea;padding-top:16px}
+  #out{font-size:12px;color:#6e6e73;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">자료: <code>chains.json</code> + <code id="src">radar.json</code> · 회사 <select id="pick"></select></div>
+  <h2>시작 화면 — 실 전체 (ChainRadar.thread)</h2>
+  <div class="box" id="thread"></div>
+  <h2>회사 한 장 — 실 위의 자리 (ChainRadar.mini)</h2>
+  <div class="box" id="mini"></div>
+  <h2>회사 한 장 — 얽힌 회사 (ChainRadar.graph)</h2>
+  <div class="box" id="graph"></div>
+  <div id="out"></div>
+</main>
+<script src="chain.js"></script>
+<script>
+(async function () {
+  const get = async (u) => { try { const r = await fetch(u, { cache: 'no-store' }); return r.ok ? r.json() : null; } catch (e) { return null; } };
+  const chains = await get('chains.json');
+  let radar = await get('radar.json'), src = 'radar.json';
+  if (!radar) { radar = await get('radar.stub.json'); src = 'radar.stub.json'; }
+  document.getElementById('src').textContent = src;
+  ChainRadar.use(chains);
+  const alias = chains.alias || {};
+  const K = (t) => alias[t] || t;
+  const comp = {};
+  Object.keys(radar.companies || {}).forEach((t) => { comp[K(t)] = radar.companies[t]; });
+  const reported = Object.keys(comp).filter((t) => comp[t].status === 'reported');
+  const sel = document.getElementById('pick');
+  sel.innerHTML = reported.map((t) => `<option value="${t}">${comp[t].ko || t} ${t}</option>`).join('');
+
+  function company(t) {
+    t = K(t);
+    if (!comp[t]) { document.getElementById('out').textContent = t + ' — 이 자료에 회사 한 장이 없음(신호 없음)'; }
+    sel.value = t;
+    const m = ChainRadar.mini(document.getElementById('mini'), chains, radar, t, { onPick: company });
+    const g = ChainRadar.graph(document.getElementById('graph'), (comp[t] && comp[t].links) || [], radar, { center: t, onPick: company });
+    document.getElementById('out').textContent = '돌려받은 문장 — 실: ' + (m.line || '(실 밖)') + ' / 관계도: ' + g.line;
+    if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  }
+  ChainRadar.thread(document.getElementById('thread'), chains, radar, { onPick: company });
+  sel.addEventListener('change', () => company(sel.value));
+  company(K(decodeURIComponent(location.hash.slice(1))) || 'NVDA');
+})();
+</script>
+</body>
+</html>
