@@ -25,6 +25,9 @@ FRED_SERIES = {  # id: (설명, 축·쓰는 곳)
     'VIXCLS': 'VIX', 'CPIAUCSL': '소비자물가(CPI)', 'UNRATE': '실업률', 'ICSA': '신규 실업수당 청구',
     # 12/8 O-hq-실적레이더: 실적 레이더 거시 배경(레이더는 새로 모으지 않고 풀에서 읽음)
     'BAMLC0A0CM': '투자등급 회사채 스프레드', 'RSAFS': '소매판매', 'GACDFSA066MSFRBPHI': '필라델피아 연준 제조업 지수(ISM 대용)',
+    # 12/8 O-hq-Flow신선도 2: 풍향계 Flow가 FRED를 직접 부르지 않고 풀에서 읽게(seoks data/pool_map.json)
+    'EFFR': '연방기금 실효금리(영업일, DFF와 정의 다름)', 'M2SL': 'M2 통화량(월간)', 'TOTBKCR': '은행 신용 총액(H.8 주간)',
+    'NFCI': '시카고 연준 금융여건지수(주간)', 'VXVCLS': 'VIX 3개월(VIX3M)',
 }
 RELEASES = {10: 'CPI', 50: '고용보고서', 53: 'GDP', 54: '개인소득·PCE', 46: 'PPI', 9: '소매판매', 13: '산업생산',
             180: '주간 실업수당 청구', 101: 'FOMC 성명'}

@@ -410,11 +410,35 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:EFFR",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "연방기금 실효금리(영업일, DFF와 정의 다름)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:ICSA",
    "stage": "관찰",
    "src": "fred",
    "freq": "원천 주기",
    "note": "신규 실업수당 청구",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:M2SL",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "M2 통화량(월간)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:NFCI",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "시카고 연준 금융여건지수(주간)",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
@@ -442,6 +466,14 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:TOTBKCR",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "은행 신용 총액(H.8 주간)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:UNRATE",
    "stage": "관찰",
    "src": "fred",
@@ -455,6 +487,14 @@
    "src": "fred",
    "freq": "원천 주기",
    "note": "VIX",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:VXVCLS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "VIX 3개월(VIX3M)",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {

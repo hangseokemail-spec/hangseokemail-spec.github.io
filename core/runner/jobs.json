@@ -186,7 +186,7 @@
     "theirs": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): FRED 지표 14개·발표 일정 30일 + Nasdaq 실적 달력 14일·EPS 추정치 사진"
+   "note": "새 판 3번(12/2): FRED 지표 22개(12/8 Flow용 EFFR·M2SL·TOTBKCR·NFCI·VXVCLS 더함)·발표 일정 30일 + Nasdaq 실적 달력 14일·EPS 추정치 사진"
   },
   {
    "name": "feed-industry",
@@ -1172,6 +1172,30 @@
    "where_why": "키(FRED·Finviz) 필요, 가벼움",
    "mem_mb": 180,
    "mem_src": "keys-work-signal과 같음(추정, pandas)"
+  },
+  {
+   "name": "flow-late",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 19 * * *",
+    "20 23 * * *"
+   ],
+   "cmd": [
+    "python3 core/tools/flow_late.py --state \"$RUNNER_ROOT/state\""
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "Flow 지표 늦음 편지 {kst_date}"
+   },
+   "note": "O-hq-Flow신선도 2(12/8): seoks data/runs/flow_fresh.json의 late가 저녁 seoks-flow-sync(18:40·22:40) 뒤에도 남으면 전략실 편지 한 장(원천 문제/연결 문제 구분·대안, 하루 한 장 — state/flow_late_seen.json). 토큰 0.",
+   "where": "server",
+   "where_why": "서버 seoks 사본(repos/all/seoks@main)을 읽음 — 없으면 공개 주소",
+   "mem_mb": 20,
+   "mem_src": "추정"
   },
   {
    "name": "seoks-macro-db",
