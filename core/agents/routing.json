@@ -1,0 +1,26 @@
+{
+ "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
+ "updated": "2026-12-09 05:35 전략실",
+ "switch_rule": {
+  "min_samples": 6,
+  "adopt_gap_pp": 15,
+  "error_rate_max": 0.2,
+  "late_rate_max": 0.2,
+  "cost_note": "같은 품질이면 구독(제미나이·GPT) > API 달러 > 세션",
+  "how": "후보(alt)와 번갈아 일부(약 1/3)를 보내 비교 표본을 늘 만든다. 채택률이 alt보다 15%p 넘게 낮거나 오류·늦음 20% 넘으면 primary와 alt를 바꾸고 바꾼 기록을 log에 한 줄 + 일요일 보고에 한 줄. GPT는 2026-12-21부터 자리 없음 — 그 전에 자동으로 alt로 넘김."
+ },
+ "jobs": {
+  "digest_classify": {"what": "브리프 소화 분류(정리층 덩이 → 카드 초안)", "primary": "gemini:neon", "alt": "claude_api:work"},
+  "report_card": {"what": "리포트·어닝콜 1차 카드", "primary": "gemini:neon", "alt": "claude_api:work"},
+  "long_doc_extract": {"what": "어닝콜 전문·10-K 긴 원문 뽑기", "primary": "gemini:hydrogen", "alt": "claude_api:work"},
+  "korean_final": {"what": "한국어 최종 글(레이더 3줄·결정판 문장)", "primary": "claude_api:judge", "alt": "claude_session"},
+  "code_review": {"what": "코드 검토(오류·비효율·보안)", "primary": "both:gpt+gemini", "alt": "gemini:carbon", "until_gpt": "2026-12-20"},
+  "plan_review": {"what": "기획·설계 검토와 아이디어", "primary": "both:gpt+gemini", "alt": "gemini:orchestrator"},
+  "rebuttal": {"what": "반론·반대 근거·맞수 판단", "primary": "gpt", "alt": "gemini:neon", "until_gpt": "2026-12-20"},
+  "web_research": {"what": "웹 조사·원천 찾기", "primary": "gemini:orchestrator", "alt": "gpt"},
+  "numbers_xcheck": {"what": "발행 숫자 교차 확인", "primary": "both:gpt+gemini", "alt": "gemini:neon"},
+  "light_text": {"what": "가벼운 해설 글(TOP100·13F·단골)", "primary": "gemini:neon", "alt": "claude_api:fast"},
+  "council_seats": {"what": "협의체 외부 자리", "primary": "gpt x1-3 + gemini x1-3(서로 다른 모델)", "alt": "gemini x2-4"}
+ },
+ "log": []
+}
