@@ -27,6 +27,7 @@
 
 - 석스 브리프 예약 셋(12/7 밤 전략실): ① 소화 trig_01UWLHNPNA5akqCti6owrU6N(화~토 04:50·월~금 18:50, RUN-digest) · ② 의미 쓰기 trig_01SWsovMudWJHeSU7cFfooow(화~토 05:40, RUN-front) · ③ 판단·1면 trig_01YKHTYrAx5sEi9JoNfubcGz(화~토 06:57, RUN-judge) · ④ 석코노미 제작은 **계정 B 예약**(토 08:35, 목 21:03 증권가 중간 종합 — B 실행기가 12/10에 만듦), A는 토 09:20 점검·잠금 칸 예약만 — 원본 `core/seokonomy/PLAN.md`(12/8 13:15, 리포트 인뎁스 → 증권가 한 주 종합). 서버 brief-clean·precheck·lock(08:20, 12/8만 10:00 마감)·switch(08:22)·release(08:27). 원본 core/brief/CONTRACT.md
 - **브리프 윤문(12/9부터, 12/8 석스님)**: 내용 클로드 → `core/brief/tools/polish.py req`가 일감 통로(`core/agents/tasks/req/`, `rules:"polish"`)로 제미나이 agy 검토 → 클로드 판정(`apply`, 자리표·숫자 바뀐 칸은 코드가 막음). 핫이슈·반론 07:40~07:58(RUN-front 5-1) · 1면·Brief 08:00~08:14(RUN-judge 2-1) · 기록 `core/brief/polish/`. 제미나이가 늦으면 클로드 혼자 같은 기준(GUIDE)으로.
+- **두 번째 시각(12/8 17:09 석스님)**: 코드·검증·계획·윤문에 제미나이 의견을 한 번 받고 클로드가 최종 판단(싸우지 않음 — 받을 것만 받음). `core/tools/second_opinion.py`, 일감 통로 `rules:"review"`, 판정 기록 `core/agents/second_opinion.jsonl`. 규칙 hq.md 공통 규칙.
 - **화면 숫자 = 공동 풀 최신값(12/8 17:00 석스님)**: 석스님이 보는 모든 화면은 풀에서 코드로 읽는다(손 입력은 풀에 없을 때만). 첫 적용 Flow — B 일감 `core/b/inbox/20261208-1705-Flow-지표-신선도.md`.
 ## 0. 위키 운영 — 누가, 언제 고치나 (2026-12-01 선생님 "누가 하지? 갱신 주기는? 어떤 프로젝트에서 뭘 하든 위키에 등록되게")
 | 누가 | 언제 | 무엇을 |
