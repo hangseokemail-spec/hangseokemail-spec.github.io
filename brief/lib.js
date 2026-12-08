@@ -62,6 +62,9 @@ const GLOSS = {
   '국면': '모든 앱의 결과를 모아 정한 오늘 시장을 대하는 태도. 공격·확대·중립·축소·방어 다섯 단계.',
 };
 const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+// 숫자·영문에 붙은 말(25bp·13GW)은 풀이 단추로 쪼개지 않는다 — 단어 단위 줄바꿈이 깨짐
+const AN = /[0-9A-Za-z.%$]/;
+function at(txt, k, from) { for (let i = txt.indexOf(k, from); i >= 0; i = txt.indexOf(k, i + 1)) { if (!(i > 0 && AN.test(txt[i - 1])) && !AN.test(txt[i + k.length] || '')) return i; } return -1; }
 function gloss(root) {
   root.querySelectorAll('[data-g]').forEach(block => {
     const used = new Set();
@@ -71,7 +74,7 @@ function gloss(root) {
       const txt = node.nodeValue; let cursor = 0; const out = [];
       for (;;) {
         let best = null;
-        for (const k of GKEYS) { if (used.has(k)) continue; const i = txt.indexOf(k, cursor); if (i >= 0 && (!best || i < best.i)) best = {i, k}; }
+        for (const k of GKEYS) { if (used.has(k)) continue; const i = at(txt, k, cursor); if (i >= 0 && (!best || i < best.i)) best = {i, k}; }
         if (!best) break;
         out.push(txt.slice(cursor, best.i), {k: best.k});
         GKEYS.forEach(k => { if (best.k.includes(k)) used.add(k); });

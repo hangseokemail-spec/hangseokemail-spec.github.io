@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--brass);outline-offset:2px;border-radius:4px}
 .num{font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)}
-p,li,dd,.j{text-align:justify}
+p,li,dd,.j{text-align:justify;text-align-last:left;text-wrap:pretty;hyphens:manual}
 
 header.top{position:sticky;top:0;z-index:30;background:rgba(237,241,242,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
 .bar{max-width:1120px;margin:0 auto;padding:10px 20px 0;display:flex;align-items:center;gap:14px}
@@ -1004,7 +1004,7 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ln-side p{margin:4px 0}
 .ln-seeds{padding-left:20px}.ln-seeds i{font-style:normal;color:var(--mute);font-size:13px}
 @media (max-width:640px){.ln-sides{grid-template-columns:1fr}.ln-bar{margin-left:0}}
-.ln-ev span,.ln-t li,.ln-claim{text-align:left}
+.ln-ev span{text-align:left}
 
 /* ── 태블릿 우선(12/8 석스님 "아이패드 프로 사용하니까 태블릿에 최적화") — 기준 13형 1032·1376, 11형 834·1210 ── */
 .bf-meaning{display:flex;flex-direction:column}
@@ -1051,7 +1051,7 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ln-refs ol{margin:8px 0;padding-left:26px}.ln-refs li{margin:3px 0;scroll-margin-top:80px}.ln-refs a{color:var(--ink2)}
 .ln-refs li.on{background:#fff6dc}
 
-.ln-counter{margin:10px 0 0;padding:10px 12px;border-left:3px solid #a3341c;background:#fdf4f1;border-radius:0 10px 10px 0;font-size:14.5px;color:var(--ink2);text-align:left}
+.ln-counter{margin:10px 0 0;padding:10px 12px;border-left:3px solid #a3341c;background:#fdf4f1;border-radius:0 10px 10px 0;font-size:14.5px;color:var(--ink2)}
 .ln-counter b{display:block;color:#a3341c;font-size:13px;margin-bottom:2px}
 .ln-counter ul{margin:0;padding-left:18px}.ln-counter li{margin:3px 0;line-height:1.55}
 .ln-tl{text-align:left}
@@ -1064,7 +1064,7 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ln-what{font-weight:700;color:var(--ink);grid-column:2}
 .ln-thr{grid-column:2;color:var(--ink2);font-size:13.5px}
 @media (max-width:640px){.ln-tl section{grid-template-columns:1fr;gap:2px}}
-.ln-side p{text-align:left}
+
 
 /* Chart 12/8 21:19 — 작은 카드 2×5, 매수·매도 같은 크기, 한 화면에 */
 .ch-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0}
@@ -1079,7 +1079,7 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ch-two .ch-card .hd small{margin-left:auto;font-size:12.5px;font-weight:800}
 .ch-two .ch-card .gx,.ch-two .ch-card .cs{height:50px}
 .ch-two .ch-card .nog{padding:14px 0}
-.ch-odd{list-style:none;margin:0;padding:0;text-align:left}
+.ch-odd{list-style:none;margin:0;padding:0}
 .ch-odd li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px}
 .ch-odd a{text-decoration:none;color:var(--ink)}.ch-odd a b{font-size:15px;margin-right:6px}.ch-odd i{font-style:normal;font-size:12px;font-weight:800}
 .ch-odd i.up{color:var(--up)}.ch-odd i.down{color:var(--down)}
@@ -1089,12 +1089,18 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .bf-got{list-style:none;margin:0;padding:0;text-align:left}
 .bf-got li{display:grid;grid-template-columns:64px minmax(0,1fr) 54px 96px 96px;gap:8px;align-items:baseline;padding:7px 2px;border-top:1px solid var(--hair);font-size:14px}
 .bf-got .tk{font-size:15px}.bf-got .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bf-got .dd{color:var(--mute);font-size:12.5px}.bf-got i{font-style:normal;font-weight:800}
-.bf-calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.bf-call{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;text-align:left}
+.bf-calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
+.bf-call{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:12px 16px}
 .bf-call header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bf-call header b{font-size:16px}.bf-call header small{color:var(--mute);font-size:12.5px}
 .bf-call .tag{margin-left:auto;font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px;background:var(--panel);color:var(--ink2)}
 .bf-call ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.55}.bf-call li{margin:3px 0}
 .bf-call details{margin-top:4px;font-size:13px;color:var(--mute)}.bf-call summary{cursor:pointer}
 .bf-calls>.note{grid-column:1/-1}
 @media (max-width:640px){.bf-got li{grid-template-columns:56px 1fr 80px 80px}.bf-got .dd{display:none}}
-.bf-call li,.ch-odd span{text-align:left}
+
+
+/* 12/8 21:26 석스님: 문장은 양쪽 정렬·단어 단위 줄바꿈. 좁은 칸에서 단어 사이가 벌어지지 않게 칸을 넓히고 마지막 줄은 왼쪽 */
+.ln-chain li,.ln-counter li,.bf-call li,.ch-odd span,.ln-side p,.ln-thr,.ln-what{text-align:justify;text-align-last:left;word-break:keep-all;text-wrap:pretty}
+.ln-t .ln-claim,.lede{text-align:justify;text-align-last:left;text-wrap:pretty}
+@media (max-width:640px){.bf-calls{grid-template-columns:1fr}}
+@media (max-width:640px){.ln-t .ln-claim{font-size:18px;line-height:1.55}}

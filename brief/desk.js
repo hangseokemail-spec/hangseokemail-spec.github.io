@@ -391,9 +391,9 @@ B.desk = (e, sub) => {
 B.calls = async root => {
   const box = root.querySelector('.bf-calls'); if (!box) return;
   let R = null; try { R = await get('../radar/briefs.json'); } catch (e) {}
-  const cut = ymd(new Date(kst(new Date()).getTime() - 30 * 864e5));
+  const cut = '2026-12-01';   // 12/8 21:26 석스님: 12월 발표분부터 모은다(1월 시즌에 많아짐) — 너무 많아지면 그때 기간을 줄인다
   const L = ((R || {}).items || []).filter(x => (x.lines || []).length && String(x.call_date || '') >= cut).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)));
-  if (!L.length) { box.innerHTML = '<p class="note">최근 30일 정리된 어닝콜이 없다.</p>'; return; }
+  if (!L.length) { box.innerHTML = '<p class="note">12월 들어 정리된 어닝콜이 아직 없다.</p>'; return; }
   box.innerHTML = L.map(x => `<article class="bf-call" data-g><header><b>${esc(x.ko || x.ticker)}</b><small>${esc(x.ticker)} · ${esc(x.period || '')} · ${esc(sdate(x.call_date))}</small>${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}</header>
     <ul>${x.lines.slice(0, 3).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${x.lines.length > 3 ? `<details><summary>더 보기</summary><ul>${x.lines.slice(3).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}</article>`).join('')
     + `<p class="note"><a href="/radar/">실적 레이더</a>에서 전체 해석.</p>`;
