@@ -20,7 +20,7 @@
    "reset": {
     "dow": 3,
     "time": "07:00",
-    "note": "목요일 07:00 KST(석스님 12/7·12/8)"
+    "note": "목 07:00 KST"
    },
    "floor_pct": 10,
    "burn_before_reset_h": 48,
