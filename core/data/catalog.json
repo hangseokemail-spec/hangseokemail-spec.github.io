@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-08T18:21+09:00",
+ "updated": "2026-12-08T18:55+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -634,7 +634,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -663,7 +663,7 @@
      "name": "Seok's Bridge"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -692,7 +692,7 @@
      "name": "Seok's Bridge"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -721,7 +721,7 @@
      "name": "Paper·SEOKONOMY"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -762,7 +762,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -803,7 +803,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -824,7 +824,7 @@
    "hub": "core/series/ecos_m2.json",
    "read": "json core/series/ecos_m2.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_m2.json) · 코드 core/data/feed_ecos.py",
    "status": "그림자",
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -865,7 +865,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-07 18:20",
+   "last": "2026-12-08 18:21",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1487,7 +1487,7 @@
    ],
    "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
    "since": "2026-12-08",
-   "last": "2026-12-08 18:20",
+   "last": "2026-12-08 18:27",
    "max_age_h": 11.0,
    "fresh": "ok",
    "first_seen": "2026-12-08"
@@ -1515,7 +1515,7 @@
    ],
    "note": "FRED T5YIE·T5YIFR·DFII10",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:06",
+   "last": "2026-12-08 18:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1543,7 +1543,7 @@
    ],
    "note": "FRED WRESBAL·RRPONTSYD·ECBASSETSW·JPNASSETS·DEXUSEU·DEXJPUS + 뉴욕 연준 Markets API…",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:07",
+   "last": "2026-12-08 18:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1583,7 +1583,7 @@
    ],
    "note": "위 여섯 묶음 + us_cmdty·tga_daily 요약",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:07",
+   "last": "2026-12-08 18:33",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1611,7 +1611,7 @@
    ],
    "note": "FRED GDPNOW(+ 매 회차 찍어 둔 판, 2026-08~ ALFRED로 채움)",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:06",
+   "last": "2026-12-08 18:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1639,7 +1639,7 @@
    ],
    "note": "재무부 FiscalData Debt to the Penny + TreasuryDirect 입찰",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:07",
+   "last": "2026-12-08 18:33",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1812,7 +1812,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-08 07:08",
+   "last": "2026-12-08 18:45",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2093,7 +2093,7 @@
    ],
    "note": "CFTC TFF 공개 API(gpe5-46if) 13874A·209742·043602·098662",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:07",
+   "last": "2026-12-08 18:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2121,7 +2121,7 @@
    ],
    "note": "야후 ^MOVE·^VIX9D·^VIX·^VIX3M·^VIX6M(풀이 최신이면 풀)",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:06",
+   "last": "2026-12-08 18:32",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2238,7 +2238,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:31",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2355,7 +2355,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-08 07:07",
+   "last": "2026-12-08 18:45",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2389,7 +2389,7 @@
    ],
    "note": "Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-08 06:07",
+   "last": "2026-12-08 18:33",
    "max_age_h": 63.4,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2508,7 +2508,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-07 18:40",
+   "last": "2026-12-08 18:41",
    "max_age_h": 51.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2588,7 +2588,7 @@
    "source": "dramexchange",
    "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
    "note": "단계 관찰 · 예 dram:128gb_tlc",
-   "last": "2026-12-07 18:25",
+   "last": "2026-12-08 18:29",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2631,7 +2631,7 @@
    "source": "twse",
    "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
    "note": "단계 관찰 · 예 twse:rev_2303",
-   "last": "2026-12-07 18:25",
+   "last": "2026-12-08 18:29",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2728,7 +2728,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 17:52",
+   "last": "2026-12-08 18:54",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
