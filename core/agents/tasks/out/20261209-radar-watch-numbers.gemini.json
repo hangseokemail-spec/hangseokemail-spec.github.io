@@ -1,0 +1,116 @@
+{
+ "id": "20261209-radar-watch-numbers",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-radar-watch-numbers",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "started": "2026-12-09T06:08:40+09:00",
+ "finished": "2026-12-09T06:12:44+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "코드 우선·원문 대조 구조는 깔끔하지만, 정규식 경계 누락·공유 단위 미전파·단위 없는 가이던스 표·iXBRL 네임스페이스/cRPO 선택·Item 1A 빈 비교 대상 등 실제로 잘못된 숫자나 오경보를 만들 버그가 여럿 있습니다. (diff가 watch_numbers.py 378줄에서 잘려 그 앞부분만 검토했습니다.)",
+  "items": [
+   {
+    "where": "core/radar/sec_ixbrl.py:49-51 (num_text)",
+    "issue": "49줄에서 쉼표(,)를 먼저 전부 제거한 뒤 50줄에서 comma-decimal 형식을 검사하고 있어, 유럽식 소수점('1.234,56')이 '123456.0'처럼 100배 이상 커집니다.",
+    "suggest": "comma-decimal/numcommadecimal 분기를 쉼표 제거보다 앞으로 옮겨 해당 형식일 때만 replace('.', '').replace(',', '.')을 수행하고, else 분기에서 replace(',', '')를 수행하세요(비분리 공백 \\xa0 제거도 포함).",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/sec_ixbrl.py:80-107 (IX.handle_starttag/handle_endtag)",
+    "issue": "xbrli:context, xbrli:startdate 등 접두사가 붙은 태그명만 매칭합니다. 실제 SEC iXBRL 공시에서는 xbrli가 기본 네임스페이스여서 접두사 없는 <context>, <startdate>, <enddate>, <instant>가 자주 쓰이며, 이 경우 self.ctx가 비어 extract()가 조용히 no-ixbrl로 실패합니다.",
+    "suggest": "태그 비교에 local(tag)을 사용해 context/explicitmember/typedmember/startdate/enddate/instant/nonfraction을 모두 인식하고, 106줄도 tag.split(':')[1] 대신 local(tag).replace('date', '')로 바꾸세요.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/radar/sec_ixbrl.py:234-245 (extract, crpo_pct)",
+    "issue": "같은 기간 말의 RevenueRemainingPerformanceObligationPercentage 값을 (member, val)로 정렬해 첫 번째 값을 고릅니다. '12개월 내 65%'와 '이후 35%'처럼 차원 멤버가 같거나 비어 있는 복수 항목이 있으면 정렬 결과 더 작은 값(35%)이 cRPO 비율로 잘못 선택됩니다.",
+    "suggest": "축 멤버나 인접한 RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1에서 12개월(P1Y/P12M/NextTwelveMonths/OneYear)에 해당하는 항목을 우선 선별하고, 구분이 불가능하면 최소값 정렬 대신 문서 등장 순서를 유지하거나 cRPO를 비워 두세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/sec_ixbrl.py:121 (IX.handle_endtag)",
+    "issue": "표 셀 정리에서 단독 '(', ')', '%' 셀을 무조건 버립니다. 보도자료 HTML 표에서 음수를 <td>(</td><td>123</td><td>)</td>처럼 셀로 분리해 표기한 경우 부호가 사라져 손실이 흑자(+123)로 뒤집히며, '%' 셀 제거로 금액과 비율 구분 단서도 사라집니다.",
+    "suggest": "셀을 버리기 전에 바로 앞 셀이 '('이고 뒤 셀이 ')'이면 숫자 셀을 음수로 병합하고, 바로 뒤 셀이 '%'이면 숫자 셀에 '%'를 붙여 둔 뒤 빈 셀만 제거하세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/sec_ixbrl.py:292-353 (PR_ROWS, pr_numbers)",
+    "issue": "8-K 보도자료 표 추출에 세 가지 오인식 경로가 있습니다: (1) gross_margin_pct(^gross margin$)가 gross_profit보다 먼저 실행되고 0<abs(v)<=100만 검사해, 단위 billion/million 표의 '$45.2' 매출총이익 줄이 '45.2%' 마진으로 오인되고 gross_profit은 누락됩니다. (2) EPS 줄이 'Diluted net income per common share'처럼 정규식에 안 걸리면 바로 아래 가중평균 주식수 섹션의 'Diluted' 줄(예: 250백만 주, <=1000 통과)을 EPS로 오인합니다. (3) 현금흐름표의 capex는 괄호 음수('(1,250)')로 표기되는데 sec_numbers.py는 양수 기준(fcf = op_cash - capex)이라 부호가 어긋납니다.",
+    "suggest": "gross_margin_pct는 원본 셀에 '%'가 있거나 라벨에 'margin %/percentage'가 있을 때만 채우고, eps_diluted 정규식에 'common/loss' 변형을 추가하면서 직전 헤더가 'shares' 계열이면 건너뛰며, pr_numbers의 capex는 abs(v)로 양수 통일하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/watch_numbers.py:154 (MONEY), 255 (NUMS)",
+    "issue": "단위 그룹 (billion|million|...|B|M|K)?에 re.I가 적용되어 있는데 뒤쪽 단어 경계(\\b)가 없습니다. '$1.50 by Q4'는 '$1.5B'로, '1,250 multi-product customers'나 '300 key customers'는 m/k가 잡혀 USD 금액(1.25B/300K)으로 오인되고 count 항목이 탈락합니다.",
+    "suggest": "MONEY는 (?:(billion|million|B|M)\\b)?로, NUMS는 (?:(billion|million|thousand|B|M|K)\\b)?로 단어 경계를 추가하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/watch_numbers.py:162-209 (guides_by_code)",
+    "issue": "(1) 표 줄('Total revenue | $1,638.1 - $1,644.1')처럼 줄 자체에 million/billion이 없고 표 머리에만 단위가 있으면 1달러 단위로 계산($1,641)되어 하한 검증 없이 통과하고, 이번 분기 매출보다 낮다는 최우선 가이던스 하향 경보를 오발합니다. (2) 다음 분기 가이던스와 연간(FY) 가이던스를 구분하지 않고 먼저 나온 줄을 채택해, 분기 간 비교 시 4분기 합계와 1분기 값을 맞비교할 수 있습니다.",
+    "suggest": "표 줄(T)에는 sec_ixbrl.tab_scale 단위를 적용하고 매출 가이던스에는 최소 금액/직전 매출 대비 합리 범위 검증을 두세요. 또한 'full year|fiscal (?:year )?\\d{4}|FY\\d{2,4}' 문맥을 구분해 분기 가이던스를 우선 채택하고 연간 값과 섞이지 않게 분리하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/radar/watch_numbers.py:255-296 (numbers_in, read_pick)",
+    "issue": "(1) 289줄의 r'\\b(to|and|between|range|-|–)\\b'는 비단어 문자(-, –)에 \\b를 붙여 '$1,638 - $1,644 million'이나 '$1.50-$1.60' 같은 하이픈 범위를 매칭하지 못하고 하한값만 value로 반환합니다. (2) numbers_in()이 각 숫자를 따로 파싱해 '$1,638.1 to $1,644.1 million'을 [1638.1, 1644100000.0]으로 읽어 중간값이 실제의 절반(8.22억)으로 망가집니다. (3) NUMS가 음수 부호(-, 괄호)를 무시해 적자 EPS/영업이익 가이던스를 양수로 뒤집습니다. (4) 286줄의 ± 처리는 want == 'usd'로 제한되어 guide_gross_margin의 '± 50 basis points'가 lo/hi/mid로 계산되지 않습니다.",
+    "suggest": "289줄을 r'(?:\\b(?:to|and|between|range)\\b|[-–])'로 고치고, 범위의 첫 숫자에 단위가 없고 둘째 숫자에 million/billion이 있으면 같은 단위를 전파하세요. NUMS에 선택적 음수 부호/괄호를 반영하고, 286줄에 want == 'pct'와 pp 단위 폭 처리를 추가하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/watch_numbers.py:323-358 (item1a, risk_diff)",
+    "issue": "(1) 직전 10-K에서 item1a() 추출이 실패해 old_ps가 비어 있으면 risk_diff()에서 모든 문단의 유사도가 0.0이 되어 전체 문단이 'new'로 오판되고 오경보·불필요한 API 호출이 발생합니다. (2) item1a()의 시작/종료 정규식이 한 줄(^...$)에 제목 전체가 있어야만 매칭되어, HTML 변환 시 'Item 1A.'와 'Risk Factors'가 줄바꿈되면 빈 배열을 반환하고, 종료 마커(Item 1B/1C/2)가 어긋나면 rest[:400000]으로 MD&A까지 끌어와 O(N*M) 비교 시간과 오탐이 급증합니다.",
+    "suggest": "risk_diff() 시작 부분에서 not old_ps 또는 not new_ps이면 비교 불능으로 빈 결과를 반환하세요. item1a()는 항목 번호와 제목 사이의 줄바꿈을 허용하되, 종료 마커를 못 찾으면 400KB를 그대로 비교하지 말고 제한/경고 처리하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/radar/v2/app.html:608-612 (company)",
+    "issue": ".co-top.co2가 왼쪽 글·오른쪽 숫자 2단 배치인데, 기존 <div class=\"left\"> 뒤에 별도의 <div class=\"left\">를 하나 더 추가해 자식이 3개가 됩니다. 두 블록이 모두 있을 때 '이번 공시에서 눈에 띈 것'이 오른쪽 숫자 칸 자리를 밀어내 레이아웃이 깨지고, left가 비어 있고 notable만 있을 때는 co2 클래스가 붙지 않습니다.",
+    "suggest": "const hasLeft = left.length || (nb.lines || []).length; 로 co2 여부를 결정하고, 두 섹션을 하나의 <div class=\"left\"> 안에 함께 넣거나 WATCH_NUMBERS.md 의도대로 숫자 칸 위쪽에 배치하세요.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/radar/v2_build.py:349-362 (add_notable, make_public)",
+    "issue": "(1) call_date나 filed에 비표준 날짜 문자열(예: 어림 '쯤' 표기 등)이 들어오면 D.date.fromisoformat이 ValueError로 전체 빌드를 중단시킵니다. (2) make_public(out)이 이번 변경에 포함되지 않았는데, 공개용 객체가 허용 키 목록(allowlist) 방식이라면 co['notable']이 radar.public.json에서 조용히 빠집니다.",
+    "suggest": "add_notable의 날짜 파싱을 try/except ValueError로 감싸고, make_public(out)이 company 객체의 notable 필드를 그대로 통과시키는지 확인·추가하세요.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/radar/sec_numbers.py:47-59, 151-158, 200-228 (pool_series, build, derive_watch)",
+    "issue": "(1) 154-156줄에서 meta[k]['pool_diff'] = pv 직후 row[k] = pv로 덮어써, 원래 SEC 값이나 차이가 아니라 덮어쓴 풀 값 자체를 중복 저장합니다. (2) pool_series()가 모든 예외를 except Exception: return {}로 조용히 삼키고 호출마다 sys.path.insert(0, ...)를 중복 추가합니다. (3) derive_watch()가 cogs/rev를 > 0 대신 참/거짓으로만 검사해 음수일 때 부호가 뒤집힌 일수/비율이 나오고, r.get(k)가 0일 때 -100% 변화를 누락합니다.",
+    "suggest": "row[k] = pv 전에 meta[k]['sec_val'] = row[k]를 기록하고, pool_series는 sys.path 중복 삽입을 막으며 ImportError 외 예외는 stderr에 경고하세요. derive_watch에서는 cogs > 0, rev > 0 및 r.get(k) is not None and yago.get(k) > 0 조건을 사용하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/watch_numbers.py:72-112 (Sec.get, Sec.ex99)",
+    "issue": "(1) ex99()의 not it['name'].startswith('R') 조건은 XBRL 리포트(R1.htm 등)뿐 아니라 'Release.htm', 'Results.htm' 같은 정상 보도자료 파일도 제외하며, 정렬 정규식에서 'pr'이 'ex99-1'과 같은 우선순위(0)라 'presentation.htm'이 먼저 선택될 수 있습니다. (2) Sec.get()은 캐시 파일을 비원자적으로 써 중단 시 깨진 캐시가 남고, 429/503 재시도가 없으며, 기본 UA가 example.com이라 SEC 403 위험이 있습니다. 또한 기존 sec_docs.py의 SEC 조회/EX-99.1 기능과 겹칩니다.",
+    "suggest": "XBRL 제외를 not re.match(r'^R\\d+\\.htm$', it['name'])로 좁히고, 99[-_.]?1/ex991을 pr보다 높은 우선순위로 두거나 공시 index에서 EX-99.1을 직접 찾으세요. 캐시는 임시 파일+os.replace로 저장하고, 가능하면 sec_docs.py의 다운로드·첨부 탐색 함수를 재사용하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/watch_numbers.py:299-319 (api_picks)",
+    "issue": "units를 R(문단) 뒤에 T(표 줄) 순서로 합친 뒤 앞에서 60개만 자릅니다. 면책 조항(expect/outlook/anticipate)이 많은 긴 보도자료에서는 R만으로 60개가 차서 가이던스 표(T)가 API 입력에서 통째로 잘려 나갈 수 있습니다. 또한 API 응답 items 원소가 dict가 아닐 때의 방어가 없습니다.",
+    "suggest": "R과 T의 상한을 분리(예: R 최대 35개 + T 최대 25개)해 가이던스 표가 잘리지 않게 보장하고, 파싱 실패·비dict 항목을 방어하세요.",
+    "severity": "mid",
+    "confidence": 85
+   }
+  ]
+ }
+}
