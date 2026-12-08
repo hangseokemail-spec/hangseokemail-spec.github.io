@@ -1,0 +1,8 @@
+== 결과 폴더
+[
+{"Path":"[제미나이결과] 20261208-통로시험.txt","Name":"[제미나이결과] 20261208-통로시험.txt","Size":-1,"ModTime":"2026-12-08T09:22:13.789Z","IsDir":false,"ID":"1vuugZ7NxJBuYbfjI3xoHScuRHqF5XXaSN0gAXxkY-qg"}
+]
+
+== pull --dry
+받을 결과: 20261208-통로시험 758
+gemchat: 보냄 0 [] · 받음 0 []
