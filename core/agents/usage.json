@@ -6,9 +6,9 @@
    "name": "클로드 울트라 A — 본진(이 계정, 전략실)",
    "kind": "claude",
    "reset": {
-    "dow": null,
-    "time": null,
-    "note": "확인 필요"
+    "dow": 0,
+    "time": "20:00",
+    "note": "월 20:00 KST(결정 D-hq-2026-12-08-2 이유 칸 'A 월 20:00' — 12/8 22:03 실측 32%로 확인)"
    },
    "floor_pct": 25,
    "pace_margin_pct": 10,
