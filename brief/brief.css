@@ -798,3 +798,109 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
 #bf-chart .tr i.sp{top:12px;height:4px;background:#9aa7ae}
 #bf-chart .br b{text-align:right}
 #bf-chart .nt,#bf-chart .rd,#bf-chart .h{text-align:left}
+
+/* ===== 12/8 12:25 석스님 수정 10가지 ===== */
+/* Front 숫자 10칸 — 작은 그래프 */
+.bf-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.bf-tile{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:9px 11px 8px;min-width:0}
+.bf-tile.clk:hover{box-shadow:0 2px 10px rgba(20,35,46,.12);border-color:var(--rule)}
+.bf-tile p{margin:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-tile .n{font-size:12.5px;font-weight:700;color:var(--mute)}
+.bf-tile .v{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.25}
+.bf-tile .c{font-size:13px;font-weight:800}
+.bf-tile .p{font-size:11.5px;color:var(--mute)}
+.bf-tile .tsp{display:block;width:100%;height:34px;margin:4px 0 2px}
+.tsp .ln{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}.tsp .ar{stroke:none;opacity:.12}.tsp .dt{stroke:none}
+.tsp.u .ln{stroke:var(--up)}.tsp.u .ar,.tsp.u .dt{fill:var(--up)}
+.tsp.d .ln{stroke:var(--down)}.tsp.d .ar,.tsp.d .dt{fill:var(--down)}
+.tsp:not(.u):not(.d) .ln{stroke:var(--ink2)}
+@media (max-width:900px){.bf-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.bf-tile{padding:8px 9px 7px}.bf-tile .v{font-size:16.5px}}
+@media (max-width:640px){.bf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bf-tile .v{font-size:18px}}
+/* 이번 주 볼 것 — 태블릿부터 2단 */
+@media (min-width:641px){.bf-cal.two{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}}
+.bf-cal .look{display:block;font-style:normal;font-size:13.5px;color:var(--mute);margin-top:2px}
+/* Brief 역할 줄 */
+.bf-role{margin:16px 0 0;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--hair);font-size:14.5px;color:var(--ink2);text-align:left}
+.bf-role b{display:block;font-size:13px;color:var(--brass);letter-spacing:.02em}
+/* 바늘 둘 — 뜻 풀이 */
+.bf-ndls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 0}
+.bf-ndl{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 16px 14px;display:flex;flex-direction:column}
+.bf-ndl .q{margin:0;font-weight:900;font-size:16px;text-align:left}.bf-ndl .q small{font-weight:700;color:var(--mute);font-size:13px;margin-left:6px}
+.bf-ndl .dial{max-width:300px;width:100%;margin:6px auto 0}.bf-ndl .dial svg{width:100%;height:auto;display:block}
+.bf-ndl .t{margin:2px 0 0;text-align:center;font-size:15px}.bf-ndl .t b{font-family:var(--serif);font-weight:900;font-size:22px;margin-right:6px}
+.bf-ndl .r{margin:2px 0 8px;text-align:center;font-size:14.5px;font-weight:700;color:var(--ink2)}
+.bf-ndl .mv{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:10px}
+.bf-ndl .h{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--hair);font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.bf-ndl .h b{display:block;font-size:12px;color:var(--brass)}
+.bf-both{margin:12px 0 0;padding:12px 16px;border-radius:12px;background:var(--ink);color:#e9eef0;font-size:15px;text-align:left}
+.bf-both b{display:block;color:var(--brass2);font-size:15.5px;margin-bottom:2px}
+@media (max-width:700px){.bf-ndls{grid-template-columns:1fr}}
+/* 시장 체력 */
+.bf-lead2{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 16px}
+.bf-lead2 .big{margin:0;text-align:left;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.bf-lead2 .big b{font-family:var(--serif);font-size:38px;font-weight:900;line-height:1}
+.bf-lead2 .big span{font-size:18px;font-weight:800;color:var(--mute)}
+.bf-lead2 .big em{font-style:normal;font-weight:900;font-size:17px;margin-left:8px}
+.bf-lead2 .bar{display:flex;gap:4px;margin:10px 0 8px}
+.bf-lead2 .bar i{flex:1;height:12px;border-radius:3px}.bf-lead2 .bar i.up{background:#2f8f5b}.bf-lead2 .bar i.dn{background:#d9dfe2}
+.bf-lead2 .h{margin:0 0 10px;font-size:13.5px;color:var(--ink2)}
+.bf-lead2 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bf-lead2 .lab{margin:0 0 6px;font-size:13px;font-weight:900;text-align:left}.bf-lead2 .lab.up{color:#2f8f5b}.bf-lead2 .lab.dn{color:var(--mute)}
+.bf-lead2 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.bf-lead2 .chips a{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border-radius:9px;background:var(--panel);border:1px solid var(--hair);font-size:13.5px;text-decoration:none}
+.bf-lead2 .chips a small{font-size:11.5px;color:var(--mute)}.bf-lead2 .chips a i{font-style:normal;font-size:11px;font-weight:800;color:var(--brass)}
+.bf-lead2 .none{font-size:13px;color:var(--mute)}
+@media (max-width:640px){.bf-lead2 .cols{grid-template-columns:1fr}}
+/* Desk 발표 달력 */
+.bf-ecal .wk{margin:10px 0 6px;font-size:13px;font-weight:900;color:var(--brass);text-align:left}
+.bf-ecal .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bf-ecal .dc{display:block;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:6px 7px 8px;min-height:86px;min-width:0}
+.bf-ecal .dc.tdy{border:2px solid var(--brass)}.bf-ecal .dc.past{opacity:.6}
+.bf-ecal .dh{margin:0 0 4px;font-size:12.5px;color:var(--mute);text-align:left}.bf-ecal .dh b{color:var(--ink);font-size:14px}.bf-ecal .dh i{font-style:normal;color:var(--brass);font-weight:800}
+.bf-ecal .ev{display:block;margin:3px 0 0;padding:3px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--hair);font-size:12.5px;line-height:1.35;overflow:hidden}
+.bf-ecal .ev.big{border-color:var(--brass2)}.bf-ecal .ev.done{opacity:.55}
+.bf-ecal .ev small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bf-ecal .ev em{font-style:normal;font-size:11px;font-weight:800;color:var(--brass);margin-left:4px}
+@media (max-width:640px){.bf-ecal .row{grid-template-columns:1fr}.bf-ecal .dc{min-height:0}.bf-ecal .dc.emp{display:none}.bf-ecal .ev{display:inline-block;margin:3px 4px 0 0}}
+/* Chart 다시 짬 — 매수·매도 TOP10 */
+.ch-find{margin:18px 0 4px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-radius:12px}
+.ch-find input{flex:1;min-width:140px}
+.ch-date{margin-top:10px}
+.ch-two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ch-two h2.sec{margin-top:28px}
+.ch-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.ch-list li a{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;grid-template-areas:"rk who vd px" ". sub sub sub";gap:2px 10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--hair);text-decoration:none;color:var(--ink)}
+.ch-list li a:hover{background:var(--panel)}
+.ch-list .rk{grid-area:rk;font-family:var(--serif);font-weight:900;font-size:17px;color:var(--brass)}
+.ch-list .who{grid-area:who;min-width:0}.ch-list .who b{font-size:16px}.ch-list .who small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-list .vd{grid-area:vd;font-size:12.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--panel);white-space:nowrap}
+.ch-list .vd.up{color:var(--up);background:#fbeeee}.ch-list .vd.down{color:var(--down);background:#eef2fb}
+.ch-list .px{grid-area:px;text-align:right;line-height:1.25}.ch-list .px b{font-size:15px}.ch-list .px small{display:block;font-size:12px;font-weight:700}
+.ch-list .sub{grid-area:sub;font-size:12.5px;color:var(--ink2);min-width:0}
+.ch-list .sub em{font-style:normal;font-weight:700}
+.lane{position:relative;display:block;height:10px;margin:4px 0 3px;border-radius:5px;background:var(--hair)}
+.lane i{position:absolute;top:0;bottom:0}
+.lane .buyz{background:rgba(198,47,47,.28);border-radius:5px}.lane .sellz{background:rgba(31,111,106,.28);border-radius:5px}
+.lane .stop{width:2px;margin-left:-1px;background:var(--down)}
+.lane .now{width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+.lane-t{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--mute)}.lane-t em{font-style:normal;font-weight:700}
+.ch-moves{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ch-why{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px 14px;margin-top:10px}
+.ch-why summary{cursor:pointer;list-style:none;text-align:left}.ch-why summary::-webkit-details-marker{display:none}
+.ch-why summary b{font-size:15px}.ch-why summary small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.ch-why ul{list-style:none;margin:8px 0 0;padding:0}
+.ch-why li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--hair);font-size:13.5px;line-height:1.65;text-align:left}
+.ch-why li a{font-weight:900;text-decoration:none}
+.ch-secs{border-top:1px solid var(--rule)}
+.ch-secs .sr{border-bottom:1px solid var(--hair)}
+.ch-secs .sr>summary,.ch-secs div.sr{display:grid;grid-template-columns:minmax(110px,170px) 1fr 64px;grid-template-areas:"nm bar m" "nm o o";gap:0 12px;align-items:center;padding:8px 4px;list-style:none}
+.ch-secs details.sr>summary{cursor:pointer}.ch-secs details.sr>summary::-webkit-details-marker{display:none}
+.ch-secs details.sr>summary .nm b::after{content:" ›";color:var(--brass)}
+.ch-secs .nm{grid-area:nm;min-width:0}.ch-secs .nm b{font-size:15px}.ch-secs .nm small{display:block;font-size:11.5px;color:var(--mute)}
+.ch-secs .bar{grid-area:bar;height:10px;background:var(--panel);border-radius:4px;overflow:hidden}
+.ch-secs .bar i{display:block;height:100%;background:var(--up);opacity:.7}.ch-secs .bar i.down{background:var(--down)}
+.ch-secs .m{grid-area:m;text-align:right;font-weight:800;font-size:14px}
+.ch-secs .o{grid-area:o;font-size:12px;color:var(--mute)}.ch-secs .o em{font-style:normal;font-weight:700}
+.ch-secs details.sr p{margin:0 4px 10px;font-size:13.5px;color:var(--ink2);background:var(--panel);padding:8px 12px;border-radius:8px}
+@media (max-width:760px){.ch-two,.ch-moves{grid-template-columns:1fr;gap:0}}
+@media (max-width:640px){.bf-tiles{gap:7px}.bf-tile{padding:7px 9px 6px}.bf-tile .v{font-size:16.5px;display:inline}.bf-tile .c{display:inline;margin-left:6px}.bf-tile .tsp{height:24px;margin:3px 0 0}.bf-tile .p{display:none}}

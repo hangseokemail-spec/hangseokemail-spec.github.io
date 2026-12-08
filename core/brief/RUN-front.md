@@ -1,7 +1,9 @@
 # RUN-front — 예약 ② 「석스 브리프 의미 쓰기」 절차 (원본, 2026-12-07 B 공정)
 
 
-> **12/8 10:21 석스님 결정(이 줄이 아래보다 우선)**: ① 예측 `pred`는 핫이슈 **1·2위만**(판 전체 하루 5건 이하 — RUN-judge 0-1절), 3~8위는 `pred`를 쓰지 않는다. ② 증권가 기자가 `D/street.json`에 `debate` 칸 = `{q, sides:[{who, claim}] 2~3, known, unknown, verdict}`를 800자 안으로 겸해 쓴다 — 그날 시장이 실제로 싸운 쟁점(리포트·소화 카드의 맞선 시각), 입장 비율 숫자 금지, `contra`와 같은 쟁점이면 쓰지 않는다. ③ 모델 이름·노출 이야기는 Front 어디에도 쓰지 않는다(전과 같음).
+> **12/8 12:25 석스님 결정(이 줄이 아래 모든 줄보다 우선)**: ① 핫이슈는 **최소 7·최대 12건, 우선순위(중요도) 순**. slate가 score 60 이상 카드로 7~12건을 고른다(모자라도 7건). 화면은 1~3위만 펼치고 4위부터는 제목만 보이게 접는다 — 그래서 **1~3위에 공을 가장 많이 들이고**, 4위 아래는 사실 3줄·의미 한 단락이면 된다. 기자 수는 그대로 6이고 한 기자가 2~3건을 맡는다. ② **'증권가는 어떻게 보나'(`street` 3편)는 일간지에서 뺀다**(리포트 칸·석코노미 몫). 증권가 기자 자리는 **반론 기자**로 바뀌어 `contra`(반대로 보면)와 `debate`(오늘의 논쟁)만 `D/street.json`에 쓴다 — `street` 칸은 쓰지 않는다(토큰 아낌). `brief_select.py street` 후보 파일은 반론 재료로만 읽는다. ③ 숫자 10칸(작은 그래프)·'이번 주 볼 것'은 코드 칸이라 쓸 것이 없다(편집장의 `cal_look` 한 줄은 그대로).
+>
+> **12/8 10:21 석스님 결정**: ① 예측 `pred`는 핫이슈 **1·2위만**(판 전체 하루 5건 이하 — RUN-judge 0-1절), 3~8위는 `pred`를 쓰지 않는다. ② 증권가 기자가 `D/street.json`에 `debate` 칸 = `{q, sides:[{who, claim}] 2~3, known, unknown, verdict}`를 800자 안으로 겸해 쓴다 — 그날 시장이 실제로 싸운 쟁점(리포트·소화 카드의 맞선 시각), 입장 비율 숫자 금지, `contra`와 같은 쟁점이면 쓰지 않는다. ③ 모델 이름·노출 이야기는 Front 어디에도 쓰지 않는다(전과 같음).
 
 지시문은 고정, 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`(다르면 계약서). 한국어로만.
 
@@ -18,15 +20,15 @@ python3 core/brief/tools/today.py --slot front 의 끝 코드가 3이면(발행�
 - `python3 core/brief/tools/today.py --slot front` → `date`(판)·`asof`(숫자 기준 미국 거래일)·`write_root`·`rehearsal`.
 - 쓰는 곳: **실전** 초안 `core/brief/draft/<date>/`, 대기판 `core/brief/hold/<date>/front.json`(= `write_root` + `front.json`). **시험 모드** 초안 `core/brief/rehearsal/<date>/draft/`, 대기판 `core/brief/rehearsal/<date>/front.json`. 아래 `D/` = 초안 폴더, `H` = 대기판 파일.
 - 장부: `export LEDGER_DIR=<seoks-ledger 경로>`. 소화물은 실전 `L/digest/day/<date>/`, 시험 `L/digest/rehearsal/<date>/`(없으면 `day/`).
-- **시험 모드 축소**: 기자 3(축 1이 축 핫이슈 전부·창문 1이 축 밖 전부·증권가 1), 재조사 판당 10회. 핫이슈는 **8건 그대로**(검사가 정확히 8·축 밖 3 이상을 요구 — 줄이면 시험이 잠금 경로를 못 본다), 대신 `meaning`은 짧게 써도 된다(사실보다 길게만).
+- **시험 모드 축소**: 기자 3(축 1이 축 핫이슈 전부·창문 1이 축 밖 전부·반론 1), 재조사 판당 10회. 핫이슈는 **7건**(검사가 7~12·축 밖 3 이상을 요구), 대신 `meaning`은 짧게 써도 된다(사실보다 길게만).
 
 ## 1. 요지 기다리기 (05:40~05:50)
 `L/digest/day/<date>/gist.json`을 05:50까지 1분마다(`git -C $LEDGER_DIR pull -q`). 없으면 `L/digest/out/<date>-am.json`(코드판 묶음 — 모든 항목 conf 60으로 본다)과 그 카드로 간다. 그때 대기판 끝에 넣을 `missing`에 `"요지"`를 적어 둔다(문장 안내 없이 이름만).
 
 ## 2. 선정 (코드) — 바꿔도 검사는 통과
 ```
-python3 core/brief/tools/brief_select.py slate  --date <date> --out D/slate.json      # 핫이슈 8·축 밖 ≥ min_off·기자 배정(desk)·재조사 대상(research)
-python3 core/brief/tools/brief_select.py street --date <date> --out D/street-cand.json  # 72시간 리포트 카드·반대 후보(contra)
+python3 core/brief/tools/brief_select.py slate  --date <date> --out D/slate.json      # 핫이슈 7~12(score 60↑, 최소 7)·축 밖 ≥ min_off·기자 배정(desk)·재조사 대상(research)
+python3 core/brief/tools/brief_select.py street --date <date> --out D/street-cand.json  # 72시간 리포트 카드·반대 후보 — 반론 기자 재료(공개 칸 street는 12/8 폐지)
 python3 core/brief/tools/brief_select.py check  D/slate.json                            # 바꿨으면 다시 — 끝 코드 0이어야 함
 ```
 - 편집 진행은 순서·배정을 바꿀 수 있으나 **축 밖 최소치(보통 3)·같은 카드 두 자리 금지**는 지킨다. `why:"창문 메모"` 자리는 창문 기자가 그 창문 실(`win-…`)의 최근 사건·실 장부 next_check로 쓴다(억지 기사 대신).
@@ -37,9 +39,9 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 |---|---|---|
 | 축-ai · 축-semi · 축-cyber | slate에서 desk가 그 축인 핫이슈 | `D/hot-<rank>.json` |
 | 창문-1(매크로·정책·지정학·에너지) · 창문-2(소비·바이오·중국·유럽일본·그 밖) | desk 창문-1·2 핫이슈(축 밖) | `D/hot-<rank>.json` |
-| 증권가 | Front ③ 리포트 3편(우리와 반대 1편 이상) + ④ 반대로 보면 | `D/street.json` |
+| 반론(옛 증권가) | 반대로 보면(`contra`) + 오늘의 논쟁(`debate`) — 리포트 3편 목록은 12/8 폐지 | `D/street.json` |
 
-**기자에게 주는 입력(이것만 — 블라인드)**: 자기 핫이슈의 slate 줄 · 그 카드와 `members` 원글 · `gist.json` · 실 장부(`L/digest/threads/ledger.json`, 없으면 `core/data/threads.json`) · 숫자 토큰 목록(`core/brief/series_map.json`의 별칭, 그 밖 `⟦px:<티커>|…⟧`) · 증권가 기자만 `D/street-cand.json`과 `L/digest/day/<date>/pm.json` 리포트 카드.
+**기자에게 주는 입력(이것만 — 블라인드)**: 자기 핫이슈의 slate 줄 · 그 카드와 `members` 원글 · `gist.json` · 실 장부(`L/digest/threads/ledger.json`, 없으면 `core/data/threads.json`) · 숫자 토큰 목록(`core/brief/series_map.json`의 별칭, 그 밖 `⟦px:<티커>|…⟧`) · 반론 기자만 `D/street-cand.json`과 `L/digest/day/<date>/pm.json` 리포트 카드.
 **주지 않는 것**: `core/model/**`(규칙 모델·노출) · `core/brief/vault/**` · seoks-ledger `brief/lock/**`(보유) · `hold/<date>/brief.json` · 채점표 · 어제 노출. 기자 지시문에 이 경로를 적지 않는다.
 
 **기자 규칙(지시문에 그대로)**
@@ -48,7 +50,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 3. `meaning`(이면의 의미)은 사실보다 길게, 세 축·실과 잇는 `link`, `wrong_if`(이 해석이 틀리려면), `src[{name,url,grade}]`, `conf`, `by`(자리), 근거 `cards`.
 4. 예측 한 줄 `pred`(계약 7절 모양 — `id` = `P-brief-<date>-<rank+10>`, `area:"brief-front"`(시험이면 `"rehearsal:brief-front"`), `check.series`는 풀에 있는 계열) → `python3 core/brief/tools/predict.py check D/hot-N.json --ed <date>`가 통과해야 한다(파일 안 `preds`가 아니어도 `pred` 한 줄을 배열로 감싸 검사해도 됨).
 5. 자기 점검: `python3 core/brief/tools/numfill.py lint D/hot-N.json` 문제 0(클라우드엔 풀이 없어 모양·계열·풀 존재만 본다 — 값은 08:20 서버가 채움).
-6. 증권가 기자: `street` 3편 `{broker,title,url,grade,thesis(우리 말로 한 문장),view,target_dir,target_chg_pct(후보의 카드 토큰 그대로 또는 null),same_as_us,card}` — **목표가 숫자 금지**(방향·변화율 토큰만), `same_as_us:false` 1편 이상. 후보에 반대가 0이면 `"contra_none":"반대 시각 없음(후보 0)"`. `contra {text(가장 강한 반론 한 단락), would_show(맞으려면 보여야 할 것), target("meaning" 또는 "hot:N")}`.
+6. 반론 기자: `street` 칸은 쓰지 않는다(12/8 폐지). 반대 후보(리포트·소화 카드)를 읽고 `contra {text(가장 강한 반론 한 단락), would_show(맞으려면 보여야 할 것), target("meaning" 또는 "hot:N")}`.
 7. 행동 조언(사라·팔라·비중)은 Front에 쓰지 않는다. 보유·모델 이름(Keel·Alpha·Spinnaker)도 쓰지 않는다.
 8. **시험판 검수에서 나온 것(12/7 계정 B `core/b/results/20261208/review_rehearsal.json` — 신호 수신기 반영)**:
    - 사건의 **까닭**을 fact에 적는다(예: 보고서 지연이면 회사가 밝힌 사유). 까닭이 빠지면 meaning이 작아지고, 이미 나온 일을 '아직 볼 것'으로 쓰게 된다.
@@ -59,6 +61,11 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
    - 축 밖 3건은 **서로 다른 실·다른 사건**(같은 FOMC 이야기 둘이면 하나로 합치고 창문을 하나 더 — 계정 B 창문 씨앗 `core/b/results/<날짜>/window_seeds.json`이 있으면 거기서).
    - `pred.check.series`는 `series_map.json`·풀에 있는 것만(없는 티커는 쓰지 않음 — 12/7 시험판 px:SNDK predict fail), `by`는 미국 거래일(주말·휴장일 금지).
    - meaning은 그 항목만의 결론으로 맺는다 — '다음 확인 지점은 …'은 `wrong_if`로 옮기고, '…라는 뜻이다'를 판 전체에서 되풀이하지 않는다. 단일 리포트·다른 시험 환경 근거면 단정 대신 '가설'.
+
+## 3-1. 핫이슈 수와 깊이 (12/8 석스님)
+- 1~3위: 화면에 펼쳐 보인다 — 사실 4줄·numrow·의미 두 단락·wrong_if까지 가장 꼼꼼히(재조사도 이 셋에 먼저 쓴다).
+- 4위 이하: 제목만 보이고 눌러야 펼친다 — **제목만 읽어도 사건과 방향이 보이게** 쓴다("무엇이 어떻게 됐다 — 뜻" 꼴, 25~40자). 사실 3줄·의미 한 단락.
+- 12건을 억지로 채우지 않는다. score 60 미만은 slate가 넣지 않고, 7건에 못 미칠 때만 창문 메모로 채운다.
 
 ## 4. 원인 카드 (06:12)
 12/9까지는 풍향계 코멘트 예약이 `core/data/why/<미국 날짜>.json`을 대신 쓴다 — 이 예약은 읽기만. 12/10부터 원인 일꾼(work)이 그 파일이 없을 때만 `core/tools/why_targets.py` 대상의 원인 카드를 쓴다(그날 날짜 기사로 확인된 것만, 아니면 '추정').

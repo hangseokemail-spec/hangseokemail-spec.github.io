@@ -239,8 +239,8 @@ def check(front, brief, mode='pre'):
         if m.get('stance') and m['stance'] not in ('bull', 'bear', 'neutral'):
             err.append(f"meaning.stance {m['stance']} — bull·bear·neutral")
         hot = f.get('hot') or []
-        if len(hot) != 8:
-            err.append(f'핫이슈 {len(hot)}건(정확히 8)')
+        if not 7 <= len(hot) <= 12:   # 12/8 12:25 석스님: 최소 7·최대 12
+            err.append(f'핫이슈 {len(hot)}건(7~12건)')
         off = 0
         for i, h in enumerate(hot):
             if not isinstance(h, dict):
@@ -270,13 +270,8 @@ def check(front, brief, mode='pre'):
         if hot and off < 3:
             err.append(f'축 밖 핫이슈 {off}건(최소 3 — 편협 방지)')
         st = f.get('street') or []
-        if not st:
-            err.append('증권가(street) 0건')
-        elif len(st) < 3:
-            warn.append(f'증권가 {len(st)}편(3편 기준)')
+        # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌 — 칸이 남아 있어도 화면은 그리지 않고 목표가 숫자만 막는다
         ck['street_diff'] = sum(1 for x in st if isinstance(x, dict) and x.get('same_as_us') is False)
-        if st and not ck['street_diff'] and not f.get('contra_none'):
-            err.append('반대 리포트(same_as_us:false) 0편 — 후보 0이면 contra_none 문구')
         for i, x in enumerate(st):
             if isinstance(x, dict):
                 for k in ('view', 'target_dir'):

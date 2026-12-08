@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'desk', 'wind', 'chart'];  // 12/8 구성 개편: Models 탭 → Desk(모델 셋 뺌, Active ETF는 Desk 아래)
-const boards = () => need('desk.js?v=4').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=5').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -63,7 +63,7 @@ function hotItem(h, i, N, wide) {
   const chips = (off ? `<span class="bf-chip win">창문${h.window && WIN[h.window] ? ' · ' + WIN[h.window] : ''}</span>` : '') + ax.map(a => `<span class="bf-chip ax-${esc(a)}">${esc(AX[a] || a)}</span>`).join('') + (h.conf != null && h.conf < 80 ? `<span class="bf-chip conf">확신 ${esc(h.conf)}</span>` : '');
   const nr = (h.numrow || []).map(c => typeof c === 'string' ? {label: c, tok: `{{${c}}}`} : c);
   const src = (h.src || []).map(s => typeof s === 'string' ? s : `${s.name || ''}${s.grade ? ` <i>${esc(s.grade)}</i>` : ''}`);
-  return `<details class="bf-hot" ${i < 4 ? 'open' : ''}>
+  return `<details class="bf-hot" ${i < 3 ? 'open' : ''}>
     <summary><span class="rk">${esc(h.rank || i + 1)}</span><h3>${esc(h.title || '')}</h3><span class="chips">${chips}</span></summary>
     <div class="bf-hot-g">
       <div class="fact"><p class="lab">사실</p><ul data-g>${lines(h.fact).map(l => `<li>${fillNums(l, N)}</li>`).join('')}</ul>
@@ -101,7 +101,7 @@ async function showFront(date) {
   const axes = M.axes || {}, axList = Array.isArray(axes) ? axes.map(a => [a.axis, a.text]) : Object.entries(axes);
   const fork = M.fork, BB = await boards();
   const DB = F.debate, rec = BB ? BB.earnRecent() : [];
-  el.innerHTML = `${head(e)}${tapeHtml(F, N) || (BB ? BB.tape(N) : '')}
+  el.innerHTML = `${head(e)}${BB ? BB.tiles(N) : tapeHtml(F, N)}
     <section class="bf-meaning" aria-label="오늘의 의미">
       <p class="bf-kick">오늘의 의미</p>
       <h1 class="head">${M.line ? fillNums(M.line, N) : '<span class="miss-t">빠짐</span>'}</h1>
@@ -110,12 +110,11 @@ async function showFront(date) {
       ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fork.by ? `<span class="by">${sdate(fork.by)}에 코드가 채점</span>` : fork.pid ? '<span class="by">다음 판에 코드가 채점</span>' : ''}</div>` : ''}
     </section>
     ${BB ? BB.cal(F.cal_look || {}) : ''}
-    ${H.length ? `<h2 class="sec">핫이슈 ${H.length} <small>사실 위에 이면의 의미 · 5~8위는 눌러서 펼침</small></h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
-    ${S.length ? `<h2 class="sec">증권가는 어떻게 보나 <small>오늘 읽은 리포트 ${S.length}편 · 목표가는 방향과 변화율만</small></h2><div class="bf-street">${S.map(s => streetCard(s, N)).join('')}</div>` : `<h2 class="sec">증권가는 어떻게 보나 <span class="miss-t">빠짐</span></h2>`}
+    ${H.length ? `<h2 class="sec">핫이슈 ${H.length} <small>중요한 순서 · 1~3위는 펼쳐 두고 ${H.length > 3 ? `4~${H.length}위는 제목만 — 눌러서 펼침` : ''}</small></h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
     ${C && C.text ? `<h2 class="sec">반대로 보면 <small>오늘 해석에 대한 가장 강한 반론</small></h2><div class="bf-contra"><p data-g>${fillNums(C.text, N)}</p>${C.would_show ? `<p class="ws"><b>반론이 맞으려면 보여야 할 것</b>${fillNums(C.would_show, N)}</p>` : ''}</div>` : F.contra_none ? '' : `<h2 class="sec">반대로 보면 <span class="miss-t">빠짐</span></h2>`}
     ${DB && DB.q ? `<h2 class="sec">오늘의 논쟁 <small>시장이 싸운 쟁점 · 입장과 근거</small></h2><div class="bf-deb"><h3>${esc(DB.q)}</h3>${(DB.sides || []).map(x => `<div class="sd"><b>${esc(x.who || '')}</b><p data-g>${fillNums(x.claim || '', N)}</p></div>`).join('')}${DB.known ? `<p class="kn"><b>아는 것</b>${fillNums(DB.known, N)}</p>` : ''}${DB.unknown ? `<p class="kn"><b>모르는 것</b>${fillNums(DB.unknown, N)}</p>` : ''}${DB.verdict ? `<p class="vd"><b>판정</b>${fillNums(DB.verdict, N)}</p>` : ''}</div>` : ''}
     ${rec.length || (F.earn || []).length ? `<h2 class="sec">실적·어닝콜 <small>지난 발표 서프라이즈는 코드 · 뜻 한 줄</small></h2>${BB ? BB.earnTable(rec) : ''}${(F.earn || []).map(x => `<p class="bf-read" data-g><b>${esc(x.sym || '')}</b> ${fillNums(x.line || '', N)}</p>`).join('')}` : ''}
-    <p class="note bf-foot">숫자는 코드가 자료 풀에서 끼워 넣었다(숫자에 마우스를 올리면 기준일·출처). 숫자 띠·일정·실적 표는 자료 풀에서 화면이 직접 그린다. 판단과 조건판은 <a href="#brief">Brief</a>, 숫자판은 <a href="#desk">Desk</a>.</p>`;
+    <p class="note bf-foot">숫자는 코드가 자료 풀에서 끼워 넣었다(숫자에 마우스를 올리면 기준일·출처). 숫자 10칸·이번 주 볼 것·실적 표는 자료 풀에서 화면이 직접 그린다(칸을 누르면 큰 차트). <b>Front</b>는 오늘 무슨 일이 있었고 무슨 뜻인가, <a href="#brief">Brief</a>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지, <a href="#desk">Desk</a>는 숫자판.</p>`;
   gloss(el); if (BB) BB.bind(el);
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
 }
@@ -127,24 +126,22 @@ async function showBrief(date) {
   D.cur = edDate(e); archFill(D.cur);
   const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, BB = await boards();
   const RV = B.review, Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
-  const rvParts = RV ? (Array.isArray(RV) ? RV : RV.parts || []) : [];
   el.innerHTML = `${head(e)}
+    <p class="bf-role"><b>Brief — 1분 점검표</b>지금 시장은 어디에 있나 · 무엇이 바뀌면 생각을 고치나 · 지난 판단은 맞았나. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>.</p>
     <section class="bf-reg nodial">
-      <div><p class="bf-kick">오늘의 국면</p><h1 class="head">${esc(R.name || '판단 빠짐')}</h1>
+      <div><p class="bf-kick">지금 시장의 위치</p><h1 class="head">${esc(R.name || '판단 빠짐')}</h1>
         ${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div>
     </section>
     ${BB ? BB.needles() : ''}
     ${BB ? BB.leaders() : ''}
-    ${rvParts.length ? `<h2 class="sec">의장 총평 <small>${esc((RV && RV.title) || '오늘을 한 줄로 꿰면')}</small></h2><div class="bf-rv">${rvParts.map((p, i) => `<h3><span>${i + 1}</span>${esc(p.h || '')}</h3>${lines(p.body).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}`).join('')}</div>` : ''}
     ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
       <div class="sg"><p class="lab">신호</p>${sig.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div>
       <div class="ns"><p class="lab">소음</p>${noi.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div></div>` : ''}
     ${BB ? BB.ifthen(B.ifthen, N) : ''}
-    ${(B.seats || []).length ? `<h2 class="sec">분석가 자리 <small>A 돈·매크로 · B 세 축·산업 · C 변방</small></h2><ul class="bf-seats">${B.seats.map(x => `<li><b>${esc(x.seat || '')}</b><span data-g>${fillNums(x.line || '', N)}</span></li>`).join('')}</ul>${B.split ? `<p class="bf-split" data-g><b>어디서 갈렸나</b>${fillNums(B.split, N)}</p>` : ''}` : ''}
     <h2 class="sec">판단 장부 <small>예측은 코드가 채점 · 평소 확률보다 나았나를 먼저</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
     <div id="bf-lock"></div>
-    <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}해석은 <a href="#front">Front</a>, 판단은 여기, 숫자판은 <a href="#desk">Desk</a>. 바늘·주도주·조건판 거리는 코드가 자료 풀에서 잰다.</p>`;
+    <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}바늘·시장 체력·조건판 거리는 코드가 자료 풀에서 매일 잰다. 해석은 <a href="#front">Front</a>, 숫자판은 <a href="#desk">Desk</a>.</p>`;
   gloss(el); if (BB) BB.bind(el);
   if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
 }
@@ -176,7 +173,7 @@ async function showWind() {
   if (window.WIND) WIND.mount($('#wind-app')); else el.innerHTML = failBox('풍향계 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
 }
 async function showChart(t) {
-  await need('chart.js?v=1');
+  await need('chart.js?v=2');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {

@@ -140,12 +140,12 @@ def hot_shape(front):
     """→ (fail, fix) 모양 검사. fix는 고치면 좋은 것(의미 길이 등)."""
     fail, fix = [], []
     hot = front.get('hot') if isinstance(front, dict) else None
-    if not isinstance(hot, list) or len(hot) != 8:
-        fail.append(_f('front.hot', f'핫이슈는 정확히 8건(지금 {len(hot) if isinstance(hot, list) else 0})'))
+    if not isinstance(hot, list) or not 7 <= len(hot) <= 12:   # 12/8 12:25 석스님: 최소 7·최대 12, 우선순위대로
+        fail.append(_f('front.hot', f'핫이슈는 7~12건(지금 {len(hot) if isinstance(hot, list) else 0})'))
         return fail, fix
     ranks = sorted(h.get('rank') for h in hot if isinstance(h.get('rank'), int))
-    if ranks != list(range(1, 9)):
-        fix.append(_f('front.hot[].rank', 'rank는 1~8 한 번씩'))
+    if ranks != list(range(1, len(hot) + 1)):
+        fix.append(_f('front.hot[].rank', f'rank는 1~{len(hot)} 한 번씩'))
     for i, h in enumerate(hot):
         w = f'front.hot[{i}]'
         for k in ('title', 'fact', 'numrow', 'meaning', 'link', 'wrong_if', 'src'):
@@ -187,9 +187,7 @@ def off_axis(front, min_off=MIN_OFF):
 def street_check(front):
     """→ (fail, fix, n_diff)"""
     fail, fix = [], []
-    st = (front or {}).get('street') or []
-    if len(st) != 3:
-        fix.append(_f('front.street', f'증권가 리포트는 3편(지금 {len(st)})'))
+    st = (front or {}).get('street') or []   # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌(리포트 칸·주간지 몫) — 칸이 남아 있으면 모양만 본다
     diff = 0
     for i, s in enumerate(st):
         w = f'front.street[{i}]'
@@ -204,8 +202,6 @@ def street_check(front):
                 fail.append(_f(f'{w}.{k}', '목표가 숫자는 공개 판에 싣지 않음(방향·변화율만)'))
         if s.get('same_as_us') is False:
             diff += 1
-    if st and not diff and not (front.get('contra_none') or '').strip():
-        fail.append(_f('front.street', "우리와 반대 리포트 1편 이상(same_as_us:false) — 후보 0이면 contra_none '반대 시각 없음(후보 0)'"))
     return fail, fix, diff
 
 
@@ -269,8 +265,7 @@ def fringe_check(gist, brief):
     if gist is not None and (not isinstance(fr, list) or len(fr) < 5):
         out.append(_f('gist.fringe', f'변방 5건(지금 {len(fr) if isinstance(fr, list) else 0})', 'digest'))
     seats = (brief or {}).get('seats') or []
-    if brief is not None and (brief.get('by') or '') == '의장' and not any('C' in str(s.get('seat', '')) for s in seats if isinstance(s, dict)):
-        out.append(_f('brief.seats', '분석가 C(변방 자리) 메모 없음', 'judge'))
+    # 12/8 12:25 석스님: Brief의 분석가 자리·의장 총평은 화면에서 뺌 — 변방 자리는 D/r1-C.md 메모로 지키고 판 칸은 묻지 않는다
     return out
 
 
@@ -484,11 +479,8 @@ def selftest():
     assert r3['checks']['banned'] >= 2 and r3['checks']['blind'] is False
     # 반대 리포트 없음
     f4 = json.loads(json.dumps(front))
-    for s in f4['street']:
-        s['same_as_us'] = True
-    assert any('반대 리포트' in x['what'] for x in run(f4, brief)['fail'])
-    f4['contra_none'] = '반대 시각 없음(후보 0)'
-    assert not any('반대 리포트' in x['what'] for x in run(f4, brief)['fail'])
+    f4['street'] = []   # 12/8 증권가 칸 폐지 — 없어도 실패가 아님
+    assert not any('front.street' == x['where'] for x in run(f4, brief)['fail'])
     rb = rule_only_brief({'portfolios': {'Keel': {'exposure': 0.4}, 'Alpha': {'exposure': 0.0}, 'Spinnaker': {'exposure': 0.25}}})
     assert rb['by'] == '규칙값' and rb['exposure']['Spinnaker']['brief'] == 25 and rb['regime']['why'] == ''
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))

@@ -11,7 +11,7 @@
   - 콘솔 오류·페이지 오류 0
   - 가로 넘침 0
   - 숫자 토큰 미치환 0 — 화면 글에 '{{'·'⟦'가 남거나, 판에 없는 숫자 키(.n.miss)
-  - Front: 핫이슈 8 · 증권가 1장 이상 · 반대로 보면
+  - Front: 핫이슈 7~12 · 반대로 보면 (12/8 12:25 석스님 — 증권가 칸 폐지)
   - Front·Brief를 열 때 chart/data 요청 0(Chart를 누르기 전에는 차트 자료를 받지 않는다)
 화면은 /tmp/brief_check/<폭>_<탭>.png.
 """
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = '/tmp/brief_check'
 REMOTE = os.environ.get('BRIEF_REMOTE', 'https://seoks.app')
 SIZES = [(1440, 900, False), (820, 1180, True), (390, 844, True)]
-TABS = ['front', 'brief', 'wind', 'chart', 'models']
+TABS = ['front', 'brief', 'desk', 'wind', 'chart']   # 12/8 Models 탭 → Desk
 CACHE = {}
 
 
@@ -110,7 +110,7 @@ async def main(argv):
                 page.on('request', lambda r, reqs=reqs: reqs.append(r.url))
                 page.on('response', lambda r, errs=errs: errs.append(f'{r.status} {r.url.replace(base, "")}') if r.status >= 400 else None)
                 await page.goto(f'{base}/brief/{q}#{tab}', wait_until='networkidle', timeout=60000)
-                await page.wait_for_timeout(1500 if tab in ('wind', 'models', 'chart') else 600)
+                await page.wait_for_timeout(1500 if tab in ('wind', 'desk', 'chart') else 600)
                 m = await page.evaluate(MEASURE, tab)
                 await page.screenshot(path=f'{OUT}/{w}_{tab}.png', full_page=False)
                 # 외부 글꼴 등 제3자 실패는 따로(화면 오류로 세지 않음)
@@ -122,11 +122,11 @@ async def main(argv):
                 if m['miss']: bad.append(f'판에 없는 숫자 키 {m["miss"]}')
                 if m['empty']: bad.append('화면이 비어 있음')
                 if tab == 'front':
-                    if m['hot'] != 8: bad.append(f'핫이슈 {m["hot"]}건(8이어야)')
-                    if m['street'] < 1: bad.append('증권가 0장')
+                    if not 7 <= m['hot'] <= 12: bad.append(f'핫이슈 {m["hot"]}건(7~12이어야)')
                     if not m['contra']: bad.append('반대로 보면 없음')
                 if tab in ('front', 'brief'):
-                    ch = [u for u in reqs if '/chart/data/' in u]
+                    # 코드 칸(desk.js)이 쓰는 sectors·market_turn은 허용 — 무거운 TOP10·종목 자료만 막는다
+                    ch = [u for u in reqs if '/chart/data/' in u and not any(k in u for k in ('sectors.json', 'market_turn.json'))]
                     if ch: bad.append(f'Chart 누르기 전 chart 자료 요청 {len(ch)}')
                 if bad:
                     problems += len(bad)
@@ -134,7 +134,7 @@ async def main(argv):
                 else:
                     ok += 1
                     if verbose:
-                        print(f'✓ {w:>4} {tab:<7} 좋음' + (f' (핫이슈 {m["hot"]}·증권가 {m["street"]})' if tab == 'front' else ''))
+                        print(f'✓ {w:>4} {tab:<7} 좋음' + (f' (핫이슈 {m["hot"]})' if tab == 'front' else ''))
                 await ctx.close()
         # 자료실·석코노미(빈 틀) — 오류·가로 넘침만
         if '--tabs' not in argv:

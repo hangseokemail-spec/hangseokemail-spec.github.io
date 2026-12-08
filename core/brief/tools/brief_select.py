@@ -12,7 +12,7 @@ CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 
     python3 core/brief/tools/brief_select.py selftest
 
 규칙(코드가 정함 — 판단 문장은 쓰지 않는다)
-- slate: score 순 8건. 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
+- slate: score 순 7~12건(12/8 석스님 — score 60 이상이 12건 넘으면 12건, 모자라도 최소 7건). 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
   그래도 모자라면 ① 지난 72시간 카드 중 창문 실(thr win-* 또는 window 칸) ② 이번 주 창문 짝(ISO 주로 4주 한 바퀴)의 '창문 메모' 자리.
 - fringe: 변방 5 — 하·중으로 매겨진 축 밖 글에서, 상위 3 출처 밖, 창문(축 이름)·출처가 겹치지 않게.
 - street: 72시간 리포트 카드 중 우리 stance와 반대이거나 컨센서스와 다른 것 = 반대 후보. 0이면 '반대 시각 없음(후보 0)'.
@@ -33,7 +33,9 @@ AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
 WIN_THR = {w: f'win-{w}' for w in WINDOWS}
 DESK1 = ('macro', 'policy', 'geo', 'energy')          # 창문 기자 1: 매크로·정책
-N_HOT = 8
+N_MIN = 7           # 12/8 12:25 석스님: 핫이슈 최소 7·최대 12, 우선순위대로
+N_MAX = 12
+HOT_SCORE = 60      # 이 점수 이상인 카드만 8번째 자리부터 더 싣는다
 MIN_OFF = 3
 OFF_SCORE = 40
 FRINGE_N = 5
@@ -114,7 +116,7 @@ def _slot(c, why):
 
 
 def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
-    """→ {ed, items[8], min_off, off_n, fixes[], week_windows}"""
+    """→ {ed, items[7~12], min_off, off_n, fixes[], week_windows}"""
     need_off = min_off() if need_off is None else need_off
     pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'gist') and c.get('type') != 'gist' and c.get('event_id')]
     seen, uniq = set(), []
@@ -123,6 +125,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
             continue
         seen.add(c['event_id'])
         uniq.append(c)
+    N_HOT = max(N_MIN, min(N_MAX, sum(1 for c in uniq if (c.get('score') or 0) >= HOT_SCORE)))
     pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
     fixes = []
     off_n = sum(1 for s in pick if s['off_axis'])
@@ -175,7 +178,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
             else:
                 break
             off_n += 1
-    while len(pick) < N_HOT:  # 카드가 8장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
+    while len(pick) < N_HOT:  # 카드가 7장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
         w = week_windows(date)[len(pick) % 2]
         pick.append({'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
                      'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '카드 모자람 — 창문 메모'})
@@ -195,8 +198,8 @@ def check(doc, need_off=None):
         doc = doc['front']
     items = doc.get('items') if isinstance(doc, dict) and 'items' in doc else (doc or {}).get('hot') or []
     msgs = []
-    if len(items) != N_HOT:
-        msgs.append(f'핫이슈 {len(items)}건(정확히 {N_HOT})')
+    if not N_MIN <= len(items) <= N_MAX:
+        msgs.append(f'핫이슈 {len(items)}건({N_MIN}~{N_MAX}건)')
     off = sum(1 for s in items if not [a for a in (s.get('axis') or []) if a in AXES])
     if off < need_off:
         msgs.append(f'축 밖 {off}건 < {need_off}건')
@@ -323,7 +326,7 @@ def selftest():
     cards = [card(i, 90 - i, ['semi'] if i % 2 else ['ai']) for i in range(6)] + \
             [card(10, 70, [], 'macro'), card(11, 65, [], 'energy'), card(12, 55, [], 'geo'), card(13, 30, [], 'bio')]
     s = slate(cards, '2026-12-08', need_off=3)
-    assert len(s['items']) == 8 and s['off_n'] == 3, s
+    assert N_MIN <= len(s['items']) <= N_MAX and s['off_n'] >= 3, s
     assert any(f.get('in') == 'cl:12' for f in s['fixes']), s['fixes']
     assert check(s, 3)[0]
     # 축 밖 후보가 모자라면(score 40 미만만) 창문 실 72시간 → 창문 메모
@@ -337,7 +340,10 @@ def selftest():
     assert not ok and any('축 밖 2건' in m for m in msgs)
     # 카드 4장뿐인 날
     s3 = slate(cards[:4], '2026-12-08', need_off=3)
-    assert len(s3['items']) == 8 and s3['off_n'] >= 3
+    assert len(s3['items']) == N_MIN and s3['off_n'] >= 3
+    # 점수 60 이상이 14장인 날 → 12건에서 자름
+    s4 = slate([card(i, 95 - i, ['ai']) for i in range(10)] + [card(30 + i, 80, [], 'macro') for i in range(4)], '2026-12-08', need_off=3)
+    assert len(s4['items']) == N_MAX, len(s4['items'])
     # 변방 5: 축 밖·출처·창문 다양하게, 상위 3 출처 밖
     low = [{'id': f'x{i}', 'axis': ax, 'rank': '하', 'src': 'tg', 'ch': ch, 'dup': 1, 'views': 100 - i, 'title': f't{i}'}
            for i, (ax, ch) in enumerate([('bio', '큰방'), ('bio', '큰방'), ('china', '큰방'), ('geo', '둘방'), ('geo', '둘방'), ('energy', '셋방'),
