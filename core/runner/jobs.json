@@ -6382,7 +6382,8 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "5 14 * * *"
+    "5 14 * * *",
+    "5 7-13 * * *"
    ],
    "daily": true,
    "late_ok_min": 180,
@@ -6415,7 +6416,7 @@
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 요청 10번 안팎)",
    "need_1201": "아니오",
-   "note": "O-hq-군살빼기 ④(12/3 13:50): 공공데이터포털 키 재시험을 클로드 재시험 회신(12/3에만 4장) 대신 서버 재시도 장치로 — 매일 14:05 한 번, 안 되면 60분마다 8번(22:30까지), 끝까지 안 되면 core/signal/hq/inbox/에 편지 한 장. 이미 '됨'이면 건너뜀(skip_if). 되면 증권상품시세 probe까지 돌려 etf-krx-daily가 뒤이어(after) 돎. 옛 once 작업 probe-keys-1203-*·etf-krx-probe-retry는 기록으로 둠(once_until 지나 안 돎)"
+   "note": "O-hq-군살빼기 ④(12/3 13:50): 공공데이터포털 키 재시험을 클로드 재시험 회신(12/3에만 4장) 대신 서버 재시도 장치로 — 매일 14:05 한 번, 안 되면 60분마다 8번(22:30까지), 끝까지 안 되면 core/signal/hq/inbox/에 편지 한 장. 이미 '됨'이면 건너뜀(skip_if). 되면 증권상품시세 probe까지 돌려 etf-krx-daily가 뒤이어(after) 돎. 옛 once 작업 probe-keys-1203-*·etf-krx-probe-retry는 기록으로 둠(once_until 지나 안 돎) · 12/8 18:00 아침 07~13시 매시 더함(새 키 반영이 하루 걸릴 수 있어 — 석스님 15:53 키 다시 넣음)"
   },
   {
    "name": "now",
