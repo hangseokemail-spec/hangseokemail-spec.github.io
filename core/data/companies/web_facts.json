@@ -1,0 +1,3014 @@
+{
+ "at": "2026-12-09T07:32+09:00",
+ "_설명": "웹에만 있는 기업 글 칸(한글 이름·한 줄 업종·소개·업종) — 제미나이 일감 20261209-gem-gaps-*, 출처 주소가 붙은 줄만. 공동 풀 빈 칸만 채움(companies.py _load가 합침). 숫자 칸은 candidates(verified false)에만 — 화면에 쓰지 않음.",
+ "n": 210,
+ "facts": {
+  "BAYRY": {
+   "name_ko": "바이엘",
+   "what_ko": "제약 및 농화학 제품 제조",
+   "desc_ko": "처방약과 일반의약품, 그리고 농업용 작물 보호제를 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Bayer Investor Relations",
+     "url": "https://www.bayer.com/en/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "THM": {
+   "name_ko": "인터내셔널 타워 힐 마인스",
+   "what_ko": "금광 탐사 및 개발",
+   "desc_ko": "주로 알래스카 지역에서 금광을 찾아내고 개발하는 프로젝트를 진행해요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "THM Investors",
+     "url": "https://www.ithmines.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "A": {
+   "name_ko": "애질런트 테크놀로지스",
+   "what_ko": "생명과학 및 진단 기기 제조",
+   "desc_ko": "연구소와 병원에서 쓰는 분석 기기와 진단 솔루션을 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Agilent Investor Relations",
+     "url": "https://investors.agilent.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ALK": {
+   "name_ko": "알래스카 에어 그룹",
+   "what_ko": "항공 여객 및 화물 운송",
+   "desc_ko": "미국을 중심으로 승객을 태우고 화물을 나르는 항공사를 운영해서 돈을 벌어요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Alaska Air Group Investor Relations",
+     "url": "https://investor.alaskaair.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OLN": {
+   "name_ko": "올린",
+   "what_ko": "화학 제품 및 탄약 제조",
+   "desc_ko": "염소와 수산화나트륨 같은 화학 제품과 총기용 탄약을 만들어 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Olin Investor Relations",
+     "url": "https://investor.olin.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AN": {
+   "name_ko": "오토네이션",
+   "what_ko": "자동차 판매 및 정비 서비스",
+   "desc_ko": "새 차와 중고차를 팔고, 자동차 부품 판매와 수리 서비스를 제공해서 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "AutoNation Investor Relations",
+     "url": "https://investors.autonation.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SLM": {
+   "name_ko": "샐리 메이",
+   "what_ko": "학자금 대출 및 금융 서비스",
+   "desc_ko": "대학생들에게 학자금을 빌려주고 그에 대한 이자를 받아 수익을 내요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Sallie Mae Investors",
+     "url": "https://www.salliemae.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "NG": {
+   "name_ko": "노바골드 리소스",
+   "what_ko": "금광 탐사 및 개발",
+   "desc_ko": "알래스카 등지에서 대규모 금광을 탐사하고 개발하는 사업을 해요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "NovaGold Investors",
+     "url": "https://www.novagold.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AMKR": {
+   "name_ko": "앰코테크놀로지",
+   "what_ko": "반도체 패키징 및 테스트",
+   "desc_ko": "반도체 회사들을 대신해 칩을 포장하고 불량이 없는지 검사해주는 서비스를 제공해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Amkor Investor Relations",
+     "url": "https://ir.amkor.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KSPI": {
+   "name_ko": "카스피",
+   "what_ko": "핀테크 및 전자상거래",
+   "desc_ko": "카자흐스탄에서 결제 앱과 온라인 쇼핑몰을 운영하며 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Kaspi.kz Investor Relations",
+     "url": "https://ir.kaspi.kz/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PRI": {
+   "name_ko": "프라이메리카",
+   "what_ko": "생명보험 및 금융 상품 판매",
+   "desc_ko": "중산층 가정을 대상으로 생명보험과 투자 상품을 팔아 수익을 내요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Primerica Investor Relations",
+     "url": "https://investors.primerica.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RYAAY": {
+   "name_ko": "라이언에어 홀딩스",
+   "what_ko": "저가 항공 여객 운송",
+   "desc_ko": "유럽 전역에서 저렴한 가격으로 승객을 태워 나르는 항공 서비스를 제공해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Ryanair Investor Relations",
+     "url": "https://investor.ryanair.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "COO": {
+   "name_ko": "쿠퍼 컴퍼니스",
+   "what_ko": "콘택트렌즈 및 의료기기",
+   "desc_ko": "시력 교정용 콘택트렌즈와 여성 건강을 위한 의료기기를 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Cooper Companies Investor Relations",
+     "url": "https://investor.coopercos.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CTSH": {
+   "name_ko": "코그니전트",
+   "what_ko": "IT 컨설팅 및 아웃소싱",
+   "desc_ko": "기업들이 디지털 기술을 잘 활용할 수 있도록 돕는 컨설팅과 정보통신 서비스를 제공해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Cognizant Investor Relations",
+     "url": "https://investors.cognizant.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FOX": {
+   "name_ko": "폭스",
+   "what_ko": "뉴스 및 스포츠 방송 서비스",
+   "desc_ko": "뉴스 채널과 스포츠 방송국을 운영하며 광고 수익과 수신료를 받아요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Fox Corporation Investor Relations",
+     "url": "https://investor.foxcorporation.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MPLX": {
+   "name_ko": "MPLX",
+   "what_ko": "에너지 인프라 및 물류",
+   "desc_ko": "원유와 천연가스를 파이프라인으로 운송하고 저장하는 시설을 운영해서 돈을 벌어요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "MPLX Investor Relations",
+     "url": "https://www.mplx.com/Investor_Center/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GTLB": {
+   "name_ko": "깃랩",
+   "what_ko": "소프트웨어 개발 플랫폼",
+   "desc_ko": "개발자들이 코드를 짜고 프로그램을 배포할 때 쓰는 협업 도구를 구독형으로 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "GitLab Investor Relations",
+     "url": "https://ir.gitlab.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MDLN": {
+   "name_ko": "메드라인",
+   "what_ko": "의료용품 및 장비 제조",
+   "desc_ko": "병원과 수술실, 요양원 등에서 쓰이는 수술용품과 의료 소모품을 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Medline Investor Relations",
+     "url": "https://investor.medline.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SITM": {
+   "name_ko": "사이타임",
+   "what_ko": "실리콘 타이밍 부품 제조",
+   "desc_ko": "전자기기 안에서 정확한 시간을 맞춰주는 실리콘 기반의 타이밍 칩을 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "SiTime Investor Relations",
+     "url": "https://investor.sitime.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "IDT": {
+   "name_ko": "IDT",
+   "what_ko": "통신 및 결제 서비스",
+   "desc_ko": "국제 전화 서비스와 송금, 그리고 선불카드 같은 통신 및 금융 결제 서비스를 제공해요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "IDT Investor Relations",
+     "url": "https://www.idt.net/investors-and-media"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SEG": {
+   "name_ko": "시포트 엔터테인먼트 그룹",
+   "what_ko": "부동산 및 엔터테인먼트",
+   "desc_ko": "상업용 부동산을 개발하고 엔터테인먼트 시설을 운영해서 수익을 내요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Seaport Entertainment Investors",
+     "url": "https://investors.seaportentertainment.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FROG": {
+   "name_ko": "제이프로그",
+   "what_ko": "소프트웨어 관리 플랫폼",
+   "desc_ko": "개발된 소프트웨어 업데이트를 빠르고 안전하게 배포할 수 있도록 돕는 시스템을 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "JFrog Investor Relations",
+     "url": "https://investors.jfrog.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TWST": {
+   "name_ko": "트위스트 바이오사이언스",
+   "what_ko": "합성 DNA 제조 및 판매",
+   "desc_ko": "반도체 기술을 활용해 연구용 합성 디엔에이를 빠르고 저렴하게 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Twist Bioscience Investors",
+     "url": "https://investors.twistbioscience.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "UHALB": {
+   "name_ko": "유홀 홀딩스",
+   "what_ko": "이사 트럭 및 창고 임대",
+   "desc_ko": "사람들이 이사할 때 쓰는 트럭과 트레일러를 빌려주고, 짐을 보관할 창고를 임대해줘요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "U-Haul Investors",
+     "url": "https://investors.uhaul.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TXG": {
+   "name_ko": "텐엑스 지노믹스",
+   "what_ko": "단일 세포 분석 기기 제조",
+   "desc_ko": "세포 하나하나의 유전자를 정밀하게 분석할 수 있는 연구용 기기와 소모품을 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "10x Genomics Investors",
+     "url": "https://investors.10xgenomics.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "UA": {
+   "name_ko": "언더아머",
+   "what_ko": "스포츠 의류 및 용품 제조",
+   "desc_ko": "운동할 때 입는 기능성 옷과 운동화, 그리고 스포츠 용품을 만들어 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Under Armour Investor Relations",
+     "url": "https://about.underarmour.com/investor-relations"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MRP": {
+   "name_ko": "밀로즈 프로퍼티스",
+   "what_ko": "상업용 부동산 투자 및 임대",
+   "desc_ko": "상업용 부동산을 사들이고 관리하며 임대료를 받아 수익을 내요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Millrose Properties Investor Relations",
+     "url": "https://investors.millroseproperties.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SHAK": {
+   "name_ko": "쉐이크쉑",
+   "what_ko": "햄버거 프랜차이즈 운영",
+   "desc_ko": "햄버거와 감자튀김, 밀크셰이크 등을 파는 식당을 운영해서 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Shake Shack Investor Relations",
+     "url": "https://investor.shakeshack.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FNF": {
+   "name_ko": "피델리티 내셔널 파이낸셜",
+   "what_ko": "권원보험 및 부동산 거래",
+   "desc_ko": "부동산을 사고팔 때 소유권을 보증해주는 보험을 팔고 거래를 돕는 서비스를 제공해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "FNF Investor Relations",
+     "url": "https://investor.fnf.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SEB": {
+   "name_ko": "시보드",
+   "what_ko": "돼지고기 생산 및 해상 운송",
+   "desc_ko": "돼지고기를 가공해서 팔고, 화물선을 이용해 농산물과 화물을 운송하는 사업을 해요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Seaboard Investors",
+     "url": "https://www.seaboardcorp.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "LLYVK": {
+   "name_ko": "리버티 라이브 홀딩스",
+   "what_ko": "엔터테인먼트 및 티켓팅",
+   "desc_ko": "공연 기획과 티켓 판매를 하는 엔터테인먼트 회사에 투자해서 수익을 내요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Liberty Media Investor Relations",
+     "url": "https://www.libertymedia.com/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "EFX": {
+   "name_ko": "에퀴팩스",
+   "what_ko": "신용 정보 및 데이터 분석",
+   "desc_ko": "개인과 기업의 신용 정보를 수집하고 분석해서 금융기관에 제공하고 돈을 받아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Equifax Investor Relations",
+     "url": "https://investor.equifax.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OGN": {
+   "name_ko": "오가논",
+   "what_ko": "여성 건강 및 바이오시밀러",
+   "desc_ko": "피임약 같은 여성 건강 관련 의약품과 특허가 만료된 복제약을 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Organon Investor Relations",
+     "url": "https://www.organon.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CRSP": {
+   "name_ko": "크리스퍼 테라퓨틱스",
+   "what_ko": "유전자 가위 치료제 개발",
+   "desc_ko": "유전자를 교정하는 기술을 이용해 희귀병과 암을 고치는 치료제를 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "CRISPR Therapeutics Investors",
+     "url": "https://crisprtx.gcs-web.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RS": {
+   "name_ko": "릴라이언스",
+   "what_ko": "금속 가공 및 유통",
+   "desc_ko": "철강이나 알루미늄 같은 금속을 고객이 원하는 크기와 모양으로 가공해서 유통해요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Reliance Investor Relations",
+     "url": "https://investor.reliance.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ONTO": {
+   "name_ko": "온토 이노베이션",
+   "what_ko": "반도체 검사 장비 제조",
+   "desc_ko": "반도체를 만드는 과정에서 불량이 없는지 정밀하게 측정하고 검사하는 장비를 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Onto Innovation Investors",
+     "url": "https://investors.ontoinnovation.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VIAV": {
+   "name_ko": "비아비 솔루션스",
+   "what_ko": "통신망 테스트 및 광학 기술",
+   "desc_ko": "통신 네트워크가 잘 작동하는지 검사하는 장비와 위조 방지용 광학 필름을 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Viavi Investor Relations",
+     "url": "https://investor.viavisolutions.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CLBT": {
+   "name_ko": "셀레브라이트",
+   "what_ko": "디지털 포렌식 솔루션",
+   "desc_ko": "수사기관이 스마트폰 등에서 범죄 증거를 찾아낼 수 있도록 돕는 프로그램을 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Cellebrite Investors",
+     "url": "https://investors.cellebrite.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "UNIT": {
+   "name_ko": "유니티 그룹",
+   "what_ko": "통신 인프라 및 광케이블",
+   "desc_ko": "광케이블 네트워크와 통신 기지국을 구축한 뒤 통신사들에게 빌려주고 임대료를 받아요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Uniti Investor Relations",
+     "url": "https://investor.uniti.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GFL": {
+   "name_ko": "GFL 인바이런멘탈",
+   "what_ko": "폐기물 관리 및 환경 서비스",
+   "desc_ko": "가정과 기업에서 나오는 쓰레기를 수거하고 재활용하거나 처리해주는 서비스를 제공해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "GFL Investors",
+     "url": "https://investors.gflenv.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PTEN": {
+   "name_ko": "패터슨-UTI 에너지",
+   "what_ko": "육상 시추 및 유전 서비스",
+   "desc_ko": "석유와 천연가스를 캐내는 데 필요한 시추 장비를 빌려주고 관련 기술을 제공해요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Patterson-UTI Investors",
+     "url": "https://investor.patenergy.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MBI": {
+   "name_ko": "MBIA",
+   "what_ko": "지방채 및 금융 보증 보험",
+   "desc_ko": "지방정부가 발행하는 채권의 원금과 이자 지급을 보증해주는 보험을 팔아 수익을 내요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "MBIA Investor Relations",
+     "url": "https://investor.mbia.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "COHR": {
+   "name_ko": "코히런트",
+   "what_ko": "레이저 및 광학 부품 제조",
+   "desc_ko": "산업용 레이저 기기와 통신망에 들어가는 광학 부품을 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Coherent Investors",
+     "url": "https://www.coherent.com/company/investor-relations"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FCNCA": {
+   "name_ko": "퍼스트 시티즌스 뱅크셰어스",
+   "what_ko": "상업 은행 및 금융 서비스",
+   "desc_ko": "개인과 기업을 대상으로 예금을 받고 대출을 해주며 이자 차익을 얻어요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "First Citizens Investor Relations",
+     "url": "https://ir.firstcitizens.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OZK": {
+   "name_ko": "뱅크 오즈케이",
+   "what_ko": "상업 은행 및 부동산 대출",
+   "desc_ko": "부동산 개발 프로젝트에 자금을 빌려주거나 일반적인 은행 서비스를 제공해서 돈을 벌어요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Bank OZK Investor Relations",
+     "url": "https://ir.ozk.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MLM": {
+   "name_ko": "마틴 마리에타 머티리얼스",
+   "what_ko": "건설용 골재 및 시멘트 생산",
+   "desc_ko": "도로나 건물을 지을 때 쓰는 자갈, 모래, 시멘트 같은 건축 자재를 캐내어 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Martin Marietta Investors",
+     "url": "https://ir.martinmarietta.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ONON": {
+   "name_ko": "온 홀딩",
+   "what_ko": "스포츠 신발 및 의류 제조",
+   "desc_ko": "독자적인 쿠션 기술을 적용한 러닝화와 스포츠 의류를 디자인하고 만들어 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "On Investor Relations",
+     "url": "https://investors.on.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FMX": {
+   "name_ko": "펨사",
+   "what_ko": "음료 병입 및 편의점 운영",
+   "desc_ko": "코카콜라 음료를 병에 담아 팔고, 편의점 체인을 운영해서 돈을 벌어요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "FEMSA Investors",
+     "url": "https://femsa.investorroom.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MRSH": {
+   "name_ko": "마시",
+   "what_ko": "보험 중개 및 리스크 관리",
+   "desc_ko": "기업들이 겪을 수 있는 다양한 위험을 분석해주고 알맞은 보험을 중개해 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Marsh Investor Relations",
+     "url": "https://ir.marshmclennan.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MTSI": {
+   "name_ko": "메이콤 테크놀로지 솔루션스",
+   "what_ko": "고성능 아날로그 반도체",
+   "desc_ko": "통신망과 레이더 등에 쓰이는 고성능 무선 주파수 및 아날로그 반도체를 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "MACOM Investor Relations",
+     "url": "https://ir.macom.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SGRY": {
+   "name_ko": "서저리 파트너스",
+   "what_ko": "외과 수술 센터 운영",
+   "desc_ko": "환자들이 입원하지 않고 당일 수술을 받을 수 있는 외과 전문 병원들을 운영해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Surgery Partners Investors",
+     "url": "https://ir.surgerypartners.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VAC": {
+   "name_ko": "메리어트 베이케이션스",
+   "what_ko": "휴양지 리조트 및 타임쉐어",
+   "desc_ko": "휴양지 리조트의 이용권을 분양하고 회원들에게 휴가 프로그램을 제공해서 수익을 내요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Marriott Vacations Investors",
+     "url": "https://ir.mvwc.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CPRT": {
+   "name_ko": "코파트",
+   "what_ko": "온라인 중고차 경매 플랫폼",
+   "desc_ko": "사고가 났거나 폐차 직전인 자동차들을 온라인 경매로 팔 수 있게 연결해주고 수수료를 받아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Copart Investor Relations",
+     "url": "https://investors.copart.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "IDXX": {
+   "name_ko": "아이덱스 래버러토리스",
+   "what_ko": "동물용 진단 기기 및 서비스",
+   "desc_ko": "반려동물과 가축의 질병을 알아내는 진단 기기와 검사 키트를 수의사들에게 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "IDEXX Investor Relations",
+     "url": "https://www.idexx.com/en/about-idexx/investor-relations/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KVUE": {
+   "name_ko": "켄뷰",
+   "what_ko": "소비자 건강용품 제조",
+   "desc_ko": "일상적인 건강 관리 용품과 스킨케어 제품을 만들어 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Kenvue Investors",
+     "url": "https://investors.kenvue.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RYAN": {
+   "name_ko": "라이언 스페셜티 홀딩스",
+   "what_ko": "특수 보험 중개 서비스",
+   "desc_ko": "일반 보험사가 다루기 힘든 특수한 위험을 보장하는 보험 상품을 중개하고 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Ryan Specialty Investors",
+     "url": "https://ir.ryanspecialty.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RGEN": {
+   "name_ko": "레플리겐",
+   "what_ko": "바이오 의약품 제조 장비",
+   "desc_ko": "제약사들이 바이오 의약품을 만들 때 필요한 여과 장치와 단백질 성분을 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Repligen Investor Relations",
+     "url": "https://repligen.com/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SSD": {
+   "name_ko": "심슨 매뉴팩처링",
+   "what_ko": "건축용 구조물 연결 철물",
+   "desc_ko": "목조나 콘크리트 건물을 지을 때 뼈대를 튼튼하게 이어주는 금속 연결 부품을 만들어 팔아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Simpson Manufacturing Investors",
+     "url": "https://ir.simpsonmfg.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "XP": {
+   "name_ko": "XP",
+   "what_ko": "금융 투자 및 자산 관리",
+   "desc_ko": "브라질에서 사람들이 주식이나 펀드에 투자할 수 있도록 돕는 금융 플랫폼을 운영해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "XP Investor Relations",
+     "url": "https://investors.xpinc.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BEAM": {
+   "name_ko": "빔 테라퓨틱스",
+   "what_ko": "염기 교정 유전자 치료제",
+   "desc_ko": "유전자의 특정 염기 하나만 정밀하게 바꿔 유전 질환을 치료하는 신약을 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Beam Therapeutics Investors",
+     "url": "https://investors.beamtx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FANG": {
+   "name_ko": "다이아몬드백 에너지",
+   "what_ko": "석유 및 천연가스 탐사",
+   "desc_ko": "미국 텍사스 지역을 중심으로 땅속에 있는 석유와 천연가스를 캐내어 팔아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Diamondback Energy Investors",
+     "url": "https://ir.diamondbackenergy.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AERO": {
+   "name_ko": "아에로멕시코",
+   "what_ko": "항공 여객 및 화물 운송",
+   "desc_ko": "멕시코를 거점으로 국내외 승객을 태우고 화물을 나르는 항공 서비스를 제공해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Aeromexico Investors",
+     "url": "https://aeromexico.com/en-us/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FIVE": {
+   "name_ko": "파이브 빌로우",
+   "what_ko": "저가형 할인 매장 운영",
+   "desc_ko": "주로 청소년들을 겨냥해 장난감이나 간식 등을 저렴한 가격에 파는 할인점을 운영해요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Five Below Investor Relations",
+     "url": "https://investor.fivebelow.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VICR": {
+   "name_ko": "바이코",
+   "what_ko": "고성능 전력 변환 모듈",
+   "desc_ko": "데이터센터나 인공지능 기기에서 전기를 효율적으로 쓸 수 있게 돕는 전력 부품을 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Vicor Investor Relations",
+     "url": "https://ir.vicorpower.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "LILAK": {
+   "name_ko": "리버티 라틴 아메리카",
+   "what_ko": "통신 및 케이블 방송 서비스",
+   "desc_ko": "중남미 지역에서 초고속 인터넷과 모바일 통신, 그리고 케이블 텔레비전 서비스를 제공해요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Liberty Latin America Investors",
+     "url": "https://lla.com/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "NAMS": {
+   "name_ko": "뉴암스테르담 파마",
+   "what_ko": "심혈관 질환 치료제 개발",
+   "desc_ko": "콜레스테롤 수치를 낮춰 심혈관 질환을 예방하고 치료하는 신약을 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "NewAmsterdam Pharma Investors",
+     "url": "https://ir.newamsterdampharma.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KRC": {
+   "name_ko": "킬로이 리얼티",
+   "what_ko": "상업용 오피스 부동산 임대",
+   "desc_ko": "미국 서부 지역에서 사무실이나 생명과학 연구용 건물을 개발하고 기업들에게 빌려줘요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Kilroy Realty Investors",
+     "url": "https://investors.kilroyrealty.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WEN": {
+   "name_ko": "웬디스",
+   "what_ko": "패스트푸드 프랜차이즈",
+   "desc_ko": "네모난 고기 패티가 들어간 햄버거와 디저트를 파는 식당을 운영하고 가맹비를 받아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Wendy's Investor Relations",
+     "url": "https://www.irwendys.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BFLY": {
+   "name_ko": "버터플라이 네트워크",
+   "what_ko": "휴대용 초음파 기기 제조",
+   "desc_ko": "스마트폰에 연결해서 간편하게 쓸 수 있는 반도체 기반의 휴대용 초음파 진단기를 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Butterfly Network Investors",
+     "url": "https://ir.butterflynetwork.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ELS": {
+   "name_ko": "에퀴티 라이프스타일 프로퍼티스",
+   "what_ko": "조립식 주택 및 캠핑장",
+   "desc_ko": "은퇴자들을 위한 조립식 주택 단지와 레저용 캠핑장 부지를 소유하고 임대료를 받아요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Equity Lifestyle Investors",
+     "url": "https://investors.equitylifestyleproperties.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MMYT": {
+   "name_ko": "메이크마이트립",
+   "what_ko": "온라인 여행 예약 플랫폼",
+   "desc_ko": "항공권, 호텔, 패키지 여행 등 다양한 여행 상품을 온라인으로 예약할 수 있는 플랫폼을 운영하며 수수료를 받아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "MakeMyTrip Investor Relations",
+     "url": "https://investors.makemytrip.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DPC": {
+   "name_ko": "디피씨 홀딩스",
+   "what_ko": "정밀 주조 부품 제조",
+   "desc_ko": "항공우주 엔진 및 산업용 가스 터빈에 사용되는 복잡한 정밀 금속 부품을 만들어 팔아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "DPC Holdings PLC Ordinary Shares (DPC) Stock Price, Quote, News & History | Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/dpc"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "INGR": {
+   "name_ko": "인그리디언",
+   "what_ko": "식품 원료 및 첨가물 제조",
+   "desc_ko": "곡물, 과일, 채소 등을 가공해 식품, 음료, 제지 산업에 쓰이는 감미료와 전분 같은 원료를 만들어 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Ingredion Investor Relations",
+     "url": "https://ir.ingredion.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ATS": {
+   "name_ko": "에이티에스",
+   "what_ko": "자동화 시스템 및 솔루션",
+   "desc_ko": "생명과학, 식품, 화학 등 다양한 산업 분야의 공장을 위한 맞춤형 자동화 제조 시스템을 설계하고 구축해 줘요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "ATS Corporation Investors",
+     "url": "https://atsautomation.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GENI": {
+   "name_ko": "지니어스 스포츠",
+   "what_ko": "스포츠 데이터 및 기술 제공",
+   "desc_ko": "전 세계 스포츠 경기의 공식 데이터를 수집해 스포츠 베팅 업체와 미디어에 실시간으로 제공하고 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Genius Sports Investor Relations",
+     "url": "https://investors.geniussports.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GSK": {
+   "name_ko": "지에스케이",
+   "what_ko": "글로벌 제약 및 백신 개발",
+   "desc_ko": "전염병, 면역 질환, 종양학 분야의 혁신적인 치료제와 백신을 연구하고 개발하여 전 세계에 판매해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "GSK plc Investors",
+     "url": "https://www.gsk.com/en-gb/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "HP": {
+   "name_ko": "헬머릭 앤 페인",
+   "what_ko": "석유 및 가스 시추 서비스",
+   "desc_ko": "에너지 기업들을 위해 고성능 육상 시추 장비를 제공하고 시추 작업을 대행해 주며 수익을 내요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Helmerich & Payne Investor Relations",
+     "url": "https://ir.helmerichpayne.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ABEV": {
+   "name_ko": "암베브",
+   "what_ko": "맥주 및 청량음료 제조",
+   "desc_ko": "남미 지역을 중심으로 다양한 브랜드의 맥주, 탄산음료, 생수 등을 생산하고 유통하여 돈을 벌어요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Ambev Investor Relations",
+     "url": "https://ri.ambev.com.br/en/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OKE": {
+   "name_ko": "원오크",
+   "what_ko": "천연가스 수집 및 처리",
+   "desc_ko": "천연가스를 수집, 처리, 저장하고 파이프라인을 통해 운송하는 인프라 서비스를 제공하여 수수료를 받아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "ONEOK Investor Relations",
+     "url": "https://ir.oneok.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BRKR": {
+   "name_ko": "브루커",
+   "what_ko": "과학 연구용 분석 기기 제조",
+   "desc_ko": "생명과학 연구와 물질 분석에 쓰이는 고성능 질량 분석기, 자기공명장치 등 첨단 과학 기기를 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Bruker Corporation Investor Relations",
+     "url": "https://ir.bruker.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FLR": {
+   "name_ko": "플루어",
+   "what_ko": "엔지니어링 및 건설 서비스",
+   "desc_ko": "에너지, 인프라, 광업 등 다양한 산업의 대규모 플랜트와 시설을 설계하고 건설하는 프로젝트를 수행해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Fluor Corporation Investor Relations",
+     "url": "https://investor.fluor.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SMTC": {
+   "name_ko": "셈텍",
+   "what_ko": "고성능 아날로그 반도체 제조",
+   "desc_ko": "사물인터넷, 통신 인프라, 스마트폰 등에 들어가는 아날로그 및 혼합 신호 반도체를 설계하고 판매해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Semtech Investor Relations",
+     "url": "https://investors.semtech.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PVH": {
+   "name_ko": "피브이에이치",
+   "what_ko": "글로벌 의류 브랜드 운영",
+   "desc_ko": "캘빈클라인, 타미힐피거 같은 유명 패션 브랜드를 소유하고 의류, 신발, 액세서리를 디자인해 전 세계에 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "PVH Corp. Investor Relations",
+     "url": "https://www.pvh.com/investor-relations"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WY": {
+   "name_ko": "웨이어해우저",
+   "what_ko": "목재 생산 및 산림 관리",
+   "desc_ko": "방대한 산림지를 소유 및 관리하며, 건축용 목재와 목재 제품을 생산해 건설사 등에 판매하는 부동산 투자 신탁이에요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Weyerhaeuser Investor Relations",
+     "url": "https://investor.weyerhaeuser.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RWAY": {
+   "name_ko": "런웨이 그로스 파이낸스",
+   "what_ko": "벤처 기업 대출 및 투자",
+   "desc_ko": "빠르게 성장하는 후기 단계의 벤처 기업이나 기술 기업에 자금을 빌려주고 이자를 받는 기업개발회사예요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Runway Growth Finance Investors",
+     "url": "https://investors.runwaygrowth.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RGA": {
+   "name_ko": "리인슈어런스 그룹 오브 아메리카",
+   "what_ko": "생명 및 건강 재보험 서비스",
+   "desc_ko": "다른 보험사들이 감당하기 어려운 생명보험과 건강보험의 위험을 대신 인수해 주고 재보험료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "RGA Investor Relations",
+     "url": "https://investor.rgare.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AWI": {
+   "name_ko": "암스트롱 월드 인더스트리",
+   "what_ko": "천장 및 벽면 마감재 제조",
+   "desc_ko": "상업용 및 주거용 건물에 사용되는 다양한 천장재와 벽면 시스템을 설계하고 만들어 건설 시장에 팔아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Armstrong World Industries Investors",
+     "url": "https://investors.armstrongceilings.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BIO": {
+   "name_ko": "바이오라드",
+   "what_ko": "생명과학 및 임상 진단 기기",
+   "desc_ko": "병원과 연구소에서 질병을 진단하거나 생명과학 연구를 할 때 쓰는 다양한 시약, 기기, 소프트웨어를 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Bio-Rad Investor Relations",
+     "url": "https://investors.bio-rad.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GDS": {
+   "name_ko": "지디에스 홀딩스",
+   "what_ko": "데이터 센터 개발 및 운영",
+   "desc_ko": "중국과 동남아시아에서 고성능 데이터 센터를 구축하고, 클라우드 기업이나 대기업에 서버 공간을 임대해 줘요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "GDS Holdings Investor Relations",
+     "url": "https://investors.gds-services.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BLSH": {
+   "name_ko": "불리시",
+   "what_ko": "디지털 자산 거래소 운영",
+   "desc_ko": "기관 투자자를 중심으로 암호화폐와 토큰화된 증권을 거래할 수 있는 디지털 자산 플랫폼을 운영하며 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Bullish(BLSH: NYSE) 주가 및 뉴스 - Google Finance",
+     "url": "https://www.google.com/finance/quote/BLSH:NYSE"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VSAT": {
+   "name_ko": "비아샛",
+   "what_ko": "위성 통신 및 네트워크 서비스",
+   "desc_ko": "자체 통신 위성을 통해 항공기, 선박, 정부 기관 및 일반 가정에 초고속 인터넷과 보안 통신 서비스를 제공해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "ViaSat Investor Relations",
+     "url": "https://investors.viasat.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ZBH": {
+   "name_ko": "짐머 바이오멧",
+   "what_ko": "인공 관절 및 의료 기기 제조",
+   "desc_ko": "무릎이나 고관절을 대체하는 인공 관절과 척추, 치과용 임플란트 등 정형외과용 의료 기기를 만들어 병원에 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Zimmer Biomet Investor Relations",
+     "url": "https://investor.zimmerbiomet.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BMNR": {
+   "name_ko": "비트마인 이머전 테크놀로지스",
+   "what_ko": "디지털 자산 및 블록체인 인프라",
+   "desc_ko": "이더리움 같은 디지털 자산을 확보 및 관리하고, 블록체인 네트워크를 위한 인프라 서비스를 제공하여 수익을 내요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "BitMine Immersion Technologies, Inc. Common Stock (BMNR) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/bmnr"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ATI": {
+   "name_ko": "에이티아이",
+   "what_ko": "특수 금속 및 소재 제조",
+   "desc_ko": "항공우주, 방위, 에너지 산업에서 극한의 환경을 견뎌야 하는 티타늄, 특수 합금 등 고성능 소재를 만들어 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "ATI Inc Investor Relations",
+     "url": "https://investors.atimaterials.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VOYA": {
+   "name_ko": "보야 파이낸셜",
+   "what_ko": "은퇴 연금 및 자산 관리",
+   "desc_ko": "개인과 기업을 대상으로 은퇴 준비를 위한 연금 상품, 직원 복리후생 플랜, 투자 관리 서비스를 제공하고 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Voya Financial Investor Relations",
+     "url": "https://investors.voya.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KTOS": {
+   "name_ko": "크라토스 디펜스",
+   "what_ko": "무인기 및 국방 기술 개발",
+   "desc_ko": "군사용 무인 항공기, 위성 통신 시스템, 미사일 방어 표적기 등 첨단 국방 기술을 개발해 정부에 납품해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Kratos Defense Investor Relations",
+     "url": "https://ir.kratosdefense.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BLTE": {
+   "name_ko": "빌라이트 바이오",
+   "what_ko": "안과 및 대사 질환 신약 개발",
+   "desc_ko": "황반변성 같은 실명을 유발하는 안과 질환과 대사성 질환을 치료하기 위한 혁신적인 신약을 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Belite Bio Investors",
+     "url": "https://investors.belitebio.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "UHS": {
+   "name_ko": "유니버설 헬스 서비스",
+   "what_ko": "병원 및 의료 시설 운영",
+   "desc_ko": "미국과 영국에서 급성기 병원, 행동 건강 센터, 외래 환자 시설을 운영하며 환자들에게 의료 서비스를 제공해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Universal Health Services Investor Relations",
+     "url": "https://ir.uhs.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BNS": {
+   "name_ko": "뱅크 오브 노바스코샤",
+   "what_ko": "글로벌 종합 금융 서비스",
+   "desc_ko": "캐나다를 비롯한 미주 지역에서 개인 및 기업을 대상으로 예금, 대출, 자산 관리 등 다양한 은행 서비스를 제공해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Scotiabank Investors & Shareholders",
+     "url": "https://www.scotiabank.com/ca/en/about/investors-shareholders.html"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TAC": {
+   "name_ko": "트랜스알타",
+   "what_ko": "전력 생산 및 도매",
+   "desc_ko": "풍력, 수력, 천연가스 등 다양한 에너지원을 이용해 발전소를 운영하고, 생산된 전력을 전력망에 공급해 돈을 벌어요.",
+   "sector": "유틸리티",
+   "sources": [
+    {
+     "title": "TransAlta Investors",
+     "url": "https://transalta.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PWR": {
+   "name_ko": "콴타 서비스",
+   "what_ko": "인프라 건설 및 유지보수",
+   "desc_ko": "전력망, 재생 에너지 시설, 통신 네트워크, 파이프라인 등 대규모 인프라를 설계, 설치, 수리해 주고 대금을 받아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Quanta Services Investor Relations",
+     "url": "https://investors.quantaservices.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "LLYVA": {
+   "name_ko": "리버티 라이브 홀딩스",
+   "what_ko": "라이브 엔터테인먼트 투자",
+   "desc_ko": "라이브 네이션 같은 공연 기획 및 티켓팅 기업의 지분을 보유하고 엔터테인먼트 사업 투자를 통해 가치를 창출해요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Liberty Live Holdings, Inc. Series A Liberty Live Group Common Stock (LLYVA) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/llyva"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "NTAP": {
+   "name_ko": "넷앱",
+   "what_ko": "클라우드 데이터 관리 솔루션",
+   "desc_ko": "기업들이 방대한 데이터를 안전하게 저장하고 클라우드 환경에서 효율적으로 관리할 수 있는 소프트웨어와 스토리지를 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "NetApp Investor Relations",
+     "url": "https://investors.netapp.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WRB": {
+   "name_ko": "W.R. 버클리",
+   "what_ko": "상업용 손해보험 및 재보험",
+   "desc_ko": "기업들을 대상으로 다양한 상업용 재산 및 상해 보험을 판매하고, 다른 보험사의 위험을 인수하는 재보험 사업을 해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "W.R. Berkley Investor Relations",
+     "url": "https://ir.wrberkley.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ONC": {
+   "name_ko": "비원 메디슨스",
+   "what_ko": "항암제 연구 및 개발",
+   "desc_ko": "전 세계 암 환자들이 더 쉽게 접근할 수 있는 혁신적인 표적 항암제와 면역 항암제를 개발하고 판매하여 수익을 내요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "BeOne Medicines Ltd. American Depositary Shares (ONC) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/onc"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "NTLA": {
+   "name_ko": "인텔리아 테라퓨틱스",
+   "what_ko": "유전자 편집 치료제 개발",
+   "desc_ko": "크리스퍼 유전자 가위 기술을 이용해 유전 질환을 근본적으로 치료할 수 있는 신약을 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Intellia Therapeutics Investors",
+     "url": "https://ir.intelliatx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "EXR": {
+   "name_ko": "엑스트라 스페이스 스토리지",
+   "what_ko": "셀프 스토리지 임대 운영",
+   "desc_ko": "개인이나 기업이 물건을 보관할 수 있는 창고 시설을 소유하고 임대해 주며 월 사용료를 받는 리츠예요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Extra Space Storage Investor Relations",
+     "url": "https://ir.extraspace.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MIR": {
+   "name_ko": "미리온 테크놀로지스",
+   "what_ko": "방사선 측정 및 안전 솔루션",
+   "desc_ko": "원자력 발전소, 병원, 국방 분야에서 방사선을 감지하고 측정하여 안전을 지켜주는 정밀 기기와 소프트웨어를 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Mirion Technologies Investor Relations",
+     "url": "https://ir.mirion.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RXRX": {
+   "name_ko": "리커전 파마슈티컬스",
+   "what_ko": "AI 기반 신약 발견 플랫폼",
+   "desc_ko": "인공지능과 대규모 생물학 데이터를 활용해 새로운 약물 후보 물질을 빠르고 효율적으로 찾아내어 제약사에 기술을 수출하거나 직접 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Recursion Pharmaceuticals Investors",
+     "url": "https://ir.recursion.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PPG": {
+   "name_ko": "피피지 인더스트리즈",
+   "what_ko": "페인트 및 특수 코팅제 제조",
+   "desc_ko": "자동차, 항공기, 건축물 등에 사용되는 고성능 페인트와 특수 코팅 소재를 개발하고 전 세계 산업 현장에 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "PPG Investor Center",
+     "url": "https://investor.ppg.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "EMBJ": {
+   "name_ko": "엠브라에르",
+   "what_ko": "항공기 설계 및 제조",
+   "desc_ko": "상업용 여객기, 기업용 제트기, 군용 항공기를 설계하고 만들어 전 세계 항공사와 군대에 판매해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Embraer S.A. Common Stock (EMBJ) Stock Price, Quote, News & History | Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/embj"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ESI": {
+   "name_ko": "엘리먼트 솔루션즈",
+   "what_ko": "특수 화학 제품 제조",
+   "desc_ko": "전자기기 인쇄회로기판 제조나 자동차 표면 처리 등에 필수적으로 쓰이는 고기능성 특수 화학 물질을 만들어 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Element Solutions Investor Relations",
+     "url": "https://investor.elementsolutionsinc.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CRBG": {
+   "name_ko": "코어브릿지 파이낸셜",
+   "what_ko": "은퇴 솔루션 및 생명보험",
+   "desc_ko": "개인의 은퇴 준비를 돕는 연금 상품과 생명보험을 판매하고, 기관의 투자 자산을 관리해 주며 수수료와 보험료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Corebridge Financial Investors",
+     "url": "https://investors.corebridgefinancial.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DAR": {
+   "name_ko": "달링 인그리디언츠",
+   "what_ko": "친환경 원료 및 바이오 연료",
+   "desc_ko": "육류 가공 부산물이나 폐식용유를 재활용해 펫푸드 원료, 젤라틴, 친환경 재생 디젤 연료 등을 만들어 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Darling Ingredients Investor Relations",
+     "url": "https://ir.darlingii.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "LPX": {
+   "name_ko": "루이지애나 퍼시픽",
+   "what_ko": "건축용 목재 및 외장재 제조",
+   "desc_ko": "주택 건설과 리모델링에 사용되는 고성능 목재 패널과 건물 외벽 마감재를 생산하여 건축 자재 시장에 팔아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Louisiana-Pacific Investor Relations",
+     "url": "https://investor.lpcorp.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TX": {
+   "name_ko": "테르니움",
+   "what_ko": "철강 제품 생산 및 유통",
+   "desc_ko": "라틴 아메리카를 중심으로 자동차, 가전, 건설 산업에 쓰이는 다양한 평면 및 긴 철강 제품을 생산해 판매해요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Ternium Investors",
+     "url": "https://investors.ternium.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ACHR": {
+   "name_ko": "아처 에비에이션",
+   "what_ko": "전기 수직이착륙기 개발",
+   "desc_ko": "도심의 교통 체증을 해결하기 위해 헬리콥터처럼 뜨고 내리는 친환경 전기 에어택시를 개발하고 상용화를 준비하고 있어요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Archer Aviation Investors",
+     "url": "https://investors.archer.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SDRL": {
+   "name_ko": "시드릴",
+   "what_ko": "해상 석유 시추 서비스",
+   "desc_ko": "심해 석유 및 가스 탐사를 위한 첨단 해상 시추선과 플랫폼을 소유하고, 에너지 기업에 임대해 주며 계약금을 받아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Seadrill Investors",
+     "url": "https://www.seadrill.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MANE": {
+   "name_ko": "베라더믹스",
+   "what_ko": "탈모 및 피부 질환 치료제",
+   "desc_ko": "남성형 및 여성형 탈모증을 비롯한 다양한 피부 질환을 치료하기 위해 과학적 근거에 기반한 새로운 신약을 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Stock Quote & Chart | Veradermics, Inc.",
+     "url": "https://veradermics.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RJF": {
+   "name_ko": "레이먼드 제임스 파이낸셜",
+   "what_ko": "종합 금융 및 자산 관리",
+   "desc_ko": "개인 투자자와 기업을 대상으로 주식 중개, 자산 관리, 투자 은행 업무 등 다양한 금융 서비스를 제공하고 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Raymond James Investor Relations",
+     "url": "https://www.raymondjames.com/investor-relations"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TECH": {
+   "name_ko": "바이오테크네",
+   "what_ko": "생명과학 연구용 시약 및 기기",
+   "desc_ko": "단백질, 항체 등 생명과학 연구와 임상 진단에 필수적인 고품질 시약과 분석 기기를 전 세계 연구소에 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Bio-Techne Investor Relations",
+     "url": "https://investors.bio-techne.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PURR": {
+   "name_ko": "하이퍼리퀴드 스트래티지스",
+   "what_ko": "디지털 자산 트레저리 플랫폼",
+   "desc_ko": "하이퍼리퀴드 블록체인 생태계에 집중하여 디지털 자산을 축적하고 관리하는 플랫폼을 운영해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Hyperliquid Strategies Inc Common Stock (PURR) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/purr"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AM": {
+   "name_ko": "안테로 미드스트림",
+   "what_ko": "천연가스 파이프라인 및 인프라",
+   "desc_ko": "천연가스를 채굴 현장에서 모아 처리 시설로 보내는 파이프라인과 수자원 인프라를 운영하며 운송 수수료를 받아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Antero Midstream Investors",
+     "url": "https://www.anteromidstream.com/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KRSP": {
+   "name_ko": "라이스 애퀴지션 코퍼레이션 3",
+   "what_ko": "기업 인수 목적 회사",
+   "desc_ko": "유망한 비상장 기업을 찾아 합병을 통해 주식 시장에 상장시키기 위해 자금을 모은 특수 목적 회사예요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Rice Acquisition Corporation 3 Class A Ordinary Shares (KRSP) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/krsp"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WGS": {
+   "name_ko": "진디엑스",
+   "what_ko": "유전체 분석 및 진단 서비스",
+   "desc_ko": "희귀 질환이나 소아 질환을 정확히 진단하기 위해 환자의 DNA를 분석하는 유전자 검사 서비스를 병원과 환자에게 제공해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "GeneDx Investor Relations",
+     "url": "https://ir.genedx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VCYT": {
+   "name_ko": "베라사이트",
+   "what_ko": "암 유전체 진단 테스트",
+   "desc_ko": "갑상선암, 폐암 등 진단이 까다로운 암을 유전자 분석을 통해 정확히 판별해 주는 진단 테스트를 개발하고 서비스해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Veracyte Investor Relations",
+     "url": "https://investor.veracyte.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ARKB": {
+   "name_ko": "아크 21쉐어스 비트코인 ETF",
+   "what_ko": "비트코인 현물 ETF",
+   "desc_ko": "투자자들이 암호화폐 거래소를 거치지 않고 주식 시장에서 비트코인 현물 가격의 움직임에 투자할 수 있게 해주는 상장지수펀드예요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "ARK 21Shares Bitcoin ETF",
+     "url": "https://ark-funds.com/funds/arkb/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SKY": {
+   "name_ko": "챔피언 홈스",
+   "what_ko": "조립식 주택 제조 및 판매",
+   "desc_ko": "공장에서 미리 집의 부품을 만들어 현장에서 조립하는 모듈러 주택과 이동식 주택을 생산해 주택 시장에 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Champion Homes Investors",
+     "url": "https://investors.championhomes.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CVCO": {
+   "name_ko": "캡코 인더스트리즈",
+   "what_ko": "조립식 주택 및 모듈러 건축",
+   "desc_ko": "공장에서 제작되는 조립식 주택, 공원용 모델 홈, 상업용 모듈러 건물을 설계하고 만들어 판매하며 수익을 내요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Cavco Industries Investor Relations",
+     "url": "https://investor.cavco.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SHAZ": {
+   "name_ko": "샤론에이아이 홀딩스",
+   "what_ko": "AI 클라우드 및 고성능 컴퓨팅",
+   "desc_ko": "인공지능 학습과 고성능 컴퓨팅에 필요한 GPU 기반의 클라우드 인프라를 구축하고 기업들에게 임대해 줘요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "SharonAI Holdings, Inc. Class A Common Stock (SHAZ) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/shaz"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "EYE": {
+   "name_ko": "내셔널 비전",
+   "what_ko": "안경 및 렌즈 소매점 운영",
+   "desc_ko": "미국 전역에서 안경점 체인을 운영하며 시력 검사 서비스를 제공하고 안경, 콘택트렌즈를 저렴하게 팔아 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "National Vision Investor Relations",
+     "url": "https://investors.nationalvision.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "COTY": {
+   "name_ko": "코티",
+   "what_ko": "글로벌 뷰티 및 향수 브랜드",
+   "desc_ko": "구찌, 버버리 같은 명품 브랜드의 향수와 커버걸 같은 대중적인 화장품 브랜드를 제조하고 전 세계에 유통해요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "Coty Investor Relations",
+     "url": "https://investors.coty.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SKYD": {
+   "name_ko": "스카이댄스 코퍼레이션",
+   "what_ko": "영화 및 미디어 엔터테인먼트",
+   "desc_ko": "블록버스터 영화, TV 시리즈, 애니메이션, 비디오 게임 등 다양한 엔터테인먼트 콘텐츠를 제작하고 배급하여 수익을 내요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Skydance Corporation Class B Common Stock (SKYD) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/skyd"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DAKT": {
+   "name_ko": "닥트로닉스",
+   "what_ko": "대형 전광판 및 디스플레이",
+   "desc_ko": "스포츠 경기장, 고속도로, 상업 시설 등에 설치되는 대형 LED 전광판과 오디오 시스템을 설계하고 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Daktronics Investor Relations",
+     "url": "https://investors.daktronics.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FDS": {
+   "name_ko": "팩트셋 리서치 시스템즈",
+   "what_ko": "금융 데이터 및 분석 소프트웨어",
+   "desc_ko": "투자 은행이나 자산 운용사 전문가들이 시장을 분석하고 투자 결정을 내릴 수 있도록 방대한 금융 데이터와 소프트웨어를 구독형으로 제공해요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "FactSet Investor Relations",
+     "url": "https://investor.factset.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ABSI": {
+   "name_ko": "앱사이",
+   "what_ko": "AI 기반 항체 신약 발견",
+   "desc_ko": "생성형 인공지능과 합성 생물학 기술을 결합해 질병 치료에 효과적인 새로운 항체 약물을 빠르게 설계하고 제약사와 협력해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Absci Investors",
+     "url": "https://investors.absci.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "XE": {
+   "name_ko": "엑스에너지",
+   "what_ko": "소형 모듈 원자로 개발",
+   "desc_ko": "탄소 배출이 없는 안전한 차세대 소형 모듈 원자로와 전용 핵연료를 설계하고 개발하여 에너지 시장에 공급해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "X-Energy, Inc. Class A Common Stock (XE) - Nasdaq",
+     "url": "https://www.nasdaq.com/market-activity/stocks/xe"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DOCN": {
+   "name_ko": "디지털오션",
+   "what_ko": "개발자용 클라우드 컴퓨팅",
+   "desc_ko": "중소기업과 소프트웨어 개발자들이 웹사이트나 앱을 쉽게 구축하고 운영할 수 있도록 저렴하고 간편한 클라우드 인프라를 임대해 줘요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "DigitalOcean Investor Relations",
+     "url": "https://investors.digitalocean.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ROKU": {
+   "name_ko": "로쿠",
+   "what_ko": "TV 스트리밍 플랫폼 및 기기",
+   "desc_ko": "일반 TV를 스마트 TV처럼 만들어주는 스트리밍 기기를 팔고, 자체 플랫폼 내에서 광고를 보여주거나 콘텐츠 수수료를 받아 돈을 벌어요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Roku Investor Relations",
+     "url": "https://ir.roku.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ROIV": {
+   "name_ko": "로이반트 사이언스",
+   "what_ko": "바이오 제약 자회사 설립 및 운영",
+   "desc_ko": "유망하지만 개발이 중단된 신약 후보 물질을 사들인 뒤, 각각의 약물에 특화된 자회사를 세워 빠르게 개발하고 가치를 높여요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Roivant Sciences Investor Relations",
+     "url": "https://investor.roivant.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PSNL": {
+   "name_ko": "퍼스널리스",
+   "what_ko": "유전체 분석 서비스",
+   "desc_ko": "암 환자의 유전자를 분석해 맞춤형 치료를 돕는 검사 서비스를 제공하여 수익을 내요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Personalis",
+     "url": "https://www.personalis.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OR": {
+   "name_ko": "오시스코 골드 로열티스",
+   "what_ko": "귀금속 로열티 스트리밍",
+   "desc_ko": "광산 개발 회사에 자금을 지원하고, 그 대가로 금이나 은을 저렴하게 사거나 수익의 일부를 받아 돈을 벌어요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Osisko Gold Royalties",
+     "url": "https://osiskogr.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "EQNR": {
+   "name_ko": "에퀴노르",
+   "what_ko": "종합 에너지 생산",
+   "desc_ko": "석유와 천연가스를 탐사하고 생산하며, 해상 풍력 같은 재생 에너지 전력도 만들어 팔아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Equinor",
+     "url": "https://www.equinor.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PI": {
+   "name_ko": "임핀지",
+   "what_ko": "무선 식별 칩 제조",
+   "desc_ko": "물건의 위치와 정보를 무선으로 추적할 수 있는 소형 칩과 이를 읽는 기기를 만들어 기업에 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Impinj",
+     "url": "https://www.impinj.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ELAN": {
+   "name_ko": "엘랑코 애니멀 헬스",
+   "what_ko": "동물용 의약품 제조",
+   "desc_ko": "반려동물과 가축의 질병을 예방하고 치료하는 백신, 구충제, 치료제를 개발해 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Elanco Animal Health",
+     "url": "https://www.elanco.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RYTM": {
+   "name_ko": "리듬 파마슈티컬스",
+   "what_ko": "희귀 비만 치료제 개발",
+   "desc_ko": "유전자 결함으로 인해 발생하는 희귀 비만증을 치료하는 전문 의약품을 개발하고 판매해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Rhythm Pharmaceuticals",
+     "url": "https://www.rhythmtx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RRX": {
+   "name_ko": "리갈 렉스노드",
+   "what_ko": "산업용 전동기 부품 제조",
+   "desc_ko": "공장이나 기계에 들어가는 전기 모터, 동력 전달 장치, 송풍기 등을 만들어 산업 현장에 팔아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "Regal Rexnord",
+     "url": "https://www.regalrexnord.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WRBY": {
+   "name_ko": "와비파커",
+   "what_ko": "안경 콘택트렌즈 판매",
+   "desc_ko": "온라인과 오프라인 매장을 통해 디자인이 예쁘고 가격이 합리적인 안경과 선글라스를 직접 만들어 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Warby Parker",
+     "url": "https://www.warbyparker.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DINO": {
+   "name_ko": "HF 싱클레어",
+   "what_ko": "석유 정제 주유소 운영",
+   "desc_ko": "원유를 정제해 휘발유나 디젤 같은 연료를 만들고, 자체 브랜드 주유소를 통해 소비자에게 팔아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "HF Sinclair",
+     "url": "https://www.hfsinclair.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MBB": {
+   "name_ko": "아이셰어즈 주택저당증권 ETF",
+   "what_ko": "주택저당증권 투자 ETF",
+   "desc_ko": "미국 정부 기관이 보증하는 주택저당증권에 투자하여 이자 수익을 추구해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "iShares MBS ETF",
+     "url": "https://www.ishares.com/us/products/239465/ishares-mbs-etf"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TRV": {
+   "name_ko": "트래블러스 컴퍼니스",
+   "what_ko": "손해보험 서비스",
+   "desc_ko": "개인과 기업을 대상으로 자동차, 주택, 산재 등 다양한 위험을 보장하는 보험 상품을 팔아 보험료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Travelers",
+     "url": "https://www.travelers.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ADMA": {
+   "name_ko": "아드마 바이오로직스",
+   "what_ko": "혈장 유래 바이오 의약품",
+   "desc_ko": "면역력이 약한 환자들을 위해 사람의 혈장에서 추출한 면역글로불린 치료제를 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "ADMA Biologics",
+     "url": "https://www.admabiologics.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "QRVO": {
+   "name_ko": "코보",
+   "what_ko": "무선 통신용 반도체 제조",
+   "desc_ko": "스마트폰이나 통신 기지국에서 전파를 주고받는 데 필요한 무선 주파수 반도체를 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Qorvo",
+     "url": "https://www.qorvo.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AS": {
+   "name_ko": "아머 스포츠",
+   "what_ko": "스포츠 아웃도어 용품",
+   "desc_ko": "아크테릭스, 살로몬, 윌슨 같은 유명 브랜드를 통해 스포츠 의류와 장비를 만들어 전 세계에 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Amer Sports",
+     "url": "https://www.amersports.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "VUG": {
+   "name_ko": "뱅가드 대형 성장주 ETF",
+   "what_ko": "미국 대형 성장주 ETF",
+   "desc_ko": "미국의 대형 우량주 중에서도 성장성이 높은 기업들의 주식을 모아 투자해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "Vanguard Growth ETF",
+     "url": "https://investor.vanguard.com/investment-products/etfs/profile/vug"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "THRY": {
+   "name_ko": "쓰라이브 홀딩스",
+   "what_ko": "중소기업용 소프트웨어",
+   "desc_ko": "중소기업이 고객 관리, 결제, 마케팅을 한 번에 처리할 수 있는 클라우드 기반 소프트웨어를 구독형으로 제공해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Thryv",
+     "url": "https://www.thryv.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MINE": {
+   "name_ko": "메이페어 골드",
+   "what_ko": "금광 탐사 개발",
+   "desc_ko": "캐나다 지역에서 금이 묻혀 있는 광산을 탐사하고 개발하여 향후 금을 생산할 준비를 해요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "Mayfair Gold",
+     "url": "https://mayfairgold.ca/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ED": {
+   "name_ko": "콘솔리데이티드 에디슨",
+   "what_ko": "전기 가스 공급 서비스",
+   "desc_ko": "뉴욕을 비롯한 미국 일부 지역의 가정과 기업에 전기와 천연가스를 안정적으로 공급하고 요금을 받아요.",
+   "sector": "유틸리티",
+   "sources": [
+    {
+     "title": "Con Edison",
+     "url": "https://www.coned.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "AD": {
+   "name_ko": "어레이 디지털 인프라스트럭처",
+   "what_ko": "통신 인프라 주파수 임대",
+   "desc_ko": "무선 통신 사업을 매각한 뒤 남은 통신 타워와 주파수 자산을 다른 통신사에 빌려주고 수익을 얻어요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Array Digital Infrastructure",
+     "url": "https://investors.arrayinc.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RIOT": {
+   "name_ko": "라이엇 플랫폼스",
+   "what_ko": "비트코인 채굴 인프라",
+   "desc_ko": "대규모 데이터 센터를 운영하며 비트코인을 직접 채굴하거나, 다른 채굴자들에게 인프라를 제공해 돈을 벌어요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Riot Platforms",
+     "url": "https://www.riotplatforms.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "DUK": {
+   "name_ko": "듀크 에너지",
+   "what_ko": "전력 천연가스 유틸리티",
+   "desc_ko": "발전소에서 전기를 만들고 천연가스를 확보해 미국 여러 주의 고객들에게 공급하며 요금을 받아요.",
+   "sector": "유틸리티",
+   "sources": [
+    {
+     "title": "Duke Energy",
+     "url": "https://www.duke-energy.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "USFD": {
+   "name_ko": "US 푸즈 홀딩",
+   "what_ko": "식자재 유통 서비스",
+   "desc_ko": "식당, 병원, 학교 등에 필요한 식재료와 주방 용품을 대규모로 조달해 배송해 주고 마진을 남겨요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "US Foods",
+     "url": "https://www.usfoods.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ET": {
+   "name_ko": "에너지 트랜스퍼",
+   "what_ko": "에너지 운송 저장 인프라",
+   "desc_ko": "거대한 파이프라인과 저장 시설을 통해 천연가스와 원유를 운송해 주고 수수료를 받아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Energy Transfer",
+     "url": "https://www.energytransfer.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "JBS": {
+   "name_ko": "JBS",
+   "what_ko": "육류 가공 식품 제조",
+   "desc_ko": "소, 돼지, 닭을 가공하여 신선육과 가공식품을 만든 뒤 전 세계 마트와 식당에 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "JBS Foods",
+     "url": "https://jbsfoodsgroup.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RLAY": {
+   "name_ko": "릴레이 테라퓨틱스",
+   "what_ko": "표적 항암제 개발",
+   "desc_ko": "단백질의 움직임을 분석하는 기술을 활용해 암세포만 정밀하게 공격하는 새로운 치료제를 연구하고 개발해요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Relay Therapeutics",
+     "url": "https://relaytx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SMPL": {
+   "name_ko": "심플리 굿 푸즈",
+   "what_ko": "단백질 저탄수화물 식품",
+   "desc_ko": "건강을 챙기는 사람들을 위해 단백질 바, 셰이크, 저탄수화물 간식 등을 만들어 마트와 온라인에서 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "The Simply Good Foods Company",
+     "url": "https://www.thesimplygoodfoodscompany.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "XAR": {
+   "name_ko": "SPDR 항공우주 방산 ETF",
+   "what_ko": "항공우주 방산 ETF",
+   "desc_ko": "미국의 항공기 제조사나 국방 무기를 만드는 방위산업 관련 기업들의 주식에 분산 투자해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "SPDR S&P Aerospace & Defense ETF",
+     "url": "https://www.ssga.com/us/en/intermediary/etfs/funds/spdr-sp-aerospace-defense-etf-xar"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "KVYO": {
+   "name_ko": "클라비요",
+   "what_ko": "마케팅 자동화 소프트웨어",
+   "desc_ko": "온라인 쇼핑몰이 고객의 데이터를 분석해 맞춤형 이메일이나 문자를 보낼 수 있게 돕는 프로그램을 구독형으로 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Klaviyo",
+     "url": "https://www.klaviyo.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FBAK": {
+   "name_ko": "퍼스트 내셔널 뱅크 알래스카",
+   "what_ko": "지역 은행 서비스",
+   "desc_ko": "알래스카 지역의 주민과 기업을 대상으로 예금을 받고 대출을 해주며 이자 차익을 얻어요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "First National Bank Alaska",
+     "url": "https://www.fnbalaska.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GNE": {
+   "name_ko": "지니 에너지",
+   "what_ko": "소매 전력 가스 공급",
+   "desc_ko": "도매 시장에서 전기와 천연가스를 사들인 뒤, 일반 가정과 기업 고객에게 소매로 다시 팔아 마진을 남겨요.",
+   "sector": "유틸리티",
+   "sources": [
+    {
+     "title": "Genie Energy",
+     "url": "https://genie.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CSX": {
+   "name_ko": "CSX 코퍼레이션",
+   "what_ko": "화물 철도 운송",
+   "desc_ko": "미국 동부 지역을 중심으로 거대한 철도망을 운영하며 석탄, 자동차, 컨테이너 화물을 실어 나르고 운임을 받아요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "CSX",
+     "url": "https://www.csx.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GLDM": {
+   "name_ko": "SPDR 실물 금 미니 ETF",
+   "what_ko": "실물 금 투자 ETF",
+   "desc_ko": "실제 금괴를 금고에 보관하고, 그 가치에 따라 주식 시장에서 거래될 수 있도록 만든 상품이에요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "SPDR Gold MiniShares Trust",
+     "url": "https://www.ssga.com/us/en/intermediary/etfs/funds/spdr-gold-minishares-trust-gldm"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TRMLF": {
+   "name_ko": "투르말린 오일",
+   "what_ko": "천연가스 석유 생산",
+   "desc_ko": "캐나다 서부 지역에서 천연가스와 원유를 탐사하고 시추하여 시장에 내다 팔아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Tourmaline Oil",
+     "url": "https://www.tourmalineoil.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "FRFHF": {
+   "name_ko": "페어팩스 파이낸셜 홀딩스",
+   "what_ko": "손해보험 투자 지주사",
+   "desc_ko": "전 세계에서 재산 및 상해 보험 사업을 운영하며, 거둬들인 보험료를 주식이나 채권에 투자해 수익을 불려요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Fairfax Financial",
+     "url": "https://www.fairfax.ca/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SMHI": {
+   "name_ko": "시코 마린 홀딩스",
+   "what_ko": "해상 지원 선박 운영",
+   "desc_ko": "바다 한가운데 있는 해상 유전이나 풍력 발전소에 사람과 장비를 실어 나르는 특수 선박을 빌려주고 돈을 벌어요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "SEACOR Marine",
+     "url": "https://seacormarine.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SOXX": {
+   "name_ko": "아이셰어즈 반도체 ETF",
+   "what_ko": "미국 반도체 산업 ETF",
+   "desc_ko": "반도체를 설계하거나 제조하고, 관련 장비를 만드는 미국 주요 반도체 기업들에 모아서 투자해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "iShares Semiconductor ETF",
+     "url": "https://www.ishares.com/us/products/239705/ishares-phlx-semiconductor-etf"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "RCI": {
+   "name_ko": "로저스 커뮤니케이션스",
+   "what_ko": "통신 미디어 서비스",
+   "desc_ko": "캐나다 전역에 무선 통신, 인터넷, 케이블 텔레비전 서비스를 제공하고 스포츠 방송국을 운영하며 요금을 받아요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Rogers Communications",
+     "url": "https://about.rogers.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MTZ": {
+   "name_ko": "마스텍",
+   "what_ko": "인프라 건설 엔지니어링",
+   "desc_ko": "통신망, 송전탑, 파이프라인, 재생 에너지 발전소 같은 대규모 인프라 시설을 설계하고 지어주며 돈을 벌어요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "MasTec",
+     "url": "https://www.mastec.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "IXN": {
+   "name_ko": "아이셰어즈 글로벌 기술주 ETF",
+   "what_ko": "글로벌 기술주 ETF",
+   "desc_ko": "전 세계의 소프트웨어, 하드웨어, 반도체 등 정보기술 분야를 이끄는 주요 기업들에 분산 투자해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "iShares Global Tech ETF",
+     "url": "https://www.ishares.com/us/products/239741/ishares-global-tech-etf"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SWIM": {
+   "name_ko": "라탐 그룹",
+   "what_ko": "수영장 관련 용품 제조",
+   "desc_ko": "주택 뒷마당에 설치하는 유리섬유 수영장과 수영장 덮개, 관련 부품을 만들어 시공업체와 소비자에게 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Latham Group",
+     "url": "https://lathamgroup.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CPB": {
+   "name_ko": "캠벨스 컴퍼니",
+   "what_ko": "가공식품 스낵 제조",
+   "desc_ko": "통조림 수프, 소스, 크래커, 쿠키 같은 간편 식품과 과자를 만들어 전 세계 마트에 팔아요.",
+   "sector": "필수소비재",
+   "sources": [
+    {
+     "title": "The Campbell's Company",
+     "url": "https://www.campbellsoupcompany.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WBD": {
+   "name_ko": "워너 브라더스 디스커버리",
+   "what_ko": "미디어 엔터테인먼트",
+   "desc_ko": "영화와 방송 프로그램을 제작하고, 케이블 채널과 스트리밍 서비스를 운영하며 구독료와 광고 수익을 얻어요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Warner Bros. Discovery",
+     "url": "https://wbd.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SEIC": {
+   "name_ko": "SEI 인베스트먼츠",
+   "what_ko": "자산 관리 금융 솔루션",
+   "desc_ko": "금융 기관이나 부유층을 대신해 자산을 굴려주고, 투자 관리용 소프트웨어를 제공해 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "SEI Investments",
+     "url": "https://www.seic.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "IMXI": {
+   "name_ko": "인터내셔널 머니 익스프레스",
+   "what_ko": "해외 송금 서비스",
+   "desc_ko": "미국에 있는 이민자들이 중남미 등 고향으로 돈을 보낼 수 있도록 송금망을 제공하고 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Intermex",
+     "url": "https://www.intermexonline.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MBGL": {
+   "name_ko": "모빌리티 글로벌",
+   "what_ko": "자동차 데이터 분석",
+   "desc_ko": "중고차 이력 조회 서비스 등을 통해 자동차 관련 데이터를 딜러와 소비자에게 제공하고 돈을 벌어요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Mobility Global",
+     "url": "https://mobilityglobal.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PHYS": {
+   "name_ko": "스프롯 실물 금 신탁",
+   "what_ko": "실물 금 신탁 ETF",
+   "desc_ko": "투자자들의 자금으로 실제 금괴를 사서 안전하게 보관하며, 금 가격의 변동에 따라 수익을 추구해요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "Sprott Physical Gold Trust",
+     "url": "https://sprott.com/investment-strategies/physical-bullion-trusts/gold/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CIGI": {
+   "name_ko": "콜리어스 인터내셔널 그룹",
+   "what_ko": "상업용 부동산 서비스",
+   "desc_ko": "기업이나 투자자를 위해 빌딩 같은 상업용 부동산의 매매, 임대, 관리를 대행해 주고 수수료를 받아요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Colliers International",
+     "url": "https://www.colliers.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PEYUF": {
+   "name_ko": "페이토 익스플로레이션 앤 디벨롭먼트",
+   "what_ko": "천연가스 탐사 생산",
+   "desc_ko": "캐나다 앨버타 지역에서 천연가스를 집중적으로 탐사하고 생산하여 에너지가 필요한 곳에 팔아요.",
+   "sector": "에너지",
+   "sources": [
+    {
+     "title": "Peyto Exploration & Development",
+     "url": "https://www.peyto.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CDLX": {
+   "name_ko": "카드라이틱스",
+   "what_ko": "은행 연동 디지털 광고",
+   "desc_ko": "은행 앱 안에서 고객의 소비 패턴에 맞는 할인 혜택을 보여주고, 광고주로부터 마케팅 비용을 받아요.",
+   "sector": "통신",
+   "sources": [
+    {
+     "title": "Cardlytics",
+     "url": "https://www.cardlytics.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WRLC": {
+   "name_ko": "윈드락 랜드 컴퍼니",
+   "what_ko": "토지 관리 오프로드 공원",
+   "desc_ko": "넓은 토지를 소유하며 목재를 수확하거나 탄소 배출권을 팔고, 대형 오프로드 차량 공원을 운영해 수익을 내요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Windrock Park",
+     "url": "https://windrockpark.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "HLN": {
+   "name_ko": "헤일리온",
+   "what_ko": "소비자 헬스케어 제품",
+   "desc_ko": "치약이나 진통제처럼 처방전 없이 살 수 있는 건강 관리 용품과 일반 의약품을 만들어 팔아요.",
+   "sector": "헬스케어",
+   "sources": [
+    {
+     "title": "Haleon",
+     "url": "https://www.haleon.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "OBT": {
+   "name_ko": "오렌지 카운티 뱅코프",
+   "what_ko": "지역 은행 자산 관리",
+   "desc_ko": "뉴욕 지역의 개인과 기업을 대상으로 예금, 대출, 신탁 서비스를 제공하며 이자와 수수료 수익을 얻어요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Orange Bank & Trust",
+     "url": "https://www.orangebanktrust.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SGOV": {
+   "name_ko": "아이셰어즈 초단기 국채 ETF",
+   "what_ko": "초단기 미국 국채 ETF",
+   "desc_ko": "만기가 매우 짧은 미국 정부 채권에 투자하여, 원금을 안전하게 지키면서 이자 수익을 얻어요.",
+   "sector": "ETF",
+   "sources": [
+    {
+     "title": "iShares 0-3 Month Treasury Bond ETF",
+     "url": "https://www.ishares.com/us/products/314116/ishares-0-3-month-treasury-bond-etf"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "QNT": {
+   "name_ko": "콴티눔",
+   "what_ko": "양자 컴퓨팅 솔루션",
+   "desc_ko": "기존 컴퓨터보다 훨씬 빠른 양자 컴퓨터 하드웨어와 이를 활용할 수 있는 소프트웨어를 개발해 기업에 제공해요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Quantinuum",
+     "url": "https://www.quantinuum.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "GIL": {
+   "name_ko": "길단 액티브웨어",
+   "what_ko": "기본 의류 제조 도매",
+   "desc_ko": "무지 티셔츠, 양말, 속옷 같은 기본적인 의류를 대량으로 만들어 인쇄업체나 소매점에 도매로 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Gildan Activewear",
+     "url": "https://gildancorp.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BRSL": {
+   "name_ko": "브라이트스타 로터리",
+   "what_ko": "복권 시스템 단말기",
+   "desc_ko": "정부나 기관이 복권 사업을 운영할 수 있도록 복권 발행 단말기, 소프트웨어, 인쇄 서비스를 제공하고 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Brightstar Lottery",
+     "url": "https://www.brightstarlottery.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "CPRI": {
+   "name_ko": "카프리 홀딩스",
+   "what_ko": "명품 패션 브랜드 운영",
+   "desc_ko": "유명 고급 패션 브랜드를 소유하고 가방, 신발, 의류를 만들어 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Capri Holdings",
+     "url": "https://www.capriholdings.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PENN": {
+   "name_ko": "펜 엔터테인먼트",
+   "what_ko": "카지노 온라인 베팅",
+   "desc_ko": "미국 전역에서 카지노와 호텔을 운영하고, 스포츠 경기 결과를 맞히는 온라인 베팅 앱을 서비스해 돈을 벌어요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "PENN Entertainment",
+     "url": "https://www.pennentertainment.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "HOMB": {
+   "name_ko": "홈 뱅크셰어스",
+   "what_ko": "지역 상업 은행",
+   "desc_ko": "미국 남부 지역을 중심으로 지점을 운영하며, 고객의 돈을 예치받고 기업과 개인에게 대출을 해줘 이자를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Home BancShares",
+     "url": "https://www.homebancshares.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MAR": {
+   "name_ko": "메리어트 인터내셔널",
+   "what_ko": "글로벌 호텔 체인 운영",
+   "desc_ko": "전 세계에 다양한 브랜드의 호텔을 직접 운영하거나, 다른 호텔에 브랜드를 빌려주고 로열티를 받아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Marriott International",
+     "url": "https://www.marriott.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MX": {
+   "name_ko": "매그나칩 반도체",
+   "what_ko": "디스플레이 전력 반도체",
+   "desc_ko": "스마트폰 화면을 제어하는 칩과 전자기기의 전력을 효율적으로 관리하는 반도체를 설계하고 만들어 팔아요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Magnachip Semiconductor",
+     "url": "https://www.magnachip.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "PAG": {
+   "name_ko": "펜스케 오토모티브 그룹",
+   "what_ko": "자동차 딜러십 운영",
+   "desc_ko": "다양한 브랜드의 신차와 중고차를 판매하고, 수리 서비스와 부품을 제공하며 수익을 내요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Penske Automotive Group",
+     "url": "https://www.penskeautomotive.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "ANT": {
+   "name_ko": "앤스로픽",
+   "what_ko": "인공지능 모델 개발",
+   "desc_ko": "클로드와 같은 대규모 언어 모델을 개발하고 기업에 제공하여 수익을 내요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "Anthropic - Company",
+     "url": "https://www.anthropic.com/company"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "MS": {
+   "name_ko": "모건스탠리",
+   "what_ko": "글로벌 금융 투자 서비스",
+   "desc_ko": "기업과 개인을 대상으로 투자 은행 업무와 자산 관리 서비스를 제공하여 수수료를 받아요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "Morgan Stanley Investor Relations",
+     "url": "https://www.morganstanley.com/about-us-ir"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TM": {
+   "name_ko": "토요타 자동차",
+   "what_ko": "자동차 제조 및 판매",
+   "desc_ko": "다양한 종류의 승용차와 상용차를 만들어 전 세계에 팔아요.",
+   "sector": "경기소비재",
+   "sources": [
+    {
+     "title": "Toyota Motor Corporation Official Global Website",
+     "url": "https://global.toyota/en/ir/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "BHP": {
+   "name_ko": "BHP 그룹",
+   "what_ko": "글로벌 자원 채굴 및 생산",
+   "desc_ko": "철광석, 구리, 석탄 같은 천연자원을 캐내어 전 세계 산업 현장에 팔아요.",
+   "sector": "소재",
+   "sources": [
+    {
+     "title": "BHP Investor Centre",
+     "url": "https://www.bhp.com/investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "WELL": {
+   "name_ko": "웰타워",
+   "what_ko": "헬스케어 부동산 투자",
+   "desc_ko": "노인 주거 시설과 의료용 건물을 소유하고 이를 빌려주어 임대료를 받아요.",
+   "sector": "부동산",
+   "sources": [
+    {
+     "title": "Welltower Investor Relations",
+     "url": "https://welltower.com/investors/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TSM": {
+   "name_ko": "TSMC",
+   "what_ko": "반도체 위탁 생산",
+   "desc_ko": "고객사가 설계한 반도체를 대신 만들어주고 돈을 벌어요.",
+   "sector": "기술",
+   "sources": [
+    {
+     "title": "TSMC Company Profile",
+     "url": "https://www.tsmc.com/english/aboutTSMC/company_profile"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "TD": {
+   "name_ko": "토론토 도미니언 은행",
+   "what_ko": "종합 금융 서비스",
+   "desc_ko": "개인과 기업을 대상으로 예금, 대출, 자산 관리 등 다양한 금융 서비스를 제공하여 수익을 내요.",
+   "sector": "금융",
+   "sources": [
+    {
+     "title": "TD Bank Investor Relations",
+     "url": "https://www.td.com/ca/en/about-td/for-investors"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  },
+  "SPCX": {
+   "name_ko": "스페이스엑스",
+   "what_ko": "우주 탐사 및 통신 서비스",
+   "desc_ko": "로켓을 만들어 위성을 쏘아 올리고 스타링크를 통해 인터넷 서비스를 제공해요.",
+   "sector": "산업재",
+   "sources": [
+    {
+     "title": "SpaceX Official Website",
+     "url": "https://www.spacex.com/"
+    }
+   ],
+   "by": "gemini",
+   "got": "2026-12-09"
+  }
+ },
+ "candidates": {
+  "ANT": {
+   "employees": {
+    "value": 5300,
+    "asof": "2026-09-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074338/0001628280-26-074338.txt",
+    "quote": ""
+   },
+   "asof": null,
+   "sources": [
+    {
+     "title": "Anthropic - Company",
+     "url": "https://www.anthropic.com/company"
+    }
+   ],
+   "verified": false
+  },
+  "TSM": {
+   "employees": {
+    "value": 90557,
+    "asof": "2025-12-31",
+    "url": "https://www.tsmc.com/english/aboutTSMC/company_profile",
+    "quote": "Number of Employees 90,557"
+   },
+   "asof": null,
+   "sources": [
+    {
+     "title": "TSMC Company Profile",
+     "url": "https://www.tsmc.com/english/aboutTSMC/company_profile"
+    }
+   ],
+   "verified": false
+  },
+  "TD": {
+   "employees": {
+    "value": 102218,
+    "asof": "2025-10-31",
+    "url": "https://www.td.com/document/PDF/investor/2025/2025-Annual-Information-Form.pdf",
+    "quote": "TD had an average of 102,218 full-time equivalent employees for fiscal 2025."
+   },
+   "asof": null,
+   "sources": [
+    {
+     "title": "TD Bank Investor Relations",
+     "url": "https://www.td.com/ca/en/about-td/for-investors"
+    }
+   ],
+   "verified": false
+  },
+  "SPCX": {
+   "employees": {
+    "value": 22621,
+    "asof": "2026-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026040610/spacexfwp001.jpg",
+    "quote": ""
+   },
+   "asof": null,
+   "sources": [
+    {
+     "title": "SpaceX Official Website",
+     "url": "https://www.spacex.com/"
+    }
+   ],
+   "verified": false
+  }
+ },
+ "dropped": []
+}
