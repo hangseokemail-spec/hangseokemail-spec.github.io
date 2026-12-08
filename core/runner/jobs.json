@@ -7767,9 +7767,16 @@
     ],
     "message": "제미나이 채팅 일감 → 드라이브 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md · 12/8 18:27 watch가 새 req를 못 보는 일이 있어 2분마다 확인(보낼 게 없으면 기록 없이 건너뜀) 더함",
    "once": "2026-12-08T17:12",
-   "once_until": "2026-12-08T23:30"
+   "once_until": "2026-12-08T23:30",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "skip_if": "python3 -c \"import json,glob,os,sys; s=json.load(open('core/agents/gemchat/state.json')); r={os.path.basename(p)[:-3] for p in glob.glob('core/agents/gemchat/req/*.md')}; sys.exit(0 if r<=set(s.get('pushed',{})) else 1)\"",
+   "skip_on": [
+    "cron"
+   ]
   },
   {
    "lane": "signal",
