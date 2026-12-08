@@ -48,7 +48,8 @@ PEERS = ('gpt', 'gemini')
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 MAX_CHARS = 60000
-SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*[\x27"]?[A-Za-z0-9_+/=-]{12,})')  # 값처럼 긴 글자만(코드 'SECRET = re.compile' 오탐 막음)
+SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*(?!re\.|os\.|json\.|arg\(|None\b|True\b|False\b|[(\[{])[\x27"]?[^\s,)]{6,})')  # 코드 꼴 값(re.compile(·os.environ·괄호)은 뺌
+SECRET_DEF = re.compile(r'^[+\- ]?\s*SECRET = re\.compile\(r')   # 거르기 정규식 정의 줄(이 파일 자신)만 예외
 BLOCK_PATHS = ('seoks-ledger', '.env', '/.ssh', 'credentials', 'secrets')
 
 COMMON = """너는 다른 AI(클로드)가 만든 결과물을 검토하는 '두 번째 시각'이다. 클로드와 다른 관점에서 보는 것이 네 몫이다.
@@ -86,11 +87,15 @@ def args_after(name):
     return out
 
 
+FLAGS = ('--push',)   # 값 없는 옵션
+
+
 def positional():
     """ask 뒤 옵션 값이 아닌 낱말 = 문서 경로(ask --kind plan 설계.md)."""
     out = []
     for i, x in enumerate(A[1:], 1):
-        if not x.startswith('--') and not A[i - 1].startswith('--') and x not in out:
+        prev = A[i - 1]
+        if not x.startswith('--') and (not prev.startswith('--') or prev in FLAGS) and x not in out:
             out.append(x)
     return out
 
@@ -107,7 +112,10 @@ def jload(p, d=None):
 
 
 def git(*a):
-    return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    try:
+        return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=90)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(a, 124, '', 'git 90초 넘음')
 
 
 def order_text(oid):
@@ -127,26 +135,36 @@ def material():
     if arg('--order'):
         parts.append(order_text(arg('--order')))
     if arg('--diff'):
+        names = git('diff', '--name-status', '-M', arg('--diff')).stdout.split()
+        bad = [n for n in names if any(b in n for b in BLOCK_PATHS)]
+        if bad:
+            raise SystemExit(f'보내지 않음: 변경에 비공개·비밀 경로가 있음({bad[0]}) — 범위를 좁혀 다시')
         r = git('diff', '--stat', arg('--diff'))
         d = git('diff', '-U3', arg('--diff'))
         if r.returncode or d.returncode or not d.stdout.strip():
             raise SystemExit(f'git diff 실패·빈 변경({arg("--diff")}): {(d.stderr or r.stderr).strip()[-200:]}')
         parts.append(f'## 변경 요약\n{r.stdout}\n## 변경(diff)\n{d.stdout}')
     for p in list(dict.fromkeys(args_after('--src') + positional())):
-        ap = os.path.abspath(p)
-        if not ap.startswith(ROOT + os.sep) or any(b in ap for b in BLOCK_PATHS):
+        ap, rp = os.path.abspath(p), os.path.realpath(p)
+        if any(not x.startswith(os.path.realpath(ROOT) + os.sep) and not x.startswith(ROOT + os.sep) for x in (ap, rp)) \
+                or any(b in x for b in BLOCK_PATHS for x in (ap, rp)):
             raise SystemExit(f'보내지 않음: {p} — 공개 허브 밖·비공개 경로(키·보유·개인 기록 규칙)')
         try:
-            parts.append(f'## 파일 {os.path.relpath(ap, ROOT)}\n' + open(p, encoding='utf-8').read())
+            parts.append(f'## 파일 {os.path.relpath(ap, ROOT)}\n' + open(p, encoding='utf-8').read(MAX_CHARS * 2))
         except (OSError, UnicodeDecodeError) as e:
             raise SystemExit(f'읽기 실패 {p}: {type(e).__name__}')
     text = '\n\n'.join(parts)
-    m = SECRET.search('\n'.join(l for l in text.splitlines() if 're.compile(' not in l))  # 거르기 정규식 자체(코드)는 빼고 본다
-    if m:
-        raise SystemExit(f'비밀값처럼 보이는 글자가 있어 보내지 않음(…{m.group(0)[:6]}…) — 그 줄을 빼고 다시')
+    check_secret(text)
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + '\n\n…(길어서 여기까지 — 앞부분만 검토)'
     return text
+
+
+def check_secret(text):
+    """보내기 직전 검사(자료·메모 모두). 걸리면 멈추고 줄 번호만 알림(값은 안 보임)."""
+    for i, l in enumerate(text.splitlines(), 1):
+        if not SECRET_DEF.search(l) and SECRET.search(l):
+            raise SystemExit(f'비밀값처럼 보이는 글자가 {i}번째 줄에 있어 보내지 않음 — 그 줄을 빼고 다시')
 
 
 def seats(text):
@@ -175,7 +193,13 @@ def push_req(p, rid):
     if c.returncode:
         print('커밋 실패:', (c.stderr or c.stdout).strip()[-200:]); return 1
     for _ in range(3):
-        git('pull', '-q', '--rebase', '--autostash', 'origin', 'main')
+        pl = git('pull', '-q', '--rebase', '--autostash', 'origin', 'main')
+        if pl.returncode:
+            git('rebase', '--abort')
+            print('pull 실패 — 손으로 맞춘 뒤 git push:', (pl.stderr or '').strip()[-160:]); return 1
+        ahead = git('rev-list', '--count', 'origin/main..HEAD').stdout.strip()
+        if ahead != '1':
+            print(f'올리지 않음: origin/main보다 앞선 커밋이 {ahead}개(이 일감 한 장만 올려야 함) — 손으로 확인 뒤 git push'); return 1
         if git('push', '-q', 'origin', 'HEAD:main').returncode == 0:
             print('올림 — 서버 agent-tasks가 1~2분 안에 돈다'); return 0
         time.sleep(5)
@@ -186,7 +210,7 @@ def cmd_ask():
     kind = arg('--kind')
     if kind not in GUIDE:
         print('--kind(code|fact|plan|polish) 필요'); return 1
-    rid = arg('--id') or f'{now().strftime("%Y%m%d-%H%M")}-so-{kind}'
+    rid = arg('--id') or f'{now().strftime("%Y%m%d-%H%M%S")}-so-{kind}'
     body = material()
     if not body.strip():
         print('검토할 자료 없음(--diff · --src · 문서 경로 · --order)'); return 1
@@ -194,6 +218,8 @@ def cmd_ask():
     if arg('--to'):
         who = [w for w in arg('--to').replace(' ', '').split(',') if w in PEERS + ('claude',)] or who
     note = arg('--note')
+    if note:
+        check_secret(note)
     req = {'id': rid, 'to': who, 'rules': 'review', 'kind': kind, 'job': job, 'want': 'json', 'timeout_min': int(arg('--timeout', '15')),
            'title': f'두 번째 시각({kind}) {rid}', 'use': '클로드 결과물 검토 — 최종 판단은 클로드',
            'prompt': COMMON + GUIDE[kind] + (f'\n\n[클로드가 한 일 한 줄] {note}' if note else '') + '\n\n' + body,
@@ -223,7 +249,8 @@ def asked(rid):
 
 
 def arrived(rid):
-    return [w for w in asked(rid) if os.path.exists(res_path(rid, w))]
+    """읽을 수 있는 결과(result가 dict)가 온 동료."""
+    return [w for w in asked(rid) if isinstance((jload(res_path(rid, w), {}) or {}).get('result'), dict)]
 
 
 def gave_up(rid, w):
@@ -280,8 +307,12 @@ def cmd_decide():
         print('--id 필요'); return 1
     if verdict not in ('채택', '부분', '버림'):
         print('--verdict 채택|부분|버림'); return 1
-    who = arg('--who')
-    targets = [who] if who else (arrived(rid) or ['gemini'])
+    who, got = arg('--who'), arrived(rid)
+    if who and who not in got:
+        print(f'{who}: 이 일감에 결과가 온 동료가 아님(온 동료: {"+".join(got) or "없음"})'); return 1
+    targets = [who] if who else got
+    if not targets:
+        print('결과가 온 동료가 없음 — 판정할 것 없음'); return 1
     req = jload(os.path.join(REQ, f'{rid}.json'), {}) or {}
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     ev = os.path.join(ROOT, 'core', 'agents', 'gemini_eval.py')

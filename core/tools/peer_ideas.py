@@ -61,9 +61,9 @@ def jload(p, d=None):
         return d
 
 
-def clean(text):
-    """비밀값처럼 보이는 줄은 뺀다(공개 허브 파일이지만 한 번 더)."""
-    return '\n'.join(l for l in text.splitlines() if not SO.SECRET.search(l))
+def dirty(text):
+    """비밀값처럼 보이는 글자가 있나(공개 허브 파일이지만 한 번 더 — 걸린 덩이는 통째로 뺀다)."""
+    return any(SO.SECRET.search(l) and not SO.SECRET_DEF.search(l) for l in text.splitlines())
 
 
 def head_dates(head, today):
@@ -75,12 +75,15 @@ def head_dates(head, today):
         except ValueError:
             pass
     for m, d in re.findall(r'(?<![\d/])(1[0-2]|[1-9])/(3[01]|[12]\d|[1-9])(?![\d/])', head):
-        try:
-            x = dt.date(today.year, int(m), int(d))
-        except ValueError:
-            continue
-        out.append(x if x <= today + dt.timedelta(days=1) else x.replace(year=today.year - 1))
-    return out
+        for y in (today.year, today.year - 1):   # 올해가 앞날이면 작년(2/29는 그해에 있을 때만)
+            try:
+                x = dt.date(y, int(m), int(d))
+            except ValueError:
+                continue
+            if x <= today + dt.timedelta(days=1):
+                out.append(x)
+                break
+    return [x for x in out if x <= today + dt.timedelta(days=1)]   # 머리 줄의 먼 앞날(마감 등)은 '바뀐 날'로 치지 않음
 
 
 def changed_orders(days, today):
@@ -116,23 +119,33 @@ def week_key(d):
     return f'{y}-W{w:02d}'
 
 
+def friday_of(d):
+    """그 주(월~일) 금요일 — 늦게 돌아도(토·일) 같은 주 일감 하나."""
+    return d + dt.timedelta(days=4 - d.weekday())
+
+
 def cmd_make():
     days = int(arg('--days', '7'))
     today = now().date()
-    rid = f'{today.strftime("%Y%m%d")}-peer-ideas'
+    rid = f'{week_key(friday_of(today))}-peer-ideas'
     p = os.path.join(REQ, f'{rid}.json')
     if os.path.exists(p) and '--dry' not in A:
         print(f'이미 있음 {rid} — 건너뜀'); return 0
     rows, parts, used, size = changed_orders(days, today), [], [], 0
     for d, oid, fn, sec in rows:
         chunk = sec[:PER_ORDER] + ('\n…(줄임)' if len(sec) > PER_ORDER else '')
+        if dirty(chunk):
+            print(f'{oid}: 비밀값처럼 보이는 글자 — 이 주문은 뺌')
+            continue
         if size + len(chunk) > ORDER_CAP:
             break
         parts.append(chunk)
         used.append(oid)
         size += len(chunk)
-    body = clean(f'# 지난 {days}일 바뀐 주문 {len(used)}개(전체 {len(rows)}개 중, 새 순)\n\n' + '\n\n'.join(parts)
+    body = (f'# 지난 {days}일 바뀐 주문 {len(used)}개(전체 {len(rows)}개 중, 새 순)\n\n' + '\n\n'.join(parts)
                  + '\n\n# 체계 요약(core/WIKI.md 1·2절 + 연산 공지)\n\n' + wiki_summary())
+    if dirty(body):
+        print('위키·공지에 비밀값처럼 보이는 글자 — 일감을 만들지 않음'); return 1
     job, who = SO.peers('plan')
     req = {'id': rid, 'to': who, 'rules': 'work', 'kind': 'ideas', 'job': job, 'want': 'json', 'timeout_min': 25,
            'title': f'금요일 동료 아이디어 5개 {week_key(today)}', 'use': '일요일 융합 브리핑 재료(core/agents/ideas/)',
@@ -148,15 +161,13 @@ def cmd_make():
 
 
 def norm_ideas(res):
-    """동료 답 → 아이디어 목록(모양이 조금 달라도 받는다)."""
-    if isinstance(res, list):
-        its = res
-    elif isinstance(res, dict):
-        its = res.get('ideas') or res.get('items') or []
-    else:
-        its = []
+    """동료 답 → 아이디어 목록(모양이 조금 달라도 받는다). title·what이 있는 것만 — 하나도 없으면 빈 목록(= 못 쓴 답)."""
+    its = res if isinstance(res, list) else (res.get('ideas') or res.get('items')) if isinstance(res, dict) else []
+    if not isinstance(its, list):
+        return []
     keep = ('title', 'what', 'why', 'first_step', 'borrow_from', 'effort', 'confidence')
-    return [{k: x.get(k) for k in keep if x.get(k) not in (None, '')} for x in its if isinstance(x, dict)][:8]
+    return [{k: x.get(k) for k in keep if x.get(k) not in (None, '')} for x in its
+            if isinstance(x, dict) and x.get('title') and x.get('what')][:8]
 
 
 def pending():
@@ -166,24 +177,26 @@ def pending():
         req = jload(rp, {}) or {}
         rid = req.get('id') or os.path.basename(rp)[:-5]
         who = SO.asked(rid)
-        d = dt.datetime.strptime(rid[:8], '%Y%m%d').date()
-        ip = os.path.join(IDEAS, f'{week_key(d)}.json')
+        wk = rid[:8] if re.match(r'^\d{4}-W\d\d', rid) else week_key(dt.datetime.strptime(rid[:8], '%Y%m%d').date())
+        ip = os.path.join(IDEAS, f'{wk}.json')
         old = jload(ip, {}) or {}
         peers, missing = {}, []
         for w in who:
             r = jload(os.path.join(OUT, f'{rid}.{w}.json'), {}) or {}
-            if r.get('result') is not None:
+            ideas = norm_ideas(r.get('result')) if 'result' in r else []
+            if ideas:
                 peers[w] = {'model': r.get('model'), 'route': r.get('route'), 'at': r.get('finished'),
-                            'summary': (r['result'].get('summary') if isinstance(r['result'], dict) else None),
-                            'ideas': norm_ideas(r['result'])}
+                            'summary': (r['result'].get('summary') if isinstance(r['result'], dict) else None), 'ideas': ideas}
+            elif 'result' in r:
+                missing.append(w + '(답 모양 틀림)')
             else:
                 missing.append(w + ('(실패)' if SO.gave_up(rid, w) else '(아직)'))
-        done = all(w in peers or SO.gave_up(rid, w) for w in who)
-        if sorted(peers) == sorted((old.get('peers') or {})) and bool(old.get('complete')) == done:
-            continue
+        done = all(w in peers or SO.gave_up(rid, w) or os.path.exists(os.path.join(OUT, f'{rid}.{w}.json')) for w in who)
+        if old.get('id') == rid and old.get('peers') == peers and old.get('missing') == missing and bool(old.get('complete')) == done:
+            continue   # 내용까지 같음(동료가 답을 고치면 다시 모음)
         if not peers and not done:
             continue
-        todo.append((req, ip, {'week': week_key(d), 'id': rid, 'made': req.get('made'), 'orders': req.get('orders', []),
+        todo.append((req, ip, {'week': wk, 'id': rid, 'made': req.get('made'), 'orders': req.get('orders', []),
                                'peers': peers, 'missing': missing, 'complete': done,
                                'count': sum(len(v['ideas']) for v in peers.values()),
                                'updated': now().isoformat(timespec='minutes'),
