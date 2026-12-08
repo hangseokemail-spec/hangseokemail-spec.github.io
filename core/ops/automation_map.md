@@ -24,6 +24,7 @@
 | 풍향계 Flow 숫자 최신화(12/8 O-hq-Flow신선도) | 공동 풀 먼저 읽고 점수 다시 계산 | 기계적 | 서버 `seoks-flow-sync`(feed-macro·macro-more·macro-us 뒤 + 18:40·22:40·06:15, 화~토 04:20~08:45 건너뜀) | seoks `scripts/flowpool.py`·`data/pool_map.json` · 신선도 표 `data/runs/flow_fresh.json` | ✅(서버) |
 | 손 입력 심리 지표 자동 반영(12/8 O-hq-수치자동) | 제미나이 시트 「수치 조사_gemini」 xlsx·Cboe 일별 풋콜 → 풀 | 기계적 | 서버 `gemini-sheet-sync`(매일 06:12·06:40·10:20·18:20·22:20, seoks에는 안 씀) | 허브 `core/data/sheet_sync.py` → `core/series/us_sentiment.json` · seoks `scripts/flowpool.merge_sentiment`(manual.json보다 새 날짜만) · 10년물 마지막 날 `flowpool.tnx_last` | ✅(서버) — 첫 실행 확인 남음 |
 | TOP100 실적·13F 분기 | 실적 해설·분기 갱신 | 판단 | 클로드 예약 | 감지는 서버 earn_watch(✅) | — |
+| TOP100 숫자 칸·레이더 잇기 | 실적 칸(eps·성장률·마진·목표가·추천)·추천 추세·내부자·공매도·레이더 요점 | 코드 | 서버 top100-fund(✅ 12/8, 토큰 0) | Finviz 스냅샷·공동 풀·레이더 공개판 | 51~100 글 3줄은 top100-light-update(API Batches, --dry — MU 시험 뒤 전략실이 켬) |
 | X·한경 수집(선생님 컴퓨터) | 로그인된 브라우저로 수집 | 기계적 | 클로드 예약 trig_0172JgRmASqkompJht4PDJWV | 로그인 세션이 필요해 서버 불가 — 그대로 | — |
 | Picker 주간·월간, 융합 브리핑, 교원 법령 총목록 | 검토·브리핑·법령 | 판단 | 클로드 예약 | — | — |
 | 출근 브리핑·시장 심리 알림(12/2 계획) | 아침 요약·문턱 알림 | 섞임 / 기계적(문턱) | 클로드 예약 | 문턱 알림은 서버 스크립트(`core/notify/`)로, 요약만 클로드 | ⬜ |

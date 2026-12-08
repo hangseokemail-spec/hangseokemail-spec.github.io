@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-08T18:55+09:00",
+ "updated": "2026-12-08T21:11+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -9,32 +9,22 @@
   "심리·포지션": 18,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 10,
+  "실적·기업": 11,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
-  "공식": 25,
-  "그림자": 63,
+  "공식": 26,
+  "그림자": 65,
   "표시 전용": 10,
   "쉼": 0,
-  "막힘": 5
+  "막힘": 3
  },
- "total": 103,
+ "total": 104,
  "new_today": [
   "sheet_sync:us_sentiment"
  ],
  "blocked": [
-  {
-   "id": "datagokr_etf:etf_fund_flow",
-   "name": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합",
-   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천"
-  },
-  {
-   "id": "datagokr_etf:kr_etf_daily",
-   "name": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가",
-   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천"
-  },
   {
    "id": "macro_more:edgar_form4",
    "name": "edgar_form4 — Finnhub 내부자 거래가 12/3 무료로 됨",
@@ -54,9 +44,7 @@
  "stale": [
   "digest:cards"
  ],
- "keys_bad": [
-  "DATA_GO_KR_KEY"
- ],
+ "keys_bad": [],
  "keys_unknown": [
   "NAVER_CLIENT_ID",
   "NAVER_CLIENT_SECRET",
@@ -405,6 +393,43 @@
    "first_seen": "2026-11-29"
   },
   {
+   "id": "datagokr_etf:kr_etf_daily",
+   "name": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가",
+   "cat": "ETF",
+   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
+   "keys": [
+    "DATA_GO_KR_KEY"
+   ],
+   "jobs": [
+    "etf-krx-probe-retry",
+    "etf-krx-daily"
+   ],
+   "freq": "평일 14:10·17:10",
+   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "hub": "core/data/krx_etf/status.json",
+   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "hq",
+     "mode": "shadow",
+     "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인",
+     "name": "지휘 본부"
+    },
+    {
+     "app": "stock",
+     "mode": "primary",
+     "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3",
+     "name": "Seok's Stock"
+    }
+   ],
+   "note": "getETFPriceInfo(_V2)",
+   "since": "2026-12-03",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
    "id": "etf:board",
    "name": "Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리)",
    "cat": "ETF",
@@ -429,7 +454,7 @@
    "hub": "core/etf/board.json",
    "since": "2026-11-30",
    "freq": "평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50",
-   "last": "2026-12-08 03:57",
+   "last": "2026-12-08 18:56",
    "max_age_h": 65.7,
    "fresh": "ok",
    "first_seen": "2026-11-30"
@@ -485,6 +510,37 @@
    "first_seen": "2026-12-03"
   },
   {
+   "id": "datagokr_etf:etf_fund_flow",
+   "name": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합",
+   "cat": "ETF",
+   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
+   "keys": [
+    "DATA_GO_KR_KEY"
+   ],
+   "jobs": [
+    "etf-krx-probe-retry",
+    "etf-krx-daily"
+   ],
+   "freq": "평일 14:10·17:10",
+   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
+   "hub": "core/data/krx_etf/status.json",
+   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "etf",
+     "mode": "shadow",
+     "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만",
+     "name": "Active ETF"
+    }
+   ],
+   "note": "계산",
+   "since": "2026-12-03",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "first_seen": "2026-12-03"
+  },
+  {
    "id": "kiwoom:kr_etf_all",
    "name": "국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량",
    "cat": "ETF",
@@ -526,76 +582,6 @@
    "last": "2026-12-08 16:33",
    "max_age_h": 75.0,
    "fresh": "ok",
-   "first_seen": "2026-12-03"
-  },
-  {
-   "id": "datagokr_etf:etf_fund_flow",
-   "name": "상장좌수 전일 대비 × NAV = 설정(+)·환매(−) 어림, 최근 5거래일 합",
-   "cat": "ETF",
-   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
-   "keys": [
-    "DATA_GO_KR_KEY"
-   ],
-   "jobs": [
-    "etf-krx-probe-retry",
-    "etf-krx-daily"
-   ],
-   "freq": "평일 14:10·17:10",
-   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
-   "hub": "core/data/krx_etf/status.json",
-   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
-   "status": "막힘",
-   "apps": [
-    {
-     "app": "etf",
-     "mode": "shadow",
-     "use": "core/etf/board.py가 board.json ETF마다 fund 칸(f5·d1·aum) — 화면 한 줄은 08:45 뒤 사실만",
-     "name": "Active ETF"
-    }
-   ],
-   "note": "계산",
-   "since": "2026-12-03",
-   "max_age_h": 72.0,
-   "fresh": "?",
-   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천",
-   "first_seen": "2026-12-03"
-  },
-  {
-   "id": "datagokr_etf:kr_etf_daily",
-   "name": "국내 ETF 전체 하루치 — 종가·NAV·상장좌수·순자산총액·거래량·기초지수명/종가",
-   "cat": "ETF",
-   "source": "공공데이터포털 금융위원회_증권상품시세정보(data.go.kr 15094806 — ETF·ETN·ELW, O-hq-증권상품시세 2026-12-0…",
-   "keys": [
-    "DATA_GO_KR_KEY"
-   ],
-   "jobs": [
-    "etf-krx-probe-retry",
-    "etf-krx-daily"
-   ],
-   "freq": "평일 14:10·17:10",
-   "where": "core/data/krx_etf/status.json · 서버 /srv/seoks/data/krx_etf/<기준일>.json (전체 ETF 하루치 한 줄 JSON, 90일, 그 뒤 드라이브 AI/원장 보관…",
-   "hub": "core/data/krx_etf/status.json",
-   "read": "json core/data/krx_etf/status.json · 코드 core/data/feed_krx_etf.py (probe·daily)",
-   "status": "막힘",
-   "apps": [
-    {
-     "app": "hq",
-     "mode": "shadow",
-     "use": "키움 NAV(O-etf-6)와 같은 날 대조 — 서로 확인",
-     "name": "지휘 본부"
-    },
-    {
-     "app": "stock",
-     "mode": "primary",
-     "use": "Stock 국내 ETF 목록 1순위(srtnCd·itmsNm — 없으면 키움 → 네이버), O-stock-국내ETF 12/3",
-     "name": "Seok's Stock"
-    }
-   ],
-   "note": "getETFPriceInfo(_V2)",
-   "since": "2026-12-03",
-   "max_age_h": 72.0,
-   "fresh": "?",
-   "alt": "키 DATA_GO_KR_KEY 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json) · 그동안: T+1 — 기준일 다음 영업일 13시 뒤 올라옴. 당일 판단은 키움(kr_etf_nav·kr_etf_all), 하루 늦은 정답 확인·긴 역사는 이 원천",
    "first_seen": "2026-12-03"
   },
   {
@@ -1405,7 +1391,7 @@
    ],
    "note": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-08 07:07",
+   "last": "2026-12-08 20:46",
    "max_age_h": 62.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1812,7 +1798,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-08 18:45",
+   "last": "2026-12-08 20:46",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2419,7 +2405,7 @@
   },
   {
    "id": "app:top100",
-   "name": "TOP100 기업 목록·분석 자료(앱이 만든 공개 자료 — top100.json 시세 칸은 매일 공동 시세 풀로 다시 계산, fund = 실적 칸 Finviz 날짜)",
+   "name": "TOP100 기업 목록·분석 자료(앱이 만든 공개 자료 — top100.json 시세 칸은 매일 공동 시세 풀로 다시 계산, 실적 칸은 서버 top100-fund가 Finviz 스냅샷·공동 풀로 매일(fund = 그 날짜, 칸별 출처 fund_auto.json), 새 칸 esurp·recd·ins·shv, 레이더 요점 radar_link.json, 시장의 시선 누적 data/senti/)",
    "cat": "실적·기업",
    "source": "TOP100 앱",
    "jobs": [
@@ -2482,7 +2468,7 @@
    "jobs": [
     "fh-earnings"
    ],
-   "freq": "일~금 18:40",
+   "freq": "일~금 18:40 / 화~토 07:45",
    "where": "core/data/earnings_cal.json",
    "hub": "core/data/earnings_cal.json",
    "read": "json core/data/earnings_cal.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co…",
@@ -2509,7 +2495,7 @@
    ],
    "since": "2026-12-03",
    "last": "2026-12-08 18:41",
-   "max_age_h": 51.0,
+   "max_age_h": 37.9,
    "fresh": "ok",
    "first_seen": "2026-12-03"
   },
@@ -2575,6 +2561,29 @@
   },
   {
    "cat": "실적·기업",
+   "keys": [
+    "DATA_GO_KR_KEY"
+   ],
+   "jobs": [
+    "feed-industry"
+   ],
+   "freq": "매일 18:25",
+   "where": "서버 /srv/seoks/data/series/customs_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:customs",
+   "name": "관세청 반도체 수출 — 2계열",
+   "source": "customs",
+   "read": "core/data/ledger.py get_series(['customs:exp_hs8542'])",
+   "note": "단계 관찰 · 예 customs:exp_hs8542",
+   "last": "2026-12-08 20:33",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
    "jobs": [
     "feed-industry"
    ],
@@ -2588,7 +2597,7 @@
    "source": "dramexchange",
    "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
    "note": "단계 관찰 · 예 dram:128gb_tlc",
-   "last": "2026-12-08 18:29",
+   "last": "2026-12-08 20:33",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2631,7 +2640,7 @@
    "source": "twse",
    "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
    "note": "단계 관찰 · 예 twse:rev_2303",
-   "last": "2026-12-08 18:29",
+   "last": "2026-12-08 20:33",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2728,7 +2737,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 18:54",
+   "last": "2026-12-08 20:36",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2878,7 +2887,7 @@
     }
    ],
    "since": "2026-11-29",
-   "freq": "매일 12회/일(00~22시)·10:37·22:37 / 평일 09:00",
+   "freq": "매일 12회/일(00~22시)·10:37·22:37",
    "max_age_h": 5.0,
    "fresh": "?",
    "first_seen": "2026-11-29"
@@ -2909,7 +2918,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-08 09:16",
+   "last": "2026-12-08 20:46",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"

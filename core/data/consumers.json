@@ -322,7 +322,7 @@
     },
     "top100": {
       "name": "미국 초거대 기업 TOP100",
-      "jobs": ["top100-daily", "top100-quotes"],
+      "jobs": ["top100-daily", "top100-quotes", "top100-px", "top100-fund", "top100-senti-log"], "pool_reads": ["earnings_cal.json", "fh_reco.json", "fh_insider.json", "core/series/us_short.json", "series:sec(스냅샷 없을 때)", "radar/index.html 공개판", "core/brief/editions(시장의 시선)"],
       "universe": [
         {"repo": "hangseokemail-spec/top100", "branch": "data", "path": "meta.json", "pick": "top[]"},
         {"repo": "hangseokemail-spec/top100", "branch": "data", "path": "custom.json", "pick": "{keys}"},

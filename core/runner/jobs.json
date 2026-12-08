@@ -1444,6 +1444,86 @@
    "note": "석스님 12/8 13:34·13:37·13:47 \"시장의 시선은 일간지에 그 기업 내용이 있으면 … 조사하진 않고\" · \"일간지 정보는 휘발되니까 top100 각 기업에 누적해서 기억\" · \"api 써도 되, 소넷으로도 충분\" · \"지금 바로 켜서 해봐\" — top100 scripts/senti_log.py(허브 core/brief/editions 공개 판에서 TOP100 기업이 나온 칸을 data/senti/<티커>.json에 쌓음, 토큰 0) → senti_digest.py(바뀐 기업만 최근 흐름 2~3문장, roles.json work 등급 = Sonnet, 키 두 개 자동 넘김, 한 달 $20 상한, 장부 data/senti/_api.jsonl). 08:40(브리프 공개 08:27 뒤) · 10:10 예비 · 수정판 푸시 감시"
   },
   {
+   "name": "top100-fund",
+   "lane": "signal",
+   "repo": "top100",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "35 7 * * 2-6",
+    "5 9 * * 2-6",
+    "40 10 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "after": [
+    "freeze",
+    "top100-px"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "radar/index.html"
+     ]
+    }
+   ],
+   "author": [
+    "top100-bot",
+    "top100-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — Finviz 스냅샷 그대로'; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi",
+    "python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site ."
+   ],
+   "timeout_min": 10,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "data/top100.json",
+     "data/fund_auto.json",
+     "data/radar_link.json"
+    ],
+    "message": "실적 칸·레이더 잇기 {kst_date}(서버 top100-fund — Finviz 스냅샷·공동 풀·레이더 공개판, 토큰 0)"
+   },
+   "where": "server",
+   "where_why": "Finviz 스냅샷(seoks-ledger snap, 비공개)·공동 풀 장부를 읽음 — 키 없음",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, CSV 5,500행 + 풀 JSON)",
+   "need_1201": "아니오",
+   "note": "O-top100-자동갱신 1단계(B 일감 20261208-1320, 석스님 12/8 12:57 \"수치들은 코드로 알아서 바로바로 바뀌면 좋겠어\" · \"실적 레이더의 어닝콜과 연동\") — ① top100 scripts/refresh_fund.py: freeze가 평일 07:20·08:50 받는 Finviz 스냅샷(snap/finviz/screener.csv, 작업 원본 build_data.py와 같은 열)으로 data/top100.json 실적 칸(eps·성장률·마진·ROE·목표가·추천·실적일 등)을 고치고, 공동 풀 earnings_cal·fh_reco·fh_insider·us_short로 새 칸(esurp·recd·ins·shv)을 더함. 스냅샷이 없으면 series:sec로 매출·성장률·총마진만 보충. 칸마다 src·asof와 바꾸기 전 값 대조(중앙 오차)는 data/fund_auto.json. ② scripts/radar_link.py: 허브 radar/index.html 공개판에서 레이더 판정·숫자·전망 방향·달라진 말 개수를 data/radar_link.json으로(어닝콜은 레이더만 읽음) — 기업 머리 '실적 레이더' 칸. 07:35(freeze 07:20·top100-px 뒤)·09:05 예비·10:40 예비, 레이더 화면이 바뀌면 바로"
+  },
+  {
+   "name": "top100-light-update",
+   "lane": "signal",
+   "repo": "top100",
+   "cron": [
+    "25 9 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "after": [
+    "top100-earn-watch",
+    "top100-fund"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 scripts/light_update.py --hub \"$RUNNER_HUB\" --dry"
+   ],
+   "timeout_min": 5,
+   "nice": 10,
+   "where": "server",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "O-top100-자동갱신 덧붙임 b — 51~100위 가벼운 실적 갱신(숫자는 코드, 글 3줄만 API Batches work 등급) 틀. 지금은 --dry(보낼 요청만 찍음, 커밋 없음). 켜기는 전략실이 MU 시험(12/17) 뒤 — 켤 때 --dry를 빼고 commit·한 달 상한 $40·check_narr 통과분만 top100-work 커밋을 더함"
+  },
+  {
    "name": "top100-alt-shadow",
    "lane": "signal",
    "repo": "top100",
