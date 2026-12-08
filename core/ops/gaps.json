@@ -1,0 +1,687 @@
+{
+ "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
+ "made_at": "2026-12-08T21:11+09:00",
+ "root": "(서버 아님)",
+ "summary": {
+  "top100": {
+   "빈 값": 89
+  }
+ },
+ "unchecked": [
+  {
+   "app": "top100",
+   "part": "기업 글(narr)",
+   "why": "top100-work 서버 사본 없음(비공개)"
+  },
+  {
+   "app": "guru13f",
+   "why": "guru13f 서버 사본 없음(비공개)"
+  },
+  {
+   "app": "brief",
+   "part": "px: 계열 31개",
+   "why": "시세 풀·장부 없음(서버에서만)"
+  },
+  {
+   "app": "brief",
+   "part": "fred: 계열 6개",
+   "why": "시세 풀·장부 없음(서버에서만)"
+  },
+  {
+   "app": "radar",
+   "why": "seoks-ledger 서버 사본 없음(비공개)",
+   "want": 84
+  }
+ ],
+ "items": [
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "AMZN",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "TSM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r1y",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r3y",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r5y",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "sg",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eg",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "egt",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eps",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "fpe",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "ps",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "om",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "nm",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roic",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "beta",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "sales",
+   "ticker": "SPCX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "TSLA",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "BRK-A",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r1m",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r3m",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r1y",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r3y",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r5y",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "sg",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eg",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "egt",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "fpe",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "beta",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "ANT",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r1y",
+   "ticker": "SKHY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r3y",
+   "ticker": "SKHY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r5y",
+   "ticker": "SKHY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "beta",
+   "ticker": "SKHY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "JPM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "JPM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "AMD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "PLTR",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "BAC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "BAC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "INTC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "UNH",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "UNH",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "PANW",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "PM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "HSBC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "HSBC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "MS",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "MS",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "RY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "RY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "WFC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "WFC",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "NFLX",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "GS",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "GS",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "ANET",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "MUFG",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "MUFG",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "CRWD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "DELL",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "GILD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r3y",
+   "ticker": "GEV",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r5y",
+   "ticker": "GEV",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "TD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "TD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "emp",
+   "ticker": "TD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "MCD",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "C",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "C",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "r5y",
+   "ticker": "ARM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "ARM",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "WELL",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "SHOP",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "SAN",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "SAN",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "pe",
+   "ticker": "SONY",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "ISRG",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "eve",
+   "ticker": "CB",
+   "why": "빈 값"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "gm",
+   "ticker": "CB",
+   "why": "빈 값"
+  }
+ ],
+ "blocked": [
+  {
+   "app": "top100",
+   "field": "fpe·tgt·egt·rec(추정·목표가·추천)",
+   "why": "원천이 Finviz 스냅샷뿐(EPS 추정 유료)",
+   "alt": "서버 freeze 작업 Finviz 스냅샷에 TOP100 칸이 있으면 refresh_fund.py가 읽게(TOP100 일감 1번) — top100 저장소 쓰기 권한 있는 회차에서"
+  },
+  {
+   "app": "top100",
+   "field": "gm·eve·dy 빈 값(은행·보험·무배당)",
+   "why": "업종상 원래 없는 값이 섞임 — 빈 칸이 곧 결손은 아님",
+   "alt": "refresh_fund.py에서 금융업 gm·eve는 'n/a' 표시, 무배당 dy=0으로 구분"
+  },
+  {
+   "app": "brief·stock",
+   "field": "국내 ETF·주식 시세(공공데이터 금융위 증권상품시세·주식시세)",
+   "why": "NOT_REGISTERED — 활용신청 승인 필요",
+   "alt": "석스님이 공공데이터포털 활용신청 현황 확인(키는 그대로), 그동안 키움 풀"
+  },
+  {
+   "app": "guru13f·top100",
+   "field": "13F 30곳 data·TOP100 기업 글(narr)",
+   "why": "B 실행기 예약 세션에 guru13f·top100·top100-work 저장소 권한이 없음(12/8 21:10 확인 — git proxy 거절)",
+   "alt": "B 실행기 예약을 이 저장소들을 붙인 새 채팅에서 다시 만들기, 또는 A(전략실)가 맡기"
+  }
+ ]
+}

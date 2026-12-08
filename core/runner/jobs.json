@@ -1200,6 +1200,31 @@
    "mem_src": "추정"
   },
   {
+   "name": "gaps-scan",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 22 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/tools/gaps.py --out core/ops/gaps.json"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/ops/gaps.json"
+    ],
+    "message": "빈 칸 세기 {kst_date}(서버 gaps-scan)"
+   },
+   "note": "O-hq-빈칸채우기 1(12/8 B 실행기): 내 앱 공개 자료의 빈 칸·낡은 칸을 셈 — TOP100 top100.json·narr, 13F data(30곳), 브리프 series_map 계열 마지막 관측일(시세 풀·장부·core/series), 레이더 명부 50위·실 핵심 카드 유무(seoks-ledger 사본 — 티커만), Stock data updated → core/ops/gaps.json(값·보유 없음, blocked 칸은 보존). 서버 저장소 사본만 읽음. 토큰 0.",
+   "where": "server",
+   "where_why": "비공개 사본(top100-work·guru13f·seoks-ledger)과 시세 풀·장부를 읽음",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
+   "need_1201": "-"
+  },
+  {
    "name": "seoks-macro-db",
    "lane": "seoks",
    "repo": "seoks",
