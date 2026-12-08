@@ -5,3 +5,4 @@
 {"at": "2026-12-08T19:24:21+09:00", "id": "20261208-gpt-council-p1-decision", "who": "gpt", "route": null, "model": "codex", "sec": 73, "tokens": null, "kind": null, "title": "협의회 P1 의사결정 과정 — 집중 테마 투자자의 사전 약속 규칙·성과 측정"}
 {"at": "2026-12-08T19:26:12+09:00", "id": "20261208-gem-council-g1-external", "who": "gemini", "route": "cli", "model": "agy", "sec": 184, "tokens": 44350, "kind": null, "title": "협의회 G1 외부 기준 — 전문 조직의 점→선→면 방식과 개인 체계의 차이"}
 {"at": "2026-12-08T19:29:18+09:00", "id": "20261208-gem-council-g2-blindspot", "who": "gemini", "route": "cli", "model": "agy", "sec": 183, "tokens": 50476, "kind": null, "title": "협의회 G2 자료 사각지대 — 빠진 자료 종류와 무료·저가 원천"}
+{"at": "2026-12-08T19:32:06+09:00", "id": "20261208-gem-rv-report10", "who": "gemini", "route": "cli", "model": "agy", "sec": 165, "tokens": 54041, "kind": "code", "title": "두 번째 시각(code) 20261208-gem-rv-report10"}
