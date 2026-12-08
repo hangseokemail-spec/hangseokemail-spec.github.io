@@ -1,0 +1,85 @@
+{
+ "id": "20261209-063842-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-063842-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T06:51:52+09:00",
+ "finished": "2026-12-09T06:54:19+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "새 지표 탐사 자동화 파이프라인의 방향은 깔끔하지만, 수집 스크립트에 결과가 있을 때 오히려 실행을 건너뛰는 종료 코드 반전, 같은 날 동시 도착 시 덮어쓰기, 완료된 B 일감 파일에 덧붙이는 버그와 결정 장부 필수 필드 누락이 있어 그대로 돌리면 결과가 누락되거나 검증이 막힙니다.",
+  "items": [
+   {
+    "where": "core/tools/indicator_scout.py:197-198, core/runner/jobs.json (indicator-scout-collect.skip_if)",
+    "issue": "`--check` 종료 코드가 docstring(`모을 것이 없으면 0`) 및 `skip_if` 동작과 정반대입니다. 현재 `sys.exit(0 if batches else 1)`이라 모을 결과가 있을 때 0을 반환해 작업이 건너뛰어지고, 없을 때 1을 반환해 빈 실행만 반복됩니다.",
+    "suggest": "`sys.exit(1 if batches else 0)`으로 반전해 모을 결과가 없을 때 0(건너뜀), 있을 때 1(실행)을 반환하게 고치세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/indicator_scout.py:175-196 (collect)",
+    "issue": "같은 날짜의 `gem`과 `gpt` 결과 파일이 한 번의 `collect()` 실행에 함께 있을 때 매 반복마다 디스크에서 `cur = jload(dst, ...)`를 다시 읽고 `batches[dst] = cur`로 덮어씁니다. 아직 디스크에 쓰기 전이므로 먼저 읽은 `gem` 결과가 메모리에서 덮어씌워져 유실됩니다.",
+    "suggest": "`cur = batches.get(dst) or jload(dst, {'day': day, 'from': [], 'candidates': []})`로 변경해 같은 실행 내 동일 날짜 배치를 메모리에서 이어 누적하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/indicator_scout.py:142-154, 200-204 (b_order, collect)",
+    "issue": "두 번째 탐사원 결과가 뒤늦게 도착할 때 두 문제가 동시에 발생합니다. ① 첫 일감이 이미 처리돼 `core/b/inbox/done/`으로 이동했으면 `b_order()`가 완료된 `done/` 파일 끝에 덧붙여 새 후보가 실행되지 않습니다. ② `collect()`가 `fresh`를 `cur['candidates']` 전체에서 뽑아 넘기므로, 기존 `inbox/` 파일에 덧붙일 때도 첫 번째 탐사원의 후보가 `## 더 온 후보`에 중복 기록됩니다.",
+    "suggest": "`collect()`에서 이번 회차에 새로 추가된 후보만 별도 리스트(`added`)로 모아 `b_order()`에 넘기고, `b_order()`는 `inbox/`에 미처리 파일이 있을 때만 거기에 덧붙이고 `done/`에만 존재하면 `core/b/inbox/{day}-지표탐사-시험-2.md`(또는 `-{who}.md`)로 새 일감 파일을 생성하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/decisions/2026-12.jsonl:35 (D-hq-2026-12-09-1)",
+    "issue": "바로 위 32~33줄의 `fixed` 메모(`review_on 등 빠진 칸 채움(core-decisions 막힘 원인)`)에서 드러나듯 `core-decisions` 검증이 요구하는 `chosen`, `reason`, `prediction`, `review_on`, `confidence`, `shadow` 필드가 새 결정 줄에 빠져 있어 `core-decisions` 작업이 다시 막힐 수 있습니다.",
+    "suggest": "직전 `D-hq-2026-12-08-3`과 같은 스키마로 `chosen`, `reason`, `prediction`(`metric`·`baseline`·`success_if`·`fail_if`·`horizon_days`), `review_on`(예: `\"2027-03-09\"`), `confidence`, `shadow` 필드를 채워 넣으세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/indicator_scout.py:79-96, 105 및 core/agents/tasks/req/20261209-scout-{gem,gpt}.json",
+    "issue": "`have_list()`가 `registry.json`의 개별 `sec:<티커>.<항목>`을 그대로 나열한 뒤 `make()`에서 `[:6000]`으로 잘라, 실제 커밋된 두 요청 파일의 `[이미 가진 것]`이 `sec:CAT.inventory inv` 중간에서 끊겼습니다. 이 때문에 `sec:CAT` 이후 계열과 뒤쪽에 붙는 `core/factors/candidates.md` 전체가 프롬프트에서 빠지며, 기존 `core/factors/scout/*.json` 이력도 포함되지 않아 같은 후보가 반복 제안됩니다.",
+    "suggest": "`have_list()`에서 `sec:*`·`dram:*`처럼 반복되는 계열은 접두사별 요약 한 줄로 압축하고, `candidates.md`와 최근 `core/factors/scout/*.json` 후보명을 앞쪽에 배치해 6,000자 제한에 잘리지 않게 하세요. 이미 커밋된 `20261209-scout-{gem,gpt}.json`도 재생성이 필요합니다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/indicator_scout.py:173, 189-192 (collect의 seen 중복 판정)",
+    "issue": "`re.findall(r'[a-z가-힣0-9]{3,}', key)`로 3글자 이상 단어만 뽑아 평면 문자열 `have`에 부분문자열(`w in have`) 비교를 합니다. 한국어 핵심 명사(`대만`·`한국`·`장비`·`재고`·`수출`·`수주`·`계약`·`전력`·`신용` 등)와 `AI`·`M2`는 2글자라 전부 탈락하므로, 예를 들어 `\"한국 반도체 장비 수주\"`나 `\"대만 메모리 수출 재고\"`는 `['반도체']`·`['메모리']` 1단어만 남아 `1/1 >= 0.67`로 `이미 있음` 오탐 처리되어 제외됩니다. 영문도 `net`·`rev`·`arm` 등이 `sec:*` 문자열 일부와 일치해 오탐됩니다.",
+    "suggest": "부분문자열 검사 대신 토큰 집합 비교(`have_tokens`)로 바꾸고, 정규식을 한글 2글자 이상(`[가-힣]{2,}|[a-z0-9]{3,}`)으로 완화하며, `반도체`·`메모리` 같은 넓은 축 단어를 `GENERIC`에 추가하거나 최소 2개 이상 토큰 일치·URL 정규화 비교를 병행하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/indicator_scout.py:127-140, 183-195 (parse, parse_text, collect)",
+    "issue": "`parse_text()`가 탐욕적 정규식 `re.search(r'\\{.*\\}', s, re.S)`를 사용해 모델 응답 앞뒤에 중괄호가 하나라도 더 있으면 `json.loads`가 실패하고 예외를 삼켜 `[]`를 돌려줍니다. 또한 파일 손상이나 파싱 실패로 `rows`가 비어도 `collect()`가 경고 없이 `cur['from'].append(who)`를 기록해 해당 탐사원을 영구 완료 처리하고 결과를 조용히 버립니다.",
+    "suggest": "`parse_text()`는 전체 `json.loads` → 코드 펜스 내부 추출 → `json.JSONDecoder().raw_decode` 순으로 파싱하고, `rows`가 비었을 때는 `cur['from']`에 넣지 말고 `stderr` 경고 또는 별도 `errors` 필드에 실패를 남겨 재수집·점검이 가능하게 하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/indicator_scout.py:165 (b_order) 및 core/factors/README.md:57-59",
+    "issue": "`README.md` 5절에서는 `표시 전용`을 빠른 편입 후 6주 부진으로 뺀 지표로 정의하고 초기 시험은 통과·탈락으로 집계하지만, `b_order()` 3번은 초기 시험 탈락에도 `표시 전용 <날짜>`를 쓰라고 지시해 편입 후 강등 지표와 초기 탈락 후보가 섞여 월간 적중 비율 집계가 왜곡될 수 있습니다.",
+    "suggest": "`b_order()` 3번의 초기 시험 탈락 상태를 `탈락 <날짜>`로 구분해 `표시 전용`(편입 후 빼기)과 용어를 일치시키세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/tools/indicator_scout.py:123, 201",
+    "issue": "`json.dump(..., open(path, 'w', ...))`로 `with` 문 없이 기존 `core/factors/scout/<day>.json`을 제자리 덮어쓰기하고 있어, 쓰기 도중 중단되면 파일이 깨져 다음 `jload`에서 기존 수집 기록이 조용히 초기화됩니다.",
+    "suggest": "`with open(tmp, 'w', encoding='utf-8')`로 임시 파일에 쓴 뒤 `os.replace(tmp, dst)`로 원자적으로 교체하세요.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
