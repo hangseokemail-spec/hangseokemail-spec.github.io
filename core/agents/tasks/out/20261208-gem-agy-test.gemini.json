@@ -1,0 +1,14 @@
+{
+ "id": "20261208-gem-agy-test",
+ "to": "gemini",
+ "title": "Antigravity CLI 길 시험",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T16:39:13+09:00",
+ "finished": "2026-12-08T16:39:23+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "sum": 5
+ }
+}
