@@ -1,0 +1,39 @@
+{
+ "id": "20261209-gem-rv-fill-gaps",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-gem-rv-fill-gaps",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "started": "2026-12-09T06:05:06+09:00",
+ "finished": "2026-12-09T06:05:59+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "빈 칸 채우기 자동화와 스케줄링이 잘 구성되었으나, 파일 리소스 누수 방지와 스크립트 실행 경로의 일관성 확보가 필요합니다.",
+  "items": [
+   {
+    "where": "core/data/companies.py 102줄",
+    "issue": "json.load(open(...)) 방식은 파일 객체를 명시적으로 닫지 않아 서버 환경에서 파일 디스크립터 누수(ResourceWarning)를 일으킬 수 있습니다.",
+    "suggest": "with open(os.path.join(HERE, 'companies', 'web_facts.json'), encoding='utf-8') as f:\n    wf = json.load(f).get('facts') or {} 형태로 컨텍스트 매니저를 사용하도록 변경하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/data/companies.py 103줄",
+    "issue": "except Exception: 으로 모든 예외를 조용히 넘기면, 파일이 깨졌거나(JSONDecodeError) 권한이 없는 문제까지 무시되어 디버깅이 어려워집니다.",
+    "suggest": "except (FileNotFoundError, json.JSONDecodeError): 로 예상 가능한 예외만 잡도록 범위를 좁히세요.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/jobs.json 1312줄 (gaps-fill-hub의 cmd)",
+    "issue": "다른 작업들(gaps-fill-top100 등)은 \"$RUNNER_HUB/core/tools/...\" 형태의 환경변수 기반 절대 경로를 쓰는데, 이 작업만 상대 경로(\"core/tools/...\")를 써서 실행 위치(CWD)에 따라 스크립트를 찾지 못해 실패할 수 있습니다.",
+    "suggest": "cmd 배열의 명령어를 \"python3 \\\"$RUNNER_HUB/core/tools/fill_gaps.py\\\" series-urls\" 및 \"python3 \\\"$RUNNER_HUB/core/tools/fill_gaps.py\\\" web\"으로 통일하세요.",
+    "severity": "mid",
+    "confidence": 95
+   }
+  ]
+ }
+}
