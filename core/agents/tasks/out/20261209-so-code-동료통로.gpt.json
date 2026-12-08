@@ -1,0 +1,74 @@
+{
+ "id": "20261209-so-code-동료통로",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-so-code-동료통로",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "started": "2026-12-09T05:47:10+09:00",
+ "finished": "2026-12-09T05:47:55+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 공개 저장소에 올라가는 검토 자료의 비밀값 검사와 `--push`의 커밋 범위를 먼저 고쳐야 합니다. 주간 수집기도 잘못된 응답을 완료로 기록하거나 같은 동료의 수정본을 놓칠 수 있습니다. 이번 검토는 제공된 diff를 기준으로 했으며 서버 실행기 연동은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/tools/second_opinion.py: material(), cmd_ask() / core/tools/peer_ideas.py: clean()",
+    "issue": "비밀값 검사에서 `re.compile(`이 들어간 모든 줄을 제외하고 일반 자격증명 패턴도 기존 6자에서 12자로 좁혔습니다. `--note`는 검사 뒤에 붙습니다. 주간 요청은 일치한 줄만 제거하므로 여러 줄짜리 개인 키의 본문이 남을 수 있습니다. 이 자료는 요청 JSON에 그대로 들어가 공개 저장소에 커밋될 수 있습니다.",
+    "suggest": "최종 요청의 자료와 메모를 쓰기 직전에 검사하고, 정규식 선언이 있는 줄 전체를 예외 처리하는 분기를 없애세요. 짧은 값과 기호가 섞인 자격증명도 검사하세요. 여러 줄짜리 키가 감지되면 해당 블록 전체를 제거하거나 요청 생성을 중단하고, 오류에는 비밀값 일부도 출력하지 마세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/second_opinion.py: material()의 --src·--diff 처리",
+    "issue": "`--src`는 `abspath()`로 경로 문자열만 검사하므로 허브 안의 심볼릭 링크를 통해 허브 밖 파일을 읽을 수 있습니다. `--diff`에는 경로 검사가 없어 차단 대상 파일의 변경도 요청에 들어갈 수 있습니다. 개인 기록은 비밀값 정규식에 걸리지 않을 수 있습니다.",
+    "suggest": "`--src`는 원래 경로와 `realpath()`로 해석한 대상 모두에 허브 경계와 차단 경로 규칙을 적용하세요. `--diff`는 본문을 읽기 전에 변경 경로를 검사하고, 이름이 바뀐 파일은 이전 경로와 새 경로를 모두 확인하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/second_opinion.py: push_req()",
+    "issue": "`git commit -- <경로>`로 일감 파일만 커밋해도 `git push origin HEAD:main`은 현재 브랜치에서 원격 main에 없는 커밋을 모두 올립니다. 기능 브랜치에서 실행하면 기존 작업까지 공개 main에 들어갈 수 있습니다. `pull --rebase` 실패도 무시해 충돌 상태를 남기거나 의도한 커밋이 올라갔는지 확인하지 못한 채 성공을 출력할 수 있습니다.",
+    "suggest": "`origin/main`에서 분리한 임시 작업 트리에 일감 한 장만 커밋하고, 원격에 올릴 차이가 그 커밋 하나인지 확인한 뒤 푸시하세요. `add`와 동기화가 실패하면 즉시 중단하고 실패 원인을 반환하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/peer_ideas.py: norm_ideas(), pending()",
+    "issue": "`result`가 빈 객체나 일반 문자열이어도 동료가 완료된 것으로 처리되며 아이디어는 0개가 될 수 있습니다. `ideas`가 숫자처럼 순회할 수 없는 값이면 한 응답 때문에 수집 전체가 중단됩니다. 같은 동료가 나중에 응답을 고쳐도 동료 이름 목록과 `complete`가 같으면 결과 파일을 갱신하지 않습니다.",
+    "suggest": "응답과 `ideas`의 타입 및 필수 필드를 검사하고, 유효하지 않은 응답은 해당 동료의 오류로 기록해 다른 응답은 계속 모으세요. 요청 ID, 정규화한 응답 내용, 누락 상태를 기존 파일과 비교해 수정본과 실패 상태 변경도 반영하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json: peer-ideas / core/tools/peer_ideas.py: cmd_make(), pending()",
+    "issue": "금요일 18:00 작업은 최대 360분 늦게 실행될 수 있는데 요청 ID는 실행 시점의 날짜로 만듭니다. 금요일과 토요일에 같은 주의 요청이 각각 생기면 두 요청이 같은 주간 파일을 공유합니다. 동료가 같으면 다른 요청을 이미 수집한 것으로 넘기고, 상태가 다르면 한 요청이 다른 요청의 결과를 덮을 수 있습니다.",
+    "suggest": "예약 대상인 금요일의 ISO 주차로 요청 ID와 결과 경로를 만들고, 같은 주에 다시 실행해도 같은 요청을 사용하세요. 기존에 한 주에 요청이 여러 개 있으면 수집 대상 ID를 명시적으로 정하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/tools/second_opinion.py: cmd_ask(), positional(), arrived(), cmd_decide()",
+    "issue": "같은 분에 같은 종류로 들어온 자동 ID 요청은 서로 충돌합니다. 인자 없는 `--push` 바로 뒤의 문서 경로는 `positional()`이 옵션 값으로 간주해 버립니다. 판정은 결과 파일의 존재만 확인하고, 결과가 하나도 없으면 제미나이 판정을 기록합니다. 명시한 `--who`도 검증하지 않아 오타나 미도착 동료가 채택률에 섞일 수 있습니다.",
+    "suggest": "인자 개수가 명시된 `argparse`로 경로와 옵션을 파싱하고, 자동 ID에 충돌 방지 접미사를 붙이세요. 도착 여부는 읽을 수 있는 유효한 결과로 판정하고, `decide`는 요청에 포함되며 결과가 도착한 동료만 기록하도록 하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/second_opinion.py: git(), material(), cmd_wait()",
+    "issue": "검토 자료의 6만 자 제한은 전체 diff와 입력 파일을 메모리에 읽은 뒤 적용됩니다. 큰 변경은 제한에 도달하기 전에 메모리를 소진할 수 있습니다. `wait`도 제한 시간 없이 `git pull`이 끝나기를 기다려 네트워크가 멈추면 `--until`을 넘길 수 있습니다.",
+    "suggest": "파일과 diff를 제한 크기까지만 읽고 초과하면 범위를 좁히라는 오류를 반환하세요. `wait`에서는 이미 도착한 결과와 남은 시간을 먼저 확인하고, Git 호출과 대기 모두 남은 시간 안에서 끝나게 하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/peer_ideas.py: head_dates(), changed_orders()",
+    "issue": "최근 주문을 고를 때 시작일만 검사하므로 제목의 먼 미래 날짜도 최신 주문으로 정렬됩니다. 이 주문들이 3만 2천 자 한도를 차지하면 실제 최근 주문이 빠집니다. 연도 없는 2/29를 직전 연도로 옮기는 `replace()`는 대상 연도가 평년이면 예외를 내고 작업 전체를 중단합니다.",
+    "suggest": "날짜 후보를 시작일과 오늘 사이로 제한하고, 연도 없는 날짜는 올해와 작년 후보를 각각 안전하게 생성하세요. 유효한 후보 중 조회 종료일 이하의 가장 최근 날짜를 사용하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
