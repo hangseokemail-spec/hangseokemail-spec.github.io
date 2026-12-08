@@ -25,8 +25,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "3a7ae1bef2ab",
-  "updated": "2026-12-08 08:57 KST",
+  "hash": "a22c3278fff1",
+  "updated": "2026-12-08 09:05 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -38,8 +38,8 @@
    "O-hq-어닝콜보조길",
    "O-hq-석코노미예약"
   ],
-  "pending": true,
-  "done_hash": "13d350ef9680"
+  "pending": false,
+  "done_hash": "a22c3278fff1"
  },
  "paper": {
   "hash": "553082a070c6",
