@@ -16,6 +16,20 @@
 ```
 - 급한 일감은 서버 `signal-watch`가 이 예약을 깨울 수 있게 되면(예약을 API로 부르는 토큰 — 석스님이 원할 때만) 그때 더한다. 지금은 하루 7번이면 충분하다.
 
+## 1-1. 즉시 깨우기 (2026-12-08 석스님 "즉시 깨우기로 가자")
+- A가 `core/b/inbox/`에 일감을 올리면 서버 `signal-watch`가 1~2분 안에 보고 계정 B의 **API 트리거 루틴 「B 실행기 — 즉시」**를 깨운다(일감마다 한 번, 같은 루틴 2분 간격·하루 24번, '할 때'가 앞날이면 그 시각에). 감시는 서버 코드라 토큰 0 — 빈 회차가 없다. 위 1절 정기 실행기는 안전망으로 남긴다.
+- **석스님 손(한 번)**: ① 계정 B로 claude.ai/code/routines → 새 루틴 → 이름 「B 실행기 — 즉시」, 저장소 hangseokemail-spec/hangseokemail-spec.github.io, **트리거는 API만**(일정 없음), 지시문은 아래 그대로 ② 만든 뒤 API 트리거 토큰 만들기 → 서버에서 `sudo seoks-secret SIG_TOKEN_b` 로 붙여 넣기 ③ 루틴 id(`trig_…`, 비밀 아님)를 전략실 채팅에 알려 주기 → 전략실이 `core/signal/routes.json` `b.routine_id`에 넣으면 끝. 토큰을 새로 만들면 앞 토큰은 끊기니 다시 넣는다.
+- 지시문:
+```
+너는 계정 B의 실행기(즉시)다. 덧붙인 말에 일감 경로가 있으면 그 일감부터 처리한다. 한국어로만. 질문하지 말고 끝까지. 키·비밀번호·보유 종목·계좌는 어디에도 쓰지 않는다.
+1) hangseokemail-spec/hangseokemail-spec.github.io 를 push로 붙여 얕게 받고 core/b/CHANNEL.md 를 읽는다.
+2) 덧붙인 말의 일감 → 그다음 core/b/inbox/*.md 중 '처리:' 줄이 없고 '할 때'가 지금 이전(또는 '바로'·비어 있음)인 일감을 오래된 순으로. 없으면 "B 실행기: 일감 없음" 한 줄로 끝.
+3) 일감마다 python3 core/tools/claim.py take b-<파일 이름> --by "B 실행기(즉시)"(1이면 건너뜀 — 다른 B 세션이 하는 중) → 일감의 '할 일'대로 → 결과를 일감이 정한 곳(없으면 core/b/results/<날짜>/)에 → 일감 맨 위에 '처리: <날짜 시각> B 실행기 — <한 줄>'과 '소모: 시작~끝, 웹 검색 N, 도구 호출 약 N' → git mv 로 core/b/inbox/done/ → release.
+4) 일감에 '예약 만들기'가 있으면 이 계정에 그 예약을 만든다(지시문은 일감에 적힌 그대로).
+5) 끝나면 결과 요약을 core/signal/hq/inbox/<YYYYMMDD-HHMM>-b-결과.md 에 한 장(틀: 보낸 곳 b · 받는 곳 hq · 급함 다음 정기(급한 일감이면 즉시) · 종류 결과 · 한 일·파일·막힌 것과 대안). 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 git pull --rebase.
+6) 계정 B 사용량을 아낀다: 일감에 적힌 상한을 넘기면 거기서 멈추고 있는 만큼 올린다. 단 목요일 07:00 리셋 전 남은 몫은 아끼지 않는다.
+```
+
 ## 2. 일감 파일 (A가 씀) — `core/b/inbox/<YYYYMMDD-HHMM>-<제목>.md`
 ```
 # <제목>
