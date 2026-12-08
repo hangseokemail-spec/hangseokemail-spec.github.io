@@ -357,19 +357,68 @@ function imgB64(f) {
     img.onerror = () => rej(new Error(`${f.name}: 그림을 열지 못했어요`)); img.src = URL.createObjectURL(f);
   });
 }
+// 표 파일 → 시트마다 글자 그대로의 줄(날짜·숫자는 화면에 보이는 모양으로)
+async function tableSheets(f) {
+  if (/\.(xlsx|xls|xlsm)$/i.test(f.name)) {
+    const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    return wb.SheetNames.map((n) => ({ name: n, rows: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' }).map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some(Boolean)) })).filter((sh) => sh.rows.length > 1);
+  }
+  return [{ name: f.name, rows: csvRows(await decodeText(await f.arrayBuffer())).map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some(Boolean)) }];
+}
+const TABLE_SYS = `${READ_SYS}
+이번 자료는 한국 증권사(메리츠·키움·미래에셋·삼성·한투·토스 등)에서 내려받은 거래내역·잔고 표의 한 조각이다(탭으로 칸을 나눔, 맨 앞 몇 줄은 머리글). 규칙을 더한다:
+- 한 거래가 두 줄에 걸쳐 있는 표가 많다(윗줄 거래일·적요·종목, 아랫줄 수량·단가·금액 등). 머리글 두 줄을 짝지어 읽고, 두 줄을 한 거래로 합친다.
+- 적요·거래구분 낱말로 side를 정한다: 매수·해외주식매수·장내매수·체결(매수) → buy / 매도 → sell / 배당·분배금·외화배당금 → dividend / 입금·이체입금·예탁금이용료 → deposit / 출금·이체출금 → withdraw / 환전 → fx / 수수료만 → fee. 잔고 합계·소계·이월 줄, 빈 줄, 머리글 되풀이는 거래가 아니므로 뺀다.
+- 미국 종목은 표에 영문 티커나 종목명이 있으면 티커로(예: 엔비디아 → NVDA). 국내는 6자리 코드.
+- quantity·price는 그 종목의 주 수와 1주 가격(통화는 currency). 금액·정산금액은 amount, 수수료·세금 합은 fee.
+- 이 조각에 거래가 하나도 없으면 kind "none".
+- notes에는 읽지 못한 줄이나 애매한 줄을 짧게 적는다.`;
+async function tableByClaude(fname, sh, onStep) {
+  const R = await roles();
+  const rows = sh.rows;
+  // 머리글: 첫 날짜 모양 칸이 나오는 줄 앞까지(최대 6줄)
+  const isDate = (c) => /(20\d\d)[.\-/년]\s*\d{1,2}[.\-/월]\s*\d{1,2}|^20\d{6}$/.test(c);
+  let H = rows.findIndex((r) => r.some(isDate)); if (H < 0 || H > 6) H = Math.min(2, rows.length - 1);
+  const head = rows.slice(0, H), body = rows.slice(H);
+  // 조각 경계는 날짜가 있는 줄(거래의 첫 줄)에서 끊는다 — 두 줄짜리 거래가 갈라지지 않게
+  const N = 110, chunks = [];
+  for (let i = 0; i < body.length;) { let j = Math.min(body.length, i + N); while (j < body.length && j < i + N + 4 && !body[j].some(isDate)) j++; chunks.push(body.slice(i, j)); i = j; }
+  if (!chunks.length) return [];
+  const out = new Array(chunks.length); let done = 0, next = 0;
+  const one = async (ci, model) => {
+    const txt = [...head, ...chunks[ci]].map((r) => r.join('\t')).join('\n');
+    const r = await callClaude({ model, system: TABLE_SYS, content: `오늘은 ${today()}. 파일 「${fname}」 시트 「${sh.name}」 조각 ${ci + 1}/${chunks.length}(머리글 ${head.length}줄 + 본문 ${chunks[ci].length}줄):\n${txt}`, maxTokens: 8000 });
+    return r;
+  };
+  const worker = async () => {
+    while (next < chunks.length) {
+      const ci = next++;
+      const r = await one(ci, R.judge); // 거래 기록이 판단의 바탕이라 표 읽기도 judge 등급(오퍼스)
+      out[ci] = { ...r.out, via: `${fname}·${sh.name} — Claude(${r.model})가 읽음` };
+      onStep(`Claude가 「${fname}」 ${sh.name} 읽는 중… ${++done}/${chunks.length}조각`);
+    }
+  };
+  onStep(`Claude가 「${fname}」 ${sh.name} ${body.length}줄을 ${chunks.length}조각으로 읽는 중…`);
+  await Promise.all([worker(), worker(), worker()]);
+  return out.filter((p) => p && p.kind !== 'none');
+}
 async function readInputs(files, text, onStep) {
   const images = files.filter((f) => /^image\//.test(f.type) || /\.(png|jpe?g|webp|heic)$/i.test(f.name));
   const tables = files.filter((f) => !images.includes(f));
   const parts = [], srcNames = files.map((f) => f.name);
   const toClaude = [];
+  const useApi = !!settings().apiKey;
   for (const f of tables) {
     onStep(`${f.name} 읽는 중…`);
-    let rows;
-    if (/\.(xlsx|xls)$/i.test(f.name)) { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' }); rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }); }
-    else rows = csvRows(await decodeText(await f.arrayBuffer()));
-    const got = mapTable(rows);
-    if (got) parts.push({ ...got, via: `${f.name} — 표 머리글로 바로 읽음` });
-    else toClaude.push(`[${f.name}]\n${rows.slice(0, 260).map((r) => r.join('\t')).join('\n')}`);
+    const sheets = await tableSheets(f);
+    if (useApi) {
+      // 12/8 16:02 석스님 "엑셀 거래내역 읽을 때 api 써야 할듯.. 이상한 것을 인식하네" — 키가 있으면 표는 늘 Claude가 읽는다(머리글 짐작은 키 없을 때만)
+      for (const sh of sheets) parts.push(...await tableByClaude(f.name, sh, onStep));
+    } else {
+      const got = sheets.map((sh) => mapTable(sh.rows)).find(Boolean);
+      if (got) parts.push({ ...got, via: `${f.name} — 표 머리글로 짐작(키가 없어 Claude 없이 — 틀릴 수 있어요)`, confidence: 0.6 });
+      else throw Object.assign(new Error(`${f.name}: 표 머리글로는 못 읽었어요. Claude API 키를 넣으면 Claude가 읽어요.`), { needKey: true });
+    }
   }
   if (text.trim()) toClaude.push(`[붙여 넣은 글]\n${text.trim().slice(0, 12000)}`);
   if (images.length || toClaude.length) {
@@ -384,7 +433,7 @@ async function readInputs(files, text, onStep) {
 }
 function resolveKey(name, ticker) { const m = matchName(name, ticker); return m && m.score >= 0.6 ? m.k : null; }
 function buildDraft(parts, srcNames) {
-  const d = { src: srcNames, via: parts.map((p) => p.via), notes: parts.map((p) => p.notes).filter(Boolean), confidence: Math.min(...parts.map((p) => p.confidence ?? 1)), holdings: [], cash: { KRW: null, USD: null }, trades: [], account: parts.find((p) => p.account)?.account || null, asof: parts.find((p) => p.asof)?.asof || null, total: parts.find((p) => p.total)?.total || null };
+  const d = { src: srcNames, via: [...new Set(parts.map((p) => p.via))], notes: parts.map((p) => p.notes).filter(Boolean), confidence: Math.min(...parts.map((p) => p.confidence ?? 1)), holdings: [], cash: { KRW: null, USD: null }, trades: [], account: parts.find((p) => p.account)?.account || null, asof: parts.find((p) => p.asof)?.asof || null, total: parts.find((p) => p.total)?.total || null };
   const fx = fxNow().now;
   for (const p of parts) {
     for (const h of p.holdings || []) {
@@ -408,6 +457,7 @@ function buildDraft(parts, srcNames) {
   }
   const sig = (t) => [t.date, t.side, t.key || t.name, t.qty, t.price].join('|');
   const have = new Set(W.tx.map(sig));
+  d.notes = [...new Set(d.notes)].slice(0, 6);
   d.trades.forEach((t) => { if (have.has(sig(t))) { t.dup = true; t.apply = false; } });
   return d;
 }
@@ -415,7 +465,7 @@ function renderUpload() {
   const hasKey = !!settings().apiKey;
   main.innerHTML = `<h1>올리기 — 넣으면 바로 반영</h1><p class="sub">계좌 화면 캡처, 체결 문자·카톡 캡처, 증권사 거래내역(엑셀·CSV)을 한꺼번에 넣어도 돼요. 읽은 내용을 먼저 보여 주고, ‘반영’을 눌러야 바뀝니다.</p>
   <div class="grid two" style="margin-top:14px">
-    <section class="card"><label class="drop" id="drop" tabindex="0"><b>여기에 끌어다 놓기 · 눌러서 고르기</b><span class="sub">그림(png·jpg) · 엑셀(xlsx·xls) · CSV · 여러 개 한 번에</span><input type="file" id="file" multiple accept="image/*,.csv,.tsv,.txt,.xlsx,.xls" hidden></label>
+    <section class="card"><label class="drop" id="drop" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0l-4 4m4-4l4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>여기에 끌어다 놓기 · 눌러서 고르기</b><span class="sub">그림(png·jpg) · 엑셀(xlsx·xls) · CSV · 여러 개 한 번에</span><input type="file" id="file" multiple accept="image/*,.csv,.tsv,.txt,.xlsx,.xls,.xlsm" hidden></label>
       <div id="picked" class="row" style="margin-top:10px"></div>
       <label class="f" style="margin-top:12px">문자·카톡 내용 붙여 넣기(선택)<textarea id="paste" placeholder="[메리츠] 해외주식 매수체결 MU 5주 @678.12 ..."></textarea></label>
       <div class="row" style="margin-top:12px"><button class="btn gold" id="readBtn" type="button">읽기</button><span class="cap" id="step"></span></div>
@@ -448,7 +498,7 @@ function renderUpload() {
     finally { btn.disabled = false; }
   };
 }
-function keyBox() { return `<div class="note" style="margin-top:12px" id="keyBox"><b>Claude API 키</b><p class="cap" style="margin:4px 0 8px">Seok's Stock 설정의 키와 같은 자리(계정 금고, 암호화)에 들어가요. 한 번만 넣으면 두 앱 모두 써요. 엑셀·CSV는 키 없이도 읽어요.</p><div class="row"><input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…" style="flex:1"><button class="btn primary" id="saveKey" type="button">넣기</button></div></div>`; }
+function keyBox() { return `<div class="note" style="margin-top:12px" id="keyBox"><b>Claude API 키</b><p class="cap" style="margin:4px 0 8px">Seok's Stock 설정의 키와 같은 자리(계정 금고, 암호화)에 들어가요. 한 번만 넣으면 두 앱 모두 써요. 엑셀·CSV·캡처 모두 Claude가 읽어요(키가 없으면 엑셀·CSV만 머리글로 짐작 — 틀릴 수 있어요).</p><div class="row"><input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…" style="flex:1"><button class="btn primary" id="saveKey" type="button">넣기</button></div></div>`; }
 function bindKeyBox() { const b = $('#saveKey'); if (!b) return; b.onclick = () => { const k = $('#apiKey').value.trim(); if (!/^sk-ant-/.test(k)) { toast('sk-ant- 로 시작하는 키를 넣어 주세요'); return; } if (!currentUser()) { toast('키는 로그인한 뒤에만 저장돼요'); return; } saveSettings({ apiKey: k }); $('#apiKey').value = ''; $('#keyBox').remove(); toast('키를 금고에 넣었어요'); }; }
 const SIDE_KO = { buy: '매수', sell: '매도', dividend: '배당', deposit: '입금', withdraw: '출금', fx: '환전', fee: '수수료' };
 function renderPreview() {
@@ -862,6 +912,7 @@ function go(t) { location.hash = `#${t}`; }
 async function show(t) {
   tab = TABS.includes(t) ? t : 'overview';
   $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab || (b.dataset.tab === 'judge' && tab === 'think')));
+  try { $('.tabs [aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch { /* 옛 브라우저 */ }
   H = loadHoldings(); W = loadW();
   try { await ({ overview: renderOverview, risk: renderRisk, direction: renderDirection, upload: renderUpload, ledger: renderLedger, backtest: renderBacktest, judge: renderJudge, think: renderThink, habits: renderHabits })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
