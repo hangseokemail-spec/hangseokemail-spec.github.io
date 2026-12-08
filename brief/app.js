@@ -208,7 +208,7 @@ window.windIn = windIn;
 async function showFlow() {
   const el = $('#v-flow');
   if (!el.dataset.done) { el.dataset.done = 1;
-    el.innerHTML = `<p class="bf-role"><b>Flow — 돈과 심리</b>시장에 도는 돈의 양(유동성)과 투자자 심리를 지표 하나하나로. 이 둘을 합친 점수가 <a href="#brief">Brief</a>의 풍향계다.</p><div id="slot-flow" class="bf-wslot"></div>`; }
+    el.innerHTML = `<div id="slot-flow" class="bf-wslot"></div>`; }
   const cur = windHost && windHost.querySelector('.wtab.on');
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }

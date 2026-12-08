@@ -31,8 +31,7 @@ TODAY = NOW.strftime('%Y-%m-%d')
 MAX_THESES, MAX_CONFLICTS = 8, 5
 
 SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포트 카드(이미 원문을 읽고 숫자를 확인한 요약)를 받아, 한 사람의 미국 주식 투자자가
-세상을 보는 '논리 장부'를 고친다. 리포트 하나는 점이다. 너는 점을 이어 면을 만든다 — 여러 리포트가 같은 방향을 가리키면 그것이 논리가 되고,
-같은 현상을 다르게 읽으면 그것이 충돌이다. 요약·짜깁기는 쓸모없다. 수치와 인과로 독자를 설득한다.
+시장을 보는 논리 목록을 고친다. 여러 리포트가 같은 방향을 가리키면 논리, 같은 현상을 다르게 읽으면 충돌이다. 요약·짜깁기는 쓸모없다. 수치와 인과로 독자를 설득한다.
 
 규칙
 - 근거는 카드에 있는 숫자만. 숫자를 쓸 때는 반드시 ev 칸에 {"card": 카드 id, "n": 숫자 id}로 단다(값은 코드가 카드에서 다시 넣는다). 카드에 없는 숫자는 쓰지 않는다.
@@ -42,7 +41,8 @@ SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포�
 - 충돌(conflicts)은 최대 5개. 같은 현상을 두 리포트 무리가 반대로 읽을 때. 양쪽을 같은 무게로 — 각 쪽의 주장·근거 숫자·누가(카드). 그리고 무엇이 판가름하나(decides: 지표·날짜),
   지금 어느 쪽이 근거가 더 단단한가(lean: a|b|unclear)와 이유.
 - 장부는 쌓인다: 어제 논리를 이유 없이 지우지 않는다. 새 카드가 없던 논리는 same. 깨진 논리는 broken으로 한 번 보여 준 뒤 다음 날 뺀다.
-- headline: 오늘 장부가 말하는 것 한 문장(어제와 달라진 점이 있으면 그것). changes: 오늘 바뀐 것만, 한 줄씩.
+- headline: 오늘 시장에 대해 말하는 것 한두 문장(어제와 달라진 점이 있으면 그것). changes: 오늘 바뀐 것만, 한 줄씩.
+- 독자에게 보이는 글(headline·claim·step·changes·why 등)에는 시장 내용만 쓴다. 장부·카드·점·면·'첫 장부다'·'새로 세움:'·'강해짐:'·'(약함)' 같은 작업 말, 이 화면이나 방법에 대한 설명, 머리말 꼬리표를 쓰지 않는다. 상태는 status 칸에만 둔다.
 - 간결하게: 각 단계·주장은 한두 문장. ev에는 card·n만 적는다(값·설명은 코드가 넣으니 쓰지 않는다).
 - 쉬운 한국어, 한다체. 독자가 바로 알아듣게. 매수·매도 권유 금지. 원문 문장을 옮기지 않는다.
 - 아래 '제미나이 의견'은 다른 시각이다. 항목마다 받을지 버릴지 정하고 gemini 칸에 적는다(받은 것 한 줄, 버린 것과 까닭 한 줄). 싸우지 말고 맞는 것은 받는다.
@@ -109,8 +109,24 @@ def fill_ev(evs, cards, used):
     return out
 
 
+META_HEAD = re.compile(r'^\s*(첫\s*장부(다|입니다)?[.。]?\s*|[가-힣\s]{0,8}(세움|등록|강해짐|약해짐|그대로|깨짐|빠짐|충돌|논리|싹)[가-힣\s]{0,4}(\([^)]*\))?\s*[:：]\s*)')
+
+
+def unmeta(t):
+    """독자 글 앞에 붙은 작업 말(첫 장부다·새로 세움: 등)을 걷어 낸다 — 화면엔 시장 내용만."""
+    t = str(t or '')
+    while True:
+        u = META_HEAD.sub('', t, count=1)
+        if u == t:
+            return u.strip()
+        t = u
+
+
 def clean(res, cards):
     used = set()
+    res['headline'] = unmeta(res.get('headline'))
+    for c in res.get('changes') or []:
+        c['line'] = unmeta(c.get('line'))
     for t in res.get('theses', [])[:MAX_THESES]:
         for s in t.get('chain') or []:
             s['ev'] = fill_ev(s.get('ev'), cards, used)
@@ -233,7 +249,7 @@ def main():
     pub = {'date': TODAY, 'updated': NOW.isoformat(timespec='minutes'), 'headline': res.get('headline'), 'changes': res.get('changes', []),
            'theses': led['theses'], 'conflicts': led['conflicts'], 'seeds': led['seeds'],
            'stats': {'cards_14d': len(cards), 'new_today': len(new), 'used_week': usage['used'], 'week_cards': usage['week_cards']},
-           'note': '증권사 리포트(20쪽 이상·미국)를 카드로 읽고 이어 만든 논리. 숫자는 리포트에서 확인한 값, 문장은 우리 말. 투자 권유가 아니다.'}
+           'note': ''}
     for p in (os.path.join(a.hub, 'core', 'brief', 'lens', 'latest.json'), os.path.join(a.hub, 'core', 'brief', 'lens', f'{TODAY}.json')):
         jsave(p, pub)
     print(f"Lens: 논리 {len(led['theses'])} · 충돌 {len(led['conflicts'])} · 새 카드 {len(new)} · 쓰인 카드(7일) {usage['used']}/{usage['week_cards']} · ${m.usd:.2f}")

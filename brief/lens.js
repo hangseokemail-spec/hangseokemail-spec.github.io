@@ -25,23 +25,24 @@
     return `<article class="ln-c"><h3>${esc(c.phenomenon || '')}</h3><div class="ln-sides">${side(c.a, 'a')}${side(c.b, 'b')}</div>
       <p class="ln-decide"><b>판가름</b> ${esc(c.decides || '')}${c.why ? ` <span class="note">— ${esc(c.why)}</span>` : ''}</p></article>`;
   }
+  // 모델이 붙이는 장부 말투(새로 세움:·강해짐(약함): 등)를 화면에서 걷어 낸다
+  function clean(t) { return String(t || '').replace(/^\s*[가-힣\s]{0,8}(세움|등록|강해짐|약해짐|그대로|깨짐|빠짐|충돌|논리|싹)[가-힣\s]{0,4}(\([^)]*\))?\s*[:：]\s*/, ''); }
   async function show(el) {
     let L = null;
     try { const r = await fetch('../core/brief/lens/latest.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) L = await r.json(); } catch (e) {}
     if (!L || !(L.theses || []).length && !(L.conflicts || []).length) {
-      el.innerHTML = `<p class="bf-role"><b>Lens — 리포트로 세상을 보는 눈</b>매일 20쪽 넘는 미국 리포트 10편을 카드로 읽고, 여러 리포트가 함께 가리키는 논리와 서로 갈리는 해석을 수치로 엮는다.</p><div class="empty">첫 장부를 만드는 중입니다(매일 밤 갱신).</div>`;
+      el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
       return;
     }
     const st = L.stats || {};
-    el.innerHTML = `<p class="bf-role"><b>Lens — 리포트로 세상을 보는 눈</b>리포트 하나는 점이다. 여러 리포트가 같은 방향을 가리키면 논리가 되고, 같은 현상을 반대로 읽으면 갈림길이 된다. 숫자는 리포트에서 확인한 값, 문장은 우리 말.</p>
-      <p class="dateline"><b>${esc(L.date || '')}</b> 밤 갱신 · 최근 14일 카드 ${esc(st.cards_14d ?? '-')}장 · 오늘 새 카드 ${esc(st.new_today ?? 0)}장</p>
-      ${L.headline ? `<p class="lede ln-head">${esc(L.headline)}</p>` : ''}
-      ${(L.changes || []).length ? `<h2 class="sec">오늘 바뀐 것</h2><ul class="ln-changes">${L.changes.map(c => `<li>${esc(c.line || '')}</li>`).join('')}</ul>` : ''}
-      <h2 class="sec">논리 <small>여러 리포트가 함께 가리키는 것 — 강도 순</small></h2>
+    el.innerHTML = `<p class="dateline"><b>${esc(L.date || '')}</b> 밤 갱신 · 리포트 ${esc(st.cards_14d ?? '-')}편</p>
+      ${L.headline ? `<p class="lede ln-head">${esc(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
+      ${(L.changes || []).length ? `<h2 class="sec">오늘 바뀐 것</h2><ul class="ln-changes">${L.changes.map(c => `<li>${esc(clean(c.line))}</li>`).join('')}</ul>` : ''}
+      <h2 class="sec">논리 <small>강도 순</small></h2>
       ${(L.theses || []).slice().sort((a, b) => (b.strength || 0) - (a.strength || 0)).map(thesis).join('')}
-      ${(L.conflicts || []).length ? `<h2 class="sec">갈리는 해석 <small>같은 현상, 다른 결론 — 양쪽 다</small></h2>${L.conflicts.map(conflict).join('')}` : ''}
-      ${(L.seeds || []).length ? `<h2 class="sec">싹 <small>아직 한 편만 말하는 것</small></h2><ul class="ln-seeds">${L.seeds.map(s => `<li>${esc(s.claim || '')} <i>${esc(String(s.src || '').split(' · ')[0])}</i></li>`).join('')}</ul>` : ''}
-      <p class="note bf-foot">${esc(L.note || '')}</p>`;
+      ${(L.conflicts || []).length ? `<h2 class="sec">갈리는 해석</h2>${L.conflicts.map(conflict).join('')}` : ''}
+      ${(L.seeds || []).length ? `<h2 class="sec">한 편만 말하는 것</h2><ul class="ln-seeds">${L.seeds.map(s => `<li>${esc(s.claim || '')} <i>${esc(String(s.src || '').split(' · ')[0])}</i></li>`).join('')}</ul>` : ''}
+      `;
   }
   window.BRIEF_LENS = {show};
 })();
