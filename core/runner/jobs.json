@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 06:55 KST",
+ "updated": "2026-12-09 08:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -7234,7 +7234,9 @@
    ],
    "once": "2026-12-08T06:25",
    "cron": [
-    "10,40 22-23 7 12 *"
+    "10,40 22-23 7 12 *",
+    "50 8 * * 2-6",
+    "5 9 * * 2-6"
    ],
    "skip_if": "python3 core/agents/tasks/run.py --check",
    "skip_on": [
@@ -7286,7 +7288,7 @@
    "where_why": "Codex 인증·Gemini 키가 서버에만",
    "mem_mb": 300,
    "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
-   "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt"
+   "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt · 12/9 아침 창 규칙: run.py가 화~토 05:30~08:45에는 발행용(윤문·브리프·수치) 일감만 돌리고 나머지는 미룸 — 08:50·09:05 cron이 미룬 것을 줍는다(skip_if로 할 일 없으면 건너뜀)"
   },
   {
    "name": "brief-clean",
@@ -7372,7 +7374,7 @@
    ],
    "late_ok_min": 5,
    "cmd": [
-    "python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
    ],
    "timeout_min": 5,
    "commit": {
@@ -7386,7 +7388,13 @@
    "where_why": "숫자 끼우기 검사가 서버 시세 풀을 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀 · 12/9 08:13 편지대로 brief-lock과 같게 seoks-ledger 체크아웃·LEDGER_DIR(카드를 못 읽어 숫자 빠짐 52건 거짓 오류 나던 것)",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ]
   },
   {
    "name": "brief-lock",
@@ -9139,7 +9147,13 @@
    },
    "where": "server",
    "where_why": "키는 서버에만",
-   "note": "12/9 05:48 석스님 '관세청 공공데이터 신청했어..확인해봐' — 같은 키로 관세청 nitemtrade 등 새로 열렸는지. 승인 반영이 1~2시간 늦을 수 있어 07:10에 한 번 더"
+   "note": "12/9 05:48 석스님 '관세청 공공데이터 신청했어..확인해봐' — 같은 키로 관세청 nitemtrade 등 새로 열렸는지. 승인 반영이 1~2시간 늦을 수 있어 07:10에 한 번 더",
+   "not_during": [
+    [
+     "05:30",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "probe-datagokr-watch",
@@ -9166,7 +9180,13 @@
    "cron": [
     "20 7-22 * * *"
    ],
-   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_datagokr_1209.json')); r={t['name']:t['result'] for t in d['tests']}; ok=lambda *n: any(r.get(k)=='열림' for k in n); sys.exit(0 if ok('관세청 품목별 수출입실적(Itemtrade)') and ok('관세청 품목별 수출입실적(nitemtrade)') and ok('금융위 증권상품시세(ETF)','금융위 증권상품시세 V2(ETF)','금융위 증권상품시세 V2(ETF, _V2 오퍼)') and ok('금융위 주식시세','금융위 주식시세 V2') else 1)\""
+   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_datagokr_1209.json')); r={t['name']:t['result'] for t in d['tests']}; ok=lambda *n: any(r.get(k)=='열림' for k in n); sys.exit(0 if ok('관세청 품목별 수출입실적(Itemtrade)') and ok('관세청 품목별 수출입실적(nitemtrade)') and ok('금융위 증권상품시세(ETF)','금융위 증권상품시세 V2(ETF)','금융위 증권상품시세 V2(ETF, _V2 오퍼)') and ok('금융위 주식시세','금융위 주식시세 V2') else 1)\"",
+   "not_during": [
+    [
+     "05:30",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "fv-insider",
