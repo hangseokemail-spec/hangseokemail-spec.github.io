@@ -286,6 +286,21 @@ def cmd_release(A):
         print('잠근 판 checks.ok가 false — 공개하지 않음')
         return 1
     doc = dict(lk, state='published', published_at=now.isoformat(timespec='minutes'))
+    try:  # 12/9 수치 자동화 4 — 공개 직전 화면 숫자 ↔ 공동 풀 대조. 어긋나면 멈춤 + hq 편지(급함: 즉시). --allow면 그 칸만 '확인 중'으로 공개
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+        import numcheck
+        lp = os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json')
+        nres = numcheck.check_doc(doc, 'seokonomy')
+        numcheck.write_day(nres, lp)
+        if not nres['ok']:
+            held = numcheck.mark(doc, nres) if '--allow' in A else []
+            numcheck.letter(nres, os.path.relpath(lp, ROOT), held, stopped=not held)
+            if not held:
+                print(f"숫자 대조 어긋남 {nres['bad']}칸·사실 칸 손 숫자 {nres['bare_hard']} — 공개하지 않음(hq 편지). 확인 뒤 --allow로 그 칸만 '확인 중' 공개")
+                return 2
+        print(f"숫자 대조 {nres['total']}칸 · {nres['count']}")
+    except Exception as e:  # 대조 도구 고장으로 발행을 막지 않는다
+        print(f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}')
     doc.setdefault('range', doc.get('range') or '')
     jsave(out, doc)
     ip = os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json')

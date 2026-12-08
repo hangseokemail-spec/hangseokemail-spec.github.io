@@ -44,6 +44,19 @@ SERIES_DIR = os.path.join(HUB, 'core', 'series')
 MISSING = '[숫자 빠짐]'
 TOK_RE = re.compile(r'⟦([^⟦⟧]{1,160})⟧')
 PH_RE = re.compile(r'\{\{n(\d+)\}\}')
+SER_RE = re.compile(r'\{\{\s*series:([^{}]{1,160}?)\s*\}\}')  # 12/9 수치 자동화 — 앱 공통 자리표 {{series:계열|measure|fmt}} = ⟦계열|measure|fmt⟧
+
+
+def series_to_tok(s):
+    """{{series:X}} → ⟦X⟧ (measure·fmt를 빼면 last·num2 — core/tools/numcheck.py norm_tok과 같음)."""
+    if not isinstance(s, str) or '{{' not in s:
+        return s
+    def one(m):
+        parts = [x.strip() for x in m.group(1).split('|')]
+        if not parts[0].startswith('card:'):
+            parts += ['last', 'num2'][len(parts) - 1:] if len(parts) < 3 else []
+        return '⟦' + '|'.join(parts) + '⟧'
+    return SER_RE.sub(one, s)
 MEASURES = ('last', 'd1', 'd5', 'd20', 'ytd', 'pctile1y', 'date')
 CHG = {'d1': 1, 'd5': 5, 'd20': 20}
 FMTS = ('pct1', 'pct2', 'bp', 'num0', 'num1', 'num2', 'usd', 'krw', 'date')
@@ -450,6 +463,7 @@ def tokens(doc):
     """[(path, token_body)] — nums·checks 칸은 빼고."""
     out = []
     def fn(s, path):
+        s = series_to_tok(s)
         for m in TOK_RE.finditer(s):
             out.append((path, m.group(1)))
         return s
@@ -468,6 +482,7 @@ def fill(doc, asof_us, cards=None, inline=INLINE):
     errors, inlined = [], []
 
     def fn(s, path):
+        s = series_to_tok(s)
         if any(path.startswith(x) for x in inline):
             m = TOK_RE.fullmatch(s.strip())
             if m:
@@ -540,7 +555,7 @@ def bare_numbers(text):
     소수, 천 단위 쉼표 숫자, 허용 목록에 없는 맨 숫자 두 자리 이상. 허용: 날짜·시각·서수·호수·만기·기간·제품 이름·인용 고유명."""
     if not isinstance(text, str) or not text:
         return []
-    s = TOK_RE.sub(' ', text)
+    s = TOK_RE.sub(' ', series_to_tok(text))
     s = PH_RE.sub(' ', s)
     out = []
     # 단위 숫자는 날짜·제품 지우기 전에 먼저(‘10bp’가 제품 이름으로 지워지지 않게) — 단 인용·날짜는 먼저 지움

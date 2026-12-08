@@ -9,6 +9,7 @@
 
 지시문은 고정, 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`(다르면 계약서). 한국어로만.
 
+> **12/9 수치 자동화(석스님 05:38 "수치들, 정량 데이터 이런 건 데이터 풀에서 자동으로 가져와서 반영하게 해.. 오류 나면 안 돼")**: **숫자를 직접 쓰지 않는다** — 어느 칸이든 숫자는 자리표 `⟦계열|measure|fmt⟧`(같은 뜻 `{{series:계열|measure|fmt}}`)만 쓴다. 값·관측일·출처(src)는 코드(numfill)가 공동 풀에서 꽂고, 풀에 없으면 그 자리는 비운다('자료 없음'·'[숫자 빠짐]'). 공개 직전 `core/tools/numcheck.py`가 화면 숫자를 풀 최신값과 다시 대조해 어긋난 칸은 '확인 중'으로 바꾸고(석코노미는 공개를 멈춤) 전략실에 알린다. 손 숫자 허용 칸은 조건판·예측 문턱(`ifthen[].value`·`check.value`)뿐.
 ## 예약 지시문 (그대로 — cron `CRON_TZ=Asia/Seoul 40 5 * * 2-6`, 주 세션 judge(편집 진행), 저장소 허브·seoks-ledger·seoks·news-data·guru13f)
 ```
 너는 석스 브리프 Front의 편집 진행이다. 한국어로만 쓴다. 허브 core/brief/RUN-front.md를 끝까지 읽고 그대로 한다.
@@ -44,7 +45,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 | 반론(옛 증권가) | 반대로 보면(`contra`) + 오늘의 논쟁(`debate`) — 리포트 3편 목록은 12/8 폐지 | `D/street.json` |
 
 **기자에게 주는 입력(이것만 — 블라인드)**: 자기 핫이슈의 slate 줄 · 그 카드와 `members` 원글 · `gist.json` · 실 장부(`L/digest/threads/ledger.json`, 없으면 `core/data/threads.json`) · 숫자 토큰 목록(`core/brief/series_map.json`의 별칭, 그 밖 `⟦px:<티커>|…⟧`) · 반론 기자만 `D/street-cand.json`과 `L/digest/day/<date>/pm.json` 리포트 카드.
-**주지 않는 것**: `core/model/**`(규칙 모델·노출) · `core/brief/vault/**` · seoks-ledger `brief/lock/**`(보유) · `hold/<date>/brief.json` · 채점표 · 어제 노출. 기자 지시문에 이 경로를 적지 않는다.
+**주지 않는 것**: `core/model/**`(규칙 모델·노출) · `core/brief/vault/**` · seoks-ledger `brief/lock/**`(보유) · `hold/<date>/brief.json` · 채점표 · 어제 노출 · seoks-ledger `radar/memo/_front/**`(보유·관심 종목 공시 메모 — 편집장만, RUN-judge 2절). 기자 지시문에 이 경로를 적지 않는다.
 
 **기자 규칙(지시문에 그대로)**
 1. 카드에 있는 사실은 다시 찾지 않는다. **확신(conf) 80 미만만** 원문·웹을 **항목당 3회, 판 전체 30회**까지 다시 본다. 볼 때마다 `D/research.jsonl`에 한 줄 `{"hot":N,"q":"…","url":"…","seat":"…","at":"HH:MM"}` — 판 전체 줄 수가 30이면 멈춘다(`wc -l`). 핫이슈 칸 `research`에 그 항목 횟수.
