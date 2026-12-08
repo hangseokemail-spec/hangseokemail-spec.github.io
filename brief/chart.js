@@ -99,9 +99,11 @@
       </div>
       ${moves()}
       ${sectors()}
+      <h2 class="sec">산업 풍향계 <small>세부 산업 약 145개 중 돈이 몰린 곳·빠진 곳, 52주 신고가·신저가 개수</small></h2><div class="bf-wslot" data-wt="ind"></div>
       <p class="note bf-foot">판정은 규칙(추세·상대 강도·변동성)으로 종가에 한 번 낸다 — 권유가 아니라 기술적 신호다. 시장 전체의 위험(꼭지 점수)은 <a href="#brief">Brief</a> 위험 바늘에.</p>`;
     el.querySelector('.ch-find').onsubmit = ev => { ev.preventDefault(); const q = ev.target.q.value.trim(); if (q) location.hash = 'chart/' + encodeURIComponent(q.toUpperCase()); };
     gloss(el);
+    const ws = el.querySelector('.bf-wslot'); if (ws && window.windIn) windIn(ws, 'ind', 'chart');
     if (!C.timer) C.timer = setInterval(async () => {  // 장중 15분 — Chart가 보이고 미국 장중일 때만
       if (document.hidden || !$('#v-chart').classList.contains('on') || location.hash.startsWith('#chart/') || !usOpen()) return;
       C.live = await get(DIR + 'live.json').catch(() => C.live);

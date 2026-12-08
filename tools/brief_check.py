@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = '/tmp/brief_check'
 REMOTE = os.environ.get('BRIEF_REMOTE', 'https://seoks.app')
 SIZES = [(1440, 900, False), (820, 1180, True), (390, 844, True)]
-TABS = ['front', 'brief', 'desk', 'wind', 'chart']   # 12/8 Models 탭 → Desk
+TABS = ['front', 'brief', 'flow', 'desk', 'chart']   # 12/8 Models 탭 → Desk, Wind 탭 → Flow(A안)
 CACHE = {}
 
 
@@ -110,7 +110,7 @@ async def main(argv):
                 page.on('request', lambda r, reqs=reqs: reqs.append(r.url))
                 page.on('response', lambda r, errs=errs: errs.append(f'{r.status} {r.url.replace(base, "")}') if r.status >= 400 else None)
                 await page.goto(f'{base}/brief/{q}#{tab}', wait_until='networkidle', timeout=60000)
-                await page.wait_for_timeout(1500 if tab in ('wind', 'desk', 'chart') else 600)
+                await page.wait_for_timeout(2500 if tab in ('brief', 'flow', 'desk', 'chart') else 600)
                 m = await page.evaluate(MEASURE, tab)
                 await page.screenshot(path=f'{OUT}/{w}_{tab}.png', full_page=False)
                 # 외부 글꼴 등 제3자 실패는 따로(화면 오류로 세지 않음)

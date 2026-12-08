@@ -20,6 +20,7 @@ const SER = {
   natgas:{src: 'c', col: 'natgas', label: '천연가스',      dp: 2, kind: 'pct', pre: '$'},
   silver:{src: 'c', col: 'silver', label: '은',           dp: 2, kind: 'pct', pre: '$'},
   copper:{src: 'c', col: 'copper', label: '구리',         dp: 2, kind: 'pct', pre: '$'},
+  sox:   {src: 'x', col: 'sox',    label: '필라델피아 반도체', dp: 1, kind: 'pct'},   // Stock 수집 IDX_SOX(없으면 SOXX ETF로 대신 — 12/8 석스님)
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
@@ -41,13 +42,22 @@ B.load = () => P = P || Promise.all([
   get('../core/series/event_odds.json').catch(() => null), get('../core/series/us_macro_board.json').catch(() => null),
   get('../chart/data/sectors.json').catch(() => null), get('../chart/data/market_turn.json').catch(() => null),
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w}));
+  get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx)}));
+// Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
+function pxSeries(f) {
+  if (!f || !f.c || !f.dd) return null;
+  let d = new Date(String(f.d0).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') + 'T12:00:00Z'); const out = [[ymd(d), f.c[0]]];
+  for (let i = 0; i < f.dd.length; i++) { d = new Date(d.getTime() + f.dd[i] * 864e5); out.push([ymd(d), f.c[i + 1]]); }
+  const a = out.slice(-800).filter(p => p[1] != null); a.etf = f.k !== 'IDX_SOX'; return a;
+}
 
 // 계열 → [[날짜, 값]…] (빈 값 뺌)
 function ser(k) {
   const d = B.d || {}, def = SER[k]; if (!def) return [];
   if (def.src === 's' && d.s) { const col = d.s.cols[def.col] || []; return d.s.dates.map((x, i) => [x, col[i]]).filter(p => p[1] != null && !isNaN(p[1])); }
   if (def.src === 'c' && d.c && d.c.hist) return (d.c.hist[def.col] || []).filter(p => p[1] != null);
+  if (def.src === 'x' && d.sx) return d.sx;
   return [];
 }
 B.ser = ser;
@@ -68,7 +78,7 @@ B.tape = (N) => { if (N) B.N = N;
 };
 
 /* ---------- 숫자 10칸 — 작은 그래프(12/8 12:25 석스님 "프론트에 수치들 작은 그래프로 채워줘, 10칸 정도") ---------- */
-const TILES = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'copper', 'kospi'];
+const TILES = ['spx', 'ndx', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];   // 12/8 석스님: 반도체 지수 넣음(구리는 Desk 원자재에 그대로)
 function tileSpark(a, up) {
   const p = a.slice(-64); if (p.length < 3) return '';
   const v = p.map(x => x[1]), lo = Math.min(...v), hi = Math.max(...v), W = 120, H = 34;
@@ -81,7 +91,7 @@ B.tiles = (N) => { if (N) B.N = N;
     const c = chgOf(a, def), c3 = a.length > 63 ? chgOf(a, def, 63) : null;
     // 위험 지표(VIX·금리·하이일드·달러)는 오르면 나쁜 쪽 — 그래프 색은 '시장에 좋은 쪽'이 아니라 방향(오름·내림)만 보인다
     return `<div class="bf-tile" role="listitem" data-ch="${k}" title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 큰 차트">
-      <p class="n">${esc(def.label)}</p><p class="v num">${nf(lastOf(k, a), def)}</p><p class="c num ${cls(c)}">${chgTxt(c, def) || '–'}</p>
+      <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}</p><p class="v num">${nf(lastOf(k, a), def)}</p><p class="c num ${cls(c)}">${chgTxt(c, def) || '–'}</p>
       ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">3개월 ${c3 == null ? '–' : chgTxt(c3, def)}</p></div>`; }).filter(Boolean);
   return items.length ? `<div class="bf-tiles" role="list" aria-label="오늘의 숫자 10">${items.join('')}</div>` : '';
 };
@@ -121,7 +131,7 @@ B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목<
 const ZONE_COL = ['#f3a9a3', '#f6bd83', '#d5dde1', '#a7dcc6', '#72c99d'];
 const ZONE_READ = {'강한 역풍': '돈이 빠지고 겁이 커지는 날씨 — 주식에 가장 불리', '역풍': '바람이 주식 반대쪽으로 분다 — 서두를 이유가 적다', '무풍': '좋지도 나쁘지도 않은 날씨', '순풍': '돈과 심리가 주식 쪽으로 불기 시작했다', '강한 순풍': '돈과 심리가 함께 받쳐 주는 날씨 — 주식에 가장 유리',
   '도망가': '돈이 빠지고 겁이 커지는 날씨', '조심해': '바람이 약한 날씨 — 서두를 이유가 적다', '기다려': '좋지도 나쁘지도 않은 날씨', '천천히 사': '바람이 불기 시작한 날씨', '빨리 사': '돈과 심리가 함께 받쳐 주는 날씨'};
-B.needles = () => {
+B.needles = (opt = {}) => {   // opt.noDir: 방향 바늘은 위의 풍향계 화면이 대신(12/8 A안) — 위험 바늘과 '두 바늘을 합치면'만
   const d = B.d || {}, w = d.w, t = (d.mt || {}).turn; if (!w && !t) return '';
   const last = a => Array.isArray(a) ? a[a.length - 1] : a;
   let dir = '', sc = null, zi = -1, zn = '';
@@ -145,6 +155,7 @@ B.needles = () => {
       : !good && hi ? ['지키며 지켜볼 날씨', '바람은 약하고 꺾일 신호도 많다. 새 판단보다 아래 문턱을 넘는지 먼저 본다.']
       : ['바닥을 다지는지 볼 날씨', '바람은 약하지만 꺾일 신호는 적다. 돈의 흐름이 돌아서는지 본다.'];
     both = `<p class="bf-both"><b>두 바늘을 합치면 — ${B2[0]}</b>${B2[1]}</p>`; }
+  if (opt.noDir) return `<h2 class="sec">위험 바늘 <small>고점에서 꺾일 신호가 얼마나 쌓였나</small></h2><div class="bf-ndls one">${risk}</div>${both.replace('두 바늘을 합치면', '풍향계와 위험 바늘을 합치면')}`;
   return `<div class="bf-ndls">${dir}${risk}</div>${both}`;
 };
 B.leaders = () => {
@@ -289,7 +300,7 @@ B.desk = (e, sub) => {
     return `<article class="bf-mc" data-ch="${k}"><p class="n">${esc(def.label)} <small>${esc(sdate(asofOf(k, a)))}</small><span class="go">차트 ›</span></p><p class="v num">${nf(lastOf(k, a), def)} <em class="${cls(c1)}">${chgTxt(c1, def)}</em></p>
       <p class="s num">1주 ${chgTxt(c5, def)}${c6 != null ? ` · 6개월 ${chgTxt(c6, def)}` : ''}</p>${spark(a)}${R[k] ? `<p class="r" data-g>${fillNums(R[k], N)}</p>` : ''}</article>`; };
   const market = GROUPS.map(([g, ks]) => { const h = ks.map(card).join(''); return h ? `<h2 class="sec">${g}</h2><div class="bf-mcs">${h}</div>` : ''; }).join('')
-    + `<p class="note">VIX·하이일드 스프레드·유동성·심리 지표와 그 점수는 <a href="#wind">Wind</a>에만 싣는다(같은 숫자를 두 번 싣지 않음). 카드를 누르면 3개월~전체 차트.</p>`;
+    + `<p class="note">VIX·하이일드 스프레드·유동성·심리 지표와 그 점수는 <a href="#flow">Flow</a>·<a href="#brief">Brief</a> 풍향계에 싣는다(같은 숫자를 두 번 싣지 않음). 카드를 누르면 3개월~전체 차트.</p>`;
   const oq = ((d.o || {}).questions || []).slice(0, 10).map(q => { const isP = q.unit === '확률', v = isP ? q.now * 100 : q.now, hasH = d.ev && d.ev.history && d.ev.history[q.id];
     return `<li ${hasH ? `data-odds="${esc(q.id)}" data-q="${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, '').replace(/\s—.*$/, ''))}"` : ''}><span>${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, ''))}</span><b class="num">${isP ? fmt(v, 0) + '%' : fmt(v, 2) + (q.unit || '')}</b>${q.chg_1d_pp != null && isP ? `<small class="num ${cls(q.chg_1d_pp)}">하루 ${q.chg_1d_pp > 0 ? '+' : ''}${fmt(q.chg_1d_pp, 1)}%p</small>` : ''}${hasH ? '<span class="go">차트 ›</span>' : ''}</li>`; }).join('');
   const odds = oq ? `${R.odds ? `<p class="bf-read" data-g>${fillNums(R.odds, N)}</p>` : ''}<ul class="bf-odds">${oq}</ul><p class="note">예측시장(칼시·폴리마켓) · ${esc(((d.o || {}).updated) || '')} · 점수에 쓰지 않음. 기록이 있는 질문은 눌러서 추이.</p>` : '<p class="note">사건 확률 자료를 읽지 못했다.</p>';
@@ -302,7 +313,7 @@ B.desk = (e, sub) => {
     <p class="note">Finnhub 실적 일정 · 어닝콜 해석은 <a href="/radar/">실적 레이더</a>.</p>`;
   const cur = DESK_TABS.some(t => t[0] === sub) ? sub : DESK_OLD[sub] || 'market';
   return `<div class="bf-chips bf-dtabs" role="tablist">${DESK_TABS.map(([k, n]) => `<button role="tab" data-dt="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>
-    <div class="bf-pane" data-pane="market" ${cur === 'market' ? '' : 'hidden'}>${market}<h2 class="sec">사건 확률 <small>예측시장이 매긴 가능성</small></h2>${odds}</div>
+    <div class="bf-pane" data-pane="market" ${cur === 'market' ? '' : 'hidden'}><h2 class="sec">미국 증시 현황 <small>풍향계가 정리한 어제 미국 증시 — 지수·금리·달러·원자재·오른 종목과 내린 종목</small></h2><div class="bf-wslot" data-wt="board"></div>${market}<h2 class="sec">사건 확률 <small>예측시장이 매긴 가능성</small></h2>${odds}</div>
     <div class="bf-pane" data-pane="sector" ${cur === 'sector' ? '' : 'hidden'}><h2 class="sec">업종 흐름</h2>${sector}${earn}</div>`;
 };
 window.BRIEF_BOARDS = B;

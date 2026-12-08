@@ -38,7 +38,7 @@
   }
   // 5단계 알약·띠·큰 숫자·히트맵의 밝은 화면 값(2026-12-02 선생님 "색이 안 보인다, 글씨도" → Fable 협의안, WCAG 대비 4.8 이상).
   // 자동 색 바꾸기(fixCssColors)를 거치지 않고 맨 뒤에 붙인다.
-  const W5 = '#v-wind .wapp';
+  const W5 = '.wwrap .wapp';
   const LV = {tc1: ['#1d4ed8', '#ffffff', '#1d4ed8', '#1d4ed8'], tc2: ['#0ea5e9', '#06141f', '#0ea5e9', '#0369a1'], tc3: ['#cfd8e3', '#14232e', '#94a3b8', '#475569'],
     tc4: ['#f97316', '#1a0d02', '#f97316', '#c2410c'], tc5: ['#dc2626', '#ffffff', '#dc2626', '#b91c1c'],
     lq1: ['#9a3412', '#ffffff', '#9a3412', '#9a3412'], lq2: ['#f5a400', '#1f1300', '#f5a400', '#946200'], lq3: ['#cfd8e3', '#14232e', '#94a3b8', '#475569'],
@@ -65,7 +65,7 @@
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const text = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
 
-  // style.css의 모든 규칙을 #v-wind .wapp 안으로 가둔다(Bridge 화면을 건드리지 않게)
+  // style.css의 모든 규칙을 .wwrap .wapp 안으로 가둔다(Bridge 화면을 건드리지 않게)
   function scopeCss(css, scope) {
     css = css.replace(/\/\*[\s\S]*?\*\//g, '');
     let out = '', i = 0;
@@ -145,7 +145,7 @@
   function tidy(view) {
     quad(view);
     // 심리 탭: 사분면은 풍향계 탭과 겹치니 빼고, 그 칸에 '10개 지표'를 넣는다
-    const tab = (document.querySelector('#v-wind .wtab.on') || {}).dataset?.t;
+    const tab = (document.querySelector('.wwrap .wtab.on') || {}).dataset?.t;
     if (tab === 'tc') {
       const g = view.querySelector(':scope > .grid.g2'), q = g && g.querySelector('.quad');
       const ind = [...view.querySelectorAll(':scope > .card, :scope > details.wfold > .card')].find(c => /개 지표/.test((c.querySelector('h3') || {}).textContent || ''));
@@ -172,7 +172,7 @@
     const want = [top, wk, pts].filter(Boolean);
     if (pts && top && want.some((e, i) => i && e.previousElementSibling !== want[i - 1])) top.after(...want.slice(1));
   }
-  const W = '#v-wind .wapp';
+  const W = '.wwrap .wapp';
   const READ_CSS = `
     ${W}{color:#14232e;font-size:15px}
     ${W} .card{background:#fff!important;border:1px solid #dde4e7!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(20,35,46,.05)}
@@ -227,9 +227,9 @@
       const [css, js] = await Promise.all([text(BASE + 'assets/style.css'), text(BASE + 'assets/app.js'),
         window.META ? 0 : load(BASE + 'assets/meta.js'), window.Chart ? 0 : load('https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js')]);
       const st = document.createElement('style');
-      st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '#v-wind .wapp')) + `#v-wind .wapp{${THEME}}`;
+      st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '.wwrap .wapp')) + `.wwrap .wapp{${THEME}}`;
       document.head.appendChild(st);
-      st.textContent += READ_CSS + LEVEL_CSS + `#v-wind .wapp .verdict,#v-wind .wapp .qc{display:none!important}#v-wind .wapp h2,#v-wind .wapp h3,#v-wind .wapp h4{color:#14232e!important}#v-wind .wapp .big,#v-wind .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
+      st.textContent += READ_CSS + LEVEL_CSS + `.wwrap .wapp .verdict,.wwrap .wapp .qc{display:none!important}.wwrap .wapp h2,.wwrap .wapp h3,.wwrap .wapp h4{color:#14232e!important}.wwrap .wapp .big,.wwrap .wapp .wpct{filter:brightness(.75) saturate(1.2)}`;   // 12/2 "총평은 빼자"(판단 보조·심리/유동성 바람은 그대로)
       const view = root.querySelector('#view');
       let busy = false;
       let tmr = 0;

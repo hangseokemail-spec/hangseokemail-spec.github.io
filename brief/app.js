@@ -6,8 +6,8 @@ const ED_DIR = '../core/brief/editions/';
 const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
-const VIEWS = ['front', 'brief', 'desk', 'wind', 'chart'];  // 12/8 구성 개편: Models 탭 → Desk(모델 셋 뺌, Active ETF는 Desk 아래)
-const boards = () => need('desk.js?v=5').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const VIEWS = ['front', 'brief', 'flow', 'desk', 'chart'];  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
+const boards = () => need('desk.js?v=6').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -127,12 +127,13 @@ async function showBrief(date) {
   const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, BB = await boards();
   const RV = B.review, Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
   el.innerHTML = `${head(e)}
-    <p class="bf-role"><b>Brief — 1분 점검표</b>지금 시장은 어디에 있나 · 무엇이 바뀌면 생각을 고치나 · 지난 판단은 맞았나. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>.</p>
+    <p class="bf-role"><b>Brief — 시장의 위치와 점검표</b>지금 시장은 어디에 있나(풍향계·위험 바늘·시장 체력) · 무엇이 바뀌면 생각을 고치나(조건판) · 지난 판단은 맞았나(판단 장부). 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표 하나하나는 <a href="#flow">Flow</a>.</p>
     <section class="bf-reg nodial">
       <div><p class="bf-kick">지금 시장의 위치</p><h1 class="head">${esc(R.name || '판단 빠짐')}</h1>
         ${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div>
     </section>
-    ${BB ? BB.needles() : ''}
+    <h2 class="sec">풍향계 <small>방향 바늘 — 시장에 부는 바람(심리 + 돈의 흐름)</small></h2><div id="slot-brief" class="bf-wslot"></div>
+    ${BB ? BB.needles({noDir: true}) : ''}
     ${BB ? BB.leaders() : ''}
     ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
       <div class="sg"><p class="lab">신호</p>${sig.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div>
@@ -143,6 +144,7 @@ async function showBrief(date) {
     <div id="bf-lock"></div>
     <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}바늘·시장 체력·조건판 거리는 코드가 자료 풀에서 매일 잰다. 해석은 <a href="#front">Front</a>, 숫자판은 <a href="#desk">Desk</a>.</p>`;
   gloss(el); if (BB) BB.bind(el);
+  windIn($('#slot-brief'), 'wind', 'brief');
   if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
 }
 // 보유 잠금 칸 — 암호문(core/brief/vault/<판>.json)이 있을 때만 단추를 보인다. 없으면 아무것도 그리지 않는다(안내 문구 없음)
@@ -155,12 +157,11 @@ async function lockSlot(ed, path) {
 }
 
 /* ---------- 늦은 탭: 처음 누를 때 스크립트를 넣는다 ---------- */
-async function showWind() {
-  const el = $('#v-wind');
-  if (el.dataset.done) return;
-  el.dataset.done = 1;
-  el.innerHTML = `<p class="dateline"><b>증시 풍향계</b> · 숫자와 차트만 싣고, 오늘 어떻게 할지는 <a href="#brief">Brief</a>가 말한다</p><div id="wind-app"></div>`;
-  // desk showWind() 그대로 — 첫 화면 설명 줄 안에 사실 한 줄
+/* ---------- 풍향계(옛 Wind 탭) — 한 벌만 띄워 두고, 지금 보이는 탭 안으로 옮겨 그 칸만 보인다 (12/8 12:43 석스님 A안 "내용 요소는 빼지 말고")
+   Brief = 풍향계(점수·사분면·코멘트·앞으로 이렇게 되면) · Flow = 심리·유동성 · Desk 시장 = 미국 증시 현황 · Chart = 산업 풍향계.
+   풍향계 계산·화면 코드는 seoks 저장소 한 곳(wind.js가 번역해 그림) — 여기서는 자리만 옮긴다. */
+let windHost = null, windReady = null;
+async function windFact() {
   try {
     const [w, t] = await Promise.all([get('/seoks/data/wind.json'), get('../chart/data/market_turn.json').catch(() => null)]);
     const last = a => Array.isArray(a) ? a[a.length - 1] : a;
@@ -169,11 +170,33 @@ async function showWind() {
     const word = (window.WIND_ZONE || (x => x))(zone.name || ''), tr = (t && t.turn) || {};
     window.WIND_FACT = `지금 <b>${esc(word)}</b> 구간(${fmt(score)}점, 3년 백분위 ${fmt(p3)}) — 과거 3년 이 구간이던 ${fmt(zs.n || 0, 0)}일 뒤 석 달 S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 비율 <b>${fmt(zs.win, 0)}%</b> · 꼭지 점수 ${fmt(tr.top_score)} ${esc(tr.top_band || '')}`;
   } catch (err) {}
-  await need('wind.js?v=1');
-  if (window.WIND) WIND.mount($('#wind-app')); else el.innerHTML = failBox('풍향계 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+}
+async function windIn(slot, t, g) {
+  if (!slot) return;
+  if (!windHost) { windHost = document.createElement('div'); windHost.className = 'wwrap'; windHost.innerHTML = '<div id="wind-app"></div>'; }
+  windHost.dataset.g = g || '';
+  if (windHost.parentNode !== slot) slot.appendChild(windHost);
+  if (!windReady) windReady = (async () => {
+    await windFact();
+    await need('wind.js?v=2');
+    if (!window.WIND) throw new Error('wind');
+    await WIND.mount(windHost.querySelector('#wind-app'));
+    for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));
+  })().catch(() => { windHost.innerHTML = failBox('풍향계 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); });
+  await windReady;
+  const cur = windHost.querySelector('.wtab.on'), b = windHost.querySelector(`.wtab[data-t="${t}"]`);
+  if (b && (!cur || cur.dataset.t !== t)) b.click();
+}
+window.windIn = windIn;
+async function showFlow() {
+  const el = $('#v-flow');
+  if (!el.dataset.done) { el.dataset.done = 1;
+    el.innerHTML = `<p class="bf-role"><b>Flow — 돈과 심리</b>시장에 도는 돈의 양(유동성)과 투자자 심리를 지표 하나하나로. 이 둘을 합친 점수가 <a href="#brief">Brief</a>의 풍향계다. 아래 두 단추로 심리·유동성을 오간다.</p><div id="slot-flow" class="bf-wslot"></div>`; }
+  const cur = windHost && windHost.querySelector('.wtab.on');
+  windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t) {
-  await need('chart.js?v=2');
+  await need('chart.js?v=3');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {
@@ -188,21 +211,22 @@ async function showDesk(date, sub) {
   if (isEtf) el.querySelectorAll('.bf-pane').forEach(p => p.hidden = true);
   etf.hidden = !isEtf;
   BB.bind(el); gloss(el);
+  const ws = el.querySelector('.bf-pane:not([hidden]) .bf-wslot'); if (ws && !isEtf) windIn(ws, ws.dataset.wt, 'desk');
   if (isEtf) { await need('models.js?v=3'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
-/* ---------- 탭과 주소: #front(기본) #brief #wind #chart[/티커] #models[/etf], 지난 판 #front/2026-12-08 ---------- */
+/* ---------- 탭과 주소: #front(기본) #brief #flow #desk[/sector|etf] #chart[/티커], 지난 판 #front/2026-12-08 (옛 #wind·#models도 받음) ---------- */
 function route() {
   pop.classList.remove('on');
   const [v0, a] = location.hash.replace(/^#/, '').split('/');
-  const v = ['model', 'models', 'etf'].includes(v0) ? 'desk' : v0;  // 옛 #models·#etf 주소는 Desk로
+  const v = ['model', 'models', 'etf'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0;  // 옛 #models·#etf 주소는 Desk로, 옛 #wind는 Brief(풍향계)로
   const view = VIEWS.includes(v) ? v : 'front';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
   if (view === 'front') showFront(date);
   if (view === 'brief') showBrief(date);
-  if (view === 'wind') showWind();
+  if (view === 'flow') showFlow();
   if (view === 'chart') showChart(a ? decodeURIComponent(a) : '');
   if (view === 'desk') showDesk(date, v0 === 'etf' ? 'etf' : (date ? undefined : a));
 }
