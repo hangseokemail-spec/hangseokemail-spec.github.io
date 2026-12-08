@@ -12,6 +12,12 @@
   ⑤ 카드 칸: prepared·claims·changed·guide 인용도 ②로, prev_quote는 지난 분기 콜에서
 결과: --write면 통과본을 <ledger>/radar/calls_ko/<키>.json(최종)에, 검사표를 radar/calls_ko/_check.json에.
   틀린 덩어리가 있으면 --redo-plan 파일의 redo에 '<키>.<부분>': {v: 다음 판, note: 고칠 점}을 적는다(서버가 다시 씀).
+질문 목록(12/8 석스님 21:35 "질의응답 구성이 너무 짧다 — 중요할 수 있는 건 대부분 다 넣어. 질문은 보여주고 답은 비번"):
+  python3 core/radar/qa_check.py --ledger <L> --items <초안 폴더> [--write]
+  초안 <폴더>/<키>.json = {key, items:[{n(덩어리), k(그 안 몇 번째 질문), topic, weight 1~3, q_ko}]}(애널리스트 한 명이 두 가지를 물으면 두 줄)
+  검사: 모든 덩어리 n이 한 줄 이상 · q_ko 한국어 20~200자 · 질문 원문(kind q)에 없는 숫자 없음 · 영어 긴 인용·1인칭 없음 · weight 1~3
+  통과 줄만 <L>/radar/calls_ko/items/<키>.json(공개 화면에 질문 요지로 — 녹취 문장 아님, 우리 말 요지). 답 풀이는 그대로 잠금 API.
+  calls_ko/<키>.json과 따로 두는 까닭: 위 --write가 그 파일을 초안에서 통째로 다시 쓰기 때문.
 GPT 대조: 같은 키에 gpt 초안이 있으면 Gemini 초안과 숫자 겹침·주제 일치·인용 통과율을 비교해 _check.json gpt_vs_gemini에.
 """
 import argparse, datetime as dt, glob, json, os, re, sys
@@ -246,6 +252,70 @@ def check_qa(c, d):
     return rows, missing, dup
 
 
+ITEM_TOPICS = set('가이던스 수요 공급 가격 이익률 경쟁 규제 자본배분 설비투자 고객 AI 중국 재고 제품 경영진 비용 성장 기타'.split())
+
+
+def check_items(c, items):
+    """질문 목록 초안 검사 → (통과 줄, 문제 줄, 빠진 덩어리)."""
+    blocks = {b['n']: b for b in c.get('qa', [])}
+    good, bad, seen = [], [], set()
+    for it in items:
+        n, q = it.get('n'), (it.get('q_ko') or '').strip()
+        b = blocks.get(n)
+        pr = []
+        if b is None:
+            pr.append('없는 덩어리 번호')
+        else:
+            src = ' '.join(t['text'] for t in b['turns'] if t['kind'] == 'q')
+            extra, _ = num_check(q, src)
+            if extra:
+                pr.append('질문에 없는 숫자: ' + ', '.join(extra[:4]))
+        if not (20 <= len(q) <= 200) or hangul_ratio(q) < 0.5:
+            pr.append(f'요지 길이·한국어({len(q)}자)')
+        if re.search(r'[A-Za-z][A-Za-z\'’,]*(?:\s+[A-Za-z][A-Za-z\'’,]*){6,}', q):
+            pr.append('영어 문장 인용')
+        if re.search(r'(우리|저희|당사)(는|가|의|를|도|에게|에)|습니다[.\s]|입니다[.\s]', q + ' '):
+            pr.append('1인칭·존댓말')
+        w = it.get('weight')
+        if w not in (1, 2, 3):
+            pr.append('weight 1~3 아님')
+        x = {'n': n, 'k': it.get('k') or 1, 'topic': it.get('topic') if it.get('topic') in ITEM_TOPICS else '기타', 'weight': w if w in (1, 2, 3) else 2, 'q_ko': q}
+        if pr:
+            bad.append(dict(x, problems=pr))
+        else:
+            good.append(x)
+            seen.add(n)
+    missing = [n for n in blocks if n not in seen]
+    good.sort(key=lambda x: (x['n'], x['k']))
+    return good, bad, missing
+
+
+def items_main(a, L):
+    din = os.path.join(L, 'radar', 'calls_in')
+    dout = os.path.join(L, 'radar', 'calls_ko', 'items')
+    tot = [0, 0, 0]
+    for p in sorted(glob.glob(os.path.join(a.items, '*.json'))):
+        key = os.path.basename(p)[:-5]
+        if a.keys and key not in a.keys:
+            continue
+        cp = os.path.join(din, key + '.json')
+        if not os.path.exists(cp):
+            print(key, '문답 원자료(calls_in) 없음 — 건너뜀')
+            continue
+        c = json.load(open(cp, encoding='utf-8'))
+        d = json.load(open(p, encoding='utf-8'))
+        good, bad, missing = check_items(c, d.get('items') or [])
+        tot[0] += len(good); tot[1] += len(bad); tot[2] += len(missing)
+        print(f"{key}: 질문 {len(good)}줄 통과 · 문제 {len(bad)} · 덩어리 {len(c['qa'])}개 중 빠짐 {missing or '없음'}"
+              + ''.join(f"\n   n{x['n']}.{x['k']} {'; '.join(x['problems'])}" for x in bad[:5]))
+        if a.write and good:
+            os.makedirs(dout, exist_ok=True)
+            json.dump({'key': key, 'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'n_blocks': len(c['qa']),
+                       'made_by': d.get('made_by') or 'B 실행기', 'checked_at': dt.datetime.now(KST).isoformat(timespec='seconds'),
+                       'missing': missing, 'items': good}, open(os.path.join(dout, key + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'합계: 통과 {tot[0]} · 문제 {tot[1]} · 빠진 덩어리 {tot[2]}')
+
+
 def check_card(c, d):
     tb, alln = turn_index(c)
     p = c.get('prev')
@@ -311,8 +381,11 @@ def main():
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--redo-plan')
     ap.add_argument('--min-pass', type=float, default=0.85, help='문답 통과 비율이 이보다 낮으면 다시 쓰기')
+    ap.add_argument('--items', help='질문 목록 초안 폴더(<키>.json) — 검사해서 radar/calls_ko/items/로')
     a = ap.parse_args()
     L = os.path.realpath(a.ledger)
+    if a.items:
+        return items_main(a, L)
     din = os.path.join(L, 'radar', 'calls_in')
     ddr = os.path.join(L, 'radar', 'calls_ko', 'draft')
     keys = a.keys or sorted(os.path.basename(p)[:-5] for p in glob.glob(din + '/*.json'))

@@ -95,6 +95,18 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .gd .gc{font-size:13px;font-weight:700;white-space:nowrap}
 .gd td:last-child{width:52px;text-align:right}
 @media (max-width:560px){.gd .gv{white-space:normal}}
+.callsec .ch{font-size:22px;color:var(--ink);margin:0 0 14px}.callsec .ch .mu{font-weight:500;font-size:14px}
+.cline{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.cline .lb{display:block;font-size:12.5px;font-weight:700;color:#c7c7cc;margin-bottom:4px}.cline p{margin:0;font-size:18px;font-weight:700;line-height:1.55;text-align:justify}
+.sig3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sg{border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}.sg h3{margin:0 0 8px;font-size:14px;font-weight:800}.sg.g h3{color:var(--green)}.sg.r h3{color:var(--red)}.sg.n h3{color:var(--blue)}
+.sg.g{background:#f3faf5;border-color:#cfe8d6}.sg.r{background:#fdf4f4;border-color:#f2d0d2}.sg.n{background:#f2f7fe;border-color:#d3e3fa}
+.sg ul{list-style:none;margin:0;padding:0}.sg li{padding:6px 0;border-top:1px solid rgba(0,0,0,.06)}.sg li:first-child{border-top:0;padding-top:0}.sg li p,.pblk p{margin:0;font-size:15.5px;line-height:1.7;text-align:justify;overflow-wrap:anywhere}
+details.en{margin-top:4px}details.en summary{cursor:pointer;font-size:12.5px;color:var(--faint);list-style:none}details.en summary::-webkit-details-marker{display:none}details.en summary::before{content:'▸ '}details.en[open] summary::before{content:'▾ '}details.en span{display:block;color:var(--faint);font-size:13px;font-style:italic;margin-top:2px;overflow-wrap:anywhere}
+.pblk{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:10px}.pblk .lb{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.qbar .more{margin-top:0}.qtp a{cursor:pointer}.qtp a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qlist summary .qs{font-weight:500;text-align:justify;overflow-wrap:anywhere;min-width:0}.qlist details.w3 summary .qs{font-weight:700}.qlist summary .tp{min-width:0}
+.qlist details.w3 summary .tp{background:var(--ink);color:#fff}
+@media (max-width:560px){.cline p{font-size:16.5px}.sig3{grid-template-columns:1fr}.qlist summary{gap:8px}.qlist summary .tp{font-size:11.5px;padding:2px 6px}}
 .qa{border-top:1px solid var(--line)}
 .qa details{border-bottom:1px solid var(--line)}
 .qa summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;gap:12px;align-items:flex-start}
@@ -453,6 +465,55 @@ const effLi = x => { const e = EFF[x.eff] || EFF.n; return `<li><span class="ic 
 const dateTxt = c => { const nx = nextOf(c); return c.status === 'reported' && c.call_date && c.call_date >= addDays(TODAY, -14) ? kmd(c.call_date, c.ticker) + ' 발표' : nx ? kmd(nx.d, c.ticker) + (nx.est ? '쯤' : ' 발표') : ''; };
 
 /* ---------- 회사 한 장 ---------- */
+/* ---------- 어닝콜 칸 ---------- */
+const QW = x => x.weight || 2;
+function callQs(c) { return (c.qs && c.qs.length) ? c.qs : (c.qa || []).map(x => ({n: x.n, k: 1, topic: x.topic, weight: 2, q_ko: x.q_ko, asker: x.asker, firm: x.firm, a_by: x.a_by})); }
+function callSignals(c) {
+  const seen = new Set(), pick = (arr, n) => arr.filter(x => x && x.text && !seen.has(x.text) && seen.add(x.text)).slice(0, n);
+  const good = pick([...(c.claims || []).filter(x => x.dir === 'up'), ...(c.changed || []).filter(x => x.kind === 'up' || x.kind === 'new'), ...(c.left || []).filter(x => x.dir === 'up' || x.tone === 'good')], 2);
+  const bad = pick([...(c.warnings || []).map(w => ({text: w})), ...(c.changed || []).filter(x => x.kind === 'risk' || x.kind === 'down' || x.kind === 'gone'), ...(c.risk_new || []).map(x => ({text: typeof x === 'string' ? x : x.text})), ...(c.claims || []).filter(x => x.dir === 'down')], 2);
+  const n = c.numbers || {}, nums = [];
+  (c.said_vs_done || []).slice(0, 1).forEach(x => x.item && nums.push({text: `${x.item}: 말한 것 ${x.guided ?? '–'} → 한 것 ${x.actual ?? '–'}${x.unit ? ' ' + x.unit : ''}`, quote: x.quote}));
+  (c.guide || []).slice(0, 2).forEach(g => nums.push({text: `${g.item} ${g.value}${g.vs_prev ? ' · ' + g.vs_prev : ''}`, quote: g.quote}));
+  if (nums.length < 2 && n.rev_yoy != null) nums.push({text: `매출 전년 대비 ${pct(n.rev_yoy, 0)}${n.rev_yoy_prev != null ? ` (지난 분기 ${pct(n.rev_yoy_prev, 0)})` : ''}${n.gm != null ? ` · 매출총이익률 ${n.gm.toFixed(1)}%` : ''}`});
+  return {good, bad, nums: nums.slice(0, 2)};
+}
+function callHTML(c) {
+  const qs = callQs(c), sg = callSignals(c), H = [];
+  const line = c.call_line || (c.verdict && c.verdict.line) || '';
+  const en = x => x.quote ? `<details class="en"><summary>영어 원문</summary><span>“${esc(x.quote)}”</span></details>` : '';
+  const box = (cl, h, arr) => arr.length ? `<div class="sg ${cl}"><h3>${h}</h3><ul>${arr.map(x => `<li><p>${esc(x.text)}</p>${en(x)}</li>`).join('')}</ul></div>` : '';
+  H.push(`<section id="call" class="callsec"><div class="wrap"><h2 class="ch">어닝콜 <span class="mu">${kmd(c.call_date, c.ticker)} 콜 · ${esc(c.period || '')} · 질문 ${qs.length}개</span></h2>`);
+  if (line) H.push(`<div class="cline"><span class="lb">이번 콜 한 줄</span><p>${esc(line)}</p></div>`);
+  const boxes = box('g', '좋은 신호', sg.good) + box('r', '나쁜 신호', sg.bad) + box('n', '숫자로 확인된 것', sg.nums);
+  if (boxes) H.push(`<div class="sig3">${boxes}</div>`);
+  H.push(`</div></section>`);
+  const prep = (c.prepared || []).filter(x => x.ko);
+  if (c.qa_call && (prep.length || c.prepared_n)) H.push(`<section><div class="wrap"><h2>준비 발언 요지 <span class="mu" style="font-weight:500">경영진이 콜 앞부분에서 한 말 · 주제 ${prep.length || c.prepared_n}개</span></h2><div class="prep" data-prep="${esc(c.qa_call)}">${prep.length ? prep.map(x => `<div class="pblk"><span class="lb">${esc(x.topic || '')}${x.by ? ' · ' + esc(x.by) : ''}</span><p>${esc(x.ko)}</p>${en(x)}</div>`).join('') : '<div class="blk qa-wait">불러오는 중…</div>'}</div></div></section>`);
+  if (qs.length) {
+    const tc = {}; qs.forEach(x => { const t = x.topic || '기타'; tc[t] = (tc[t] || 0) + 1; });
+    const tps = Object.entries(tc).sort((a, b) => b[1] - a[1]);
+    const n3 = qs.filter(x => QW(x) >= 3).length;
+    H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qs.length}개${n3 ? ' · 굵은 글씨 ' + n3 + '개는 숫자·전망·수급·가격·경쟁 질문' : ''} · 답 풀이는 누르면 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2>`
+      + `<div class="qbar"><div class="chips sm qtp"><a href="#" data-tp="" class="on">전체 ${qs.length}</a>${tps.map(([t, k]) => `<a href="#" data-tp="${esc(t)}">${esc(t)} ${k}</a>`).join('')}</div><button class="more qord" data-ord="w">콜 순서로 보기</button></div>`
+      + `<div class="qa qlist">${qs.map((x, i) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}" data-tp="${esc(x.topic || '기타')}" data-w="${QW(x)}" data-o="${i}" class="${QW(x) >= 3 ? 'w3' : ''}"><summary><span class="tp">${esc(x.topic || '질문')}</span><span class="qs">${x.q_ko ? esc(x.q_ko) : '질문 ' + x.n + ' — 요지 준비 중'}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}${x.a_by ? ' → 답 ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details>`).join('')}</div></div></section>`);
+  }
+  return H.join('');
+}
+function wireCall(c) {
+  const prepEl = document.querySelector('.prep[data-prep]');
+  if (prepEl && !prepEl.querySelector('.pblk')) {
+    if (QA_API) apiGet('/radar/prepared?call=' + encodeURIComponent(prepEl.dataset.prep)).then(({j}) => {
+      prepEl.innerHTML = j.ok && (j.items || []).length ? j.items.map(x => `<div class="pblk"><span class="lb">${esc(x.topic || '')}${x.by ? ' · ' + esc(x.by) : ''}</span><p>${esc(x.ko)}</p></div>`).join('') : '<div class="blk mu">이 콜은 준비 발언 요지를 아직 만들지 않았어요</div>';
+    }).catch(() => { prepEl.innerHTML = '<div class="blk mu">이 콜은 준비 발언 요지를 아직 만들지 않았어요</div>'; });
+    else prepEl.innerHTML = '<div class="blk mu">이 콜은 준비 발언 요지를 아직 만들지 않았어요</div>';
+  }
+  const list = document.querySelector('.qlist'); if (!list) return;
+  const sortBy = ord => { const ds = [...list.children]; ds.sort((a, b) => ord === 'w' ? (b.dataset.w - a.dataset.w) || (a.dataset.o - b.dataset.o) : a.dataset.o - b.dataset.o); ds.forEach(d => list.appendChild(d)); };
+  sortBy('w');
+  document.querySelectorAll('.qtp a').forEach(a => a.onclick = e => { e.preventDefault(); document.querySelectorAll('.qtp a').forEach(b => b.classList.toggle('on', b === a)); const t = a.dataset.tp; [...list.children].forEach(d => d.hidden = !!t && d.dataset.tp !== t); });
+  const ob = document.querySelector('.qord'); if (ob) ob.onclick = () => { const w = ob.dataset.ord === 'w'; ob.dataset.ord = w ? 'o' : 'w'; ob.textContent = w ? '중요한 순서로 보기' : '콜 순서로 보기'; sortBy(w ? 'o' : 'w'); };
+}
 function company(c) {
   const n = c.numbers || {}, r = c.reaction || {};
   const H = [], S = Seen();
@@ -501,25 +562,17 @@ function company(c) {
   if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table>`
     + (() => { const more = S.take((c.claims || []).map(x => ({text: x.text, quote: x.quote, topic: x.topic, dir: x.dir})), 8); return more.length ? `<button class="more" data-fold="claims">경영진이 한 다른 말 ${more.length}개</button><ul class="items fold" id="f-claims">${more.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic || '')}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>` : ''; })()
     + `</div></section>`);
-  // 4-1) 어닝콜 — 준비 발언 요지·질의응답 풀이(잠금)
-  if (c.qa_call || (c.qa || []).length) H.push(`<section id="call"><div class="wrap"><h2 style="font-size:20px;color:var(--ink)">어닝콜 <span class="mu" style="font-weight:500;font-size:14px">${kmd(c.call_date, c.ticker)} 콜 · ${esc(c.period || '')} · 질문 ${(c.qa || []).length}개 · 요지는 누구나, 질문별 한국어 풀이만 🔒+API(⚙ 설정)</span></h2></div></section>`);
-  if (c.qa_call && (c.prepared_n || (c.prepared || []).length)) H.push(`<section><div class="wrap"><h2>준비 발언 요지 <span class="mu" style="font-weight:500">경영진이 콜 앞부분에서 한 말 · 주제 ${c.prepared_n || c.prepared.length}개</span></h2><div class="prep" data-prep="${esc(c.qa_call)}"><div class="blk qa-wait">불러오는 중…</div></div></div></section>`);
-  const qa = c.qa || [];
-  const qaItem = (x) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}"><summary><span class="tp">${esc(x.topic || '질문 ' + x.n)}</span><span class="qs">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}<span class="who">${x.a_by ? '답 · ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details>`;
-  if (qa.length) H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qa.length}개 · 누르면 한국어 풀이 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2><div class="qa">${qa.map(qaItem).join('')}</div></div></section>`);
+  // 4-1) 어닝콜 — 12/8 21:35 석스님 "요약·카드·페이지 구성이 어닝콜 중요도에 비해 별로": 한 줄 → 좋은·나쁜·숫자 카드 → 준비 발언 → 질문 전부(요지 공개, 답 풀이만 🔒)
+  if (c.qa_call || (c.qa || []).length) H.push(callHTML(c));
   // 6) 같은 마디 · 다음에 확인할 발표
   const peers = Object.values(C).filter(x => x.ticker !== c.ticker && nodeKey(x) === nodeKey(c));
   const linked = new Set((c.links || []).map(l => l.ticker));
   const nxt = Object.values(C).filter(x => x.ticker !== c.ticker && (linked.has(x.ticker) || nodeKey(x) === nodeKey(c))).map(x => [x, nextOf(x)]).filter(x => x[1] && x[1].d <= addDays(TODAY, 90)).sort((a, b) => a[1].d.localeCompare(b[1].d)).slice(0, 6);
   const me = nextOf(c);
   H.push(`<section><div class="wrap two"><div><h2>같은 마디 회사</h2>${peers.length ? `<div class="chips">${peers.map(p => `<a href="#${p.ticker}">${esc(p.ko)}<small>${esc(dateTxt(p))}</small></a>`).join('')}</div>` : '<p class="empty">이 마디에 다른 회사가 아직 없다.</p>'}</div>`
-    + `<div><h2>다음에 확인할 발표</h2>${me ? `<p style="margin:0 0 8px">${esc(c.ko)} 다음 발표 <b>${kmd(me.d, c.ticker)}${me.est ? '쯤' : ''}</b></p>` : ''}${nxt.length ? `<div class="chips">${nxt.map(([x, d]) => `<a href="#${x.ticker}">${esc(x.ko)}<small>${md(d.d)}${d.est ? '쯤' : ''}</small></a>`).join('')}</div>` : '<p class="empty">90일 안 일정 없음</p>'}</div></div></section>`);
+    + `<div><h2>다음에 확인할 발표</h2>${me ? `<p style="margin:0 0 8px">${esc(c.ko)} 다음 발표 <b>${kmd(me.d, c.ticker)}${me.est ? '쯤' : ''}</b></p>` : ''}${nxt.length ? `<div class="chips">${nxt.map(([x, d]) => `<a href="#${x.ticker}">${esc(x.ko)}<small>${kmd(d.d, x.ticker)}${d.est ? '쯤' : ''}</small></a>`).join('')}</div>` : '<p class="empty">90일 안 일정 없음</p>'}</div></div></section>`);
   $('#view').innerHTML = H.join('');
-  const prepEl = document.querySelector('.prep[data-prep]');
-  if (prepEl && QA_API) apiGet('/radar/prepared?call=' + encodeURIComponent(prepEl.dataset.prep)).then(({j}) => {
-    prepEl.innerHTML = j.ok && (j.items || []).length ? j.items.map(x => `<div class="blk a"><span class="lb">${esc(x.topic || '')}${x.by ? ' · ' + esc(x.by) : ''}</span>${esc(x.ko)}</div>`).join('') : '<div class="blk mu">이 콜은 준비 발언 요지가 아직 없어요(서버가 API 카드로 채우는 중)</div>';
-  }).catch(() => { prepEl.innerHTML = '<div class="blk mu">요지를 못 불러왔어요</div>'; });
-  else if (prepEl) prepEl.innerHTML = '<div class="blk mu">공개 주소에서 보여요</div>';
+  wireCall(c);
   document.querySelectorAll('[data-fold]').forEach(b => { const t0 = b.textContent; b.onclick = () => { const f = $('#f-' + b.dataset.fold); f.classList.toggle('on'); b.textContent = f.classList.contains('on') ? '접기' : t0; }; });
   placeChain(c);
 }
@@ -889,7 +942,7 @@ function callsPage(chainId) {
     + (mo ? `<p class="mstamp">작성 <b>${esc(stamp(mo.made_at))}</b> · <b>${esc(md(mo.through))}</b> 발표분까지 콜 ${mo.n_calls}건 반영 · 매달 말일 밤에 새로 씀</p>` : '')
     + (mo ? `<p class="mt">${esc(mo.title)}</p><p>${esc(mo.summary || '')}</p><div class="mgrid">${[['good', '좋은 곳', 'g'], ['bad', '문제', 'r'], ['risk', '위험', 'a'], ['bottleneck', '병목은 어디로', 'n'], ['watch', '다음 달 확인할 것', 'n']].map(([k, n, cl]) => (mo[k] || []).length ? `<div class="mcard ${cl}"><h3>${n}</h3><ul>${mo[k].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '').join('')}</div>`
       : `<p class="mu">첫 총평을 서버가 쓰는 중입니다(매달 말일 밤, 그달까지 모인 실적으로).</p>`) + `</section>`);
-  H.push(`<section><button class="more" id="allcalls">모든 콜 ${all.length}건 보기</button><ul class="rows calls" id="allc" hidden>${all.map(c => { const l = leftOf(c)[0]; return `<li><a href="#${c.ticker}/call"><span class="dt">${kmd(c.call_date, c.ticker)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(c.period || '')} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx">${(c.qa || []).length}<small>질문</small></span></a></li>`; }).join('')}</ul></section></div>`);
+  H.push(`<section><button class="more" id="allcalls">모든 콜 ${all.length}건 보기</button><ul class="rows calls" id="allc" hidden>${all.map(c => { const l = leftOf(c)[0]; return `<li><a href="#${c.ticker}/call"><span class="dt">${kmd(c.call_date, c.ticker)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(c.period || '')} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(c.call_line || (l ? l.text : ''))}</div></span><span class="rx">${callQs(c).length}<small>질문</small></span></a></li>`; }).join('')}</ul></section></div>`);
   $('#view').innerHTML = H.join('');
   $('#allcalls').onclick = () => { $('#allc').hidden = false; $('#allcalls').remove(); };
 }

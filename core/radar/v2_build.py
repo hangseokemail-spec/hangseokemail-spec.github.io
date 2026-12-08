@@ -293,6 +293,80 @@ def api_view(card):
     }
 
 
+W3 = re.compile(r'가이던스|전망|수요|공급|수급|가격|마진|이익률|경쟁|규제|수출|관세|자본|배당|자사주|매입|투자 배분|재고')
+
+
+def questions_of(L, key, ci, made):
+    """공개 화면 질문 목록 — calls_ko/items/<키>.json(qa_check --items 통과본, 덩어리마다 질문 여러 줄)이 먼저,
+    없으면 덩어리마다 한 줄(미리 만든 q_ko). 줄마다 n(덩어리 = 잠금 풀이 단위)·k·topic·weight·q_ko·asker·firm·a_by."""
+    blocks = {b['n']: b for b in ci.get('qa', [])}
+    by = {n: '·'.join(dict.fromkeys(t['speaker'] for t in b['turns'] if t['kind'] == 'a')) for n, b in blocks.items()}
+    it = jl(os.path.join(L, 'radar', 'calls_ko', 'items', key + '.json'), {}) or {}
+    rows = []
+    if it.get('items') and it.get('n_blocks') == len(blocks):
+        for x in it['items']:
+            b = blocks.get(x['n'])
+            if not b:
+                continue
+            m = made.get(x['n']) or {}
+            rows.append({'n': x['n'], 'k': x.get('k') or 1, 'topic': x.get('topic'), 'weight': x.get('weight') or 2, 'q_ko': x.get('q_ko'),
+                         'asker': b['asker'], 'firm': m.get('firm_ko') or b['firm'], 'a_by': m.get('a_by') or by.get(x['n'])})
+        have = {r['n'] for r in rows}
+    else:
+        have = set()
+    for n, b in blocks.items():  # 목록에 빠진 덩어리는 미리 만든 한 줄(없으면 질문자만)
+        if n in have:
+            continue
+        m = made.get(n) or {}
+        tp = m.get('topic')
+        rows.append({'n': n, 'k': 1, 'topic': tp, 'weight': 3 if tp and W3.search(tp) else 2, 'q_ko': m.get('q_ko'),
+                     'asker': b['asker'], 'firm': m.get('firm_ko') or b['firm'], 'a_by': m.get('a_by') or by.get(n)})
+    rows.sort(key=lambda r: (r['n'], r['k']))
+    return rows, ('items' if have else 'blocks')
+
+
+def make_public(out):
+    """공개판(석스님 12/8 08:49·15:19·21:35): 문답 답 풀이만 잠금. 질문 요지(qs)·준비 발언 요지(인용 뺌)·콜 한 줄은 누구나."""
+    pub = json.loads(json.dumps(out))
+    for co in pub['companies'].values():
+        if co.get('prepared') is not None:
+            co['prepared_n'] = len(co['prepared'])
+            co['prepared'] = [{k: x.get(k) for k in ('topic', 'by', 'ko') if x.get(k)} for x in co['prepared'] if x.get('ko')]
+        co['qa'] = [{k: x.get(k) for k in ('n', 'topic', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qa') or []]
+        co['qs'] = [{k: x.get(k) for k in ('n', 'k', 'topic', 'weight', 'q_ko', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qs') or []]
+        co.pop('qa_pre', None)
+        if co.get('api_card'):  # 공개 화면 인용은 카드당 6개까지(최종안 3절 확인 2)
+            n = 0
+            for col in ('left', 'changed', 'guide', 'said_vs_done'):
+                for x in co.get(col) or []:
+                    if x.get('quote'):
+                        n += 1
+                        if n > 6:
+                            x['quote'] = None
+    return pub
+
+
+def refresh(path, L, outd):
+    """radar.json(비공개판)의 보고된 회사마다 calls_ko·calls_in·items로 qs·call_line을 다시 붙이고 radar.json·radar.public.json을 쓴다."""
+    out = jl(path)
+    for tk, co in out['companies'].items():
+        if co.get('status') != 'reported' or not co.get('fq'):
+            continue
+        key = f"{tk}-{co['fq']}"
+        c = jl(os.path.join(L, 'radar', 'calls_ko', key + '.json'), {}) or {}
+        ci = jl(os.path.join(L, 'radar', 'calls_in', key + '.json'), {}) or {}
+        co['qs'], co['qs_src'] = questions_of(L, key, ci, {it.get('n'): it for it in (c.get('qa') or [])})
+        tone = c.get('tone') or {}
+        co['call_line'] = tone.get('say') or tone.get('note')
+        if not co.get('prepared') and c.get('prepared'):
+            co['prepared'] = [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in c['prepared']]
+    os.makedirs(outd, exist_ok=True)
+    json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    rep = [c for c in out['companies'].values() if c.get('status') == 'reported']
+    print(f"보고 {len(rep)}곳 · 질문 {sum(len(c.get('qs') or []) for c in rep)}줄 · 목록(items) {sum(1 for c in rep if c.get('qs_src') == 'items')}곳")
+
+
 def near(d1, d2, days=3):
     try:
         return abs((D.date.fromisoformat(d1) - D.date.fromisoformat(d2)).days) <= days
@@ -304,11 +378,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', required=True)
     ap.add_argument('--ledger', required=True)
-    ap.add_argument('--work', required=True)
+    ap.add_argument('--work', help='작업 폴더(top100.json·numbers.json) — --from-radar면 없어도 됨')
     ap.add_argument('--out', required=True)
     ap.add_argument('--asof', default=D.date.today().isoformat())
+    ap.add_argument('--from-radar', help='이미 만든 radar.json에 질문 목록(qs)만 다시 붙이고 공개판을 새로(작업 폴더 없이)')
     a = ap.parse_args()
     W, L, H = a.work, a.ledger, a.hub
+    if a.from_radar:
+        return refresh(a.from_radar, L, a.out)
     t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
     nums = jl(os.path.join(W, 'numbers.json'), {})
     chains = jl(os.path.join(H, 'core', 'radar', 'chains.json')) or jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
@@ -419,6 +496,7 @@ def main():
             else:
                 x['api'] = True
             qa.append(x)
+        qs, qs_src = questions_of(L, f"{tk}-{c.get('fq')}", ci, {it.get('n'): it for it in (c.get('qa') or [])})
         co.update({
             'status': 'reported', 'period': f'FY{m.group(1)} {m.group(2)}분기' if m else fq, 'fq': fq, 'period_end': n.get('period_end'),
             'call_date': c.get('call_date'), 'verdict': v, 'numbers': n, 'reaction': rr, 'changed': changed, 'warnings': warns,
@@ -428,7 +506,7 @@ def main():
             'watch': (c.get('watch') or [])[:3], 'risk_new': tone.get('risk_new') or [],
             'links': links_for(tk, old.get('edges'), ko), 'signal': sig, 'history': history_from(tk, nums),
             'prepared': [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('prepared') or [])],
-            'qa': qa, 'qa_call': f"{tk}-{fq}", 'qa_pre': pre, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
+            'qa': qa, 'qs': qs, 'qs_src': qs_src, 'call_line': tone.get('say') or tone.get('note'), 'qa_call': f"{tk}-{fq}", 'qa_pre': pre, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
         })
         ac = apis.get(tk)
         if ac and near(ac['call_date'], c.get('call_date')):  # 같은 콜이면 API 카드 칸이 먼저(없는 칸은 지금처럼)
@@ -482,22 +560,7 @@ def main():
            'companies': companies}
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    # 공개판(석스님 12/8 08:49): 어닝콜 해석(준비 발언 요지·문답 풀이)은 빼고 문답 목록(순번·주제·질문자·소속·답한 사람)만
-    pub = json.loads(json.dumps(out))
-    for co in pub['companies'].values():
-        if co.get('prepared') is not None:
-            co['prepared_n'] = len(co['prepared'])
-            co['prepared'] = []
-        co['qa'] = [{k: x.get(k) for k in ('n', 'topic', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qa') or []]
-        co.pop('qa_pre', None)
-        if co.get('api_card'):  # 공개 화면 인용은 카드당 6개까지(최종안 3절 확인 2)
-            n = 0
-            for col in ('left', 'changed', 'guide', 'said_vs_done'):
-                for x in co.get(col) or []:
-                    if x.get('quote'):
-                        n += 1
-                        if n > 6:
-                            x['quote'] = None
+    pub = make_public(out)
     json.dump(pub, open(os.path.join(a.out, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump({'asof': a.asof, 'by': signals}, open(os.path.join(a.out, 'signals.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"회사 {len(companies)} · 카드 {len(rep)} · {season}")
