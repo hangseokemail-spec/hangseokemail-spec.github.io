@@ -9,7 +9,7 @@
   ② 배치 처리(예약 작업만) — 값 절반, 대신 늦으면 몇 시간(대부분 1시간 안)
   ③ 월 한도 — 이번 달 사용액이 한도를 넘으면 새 일을 시작하지 않는다
 """
-import os, json, time, glob, re, random, datetime as dt, urllib.request, urllib.error
+import os, sys, json, time, glob, re, random, datetime as dt, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -73,11 +73,36 @@ def config():
     return out
 
 
+# 울트라 두 계정의 월 API 크레딧을 함께 쓴다(2026-12-08 석스님 "울트라 계정이 주는 클로드 api 활용" · "키는 2계정 모두 생성되어 있어").
+# 서버 비밀값 ANTHROPIC_API_KEY(첫 키)·ANTHROPIC_API_KEY_B(둘째 키, 없어도 됨). 첫 키의 크레딧·한도가 다하면(400 credit·402·429) 둘째 키로 넘어간다.
+KEY_NAMES = ("ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY_B")
+_KEY_I = [0]
+
+
+def _keys():
+    return [k for k in (os.environ.get(n, "").strip() for n in KEY_NAMES) if k]
+
+
 def key():
-    k = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-    if not k:
-        raise SystemExit("ANTHROPIC_API_KEY가 없어요 — 화면 설정 창에서 '예약 작업에도 쓰기'를 눌러 저장소 비밀값에 넣어 주세요.")
-    return k
+    ks = _keys()
+    if not ks:
+        raise SystemExit("ANTHROPIC_API_KEY가 없어요 — 서버에서 sudo seoks-secret ANTHROPIC_API_KEY 로 넣어 주세요.")
+    return ks[min(_KEY_I[0], len(ks) - 1)]
+
+
+def _next_key(err):
+    """크레딧·한도 오류면 다음 키로 넘기고 True. 다른 오류나 남은 키가 없으면 False."""
+    code = getattr(err, "code", None)
+    try:
+        body = err.read().decode("utf-8", "replace").lower() if hasattr(err, "read") else ""
+    except Exception:
+        body = ""
+    credit = code == 402 or (code == 400 and ("credit" in body or "billing" in body)) or (code == 429 and "spend" in body)
+    if credit and _KEY_I[0] + 1 < len(_keys()):
+        _KEY_I[0] += 1
+        print(f"[claude_api] 키 {KEY_NAMES[_KEY_I[0] - 1]} 크레딧·한도 끝 — {KEY_NAMES[_KEY_I[0]]}로 넘어감", file=sys.stderr)
+        return True
+    return False
 
 
 # ───────────────────────── 사용량·비용 ─────────────────────────
@@ -154,9 +179,14 @@ def _thinking_variants(model, max_tokens, think_budget=None):
 
 
 def _post(path, body, stream=False, timeout=900):
-    req = urllib.request.Request(API + path, data=json.dumps(body).encode(), method="POST", headers={
-        "x-api-key": key(), "anthropic-version": VER, "content-type": "application/json"})
-    return urllib.request.urlopen(req, timeout=timeout)
+    while True:
+        req = urllib.request.Request(API + path, data=json.dumps(body).encode(), method="POST", headers={
+            "x-api-key": key(), "anthropic-version": VER, "content-type": "application/json"})
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if not _next_key(e):
+                raise
 
 
 def _get(path, timeout=60):

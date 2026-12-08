@@ -463,7 +463,10 @@
     "watch"
    ],
    "enabled": false,
-   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "chart-api-sayo-weekend",
@@ -497,7 +500,10 @@
    "mem_mb": 60,
    "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
    "enabled": false,
-   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "chart-api-sayo-seed",
@@ -527,7 +533,10 @@
    "where_why": "Anthropic 키(서버 비밀값)",
    "mem_mb": 60,
    "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
-   "enabled": false
+   "enabled": false,
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "chart-api-sayo-redo",
@@ -564,7 +573,10 @@
    "mem_mb": 60,
    "mem_src": "추정(requests) — chart-api-sayo-auto와 같음",
    "enabled": false,
-   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "chart-api-weekly",
@@ -616,7 +628,10 @@
    "mem_mb": 200,
    "mem_src": "추정(시세 준비 pandas)",
    "enabled": false,
-   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)"
+   "off_note": "2026-12-02 14:40 선생님 결정(13:14 \"사요·마요 다 빼라, 잘 안 쓴다\") — 새 판 0단계로 끔(Picker AI 판정 폐지, core/council 새 판 최종안)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "chart-weekly",
@@ -4389,7 +4404,8 @@
     "TMDB_API_KEY",
     "KOBIS_API_KEY",
     "EQUIBLES_KEY",
-    "ROIC_KEY"
+    "ROIC_KEY",
+    "ANTHROPIC_API_KEY_B"
    ],
    "env_map": {
     "GITHUB_TOKEN": "GH_TOKEN"
@@ -7155,7 +7171,10 @@
      ]
     }
    ],
-   "note": "O-hq-실적레이더 v2(12/8 08:34 석스님 \"질의응답 한글 풀이는 클릭하면 소넷 API로… 시총 20위 안 회사들만 미리\"): core/radar/qa_api.py를 127.0.0.1:8830에 잠깐 띄워 미리 안 만든 문답 2개를 Sonnet(core/models/roles.json work)으로 풀이 → 다시 불러 저장분(radar/qa_cache/) 확인 → 끔. 결과 radar/qa_cache/_test.json(시간·캐시 여부만). 공개 주소·Caddy 길·상주 서비스는 석스님 확인 뒤(지휘 본부). 다시 하려면 kick 파일을 고침"
+   "note": "O-hq-실적레이더 v2(12/8 08:34 석스님 \"질의응답 한글 풀이는 클릭하면 소넷 API로… 시총 20위 안 회사들만 미리\"): core/radar/qa_api.py를 127.0.0.1:8830에 잠깐 띄워 미리 안 만든 문답 2개를 Sonnet(core/models/roles.json work)으로 풀이 → 다시 불러 저장분(radar/qa_cache/) 확인 → 끔. 결과 radar/qa_cache/_test.json(시간·캐시 여부만). 공개 주소·Caddy 길·상주 서비스는 석스님 확인 뒤(지휘 본부). 다시 하려면 kick 파일을 고침",
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ]
   },
   {
    "name": "radar-sync",

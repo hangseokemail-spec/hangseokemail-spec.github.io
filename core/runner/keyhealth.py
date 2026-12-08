@@ -36,6 +36,7 @@ INFO = {
     'GEMINI_RESEARCH_KEY': ('Gemini API 키(유료)', 'sudo seoks-secret GEMINI_RESEARCH_KEY', 'aistudio.google.com > API keys'),
     'YOUTUBE_API_KEY': ('YouTube Data API 키', 'sudo seoks-secret YOUTUBE_API_KEY', 'console.cloud.google.com > 사용자 인증 정보'),
     'ANTHROPIC_API_KEY': ('Claude API 키', 'sudo seoks-secret ANTHROPIC_API_KEY', 'console.anthropic.com > API Keys'),
+    'ANTHROPIC_API_KEY_B': ('Claude API 키(둘째 울트라 계정 — 월 크레딧, 12/8)', 'sudo seoks-secret ANTHROPIC_API_KEY_B', '둘째 계정 claude.ai 설정 > 결제 > API 크레딧에 연결한 Console 조직 > API Keys'),
     'DART_API_KEY': ('DART 오픈API 키', 'sudo seoks-secret DART_API_KEY', 'opendart.fss.or.kr > 인증키 신청·관리'),
     'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
     'KIWOOM': ('키움증권 REST API(조회 전용)', 'sudo seoks-secret KIWOOM_APP_KEY · KIWOOM_APP_SECRET', 'openapi.kiwoom.com > 앱키 관리(허용 IP 3.34.169.45 확인, 실전)'),
@@ -318,10 +319,10 @@ def run_checks():
     used = used_keys()
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
-            ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic),
+            ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic),
             ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
-    ALWAYS = {'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
+    ALWAYS = {'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
         if not v or (used is not None and name not in used and name not in ALWAYS):
