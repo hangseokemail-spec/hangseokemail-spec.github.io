@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'flow', 'desk', 'chart'];  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=6').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=7').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -120,31 +120,46 @@ async function showFront(date) {
 }
 
 /* ---------- Brief — 어떻게 꿰고 무엇을 의심하나 (12/8 구성 개편: 모델 셋 뺌) ---------- */
-async function showBrief(date) {
+/* Brief 안쪽 탭 4 (12/8 13:06·13:10 석스님): 증시 풍향계 · 산업 풍향계 · 맥박(낙폭 경고등 + 시장 체력) · 레이더(신호와 소음 + 조건판 + 판단 장부) */
+const BSUB = [['wind', '증시 풍향계'], ['ind', '산업 풍향계'], ['pulse', '맥박'], ['radar', '레이더']];
+const BSUB_CAP = {wind: '바람이 얼마나 센가 — 심리와 돈의 흐름을 합친 점수', ind: '바람이 어디로 부나 — 업종·세부 산업·강한 종목', pulse: '크게 빠질 위험과 대장주의 버티는 힘', radar: '오늘 눈여겨볼 신호, 생각을 고칠 문턱, 지난 판단의 성적'};
+let bsub = 'wind';
+function briefSub(el, k) {
+  bsub = BSUB.some(x => x[0] === k) ? k : 'wind';
+  el.querySelectorAll('[data-bs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bs === bsub));
+  el.querySelectorAll('[data-bp]').forEach(p => p.hidden = p.dataset.bp !== bsub);
+  const cap = el.querySelector('.bf-bcap'); if (cap) cap.textContent = BSUB_CAP[bsub];
+  if (bsub === 'wind') windIn($('#slot-brief'), 'wind', 'brief');
+  if (bsub === 'ind') windIn($('#slot-ind'), 'ind', 'brief-ind');
+}
+async function showBrief(date, sub) {
   const el = $('#v-brief');
   let e; try { e = await loadEd(date); } catch (err) { el.innerHTML = failBox('오늘 판을 아직 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   D.cur = edDate(e); archFill(D.cur);
   const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, BB = await boards();
-  const RV = B.review, Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
+  const Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
   el.innerHTML = `${head(e)}
-    <p class="bf-role"><b>Brief — 시장의 위치와 점검표</b>지금 시장은 어디에 있나(풍향계·위험 바늘·시장 체력) · 무엇이 바뀌면 생각을 고치나(조건판) · 지난 판단은 맞았나(판단 장부). 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표 하나하나는 <a href="#flow">Flow</a>.</p>
     <section class="bf-reg nodial">
       <div><p class="bf-kick">지금 시장의 위치</p><h1 class="head">${esc(R.name || '판단 빠짐')}</h1>
         ${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div>
     </section>
-    <h2 class="sec">풍향계 <small>방향 바늘 — 시장에 부는 바람(심리 + 돈의 흐름)</small></h2><div id="slot-brief" class="bf-wslot"></div>
-    ${BB ? BB.needles({noDir: true}) : ''}
-    ${BB ? BB.leaders() : ''}
+    <div class="bf-btabs" role="tablist">${BSUB.map(([k, n]) => `<button role="tab" data-bs="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
+    <p class="bf-bcap"></p>
+    <div data-bp="wind" hidden><div id="slot-brief" class="bf-wslot"></div></div>
+    <div data-bp="ind" hidden>${BB ? BB.secFlow() : ''}<h2 class="sec">산업 풍향계 <small>세부 산업 약 145개 중 돈이 몰린 곳·빠진 곳, 강세주·약세주, 신고가 업종</small></h2><div id="slot-ind" class="bf-wslot"></div></div>
+    <div data-bp="pulse" hidden>${BB ? BB.pulse() + BB.leaders() : ''}</div>
+    <div data-bp="radar" hidden>
     ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
       <div class="sg"><p class="lab">신호</p>${sig.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div>
       <div class="ns"><p class="lab">소음</p>${noi.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div></div>` : ''}
     ${BB ? BB.ifthen(B.ifthen, N) : ''}
     <h2 class="sec">판단 장부 <small>예측은 코드가 채점 · 평소 확률보다 나았나를 먼저</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
-    <div id="bf-lock"></div>
-    <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}바늘·시장 체력·조건판 거리는 코드가 자료 풀에서 매일 잰다. 해석은 <a href="#front">Front</a>, 숫자판은 <a href="#desk">Desk</a>.</p>`;
-  gloss(el); if (BB) BB.bind(el);
-  windIn($('#slot-brief'), 'wind', 'brief');
+    <div id="bf-lock"></div></div>
+    <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}<b>Brief</b>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지 — 경고등·시장 체력·조건판 거리는 코드가 자료 풀에서 매일 잰다. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표는 <a href="#flow">Flow</a>, 종목은 <a href="#chart">Chart</a>.</p>`;
+  gloss(el); if (BB) { BB.bind(el); BB.secBind(el); }
+  el.querySelectorAll('[data-bs]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#brief/' + b.dataset.bs); briefSub(el, b.dataset.bs); });
+  briefSub(el, sub || bsub);
   if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
 }
 // 보유 잠금 칸 — 암호문(core/brief/vault/<판>.json)이 있을 때만 단추를 보인다. 없으면 아무것도 그리지 않는다(안내 문구 없음)
@@ -196,7 +211,7 @@ async function showFlow() {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t) {
-  await need('chart.js?v=3');
+  await need('chart.js?v=4');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {
@@ -225,7 +240,7 @@ function route() {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
   if (view === 'front') showFront(date);
-  if (view === 'brief') showBrief(date);
+  if (view === 'brief') showBrief(date, date ? undefined : a);
   if (view === 'flow') showFlow();
   if (view === 'chart') showChart(a ? decodeURIComponent(a) : '');
   if (view === 'desk') showDesk(date, v0 === 'etf' ? 'etf' : (date ? undefined : a));

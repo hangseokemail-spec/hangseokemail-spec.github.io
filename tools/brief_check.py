@@ -126,7 +126,7 @@ async def main(argv):
                     if not m['contra']: bad.append('반대로 보면 없음')
                 if tab in ('front', 'brief'):
                     # 코드 칸(desk.js)이 쓰는 sectors·market_turn은 허용 — 무거운 TOP10·종목 자료만 막는다
-                    ch = [u for u in reqs if '/chart/data/' in u and not any(k in u for k in ('sectors.json', 'market_turn.json'))]
+                    ch = [u for u in reqs if '/chart/data/' in u and not any(k in u for k in ('sectors.json', 'market_turn.json', 'turn_stats.json'))]
                     if ch: bad.append(f'Chart 누르기 전 chart 자료 요청 {len(ch)}')
                 if bad:
                     problems += len(bad)

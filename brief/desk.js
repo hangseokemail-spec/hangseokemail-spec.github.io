@@ -43,13 +43,14 @@ B.load = () => P = P || Promise.all([
   get('../chart/data/sectors.json').catch(() => null), get('../chart/data/market_turn.json').catch(() => null),
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx)}));
+  get('../chart/data/turn_stats.json').catch(() => null),
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts}));
 // Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
-function pxSeries(f) {
+function pxSeries(f, keep = 800) {
   if (!f || !f.c || !f.dd) return null;
   let d = new Date(String(f.d0).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') + 'T12:00:00Z'); const out = [[ymd(d), f.c[0]]];
   for (let i = 0; i < f.dd.length; i++) { d = new Date(d.getTime() + f.dd[i] * 864e5); out.push([ymd(d), f.c[i + 1]]); }
-  const a = out.slice(-800).filter(p => p[1] != null); a.etf = f.k !== 'IDX_SOX'; return a;
+  const a = out.slice(-keep).filter(p => p[1] != null); a.etf = f.k !== 'IDX_SOX'; return a;
 }
 
 // 계열 → [[날짜, 값]…] (빈 값 뺌)
@@ -163,14 +164,79 @@ B.leaders = () => {
   const L = t.leaders, held = L.filter(x => !x.below50), lost = L.filter(x => x.below50), n = L.length, k = held.length;
   const word = k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
   const chip = x => { const a = axOf(x.t); return `<a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b>${NAME[x.t] ? `<small>${esc(NAME[x.t])}</small>` : ''}${a ? `<i class="ax-${a}">${AXK[a]}</i>` : ''}</a>`; };
-  return `<h2 class="sec">시장 체력 <small>요즘 가장 강했던 ${n}종목이 버티고 있나</small></h2>
+  return `<h2 class="sec">시장 체력 <small>요즘 가장 강했던 ${n}종목(대장주)이 버티고 있나</small></h2>
     <section class="bf-lead2">
       <p class="big"><b class="num">${k}</b><span>/ ${n}</span> <em>${word}</em></p>
       <div class="bar" aria-hidden="true">${held.concat(lost).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</div>
-      <p class="h">최근 상승을 이끈 종목(상대 강도 상위 ${n})이 50일 평균 주가 위에 있으면 '버팀', 아래로 내려가면 '꺾임'. 대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 위험 바늘의 '대장주 약화' 점수에도 들어간다. 종목을 누르면 차트.</p>
+      <p class="h">최근 상승을 이끈 종목(상대 강도 상위 ${n})이 50일 평균 주가 위에 있으면 '버팀', 아래로 내려가면 '꺾임'. 대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 낙폭 경고등의 '주도주 약화' 점수에도 들어간다. 종목을 누르면 차트.</p>
       <div class="cols"><div><p class="lab up">버팀 ${k}</p><div class="chips">${held.map(chip).join('') || '<span class="none">없음</span>'}</div></div>
         <div><p class="lab dn">꺾임 ${lost.length}</p><div class="chips">${lost.map(chip).join('') || '<span class="none">없음</span>'}</div></div></div>
     </section>`;
+};
+
+/* ---------- 맥박 — 낙폭 경고등 + 시장 체력 (12/8 13:06 석스님: 위험 바늘은 '방향'이 아니라 '크게 빠질 확률'로 읽는다) ----------
+   점수 = Picker 엔진 꼭지 점수(분산일·대장주 약화·시장 폭·방어 순환·추세·심리). 확률 = chart/data/turn_stats.json(2006~2026 주 1회 검증표) 그대로. */
+const RISK_ORDER = ['정상', '주의', '경계', '위험', '심각'];
+B.pulse = () => {
+  const d = B.d || {}, t = (d.mt || {}).turn, S = d.ts; if (!t) return '';
+  const band = t.top_band || '', st = S && S.top && S.top[band], base = S && S.all;
+  let alarm = '';
+  if (st && base) {
+    const r = st.dd5 / base.dd5, lv = r < .9 ? ['평소보다 낮음', 'lo'] : r <= 1.2 ? ['평소 수준', 'mid'] : r <= 1.8 ? ['평소의 1.5배 — 주의', 'hi'] : ['평소의 2배 넘음 — 경고', 'xx'];
+    const mx = Math.max(...RISK_ORDER.map(k => (S.top[k] || {}).dd5 || 0), base.dd5);
+    const TI = t.top_items || {}, F = t.facts || {};
+    alarm = `<h2 class="sec">낙폭 경고등 <small>한 달 안에 크게 빠질 위험이 얼마나 되나</small></h2>
+    <section class="bf-alarm ${lv[1]}">
+      <div class="lamp"><i></i><span>${esc(band)}</span></div>
+      <div class="big"><p class="k">앞으로 20거래일 안에 S&amp;P 500이 5% 넘게 빠진 확률(과거 같은 구간)</p>
+        <p class="v"><b class="num">${fmt(st.dd5, 0)}%</b> <span>평소 ${fmt(base.dd5, 0)}% · <em>${lv[0]}</em></span></p>
+        <p class="s num">그때 평균 최대 낙폭 ${fmt(st.dd_avg, 1)}% · 20일 뒤 오른 비율 ${fmt(st.up20, 0)}%</p></div>
+      <div class="bars" aria-label="구간별 급락 확률">${RISK_ORDER.map(k => { const x = S.top[k] || {}; return `<div class="${k === band ? 'on' : ''}"><span class="n">${k}</span><span class="tr"><i style="width:${(x.dd5 || 0) / mx * 100}%"></i></span><b class="num">${fmt(x.dd5, 0)}%</b></div>`; }).join('')}<div class="base"><span class="n">평소</span><span class="tr"><i style="width:${base.dd5 / mx * 100}%"></i></span><b class="num">${fmt(base.dd5, 0)}%</b></div></div>
+      <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
+        <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
+      <p class="h"><b>어떻게 읽나</b> 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>크게 빠질 확률</b>은 가른다 — 정상·주의·경계는 평소와 비슷하고, 위험·심각에서 두세 배로 뛴다. 그래서 불은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p>
+    </section>`;
+  }
+  let both = '';
+  const w = d.w;
+  if (w && st && base) { const last = a => Array.isArray(a) ? a[a.length - 1] : a, sc = last(w.w), Z = (w.zones || []).slice().sort((a, b) => a.from - b.from), zi = Z.reduce((k, z, i) => sc >= z.from ? i : k, 0), good = zi >= 2, hi = st.dd5 / base.dd5 > 1.2;
+    const B2 = good && !hi ? ['편한 날씨', '바람도 괜찮고 급락 위험도 평소 수준이다. 흐름이 이어지는지만 본다.']
+      : good && hi ? ['오른 만큼 조심할 날씨', '바람은 괜찮지만 급락 확률이 평소보다 높다. 레이더의 반증 줄이 켜지는지 본다.']
+      : !good && hi ? ['몸을 낮출 날씨', '바람은 약하고 급락 확률도 높다. 새 판단보다 레이더의 문턱을 넘는지 먼저 본다.']
+      : ['바람은 약하지만 급락 위험은 평소 수준', '서두를 이유는 적지만 크게 무너질 신호도 아직 없다. 돈의 흐름이 돌아서는지 본다.'];
+    both = `<p class="bf-both"><b>풍향계와 경고등을 합치면 — ${B2[0]}</b>${B2[1]}</p>`; }
+  return alarm + both;
+};
+/* ---------- 섹터 흐름 — 작게, 기간 단추(1일~3년) ---------- */
+const SEC_P = [['d1', '1일'], ['w1', '1주'], ['m1', '1개월'], ['m3', '3개월'], ['ytd', '연초'], ['y1', '1년'], ['y3', '3년']];
+B.secPer = 'm1';
+function secRows(per) {
+  const sec = (B.d || {}).sec; if (!sec || !(sec.list || []).length) return '';
+  const val = x => per === 'y3' ? (B.y3 || {})[x.etf] : x[per];
+  const L = sec.list.slice().filter(x => val(x) != null).sort((a, b) => val(b) - val(a));
+  if (!L.length) return `<p class="note">${per === 'y3' ? '3년 값을 계산하는 중입니다.' : '자료가 없습니다.'}</p>`;
+  const M = Math.max(1, ...L.map(x => Math.abs(val(x))));
+  return L.map(x => { const v = val(x), spy = x.etf === 'SPY'; return `<div class="r ${spy ? 'spy' : ''}" data-sec="${esc(x.etf)}"><span class="n">${esc(spy ? 'S&P 500' : x.s)}</span><span class="tr"><i class="${v >= 0 ? 'u' : 'd'}" style="width:${Math.abs(v) / M * 50}%;${v >= 0 ? 'left:50%' : 'right:50%'}"></i></span><b class="num ${cls(v)}">${pct(v, 1)}</b></div>`; }).join('');
+}
+B.secFlow = () => {
+  const sec = (B.d || {}).sec; if (!sec) return '';
+  return `<h2 class="sec">섹터 흐름 <small>11개 업종 수익률 · ${esc(sdate(sec.asof || ''))} 종가 · 줄을 누르면 기간별 막대</small></h2>
+    <div class="bf-chips bf-per" role="tablist">${SEC_P.map(([k, n]) => `<button data-per="${k}" aria-pressed="${k === B.secPer}">${n}</button>`).join('')}</div>
+    <div class="bf-secf">${secRows(B.secPer)}</div>`;
+};
+const SEC_ETF = ['SPY', 'XLB', 'XLC', 'XLE', 'XLF', 'XLI', 'XLK', 'XLP', 'XLRE', 'XLU', 'XLV', 'XLY'];
+async function loadY3() {
+  if (B.y3) return; B.y3 = {};
+  await Promise.all(SEC_ETF.map(async k => { const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f, 1e9); if (!a || a.length < 760) return;
+    const last = a[a.length - 1], tgt = new Date(new Date(last[0] + 'T12:00:00Z').getTime() - 3 * 365.25 * 864e5).toISOString().slice(0, 10);
+    const old = a.filter(p => p[0] <= tgt).pop(); if (old) B.y3[k] = (last[1] / old[1] - 1) * 100; }));
+}
+B.secBind = root => {
+  const box = root.querySelector('.bf-secf'); if (!box) return;
+  root.querySelectorAll('.bf-per [data-per]').forEach(b => b.onclick = async () => {
+    B.secPer = b.dataset.per; root.querySelectorAll('.bf-per [data-per]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (B.secPer === 'y3' && !B.y3) { box.innerHTML = '<p class="note">3년 값을 계산하는 중입니다.</p>'; await loadY3(); }
+    box.innerHTML = secRows(B.secPer); B.bind(box); });
 };
 
 /* ---------- 조건판: 줄마다 지금 값·문턱까지 거리·발동(코드) ---------- */
