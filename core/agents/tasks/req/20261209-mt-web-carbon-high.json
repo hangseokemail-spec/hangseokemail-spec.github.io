@@ -1,0 +1,15 @@
+{
+ "id": "20261209-mt-web-carbon-high",
+ "to": "gemini",
+ "model": "gemini-4-carbon-high",
+ "kind": "web",
+ "want": "json",
+ "title": "모델 시험 20261209-mt — 웹 조사(원천 찾기) · gemini-4-carbon-high",
+ "prompt": "다음 세 가지의 **공식 원천 페이지**를 찾아라. 기사·블로그가 아니라 발표 기관의 원문 주소여야 한다.\nQ1. 뉴욕증권거래소(NYSE)의 2026년 휴장일 공식 목록 — 2026년 추수감사절 휴장 날짜도 함께.\nQ2. 미국 연준(FOMC)의 2026년 정례회의 일정 공식 페이지 — 2026년 12월 회의 날짜도 함께.\nQ3. 미국 노동통계국(BLS)의 고용보고서(Employment Situation) 발표 일정 공식 페이지.\n출력 JSON 하나: {\"answers\": [{\"q\": \"Q1\", \"url\": \"원문 주소\", \"org\": \"기관\", \"fact\": \"찾은 날짜·사실\", \"checked\": \"그 페이지에서 직접 확인했나(예/아니오)\"}]}",
+ "timeout_min": 15,
+ "trial": "20261209-mt",
+ "subject": "web_research",
+ "api_fallback": false,
+ "made": "2026-12-09T05:41+09:00",
+ "not_before": "2026-12-09T09:00+09:00"
+}

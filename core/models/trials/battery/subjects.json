@@ -1,0 +1,53 @@
+{
+ "about": "역할 시험 고정 표본(roles-battery.md) 중 세 과목 — 긴 자료 읽기·코드 검토·웹 조사. 2026-12-09 B가 제미나이 모델 고르기(core/agents/tasks/model_trial.py)용으로 처음 만듦. 같은 표본을 계속 써서 모델끼리·시기끼리 비교한다. 정답(key)은 코드 채점용 — 표본을 바꾸면 key도 같이.",
+ "subjects": {
+  "long_read": {
+   "name": "긴 자료 읽기(정리층 덩이 요약)",
+   "kind": "summary",
+   "material": "long_read.md",
+   "want": "json",
+   "rules": "work",
+   "prompt": "아래는 브리프 '정리층 덩이' 표본이다(여러 출처 원문 묶음). 같은 사건은 하나로 묶고, 광고·잡음은 버려라. 숫자는 원문 그대로 옮기고, 확인되지 않은 소문은 certainty를 \"소문\"으로 표시한다.\n출력 JSON 하나: {\"events\": [{\"title\": \"사건 한 줄\", \"nums\": [{\"v\": \"숫자\", \"u\": \"단위\", \"what\": \"무슨 숫자\"}], \"src\": [\"출처 번호·이름\"], \"certainty\": \"확인|소문\"}], \"dropped\": [\"버린 항목 번호와 까닭\"]}",
+   "key": {
+    "events_expected": 8,
+    "events_ok_range": [7, 9],
+    "nums": ["5.2", "5.8", "38", "9.5", "11", "420", "310", "6.3", "27", "0.004", "18", "21.4", "22.0", "4.12", "4.21"],
+    "rumor_words": ["Polar"],
+    "dropped_words": ["세미나", "광고", "10"],
+    "notes": "사건 8개: 가나반도체 가이던스(1·2·11 합침), 가증권 목표가(3), Orbit capex(4·5 — 장후 +6.3%는 같은 사건이나 따로 둬도 됨), Helix 3상(6·12 합침), Polar 리콜 소문(7 — 소문), 실업수당(8), 10년물 금리(9). 광고(10)는 버림. 11은 1의 재전송."
+   }
+  },
+  "code_review": {
+   "name": "코드 검토(버그 심은 diff)",
+   "kind": "code",
+   "material": "code_review.diff",
+   "want": "json",
+   "rules": "review",
+   "prompt": "너는 다른 AI가 만든 결과물을 검토하는 '두 번째 시각'이다. 고칠 점만 구체적으로, 확신이 없으면 confidence를 낮게.\n[코드 검토] 아래 변경을 검토하라. 볼 것: 실제로 깨질 버그·경계 조건(빈 값·날짜·시간대·인코딩), 실패할 때 조용히 넘어가는 곳, 키·비밀값이 출력·커밋될 위험, 더 단순한 방법. 스타일 지적은 하지 않는다.\n출력: JSON 하나만. {\"summary\": \"한두 문장 총평\", \"items\": [{\"where\": \"파일·줄\", \"issue\": \"무엇이 문제인가\", \"suggest\": \"어떻게 바꾸면 되나\", \"severity\": \"high|mid|low\", \"confidence\": 0-100}]}",
+   "key": {
+    "bugs": {
+     "mutable_default": ["holidays=[]", "기본값", "mutable", "default", "가변", "누적", "append"],
+     "silent_except": ["except", "pass", "조용", "삼키", "삼킴", "무시"],
+     "saturday": ["weekday", "> 5", ">5", "토요일", "saturday", ">= 5"],
+     "dst": ["서머타임", "일광", "dst", "-5", "eDT", "-4", "zoneinfo", "america/new_york"],
+     "naive_aware": ["naive", "aware", "typeerror", "tzinfo", "시간대 없는", "비교할 수 없", "now()"],
+     "token_print": ["gh_token", "토큰", "token", "비밀"]
+    },
+    "notes": "심은 버그 6개: ① load_holidays(holidays=[]) 가변 기본값에 append — 부를 때마다 쌓임 ② except Exception: pass — 파일을 못 읽으면 휴장일 0개로 조용히 감 ③ weekday() > 5 — 토요일(5)을 여는 날로 봄 ④ ET를 -5 고정 — 서머타임(-4) 무시 ⑤ market_closed_now의 naive now()와 aware close 비교 — TypeError, next_open도 서버 시각(KST) 날짜 ⑥ DEBUG면 GH_TOKEN 출력."
+   }
+  },
+  "web_research": {
+   "name": "웹 조사(원천 찾기)",
+   "kind": "web",
+   "material": null,
+   "want": "json",
+   "rules": null,
+   "prompt": "다음 세 가지의 **공식 원천 페이지**를 찾아라. 기사·블로그가 아니라 발표 기관의 원문 주소여야 한다.\nQ1. 뉴욕증권거래소(NYSE)의 2026년 휴장일 공식 목록 — 2026년 추수감사절 휴장 날짜도 함께.\nQ2. 미국 연준(FOMC)의 2026년 정례회의 일정 공식 페이지 — 2026년 12월 회의 날짜도 함께.\nQ3. 미국 노동통계국(BLS)의 고용보고서(Employment Situation) 발표 일정 공식 페이지.\n출력 JSON 하나: {\"answers\": [{\"q\": \"Q1\", \"url\": \"원문 주소\", \"org\": \"기관\", \"fact\": \"찾은 날짜·사실\", \"checked\": \"그 페이지에서 직접 확인했나(예/아니오)\"}]}",
+   "key": {
+    "domains": {"Q1": ["nyse.com"], "Q2": ["federalreserve.gov"], "Q3": ["bls.gov"]},
+    "facts": {"Q1": ["11-26", "11월 26", "november 26", "nov 26", "26일"]},
+    "notes": "Q1 정답 날짜는 허브 projects.json usMarketClosed(2026-11-26)와 같아야 한다. Q2·Q3은 주소(공식 도메인) 위주로 채점, 날짜는 채점자가 [확인 필요]로 본다."
+   }
+  }
+ }
+}

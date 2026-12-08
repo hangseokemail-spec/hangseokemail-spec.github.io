@@ -1,0 +1,41 @@
+{
+ "trial": "20261209-mt",
+ "made": "2026-12-09T05:41+09:00",
+ "models": [
+  "gemini-4-neon-high",
+  "gemini-4-carbon-high",
+  "gemini-4-hydrogen-high",
+  "gemini-pro-orchestrator-neon",
+  "gemini-pro-orchestrator"
+ ],
+ "subjects": [
+  "long_read",
+  "code_review",
+  "web_research"
+ ],
+ "reqs": [
+  "20261209-mt-long-neon-high",
+  "20261209-mt-long-carbon-high",
+  "20261209-mt-long-hydrogen-high",
+  "20261209-mt-long-orchestrator-neon",
+  "20261209-mt-long-orchestrator",
+  "20261209-mt-code-neon-high",
+  "20261209-mt-code-carbon-high",
+  "20261209-mt-code-hydrogen-high",
+  "20261209-mt-code-orchestrator-neon",
+  "20261209-mt-code-orchestrator",
+  "20261209-mt-web-neon-high",
+  "20261209-mt-web-carbon-high",
+  "20261209-mt-web-hydrogen-high",
+  "20261209-mt-web-orchestrator-neon",
+  "20261209-mt-web-orchestrator"
+ ],
+ "gem_before": {
+  "at": "2026-12-09T03:17:17+09:00",
+  "left_pct": 92.0
+ },
+ "status": "running",
+ "last_kick": null,
+ "not_before": "2026-12-09T09:00+09:00",
+ "why": "hq 일감 20261209-0540 'agy 제미나이 모델 고르기' — 과목별 1등을 models.json kind_default로"
+}

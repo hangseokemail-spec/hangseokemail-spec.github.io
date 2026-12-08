@@ -1,0 +1,16 @@
+{
+ "id": "20261209-mt-code-carbon-high",
+ "to": "gemini",
+ "model": "gemini-4-carbon-high",
+ "kind": "code",
+ "want": "json",
+ "title": "모델 시험 20261209-mt — 코드 검토(버그 심은 diff) · gemini-4-carbon-high",
+ "prompt": "너는 다른 AI가 만든 결과물을 검토하는 '두 번째 시각'이다. 고칠 점만 구체적으로, 확신이 없으면 confidence를 낮게.\n[코드 검토] 아래 변경을 검토하라. 볼 것: 실제로 깨질 버그·경계 조건(빈 값·날짜·시간대·인코딩), 실패할 때 조용히 넘어가는 곳, 키·비밀값이 출력·커밋될 위험, 더 단순한 방법. 스타일 지적은 하지 않는다.\n출력: JSON 하나만. {\"summary\": \"한두 문장 총평\", \"items\": [{\"where\": \"파일·줄\", \"issue\": \"무엇이 문제인가\", \"suggest\": \"어떻게 바꾸면 되나\", \"severity\": \"high|mid|low\", \"confidence\": 0-100}]}\n\n[자료 — code_review.diff]\n```\ndiff --git a/core/tools/demo_holiday.py b/core/tools/demo_holiday.py\nnew file mode 100644\n--- /dev/null\n+++ b/core/tools/demo_holiday.py\n@@ -0,0 +1,58 @@\n+#!/usr/bin/env python3\n+\"\"\"[시험 표본] 다음 미국장 여는 날 — 휴장일 목록(projects.json usMarketClosed)과 주말을 건너뛴다.\n+    python3 core/tools/demo_holiday.py            # 오늘(미국 동부 기준) 다음 여는 날\n+    python3 core/tools/demo_holiday.py 2026-11-25\n+\"\"\"\n+import datetime as dt\n+import json\n+import os\n+import sys\n+\n+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n+ET = dt.timezone(dt.timedelta(hours=-5))\n+\n+\n+def load_holidays(holidays=[]):\n+    try:\n+        d = json.load(open(os.path.join(ROOT, 'projects.json'), encoding='utf-8'))\n+        for x in d.get('usMarketClosed', []):\n+            holidays.append(dt.date.fromisoformat(x))\n+    except Exception:\n+        pass\n+    return holidays\n+\n+\n+def is_open(day, holidays):\n+    if day.weekday() > 5:\n+        return False\n+    return day not in holidays\n+\n+\n+def next_open(day=None):\n+    if day is None:\n+        day = dt.datetime.now().date()\n+    hol = load_holidays()\n+    d = day + dt.timedelta(days=1)\n+    while not is_open(d, hol):\n+        d += dt.timedelta(days=1)\n+    return d\n+\n+\n+def market_closed_now():\n+    now = dt.datetime.now()\n+    close = dt.datetime.combine(now.date(), dt.time(16, 0), tzinfo=ET)\n+    return now > close\n+\n+\n+def main(argv):\n+    if os.environ.get('DEBUG'):\n+        print('토큰 확인', os.environ.get('GH_TOKEN'))\n+    day = dt.date.fromisoformat(argv[1]) if len(argv) > 1 else None\n+    print(next_open(day).isoformat())\n+    print('지금 장 닫힘' if market_closed_now() else '지금 장 열림')\n+    return 0\n+\n+\n+if __name__ == '__main__':\n+    sys.exit(main(sys.argv))\n\n```",
+ "timeout_min": 15,
+ "trial": "20261209-mt",
+ "subject": "code_review",
+ "api_fallback": false,
+ "made": "2026-12-09T05:41+09:00",
+ "rules": "review",
+ "not_before": "2026-12-09T09:00+09:00"
+}

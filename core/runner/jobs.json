@@ -9153,6 +9153,55 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "peer-ideas 짝: out/<날짜>-peer-ideas.<gpt|gemini>.json이 오면(agent-tasks가 올린 뒤) core/agents/ideas/<YYYY-Www>.json {peers.{gpt,gemini}.ideas[], missing, complete}. 늦은 쪽은 온 것만 먼저 모으고 오면 다시. 안전망 금 21:40·토 09:30·15:30·일 09:30"
+  },
+  {
+   "name": "gem-model-trial",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "7,27,47 * * * *"
+   ],
+   "watch": [
+    {
+     "paths": [
+      "core/agents/tasks/trials"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/agents/tasks/model_trial.py --check",
+   "skip_on": [
+    "cron",
+    "watch",
+    "queue",
+    "after"
+   ],
+   "log_skip": false,
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/agents/tasks/model_trial.py grade"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/tasks/MODELS.md",
+     "core/agents/tasks/models.json",
+     "core/agents/tasks/trials",
+     "core/runner/kick/agent-tasks.txt",
+     "core/ops/ask/ledger",
+     "core/signal/hq/inbox"
+    ],
+    "message": "제미나이 모델 시험 채점·표 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "Claude API 키가 서버에만(채점)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, API 3번)",
+   "need_1201": "아니오",
+   "note": "hq 일감 20261209-0540 'agy 제미나이 모델 고르기'(B 12/9): 시험 장부 core/agents/tasks/trials/<id>.json이 채점 전이면 — 결과가 덜 왔으면 MODELS.md 표를 '기다림'으로 갱신하고 25분마다 agent-tasks를 깨움(kick/agent-tasks.txt), 다 오면 코드 채점 + 클로드 블라인드 채점(claude_api work·칸 misc, 과목당 1번) → MODELS.md 표·models.json kind_default(과목 1등). 할 일 없으면 skip_if로 기록 없이 건너뜀. 새 시험은 model_trial.py make 후 푸시"
   }
  ],
  "server": {

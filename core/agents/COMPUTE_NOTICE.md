@@ -10,6 +10,7 @@
 | A 본진 | 32% 사용(12/8 22:03) — **페이스 초과** | 월 20:00 | 하루 11% 안. 매일 브리프·토 석코노미 점검·석스님 대화만. 새 큰일(협의체·코드 개편·조사) 금지 → 아래 줄로 |
 | B 보조 1 | 90% 사용(12/8 22:00) | **목 12/10 07:00** | **A 일감 우선 — 계정 한도에 실제 막힐 때만 멈춤**(석스님 12/9 "사용량 관리하지 말고 A가 시킨 일 빠르게 다해"). '할 때'가 뒤인 일감도 바로 처리 |
 | Antigravity | 제미나이 92% 남음 | 일 08:29 | **제미나이 4 계열(Neon·Carbon·Hydrogen·Orchestrator)만** — 긴 자료 읽기·웹 근거·표·PDF 화면·여러 단계 조사. 안의 Claude 몫은 쓰지 않음(클로드는 API) |
+| D Antigravity 안 Claude | 99% 남음(Claude and GPT 줄) | agy usage 'Claude and GPT models' | **비상용** — A·B·API가 모두 막혔을 때만(`compute.py pick`이 그때만 D를 고름, 12/9 05:20 석스님 "거기서 소넷을 쓸 거면 걍 api로"). 정기 일감에 `to: "claude"` 쓰지 않음. 제미나이 모델 고르기는 `core/agents/tasks/MODELS.md` |
 | 서버 Claude API | 12월 22달러/400 | 매달 1일 | 반복 틀 일은 여기로 — 아래 예산판 |
 - 리셋 뒤에도 원칙은 같다: A는 판단·대화, 나머지는 B·제미나이·D·API·서버 코드. 계기판 `python3 core/tools/compute.py status`.
 

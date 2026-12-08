@@ -3,9 +3,11 @@
 req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌려 out/<id>.<gpt|gemini|claude>.<json|md> 에 쓴다.
   req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
             "want": "json"|"md", "not_before": "2026-12-08T06:20+09:00"(선택), "timeout_min": 20(선택)}
+  제미나이 줄: "model": "neon"|"carbon"|"hydrogen"|"orchestrator"|"gemini-4-…"(선택 — 없으면 kind로 models.json 기본값), "effort": "low"|"medium"|"high"|"xhigh"(선택),
+            "kind": "summary"|"code"|"web"|"research"…(선택), "api_fallback": false(선택 — CLI가 안 돼도 API로 안 넘김, 모델 시험용)
   D줄(to: claude)만: "model": "opus"|"sonnet"|"claude-…"(선택, 기본 Opus high), "effort": "low"|"medium"|"high"(선택),
             "files": ["허브 기준 상대 경로", …](선택 — 읽기 전용 사본 폴더에 복사·짧으면 본문도 붙임), "fallback": false(선택 — 제미나이로 안 넘김)
-- Gemini = agy CLI 먼저, 안 되면 API + google_search. GPT = Codex CLI 읽기 전용 + 웹 검색 + 마지막 답.
+- Gemini = agy CLI 먼저(모델은 req model > kind 기본값 core/agents/tasks/models.json — 12/9 석스님 '제미나이 4 계열을 일마다'), 안 되면 API + google_search. GPT = Codex CLI 읽기 전용 + 웹 검색 + 마지막 답.
   Claude = agy --model claude-…(Antigravity 구독 안 Claude, 12/9 B), 읽기 전용 사본 폴더 — 저장소에 쓰거나 커밋하지 않는다.
 - 쪽마다 줄 하나씩 동시에 돌리고, 한 건이 끝날 때마다 그 자리에서 결과(out/)만 커밋·푸시한다(서버 실행기 안에서만).
 - not_before 가 아직이면 건너뜀(다음 실행 — 감시·once·kick — 에서 줍는다).
@@ -402,7 +404,7 @@ def run_claude(req, want, timeout_s):
     save_agy_help(err)
     if req.get('fallback') is False or left() < 120:
         return {'error': f'Claude({model}) 안 됨: {err}' + ('' if req.get('fallback') is False else ' / 제미나이로 넘길 시간 없음')}
-    res = run_gemini(prompt, want, int(min(timeout_s, max(60, left() - 30))))
+    res = run_gemini(prompt, want, int(min(timeout_s, max(60, left() - 30))), model=gemini_model(req))
     if not res.get('error'):  # route에 'claude'를 넣지 않는다 — 효과 장부(gemini_eval.lane_of)가 D줄로 잘못 셈
         res['route'] = f"{res.get('route') or 'cli'} · D줄 대신"
         res['note'] = f'D줄({model}) 안 됨 → 제미나이: {err[:200]}'
@@ -411,16 +413,66 @@ def run_claude(req, want, timeout_s):
     return res
 
 
-def run_gemini(prompt, want, timeout_s):
+# ───────────── 제미나이 모델 고르기 (12/9 B — hq 일감 'agy 제미나이 모델 고르기') ─────────────
+# 석스님 12/9 05:20 "안티그래비티는 제미나이류를 더 쓰도록 설계해..네온 등.. 다양성과 각기 잘하는 주특기".
+# req model(짧은 이름 neon·carbon·hydrogen·orchestrator 또는 전체 이름) > kind 기본값(models.json kind_default — model_trial.py가 시험 점수로 채움) > agy 기본.
+MODELS_JSON = os.path.join(HERE, 'models.json')
+GEM_EFFORT = ('low', 'medium', 'high', 'xhigh')
+
+
+def gem_cfg():
+    try:
+        return json.load(open(MODELS_JSON, encoding='utf-8'))
+    except Exception:
+        return {}
+
+
+def gemini_model(req):
+    """req → agy 제미나이 모델 이름(없으면 None = agy 기본). 클로드 이름은 받지 않는다(Antigravity는 제미나이만 — 클로드는 D줄 to: claude)."""
+    cfg = gem_cfg()
+    m = str(req.get('model') or '').strip().lower()
+    eff = str(req.get('effort') or '').strip().lower()
+    if m.startswith('claude'):
+        m = ''
+    if not m:
+        kind = str(req.get('kind') or '').strip().lower()
+        kind = (cfg.get('kind_alias') or {}).get(kind, kind)
+        m = (cfg.get('kind_default') or {}).get(kind) or ''
+        if not m:
+            return None
+    m = (cfg.get('aliases') or {}).get(m, m)
+    if not m.startswith('gemini-'):
+        m = 'gemini-4-' + m if re.fullmatch(r'(neon|carbon|hydrogen)(-(low|medium|high|xhigh))?', m) else m
+    fam = re.fullmatch(r'(gemini-4-(?:neon|carbon|hydrogen))(?:-(low|medium|high|xhigh))?', m)
+    if fam:  # 4 계열은 effort 꼬리를 req effort로 바꾸거나 없으면 high
+        m = f"{fam.group(1)}-{eff if eff in GEM_EFFORT else (fam.group(2) or 'high')}"
+        names = cfg.get('names') or []
+        if names and m not in names and m.endswith('-xhigh'):
+            m = m[:-len('-xhigh')] + '-high'   # xhigh가 없는 계열(carbon)
+    return m if m.startswith('gemini-') else None
+
+
+def run_gemini(prompt, want, timeout_s, model=None, api_ok=True, strict=False):
+    """제미나이: agy CLI(모델 지정 가능) → 안 되면 API. model을 줬는데 그 모델로 일반 실패(fail)면 agy 기본 모델로 한 번 더
+    (strict면 안 함 — 모델 시험). api_ok False면 API로 넘기지 않는다(시험이 다른 모델 답으로 섞이지 않게)."""
     if os.environ.get('GEMINI_ROUTE', 'cli') != 'api':
-        res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)))
+        res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)), model=model)
+        if res.get('error') and model and not strict and res.get('why') == 'fail' and left() > 300:
+            first = res['error']
+            res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)))
+            if not res.get('error'):
+                res['note'] = f'{model} 안 됨 → agy 기본 모델: {first[:160]}'
         if not res.get('error'):
             return res
         cli_err = res['error']
+        if not api_ok:
+            return {'error': cli_err + ' / API로 넘기지 않음(api_fallback false)'}
         if left() < 90:
             return {'error': cli_err + ' / API로 넘길 시간 없음'}
     else:
         cli_err = 'GEMINI_ROUTE=api'
+        if not api_ok:
+            return {'error': 'GEMINI_ROUTE=api인데 api_fallback false'}
     res = run_gemini_api(prompt, want, timeout_s)
     if not res.get('error'):
         res['route'] = f'api(CLI 안 됨: {cli_err[:120]})'
@@ -439,7 +491,9 @@ def err_path(rid, who):
 def write_result(req, who, res, t_start):
     rid, want = req['id'], req.get('want', 'json')
     meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
+            'kind': req.get('kind'), 'trial': req.get('trial'),
             'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds')}
+    meta = {k: v for k, v in meta.items() if v is not None or k in ('model', 'route', 'note')}
     if res.get('error'):
         ep = err_path(rid, who)
         old = json.load(open(ep, encoding='utf-8')) if os.path.exists(ep) else {}
@@ -462,6 +516,8 @@ def write_result(req, who, res, t_start):
         u = res.get('usage') or {}
         row = {'at': meta['finished'], 'id': rid, 'who': who, 'route': res.get('route'), 'model': res.get('model'),
                'sec': round((now() - t_start).total_seconds()), 'tokens': u.get('total_tokens'), 'kind': req.get('kind'), 'title': req.get('title')}
+        if req.get('trial'):
+            row['trial'] = req['trial']
         with open(os.path.join(OUT, '_eval.jsonl'), 'a', encoding='utf-8') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
     except Exception:
@@ -533,10 +589,13 @@ def lane(who, jobs):
         t_start = now()
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
+            res = run_gemini(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=gemini_model(req),
+                             api_ok=req.get('api_fallback') is not False, strict=bool(req.get('trial')))
         else:
             res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
         if who == 'gpt' and res.get('error') and (now().date().isoformat() > GPT_END or 'codex' in res['error'].lower() or '인증' in res['error']):
-            res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))))
+            res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gemini_model(req))
             if not res.get('error'):
                 res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
         msg = write_result(req, who, res, t_start)

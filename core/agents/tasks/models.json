@@ -1,0 +1,41 @@
+{
+ "about": "일감 통로(run.py) 제미나이 줄의 agy 모델 고르기 — 석스님 12/9 05:20 \"안티그래비티는 제미나이류를 더 쓰도록 … 네온 등 … 다양성과 각기 잘하는 주특기\". req의 model(짧은 이름·전체 이름) > 배치표(routing.json job) > kind 기본값 > agy 기본. kind_default는 model_trial.py grade가 시험 점수로 고쳐 쓴다(사람이 고쳐도 됨 — 다음 시험 때 다시 덮임). 표·근거는 MODELS.md.",
+ "updated": "2026-12-09 05:50 B 실행기 — 시험 전 어림값(routing.json 첫 배치 그대로)",
+ "source": "어림",
+ "names": ["gemini-4-neon-low", "gemini-4-neon-medium", "gemini-4-neon-high", "gemini-4-neon-xhigh",
+           "gemini-4-carbon-low", "gemini-4-carbon-medium", "gemini-4-carbon-high",
+           "gemini-4-hydrogen-low", "gemini-4-hydrogen-medium", "gemini-4-hydrogen-high", "gemini-4-hydrogen-xhigh",
+           "gemini-pro-orchestrator-neon", "gemini-pro-orchestrator", "gemini-pro-orchestrator-argon"],
+ "names_src": "core/ops/agy_models.json(서버 agy models, 12/8 16:58)",
+ "aliases": {
+  "neon": "gemini-4-neon-high",
+  "carbon": "gemini-4-carbon-high",
+  "hydrogen": "gemini-4-hydrogen-high",
+  "orchestrator": "gemini-pro-orchestrator",
+  "orchestrator-carbon": "gemini-pro-orchestrator",
+  "orchestrator-neon": "gemini-pro-orchestrator-neon",
+  "orchestrator-argon": "gemini-pro-orchestrator-argon"
+ },
+ "kind_alias": {
+  "digest": "summary", "long_read": "summary", "extract": "summary", "report_card": "summary", "polish": "summary",
+  "code_review": "code",
+  "fact": "web", "source": "web", "web_research": "web",
+  "plan": "reason", "rebuttal": "reason", "idea": "reason",
+  "multi": "research", "orchestrator": "research"
+ },
+ "kind_default": {
+  "summary": "gemini-4-neon-high",
+  "code": "gemini-4-carbon-high",
+  "web": "gemini-4-neon-high",
+  "research": "gemini-pro-orchestrator",
+  "reason": "gemini-4-neon-high"
+ },
+ "kind_note": {
+  "summary": "긴 자료 읽기·요약(정리층 덩이·어닝콜 전문·10-K) — 시험 과목 long_read",
+  "code": "코드 검토 — 시험 과목 code_review",
+  "web": "웹 조사·원천 찾기 — 시험 과목 web_research",
+  "research": "여러 단계 조사 — Orchestrator 고정(일감 지시)",
+  "reason": "기획 검토·반론·아이디어 — 시험 과목 없음(어림, 역할 시험 묶음의 '반론' 과목이 생기면 그 점수로)"
+ },
+ "fixed": ["research", "reason"]
+}

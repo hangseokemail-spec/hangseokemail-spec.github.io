@@ -5,6 +5,7 @@
 
   python3 core/tools/compute.py status                 # 계기판(남은 양·페이스·권고)
   python3 core/tools/compute.py pick <일 종류>          # 판단|대화|화면|코드|검수|코드검토|조사|초안|수집|교차|반복틀|기계|게임 (초안·검수·코드검토는 남은 양으로 나눔)
+                                                       # D(Antigravity 안 Claude)는 비상용 — A·B·API가 모두 막혔을 때만(12/9 석스님 05:20)
   python3 core/tools/compute.py read <A|B|C> <쓴 %> [--by 석스님] [--reset "목 07:00"]   # 실측(사용량 화면)
   python3 core/tools/compute.py spend <A|B|C> <% 추정> "<일>"                            # 추정 소모
   python3 core/tools/compute.py status --notify        # 15% 이하·5%p 단계마다 텔레그램 한 장(core/notify/out/)
@@ -152,16 +153,36 @@ def alert(cfg, rows, state, t):
 
 ROUTE = {
     '판단': ['A'], '대화': ['A'], '화면': ['A', 'B'], '종합': ['A'],
-    '코드': ['B', 'D', 'A'], '검수': ['B', 'D', 'C', 'A'], '게임': ['B'], '시험': ['B', 'A'],
-    '조사': ['C', 'B', 'A'], '초안': ['D', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
-    '코드검토': ['D', 'B', 'C', 'A'],
+    '코드': ['B', 'A'], '검수': ['C', 'GPT', 'B', 'A'], '게임': ['B'], '시험': ['B', 'A'],
+    '조사': ['C', 'B', 'A'], '초안': ['C', 'API', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
+    '코드검토': ['C', 'GPT', 'B', 'A'],
     '반복틀': ['API', 'B'], '기계': ['CODE'],
 }
 # 남은 양 기준 나누기(12/9 B — hq 일감 'D줄 길 열기' 2): 이 일들은 순서표 첫 줄보다 남은 양이 SPREAD_PT%p 넘게 많은 줄
-# (A·API·CODE 빼고)이 있으면 그 줄로 보낸다(같으면 순서표 앞 줄). 조사는 웹 검색 주특기라 제미나이(C) 고정 — 나누지 않음(12/9 검토 반영).
+# (A·D·API·CODE 빼고)이 있으면 그 줄로 보낸다(같으면 순서표 앞 줄). 조사는 웹 검색 주특기라 제미나이(C) 고정 — 나누지 않음(12/9 검토 반영).
+# 12/9 05:20 석스님 "안티그래비티는 제미나이류를 더 쓰도록 … 거기서 소넷을 쓸 거면 걍 api로 우리 소넷 쓰고" → D(Antigravity 안 Claude)는
+# 순서표에서 빼고 비상용으로만: 그 일의 줄이 다 막혔고 A·B·API가 모두 막혔을 때(EMERGENCY_D). 초안·검수·코드검토는 제미나이(C)·GPT 먼저.
 SPREAD = ('초안', '검수', '코드검토')
 SPREAD_PT = 15
-HOW = {'D': "core/agents/tasks/req/<id>.json에 to: \"claude\"(model opus|sonnet, files [...]) — 결과 out/<id>.claude.{json,md}, 커밋 안 함"}
+HOW = {'D': "비상용 — core/agents/tasks/req/<id>.json에 to: \"claude\"(model opus|sonnet, files [...]) — 결과 out/<id>.claude.{json,md}, 커밋 안 함",
+       'C': "core/agents/tasks/req/<id>.json에 to: \"gemini\"(model neon|carbon|hydrogen|orchestrator 또는 kind로 기본값 — core/agents/tasks/MODELS.md)"}
+NO_D = ('수집', '기계', '게임')   # 비상이어도 D로 안 보내는 일(코드·게임 앱 작업)
+
+
+def api_blocked(cfg, t):
+    """서버 API가 막혔나 — 이달 쓴 달러가 달 경보선(alert_month_usd) 이상. 장부를 못 읽으면 막히지 않은 것으로."""
+    api = cfg['lanes'].get('API') or {}
+    try:
+        d = json.load(open(os.path.join(ROOT, f"core/ops/ask/{t:%Y-%m}.json"), encoding='utf-8'))
+        usd = sum(v.get('usd', 0) for v in d.get('month', {}).values() if isinstance(v, dict))
+    except Exception:
+        return False
+    return usd >= float(api.get('alert_month_usd') or api.get('month_usd') or 1e9)
+
+
+def blocked(state, lane):
+    adv = (state.get(lane) or (0, ''))[1]
+    return adv.startswith('바닥') or adv.startswith('페이스 초과')
 
 
 def pick(kind):
@@ -171,19 +192,27 @@ def pick(kind):
     cfg, _ = load()
     t = now()
     ok = []
+    api_off = api_blocked(cfg, t)
     for lane in ROUTE[kind]:
         if lane == 'GPT' and t.date().isoformat() > cfg['lanes']['GPT']['until']:
+            continue
+        if lane == 'API' and api_off:
             continue
         if lane in state:
             used, adv = state[lane]
             if adv.startswith('바닥') or (adv.startswith('페이스 초과') and lane != ROUTE[kind][-1]):
                 continue
         ok.append(lane)
+    abx = blocked(state, 'A') and blocked(state, 'B') and api_off
+    if not ok and abx and kind not in NO_D and 'D' in state and not state['D'][1].startswith('바닥'):
+        print(f"\n→ {kind}: D ({cfg['lanes']['D']['name']}) — 비상: 순서표 줄이 다 막혔고 A·B·API도 막힘 — 통로 {HOW['D']}")
+        return 'D'
     if not ok:
-        return print(f"\n→ {kind}: 다 막힘 — 확신 80 규칙대로 전략실이 판단(미루기·쪼개기·API로)")
+        return print(f"\n→ {kind}: 다 막힘 — 확신 80 규칙대로 전략실이 판단(미루기·쪼개기·API로)"
+                     + ('' if abx else ' · D(Antigravity 안 Claude)는 A·B·API가 모두 막혔을 때만'))
     lane, why = ok[0], ''
     if kind in SPREAD:
-        spare = [(100 - state[x][0], x) for x in ok if x in state and x != 'A']
+        spare = [(100 - state[x][0], x) for x in ok if x in state and x not in ('A', 'D')]
         if spare and lane in state:
             best_left, best = max(spare, key=lambda x: (x[0], -ok.index(x[1])))
             if best != lane and best_left - (100 - state[lane][0]) > SPREAD_PT:
