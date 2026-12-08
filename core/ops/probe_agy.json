@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T16:27:29+09:00",
+ "at": "2026-12-08T16:29:09+09:00",
  "path": "/srv/seoks/home/.local/bin/agy",
  "gnome_keyring": false,
  "dbus_run_session": true,
@@ -55,7 +55,7 @@
  "p_rc": 1,
  "p_tail": [
   "Authentication required. Please visit the URL to log in:",
-  "  https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&code_challenge=kuYWcObCapu4EsHZiYGGuZqfAhJKqXfUb_1b6ycRnaI&code_challenge_method=S256&prompt=consent&redirect_uri=https%3A%2F%2Fantigravity.google%2Foauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faicode+openid&state=5L6XtrJUn8tVGatVZS4lAg",
+  "  https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&code_challenge=WOWMRJUmiIApKCfYL0IxKrb88_tlyW_uYkPwLpFNFzs&code_challenge_method=S256&prompt=consent&redirect_uri=https%3A%2F%2Fantigravity.google%2Foauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faicode+openid&state=_Rf9cJVTjX-NYbELIH5UDA",
   "Waiting for authentication (timeout 60s)...",
   "Or, paste the authorization code here and press Enter:",
   "Error: authentication timed out.",
