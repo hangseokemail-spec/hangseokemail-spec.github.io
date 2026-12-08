@@ -1,5 +1,7 @@
 # 증시 풍향계 — 프로젝트 규칙 (원본, 지휘 본부가 고침)
 
+- **연산·API 공지(12/8 22:10 전략실)**: 일을 시작하기 전에 `core/agents/COMPUTE_NOTICE.md`(이번 주 줄별 규칙)와 API 예산판 `core/agents/api_budget.json`을 본다 — 전략실만 고친다.
+
 claude.ai 프로젝트 「증시 풍향계」의 지침 칸에는 이 파일을 읽으라는 짧은 글만 있다. 규칙을 바꿀 때는 이 파일만 고친다.
 
 이 프로젝트는 '증시 풍향계'(https://hangseokemail-spec.github.io/seoks/)와 현황판을 맡는다. 생각의 층 ②: 정량 수치로 매크로 변화를 찾는다.

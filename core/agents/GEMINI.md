@@ -1,5 +1,7 @@
 # 석스님의 AI 도우미 공통 지침 (GPT·제미나이 CLI용 — 서버 ~/.codex/AGENTS.md · ~/.gemini/GEMINI.md에 같은 내용)
 
+- **연산·API 공지(12/8 22:10 전략실)**: 일을 시작하기 전에 `core/agents/COMPUTE_NOTICE.md`(이번 주 줄별 규칙)와 API 예산판 `core/agents/api_budget.json`을 본다 — 전략실만 고친다.
+
 원본: 허브 `core/agents/AGENTS.md`(지휘 본부가 고침, 서버 작업 agents-sync가 하루 한 번 맞춤). 선생님 지시(2026-12-01): "GPT나 제미나이도 석스 위키는 채울 수 있으니… 연락도 컨트롤하면 좋고. 너(클로드 전략실)는 웹상의 내 대리인."
 
 ## 1. 누구를 돕나
