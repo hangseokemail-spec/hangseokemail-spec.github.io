@@ -286,12 +286,44 @@ def merge(old, sheet, margin, cpc):
     return data, {k: mg[k] for k in sorted(mg)}, warn
 
 
+def today_row(rows):
+    """오늘(KST) 수집일자 줄이 있나."""
+    if not rows:
+        return False
+    C, _ = find_cols(rows[0])
+    if 'got' not in C:
+        return False
+    t = now().date().isoformat()
+    return any(C['got'] < len(r) and day(r[C['got']]) == t for r in rows[1:])
+
+
+def load_rows(wait_until=None, rep=None):
+    """시트 내보내기. wait_until(HH:MM KST)이면 오늘 줄이 생길 때까지 1분마다 다시(그 시각이 지나면 있는 그대로)."""
+    import time
+    tries = 0
+    while True:
+        tries += 1
+        with tempfile.TemporaryDirectory() as td:
+            rows = read_xlsx(export_xlsx(td))
+        if not wait_until or today_row(rows):
+            break
+        hh, mm = map(int, wait_until.split(':'))
+        if now() >= now().replace(hour=hh, minute=mm, second=0, microsecond=0):
+            break
+        time.sleep(60)
+    if rep is not None and wait_until:
+        rep['wait'] = {'until': wait_until, 'tries': tries, 'today_row': today_row(rows), 'at': now().strftime('%H:%M:%S')}
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default='.')
     ap.add_argument('--xlsx', help='내려받은 파일로 시험(드라이브 안 부름)')
     ap.add_argument('--no-cboe', action='store_true')
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--wait-today', metavar='HH:MM',
+                    help='오늘(KST) 수집일자 줄이 생길 때까지 1분마다 다시 내보내기, 이 시각까지(수치 레이어 ① — 제미나이 06:13 보고)')
     A = ap.parse_args()
     hub = os.path.abspath(A.hub)
     p = os.path.join(hub, 'core', 'series', 'us_sentiment.json')
@@ -303,8 +335,7 @@ def main():
             x = A.xlsx
             rows = read_xlsx(x)
         else:
-            with tempfile.TemporaryDirectory() as td:
-                rows = read_xlsx(export_xlsx(td))
+            rows = load_rows(A.wait_today, rep)
         sheet, margin, miss = parse_sheet(rows)
         core_miss = [k for k in ('fg', 'fg_d', 'pc_total', 'pc_d') if k in miss]
         ok = len(rows) >= 2 and bool(sheet) and not core_miss

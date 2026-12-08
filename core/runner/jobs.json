@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 06:50 KST",
+ "updated": "2026-12-09 06:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -8670,17 +8670,17 @@
    "nice": 15,
    "mem_mb": 60,
    "mem_src": "추정(xlsx 한 장·JSON 두 장)",
-   "timeout_min": 5,
+   "timeout_min": 16,
    "late_ok_min": 30,
    "cron": [
-    "12 6 * * *",
+    "13 6 * * *",
     "40 6 * * *",
     "20 10 * * *",
     "20 18 * * *",
     "20 22 * * *"
    ],
    "cmd": [
-    "python3 core/data/sheet_sync.py --hub ."
+    "W=\"\"; [ \"$RUNNER_SLOT\" = \"06:13\" ] && W=\"--wait-today 06:26\"; python3 core/data/sheet_sync.py --hub . $W"
    ],
    "commit": {
     "paths": [
@@ -8691,7 +8691,37 @@
     "theirs": true,
     "always": true
    },
-   "note": "O-hq-수치자동(12/8 석스님 18:14 \"제미나이가 매일 재깍재깍 올려주고 잇어. 이거 받아\"): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json(기준일별, 같은 기준일은 시트 나중 줄). 같은 회차에 macro_more.cboe(빈 날만)를 한 번 더 돌려 Cboe 풋콜을 시트보다 먼저. seoks에는 쓰지 않음(화~토 04:20~08:45 창 안전) — seoks scripts/flowpool.merge_manual이 다음 seoks-flow-sync에서 손 입력보다 새 날짜만 읽음. 토큰 0."
+   "note": "수치 레이어 ①(2026-12-09 석스님 \"공포탐욕 새벽 6시 13분에 제미나이가 정기보고 해..그거 적용해..제대로 코드화해\" · \"수치 받는 방식을 레이어로\" — 규칙 core/data/FRESH.md): 06:13 회차는 시트에 오늘 수집일자 줄이 생길 때까지 1분마다 다시 내보냄(--wait-today 06:26). 바꾸면 바로 뒤 seoks-fresh-merge가 seoks data/manual.json에 새 날짜만 써서 keys-work-signal 재계산. (12/9 전: 06:12 한 번만 돌아 06:13 보고보다 먼저 끝나고 아침 순서 목록에 없어 밀림 → 공포탐욕 12/8=32를 아침 판에 못 씀.) 이전 메모 — O-hq-수치자동(12/8): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json, 같은 회차에 macro_more.cboe로 Cboe 풋콜을 시트보다 먼저. 토큰 0.",
+   "priority": 9
+  },
+  {
+   "name": "seoks-fresh-merge",
+   "lane": "seoks",
+   "repo": "seoks",
+   "after": [
+    "gemini-sheet-sync:changed"
+   ],
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 scripts/fresh_merge.py"
+   ],
+   "timeout_min": 3,
+   "priority": 9,
+   "commit": {
+    "paths": [
+     "data/manual.json",
+     "data/runs/fresh_merge.json"
+    ],
+    "message": "data: 수치 레이어 ① 제미나이 시트 새 값 → manual.json(서버 작업)"
+   },
+   "where": "server",
+   "where_why": "허브 풀을 같은 서버에서 바로 읽음($RUNNER_HUB)",
+   "mem_mb": 60,
+   "mem_src": "추정(flowpool·표준 라이브러리)",
+   "note": "수치 레이어 ①의 둘째 고리(2026-12-09 석스님 — core/data/FRESH.md): 허브 풀 us_sentiment·us_cboe·us_margin에 손 입력보다 새 날짜가 생기면 seoks data/manual.json에 더함(이미 있는 날은 덮지 않고 경고만). manual.json 변경 → keys-work-signal이 recalc(점수 다시 계산). 아침 창(04:20~08:45)에도 돈다 — 아침 판이 최신 수치를 쓰게 하는 것이 목적."
   },
   {
    "name": "gemchat-debug",
@@ -9713,11 +9743,13 @@
    "from": "06:00",
    "to": "08:45",
    "order": [
+    "keys-work-signal",
+    "keys-work-auto",
+    "gemini-sheet-sync",
+    "seoks-fresh-merge",
     "toss-us-close",
     "kis-us-close",
     "prices-daily",
-    "keys-work-signal",
-    "keys-work-auto",
     "chart-daily",
     "chart-sayo-flags",
     "nd-close",
@@ -9730,7 +9762,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 → Picker → Paper 수집 → Bridge → 배포(선생님 16:2x). 목록에 없는 작업은 그 뒤"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤"
   },
   "oom_retry": 1,
   "repos": {
