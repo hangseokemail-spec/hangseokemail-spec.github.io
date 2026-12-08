@@ -243,7 +243,7 @@ B.secBind = root => {
 const OPS = {'>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b};
 B.ifthen = (rows, N) => { if (N) B.N = N;
   if (!(rows || []).length) return '';
-  return `<h2 class="sec">조건판 <small>만약 ~면 → 본다 · 지금 거리와 발동은 코드가 매일 잰다</small></h2><div class="bf-ift">${rows.map(r => {
+  return `<h2 class="sec">조건판 <small>이렇게 되면 생각을 고친다</small></h2><div class="bf-ift">${rows.map(r => {
     const def = SER[r.series], a = def ? ser(r.series) : [], now = a.length ? lastOf(r.series, a) : null, prev = a.length > 1 ? a[a.length - 2][1] : null;
     const hit = now != null && OPS[r.op] && OPS[r.op](now, r.value);
     const yr = a.slice(-252).map(p => p[1]), rng = yr.length ? Math.max(...yr) - Math.min(...yr) : 0;

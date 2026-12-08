@@ -66,8 +66,19 @@ def jfrom(text):
     return None
 
 
+RULES_POLISH = """
+
+[공통 규칙 — 윤문 일감(rules: polish)]
+- 한국어로 쓴다. 웹 검색은 하지 않는다 — 받은 문장만 다듬는다.
+- 사실·숫자·자리표(⟦…⟧·{{n…}})·주장의 세기를 바꾸지 않고, 원문에 없는 정보를 더하지 않는다.
+- 특정 종목의 매수·매도를 권하지 않는다. 석스님의 보유 종목·비중은 언급하거나 추측하지 않는다.
+- 마지막 답으로 JSON 하나만 출력한다(설명·코드 울타리 없이)."""
+
+
 def full_prompt(req):
     want = req.get('want', 'json')
+    if req.get('rules') == 'polish':  # 석스 브리프 윤문(2026-12-08 석스님) — 조사 규칙(출처 칸 채우기) 대신
+        return req['prompt'].rstrip() + RULES_POLISH
     return req['prompt'].rstrip() + RULES + (RULES_JSON if want == 'json' else RULES_MD)
 
 

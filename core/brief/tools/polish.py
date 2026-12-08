@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""석스 브리프 윤문 — 내용은 클로드, 표현 검토는 제미나이, 최종 반영은 클로드 (2026-12-08 석스님).
+
+석스님 12/8 16:52 "브리프 글 쓸 때 윤문은 gemini한테 맡겨봐 … 내용은 클로드가 쓰지만 윤문.. 즉 표현은 제미나이가 한번 검토하게
+하고 검토의견 반영해서 최종 글 작성하자", 16:53 "표현이 뭘 전달하고자 하는지 좀 애매하고 잘 안 읽혀 … 쉽게 읽히면서도 의미 전달이
+잘 될 수 있도록".
+
+흐름(RUN-front 5-1절 · RUN-judge 2-1절):
+  1) req    글 칸을 뽑아 일감 통로(core/agents/tasks/req/<id>.json, rules:"polish")에 올림 → 서버 agent-tasks가 제미나이(agy CLI 먼저)로 돌림
+  2) wait   결과(out/<id>.gemini.json)가 올 때까지 git pull로 기다림 — 기한 넘으면 끝 코드 3(제미나이 없이 클로드가 같은 기준으로 스스로 다듬음)
+  3) show   제안을 짧게 펼쳐 봄(클로드가 하나씩 판정)
+  4) apply  클로드가 쓴 판정 파일(decisions)을 원고에 반영 — 토큰·숫자가 한 글자라도 달라지면 그 칸은 막고 원문 유지
+
+    python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-front --src D/hot-1.json D/hot-2.json … D/street.json [--due 07:58]
+    python3 core/brief/tools/polish.py wait  --id … --until 07:58
+    python3 core/brief/tools/polish.py show  --id …
+    python3 core/brief/tools/polish.py apply --id … --decisions D/polish-front-decisions.json [--dry]
+    python3 core/brief/tools/polish.py items --src …      (뽑힐 글 칸만 보기)
+
+판정 파일 모양: [{"path": "hot-3.meaning", "verdict": "accept|adapt|reject", "final": "최종 문장(accept·adapt)", "note": "짧은 까닭"}]
+  path는 req가 매긴 것 그대로(<파일 이름>.<칸>.<번호>…). final을 비우면 제미나이 제안(after)을 그대로 쓴다.
+기록: core/brief/polish/<id>.json (제안·판정·막힌 칸 — 주간 효율화 보고에 수용률을 씀). 표준 라이브러리만.
+"""
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from collections import Counter
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+REQ = os.path.join(ROOT, 'core', 'agents', 'tasks', 'req')
+OUT = os.path.join(ROOT, 'core', 'agents', 'tasks', 'out')
+LOG = os.path.join(ROOT, 'core', 'brief', 'polish')
+KST = dt.timezone(dt.timedelta(hours=9))
+A = sys.argv[1:]
+
+# 글로 다듬을 칸(끝 열쇠) — 그 밖(출처·id·계열·라벨·숫자 칸)은 건드리지 않는다
+ALLOW = {'title', 'fact', 'meaning', 'line', 'why', 'ai', 'semi', 'cyber', 'text', 'link', 'wrong_if', 'would_show',
+         'q', 'claim', 'known', 'unknown', 'verdict', 'summary', 'what', 'if', 'then'}
+DICT_VALUES = {'cal_look', 'reads', 'desk_reads'}          # 값이 한 줄 글인 사전
+SKIP = {'src', 'street', 'preds', 'pred', 'seats', 'split', 'review', 'nums', 'checks', 'revisions', 'cards', 'members',
+        'exposure', 'numrow', 'research', 'locked_seat', 'base', 'check'}
+TOK = re.compile(r'⟦[^⟧]*⟧|\{\{n\d+\}\}')
+NUM = re.compile(r'\d+(?:[.,]\d+)*')
+
+GUIDE = """너는 한국어 경제 아침 신문의 윤문(표현 다듬기) 담당이다. 아래는 오늘 아침 '석스 브리프'(미국 증시 아침 신문)에 실릴 문장들이다.
+내용·판단은 다른 기자가 이미 정했다. 너는 **표현만** 고친다.
+
+독자: 경제·투자에 관심 많은 일반 독자(고등학교 교사). 출근길 휴대폰으로 한 번 읽고 바로 이해해야 한다.
+지금 글의 문제(편집국장 지적): "표현이 뭘 전달하고자 하는지 애매하고 잘 안 읽힌다." → 쉽게 읽히면서도 뜻이 정확히 전달되게.
+
+고치는 기준
+1. 한 문장에 한 생각. 너무 긴 문장(대략 70자 넘게 이어지는 것)은 둘로 나눈다.
+2. 누가·무엇이 → 어떻게 됐다가 바로 보이게 주어와 서술어를 가깝게 둔다. 결론을 앞에 둔다.
+3. 뜻이 바로 오지 않는 압축·비유 표현(예: '돈값이 누른다', '바람을 누른다', '쉼표로 읽힌다', '할인율의 이야기다')은 무엇을 말하는지 풀어 쓴다.
+4. 전문 용어는 처음 나올 때 괄호로 아주 짧게 풀이한다(예: 점도표(연준 위원들이 찍은 금리 전망), 하이일드(신용등급 낮은 회사채)). 같은 말을 두 번 풀지 않는다.
+5. 번역투·명사 나열·꼬인 구조('~라는 점에서', '~의 이야기다', '~로 모인다', '~을 값에 넣다')를 자연스러운 우리말로 바꾼다.
+6. 제목(path가 .title로 끝남)은 25~40자, 제목만 읽어도 '무슨 일이 어떻게 됐고 그래서 무슨 뜻인지' 보이게.
+
+절대 지킬 것
+- 사실·숫자·날짜·회사 이름·주장·확신의 세기(단정/가설)를 바꾸지 않는다. 원문에 없는 정보·예시·숫자를 더하지 않는다.
+- ⟦…⟧ 와 {{n숫자}} 는 숫자가 들어갈 자리표다. 글자 하나 바꾸지 말고 그대로 옮긴다(문장 안 위치는 옮겨도 되지만, 지우거나 새로 만들거나 두 번 쓰지 않는다).
+- 원문에 있는 숫자(날짜·연도·'10년물' 같은)도 그대로 둔다. 새 숫자를 쓰지 않는다.
+- 사라·팔라·비중 같은 행동 권유를 넣지 않는다. 한다체 유지.
+- 이미 잘 읽히는 문장은 고치지 않는다(items에 넣지 않음). 고칠 때는 문장 전체를 다시 써서 after에 넣는다.
+
+출력: JSON 하나만.
+{"overall": "글 전체 표현에 대한 총평 2~3문장(가장 자주 보인 문제)",
+ "items": [{"path": "받은 path 그대로", "after": "고친 문장 전체", "why": "무엇을 왜 고쳤나 한 줄", "level": "must|nice"}]}
+must = 안 고치면 뜻이 흐리거나 잘못 읽힘, nice = 더 매끄러워짐.
+
+다듬을 문장(path → 원문):
+"""
+
+
+def arg(name, d=None):
+    return A[A.index(name) + 1] if name in A and A.index(name) + 1 < len(A) else d
+
+
+def args_after(name):
+    if name not in A:
+        return []
+    out = []
+    for x in A[A.index(name) + 1:]:
+        if x.startswith('--'):
+            break
+        out.append(x)
+    return out
+
+
+def jload(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return d
+
+
+def jsave(p, obj):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def key_of(path):
+    return os.path.splitext(os.path.basename(path))[0]
+
+
+def walk(node, path, out, parent=None):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in SKIP:
+                continue
+            if k in DICT_VALUES and isinstance(v, dict):
+                for kk, vv in v.items():
+                    if isinstance(vv, str) and vv.strip():
+                        out.append((f'{path}.{k}.{kk}', vv))
+                continue
+            walk(v, f'{path}.{k}', out, k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            walk(v, f'{path}.{i}', out, parent)
+    elif isinstance(node, str) and node.strip() and parent in ALLOW:
+        out.append((path, node))
+
+
+def items_of(srcs):
+    """[(path, text)] — path 맨 앞은 파일 이름(확장자 뺌)."""
+    out = []
+    for p in srcs:
+        doc = jload(p)
+        if doc is None:
+            print(f'읽기 실패: {p}')
+            continue
+        walk(doc, key_of(p), out)
+    return out
+
+
+def get_at(doc, parts):
+    for x in parts:
+        doc = doc[int(x)] if isinstance(doc, list) else doc[x]
+    return doc
+
+
+def set_at(doc, parts, val):
+    for x in parts[:-1]:
+        doc = doc[int(x)] if isinstance(doc, list) else doc[x]
+    last = parts[-1]
+    if isinstance(doc, list):
+        doc[int(last)] = val
+    else:
+        doc[last] = val
+
+
+def guard(before, after):
+    """토큰·숫자가 그대로인가 → (ok, 까닭)."""
+    if Counter(TOK.findall(before)) != Counter(TOK.findall(after)):
+        return False, '자리표(⟦⟧·{{n}}) 달라짐'
+    nb = Counter(NUM.findall(TOK.sub(' ', before)))
+    na = Counter(NUM.findall(TOK.sub(' ', after)))
+    if nb != na:
+        return False, '숫자 달라짐'
+    if not after.strip():
+        return False, '빈 문장'
+    return True, ''
+
+
+def cmd_items():
+    for p, t in items_of(args_after('--src')):
+        print(f'{p}\t{len(t)}자\t{t[:60]}')
+    return 0
+
+
+def cmd_req():
+    rid, srcs = arg('--id'), args_after('--src')
+    if not rid or not srcs:
+        print('--id 와 --src 가 필요'); return 1
+    its = items_of(srcs)
+    if not its:
+        print('다듬을 글 칸 없음'); return 1
+    body = '\n'.join(json.dumps({'path': p, 'text': t}, ensure_ascii=False) for p, t in its)
+    req = {'id': rid, 'to': 'gemini', 'rules': 'polish', 'want': 'json', 'timeout_min': int(arg('--timeout', '12')),
+           'title': f'석스 브리프 윤문 검토 {rid}', 'use': '석스 브리프 표현 검토(내용은 클로드, 최종 반영도 클로드)',
+           'prompt': GUIDE + body,
+           'src': [os.path.relpath(os.path.abspath(p), ROOT) for p in srcs], 'n_items': len(its),
+           'due': arg('--due'), 'made': now().isoformat(timespec='minutes')}
+    rp = os.path.join(REQ, f'{rid}.json')
+    jsave(rp, req)
+    jsave(os.path.join(LOG, f'{rid}.json'), {'id': rid, 'made': req['made'], 'src': req['src'],
+                                            'items': [{'path': p, 'before': t} for p, t in its]})
+    print(f'일감 {os.path.relpath(rp, ROOT)} · 글 칸 {len(its)} · {sum(len(t) for _, t in its)}자 — 커밋·푸시하면 서버 agent-tasks가 1~2분 안에 돎')
+    return 0
+
+
+def result_path(rid):
+    return os.path.join(OUT, f'{rid}.gemini.json')
+
+
+def cmd_wait():
+    rid = arg('--id')
+    until = arg('--until')
+    end = None
+    if until:
+        h, m = map(int, until.split(':'))
+        end = now().replace(hour=h, minute=m, second=0, microsecond=0)
+    while True:
+        subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True)
+        if os.path.exists(result_path(rid)):
+            print(f'제미나이 결과 옴: {os.path.relpath(result_path(rid), ROOT)}')
+            return 0
+        err = os.path.join(OUT, f'{rid}.gemini.err.json')
+        if os.path.exists(err) and (jload(err, {}) or {}).get('tries', 0) >= 2:
+            print('제미나이 두 번 실패 — 클로드가 같은 기준(polish.py GUIDE)으로 스스로 다듬고 넘어간다'); return 3
+        if end is None or now() >= end:
+            print('기한까지 결과 없음 — 클로드가 같은 기준(polish.py GUIDE)으로 스스로 다듬고 넘어간다'); return 3
+        time.sleep(30)
+
+
+def suggestions(rid):
+    r = jload(result_path(rid)) or {}
+    res = r.get('result') if isinstance(r.get('result'), dict) else r
+    return (res or {}).get('overall', ''), [x for x in (res or {}).get('items', []) if isinstance(x, dict) and x.get('path')], r
+
+
+def cmd_show():
+    rid = arg('--id')
+    log = jload(os.path.join(LOG, f'{rid}.json'), {}) or {}
+    before = {x['path']: x['before'] for x in log.get('items', [])}
+    overall, its, meta = suggestions(rid)
+    if not its and not overall:
+        print('결과 없음'); return 1
+    print(f'[총평] {overall}  (route {meta.get("route")}, 모델 {meta.get("model")})')
+    for x in its:
+        b = before.get(x['path'], '(원문 못 찾음)')
+        ok, why = guard(b, x.get('after', ''))
+        print(f'\n■ {x["path"]} [{x.get("level", "")}]' + ('' if ok else f'  ⚠ {why} — 받으면 막힘'))
+        print(f'  전: {b}')
+        print(f'  후: {x.get("after", "")}')
+        print(f'  까닭: {x.get("why", "")}')
+    return 0
+
+
+def cmd_apply():
+    rid, dp = arg('--id'), arg('--decisions')
+    log_p = os.path.join(LOG, f'{rid}.json')
+    log = jload(log_p, {}) or {}
+    srcs = [os.path.join(ROOT, s) for s in log.get('src', [])]
+    docs = {key_of(p): (p, jload(p)) for p in srcs}
+    _, its, meta = suggestions(rid)
+    sugg = {x['path']: x for x in its}
+    decs = jload(dp, []) if dp else []
+    if not decs and '--accept-all' in A:
+        decs = [{'path': p, 'verdict': 'accept'} for p in sugg]
+    done, blocked = [], []
+    for d in decs:
+        path, verdict = d.get('path'), d.get('verdict')
+        if verdict not in ('accept', 'adapt', 'reject', 'self'):
+            blocked.append({'path': path, 'why': f'verdict 모름: {verdict}'}); continue
+        if verdict == 'reject':
+            done.append({'path': path, 'verdict': 'reject', 'note': d.get('note', '')}); continue
+        key, *parts = path.split('.')
+        if key not in docs or docs[key][1] is None:
+            blocked.append({'path': path, 'why': '원고 파일 없음'}); continue
+        try:
+            cur = get_at(docs[key][1], parts)
+        except Exception:  # noqa: BLE001
+            blocked.append({'path': path, 'why': '칸 못 찾음'}); continue
+        final = d.get('final') or (sugg.get(path) or {}).get('after') or ''
+        ok, why = guard(cur, final)
+        if not ok:
+            blocked.append({'path': path, 'why': why}); continue
+        set_at(docs[key][1], parts, final)
+        done.append({'path': path, 'verdict': verdict, 'before': cur, 'final': final, 'note': d.get('note', '')})
+    if '--dry' not in A:
+        for key, (p, doc) in docs.items():
+            if doc is not None:
+                jsave(p, doc)
+    n = Counter(x['verdict'] for x in done)
+    log.update({'applied': now().isoformat(timespec='minutes'), 'route': meta.get('route'), 'model': meta.get('model'),
+                'suggested': len(sugg), 'decisions': done, 'blocked': blocked,
+                'rate': {'accept': n['accept'], 'adapt': n['adapt'], 'reject': n['reject'], 'self': n['self']}})
+    if '--dry' not in A:
+        jsave(log_p, log)
+    print(f'반영 — 받음 {n["accept"]} · 고쳐 받음 {n["adapt"]} · 버림 {n["reject"]} · 클로드 자체 {n["self"]} · 막힘 {len(blocked)}'
+          + (' (시험 — 쓰지 않음)' if '--dry' in A else ''))
+    for b in blocked:
+        print(f'  막힘 {b["path"]}: {b["why"]}')
+    return 0
+
+
+def main():
+    for c, fn in (('req', cmd_req), ('wait', cmd_wait), ('show', cmd_show), ('apply', cmd_apply), ('items', cmd_items)):
+        if A and A[0] == c:
+            return fn()
+    print(__doc__)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
