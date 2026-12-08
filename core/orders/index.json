@@ -7,13 +7,11 @@
   "done_hash": "814c60128099"
  },
  "etf": {
-  "hash": "c4748878b5c5",
-  "updated": "2026-12-08 09:12 KST",
-  "open": [
-   "O-etf-나라비중"
-  ],
-  "pending": true,
-  "done_hash": "429fa1a5d044"
+  "hash": "fa8e155adca9",
+  "updated": "2026-12-08 12:27 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "fa8e155adca9"
  },
  "guru13f": {
   "hash": "01f9527de601",
