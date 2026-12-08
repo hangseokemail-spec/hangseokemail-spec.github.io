@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-08T19:06:03+09:00",
+ "checked_at": "2026-12-08T20:29:49+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
-   "status": "err"
+   "status": "ok"
   },
   "ANTHROPIC_API_KEY": {
    "status": "ok"
@@ -19,8 +19,8 @@
    "why": "DART 상태 000 · 길이 40자, 40자 16진수 있음"
   },
   "DATA_GO_KR_KEY": {
-   "status": "bad",
-   "why": "관세청 bad · 증권상품시세 bad"
+   "status": "ok",
+   "why": "관세청 ok · 증권상품시세 bad"
   },
   "EQUIBLES_KEY": {
    "status": "ok"
@@ -55,7 +55,8 @@
    "status": "ok"
   },
   "NAVER": {
-   "status": "ok"
+   "status": "skip",
+   "why": "네이버 검색 상한·예산 — keyhealth 하루 예산 2"
   },
   "ONESIGNAL_KEY": {
    "status": "skip",
