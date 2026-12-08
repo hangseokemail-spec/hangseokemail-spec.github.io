@@ -1,0 +1,96 @@
+{
+ "at": "2026-12-09T01:16:27+09:00",
+ "mode": "auto",
+ "cards": [
+  {
+   "key": "2026-09-02-AVGO",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1268,
+   "sec": 51.3
+  },
+  {
+   "key": "2026-09-10-ORCL",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1195,
+   "sec": 44.7
+  },
+  {
+   "key": "2026-09-30-MU",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1067,
+   "sec": 45.3
+  },
+  {
+   "key": "2026-10-14-ASML",
+   "failed": true
+  },
+  {
+   "key": "2026-10-15-TSM",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1215,
+   "sec": 44.1
+  },
+  {
+   "key": "2026-10-21-NEE",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1327,
+   "sec": 47.8
+  },
+  {
+   "key": "2026-10-28-APH",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.139,
+   "sec": 51.5
+  },
+  {
+   "key": "2026-11-24-DELL",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.132,
+   "sec": 49.3
+  }
+ ],
+ "stop": "",
+ "day_usd": 0.992,
+ "month_usd": 1.401,
+ "summary": {
+  "cards": 7,
+  "quote_pass": 1.0,
+  "usd_per_card": 0.125,
+  "sec_per_card": 47.7
+ }
+}
