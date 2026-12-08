@@ -215,6 +215,8 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 .bk .bwy{margin:0;font-size:15px;line-height:1.75;color:var(--ink);word-break:keep-all;text-align:justify;text-align-last:left}
 .bk .say{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:14px;line-height:1.65;color:var(--sub)}
 .bk .say li{margin:3px 0;word-break:keep-all;text-align:justify;text-align-last:left}.bk .say b{color:var(--ink);margin-right:4px}
+.bk .lk{margin:2px 0 8px;font-size:16px;font-weight:800;color:var(--ink)}.bk .lk span{display:inline-block;font-size:12px;font-weight:800;color:#c2410c;background:#fff1e6;border-radius:6px;padding:2px 7px;margin-right:8px;vertical-align:2px}
+.bk .say{margin:0 0 10px}.bk .bwy{font-size:14px;color:var(--sub)}
 .bk .go{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--blue)}
 .bflow{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 2px 10px}
 .bflow .col{display:flex;flex-direction:column;gap:6px;flex:none}.bflow .ar{color:var(--faint);font-size:18px;flex:none}
@@ -1539,13 +1541,27 @@ function bottWhy(a, b) {
   if (b.upR >= .5) L.push('다음 분기 전망도 올렸다.');
   return L.join(' ');
 }
+// 무엇이 모자라나 — 회사가 콜에서 한 말 가운데 부족·제약·완판·할당을 말한 문장(부정문 '않/없'은 뺌), 없으면 그 회사 한 줄 판정
+const LACK = /부족|제약|모자|초과|완판|따라가지|병목|대기|리드타임|빠듯|공급을 (크게 )?웃|공급보다|매진/;
+// 마디마다 '모자란 물건' 이름(회사들이 콜에서 말한 부족을 한 말로) — 모르는 마디는 그 마디가 만드는 것
+const LACK_NM = {'ai_infra/memory': 'HBM·D램 물량 — 몇 년치가 계약으로 이미 팔림', 'ai_infra/equip': '장비를 만들 능력 — 클린룸·부품·인력이 모자라 출하가 밀림', 'ai_infra/cloud': '데이터센터 계산 용량 — 고객 주문이 쓸 수 있는 GPU 서버보다 많음',
+  'ai_infra/foundry': '첨단 공정·패키징(CoWoS) 생산 능력', 'ai_infra/chip': 'GPU·가속기 물량', 'ai_infra/network': '광모듈·스위치 같은 연결 부품', 'ai_infra/storage': '디스크·SSD 같은 저장 장치', 'ai_infra/power': '전력과 데이터센터 부지', 'ai_infra/server': '서버·랙 조립 능력'};
+function shortWhat(a) {
+  const out = [], seen = new Set();
+  a.rep.forEach(c => { if (out.length >= 3 || seen.has(c.ticker)) return;
+    const t = [...(c.changed || []), ...(c.claims || [])].map(x => x.text || '').find(x => LACK.test(x) && !/않|없/.test(x));
+    const s = t || (c.signal && c.signal.short_supply && c.signal.say) || '';
+    if (s) { out.push({co: c.ko, t: s}); seen.add(c.ticker); } });
+  return out;
+}
 function bottCard(a, rank) {
   const b = a.b, [lv, k] = BLV(b.score);
-  const says = a.rep.filter(c => c.signal && c.signal.say).sort((x, y) => (y.signal.short_supply ? 1 : 0) - (x.signal.short_supply ? 1 : 0)).slice(0, 2);
+  const lack = shortWhat(a);
   return `<article class="bk ${k}" data-key="${esc(a.key)}"><header><span class="rk">${rank}</span><div><h3>${esc(a.nd.name)}</h3><small>${esc(a.nd.role || '')}</small></div>`
     + `<div class="sc"><b>${b.score}</b><small>${lv}</small></div></header><div class="hb"><i style="width:${b.score}%"></i></div>`
+    + `<p class="lk"><span>모자란 것</span>${esc(LACK_NM[a.key] || a.nd.role || a.nd.name)}</p>`
+    + (lack.length ? `<ul class="say">${lack.map(x => `<li><b>${esc(x.co)}</b> ${esc(x.t)}</li>`).join('')}</ul>` : '')
     + `<p class="bwy">${bottWhy(a, b)}</p>`
-    + (says.length ? `<ul class="say">${says.map(c => `<li><b>${esc(c.ko)}</b> ${esc(c.signal.say)}</li>`).join('')}</ul>` : '')
     + `<p class="go">회사 ${a.ms.length}곳 숫자 보기 ›</p></article>`;
 }
 function bottFlow(chainId, aggs) {
@@ -1561,7 +1577,7 @@ function bottBoard(chainId) {
   const nm = a => a.nd.short || a.nd.name;
   const head = !ranked.length ? '이번 분기 발표가 아직 없다' : top.length ? `지금 가장 좁은 곳은 ${nm(top[0])}${top.length > 1 ? ` — 다음은 ${top.slice(1).map(nm).join('·')}` : ''}` : `뚜렷하게 막힌 곳은 아직 없다 — 그나마 좁은 곳은 ${nm(ranked[0])}`;
   const easy = ranked.filter(a => a.b.score < 30).map(nm);
-  return {head, aggs, html: `<div class="bwhat"><b>병목이란?</b> 돈(수요)은 넘치는데 물건이 모자라 줄을 서는 곳이다. 이런 곳은 값을 올려도 팔리고, 공장을 늘리는 데 몇 년이 걸려 <b>이익이 가장 크게 남는다</b>. 공급이 따라잡기 시작하면(증설 완료·재고 증가·가격 인하) 병목이 풀리는 신호다.</div>`
+  return {head, aggs, html: ``
     + `<h2 class="bh">좁은 순서 <small>점수 = 공급 부족 말한 비율 40 + 매출 가속 20 + 마진 상승 20 + 전망 상향 20</small></h2><div class="bks">${show.map((a, i) => bottCard(a, i + 1)).join('')}</div>`
     + `<h2 class="bh">돈이 흐르는 길 <small>왼쪽(돈을 내는 곳)에서 오른쪽(물건을 만드는 곳)으로 · 색이 진할수록 좁음 · 누르면 회사</small></h2>${bottFlow(chainId, aggs)}`
     + (easy.length ? `<p class="beasy">여유 있는 곳: ${esc(easy.join('·'))} — 물건이 모자라지 않아 값 결정권이 약하다.</p>` : '')};
