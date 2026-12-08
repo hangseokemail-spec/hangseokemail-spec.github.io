@@ -48,7 +48,7 @@ PEERS = ('gpt', 'gemini')
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 MAX_CHARS = 60000
-SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*\S{6,})')
+SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*[\x27"]?[A-Za-z0-9_+/=-]{12,})')  # 값처럼 긴 글자만(코드 'SECRET = re.compile' 오탐 막음)
 BLOCK_PATHS = ('seoks-ledger', '.env', '/.ssh', 'credentials', 'secrets')
 
 COMMON = """너는 다른 AI(클로드)가 만든 결과물을 검토하는 '두 번째 시각'이다. 클로드와 다른 관점에서 보는 것이 네 몫이다.
@@ -141,7 +141,7 @@ def material():
         except (OSError, UnicodeDecodeError) as e:
             raise SystemExit(f'읽기 실패 {p}: {type(e).__name__}')
     text = '\n\n'.join(parts)
-    m = SECRET.search(text)
+    m = SECRET.search('\n'.join(l for l in text.splitlines() if 're.compile(' not in l))  # 거르기 정규식 자체(코드)는 빼고 본다
     if m:
         raise SystemExit(f'비밀값처럼 보이는 글자가 있어 보내지 않음(…{m.group(0)[:6]}…) — 그 줄을 빼고 다시')
     if len(text) > MAX_CHARS:
