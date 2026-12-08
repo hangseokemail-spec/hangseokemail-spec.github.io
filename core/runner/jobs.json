@@ -7426,6 +7426,39 @@
    "mem_src": "추정(표준 라이브러리·rclone)",
    "need_1201": "아니오",
    "note": "O-hq-실적레이더-2판 4번 시험(12/8 계정 B 일감 20261208-1345 6번 — B 세션에 키가 없어 서버 첫 실행으로 넘김): MU FQ4(FY2026Q4, 없으면 가장 최근)·NVDA·ORCL 최근 정리본으로 카드 3장(Claude API 9~12콜 — 일감 상한 10회 안팎, 약 1~3달러 예상) → 비공개 seoks-ledger radar/cards_api/test/ + 드라이브 AI/실적 트래킹/06_레이더카드_B/api-test/(인용 들어감 — 공개 허브엔 안 둠). 공개 허브엔 인용 없는 요약 core/radar/api/last_test.json(장마다 사실 수·인용 대조 통과 수·다시 물음·비움·빌드 검사·달러·초, summary.quote_pass·usd_per_card·sec_per_card)과 비용 기록 core/radar/api/runs/. 게임 시간(13~21시) 밖 21:20 한 번. 다시 하려면 once 값이나 kick 파일을 고침"
+  },
+  {
+   "name": "probe-gemini-cli",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-08T14:20",
+   "once_until": "2026-12-08T23:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/probe-gemini-cli.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/runner/probe_gemini_cli.py --out core/ops/probe_gemini_cli.json"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_gemini_cli.json"
+    ],
+    "message": "제미나이 CLI 시험 {kst_date} {kst_hm}(서버) — O-hq-제미나이CLI",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "CLI가 서버 실행기 사용자(줄 codex)에서 돎",
+   "mem_mb": 120,
+   "mem_src": "추정(node CLI 한 번)",
+   "need_1201": "아니오",
+   "note": "O-hq-제미나이CLI(석스님 12/8 14:06 \"제미나이 일은 가능하다면 cli로\"): 줄 codex 사용자에서 gemini 명령·구글 계정 로그인으로 짧은 답이 나오는지만(API 키 뺌). 결과 core/ops/probe_gemini_cli.json. 로그인 뒤 다시 하려면 core/runner/kick/probe-gemini-cli.txt를 고쳐 푸시"
   }
  ],
  "server": {

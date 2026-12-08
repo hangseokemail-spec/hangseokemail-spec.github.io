@@ -46,7 +46,7 @@ description: 석스님 일을 새로 시작하거나 큰 작업(협의체·코�
 
 ## 5. 어디에 있나
 - 설정 `core/agents/usage.json`(줄·리셋·보호선) · 기록 `core/agents/usage_log.jsonl` · 계산 `core/tools/compute.py` · 눈금 `core/agents/CAPACITY.md`
-- 리셋 시각이 '확인 필요'인 줄(A·C)은 다음에 남은 양을 물을 때 같이 묻고 `read --reset`으로 채운다. 서버의 제미나이 일(agent-tasks·뉴스 분석)은 구독이 아니라 API 키로 돈다 — 제미나이 구독 한도와는 따로 센다. Chrome으로는 클로드 설정 화면을 읽을 수 없다(12/8 확인) — 다시 시도하지 않는다.
+- 리셋 시각이 '확인 필요'인 줄(A·C)은 다음에 남은 양을 물을 때 같이 묻고 `read --reset`으로 채운다. 제미나이 일은 **CLI(구독) 먼저**(석스님 12/8 14:06 "가능하다면 cli로") — 일감 통로는 CLI가 안 되거나 한도에 걸리면 API 키로 넘어가고 결과에 `route`를 남긴다. CLI 몫만 C 줄 구독 한도에 들어간다. Chrome으로는 클로드 설정 화면을 읽을 수 없다(12/8 확인) — 다시 시도하지 않는다.
 - 허브를 못 붙이는 세션: 위 1~4절 규칙만으로 판단하고, 끝에 소모 어림을 전략실 편지(`core/signal/hq/inbox/`)로 남긴다.
 
 원본: 허브 `core/skills/seoks-compute/SKILL.md`(전략실이 고침). 다른 계정에 올릴 때도 이 파일 그대로.

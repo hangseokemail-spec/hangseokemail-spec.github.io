@@ -124,7 +124,7 @@ def gem_models(key):
     return sorted([n for n in names if n.startswith('gemini')], key=score)[:4] or ['gemini-2.5-pro', 'gemini-2.5-flash']
 
 
-def run_gemini(prompt, want, timeout_s):
+def run_gemini_api(prompt, want, timeout_s):
     key = os.environ.get('GEMINI_RESEARCH_KEY') or os.environ.get('GEMINI_API_KEY')
     if not key:
         return {'error': 'Gemini 키 없음(GEMINI_RESEARCH_KEY·GEMINI_API_KEY)'}
@@ -158,6 +158,62 @@ def run_gemini(prompt, want, timeout_s):
     return {'error': err}
 
 
+# ───────────── Gemini: CLI 먼저(구독 몫), 안 되면 API ─────────────
+# 석스님 2026-12-08 14:06 "제미나이 일은 가능하다면 cli로 쓰도록 해" — 구독(Gemini 계정 C) 한도를 먼저 쓰고,
+# CLI가 없거나·로그인이 안 됐거나·한도에 걸리면 API 키로 넘어간다. 결과 meta의 route 칸에 cli|api(+넘어간 까닭).
+CLI_QUOTA = ('429', 'quota', 'resource_exhausted', 'rate limit', 'ratelimit', 'exhausted')
+CLI_AUTH = ('login', 'auth', 'credential', 'oauth', 'sign in', 'unauthenticated', 'permission_denied')
+
+
+def run_gemini_cli(prompt, want, timeout_s):
+    work = tempfile.mkdtemp()
+    env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
+    try:  # 키를 빼야 CLI가 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
+        r = subprocess.run(['gemini', '-p', prompt, '-o', 'json'], cwd=work, env=env,
+                           capture_output=True, text=True, timeout=timeout_s)
+    except FileNotFoundError:
+        return {'error': 'gemini 명령 없음', 'why': 'none'}
+    except subprocess.TimeoutExpired:
+        return {'error': f'CLI {timeout_s}초 넘음', 'why': 'timeout'}
+    low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
+    txt, stats = r.stdout or '', {}
+    try:
+        j = json.loads(txt)
+        txt, stats = j.get('response') or '', j.get('stats') or {}
+        if j.get('error'):
+            low += json.dumps(j['error']).lower()
+    except ValueError:
+        pass
+    if r.returncode != 0 or not txt.strip():
+        why = 'quota' if any(w in low for w in CLI_QUOTA) else 'auth' if any(w in low for w in CLI_AUTH) else 'fail'
+        tail = [l for l in (r.stderr or '').splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-3:]
+        return {'error': f'CLI rc={r.returncode} {why}: ' + ' | '.join(tail)[-240:], 'why': why}
+    models = list(((stats.get('models') or {}) if isinstance(stats, dict) else {}).keys())
+    extra = {'model': 'gemini-cli' + (f':{models[0]}' if models else ''), 'route': 'cli'}
+    if want == 'json':
+        data = jfrom(txt)
+        if data is None:
+            return {'error': 'CLI: JSON 없음', 'why': 'format'}
+        return dict(extra, data=data)
+    return dict(extra, text=txt.strip())
+
+
+def run_gemini(prompt, want, timeout_s):
+    if os.environ.get('GEMINI_ROUTE', 'cli') != 'api':
+        res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)))
+        if not res.get('error'):
+            return res
+        cli_err = res['error']
+        if left() < 90:
+            return {'error': cli_err + ' / API로 넘길 시간 없음'}
+    else:
+        cli_err = 'GEMINI_ROUTE=api'
+    res = run_gemini_api(prompt, want, timeout_s)
+    if not res.get('error'):
+        res['route'] = f'api(CLI 안 됨: {cli_err[:120]})'
+    return res
+
+
 # ───────────── 쓰기·올리기 ─────────────
 def out_path(rid, who, want):
     return os.path.join(OUT, f'{rid}.{who}.{"json" if want == "json" else "md"}')
@@ -169,7 +225,7 @@ def err_path(rid, who):
 
 def write_result(req, who, res, t_start):
     rid, want = req['id'], req.get('want', 'json')
-    meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'),
+    meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'),
             'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds')}
     if res.get('error'):
         ep = err_path(rid, who)
