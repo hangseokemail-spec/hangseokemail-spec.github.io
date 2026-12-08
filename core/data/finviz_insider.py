@@ -10,12 +10,13 @@
   core/data/insider_signal.json 종목별 30일 내부자 점수(매수 가중) — 앱은 이 파일만 읽는다
 
 점수(사전등록 — 바꿀 때는 core/factors/candidates.md I1 줄과 결정 줄을 먼저 고친다)
-  한 건 점수 = 직책 가중 × min(log10(금액/1만 달러), 3)   (1만 달러 미만 0)
-  직책 가중: CEO·CFO·사장·회장 1.5 / 그 밖 임원·이사 1.0 / 10% 대주주 0.6
-  매수 점수 = 30일 장내 매수 합 + 집단 매수 가점(서로 다른 매수자 2명 +1.5, 3명 이상 +3)
-  매도 점수 = 30일 장내 매도 합 × 0.25   (매도는 세금·계획 매도가 많아 신호가 약함 — 매수를 4배 무겁게)
+  한 사람 점수 = 직책 가중 × min(log10(그 사람 30일 매수(또는 매도) 합계/1만 달러), 3)   (1만 달러 미만 0 — 분할 체결로
+                부풀지 않게 사람별로 먼저 더함, 12/9 제미나이 검토 받음)
+  직책 가중: CEO·CFO·사장·회장 1.5(부사장·부회장 제외) / 그 밖 임원·이사 1.0 / 10% 대주주 0.6
+  매수 점수 = 매수자 점수 합 + 집단 매수 가점(1만 달러 이상 산 서로 다른 매수자 2명 +1.5, 3명 이상 +3)
+  매도 점수 = 매도자 점수 합 × 0.25   (매도는 세금·계획 매도가 많아 신호가 약함 — 매수를 4배 무겁게)
   내부자 점수 = 매수 점수 − 매도 점수
-  표시: cluster(매수자 2명+) · top_buy(CEO·CFO 25만 달러+ 매수) · small(시총 3억 달러 미만 — 잡음 주의)
+  표시: cluster(매수자 2명+) · top_buy(CEO·CFO 30일 25만 달러+ 매수) · small(시총 3억 달러 미만 또는 모름 — 잡음 주의)
 
 원칙: 서버가 한 번만 받아 풀에 넣는다(앱이 Finviz를 직접 부르지 않음). 그림자(mode: shadow) — 화면 표시는 각 앱이
 '참고'로, 점수 반영은 팩터 순환 시험(I1)을 통과한 뒤. FINVIZ_AUTH(또는 FINVIZ_KEY·FINVIZ_API_KEY)가 있으면
@@ -39,7 +40,9 @@ WIN_DAYS = 30
 SELL_MIN_USD = 100_000
 SELL_W = 0.25
 CLUSTER = {2: 1.5, 3: 3.0}
-TOP_ROLES = ('ceo', 'cfo', 'president', 'chairman', 'chief executive', 'chief financial')
+TOP_RE = re.compile(r'\b(ceo|cfo|chief executive|chief financial)\b|(?<!vice )\bpresident\b|(?<!vice )\bchairman\b|(?<!vice )\bchair\b')
+CEO_CFO_RE = re.compile(r'\b(ceo|cfo|chief executive|chief financial)\b')
+OFFICER_RE = re.compile(r'director|officer|\bvp\b|vice|chief|coo|cto|president|chair|secretary|treasurer|general counsel')
 
 
 def now_kst():
@@ -56,25 +59,31 @@ def auth():
 
 
 def fetch(tc):
+    """(rows, 출처, 알림) — 알림: elite가 실패하고 공개 쪽으로 받았을 때 그 까닭(토큰은 지움)."""
     tok = auth()
     urls = []
     if tok:
-        urls.append('https://elite.finviz.com/insidertrading?tc=%d&auth=%s' % (tc, urllib.parse.quote(tok)))
-    urls.append('https://finviz.com/insidertrading?tc=%d' % tc)
-    last = None
-    for u in urls:
+        urls.append(('elite', 'https://elite.finviz.com/insidertrading?tc=%d&auth=%s' % (tc, urllib.parse.quote(tok, safe=''))))
+    urls.append(('public', 'https://finviz.com/insidertrading?tc=%d' % tc))
+    last, warn = None, ''
+    for src, u in urls:
         for attempt in range(2):
             try:
                 req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'text/html'})
-                with urllib.request.urlopen(req, timeout=40) as r:
+                with urllib.request.urlopen(req, timeout=20) as r:
                     body = r.read().decode('utf-8', 'replace')
                 rows = parse(body)
-                if rows:
-                    return rows, ('elite' if 'elite.' in u else 'public')
-                last = 'rows 0'
+                dated = [x for x in rows if x['d']]
+                if dated:
+                    return dated, src, warn
+                last = 'rows %d·날짜 읽힌 줄 0' % len(rows)
             except Exception as e:  # noqa: BLE001
-                last = '%s' % e
-            time.sleep(3)
+                last = type(e).__name__ + ': ' + str(e)[:120]
+            if tok:
+                last = last.replace(tok, '***').replace(urllib.parse.quote(tok, safe=''), '***')
+            time.sleep(2)
+        if src == 'elite':
+            warn = 'elite 실패(%s) → 공개 쪽' % last
     raise RuntimeError('finviz tc=%d 받기 실패: %s' % (tc, last))
 
 
@@ -95,17 +104,28 @@ def num(s):
 
 
 def mcap(s):
-    m = re.match(r'([\d.]+)\s*([KMBT]?)', s or '')
+    m = re.search(r'(\d[\d,]*\.?\d*)\s*([KMBT]?)', (s or '').replace('$', ''))
     if not m:
         return None
-    mult = {'': 1, 'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12}[m.group(2)]
-    return float(m.group(1)) * mult
-
-
-def tdate(s, ref):
-    """"Nov 05 '26" → 2026-11-05"""
     try:
-        return dt.datetime.strptime(s.replace("'", ''), '%b %d %y').date().isoformat()
+        v = float(m.group(1).replace(',', ''))
+    except ValueError:
+        return None
+    return v * {'': 1, 'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12}[m.group(2)]
+
+
+def tdate(s):
+    """"Nov 05 '26" → 2026-11-05 (연도 빠지면 올해·미래면 작년)"""
+    s = re.sub(r"['\u2019]", '', s or '').strip()
+    for fmt in ('%b %d %y', '%b %d %Y'):
+        try:
+            return dt.datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
+    try:
+        today = dt.date.today()
+        d = dt.datetime.strptime('%s %d' % (s, today.year), '%b %d %Y').date()
+        return (d.replace(year=d.year - 1) if d > today + dt.timedelta(days=2) else d).isoformat()
     except ValueError:
         return None
 
@@ -129,14 +149,14 @@ def parse(body):
             't': tk.group(1).strip().upper(),
             'who': txt(cells[1][1]),
             'role': txt(cells[2][1]),
-            'd': tdate(txt(cells[3][1]), None),
+            'd': tdate(txt(cells[3][1])),
             'tx': txt(cells[4][1]),
             'px': num(txt(cells[5][1])),
             'sh': num(txt(cells[6][1])),
             'usd': num(txt(cells[7][1])),
             'own': num(txt(cells[8][1])),
             'filed': txt(cells[9][1]),
-            'sec': link.group(1) if link else '',
+            'sec': htmlmod.unescape(link.group(1)) if link else '',
             'mcap': mcap(mc.group(1)) if mc else None,
             'ind': htmlmod.unescape(ind.group(1)) if ind else '',
         })
@@ -145,25 +165,29 @@ def parse(body):
 
 def role_w(role):
     r = (role or '').lower()
-    if any(k in r for k in TOP_ROLES):
+    if TOP_RE.search(r):
         return 1.5
-    if '10%' in r and not any(k in r for k in ('director', 'officer', 'vp', 'chief', 'coo', 'cto')):
+    if '10%' in r and not OFFICER_RE.search(r):
         return 0.6
     return 1.0
 
 
-def pts(row):
-    v = row.get('usd') or 0
-    if v < 10_000:
+def pts_usd(usd, w):
+    if (usd or 0) < 10_000:
         return 0.0
-    return role_w(row.get('role')) * min(math.log10(v / 10_000), 3.0)
+    return w * min(math.log10(usd / 10_000), 3.0)
 
 
-def load(path, default):
+def load(path, default, strict=False):
+    """strict(장부): 파일이 없을 때만 기본값 — 깨졌으면 멈춰서 60일 장부를 덮어쓰지 않는다."""
     try:
         with open(path, encoding='utf-8') as f:
             return json.load(f)
+    except FileNotFoundError:
+        return default
     except Exception:  # noqa: BLE001
+        if strict:
+            raise
         return default
 
 
@@ -178,8 +202,13 @@ def save(path, obj):
 COLS = ['t', 'who', 'role', 'd', 'tx', 'px', 'sh', 'usd', 'own', 'filed', 'sec', 'mcap', 'ind']
 
 
+def rkey(vals):
+    """한 공시 안의 분할 체결·공동 보고자를 살리도록 공시 주소 + 거래 칸으로."""
+    return '|'.join(map(str, [vals[10], vals[0], vals[1], vals[3], vals[4], vals[5], vals[6], vals[7], vals[8]]))
+
+
 def merge(ledger, rows, today):
-    have = {r[10] or '|'.join(map(str, r[:5])) for r in ledger.get('rows', [])}
+    have = {rkey(r) for r in ledger.get('rows', [])}
     keep = list(ledger.get('rows', []))
     added = 0
     for r in rows:
@@ -187,11 +216,12 @@ def merge(ledger, rows, today):
             continue
         if r['tx'] == 'Sale' and (r['usd'] or 0) < SELL_MIN_USD:
             continue
-        k = r['sec'] or '|'.join(map(str, [r[c] for c in COLS[:5]]))
+        vals = [r[c] for c in COLS]
+        k = rkey(vals)
         if k in have:
             continue
         have.add(k)
-        keep.append([r[c] for c in COLS])
+        keep.append(vals)
         added += 1
     cut = (today - dt.timedelta(days=KEEP_DAYS)).isoformat()
     keep = [r for r in keep if (r[3] or '') >= cut]
@@ -206,39 +236,43 @@ def signal(rows, today):
         if (r[3] or '') < cut:
             continue
         d = dict(zip(COLS, r))
-        s = by.setdefault(d['t'], {'buy_n': 0, 'buy_usd': 0.0, 'buyers': set(), 'sell_n': 0, 'sell_usd': 0.0,
-                                   'buy_pts': 0.0, 'sell_pts': 0.0, 'top_buy': False, 'mcap': d['mcap'], 'ind': d['ind'],
-                                   'last': d['d'], 'recent': []})
+        s = by.setdefault(d['t'], {'buy_n': 0, 'buy_usd': 0.0, 'sell_n': 0, 'sell_usd': 0.0, 'pp': {},
+                                   'mcap': d['mcap'], 'ind': d['ind'], 'last': d['d'], 'recent': []})
+        who = ' '.join((d['who'] or '').upper().split())
+        p = s['pp'].setdefault((who, d['tx']), {'usd': 0.0, 'w': 0.0, 'ceo': False})
+        p['usd'] += d['usd'] or 0
+        p['w'] = max(p['w'], role_w(d['role']))
+        p['ceo'] = p['ceo'] or bool(CEO_CFO_RE.search((d['role'] or '').lower()))
         if d['tx'] == 'Buy':
             s['buy_n'] += 1
             s['buy_usd'] += d['usd'] or 0
-            s['buyers'].add(d['who'])
-            s['buy_pts'] += pts(d)
-            if role_w(d['role']) == 1.5 and (d['usd'] or 0) >= 250_000:
-                s['top_buy'] = True
         else:
             s['sell_n'] += 1
             s['sell_usd'] += d['usd'] or 0
-            s['sell_pts'] += pts(d) * SELL_W
         s['last'] = max(s['last'] or '', d['d'] or '')
         if len(s['recent']) < 5:
             s['recent'].append([d['d'], d['who'], d['role'], 'B' if d['tx'] == 'Buy' else 'S', d['usd']])
     out = {}
     for t, s in by.items():
-        nb = len(s['buyers'])
+        buys = [p for (w, tx), p in s['pp'].items() if tx == 'Buy']
+        sells = [p for (w, tx), p in s['pp'].items() if tx != 'Buy']
+        buy_pts = sum(pts_usd(p['usd'], p['w']) for p in buys)
+        sell_pts = sum(pts_usd(p['usd'], p['w']) for p in sells) * SELL_W
+        nb = sum(1 for p in buys if p['usd'] >= 10_000)
+        top_buy = any(p['ceo'] and p['usd'] >= 250_000 for p in buys)
         bonus = CLUSTER[3] if nb >= 3 else CLUSTER.get(nb, 0.0)
-        score = s['buy_pts'] + bonus - s['sell_pts']
+        score = buy_pts + bonus - sell_pts
         out[t] = {
-            'score': round(score, 2), 'buy_pts': round(s['buy_pts'] + bonus, 2), 'sell_pts': round(s['sell_pts'], 2),
+            'score': round(score, 2), 'buy_pts': round(buy_pts + bonus, 2), 'sell_pts': round(sell_pts, 2),
             'buy_n': s['buy_n'], 'buyers': nb, 'buy_usd': round(s['buy_usd']), 'sell_n': s['sell_n'],
-            'sell_usd': round(s['sell_usd']), 'cluster': nb >= 2, 'top_buy': s['top_buy'],
-            'small': bool(s['mcap'] and s['mcap'] < 3e8), 'mcap': s['mcap'], 'ind': s['ind'], 'last': s['last'],
+            'sell_usd': round(s['sell_usd']), 'cluster': nb >= 2, 'top_buy': top_buy,
+            'small': not s['mcap'] or s['mcap'] < 3e8, 'mcap': s['mcap'], 'ind': s['ind'], 'last': s['last'],
             'recent': s['recent'],
         }
     return out
 
 
-def write_signal(hub, ledger, today):
+def write_signal(hub, ledger, today, warn=None):
     sig = signal(ledger.get('rows', []), today)
     fh = load(os.path.join(hub, 'core/data/fh_insider.json'), {}).get('data', {})
     for t, f in fh.items():  # TOP100은 Finnhub 90일 요약을 곁에 붙여 교차 확인(점수엔 안 씀)
@@ -249,10 +283,10 @@ def write_signal(hub, ledger, today):
     obj = {
         'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'source': 'Finviz 내부자 거래(SEC Form 4)',
         'order': 'O-hq-내부자매수', 'mode': 'shadow', 'window_days': WIN_DAYS,
-        'rule': '한 건=직책가중×min(log10(금액/1만$),3) · 매수 합+집단가점(2명 1.5·3명+ 3) − 매도 합×0.25 · '
-                '직책 CEO·CFO·사장·회장 1.5/임원·이사 1.0/10%대주주 0.6 — 사전등록 core/factors/candidates.md I1',
+        'rule': '사람별 30일 합 → 직책가중×min(log10(금액/1만$),3) · 매수자 합+집단가점(1만$+ 매수자 2명 1.5·3명+ 3) − 매도자 합×0.25 · '
+                '직책 CEO·CFO·사장·회장 1.5(부사장·부회장 제외)/임원·이사 1.0/10%대주주 0.6 — 사전등록 core/factors/candidates.md I1',
         'note': '그림자 — 앱 화면엔 "참고"로만, 점수 반영은 I1 시험 통과 뒤. small=시총 3억$ 미만(잡음 주의)',
-        'picks': picks[:40], 'count': len(sig), 'data': sig,
+        'ledger_at': ledger.get('at'), 'warn': warn or [], 'picks': picks[:40], 'count': len(sig), 'data': sig,
     }
     save(os.path.join(hub, 'core/data/insider_signal.json'), obj)
     return obj
@@ -265,29 +299,34 @@ def main():
     a = ap.parse_args()
     today = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).date()
     lpath = os.path.join(a.hub, 'core/data/fv_insider.json')
-    ledger = load(lpath, {'rows': []})
+    ledger = load(lpath, {'rows': []}, strict=True)
+    warn = []
     if a.cmd == 'collect':
         got, srcs = [], []
-        for tc in (1, 2):
+        for tc, nm in ((1, '매수'), (2, '매도')):
             try:
-                rows, src = fetch(tc)
+                rows, src, w = fetch(tc)
                 got += rows
-                srcs.append('%s:%d' % (src, len(rows)))
+                srcs.append('%s:%s:%d' % (nm, src, len(rows)))
+                if w:
+                    warn.append('%s %s' % (nm, w))
             except Exception as e:  # noqa: BLE001
-                print(e, file=sys.stderr)
+                warn.append('%s 못 받음: %s' % (nm, e))
             time.sleep(2)
-        if not got:
-            print('받은 것 없음 — 장부 그대로, 건너뜀')
-            return 0
-        rows, added = merge(ledger, got, today)
-        ledger = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'source': 'Finviz insidertrading(tc=1 매수·tc=2 매도)',
-                  'got': srcs, 'keep_days': KEEP_DAYS, 'sell_min_usd': SELL_MIN_USD, 'cols': COLS,
-                  'order': 'O-hq-내부자매수', 'rows': rows}
-        save(lpath, ledger)
-        print('받음 %s · 새 거래 %d · 장부 %d건' % (' '.join(srcs), added, len(rows)))
-    obj = write_signal(a.hub, ledger, today)
+        for w in warn:
+            print(w, file=sys.stderr)
+        if got:
+            rows, added = merge(ledger, got, today)
+            ledger = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'source': 'Finviz insidertrading(tc=1 매수·tc=2 매도)',
+                      'got': srcs, 'warn': warn, 'keep_days': KEEP_DAYS, 'sell_min_usd': SELL_MIN_USD, 'cols': COLS,
+                      'order': 'O-hq-내부자매수', 'rows': rows}
+            save(lpath, ledger)
+            print('받음 %s · 새 거래 %d · 장부 %d건' % (' '.join(srcs), added, len(rows)))
+        else:
+            print('받은 것 없음 — 장부 그대로, 신호만 30일 창으로 다시 계산')
+    obj = write_signal(a.hub, ledger, today, warn)
     print('신호 %d종목 · 점수 3+ (소형 제외) %d: %s' % (obj['count'], len(obj['picks']), ' '.join(obj['picks'][:12])))
-    return 0
+    return 1 if (a.cmd == 'collect' and len(warn) >= 2 and not ledger.get('rows')) else 0
 
 
 if __name__ == '__main__':
