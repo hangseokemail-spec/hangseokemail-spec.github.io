@@ -94,7 +94,9 @@ def _next_key(err):
     """크레딧·한도 오류면 다음 키로 넘기고 True. 다른 오류나 남은 키가 없으면 False."""
     code = getattr(err, "code", None)
     try:
-        body = err.read().decode("utf-8", "replace").lower() if hasattr(err, "read") else ""
+        raw = err.read() if hasattr(err, "read") else b""
+        err.read = lambda *a, _r=raw: _r      # 부른 쪽이 오류 글을 다시 읽을 수 있게
+        body = raw.decode("utf-8", "replace").lower()
     except Exception:
         body = ""
     credit = code == 402 or (code == 400 and ("credit" in body or "billing" in body)) or (code == 429 and "spend" in body)
