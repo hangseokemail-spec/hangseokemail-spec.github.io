@@ -11,13 +11,15 @@
     python3 core/brief/tools/lock.py --lock [--date D] [--src 파일|폴더]   합침·숫자 끼움·예측 등록 → locked/
     python3 core/brief/tools/lock.py --revise [--date D] --src 파일 [--why 이유]   공개 판 수정판('수정판 HH:MM')
     python3 core/brief/tools/lock.py --lock --deadline [--date D]   마감 잠금(석스님 12/7 20:15·21:05 — 창간호 12:00): 손 숫자·못 채운
-        사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 규칙값, 빈 칸은 '빠짐'으로 둔 채 잠근다. front 대기판이 아예 없어도
+        사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 코드판, 빈 칸은 '빠짐'으로 둔 채 잠근다. front 대기판이 아예 없어도
         코드 칸(숫자 띠·일정)만 든 front(_missing:true)로 잠근다 — 마감 잠금은 막는 검사 없이 반드시 잠금(옛 판으로 돌아가지 않음)
     공통: --out 폴더(쓰는 뿌리를 바꿈 — 시험용), --now 2026-12-08T08:20 (시각 고정 — 시험용)
 
 --src 는 시험 판(core/brief/sample/<날짜>.json — front·brief를 한 파일에 담은 것) 또는 front.json·brief.json이 든 폴더.
 숫자는 쓰는 글에 ⟦series|measure|fmt⟧ 토큰으로만 — 사실 칸에 토큰 아닌 숫자(%·$·bp·억·조 …)가 있으면 '손 숫자'로 막는다.
-코드는 판단 문장을 쓰지 않는다(15절): 판단(brief)이 끝내 없으면 규칙값 숫자만 싣고 brief.fallback='판단 빠짐'.
+코드는 판단 문장을 쓰지 않는다(15절): 판단(brief)이 끝내 없으면 빈 국면 칸만 싣고 by '코드판'·brief.fallback='판단 빠짐'.
+계약 2판(2026-12-09, 석스님 12/8 '모델 셋 폐지'): 노출(exposure)·todo는 없음 — 옛 대기판에 남아 있으면 잠글 때 걷어 내고 경고만.
+--pre 는 fred 계열(DGS2·DFF·DGS10)이 판 기준일 전날까지 장부에 없으면 경고하고 서버 feed-macro를 한 번 더 깨운다(12/8 판 asof 12/4·장부 12/3).
 검사 함수는 core/brief/tools/checks.py(B)가 있으면 그것을, 숫자 끼우기는 core/brief/numfill.py(B)가 있으면 그것을 쓴다.
 """
 import datetime as dt
@@ -74,8 +76,10 @@ BARE = re.compile(r'(?<![\w.⟦{])[-+−]?\d[\d,]*(?:\.\d+)?\s*(?:%p?|퍼센트|
 PROCESS_WORDS = ('Opus', 'Fable', '협의체')  # 독자 글에 만든 과정 낱말 금지(11/27 규칙) — 막음
 SOFT_WORDS = ('분석가', '편집장', '기자 ')  # '파월 의장'·'FOMC 위원'은 시장 낱말이라 빼고, 이 셋은 경고만
 GUIDE_WORDS = ('준비 중', '곧 공개', '안내:', '잠시 후')  # 15절 '안내 문구 쓰지 않음'
-MODELS = ('Keel', 'Alpha', 'Spinnaker')
-WAIT_BRIEF = {'2026-12-08': '12:00'}  # 판단을 마감까지 기다리는 날(창간호) — 그 밖의 날은 08:20에 판단이 없으면 바로 규칙값
+BY_OK = ('의장', '편집장 대체', '코드판', '규칙값')  # '규칙값'은 12/8 이전 옛 판 읽기용(새 판은 '코드판')
+GONE_KEYS = ('exposure', 'todo')  # 12/8 모델 셋 폐지 — 잠글 때 걷어 냄
+FRED_FRESH = ('DGS2', 'DFF', 'DGS10')
+WAIT_BRIEF = {'2026-12-08': '12:00'}  # 판단을 마감까지 기다리는 날(창간호) — 그 밖의 날은 08:20에 판단이 없으면 바로 코드판
 
 
 def P(*a):
@@ -170,7 +174,7 @@ def load_src():
             SRC_SAMPLE = True
         if 'front' in d or 'brief' in d:
             return d.get('front'), d.get('brief'), os.path.relpath(sp, ROOT)
-        return d, d.get('exposure') and d, os.path.relpath(sp, ROOT)  # 한 덩어리 판
+        return d, (d.get('regime') or d.get('exposure')) and d, os.path.relpath(sp, ROOT)  # 한 덩어리 판
     hd = os.path.join(ROOT, WR)
     return jload(os.path.join(hd, 'front.json')), jload(os.path.join(hd, 'brief.json')), os.path.relpath(hd, ROOT)
 
@@ -215,11 +219,11 @@ def check(front, brief, mode='pre'):
     """{'ok','errors','warns','stats','checks'} — errors는 --pre에서 막고, --lock은 HARD로 시작하는 것만 막는다."""
     err, warn = [], []
     ck = {'nums': 'ok', 'bare': 0, 'missing': 0, 'banned': 0, 'off_axis': 0, 'street_diff': 0, 'fringe': 0,
-          'blind': True, 'exposure_band': 'ok', 'predict': 'ok', 'contra': 'ok'}
+          'blind': True, 'predict': 'ok', 'contra': 'ok'}
     if not front:
         err.append('front 대기판 없음')
     if not brief:
-        (warn if mode == 'lock' else err).append('brief 대기판 없음' + (' — 규칙값 대체판(by:규칙값)' if mode == 'lock' else ''))
+        (warn if mode == 'lock' else err).append('brief 대기판 없음' + (' — 코드판 대체(by:코드판)' if mode == 'lock' else ''))
     f = front or {}
     b = brief or {}
     if f:
@@ -288,7 +292,7 @@ def check(front, brief, mode='pre'):
     # 손 숫자·숫자 빠짐 — 사실 칸은 막고, 나머지는 경고
     for part, doc in (('front', f), ('brief', b)):
         for path, t in texts(doc):
-            if META_KEYS.search(path) or (part == 'brief' and re.search(r'exposure\.\w+\.(rule|sib|brief|dev_pp)', path)):
+            if META_KEYS.search(path) or (part == 'brief' and re.search(r'(exposure\.\w+\.(rule|sib|brief|dev_pp)|ifthen\[\d+\]\.value)$', path)):
                 continue
             fact = part == 'front' and bool(FACT_KEYS.search(path))
             if MISSING in t:
@@ -317,26 +321,15 @@ def check(front, brief, mode='pre'):
     for w in GUIDE_WORDS:
         if w in reader:
             err.append(f"안내 문구 '{w}'(15절 — 쓰지 않음)")
-    # 노출(계약 4절 — 대기판은 dev_pp·why·pid만, brief = rule + dev_pp)
+    # Brief 머리(계약 2판 4절 — 노출·todo 폐지, 새 칸 검사는 checks.run이 fix·warn으로)
     if b:
-        if b.get('by') not in ('의장', '편집장 대체', '규칙값'):
-            err.append(f"brief.by {b.get('by')} — 의장·편집장 대체·규칙값")
+        if b.get('by') not in BY_OK:
+            err.append(f"brief.by {b.get('by')} — 의장·편집장 대체·코드판")
         if not isinstance(b.get('regime'), dict) or not b['regime'].get('name'):
-            (warn if b.get('by') == '규칙값' else err).append('brief.regime.name 빈 칸')
-        ex = b.get('exposure') or {}
-        for m in MODELS:
-            x = ex.get(m)
-            if not isinstance(x, dict):
-                err.append(f'exposure.{m} 없음'); ck['exposure_band'] = 'bad'; continue
-            try:
-                dv = float(x.get('dev_pp') or 0)
-            except (TypeError, ValueError):
-                err.append(f'exposure.{m}.dev_pp 숫자가 아님'); ck['exposure_band'] = 'bad'; continue
-            if abs(dv) > 10 + 1e-9:
-                (warn if mode == 'lock' else err).append(f'노출 {m}: dev_pp {dv:+g}%p(±10 넘음' + (' — 잠금 때 ±10으로 자름)' if mode == 'lock' else ')'))
-                ck['exposure_band'] = 'clip'
-            if dv and (not x.get('why') or not x.get('pid')):
-                err.append(f'노출 {m}: dev_pp {dv:+g}인데 why·pid 빈 칸'); ck['exposure_band'] = 'bad'
+            (warn if b.get('by') in ('코드판', '규칙값') else err).append('brief.regime.name 빈 칸')
+        for k in GONE_KEYS:
+            if k in b:
+                warn.append(f'brief.{k} — 모델 셋 폐지(12/8), 잠글 때 걷어 냄')
     # 예측 줄(계약 7절)
     preds = [p for p in (f.get('preds') or []) + (b.get('preds') or []) if isinstance(p, dict)]
     ids = {p.get('id') for p in preds}
@@ -349,7 +342,7 @@ def check(front, brief, mode='pre'):
         elif c.get('op') not in ('>=', '<=', '>', '<', '=='):
             err.append(f'예측 {p.get("id") or i}: op {c.get("op")} 모름'); ck['predict'] = 'bad'
     fork_pid = ((f.get('meaning') or {}).get('fork') or {}).get('pid') if isinstance((f.get('meaning') or {}).get('fork'), dict) else None
-    for pid in [fork_pid] + [x.get('pid') for x in ((b.get('exposure') or {}).values()) if isinstance(x, dict)]:
+    for pid in [fork_pid]:
         if pid and pid not in ids:
             warn.append(f'예측 id {pid}가 preds에 없음')
     if PREDICT and hasattr(PREDICT, 'check') and preds:
@@ -449,11 +442,8 @@ def numfill(doc, asof):
 
 # ───────────── 쓰기 ─────────────
 def rule_fallback():
-    """판단이 끝내 없을 때(계약 5절): 규칙값 토큰만, 문장 칸은 비움 — by:'규칙값', fallback:true."""
-    return {'regime': {'name': '', 'pctile': None, 'why': ''},
-            'exposure': {m: {'rule': f'⟦model:{m}|rule|num0⟧', 'sib': f'⟦model:{m}|sib|num0⟧', 'brief': None, 'dev_pp': 0, 'why': '', 'pid': None}
-                         for m in MODELS},
-            'by': '규칙값', 'fallback': True}
+    """판단이 끝내 없을 때(계약 5절): 문장 칸은 비움 — by:'코드판', fallback:true. 12/8 모델 셋 폐지로 노출 칸 없음."""
+    return {'regime': {'name': '', 'pctile': None, 'why': ''}, 'by': '코드판', 'fallback': True}
 
 
 def resolve(v, nums):
@@ -477,44 +467,17 @@ def resolve(v, nums):
         return None
 
 
-def fix_exposure(doc, warn):
-    """잠근 판의 노출은 모두 숫자: rule·sib는 nums에서, brief = rule + dev_pp(±10으로 자름). B의 checks.apply_exposure가 있으면 그것."""
-    if CHECKS and hasattr(CHECKS, 'apply_exposure'):
-        ex0 = (doc.get('brief') or {}).get('exposure') or {}
-        for m in MODELS:  # '{{nN}}' 꼴이 남았으면 숫자로 먼저
-            x = ex0.get(m)
-            if isinstance(x, dict):
-                for k in ('rule', 'sib'):
-                    if isinstance(x.get(k), str):
-                        x[k] = resolve(x[k], doc['nums'])
-        try:
-            doc['brief'], w = CHECKS.apply_exposure(doc['brief'])
-            warn += [f'노출: {x}' for x in w]
-            return
-        except Exception as e:  # noqa: BLE001
-            warn.append(f'apply_exposure 실패 — 내 계산으로: {type(e).__name__}')
-    ex = (doc.get('brief') or {}).get('exposure') or {}
-    for m in MODELS:
-        x = ex.get(m)
-        if not isinstance(x, dict):
-            continue
-        rule = resolve(x.get('rule'), doc['nums'])
-        sib = resolve(x.get('sib'), doc['nums'])
-        try:
-            dv = float(x.get('dev_pp') or 0)
-        except (TypeError, ValueError):
-            dv = 0.0
-        if abs(dv) > 10:
-            warn.append(f'노출 {m}: dev_pp {dv:+g} → {10 if dv > 0 else -10:+d}으로 자름')
-            dv = 10.0 if dv > 0 else -10.0
-        if rule is None:
-            warn.append(f'노출 {m}: 규칙값을 못 찾음(model:{m}|rule) — 노출 칸 숫자 빠짐')
-            x.update({'rule': None, 'sib': sib if isinstance(sib, list) else None, 'brief': None, 'dev_pp': dv})
-            continue
-        if x.get('brief') not in (None, '') and resolve(x.get('brief'), doc['nums']) not in (None, rule + dv):
-            warn.append(f'노출 {m}: brief와 rule+dev_pp가 어긋남 — dev_pp가 이김')
-        x.update({'rule': round(rule, 1), 'sib': sib if isinstance(sib, list) else None,
-                  'brief': round(max(0.0, min(100.0, rule + dv)), 1), 'dev_pp': dv})
+def strip_gone(brief, warn):
+    """12/8 모델 셋 폐지: 옛 대기판에 남은 exposure·todo를 걷어 낸다(공개 판에 싣지 않음) → 새 brief."""
+    if not isinstance(brief, dict):
+        return brief
+    gone = [k for k in GONE_KEYS if k in brief]
+    if gone:
+        warn.append(f'모델 셋 폐지(12/8) — brief.{"·".join(gone)} 걷어 냄')
+        brief = {k: v for k, v in brief.items() if k not in GONE_KEYS}
+    if brief.get('by') == '규칙값':
+        brief['by'] = '코드판'
+    return brief
 
 
 def register_preds(doc, ed):
@@ -556,25 +519,8 @@ def register_preds(doc, ed):
 
 
 def log_deviation(doc, ed):
-    """이탈 장부 core/brief/deviation.jsonl(모델마다 하루 한 줄). 시험은 안 씀."""
-    if REH or doc.get('sample'):
-        return 0
-    ex = (doc.get('brief') or {}).get('exposure') or {}
-    p = os.path.join(OUT, 'core', 'brief', 'deviation.jsonl')
-    old = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
-    rows = []
-    for m in MODELS:
-        x = ex.get(m)
-        if isinstance(x, dict) and x.get('rule') is not None and f'"ed": "{ed}", "model": "{m}"' not in old:
-            rows.append({'ed': ed, 'model': m, 'rule': x['rule'], 'sib': x.get('sib'), 'brief': x.get('brief'), 'dev_pp': x.get('dev_pp'),
-                         'why': x.get('why') or None, 'pid': x.get('pid'), 'by': (doc.get('brief') or {}).get('by'),
-                         'at': NOW.isoformat(timespec='minutes')})
-    if rows:
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'a', encoding='utf-8') as fh:
-            for r in rows:
-                fh.write(json.dumps(r, ensure_ascii=False) + '\n')
-    return len(rows)
+    """이탈 장부(core/brief/deviation.jsonl)는 12/8 모델 셋 폐지로 더 쓰지 않는다 — 옛 줄은 기록으로 남김."""
+    return 0
 
 
 def envelope(front, brief, state, src_doc=None):
@@ -633,12 +579,49 @@ def skip_day():
     return False
 
 
+def fred_fresh(res):
+    """fred 계열(DGS2·DFF·DGS10)이 판 기준일 전날까지 장부에 없으면 경고 + 서버 feed-macro를 한 번 더 깨움(신호 파일). 막지 않음."""
+    asof = SRC_ASOF or TD.get('asof')
+    if not asof:
+        return
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'data'))
+        import ledger as L  # noqa: E402
+        want = (dt.date.fromisoformat(asof) - dt.timedelta(days=1)).isoformat()
+        late = []
+        for sid in FRED_FRESH:
+            rows = L.get_series(f'fred:{sid}') or []
+            last = max((r.get('date') or '' for r in rows if isinstance(r, dict)), default='')
+            if last < want:
+                late.append(f'{sid} {last or "없음"}')
+    except Exception as e:  # noqa: BLE001 — 장부 없는 자리(클라우드)에서는 건너뜀
+        res['warns'].append(f'fred 지난 값 검사 건너뜀: {type(e).__name__}'[:120])
+        return
+    if not late:
+        return
+    res['warns'].append(f'fred 지난 값 — {", ".join(late)} (기준일 {asof} 전날 {want}까지 필요) · feed-macro 다시 깨움')
+    res.setdefault('checks', {})['fred_late'] = late
+    if REH or arg('--src'):
+        return
+    rr = os.environ.get('RUNNER_ROOT')  # 서버 실행기 안에서만: state/queue/<작업> 표시 = 한 번 더 줄 세움(runner.py due 'queue')
+    if not rr:
+        res['warns'].append('feed-macro 깨우기 건너뜀(서버 실행기 밖)')
+        return
+    try:
+        q = os.path.join(rr, 'state', 'queue')
+        os.makedirs(q, exist_ok=True)
+        open(os.path.join(q, 'feed-macro'), 'w').write(NOW.isoformat(timespec='minutes') + ' brief --pre fred 지난 값\n')
+    except OSError as e:
+        res['warns'].append(f'feed-macro 깨우기 실패: {type(e).__name__}')
+
+
 def cmd_pre():
     if skip_day():
         return 0
     front, brief, where = load_src()
     res = check(front, brief, 'pre')
     res['src'] = where
+    fred_fresh(res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
     return 0 if res['ok'] else 1
@@ -652,13 +635,13 @@ def lock_doc(front, brief, where, state, sd=None):
             try:
                 brief = CHECKS.rule_only_brief()
             except Exception as e:  # noqa: BLE001
-                pre_warn.append(f'rule_only_brief 실패 — 규칙값 토큰으로: {type(e).__name__}')
+                pre_warn.append(f'rule_only_brief 실패 — 빈 코드판으로: {type(e).__name__}')
         brief = brief or rule_fallback()
-        pre_warn.append('brief 대기판 없음 — 규칙값 대체판(by:규칙값)')
+        pre_warn.append('brief 대기판 없음 — 코드판 대체(by:코드판)')
+    brief = strip_gone(brief, pre_warn)
     doc = envelope(front, brief, state, sd)
     doc, nums, nerr, left = numfill(doc, doc['asof'])
     doc['nums'] = dict(doc.get('nums') or {}, **nums)
-    fix_exposure(doc, pre_warn)
     res = check(doc['front'], doc['brief'], 'lock')
     res['warns'] = pre_warn + res['warns']
     for e in nerr:
@@ -743,8 +726,8 @@ def cmd_lock():
         save_check({'ok': False, 'errors': ['front 대기판 없음'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
         return 1
     if not brief and ED in WAIT_BRIEF and '--deadline' not in A and not REH and not arg('--src'):
-        # 창간호(석스님 12/7 20:15): 판단이 오면 그때 잠그고, 10:00 마감 잠금까지 없을 때만 규칙값 대체판
-        print(f'brief 대기판 없음 — 창간호는 {WAIT_BRIEF[ED]} 마감까지 판단을 기다림(그때 규칙값 대체판)')
+        # 창간호(석스님 12/7 20:15): 판단이 오면 그때 잠그고, 10:00 마감 잠금까지 없을 때만 코드판 대체
+        print(f'brief 대기판 없음 — 창간호는 {WAIT_BRIEF[ED]} 마감까지 판단을 기다림(그때 코드판 대체)')
         save_check({'ok': False, 'errors': ['brief 대기판 없음(창간호 마감 전 — 기다림)'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
         return 1
     doc, res, hard = lock_doc(front, brief, where, 'locked', src_doc())
@@ -756,9 +739,8 @@ def cmd_lock():
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
     jsave(LOCKED, doc)
     np_ = register_preds(doc, ED)
-    nd = log_deviation(doc, ED)
-    print(f'잠금 · {os.path.relpath(LOCKED, OUT)} · 숫자 {len(doc["nums"])} · 못 채움 {doc["checks"]["left_tokens"]} · 예측 등록 {np_} · 이탈 기록 {nd}'
-          + (' · 판단 빠짐(규칙값)' if doc['brief'].get('by') == '규칙값' else '') + (f" · 남은 고칠 것 {len(doc['checks']['soft'])}" if doc['checks']['soft'] else ''))
+    print(f'잠금 · {os.path.relpath(LOCKED, OUT)} · 숫자 {len(doc["nums"])} · 못 채움 {doc["checks"]["left_tokens"]} · 예측 등록 {np_}'
+          + (' · 판단 빠짐(코드판)' if doc['brief'].get('by') in ('코드판', '규칙값') else '') + (f" · 남은 고칠 것 {len(doc['checks']['soft'])}" if doc['checks']['soft'] else ''))
     return 0
 
 

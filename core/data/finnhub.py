@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finnhub(finnhub.io) 무료 API → 공동 데이터 풀 그림자 — O-hq-핀허브(2026-12-03).
 
-  python3 core/data/finnhub.py earnings --hub .   # 실적 발표 일정(오늘~+14일, 미국 동부 날짜) → core/data/earnings_cal.json
+  python3 core/data/finnhub.py earnings --hub .   # 실적 발표 일정(7일 전~+14일, 미국 동부 날짜 — 지난 발표 실제치 포함, 12/8) → core/data/earnings_cal.json
   python3 core/data/finnhub.py reco --hub .       # TOP100 애널리스트 추천 추세(최근 4달) → core/data/fh_reco.json
   python3 core/data/finnhub.py insider --hub .    # TOP100 내부자 거래(최근 90일 요약·최근 5건) → core/data/fh_insider.json
   python3 core/data/finnhub.py weekly --hub .     # reco + insider
@@ -105,7 +105,8 @@ def do_earnings(hub, k):
     syms = set(top100())
     d0 = us_today()
     d1 = d0 + dt.timedelta(days=14)
-    j, err = call('/calendar/earnings', {'from': d0.isoformat(), 'to': d1.isoformat()}, k)
+    db = d0 - dt.timedelta(days=7)  # 12/8 브리프 모델 폐지 일감 6: 지난 발표 실제치(epsActual·revenueActual)도 받게 7일 전부터
+    j, err = call('/calendar/earnings', {'from': db.isoformat(), 'to': d1.isoformat()}, k)
     if j is None:
         print('실적 일정 실패 — 오늘 건너뜀:', err)
         return 0
@@ -116,7 +117,7 @@ def do_earnings(hub, k):
         s = r.get('symbol')
         keep.append([r.get(c) for c in cols] + [s in syms])  # 무료 응답은 2주 수백 건 — 다 남김(12/3 시험 7일 174건)
     keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
-    out = head('earnings_calendar', {'from': d0.isoformat(), 'to': d1.isoformat(), 'total': len(rows),
+    out = head('earnings_calendar', {'from': db.isoformat(), 'to': d1.isoformat(), 'today': d0.isoformat(), 'total': len(rows),
                                      'kept': len(keep), 
                                      'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
                                      'cols': cols + ['top100'], 'rows': keep,

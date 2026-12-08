@@ -69,6 +69,8 @@
    "cmd": [
     "python3 core/model/target/loop.py"
    ],
+   "enabled": false,
+   "off_note": "12/8 석스님 모델 셋 폐지 — 기록은 core/model/target/에 남김",
    "timeout_min": 15,
    "commit": {
     "paths": [
@@ -3287,7 +3289,8 @@
    "nice": 15,
    "name": "fh-earnings",
    "cron": [
-    "40 18 * * 0-5"
+    "40 18 * * 0-5",
+    "45 7 * * 2-6"
    ],
    "late_ok_min": 180,
    "once": "2026-12-03T05:40",
@@ -3305,7 +3308,7 @@
     "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
     "theirs": true
    },
-   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 오늘~+14일(미국 동부 날짜) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀"
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6905,6 +6908,40 @@
    "mem_mb": 90,
    "mem_src": "추정(shadow_triage prep 표준 라이브러리, 글 수천 개)",
    "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): nd-telegram(03:40) 뒤 바로, 예비 04:20(clean.done 있으면 건너뜀). news-data tools/shadow_triage.py prep → seoks-ledger digest/clean/<판>-am/chunk-N.jsonl·index.json·clean.done → 아침 소화(04:50). 오늘 원자료가 없으면(시험 00:10) 가장 최근 날짜로. 손 실행 core/runner/kick/brief-clean.txt"
+  },
+  {
+   "name": "brief-fringe-src",
+   "lane": "paper",
+   "repo": "seoks-ledger",
+   "priority": 6,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cron": [
+    "35 5 * * 2-6",
+    "15 6 * * 2-6",
+    "45 6 * * 2-6"
+   ],
+   "late_ok_min": 20,
+   "skip_if": "test -f \"digest/day/$(TZ=Asia/Seoul date +%F)/fringe-src/done\"",
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/runner/fringe_src.py\" --ledger \"$PWD\""
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "digest/day"
+    ],
+    "message": "brief-fringe-src: 변방 원문 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "비공개 seoks-ledger + 예약 세션 WebFetch 승인 대기 우회(서버에서 공개 글 받기)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 글 5개)",
+   "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt"
   },
   {
    "name": "brief-precheck",

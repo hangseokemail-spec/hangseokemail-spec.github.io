@@ -1,4 +1,6 @@
-# 석스 브리프 계약서 (1판, 2026-12-07 20:15)
+# 석스 브리프 계약서 (2판, 2026-12-09 — 1판 2026-12-07 20:15)
+
+> **2판 2026-12-09 — 모델 셋 폐지**(석스님 12/8 10:06 "모델 3개는 다 빼자", 결정 D-hq-2026-12-08-1): `brief.exposure`·`todo`·`model:` 토큰·`rule` measure·이탈 장부(`deviation.jsonl`)·`checks.exposure_band`를 없앴다. Brief 필수는 `regime`·`by`(+ `by:"의장"`이면 `ifthen` 검사), 판단이 끝내 없을 때의 대체는 `by:"코드판"`(옛 `규칙값`은 읽기만). 옛 대기판에 `exposure`·`todo`가 남아 있으면 `lock.py`가 잠글 때 걷어 내고 경고만 낸다. 금리 예측 계열은 하나로: **예측·채점은 `fred:` 계열(`fred:DGS10` 등), 화면 숫자는 시세 풀 별칭(`us10y`)**.
 
 이 한 장이 석스 브리프·석코노미의 **경로·칸 이름·숫자 토큰·시각·코드 이름의 원본**이다. 근거는 `core/council/2026-12-05-two-papers/runbook/RUNBOOK.md` 1절 판정표 1~20(맨 위 석스님 결정 12/5 10:27이 우선) → `final-v2.md` → S1·S2·S3. **이 계약서와 설계서(S1·S2·S3)가 다르면 이 계약서를 따른다.** 화면(A)·공정(B)·서버(C)는 여기 이름만 쓴다.
 
@@ -45,12 +47,12 @@
  "rehearsal":false, "sample":false,
  "revisions":[{"at":"09:12","what":"핫이슈 3 숫자 고침"}],
  "nums":{"n1":{"v":6870.4,"unit":"pt","asof":"2026-12-04","src":"야후(시세 풀)"}},
- "checks":{"nums":"ok","bare":0,"missing":0,"banned":0,"off_axis":3,"street_diff":1,"fringe":5,"blind":true,"exposure_band":"ok","predict":"ok"},
+ "checks":{"nums":"ok","bare":0,"missing":0,"banned":0,"off_axis":3,"street_diff":1,"fringe":5,"blind":true,"ifthen":"ok","predict":"ok","preds_n":4,"card_repeat":0},
  "front":{…3절…}, "brief":{…4절…}}
 ```
 | 칸 | 필수 | 뜻 |
 |---|---|---|
-| `v` | 필수 | 계약 판 번호(지금 1) |
+| `v` | 필수 | 겉봉 판 번호(지금 1 — 계약 2판에도 겉봉 모양은 같음) |
 | `edition` | 필수 | 발행일 KST |
 | `no` | 필수 | 호수 = `editions/index.json` 길이 + 1 (`release.py`가 매김) |
 | `asof` | 필수 | 숫자 기준 미국 거래일(`today.py`의 asof). 시험 판 2026-12-04, 1호 2026-12-07 (판정 17) |
@@ -66,7 +68,7 @@
 |---|---|---|
 | 숫자 | 글 속 `⟦…⟧` 토큰, `nums:{}` | `{{nN}}` + `nums.nN` |
 | `no` | 0(모름) | `release.py`가 매김 |
-| `exposure.*` | `rule`·`sib` 토큰, `brief:null`, `dev_pp` 손 숫자 | 모두 숫자 |
+| `ifthen[].value` | 숫자(손 숫자 허용 — 이 칸만) | 그대로 |
 | `street[].target_chg_pct` | 카드 토큰 `⟦card:<id>#n1|…|pct1⟧` 또는 null | `{{nN}}` 또는 null |
 | `checks` | `{}` | `lock.py`가 채움 |
 | `_시험판` | 시험 판에만 있는 설명 칸(화면은 무시, `sample:true`면 '시험 판' 띠) | — |
@@ -74,7 +76,7 @@
 
 ## 3. Front 원고 칸 (S2 이름, 판정 5·9)
 
-`front` 필수: `summary`·`meaning`·`hot`(8)·`street`(3)·`contra`. 선택: `ticker`·`calendar`·`preds`.
+`front` 필수: `summary`·`meaning`·`hot`(7~12)·`contra`. 선택: `ticker`·`calendar`·`preds`·`street`(12/8 폐지 — 있어도 무시) + 2판 선택 칸 넷 `debate`·`cal_look`·`desk_reads`·`earn`(아래 표 끝).
 
 | 칸 | 필수 | 모양·규칙 |
 |---|---|---|
@@ -90,6 +92,10 @@
 | `ticker` | 선택 | 숫자 띠 `[{label,tok}]` (기본 S&P500·나스닥100·미10년·VIX·원/달러) |
 | `calendar` | 선택 | `[{date,time,what}]` (코드) |
 | `preds` | 선택(있으면 검사) | 7절 예측 줄 배열. Front에서 쓴 것 |
+| `debate` | 선택(2판) | 오늘의 논쟁 `{q, sides[{who,claim}]}` — 편집장. 숫자는 토큰 |
+| `cal_look` | 선택(2판) | 7일 큰 일정 한 줄씩 `{<키>: "무엇을 볼지"}` — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…) 또는 실적 티커(`AVGO`…) |
+| `desk_reads` | 선택(2판) | Desk 숫자의 뜻 한 줄 `{us10y·dxy·spx·ndx·kospi·wti·gold·copper·odds: "…"}` — 손 숫자 없이(VIX·하이일드는 Wind 몫) |
+| `earn` | 선택(2판) | 실적·어닝콜 한 줄 `[{sym,line}]` — 화면 Front '실적·어닝콜' 표(코드, `brief/desk.js`) 아래에 붙음 |
 
 **`hot[i]`**
 | 칸 | 필수 | 규칙 |
@@ -113,19 +119,20 @@
 
 ## 4. Brief 원고 칸 (S2 이름, 판정 6)
 
-`brief` 필수: `regime`·`exposure`(셋)·`by`. 선택: `todo`·`yesterday`·`seats`·`fallback`·`preds`·`locked_seat`.
+`brief` 필수: `regime`·`by`. 의장 판(`by:"의장"`)이면 `ifthen`도 검사(fix 등급 — 08:30을 막지 않음). 선택: `signals`·`noise`·`review`(12/8 12:25 폐지 — 있으면 모양만)·`yesterday`·`seats`·`split`(폐지 — 있어도 무시)·`fallback`·`preds`·`locked_seat`. **폐지(2판)**: `exposure`·`todo`.
 
 | 칸 | 필수 | 모양·규칙 |
 |---|---|---|
 | `regime` | 필수 | `{name,pctile,why}` — `pctile`은 토큰 또는 null |
-| `exposure.Keel` / `.Alpha` / `.Spinnaker` | 필수, 셋 다 | `{rule,sib,brief,dev_pp,why,pid}` — `rule`(규칙값 %)·`sib`=[최소,중간,최대](형제 규칙, 없으면 null)·`brief`(우리 값 %)·`dev_pp`=brief−rule, **\|dev_pp\| ≤ 10**(넘으면 lock이 잘라내고 경고)·`why`(이탈 이유, dev_pp≠0이면 필수)·`pid`(반증 예측 id, dev_pp≠0이면 필수). 이름: Keel=방어·Alpha=중립·Spinnaker=공격 |
-| 대기판에서 쓰는 법 | 필수 | 분석가·의장은 **`dev_pp`(판단, 손 숫자 허용 — 이 칸만)와 `why`·`pid`만** 쓴다. `rule`·`sib`는 토큰 `⟦model:Keel|rule|num0⟧`·`⟦model:Keel|sib|num0⟧`(코드가 `core/model/target/today.json`에서 끼움), `brief`는 비우거나 null — `lock.py`가 `brief = rule + dev_pp`로 계산해 잠근 판에는 숫자로 넣는다. 둘 다 썼는데 어긋나면 `dev_pp`가 이긴다 |
-| `todo` | 선택 | 오늘 할 일(있을 때만) `[문장]`. 행동 조언은 Brief에만 |
+| `signals[]` | 선택 | `[{what,why}]` 3개 — 신호는 왜 중요한가 |
+| `noise[]` | 선택 | `[{what,why}]` 2~3개 — 소음은 왜 흘려도 되나 |
+| `ifthen[]` | 의장 판이면 검사(fix) | `[{kind,series,op,value,by,if,then}]` 4~6줄(3줄 미만 fix) — `kind`는 `watch`·`falsify`(**falsify 2줄 이상**, 아니면 fix), `series` ∈ `spx·ndx·vix·us10y·hy·dxy·wti·gold·kospi`, `op` ∈ `>= <= > <`, `value` 숫자, `by` 미국 거래일 `YYYY-MM-DD` — 어긋나면 fix. `then`에 매수·매도·비중 낱말은 금지어(`banned`, fix). 문턱은 지금 값에서 1년 변동 폭 안쪽. 화면(`brief/desk.js`)이 매일 거리·발동을 잰다 |
+| `review` | 선택(폐지 12/8 12:25) | `{title, parts[{h, body[]}]}` — 있으면 비었을 때 fix, 합계 2,200자 넘으면 warn |
 | `yesterday` | 선택 | 어제 판단 성적 `{text,hit,n}` (코드) |
 | `seats` | 선택 | 분석가 자리 요약 `[{seat:"A·B·C",line}]` |
-| `by` | 필수 | `의장` · `편집장 대체` · `규칙값`(판단 빠짐) |
-| `fallback` | 선택 | 대체판이면 true. `by:"규칙값"`이면 문장 칸은 비우고 화면이 '판단 빠짐' 표기(코드는 문장을 쓰지 않음) |
-| `preds` | 선택(있으면 검사) | 7절 예측 줄 |
+| `by` | 필수 | `의장` · `편집장 대체` · `코드판`(판단 빠짐 — 옛 판의 `규칙값`도 읽음) |
+| `fallback` | 선택 | 대체판이면 true. `by:"코드판"`이면 문장 칸은 비우고 화면이 '판단 빠짐' 표기(코드는 문장을 쓰지 않음) |
+| `preds` | 선택(있으면 검사) | 7절 예측 줄. 판 전체(front+brief) 하루 5건 이하 — 6건 넘으면 warn |
 | `locked_seat` | 선택 | 보유 잠금 칸 자리표시 `{vault:"core/brief/vault/<판>.json"}`. **서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 칸 자체를 넣지 않는다.** 화면은 이 칸이 없으면 아무것도 그리지 않는다(안내 문구 없음) |
 
 ## 5. 시각표 (화~토 KST, 판정 11·14·15·20)
@@ -137,7 +144,7 @@
 | 05:40 | 의미 쓰기(기자 6) | 예약 ② `40 5 * * 2-6` | `draft/<날짜>/` → `hold/<날짜>/front.json` 07:40 |
 | 06:57 | 판단·1면(편집장·분석가 3·의장) | 예약 ③ `57 6 * * 2-6` | `hold/<날짜>/brief.json` 08:05, front.meaning |
 | 08:05 · 08:12 | `brief-precheck` = `lock.py --pre` | 서버 | `check/<날짜>-0805.json` |
-| **08:20** | `brief-lock` = `lock.py --lock` (합침·numfill·예측 등록·이탈 장부) | 서버 | `locked/<날짜>.json` |
+| **08:20** | `brief-lock` = `lock.py --lock` (합침·옛 칸 걷기·numfill·예측 등록) | 서버 | `locked/<날짜>.json` |
 | 08:22~12:10 | `brief-switch` — **12/8 한정**, `locked/2026-12-08.json`이 있고 `checks` 통과면 그 즉시 `wip/brief-switch` 합침. 아니면 기다림(옛 Bridge 공개는 12/7 21:04 폐지, `bridge-release`는 main에서 끔) | 서버 | `switch.json` |
 | 08:27 | `brief-release` = `release.py` | 서버 | `editions/<판>.json`·`index.json`·`hub.json`·`vault/` |
 | **08:30** | 공개(배포 정시 창 08:25~08:35) | 서버 deploy-site | — |
@@ -145,15 +152,15 @@
 | 18:50 (월~금) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
 | 토 08:32 → 08:35 → 09:50 → 09:57 → 10:00 | week 묶음 → 석코노미 제작(예약 ④ `35 8 * * 6`) → `seokonomy-lock` → `seokonomy-release` → 공개 | 서버·예약 | `core/seokonomy/…` |
 
-- **12/8 창간호만** 늦어도 된다(마감 12:00 — 12/7 21:05, `brief-lock-deadline`이 Front 원고가 없어도 코드 칸 + 규칙값으로 반드시 잠금): 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
+- **12/8 창간호만** 늦어도 된다(마감 12:00 — 12/7 21:05, `brief-lock-deadline`이 Front 원고가 없어도 코드 칸 + 코드판으로 반드시 잠금): 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
 - 12/8 1호용 리포트 카드: 12/8 00:10 소화를 **실전 pm 한 번**(A 2·B 5)으로 → `digest/day/2026-12-08/pm.json` (판정 20).
-- 판단이 08:10까지 없으면 편집장 대체(`by:"편집장 대체"`), 그래도 없으면 `lock.py`가 규칙값 숫자만(`by:"규칙값"`, 문장 없음).
+- 판단이 08:10까지 없으면 편집장 대체(`by:"편집장 대체"`), 그래도 없으면 `lock.py`가 빈 국면 칸만(`by:"코드판"`, 문장 없음).
 
 ## 6. 숫자 토큰 (판정 7)
 
 **쓰는 글(초안·대기판)** — `⟦series|measure|fmt⟧`
-- `series`: `px:<티커>`(시세 풀 종가, 예 `px:^GSPC` `px:NVDA` `px:KRW=X`) · `fred:<id>` · `ecos:<id>` · `json:<core/series 파일 이름>#<키 경로>`(점 경로 `board.wti.value`는 hist로 전체 measure, 이력 없는 칸은 `last`만이고 기준일 뒤 값이면 빠짐) · `model:<Keel|Alpha|Spinnaker>` · `card:<event_id>#<n>` 또는 `card:<event_id>|nN|fmt`(카드 nums의 n번째 — **1부터**, 원문 숫자) · `card:<event_id>|target_chg_pct|pct1`(report 칸). registry 등록 원천(예 `dram:`) 중 값이 서버 전용인 것은 거절(B 12/7). 별칭은 `series_map.json`의 키(예 `spx`→`px:^GSPC`)로 써도 된다.
-- `measure`: `last`(값) · `d1`(전일 대비) · `d5` · `d20` · `ytd` · `pctile1y` · `date`(기준일) · 모델은 `rule` · 카드는 생략 가능.
+- `series`: `px:<티커>`(시세 풀 종가, 예 `px:^GSPC` `px:NVDA` `px:KRW=X`) · `fred:<id>` · `ecos:<id>` · `json:<core/series 파일 이름>#<키 경로>`(점 경로 `board.wti.value`는 hist로 전체 measure, 이력 없는 칸은 `last`만이고 기준일 뒤 값이면 빠짐) · `card:<event_id>#<n>` 또는 `card:<event_id>|nN|fmt`(카드 nums의 n번째 — **1부터**, 원문 숫자) · `card:<event_id>|target_chg_pct|pct1`(report 칸). registry 등록 원천(예 `dram:`) 중 값이 서버 전용인 것은 거절(B 12/7). 별칭은 `series_map.json`의 키(예 `spx`→`px:^GSPC`)로 써도 된다.
+- `measure`: `last`(값) · `d1`(전일 대비) · `d5` · `d20` · `ytd` · `pctile1y` · `date`(기준일) · 카드는 생략 가능. (`model:` 계열·`rule` measure는 2판에서 폐지 — 만나면 '모델 셋 폐지(12/8)'로 거절)
 - `fmt`: `num0` · `num1` · `num2` · `pct1` · `pct2`(부호 붙임) · `bp`(금리 차 bp) · `usd` · `krw` · `date`(M/D).
 - 예: `S&P500은 ⟦px:^GSPC|last|num1⟧로 ⟦px:^GSPC|d1|pct1⟧ 움직였다.` · `미 10년물 ⟦fred:DGS10|last|num2⟧%(⟦fred:DGS10|d1|bp⟧)`.
 
@@ -175,7 +182,7 @@
  "check":{"series":"px:MU","op":">=","value":0,"by":"2026-12-15","measure":"rel","ref":"2026-12-07","vs":"px:SOXX"},
  "base":{"persist":true,"clim":0.53,"clim_n":750}}
 ```
-필수 `id·ed·area·seat·claim·horizon·confidence·check{series,op,value,by}`. `base`는 `predict.py check`가 넣음(선택). 풀에 없는 series는 거절. 시험 모드는 `area` 앞에 `rehearsal:`를 붙이고 outcomes에 넣지 않음.
+필수 `id·ed·area·seat·claim·horizon·confidence·check{series,op,value,by}`. `base`는 `predict.py check`가 넣음(선택). **금리 예측은 `fred:` 계열(`fred:DGS10`·`fred:DGS2`)로 걸고 채점한다**(화면 숫자는 시세 풀 `us10y` — 두 원천이 하루 어긋날 수 있어 예측·채점은 하나로, 2판). 이미 참(`base.persist:true`)이거나 확신이 평소 확률(`base.clim`)과 10%p 안쪽이면 warn. 풀에 없는 series는 거절. 시험 모드는 `area` 앞에 `rehearsal:`를 붙이고 outcomes에 넣지 않음.
 
 ## 8. 카드 (digest 카드 확장, 판정 8)
 
@@ -196,7 +203,11 @@
 | 변방 | 소화 `gist.fringe` 5건이 있고 분석가 C 자리 메모가 있음(`brief.seats`에 C) | `fringe` |
 | 블라인드 | Front 기자 입력(`draft/<날짜>/` 지시)에 보유·모델 포트 없음 — Front 원고에 `exposure`·보유 낱말 0 | `blind` |
 | 반대 리포트 | `street`에 `same_as_us:false` ≥ 1, 후보 0이면 `contra_none` 문구만 허용 | `street_diff` |
-| 노출 폭 | 모델 셋 모두 \|dev_pp\| ≤ 10, 이탈 시 `why`·`pid` | `exposure_band` |
+| 조건판 | 의장 판 `ifthen` 3줄 이상·falsify 2줄 이상·줄 모양(series·op·value·by)·`then` 행동 낱말 0 — 모두 fix(2판) | `ifthen` |
+| 총평 | `review`가 있으면 비지 않음(fix)·2,200자 안(warn) | — |
+| 예측 수 | 판 전체 6건 넘으면 warn('하루 5건 이하'), persist·평소 확률 10%p 안쪽 warn | `preds_n` |
+| 같은 이야기 | 같은 카드 id(`⟦card:…⟧`·`cards`)가 4칸 넘게 인용되면 warn | `card_repeat` |
+| fred 지난 값 | `lock.py --pre`: `fred:DGS2·DFF·DGS10`이 기준일 전날까지 장부에 없으면 warn + 서버 `feed-macro` 한 번 더(실행기 큐) | `fred_late` |
 | 숫자 | 사실 칸 손 숫자 0·`[숫자 빠짐]` 0 | `nums`·`bare`·`missing` |
 | 금지어 | Front에 비중·매수·매도 권유·목표가 숫자 0, 원문 통째 0 | `banned` |
 | 예측 | `preds` 모두 `predict.py check` 통과 | `predict` |
@@ -212,7 +223,8 @@
 | `core/brief/tools/predict.py check` | 7절 형식·풀 존재(12/8은 이것만) | B |
 | `core/brief/tools/brief_select.py slate·fringe·check·street` | 핫이슈 8·축 밖·변방 5·반대 리포트 후보. **파일 이름은 `select.py`가 아니라 `brief_select.py`**(B 12/7 — `select.py`가 같은 폴더에 있으면 select를 내장으로 안 넣은 파이썬에서 표준 모듈 select를 가려 subprocess가 깨짐). 지시문의 `select.py`는 이것으로 읽는다 | B |
 | `core/brief/tools/checks.py` | 9절 검사 모음(lock.py가 부름) | B |
-| `core/brief/tools/lock.py --pre / --lock / --revise` | 검사 / 잠금(합침·numfill·예측·이탈) / 수정판 | C |
+| `core/brief/tools/lock.py --pre / --lock / --revise` | 검사 / 잠금(합침·옛 칸 걷기·numfill·예측) / 수정판 | C |
+| 화면 코드 칸 `brief/desk.js` | 띠·일정·바늘·주도주·조건판 거리·Desk·실적 표 — 화면이 풀 파일을 직접 읽음(토큰 0). 의장·편집장은 이 숫자를 옮겨 적지 않는다 | A |
 | `core/brief/tools/release.py` | 잠근 판 → 공개 판·index·hub·vault | C |
 | 서버 작업 | `brief-clean`·`brief-precheck`(8:05·8:12)·`brief-lock`(8:20)·`brief-switch`(8:22, 12/8 한정)·`brief-release`(8:27), 토 `seokonomy-lock`(9:50)·`seokonomy-release`(9:57) | C |
 | 배포 한도 예외 경로 | `brief/** seokonomy/** core/brief/editions/** core/brief/hub.json core/seokonomy/issues/**` **만**(판정 16 — `core/brief/**` 전체는 넣지 않음) | C |
@@ -230,6 +242,6 @@
 
 ## 13. 선택으로 남긴 칸(1판)
 
-`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.todo·yesterday·seats·fallback·locked_seat` · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
+`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.yesterday·seats·fallback·locked_seat`(`todo`는 2판 폐지) · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
 
 - (12/7 전략실, 계정 B 검수) 예측 `by`가 미국 휴장일이면 채점은 그날 이전 마지막 거래일 값으로 한다. 쓰는 쪽은 거래일만 쓴다(RUN-front 규칙). 일별 계열 stale 기준은 그대로(하루 넘게) — 화면이 숫자마다 기준일을 보여 준다.

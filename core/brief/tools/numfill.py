@@ -5,7 +5,7 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
     ⟦series|measure|fmt⟧     예 ⟦spx|d1|pct1⟧ · ⟦px:MU|last|usd⟧ · ⟦us10y|d1|bp⟧ · ⟦json:us_vol#move|last|num1⟧
     ⟦card:<event_id>#N⟧ · ⟦card:<event_id>|nN|fmt⟧ · ⟦card:<event_id>|target_chg_pct|pct1⟧
                              소화 카드 nums의 N번째(1부터, 원문 숫자 그대로) 또는 report{} 칸
-    ⟦model:<Keel|Alpha|Spinnaker>|rule|num0⟧ · ⟦model:…|sib|num0⟧   규칙 모델 목표(core/model/target/today.json)
+    (⟦model:…⟧ 계열은 2026-12-08 석스님 '모델 셋 폐지'로 없앰 — 만나면 '모델 셋 폐지(12/8)'로 거절)
 08:20 잠금 때 fill()이 토큰을 {{n1}}·{{n2}}…로 바꾸고 doc['nums']['n1'] = {v, unit, asof, src, d(표시 문자열), fmt, tok, stale}를 채운다.
 화면은 {{nN}} 자리에 nums.nN.d(없으면 v+unit)를 넣는다. 못 찾은 토큰은 '[숫자 빠짐]'으로 바꾸고 errors에 남긴다(지어내지 않음).
 
@@ -14,10 +14,8 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
     fred: core/data/ledger.get_series(asof=...)            — 서버 장부
     ecos: 허브 core/series/ecos_<이름>.json rows
     json: 허브 core/series/<이름>.json (rows 또는 board[키]+hist[키], 점 경로 board.wti.value 도 됨)
-    model: 허브 core/model/target/today.json portfolios.<모델>.exposure(×100)·sib
     그 밖의 '원천:이름'이 core/series/registry.json에 있으면 서버 장부(ledger) — 단 series_map private_src(예 dram)는 거절(값은 서버에만).
 계열 별칭·단위·출처 표기는 core/brief/series_map.json(CONTRACT 1절).
-brief.exposure 안처럼 칸 값 전체가 토큰 하나면 {{nN}} 대신 숫자(또는 sib 목록)를 그대로 넣는다(잠근 판 '모두 숫자').
 
     python3 core/brief/tools/numfill.py fill  doc.json --asof 2026-12-04 [--cards am.json …] [--out filled.json]
     python3 core/brief/tools/numfill.py scan  doc.json            # 토큰 아닌 손 숫자 찾기(checks.py와 같은 함수)
@@ -39,9 +37,9 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 
 MAP_PATH = os.path.join(HUB, 'core', 'brief', 'series_map.json')
-MODEL_PATH = os.path.join(HUB, 'core', 'model', 'target', 'today.json')
 REGISTRY = os.path.join(HUB, 'core', 'series', 'registry.json')
-INLINE = ('brief.exposure',)
+INLINE = ()  # 칸 값 전체를 숫자로 바꿔 넣는 경로(옛 brief.exposure — 12/8 모델 셋 폐지로 비움)
+MODEL_GONE = '모델 셋 폐지(12/8) — model: 토큰은 쓰지 않음'
 SERIES_DIR = os.path.join(HUB, 'core', 'series')
 MISSING = '[숫자 빠짐]'
 TOK_RE = re.compile(r'⟦([^⟦⟧]{1,160})⟧')
@@ -350,43 +348,6 @@ def resolve_card(body, idx):
     return {'v': v, 'unit': u, 'asof': d, 'src': src, 'label': what, 'd': text, 'fmt': fmt or None}, None
 
 
-# ── 규칙 모델 ──
-_MODEL = None
-
-
-def resolve_model(body, asof):
-    """model:<이름>|rule|num0 → 규칙값 %(exposure×100), |sib → [최소,중간,최대] 또는 None(형제 규칙 아직 없음)."""
-    global _MODEL
-    parts = [x.strip() for x in body.split('|')]
-    name = parts[0][len('model:'):]
-    measure = parts[1] if len(parts) > 1 else 'rule'
-    if _MODEL is None:
-        try:
-            _MODEL = json.load(open(MODEL_PATH, encoding='utf-8'))
-        except (OSError, ValueError):
-            _MODEL = {}
-    p = (_MODEL.get('portfolios') or {}).get(name)
-    if p is None:
-        return None, f'모델 없음 {name}'
-    date = _MODEL.get('date')
-    if measure == 'rule':
-        e = p.get('exposure')
-        if not isinstance(e, (int, float)):
-            return None, f'{name} 규칙값 없음'
-        v = round(e * 100)
-        return {'v': v, 'unit': '%', 'asof': date, 'src': '규칙 모델(today.json)', 'label': f'{name} 규칙값', 'd': f'{v}%',
-                'stale': bool(date and asof and date < asof)}, None
-    if measure == 'sib':
-        sib = p.get('sib')
-        if isinstance(sib, dict):
-            sib = [sib.get('min'), sib.get('mid'), sib.get('max')]
-        if not sib:
-            return {'v': None, 'unit': '%', 'asof': date, 'src': '규칙 모델(today.json)', 'label': f'{name} 형제 규칙', 'd': '—', 'empty': True}, None
-        vals = [round(x * 100) if isinstance(x, (int, float)) and abs(x) <= 1.5 else x for x in sib]
-        return {'v': vals, 'unit': '%', 'asof': date, 'src': '규칙 모델(today.json)', 'label': f'{name} 형제 규칙', 'd': '·'.join(f'{x}%' for x in vals)}, None
-    return None, f'모델 measure 모름 {measure}'
-
-
 # ── 토큰 하나 ──
 def resolve(tok_body, asof, idx=None):
     """→ (num 또는 None, err)"""
@@ -396,7 +357,7 @@ def resolve(tok_body, asof, idx=None):
     if body.startswith('card:'):
         return resolve_card(body, idx or {})
     if body.startswith('model:'):
-        return resolve_model(body, asof)
+        return None, MODEL_GONE
     parts = [p.strip() for p in body.split('|')]
     if len(parts) == 2:
         parts.append('num2')
@@ -435,9 +396,7 @@ def lint_token(body):
         return None if ok and head.strip('#') else '카드 토큰 모양 ⟦card:<id>#N⟧ 또는 ⟦card:<id>|nN|fmt⟧'
     parts = [x.strip() for x in body.split('|')]
     if body.startswith('model:'):
-        if parts[0][6:] not in ('Keel', 'Alpha', 'Spinnaker'):
-            return f'모델 이름 모름 {parts[0][6:]}'
-        return None if len(parts) < 2 or parts[1] in ('rule', 'sib') else f'모델 measure는 rule·sib: {parts[1]}'
+        return MODEL_GONE
     if len(parts) == 2:
         parts.append('num2')
     if len(parts) != 3:
@@ -500,7 +459,7 @@ def tokens(doc):
 
 def fill(doc, asof_us, cards=None, inline=INLINE):
     """doc 안 모든 ⟦⟧ 토큰 → {{nN}}(등장 순서, 같은 토큰은 같은 nN). → (새 doc, nums{nN:{v,unit,asof,src,d,fmt,tok,stale}}, errors[{tok,path,why}])
-    inline 경로(기본 brief.exposure) 아래에서 칸 값 전체가 토큰 하나면 숫자(sib는 목록·없으면 null)를 그대로 넣는다."""
+    inline 경로(지금 없음 — 옛 brief.exposure) 아래에서 칸 값 전체가 토큰 하나면 숫자를 그대로 넣는다."""
     idx = card_index(cards if cards is not None else doc.get('cards') if isinstance(doc, dict) else None)
     nums = dict(doc.get('nums') or {}) if isinstance(doc, dict) else {}
     used = [int(k[1:]) for k in nums if re.fullmatch(r'n\d+', k)]
@@ -674,15 +633,14 @@ def selftest():
     doc = {'ed': '2026-12-08', 'hot': [{'fact': 'S&P는 ⟦spx|d1|pct2⟧, 종가 ⟦spx|last|num2⟧(⟦spx|date|date⟧). 다시 ⟦spx|d1|pct2⟧.',
                                         'numrow': [{'label': '10년물', 'tok': '⟦us10y|d1|bp⟧'}, {'label': '2년물', 'tok': '⟦us2y|last|pct2⟧'}],
                                         'meaning': '없는 ⟦px:ZZZZ|d1|pct1⟧ 와 카드 ⟦card:report:x#1⟧'}],
-           'brief': {'exposure': {'Keel': {'rule': '⟦model:Keel|rule|num0⟧', 'sib': '⟦model:Keel|sib|num0⟧', 'dev_pp': 3}}},
+           'brief': {'regime': {'name': '시험', 'why': '모델 ⟦model:Keel|rule|num0⟧'}},
            'nums': {}}
     cards = [{'id': 'card:report:x', 'nums': [{'v': '23.5', 'u': '%', 'what': 'HBM', 'date': '2026-12-07'}], 'src': [{'name': '갑증권'}]}]
     out, nums, errs = fill(doc, '2026-12-04', cards)
-    assert len(errs) == 1 and errs[0]['tok'] == 'px:ZZZZ|d1|pct1', errs
+    assert len(errs) == 2 and errs[0]['tok'] == 'px:ZZZZ|d1|pct1' and errs[1]['why'] == MODEL_GONE, errs   # 모델 토큰은 거절(12/8 폐지)
     assert len(nums) == 6, nums
-    ex = out['brief']['exposure']['Keel']
-    assert isinstance(ex['rule'], int) and ex['sib'] is None or isinstance(ex['sib'], list), ex
-    assert out['checks']['numfill']['inlined'] == 2
+    assert MISSING in out['brief']['regime']['why'] and lint_token('model:Keel|rule|num0') == MODEL_GONE
+    assert out['checks']['numfill']['inlined'] == 0
     f = out['hot'][0]['fact']
     assert f.count('{{n1}}') == 2 and '⟦' not in f, f
     assert nums['n1']['d'] == f'+{(last / (last - 1) - 1) * 100:.2f}%', nums['n1']
@@ -692,7 +650,7 @@ def selftest():
     assert nums['n6']['d'] == '23.5%' and nums['n6']['src'] == '갑증권'
     _, n7, e7 = fill({'x': '⟦card:report:x|n1|pct1⟧ ⟦dram:128gb_tlc|d20|pct1⟧'}, '2026-12-04', cards)
     assert n7['n1']['d'] == '+23.5%' and len(e7) == 1 and '공개 금지' in e7[0]['why'], (n7, e7)
-    assert MISSING in out['hot'][0]['meaning'] and out['checks']['numfill']['missing'] == 1
+    assert MISSING in out['hot'][0]['meaning'] and out['checks']['numfill']['missing'] == 2
     # 기준일 자르기: 12/3로 채우면 12/3 값
     _CACHE.clear()
     o2, n2, _ = fill({'x': '⟦spx|last|num0⟧ ⟦us2y|last|pct2⟧'}, '2026-12-03')

@@ -104,16 +104,12 @@ def market_open(now=None):
     return op <= n <= cl
 
 
-# ── 구독 종목(우선순위: 시장 ETF·모델 포트 ETF·규칙 모델 보유 → 시총 상위 100(TOP100·Picker) → 나머지 Picker) ──
+# ── 구독 종목(우선순위: 시장 ETF·ETF 묶음(core/model/universe.json) → 시총 상위 100(TOP100·Picker) → 나머지 Picker) ──
 def symbols():
     from collect import MARKET_ETF, us_universe
     first = list(MARKET_ETF)
     first += (jload(os.path.join(HUB, 'core/model/universe.json'), {}) or {}).get('etf', [])
-    for w in ((jload(os.path.join(HUB, 'core/model/target/live.json'), {}) or {}).get('w') or {}).values():   # 규칙 모델 셋 보유
-        first += list(w) if isinstance(w, dict) else []
-    for pf in ((jload(os.path.join(HUB, 'core/model/target/today.json'), {}) or {}).get('portfolios') or {}).values():
-        w = pf.get('w') or pf.get('weights') if isinstance(pf, dict) else None
-        first += list(w) if isinstance(w, dict) else []
+    # 규칙 모델 셋 보유(core/model/target/live·today.json)는 12/8 모델 셋 폐지로 뺌 — ETF 묶음(universe.json)과 TOP100만
     first += [x['t'] for x in (jload(os.path.join(HUB, 'chart/data/index.json'), {}) or {}).get('list', []) if x.get('top')]
     allu = us_universe(HUB)
     out, seen = [], set()

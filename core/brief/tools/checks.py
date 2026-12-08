@@ -3,15 +3,17 @@
 
     import sys; sys.path.insert(0, '<허브>/core/brief/tools'); import checks
     r = checks.run(front, brief, mode='pre'|'lock', gist=None, min_off=3, ed='2026-12-08', asof='2026-12-04', rehearsal=False)
-    r = {ok, fail:[{where,what,who}], warn:[…], fix:[…], checks:{nums,bare,missing,banned,off_axis,contra,street_diff,fringe,blind,exposure_band,predict}}
-    brief2, warns = checks.apply_exposure(brief)        # 잠금 때: brief = rule + dev_pp, |dev_pp|≤10 자름, 0~100 자름
-    brief3 = checks.rule_only_brief(today_json)          # 판단이 끝내 없을 때(by '규칙값') — 숫자만, 문장 없음
+    r = {ok, fail:[{where,what,who}], warn:[…], fix:[…], checks:{nums,bare,missing,banned,off_axis,contra,street_diff,fringe,blind,ifthen,predict,preds_n,card_repeat}}
+    brief3 = checks.rule_only_brief()                    # 판단이 끝내 없을 때(by '코드판') — 빈 국면 칸만, 문장 없음
+
+2판(2026-12-09, 석스님 12/8 '모델 셋 폐지' D-hq-2026-12-08-1): 노출(exposure)·모델 셋 검사는 없앰. 새 칸 검사(review·ifthen·예측 수·
+같은 카드 반복)는 모두 fix·warn — 08:30을 흔들지 않는다. 옛 판·대기판에 남은 exposure·todo는 lock.py가 잠글 때 걷어 낸다.
 
 규칙(코드는 판단 문장을 쓰지 않는다):
 - 사실 칸(hot[].fact·numrow)의 손 숫자·'[숫자 빠짐]'·남은 ⟦⟧ = 실패. 의미·반론·Brief 문장 칸은 경고.
 - mode='pre'(08:05·08:12)는 막지 않는다 — '고칠 것'은 fail(잠금 때 막힐 것) + fix(고치면 좋은 것). ok는 fail이 없는가.
 - mode='lock'(08:20)은 fail이 하나라도 있으면 ok=False. lock.py가 그때 무엇을 할지(그 줄 빼기·'빠짐' 표기)는 C 몫.
-- 판정 문장이 끝내 없으면: Front는 쓴 만큼만, Brief는 rule_only_brief(규칙값 숫자 + by '규칙값' + fallback) — 화면이 '판단 빠짐'을 붙인다.
+- 판정 문장이 끝내 없으면: Front는 쓴 만큼만, Brief는 rule_only_brief(빈 국면 칸 + by '코드판' + fallback) — 화면이 '판단 빠짐'을 붙인다.
 
     python3 core/brief/tools/checks.py <front.json> [<brief.json>] [--mode pre|lock] [--gist gist.json] [--min-off 3] [--ed …] [--asof …]
         (판 하나에 front·brief가 같이 있으면 파일 하나만) — 결과 JSON, 끝 코드 0 통과·1 실패
@@ -30,9 +32,15 @@ import numfill  # noqa: E402
 AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
 VIEWS = ('up', 'keep', 'down', 'new', 'none')
-MODELS = ('Keel', 'Alpha', 'Spinnaker')
-BAND_PP = 10
 MIN_OFF = 3
+BY_OK = ('의장', '편집장 대체', '코드판', '규칙값')  # '규칙값'은 12/8 이전 옛 판 읽기용
+IF_SERIES = ('spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi')
+IF_OPS = ('>=', '<=', '>', '<')
+REVIEW_MAX = 2200
+PREDS_WARN = 6      # 판 전체 예측이 이보다 많으면 경고('하루 5건 이하')
+CLIM_PP = 0.10      # 평소 확률(base.clim)과 확신 차가 이 안쪽이면 경고
+CARD_REPEAT = 4     # 같은 카드가 이보다 많은 칸에서 인용되면 경고('같은 이야기 반복')
+ACT_RE = re.compile(r'매수|매도|비중')
 TOKLEN = 6  # 의미 길이 셀 때 토큰·자리표 하나 = 6자
 # 금지어(Front): 행동 권유·비중·목표가 숫자 — 사건 서술('장중 매수세')은 막지 않는다
 BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
@@ -93,7 +101,7 @@ def hand_numbers(front, brief=None):
         for path, s in _walk({k: v for k, v in d.items() if k not in ('preds', 'nums', 'checks', 'calendar') and not k.startswith('_')}, part, []):
             if re.search(r'\.(url|link_url|pid|by|id|card|cards|axis|thr|window|broker|grade|view|target_dir)$', path) or re.search(r'numrow\[\d+\]\.label$', path):
                 continue
-            if re.search(r'exposure\.\w+\.(rule|sib|brief|dev_pp)', path):
+            if re.search(r'ifthen\[\d+\]\.value$', path):   # 조건판 문턱은 숫자 칸(계약 4절)
                 continue
             hits = numfill.bare_numbers(s)
             if hits:
@@ -130,7 +138,7 @@ def token_errors(front, brief, asof, cards=None):
                     num, err = numfill.resolve(t, asof, idx)
                 else:
                     err = numfill.lint_token(t)
-                if err and not (t.startswith('model:') and '|sib' in t):
+                if err:
                     (fail if is_fact_path(path) else warn).append((path, [f'⟦{t}⟧ {err}']))
     return fail, warn
 
@@ -269,88 +277,96 @@ def fringe_check(gist, brief):
     return out
 
 
-# ── Brief 노출 ──
+# ── Brief 새 칸(2판 — 모두 fix·warn) ──
 def _num(x):
     return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
-def exposure_check(brief, locked=False):
-    """→ (fail, fix, warn). 대기판은 rule·sib가 토큰이어도 됨. 잠근 판은 rule·brief 숫자."""
-    fail, fix, warn = [], [], []
-    ex = (brief or {}).get('exposure')
-    if not isinstance(ex, dict):
-        return [_f('brief.exposure', '노출 칸 빠짐', 'judge')], fix, warn
-    by = (brief or {}).get('by')
-    for m in MODELS:
-        e = ex.get(m)
-        w = f'brief.exposure.{m}'
-        if not isinstance(e, dict):
-            fail.append(_f(w, f'{m} 칸 빠짐', 'judge'))
-            continue
-        dp = e.get('dev_pp')
-        if dp in (None, ''):
-            dp = 0
-        if _num(dp) is None:
-            fail.append(_f(f'{w}.dev_pp', 'dev_pp는 숫자(%p)', 'judge'))
-            continue
-        if abs(dp) > BAND_PP:
-            (warn if locked else fix).append(_f(f'{w}.dev_pp', f'±{BAND_PP}%p 넘음({dp}) — 잠금 때 잘림', 'judge'))
-        if dp != 0 and by != '규칙값':
-            if not (e.get('why') or '').strip():
-                fix.append(_f(f'{w}.why', '이탈하면 이유 필수', 'judge'))
-            if not e.get('pid'):
-                fix.append(_f(f'{w}.pid', '이탈하면 반증 예측 id 필수', 'judge'))
-        if locked:
-            if _num(e.get('rule')) is None:
-                fail.append(_f(f'{w}.rule', '규칙값이 숫자가 아님(토큰 못 채움)', 'code'))
-            elif _num(e.get('brief')) is None:
-                fail.append(_f(f'{w}.brief', 'brief 숫자 없음(apply_exposure 안 돎)', 'code'))
-        else:
-            r = e.get('rule')
-            if not (_num(r) is not None or (isinstance(r, str) and TOK_RE.fullmatch(r.strip()))):
-                fix.append(_f(f'{w}.rule', 'rule은 토큰 ⟦model:…|rule|num0⟧', 'judge'))
-    return fail, fix, warn
+def _is_date(x):
+    return isinstance(x, str) and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', x.strip()))
 
 
-def apply_exposure(brief):
-    """잠금 때(numfill 뒤): brief = rule + dev_pp. |dev_pp|>10 자르고 경고, 0~100 밖 자르고 경고. → (brief, warns[str])"""
-    b = json.loads(json.dumps(brief))
-    warns = []
-    for m in MODELS:
-        e = (b.get('exposure') or {}).get(m)
-        if not isinstance(e, dict):
+def review_check(brief):
+    """review{title,parts[{h,body[]}]} — 12/8 12:25 총평 폐지(RUN-judge 0-0)라 칸이 있을 때만 모양을 본다. → (fix, warn)"""
+    fix, warn = [], []
+    rv = (brief or {}).get('review')
+    if rv in (None, '', {}, []):
+        return fix, warn
+    if not isinstance(rv, dict) or not (rv.get('title') or '').strip() or not isinstance(rv.get('parts'), list) or not rv['parts']:
+        fix.append(_f('brief.review', '총평 칸이 비었음 — 쓰지 않으면 칸을 빼기(title·parts[{h,body[]}])', 'judge'))
+        return fix, warn
+    n = 0
+    for i, pt in enumerate(rv['parts']):
+        if not isinstance(pt, dict) or not (pt.get('h') or '').strip() or not pt.get('body'):
+            fix.append(_f(f'brief.review.parts[{i}]', 'h·body 빠짐', 'judge'))
             continue
-        r = _num(e.get('rule'))
-        dp = _num(e.get('dev_pp')) if e.get('dev_pp') not in (None, '') else 0
-        if r is None or dp is None:
-            warns.append(f'{m}: rule·dev_pp 숫자 아님 — brief 계산 못 함')
+        body = pt['body'] if isinstance(pt['body'], list) else [pt['body']]
+        n += sum(_len(x) for x in body if isinstance(x, str))
+    if n > REVIEW_MAX:
+        warn.append(_f('brief.review', f'총평 {n}자 — {REVIEW_MAX:,}자 넘음', 'judge'))
+    return fix, warn
+
+
+def ifthen_check(brief):
+    """ifthen[] — 3개 미만·반증 2개 미만·줄 모양 = fix, then에 매수·매도·비중 = 금지어(banned, fail 아닌 fix). → (fix, banned)"""
+    fix, ban = [], []
+    it = (brief or {}).get('ifthen')
+    if not isinstance(it, list) or len(it) < 3:
+        fix.append(_f('brief.ifthen', f'조건판 3줄 이상(지금 {len(it) if isinstance(it, list) else 0})', 'judge'))
+        it = it if isinstance(it, list) else []
+    if it and sum(1 for x in it if isinstance(x, dict) and x.get('kind') == 'falsify') < 2:
+        fix.append(_f('brief.ifthen', '반증 줄(kind:falsify) 2개 이상', 'judge'))
+    for i, x in enumerate(it):
+        w = f'brief.ifthen[{i}]'
+        if not isinstance(x, dict):
+            fix.append(_f(w, '줄 모양이 아님', 'judge'))
             continue
-        if abs(dp) > BAND_PP:
-            warns.append(f'{m}: dev_pp {dp} → ±{BAND_PP}로 자름')
-            dp = BAND_PP if dp > 0 else -BAND_PP
-        v = r + dp
-        if v < 0 or v > 100:
-            warns.append(f'{m}: 규칙값 {r}+{dp}={v}가 0~100 밖 — 자름')
-            v = min(100, max(0, v))
-            dp = v - r
-        if _num(e.get('brief')) is not None and e['brief'] != v:
-            warns.append(f'{m}: 손으로 쓴 brief {e["brief"]} 대신 rule+dev_pp {v}(dev_pp가 이김)')
-        e['dev_pp'], e['brief'] = dp, v
-    return b, warns
+        bad = []
+        if x.get('kind') not in ('watch', 'falsify'):
+            bad.append('kind는 watch·falsify')
+        if x.get('series') not in IF_SERIES:
+            bad.append(f'series는 {"·".join(IF_SERIES)}')
+        if x.get('op') not in IF_OPS:
+            bad.append('op는 >= <= > <')
+        if _num(x.get('value')) is None:
+            bad.append('value는 숫자')
+        if not _is_date(x.get('by')):
+            bad.append('by는 YYYY-MM-DD')
+        for k in ('if', 'then'):
+            if not (x.get(k) or '').strip():
+                bad.append(f'{k} 빠짐')
+        if bad:
+            fix.append(_f(w, ' / '.join(bad), 'judge'))
+        m = ACT_RE.search(x.get('then') or '')
+        if m:
+            ban.append(_f(f'{w}.then', f'조건판 then에 행동 낱말 금지: "{m.group(0)}"', 'judge'))
+    return fix, ban
+
+
+def card_repeat(front, brief):
+    """같은 카드 id가 몇 칸(맨 위 칸 하나 = hot[i]·meaning·brief.signals[i] …)에서 인용되나 → warn 목록"""
+    seen = {}
+    for part, d in (('front', front), ('brief', brief)):
+        if not isinstance(d, dict):
+            continue
+        for path, s in _walk({k: v for k, v in d.items() if not k.startswith('_') and k not in ('nums', 'checks', 'preds')}, part, []):
+            m = re.match(r'([^.\[]+\.[^.\[]+(?:\[\d+\])?)', path)
+            slot = m.group(1) if m else path
+            ids = set()
+            for t in TOK_RE.findall(s):
+                if t.startswith('card:'):
+                    ids.add(re.split(r'[#|]', t, maxsplit=1)[0])
+            if re.search(r'\.(card|cards)(\[\d+\])?$', path) and s.startswith('card:'):
+                ids.add(re.split(r'[#|]', s, maxsplit=1)[0])
+            for c in ids:
+                seen.setdefault(c, set()).add(slot)
+    return [_f('cards', f'같은 카드 {c}가 {len(v)}칸에서 인용 — 같은 이야기 반복({", ".join(sorted(v)[:6])})')
+            for c, v in sorted(seen.items()) if len(v) > CARD_REPEAT]
 
 
 def rule_only_brief(today=None, regime_pctile=None):
-    """판단이 끝내 없을 때의 Brief — 규칙값 숫자만, 문장은 쓰지 않는다(by '규칙값', 화면이 '판단 빠짐' 표기)."""
-    if today is None or isinstance(today, str):
-        path = today or numfill.MODEL_PATH
-        today = json.load(open(path, encoding='utf-8'))
-    ex = {}
-    for m in MODELS:
-        p = (today.get('portfolios') or {}).get(m) or {}
-        r = round(p['exposure'] * 100) if isinstance(p.get('exposure'), (int, float)) else None
-        sib = p.get('sib')
-        ex[m] = {'rule': r, 'sib': sib if isinstance(sib, list) else None, 'brief': r, 'dev_pp': 0, 'why': '', 'pid': None}
-    return {'regime': {'name': '', 'pctile': regime_pctile, 'why': ''}, 'exposure': ex, 'by': '규칙값', 'fallback': True}
+    """판단이 끝내 없을 때의 Brief — 문장은 쓰지 않는다(by '코드판', 화면이 '판단 빠짐' 표기). 12/8 모델 셋 폐지로 노출 숫자도 없음."""
+    return {'regime': {'name': '', 'pctile': regime_pctile, 'why': ''}, 'by': '코드판', 'fallback': True}
 
 
 # ── 예측 ──
@@ -366,11 +382,33 @@ def predict_check(front, brief, ed=None, asof=None, rehearsal=None):
     ids = {p.get('id') for d in (front, brief) for p in ((d or {}).get('preds') or []) if isinstance(p, dict)}
     if fork.get('pid') and fork['pid'] not in ids:
         bad.append(_f('front.meaning.fork.pid', f'갈림길 예측 id가 preds에 없음: {fork["pid"]}', 'judge'))
-    for m in MODELS:
-        e = ((brief or {}).get('exposure') or {}).get(m) or {}
-        if e.get('pid') and e['pid'] not in ids:
-            bad.append(_f(f'brief.exposure.{m}.pid', f'반증 예측 id가 preds에 없음: {e["pid"]}', 'judge'))
     return bad
+
+
+def preds_load(front, brief, asof=None):
+    """예측 수·평소 확률 → warn 목록(판 전체 6건 넘음 · base.clim과 확신 차 10%p 안쪽 · persist:true)."""
+    import predict
+    out = []
+    lines = [(part, i, p) for part, d in (('front', front), ('brief', brief)) for i, p in enumerate((d or {}).get('preds') or []) if isinstance(p, dict)]
+    if len(lines) > PREDS_WARN:
+        out.append(_f('preds', f'예측 {len(lines)}건 — 하루 5건 이하(판 전체)', 'judge'))
+    for part, i, p in lines:
+        base = p.get('base') if isinstance(p.get('base'), dict) else None
+        if base is None and asof:
+            try:
+                ok, _, l2 = predict.check_line(json.loads(json.dumps(p)), asof=asof, with_base=True)
+                base = (l2 or {}).get('base') if ok else None
+            except Exception:  # noqa: BLE001 — 풀 없는 자리에서는 base 없이
+                base = None
+        if not isinstance(base, dict):
+            continue
+        w = f'{part}.preds[{i}]'
+        if base.get('persist') is True:
+            out.append(_f(w, '이미 참인 예측(persist:true) — 맞히기 쉬운 줄', 'judge'))
+        c, cl = _num(p.get('confidence')), _num(base.get('clim'))
+        if c is not None and cl is not None and abs((c if c <= 1 else c / 100) - cl) < CLIM_PP:
+            out.append(_f(w, f'확신과 평소 확률(clim {cl})이 10%p 안쪽 — 새 정보가 없는 줄', 'judge'))
+    return out
 
 
 # ── 한 번에 ──
@@ -422,21 +460,34 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     ch['fringe'] = 'ok' if not fr else 'short'
     warn += fr
     if brief is not None:
-        ef, ex, ew = exposure_check(brief, locked)
-        fail += ef
-        fix += ex
-        warn += ew
-        ch['exposure_band'] = 'ok' if not (ef or ex or ew) else ('fail' if ef else 'fix')
-        if brief.get('by') not in ('의장', '편집장 대체', '규칙값'):
-            fix.append(_f('brief.by', "by는 '의장'·'편집장 대체'·'규칙값'", 'judge'))
+        if brief.get('by') not in BY_OK:
+            fix.append(_f('brief.by', "by는 '의장'·'편집장 대체'·'코드판'", 'judge'))
         if not isinstance(brief.get('regime'), dict):
             fail.append(_f('brief.regime', '국면 칸 빠짐', 'judge'))
+        if 'exposure' in brief or 'todo' in brief:
+            warn.append(_f('brief.exposure', '모델 셋 폐지(12/8) — exposure·todo 칸은 쓰지 않음(잠글 때 걷어 냄)', 'judge'))
+        rf, rw = review_check(brief)
+        fix += rf
+        warn += rw
+        if brief.get('by') == '의장':
+            itf, itb = ifthen_check(brief)
+            fix += itf + itb
+            ch['ifthen'] = 'ok' if not itf else 'fix'
+            ch['banned'] = ch.get('banned', 0) + len(itb)
+        else:
+            ch['ifthen'] = 'skip'
     else:
-        warn.append(_f('brief', 'Brief 원고 없음 — 잠금 때 규칙값 대체(rule_only_brief)', 'judge'))
-        ch['exposure_band'] = 'none'
+        warn.append(_f('brief', 'Brief 원고 없음 — 잠금 때 코드판 대체(rule_only_brief)', 'judge'))
+        ch['ifthen'] = 'none'
     pb = predict_check(front, brief, ed, asof, rehearsal)
     ch['predict'] = 'ok' if not pb else 'fail'
     (fail if locked else fix).extend(pb)
+    pl = preds_load(front, brief, None if locked else asof)
+    ch['preds_n'] = sum(len((d or {}).get('preds') or []) for d in (front, brief))
+    warn += pl
+    cr = card_repeat(front, brief)
+    ch['card_repeat'] = len(cr)
+    warn += cr
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 
@@ -464,14 +515,26 @@ def selftest():
     lk = json.loads(json.dumps(front))
     lk['hot'][1]['fact'][0] = '지수는 [숫자 빠짐] 움직였다.'
     assert any('숫자 못 채움' in x['what'] for x in run(lk, brief, mode='lock')['fail'])
-    # 노출: rule+dev_pp, 자르기
+    # 2판 새 칸: 조건판·총평·예측 수·같은 카드 반복(모두 fix·warn)
     b = json.loads(json.dumps(brief))
-    for m, (r_, d_) in zip(MODELS, ((40, 0), (60, 15), (3, -5))):
-        b['exposure'][m].update(rule=r_, dev_pp=d_, why='x', pid='P-brief-2026-12-08-2')
-    b2, ws = apply_exposure(b)
-    assert b2['exposure']['Keel']['brief'] == 40 and b2['exposure']['Alpha']['brief'] == 70 and b2['exposure']['Alpha']['dev_pp'] == 10
-    assert b2['exposure']['Spinnaker']['brief'] == 0 and len(ws) == 2, ws
-    assert not exposure_check(b2, locked=True)[0]
+    b.pop('exposure', None)
+    b['by'] = '의장'
+    b['ifthen'] = [{'kind': 'falsify', 'series': 'us10y', 'op': '<=', 'value': 4.85, 'by': '2026-12-14', 'if': 'a', 'then': '해석을 고친다'},
+                   {'kind': 'watch', 'series': 'sox', 'op': '=>', 'value': 'x', 'by': '12/14', 'if': 'b', 'then': '비중을 줄인다'}]
+    rb2 = run(front, b, mode='pre', ed='2026-12-08', rehearsal=True)
+    wh = [x['what'] for x in rb2['fix']]
+    assert any('3줄 이상' in x for x in wh) and any('반증 줄' in x for x in wh) and any('series는' in x and 'value는 숫자' in x for x in wh), wh
+    assert any('행동 낱말' in x for x in wh) and rb2['checks']['ifthen'] == 'fix'
+    assert not [x for x in rb2['fail'] if 'ifthen' in x['where'] or 'exposure' in x['where']], rb2['fail']
+    b['review'] = {'title': '총평', 'parts': [{'h': '하나', 'body': ['가' * 2300]}]}
+    assert any('2,200자' in x['what'] for x in run(front, b, mode='pre', ed='2026-12-08', rehearsal=True)['warn'])
+    b['review'] = {}
+    assert not any('review' in x['where'] for x in run(front, b, mode='pre', ed='2026-12-08', rehearsal=True)['fix'])
+    many = {'preds': [{'id': f'P-{i}', 'confidence': 0.6, 'base': {'clim': 0.55 if i == 0 else 0.2, 'persist': i == 1}} for i in range(7)]}
+    pw = [x['what'] for x in preds_load(many, None)]
+    assert any('7건' in x for x in pw) and any('persist' in x for x in pw) and any('clim 0.55' in x for x in pw), pw
+    rep = {'hot': [{'fact': [f'⟦card:report:x#{i}⟧'], 'cards': ['card:report:x']} for i in range(5)]}
+    assert card_repeat(rep, None) and not card_repeat({'hot': rep['hot'][:4]}, None)
     # 금지어·블라인드·안내 문구
     f3 = json.loads(json.dumps(front))
     f3['hot'][2]['meaning'] = '지금은 비중 확대 할 때다. 우리 보유 종목에 좋다. 자세한 내용은 준비 중'
@@ -481,8 +544,8 @@ def selftest():
     f4 = json.loads(json.dumps(front))
     f4['street'] = []   # 12/8 증권가 칸 폐지 — 없어도 실패가 아님
     assert not any('front.street' == x['where'] for x in run(f4, brief)['fail'])
-    rb = rule_only_brief({'portfolios': {'Keel': {'exposure': 0.4}, 'Alpha': {'exposure': 0.0}, 'Spinnaker': {'exposure': 0.25}}})
-    assert rb['by'] == '규칙값' and rb['exposure']['Spinnaker']['brief'] == 25 and rb['regime']['why'] == ''
+    rb = rule_only_brief()
+    assert rb['by'] == '코드판' and 'exposure' not in rb and rb['regime']['why'] == ''
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))
 
 

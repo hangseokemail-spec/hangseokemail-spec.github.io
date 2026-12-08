@@ -131,7 +131,7 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
         print('잠근 판 checks.ok가 false — 공개하지 않음(lock.py가 다시 잠글 것)')
         return 1
     miss = [k for k, v in (('front.summary', summary_of(lk)), ('meaning.line', title_of(lk)), ('hot', (lk.get('front') or {}).get('hot')),
-                           ('brief.exposure', (lk.get('brief') or {}).get('exposure'))) if not v]
+                           ('brief.regime', (lk.get('brief') or {}).get('regime'))) if not v]
     if miss and not (lk.get('checks') or {}).get('deadline'):
         print(f'잠근 판에 {"·".join(miss)}가 없음 — 공개하지 않음')
         return 1
