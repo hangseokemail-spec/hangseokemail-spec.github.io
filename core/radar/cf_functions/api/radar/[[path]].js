@@ -7,7 +7,7 @@ export async function onRequest(ctx) {
   const req = ctx.request;
   const u = new URL(req.url);
   const h = new Headers();
-  for (const k of ['cookie', 'content-type', 'accept', 'user-agent']) {
+  for (const k of ['cookie', 'content-type', 'accept', 'user-agent', 'x-claude-key']) {  // x-claude-key: 화면 설정에 넣은 키(서버가 그 요청에만 씀)
     const v = req.headers.get(k);
     if (v) h.set(k, v);
   }

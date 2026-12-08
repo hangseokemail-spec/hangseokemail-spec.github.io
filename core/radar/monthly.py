@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""실적 레이더 — 어닝콜 '한 말' 압축(최근 콜)과 월간 총평 (2026-12-08 석스님 15:19).
+
+석스님 말: "어닝콜 실적 발표에서 한 말은 최근 5개 회사 정도만 … 요약을 3~5줄 정도로 압축해서 분기 실적을 그대로 얘기하기 보다
+핵심 내용을 정리해서" · "한달 단위로 … 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고".
+
+  python3 core/radar/monthly.py --briefs            # 최근 콜 압축(새 콜만, 최근 12건까지 보관) → radar/briefs.json
+  python3 core/radar/monthly.py --month [YYYY-MM]   # 그 달 총평(기본: 지난달, 1일 아침 작업) → radar/monthly.json
+읽는 곳: 공개판 radar/index.html 안의 레이더 자료(R) — 숫자·주장·달라진 말·가이던스·경고·체인 자리(원문 녹취 아님).
+모델: core/models/roles.json — 압축은 work 등급, 총평은 judge 등급. 키는 서버 비밀값 ANTHROPIC_API_KEY(_B)만(값은 어디에도 안 씀).
+사용량: core/radar/api/runs/<월>/monthly-*.json(ask_usage.py가 'radar|api-card' 줄로 모음 — 레이더 몫 하루 15·월 150달러).
+공개 파일에는 한국어 요지만 둔다(녹취 문장 통째 금지, 인용은 넣지 않음).
+"""
+import argparse, datetime as dt, json, os, re, sys, time, urllib.request
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+API = 'https://api.anthropic.com/v1/messages'
+PRICE = {'claude-opus-5-5': (5, 25), 'claude-sonnet-5-5': (3, 15), 'claude-haiku-5-5': (1, 5), 'claude-fable-5-2': (15, 75)}
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def tier(name):
+    try:
+        return json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))['tiers'][name]['model']
+    except Exception:
+        return {'work': 'claude-sonnet-5-5', 'judge': 'claude-opus-5-5'}[name]
+
+
+def load_R():
+    s = open(os.path.join(HUB, 'radar', 'index.html'), encoding='utf-8').read()
+    i = s.find('R = {')
+    R, _ = json.JSONDecoder().raw_decode(s[i + 4:])
+    return R
+
+
+def keys():
+    return [k for k in (os.environ.get('ANTHROPIC_API_KEY', '').strip(), os.environ.get('ANTHROPIC_API_KEY_B', '').strip()) if k]
+
+
+RUNS = []
+
+
+def ask(model, system, user, max_tokens=2500):
+    last = None
+    for k in keys():
+        body = {'model': model, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}
+        req = urllib.request.Request(API, data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01'})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                res = json.loads(r.read().decode())
+        except Exception as e:
+            last = e
+            continue
+        u = res.get('usage') or {}
+        p = PRICE.get(model, (5, 25))
+        RUNS.append({'model': model, 'in': u.get('input_tokens', 0), 'out': u.get('output_tokens', 0),
+                     'usd': round(u.get('input_tokens', 0) / 1e6 * p[0] + u.get('output_tokens', 0) / 1e6 * p[1], 4)})
+        return ''.join(c.get('text', '') for c in res.get('content', []) if c.get('type') == 'text')
+    raise RuntimeError(f'API 호출 실패: {last}')
+
+
+def jfrom(t):
+    m = re.search(r'\{.*\}', t, re.S)
+    return json.loads(m.group(0)) if m else {}
+
+
+def card_digest(c, short=False):
+    """모델에 줄 회사 카드 요지(숫자·주장·달라진 말 — 원문 녹취 아님)."""
+    n = c.get('numbers') or {}
+    d = {'회사': c.get('ko'), '티커': c.get('ticker'), '분기': c.get('period'), '발표일': c.get('call_date'),
+         '매출 성장(전년比 %)': n.get('rev_yoy'), '지난 분기 매출 성장': n.get('rev_yoy_prev'), '매출총이익률': n.get('gm'),
+         '이익률 변화(bp)': n.get('gm_chg_bp'), '다음 분기 전망': n.get('guide_dir'), '발표 다음 날 주가(%)': (c.get('reaction') or {}).get('d1'),
+         '달라진 말': [x.get('text') for x in (c.get('changed') or [])][:4],
+         '경영진 주장': [f"[{x.get('topic', '')}] {x.get('text')}" for x in (c.get('claims') or [])][: (4 if short else 8)],
+         '가이던스': [f"{g.get('item')}: {g.get('value')} ({g.get('vs_prev', '')})" for g in (c.get('guide') or [])][:5],
+         '경고': (c.get('warnings') or [])[:3], '공급 부족 언급': (c.get('signal') or {}).get('short_supply')}
+    return {k: v for k, v in d.items() if v not in (None, [], '')}
+
+
+SYS_BRIEF = ('너는 미국 기업 실적 콜을 읽고 한국 개인 투자자(병목 투자·AI 인프라→AI 활용 흐름을 보는 사람)에게 핵심만 전하는 편집자다. '
+             '분기 숫자를 늘어놓지 말고, 이번 콜에서 새로 알게 된 것·달라진 것·수요와 공급(병목)에 대한 신호·위험을 3~5줄로 압축한다. '
+             '한 줄은 완결된 한국어 문장(한다체), 40~80자. 매수·매도 권유 금지. 주어진 자료 밖의 숫자·사실을 지어내지 않는다. '
+             'JSON만: {"lines": ["…", "…", "…"], "tag": "수요↑|공급 부족|마진 압박|위험|혼조 중 하나"}')
+
+SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+             '주어진 회사 카드 요지(숫자·주장·달라진 말·가이던스·경고)만 근거로, 그 달까지 나온 어닝콜 결과를 종합한다. '
+             '구체적으로: 어디가 좋은가(회사·마디 이름과 근거), 어디가 문제인가, 어떤 위험이 커지는가, 병목이 어디에 있고 어디로 옮겨 가는가, 다음 달 확인할 것. '
+             '항목마다 근거 회사 이름을 붙인다. 지어낸 숫자 금지, 매수·매도 권유 금지, 한다체. '
+             'JSON만: {"title": "한 문장 제목", "summary": "3문장 이내 총평", "good": ["…"], "bad": ["…"], "risk": ["…"], '
+             '"bottleneck": ["…"], "watch": ["…"]} — 목록마다 3~6개, 각 60~120자.')
+
+
+def chain_of(c):
+    return f"{c.get('chain') or ''}/{c.get('node') or ''}"
+
+
+def do_briefs(R, keep=12, limit=8):
+    out_p = os.path.join(HUB, 'radar', 'briefs.json')
+    old = {}
+    if os.path.exists(out_p):
+        try:
+            old = {b['key']: b for b in json.load(open(out_p, encoding='utf-8')).get('items', [])}
+        except Exception:
+            old = {}
+    C = R.get('companies') or {}
+    rep = sorted([c for c in C.values() if c.get('status') == 'reported' and c.get('call_date')], key=lambda c: c['call_date'], reverse=True)[:keep]
+    items, made = [], 0
+    for c in rep:
+        key = f"{c['ticker']}|{c['call_date']}"
+        if key in old:
+            items.append(old[key])
+            continue
+        if made >= limit:
+            continue
+        txt = ask(tier('work'), SYS_BRIEF, json.dumps(card_digest(c), ensure_ascii=False), 900)
+        j = jfrom(txt)
+        lines = [l.strip() for l in (j.get('lines') or []) if l and l.strip()][:5]
+        if len(lines) < 3:
+            print(f'  {c["ticker"]}: 줄 수 모자람 — 건너뜀')
+            continue
+        items.append({'key': key, 'ticker': c['ticker'], 'ko': c.get('ko'), 'call_date': c['call_date'], 'period': c.get('period'),
+                      'node': chain_of(c), 'lines': lines, 'tag': j.get('tag', ''), 'model': tier('work'), 'made_at': now().isoformat(timespec='seconds')})
+        made += 1
+        print(f'  압축 {c["ticker"]} {c["call_date"]} ({len(lines)}줄)')
+    items.sort(key=lambda b: b['call_date'], reverse=True)
+    json.dump({'made_at': now().isoformat(timespec='seconds'), 'items': items[:keep]}, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'briefs: 새로 {made}건, 모두 {len(items[:keep])}건 → radar/briefs.json')
+
+
+def do_month(R, month):
+    out_p = os.path.join(HUB, 'radar', 'monthly.json')
+    doc = {'months': []}
+    if os.path.exists(out_p):
+        try:
+            doc = json.load(open(out_p, encoding='utf-8'))
+        except Exception:
+            pass
+    C = R.get('companies') or {}
+    end = (dt.date.fromisoformat(month + '-01') + dt.timedelta(days=32)).replace(day=1)
+    rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
+    rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
+    user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
+    j = jfrom(ask(tier('judge'), SYS_MONTH, user, 4000))
+    if not j.get('title'):
+        raise RuntimeError('총평 형식이 틀림')
+    j.update({'month': month, 'n_calls': len(rep), 'through': max(c['call_date'] for c in rep) if rep else '', 'model': tier('judge'),
+              'made_at': now().isoformat(timespec='seconds')})
+    doc['months'] = [m for m in doc.get('months', []) if m.get('month') != month] + [j]
+    doc['months'].sort(key=lambda m: m['month'], reverse=True)
+    json.dump(doc, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'monthly {month}: 콜 {len(rep)}건 → radar/monthly.json')
+
+
+def save_runs(job):
+    if not RUNS:
+        return
+    d = os.path.join(HUB, 'core', 'radar', 'api', 'runs', f'{now():%Y-%m}')
+    os.makedirs(d, exist_ok=True)
+    usd = round(sum(r['usd'] for r in RUNS), 4)
+    json.dump({'job': 'monthly-' + job, 'at': now().isoformat(timespec='seconds'), 'usd': usd,
+               'tokens': {'in': sum(r['in'] for r in RUNS), 'out': sum(r['out'] for r in RUNS)}, 'calls': RUNS}, open(os.path.join(d, f'monthly-{job}-{now():%Y%m%d-%H%M%S}.json'), 'w'), ensure_ascii=False, indent=1)
+    print(f'사용: {len(RUNS)}회 ${usd}')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--briefs', action='store_true')
+    ap.add_argument('--month', nargs='?', const='last')
+    a = ap.parse_args()
+    if not keys():
+        print('API 키 없음 — 건너뜀')
+        return 0
+    R = load_R()
+    try:
+        if a.briefs:
+            do_briefs(R)
+        if a.month:
+            m = a.month
+            if m == 'last':
+                t = now().date()
+                # 1일~3일에 돌면 지난달, 그 밖(손으로 부름)은 이번 달(지금까지)
+                m = ((t.replace(day=1) - dt.timedelta(days=1)) if t.day <= 3 else t).strftime('%Y-%m')
+            do_month(R, m)
+    finally:
+        save_runs('briefs' if a.briefs and not a.month else 'month' if a.month and not a.briefs else 'both')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

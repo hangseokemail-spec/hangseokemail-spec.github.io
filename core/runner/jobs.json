@@ -7494,6 +7494,84 @@
    "mem_src": "추정(npm 설치)",
    "need_1201": "아니오",
    "note": "O-hq-제미나이CLI: 14:12 시험에서 줄 codex 사용자에 gemini 명령 없음 → 그 사용자 ~/.local에 npm으로 설치(루트 아님)하고 바로 시험. 로그인은 석스님 손(구글 계정)."
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "name": "radar-monthly",
+   "cron": [
+    "20 6 1 * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-monthly.txt"
+     ]
+    }
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/monthly.py --month"
+   ],
+   "timeout_min": 15,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "radar/monthly.json",
+     "core/radar/api/runs"
+    ],
+    "message": "실적 레이더 월간 어닝콜 총평 {kst_date}(서버 API judge 등급)"
+   },
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API 1번)",
+   "note": "석스님 12/8 15:19 \"한달 단위로 매월 초에 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고\" — 매달 1일 06:20 지난달 총평(손으로 깨우면 이번 달 지금까지). 화면 /radar/#calls"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "name": "radar-briefs",
+   "cron": [
+    "5 18 * * *",
+    "5 10 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-briefs.txt",
+      "radar/index.html"
+     ]
+    }
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/monthly.py --briefs"
+   ],
+   "timeout_min": 15,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "radar/briefs.json",
+     "core/radar/api/runs"
+    ],
+    "message": "실적 레이더 최근 어닝콜 압축 {kst_date}(서버 API work 등급, 새 콜만)"
+   },
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API 몇 번)",
+   "note": "석스님 12/8 15:19 \"어닝콜 실적 발표에서 한 말은 최근 5개 회사 정도만 … 요약을 3~5줄 정도로 압축\" — 새 콜만 압축(최근 12건 보관), 공개판이 바뀌면·매일 18:05·10:05."
   }
  ],
  "server": {

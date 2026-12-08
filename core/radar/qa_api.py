@@ -163,8 +163,8 @@ def api_key():
     return os.environ.get('ANTHROPIC_API_KEY', '').strip()
 
 
-def claude(block, model, timeout=90):
-    key = api_key()
+def claude(block, model, timeout=90, ukey=None):
+    key = ukey or api_key()
     if not key:
         raise RuntimeError('ANTHROPIC_API_KEY 없음')
     body = {'model': model, 'max_tokens': 4500, 'system': SYSTEM,
@@ -177,7 +177,7 @@ def claude(block, model, timeout=90):
     return jfrom(txt), res.get('usage') or {}
 
 
-def explain(store, key, n, model=None):
+def explain(store, key, n, model=None, ukey=None):
     """(상태 코드, 응답 dict)."""
     if not KEY_RE.match(key or '') or not (1 <= n <= 80):
         return 400, {'ok': False, 'error': '콜 id나 문답 번호가 틀림'}
@@ -210,7 +210,7 @@ def explain(store, key, n, model=None):
             return 200, {'ok': True, 'cached': True, 'model': d.get('model'), 'item': d['item']}
         return 503, {'ok': False, 'error': '다른 요청이 만드는 중 — 잠시 뒤 다시'}
     try:
-        if not store.take():
+        if not ukey and not store.take():   # 내 키로 부르면 서버 하루 한도에서 빼지 않음
             return 429, {'ok': False, 'error': f'오늘 한도 {store.cap}회를 다 씀'}
         model = model or model_name()
         block = {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'n': n, 'asker': b['asker'], 'firm': b['firm'],
@@ -218,14 +218,14 @@ def explain(store, key, n, model=None):
                            for i, t in enumerate(b['turns'])]}
         t0 = time.time()
         try:
-            out, usage = claude(block, model)
+            out, usage = claude(block, model, ukey=ukey)
             if not isinstance(out, dict) or not out.get('a_ko'):  # 잘리거나 모양이 틀리면 한 번 더(12/8 시험 KO n=2)
-                out, usage = claude(block, model)
+                out, usage = claude(block, model, ukey=ukey)
         except urllib.error.HTTPError as e:
-            store.give_back()
+            if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
         except Exception as e:
-            store.give_back()
+            if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 {type(e).__name__}'}
         if not isinstance(out, dict) or not out.get('a_ko'):
             return 502, {'ok': False, 'error': '모델 답 모양이 틀림'}
@@ -357,7 +357,13 @@ def serve(store, port, allow_origin, gate=None):
                 return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
             if path.endswith('/radar/me'):
                 return self._send(200, {'ok': True, 'unlocked': self._authed()})
-            if path.endswith('/radar/qa') or path.endswith('/radar/prepared'):
+            if path.endswith('/radar/prepared'):   # 준비 발언 요지는 공개(12/8 석스님 15:19 "어닝콜의 요지는 다 보여줘")
+                call = (q.get('call') or [''])[0]
+                if not KEY_RE.match(call):
+                    return self._send(400, {'ok': False, 'error': '콜 id가 틀림'})
+                pre = store.pre(call)
+                return self._send(200 if pre else 404, {'ok': bool(pre), 'items': (pre or {}).get('prepared') or []})
+            if path.endswith('/radar/qa'):
                 if not self._authed():
                     return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})
                 call = (q.get('call') or [''])[0]
@@ -370,7 +376,16 @@ def serve(store, port, allow_origin, gate=None):
                     n = int((q.get('n') or ['0'])[0])
                 except ValueError:
                     n = 0
-                code, obj = explain(store, call, n)
+                # 화면 설정의 모델(등급표 안의 것만)·석스님이 넣은 키(이 요청에만 씀, 저장·기록 안 함) — 12/8 15:19 "api를 옵션에서 넣을 수 있게 … 모델도 선택하게"
+                want = (q.get('model') or [''])[0]
+                try:
+                    allowed = {t.get('model') for t in json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))['tiers'].values()}
+                except Exception:
+                    allowed = set()
+                ukey = (self.headers.get('X-Claude-Key') or '').strip()
+                if ukey and not re.match(r'^sk-ant-[A-Za-z0-9_\-]{20,}$', ukey):
+                    ukey = ''
+                code, obj = explain(store, call, n, model=want if want in allowed else None, ukey=ukey or None)
                 return self._send(code, obj)
             return self._send(404, {'ok': False, 'error': '없는 길'})
 
