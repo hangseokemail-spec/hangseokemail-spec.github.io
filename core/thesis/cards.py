@@ -147,6 +147,12 @@ def card_semi():
                 'break': '−20% 이하이면서 한국 수출 조건과 겹침(임시: 4주 −10% 이하면 근처)',
                 'status': status(dv, lambda x: x <= -20 and ev is not None and ev < 0, lambda x: x <= -10),
                 'note': f'임시 — 기록이 12/2부터라 13주 대신 최근 {span}일 변화. 13주가 쌓이면(3월 초) 원래 판정으로'})
+    try:  # 12/9 O-hq-서버디램선행: 서버 RDIMM 현물 그림자 줄 — status '그림자'라 닿음·근처·자료 없음 셈에 안 들어감
+        import memory_srv
+        ind.append(memory_srv.indicator())
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'dram_srv', 'name': '서버 DDR5 RDIMM 32GB 현물 — 그림자', 'shadow': True, 'value': None,
+                    'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     days = []
     for s in AXES['semi']['inv_days']:
         inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')

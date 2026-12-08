@@ -278,6 +278,30 @@
    "note": "MLC 64Gb 8GBx8 현물 평균(tb_NationalFlashSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
   },
   {
+   "id": "dram:server_rdimm_contract",
+   "stage": "관찰",
+   "src": "trendforce",
+   "unit": "달러(32GB 환산)",
+   "freq": "월·분기",
+   "axis": [
+    "semi"
+   ],
+   "history": "2024~(제미나이 백필, 출처 달린 값만)",
+   "note": "서버 DDR5 RDIMM 계약가(TrendForce 월간 Server DIMM 요약 등) — 64GB 값은 32GB로 환산. 현물÷계약 비율의 분모. 값은 서버에만"
+  },
+  {
+   "id": "dram:server_rdimm_contract_qoq",
+   "stage": "관찰",
+   "src": "trendforce",
+   "unit": "% 전분기비",
+   "freq": "분기",
+   "axis": [
+    "semi"
+   ],
+   "history": "2024~(제미나이 백필)",
+   "note": "서버 DDR5 RDIMM 계약가 전분기 대비(값이 없고 변화율만 있을 때)"
+  },
+  {
    "id": "dram:slc_1gb_128mbx8",
    "stage": "관찰",
    "src": "dramexchange",

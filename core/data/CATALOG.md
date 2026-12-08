@@ -1,16 +1,17 @@
 # 자료 지도 — 어디에 뭐가 있나
 
-> 자동 생성 `core/tools/catalog.py` · 2026-12-09 06:19 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
+> 자동 생성 `core/tools/catalog.py` · 2026-12-09 06:40 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
 > **새 기능·새 앱을 만들 때는 먼저 이 지도를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청**(허브 `core/signal/hq/inbox/`). 새 원천을 붙이는 순서는 `core/data/README.md` 맨 위.
 
-## 요약 — 모두 109개
+## 요약 — 모두 111개
 | 미국 가격 | 국내 가격 | ETF | 매크로·유동성 | 심리·포지션 | 원자재 | 사건 확률 | 실적·기업 | 뉴스·리포트 | 문화·콘텐츠 |
 |---|---|---|---|---|---|---|---|---|---|
-| 6 | 3 | 6 | 40 | 18 | 2 | 4 | 15 | 8 | 7 |
+| 6 | 3 | 6 | 40 | 18 | 2 | 4 | 17 | 8 | 7 |
 
-상태: 공식 27 · 그림자 69 · 표시 전용 10 · 막힘 3 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
+상태: 공식 27 · 그림자 71 · 표시 전용 10 · 막힘 3 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
 
 ### 오늘 새로 들어온 것
+- `bundle:server-memory` 서버 메모리 묶음 — 서버 RDIMM 현물·DDR5 16Gb 칩 현물·서버 계약가·현물÷계약·관세청 반도체 수출(HS 8542)·대만 메모리 월매출 — 실적·기업, 그림자
 - `finviz_insider:fv_insider` 내부자 장내 매수 전부·매도 10만 달러 이상 최근 60일 장부(티커·이름·직책·날짜·단가·수량·금액·보유·SEC 원문·시총·업종) — 실적·기업, 그림자
 - `finviz_insider:insider_signal` 시장 전체 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점, 매수자 수·금액·최근 5건, TOP100은 Finnhub 90일 곁붙임) — 실적·기업, 그림자
 - `yf_est:yf_est` TOP100·레이더 명부 EPS 추정 추세(eps_trend 현재·7·30·60·90일 전)·수정 건수(eps_revisions 7·30일 상향·하향)·추정 요약(earnings_estimate 애널리스트 수·평균… — 실적·기업, 그림자
@@ -35,8 +36,8 @@
 ## 미국 가격 (6)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
-| `pool:live` 장중 지금 가격(공동 시세 풀 quote.json)<br>종목 131/131 | 공식 | 야후(공동 시세 풀) | 미국 장중 5분마다 | 서버 /srv/seoks/data/prices/quote.json | core/data/prices.py get_quote(['SPY'], max_age_min=10) | Seok's Picker, TOP100 | 2026-12-09 05:07 |
-| `pool:us_daily` 미국 일봉(공동 시세 풀 — 분할 반영 OHLC·조정가, 1985~)<br>종목 2023개(앱별 picker 544, stock 1619, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md | 공식 | 야후·네이버(공동 시세 풀) | 06:12·06:26 예비(묵은 것만)·07:40 예비(묵은 것만) | 서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json | core/data/prices.py get_daily(['SPY'], since='2020-01-01') | Seok's Bridge·그림자, Paper·SEOKONOMY·그림자, Seok's Picker·그림자, Seok's Stock·그림자, TOP100·그림자, 증시 풍향계·그림자 | 2026-12-08 07:41 |
+| `pool:live` 장중 지금 가격(공동 시세 풀 quote.json)<br>종목 131/131 | 공식 | 야후(공동 시세 풀) | 미국 장중 5분마다 | 서버 /srv/seoks/data/prices/quote.json | core/data/prices.py get_quote(['SPY'], max_age_min=10) | Seok's Picker, TOP100 | 2026-12-09 05:13 |
+| `pool:us_daily` 미국 일봉(공동 시세 풀 — 분할 반영 OHLC·조정가, 1985~)<br>종목 2023개(앱별 picker 544, stock 1619, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md | 공식 | 야후·네이버(공동 시세 풀) | 06:12·06:26 예비(묵은 것만)·07:40 예비(묵은 것만) | 서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json | core/data/prices.py get_daily(['SPY'], since='2020-01-01') | Seok's Bridge·그림자, Paper·SEOKONOMY·그림자, Seok's Picker·그림자, Seok's Stock·그림자, TOP100·그림자, 증시 풍향계·그림자 | 2026-12-09 06:28 |
 | `alpaca:us_daily` 풀 미국 종목 일봉(SIP raw) — 풀(야후) 같은 날 종가 0.3% 대조, 야후에 없는 날 = 대체 후보 | 그림자 | 알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용) (ALPACA_API_KEY_ID, ALPACA_API_SECRET) | 화~토 07:52 | core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일) | json core/data/alpaca/status.json · 코드 core/data/alpaca.py | 지휘 본부, TOP100 | 2026-12-08 09:12 |
 | `alpaca:us_live` 스냅샷 최근 체결(IEX) vs 풀 quote.json | 그림자 | 알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용) (ALPACA_API_KEY_ID, ALPACA_API_SECRET) | 화~토 00:35·02:35·04:35 | core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일) | json core/data/alpaca/status.json · 코드 core/data/alpaca.py | 지휘 본부 | 2026-12-08 09:12 |
 | `toss:us_daily` 토스 미국 일봉(수정주가 최근 5개)·종가 대조<br>야후 종가 교차 확인·실패 종목 보충. 공개에는 계산 결과만, 출처 '토스증권' | 그림자 | 토스증권 (TOSS_CLIENT_ID, TOSS_CLIENT_SECRET) | 화~토 06:07·06:20·07:05 | 서버 /srv/seoks/share/toss/latest/us_daily.json · 비공개 seoks-ledger snap/toss/latest/us_daily.json | core/toss/read.py close_map('us_daily') | Seok's Picker, Seok's Stock, TOP100, Seok's Bridge | - ? |
@@ -139,13 +140,14 @@
 | `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음<br>Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 매일 06:45·18:45 | core/series/event_odds.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/event_odds.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/event_odds.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-08 18:45 |
 | `macro_us:odds` 사건 확률판 — 다음·그다음 FOMC·인하 횟수·침체·CPI·실업률·고용·GDP·유가·호르무즈·이란·러우·대만, 24시간 2만 달러 미만 뺌, 현재·1일·1주 전, 두 곳 나란히 — Bridge '사건 확률판'·b…<br>Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음) | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05 / 평일 18:30 | core/data/odds.json | json core/data/odds.json · 코드 core/data/macro_us.py (series·odds) | Seok's Bridge, Paper·SEOKONOMY | 2026-12-08 18:33 |
 
-## 실적·기업 (15)
+## 실적·기업 (17)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
 | `app:guru13f` 구루 13F 분기 매매·합의(앱이 만든 공개 자료)<br>분기마다(2·5·8·11월 18일) | 공식 | SEC 13F(구루 앱) |  | hangseokemail-spec/guru13f data/stats.json · data/firms/<id>.json | seoks.app/guru13f/data/stats.json (quarter.buy10·sell10·consensus) | Seok's Bridge, TOP100 | - |
 | `app:top100` TOP100 기업 목록·분석 자료(앱이 만든 공개 자료 — top100.json 시세 칸은 매일 공동 시세 풀로 다시 계산, 실적 칸은 서버 top100-fund가 Finviz 스냅샷·공동 풀로 매일(fund = 그 날짜, 칸별 출처 fund_auto.json), 새 칸 esurp·recd·ins·shv, 레이더 요점 radar_link.json, 시장의 시선 누적 data/senti/) | 공식 | TOP100 앱 | 화~토 06:40·06:52·07:45·10:15 | hangseokemail-spec/top100 data 갈래 meta.json·top100.json | seoks.app/top100/data/top100.json | Seok's Bridge, Paper·SEOKONOMY | - ? |
 | `pool:companies` 미국 상장사 기본 정보 표 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개(1,871곳, 받은 날 칸) | 공식 | Finviz 공개 종목 쪽(구루 13F 수집기) | 일 10:40 | core/data/companies/us_profile.json | core/data/companies.py get(['MU']) · name_ko('MU') | 구루 13F, TOP100, Paper·SEOKONOMY, Seok's Bridge | - ? |
 | `symbols:keys` 공통 종목 키(시총 100위 + 모델 ETF, axis·CIK) | 공식 | 지휘 본부 |  | core/data/symbols.json | python3 core/data/ledger.py symbols · json core/data/symbols.json | Seok's Bridge, TOP100, Paper·SEOKONOMY | - |
+| `bundle:server-memory` 서버 메모리 묶음 — 서버 RDIMM 현물·DDR5 16Gb 칩 현물·서버 계약가·현물÷계약·관세청 반도체 수출(HS 8542)·대만 메모리 월매출<br>12/9 O-hq-서버디램선행. 쓰는 곳: 브리프 반도체 축(memory-cycle 알림 카드 → 핫이슈 후보)·석코노미 Depth 반도체(숫자표 한 줄)·논리 카드 semi.dram·semi.dram_srv(그림자). 값은 서버에만 — 공개는 4주 방향만. 문턱(4주 부호·±10%·역전/복귀·전고점 −20%)은 12/23까지 그림자 기록만. 계약가 월 1회(TrendForce 월말 요약 → 제미나이 일감) | 그림자 | DRAMeXchange · TrendForce(제미나이 백필) · 관세청 · TWSE | 매일 18:25 | 서버 장부 series/: dramexchange_ddr5_rdimm_32gb_4800_5600 · dramexchange_ddr5_16gb_2gx8_4800_5600 · dram_server_rdimm_contract(·_qoq) · customs_exp_hs8542 · twse_rev_2408(Nanya)·twse_rev_2344(Winbond)·twse_rev_8299(Phison) — 현물÷계약 비율은 계산값(저장 안 함) | core/thesis/memory_srv.py compute()·indicator() · core/data/ledger.py get_series(['dram:ddr5_rdimm_32gb_4800_5600','dram:server_rdimm_contract','customs:exp_hs8542']) | brief, seokonomy, thesis | - ? |
 | `finnhub:earnings_cal` 미국 실적 발표 일정 오늘~+14일(장 전·장 뒤, EPS·매출 예상과 실제) | 그림자 | Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회) (FINNHUB_API_KEY) | 일~금 18:40 / 화~토 07:45 | core/data/earnings_cal.json | json core/data/earnings_cal.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co… | Seok's Bridge, Paper·SEOKONOMY, 증시 풍향계 | 2026-12-08 18:41 |
 | `finnhub:insider` TOP100 내부자 거래 최근 90일(장내 매수·매도 건수·주식 수·금액, 최근 5건) | 그림자 | Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회) (FINNHUB_API_KEY) | 일 09:40 | core/data/fh_insider.json | json core/data/fh_insider.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co… | TOP100 | 2026-12-06 09:44 |
 | `finnhub:reco` TOP100 애널리스트 추천 추세(강력매수~강력매도 인원, 최근 4달) | 그림자 | Finnhub 무료 API(finnhub.io, 조회 전용, 분당 60회) (FINNHUB_API_KEY) | 일 09:40 | core/data/fh_reco.json | json core/data/fh_reco.json · 코드 core/data/finnhub.py (earnings·reco·insider·weekly) · 시험 co… | TOP100 | 2026-12-06 09:42 |
@@ -154,6 +156,7 @@
 | `series:customs` 관세청 반도체 수출 — 2계열<br>단계 관찰 · 예 customs:exp_hs8542 | 그림자 | customs (DATA_GO_KR_KEY) | 매일 18:25 | 서버 /srv/seoks/data/series/customs_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['customs:exp_hs8542']) | - | 2026-12-08 20:33 |
 | `series:dramexchange` DRAMeXchange 메모리 현물 가격 — 23계열<br>단계 관찰 · 예 dram:128gb_tlc | 그림자 | dramexchange | 매일 18:25 | 서버 /srv/seoks/data/series/dramexchange_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['dram:128gb_tlc']) | - | 2026-12-08 20:33 |
 | `series:sec` SEC 기업 재무(capex·매출·영업현금·재고·RPO, 분기) — 522계열<br>단계 관찰 · 예 sec:AAPL.capex | 그림자 | sec (SEC_UA) | 화~토 06:42 / 평일 22:30 | 서버 /srv/seoks/data/series/sec_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['sec:AAPL.capex']) | - | 2026-12-08 22:45 |
+| `series:trendforce` trendforce — 2계열<br>단계 관찰 · 예 dram:server_rdimm_contract | 그림자 | trendforce |  | 서버 /srv/seoks/data/series/trendforce_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['dram:server_rdimm_contract']) | - | 2026-12-09 04:56 |
 | `series:twse` 대만 AI·반도체 공급망 19사 월매출 — 21계열<br>단계 관찰 · 예 twse:rev_2303 | 그림자 | twse | 매일 18:25 | 서버 /srv/seoks/data/series/twse_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['twse:rev_2303']) | - | 2026-12-08 20:33 |
 | `toss:master` 토스 국내·미국 종목 목록(상장·폐지) | 그림자 | 토스증권 (TOSS_CLIENT_ID, TOSS_CLIENT_SECRET) | 매일 05:20 | 비공개 seoks-ledger snap/toss/latest/master_*.json | core/toss/read.py load('master_us') | Seok's Stock | - ? |
 | `yf_est:yf_est` TOP100·레이더 명부 EPS 추정 추세(eps_trend 현재·7·30·60·90일 전)·수정 건수(eps_revisions 7·30일 상향·하향)·추정 요약(earnings_estimate 애널리스트 수·평균… | 그림자 | 야후 애널리스트 추정치(yfinance, 비공식·키 없음) | 화~토 07:20 | core/data/yf_est.json | json core/data/yf_est.json · 코드 core/data/yf_est.py (run·probe·selftest) | TOP100, radar, brief | - ? |

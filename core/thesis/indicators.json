@@ -12,6 +12,7 @@
   "semi.tw_rev": "대만 AI 서버 부품·공정 19사 월매출 전년비",
   "semi.kr_exp": "한국 반도체 수출 전년비",
   "semi.dram": "메모리 현물가 변화",
+  "semi.dram_srv": "서버 DDR5 RDIMM 현물가 변화(그림자 — 선행 '뷰 다시 보기')",
   "semi.inv_days": "축 기업 재고일수",
   "semi.guide": "장비·파운드리 설비투자 가이던스",
   "cyber.rev_growth": "축 기업 매출 성장률",

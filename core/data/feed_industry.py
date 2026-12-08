@@ -26,6 +26,7 @@ TW_WATCH = {  # 코드: 이름 — AI·반도체 공급망 대표(파운드리·
     '3034': 'Novatek', '3443': 'GUC', '3661': 'Alchip', '5274': 'ASPEED', '6488': 'GlobalWafers', '8299': 'Phison',
     '5347': 'VIS',
 }
+TW_MEM = {'2408': 'Nanya', '2344': 'Winbond'}  # 12/9 서버 메모리 묶음 — 메모리 월매출(감시 합계 twse:rev_watch_*에는 안 넣음)
 HS = {'8542': '집적회로(반도체 전체)', '854232': '메모리'}
 
 
@@ -47,7 +48,7 @@ def taiwan(errs):
             continue
         for r in rows:
             code = r.get('公司代號')
-            if code not in TW_WATCH:
+            if code not in TW_WATCH and code not in TW_MEM:
                 continue
             try:
                 month, known = roc_month(r['資料年月']), roc_date(r['出表日期'])
@@ -60,8 +61,9 @@ def taiwan(errs):
             if ly:
                 n += ledger.put_series(f'twse:ly_{code}', [{'date': month, 'value': ly, 'known_at': known}])
             ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2026-12~(최신 한 달씩 쌓음)',
-                            note=f'{TW_WATCH[code]} 월매출')
-            months.setdefault(month, {})[code] = (val, known, ly)
+                            note=f'{TW_WATCH.get(code) or TW_MEM[code]} 월매출')
+            if code in TW_WATCH:
+                months.setdefault(month, {})[code] = (val, known, ly)
     for month, got in months.items():    # 대표 기업이 다 나온 달만 합계(빠진 기업이 있으면 그 달은 아직)
         if len(got) >= len(TW_WATCH) - 2:
             cur, ly, kn = sum(v[0] for v in got.values()), sum(v[2] for v in got.values()), max(v[1] for v in got.values())
@@ -153,6 +155,12 @@ def main():
     errs = []
     tw = taiwan(errs)
     dr = dram(errs)
+    try:  # 12/9 O-hq-서버디램선행: 서버 RDIMM 현물 — 제미나이 백필·알림 카드·수집 공백 편지(코드만, 토큰 0)
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'thesis'))
+        import memory_srv
+        errs += memory_srv.run()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'dram_srv: {e}'[:120])
     cu, cu_state = customs(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
     feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state,
