@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/core/runner/pick.py
+@@ -0,0 +1,32 @@
++import datetime as dt
++
++KST = dt.timezone(dt.timedelta(hours=9))
++
++
++def kst_today():
++    return dt.datetime.utcnow().date().isoformat()
++
++
++def in_window(now, start, end):
++    """start~end(HH:MM, KST) 안이면 True — 자정을 넘는 창(22:00~02:00)도 맞게."""
++    s, e = start.replace(':', ''), end.replace(':', '')
++    t = now.strftime('%H%M')
++    if s <= e:
++        return s <= t < e
++    return s <= t and t < e
++
++
++def pick(jobs, now, done=[]):
++    """돌 차례인 작업 목록. not_during 창 안이면 건너뛰고, daily면 오늘(KST) 성공한 것도 건너뛴다.
++    같은 때 겹치면 priority 큰 수 먼저. done은 이번 호출에서 고른 이름(호출마다 새로)."""
++    out = []
++    for j in jobs:
++        if j['name'] in done:
++            continue
++        if j.get('not_during') and in_window(now, *j['not_during']):
++            continue
++        if j.get('daily') and j.get('last_ok', '')[:10] == kst_today():
++            continue
++        out.append(j)
++        done.append(j['name'])
++    return sorted(out, key=lambda j: j.get('priority', 0))

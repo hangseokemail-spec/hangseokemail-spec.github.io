@@ -9,6 +9,7 @@
 
 ## 1-1. 새 모델 = 역할 분담 시험부터 (12/9 05:27 석스님)
 - 클로드만이 아니라 **제미나이(agy-models)·GPT(Codex 모델 목록)** 새 모델도 같은 절차. 등급 교체 전에 먼저 '역할 시험 묶음'(`core/models/trials/roles-battery.md` — 판단·한국어 글·긴 자료 읽기·코드 검토·웹 조사·반론 6과목)을 새 모델과 지금 맡은 모델에 같이 돌리고, 과목별로 이긴 쪽이 `core/agents/routing.json`의 그 일 primary가 된다. 클로드가 맡던 판단·글 자리도 진 과목은 넘긴다.
+- **자동(12/9 B)**: 알아채기 셋 — `model-watch`(클로드 /v1/models, 09:13)·`peer-model-watch`(agy 제미나이 목록·Codex 목록 12/20까지, 09:23, `core/runner/peer_models_watch.py`, 알던 목록 `core/models/peers_known.json`) → 대기열 `core/models/trials/queue/<회사>_<모델>.json` → 서버 `role-trial`이 감시로 `core/tools/role_trial.py`(묶음 `trials/battery/`, 블라인드 채점, API 3달러·제미나이 주간 3%p·60분 상한) → 과목별 이긴 쪽이 0.5점 넘게 앞서면 routing.json primary(옛 것은 alt)·log·hq 편지. 결과 `core/models/trials/<날짜>-<모델>.json·.md`. 손으로: `python3 core/tools/role_trial.py run <회사:모델> --apply`.
 
 ## 2. 새 모델 알아채기
 - 서버 작업 `model-watch`(토큰 0, 매일 09:13): 서버 `ANTHROPIC_API_KEY`로 `GET /v1/models`를 읽어 `roles.json known_models`에 없는 모델이 생기면 `core/signal/hq/inbox/<시각>-새모델-<이름>.md`(급함: 즉시)를 쓴다. 같은 모델은 한 번만.

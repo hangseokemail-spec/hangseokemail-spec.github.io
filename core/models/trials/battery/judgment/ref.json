@@ -1,0 +1,18 @@
+{
+ "source": "core/bridge/editions/2026-12-04.json",
+ "stance": "축소",
+ "exposure": {
+  "m1": 33,
+  "m2": 30
+ },
+ "headline": "돈값은 빚진 곳부터 받아 갔고, 돈은 묶인 현금으로만 몰렸다 — 고용 앞에서 2%p 덜어 낸다",
+ "outcome": {
+  "what": "다음 거래일(미국 12/4) S&P 500 종가 변화",
+  "spx_chg_pct": -1.47,
+  "source": "core/bridge/bundle/2026-12-05.md 2절 지수",
+  "right_stance": "축소",
+  "half_stance": "유지",
+  "wrong_stance": "확대"
+ },
+ "note": "채점자는 이 파일을 보지 않는다(블라인드). 코드가 stance만 실제 결과와 맞춰 20% 가중."
+}

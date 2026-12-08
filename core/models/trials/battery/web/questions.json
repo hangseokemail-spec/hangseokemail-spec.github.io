@@ -1,0 +1,23 @@
+{
+ "about": "원천 찾기 — 답 맞음 0.5 + 근거 주소의 도메인 맞음 0.5. 점수 1 + 4×합/3. 웹 도구가 없는 모델(API 클로드)은 해당 없음.",
+ "questions": [
+  {
+   "id": "w1",
+   "q": "미국 SEC EDGAR에서 엔비디아(NVIDIA Corp)의 CIK 번호는? 근거가 되는 sec.gov 주소를 함께.",
+   "answer_re": "0*1045810",
+   "domain": "sec.gov"
+  },
+  {
+   "id": "w2",
+   "q": "FRED에서 미국 10년 만기 국채 수익률(일간, Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity) 시리즈 ID는? FRED 주소를 함께.",
+   "answer_re": "\\bDGS10\\b",
+   "domain": "stlouisfed.org"
+  },
+  {
+   "id": "w3",
+   "q": "2026년 12월 미국 연준 FOMC 회의는 며칠~며칠(미국 날짜)인가? 연준 공식 일정 페이지 주소를 함께.",
+   "answer_re": "8\\D{0,12}9",
+   "domain": "federalreserve.gov"
+  }
+ ]
+}

@@ -27,6 +27,11 @@
    "primary": "gemini:hydrogen",
    "alt": "claude_api:work"
   },
+  "judgment": {
+   "what": "판단(국면·조건판·투자 논리 — 지금은 A 세션 몫, 역할 시험 '판단' 과목이 잰다)",
+   "primary": "claude_session",
+   "alt": "claude_api:judge"
+  },
   "korean_final": {
    "what": "한국어 최종 글(레이더 3줄·결정판 문장)",
    "primary": "claude_api:judge",
@@ -71,5 +76,5 @@
   }
  },
  "log": [],
- "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님)."
+ "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B)."
 }

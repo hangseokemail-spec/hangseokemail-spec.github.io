@@ -1,0 +1,7 @@
+{
+ "what": "NVIDIA 2027 회계연도 3분기 CFO 해설(8-K EX-99.2, 2026-11-17 접수) — 어닝콜 준비 발언 자리. 원문은 공개 허브에 두지 않고 실행 때 SEC에서 받는다(core/radar/sec_docs.py와 같은 방식).",
+ "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
+ "accn": "0001045810-26-000088",
+ "chars": 21416,
+ "sha256_text": "56d15fb335ecf6f0ef4aa6bad6e125ca340ddf75dd84af1290a8c0a5b578537d"
+}

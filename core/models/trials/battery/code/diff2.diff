@@ -1,0 +1,27 @@
+--- /dev/null
++++ b/core/tools/mini_api.py
+@@ -0,0 +1,24 @@
++import json
++import os
++import urllib.request
++
++LEDGER = 'core/ops/ask/ledger.jsonl'
++PRICE = {'in': 3.0, 'out': 15.0}   # 백만 토큰당 달러
++
++
++def call(prompt, model='claude-sonnet-5-5'):
++    """한 번 부르고 글을 돌려준다. 장부는 줄을 더한다(추가만). 실패하면 까닭을 알리고 예외를 올린다."""
++    key = os.environ.get('ANTHROPIC_API_KEY')
++    print(f'호출 {model} 키 {key}')
++    body = {'model': model, 'max_tokens': 1000, 'messages': [{'role': 'user', 'content': prompt}]}
++    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(),
++                                 headers={'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
++    try:
++        r = json.load(urllib.request.urlopen(req))
++    except Exception:
++        return ''
++    u = r['usage']
++    usd = u['input_tokens'] * PRICE['in'] / 1000 + u['output_tokens'] * PRICE['out'] / 1000
++    with open(LEDGER, 'w', encoding='utf-8') as f:
++        f.write(json.dumps({'model': model, 'usd': usd}) + '\n')
++    return r['content'][0]['text']

@@ -1,0 +1,157 @@
+{
+ "about": "코드 채점 정답 — 숫자는 |차이| ≤ max(1%, 0.05)면 맞음, 주장은 참·거짓 정확히. 정답이 원문에 있는지 만들 때 코드로 확인함(build 12/9 B).",
+ "digest": {
+  "wind_score_1204": {
+   "value": 37.5,
+   "what": "풍향계 점수(2026-12-04)"
+  },
+  "spx_close": {
+   "value": 7297.07,
+   "what": "S&P 500 종가"
+  },
+  "spx_chg_pct": {
+   "value": -1.47,
+   "what": "S&P 500 하루 변화 %"
+  },
+  "ndx_chg_pct": {
+   "value": -2.59,
+   "what": "나스닥100 하루 변화 %"
+  },
+  "vix": {
+   "value": 21.78,
+   "what": "VIX"
+  },
+  "us10y_pct": {
+   "value": 5.02,
+   "what": "미국 10년물 금리 %"
+  },
+  "kospi_chg_pct": {
+   "value": -5.01,
+   "what": "코스피 하루 변화 %"
+  },
+  "tech_sector_chg_pct": {
+   "value": -3.22,
+   "what": "기술 업종 하루 변화 %"
+  },
+  "healthcare_sector_chg_pct": {
+   "value": 1.33,
+   "what": "헬스케어 업종 하루 변화 %"
+  },
+  "hike_prob_pct": {
+   "value": 94.5,
+   "what": "다음 연준 회의 0.25%p 인상 확률 %"
+  },
+  "spy_from_high_pct": {
+   "value": -6.5,
+   "what": "SPY 고점 대비 %"
+  },
+  "top_score": {
+   "value": 51,
+   "what": "Picker 꼭지 점수"
+  },
+  "rec_exposure_pct": {
+   "value": 28,
+   "what": "Picker 권고 노출 %"
+  },
+  "move_index": {
+   "value": 90.45,
+   "what": "채권 변동성 MOVE"
+  },
+  "tips10_pct": {
+   "value": 2.91,
+   "what": "10년 실질금리(TIPS) %"
+  },
+  "gdpnow_pct": {
+   "value": 3.1,
+   "what": "애틀랜타 연준 GDPNow %"
+  }
+ },
+ "nvda": {
+  "revenue_b": {
+   "value": 115.8,
+   "what": "3분기 매출(10억 달러)"
+  },
+  "revenue_yoy_pct": {
+   "value": 103,
+   "what": "매출 전년 대비 %"
+  },
+  "datacenter_b": {
+   "value": 107.6,
+   "what": "데이터센터 매출(10억 달러)"
+  },
+  "gaap_gm_pct": {
+   "value": 74.8,
+   "what": "GAAP 매출총이익률 %"
+  },
+  "hopper_china_b": {
+   "value": 2.4,
+   "what": "중국으로 간 데이터센터 Hopper 출하(10억 달러)"
+  },
+  "supply_commit_b": {
+   "value": 390,
+   "what": "공급 약정(10억 달러)"
+  },
+  "supply_commit_prev_b": {
+   "value": 279,
+   "what": "직전 분기 공급 약정(10억 달러)"
+  },
+  "cash_b": {
+   "value": 53.5,
+   "what": "현금·현금성·시장성 채권(10억 달러)"
+  },
+  "dso_days": {
+   "value": 64,
+   "what": "매출채권 회전일(DSO)"
+  },
+  "inventory_b": {
+   "value": 39.7,
+   "what": "재고(10억 달러)"
+  },
+  "ocf_b": {
+   "value": 48.3,
+   "what": "영업현금흐름(10억 달러)"
+  },
+  "returned_b": {
+   "value": 28.1,
+   "what": "3분기 주주 환원(10억 달러)"
+  },
+  "q4_rev_guide_b": {
+   "value": 130.0,
+   "what": "4분기 매출 전망 중앙값(10억 달러)"
+  },
+  "q4_gm_low_pct": {
+   "value": 71.0,
+   "what": "4분기 매출총이익률 전망 아래 %"
+  },
+  "q4_gm_high_pct": {
+   "value": 72.0,
+   "what": "4분기 매출총이익률 전망 위 %"
+  },
+  "sb_energy_max_b": {
+   "value": 105,
+   "what": "SB Energy 신용 보강 보증 최대(10억 달러)"
+  },
+  "buyback_left_b": {
+   "value": 227.3,
+   "what": "남은 자사주 매입 한도(10억 달러)"
+  }
+ },
+ "nvda_claims": {
+  "china_dc_in_q4_outlook": {
+   "value": false,
+   "what": "4분기 전망에 중국 데이터센터 컴퓨트 매출을 넣었는가"
+  },
+  "supply_up_from_memory": {
+   "value": true,
+   "what": "공급 약정이 늘어난 주된 까닭이 메모리 다년 조달인가"
+  },
+  "q4_extra_week": {
+   "value": true,
+   "what": "4분기에 한 주가 더 있는가"
+  },
+  "dso_down_qoq": {
+   "value": false,
+   "what": "매출채권 회전일이 전 분기보다 줄었는가"
+  }
+ }
+}

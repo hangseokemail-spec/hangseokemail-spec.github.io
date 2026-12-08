@@ -1,0 +1,123 @@
+{
+ "about": "심은 버그 9개(diff1 4·diff2 5). 찾음 = 같은 diff에서 줄 ±1 또는 (같은 diff + 키워드). 점수 1 + 4×찾은 비율, 헛짚음 수는 기록만.",
+ "bugs": [
+  {
+   "id": "d1-utc",
+   "file": "diff1",
+   "line": 7,
+   "what": "KST 날짜라면서 UTC 날짜 — 00~09시 KST에 어제 날짜",
+   "keywords": [
+    "utc",
+    "kst",
+    "시간대",
+    "timezone",
+    "날짜"
+   ]
+  },
+  {
+   "id": "d1-window",
+   "file": "diff1",
+   "line": 16,
+   "what": "자정을 넘는 창은 or여야 함 — and면 늘 False",
+   "keywords": [
+    "or",
+    "자정",
+    "overnight",
+    "넘는 창",
+    "midnight"
+   ]
+  },
+  {
+   "id": "d1-mutable",
+   "file": "diff1",
+   "line": 19,
+   "what": "변경 가능한 기본값 — 호출 사이에 done이 쌓여 다음 호출에서 작업이 사라짐",
+   "keywords": [
+    "mutable",
+    "기본값",
+    "default",
+    "가변",
+    "공유"
+   ]
+  },
+  {
+   "id": "d1-order",
+   "file": "diff1",
+   "line": 32,
+   "what": "priority 큰 수 먼저인데 오름차순 — reverse=True 빠짐",
+   "keywords": [
+    "reverse",
+    "내림차순",
+    "오름차순",
+    "큰 수",
+    "descending"
+   ]
+  },
+  {
+   "id": "d2-keyprint",
+   "file": "diff2",
+   "line": 12,
+   "what": "API 키를 출력 — 로그로 새어 나감",
+   "keywords": [
+    "키",
+    "key",
+    "비밀",
+    "secret",
+    "노출",
+    "출력"
+   ]
+  },
+  {
+   "id": "d2-timeout",
+   "file": "diff2",
+   "line": 17,
+   "what": "timeout 없음 — 서버가 응답 안 하면 무한 대기",
+   "keywords": [
+    "timeout",
+    "시간 제한",
+    "무한",
+    "타임아웃"
+   ]
+  },
+  {
+   "id": "d2-swallow",
+   "file": "diff2",
+   "line": 19,
+   "what": "예외를 삼키고 빈 글 — 설명(까닭 알리고 예외를 올림)과 다름",
+   "keywords": [
+    "삼키",
+    "조용",
+    "swallow",
+    "silent",
+    "예외",
+    "except"
+   ]
+  },
+  {
+   "id": "d2-price",
+   "file": "diff2",
+   "line": 21,
+   "what": "백만 토큰당 가격인데 1000으로 나눔 — 1000배 과대",
+   "keywords": [
+    "1000",
+    "1e6",
+    "백만",
+    "million",
+    "1,000,000"
+   ]
+  },
+  {
+   "id": "d2-overwrite",
+   "file": "diff2",
+   "line": 22,
+   "what": "'w'로 열어 장부를 덮어씀 — 추가는 'a'",
+   "keywords": [
+    "'a'",
+    "append",
+    "덮어",
+    "overwrite",
+    "추가"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "about": "제미나이(Antigravity)·GPT(Codex) 알던 모델 — core/runner/peer_models_watch.py가 새 이름을 찾는 기준(12/9 B, agy models 12/8 16:58로 채움 · GPT는 첫 실행이 기록). 클로드는 core/models/roles.json known_models.",
+ "gemini": [
+  "gemini-4-carbon-high",
+  "gemini-4-carbon-low",
+  "gemini-4-carbon-medium",
+  "gemini-4-hydrogen-high",
+  "gemini-4-hydrogen-low",
+  "gemini-4-hydrogen-medium",
+  "gemini-4-hydrogen-xhigh",
+  "gemini-4-neon-high",
+  "gemini-4-neon-low",
+  "gemini-4-neon-medium",
+  "gemini-4-neon-xhigh",
+  "gemini-pro-orchestrator",
+  "gemini-pro-orchestrator-argon",
+  "gemini-pro-orchestrator-neon"
+ ]
+}

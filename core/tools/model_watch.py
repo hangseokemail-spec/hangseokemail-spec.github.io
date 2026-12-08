@@ -4,12 +4,21 @@
 서버 작업 model-watch 가 매일 09:13 부른다(토큰 0 — 모델 목록 조회만).
   python3 core/tools/model_watch.py --state "$RUNNER_ROOT/state"
 ANTHROPIC_API_KEY 로 GET /v1/models → core/models/roles.json 의 known_models 에 없는 id 가 있으면
-core/signal/hq/inbox/<시각>-새모델-<id>.md (급함: 즉시, 할 일: core/models/README.md 3절). 같은 모델은 한 번만(<state>/model_seen.json).
+core/signal/hq/inbox/<시각>-새모델-<id>.md (급함: 즉시, 할 일: core/models/README.md 3절)와 역할 시험 대기열 core/models/trials/queue/claude_<id>.json. 같은 모델은 한 번만(<state>/model_seen.json).
 """
 import argparse, datetime as dt, json, os, re, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+
+
+def enqueue(model, by):
+    """역할 시험 대기열(core/models/trials/queue/) 한 장 — 서버 role-trial이 감시로 줍는다(같은 모델은 한 번)."""
+    q = os.path.join(HUB, 'core', 'models', 'trials', 'queue')
+    os.makedirs(q, exist_ok=True)
+    p = os.path.join(q, re.sub(r'[^0-9A-Za-z._-]+', '_', model) + '.json')
+    if not os.path.exists(p):
+        json.dump({'model': model, 'found': dt.datetime.now(KST).isoformat(timespec='minutes'), 'by': by}, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 def main():
@@ -38,8 +47,10 @@ def main():
         p = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f'{stamp}-새모델-{i}.md')
         open(p, 'w', encoding='utf-8').write(
             f'# 새 모델: {i} ({names.get(i, "")})\n\n- 보낸 곳: model-watch(서버)\n- 받는 곳: hq\n- 급함: 즉시\n'
+            f'- 역할 시험: 서버 role-trial이 자동으로 6과목 시험 → 과목별 이긴 쪽을 core/agents/routing.json에 반영 → 결과 편지(core/models/README.md 1-1절, 12/9 석스님)\n'
             f'- 할 일: core/models/README.md 3절 — 공식 발표·가격 확인 → 그림자 견주기 → decisions 기록 → roles.json 등급 교체(비용 1.5배 넘으면 선생님 한 줄 알림 뒤 24시간). top 등급이 바뀌면 4절 스킬 점검도.\n'
             f'- 지금 등급표: ' + ', '.join(f"{k}={v['model']}" for k, v in roles.get('tiers', {}).items()) + '\n')
+        enqueue('claude:' + i, 'model-watch')
         seen.add(i)
     os.makedirs(A.state, exist_ok=True)
     json.dump(sorted(seen), open(sp, 'w'))

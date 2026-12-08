@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 06:05 KST",
+ "updated": "2026-12-09 06:00 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -5909,11 +5909,12 @@
    "timeout_min": 3,
    "commit": {
     "paths": [
-     "core/signal/hq/inbox"
+     "core/signal/hq/inbox",
+     "core/models/trials/queue"
     ],
     "message": "새 모델 알림 {kst_date}"
    },
-   "note": "주문 O-hq-모델정책(12/1): /v1/models 목록에 roles.json known_models 밖 모델이 생기면 전략실 편지(즉시) — 심사·교체는 core/models/README.md 3절",
+   "note": "주문 O-hq-모델정책(12/1): /v1/models 목록에 roles.json known_models 밖 모델이 생기면 전략실 편지(즉시) — 심사·교체는 core/models/README.md 3절 · 12/9 B: 새 모델이면 역할 시험 대기열(core/models/trials/queue/)에도 — 서버 role-trial이 시험",
    "where": "server",
    "where_why": "키가 서버에만",
    "mem_mb": 20,
@@ -9289,6 +9290,146 @@
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
    "note": "hq 일감 20261209-0540 '배치표 성적교체'(B 12/9) — 석스님 12/9 05:25 \"그 회사 그 모델이 잘하는지 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체\". 일요일 09:40(usage-weekly 10:00 앞): _eval·err·second_opinion·gemini_eval·API 장부를 job×자리로 묶어 채택률·오류·늦음·달러 표 → switch_rule 넘으면 primary↔alt 교체·log 한 줄·hq 편지, 보고 core/ops/usage/routing-<주>.md(일요일 보고가 붙임). until_gpt 지나면 GPT 자리를 alt로(once 12/21 00:20). 다시는 kick/routing-review.txt"
+  },
+  {
+   "name": "role-trial",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "watch": [
+    {
+     "paths": [
+      "core/models/trials/queue"
+     ]
+    }
+   ],
+   "once": "2026-12-09T09:50",
+   "once_until": "2026-12-10T23:30",
+   "cron": [
+    "20 22 * * *"
+   ],
+   "late_ok_min": 120,
+   "skip_if": "python3 core/tools/role_trial.py auto --check",
+   "skip_on": [
+    "cron",
+    "once",
+    "watch",
+    "queue",
+    "after"
+   ],
+   "log_skip": false,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B",
+    "SEC_UA"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 쪽은 오류로 적힘\"",
+    "python3 core/tools/role_trial.py auto --apply --budget-min 60 --usd-cap 3 --gem-pct 3"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 70,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "retry": {
+    "times": 2,
+    "every_min": 40,
+    "until": "23:30"
+   },
+   "commit": [
+    {
+     "paths": [
+      "core/models/trials",
+      "core/agents/routing.json",
+      "core/signal/hq/inbox",
+      "core/ops/ask"
+     ],
+     "message": "역할 시험 {kst_date} {kst_hm}(서버) — 6과목·과목별 이긴 쪽 배치표 반영"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(역할 시험) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "agy 로그인·Codex 인증·Anthropic 키가 서버(줄 codex 사용자)에만",
+   "mem_mb": 350,
+   "mem_src": "추정(agy·Codex CLI·Claude API 세 줄 동시 — agent-tasks와 비슷)",
+   "need_1201": "아니오",
+   "note": "12/9 05:27 석스님 \"3개 회사의 새로운 모델이 나오면 제일 먼저 할 일은 역할 분담을 테스트해 보는 거야.. 롤을 바꿀 필요가 있으면 즉시 바꿔\"(B 일감 20261209-0545): core/tools/role_trial.py auto — 대기열 core/models/trials/queue/(model-watch·peer-model-watch가 씀)가 있으면 그 모델 + 지금 맡은 모델로 6과목(battery/) 시험, 없고 첫 바퀴 결과가 없으면 지금 모델 한 바퀴(Opus·Sonnet 5.5, 제미나이 4 Neon·Hydrogen·Carbon·Orchestrator, GPT Codex). 과목별 이긴 쪽이 0.5점 넘게 앞서면 routing.json primary로(옛 것은 alt)·log·hq 편지. 상한: API 3달러(칸 misc)·제미나이 주간 3%p·60분(남은 칸은 다음 실행이 이어 감 — 22:20 안전망). once 12/9 09:50 = 첫 바퀴"
+  },
+  {
+   "name": "peer-model-watch",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "23 9 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 240,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 쪽은 오류로 적힘\"",
+    "python3 core/runner/peer_models_watch.py"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "commit": [
+    {
+     "paths": [
+      "core/models/peers_known.json",
+      "core/ops/codex_models.json",
+      "core/models/trials/queue",
+      "core/signal/hq/inbox"
+     ],
+     "message": "제미나이·GPT 새 모델 알아채기 {kst_date}(서버)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(모델 알아채기) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "agy 로그인·Codex 인증이 서버(줄 codex 사용자)에만",
+   "mem_mb": 150,
+   "mem_src": "추정(agy models·codex 목록 명령)",
+   "need_1201": "아니오",
+   "note": "12/9 석스님 '새 모델 = 역할 시험부터' 알아채기 셋 중 둘(클로드는 model-watch 09:13): agy models(제미나이 이름만 — 같은 계열 세기 갈래는 한 번)·Codex 모델 목록(12/20까지, 명령이 판마다 달라 시도 기록 core/ops/codex_models.json) → core/models/peers_known.json 밖이면 역할 시험 대기열 + hq 편지. 처음 본 회사는 기록만"
   }
  ],
  "server": {
