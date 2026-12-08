@@ -432,6 +432,224 @@
     }
    ],
    "file": "core/brief/editions/2026-12-08.json"
+  },
+  "brief-edition:2026-12-09.json": {
+   "app": "brief-edition",
+   "asof": "2026-12-08",
+   "at": "2026-12-09T08:35+09:00",
+   "total": 51,
+   "count": {
+    "맞음": 31,
+    "카드 확인 못 함": 20
+   },
+   "bad": 0,
+   "bare": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n11",
+     "tok": "card:cl:2026-12-09:nvda-10q-wed#2",
+     "label": "엔비디아 12/7 등락률",
+     "shown": "-5.7",
+     "asof_shown": "2026-12-08",
+     "src": "@KobeissiLetter",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n12",
+     "tok": "card:cl:2026-12-09:nvda-10q-wed#1",
+     "label": "엔비디아 10/6 사상 최고가 대비 하락률(12/7 장중)",
+     "shown": "-48",
+     "asof_shown": "2026-12-07",
+     "src": "@KobeissiLetter",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n15",
+     "tok": "card:cl:2026-12-09:us-tech-selloff-1207#1",
+     "label": "나스닥종합 12/7 등락률(23,826.04 마감)",
+     "shown": "-1.49",
+     "asof_shown": "2026-12-08",
+     "src": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n16",
+     "tok": "card:cl:2026-12-09:us-tech-selloff-1207#2",
+     "label": "S&P500 12/7 등락률(7,222.54 마감)",
+     "shown": "-1.02",
+     "asof_shown": "2026-12-08",
+     "src": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n17",
+     "tok": "card:cl:2026-12-09:us-tech-selloff-1207#3",
+     "label": "필라델피아 반도체 지수 12/7 등락률(8,992p)",
+     "shown": "-4.0",
+     "asof_shown": "2026-12-08",
+     "src": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-09:openai-rev-stall#1",
+     "label": "WSJ 보도 오픈AI 매출 연환산(약)",
+     "shown": "500",
+     "asof_shown": "2026-12-08",
+     "src": "@unusual_whales",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n20",
+     "tok": "card:cl:2026-12-09:openai-rev-stall#2",
+     "label": "내부 목표 대비 미달폭(약)",
+     "shown": "20",
+     "asof_shown": "2026-12-08",
+     "src": "@unusual_whales",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n21",
+     "tok": "card:cl:2026-12-09:openai-rev-stall#3",
+     "label": "CFO가 밝힌 3분기 매출",
+     "shown": "100",
+     "asof_shown": "2026-12-08",
+     "src": "@unusual_whales",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-09:oracle-loan-sale#1",
+     "label": "오라클 뉴멕시코 데이터센터 대출 규모",
+     "shown": "180",
+     "asof_shown": "2026-12-07",
+     "src": "@wallstengine",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n25",
+     "tok": "card:cl:2026-12-09:oracle-loan-sale#2",
+     "label": "대출에 참여한 은행 수",
+     "shown": "20+",
+     "asof_shown": "2026-12-07",
+     "src": "@wallstengine",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n28",
+     "tok": "card:cl:2026-12-09:ai-dc-hy-return#1",
+     "label": "어플라이드 디지털 채권 발행 규모(메타 임대 기반)",
+     "shown": "14.9",
+     "asof_shown": "2026-12-08",
+     "src": "📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-09:ai-dc-hy-return#2",
+     "label": "테라울프 추진 채권 규모(앤트로픽 임대 시설, 약)",
+     "shown": "52.5",
+     "asof_shown": "2026-12-08",
+     "src": "📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-09:tsla-spacex-fallout#1",
+     "label": "논의됐던 테슬라 주가 프리미엄 범위",
+     "shown": "10~30",
+     "asof_shown": "2026-12-08",
+     "src": "[미래에셋 선진국 전략] 김성근",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-09:tsla-spacex-fallout#2",
+     "label": "결렬 소식 뒤 테슬라 프리마켓 가격",
+     "shown": "371",
+     "asof_shown": "2026-12-07",
+     "src": "[미래에셋 선진국 전략] 김성근",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-09:nestle-ransom#1",
+     "label": "네슬레에 요구된 몸값(비트코인·모네로)",
+     "shown": "8000",
+     "asof_shown": "2026-12-08",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-09:coreweave-old-gpu-price#1",
+     "label": "구형 엔비디아 GPU 가격 전분기 대비 상승폭",
+     "shown": "30~50",
+     "asof_shown": "2026-12-08",
+     "src": "@wallstengine",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-09:coreweave-old-gpu-price#2",
+     "label": "남은 2027년 미배정 용량 대비 확인된 수요",
+     "shown": "10",
+     "asof_shown": "2026-12-08",
+     "src": "@wallstengine",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n47",
+     "tok": "card:cl:2026-12-09:bofa-ai-early-peak#2",
+     "label": "여름 이후 AI 토큰 가격 하락폭(약)",
+     "shown": "-50",
+     "asof_shown": "2026-12-08",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n48",
+     "tok": "card:cl:2026-12-09:bofa-ai-early-peak#1",
+     "label": "합리적 회수를 위해 3년 안에 필요한 AI 매출 증가 배수",
+     "shown": "10",
+     "asof_shown": "2026-12-08",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n50",
+     "tok": "card:cl:2026-12-09:nvda-forward-pe#1",
+     "label": "엔비디아 12개월 선행 PER",
+     "shown": "9.7",
+     "asof_shown": "2026-12-09",
+     "src": "습관이 부자를 만든다. 🧘",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [],
+   "file": "core/brief/editions/2026-12-09.json"
   }
  },
  "summary": {
@@ -441,6 +659,13 @@
    "bare_hard": 0,
    "ok": false,
    "at": "2026-12-09T06:16+09:00"
+  },
+  "brief-edition:2026-12-09.json": {
+   "total": 51,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-09T08:35+09:00"
   }
  }
 }
