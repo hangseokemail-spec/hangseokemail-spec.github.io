@@ -23,7 +23,30 @@
   "2026-12-04": {},
   "2026-12-05": {},
   "2026-12-06": {},
-  "2026-12-07": {}
+  "2026-12-07": {},
+  "2026-12-08": {
+   "radar|monthly-briefs": {
+    "n": 5,
+    "in": 55582,
+    "out": 35104,
+    "usd": 0.6931,
+    "est": false
+   },
+   "radar|api-card-test": {
+    "n": 3,
+    "in": 46719,
+    "out": 24814,
+    "usd": 0.409,
+    "est": false
+   },
+   "radar|monthly-month": {
+    "n": 2,
+    "in": 98084,
+    "out": 10984,
+    "usd": 0.765,
+    "est": false
+   }
+  }
  },
  "month": {
   "picker|sayo-auto": {
@@ -32,7 +55,28 @@
    "out": 1001701,
    "usd": 22.2861,
    "est": false
+  },
+  "radar|monthly-briefs": {
+   "n": 5,
+   "in": 55582,
+   "out": 35104,
+   "usd": 0.6931,
+   "est": false
+  },
+  "radar|api-card-test": {
+   "n": 3,
+   "in": 46719,
+   "out": 24814,
+   "usd": 0.409,
+   "est": false
+  },
+  "radar|monthly-month": {
+   "n": 2,
+   "in": 98084,
+   "out": 10984,
+   "usd": 0.765,
+   "est": false
   }
  },
- "updated": "2026-12-07T23:56+09:00"
+ "updated": "2026-12-08T23:55+09:00"
 }
