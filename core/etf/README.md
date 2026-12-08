@@ -14,7 +14,7 @@
 | 칸 | 원천 | 만드는 곳(서버 작업·시각) | 판이 읽는 파일 | 지위 |
 |---|---|---|---|---|
 | 그날 보유(52~53개) | 운용사 홈페이지 PDF(TIME·ACE·KODEX·KoAct·TIGER·KIWOOM·SOL·HANARO·PLUS·에셋플러스·마이티), 없거나 실패하면 WiseReport(하루 늦음) | `etf-us-changes` 평일 20:10, 예비 21:40·03:30(`--if-late`) | 원장 `snap/etf/us_hold/state.json` | 주 원천 |
-| RISE 2개 그날 보유 | 집 컴퓨터 내장 브라우저 → kbam API(서버 IP 시간 초과라) | 컴퓨터 예약(전략실이 만듦 — 12/3 21시 기준 아직 파일 없음) → 원장 `snap/etf/home/RISE-<YYYYMMDD>.json` | `us_changes.py`가 홈페이지 실패 때 이 파일을 src=site로 | 보충 |
+| RISE 2개 그날 보유 | 집 컴퓨터 내장 브라우저 → kbam API(서버 IP 시간 초과라) | 컴퓨터 예약(월~토 08:10·19:10, 첫 파일 2026-12-03) → 원장 `snap/etf/home/RISE-<YYYYMMDD>.json` | `us_changes.py`가 홈페이지 실패 때 이 파일을 src=site로 | 보충 |
 | 괴리율·NAV·추적오차 | 키움 REST ka40003(조회 전용, 토큰·ka40003 두 주소만 허용) | `etf-kiwoom-nav` 평일 16:25, 예비 18:05 | `core/etf/nav.json`(상태 `nav_status.json`) | 주 원천 |
 | 설정·환매 어림(최근 5일 유입) | 공공데이터 금융위원회_증권상품시세(T+1, 상장좌수·순자산) | `etf-krx-daily` 평일 14:10, 예비 17:10 — 키 등록 대기(`dg-key-retry`가 매일 다시 시험) | `core/data/krx_etf/flows.json` → board.json `etfs[].fund` | 그림자(키 통하면) |
 | 수익률·YTD | 토스증권 일봉(core/toss 서버 토큰 공유, 300봉) · 기준 TIGER 미국S&P500·나스닥100 | `etf-board` 안에서 | board.json `etfs[].ret` | 주 원천 |
