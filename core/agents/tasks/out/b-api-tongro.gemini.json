@@ -1,0 +1,121 @@
+{
+ "id": "b-api-tongro",
+ "to": "gemini",
+ "title": "두 번째 시각(code) b-api-tongro",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T22:03:39+09:00",
+ "finished": "2026-12-08T22:06:31+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "공용 통로 구조와 기존 레이더 이관 방향은 깔끔하지만, claude_api.py의 thinking 캐시 오염·배치 폴링 무한루프·배치 크레딧 핑퐁·스트림 중간 끊김 정상 처리 등 실제 운영에서 깨질 버그가 여러 건 있어 수정이 필요하다.",
+  "items": [
+   {
+    "where": "core/tools/claude_api.py:291-300, 322 (call, _think_variants)",
+    "issue": "think_budget=None인 일반 호출이 성공해도 _THINK[model] = None을 저장해 버린다. 같은 프로세스에서 이후 같은 모델로 think_budget을 지정해 호출하면 _think_variants()가 order에서 None(마지막 원소)을 찾아 thinking을 조용히 꺼버린다.",
+    "suggest": "322줄을 `if think_budget: _THINK[model] = th`로 바꿔 thinking을 요청한 호출만 캐시한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/claude_api.py:413-428 (batch 폴링 루프)",
+    "issue": "max_wait 초과 검사가 `except Exception: continue` 뒤에 있어, 폴링 요청이 401/403/404나 네트워크 장애로 계속 실패하면 max_wait에 걸리지 않고 프로세스가 무한 루프에 빠진다.",
+    "suggest": "max_wait 검사를 try/except 바깥(루프 앞쪽이나 except 뒤)으로 옮기고, 401/403/404 같은 비재시도 HTTPError는 즉시 루프를 빠져나와 실패 처리한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/claude_api.py:383-402 (batch 생성 크레딧 넘김)",
+    "issue": "크레딧 오류 시 `pick_key(urgent, {kname})`처럼 현재 키 하나만 제외해 skip이 누적되지 않는다. A·B 모두 크레딧 오류이면 A→B→A→B→A로 5회 핑퐁 후 meter.notes도 남기지 않고 전부 None을 반환하며, BudgetStop도 pass로 삼킨다.",
+    "suggest": "루프 밖에 `skip = set()`을 두고 크레딧 오류 시 `skip.add(kname)` 후 `pick_key(urgent, skip)`을 호출하며, 모든 키가 소진된 BudgetStop은 삼키지 말고 호출자에게 전파한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/claude_api.py:250-270, 320-350 (_read_stream, call)",
+    "issue": "스트림이 message_stop/message_delta 전에 끊겨도 EOF를 정상 종료로 보고 잘린 텍스트(out=0)를 그대로 반환한다. 또 스트림 도중 오는 SSE error 이벤트(예: overloaded_error)는 RuntimeError로, http.client.IncompleteRead·ssl.SSLError는 catch 목록 밖이라 재시도 없이 즉시 실패한다.",
+    "suggest": "_read_stream()에서 `message_stop` 수신(또는 `stop is not None`)을 확인해 미수신 시 ConnectionError를 발생시키고, call()의 재시도 예외 목록에 `http.client.IncompleteRead`, `ssl.SSLError`와 재시도 가능한 SSE 오류(overloaded_error·api_error)를 추가한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py:186-206, 498-502 (pick_key, _main status)",
+    "issue": "읽기 전용이어야 할 `claude_api.py status`가 pick_key()를 호출해, 키 몫이 소진된 상태면 상태 조회만으로 `core/signal/hq/inbox/`에 '몫소진' 긴급 편지를 쓰고 상태 파일을 변경한다.",
+    "suggest": "pick_key(urgent=False, skip=(), notify=True) 인자를 추가해 status에서는 `pick_key(notify=False)`로 호출한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/claude_api.py:145-166 (_letter)",
+    "issue": "qa_api 서버와 여러 크론 작업이 동시에 claude_api_alert.json을 잠금 없이 읽고 `open(p, 'w')`로 덮어쓴다. 동시 쓰기로 JSON이 깨지면 다음 호출마다 `sent = {}`로 초기화되어 호출할 때마다 긴급 경보 편지가 폭주할 수 있다.",
+    "suggest": "fcntl.flock(잠금 파일)으로 보호하고 임시 파일 작성 후 `os.replace()`로 원자적 교체한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py:113-131, 234, 437 (spent, Meter.add, batch)",
+    "issue": "1) 매 call()마다 전(pick_key)·후(_check_alerts) 2회, batch()에서는 결과 건수만큼 spent()를 호출해 매번 `core/radar/api/runs/<월>/*.json` 전체를 열어 파싱한다(카드 500건·배치 100건이면 수만 회 파일 오픈). 2) `first = min(...)` 비교는 장부 행의 `at`이 비어 있으면 pre-ledger 전체가 누락되고, runs 파일의 `at`이 비어 있거나 공백/날짜 형식(`' ' < 'T'`)이면 이관 후 건까지 이중 집계된다.",
+    "suggest": "batch() 루프 안에서는 경보 검사를 끄고 배치 완료 후 `_check_alerts()`를 1회만 호출한다. pre-ledger 레이더 runs 합산은 이관 월(`2026-12`)에만 적용하고 고정 이관 시각·ISO 정규화 비교와 프로세스 내 캐싱을 쓴다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py:34-36, 195-199 (pick_key urgent 분기)",
+    "issue": "키당 월 200달러(일반 180 + 예비 20) 한도인데, urgent=True 분기가 키별 200달러 상한 없이 `('B', 'A')` 순으로 고른다. 예비 40달러가 B 키에만 몰려 B가 200달러를 넘기고 매 호출 크레딧 오류를 낸 뒤에야 A로 넘어간다.",
+    "suggest": "`KEY_HARD = {'A': 200.0, 'B': 200.0}`을 두고 urgent 분기에서 `s[n] < KEY_HARD[n]`인 키(또는 사용액이 적은 키 우선)를 고른다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/claude_api.py:273-288, 450-455 (build, parse_json)",
+    "issue": "1) build()에 `system=None`을 주면 TypeError가 나고, 단일 튜플 `blocks=('글', True)`를 넘기면 튜플 원소를 순회해 불리언 True가 text로 들어가 HTTP 400이 난다. `(빈문자열, True)`도 걸러지지 않아 HTTP 400이 난다. 2) parse_json()의 비탐욕 정규식 `.*? `는 JSON 문자열 안에 코드 울타리()가 있으면 중간에서 잘린 값으로 `t`를 덮어써 뒤의 중괄호 스캐너까지 실패하게 만든다.",
+    "suggest": "build()에서 `system` None 처리, 2-튜플 `(str, bool)` 단일 블록 처리, 튜플 내 `if b[0]:` 빈 글 차단을 넣는다. parse_json()에서는 코드 울타리 추출본을 바로 `json.loads`로 시도하고 실패 시 원본 `t`를 유지한 채 중괄호 스캐너로 넘긴다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py:377-378, 424-440 (batch 결과·thinking)",
+    "issue": "1) 전체 실패·만료 배치에서 `B.get('results_url')`이 비어 있으면 크래시하며, results_url 다운로드에 재시도가 없어 일시 오류로 몇 시간 기다린 배치 결과를 통째로 잃는다. 2) max_wait 취소 전 이미 성공한 항목의 비용이 장부에 기록되지 않고, 실패 항목(`errored`/`expired`)의 사유가 로그·meter.notes 어디에도 남지 않는다. 3) `max_tokens <= 1024`에 think_budget을 주면 `budget_tokens(1024) >= max_tokens`가 되어 HTTP 400이 난다(call의 `_think_variants`도 동일).",
+    "suggest": "results_url 유무 확인과 다운로드 재시도를 넣고, 실패 항목 사유를 meter.notes에 남긴다. thinking은 `max_tokens > 1024`일 때만 켜고 `budget_tokens < max_tokens`를 보장한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/claude_api.py:60-66, 225 (_roles, Meter.add)",
+    "issue": "`_roles()`가 `k not in PRICES` 조건 때문에 roles.json에서 기존 모델 단가를 갱신해도 무시한다. 또 등록되지 않은 신규 모델(예: 새 haiku)이 들어오면 경고 없이 고가 opus 단가(haiku의 40배)로 계산해 조기 BudgetStop·오경보를 유발할 수 있다.",
+    "suggest": "roles.json의 prices는 기존 PRICES를 덮어쓰도록 하고, 미등록 모델은 모델명 계열(`haiku`/`sonnet`/`opus`/`fable`) 추정 또는 stderr 경고를 남긴다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/claude_api.py:218-221 (Meter.__init__)",
+    "issue": "주석은 구버전 2인자 `Meter(job, target)` 호환을 의도하지만, 실제로는 `if not job:`(1인자)만 처리해 2인자 호출 시 두 번째 인자(티커 등 target)가 `job`에 들어가 ask_usage 표에 티커별 행이 난립한다.",
+    "suggest": "구버전 2인자 호출이 없다면 주석과 분기를 `(app, job, target='')` 계약에 맞게 정리하고, 필요하면 명시적 키워드 인자나 3인자 이전을 강제한다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/api_card_test.py:85",
+    "issue": "테스트가 `AC.CA.LEDGER`만 임시 폴더로 돌리고 `AC.CA.INBOX`와 `_alert_state_path()`(환경변수 RUNNER_ROOT 사용)는 그대로 둔다. 실서버 사용량이 경보선(일 $15·월 $350)을 넘긴 상태에서 테스트가 `meter.add()`를 타면 실제 inbox에 경보 편지를 쓰거나 서버 상태 파일을 건드릴 수 있다.",
+    "suggest": "테스트 설정에서 `AC.CA.INBOX`도 tmp 하위로 바꾸고 `AC.CA._alert_state_path = lambda: os.path.join(tmp, 'alert.json')`으로 격리한다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/qa_api.py:29-33, 173-177",
+    "issue": "1) `except Exception: CA = None`이 claude_api.py의 구문·임포트 오류를 삼키고 전혀 다른 `'ANTHROPIC_API_KEY 없음'` 오류로 위장한다. 2) 실시간 HTTP 요청에서 기존 단발 90초 호출이 `tries=2, timeout=90`으로 바뀌어 장애 시 최대 ~191초까지 블로킹되어 프록시/클라이언트 타임아웃을 넘길 수 있다.",
+    "suggest": "임포트 실패 시 stderr에 예외 종류를 기록하고, 실시간 문답인 qa_api에서는 `tries=1`로 두거나 재시도 포함 총 대기 시간이 `timeout`을 넘지 않게 제한한다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/claude_api.py:180-183 (_keys)",
+    "issue": "호출 측(qa_api·monthly·api_card)이 키 존재 여부만 확인하는 용도인데 `_keys()`가 실제 API 키 원문 리스트를 반환해 디버깅 출력·트레이스백 등에 키가 노출될 불필요한 위험이 있다.",
+    "suggest": "원문 키를 직접 쓰는 호출처가 없음을 확인한 뒤 키 이름 목록(`list(_env_keys())`)이나 `has_keys() -> bool`만 반환하도록 바꾼다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
