@@ -8607,6 +8607,31 @@
    },
    "need_1201": "아니오",
    "note": "O-hq-리포트10: 계정 B·채팅이 쓴 카드를 원문 글과 숫자 대조(verified)·색인, 카드가 된 src 글은 지움"
+  },
+  {
+   "name": "probe-datagokr-1208",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "once": "2026-12-08T20:12",
+   "once_until": "2026-12-09T02:00",
+   "cmd": [
+    "python3 core/runner/probe_datagokr_1208.py --out core/ops/probe_datagokr_1208.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_1208.json"
+    ],
+    "message": "공공데이터 키 시험 {kst_date} {kst_hm}(서버) — 관세청 수출·증권상품시세",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만",
+   "note": "12/8 석스님 '이미 신청했고 키도 있어' — 같은 DATA_GO_KR_KEY로 어느 API가 열리는지(feed-industry customs HTTP 403 원인 가리기)"
   }
  ],
  "server": {
