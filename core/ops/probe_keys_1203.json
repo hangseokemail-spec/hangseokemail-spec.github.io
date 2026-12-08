@@ -90,7 +90,7 @@
  "data_go_kr": {
   "present": true,
   "order": "O-hq-키확인-재시험",
-  "at": "2026-12-07 22:20 KST",
+  "at": "2026-12-08 13:27 KST",
   "key_shape": {
    "len": 64,
    "inner_space": false,
@@ -105,7 +105,7 @@
   "tests": {
    "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.06,
+    "sec": 0.09,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -113,7 +113,7 @@
    },
    "주식시세정보_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.05,
+    "sec": 0.04,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -121,51 +121,23 @@
    },
    "지수시세정보_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.06,
+    "sec": 0.07,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
     "ok": false
    },
    "주식배당정보_getDiviInfo_V2_디코딩키를 인코딩해 넣음": {
-    "http": 200,
-    "sec": 0.2,
-    "resultCode": "00",
-    "resultMsg": "NORMAL SERVICE.",
-    "totalCount": 71647,
-    "rows": 5,
-    "fields": [
-     "basDt",
-     "cashDvdnPayDt",
-     "cashGrdnDvdnRt",
-     "crno",
-     "dvdnBasDt",
-     "isinCd",
-     "isinCdNm",
-     "scrsItmsKcd",
-     "scrsItmsKcdNm",
-     "stckDvdnRcd",
-     "stckDvdnRcdNm",
-     "stckGenrCashDvdnRt",
-     "stckGenrDvdnAmt",
-     "stckGenrDvdnRt",
-     "stckGrdnDvdnAmt",
-     "stckGrdnDvdnRt",
-     "stckHndvDt",
-     "stckIssuCmpyNm",
-     "stckParPrc",
-     "stckStacMd",
-     "trsnmDptyDcd",
-     "trsnmDptyDcdNm"
-    ],
-    "basDt": "20261206",
-    "ok": true,
-    "adjusted_field": [],
-    "dividend_note": "수정주가 칸 없음 — clpr는 배당·분할 미반영 원가격(백업은 가격 대조·빈칸 메우기용, 수익률 계산엔 배당 보정 따로)"
+    "http": 403,
+    "sec": 0.07,
+    "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
+    "returnAuthMsg": "등록되지 않은 서비스키",
+    "returnReasonCode": "30",
+    "ok": false
    },
    "파생상품시세정보_getStockFuturesPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.06,
+    "sec": 0.04,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -181,7 +153,7 @@
    },
    "관세청_수출입_비교(12/2 승인)_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.05,
+    "sec": 0.04,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -190,9 +162,9 @@
   },
   "verdict_etf": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨)",
   "verdict_stock": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨)",
-  "verdict": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)",
+  "verdict": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 파생상품시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)",
   "verdict_지수시세정보": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
-  "verdict_주식배당정보": "됨 — getDiviInfo",
+  "verdict_주식배당정보": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
   "verdict_파생상품시세정보": "안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
   "verdict_customs": "안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)"
  },
@@ -571,6 +543,11 @@
    "at": "2026-12-07 22:20 KST",
    "mode": "dg-only",
    "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)"
+  },
+  {
+   "at": "2026-12-08 13:27 KST",
+   "mode": "dg-only",
+   "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 파생상품시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 안 됨(어제 승인된 API도 안 됨 — 키 전체가 아직 반영 전이거나 키 문제)"
   }
  ]
 }
