@@ -6,6 +6,9 @@ SEC companyfacts(XBRL)에서 분기 숫자를 뽑는다. 설계 07 3-1 '숫자 �
 - 시점 값(재고·매출채권·RPO): 그 분기 말 값.
 - 공동 풀(series:sec)이 이 항목을 다 갖추면 그쪽을 먼저 읽는다(O-hq-실적풀). 시험판(12/8)은 풀이
   서버에만 있고 마진·EPS가 없어 SEC에서 직접 한 번 받는다(회사당 1회, 초당 10회 아래).
+  12/9 주목 숫자(WATCH_NUMBERS.md 1·2절, 태그는 제미나이 지도 20261208-gem-xbrl-watch-tags 그대로): 주식보상(SBC)·잉여현금흐름·
+  설비투자÷영업현금·재고일수·매출채권일수·이연매출(유동·비유동)·고객 선수금·공급처 선급금·미개시 리스·구매 약정.
+  풀에 있는 6개(매출·원가·영업현금·설비투자·재고·RPO)는 풀 값이 있으면 풀 값(src how='pool') — 서버에서만 있음, 없으면 SEC.
 
   python3 core/radar/sec_numbers.py --out <폴더> NVDA:1045810 CRM:1108524 ...
 결과: <폴더>/numbers.json — {티커: {quarters:[{end, fy, fp, form, filed, revenue, ...}], ...}}
@@ -24,13 +27,36 @@ DUR = {  # 항목: 후보 태그(앞이 우선)
     'rnd': ['ResearchAndDevelopmentExpense'],
     'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
     'op_cash': ['NetCashProvidedByUsedInOperatingActivities'],
+    'sbc': ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense'],
 }
 INST = {
     'inventory': ['InventoryNet'],
     'receivables': ['AccountsReceivableNetCurrent'],
     'rpo': ['RevenueRemainingPerformanceObligation'],
-    'deferred_revenue': ['ContractWithCustomerLiabilityCurrent'],
+    'deferred_revenue': ['ContractWithCustomerLiabilityCurrent', 'DeferredRevenueCurrent'],
+    'deferred_revenue_nc': ['ContractWithCustomerLiabilityNoncurrent', 'DeferredRevenueNoncurrent'],
+    'customer_deposits': ['CustomerAdvancesCurrent', 'CustomerDepositsCurrent'],
+    'supplier_prepaid': ['AdvancesOnInventoryPurchases', 'PrepaidExpenseCurrent', 'PrepaidExpenseAndOtherAssetsCurrent'],
+    'lease_not_commenced': ['LesseeOperatingLeaseLiabilityNotYetCommenced', 'OperatingLeasesFutureMinimumPaymentsNotYetCommenced'],
+    'purchase_obligation': ['PurchaseObligation', 'UnconditionalPurchaseObligation'],
 }
+POOL = {'revenue': 'revenue', 'cost_of_revenue': 'cogs', 'op_cash': 'opcf', 'capex': 'capex', 'inventory': 'inventory', 'rpo': 'rpo'}
+QDAYS = 91.25  # 분기 날수(재고·매출채권 일수)
+
+
+def pool_series(tk):
+    """공동 풀(series:sec) — 서버 장부에만 있다. 없거나 못 읽으면 {}."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+        import ledger
+        got = ledger.get_series([f'sec:{tk}.{v}' for v in POOL.values()])
+    except Exception:
+        return {}
+    out = {}
+    for k, v in POOL.items():
+        rows = got.get(f'sec:{tk}.{v}') or []
+        out[k] = {r['date']: r['value'] for r in rows if isinstance(r.get('value'), (int, float))}
+    return out
 
 
 def fetch(cik):
@@ -96,9 +122,10 @@ def inst_value(facts, tags, end):
     return None, None
 
 
-def build(tk, cik, nq=9):
+def build(tk, cik, nq=9, pool=True):
     data, url = fetch(cik)
     facts = data['facts']
+    pl = pool_series(tk) if pool else {}
     ends = quarter_ends(facts)
     # 분기 말만(서로 80일 넘게 떨어진 것)
     qe = []
@@ -121,11 +148,21 @@ def build(tk, cik, nq=9):
             row[k] = v
             if tag:
                 meta[k] = {'tag': tag}
+        for k in POOL:  # 풀 값이 있으면 풀 값(같은 분기 말 날짜)
+            pv = (pl.get(k) or {}).get(e)
+            if pv is not None:
+                if row.get(k) is not None and abs(pv - row[k]) > 0.02 * abs(row[k] or 1):
+                    meta.setdefault(k, {})['pool_diff'] = pv
+                row[k] = pv
+                meta.setdefault(k, {})['how'] = 'pool'
+        if row.get('cost_of_revenue') is None and row.get('revenue') is not None and row.get('gross_profit') is not None:
+            row['cost_of_revenue'] = row['revenue'] - row['gross_profit']
+            meta['cost_of_revenue'] = {'how': 'revenue-gross'}
         if row['gross_profit'] is None and row['revenue'] is not None and row['cost_of_revenue'] is not None:
             row['gross_profit'] = row['revenue'] - row['cost_of_revenue']
             meta['gross_profit'] = {'how': 'revenue-cost'}
         # 회계 분기 이름(fy·fp)은 그 끝 날짜를 가진 10-Q/10-K 항목에서
-        for x in units(facts, DUR['revenue'][0]) + units(facts, DUR['revenue'][1]):
+        for x in [y for t in DUR['revenue'] for y in units(facts, t)]:
             if x['end'] == e and x.get('fy'):
                 row.setdefault('form', x.get('form'))
                 row.setdefault('filed', x.get('filed'))
@@ -153,9 +190,44 @@ def build(tk, cik, nq=9):
                 r[f'{k}_yoy_pct'] = round(100 * (r[k] / yago[k] - 1), 1)
         if r.get('gross_margin_pct') is not None and prev and prev.get('gross_margin_pct') is not None:
             r['gross_margin_qoq_bp'] = round(100 * (r['gross_margin_pct'] - prev['gross_margin_pct']))
+        derive_watch(r, prev, yago)
     rows = rows[-nq:]
     return {'ticker': tk, 'cik': int(cik), 'name': data.get('entityName'), 'source': url,
             'fetched_at': D.datetime.now(D.timezone.utc).isoformat(timespec='seconds'), 'quarters': rows}
+
+
+def derive_watch(r, prev, yago):
+    """WATCH_NUMBERS 1·2절 파생 칸(코드 계산). 값이 없으면 칸을 만들지 않는다."""
+    rev, cogs = r.get('revenue'), r.get('cost_of_revenue')
+    if r.get('op_cash') is not None and r.get('capex') is not None:
+        r['fcf'] = r['op_cash'] - r['capex']
+        if rev:
+            r['fcf_margin_pct'] = round(100 * r['fcf'] / rev, 1)
+        if r['op_cash'] > 0:
+            r['capex_to_opcash_pct'] = round(100 * r['capex'] / r['op_cash'], 1)
+    if r.get('sbc') is not None and rev:
+        r['sbc_pct'] = round(100 * r['sbc'] / rev, 1)
+    if r.get('inventory') is not None and cogs:
+        r['dio'] = round(r['inventory'] / cogs * QDAYS, 1)
+    if r.get('receivables') is not None and rev:
+        r['dso'] = round(r['receivables'] / rev * QDAYS, 1)
+    if r.get('op_margin_pct') is not None and prev and prev.get('op_margin_pct') is not None:
+        r['op_margin_qoq_bp'] = round(100 * (r['op_margin_pct'] - prev['op_margin_pct']))
+    for k in ('gross_margin_pct', 'op_margin_pct'):
+        if r.get(k) is not None and yago and yago.get(k) is not None:
+            r[k.replace('_pct', '_yoy_bp')] = round(100 * (r[k] - yago[k]))
+    for k in ('dio', 'dso'):
+        if r.get(k) is not None and prev and prev.get(k) is not None:
+            r[f'{k}_qoq_days'] = round(r[k] - prev[k], 1)
+    if prev and prev.get('revenue_yoy_pct') is not None:
+        r['revenue_yoy_prev_pct'] = prev['revenue_yoy_pct']
+    for k in ('deferred_revenue', 'customer_deposits', 'supplier_prepaid', 'purchase_obligation', 'lease_not_commenced'):
+        if r.get(k) and yago and yago.get(k):
+            r[f'{k}_yoy_pct'] = round(100 * (r[k] / yago[k] - 1), 1)
+        if r.get(k) and prev and prev.get(k):
+            r[f'{k}_qoq_pct'] = round(100 * (r[k] / prev[k] - 1), 1)
+    if r.get('rpo_yoy_pct') is not None and r.get('revenue_yoy_pct') is not None:
+        r['rpo_gap_pp'] = round(r['rpo_yoy_pct'] - r['revenue_yoy_pct'], 1)  # RPO 성장 − 매출 성장(%p)
 
 
 def main():

@@ -7,6 +7,8 @@
 | `WATCH_NUMBERS.md` | 공시(8-K·10-Q·10-K)에서 꼭 챙길 숫자·문턱·메모·전달(12/8 석스님) — 숫자 칸을 더할 때 이 목록부터 |
 | `sec_numbers.py` | SEC companyfacts(XBRL) → 분기 숫자 칸(매출·마진·EPS·설비투자·재고·채권·RPO, 전년·전 분기 대비). 4분기·누적 보고는 차이로 만듦 |
 | `sec_docs.py` | 최근 실적 8-K(Item 2.02) 보도자료 원문과 10-K·10-Q·NT 10-Q 목록 → 작업 폴더(비공개) |
+| `sec_ixbrl.py` | 10-Q·10-K 인라인 XBRL → 부문·지역 매출·10% 고객·단기 RPO / 8-K 보도자료 표 → 10-Q 전 매출·마진·EPS(12/9) |
+| `watch_numbers.py` + `watch_numbers_test.py` | 공시 주목 숫자(WATCH_NUMBERS.md): 코드 숫자·가이던스 정규식 → 코드가 못 찾은 문장만 API(bucket earnings, 원문 대조 통과분만) → 문턱 최대 3개 → 비공개 `radar/memo/`·공개 `watch/notable.json`(회사 한 장 '이번 공시에서 눈에 띈 것'). 서버 `radar-watch`(12/9) |
 | `verify_10k.py` | Gemini 등이 뽑은 10-K 고객·공급처 후보를 10-K 원문에서 이름으로 다시 찾아 '공시 35/15점'을 줌(못 찾으면 0) |
 | `build.py` | 카드 말 칸 + 숫자 + 가이던스 대비 + 주가 반응(공동 시세 자료 읽기) + 인용 원문 대조(정확 일치·위치·15단어) + 선 신뢰도 점수(공시35·상호20·반복20·강도15·최근10) + R1~R6 + 교차 기업 + 산업 온도계 + GPT 교차검증 일치율 + A·B 합 맞춤 → data.json |
 | `chain.js` + `chains.json` + `chain-schema.md` + `chain-demo.html` | v2 실(밸류 체인)·관계도 부품(radar-chain, 12/8). 실 5개 정의(마디·회사·home), 실 전체·회사 실 띠·관계도(노출도) 그림과 제목 문장. 시험 쪽은 같은 폴더의 radar.json(비공개, 허브에 없음)을 읽음 |

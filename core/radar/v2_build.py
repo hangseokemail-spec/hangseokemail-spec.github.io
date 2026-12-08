@@ -346,7 +346,22 @@ def make_public(out):
     return pub
 
 
-def refresh(path, L, outd):
+def add_notable(out, hub):
+    """'이번 공시에서 눈에 띈 것'(core/radar/watch_numbers.py → 공개 허브 core/radar/watch/notable.json, 공시 숫자만) — 회사 한 장 숫자 칸 위.
+    같은 회사 최근 발표(call_date)보다 60일 넘게 오래된 공시면 붙이지 않는다."""
+    nb = (jl(os.path.join(hub or '.', 'core', 'radar', 'watch', 'notable.json'), {}) or {}).get('by') or {}
+    for tk, co in out.get('companies', {}).items():
+        x = nb.get(tk)
+        co.pop('notable', None)
+        if not x or not x.get('lines'):
+            continue
+        cd = co.get('call_date')
+        if cd and x.get('filed') and abs((D.date.fromisoformat(cd[:10]) - D.date.fromisoformat(x['filed'][:10])).days) > 60:
+            continue
+        co['notable'] = {'lines': x['lines'][:3], 'form': x.get('form'), 'filed': x.get('filed')}
+
+
+def refresh(path, L, outd, hub=None):
     """radar.json(비공개판)의 보고된 회사마다 calls_ko·calls_in·items로 qs·call_line을 다시 붙이고 radar.json·radar.public.json을 쓴다."""
     out = jl(path)
     for tk, co in out['companies'].items():
@@ -360,6 +375,7 @@ def refresh(path, L, outd):
         co['call_line'] = tone.get('say') or tone.get('note')
         if not co.get('prepared') and c.get('prepared'):
             co['prepared'] = [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in c['prepared']]
+    add_notable(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -385,7 +401,7 @@ def main():
     a = ap.parse_args()
     W, L, H = a.work, a.ledger, a.hub
     if a.from_radar:
-        return refresh(a.from_radar, L, a.out)
+        return refresh(a.from_radar, L, a.out, H)
     t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
     nums = jl(os.path.join(W, 'numbers.json'), {})
     chains = jl(os.path.join(H, 'core', 'radar', 'chains.json')) or jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
@@ -558,6 +574,7 @@ def main():
                       'upcoming': sum(1 for c in companies.values() if c['status'] == 'upcoming'),
                       'none': sum(1 for c in companies.values() if c['status'] == 'none')},
            'companies': companies}
+    add_notable(out, H)
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     pub = make_public(out)

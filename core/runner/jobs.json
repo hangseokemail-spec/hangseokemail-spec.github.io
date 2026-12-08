@@ -8164,6 +8164,127 @@
    "note": "O-hq-실적레이더-2판 4번 시험(12/8 계정 B 일감 20261208-1345 6번 — B 세션에 키가 없어 서버 첫 실행으로 넘김): MU FQ4(FY2026Q4, 없으면 가장 최근)·NVDA·ORCL 최근 정리본으로 카드 3장(Claude API 9~12콜 — 일감 상한 10회 안팎, 약 1~3달러 예상) → 비공개 seoks-ledger radar/cards_api/test/ + 드라이브 AI/실적 트래킹/06_레이더카드_B/api-test/(인용 들어감 — 공개 허브엔 안 둠). 공개 허브엔 인용 없는 요약 core/radar/api/last_test.json(장마다 사실 수·인용 대조 통과 수·다시 물음·비움·빌드 검사·달러·초, summary.quote_pass·usd_per_card·sec_per_card)과 비용 기록 core/radar/api/runs/. 게임 시간(13~21시) 밖 21:20 한 번. 다시 하려면 once 값이나 kick 파일을 고침"
   },
   {
+   "name": "radar-watch-test",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "once": "2026-12-09T09:10",
+   "once_until": "2026-12-10T12:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-watch-test.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --only MU,NVDA,CRWD --test --work \"$RUNNER_TMP/radar_watch\" --result-md core/b/results/20261210/레이더-주목숫자.md",
+    "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --auto --days 30 --limit 25 --work \"$RUNNER_TMP/radar_watch\" || echo '최근 30일 메우기 실패 — 시험 표는 그대로'"
+   ],
+   "timeout_min": 30,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/memo"
+     ],
+     "message": "레이더 공시 주목 숫자 시험·첫 메모 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/b/results/20261210/레이더-주목숫자.md",
+      "core/radar/watch",
+      "core/radar/api/runs"
+     ],
+     "message": "레이더 공시 주목 숫자 서버 시험(MU·NVDA·CRWD 지난 분기, API 켬) {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY(B 세션엔 없음)·SEC_UA·비공개 장부가 서버에만",
+   "mem_mb": 90,
+   "mem_src": "추정(radar-watch와 같음)",
+   "need_1201": "아니오",
+   "note": "B 일감 20261208-2225 6번 — B 세션(키 없음)이 코드 몫(숫자·문턱·표)은 12/9 05:2x에 돌려 확인, API 몫(코드가 못 찾은 문장 고르기 — CRWD 유지율 등, MU 10-K 위험 요인 새 문단 한 줄)은 이 서버 한 번으로. 결과 표(공시 숫자만)를 core/b/results/20261210/레이더-주목숫자.md 표 칸에 덮어씀(시작·끝 표시 사이). 이어서 최근 30일 실적 낸 레이더 회사(최대 25곳)를 --auto로 메워 첫 메모·notable.json을 만듦. 예상 API 1~3달러(earnings 칸). O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음)."
+  },
+  {
+   "name": "radar-watch",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "25 6 * * 2-6",
+    "50 7 * * 2-6",
+    "25 10 * * *",
+    "25 22 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-watch.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --auto --check --work \"$RUNNER_TMP/radar_watch\"",
+   "skip_on": [
+    "cron"
+   ],
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --auto --work \"$RUNNER_TMP/radar_watch\""
+   ],
+   "timeout_min": 20,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/memo"
+     ],
+     "message": "레이더 공시 주목 숫자 메모 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/watch/notable.json",
+      "core/radar/api/runs"
+     ],
+     "message": "레이더 '이번 공시에서 눈에 띈 것' {kst_date} {kst_hm}(서버 코드·API) — O-hq-실적레이더-2판"
+    }
+   ],
+   "where": "server",
+   "where_why": "SEC_UA·ANTHROPIC_API_KEY와 비공개 장부(보유·관심 판별 wealth/weights, 메모)가 서버에만",
+   "mem_mb": 90,
+   "mem_src": "추정(표준 라이브러리 — 10-K 본문 2MB를 HTMLParser로 한 번에)",
+   "need_1201": "아니오",
+   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침"
+  },
+  {
    "name": "probe-gemini-cli",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",

@@ -607,6 +607,9 @@ function company(c) {
   const left = S.take(leftOf(c), 3);
   H.push(`<div class="wrap"><div class="co-top${left.length ? ' co2' : ''}" style="padding-top:4px">`);  // co2: 넓은 화면에서 글 왼쪽·숫자 오른쪽(12/9 태블릿)
   if (left.length) H.push(`<div class="left"><h2>이 발표가 실에 남긴 것 <span class="mu" style="font-weight:500">${esc(nodeName(c) || '')} 마디 · 공급·수요·가격·증설 이야기만</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
+  // 1-1) 이번 공시에서 눈에 띈 것 — 12/8 석스님 "8-K, 10-K에서 주목해서 봐야 하는 수치". 코드가 문턱(성장 방향·마진 ±1%p·전망·재고일수·RPO·위험 요인)을 넘은 것만, 공시 숫자로 1~3줄
+  const nb = c.notable || {};
+  if ((nb.lines || []).length) H.push(`<div class="left"><h2>이번 공시에서 눈에 띈 것 <span class="mu" style="font-weight:500">${esc(nb.form === '8-K' ? '실적 보도자료' : nb.form === '10-K' ? '연차 보고서' : '분기 보고서')}${nb.filed ? ' · ' + esc(kmd(nb.filed, c.ticker)) + ' 접수' : ''}</span></h2><ul class="items">${nb.lines.slice(0, 3).map(x => `<li><span class="ic n">·</span><span class="tx">${esc(x)}</span></li>`).join('')}</ul></div>`);
   // 2) 숫자
   const hist = (c.history || []);
   const acc = n.rev_yoy != null && n.rev_yoy_prev != null ? n.rev_yoy - n.rev_yoy_prev : null;
