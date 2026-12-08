@@ -16,7 +16,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-08T05:41:45+09:00",
+  "at": "2026-12-08T12:11:22+09:00",
   "blogs": {
    "doctordk": {
     "channel": "군포금융치료센터",
@@ -49,7 +49,7 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-08T00:10:00+09:00",
+    "last_post": "2026-12-08T07:20:00+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
@@ -59,7 +59,7 @@
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-07T22:50:01+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -74,9 +74,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 2,
+  "events_added": 1,
   "fail_streak": 0,
-  "last_ok": "2026-12-08T05:41:45+09:00",
+  "last_ok": "2026-12-08T12:11:22+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
