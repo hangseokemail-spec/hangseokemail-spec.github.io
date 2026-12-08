@@ -249,3 +249,11 @@
 {"kind": "api", "date": "2026-12-08", "at": "10:41:16", "app": "brief", "task": "", "service": "higgsfield", "model": "gpt_image_2_6", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 4.0, "note": null}
 {"kind": "run", "date": "2026-12-08", "at": "12:27:50", "app": "hq", "task": "주문서실행기-정기1217", "start": "12:18", "end": "12:27", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-08", "at": "17:59:03", "app": "seoks", "task": "flow-sync-코드", "start": "17:53", "end": "17:59", "edition": "자동", "late_min": null, "missing": null, "note": "B 실행기 O-hq-Flow신선도 — 풀 먼저·seoks-flow-sync·신선도 표"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "A리포트1", "model": "judge", "tokens": 182550, "tools": 9, "ms": 82705, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "A리포트2", "model": "judge", "tokens": 125085, "tools": 5, "ms": 43370, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "A리포트3", "model": "judge", "tokens": 113430, "tools": 4, "ms": 31515, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "A리포트4", "model": "judge", "tokens": 135308, "tools": 5, "ms": 45963, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "A리포트5", "model": "judge", "tokens": 126333, "tools": 4, "ms": 45767, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "B리포트1-4", "model": "work", "tokens": 136588, "tools": 9, "ms": 76400, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "role": "B리포트5-8", "model": "work", "tokens": 146731, "tools": 11, "ms": 49389, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "start": "18:51", "end": "19:14", "edition": null, "late_min": null, "missing": null, "note": "12/9판 A5·B8·지메일2, A 27건 상한으로 다음 회차"}
