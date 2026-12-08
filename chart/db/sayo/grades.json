@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 06:40 KST",
+ "updated": "2026-12-08 21:20 KST",
  "rule": "사요 맞음 = 20거래일 뒤 SPY 대비 +, 마요 맞음 = −, 기다려요 맞음 = 20일 안 매수가 체결 또는 SPY 대비 −(놓침 = 매수가 못 닿고 +5% 넘게 감)",
  "summary": {
   "하나+검토": {
@@ -233,8 +233,8 @@
    "price": 346.0,
    "bars": 6,
    "deliver": "즉시",
-   "r5": 1.18,
-   "ex5": 1.22,
+   "r5": 0.86,
+   "ex5": 0.9,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -1278,8 +1278,8 @@
    "price": 274.96,
    "bars": 6,
    "deliver": "즉시",
-   "r5": 3.79,
-   "ex5": 3.83,
+   "r5": 3.71,
+   "ex5": 3.75,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -1293,8 +1293,8 @@
    "price": 273.1,
    "bars": 7,
    "deliver": "즉시",
-   "r5": 6.81,
-   "ex5": 3.68,
+   "r5": 6.73,
+   "ex5": 3.6,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": []
@@ -2929,8 +2929,8 @@
    "price": 346.19,
    "bars": 7,
    "deliver": "즉시",
-   "r5": 4.85,
-   "ex5": 1.71,
+   "r5": 4.17,
+   "ex5": 1.04,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
