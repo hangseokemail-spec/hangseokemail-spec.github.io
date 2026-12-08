@@ -764,3 +764,37 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
 .bf-tbl th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--rule);padding:6px 4px}
 .bf-tbl td{padding:6px 4px;border-bottom:1px solid var(--hair)}
 @media (max-width:640px){.bf-ndls,.bf-sn{grid-template-columns:1fr}.bf-rv{padding:4px 14px 10px}}
+
+/* 12/8 Desk 세부 탭·차트 창 */
+.bf-dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.bf-dtabs button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:6px 13px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
+.bf-dtabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.clk{cursor:pointer}.bf-mc.clk:hover,.bf-odds li.clk:hover,.bf-tbl tr.clk:hover td{background:#f6f3ea}
+.bf-tape span.clk{text-decoration:underline dotted var(--brass2);text-underline-offset:3px}
+.bf-ift .row.clk:hover{box-shadow:0 1px 6px rgba(20,35,46,.12)}
+.go{float:right;font-size:12px;font-weight:700;color:var(--brass)}
+.bf-lead a{display:inline-flex;align-items:baseline;gap:5px;padding:6px 10px;border-radius:10px;background:var(--card);border:1px solid var(--hair);font-size:14px;text-decoration:none}
+.bf-lead a.dn{border-color:#e7c3bd;background:#fbf1ef}
+#bf-chart{position:fixed;inset:0;z-index:80;background:rgba(20,35,46,.45);display:none;align-items:center;justify-content:center;padding:12px}
+#bf-chart.on{display:flex}
+#bf-chart .bx{background:#fff;border-radius:16px;padding:14px 16px 12px;max-width:800px;width:100%;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#bf-chart .x{position:absolute;right:10px;top:6px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--mute)}
+#bf-chart .h{margin:0 30px 8px 0;font-size:16px}#bf-chart .h b{font-family:var(--serif);font-weight:900;font-size:18px}#bf-chart .h span{font-weight:900;margin-left:6px}
+#bf-chart .pr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#bf-chart .pr button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
+#bf-chart .pr button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#bf-chart svg.ch{display:block;width:100%;height:auto;touch-action:pan-y}
+#bf-chart svg text{font-size:11px;fill:var(--mute)}
+#bf-chart .g{stroke:var(--hair);stroke-width:1}
+#bf-chart .ln{fill:none;stroke:var(--ink);stroke-width:1.8}
+#bf-chart .dot{fill:var(--brass)}
+#bf-chart .th{stroke:#b0673a;stroke-width:1.4;stroke-dasharray:5 4}#bf-chart .tht{fill:#b0673a;font-weight:700}
+#bf-chart .cx{stroke:var(--brass2);stroke-width:1}#bf-chart .cd{fill:var(--brass)}
+#bf-chart .rd{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}#bf-chart .nt{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+#bf-chart .bars{display:grid;gap:6px;margin-top:6px}
+#bf-chart .br{display:grid;grid-template-columns:42px 1fr 64px;gap:8px;align-items:center;font-size:13.5px}
+#bf-chart .tr{position:relative;height:18px;background:var(--panel);border-radius:4px}
+#bf-chart .tr i{position:absolute;top:2px;height:9px;border-radius:2px}#bf-chart .tr i.u{background:var(--up)}#bf-chart .tr i.d{background:var(--down)}
+#bf-chart .tr i.sp{top:12px;height:4px;background:#9aa7ae}
+#bf-chart .br b{text-align:right}
+#bf-chart .nt,#bf-chart .rd,#bf-chart .h{text-align:left}

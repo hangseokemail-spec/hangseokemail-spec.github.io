@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'desk', 'wind', 'chart'];  // 12/8 구성 개편: Models 탭 → Desk(모델 셋 뺌, Active ETF는 Desk 아래)
-const boards = () => need('desk.js?v=2').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=4').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -116,7 +116,7 @@ async function showFront(date) {
     ${DB && DB.q ? `<h2 class="sec">오늘의 논쟁 <small>시장이 싸운 쟁점 · 입장과 근거</small></h2><div class="bf-deb"><h3>${esc(DB.q)}</h3>${(DB.sides || []).map(x => `<div class="sd"><b>${esc(x.who || '')}</b><p data-g>${fillNums(x.claim || '', N)}</p></div>`).join('')}${DB.known ? `<p class="kn"><b>아는 것</b>${fillNums(DB.known, N)}</p>` : ''}${DB.unknown ? `<p class="kn"><b>모르는 것</b>${fillNums(DB.unknown, N)}</p>` : ''}${DB.verdict ? `<p class="vd"><b>판정</b>${fillNums(DB.verdict, N)}</p>` : ''}</div>` : ''}
     ${rec.length || (F.earn || []).length ? `<h2 class="sec">실적·어닝콜 <small>지난 발표 서프라이즈는 코드 · 뜻 한 줄</small></h2>${BB ? BB.earnTable(rec) : ''}${(F.earn || []).map(x => `<p class="bf-read" data-g><b>${esc(x.sym || '')}</b> ${fillNums(x.line || '', N)}</p>`).join('')}` : ''}
     <p class="note bf-foot">숫자는 코드가 자료 풀에서 끼워 넣었다(숫자에 마우스를 올리면 기준일·출처). 숫자 띠·일정·실적 표는 자료 풀에서 화면이 직접 그린다. 판단과 조건판은 <a href="#brief">Brief</a>, 숫자판은 <a href="#desk">Desk</a>.</p>`;
-  gloss(el);
+  gloss(el); if (BB) BB.bind(el);
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
 }
 
@@ -145,7 +145,7 @@ async function showBrief(date) {
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
     <div id="bf-lock"></div>
     <p class="note bf-foot">${B.by === '규칙값' ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}해석은 <a href="#front">Front</a>, 판단은 여기, 숫자판은 <a href="#desk">Desk</a>. 바늘·주도주·조건판 거리는 코드가 자료 풀에서 잰다.</p>`;
-  gloss(el);
+  gloss(el); if (BB) BB.bind(el);
   if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
 }
 // 보유 잠금 칸 — 암호문(core/brief/vault/<판>.json)이 있을 때만 단추를 보인다. 없으면 아무것도 그리지 않는다(안내 문구 없음)
@@ -179,14 +179,19 @@ async function showChart(t) {
   await need('chart.js?v=1');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
-async function showDesk(date) {
-  const el = $('#v-desk-in');
+async function showDesk(date, sub) {
+  const el = $('#v-desk-in'), etf = $('#v-etf');
   let e = null; try { e = await loadEd(date); } catch (err) {}
   const BB = await boards();
-  el.innerHTML = BB ? BB.desk(e) : failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
-  gloss(el);
-  await need('models.js?v=2');
-  if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
+  if (!BB) { el.innerHTML = failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
+  el.innerHTML = `<p class="dateline"><b>Desk</b> · 숫자판 — 코드가 자료 풀에서 그린다. 숫자 칸을 누르면 차트</p>${BB.desk(e, sub)}`;
+  const cur = (el.querySelector('[data-dt][aria-pressed=true]') || {}).dataset;
+  const isEtf = sub === 'etf';
+  el.querySelectorAll('[data-dt]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.dt === (isEtf ? 'etf' : (cur && cur.dt))); b.onclick = () => { location.hash = 'desk/' + b.dataset.dt; }; });
+  if (isEtf) el.querySelectorAll('.bf-pane').forEach(p => p.hidden = true);
+  etf.hidden = !isEtf;
+  BB.bind(el); gloss(el);
+  if (isEtf) { await need('models.js?v=2'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
 /* ---------- 탭과 주소: #front(기본) #brief #wind #chart[/티커] #models[/etf], 지난 판 #front/2026-12-08 ---------- */
@@ -202,7 +207,7 @@ function route() {
   if (view === 'brief') showBrief(date);
   if (view === 'wind') showWind();
   if (view === 'chart') showChart(a ? decodeURIComponent(a) : '');
-  if (view === 'desk') { showDesk(date); if (v0 === 'etf' || a === 'etf') setTimeout(() => { const x = $('#v-etf'); if (x) x.scrollIntoView(); }, 600); }
+  if (view === 'desk') showDesk(date, v0 === 'etf' ? 'etf' : (date ? undefined : a));
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
 addEventListener('hashchange', route);
