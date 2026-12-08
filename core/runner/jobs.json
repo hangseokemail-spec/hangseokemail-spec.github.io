@@ -7697,7 +7697,9 @@
     ],
     "message": "제미나이 채팅 일감 → 드라이브 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md"
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md",
+   "once": "2026-12-08T17:12",
+   "once_until": "2026-12-08T23:30"
   },
   {
    "lane": "signal",
@@ -7731,6 +7733,30 @@
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
    "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지"
+  },
+  {
+   "name": "gemini-report",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 15 * * 0"
+   ],
+   "late_ok_min": 30,
+   "cmd": [
+    "python3 core/agents/gemini_eval.py report --days 7"
+   ],
+   "timeout_min": 2,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/gemini_report.md"
+    ],
+    "message": "제미나이 효과 주간 보고 {kst_date}(서버)"
+   },
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "석스님 12/8 16:54 \"제미나이의 효과를 잘 기록해줘 … 쓰임이 괜찮으면 구독량을 늘리려고\": 일요일 15:50 효과 주간 보고(통로별 건수·시간·토큰·채택률) → 16:31 일요일 브리핑이 읽음"
   }
  ],
  "server": {

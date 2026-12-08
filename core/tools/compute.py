@@ -51,7 +51,7 @@ def last_reset(reset, t):
     return d if d <= t else d - dt.timedelta(days=7)
 
 
-def agy_read(t):
+def agy_read(t, lane='C'):
     """C 줄 자동 실측 — 서버 agy-usage가 3시간마다 쓰는 core/ops/agy_usage.json(제미나이 주간 남은 %)."""
     p = os.path.join(ROOT, 'core/ops/agy_usage.json')
     try:
@@ -59,9 +59,10 @@ def agy_read(t):
         at = dt.datetime.fromisoformat(d['at'])
         if (t - at).total_seconds() > 8 * 3600:
             return None
+        want = {'C': 'Gemini', 'D': 'Claude'}[lane]
         for r in d.get('rows', []):
-            if r['group'].startswith('Gemini') and r['window'].startswith('Weekly'):
-                return {'at': d['at'], 'type': 'read', 'lane': 'C', 'used': 100 - r['left_pct'], 'by': 'agy usage'}
+            if r['group'].startswith(want) and r['window'].startswith('Weekly'):
+                return {'at': d['at'], 'type': 'read', 'lane': lane, 'used': 100 - r['left_pct'], 'by': 'agy usage'}
     except Exception:
         return None
 
@@ -69,8 +70,8 @@ def agy_read(t):
 def gauge(lane, cfg, rows, t):
     """(쓴 % 어림, 근거, 지난 리셋, 다음 리셋)"""
     lc = cfg['lanes'][lane]
-    if lane == 'C':
-        a = agy_read(t)
+    if lane in ('C', 'D'):
+        a = agy_read(t, lane)
         if a:
             rows = rows + [a]
     lr = last_reset(lc.get('reset', {}), t)
@@ -108,7 +109,7 @@ def status(notify=False):
     t = now()
     print(f"# 연산 계기판 {t:%Y-%m-%d %H:%M} KST")
     state = {}
-    for lane in ('A', 'B', 'C'):
+    for lane in ('A', 'B', 'C', 'D'):
         used, why, lr, nr = gauge(lane, cfg, rows, t)
         adv = advice(lane, used, lr, nr, cfg, t)
         state[lane] = (used, adv)
@@ -151,8 +152,8 @@ def alert(cfg, rows, state, t):
 
 ROUTE = {
     '판단': ['A'], '대화': ['A'], '화면': ['A', 'B'], '종합': ['A'],
-    '코드': ['B', 'A'], '검수': ['B', 'C', 'A'], '게임': ['B'], '시험': ['B', 'A'],
-    '조사': ['C', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
+    '코드': ['B', 'D', 'A'], '검수': ['B', 'D', 'C', 'A'], '게임': ['B'], '시험': ['B', 'A'],
+    '조사': ['C', 'B', 'A'], '초안': ['D', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
     '반복틀': ['API', 'B'], '기계': ['CODE'],
 }
 

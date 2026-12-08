@@ -122,6 +122,12 @@ def pull(st, dry=False):
             if rid in it2.get('Name', ''):
                 move(INBOX, it2['Name'], INBOX + '/끝남')
         st['got'][rid] = now().isoformat(timespec='seconds')
+        try:
+            sec = round((now() - dt.datetime.fromisoformat(meta['at'])).total_seconds()) if meta.get('at') else None
+            with open(os.path.join(HERE, 'out', '_eval.jsonl'), 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'at': st['got'][rid], 'id': rid, 'who': 'gemchat', 'route': 'chat', 'sec': sec, 'title': meta.get('title'), 'chars': len(txt)}, ensure_ascii=False) + '\n')
+        except Exception:
+            pass
         got.append(rid)
     return got
 
