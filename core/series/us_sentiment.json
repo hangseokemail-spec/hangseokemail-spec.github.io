@@ -17,36 +17,68 @@
  },
  "rule": "날짜 = 각 지표의 기준일(미국 날짜). 같은 기준일은 시트의 나중 줄이 이김. 손 입력은 덮지 않음(seoks flowpool이 새 날짜만 씀)",
  "by": "core/data/sheet_sync.py (서버 gemini-sheet-sync, O-hq-수치자동)",
- "updated": "2026-12-08T18:27+09:00",
+ "updated": "2026-12-08T22:21+09:00",
  "last": {
   "fg": "2026-12-07",
-  "pc": "2026-12-04",
+  "pc": "2026-12-07",
   "aaii": "2026-12-02",
   "margin": "2026-10"
  },
- "n": 9,
+ "n": 12,
  "warn": [],
  "run": {
-  "at": "2026-12-08T18:27+09:00",
+  "at": "2026-12-08T22:21+09:00",
   "sheet": {
    "ok": true,
-   "rows": 3,
+   "rows": 18,
    "last": "2026-12-07",
    "missing_cols": []
   },
   "cboe": {
-   "ok": null,
-   "note": "호출 안 함 — us_cboe 파일만 읽음"
+   "ok": true,
+   "rows": 985,
+   "pc_new": 9,
+   "errors": []
   }
  },
  "data": {
+  "2026-11-19": {
+   "pc": {
+    "total": 1.01,
+    "equity": 0.62
+   },
+   "pc_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)"
+  },
+  "2026-11-20": {
+   "fg": 10.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Extreme Fear",
+   "pc": {
+    "total": 1.13,
+    "equity": 0.77
+   },
+   "pc_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)"
+  },
+  "2026-11-23": {
+   "fg": 17.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Extreme Fear",
+   "pc": {
+    "total": 0.94,
+    "equity": 0.55
+   },
+   "pc_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)"
+  },
   "2026-11-24": {
    "pc": {
     "total": 0.95,
     "equity": 0.57,
     "index": 1.12
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 15.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Extreme Fear"
   },
   "2026-11-25": {
    "pc": {
@@ -54,7 +86,15 @@
     "equity": 0.64,
     "index": 1.04
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 15.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "aaii": {
+    "bull": 37.1,
+    "bear": 45.4
+   },
+   "aaii_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Extreme Fear"
   },
   "2026-11-27": {
    "pc": {
@@ -62,7 +102,10 @@
     "equity": 0.58,
     "index": 1.08
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 25.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   },
   "2026-11-30": {
    "pc": {
@@ -70,7 +113,10 @@
     "equity": 0.57,
     "index": 1.06
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 31.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   },
   "2026-12-01": {
    "pc": {
@@ -78,7 +124,10 @@
     "equity": 0.56,
     "index": 1.1
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 35.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   },
   "2026-12-02": {
    "aaii": {
@@ -91,7 +140,10 @@
     "equity": 0.55,
     "index": 1.0
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 35.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   },
   "2026-12-03": {
    "pc": {
@@ -99,7 +151,10 @@
     "equity": 0.47,
     "index": 0.93
    },
-   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)",
+   "fg": 32.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   },
   "2026-12-04": {
    "fg": 41.0,
@@ -115,14 +170,20 @@
   "2026-12-07": {
    "fg": 40.0,
    "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
-   "fg_rating": "Fear"
+   "fg_rating": "Fear",
+   "pc": {
+    "total": 0.92,
+    "equity": 0.6,
+    "index": 1.03
+   },
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
   }
  },
  "margin": {
   "2026-10": {
    "debit_mn": 1448360.0,
    "prev_mn": 1183654.0,
-   "yoy": 22.36,
+   "yoy": 22.3635,
    "got": "2026-12-08",
    "src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)"
   }
