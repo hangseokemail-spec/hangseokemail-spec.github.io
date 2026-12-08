@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-08T13:40:44+09:00",
+ "checked_at": "2026-12-08T19:06:03+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -49,11 +49,7 @@
    "status": "ok"
   },
   "KIWOOM": {
-   "status": "err",
-   "job_fail": [
-    "kiwoom-kr 3번 연속 실패(마지막 성공 없음)"
-   ],
-   "why": "ka40003 None "
+   "status": "ok"
   },
   "KOBIS_API_KEY": {
    "status": "ok"
