@@ -18,14 +18,14 @@ const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
 const ONLY = new URLSearchParams(location.search).get('only');
 const EMBED = ONLY === 'bt';
 const LAB = ONLY === 'lab' || EMBED;
-// 노후 설계(가판대 카드, 2026-12-08 17:06 석스님 "그외에 나머지들 모아서 노후 설계앱 만들어서 금융 탭에"): /stock/?only=retire — 내 자산·목표·노후·리포트만, 로그인해야 열림
+// 노후 설계(가판대 카드, 2026-12-08 17:06·17:19 석스님 "노후 설계앱 … 내 자산도 없애줘 … 개인이 아이디 비번 치고 오면 데이터베이스에 기록해 놨다가 다음에도 그대로"): /stock/?only=retire — 목표·노후·리포트만(내 자산은 자산관리사 몫), 누구나 가입, 입력은 계정 저장소(암호화)에 남아 다음에도 그대로
 const RETIRE = ONLY === 'retire';
 const inited = {};
 
 function show(tab) {
   if (!TABS.includes(tab)) tab = 'backtest';
   if ((LAB && PRIVATE_TABS.has(tab)) || (EMBED && tab !== 'backtest')) { tab = 'backtest'; history.replaceState(null, '', '#backtest'); }
-  if (RETIRE && !PRIVATE_TABS.has(tab)) { tab = 'plan'; history.replaceState(null, '', '#plan'); }
+  if (RETIRE && (!PRIVATE_TABS.has(tab) || tab === 'assets')) { tab = 'plan'; history.replaceState(null, '', '#plan'); }
   if (RETIRE && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); return; }
   if (PRIVATE_TABS.has(tab) && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); tab = 'backtest'; if (location.hash.slice(1) !== 'backtest') history.replaceState(null, '', '#backtest'); }
   $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
@@ -63,14 +63,14 @@ function openLogin(fromLocked = false, mode = 'login') {
   const draw = async () => {
     const remote = !!(await backend());
     box.innerHTML = `<form class="login-card" autocomplete="on" novalidate>
-      <div class="login-brand"><span class="logo"></span>Seok's Stock</div>
+      <div class="login-brand"><span class="logo"></span>${RETIRE ? '노후 설계' : "Seok's Stock"}</div>
       <div class="seg login-tabs" role="tablist"><button type="button" data-m="login" aria-pressed="${mode === 'login'}">로그인</button><button type="button" data-m="signup" aria-pressed="${mode === 'signup'}">가입하기</button></div>
       ${mode === 'login' ? `
-        <h1>${fromLocked ? '내 자산·목표·노후·리포트는 로그인해야 볼 수 있어요' : '다시 오셨네요'}</h1>
+        <h1>${RETIRE ? '아이디로 들어오면 지난번에 세운 계획이 그대로 있어요' : fromLocked ? '내 자산·목표·노후·리포트는 로그인해야 볼 수 있어요' : '다시 오셨네요'}</h1>
         <label class="field">아이디<input class="input" name="username" id="lg_id" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
         <label class="field">비밀번호<input class="input" name="password" id="lg_pw" type="password" autocomplete="current-password" required></label>`
       : `
-        <h1>처음이세요? 세 가지만 넣으면 돼요</h1>
+        <h1>${RETIRE ? '처음이세요? 아이디를 만들면 목표·노후 계획이 저장돼요' : '처음이세요? 세 가지만 넣으면 돼요'}</h1>
         <label class="field">아이디<input class="input" name="username" id="su_id" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 3~20자" required></label>
         <label class="field">이메일<input class="input" name="email" id="su_em" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label class="field">비밀번호<input class="input" name="new-password" id="su_pw" type="password" autocomplete="new-password" placeholder="6자 이상" required></label>
@@ -84,7 +84,7 @@ function openLogin(fromLocked = false, mode = 'login') {
     </form>`;
     setTimeout(() => $(mode === 'login' ? '#lg_id' : '#su_id', box)?.focus(), 30);
     $$('[data-m]', box).forEach((b) => { b.onclick = () => { mode = b.dataset.m; draw(); }; });
-    if (RETIRE) { const g = $('#lg_guest', box); if (g) { g.textContent = '로그인 없이 전략 실험실(백테스트·전략 찾기)로'; g.onclick = () => { location.href = '/stock/?only=lab#backtest'; }; } }
+    if (RETIRE) { const g = $('#lg_guest', box); if (g) { g.textContent = '백테스트만 해 보려면 전략 실험실로'; g.onclick = () => { location.href = '/stock/?only=lab#backtest'; }; } }
     else $('#lg_guest', box).onclick = () => { box.remove(); document.body.classList.remove('locked'); document.body.classList.add('guest'); if (!inited.backtest) show(location.hash.slice(1) || 'backtest'); };
     $('form', box).onsubmit = async (e) => {
       e.preventDefault();
