@@ -1,0 +1,57 @@
+{
+ "ok": false,
+ "errors": [
+  "brief 대기판 없음",
+  "front.summary(카드 한 문장) 빈 칸",
+  "front.meaning.line(오늘의 의미 한 줄) 빈 칸",
+  "meaning.why 빈 칸",
+  "meaning.axes 빈 칸",
+  "meaning.fork 빈 칸",
+  "meaning.stance 빈 칸",
+  "[B] front.meaning.line: 오늘의 의미 line 빠짐",
+  "[B] front.meaning.why: 오늘의 의미 why 빠짐",
+  "[B] front.meaning.axes: 세 축 칸(ai·semi·cyber) 셋 다",
+  "[B] front.meaning.fork: 내일 갈림길 빠짐",
+  "[B] front.meaning.stance: stance는 bull·bear·neutral",
+  "[B] front.summary: 가판대 한 문장 빠짐"
+ ],
+ "warns": [
+  "[B] brief: Brief 원고 없음 — 잠금 때 코드판 대체(rule_only_brief)",
+  "fred 지난 값 — DGS2 없음, DFF 없음, DGS10 없음 (기준일 2026-12-08 전날 2026-12-07까지 필요) · feed-macro 다시 깨움",
+  "feed-macro 깨우기 건너뜀(서버 실행기 밖)"
+ ],
+ "stats": {
+  "hot": 12,
+  "off_axis": 3,
+  "street": 0,
+  "preds": 2,
+  "tokens": 97,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 3,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "none",
+  "preds_n": 2,
+  "card_repeat": 0,
+  "fred_late": [
+   "DGS2 없음",
+   "DFF 없음",
+   "DGS10 없음"
+  ]
+ },
+ "src": "core/brief/hold/2026-12-09",
+ "at": "2026-12-09T07:03+09:00",
+ "edition": "2026-12-09",
+ "mode": "pre",
+ "rehearsal": false
+}

@@ -1,32 +1,72 @@
 {
  "rank": 11,
- "title": "황 CEO 복귀시킨 엔비디아 이사회 피소 — 논란이 지배구조 싸움으로",
- "axis": ["ai", "semi"],
+ "title": "젠슨 황 복귀시킨 엔비디아 이사회, 소송에 — 논란이 지배구조로 번져",
+ "axis": [
+  "ai",
+  "semi"
+ ],
  "off_axis": false,
  "window": null,
  "thr": "ai-capex",
  "fact": [
   "블룸버그는 엔비디아 이사회가 젠슨 황을 CEO 자리에 다시 앉힌 결정 때문에 소송을 당했다고 12/7 전했다. 이사회의 복귀 결정 자체를 문제 삼은 소송이다.",
-  "황은 메가스피드 임원과의 사적 관계를 미 정부가 들여다본다는 보도(11/6)가 나온 뒤 11/11 물러났고, 이사회는 11/8 독립 조사를 시작했다. 이사회는 11/23 황을 복귀시키며 미 정부 고위층의 의견을 들었고 국가안보 위험이 없다고 확신한다고 밝혔지만, 독립 조사 결과는 아직 발표되지 않았다.",
-  "이미 11/9에는 메가스피드 거래를 투자자에게 제대로 알리지 않았다는 증권 집단소송이 캘리포니아 북부 연방법원에 제기됐고, 이사회의 감독 책임을 묻는 주주 대표소송도 나와 있다. 이번 소송으로 법적 다툼이 공시 문제에서 이사회 결정 문제로 넓어졌다."
+  "미 정부가 젠슨 황과 메가스피드 임원의 사적 관계를 들여다본다는 보도가 11/6 나왔다. 이사회는 11/8 독립 조사를 시작했고, 황은 11/11 자리에서 물러났다. 이후 이사회는 11/23 미 정부 고위층 의견을 들은 결과 국가안보 위험이 없다고 확신한다며 황을 복귀시켰다. 다만 독립 조사 결과는 아직 발표되지 않았다.",
+  "이미 11/9에는 메가스피드 거래를 투자자에게 제대로 알리지 않았다며 캘리포니아 북부 연방법원에 증권 집단소송이 제기됐다. 이사회의 감독 책임을 묻는 주주 대표소송도 나와 있다. 이번 소송으로 법적 다툼이 공시 문제에서 이사회 결정 자체로 넓어졌다."
  ],
  "numrow": [
-  {"label": "엔비디아 12/7 하루", "tok": "⟦card:cl:2026-12-09:nvda-10q-wed#2⟧"},
-  {"label": "엔비디아 12/8 하루", "tok": "⟦px:NVDA|d1|pct1⟧"},
-  {"label": "엔비디아 20거래일", "tok": "⟦px:NVDA|d20|pct1⟧"}
+  {
+   "label": "엔비디아 12/7 하루",
+   "tok": "⟦card:cl:2026-12-09:nvda-10q-wed#2⟧"
+  },
+  {
+   "label": "엔비디아 12/8 하루",
+   "tok": "⟦px:NVDA|d1|pct1⟧"
+  },
+  {
+   "label": "엔비디아 20거래일",
+   "tok": "⟦px:NVDA|d20|pct1⟧"
+  }
  ],
- "meaning": "이번 소송이 묻는 것은 황 개인이 아니라 이사회의 판단 과정이다. 그래서 회사 입장에서는 앞선 소송들보다 오래 끌 수 있는 숙제가 하나 더 생겼다.\n\n이렇게 보는 까닭은 날짜에 있다. 이사회는 11/8 독립 조사를 시작해 놓고, 결과를 내놓기 전인 11/23 황을 복귀시켰다. 근거로 든 것도 조사 결론이 아니라 '정부 고위층의 의견'이었다. 원고가 '조사가 끝나기도 전에 왜 서둘렀나'를 따진다면, 이사회는 판단 근거를 법정에서 하나하나 설명해야 한다는 뜻이다(소송 원고와 청구 내용은 보도 원문에서 확인되지 않아 이 쟁점은 가설이다).\n\n시장은 이미 이 불확실성에 값을 매기고 있다. 엔비디아는 12/7 하루 ⟦card:cl:2026-12-09:nvda-10q-wed#2⟧ 빠졌고, 황이 물러나기 직전부터 잰 20거래일 성적은 ⟦px:NVDA|d20|pct1⟧이다. 반대로 볼 여지도 있다. 대표소송은 주주가 회사 대신 이사를 상대로 내는 소송이라 실제 배상은 보험이 메우는 경우가 많고, 결론까지 몇 년이 걸린다. 사업 자체를 흔들 일은 아니라는 얘기다.\n\n정리하면, 이번 소송의 무게는 돈이 아니라 시간에 있다. 독립 조사 결과가 나오기 전까지 이사회 결정은 계속 법정의 질문을 받고, 그동안 지배구조 할인이 쉽게 걷히기 어렵다.",
- "link": "AI·반도체 축의 최대 공급사에 붙은 지배구조 할인이 길어지면 'ai-capex' 실에서 엔비디아가 받던 수혜 기대도 함께 눌린다. 같은 판 1위(10-Q 제출일)·4위(중국 합의 보도)와는 다른 갈래, 곧 '이사회 결정의 정당성' 문제다.",
- "wrong_if": "이사회의 독립 조사가 곧 황에게 문제가 없다는 결론을 내고 늦어진 분기 보고서가 위험 고지 큰 수정 없이 제출될 수 있다. 그런데도 소송이 잇달아 기각되거나 취하된다면, 지배구조 할인이 길어진다는 이 해석은 접어야 한다.",
+ "meaning": "이번 소송이 따지는 대상은 황 개인이 아니라 이사회의 판단 과정이다. 그래서 회사로서는 앞선 소송들보다 오래 끌 숙제가 하나 더 생겼다.\n\n이렇게 보는 까닭은 일정에 있다. 이사회는 11/8 독립 조사를 시작해 놓고, 결과가 나오기 전인 11/23 황을 복귀시켰다. 근거로 든 것도 조사 결론이 아니라 '정부 고위층의 의견'이었다. 원고가 '조사가 끝나기도 전에 왜 서둘렀나'를 문제 삼으면, 이사회는 당시 판단 근거를 법정에서 일일이 해명해야 한다. 다만 소송 원고와 구체적 청구 내용은 보도에서 확인되지 않아 이 쟁점은 가설이다.\n\n시장은 이미 이 불확실성을 주가에 반영하고 있다. 엔비디아는 12/7 하루 ⟦card:cl:2026-12-09:nvda-10q-wed#2⟧ 빠졌고, 황이 물러나기 직전부터 잰 20거래일 흐름은 ⟦px:NVDA|d20|pct1⟧이다. 반대로 볼 여지도 있다. 대표소송은 주주가 회사 대신 이사를 상대로 내는 소송이어서 실제 배상은 보험으로 충당하는 경우가 많다. 결론까지도 몇 년이 걸려 사업 자체를 당장 흔들 일은 아니라는 시각이다.\n\n결국 이번 소송의 부담은 배상금이 아니라 시간이다. 독립 조사 결과가 나오기 전까지 이사회 결정은 법정에서 계속 검증받아야 하고, 그동안 지배구조 우려로 인한 주가 할인이 쉽게 풀리기 어렵다.",
+ "link": "AI·반도체 분야 최대 공급사인 엔비디아에 붙은 지배구조 할인(주가를 깎아 보는 몫)이 길어지면, AI 설비투자 확대에 따른 수혜 기대도 함께 눌린다. 오늘 1위(10-Q 제출일)나 4위(중국 합의 보도)와는 결이 다른 '이사회 결정의 정당성' 문제다.",
+ "wrong_if": "이사회 독립 조사가 곧 황에게 문제가 없다고 결론 내리고, 늦어진 분기 보고서도 위험 고지의 큰 수정 없이 제출될 수 있다. 여기에 소송까지 잇달아 기각되거나 취하된다면, 지배구조 우려로 인한 주가 할인이 길어진다는 이 해석은 접어야 한다.",
  "src": [
-  {"name": "블룸버그(보도 전달)", "url": "https://x.com/unusual_whales/status/2130002318120882417", "grade": "D", "via": "@unusual_whales"},
-  {"name": "@WatcherGuru", "url": "https://x.com/WatcherGuru/status/2130004270678204726", "grade": "D"},
-  {"name": "@BBCWorld", "url": "https://x.com/BBCWorld/status/2129981824550023465", "grade": "C"},
-  {"name": "Bloomberg Law — Nvidia Board Oversight Draws Scrutiny After Huang Affair Fallout", "url": "https://news.bloomberglaw.com/litigation/nvidia-board-oversight-draws-scrutiny-after-huang-affair-fallout", "grade": "B"},
-  {"name": "Open Class Actions — Kistenmacher v. NVIDIA 정리", "url": "https://openclassactions.com/news/nvidia-jensen-huang-reinstated-ceo-shareholder-lawsuit.php", "grade": "C"},
-  {"name": "D&O Diary — 엔비디아 주주 대표소송 소장", "url": "https://www.dandodiary.com/wp-content/uploads/sites/893/2026/11/Nvidia-Derivative-Complaint.pdf", "grade": "B"}
+  {
+   "name": "블룸버그(보도 전달)",
+   "url": "https://x.com/unusual_whales/status/2130002318120882417",
+   "grade": "D",
+   "via": "@unusual_whales"
+  },
+  {
+   "name": "@WatcherGuru",
+   "url": "https://x.com/WatcherGuru/status/2130004270678204726",
+   "grade": "D"
+  },
+  {
+   "name": "@BBCWorld",
+   "url": "https://x.com/BBCWorld/status/2129981824550023465",
+   "grade": "C"
+  },
+  {
+   "name": "Bloomberg Law — Nvidia Board Oversight Draws Scrutiny After Huang Affair Fallout",
+   "url": "https://news.bloomberglaw.com/litigation/nvidia-board-oversight-draws-scrutiny-after-huang-affair-fallout",
+   "grade": "B"
+  },
+  {
+   "name": "Open Class Actions — Kistenmacher v. NVIDIA 정리",
+   "url": "https://openclassactions.com/news/nvidia-jensen-huang-reinstated-ceo-shareholder-lawsuit.php",
+   "grade": "C"
+  },
+  {
+   "name": "D&O Diary — 엔비디아 주주 대표소송 소장",
+   "url": "https://www.dandodiary.com/wp-content/uploads/sites/893/2026/11/Nvidia-Derivative-Complaint.pdf",
+   "grade": "B"
+  }
  ],
- "cards": ["cl:2026-12-09:nvda-board-lawsuit", "cl:2026-12-09:nvda-10q-wed"],
+ "cards": [
+  "cl:2026-12-09:nvda-board-lawsuit",
+  "cl:2026-12-09:nvda-10q-wed"
+ ],
  "conf": 72,
  "by": "축-cyber",
  "research": 3

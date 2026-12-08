@@ -8,8 +8,6 @@
   "meaning.axes 빈 칸",
   "meaning.fork 빈 칸",
   "meaning.stance 빈 칸",
-  "[B] front.hot[2].fact[1]: 행동 권유·비중·목표가 금지: \"사라 \"",
-  "[B] front.hot[3].research: 재조사 항목당 3회 넘음(4)",
   "[B] front.meaning.line: 오늘의 의미 line 빠짐",
   "[B] front.meaning.why: 오늘의 의미 why 빠짐",
   "[B] front.meaning.axes: 세 축 칸(ai·semi·cyber) 셋 다",
@@ -35,7 +33,7 @@
   "nums": "ok",
   "bare": 0,
   "missing": 0,
-  "banned": 1,
+  "banned": 0,
   "off_axis": 3,
   "street_diff": 0,
   "fringe": "ok",
@@ -52,7 +50,7 @@
   ]
  },
  "src": "core/brief/hold/2026-12-09",
- "at": "2026-12-09T05:51+09:00",
+ "at": "2026-12-09T07:03+09:00",
  "edition": "2026-12-09",
  "mode": "pre",
  "rehearsal": false
