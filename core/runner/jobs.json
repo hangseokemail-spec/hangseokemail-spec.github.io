@@ -7458,10 +7458,8 @@
    "mem_mb": 120,
    "mem_src": "추정(node CLI 한 번)",
    "need_1201": "아니오",
-   "note": "O-hq-제미나이CLI(석스님 12/8 14:06 \"제미나이 일은 가능하다면 cli로\"): 줄 codex 사용자에서 gemini 명령·구글 계정 로그인으로 짧은 답이 나오는지만(API 키 뺌). 결과 core/ops/probe_gemini_cli.json. 로그인 뒤 다시 하려면 core/runner/kick/probe-gemini-cli.txt를 고쳐 푸시 · 12/8 14:17 설치 끝(0.72.1, HOME /srv/seoks/home)·로그인 필요 → 12/8~10 20분마다 다시 시험, ok가 되면 건너뜀",
-   "cron": [
-    "*/20 14-23 8-10 12 *"
-   ],
+   "note": "O-hq-제미나이CLI(석스님 12/8 14:06 \"제미나이 일은 가능하다면 cli로\"): 줄 codex 사용자에서 gemini 명령·구글 계정 로그인으로 짧은 답이 나오는지만(API 키 뺌). 결과 core/ops/probe_gemini_cli.json. 로그인 뒤 다시 하려면 core/runner/kick/probe-gemini-cli.txt를 고쳐 푸시 · 12/8 14:17 설치 끝(0.72.1, HOME /srv/seoks/home)·로그인 필요 → 12/8~10 20분마다 다시 시험, ok가 되면 건너뜀 · 12/8 15:49 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫은 것 확인('This client is no longer supported for Gemini Code Assist for individuals') → 반복 시험 끔",
+   "cron": null,
    "skip_if": "python3 -c \"import json,sys; sys.exit(0 if json.load(open('core/ops/probe_gemini_cli.json')).get('ok') else 1)\"",
    "skip_on": [
     "cron"
