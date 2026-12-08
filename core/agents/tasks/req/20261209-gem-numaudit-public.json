@@ -1,0 +1,9 @@
+{
+ "id": "20261209-gem-numaudit-public",
+ "to": "gemini",
+ "title": "공개 화면 숫자 바깥 대조 — seoks.app 금융 화면 표본 30개",
+ "want": "json",
+ "timeout_min": 30,
+ "use": "수치 오류 0 — 우리 풀 밖의 공식 출처로 독립 대조(B 일감 20261209-0550 4번의 바깥 거울)",
+ "prompt": "https://seoks.app/brief/ , https://seoks.app/radar/ , https://seoks.app/top100/ , https://seoks.app/guru13f/ 공개 화면에서 숫자 30개를 고르게 골라(지수·금리·환율·원자재·종목 가격·실적 숫자·13F 보유 비중 등) 각각 공식·1차 출처(거래소·FRED·SEC·회사 IR 등)에서 같은 날짜 값을 찾아 대조하라. 출력 JSON: {\"checked\":[{\"page\":\"\",\"label\":\"화면 이름표\",\"shown\":\"화면 값\",\"date_shown\":\"\",\"official\":\"공식 값\",\"source\":\"\",\"url\":\"\",\"match\":\"일치|반올림 차이|불일치|확인 불가\",\"note\":\"\"}],\"summary\":{\"match\":0,\"mismatch\":0,\"unknown\":0}} — 확인 못 한 건 '확인 불가', 추측 금지."
+}

@@ -1,0 +1,9 @@
+{
+ "id": "20261209-gem-top100-blocked",
+ "to": "gemini",
+ "title": "TOP100 빈 칸 원천 — 직원 수·추정치·목표가·추천을 무료로",
+ "want": "json",
+ "timeout_min": 25,
+ "use": "B 일감 20261209-0550 5번 — TOP100 막힌 칸(emp·fpe·tgt·egt·rec) 무료 원천",
+ "prompt": "미국 대형주 100곳의 ① 직원 수 ② 선행 PER(다음 해 EPS 추정 기준) ③ 애널리스트 목표가 평균 ④ 추천 등급 평균 ⑤ 다음 해 EPS 성장 추정을 무료로 자동 수집할 수 있는 원천을 비교하라(yfinance Ticker.info·analyst_price_targets·recommendations_summary·earnings_estimate, SEC 10-K 직원 수 XBRL dei:EntityNumberOfEmployees 등, Finnhub 무료, Nasdaq 공개 페이지). 각 원천: 칸별 가능 여부·한도·안정성·약관상 자동 수집 가능 여부·호출 예. TSM·TD 같은 외국 상장(20-F·40-F) 예외도. 출력 JSON: {\"fields\":{\"emp\":[{\"source\":\"\",\"how\":\"\",\"coverage\":\"\",\"risk\":\"\"}],\"fpe\":[],\"tgt\":[],\"rec\":[],\"egt\":[]},\"recommend\":{\"칸\":\"원천\"},\"notes\":\"[추정] 표시\"}"
+}
