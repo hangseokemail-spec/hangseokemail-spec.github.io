@@ -34,6 +34,11 @@ if res['path']:
     else:
         rc, o = run([exe, '-p', q], 150); res['route'] = 'plain'
     res['p_rc'], res['p_tail'] = rc, clean(o)
+    if res['gnome_keyring'] and res['dbus_run_session']:
+        rc2, o2 = run(['dbus-run-session', '--', 'sh', '-c', 'printf "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1; exec "$0" usage', exe], 60)
+    else:
+        rc2, o2 = run([exe, 'usage'], 60)
+    res['usage'] = clean(o2, 15)
     res['ok'] = rc == 0 and '확인' in o
     if not res['ok']:
         low = o.lower()

@@ -165,39 +165,52 @@ CLI_QUOTA = ('429', 'quota', 'resource_exhausted', 'rate limit', 'ratelimit', 'e
 CLI_AUTH = ('login', 'auth', 'credential', 'oauth', 'sign in', 'unauthenticated', 'permission_denied')
 
 
+def agy_cmd(args):
+    """Antigravity CLI(agy) — 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 구독 몫은 agy로만(12/8 확인).
+    서버엔 데스크톱 키링이 없어 dbus 세션 + gnome-keyring(빈 암호)을 띄운 채 돌린다(석스님 12/8 15:53 "키링 설정까지")."""
+    exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
+    if shutil.which('dbus-run-session') and shutil.which('gnome-keyring-daemon'):
+        return ['dbus-run-session', '--', 'sh', '-c',
+                'printf "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1; exec "$@"', 'agy', exe, *args]
+    return [exe, *args]
+
+
 def run_gemini_cli(prompt, want, timeout_s):
     work = tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
-    env['GEMINI_FORCE_FILE_STORAGE'] = 'true'  # 서버엔 OS 키체인이 없어 libsecret이 멈춤 — 로그인 정보는 ~/.gemini/gemini-credentials.json
-    try:  # 키를 빼야 CLI가 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
-        exe = shutil.which('gemini') or os.path.expanduser('~/.local/bin/gemini')
-        r = subprocess.run([exe, '-p', prompt, '-o', 'json'], cwd=work, env=env,
-                           capture_output=True, text=True, timeout=timeout_s)
-    except FileNotFoundError:
-        return {'error': 'gemini 명령 없음', 'why': 'none'}
+    exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
+    if not os.path.exists(exe):
+        return {'error': 'agy 명령 없음', 'why': 'none'}
+    try:  # 키를 빼야 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
+        r = subprocess.run(agy_cmd(['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s']),
+                           cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
-        return {'error': f'CLI {timeout_s}초 넘음', 'why': 'timeout'}
+        return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
     low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
-    txt, stats = r.stdout or '', {}
+    txt, model = r.stdout or '', None
     try:
         j = json.loads(txt)
-        txt, stats = j.get('response') or '', j.get('stats') or {}
-        if j.get('error'):
-            low += json.dumps(j['error']).lower()
+        if isinstance(j, dict):
+            model = j.get('model')
+            txt = j.get('result') or j.get('response') or j.get('text') or j.get('output') or ''
+            if isinstance(txt, (dict, list)):
+                txt = json.dumps(txt, ensure_ascii=False)
+            if j.get('error') or j.get('is_error'):
+                low += json.dumps(j, ensure_ascii=False).lower()[:2000]
     except ValueError:
         pass
-    if r.returncode != 0 or not txt.strip():
-        why = 'quota' if any(w in low for w in CLI_QUOTA) else 'auth' if any(w in low for w in CLI_AUTH) else 'fail'
-        tail = [l for l in (r.stderr or '').splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-3:]
-        return {'error': f'CLI rc={r.returncode} {why}: ' + ' | '.join(tail)[-240:], 'why': why}
-    models = list(((stats.get('models') or {}) if isinstance(stats, dict) else {}).keys())
-    extra = {'model': 'gemini-cli' + (f':{models[0]}' if models else ''), 'route': 'cli'}
+    if r.returncode != 0 or not str(txt).strip():
+        why = ('auth' if any(w in low for w in ('authentication', 'log in', 'login', 'sign in', 'oauth')) else
+               'quota' if any(w in low for w in CLI_QUOTA) else 'fail')
+        tail = [l for l in (r.stderr or r.stdout or '').splitlines() if l.strip() and 'token' not in l.lower() and 'key' not in l.lower() and 'http' not in l.lower()][-3:]
+        return {'error': f'agy rc={r.returncode} {why}: ' + ' | '.join(tail)[-240:], 'why': why}
+    extra = {'model': 'agy' + (f':{model}' if model else ''), 'route': 'cli'}
     if want == 'json':
-        data = jfrom(txt)
+        data = jfrom(str(txt))
         if data is None:
-            return {'error': 'CLI: JSON 없음', 'why': 'format'}
+            return {'error': 'agy: JSON 없음', 'why': 'format'}
         return dict(extra, data=data)
-    return dict(extra, text=txt.strip())
+    return dict(extra, text=str(txt).strip())
 
 
 def run_gemini(prompt, want, timeout_s):
