@@ -1,27 +1,7 @@
 {
- "checked_at": "2026-12-08 07:43 KST",
- "ok": false,
+ "checked_at": "2026-12-08 13:13 KST",
+ "ok": true,
  "items": [
-  {
-   "id": "paper",
-   "app": "Seok's Paper",
-   "owner": "다른 계정 · Paper 프로젝트",
-   "retry": null,
-   "expected": "2026-12-08",
-   "actual": "2026-12-05",
-   "state": "late",
-   "msg": "최신 호 없음"
-  },
-  {
-   "id": "seokonomy",
-   "app": "SEOKONOMY",
-   "owner": "다른 계정 · Paper 프로젝트",
-   "retry": null,
-   "expected": "2026-12-05",
-   "actual": "2026-12-05",
-   "state": "ok",
-   "msg": ""
-  },
   {
    "id": "wind",
    "app": "증시 풍향계",
@@ -68,7 +48,7 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-12-04",
+   "expected": "2026-12-07",
    "actual": "2026-12-07",
    "state": "ok",
    "msg": ""
@@ -108,7 +88,7 @@
    "app": "TOP100 화면 가격 날짜",
    "owner": "지휘 본부(deploy-site) · TOP100",
    "retry": null,
-   "expected": "2026-12-04",
+   "expected": "2026-12-07",
    "actual": "2026-12-07",
    "state": "ok",
    "msg": ""
@@ -132,54 +112,6 @@
    "expected": "장 밖(검사 안 함)",
    "state": "ok",
    "msg": ""
-  },
-  {
-   "id": "content:paper:us10y",
-   "app": "Seok's Paper · 미 10년물",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "5.02",
-   "expected": "2026-12-04",
-   "msg": "",
-   "owner": "paper",
-   "pub": "2026-12-05"
-  },
-  {
-   "id": "content:paper:spx",
-   "app": "Seok's Paper · S&P 500",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "7,297.07",
-   "expected": "2026-12-04",
-   "msg": "",
-   "owner": "paper",
-   "pub": "2026-12-05"
-  },
-  {
-   "id": "content:paper:vix",
-   "app": "Seok's Paper · VIX",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "21.67",
-   "expected": "2026-12-04",
-   "msg": "",
-   "owner": "paper",
-   "pub": "2026-12-05"
-  },
-  {
-   "id": "content:paper:kospi",
-   "app": "Seok's Paper · 코스피",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "5,241.55",
-   "expected": "2026-12-04",
-   "msg": "",
-   "owner": "paper",
-   "pub": "2026-12-05"
   },
   {
    "id": "content:wind:spx",
@@ -240,30 +172,6 @@
    "msg": "CNN 공포·탐욕 발행 ?(asof 2026-12-04) · 기대 2026-12-07 값",
    "owner": "wind",
    "pub": "2026-12-07"
-  },
-  {
-   "id": "content:bridge:vix",
-   "app": "Seok's Bridge · VIX",
-   "kind": "content",
-   "state": "warn",
-   "sev": "high",
-   "actual": "21.82",
-   "expected": "2026-12-04",
-   "msg": "VIX 발행 21.82 · 기대 2026-12-04 값 21.67 — 최종(마감+15분) 전 값으로 보임",
-   "owner": "bridge",
-   "pub": "2026-12-05"
-  },
-  {
-   "id": "content:bridge:us10y",
-   "app": "Seok's Bridge · 미 10년물",
-   "kind": "content",
-   "state": "ok",
-   "sev": "high",
-   "actual": "5.02",
-   "expected": "2026-12-04",
-   "msg": "",
-   "owner": "bridge",
-   "pub": "2026-12-05"
   }
  ],
  "prices": [
@@ -397,8 +305,7 @@
  "retry": [],
  "content_warn": [
   "content:wind:vix",
-  "content:wind:fg",
-  "content:bridge:vix"
+  "content:wind:fg"
  ],
- "summary": "늦음 1 · 주의 3 (내용 3)"
+ "summary": "늦음 0 · 주의 2 (내용 2)"
 }
