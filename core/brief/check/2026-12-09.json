@@ -1,8 +1,6 @@
 {
  "ok": false,
  "errors": [
-  "예측 P-brief-2026-12-09-11: 자신감 0.62가 기저율 0.53과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-09-3: 자신감 0.56가 기저율 0.51과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
   "숫자 빠짐(사실 칸) front.hot[0].fact[3]: 숫자 못 채움 ['⟦card:cl:2026-12-09:nvda-10q-wed#2⟧ 카드 없음 cl:2026-12-09:nvda-10q-wed'] [B]",
   "숫자 빠짐(사실 칸) front.hot[0].fact[3]: 숫자 못 채움 ['⟦card:cl:2026-12-09:nvda-10q-wed#1⟧ 카드 없음 cl:2026-12-09:nvda-10q-wed'] [B]",
   "숫자 빠짐(사실 칸) front.hot[0].numrow[0].tok: 숫자 못 채움 ['⟦card:cl:2026-12-09:nvda-10q-wed#2⟧ 카드 없음 cl:2026-12-09:nvda-10q-wed'] [B]",
@@ -59,17 +57,13 @@
   "[B] front.contra.would_show: 숫자 못 채움(경고) ['⟦card:cl:2026-12-09:ai-dc-hy-return#2⟧ 카드 없음 cl:2026-12-09:ai-dc-hy-return']",
   "[B] front.preds[0]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
   "[B] front.preds[1]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] front.preds[1]: 확신과 평소 확률(clim 0.53)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] front.preds[2]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] brief.preds[1]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] brief.preds[1]: 확신과 평소 확률(clim 0.51)이 10%p 안쪽 — 새 정보가 없는 줄",
   "fred 지난 값 — DGS2 없음, DFF 없음, DGS10 없음 (기준일 2026-12-08 전날 2026-12-07까지 필요) · feed-macro 다시 깨움"
  ],
  "stats": {
   "hot": 12,
   "off_axis": 3,
   "street": 0,
-  "preds": 5,
+  "preds": 3,
   "tokens": 108,
   "checks_b": true,
   "numfill_b": true
@@ -86,7 +80,7 @@
   "predict": "ok",
   "contra": "ok",
   "ifthen": "ok",
-  "preds_n": 5,
+  "preds_n": 3,
   "card_repeat": 0,
   "fred_late": [
    "DGS2 없음",
@@ -95,7 +89,7 @@
   ]
  },
  "src": "core/brief/hold/2026-12-09",
- "at": "2026-12-09T08:08+09:00",
+ "at": "2026-12-09T08:16+09:00",
  "edition": "2026-12-09",
  "mode": "pre",
  "rehearsal": false
