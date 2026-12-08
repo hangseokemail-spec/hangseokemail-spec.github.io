@@ -11,7 +11,7 @@ req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini)을 돌려 out/<i
   python3 core/agents/tasks/run.py --check  할 일이 없으면 0, 있으면 1(실행기 skip_if)
 표준 라이브러리만. 키 값은 출력하지 않는다(환경 변수 이름만).
 """
-import datetime as dt, glob, json, os, re, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -169,7 +169,8 @@ def run_gemini_cli(prompt, want, timeout_s):
     work = tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
     try:  # 키를 빼야 CLI가 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
-        r = subprocess.run(['gemini', '-p', prompt, '-o', 'json'], cwd=work, env=env,
+        exe = shutil.which('gemini') or os.path.expanduser('~/.local/bin/gemini')
+        r = subprocess.run([exe, '-p', prompt, '-o', 'json'], cwd=work, env=env,
                            capture_output=True, text=True, timeout=timeout_s)
     except FileNotFoundError:
         return {'error': 'gemini 명령 없음', 'why': 'none'}

@@ -5,18 +5,18 @@ import json, os, shutil, subprocess, sys, tempfile, datetime as dt
 
 out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else 'core/ops/probe_gemini_cli.json'
 res = {'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'),
-       'user': os.environ.get('USER') or os.environ.get('LOGNAME'), 'path': shutil.which('gemini')}
+       'user': os.environ.get('USER') or os.environ.get('LOGNAME'), 'path': shutil.which('gemini') or (os.path.expanduser('~/.local/bin/gemini') if os.path.exists(os.path.expanduser('~/.local/bin/gemini')) else None)}
 env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
 home = os.path.expanduser('~/.gemini')
 res['has_settings'] = os.path.exists(os.path.join(home, 'settings.json'))
 res['has_oauth_file'] = os.path.exists(os.path.join(home, 'oauth_creds.json'))
 if not res['path']:
-    res['ok'], res['why'] = False, 'gemini 명령 없음 — 서버에 npm i -g @google/gemini-cli 필요'
+    res['ok'], res['why'] = False, 'gemini 명령 없음 — 작업 gemini-cli-install(npm, ~/.local)이 설치'
 else:
     try:
-        v = subprocess.run(['gemini', '--version'], capture_output=True, text=True, timeout=60, env=env)
+        v = subprocess.run([res['path'], '--version'], capture_output=True, text=True, timeout=60, env=env)
         res['version'] = (v.stdout or v.stderr).strip()[:40]
-        r = subprocess.run(['gemini', '-p', '한 단어로만 답해: 확인', '-o', 'json'], cwd=tempfile.mkdtemp(),
+        r = subprocess.run([res['path'], '-p', '한 단어로만 답해: 확인', '-o', 'json'], cwd=tempfile.mkdtemp(),
                            capture_output=True, text=True, timeout=180, env=env)
         low = (r.stderr + r.stdout).lower()
         try:

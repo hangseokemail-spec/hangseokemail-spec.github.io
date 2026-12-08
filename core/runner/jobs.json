@@ -7459,6 +7459,34 @@
    "mem_src": "추정(node CLI 한 번)",
    "need_1201": "아니오",
    "note": "O-hq-제미나이CLI(석스님 12/8 14:06 \"제미나이 일은 가능하다면 cli로\"): 줄 codex 사용자에서 gemini 명령·구글 계정 로그인으로 짧은 답이 나오는지만(API 키 뺌). 결과 core/ops/probe_gemini_cli.json. 로그인 뒤 다시 하려면 core/runner/kick/probe-gemini-cli.txt를 고쳐 푸시"
+  },
+  {
+   "name": "gemini-cli-install",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-08T14:17",
+   "once_until": "2026-12-08T23:30",
+   "cmd": [
+    "node --version && npm --version",
+    "npm i -g --prefix \"$HOME/.local\" @google/gemini-cli 2>&1 | tail -5",
+    "\"$HOME/.local/bin/gemini\" --version",
+    "python3 core/runner/probe_gemini_cli.py --out core/ops/probe_gemini_cli.json"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_gemini_cli.json"
+    ],
+    "message": "제미나이 CLI 설치·시험 {kst_date} {kst_hm}(서버) — O-hq-제미나이CLI",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "CLI가 서버 실행기 사용자(줄 codex)에서 돎",
+   "mem_mb": 300,
+   "mem_src": "추정(npm 설치)",
+   "need_1201": "아니오",
+   "note": "O-hq-제미나이CLI: 14:12 시험에서 줄 codex 사용자에 gemini 명령 없음 → 그 사용자 ~/.local에 npm으로 설치(루트 아님)하고 바로 시험. 로그인은 석스님 손(구글 계정)."
   }
  ],
  "server": {
