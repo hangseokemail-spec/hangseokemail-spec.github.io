@@ -31,7 +31,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
   - `ifthen[4~6]` = `{kind:"watch"|"falsify", series, op, value, by, if, then}` — **반증 줄(falsify) 2개 이상**. `series`는 화면 계열 이름만: `spx·ndx·vix·us10y·hy·dxy·wti·gold·kospi`. `op`는 `>= <= > <`. `by`는 미국 거래일. 문턱은 지금 값에서 1년 변동 폭 안쪽(맞히기 쉬운 줄 금지). `then`은 '본다·점검한다·해석을 고친다'까지 — 매수·매도·비중 낱말 금지. 화면이 매일 지금 거리·발동을 잰다.
   - `seats[{seat,line,conf}]`(C 필수) · `split`(어디서 갈렸나 한두 문장) · `preds` · `by:"의장"`.
 - **예측은 판 전체 하루 5건 이하**: 편집장 갈림길 1 + 의장·분석가 2 이하 + 핫이슈 2 이하(RUN-front). 이미 참이거나 평소 확률(`base.clim`)과 10%p 안쪽인 줄은 쓰지 않는다. 화면에 예측 줄은 싣지 않는다(채점판에서만).
-- Front 편집장은 추가로 `front.cal_look`(7일 큰 일정 한 줄씩 — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…)나 실적 티커(`AVGO`…), 값은 '무엇을 볼지' 한 줄)와 `front.desk_reads`(키 `us10y·hy·vix·dxy·wti·odds`, 값은 그 숫자의 뜻 한 줄, 손 숫자 없이)를 쓴다.
+- Front 편집장은 추가로 `front.cal_look`(7일 큰 일정 한 줄씩 — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…)나 실적 티커(`AVGO`…), 값은 '무엇을 볼지' 한 줄)와 `front.desk_reads`(키 `us10y·dxy·spx·ndx·kospi·wti·gold·copper·odds` — VIX·하이일드는 Wind 몫이라 Desk에 없음, 값은 그 숫자의 뜻 한 줄, 손 숫자 없이)를 쓴다.
 
 ## 1. 동시에 띄운다 (06:57~07:50)
 
