@@ -1,0 +1,823 @@
+{
+ "id": "20261209-gem-gaps-13f-3",
+ "to": "gemini",
+ "title": "구루 13F 보유 종목 한글 이름·한 줄 소개·업종 3/3",
+ "model": "gemini-3.1-pro-preview-customtools",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "started": "2026-12-09T05:56:25+09:00",
+ "finished": "2026-12-09T06:00:44+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "items": [
+   {
+    "t": "PSNL",
+    "name_ko": "퍼스널리스",
+    "what_ko": "유전체 분석 서비스",
+    "desc_ko": "암 환자의 유전자를 분석해 맞춤형 치료를 돕는 검사 서비스를 제공하여 수익을 내요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Personalis",
+      "url": "https://www.personalis.com/"
+     }
+    ]
+   },
+   {
+    "t": "OR",
+    "name_ko": "오시스코 골드 로열티스",
+    "what_ko": "귀금속 로열티 스트리밍",
+    "desc_ko": "광산 개발 회사에 자금을 지원하고, 그 대가로 금이나 은을 저렴하게 사거나 수익의 일부를 받아 돈을 벌어요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "Osisko Gold Royalties",
+      "url": "https://osiskogr.com/"
+     }
+    ]
+   },
+   {
+    "t": "EQNR",
+    "name_ko": "에퀴노르",
+    "what_ko": "종합 에너지 생산",
+    "desc_ko": "석유와 천연가스를 탐사하고 생산하며, 해상 풍력 같은 재생 에너지 전력도 만들어 팔아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Equinor",
+      "url": "https://www.equinor.com/"
+     }
+    ]
+   },
+   {
+    "t": "PI",
+    "name_ko": "임핀지",
+    "what_ko": "무선 식별 칩 제조",
+    "desc_ko": "물건의 위치와 정보를 무선으로 추적할 수 있는 소형 칩과 이를 읽는 기기를 만들어 기업에 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Impinj",
+      "url": "https://www.impinj.com/"
+     }
+    ]
+   },
+   {
+    "t": "ELAN",
+    "name_ko": "엘랑코 애니멀 헬스",
+    "what_ko": "동물용 의약품 제조",
+    "desc_ko": "반려동물과 가축의 질병을 예방하고 치료하는 백신, 구충제, 치료제를 개발해 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Elanco Animal Health",
+      "url": "https://www.elanco.com/"
+     }
+    ]
+   },
+   {
+    "t": "RYTM",
+    "name_ko": "리듬 파마슈티컬스",
+    "what_ko": "희귀 비만 치료제 개발",
+    "desc_ko": "유전자 결함으로 인해 발생하는 희귀 비만증을 치료하는 전문 의약품을 개발하고 판매해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Rhythm Pharmaceuticals",
+      "url": "https://www.rhythmtx.com/"
+     }
+    ]
+   },
+   {
+    "t": "RRX",
+    "name_ko": "리갈 렉스노드",
+    "what_ko": "산업용 전동기 부품 제조",
+    "desc_ko": "공장이나 기계에 들어가는 전기 모터, 동력 전달 장치, 송풍기 등을 만들어 산업 현장에 팔아요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Regal Rexnord",
+      "url": "https://www.regalrexnord.com/"
+     }
+    ]
+   },
+   {
+    "t": "WRBY",
+    "name_ko": "와비파커",
+    "what_ko": "안경 콘택트렌즈 판매",
+    "desc_ko": "온라인과 오프라인 매장을 통해 디자인이 예쁘고 가격이 합리적인 안경과 선글라스를 직접 만들어 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Warby Parker",
+      "url": "https://www.warbyparker.com/"
+     }
+    ]
+   },
+   {
+    "t": "DINO",
+    "name_ko": "HF 싱클레어",
+    "what_ko": "석유 정제 주유소 운영",
+    "desc_ko": "원유를 정제해 휘발유나 디젤 같은 연료를 만들고, 자체 브랜드 주유소를 통해 소비자에게 팔아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "HF Sinclair",
+      "url": "https://www.hfsinclair.com/"
+     }
+    ]
+   },
+   {
+    "t": "MBB",
+    "name_ko": "아이셰어즈 주택저당증권 ETF",
+    "what_ko": "주택저당증권 투자 ETF",
+    "desc_ko": "미국 정부 기관이 보증하는 주택저당증권에 투자하여 이자 수익을 추구해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "iShares MBS ETF",
+      "url": "https://www.ishares.com/us/products/239465/ishares-mbs-etf"
+     }
+    ]
+   },
+   {
+    "t": "TRV",
+    "name_ko": "트래블러스 컴퍼니스",
+    "what_ko": "손해보험 서비스",
+    "desc_ko": "개인과 기업을 대상으로 자동차, 주택, 산재 등 다양한 위험을 보장하는 보험 상품을 팔아 보험료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Travelers",
+      "url": "https://www.travelers.com/"
+     }
+    ]
+   },
+   {
+    "t": "ADMA",
+    "name_ko": "아드마 바이오로직스",
+    "what_ko": "혈장 유래 바이오 의약품",
+    "desc_ko": "면역력이 약한 환자들을 위해 사람의 혈장에서 추출한 면역글로불린 치료제를 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "ADMA Biologics",
+      "url": "https://www.admabiologics.com/"
+     }
+    ]
+   },
+   {
+    "t": "QRVO",
+    "name_ko": "코보",
+    "what_ko": "무선 통신용 반도체 제조",
+    "desc_ko": "스마트폰이나 통신 기지국에서 전파를 주고받는 데 필요한 무선 주파수 반도체를 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Qorvo",
+      "url": "https://www.qorvo.com/"
+     }
+    ]
+   },
+   {
+    "t": "AS",
+    "name_ko": "아머 스포츠",
+    "what_ko": "스포츠 아웃도어 용품",
+    "desc_ko": "아크테릭스, 살로몬, 윌슨 같은 유명 브랜드를 통해 스포츠 의류와 장비를 만들어 전 세계에 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Amer Sports",
+      "url": "https://www.amersports.com/"
+     }
+    ]
+   },
+   {
+    "t": "VUG",
+    "name_ko": "뱅가드 대형 성장주 ETF",
+    "what_ko": "미국 대형 성장주 ETF",
+    "desc_ko": "미국의 대형 우량주 중에서도 성장성이 높은 기업들의 주식을 모아 투자해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "Vanguard Growth ETF",
+      "url": "https://investor.vanguard.com/investment-products/etfs/profile/vug"
+     }
+    ]
+   },
+   {
+    "t": "THRY",
+    "name_ko": "쓰라이브 홀딩스",
+    "what_ko": "중소기업용 소프트웨어",
+    "desc_ko": "중소기업이 고객 관리, 결제, 마케팅을 한 번에 처리할 수 있는 클라우드 기반 소프트웨어를 구독형으로 제공해요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Thryv",
+      "url": "https://www.thryv.com/"
+     }
+    ]
+   },
+   {
+    "t": "MINE",
+    "name_ko": "메이페어 골드",
+    "what_ko": "금광 탐사 개발",
+    "desc_ko": "캐나다 지역에서 금이 묻혀 있는 광산을 탐사하고 개발하여 향후 금을 생산할 준비를 해요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "Mayfair Gold",
+      "url": "https://mayfairgold.ca/"
+     }
+    ]
+   },
+   {
+    "t": "ED",
+    "name_ko": "콘솔리데이티드 에디슨",
+    "what_ko": "전기 가스 공급 서비스",
+    "desc_ko": "뉴욕을 비롯한 미국 일부 지역의 가정과 기업에 전기와 천연가스를 안정적으로 공급하고 요금을 받아요.",
+    "sector": "유틸리티",
+    "sources": [
+     {
+      "title": "Con Edison",
+      "url": "https://www.coned.com/"
+     }
+    ]
+   },
+   {
+    "t": "AD",
+    "name_ko": "어레이 디지털 인프라스트럭처",
+    "what_ko": "통신 인프라 주파수 임대",
+    "desc_ko": "무선 통신 사업을 매각한 뒤 남은 통신 타워와 주파수 자산을 다른 통신사에 빌려주고 수익을 얻어요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Array Digital Infrastructure",
+      "url": "https://investors.arrayinc.com/"
+     }
+    ]
+   },
+   {
+    "t": "RIOT",
+    "name_ko": "라이엇 플랫폼스",
+    "what_ko": "비트코인 채굴 인프라",
+    "desc_ko": "대규모 데이터 센터를 운영하며 비트코인을 직접 채굴하거나, 다른 채굴자들에게 인프라를 제공해 돈을 벌어요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Riot Platforms",
+      "url": "https://www.riotplatforms.com/"
+     }
+    ]
+   },
+   {
+    "t": "DUK",
+    "name_ko": "듀크 에너지",
+    "what_ko": "전력 천연가스 유틸리티",
+    "desc_ko": "발전소에서 전기를 만들고 천연가스를 확보해 미국 여러 주의 고객들에게 공급하며 요금을 받아요.",
+    "sector": "유틸리티",
+    "sources": [
+     {
+      "title": "Duke Energy",
+      "url": "https://www.duke-energy.com/"
+     }
+    ]
+   },
+   {
+    "t": "USFD",
+    "name_ko": "US 푸즈 홀딩",
+    "what_ko": "식자재 유통 서비스",
+    "desc_ko": "식당, 병원, 학교 등에 필요한 식재료와 주방 용품을 대규모로 조달해 배송해 주고 마진을 남겨요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "US Foods",
+      "url": "https://www.usfoods.com/"
+     }
+    ]
+   },
+   {
+    "t": "ET",
+    "name_ko": "에너지 트랜스퍼",
+    "what_ko": "에너지 운송 저장 인프라",
+    "desc_ko": "거대한 파이프라인과 저장 시설을 통해 천연가스와 원유를 운송해 주고 수수료를 받아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Energy Transfer",
+      "url": "https://www.energytransfer.com/"
+     }
+    ]
+   },
+   {
+    "t": "JBS",
+    "name_ko": "JBS",
+    "what_ko": "육류 가공 식품 제조",
+    "desc_ko": "소, 돼지, 닭을 가공하여 신선육과 가공식품을 만든 뒤 전 세계 마트와 식당에 팔아요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "JBS Foods",
+      "url": "https://jbsfoodsgroup.com/"
+     }
+    ]
+   },
+   {
+    "t": "RLAY",
+    "name_ko": "릴레이 테라퓨틱스",
+    "what_ko": "표적 항암제 개발",
+    "desc_ko": "단백질의 움직임을 분석하는 기술을 활용해 암세포만 정밀하게 공격하는 새로운 치료제를 연구하고 개발해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Relay Therapeutics",
+      "url": "https://relaytx.com/"
+     }
+    ]
+   },
+   {
+    "t": "SMPL",
+    "name_ko": "심플리 굿 푸즈",
+    "what_ko": "단백질 저탄수화물 식품",
+    "desc_ko": "건강을 챙기는 사람들을 위해 단백질 바, 셰이크, 저탄수화물 간식 등을 만들어 마트와 온라인에서 팔아요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "The Simply Good Foods Company",
+      "url": "https://www.thesimplygoodfoodscompany.com/"
+     }
+    ]
+   },
+   {
+    "t": "XAR",
+    "name_ko": "SPDR 항공우주 방산 ETF",
+    "what_ko": "항공우주 방산 ETF",
+    "desc_ko": "미국의 항공기 제조사나 국방 무기를 만드는 방위산업 관련 기업들의 주식에 분산 투자해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "SPDR S&P Aerospace & Defense ETF",
+      "url": "https://www.ssga.com/us/en/intermediary/etfs/funds/spdr-sp-aerospace-defense-etf-xar"
+     }
+    ]
+   },
+   {
+    "t": "KVYO",
+    "name_ko": "클라비요",
+    "what_ko": "마케팅 자동화 소프트웨어",
+    "desc_ko": "온라인 쇼핑몰이 고객의 데이터를 분석해 맞춤형 이메일이나 문자를 보낼 수 있게 돕는 프로그램을 구독형으로 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Klaviyo",
+      "url": "https://www.klaviyo.com/"
+     }
+    ]
+   },
+   {
+    "t": "FBAK",
+    "name_ko": "퍼스트 내셔널 뱅크 알래스카",
+    "what_ko": "지역 은행 서비스",
+    "desc_ko": "알래스카 지역의 주민과 기업을 대상으로 예금을 받고 대출을 해주며 이자 차익을 얻어요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "First National Bank Alaska",
+      "url": "https://www.fnbalaska.com/"
+     }
+    ]
+   },
+   {
+    "t": "GNE",
+    "name_ko": "지니 에너지",
+    "what_ko": "소매 전력 가스 공급",
+    "desc_ko": "도매 시장에서 전기와 천연가스를 사들인 뒤, 일반 가정과 기업 고객에게 소매로 다시 팔아 마진을 남겨요.",
+    "sector": "유틸리티",
+    "sources": [
+     {
+      "title": "Genie Energy",
+      "url": "https://genie.com/"
+     }
+    ]
+   },
+   {
+    "t": "CSX",
+    "name_ko": "CSX 코퍼레이션",
+    "what_ko": "화물 철도 운송",
+    "desc_ko": "미국 동부 지역을 중심으로 거대한 철도망을 운영하며 석탄, 자동차, 컨테이너 화물을 실어 나르고 운임을 받아요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "CSX",
+      "url": "https://www.csx.com/"
+     }
+    ]
+   },
+   {
+    "t": "GLDM",
+    "name_ko": "SPDR 실물 금 미니 ETF",
+    "what_ko": "실물 금 투자 ETF",
+    "desc_ko": "실제 금괴를 금고에 보관하고, 그 가치에 따라 주식 시장에서 거래될 수 있도록 만든 상품이에요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "SPDR Gold MiniShares Trust",
+      "url": "https://www.ssga.com/us/en/intermediary/etfs/funds/spdr-gold-minishares-trust-gldm"
+     }
+    ]
+   },
+   {
+    "t": "TRMLF",
+    "name_ko": "투르말린 오일",
+    "what_ko": "천연가스 석유 생산",
+    "desc_ko": "캐나다 서부 지역에서 천연가스와 원유를 탐사하고 시추하여 시장에 내다 팔아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Tourmaline Oil",
+      "url": "https://www.tourmalineoil.com/"
+     }
+    ]
+   },
+   {
+    "t": "FRFHF",
+    "name_ko": "페어팩스 파이낸셜 홀딩스",
+    "what_ko": "손해보험 투자 지주사",
+    "desc_ko": "전 세계에서 재산 및 상해 보험 사업을 운영하며, 거둬들인 보험료를 주식이나 채권에 투자해 수익을 불려요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Fairfax Financial",
+      "url": "https://www.fairfax.ca/"
+     }
+    ]
+   },
+   {
+    "t": "SMHI",
+    "name_ko": "시코 마린 홀딩스",
+    "what_ko": "해상 지원 선박 운영",
+    "desc_ko": "바다 한가운데 있는 해상 유전이나 풍력 발전소에 사람과 장비를 실어 나르는 특수 선박을 빌려주고 돈을 벌어요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "SEACOR Marine",
+      "url": "https://seacormarine.com/"
+     }
+    ]
+   },
+   {
+    "t": "SOXX",
+    "name_ko": "아이셰어즈 반도체 ETF",
+    "what_ko": "미국 반도체 산업 ETF",
+    "desc_ko": "반도체를 설계하거나 제조하고, 관련 장비를 만드는 미국 주요 반도체 기업들에 모아서 투자해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "iShares Semiconductor ETF",
+      "url": "https://www.ishares.com/us/products/239705/ishares-phlx-semiconductor-etf"
+     }
+    ]
+   },
+   {
+    "t": "RCI",
+    "name_ko": "로저스 커뮤니케이션스",
+    "what_ko": "통신 미디어 서비스",
+    "desc_ko": "캐나다 전역에 무선 통신, 인터넷, 케이블 텔레비전 서비스를 제공하고 스포츠 방송국을 운영하며 요금을 받아요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Rogers Communications",
+      "url": "https://about.rogers.com/"
+     }
+    ]
+   },
+   {
+    "t": "MTZ",
+    "name_ko": "마스텍",
+    "what_ko": "인프라 건설 엔지니어링",
+    "desc_ko": "통신망, 송전탑, 파이프라인, 재생 에너지 발전소 같은 대규모 인프라 시설을 설계하고 지어주며 돈을 벌어요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "MasTec",
+      "url": "https://www.mastec.com/"
+     }
+    ]
+   },
+   {
+    "t": "IXN",
+    "name_ko": "아이셰어즈 글로벌 기술주 ETF",
+    "what_ko": "글로벌 기술주 ETF",
+    "desc_ko": "전 세계의 소프트웨어, 하드웨어, 반도체 등 정보기술 분야를 이끄는 주요 기업들에 분산 투자해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "iShares Global Tech ETF",
+      "url": "https://www.ishares.com/us/products/239741/ishares-global-tech-etf"
+     }
+    ]
+   },
+   {
+    "t": "SWIM",
+    "name_ko": "라탐 그룹",
+    "what_ko": "수영장 관련 용품 제조",
+    "desc_ko": "주택 뒷마당에 설치하는 유리섬유 수영장과 수영장 덮개, 관련 부품을 만들어 시공업체와 소비자에게 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Latham Group",
+      "url": "https://lathamgroup.com/"
+     }
+    ]
+   },
+   {
+    "t": "CPB",
+    "name_ko": "캠벨스 컴퍼니",
+    "what_ko": "가공식품 스낵 제조",
+    "desc_ko": "통조림 수프, 소스, 크래커, 쿠키 같은 간편 식품과 과자를 만들어 전 세계 마트에 팔아요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "The Campbell's Company",
+      "url": "https://www.campbellsoupcompany.com/"
+     }
+    ]
+   },
+   {
+    "t": "WBD",
+    "name_ko": "워너 브라더스 디스커버리",
+    "what_ko": "미디어 엔터테인먼트",
+    "desc_ko": "영화와 방송 프로그램을 제작하고, 케이블 채널과 스트리밍 서비스를 운영하며 구독료와 광고 수익을 얻어요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Warner Bros. Discovery",
+      "url": "https://wbd.com/"
+     }
+    ]
+   },
+   {
+    "t": "SEIC",
+    "name_ko": "SEI 인베스트먼츠",
+    "what_ko": "자산 관리 금융 솔루션",
+    "desc_ko": "금융 기관이나 부유층을 대신해 자산을 굴려주고, 투자 관리용 소프트웨어를 제공해 수수료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "SEI Investments",
+      "url": "https://www.seic.com/"
+     }
+    ]
+   },
+   {
+    "t": "IMXI",
+    "name_ko": "인터내셔널 머니 익스프레스",
+    "what_ko": "해외 송금 서비스",
+    "desc_ko": "미국에 있는 이민자들이 중남미 등 고향으로 돈을 보낼 수 있도록 송금망을 제공하고 수수료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Intermex",
+      "url": "https://www.intermexonline.com/"
+     }
+    ]
+   },
+   {
+    "t": "MBGL",
+    "name_ko": "모빌리티 글로벌",
+    "what_ko": "자동차 데이터 분석",
+    "desc_ko": "중고차 이력 조회 서비스 등을 통해 자동차 관련 데이터를 딜러와 소비자에게 제공하고 돈을 벌어요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Mobility Global",
+      "url": "https://mobilityglobal.com/"
+     }
+    ]
+   },
+   {
+    "t": "PHYS",
+    "name_ko": "스프롯 실물 금 신탁",
+    "what_ko": "실물 금 신탁 ETF",
+    "desc_ko": "투자자들의 자금으로 실제 금괴를 사서 안전하게 보관하며, 금 가격의 변동에 따라 수익을 추구해요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "Sprott Physical Gold Trust",
+      "url": "https://sprott.com/investment-strategies/physical-bullion-trusts/gold/"
+     }
+    ]
+   },
+   {
+    "t": "CIGI",
+    "name_ko": "콜리어스 인터내셔널 그룹",
+    "what_ko": "상업용 부동산 서비스",
+    "desc_ko": "기업이나 투자자를 위해 빌딩 같은 상업용 부동산의 매매, 임대, 관리를 대행해 주고 수수료를 받아요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Colliers International",
+      "url": "https://www.colliers.com/"
+     }
+    ]
+   },
+   {
+    "t": "PEYUF",
+    "name_ko": "페이토 익스플로레이션 앤 디벨롭먼트",
+    "what_ko": "천연가스 탐사 생산",
+    "desc_ko": "캐나다 앨버타 지역에서 천연가스를 집중적으로 탐사하고 생산하여 에너지가 필요한 곳에 팔아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Peyto Exploration & Development",
+      "url": "https://www.peyto.com/"
+     }
+    ]
+   },
+   {
+    "t": "CDLX",
+    "name_ko": "카드라이틱스",
+    "what_ko": "은행 연동 디지털 광고",
+    "desc_ko": "은행 앱 안에서 고객의 소비 패턴에 맞는 할인 혜택을 보여주고, 광고주로부터 마케팅 비용을 받아요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Cardlytics",
+      "url": "https://www.cardlytics.com/"
+     }
+    ]
+   },
+   {
+    "t": "WRLC",
+    "name_ko": "윈드락 랜드 컴퍼니",
+    "what_ko": "토지 관리 오프로드 공원",
+    "desc_ko": "넓은 토지를 소유하며 목재를 수확하거나 탄소 배출권을 팔고, 대형 오프로드 차량 공원을 운영해 수익을 내요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Windrock Park",
+      "url": "https://windrockpark.com/"
+     }
+    ]
+   },
+   {
+    "t": "HLN",
+    "name_ko": "헤일리온",
+    "what_ko": "소비자 헬스케어 제품",
+    "desc_ko": "치약이나 진통제처럼 처방전 없이 살 수 있는 건강 관리 용품과 일반 의약품을 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Haleon",
+      "url": "https://www.haleon.com/"
+     }
+    ]
+   },
+   {
+    "t": "OBT",
+    "name_ko": "오렌지 카운티 뱅코프",
+    "what_ko": "지역 은행 자산 관리",
+    "desc_ko": "뉴욕 지역의 개인과 기업을 대상으로 예금, 대출, 신탁 서비스를 제공하며 이자와 수수료 수익을 얻어요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Orange Bank & Trust",
+      "url": "https://www.orangebanktrust.com/"
+     }
+    ]
+   },
+   {
+    "t": "SGOV",
+    "name_ko": "아이셰어즈 초단기 국채 ETF",
+    "what_ko": "초단기 미국 국채 ETF",
+    "desc_ko": "만기가 매우 짧은 미국 정부 채권에 투자하여, 원금을 안전하게 지키면서 이자 수익을 얻어요.",
+    "sector": "ETF",
+    "sources": [
+     {
+      "title": "iShares 0-3 Month Treasury Bond ETF",
+      "url": "https://www.ishares.com/us/products/314116/ishares-0-3-month-treasury-bond-etf"
+     }
+    ]
+   },
+   {
+    "t": "QNT",
+    "name_ko": "콴티눔",
+    "what_ko": "양자 컴퓨팅 솔루션",
+    "desc_ko": "기존 컴퓨터보다 훨씬 빠른 양자 컴퓨터 하드웨어와 이를 활용할 수 있는 소프트웨어를 개발해 기업에 제공해요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Quantinuum",
+      "url": "https://www.quantinuum.com/"
+     }
+    ]
+   },
+   {
+    "t": "GIL",
+    "name_ko": "길단 액티브웨어",
+    "what_ko": "기본 의류 제조 도매",
+    "desc_ko": "무지 티셔츠, 양말, 속옷 같은 기본적인 의류를 대량으로 만들어 인쇄업체나 소매점에 도매로 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Gildan Activewear",
+      "url": "https://gildancorp.com/"
+     }
+    ]
+   },
+   {
+    "t": "BRSL",
+    "name_ko": "브라이트스타 로터리",
+    "what_ko": "복권 시스템 단말기",
+    "desc_ko": "정부나 기관이 복권 사업을 운영할 수 있도록 복권 발행 단말기, 소프트웨어, 인쇄 서비스를 제공하고 돈을 벌어요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Brightstar Lottery",
+      "url": "https://www.brightstarlottery.com/"
+     }
+    ]
+   },
+   {
+    "t": "CPRI",
+    "name_ko": "카프리 홀딩스",
+    "what_ko": "명품 패션 브랜드 운영",
+    "desc_ko": "유명 고급 패션 브랜드를 소유하고 가방, 신발, 의류를 만들어 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Capri Holdings",
+      "url": "https://www.capriholdings.com/"
+     }
+    ]
+   },
+   {
+    "t": "PENN",
+    "name_ko": "펜 엔터테인먼트",
+    "what_ko": "카지노 온라인 베팅",
+    "desc_ko": "미국 전역에서 카지노와 호텔을 운영하고, 스포츠 경기 결과를 맞히는 온라인 베팅 앱을 서비스해 돈을 벌어요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "PENN Entertainment",
+      "url": "https://www.pennentertainment.com/"
+     }
+    ]
+   },
+   {
+    "t": "HOMB",
+    "name_ko": "홈 뱅크셰어스",
+    "what_ko": "지역 상업 은행",
+    "desc_ko": "미국 남부 지역을 중심으로 지점을 운영하며, 고객의 돈을 예치받고 기업과 개인에게 대출을 해줘 이자를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Home BancShares",
+      "url": "https://www.homebancshares.com/"
+     }
+    ]
+   },
+   {
+    "t": "MAR",
+    "name_ko": "메리어트 인터내셔널",
+    "what_ko": "글로벌 호텔 체인 운영",
+    "desc_ko": "전 세계에 다양한 브랜드의 호텔을 직접 운영하거나, 다른 호텔에 브랜드를 빌려주고 로열티를 받아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Marriott International",
+      "url": "https://www.marriott.com/"
+     }
+    ]
+   },
+   {
+    "t": "MX",
+    "name_ko": "매그나칩 반도체",
+    "what_ko": "디스플레이 전력 반도체",
+    "desc_ko": "스마트폰 화면을 제어하는 칩과 전자기기의 전력을 효율적으로 관리하는 반도체를 설계하고 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Magnachip Semiconductor",
+      "url": "https://www.magnachip.com/"
+     }
+    ]
+   },
+   {
+    "t": "PAG",
+    "name_ko": "펜스케 오토모티브 그룹",
+    "what_ko": "자동차 딜러십 운영",
+    "desc_ko": "다양한 브랜드의 신차와 중고차를 판매하고, 수리 서비스와 부품을 제공하며 수익을 내요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Penske Automotive Group",
+      "url": "https://www.penskeautomotive.com/"
+     }
+    ]
+   }
+  ],
+  "notes": []
+ }
+}
