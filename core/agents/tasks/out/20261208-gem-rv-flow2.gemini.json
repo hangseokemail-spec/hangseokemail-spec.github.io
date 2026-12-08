@@ -1,0 +1,72 @@
+{
+ "id": "20261208-gem-rv-flow2",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261208-gem-rv-flow2",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T18:07:05+09:00",
+ "finished": "2026-12-08T18:10:10+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 구조가 단순하고 비밀값 노출 위험은 없으나, flow_late.py의 읽기 실패·동기화 미실행 시 조용히 성공(0) 종료되는 사각지대와 19:20·23:20 중복 차단 로직, 그리고 18:05 feed-macro와 22:40 sync 사이의 5시간 풀 우선 창을 손볼 필요가 있습니다.",
+  "items": [
+   {
+    "where": "core/tools/flow_late.py:24-32, 43-45 (load, main)",
+    "issue": "로컬 seoks 사본 파일이 깨졌거나 읽기 실패할 때 공개 주소(RAW)로 폴백하지 않고 (None, None)을 반환하며, main()도 d가 비면 return 0으로 정상 종료해 러너가 장애를 놓칩니다. 또한 로컬 파일이 존재하기만 하면 내용이 낡았어도 공개 주소를 확인하지 않습니다.",
+    "suggest": "로컬 파일 읽기를 별도 try/except로 감싸 실패하거나 로컬의 at이 오늘 18시 이후가 아니면 RAW를 재시도하게 바꾸고, 둘 다 실패해 d가 None이면 return 1로 실패 종료해 러너 로그·알림에 잡히게 하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/flow_late.py:51-53 (main)",
+    "issue": "저녁 seoks-flow-sync(18:40·22:40) 자체가 실패해 flow_fresh.json의 at이 아침 판이나 전날에 멈춰 있으면, 마지막 회차인 23:20에도 '저녁 동기화 판이 아님 — 다음 회차에 봄'만 출력하고 return 0으로 종료해 동기화 중단이 조용히 묻힙니다.",
+    "suggest": "23:20 회차(now.hour >= 23)에서도 at이 오늘 18시 이후가 아니면 '저녁 seoks-flow-sync 미갱신' 편지를 하루 한 장 보내거나(state 기록), 최소한 return 1로 종료하게 바꾸세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/tools/flow_late.py:54-62, 85-88 (main)",
+    "issue": "flow_late_seen.json에 late 목록을 저장하지만 60줄에서 seen.get('date') == today만 검사해, 19:20에 원천 지연(pc 등)으로 편지가 나간 뒤 22:40 sync에서 새 지표 지연이나 '연결 문제'가 추가돼도 23:20 회차가 무조건 건너뜁니다. 또한 open(sp)/open(sp, 'w')에 with와 encoding='utf-8'이 없고(C 로케일 환경 위험), inbox 디렉터리 보장(makedirs)도 빠져 있습니다.",
+    "suggest": "같은 날이라도 기존 seen['late']에 없던 신규 지연 항목(또는 새로 '연결 문제'로 분류된 항목)이 생기면 추가 편지를 보내고 seen['late']를 합집합으로 갱신하세요. 모든 파일 입출력은 with open(..., encoding='utf-8')으로 감싸고 flow_late_seen.json은 임시 파일 후 os.replace로 저장하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/b/results/20261208/Flow-남은셋.md:12-14 (seoks f141b83 5시간 규칙·feed-macro 시각)",
+    "issue": "feed-macro는 18:05 KST(뉴욕 04:05 EST / 05:05 EDT, 미 영업 시작 전)에 도는데 seoks-flow-sync는 22:40 KST에 돕니다. 간격이 4시간 35분이라 5시간 풀 우선 창에 걸려 22:40 sync가 18:05 풀만 읽고 FRED를 부르지 않으므로, 21:30~22:30 KST(미 08:30·09:00 ET)에 발표된 당일 FRED 새 값을 22:40 판이 놓치며, 작업이 25분만 밀려도 경계를 넘어 동작이 바뀝니다.",
+    "suggest": "22:40 sync 직전(예: 22:30 KST)에 feed-macro 회차를 추가하고 풀 유효 창을 2시간 내외로 줄이거나, feed-macro 시각을 유지한다면 풀 유효 창을 2~3시간으로 좁혀 06:15·18:40만 풀 전용으로 쓰고 22:40은 최신 미국 아침 발표를 반영하게 하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/flow_late.py:47, 51, 75 (main)",
+    "issue": "at[:10]과 at[11:16] >= '18:00' 문자열 슬라이싱 비교는 at이 항상 KST 2자리 시각 ISO 형식이라고 가정하므로 UTC('Z'/'+00:00')나 형식 변경 시 조건이 조용히 False가 됩니다. 또한 75줄 제목이 '{today} {at[11:16]} 판'으로 today와 at 시각을 섞어 --dry로 전날 판을 볼 때 날짜가 어긋납니다.",
+    "suggest": "dt.datetime.fromisoformat(str(d.get('at', '')).replace('Z', '+00:00'))으로 파싱해 KST로 맞춘 뒤(tzinfo 없으면 KST 부여) at_kst.date() == now.date() and at_kst.hour >= 18로 판정하고, 제목에도 at_kst.strftime('%Y-%m-%d %H:%M')을 쓰세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/runner/jobs.json:1185, core/tools/flow_late.py:36-38",
+    "issue": "flow_late.py가 이미 RUNNER_ROOT 환경변수로 기본 --state를 계산하는데 jobs.json에서 --state \"$RUNNER_ROOT/state\"를 중복 전달합니다. RUNNER_ROOT가 비어 있거나 미설정된 셸에서 실행되면 '/state'로 확장되어 기본값 '/srv/seoks/state'를 덮어쓰고 PermissionError가 납니다(flow_late.py:36도 빈 문자열일 때 동일).",
+    "suggest": "jobs.json의 cmd에서 --state \"$RUNNER_ROOT/state\"를 제거하거나 \"${RUNNER_ROOT:-/srv/seoks}/state\"로 바꾸고, flow_late.py:36은 root = os.environ.get('RUNNER_ROOT') or '/srv/seoks'로 수정하세요.",
+    "severity": "low",
+    "confidence": 82
+   },
+   {
+    "where": "core/data/feed_macro.py:30, core/series/registry.json:492-499 (fred:VXVCLS)",
+    "issue": "VXVCLS를 feed-macro(2015~)에 추가했지만 결과 문서 기준 pool_map.json 연결은 effr·m2·bank·nfci 4개뿐이고, vixts는 이미 공동 시세 풀 ^VIX3M(macro_free:vix_term)을 쓰며, factors.py는 2000~ 역사가 필요해 직접 수집을 유지합니다. collect.fred()에 실제 소비처가 없다면 시세 풀 ^VIX3M과 중복 수집만 늘게 됩니다.",
+    "suggest": "seoks collect.fred()가 VXVCLS를 실제로 쓰는지 확인해 당장 소비처가 없다면 factors.py의 풀 전환 시점에 함께 등록하거나 시세 풀 ^VIX3M으로 일원화하는 편이 단순합니다.",
+    "severity": "low",
+    "confidence": 70
+   },
+   {
+    "where": "core/data/catalog.json:1009-1260, core/data/CATALOG.md:79-89 (신규 FRED 5계열)",
+    "issue": "아직 한 번도 수집되지 않은 신규 FRED 5계열(EFFR·M2SL·NFCI·TOTBKCR·VXVCLS)이 catalog.json/CATALOG.md에 last='2026-12-08 06:05', fresh='ok', first_seen='2026-12-02'로 표시됩니다. feed-macro 전체 status.json 시각을 일괄 복사하기 때문에 미수집·개별 계열 실패를 다른 도구가 정상으로 오인할 수 있습니다.",
+    "suggest": "catalog.py가 fred:* 항목을 만들 때 status.json의 계열별 수집 여부·최종 관측일(또는 CSV 존재 여부)을 확인해 미수집 계열은 fresh='?'/last='-'로 표시하도록 보완하세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
