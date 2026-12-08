@@ -5,7 +5,7 @@
   python3 core/assets/cover_watch.py idle   할 일이 없으면 0, 있으면 1 (서버 skip_if용)
 
 흐름: 앱이 core/assets/cover_requests/<앱>-<시각>.json 푸시 → 서버 cover-watch(1분 감시)가 편지 → 서버 signal-watch가
-신호 수신기를 부름 → 수신기가 「표지 그림실」(trig_01HPMRH33iSCMNvE2cXBuH7r)을 fire_trigger로 실행(core/signal/README.md 6-2)
+신호 수신기를 부름 → 수신기가 그림실의 즉시 손으로 그림(core/signal/README.md 6-2)
 → 그림실이 그 요청을 그리고 done/에 결과. 그림실은 기다리지 않는다(COVER_STUDIO.md 3절). 표준 라이브러리만, Claude 토큰 0.
 같은 요청에는 편지를 한 번만 쓴다(inbox·inbox/done 안에 '-요청도착-<요청 이름>.md'가 있으면 건너뜀).
 """
@@ -55,7 +55,7 @@ def main():
         with open(fn, 'w', encoding='utf-8') as o:
             o.write(f"# 표지 요청 도착 — {name}\n\n"
                     f"- 보낸 곳: 서버 cover-watch\n- 받는 곳: cover-studio\n- 급함: 즉시\n- 종류: 요청\n"
-                    f"- 할 일: 「표지 그림실」(trig_01HPMRH33iSCMNvE2cXBuH7r)을 바로 실행 — 덧붙인 말 `[표지 요청] {rel}` (core/signal/README.md 6-2). 수신기는 그리지 않는다.\n"
+                    f"- 할 일: 그림실의 즉시 손으로 이 요청 하나를 COVER_STUDIO.md 3절 그대로 그린다(core/signal/README.md 6-2).\n"
                     f"- 읽을 파일: {rel}\n"
                     f"- 마감: {j.get('need_by') or '-'}\n"
                     f"- 앱: {j.get('app') or '-'} · 목적: {str(j.get('purpose') or '-')[:80]} · 그림 {len(j.get('items') or [])}장\n"

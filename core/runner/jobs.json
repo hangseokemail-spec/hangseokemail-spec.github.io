@@ -2832,7 +2832,7 @@
     ],
     "message": "표지 요청 도착 편지 {kst_date} {kst_hm}(서버 cover-watch)"
    },
-   "note": "12/8 09:13 선생님 \"1분마다 기다리기는 수정 필요.. 요청을 인지해서 처리하는 형태로\": core/assets/cover_requests/*.json이 올라오면(1분 감시, 30분 예비) core/signal/cover-studio/inbox/<시각>-요청도착-<요청>.md '급함: 즉시' 편지 → signal-watch가 수신기를 부름 → 수신기가 「표지 그림실」 trig_01HPMRH33iSCMNvE2cXBuH7r를 fire_trigger로 실행(core/signal/README.md 6-2). 같은 요청엔 한 번만. 규칙 core/assets/COVER_STUDIO.md 3절",
+   "note": "12/8 09:13 선생님 \"1분마다 기다리기는 수정 필요.. 요청을 인지해서 처리하는 형태로\": core/assets/cover_requests/*.json이 올라오면(1분 감시, 30분 예비) core/signal/cover-studio/inbox/<시각>-요청도착-<요청>.md '급함: 즉시' 편지 → signal-watch가 수신기를 부름 → 수신기가 그림실의 즉시 손으로 그 요청을 그림(core/signal/README.md 6-2). 같은 요청엔 한 번만. 규칙 core/assets/COVER_STUDIO.md 3절",
    "where": "server",
    "where_why": "기계적인 일(군살빼기) — Claude 토큰 없이",
    "mem_mb": 15,

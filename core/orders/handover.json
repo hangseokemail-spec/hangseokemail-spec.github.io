@@ -182,7 +182,7 @@
  "cover_studio": {
   "name": "표지 그림실 — 금융 앱 표지 전담",
   "a_trigger": "trig_01HPMRH33iSCMNvE2cXBuH7r",
-  "cron": "요청 오면 바로(서버 cover-watch → 수신기가 fire, 12/8) · 안전망 KST 05:46·20:46 매일",
+  "cron": "요청 오면 바로(서버 cover-watch → 수신기가 그림실 즉시 손으로, 12/8) · 안전망 KST 05:46·20:46 매일",
   "made": "2026-12-05 09:45 지휘 본부 채팅(선생님 결정 09:00·09:40)",
   "rule": "core/assets/COVER_STUDIO.md"
  },
