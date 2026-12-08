@@ -20,7 +20,7 @@ import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 KST = dt.timezone(dt.timedelta(hours=9))
-SHEET_ID = '1A87drnPjcDJtBT1ryaOjOO0WYATT8yKmNwr9hdQGNbA'
+SHEET_ID = os.environ.get('GEMINI_SHEET_ID', '1A87drnPjcDJtBT1ryaOjOO0WYATT8yKmNwr9hdQGNbA')
 TAB = '일별 기록'
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -51,7 +51,11 @@ def _col_idx(ref):
 
 
 def read_xlsx(path, tab=TAB):
-    z = zipfile.ZipFile(path)
+    with zipfile.ZipFile(path) as z:
+        return _read_zip(z, tab)
+
+
+def _read_zip(z, tab):
     sst = []
     if 'xl/sharedStrings.xml' in z.namelist():
         for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', NS):
@@ -72,12 +76,14 @@ def read_xlsx(path, tab=TAB):
         out = {}
         for c in row.findall('m:c', NS):
             t, v = c.get('t'), c.find('m:v', NS)
-            if t == 'inlineStr':
+            if t == 'e':      # 수식 오류(#N/A 등)는 빈칸
+                val = ''
+            elif t == 'inlineStr':
                 val = ''.join(x.text or '' for x in c.iter('{%s}t' % NS['m']))
             elif v is None:
                 val = ''
             elif t == 's':
-                val = sst[int(v.text)]
+                val = sst[int(v.text)] if (v.text or '').strip().isdigit() else ''
             else:
                 val = v.text or ''
             out[_col_idx(c.get('r'))] = val
@@ -100,18 +106,20 @@ def num(x):
 def pnum(x):
     """퍼센트 칸: '42.7%'(글자) → 42.7, 퍼센트 서식 숫자 0.427 → 42.7."""
     v = num(x)
-    if v is not None and '%' not in str(x) and abs(v) <= 1.5:
-        v = round(v * 100, 4)
+    if v is not None and '%' not in str(x) and abs(v) <= 1.5 and len(str(x).split('.')[-1]) > 2 and '.' in str(x):
+        v = round(v * 100, 4)   # 퍼센트 서식 숫자는 xlsx에 0.2236처럼 소수 셋째 자리 넘게 들어옴 — '0.8'(%p) 같은 짧은 값은 그대로
     return v
 
 
 def day(x):
-    """'2026-12-07' 또는 엑셀 일련번호 → 'YYYY-MM-DD'."""
+    """'2026-12-07'·'2026/12/7'·'2026.12.07' 또는 엑셀 일련번호 → 'YYYY-MM-DD'(아니면 None)."""
     s = str(x or '').strip()
-    if re.match(r'^\d{4}-\d{2}-\d{2}', s):
-        return s[:10]
-    if re.match(r'^\d{4}-\d{2}$', s):
-        return s
+    m = re.match(r'^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})', s)
+    if m:
+        try:
+            return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+        except ValueError:
+            return None
     try:
         f = float(s)
         if 20000 < f < 80000:
@@ -122,6 +130,10 @@ def day(x):
 
 
 def month(x):
+    s = str(x or '').strip()
+    m = re.match(r'^(\d{4})[-/.](\d{1,2})$', s)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return f'{int(m.group(1)):04d}-{int(m.group(2)):02d}'
     d = day(x)
     return d[:7] if d else None
 
@@ -142,6 +154,11 @@ def find_cols(head):
     return out, miss
 
 
+def newer(old_got, got):
+    """같은 기준일 충돌: 수집일자가 둘 다 있으면 같거나 나중 줄만 이김(시트가 최신순이어도 안전). 없으면 아래 줄."""
+    return not (old_got and got and got < old_got)
+
+
 def parse_sheet(rows):
     """→ (data{기준일:{...}}, margin{월:{...}}, 머리글 빠진 칸)"""
     head = rows[0] if rows else []
@@ -153,23 +170,32 @@ def parse_sheet(rows):
         d = day(g(r, 'fg_d'))
         if d and num(g(r, 'fg')) is not None:
             e = data.setdefault(d, {})
-            e['fg'] = num(g(r, 'fg'))
-            e['fg_rating'] = str(g(r, 'fg_rating')).strip() or None
-            e['fg_got'] = got
+            if newer(e.get('fg_got'), got):
+                e['fg'] = num(g(r, 'fg'))
+                if str(g(r, 'fg_rating')).strip():
+                    e['fg_rating'] = str(g(r, 'fg_rating')).strip()
+                e['fg_got'] = got
         d = day(g(r, 'pc_d'))
         if d and num(g(r, 'pc_total')) is not None:
             e = data.setdefault(d, {})
-            e['pc'] = {'total': num(g(r, 'pc_total')), 'equity': num(g(r, 'pc_equity'))}
-            e['pc_src'] = SRC_SHEET
-            e['pc_got'] = got
+            if newer(e.get('pc_got'), got):
+                pc = {'total': num(g(r, 'pc_total'))}
+                eq = num(g(r, 'pc_equity')) if num(g(r, 'pc_equity')) is not None else (e.get('pc') or {}).get('equity')
+                if eq is not None:
+                    pc['equity'] = eq
+                e['pc'], e['pc_src'], e['pc_got'] = pc, SRC_SHEET, got
         d = day(g(r, 'a_d'))
         if d and num(g(r, 'a_bull')) is not None and num(g(r, 'a_bear')) is not None:
             e = data.setdefault(d, {})
-            e['aaii'] = {'bull': pnum(g(r, 'a_bull')), 'bear': pnum(g(r, 'a_bear'))}
-            e['aaii_got'] = got
+            if newer(e.get('aaii_got'), got):
+                e['aaii'] = {'bull': pnum(g(r, 'a_bull')), 'bear': pnum(g(r, 'a_bear'))}
+                e['aaii_got'] = got
         m = month(g(r, 'm_month'))
         if m and num(g(r, 'm_debit')) is not None:
-            margin[m] = {'debit_mn': num(g(r, 'm_debit')), 'prev_mn': num(g(r, 'm_prev')), 'yoy': pnum(g(r, 'm_yoy')), 'got': got}
+            o = margin.get(m) or {}
+            if newer(o.get('got'), got):
+                nv = {'debit_mn': num(g(r, 'm_debit')), 'prev_mn': num(g(r, 'm_prev')), 'yoy': pnum(g(r, 'm_yoy')), 'got': got}
+                margin[m] = {k: (v if v is not None else o.get(k)) for k, v in nv.items()}
     return data, margin, miss
 
 
@@ -197,10 +223,11 @@ def export_xlsx(dest_dir):
 
 # ── 풀 파일 ─────────────────────────────────────────────────────────────
 def jload(p, d=None):
+    """없으면 d, 깨졌으면 예외(빈 판으로 덮어써 기록을 잃지 않게)."""
     try:
         with open(p, encoding='utf-8') as f:
             return json.load(f)
-    except Exception:  # noqa: BLE001
+    except FileNotFoundError:
         return d
 
 
@@ -214,7 +241,11 @@ def cboe_pc(hub, run):
             res = macro_more.cboe(hub)
         except Exception as e:  # noqa: BLE001
             res = {'ok': False, 'error': str(e)[:200]}
-    d = (jload(os.path.join(hub, 'core', 'series', 'us_cboe.json'), {}) or {}).get('data') or {}
+    try:
+        d = (jload(os.path.join(hub, 'core', 'series', 'us_cboe.json'), {}) or {}).get('data') or {}
+    except Exception as e:  # noqa: BLE001
+        res = {**(res or {}), 'ok': False, 'read_error': type(e).__name__}
+        d = {}
     out = {}
     for k, v in d.items():
         p = v.get('pc') or {}
@@ -237,14 +268,14 @@ def merge(old, sheet, margin, cpc):
                 cur[k + '_src'] = SRC_SHEET
         if e.get('fg_rating'):
             cur['fg_rating'] = e['fg_rating']
-        if 'pc' in e and d not in cpc:
+        if 'pc' in e and d not in cpc and cur.get('pc_src') != SRC_CBOE:
             if cur.get('pc') and cur.get('pc_src') == SRC_SHEET and cur['pc'].get('total') != e['pc']['total']:
                 warn.append(f"{d} pc: {cur['pc'].get('total')} → {e['pc']['total']} (시트 정정)")
             cur['pc'], cur['pc_src'] = e['pc'], SRC_SHEET
     for d, p in cpc.items():   # 원출처가 시트보다 먼저
         cur = data.setdefault(d, {})
         s = sheet.get(d, {}).get('pc')
-        if s and s.get('total') is not None and abs(s['total'] - p['total']) > 0.011:
+        if s and s.get('total') is not None and abs(s['total'] - p['total']) > 0.011 and (cur.get('pc_src') != SRC_CBOE or cur.get('pc') != p):
             warn.append(f"{d} pc: Cboe {p['total']} ≠ 시트 {s['total']} (Cboe 씀)")
         cur['pc'], cur['pc_src'] = p, SRC_CBOE
     for m, v in margin.items():
@@ -275,19 +306,28 @@ def main():
             with tempfile.TemporaryDirectory() as td:
                 rows = read_xlsx(export_xlsx(td))
         sheet, margin, miss = parse_sheet(rows)
-        rep['sheet'] = {'ok': True, 'rows': len(rows) - 1, 'last': max(sheet) if sheet else None, 'missing_cols': miss}
+        core_miss = [k for k in ('fg', 'fg_d', 'pc_total', 'pc_d') if k in miss]
+        ok = len(rows) >= 2 and bool(sheet) and not core_miss
+        rep['sheet'] = {'ok': ok, 'rows': max(0, len(rows) - 1), 'last': max(sheet) if sheet else None, 'missing_cols': miss}
+        if not ok:
+            rep['sheet']['error'] = '머리글·내용 이상(핵심 칸 빠짐 또는 읽은 값 0건)'
     except Exception as e:  # noqa: BLE001 — 시트가 막혀도 Cboe는 계속
-        rep['sheet'] = {'ok': False, 'error': str(e)[:300]}
-    cpc, cres = cboe_pc(hub, run=not A.no_cboe)
+        print('시트 실패:', str(e)[:500], file=sys.stderr)      # 자세한 건 서버 로그만
+        rep['sheet'] = {'ok': False, 'error': type(e).__name__ + (' — 내보내기 실패' if '내보내기' in str(e) else '')}
+    cpc, cres = cboe_pc(hub, run=not A.no_cboe and not A.dry)
+    if cres and cres.get('errors'):
+        cres = {**cres, 'errors': [str(x)[:60] for x in cres['errors']]}
     rep['cboe'] = cres or {'ok': None, 'note': '호출 안 함 — us_cboe 파일만 읽음'}
     data, mg, warn = merge(old, sheet, margin, cpc)
+    prev = list(old.get('warn') or [])
+    warn = [w for w in warn if w not in prev]
     last = lambda k: max([d for d, v in data.items() if v.get(k) is not None] or [None], key=lambda z: z or '')
     out = {
         'what': '미국 심리 지표(손 입력 대체) — CNN 공포탐욕·Cboe 풋콜·AAII·FINRA 신용잔고. 풍향계 Flow 손 입력 fg·pc·aaii·margin 자동화',
         'cols': {'fg': 'CNN Fear & Greed(0~100)', 'fg_rating': '등급', 'pc.total': '전체 풋콜', 'pc.equity': '주식 풋콜', 'pc.index': '지수 풋콜(Cboe만)',
                  'aaii.bull': 'AAII 강세 %', 'aaii.bear': 'AAII 약세 %(기준일 = 설문 마감 수요일, 공개는 다음 날)',
                  'margin.debit_mn': 'FINRA 증거금 차변 잔고(백만 달러, 기준월)', 'margin.yoy': '전년동월 대비 %'},
-        'src': {'sheet': f'구글 시트 {SHEET_ID} 탭 {TAB}(rclone seoks-drive: xlsx 내보내기)',
+        'src': {'sheet': f'구글 시트 「수치 조사_gemini」 탭 {TAB}(rclone seoks-drive: xlsx 내보내기)',
                 'cboe': 'core/series/us_cboe.json(macro_more.cboe — Cboe 일별 통계 원출처, 시트보다 먼저)'},
         'rule': '날짜 = 각 지표의 기준일(미국 날짜). 같은 기준일은 시트의 나중 줄이 이김. 손 입력은 덮지 않음(seoks flowpool이 새 날짜만 씀)',
         'by': 'core/data/sheet_sync.py (서버 gemini-sheet-sync, O-hq-수치자동)',
@@ -299,12 +339,16 @@ def main():
     print(json.dumps({'last': out['last'], 'warn_new': warn, 'run': rep}, ensure_ascii=False))
     if A.dry:
         return 0
+    cboe_ok = bool(cres and cres.get('ok'))
+    if not rep['sheet'].get('ok') and not cboe_ok and not A.xlsx:
+        print('시트·Cboe 둘 다 실패 — 풀 파일 그대로 둠', file=sys.stderr)
+        return 1
     os.makedirs(os.path.dirname(p), exist_ok=True)
     tmp = p + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     os.replace(tmp, p)
-    return 0 if (rep['sheet'].get('ok') or cpc) else 1
+    return 0 if rep['sheet'].get('ok') else 2   # 2 = 시트만 실패(Cboe는 반영) — status에 남게
 
 
 if __name__ == '__main__':

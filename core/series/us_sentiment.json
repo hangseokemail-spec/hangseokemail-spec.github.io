@@ -12,12 +12,12 @@
   "margin.yoy": "전년동월 대비 %"
  },
  "src": {
-  "sheet": "구글 시트 1A87drnPjcDJtBT1ryaOjOO0WYATT8yKmNwr9hdQGNbA 탭 일별 기록(rclone seoks-drive: xlsx 내보내기)",
+  "sheet": "구글 시트 「수치 조사_gemini」 탭 일별 기록(rclone seoks-drive: xlsx 내보내기)",
   "cboe": "core/series/us_cboe.json(macro_more.cboe — Cboe 일별 통계 원출처, 시트보다 먼저)"
  },
  "rule": "날짜 = 각 지표의 기준일(미국 날짜). 같은 기준일은 시트의 나중 줄이 이김. 손 입력은 덮지 않음(seoks flowpool이 새 날짜만 씀)",
  "by": "core/data/sheet_sync.py (서버 gemini-sheet-sync, O-hq-수치자동)",
- "updated": "2026-12-08T18:20+09:00",
+ "updated": "2026-12-08T18:27+09:00",
  "last": {
   "fg": "2026-12-07",
   "pc": "2026-12-04",
@@ -27,7 +27,7 @@
  "n": 9,
  "warn": [],
  "run": {
-  "at": "2026-12-08T18:20+09:00",
+  "at": "2026-12-08T18:27+09:00",
   "sheet": {
    "ok": true,
    "rows": 3,
