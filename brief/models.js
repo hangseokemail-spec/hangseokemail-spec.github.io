@@ -218,11 +218,26 @@ function aeCtry(e) {
     <ul>${rows.map(([n, w, c]) => `<li><i style="background:${c}"></i><span>${esc(n)}</span><b>${fmt(w, 1)}%</b></li>`).join('')}</ul>
     <p>회사 본사 나라 기준. 이 판은 미국에 상장된 종목만 모아서, 한국·일본·유럽 등 현지 상장 종목과 현금은 회색 한 칸으로 묶었다.</p></div>`;
 }
+// O-etf-신규편입(12/8 선생님 "새로 나오면 바로 편입하여 분석") — 최근 30일 안 처음 본 액티브 ETF. 칸이 없거나 비면 아무것도 안 그림
+const AE_NEWTAG = e => e && e.new ? `<span class="ae-new" title="${esc(sdate(e.new.first))} 처음 들어옴">NEW</span>` : '';
+function aeNewBox(b) {
+  const rows = b.newcomers || [];
+  if (!rows.length) return '';
+  const tk = arr => (arr || []).map(x => `<span title="${esc(x[1])}">${esc(x[0])} ${fmt(x[2], 1)}%</span>`).join('');
+  const li = r => r.status === '편입'
+    ? `<button class="ae-nw in" data-c="${esc(r.code)}"><div class="h"><b>${esc(r.name)}</b><small>${esc(sdate(r.first))} 처음 · ${r.src === 'site' ? '그날 보유' : '하루 늦은 보유'}</small></div>
+       <div class="ae-chg">상위 ${tk(r.top)}</div>
+       <p>상위 10개 중 <b>${r.in_common}개</b>가 공통 TOP30${r.peer ? ` · 가장 닮은 ETF <b>${esc(r.peer.name)}</b>(겹친 비중 ${fmt(r.peer.overlap, 0)}%)` : ''}</p>
+       ${r.own && r.own.length ? `<div class="ae-chg">다른 ETF엔 없는 종목 ${tk(r.own)}</div>` : ''}</button>`
+    : `<div class="ae-nw"><div class="h"><b>${esc(r.name)}</b><small>${esc(sdate(r.first))} 처음 · ${esc(r.status)}${r.why ? ' — ' + esc(r.why) : ''}</small></div></div>`;
+  return `<h2 class="sec">새로 들어온 ETF <small>최근 30일 · ${rows.filter(r => r.status === '편입').length}개 편입</small></h2><div class="ae-nws">${rows.map(li).join('')}</div>
+    <p class="note">네이버 ETF 목록에서 처음 본 액티브 주식형 ETF. 미국 주식을 담은 것은 그날 바로 판에 넣고(첫날은 비교할 앞날이 없어 산 것·판 것은 다음 보유부터), 규칙(커버드콜·재간접·미국 비중 50% 미만)으로 뺀 것은 까닭만 적었다.</p>`;
+}
 function aeEtfCard(e, b) {
   const bn = b.bench[AE_ST.bench] || {}, br = bn.ret || {};
   const r = e.ret || {}, ch = e.chg || {};
   const chips = (arr, c, lab, f) => arr && arr.length ? `<div class="ae-chg ${c}">${lab} ${arr.map(x => `<span title="${esc(x[1])}">${esc(x[0])}${f ? ' ' + f(x) : ''}</span>`).join('')}</div>` : '';
-  return `<div class="ae-etf"><h3>${esc(e.name)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>${aeNavLine(e)}
+  return `<div class="ae-etf"><h3>${esc(e.name)} ${AE_NEWTAG(e)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>${aeNavLine(e)}
     <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${aeBs(e, b, k)}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
     ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
     <div class="ae-etf-b">${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}${aeCtry(e)}</div></div>`;
@@ -263,6 +278,7 @@ async function showEtf(day) {
     el.innerHTML = `<h1 class="ae-h1">액티브 ETF ${b.n_etfs}개가 담고 있는 미국 주식</h1>
       ${past}<div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span>${aeOk(b) ? `<span title="그날 보유가 반영된 ETF / 전체"><b>${aeOk(b)}</b></span>` : ''}<span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
       <p class="ae-sub">운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개</p>
+      ${aeNewBox(b)}
       <h2 class="sec">오늘 산 것 · 판 것</h2><p class="ae-asof">ETF마다 보유 ${aeHoldDay(b)}를 바로 앞 보유일과 비교</p>${aeFlow(b)}
       <h2 class="sec">모든 회사가 공통으로 많이 든 것 TOP10 <small>몇 개 ETF가 들고 있나</small></h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeBars(b.common.slice(0, 10), b.n_etfs, 'c')}
       <h2 class="sec">시장을 이긴 상품만 <small>무엇을 들고 있나</small></h2><p class="ae-asof">수익률 ${aePriceDay(b)} 종가까지 · 보유 ${aeHoldDay(b)}</p>
@@ -272,11 +288,12 @@ async function showEtf(day) {
       <h2 class="sec">운용사·브랜드별</h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeHouse(b)}
       ${aeNavBox(b)}
       <h2 class="sec">ETF별 <small>목록에서 누르면 바뀐다</small></h2>
-      <label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${x.new ? '[NEW] ' : ''}${esc(x.name)}</option>`).join('')}</select></label>
       ${e ? aeEtfCard(e, b) : ''}
       <p class="note" style="margin-top:18px">${esc(aeNote(b.note))}</p>`;
     el.querySelectorAll('.ae-seg').forEach(s => s.onclick = ev => { const x = ev.target.closest('button'); if (!x) return; AE_ST[s.dataset.k] = x.dataset.v; draw(); });
     el.querySelectorAll('.ae-hs button').forEach(x => x.onclick = () => { AE_ST.house = x.dataset.h; draw(); });
+    el.querySelectorAll('.ae-nw.in').forEach(x => x.onclick = () => { AE_ST.etf = x.dataset.c; draw(); $('#ae-pick').scrollIntoView({block: 'start'}); });
     el.querySelectorAll('.ae-row').forEach(x => x.onclick = () => { AE_ST.etf = x.dataset.c; draw(); $('#ae-pick').scrollIntoView({block: 'start'}); });
     const pk = $('#ae-pick'); if (pk) pk.onchange = () => { AE_ST.etf = pk.value; draw(); $('#ae-pick').scrollIntoView({block: 'start'}); };
   };

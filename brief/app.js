@@ -198,7 +198,7 @@ async function showModels(sub) {
   const etf = sub === 'etf';
   document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.m === 'etf') === etf));
   $('#v-model').hidden = etf; $('#v-etf').hidden = !etf;
-  await need('models.js?v=1');
+  await need('models.js?v=2');
   if (!window.BRIEF_MODELS) { $('#v-model').innerHTML = failBox('모델 화면을 불러오지 못했습니다.'); return; }
   if (etf) window.BRIEF_MODELS.etf(); else window.BRIEF_MODELS.model();
 }

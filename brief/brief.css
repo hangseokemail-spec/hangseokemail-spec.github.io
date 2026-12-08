@@ -706,3 +706,11 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
   .ch-row{grid-template-columns:26px 1fr auto;grid-template-areas:"rk who px" "rk vd vd" "rk lad lad" "rk hl hl"}}
 @media (max-width:640px){.ch-sec .opt{display:none}.ch-sec .bar-c{min-width:90px}.ch-frame{height:calc(100vh - 150px)}}
 .bf-reg.nodial{grid-template-columns:1fr}
+
+/* O-etf-신규편입(12/8) 새로 들어온 ETF */
+.ae-new{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--accent,#c8a24a);color:#fff;font-size:11px;font-weight:800;vertical-align:middle;letter-spacing:.04em}
+.ae-nws{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ae-nw{display:block;text-align:left;width:100%;background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;font:inherit;color:inherit}
+.ae-nw.in{cursor:pointer}.ae-nw.in:hover{border-color:var(--mute)}
+.ae-nw .h b{display:block;font-size:14.5px}.ae-nw .h small{color:var(--mute);font-size:12px}
+.ae-nw p{margin:6px 0 0;font-size:13px;text-align:left}

@@ -97,11 +97,95 @@ def rets(bars, partial=False):
     return out
 
 
+def load_uni(path):
+    """원장 신규 ETF 장부에서 최근 30일 안 신규만 {코드: 줄}. 없으면 빈 dict."""
+    if not path:
+        return {}
+    try:
+        bk = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    days = bk.get('recent_days') or 30
+    today = NOW.date()
+    out = {}
+    for code, e in (bk.get('etfs') or {}).items():
+        f = e.get('first')
+        if not f or f == 'seed':
+            continue
+        try:
+            age = (today - dt.date.fromisoformat(f)).days
+        except ValueError:
+            continue
+        if age <= days:
+            out[code] = dict(e, code=code, days=age)
+    return out
+
+
+def newcomer_rows(uni, etfs, common):
+    """새로 들어온 ETF 칸 — 편입된 것은 기존 판과 견준다: 상위 종목, 공통 TOP30과 겹침, 다른 ETF가 안 든 '독자 픽', 가장 닮은 ETF."""
+    by = {e['code']: e for e in etfs}
+    held = {}
+    for e in etfs:
+        for t, _, _ in e['top']:
+            held.setdefault(t, set()).add(e['code'])
+    ctop = {r[0] for r in common}
+    rows = []
+    for code, u in sorted(uni.items(), key=lambda x: (x[1].get('first') or '', x[0]), reverse=True):
+        r = {'code': code, 'name': u.get('name'), 'house': u.get('house'), 'first': u.get('first'), 'days': u.get('days'),
+             'status': u.get('status') or '보유 대기', 'why': u.get('why') or '', 'src': u.get('src') or ''}
+        e = by.get(code)
+        if e:
+            r['status'] = '편입'
+            top10 = e['top'][:10]
+            r['top'] = top10[:5]
+            r['in_common'] = sum(1 for t, _, _ in top10 if t in ctop)
+            r['own'] = [[t, nm, w] for t, nm, w in top10 if held.get(t, set()) <= {code}][:5]
+            w0 = {t: w for t, _, w in e['top']}
+            best = None
+            for o in etfs:
+                if o['code'] == code:
+                    continue
+                sim = sum(min(w, w0[t]) for t, _, w in o['top'] if t in w0)   # 겹친 비중(%) — 100이면 똑같은 바구니
+                if not best or sim > best[1]:
+                    best = (o, sim)
+            if best and best[1] > 0:
+                r['peer'] = {'code': best[0]['code'], 'name': best[0]['name'], 'overlap': round(best[1], 1)}
+        rows.append(r)
+    return rows
+
+
+def ask_sources(uni, etf_dir):
+    """편입·보유 대기인데 자동으로 홈페이지 원천을 못 찾은 신규 ETF → hq 편지(코드마다 한 번). 전략실·실행기가 registry.py에 대응표 한 줄."""
+    need = [u for u in uni.values() if u.get('need_src') and u.get('status') in ('편입', '보유 대기')]
+    if not need:
+        return
+    inbox = os.path.join(etf_dir, '..', 'signal', 'hq', 'inbox')
+    if not os.path.isdir(inbox):
+        return
+    done = set()
+    for root, _, fs in os.walk(inbox):
+        for f in fs:
+            if '-etf-새ETF원천-' in f:
+                done.add(f.rsplit('-', 1)[-1][:-3])
+    for u in need:
+        if u['code'] in done:
+            continue
+        fn = os.path.join(inbox, NOW.strftime('%Y%m%d-%H%M') + '-etf-새ETF원천-' + u['code'] + '.md')
+        open(fn, 'w', encoding='utf-8').write(
+            f"# 새 액티브 ETF 홈페이지 원천 찾기 — {u.get('name')} ({u['code']})\n\n"
+            f"- 보낸 곳: 서버 etf-board(O-etf-신규편입) · 받는 곳: hq · 급함: 다음 정기 · 종류: 요청\n"
+            f"- 처음 본 날 {u.get('first')} · 상태 {u.get('status')} · 지금 원천 {u.get('src') or '없음'}(WiseReport면 하루 늦음) · 서버 결과 {u.get('probe') or '-'}\n"
+            f"- 할 일: etf-tracker `pipeline/registry.py`에 이 ETF의 운용사 홈페이지 매개값 한 줄(같은 집 기존 줄 본보기, 찾기는 서버 `etf-probe`).\n"
+            f"  찾으면 다음 20:10부터 그날 보유로 들어간다. 막힌 사이트를 돌아가지 않는다(etf-tracker CLAUDE.md 2절).\n")
+        print('hq 편지:', os.path.basename(fn))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hold', required=True)
     ap.add_argument('--hist', required=True)
     ap.add_argument('--out', default=os.path.join(HERE, 'board.json'))
+    ap.add_argument('--uni', default='', help='원장 snap/etf/universe/seen.json — 새로 상장한 액티브 ETF 장부(O-etf-신규편입 12/8)')
     a = ap.parse_args()
     hold = json.load(open(a.hold, encoding='utf-8'))
     os.makedirs(a.hist, exist_ok=True)
@@ -236,7 +320,13 @@ def main():
     n_late = sum(1 for e in etfs if e['asof'] and e['asof'] != top_d)
     n_nocmp = sum(1 for e in etfs if e['cmp'] != 'ok')
     # 12/2 20:35 선생님 "15개 늦음, 잘못 계산함 이런 말 자체를 빼 — 38개 중 30개 반영이면 30/38 형태로만, 100%면 표현하지 말 것"
-    n_ok = sum(1 for e in etfs if e['asof'] == top_d and e['cmp'] == 'ok')
+    uni = load_uni(a.uni)
+    for e in etfs:
+        u = uni.get(e['code'])
+        if u:
+            e['new'] = {'first': u['first'], 'days': u['days']}
+    # 새로 상장한 ETF의 첫 보유는 비교할 앞날이 원래 없다 — 빠진 것으로 세지 않는다(O-etf-신규편입)
+    n_ok = sum(1 for e in etfs if e['asof'] == top_d and (e['cmp'] == 'ok' or (e.get('new') and not (hold.get(e['code']) or {}).get('prev'))))
     head = f"{n_ok}/{N}" if top_d and n_ok < N else ''
     for e in etfs:
         e['late'] = bool(e['asof'] and top_d and e['asof'] != top_d)
@@ -245,7 +335,7 @@ def main():
            'n_etfs': N, 'n_houses': len({e.get('house') for e in etfs}), 'n_brands': len(houses),
            'price_asof': (bench.get('spx') or {}).get('ret', {}).get('asof'), 'bench': bench, 'periods': list(PERIODS) + ['ytd'],
            'common': common, 'houses': house_rows, 'flow': flow_rows[:40], 'etfs': sorted(etfs, key=lambda e: (e['house'] or '', e['name'] or '')),
-           'n_ok': n_ok, 'fund_asof': fund_asof,
+           'n_ok': n_ok, 'fund_asof': fund_asof, 'newcomers': newcomer_rows(uni, etfs, common),
            'note': '국내 상장 액티브 ETF 중 미국 주식만 · 운용사 공개 보유 · 샀다/팔았다는 바로 앞 거래일 대비 수량 ±2% · 수익률은 토스증권 일봉, 기준은 TIGER 미국S&P500·TIGER 미국나스닥100(같은 원화) · 매수·매도 권유 아님'}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 지난 호에서도 Active ETF를 볼 수 있게(12/2 20:36 선생님) — 그날(KST) 마지막 판을 core/etf/hist/<날짜>.json 에 남긴다
@@ -256,6 +346,7 @@ def main():
     json.dump({'list': days}, open(os.path.join(hd, 'index.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     day = out['asof'] or NOW.strftime('%Y-%m-%d')
     json.dump(snap, open(os.path.join(a.hist, f'{day}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    ask_sources(uni, os.path.dirname(os.path.abspath(a.out)))
     nchg = sum(len(e['chg'].get(k, [])) for e in etfs for k in ('new', 'out', 'buy', 'sell'))
     print(f"{head} · ETF {N}개 · 하우스 {len(houses)} · 보유일 {out['asof_range']} · 변화 {nchg}건 · 공통 1위 {common[0][0] if common else '-'}"
           f" · 수익률 있는 ETF {sum(1 for e in etfs if e['ret'])}")

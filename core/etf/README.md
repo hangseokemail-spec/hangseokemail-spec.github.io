@@ -19,3 +19,9 @@
 | 설정·환매 어림(최근 5일 유입) | 공공데이터 금융위원회_증권상품시세(T+1, 상장좌수·순자산) | `etf-krx-daily` 평일 14:10, 예비 17:10 — 키 등록 대기(`dg-key-retry`가 매일 다시 시험) | `core/data/krx_etf/flows.json` → board.json `etfs[].fund` | 그림자(키 통하면) |
 | 수익률·YTD | 토스증권 일봉(core/toss 서버 토큰 공유, 300봉) · 기준 TIGER 미국S&P500·나스닥100 | `etf-board` 안에서 | board.json `etfs[].ret` | 주 원천 |
 - 키 값은 어디에도 쓰지 않는다. 키움·알파카·토스는 조회만. 새 원천은 `core/data/README.md` ①~⑦ 순서로 풀에 먼저 넣고 이 표에 한 줄.
+
+## 새로 상장한 액티브 ETF (O-etf-신규편입, 2026-12-08 선생님 "새로 나오면 그것도 바로 편입하여 분석할 수 있는 시스템 필요")
+- 범위는 원래 날마다 네이버 ETF 전체 목록에서 다시 고른다 — 규칙(액티브·주식형·미국 관련, 커버드콜·재간접 제외)에 맞는 새 ETF는 그날 20:10 수집에 저절로 들어간다.
+- 보이게 하는 장부: etf-tracker `pipeline/newcomers.py` → 원장 `snap/etf/universe/seen.json`(코드마다 처음 본 날·상태·까닭·원천). 첫 실행 때 있던 175개는 `seed`(신규 아님).
+- 원천 자동 찾기: TIGER(ISIN)·KIWOOM·SOL(검색)·KoAct(삼성액티브 목록)·**ACE(펀드 목록 API, 12/8 더함)**는 대응표 없이 그날 보유. 나머지 집(KODEX·TIME·RISE·PLUS·HANARO·에셋플러스·마이티·처음 보는 운용사)의 신규는 우선 WiseReport(하루 늦음)로 들어가고, board.py가 hq 편지 `core/signal/hq/inbox/<시각>-etf-새ETF원천-<코드>.md`를 코드마다 한 번 → 실행기가 `registry.py`에 한 줄.
+- 판: board.json `etfs[].new`(`first`·`days`)와 `newcomers`(상태·까닭, 편입이면 상위 5·공통 TOP30과 겹친 수·다른 ETF엔 없는 종목·가장 닮은 ETF와 겹친 비중). 신규의 첫 보유는 비교할 앞날이 없으니 n/N에서 빠진 것으로 세지 않는다. 화면은 브리프 `#models/etf` '새로 들어온 ETF' 칸·목록 [NEW].

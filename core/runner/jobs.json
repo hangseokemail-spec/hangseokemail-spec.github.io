@@ -2292,7 +2292,8 @@
    "commit": {
     "paths": [
      "snap/etf/us_changes",
-     "snap/etf/us_hold"
+     "snap/etf/us_hold",
+     "snap/etf/universe"
     ],
     "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
    },
@@ -2332,7 +2333,8 @@
    "commit": {
     "paths": [
      "snap/etf/us_changes",
-     "snap/etf/us_hold"
+     "snap/etf/us_hold",
+     "snap/etf/universe"
     ],
     "message": "ETF 미국 주식 보유 변화 {kst_date} {kst_hm} KST — O-etf-2"
    },
@@ -4615,14 +4617,15 @@
     }
    ],
    "cmd": [
-    "python3 core/etf/board.py --hold \"$RUNNER_TMP/ledger/snap/etf/us_hold/state.json\" --hist \"$RUNNER_TMP/ledger/snap/etf/board_hist\" --out core/etf/board.json"
+    "python3 core/etf/board.py --hold \"$RUNNER_TMP/ledger/snap/etf/us_hold/state.json\" --hist \"$RUNNER_TMP/ledger/snap/etf/board_hist\" --out core/etf/board.json --uni \"$RUNNER_TMP/ledger/snap/etf/universe/seen.json\""
    ],
    "timeout_min": 8,
    "commit": [
     {
      "paths": [
       "core/etf/board.json",
-      "core/etf/hist"
+      "core/etf/hist",
+      "core/signal/hq/inbox"
      ],
      "message": "Active ETF 판 {kst_date} {kst_hm}(서버)"
     },
@@ -4638,7 +4641,7 @@
    "where_why": "토스 토큰·허용 IP가 서버",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리, 52개 ETF 93KB)",
-   "note": "11/30 선생님 06:01·06:07 Active ETF 탭(Street MP 자리): etf-us-changes(20:10) 보유 → 하우스별·ETF별·공통 TOP·오늘 산 것/판 것(수량 ±2%)·수익률(토스 일봉, 기준 TIGER 미국S&P500·나스닥100) → core/etf/board.json → desk Active ETF 탭. 20:45, 예비 03:50",
+   "note": "11/30 선생님 06:01·06:07 Active ETF 탭(Street MP 자리): etf-us-changes(20:10) 보유 → 하우스별·ETF별·공통 TOP·오늘 산 것/판 것(수량 ±2%)·수익률(토스 일봉, 기준 TIGER 미국S&P500·나스닥100) → core/etf/board.json → desk Active ETF 탭. 20:45, 예비 03:50 · O-etf-신규편입(12/8 선생님 \"새로 나오면 바로 편입하여 분석\"): --uni 원장 snap/etf/universe/seen.json(etf-us-changes가 씀)으로 30일 안 신규에 new·newcomers 칸, 자동 원천 못 찾은 신규는 core/signal/hq/inbox/<시각>-etf-새ETF원천-<코드>.md 한 장(코드마다 한 번)",
    "need_1201": "좋음"
   },
   {
