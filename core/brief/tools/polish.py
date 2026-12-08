@@ -45,7 +45,7 @@ DICT_VALUES = {'cal_look', 'reads', 'desk_reads'}          # 값이 한 줄 글�
 SKIP = {'src', 'street', 'preds', 'pred', 'seats', 'split', 'review', 'nums', 'checks', 'revisions', 'cards', 'members',
         'exposure', 'numrow', 'research', 'locked_seat', 'base', 'check'}
 TOK = re.compile(r'⟦[^⟧]*⟧|\{\{n\d+\}\}')
-NUM = re.compile(r'\d+(?:[.,]\d+)*')
+NUM = re.compile(r'[-+−]?\d+(?:[.,]\d+)*')  # 부호까지(등락 방향이 바뀌면 막음 — 제미나이 검토 12/8)
 
 GUIDE = """너는 한국어 경제 아침 신문의 윤문(표현 다듬기) 담당이다. 아래는 오늘 아침 '석스 브리프'(미국 증시 아침 신문)에 실릴 문장들이다.
 내용·판단은 다른 기자가 이미 정했다. 너는 **표현만** 고친다.
@@ -115,7 +115,10 @@ def key_of(path):
     return os.path.splitext(os.path.basename(path))[0]
 
 
-def walk(node, path, out, parent=None):
+PARTS = {}  # 문자열 path → 실제 칸 열쇠 배열(열쇠에 점이 든 'BRK.B' 같은 경우를 위해 — 제미나이 검토 12/8)
+
+
+def walk(node, path, out, parent=None, parts=()):
     if isinstance(node, dict):
         for k, v in node.items():
             if k in SKIP:
@@ -123,24 +126,28 @@ def walk(node, path, out, parent=None):
             if k in DICT_VALUES and isinstance(v, dict):
                 for kk, vv in v.items():
                     if isinstance(vv, str) and vv.strip():
+                        PARTS[f'{path}.{k}.{kk}'] = list(parts) + [k, kk]
                         out.append((f'{path}.{k}.{kk}', vv))
                 continue
-            walk(v, f'{path}.{k}', out, k)
+            walk(v, f'{path}.{k}', out, k, tuple(parts) + (k,))
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            walk(v, f'{path}.{i}', out, parent)
+            walk(v, f'{path}.{i}', out, parent, tuple(parts) + (i,))
     elif isinstance(node, str) and node.strip() and parent in ALLOW:
+        PARTS[path] = list(parts)
         out.append((path, node))
 
 
 def items_of(srcs):
     """[(path, text)] — path 맨 앞은 파일 이름(확장자 뺌)."""
-    out = []
+    out, seen = [], set()
     for p in srcs:
         doc = jload(p)
         if doc is None:
-            print(f'읽기 실패: {p}')
-            continue
+            raise SystemExit(f'읽기 실패: {p} — 일감을 만들지 않는다')
+        if key_of(p) in seen:
+            raise SystemExit(f'같은 파일 이름 두 개: {key_of(p)} — 한 번에 하나만(다른 폴더면 따로 req)')
+        seen.add(key_of(p))
         walk(doc, key_of(p), out)
     return out
 
@@ -191,6 +198,8 @@ def cmd_req():
     if not its:
         print('다듬을 글 칸 없음'); return 1
     body = '\n'.join(json.dumps({'path': p, 'text': t}, ensure_ascii=False) for p, t in its)
+    if len(body) > 45000:
+        print(f'경고: {len(body)}자 — 길어서 제미나이가 시간 안에 못 끝낼 수 있음(--only로 나눠 보내기 권함)')
     req = {'id': rid, 'to': 'gemini', 'rules': 'polish', 'want': 'json', 'timeout_min': int(arg('--timeout', '12')),
            'title': f'석스 브리프 윤문 검토 {rid}', 'use': '석스 브리프 표현 검토(내용은 클로드, 최종 반영도 클로드)',
            'prompt': GUIDE + body,
@@ -199,7 +208,7 @@ def cmd_req():
     rp = os.path.join(REQ, f'{rid}.json')
     jsave(rp, req)
     jsave(os.path.join(LOG, f'{rid}.json'), {'id': rid, 'made': req['made'], 'src': req['src'],
-                                            'items': [{'path': p, 'before': t} for p, t in its]})
+                                            'items': [{'path': p, 'parts': PARTS.get(p), 'before': t} for p, t in its]})
     print(f'일감 {os.path.relpath(rp, ROOT)} · 글 칸 {len(its)} · {sum(len(t) for _, t in its)}자 — 커밋·푸시하면 서버 agent-tasks가 1~2분 안에 돎')
     return 0
 
@@ -215,8 +224,13 @@ def cmd_wait():
     if until:
         h, m = map(int, until.split(':'))
         end = now().replace(hour=h, minute=m, second=0, microsecond=0)
+        if end < now() - dt.timedelta(hours=12):
+            end += dt.timedelta(days=1)
     while True:
-        subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True)
+        g = subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if g.returncode:
+            print('git pull 실패:', (g.stderr or '').strip()[-200:])
+            subprocess.run(['git', '-C', ROOT, 'rebase', '--abort'], capture_output=True)
         if os.path.exists(result_path(rid)):
             print(f'제미나이 결과 옴: {os.path.relpath(result_path(rid), ROOT)}')
             return 0
@@ -243,8 +257,10 @@ def cmd_show():
         print('결과 없음'); return 1
     print(f'[총평] {overall}  (route {meta.get("route")}, 모델 {meta.get("model")})')
     for x in its:
-        b = before.get(x['path'], '(원문 못 찾음)')
-        ok, why = guard(b, x.get('after', ''))
+        b = before.get(x['path'])
+        after = x.get('after') if isinstance(x.get('after'), str) else ''
+        ok, why = guard(b, after) if b is not None else (False, '원문에 없는 path — 받지 말 것')
+        b = b if b is not None else '(원문 못 찾음)'
         print(f'\n■ {x["path"]} [{x.get("level", "")}]' + ('' if ok else f'  ⚠ {why} — 받으면 막힘'))
         print(f'  전: {b}')
         print(f'  후: {x.get("after", "")}')
@@ -260,7 +276,15 @@ def cmd_apply():
     docs = {key_of(p): (p, jload(p)) for p in srcs}
     _, its, meta = suggestions(rid)
     sugg = {x['path']: x for x in its}
-    decs = jload(dp, []) if dp else []
+    if dp:
+        try:
+            decs = json.load(open(dp, encoding='utf-8'))
+        except Exception as e:  # noqa: BLE001
+            print(f'판정 파일을 못 읽음({dp}): {type(e).__name__} — 아무것도 바꾸지 않음'); return 1
+    else:
+        decs = []
+    parts_of = {x['path']: x.get('parts') for x in log.get('items', []) if isinstance(x, dict)}
+    dirty = set()
     if not decs and '--accept-all' in A:
         decs = [{'path': p, 'verdict': 'accept'} for p in sugg]
     done, blocked = [], []
@@ -270,23 +294,30 @@ def cmd_apply():
             blocked.append({'path': path, 'why': f'verdict 모름: {verdict}'}); continue
         if verdict == 'reject':
             done.append({'path': path, 'verdict': 'reject', 'note': d.get('note', '')}); continue
-        key, *parts = path.split('.')
+        if not isinstance(path, str) or '.' not in path:
+            blocked.append({'path': path, 'why': 'path 형식 틀림'}); continue
+        key = path.split('.', 1)[0]
+        parts = parts_of.get(path) or path.split('.')[1:]
         if key not in docs or docs[key][1] is None:
             blocked.append({'path': path, 'why': '원고 파일 없음'}); continue
         try:
             cur = get_at(docs[key][1], parts)
         except Exception:  # noqa: BLE001
             blocked.append({'path': path, 'why': '칸 못 찾음'}); continue
+        if verdict in ('adapt', 'self') and not d.get('final'):
+            blocked.append({'path': path, 'why': f'{verdict}인데 final 없음'}); continue
         final = d.get('final') or (sugg.get(path) or {}).get('after') or ''
+        if not isinstance(cur, str) or not isinstance(final, str):
+            blocked.append({'path': path, 'why': '글 칸이 아님'}); continue
         ok, why = guard(cur, final)
         if not ok:
             blocked.append({'path': path, 'why': why}); continue
         set_at(docs[key][1], parts, final)
+        dirty.add(key)
         done.append({'path': path, 'verdict': verdict, 'before': cur, 'final': final, 'note': d.get('note', '')})
     if '--dry' not in A:
-        for key, (p, doc) in docs.items():
-            if doc is not None:
-                jsave(p, doc)
+        for key in dirty:
+            jsave(docs[key][0], docs[key][1])
     n = Counter(x['verdict'] for x in done)
     log.update({'applied': now().isoformat(timespec='minutes'), 'route': meta.get('route'), 'model': meta.get('model'),
                 'suggested': len(sugg), 'decisions': done, 'blocked': blocked,

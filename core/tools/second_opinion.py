@@ -38,6 +38,9 @@ LOG = os.path.join(ROOT, 'core', 'agents', 'second_opinion.jsonl')
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 MAX_CHARS = 60000
+import re  # noqa: E402
+SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*\S{6,})')
+BLOCK_PATHS = ('seoks-ledger', '.env', '/.ssh', 'credentials', 'secrets')
 
 COMMON = """너는 다른 AI(클로드)가 만든 결과물을 검토하는 '두 번째 시각'이다. 클로드와 다른 관점에서 보는 것이 네 몫이다.
 - 칭찬·요약은 짧게, 고칠 점을 구체적으로. 고칠 필요 없는 것은 쓰지 않는다. 확신이 없으면 confidence를 낮게.
@@ -86,15 +89,24 @@ def jload(p, d=None):
 def material():
     parts = []
     if arg('--diff'):
-        r = subprocess.run(['git', '-C', ROOT, 'diff', '--stat', arg('--diff')], capture_output=True, text=True)
-        d = subprocess.run(['git', '-C', ROOT, 'diff', '-U3', arg('--diff')], capture_output=True, text=True)
+        kw = dict(capture_output=True, text=True, encoding='utf-8', errors='replace')
+        r = subprocess.run(['git', '-C', ROOT, 'diff', '--stat', arg('--diff')], **kw)
+        d = subprocess.run(['git', '-C', ROOT, 'diff', '-U3', arg('--diff')], **kw)
+        if r.returncode or d.returncode or not d.stdout.strip():
+            raise SystemExit(f'git diff 실패·빈 변경({arg("--diff")}): {(d.stderr or r.stderr).strip()[-200:]}')
         parts.append(f'## 변경 요약\n{r.stdout}\n## 변경(diff)\n{d.stdout}')
     for p in args_after('--src'):
+        ap = os.path.abspath(p)
+        if not ap.startswith(ROOT + os.sep) or any(b in ap for b in BLOCK_PATHS):
+            raise SystemExit(f'보내지 않음: {p} — 공개 허브 밖·비공개 경로(키·보유·개인 기록 규칙)')
         try:
-            parts.append(f'## 파일 {os.path.relpath(os.path.abspath(p), ROOT)}\n' + open(p, encoding='utf-8').read())
-        except OSError as e:
-            print(f'읽기 실패 {p}: {e}')
+            parts.append(f'## 파일 {os.path.relpath(ap, ROOT)}\n' + open(p, encoding='utf-8').read())
+        except (OSError, UnicodeDecodeError) as e:
+            raise SystemExit(f'읽기 실패 {p}: {type(e).__name__}')
     text = '\n\n'.join(parts)
+    m = SECRET.search(text)
+    if m:
+        raise SystemExit(f'비밀값처럼 보이는 글자가 있어 보내지 않음(…{m.group(0)[:6]}…) — 그 줄을 빼고 다시')
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + '\n\n…(길어서 여기까지 — 앞부분만 검토)'
     return text
@@ -114,7 +126,9 @@ def cmd_ask():
            'due': arg('--until'), 'made': now().isoformat(timespec='minutes')}
     os.makedirs(REQ, exist_ok=True)
     p = os.path.join(REQ, f'{rid}.json')
-    json.dump(req, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(req, f, ensure_ascii=False, indent=1)
+    os.replace(p + '.tmp', p)
     print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 — 커밋·푸시하면 서버가 1~2분 안에 제미나이로 돌림')
     return 0
 
@@ -129,8 +143,13 @@ def cmd_wait():
     if until:
         h, m = map(int, until.split(':'))
         end = now().replace(hour=h, minute=m, second=0, microsecond=0)
+        if end < now() - dt.timedelta(hours=12):
+            end += dt.timedelta(days=1)
     while True:
-        subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True)
+        g = subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if g.returncode:
+            print('git pull 실패:', (g.stderr or '').strip()[-200:])
+            subprocess.run(['git', '-C', ROOT, 'rebase', '--abort'], capture_output=True)
         if os.path.exists(res_path(rid)):
             print('제미나이 의견 옴'); return 0
         err = jload(os.path.join(OUT, f'{rid}.gemini.err.json'), {}) or {}
@@ -145,16 +164,20 @@ def cmd_show():
     if not res:
         print('결과 없음'); return 1
     print(f'[총평] {res.get("summary", "")}  (route {r.get("route")})')
-    for i, x in enumerate(sorted(res.get('items', []), key=lambda x: {'high': 0, 'mid': 1, 'low': 2}.get(x.get('severity'), 3))):
+    its = [x for x in (res.get('items') or []) if isinstance(x, dict)]
+    for i, x in enumerate(sorted(its, key=lambda x: {'high': 0, 'mid': 1, 'low': 2}.get(x.get('severity'), 3))):
         print(f'\n{i + 1}. [{x.get("severity")}·{x.get("confidence")}] {x.get("where")}\n   문제: {x.get("issue")}\n   제안: {x.get("suggest")}')
     return 0
 
 
 def cmd_decide():
     rid, verdict = arg('--id'), arg('--verdict')
+    if not rid:
+        print('--id 필요'); return 1
     if verdict not in ('채택', '부분', '버림'):
         print('--verdict 채택|부분|버림'); return 1
     row = {'at': now().isoformat(timespec='minutes'), 'id': rid, 'verdict': verdict, 'took': arg('--took', ''), 'left': arg('--left', '')}
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, 'a', encoding='utf-8') as f:
         f.write(json.dumps(row, ensure_ascii=False) + '\n')
     ev = os.path.join(ROOT, 'core', 'agents', 'gemini_eval.py')
