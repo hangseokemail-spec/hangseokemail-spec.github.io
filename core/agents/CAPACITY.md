@@ -24,6 +24,7 @@ B 실행기 일감 파일의 '소모:' 줄·결과 편지를 전략실이 한 �
 | 2026-12-09 | 20261208-2225-레이더-공시주목숫자 | core/radar sec_numbers 칸·sec_ixbrl·watch_numbers(+시험 30)·화면 칸·jobs 2개(radar-watch·radar-watch-test), 실제 공시 MU·NVDA·CRWD 코드 시험 | 어림 6% | 05:10~05:47, 웹 검색 0, 도구 호출 약 85, API $0 — API 몫은 서버 한 번(earnings 칸 1~3달러 어림) |
 | 2026-12-09 | 20261208-2005-빈칸-채우기-전수(2·3 — 2차) | core/tools/fill_gaps.py(TOP100·13F·지표 주소·웹 글 칸)·gaps.py 칸별·companies.py web_facts·jobs 3개·제미나이 일감 4장 | 어림 5~6% | 05:10~05:35, 웹 검색 0, 도구 호출 약 80, API $0 — 공개 raw로 시험, 서버 갈래(풀·장부)는 첫 실행 확인 필요 |
 | 2026-12-09 | 20261209-0525-동료모델-통로 | second_opinion 동료 둘(배치표·12/21 GPT 자리 넘김)·동료별 decide·ask --kind plan·peer_ideas.py·jobs 2개(peer-ideas·collect)·README 협의체 자리 | 어림 4% | 05:33~05:39, 웹 검색 0, 도구 호출 약 40, API $0 |
+| 2026-12-09 | 20261209-0545-새모델-역할시험-자동 | battery 6과목 입력·정답·role_trial.py·peer_models_watch.py·model-watch 대기열·jobs 2개(role-trial·peer-model-watch)·배치표 judgment | 어림 5% | 05:39~05:56, 웹 검색 0(SEC 공시 1건), 도구 호출 약 55, API $0 — 서버 첫 바퀴 어림 0.9달러 |
 | 2026-12-09 | 20261209-0540-agy-제미나이모델-고르기 | run.py 제미나이 model 칸·models.json kind 기본값·model_trial.py(시험 15장·코드+클로드 채점)·battery 표본 3과목·jobs gem-model-trial·compute D 비상용·공지판 D줄 | 어림 3% | 05:33~05:45, 웹 검색 0, 도구 호출 약 60, API $0 — 시험은 서버 09:00 뒤 |
 | 2026-12-09 | 20261209-0540-배치표-성적교체 | routing.py(pick 1/3 alt·GPT 넘김)·run.py job 배치표+api 줄·second_opinion 후보 몫·claude_api job 장부·routing_review.py·jobs routing-review | 어림 3% | 05:43~05:51, 웹 검색 0, 도구 호출 약 40, API $0 |
 
