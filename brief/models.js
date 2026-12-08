@@ -200,23 +200,38 @@ const AE_CTRY = (() => { const m = {}, g = {
   '호주': 'BHP', '이스라엘': 'TEVA TSEM', '싱가포르': 'SE JOYY', '노르웨이': 'FLNG', '우루과이': 'MELI', '브라질': 'NU VINP'};
   Object.entries(g).forEach(([c, ts]) => ts.split(' ').forEach(t => m[t] = c)); return m; })();
 const AE_CC = ['#14232e', '#9c7a2b', '#3f7f6e', '#a5523d', '#6b5ca5', '#7d8a92'], AE_REST = '#cfd8dc';
+// O-etf-나라비중(12/8): board의 e.country = 미국 상장이 아닌 보유의 나라별 비중(운용사 PDF 전체 보유 — ISIN·거래소 꼬리). 있으면 회색 칸을 이것으로 나눈다.
+const AE_CN = {KR: '한국', JP: '일본', TW: '대만', CN: '중국', HK: '홍콩', NL: '네덜란드', DE: '독일', GB: '영국', FR: '프랑스', CH: '스위스', CA: '캐나다',
+  DK: '덴마크', IE: '아일랜드', IN: '인도', AU: '호주', SE: '스웨덴', IT: '이탈리아', ES: '스페인', IL: '이스라엘', SG: '싱가포르', BE: '벨기에', FI: '핀란드',
+  NO: '노르웨이', BR: '브라질', KY: '케이맨', BM: '버뮤다', LU: '룩셈부르크', US: '미국', CASH: '현금', ETC: '선물·채권 등', '?': '확인 안 됨'};
+const AE_NOTCTRY = new Set(['현금', '선물·채권 등', '확인 안 됨']);
 function aeCtry(e) {
   const f = {}; let tot = 0;
   (e.top || []).forEach(([t, , w]) => { const c = AE_CTRY[t] || '미국'; f[c] = (f[c] || 0) + w; tot += w; });
+  const src = e.country && typeof e.country === 'object' ? e.country : null, other = {};
+  if (src) Object.entries(src).forEach(([k, w]) => { const n = AE_CN[k] || k; if (+w > 0) other[n] = (other[n] || 0) + +w; });
   if (!tot) return '';
+  if (src) {   // 나라는 나라끼리 합치고, 현금·선물·확인 안 됨은 맨 끝 회색 칸들로
+    Object.entries(other).forEach(([n, w]) => { if (!AE_NOTCTRY.has(n)) { f[n] = (f[n] || 0) + w; tot += w; } });
+  }
   const us = f['미국'] || 0; delete f['미국'];
   let fo = Object.entries(f).sort((x, y) => y[1] - x[1]);
   if (fo.length > 4) fo = [...fo.slice(0, 3), ['그 밖 나라', fo.slice(3).reduce((a, x) => a + x[1], 0)]];
   const rows = [['미국', us], ...fo].filter(r => r[1] > 0).map((r, i) => [...r, AE_CC[i] || AE_CC[5]]);
-  const rest = Math.max(0, 100 - tot);
-  if (rest >= 0.5) rows.push(['미국 밖 상장·현금', rest, AE_REST]);
+  if (src) {
+    const tail = ['현금', '선물·채권 등', '확인 안 됨'].map(n => [n, other[n] || 0]).filter(r => r[1] >= 0.5);
+    tail.forEach(([n, w], i) => rows.push([n, w, ['#dfe6e9', '#cfd8dc', '#b0bec5'][i] || AE_REST]));
+  } else {
+    const rest = Math.max(0, 100 - tot);
+    if (rest >= 0.5) rows.push(['미국 밖 상장·현금', rest, AE_REST]);
+  }
   const sum = rows.reduce((a, r) => a + r[1], 0) || 1;
   let acc = 0;
   const grad = rows.map(([, w, c]) => { const a = acc; acc += w / sum * 100; return `${c} ${a.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',');
   const tip = rows.map(r => `${r[0]} ${fmt(r[1], 1)}%`).join(' · ');
   return `<div class="ae-cty" title="${esc(tip)}"><h4>나라별 비중</h4><div class="ae-pie" style="background:conic-gradient(${grad})" role="img" aria-label="${esc(tip)}"><span>미국<b>${fmt(us / sum * 100, 0)}%</b></span></div>
     <ul>${rows.map(([n, w, c]) => `<li><i style="background:${c}"></i><span>${esc(n)}</span><b>${fmt(w, 1)}%</b></li>`).join('')}</ul>
-    <p>회사 본사 나라 기준. 이 판은 미국에 상장된 종목만 모아서, 한국·일본·유럽 등 현지 상장 종목과 현금은 회색 한 칸으로 묶었다.</p></div>`;
+    <p>${src ? '미국 상장 종목은 회사 본사 나라, 그 밖 종목은 운용사 공개 보유(PDF)의 상장 나라 기준.' : '회사 본사 나라 기준. 이 판은 미국에 상장된 종목만 모아서, 한국·일본·유럽 등 현지 상장 종목과 현금은 회색 한 칸으로 묶었다.'}</p></div>`;
 }
 // O-etf-신규편입(12/8 선생님 "새로 나오면 바로 편입하여 분석") — 최근 30일 안 처음 본 액티브 ETF. 칸이 없거나 비면 아무것도 안 그림
 const AE_NEWTAG = e => e && e.new ? `<span class="ae-new" title="${esc(sdate(e.new.first))} 처음 들어옴">NEW</span>` : '';

@@ -60,7 +60,7 @@
 - 완료 기준: 정리 한 장·회신 한 장.
 - 실행: A 실행기
 
-## O-etf-나라비중 Active ETF — ETF마다 보유 나라(거래소) 비중을 원천 전체 보유에서 계산해 원형 그래프 회색 칸을 실제 나라로 (12/4 지휘 본부 채팅 편지 20261204-0850-hq-ETF나라비중-2단계 → 12/7 전략실 편지 1조가 주문으로 옮김, 선생님 12/4 "Active ETF에서 개별 ETF 누르면 종목의 국가별 구성비율을 원형 그래프로")  [상태: 새로 — 12/8 금융 새 판 전환 뒤(desk·Bridge 쓰기 금지가 풀린 다음 첫 정기)]
+## O-etf-나라비중 Active ETF — ETF마다 보유 나라(거래소) 비중을 원천 전체 보유에서 계산해 원형 그래프 회색 칸을 실제 나라로 (12/4 지휘 본부 채팅 편지 20261204-0850-hq-ETF나라비중-2단계 → 12/7 전략실 편지 1조가 주문으로 옮김, 선생님 12/4 "Active ETF에서 개별 ETF 누르면 종목의 국가별 구성비율을 원형 그래프로")  [상태: 완료(2026-12-08 12:35 — A 실행기: etf-tracker f717922 `ctry_of`(ISIN 앞 두 글자 → 거래소 꼬리 → KR 코드, 현금·선물 따로) → dim_etf `ctry_json` → us_changes state `cur.country` → 허브 board.py `etfs[].country` → brief/models.js `aeCtry` 회색 칸을 나라로(models.js?v=3·app.js?v=7). 12/7 원천 시험: TIME 456600 한국 6.2·홍콩 3.8·일본 2.5·중국 1.9, ACE 414270 중국 24.3·홍콩 10.6·한국 5.0. 판에는 12/8 20:10 서버 회차부터 — 홈페이지 PDF로 받은 ETF만, WiseReport로 채운 ETF는 예전처럼 회색. 옛 desk/는 배포에서 넘겨져 손대지 않음)]
 - 1단계(끝, 12/4 채팅): desk/index.html `aeCtry` — board.json 미국 상장 종목을 본사 나라로(ADR·캐나다 표 `AE_CTRY`), 모자란 몫은 회색 '미국 밖 상장·현금'.
 - 할 일: ① etf-tracker `pipeline/us_changes.py`가 미국 종목만 남기기 전, 원천 PDF·엑셀 전체 보유에서 나라(또는 거래소)별 비중 합계를 ETF마다 `country: {나라: 비중}`으로 state.json에 ② board.py가 `etfs[].country`로 넘김 ③ 화면 `aeCtry`가 `country`가 있으면 먼저 쓰고 없으면 1단계 방식 ④ TIGER 토탈월드·KoAct K컬처·에셋플러스 글로벌처럼 회색이 큰 상품에서 확인 ⑤ 회신 한 줄(replylog).
 - 원칙: 공개 화면에는 운용사 공개 자료의 나라 비중만. 보유 종목·계좌 숫자는 쓰지 않는다. 새 판 화면 구조가 바뀌었으면 그 구조에 맞춰 넣는다(옛 desk 코드에 고집하지 않음).

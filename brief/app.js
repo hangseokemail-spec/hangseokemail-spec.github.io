@@ -191,7 +191,7 @@ async function showDesk(date, sub) {
   if (isEtf) el.querySelectorAll('.bf-pane').forEach(p => p.hidden = true);
   etf.hidden = !isEtf;
   BB.bind(el); gloss(el);
-  if (isEtf) { await need('models.js?v=2'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
+  if (isEtf) { await need('models.js?v=3'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
 /* ---------- 탭과 주소: #front(기본) #brief #wind #chart[/티커] #models[/etf], 지난 판 #front/2026-12-08 ---------- */

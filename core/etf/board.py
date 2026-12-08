@@ -241,7 +241,8 @@ def main():
             chg['since'] = p['date']
         etfs.append({'code': code, 'name': c.get('name'), 'house': c.get('house'), 'asof': c.get('date'), 'src': c.get('src'),
                      'cmp': v.get('cmp') or ('ok' if p else 'nocmp'),
-                     'n': len(h), 'top': top, 'chg': chg})
+                     'n': len(h), 'top': top, 'chg': chg,
+                     'country': c.get('country') or None})   # 미국 상장이 아닌 보유의 나라별 비중(O-etf-나라비중 12/8 — 원천 PDF 전체 보유, 운용사 공개 자료)
 
     # 수익률
     closes = toss_closes([e['code'] for e in etfs] + [b[0] for b in BENCH.values()])
