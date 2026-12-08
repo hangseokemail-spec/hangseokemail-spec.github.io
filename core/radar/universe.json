@@ -1,0 +1,1599 @@
+{
+ "version": 1,
+ "asof": "2026-12-08",
+ "owner": "radar-universe",
+ "note": "실적 레이더 명부 하나. group top100(시총 100위·실에 집 있음) · outside(100위 중 실 밖 — 동종 비교) · core(100위 밖 실 핵심). home = 회사 한 장 기본 자리(chains.json home), also = 보조 자리. 순위 출처 TOP100 표(seoks.app/top100/data/top100.json). 순위 변동: 매달 첫 미국 거래일, 들어오기 95위 안, 나가기 110위 밖 2달 연속(실 마디 회사는 core로 남음, 아니면 92일 더). 코드 core/radar/universe.py.",
+ "source": {
+  "top100_snap": "2026-12-07T16:00-05:00",
+  "top100_rows": 100
+ },
+ "applied_month": "2026-12",
+ "next_rule_day": "2027-01-04",
+ "counts": {
+  "top100": 96,
+  "outside": 4,
+  "core": 35,
+  "core_private": 2
+ },
+ "outside": [
+  "VZ",
+  "WELL",
+  "TMUS",
+  "T"
+ ],
+ "cap": {
+  "limit": 30,
+  "per_node": 4,
+  "count": 35,
+  "over": 5,
+  "over_nodes": {
+   "ai_infra/network": [
+    "MRVL",
+    "CRDO",
+    "LITE",
+    "COHR",
+    "FN"
+   ]
+  },
+  "note": "넘친 곳은 chain_candidates.py 점수표로 월간 협의체가 정한다"
+ },
+ "log": [],
+ "entries": [
+  {
+   "ticker": "AAPL",
+   "name": "애플",
+   "en": "Apple Inc",
+   "rank": 1,
+   "home": "ai_use/device",
+   "also": [
+    "consumer/gadget"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 1위 — 기기·비서 마디"
+  },
+  {
+   "ticker": "NVDA",
+   "name": "엔비디아",
+   "en": "NVIDIA Corp",
+   "rank": 2,
+   "home": "ai_infra/chip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 2위 — AI 칩 마디"
+  },
+  {
+   "ticker": "MSFT",
+   "name": "마이크로소프트",
+   "en": "Microsoft Corp",
+   "rank": 3,
+   "home": "ai_infra/cloud",
+   "also": [
+    "ai_use/apps",
+    "ai_use/cloud"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 3위 — 클라우드 마디"
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "구글",
+   "en": "Alphabet Inc",
+   "rank": 4,
+   "home": "ai_infra/cloud",
+   "also": [
+    "ai_use/ads",
+    "ai_use/cloud"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 4위 — 클라우드 마디"
+  },
+  {
+   "ticker": "AMZN",
+   "name": "아마존",
+   "en": "Amazon.com Inc",
+   "rank": 5,
+   "home": "ai_infra/cloud",
+   "also": [
+    "ai_use/cloud",
+    "consumer/retail"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 5위 — 클라우드 마디"
+  },
+  {
+   "ticker": "TSM",
+   "name": "TSMC",
+   "en": "Taiwan Semiconductor Manufacturing ADR",
+   "rank": 6,
+   "home": "ai_infra/foundry",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 6위 — 파운드리·패키징 마디"
+  },
+  {
+   "ticker": "SPCX",
+   "name": "스페이스X",
+   "en": "Space Exploration Technologies Corp",
+   "rank": 7,
+   "home": "economy/aero",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 7위 — 항공·우주 마디"
+  },
+  {
+   "ticker": "META",
+   "name": "메타",
+   "en": "Meta Platforms Inc",
+   "rank": 8,
+   "home": "ai_infra/cloud",
+   "also": [
+    "ai_use/ads"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 8위 — 클라우드 마디"
+  },
+  {
+   "ticker": "TSLA",
+   "name": "테슬라",
+   "en": "Tesla Inc",
+   "rank": 9,
+   "home": "consumer/gadget",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 9위 — 기기·자동차 마디"
+  },
+  {
+   "ticker": "AVGO",
+   "name": "브로드컴",
+   "en": "Broadcom Inc",
+   "rank": 10,
+   "home": "ai_infra/chip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 10위 — AI 칩 마디"
+  },
+  {
+   "ticker": "LLY",
+   "name": "일라이릴리",
+   "en": "Lilly(Eli) & Co",
+   "rank": 11,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 11위 — 제약 마디"
+  },
+  {
+   "ticker": "BRK-A",
+   "name": "버크셔",
+   "en": "Berkshire Hathaway Inc",
+   "rank": 12,
+   "home": "finance/insure",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 12위 — 보험·지주 마디"
+  },
+  {
+   "ticker": "ANT",
+   "name": "Anthropic",
+   "en": "Anthropic PBC",
+   "rank": 13,
+   "home": "ai_infra/demand",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 13위 — 최종 수요 마디",
+   "private": true
+  },
+  {
+   "ticker": "WMT",
+   "name": "월마트",
+   "en": "Walmart Inc",
+   "rank": 14,
+   "home": "consumer/retail",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 14위 — 유통 마디"
+  },
+  {
+   "ticker": "SKHY",
+   "name": "SK하이닉스",
+   "en": "SK Hynix Inc ADR",
+   "rank": 15,
+   "home": "ai_infra/memory",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 15위 — 메모리 마디"
+  },
+  {
+   "ticker": "JPM",
+   "name": "JP모건",
+   "en": "JPMorgan Chase & Co",
+   "rank": 16,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 16위 — 은행 마디"
+  },
+  {
+   "ticker": "MU",
+   "name": "마이크론",
+   "en": "Micron Technology Inc",
+   "rank": 17,
+   "home": "ai_infra/memory",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 17위 — 메모리 마디"
+  },
+  {
+   "ticker": "V",
+   "name": "비자",
+   "en": "Visa Inc",
+   "rank": 18,
+   "home": "consumer/pay",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 18위 — 결제망 마디"
+  },
+  {
+   "ticker": "AMD",
+   "name": "AMD",
+   "en": "Advanced Micro Devices Inc",
+   "rank": 19,
+   "home": "ai_infra/chip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 19위 — AI 칩 마디"
+  },
+  {
+   "ticker": "JNJ",
+   "name": "존슨앤존슨",
+   "en": "Johnson & Johnson",
+   "rank": 20,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 20위 — 제약 마디"
+  },
+  {
+   "ticker": "XOM",
+   "name": "엑슨모빌",
+   "en": "ExxonMobil Holdings Corp",
+   "rank": 21,
+   "home": "economy/energy",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 21위 — 에너지 마디"
+  },
+  {
+   "ticker": "MA",
+   "name": "마스터카드",
+   "en": "Mastercard Incorporated",
+   "rank": 22,
+   "home": "consumer/pay",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 22위 — 결제망 마디"
+  },
+  {
+   "ticker": "ASML",
+   "name": "ASML",
+   "en": "ASML Holding NV",
+   "rank": 23,
+   "home": "ai_infra/equip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 23위 — 장비 마디"
+  },
+  {
+   "ticker": "ABBV",
+   "name": "애브비",
+   "en": "Abbvie Inc",
+   "rank": 24,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 24위 — 제약 마디"
+  },
+  {
+   "ticker": "COST",
+   "name": "코스트코",
+   "en": "Costco Wholesale Corp",
+   "rank": 25,
+   "home": "consumer/retail",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 25위 — 유통 마디"
+  },
+  {
+   "ticker": "KO",
+   "name": "코카콜라",
+   "en": "Coca-Cola Co",
+   "rank": 26,
+   "home": "consumer/brand",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 26위 — 생활 브랜드 마디"
+  },
+  {
+   "ticker": "CVX",
+   "name": "셰브론",
+   "en": "Chevron Corp",
+   "rank": 27,
+   "home": "economy/energy",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 27위 — 에너지 마디"
+  },
+  {
+   "ticker": "PG",
+   "name": "P&G",
+   "en": "Procter & Gamble Co",
+   "rank": 28,
+   "home": "consumer/brand",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 28위 — 생활 브랜드 마디"
+  },
+  {
+   "ticker": "PLTR",
+   "name": "팔란티어",
+   "en": "Palantir Technologies Inc",
+   "rank": 29,
+   "home": "ai_use/apps",
+   "also": [
+    "ai_infra/software"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 29위 — 업무 앱 마디"
+  },
+  {
+   "ticker": "CSCO",
+   "name": "시스코",
+   "en": "Cisco Systems Inc",
+   "rank": 30,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 30위 — 연결 마디"
+  },
+  {
+   "ticker": "HD",
+   "name": "홈디포",
+   "en": "Home Depot Inc",
+   "rank": 31,
+   "home": "consumer/retail",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 31위 — 유통 마디"
+  },
+  {
+   "ticker": "ORCL",
+   "name": "오라클",
+   "en": "Oracle Corp",
+   "rank": 32,
+   "home": "ai_infra/cloud",
+   "also": [
+    "ai_use/apps",
+    "ai_use/cloud"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 32위 — 클라우드 마디"
+  },
+  {
+   "ticker": "MRK",
+   "name": "머크",
+   "en": "Merck & Co Inc",
+   "rank": 33,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 33위 — 제약 마디"
+  },
+  {
+   "ticker": "BAC",
+   "name": "뱅크오브아메리카",
+   "en": "Bank Of America Corp",
+   "rank": 34,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 34위 — 은행 마디"
+  },
+  {
+   "ticker": "GE",
+   "name": "GE에어로",
+   "en": "GE Aerospace",
+   "rank": 35,
+   "home": "economy/aero",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 35위 — 항공·우주 마디"
+  },
+  {
+   "ticker": "INTC",
+   "name": "인텔",
+   "en": "Intel Corp",
+   "rank": 36,
+   "home": "ai_infra/chip",
+   "also": [
+    "ai_infra/foundry"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 36위 — AI 칩 마디"
+  },
+  {
+   "ticker": "UNH",
+   "name": "유나이티드헬스",
+   "en": "Unitedhealth Group Inc",
+   "rank": 37,
+   "home": "health/payer",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 37위 — 지불(보험·약국) 마디"
+  },
+  {
+   "ticker": "PANW",
+   "name": "팔로알토",
+   "en": "Palo Alto Networks Inc",
+   "rank": 38,
+   "home": "ai_use/data",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 38위 — 데이터·보안 마디"
+  },
+  {
+   "ticker": "PM",
+   "name": "필립모리스",
+   "en": "Philip Morris International Inc",
+   "rank": 39,
+   "home": "consumer/brand",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 39위 — 생활 브랜드 마디"
+  },
+  {
+   "ticker": "HSBC",
+   "name": "HSBC",
+   "en": "HSBC Holdings plc ADR",
+   "rank": 40,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 40위 — 은행 마디"
+  },
+  {
+   "ticker": "NVS",
+   "name": "노바티스",
+   "en": "Novartis AG ADR",
+   "rank": 41,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 41위 — 제약 마디"
+  },
+  {
+   "ticker": "AMAT",
+   "name": "어플라이드",
+   "en": "Applied Materials Inc",
+   "rank": 42,
+   "home": "ai_infra/equip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 42위 — 장비 마디"
+  },
+  {
+   "ticker": "AZN",
+   "name": "아스트라제네카",
+   "en": "Astrazeneca plc",
+   "rank": 43,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 43위 — 제약 마디"
+  },
+  {
+   "ticker": "MS",
+   "name": "모건스탠리",
+   "en": "Morgan Stanley",
+   "rank": 44,
+   "home": "finance/market",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 44위 — 증권·운용 마디"
+  },
+  {
+   "ticker": "TXN",
+   "name": "텍사스인스트루먼트",
+   "en": "Texas Instruments Inc",
+   "rank": 45,
+   "home": "economy/parts",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 45위 — 산업 부품 마디"
+  },
+  {
+   "ticker": "SHEL",
+   "name": "셸",
+   "en": "Shell Plc ADR",
+   "rank": 46,
+   "home": "economy/energy",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 46위 — 에너지 마디"
+  },
+  {
+   "ticker": "RTX",
+   "name": "RTX",
+   "en": "RTX Corp",
+   "rank": 47,
+   "home": "economy/aero",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 47위 — 항공·우주 마디"
+  },
+  {
+   "ticker": "LRCX",
+   "name": "램리서치",
+   "en": "Lam Research Corp",
+   "rank": 48,
+   "home": "ai_infra/equip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 48위 — 장비 마디"
+  },
+  {
+   "ticker": "RY",
+   "name": "로열은행",
+   "en": "Royal Bank Of Canada",
+   "rank": 49,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 49위 — 은행 마디"
+  },
+  {
+   "ticker": "TMO",
+   "name": "써모피셔",
+   "en": "Thermo Fisher Scientific Inc",
+   "rank": 50,
+   "home": "health/tools",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 50위 — 생산 도구 마디"
+  },
+  {
+   "ticker": "CAT",
+   "name": "캐터필러",
+   "en": "Caterpillar Inc",
+   "rank": 51,
+   "home": "economy/machine",
+   "also": [
+    "ai_infra/power"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 51위 — 기계 마디"
+  },
+  {
+   "ticker": "TM",
+   "name": "도요타",
+   "en": "Toyota Motor Corp ADR",
+   "rank": 52,
+   "home": "consumer/gadget",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 52위 — 기기·자동차 마디"
+  },
+  {
+   "ticker": "AMGN",
+   "name": "암젠",
+   "en": "AMGEN Inc",
+   "rank": 53,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 53위 — 제약 마디"
+  },
+  {
+   "ticker": "WFC",
+   "name": "웰스파고",
+   "en": "Wells Fargo & Co",
+   "rank": 54,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 54위 — 은행 마디"
+  },
+  {
+   "ticker": "NFLX",
+   "name": "넷플릭스",
+   "en": "Netflix Inc",
+   "rank": 55,
+   "home": "consumer/leisure",
+   "also": [
+    "ai_use/ads"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 55위 — 외식·여가 마디"
+  },
+  {
+   "ticker": "GS",
+   "name": "골드만삭스",
+   "en": "Goldman Sachs Group Inc",
+   "rank": 56,
+   "home": "finance/market",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 56위 — 증권·운용 마디"
+  },
+  {
+   "ticker": "LIN",
+   "name": "린데",
+   "en": "Linde Plc",
+   "rank": 57,
+   "home": "economy/materials",
+   "also": [
+    "ai_infra/power"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 57위 — 소재 마디"
+  },
+  {
+   "ticker": "SAP",
+   "name": "SAP",
+   "en": "Sap SE ADR",
+   "rank": 58,
+   "home": "ai_use/apps",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 58위 — 업무 앱 마디"
+  },
+  {
+   "ticker": "ANET",
+   "name": "아리스타",
+   "en": "Arista Networks Inc",
+   "rank": 59,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 59위 — 연결 마디"
+  },
+  {
+   "ticker": "IBM",
+   "name": "IBM",
+   "en": "International Business Machines Corp",
+   "rank": 60,
+   "home": "ai_use/apps",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 60위 — 업무 앱 마디"
+  },
+  {
+   "ticker": "MUFG",
+   "name": "미쓰비시UFJ",
+   "en": "Mitsubishi UFJ Financial Group Inc ADR",
+   "rank": 61,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 61위 — 은행 마디"
+  },
+  {
+   "ticker": "BABA",
+   "name": "알리바바",
+   "en": "Alibaba Group Holding Ltd ADR",
+   "rank": 62,
+   "home": "consumer/retail",
+   "also": [
+    "ai_use/cloud"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 62위 — 유통 마디"
+  },
+  {
+   "ticker": "CRWD",
+   "name": "크라우드스트라이크",
+   "en": "Crowdstrike Holdings Inc",
+   "rank": 63,
+   "home": "ai_use/data",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 63위 — 데이터·보안 마디"
+  },
+  {
+   "ticker": "DELL",
+   "name": "델",
+   "en": "Dell Technologies Inc",
+   "rank": 64,
+   "home": "ai_infra/server",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 64위 — 서버·랙 마디"
+  },
+  {
+   "ticker": "GILD",
+   "name": "길리어드",
+   "en": "Gilead Sciences Inc",
+   "rank": 65,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 65위 — 제약 마디"
+  },
+  {
+   "ticker": "AXP",
+   "name": "아멕스",
+   "en": "American Express Co",
+   "rank": 66,
+   "home": "consumer/pay",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 66위 — 결제망 마디"
+  },
+  {
+   "ticker": "DIS",
+   "name": "디즈니",
+   "en": "Walt Disney Co",
+   "rank": 67,
+   "home": "consumer/leisure",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 67위 — 외식·여가 마디"
+  },
+  {
+   "ticker": "GEV",
+   "name": "GE버노바",
+   "en": "GE Vernova Inc",
+   "rank": 68,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 68위 — 전력·냉각 마디"
+  },
+  {
+   "ticker": "TD",
+   "name": "TD은행",
+   "en": "Toronto Dominion Bank",
+   "rank": 69,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 69위 — 은행 마디"
+  },
+  {
+   "ticker": "MCD",
+   "name": "맥도날드",
+   "en": "McDonald's Corp",
+   "rank": 70,
+   "home": "consumer/leisure",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 70위 — 외식·여가 마디"
+  },
+  {
+   "ticker": "VZ",
+   "name": "버라이즌",
+   "en": "Verizon Communications Inc",
+   "rank": 71,
+   "home": null,
+   "also": [],
+   "group": "outside",
+   "since": "2026-12-08",
+   "why": "시총 71위 — 실 밖, 동종 비교(telecom)",
+   "peer": "telecom"
+  },
+  {
+   "ticker": "APH",
+   "name": "암페놀",
+   "en": "Amphenol Corp",
+   "rank": 72,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 72위 — 연결 마디"
+  },
+  {
+   "ticker": "PEP",
+   "name": "펩시코",
+   "en": "PepsiCo Inc",
+   "rank": 73,
+   "home": "consumer/brand",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 73위 — 생활 브랜드 마디"
+  },
+  {
+   "ticker": "KLAC",
+   "name": "KLA",
+   "en": "KLA Corp",
+   "rank": 74,
+   "home": "ai_infra/equip",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 74위 — 장비 마디"
+  },
+  {
+   "ticker": "C",
+   "name": "씨티",
+   "en": "Citigroup Inc",
+   "rank": 75,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 75위 — 은행 마디"
+  },
+  {
+   "ticker": "ARM",
+   "name": "Arm",
+   "en": "Arm Holdings Plc ADR",
+   "rank": 76,
+   "home": "ai_infra/chip",
+   "also": [
+    "ai_use/device"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 76위 — AI 칩 마디"
+  },
+  {
+   "ticker": "TTE",
+   "name": "토탈에너지",
+   "en": "TotalEnergies SE",
+   "rank": 77,
+   "home": "economy/energy",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 77위 — 에너지 마디"
+  },
+  {
+   "ticker": "BLK",
+   "name": "블랙록",
+   "en": "Blackrock Inc",
+   "rank": 78,
+   "home": "finance/market",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 78위 — 증권·운용 마디"
+  },
+  {
+   "ticker": "ADI",
+   "name": "아날로그디바이스",
+   "en": "Analog Devices Inc",
+   "rank": 79,
+   "home": "economy/parts",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 79위 — 산업 부품 마디"
+  },
+  {
+   "ticker": "BHP",
+   "name": "BHP",
+   "en": "BHP Group Limited ADR",
+   "rank": 80,
+   "home": "economy/materials",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 80위 — 소재 마디"
+  },
+  {
+   "ticker": "ABT",
+   "name": "애보트",
+   "en": "Abbott Laboratories",
+   "rank": 81,
+   "home": "health/device",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 81위 — 의료기기 마디"
+  },
+  {
+   "ticker": "QCOM",
+   "name": "퀄컴",
+   "en": "Qualcomm Inc",
+   "rank": 82,
+   "home": "ai_use/device",
+   "also": [
+    "ai_infra/chip"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 82위 — 기기·비서 마디"
+  },
+  {
+   "ticker": "WELL",
+   "name": "웰타워",
+   "en": "Welltower Inc",
+   "rank": 83,
+   "home": null,
+   "also": [],
+   "group": "outside",
+   "since": "2026-12-08",
+   "why": "시총 83위 — 실 밖, 동종 비교(reit)",
+   "peer": "reit"
+  },
+  {
+   "ticker": "TMUS",
+   "name": "T모바일",
+   "en": "T-Mobile US Inc",
+   "rank": 84,
+   "home": null,
+   "also": [],
+   "group": "outside",
+   "since": "2026-12-08",
+   "why": "시총 84위 — 실 밖, 동종 비교(telecom)",
+   "peer": "telecom"
+  },
+  {
+   "ticker": "NEE",
+   "name": "넥스트에라",
+   "en": "NextEra Energy Inc",
+   "rank": 85,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 85위 — 전력·냉각 마디"
+  },
+  {
+   "ticker": "SHOP",
+   "name": "쇼피파이",
+   "en": "Shopify Inc",
+   "rank": 86,
+   "home": "consumer/retail",
+   "also": [
+    "consumer/pay"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 86위 — 유통 마디"
+  },
+  {
+   "ticker": "UNP",
+   "name": "유니언퍼시픽",
+   "en": "Union Pacific Corp",
+   "rank": 87,
+   "home": "economy/freight",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 87위 — 화물 마디"
+  },
+  {
+   "ticker": "DE",
+   "name": "디어",
+   "en": "Deere & Co",
+   "rank": 88,
+   "home": "economy/machine",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 88위 — 기계 마디"
+  },
+  {
+   "ticker": "SAN",
+   "name": "산탄데르",
+   "en": "Banco Santander SA ADR",
+   "rank": 89,
+   "home": "finance/bank",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 89위 — 은행 마디"
+  },
+  {
+   "ticker": "SONY",
+   "name": "소니",
+   "en": "Sony Group Corp ADR",
+   "rank": 90,
+   "home": "consumer/gadget",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 90위 — 기기·자동차 마디"
+  },
+  {
+   "ticker": "SCHW",
+   "name": "슈왑",
+   "en": "Charles Schwab Corp",
+   "rank": 91,
+   "home": "finance/market",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 91위 — 증권·운용 마디"
+  },
+  {
+   "ticker": "DHR",
+   "name": "다나허",
+   "en": "Danaher Corp",
+   "rank": 92,
+   "home": "health/tools",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 92위 — 생산 도구 마디"
+  },
+  {
+   "ticker": "PFE",
+   "name": "화이자",
+   "en": "Pfizer Inc",
+   "rank": 93,
+   "home": "health/pharma",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 93위 — 제약 마디"
+  },
+  {
+   "ticker": "COP",
+   "name": "코노코필립스",
+   "en": "Conoco Phillips",
+   "rank": 94,
+   "home": "economy/energy",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 94위 — 에너지 마디"
+  },
+  {
+   "ticker": "TJX",
+   "name": "TJX",
+   "en": "TJX Companies Inc",
+   "rank": 95,
+   "home": "consumer/retail",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 95위 — 유통 마디"
+  },
+  {
+   "ticker": "CRM",
+   "name": "세일즈포스",
+   "en": "Salesforce Inc",
+   "rank": 96,
+   "home": "ai_use/apps",
+   "also": [
+    "ai_infra/software"
+   ],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 96위 — 업무 앱 마디"
+  },
+  {
+   "ticker": "T",
+   "name": "AT&T",
+   "en": "AT&T Inc",
+   "rank": 97,
+   "home": null,
+   "also": [],
+   "group": "outside",
+   "since": "2026-12-08",
+   "why": "시총 97위 — 실 밖, 동종 비교(telecom)",
+   "peer": "telecom"
+  },
+  {
+   "ticker": "ISRG",
+   "name": "인튜이티브서지컬",
+   "en": "Intuitive Surgical Inc",
+   "rank": 98,
+   "home": "health/device",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 98위 — 의료기기 마디"
+  },
+  {
+   "ticker": "BX",
+   "name": "블랙스톤",
+   "en": "Blackstone Inc",
+   "rank": 99,
+   "home": "finance/market",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 99위 — 증권·운용 마디"
+  },
+  {
+   "ticker": "CB",
+   "name": "처브",
+   "en": "Chubb Limited",
+   "rank": 100,
+   "home": "finance/insure",
+   "also": [],
+   "group": "top100",
+   "since": "2026-12-08",
+   "why": "시총 100위 — 보험·지주 마디"
+  },
+  {
+   "ticker": "OPENAI",
+   "name": "OpenAI",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/demand",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "비상장 — 이름만, 온도 계산에서 뺌",
+   "private": true
+  },
+  {
+   "ticker": "XAI",
+   "name": "xAI",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/demand",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "비상장 — 이름만, 온도 계산에서 뺌",
+   "private": true
+  },
+  {
+   "ticker": "NOW",
+   "name": "서비스나우",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/apps",
+   "also": [
+    "ai_infra/software"
+   ],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "업무 앱 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "SNOW",
+   "name": "스노우플레이크",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/data",
+   "also": [
+    "ai_infra/software"
+   ],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "데이터·보안 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "MDB",
+   "name": "몽고DB",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/data",
+   "also": [
+    "ai_infra/software"
+   ],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "데이터·보안 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "CRWV",
+   "name": "코어위브",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/cloud",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "클라우드 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "NBIS",
+   "name": "네비우스",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/cloud",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "클라우드 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "SMCI",
+   "name": "슈퍼마이크로",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/server",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "서버·랙 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "2317.TW",
+   "name": "폭스콘",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/server",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "서버·랙 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "AMKR",
+   "name": "앰코",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/foundry",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "파운드리·패키징 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "005930.KS",
+   "name": "삼성전자",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/memory",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "메모리 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "MRVL",
+   "name": "마벨",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "연결 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "CRDO",
+   "name": "크레도",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "연결 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "LITE",
+   "name": "루멘텀",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "연결 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "COHR",
+   "name": "코히런트",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "연결 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "FN",
+   "name": "파브리넷",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/network",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "연결 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "NTAP",
+   "name": "넷앱",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/storage",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "저장 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "PSTG",
+   "name": "퓨어스토리지",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/storage",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "저장 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "WDC",
+   "name": "웨스턴디지털",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/storage",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "저장 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "STX",
+   "name": "씨게이트",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/storage",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "저장 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "VRT",
+   "name": "버티브",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "전력·냉각 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "ETN",
+   "name": "이튼",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "전력·냉각 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "CEG",
+   "name": "컨스텔레이션",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "전력·냉각 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "VST",
+   "name": "비스트라",
+   "en": null,
+   "rank": null,
+   "home": "ai_infra/power",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "전력·냉각 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "INTU",
+   "name": "인튜이트",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/apps",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "업무 앱 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "ADBE",
+   "name": "어도비",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/apps",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "업무 앱 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "BKNG",
+   "name": "부킹",
+   "en": null,
+   "rank": null,
+   "home": "consumer/leisure",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "외식·여가 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "UBER",
+   "name": "우버",
+   "en": null,
+   "rank": null,
+   "home": "consumer/leisure",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "외식·여가 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "KKR",
+   "name": "KKR",
+   "en": null,
+   "rank": null,
+   "home": "finance/market",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "증권·운용 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "PGR",
+   "name": "프로그레시브",
+   "en": null,
+   "rank": null,
+   "home": "finance/insure",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "보험·지주 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "CVS",
+   "name": "CVS",
+   "en": null,
+   "rank": null,
+   "home": "health/payer",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "지불(보험·약국) 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "CI",
+   "name": "시그나",
+   "en": null,
+   "rank": null,
+   "home": "health/payer",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "지불(보험·약국) 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "ELV",
+   "name": "엘레번스",
+   "en": null,
+   "rank": null,
+   "home": "health/payer",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "지불(보험·약국) 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "NVO",
+   "name": "노보노디스크",
+   "en": null,
+   "rank": null,
+   "home": "health/pharma",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "제약 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "BSX",
+   "name": "보스턴사이언티픽",
+   "en": null,
+   "rank": null,
+   "home": "health/device",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "의료기기 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "SYK",
+   "name": "스트라이커",
+   "en": null,
+   "rank": null,
+   "home": "health/device",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "의료기기 마디 — 100위 밖 실 회사"
+  },
+  {
+   "ticker": "MDT",
+   "name": "메드트로닉",
+   "en": null,
+   "rank": null,
+   "home": "health/device",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-08",
+   "why": "의료기기 마디 — 100위 밖 실 회사"
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 {
- "version": 1,
+ "version": 2,
  "asof": "2026-12-08",
  "owner": "radar-chain",
- "note": "실 정의. 마디 순서 = 수요 → 공급(화면 왼→오, 휴대폰 위→아래). steps 한 칸에 nodes가 둘 이상이면 갈래(같은 깊이에서 돈이 나뉘어 가는 곳). tickers 순서 = 대표 순서(마디 숫자·한마디는 앞에서부터 발표한 회사). home = 회사 한 장에서 보여 줄 기본 실/마디. private = 상장 안 된 회사(신호 없음, 이름만). home 값이 null = 실 밖(에너지·산업 등) — 회사 한 장에서 실 띠를 숨김. alias = 다른 이름으로 들어온 티커를 이 파일 티커로 바꿈.",
+ "note": "실 정의. 마디 순서 = 수요 → 공급(화면 왼→오, 휴대폰 위→아래). steps 한 칸에 nodes가 둘 이상이면 갈래(같은 깊이에서 돈이 나뉘어 가는 곳). tickers 순서 = 대표 순서(마디 숫자·한마디는 앞에서부터 발표한 회사). home = 회사 한 장에서 보여 줄 기본 실/마디. private = 상장 안 된 회사(신호 없음, 이름만). home 값이 null = 실 밖(통신·리츠 — peers 동종 비교 묶음) — 회사 한 장에서 실 띠를 숨김. 한 회사가 여러 마디 tickers에 있으면 home 말고는 보조 자리. alias = 다른 이름으로 들어온 티커를 이 파일 티커로 바꿈. peers = 실 밖 동종 비교 묶음(실 띠 대신 같은 업종끼리 숫자 비교). 명부(100위·실 핵심·실 밖)는 universe.json.",
  "chains": [
   {
    "id": "ai_infra",
@@ -77,7 +77,9 @@
         "NVDA",
         "AVGO",
         "AMD",
-        "INTC"
+        "INTC",
+        "ARM",
+        "QCOM"
        ]
       },
       {
@@ -133,7 +135,8 @@
         "CSCO",
         "LITE",
         "COHR",
-        "FN"
+        "FN",
+        "APH"
        ]
       },
       {
@@ -178,7 +181,10 @@
         "GEV",
         "ETN",
         "CEG",
-        "VST"
+        "VST",
+        "NEE",
+        "CAT",
+        "LIN"
        ]
       }
      ]
@@ -226,7 +232,9 @@
        "short": "기기",
        "role": "손 안의 AI",
        "tickers": [
-        "AAPL"
+        "AAPL",
+        "QCOM",
+        "ARM"
        ]
       }
      ]
@@ -258,7 +266,8 @@
         "AMZN",
         "MSFT",
         "GOOGL",
-        "ORCL"
+        "ORCL",
+        "BABA"
        ],
        "to_chain": "ai_infra"
       }
@@ -281,7 +290,8 @@
        "tickers": [
         "V",
         "MA",
-        "AXP"
+        "AXP",
+        "SHOP"
        ]
       }
      ]
@@ -297,7 +307,10 @@
         "WMT",
         "COST",
         "AMZN",
-        "HD"
+        "HD",
+        "TJX",
+        "BABA",
+        "SHOP"
        ]
       },
       {
@@ -308,7 +321,8 @@
        "tickers": [
         "AAPL",
         "TSLA",
-        "TM"
+        "TM",
+        "SONY"
        ]
       },
       {
@@ -320,7 +334,8 @@
         "MCD",
         "NFLX",
         "BKNG",
-        "UBER"
+        "UBER",
+        "DIS"
        ]
       }
      ]
@@ -361,7 +376,10 @@
         "WFC",
         "C",
         "HSBC",
-        "RY"
+        "RY",
+        "MUFG",
+        "TD",
+        "SAN"
        ]
       }
      ]
@@ -378,7 +396,8 @@
         "MS",
         "SCHW",
         "BX",
-        "KKR"
+        "KKR",
+        "BLK"
        ]
       }
      ]
@@ -437,7 +456,8 @@
         "AZN",
         "AMGN",
         "PFE",
-        "NVS"
+        "NVS",
+        "GILD"
        ]
       },
       {
@@ -466,6 +486,93 @@
         "TMO",
         "DHR"
        ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "economy",
+   "name": "실물 경기",
+   "question": "공장·비행기·화물이 다시 바빠지고 있나, 원자재·에너지까지 번졌나",
+   "steps": [
+    {
+     "nodes": [
+      {
+       "id": "machine",
+       "name": "기계",
+       "short": "기계",
+       "role": "공장·농장·건설 장비 주문",
+       "tickers": [
+        "CAT",
+        "DE"
+       ]
+      },
+      {
+       "id": "aero",
+       "name": "항공·우주",
+       "short": "항공",
+       "role": "비행기·엔진·로켓 주문",
+       "tickers": [
+        "GE",
+        "RTX",
+        "SPCX"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "parts",
+       "name": "산업 부품",
+       "short": "부품",
+       "role": "산업용 아날로그 칩 — 재고가 먼저 움직임",
+       "tickers": [
+        "TXN",
+        "ADI"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "freight",
+       "name": "화물",
+       "short": "화물",
+       "role": "철도로 실어 나르는 물량",
+       "tickers": [
+        "UNP"
+       ]
+      }
+     ]
+    },
+    {
+     "nodes": [
+      {
+       "id": "materials",
+       "name": "소재",
+       "short": "소재",
+       "role": "산업 가스·광물",
+       "tickers": [
+        "LIN",
+        "BHP"
+       ]
+      },
+      {
+       "id": "energy",
+       "name": "에너지",
+       "short": "에너지",
+       "role": "석유·가스 — 발전 연료",
+       "tickers": [
+        "XOM",
+        "CVX",
+        "COP",
+        "SHEL",
+        "TTE"
+       ],
+       "to_chain": "ai_infra"
       }
      ]
     }
@@ -520,7 +627,7 @@
   "INTU": "ai_use/apps",
   "ADBE": "ai_use/apps",
   "PLTR": "ai_use/apps",
-  "NFLX": "ai_use/ads",
+  "NFLX": "consumer/leisure",
   "AAPL": "ai_use/device",
   "SNOW": "ai_use/data",
   "MDB": "ai_use/data",
@@ -577,15 +684,39 @@
   "RY": "finance/bank",
   "NVS": "health/pharma",
   "TM": "consumer/gadget",
-  "XOM": null,
-  "CVX": null,
-  "SHEL": null,
-  "GE": null,
-  "RTX": null,
-  "SPCX": null,
-  "CAT": null,
-  "LIN": null,
-  "TXN": null
+  "XOM": "economy/energy",
+  "CVX": "economy/energy",
+  "SHEL": "economy/energy",
+  "GE": "economy/aero",
+  "RTX": "economy/aero",
+  "SPCX": "economy/aero",
+  "CAT": "economy/machine",
+  "LIN": "economy/materials",
+  "TXN": "economy/parts",
+  "GILD": "health/pharma",
+  "MUFG": "finance/bank",
+  "TD": "finance/bank",
+  "SAN": "finance/bank",
+  "BLK": "finance/market",
+  "TJX": "consumer/retail",
+  "BABA": "consumer/retail",
+  "SHOP": "consumer/retail",
+  "DIS": "consumer/leisure",
+  "SONY": "consumer/gadget",
+  "QCOM": "ai_use/device",
+  "ARM": "ai_infra/chip",
+  "APH": "ai_infra/network",
+  "NEE": "ai_infra/power",
+  "DE": "economy/machine",
+  "ADI": "economy/parts",
+  "UNP": "economy/freight",
+  "BHP": "economy/materials",
+  "COP": "economy/energy",
+  "TTE": "economy/energy",
+  "TMUS": null,
+  "VZ": null,
+  "T": null,
+  "WELL": null
  },
  "names": {
   "OPENAI": "OpenAI",
@@ -701,7 +832,31 @@
   "SPCX": "스페이스X",
   "CAT": "캐터필러",
   "LIN": "린데",
-  "TXN": "텍사스인스트루먼트"
+  "TXN": "텍사스인스트루먼트",
+  "GILD": "길리어드",
+  "MUFG": "미쓰비시UFJ",
+  "TD": "TD은행",
+  "SAN": "산탄데르",
+  "BLK": "블랙록",
+  "TJX": "TJX",
+  "BABA": "알리바바",
+  "SHOP": "쇼피파이",
+  "DIS": "디즈니",
+  "SONY": "소니",
+  "QCOM": "퀄컴",
+  "ARM": "Arm",
+  "APH": "암페놀",
+  "NEE": "넥스트에라",
+  "DE": "디어",
+  "ADI": "아날로그디바이스",
+  "UNP": "유니언퍼시픽",
+  "BHP": "BHP",
+  "COP": "코노코필립스",
+  "TTE": "토탈에너지",
+  "TMUS": "T모바일",
+  "VZ": "버라이즌",
+  "T": "AT&T",
+  "WELL": "웰타워"
  },
  "alias": {
   "ANTHROPIC": "ANT",
@@ -709,5 +864,25 @@
   "BRK.B": "BRK-A",
   "BRK-B": "BRK-A",
   "SAP.DE": "SAP"
- }
+ },
+ "peers": [
+  {
+   "id": "telecom",
+   "name": "통신",
+   "role": "가입자 순증·가입자당 매출 동종 비교",
+   "tickers": [
+    "TMUS",
+    "VZ",
+    "T"
+   ]
+  },
+  {
+   "id": "reit",
+   "name": "리츠",
+   "role": "FFO·입주율 동종 비교",
+   "tickers": [
+    "WELL"
+   ]
+  }
+ ]
 }

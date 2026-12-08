@@ -7260,6 +7260,44 @@
    "note": "O-hq-실적레이더 v2(12/8): 비공개 장부 radar/calls_in·calls_ko → 잠금 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹) / 누를 때 만든 풀이 radar/qa_cache → 장부 보관. 설치 전(폴더 없음)이면 '설치 전'만 찍고 끝. 시간당 2번(:07·:37)"
   },
   {
+   "name": "radar-candidates",
+   "lane": "slow",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 10 1-8 * *",
+    "30 21 * * 0"
+   ],
+   "cmd": [
+    "python3 core/radar/universe.py",
+    "python3 core/radar/chain_candidates.py --first-sunday --after 21:00 --cache \"$RUNNER_TMP/radar_10k\""
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "core/radar/universe.json",
+     "core/radar/candidates.json"
+    ],
+    "message": "실적 레이더 명부·체인 밖 점수표 {kst_date} {kst_hm}(서버 radar-candidates)"
+   },
+   "where": "server",
+   "where_why": "SEC_UA가 서버에 · 매달 정해진 날 자동",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 10-K 본문 한 건씩)",
+   "need_1201": "아니오",
+   "not_during": [
+    [
+     "05:40",
+     "09:05"
+    ]
+   ],
+   "note": "O-hq-실적레이더-2판 9번(B 일감 20261208-1350): ① universe.py — TOP100 표(seoks.app/top100/data/top100.json)로 명부 universe.json 갱신, 순위 규칙은 매달 첫 미국 거래일이 지난 첫 실행에서 한 번(들어오기 95위 안·나가기 110위 밖 2달, 실 마디 회사는 core로 남음) — 1~8일 10:40·일요일 21:30에 돌고 그 달 이미 했으면 명부만 새로 씀. ② chain_candidates.py — 그 달 첫 일요일 21:30에만 체인 밖 회사 점수표 candidates.json(공시 35·상호 20·반복 20·병목 15·최근 10, 토큰 0). SEC는 회사마다 submissions 1번 + 연간 보고서 1번(SEC_UA, 0.3초 간격), 원문은 $RUNNER_TMP/radar_10k에만. 공개엔 티커·마디·점수만. 확정은 월간 협의체."
+  },
+  {
    "name": "radar-api-card",
    "lane": "signal",
    "priority": 6,

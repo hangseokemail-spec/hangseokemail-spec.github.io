@@ -48,5 +48,8 @@ ChainRadar.placeOf('NVDA');                                 // 'ai_infra/chip' (
 
 ## 5. chains.json
 `chains[]` = `{id, name, question, steps[]}`, `steps[]` = `{nodes[]}`(둘 이상이면 갈래), 노드 = `{id, name, short, role, tickers[], private[], to_chain}`.
-`home` = 회사 한 장 기본 자리 `"실/마디"` — **radar.json `companies[T].chain/node`는 이 값을 나눠 쓴다.** `null` = 실 밖(에너지·산업 — 띠를 숨김). `names` = 한국어 이름, `alias` = 다른 이름 티커.
-실 5개: AI 인프라(8칸) · AI 활용(3칸) · 소비·결제(3칸) · 금융(3칸) · 헬스케어(3칸). 새 실·마디는 이 파일만 고치면 부품이 따라온다.
+`home` = 회사 한 장 기본 자리 `"실/마디"` — **radar.json `companies[T].chain/node`는 이 값을 나눠 쓴다.** `null` = 실 밖(통신·리츠 — 띠를 숨김). `names` = 한국어 이름, `alias` = 다른 이름 티커.
+한 회사가 여러 마디 `tickers`에 있으면 home 말고는 **보조 자리**(radar.json `companies[T].also`) — 예 CAT·LIN 집은 실물 경기, 보조는 AI 인프라 전력.
+`peers[]` = `{id, name, role, tickers[]}` 실 밖 동종 비교 묶음(통신 TMUS·VZ·T, 리츠 WELL) — 실 띠 대신 같은 업종끼리 숫자 비교.
+실 6개: AI 인프라(8칸) · AI 활용(3칸) · 소비·결제(3칸) · 금융(3칸) · 헬스케어(3칸) · 실물 경기(4칸: 기계·항공 → 부품 → 화물 → 소재·에너지, 2026-12-08). 새 실·마디는 이 파일만 고치면 부품이 따라온다.
+명부(시총 100위·실 핵심·실 밖)는 `universe.json`(`universe.py` — 매달 첫 미국 거래일, 들어오기 95위 안·나가기 110위 밖 2달), 체인 밖 넣기·빼기 점수는 `candidates.json`(`chain_candidates.py` — 매달 첫 일요일).

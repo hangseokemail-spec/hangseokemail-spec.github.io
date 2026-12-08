@@ -3,7 +3,8 @@
 
 읽는 것
   허브(공개): core/data/symbols.json · core/data/earnings_cal.json · chart/data/t·stock/data/px(주가) · TOP100 표(seoks.app/top100/data/top100.json 사본)
-  작업 폴더: numbers.json(core/radar/sec_numbers.py) · chains.json(radar-chain) · top100.json
+  허브(공개): core/radar/universe.json(명부 — universe.py, 없으면 TOP100 표 + EXTRA8) · core/radar/chains.json(실 정의 — 없으면 작업 폴더 사본)
+  작업 폴더: numbers.json(core/radar/sec_numbers.py) · chains.json(옛 사본) · top100.json
   비공개 seoks-ledger: radar/cards_api/<발표일>-<티커>.json(api_card.py — 검사 통과본이 있으면 left·changed·guide·bneck·said_vs_done을 이 카드에서 먼저) · radar/calls_ko/<키>.json(qa_check 통과본) · radar/data/data.json(1차 시험판 8개사 — 보도자료 숫자·가이던스·관계선) · digest/calls(있는 콜 목록)
 쓰는 것: <out>/radar.json · <out>/signals.json  (비공개 — 공개 허브·seoks.app에 올리지 않는다)
 
@@ -310,7 +311,8 @@ def main():
     W, L, H = a.work, a.ledger, a.hub
     t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
     nums = jl(os.path.join(W, 'numbers.json'), {})
-    chains = jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
+    chains = jl(os.path.join(H, 'core', 'radar', 'chains.json')) or jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
+    uni = jl(os.path.join(H, 'core', 'radar', 'universe.json'), {}) or {}
     old = jl(os.path.join(L, 'radar', 'data', 'data.json'), {})
     old8 = {c['ticker']: c for c in old.get('cards', [])}
     cal = jl(os.path.join(H, 'core', 'data', 'earnings_cal.json'), {})
@@ -338,11 +340,19 @@ def main():
     have_in = {os.path.basename(p).split('-FY')[0] for p in glob.glob(os.path.join(L, 'radar', 'calls_in', '*.json'))}
 
     rows = sorted(t100, key=lambda r: r['rank'])
-    universe = [(r['t'], r) for r in rows] + [(t, None) for t in EXTRA8 if t not in {r['t'] for r in rows}]
+    ents = {e['ticker']: e for e in uni.get('entries', []) if not e.get('private') or e.get('group') != 'core'}
+    if ents:  # 명부(universe.json): 시총 100위(top100·outside) 순위대로 → 실 핵심(core, 비상장 뺌)
+        byt = {r['t']: r for r in rows}
+        t1 = sorted((e for e in ents.values() if e['group'] in ('top100', 'outside')), key=lambda e: (e.get('rank') or 999, e['ticker']))
+        universe = [(e['ticker'], byt.get(e['ticker']) or {'t': e['ticker'], 'n': e.get('en'), 'rank': e.get('rank')}) for e in t1]
+        universe += [(e['ticker'], None) for e in ents.values() if e['group'] == 'core']
+    else:
+        universe = [(r['t'], r) for r in rows] + [(t, None) for t in EXTRA8 if t not in {r['t'] for r in rows}]
     companies, signals = {}, {}
     for tk, r in universe:
-        en = (r or {}).get('n') or EXTRA8.get(tk, (tk,))[0]
-        sec = SECTOR_KO.get((r or {}).get('sec') or EXTRA8.get(tk, ('', 'Technology'))[1], (r or {}).get('sec'))
+        ue = ents.get(tk) or {}
+        en = (r or {}).get('n') or EXTRA8.get(tk, (None,))[0] or ue.get('en') or ko.get(tk) or tk
+        sec = SECTOR_KO.get((r or {}).get('sec') or EXTRA8.get(tk, ('', None))[1], (r or {}).get('sec'))
         hn = home.get(tk)
         chain, node = (hn.split('/', 1) if hn else (None, None))
         name_ko = ko.get(tk, en)
@@ -355,6 +365,12 @@ def main():
         nd = nd if nd and nd > a.asof else None
         co = {'ticker': tk, 'ko': name_ko, 'en': en, 'alias': sorted(x for x in al if x), 'chain': chain, 'node': node,
               'mcap_rank': (r or {}).get('rank'), 'sector_ko': sec, 'next_date': nd}
+        if ue:  # 명부 묶음·보조 자리·동종 묶음
+            co['group'] = ue.get('group')
+            if ue.get('also'):
+                co['also'] = ue['also']
+            if ue.get('peer'):
+                co['peer'] = ue['peer']
         c = calls.get(tk)
         if not c:
             if tk in NONE_WHY:
