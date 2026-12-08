@@ -1,0 +1,47 @@
+{
+ "job": "monthly-briefs",
+ "at": "2026-12-09T07:35:22+09:00",
+ "usd": 0.0702,
+ "tokens": {
+  "in": 8107,
+  "out": 5400
+ },
+ "calls": [
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1213,
+   "out": 900,
+   "usd": 0.0114
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1284,
+   "out": 900,
+   "usd": 0.0116
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1358,
+   "out": 900,
+   "usd": 0.0117
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1264,
+   "out": 900,
+   "usd": 0.0115
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1478,
+   "out": 900,
+   "usd": 0.012
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1510,
+   "out": 900,
+   "usd": 0.012
+  }
+ ]
+}
