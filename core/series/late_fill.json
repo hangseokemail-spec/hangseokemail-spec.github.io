@@ -11,9 +11,52 @@
    ],
    "asked_at": "2026-12-09T08:37+09:00",
    "ledger": false,
-   "collected": null
+   "collected": "2026-12-09T08:44:02+09:00",
+   "items": {
+    "fred:DGS10": {
+     "status": "없음",
+     "value": null,
+     "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연).",
+     "host": "",
+     "url": "",
+     "quote": ""
+    },
+    "fred:DGS2": {
+     "status": "없음",
+     "value": null,
+     "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연).",
+     "host": "",
+     "url": "",
+     "quote": ""
+    },
+    "fred:DGS3MO": {
+     "status": "없음",
+     "value": null,
+     "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연).",
+     "host": "",
+     "url": "",
+     "quote": ""
+    },
+    "fred:DFF": {
+     "status": "없음",
+     "value": null,
+     "why": "뉴욕 연은(New York Fed)에서 다음 영업일 09:00 ET에 발표하므로 아직 발표 전임.",
+     "host": "",
+     "url": "",
+     "quote": ""
+    },
+    "fred:BAMLH0A0HYM2": {
+     "status": "없음",
+     "value": null,
+     "why": "FRED 등 허용된 출처에서 보통 다음 영업일 오전에 업데이트하므로 아직 발표 전임.",
+     "host": "",
+     "url": "",
+     "quote": ""
+    }
+   },
+   "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)"
   }
  },
- "updated": "2026-12-09T08:37+09:00",
+ "updated": "2026-12-09T08:44+09:00",
  "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·제미나이 답의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
 }
