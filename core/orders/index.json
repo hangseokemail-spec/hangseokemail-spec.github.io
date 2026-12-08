@@ -21,8 +21,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "c7b2e0a4f66c",
-  "updated": "2026-12-09 05:06 KST",
+  "hash": "bbf59609936c",
+  "updated": "2026-12-09 07:32 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -46,8 +46,8 @@
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "3d9bb2219e30",
-  "updated": "2026-12-04 21:25 KST",
+  "hash": "4f4cf884fbf0",
+  "updated": "2026-12-09 07:32 KST",
   "open": [
    "O-picker-리포트함",
    "O-picker-키움교차"
@@ -78,10 +78,12 @@
   "done_hash": "99fd4787cfd2"
  },
  "top100": {
-  "hash": "42f4fa4dcd7e",
-  "updated": "2026-12-08 21:13 KST",
-  "open": [],
-  "pending": false,
+  "hash": "dac950892f9f",
+  "updated": "2026-12-09 07:32 KST",
+  "open": [
+   "O-top100-내부자매수"
+  ],
+  "pending": true,
   "done_hash": "2088e4c82cd8"
  }
 }
