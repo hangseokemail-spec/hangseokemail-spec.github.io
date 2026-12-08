@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="전략 실험실 표지 — 백테스트 · 전략 찾기">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14232e"/><stop offset="1" stop-color="#0a141b"/></linearGradient></defs>
+<rect width="300" height="400" fill="url(#g)"/>
+<g stroke="#edf1f2" stroke-opacity=".10" stroke-width="1"><line x1="30" y1="130" x2="270" y2="130"/><line x1="30" y1="170" x2="270" y2="170"/><line x1="30" y1="210" x2="270" y2="210"/><line x1="30" y1="250" x2="270" y2="250"/></g>
+<line x1="30" y1="272" x2="270" y2="272" stroke="#19c3a6" stroke-opacity=".35" stroke-width="3"/>
+<path d="M34 250l26-8 22 6 24-22 22 4 26-30 22 10 26-36 22 6 22-42" fill="none" stroke="#19c3a6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 250l236-40" stroke="#edf1f2" stroke-opacity=".45" stroke-width="1.8" stroke-dasharray="4 4"/>
+<g fill="none" stroke="#c9a85a" stroke-width="5" stroke-linecap="round"><circle cx="214" cy="132" r="26"/><line x1="233" y1="151" x2="252" y2="170"/></g>
+<path d="M203 133l8 7 14-16" fill="none" stroke="#c9a85a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

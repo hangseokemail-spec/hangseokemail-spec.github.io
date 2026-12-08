@@ -8,12 +8,13 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 언제든 꺼내 쓰는 자료실.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 기업과 큰돈을 꺼내 보는 자료실, 전략을 과거로 시험하는 전략 실험실.",
       "order": [
         "brief",
         "seokonomy",
         "radar",
-        "shelf"
+        "shelf",
+        "lab"
       ]
     },
     {
@@ -182,7 +183,7 @@
       "id": "shelf",
       "name": "자료실",
       "kind": "투자 자료실",
-      "desc": "TOP100 기업 분석 · Stock 백테스트 · 구루들의 13F",
+      "desc": "TOP100 기업 분석 · 구루들의 13F",
       "group": "always",
       "tab": "market",
       "url": "/shelf/",
@@ -190,9 +191,30 @@
       "source": {
         "type": "static",
         "label": "자료실",
-        "title": "TOP100 · Stock · 13F",
+        "title": "TOP100 · 13F",
         "cover": "/icons/shelf-cover.svg",
-        "summary": "새 전략은 Stock에서 백테스트하고, 기업은 TOP100에서, 큰돈의 움직임은 13F에서 확인한다."
+        "summary": "기업은 TOP100에서 깊게 보고, 큰돈의 움직임은 분기마다 성과로 고른 구루들의 13F로 확인한다."
+      },
+      "cover": {
+        "style": "overlay"
+      }
+    },
+    {
+      "id": "lab",
+      "name": "전략 실험실",
+      "kind": "백테스트 도구",
+      "desc": "백테스트 · 전략 찾기 — 새 전략을 과거 시세로 먼저 시험",
+      "group": "always",
+      "tab": "market",
+      "url": "/stock/?only=lab#backtest",
+      "accent": "#c9a85a",
+      "added": "2026-12-08",
+      "source": {
+        "type": "static",
+        "label": "전략 실험실",
+        "title": "백테스트 · 전략 찾기",
+        "cover": "/icons/lab-cover.svg",
+        "summary": "떠오른 전략은 먼저 과거 시세로 돌려 보고, 조건만 넣으면 통했던 전략을 거꾸로 찾아 준다."
       },
       "cover": {
         "style": "overlay"

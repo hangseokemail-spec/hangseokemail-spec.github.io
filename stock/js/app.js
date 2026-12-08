@@ -13,10 +13,13 @@ import { login, signup, backend, setBackendOverride, pingBackend, restoreSession
 
 const TABS = ['assets', 'backtest', 'finder', 'goal', 'plan', 'report'];
 const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
+// 전략 실험실(가판대 카드, 2026-12-08 석스님 "백테스트와 전략찾기만 따로 빼서"): /stock/?only=lab — 백테스트·전략 찾기 두 탭만, 로그인 창 없음
+const LAB = new URLSearchParams(location.search).get('only') === 'lab';
 const inited = {};
 
 function show(tab) {
   if (!TABS.includes(tab)) tab = 'backtest';
+  if (LAB && PRIVATE_TABS.has(tab)) { tab = 'backtest'; history.replaceState(null, '', '#backtest'); }
   if (PRIVATE_TABS.has(tab) && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); tab = 'backtest'; if (location.hash.slice(1) !== 'backtest') history.replaceState(null, '', '#backtest'); }
   $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
@@ -114,6 +117,7 @@ function renderAccount() {
 async function main() {
   const u = await restoreSession();
   if (!u) document.body.classList.add('guest');
+  if (LAB) { document.body.classList.add('lab'); document.title = '전략 실험실 — 백테스트 · 전략 찾기'; const br = $('.brand'); if (br) br.textContent = '전략 실험실'; }
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { location.hash = `#${b.dataset.tab}`; }));
@@ -136,7 +140,7 @@ async function main() {
   }
   renderAccount();
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
-  if (!u) openLogin(PRIVATE_TABS.has(location.hash.slice(1)));
+  if (!u && !LAB) openLogin(PRIVATE_TABS.has(location.hash.slice(1)));
   show(location.hash.slice(1) || 'backtest');
   prefetch(['SPY', 'QQQ', 'FX_USDKRW', 'BIL', 'IEF', '069500', 'SCHD', 'VOO']);
 }

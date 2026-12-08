@@ -1358,3 +1358,6 @@ a.btn { text-decoration: none; }
 .sy-rest { margin: 10px 0 0; }
 .sy-chip { white-space: nowrap; margin-right: 8px; }
 .sy-card .warn { color: var(--st-caution); }
+
+/* 전략 실험실(?only=lab, 2026-12-08): 백테스트·전략 찾기만 */
+body.lab .top-tabs .priv, body.lab .tabbar .priv { display: none; }
