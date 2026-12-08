@@ -8077,7 +8077,7 @@
    "repo": "hangseokemail-spec.github.io",
    "name": "radar-monthly",
    "cron": [
-    "20 6 1 * *"
+    "40 23 28-31 * *"
    ],
    "watch": [
     {
@@ -8094,7 +8094,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
-    "python3 core/radar/monthly.py --month"
+    "python3 core/radar/monthly.py --month --last-day"
    ],
    "timeout_min": 15,
    "nice": 10,
@@ -8103,12 +8103,12 @@
      "radar/monthly.json",
      "core/radar/api/runs"
     ],
-    "message": "실적 레이더 월간 어닝콜 총평 {kst_date}(서버 API judge 등급)"
+    "message": "실적 레이더 월간 어닝콜 총평 {kst_date} 말일(서버 API judge 등급)"
    },
    "where": "server",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리 + API 1번)",
-   "note": "석스님 12/8 15:19 \"한달 단위로 매월 초에 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고\" — 매달 1일 06:20 지난달 총평(손으로 깨우면 이번 달 지금까지). 화면 /radar/#calls"
+   "note": "석스님 12/8 15:19 \"한달 단위로 매월 초에 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고\" — 매달 1일 06:20 지난달 총평(손으로 깨우면 이번 달 지금까지). 화면 /radar/#calls · 12/8 21:28 석스님 \"매달 말일에 작성 — 그때까지 실적 모아서\": 28~31일 23:40에 깨어 말일일 때만 이번 달 총평."
   },
   {
    "name": "radar-monthly-now",

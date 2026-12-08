@@ -5,7 +5,8 @@
 핵심 내용을 정리해서" · "한달 단위로 … 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고".
 
   python3 core/radar/monthly.py --briefs            # 최근 콜 압축(새 콜만, 최근 12건까지 보관) → radar/briefs.json
-  python3 core/radar/monthly.py --month [YYYY-MM]   # 그 달 총평(기본: 지난달, 1일 아침 작업) → radar/monthly.json
+  python3 core/radar/monthly.py --month [YYYY-MM]   # 그 달 총평(기본: 이번 달 — 말일 밤 작업, 12/8 21:28 석스님) → radar/monthly.json
+  python3 core/radar/monthly.py --month --last-day  # 말일이 아니면 아무것도 안 함(28~31일 밤 예약용)
 읽는 곳: 공개판 radar/index.html 안의 레이더 자료(R) — 숫자·주장·달라진 말·가이던스·경고·체인 자리(원문 녹취 아님).
 모델: core/models/roles.json — 압축은 work 등급, 총평은 judge 등급. 키는 서버 비밀값 ANTHROPIC_API_KEY(_B)만(값은 어디에도 안 씀).
 사용량: core/radar/api/runs/<월>/monthly-*.json(ask_usage.py가 'radar|api-card' 줄로 모음 — 레이더 몫 하루 15·월 150달러).
@@ -184,7 +185,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--briefs', action='store_true')
     ap.add_argument('--month', nargs='?', const='last')
+    ap.add_argument('--last-day', action='store_true')
     a = ap.parse_args()
+    if a.last_day and (now().date() + dt.timedelta(days=1)).day != 1:
+        print('말일 아님 — 건너뜀')
+        return 0
     if not keys():
         print('API 키 없음 — 건너뜀')
         return 0
