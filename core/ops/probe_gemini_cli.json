@@ -1,18 +1,13 @@
 {
- "at": "2026-12-08T15:01:12+09:00",
+ "at": "2026-12-08T15:27:26+09:00",
  "user": null,
  "path": "/srv/seoks/home/.local/bin/gemini",
- "has_settings": false,
+ "has_settings": true,
  "has_oauth_file": false,
  "version": "0.72.1",
  "rc": 41,
  "answer": "",
  "ok": false,
  "why": "auth — 구글 계정 로그인 필요",
- "tail": [
-  "    \"type\": \"Error\",",
-  "    \"code\": 41",
-  "  }",
-  "}"
- ]
+ "tail": []
 }
