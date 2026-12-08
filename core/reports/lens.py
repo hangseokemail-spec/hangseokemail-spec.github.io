@@ -36,7 +36,9 @@ SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포�
 규칙
 - 근거는 카드에 있는 숫자만. 숫자를 쓸 때는 반드시 ev 칸에 {"card": 카드 id, "n": 숫자 id}로 단다(값은 코드가 카드에서 다시 넣는다). 카드에 없는 숫자는 쓰지 않는다.
 - 논리(theses)는 최대 8개. 한 논리 = 한 문장 주장(claim) + 근거 사슬(chain, 3~6단계 — 숫자 → 해석 → 결론) + 강도(0~100, 근거 카드 수·숫자 단단함·반대 근거로)
-  + 상태(new 새로 | up 강해짐 | same 그대로 | down 약해짐 | broken 깨짐) + 반대 근거(counter — 같은 카드 묶음 안의 반대 숫자·주장) + 지켜볼 것(watch — 지표·문턱·기한, 검증 가능하게).
+  + 상태(new 새로 | up 강해짐 | same 그대로 | down 약해짐 | broken 깨짐)
+  + 반대 근거(counter — 3~4문장으로 자세히: 반대 숫자, 그 숫자가 이 논리의 어느 고리를 흔드는지, 반론이 맞으면 무엇이 달라지는지. 숫자마다 ev를 단다)
+  + 지켜볼 것(watch — 지표·문턱·기한, 검증 가능하게. by는 날짜가 정해진 일정(FOMC·CPI 발표·실적 발표)이면 YYYY-MM-DD, 아니면 YYYY-MM. threshold에는 어느 쪽이면 논리가 강해지고 어느 쪽이면 약해지는지 둘 다).
   카드 2장 이상이 받칠 때만 새 논리로 세운다. 한 장뿐이면 seeds(싹)에 둔다.
 - 충돌(conflicts)은 최대 5개. 같은 현상을 두 리포트 무리가 반대로 읽을 때. 양쪽을 같은 무게로 — 각 쪽의 주장·근거 숫자·누가(카드). 그리고 무엇이 판가름하나(decides: 지표·날짜),
   지금 어느 쪽이 근거가 더 단단한가(lean: a|b|unclear)와 이유.
@@ -44,6 +46,8 @@ SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포�
 - headline: 오늘 시장에 대해 말하는 것 한두 문장(어제와 달라진 점이 있으면 그것). changes: 오늘 바뀐 것만, 한 줄씩.
 - 독자에게 보이는 글(headline·claim·step·changes·why 등)에는 시장 내용만 쓴다. 장부·카드·점·면·'첫 장부다'·'새로 세움:'·'강해짐:'·'(약함)' 같은 작업 말, 이 화면이나 방법에 대한 설명, 머리말 꼬리표를 쓰지 않는다. 상태는 status 칸에만 둔다.
 - 간결하게: 각 단계·주장은 한두 문장. ev에는 card·n만 적는다(값·설명은 코드가 넣으니 쓰지 않는다).
+- terms: 본문에 쓴 낯선 말(법안·기관·지표 약어·업계 용어, 예: BAAJA·PJM·10-Q·점도표)마다 한두 문장 쉬운 설명. 카드에 나온 내용과 널리 알려진 뜻으로만, 모르면 넣지 않는다. 흔한 말(금리·주가·FOMC 등)은 빼도 된다.
+- 본문에서 다른 논리를 t1·c2 같은 id로 부르지 않는다 — 이름으로 부른다.
 - 쉬운 한국어, 한다체. 독자가 바로 알아듣게. 매수·매도 권유 금지. 원문 문장을 옮기지 않는다.
 - 아래 '제미나이 의견'은 다른 시각이다. 항목마다 받을지 버릴지 정하고 gemini 칸에 적는다(받은 것 한 줄, 버린 것과 까닭 한 줄). 싸우지 말고 맞는 것은 받는다.
 
@@ -55,6 +59,7 @@ SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포�
                "decides":"…","lean":"a|b|unclear","why":"…"}],
  "seeds":[{"claim":"…","card":"…"}],
  "changes":[{"ref":"t1|c1","line":"…"}],
+ "terms":{"낯선 말":"쉬운 설명"},
  "gemini":{"took":["…"],"left":["… — 까닭"]}}"""
 
 SYS_GEM = """아래는 증권사 리포트 카드들(이미 원문을 읽고 숫자를 확인한 요약)과 어제까지의 논리 장부다.
@@ -248,6 +253,7 @@ def main():
     # 공개 Lens 파일(브리프 Lens 탭)
     pub = {'date': TODAY, 'updated': NOW.isoformat(timespec='minutes'), 'headline': res.get('headline'), 'changes': res.get('changes', []),
            'theses': led['theses'], 'conflicts': led['conflicts'], 'seeds': led['seeds'],
+           'terms': res.get('terms') if isinstance(res.get('terms'), dict) else {},
            'stats': {'cards_14d': len(cards), 'new_today': len(new), 'used_week': usage['used'], 'week_cards': usage['week_cards']},
            'note': ''}
     for p in (os.path.join(a.hub, 'core', 'brief', 'lens', 'latest.json'), os.path.join(a.hub, 'core', 'brief', 'lens', f'{TODAY}.json')):

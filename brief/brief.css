@@ -1037,3 +1037,31 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
   .bf-tile{padding:8px 9px 7px}
   .bf-tile .v{font-size:17px}
 }
+
+/* Lens 12/8 개편 — 주장이 먼저 보이게, 근거는 [n]만, 참고문헌은 끝에 접어 둠 */
+.ln-t header{gap:8px}
+.ln-name{font-size:13.5px;font-weight:800;color:var(--mute);letter-spacing:.01em}
+.ln-t .ln-claim{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.5;letter-spacing:-.02em;margin:8px 0 10px;color:var(--ink)}
+.ln-chain{font-size:14.5px;color:var(--ink2)}.ln-chain li{margin:4px 0}
+.ln-ref{font-size:11px;margin-left:2px;white-space:nowrap}.ln-ref a{color:var(--mute);text-decoration:none}.ln-ref a:hover{color:var(--brass)}
+.ln-counter,.ln-watch{font-size:14px;color:var(--ink2)}
+.ln-side b{font-size:12px;color:var(--brass)}
+.ln-refs{margin:28px 0 8px;font-size:13px;color:var(--mute);text-align:left}
+.ln-refs summary{cursor:pointer;font-weight:700}
+.ln-refs ol{margin:8px 0;padding-left:26px}.ln-refs li{margin:3px 0;scroll-margin-top:80px}.ln-refs a{color:var(--ink2)}
+.ln-refs li.on{background:#fff6dc}
+
+.ln-counter{margin:10px 0 0;padding:10px 12px;border-left:3px solid #a3341c;background:#fdf4f1;border-radius:0 10px 10px 0;font-size:14.5px;color:var(--ink2);text-align:left}
+.ln-counter b{display:block;color:#a3341c;font-size:13px;margin-bottom:2px}
+.ln-counter ul{margin:0;padding-left:18px}.ln-counter li{margin:3px 0;line-height:1.55}
+.ln-tl{text-align:left}
+.ln-tl section{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--hair)}
+.ln-tl h4{margin:2px 0 0;font-family:var(--serif);font-size:17px;font-weight:900;color:var(--ink)}
+.ln-tl ul{margin:0;padding:0;list-style:none}
+.ln-tl li{display:grid;grid-template-columns:24px 1fr;column-gap:8px;align-items:baseline;margin:6px 0;font-size:14.5px}
+.ln-tno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;grid-row:span 2}
+.ln-day{font-size:13px;color:var(--brass)}
+.ln-what{font-weight:700;color:var(--ink);grid-column:2}
+.ln-thr{grid-column:2;color:var(--ink2);font-size:13.5px}
+@media (max-width:640px){.ln-tl section{grid-template-columns:1fr;gap:2px}}
+.ln-side p{text-align:left}
