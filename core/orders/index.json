@@ -14,17 +14,15 @@
   "done_hash": "fa8e155adca9"
  },
  "guru13f": {
-  "hash": "2efcf25781e7",
-  "updated": "2026-12-08 13:11 KST",
-  "open": [
-   "O-guru13f-1"
-  ],
-  "pending": true,
+  "hash": "a61198fe42f1",
+  "updated": "2026-12-08 21:13 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "e91484209fe2",
-  "updated": "2026-12-08 20:44 KST",
+  "hash": "7a3570eb433d",
+  "updated": "2026-12-08 21:13 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -80,12 +78,10 @@
   "done_hash": "99fd4787cfd2"
  },
  "top100": {
-  "hash": "d9f60822a9af",
-  "updated": "2026-12-08 14:08 KST",
-  "open": [
-   "O-top100-자동갱신"
-  ],
-  "pending": true,
+  "hash": "42f4fa4dcd7e",
+  "updated": "2026-12-08 21:13 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "2088e4c82cd8"
  }
 }
