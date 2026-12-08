@@ -1,9 +1,18 @@
 {
- "at": "2026-12-08T14:12:29+09:00",
+ "at": "2026-12-08T14:17:20+09:00",
  "user": null,
- "path": null,
+ "path": "/srv/seoks/home/.local/bin/gemini",
  "has_settings": false,
  "has_oauth_file": false,
+ "version": "0.72.1",
+ "rc": 41,
+ "answer": "",
  "ok": false,
- "why": "gemini 명령 없음 — 서버에 npm i -g @google/gemini-cli 필요"
+ "why": "auth — 구글 계정 로그인 필요",
+ "tail": [
+  "    \"type\": \"Error\",",
+  "    \"code\": 41",
+  "  }",
+  "}"
+ ]
 }
