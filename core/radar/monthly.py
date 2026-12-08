@@ -38,30 +38,26 @@ def load_R():
     return R
 
 
+sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+import claude_api as CA  # 공용 통로(O-hq-API이관 12/8) — 키 나눔·장부·경보는 거기서
+
+
 def keys():
-    return [k for k in (os.environ.get('ANTHROPIC_API_KEY', '').strip(), os.environ.get('ANTHROPIC_API_KEY_B', '').strip()) if k]
+    return CA._keys()
 
 
 RUNS = []
 
 
 def ask(model, system, user, max_tokens=2500):
-    last = None
-    for k in keys():
-        body = {'model': model, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}
-        req = urllib.request.Request(API, data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01'})
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                res = json.loads(r.read().decode())
-        except Exception as e:
-            last = e
-            continue
-        u = res.get('usage') or {}
-        p = PRICE.get(model, (5, 25))
-        RUNS.append({'model': model, 'in': u.get('input_tokens', 0), 'out': u.get('output_tokens', 0),
-                     'usd': round(u.get('input_tokens', 0) / 1e6 * p[0] + u.get('output_tokens', 0) / 1e6 * p[1], 4)})
-        return ''.join(c.get('text', '') for c in res.get('content', []) if c.get('type') == 'text')
-    raise RuntimeError(f'API 호출 실패: {last}')
+    m = CA.Meter('radar', 'monthly')
+    try:
+        txt = CA.call(m, 'monthly', model, [system], [user], max_tokens=max_tokens, tries=3, timeout=180, cache=False)
+    except Exception as e:
+        raise RuntimeError(f'API 호출 실패: {type(e).__name__} {str(e)[:200]}')
+    c = m.calls[-1]
+    RUNS.append({'model': c['model'], 'in': c['in'], 'out': c['out'], 'usd': c['usd']})
+    return txt
 
 
 def jfrom(t):

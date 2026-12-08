@@ -8,6 +8,8 @@
   1. 서버 받는 곳(picker_api /usage)이 쓴 <state>/picker/usage/<날짜>.jsonl — 브라우저 앱(Picker 물어보기·Stock·단골 책방·가판대 요약)
   2. 허브 chart/db/api/runs/<월>/*.json — Picker 서버 판정(사요·자동·주간)
   2-1. 허브 core/radar/api/runs/<월>/*.json — 실적 레이더 API 카드기(core/radar/api_card.py, 12/8 O-hq-실적레이더-2판) → 'radar|api-card' 줄
+  2-2. 공용 통로 장부 core/ops/ask/ledger/<월>.jsonl(core/tools/claude_api.py, 12/8 O-hq-API이관) — 앱 표에는 runs 파일로 이미 세는 일
+       (radar api-card·monthly)을 빼고 더함, 키별(A·B) 합계 표는 장부 전부 + Picker runs(A 키 먼저 씀)로
   3. Nova 질문 서버 journal(journalctl -u nova-ask, 읽을 수 있을 때만) — '답함 … 질문 N자 답 N자' 줄을 세어 토큰을 [추정]
 쓰는 곳
   core/ops/ask/<YYYY-MM>.json   {"days": {날짜: {app|feature: {n, in, out, usd, est}}}, "month": {...}}
@@ -81,6 +83,47 @@ def radar_runs(day):
     return out
 
 
+LEDGER_IN_RUNS = ('radar|api-card', 'radar|monthly')   # 이 일은 runs 파일로 이미 셈 — 장부 줄은 키 몫에만
+
+
+def ledger_rows(day):
+    out = []
+    p = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger', day[:7] + '.jsonl')
+    if os.path.exists(p):
+        for ln in open(p, encoding='utf-8'):
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if str(r.get('at', ''))[:10] == day:
+                out.append(r)
+    return out
+
+
+def ledger(day):
+    out = {}
+    for r in ledger_rows(day):
+        k = f"{r.get('app')}|{r.get('job')}"
+        if k.startswith(LEDGER_IN_RUNS):
+            continue
+        add(out, k, 1, (r.get('in') or 0) + (r.get('cw') or 0) + (r.get('cr') or 0), r.get('out') or 0, r.get('usd') or 0)
+    return out
+
+
+def key_table(month):
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import claude_api as CA
+        s = CA.spent(month)
+        cap = CA.KEY_CAP
+        return (f"\n## 키별 ({month}, 공용 통로 claude_api.py — A {cap['A']:.0f} → B {cap['B']:.0f} → 급한 몫 예비, 합계 {CA.MONTH_TOTAL:.0f})\n"
+                f"| 키 | 이번 달 | 몫 |\n|---|---|---|\n| A | ${s['A']:.2f} | ${cap['A']:.0f} |\n| B | ${s['B']:.2f} | ${cap['B']:.0f} |\n"
+                f"| **합계** | **${s['total']:.2f}** | ${CA.MONTH_TOTAL:.0f} |\n")
+    except Exception as e:
+        return f"\n## 키별\n- 못 셈: {type(e).__name__}\n"
+
+
 def nova(day):
     out = {}
     try:
@@ -125,7 +168,7 @@ def main():
     ap.add_argument('--day', default=dt.datetime.now(KST).strftime('%Y-%m-%d'))
     A = ap.parse_args()
     day = A.day
-    d = merge(browser(A.state, day), picker_runs(day), radar_runs(day), nova(day))
+    d = merge(browser(A.state, day), picker_runs(day), radar_runs(day), ledger(day), nova(day))
     os.makedirs(os.path.join(HUB, 'core', 'ops', 'ask'), exist_ok=True)
     mp = os.path.join(HUB, 'core', 'ops', 'ask', day[:7] + '.json')
     M = jload(mp, {'about': '앱·기능별 Claude API 사용량(주문 O-hq-질문사용량). ~ 표시는 추정(Nova).', 'days': {}})
@@ -135,7 +178,7 @@ def main():
     json.dump(M, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     tbl, tot = table(M['month'])
     rp = os.path.join(HUB, 'core', 'ops', 'ask', 'README.md')
-    head = f"# 질문하기·Claude API 사용량 (core/ops/ask)\n\n서버 작업 ask-usage가 매일 23:50 고친다(`core/tools/ask_usage.py`). 주문 O-hq-질문사용량(12/1). ~ = 추정.\n\n## 이번 달 표 ({day[:7]}, {M['updated']} 기준)\n{tbl}\n"
+    head = f"# 질문하기·Claude API 사용량 (core/ops/ask)\n\n서버 작업 ask-usage가 매일 23:50 고친다(`core/tools/ask_usage.py`). 주문 O-hq-질문사용량(12/1). ~ = 추정.\n\n## 이번 달 표 ({day[:7]}, {M['updated']} 기준)\n{tbl}\n" + key_table(day[:7])
     old = open(rp, encoding='utf-8').read() if os.path.exists(rp) else ''
     tail = old.split('\n## 읽는 법', 1)[1] if '\n## 읽는 법' in old else '\n- 브라우저 앱: Picker 물어보기·Stock AI·단골 책방·가판대 요약(서버 /usage) · 서버 판정: chart/db/api/runs · Nova: 질문 서버 journal 추정.\n- 경보: 하루 $5·한 앱 한 달 $30(Picker는 하루 $20·한 달 $90) 넘으면 전략실 편지(즉시).\n'
     open(rp, 'w', encoding='utf-8').write(head + '\n## 읽는 법' + tail)

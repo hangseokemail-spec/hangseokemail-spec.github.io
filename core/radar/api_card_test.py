@@ -82,6 +82,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix='radar_api_test_')
     L = os.path.join(tmp, 'ledger')
     AC.RUNS = os.path.join(tmp, 'runs')
+    AC.CA.LEDGER = os.path.join(tmp, 'api_ledger')  # 공용 통로 장부도 임시 폴더로(진짜 장부를 더럽히지 않게)
     AC.CALL = fake_call
     today = AC.now().date()
     d_new = (today - dt.timedelta(days=2)).isoformat()

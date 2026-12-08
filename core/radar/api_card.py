@@ -23,7 +23,7 @@
   코드가 먼저 정리한다 — num→said_vs_done, guide→guide, said→left, 나머지 changed 순으로 한 칸만 남김. bneck·facts는 참조표라 주인 칸이 아니다.
   같은 인용이 두 사실에 있으면 뒤 것 인용을 비우고, 같은 숫자가 주인 칸 글에 3번 나오면 실패.
 
-모델(core/models/roles.json 등급 — 이름을 박지 않음): 추출 = work, left·bneck 판정 = judge. 호출은 chart/tools/claude_api.py(키 둘·크레딧 넘김)로만.
+모델(core/models/roles.json 등급 — 이름을 박지 않음): 추출 = work, left·bneck 판정 = judge. 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보)로만.
   프롬프트 캐시: 고정 지시(system) + 원문 묶음(첫 사용자 글, cache)을 앞에 → 인용 다시 묻기는 캐시를 읽음.
   인용이 원문에 없거나 15단어 이상이면 그 사실만 한 번 다시 묻고, 그래도 틀리면 인용 칸을 비움.
 한도: 하루 15달러·한 달 150달러(레이더 몫) — 허브 core/radar/api/runs 합계로 판단, 넘으면 새 카드를 시작하지 않음.
@@ -38,7 +38,7 @@ import argparse, datetime as dt, glob, json, os, re, shutil, subprocess, sys, ti
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))  # 공용 통로(O-hq-API이관 12/8) — 예전 chart/tools/claude_api.py
 from qa_check import norm, nwords, num_check  # 인용·숫자 대조는 문답 요지 검사와 같은 코드
 import claude_api as CA
 
@@ -553,7 +553,7 @@ def run_one(L, key, test=False, log=print):
     digest = jl(dp) if dp else None
     pr, px = live_for(L, tk, key[:10])
     prev = prev_card(L, tk, key[:10])
-    meter = CA.Meter('radar-card', tk)
+    meter = CA.Meter('radar', 'api-card' + ('-test' if test else ''), tk)  # 장부(키 몫)에 한 줄씩 — 앱 표는 runs 파일로 세므로 ask_usage가 장부 쪽을 빼고 셈
     t0 = time.time()
     try:
         card = make_card(tk, key, digest, pr, px, prev, meter, log)

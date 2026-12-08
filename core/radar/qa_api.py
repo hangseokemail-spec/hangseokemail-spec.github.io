@@ -26,6 +26,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 from qa_check import quote_check, turn_index, num_check  # 인용·숫자 대조는 미리 만든 풀이와 같은 코드
+sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+try:
+    import claude_api as CA  # 공용 통로
+except Exception:  # 통로가 없어도 자기 키 길은 돈다
+    CA = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
@@ -164,11 +169,19 @@ def api_key():
 
 
 def claude(block, model, timeout=90, ukey=None):
-    key = ukey or api_key()
+    user = '[문답 덩어리 JSON]\n' + json.dumps(block, ensure_ascii=False)
+    if not ukey and not KEY_FILE:   # 서버 키 — 공용 통로(O-hq-API이관 12/8: 키 나눔·장부·경보)
+        if CA is None or not CA._keys():
+            raise RuntimeError('ANTHROPIC_API_KEY 없음')
+        m = CA.Meter('radar', 'qa')
+        txt = CA.call(m, 'qa', model, [SYSTEM], [user], max_tokens=4500, tries=2, timeout=timeout)
+        c = m.calls[-1]
+        return jfrom(txt), {'input_tokens': c['in'] + c['cache_write'] + c['cache_read'], 'output_tokens': c['out']}
+    key = ukey or api_key()   # 보는 사람 자기 키(또는 시험용 키 파일) — 서버 몫·장부와 무관, 예전 그대로
     if not key:
         raise RuntimeError('ANTHROPIC_API_KEY 없음')
     body = {'model': model, 'max_tokens': 4500, 'system': SYSTEM,
-            'messages': [{'role': 'user', 'content': '[문답 덩어리 JSON]\n' + json.dumps(block, ensure_ascii=False)}]}
+            'messages': [{'role': 'user', 'content': user}]}
     req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
                                  headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
