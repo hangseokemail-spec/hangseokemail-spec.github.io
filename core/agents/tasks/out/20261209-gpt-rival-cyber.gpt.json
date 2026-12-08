@@ -1,0 +1,110 @@
+{
+ "id": "20261209-gpt-rival-cyber",
+ "to": "gpt",
+ "title": "반대 근거 5 — cyber 판단(석코노미 12/12 1호 재료, gpt)",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "started": "2026-12-09T05:23:51+09:00",
+ "finished": "2026-12-09T05:25:23+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "claims": [
+   {
+    "claim": "[추정] 보안 예산은 기업 실적에 민감하며, 매출 목표를 크게 밑돌면 삭감 대상이 된다.",
+    "numbers": [
+     {
+      "value": "매출 목표를 5% 넘게 초과한 기업의 41%가 보안 예산을 두 자릿수로 늘렸고, 목표를 달성한 기업에서는 15%, 목표를 크게 밑돈 기업에서는 22%가 보안 예산을 삭감",
+      "date": "2026-09-17",
+      "source": "CSO Online, IANS·Artico Search 보안 예산 조사 보도",
+      "url": "https://www.csoonline.com/article/4223455"
+     },
+     {
+      "value": "2026년 보안 예산 증가율 평균 5%, 중앙값 0%, 동결·삭감 응답 55%",
+      "date": "2026-09-14",
+      "source": "IANS·Artico Search, 2026 Security Budget Benchmark Report 공개 요약",
+      "url": "https://www.ians.com/blog/security-budgets-stall-as-ai-reshapes-2027-spending"
+     }
+    ],
+    "early_sign": {
+     "indicator": "2027년 첫 기업 예산 조사에서 매출 목표 달성 여부별 보안 예산 삭감 비율",
+     "threshold": "[추정] 목표를 크게 밑돈 기업의 삭감 비율이 20% 이상이고, 목표 달성 기업보다 10%포인트 이상 높다."
+    },
+    "refuted_if": "[추정] 같은 업종·규모의 기업끼리 비교했을 때 목표를 크게 밑돈 기업의 삭감 비율이 목표 달성 기업의 삭감 비율 이하다."
+   },
+   {
+    "claim": "[추정] 보안 소프트웨어는 다른 소프트웨어보다 예산 방어력이 높아도, AI 지출이 계획을 넘으면 일부 기업에서 재원으로 쓰인다.",
+    "numbers": [
+     {
+      "value": "2026년 보안 소프트웨어 지출 증가율 전망 7.8%, AI 초과 지출을 충당하려고 비AI 소프트웨어 예산을 재배분한 응답자 중 보안에서 재원을 가져온 비율 18%",
+      "date": "2026-09-04",
+      "source": "ETR Research, Summer 2026 Macro Views Survey 공개 요약",
+      "url": "https://research.etr.ai/etr-data-drop/security-spend-stays-resilient-as-ai-reshapes-it-budgets"
+     }
+    ],
+    "early_sign": {
+     "indicator": "다음 ETR 설문에서 AI 초과 지출을 비AI 소프트웨어 예산으로 충당한 응답자 중 보안 예산을 줄인 비율",
+     "threshold": "[추정] 같은 문항과 분모로 집계한 비율이 18% 이상이다."
+    },
+    "refuted_if": "[추정] 같은 비율이 5% 이하로 내려간다."
+   },
+   {
+    "claim": "[추정] AI 보안 구매에서 기존 플랫폼은 평가에 먼저 들어가지만, 기능 공백이 있으면 전문 업체가 별도 계약을 따낼 수 있다.",
+    "numbers": [
+     {
+      "value": "직원 1,000명 초과 기업의 CISO 100명 조사에서 AI 보안 기능을 기존 플랫폼에서 먼저 찾는 비율 44%, AI 특화 보안 업체부터 찾는 비율 21%, 기존 업체가 해결하지 못하는 기능 공백을 스타트업 선택 사유로 꼽은 비율 47%",
+      "date": "2026-10-28",
+      "source": "Andreessen Horowitz, The New Security Agenda",
+      "url": "https://a16z.com/the-new-security-agenda/"
+     }
+    ],
+    "early_sign": {
+     "indicator": "대기업 구매자 조사에서 신규 AI 보안 유료 계약 중 기존 플랫폼과 별도로 전문 업체와 체결한 계약의 비율",
+     "threshold": "[추정] 25% 이상이다."
+    },
+    "refuted_if": "[추정] 같은 구매자 집단에서 별도 전문 업체 계약 비율이 10% 이하이고 기존 플랫폼에 기능을 추가하는 계약이 75% 이상이다."
+   },
+   {
+    "claim": "[추정] 데이터 보호·복구에 강점을 둔 전문 업체의 대형 구독 계약이 늘고 있어, 광범위한 보안 제품 묶음이 성장의 필수 조건은 아니다.",
+    "numbers": [
+     {
+      "value": "10월 31일 기준 Rubrik 구독 연간 반복매출(ARR) $1.78 billion, 전년 대비 32% 증가, 순증 구독 ARR 전년 대비 25% 증가, 구독 ARR $100,000 이상 고객 3,206곳으로 전년 대비 22% 증가",
+      "date": "2026-11-30",
+      "source": "Rubrik, 2027 회계연도 3분기 실적 발표",
+      "url": "https://s203.q4cdn.com/667520861/files/content_files/Rubrik-Inc-99-1-Press-Release-10-31-2026_FINAL.pdf#page=1"
+     }
+    ],
+    "early_sign": {
+     "indicator": "Rubrik의 2027 회계연도 4분기 순증 구독 ARR 증가율과 구독 ARR $100,000 이상 고객 수 증가율",
+     "threshold": "[추정] 두 지표 모두 전년 대비 20% 이상 증가한다."
+    },
+    "refuted_if": "[추정] 순증 구독 ARR이 전년 수준 이하로 떨어지고 구독 ARR $100,000 이상 고객 수 증가율도 10% 미만으로 내려간다."
+   },
+   {
+    "claim": "[추정] 대형 플랫폼의 연결 매출 증가는 인수로 편입한 기존 매출을 포함하므로, 고객이 새로 제품을 묶어 산 속도를 과대평가하게 할 수 있다.",
+    "numbers": [
+     {
+      "value": "Palo Alto Networks 연결 매출 전년 대비 39% 증가, 매출 증가액 $971 million, CyberArk 인수에서 발생한 Idira 매출 $353 million, Cortex 매출 증가의 주된 요인은 Chronosphere 인수로 편입된 관측성 매출",
+      "date": "2026-11-19",
+      "source": "Palo Alto Networks, 2027 회계연도 1분기 Form 10-Q",
+      "url": "https://investors.paloaltonetworks.com/static-files/6d8f675d-45ea-4c8e-98d5-89138518ae1d#page=33"
+     },
+     {
+      "value": "순증 플랫폼화 약 170건, 플랫폼화 고객은 차세대 보안 ARR의 3분의 2",
+      "date": "2026-11-18",
+      "source": "Palo Alto Networks, 2027 회계연도 1분기 실적 설명회",
+      "url": "https://paloaltonetworks.gcs-web.com/static-files/ba371128-3ec5-4f39-be80-d2ec1fc99254"
+     }
+    ],
+    "early_sign": {
+     "indicator": "Palo Alto Networks의 2027 회계연도 2분기 연결 매출 증가율과 인수 편입을 조정한 동일 기준 매출 증가율의 차이",
+     "threshold": "[추정] 연결 매출 증가율이 동일 기준 증가율보다 10%포인트 이상 높다."
+    },
+    "refuted_if": "[추정] 두 증가율의 차이가 5%포인트 이하이고, 순증 플랫폼화 건수가 전년 동기 대비 20% 이상 늘어난다."
+   }
+  ],
+  "rival_frame": "[추정] 보안은 우선순위가 높은 지출이지만 증액 여력은 기업 실적과 다른 투자 수요에 좌우되고, 플랫폼 통합이 진행되는 동안에도 새 기능과 복구 역량에 대한 예산은 전문 업체로 흐를 수 있다.",
+  "notes": "공개 자료 확인 기준일은 2026-12-08이며, 선행·반증 신호의 관찰 창은 2027-03-08까지다. 문턱은 [추정] 판정 기준이며, 해당 기간에 비교 가능한 후속 조사나 공시가 나오지 않으면 판정을 보류한다. 매출 목표별 격차는 기업 실적과 보안 예산의 연관성을 보여주며 경기 충격의 인과효과는 별도 검증이 필요하다. 작업 환경에서 서버 명령 실행이 차단되어 사전 지침 파일과 전략실 답장을 확인하지 못했고 결과 편지도 기록하지 못했다."
+ }
+}
