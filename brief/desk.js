@@ -341,7 +341,7 @@ function secChart(etf) {
 }
 
 /* ---------- Desk 탭 — 세부 탭 3: 시장(지수·금리·원자재·사건 확률) · 업종·실적 · Active ETF (12/8 12:25 석스님) ---------- */
-const DESK_TABS = [['market', '시장'], ['sector', '업종·실적'], ['etf', 'Active ETF']];
+const DESK_TABS = [['market', '시장'], ['sector', '실적'], ['etf', 'Active ETF']];   // 12/8 21:19 업종 흐름은 Brief 산업 풍향계에 있어 뺌 — 주소 #desk/sector는 그대로
 const DESK_OLD = {odds: 'market', earn: 'sector'};   // 옛 주소 #desk/odds·#desk/earn
 /* 다가오는 발표 달력 — 이번 주·다음 주 월~금 칸, 한국 시각 기준 날짜(장 뒤 발표는 다음 날 아침) */
 function earnCal(rows, ix) {
@@ -370,17 +370,34 @@ B.desk = (e, sub) => {
   const oq = ((d.o || {}).questions || []).slice(0, 10).map(q => { const isP = q.unit === '확률', v = isP ? q.now * 100 : q.now, hasH = d.ev && d.ev.history && d.ev.history[q.id];
     return `<li ${hasH ? `data-odds="${esc(q.id)}" data-q="${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, '').replace(/\s—.*$/, ''))}"` : ''}><span>${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, ''))}</span><b class="num">${isP ? fmt(v, 0) + '%' : fmt(v, 2) + (q.unit || '')}</b>${q.chg_1d_pp != null && isP ? `<small class="num ${cls(q.chg_1d_pp)}">하루 ${q.chg_1d_pp > 0 ? '+' : ''}${fmt(q.chg_1d_pp, 1)}%p</small>` : ''}${hasH ? '<span class="go">차트 ›</span>' : ''}</li>`; }).join('');
   const odds = oq ? `${R.odds ? `<p class="bf-read" data-g>${fillNums(R.odds, N)}</p>` : ''}<ul class="bf-odds">${oq}</ul><p class="note">예측시장(칼시·폴리마켓) · ${esc(((d.o || {}).updated) || '')} · 점수에 쓰지 않음. 기록이 있는 질문은 눌러서 추이.</p>` : '<p class="note">사건 확률 자료를 읽지 못했다.</p>';
-  const secR = ((d.sec || {}).list || []).map(s => `<tr data-sec="${esc(s.etf)}"><td>${esc(s.s)} <small>${esc(s.etf)}</small></td><td class="${cls(s.d1)}">${pct(s.d1, 1)}</td><td class="${cls(s.w1)}">${pct(s.w1, 1)}</td><td class="${cls(s.m1)}">${pct(s.m1, 1)}</td><td class="${cls(s.m3)}">${pct(s.m3, 1)}</td><td>${s.above200 ? '위' : '<span class="down">아래</span>'}</td></tr>`).join('');
-  const sector = secR ? `<table class="bf-tbl num"><tr><th>업종</th><th>하루</th><th>1주</th><th>1달</th><th>3달</th><th>200일선</th></tr>${secR}</table><p class="note">${esc(sdate((d.sec || {}).asof || ''))} 기준 · 줄을 누르면 기간별 수익률 막대(S&amp;P 500과 비교). 종목 단위 흐름은 <a href="#chart">Chart</a>.</p>` : '';
   const ec = d.ec, ix = ec ? Object.fromEntries(ec.cols.map((c, i) => [c, i])) : {}, today = ymd(kst(new Date()));
   const big = (ec ? ec.rows : []).filter(r => r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9), rec = B.earnRecent();
-  const earn = `<h2 class="sec">다가오는 발표 <small>TOP100·매출 예상 50억 달러 넘는 곳 · 2주 달력</small></h2>${earnCal(big, ix)}
-    <h2 class="sec">지난 발표 <small>서프라이즈(예상 대비)</small></h2>${rec.length ? B.earnTable(rec) : '<p class="note">이번 주 들어 발표를 마친 큰 회사가 아직 없다.</p>'}
-    <p class="note">Finnhub 실적 일정 · 어닝콜 해석은 <a href="/radar/">실적 레이더</a>.</p>`;
+  // 들어온 실적 — 최근 7일, 한국 시각 도착일 기준, 간단히(예상 대비만). 어닝콜 해석이 들어오면 아래 '어닝콜 핵심'에.
+  const arrive = r => { const us = r[ix.date]; return r[ix.hour] === 'amc' ? ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)) : us; };
+  const wk = ymd(new Date(kst(new Date()).getTime() - 7 * 864e5));
+  const got = big.filter(r => r[ix.epsActual] != null && arrive(r) >= wk && arrive(r) <= today).sort((a, b) => arrive(b).localeCompare(arrive(a)) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
+  const gotRow = r => { const a = surp(r[ix.epsActual], r[ix.epsEstimate]), b = surp(r[ix.revenueActual], r[ix.revenueEstimate]), dd = arrive(r);
+    return `<li data-tk="${esc(r[ix.symbol])}"><b class="tk">${esc(r[ix.symbol])}</b><span class="nm">${esc(NAME[r[ix.symbol]] || '')}</span><span class="dd">${dd === today ? '오늘' : esc(wdS(dd))}</span>
+      <span class="num">EPS <i class="${cls(a)}">${a == null ? '–' : pct(a, 1)}</i></span><span class="num">매출 <i class="${cls(b)}">${b == null ? '–' : pct(b, 1)}</i></span></li>`; };
+  const earn = `<h2 class="sec">들어온 실적 <small>최근 7일 · 예상 대비</small></h2>${got.length ? `<ul class="bf-got">${got.map(gotRow).join('')}</ul>` : '<p class="note">최근 7일 들어온 큰 회사 실적이 없다.</p>'}
+    <h2 class="sec">어닝콜 핵심</h2><div class="bf-calls"><p class="note">불러오는 중…</p></div>
+    <h2 class="sec">다가오는 발표</h2>${earnCal(big, ix)}`;
   const cur = DESK_TABS.some(t => t[0] === sub) ? sub : DESK_OLD[sub] || 'market';
   return `<div class="bf-chips bf-dtabs" role="tablist">${DESK_TABS.map(([k, n]) => `<button role="tab" data-dt="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>
     <div class="bf-pane" data-pane="market" ${cur === 'market' ? '' : 'hidden'}><h2 class="sec">미국 증시 현황 <small>풍향계가 정리한 어제 미국 증시 — 지수·금리·달러·원자재·오른 종목과 내린 종목</small></h2><div class="bf-wslot" data-wt="board"></div>${market}<h2 class="sec">사건 확률 <small>예측시장이 매긴 가능성</small></h2>${odds}</div>
-    <div class="bf-pane" data-pane="sector" ${cur === 'sector' ? '' : 'hidden'}><h2 class="sec">업종 흐름</h2>${sector}${earn}</div>`;
+    <div class="bf-pane" data-pane="sector" ${cur === 'sector' ? '' : 'hidden'}>${earn}</div>`;
+};
+/* 어닝콜 핵심 — 실적 레이더가 콜을 정리한 공개본(radar/briefs.json). 회사마다 핵심 3줄, 나머지는 접음 */
+B.calls = async root => {
+  const box = root.querySelector('.bf-calls'); if (!box) return;
+  let R = null; try { R = await get('../radar/briefs.json'); } catch (e) {}
+  const cut = ymd(new Date(kst(new Date()).getTime() - 30 * 864e5));
+  const L = ((R || {}).items || []).filter(x => (x.lines || []).length && String(x.call_date || '') >= cut).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)));
+  if (!L.length) { box.innerHTML = '<p class="note">최근 30일 정리된 어닝콜이 없다.</p>'; return; }
+  box.innerHTML = L.map(x => `<article class="bf-call" data-g><header><b>${esc(x.ko || x.ticker)}</b><small>${esc(x.ticker)} · ${esc(x.period || '')} · ${esc(sdate(x.call_date))}</small>${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}</header>
+    <ul>${x.lines.slice(0, 3).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${x.lines.length > 3 ? `<details><summary>더 보기</summary><ul>${x.lines.slice(3).map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}</article>`).join('')
+    + `<p class="note"><a href="/radar/">실적 레이더</a>에서 전체 해석.</p>`;
+  if (typeof gloss === 'function') gloss(box.parentNode);
 };
 window.BRIEF_BOARDS = B;
 })();

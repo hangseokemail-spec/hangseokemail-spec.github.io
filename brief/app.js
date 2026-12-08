@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'lens', 'flow', 'desk', 'chart'];  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=8').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=9').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -213,7 +213,7 @@ async function showFlow() {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t) {
-  await need('chart.js?v=4');
+  await need('chart.js?v=5');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens() {
@@ -225,13 +225,14 @@ async function showDesk(date, sub) {
   let e = null; try { e = await loadEd(date); } catch (err) {}
   const BB = await boards();
   if (!BB) { el.innerHTML = failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
-  el.innerHTML = `<p class="dateline"><b>Desk</b> · 숫자판 — 숫자 칸을 누르면 차트</p>${BB.desk(e, sub)}`;
+  el.innerHTML = `${BB.desk(e, sub)}`;
   const cur = (el.querySelector('[data-dt][aria-pressed=true]') || {}).dataset;
   const isEtf = sub === 'etf';
   el.querySelectorAll('[data-dt]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.dt === (isEtf ? 'etf' : (cur && cur.dt))); b.onclick = () => { location.hash = 'desk/' + b.dataset.dt; }; });
   if (isEtf) el.querySelectorAll('.bf-pane').forEach(p => p.hidden = true);
   etf.hidden = !isEtf;
   BB.bind(el); gloss(el);
+  if (BB.calls && !isEtf) BB.calls(el);
   const ws = el.querySelector('.bf-pane:not([hidden]) .bf-wslot'); if (ws && !isEtf) windIn(ws, ws.dataset.wt, 'desk');
   if (isEtf) { await need('models.js?v=3'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }

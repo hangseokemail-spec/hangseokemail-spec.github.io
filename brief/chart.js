@@ -1,7 +1,7 @@
 /* 석스 브리프 Chart 탭 — 종목을 고르는 곳 (2026-12-08 12:25·12:29 석스님 지시로 다시 짬)
    "오늘의 top10은 좀 더 보기 편한 구조로, 10개만, 종목 화면 열기는 위에 바로, 차트 탭이 어떤 정보를 줘야 할지 고민해서 다시"
    "차트는 매수 매도 top10을 같이 알려줘"
-   순서: ① 종목 화면 열기(맨 위) ② 매수 TOP10 · 매도 TOP10 카드(6개월 그래프 위에 매수 구간·손절·목표 / 10주·40주선) ③ 오늘 신고가·신저가와 그 까닭.
+   순서: ① 종목 화면 열기 ② 매수·매도 TOP10 작은 카드(티커·등락·6개월 그래프, 누르면 종목 화면 — 스크롤 없이 한 화면, 12/8 21:19) ③ 확인된 특이 사항만(추정 뺌).
    12/8 13:06 석스님: 섹터 흐름·산업 풍향계는 Brief '산업 풍향계' 탭으로(증시 풍향계 옆에서 같이 보게).
    시장 전체 판정(꼭지·바닥 점수)은 Brief 위험 바늘이 맡아 여기서는 뺐다(같은 숫자를 두 번 싣지 않음).
    읽는 곳(처음 누를 때만): ../chart/data/top10.json · index.json · why.json · sectors.json · live.json(장중 15분) — 옛 Seok's Picker 엔진 자료, chart/ 파일은 고치지 않음.
@@ -32,41 +32,38 @@
     const w = h && h.w; if (!w || !(w.c || []).length) return '';
     const cAll = w.c.slice(), c = cAll.slice(-26).concat(now != null ? [now] : []);
     const ma = n => { const out = []; for (let i = cAll.length - 26; i < cAll.length; i++) { const sl = cAll.slice(Math.max(0, i - n + 1), i + 1); out.push(sl.length >= n ? sl.reduce((x, y) => x + y, 0) / n : null); } return out; };
-    const W = 260, Hh = 74, P = 3;
-    let vals = c.slice(); const m10 = z ? null : ma(10), m40 = z ? null : ma(40);
-    if (z) vals = vals.concat([z.stop, ...(z.buy || []), ...(z.sell || [])].filter(v => v != null)); else vals = vals.concat((m40 || []).filter(v => v != null), (m10 || []).filter(v => v != null));
+    const W = 200, Hh = 46, P = 3;
+    let vals = c.slice(); const m40 = z ? null : ma(40);
+    if (z) vals = vals.concat([z.stop].filter(v => v != null)); else vals = vals.concat((m40 || []).filter(v => v != null));
     let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) hi = lo + 1; const pad = (hi - lo) * .06; lo -= pad; hi += pad;
     const X = i => (i / (c.length - 1) * (W - 2 * P) + P).toFixed(1), Y = v => (P + (1 - (v - lo) / (hi - lo)) * (Hh - 2 * P)).toFixed(1);
     const line = c.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
     let g = '';
-    if (z) { const b = (z.buy || []).filter(v => v != null), sl = (z.sell || []).filter(v => v != null);
-      if (sl.length) g += `<rect x="0" width="${W}" y="${Y(Math.max(...sl))}" height="${Math.max(2, Y(Math.min(...sl)) - Y(Math.max(...sl)))}" class="tz"/>`;
-      if (b.length) g += `<rect x="0" width="${W}" y="${Y(Math.max(...b))}" height="${Math.max(2, Y(Math.min(...b)) - Y(Math.max(...b)))}" class="bz"/>`;
-      if (z.stop != null) g += `<line x1="0" x2="${W}" y1="${Y(z.stop)}" y2="${Y(z.stop)}" class="sl"/>`;
-    } else { const ml = (a, k) => a.map((v, i) => v == null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(' ');
-      g += `<polyline points="${ml(m40, 40)}" class="m40"/><polyline points="${ml(m10, 10)}" class="m10"/>`; }
+    if (z) { if (z.stop != null) g += `<line x1="0" x2="${W}" y1="${Y(z.stop)}" y2="${Y(z.stop)}" class="sl"/>`; }
+    else { const ml = a => a.map((v, i) => v == null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(' '); g += `<polyline points="${ml(m40)}" class="m40"/>`; }
     return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="cs">${g}<polyline points="${line}" class="ln"/><circle cx="${X(c.length - 1)}" cy="${Y(c[c.length - 1])}" r="3" class="dt"/></svg>`;
   }
   const d1Of = t => { const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? x.c : null; };
-  function buyCards() {
-    const T = C.t10; if (!T || !(T.pool || []).length) return '<p class="empty">오늘의 매수 TOP10이 아직 없습니다.</p>';
+  const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
+    return `<a class="ch-card ${kind}" href="#chart/${encodeURIComponent(t)}" data-h="${esc(t)}" title="${esc(title)}">
+      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}</p><div class="gx" data-kind="${kind}"></div></a>`; };
+  function buyList() {
+    const T = C.t10; if (!T || !(T.pool || []).length) return [];
     const by = Object.fromEntries(T.pool.map(z => [z.t, z]));
     let L = (T.picks_close || []).map(t => by[t]).filter(Boolean);
     if (L.length < 10) L = L.concat(T.pool.filter(z => !L.includes(z)).sort((a, b) => ((a.tier === 'cand') - (b.tier === 'cand')) || ((b.pct || 0) - (a.pct || 0))));
-    return `<div class="ch-cards">${L.slice(0, 10).map((z, i) => { const b = (z.buy || []).filter(v => v != null), sl = (z.sell || []).filter(v => v != null), d1 = d1Of(z.t);
-      return `<a class="ch-card buy" href="#chart/${encodeURIComponent(z.t)}" data-h="${esc(z.t)}">
-      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(z.t)}</b><span class="vd ${VCLS[z.v] || ''}">${esc(z.v || '')}</span>${pxCell(z.t, z.close, d1)}</p>
-      <p class="nm">${esc(z.n || '')}</p><div class="gx" data-kind="buy"></div>
-      <p class="lv num"><em class="b">매수 ${b.map(money).join('~')}</em><em class="s">손절 ${money(z.stop)}</em>${sl.length ? `<em class="t">목표 ${money(Math.min(...sl))}~</em>` : ''}</p></a>`; }).join('')}</div>`;
+    return L.slice(0, 10);
+  }
+  function buyCards() {
+    const L = buyList(); if (!L.length) return '<p class="empty">오늘의 매수 TOP10이 아직 없습니다.</p>';
+    return `<div class="ch-cards">${L.map((z, i) => { const b = (z.buy || []).filter(v => v != null);
+      return tiny(z.t, i, 'buy', `${z.n || z.t} · ${z.v || ''}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close); }).join('')}</div>`;
   }
   function sellCards() {
     const L0 = ((C.idx || {}).list || []).filter(x => SELL.includes(x.v) && x.pr != null);
     if (!L0.length) return '<p class="empty">오늘 매도 판정 종목이 없습니다.</p>';
     const L = L0.sort((a, b) => (SELL.indexOf(a.v) - SELL.indexOf(b.v)) || ((a.pct ?? 50) - (b.pct ?? 50))).slice(0, 10);
-    return `<div class="ch-cards">${L.map((x, i) => `<a class="ch-card sell" href="#chart/${encodeURIComponent(x.t)}" data-h="${esc(x.t)}">
-      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(x.t)}</b><span class="vd ${VCLS[x.v] || 'down'}">${esc(x.v)}</span>${pxCell(x.t, x.pr, x.c)}</p>
-      <p class="nm">${esc(x.n || '')}</p><div class="gx" data-kind="sell"></div>
-      <p class="lv num"><em>${esc(x.p || '')}</em>${x.r1 != null ? `<em>1달 <i class="${cls(x.r1)}">${pct(x.r1, 1)}</i></em>` : ''}${x.h52 != null ? `<em>고점 대비 <i class="${cls(x.h52)}">${pct(x.h52, 1)}</i></em>` : ''}</p></a>`).join('')}</div>`;
+    return `<div class="ch-cards">${L.map((x, i) => tiny(x.t, i, 'sell', `${x.n || x.t} · ${x.v}${x.r1 != null ? ` · 1달 ${pct(x.r1, 1)}` : ''}`, x.c, x.pr)).join('')}</div>`;
   }
   function drawCards(el) {
     const T = C.t10, by = T ? Object.fromEntries((T.pool || []).map(z => [z.t, z])) : {}, ix = Object.fromEntries((((C.idx || {}).list) || []).map(x => [x.t, x]));
@@ -74,12 +71,13 @@
       const h = await getH(t), buy = g.dataset.kind === 'buy', z = buy ? by[t] : null, q = liveQ(t), now = q ? q[0] : buy ? (z || {}).close : (ix[t] || {}).pr;
       g.innerHTML = cardSvg(h, now, z) || '<span class="nog">그래프 자료 없음</span>'; });
   }
+  // 신고가·신저가 가운데 원인이 기사·회사 발표로 확인된 것만(‘뚜렷한 개별 뉴스 없음’·‘추정’은 뺌) — 12/8 21:19 석스님
   function moves() {
-    const W = C.why; if (!W || !((W.nh || []).length || (W.nl || []).length)) return '';
-    const row = (x, k) => `<li><a href="#chart/${encodeURIComponent(x.t)}" class="${k}"><b>${esc(x.t)}</b></a><span data-g>${esc(x.line || '')}</span></li>`;
-    const blk = (L, k, name) => L.length ? `<details class="ch-why" ${k === 'up' ? 'open' : ''}><summary><b class="${k}">${name} ${L.length}</b> <small>${L.slice(0, 6).map(x => esc(x.t)).join(' · ')}${L.length > 6 ? ' …' : ''}</small></summary><ul>${L.map(x => row(x, k)).join('')}</ul></details>` : '';
-    return `<h2 class="sec">오늘 움직인 종목과 까닭 <small>${esc(sdate(W.asof))} 52주 신고가·신저가 · 기사로 확인한 원인(없으면 '추정')</small></h2>
-      <div class="ch-moves">${blk(W.nh || [], 'up', '신고가')}${blk(W.nl || [], 'down', '신저가')}</div>`;
+    const W = C.why; if (!W) return '';
+    const sure = x => x && x.line && !/뚜렷한 개별 뉴스 없음|추정/.test(x.line);
+    const L = [...(W.nh || []).filter(sure).map(x => ({...x, k: 'up', w: '신고가'})), ...(W.nl || []).filter(sure).map(x => ({...x, k: 'down', w: '신저가'}))];
+    if (!L.length) return '';
+    return `<h2 class="sec">확인된 특이 사항 <small>${esc(sdate(W.asof))}</small></h2><ul class="ch-odd">${L.map(x => `<li><a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b><i class="${x.k}">${x.w}</i></a><span data-g>${esc(x.line)}</span></li>`).join('')}</ul>`;
   }
   function form() {
     return `<form class="ch-find" autocomplete="off"><label for="ch-q">종목 화면 열기</label><input id="ch-q" name="q" placeholder="티커 (예: NVDA)" maxlength="12" autocapitalize="characters" spellcheck="false"><button type="submit">열기</button></form>`;
@@ -99,16 +97,15 @@
     await load();
     if (!C.t10 && !C.idx) { el.innerHTML = '<div class="empty">차트 자료를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
     const asof = (C.t10 || {}).asof || (C.idx || {}).asof;
-    const lv = C.live && C.live.at ? ` · 장중 가격 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})} 기준(15~30분 늦음)` : '';
-    el.innerHTML = `${form()}
-      <p class="dateline ch-date"><b>Chart</b> · 종목을 고르는 곳 — ${esc(sdate(asof))} 종가 판정(Seok's Picker 엔진, 화~토 06:35)${esc(lv)}</p>
+    const lv = C.live && C.live.at ? ` · 장중 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}` : '';
+    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}</p></div>
       <div class="bf-chips ch-side" role="tablist"><button data-side="buy" aria-pressed="true">매수 TOP10</button><button data-side="sell" aria-pressed="false">매도 TOP10</button></div>
       <div class="ch-two" data-side="buy">
-        <section class="buy"><h2 class="sec">매수 TOP10 <small>살 자리에 온 종목 · 6개월 주가 위에 <i class="k b">매수 구간</i> <i class="k s">손절선</i> <i class="k t">목표</i></small></h2>${buyCards()}</section>
-        <section class="sell"><h2 class="sec">매도 TOP10 <small>팔 신호가 켜진 종목 · 점수 낮은 순 · <i class="k m1">10주선(≈50일)</i> <i class="k m4">40주선(≈200일)</i></small></h2>${sellCards()}</section>
+        <section class="buy"><h2 class="sec">매수 TOP10</h2>${buyCards()}</section>
+        <section class="sell"><h2 class="sec">매도 TOP10</h2>${sellCards()}</section>
       </div>
       ${moves()}
-      <p class="note bf-foot">판정은 규칙(추세·상대 강도·변동성)으로 종가에 한 번 낸다 — 권유가 아니라 기술적 신호다. 시장 전체의 급락 위험은 <a href="#brief/pulse">Brief 맥박</a>, 업종·산업 흐름은 <a href="#brief/ind">Brief 산업 풍향계</a>.</p>`;
+      <p class="note bf-foot">규칙(추세·상대 강도·변동성)으로 낸 기술적 신호, 권유 아님. 카드를 누르면 종목 화면.</p>`;
     el.querySelector('.ch-find').onsubmit = ev => { ev.preventDefault(); const q = ev.target.q.value.trim(); if (q) location.hash = 'chart/' + encodeURIComponent(q.toUpperCase()); };
     gloss(el);
     drawCards(el);
