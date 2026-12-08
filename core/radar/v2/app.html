@@ -200,6 +200,30 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 .tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th{text-align:left;font-size:12.5px;color:var(--faint);padding:8px;border-bottom:1px solid var(--line)}
 .tbl td{padding:10px 8px;border-bottom:1px solid var(--soft)}.tbl tr{cursor:pointer}.tbl tbody tr:hover{background:var(--soft)}
 .items.place .tx{font-size:15.5px}
+.bwhat{margin:18px 0 6px;padding:14px 18px;background:#fff8ec;border:1px solid #f3dfb8;border-radius:14px;font-size:15px;line-height:1.75;color:var(--ink);word-break:keep-all;text-align:justify;text-align-last:left}
+.bwhat>b:first-child{display:block;font-size:13px;color:var(--amber);margin-bottom:2px}
+.bh{font-size:19px;margin:26px 0 10px;color:var(--ink)}.bh small{display:block;font-size:12.5px;font-weight:500;color:var(--faint);margin-top:2px}
+.bks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.bk{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:#fff;cursor:pointer;min-width:0;overflow:hidden;transition:box-shadow .15s}.bk:hover{box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.bk header{display:flex;gap:12px;align-items:flex-start}.bk header>div:nth-child(2){flex:1;min-width:0}
+.bk h3{margin:0;font-size:19px;font-weight:800;color:var(--ink)}.bk header small{display:block;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.bk .rk{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.bk .sc{text-align:right;flex:none}.bk .sc b{display:block;font-size:30px;font-weight:800;line-height:1}.bk .sc small{font-size:12px;font-weight:700}
+.bk.hot .sc{color:#c2410c}.bk.warm .sc{color:#d97706}.bk.mild .sc{color:var(--sub)}
+.bk .hb{height:6px;border-radius:3px;background:var(--soft);margin:12px 0 10px;overflow:hidden}.bk .hb i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#c2410c)}
+.bk .bwy{margin:0;font-size:15px;line-height:1.75;color:var(--ink);word-break:keep-all;text-align:justify;text-align-last:left}
+.bk .say{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:14px;line-height:1.65;color:var(--sub)}
+.bk .say li{margin:3px 0;word-break:keep-all;text-align:justify;text-align-last:left}.bk .say b{color:var(--ink);margin-right:4px}
+.bk .go{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--blue)}
+.bflow{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:4px 2px 10px}
+.bflow .col{display:flex;flex-direction:column;gap:6px;flex:none}.bflow .ar{color:var(--faint);font-size:18px;flex:none}
+.bn{display:block;min-width:92px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;cursor:pointer}
+.bn b{display:block;font-size:14.5px;color:var(--ink)}.bn small{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.bn.hot{background:#c2410c;border-color:#c2410c}.bn.hot b,.bn.hot small{color:#fff}
+.bn.warm{background:#fde2b8;border-color:#f6c27a}.bn.mild{background:#fff7e6;border-color:#f3dfb8}.bn.none{background:var(--soft);border-style:dashed}
+.beasy{margin:6px 0 0;font-size:13.5px;color:var(--sub)}
+.bmap{margin:22px 0 0;border-top:1px solid var(--line);padding-top:12px}.bmap summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--blue)}
+@media (max-width:640px){.bflow{flex-direction:column;align-items:stretch}.bflow .ar{transform:rotate(90deg);align-self:center}.bflow .col{flex-direction:row;flex-wrap:wrap}.bn{flex:1}}
 .mapbox{overflow-x:auto;border:1px solid var(--line);border-radius:16px;padding:6px 4px;background:#fcfcfd}
 .mapbox{margin:0 calc(50% - 50vw);border-radius:0;border-left:0;border-right:0;padding:6px 0}
 .mapbox svg{display:block;margin:0 auto;max-width:none}
@@ -576,7 +600,7 @@ function mapSVG(chainId) {
       + `<text x="14" y="45" font-size="12" fill="#6e6e73">${esc(cos.join(' · ').slice(0, 24))}${esc(more)}</text>`
       + `<text x="14" y="61" font-size="12" fill="#1d1d1f">${a.rep.length ? `발표 ${a.rep.length}곳 · ${STW[a.state]}` : '아직 발표 전'}</text>`
       + (val ? `<text x="${bw - 12}" y="61" text-anchor="end" font-size="13" font-weight="800" fill="${COL[a.state]}">${esc(val)}</text>` : '')
-      + ol + `</g>`;
+      + ol + `</g></g>`;
   });
   return `<div class="mapbox"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(ch.name)} 공급 지도"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b0b0b8"/></marker><marker id="ahk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d1d1f"/></marker></defs>`
     + `<text x="15" y="22" font-size="12.5" fill="#86868b">← 공급 쪽 (물건을 만드는 곳)</text><text x="${W - 15}" y="22" text-anchor="end" font-size="12.5" fill="#86868b">수요 쪽 (돈을 내는 곳) →</text>`
@@ -720,13 +744,14 @@ function mapSVG3(chainId) {
   Object.entries(pos).forEach(([id, p]) => {
     const a = aggs[id]; if (!a) return;
     const st = nodeStats(a), col = COL3[a.state];
-    const tops = a.ms.slice(0, 3).map(c => { const y = (c.numbers || {}).rev_yoy; return `${c.ko}${y != null && c.status === 'reported' ? ' ' + (y > 0 ? '+' : '') + Math.round(y) + '%' : ''}`; });
+    const tops = a.ms.slice(0, 2).map(c => { const y = (c.numbers || {}).rev_yoy; return `${c.ko}${y != null && c.status === 'reported' ? ' ' + (y > 0 ? '+' : '') + Math.round(y) + '%' : ''}`; });
     const cos = tops.length ? tops.join(' · ') : a.priv.map(t => ({ANT: 'Anthropic', OPENAI: 'OpenAI', XAI: 'xAI'}[t] || t)).join(' · ');
     const ol = (outs[id] || []).filter(o => o[1]).slice(0, 3).map(([b, t], k) => {
       const ex = (ce[id + '>' + b] || []).find(x => x.ok); const to = aggs[b] ? (aggs[b].nd.short || aggs[b].nd.name) : b;
       return `<text x="12" y="${132 + k * 18}" font-size="12" fill="#1d1d1f"><tspan fill="#0071e3" font-weight="700">→ ${esc(to)}</tspan> ${esc(t)}${ex && (to + t).length < 16 ? `<tspan fill="${CONF}"> ✓${esc(shortCo(ex.sup))}→${esc(shortCo(ex.cus))}</tspan>` : ''}</text>`;
     }).join('');
-    nodes += `<g class="mnode" data-key="${esc(a.key)}" transform="translate(${p.x},${p.y})" style="cursor:pointer"><rect width="${bw}" height="${p.h}" rx="16" fill="#fff" stroke="${col}" stroke-width="${a.state === 'none' ? 1.5 : 2.4}"/>`
+    const cid = 'cp-' + id.replace(/[^a-z0-9_-]/gi, '');
+    nodes += `<g class="mnode" data-key="${esc(a.key)}" transform="translate(${p.x},${p.y})" style="cursor:pointer"><clipPath id="${cid}"><rect x="4" width="${bw - 8}" height="${p.h}"/></clipPath><rect width="${bw}" height="${p.h}" rx="16" fill="#fff" stroke="${col}" stroke-width="${a.state === 'none' ? 1.5 : 2.4}"/><g clip-path="url(#${cid})">`
       + `<rect width="${bw}" height="6" rx="3" fill="${col}" opacity="${a.state === 'none' ? .3 : .9}"/>`
       + `<text x="12" y="30" font-size="16.5" font-weight="800" fill="#1d1d1f">${esc(a.nd.short || a.nd.name)}</text>`
       + (a.bott ? `<rect x="${bw - 50}" y="14" width="40" height="20" rx="6" fill="#1d1d1f"/><text x="${bw - 30}" y="28.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">병목</text>` : '')
@@ -734,7 +759,7 @@ function mapSVG3(chainId) {
         : `<text x="12" y="64" font-size="15" font-weight="700" fill="#86868b">${a.ms.length ? '이번 분기 발표 전' : '비상장'}</text>`)
       + `<text x="12" y="99" font-size="12" fill="#1d1d1f">${a.rep.length ? `발표 ${a.rep.length}/${a.ms.length}곳 · 공급 부족 ${a.short}곳 · 전망↑ ${st.up}곳` : ''}</text>`
       + `<text x="12" y="116" font-size="11.5" fill="#6e6e73">${esc(cos.slice(0, 34))}</text>`
-      + ol + `</g>`;
+      + ol + `</g></g>`;
   });
   return `<div class="mapbox"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(ch.name)} 공급 지도"><defs>${[['g', '#b0b0b8'], ['k', '#1d1d1f'], ['b', CONF]].map(([k, c]) => `<marker id="a${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`
     + `<text x="15" y="20" font-size="12.5" fill="#86868b">← 공급 쪽 (물건을 만드는 곳)</text><text x="${W - 15}" y="20" text-anchor="end" font-size="12.5" fill="#86868b">수요 쪽 (돈을 내는 곳) →</text>`
@@ -762,21 +787,65 @@ function openDrawer(key) {
   d.querySelectorAll('[data-k]').forEach(x => x.onclick = ev => { ev.preventDefault(); openDrawer(x.dataset.k); });
   document.querySelectorAll('.mnode').forEach(g => g.classList.toggle('sel', g.dataset.key === key));
 }
+
+/* ---------- 병목 판 4판 (12/8 21:35 석스님 "한눈에 안 들어오고 의미 전달이 약함 — 뭐가 병목인지 이해시켜 줘") ----------
+   병목 = 돈(수요)은 넘치는데 물건이 모자라 줄을 서는 곳. 숫자 네 가지로 점수(0~100)를 매겨 좁은 순서로 보여 준다:
+   ① '공급이 모자란다'고 말한 회사 비율 40 ② 매출 증가가 더 빨라진 회사 비율 20 ③ 마진이 오른 회사 비율 20(값을 올려도 팔림) ④ 전망을 올린 회사 비율 20 */
+function bottScore(a) {
+  const n = a.rep.length; if (!n) return null;
+  const r = f => a.rep.filter(f).length / n;
+  const shortR = a.short / n, accR = a.acc / n, gmR = r(c => ((c.numbers || {}).gm_chg_bp || 0) > 0), upR = r(c => (c.numbers || {}).guide_dir === 'raise' || (c.guide || []).some(g => g.vs_prev === '올림'));
+  return {score: Math.round(40 * shortR + 20 * accR + 20 * gmR + 20 * upR), shortR, accR, gmR, upR};
+}
+const BLV = s => s == null ? ['발표 전', 'none'] : s >= 70 ? ['가장 좁음', 'hot'] : s >= 50 ? ['좁아지는 중', 'warm'] : s >= 30 ? ['보통', 'mild'] : ['여유', 'cool'];
+function bottWhy(a, b) {
+  const st = nodeStats(a), n = a.rep.length, L = [];
+  L.push(`발표한 ${n}곳 중 <b>${a.short}곳</b>이 "공급이 모자란다"고 했다.`);
+  if (st.yoy != null) L.push(`매출은 1년 전보다 <b>${st.yoy > 0 ? '+' : ''}${Math.round(st.yoy)}%</b>${st.prev != null ? (st.yoy > st.prev + 1 ? ` — 지난 분기(${Math.round(st.prev)}%)보다 더 빨라졌다.` : st.yoy < st.prev - 1 ? ` — 지난 분기(${Math.round(st.prev)}%)보다는 느려졌다.` : ` — 지난 분기와 비슷하다.`) : '.'}`);
+  if (b.gmR >= .5) L.push('마진이 올랐다 — 값을 올려도 팔린다는 뜻이다.');
+  if (b.upR >= .5) L.push('다음 분기 전망도 올렸다.');
+  return L.join(' ');
+}
+function bottCard(a, rank) {
+  const b = a.b, [lv, k] = BLV(b.score);
+  const says = a.rep.filter(c => c.signal && c.signal.say).sort((x, y) => (y.signal.short_supply ? 1 : 0) - (x.signal.short_supply ? 1 : 0)).slice(0, 2);
+  return `<article class="bk ${k}" data-key="${esc(a.key)}"><header><span class="rk">${rank}</span><div><h3>${esc(a.nd.name)}</h3><small>${esc(a.nd.role || '')}</small></div>`
+    + `<div class="sc"><b>${b.score}</b><small>${lv}</small></div></header><div class="hb"><i style="width:${b.score}%"></i></div>`
+    + `<p class="bwy">${bottWhy(a, b)}</p>`
+    + (says.length ? `<ul class="say">${says.map(c => `<li><b>${esc(c.ko)}</b> ${esc(c.signal.say)}</li>`).join('')}</ul>` : '')
+    + `<p class="go">회사 ${a.ms.length}곳 숫자 보기 ›</p></article>`;
+}
+function bottFlow(chainId, aggs) {
+  const ch = chainDef(chainId); if (!ch) return '';
+  const by = Object.fromEntries(aggs.map(a => [a.nd.id, a]));
+  return `<div class="bflow">${ch.steps.map((st, i) => `${i ? '<span class="ar">→</span>' : ''}<div class="col">${st.nodes.map(nd => { const a = by[nd.id]; if (!a) return ''; const [lv, k] = BLV(a.b ? a.b.score : null);
+    return `<button class="bn ${k}" data-key="${esc(a.key)}"><b>${esc(nd.short || nd.name)}</b><small>${a.b ? a.b.score + ' · ' + lv : a.ms.length ? '발표 전' : '비상장'}</small></button>`; }).join('')}</div>`).join('')}</div>`;
+}
+function bottBoard(chainId) {
+  const aggs = chainAggs(chainId).flat().map(a => Object.assign(a, {b: bottScore(a)}));
+  const ranked = aggs.filter(a => a.b && a.rep.length).sort((x, y) => y.b.score - x.b.score || y.rep.length - x.rep.length);
+  const top = ranked.filter(a => a.b.score >= 50 && a.rep.length >= 2).slice(0, 3), show = top.length ? top : ranked.slice(0, 2);
+  const nm = a => a.nd.short || a.nd.name;
+  const head = !ranked.length ? '이번 분기 발표가 아직 없다' : top.length ? `지금 가장 좁은 곳은 ${nm(top[0])}${top.length > 1 ? ` — 다음은 ${top.slice(1).map(nm).join('·')}` : ''}` : `뚜렷하게 막힌 곳은 아직 없다 — 그나마 좁은 곳은 ${nm(ranked[0])}`;
+  const easy = ranked.filter(a => a.b.score < 30).map(nm);
+  return {head, aggs, html: `<div class="bwhat"><b>병목이란?</b> 돈(수요)은 넘치는데 물건이 모자라 줄을 서는 곳이다. 이런 곳은 값을 올려도 팔리고, 공장을 늘리는 데 몇 년이 걸려 <b>이익이 가장 크게 남는다</b>. 공급이 따라잡기 시작하면(증설 완료·재고 증가·가격 인하) 병목이 풀리는 신호다.</div>`
+    + `<h2 class="bh">좁은 순서 <small>점수 = 공급 부족 말한 비율 40 + 매출 가속 20 + 마진 상승 20 + 전망 상향 20</small></h2><div class="bks">${show.map((a, i) => bottCard(a, i + 1)).join('')}</div>`
+    + `<h2 class="bh">돈이 흐르는 길 <small>왼쪽(돈을 내는 곳)에서 오른쪽(물건을 만드는 곳)으로 · 색이 진할수록 좁음 · 누르면 회사</small></h2>${bottFlow(chainId, aggs)}`
+    + (easy.length ? `<p class="beasy">여유 있는 곳: ${esc(easy.join('·'))} — 물건이 모자라지 않아 값 결정권이 약하다.</p>` : '')};
+}
 function home(chainId) {
   chainId = chainId || 'ai_infra';
-  const ch = chainDef(chainId);
-  const flat = chainAggs(chainId).flat(), ups = flat.filter(a => a.state === 'up'), bots = flat.filter(a => a.bott).map(a => a.nd.short || a.nd.name);
-  const wait = flat.filter(a => a.state === 'none' && a.ms.length).map(a => a.nd.short || a.nd.name);
-  const allRep = flat.reduce((s, a) => s + a.rep.length, 0), allN = flat.reduce((s, a) => s + a.ms.length, 0);
-  const head = ups.length ? `매출 성장이 빨라진 마디 ${ups.length}곳 — ${ups.map(a => a.nd.short || a.nd.name).join('·')}` : '매출 성장이 빨라진 마디가 아직 없다';
+  const ch = chainDef(chainId), B = bottBoard(chainId);
+  const allRep = B.aggs.reduce((s, a) => s + a.rep.length, 0), allN = B.aggs.reduce((s, a) => s + a.ms.length, 0);
   const H = [menuHTML('')];
-  H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">병목 판 · ${esc(ch ? ch.name : '')} · 회사 ${allN}곳 중 ${allRep}곳 이번 분기 발표</div><h1 style="font-size:26px">${esc(head)}</h1>`
-    + `<div class="bs">${esc([bots.length ? `공급 부족을 말한 마디: ${bots.join('·')}` : '', wait.length ? `아직 발표 전: ${wait.join('·')}` : ''].filter(Boolean).join(' · '))}</div></div>${chainPicker(chainId, '')}${boardLegend()}</div>`);
-  H.push(mapSVG3(chainId));
-  H.push(`<div class="wrap"><p class="how" style="margin-top:8px">상자를 누르면 오른쪽에 그 마디 회사들의 숫자·이번 분기 실에 남긴 말·주고받는 곳이 나온다. 굵은 파란 선은 10-K 공시로 확인된 실제 거래.</p></div>`);
-  H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · '병목'은 지금은 공급 부족 언급으로 셈(API 카드가 들어오면 완판 기간·증설 숫자로)</div></footer>`);
+  H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">병목 판 · ${esc(ch ? ch.name : '')} · 회사 ${allN}곳 중 ${allRep}곳 이번 분기 발표</div><h1 style="font-size:26px">${esc(B.head)}</h1>`
+    + `${ch && ch.question ? `<div class="bs">${esc(ch.question)}</div>` : ''}</div>${chainPicker(chainId, '')}${B.html}`
+    + `<details class="bmap"><summary>자세한 공급 지도 — 마디마다 회사·숫자·거래선</summary>${boardLegend()}</details></div>`);
+  H.push(`<div class="bmapbox" hidden>${mapSVG3(chainId)}<div class="wrap"><p class="how" style="margin-top:8px">상자를 누르면 그 마디 회사들의 숫자·실에 남긴 말·주고받는 곳. 굵은 파란 선은 10-K 공시로 확인된 실제 거래.</p></div></div>`);
+  H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · '공급 부족'은 회사가 콜에서 한 말로 셈</div></footer>`);
   $('#view').innerHTML = H.join('');
-  document.querySelectorAll('.mnode').forEach(g => g.addEventListener('click', () => openDrawer(g.dataset.key)));
+  const dm = $('.bmap'), mb = $('.bmapbox'); if (dm && mb) dm.addEventListener('toggle', () => { mb.hidden = !dm.open; });
+  document.querySelectorAll('.mnode,.bk[data-key],.bn[data-key]').forEach(g => g.addEventListener('click', () => openDrawer(g.dataset.key)));
 }
 
 const stamp = t => { const m = String(t || '').match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${+m[1]}/${+m[2]} ${m[3]}:${m[4]}` : ''; };
