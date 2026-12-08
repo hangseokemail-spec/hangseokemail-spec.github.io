@@ -108,21 +108,31 @@ def customs(errs):
     key = os.environ.get('DATA_GO_KR_KEY', '').strip()
     if not key:
         return 0, '키 없음'
+    # 12/8 B: 전년비(kr_exp)에 13개월↑이 필요해 24개월을 1년 구간 둘로 나눠 받는다(한 번 조회는 1년 이내)
     t = feed.now().date().replace(day=1)
-    end = (t - dt.timedelta(days=1)).strftime('%Y%m')
-    start = (t.replace(year=t.year - 1)).strftime('%Y%m')
+    e1 = t - dt.timedelta(days=1)                       # 지난달
+    s1 = dt.date(e1.year - 1, e1.month, 1) + dt.timedelta(days=32)
+    s1 = s1.replace(day=1)                              # 지난달 포함 12개월의 첫 달
+    e0 = s1 - dt.timedelta(days=1)
+    s0 = s1.replace(year=s1.year - 1)
+    spans = [(s0.strftime('%Y%m'), e0.strftime('%Y%m')), (s1.strftime('%Y%m'), e1.strftime('%Y%m'))]
     n = 0
     for hs, desc in HS.items():
-        url = ('https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
-               + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}')
-        try:
-            x = feed.get(url, raw=True).decode('utf-8', 'ignore')
-        except Exception as e:  # noqa
-            errs.append(f'customs {hs}: {e}'[:120])
-            continue
-        if '<resultCode>00' not in x:
-            msg = (re.findall(r'<returnAuthMsg>(.*?)</returnAuthMsg>|<resultMsg>(.*?)</resultMsg>', x) or [('', '응답 이상')])[0]
-            errs.append(f'customs {hs}: {"".join(msg)[:80]}')
+        x = ''
+        for start, end in spans:
+            url = ('https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
+                   + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}')
+            try:
+                y = feed.get(url, raw=True).decode('utf-8', 'ignore')
+            except Exception as e:  # noqa
+                errs.append(f'customs {hs} {start}: {e}'[:120])
+                continue
+            if '<resultCode>00' not in y:
+                msg = (re.findall(r'<returnAuthMsg>(.*?)</returnAuthMsg>|<resultMsg>(.*?)</resultMsg>', y) or [('', '응답 이상')])[0]
+                errs.append(f'customs {hs} {start}: {"".join(msg)[:80]}')
+                continue
+            x += y
+        if not x:
             continue
         tot = {}
         for it in re.findall(r'<item>(.*?)</item>', x, re.S):
@@ -134,7 +144,7 @@ def customs(errs):
         rows = [{'date': f'{y[:4]}-{y[5:]}-01', 'value': v, 'known_at': feed.now().isoformat(timespec='seconds')} for y, v in sorted(tot.items())]
         sid = f'customs:exp_hs{hs}'
         n += ledger.put_series(sid, rows)
-        ledger.register(sid, src='customs', unit='달러', freq='월', axis=['semi'], history='최근 13개월부터 쌓음',
+        ledger.register(sid, src='customs', unit='달러', freq='월', axis=['semi'], history='최근 24개월부터 쌓음',
                         note=f'한국 {desc} 수출(HS {hs}) — known_at은 받은 시각(발표는 다음 달 중순)')
     return n, 'ok'
 

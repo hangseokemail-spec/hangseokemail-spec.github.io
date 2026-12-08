@@ -133,7 +133,7 @@ def card_semi():
     ex = S('customs:exp_hs8542')
     ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
-                'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 키 등록 뒤 채워짐'})
+                'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 품목별 수출입실적(월, 24개월 받음) — 발표는 다음 달 중순'})
     dr = [r for r in S('dram:ddr5_16gb_2gx8_4800_5600') if isinstance(r.get('value'), (int, float))]
     dv, span = None, 0
     if len(dr) >= 2:  # 12/8 점선면-2: 기록이 12/2부터라 13주 대신 4주(쌓인 만큼) 변화로 '임시'
