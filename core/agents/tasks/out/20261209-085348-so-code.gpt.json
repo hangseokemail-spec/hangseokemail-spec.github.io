@@ -1,0 +1,85 @@
+{
+ "id": "20261209-085348-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-085348-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T08:55:59+09:00",
+ "finished": "2026-12-09T08:56:45+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 발행 전 관문이 잠금과 연결되지 않고, 풍향계 갱신은 CSV의 다른 칸을 덮거나 중간 실패 뒤 파일 간 불일치를 남길 수 있습니다. 아래 의견은 제공된 diff를 기준으로 했으며, 서버 작업 지침과 실행기 동작은 명령 실행 환경 오류로 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/tools/fresh_propagate.py · wind()의 db.csv 갱신",
+    "issue": "날짜 행에서 기존 VIX 값과 같은 숫자가 처음 나오는 칸을 바꿉니다. VIX보다 앞선 열에 같은 값이 있으면 그 열을 덮고 VIX는 그대로 남습니다. 기존 VIX가 21.680처럼 다른 형식으로 저장돼 있어도 교체 없이 성공 처리합니다.",
+    "suggest": "기존 CSV 스키마에서 날짜와 VIX 열을 찾아 해당 셀만 바꾸세요. 대상 행이나 열을 찾지 못하면 파일을 쓰기 전에 오류로 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · wind()의 숫자판 치환 및 저장 순서",
+    "issue": "정규식은 공백 없는 첫 번째 vix 객체를 골라 씁니다. 공백이 있는 정상 JSON에서는 숫자판 쓰기를 건너뛰면서 코멘트와 CSV는 수정하고 성공으로 기록합니다. 반대로 숫자판을 먼저 쓴 뒤 CSV 쓰기에서 실패하면 다음 실행은 종가가 같다는 이유로 종료해 CSV가 복구되지 않습니다.",
+    "suggest": "파싱한 JSON의 indices.vix를 갱신하고 대상 파일별 변경 내용을 모두 검증한 뒤 임시 파일과 원자적 교체로 저장하세요. 중간 실패 후에는 숫자판 종가가 이미 같아도 코멘트와 CSV를 다시 대조해 복구할 수 있게 하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json · fresh-gate-brief / core/tools/fresh_propagate.py · gate()",
+    "issue": "08:15 점검과 08:20 잠금 사이에 의존성이 없습니다. 필수 값이 비어 있거나 재무부 재조회가 실패해도 gate()는 0으로 끝납니다. 재조회가 성공해도 최초에 읽은 rows로 결과를 저장해 관문 기록에는 계속 미충족으로 남습니다.",
+    "suggest": "재조회가 끝나면 결과 파일을 다시 읽어 상태를 계산하고, brief-lock이 당일 최종 상태를 소비하도록 연결하세요. 정상 지연이 허용되는 OAS와 잠금을 보류해야 하는 필수 항목을 구분하고, 타임아웃이나 재조회 실패도 상태 파일에 기록하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · brief()의 표시값 비교",
+    "issue": "표시 문자열 d가 같으면 기준일이나 원값이 바뀌어도 건너뜁니다. 전 거래일과 같은 종가가 들어오거나 반올림 뒤 같은 값으로 보이면 발행판에 이전 기준일이 남습니다. 반대로 후보가 기존 값보다 오래됐거나 stale이어도 표시값이 다르면 채택합니다.",
+    "suggest": "기준일과 신선도 상태로 후보를 먼저 검증하고, 값과 기준일·신선도 메타데이터를 함께 비교하세요. 같은 표시값으로 새 관측일이 들어오는 경우와 오래된 후보가 반환되는 경우를 검증하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · wind()의 등락 재계산과 코멘트 치환",
+    "issue": "등락이 하락에서 상승으로 바뀌어도 절댓값 퍼센트만 교체해 코멘트에 ‘내렸다’가 남습니다. spark에 직전 종가가 없고 기존 chg도 비어 있으면 revised 문구를 만들 때 None과 0을 비교해 실패합니다.",
+    "suggest": "직전 거래일 종가를 날짜가 붙은 데이터에서 확인해 등락을 계산하세요. 기준값이 없으면 오류 상태를 남기고, 방향이 바뀌면 자동 문장 치환을 보류하고 전략실에 수정판을 요청하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · pool_vix()와 wind()의 final 처리",
+    "issue": "풀에서 날짜만 맞는 값이면 출처나 확정 여부를 확인하지 않고 풍향계 값을 덮은 뒤 야후 최종 종가로 표기합니다. 종가가 같은 확정값이 들어온 경우에는 일찍 종료해 기존 final=false가 남습니다.",
+    "suggest": "풀의 출처와 확정 조건을 확인한 후보만 채택하고 기존 확정값의 우선순위를 보존하세요. 종가가 같아도 후보가 확정값이면 final과 출처를 갱신할 수 있게 하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · brief()의 flips 처리와 letter()",
+    "issue": "brief --dry에서도 부호가 바뀌면 전략실 편지 파일을 씁니다. 일반 실행에서는 같은 미해결 건을 다음 예약 회차마다 다시 편지로 보냅니다.",
+    "suggest": "편지 쓰기를 dry 조건으로 막고, 발행판 날짜·토큰·후보 값으로 미해결 건을 식별해 같은 변경을 한 번만 알리세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · gate()의 pulled.tail / core/runner/jobs.json · fresh-gate-brief.commit.paths",
+    "issue": "하위 프로세스의 표준 출력과 표준 오류 끝부분을 그대로 공개 저장소에 커밋하는 경로가 생깁니다. 하위 명령이 인증 정보가 담긴 URL이나 민감한 응답을 오류로 출력하면 함께 저장될 수 있습니다. 실제로 그런 출력이 발생하는지는 diff에서 확인할 수 없습니다.",
+    "suggest": "공개 상태 파일에는 종료 코드와 미리 정의한 오류 분류만 넣으세요. 상세 진단이 필요하면 비공개 서버 로그에 남기세요.",
+    "severity": "mid",
+    "confidence": 86
+   },
+   {
+    "where": "core/tools/fresh_propagate.py · rj()와 brief()의 resolve 오류 처리",
+    "issue": "JSON 파싱 실패와 파일 읽기 오류를 누락과 똑같이 처리합니다. 발행판이 손상되면 ‘낸 판 없음’으로, 발행판의 토큰 해석이 전부 실패하면 ‘바뀐 숫자 없음’으로 종료할 수 있습니다.",
+    "suggest": "예상된 파일 부재만 기본값으로 처리하세요. 운영 입력의 파싱·권한 오류와 토큰 해석 실패는 파일 또는 토큰과 함께 기록하고, 처리할 수 없는 회차에는 실패 상태를 반환하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
