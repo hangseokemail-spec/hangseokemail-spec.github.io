@@ -22,3 +22,4 @@
      ```
      잘하는 쪽이 늘면 같은 틀로 `-gpt2`·`-gem2`(다른 관점: 찬성석·위험석·실행석 등). 결론은 클로드 의장이 자리별 답을 나란히 놓고 정한다.
    - 기획·코드는 협의체가 아니어도 둘 다에게: `second_opinion.py ask --kind plan <문서>`·`--kind code --diff <범위>`가 기본으로 GPT·제미나이 두 자리(결과 `out/<id>.gpt.json`·`<id>.gemini.json`, 한쪽이 늦으면 온 것만으로 — `wait`). 금요일 18:00 서버 `peer-ideas`가 지난주 바뀐 주문·위키 요약으로 '이 체계를 더 낫게 할 아이디어 5개'씩 받아 `core/agents/ideas/<YYYY-Www>.json`에 모음(`peer-ideas-collect`) → 일요일 융합 브리핑 재료.
+9. **제미나이 모델 고르기(12/9 B — 석스님 05:20 "안티그래비티는 제미나이류를 … 네온 등 … 각기 잘하는 주특기")**: 제미나이 줄은 `"model"`(짧은 이름 `neon`·`carbon`·`hydrogen`·`orchestrator`·`orchestrator-neon` 또는 전체 이름, `"effort"` low~xhigh)로 agy 모델을 고른다. 없으면 `"kind"`(summary·code·web·research·reason과 같은 뜻 낱말)로 `models.json` `kind_default` — 시험 점수로 코드가 고친다(`model_trial.py`, 서버 `gem-model-trial`). 표·근거·쓰는 법은 `MODELS.md`. 정한 모델이 안 되면 agy 기본 → API(`"api_fallback": false`면 안 넘김).
