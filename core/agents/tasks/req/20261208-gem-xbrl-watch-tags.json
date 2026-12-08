@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gem-xbrl-watch-tags",
+ "to": "gemini",
+ "title": "실적 레이더 주목 숫자 — XBRL 태그·공시 위치 지도",
+ "want": "json",
+ "timeout_min": 25,
+ "use": "B 일감 20261208-2225-레이더-공시주목숫자 1~3번 재료(코드가 이 지도로 XBRL·표를 뽑음) — 계정 B 연산 아끼기",
+ "prompt": "미국 상장사 SEC 공시에서 아래 숫자를 뽑으려 한다. 각 숫자마다 ① us-gaap XBRL 태그 후보(자주 쓰는 순, companyfacts에서 바로 되는지) ② 태그가 없으면 어느 공시·어느 부분(8-K EX-99.1 표·10-Q 부문 주석·10-K 주석 이름)에 있는지 ③ 회사별 예외(아래 종목)를 표로 정리하라. 숫자: 주식보상(SBC), 단기 RPO(cRPO)·전체 RPO, 이연매출(유동·비유동), 미개시 리스 약정(데이터센터), 구매 약정(purchase obligations), 서버 감가상각 내용연수, 고객 선수금, 공급처 선급금, 부문별 매출·영업이익(클라우드·데이터센터), 10% 넘는 고객 비중, 지역별 매출(중국·대만), ARR·순증 ARR·순매출유지율·큰 고객 수(비XBRL). 종목: MSFT GOOGL AMZN META NVDA TSM MU AVGO AMD PANW CRWD ZS FTNT NET. TSM은 20-F/6-K임을 반영. 출력 JSON: {\"metrics\":[{\"name\":\"\",\"xbrl\":[\"태그\"],\"instant_or_duration\":\"\",\"fallback\":\"공시·위치\",\"exceptions\":{\"티커\":\"메모\"}}],\"notes\":\"[추정] 표시\"}"
+}
