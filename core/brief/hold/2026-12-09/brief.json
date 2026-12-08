@@ -106,27 +106,6 @@
     "measure": "chg",
     "ref": "2026-12-08"
    }
-  },
-  {
-   "kind": "predict",
-   "id": "P-brief-2026-12-09-3",
-   "ed": "2026-12-09",
-   "area": "brief",
-   "seat": "분석-B",
-   "claim": "맞춤칩 수요가 GPU·범용 메모리 약세와 갈라져 있어, 실적 발표(미국 12/9 장 뒤)를 지나도 브로드컴이 12/15까지 12/8 종가 대비 반도체 ETF(SMH)와 같거나 나은 성과를 낸다.",
-   "axis": "semi",
-   "thread": "ai-capex",
-   "horizon": "1w",
-   "confidence": 0.56,
-   "check": {
-    "series": "px:AVGO",
-    "op": ">=",
-    "value": 0,
-    "by": "2026-12-15",
-    "measure": "rel",
-    "ref": "2026-12-08",
-    "vs": "px:SMH"
-   }
   }
  ],
  "by": "의장"
