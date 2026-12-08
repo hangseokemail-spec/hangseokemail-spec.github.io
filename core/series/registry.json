@@ -362,6 +362,14 @@
    "note": "원/달러 매매기준율(731Y001) — core/series/ecos_usdkrw.json, 서버 macro-ecos(O-hq-키확인 12/3)"
   },
   {
+   "id": "fred:BAMLC0A0CM",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "투자등급 회사채 스프레드",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:BAMLH0A0HYM2",
    "stage": "관찰",
    "src": "fred",
@@ -418,6 +426,14 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:GACDFSA066MSFRBPHI",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "필라델피아 연준 제조업 지수(ISM 대용)",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:ICSA",
    "stage": "관찰",
    "src": "fred",
@@ -447,6 +463,14 @@
    "src": "fred",
    "freq": "원천 주기",
    "note": "역레포 잔액",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
+   "id": "fred:RSAFS",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "소매판매",
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {

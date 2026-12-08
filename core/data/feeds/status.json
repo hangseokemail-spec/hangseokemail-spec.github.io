@@ -98,14 +98,14 @@
   "taiwan_rows_added": 0
  },
  "feed-macro": {
-  "at": "2026-12-08T06:05:36+09:00",
+  "at": "2026-12-08T18:11:32+09:00",
   "earnings_dates": 7,
-  "eps_snapshots": 6,
+  "eps_snapshots": 0,
   "error_sample": [],
   "errors": 0,
   "fail_streak": 0,
-  "fred_rows_added": 3,
-  "last_ok": "2026-12-08T06:05:36+09:00",
+  "fred_rows_added": 8457,
+  "last_ok": "2026-12-08T18:11:32+09:00",
   "macro_dates": 42,
   "nasdaq_failed_days": 0,
   "ok": true
