@@ -137,7 +137,7 @@ function spark(a) {
   return `<svg viewBox="0 0 ${W} ${H}" class="spk" role="img" aria-label="6개월 추이"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 }
 B.desk = (e) => {
-  const d = B.d || {}, N = (e && e.nums) || {}; B.N = N; const R = ((e && e.desk) || {}).reads || {};
+  const d = B.d || {}, N = (e && e.nums) || {}; B.N = N; const R = ((e && e.desk) || {}).reads || ((e && e.front) || {}).desk_reads || {};
   const mac = ['us10y', 'hy', 'vix', 'dxy', 'wti', 'gold', 'spx', 'kospi'].map(k => { const a = ser(k), def = SER[k]; if (!a.length) return '';
     const c1 = chgOf(a, def), c5 = chgOf(a, def, 5), c6 = a.length > 126 ? chgOf(a, def, 126) : null;
     return `<article class="bf-mc"><p class="n">${esc(def.label)} <small>${esc(sdate(asofOf(k, a)))}</small></p><p class="v num">${nf(lastOf(k, a), def)} <em class="${cls(c1)}">${chgTxt(c1, def)}</em></p>

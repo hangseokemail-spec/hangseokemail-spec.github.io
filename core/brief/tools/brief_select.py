@@ -299,6 +299,11 @@ def assemble(draft, out_path):
     }
     if st.get('contra_none') or old.get('contra_none'):
         front['contra_none'] = st.get('contra_none') or old.get('contra_none')
+    # 12/8 구성 개편(석스님 10:21): 논쟁은 증권가 기자(street.json), 일정 한 줄·Desk 읽기는 편집장(front.json) — 있으면 그대로 싣는다
+    for k in ('debate', 'cal_look', 'desk_reads', 'earn'):
+        v = st.get(k) or old.get(k)
+        if v:
+            front[k] = v
     tk = _load(os.path.join(draft, 'ticker.json')) or old.get('ticker')
     if tk:
         front['ticker'] = tk.get('ticker') if isinstance(tk, dict) else tk

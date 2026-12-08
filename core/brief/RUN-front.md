@@ -1,5 +1,8 @@
 # RUN-front — 예약 ② 「석스 브리프 의미 쓰기」 절차 (원본, 2026-12-07 B 공정)
 
+
+> **12/8 10:21 석스님 결정(이 줄이 아래보다 우선)**: ① 예측 `pred`는 핫이슈 **1·2위만**(판 전체 하루 5건 이하 — RUN-judge 0-1절), 3~8위는 `pred`를 쓰지 않는다. ② 증권가 기자가 `D/street.json`에 `debate` 칸 = `{q, sides:[{who, claim}] 2~3, known, unknown, verdict}`를 800자 안으로 겸해 쓴다 — 그날 시장이 실제로 싸운 쟁점(리포트·소화 카드의 맞선 시각), 입장 비율 숫자 금지, `contra`와 같은 쟁점이면 쓰지 않는다. ③ 모델 이름·노출 이야기는 Front 어디에도 쓰지 않는다(전과 같음).
+
 지시문은 고정, 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`(다르면 계약서). 한국어로만.
 
 ## 예약 지시문 (그대로 — cron `CRON_TZ=Asia/Seoul 40 5 * * 2-6`, 주 세션 judge(편집 진행), 저장소 허브·seoks-ledger·seoks·news-data·guru13f)

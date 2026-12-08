@@ -6,7 +6,7 @@
 ```
 너는 석스 브리프의 의장이다. 한국어로만 쓴다. 허브 core/brief/RUN-judge.md를 끝까지 읽고 그대로 한다.
 python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) 끝낸다.
-편집장에게 보유·모델을 주지 않는다. 노출은 규칙값에서 ±10%p 안, 0~100 안. 08:20 뒤에는 쓰지 않는다. 보유·계좌는 묻지도 쓰지도 않는다.
+편집장에게 보유를 주지 않는다. 모델 셋(Keel·Alpha·Spinnaker)은 12/8 폐지 — 0-1절대로 쓴다. 08:20 뒤에는 쓰지 않는다. 보유·계좌는 묻지도 쓰지도 않는다.
 끝: runlog.py add·run 줄과 core/fusion/subjects/invest.md '최근 발견' 한 줄 커밋. 문제는 core/signal/hq/inbox/ 편지(대안 함께).
 ```
 
@@ -18,6 +18,20 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 - 장부 `export LEDGER_DIR=<seoks-ledger 경로>`. 소화물 실전 `L/digest/day/<date>/`, 시험 `L/digest/rehearsal/<date>/`(없으면 `day/`).
 - **시험 모드**(`rehearsal:true`): 분석가 3을 1명(A·B·C 세 메모를 차례로)으로 줄이고, 예측 `area`는 `rehearsal:brief`·`rehearsal:brief-front`. 공개·outcomes·이탈 장부는 건드리지 않는다(lock이 시험 경로만 씀).
 - 예측 id: 편집장 갈림길 `P-brief-<date>-1`, 의장·분석가 `-2`~`-9`, 기자 핫이슈 `-11`~`-18`(RUN-front). 같은 id 두 번 금지.
+
+## 0-1. 12/8 10:21 석스님 결정 — 모델 셋 폐지·Brief 새 구성 (이 절이 아래 1·2·4·6절의 노출·todo 규칙보다 우선)
+근거: 프로젝트 문서 `claude/브리프-구성-최종안-1판-2026-12-08.md`(오퍼스 위원 3 협의), 화면 `brief/app.js`·`brief/desk.js`(12/8 수정판 10:29가 본보기 — `core/brief/editions/2026-12-08.json` brief 칸).
+- **모델 셋은 판단하지 않는다.** 분석가·의장에게 `core/model/**`를 주지 않고, 어떤 문장에도 Keel·Alpha·Spinnaker·'모의 모델'·'세 모델'·'규칙값'을 쓰지 않는다. `todo` 칸은 쓰지 않는다(조건판이 대신).
+- **계약 자리값(12/10 코드 폐지 전까지만)**: `exposure` 세 칸은 `{rule:"⟦model:<이름>|rule|num0⟧", sib:"⟦model:<이름>|sib|num0⟧", brief:null, dev_pp:0, why:"", pid:null}` 그대로 둔다 — 검사 통과용이고 화면은 그리지 않는다. 대체판도 같다.
+- 분석가 메모 모양: 국면 한 줄 · 신호 후보·소음 후보 · 조건판 후보(계열·문턱·기한) · `seats` 한 줄(**다른 자리와 갈린 점**이 보이게) · 확신.
+- 의장이 `H/brief.json`에 쓰는 칸(숫자는 ⟦⟧ 토큰만, 조건판 `value`만 숫자):
+  - `regime{name,pctile,why}` — why에 모델 이야기 없이.
+  - `review{title, parts:[{h, body:[단락…]}]}` — **의장 총평 1,500~2,000자, 번호 붙는 중제목 4~6개.** 첫 부분 = 어제와 달라진 것, 가운데 = 오늘 재료를 한 줄로 꿰기·증권가와 갈리는 곳·세 축 속도, 마지막 = 이번 주 무엇을 보나(조건판으로 이음). Front `meaning.why`를 되풀이하지 않고 그 위를 꿴다.
+  - `signals[3]` · `noise[2~3]` = `{what, why}` — 신호는 왜 중요한가, 소음은 왜 흘려도 되나.
+  - `ifthen[4~6]` = `{kind:"watch"|"falsify", series, op, value, by, if, then}` — **반증 줄(falsify) 2개 이상**. `series`는 화면 계열 이름만: `spx·ndx·vix·us10y·hy·dxy·wti·gold·kospi`. `op`는 `>= <= > <`. `by`는 미국 거래일. 문턱은 지금 값에서 1년 변동 폭 안쪽(맞히기 쉬운 줄 금지). `then`은 '본다·점검한다·해석을 고친다'까지 — 매수·매도·비중 낱말 금지. 화면이 매일 지금 거리·발동을 잰다.
+  - `seats[{seat,line,conf}]`(C 필수) · `split`(어디서 갈렸나 한두 문장) · `preds` · `by:"의장"`.
+- **예측은 판 전체 하루 5건 이하**: 편집장 갈림길 1 + 의장·분석가 2 이하 + 핫이슈 2 이하(RUN-front). 이미 참이거나 평소 확률(`base.clim`)과 10%p 안쪽인 줄은 쓰지 않는다. 화면에 예측 줄은 싣지 않는다(채점판에서만).
+- Front 편집장은 추가로 `front.cal_look`(7일 큰 일정 한 줄씩 — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…)나 실적 티커(`AVGO`…), 값은 '무엇을 볼지' 한 줄)와 `front.desk_reads`(키 `us10y·hy·vix·dxy·wti·odds`, 값은 그 숫자의 뜻 한 줄, 손 숫자 없이)를 쓴다.
 
 ## 1. 동시에 띄운다 (06:57~07:50)
 
