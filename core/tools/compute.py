@@ -163,7 +163,10 @@ def main(a):
     if a[0] == 'pick' and len(a) > 1:
         return pick(a[1])
     if a[0] == 'read' and len(a) >= 3:
-        row = {'at': t, 'type': 'read', 'lane': a[1], 'used': float(a[2])}
+        cfg, rows = load()
+        est = gauge(a[1], cfg, rows, now())[0]
+        row = {'at': t, 'type': 'read', 'lane': a[1], 'used': float(a[2]), 'est': round(est, 1)}
+        print(f"맞춰 보기 {a[1]}: 추정 쓴 {est:.0f}% → 실측 {float(a[2]):.0f}% (차이 {float(a[2]) - est:+.0f}%p — 크면 CAPACITY.md 눈금을 고친다)")
         if '--by' in a:
             row['by'] = a[a.index('--by') + 1]
         add(row)
