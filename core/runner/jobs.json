@@ -6636,7 +6636,8 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "5 14 * * *",
-    "5 7-13 * * *"
+    "5 7-13 * * *",
+    "35 20,21,22 * * *"
    ],
    "daily": true,
    "late_ok_min": 180,
@@ -6669,7 +6670,15 @@
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 요청 10번 안팎)",
    "need_1201": "아니오",
-   "note": "O-hq-군살빼기 ④(12/3 13:50): 공공데이터포털 키 재시험을 클로드 재시험 회신(12/3에만 4장) 대신 서버 재시도 장치로 — 매일 14:05 한 번, 안 되면 60분마다 8번(22:30까지), 끝까지 안 되면 core/signal/hq/inbox/에 편지 한 장. 이미 '됨'이면 건너뜀(skip_if). 되면 증권상품시세 probe까지 돌려 etf-krx-daily가 뒤이어(after) 돎. 옛 once 작업 probe-keys-1203-*·etf-krx-probe-retry는 기록으로 둠(once_until 지나 안 돎) · 12/8 18:00 아침 07~13시 매시 더함(새 키 반영이 하루 걸릴 수 있어 — 석스님 15:53 키 다시 넣음)"
+   "note": "O-hq-군살빼기 ④(12/3 13:50): 공공데이터포털 키 재시험을 클로드 재시험 회신(12/3에만 4장) 대신 서버 재시도 장치로 — 매일 14:05 한 번, 안 되면 60분마다 8번(22:30까지), 끝까지 안 되면 core/signal/hq/inbox/에 편지 한 장. 이미 '됨'이면 건너뜀(skip_if). 되면 증권상품시세 probe까지 돌려 etf-krx-daily가 뒤이어(after) 돎. 옛 once 작업 probe-keys-1203-*·etf-krx-probe-retry는 기록으로 둠(once_until 지나 안 돎) · 12/8 18:00 아침 07~13시 매시 더함(새 키 반영이 하루 걸릴 수 있어 — 석스님 15:53 키 다시 넣음) · 12/8 20:10 오늘 밤 20:35·21:35·22:35 더함, 깨우기 파일 watch 붙임(전엔 안 붙어 있었음)",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/dg-key-retry.txt"
+     ]
+    }
+   ]
   },
   {
    "name": "now",
@@ -7955,6 +7964,37 @@
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리 + API 1번)",
    "note": "석스님 12/8 15:19 \"한달 단위로 매월 초에 여태까지 어닝콜 결과들을 정리한 총평 … 어디가 문제가 있고, 어떤 위험이 있고, 뭐가 좋고\" — 매달 1일 06:20 지난달 총평(손으로 깨우면 이번 달 지금까지). 화면 /radar/#calls"
+  },
+  {
+   "name": "radar-monthly-now",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-08T20:20",
+   "once_until": "2026-12-08T23:30",
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/monthly.py --month > core/ops/radar_monthly_last.txt 2>&1; tail -c 1500 core/ops/radar_monthly_last.txt > core/ops/radar_monthly_last.tmp; mv core/ops/radar_monthly_last.tmp core/ops/radar_monthly_last.txt; cat core/ops/radar_monthly_last.txt"
+   ],
+   "timeout_min": 15,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "radar/monthly.json",
+     "core/radar/api/runs",
+     "core/ops/radar_monthly_last.txt"
+    ],
+    "message": "실적 레이더 월간 총평 한 번 돌림 {kst_date} {kst_hm}(서버, 결과 줄 함께)",
+    "always": true
+   },
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(radar-monthly와 같음)",
+   "note": "12/8 20:10 radar-monthly 깨움(15:27·19:40)에 결과가 안 나와 한 번 직접 돌리고 끝 줄(오류 포함, 키 없음)을 core/ops/radar_monthly_last.txt에 남김"
   },
   {
    "lane": "signal",
