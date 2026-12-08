@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [],
+ "stats": {
+  "hot": 12,
+  "off_axis": 3,
+  "street": 0,
+  "preds": 3,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 3,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "ok",
+  "preds_n": 3,
+  "card_repeat": 0
+ },
+ "at": "2026-12-09T08:21+09:00",
+ "edition": "2026-12-09",
+ "mode": "lock",
+ "rehearsal": false
+}
