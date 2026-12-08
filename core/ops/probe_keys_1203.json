@@ -90,7 +90,7 @@
  "data_go_kr": {
   "present": true,
   "order": "O-hq-키확인-재시험",
-  "at": "2026-12-08 21:30 KST",
+  "at": "2026-12-08 21:50 KST",
   "key_shape": {
    "len": 64,
    "inner_space": false,
@@ -105,7 +105,7 @@
   "tests": {
    "증권상품시세V2_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.06,
+    "sec": 0.08,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -121,7 +121,7 @@
    },
    "지수시세정보V2_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.05,
+    "sec": 0.03,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -129,7 +129,7 @@
    },
    "파생상품시세정보V2_getStockFuturesPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.03,
+    "sec": 0.05,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -137,7 +137,7 @@
    },
    "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.06,
+    "sec": 0.04,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -177,7 +177,7 @@
    },
    "파생상품시세정보_getOptionsPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 403,
-    "sec": 0.04,
+    "sec": 0.06,
     "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR",
     "returnAuthMsg": "등록되지 않은 서비스키",
     "returnReasonCode": "30",
@@ -185,7 +185,7 @@
    },
    "관세청_수출입_비교(12/2 승인)_디코딩키를 인코딩해 넣음": {
     "http": 200,
-    "sec": 0.08,
+    "sec": 0.09,
     "resultCode": "00",
     "ok": true
    }
@@ -626,6 +626,11 @@
   },
   {
    "at": "2026-12-08 21:30 KST",
+   "mode": "dg-only",
+   "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR/SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR/SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
+  },
+  {
+   "at": "2026-12-08 21:50 KST",
    "mode": "dg-only",
    "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 주식시세정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED(등록 안 된 키 — 승인 반영 대기 또는 이 API 활용신청 안 됨) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR/SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 주식배당정보: 안 됨 — SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR/SERVICE_KEY_IS_NOT_REGISTERED_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
   }
