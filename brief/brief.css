@@ -1005,3 +1005,35 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ln-seeds{padding-left:20px}.ln-seeds i{font-style:normal;color:var(--mute);font-size:13px}
 @media (max-width:640px){.ln-sides{grid-template-columns:1fr}.ln-bar{margin-left:0}}
 .ln-ev span,.ln-t li,.ln-claim{text-align:left}
+
+/* ── 태블릿 우선(12/8 석스님 "아이패드 프로 사용하니까 태블릿에 최적화") — 기준 13형 1032·1376, 11형 834·1210 ── */
+.bf-meaning{display:flex;flex-direction:column}
+.bf-meaning>.bf-side{order:9}
+.bf-side>.bf-axes:first-child{margin-top:22px}
+@media (min-width:768px){
+  body{font-size:17px}
+  main{padding:0 28px 110px}
+  .tab,.tablink{min-height:44px;display:inline-flex;align-items:center;padding-top:6px;padding-bottom:8px}
+  .bf-btabs button,.bf-chips button{min-height:44px}
+  details>summary{min-height:44px}
+  .bf-meaning .lede{font-size:18.5px;line-height:1.85}
+  .bf-hot .mean p{font-size:17px;line-height:1.8}
+  .bf-contra p,.bf-deb p,.bf-read,.bf-sn p,.review p{font-size:17px;line-height:1.85}
+  .bf-axes p,.bf-fork p{font-size:16px}
+}
+@media (min-width:1000px){
+  .bar,nav.tabs,main{max-width:1240px}
+  .bf-meaning{display:block}
+  .bf-meaning::after{content:"";display:block;clear:both}
+  .bf-meaning>.bf-side{float:right;width:min(380px,35%);margin:4px 0 18px 40px;position:relative}
+  .bf-side .bf-axes{grid-template-columns:1fr;gap:10px;margin-top:0}
+  .bf-side .bf-fork{margin-top:12px}
+  .bf-meaning>.bf-kick,.bf-meaning>h1.head,.bf-meaning>.lede{max-width:700px}
+  .bf-contra,.bf-deb,.bf-read,.bf-sn,.review{max-width:880px}
+  .bf-contra p,.bf-deb p,.bf-read{max-width:700px}
+}
+@media (min-width:1300px){
+  .bf-tiles{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+  .bf-tile{padding:8px 9px 7px}
+  .bf-tile .v{font-size:17px}
+}

@@ -103,11 +103,13 @@ async function showFront(date) {
   const DB = F.debate, rec = BB ? BB.earnRecent() : [];
   el.innerHTML = `${head(e)}${BB ? BB.tiles(N) : tapeHtml(F, N)}
     <section class="bf-meaning" aria-label="오늘의 의미">
+      <aside class="bf-side">
+      ${axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
+      ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fork.by ? `<span class="by">${sdate(fork.by)}에 채점</span>` : fork.pid ? '<span class="by">다음 판에 채점</span>' : ''}</div>` : ''}
+      </aside>
       <p class="bf-kick">오늘의 의미</p>
       <h1 class="head">${M.line ? fillNums(M.line, N) : '<span class="miss-t">빠짐</span>'}</h1>
       ${M.why ? lines(M.why).map(l => `<p class="lede" data-g>${fillNums(l, N)}</p>`).join('') : ''}
-      ${axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
-      ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fork.by ? `<span class="by">${sdate(fork.by)}에 채점</span>` : fork.pid ? '<span class="by">다음 판에 채점</span>' : ''}</div>` : ''}
     </section>
     ${BB ? BB.cal(F.cal_look || {}) : ''}
     ${H.length ? `<h2 class="sec">핫이슈 ${H.length}</h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
