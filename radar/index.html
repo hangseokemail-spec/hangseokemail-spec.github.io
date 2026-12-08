@@ -53,6 +53,9 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .verdict{margin-top:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .verdict .pill{font-size:15px;padding:6px 14px}
 .verdict p{margin:0;font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.02em;max-width:860px}
+.left{margin-top:22px;padding:18px 20px;background:var(--soft);border-radius:16px}
+.left h2{margin-bottom:10px}
+.left .items li .tx{font-size:16.5px}
 .note{font-size:17px;color:var(--sub);max-width:860px}
 .why{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .why span{font-size:13px;padding:3px 9px;border-radius:7px;background:var(--soft);color:var(--sub)}
@@ -976,7 +979,7 @@ function find(q) {
 }
 const qi = $('#q'), sug = $('#sug'); let hits = [], act = 0;
 if (innerWidth < 560) qi.placeholder = '회사 이름 · 티커';
-function stateTxt(c) { return c.status === 'reported' ? (VTXT[(c.verdict||{}).tag] || '발표') + ' · ' + md(c.call_date) : c.status === 'upcoming' ? (c.next_date ? md(c.next_date) + ' 발표 예정' : '발표 예정') : c.status === 'pending' ? '준비 중' : '콜 없음'; }
+function stateTxt(c) { return c.status === 'reported' ? '발표 ' + md(c.call_date) : c.status === 'upcoming' ? (c.next_date ? md(c.next_date) + ' 발표 예정' : '발표 예정') : c.status === 'pending' ? '준비 중' : '콜 없음'; }
 function drawSug() {
   hits = find(qi.value); act = 0;
   sug.innerHTML = hits.length ? hits.map((c, i) => `<button role="option" data-t="${c.ticker}" class="${i===0?'act':''}"><span class="t">${esc(c.ticker)}</span><span class="n">${esc(c.ko)} <span class="mu">${esc(enName(c.en))}</span></span><span class="s">${esc(stateTxt(c))}</span></button>`).join('')
@@ -1048,80 +1051,96 @@ function fbGraph(el, c) {
     return `<li><span class="ic ${s ? (s.state==='accel'?'g':s.state==='slow'?'r':'n') : 'n'}">${l.rel==='customer'?'→':l.rel==='supplier'?'←':'·'}</span><span class="tx"><a href="#${esc(l.ticker)}"><b>${esc(o.ko || l.ticker)}</b></a> <span class="mu">${esc(REL_KO[l.rel]||l.rel)} · ${esc(CONF[l.conf]||'')}</span>${l.line ? `<span class="q" style="font-style:normal">${esc(l.line)}</span>` : ''}</span></li>`; }).join('') + '</ul>';
 }
 
+/* ---------- 반복 막기·실 추리기(12/8 2판 — 사실마다 주인 한 칸) ---------- */
+const TODAY = R.asof || new Date().toISOString().slice(0, 10);
+function addDays(s, n) { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function nextOf(c) {
+  if (c.next_date && c.next_date >= TODAY) return {d: c.next_date, est: false};
+  if (!c.call_date) return null;
+  let d = addDays(c.call_date, 91); while (d < TODAY) d = addDays(d, 91);
+  return {d, est: true};
+}
+const numToks = s => (String(s || '').match(/\d[\d,.]*\s?(?:%p|%|조|억|B|M|GW|MW|배|개|곳|nm|달러)/g) || []).map(x => x.replace(/[\s,]/g, ''));
+const normQ = q => String(q || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+function Seen() {
+  const qs = new Set(), ns = new Set(), ts = new Set();
+  return {
+    dup(x) { const q = normQ(x.quote); if (q && qs.has(q)) return true; const t = normQ(x.text); if (t && ts.has(t)) return true;
+      const k = numToks(x.text); return k.length > 0 && k.every(v => ns.has(v)); },
+    add(x) { const q = normQ(x.quote); if (q) qs.add(q); const t = normQ(x.text); if (t) ts.add(t); numToks(x.text).forEach(v => ns.add(v)); },
+    take(list, max) { const out = []; for (const x of list) { if (out.length >= max) break; if (!x || !x.text || this.dup(x)) continue; this.add(x); out.push(x); } return out; }
+  };
+}
+const CHAINRE = /공급|수요|가격|증설|설비|케파|용량|생산|출하|물량|계약|주문|수주|백로그|잔고|재고|리드타임|부족|병목|HBM|CoWoS|GW|전력|데이터센터|클러스터|토큰|추론|capex|투자|웨이퍼|패키징/i;
+function chainPool(c) {
+  const ch = (c.changed || []).map(x => ({text: x.text, quote: x.quote, eff: x.kind === 'down' || x.kind === 'gone' ? 'dn' : x.kind === 'risk' ? 'risk' : x.kind === 'new' ? 'new' : 'up', topic: ''}));
+  const cl = (c.claims || []).map(x => ({text: x.text, quote: x.quote, eff: x.dir === 'down' ? 'dn' : x.dir === 'up' ? 'up' : 'n', topic: x.topic || ''}));
+  return [...ch, ...cl].filter(x => CHAINRE.test(x.topic + ' ' + x.text));
+}
+const EFF = {up: ['g', '↑', '더 세짐'], new: ['g', '＋', '새로 나옴'], dn: ['r', '↓', '약해짐'], risk: ['r', '!', '위험'], n: ['n', '·', '그대로']};
+const effLi = x => { const e = EFF[x.eff] || EFF.n; return `<li><span class="ic ${e[0]}">${e[1]}</span><span class="tx"><span class="mu">${e[2]}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`; };
+const dateTxt = c => { const nx = nextOf(c); return c.status === 'reported' && c.call_date && c.call_date >= addDays(TODAY, -14) ? md(c.call_date) + ' 발표' : nx ? md(nx.d) + (nx.est ? '쯤' : ' 발표') : ''; };
+
 /* ---------- 회사 한 장 ---------- */
 function company(c) {
-  const v = verdictOf(c), n = c.numbers || {}, r = c.reaction || {};
-  const H = [];
-  const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c), c.period, c.call_date && md(c.call_date) + ' 발표'].filter(Boolean);
+  const n = c.numbers || {}, r = c.reaction || {};
+  const H = [], S = Seen();
+  const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c) + ' 마디', c.period, c.call_date && md(c.call_date) + ' 발표'].filter(Boolean);
   H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? enName(c.en) : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>`);
   if (c.status !== 'reported') {
-    const st = c.status === 'upcoming' ? [(c.next_date ? md(c.next_date) + ' 발표 예정' : '발표 예정'), '아직 발표 전이다. 연결된 회사들이 먼저 보낸 신호를 본다.']
+    const nx = nextOf(c);
+    const st = c.status === 'upcoming' ? [(nx ? md(nx.d) + (nx.est ? '쯤 발표' : ' 발표 예정') : '발표 예정'), '아직 발표 전이다. 같은 실의 회사들이 먼저 보낸 신호를 본다.']
       : c.status === 'pending' ? ['준비 중', '이번 분기 카드를 만드는 중이다.'] : ['실적 콜 없음', c.none_why || '이 회사는 분기 실적 발표 콜이 없다.'];
     H.push(`<div class="verdict"><span class="pill wait"><i></i>${esc(st[0])}</span><p>${esc(st[1])}</p></div>`);
-    const n0 = c.numbers || {};
-    if (n0.rev_yoy != null || n0.gm != null) H.push(`<div class="tiles">${n0.rev_yoy != null ? `<div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">최근 분기 참고</span></div><div class="v ${cls(n0.rev_yoy)}">${pct(n0.rev_yoy,0)}</div></div>` : ''}${n0.gm != null ? `<div class="tile"><div class="k">매출총이익률 <span class="mu" style="font-weight:500">참고</span></div><div class="v">${n0.gm.toFixed(1)}%</div></div>` : ''}${n0.op_margin != null ? `<div class="tile"><div class="k">영업이익률 <span class="mu" style="font-weight:500">참고</span></div><div class="v">${n0.op_margin.toFixed(1)}%</div></div>` : ''}</div>`);
     H.push(`</div></div>`);
     H.push(`<section><div class="wrap"><h2>실 위의 자리</h2></div><div class="wrap" id="s-mini"></div></section>`);
     H.push(`<section><div class="wrap"><h2>얽힌 회사</h2><div id="s-graph"></div></div></section>`);
     $('#view').innerHTML = H.join('');
     placeChain(c); return;
   }
-  const GOODW = /올림|빨라|오름|늘|개선|상회|확대/; 
-  const whyL = v.why ? v.why.map(x => [x, GOODW.test(x) && !/재고|채권|위험|깎|내림|느려/.test(x)]) : [...(v.good || []).map(x => [x, true]), ...(v.bad || []).map(x => [x, false])];
-  const why = whyL.map(([x, g]) => `<span class="${g ? 'g' : 'b'}">${esc(x)}</span>`).join('');
-  H.push(`<div class="verdict"><span class="pill ${v.tag}"><i></i>${VTXT[v.tag]}</span><p>${esc(v.line || v.note || '')}</p>${v.line && v.note ? `<div class="note">${esc(v.note)}</div>` : (why ? `<div class="why">${why}</div>` : '')}</div>`);
+  // 1) 이 발표가 실에 남긴 것 — 공급·수요·가격·증설 이야기만, 3줄
+  const left = S.take(chainPool(c), 3);
+  if (left.length) H.push(`<div class="left"><h2>이 발표가 실에 남긴 것 <span class="mu" style="font-weight:500">${esc(nodeName(c) || '')} 마디 · 공급·수요·가격·증설 이야기만</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
+  // 2) 숫자
   const hist = (c.history || []);
   const acc = n.rev_yoy != null && n.rev_yoy_prev != null ? n.rev_yoy - n.rev_yoy_prev : null;
   const gnext = n.guide_next_vs_actual;
   H.push(`<div class="tiles">
     <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${money(n.revenue)} · 지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b></div>${spark(hist.map(h => h.yoy))}</div>
-    <div class="tile"><div class="k">다음 분기 전망</div><div class="v ${n.guide_dir==='raise'?'up':n.guide_dir==='cut'?'dn':''}">${n.guide_dir === 'raise' ? '올림' : n.guide_dir === 'cut' ? '내림' : n.guide_dir === 'keep' ? '유지' : '–'}</div><div class="d">${gnext != null ? '이번 분기보다 ' + pct(gnext) + ' 더 벌겠다' : ''}${n.beat_vs_guide != null ? '<br>지난 전망보다 ' + pct(n.beat_vs_guide) + (n.beat_vs_guide >= 0 ? ' 더 벌었다' : ' 못 벌었다') : ''}${n.fy_change ? '<br>' + esc(n.fy_change) : ''}</div></div>
+    <div class="tile"><div class="k">다음 분기 전망</div><div class="v ${n.guide_dir==='raise'?'up':n.guide_dir==='cut'?'dn':''}">${n.guide_dir === 'raise' ? '올림' : n.guide_dir === 'cut' ? '내림' : n.guide_dir === 'keep' ? '유지' : '–'}</div><div class="d">${gnext != null ? '이번 분기보다 ' + pct(gnext) + ' 더 벌겠다' : ''}${n.beat_vs_guide != null ? '<br>지난 전망보다 ' + pct(n.beat_vs_guide) + (n.beat_vs_guide >= 0 ? ' 더 벌었다' : ' 못 벌었다') : ''}</div></div>
     <div class="tile"><div class="k">매출총이익률</div><div class="v">${n.gm != null ? n.gm.toFixed(1) + '%' : '–'}</div><div class="d">전 분기보다 <b class="${cls(n.gm_chg_bp)}">${n.gm_chg_bp == null ? '–' : pp(n.gm_chg_bp / 100)}</b>${n.op_margin != null ? '<br>영업이익률 ' + n.op_margin.toFixed(1) + '%' : ''}</div>${spark(hist.map(h => h.gm))}</div>
     <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div><div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div></div>
   </div>`);
-  const rl = readLine(c); if (rl) H.push(`<div class="read">${rl}</div>`);
   H.push(`</div></div>`);
-  // 회사가 내놓은 전망
-  const gd = c.guide || [];
-  if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table></div></section>`);
-  // 달라진 말
-  const ch = c.changed || [], warns = c.warnings || [];
-  const rn = ch.some(y => y.kind === 'risk') ? [] : (c.risk_new || []).map(x => typeof x === 'string' ? x : x.text).filter(x => x && !ch.some(y => y.text === x));
+  // 3) 달라진 말 — 위에 나온 사실은 다시 쓰지 않음
   const KIC = {new: ['g', '＋'], up: ['g', '↑'], down: ['r', '↓'], gone: ['n', '－'], risk: ['r', '!']};
-  if (ch.length || warns.length || rn.length) {
-    H.push(`<section><div class="wrap"><h2>달라진 말 <span class="mu" style="font-weight:500">지난 분기 대비</span></h2><ul class="items">`
-      + warns.map(w => `<li><span class="ic a">!</span><span class="tx">${esc(w)}</span></li>`).join('')
-      + ch.map(x => { const k = KIC[x.kind] || KIC.new; return `<li><span class="ic ${k[0]}">${k[1]}</span><span class="tx">${esc(x.text)}${x.quote ? `<span class="q">이번 “${esc(x.quote)}”</span>` : ''}${x.prev_quote ? `<span class="q">지난 “${esc(x.prev_quote)}”</span>` : ''}</span></li>`; }).join('')
-      + rn.map(x => `<li><span class="ic r">!</span><span class="tx">${esc(x)}</span></li>`).join('')
-      + `</ul>`);
-    const cl = (c.claims || []).filter(x => !ch.some(y => y.text === x.text));
-    if (cl.length) H.push(`<button class="more" data-fold="claims">경영진이 한 말 ${cl.length}개 더 보기</button><ul class="items fold" id="f-claims">${cl.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic)}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>`);
-    H.push(`</div></section>`);
-  }
-  // 실·관계도
-  H.push(`<section><div class="wrap"><h2>실 위의 자리 <span class="help" tabindex="0" data-tip="왼쪽(최종 수요)에서 오른쪽(부품·전력)으로 돈이 흘러간다. 색은 그 마디 회사들의 이번 분기 성장: 초록 빨라짐, 회색 비슷, 빨강 느려짐.">?</span></h2></div><div class="wrap" id="s-mini"></div></section>`);
-  H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정. 회사를 누르면 그 회사로 넘어간다.">?</span></h2><div id="s-graph"></div></div></section>`);
-  // 산업 온도 + 다음에 볼 것
-  const nt = (R.node_temp || {})[nodeKey(c)];
-  let ns = null; try { if (hasCR && ChainRadar.nodeStateOf && c.node) ns = ChainRadar.nodeStateOf(nodeKey(c), R); } catch (e) {}
+  const warns = (c.warnings || []).map(w => ({text: w, kind: 'risk'}));
+  const rn = (c.risk_new || []).map(x => ({text: typeof x === 'string' ? x : x.text, kind: 'risk'}));
+  const ch = S.take([...warns, ...(c.changed || []), ...rn], 5);
+  if (ch.length) H.push(`<section><div class="wrap"><h2>달라진 말 <span class="mu" style="font-weight:500">지난 분기 대비</span></h2><ul class="items">` + ch.map(x => { const k = KIC[x.kind] || KIC.new; return `<li><span class="ic ${k[0]}">${k[1]}</span><span class="tx">${esc(x.text)}${x.quote ? `<span class="q">이번 “${esc(x.quote)}”</span>` : ''}${x.prev_quote ? `<span class="q">지난 “${esc(x.prev_quote)}”</span>` : ''}</span></li>`; }).join('') + `</ul></div></section>`);
+  // 4) 회사가 내놓은 전망 — 앞에서 쓴 인용은 빼고
+  const gd = (c.guide || []).filter(g => !S.dup({text: g.item + ' ' + g.value, quote: g.quote}));
+  gd.forEach(g => S.add({text: g.item + ' ' + g.value, quote: g.quote}));
+  if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table>`
+    + (() => { const more = S.take((c.claims || []).map(x => ({text: x.text, quote: x.quote, topic: x.topic, dir: x.dir})), 8); return more.length ? `<button class="more" data-fold="claims">경영진이 한 다른 말 ${more.length}개</button><ul class="items fold" id="f-claims">${more.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic || '')}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>` : ''; })()
+    + `</div></section>`);
+  // 5) 실·관계도
+  H.push(`<section><div class="wrap"><h2>실 위의 자리 <span class="help" tabindex="0" data-tip="왼쪽(최종 수요)에서 오른쪽(부품·전력)으로 돈이 흘러간다. 마디를 누르면 그 회사로 넘어간다.">?</span></h2></div><div class="wrap" id="s-mini"></div></section>`);
+  H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정.">?</span></h2><div id="s-graph"></div></div></section>`);
+  // 6) 같은 마디 · 다음에 확인할 발표
   const peers = Object.values(C).filter(x => x.ticker !== c.ticker && nodeKey(x) === nodeKey(c));
-  const upc = Object.values(C).filter(x => x.status === 'upcoming' && x.next_date && (c.links || []).some(l => l.ticker === x.ticker) || (x.status === 'upcoming' && x.next_date && nodeKey(x) === nodeKey(c))).sort((a, b) => a.next_date.localeCompare(b.next_date));
-  H.push(`<section><div class="wrap two"><div><h2>${esc(nodeName(c) || '산업')} 온도 <span class="help" tabindex="0" data-tip="같은 마디에서 발표한 회사들의 성장이 빨라졌는지(가속)·비슷한지(유지)·느려졌는지(둔화). 온도는 성장·전망·이익률·주가 반응을 0~100으로 합친 보조 숫자(50이 보통).">?</span></h2>`
-    + (ns && ns.state ? `<div class="temp"><span class="v ${ns.state==='up'?'up':ns.state==='down'?'dn':''}">${esc(ns.word)}</span><span class="ph mu">${ns.n}/${ns.total}곳 발표${ns.short ? ' · 병목' : ''}${nt ? ' · 온도 ' + nt.score : ''}</span></div>${nt && nt.line ? `<p style="margin:6px 0 0">${esc(nt.line)}</p>` : ''}`
-      : nt ? `<div class="temp"><span class="v">${nt.score}</span><span class="ph ${nt.phase==='가속'?'up':nt.phase==='둔화'?'dn':'mu'}">${esc(nt.phase)}</span></div>${nt.line ? `<p style="margin:6px 0 0">${esc(nt.line)}</p>` : ''}` : '<p class="empty">같은 마디 발표가 더 쌓이면 나온다.</p>')
-    + (peers.length ? `<div class="chips" style="margin-top:14px">${peers.map(p => `<a href="#${p.ticker}">${esc(p.ko)}<small>${p.status === 'reported' ? VTXT[verdictOf(p).tag] : p.status === 'upcoming' && p.next_date ? md(p.next_date) : ''}</small></a>`).join('')}</div>` : '')
-    + `</div><div><h2>다음에 볼 것</h2>${(c.watch || []).length ? `<ol class="watch">${c.watch.map(w => `<li><span>${esc(w)}</span></li>`).join('')}</ol>` : '<p class="empty">–</p>'}`
-    + (upc.length ? `<div class="next">곧 발표: ${upc.slice(0, 4).map(x => `<a href="#${x.ticker}">${esc(x.ko)} ${md(x.next_date)}</a>`).join(' · ')}</div>` : '')
-    + `</div></div></section>`);
-  // 준비 발언
-  // 어닝콜 해석(준비 발언 요지·문답 풀이)은 잠금 — 공개 화면엔 목록만, 내용은 /api/radar(비밀번호, 기기 기억)로(석스님 12/8 08:49)
-  if (c.status === 'reported' && c.qa_call && (c.prepared_n || (c.prepared || []).length)) H.push(`<section><div class="wrap"><h2>경영진 준비 발언 <span class="mu" style="font-weight:500">주제 ${c.prepared_n || c.prepared.length}개 · 어닝콜 해석 🔒</span></h2><div class="qa"><details data-prep-call="${esc(c.qa_call)}"><summary><span class="tp">요지</span><span class="qs">준비 발언 주제별 요지 보기<span class="who">비밀번호 한 번이면 이 기기에서 계속</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details></div></div></section>`);
-  // 질의응답
+  const linked = new Set((c.links || []).map(l => l.ticker));
+  const nxt = Object.values(C).filter(x => x.ticker !== c.ticker && (linked.has(x.ticker) || nodeKey(x) === nodeKey(c))).map(x => [x, nextOf(x)]).filter(x => x[1] && x[1].d <= addDays(TODAY, 90)).sort((a, b) => a[1].d.localeCompare(b[1].d)).slice(0, 6);
+  const me = nextOf(c);
+  H.push(`<section><div class="wrap two"><div><h2>같은 마디 회사</h2>${peers.length ? `<div class="chips">${peers.map(p => `<a href="#${p.ticker}">${esc(p.ko)}<small>${esc(dateTxt(p))}</small></a>`).join('')}</div>` : '<p class="empty">이 마디에 다른 회사가 아직 없다.</p>'}</div>`
+    + `<div><h2>다음에 확인할 발표</h2>${me ? `<p style="margin:0 0 8px">${esc(c.ko)} 다음 발표 <b>${md(me.d)}${me.est ? '쯤' : ''}</b></p>` : ''}${nxt.length ? `<div class="chips">${nxt.map(([x, d]) => `<a href="#${x.ticker}">${esc(x.ko)}<small>${md(d.d)}${d.est ? '쯤' : ''}</small></a>`).join('')}</div>` : '<p class="empty">90일 안 일정 없음</p>'}</div></div></section>`);
+  // 7) 준비 발언·질의응답(잠금)
+  if (c.qa_call && (c.prepared_n || (c.prepared || []).length)) H.push(`<section><div class="wrap"><h2>경영진 준비 발언 <span class="mu" style="font-weight:500">주제 ${c.prepared_n || c.prepared.length}개 · 어닝콜 해석 🔒</span></h2><div class="qa"><details data-prep-call="${esc(c.qa_call)}"><summary><span class="tp">요지</span><span class="qs">준비 발언 주제별 요지 보기<span class="who">비밀번호 한 번이면 이 기기에서 계속</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details></div></div></section>`);
   const qa = c.qa || [];
   const qaItem = (x) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}"><summary><span class="tp">${esc(x.topic || '질문 ' + x.n)}</span><span class="qs">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}<span class="who">${x.a_by ? '답 · ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details>`;
   if (qa.length) H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qa.length}개 · 누르면 한국어 풀이 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2><div class="qa">${qa.map(qaItem).join('')}</div></div></section>`);
   $('#view').innerHTML = H.join('');
-  document.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { const f = $('#f-' + b.dataset.fold); f.classList.toggle('on'); b.textContent = f.classList.contains('on') ? '접기' : b.textContent.replace('접기', ''); });
+  document.querySelectorAll('[data-fold]').forEach(b => { const t0 = b.textContent; b.onclick = () => { const f = $('#f-' + b.dataset.fold); f.classList.toggle('on'); b.textContent = f.classList.contains('on') ? '접기' : t0; }; });
   placeChain(c);
 }
 function placeChain(c) {
@@ -1137,30 +1156,32 @@ function placeChain(c) {
   }
 }
 
-/* ---------- 시작 화면 ---------- */
+/* ---------- 시작 화면(12/8 2판 — 시즌 밖엔 같은 목록을 되풀이하지 않음) ---------- */
 function home() {
   const rep = Object.values(C).filter(c => c.status === 'reported').sort((a, b) => (b.call_date || '').localeCompare(a.call_date || ''));
-  const raise = rep.filter(c => (c.numbers || {}).guide_dir === 'raise').length;
-  const fell = rep.filter(c => (c.reaction || {}).d1 < -1).length;
-  const gmDown = rep.filter(c => ((c.numbers || {}).gm_chg_bp ?? 0) <= -50);
-  const line = !rep.length ? '아직 이번 시즌 카드가 없다.' : R.season_line || `${rep.length}곳 중 ${raise}곳이 전망을 올렸지만, 주가는 ${fell}곳이 내렸다.` + (gmDown.length ? ` 이익률이 깎인 곳이 ${gmDown.length}곳.` : '');
+  const recent = rep.filter(c => c.call_date && c.call_date >= addDays(TODAY, -14));
+  const cal = Object.values(C).map(c => [c, nextOf(c)]).filter(x => x[1] && x[1].d >= TODAY && x[1].d <= addDays(TODAY, 90)).sort((a, b) => a[1].d.localeCompare(b[1].d) || (a[0].mcap_rank || 999) - (b[0].mcap_rank || 999));
+  const firm = cal.filter(x => !x[1].est);
+  const nm = x => `${x[0].ko} ${md(x[1].d)}`;
+  const line = recent.length ? `최근 2주 ${recent.length}곳 발표 — 실 위에서 무엇이 바뀌었나`
+    : firm.length ? `실적 발표 쉬는 기간이다. 다음은 ${firm.slice(0, 3).map(nm).join(', ')}.` : '실적 발표 쉬는 기간이다. 1월 하순 시즌을 기다린다.';
   const H = [];
-  H.push(`<div class="wrap"><div class="hero"><div class="eyebrow">이번 실적 시즌 · ${rep.length}곳 발표</div><h1>${esc(line)}</h1>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div></div>`);
-  const chainIds = [...new Set(Object.values(C).filter(c => c.signal).map(c => c.chain || 'ai_infra'))];
+  H.push(`<div class="wrap"><div class="hero"><div class="eyebrow">실적 레이더 · 병목이 어느 마디에 있고 어디로 옮겨 가나</div><h1>${esc(line)}</h1>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div></div>`);
   H.push(`<section><div class="wrap wide" id="h-thread"></div></section>`);
-  H.push(`<section><div class="wrap"><h2>최근 발표</h2><ul class="rows">${rep.map((c, i) => { const v = verdictOf(c), r = c.reaction || {}; return `<li${i >= 12 ? ' class="xrow" hidden' : ''}><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)}</small></span> <span class="pill ${v.tag}" style="font-size:12.5px;padding:2px 9px;vertical-align:2px"><i></i>${VTXT[v.tag]}</span><div class="ln">${esc(v.line || '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; }).join('')}</ul>${rep.length > 12 ? `<button class="more" id="morerows">${rep.length - 12}곳 더 보기</button>` : ''}</div></section>`);
-  const al = [];
-  rep.forEach(c => (c.warnings || []).forEach(w => al.push([c, w])));
-  rep.forEach(c => (c.changed || []).filter(x => x.kind === 'risk').slice(0, 1).forEach(x => al.push([c, x.text])));
-  if (al.length) H.push(`<section><div class="wrap"><h2>경고</h2><ul class="items alert">${al.slice(0, 4).map(([c, w]) => `<li><span class="ic a">!</span><span class="tx"><a href="#${c.ticker}">${esc(c.ko)}</a> ${esc(w)}</span></li>`).join('')}</ul></div></section>`);
-  const up = Object.values(C).filter(c => c.status === 'upcoming').sort((a, b) => (a.next_date || '9').localeCompare(b.next_date || '9'));
-  if (up.length) H.push(`<section><div class="wrap"><h2>곧 발표</h2><div class="chips">${up.slice(0, 12).map(c => `<a href="#${c.ticker}">${esc(c.ko)}<small>${c.next_date ? md(c.next_date) : ''}</small></a>`).join('')}</div></div></section>`);
+  const row = (c, i, hide) => { const r = c.reaction || {}, l = chainPool(c)[0]; return `<li${hide ? ' class="xrow" hidden' : ''}><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; };
+  if (recent.length) {
+    H.push(`<section><div class="wrap"><h2>최근 2주 발표</h2><ul class="rows">${recent.map((c, i) => row(c, i, false)).join('')}</ul></div></section>`);
+    const al = []; recent.forEach(c => (c.warnings || []).forEach(w => al.push([c, w])));
+    if (al.length) H.push(`<section><div class="wrap"><h2>경고</h2><ul class="items alert">${al.slice(0, 4).map(([c, w]) => `<li><span class="ic a">!</span><span class="tx"><a href="#${c.ticker}">${esc(c.ko)}</a> ${esc(w)}</span></li>`).join('')}</ul></div></section>`);
+  }
+  if (cal.length) H.push(`<section><div class="wrap"><h2>다음 90일 발표 <span class="help" tabindex="0" data-tip="날짜만 있는 것은 회사가 정한 일정, '쯤'은 지난 발표에서 91일을 더한 어림.">?</span></h2><div class="chips">${cal.slice(0, 36).map(([c, d]) => `<a href="#${c.ticker}"${d.est ? ' style="opacity:.72"' : ''}>${esc(c.ko)}<small>${md(d.d)}${d.est ? '쯤' : ''}</small></a>`).join('')}</div></div></section>`);
+  if (!recent.length && rep.length) H.push(`<section><div class="wrap"><button class="more" id="morerows">지난 시즌 발표 ${rep.length}곳 보기</button><ul class="rows">${rep.map((c, i) => row(c, i, true)).join('')}</ul></div></section>`);
   H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · 주가 다음 거래일 종가</div></footer>`);
   $('#view').innerHTML = H.join('');
   const mr = $('#morerows'); if (mr) mr.onclick = () => { document.querySelectorAll('.xrow').forEach(x => x.hidden = false); mr.remove(); };
   const th = $('#h-thread');
   if (hasCR) mount(th, el => ChainRadar.thread(el, CHAINS, R, {onPick: go}), el => fbThread(el, 'ai_infra', null));
-  else chainIds.forEach(id => mount(th, () => {}, el => fbThread(el, id, null)));
+  else [...new Set(Object.values(C).map(c => c.chain || 'ai_infra'))].forEach(id => mount(th, () => {}, el => fbThread(el, id, null)));
 }
 
 function route() {
