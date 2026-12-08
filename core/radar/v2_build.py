@@ -4,7 +4,7 @@
 읽는 것
   허브(공개): core/data/symbols.json · core/data/earnings_cal.json · chart/data/t·stock/data/px(주가) · TOP100 표(seoks.app/top100/data/top100.json 사본)
   작업 폴더: numbers.json(core/radar/sec_numbers.py) · chains.json(radar-chain) · top100.json
-  비공개 seoks-ledger: radar/calls_ko/<키>.json(qa_check 통과본) · radar/data/data.json(1차 시험판 8개사 — 보도자료 숫자·가이던스·관계선) · digest/calls(있는 콜 목록)
+  비공개 seoks-ledger: radar/cards_api/<발표일>-<티커>.json(api_card.py — 검사 통과본이 있으면 left·changed·guide·bneck·said_vs_done을 이 카드에서 먼저) · radar/calls_ko/<키>.json(qa_check 통과본) · radar/data/data.json(1차 시험판 8개사 — 보도자료 숫자·가이던스·관계선) · digest/calls(있는 콜 목록)
 쓰는 것: <out>/radar.json · <out>/signals.json  (비공개 — 공개 허브·seoks.app에 올리지 않는다)
 
   python3 core/radar/v2_build.py --hub . --ledger <seoks-ledger> --work <작업 폴더> --out <폴더>
@@ -262,6 +262,43 @@ def links_for(tk, edges, ko):
     return sorted(best.values(), key=lambda x: rank[x['conf']])
 
 
+def api_cards(L):
+    """API 카드기(core/radar/api_card.py) 카드 — 빌드 검사 통과(check.ok)한 것만, 티커마다 가장 최근 콜."""
+    out = {}
+    for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')):
+        c = jl(p)
+        if not c or not (c.get('check') or {}).get('ok') or not c.get('call_date'):
+            continue
+        tk = c.get('ticker') or os.path.basename(p)[11:-5]
+        if tk not in out or c['call_date'] > out[tk]['call_date']:
+            out[tk] = c
+    return out
+
+
+def api_view(card):
+    """카드 → 화면 칸. 인용·위치는 사실 id로 붙인다(사실마다 주인 한 칸 — bneck은 인용 없이 값만)."""
+    fs = {f.get('id'): f for f in card.get('facts') or []}
+
+    def q(x):
+        f = fs.get(x.get('fact')) or {}
+        return {'quote': f.get('quote') or None, 'loc': f.get('loc'), 'fact': x.get('fact')}
+    kd = {'dn': 'down'}  # 화면(app.html)은 changed.kind down·gone을 '약해짐'으로 읽음
+    return {
+        'left': [dict({'q': x.get('q'), 'eff': x.get('eff'), 'text': x.get('text')}, **q(x)) for x in card.get('left') or []][:3],
+        'changed': [dict({'kind': kd.get(x.get('kind'), x.get('kind')), 'text': x.get('text')}, **q(x)) for x in card.get('changed') or []][:3],
+        'guide': [dict({'item': x.get('item'), 'value': x.get('value'), 'vs_prev': x.get('vs_prev')}, **q(x)) for x in card.get('guide') or []][:6],
+        'said_vs_done': [dict({k: x.get(k) for k in ('item', 'guided', 'actual', 'unit', 'diff', 'diff_unit', 'verdict', 'src')}, **q(x)) for x in card.get('said_vs_done') or []],
+        'bneck': {k: ({kk: v.get(kk) for kk in ('value', 'unit', 'vs_prev', 'ko', 'fact')} if v else None) for k, v in (card.get('bneck') or {}).items()},
+    }
+
+
+def near(d1, d2, days=3):
+    try:
+        return abs((D.date.fromisoformat(d1) - D.date.fromisoformat(d2)).days) <= days
+    except (TypeError, ValueError):
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', required=True)
@@ -292,6 +329,11 @@ def main():
             tk = os.path.basename(p).split('-FY')[0]
             if tk not in calls or (c.get('call_date') or '') > (calls[tk].get('call_date') or ''):
                 calls[tk] = c
+    apis = api_cards(L)  # API 카드가 더 새 콜이거나 요지 초안이 없으면 그 콜을 카드로
+    for tk, ac in apis.items():
+        c0 = calls.get(tk)
+        if not c0 or ((c0.get('call_date') or '') < ac['call_date'] and not near(c0.get('call_date'), ac['call_date'])):
+            calls[tk] = {'call_date': ac['call_date'], 'fq': ac.get('fiscal_q') or '', 'qa': [], 'tone': {}, 'src': 'api-card'}
     have_digest = {os.path.basename(p)[11:-5] for p in glob.glob(os.path.join(L, 'digest', 'calls', '????-??-??-*.json'))}
     have_in = {os.path.basename(p).split('-FY')[0] for p in glob.glob(os.path.join(L, 'radar', 'calls_in', '*.json'))}
 
@@ -372,6 +414,10 @@ def main():
             'prepared': [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('prepared') or [])],
             'qa': qa, 'qa_call': f"{tk}-{fq}", 'qa_pre': pre, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
         })
+        ac = apis.get(tk)
+        if ac and near(ac['call_date'], c.get('call_date')):  # 같은 콜이면 API 카드 칸이 먼저(없는 칸은 지금처럼)
+            co.update({k: v for k, v in api_view(ac).items() if v})
+            co['api_card'] = {'made_at': ac.get('made_at'), 'models': ac.get('models'), 'quotes': (ac.get('check') or {}).get('quotes')}
         companies[tk] = co
         sg = dict(sig or {'signal': None})
         sg.update(q=fq, date=c.get('call_date'), name=name_ko)
@@ -428,6 +474,14 @@ def main():
             co['prepared'] = []
         co['qa'] = [{k: x.get(k) for k in ('n', 'topic', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qa') or []]
         co.pop('qa_pre', None)
+        if co.get('api_card'):  # 공개 화면 인용은 카드당 6개까지(최종안 3절 확인 2)
+            n = 0
+            for col in ('left', 'changed', 'guide', 'said_vs_done'):
+                for x in co.get(col) or []:
+                    if x.get('quote'):
+                        n += 1
+                        if n > 6:
+                            x['quote'] = None
     json.dump(pub, open(os.path.join(a.out, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump({'asof': a.asof, 'by': signals}, open(os.path.join(a.out, 'signals.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"회사 {len(companies)} · 카드 {len(rep)} · {season}")

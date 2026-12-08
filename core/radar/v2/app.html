@@ -344,6 +344,7 @@ function chainPool(c) {
   const cl = (c.claims || []).map(x => ({text: x.text, quote: x.quote, eff: x.dir === 'down' ? 'dn' : x.dir === 'up' ? 'up' : 'n', topic: x.topic || ''}));
   return [...ch, ...cl].filter(x => CHAINRE.test(x.topic + ' ' + x.text));
 }
+const leftOf = c => (c.left && c.left.length ? c.left : chainPool(c));
 const EFF = {up: ['g', '↑', '더 세짐'], new: ['g', '＋', '새로 나옴'], dn: ['r', '↓', '약해짐'], risk: ['r', '!', '위험'], n: ['n', '·', '그대로']};
 const effLi = x => { const e = EFF[x.eff] || EFF.n; return `<li><span class="ic ${e[0]}">${e[1]}</span><span class="tx"><span class="mu">${e[2]}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`; };
 const dateTxt = c => { const nx = nextOf(c); return c.status === 'reported' && c.call_date && c.call_date >= addDays(TODAY, -14) ? md(c.call_date) + ' 발표' : nx ? md(nx.d) + (nx.est ? '쯤' : ' 발표') : ''; };
@@ -365,8 +366,8 @@ function company(c) {
     $('#view').innerHTML = H.join('');
     placeChain(c); return;
   }
-  // 1) 이 발표가 실에 남긴 것 — 공급·수요·가격·증설 이야기만, 3줄
-  const left = S.take(chainPool(c), 3);
+  // 1) 이 발표가 실에 남긴 것 — API 카드기(c.left, 병목 질문 판정)가 있으면 그것, 없으면 코드 추림(chainPool)으로 3줄
+  const left = S.take(leftOf(c), 3);
   if (left.length) H.push(`<div class="left"><h2>이 발표가 실에 남긴 것 <span class="mu" style="font-weight:500">${esc(nodeName(c) || '')} 마디 · 공급·수요·가격·증설 이야기만</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
   // 2) 숫자
   const hist = (c.history || []);
@@ -435,7 +436,7 @@ function home() {
   const H = [];
   H.push(`<div class="wrap"><div class="hero"><div class="eyebrow">실적 레이더 · 병목이 어느 마디에 있고 어디로 옮겨 가나</div><h1>${esc(line)}</h1>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div></div>`);
   H.push(`<section><div class="wrap wide" id="h-thread"></div></section>`);
-  const row = (c, i, hide) => { const r = c.reaction || {}, l = chainPool(c)[0]; return `<li${hide ? ' class="xrow" hidden' : ''}><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; };
+  const row = (c, i, hide) => { const r = c.reaction || {}, l = leftOf(c)[0]; return `<li${hide ? ' class="xrow" hidden' : ''}><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; };
   if (recent.length) {
     H.push(`<section><div class="wrap"><h2>최근 2주 발표</h2><ul class="rows">${recent.map((c, i) => row(c, i, false)).join('')}</ul></div></section>`);
     const al = []; recent.forEach(c => (c.warnings || []).forEach(w => al.push([c, w])));

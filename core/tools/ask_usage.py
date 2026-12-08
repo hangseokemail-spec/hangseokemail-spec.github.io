@@ -7,6 +7,7 @@
 읽는 곳
   1. 서버 받는 곳(picker_api /usage)이 쓴 <state>/picker/usage/<날짜>.jsonl — 브라우저 앱(Picker 물어보기·Stock·단골 책방·가판대 요약)
   2. 허브 chart/db/api/runs/<월>/*.json — Picker 서버 판정(사요·자동·주간)
+  2-1. 허브 core/radar/api/runs/<월>/*.json — 실적 레이더 API 카드기(core/radar/api_card.py, 12/8 O-hq-실적레이더-2판) → 'radar|api-card' 줄
   3. Nova 질문 서버 journal(journalctl -u nova-ask, 읽을 수 있을 때만) — '답함 … 질문 N자 답 N자' 줄을 세어 토큰을 [추정]
 쓰는 곳
   core/ops/ask/<YYYY-MM>.json   {"days": {날짜: {app|feature: {n, in, out, usd, est}}}, "month": {...}}
@@ -20,8 +21,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DAY_ALERT, MONTH_ALERT = 5.0, 30.0
 # 앱별 기준(12/2 수신기 회신 제안 1 — Picker는 선생님이 정한 월 한도 $100 안에서 auto가 스스로 줄이므로 하루 $20·한 달 $90(한도의 90%))
-APP_DAY = {'picker': 20.0}
-APP_MONTH = {'picker': 90.0}
+APP_DAY = {'picker': 20.0, 'radar': 15.0}   # 레이더 몫(12/8 O-hq-실적레이더-2판): 하루 15달러·월 150달러
+APP_MONTH = {'picker': 90.0, 'radar': 150.0}
 NOVA_PRICE = (2.0, 10.0)   # work 등급(소네트) 백만 토큰당 입·출력 달러 — 추정용
 
 
@@ -64,6 +65,19 @@ def picker_runs(day):
         i = (t.get('in', 0) or 0) + (t.get('cache_read', 0) or 0) + (t.get('cache_write', 0) or 0)
         o = t.get('out', 0) or 0
         add(out, f"picker|{r.get('job', '?')}", 1, i, o, r.get('usd', 0))
+    return out
+
+
+def radar_runs(day):
+    """실적 레이더 API 카드기 비용 기록(인용·녹취 없음, 토큰·달러만)."""
+    out = {}
+    for f in glob.glob(os.path.join(HUB, 'core', 'radar', 'api', 'runs', day[:7], '*.json')):
+        r = jload(f, {})
+        if str(r.get('at', ''))[:10] != day:
+            continue
+        t = r.get('tokens') or {}
+        i = (t.get('in', 0) or 0) + (t.get('cache_read', 0) or 0) + (t.get('cache_write', 0) or 0)
+        add(out, f"radar|{r.get('job', 'api-card')}", 1, i, t.get('out', 0) or 0, r.get('usd', 0))
     return out
 
 
@@ -111,7 +125,7 @@ def main():
     ap.add_argument('--day', default=dt.datetime.now(KST).strftime('%Y-%m-%d'))
     A = ap.parse_args()
     day = A.day
-    d = merge(browser(A.state, day), picker_runs(day), nova(day))
+    d = merge(browser(A.state, day), picker_runs(day), radar_runs(day), nova(day))
     os.makedirs(os.path.join(HUB, 'core', 'ops', 'ask'), exist_ok=True)
     mp = os.path.join(HUB, 'core', 'ops', 'ask', day[:7] + '.json')
     M = jload(mp, {'about': '앱·기능별 Claude API 사용량(주문 O-hq-질문사용량). ~ 표시는 추정(Nova).', 'days': {}})

@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 11:4x KST — top100-px 더함(TOP100 표 시세 칸 매일 자동, 석스님 12/8) · 2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
+ "updated": "2026-12-08 14:xx KST — radar-api-card·radar-api-card-test 더함(레이더 API 카드기, 계정 B 일감 20261208-1345) · 2026-12-08 11:4x KST — top100-px 더함(TOP100 표 시세 칸 매일 자동, 석스님 12/8) · 2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
  "lanes": [
   "codex",
   "live-chart",
@@ -7213,6 +7213,136 @@
     }
    ],
    "note": "O-hq-실적레이더 v2(12/8): 비공개 장부 radar/calls_in·calls_ko → 잠금 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹) / 누를 때 만든 풀이 radar/qa_cache → 장부 보관. 설치 전(폴더 없음)이면 '설치 전'만 찍고 끝. 시간당 2번(:07·:37)"
+  },
+  {
+   "name": "radar-api-card",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "10 22 * * *",
+    "40 23 * * *",
+    "10 1 * * *",
+    "40 2 * * *",
+    "10 10 * * *",
+    "40 11 * * *"
+   ],
+   "after": [
+    "earnings-collect:changed",
+    "earnings-import-drive:changed",
+    "earnings-watch:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-api-card.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 4 --new-from 2026-12-15 --backfill-from 2026-12-16 --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 4 --new-from 2026-12-15 --backfill-from 2026-12-16 --status core/radar/api/last_run.json"
+   ],
+   "timeout_min": 25,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/cards_api"
+     ],
+     "message": "레이더 API 카드 {kst_date} {kst_hm}(서버 Claude API)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/api"
+     ],
+     "message": "레이더 API 카드 비용 기록 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판"
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY(·_B)와 비공개 녹취 정리본(seoks-ledger)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리·스트리밍 응답)",
+   "need_1201": "아니오",
+   "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 chart/tools/claude_api.py(키 둘·크레딧 넘김, 프롬프트 캐시). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침"
+  },
+  {
+   "name": "radar-api-card-test",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "once": "2026-12-08T21:20",
+   "once_until": "2026-12-09T04:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-api-card-test.txt"
+     ]
+    }
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B",
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "cmd": [
+    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --only MU:FY2026Q4,NVDA,ORCL --test --drive --status core/radar/api/last_test.json"
+   ],
+   "timeout_min": 20,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/cards_api/test"
+     ],
+     "message": "레이더 API 카드 시험 3장 {kst_date} {kst_hm}(서버 Claude API)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/api"
+     ],
+     "message": "레이더 API 카드 시험 비용·요약 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY와 비공개 녹취 정리본·드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리·rclone)",
+   "need_1201": "아니오",
+   "note": "O-hq-실적레이더-2판 4번 시험(12/8 계정 B 일감 20261208-1345 6번 — B 세션에 키가 없어 서버 첫 실행으로 넘김): MU FQ4(FY2026Q4, 없으면 가장 최근)·NVDA·ORCL 최근 정리본으로 카드 3장(Claude API 9~12콜 — 일감 상한 10회 안팎, 약 1~3달러 예상) → 비공개 seoks-ledger radar/cards_api/test/ + 드라이브 AI/실적 트래킹/06_레이더카드_B/api-test/(인용 들어감 — 공개 허브엔 안 둠). 공개 허브엔 인용 없는 요약 core/radar/api/last_test.json(장마다 사실 수·인용 대조 통과 수·다시 물음·비움·빌드 검사·달러·초, summary.quote_pass·usd_per_card·sec_per_card)과 비용 기록 core/radar/api/runs/. 게임 시간(13~21시) 밖 21:20 한 번. 다시 하려면 once 값이나 kick 파일을 고침"
   }
  ],
  "server": {
