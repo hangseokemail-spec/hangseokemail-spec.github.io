@@ -1,0 +1,4 @@
+{"id":"20261208-gem-pc-1207","to":"gemini","want":"json","timeout_min":8,
+"title":"Cboe Put/Call 12/7 마감치",
+"use":"풍향계 Flow 풋콜(pc) — 12/4에 멈춤",
+"prompt":"미국 2026년 12월 7일(월) 정규장 마감 기준 Cboe 풋콜 비율을 찾아라. Cboe는 장 마감 날 저녁(미 동부 기준)에 일간 통계를 올리므로 한국 시간 12/8 오전에 이미 나와 있어야 한다. Total Put/Call, Equity Put/Call, Index Put/Call 값과 기준 날짜를 출처(이름·날짜·주소)와 함께. 못 찾으면 값은 null, 찾은 가장 최근 날짜 값을 latest에.\n출력: {\"date\":\"2026-12-07\",\"total\":숫자|null,\"equity\":숫자|null,\"index\":숫자|null,\"latest\":{\"date\":\"\",\"total\":숫자},\"sources\":[{\"name\":\"\",\"date\":\"\",\"url\":\"\"}]}"}
