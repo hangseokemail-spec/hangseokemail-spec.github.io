@@ -1,0 +1,172 @@
+{
+ "date": "2026-12-08",
+ "made": "2026-12-09 06:33",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "CHTR",
+   "chg": 11.48,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: AT&T CEO의 '4분기는 원래 브로드밴드에 좋은 분기가 아니다' 발언과 자사 CEO의 Starlink·Cox 관련 발언 뒤 케이블주(컴캐스트 동반 강세)가 오른 것으로 보인다(기사 제목 기준, 본문 미확인).",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/stocks/articles/charter-soars-13-comcast-7-170511878.html",
+    "Unusual Whales|https://unusualwhales.com/news/charter-communications-stock-jumps-after-ceo-cox-starlink-comments-2026-12-08"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "APP",
+   "chg": 11.31,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: Stifel의 매수 의견 첫 제시가 공매도 리포트(Culper)를 눌렀다는 보도가 있다(기사 제목 기준, 본문 미확인).",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9245625/why-applovin-app-stock-is-up-today-stifel-starts-at-buy"
+   ],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "FTNT",
+   "chg": 9.6,
+   "why": "사이버보안주 반등 속에 Mizuho(목표가 $140)·Wedbush($170)가 목표가를 올린 것이 촉매로 보도됐다.",
+   "src": [
+    "Motley Fool|https://www.fool.com/investing/2026/12/08/why-fortinet-stock-rallied-on-tuesday/"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "AZO",
+   "chg": -6.74,
+   "why": "12/8 발표한 1분기 EPS $37.51(예상 $35.09)·매출 $49.6억(+7.2%)·동일점포매출 +3.7%로 예상을 넘었으나 주가는 내렸다 — 하락 이유는 기사에 없음.",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9245380/autozone-azo-q1-profit-beats-estimates-as-samestore-sales-rise-37"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "JKHY",
+   "chg": -6.47,
+   "why": "12/8 나스닥 런던 투자자 콘퍼런스에서 CEO가 사이버보안·데이터센터 통합·생성형 AI 지출에 따른 단기 마진 압박을 언급했다.",
+   "src": [
+    "Finexus|https://api.finexus.net/api/news/earnings/135033/html"
+   ],
+   "kind": "가이던스",
+   "sure": "확인"
+  },
+  {
+   "t": "ALB",
+   "chg": -5.58,
+   "why": "12/7 서호주 Kemerton 리튬 공장을 영구 폐쇄하고 $23억~26억 비용을 예상한다고 공시했다(리튬 가격 약세).",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9245254/albemarle-alb-stock-is-down-51-today-kemerton-closure-26b-charge"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "MSFT",
+   "chg": 3.99,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 칩주 약세 속 소프트웨어주로 매수가 옮겨 간 흐름으로 보인다(AP 장중 기사에 +2.5%만 언급).",
+   "src": [
+    "AP(BNN Bloomberg)|https://www.bnnbloomberg.ca/markets/2026/12/08/wall-street-opens-higher-ending-two-day-sell-off/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "GEN",
+   "chg": 3.99,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 전날 기술주 매도 뒤 사이버보안주가 함께 반등한 흐름(포티넷 +9.6%)에 올라탄 것으로 보인다.",
+   "src": [
+    "Motley Fool|https://www.fool.com/investing/2026/12/08/why-fortinet-stock-rallied-on-tuesday/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "PANW",
+   "chg": 3.49,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 전날 기술주 매도 뒤 사이버보안주가 함께 반등한 흐름(포티넷 +9.6%)에 올라탄 것으로 보인다.",
+   "src": [
+    "Motley Fool|https://www.fool.com/investing/2026/12/08/why-fortinet-stock-rallied-on-tuesday/"
+   ],
+   "kind": "업종",
+   "sure": "추정"
+  },
+  {
+   "t": "NDAQ",
+   "chg": 3.23,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "REGN",
+   "chg": 2.44,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "ICE",
+   "chg": 1.74,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "MAR",
+   "chg": 1.47,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "CBOE",
+   "chg": 1.36,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "AWK",
+   "chg": -0.92,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "OMC",
+   "chg": 0.51,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "PTC",
+   "chg": 0.4,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  },
+  {
+   "t": "DIS",
+   "chg": 0.1,
+   "why": "뚜렷한 개별 뉴스 확인 못 함 — 추정: 52주 신고가 경신 흐름이 이어진 것으로 보인다.",
+   "src": [],
+   "kind": "기타",
+   "sure": "추정"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 Picker 몫(서버 수집이 늦어 06:30 뒤 조사). Benzinga 기사가 열리지 않아 CHTR·APP·MSFT·PANW 원인은 추정, 신고가 종목은 개별 기사 확인 못 함"
+}
