@@ -60,7 +60,7 @@
   "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
  },
  "top100_earn": {
-  "name": "TOP100 실적 갱신",
+  "name": "실적 레이더 · TOP100 보고서 갱신(옛 TOP100 실적 갱신 — 12/8 명칭 통일)",
   "a_trigger": [
    "trig_019wcgM5ADZbEonDDQ6uruvG",
    "trig_018sTSpLZn7QL3x5988a4PG5"

@@ -65,7 +65,7 @@
 | 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 — 유동성 2판(한국 12/3 판부터, `scripts/liq2.py` 6지표 3개월 변화 백분위, 옛 11지표는 `lq_old`·`w_old` 그림자로 계속 표시, 자금시장 경보 SOFR−IORB 표시만, D-seoks-2026-12-02-1) · /seoks/liq12.html 12지표 차트(열 때마다 series.json) |
 | Seok's Picker | /chart/ | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`, `/sayo`는 410) | 판정 06:35(서버), 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 15분·intraday — 사요? 마요?·판정자 A·B·C는 12/2 폐지(지난 판정 채점만 1/2까지) |
 | Seok's Stock | /stock/ | 허브 `stock/` | 시세 매일(서버) |
-| TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 화·목 10:23·토 13:23, 일봉·시세 서버 |
+| TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 레이더 보고서 갱신 월~토 10:23·22:53(상위 50), 일봉 06:52·표 시세 칸 06:40(top100-px, 공동 시세 풀)·장중 시세 서버 |
 | 구루 13F | /guru13f/ | guru13f | 2·5·8·11월 18일 10:23(화면 코드 없음 — O-guru13f-1) |
 | 가판대(홈) | seoks.app/ | 허브 맨 위 | 예약 없음 — 카드 요약은 각 앱이 발행 때 직접 씀(12/2 요약 예약·설정 탭 없앰, 허브 CLAUDE.md 5절). 12/5부터 편지 `## 가판대 카드` 칸을 서버 card-sync가 자동 반영·빠지면 자동 되묻기, 호 있는 앱은 card-check(core/signal/README.md 2-1절) |
 | Nova·바이오인포·AI 사용설명서·결·오목 | /nova/(seoks.app/nova/) 등 | 각 저장소 | Nova 금 22:00 |
@@ -96,7 +96,7 @@
 | 지시함 줍기 | 꺼짐 12/2 12:18(대신 서버 drive-inbox 2분마다) | trig_016sF8ekw7mi4TpkiVFCjmhb |
 | Paper 일간·비상판·저녁·주간지·가중치·X한경 | 04:26 / 06:49 / 18:40 / 토 06:26 / 1·15일 13:47 / 18:13~20:13 | handover paper_* |
 | 풍향계 코멘트·가중치 | 화~토 05:56 / 일 10:47 | trig_0194Mwb8LLKN9Kwm3iyBpxzG / trig_01JTqfFC2oRiBunbtioFXKbz |
-| TOP100 실적 | 화·목 10:23 / 토 13:23 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
+| 실적 레이더 · TOP100 보고서 갱신(옛 'TOP100 실적 갱신', 12/8 석스님 "명칭 통일") | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 — 표 시세 칸은 서버 top100-px(화~토 06:40)가 매일, 예약은 실적 칸만 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
 | 서버 코드 작업(토큰 0) | model-watch 09:13 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) | `core/runner/jobs.json` |
@@ -147,6 +147,7 @@
 
 ## 11. 지금 알려진 구멍 (고치면 지운다)
 - (12/1 20:40 해결) 신호 수신기에 top100·top100-work·guru13f·nova 저장소를 붙임(지휘 본부 채팅, 앱 브라우저) — 이제 수신기가 기업 서재·Nova 편지도 바로 처리. TOP100 실적 예약(화·목 10:23·토)도 시작할 때 top100·guru13f 편지함의 처리 없는 편지를 **모두** 줍는다(12/1 top100-work 절차서 맨 위 — 예전엔 미룸만).
+- (12/8 해결) TOP100 표 시세 칸이 Finviz 예약 때만 바뀌어 며칠씩 묵던 것(12/4→12/8) → 서버 `top100-px`(top100 `scripts/refresh_px.py`, 화~토 06:40·top100-daily 뒤·예비 07:45·10:15)가 공동 시세 풀로 매일 다시 계산(석스님 "데이터풀에 시세 데이터 있으니 … 몇일씩 걸리지 않게"). 실적 갱신 예약 이름은 '실적 레이더 · TOP100 보고서 갱신'으로 통일.
 - (12/1 20:46 해결) TOP100 실적 예약: 월~토 10:23 전 기업(trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53 상위 50만(trig_018sTSpLZn7QL3x5988a4PG5), 서버 top100-earn-watch 09:05·22:05 뒤.
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
 - 깃허브 Actions·Pages·raw 막힘 → 모든 화면·감시는 seoks.app 사본을 읽어야 함.
