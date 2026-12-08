@@ -7891,15 +7891,18 @@
     }
    ],
    "cmd": [
-    "(echo '== 결과 폴더'; rclone lsjson 'seoks-drive:AI/Seoks App/제미나이 결과' --files-only --no-mimetype --max-depth 1 --drive-export-formats txt 2>&1 | head -c 1500; echo; echo '== pull --dry'; python3 core/agents/gemchat/gemchat.py pull --dry 2>&1 | tail -20) > core/ops/gemchat_debug.txt 2>&1; true"
+    "(echo '== pull'; python3 core/agents/gemchat/gemchat.py pull 2>&1 | tail -30; echo '== status'; git status --short | head -20; echo '== runner state'; python3 -c \"import json,os; p=os.path.join(os.environ.get('RUNNER_ROOT','/srv/seoks'),'state','jobs.json'); d=json.load(open(p)) if os.path.exists(p) else {}; print(json.dumps(d.get('gemchat-pull',d.get('jobs',{}).get('gemchat-pull','없음')),ensure_ascii=False)[:800])\" 2>&1) > core/ops/gemchat_debug.txt 2>&1; true"
    ],
    "timeout_min": 3,
    "nice": 15,
    "commit": {
     "paths": [
-     "core/ops/gemchat_debug.txt"
+     "core/ops/gemchat_debug.txt",
+     "core/agents/gemchat/out",
+     "core/agents/gemchat/state.json",
+     "core/signal/hq/inbox"
     ],
-    "message": "제미나이 채팅 받기 점검 {kst_date} {kst_hm}(서버)",
+    "message": "제미나이 채팅 받기 점검·받기 {kst_date} {kst_hm}(서버)",
     "always": true
    },
    "where": "server",
