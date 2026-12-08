@@ -1,0 +1,9 @@
+{
+ "id": "20261210-gpt-sk-review",
+ "to": "gpt",
+ "title": "석코노미 새 공정 코드 독립 검수",
+ "want": "md",
+ "not_before": "2026-12-10T18:00+09:00",
+ "timeout_min": 30,
+ "prompt": "허브 저장소에서 다음 파일을 읽고 버그·경로 불일치·숫자를 AI가 쓰게 되는 구멍·비공개 자료(리포트 원문 인용·보유)가 공개 경로로 새는 곳을 찾아라: core/seokonomy/PLAN.md, core/brief/CONTRACT.md(석코노미 부분), core/brief/RUN-weekly.md, core/brief/tools/week.py, core/brief/tools/lock.py의 --weekly 갈래, core/runner/jobs.json의 seokonomy-week·seokonomy-lock·seokonomy-release·seokonomy-agents, seokonomy/weekly.js. 파일이 아직 없으면 '없음'으로 적고 넘어간다. 결과는 문제마다 파일·줄·무엇이 틀렸나·고칠 방법 한 줄. 고치지는 말 것(읽기 전용)."
+}
