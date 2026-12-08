@@ -30,6 +30,7 @@
     |---|---|---|---|
     | 06:05 | ① 서버 | FRED 수집 | `feed-macro` |
     | 06:13~06:26 | ① 서버 | 제미나이 정기 보고 시트 P~W 칸(재무부 일별 수익률·뉴욕 연은 EFFR·FRED OAS + 기준일) → 장부에 '없는 날짜만'(전날 값과의 차 확인) | `gemini-sheet-sync` → `core/tools/late_fill.py` `ingest_sheet` |
+    | 06:30 | ① 서버 | 미 재무부 공식 일별 수익률 CSV를 코드로 직접(10년물·2년물·3개월물 — FRED DGS*와 같은 원천, 하루 빠름. 12/9 시험에서 제미나이 검색은 이 값을 못 찾음) | `late-fill-make` → `late_fill.py treasury` |
     | 06:30~08:10 | ② 서버 | 그래도 빈 계열만 제미나이(agy) 일감 → 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 코드가 확인한 줄만 장부에 | `late-fill-make` → `agent-tasks` → `late-fill-collect` |
     | 18:45·23:50 | 대조 | 넣은 값 ↔ FRED 원본(허용 차 넘으면 장부를 FRED로 고치고 그 계열 끔 + 전략실 편지) | `late-fill-verify` |
     - 대상·출처 규칙 `core/series/late_fill_targets.json`, 기록 `core/series/late_fill.json`, 대조 장부 `core/ops/late_fill_check.jsonl`. EFFR은 뉴욕 연은이 다음 영업일 09:00 ET에 내므로 아침엔 대개 비어 '없음'이 정상.

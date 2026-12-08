@@ -5,7 +5,7 @@
 
 흐름(서버 작업 core/runner/jobs.json — 표준 라이브러리, 토큰 0):
   06:13 제미나이 정기 보고 시트(P~W 칸) → gemini-sheet-sync가 ingest_sheet로 장부에(레이어 ①)
-  06:05 feed-macro(FRED 수집) → 06:30 late-fill-make(시트로도 못 채운 계열만 — 레이어 ②)
+  06:05 feed-macro(FRED 수집) → 06:30 late-fill-make: treasury(재무부 공식 CSV 직접, 코드) → make(그래도 빈 계열만 — 레이어 ②)
         verify : 지난날 제미나이 값 ↔ FRED 원본 대조(어긋나면 그 계열 끄고 전략실 편지)
         make   : 판 기준일(asof) 값이 장부에 없는 계열만 → core/agents/tasks/req/<YYYYMMDD>-gem-late-fill.json
   → agent-tasks(제미나이, 1~2분) → late-fill-collect(agent-tasks 뒤 + 06:45·07:10·07:40·08:10)
@@ -15,7 +15,8 @@
 기록: core/series/late_fill.json(날마다 계열별 넣음·보류·거절·대조), 대조 장부 core/ops/late_fill_check.jsonl
 대상·받아 주는 출처: core/series/late_fill_targets.json (disabled에 든 계열은 묻지 않음)
 
-  python3 core/tools/late_fill.py make [--asof YYYY-MM-DD] [--force]
+  python3 core/tools/late_fill.py treasury      (재무부 공식 CSV 직접 — 10년물·2년물·3개월물, 코드)
+  python3 core/tools/late_fill.py make [--asof YYYY-MM-DD] [--force] [--tag r2]
   python3 core/tools/late_fill.py collect [--check] [--date YYYYMMDD]
   python3 core/tools/late_fill.py verify [--no-net]
   python3 core/tools/late_fill.py selftest
@@ -346,6 +347,105 @@ def collect_one(st, asof, rid, p):
     return 0
 
 
+# ── 미 재무부 일별 수익률 CSV 직접(코드, 레이어 ①) ──
+TREASURY_URL = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'
+                '{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv')
+TREASURY_COLS = {'fred:DGS10': '10 Yr', 'fred:DGS2': '2 Yr', 'fred:DGS3MO': '3 Mo'}
+
+
+def treasury_rows(text):
+    """CSV 글 → {계열: {날짜: 값}}"""
+    import csv
+    import io
+    out = {}
+    for r in csv.DictReader(io.StringIO(text)):
+        d = _day((r.get('Date') or '').strip())
+        m = re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})', (r.get('Date') or '').strip())
+        if m:
+            d = f'{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}'
+        if not d:
+            continue
+        for sid, col in TREASURY_COLS.items():
+            try:
+                out.setdefault(sid, {})[d] = float(r.get(col))
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def cmd_treasury():
+    """재무부 공식 CSV에서 10년물·2년물·3개월물을 받아 장부에 없는 날짜만 넣음(같은 원천인 FRED DGS*는 하루 늦게 옴)."""
+    y = now().year
+    vals = {}
+    for yy in sorted({y, (now() - dt.timedelta(days=10)).year}):
+        try:
+            req = urllib.request.Request(TREASURY_URL.format(y=yy), headers={'User-Agent': 'seoks-late-fill'})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                for k, v in treasury_rows(r.read().decode('utf-8', 'replace')).items():
+                    vals.setdefault(k, {}).update(v)
+        except OSError as e:
+            print(f'재무부 {yy} 받기 실패: {type(e).__name__}')
+    if not vals:
+        return 0
+    rep = put_values(vals, 'home.treasury.gov', '미 재무부 Daily Treasury Par Yield Curve(코드 직접)')
+    print('재무부 일별 수익률:', json.dumps(rep, ensure_ascii=False))
+    return 0
+
+
+def put_values(vals, host, why, days=7):
+    """{계열: {날짜: 값}} → 장부에 없는 날짜만(전날 값과의 차 확인) + 차이 계열 계산 + 기록."""
+    c = cfg()
+    L = ledger_mod()
+    rep = {'found': {k: max(v) for k, v in vals.items() if v}, 'put': [], 'hold': [], 'ledger': bool(L)}
+    cut = (now().date() - dt.timedelta(days=days)).isoformat()
+    st = load(STATE, {'days': {}})
+    known = now().isoformat(timespec='seconds')
+    put = {}
+    for sid, by in vals.items():
+        t = c['targets'].get(sid)
+        if not t or sid in c['disabled']:
+            continue
+        rows_l = ledger_rows(L, sid, cut) if L else []
+        for d, v in sorted(by.items()):
+            if d < cut or (L and has_date(rows_l, d)):
+                continue
+            prev = last_before(rows_l, d)
+            rec = {'value': v, 'host': host, 'url': None, 'quote': '', 'why': why}
+            if prev and abs(v - prev[1]) > float(t.get('max_jump', 0.3)):
+                rec.update(status='보류', why=f'전날 값({prev[0]} {prev[1]})과 차이 {abs(v - prev[1]):.2f} > {t.get("max_jump")}')
+                rep['hold'].append(f'{sid} {d}')
+            elif not L:
+                rec.update(status='보류', why='장부 없는 자리(서버 밖)')
+            else:
+                try:
+                    n = L.put_series(sid, [{'date': d, 'value': v, 'known_at': known, 'src': host}])
+                    rec['status'] = '넣음' if n else '이미 있음'
+                    if n:
+                        rep['put'].append(f'{sid} {d} {v}')
+                        put.setdefault(d, {})[sid] = v
+                        rows_l = rows_l + [{'date': d, 'value': v}]
+                except Exception as e:  # noqa: BLE001
+                    rec.update(status='보류', why=f'장부 쓰기 실패 {type(e).__name__}')
+            day = st['days'].setdefault(d, {})
+            cur = (day.setdefault('items', {})).get(sid)
+            if not cur or cur.get('status') not in ('넣음', '이미 있음'):
+                day['items'][sid] = rec
+    for d, got in put.items():  # 차이 계열(10년−2년 등)은 코드 계산
+        for sid, dv in c['derived'].items():
+            a, b = dv['from']
+            if a in got and b in got and sid not in c['disabled'] and not has_date(ledger_rows(L, sid, cut), d):
+                v = round(got[a] - got[b], 2)
+                try:
+                    if L.put_series(sid, [{'date': d, 'value': v, 'known_at': known, 'src': 'calc:' + a + '-' + b}]):
+                        rep['put'].append(f'{sid} {d} {v}')
+                        st['days'][d]['items'][sid] = {'status': '넣음', 'value': v, 'host': 'calc', 'why': f'코드 계산 {a} − {b}'}
+                except Exception:  # noqa: BLE001
+                    pass
+    trim(st)
+    save(STATE, st)
+    return rep
+
+
 # ── 제미나이 06:13 정기 보고 시트 → 장부 (sheet_sync.py가 부름) ──
 SHEET_COLS = {  # 머리글 낱말(모두 들어 있어야 함, 소문자)
     'fred:DGS10': (['10년물', '수익률'], ['국채', '수익률', '기준일']),
@@ -408,59 +508,10 @@ def sheet_values(rows):
 
 def ingest_sheet(rows, days=7):
     """sheet_sync.py가 부름: 제미나이 시트의 늦은 지표를 장부에 없는 날짜만 넣음(전날 값과의 차 max_jump 확인). → 요약 dict"""
-    c = cfg()
-    L = ledger_mod()
     vals = sheet_values(rows)
-    rep = {'found': {k: max(v) for k, v in vals.items()}, 'put': [], 'hold': [], 'ledger': bool(L)}
     if not vals:
-        return rep
-    cut = (now().date() - dt.timedelta(days=days)).isoformat()
-    st = load(STATE, {'days': {}})
-    known = now().isoformat(timespec='seconds')
-    put = {}
-    for sid, by in vals.items():
-        t = c['targets'].get(sid)
-        if not t or sid in c['disabled']:
-            continue
-        rows_l = ledger_rows(L, sid, cut) if L else []
-        for d, v in sorted(by.items()):
-            if d < cut or (L and has_date(rows_l, d)):
-                continue
-            prev = last_before(rows_l, d)
-            rec = {'value': v, 'host': 'gemini-sheet', 'url': None, 'quote': '', 'why': '제미나이 06:13 정기 보고 시트'}
-            if prev and abs(v - prev[1]) > float(t.get('max_jump', 0.3)):
-                rec.update(status='보류', why=f'전날 값({prev[0]} {prev[1]})과 차이 {abs(v - prev[1]):.2f} > {t.get("max_jump")}')
-                rep['hold'].append(f'{sid} {d}')
-            elif not L:
-                rec.update(status='보류', why='장부 없는 자리(서버 밖)')
-            else:
-                try:
-                    n = L.put_series(sid, [{'date': d, 'value': v, 'known_at': known, 'src': 'gemini-sheet'}])
-                    rec['status'] = '넣음' if n else '이미 있음'
-                    if n:
-                        rep['put'].append(f'{sid} {d} {v}')
-                        put.setdefault(d, {})[sid] = v
-                        rows_l = rows_l + [{'date': d, 'value': v}]
-                except Exception as e:  # noqa: BLE001
-                    rec.update(status='보류', why=f'장부 쓰기 실패 {type(e).__name__}')
-            day = st['days'].setdefault(d, {})
-            cur = (day.setdefault('items', {})).get(sid)
-            if not cur or cur.get('status') not in ('넣음', '이미 있음'):
-                day['items'][sid] = rec
-    for d, got in put.items():  # 차이 계열(10년−2년 등)은 코드 계산
-        for sid, dv in c['derived'].items():
-            a, b = dv['from']
-            if a in got and b in got and sid not in c['disabled'] and not has_date(ledger_rows(L, sid, cut), d):
-                v = round(got[a] - got[b], 2)
-                try:
-                    if L.put_series(sid, [{'date': d, 'value': v, 'known_at': known, 'src': 'calc:' + a + '-' + b}]):
-                        rep['put'].append(f'{sid} {d} {v}')
-                        st['days'][d]['items'][sid] = {'status': '넣음', 'value': v, 'host': 'calc', 'why': f'코드 계산 {a} − {b}'}
-                except Exception:  # noqa: BLE001
-                    pass
-    trim(st)
-    save(STATE, st)
-    return rep
+        return {'found': {}, 'put': [], 'hold': []}
+    return put_values(vals, 'gemini-sheet', '제미나이 06:13 정기 보고 시트', days)
 
 
 # ── verify ──
@@ -554,13 +605,15 @@ def selftest():
     assert check_item(dict(ok, date='2026-12-07'), '2026-12-08', c, None)[0] == '거절'
     assert check_item(dict(ok, value=None, why='발표 전'), '2026-12-08', c, None)[0] == '없음'
     assert num_in_quote(3.63, 'HY OAS 363 bp') and num_in_quote(4.85, '4.850%')
+    tv = treasury_rows('Date,"3 Mo","2 Yr","10 Yr"\n12/08/2026,4.37,4.83,5.01\n')
+    assert tv['fred:DGS10']['2026-12-08'] == 5.01 and tv['fred:DGS3MO']['2026-12-08'] == 4.37
     print('selftest ok')
     return 0
 
 
 if __name__ == '__main__':
     sub = sys.argv[1] if len(sys.argv) > 1 else ''
-    fn = {'make': cmd_make, 'collect': cmd_collect, 'verify': cmd_verify, 'selftest': selftest}.get(sub)
+    fn = {'make': cmd_make, 'collect': cmd_collect, 'verify': cmd_verify, 'treasury': cmd_treasury, 'selftest': selftest}.get(sub)
     if not fn:
         print(__doc__)
         sys.exit(2)

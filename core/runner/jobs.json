@@ -9673,6 +9673,7 @@
    "late_ok_min": 60,
    "cmd": [
     "python3 core/tools/late_fill.py verify || true",
+    "python3 core/tools/late_fill.py treasury || true",
     "python3 core/tools/late_fill.py make"
    ],
    "timeout_min": 4,
@@ -9686,7 +9687,9 @@
     ],
     "message": "늦은 지표 메우기 {kst_date} {kst_hm}(서버 late-fill-make — feed-macro 뒤 제미나이 일감)"
    },
-   "note": "06:05 feed-macro(FRED 수집)·06:13~06:26 제미나이 시트(gemini-sheet-sync가 같은 계열을 먼저 넣음) 뒤 — 그래도 빈 계열만(레이어 ②). 지난날 제미나이 값을 FRED와 대조(verify)하고, 오늘 판 기준일 값이 장부에 없는 계열만 core/agents/tasks/req/<날짜>-gem-late-fill.json으로 냄. 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫)."
+   "note": "06:05 feed-macro(FRED 수집)·06:13~06:26 제미나이 시트(gemini-sheet-sync가 같은 계열을 먼저 넣음) 뒤 — 재무부 공식 일별 수익률 CSV를 코드로 먼저 받아(10년물·2년물·3개월물 — FRED DGS*와 같은 원천, FRED보다 하루 빠름) 장부에 넣고, 그래도 빈 계열(EFFR·하이일드 OAS 등)만 제미나이에(레이어 ②). 12/9 시험: 제미나이 API 검색은 재무부 당일 값을 못 찾음(색인 늦음) → 코드 직접이 확실. 지난날 제미나이 값을 FRED와 대조(verify)하고, 오늘 판 기준일 값이 장부에 없는 계열만 core/agents/tasks/req/<날짜>-gem-late-fill.json으로 냄. 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫).",
+   "once": "2026-12-09T08:45",
+   "once_until": "2026-12-09T10:00"
   },
   {
    "lane": "signal",
