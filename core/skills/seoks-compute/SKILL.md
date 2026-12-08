@@ -15,7 +15,7 @@ description: 석스님 일을 새로 시작하거나 큰 작업(협의체·코�
 | **A** 클로드 울트라 A(본진·전략실) | 가장 아낀다 | 최종 판단·종합·구조 짜기·석스님 대화·급한 화면, A 예약(브리프·석코노미 점검·일요일 브리핑·주문서 실행기) | 이 대화 |
 | **B** 클로드 울트라 B | 보조 연산 1 | 떼어 낼 수 있는 코드·검수·큰 조사·시험 한 바퀴·게임 앱, 석코노미 제작 예약 | 허브 `core/b/inbox/*.md`(틀 `core/b/CHANNEL.md` 2절, **상한 % 필수**) — 즉시 깨우기 |
 | **C** 제미나이 Antigravity(agy, 서버 — 구독 몫, 안 되면 API) | 보조 연산 2 | 웹 검색이 많은 조사·수집·빈 칸 메우기·교차 확인·긴 원문 1차 정리·번역 | 허브 `core/agents/tasks/req/<id>.json`(`to: gemini`, 쓰는 법 `core/agents/tasks/README.md`) |
-| **C′** 제미나이 앱 채팅 | 보조 연산 2′ — Antigravity와 **한도가 따로** | 동시에 더 돌릴 때, Deep Research 같은 긴 조사, 드라이브·지메일·유튜브를 읽는 일, 그림·영상 시안 | 허브 `core/agents/gemchat/req/<id>.md` → 드라이브 → 앱 예약된 작업(하루 4번) → `out/` (규칙 `core/agents/gemchat/README.md`) |
+| **C′** 제미나이 앱 채팅 | 보조 연산 2′ — Antigravity와 **한도가 따로** | 동시에 더 돌릴 때, Deep Research 같은 긴 조사, 드라이브·지메일·유튜브를 읽는 일, 그림·영상 시안 | 허브 `core/agents/gemchat/req/<id>.md` → 드라이브 → 앱 '작업' 매시간 예약 → `out/` (규칙 `core/agents/gemchat/README.md`) |
 | **D** Antigravity 안 Claude(Opus·Sonnet 5.5) | 보조 연산 3 — A·B 구독과 따로 | 초안·정리·독립 검수·코드 조각. 모델이 A와 같아 **교차 확인엔 쓰지 않음**(교차는 제미나이) | `core/agents/tasks/req/<id>.json` (`to: claude`) |
 | GPT | 12/21까지만 | 교차 확인 — 12/21 뒤·실패 시 일감 통로가 자동으로 Antigravity 제미나이로 대신(Antigravity엔 GPT 없음) | 같은 통로 `to: gpt` |
 | **API** 서버 Claude API | 월 400$ | 정해진 틀 반복(읽기·추출·요약·1차 카드) — Batches 우선 | 서버 작업 + `core/ops/ask/` 장부 |
