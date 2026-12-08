@@ -14,7 +14,7 @@ description: 석스님 일을 새로 시작하거나 큰 작업(협의체·코�
 |---|---|---|---|
 | **A** 클로드 울트라 A(본진·전략실) | 가장 아낀다 | 최종 판단·종합·구조 짜기·석스님 대화·급한 화면, A 예약(브리프·석코노미 점검·일요일 브리핑·주문서 실행기) | 이 대화 |
 | **B** 클로드 울트라 B | 보조 연산 1 | 떼어 낼 수 있는 코드·검수·큰 조사·시험 한 바퀴·게임 앱, 석코노미 제작 예약 | 허브 `core/b/inbox/*.md`(틀 `core/b/CHANNEL.md` 2절, **상한 % 필수**) — 즉시 깨우기 |
-| **C** 제미나이(구독 CLI + 서버 API) | 보조 연산 2 | 웹 검색이 많은 조사·수집·빈 칸 메우기·교차 확인·긴 원문 1차 정리·번역 | 허브 `core/agents/tasks/req/<id>.json`(`to: gemini`, 쓰는 법 `core/agents/tasks/README.md`) |
+| **C** 제미나이 Antigravity(agy, 서버 — 구독 몫, 안 되면 API) | 보조 연산 2 | 웹 검색이 많은 조사·수집·빈 칸 메우기·교차 확인·긴 원문 1차 정리·번역 | 허브 `core/agents/tasks/req/<id>.json`(`to: gemini`, 쓰는 법 `core/agents/tasks/README.md`) |
 | **C′** 제미나이 앱 채팅 | 보조 연산 2′ — Antigravity와 **한도가 따로** | 동시에 더 돌릴 때, Deep Research 같은 긴 조사, 드라이브·지메일·유튜브를 읽는 일, 그림·영상 시안 | 허브 `core/agents/gemchat/req/<id>.md` → 드라이브 → 앱 예약된 작업(하루 4번) → `out/` (규칙 `core/agents/gemchat/README.md`) |
 | **D** Antigravity 안 Claude(Opus·Sonnet 5.5) | 보조 연산 3 — A·B 구독과 따로 | 초안·정리·독립 검수·코드 조각. 모델이 A와 같아 **교차 확인엔 쓰지 않음**(교차는 제미나이) | `core/agents/tasks/req/<id>.json` (`to: claude`) |
 | GPT | 12/21까지만 | 교차 확인 — 12/21 뒤·실패 시 일감 통로가 자동으로 Antigravity 제미나이로 대신(Antigravity엔 GPT 없음) | 같은 통로 `to: gpt` |
@@ -59,7 +59,7 @@ description: 석스님 일을 새로 시작하거나 큰 작업(협의체·코�
 
 ## 5. 어디에 있나
 - 설정 `core/agents/usage.json`(줄·리셋·보호선) · 기록 `core/agents/usage_log.jsonl` · 제미나이·D 남은 양 `core/ops/agy_usage.json`(서버 3시간마다, 계기판이 자동으로 읽음) · 효과 `core/agents/gemini_eval.py` · 계산 `core/tools/compute.py` · 눈금 `core/agents/CAPACITY.md`
-- 리셋 시각이 '확인 필요'인 줄(A·C)은 다음에 남은 양을 물을 때 같이 묻고 `read --reset`으로 채운다. 제미나이 일은 **CLI(구독) 먼저**(석스님 12/8 14:06 "가능하다면 cli로") — 단 구글이 2026-06-18부터 제미나이 CLI의 구독 로그인을 닫아(12/8 확인) 지금 서버 제미나이 일은 API 키로 돈다. 구독 몫은 Antigravity CLI(agy, 서버 설치 12/8)로 쓴다 — 일감 통로가 agy를 먼저 부르고 안 되면 API. `agy usage`가 구독 남은 양을 알려 주니 C 줄 실측으로 쓴다(probe_agy.json `usage`). 결과의 `route` 칸으로 어느 쪽인지 본다. Chrome으로는 클로드 설정 화면을 읽을 수 없다(12/8 확인) — 다시 시도하지 않는다.
+- 리셋 시각이 '확인 필요'인 줄(A)은 다음에 남은 양을 물을 때 같이 묻고 `read --reset`으로 채운다. 제미나이·D는 서버가 `agy usage`로 직접 읽는다(주간 리셋 일 08:29쯤). 제미나이 CLI는 2026-06-18부터 구독 로그인이 닫혀(12/8 확인) 구독 몫은 Antigravity(agy)로만 — 서버 키링 세션에 로그인돼 있고, 풀리면 일감 통로가 API로 넘어간다(결과 `route` 칸). Chrome으로는 클로드 설정 화면을 읽을 수 없다(12/8 확인) — 다시 시도하지 않는다.
 - 허브를 못 붙이는 세션: 위 1~4절 규칙만으로 판단하고, 끝에 소모 어림을 전략실 편지(`core/signal/hq/inbox/`)로 남긴다.
 
 원본: 허브 `core/skills/seoks-compute/SKILL.md`(전략실이 고침). 다른 계정에 올릴 때도 이 파일 그대로.
