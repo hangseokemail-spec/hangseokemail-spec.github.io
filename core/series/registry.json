@@ -2,6 +2,30 @@
  "_설명": "공동 팩터·자료 등록부(PLAN 3-2절). 한 번 쌓기 시작한 자료는 판단에서 빠져도 수집을 멈추지 않는다. 단계: 관찰 → 사용 → 뺌(뺌이어도 수집은 계속).",
  "series": [
   {
+   "id": "customs:exp_hs8542",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 13개월부터 쌓음",
+   "note": "한국 집적회로(반도체 전체) 수출(HS 8542) — known_at은 받은 시각(발표는 다음 달 중순)"
+  },
+  {
+   "id": "customs:exp_hs854232",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 13개월부터 쌓음",
+   "note": "한국 메모리 수출(HS 854232) — known_at은 받은 시각(발표는 다음 달 중순)"
+  },
+  {
    "id": "dram:128gb_tlc",
    "stage": "관찰",
    "src": "dramexchange",
