@@ -1,0 +1,100 @@
+{
+ "id": "20261209-gem-top100-blocked",
+ "to": "gemini",
+ "title": "TOP100 빈 칸 원천 — 직원 수·추정치·목표가·추천을 무료로",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "started": "2026-12-09T06:06:02+09:00",
+ "finished": "2026-12-09T06:08:38+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "fields": {
+   "emp": [
+    {
+     "source": "SEC EDGAR (무료)",
+     "how": "미국 기업은 10-K, 외국 상장사(TSM 등)는 20-F, 캐나다 기업(TD 등)은 40-F에서 XBRL 태그 'dei:EntityNumberOfEmployees' 추출 (출처: SEC EDGAR API Documentation, 2026, https://www.sec.gov/edgar/sec-api-documentation)",
+     "coverage": "SEC에 공시하는 대형주 100% 지원. 단, 일부 기업이 해당 태그를 누락할 가능성 존재 [추정]",
+     "risk": "초당 10회 호출 제한. User-Agent(이름/이메일) 필수. 약관상 자동 수집 허용. 시스템 운영 시간: 평일 06:00~22:00 EST (한국 시각 20:00~익일 12:00 KST) (출처: SEC Accessing EDGAR Data, 2026, https://www.sec.gov/os/accessing-edgar-data)"
+    },
+    {
+     "source": "yfinance (무료)",
+     "how": "yf.Ticker('AAPL').info.get('fullTimeEmployees') 호출",
+     "coverage": "미국 대형주 및 ADR(TSM, TD 등) 대부분 지원 [추정]",
+     "risk": "Yahoo Finance 약관상 스크래핑 금지. 과도한 호출 시 IP 차단 위험 (출처: Yahoo Terms of Service, 2026, https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html)"
+    }
+   ],
+   "fpe": [
+    {
+     "source": "yfinance (무료)",
+     "how": "yf.Ticker('AAPL').info.get('forwardPE') 호출",
+     "coverage": "대부분의 대형주 지원 [추정]",
+     "risk": "비공식 스크래핑으로 인한 IP 차단 및 구조 변경 시 오류 발생 위험 [추정]"
+    },
+    {
+     "source": "Finnhub (무료 티어)",
+     "how": "무료 티어에서는 선행 PER 및 추정치(Estimates) 제공 안 함 (출처: Finnhub API Docs, 2026, https://finnhub.io/docs/api)",
+     "coverage": "무료 수집 불가",
+     "risk": "해당 없음"
+    },
+    {
+     "source": "Nasdaq 공개 페이지",
+     "how": "웹 스크래핑",
+     "coverage": "페이지 내 데이터 존재 시 가능 [추정]",
+     "risk": "Nasdaq 약관상 로봇, 스파이더 등을 이용한 자동화된 스크래핑 엄격히 금지. 법적/기술적 차단 위험 높음 (출처: Nasdaq Terms of Use, 2026, https://www.nasdaq.com/terms-of-use)"
+    }
+   ],
+   "tgt": [
+    {
+     "source": "Finnhub (무료 티어)",
+     "how": "API 호출: /stock/price-target?symbol=AAPL",
+     "coverage": "미국 대형주 대부분 지원 (출처: Finnhub API Docs, 2026, https://finnhub.io/docs/api)",
+     "risk": "분당 60회 호출 제한. 약관상 API를 통한 자동 수집 허용 (출처: Finnhub Pricing, 2026, https://finnhub.io/pricing)"
+    },
+    {
+     "source": "yfinance (무료)",
+     "how": "yf.Ticker('AAPL').analyst_price_targets 또는 info.get('targetMeanPrice') 호출",
+     "coverage": "대부분 지원 [추정]",
+     "risk": "비공식 스크래핑 리스크 (Yahoo 약관 위반 소지) [추정]"
+    }
+   ],
+   "rec": [
+    {
+     "source": "Finnhub (무료 티어)",
+     "how": "API 호출: /stock/recommendation?symbol=AAPL",
+     "coverage": "미국 대형주 대부분 지원 (출처: Finnhub API Docs, 2026, https://finnhub.io/docs/api)",
+     "risk": "분당 60회 호출 제한. 공식 API로 안정성 높음 [추정]"
+    },
+    {
+     "source": "yfinance (무료)",
+     "how": "yf.Ticker('AAPL').recommendations_summary 또는 info.get('recommendationKey') 호출",
+     "coverage": "대부분 지원 [추정]",
+     "risk": "비공식 스크래핑 리스크 (Yahoo 약관 위반 소지) [추정]"
+    }
+   ],
+   "egt": [
+    {
+     "source": "yfinance (무료)",
+     "how": "yf.Ticker('AAPL').earnings_estimate 조회 후 다음 해(Next Year) EPS 추정치 성장률 계산",
+     "coverage": "대부분의 대형주 지원 [추정]",
+     "risk": "비공식 스크래핑 리스크 및 데이터 누락 가능성 [추정]"
+    },
+    {
+     "source": "Finnhub (무료 티어)",
+     "how": "Earnings Estimates 엔드포인트는 Premium 전용 (출처: Finnhub API Docs, 2026, https://finnhub.io/docs/api)",
+     "coverage": "무료 수집 불가",
+     "risk": "해당 없음"
+    }
+   ]
+  },
+  "recommend": {
+   "직원 수 (emp)": "SEC EDGAR (공식 API로 가장 안정적이며 합법적. TSM 등 20-F, TD 등 40-F도 지원)",
+   "선행 PER (fpe)": "yfinance (무료 대안이 부족하여 비공식이나마 가장 현실적 [추정])",
+   "목표가 평균 (tgt)": "Finnhub (무료 티어 공식 API로 안정적이고 합법적)",
+   "추천 등급 (rec)": "Finnhub (무료 티어 공식 API로 안정적이고 합법적)",
+   "다음 해 EPS 성장 추정 (egt)": "yfinance (무료 대안 부족으로 현실적 선택 [추정])"
+  },
+  "notes": "본 비교는 무료 자동 수집을 전제로 작성되었으며, yfinance 및 Nasdaq 스크래핑은 각 사이트의 서비스 약관(ToS)을 위반할 소지가 있어 상업적 이용이나 대량 수집 시 법적/기술적 제재(IP 차단 등)를 받을 수 있습니다 [추정]. 특정 종목(TSM, TD 등)의 매수/매도를 권장하지 않습니다."
+ }
+}
