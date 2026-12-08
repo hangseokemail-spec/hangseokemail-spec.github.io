@@ -10,10 +10,10 @@
     "time": "20:00",
     "note": "월 20:00 KST(결정 D-hq-2026-12-08-2 이유 칸 'A 월 20:00' — 12/8 22:03 실측 32%로 확인)"
    },
-   "floor_pct": 15,
+   "floor_pct": 2,
    "pace_margin_pct": 10,
    "keeps": "판단·종합·구조 짜기·석스님 대화·급한 화면·A 예약(브리프 소화 04:50/18:50·의미 05:40·판단 06:57·석코노미 점검 토 09:20·일요일 브리핑 16:31·주문서 실행기 13:17/21:17)",
-   "keep_note": "석스님 12/9 05:40 \"본체는 마지막까지 토큰양 잘 아껴서 1주일이 지나도 주간 사용 한도가 남을 수 있도록 … 너가 멈추면 모든 일이 다 멈추니까\" — 리셋(월 20:00) 때 15% 이상 남기기. 하루 몫 = (남은 % − 15) ÷ 남은 날. 넘으면 새 일은 B·제미나이·GPT·API로."
+   "keep_note": "석스님 12/9 05:42 \"주간 사용량이 많이 남는 게 아니라 2% 내외만 남게.. 다른 모든 구독 서비스의 연산량을 최대한 다 소모 … 의미 없는 곳에 낭비하거나 AI끼리 논쟁이나 대화하는 데 많이 쓰지 않게\" — 모든 줄이 리셋 때 2% 안팎만 남게(05:40의 '15% 남기기'를 바꿈). 하루 몫 = (남은 % − 2) ÷ 남은 날 — 앞당겨 바닥나면 안 되므로 페이스대로."
   },
   "B": {
    "name": "클로드 울트라 B — 보조 연산 1",
@@ -23,7 +23,7 @@
     "time": "07:00",
     "note": "목 07:00 KST"
    },
-   "floor_pct": 10,
+   "floor_pct": 2,
    "burn_before_reset_h": 48,
    "channel": "core/b/inbox/*.md (core/b/CHANNEL.md 2절 틀, 상한 % 필수) → B 실행기(즉시·하루 7번)",
    "keeps": "게임 앱 작업 + A가 떼어 준 코드·검수·큰 조사·시험 한 바퀴·석코노미 제작 예약(토 08:35, 목 21:03)"
@@ -36,7 +36,7 @@
     "time": "08:29",
     "note": "일 08:29 KST 무렵(agy usage 12/8: 주간 리셋 2026-12-12T23:29Z) — 실제 값은 core/ops/agy_usage.json"
    },
-   "floor_pct": 10,
+   "floor_pct": 2,
    "channel": "Antigravity: core/agents/tasks/req/<id>.json (to: gemini) — 바로 · 제미나이 채팅: core/agents/gemchat/req/<id>.md — 하루 4번(앱 한도 따로)",
    "keeps": "웹 검색이 많은 조사·수집·빈 칸 메우기·교차 확인·긴 원문 1차 정리·번역",
    "auto_read": "core/ops/agy_usage.json (서버 agy-usage 3시간마다)"
@@ -71,7 +71,7 @@
     "time": null,
     "note": "core/ops/agy_usage.json 'Claude and GPT models' 줄"
    },
-   "floor_pct": 10,
+   "floor_pct": 2,
    "channel": "core/agents/tasks/req/<id>.json (to: claude) → 서버 agent-tasks가 agy --model claude-opus-5-5-high",
    "keeps": "A·B 구독과 따로 도는 Claude — 초안·정리·독립 검수·코드 조각(판단·최종 종합은 A). 모델이 A와 같아 교차 확인용으로는 쓰지 않음(교차는 제미나이)",
    "auto_read": "core/ops/agy_usage.json"
