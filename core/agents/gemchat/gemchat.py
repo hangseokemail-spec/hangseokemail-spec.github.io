@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""제미나이 채팅 통로(석스님 2026-12-08 16:46 "동시에 시키고 싶으면 채팅쪽으로도 시키고 … 계정 b랑 연락하는 방식으로 신호줄").
+
+Antigravity(agy, 서버 일감 통로)와 제미나이 앱 채팅은 한도가 따로다. 채팅 몫은 이 통로로 쓴다:
+  전략실(A) → 허브 core/agents/gemchat/req/<id>.md
+  → 서버 gemchat push : 드라이브 `AI/Seoks App/제미나이 일감/[제미나이일감] <id>` (구글 문서로)
+  → 제미나이 앱 '예약된 작업'(석스님이 한 번 붙여 넣은 프롬프트, 하루 여러 번)이 일감을 읽고
+    결과 문서 `[제미나이결과] <id>`를 `AI/Seoks App/제미나이 결과/`(안 되면 내 드라이브 맨 위)에 만듦
+  → 서버 gemchat pull(10분마다) : 결과를 허브 core/agents/gemchat/out/<id>.md 로, 드라이브 원본은 '받음'·'끝남'으로
+  → 결과가 오면 core/signal/hq/inbox/<시각>-gemchat-결과.md 한 장(전략실 실행기·수신기가 줍는다).
+토큰 0, rclone 원격 seoks-drive:(drive-inbox와 같은 설정)만 쓴다. 키·토큰은 출력하지 않는다.
+
+  python3 core/agents/gemchat/gemchat.py push|pull|both [--dry]
+"""
+import datetime as dt, glob, json, os, re, subprocess, sys, tempfile
+
+KST = dt.timezone(dt.timedelta(hours=9))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+HERE = os.path.join(ROOT, 'core', 'agents', 'gemchat')
+STATE = os.path.join(HERE, 'state.json')
+REMOTE = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
+INBOX = 'AI/Seoks App/제미나이 일감'
+OUTBOX = 'AI/Seoks App/제미나이 결과'
+RC = ['--drive-export-formats', 'txt', '--low-level-retries', '5', '--retries', '2', '--timeout', '60s', '--tpslimit', '4']
+STALE_H = 30
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def rclone(args, timeout=120):
+    return subprocess.run(['rclone'] + args + RC, capture_output=True, text=True, timeout=timeout)
+
+
+def load_state():
+    try:
+        return json.load(open(STATE, encoding='utf-8'))
+    except Exception:
+        return {'pushed': {}, 'got': {}, 'stale_warned': []}
+
+
+def save_state(s):
+    json.dump(s, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def field(txt, key):
+    m = re.search(rf'^-?\s*{re.escape(key)}\s*[:：]\s*(.+)$', txt, re.M)
+    return m.group(1).strip() if m else ''
+
+
+def push(st, dry=False):
+    done = []
+    reqs = sorted(p for p in glob.glob(os.path.join(HERE, 'req', '*.md')))
+    todo = [p for p in reqs if os.path.basename(p)[:-3] not in st['pushed']]
+    if not todo:
+        return done
+    if not dry:
+        rclone(['mkdir', REMOTE + INBOX]); rclone(['mkdir', REMOTE + OUTBOX])
+    for p in todo:
+        rid = os.path.basename(p)[:-3]
+        body = open(p, encoding='utf-8').read().strip()
+        title = field(body, '제목') or rid
+        text = (f'[제미나이일감] {rid}\n일감 번호: {rid}\n결과 문서 제목(정확히): [제미나이결과] {rid}\n'
+                f'결과 둘 곳: 구글 드라이브 {OUTBOX} (안 되면 내 드라이브 맨 위)\n\n{body}\n')
+        tmp = os.path.join(tempfile.mkdtemp(), f'[제미나이일감] {rid}.txt')
+        open(tmp, 'w', encoding='utf-8').write(text)
+        if dry:
+            print('보낼 일감:', rid, title); continue
+        r = rclone(['copyto', tmp, f'{REMOTE}{INBOX}/[제미나이일감] {rid}.txt', '--drive-import-formats', 'txt'])
+        if r.returncode != 0:
+            print('올리기 실패(다음에 다시):', rid, (r.stderr or '').strip().splitlines()[-1:])
+            continue
+        st['pushed'][rid] = {'at': now().isoformat(timespec='seconds'), 'title': title}
+        done.append(rid)
+    return done
+
+
+def listing(path):
+    r = rclone(['lsjson', REMOTE + path, '--files-only', '--no-mimetype', '--max-depth', '1'])
+    if r.returncode != 0:
+        return []
+    try:
+        return json.loads(r.stdout or '[]')
+    except ValueError:
+        return []
+
+
+def move(src_dir, name, dst_dir):
+    base = re.sub(r'\.(txt|docx)$', '', name)
+    for n in (name, base + '.docx', base):
+        r = rclone(['moveto', f'{REMOTE}{src_dir + "/" if src_dir else ""}{n}', f'{REMOTE}{dst_dir}/{n}'])
+        if r.returncode == 0:
+            return True
+    return False
+
+
+def pull(st, dry=False):
+    got = []
+    found = [(OUTBOX, it) for it in listing(OUTBOX)] + [('', it) for it in listing('')]
+    for d, it in found:
+        name = it.get('Name', '')
+        m = re.match(r'^\[제미나이결과\]\s*([0-9A-Za-z가-힣_.\-]+)', name)
+        if not m:
+            continue
+        rid = re.sub(r'\.(txt|docx)$', '', m.group(1))
+        if rid in st['got']:
+            continue
+        r = rclone(['cat', f'{REMOTE}{d + "/" if d else ""}{name}'])
+        if r.returncode != 0 or not r.stdout.strip():
+            continue
+        txt = r.stdout.replace('\r\n', '\n').lstrip('﻿').strip()
+        if dry:
+            print('받을 결과:', rid, len(txt)); continue
+        meta = st['pushed'].get(rid, {})
+        out = os.path.join(HERE, 'out', f'{rid}.md')
+        open(out, 'w', encoding='utf-8').write(
+            f'<!-- 제미나이 채팅 결과 · 일감 {rid} · 보냄 {meta.get("at", "?")} · 받음 {now():%Y-%m-%d %H:%M} KST · 드라이브 {name} -->\n'
+            f'# {meta.get("title") or rid}\n\n{txt}\n')
+        move(d, name, OUTBOX + '/받음')
+        for it2 in listing(INBOX):
+            if rid in it2.get('Name', ''):
+                move(INBOX, it2['Name'], INBOX + '/끝남')
+        st['got'][rid] = now().isoformat(timespec='seconds')
+        got.append(rid)
+    return got
+
+
+def letter(kind, ids, extra=''):
+    p = os.path.join(ROOT, 'core', 'signal', 'hq', 'inbox', f'{now():%Y%m%d-%H%M}-gemchat-{kind}.md')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(
+        f'# 제미나이 채팅 {kind}\n- 보낸 곳: gemchat(서버 gemchat pull)\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: {kind}\n'
+        f'- 비공개: 아니오\n\n' + '\n'.join(f'- {i}: core/agents/gemchat/out/{i}.md' if kind == '결과' else f'- {i}' for i in ids) + ('\n\n' + extra if extra else '') + '\n')
+    return p
+
+
+def main(a):
+    cmd = a[0] if a else 'both'
+    dry = '--dry' in a
+    st = load_state()
+    pushed, got = [], []
+    if cmd in ('push', 'both'):
+        pushed = push(st, dry)
+    if cmd in ('pull', 'both'):
+        got = pull(st, dry)
+        stale = [rid for rid, m in st['pushed'].items() if rid not in st['got'] and rid not in st['stale_warned']
+                 and (now() - dt.datetime.fromisoformat(m['at'])).total_seconds() > STALE_H * 3600]
+        if stale and not dry:
+            letter('막힘', stale, f'{STALE_H}시간 넘게 결과가 없음 — 제미나이 앱 예약된 작업이 꺼졌거나 드라이브 연결이 끊겼을 수 있음. '
+                   '대안: 같은 일감을 core/agents/tasks/req/(Antigravity)로 다시 보내거나, 석스님께 제미나이 앱 예약된 작업 확인 한 줄.')
+            st['stale_warned'] += stale
+    if got and not dry:
+        letter('결과', got)
+    if not dry:
+        save_state(st)
+    print(f'gemchat: 보냄 {len(pushed)} {pushed} · 받음 {len(got)} {got}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

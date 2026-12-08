@@ -7668,6 +7668,69 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "석스님 12/8 16:46 \"ㅇㅇ\": Antigravity 구독 안 모델 목록(agy models)과 GPT·Claude·Gemini 모델로 짧은 JSON 답 시험, 기본 -p --output-format json 모양 표본. 다시는 core/runner/kick/agy-models.txt"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 4,
+   "nice": 15,
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:(drive-inbox와 같은 설정)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리 + rclone)",
+   "need_1201": "아니오",
+   "name": "gemchat-push",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/agents/gemchat/req/**"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/agents/gemchat/gemchat.py push"
+   ],
+   "commit": {
+    "paths": [
+     "core/agents/gemchat/state.json"
+    ],
+    "message": "제미나이 채팅 일감 → 드라이브 {kst_date} {kst_hm}(서버)"
+   },
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 4,
+   "nice": 15,
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:(drive-inbox와 같은 설정)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리 + rclone)",
+   "need_1201": "아니오",
+   "name": "gemchat-pull",
+   "cron": [
+    "*/10 6-23 * * *",
+    "15 0-5 * * *"
+   ],
+   "late_ok_min": 30,
+   "skip_if": "python3 -c \"import json,sys; s=json.load(open('core/agents/gemchat/state.json')); sys.exit(0 if set(s.get('pushed',{}))<=set(s.get('got',{})) else 1)\"",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "python3 core/agents/gemchat/gemchat.py pull"
+   ],
+   "commit": {
+    "paths": [
+     "core/agents/gemchat/out",
+     "core/agents/gemchat/state.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
+   },
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지"
   }
  ],
  "server": {
