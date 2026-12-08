@@ -29,7 +29,8 @@ from qa_check import quote_check, turn_index, num_check  # 인용·숫자 대조
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
 try:
     import claude_api as CA  # 공용 통로
-except Exception:  # 통로가 없어도 자기 키 길은 돈다
+except Exception as _e:  # 통로가 없어도 자기 키 길은 돈다
+    print(f'[qa_api] 공용 통로 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     CA = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -174,7 +175,7 @@ def claude(block, model, timeout=90, ukey=None):
         if CA is None or not CA._keys():
             raise RuntimeError('ANTHROPIC_API_KEY 없음')
         m = CA.Meter('radar', 'qa')
-        txt = CA.call(m, 'qa', model, [SYSTEM], [user], max_tokens=4500, tries=2, timeout=timeout)
+        txt = CA.call(m, 'qa', model, [SYSTEM], [user], max_tokens=4500, tries=1, timeout=timeout)  # 실시간 — 예전처럼 한 번(모양이 틀리면 explain이 한 번 더)
         c = m.calls[-1]
         return jfrom(txt), {'input_tokens': c['in'] + c['cache_write'] + c['cache_read'], 'output_tokens': c['out']}
     key = ukey or api_key()   # 보는 사람 자기 키(또는 시험용 키 파일) — 서버 몫·장부와 무관, 예전 그대로

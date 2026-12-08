@@ -21,7 +21,7 @@
   python3 core/tools/claude_api.py status        # 이번 달 키별·오늘 합계, 다음 호출이 쓸 키
   python3 core/tools/claude_api.py ping [등급]    # 아주 짧은 시험 호출(기본 fast, 1센트 안)
 """
-import datetime as dt, glob, json, os, random, re, sys, time, urllib.error, urllib.request
+import datetime as dt, glob, http.client, json, os, random, re, ssl, sys, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -34,6 +34,7 @@ INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
 # 키 나눔(12/8 21:54 석스님 — 두 키 각 200달러, 월 400달러)
 KEYS = (('A', 'ANTHROPIC_API_KEY'), ('B', 'ANTHROPIC_API_KEY_B'))
 KEY_CAP = {'A': 180.0, 'B': 180.0}
+KEY_HARD = {'A': 200.0, 'B': 200.0}   # 키마다 진짜 한도 — 급한 몫도 이 위로는 안 씀
 MONTH_TOTAL = 400.0          # 180 + 180 + 급한 몫 예비 40
 DAY_ALERT, MONTH_ALERT = 15.0, 350.0   # hq.md 공통 규칙 그대로
 
@@ -62,7 +63,7 @@ def _roles():
     except Exception:
         return {}
     for k, v in (r.get('prices') or {}).items():
-        if isinstance(v, dict) and k not in PRICES:
+        if isinstance(v, dict):
             PRICES[k] = {x: float(v.get(x, 0)) for x in ('in', 'out', 'cw', 'cr')}
     return r
 
@@ -106,20 +107,34 @@ def _picker_month(month):
     return tot
 
 
+PRE_CUT = '2026-12-08T22:30'   # 통로가 들어간 시각 — 그 전 레이더 runs(A 먼저 씀)만 A 몫으로 더함(그 뒤는 장부가 셈)
+_PRE = {}
+
+
+def _pre_ledger_radar(month):
+    if month > PRE_CUT[:7]:
+        return 0.0
+    if month not in _PRE:
+        tot = 0.0
+        for p in glob.glob(os.path.join(HUB, 'core', 'radar', 'api', 'runs', month, '*.json')):
+            try:
+                d = json.load(open(p, encoding='utf-8'))
+            except Exception:
+                continue
+            at = str(d.get('at') or '')[:16]
+            if len(at) == 16 and at < PRE_CUT:
+                tot += float(d.get('usd') or 0)
+        _PRE[month] = tot
+    return _PRE[month]
+
+
 def spent(month=None):
     """{'A': 달러, 'B': 달러, 'day': 오늘 합계, 'total': 달 합계}."""
     month = month or now().strftime('%Y-%m')
     today = now().strftime('%Y-%m-%d')
     s = {'A': _picker_month(month), 'B': 0.0, 'day': 0.0}
     R = rows(month)
-    first = min((str(r.get('at', '')) for r in R), default='9999')
-    for p in glob.glob(os.path.join(HUB, 'core', 'radar', 'api', 'runs', month, '*.json')):   # 통로 전 레이더 기록(A 먼저 씀) — 장부가 생긴 뒤 것은 장부가 셈
-        try:
-            d = json.load(open(p, encoding='utf-8'))
-        except Exception:
-            continue
-        if str(d.get('at', '')) < first:
-            s['A'] += float(d.get('usd') or 0)
+    s['A'] += _pre_ledger_radar(month)
     for r in R:
         u = float(r.get('usd') or 0)
         s[r.get('key') if r.get('key') in ('A', 'B') else 'A'] += u
@@ -159,7 +174,9 @@ def _letter(title, lines, tag):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         sent.setdefault('tags', []).append(tag)
         sent['tags'] = sent['tags'][-200:]
-        json.dump(sent, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+        tmp = f'{p}.{os.getpid()}.tmp'
+        json.dump(sent, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+        os.replace(tmp, p)   # 여러 작업이 함께 써도 반쯤 쓴 파일이 남지 않게
         return True
     except Exception as e:
         print(f'[claude_api] 경보 편지 실패: {type(e).__name__}', file=sys.stderr)
@@ -181,12 +198,12 @@ def _env_keys():
 
 
 def _keys():
-    """있는 키 값 목록(A 먼저) — 예전 코드(api_card 등)가 '키가 있나'를 볼 때 쓴다."""
+    """있는 키 이름 목록(['A','B']) — '키가 있나'를 볼 때만 쓴다(값은 돌려주지 않음)."""
     k = _env_keys()
-    return [k[n] for n, _ in KEYS if n in k]
+    return [n for n, _ in KEYS if n in k]
 
 
-def pick_key(urgent=False, skip=()):
+def pick_key(urgent=False, skip=(), notify=True):
     """(이름, 값). 몫을 다 썼으면 BudgetStop."""
     ks = _env_keys()
     if not ks:
@@ -196,14 +213,14 @@ def pick_key(urgent=False, skip=()):
         if n in ks and n not in skip and s[n] < KEY_CAP[n]:
             return n, ks[n]
     if urgent and s['total'] < MONTH_TOTAL:
-        for n in ('B', 'A'):
-            if n in ks and n not in skip:
-                return n, ks[n]
+        for n in sorted((n for n in ks if n not in skip and s[n] < KEY_HARD[n]), key=lambda n: s[n]):
+            return n, ks[n]
     if skip:
         raise BudgetStop(f"남은 키가 모두 크레딧·한도 오류({', '.join(sorted(skip))})")
     m = now().strftime('%Y-%m')
-    _letter('몫소진', [f"이번 달({m}) A ${s['A']:.2f}/{KEY_CAP['A']:.0f} · B ${s['B']:.2f}/{KEY_CAP['B']:.0f} — 급하지 않은 호출을 멈춤",
-                     f"급한 몫(urgent) 남은 돈 ${max(0, MONTH_TOTAL - s['total']):.2f}"], 'stop:' + m)
+    if notify:
+        _letter('몫소진', [f"이번 달({m}) A ${s['A']:.2f}/{KEY_CAP['A']:.0f} · B ${s['B']:.2f}/{KEY_CAP['B']:.0f} — 급하지 않은 호출을 멈춤",
+                         f"급한 몫(urgent) 남은 돈 ${max(0, MONTH_TOTAL - s['total']):.2f}"], 'stop:' + m)
     raise BudgetStop(f"이번 달 키 몫을 다 씀(A ${s['A']:.2f}·B ${s['B']:.2f})")
 
 
@@ -216,9 +233,8 @@ def _credit_error(code, body):
 class Meter:
     """한 실행(일 하나)의 호출별 토큰·달러. add()마다 장부 한 줄. chart Meter와 칸이 같아 부르는 쪽이 runs 파일도 쓸 수 있다."""
 
-    def __init__(self, app, job='', target='', ledger=True):
-        if not job:            # 예전 꼴 Meter(job, target) — 앱 이름이 없으면 job을 앱으로
-            app, job = app, app
+    def __init__(self, app, job, target='', ledger=True, alerts=True):
+        self.alerts = alerts
         self.app, self.job, self.target, self.ledger = app, job, target, ledger
         self.calls, self.notes = [], []
         self.started = now()
@@ -235,7 +251,8 @@ class Meter:
             try:
                 _write_row({'at': now().isoformat(timespec='seconds'), 'app': self.app, 'job': self.job, 'label': str(label)[:60],
                             'model': model, 'key': key, 'batch': batch, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)})
-                _check_alerts()
+                if self.alerts:
+                    _check_alerts()
             except Exception as e:
                 print(f'[claude_api] 장부 쓰기 실패: {type(e).__name__}', file=sys.stderr)
         return usd
@@ -273,20 +290,31 @@ def _read_stream(resp):
             usage.update({k: v for k, v in (ev.get('usage') or {}).items() if v is not None})
             stop = (ev.get('delta') or {}).get('stop_reason') or stop
         elif t == 'error':
+            et = (ev.get('error') or {}).get('type', '')
+            if et in ('overloaded_error', 'api_error'):
+                raise ConnectionError('스트림 중 ' + et)   # 다시 부름
             raise RuntimeError('스트림 오류: ' + json.dumps(ev.get('error'), ensure_ascii=False))
+    if stop is None:
+        raise ConnectionError('스트림이 끝 신호 없이 끊김')
     return ''.join(text), usage, stop
 
 
 def build(model, system, blocks, max_tokens=16000, cache=True):
     """system: 문자열 목록(앞쪽이 공통 — 끝에 캐시 표시), blocks: 사용자 글 목록. (글, True) 블록까지 캐시."""
+    if system is None:
+        system = []
     if isinstance(system, str):
         system = [system]
+    if isinstance(blocks, tuple) and len(blocks) == 2 and isinstance(blocks[1], bool):
+        blocks = [blocks]
     sys_b = [{'type': 'text', 'text': s} for s in system if s]
     if cache and sys_b:
         sys_b[-1]['cache_control'] = {'type': 'ephemeral'}
     user = []
     for b in blocks if isinstance(blocks, (list, tuple)) else [blocks]:
         if isinstance(b, tuple):
+            if not b[0]:
+                continue
             x = {'type': 'text', 'text': b[0]}
             if cache and b[1]:
                 x['cache_control'] = {'type': 'ephemeral'}
@@ -303,7 +331,7 @@ _THINK = {}
 
 
 def _think_variants(model, max_tokens, think_budget):
-    if not think_budget:
+    if not think_budget or max_tokens <= 2048:
         return [None]
     order = [{'type': 'adaptive'}, {'type': 'enabled', 'budget_tokens': max(1024, min(think_budget, max_tokens // 2))}, None]
     if model in _THINK:
@@ -329,7 +357,8 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
             try:
                 with _req('/v1/messages', b, kval, timeout=timeout) as r:
                     text, usage, stop = _read_stream(r)
-                _THINK[model] = th
+                if think_budget:
+                    _THINK[model] = th
                 meter.add(model, usage, label, key=kname)
                 if stop == 'max_tokens':
                     print(f'  주의: {label} 답이 길이 한도에서 끊김', file=sys.stderr)
@@ -354,7 +383,7 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
                 err = RuntimeError(f'{label}: API 오류 {e.code} {msg[:300]}')
                 err.code = e.code
                 raise err
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead, ssl.SSLError) as e:
                 if i < tries - 1:
                     print(f'  {label}: 연결 문제 {type(e).__name__} — 다시', file=sys.stderr)
                     time.sleep(10 * (i + 1))
@@ -378,13 +407,14 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
     if not items:
         return {}
     kname, kval = pick_key(urgent)
+    bskip = set()
     reqs, labels, models, safe = [], {}, {}, {}
     for n, it in enumerate(items):
         cid, label, model, system, blocks, mt = it[:6]
         model = tier(model)
         b = build(model, system, blocks, mt)
         tb = it[6] if len(it) > 6 else None
-        if tb:
+        if tb and mt > 2048:
             b['thinking'] = {'type': 'enabled', 'budget_tokens': max(1024, min(tb, mt // 2))}
         sid = f'r{n}-' + re.sub(r'[^A-Za-z0-9_-]', '_', str(cid))[:56]   # custom_id는 영문·숫자·_·- 64자까지
         safe[sid] = cid
@@ -399,11 +429,10 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
         except urllib.error.HTTPError as e:
             msg = e.read().decode('utf-8', 'replace')[:400]
             if _credit_error(e.code, msg):
-                try:
-                    kname, kval = pick_key(urgent, {kname})
-                    continue
-                except BudgetStop:
-                    pass
+                bskip.add(kname)
+                meter.notes.append(f'배치 키 {kname} 크레딧·한도 끝')
+                kname, kval = pick_key(urgent, bskip)   # 남은 키가 없으면 BudgetStop이 부른 쪽으로
+                continue
             if e.code in (429, 500, 502, 503, 529) and i < 4:
                 time.sleep(30 * (i + 1))
                 continue
@@ -424,11 +453,15 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
         try:
             with _req(f'/v1/messages/batches/{bid}', None, kval, timeout=60) as r:
                 B = json.loads(r.read())
+            if B.get('processing_status') == 'ended':
+                break
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 404):
+                meter.notes.append(f'배치 확인 거절 {e.code}')
+                return {cid: None for cid in labels}
+            print(f'  배치 확인 실패(다시): {e.code}')
         except Exception as e:
             print(f'  배치 확인 실패(다시): {type(e).__name__}')
-            continue
-        if B.get('processing_status') == 'ended':
-            break
         if time.time() - t0 > max_wait:
             try:
                 _req(f'/v1/messages/batches/{bid}/cancel', {}, kval, timeout=60).read()
@@ -436,9 +469,25 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
                 pass
             return {cid: None for cid in labels}
     out = {cid: None for cid in labels}
-    rq = urllib.request.Request(B['results_url'], headers={'x-api-key': kval, 'anthropic-version': VER})
-    with urllib.request.urlopen(rq, timeout=300) as r:
-        for line in r:
+    if not B.get('results_url'):
+        meter.notes.append('배치 결과 주소 없음')
+        return out
+    lines = None
+    for i in range(4):
+        try:
+            rq = urllib.request.Request(B['results_url'], headers={'x-api-key': kval, 'anthropic-version': VER})
+            with urllib.request.urlopen(rq, timeout=300) as r:
+                lines = r.read().splitlines()
+            break
+        except Exception as e:
+            print(f'  배치 결과 받기 실패(다시): {type(e).__name__}')
+            time.sleep(20 * (i + 1))
+    if lines is None:
+        meter.notes.append('배치 결과 받기 4번 실패')
+        return out
+    alerts, meter.alerts = meter.alerts, False   # 결과마다 경보 검사하지 않고 끝에 한 번
+    try:
+        for line in lines:
             if not line.strip():
                 continue
             x = json.loads(line)
@@ -448,6 +497,12 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
                 msg = res['message']
                 meter.add(models[cid], msg.get('usage'), labels[cid], batch=True, key=kname)
                 out[cid] = ''.join(c.get('text', '') for c in msg.get('content', []) if c.get('type') == 'text')
+            else:
+                meter.notes.append(f"배치 {labels[cid]}: {res.get('type')}")
+    finally:
+        meter.alerts = alerts
+    if alerts:
+        _check_alerts()
     print(f'배치 끝 — {sum(1 for v in out.values() if v)}/{len(out)}건, {int(time.time() - t0)}초')
     return out
 
@@ -460,7 +515,10 @@ def parse_json(text):
     t = text.strip()
     m = re.search(r'```(?:json)?\s*(.*?)```', t, re.S)
     if m and m.group(1).strip()[:1] in '{[':
-        t = m.group(1).strip()
+        try:
+            return json.loads(m.group(1).strip())
+        except Exception:
+            pass   # 울타리 안이 잘렸으면 원문 그대로 아래 괄호 세기로
     try:
         return json.loads(t)
     except Exception:
@@ -499,7 +557,7 @@ def _main(argv):
         s = spent()
         ks = _env_keys()
         try:
-            nxt = pick_key()[0]
+            nxt = pick_key(notify=False)[0]
         except BudgetStop as e:
             nxt = f'없음({e})'
         print(f"이번 달 A ${s['A']:.2f}/{KEY_CAP['A']:.0f} · B ${s['B']:.2f}/{KEY_CAP['B']:.0f} · 합계 ${s['total']:.2f}/{MONTH_TOTAL:.0f} · 오늘 ${s['day']:.2f}")
