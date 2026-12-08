@@ -38,6 +38,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -145,9 +146,12 @@ def get_cards(since=None, until=None, cls=None, syms=None, asof=None, ids=None):
     cls = set([cls] if isinstance(cls, str) else cls or [])
     syms = set([syms] if isinstance(syms, str) else syms or [])
     ids = set(ids or [])
+    gone = _voided()
     out = []
     for f in _card_files():
         for c in _jl(f):
+            if c.get('void') or c.get('event_id') in gone:
+                continue
             t = _ts(c.get('made_at'))
             if (lo and t < lo) or (hi and t > hi) or (lim and t > lim):
                 continue
@@ -163,6 +167,11 @@ def get_cards(since=None, until=None, cls=None, syms=None, asof=None, ids=None):
 
 def _have_cards():
     return {c['event_id'] for f in _card_files() for c in _jl(f)}
+
+
+def _voided():
+    """숨긴 카드의 event_id(12/8 리포트 거르기 — 이미 넣은 카드를 빼는 길). 장부 줄은 지우지 않고 void 줄만 덧붙인다."""
+    return {c['event_id'] for f in _card_files() for c in _jl(f) if c.get('void')}
 
 
 # ── 소화 카드 열쇠 칸(O-hq-점선면 4, 12/8): w·hits ──
@@ -424,6 +433,12 @@ def put_cards(cards, events_by_id=None):
                 counts[day][k] = counts[day].get(k, 0) + 1
             new_thr[day] |= {x for x in o.get('thr') or [] if x.startswith('new:')}
     for c in cards:
+        if isinstance(c, dict) and c.get('void') and c.get('event_id'):
+            # 숨김 줄 {"event_id","void":true,"why"} — 이미 넣은 카드만, 한 번만. 같은 event_id는 다시 받지 않는다.
+            if c['event_id'] in have and c['event_id'] not in _voided() and c['event_id'] not in {r['event_id'] for r in rows if r.get('void')}:
+                rows.append({'id': card_id(c['event_id']), 'event_id': c['event_id'], 'void': True,
+                             'why': str(c.get('why') or '')[:200], 'made_at': now().isoformat(timespec='seconds')})
+            continue
         typed = bool(isinstance(c, dict) and c.get('type'))
         c = _norm_card(c, events_by_id.get(c.get('event_id')))
         if c['event_id'] in have:
@@ -457,7 +472,7 @@ def put_cards(cards, events_by_id=None):
 
 def made_today():
     day = now().date().isoformat()
-    return len(_jl(os.path.join(ledger.root(), 'cards', f'{day}.jsonl')))
+    return sum(1 for c in _jl(os.path.join(ledger.root(), 'cards', f'{day}.jsonl')) if not c.get('void'))
 
 
 def queue(limit=DAILY_CAP, hours=48, kinds=KINDS):
@@ -466,10 +481,40 @@ def queue(limit=DAILY_CAP, hours=48, kinds=KINDS):
     have = _have_cards()
     off = set(load_usage().get('off') or [])
     evs = [e for e in ledger.get_events(kinds=list(kinds), since=since)
-           if e['id'] not in have and src_key(e) not in off]
+           if e['id'] not in have and src_key(e) not in off and not _short_report(e)]
     evs.sort(key=lambda e: (rank(e), -_ts(e['known_at']).timestamp()))
     room = max(0, limit - made_today())
     return evs[:room]
+
+
+# ── 리포트 거르기(석스님 2026-12-08 19:30 — 20쪽 넘고 미국 주식·미국 기준인 것만, 원본 core/brief/RUN-digest.md 2절 0번) ──
+REPORT_MIN_PAGES = 20
+_US_HINT = re.compile(r'미국|美|글로벌|해외|Global|US\b|S&P|나스닥|NASDAQ|월가|연준|Fed|FOMC|달러|AI|반도체|빅테크|[A-Z]{2,5}\b')
+_KR_HINT = re.compile(r'코스피|코스닥|KOSPI|KOSDAQ|국내|한국|밸류업|K-|원화|\(\d{6}\)|\d{6}')
+
+
+def report_pages(e):
+    p = (e.get('metrics') or {}).get('pages')
+    try:
+        return int(p) if p not in (None, '') else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _short_report(e):
+    """쪽수를 아는 리포트가 20쪽 이하면 큐에서 뺀다(쪽수를 모르면 그대로 — 세션이 연다)."""
+    if e.get('kind') != 'report':
+        return False
+    p = report_pages(e)
+    return p is not None and p <= REPORT_MIN_PAGES
+
+
+def kr_title(e):
+    """제목으로 국내 중심이 분명해 보이는지 — 표시만(빼지 않음). 세션이 제목으로 거를 때 참고."""
+    if e.get('kind') != 'report':
+        return False
+    t = e.get('title') or ''
+    return bool(_KR_HINT.search(t)) and not _US_HINT.search(re.sub(r'\(\d{6}\)|\d{6}|KOSPI|KOSDAQ', '', t))
 
 
 # ── 묶음 ──
@@ -661,6 +706,16 @@ def selftest():
     assert os.path.exists(os.path.join(repo, 'digest', 'queue', 'latest.json'))
     assert r['digests_copied'] >= 3 and not glob.glob(os.path.join(ib, '*.json'))
     _selftest_brief(ev)
+    # 리포트 거르기(12/8): 쪽수 아는 20쪽 이하 리포트는 큐에서 빠짐 · void 줄은 카드를 숨김
+    ledger.put_events([{'id': 'report:s1', 'src': 'report', 'kind': 'report', 'known_at': now().isoformat(), 'grade': 'B', 'title': '코스피 주간', 'metrics': {'broker': '병', 'pages': 8}},
+                       {'id': 'report:s2', 'src': 'report', 'kind': 'report', 'known_at': now().isoformat(), 'grade': 'A', 'title': '미국 전력시장', 'metrics': {'broker': '정', 'pages': 72}}])
+    qi = [e['id'] for e in queue(limit=999)]
+    assert 'report:s1' not in qi and 'report:s2' in qi, qi
+    assert kr_title({'kind': 'report', 'title': '코스피 2027 전망'}) and not kr_title({'kind': 'report', 'title': '미국 전력시장 전망'})
+    before = len(get_cards())
+    assert put_cards([{'event_id': 'report:x1', 'void': True, 'why': '20쪽 이하'}]) == 1
+    assert put_cards([{'event_id': 'report:x1', 'void': True}]) == 0 and len(get_cards()) == before - 1
+    assert 'card:report:x1' not in {c['id'] for c in get_cards()}
     print('digest selftest 통과 —', tmp)
 
 
@@ -757,7 +812,8 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
     q = {'made_at': now().isoformat(timespec='seconds'), 'made_today': made_today(), 'cap': DAILY_CAP, 'n': len(rows),
          'items': [{'event_id': e['id'], 'kind': e['kind'], 'src_key': src_key(e), 'grade': e.get('grade'),
                     'title': e.get('title'), 'link': e.get('link'), 'path': (e.get('metrics') or {}).get('path'),
-                    'summary': e.get('summary'), 'known_at': e['known_at']} for e in rows]}
+                    'summary': e.get('summary'), 'known_at': e['known_at'], 'date': e.get('date'),
+                    'pages': report_pages(e), 'kr_title': kr_title(e) or None} for e in rows]}
     json.dump(q, open(os.path.join(qdir, 'latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     for k in sorted(refill):
         try:
