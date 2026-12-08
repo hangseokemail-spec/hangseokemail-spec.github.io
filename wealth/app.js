@@ -171,6 +171,7 @@ async function renderOverview() {
   <section class="card" style="margin-top:16px"><h2>종목별</h2><div class="scroll"><table class="stack"><thead><tr><th>종목</th><th>축</th><th class="r">비중</th><th class="r">평가액</th><th class="r">오늘</th><th class="r">손익</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(r.name)} <span class="cap">${esc(r.isCash ? '' : r.key)}</span></td><td><span class="dot" style="background:${AXC[r.axis]}"></span> ${AXN[r.axis]}</td><td class="r num">${pct(r.weight)}</td><td class="r">${won(r.value)}</td><td class="r num ${dcls(r.dayPct)}">${r.isCash ? '' : pct(r.dayPct, 2)}</td><td class="r num ${dcls(r.pl)}">${r.cost != null && !r.isCash && r.cost ? pct(r.value / r.cost - 1) : ''}</td></tr>`).join('')}
   </tbody></table></div></section>
+  ${accs.length > 1 ? `<section class="card" style="margin-top:16px"><h2>계좌별 세 축</h2><p class="cap">반도체 ${W.rules.axisMin?.semi || 33.3}% 이상·상품 ${W.rules.product}% 상한은 계좌마다와 전체를 따로 봐요.</p><div class="scroll"><table class="stack"><thead><tr><th>계좌</th>${['ai', 'semi', 'cyber', 'other'].map((a) => `<th class="r">${AXN[a]}</th>`).join('')}<th class="r">현금</th><th>원칙</th></tr></thead><tbody>${[...accs.map(({ a }) => ({ name: a.name || typeLabel(a.type), rows: v.rows.filter((r) => r.account === a.id) })), { name: '전체', rows: v.rows }].map(({ name, rows: rr }) => { const tot = rr.reduce((t, r) => t + r.value, 0) || 1; const ax2 = {}; rr.forEach((r) => { const k = r.isCash ? 'cash' : axisOf(r.key, r.name); ax2[k] = (ax2[k] || 0) + r.value / tot; }); const bad = []; if ((ax2.semi || 0) * 100 < (W.rules.axisMin?.semi || 0) - 0.05) bad.push('반도체 1/3 미만'); const byKey = {}; rr.filter((r) => !r.isCash && r.exp?.cls !== '개별주').forEach((r) => { byKey[r.key] = (byKey[r.key] || 0) + r.value / tot; }); if (Object.values(byKey).some((w) => w * 100 > W.rules.product + 0.05)) bad.push(`상품 ${W.rules.product}% 넘음`); return `<tr><td>${esc(name)}</td>${['ai', 'semi', 'cyber', 'other'].map((k) => `<td class="r num">${pct(ax2[k] || 0)}</td>`).join('')}<td class="r num">${pct(ax2.cash || 0)}</td><td>${bad.length ? bad.map((b) => `<span class="pill warn">${b}</span>`).join(' ') : '<span class="pill ok">지킴</span>'}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
   <section class="card" style="margin-top:16px"><h2>계좌별</h2><div class="bars">${accs.map(({ a, val }) => `<div class="bar"><span class="name">${esc(a.name || typeLabel(a.type))}</span><span class="track"><i style="width:${(val / v.total * 100).toFixed(1)}%;background:var(--band)"></i></span><b>${won(val)}</b></div>`).join('')}</div></section>`;
   let range = '3m', bal = null;
   const drawTrend = () => {
@@ -443,11 +444,14 @@ function buildDraft(parts, srcNames) {
         const px = h.price || it?.p; const totCur = d.account?.currency || 'KRW';
         if (px) { const pxIn = cur === totCur ? px : cur === 'USD' ? px * fx : px / fx; qty = +(d.total * h.weightPct / 100 / pxIn).toFixed(4); est = true; }
       }
-      d.holdings.push({ name: h.name || h.ticker || '', key, qty: qty || 0, avg: h.avgPrice || null, price: h.price || null, value: h.value || null, cur, est, weightPct: h.weightPct ?? null });
+      d.holdings.push({ name: h.name || h.ticker || '', key, qty: qty || 0, avg: h.avgPrice || null, price: h.price || null, value: h.value || null, cur, est, weightPct: h.weightPct ?? null, acct: h.account || null });
     }
     for (const c of p.cash || []) {
       let amt = c.amount; if (amt == null && c.weightPct && d.total) amt = d.total * c.weightPct / 100;
-      if (amt != null) d.cash[c.currency === 'USD' ? 'USD' : 'KRW'] = (d.cash[c.currency === 'USD' ? 'USD' : 'KRW'] || 0) + amt;
+      if (amt == null) continue;
+      const cc = c.currency === 'USD' ? 'USD' : 'KRW';
+      if (c.account) { d.cashBy ||= {}; (d.cashBy[c.account] ||= {})[cc] = ((d.cashBy[c.account] || {})[cc] || 0) + amt; }
+      else d.cash[cc] = (d.cash[cc] || 0) + amt;
     }
     for (const t of p.trades || []) {
       const key = ['buy', 'sell', 'dividend'].includes(t.side) ? resolveKey(t.name, t.ticker) : null, it = key ? infoOf(key) : null;
@@ -508,14 +512,15 @@ function renderPreview() {
   const guess = H.accounts.find((a) => d.account?.name && a.name === d.account.name)?.id || H.accounts.find((a) => guessName && (a.name || '').includes(d.account?.broker || '@@'))?.id || '';
   $('#preview').innerHTML = `<section class="card" style="margin-top:16px"><div class="spread"><h2>읽은 내용 — 맞는지 보고 반영</h2><span class="cap">${esc(d.via.join(' · '))}${d.confidence < 0.8 ? ` · 확신 ${(d.confidence * 100).toFixed(0)}%` : ''}</span></div>
     ${d.notes.length ? `<p class="note">${esc(d.notes.join(' / '))}</p>` : ''}
-    <div class="row" style="margin:10px 0"><label class="f">어느 계좌에<select id="accSel">${accOpts}<option value="__new">+ 새 계좌</option></select></label>
+    ${d.holdings.some((h) => h.acct) ? `<p class="note" style="margin:10px 0">계좌는 링크에 정해져 있어요: ${esc([...new Set(d.holdings.map((h) => h.acct).filter(Boolean))].join(' · '))} — 같은 이름 계좌가 있으면 그 계좌를 바꾸고, 없으면 새로 만들어요.</p>` : ''}
+    <div class="row" style="margin:10px 0" ${d.holdings.some((h) => h.acct) ? 'hidden' : ''}><label class="f">어느 계좌에<select id="accSel">${accOpts}<option value="__new">+ 새 계좌</option></select></label>
       <label class="f" id="newAccF" hidden>새 계좌 이름<input id="newAccName" value="${esc(guessName || '새 계좌')}"></label>
       <label class="f" id="newAccT" hidden>종류<select id="newAccType">${ACCOUNT_TYPES.map(([k, l]) => `<option value="${k}" ${k === (d.account?.currency === 'USD' ? 'overseas' : 'general') ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${d.holdings.length ? `<h3>보유 ${d.holdings.length}개 ${d.asof ? `<span class="cap">${esc(d.asof)} 기준</span>` : ''}</h3>
       <label class="row cap"><input type="checkbox" id="replaceH" checked style="min-height:auto"> 이 계좌 보유를 이 화면대로 바꾸기(빠진 종목은 지움)</label>
       ${d.link?.replaceAll ? '<label class="row cap"><input type="checkbox" id="replaceAll" checked style="min-height:auto"> 이 화면이 우리집 전체 합산이라 다른 계좌의 보유·현금은 비우기(두 번 세지 않게 — 거래 기록은 그대로)</label>' : ''}
       <div class="scroll"><table class="stack"><thead><tr><th>읽은 이름</th><th>종목 연결</th><th class="r">수량</th><th class="r">평균단가</th><th class="r">통화</th></tr></thead><tbody>
-      ${d.holdings.map((h, i) => `<tr><td>${esc(h.name)}${h.est ? ' <span class="pill">비중으로 어림</span>' : ''}</td><td><input data-hk="${i}" value="${esc(h.key || '')}" placeholder="티커·코드" size="8" list="keyList"> <span class="cap" data-hn="${i}">${esc(h.key ? infoOf(h.key)?.n || '' : '연결 안 됨 — 평가액으로만')}</span></td><td class="r"><input data-hq="${i}" value="${h.qty || ''}" inputmode="decimal" size="7"></td><td class="r"><input data-ha="${i}" value="${h.avg || ''}" inputmode="decimal" size="7"></td><td class="r">${esc(h.cur)}</td></tr>`).join('')}
+      ${d.holdings.map((h, i) => `<tr><td>${esc(h.name)}${h.est ? ' <span class="pill">비중으로 어림</span>' : ''}${h.acct ? `<br><span class="cap">${esc(h.acct)}</span>` : ''}</td><td><input data-hk="${i}" value="${esc(h.key || '')}" placeholder="티커·코드" size="8" list="keyList"> <span class="cap" data-hn="${i}">${esc(h.key ? infoOf(h.key)?.n || '' : '연결 안 됨 — 평가액으로만')}</span></td><td class="r"><input data-hq="${i}" value="${h.qty || ''}" inputmode="decimal" size="7"></td><td class="r"><input data-ha="${i}" value="${h.avg || ''}" inputmode="decimal" size="7"></td><td class="r">${esc(h.cur)}</td></tr>`).join('')}
       </tbody></table></div>` : ''}
     ${d.cash.KRW != null || d.cash.USD != null ? `<p>현금 ${d.cash.KRW != null ? `원화 <span class="money num">${esc(fmtMoney(d.cash.KRW, 'KRW'))}</span>` : ''} ${d.cash.USD != null ? `달러 <span class="money num">${esc(fmtMoney(d.cash.USD, 'USD'))}</span>` : ''}</p>` : ''}
     ${d.trades.length ? `<h3 style="margin-top:12px">거래 ${d.trades.length}건</h3><label class="row cap"><input type="checkbox" id="cashToo" style="min-height:auto"> 거래만큼 계좌 현금도 맞추기</label>
@@ -535,23 +540,33 @@ function renderPreview() {
 }
 function applyDraft() {
   const d = draft; if (!d) return;
+  const multi = d.holdings.some((h) => h.acct);
   let accId = $('#accSel').value;
-  if (accId === '__new') { const a = { id: uid(), name: $('#newAccName').value.trim() || '새 계좌', type: $('#newAccType').value, owner: '나', cash: {} }; H.accounts.push(a); accId = a.id; }
+  if (multi) accId = null;
+  else if (accId === '__new') { const a = { id: uid(), name: $('#newAccName').value.trim() || '새 계좌', type: $('#newAccType').value, owner: '나', cash: {} }; H.accounts.push(a); accId = a.id; }
+  // 링크가 계좌를 정했으면 이름으로 찾거나 만든다(계좌 종류는 링크의 accounts 칸)
+  const meta = Object.fromEntries((d.link?.accounts || []).map((a) => [a.name, a]));
+  const ids = {};
+  if (multi) for (const n of [...new Set(d.holdings.map((h) => h.acct).filter(Boolean))]) { let a = H.accounts.find((x) => x.name === n); if (!a) { a = { id: uid(), name: n, type: meta[n]?.type || 'other', owner: meta[n]?.owner || '나', cash: {} }; H.accounts.push(a); } ids[n] = a.id; }
+  if (!accId) accId = Object.values(ids)[0];
+  const targets = multi ? Object.values(ids) : [accId];
+  const accFor = (h) => (h.acct ? ids[h.acct] : accId);
   const acc = H.accounts.find((a) => a.id === accId); acc.cash ||= {};
   let nH = 0, nT = 0;
   if (d.holdings.length) {
     const replace = $('#replaceH')?.checked;
-    if (replace) H.holdings = H.holdings.filter((x) => x.account !== accId);
-    if ($('#replaceAll')?.checked) { H.holdings = H.holdings.filter((x) => x.account === accId); H.accounts.forEach((a) => { if (a.id !== accId) a.cash = {}; }); }
+    if (replace) H.holdings = H.holdings.filter((x) => !targets.includes(x.account));
+    if ($('#replaceAll')?.checked) { H.holdings = H.holdings.filter((x) => targets.includes(x.account)); H.accounts.forEach((a) => { if (!targets.includes(a.id)) a.cash = {}; }); }
     for (const h of d.holdings) {
       if (!h.qty && !h.value) continue;
-      const key = h.key || `X_${h.name}`;
-      const ex = !replace && H.holdings.find((x) => x.account === accId && x.key === key);
-      const row = { id: ex?.id || uid(), account: accId, key, name: h.name, qty: h.qty || 0, avg: h.avg || ex?.avg || null, cur: h.cur, ...(h.key ? {} : { value: h.value || 0, manualPrice: h.price || null }) };
+      const key = h.key || `X_${h.name}`, aid = accFor(h);
+      const ex = !replace && H.holdings.find((x) => x.account === aid && x.key === key);
+      const row = { id: ex?.id || uid(), account: aid, key, name: h.name, qty: h.qty || 0, avg: h.avg || ex?.avg || null, cur: h.cur, ...(h.key ? {} : { value: h.value || 0, manualPrice: h.price || null }) };
       if (ex) Object.assign(ex, row); else H.holdings.push(row);
       nH++;
     }
   }
+  for (const [n, c] of Object.entries(d.cashBy || {})) { const a = H.accounts.find((x) => x.id === ids[n]) || acc; a.cash = { ...(a.cash || {}) }; if (c.KRW != null) a.cash.KRW = Math.round(c.KRW); if (c.USD != null) a.cash.USD = +c.USD.toFixed(2); }
   if (d.cash.KRW != null) acc.cash.KRW = Math.round(d.cash.KRW);
   if (d.cash.USD != null) acc.cash.USD = +d.cash.USD.toFixed(2);
   const cashToo = $('#cashToo')?.checked;
