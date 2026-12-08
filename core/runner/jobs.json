@@ -5672,22 +5672,52 @@
    "daily": true,
    "late_ok_min": 180,
    "cmd": [
-    "python3 core/tools/fusion_score.py"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/tools/fusion_score.py --machine"
    ],
    "timeout_min": 5,
    "commit": {
     "paths": [
+     "core/fusion/outcomes.jsonl",
+     "core/fusion/scorecard.json",
      "core/fusion/trust.json",
      "core/fusion/pending.json",
      "core/fusion/trust_log.jsonl"
     ],
     "message": "융합 채점·신뢰도 {kst_date}"
    },
-   "note": "주문 O-hq-융합(12/1): outcomes.jsonl·Picker grades·decisions scoreboard → 과목 신뢰도 trust.json(0.5~1.5), 채점 대기 pending.json",
+   "note": "주문 O-hq-융합(12/1): outcomes.jsonl·Picker grades·decisions scoreboard → 과목 신뢰도 trust.json(0.5~1.5), 채점 대기 pending.json · 12/8 O-hq-점선면 1·5: --machine 먼저 — series 있는 예측을 공동 풀(시세 풀·fred 장부)에서 자동 채점해 outcomes.jsonl에 grade(by machine, brier·brier_clim·기준선) 추가, scorecard.json(결정판 성적표). Picker 입력은 edge5.",
+   "where": "server",
+   "where_why": "시세 풀·지표 장부를 읽음(코드만, 토큰 0)",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ]
+  },
+  {
+   "name": "fusion-verify-1211",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-12T07:30",
+   "once_until": "2026-12-12T12:00",
+   "cmd": [
+    "python3 core/tools/fusion_machine.py verify --by 2026-12-11 || python3 core/tools/fusion_machine.py letter --by 2026-12-11"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "점선면: 12/11 기한 채점 확인 실패 편지 {kst_hm}(서버)"
+   },
    "where": "server",
    "where_why": "코드만(토큰 0)",
-   "mem_mb": 25,
-   "mem_src": "추정"
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "note": "O-hq-점선면 1 통과 기준: 12/11 기한 예측이 12/11 23:40 fusion-score --machine으로 100% 채점됐나 — 빠지면 hq 편지(급함 즉시)."
   },
   {
    "name": "agents-sync",

@@ -121,6 +121,7 @@ SRC_ASOF = None  # 시험 판(--src, sample:true)의 asof — load_src가 채움
 SRC_SAMPLE = False
 NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
 PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
+PRED_CAP = 5  # 하루 예측 상한(O-hq-점선면 6)
 
 
 # ───────────── 읽기 ─────────────
@@ -354,6 +355,28 @@ def check(front, brief, mode='pre'):
                     err.append(f'예측 {p.get("id") or i}: {e}'); ck['predict'] = 'bad'
         except Exception as e:  # noqa: BLE001
             warn.append(f'predict.check 실패(형식 검사만): {type(e).__name__}')
+    # 거절 규칙(O-hq-점선면 6, 12/8): 하루 예측 상한 5 · 이미 참(level) · 자신감이 기저율(clim)과 10%p 안 → --pre에서 '고칠 것'
+    if mode == 'pre' and preds:
+        live = [p for p in preds if not str(p.get('area', '')).startswith(('rehearsal:', 'standby'))]
+        if len(live) > PRED_CAP:
+            err.append(f'예측 {len(live)}줄 — 하루 상한 {PRED_CAP}(가장 자신 있는 {PRED_CAP}줄만 남길 것)'); ck['predict'] = 'bad'
+        if PREDICT and hasattr(PREDICT, 'base_of'):
+            for i, p in enumerate(live):
+                c = p.get('check') or {}
+                if not c.get('series') or not isinstance(p.get('confidence'), (int, float)):
+                    continue
+                try:
+                    ed = str(p.get('ed') or ED)[:10]
+                    bs = PREDICT.base_of(p, str(c.get('ref') or (SRC_ASOF or TD.get('asof') or ed)))
+                except Exception:  # noqa: BLE001 — 풀이 없으면(클라우드) 이 규칙만 건너뜀
+                    bs = None
+                if not bs:
+                    continue
+                pid = p.get('id') or i
+                if c.get('measure', 'level') == 'level' and bs.get('persist') is True:
+                    err.append(f'예측 {pid}: 이미 참(지금 값이 벌써 {c.get("op")} {c.get("value")}) — 문턱을 바꾸거나 뺄 것'); ck['predict'] = 'bad'
+                elif bs.get('clim') is not None and abs(float(p['confidence']) - bs['clim']) < 0.10:
+                    err.append(f'예측 {pid}: 자신감 {p["confidence"]}가 기저율 {bs["clim"]}과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것'); ck['predict'] = 'bad'
     # B의 검사 모음 checks.run(계약 9절) — 있으면 그 결과를 더하고 checks 칸은 B 값을 씀
     if CHECKS and hasattr(CHECKS, 'run'):
         try:

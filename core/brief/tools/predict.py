@@ -2,7 +2,7 @@
 """석스 브리프 예측 줄 검사 (CONTRACT 7절 · S2 1-4, 2026-12-07 B 공정).
 
 12/8은 '형식 + 풀에 있는 계열인가'만 본다. base(persist·clim)는 시세 풀에 이력이 있으면 덧붙이고, 없으면 비워 둔다(선택 칸).
-채점(grade_machine)은 fusion-score --machine(12/8 23:40 전, 본부)에서 — 여기 없음.
+채점(grade_machine)과 기준선(base — persist·clim, 비지 않음)은 core/tools/fusion_machine.py(fusion-score --machine, 23:40)가 맡는다(O-hq-점선면 1·2, 12/8). lock --pre는 base_of로 거절 규칙만 본다.
 
     python3 core/brief/tools/predict.py check <파일.json|jsonl> [--ed 2026-12-08] [--asof 2026-12-04] [--fixture /tmp/pool]
         파일은 예측 줄 배열, 한 줄씩 jsonl, 또는 판(front/brief의 preds를 모두 꺼냄). 끝 코드 0 통과·1 실패.
