@@ -5,6 +5,8 @@
    12/8 13:06 석스님: 섹터 흐름·산업 풍향계는 Brief '산업 풍향계' 탭으로(증시 풍향계 옆에서 같이 보게).
    시장 전체 판정(꼭지·바닥 점수)은 Brief 위험 바늘이 맡아 여기서는 뺐다(같은 숫자를 두 번 싣지 않음).
    읽는 곳(처음 누를 때만): ../chart/data/top10.json · index.json · why.json · sectors.json · live.json(장중 15분) — 옛 Seok's Picker 엔진 자료, chart/ 파일은 고치지 않음.
+   12/9 05:37 석스님 "정량 데이터 적용이라 코드화해서 빠르게": 내부자 매수 꼬리표·'내부자 매수 상위' — 허브 core/data/insider_signal.json
+   (서버 fv-insider, 매수 4배 가중 점수). 참고 표시만 — TOP10 순서·판정은 바꾸지 않음(팩터 I1 시험 2027-01-03 뒤 편입).
    종목 화면은 다시 만들지 않는다 — iframe으로 ../chart/view.html#티커를 열고 Picker 머리를 숨긴다. */
 (() => {
   const C = {};
@@ -18,7 +20,20 @@
   async function load() {
     if (C.t10 || C.idx) return;
     const [t10, idx, why, sec, live] = await Promise.all(['top10.json', 'index.json', 'why.json', 'sectors.json', 'live.json'].map(f => get(DIR + f).catch(() => null)));
-    Object.assign(C, {t10, idx, why, sec, live});
+    const ins = await get('../core/data/insider_signal.json').catch(() => null);
+    Object.assign(C, {t10, idx, why, sec, live, ins});
+  }
+  // 내부자 점수(30일, 매수 4배 가중) 3 이상·시총 3억$ 이상만 꼬리표 — 숫자는 서버 코드가 계산, 화면은 읽기만
+  const insOf = t => { const s = C.ins && C.ins.data && C.ins.data[t]; return s && s.score >= 3 && !s.small ? s : null; };
+  const usd = v => v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`;
+  const insLabel = s => s.cluster ? `내부자 ${s.buyers}명 매수` : s.top_buy ? '경영진 매수' : '내부자 매수';
+  const insTip = s => `${insLabel(s)} · 30일 ${usd(s.buy_usd)}${s.sell_usd ? ` · 매도 ${usd(s.sell_usd)}` : ''} · 점수 ${s.score} (참고 — 순위에 안 씀)`;
+  const insBadge = t => { const s = insOf(t); return s ? `<i class="ins" title="${esc(insTip(s))}">${esc(insLabel(s))}</i>` : ''; };
+  function insList() {
+    const I = C.ins; if (!I || !(I.picks || []).length) return '';
+    const L = I.picks.slice(0, 8).map(t => [t, I.data[t]]).filter(x => x[1]);
+    return `<h2 class="sec">내부자 매수 상위 <small>최근 30일 · ${esc(sdate(String(I.at || '').slice(0, 10)))}</small></h2><ul class="ch-odd ch-ins">${L.map(([t, s]) => `<li><a href="#chart/${encodeURIComponent(t)}"><b>${esc(t)}</b><i class="up">${esc(insLabel(s))}</i></a><span>${esc(usd(s.buy_usd))} 매수${s.sell_usd ? ` · 매도 ${esc(usd(s.sell_usd))}` : ''} · 마지막 ${esc(sdate(s.last))}${s.ind ? ` · ${esc(s.ind)}` : ''} · 점수 ${s.score}</span></li>`).join('')}</ul>
+      <p class="note">SEC 내부자 공시(Form 4)를 서버가 매일 두 번 모아 계산 — 매수를 매도보다 4배 무겁게, 여러 명이 함께 사면 가점. 참고용이며 TOP10 순서에는 아직 쓰지 않습니다.</p>`;
   }
   const liveQ = t => C.live && C.live.q && C.live.q[t];
   function pxCell(t, close, d1) {
@@ -46,7 +61,7 @@
   const d1Of = t => { const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? x.c : null; };
   const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
     return `<a class="ch-card ${kind}" href="#chart/${encodeURIComponent(t)}" data-h="${esc(t)}" title="${esc(title)}">
-      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}</p><div class="gx" data-kind="${kind}"></div></a>`; };
+      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${insBadge(t)}${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}</p><div class="gx" data-kind="${kind}"></div></a>`; };
   function buyList() {
     const T = C.t10; if (!T || !(T.pool || []).length) return [];
     const by = Object.fromEntries(T.pool.map(z => [z.t, z]));
@@ -105,6 +120,7 @@
         <section class="sell"><h2 class="sec">매도 TOP10</h2>${sellCards()}</section>
       </div>
       ${moves()}
+      ${insList()}
       <p class="note bf-foot">규칙(추세·상대 강도·변동성)으로 낸 기술적 신호, 권유 아님. 카드를 누르면 종목 화면.</p>`;
     el.querySelector('.ch-find').onsubmit = ev => { ev.preventDefault(); const q = ev.target.q.value.trim(); if (q) location.hash = 'chart/' + encodeURIComponent(q.toUpperCase()); };
     gloss(el);

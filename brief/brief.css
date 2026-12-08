@@ -1104,3 +1104,8 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ln-t .ln-claim,.lede{text-align:justify;text-align-last:left;text-wrap:pretty}
 @media (max-width:640px){.bf-calls{grid-template-columns:1fr}}
 @media (max-width:640px){.ln-t .ln-claim{font-size:18px;line-height:1.55}}
+
+/* 내부자 매수 꼬리표·목록(12/9 O-hq-내부자매수 — 참고 표시) */
+.ch-card .ins{font-style:normal;font-size:11px;font-weight:800;color:var(--up);border:1px solid var(--up);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.ch-ins li{grid-template-columns:150px 1fr}
+@media (max-width:640px){.ch-ins li{grid-template-columns:1fr}}
