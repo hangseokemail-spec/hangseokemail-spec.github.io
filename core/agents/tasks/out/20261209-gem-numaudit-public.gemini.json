@@ -1,0 +1,351 @@
+{
+ "id": "20261209-gem-numaudit-public",
+ "to": "gemini",
+ "title": "공개 화면 숫자 바깥 대조 — seoks.app 금융 화면 표본 30개",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "started": "2026-12-09T06:02:50+09:00",
+ "finished": "2026-12-09T06:05:04+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "checked": [
+   {
+    "page": "brief",
+    "label": "S&P 500",
+    "shown": "+0.06%",
+    "date_shown": "2026-12-03",
+    "official": "+0.06%",
+    "source": "Swingfolio (2026-12-04)",
+    "url": "swingfolio.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "나스닥 100 (Nasdaq 100)",
+    "shown": "+0.89%",
+    "date_shown": "2026-12-03",
+    "official": "+0.89%",
+    "source": "Swingfolio (2026-12-04)",
+    "url": "swingfolio.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "코스피 (KOSPI) 등락률",
+    "shown": "+3.17%",
+    "date_shown": "2026-12-03",
+    "official": "+3.17%",
+    "source": "아시아포커스 (2026-12-03)",
+    "url": "asiafocus.co.kr",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "코스피 (KOSPI) 지수",
+    "shown": "5518.27",
+    "date_shown": "2026-12-03",
+    "official": "5518.27",
+    "source": "아시아포커스 (2026-12-03)",
+    "url": "asiafocus.co.kr",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "10년물 국채 금리",
+    "shown": "5.08%",
+    "date_shown": "2026-12-03",
+    "official": "5.08%",
+    "source": "Swingfolio (2026-12-04)",
+    "url": "swingfolio.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "달러인덱스 (DXY)",
+    "shown": "105.06",
+    "date_shown": "2026-12-03",
+    "official": "105.06",
+    "source": "Investing.com (2026-12-08)",
+    "url": "investing.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "brief",
+    "label": "달러인덱스 변동률",
+    "shown": "+0.22%",
+    "date_shown": "2026-12-03",
+    "official": "+0.19%",
+    "source": "Investing.com (2026-12-08)",
+    "url": "investing.com",
+    "match": "반올림 차이",
+    "note": "Investing.com 기준 +0.19% 또는 +0.21%로 확인됨"
+   },
+   {
+    "page": "brief",
+    "label": "신규 실업수당 청구 건수",
+    "shown": "18만1천 건",
+    "date_shown": "2026-12-03",
+    "official": "181,000",
+    "source": "UOB Group (2026-12-04)",
+    "url": "uobgroup.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "radar",
+    "label": "심리 (Sentiment)",
+    "shown": "3.3",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 지표로 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "유동성 (Liquidity)",
+    "shown": "1.9",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 지표로 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "풍향계",
+    "shown": "34.5",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 지표로 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "신고가",
+    "shown": "140",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 정확한 시장 기준(NYSE 등) 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "신저가",
+    "shown": "207",
+    "date_shown": "2026-12-03",
+    "official": "104",
+    "source": "Market Scholars (2026-12-03)",
+    "url": "marketscholars.com",
+    "match": "불일치",
+    "note": "NYSE 신저가 기준 104개로 확인됨"
+   },
+   {
+    "page": "radar",
+    "label": "달러 3개월 상승률",
+    "shown": "5.06%",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "2년물 금리 3개월 상승폭",
+    "shown": "41bp",
+    "date_shown": "2026-12-03",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "신고가",
+    "shown": "209",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 외부 확인 불가"
+   },
+   {
+    "page": "radar",
+    "label": "신저가",
+    "shown": "189",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 외부 확인 불가"
+   },
+   {
+    "page": "top100",
+    "label": "오라클 (Oracle)",
+    "shown": "-9.53%",
+    "date_shown": "2026-12-04",
+    "official": "-9.53%",
+    "source": "Webull (2026-12-05)",
+    "url": "webull.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "브로드컴 (Broadcom)",
+    "shown": "-7.82%",
+    "date_shown": "2026-12-04",
+    "official": "-7.82%",
+    "source": "24/7 Wall St. (2026-12-07)",
+    "url": "247wallst.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "엔비디아 (Nvidia)",
+    "shown": "-7.81%",
+    "date_shown": "2026-12-04",
+    "official": "-7.81%",
+    "source": "BingX (2026-12-07)",
+    "url": "bingx.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "IBM",
+    "shown": "+8.71%",
+    "date_shown": "2026-12-03",
+    "official": "+8.71%",
+    "source": "TradingKey (2026-12-04)",
+    "url": "tradingkey.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "바이오젠 (Biogen)",
+    "shown": "+18.71%",
+    "date_shown": "2026-12-03",
+    "official": "+18.71%",
+    "source": "StockTreeMap (2026-12-04)",
+    "url": "stocktreemap.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "덱스콤 (Dexcom)",
+    "shown": "-15.92%",
+    "date_shown": "2026-12-03",
+    "official": "-15.92%",
+    "source": "StockTreeMap (2026-12-04)",
+    "url": "stocktreemap.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "top100",
+    "label": "크라우드스트라이크 (CrowdStrike)",
+    "shown": "+13.53%",
+    "date_shown": "2026-12-03",
+    "official": "+13.53%",
+    "source": "StockTreeMap (2026-12-04)",
+    "url": "stocktreemap.com",
+    "match": "일치",
+    "note": ""
+   },
+   {
+    "page": "guru13f",
+    "label": "META 보유 ETF 수",
+    "shown": "30",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   },
+   {
+    "page": "guru13f",
+    "label": "META 평균 비중",
+    "shown": "3.11%",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   },
+   {
+    "page": "guru13f",
+    "label": "COHR 매수 ETF 수",
+    "shown": "10",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   },
+   {
+    "page": "guru13f",
+    "label": "GOOGL 매수 ETF 수",
+    "shown": "6",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   },
+   {
+    "page": "guru13f",
+    "label": "MSFT 매도 ETF 수",
+    "shown": "5",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   },
+   {
+    "page": "guru13f",
+    "label": "ABBV 매도 ETF 수",
+    "shown": "4",
+    "date_shown": "2026-12-04",
+    "official": "확인 불가",
+    "source": "",
+    "url": "",
+    "match": "확인 불가",
+    "note": "[추정] 자체 집계 데이터"
+   }
+  ],
+  "summary": {
+   "match": 15,
+   "mismatch": 1,
+   "unknown": 14
+  }
+ }
+}
