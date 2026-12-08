@@ -1,0 +1,85 @@
+{
+ "id": "20261209-063842-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-063842-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T06:46:16+09:00",
+ "finished": "2026-12-09T06:47:00+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "같은 날 두 응답이 함께 들어오면 한쪽 후보가 사라지고, 늦게 들어오면 이미 끝난 일감에 묻힐 수 있습니다. 서버 파일 확인은 실행 환경에서 막혀 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/tools/indicator_scout.py: collect(), 날짜별 cur 로드",
+    "issue": "같은 날짜의 두 응답이 한 번에 발견되면 각각 디스크에서 같은 초기 상태를 읽고 같은 batches[dst]에 대입합니다. 뒤 응답이 앞 응답의 후보와 from을 덮어써서, 다음 실행에서는 반대쪽이 다시 덮어쓸 수 있습니다.",
+    "suggest": "날짜별 상태를 처음 한 번만 읽고 이후 응답은 같은 메모리 객체에 누적하세요. 양쪽 응답을 미리 둔 상태에서 collect 한 번으로 두 출처가 남고, 재실행 시 변경이 없는지 확인하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/indicator_scout.py: collect() 저장 순서 및 b_order()의 done 분기",
+    "issue": "후보 묶음을 먼저 저장하므로 B 일감 쓰기에 실패하면 다음 실행에서 from을 보고 건너뜁니다. 두 번째 응답이 B 처리 완료 뒤 도착하면 done 파일에 붙기만 해 새 시험 일감이 생기지 않습니다. 기존 일감에 추가할 때도 전체 후보를 다시 넘겨 이전 후보를 반복 처리할 수 있습니다.",
+    "suggest": "응답별 고정 ID를 가진 후속 일감을 만들고, 이번 응답에서 새로 추가된 후보만 넣으세요. 후보 묶음과 일감은 각각 임시 파일에 쓴 뒤 원자적으로 교체하고, 재실행에서 묶음은 있으나 일감이 없는 상태도 복구하도록 하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json: indicator-scout-collect.skip_if 및 core/tools/indicator_scout.py: collect --check",
+    "issue": "--check는 수집할 것이 있을 때 0을 반환하지만 모듈 설명에는 없을 때 0이라고 적혀 있습니다. 러너가 일반적인 종료 코드 규약대로 skip_if의 0을 건너뛰기로 해석하면 정작 수집할 때 실행을 막습니다.",
+    "suggest": "러너의 skip_if 구현을 확인하고, 0이 건너뛰기라면 `sys.exit(1 if batches else 0)`으로 바꾸세요. 응답이 없는 경우와 유효한 응답이 있는 경우를 각각 러너로 검증하세요.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/tools/indicator_scout.py: jload(), parse(), collect()의 from 갱신",
+    "issue": "읽기 실패, 잘린 JSON, 누락된 candidates가 빈 결과로 흡수돼도 해당 출처를 처리 완료로 기록합니다. 이후 파일이 수정돼도 읽지 않습니다. 기존 묶음 JSON이 깨진 경우에는 기본값으로 돌아가 정상 기록을 덮어쓸 수 있습니다.",
+    "suggest": "파일 부재와 읽기·파싱 실패를 구분하세요. 응답은 스키마 검증을 통과한 뒤에만 완료 처리하고, 실패 로그에는 파일명과 오류 종류만 남기세요. 기존 묶음이 손상되면 쓰기를 중단하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/indicator_scout.py: collect()의 seen 계산 및 make()의 제외 목록",
+    "issue": "후보 이름의 단어가 기존 목록 전체 어디에든 부분 문자열로 있으면 같은 지표로 판정합니다. 서로 다른 기존 지표에 흩어진 단어만으로 새 후보를 버릴 수 있고, 두 탐사원이 같은 자료를 내면 이번 묶음 안에서는 중복을 잡지 못합니다. 프롬프트의 6,000자 절단은 뒤쪽 후보 목록을 통째로 누락시킬 수 있습니다.",
+    "suggest": "기존 자료와 이번 묶음에 동일한 비교 규칙을 적용하세요. 발표기관과 계열 ID를 우선 사용하고, 계열 ID가 없으면 정규화한 자료 주소와 지표명을 함께 비교하세요. 프롬프트는 주제별로 관련 항목을 골라 항목 단위로 담으세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/indicator_scout.py: collect()의 후보 저장 및 b_order()의 Markdown 삽입",
+    "issue": "모델이 반환한 객체 전체가 커밋 대상 JSON에 저장되고, 줄바꿈이 든 후보 필드는 B 작업 지시문에 그대로 들어갑니다. 응답이 인증 정보가 붙은 주소나 예상 밖 필드를 포함하면 커밋될 수 있고, 후보 문자열이 별도 지시문처럼 보일 수 있습니다.",
+    "suggest": "허용 필드와 타입·길이를 명시하고 나머지는 폐기하세요. 자료 주소와 근거 주소에서 인증 정보가 든 값을 거부하고, B 지시문에는 정규화한 한 줄 요약과 후보 ID만 넣으세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/indicator_scout.py: make()의 FOCUS 인덱스 계산",
+    "issue": "매주 기본 인덱스가 2씩 증가하고 보조 인덱스는 기본값에 3을 더합니다. 그 결과 AI·전력, 반도체·유동성, 사이버·실물의 세 조합이 각각 두 회차 연속으로 반복될 수 있어 회차마다 초점을 바꾼다는 운영 지침과 어긋납니다.",
+    "suggest": "화·금 회차를 연속 번호로 계산해 세 조합을 한 회차씩 순환시키세요. 연말과 연초에도 순환이 이어지도록 기준일로부터 지난 주 수를 사용하세요.",
+    "severity": "low",
+    "confidence": 97
+   },
+   {
+    "where": "core/factors/README.md: 5절 시험·빼기 규칙과 생성되는 B 일감",
+    "issue": "시험에 공개 시각 기준이 없어 월말 관측값을 실제 발표 전에 이미 알았던 값으로 쓸 수 있습니다. 또한 7영업일 무갱신 규칙을 월간 지표에 그대로 적용하면 정상 발표 주기 중에도 표시 전용으로 내려갑니다.",
+    "suggest": "시험에서 `known_at` 이후에 관측 가능한 값만 쓰고, 수익 측정은 그 이후 첫 거래 시점부터 시작하도록 명시하세요. 무갱신 기준은 계열별 다음 발표 예정일과 허용 지연을 기준으로 적용하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/decisions/2026-12.jsonl: D-hq-2026-12-09-1",
+    "issue": "새 결정은 바로 앞 레코드의 수정 메모에서 누락 시 core-decisions가 막혔다고 적은 review_on을 다시 빠뜨렸습니다. 인접 레코드의 prediction과 confidence도 없어 같은 검증 경로에서 거부될 수 있습니다.",
+    "suggest": "decisions.py의 필수 필드를 확인해 채우고, 새 결정이 포함된 월간 파일 전체를 기존 검증 명령에 통과시키세요.",
+    "severity": "mid",
+    "confidence": 92
+   }
+  ]
+ }
+}
