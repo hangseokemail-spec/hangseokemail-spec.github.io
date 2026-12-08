@@ -98,6 +98,19 @@ def _load():
     if _CACHE is None:
         d = json.load(open(OUT, encoding='utf-8'))
         _CACHE = {r[0]: dict(zip(d['cols'], r)) for r in d['rows']}
+        # 웹에만 있는 글 칸(제미나이 일감, 출처 주소 붙은 줄만 — core/tools/fill_gaps.py web)은 빈 칸에만 합침
+        try:
+            wf = json.load(open(os.path.join(HERE, 'companies', 'web_facts.json'), encoding='utf-8')).get('facts') or {}
+        except Exception:  # noqa: BLE001
+            wf = {}
+        for t, f in wf.items():
+            row = _CACHE.get(t)
+            if row is None:
+                continue
+            for k in ('name_ko', 'what_ko', 'desc_ko', 'sector'):
+                if f.get(k) and not row.get(k):
+                    row[k] = f[k]
+                    row.setdefault('web_src', f.get('sources'))
     return _CACHE
 
 

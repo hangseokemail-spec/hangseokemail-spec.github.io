@@ -47,8 +47,20 @@ def read_json(repo, path, public=True):
     return None, '서버 사본 없음'
 
 
-def add(app, file, why, field='', ticker=''):
-    items.append({'app': app, 'file': file, 'field': field, 'ticker': ticker, 'why': why})
+def add(app, file, why, field='', ticker='', kind='', kwhy='', kinds=None):
+    it = {'app': app, 'file': file, 'field': field, 'ticker': ticker, 'why': why}
+    if kind:   # fill_gaps 규칙: na(원래 없는 값)·blocked(원천 없음)·open(원인 미확인)
+        it['kind'], it['kind_why'] = kind, kwhy
+    if kinds:
+        it['kinds'] = kinds
+    items.append(it)
+
+
+try:   # 빈 칸 까닭 규칙(같은 폴더) — 없으면 예전처럼 세기만
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import fill_gaps as fg  # noqa: E402
+except Exception:  # noqa: BLE001
+    fg = None
 
 
 def empty(v):
@@ -73,9 +85,10 @@ def top100():
         add('top100', f, '낡음', 'snap', '')
     rows = d.get('rows', [])
     for r in rows:
+        kinds = {k: (kind, why) for k, kind, why in fg.classify_top100(r, d)} if fg else {}
         for k, v in r.items():
             if empty(v):
-                add('top100', f, '빈 값', k, r.get('t', ''))
+                add('top100', f, '빈 값', k, r.get('t', ''), *kinds.get(k, ('', '')))
     w = repo_dir('top100-work')
     if w and os.path.isdir(os.path.join(w, 'narr')):
         for r in rows:
@@ -104,17 +117,25 @@ def guru13f():
     firms = sorted(glob.glob(os.path.join(d, 'data', 'firms', '*.json')))
     if len(firms) < 30:
         add('guru13f', 'guru13f/data/firms', f'없음 — {len(firms)}곳(목표 30)', 'firms', '')
+    hp = fg.price_checker() if fg else None
     for p in firms + [os.path.join(d, 'data', 'stats.json')]:
         try:
             o = json.load(open(p, encoding='utf-8'))
         except Exception:  # noqa: BLE001
             continue
-        seen = {}
-        for path in walk(o):
-            seen[path] = seen.get(path, 0) + 1
+        seen, kinds = {}, {}
+        if fg:
+            for path, kind, _ in fg.classify_13f(o, hp):
+                path = path[3:] if path.startswith('[].') else path
+                seen[path] = seen.get(path, 0) + 1
+                kinds.setdefault(path, {}).setdefault(kind, 0)
+                kinds[path][kind] += 1
+        else:
+            for path in walk(o):
+                seen[path] = seen.get(path, 0) + 1
         for path, n in seen.items():
             add('guru13f', 'guru13f/data/' + os.path.relpath(p, os.path.join(d, 'data')), f'빈 값 {n}개', path,
-                os.path.basename(p)[:-5] if '/firms/' in p else '')
+                os.path.basename(p)[:-5] if '/firms/' in p else '', kinds=kinds.get(path))
 
 
 def last_date_json(name, key):
@@ -235,6 +256,16 @@ def main():
         k = it['why'].split(' —')[0]
         summ.setdefault(it['app'], {}).setdefault(k, 0)
         summ[it['app']][k] += 1
+    kind_n = {}   # 칸 단위: na 원래 없음 · blocked 원천 없음 · open 원인 미확인(채울 일감)
+    for it in items:
+        b = kind_n.setdefault(it['app'], {})
+        if it.get('kinds'):
+            for k, n in it['kinds'].items():
+                b[k] = b.get(k, 0) + n
+        else:
+            k = it.get('kind') or 'open'
+            b[k] = b.get(k, 0) + 1
+    summ = {a: {**v, '칸별': kind_n.get(a, {})} for a, v in summ.items()}
     out = {'_설명': 'core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).',
            'made_at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'root': ROOT if os.path.isdir(ROOT) else '(서버 아님)',
            'summary': summ, 'unchecked': unchecked, 'items': items}
