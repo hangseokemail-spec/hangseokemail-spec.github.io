@@ -10,17 +10,64 @@
   "how": "후보(alt)와 번갈아 일부(약 1/3)를 보내 비교 표본을 늘 만든다. 채택률이 alt보다 15%p 넘게 낮거나 오류·늦음 20% 넘으면 primary와 alt를 바꾸고 바꾼 기록을 log에 한 줄 + 일요일 보고에 한 줄. GPT는 2026-12-21부터 자리 없음 — 그 전에 자동으로 alt로 넘김."
  },
  "jobs": {
-  "digest_classify": {"what": "브리프 소화 분류(정리층 덩이 → 카드 초안)", "primary": "gemini:neon", "alt": "claude_api:work"},
-  "report_card": {"what": "리포트·어닝콜 1차 카드", "primary": "gemini:neon", "alt": "claude_api:work"},
-  "long_doc_extract": {"what": "어닝콜 전문·10-K 긴 원문 뽑기", "primary": "gemini:hydrogen", "alt": "claude_api:work"},
-  "korean_final": {"what": "한국어 최종 글(레이더 3줄·결정판 문장)", "primary": "claude_api:judge", "alt": "claude_session"},
-  "code_review": {"what": "코드 검토(오류·비효율·보안)", "primary": "both:gpt+gemini", "alt": "gemini:carbon", "until_gpt": "2026-12-20"},
-  "plan_review": {"what": "기획·설계 검토와 아이디어", "primary": "both:gpt+gemini", "alt": "gemini:orchestrator"},
-  "rebuttal": {"what": "반론·반대 근거·맞수 판단", "primary": "gpt", "alt": "gemini:neon", "until_gpt": "2026-12-20"},
-  "web_research": {"what": "웹 조사·원천 찾기", "primary": "gemini:orchestrator", "alt": "gpt"},
-  "numbers_xcheck": {"what": "발행 숫자 교차 확인", "primary": "both:gpt+gemini", "alt": "gemini:neon"},
-  "light_text": {"what": "가벼운 해설 글(TOP100·13F·단골)", "primary": "gemini:neon", "alt": "claude_api:fast"},
-  "council_seats": {"what": "협의체 외부 자리", "primary": "gpt x1-3 + gemini x1-3(서로 다른 모델)", "alt": "gemini x2-4"}
+  "digest_classify": {
+   "what": "브리프 소화 분류(정리층 덩이 → 카드 초안)",
+   "primary": "gemini:neon",
+   "alt": "claude_api:work"
+  },
+  "report_card": {
+   "what": "리포트·어닝콜 1차 카드",
+   "primary": "gemini:neon",
+   "alt": "claude_api:work"
+  },
+  "long_doc_extract": {
+   "what": "어닝콜 전문·10-K 긴 원문 뽑기",
+   "primary": "gemini:hydrogen",
+   "alt": "claude_api:work"
+  },
+  "korean_final": {
+   "what": "한국어 최종 글(레이더 3줄·결정판 문장)",
+   "primary": "claude_api:judge",
+   "alt": "claude_session"
+  },
+  "code_review": {
+   "what": "코드 검토(오류·비효율·보안)",
+   "primary": "both:gpt+gemini",
+   "alt": "gemini:carbon",
+   "until_gpt": "2026-12-20"
+  },
+  "plan_review": {
+   "what": "기획·설계 검토와 아이디어",
+   "primary": "both:gpt+gemini",
+   "alt": "gemini:orchestrator"
+  },
+  "rebuttal": {
+   "what": "반론·반대 근거·맞수 판단",
+   "primary": "gpt",
+   "alt": "gemini:neon",
+   "until_gpt": "2026-12-20"
+  },
+  "web_research": {
+   "what": "웹 조사·원천 찾기",
+   "primary": "gemini:orchestrator",
+   "alt": "gpt"
+  },
+  "numbers_xcheck": {
+   "what": "발행 숫자 교차 확인",
+   "primary": "both:gpt+gemini",
+   "alt": "gemini:neon"
+  },
+  "light_text": {
+   "what": "가벼운 해설 글(TOP100·13F·단골)",
+   "primary": "gemini:neon",
+   "alt": "claude_api:fast"
+  },
+  "council_seats": {
+   "what": "협의체 외부 자리",
+   "primary": "gpt x1-3 + gemini x1-3(서로 다른 모델)",
+   "alt": "gemini x2-4"
+  }
  },
- "log": []
+ "log": [],
+ "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님)."
 }
