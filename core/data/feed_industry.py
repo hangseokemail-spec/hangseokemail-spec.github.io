@@ -113,7 +113,7 @@ def customs(errs):
     start = (t.replace(year=t.year - 1)).strftime('%Y%m')
     n = 0
     for hs, desc in HS.items():
-        url = ('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
+        url = ('https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
                + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}')
         try:
             x = feed.get(url, raw=True).decode('utf-8', 'ignore')

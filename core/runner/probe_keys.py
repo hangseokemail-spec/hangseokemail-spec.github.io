@@ -169,7 +169,7 @@ def datagokr(v):
             out[f'증권상품시세_{op}_{label}'] = dg_parse(info, j, text)
     # 같은 키로 이미 쓰던 관세청 API — 키 자체가 되는지 가르기
     k = forms[0][1]
-    info, j, text = get('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + k
+    info, j, text = get('https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + k
                         + '&strtYymm=202509&endYymm=202509&hsSgn=8542')
     t = text or ''
     if isinstance(j, dict):
@@ -220,7 +220,7 @@ def datagokr_retry(v):
               'https://apis.data.go.kr/1160100/service/GetDerivativeProductInfoService/getOptionsPriceInfo'
               '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('관세청_수출입_비교(12/2 승인)',
-              'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?strtYymm=202509&endYymm=202509&hsSgn=8542&serviceKey=')]
+              'https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?strtYymm=202509&endYymm=202509&hsSgn=8542&serviceKey=')]
     for name, url in tests:
         for label, k in dg_forms(v):
             info, j, text = get(url + k)

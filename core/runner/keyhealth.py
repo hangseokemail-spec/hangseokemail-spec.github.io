@@ -135,7 +135,7 @@ def c_finviz(v):
 def c_datagokr(v):  # 12/2 관세청 품목별 수출입실적(반도체 HS 8542) · 12/3 증권상품시세(O-hq-증권상품시세) — 키는 하나, 활용신청은 API마다
     k = v if '%' in v else urllib.parse.quote(v, safe='')
     got = {}
-    for name, url in (('관세청', 'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + k
+    for name, url in (('관세청', 'https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + k
                        + '&strtYymm=202509&endYymm=202509&hsSgn=8542'),
                       ('증권상품시세', 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo?serviceKey=' + k
                        + '&resultType=json&numOfRows=1&pageNo=1')):
