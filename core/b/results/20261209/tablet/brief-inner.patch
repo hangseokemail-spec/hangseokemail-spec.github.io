@@ -1,0 +1,48 @@
+diff --git a/brief/brief.css b/brief/brief.css
+index 9f653c365..b0dfbd1d1 100644
+--- a/brief/brief.css
++++ b/brief/brief.css
+@@ -1037,6 +1037,30 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
+   .bf-tile{padding:8px 9px 7px}
+   .bf-tile .v{font-size:17px}
+ }
++/* 12/9 태블릿 4차 — Brief·Chart 탭 안쪽: 글 단 약 680px, 넓은 화면은 글 왼쪽·표/그래프 오른쪽 (배치·크기만, 내용·칸 이름 그대로) */
++@media (min-width:768px){
++  .bf-reg p[data-g]{max-width:700px;font-size:17px;line-height:1.85}
++  .bf-ift .if,.bf-ift .then{font-size:16px}
++  .bf-alarm .why p,.bf-alarm>p,[data-bp="pulse"] p.h{max-width:700px}
++  .ch-odd li{font-size:15px}
++  .ch-odd li>span{max-width:680px}
++  .wwrap .wapp .pts.wind li{font-size:16px!important}
++}
++@media (min-width:1000px){
++  /* Brief › 증시 풍향계: 핵심 코멘트(글) 왼쪽 · 앞으로 이렇게 되면(조건 카드) 오른쪽 */
++  .wwrap[data-g="brief"] .wapp .sheet>div:has(>.pts.wind){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:16px;align-items:start}
++  .wwrap[data-g="brief"] .wapp .sheet>div:has(>.pts.wind)>*{grid-column:1/-1}
++  .wwrap[data-g="brief"] .wapp .sheet>div:has(>.pts.wind)>.pts.wind{grid-column:1}
++  .wwrap[data-g="brief"] .wapp .sheet>div:has(>.pts.wind)>.scen{grid-column:2}
++  .wwrap[data-g="brief"] .wapp .scen .scl{grid-template-columns:repeat(2,minmax(0,1fr))!important}
++  /* Brief › 레이더: 조건판 두 칸 */
++  .bf-ift{grid-template-columns:repeat(2,minmax(0,1fr))}
++  /* Brief › 맥박: 낙폭 경고등 — 숫자·설명 왼쪽, 구간 막대 오른쪽 */
++  .bf-alarm{grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"lamp big bars" "why why bars" "h h bars";align-items:start;column-gap:28px}
++  /* Chart › 확인된 특이 사항: 두 칸 */
++  .ch-odd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
++  .ch-odd li{grid-template-columns:96px 1fr}
++}
+ 
+ /* Lens 12/8 개편 — 주장이 먼저 보이게, 근거는 [n]만, 참고문헌은 끝에 접어 둠 */
+ .ln-t header{gap:8px}
+diff --git a/brief/index.html b/brief/index.html
+index c657e029e..4f809c522 100644
+--- a/brief/index.html
++++ b/brief/index.html
+@@ -12,7 +12,7 @@
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
+-<link rel="stylesheet" href="brief.css?v=13">
++<link rel="stylesheet" href="brief.css?v=14">
+ </head>
+ <body>
+ <header class="top">
