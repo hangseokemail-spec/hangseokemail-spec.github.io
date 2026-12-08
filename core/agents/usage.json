@@ -24,7 +24,7 @@
    "kind": "gemini",
    "reset": {"dow": null, "time": null, "note": "확인 필요(석스님은 주간 한도라고 함)"},
    "floor_pct": 10,
-   "channel": "core/agents/tasks/req/<id>.json (to: gemini) → 서버 agent-tasks — CLI(구독) 먼저, 안 되면 API 키(석스님 12/8 14:06) · 텔레그램 창구 CLI",
+   "channel": "core/agents/tasks/req/<id>.json (to: gemini) → 서버 agent-tasks — Antigravity CLI(agy, 구독) 먼저, 안 되면 API 키(석스님 12/8 14:06·15:53) · 텔레그램 창구 CLI",
    "keeps": "웹 검색이 많은 조사·수집·빈 칸 메우기·교차 확인·긴 원문 1차 정리·번역"
   },
   "GPT": {
