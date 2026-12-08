@@ -41,6 +41,8 @@
 | Anthropic·OpenAI 제품 변경 공지(기능 종료 등) | 확인 필요 | 받은편지함(쓰는 도구라) |
 | ChatGPT 작업 결과 메일([Task Update]) | 서비스 알림 | 보관 |
 | glassdoor · reddit · jamanetwork · consensus · onesignal · alpaca 광고 · googlecloud/googledev 마케팅 · youtube · maily 뉴스레터 · Google Play 안내 | 소식·광고 | 보관·읽음 |
+| Google 서치콘솔 월간 실적(sc-noreply@google.com) · alpaca 점검·API 안내 | 서비스 알림 | 보관·읽음 |
+| 닌텐도 계정 비밀번호 변경 안내(ccg.nintendo.com) 등 게임 계정 보안 | 확인 필요 | 가장 최근 1통만 받은편지함 |
 | 광고 탭(프로모션) 일반 | 소식·광고 | 보관·읽음 |
 
 ## 오래된 것
