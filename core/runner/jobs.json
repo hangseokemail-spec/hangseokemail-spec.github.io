@@ -2720,7 +2720,8 @@
      "repo": "hangseokemail-spec.github.io",
      "paths": [
       "core/signal/*/inbox/*.md",
-      "core/signal/routes.json"
+      "core/signal/routes.json",
+      "core/b/inbox/*.md"
      ]
     }
    ],
@@ -2742,7 +2743,9 @@
     "SIG_TOKEN_BIOS",
     "SIG_TOKEN_NOVA",
     "SIG_TOKEN_GUGUTOP",
-    "SIG_TOKEN_BLOCKPANG"
+    "SIG_TOKEN_BLOCKPANG",
+    "SIG_TOKEN_b",
+    "SIG_TOKEN_B"
    ],
    "cmd": [
     "python3 core/runner/signal_watch.py run --state \"$RUNNER_ROOT/state\""

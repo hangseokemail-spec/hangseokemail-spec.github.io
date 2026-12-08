@@ -7,7 +7,7 @@
   signal_watch.py show [--hub …] [--state …]                            장부 요약
 
 동작(README core/signal/README.md):
-  · 새 편지 = 장부(state/signal_seen.json)에 없는 core/signal/*/inbox/*.md(README.md 빼고). 장부가 처음이면 24시간 넘은 편지는 기록만.
+  · 새 편지 = 장부(state/signal_seen.json)에 없는 core/signal/*/inbox/*.md(README.md 빼고) + 계정 B 일감 core/b/inbox/*.md(받는 곳 b, 늘 즉시 — '할 때'가 앞날이면 그때, 12/8). 장부가 처음이면 24시간 넘은 편지는 기록만.
   · 급함이 '즉시'가 아니면 '다음 정기'로 기록만(그 앱 정기 실행이 읽음).
   · '즉시'면 routes.json의 그 앱 예약을 부른다: POST https://api.anthropic.com/v1/claude_code/routines/{id}/fire,
     Authorization: Bearer <SIG_TOKEN_앱 비밀값>, 본문 {"text": 편지 경로와 한 줄 요약}.
@@ -26,7 +26,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 API = 'https://api.anthropic.com/v1/claude_code/routines/{rid}/fire'
 BETA = 'experimental-cc-routine-2026-04-01'
 API_VERSION = '2023-06-01'  # 문서: 2023-06-01 뒤 모든 판을 받고 동작은 같음
-FIELDS = ['보낸 곳', '받는 곳', '급함', '할 일', '읽을 파일', '마감', '회신 받을 곳']
+FIELDS = ['보낸 곳', '받는 곳', '급함', '할 일', '읽을 파일', '마감', '회신 받을 곳', '할 때']
+B_INBOX = ('core', 'b', 'inbox')  # 계정 B 일감 — 올라오면 B 실행기(즉시)를 깨움(12/8 석스님 "즉시 깨우기로 가자")
 A = None
 
 
@@ -64,6 +65,9 @@ def letters(hub):
         if os.path.basename(p).lower() == 'readme.md':
             continue
         out.append(os.path.relpath(p, hub))
+    for p in sorted(glob.glob(os.path.join(hub, *B_INBOX, '*.md'))):
+        if os.path.basename(p).lower() != 'readme.md':
+            out.append(os.path.relpath(p, hub))
     return out
 
 
@@ -77,8 +81,20 @@ def parse(hub, rel):
             f[m.group(1).strip()] = m.group(2).strip()
     title = next((l.lstrip('# ').strip() for l in txt.splitlines() if l.startswith('#')), os.path.basename(rel))
     f['_title'] = title
-    f['_app'] = rel.replace(os.sep, '/').split('/')[2]
-    f['_urgent'] = f.get('급함', '').replace(' ', '').startswith('즉시')
+    parts = rel.replace(os.sep, '/').split('/')
+    if tuple(parts[:3]) == B_INBOX:
+        # 계정 B 일감: 급함 칸과 상관없이 깨운다(정기 7번을 기다리지 않게). '할 때'가 앞날이면 그때까지 미룸.
+        f['_app'] = 'b'
+        f['_urgent'] = True
+        m = re.search(r'(\d{4}-\d{2}-\d{2})(?:\s*\([^)]*\))?\s+(\d{1,2}:\d{2})', f.get('할 때', ''))
+        if m:
+            try:
+                f['_not_before'] = dt.datetime.strptime(m.group(1) + ' ' + m.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+            except ValueError:
+                pass
+    else:
+        f['_app'] = parts[2]
+        f['_urgent'] = f.get('급함', '').replace(' ', '').startswith('즉시')
     f['_handled'] = any(re.match(r'\s*(?:[-*>]\s*)?\**처리\**\s*:', l) for l in txt.splitlines())  # O-hq-18 겹침 규칙 ①
     return f
 
@@ -294,7 +310,12 @@ def _run(dry, hub, state):
         else:
             rt = apps.get(app)
             rid = (rt or {}).get('routine_id')
-            if not rid:
+            if not rid and app == 'b':
+                # B 루틴은 석스님이 만들면 id가 채워진다 — 그 전 일감도 나중에 부를 수 있게 끝냄 처리하지 않고 미룸
+                nb = now + dt.timedelta(minutes=30)
+                rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note='B 루틴 id 대기')
+                say('  → B 루틴 id가 아직 없음 — 30분 뒤 다시 봄(정기 B 실행기가 먼저 주울 수 있음)')
+            elif not rid:
                 rec['status'] = 'no-route'
                 say('  → routes.json에 이 앱 예약 id가 없음(칸만) — 부르지 않음')
             else:
@@ -314,7 +335,11 @@ def _run(dry, hub, state):
                 url = API.format(rid=rid)
                 text = fire_text(rel, f, rt)
                 tname, tval = token_val(app, rt)
-                if he:
+                nbx = f.get('_not_before')
+                if nbx and now < nbx:
+                    rec.update(status='deferred', not_before=nbx.isoformat(timespec='seconds'), note="일감 '할 때'")
+                    say(f"  → 일감 '할 때' {nbx:%m-%d %H:%M} 뒤로 미룸")
+                elif he:
                     rec.update(status='deferred', not_before=he.isoformat(timespec='seconds'), note='발행 창')
                     say(f'  → 발행 창(깨우지 않는 시간) — {he:%H:%M} 뒤로 미룸')
                 elif last and now - last < dt.timedelta(minutes=gap):

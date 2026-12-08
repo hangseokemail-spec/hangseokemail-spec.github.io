@@ -235,6 +235,16 @@
    "gap_min": 2,
    "max_per_day": 12,
    "note": "12/8 선생님 \"요청을 인지해서 처리하는 형태로\" — 서버 cover-watch가 쓴 '요청도착' 편지만 즉시. 그림실은 채팅에서 만든 예약이라 API 트리거가 없어 수신기를 깨우고, 수신기에 예약 실행 도구가 없어(12/8 시험) 수신기가 그림실의 즉시 손으로 같은 규칙·장부대로 그림(README 6-2). 브리프 아침 표지가 밀리지 않게 발행 창 미룸 없음(수신기는 core/signal만 씀)"
+  },
+  "b": {
+   "name": "계정 B 실행기(즉시)",
+   "routine_id": "",
+   "token_secret": "SIG_TOKEN_b",
+   "home_routine": "",
+   "hold": [],
+   "gap_min": 2,
+   "max_per_day": 24,
+   "note": "2026-12-08 석스님 \"즉시 깨우기로 가자\" — core/b/inbox/ 일감이 올라오면 계정 B의 API 트리거 루틴 「B 실행기 — 즉시」를 깨움(석스님이 계정 B claude.ai/code/routines에서 만들고 토큰을 서버 SIG_TOKEN_b로 — core/b/CHANNEL.md 1-1절). routine_id가 비면 칸만(no-route). 정기 B 실행기는 안전망으로 남김."
   }
  },
  "receiver": {
