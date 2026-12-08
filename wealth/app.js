@@ -547,7 +547,8 @@ function applyDraft() {
   // 링크가 계좌를 정했으면 이름으로 찾거나 만든다(계좌 종류는 링크의 accounts 칸)
   const meta = Object.fromEntries((d.link?.accounts || []).map((a) => [a.name, a]));
   const ids = {};
-  if (multi) for (const n of [...new Set(d.holdings.map((h) => h.acct).filter(Boolean))]) { let a = H.accounts.find((x) => x.name === n); if (!a) { a = { id: uid(), name: n, type: meta[n]?.type || 'other', owner: meta[n]?.owner || '나', cash: {} }; H.accounts.push(a); } ids[n] = a.id; }
+  const used = new Set([...d.holdings.map((h) => h.acct), ...Object.keys(d.cashBy || {})].filter(Boolean));
+  if (multi) for (const n of [...new Set([...(d.link?.accounts || []).map((a) => a.name).filter((n) => used.has(n)), ...used])]) { let a = H.accounts.find((x) => x.name === n); if (!a) { a = { id: uid(), name: n, type: meta[n]?.type || 'other', owner: meta[n]?.owner || '나', cash: {} }; H.accounts.push(a); } ids[n] = a.id; }
   if (!accId) accId = Object.values(ids)[0];
   const targets = multi ? Object.values(ids) : [accId];
   const accFor = (h) => (h.acct ? ids[h.acct] : accId);
@@ -944,11 +945,16 @@ function applyMask() { const on = !!settings().hideAmounts; document.body.classL
 // 전략실 '바로 반영' 링크(12/8 20:12 석스님 "앞으로도 결재 내역이나 이런거 변동은 여기에 알릴께.. 앱 자체에 올리는거 보다 그게 편할듯")
 // 채팅에서 받은 보유·거래를 seoks.app/wealth/#imp=<base64url JSON>으로 넘김 → 머리 스크립트가 주소에서 바로 지우고 sessionStorage로 → 로그인 뒤 미리보기 → '반영'
 // 주소 조각(#)은 서버로 가지 않고, 금고는 비밀번호로 잠겨 있어 전략실이 직접 쓸 수 없으므로 이 한 번 누르기가 다리다.
-function takeImport() {
+async function takeImport() {
   let s = null; try { s = sessionStorage.getItem('wealth.imp'); sessionStorage.removeItem('wealth.imp'); } catch { /* 없음 */ }
   if (!s) return null;
-  try { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); }
-  catch { toast('바로 반영 링크를 읽지 못했어요 — 전략실에 다시 달라고 해 주세요'); return null; }
+  try {
+    const z = s.startsWith('z.'); // 'z.' = deflate-raw로 줄인 것(계좌가 많을 때 링크를 짧게)
+    const b = atob((z ? s.slice(2) : s).replace(/-/g, '+').replace(/_/g, '/'));
+    let bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
+    if (z) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch { toast('바로 반영 링크를 읽지 못했어요 — 전략실에 다시 달라고 해 주세요'); return null; }
 }
 async function openImport(imp) {
   location.hash = '#upload'; await show('upload');
@@ -966,10 +972,10 @@ async function boot() {
   $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); };
   $$('.tabs button').forEach((b) => b.onclick = () => go(b.dataset.tab));
   window.onhashchange = () => {
-    if (location.hash.startsWith('#imp=')) { try { sessionStorage.setItem('wealth.imp', location.hash.slice(5)); } catch { /* 없음 */ } history.replaceState(null, '', `${location.pathname}#upload`); const imp = takeImport(); if (imp) openImport(imp); return; } // 이미 열린 탭에서 링크를 눌렀을 때
+    if (location.hash.startsWith('#imp=')) { try { sessionStorage.setItem('wealth.imp', location.hash.slice(5)); } catch { /* 없음 */ } history.replaceState(null, '', `${location.pathname}#upload`); takeImport().then((imp) => { if (imp) openImport(imp); }); return; } // 이미 열린 탭에서 링크를 눌렀을 때
     show(location.hash.slice(1));
   };
-  const imp = takeImport();
+  const imp = await takeImport();
   if (imp) { await openImport(imp); return; }
   await show(location.hash.slice(1) || 'overview');
 }
