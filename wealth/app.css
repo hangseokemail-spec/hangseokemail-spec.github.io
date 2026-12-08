@@ -115,3 +115,26 @@ details summary{cursor:pointer;color:var(--sub);font-size:14px;padding:6px 0}
 .scopebar.edit .sc{outline:1px dashed var(--gold);cursor:grab;padding:0 2px}
 .scopebar .sc.dragging{opacity:.4}
 tr.go{cursor:pointer}tr.go:hover td{background:color-mix(in srgb,var(--gold) 8%,transparent)}
+
+/* 아이패드 프로 우선(12/8 석스님 "태블릿에 최적화") — 13형 1032·1376, 11형 834·1210. 배치·크기만, 내용 그대로 */
+@media(min-width:768px){
+  body{font-size:17px}
+  .sub{font-size:15px}.cap{font-size:14px}
+  h2{font-size:21px}h3{font-size:17px}
+  table{font-size:15px}th{font-size:14px}th,td{padding:10px 8px}
+  .bar{font-size:15px;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto}
+  .note,details summary{font-size:15px}
+  .card{padding:20px 22px}
+  .list li p,.regime p{max-width:680px}
+}
+/* 손가락 화면: 누르는 곳 44px 이상 */
+@media(pointer:coarse){
+  .btn.small{min-height:44px;padding:8px 12px}
+  .scopebar .chip,.scopebar .mv{min-height:44px}
+  details summary{padding:12px 0}
+  .ghost{min-height:44px}
+}
+/* 11형 세로(834~899): 두 칸이 한 줄로 쌓이니 반반 칸만 두 칸 유지 */
+@media(min-width:760px) and (max-width:899px){.grid.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* 13형 가로(1300↑): 장부 칸을 조금 더 넓게, 양옆 빈 여백만 늘지 않게 */
+@media(min-width:1300px){main{max-width:1320px}.grid.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
