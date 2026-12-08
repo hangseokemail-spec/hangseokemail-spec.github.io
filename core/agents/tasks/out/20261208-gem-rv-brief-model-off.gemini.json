@@ -1,0 +1,30 @@
+{
+ "id": "20261208-gem-rv-brief-model-off",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261208-gem-rv-brief-model-off",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "started": "2026-12-08T19:51:36+09:00",
+ "finished": "2026-12-08T19:52:09+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "WIKI.md 파일에서 문장이 중간에 끊기고 내용이 유실된 치명적인 편집 실수가 발견되었습니다. STATUS.md에는 날짜 오타로 의심되는 부분이 있습니다.",
+  "items": [
+   {
+    "where": "core/WIKI.md 변경 사항",
+    "issue": "'- **금융 새 판**...' 항목이 쉼표(,)로 부자연스럽게 끝나며, 기존에 있던 뒷부분 내용과 '- **Bridge 모델 포트폴리오...**' 항목이 통째로 날아갔습니다. 편집 중 실수로 텍스트가 잘린 것으로 보입니다.",
+    "suggest": "잘려나간 내용('데이터 풀 bars·series...' 등)과 삭제된 'Bridge 모델 포트폴리오' 항목을 복구하거나, 의도된 축약이라면 문장이 마침표로 끝나도록 다듬어야 합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/STATUS.md 추가된 내용 중",
+    "issue": "12/8 작업 기록인데 결과 파일 경로가 `core/b/results/20261209/브리프-모델폐지.md`로 미래 날짜(1209)로 적혀 있습니다.",
+    "suggest": "다음 날 발행본을 위한 폴더가 아니라면 경로의 날짜를 `20261208`로 수정합니다.",
+    "severity": "low",
+    "confidence": 70
+   }
+  ]
+ }
+}
