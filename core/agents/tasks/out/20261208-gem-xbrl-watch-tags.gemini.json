@@ -1,0 +1,243 @@
+{
+ "id": "20261208-gem-xbrl-watch-tags",
+ "to": "gemini",
+ "title": "실적 레이더 주목 숫자 — XBRL 태그·공시 위치 지도",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "started": "2026-12-08T22:38:17+09:00",
+ "finished": "2026-12-08T22:40:11+09:00",
+ "grounding": [
+  {
+   "title": "geminiq.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFXL-3mhRCauiQz1CCVVRxvhQlme0qgnSy9loSiGa4XgzwxmcmKqHWXCoulrFSAIbO5sCc2Fvyo9Pa9r14Kip9njQ6PiIgDBgi5IfRiOYgBqNlM34oGAxR5PuUKlNihQMRELs9ABVdOzRs5wsOyADzA7BGcAYhkNw=="
+  },
+  {
+   "title": "mlq.ai",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFBPY_3VEls7ceS-GTSkSOyYu0mGBv1RiQiouOQhEn3GiYQXL7mbkCMS7uYattfsx8Lmn9gxTCmoEXJPxsF0iJaxZQPTnyFsvOpgTMv9rJkEMAOd7FeaYzlF9_edB26KtU2TU_n56YLsVI1Rlz1eyA="
+  },
+  {
+   "title": "edgartools.io",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQbz8t4vsyUun5eABEYU7-HygYge0unXddpZPkVKWDni0NDl84F4ZQLtLSzbuNvfIIH9HqW4jixE0SmGRwA7nbpYvoqkvn6w7lfsADvjra4kUp-zstWnnKSZhphUktcpdP-66ywBMnDsySzEflCKyEjejlKI-GEeo="
+  },
+  {
+   "title": "geminiq.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG5zvqx5-4eiD6a90dc60BXMfCBoIgxCARiaV0_UuvPC_T9yPm4R4Lu1v0Xtvenpq7IFDofMqHmDfPAUreyMdqWkalxmi7JOjokkhU6N4JpRBoA7imjQmAXxdPAFxsgTtBPmsBwenz_TPgCQqJ375mDqHB0"
+  },
+  {
+   "title": "apify.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvU_ZCwikDeK_4d7oxtKnClScr5RUVWawZ4KhtMDjpajr-P3wynvRvMxW4OL8TEX3kd099ThQUkL74sRngrELveIT4J42ZDB4oFUlRWu06XyU5vMqynE3CRb1sYUYjqtH9eftY"
+  },
+  {
+   "title": "hudson-labs.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFi0Y3-WC0mP3cgqmHiq1clDEi5RV7s041V4jEqc5KAFflqB8FvUbLxDPuVtjf_FW62hlWan7YCuS1mf3a1h422pB9CGVwn2e2CTLMw3xk8iAPz3O-axesb2x2wrlcPZfEiw51GFdjli0RyWLHN08lGug=="
+  },
+  {
+   "title": "sdxcentral.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEgrwzeXFY0Rq3NErCXFnA-ku1kXVYqRqHn9diYg53O7GGl3YuI-6OQ49y_MoSfffGJGvjIjZAJvrXzJufMo-vAHckn-NGgUd5AdDLxbjjtJBwEtaZCbvkS0ldZ4nj61PW6gzwSz-9onlV8uxukFWx5J9QfmhLAK2jA-HBgpePZW_XCHYpINhMgcY3zgJJxt09XKm4G7Vk7jV3ZP5oe"
+  },
+  {
+   "title": "hudson-labs.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHCX6yL6U9-2AAn08hyeNojCyOLUH9EDBvWz9OG8LjPszqqyhXQG7dQDHJXgInx6jY2Qaxd5bQH79QZg4_C6cRi6qmTASlcKm3hRE1T0jiTmFnJvhiVUMnA046W9ZfSdD0W8ykiootLSHAYj3lUl7-YqrSUhY3F6j8j"
+  },
+  {
+   "title": "hudson-labs.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG6d84wSw8iQYKk2oQ1aEsIzxb6ff7U_yh38r_pLqGB-zcESmQlZ2U4gQFHLxKT0jY33EZ3ZzrwZwkm9UDn4GERQWCgzNmIX0iY06brinoPyMeolg7gvhTguNDjxgV1kJT53Az-18dBYiioMdPgvQ=="
+  }
+ ],
+ "queries": [
+  "\"Google\" server useful life change 6 years SEC filing",
+  "\"RevenueRemainingPerformanceObligation\" xbrl tag",
+  "\"ShareBasedCompensation\" xbrl tag",
+  "\"ContractWithCustomerLiabilityCurrent\" xbrl tag",
+  "\"Amazon\" server useful life change 6 years SEC filing",
+  "\"Meta\" server useful life change 5 years SEC filing",
+  "\"Microsoft\" server useful life change 6 years SEC filing"
+ ],
+ "result": {
+  "metrics": [
+   {
+    "name": "주식보상(SBC)",
+    "xbrl": [
+     "ShareBasedCompensation",
+     "AllocatedShareBasedCompensationExpense"
+    ],
+    "instant_or_duration": "duration",
+    "fallback": "현금흐름표(Cash Flows)의 영업활동현금흐름 조정 항목 또는 주석 'Stock-Based Compensation'",
+    "exceptions": {
+     "AMZN": "현금흐름표에 'Stock-based compensation'으로 명시됨 [추정]",
+     "TSM": "20-F 현금흐름표 또는 주석 'Share-based Payment' (IFRS 태그 사용 가능성) [추정]"
+    },
+    "source": "GeminIQ 'XBRL Tags Every Fundamental Investor Should Know' (2026.06.29)"
+   },
+   {
+    "name": "단기 RPO(cRPO)·전체 RPO",
+    "xbrl": [
+     "RevenueRemainingPerformanceObligation",
+     "RevenueRemainingPerformanceObligationExpectedTimingOfSatisfactionPeriod1"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "10-Q/10-K 주석 'Revenue from Contracts with Customers' 또는 'Revenue'",
+    "exceptions": {
+     "MSFT": "상업용(Commercial) RPO를 별도 공시함",
+     "GOOGL": "주석 'Revenues'에 백로그 형태로 기재 [추정]",
+     "AMZN": "AWS 부문 위주로 RPO 공시 [추정]",
+     "TSM": "RPO 공시가 제한적이거나 선수금(Customer Advances)으로 대체될 수 있음 [추정]"
+    },
+    "source": "EdgarTools 'Remaining Performance Obligations in Python, from XBRL' (2026.09.25), MLQ.ai 'What Is RPO?' (2026.11.12)"
+   },
+   {
+    "name": "이연매출(유동·비유동)",
+    "xbrl": [
+     "ContractWithCustomerLiabilityCurrent",
+     "ContractWithCustomerLiabilityNoncurrent",
+     "DeferredRevenueCurrent",
+     "DeferredRevenueNoncurrent"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "대차대조표(Balance Sheet) 부채 항목 또는 주석 'Revenue' / 'Deferred Revenue'",
+    "exceptions": {
+     "MSFT": "Unearned revenue라는 명칭 사용 [추정]",
+     "TSM": "20-F 대차대조표에 'Contract liabilities'로 표기 [추정]"
+    },
+    "source": "GeminIQ 'Deferred Revenue (Unearned Revenue): Definition & Meaning', Apify 'SEC Company Financials Scraper' (2026.09.12)"
+   },
+   {
+    "name": "미개시 리스 약정(데이터센터)",
+    "xbrl": [
+     "LesseeOperatingLeaseLiabilityNotYetCommenced",
+     "OperatingLeasesFutureMinimumPaymentsNotYetCommenced"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "10-Q/10-K 주석 'Leases' 하단 텍스트",
+    "exceptions": {
+     "MSFT": "주석 'Leases'에 클라우드 인프라 관련 미개시 리스 금액 명시 [추정]",
+     "AMZN": "주석 'Leases'에 build-to-suit 리스 등 포함하여 명시 [추정]",
+     "GOOGL": "데이터센터 관련 미개시 리스 약정 별도 기재 [추정]",
+     "META": "데이터센터 중심의 미개시 운용리스 약정 기재 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "구매 약정(purchase obligations)",
+    "xbrl": [
+     "PurchaseObligation",
+     "UnconditionalPurchaseObligation"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "10-K 주석 'Commitments and Contingencies' 표 또는 MD&A 'Liquidity and Capital Resources'",
+    "exceptions": {
+     "NVDA": "TSMC 등 파운드리/메모리 공급망 확보를 위한 대규모 구매 약정(Inventory and related purchase obligations) 공시 [추정]",
+     "TSM": "20-F 주석 'Commitments'에 장비 구매 약정 기재 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "서버 감가상각 내용연수",
+    "xbrl": [
+     "PropertyPlantAndEquipmentUsefulLife"
+    ],
+    "instant_or_duration": "duration",
+    "fallback": "10-K 주석 'Summary of Significant Accounting Policies' 내 'Property and Equipment'",
+    "exceptions": {
+     "MSFT": "서버 내용연수를 4년에서 6년으로 연장 (FY2023 적용)",
+     "GOOGL": "서버 내용연수를 4년에서 6년으로 연장 (2023년 1월 적용)",
+     "AMZN": "서버 내용연수를 5년에서 6년으로 연장(2024년)했으나, AI/ML 발전 속도를 이유로 일부 서버를 5년으로 단축 (2025년 1월 적용)",
+     "META": "대부분의 서버 내용연수를 5.5년으로 연장 (2025년 1월 적용)"
+    },
+    "source": "Hudson Labs 'Microsoft Extended Server Useful Life...' (2026.07.30), SDxCentral 'Google increases server life...' (2023.02.03), Hudson Labs 'Amazon Extended Server Life Twice...' (2026.07.30), Hudson Labs 'Meta's Server Useful Life...' (2026.07.30)"
+   },
+   {
+    "name": "고객 선수금",
+    "xbrl": [
+     "CustomerAdvancesCurrent",
+     "CustomerDepositsCurrent",
+     "ContractWithCustomerLiabilityCurrent"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "대차대조표(Balance Sheet) 또는 주석 'Other Current Liabilities'",
+    "exceptions": {
+     "NVDA": "데이터센터 GPU 공급 부족으로 인한 대규모 고객 선수금(Customer deposits) 공시 [추정]",
+     "TSM": "20-F 대차대조표에 'Guarantee deposits' 또는 'Customer advances'로 기재 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "공급처 선급금",
+    "xbrl": [
+     "PrepaidExpenseCurrent",
+     "AdvancesOnInventoryPurchases",
+     "PrepaidExpenseAndOtherAssetsCurrent"
+    ],
+    "instant_or_duration": "instant",
+    "fallback": "대차대조표(Balance Sheet) 또는 주석 'Prepaid Expenses and Other Current Assets'",
+    "exceptions": {
+     "NVDA": "파운드리(TSMC) 및 HBM 공급사(SK하이닉스 등) 확보를 위한 선급금(Prepaid supply agreements) 비중이 큼 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "부문별 매출·영업이익(클라우드·데이터센터)",
+    "xbrl": [
+     "SegmentReportingInformationRevenue",
+     "SegmentReportingInformationOperatingIncomeLoss"
+    ],
+    "instant_or_duration": "duration",
+    "fallback": "10-Q/10-K 주석 'Segment Information'",
+    "exceptions": {
+     "MSFT": "Intelligent Cloud 부문 (Azure 매출 성장률 별도 기재) [추정]",
+     "AMZN": "AWS 부문 [추정]",
+     "GOOGL": "Google Cloud 부문 [추정]",
+     "NVDA": "Data Center 부문 (Compute & Networking) [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "10% 넘는 고객 비중",
+    "xbrl": [
+     "ConcentrationRiskPercentage1",
+     "EntityWideRevenueMajorCustomerPercentage"
+    ],
+    "instant_or_duration": "duration",
+    "fallback": "10-K 주석 'Concentration of Credit Risk' 또는 'Segment Information'",
+    "exceptions": {
+     "NVDA": "특정 클라우드 고객(Customer A, B 등)이 전체 매출의 10% 이상을 차지한다고 익명으로 공시 [추정]",
+     "TSM": "20-F 주석에 Customer A(Apple 추정), Customer B(Nvidia 추정) 비중 공시 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "지역별 매출(중국·대만)",
+    "xbrl": [
+     "RevenueFromExternalCustomersByGeographicAreasTableTextBlock",
+     "EntityWideRevenueByRegion"
+    ],
+    "instant_or_duration": "duration",
+    "fallback": "10-K 주석 'Segment Information' 또는 'Geographic Information'",
+    "exceptions": {
+     "NVDA": "미국 수출 통제로 인한 중국(China) 매출 비중 변화 상세 공시 [추정]",
+     "TSM": "20-F에 북미, 중국, 대만 등 지역별 매출 비중 공시 [추정]",
+     "AMD": "중국 매출 비중 공시 [추정]",
+     "AVGO": "중국 매출 비중 공시 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   },
+   {
+    "name": "ARR·순증 ARR·순매출유지율·큰 고객 수(비XBRL)",
+    "xbrl": [
+     "태그 없음 (비표준 지표)"
+    ],
+    "instant_or_duration": "instant (ARR, 고객 수) / duration (순증 ARR, NRR)",
+    "fallback": "8-K EX-99.1 (실적발표 보도자료) 또는 10-Q/10-K MD&A 'Key Business Metrics'",
+    "exceptions": {
+     "CRWD": "ARR, Net new ARR, NRR, Gross Retention Rate 공시 [추정]",
+     "PANW": "NGS ARR (Next-Generation Security ARR) 및 RPO 중심 공시 [추정]",
+     "ZS": "Calculated Billings 및 NRR(120% 이상 등) 공시 [추정]",
+     "NET": "Large customers (연 10만 달러 이상 지출 고객 수) 및 DNER(Dollar-Based Net Retention Rate) 공시 [추정]",
+     "FTNT": "Billings 및 대형 계약 건수 공시 [추정]"
+    },
+    "source": "SEC EDGAR 공시 자료 [추정]"
+   }
+  ],
+  "notes": "TSM은 외국기업(Foreign Private Issuer)으로 10-K/10-Q 대신 20-F/6-K를 제출하며 IFRS 기준을 적용할 수 있어 US-GAAP 태그와 다를 수 있음. 비표준 지표(ARR 등)는 XBRL 태그가 없어 8-K나 MD&A 텍스트/표에서 직접 추출해야 함. [추정] 표시된 내용은 일반적인 SEC 공시 관행에 기반한 추정임."
+ }
+}
