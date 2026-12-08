@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-08T21:24:18+09:00",
+ "mode": "test",
+ "cards": [
+  {
+   "key": "2026-09-30-MU",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1265,
+   "sec": 54.8
+  },
+  {
+   "key": "2026-11-17-NVDA",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1411,
+   "sec": 60.1
+  },
+  {
+   "key": "2026-09-10-ORCL",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1414,
+   "sec": 58.4
+  }
+ ],
+ "stop": "",
+ "day_usd": 0.409,
+ "month_usd": 0.409,
+ "drive": "ok",
+ "summary": {
+  "cards": 3,
+  "quote_pass": 1.0,
+  "usd_per_card": 0.136,
+  "sec_per_card": 57.8
+ }
+}
