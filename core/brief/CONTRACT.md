@@ -135,21 +135,23 @@
 | `preds` | 선택(있으면 검사) | 7절 예측 줄. 판 전체(front+brief) 하루 5건 이하 — 6건 넘으면 warn |
 | `locked_seat` | 선택 | 보유 잠금 칸 자리표시 `{vault:"core/brief/vault/<판>.json"}`. **서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 칸 자체를 넣지 않는다.** 화면은 이 칸이 없으면 아무것도 그리지 않는다(안내 문구 없음) |
 
-## 5. 시각표 (화~토 KST, 판정 11·14·15·20)
+## 5. 시각표 (월~토 KST — 12/14부터 월요판, 12/9 석스님 · 판정 11·14·15·20)
+
+- **월요판(12/9 05:49 석스님 "일요일만 미발행")**: 월요일과 미국 휴장 다음 날은 `today.py` `kind: weekend` — 새 종가 없이 같은 시각표로 돈다(서버 작업·예약 ②③ cron 1-6, 소화 ① 일요일 18:50 pm이 월요판 리포트 카드). 쓰는 법은 RUN-front·RUN-judge 맨 위 12/9 줄.
 
 | 시각 | 무엇 | 누가 | 쓰는 곳 |
 |---|---|---|---|
 | 03:40 | 수집(nd-collect 등) → `brief-clean` | 서버 | `digest/clean/…/clean.done` |
-| 04:50 | 아침 소화(사건 카드·요지·변방 5) | 예약 ① 「석스 소화」 `50 4,18 * * 1-6` | `digest/day/<날짜>/am.json·gist.json` |
-| 05:40 | 의미 쓰기(기자 6) | 예약 ② `40 5 * * 2-6` | `draft/<날짜>/` → `hold/<날짜>/front.json` 07:40 |
-| 06:57 | 판단·1면(편집장·분석가 3·의장) | 예약 ③ `57 6 * * 2-6` | `hold/<날짜>/brief.json` 08:05, front.meaning |
+| 04:50 | 아침 소화(사건 카드·요지·변방 5) | 예약 ① 「석스 소화」 `50 4,18 * * *` | `digest/day/<날짜>/am.json·gist.json` |
+| 05:40 | 의미 쓰기(기자 6) | 예약 ② `40 5 * * 1-6` | `draft/<날짜>/` → `hold/<날짜>/front.json` 07:40 |
+| 06:57 | 판단·1면(편집장·분석가 3·의장) | 예약 ③ `57 6 * * 1-6` | `hold/<날짜>/brief.json` 08:05, front.meaning |
 | 08:05 · 08:12 | `brief-precheck` = `lock.py --pre` | 서버 | `check/<날짜>-0805.json` |
 | **08:20** | `brief-lock` = `lock.py --lock` (합침·옛 칸 걷기·numfill·예측 등록) | 서버 | `locked/<날짜>.json` |
 | 08:22~12:10 | `brief-switch` — **12/8 한정**, `locked/2026-12-08.json`이 있고 `checks` 통과면 그 즉시 `wip/brief-switch` 합침. 아니면 기다림(옛 Bridge 공개는 12/7 21:04 폐지, `bridge-release`는 main에서 끔) | 서버 | `switch.json` |
 | 08:27 | `brief-release` = `release.py` | 서버 | `editions/<판>.json`·`index.json`·`hub.json`·`vault/` |
 | **08:30** | 공개(배포 정시 창 08:25~08:35) | 서버 deploy-site | — |
 | 08:47·11:57·21:27·23:47 | `core-reports` (판정 15, 08:07→08:47) | 서버 | 리포트 원문 |
-| 18:50 (월~금) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
+| 18:50 (월~금·일) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
 | 토 08:32 → 08:35 → 09:50 → 09:57 → 10:00 | week 묶음 → 석코노미 제작(예약 ④ `35 8 * * 6`) → `seokonomy-lock` → `seokonomy-release` → 공개 | 서버·예약 | `core/seokonomy/…` |
 
 - **12/8 창간호만** 늦어도 된다(마감 12:00 — 12/7 21:05, `brief-lock-deadline`이 Front 원고가 없어도 코드 칸 + 코드판으로 반드시 잠금): 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).

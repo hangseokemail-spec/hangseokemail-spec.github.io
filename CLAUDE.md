@@ -43,7 +43,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 3. 지금 실린 것 (2026-11-26)
 | 탭 | id | 이름 | 주소 | 주기(projects.json `schedule`) | 누가 발행 |
 |---|---|---|---|---|---|
-| 금융 | brief | 석스 브리프 | /brief/ | 화~토 08:30(`usMarket`, 서버 brief-lock 08:20 → brief-release 08:27, 창간호 12/8만 다 고친 뒤 공개) — `hub` 어댑터 `core/brief/hub.json`(release.py가 `summary`·`cover`=/icons/brief-cover.svg를 직접 넣음) | Seoks 통합 지휘 본부(`brief/`·`core/brief/`, 2026-12-08 창간 — 옛 bridge·news·풍향계·chart 화면을 한 판으로) |
+| 금융 | brief | 석스 브리프 | /brief/ | 월~토 08:30(12/9 석스님 "일요일만 미발행" — 월요판·휴장 다음 날은 새 종가 없는 판, `usMarket` 끔, 월요판 첫 호 12/14 · 그 전: 서버 brief-lock 08:20 → brief-release 08:27, 창간호 12/8만 다 고친 뒤 공개) — `hub` 어댑터 `core/brief/hub.json`(release.py가 `summary`·`cover`=/icons/brief-cover.svg를 직접 넣음) | Seoks 통합 지휘 본부(`brief/`·`core/brief/`, 2026-12-08 창간 — 옛 bridge·news·풍향계·chart 화면을 한 판으로) |
 | 금융 | seokonomy | 석코노미 | /seokonomy/(옛 /news/seokonomy/는 MOVED가 넘김) | 토 10:00 — 12/12 새 제1호까지 `static` 표지, 그 뒤 `index` 어댑터 `core/seokonomy/issues/index.json` | Seoks 통합 지휘 본부(예약 ④ → seokonomy-lock 09:50·release 09:57) |
 | 금융 | shelf | 자료실 | /shelf/ | 언제든 — `static`, 표지 `icons/shelf-cover.svg`(overlay, 12/8 두 칸으로) | TOP100·구루들의 13F를 한 곳에서 여는 문(각 앱은 그대로 — /top100/ /guru13f/). 12/8 석스님 "백테스트와 전략찾기만 따로 빼서" — Stock은 아래 lab으로 |
 | 금융 | lab | 전략 실험실 | /stock/?only=lab#backtest | 언제든 — `static`, 표지 `icons/lab-cover.svg`(overlay) | Seok's Stock(`stock/`)의 백테스트·전략 찾기 두 탭만 여는 모드(`?only=lab` — stock `js/app.js` LAB, 개인 탭·로그인 창 숨김). 12/8 등록 |

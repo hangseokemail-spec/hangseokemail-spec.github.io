@@ -749,3 +749,9 @@ index e1e811d..b224040 100755
 | 10 | 공지·지침 변경 점검, 문서 정리, 테스트 코드 초안 | 클로드 API(work) — Antigravity Claude 쓰지 않음 | 잡일을 세션 밖으로 | 12/10 |
 - 원칙: 코드로 되는 건 여전히 코드가 먼저(12/8 22:15). 품질은 옮길 때마다 그림자 비교·채택 기록(`_eval.jsonl`). 받을 곳이 한도에 막히면 API로 넘김(예산판).
 - 실행: B 실행기(D줄 통로 — 급함: 즉시, 그 뒤 4·1 코드), A 실행기(2·3·5·7·8 지시문·주문 고침, 12/13 중간 점검), 전략실(협의체 구성).
+
+## O-hq-월요판 석스 브리프 월~토 발행(일요일만 쉼) — 월요판 첫 호 12/14 (12/9 05:49 석스님 "잡지를 일요일날만 미발행하고 일간지를 월요일도 발행하자.. 주말에도 일은 있으니까")  [상태: 진행 — 12/9 06:10 전략실 채팅: today.py(월~토·kind daily/weekend, 12/14부터)·서버 작업 cron 1-6(brief-clean·fringe·precheck·lock·release·deploy-site 정시 창·nd-youtube·nd-reddit-gemini)·예약 ①②③ cron·RUN-front/judge/CONTRACT·projects.json 끝. 남은 것 아래]
+- 남은 것(코드로): ① `release.py`가 판에 `kind`(today.py)를 싣고, 브리프 머리(brief/app.js)가 weekend 판이면 날짜 옆에 '월요판 · <asof> 종가 기준'(휴장 다음 날이면 '휴장 다음 날 판') 한 줄 — 숫자 칸 '오늘' 글자를 '지난 거래일'로 ② `lock.py --pre`·checks가 weekend 판에서 '새 종가 없음'을 오류로 보지 않는지 시험(시험 판 ed=2026-12-14·asof=2026-12-11로 lock --pre·release 마른 실행, 12/12 토 오후) ③ 핫이슈 선정 코드(slate)가 주말 카드(토·일 사건)를 하루치처럼 잘라 버리지 않는지 — weekend면 창을 마지막 판 잠금(토 08:20) 뒤 전부로 ④ 예측 채점(predict·outcomes)이 같은 asof의 토·월 두 판을 따로 세는지 확인.
+- 연산: 판 하나 더(주 5→6판) — 예약 ②③ 한 회씩 늘어남. 주말 몫이 모자라면 seoks-compute 규칙대로 B로.
+- 완료 기준: 12/14 08:30 월요판 공개, STATUS 브리프 줄, `replylog.py` 한 줄.
+- 실행: A 실행기
