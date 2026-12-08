@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 05:20 KST",
+ "updated": "2026-12-09 05:45 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9090,6 +9090,69 @@
     "theirs": true
    },
    "note": "O-hq-내부자매수(12/9 05:13 석스님 \"매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점 주고 적용할 수 있는 거 바로 진행하자\"): Finviz insidertrading 매수(tc=1)·매도(tc=2) 최신 목록을 60일 장부에 쌓고 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) 계산. 공개 목록은 한 번에 200건이라 하루 두 번(09:10·21:10 KST — 미국 장 끝난 뒤 공시·장중 공시) 받아 빠짐을 줄인다. 그림자 — 점수 반영은 core/factors/candidates.md I1 시험 뒤."
+  },
+  {
+   "name": "peer-ideas",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "0 18 * * 5"
+   ],
+   "daily": true,
+   "late_ok_min": 360,
+   "cmd": [
+    "python3 core/tools/peer_ideas.py make"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/tasks/req"
+    ],
+    "message": "금요일 동료 아이디어 일감 {kst_date}(서버) — GPT·제미나이 각 5개"
+   },
+   "where": "server",
+   "where_why": "정해진 시각에 일감 한 장(토큰 0) — agent-tasks 감시가 이어받음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 주문 파일 350KB 읽기)",
+   "need_1201": "아니오",
+   "note": "12/9 05:17 석스님 \"아이디어 차용 … 너도 생각하지 못한 다양한 아이디어를 줄 수 있으니 그걸 적극적으로 받아들여\"(공통 규칙 '다른 두 상위 모델을 동료로' ③, B 일감 20261209-0525): 지난 7일 바뀐 주문(core/orders 머리 줄 날짜) + 위키 1·2절·연산 공지를 묶어 core/agents/tasks/req/<날짜>-peer-ideas.json(동료 = 배치표 plan_review — 12/21부터 GPT 자리는 alt). agent-tasks가 감시로 돌리고, peer-ideas-collect가 core/agents/ideas/<주>.json으로 모음 → 일요일 16:31 융합 브리핑이 읽음"
+  },
+  {
+   "name": "peer-ideas-collect",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "after": [
+    "agent-tasks"
+   ],
+   "cron": [
+    "40 21 * * 5",
+    "30 9,15 * * 6",
+    "30 9 * * 0"
+   ],
+   "skip_if": "python3 core/tools/peer_ideas.py collect --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/peer_ideas.py collect"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/ideas"
+    ],
+    "message": "동료 아이디어 모음 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "결과 모으기(토큰 0)",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "peer-ideas 짝: out/<날짜>-peer-ideas.<gpt|gemini>.json이 오면(agent-tasks가 올린 뒤) core/agents/ideas/<YYYY-Www>.json {peers.{gpt,gemini}.ideas[], missing, complete}. 늦은 쪽은 온 것만 먼저 모으고 오면 다시. 안전망 금 21:40·토 09:30·15:30·일 09:30"
   }
  ],
  "server": {

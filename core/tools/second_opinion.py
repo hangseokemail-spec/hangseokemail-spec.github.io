@@ -1,32 +1,37 @@
 #!/usr/bin/env python3
-"""두 번째 시각 — 제미나이가 검토하고, 최종 판단은 클로드 (2026-12-08 17:09 석스님).
+"""두 번째 시각 — GPT·제미나이 두 동료가 검토하고, 최종 판단은 클로드 (2026-12-08 17:09 · 12/9 05:17 석스님).
 
-석스님: "제미나이를 코드 검토도 넣고.. 다양한 곳에 검증, 검토, 윤문 등에 넣어서 서로 다른 견해를 수용해서 나한테 좀 더 도움이 될 수 있도록
-해줘. 최종 판단은 클로드 너가 해. 하지만 의견을 적극 검토는 해주고, 수용할 것은 빠르게 수용하고.. 둘이 싸우지는 말고.. 그냥 검토 의견 들으면
-반영할거 반영하고 아닌건 무시하고 하면 됨.. 너와 다른 시각에서 바라보는 것이 필요해서 그래."
+석스님 12/8: "제미나이를 코드 검토도 넣고.. 다양한 곳에 검증, 검토, 윤문 등에 넣어서 서로 다른 견해를 수용해서 … 최종 판단은 클로드 너가 해.
+하지만 의견을 적극 검토는 해주고, 수용할 것은 빠르게 수용하고.. 둘이 싸우지는 말고"
+석스님 12/9 05:17: "그 서로 다른 2가지 상위 연산 모델은 너랑 능력치가 비슷하니 그걸 기획이나 코드 검토, 아이디어 차용 … 적극 활용해봐"
 
-규칙(원본 core/projects/hq.md 공통 규칙 '두 번째 시각'):
-- 한 번만 묻는다. 제미나이 의견 → 클로드가 하나씩 '받음·일부·버림' → 끝. 되묻거나 반박하지 않는다(사실 오류 지적만 원출처로 확인).
-- 기다리느라 일을 멈추지 않는다 — 기한(--until)까지 없으면 클로드 혼자 간다.
+규칙(원본 core/projects/hq.md 공통 규칙 '다른 두 상위 모델을 동료로'·'두 번째 시각'):
+- 기본으로 GPT·제미나이 둘 다에게 보낸다(배치표 core/agents/routing.json — kind → job → primary). GPT 자리는 그 job의
+  until_gpt(없으면 2026-12-20)까지 — 12/21부터는 그 job의 alt(제미나이 등)로 넘긴다. --to 로 직접 고를 수 있다.
+- 한 번만 묻는다. 동료마다 의견 → 클로드가 동료별로 '채택·부분·버림' → 끝. 되묻거나 반박하지 않는다(사실 오류 지적만 원출처로 확인).
+- 기다리느라 일을 멈추지 않는다 — 기한(--until)까지 온 것만으로 간다(늦은 쪽 없이도).
 - 보내지 않는 것: 키·비밀번호·보유 종목·비중·계좌, 법률·건강·가족 사안 본문, 비공개 저장소의 개인 기록.
-- 판정은 효과 장부(core/agents/gemini_eval.py)와 core/agents/second_opinion.jsonl에 남는다 → 일요일 제미나이 주간 보고.
+- 판정은 core/agents/second_opinion.jsonl(동료별 한 줄 — who·model·job)과 효과 장부(Antigravity 몫, core/agents/gemini_eval.py)에 남는다.
 
 종류(--kind):
   code   코드 검토 — 버그·경계 조건·보안(키 노출)·더 단순한 길·기존 도구와 겹침 (--diff <git 범위> 또는 --src 파일)
   fact   사실·숫자 검증 — 틀렸거나 근거가 약한 주장, 출처와 다른 숫자, 과장 (웹 검색 허용)
-  plan   계획·설계·판단 검토 — 빠진 경우, 더 싼 길, 반대 논리, 석스님께 해가 될 위험
+  plan   기획·설계 검토 — 문서 경로(또는 --order <주문 id>)를 받아 '빠진 것·더 나은 길·위험·차용할 아이디어'
   polish 글 윤문 — 석스 브리프는 core/brief/tools/polish.py(칸 단위·자리표 지킴), 그 밖의 글은 이것
 
-    python3 core/tools/second_opinion.py ask  --kind code --id 20261208-gem-rv-polish --diff HEAD~2..HEAD [--note "무엇을 바꿨나"] [--until 17:40]
-    python3 core/tools/second_opinion.py ask  --kind plan --id … --src 계획.md
-    python3 core/tools/second_opinion.py wait --id … --until 17:40      (0 = 옴 · 3 = 기한 넘음 → 혼자 간다)
-    python3 core/tools/second_opinion.py show --id …
-    python3 core/tools/second_opinion.py decide --id … --verdict 채택|부분|버림 --took "받은 것 한 줄" [--left "버린 것과 까닭 한 줄"]
-ask 뒤에는 허브에 커밋·푸시해야 서버 agent-tasks가 돈다(1~2분). 표준 라이브러리만.
+    python3 core/tools/second_opinion.py ask  --kind code --diff HEAD~2..HEAD [--id …] [--note "무엇을 바꿨나"] [--until 17:40] [--to gpt,gemini] [--push]
+    python3 core/tools/second_opinion.py ask  --kind plan core/b/inbox/설계.md [--order O-hq-외부연산총동원] [--push]
+    python3 core/tools/second_opinion.py wait --id … --until 17:40      (0 = 하나 이상 옴 · 3 = 기한까지 아무것도 안 옴 → 혼자 간다)
+    python3 core/tools/second_opinion.py show --id …                    (동료별로 따로)
+    python3 core/tools/second_opinion.py decide --id … [--who gpt|gemini] --verdict 채택|부분|버림 --took "받은 것 한 줄" [--left "버린 것과 까닭 한 줄"]
+      (--who 없이 부르면 결과가 온 동료 모두에게 같은 판정 — 따로 남기려면 동료마다 한 번씩)
+--id가 없으면 <YYYYMMDD-HHMM>-so-<kind>. ask 뒤에는 허브에 커밋·푸시해야 서버 agent-tasks가 돈다(1~2분) — --push면 이 도구가 한다.
+표준 라이브러리만.
 """
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -35,10 +40,14 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 REQ = os.path.join(ROOT, 'core', 'agents', 'tasks', 'req')
 OUT = os.path.join(ROOT, 'core', 'agents', 'tasks', 'out')
 LOG = os.path.join(ROOT, 'core', 'agents', 'second_opinion.jsonl')
+ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
+ORDERS = os.path.join(ROOT, 'core', 'orders')
+KIND_JOB = {'code': 'code_review', 'plan': 'plan_review', 'fact': 'numbers_xcheck', 'polish': None}  # 배치표 job 이름
+GPT_LAST = '2026-12-20'   # GPT(Codex) 구독 마지막 날 — job에 until_gpt가 없을 때(core/agents/GPT_END.md)
+PEERS = ('gpt', 'gemini')
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 MAX_CHARS = 60000
-import re  # noqa: E402
 SECRET = re.compile(r'(-----BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-|ghp_[A-Za-z0-9]{20,}|github_pat_|AIza[0-9A-Za-z_-]{30,}|xox[bp]-|Bearer [A-Za-z0-9._-]{20,}|(?i:password|passwd|api_key|secret)\s*[=:]\s*\S{6,})')
 BLOCK_PATHS = ('seoks-ledger', '.env', '/.ssh', 'credentials', 'secrets')
 
@@ -54,8 +63,10 @@ GUIDE = {
 키·비밀값이 출력·커밋될 위험, 같은 일을 하는 기존 코드와의 겹침, 더 단순한 방법, 서버 시간·메모리 한계. 스타일 지적은 하지 않는다.""",
     'fact': """[사실·숫자 검증] 아래 글의 사실 주장과 숫자를 검증하라. 필요하면 웹을 찾아 출처 이름·날짜·주소를 issue에 적는다.
 틀린 숫자·날짜, 근거보다 센 단정, 인과 비약, 빠진 중요한 반대 사실을 찾는다. 확인 못 한 것은 '[추정]'이라고 밝힌다.""",
-    'plan': """[계획·판단 검토] 아래 계획·설계·판단을 다른 시각에서 검토하라. 빠진 경우, 더 싸고 단순한 길, 가장 강한 반대 논리,
-의뢰인(교사이자 미국 주식 투자자)에게 해가 될 위험, 이미 있는 것과 겹치는 부분을 찾는다.""",
+    'plan': """[기획·설계 검토] 아래 주문·설계·판단 문서를 같은 급의 동료로서 다른 시각에서 검토하라. 네 가지를 찾는다:
+① 빠진 것(빠진 경우·단계·실패 때 대비) ② 더 나은 길(더 싸고 단순하거나 이미 있는 것을 다시 쓰는 길) ③ 위험(의뢰인 — 교사이자
+미국 주식 투자자 — 에게 해가 될 위험, 가장 강한 반대 논리) ④ 차용할 아이디어(다른 서비스·연구·도구에서 잘 된 방식 — 어디서 본 것인지 밝힌다).
+items마다 "type": "빠진 것|더 나은 길|위험|차용 아이디어" 칸을 더 넣고, 차용 아이디어는 2개 이상 낸다(마땅한 게 없으면 confidence를 낮게).""",
     'polish': """[윤문] 아래 글을 의뢰인이 한 번 읽고 바로 이해하도록 표현만 검토하라. 결론이 앞에 오는가, 문장이 너무 긴가, 압축·비유·번역투가
 뜻을 흐리는가, 전문 용어 풀이가 필요한가. 사실·숫자·주장 세기는 바꾸지 않는다. suggest에 고친 문장 전체를 넣는다.""",
 }
@@ -75,6 +86,15 @@ def args_after(name):
     return out
 
 
+def positional():
+    """ask 뒤 옵션 값이 아닌 낱말 = 문서 경로(ask --kind plan 설계.md)."""
+    out = []
+    for i, x in enumerate(A[1:], 1):
+        if not x.startswith('--') and not A[i - 1].startswith('--') and x not in out:
+            out.append(x)
+    return out
+
+
 def now():
     return dt.datetime.now(KST)
 
@@ -86,16 +106,33 @@ def jload(p, d=None):
         return d
 
 
+def git(*a):
+    return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
+
+
+def order_text(oid):
+    """core/orders/*.md 에서 '## <oid> ' 절 하나(다음 '## '까지)."""
+    for fn in sorted(os.listdir(ORDERS)):
+        if not fn.endswith('.md'):
+            continue
+        t = open(os.path.join(ORDERS, fn), encoding='utf-8').read()
+        m = re.search(r'^## ' + re.escape(oid) + r'(?=[\s\[]).*?(?=^## |\Z)', t, re.M | re.S)
+        if m:
+            return f'## 주문 {oid} (core/orders/{fn})\n' + m.group(0)
+    raise SystemExit(f'주문 {oid}를 core/orders/*.md에서 못 찾음')
+
+
 def material():
     parts = []
+    if arg('--order'):
+        parts.append(order_text(arg('--order')))
     if arg('--diff'):
-        kw = dict(capture_output=True, text=True, encoding='utf-8', errors='replace')
-        r = subprocess.run(['git', '-C', ROOT, 'diff', '--stat', arg('--diff')], **kw)
-        d = subprocess.run(['git', '-C', ROOT, 'diff', '-U3', arg('--diff')], **kw)
+        r = git('diff', '--stat', arg('--diff'))
+        d = git('diff', '-U3', arg('--diff'))
         if r.returncode or d.returncode or not d.stdout.strip():
             raise SystemExit(f'git diff 실패·빈 변경({arg("--diff")}): {(d.stderr or r.stderr).strip()[-200:]}')
         parts.append(f'## 변경 요약\n{r.stdout}\n## 변경(diff)\n{d.stdout}')
-    for p in args_after('--src'):
+    for p in list(dict.fromkeys(args_after('--src') + positional())):
         ap = os.path.abspath(p)
         if not ap.startswith(ROOT + os.sep) or any(b in ap for b in BLOCK_PATHS):
             raise SystemExit(f'보내지 않음: {p} — 공개 허브 밖·비공개 경로(키·보유·개인 기록 규칙)')
@@ -112,29 +149,85 @@ def material():
     return text
 
 
+def seats(text):
+    """배치표 칸 글('both:gpt+gemini'·'gemini:carbon'·'gpt x1-3 + gemini x1-3') → 동료 목록."""
+    t = str(text or '').lower()
+    return [w for w in PEERS if w in t]
+
+
+def peers(kind, today=None):
+    """kind → 배치표 job → 보낼 동료. 기본 GPT·제미나이 둘 다, GPT는 until_gpt까지(지나면 alt로)."""
+    today = today or now().date().isoformat()
+    job = KIND_JOB.get(kind)
+    j = ((jload(ROUTING, {}) or {}).get('jobs') or {}).get(job) or {}
+    who = seats(j.get('primary')) or list(PEERS)
+    if 'gpt' in who and today > (j.get('until_gpt') or GPT_LAST):
+        who = [w for w in who if w != 'gpt'] + [w for w in seats(j.get('alt')) if w != 'gpt' and w not in who]
+    return job, (who or ['gemini'])
+
+
+def push_req(p, rid):
+    """--push: 일감 한 장만 커밋·올림(다른 바뀐 파일은 건드리지 않음)."""
+    rel = os.path.relpath(p, ROOT)
+    git('add', rel)
+    c = git('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
+            'commit', '-q', '-m', f'두 번째 시각 일감 {rid}', '--', rel)
+    if c.returncode:
+        print('커밋 실패:', (c.stderr or c.stdout).strip()[-200:]); return 1
+    for _ in range(3):
+        git('pull', '-q', '--rebase', '--autostash', 'origin', 'main')
+        if git('push', '-q', 'origin', 'HEAD:main').returncode == 0:
+            print('올림 — 서버 agent-tasks가 1~2분 안에 돈다'); return 0
+        time.sleep(5)
+    print('올리기 실패 — 손으로 git push'); return 1
+
+
 def cmd_ask():
-    rid, kind = arg('--id'), arg('--kind')
-    if not rid or kind not in GUIDE:
-        print('--id 와 --kind(code|fact|plan|polish) 필요'); return 1
+    kind = arg('--kind')
+    if kind not in GUIDE:
+        print('--kind(code|fact|plan|polish) 필요'); return 1
+    rid = arg('--id') or f'{now().strftime("%Y%m%d-%H%M")}-so-{kind}'
     body = material()
     if not body.strip():
-        print('검토할 자료 없음(--diff 또는 --src)'); return 1
+        print('검토할 자료 없음(--diff · --src · 문서 경로 · --order)'); return 1
+    job, who = peers(kind)
+    if arg('--to'):
+        who = [w for w in arg('--to').replace(' ', '').split(',') if w in PEERS + ('claude',)] or who
     note = arg('--note')
-    req = {'id': rid, 'to': 'gemini', 'rules': 'review', 'kind': kind, 'want': 'json', 'timeout_min': int(arg('--timeout', '15')),
+    req = {'id': rid, 'to': who, 'rules': 'review', 'kind': kind, 'job': job, 'want': 'json', 'timeout_min': int(arg('--timeout', '15')),
            'title': f'두 번째 시각({kind}) {rid}', 'use': '클로드 결과물 검토 — 최종 판단은 클로드',
            'prompt': COMMON + GUIDE[kind] + (f'\n\n[클로드가 한 일 한 줄] {note}' if note else '') + '\n\n' + body,
            'due': arg('--until'), 'made': now().isoformat(timespec='minutes')}
     os.makedirs(REQ, exist_ok=True)
     p = os.path.join(REQ, f'{rid}.json')
+    if os.path.exists(p):
+        print(f'이미 있는 일감 {rid} — 새 --id로'); return 1
     with open(p + '.tmp', 'w', encoding='utf-8') as f:
         json.dump(req, f, ensure_ascii=False, indent=1)
     os.replace(p + '.tmp', p)
-    print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 — 커밋·푸시하면 서버가 1~2분 안에 제미나이로 돌림')
+    print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 · 동료 {"+".join(who)}(job {job or "-"})')
+    if '--push' in A:
+        return push_req(p, rid)
+    print('커밋·푸시하면 서버가 1~2분 안에 돌림')
     return 0
 
 
-def res_path(rid):
-    return os.path.join(OUT, f'{rid}.gemini.json')
+def res_path(rid, who='gemini'):
+    return os.path.join(OUT, f'{rid}.{who}.json')
+
+
+def asked(rid):
+    """그 일감이 보낸 동료 목록(옛 일감은 'to'가 'gemini' 글자)."""
+    to = (jload(os.path.join(REQ, f'{rid}.json'), {}) or {}).get('to') or 'gemini'
+    return list(PEERS) if to == 'both' else ([to] if isinstance(to, str) else list(dict.fromkeys(to)))
+
+
+def arrived(rid):
+    return [w for w in asked(rid) if os.path.exists(res_path(rid, w))]
+
+
+def gave_up(rid, w):
+    return ((jload(os.path.join(OUT, f'{rid}.{w}.err.json'), {}) or {}).get('tries', 0)) >= 2
 
 
 def cmd_wait():
@@ -146,27 +239,38 @@ def cmd_wait():
         if end < now() - dt.timedelta(hours=12):
             end += dt.timedelta(days=1)
     while True:
-        g = subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase', '--autostash'], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        g = git('pull', '-q', '--rebase', '--autostash')
         if g.returncode:
             print('git pull 실패:', (g.stderr or '').strip()[-200:])
-            subprocess.run(['git', '-C', ROOT, 'rebase', '--abort'], capture_output=True)
-        if os.path.exists(res_path(rid)):
-            print('제미나이 의견 옴'); return 0
-        err = jload(os.path.join(OUT, f'{rid}.gemini.err.json'), {}) or {}
-        if err.get('tries', 0) >= 2 or end is None or now() >= end:
+            git('rebase', '--abort')
+        want, got = asked(rid), arrived(rid)
+        waiting = [w for w in want if w not in got and not gave_up(rid, w)]
+        if not waiting or end is None or now() >= end:
+            if got:
+                miss = [w for w in want if w not in got]
+                print(f'의견 옴: {"+".join(got)}' + (f' · 안 옴: {"+".join(miss)}(그대로 간다)' if miss else ''))
+                return 0
             print('의견 없음(기한·실패) — 클로드 혼자 간다'); return 3
         time.sleep(30)
 
 
 def cmd_show():
-    r = jload(res_path(arg('--id')), {}) or {}
-    res = r.get('result') if isinstance(r.get('result'), dict) else {}
-    if not res:
+    rid = arg('--id')
+    shown = 0
+    for w in asked(rid):
+        r = jload(res_path(rid, w), {}) or {}
+        res = r.get('result') if isinstance(r.get('result'), dict) else {}
+        if not res:
+            print(f'\n=== {w}: 결과 없음' + (' (실패 2번 — 포기)' if gave_up(rid, w) else ''))
+            continue
+        shown += 1
+        print(f'\n=== {w} [총평] {res.get("summary", "")}  (모델 {r.get("model")} · route {r.get("route")})')
+        its = [x for x in (res.get('items') or []) if isinstance(x, dict)]
+        for i, x in enumerate(sorted(its, key=lambda x: {'high': 0, 'mid': 1, 'low': 2}.get(x.get('severity'), 3))):
+            typ = f'{x.get("type")}·' if x.get('type') else ''
+            print(f'\n{i + 1}. [{typ}{x.get("severity")}·{x.get("confidence")}] {x.get("where")}\n   문제: {x.get("issue")}\n   제안: {x.get("suggest")}')
+    if not shown:
         print('결과 없음'); return 1
-    print(f'[총평] {res.get("summary", "")}  (route {r.get("route")})')
-    its = [x for x in (res.get('items') or []) if isinstance(x, dict)]
-    for i, x in enumerate(sorted(its, key=lambda x: {'high': 0, 'mid': 1, 'low': 2}.get(x.get('severity'), 3))):
-        print(f'\n{i + 1}. [{x.get("severity")}·{x.get("confidence")}] {x.get("where")}\n   문제: {x.get("issue")}\n   제안: {x.get("suggest")}')
     return 0
 
 
@@ -176,14 +280,20 @@ def cmd_decide():
         print('--id 필요'); return 1
     if verdict not in ('채택', '부분', '버림'):
         print('--verdict 채택|부분|버림'); return 1
-    row = {'at': now().isoformat(timespec='minutes'), 'id': rid, 'verdict': verdict, 'took': arg('--took', ''), 'left': arg('--left', '')}
+    who = arg('--who')
+    targets = [who] if who else (arrived(rid) or ['gemini'])
+    req = jload(os.path.join(REQ, f'{rid}.json'), {}) or {}
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    with open(LOG, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(row, ensure_ascii=False) + '\n')
     ev = os.path.join(ROOT, 'core', 'agents', 'gemini_eval.py')
-    if os.path.exists(ev):
-        subprocess.run([sys.executable, ev, 'verdict', rid, verdict, (row['took'] + (' / 버림: ' + row['left'] if row['left'] else ''))[:300]])
-    print(f'판정 {verdict} — {os.path.relpath(LOG, ROOT)}에 한 줄')
+    for w in targets:
+        meta = jload(res_path(rid, w), {}) or {}
+        row = {'at': now().isoformat(timespec='minutes'), 'id': rid, 'who': w, 'model': meta.get('model'), 'route': meta.get('route'),
+               'kind': req.get('kind'), 'job': req.get('job'), 'verdict': verdict, 'took': arg('--took', ''), 'left': arg('--left', '')}
+        with open(LOG, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row, ensure_ascii=False) + '\n')
+        if w != 'gpt' and os.path.exists(ev):  # 효과 장부는 Antigravity 몫(제미나이·Claude)만 — GPT는 위 장부의 who로 센다
+            subprocess.run([sys.executable, ev, 'verdict', rid, verdict, (row['took'] + (' / 버림: ' + row['left'] if row['left'] else ''))[:300]])
+        print(f'판정 {w} {verdict} — {os.path.relpath(LOG, ROOT)}에 한 줄')
     return 0
 
 

@@ -14,3 +14,11 @@
    - **커밋 안 함**: agy는 사본 폴더에서만 돌고 저장소에 쓰거나 커밋·푸시하지 않는다(프롬프트 끝에 규칙이 붙음, 비밀 이름 환경 변수도 빼고 실행). 결과 `out/<id>.claude.{json,md}`만 실행기가 올리고, **적용은 결과를 받은 A·B가** 한다.
    - **격리 수준**: OS 격리는 아니다 — 같은 사용자로 돌고, 막는 것은 머리 없는 실행의 권한 자동 거부(12/9 서버 실측: 터미널 명령 거부)·저장소 밖 사본 폴더·규칙 문구·비밀 이름 환경 변수 빼기. `--dangerously-skip-permissions`는 붙이지 않는다. 터미널 명령이 거부돼 실패하면 '도구 쓰지 말라'는 문구로 한 번 더 시킨다.
    - **안 될 때**: Claude 쪽이 실패하면 `out/_agy_help.txt`에 `agy --help`·`agy models`를 남기고 같은 일을 제미나이로 넘긴다(결과 `route`에 'D줄 대신', `note`에 까닭). 넘기지 않으려면 `"fallback": false`(실패로 남아 다음 실행에서 한 번 더).
+8. **협의체 자리 — GPT·제미나이는 동료(12/9 05:17 석스님 "협의체 구성에도 한 자리씩은 넣어주고.. 잘하면 2~3자리")**: 협의체(위원회·판정단·설계 검토) 하나마다 클로드 자리 외에 **GPT 1자리 이상·제미나이 1자리 이상**. 자리 수는 배치표 `core/agents/routing.json` `council_seats`와 채택률(`core/agents/second_opinion.jsonl`의 who별 채택·부분 비율, `gemini_eval.py report`)로 — 최근 4주 채택률이 높은 쪽은 2~3자리(같은 회사 안에서는 서로 다른 모델·관점). GPT 자리는 12/20까지(그 뒤 제미나이 다른 모델이 이어받음 — `until_gpt`). 자리마다 `req/` 한 장(같은 id에 `to` 둘이면 같은 질문 두 자리, 관점을 달리하려면 id를 나눔). 받는 태도·기록은 두 번째 시각과 같다 — 기본 받아들이고 버릴 때만 까닭 한 줄, 자리별 판정은 `second_opinion.py decide --id <id> --who gpt|gemini`.
+   - 틀(한 협의체에 세 자리 — 클로드 의장은 세션):
+     ```
+     req/20261210-council-레이더판정-gpt.json   {"id":"20261210-council-레이더판정-gpt","to":"gpt","rules":"work","kind":"council","job":"council_seats","want":"json","title":"협의체 레이더 판정 — 반론석","prompt":"너는 협의체의 반론석이다. 아래 안의 가장 강한 반대 근거 5개와 그 근거가 맞을 조건을 JSON {\"seat\":\"반론\",\"points\":[{\"claim\",\"why\",\"if_true\",\"confidence\"}]}로 … <안 본문>"}
+     req/20261210-council-레이더판정-gem.json   {"id":"…-gem","to":"gemini","rules":"work","kind":"council","job":"council_seats","want":"json","title":"… — 자료석","prompt":"너는 협의체의 자료석이다. 아래 안을 받친 숫자·원문을 다시 읽고 빠진 자료·다른 해석을 … <안 본문 + 자료>"}
+     ```
+     잘하는 쪽이 늘면 같은 틀로 `-gpt2`·`-gem2`(다른 관점: 찬성석·위험석·실행석 등). 결론은 클로드 의장이 자리별 답을 나란히 놓고 정한다.
+   - 기획·코드는 협의체가 아니어도 둘 다에게: `second_opinion.py ask --kind plan <문서>`·`--kind code --diff <범위>`가 기본으로 GPT·제미나이 두 자리(결과 `out/<id>.gpt.json`·`<id>.gemini.json`, 한쪽이 늦으면 온 것만으로 — `wait`). 금요일 18:00 서버 `peer-ideas`가 지난주 바뀐 주문·위키 요약으로 '이 체계를 더 낫게 할 아이디어 5개'씩 받아 `core/agents/ideas/<YYYY-Www>.json`에 모음(`peer-ideas-collect`) → 일요일 융합 브리핑 재료.
