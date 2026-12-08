@@ -1,0 +1,206 @@
+[
+ {
+  "path": "front.summary",
+  "verdict": "adapt",
+  "final": "사흘 만의 반등에서 홀로 빠진 반도체가 다시 따라붙을지는 한국 시간 목요일 새벽 연준 점도표(위원들의 금리 전망)와 엔비디아·브로드컴 소식이 한꺼번에 가른다.",
+  "note": "가판대 카드는 한 문장 규칙 — 풀이만 받음"
+ },
+ {
+  "path": "front.meaning.why",
+  "verdict": "adapt",
+  "final": "어제(12/8) 미국 증시는 사흘 만에 올랐다. S&P500 ⟦spx|d1|pct1⟧, 나스닥100 ⟦ndx|d1|pct1⟧. 그런데 오른 업종을 살펴보면 반도체만 빠져 있다.\n\n결론부터 말하면, 돈은 기술주를 떠난 게 아니라 기술주 안에서 자리를 옮기고 있다. 칩을 만드는 쪽에서 소프트웨어와 보안 쪽으로.\n\n첫째, 같은 날 마이크로소프트는 ⟦px:MSFT|d1|pct1⟧, 팔로알토는 ⟦px:PANW|d1|pct1⟧ 올랐다. 반면 필라델피아 반도체 지수는 ⟦sox|d1|pct1⟧였다. 5거래일로 넓혀 봐도 반도체 ETF(SMH)는 ⟦smh|d5|pct1⟧, 나스닥100 ETF(QQQ)는 ⟦qqq|d5|pct1⟧다. 기술주 하락을 반도체가 거의 혼자 떠안고 있다는 뜻이다.\n\n둘째, 반도체를 누르는 부담은 세 가지다. 엔비디아의 늦어진 분기 보고서(10-Q), 메모리 가격이 정점이라는 전망, 그리고 'AI 매출이 멈췄나'라는 의심이다. 셋 다 이번 주 안에 숫자로 답이 나온다. 답이 나오기 전까지 굳이 들고 있을 이유가 없으니 돈이 잠시 비켜 간 것이다.\n\n셋째, 시장을 누르는 큰 환경은 달라지지 않았다. 10년물 금리는 ⟦us10y|last|num2⟧%에서 내려오지 않았고, 달러인덱스(주요 통화 대비 달러 가치)는 ⟦dxy|last|num2⟧로 1년 최고치 부근에 머물러 있다. 지수가 올랐는데도 내린 종목이 오른 종목보다 많았고, 신저가 종목은 오히려 늘었다. 반등이 시장 전체로 퍼진 게 아니라 몇몇 큰 종목이 지수를 끌어올렸다는 뜻이다.\n\n반대 가능성도 있다. 소프트웨어는 한 달 내내 크게 빠진 뒤라, 어제 오른 것은 '옮겨 온 돈'이 아니라 단순한 되돌림일 수 있다. 그렇다면 자금 이동이 아니라 기술주 전체가 아직 저점을 찾는 중이다.\n\n그래서 핵심 시점은 한국 시간 목요일(12/10) 새벽이다. 4시에 연준 점도표가 나오고, 같은 날 엔비디아 10-Q 제출 기한과 브로드컴·어도비 실적이 겹친다. 결과가 반도체에 우호적으로 나오면, 비켜 갔던 돈이 가장 먼저 돌아올 곳도 반도체다. 하나라도 어긋나면 반도체만 약한 흐름이 한 주 더 이어진다.",
+  "note": "둘째 문단 되풀이만 원문 유지"
+ },
+ {
+  "path": "front.meaning.axes.ai",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.meaning.axes.semi",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.meaning.axes.cyber",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.meaning.fork.text",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.cal_look.fomc_next",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.cal_look.cpi_mom_next",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.cal_look.AVGO",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.cal_look.ORCL",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.cal_look.MU",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.us10y",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.dxy",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.wti",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.gold",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.regime.why",
+  "verdict": "adapt",
+  "final": "지수는 장기 추세선 아래에서 사흘 만에 올랐지만, 반등을 이끈 건 몇몇 큰 종목뿐이다. 증시를 누르는 부담은 금리에서 달러와 신용 시장으로 넓어졌다. 다만 단기 자금은 막히지 않았다. 자금이 마르는 경색이 아니라 높은 금리가 조이는 긴축이다.",
+  "note": "150자 안으로 줄임"
+ },
+ {
+  "path": "brief.signals.0.what",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.signals.0.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.signals.1.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.signals.2.what",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.signals.2.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.noise.0.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.noise.1.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.noise.2.why",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.0.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.0.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.1.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.2.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.2.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.3.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.4.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.4.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.5.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.5.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로, 더 쉬움"
+ }
+]
