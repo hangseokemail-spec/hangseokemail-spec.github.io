@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gem-customs-semi",
+ "to": "gemini",
+ "title": "관세청 품목별 10일 단위 수출(반도체 HS8542) 무료 API 규격 확인",
+ "want": "json",
+ "timeout_min": 20,
+ "use": "O-hq-점선면 항목 2 — 논리 카드 반도체 kr_exp 지표(customs:exp_hs8542) 풀 등록용, B 일감 20261208-1952가 읽음",
+ "prompt": "한국 관세청 수출입 통계 중 '품목별(HS 코드) 10일 단위 잠정치' 또는 월별 품목 수출을 무료로 받는 공식 API를 찾아라(공공데이터포털 data.go.kr, 관세청 수출입무역통계 unipass/tradedata 등). 반도체 HS 8542(집적회로) 수출액을 10일 단위(1~10일·1~20일·월말)로 받을 수 있는지가 핵심. 출력 JSON: {\"found\":true|false,\"apis\":[{\"name\":\"\",\"provider\":\"\",\"url\":\"서비스 소개 주소\",\"endpoint\":\"요청 주소\",\"params\":{\"필수 인자\":\"설명\"},\"hs_level\":\"2/4/6/10자리 중 무엇까지\",\"period\":\"10일|월\",\"release_days\":\"매월 며칠 공표\",\"key\":\"인증키 필요 여부·발급처\",\"limit\":\"호출 한도\",\"format\":\"json|xml\",\"lag\":\"지연\",\"example_response\":\"응답 한 줄 예\"}],\"fallback\":\"API가 없으면 대안(보도자료 표 주소 등)\",\"notes\":\"[추정] 표시\"}"
+}

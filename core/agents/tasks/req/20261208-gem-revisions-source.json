@@ -1,0 +1,9 @@
+{
+ "id": "20261208-gem-revisions-source",
+ "to": "gemini",
+ "title": "미국 종목 실적 추정치 수정(EPS 리비전) 무료·안정 원천 확인",
+ "want": "json",
+ "timeout_min": 20,
+ "use": "O-hq-점선면 항목 3 — '기대 깨짐' 줄의 추정치 3개월 하향 비율, B 일감 20261208-1954가 서버 시험",
+ "prompt": "미국 대형주(예: NVDA·TSM·MU·AVGO·PANW·CRWD·GOOGL·MSFT)의 애널리스트 EPS 추정치 수정 추이(7·30·60·90일 전 대비 상향/하향 건수, 컨센서스 변화)를 무료로 매일 받을 수 있는 원천을 비교하라: yfinance(Ticker.eps_trend·eps_revisions·earnings_estimate — 2026년 현재 동작 여부, 서버에서 막히는지), Finnhub 무료 티어(/stock/eps-estimate·/stock/recommendation 무료 여부), FMP 무료, Nasdaq.com earnings forecast 페이지, Zacks 공개 페이지, 시킹알파 메일 알림. 각각 무료 여부·한도·안정성·약관상 자동 수집 가능 여부·응답 칸을 표로. 출력 JSON: {\"best\":\"\",\"sources\":[{\"name\":\"\",\"free\":true,\"fields\":[],\"limit\":\"\",\"stability\":\"상|중|하\",\"tos\":\"\",\"how\":\"호출 예\",\"risk\":\"\"}],\"recommend\":\"한 줄\",\"notes\":\"[추정] 표시\"}"
+}
