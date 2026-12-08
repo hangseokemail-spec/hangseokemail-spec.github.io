@@ -11,6 +11,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/app.css">
+<style>
+  /* 전략 실험실 = 백테스트·전략 찾기만 · 노후 설계 = 내 자산·목표·노후·리포트만(2026-12-08 석스님) */
+  html.only-lab .priv { display: none !important; }
+  html.only-retire [data-tab="backtest"], html.only-retire [data-tab="finder"] { display: none !important; }
+</style>
 <script>
   // 테마·상승색 설정을 그리기 전에 적용(깜빡임 방지)
   (function () {
@@ -20,6 +25,11 @@
       var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
       if (dark) document.documentElement.dataset.theme = 'dark';
       if (s.updown === 'global') document.documentElement.dataset.updown = 'global';
+    } catch (e) {}
+    // 모드는 그리기 전에 정한다 — 전략 실험실(?only=lab)에서 개인 탭이 잠깐 보였다 사라지던 것 막기(2026-12-08 석스님)
+    try {
+      var m = new URLSearchParams(location.search).get('only');
+      if (m) document.documentElement.classList.add('only-' + m);
     } catch (e) {}
   })();
 </script>

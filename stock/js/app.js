@@ -18,11 +18,15 @@ const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
 const ONLY = new URLSearchParams(location.search).get('only');
 const EMBED = ONLY === 'bt';
 const LAB = ONLY === 'lab' || EMBED;
+// 노후 설계(가판대 카드, 2026-12-08 17:06 석스님 "그외에 나머지들 모아서 노후 설계앱 만들어서 금융 탭에"): /stock/?only=retire — 내 자산·목표·노후·리포트만, 로그인해야 열림
+const RETIRE = ONLY === 'retire';
 const inited = {};
 
 function show(tab) {
   if (!TABS.includes(tab)) tab = 'backtest';
   if ((LAB && PRIVATE_TABS.has(tab)) || (EMBED && tab !== 'backtest')) { tab = 'backtest'; history.replaceState(null, '', '#backtest'); }
+  if (RETIRE && !PRIVATE_TABS.has(tab)) { tab = 'plan'; history.replaceState(null, '', '#plan'); }
+  if (RETIRE && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); return; }
   if (PRIVATE_TABS.has(tab) && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); tab = 'backtest'; if (location.hash.slice(1) !== 'backtest') history.replaceState(null, '', '#backtest'); }
   $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
@@ -80,7 +84,8 @@ function openLogin(fromLocked = false, mode = 'login') {
     </form>`;
     setTimeout(() => $(mode === 'login' ? '#lg_id' : '#su_id', box)?.focus(), 30);
     $$('[data-m]', box).forEach((b) => { b.onclick = () => { mode = b.dataset.m; draw(); }; });
-    $('#lg_guest', box).onclick = () => { box.remove(); document.body.classList.remove('locked'); document.body.classList.add('guest'); if (!inited.backtest) show(location.hash.slice(1) || 'backtest'); };
+    if (RETIRE) { const g = $('#lg_guest', box); if (g) { g.textContent = '로그인 없이 전략 실험실(백테스트·전략 찾기)로'; g.onclick = () => { location.href = '/stock/?only=lab#backtest'; }; } }
+    else $('#lg_guest', box).onclick = () => { box.remove(); document.body.classList.remove('locked'); document.body.classList.add('guest'); if (!inited.backtest) show(location.hash.slice(1) || 'backtest'); };
     $('form', box).onsubmit = async (e) => {
       e.preventDefault();
       const btn = $('#lg_go', box), err = $('#lg_err', box), label = btn.textContent;
@@ -122,6 +127,7 @@ async function main() {
   if (!u) document.body.classList.add('guest');
   if (LAB) { document.body.classList.add('lab'); document.title = '전략 실험실 — 백테스트 · 전략 찾기'; const br = $('.brand'); if (br) br.textContent = '전략 실험실'; }
   if (EMBED) document.body.classList.add('embed');
+  if (RETIRE) { document.body.classList.add('retire'); document.title = '노후 설계 — 내 자산 · 목표 · 노후 · 리포트'; const br = $('.brand'); if (br) br.textContent = '노후 설계'; }
   const theme = () => applyTheme(EMBED ? { ...settings(), theme: 'system' } : settings()); // 끼워 넣을 때는 바깥 화면처럼 기기 밝기를 따름
   theme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
@@ -145,8 +151,8 @@ async function main() {
   }
   renderAccount();
   window.addEventListener('hashchange', () => show(location.hash.slice(1)));
-  if (!u && !LAB) openLogin(PRIVATE_TABS.has(location.hash.slice(1)));
-  show(location.hash.slice(1) || 'backtest');
+  if (!u && !LAB && !RETIRE) openLogin(PRIVATE_TABS.has(location.hash.slice(1)));
+  show(location.hash.slice(1) || (RETIRE ? 'plan' : 'backtest'));
   prefetch(['SPY', 'QQQ', 'FX_USDKRW', 'BIL', 'IEF', '069500', 'SCHD', 'VOO']);
 }
 
