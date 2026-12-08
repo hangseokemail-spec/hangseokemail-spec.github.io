@@ -104,3 +104,14 @@ iframe.lab{width:100%;height:min(1400px,calc(100vh - 150px));min-height:720px;bo
 .judge h3{margin-top:12px}
 details summary{cursor:pointer;color:var(--sub);font-size:14px;padding:6px 0}
 .ax-ai{color:var(--ai)}.ax-semi{color:var(--semi)}.ax-cyber{color:var(--cyber)}
+
+/* 계좌 보기 막대 — 모아보기·계좌별, 순서 바꾸기(끌기 또는 ‹ ›) */
+.scopebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.scopebar .chip{cursor:pointer;min-height:38px;font-size:14px}
+.scopebar .chip[aria-pressed=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.scopebar .sc{display:inline-flex;align-items:center;gap:2px;border-radius:99px}
+.scopebar .mv{display:none;border:0;background:none;color:var(--sub);font-size:18px;width:26px;min-height:38px;cursor:pointer}
+.scopebar.edit .mv{display:inline-block}
+.scopebar.edit .sc{outline:1px dashed var(--gold);cursor:grab;padding:0 2px}
+.scopebar .sc.dragging{opacity:.4}
+tr.go{cursor:pointer}tr.go:hover td{background:color-mix(in srgb,var(--gold) 8%,transparent)}

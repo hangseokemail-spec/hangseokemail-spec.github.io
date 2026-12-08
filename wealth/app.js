@@ -65,8 +65,43 @@ function axisOf(key, name = '') {
   if (g === '빅테크' || /인공지능|빅테크|나스닥100|테크TOP|\bAI\b/i.test(n)) return 'ai';
   return 'other';
 }
-function view() {
-  const v = valuate(H, {});
+// --- 계좌 보기(12/8 20:31 석스님 "원칙은 내 메리츠 미국 계좌에만 … 계좌 모아보기랑 계좌별 탭 … 계좌탭은 내가 순서를 움직일 수 있게")
+let scope = (() => { try { return localStorage.getItem('wealth.scope') || 'all'; } catch { return 'all'; } })();
+const setScope = (id) => { scope = id; try { localStorage.setItem('wealth.scope', id); } catch { /* 없음 */ } };
+const accName = (a) => a?.name || typeLabel(a?.type) || '계좌';
+/** 원칙을 적용할 계좌 — 정해 둔 것 → 이름에 석스포트1·메리츠 → 해외주식 계좌 → 없으면 전체 */
+function ruleAccId() {
+  if (W.ruleAccount && H.accounts.some((a) => a.id === W.ruleAccount)) return W.ruleAccount;
+  return (H.accounts.find((a) => /석스포트1|메리츠/.test(a.name || '')) || H.accounts.find((a) => a.type === 'overseas'))?.id || null;
+}
+/** 보는 사람이 정한 계좌 순서(금고에 저장 — 기기끼리 같음), 없으면 이름 순 */
+function orderedAccounts() {
+  const ord = W.accountOrder || [];
+  const live = H.accounts.filter((a) => H.holdings.some((h) => h.account === a.id) || (a.cash?.KRW || a.cash?.USD));
+  return live.slice().sort((x, y) => { const i = ord.indexOf(x.id), j = ord.indexOf(y.id); if (i >= 0 || j >= 0) return (i < 0 ? 1e9 : i) - (j < 0 ? 1e9 : j); return accName(x).localeCompare(accName(y), 'ko', { numeric: true }); });
+}
+function scopeBar(where) {
+  const accs = orderedAccounts(); if (accs.length < 2) return '';
+  if (scope !== 'all' && !accs.some((a) => a.id === scope)) setScope('all');
+  const ra = ruleAccId();
+  return `<nav class="scopebar" id="scopebar" aria-label="계좌"><button type="button" class="chip" data-scope="all" aria-pressed="${scope === 'all'}">모아보기</button>${accs.map((a, i) => `<span class="sc" draggable="true" data-id="${esc(a.id)}"><button type="button" class="mv" data-mv="-1" data-i="${i}" aria-label="앞으로">‹</button><button type="button" class="chip" data-scope="${esc(a.id)}" aria-pressed="${scope === a.id}">${esc(accName(a))}${a.id === ra ? ' <span class="pill warn">원칙</span>' : ''}</button><button type="button" class="mv" data-mv="1" data-i="${i}" aria-label="뒤로">›</button></span>`).join('')}<button type="button" class="btn small" id="reorder" aria-pressed="false">순서 바꾸기</button></nav>`;
+}
+function bindScopeBar(rerender) {
+  const bar = $('#scopebar'); if (!bar) return;
+  $$('[data-scope]', bar).forEach((b) => b.onclick = () => { if (bar.classList.contains('edit')) return; setScope(b.dataset.scope); rerender(); });
+  $('#reorder', bar).onclick = (e) => { const on = !bar.classList.contains('edit'); bar.classList.toggle('edit', on); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? '다 됐어요' : '순서 바꾸기'; };
+  const save = (ids) => { W.accountOrder = ids; saveW(); };
+  const ids = () => $$('.sc', bar).map((x) => x.dataset.id);
+  $$('.mv', bar).forEach((b) => b.onclick = () => { const a = ids(), i = +b.dataset.i, j = i + +b.dataset.mv; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; save(a); rerender(true); });
+  let drag = null;
+  $$('.sc', bar).forEach((el) => {
+    el.addEventListener('dragstart', (e) => { drag = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch { /* 없음 */ } });
+    el.addEventListener('dragend', () => { el.classList.remove('dragging'); if (drag) { save(ids()); drag = null; } });
+    el.addEventListener('dragover', (e) => { if (!drag || drag === el) return; e.preventDefault(); const r = el.getBoundingClientRect(); bar.insertBefore(drag, (e.clientX - r.left) > r.width / 2 ? el.nextSibling : el); });
+  });
+}
+function view(sc = null) {
+  const v = sc && sc !== 'all' ? valuate(H, { account: sc }) : valuate(H, {});
   const rows = mergeByKey(v.rows).filter((r) => r.value > 0).map((r) => ({ ...r, axis: axisOf(r.key, r.name) }));
   const ax = {};
   for (const r of rows) ax[r.axis] = (ax[r.axis] || 0) + r.weight;
@@ -144,46 +179,55 @@ function lineChart(box, pts, { fmt = (v) => v, compare = null } = {}) {
 }
 
 // ------------------------------------------------------------------ 한눈에
-async function renderOverview() {
-  const V = view(), { v, rows, ax } = V;
-  if (!rows.length) { main.innerHTML = emptyState(); bindEmpty(); return; }
-  const pd = priceDates(v.rows), checks = ruleChecks(V), fx = v.fx;
-  const accs = H.accounts.map((a) => ({ a, val: v.rows.filter((r) => r.account === a.id).reduce((t, r) => t + r.value, 0) })).filter((x) => x.val > 0);
-  main.innerHTML = `
+async function renderOverview(keepEdit) {
+  const all = view('all');
+  if (!all.rows.length) { main.innerHTML = emptyState(); bindEmpty(); return; }
+  const V = view(scope), { v, rows, ax } = V;
+  const ra = ruleAccId(), raAcc = H.accounts.find((a) => a.id === ra), isAll = scope === 'all', isRule = !isAll && scope === ra;
+  const Vr = ra ? view(ra) : all, checks = ruleChecks(Vr);
+  const pd = priceDates(v.rows), fx = v.fx;
+  const accs = orderedAccounts().map((a) => ({ a, val: all.v.rows.filter((r) => r.account === a.id).reduce((t, r) => t + r.value, 0) })).filter((x) => x.val > 0);
+  const checkList = checks.length ? `<ul class="list">${checks.map((c) => `<li class="${c.level === 'warn' ? 'hit' : ''}">${c.level === 'warn' ? '<span class="pill warn">어긋남</span> ' : '<span class="pill">살펴볼 것</span> '}${esc(c.text)}</li>`).join('')}</ul>` : '<p><span class="pill ok">지킴</span> 상한·세 축·기준 비중 모두 원칙 안에 있어요.</p>';
+  const ruleCap = `<p class="cap">원칙: 세 축 목표 ${['ai', 'semi', 'cyber'].map((a) => `${AXN[a]} ${W.rules.axisTarget?.[a] ?? '–'}%`).join(' · ')} ±${W.rules.axisBand}%p · 세 축 밖 ${W.rules.otherMax ?? '–'}% 이하 · 개별주 ${W.rules.single}% · 상품 ${W.rules.product}% 상한${Object.entries(W.rules.axisMin).filter(([, m]) => m).map(([a, m]) => ` · ${AXN[a]} ${m}% 이상`).join('')}${W.base ? ` · 기준 비중 ${esc(W.base.date)}` : ''}</p>`;
+  const principle = isRule || (!ra) ? `<h2>원칙 점검</h2>${checkList}${ruleCap}`
+    : isAll ? `<h2>원칙 점검 <span class="cap">${esc(accName(raAcc))}에만</span></h2>${checkList}<p class="cap">원칙은 ${esc(accName(raAcc))}에만 적용해요. 자녀·연금 계좌는 함께 보되 맞추지 않아요.</p>`
+    : `<h2>이 계좌는 지켜보기만</h2><p class="sub">원칙은 ${esc(accName(raAcc))}에만 적용해요. 이 계좌는 비중을 맞추거나 빠르게 움직이지 않고 흐름만 봐요.</p><p class="cap">원칙 계좌는 기록 탭에서 바꿀 수 있어요.</p>`;
+  main.innerHTML = `${scopeBar('overview')}
   <section class="hero">
-    <div><div class="sub">전체 자산 · 시세 미국 ${esc(pd.us || '–')} · 국내 ${esc(pd.kr || '–')} · 환율 ${fx.now.toFixed(1)}원</div>
+    <div><div class="sub">${isAll ? '전체 자산(모아보기)' : esc(accName(H.accounts.find((a) => a.id === scope)))}${isAll ? '' : ` · 전체의 ${pct(v.total / all.v.total)}`} · 시세 미국 ${esc(pd.us || '–')} · 국내 ${esc(pd.kr || '–')} · 환율 ${fx.now.toFixed(1)}원</div>
       <div class="big">${won(v.total)}</div>
       <div class="sub num"><span class="money">${esc(fmtMoney(v.total / fx.now, 'USD'))}</span> · 원화 자산 ${pct(v.byCur.KRW / v.total)} · 달러 자산 ${pct(v.byCur.USDinKRW / v.total)}</div></div>
     <div class="stats">
       <div><span class="sub">오늘</span><b class="num ${dcls(v.day)}">${pct(v.dayPct, 2)}</b><span class="sub money">${esc(fmtMoneyShort(v.day, 'KRW', true))}</span></div>
       <div><span class="sub">평가 손익</span><b class="num ${dcls(v.pl)}">${v.plPct == null ? '–' : pct(v.plPct)}</b><span class="sub">${v.plCoverage.noAvg ? `평균단가 모름 ${v.plCoverage.noAvg}종목 뺌` : '전 종목'}</span></div>
-      <div><span class="sub">종목</span><b class="num">${rows.filter((r) => !r.isCash).length}</b><span class="sub">계좌 ${accs.length}</span></div>
+      <div><span class="sub">종목</span><b class="num">${rows.filter((r) => !r.isCash).length}</b><span class="sub">${isAll ? `계좌 ${accs.length}` : esc(typeLabel(H.accounts.find((a) => a.id === scope)?.type))}</span></div>
     </div>
   </section>
   <div class="grid two">
     <section class="card"><div class="spread"><h2>축별로 보면</h2><span class="cap">축 지정은 ‘기록’ 탭에서 바꿈</span></div>
       <div class="donut-wrap">${donut(ax)}${axisLegend(ax)}</div></section>
-    <section class="card"><h2>원칙 점검</h2>${checks.length ? `<ul class="list">${checks.map((c) => `<li class="${c.level === 'warn' ? 'hit' : ''}">${c.level === 'warn' ? '<span class="pill warn">어긋남</span> ' : '<span class="pill">살펴볼 것</span> '}${esc(c.text)}</li>`).join('')}</ul>` : '<p><span class="pill ok">지킴</span> 상한·축 비율·기준 비중 모두 원칙 안에 있어요.</p>'}
-      <p class="cap">원칙: 개별주 ${W.rules.single}% · 상품 ${W.rules.product}% 상한 · 기준 비중 ±${W.rules.band}%p${Object.entries(W.rules.axisMin).filter(([, m]) => m).map(([a, m]) => ` · ${AXN[a]} ${m}% 이상`).join('')}${W.base ? ` · 기준 비중 ${esc(W.base.date)}` : ' · 기준 비중 없음(기록 탭에서 저장)'}</p></section>
+    <section class="card">${principle}</section>
   </div>
   <section class="card" style="margin-top:16px"><div class="spread"><h2>자산 추이</h2><div class="row" id="rangeBtns">${[['1m', '1개월'], ['3m', '3개월'], ['1y', '1년'], ['all', '전체']].map(([k, l]) => `<button class="btn small" data-r="${k}" aria-pressed="${k === '3m'}">${l}</button>`).join('')}</div></div>
     <div class="fig" id="trend"></div><p class="cap" id="trendCap">불러오는 중…</p></section>
   <section class="card" style="margin-top:16px"><h2>종목별</h2><div class="scroll"><table class="stack"><thead><tr><th>종목</th><th>축</th><th class="r">비중</th><th class="r">평가액</th><th class="r">오늘</th><th class="r">손익</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(r.name)} <span class="cap">${esc(r.isCash ? '' : r.key)}</span></td><td><span class="dot" style="background:${AXC[r.axis]}"></span> ${AXN[r.axis]}</td><td class="r num">${pct(r.weight)}</td><td class="r">${won(r.value)}</td><td class="r num ${dcls(r.dayPct)}">${r.isCash ? '' : pct(r.dayPct, 2)}</td><td class="r num ${dcls(r.pl)}">${r.cost != null && !r.isCash && r.cost ? pct(r.value / r.cost - 1) : ''}</td></tr>`).join('')}
   </tbody></table></div></section>
-  ${accs.length > 1 ? `<section class="card" style="margin-top:16px"><h2>계좌별 세 축</h2><p class="cap">반도체 ${W.rules.axisMin?.semi || 33.3}% 이상·상품 ${W.rules.product}% 상한은 계좌마다와 전체를 따로 봐요.</p><div class="scroll"><table class="stack"><thead><tr><th>계좌</th>${['ai', 'semi', 'cyber', 'other'].map((a) => `<th class="r">${AXN[a]}</th>`).join('')}<th class="r">현금</th><th>원칙</th></tr></thead><tbody>${[...accs.map(({ a }) => ({ name: a.name || typeLabel(a.type), rows: v.rows.filter((r) => r.account === a.id) })), { name: '전체', rows: v.rows }].map(({ name, rows: rr }) => { const tot = rr.reduce((t, r) => t + r.value, 0) || 1; const ax2 = {}; rr.forEach((r) => { const k = r.isCash ? 'cash' : axisOf(r.key, r.name); ax2[k] = (ax2[k] || 0) + r.value / tot; }); const bad = []; if ((ax2.semi || 0) * 100 < (W.rules.axisMin?.semi || 0) - 0.05) bad.push('반도체 1/3 미만'); const byKey = {}; rr.filter((r) => !r.isCash && r.exp?.cls !== '개별주').forEach((r) => { byKey[r.key] = (byKey[r.key] || 0) + r.value / tot; }); if (Object.values(byKey).some((w) => w * 100 > W.rules.product + 0.05)) bad.push(`상품 ${W.rules.product}% 넘음`); return `<tr><td>${esc(name)}</td>${['ai', 'semi', 'cyber', 'other'].map((k) => `<td class="r num">${pct(ax2[k] || 0)}</td>`).join('')}<td class="r num">${pct(ax2.cash || 0)}</td><td>${bad.length ? bad.map((b) => `<span class="pill warn">${b}</span>`).join(' ') : '<span class="pill ok">지킴</span>'}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
-  <section class="card" style="margin-top:16px"><h2>계좌별</h2><div class="bars">${accs.map(({ a, val }) => `<div class="bar"><span class="name">${esc(a.name || typeLabel(a.type))}</span><span class="track"><i style="width:${(val / v.total * 100).toFixed(1)}%;background:var(--band)"></i></span><b>${won(val)}</b></div>`).join('')}</div></section>`;
+  ${isAll && accs.length > 1 ? `<section class="card" style="margin-top:16px"><div class="spread"><h2>계좌별</h2><span class="cap">줄을 누르면 그 계좌로</span></div><div class="scroll"><table class="stack"><thead><tr><th>계좌</th><th class="r">평가액</th><th class="r">전체 중</th><th class="r">오늘</th>${['ai', 'semi', 'cyber', 'other'].map((a) => `<th class="r">${AXN[a]}</th>`).join('')}<th class="r">현금</th></tr></thead><tbody>${accs.map(({ a, val }) => { const sv = view(a.id); return `<tr class="go" data-acc="${esc(a.id)}"><td>${esc(accName(a))}${a.id === ra ? ' <span class="pill warn">원칙</span>' : ''}<br><span class="cap">${esc(typeLabel(a.type))} · ${esc(a.owner || '나')}</span></td><td class="r">${won(val)}</td><td class="r num">${pct(val / all.v.total)}</td><td class="r num ${dcls(sv.v.dayPct)}">${pct(sv.v.dayPct, 2)}</td>${['ai', 'semi', 'cyber', 'other'].map((k) => `<td class="r num">${pct(sv.ax[k] || 0)}</td>`).join('')}<td class="r num">${pct(sv.ax.cash || 0)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}`;
   let range = '3m', bal = null;
   const drawTrend = () => {
     if (!bal) return;
     const days = { '1m': 31, '3m': 92, '1y': 366, all: 1e6 }[range];
     const from = Date.now() - days * 864e5;
-    const pts = bal.rows.filter((r) => Date.parse(r.date) >= from).map((r) => ({ t: Date.parse(r.date), v: r.total, est: r.est }));
+    const pts = bal.rows.filter((r) => Date.parse(r.date) >= from).map((r) => ({ t: Date.parse(r.date), v: isAll ? r.total : (r.byAccount?.[scope] || 0), est: r.est })).filter((p) => p.v > 0);
     lineChart($('#trend'), pts, { fmt: (x) => fmtMoneyShort(x, 'KRW') });
     const first = pts[0], last = pts[pts.length - 1];
     $('#trendCap').innerHTML = pts.length > 1 ? `기간 변화 <b class="num ${dcls(last.v - first.v)}">${pct(last.v / first.v - 1)}</b> · 점선은 첫 수량 기록(${esc(bal.firstLog || '')}) 전이라 지금 수량을 거꾸로 적용한 어림이에요. 입출금도 섞여 있어요.` : '기록이 쌓이면 선이 그려져요.';
   };
   $$('#rangeBtns button').forEach((b) => b.onclick = () => { range = b.dataset.r; $$('#rangeBtns button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawTrend(); });
+  bindScopeBar((keep) => renderOverview(keep));
+  if (keepEdit) { const b = $('#reorder'); b?.click(); }
+  $$('tr.go').forEach((tr) => tr.onclick = () => { setScope(tr.dataset.acc); renderOverview(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   try { bal = await dailyBalance(H, { back: 365 }); drawTrend(); } catch (e) { $('#trendCap').textContent = `추이를 못 그렸어요: ${e.message}`; }
 }
 function emptyState() {
@@ -192,11 +236,11 @@ function emptyState() {
 function bindEmpty() { $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go)); }
 
 // ------------------------------------------------------------------ 위험
-async function renderRisk() {
-  const V = view(), { v, rows, ax } = V;
-  if (!rows.length) { main.innerHTML = emptyState(); bindEmpty(); return; }
+async function renderRisk(keepEdit) {
+  if (!view('all').rows.length) { main.innerHTML = emptyState(); bindEmpty(); return; }
+  const V = view(scope), { v, rows, ax } = V;
   const top = rows.filter((r) => !r.isCash).slice(0, 3);
-  main.innerHTML = `<h1>위험 — 떨어질 때 어디가 같이 빠지나</h1><p class="sub">지금 비중 그대로 계산해요. 기계적 손절 신호가 아니라, 움직이기 전에 같이 보는 숫자예요.</p>
+  main.innerHTML = `${scopeBar('risk')}<h1>위험 — 떨어질 때 어디가 같이 빠지나 <span class="cap">${scope === 'all' ? '모아보기' : esc(accName(H.accounts.find((a) => a.id === scope)))}</span></h1><p class="sub">지금 비중 그대로 계산해요. 기계적 손절 신호가 아니라, 움직이기 전에 같이 보는 숫자예요.</p>
   <div class="grid half" style="margin-top:14px">
     <section class="card"><h2>한 축이 흔들리면</h2><table><thead><tr><th>가정</th><th class="r">내 포트</th><th class="r">금액</th></tr></thead><tbody>
       ${['ai', 'semi', 'cyber'].filter((a) => ax[a]).map((a) => `<tr><td>${AXN[a]} −20%</td><td class="r num down">${pct(-0.2 * ax[a])}</td><td class="r">${won(-0.2 * ax[a] * v.total)}</td></tr>`).join('')}
@@ -207,6 +251,7 @@ async function renderRisk() {
   </div>
   <section class="card" style="margin-top:16px" id="riskCards"><h2>짚어 볼 것</h2><p class="cap">계산 중…</p></section>`;
   try {
+    bindScopeBar((keep) => renderRisk(keep)); if (keepEdit) $('#reorder')?.click();
     const cfg = { ...settings(), capSingle: W.rules.single, capProduct: W.rules.product };
     const rc = await riskCheck(v, cfg);
     $('#riskNums').innerHTML = `<h2>집중도와 과거 위기</h2>
@@ -612,6 +657,7 @@ function renderLedger() {
     <div class="row" style="margin-top:10px"><select id="nAcc">${accOpts()}</select><input id="nKey" placeholder="티커·이름" list="nList" size="10"><datalist id="nList"></datalist><input id="nQty" placeholder="수량" inputmode="decimal" size="6"><input id="nAvg" placeholder="평균단가" inputmode="decimal" size="7"><button class="btn small" id="nAdd" type="button">+ 넣기</button></div></section>
   <div class="grid half" style="margin-top:16px">
     <section class="card"><h2>원칙</h2><div class="row"><label class="f">개별주 상한 %<input id="rS" value="${R.single}" inputmode="decimal" size="4"></label><label class="f">상품 상한 %<input id="rP" value="${R.product}" inputmode="decimal" size="4"></label><label class="f">허용 폭 ±%p<input id="rB" value="${R.band}" inputmode="decimal" size="4"></label></div>
+      <label class="f">원칙을 적용할 계좌<select id="rAcc">${H.accounts.map((a) => `<option value="${esc(a.id)}" ${a.id === ruleAccId() ? 'selected' : ''}>${esc(accName(a))}</option>`).join('')}</select></label>
       <h3 style="margin-top:12px">세 축 배분(큰 원칙)</h3><div class="row">${['ai', 'semi', 'cyber'].map((a) => `<label class="f">${AXN[a]} 목표 %<input data-atg="${a}" value="${R.axisTarget?.[a] ?? ''}" inputmode="decimal" size="4"></label>`).join('')}<label class="f">축 허용 폭 ±%p<input id="rAB" value="${R.axisBand}" inputmode="decimal" size="4"></label><label class="f">세 축 밖 상한 %<input id="rOM" value="${R.otherMax ?? ''}" inputmode="decimal" size="4"></label></div>
       <div class="row" style="margin-top:8px">${['ai', 'semi', 'cyber'].map((a) => `<label class="f">${AXN[a]} 최소 %<input data-amin="${a}" value="${R.axisMin?.[a] || ''}" inputmode="decimal" size="4"></label><label class="f">최대 %<input data-amax="${a}" value="${R.axisMax?.[a] || ''}" inputmode="decimal" size="4"></label>`).join('')}</div>
       <label class="f" style="margin-top:10px">내 매매 규칙(한 줄에 하나 — 판단할 때 Claude가 지켰는지 봄)<textarea id="rC" placeholder="실적 발표 다음 날 약세에 종목을 바꾸지 않는다">${esc((R.custom || []).join('\n'))}</textarea></label>
@@ -655,16 +701,17 @@ function renderLedger() {
     $$('[data-atg]').forEach((i) => { W.rules.axisTarget[i.dataset.atg] = num(i.value) || 0; });
     W.rules.axisBand = num($('#rAB').value) ?? DEF_RULES.axisBand; W.rules.otherMax = num($('#rOM').value);
     W.rules.custom = $('#rC').value.split('\n').map((x) => x.trim()).filter(Boolean);
+    if ($('#rAcc')?.value) W.ruleAccount = $('#rAcc').value;
     saveW(); toast('원칙을 저장했어요');
   };
-  $('#saveBase').onclick = () => { W.base = { date: today(), weights: V.rows.filter((r) => !r.isCash).map((r) => [r.key, +r.weight.toFixed(4)]) }; saveW(); toast('지금 비중을 기준으로 저장했어요'); renderLedger(); };
+  $('#saveBase').onclick = () => { const V = view(ruleAccId() || 'all'); W.base = { date: today(), weights: V.rows.filter((r) => !r.isCash).map((r) => [r.key, +r.weight.toFixed(4)]) }; saveW(); toast('지금 비중을 기준으로 저장했어요'); renderLedger(); };
   $('#dl').onclick = () => { const b = new Blob([JSON.stringify({ app: 'seoks-wealth', at: new Date().toISOString(), holdings: H, wealth: W }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `자산관리사-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 }
 
 // ------------------------------------------------------------------ 백테스트(전략 실험실 그대로)
 function renderBacktest() {
   main.innerHTML = `<div class="spread"><div><h1>백테스트</h1><p class="sub">지금 포트를 과거 시세로 돌려 봐요. 아래 단추로 지금 비중을 바로 넣을 수 있어요.</p></div>
-    <div class="row"><button class="btn gold" id="btMine" type="button">지금 포트 넣기</button><button class="btn" id="btRule" type="button">원칙대로 맞춘 비중과 비교</button></div></div>
+    <div class="row"><button class="btn gold" id="btMine" type="button">지금 포트 넣기(${scope === 'all' ? '모아보기' : esc(accName(H.accounts.find((a) => a.id === scope)))})</button><button class="btn" id="btRule" type="button">원칙대로 맞춘 비중과 비교</button></div></div>
     <iframe class="lab" id="lab" src="/stock/?only=bt#backtest" title="백테스트"></iframe>`;
   const send = (state) => {
     sessionStorage.setItem('ss.pendingBt', JSON.stringify(state));
@@ -674,9 +721,9 @@ function renderBacktest() {
   };
   const base = () => ({ period: { preset: 'max', start: null, end: null }, currency: 'KRW', initial: 10000000, flow: { type: 'none', amount: 0, freq: 'M', pct: 4, growth: 0 }, reinvest: true, feeBp: settings().feeBp ?? 10, benchmark: 'QQQ' });
   const pf = (name, assets) => ({ name, kind: 'static', assets: assets.slice(0, 20), rank: null, rebalance: 'band', band: { abs: W.rules.band, rel: 0, cap: W.rules.product } });
-  $('#btMine').onclick = () => { const v = valuate(H, {}); const cur = toBacktestAssets(mergeByKey(v.rows)); if (!cur.assets.length) { toast('시세가 있는 보유가 없어요'); return; } if (cur.skipped.length) toast(`${cur.skipped.join(', ')}은 시세가 없어 빼요`); send({ ...base(), portfolios: [pf('지금 포트', cur.assets)] }); };
+  $('#btMine').onclick = () => { const v = scope && scope !== 'all' ? valuate(H, { account: scope }) : valuate(H, {}); const cur = toBacktestAssets(mergeByKey(v.rows)); if (!cur.assets.length) { toast('시세가 있는 보유가 없어요'); return; } if (cur.skipped.length) toast(`${cur.skipped.join(', ')}은 시세가 없어 빼요`); send({ ...base(), portfolios: [pf('지금 포트', cur.assets)] }); };
   $('#btRule').onclick = () => {
-    const V = view(); const cur = toBacktestAssets(V.rows);
+    const V = view(ruleAccId() || 'all'); const cur = toBacktestAssets(V.rows);
     if (!cur.assets.length) { toast('시세가 있는 보유가 없어요'); return; }
     const ruled = ruleWeights(V);
     send({ ...base(), portfolios: [pf('지금 포트', cur.assets), pf('원칙대로', toBacktestAssets(ruled).assets)] });
@@ -705,6 +752,7 @@ const PRINCIPLES = `석스님의 투자 원칙(이 틀 안에서 판단한다):
 - 기계적 손절보다 '처음 산 논리가 깨졌나'를 본다(가격은 깨짐 조건이 아니다). 실적 뒤 약세에 종목을 바꾸는 뇌동매매를 경계하고 비중 조정으로 대응한다.
 - 작은 비중 분산·바벨은 권하지 않는다. 새 섹터는 세 축 중 하나를 물갈이할 확신이 설 때만 "무엇을 빼고 무엇을 넣자" + 그 안의 대장주로.
 - 모두가 환희일 때는 비중을 조금 줄이고, 공포일 때 팔지 않는다.
+- 원칙(세 축 배분·상한·내 규칙)은 메리츠 미국 계좌(자료 focus_account, holdings)에만 적용한다. 나머지(자녀·연금 계좌 — 자료 family)는 전체 흐름으로 참고만 하고, 비중을 맞추라거나 빠르게 움직이라는 행동 후보를 내지 않는다.
 - 자료 rules.custom은 석스님이 직접 정한 매매 규칙이다. 어기는지 꼭 본다. 자료 habits는 지금까지 매매에서 나온 습관·실수 패턴이다. 이번 판단이 그 패턴을 되풀이하는지 꼭 본다.`;
 const COMMON = `규칙: 숫자는 받은 자료에 있는 것만 쓴다(새 숫자·목표가·미래 가격을 지어내지 않는다). 확신(confidence)은 근거들이 같은 쪽을 가리키고 자료가 충분할 때만 높인다 — 억지로 높이지 않는다. 정말 모르겠으면 verdict를 '보류'로 둔다. 한국어 한다체, 짧고 구체적으로. JSON 하나만 출력한다.`;
 const JUDGE_SYS = `너는 석스님 한 사람의 개인 자산 담당자다. 받은 자료(비중·원칙·위험 숫자·매매 습관·오늘 석스 브리프·논리 카드·축 가격·시장 심리)로 '전체 포트 판단'을 한다.
@@ -725,7 +773,7 @@ function pathHtml(path) {
   if (!path?.length) return '';
   return `<details style="margin-top:10px"><summary>판단 단계 ${path.length} — ${path.map((p) => esc(p.stage)).join(' → ')}</summary><ul class="list">${path.map((p) => p.votes ? `<li><b>협의체</b> ${p.votes.map((v) => `<br><span class="cap">${esc(v.lens)}</span> ${esc(v.out.verdict || '')} · 확신 ${esc(v.out.confidence ?? '')} — <span class="sub">${esc(v.out.headline || '')}</span>`).join('')}</li>` : `<li><b>${esc(p.stage)}</b> <span class="cap">${esc(p.model)}</span> ${esc(p.out?.verdict || '')} · 확신 ${esc(p.out?.confidence ?? '')}<br><span class="sub">${esc(p.out?.headline || '')}</span>${p.out?.split ? `<br><span class="cap">갈린 곳: ${esc(p.out.split)}</span>` : ''}</li>`).join('')}</ul></details>`;
 }
-const subNav = (cur) => `<div class="row" style="margin:4px 0 12px"><button class="btn small" data-go="judge" aria-pressed="${cur === 'judge'}">전체 포트 판단</button><button class="btn small" data-go="think" aria-pressed="${cur === 'think'}">오늘 내 생각 판단</button><button class="btn small" data-go="habits" aria-pressed="${cur === 'habits'}">매매 분석</button></div>`;
+const subNav = (cur) => `<div class="row" style="margin:4px 0 12px"><button class="btn small" data-go="judge" aria-pressed="${cur === 'judge'}">포트 판단</button><button class="btn small" data-go="think" aria-pressed="${cur === 'think'}">오늘 내 생각 판단</button><button class="btn small" data-go="habits" aria-pressed="${cur === 'habits'}">매매 분석</button></div>`;
 function habitsBrief() {
   const p = W.profile; if (!p) return null;
   return { summary: p.out?.summary, patterns: (p.out?.patterns || []).map((x) => `${x.name}: ${x.evidence}`), weaknesses: p.out?.weaknesses, cautions: p.out?.cautions, stats: p.stats && { realized: p.stats.realized, buy_context: p.stats.buy_context, sell_context: p.stats.sell_context, per_month: p.stats.per_month }, at: p.at };
@@ -746,9 +794,12 @@ async function marketCtx() {
       calendar: B.front?.cal_look, contra: subN(B.front?.contra?.text || '', nums).slice(0, 900), debate: B.front?.debate?.q },
   };
 }
-function portCtx(V) {
+function portCtx() {
+  const ra = ruleAccId(), V = view(ra || 'all'), all = view('all');
   const { rows, ax } = V;
   return {
+    focus_account: ra ? accName(H.accounts.find((a) => a.id === ra)) : '전체',
+    family: { note: '가족 전체(자녀·연금 계좌 포함) — 원칙을 맞추지 않고 참고만', axis_pct: Object.fromEntries(Object.entries(all.ax).map(([k, x]) => [k, +(x * 100).toFixed(1)])), accounts: orderedAccounts().map((a) => { const sv = view(a.id); return { name: accName(a), type: typeLabel(a.type), share_pct: +((sv.v.total / (all.v.total || 1)) * 100).toFixed(1), axis_pct: Object.fromEntries(Object.entries(sv.ax).map(([k, x]) => [k, +(x * 100).toFixed(1)])) }; }), holdings_all: all.rows.map((r) => ({ key: r.key, name: r.name, axis: r.axis, weight_pct: +(r.weight * 100).toFixed(1) })) },
     holdings: rows.map((r) => ({ key: r.key, name: r.name, axis: r.axis, weight_pct: +(r.weight * 100).toFixed(1), day_pct: r.dayPct == null ? null : +(r.dayPct * 100).toFixed(2), pl_pct: r.cost && !r.isCash ? +((r.value / r.cost - 1) * 100).toFixed(1) : null })),
     axis_pct: Object.fromEntries(Object.entries(ax).map(([k, v]) => [k, +(v * 100).toFixed(1)])),
     rules: W.rules, rule_checks: ruleChecks(V).map((c) => c.text), base: W.base, habits: habitsBrief(),
@@ -757,10 +808,11 @@ function portCtx(V) {
 async function judgePayload() {
   const V = view();
   const M = await marketCtx();
-  let risk = null; try { const rc = await riskCheck(V.v, { ...settings(), capSingle: W.rules.single, capProduct: W.rules.product }); risk = { effN: +rc.effN.toFixed(1), top3: +(rc.top3 * 100).toFixed(1), usd: +(rc.usd * 100).toFixed(1), avgCorr: rc.avgCorr && +rc.avgCorr.toFixed(2), stress: rc.stress.map((s) => [s.name, s.ret == null ? null : +(s.ret * 100).toFixed(1)]) }; } catch { /* 없음 */ }
+  const Vf = view(ruleAccId() || 'all');
+  let risk = null; try { const rc = await riskCheck(Vf.v, { ...settings(), capSingle: W.rules.single, capProduct: W.rules.product }); risk = { effN: +rc.effN.toFixed(1), top3: +(rc.top3 * 100).toFixed(1), usd: +(rc.usd * 100).toFixed(1), avgCorr: rc.avgCorr && +rc.avgCorr.toFixed(2), stress: rc.stress.map((s) => [s.name, s.ret == null ? null : +(s.ret * 100).toFixed(1)]) }; } catch { /* 없음 */ }
   const since = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
   const { B, nums, _short, ...m } = M;
-  return { today: today(), ...portCtx(V), risk, recent_trades: W.tx.filter((t) => t.date >= since).slice(0, 40).map((t) => ({ date: t.date, side: t.side, key: t.key, qty: t.qty })), ...m };
+  return { today: today(), ...portCtx(), risk, recent_trades: W.tx.filter((t) => t.date >= since).slice(0, 40).map((t) => ({ date: t.date, side: t.side, key: t.key, qty: t.qty })), ...m };
 }
 async function runJudgment({ kind, btn, step, out, system, payloadFn, save, html, minConf }) {
   if (!settings().apiKey) { toast('API 키를 먼저 넣어 주세요'); return; }
@@ -776,7 +828,7 @@ async function runJudgment({ kind, btn, step, out, system, payloadFn, save, html
 function bindGo() { $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go)); }
 async function renderJudge() {
   const R = await roles(); const last = W.judgments[0];
-  main.innerHTML = `${subNav('judge')}<div class="spread"><div><h1>전체 포트 판단</h1><p class="sub">비중·원칙·위험·매매 습관과 오늘 브리프·논리 카드·심리를 한데 넣어요. 금액은 보내지 않고 비중만.</p></div>
+  main.innerHTML = `${subNav('judge')}<div class="spread"><div><h1>포트 판단</h1><p class="sub">원칙 계좌(${esc(accName(H.accounts.find((a) => a.id === ruleAccId())) || '전체')})의 비중·원칙·위험·매매 습관에 가족 전체 흐름과 오늘 브리프·논리 카드·심리를 더해 봐요. 금액은 보내지 않고 비중만.</p></div>
     <div class="row"><button class="btn gold" id="judgeBtn" type="button">지금 판단 받기</button><span class="cap" id="jStep"></span></div></div>
     <p class="cap">판단 단계: ${esc(R.judge)} 단독 → 확신 60 미만이거나 '보류'면 협의체(위원 3 + 의장) → 그래도 갈리면 ${esc(R.top)}</p>
     ${settings().apiKey ? '' : keyBox()}
@@ -811,7 +863,7 @@ function detectKeys(text) {
   return [...out].slice(0, 6);
 }
 async function thinkPayload(question, keys) {
-  const V = view(), M = await marketCtx(), { B, nums, _short, ...m } = M;
+  const V = view('all'), M = await marketCtx(), { B, nums, _short, ...m } = M;
   const tickers = await Promise.all(keys.map(async (k) => {
     const it = infoOf(k) || {}, mine = V.rows.find((r) => r.key === k);
     const txt = (h) => subN([h.title, ...(h.fact || []), h.meaning].join(' '), nums);
@@ -821,7 +873,7 @@ async function thinkPayload(question, keys) {
       chart: await tech(k), earnings: await fundamentals(k), short_volume_pct: _short?.[k] ?? null, earnings_soon: B?.front?.cal_look?.[k] || null, brief_mentions: hits,
       my_trades: W.tx.filter((t) => t.key === k).slice(0, 15).map((t) => ({ date: t.date, side: t.side, qty: t.qty, price: t.price })) };
   }));
-  return { today: today(), question, tickers, ...portCtx(V), ...m };
+  return { today: today(), question, tickers, ...portCtx(), ...m };
 }
 async function renderThink() {
   const R = await roles(); const last = W.thoughts[0];
