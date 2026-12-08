@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 08:40 KST",
+ "updated": "2026-12-09 08:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9843,6 +9843,111 @@
    },
    "where_why": "비공개 seoks-ledger — 클라우드 B 세션이 못 씀",
    "note": "12/9 제미나이 기획 검토 4: 씨앗 면 셋(frames/*.json) 시나리오에 rule 칸이 없으면 빈칸('')으로 넣음(있으면 그대로). 채우는 건 12/12 석코노미 인뎁스."
+  },
+  {
+   "name": "fresh-propagate",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "시세 풀·서버 장부를 같은 서버에서 바로 읽음(numfill.resolve) — 키 없음, 토큰 0",
+   "mem_mb": 60,
+   "mem_src": "추정(numfill — 풀 CSV 몇 개 읽기)",
+   "nice": 10,
+   "cron": [
+    "30 5 * * 2-6",
+    "46 8 * * 2-6",
+    "30 9 * * 2-6",
+    "0 12 * * 2-6"
+   ],
+   "after": [
+    "macro-us:changed",
+    "prices-daily:changed",
+    "feed-macro:changed",
+    "late-fill-make:changed",
+    "brief-release",
+    "fresh-propagate-wind:changed"
+   ],
+   "cmd": [
+    "python3 core/tools/fresh_propagate.py brief"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/brief/editions",
+     "core/fresh",
+     "core/signal/hq/inbox"
+    ],
+    "message": "수치 갱신 {kst_date} {kst_hm}(서버 fresh-propagate — 늦게 온 수치를 낸 판에)",
+    "theirs": true
+   },
+   "note": "석스님 12/9 08:25 \"수치들 일간지와 나머지 앱에 모두 업데이트\"(일감 core/b/inbox/done/20261209-0845-수치-즉시반영-전앱.md, 원칙 core/data/FRESH.md). 풀 계열 작업이 새 값을 커밋하면(after :changed) 오늘 낸 브리프 판의 nums를 풀 최신 값으로 다시 계산해 바뀐 자리만 갈아 끼우고 revisions에 '수치 갱신 HH:MM'. 글은 안 건드림 — 부호가 뒤집히면 hq 편지. 서버 seoks 사본의 wind 기록도 core/fresh/propagate-<날짜>.json으로 옮김. 허브 작업이라 아침 창에도 돈다(판이 없으면 할 일 없음)."
+  },
+  {
+   "name": "fresh-propagate-wind",
+   "lane": "seoks",
+   "repo": "seoks",
+   "where": "server",
+   "where_why": "허브 풀 us_vol을 같은 서버에서 바로 읽음($RUNNER_HUB) — 키 없음, 토큰 0",
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "nice": 10,
+   "cron": [
+    "46 8 * * 2-6",
+    "30 12 * * 2-6"
+   ],
+   "after": [
+    "macro-us:changed"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/tools/fresh_propagate.py\" wind --seoks ."
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "data/board",
+     "data/comments",
+     "data/db.csv",
+     "data/runs/fresh_propagate.json"
+    ],
+    "message": "data: 수치 갱신 — 늦게 온 VIX 최종값을 숫자판·해석에(서버 fresh-propagate-wind)"
+   },
+   "note": "12/9 VIX 21.68(최종 전 네이버) → 21.83 사고에서. 풍향계 숫자판 VIX ↔ 허브 us_vol 같은 미국 날짜 값이 다르면 숫자판·db.csv·VIX 문장 속 숫자를 고치고 revised 한 줄. VIX 점수 구간(15·20·30·40)을 넘으면 고치지 않고 hq 편지(점수 재계산 필요). seoks 아침 창(04:20~08:45)엔 쓰지 않고 08:46에 몰아서."
+  },
+  {
+   "name": "fresh-gate-brief",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "풀 상태 파일만 읽고 재무부 CSV를 코드로 받음 — 키 없음, 토큰 0",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "nice": 10,
+   "cron": [
+    "15 8 * * 2-6"
+   ],
+   "cmd": [
+    "python3 core/tools/fresh_propagate.py gate"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/brief/check",
+     "core/series/late_fill.json"
+    ],
+    "message": "브리프 수치 관문 {kst_date} {kst_hm}(서버 fresh-gate-brief)",
+    "theirs": true
+   },
+   "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆)."
   }
  ],
  "server": {
