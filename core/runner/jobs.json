@@ -8693,13 +8693,14 @@
    "commit": {
     "paths": [
      "core/series/us_sentiment.json",
-     "core/series/us_cboe.json"
+     "core/series/us_cboe.json",
+     "core/series/late_fill.json"
     ],
     "message": "심리 지표 풀: 제미나이 시트·Cboe 풋콜 {kst_date} {kst_hm}(서버) — O-hq-수치자동",
     "theirs": true,
     "always": true
    },
-   "note": "수치 레이어 ①(2026-12-09 석스님 \"공포탐욕 새벽 6시 13분에 제미나이가 정기보고 해..그거 적용해..제대로 코드화해\" · \"수치 받는 방식을 레이어로\" — 규칙 core/data/FRESH.md): 06:13 회차는 시트에 오늘 수집일자 줄이 생길 때까지 1분마다 다시 내보냄(--wait-today 06:26). 바꾸면 바로 뒤 seoks-fresh-merge가 seoks data/manual.json에 새 날짜만 써서 keys-work-signal 재계산. (12/9 전: 06:12 한 번만 돌아 06:13 보고보다 먼저 끝나고 아침 순서 목록에 없어 밀림 → 공포탐욕 12/8=32를 아침 판에 못 씀.) 이전 메모 — O-hq-수치자동(12/8): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json, 같은 회차에 macro_more.cboe로 Cboe 풋콜을 시트보다 먼저. 토큰 0.",
+   "note": "수치 레이어 ①(2026-12-09 석스님 \"공포탐욕 새벽 6시 13분에 제미나이가 정기보고 해..그거 적용해..제대로 코드화해\" · \"수치 받는 방식을 레이어로\" — 규칙 core/data/FRESH.md): 06:13 회차는 시트에 오늘 수집일자 줄이 생길 때까지 1분마다 다시 내보냄(--wait-today 06:26). 바꾸면 바로 뒤 seoks-fresh-merge가 seoks data/manual.json에 새 날짜만 써서 keys-work-signal 재계산. (12/9 전: 06:12 한 번만 돌아 06:13 보고보다 먼저 끝나고 아침 순서 목록에 없어 밀림 → 공포탐욕 12/8=32를 아침 판에 못 씀.) 이전 메모 — O-hq-수치자동(12/8): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json, 같은 회차에 macro_more.cboe로 Cboe 풋콜을 시트보다 먼저. 토큰 0. · 12/9 석스님 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고\": 시트 P~W 칸(미 국채 10년물·2년물·3개월물·EFFR·하이일드 OAS + 기준일)을 core/tools/late_fill.ingest_sheet가 서버 장부에 '없는 날짜만' 넣음(전날 값과의 차 확인, src gemini-sheet) → 기록 core/series/late_fill.json, 저녁 late-fill-verify가 FRED와 대조.",
    "priority": 9
   },
   {
@@ -9655,6 +9656,105 @@
    "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
    "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(토 10:10) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
    "need_1201": "아니오"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 장부(/srv/seoks/data)에 씀 — 키 없음, 표준 라이브러리",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 장부 읽기·쓰기)",
+   "need_1201": "아니오",
+   "nice": 10,
+   "name": "late-fill-make",
+   "cron": [
+    "30 6 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/tools/late_fill.py verify || true",
+    "python3 core/tools/late_fill.py make"
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "core/agents/tasks/req",
+     "core/series/late_fill.json",
+     "core/series/late_fill_targets.json",
+     "core/ops/late_fill_check.jsonl",
+     "core/signal/hq/inbox"
+    ],
+    "message": "늦은 지표 메우기 {kst_date} {kst_hm}(서버 late-fill-make — feed-macro 뒤 제미나이 일감)"
+   },
+   "note": "06:05 feed-macro(FRED 수집)·06:13~06:26 제미나이 시트(gemini-sheet-sync가 같은 계열을 먼저 넣음) 뒤 — 그래도 빈 계열만(레이어 ②). 지난날 제미나이 값을 FRED와 대조(verify)하고, 오늘 판 기준일 값이 장부에 없는 계열만 core/agents/tasks/req/<날짜>-gem-late-fill.json으로 냄. 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫)."
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 장부(/srv/seoks/data)에 씀 — 키 없음, 표준 라이브러리",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 장부 읽기·쓰기)",
+   "need_1201": "아니오",
+   "nice": 10,
+   "name": "late-fill-collect",
+   "after": [
+    "agent-tasks"
+   ],
+   "cron": [
+    "45 6 * * 2-6",
+    "10 7 * * 2-6",
+    "40 7 * * 2-6",
+    "10 8 * * 2-6"
+   ],
+   "late_ok_min": 15,
+   "skip_if": "python3 core/tools/late_fill.py collect --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/late_fill.py collect"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/series/late_fill.json"
+    ],
+    "message": "늦은 지표 메우기 {kst_date} {kst_hm}(서버 late-fill-collect — 확인한 줄만 장부에)"
+   },
+   "note": "제미나이 결과(out/<날짜>-gem-late-fill.gemini.json)가 오면 출처 주소(hosts)·날짜·원문 한 줄 속 숫자·전날 값과의 차(max_jump)를 코드가 확인한 줄만 장부에 src 'gemini:<주소>'로 넣음(08:20 brief-lock 전). 저녁 FRED가 다르면 장부가 rev+1로 FRED 값을 씀. 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫)."
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 장부(/srv/seoks/data)에 씀 — 키 없음, 표준 라이브러리",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 장부 읽기·쓰기)",
+   "need_1201": "아니오",
+   "nice": 10,
+   "name": "late-fill-verify",
+   "cron": [
+    "45 18 * * *",
+    "50 23 * * *"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 core/tools/late_fill.py verify"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/series/late_fill.json",
+     "core/series/late_fill_targets.json",
+     "core/ops/late_fill_check.jsonl",
+     "core/signal/hq/inbox"
+    ],
+    "message": "늦은 지표 대조 {kst_date} {kst_hm}(서버 late-fill-verify — 제미나이 값 ↔ FRED)"
+   },
+   "note": "저녁 FRED 수집(18:05) 뒤 넣은 제미나이 값을 FRED 공개 CSV와 대조 → core/ops/late_fill_check.jsonl. 허용 차(tol)를 넘으면 장부를 FRED 값으로 고치고 그 계열을 꺼(disabled) 다음 날부터 묻지 않으며 전략실 편지(다음 정기). 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫)."
   },
   {
    "name": "watchdog",

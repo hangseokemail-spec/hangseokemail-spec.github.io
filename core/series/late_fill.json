@@ -1,0 +1,18 @@
+{
+ "days": {
+  "2026-12-08": {
+   "req": "20261209-gem-late-fill",
+   "asked": [
+    "fred:DGS10",
+    "fred:DGS2",
+    "fred:DGS3MO",
+    "fred:DFF",
+    "fred:BAMLH0A0HYM2"
+   ],
+   "asked_at": "2026-12-09T08:31+09:00",
+   "ledger": false
+  }
+ },
+ "updated": "2026-12-09T08:31+09:00",
+ "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·제미나이 답의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
+}

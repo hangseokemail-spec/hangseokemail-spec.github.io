@@ -1,0 +1,11 @@
+{
+ "id": "20261209-gem-late-fill",
+ "to": "gemini",
+ "kind": "web",
+ "want": "json",
+ "timeout_min": 12,
+ "morning": true,
+ "title": "늦게 오는 지표 2026-12-08 값 — 공식 출처에서 찾기(5계열)",
+ "use": "core/tools/late_fill.py collect가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 서버 장부에 넣음(석스님 12/9 \"못 찾는 건 제미나이한테\")",
+ "prompt": "미국 현지 날짜 2026-12-08 하루의 아래 지표 값을 공식·1차 출처에서 찾아라. 이 값들은 FRED에 하루 늦게 올라와 아침 판에 비어 있다.\n- series \"fred:DGS10\" — 미국 국채 10년물 수익률: 미 재무부 Daily Treasury Par Yield Curve Rates의 '10 Yr' 값(FRED DGS10과 같은 원천). 받아 주는 출처 주소: home.treasury.gov, treasury.gov, federalreserve.gov, fred.stlouisfed.org\n- series \"fred:DGS2\" — 미국 국채 2년물 수익률: 미 재무부 Daily Treasury Par Yield Curve Rates의 '2 Yr' 값(FRED DGS2와 같은 원천). 받아 주는 출처 주소: home.treasury.gov, treasury.gov, federalreserve.gov, fred.stlouisfed.org\n- series \"fred:DGS3MO\" — 미국 국채 3개월물 수익률: 미 재무부 Daily Treasury Par Yield Curve Rates의 '3 Mo' 값(FRED DGS3MO와 같은 원천). 받아 주는 출처 주소: home.treasury.gov, treasury.gov, federalreserve.gov, fred.stlouisfed.org\n- series \"fred:DFF\" — 연방기금 실효금리(EFFR): 뉴욕 연은(New York Fed)이 발표하는 Effective Federal Funds Rate(EFFR) 그날 값(FRED DFF와 같은 원천) — 보통 다음 영업일 오전 9시(미 동부)에 나온다. 받아 주는 출처 주소: newyorkfed.org, fred.stlouisfed.org\n- series \"fred:BAMLH0A0HYM2\" — ICE BofA 미국 하이일드 OAS(하이일드 스프레드): ICE BofA US High Yield Index Option-Adjusted Spread 그날 값(FRED BAMLH0A0HYM2). 받아 주는 출처 주소: fred.stlouisfed.org, ice.com, theice.com\n\n지킬 것:\n1. 반드시 2026-12-08 날짜 값만. 다른 날짜 값으로 대신하지 않는다. 그 날짜 값이 아직 발표 전이거나 받아 주는 출처에서 못 찾으면 value를 null로 두고 why에 까닭(예: '뉴욕 연은은 다음 영업일 09:00 ET에 발표')을 쓴다.\n2. value는 출처에 적힌 숫자 그대로(퍼센트 단위 숫자, 예 4.85 — 기호 없이). 반올림·어림·계산 금지.\n3. url은 그 숫자가 실제로 적힌 페이지 주소(받아 주는 출처 주소 안), quote는 그 페이지에서 날짜와 숫자가 함께 보이는 원문 한 줄(숫자를 그대로 포함).\n4. 기사·블로그·SNS에 옮겨 적힌 숫자는 쓰지 않는다.\n출력은 JSON 하나만:\n{\"asof\":\"2026-12-08\",\"items\":[{\"series\":\"fred:DGS10\",\"date\":\"2026-12-08\",\"value\":4.85,\"url\":\"https://…\",\"quote\":\"원문 한 줄\",\"why\":\"\"}]}"
+}

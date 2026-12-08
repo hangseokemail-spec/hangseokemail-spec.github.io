@@ -14,6 +14,8 @@
 3) 풀 파일 core/series/us_sentiment.json: data{기준일: fg·fg_rating·pc{total,equity,index}·aaii{bull,bear}·src}, margin{기준월: debit_mn·prev_mn·yoy}.
    이미 있는 날짜 값이 바뀌면 warn에 한 줄(값은 시트 최신으로). 손 입력(seoks data/manual.json)은 여기서 건드리지 않는다 —
    seoks scripts/flowpool.merge_manual 이 '손 입력보다 새 날짜만' 풀에서 더하고, 같은 날 다르면 pool_last.json에 경고만.
+4) 같은 시트 P~W 칸(미 국채 10년물·2년물·3개월물 수익률·EFFR·하이일드 OAS와 각 기준일 — 2026-12-09 더함)은
+   core/tools/late_fill.ingest_sheet가 서버 장부(fred:DGS10 등)에 '장부에 없는 날짜만' 넣는다(src gemini-sheet, 저녁 late-fill-verify가 FRED와 대조).
 seoks 저장소에는 쓰지 않으므로 화~토 04:20~08:45 창에도 안전(풀 파일만).
 """
 import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, zipfile
@@ -337,6 +339,13 @@ def main():
         else:
             rows = load_rows(A.wait_today, rep)
         sheet, margin, miss = parse_sheet(rows)
+        if not A.dry:   # 늦게 오는 지표(국채 수익률·EFFR·하이일드 OAS) — 석스님 12/9 "못 찾는 건 제미나이한테 … 아침 수치 올릴 때 같이"
+            try:
+                sys.path.insert(0, os.path.join(hub, 'core', 'tools'))
+                import late_fill
+                rep['late_fill'] = late_fill.ingest_sheet(rows)
+            except Exception as e:  # noqa: BLE001 — 심리 지표 반영은 막지 않음
+                rep['late_fill'] = {'error': type(e).__name__}
         core_miss = [k for k in ('fg', 'fg_d', 'pc_total', 'pc_d') if k in miss]
         ok = len(rows) >= 2 and bool(sheet) and not core_miss
         rep['sheet'] = {'ok': ok, 'rows': max(0, len(rows) - 1), 'last': max(sheet) if sheet else None, 'missing_cols': miss}

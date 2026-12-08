@@ -614,7 +614,7 @@ def fred_fresh(res):
         want = (dt.date.fromisoformat(asof) - dt.timedelta(days=1)).isoformat()
         late = []
         for sid in FRED_FRESH:
-            rows = L.get_series(f'fred:{sid}') or []
+            rows = L.get_series([f'fred:{sid}']).get(f'fred:{sid}') or []  # 목록으로 넘겨야 함(문자열이면 글자마다 돌아 늘 '없음' — 12/9 고침)
             last = max((r.get('date') or '' for r in rows if isinstance(r, dict)), default='')
             if last < want:
                 late.append(f'{sid} {last or "없음"}')
