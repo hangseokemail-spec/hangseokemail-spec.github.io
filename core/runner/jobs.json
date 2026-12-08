@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 06:35 KST",
+ "updated": "2026-12-09 06:50 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9235,6 +9235,68 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "peer-ideas 짝: out/<날짜>-peer-ideas.<gpt|gemini>.json이 오면(agent-tasks가 올린 뒤) core/agents/ideas/<YYYY-Www>.json {peers.{gpt,gemini}.ideas[], missing, complete}. 늦은 쪽은 온 것만 먼저 모으고 오면 다시. 안전망 금 21:40·토 09:30·15:30·일 09:30"
+  },
+  {
+   "name": "indicator-scout",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 18 * * 2,5"
+   ],
+   "daily": true,
+   "late_ok_min": 360,
+   "cmd": [
+    "python3 core/tools/indicator_scout.py make"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/tasks/req"
+    ],
+    "message": "새 지표 탐사 일감 {kst_date}(서버) — 제미나이·GPT 각 6개"
+   },
+   "where": "server",
+   "where_why": "정해진 시각에 일감 한 장(토큰 0) — agent-tasks 감시가 이어받음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 주문 파일 350KB 읽기)",
+   "note": "12/9 06:35 석스님 '너가 조금 더 적극적으로 찾아 … 쓸만 하면 바로 수용해' — 화·금 18:10 탐사 일감 둘(토큰 0, agent-tasks가 이어받음). D-hq-2026-12-09-1"
+  },
+  {
+   "name": "indicator-scout-collect",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "after": [
+    "agent-tasks"
+   ],
+   "cron": [
+    "50 21 * * 2,5",
+    "30 9,15 * * 3,6"
+   ],
+   "skip_if": "python3 core/tools/indicator_scout.py collect --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/indicator_scout.py collect"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/factors/scout",
+     "core/b/inbox"
+    ],
+    "message": "새 지표 탐사 모음 {kst_date} {kst_hm}(서버) — 새 후보는 B 일감"
+   },
+   "where": "server",
+   "where_why": "결과 모으기(토큰 0)",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "indicator-scout 결과 모으기 → core/factors/scout/<날짜>.json, 새 후보가 있으면 core/b/inbox/<날짜>-지표탐사-시험.md(코드가 씀). D-hq-2026-12-09-1"
   },
   {
    "name": "gem-model-trial",
