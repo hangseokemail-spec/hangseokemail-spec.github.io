@@ -34,3 +34,4 @@
 {"t": "2026-12-08 08:59", "order": "signal-20261208-0621-cover-studio", "by": "신호 수신기", "result": "표지 그림실 아침 대기: A+C 채택, COVER_STUDIO 2·3절·WIKI 권한질문 원칙, 예약 지시문·앱 전파는 채팅 몫", "app": "hq"}
 {"t": "2026-12-08 09:05", "order": "O-hq-브리프잠금", "by": "A 실행기", "result": "원인: radar-ko 55분이 허브·원장 저장소 잠금을 쥐어 08:20 brief-lock이 밀리고 재시도 미발동 + 첫 깨우기 파일은 기록만. 08:58 다시 깨움→08:59 정규 잠금(숫자 56·빠짐 0)→09:00 공개(late)→09:01 전환, seoks.app/brief/ 200. 수정판 불필요. 재발 막기: lock-err 커밋·예비 시각·radar-ko not_during 04:00~09:30·11:50~12:30", "commit": "bd89cdb7"}
 {"t": "2026-12-08 09:11", "order": "O-etf-신규편입", "by": "전략실 채팅", "result": "새 액티브 ETF 자동 편입·분석 — 장부 seen.json·ACE 자동·board newcomers·브리프 칸·원천 못 찾으면 hq 편지", "commit": "3754c90"}
+{"t": "2026-12-08 09:12", "order": "B결과-레이더-직전분기-카드", "by": "신호 수신기", "result": "카드 2장 seoks-ledger radar/cards/b/ 옮김 확인, 소모 CAPACITY.md 첫 줄, CRM은 다음 B 일감 약 5%", "app": "hq"}
