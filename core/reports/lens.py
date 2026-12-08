@@ -43,6 +43,7 @@ SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포�
   지금 어느 쪽이 근거가 더 단단한가(lean: a|b|unclear)와 이유.
 - 장부는 쌓인다: 어제 논리를 이유 없이 지우지 않는다. 새 카드가 없던 논리는 same. 깨진 논리는 broken으로 한 번 보여 준 뒤 다음 날 뺀다.
 - headline: 오늘 장부가 말하는 것 한 문장(어제와 달라진 점이 있으면 그것). changes: 오늘 바뀐 것만, 한 줄씩.
+- 간결하게: 각 단계·주장은 한두 문장. ev에는 card·n만 적는다(값·설명은 코드가 넣으니 쓰지 않는다).
 - 쉬운 한국어, 한다체. 독자가 바로 알아듣게. 매수·매도 권유 금지. 원문 문장을 옮기지 않는다.
 - 아래 '제미나이 의견'은 다른 시각이다. 항목마다 받을지 버릴지 정하고 gemini 칸에 적는다(받은 것 한 줄, 버린 것과 까닭 한 줄). 싸우지 말고 맞는 것은 받는다.
 
@@ -183,9 +184,17 @@ def main():
     m = CA.Meter('report-lens', TODAY)
     blocks = [json.dumps(payload, ensure_ascii=False), '제미나이 의견(다른 시각):\n' + json.dumps(gem, ensure_ascii=False) if gem else '제미나이 의견: 없음(오늘은 혼자 판단)',
               '위 장부와 카드로 오늘 논리 장부 JSON 하나.']
-    raw = CA.call(m, 'Lens 장부', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_LENS], blocks, max_tokens=20000, think_budget=8000)
+    # 12/8 20:00 첫 실행: 답이 길이 한도에서 끊겨 JSON이 깨짐 → 한도를 넉넉히, 끊기면 한 번 '짧게'로 다시
+    model = C.tier(os.environ.get('LENS_TIER', 'top'))
+    res = None
+    for k, (mx, extra) in enumerate(((32000, ''), (24000, '\n\n[다시] 앞 답이 길어 끊겼다. 논리 최대 6개·충돌 최대 3개·사슬 단계 최대 4개·싹 최대 5개로 줄여 JSON 하나만.'))):
+        raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
+        try:
+            res = CA.parse_json(raw)
+            break
+        except ValueError as e:
+            print(f'장부 답 읽기 실패({e}) — {"짧게 다시" if not k else "포기"}')
     C.save_cost(m, 'lens-' + TODAY.replace('-', ''), time.time() - t0)
-    res = CA.parse_json(raw)
     if not isinstance(res, dict) or not res.get('theses') and not res.get('conflicts'):
         print('장부 답이 틀과 다름 — 어제 장부 유지'); return
     res, used = clean(res, cards)

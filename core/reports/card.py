@@ -147,7 +147,7 @@ def claude_read(meta, txt, t='judge'):
     m = CA.Meter('report-card', meta['id'])
     src = f"[리포트] {meta.get('broker')} · {meta.get('title')} · {meta.get('date')} · {meta.get('pages')}쪽\n\n{paged(clip(txt))}"
     t0 = time.time()
-    raw = CA.call(m, f"{meta['id']} 카드", tier(t), [SYS_CARD], [src, '위 리포트로 리포트 카드 JSON 하나.'], max_tokens=12000, think_budget=4000)
+    raw = CA.call(m, f"{meta['id']} 카드", tier(t), [SYS_CARD], [src, '위 리포트로 리포트 카드 JSON 하나.'], max_tokens=20000, think_budget=4000)
     save_cost(m, meta['id'], time.time() - t0)
     return CA.parse_json(raw), f'claude-{t}'
 
