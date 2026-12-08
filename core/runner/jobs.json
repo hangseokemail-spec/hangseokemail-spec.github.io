@@ -7790,14 +7790,9 @@
    "need_1201": "아니오",
    "name": "gemchat-pull",
    "cron": [
-    "*/10 6-23 * * *",
-    "15 0-5 * * *"
+    "*/10 * * * *"
    ],
    "late_ok_min": 30,
-   "skip_if": "python3 -c \"import json,sys; s=json.load(open('core/agents/gemchat/state.json')); sys.exit(0 if set(s.get('pushed',{}))<=set(s.get('got',{})) else 1)\"",
-   "skip_on": [
-    "cron"
-   ],
    "cmd": [
     "python3 core/agents/gemchat/gemchat.py pull"
    ],
@@ -7809,7 +7804,7 @@
     ],
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -7817,8 +7812,7 @@
       "core/runner/kick/gemchat-pull.txt"
      ]
     }
-   ],
-   "log_skip": false
+   ]
   },
   {
    "name": "gemini-report",
@@ -7881,7 +7875,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "once": "2026-12-08T18:40",
-   "once_until": "2026-12-08T23:30",
+   "once_until": "2026-12-08T19:00",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
