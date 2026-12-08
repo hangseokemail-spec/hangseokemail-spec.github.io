@@ -177,7 +177,7 @@ def alerts(today=None, dry=False):
     for kind, d, line in hits:
         recent = _log({'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'asof': day, 'kind': kind, 'dir': d,
                        'line': line, 'shadow': shadow}) if not dry else []
-        wk = [r for r in recent if r.get('asof') and _d(r['asof']) > _d(day) - dt.timedelta(days=7)]
+        wk = [r for r in recent if r.get('asof') and _d(r['asof']) > _d(day) - dt.timedelta(days=7) and r.get('kind') not in ('too_frequent', 'put_fail')]
         if len(wk) > 2 and not dry:
             _log({'asof': day, 'kind': 'too_frequent', 'n_7d': len(wk), 'note': '주 2회 넘음 — 전략실이 문턱(T_4W·T_PEAK)을 올림'})
         if not shadow:
@@ -261,10 +261,15 @@ def _period_date(p):
     m = re.fullmatch(r'(\d{4})-(\d{2})', p)
     if m:
         y, mo = int(m.group(1)), int(m.group(2))
+        if not 1 <= mo <= 12:
+            return None
         end = dt.date(y + (mo == 12), 1 if mo == 12 else mo + 1, 1) - dt.timedelta(days=1)
         return end.isoformat()
     if re.fullmatch(r'\d{4}-\d{2}-\d{2}', p):
-        return p
+        try:
+            return dt.date.fromisoformat(p).isoformat()
+        except ValueError:
+            return None
     return None
 
 
@@ -354,7 +359,7 @@ def selftest():
     t = triggers({'chg_4w': 5, 'ratio': 1.05, 'vs_peak': -15}, {'chg_4w': -11, 'ratio': 0.95, 'vs_peak': -21, 'peak_date': 'x'})
     assert {k for k, _, _ in t} == {'sign', 'band', 'cross', 'peak20'}, t
     assert triggers({'chg_4w': -11, 'ratio': 0.9, 'vs_peak': -25}, {'chg_4w': -12, 'ratio': 0.9, 'vs_peak': -26}) == []
-    assert _period_date('2025Q4') == '2025-12-31' and _period_date('2024-02') == '2024-02-29'
+    assert _period_date('2025-13') is None and _period_date('2025Q4') == '2025-12-31' and _period_date('2024-02') == '2024-02-29'
     g = os.path.join(tmp, 'g.json')
     json.dump({'rdimm_spot': [{'week': '2025-01-06', 'usd': 150, 'src': 'https://www.trendforce.com/x'},
                               {'week': '2025-01-13', 'usd': 151, 'src': '[추정]'},
