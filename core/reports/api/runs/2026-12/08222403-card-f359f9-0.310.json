@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-08T22:24:03+09:00",
+ "app": "reports",
+ "service": "claude_api",
+ "job": "report-card",
+ "target": "20261207-f359f9",
+ "usd": 0.3105,
+ "sec": 48,
+ "tokens_in": 48553,
+ "tokens_out": 5754,
+ "tokens": {
+  "in": 47335,
+  "out": 5754,
+  "cache_write": 1218,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-opus-5-5"
+ ]
+}
