@@ -14,12 +14,12 @@
   "done_hash": "fa8e155adca9"
  },
  "guru13f": {
-  "hash": "01f9527de601",
-  "updated": "2026-12-02 07:17 KST",
+  "hash": "2efcf25781e7",
+  "updated": "2026-12-08 13:11 KST",
   "open": [
    "O-guru13f-1"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "01f9527de601"
  },
  "hq": {
@@ -80,10 +80,12 @@
   "done_hash": "99fd4787cfd2"
  },
  "top100": {
-  "hash": "31ae36028d8e",
-  "updated": "2026-12-03 05:30 KST",
-  "open": [],
-  "pending": false,
+  "hash": "4b76d8ad16ce",
+  "updated": "2026-12-08 13:11 KST",
+  "open": [
+   "O-top100-자동갱신"
+  ],
+  "pending": true,
   "done_hash": "2088e4c82cd8"
  }
 }
