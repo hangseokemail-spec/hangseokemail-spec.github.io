@@ -29,14 +29,14 @@ import feed  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
-BASE = 'apis.data.go.kr/1160100/service'
+BASE = 'apis.data.go.kr/1160100'  # 12/8 21:0x: 새 판 호출 주소는 /service 없이 <서비스>_V2(data.go.kr 15094806 상세) — 옛 /service 길은 뒤 순번
 SVC = 'GetSecuritiesProductInfoService'
 
 
 def ops_for(kind):
     # 주문서가 준 이름(_V2) 먼저. 12/3 05:29 첫 시험: 옛 서비스 아래 _V2 오퍼레이션은 NO_OPENAPI_SERVICE(없음),
     # 옛 이름은 SERVICE_KEY_IS_NOT_REGISTERED(승인 대기) → 새 판이 서비스 이름째 _V2일 수 있어 그 길도 본다
-    return [f'{SVC}_V2/get{kind}PriceInfo_V2', f'{SVC}_V2/get{kind}PriceInfo', f'{SVC}/get{kind}PriceInfo_V2', f'{SVC}/get{kind}PriceInfo']
+    return [f'{SVC}_V2/get{kind}PriceInfo', f'{SVC}_V2/get{kind}PriceInfo_V2', f'service/{SVC}_V2/get{kind}PriceInfo', f'service/{SVC}/get{kind}PriceInfo']
 
 
 ETF_OPS, ETN_OPS, ELW_OPS = ops_for('ETF'), ops_for('ETN'), ops_for('ELW')

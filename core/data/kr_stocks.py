@@ -471,7 +471,7 @@ def run(a):
 # ───────────── 공공데이터 주식시세 한 번 시험 ─────────────
 def probe_datagokr(a):
     import feed_krx_etf as F
-    base = 'apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService'
+    base = 'apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2'  # 12/8: 새 판 주소(/service 없음, _V2)
 
     class Api(F.Api):
         def _url(self, scheme, op, key, params):

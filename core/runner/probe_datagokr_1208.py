@@ -14,6 +14,10 @@ TESTS = [
     ('관세청 품목별 국가별 수출입실적', 'https://apis.data.go.kr/1220000/nationitemtrade/getNationItemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'hsSgn': '8542'}),
     ('금융위 증권상품시세(ETF)', 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식시세', 'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
+    ('금융위 증권상품시세 V2(ETF)', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
+    ('금융위 증권상품시세 V2(ETF, _V2 오퍼)', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2', {'numOfRows': '1', 'resultType': 'json'}),
+    ('금융위 주식시세 V2', 'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
+    ('금융위 주식배당 V2', 'https://apis.data.go.kr/1160100/GetStocDiviInfoService_V2/getDiviInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식배당(대조군)', 'https://apis.data.go.kr/1160100/service/GetStocDiviInfoService/getDiviInfo', {'numOfRows': '1', 'resultType': 'json'}),
 ]
 res = {'at': now.isoformat(timespec='minutes'), 'key_present': bool(KEY), 'period': [ym1, ym2], 'tests': []}
