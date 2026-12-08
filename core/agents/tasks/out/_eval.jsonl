@@ -22,3 +22,4 @@
 {"at": "2026-12-09T05:25:23+09:00", "id": "20261209-gpt-rival-cyber", "who": "gpt", "route": null, "model": "codex", "sec": 92, "tokens": null, "kind": null, "title": "반대 근거 5 — cyber 판단(석코노미 12/12 1호 재료, gpt)"}
 {"at": "2026-12-09T05:26:31+09:00", "id": "20261209-gem-rv-D줄", "who": "gemini", "route": "cli", "model": "agy", "sec": 136, "tokens": 38037, "kind": "code", "title": "두 번째 시각(code) 20261209-gem-rv-D줄"}
 {"at": "2026-12-09T05:27:03+09:00", "id": "20261209-gpt-rival-semi", "who": "gpt", "route": null, "model": "codex", "sec": 97, "tokens": null, "kind": null, "title": "반대 근거 5 — semi 판단(석코노미 12/12 1호 재료, gpt)"}
+{"at": "2026-12-09T05:28:43+09:00", "id": "20261209-cl-run-review", "who": "claude", "route": "cli · D줄 대신", "model": "agy", "sec": 456, "tokens": 74242, "kind": null, "title": "D줄 첫 시험 — 일감 통로 run.py의 D줄 코드 검토"}
