@@ -14,12 +14,15 @@ import { login, signup, backend, setBackendOverride, pingBackend, restoreSession
 const TABS = ['assets', 'backtest', 'finder', 'goal', 'plan', 'report'];
 const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
 // 전략 실험실(가판대 카드, 2026-12-08 석스님 "백테스트와 전략찾기만 따로 빼서"): /stock/?only=lab — 백테스트·전략 찾기 두 탭만, 로그인 창 없음
-const LAB = new URLSearchParams(location.search).get('only') === 'lab';
+// 백테스트만(?only=bt, 2026-12-08 석스님 "자산관리에 있는 백테스트는 백테스트만 들어가면 됨.. 다른 기능은 필요 없어"): 석스 자산관리사(wealth/) 안에 끼워 넣는 모드 — 머리·탭 막대·전략 찾기·로그인·설정 없이 백테스트 화면만
+const ONLY = new URLSearchParams(location.search).get('only');
+const EMBED = ONLY === 'bt';
+const LAB = ONLY === 'lab' || EMBED;
 const inited = {};
 
 function show(tab) {
   if (!TABS.includes(tab)) tab = 'backtest';
-  if (LAB && PRIVATE_TABS.has(tab)) { tab = 'backtest'; history.replaceState(null, '', '#backtest'); }
+  if ((LAB && PRIVATE_TABS.has(tab)) || (EMBED && tab !== 'backtest')) { tab = 'backtest'; history.replaceState(null, '', '#backtest'); }
   if (PRIVATE_TABS.has(tab) && !currentUser()) { sessionStorage.setItem('ss.afterLogin', tab); openLogin(true); tab = 'backtest'; if (location.hash.slice(1) !== 'backtest') history.replaceState(null, '', '#backtest'); }
   $$('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
@@ -118,8 +121,10 @@ async function main() {
   const u = await restoreSession();
   if (!u) document.body.classList.add('guest');
   if (LAB) { document.body.classList.add('lab'); document.title = '전략 실험실 — 백테스트 · 전략 찾기'; const br = $('.brand'); if (br) br.textContent = '전략 실험실'; }
-  applyTheme();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
+  if (EMBED) document.body.classList.add('embed');
+  const theme = () => applyTheme(EMBED ? { ...settings(), theme: 'system' } : settings()); // 끼워 넣을 때는 바깥 화면처럼 기기 밝기를 따름
+  theme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { location.hash = `#${b.dataset.tab}`; }));
   $$('.top-tabs [role=tab]').forEach((b, i, arr) => b.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = arr[(i + (e.key === 'ArrowRight' ? 1 : arr.length - 1)) % arr.length]; n.focus(); n.click(); }

@@ -348,11 +348,17 @@ function editSlot(name, anchor) {
   $('[data-ok]', sh.root).onclick = () => { readForms(sh.root); markSaid(); sh.close(); renderSentence(); renderInput(); markStale(); };
 }
 
+// 기간(12/8 석스님 "백테스트 기간 설정도 좀 이상하고"): 빠른 고르기와 달 입력이 한꺼번에 보여 헷갈렸음 → '직접 고르기'를 눌렀을 때만 달 입력, 고른 기간은 실제 달로 늘 보여 줌
+const PERIOD_PRESETS = [['1y', '1년'], ['3y', '3년'], ['5y', '5년'], ['10y', '10년'], ['20y', '20년'], ['max', '최대'], ['custom', '직접 고르기']];
+const ymDot = (iso) => String(iso).slice(0, 7).replace('-', '.');
+function periodRangeText(p) { const { start, end } = periodRange(p); return p?.preset === 'max' ? `종목마다 시세가 있는 처음부터 ~ ${ymDot(end)} (가장 늦게 상장한 종목에 맞춰 시작)` : `${ymDot(start)} ~ ${ymDot(end)}`; }
 function periodForm() {
   const p = st.period || {};
-  const presets = [['1y', '1년'], ['3y', '3년'], ['5y', '5년'], ['10y', '10년'], ['20y', '20년'], ['30y', '30년'], ['max', '최대']];
-  return `<div class="field">기간<div class="chips" id="f_preset">${presets.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${p.preset === v}">${l}</button>`).join('')}</div></div>
-    <div class="grid2 months"><label class="field">시작 달<input class="input" type="month" id="f_start" value="${p.start || ''}" min="1985-02"></label><label class="field">끝 달(비우면 최근)<input class="input" type="month" id="f_end" value="${p.end || ''}"></label></div>`;
+  const custom = !p.preset && !!p.start;
+  const cur = custom ? 'custom' : (p.preset || '10y');
+  return `<div class="field">기간<div class="chips" id="f_preset">${PERIOD_PRESETS.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>
+    <p class="cap" id="f_range">${esc(periodRangeText(custom ? p : { preset: cur }))}</p>
+    <div class="grid2 months" id="f_months" ${custom ? '' : 'hidden'}><label class="field">시작 달<input class="input" type="month" id="f_start" value="${p.start || ''}" min="1985-02" placeholder="2016-01"></label><label class="field">끝 달(비우면 최근)<input class="input" type="month" id="f_end" value="${p.end || ''}" placeholder="비우면 최근"></label></div>`;
 }
 function flowForm() {
   const f = st.flow || { type: 'none', amount: 0, freq: 'M', growth: 0, pct: 4 };
@@ -383,7 +389,12 @@ function wireForms(r) {
     const grp = b.parentElement;
     $$('button', grp).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     if (grp.dataset.reb) { const bf = grp.parentElement.querySelector('.band-fields'); if (bf) bf.hidden = b.dataset.v !== 'band'; }
-    if (grp.id === 'f_preset') { $('#f_start', r).value = ''; $('#f_end', r).value = ''; }
+    if (grp.id === 'f_preset') {
+      const c = b.dataset.v === 'custom', m = $('#f_months', r), rg = $('#f_range', r);
+      if (m) m.hidden = !c;
+      if (!c) { $('#f_start', r).value = ''; $('#f_end', r).value = ''; if (rg) rg.textContent = periodRangeText({ preset: b.dataset.v }); }
+      else { const { start, end } = periodRange(); if (!$('#f_start', r).value) $('#f_start', r).value = String(start).slice(0, 7); if (rg) rg.textContent = '시작 달·끝 달을 고르세요(끝 달을 비우면 최근까지).'; void end; }
+    }
   }));
   const bs = $('#f_bsearch', r);
   if (bs) attachSearch(bs, (it) => { st.benchmark = it.k; $$('#f_bench button', r).forEach((x) => x.setAttribute('aria-pressed', 'false')); bs.value = it.n; bs.dataset.key = it.k; });
@@ -391,8 +402,8 @@ function wireForms(r) {
 function readForms(r) {
   const pressed = (sel) => $(`${sel} button[aria-pressed="true"]`, r)?.dataset.v;
   if ($('#f_preset', r)) {
-    const s = $('#f_start', r).value, e = $('#f_end', r).value;
-    st.period = s ? { preset: null, start: s, end: e || null } : { preset: pressed('#f_preset') || '10y', start: null, end: null };
+    const s = $('#f_start', r).value, e = $('#f_end', r).value, pv = pressed('#f_preset');
+    st.period = pv === 'custom' && s ? { preset: null, start: s, end: e || null } : { preset: pv && pv !== 'custom' ? pv : '10y', start: null, end: null };
   }
   const reb = $('[data-reb="all"]', r);
   if (reb) {
@@ -758,8 +769,8 @@ export function helpPop(anchor, key) {
 }
 
 // ------------------------------------------------------------------ 실행
-function periodRange() {
-  const p = st.period || { preset: '10y' };
+function periodRange(pp) {
+  const p = pp || st.period || { preset: '10y' };
   const endFromData = (() => { const u = getUniverse(); const e = u?.items.find((x) => x.k === 'SPY')?.e; const ym = e ? Math.floor(e / 100) : todayYm(); return ym >= todayYm() ? ymAdd(todayYm(), -1) : ym; })();
   let end = p.end ? parseYm(p.end) : endFromData;
   let start = null;

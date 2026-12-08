@@ -1361,3 +1361,7 @@ a.btn { text-decoration: none; }
 
 /* 전략 실험실(?only=lab, 2026-12-08): 백테스트·전략 찾기만 */
 body.lab .top-tabs .priv, body.lab .tabbar .priv { display: none; }
+
+/* 백테스트만(?only=bt, 2026-12-08): 석스 자산관리사 안에 끼워 넣을 때 — 백테스트 화면만 */
+body.embed .app-header, body.embed .tabbar, body.embed .footer-note, body.embed #seoks-home-host { display: none !important; }
+body.embed main { padding-top: 12px; padding-bottom: 24px; }

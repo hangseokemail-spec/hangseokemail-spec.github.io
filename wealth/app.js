@@ -644,13 +644,13 @@ function renderLedger() {
 
 // ------------------------------------------------------------------ 백테스트(전략 실험실 그대로)
 function renderBacktest() {
-  main.innerHTML = `<div class="spread"><div><h1>백테스트</h1><p class="sub">Seok's Stock ‘전략 실험실’을 그대로 씁니다. 아래 단추로 지금 포트를 바로 넣을 수 있어요.</p></div>
-    <div class="row"><button class="btn gold" id="btMine" type="button">지금 포트 넣기</button><button class="btn" id="btRule" type="button">원칙대로 맞춘 비중과 비교</button><a class="btn" href="/stock/?only=lab#backtest" target="_blank" rel="noopener">새 창</a></div></div>
-    <iframe class="lab" id="lab" src="/stock/?only=lab#backtest" title="전략 실험실"></iframe>`;
+  main.innerHTML = `<div class="spread"><div><h1>백테스트</h1><p class="sub">지금 포트를 과거 시세로 돌려 봐요. 아래 단추로 지금 비중을 바로 넣을 수 있어요.</p></div>
+    <div class="row"><button class="btn gold" id="btMine" type="button">지금 포트 넣기</button><button class="btn" id="btRule" type="button">원칙대로 맞춘 비중과 비교</button></div></div>
+    <iframe class="lab" id="lab" src="/stock/?only=bt#backtest" title="백테스트"></iframe>`;
   const send = (state) => {
     sessionStorage.setItem('ss.pendingBt', JSON.stringify(state));
     const f = $('#lab');
-    try { f.contentWindow.location.hash = '#backtest'; f.contentWindow.dispatchEvent(new Event('bt:pending')); } catch { f.src = '/stock/?only=lab#backtest'; }
+    try { f.contentWindow.location.hash = '#backtest'; f.contentWindow.dispatchEvent(new Event('bt:pending')); } catch { f.src = '/stock/?only=bt#backtest'; }
     toast('실험실에 넣었어요 — 결과가 아래에 나와요');
   };
   const base = () => ({ period: { preset: 'max', start: null, end: null }, currency: 'KRW', initial: 10000000, flow: { type: 'none', amount: 0, freq: 'M', pct: 4, growth: 0 }, reinvest: true, feeBp: settings().feeBp ?? 10, benchmark: 'QQQ' });
