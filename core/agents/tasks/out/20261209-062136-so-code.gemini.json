@@ -1,0 +1,92 @@
+{
+ "id": "20261209-062136-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-062136-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T06:44:51+09:00",
+ "finished": "2026-12-09T06:48:06+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "diff가 2026-12-09.json 중간에서 잘려 numcheck.py·fill_gaps.py·jobs.json·monthly.py·xcheck.py 본문은 못 보았고 앞부분(패치 3개·yf_est.py·catalog/consumers·2026-12-09.json)만 검토했다. 석코노미 발행 게이트의 --allow 교착 및 예외 우회 버그, yf_est.py의 적자 EPS 부호 반전과 429 부분수집 시 기존 파일 덮어쓰기 유실이 가장 먼저 고칠 지점이다.",
+  "items": [
+   {
+    "where": "core/b/results/20261210/patches/numcheck-발행대조.patch (core/brief/tools/weekly.py cmd_release)",
+    "issue": "nres['ok']가 bare_hard > 0(사실 칸 손 숫자) 때문에 False이고 bad == 0이면, --allow를 넘겨도 numcheck.mark(doc, nres)가 바꿀 nums 항목이 없어 held가 빈 리스트([])가 된다. 이어지는 if not held: 분기에 걸려 --allow로도 공개가 영구 차단(return 2)되고 hq 편지도 stopped=True로 발송된다.",
+    "suggest": "allow = '--allow' in A로 분리해 held = numcheck.mark(doc, nres) if allow else [], stopped=not allow로 두고, 발행 중단 분기를 if not held:가 아니라 if not allow:로 바꾼다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/b/results/20261210/patches/numcheck-발행대조.patch (core/brief/tools/weekly.py cmd_release try/except)",
+    "issue": "numcheck.write_day(nres, lp)와 numcheck.letter(...)가 return 2 이전의 같은 try 블록 안에 있다. nres['ok']가 False로 판정된 뒤 날짜 파일 쓰기·JSON 파싱·편지 작성에서 예외가 나면 except가 삼키고 '숫자 대조 건너뜀'만 찍은 채 오류가 확인된 석코노미 호를 그대로 공개한다.",
+    "suggest": "write_day와 letter 호출을 각각 별도 try/except로 감싸 기록·알림 실패가 확정된 발행 중단(return 2)을 우회하지 못하게 한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/yf_est.py (run, top100)",
+    "issue": "부분 수집·일시 장애 시 기존 core/data/yf_est.json이 통째로 덮어씌워져 데이터가 유실된다. (1) 429 3연속으로 초반 종목에서 break해도 data가 비어 있지 않으면 jsave가 전날 130여 종목을 1~3종목으로 덮어쓴다. (2) top100()이 네트워크 일시 오류로 []를 조용히 반환하면 레이더 명부만으로 파일을 덮어써 TOP100 전용 종목이 모두 사라진다.",
+    "suggest": "저장 전 기존 yf_est.json을 읽어 종목별 asof를 기록하고, 이번에 성공한 종목만 갱신하되 실패·미수집 종목은 최근 4~7일 이내 기존 값을 유지하도록 병합한다. top100() 실패 시 오류를 출력하고 기존 파일의 종목 목록을 폴백으로 쓴다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/yf_est.py (derive, 92~100줄)",
+    "issue": "(1) trend30_pct = (tr['current'] / tr['30daysAgo'] - 1) * 100은 적자 기업(30daysAgo < 0)에서 부호가 반전된다(예: -1.0→-0.5 적자 축소가 -50%로, -1.0→-2.0 적자 확대가 +100%로 계산). (2) if tr.get('current') and tr.get('30daysAgo'):는 current == 0.0을 거짓으로 건너뛰어 -100% 변화를 누락한다. (3) fpe = px / avg는 avg가 0에 가깝거나 ADR의 EPS 통화(TWD·EUR·CNY 등)와 풀 종가 px(USD)가 다를 때 비정상 값(0.x 또는 수만)을 그대로 내보낸다.",
+    "suggest": "is not None으로 검사하고 trend30_pct는 (cur - ago) / abs(ago) * 100을 쓰되 abs(ago) < 0.05(또는 ago <= 0)이면 생략한다. fpe도 avg >= 0.05와 합리적 범위(예: 0 < fpe <= 1000) 가드를 두고 probe에서 TSM 등 ADR의 EPS 통화를 확인한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/yf_est.py (one, frame, run)",
+    "issue": "(1) 140종목 × (3초 sleep + yfinance 4개 속성 호출)은 10~15분 이상 걸리는데 끝까지 돌아야 jsave를 호출하므로 jobs.json 타임아웃에 걸리면 데이터가 한 건도 저장되지 않는다. (2) yfinance는 소프트 차단 시 예외 대신 빈 DataFrame을 반환하는 일이 잦고 analyst_price_targets는 except Exception이 429까지 삼키므로 streak가 0에 머물러 140종목 끝까지 요청을 계속 보낸다. (3) frame()은 모든 칸이 NaN인 표도 {기간: {칸: None}}을 만들어 truthy가 되므로 if not any(...) 빈 값 검사를 통과해 null 항목이 성공으로 쌓인다.",
+    "suggest": "frame()에서 값이 None인 칸과 빈 기간을 제거하고, analyst_price_targets에서 429/RateLimit 예외는 상위로 전달하며, 연속 '빈 값'이 일정 횟수(예: 10~15회) 이어져도 조기 중단한다. jobs.json의 yf-est 타임아웃이 최소 1200초 이상인지 점검한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/b/results/20261210/patches/numcheck-발행대조.patch (core/brief/tools/release.py numcheck_gate)",
+    "issue": "(1) numcheck.mark(doc, res)로 doc을 먼저 수정한 뒤 write_day·letter를 호출하므로, 뒤쪽에서 예외가 나면 doc은 이미 '확인 중'으로 바뀐 채 공개되면서도 출력은 '숫자 대조 건너뜀'이 되고 hq 편지가 안 간다. (2) release(..., out=ROOT)가 커스텀 out을 받아도 numcheck_gate는 ROOT 기준으로 relpath·write_day·letter를 호출해 리허설 외 테스트 실행 시 실운영 디렉터리에 파일을 쓸 수 있다.",
+    "suggest": "write_day와 letter를 별도 try/except로 감싸 mark 반영 뒤 알림 실패를 구분해 출력하고, out 경로를 numcheck_gate에 전달해 out != ROOT일 때는 실운영 경로에 쓰지 않게 처리한다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/ops/numcheck/2026-12-09.json (runs[\"brief:2026-12-08.json\"], n20)",
+    "issue": "(1) 서버 풀이 아닌 numfill.build_fixture 시험 결과(ok: false, bad: 8)가 오늘 실운영 로그 파일(core/ops/numcheck/2026-12-09.json)에 그대로 커밋되어 있다. 오늘 실제 실행 키(brief:2026-12-09.json)와 달라 덮어쓰이지 않고 실운영 파일에 가짜 실패가 계속 남는다. (2) n20(fedfunds|last|num2)은 shown 3.89와 pool 3.89가 완전히 같은데 asof만 하루 차이(12-03→12-04)라고 verdict가 '어긋남'이 되었다. 발행 게이트가 이대로 돌면 정확한 금리 수치가 '확인 중'으로 지워지거나 석코노미 공개가 멈춘다.",
+    "suggest": "시험 출력은 core/ops/numcheck/2026-12-09.json에서 제거해 core/b/results/20261210/ 아래로 옮긴다. numcheck에서 값이 허용 오차 안으로 일치하고 asof만 1~2영업일 차이인 경우는 '어긋남' 대신 비차단 경고(예: '기준일 경과')로 분류한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/b/results/20261210/patches/numfill-series-자리표.patch (core/brief/tools/numfill.py series_to_tok, tokens)",
+    "issue": "(1) {{series:vix|date}}처럼 measure가 date이고 fmt를 생략하면 기본값으로 num2가 붙어 ⟦vix|date|num2⟧가 된다. 또 {{series:vix|}}·{{series:vix||pct1}}처럼 빈 구분 칸이 있으면 빈 문자열이 남아 잘못된 토큰이 생성된다. (2) tokens(doc) 안의 fn이 변환된 s를 반환하므로 상위 트리 순회 함수가 반환값을 대입하는 구조라면 조회 함수가 doc을 제자리 변경한다.",
+    "suggest": "parts의 빈 칸을 기본값으로 보정하고 measure == 'date'일 때 기본 fmt를 'date'로 분기한다. tokens(doc)에서는 변환본 t = series_to_tok(s)에서만 정규식을 돌리고 원래 s를 반환한다.",
+    "severity": "mid",
+    "confidence": 78
+   },
+   {
+    "where": "core/data/consumers.json (sources.yf_est) · core/b/results/20261210/수치-자동화.md (3·5절)",
+    "issue": "consumers.json과 SOURCES.md는 yf_est를 그림자(mode: shadow, '화면 밖')로 두고 probe-yf-est(12/9 09:00) 검증도 끝나기 전인데, fill_gaps.py는 이미 커밋되어 12/10 07:45부터 TOP100 실데이터 빈 칸(fpe·egt·tgt)에 값을 채우도록 연결돼 있다. probe에서 단위·통화 문제가 나오면 실화면에 바로 반영된다.",
+    "suggest": "probe-yf-est 결과와 표본 대조가 끝날 때까지 fill_gaps.py의 yf_est 반영을 기본 비활성(또는 그림자 로그만)으로 두고, 확인 뒤 활성화하면서 consumers.json의 top100 모드를 승격한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/yf_est.py (jsave, 35~39줄)",
+    "issue": "json.dump(obj, open(tmp, 'w', encoding='utf-8'), ...)가 with 문 없이 열려 os.replace(tmp, p) 전 명시적 flush/close가 보장되지 않고, 직렬화 예외 시 .tmp 파일이 남는다.",
+    "suggest": "with open(tmp, 'w', encoding='utf-8') as f: json.dump(obj, f, ...)로 감싸고 예외 발생 시 tmp를 삭제한다.",
+    "severity": "low",
+    "confidence": 95
+   }
+  ]
+ }
+}
