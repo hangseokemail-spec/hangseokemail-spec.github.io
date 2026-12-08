@@ -133,9 +133,19 @@ def card_semi():
     ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
                 'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 키 등록 뒤 채워짐'})
-    dr = S('dram:ddr5_16gb_2gx8_4800_5600')
-    ind.append({'id': 'dram', 'name': '메모리 현물가 13주 변화(DDR5 16Gb)', 'value': None, 'unit': '%', 'now': dr[-1]['value'] if dr else None,
-                'break': '−20% 이하이면서 한국 수출 조건과 겹침', 'status': '자료 없음', 'note': '12/2부터 쌓는 중 — 13주 뒤(3월 초)부터 판정'})
+    dr = [r for r in S('dram:ddr5_16gb_2gx8_4800_5600') if isinstance(r.get('value'), (int, float))]
+    dv, span = None, 0
+    if len(dr) >= 2:  # 12/8 점선면-2: 기록이 12/2부터라 13주 대신 4주(쌓인 만큼) 변화로 '임시'
+        last = dt.date.fromisoformat(dr[-1]['date'][:10])
+        base = [r for r in dr if dt.date.fromisoformat(r['date'][:10]) >= last - dt.timedelta(days=28)][0]
+        span = (last - dt.date.fromisoformat(base['date'][:10])).days
+        if span >= 5 and base['value']:
+            dv = (dr[-1]['value'] / base['value'] - 1) * 100
+    ind.append({'id': 'dram', 'name': '메모리 현물가 변화(DDR5 16Gb) — 임시 4주', 'value': round(dv, 1) if dv is not None else None, 'unit': '%',
+                'now': dr[-1]['value'] if dr else None, 'span_days': span, 'temp': True,
+                'break': '−20% 이하이면서 한국 수출 조건과 겹침(임시: 4주 −10% 이하면 근처)',
+                'status': status(dv, lambda x: x <= -20 and ev is not None and ev < 0, lambda x: x <= -10),
+                'note': f'임시 — 기록이 12/2부터라 13주 대신 최근 {span}일 변화. 13주가 쌓이면(3월 초) 원래 판정으로'})
     days = []
     for s in AXES['semi']['inv_days']:
         inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')
@@ -180,11 +190,23 @@ def card_cyber():
     return {'axis': 'cyber', 'thesis': AXES['cyber']['thesis'], 'indicators': ind}
 
 
+def evid_7d():
+    """소화 카드 hits → 지표별 지난 7일 {plus, minus, top}(digest.evid). 장부가 없으면 {}."""
+    try:
+        import digest
+        return digest.evid(7)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def build():
     now = dt.datetime.now(ledger.KST).isoformat(timespec='minutes')
     out = []
+    ev = evid_7d()
     for f in (card_ai, card_semi, card_cyber):
         c = f()
+        for i in c['indicators']:
+            i['evid_7d'] = ev.get(f'{c["axis"]}.{i["id"]}', {'plus': 0, 'minus': 0, 'top': None})
         st = [i['status'] for i in c['indicators']]
         c.update(made=now, draft=False, confirmed='2026-12-02 석스님(AI 깨짐 조건 B, 나머지는 초안 그대로 — 언제든 고침)', touched=st.count('닿음'), near=st.count('근처'), missing=st.count('자료 없음'),
                  price_rule='가격은 깨짐 조건이 아니다 — 축 ETF가 150일선 아래 10주면 \'논리 점검 요청\'만')

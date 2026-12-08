@@ -259,3 +259,4 @@
 {"kind": "run", "date": "2026-12-08", "at": "18:56:19", "app": "brief", "task": "소화-pm", "start": "18:51", "end": "19:14", "edition": null, "late_min": null, "missing": null, "note": "12/9판 A5·B8·지메일2, A 27건 상한으로 다음 회차"}
 {"kind": "agent", "date": "2026-12-08", "at": "19:35:54", "app": "hq", "task": "밀린 리포트 카드", "role": "일꾼", "model": "claude", "tokens": 1000840, "tools": 73, "ms": 136045, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-08", "at": "19:47:53", "app": "hq", "task": "점선면-1-자동채점", "start": "19:44", "end": "19:50", "edition": "자동", "late_min": null, "missing": null, "note": "B 실행기(즉시) — fusion_machine.py 외"}
+{"kind": "run", "date": "2026-12-08", "at": "19:51:45", "app": "hq", "task": "점선면-2-논리카드", "start": "19:48", "end": "20:05", "edition": "자동", "late_min": null, "missing": null, "note": "B 실행기(즉시)"}

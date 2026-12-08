@@ -5767,7 +5767,100 @@
    ],
    "timeout_min": 3,
    "where": "server",
-   "note": "O-hq-정보원소화(12/2 19:22): 소화 카드 묶음 am 05:50(Paper·풍향계·Bridge·Picker)·pm 18:20(TOP100·Active ETF·저녁 점검)·week 토 06:00(SEOKONOMY) → $RUNNER_ROOT/share/digest/<날짜>-<때>.json. LLM 없음·커밋 없음(비공개). 카드 쓰기(Claude 읽기)는 따로"
+   "note": "O-hq-정보원소화(12/2 19:22): 소화 카드 묶음 am 05:50(Paper·풍향계·Bridge·Picker)·pm 18:20(TOP100·Active ETF·저녁 점검)·week 토 06:00(SEOKONOMY) → $RUNNER_ROOT/share/digest/<날짜>-<때>.json. LLM 없음·커밋 없음(비공개). 카드 쓰기(Claude 읽기)는 따로 · 12/8 점선면-2: 묶음 카드 0장이면 core/signal/hq/inbox/<시각>-digest-0장-<날짜>-<때>.md(급함 즉시, 같은 묶음 한 번) 커밋. 메움 카드(backfill_for)는 메운 묶음에 들어가고 digest-sync가 그 묶음을 다시 만듦.",
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "digest-build: 소화 묶음 0장 편지 {kst_date} {kst_hm}(서버)"
+   }
+  },
+  {
+   "name": "thesis-cards",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "cron": [
+    "45 6 * * *"
+   ],
+   "late_ok_min": 180,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "priority": 5,
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "timeout_min": 5,
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/thesis/cards.py\" --out thesis"
+   ],
+   "commit": {
+    "paths": [
+     "thesis"
+    ],
+    "message": "논리 카드 갱신 {kst_date}(서버)"
+   },
+   "where_why": "공동 풀(sec·twse·dram·customs)과 소화 카드 장부를 읽음 — 코드만(토큰 0)",
+   "note": "O-hq-점선면 2(12/8): 논리 카드가 jobs에 없어 12/2 뒤 멈춤 → 매일 06:45(feed-sec 06:42 뒤). 비공개 seoks-ledger thesis/<축>.json, 지표마다 evid_7d{plus,minus,top}(소화 카드 hits). 공개판은 thesis-status."
+  },
+  {
+   "name": "thesis-status",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "after": [
+    "thesis-cards"
+   ],
+   "cron": [
+    "55 6 * * *"
+   ],
+   "late_ok_min": 180,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "priority": 5,
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "timeout_min": 3,
+   "cmd": [
+    "python3 core/thesis/status_public.py --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/status.json"
+    ],
+    "message": "논리 카드 축 상태(공개) {kst_date}(서버)"
+   },
+   "where_why": "코드만(토큰 0)",
+   "note": "O-hq-점선면 2(12/8): 공개 core/thesis/status.json — 축·지표 이름과 상태 낱말만(값·문턱 없음)."
+  },
+  {
+   "name": "fred-bofa-first",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-08T21:30",
+   "once_until": "2026-12-09T03:00",
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "timeout_min": 2,
+   "cmd": [
+    "python3 -c \"import sys,json;sys.path.insert(0,'core/data');import ledger;r=ledger.get_series(['fred:BAMLH0A0HYM2','fred:BAMLC0A0CM'],since='1990-01-01');json.dump({k:{'first':(v[0]['date'] if v else None),'last':(v[-1]['date'] if v else None),'n':len(v)} for k,v in r.items()},open('core/b/results/20261209/fred-bofa-first.json','w'),indent=1)\""
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/20261209/fred-bofa-first.json"
+    ],
+    "message": "점선면-2: FRED ICE BofA 장부 첫 날짜 확인(서버)"
+   },
+   "where_why": "지표 장부가 서버에만",
+   "note": "O-hq-점선면 2 항목 3: BAMLH0A0HYM2·BAMLC0A0CM 장부 첫 날짜 — 3년 창으로 잘렸으면(첫 날짜 2023~) 전략실이 '보존' 표시·등록부 고침."
   },
   {
    "name": "digest-usage",

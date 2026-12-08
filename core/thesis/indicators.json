@@ -1,0 +1,22 @@
+{
+ "_설명": "논리 카드 지표 사전(공개 — id·이름만, 값·깨짐 문턱은 비공개 장부). 소화 카드 hits[{to,dir}]의 to는 이 id(축.지표) 또는 비공개 생각 장부 B#(seoks-ledger thesis/beliefs.json의 ids)만 — 사전 밖은 digest.py가 버림. O-hq-점선면 4(12/8).",
+ "dirs": [
+  "+",
+  "-"
+ ],
+ "ids": {
+  "ai.capex4": "빅테크 4사 분기 설비투자 합",
+  "ai.capex_ocf": "설비투자 ÷ 영업현금흐름 + 클라우드 둔화",
+  "ai.cloud_rev": "클라우드 3사 매출 성장률",
+  "ai.guide": "다음 해 설비투자 가이던스 방향",
+  "semi.tw_rev": "대만 AI 서버 부품·공정 19사 월매출 전년비",
+  "semi.kr_exp": "한국 반도체 수출 전년비",
+  "semi.dram": "메모리 현물가 변화",
+  "semi.inv_days": "축 기업 재고일수",
+  "semi.guide": "장비·파운드리 설비투자 가이던스",
+  "cyber.rev_growth": "축 기업 매출 성장률",
+  "cyber.rpo_gap": "RPO 성장 − 매출 성장",
+  "cyber.guide": "가이던스 방향"
+ },
+ "beliefs_private": "seoks-ledger thesis/beliefs.json {\"ids\":[\"B1\",…]} — 없으면 B# hits는 버림"
+}

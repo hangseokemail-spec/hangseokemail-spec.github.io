@@ -165,6 +165,83 @@ def _have_cards():
     return {c['event_id'] for f in _card_files() for c in _jl(f)}
 
 
+# ── 소화 카드 열쇠 칸(O-hq-점선면 4, 12/8): w·hits ──
+GRADE_W = {'A': 1.5, 'B': 1.2, 'C': 1.0, 'D': 0.5}
+_HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+_SPK = None
+_DICT = None
+
+
+def _speakers():
+    global _SPK
+    if _SPK is None:
+        try:
+            _SPK = {x['name']: float(x.get('weight') or 1.0) for x in json.load(open(os.path.join(_HUB, 'core', 'voices', 'speakers.json'), encoding='utf-8'))['speakers']}
+        except (OSError, ValueError, KeyError, TypeError):
+            _SPK = {}
+    return _SPK
+
+
+def card_weight(c):
+    """core/reports/WEIGHTS.md 1·2절: 등급 가중(한경 유료 1.4·이웃 블로그 1.2) × 화자 가중 × 나이(산업·인뎁스 6개월, 그 밖 1개월 지나면 절반), 상한 2.5."""
+    sk = str(c.get('src_key') or '')
+    g = 1.4 if sk == 'hankyung' else 1.2 if sk.startswith('blog:') and c.get('grade') == 'C' and c.get('weight') else GRADE_W.get(c.get('grade'), 1.0)
+    rep = c.get('report') if isinstance(c.get('report'), dict) else {}
+    spk = _speakers().get(str(rep.get('analyst') or c.get('speaker') or ''), 1.0)
+    age = 1.0
+    try:
+        k = _ts(c.get('known_at'))
+        long_ = (rep.get('pages') or 0) >= 20 or c.get('cls') == '산업'
+        if k and (now() - k).days > (182 if long_ else 30):
+            age = 0.5
+    except Exception:  # noqa: BLE001
+        pass
+    return round(min(2.5, g * spk * age), 2)
+
+
+def _dict_ids():
+    global _DICT
+    if _DICT is None:
+        ids = set()
+        try:
+            ids |= set(json.load(open(os.path.join(_HUB, 'core', 'thesis', 'indicators.json'), encoding='utf-8'))['ids'])
+        except (OSError, ValueError, KeyError):
+            pass
+        try:
+            ids |= set(json.load(open(os.path.join(ledger.root(), '..', 'thesis', 'beliefs.json') if not os.environ.get('LEDGER_DIR') else
+                                      os.path.join(os.environ['LEDGER_DIR'], 'thesis', 'beliefs.json'), encoding='utf-8')).get('ids') or [])
+        except (OSError, ValueError, AttributeError):
+            pass
+        _DICT = ids
+    return _DICT
+
+
+def clean_hits(hits):
+    """hits[{to, dir}] — to가 지표 사전(core/thesis/indicators.json·비공개 B#) 밖이면 버림, dir은 +|-."""
+    ok = _dict_ids()
+    out = []
+    for h in hits or []:
+        if isinstance(h, dict) and h.get('to') in ok and h.get('dir') in ('+', '-') and {'to': h['to'], 'dir': h['dir']} not in out:
+            out.append({'to': h['to'], 'dir': h['dir']})
+    return out
+
+
+def evid(days=7, until=None):
+    """논리 카드용 — 지난 days일 카드 hits를 지표 id별로 {plus, minus, top}(top = w 가장 큰 카드 id)."""
+    hi = until or now()
+    cards = get_cards(since=(hi - dt.timedelta(days=days)).isoformat(), until=hi.isoformat())
+    out = {}
+    for c in cards:
+        for h in c.get('hits') or []:
+            e = out.setdefault(h['to'], {'plus': 0, 'minus': 0, 'top': None, '_w': -1})
+            e['plus' if h['dir'] == '+' else 'minus'] += 1
+            if (c.get('w') or 0) > e['_w']:
+                e['_w'], e['top'] = c.get('w') or 0, c['id']
+    for e in out.values():
+        e.pop('_w', None)
+    return out
+
+
 def _norm_card(c, ev=None):
     c = dict(c)
     if not c.get('event_id'):
@@ -192,6 +269,8 @@ def _norm_card(c, ev=None):
     c.setdefault('valid_until', None)
     c['private'] = True
     c.setdefault('made_at', now().isoformat(timespec='seconds'))
+    c['w'] = card_weight(c)          # 코드가 매김(LLM 아님) — WEIGHTS.md 등급×화자×나이
+    c['hits'] = clean_hits(c.get('hits'))
     c.setdefault('by', 'claude')
     _norm_brief(c, typed)
     return c
@@ -414,7 +493,12 @@ def build_digest(when='am', day=None):
         raise ValueError('때는 am·pm·week')
     day = day or now().date().isoformat()
     lo, hi = (_at(day, s) for s in WINDOWS[when])
-    cards = [c for c in get_cards(since=lo.isoformat(), until=hi.isoformat())]
+    key = f'{day}-{when}'
+    # 메움 카드(backfill_for)는 쓴 시각이 아니라 메운 묶음에 넣는다(12/8 점선면-2: 12/7 메움 27장이 12/8 am으로 밀려 12/7 묶음이 0장으로 남음)
+    cards = [c for c in get_cards(since=lo.isoformat(), until=hi.isoformat()) if c.get('backfill_for') in (None, '', key) or when == 'week']
+    if when != 'week':
+        have = {c['id'] for c in cards}
+        cards += [c for c in get_cards(since=(lo - dt.timedelta(days=3)).isoformat()) if c.get('backfill_for') == key and c['id'] not in have]
     cards.sort(key=lambda c: (rank({'grade': c.get('grade'), 'kind': c.get('kind'),
                                      'metrics': {'tier': 'hankyung_paid' if c.get('src_key') == 'hankyung' else
                                                  ('neighbor_blog' if str(c.get('src_key')).startswith('blog:') else None)}}),
@@ -641,6 +725,7 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
     evs = {e['id']: e for e in ledger.get_events(since=(now() - dt.timedelta(days=14)).date().isoformat())}
     added = used = 0
     errs = []
+    refill = set()   # 메움 카드가 들어온 묶음 — 다시 만든다
     for f in sorted(glob.glob(os.path.join(inbox, '*'))):
         if os.path.isdir(f) or f.endswith('.err') or os.path.basename(f).startswith('.'):
             continue
@@ -658,6 +743,7 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
                 if isinstance(cards, dict):
                     cards = cards.get('cards') or []
                 added += put_cards(cards, evs)
+                refill |= {c.get('backfill_for') for c in cards if isinstance(c, dict) and c.get('backfill_for')}
             else:
                 continue
             os.makedirs(done, exist_ok=True)
@@ -673,6 +759,11 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
                     'title': e.get('title'), 'link': e.get('link'), 'path': (e.get('metrics') or {}).get('path'),
                     'summary': e.get('summary'), 'known_at': e['known_at']} for e in rows]}
     json.dump(q, open(os.path.join(qdir, 'latest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    for k in sorted(refill):
+        try:
+            build_digest(k[11:], k[:10])
+        except (ValueError, IndexError):
+            pass
     src = share_dir()
     cut = (now() - dt.timedelta(days=keep_days)).date().isoformat()
     copied = 0
@@ -687,6 +778,22 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
         if os.path.basename(f)[:10] < cut:
             os.remove(f)
     return {'cards_added': added, 'used_added': used, 'bad': errs, 'queue': len(rows), 'digests_copied': copied}
+
+
+def zero_letter(d):
+    """묶음 카드 0장 → 허브 core/signal/hq/inbox 편지(급함 즉시). 같은 묶음은 한 번만(12/8 점선면-2 — 12/3 pm~12/7 0장이 나흘 아무도 몰랐음)."""
+    hub = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    box = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    key = f'{d["date"]}-{d["when"]}'
+    if glob.glob(os.path.join(box, f'*-digest-0장-{key}.md')) or glob.glob(os.path.join(box, 'done', f'*-digest-0장-{key}.md')):
+        return None
+    os.makedirs(box, exist_ok=True)
+    p = os.path.join(box, now().strftime('%Y%m%d-%H%M') + f'-digest-0장-{key}.md')
+    open(p, 'w', encoding='utf-8').write(
+        f'# 소화 묶음 0장 — {key}\n\n- 보낸 곳: 서버(digest-build)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
+        f'- 할 일: 카드 쓰기 회차(소화 am·pm)가 돌았는지·seoks-ledger digest/inbox에 푸시됐는지(inbox/bad 포함) 확인 → 빠졌으면 메움 카드(backfill_for: "{key}")로. 메움 카드가 들어오면 digest-sync가 이 묶음을 다시 만든다.\n\n'
+        f'- 창: {d["from"]} ~ {d["to"]}\n')
+    return p
 
 
 def main():
@@ -718,6 +825,8 @@ def main():
             when = 'week' if n.weekday() == 5 and 6 <= n.hour <= 9 else ('am' if n.hour < 12 else 'pm')
         d = build_digest(when, a.date)
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False))
+        if not d['n'] and not a.date:
+            print('편지', zero_letter(d))
     elif a.cmd == 'sync':
         r = sync(a.repo, hours=a.hours)
         print('digest-sync', json.dumps(r, ensure_ascii=False))
