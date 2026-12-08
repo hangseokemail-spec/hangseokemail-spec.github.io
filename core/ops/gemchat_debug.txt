@@ -1,10 +1,6 @@
 == pull
-gemchat: 보냄 0 [] · 받음 1 ['20261208-통로시험']
+gemchat: 보냄 0 [] · 받음 0 []
 == status
- M core/agents/gemchat/state.json
  M core/ops/gemchat_debug.txt
-?? "core/agents/gemchat/out/20261208-\355\206\265\353\241\234\354\213\234\355\227\230.md"
-?? core/agents/gemchat/out/_eval.jsonl
-?? "core/signal/hq/inbox/20261208-1851-gemchat-\352\262\260\352\263\274.md"
 == runner state
 "없음"
