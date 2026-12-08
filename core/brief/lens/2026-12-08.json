@@ -1,0 +1,2317 @@
+{
+ "date": "2026-12-08",
+ "updated": "2026-12-08T20:02+09:00",
+ "headline": "첫 장부다. AI 주가는 이익이 아니라 신뢰와 금리 때문에 눌렸고 수주·전력·건설 같은 실물은 버틴다. 다만 돈을 대는 쪽 현금흐름이 적자라, 반등이 추세가 되려면 이번 주 FOMC·엔비디아 10-Q·마이크론을 넘어야 한다.",
+ "changes": [
+  {
+   "ref": "t1",
+   "line": "새로 세움: AI 주가 급락은 배수 축소이고, 이익·수주 숫자는 아직 버틴다."
+  },
+  {
+   "ref": "t2",
+   "line": "새로 세움: 미국 전력망 병목과 BAAJA가 전력 인프라 투자를 길게 끈다."
+  },
+  {
+   "ref": "t3",
+   "line": "새로 세움: 강한 실물 때문에 긴축이 길어지고, 금리 5%와 강달러가 반등의 천장이다."
+  },
+  {
+   "ref": "t4",
+   "line": "새로 세움: OPEC 결속 약화와 할인 경쟁으로 2027년 유가는 하방이다."
+  },
+  {
+   "ref": "t5",
+   "line": "새로 세움: AI 투자 재원이 영업현금에서 외부 조달로 넘어갔다."
+  },
+  {
+   "ref": "t6",
+   "line": "새로 세움(약함): 가상자산이 이번 위험회피 국면의 약한 고리다."
+  },
+  {
+   "ref": "t7",
+   "line": "새로 세움(약함): 불신은 엔비디아에 몰리고 돈은 부품·현금흐름·방어로 흩어진다."
+  },
+  {
+   "ref": "c1",
+   "line": "충돌 등록: 반등은 바닥인가 되돌림인가. 10-Q 지연으로 지금은 되돌림 쪽이 단단하다."
+  },
+  {
+   "ref": "c2",
+   "line": "충돌 등록: 물가의 성격과 달러 방향. 단기 숫자는 수요·강달러 쪽이다."
+  },
+  {
+   "ref": "c3",
+   "line": "충돌 등록: 미국 전기차 반등의 해석. 11월 리튬 추가 하락으로 기저효과 쪽이 우세하다."
+  },
+  {
+   "ref": "c4",
+   "line": "충돌 등록: 방어주 순환매가 이어질지. 아직 판가름 나지 않았다."
+  }
+ ],
+ "theses": [
+  {
+   "id": "t1",
+   "name": "AI 주가와 실물의 괴리",
+   "claim": "11월 AI·반도체 급락은 이익이 꺾여서가 아니라 배수(PER)가 눌린 것이고, 공급망의 수주·수출·건설 숫자는 아직 꺾이지 않았다.",
+   "chain": [
+    {
+     "step": "필라델피아 반도체 지수는 6월 고점에서 42.5% 빠졌고, 엔비디아는 10월 초부터 11월 20일까지 47.5% 내렸다.",
+     "ev": [
+      {
+       "card": "20261123-b1003f",
+       "src": "하나증권 · 극대화된 공포심리",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/industry/47161",
+       "n": "n8",
+       "what": "필반 지수 6월 말 고점 대비 하락폭",
+       "value": "42.5",
+       "unit": "%",
+       "period": "2026-06 고점~2026-11-20",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261130-b5bcbb",
+       "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/invest/41002",
+       "n": "n5",
+       "what": "엔비디아 주가 하락률(10/6~11/20)",
+       "value": "47.5",
+       "unit": "%",
+       "period": "2026-10-06~11-20",
+       "kind": "actual",
+       "p": 17
+      }
+     ]
+    },
+    {
+     "step": "같은 기간 엔비디아의 FY28 이익 전망은 4.6% 올랐고, 분기 매출 1,158억달러에 다음 분기 가이던스는 1,300억달러다. 주가 하락은 전부 배수 축소에서 나왔다.",
+     "ev": [
+      {
+       "card": "20261130-b5bcbb",
+       "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/invest/41002",
+       "n": "n4",
+       "what": "엔비디아 FY28 EPS 컨센서스 변화(10/6~11/20)",
+       "value": "4.6",
+       "unit": "%",
+       "period": "2026-10-06~11-20",
+       "kind": "actual",
+       "p": 17
+      },
+      {
+       "card": "20261130-b5bcbb",
+       "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/invest/41002",
+       "n": "n2",
+       "what": "엔비디아 FQ3 매출",
+       "value": "1,158",
+       "unit": "억달러",
+       "period": "FQ3(10/25 종료)",
+       "kind": "actual",
+       "p": 17
+      },
+      {
+       "card": "20261130-b5bcbb",
+       "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/invest/41002",
+       "n": "n3",
+       "what": "엔비디아 FQ4 매출 가이던스",
+       "value": "1,300",
+       "unit": "억달러",
+       "period": "FQ4",
+       "kind": "estimate",
+       "p": 17
+      }
+     ]
+    },
+    {
+     "step": "공급망 선행 지표도 강하다. 엔비디아 공급 약정금이 전기보다 40% 늘었고, 한국 메모리 수출은 1년 전보다 232% 많다. 전력기기 수주는 매출의 2.15배이고, 미국 데이터센터 건설 지출은 1,052억달러다.",
+     "ev": [
+      {
+       "card": "20261123-442ff2",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/daily/38251",
+       "n": "n3",
+       "what": "엔비디아 공급 약정금 전기 대비 증가율",
+       "value": "40",
+       "unit": "%",
+       "period": "3Q 실적 발표",
+       "kind": "actual",
+       "p": 2
+      },
+      {
+       "card": "20261123-b1003f",
+       "src": "하나증권 · 극대화된 공포심리",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/industry/47161",
+       "n": "n2",
+       "what": "메모리 수출 전년 동월 대비 증가율",
+       "value": "232",
+       "unit": "%",
+       "period": "2026년 11월 1~20일",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261123-442ff2",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/daily/38251",
+       "n": "n8",
+       "what": "Powell Industries 전체 Book-to-bill",
+       "value": "2.15",
+       "unit": "배",
+       "period": "Q4FY26",
+       "kind": "actual",
+       "p": 3
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n8",
+       "what": "미국 데이터센터 건설 지출",
+       "value": "1,052",
+       "unit": "억달러",
+       "period": "2026-10",
+       "kind": "actual",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "step": "그래서 값이 싸졌다. 반도체 PER은 역사 평균보다 40% 할인됐고, 메모리 대형주 PBR 1.05배는 과거 바닥 0.8배에 가깝다.",
+     "ev": [
+      {
+       "card": "20261201-0e9829",
+       "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/invest/41014",
+       "n": "n5",
+       "what": "반도체 PER의 역사 평균 대비 할인율",
+       "value": "40",
+       "unit": "%",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 11
+      },
+      {
+       "card": "20261123-b1003f",
+       "src": "하나증권 · 극대화된 공포심리",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/industry/47161",
+       "n": "n12",
+       "what": "삼성전자·SK하이닉스 현재 PBR",
+       "value": "1.05",
+       "unit": "배",
+       "period": "2026-11-20",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261123-b1003f",
+       "src": "하나증권 · 극대화된 공포심리",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/industry/47161",
+       "n": "n13",
+       "what": "2010년 이후 메모리 대형주 PBR 저점",
+       "value": "0.8",
+       "unit": "배",
+       "period": "2010년 이후",
+       "kind": "actual",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "결론: 숫자로 확인된 것은 '이익은 아직 멀쩡하다'까지다. 흔들린 것은 엔비디아 경영·회계에 대한 신뢰와 할인율이고, 이 둘이 풀렸다는 증거는 아직 없다.",
+     "ev": []
+    }
+   ],
+   "strength": 62,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261123-442ff2",
+    "20261123-b1003f",
+    "20261130-b5bcbb",
+    "20261201-0e9829",
+    "20261207-34612c",
+    "20261207-14c63e"
+   ],
+   "counter": {
+    "claim": "돈을 내는 쪽은 약하다. 오픈AI 연환산 매출은 500억달러에서 석 달째 제자리로 내부 전망에 20% 못 미쳤다. 엔비디아는 10-Q 제출 지연을 신고해 하루에 7.8% 빠졌다. 과거 반도체 하강기에는 이익 추정이 평균 44.5% 깎였다.",
+    "ev": [
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/daily/38413",
+      "n": "n1",
+      "what": "오픈AI 11월 말 연환산 매출",
+      "value": "500",
+      "unit": "억달러",
+      "period": "2026-11말",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/daily/38413",
+      "n": "n2",
+      "what": "오픈AI 매출의 내부 4분기 전망 대비 미달 폭",
+      "value": "20",
+      "unit": "%",
+      "period": "4Q26",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/daily/38413",
+      "n": "n3",
+      "what": "엔비디아 금요일 정규장 하락률",
+      "value": "7.8",
+      "unit": "%",
+      "period": "2026-12-04",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261130-b5bcbb",
+      "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+      "date": "2026-11-30",
+      "url": "https://stock.naver.com/research/invest/41002",
+      "n": "n11",
+      "what": "과거 9차례 하강기 이익 하향률",
+      "value": "44.5",
+      "unit": "%",
+      "period": "과거 평균",
+      "kind": "actual",
+      "p": 3
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "엔비디아 10-Q 제출과 재무제표 수정 여부",
+     "threshold": "수정 없이 제출하면 유지, 수정이 나오거나 계속 미제출이면 약해짐",
+     "by": "2026-12"
+    },
+    {
+     "what": "마이크론 12/18 매출 가이던스",
+     "threshold": "615억달러 안팎과 마진 유지",
+     "by": "2026-12"
+    },
+    {
+     "what": "반도체 이익 추정치 방향",
+     "threshold": "2주 연속 하향이면 '이익은 멀쩡하다'는 전제가 깨짐",
+     "by": "2027-01"
+    }
+   ],
+   "today": "첫 등재. 여섯 장이 같은 방향을 가리킨다.",
+   "src": [
+    {
+     "card": "20261123-442ff2",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261123-b1003f",
+     "src": "하나증권 · 극대화된 공포심리",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261130-b5bcbb",
+     "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+     "date": "2026-11-30"
+    },
+    {
+     "card": "20261201-0e9829",
+     "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+     "date": "2026-12-01"
+    },
+    {
+     "card": "20261207-34612c",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261207-14c63e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+     "date": "2026-12-07"
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "name": "전력망 병목과 BAAJA",
+   "claim": "미국 AI 데이터센터의 진짜 병목은 발전소가 아니라 송전·계통 연계이고, BAAJA 입법이 전력망·현장 발전·장기 전력계약 투자를 AI 주가와 따로 길게 끌고 간다.",
+   "chain": [
+    {
+     "step": "전력망에 붙겠다고 줄 선 발전·저장 용량이 2,061GW로, 지금 가동 중인 1,342GW보다 많다.",
+     "ev": [
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n3",
+       "what": "2025년 미국 전력망 연계 신청 대기 발전 용량",
+       "value": "2,061",
+       "unit": "GW",
+       "period": "2025년",
+       "kind": "actual",
+       "p": 3
+      },
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n4",
+       "what": "2025년 미국 가동 중 발전 용량",
+       "value": "1,342",
+       "unit": "GW",
+       "period": "2025년",
+       "kind": "actual",
+       "p": 3
+      },
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n5",
+       "what": "미국 발전·저장 계통 연계 대기 규모",
+       "value": "2,061",
+       "unit": "GW",
+       "period": "2025년 말",
+       "kind": "actual",
+       "p": 14
+      }
+     ]
+    },
+    {
+     "step": "반면 송전선 신설은 2016년 2,800마일에서 2025년 1,000마일로 줄었다. AI 데이터센터는 한 해 13GW씩 새로 들어서는데 길이 안 깔린다.",
+     "ev": [
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n3",
+       "what": "FERC 집계 연간 송전망 설치(2016년)",
+       "value": "2,800",
+       "unit": "마일",
+       "period": "2016",
+       "kind": "actual",
+       "p": 4
+      },
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n4",
+       "what": "FERC 집계 연간 송전망 설치(2025년)",
+       "value": "1,000",
+       "unit": "마일",
+       "period": "2025",
+       "kind": "actual",
+       "p": 4
+      },
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n2",
+       "what": "AI 데이터센터 연간 신규 설치량",
+       "value": "13",
+       "unit": "GW",
+       "period": "2026E",
+       "kind": "estimate",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "step": "부족은 가격과 대기 줄로 나타난다. PJM 용량경매 낙찰가는 333$/MW-day까지 올랐고, 연계가 빠른 텍사스 ERCOT에는 대형부하 신청이 474GW 몰렸다.",
+     "ev": [
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n6",
+       "what": "PJM 용량경매(BRA) 낙찰가 최고",
+       "value": "333",
+       "unit": "$/MW-day",
+       "period": "27/28 인도연도",
+       "kind": "actual",
+       "p": 16
+      },
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n8",
+       "what": "ERCOT 대형부하 연계 신청 규모",
+       "value": "474",
+       "unit": "GW",
+       "period": "2026",
+       "kind": "actual",
+       "p": 17
+      }
+     ]
+    },
+    {
+     "step": "BAAJA는 인허가를 줄이고 전력망 비용을 데이터센터에 지운다. 그러자 망을 기다리지 않고 전력을 직접 구하는 움직임이 나온다. 연료전지 4.3GW 발주, 원전 PPA 2.6GW, 전력기기 상업용 수주잔고 358% 증가가 그 예다.",
+     "ev": [
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n5",
+       "what": "SpaceX가 블룸에너지에 낸 연료전지 발주",
+       "value": "4.3",
+       "unit": "GW",
+       "period": "2026-12 주간",
+       "kind": "actual",
+       "p": 3
+      },
+      {
+       "card": "20261208-6e377e",
+       "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+       "date": "2026-12-08",
+       "url": "https://stock.naver.com/research/industry/47449",
+       "n": "n10",
+       "what": "비스트라 Meta 원전 PPA 규모",
+       "value": "2.6",
+       "unit": "GW",
+       "period": "2026.01 체결, 20년",
+       "kind": "actual",
+       "p": 25
+      },
+      {
+       "card": "20261123-442ff2",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/daily/38251",
+       "n": "n9",
+       "what": "Powell 상업용(데이터센터 포함) 수주잔고 증가율",
+       "value": "358",
+       "unit": "%",
+       "period": "FY26",
+       "kind": "actual",
+       "p": 3
+      }
+     ]
+    },
+    {
+     "step": "결론: 전력망 시공·발전설비·현장 전원 수요는 AI 주가가 흔들려도 대기 물량이 받쳐 길게 간다.",
+     "ev": []
+    }
+   ],
+   "strength": 72,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261208-6e377e",
+    "20261207-34612c",
+    "20261123-442ff2",
+    "20261207-14c63e",
+    "20261123-5a5c9d"
+   ],
+   "counter": {
+    "claim": "비용 자기부담은 양날이다. 알파벳조차 분기 FCF가 91억달러 적자인데 전력 비용까지 얹으면 증설 단가가 오른다. 474GW 신청도 착공이 아니라 신청일 뿐이고, 주정부 인허가는 오히려 강해지고 있다.",
+    "ev": [
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n3",
+      "what": "알파벳 3분기 FCF 적자",
+      "value": "91",
+      "unit": "억달러",
+      "period": "3Q26",
+      "kind": "actual",
+      "p": 13
+     },
+     {
+      "card": "20261208-6e377e",
+      "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+      "date": "2026-12-08",
+      "url": "https://stock.naver.com/research/industry/47449",
+      "n": "n8",
+      "what": "ERCOT 대형부하 연계 신청 규모",
+      "value": "474",
+      "unit": "GW",
+      "period": "2026",
+      "kind": "actual",
+      "p": 17
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "BAAJA 대통령 서명 뒤 데이터센터 투자 발표",
+     "threshold": "발표가 다시 늘지 않으면 약해짐",
+     "by": "2027-03"
+    },
+    {
+     "what": "FERC 연간 송전선 신설",
+     "threshold": "2016년 수준(2,800마일) 쪽으로 회복하는지",
+     "by": "2027-12"
+    },
+    {
+     "what": "주 단위 데이터센터 규제·모라토리엄, PJM 용량가격 상한 연장",
+     "threshold": "확산·연장되면 약해짐",
+     "by": "2027-06"
+    }
+   ],
+   "today": "첫 등재. 유진 전력 리포트가 권역별 숫자를 더했다.",
+   "src": [
+    {
+     "card": "20261208-6e377e",
+     "src": "유진투자증권 · 황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
+     "date": "2026-12-08"
+    },
+    {
+     "card": "20261207-34612c",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261123-442ff2",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261207-14c63e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261123-5a5c9d",
+     "src": "하나증권 · 의미있는 변화 누적",
+     "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "name": "강한 실물, 길어지는 긴축",
+   "claim": "미국 실물이 예상보다 강해 12월 25bp 인상은 기정사실이고, 다시 5%를 넘은 장기금리와 강달러가 주식 반등의 천장을 누른다.",
+   "chain": [
+    {
+     "step": "11월 ISM 제조업 55.4, 서비스업 55.8에 구인건수 773.9만건이다. 자본재 수주도 예상 0.7%를 넘는 1.2% 증가였고, 자동차를 뺀 소매판매는 0.6% 늘었다.",
+     "ev": [
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n1",
+       "what": "미국 ISM 제조업지수",
+       "value": "55.4",
+       "unit": "pt",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 2
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n2",
+       "what": "미국 ISM 서비스업지수",
+       "value": "55.8",
+       "unit": "pt",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 2
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n4",
+       "what": "미국 JOLTS 구인건수",
+       "value": "773.9",
+       "unit": "만건",
+       "period": "2026-10",
+       "kind": "actual",
+       "p": 8
+      },
+      {
+       "card": "20261201-17ac4a",
+       "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/economy/14081",
+       "n": "n13",
+       "what": "미국 비국방 자본재 수주 전월비",
+       "value": "1.2",
+       "unit": "%",
+       "period": "2026년 10월",
+       "kind": "actual",
+       "p": 21
+      },
+      {
+       "card": "20261201-17ac4a",
+       "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/economy/14081",
+       "n": "n14",
+       "what": "비국방 자본재 수주 시장 예상치",
+       "value": "0.7",
+       "unit": "%",
+       "period": "2026년 10월",
+       "kind": "estimate",
+       "p": 21
+      },
+      {
+       "card": "20261123-30da9e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/invest/40896",
+       "n": "n4",
+       "what": "미국 10월 자동차 제외 소매판매 전월비",
+       "value": "0.6",
+       "unit": "%",
+       "period": "2026-10",
+       "kind": "actual",
+       "p": 2
+      }
+     ]
+    },
+    {
+     "step": "물가도 식지 않았다. 10월 근원 PCE는 3.3%다. 선물시장은 12월 25bp 인상 확률을 96%로 본다.",
+     "ev": [
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n13",
+       "what": "10월 근원 PCE 상승률",
+       "value": "3.3",
+       "unit": "%",
+       "period": "2026-10 YoY",
+       "kind": "actual",
+       "p": 24
+      },
+      {
+       "card": "20261207-d9623c",
+       "src": "SK증권 · [Market Nowcast] 압축장세",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38413",
+       "n": "n4",
+       "what": "선물시장의 12월 25bp 인상 확률",
+       "value": "96",
+       "unit": "%",
+       "period": "2026-12 FOMC",
+       "kind": "estimate",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "금리 움직임이 바뀌었다. 11월 셋째 주에는 위험회피로 10년물이 9.1bp 내렸는데, 12월 첫 주에는 2년물이 17.3bp 뛰었다. 10년물 입찰 금리는 5.020%, 달러지수는 105다.",
+     "ev": [
+      {
+       "card": "20261123-30da9e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/invest/40896",
+       "n": "n9",
+       "what": "미국 10년 국채금리 주간 하락폭",
+       "value": "9.1",
+       "unit": "bp",
+       "period": "2026-11 셋째 주",
+       "kind": "actual",
+       "p": 8
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n5",
+       "what": "미국 국채 2년 금리 주간 상승폭",
+       "value": "17.3",
+       "unit": "bp",
+       "period": "2026-12 첫째 주",
+       "kind": "actual",
+       "p": 8
+      },
+      {
+       "card": "20261207-d9623c",
+       "src": "SK증권 · [Market Nowcast] 압축장세",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38413",
+       "n": "n11",
+       "what": "직전 미국 10년물 국채 입찰 금리",
+       "value": "5.020",
+       "unit": "%",
+       "period": "직전 입찰",
+       "kind": "actual",
+       "p": 23
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n11",
+       "what": "달러화지수",
+       "value": "105",
+       "unit": "pt",
+       "period": "2026-12-04",
+       "kind": "actual",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "step": "결론: 인상 자체는 가격에 들어 있다. 변수는 점도표의 2027년 경로와 11월 CPI이고, 이것이 t1의 배수 되돌림 폭을 정한다.",
+     "ev": []
+    }
+   ],
+   "strength": 75,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261123-30da9e",
+    "20261207-14c63e",
+    "20261207-d9623c",
+    "20261203-5bb17a",
+    "20261201-17ac4a"
+   ],
+   "counter": {
+    "claim": "물가 초과분의 90%는 에너지 공급 충격이라는 분석이 있고 브렌트유는 한 달에 12.5% 내렸다. 주택시장 지수 25와 소형 은행 파산은 연준이 세게 올리기 어렵다는 쪽 근거다.",
+    "ev": [
+     {
+      "card": "20261201-17ac4a",
+      "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/economy/14081",
+      "n": "n12",
+      "what": "헤드라인 PCE 초과 인플레이션 중 공급 충격 비중(세인트루이스 연은)",
+      "value": "90",
+      "unit": "%",
+      "period": "2026년 10월",
+      "kind": "actual",
+      "p": 18
+     },
+     {
+      "card": "20261123-30da9e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+      "date": "2026-11-23",
+      "url": "https://stock.naver.com/research/invest/40896",
+      "n": "n11",
+      "what": "브렌트유 한 달 하락률",
+      "value": "12.5",
+      "unit": "%",
+      "period": "2026-10~11",
+      "kind": "actual",
+      "p": 8
+     },
+     {
+      "card": "20261123-442ff2",
+      "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+      "date": "2026-11-23",
+      "url": "https://stock.naver.com/research/daily/38251",
+      "n": "n13",
+      "what": "미국 주택시장 지수",
+      "value": "25",
+      "unit": "pt",
+      "period": "2026-11",
+      "kind": "actual",
+      "p": 3
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n10",
+      "what": "유나이티드피델리티은행 총자산",
+      "value": "59",
+      "unit": "억달러",
+      "period": "2026-09 말",
+      "kind": "actual",
+      "p": 5
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "12월 FOMC 점도표의 2027년 인상 횟수",
+     "threshold": "2회 이하면 부담 완화, 2회를 넘으면 강해짐",
+     "by": "2026-12"
+    },
+    {
+     "what": "11월 CPI",
+     "threshold": "전년비 3.7%, 근원 2.9%를 넘는지",
+     "by": "2026-12"
+    },
+    {
+     "what": "미국 국채 금리",
+     "threshold": "10년물 5.15%, 2년물 4.88% 돌파 여부",
+     "by": "2026-12"
+    }
+   ],
+   "today": "첫 등재. 신한 12/4 주간이 '안전자산 강보합'에서 '단기금리 급등'으로 바뀐 것을 보여 줬다.",
+   "src": [
+    {
+     "card": "20261123-30da9e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261207-14c63e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261207-d9623c",
+     "src": "SK증권 · [Market Nowcast] 압축장세",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261203-5bb17a",
+     "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+     "date": "2026-12-03"
+    },
+    {
+     "card": "20261201-17ac4a",
+     "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+     "date": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "name": "OPEC 균열과 유가 하방",
+   "claim": "산유국이 감산 공조 대신 점유율 싸움으로 돌아서고 미국 메이저가 해외 증산에 나서면서, 2027년 유가는 아래로 눌릴 가능성이 크다.",
+   "chain": [
+    {
+     "step": "사우디의 아시아향 공식판매가 할인이 12월 -7.0달러에서 1월 -8달러로 깊어졌다. 이라크 수출도 329.2만b/d로 회복해 할인 경쟁에 붙었다.",
+     "ev": [
+      {
+       "card": "20261130-4ea064",
+       "src": "하나증권 · 미국의 다음 타겟은 OPEC이다",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/industry/47305",
+       "n": "n10",
+       "what": "사우디 12월 아랍라이트 OSP",
+       "value": "-7.0",
+       "unit": "달러/배럴",
+       "period": "2026-12",
+       "kind": "actual",
+       "p": 4
+      },
+      {
+       "card": "20261207-72750f",
+       "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/industry/47432",
+       "n": "n1",
+       "what": "사우디 1월 아시아향 OSP(Arab Light) 할인 폭",
+       "value": "-8",
+       "unit": "달러/배럴",
+       "period": "2027-01",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261207-72750f",
+       "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/industry/47432",
+       "n": "n2",
+       "what": "이라크 11월 원유 수출량",
+       "value": "329.2",
+       "unit": "만b/d",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "미국 메이저는 셰일 대신 해외로 간다. 셰브런은 이라크 Qurna-2 지분 75%를 넘겨받기로 했고, 2027년 미국 투자를 23% 줄이는 대신 해외에 103억달러를 쓴다.",
+     "ev": [
+      {
+       "card": "20261130-4ea064",
+       "src": "하나증권 · 미국의 다음 타겟은 OPEC이다",
+       "date": "2026-11-30",
+       "url": "https://stock.naver.com/research/industry/47305",
+       "n": "n4",
+       "what": "셰브런이 인수하기로 한 Qurna-2 지분",
+       "value": "75",
+       "unit": "%",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261207-72750f",
+       "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/industry/47432",
+       "n": "n5",
+       "what": "셰브론 2027년 미국 투자 증감률",
+       "value": "23",
+       "unit": "% 감소",
+       "period": "2027E",
+       "kind": "estimate",
+       "p": 1
+      },
+      {
+       "card": "20261207-72750f",
+       "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/industry/47432",
+       "n": "n4",
+       "what": "셰브론 2027년 해외 투자 계획",
+       "value": "103",
+       "unit": "억달러",
+       "period": "2027E",
+       "kind": "estimate",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "이 증산을 OPEC 쿼터가 막으니 미국이 이라크·베네수엘라에 탈퇴를 권한다는 보도가 나왔다. IEA는 2027년 공급 초과를 하루 380만배럴로 본다.",
+     "ev": [
+      {
+       "card": "20261123-30da9e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/invest/40896",
+       "n": "n12",
+       "what": "IEA 2027년 원유 공급 초과 전망",
+       "value": "380",
+       "unit": "만배럴/일",
+       "period": "2027E",
+       "kind": "estimate",
+       "p": 8
+      }
+     ]
+    },
+    {
+     "step": "가격은 이미 반응한다. 브렌트유는 한 달에 12.5% 내렸고, 두바이유와 WTI의 차이는 1.5달러로 좁혀졌다.",
+     "ev": [
+      {
+       "card": "20261123-30da9e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/invest/40896",
+       "n": "n11",
+       "what": "브렌트유 한 달 하락률",
+       "value": "12.5",
+       "unit": "%",
+       "period": "2026-10~11",
+       "kind": "actual",
+       "p": 8
+      },
+      {
+       "card": "20261207-72750f",
+       "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/industry/47432",
+       "n": "n3",
+       "what": "12/4 Dubai-WTI 가격 차",
+       "value": "1.5",
+       "unit": "달러/배럴",
+       "period": "2026-12-04",
+       "kind": "actual",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "결론: 유가 약세는 헤드라인 물가를 식혀 t3의 긴축 압력을 일부 덜어 주는 쪽으로 작용한다.",
+     "ev": []
+    }
+   ],
+   "strength": 66,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261130-4ea064",
+    "20261207-72750f",
+    "20261123-30da9e",
+    "20261207-14c63e"
+   ],
+   "counter": {
+    "claim": "지정학이 하단을 받친다. 하루 55만배럴 규모의 사우디 정유시설이 공격받았고 WTI는 주중 88달러까지 올랐다. 유가가 내려도 근원 PCE 3.3%는 따로 버틴다.",
+    "ev": [
+     {
+      "card": "20261130-4ea064",
+      "src": "하나증권 · 미국의 다음 타겟은 OPEC이다",
+      "date": "2026-11-30",
+      "url": "https://stock.naver.com/research/industry/47305",
+      "n": "n11",
+      "what": "후티가 공격한 라스타누라 정유시설 규모",
+      "value": "55",
+      "unit": "만배럴/일",
+      "period": "2026-11-25",
+      "kind": "actual",
+      "p": 4
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n14",
+      "what": "WTI 주중 고점",
+      "value": "88",
+      "unit": "달러",
+      "period": "2026-12 첫째 주",
+      "kind": "actual",
+      "p": 12
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n13",
+      "what": "10월 근원 PCE 상승률",
+      "value": "3.3",
+      "unit": "%",
+      "period": "2026-10 YoY",
+      "kind": "actual",
+      "p": 24
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "사우디 2월 아시아향 OSP",
+     "threshold": "할인을 줄이기 시작하면 약해짐",
+     "by": "2027-01"
+    },
+    {
+     "what": "이라크·베네수엘라의 OPEC 잔류와 쿼터 준수",
+     "threshold": "남아서 쿼터를 지키면 깨짐",
+     "by": "2027-06"
+    },
+    {
+     "what": "두바이유 가격",
+     "threshold": "2027년에도 89달러 위에서 버티면 경고",
+     "by": "2027-06"
+    }
+   ],
+   "today": "첫 등재. 하나증권 두 주간 리포트와 신한 주간이 같은 방향이다.",
+   "src": [
+    {
+     "card": "20261130-4ea064",
+     "src": "하나증권 · 미국의 다음 타겟은 OPEC이다",
+     "date": "2026-11-30"
+    },
+    {
+     "card": "20261207-72750f",
+     "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261123-30da9e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261207-14c63e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+     "date": "2026-12-07"
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "name": "AI 투자의 돈줄이 바뀌었다",
+   "claim": "AI 투자를 대는 쪽의 현금흐름이 적자로 돌아서 재원이 영업현금에서 외부 조달로 넘어갔고, 그래서 투자가 이어질지는 수요만큼이나 금리와 조달 여건에 달렸다.",
+   "chain": [
+    {
+     "step": "알파벳은 3분기에 영업현금 423억달러를 벌고 설비투자에 514억달러를 써 FCF가 91억달러 적자였다.",
+     "ev": [
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n1",
+       "what": "알파벳 3분기 영업현금흐름",
+       "value": "423",
+       "unit": "억달러",
+       "period": "3Q26",
+       "kind": "actual",
+       "p": 13
+      },
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n2",
+       "what": "알파벳 3분기 설비투자",
+       "value": "514",
+       "unit": "억달러",
+       "period": "3Q26",
+       "kind": "actual",
+       "p": 13
+      },
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n3",
+       "what": "알파벳 3분기 FCF 적자",
+       "value": "91",
+       "unit": "억달러",
+       "period": "3Q26",
+       "kind": "actual",
+       "p": 13
+      }
+     ]
+    },
+    {
+     "step": "중국도 같다. 알리바바·텐센트·바이두 합산 FCF는 2025년 1,700억위안 흑자에서 2026년 상반기 160억위안 적자로 바뀌었다.",
+     "ev": [
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n8",
+       "what": "알리바바·텐센트·바이두 합산 FCF(2025년 흑자)",
+       "value": "1,700",
+       "unit": "억위안",
+       "period": "2025",
+       "kind": "actual",
+       "p": 7
+      },
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n9",
+       "what": "같은 세 회사 합산 FCF(적자 전환)",
+       "value": "160",
+       "unit": "억위안",
+       "period": "1H26",
+       "kind": "actual",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "step": "최종 매출은 좁고 더디다. 프런티어 랩 매출의 44%가 코딩, 32%가 B2C 구독에 몰려 있다. 오픈AI 연환산 매출은 500억달러에서 멈춰 내부 전망에 20% 못 미쳤다.",
+     "ev": [
+      {
+       "card": "20261201-0e9829",
+       "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/invest/41014",
+       "n": "n10",
+       "what": "2026년 프런티어 랩 매출 중 코딩 비중",
+       "value": "44",
+       "unit": "%",
+       "period": "2026년",
+       "kind": "actual",
+       "p": 4
+      },
+      {
+       "card": "20261201-0e9829",
+       "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/invest/41014",
+       "n": "n11",
+       "what": "B2C 챗봇·에이전트 구독의 AI 매출 비중",
+       "value": "32",
+       "unit": "%",
+       "period": "2026년",
+       "kind": "actual",
+       "p": 5
+      },
+      {
+       "card": "20261207-d9623c",
+       "src": "SK증권 · [Market Nowcast] 압축장세",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38413",
+       "n": "n1",
+       "what": "오픈AI 11월 말 연환산 매출",
+       "value": "500",
+       "unit": "억달러",
+       "period": "2026-11말",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261207-d9623c",
+       "src": "SK증권 · [Market Nowcast] 압축장세",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38413",
+       "n": "n2",
+       "what": "오픈AI 매출의 내부 4분기 전망 대비 미달 폭",
+       "value": "20",
+       "unit": "%",
+       "period": "4Q26",
+       "kind": "actual",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "빈자리는 바깥 돈이 메운다. 앤트로픽 공모 813억달러, 스페이스X 조달 400억달러, 코어위브 담보대출 같은 조달이 다음 투자 재원이다.",
+     "ev": [
+      {
+       "card": "20261123-442ff2",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/daily/38251",
+       "n": "n5",
+       "what": "앤트로픽 공모액",
+       "value": "813",
+       "unit": "억달러",
+       "period": "IPO",
+       "kind": "actual",
+       "p": 2
+      },
+      {
+       "card": "20261203-5bb17a",
+       "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+       "date": "2026-12-03",
+       "url": "https://stock.naver.com/research/invest/41043",
+       "n": "n14",
+       "what": "스페이스X 자금 조달 규모",
+       "value": "400",
+       "unit": "억달러",
+       "period": "2026-12",
+       "kind": "actual",
+       "p": 26
+      }
+     ]
+    },
+    {
+     "step": "결론: 연준이 올리는 국면에서 외부 조달에 기대는 투자는 금리와 신용 여건에 민감하다. t1의 '강한 수주'가 유지되려면 이 돈줄이 막히지 않아야 한다.",
+     "ev": []
+    }
+   ],
+   "strength": 60,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261203-5bb17a",
+    "20261201-0e9829",
+    "20261207-d9623c",
+    "20261123-442ff2"
+   ],
+   "counter": {
+    "claim": "수요가 약한 것은 아니다. 구글 클라우드 매출은 1년 전보다 103% 늘었고 수주잔고는 5,610억달러다. 클라우드 3사의 2028년 매출 전망은 연초보다 65% 올랐다.",
+    "ev": [
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n6",
+      "what": "구글 클라우드 매출 증가율",
+      "value": "103",
+      "unit": "%",
+      "period": "3Q26 YoY",
+      "kind": "actual",
+      "p": 13
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n7",
+      "what": "구글 클라우드 수주잔고",
+      "value": "5,610",
+      "unit": "억달러",
+      "period": "3Q26",
+      "kind": "actual",
+      "p": 13
+     },
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/invest/41014",
+      "n": "n9",
+      "what": "클라우드 3사 2028년 매출 컨센서스 상향폭(연초 이후)",
+      "value": "65",
+      "unit": "%",
+      "period": "2028년 컨센서스",
+      "kind": "estimate",
+      "p": 4
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "4분기 실적의 하이퍼스케일러 설비투자 가이던스",
+     "threshold": "재조정이면 유지, 역성장이면 t1까지 흔들림",
+     "by": "2027-02"
+    },
+    {
+     "what": "오픈AI·앤트로픽 연환산 매출",
+     "threshold": "다시 늘면 약해짐, 역성장하면 강해짐",
+     "by": "2027-03"
+    },
+    {
+     "what": "AI 기업 담보대출·회사채 조달 여건",
+     "threshold": "흥행이 이어지는지, 금리가 벌어지는지",
+     "by": "2027-03"
+    }
+   ],
+   "today": "첫 등재. 제미나이가 짚은 '상류는 강한데 하류가 약하다'를 조달 문제로 좁혀 세웠다.",
+   "src": [
+    {
+     "card": "20261203-5bb17a",
+     "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+     "date": "2026-12-03"
+    },
+    {
+     "card": "20261201-0e9829",
+     "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+     "date": "2026-12-01"
+    },
+    {
+     "card": "20261207-d9623c",
+     "src": "SK증권 · [Market Nowcast] 압축장세",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261123-442ff2",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (11월 20일)",
+     "date": "2026-11-23"
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "name": "가상자산은 약한 고리",
+   "claim": "긴축 경계, 현물 ETF 자금 이탈, 암호 보안 우려가 겹친 가상자산은 이번 위험회피 국면에서 가장 약한 자산이고, 그 손실이 주식 쪽 위험 축소로 번질 수 있다.",
+   "chain": [
+    {
+     "step": "미국 비트코인 현물 ETF 순유출은 11월 셋째 주 무렵 29억달러에서 월 전체로는 62억달러가 됐다. 월말로 갈수록 빠져나가는 속도가 빨라졌다.",
+     "ev": [
+      {
+       "card": "20261123-30da9e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+       "date": "2026-11-23",
+       "url": "https://stock.naver.com/research/invest/40896",
+       "n": "n7",
+       "what": "11월 미국 비트코인 현물 ETF 누적 순유출",
+       "value": "29",
+       "unit": "억달러",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 11
+      },
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n12",
+       "what": "미국 비트코인 현물 ETF 순유출",
+       "value": "62",
+       "unit": "억달러",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 11
+      }
+     ]
+    },
+    {
+     "step": "12월 3일에는 장중 13%까지 밀렸다. 금리 인상 우려에 양자·AI발 암호체계 약점 우려와 레버리지 청산이 겹쳤다.",
+     "ev": [
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n13",
+       "what": "비트코인 장중 최대 낙폭",
+       "value": "13",
+       "unit": "%",
+       "period": "2026-12-03",
+       "kind": "actual",
+       "p": 11
+      }
+     ]
+    },
+    {
+     "step": "같은 주 2년물 금리가 17.3bp 뛰어, 이자가 없는 자산에는 불리한 환경이 이어진다.",
+     "ev": [
+      {
+       "card": "20261207-14c63e",
+       "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/invest/41064",
+       "n": "n5",
+       "what": "미국 국채 2년 금리 주간 상승폭",
+       "value": "17.3",
+       "unit": "bp",
+       "period": "2026-12 첫째 주",
+       "kind": "actual",
+       "p": 8
+      }
+     ]
+    },
+    {
+     "step": "결론: 가상자산 손실이 커지면 기관이 다른 위험자산도 줄일 수 있다는 경로를 지켜볼 필요가 있다.",
+     "ev": []
+    }
+   ],
+   "strength": 45,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261123-30da9e",
+    "20261207-14c63e",
+    "20261207-d9623c"
+   ],
+   "counter": {
+    "claim": "주식으로 번졌다는 숫자는 아직 없다. 가상자산이 급락한 같은 주에 S&P 500은 3.1%, 필라델피아 반도체 지수는 14% 올랐다.",
+    "ev": [
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n9",
+      "what": "S&P 500 주간 상승률",
+      "value": "3.1",
+      "unit": "%",
+      "period": "2026-12 첫째 주",
+      "kind": "actual",
+      "p": 5
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n10",
+      "what": "필라델피아 반도체지수 주간 상승률",
+      "value": "14",
+      "unit": "%",
+      "period": "2026-12 첫째 주",
+      "kind": "actual",
+      "p": 5
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "미국 비트코인 현물 ETF 월간 자금 흐름",
+     "threshold": "12월에도 순유출이 이어지는지",
+     "by": "2027-01"
+    },
+    {
+     "what": "비트코인 단기 지지선",
+     "threshold": "5.0~5.1만달러 이탈 여부",
+     "by": "2026-12"
+    }
+   ],
+   "today": "첫 등재. 세 장이 받치지만 주식 전이는 아직 가설이다.",
+   "src": [
+    {
+     "card": "20261123-30da9e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+     "date": "2026-11-23"
+    },
+    {
+     "card": "20261207-14c63e",
+     "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261207-d9623c",
+     "src": "SK증권 · [Market Nowcast] 압축장세",
+     "date": "2026-12-07"
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "name": "불신은 엔비디아에, 돈은 흩어진다",
+   "claim": "불신은 엔비디아와 AI 대형주에 몰려 있고, 돈은 메모리·부품, 현금흐름이 단단한 대형주, 헬스케어 같은 방어 쪽으로 나뉘어 움직인다.",
+   "chain": [
+    {
+     "step": "11월 세계 증시는 6.2%, 미국은 5.8% 내렸고 돈은 IT에서 필수소비재·헬스케어로 옮겨 갔다.",
+     "ev": [
+      {
+       "card": "20261127-bac74a",
+       "src": "None · 12월 해외주식 탑픽 10선",
+       "date": "2026-11-27",
+       "url": "https://stock.naver.com/research/daily/38318",
+       "n": "n1",
+       "what": "세계 증시 전월 대비 등락",
+       "value": "6.2",
+       "unit": "% 하락",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 4
+      },
+      {
+       "card": "20261127-bac74a",
+       "src": "None · 12월 해외주식 탑픽 10선",
+       "date": "2026-11-27",
+       "url": "https://stock.naver.com/research/daily/38318",
+       "n": "n2",
+       "what": "미국 증시 전월 대비 등락",
+       "value": "5.8",
+       "unit": "% 하락",
+       "period": "2026-11",
+       "kind": "actual",
+       "p": 4
+      }
+     ]
+    },
+    {
+     "step": "6월 말부터 11월 27일까지 헬스케어는 16% 올랐고 필라델피아 반도체 지수는 35% 내렸다.",
+     "ev": [
+      {
+       "card": "20261201-ddc2e8",
+       "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/industry/47316",
+       "n": "n1",
+       "what": "미국 헬스케어 섹터 수익률(6/30~11/27)",
+       "value": "16",
+       "unit": "%",
+       "period": "2026-06-30~11-27",
+       "kind": "actual",
+       "p": 7
+      },
+      {
+       "card": "20261201-ddc2e8",
+       "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대",
+       "date": "2026-12-01",
+       "url": "https://stock.naver.com/research/industry/47316",
+       "n": "n2",
+       "what": "필라델피아 반도체지수 수익률(6/30~11/27)",
+       "value": "35",
+       "unit": "%",
+       "period": "2026-06-30~11-27",
+       "kind": "actual",
+       "p": 7
+      }
+     ]
+    },
+    {
+     "step": "12월 첫 주 반등에서도 순서가 갈렸다. 마이크론이 26.6%, 하드웨어 업종이 12.5% 오른 반면 엔비디아는 연초 대비 19.3% 하락 상태에서 12월 4일 하루에 7.8% 더 빠졌다.",
+     "ev": [
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n8",
+       "what": "마이크론 주간 상승률",
+       "value": "26.6",
+       "unit": "%",
+       "period": "2026-12-04 주간",
+       "kind": "actual",
+       "p": 1
+      },
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n2",
+       "what": "하드웨어 업종 주간 상승률(반도체 10.5, 장비 12.1과 비교)",
+       "value": "12.5",
+       "unit": "%",
+       "period": "2026-12-04 주간",
+       "kind": "actual",
+       "p": 10
+      },
+      {
+       "card": "20261207-34612c",
+       "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38411",
+       "n": "n10",
+       "what": "엔비디아 연초 대비 수익률",
+       "value": "19.3",
+       "unit": "% 하락",
+       "period": "2026 YTD",
+       "kind": "actual",
+       "p": 6
+      },
+      {
+       "card": "20261207-d9623c",
+       "src": "SK증권 · [Market Nowcast] 압축장세",
+       "date": "2026-12-07",
+       "url": "https://stock.naver.com/research/daily/38413",
+       "n": "n3",
+       "what": "엔비디아 금요일 정규장 하락률",
+       "value": "7.8",
+       "unit": "%",
+       "period": "2026-12-04",
+       "kind": "actual",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "step": "결론: 시장 전체가 무너진 것이 아니라 고르는 기준이 바뀌었다. 지금 기준은 현금흐름 흑자와 공급 부족 속의 가격 결정력이다.",
+     "ev": []
+    }
+   ],
+   "strength": 50,
+   "status": "new",
+   "since": "2026-12-08",
+   "cards": [
+    "20261127-bac74a",
+    "20261201-ddc2e8",
+    "20261207-34612c",
+    "20261207-d9623c"
+   ],
+   "counter": {
+    "claim": "빠질 때는 메모리도 같이 빠졌다. 11월 셋째 주 마이크론은 한 주에 23.6% 내렸다. 방어주도 싸지 않다. 월마트 PER은 46.0배이고, 헬스케어 이익은 1년간 13% 느는 데 그쳤다.",
+    "ev": [
+     {
+      "card": "20261123-b1003f",
+      "src": "하나증권 · 극대화된 공포심리",
+      "date": "2026-11-23",
+      "url": "https://stock.naver.com/research/industry/47161",
+      "n": "n7",
+      "what": "마이크론 주간 하락폭",
+      "value": "23.6",
+      "unit": "%",
+      "period": "2026-11 셋째 주",
+      "kind": "actual",
+      "p": 2
+     },
+     {
+      "card": "20261127-bac74a",
+      "src": "None · 12월 해외주식 탑픽 10선",
+      "date": "2026-11-27",
+      "url": "https://stock.naver.com/research/daily/38318",
+      "n": "n13",
+      "what": "월마트 PER",
+      "value": "46.0",
+      "unit": "배",
+      "period": "CY2026",
+      "kind": "estimate",
+      "p": 2
+     },
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/invest/41014",
+      "n": "n14",
+      "what": "헬스케어 지난 1년 이익 증가율",
+      "value": "13",
+      "unit": "%",
+      "period": "최근 1년",
+      "kind": "actual",
+      "p": 20
+     }
+    ]
+   },
+   "watch": [
+    {
+     "what": "기술주와 필수소비재·헬스케어의 상대수익",
+     "threshold": "기술주가 다시 지수를 이끌면 방어 쪽 근거가 약해짐",
+     "by": "2027-01"
+    },
+    {
+     "what": "중국 클라우드 업체의 메모리 주문 축소",
+     "threshold": "북미 수요가 흡수하지 못해 메모리 가격이 내리기 시작하면 깨짐",
+     "by": "2027-03"
+    }
+   ],
+   "today": "첫 등재. c4와 함께 본다.",
+   "src": [
+    {
+     "card": "20261127-bac74a",
+     "src": "None · 12월 해외주식 탑픽 10선",
+     "date": "2026-11-27"
+    },
+    {
+     "card": "20261201-ddc2e8",
+     "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대",
+     "date": "2026-12-01"
+    },
+    {
+     "card": "20261207-34612c",
+     "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+     "date": "2026-12-07"
+    },
+    {
+     "card": "20261207-d9623c",
+     "src": "SK증권 · [Market Nowcast] 압축장세",
+     "date": "2026-12-07"
+    }
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "c1",
+   "phenomenon": "11월 급락 뒤 12월 초 기술주 반등은 바닥 확인인가, 짧은 되돌림인가",
+   "a": {
+    "claim": "이익 전망은 오르고 공포 지표는 정점을 지났다. 정해진 일정만 통과하면 배수가 되돌아오고, 추가 하락보다 반등 기대값이 크다.",
+    "cards": [
+     "20261130-b5bcbb",
+     "20261203-5bb17a",
+     "20261207-34612c"
+    ],
+    "ev": [
+     {
+      "card": "20261130-b5bcbb",
+      "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+      "date": "2026-11-30",
+      "url": "https://stock.naver.com/research/invest/41002",
+      "n": "n4",
+      "what": "엔비디아 FY28 EPS 컨센서스 변화(10/6~11/20)",
+      "value": "4.6",
+      "unit": "%",
+      "period": "2026-10-06~11-20",
+      "kind": "actual",
+      "p": 17
+     },
+     {
+      "card": "20261130-b5bcbb",
+      "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+      "date": "2026-11-30",
+      "url": "https://stock.naver.com/research/invest/41002",
+      "n": "n7",
+      "what": "VIX 투매 정점",
+      "value": "35.9",
+      "unit": "pt",
+      "period": "2026-11-20",
+      "kind": "actual",
+      "p": 18
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03",
+      "url": "https://stock.naver.com/research/invest/41043",
+      "n": "n7",
+      "what": "구글 클라우드 수주잔고",
+      "value": "5,610",
+      "unit": "억달러",
+      "period": "3Q26",
+      "kind": "actual",
+      "p": 13
+     }
+    ],
+    "src": [
+     {
+      "card": "20261130-b5bcbb",
+      "src": "대신증권 · 조정의 끝자락! 젠슨 황, FOMC, 마이크론을 넘어 정상화로... 27년 KOSPI Band 4,300 ~ 7,500p로 하향, 상고하저 유지",
+      "date": "2026-11-30"
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03"
+     },
+     {
+      "card": "20261207-34612c",
+      "src": "신한투자증권 · 신한 해외주식 Weekly (12월 04일)",
+      "date": "2026-12-07"
+     }
+    ]
+   },
+   "b": {
+    "claim": "반등에 뚜렷한 계기가 없고 연준은 올리는 중이다. 오픈AI 매출 정체와 엔비디아 10-Q 지연이 새로 나왔으니 과매도 되돌림일 뿐이다.",
+    "cards": [
+     "20261207-14c63e",
+     "20261207-d9623c",
+     "20261201-0e9829"
+    ],
+    "ev": [
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/daily/38413",
+      "n": "n2",
+      "what": "오픈AI 매출의 내부 4분기 전망 대비 미달 폭",
+      "value": "20",
+      "unit": "%",
+      "period": "4Q26",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/daily/38413",
+      "n": "n3",
+      "what": "엔비디아 금요일 정규장 하락률",
+      "value": "7.8",
+      "unit": "%",
+      "period": "2026-12-04",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n5",
+      "what": "미국 국채 2년 금리 주간 상승폭",
+      "value": "17.3",
+      "unit": "bp",
+      "period": "2026-12 첫째 주",
+      "kind": "actual",
+      "p": 8
+     }
+    ],
+    "src": [
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07"
+     },
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07"
+     },
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   "decides": "엔비디아 10-Q 제출과 수정 여부, 이번 주 FOMC 점도표와 11월 CPI, 브로드컴 실적, 12월 18일 마이크론 가이던스. S&P 500이 11월 저점과 6,900을 지키는지도 본다.",
+   "lean": "b",
+   "why": "a 쪽의 핵심 전제였던 '10-Q 무난 통과'가 제출 지연 신고로 이미 흔들렸고, 금리는 다시 5% 위다. a의 이익 상향 숫자는 여전히 유효하지만 신뢰 회복은 확인 전이다."
+  },
+  {
+   "id": "c2",
+   "phenomenon": "미국 물가는 공급 탓인가 수요 탓인가, 그래서 달러는 어디로 가나",
+   "a": {
+    "claim": "초과 물가의 90%가 에너지 공급 충격이라 유가가 안정되면 정점을 지난다. 인상은 27년 1분기에 끝나고 달러지수는 한 달 뒤 103.4, 27년 1분기 101.8로 내려간다.",
+    "cards": [
+     "20261201-17ac4a",
+     "20261203-5bb17a"
+    ],
+    "ev": [
+     {
+      "card": "20261201-17ac4a",
+      "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/economy/14081",
+      "n": "n12",
+      "what": "헤드라인 PCE 초과 인플레이션 중 공급 충격 비중(세인트루이스 연은)",
+      "value": "90",
+      "unit": "%",
+      "period": "2026년 10월",
+      "kind": "actual",
+      "p": 18
+     },
+     {
+      "card": "20261201-17ac4a",
+      "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/economy/14081",
+      "n": "n2",
+      "what": "달러화 지수 1개월 전망",
+      "value": "103.4",
+      "unit": "pt",
+      "period": "2026-12",
+      "kind": "estimate",
+      "p": 4
+     },
+     {
+      "card": "20261201-17ac4a",
+      "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/economy/14081",
+      "n": "n3",
+      "what": "달러화 지수 27년 1분기 전망",
+      "value": "101.8",
+      "unit": "pt",
+      "period": "1Q27",
+      "kind": "estimate",
+      "p": 4
+     }
+    ],
+    "src": [
+     {
+      "card": "20261201-17ac4a",
+      "src": "iM증권 · 페트로 달러 시대에서 칩 시대로",
+      "date": "2026-12-01"
+     },
+     {
+      "card": "20261203-5bb17a",
+      "src": "iM증권 · [Global Watchlist] 수익성 부담은 여전. 그래도 반등의 기대값이 더 높다",
+      "date": "2026-12-03"
+     }
+    ]
+   },
+   "b": {
+    "claim": "수요가 강하고 서비스 물가가 번진다. ISM 제조업 55.4, 서비스업 55.8에 달러지수는 105까지 올랐고, 2027년에도 인상이 이어진다.",
+    "cards": [
+     "20261207-14c63e",
+     "20261123-30da9e",
+     "20261207-d9623c",
+     "20261201-0e9829"
+    ],
+    "ev": [
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n1",
+      "what": "미국 ISM 제조업지수",
+      "value": "55.4",
+      "unit": "pt",
+      "period": "2026-11",
+      "kind": "actual",
+      "p": 2
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n2",
+      "what": "미국 ISM 서비스업지수",
+      "value": "55.8",
+      "unit": "pt",
+      "period": "2026-11",
+      "kind": "actual",
+      "p": 2
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n11",
+      "what": "달러화지수",
+      "value": "105",
+      "unit": "pt",
+      "period": "2026-12-04",
+      "kind": "actual",
+      "p": 4
+     }
+    ],
+    "src": [
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07"
+     },
+     {
+      "card": "20261123-30da9e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/11/20): 커져가는 긴축 경계와 AI 불안",
+      "date": "2026-11-23"
+     },
+     {
+      "card": "20261207-d9623c",
+      "src": "SK증권 · [Market Nowcast] 압축장세",
+      "date": "2026-12-07"
+     },
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   "decides": "11월 근원 CPI, 12월 점도표의 2027년 인상 횟수, 달러지수가 105 위에 머무는지 103대로 내려오는지. 27년 1분기 판정은 유가 경로(t4)가 가른다.",
+   "lean": "b",
+   "why": "최근 숫자는 b 편이다. a의 한 달 전망과 달리 달러는 오히려 올랐다. 다만 a의 27년 1분기 약세 전망은 t4(유가 하방)가 받치고 있어 아직 틀렸다고 할 수 없다."
+  },
+  {
+   "id": "c3",
+   "phenomenon": "10월 미국 전기차 판매 반등은 바닥 신호인가, 기저효과인가",
+   "a": {
+    "claim": "미국 BEV 판매가 82,780대로 1년 만에 전년 대비 늘었고 리튬 가격 하락도 멈췄다. 전기차 쪽 바닥 신호가 ESS 성장과 겹친다.",
+    "cards": [
+     "20261123-5a5c9d"
+    ],
+    "ev": [
+     {
+      "card": "20261123-5a5c9d",
+      "src": "하나증권 · 의미있는 변화 누적",
+      "date": "2026-11-23",
+      "url": "https://stock.naver.com/research/industry/47154",
+      "n": "n9",
+      "what": "10월 미국 BEV 판매",
+      "value": "82,780",
+      "unit": "대",
+      "period": "2026-10",
+      "kind": "actual",
+      "p": 10
+     },
+     {
+      "card": "20261123-5a5c9d",
+      "src": "하나증권 · 의미있는 변화 누적",
+      "date": "2026-11-23",
+      "url": "https://stock.naver.com/research/industry/47154",
+      "n": "n10",
+      "what": "10월 미국 BEV 침투율",
+      "value": "6.2",
+      "unit": "%",
+      "period": "2026-10",
+      "kind": "actual",
+      "p": 13
+     }
+    ],
+    "src": [
+     {
+      "card": "20261123-5a5c9d",
+      "src": "하나증권 · 의미있는 변화 누적",
+      "date": "2026-11-23"
+     }
+    ]
+   },
+   "b": {
+    "claim": "반등은 낮은 기저 덕이고 판매는 2년 전의 76% 수준이다. 수요는 하이브리드(23.6만대)로 옮겨 갔고 리튬은 11월에 18.7% 더 내렸다.",
+    "cards": [
+     "20261202-a6b0b1"
+    ],
+    "ev": [
+     {
+      "card": "20261202-a6b0b1",
+      "src": "하나증권 · 글로벌 친환경차/2차전지 Monthly (2026년 10월): 2026년 10월 글로벌 EV 판매 +5% (YoY). 유럽 질주, 미국",
+      "date": "2026-12-02",
+      "url": "https://stock.naver.com/research/industry/47358",
+      "n": "n6",
+      "what": "미국 10월 전기차 판매의 2년 전 대비 수준",
+      "value": "76",
+      "unit": "%",
+      "period": "2026-10",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261202-a6b0b1",
+      "src": "하나증권 · 글로벌 친환경차/2차전지 Monthly (2026년 10월): 2026년 10월 글로벌 EV 판매 +5% (YoY). 유럽 질주, 미국",
+      "date": "2026-12-02",
+      "url": "https://stock.naver.com/research/industry/47358",
+      "n": "n7",
+      "what": "미국 HEV 10월 판매",
+      "value": "23.6",
+      "unit": "만대",
+      "period": "2026-10",
+      "kind": "actual",
+      "p": 1
+     },
+     {
+      "card": "20261202-a6b0b1",
+      "src": "하나증권 · 글로벌 친환경차/2차전지 Monthly (2026년 10월): 2026년 10월 글로벌 EV 판매 +5% (YoY). 유럽 질주, 미국",
+      "date": "2026-12-02",
+      "url": "https://stock.naver.com/research/industry/47358",
+      "n": "n13",
+      "what": "리튬 가격 전월 대비 변화",
+      "value": "18.7",
+      "unit": "% 하락(MoM)",
+      "period": "2026-11",
+      "kind": "actual",
+      "p": 1
+     }
+    ],
+    "src": [
+     {
+      "card": "20261202-a6b0b1",
+      "src": "하나증권 · 글로벌 친환경차/2차전지 Monthly (2026년 10월): 2026년 10월 글로벌 EV 판매 +5% (YoY). 유럽 질주, 미국",
+      "date": "2026-12-02"
+     }
+    ]
+   },
+   "decides": "11~12월 미국 전기차 판매가 전년 대비 플러스를 지키는지, 침투율이 10%를 다시 넘는지, 리튬 가격이 12월에 멈추는지.",
+   "lean": "b",
+   "why": "a의 '리튬 하락이 멈췄다'는 근거는 열흘 뒤 같은 증권사의 11월 숫자로 반박됐다. 다만 a의 ESS 논리는 이 충돌과 별개로 남는다."
+  },
+  {
+   "id": "c4",
+   "phenomenon": "방어주·헬스케어로의 순환매는 이어질 수 있나",
+   "a": {
+    "claim": "AI 의심이 풀리기 전까지는 방어가 맞다. 애플은 매출총이익의 44%가 서비스이고, 록히드마틴 수주잔고는 292억달러다. 헬스케어는 6월 말 이후 16% 올랐다.",
+    "cards": [
+     "20261127-bac74a",
+     "20261201-ddc2e8"
+    ],
+    "ev": [
+     {
+      "card": "20261127-bac74a",
+      "src": "None · 12월 해외주식 탑픽 10선",
+      "date": "2026-11-27",
+      "url": "https://stock.naver.com/research/daily/38318",
+      "n": "n4",
+      "what": "애플 매출총이익 중 서비스 비중",
+      "value": "44",
+      "unit": "%",
+      "period": "최근",
+      "kind": "actual",
+      "p": 3
+     },
+     {
+      "card": "20261127-bac74a",
+      "src": "None · 12월 해외주식 탑픽 10선",
+      "date": "2026-11-27",
+      "url": "https://stock.naver.com/research/daily/38318",
+      "n": "n6",
+      "what": "록히드마틴 수주잔고",
+      "value": "292",
+      "unit": "억달러",
+      "period": "3Q26 말",
+      "kind": "actual",
+      "p": 3
+     },
+     {
+      "card": "20261201-ddc2e8",
+      "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/industry/47316",
+      "n": "n1",
+      "what": "미국 헬스케어 섹터 수익률(6/30~11/27)",
+      "value": "16",
+      "unit": "%",
+      "period": "2026-06-30~11-27",
+      "kind": "actual",
+      "p": 7
+     }
+    ],
+    "src": [
+     {
+      "card": "20261127-bac74a",
+      "src": "None · 12월 해외주식 탑픽 10선",
+      "date": "2026-11-27"
+     },
+     {
+      "card": "20261201-ddc2e8",
+      "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   "b": {
+    "claim": "방어주는 이익이 아니라 배수로 올랐다. 헬스케어 이익은 1년간 13% 늘었을 뿐이고, 월마트 PER 46.0배는 미국 증시 전체 17.8배의 두 배가 넘는다.",
+    "cards": [
+     "20261201-0e9829"
+    ],
+    "ev": [
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01",
+      "url": "https://stock.naver.com/research/invest/41014",
+      "n": "n14",
+      "what": "헬스케어 지난 1년 이익 증가율",
+      "value": "13",
+      "unit": "%",
+      "period": "최근 1년",
+      "kind": "actual",
+      "p": 20
+     },
+     {
+      "card": "20261127-bac74a",
+      "src": "None · 12월 해외주식 탑픽 10선",
+      "date": "2026-11-27",
+      "url": "https://stock.naver.com/research/daily/38318",
+      "n": "n13",
+      "what": "월마트 PER",
+      "value": "46.0",
+      "unit": "배",
+      "period": "CY2026",
+      "kind": "estimate",
+      "p": 2
+     },
+     {
+      "card": "20261207-14c63e",
+      "src": "신한투자증권 · Weekly Guide Book(2026/12/04); AI 불안 지속과 잔존한 긴축 경계",
+      "date": "2026-12-07",
+      "url": "https://stock.naver.com/research/invest/41064",
+      "n": "n15",
+      "what": "미국 증시 12개월 선행 PER",
+      "value": "17.8",
+      "unit": "배",
+      "period": "2026-12-04",
+      "kind": "actual",
+      "p": 16
+     }
+    ],
+    "src": [
+     {
+      "card": "20261201-0e9829",
+      "src": "None · 12월 미국 주식시장 전략:드래곤볼",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   "decides": "기술주가 필수소비재·헬스케어 대비 상대수익을 뒤집는지, 빅테크 현금흐름 반등 신호가 4분기 실적(2027년 1~2월)에 나오는지.",
+   "lean": "unclear",
+   "why": "b의 밸류에이션 숫자는 단단하지만 순환매가 끝났다는 신호는 아직 없다. c1이 어느 쪽으로 풀리느냐에 달렸다."
+  }
+ ],
+ "seeds": [
+  {
+   "claim": "미국 ESS 수요가 배터리 셀 업체 실적 회복을 끈다. 한국 셀 업체의 ESS 매출은 대부분 전력망에서 나와 데이터센터 투자 지연 우려의 영향이 작다. 다만 2027년 이익의 대부분이 생산 세액공제(AMPC)라 정책에 기대는 구조다.",
+   "card": "20261123-5a5c9d",
+   "src": "하나증권 · 의미있는 변화 누적"
+  },
+  {
+   "claim": "12월 4일 발효된 Section 232 태양광 조치는 모듈이 아니라 폴리실리콘·웨이퍼 같은 업스트림 재건이 본질이다. 미국 내 폴리실리콘 생산자와 폴리실리콘을 쓰지 않는 박막 모듈 업체가 상대적으로 덕을 본다.",
+   "card": "20261207-72750f",
+   "src": "하나증권 · 사우디 OSP 역대급 할인과 Section 232 발효"
+  },
+  {
+   "claim": "미국에서 달러가 빠져나가는 통로가 석유에서 칩으로 바뀌어, 달러가 강한 국면에도 칩 수출국 통화는 강세를 지킨다. 다만 반도체 호황이 이어진다는 전제 위에 선 논리다.",
+   "card": "20261201-17ac4a",
+   "src": "iM증권 · 페트로 달러 시대에서 칩 시대로"
+  },
+  {
+   "claim": "AI 신약 개발에서는 누가 이기든 후보 물질을 대량으로 합성·검증해 주는 인프라 기업의 매출이 먼저 오른다. 다만 영업흑자는 아직 멀다.",
+   "card": "20261201-ddc2e8",
+   "src": "키움증권 · 2027 의료기기 연간 전망: AI 딸깍의 시대"
+  }
+ ],
+ "stats": {
+  "cards_14d": 17,
+  "new_today": 17,
+  "used_week": 17,
+  "week_cards": 17
+ },
+ "note": "증권사 리포트(20쪽 이상·미국)를 카드로 읽고 이어 만든 논리. 숫자는 리포트에서 확인한 값, 문장은 우리 말. 투자 권유가 아니다."
+}
