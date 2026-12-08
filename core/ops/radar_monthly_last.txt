@@ -1,0 +1,10 @@
+사용: 1회 $0.3452
+Traceback (most recent call last):
+  File "/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/radar/monthly.py", line 194, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/radar/monthly.py", line 187, in main
+    do_month(R, m)
+  File "/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/radar/monthly.py", line 149, in do_month
+    raise RuntimeError('총평 형식이 틀림')
+RuntimeError: 총평 형식이 틀림
