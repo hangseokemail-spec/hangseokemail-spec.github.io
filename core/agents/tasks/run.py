@@ -214,8 +214,8 @@ def agy_cmd(args):
 SECRET_ENV = re.compile(r'KEY|TOKEN|SECRET|PASS|HASH|CRED|AUTH|_ID$', re.I)
 
 
-def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra=(), clean_env=False):
-    """agy -p 한 번. cwd·extra·clean_env는 D줄(run_claude)용 — 읽기 전용 사본 폴더, 덧붙일 인자, 비밀 이름 환경 변수 빼기."""
+def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(), clean_env=False):
+    """agy -p 한 번. cwd·extra_args·clean_env는 D줄(run_claude)용 — 읽기 전용 사본 폴더, 덧붙일 인자, 비밀 이름 환경 변수 빼기."""
     work = cwd or tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')
            and not (clean_env and SECRET_ENV.search(k))}
@@ -223,7 +223,7 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra=(), clea
     if not os.path.exists(exe):
         return {'error': 'agy 명령 없음', 'why': 'none'}
     try:  # 키를 빼야 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
-        args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else []) + list(extra)
+        args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else []) + list(extra_args)
         r = subprocess.run(agy_cmd(args),
                            cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
@@ -240,7 +240,7 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra=(), clea
             txt = j.get('result') or j.get('response') or j.get('text') or j.get('output') or ''
             if isinstance(txt, (dict, list)):
                 txt = json.dumps(txt, ensure_ascii=False)
-            bad = bool(j.get('status')) and str(j['status']).upper() != 'SUCCESS'  # agy json: {"status":"SUCCESS","response":…}
+            bad = bool(j.get('error') or j.get('is_error') or (j.get('status') and str(j['status']).upper() != 'SUCCESS'))  # agy json: {"status":"SUCCESS","response":…}
             if j.get('error') or j.get('is_error') or bad:
                 low += json.dumps(j, ensure_ascii=False).lower()[:2000]
     except ValueError:
@@ -265,7 +265,7 @@ GPT_END = '2026-12-21'
 # 12/8 16:58 서버 확인(core/ops/agy_models.json): agy models 목록에 claude-{opus,sonnet}-5-5-{low,medium,high},
 # `agy -p … --model claude-opus-5-5-low --output-format json` rc 0. 구독 A·B와 따로 도는 연산(D줄, 남은 양은 core/ops/agy_usage.json
 # 'Claude and GPT models' 줄). 결과는 out/<id>.claude.{json,md}만 — agy는 읽기 전용 사본 폴더에서 돌고 저장소에 쓰거나 커밋하지 않는다.
-AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL', 'claude-opus-5-5-high')
+AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL') or 'claude-opus-5-5-high'
 CLAUDE_FAMILY = {'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5'}
 CLAUDE_EFFORT = ('low', 'medium', 'high')
 ARG_BYTES = 90000          # 리눅스 인자 한 개 한도(128KB) 안쪽 — 넘으면 프롬프트를 작업 폴더 prompt.md로
@@ -297,31 +297,38 @@ def claude_workspace(req):
     """읽기 전용 사본 폴더 — req의 files(허브 기준 상대 경로)만 복사하고 쓰기 권한을 뺀다. (폴더, 프롬프트에 붙일 본문, 빠진 파일)"""
     work = tempfile.mkdtemp(prefix='agy-claude-')
     inline, skipped, used = [], [], 0
-    for rel in req.get('files') or []:
-        rel = str(rel).strip().lstrip('/')
-        src = os.path.realpath(os.path.join(ROOT, rel))
-        if any(b in rel for b in FILE_BLOCK) or not src.startswith(ROOT + os.sep) or not os.path.isfile(src):
+    root = os.path.realpath(ROOT)
+    files = req.get('files') or []
+    for rel in ([files] if isinstance(files, str) else files):
+        rel = str(rel).strip()
+        src = os.path.realpath(os.path.join(root, rel.lstrip('/')))
+        canon = os.path.relpath(src, root)  # '..'·링크를 푼 저장소 안 경로 — 사본도 이 경로로만(작업 폴더 밖으로 못 나감)
+        low = '/' + canon.lower()
+        if (canon.startswith('..') or any(b.lower().rstrip('/') in low for b in FILE_BLOCK)
+                or not os.path.isfile(src) or os.path.getsize(src) > 2_000_000):
             skipped.append(rel)
             continue
-        dst = os.path.join(work, rel)
+        dst = os.path.join(work, canon)
         try:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
-            body = open(src, encoding='utf-8', errors='replace').read()
+            size = os.path.getsize(src)
+            body = open(src, encoding='utf-8', errors='replace').read() if used + size <= INLINE_BYTES else None
         except OSError:
             skipped.append(rel)
             continue
-        size = len(body.encode('utf-8'))
-        if used + size <= INLINE_BYTES:
-            inline.append(f'### {rel}\n```\n{body}\n```')
+        if body is not None:
+            inline.append(f'### {canon}\n```\n{body}\n```')
             used += size
         else:
-            inline.append(f'### {rel}\n(길어서 본문은 붙이지 않음 — 작업 폴더의 같은 경로 사본을 읽어라)')
+            inline.append(f'### {canon}\n(길어서 본문은 붙이지 않음 — 작업 폴더의 같은 경로 사본을 읽어라)')
     return work, '\n\n'.join(inline), skipped
 
 
 def lock_ro(work):
-    """사본 파일·하위 폴더는 읽기 전용. 맨 위 폴더만 쓰기를 남긴다 — agy가 cwd에 자기 상태 파일을 둘 수 있어서
+    """격리 수준(12/9 검토 반영 — OS 격리는 아님): agy는 같은 사용자로 돈다. 막는 것은 ① 머리 없는 실행의 권한 자동 거부
+    (12/9 05:23 서버 실측: 터미널 명령이 거부됨 — 쓰기·명령 도구는 승인 없이는 못 씀), ② 저장소 밖 임시 사본 폴더, ③ 규칙 문구, ④ 비밀 이름 환경 변수 빼기.
+    --dangerously-skip-permissions는 절대 붙이지 않는다. 사본 파일·하위 폴더는 읽기 전용. 맨 위 폴더만 쓰기를 남긴다 — agy가 cwd에 자기 상태 파일을 둘 수 있어서
     (사본은 저장소 밖 임시 폴더라 무엇을 써도 저장소엔 닿지 않고, 끝나면 통째로 지운다)."""
     for d, ds, fs in os.walk(work):
         for f in fs:
@@ -336,13 +343,20 @@ def drop_dir(work):
     shutil.rmtree(work, ignore_errors=True)
 
 
+HELP_SAVED = []
+
+
 def save_agy_help(err):
-    """Claude 쪽이 안 될 때 단서를 남긴다 — agy --help·agy models(토큰·키 줄 뺌) → out/_agy_help.txt(실행기가 함께 올림)."""
-    exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
+    """Claude 쪽이 안 될 때 단서를 남긴다 — agy --help·agy models(토큰·키 줄 뺌) → out/_agy_help.txt(실행기가 함께 올림).
+    한 실행에 한 번만, 각 15초 안 — agy가 멈춰서 실패한 경우(시간 초과)·남은 시간이 모자라면 생략(제미나이로 넘길 시간을 지킨다)."""
+    if HELP_SAVED or '초 넘음' in err or left() < 240:
+        return
+    HELP_SAVED.append(1)
     lines = [f'# {now().isoformat(timespec="seconds")} D줄(run_claude) 실패: {err[:300]}']
     for args in (['--help'], ['models']):
         try:
-            r = subprocess.run(agy_cmd(args), capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, cwd=tempfile.gettempdir())
+            r = subprocess.run(agy_cmd(args), capture_output=True, text=True, timeout=15, stdin=subprocess.DEVNULL, cwd=tempfile.gettempdir(),
+                               env={k: v for k, v in os.environ.items() if not SECRET_ENV.search(k)})
             out = (r.stdout or '') + (r.stderr or '')
         except Exception as e:
             out = f'{type(e).__name__}'
@@ -371,11 +385,11 @@ def run_claude(req, want, timeout_s):
             body = '작업 폴더의 prompt.md를 끝까지 읽고 거기 적힌 일을 그대로 하라. 결과는 prompt.md가 정한 형식의 마지막 답으로만 낸다.' + RULES_CLAUDE
         lock_ro(work)
         t0 = time.time()
-        res = run_gemini_cli(body, want, timeout_s, model=model, cwd=work, extra=['--disable-slash-commands'], clean_env=True)
+        res = run_gemini_cli(body, want, timeout_s, model=model, cwd=work, extra_args=['--disable-slash-commands'], clean_env=True)
         if res.get('error') and any(w in res['error'] for w in DENIED) and left() > 300:
             first = res['error']
             res = run_gemini_cli(body + RULES_CLAUDE_STRICT, want, int(max(60, min(timeout_s - (time.time() - t0), left() - 120))),
-                                 model=model, cwd=work, extra=['--disable-slash-commands'], clean_env=True)
+                                 model=model, cwd=work, extra_args=['--disable-slash-commands'], clean_env=True)
             if res.get('error'):
                 res['error'] = f'권한 거부 뒤 다시 시켜도 안 됨: {res["error"][:200]} (처음: {first[:120]})'
     finally:
@@ -496,7 +510,7 @@ def todo():
             except ValueError:
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
-        for who in (['gpt', 'gemini'] if to == 'both' else to if isinstance(to, list) else [to]):
+        for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
             if who not in ('gpt', 'gemini', 'claude'):
                 print(req['id'], f'to 값 모름({who}) — 건너뜀')
                 continue
