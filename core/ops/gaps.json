@@ -2956,8 +2956,26 @@
   {
    "app": "guru13f·top100",
    "field": "13F 30곳 data·TOP100 기업 글(narr)",
-   "why": "B 실행기 예약 세션에 guru13f·top100·top100-work 저장소 권한이 없음(12/8 21:10 확인 — git proxy 거절)",
-   "alt": "B 실행기 예약을 이 저장소들을 붙인 새 채팅에서 다시 만들기, 또는 A(전략실)가 맡기"
+   "why": "B 실행기 예약 세션에 guru13f·top100·top100-work 저장소 쓰기 권한 없음(12/8 21:10 확인) — 12/9 서버 작업으로 우회",
+   "alt": "서버 작업 gaps-fill-top100(top100-fund 뒤)·gaps-fill-13f(companies-pool 뒤·data 바뀌면)가 서버 사본에서 core/tools/fill_gaps.py로 채움 — 기업 글(narr)은 top100-work 몫 그대로"
+  },
+  {
+   "app": "top100",
+   "field": "emp(TSM·TD·ANT·SPCX)",
+   "why": "Finviz·공동 풀 모두 직원 수 없음(해외 상장사·상장 직후)",
+   "alt": "제미나이 일감 20261209-gem-gaps-top100이 원문 주소·기준일을 찾음 → web_facts.json candidates(verified false) — 원문 확인 뒤 손으로 또는 SEC 20-F/40-F 파서"
+  },
+  {
+   "app": "radar",
+   "field": "카드 없음 30곳(실 핵심 core)",
+   "why": "카드는 API(cards_api)·녹취로 만드는 줄 — 빈 칸 채우기 코드로는 못 만듦",
+   "alt": "실적 레이더 카드 일감(B·서버 radar 카드 작업)에 30곳 티커 목록을 넘김 — gaps.json items app=radar"
+  },
+  {
+   "app": "guru13f",
+   "field": "매매 뒤 수익률(trades·buy10·sell10 8~10번 칸) 1,344칸",
+   "why": "가격 없음 — 합병·상폐·티커 바뀜(CEIX·ARCH 등)",
+   "alt": "gaps-fill-13f가 서버 시세 풀에 일봉이 있는 티커는 open으로 따로 셈 → 그 목록을 guru13f map_prices가 풀에서 읽게(다음 분기 갱신 2027-02-18 절차에 한 줄)"
   }
  ]
 }
