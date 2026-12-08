@@ -4,9 +4,7 @@
  "axis": [],
  "off_axis": true,
  "window": "consumer",
- "thr": [
-  "sector-rotation"
- ],
+ "thr": "sector-rotation",
  "fact": [
   "테슬라와 스페이스X가 SEC 공시로 합병 협상을 끝냈다고 밝혔다. 까닭은 기업가치를 비롯한 거래 조건에서 합의하지 못해서이고, 협상을 맡던 양사 특별위원회도 해산했다.",
   "미래에셋에 따르면 협상에서는 테슬라 주가에 ⟦card:cl:2026-12-09:tsla-spacex-fallout#1⟧ 웃돈(프리미엄)을 얹어 주는 안까지 논의됐다. 성사됐다면 사상 최대 기업 합병이 될 거래였다.",
