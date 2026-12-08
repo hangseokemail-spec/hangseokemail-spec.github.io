@@ -819,7 +819,7 @@ async function judgePayload() {
   let risk = null; try { const rc = await riskCheck(Vf.v, { ...settings(), capSingle: W.rules.single, capProduct: W.rules.product }); risk = { effN: +rc.effN.toFixed(1), top3: +(rc.top3 * 100).toFixed(1), usd: +(rc.usd * 100).toFixed(1), avgCorr: rc.avgCorr && +rc.avgCorr.toFixed(2), stress: rc.stress.map((s) => [s.name, s.ret == null ? null : +(s.ret * 100).toFixed(1)]) }; } catch { /* 없음 */ }
   const since = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
   const { B, nums, _short, ...m } = M;
-  return { today: today(), ...portCtx(), risk, recent_trades: W.tx.filter((t) => t.date >= since).slice(0, 40).map((t) => ({ date: t.date, side: t.side, key: t.key, qty: t.qty })), ...m };
+  return { today: today(), ...portCtx(), risk, recent_trades: W.tx.filter((t) => t.date >= since).slice(0, 40).map((t) => ({ date: t.date, side: t.side, key: t.key, qty: t.qty })), server_check: feedBrief(), ...m };
 }
 async function runJudgment({ kind, btn, step, out, system, payloadFn, save, html, minConf }) {
   if (!settings().apiKey) { toast('API 키를 먼저 넣어 주세요'); return; }
@@ -896,7 +896,7 @@ async function familyPayload() {
     holdings: all.rows.map((r) => ({ key: r.key, name: r.name, axis: r.axis, kind: r.exp?.cls || null, weight_pct: +(r.weight * 100).toFixed(1), pl_pct: r.cost && !r.isCash ? +((r.value / r.cost - 1) * 100).toFixed(1) : null })),
     axis_pct: Object.fromEntries(Object.entries(all.ax).map(([k, x]) => [k, +(x * 100).toFixed(1)])),
     accounts: orderedAccounts().map((a) => { const sv = view(a.id); return { name: accName(a), type: typeLabel(a.type), owner: a.owner || '나', share_pct: +((sv.v.total / (all.v.total || 1)) * 100).toFixed(1), axis_pct: Object.fromEntries(Object.entries(sv.ax).map(([k, x]) => [k, +(x * 100).toFixed(1)])), top: sv.rows.slice(0, 5).map((r) => [r.key, +(r.weight * 100).toFixed(1)]) }; }),
-    risk, habits: habitsBrief(), ...m };
+    risk, habits: habitsBrief(), server_check: feedBrief(), ...m };
 }
 async function renderFamily() {
   const R = await roles(); const last = W.family[0];
@@ -1069,8 +1069,39 @@ async function openImport(imp) {
   renderPreview();
   $('#preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+// --- 서버와 주고받기(12/9 — 석스님 12/8 20:06 "비중은 그냥 서버로 넘겨도 되"): 비중(종목→%)만 보낸다. 금액·수량은 보내지 않고 서버도 거절한다.
+// 잠금은 실적 레이더와 같은 기기 기억 쿠키(이 기기에서 레이더 해석 잠금을 한 번 푼 적이 있으면 됨). 판단 재료(FEED)는 판단 요청에 덧붙임. 실패하면 조용히 지금처럼.
+let FEED = null;
+const CLS_EN = { 개별주: 'stock', ETF: 'etf', 현금: 'cash', '채권·현금성': 'bond', 혼합: 'mixed' };
+function weightsOf(sc) {
+  const weights = {}, meta = {};
+  for (const r of view(sc).rows) { const p = +(r.weight * 100).toFixed(2); if (!(p > 0) || !/^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:-]{0,23}$/.test(r.key)) continue; // 서버가 받는 키 모양만 weights[r.key] = p; meta[r.key] = { axis: r.axis, ...(CLS_EN[r.exp?.cls] ? { cls: CLS_EN[r.exp.cls] } : {}) }; }
+  return Object.keys(weights).length ? { weights, meta, asof: today() } : null;
+}
+async function serverLink() {
+  if (!currentUser()) return;
+  await Promise.all([ensureKrAll().catch(() => {}), refreshFx().catch(() => {})]);
+  try { await fetch('/api/radar/me', { cache: 'no-store' }); } catch { return; } // 예전 쿠키(/api/radar)를 /api 전체로 다시 받음
+  try {
+    H = H || loadHoldings();
+    const scopes = {}, ra = ruleAccId(), fam = weightsOf('all'), us = ra ? weightsOf(ra) : null;
+    if (fam) scopes.family = fam;
+    if (us) scopes.us = us;
+    // 주 1회(석스님 결정) — 같은 주에 종목이 바뀌거나 비중이 1%p 단위로 달라졌을 때만 다시
+    const d = new Date(), wk = `${d.getFullYear()}-${Math.ceil(((d - new Date(d.getFullYear(), 0, 1)) / 864e5 + new Date(d.getFullYear(), 0, 1).getDay() + 1) / 7)}`;
+    const sig = `${wk}|${Object.entries(scopes).map(([s, x]) => `${s}:${Object.entries(x.weights).map(([k, v]) => `${k}=${Math.round(v)}`).sort().join(',')}`).join(';')}`;
+    let last = null; try { last = localStorage.getItem('wealth.sent'); } catch { /* 없음 */ }
+    if (Object.keys(scopes).length && last !== sig) {
+      const r = await fetch('/api/wealth/weights', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 1, scopes }) });
+      if (r.ok) { try { localStorage.setItem('wealth.sent', sig); } catch { /* 없음 */ } }
+    }
+  } catch { /* 서버가 없어도 화면은 그대로 */ }
+  try { const r = await fetch('/api/wealth/feed', { cache: 'no-store' }); if (r.ok) FEED = (await r.json()).feed || null; } catch { /* 없음 */ }
+}
+const feedBrief = () => FEED && { asof: FEED.asof, headline: FEED.headline, lines: (FEED.lines || []).map((x) => x.text), defense: FEED.defense, schedule: FEED.schedule, cards: FEED.cards };
 async function boot() {
   W = loadW(); applyMask();
+  serverLink().catch(() => {});
   const u = currentUser();
   $('#userBtn').textContent = u ? u.name : '로그인';
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };

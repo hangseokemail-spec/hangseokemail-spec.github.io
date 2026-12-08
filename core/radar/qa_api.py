@@ -7,7 +7,9 @@
   GET /radar/qa?call=<티커>-FY<연도>Q<분기>&n=<문답 번호>   → {ok, cached, model, item:{n,topic,asker,firm,q_short,q_ko,a_by,a_role,a_ko,quote,loc}}
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
-  POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api/radar, HttpOnly·Secure) — 기기마다 기억
+  POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
+  (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
+       → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
   (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
 - 입력은 콜 id·문답 번호뿐. 원문은 서버의 비공개 장부 사본(<ledger>/radar/calls_in/<id>.json)에서 읽는다. 원문은 돌려주지 않는다.
 - 모델은 core/models/roles.json의 tiers.work.model(지금 Sonnet). 키는 환경 변수 ANTHROPIC_API_KEY(값은 어디에도 쓰지 않음).
@@ -32,6 +34,15 @@ try:
 except Exception as _e:  # 통로가 없어도 자기 키 길은 돈다
     print(f'[qa_api] 공용 통로 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     CA = None
+# 자산관리사 비중 받기·판단 재료(12/9 B 일감 '비중 서버로 간단히') — 같은 잠금 쿠키로 /api/wealth/*
+try:
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location('wealth_score', os.path.join(HUB, 'core', 'wealth', 'score.py'))
+    WEALTH = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(WEALTH)
+except Exception as _e:  # 없으면 /api/wealth만 503, 레이더는 그대로
+    print(f'[qa_api] 자산관리사 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    WEALTH = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
@@ -290,15 +301,19 @@ class Gate:
         sig = self.hmac.new(self.secret, exp.encode(), self.h.sha256).hexdigest()
         return f'{exp}.{sig}'
 
-    def ok(self, cookie_header):
+    def valid(self, cookie_header):
+        """맞는 쿠키 값(exp.sig)을 돌려줌, 없으면 None — 같은 이름 쿠키가 길(Path)마다 여럿 와도 하나만 맞으면 됨."""
         for part in (cookie_header or '').split(';'):
             k, _, v = part.strip().partition('=')
             if k == COOKIE and '.' in v:
                 exp, sig = v.split('.', 1)
                 good = self.hmac.new(self.secret, exp.encode(), self.h.sha256).hexdigest()
                 if exp.isdigit() and int(exp) > time.time() and self.hmac.compare_digest(sig, good):
-                    return True
-        return False
+                    return v
+        return None
+
+    def ok(self, cookie_header):
+        return self.valid(cookie_header) is not None
 
     def blocked(self, ip):
         with self.lock:
@@ -313,6 +328,12 @@ class Gate:
     def fail(self, ip):
         with self.lock:
             self.fails.setdefault(ip, []).append(time.time())
+
+
+def cookie_hdr(v):
+    """쿠키를 /api 전체에 — 같은 잠금으로 /api/radar와 /api/wealth(12/9)를 함께 연다. 남은 날짜 그대로(늘리지 않음)."""
+    left = max(0, int(v.split('.', 1)[0]) - int(time.time()))
+    return f'{COOKIE}={v}; Path=/api; Max-Age={left}; HttpOnly; Secure; SameSite=Lax'
 
 
 
@@ -343,8 +364,27 @@ def serve(store, port, allow_origin, gate=None):
         def _authed(self):
             return gate is None or gate.ok(self.headers.get('Cookie'))
 
+        def _wealth_post(self):
+            """POST /api/wealth/weights — 비중(종목→%)만. 금액·수량 칸이나 100 넘는 값은 거절. 받은 것은 서비스 자료 폴더에만 두고
+            실행기 작업 wealth-score가 비공개 장부로 옮긴다(이 서비스는 장부에 직접 쓰지 않음)."""
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            if WEALTH is None:
+                return self._send(503, {'ok': False, 'error': '받는 코드가 아직 없음'})
+            n = int(self.headers.get('Content-Length') or 0)
+            if n > WEALTH.MAX_BODY:
+                return self._send(413, {'ok': False, 'error': '너무 큼'})
+            try:
+                rec = WEALTH.check_post(self.rfile.read(n))
+            except WEALTH.Reject as e:
+                return self._send(400, {'ok': False, 'error': str(e)})
+            got = WEALTH.put_pending(store.L, rec)
+            return self._send(202, {'ok': True, 'scopes': got})
+
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
+            if u.path.rstrip('/').endswith('/wealth/weights'):
+                return self._wealth_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
@@ -358,8 +398,7 @@ def serve(store, port, allow_origin, gate=None):
             except Exception:
                 pw = (urllib.parse.parse_qs(raw).get('pw') or [''])[0]
             if gate.check_pw(pw):
-                ck = f'{COOKIE}={gate.make()}; Path=/api/radar; Max-Age={COOKIE_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax'
-                return self._send(200, {'ok': True, 'days': COOKIE_DAYS}, {'Set-Cookie': ck})
+                return self._send(200, {'ok': True, 'days': COOKIE_DAYS}, {'Set-Cookie': cookie_hdr(gate.make())})
             gate.fail(ip)
             return self._send(401, {'ok': False, 'error': '비밀번호가 달라요'})
 
@@ -370,7 +409,14 @@ def serve(store, port, allow_origin, gate=None):
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
                 return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
             if path.endswith('/radar/me'):
-                return self._send(200, {'ok': True, 'unlocked': self._authed()})
+                # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
+                v = gate.valid(self.headers.get('Cookie')) if gate else None
+                return self._send(200, {'ok': True, 'unlocked': self._authed()}, {'Set-Cookie': cookie_hdr(v)} if v else None)
+            if path.endswith('/wealth/feed'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                f = WEALTH.read_feed(store.L) if WEALTH else None
+                return self._send(200 if f else 404, {'ok': bool(f), 'feed': f} if f else {'ok': False, 'error': '판단 재료가 아직 없음'})
             if path.endswith('/radar/prepared'):   # 준비 발언 요지는 공개(12/8 석스님 15:19 "어닝콜의 요지는 다 보여줘")
                 call = (q.get('call') or [''])[0]
                 if not KEY_RE.match(call):

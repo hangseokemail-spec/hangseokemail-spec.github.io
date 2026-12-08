@@ -7839,6 +7839,51 @@
    "note": "O-hq-실적레이더 v2(12/8): 비공개 장부 radar/calls_in·calls_ko → 잠금 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹) / 누를 때 만든 풀이 radar/qa_cache → 장부 보관. 설치 전(폴더 없음)이면 '설치 전'만 찍고 끝. 시간당 2번(:07·:37)"
   },
   {
+   "name": "wealth-score",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "12,42 * * * *"
+   ],
+   "after": [
+    "thesis-cards"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/score.py\" run --ledger . --hub \"$RUNNER_HUB\" --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth"
+    ],
+    "message": "자산관리사 비중 채점·판단 재료 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "받은 비중·판단 재료를 레이더 잠금 API 자료 폴더(/srv/seoks/state/radar-data/wealth, seoks-rq 그룹)와 주고받음",
+   "mem_mb": 40,
+   "mem_src": "추정(JSON 몇 개)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/weights/latest.json",
+      "wealth/schedule.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/score.py",
+      "core/runner/kick/wealth-score.txt"
+     ]
+    }
+   ],
+   "note": "O-hq-점선면(12/9 B 일감 '비중 서버로 간단히', 석스님 12/8 20:06 \"비중은 그냥 서버로 넘겨도 되\"): ① 자산관리사 화면이 POST /api/wealth/weights로 보낸 비중(레이더 API가 자료 폴더 wealth/in/pending.json에 둠) → 비공개 장부 wealth/weights/latest.json·<해-W주>.json(같은 비중이면 안 씀, 전략실이 더 늦게 고친 장부는 안 덮음) ② latest.json 채점(미국 계좌·가족 전체 따로 — 반도체 3분의 1 이상·상품 하나 25% 이하·개별주 하나 20% 이하) → wealth/score.json ③ 판단 재료 wealth/feed.json(채점 문장·보유 종목 경보·논리 카드 상태·방어 단계·일정 wealth/schedule.json) → 자료 폴더로 복사해 GET /api/wealth/feed. 토큰 0, 금액 없음, 출력에 종목·비중 안 찍음. 공개 허브에는 아무 숫자도 안 씀"
+  },
+  {
    "name": "radar-candidates",
    "lane": "slow",
    "priority": 7,
