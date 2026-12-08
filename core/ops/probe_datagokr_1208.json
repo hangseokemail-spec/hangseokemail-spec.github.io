@@ -1,0 +1,64 @@
+{
+ "at": "2026-12-08T20:30+09:00",
+ "key_present": true,
+ "period": [
+  "202608",
+  "202611"
+ ],
+ "tests": [
+  {
+   "name": "관세청 품목별 수출입실적(Itemtrade)",
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "http": 200,
+   "resultCode": "/resultCode>",
+   "resultMsg": "/resultMsg>",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상서비스.</resultMsg></header><body><items><item><ba",
+   "result": "열림"
+  },
+  {
+   "name": "관세청 품목별 수출입실적(nitemtrade)",
+   "url": "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
+   "http": 403,
+   "returnReasonCode": "/returnReasonCode>\n",
+   "returnAuthMsg": "/returnAuthMsg>\n  ",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <OpenAPI_ServiceResponse> <cmmMsgHeader> <errMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</errMsg> <returnAuthMsg>등록되지 않은 서비스키",
+   "result": "신청 필요"
+  },
+  {
+   "name": "관세청 품목별 국가별 수출입실적",
+   "url": "https://apis.data.go.kr/1220000/nationitemtrade/getNationItemtradeList",
+   "http": 400,
+   "returnReasonCode": "/returnReasonCode>\n",
+   "returnAuthMsg": "/returnAuthMsg>\n  ",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <OpenAPI_ServiceResponse> <cmmMsgHeader> <errMsg>NO_OPENAPI_SERVICE_ERROR</errMsg> <returnAuthMsg>해당 오픈API 서비스가 없거나 폐기됨</",
+   "result": "확인 필요"
+  },
+  {
+   "name": "금융위 증권상품시세(ETF)",
+   "url": "https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo",
+   "http": 403,
+   "returnReasonCode": "returnReasonCode\": \"30\"\n    }\n  }\n}\n",
+   "returnAuthMsg": "returnAuthMsg\": \"등록되지 않은 서비스키\",\n      \"returnReasonCode\": \"30\"\n    }\n  }\n}\n",
+   "head": "{ \"OpenAPI_ServiceResponse\": { \"cmmMsgHeader\": { \"errMsg\": \"SERVICE_KEY_IS_NOT_REGISTERED_ERROR\", \"returnAuthMsg\": \"등록되지 않은 서비스키\", \"returnReasonCode\": \"30\" } } ",
+   "result": "신청 필요"
+  },
+  {
+   "name": "금융위 주식시세",
+   "url": "https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo",
+   "http": 403,
+   "returnReasonCode": "returnReasonCode\": \"30\"\n    }\n  }\n}\n",
+   "returnAuthMsg": "returnAuthMsg\": \"등록되지 않은 서비스키\",\n      \"returnReasonCode\": \"30\"\n    }\n  }\n}\n",
+   "head": "{ \"OpenAPI_ServiceResponse\": { \"cmmMsgHeader\": { \"errMsg\": \"SERVICE_KEY_IS_NOT_REGISTERED_ERROR\", \"returnAuthMsg\": \"등록되지 않은 서비스키\", \"returnReasonCode\": \"30\" } } ",
+   "result": "신청 필요"
+  },
+  {
+   "name": "금융위 주식배당(대조군)",
+   "url": "https://apis.data.go.kr/1160100/service/GetStocDiviInfoService/getDiviInfo",
+   "http": 400,
+   "returnReasonCode": "returnReasonCode\": \"12\"\n    }\n  }\n}\n",
+   "returnAuthMsg": "returnAuthMsg\": \"해당 오픈API 서비스가 없거나 폐기됨\",\n      \"returnReasonCode\": \"12\"\n    }\n  ",
+   "head": "{ \"OpenAPI_ServiceResponse\": { \"cmmMsgHeader\": { \"errMsg\": \"NO_OPENAPI_SERVICE_ERROR\", \"returnAuthMsg\": \"해당 오픈API 서비스가 없거나 폐기됨\", \"returnReasonCode\": \"12\" } } }",
+   "result": "확인 필요"
+  }
+ ]
+}
