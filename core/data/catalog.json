@@ -1,11 +1,11 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-08T18:04+09:00",
+ "updated": "2026-12-08T18:21+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
   "ETF": 6,
-  "매크로·유동성": 35,
+  "매크로·유동성": 39,
   "심리·포지션": 18,
   "원자재": 2,
   "사건 확률": 4,
@@ -15,13 +15,15 @@
  },
  "by_status": {
   "공식": 25,
-  "그림자": 59,
+  "그림자": 63,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 5
  },
- "total": 99,
- "new_today": [],
+ "total": 103,
+ "new_today": [
+  "sheet_sync:us_sentiment"
+ ],
  "blocked": [
   {
    "id": "datagokr_etf:etf_fund_flow",
@@ -881,12 +883,35 @@
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
    "since": "2026-12-02",
+   "id": "fred:BAMLC0A0CM",
+   "name": "투자등급 회사채 스프레드 (fred:BAMLC0A0CM)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:BAMLC0A0CM'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-08 18:11",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
    "id": "fred:BAMLH0A0HYM2",
    "name": "하이일드 스프레드 (fred:BAMLH0A0HYM2)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLH0A0HYM2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -909,7 +934,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:CPIAUCSL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -932,7 +957,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DFF'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -955,7 +980,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS10'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -978,7 +1003,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1001,7 +1026,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DTWEXBGS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1024,7 +1049,30 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:EFFR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:GACDFSA066MSFRBPHI",
+   "name": "필라델피아 연준 제조업 지수(ISM 대용) (fred:GACDFSA066MSFRBPHI)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:GACDFSA066MSFRBPHI'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1047,7 +1095,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ICSA'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1070,7 +1118,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:M2SL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1093,7 +1141,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:NFCI'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1116,7 +1164,30 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RRPONTSYD'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "매크로·유동성",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "freq": "화~토 06:05 / 매일 18:05",
+   "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "fred:RSAFS",
+   "name": "소매판매 (fred:RSAFS)",
+   "source": "FRED(세인트루이스 연준)",
+   "read": "core/data/ledger.py get_series(['fred:RSAFS'])",
+   "note": "단계 관찰 · 원천 주기",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1139,7 +1210,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y2Y'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1162,7 +1233,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y3M'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1185,7 +1256,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:TOTBKCR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1208,7 +1279,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:UNRATE'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1231,7 +1302,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VIXCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1254,7 +1325,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VXVCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1277,7 +1348,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WALCL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1300,7 +1371,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WTREGEN'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-08 06:05",
+   "last": "2026-12-08 18:11",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1392,6 +1463,34 @@
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
+  },
+  {
+   "id": "sheet_sync:us_sentiment",
+   "name": "CNN 공포탐욕(fg)·풋콜 전체·주식·지수(pc)·AAII 강세·약세(aaii)·FINRA 신용잔고+전년비(margin) — 풍향계 손 입력 fg·pc·aaii·margin 자동화(손 입력은 덮지 않음, 새 날짜…",
+   "cat": "매크로·유동성",
+   "source": "제미나이 수치 시트 + Cboe 풋콜 → 심리 지표 풀(O-hq-수치자동, 2026-12-08)",
+   "jobs": [
+    "gemini-sheet-sync"
+   ],
+   "freq": "매일 06:12·06:40·10:20·18:20·22:20",
+   "where": "core/series/us_sentiment.json",
+   "hub": "core/series/us_sentiment.json",
+   "read": "json core/series/us_sentiment.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_sentiment.json) · 코드 core/data/sheet_sync.py",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "mode": "live",
+     "use": "seoks scripts/flowpool.merge_manual — manual.json보다 새 날짜만 더함",
+     "name": "증시 풍향계"
+    }
+   ],
+   "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
+   "since": "2026-12-08",
+   "last": "2026-12-08 18:20",
+   "max_age_h": 11.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-08"
   },
   {
    "id": "macro_us:us_infl",
@@ -2610,7 +2709,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 12:11",
+   "last": "2026-12-08 18:12",
    "max_age_h": 10.5,
    "fresh": "ok",
    "first_seen": "2026-12-02"

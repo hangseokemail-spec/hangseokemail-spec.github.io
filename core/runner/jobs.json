@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 14:xx KST — radar-api-card·radar-api-card-test 더함(레이더 API 카드기, 계정 B 일감 20261208-1345) · 2026-12-08 11:4x KST — top100-px 더함(TOP100 표 시세 칸 매일 자동, 석스님 12/8) · 2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
+ "updated": "2026-12-08 18:3x KST — gemini-sheet-sync 더함(O-hq-수치자동, 계정 B 일감 20261208-1818) · 2026-12-08 14:xx KST — radar-api-card·radar-api-card-test 더함(레이더 API 카드기, 계정 B 일감 20261208-1345) · 2026-12-08 11:4x KST — top100-px 더함(TOP100 표 시세 칸 매일 자동, 석스님 12/8) · 2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
  "lanes": [
   "codex",
   "live-chart",
@@ -7827,6 +7827,38 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "석스님 12/8 16:54 \"제미나이의 효과를 잘 기록해줘 … 쓰임이 괜찮으면 구독량을 늘리려고\": 일요일 15:50 효과 주간 보고(통로별 건수·시간·토큰·채택률) → 16:31 일요일 브리핑이 읽음"
+  },
+  {
+   "name": "gemini-sheet-sync",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "rclone seoks-drive:(서버 드라이브 원격)으로 시트 xlsx 내보내기 · Cboe CDN 일별 통계",
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(xlsx 한 장·JSON 두 장)",
+   "timeout_min": 5,
+   "late_ok_min": 30,
+   "cron": [
+    "12 6 * * *",
+    "40 6 * * *",
+    "20 10 * * *",
+    "20 18 * * *",
+    "20 22 * * *"
+   ],
+   "cmd": [
+    "python3 core/data/sheet_sync.py --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/series/us_sentiment.json",
+     "core/series/us_cboe.json"
+    ],
+    "message": "심리 지표 풀: 제미나이 시트·Cboe 풋콜 {kst_date} {kst_hm}(서버) — O-hq-수치자동",
+    "theirs": true,
+    "always": true
+   },
+   "note": "O-hq-수치자동(12/8 석스님 18:14 \"제미나이가 매일 재깍재깍 올려주고 잇어. 이거 받아\"): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json(기준일별, 같은 기준일은 시트 나중 줄). 같은 회차에 macro_more.cboe(빈 날만)를 한 번 더 돌려 Cboe 풋콜을 시트보다 먼저. seoks에는 쓰지 않음(화~토 04:20~08:45 창 안전) — seoks scripts/flowpool.merge_manual이 다음 seoks-flow-sync에서 손 입력보다 새 날짜만 읽음. 토큰 0."
   }
  ],
  "server": {

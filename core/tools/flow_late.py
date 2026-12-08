@@ -15,9 +15,9 @@ HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/seoks/main/data/runs/flow_fresh.json'
 FIX = {  # 지표 → 손볼 곳(대안)
     'pc': 'CBOE 일별 통계 공개가 늦음 — 풀 us_cboe 수집(06:36·07:50) 시각 뒤로 한 번 더, 또는 다음 날 아침 판에서 자동 메움',
-    'fg': 'scripts/fg_auto.py(CNN 기사) 실패 — 저녁 sync 전 fg_auto 시각 맞춤 또는 손 입력',
+    'fg': 'fg_auto·제미나이 시트(gemini-sheet-sync 18:20·22:20 → us_sentiment) 둘 다 비었는지 확인 — 시트 기록 시각 또는 손 입력',
     'vixts': '공동 시세 풀 ^VIX·^VIX3M 종가 — prices 풀(06:12) 갱신 확인',
-    'aaii': '봇 차단(macro_more 403) — 손 입력',
+    'aaii': '제미나이 시트(gemini-sheet-sync → core/series/us_sentiment.json) 기록 확인, 없으면 손 입력',
     'margin': 'FINRA 월간 — 풀 us_margin(macro-more) 확인',
 }
 
