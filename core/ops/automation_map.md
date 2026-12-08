@@ -21,6 +21,7 @@
 | xcheck 12/1(trig_013tduXKbdUW4sbLDwavVnA8) | 일회 교차 확인 | — | 클로드 예약 | 서버 xcheck가 맡음 | ⬜ 켜져 있으면 끄기(확인 필요) |
 | Paper 일간지·비상판·주간지·가중치 | 신문·주간지 제작 | 판단 | 클로드 예약 | — (수집·마감 숫자는 이미 서버) | — |
 | 풍향계 코멘트·가중치 | 해석·가중치 위원회 | 판단 | 클로드 예약 | — | — |
+| 풍향계 Flow 숫자 최신화(12/8 O-hq-Flow신선도) | 공동 풀 먼저 읽고 점수 다시 계산 | 기계적 | 서버 `seoks-flow-sync`(feed-macro·macro-more·macro-us 뒤 + 18:40·22:40·06:15, 화~토 04:20~08:45 건너뜀) | seoks `scripts/flowpool.py`·`data/pool_map.json` · 신선도 표 `data/runs/flow_fresh.json` | ✅(서버) |
 | TOP100 실적·13F 분기 | 실적 해설·분기 갱신 | 판단 | 클로드 예약 | 감지는 서버 earn_watch(✅) | — |
 | X·한경 수집(선생님 컴퓨터) | 로그인된 브라우저로 수집 | 기계적 | 클로드 예약 trig_0172JgRmASqkompJht4PDJWV | 로그인 세션이 필요해 서버 불가 — 그대로 | — |
 | Picker 주간·월간, 융합 브리핑, 교원 법령 총목록 | 검토·브리핑·법령 | 판단 | 클로드 예약 | — | — |

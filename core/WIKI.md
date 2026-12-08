@@ -66,7 +66,7 @@
 | Seok's Bridge | /desk/ | 허브 `desk/`·`core/bridge/` | 화~토 06:43 제작 → 대기판 → 08:27 서버 bridge-release → 08:30 공개(12/2 선생님 "미리 준비했다가 시간 되면", 자동판 없음) |
 | Seok's Paper | /news/ | news-data(비공개 작업) → news | 화~토 04:26 → 07:00, 비상판 06:49, 저녁 점검 18:40 |
 | SEOKONOMY | /news/seokonomy/ | news-data → news | 토 06:26 → 07:30 |
-| 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 — 유동성 2판(한국 12/3 판부터, `scripts/liq2.py` 6지표 3개월 변화 백분위, 옛 11지표는 `lq_old`·`w_old` 그림자로 계속 표시, 자금시장 경보 SOFR−IORB 표시만, D-seoks-2026-12-02-1) · /seoks/liq12.html 12지표 차트(열 때마다 series.json) |
+| 증시 풍향계 | /seoks/ | seoks | 화~토 05:56 → 06:30, 가중치 일 10:47 — 유동성 2판(한국 12/3 판부터, `scripts/liq2.py` 6지표 3개월 변화 백분위, 옛 11지표는 `lq_old`·`w_old` 그림자로 계속 표시, 자금시장 경보 SOFR−IORB 표시만, D-seoks-2026-12-02-1) · /seoks/liq12.html 12지표 차트(열 때마다 series.json) · **Flow 숫자는 공동 풀 먼저**(12/8 O-hq-Flow신선도 — `scripts/flowpool.py`·`data/pool_map.json`, 서버 `seoks-flow-sync`, 신선도 표 `data/runs/flow_fresh.json`) |
 | Seok's Picker | /chart/ | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`, `/sayo`는 410) | 판정 06:35(서버), 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 15분·intraday — 사요? 마요?·판정자 A·B·C는 12/2 폐지(지난 판정 채점만 1/2까지) |
 | Seok's Stock | /stock/ · 가판대 카드 「전략 실험실」 = `/stock/?only=lab#backtest`(백테스트·전략 찾기 두 탭만, 로그인 창 없음 — 12/8 석스님 자료실에서 분리, 결정 고정 P-20261208-4) · 「노후 설계」 = `/stock/?only=retire#plan`(내 자산·목표·노후·리포트, 로그인해야 열림 — 12/8 17:06) | 허브 `stock/` | 시세 매일(서버) |
 | TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 레이더 보고서 갱신 월~토 10:23·22:53(상위 50), 일봉 06:52·표 시세 칸 06:40(top100-px, 공동 시세 풀)·장중 시세 서버 |

@@ -1129,6 +1129,51 @@
    "mem_src": "추정(pandas·numpy)"
   },
   {
+   "name": "seoks-flow-sync",
+   "lane": "seoks",
+   "repo": "seoks",
+   "after": [
+    "feed-macro",
+    "macro-more-daily",
+    "macro-more-weekly",
+    "macro-us"
+   ],
+   "cron": [
+    "40 18 * * *",
+    "40 22 * * *",
+    "15 6 * * *"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" flow-sync-skip",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "FINVIZ_AUTH",
+    "FRED_KEY"
+   ],
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python scripts/actions_run.py collect --no-board"
+   ],
+   "timeout_min": 20,
+   "priority": 6,
+   "commit": {
+    "paths": [
+     "data"
+    ],
+    "message": "data: Flow 공동 풀 다시 계산(서버 작업, {kst_date} {kst_hm})"
+   },
+   "note": "O-hq-Flow신선도(12/8 석스님 17:00 \"보여지는 것들은 모두 최신 수치 기준으로 … 수치 입력은 코드로 빠르게 자동화\"): 풀 갱신(FRED 18:05 feed-macro·macro-more·macro-us) 뒤와 18:40·22:40·06:15 안전망에 collect --no-board — 숫자판·해석은 안 만듦, Flow 점수·series·latest만. collect.py가 seoks scripts/flowpool.py로 풀 먼저 읽음(data/pool_map.json). 화~토 04:20~08:45는 checks.py flow-sync-skip으로 건너뜀(아침 판은 keys-work-auto 몫 — 브리프 잠금·풍향계 해석 숫자 안 건드림, late_fix.py는 숫자판 칸만이라 범위 밖).",
+   "where": "server",
+   "where_why": "키(FRED·Finviz) 필요, 가벼움",
+   "mem_mb": 180,
+   "mem_src": "keys-work-signal과 같음(추정, pandas)"
+  },
+  {
    "name": "seoks-macro-db",
    "lane": "seoks",
    "repo": "seoks",

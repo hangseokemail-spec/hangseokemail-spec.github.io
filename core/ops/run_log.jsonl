@@ -248,3 +248,4 @@
 {"kind": "run", "date": "2026-12-08", "at": "09:05:33", "app": "hq", "task": "주문서실행기-브리프잠금", "start": "08:48", "end": "09:07", "edition": "자동", "late_min": null, "missing": null, "note": "O-hq-브리프잠금 완료·b-chat 편지 둘·Front 편지 0553 처리, 일꾼 없음"}
 {"kind": "api", "date": "2026-12-08", "at": "10:41:16", "app": "brief", "task": "", "service": "higgsfield", "model": "gpt_image_2_6", "tokens_in": 0, "tokens_out": 0, "usd": null, "units": 4.0, "note": null}
 {"kind": "run", "date": "2026-12-08", "at": "12:27:50", "app": "hq", "task": "주문서실행기-정기1217", "start": "12:18", "end": "12:27", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-08", "at": "17:59:03", "app": "seoks", "task": "flow-sync-코드", "start": "17:53", "end": "17:59", "edition": "자동", "late_min": null, "missing": null, "note": "B 실행기 O-hq-Flow신선도 — 풀 먼저·seoks-flow-sync·신선도 표"}

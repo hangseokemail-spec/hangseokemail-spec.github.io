@@ -197,13 +197,25 @@ def us_closed():
     return 0
 
 
+def flow_sync_skip():
+    """seoks-flow-sync(O-hq-Flow신선도): 화~토 04:20~08:45 KST(아침 풍향계·브리프 창)엔 건너뜀(0). 그 밖엔 1(돌림)."""
+    now = dt.datetime.now(ZoneInfo('Asia/Seoul'))
+    hm = now.strftime('%H:%M')
+    if now.isoweekday() in (2, 3, 4, 5, 6) and '04:20' <= hm <= '08:45':
+        print(f'아침 창({hm}) — 건너뜀(keys-work-auto가 수집)')
+        return 0
+    print(f'{hm} — 돌림')
+    return 1
+
+
 def main():
     a = sys.argv[1:]
     if not a:
         print(__doc__)
         return 2
     f = {'chart-asof': chart_asof, 'freeze-done': freeze_done, 'keys-what': keys_what,
-         'fresh-changed': fresh_changed, 'fresh-retry': fresh_retry, 'us-closed': us_closed}
+         'fresh-changed': fresh_changed, 'fresh-retry': fresh_retry, 'us-closed': us_closed,
+         'flow-sync-skip': flow_sync_skip}
     if a[0] in f:
         return f[a[0]]()
     if a[0] == 'chart-api-gate':
