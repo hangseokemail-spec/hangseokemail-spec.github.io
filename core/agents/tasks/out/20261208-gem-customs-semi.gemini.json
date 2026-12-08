@@ -1,0 +1,55 @@
+{
+ "id": "20261208-gem-customs-semi",
+ "to": "gemini",
+ "title": "관세청 품목별 10일 단위 수출(반도체 HS8542) 무료 API 규격 확인",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "started": "2026-12-08T19:44:20+09:00",
+ "finished": "2026-12-08T19:47:05+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "found": true,
+  "apis": [
+   {
+    "name": "관세청_수출 주요품목별 10일 단위 잠정치 통계 (출처: 공공데이터포털, 2026-04-01 수정, https://www.data.go.kr/data/15157908/openapi.do)",
+    "provider": "관세청",
+    "url": "https://www.data.go.kr/data/15157908/openapi.do",
+    "endpoint": "[추정] 공공데이터포털 REST API 엔드포인트",
+    "params": {
+     "serviceKey": "공공데이터포털 발급 인증키 [추정]"
+    },
+    "hs_level": "HS 코드 단위 제공 안 함 (반도체 등 10대 주요 품목 명칭으로만 제공) (출처: 교육데이터 활용•지원 서비스, 날짜 미상, https://www.data.go.kr/data/15157908/openapi.do)",
+    "period": "10일 (1~10일, 1~20일, 1~말일) (출처: 교육데이터 활용•지원 서비스, 날짜 미상, https://www.data.go.kr/data/15157908/openapi.do)",
+    "release_days": "11일(1~10일치), 21일(1~20일치), 익월 1일(1~말일치) (출처: 교육데이터 활용•지원 서비스, 날짜 미상, https://www.data.go.kr/data/15157908/openapi.do)",
+    "key": "인증키 필요 (공공데이터포털 발급)",
+    "limit": "이용 제한 없음 (출처: 재정금융 공공데이터 오픈 API 80개, 2026-12-02, URL 생략)",
+    "format": "XML/JSON [추정]",
+    "lag": "1일 (10일치는 11일, 20일치는 21일 공표) (출처: 교육데이터 활용•지원 서비스, 날짜 미상, https://www.data.go.kr/data/15157908/openapi.do)",
+    "example_response": "{\"품목명\":\"반도체\", \"수출금액\":\"...\"} [추정]"
+   },
+   {
+    "name": "관세청_품목별 수출입실적(GW) (출처: 공공데이터포털, 2026-08-20 수정, URL 생략)",
+    "provider": "관세청",
+    "url": "https://www.data.go.kr (검색어: 관세청_품목별 수출입실적)",
+    "endpoint": "http://openapi.customs.go.kr/openapi/service/newTradestatistics/getitemtradeList (출처: 공공데이터포털 API XML 기초, 2020-07-02, URL 생략)",
+    "params": {
+     "searchBgnDe": "조회시작년월(YYYYMM) [추정]",
+     "searchEndDe": "조회종료년월(YYYYMM) [추정]",
+     "searchItemCd": "품목코드(HS코드) [추정]",
+     "serviceKey": "공공데이터포털 발급 인증키 [추정]"
+    },
+    "hs_level": "2/4/6/10자리 (출처: 공공데이터포털, 2026-08-20 수정, URL 생략)",
+    "period": "월 (출처: 공공데이터포털, 2026-05-22 수정, URL 생략)",
+    "release_days": "매월 15일경 (출처: 공공데이터포털, 2026-05-22 수정, URL 생략)",
+    "key": "인증키 필요 (공공데이터포털 발급)",
+    "limit": "개발계정 10,000건/일 (운영계정 신청 시 증가 가능) (출처: 공공데이터포털, 2026-05-22 수정, URL 생략)",
+    "format": "XML (출처: 공공데이터포털, 2026-05-22 수정, URL 생략)",
+    "lag": "약 15일 (전월 자료를 당월 15일경 공표) (출처: 공공데이터포털, 2026-05-22 수정, URL 생략)",
+    "example_response": "<item><balAmount>수출금액</balAmount><hsCode>8542</hsCode>...</item> [추정]"
+   }
+  ],
+  "fallback": "10일 단위로 정확한 HS 8542(집적회로) 코드를 조회하는 공식 API는 없으며, 10일 단위는 '반도체'라는 대분류로만 제공됩니다. HS 8542 코드는 월별 API(품목별 수출입실적)를 통해서만 조회 가능합니다. (출처: 교육데이터 활용•지원 서비스, 날짜 미상, https://www.data.go.kr/data/15157908/openapi.do)",
+  "notes": "관세청 보도자료 '10일 수출입 현황'에서도 HS 코드 단위가 아닌 주요 품목(반도체 등) 단위로 발표합니다. [추정] 표시된 엔드포인트와 응답 예시는 실제 활용 시 공공데이터포털의 기술문서를 확인해야 합니다."
+ }
+}
