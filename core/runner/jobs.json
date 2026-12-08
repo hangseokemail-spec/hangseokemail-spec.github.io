@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 06:22 KST",
+ "updated": "2026-12-09 06:35 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -5943,7 +5943,7 @@
     ],
     "message": "융합 채점·신뢰도 {kst_date}"
    },
-   "note": "주문 O-hq-융합(12/1): outcomes.jsonl·Picker grades·decisions scoreboard → 과목 신뢰도 trust.json(0.5~1.5), 채점 대기 pending.json · 12/8 O-hq-점선면 1·5: --machine 먼저 — series 있는 예측을 공동 풀(시세 풀·fred 장부)에서 자동 채점해 outcomes.jsonl에 grade(by machine, brier·brier_clim·기준선) 추가, scorecard.json(결정판 성적표). Picker 입력은 edge5.",
+   "note": "주문 O-hq-융합(12/1): outcomes.jsonl·Picker grades·decisions scoreboard → 과목 신뢰도 trust.json(0.5~1.5), 채점 대기 pending.json · 12/8 O-hq-점선면 1·5: --machine 먼저 — series 있는 예측을 공동 풀(시세 풀·fred 장부)에서 자동 채점해 outcomes.jsonl에 grade(by machine, brier·brier_clim·기준선) 추가, scorecard.json(결정판 성적표). Picker 입력은 edge5. · 12/9 동료 검토 반영: 판정 조건 잠금 장부 core/fusion/locks.jsonl(말로 된 예측도 잠긴 조건으로 채점, 사후 잠금은 브라이어에서 뺌), scorecard status(채점 완료·발표 대기·발표 지연·자료 오류·판정 불가)·last_ok·Murphy 분해·Newey-West σ·frames(면 rule 채점 숫자) 칸.",
    "where": "server",
    "where_why": "시세 풀·지표 장부를 읽음(코드만, 토큰 0)",
    "mem_mb": 60,
@@ -5959,8 +5959,8 @@
    "name": "fusion-verify-1211",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "once": "2026-12-12T07:30",
-   "once_until": "2026-12-12T12:00",
+   "once": "2026-12-13T07:30",
+   "once_until": "2026-12-13T12:00",
    "cmd": [
     "python3 core/tools/fusion_machine.py verify --by 2026-12-11 || python3 core/tools/fusion_machine.py letter --by 2026-12-11"
    ],
@@ -5975,7 +5975,7 @@
    "where_why": "코드만(토큰 0)",
    "mem_mb": 20,
    "mem_src": "추정",
-   "note": "O-hq-점선면 1 통과 기준: 12/11 기한 예측이 12/11 23:40 fusion-score --machine으로 100% 채점됐나 — 빠지면 hq 편지(급함 즉시)."
+   "note": "O-hq-점선면 1 통과 기준: 12/11 기한 예측이 12/11 23:40 fusion-score --machine으로 100% 채점됐나 — 빠지면 hq 편지(급함 즉시). · 12/9 B 바로잡음: 12/11 23:40 회차는 미국 12/11 장이 끝나기 전이라(by ≥ today) 건너뜀 — 첫 실채점은 12/12 23:40, 확인을 12/13 07:30으로 옮김. '발표 대기'(FRED 금요일 값은 월요일에 옴 — 기한+3일 안)는 빠짐으로 세지 않음. 기한 12/11 대상은 잠금 장부로 13줄."
   },
   {
    "name": "agents-sync",
@@ -9543,6 +9543,91 @@
    "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
    "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(토 10:10) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
    "need_1201": "아니오"
+  },
+  {
+   "name": "watchdog",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 3,
+   "cron": [
+    "23 * * * *"
+   ],
+   "late_ok_min": 30,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리 + 카드 장부 읽기)",
+   "timeout_min": 3,
+   "cmd": [
+    "python3 core/tools/watchdog.py run --state \"$RUNNER_ROOT/state\""
+   ],
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "생존 감시 편지 {kst_date} {kst_hm}(서버 watchdog)"
+   },
+   "where_why": "서버 카드 장부를 읽음 — 코드만(토큰 0)",
+   "note": "12/9 제미나이 기획 검토 5① 채택(일감 core/b/inbox/done/20261209-0555-동료검토-반영.md): 매시 23분 ① 논리 카드 나이 >26시간(공개 core/thesis/status.json made) ② 소화 카드 지난 24시간 0장(서버 장부 cards) ③ 성적표(core/fusion/scorecard.json) 마지막 23:40 회차보다 옛것 → core/signal/hq/inbox/<시각>-감시-<무엇>.md(급함 즉시). 같은 일 하루 한 장(state/watchdog.json), 고쳐지면 조용."
+  },
+  {
+   "name": "frame-score",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "priority": 4,
+   "cron": [
+    "30 23 * * *"
+   ],
+   "daily": true,
+   "late_ok_min": 180,
+   "mem_mb": 60,
+   "mem_src": "추정(면 3~6개 · 계열 몇 개)",
+   "timeout_min": 3,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/thesis/frame_score.py\" run --dir frames"
+   ],
+   "commit": {
+    "paths": [
+     "frames/scores.jsonl"
+    ],
+    "message": "판단 장부 시나리오 rule 채점 {kst_date}(서버)"
+   },
+   "where_why": "공동 풀(시세·지표 장부)과 비공개 frames/를 읽음 — 코드만(토큰 0)",
+   "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음."
+  },
+  {
+   "name": "frames-rule-seed",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "once": "2026-12-09T09:10",
+   "once_until": "2026-12-09T23:00",
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "timeout_min": 2,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/thesis/frame_score.py\" seed --dir frames"
+   ],
+   "commit": {
+    "paths": [
+     "frames"
+    ],
+    "message": "판단 장부 씨앗 시나리오에 빈 rule 칸(서버 한 번) — 12/9 동료 검토 4"
+   },
+   "where_why": "비공개 seoks-ledger — 클라우드 B 세션이 못 씀",
+   "note": "12/9 제미나이 기획 검토 4: 씨앗 면 셋(frames/*.json) 시나리오에 rule 칸이 없으면 빈칸('')으로 넣음(있으면 그대로). 채우는 건 12/12 석코노미 인뎁스."
   }
  ],
  "server": {

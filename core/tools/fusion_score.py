@@ -16,11 +16,11 @@
   core/fusion/pending.json     채점할 때가 지난 예측(말로 된 결과 — 일요일 브리핑의 top 등급이 판정해 grade 줄을 단다)
   core/fusion/trust_log.jsonl  배수가 0.05 넘게 바뀐 기록(추가만, 30일 뒤 '바꾼 게 맞았나' 채점 재료)
 """
-import argparse, datetime as dt, json, os
+import argparse, datetime as dt, json, os, sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-F = os.path.join(HUB, 'core', 'fusion')
+F = os.environ.get('FUSION_DIR') or os.path.join(HUB, 'core', 'fusion')   # FUSION_DIR: 시험(fusion_machine.py twice)
 A0 = B0 = 10.0   # 사전 — 적중 0.5에 표본 20건 무게
 
 
@@ -51,10 +51,16 @@ def main():
     A = ap.parse_args()
     today = A.today
     wait = []
+    status = {}
+    locks = {}
     if A.machine:
         import fusion_machine as FM
-        new, wait = FM.grade_machine(today)
-        print(f'{today}: 자동 채점 {len(new)}줄 · 풀 값 기다림(3일↑) {len(wait)}')
+        locks = FM.load_locks()
+        new, wait = FM.grade_machine(today, locks=locks, status=status)
+        cnt = {}
+        for s in status.values():
+            cnt[s['state']] = cnt.get(s['state'], 0) + 1
+        print(f'{today}: 자동 채점 {len(new)}줄 · 기다림·판정 불가 {len(wait)} · 상태 {json.dumps(cnt, ensure_ascii=False)}')
     since = (dt.date.fromisoformat(today) - dt.timedelta(days=90)).isoformat()
     tally = {}   # (subject, area) -> [hits, n]
 
@@ -74,7 +80,7 @@ def main():
         if str(g.get('at', ''))[:10] >= since:
             put(p.get('subject', '?'), p.get('area', 'all'), float(g.get('score', 0)), 1)
     pending = [p for pid, p in preds.items() if pid not in graded and str((p.get('check') or {}).get('when', '9999'))[:10] <= today
-               and not (A.machine and (p.get('check') or {}).get('series'))]   # series 줄은 기계 몫(3일 넘게 값 없으면 machine-wait로)
+               and not (A.machine and ((p.get('check') or {}).get('series') or (locks.get(pid) or {}).get('conds')))]   # 조건 있는 줄은 기계 몫(3일 넘게 값 없거나 판정 불가면 machine-wait로)
     # Picker 판정 성적
     gr = jload(os.path.join(HUB, 'chart', 'db', 'grades.json'), {})
     m = ((gr.get('by_src') or {}).get('최근13주') or {}).get('모델') or {}
@@ -105,7 +111,16 @@ def main():
         pending += [dict(w, kind='machine-wait') for w in wait]
     if A.machine:
         import fusion_machine as FM
-        sc = FM.scorecard(today, picker=FM.picker_cell(gr))
+        sc = FM.scorecard(today, picker=FM.picker_cell(gr), status=status, locks=locks)
+        sc['last_ok'] = dt.datetime.now(KST).isoformat(timespec='minutes')   # 마지막 성공 시각(감시가 봄 — GPT 1 '오늘 확인 못 함' 구분)
+        try:   # 판단 장부 시나리오 rule 채점 요약(비공개 seoks-ledger frames/scores.jsonl → 숫자만, 이름 없음) — 12/9 제미나이 4
+            sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+            import frame_score
+            fr = frame_score.public_summary(os.path.join(os.environ['LEDGER_DIR'], 'frames')) if os.environ.get('LEDGER_DIR') else None
+            if fr:
+                sc['frames'] = fr
+        except Exception as e:  # noqa: BLE001
+            sc['frames'] = {'note': f'요약 실패 {type(e).__name__}'}
         json.dump(sc, open(os.path.join(F, 'scorecard.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump({'updated': today, 'pending': pending}, open(os.path.join(F, 'pending.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if changes:

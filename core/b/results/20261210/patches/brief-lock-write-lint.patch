@@ -1,0 +1,29 @@
+diff --git a/core/brief/tools/lock.py b/core/brief/tools/lock.py
+index 80003eb93..88549ac87 100644
+--- a/core/brief/tools/lock.py
++++ b/core/brief/tools/lock.py
+@@ -123,6 +123,7 @@ SRC_SAMPLE = False
+ NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
+ PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
+ PRED_CAP = 5  # 하루 예측 상한(O-hq-점선면 6)
++WLINT = mod('core/tools/write_lint.py')  # 글 기준 금지어(core/WRITING.md 1-1·2절 — 12/9 제미나이 검토 5②)
+ 
+ 
+ # ───────────── 읽기 ─────────────
+@@ -404,6 +405,16 @@ def check(front, brief, mode='pre'):
+                 ck[k] = v
+         except Exception as e:  # noqa: BLE001
+             warn.append(f'checks.run 실패(최소 검사만): {type(e).__name__}: {e}'[:200])
++    # 글 기준 금지어(개념어·id·AI 티): --pre는 '고칠 것', --lock은 경고만(잠금·공개를 막지 않음)
++    if WLINT and (f or b):
++        try:
++            wr = WLINT.lint_doc({'front': f, 'brief': b})
++            for x in wr['fix']:
++                (err if mode == 'pre' else warn).append(WLINT.line(x))
++            warn += [WLINT.line(x) for x in wr['warn']]
++            ck['write_lint'] = len(wr['fix'])
++        except Exception as e:  # noqa: BLE001
++            warn.append(f'write_lint 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+     fr = (b.get('seats') or []) if b else []
+     ck['fringe'] = 5 if any(isinstance(x, dict) and x.get('seat') == 'C' for x in fr) else ck['fringe']
+     stats = {'hot': len(f.get('hot') or []), 'off_axis': ck['off_axis'], 'street': len(f.get('street') or []), 'preds': len(preds),

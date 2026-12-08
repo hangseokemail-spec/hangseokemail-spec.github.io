@@ -8,6 +8,8 @@
    축 ETF: ai=QQQ · semi=SMH · cyber=CIBR(없으면 HACK). 공동 시세 풀만 읽는다(allow_fetch 없음).
 2) gap_alerts(axis, card_status): 축 감시 종목·축 ETF가 52주 고점 대비 −20% 이하인데 그 축 논리 카드가 '멀음'(닿음·근처 0)이면
    경보 줄 + 부검 3문. 문턱은 −20 한 줄(다단 경보 없음). 같은 종목은 고점이 새로 나기 전까지 한 번만(alerts.jsonl에 '처음 울린 날').
+4) release_check(alert, rows): 멈춤 해제 조건(초안 — 사전 약정 서명 전 그림자) ① 고점 대비 −10% 위 회복 ② 저점 뒤 20거래일 새 저점 없음
+   → '해제 가능' ③ 40거래일 지나도 안 풀리면 '재검토 기한'(이유 한 줄을 새로). cards.py가 열린 경보마다 매일 보고 alerts.jsonl에 release 줄.
 3) replay(2026): 감시 종목·축 ETF마다 2026년 고점 뒤 −20%가 몇 주 만에 울렸나(8주 안이면 '빨랐음') — 카드 과거 상태는 없어 가격 조건만.
 
     python3 core/thesis/expect.py replay --out <seoks-ledger>/thesis/replay-2026.json
@@ -87,6 +89,33 @@ def gap_alerts(axis, card_far, watch, seen=None, get=closes):
     return out
 
 
+# ── 멈춤 해제 조건(12/9 제미나이 기획 검토 4 — 해제 규칙 없는 브레이크는 반등장에서 발을 묶는다) ──
+# 초안 값: 사전 약정(core/thesis/PLEDGE.md 4칸) 석스님 서명(12/21) 전까지 그림자. 서명되면 이 세 숫자만 바꾼다.
+RELEASE_UP = -10.0      # ① 회복: 경보 고점 대비 −10% 위로 올라오면 '해제 가능'
+RELEASE_BASE_D = 20     # ② 바닥 다짐: 경보 뒤 가장 낮은 날로부터 20거래일 동안 새 저점이 없으면 '해제 가능'
+REVIEW_D = 40           # ③ 시간 상한: 경보 뒤 40거래일(약 8주) — 풀리지 않았으면 '재검토 기한'(멈춤을 이어가려면 이유 한 줄을 새로)
+
+
+def release_check(alert, rows):
+    """경보 한 줄(sym·peak·first) + 그 종목 종가 → {'state': 멈춤|해제 가능|재검토 기한, 'why', 'days'}"""
+    first = alert.get('first') or alert.get('asof')
+    pk = [v for d, v in rows if d == alert.get('peak')]
+    after = [(d, v) for d, v in rows if first and d >= first]
+    if not pk or not after:
+        return {'state': '멈춤', 'why': '자료 없음 — 해제 판단 못 함', 'days': 0}
+    peak = pk[0]
+    d_now, v_now = after[-1]
+    dd = (v_now / peak - 1) * 100
+    if dd > RELEASE_UP:
+        return {'state': '해제 가능', 'why': f'고점 대비 {dd:.1f}% — {RELEASE_UP:g}% 위로 회복({d_now})', 'days': len(after) - 1}
+    lo_i = min(range(len(after)), key=lambda i: after[i][1])
+    if len(after) - 1 - lo_i >= RELEASE_BASE_D:
+        return {'state': '해제 가능', 'why': f'{after[lo_i][0]} 저점 뒤 {len(after) - 1 - lo_i}거래일 새 저점 없음(바닥 다짐)', 'days': len(after) - 1}
+    if len(after) - 1 >= REVIEW_D:
+        return {'state': '재검토 기한', 'why': f'경보 뒤 {len(after) - 1}거래일 — 멈춤을 이어가려면 이유 한 줄을 새로', 'days': len(after) - 1}
+    return {'state': '멈춤', 'why': f'고점 대비 {dd:.1f}% · 저점 뒤 {len(after) - 1 - lo_i}거래일', 'days': len(after) - 1}
+
+
 def replay(year=2026, axes=None, get=closes):
     axes = axes or json.load(open(os.path.join(HERE, 'axes.json'), encoding='utf-8'))
     out = []
@@ -137,6 +166,19 @@ def selftest():
     assert gap_alerts('semi', False, ['MU'], get=get) == []
     seen = {(a['sym'], a['peak']) for a in al}
     assert gap_alerts('semi', True, ['MU'], seen=seen, get=get) == []
+    # 멈춤 해제: 계속 빠지면 멈춤, 바닥 다진 뒤면 해제 가능, 오래되면 재검토 기한
+    smh = series['SMH']
+    a0 = [a for a in al if a['sym'] == 'SMH'][0]
+    assert release_check(a0, smh)['state'] in ('멈춤', '재검토 기한')
+    up = smh + [(f'2027-0{m}-01', 1000.0) for m in range(1, 2)]
+    assert release_check(a0, up)['state'] == '해제 가능'
+    flat_start = smh.index([x for x in smh if x[0] >= a0['first']][0])
+    flat = smh[:flat_start + 1] + [(f'2028-{1 + i // 28:02d}-{1 + i % 28:02d}', smh[flat_start][1] + 0.01) for i in range(25)]
+    r_flat = release_check(a0, flat)
+    assert r_flat['state'] == '해제 가능' and '바닥' in r_flat['why'], r_flat
+    down = smh[:flat_start + 1] + [(f'2028-{1 + i // 28:02d}-{1 + i % 28:02d}', smh[flat_start][1] - i) for i in range(45)]
+    assert release_check(a0, down)['state'] == '재검토 기한'
+    assert release_check({'peak': 'x', 'first': 'y'}, smh)['state'] == '멈춤'
     rp = replay(2026, {'ai': {'watch': []}, 'semi': {'watch': ['MU']}, 'cyber': {'watch': []}}, get)
     assert rp['summary']['n'] >= 2, rp
     print('expect selftest 통과')

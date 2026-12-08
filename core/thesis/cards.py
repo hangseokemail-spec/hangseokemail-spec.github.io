@@ -216,6 +216,14 @@ def build():
             c['expect_break'] = expect.expect_break(c['axis'])
             far = c['touched'] == 0 and c['near'] == 0
             c['gap_alerts'] = expect.gap_alerts(c['axis'], far, AXES[c['axis']]['watch'], seen=SEEN)
+            # 멈춤 해제 조건(12/9 제미나이 4): 이 축의 열린 경보마다 해제 가능·재검토 기한인지 — 새 상태는 alerts.jsonl에 release 줄
+            c['stops'] = []
+            for al in [x for x in OPEN if x.get('axis') == c['axis']]:
+                rc = expect.release_check(al, expect.closes(al['sym']))
+                c['stops'].append({'sym': al['sym'], 'peak': al['peak'], 'since': al.get('first'), **rc})
+                if rc['state'] != '멈춤' and (al['sym'], al['peak'], rc['state']) not in RELEASED:
+                    RELEASE_NEW.append({'kind': 'release', 'axis': c['axis'], 'sym': al['sym'], 'peak': al['peak'], 'at': now[:10], 'state': rc['state'],
+                                        'why': rc['why'], 'shadow': True})
         except Exception as e:  # noqa: BLE001 — 풀이 없으면 빈 줄
             c['expect_break'] = {'id': 'expect_break', 'status': '자료 없음', 'note': f'{type(e).__name__}'}
             c['gap_alerts'] = []
@@ -224,22 +232,31 @@ def build():
 
 
 SEEN = set()  # (종목, 고점 날짜) — 이미 울린 경보(alerts.jsonl)
+OPEN = []         # 아직 '해제 가능'이 안 난 경보 줄
+RELEASED = set()  # (종목, 고점, 상태) — 이미 적은 release 줄
+RELEASE_NEW = []
 
 
 if __name__ == '__main__':
     d = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
     ap = os.path.join(d, 'alerts.jsonl') if d else None
     if ap and os.path.exists(ap):
+        alerts = []
         for ln in open(ap, encoding='utf-8'):
             try:
                 r = json.loads(ln)
                 SEEN.add((r['sym'], r['peak']))
+                if r.get('kind') == 'release':
+                    RELEASED.add((r['sym'], r['peak'], r.get('state')))
+                else:
+                    alerts.append(r)
             except (ValueError, KeyError):
                 pass
+        OPEN.extend(a for a in alerts if (a['sym'], a['peak'], '해제 가능') not in RELEASED)
     cards = build()
     if d:
         os.makedirs(d, exist_ok=True)
-        new = [a for c in cards for a in c.get('gap_alerts') or []]
+        new = [a for c in cards for a in c.get('gap_alerts') or []] + RELEASE_NEW
         if new:
             with open(ap, 'a', encoding='utf-8') as fh:
                 for a in new:
