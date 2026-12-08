@@ -1,0 +1,927 @@
+{
+ "id": "20261209-gem-gaps-13f-1",
+ "to": "gemini",
+ "title": "구루 13F 보유 종목 한글 이름·한 줄 소개·업종 1/3",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "started": "2026-12-09T05:50:51+09:00",
+ "finished": "2026-12-09T05:53:39+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "items": [
+   {
+    "t": "BAYRY",
+    "name_ko": "바이엘",
+    "what_ko": "제약 및 농화학 제품 제조",
+    "desc_ko": "처방약과 일반의약품, 그리고 농업용 작물 보호제를 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Bayer Investor Relations",
+      "url": "https://www.bayer.com/en/investors"
+     }
+    ]
+   },
+   {
+    "t": "THM",
+    "name_ko": "인터내셔널 타워 힐 마인스",
+    "what_ko": "금광 탐사 및 개발",
+    "desc_ko": "주로 알래스카 지역에서 금광을 찾아내고 개발하는 프로젝트를 진행해요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "THM Investors",
+      "url": "https://www.ithmines.com/investors/"
+     }
+    ]
+   },
+   {
+    "t": "A",
+    "name_ko": "애질런트 테크놀로지스",
+    "what_ko": "생명과학 및 진단 기기 제조",
+    "desc_ko": "연구소와 병원에서 쓰는 분석 기기와 진단 솔루션을 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Agilent Investor Relations",
+      "url": "https://investors.agilent.com/"
+     }
+    ]
+   },
+   {
+    "t": "ALK",
+    "name_ko": "알래스카 에어 그룹",
+    "what_ko": "항공 여객 및 화물 운송",
+    "desc_ko": "미국을 중심으로 승객을 태우고 화물을 나르는 항공사를 운영해서 돈을 벌어요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Alaska Air Group Investor Relations",
+      "url": "https://investor.alaskaair.com/"
+     }
+    ]
+   },
+   {
+    "t": "OLN",
+    "name_ko": "올린",
+    "what_ko": "화학 제품 및 탄약 제조",
+    "desc_ko": "염소와 수산화나트륨 같은 화학 제품과 총기용 탄약을 만들어 팔아요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "Olin Investor Relations",
+      "url": "https://investor.olin.com/"
+     }
+    ]
+   },
+   {
+    "t": "AN",
+    "name_ko": "오토네이션",
+    "what_ko": "자동차 판매 및 정비 서비스",
+    "desc_ko": "새 차와 중고차를 팔고, 자동차 부품 판매와 수리 서비스를 제공해서 돈을 벌어요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "AutoNation Investor Relations",
+      "url": "https://investors.autonation.com/"
+     }
+    ]
+   },
+   {
+    "t": "SLM",
+    "name_ko": "샐리 메이",
+    "what_ko": "학자금 대출 및 금융 서비스",
+    "desc_ko": "대학생들에게 학자금을 빌려주고 그에 대한 이자를 받아 수익을 내요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Sallie Mae Investors",
+      "url": "https://www.salliemae.com/investors/"
+     }
+    ]
+   },
+   {
+    "t": "NG",
+    "name_ko": "노바골드 리소스",
+    "what_ko": "금광 탐사 및 개발",
+    "desc_ko": "알래스카 등지에서 대규모 금광을 탐사하고 개발하는 사업을 해요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "NovaGold Investors",
+      "url": "https://www.novagold.com/investors/"
+     }
+    ]
+   },
+   {
+    "t": "AMKR",
+    "name_ko": "앰코테크놀로지",
+    "what_ko": "반도체 패키징 및 테스트",
+    "desc_ko": "반도체 회사들을 대신해 칩을 포장하고 불량이 없는지 검사해주는 서비스를 제공해요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Amkor Investor Relations",
+      "url": "https://ir.amkor.com/"
+     }
+    ]
+   },
+   {
+    "t": "KSPI",
+    "name_ko": "카스피",
+    "what_ko": "핀테크 및 전자상거래",
+    "desc_ko": "카자흐스탄에서 결제 앱과 온라인 쇼핑몰을 운영하며 수수료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Kaspi.kz Investor Relations",
+      "url": "https://ir.kaspi.kz/"
+     }
+    ]
+   },
+   {
+    "t": "PRI",
+    "name_ko": "프라이메리카",
+    "what_ko": "생명보험 및 금융 상품 판매",
+    "desc_ko": "중산층 가정을 대상으로 생명보험과 투자 상품을 팔아 수익을 내요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Primerica Investor Relations",
+      "url": "https://investors.primerica.com/"
+     }
+    ]
+   },
+   {
+    "t": "RYAAY",
+    "name_ko": "라이언에어 홀딩스",
+    "what_ko": "저가 항공 여객 운송",
+    "desc_ko": "유럽 전역에서 저렴한 가격으로 승객을 태워 나르는 항공 서비스를 제공해요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Ryanair Investor Relations",
+      "url": "https://investor.ryanair.com/"
+     }
+    ]
+   },
+   {
+    "t": "COO",
+    "name_ko": "쿠퍼 컴퍼니스",
+    "what_ko": "콘택트렌즈 및 의료기기",
+    "desc_ko": "시력 교정용 콘택트렌즈와 여성 건강을 위한 의료기기를 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Cooper Companies Investor Relations",
+      "url": "https://investor.coopercos.com/"
+     }
+    ]
+   },
+   {
+    "t": "CTSH",
+    "name_ko": "코그니전트",
+    "what_ko": "IT 컨설팅 및 아웃소싱",
+    "desc_ko": "기업들이 디지털 기술을 잘 활용할 수 있도록 돕는 컨설팅과 정보통신 서비스를 제공해요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Cognizant Investor Relations",
+      "url": "https://investors.cognizant.com/"
+     }
+    ]
+   },
+   {
+    "t": "FOX",
+    "name_ko": "폭스",
+    "what_ko": "뉴스 및 스포츠 방송 서비스",
+    "desc_ko": "뉴스 채널과 스포츠 방송국을 운영하며 광고 수익과 수신료를 받아요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Fox Corporation Investor Relations",
+      "url": "https://investor.foxcorporation.com/"
+     }
+    ]
+   },
+   {
+    "t": "MPLX",
+    "name_ko": "MPLX",
+    "what_ko": "에너지 인프라 및 물류",
+    "desc_ko": "원유와 천연가스를 파이프라인으로 운송하고 저장하는 시설을 운영해서 돈을 벌어요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "MPLX Investor Relations",
+      "url": "https://www.mplx.com/Investor_Center/"
+     }
+    ]
+   },
+   {
+    "t": "GTLB",
+    "name_ko": "깃랩",
+    "what_ko": "소프트웨어 개발 플랫폼",
+    "desc_ko": "개발자들이 코드를 짜고 프로그램을 배포할 때 쓰는 협업 도구를 구독형으로 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "GitLab Investor Relations",
+      "url": "https://ir.gitlab.com/"
+     }
+    ]
+   },
+   {
+    "t": "MDLN",
+    "name_ko": "메드라인",
+    "what_ko": "의료용품 및 장비 제조",
+    "desc_ko": "병원과 수술실, 요양원 등에서 쓰이는 수술용품과 의료 소모품을 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Medline Investor Relations",
+      "url": "https://investor.medline.com/"
+     }
+    ]
+   },
+   {
+    "t": "SITM",
+    "name_ko": "사이타임",
+    "what_ko": "실리콘 타이밍 부품 제조",
+    "desc_ko": "전자기기 안에서 정확한 시간을 맞춰주는 실리콘 기반의 타이밍 칩을 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "SiTime Investor Relations",
+      "url": "https://investor.sitime.com/"
+     }
+    ]
+   },
+   {
+    "t": "IDT",
+    "name_ko": "IDT",
+    "what_ko": "통신 및 결제 서비스",
+    "desc_ko": "국제 전화 서비스와 송금, 그리고 선불카드 같은 통신 및 금융 결제 서비스를 제공해요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "IDT Investor Relations",
+      "url": "https://www.idt.net/investors-and-media"
+     }
+    ]
+   },
+   {
+    "t": "SEG",
+    "name_ko": "시포트 엔터테인먼트 그룹",
+    "what_ko": "부동산 및 엔터테인먼트",
+    "desc_ko": "상업용 부동산을 개발하고 엔터테인먼트 시설을 운영해서 수익을 내요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Seaport Entertainment Investors",
+      "url": "https://investors.seaportentertainment.com/"
+     }
+    ]
+   },
+   {
+    "t": "FROG",
+    "name_ko": "제이프로그",
+    "what_ko": "소프트웨어 관리 플랫폼",
+    "desc_ko": "개발된 소프트웨어 업데이트를 빠르고 안전하게 배포할 수 있도록 돕는 시스템을 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "JFrog Investor Relations",
+      "url": "https://investors.jfrog.com/"
+     }
+    ]
+   },
+   {
+    "t": "TWST",
+    "name_ko": "트위스트 바이오사이언스",
+    "what_ko": "합성 DNA 제조 및 판매",
+    "desc_ko": "반도체 기술을 활용해 연구용 합성 디엔에이를 빠르고 저렴하게 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Twist Bioscience Investors",
+      "url": "https://investors.twistbioscience.com/"
+     }
+    ]
+   },
+   {
+    "t": "UHALB",
+    "name_ko": "유홀 홀딩스",
+    "what_ko": "이사 트럭 및 창고 임대",
+    "desc_ko": "사람들이 이사할 때 쓰는 트럭과 트레일러를 빌려주고, 짐을 보관할 창고를 임대해줘요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "U-Haul Investors",
+      "url": "https://investors.uhaul.com/"
+     }
+    ]
+   },
+   {
+    "t": "TXG",
+    "name_ko": "텐엑스 지노믹스",
+    "what_ko": "단일 세포 분석 기기 제조",
+    "desc_ko": "세포 하나하나의 유전자를 정밀하게 분석할 수 있는 연구용 기기와 소모품을 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "10x Genomics Investors",
+      "url": "https://investors.10xgenomics.com/"
+     }
+    ]
+   },
+   {
+    "t": "UA",
+    "name_ko": "언더아머",
+    "what_ko": "스포츠 의류 및 용품 제조",
+    "desc_ko": "운동할 때 입는 기능성 옷과 운동화, 그리고 스포츠 용품을 만들어 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Under Armour Investor Relations",
+      "url": "https://about.underarmour.com/investor-relations"
+     }
+    ]
+   },
+   {
+    "t": "MRP",
+    "name_ko": "밀로즈 프로퍼티스",
+    "what_ko": "상업용 부동산 투자 및 임대",
+    "desc_ko": "상업용 부동산을 사들이고 관리하며 임대료를 받아 수익을 내요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Millrose Properties Investor Relations",
+      "url": "https://investors.millroseproperties.com/"
+     }
+    ]
+   },
+   {
+    "t": "SHAK",
+    "name_ko": "쉐이크쉑",
+    "what_ko": "햄버거 프랜차이즈 운영",
+    "desc_ko": "햄버거와 감자튀김, 밀크셰이크 등을 파는 식당을 운영해서 돈을 벌어요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Shake Shack Investor Relations",
+      "url": "https://investor.shakeshack.com/"
+     }
+    ]
+   },
+   {
+    "t": "FNF",
+    "name_ko": "피델리티 내셔널 파이낸셜",
+    "what_ko": "권원보험 및 부동산 거래",
+    "desc_ko": "부동산을 사고팔 때 소유권을 보증해주는 보험을 팔고 거래를 돕는 서비스를 제공해요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "FNF Investor Relations",
+      "url": "https://investor.fnf.com/"
+     }
+    ]
+   },
+   {
+    "t": "SEB",
+    "name_ko": "시보드",
+    "what_ko": "돼지고기 생산 및 해상 운송",
+    "desc_ko": "돼지고기를 가공해서 팔고, 화물선을 이용해 농산물과 화물을 운송하는 사업을 해요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "Seaboard Investors",
+      "url": "https://www.seaboardcorp.com/investors/"
+     }
+    ]
+   },
+   {
+    "t": "LLYVK",
+    "name_ko": "리버티 라이브 홀딩스",
+    "what_ko": "엔터테인먼트 및 티켓팅",
+    "desc_ko": "공연 기획과 티켓 판매를 하는 엔터테인먼트 회사에 투자해서 수익을 내요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Liberty Media Investor Relations",
+      "url": "https://www.libertymedia.com/investors"
+     }
+    ]
+   },
+   {
+    "t": "EFX",
+    "name_ko": "에퀴팩스",
+    "what_ko": "신용 정보 및 데이터 분석",
+    "desc_ko": "개인과 기업의 신용 정보를 수집하고 분석해서 금융기관에 제공하고 돈을 받아요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Equifax Investor Relations",
+      "url": "https://investor.equifax.com/"
+     }
+    ]
+   },
+   {
+    "t": "OGN",
+    "name_ko": "오가논",
+    "what_ko": "여성 건강 및 바이오시밀러",
+    "desc_ko": "피임약 같은 여성 건강 관련 의약품과 특허가 만료된 복제약을 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Organon Investor Relations",
+      "url": "https://www.organon.com/investors/"
+     }
+    ]
+   },
+   {
+    "t": "CRSP",
+    "name_ko": "크리스퍼 테라퓨틱스",
+    "what_ko": "유전자 가위 치료제 개발",
+    "desc_ko": "유전자를 교정하는 기술을 이용해 희귀병과 암을 고치는 치료제를 연구하고 개발해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "CRISPR Therapeutics Investors",
+      "url": "https://crisprtx.gcs-web.com/"
+     }
+    ]
+   },
+   {
+    "t": "RS",
+    "name_ko": "릴라이언스",
+    "what_ko": "금속 가공 및 유통",
+    "desc_ko": "철강이나 알루미늄 같은 금속을 고객이 원하는 크기와 모양으로 가공해서 유통해요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "Reliance Investor Relations",
+      "url": "https://investor.reliance.com/"
+     }
+    ]
+   },
+   {
+    "t": "ONTO",
+    "name_ko": "온토 이노베이션",
+    "what_ko": "반도체 검사 장비 제조",
+    "desc_ko": "반도체를 만드는 과정에서 불량이 없는지 정밀하게 측정하고 검사하는 장비를 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Onto Innovation Investors",
+      "url": "https://investors.ontoinnovation.com/"
+     }
+    ]
+   },
+   {
+    "t": "VIAV",
+    "name_ko": "비아비 솔루션스",
+    "what_ko": "통신망 테스트 및 광학 기술",
+    "desc_ko": "통신 네트워크가 잘 작동하는지 검사하는 장비와 위조 방지용 광학 필름을 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Viavi Investor Relations",
+      "url": "https://investor.viavisolutions.com/"
+     }
+    ]
+   },
+   {
+    "t": "CLBT",
+    "name_ko": "셀레브라이트",
+    "what_ko": "디지털 포렌식 솔루션",
+    "desc_ko": "수사기관이 스마트폰 등에서 범죄 증거를 찾아낼 수 있도록 돕는 프로그램을 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Cellebrite Investors",
+      "url": "https://investors.cellebrite.com/"
+     }
+    ]
+   },
+   {
+    "t": "UNIT",
+    "name_ko": "유니티 그룹",
+    "what_ko": "통신 인프라 및 광케이블",
+    "desc_ko": "광케이블 네트워크와 통신 기지국을 구축한 뒤 통신사들에게 빌려주고 임대료를 받아요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Uniti Investor Relations",
+      "url": "https://investor.uniti.com/"
+     }
+    ]
+   },
+   {
+    "t": "GFL",
+    "name_ko": "GFL 인바이런멘탈",
+    "what_ko": "폐기물 관리 및 환경 서비스",
+    "desc_ko": "가정과 기업에서 나오는 쓰레기를 수거하고 재활용하거나 처리해주는 서비스를 제공해요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "GFL Investors",
+      "url": "https://investors.gflenv.com/"
+     }
+    ]
+   },
+   {
+    "t": "PTEN",
+    "name_ko": "패터슨-UTI 에너지",
+    "what_ko": "육상 시추 및 유전 서비스",
+    "desc_ko": "석유와 천연가스를 캐내는 데 필요한 시추 장비를 빌려주고 관련 기술을 제공해요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Patterson-UTI Investors",
+      "url": "https://investor.patenergy.com/"
+     }
+    ]
+   },
+   {
+    "t": "MBI",
+    "name_ko": "MBIA",
+    "what_ko": "지방채 및 금융 보증 보험",
+    "desc_ko": "지방정부가 발행하는 채권의 원금과 이자 지급을 보증해주는 보험을 팔아 수익을 내요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "MBIA Investor Relations",
+      "url": "https://investor.mbia.com/"
+     }
+    ]
+   },
+   {
+    "t": "COHR",
+    "name_ko": "코히런트",
+    "what_ko": "레이저 및 광학 부품 제조",
+    "desc_ko": "산업용 레이저 기기와 통신망에 들어가는 광학 부품을 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Coherent Investors",
+      "url": "https://www.coherent.com/company/investor-relations"
+     }
+    ]
+   },
+   {
+    "t": "FCNCA",
+    "name_ko": "퍼스트 시티즌스 뱅크셰어스",
+    "what_ko": "상업 은행 및 금융 서비스",
+    "desc_ko": "개인과 기업을 대상으로 예금을 받고 대출을 해주며 이자 차익을 얻어요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "First Citizens Investor Relations",
+      "url": "https://ir.firstcitizens.com/"
+     }
+    ]
+   },
+   {
+    "t": "OZK",
+    "name_ko": "뱅크 오즈케이",
+    "what_ko": "상업 은행 및 부동산 대출",
+    "desc_ko": "부동산 개발 프로젝트에 자금을 빌려주거나 일반적인 은행 서비스를 제공해서 돈을 벌어요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Bank OZK Investor Relations",
+      "url": "https://ir.ozk.com/"
+     }
+    ]
+   },
+   {
+    "t": "MLM",
+    "name_ko": "마틴 마리에타 머티리얼스",
+    "what_ko": "건설용 골재 및 시멘트 생산",
+    "desc_ko": "도로나 건물을 지을 때 쓰는 자갈, 모래, 시멘트 같은 건축 자재를 캐내어 팔아요.",
+    "sector": "소재",
+    "sources": [
+     {
+      "title": "Martin Marietta Investors",
+      "url": "https://ir.martinmarietta.com/"
+     }
+    ]
+   },
+   {
+    "t": "ONON",
+    "name_ko": "온 홀딩",
+    "what_ko": "스포츠 신발 및 의류 제조",
+    "desc_ko": "독자적인 쿠션 기술을 적용한 러닝화와 스포츠 의류를 디자인하고 만들어 팔아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "On Investor Relations",
+      "url": "https://investors.on.com/"
+     }
+    ]
+   },
+   {
+    "t": "FMX",
+    "name_ko": "펨사",
+    "what_ko": "음료 병입 및 편의점 운영",
+    "desc_ko": "코카콜라 음료를 병에 담아 팔고, 편의점 체인을 운영해서 돈을 벌어요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "FEMSA Investors",
+      "url": "https://femsa.investorroom.com/"
+     }
+    ]
+   },
+   {
+    "t": "MRSH",
+    "name_ko": "마시",
+    "what_ko": "보험 중개 및 리스크 관리",
+    "desc_ko": "기업들이 겪을 수 있는 다양한 위험을 분석해주고 알맞은 보험을 중개해 수수료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Marsh Investor Relations",
+      "url": "https://ir.marshmclennan.com/"
+     }
+    ]
+   },
+   {
+    "t": "MTSI",
+    "name_ko": "메이콤 테크놀로지 솔루션스",
+    "what_ko": "고성능 아날로그 반도체",
+    "desc_ko": "통신망과 레이더 등에 쓰이는 고성능 무선 주파수 및 아날로그 반도체를 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "MACOM Investor Relations",
+      "url": "https://ir.macom.com/"
+     }
+    ]
+   },
+   {
+    "t": "SGRY",
+    "name_ko": "서저리 파트너스",
+    "what_ko": "외과 수술 센터 운영",
+    "desc_ko": "환자들이 입원하지 않고 당일 수술을 받을 수 있는 외과 전문 병원들을 운영해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Surgery Partners Investors",
+      "url": "https://ir.surgerypartners.com/"
+     }
+    ]
+   },
+   {
+    "t": "VAC",
+    "name_ko": "메리어트 베이케이션스",
+    "what_ko": "휴양지 리조트 및 타임쉐어",
+    "desc_ko": "휴양지 리조트의 이용권을 분양하고 회원들에게 휴가 프로그램을 제공해서 수익을 내요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Marriott Vacations Investors",
+      "url": "https://ir.mvwc.com/"
+     }
+    ]
+   },
+   {
+    "t": "CPRT",
+    "name_ko": "코파트",
+    "what_ko": "온라인 중고차 경매 플랫폼",
+    "desc_ko": "사고가 났거나 폐차 직전인 자동차들을 온라인 경매로 팔 수 있게 연결해주고 수수료를 받아요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Copart Investor Relations",
+      "url": "https://investors.copart.com/"
+     }
+    ]
+   },
+   {
+    "t": "IDXX",
+    "name_ko": "아이덱스 래버러토리스",
+    "what_ko": "동물용 진단 기기 및 서비스",
+    "desc_ko": "반려동물과 가축의 질병을 알아내는 진단 기기와 검사 키트를 수의사들에게 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "IDEXX Investor Relations",
+      "url": "https://www.idexx.com/en/about-idexx/investor-relations/"
+     }
+    ]
+   },
+   {
+    "t": "KVUE",
+    "name_ko": "켄뷰",
+    "what_ko": "소비자 건강용품 제조",
+    "desc_ko": "일상적인 건강 관리 용품과 스킨케어 제품을 만들어 팔아요.",
+    "sector": "필수소비재",
+    "sources": [
+     {
+      "title": "Kenvue Investors",
+      "url": "https://investors.kenvue.com/"
+     }
+    ]
+   },
+   {
+    "t": "RYAN",
+    "name_ko": "라이언 스페셜티 홀딩스",
+    "what_ko": "특수 보험 중개 서비스",
+    "desc_ko": "일반 보험사가 다루기 힘든 특수한 위험을 보장하는 보험 상품을 중개하고 수수료를 받아요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "Ryan Specialty Investors",
+      "url": "https://ir.ryanspecialty.com/"
+     }
+    ]
+   },
+   {
+    "t": "RGEN",
+    "name_ko": "레플리겐",
+    "what_ko": "바이오 의약품 제조 장비",
+    "desc_ko": "제약사들이 바이오 의약품을 만들 때 필요한 여과 장치와 단백질 성분을 만들어 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Repligen Investor Relations",
+      "url": "https://repligen.com/investors"
+     }
+    ]
+   },
+   {
+    "t": "SSD",
+    "name_ko": "심슨 매뉴팩처링",
+    "what_ko": "건축용 구조물 연결 철물",
+    "desc_ko": "목조나 콘크리트 건물을 지을 때 뼈대를 튼튼하게 이어주는 금속 연결 부품을 만들어 팔아요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Simpson Manufacturing Investors",
+      "url": "https://ir.simpsonmfg.com/"
+     }
+    ]
+   },
+   {
+    "t": "XP",
+    "name_ko": "XP",
+    "what_ko": "금융 투자 및 자산 관리",
+    "desc_ko": "브라질에서 사람들이 주식이나 펀드에 투자할 수 있도록 돕는 금융 플랫폼을 운영해요.",
+    "sector": "금융",
+    "sources": [
+     {
+      "title": "XP Investor Relations",
+      "url": "https://investors.xpinc.com/"
+     }
+    ]
+   },
+   {
+    "t": "BEAM",
+    "name_ko": "빔 테라퓨틱스",
+    "what_ko": "염기 교정 유전자 치료제",
+    "desc_ko": "유전자의 특정 염기 하나만 정밀하게 바꿔 유전 질환을 치료하는 신약을 연구하고 개발해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Beam Therapeutics Investors",
+      "url": "https://investors.beamtx.com/"
+     }
+    ]
+   },
+   {
+    "t": "FANG",
+    "name_ko": "다이아몬드백 에너지",
+    "what_ko": "석유 및 천연가스 탐사",
+    "desc_ko": "미국 텍사스 지역을 중심으로 땅속에 있는 석유와 천연가스를 캐내어 팔아요.",
+    "sector": "에너지",
+    "sources": [
+     {
+      "title": "Diamondback Energy Investors",
+      "url": "https://ir.diamondbackenergy.com/"
+     }
+    ]
+   },
+   {
+    "t": "AERO",
+    "name_ko": "아에로멕시코",
+    "what_ko": "항공 여객 및 화물 운송",
+    "desc_ko": "멕시코를 거점으로 국내외 승객을 태우고 화물을 나르는 항공 서비스를 제공해요.",
+    "sector": "산업재",
+    "sources": [
+     {
+      "title": "Aeromexico Investors",
+      "url": "https://aeromexico.com/en-us/investors"
+     }
+    ]
+   },
+   {
+    "t": "FIVE",
+    "name_ko": "파이브 빌로우",
+    "what_ko": "저가형 할인 매장 운영",
+    "desc_ko": "주로 청소년들을 겨냥해 장난감이나 간식 등을 저렴한 가격에 파는 할인점을 운영해요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Five Below Investor Relations",
+      "url": "https://investor.fivebelow.com/"
+     }
+    ]
+   },
+   {
+    "t": "VICR",
+    "name_ko": "바이코",
+    "what_ko": "고성능 전력 변환 모듈",
+    "desc_ko": "데이터센터나 인공지능 기기에서 전기를 효율적으로 쓸 수 있게 돕는 전력 부품을 만들어 팔아요.",
+    "sector": "기술",
+    "sources": [
+     {
+      "title": "Vicor Investor Relations",
+      "url": "https://ir.vicorpower.com/"
+     }
+    ]
+   },
+   {
+    "t": "LILAK",
+    "name_ko": "리버티 라틴 아메리카",
+    "what_ko": "통신 및 케이블 방송 서비스",
+    "desc_ko": "중남미 지역에서 초고속 인터넷과 모바일 통신, 그리고 케이블 텔레비전 서비스를 제공해요.",
+    "sector": "통신",
+    "sources": [
+     {
+      "title": "Liberty Latin America Investors",
+      "url": "https://lla.com/investors"
+     }
+    ]
+   },
+   {
+    "t": "NAMS",
+    "name_ko": "뉴암스테르담 파마",
+    "what_ko": "심혈관 질환 치료제 개발",
+    "desc_ko": "콜레스테롤 수치를 낮춰 심혈관 질환을 예방하고 치료하는 신약을 연구하고 개발해요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "NewAmsterdam Pharma Investors",
+      "url": "https://ir.newamsterdampharma.com/"
+     }
+    ]
+   },
+   {
+    "t": "KRC",
+    "name_ko": "킬로이 리얼티",
+    "what_ko": "상업용 오피스 부동산 임대",
+    "desc_ko": "미국 서부 지역에서 사무실이나 생명과학 연구용 건물을 개발하고 기업들에게 빌려줘요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Kilroy Realty Investors",
+      "url": "https://investors.kilroyrealty.com/"
+     }
+    ]
+   },
+   {
+    "t": "WEN",
+    "name_ko": "웬디스",
+    "what_ko": "패스트푸드 프랜차이즈",
+    "desc_ko": "네모난 고기 패티가 들어간 햄버거와 디저트를 파는 식당을 운영하고 가맹비를 받아요.",
+    "sector": "경기소비재",
+    "sources": [
+     {
+      "title": "Wendy's Investor Relations",
+      "url": "https://www.irwendys.com/"
+     }
+    ]
+   },
+   {
+    "t": "BFLY",
+    "name_ko": "버터플라이 네트워크",
+    "what_ko": "휴대용 초음파 기기 제조",
+    "desc_ko": "스마트폰에 연결해서 간편하게 쓸 수 있는 반도체 기반의 휴대용 초음파 진단기를 팔아요.",
+    "sector": "헬스케어",
+    "sources": [
+     {
+      "title": "Butterfly Network Investors",
+      "url": "https://ir.butterflynetwork.com/"
+     }
+    ]
+   },
+   {
+    "t": "ELS",
+    "name_ko": "에퀴티 라이프스타일 프로퍼티스",
+    "what_ko": "조립식 주택 및 캠핑장",
+    "desc_ko": "은퇴자들을 위한 조립식 주택 단지와 레저용 캠핑장 부지를 소유하고 임대료를 받아요.",
+    "sector": "부동산",
+    "sources": [
+     {
+      "title": "Equity Lifestyle Investors",
+      "url": "https://investors.equitylifestyleproperties.com/"
+     }
+    ]
+   }
+  ],
+  "notes": []
+ }
+}
