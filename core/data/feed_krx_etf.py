@@ -36,7 +36,8 @@ SVC = 'GetSecuritiesProductInfoService'
 def ops_for(kind):
     # 주문서가 준 이름(_V2) 먼저. 12/3 05:29 첫 시험: 옛 서비스 아래 _V2 오퍼레이션은 NO_OPENAPI_SERVICE(없음),
     # 옛 이름은 SERVICE_KEY_IS_NOT_REGISTERED(승인 대기) → 새 판이 서비스 이름째 _V2일 수 있어 그 길도 본다
-    return [f'{SVC}_V2/get{kind}PriceInfo', f'{SVC}_V2/get{kind}PriceInfo_V2', f'service/{SVC}_V2/get{kind}PriceInfo', f'service/{SVC}/get{kind}PriceInfo']
+    # 12/8 21:5x 서버 시험: <서비스>_V2/get…PriceInfo_V2 가 열림(200), _V2 없는 오퍼레이션은 400
+    return [f'{SVC}_V2/get{kind}PriceInfo_V2', f'{SVC}_V2/get{kind}PriceInfo', f'service/{SVC}/get{kind}PriceInfo']
 
 
 ETF_OPS, ETN_OPS, ELW_OPS = ops_for('ETF'), ops_for('ETN'), ops_for('ELW')

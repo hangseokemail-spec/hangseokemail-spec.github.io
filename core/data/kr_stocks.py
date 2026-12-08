@@ -483,7 +483,7 @@ def probe_datagokr(a):
     if not F.key_forms():
         out.update(ok=False, why='키 없음')
     else:
-        api = Api(['getStockPriceInfo'])
+        api = Api(['getStockPriceInfo_V2', 'getStockPriceInfo'])
         r = api.call(numOfRows=3, pageNo=1, likeSrtnCd='005930')
         if r:
             it = r['items'][:1]
