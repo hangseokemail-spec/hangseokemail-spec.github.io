@@ -72,7 +72,7 @@ python3 core/brief/tools/brief_select.py check H
 python3 core/brief/tools/numfill.py lint H
 ```
   `summary`·`meaning`은 비워 둔다(판단·1면 예약의 편집장 몫). assemble은 이미 있는 편집장 칸을 지운 적 없다.
-- 07:45 `python3 core/brief/tools/lock.py --pre --date <date>`(시험 모드는 `--src core/brief/rehearsal/<date>`)의 '고칠 것' 중 `front.hot…` 줄을 해당 기자에게 **한 번** 고치게 하고 다시 assemble. 08:05·08:12 서버 검사(`core/brief/check/<date>.json`)도 같은 식으로 08:18까지.
+- 07:45 `python3 core/brief/tools/lock.py --pre --date <date>`(시험 모드는 `--date` 없이 `lock.py --pre --src core/brief/rehearsal/<date>` — `--date`를 주면 시험 모드가 꺼져 시험 예측이 실전 판으로 걸리고 검사 결과가 실전 자리 `core/brief/check/`에 쓰인다, 12/7 시험 회차 편지)의 '고칠 것' 중 `front.hot…` 줄을 해당 기자에게 **한 번** 고치게 하고 다시 assemble. 08:05·08:12 서버 검사(`core/brief/check/<date>.json`)도 같은 식으로 08:18까지.
 
 ## 6. 끝
 ```

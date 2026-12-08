@@ -484,6 +484,7 @@ def _walk(x, path, fn):
 
 
 SKIP_KEYS = ('nums', 'checks', 'revisions')
+LINT_META = re.compile(r'(^|\.)(id|pid|check|by|url|link|src|tok|asof)(\[|\.|$)')
 
 
 def tokens(doc):
@@ -757,6 +758,8 @@ def main():
             _walk({k: v for k, v in doc.items() if not k.startswith('_')} if isinstance(doc, dict) else doc, '',
                   lambda x, q: (hits.extend((q, h) for h in bare_numbers(x)) or x))
             for p_, h_ in hits:
+                if LINT_META.search(p_):  # 예측 id(P-brief-…-11)·check·by 날짜 칸은 손 숫자로 세지 않음 — lock.py META_KEYS와 같은 뜻(12/7 시험판 편지)
+                    continue
                 fact = bool(re.search(r'(hot\[\d+\]\.)?(fact|numrow)', p_)) and 'label' not in p_
                 print(f'{pth} {p_}: 손 숫자 {h_}' + (' — 사실 칸이라 잠금 실패' if fact else ' — 경고'))
                 bad += fact

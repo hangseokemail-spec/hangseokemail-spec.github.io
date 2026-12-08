@@ -71,6 +71,7 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 ## 3. 고치기 (08:05 → 08:18)
 - 서버 `brief-precheck`가 `core/brief/check/<date>-0805.json`·`-0812.json`을 쓴다(`git pull --rebase`로 받음). `fail` 줄부터 고친다 — `brief.*`는 의장이, `front.meaning`·`summary`는 편집장이, `front.hot…`은 RUN-front 편집 진행에 넘긴다. `fix`는 시간 남을 때만.
 - 08:18까지 마지막 푸시. **08:20 서버가 잠근다 — 그 뒤엔 `H/`에 쓰지 않는다**(고칠 것은 `lock.py --revise`가 맡는 수정판 몫, 의장이 hq 편지로 요청).
+- **서버 밖(클라우드 세션) 시험·재잠금**: 시세 풀은 서버에만 있어 클라우드에서 `lock.py --lock`·`--revise`를 그냥 돌리면 px·fred 토큰이 빠져 사실 칸이 막힌다. 먼저 `python3 core/brief/tools/numfill.py fixture --asof <기준일> --dir <임시> --doc <front.json>`으로 시험 풀을 받고 `PRICE_POOL_DIR=<임시>/prices SEOKS_DATA_DIR=<임시>/data`를 붙여 돌린다(12/7 시험 회차 4초). 실전 공개판의 수정판은 이 길로 하지 않는다 — 서버 풀 값과 어긋날 수 있으니 서버에서(12/8 실행기, 시험 회차 편지 2226).
 
 ## 4. 대체 (휴간 없음)
 - 08:10까지 `H/brief.json`이 없으면 편집장이 규칙값 그대로(모든 `dev_pp:0`)·국면 한 줄·이유 한 단락으로 짧게 쓰고 `by:"편집장 대체"`, `fallback:true`.
