@@ -1,0 +1,94 @@
+{
+ "id": "20261209-fv-insider-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-fv-insider-code",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-09T05:21:08+09:00",
+ "finished": "2026-12-09T05:23:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "표준 라이브러리만으로 간결하게 작성됐지만, SEC Form 4 URL 단독 중복 제거로 인한 다건 거래 유실, 장부 읽기 실패 시 60일 누적 데이터 덮어쓰기, 직책 부분문자열 오분류(Vice President→1.5배) 및 1만 달러 미만 매수의 집단 가점 진입 등 실제 데이터·점수를 왜곡하는 버그가 여러 곳 있습니다.",
+  "items": [
+   {
+    "where": "core/data/finviz_insider.py merge()",
+    "issue": "중복 제거 키를 SEC 공시 URL(r['sec']) 단독으로 쓰기 때문에, 하나의 Form 4 공시 안에 날짜·가격·수량이 다른 분할 거래나 공동 보고자(다수 내부자) 거래가 여러 행 들어 있을 때 첫 행만 남고 나머지가 조용히 버려집니다. 결과적으로 buy_n·buy_usd·sell_usd·buyers·top_buy가 과소 집계됩니다. sec이 비었을 때의 대체 키(r[:5]: t|who|role|d|tx)도 같은 날 복수 트랜치를 하나로 뭉갭니다.",
+    "suggest": "중복 키에 공시 URL뿐 아니라 거래 식별 필드까지 포함합니다(예: '|'.join(map(str, [r['sec'], r['t'], r['who'], r['d'], r['tx'], r['px'], r['sh'], r['usd'], r['own']]))). 다만 행 단위로 모두 보존하면 아래 pts() 분할 체결 점수 폭증 문제가 바로 드러나므로, 점수 집계 단위와 함께 정리해야 합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/finviz_insider.py load(), main()",
+    "issue": "load()가 모든 Exception을 삼키고 기본값({'rows': []})을 반환합니다. 기존 fv_insider.json이 일시적 I/O 오류나 JSON 손상·충돌 마커 등으로 읽히지 않을 때, collect가 빈 장부에 오늘 치만 합쳐 os.replace로 덮어쓰면서 60일 누적 장부를 경고 없이 영구 삭제합니다.",
+    "suggest": "load()는 파일이 실제로 없을 때(FileNotFoundError)만 default를 반환하고, JSONDecodeError·OSError 등은 그대로 예외를 발생시켜 장부 덮어쓰기를 막습니다. 보조 파일인 fh_insider.json만 호출부에서 선택적으로 경고 후 무시하도록 분리합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/finviz_insider.py role_w(), signal() top_buy 판정",
+    "issue": "TOP_ROLES에 'president'·'chairman'을 넣고 부분문자열(k in r)로 검사하기 때문에, Form 4에 매우 흔한 'Vice President', 'Senior/Executive Vice President', 'Vice Chairman'이 전부 1.5 가중치(CEO급)로 분류됩니다. 또한 문서 주석은 top_buy를 'CEO·CFO 25만 달러+ 매수'로 정의했지만 코드는 role_w(d['role']) == 1.5를 검사해 President·Chairman뿐 아니라 Vice President까지 top_buy=True가 됩니다.",
+    "suggest": "'vice president'·'vice chairman'을 제외하도록 정규식 단어 경계 패턴(예: r'(?<!vice\\s)\\bpresident\\b', r'(?<!vice\\s)\\bchairman\\b')을 사용합니다. top_buy도 명세대로 CEO·CFO만 뜻한다면 role_w == 1.5 대신 전용 검사(ceo·cfo·chief executive·chief financial)로 분리하거나, 규칙·사전등록(candidates.md I1) 문구를 일치시킵니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/finviz_insider.py signal() buyers/CLUSTER 집계",
+    "issue": "pts(d)는 거래액 1만 달러 미만(또는 usd=None)을 0점으로 처리하지만, s['buyers'].add(d['who'])는 금액 조건 없이 모든 Buy 행을 추가합니다. 임원 3명이 각 $500씩만 매수(총 $1,500)해도 buy_pts=0에 집단 가점 +3.0이 붙어 score=3.0·cluster=True가 되고, 점수 3+ 기준을 통과해 picks에 들어갑니다.",
+    "suggest": "(d['usd'] or 0) >= 10_000(또는 pts(d) > 0)인 매수만 s['buyers']에 넣도록 제한합니다. 동일 인물의 대소문자·공백 차이 방지를 위해 d['who'].strip().upper()로 정규화하는 것도 권장합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/finviz_insider.py pts(), signal()",
+    "issue": "한 건 점수 log10(usd/10000)을 행마다 따로 계산해 합산하므로, 같은 내부자가 $100만을 한 번에 사면 1.5×2.0=3.0점이지만 $10만씩 10행으로 분할 체결하면 1.5×1.0×10=15.0점이 되어 log10 상한(3)이 무력화됩니다. merge()의 sec 중복 제거를 고치면 단일 Form 4 안의 분할 체결에서도 이 왜곡이 발생합니다.",
+    "suggest": "장부에는 행 단위로 정확히 저장하되, signal() 점수 계산 시에는 (who, d, tx) 또는 30일 창 내 (who, tx) 단위로 금액을 합산한 뒤 pts()를 한 번만 적용하는 방안을 검토합니다(사전등록 항목이므로 바꿀 경우 core/factors/candidates.md I1과 함께 수정).",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/finviz_insider.py main(), fetch()",
+    "issue": "1) tc=1(매수)과 tc=2(매도) 중 한쪽이 실패해도 다른 쪽 rows가 있으면 장부 시각(at)을 갱신하고 종료 코드 0으로 정상 종료하며, srcs에 'public:100'처럼 tc 종류를 안 적어 어느 쪽이 빠졌는지 알 수 없습니다. 2) FINVIZ_AUTH가 만료·오류로 elite 요청이 실패해도 public이 성공하면 예외가 완전히 삼켜져 인증 고장을 알 수 없습니다. 3) 둘 다 실패(not got)하면 write_signal()도 건너뛰어 며칠간 장애 시 30일 창이 낡은 채 남습니다.",
+    "suggest": "srcs에 'buy:public:100'·'sell:fail'처럼 tc 구분과 실패 여부를 남기고, elite 요청이 실패해 public으로 폴백할 때 stderr에 경고를 출력합니다. 부분 실패 시에도 최소한 메타 필드에 partial_fail을 기록하거나, not got일 때 기존 장부로 write_signal()만 갱신해 30일 기간 만료는 반영하도록 합니다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/finviz_insider.py mcap(), signal(), write_signal()",
+    "issue": "1) mcap()의 re.match(r'([\\d.]+)\\s*([KMBT]?)', s or '')는 쉼표가 있는 값('1,234.5M')을 '1'로 잘라 시총 1달러로 오계산하고, '$'나 선행 공백이 있으면 None을 반환하며, '.' 같은 비정상 문자열이면 float() 예외로 parse() 전체가 중단됩니다. 2) small 판정이 bool(s['mcap'] and s['mcap'] < 3e8)이라 시총 미상(mcap=None, 주로 OTC·초소형·신규상장) 종목이 small=False가 되어 picks(소형 제외)를 그대로 통과합니다. 첫 행에 mcap이 None이면 뒤 행에 값이 있어도 채워지지 않습니다.",
+    "suggest": "mcap()에서 '$', ',', 공백을 제거하고 대소문자 무시(re.I) 및 ValueError 예외 처리를 넣습니다. signal()에서 s['mcap']이 비어 있으면 같은 종목 후속 행의 값으로 보충하고, picks 필터는 mcap 미상 종목을 제외할지(s['mcap'] is not None and not s['small']) 명시적으로 정합니다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/finviz_insider.py fetch()",
+    "issue": "1) elite URL 쿼리에 auth 토큰을 넣고 except Exception as e에서 str(e)를 그대로 stderr로 출력하므로, URL을 포함하는 예외나 프록시 오류 발생 시 토큰이 로그에 노출될 위험이 있습니다(quote(tok)도 기본 safe='/'를 남김). 2) URL 2개×재시도 2회×timeout 40초+대기 3초×tc 2종으로, 네트워크 장애나 elite 타임아웃 시 한 번 실행에 최대 약 5.8분까지 묶일 수 있습니다.",
+    "suggest": "urllib.parse.quote(tok, safe='')를 사용하고, last와 예외 메시지 생성 시 tok 및 인코딩된 tok 문자열을 '***'로 마스킹합니다. timeout을 15~20초 수준으로 낮추거나 전체 시도 상한을 두고, 마지막 tc=2 뒤의 불필요한 time.sleep(2)를 제거합니다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/finviz_insider.py parse(), tdate()",
+    "issue": "tdate(s, ref)가 'Nov 05 '26' 형식만 파싱하고 미사용 인자 ref가 남아 있습니다. Finviz가 연도 생략('Nov 05')이나 곡선 아포스트로피(’) 등으로 표기를 바꾸면 모든 행의 d가 None이 되는데, parse()가 이를 그대로 반환해 fetch()가 성공으로 오판하고 merge()가 전 행을 조용히 버립니다. 또한 sec 링크(link.group(1))에 htmlmod.unescape가 빠져 '&amp;'가 포함된 쿼리 URL이 깨집니다.",
+    "suggest": "tdate()에서 곡선 아포스트로피를 치환하고 연도 생략 형식('%b %d' + 기준일 ref로 연도 추론)도 대응하며, parse()에서 추출된 행은 있는데 유효 날짜(d)가 0건이면 파싱 오류로 처리합니다. sec 값에도 htmlmod.unescape()를 적용합니다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/finviz_insider.py fetch()",
+    "issue": "Finviz insidertrading 페이지는 페이지네이션 없이 최신 1페이지(약 100~200건)만 제공합니다. 실적 시즌 등 하루 매도 공시(tc=2)가 수백 건 몰리는 날 collect를 하루 1회만 실행하면 앞 시간대 매도 거래가 조용히 잘려 매수·매도 점수가 편향될 수 있습니다.",
+    "suggest": "수집 주기를 장중·장마감 포함 하루 2~3회 이상으로 운영하거나, 새로 받은 행 중 직전 장부와 겹치는 행이 하나도 없을 때(페이지 포화 의심) 경고 로그나 메타 플래그를 남기도록 합니다.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "core/data/finviz_insider.py save(), main() today 계산",
+    "issue": "save()는 상위 디렉터리(core/data)가 없으면 실패하고 고정 임시파일명(path + '.tmp')을 써서 프로세스 중복 실행 시 충돌할 수 있습니다. main()의 today도 UTC-5 고정이라 미국 서머타임(EDT, UTC-4) 기간 자정 전후 1시간 경계가 어긋납니다.",
+    "suggest": "save()에서 os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)와 PID 포함 임시파일(f'{path}.{os.getpid()}.tmp')을 사용하고, today는 zoneinfo.ZoneInfo('America/New_York')로 계산합니다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
