@@ -64,8 +64,19 @@ def ask(model, system, user, max_tokens=2500):
 
 
 def jfrom(t):
-    m = re.search(r'\{.*\}', t, re.S)
-    return json.loads(m.group(0)) if m else {}
+    """모델 답에서 JSON 한 덩어리 — 코드 울타리·앞뒤 말이 있어도 첫 '{'부터 읽는다."""
+    t = (t or '').replace('```json', '').replace('```', '')
+    i = t.find('{')
+    if i < 0:
+        return {}
+    try:
+        return json.JSONDecoder().raw_decode(t[i:])[0]
+    except Exception:
+        m = re.search(r'\{.*\}', t[i:], re.S)
+        try:
+            return json.loads(m.group(0)) if m else {}
+        except Exception:
+            return {}
 
 
 def card_digest(c, short=False):
@@ -144,7 +155,10 @@ def do_month(R, month):
     rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
     rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
-    j = jfrom(ask(tier('judge'), SYS_MONTH, user, 4000))
+    j = jfrom(ask(tier('judge'), SYS_MONTH, user, 12000))
+    if not j.get('title'):
+        # 12/8 20:35 첫 실행이 4000토큰에서 잘려 형식이 깨짐 — 한도를 늘리고, 그래도 깨지면 짧게 한 번 더
+        j = jfrom(ask(tier('judge'), SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('총평 형식이 틀림')
     j.update({'month': month, 'n_calls': len(rep), 'through': max(c['call_date'] for c in rep) if rep else '', 'model': tier('judge'),
