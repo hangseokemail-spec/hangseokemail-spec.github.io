@@ -1,0 +1,9 @@
+{
+ "ed": "2026-12-08",
+ "at": "2026-12-08T09:01:19+09:00",
+ "merged": true,
+ "commit": "5143da0c58deb098f1b0d6ce0fbf6aa83226fb99",
+ "reason": "잠근 판 확인 뒤 합침",
+ "branch": "wip/brief-switch",
+ "revert": null
+}
