@@ -1,0 +1,60 @@
+{
+ "at": "2026-12-08T16:58:51+09:00",
+ "models_raw": [
+  "gemini-4-neon-high\tGemini 4 Neon (High)",
+  "gemini-4-neon-xhigh\tGemini 4 Neon (XHigh)",
+  "gemini-4-neon-medium\tGemini 4 Neon (Medium)",
+  "gemini-4-neon-low\tGemini 4 Neon (Low)",
+  "gemini-4-carbon-medium\tGemini 4 Carbon (Medium)",
+  "gemini-4-carbon-high\tGemini 4 Carbon (High)",
+  "gemini-4-carbon-low\tGemini 4 Carbon (Low)",
+  "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+  "gemini-4-hydrogen-xhigh\tGemini 4 Hydrogen (XHigh)",
+  "gemini-4-hydrogen-medium\tGemini 4 Hydrogen (Medium)",
+  "gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)",
+  "gemini-pro-orchestrator-neon\tOrchestrator (Neon)",
+  "gemini-pro-orchestrator\tOrchestrator (Carbon)",
+  "gemini-pro-orchestrator-argon\tOrchestrator (Argon)",
+  "claude-opus-5-5-low\tClaude Opus 5.5 (Low)",
+  "claude-opus-5-5-medium\tClaude Opus 5.5 (Medium)",
+  "claude-opus-5-5-high\tClaude Opus 5.5 (High)",
+  "claude-sonnet-5-5-low\tClaude Sonnet 5.5 (Low)",
+  "claude-sonnet-5-5-medium\tClaude Sonnet 5.5 (Medium)",
+  "claude-sonnet-5-5-high\tClaude Sonnet 5.5 (High)",
+  "Fetching available models..."
+ ],
+ "names": [
+  "gemini-4-neon-high",
+  "gemini-4-neon-xhigh",
+  "gemini-4-neon-medium",
+  "gemini-4-neon-low",
+  "gemini-4-carbon-medium",
+  "gemini-4-carbon-high",
+  "gemini-4-carbon-low",
+  "gemini-4-hydrogen-high",
+  "gemini-4-hydrogen-xhigh",
+  "gemini-4-hydrogen-medium",
+  "gemini-4-hydrogen-low",
+  "claude-opus-5-5-low",
+  "claude-opus-5-5-medium",
+  "claude-opus-5-5-high",
+  "claude-sonnet-5-5-low",
+  "claude-sonnet-5-5-medium",
+  "claude-sonnet-5-5-high"
+ ],
+ "tests": {
+  "claude": {
+   "model": "claude-opus-5-5-low",
+   "rc": 0,
+   "out": "{\"conversation_id\":\"7e99ab5e-8dff-448e-af25-b6f15cfdb2b8\",\"status\":\"SUCCESS\",\"response\":\"{\\\"sum\\\": 5}\\n\",\"duration_seconds\":2.61759308,\"num_turns\":1,\"usage\":{\"input_tokens\":7050,\"output_tokens\":10,\"thinking_tokens\":0,\"cache_read_tokens\":8688,\"total_tokens\":7060}}\n",
+   "err": []
+  },
+  "gemini": {
+   "model": "gemini-4-neon-high",
+   "rc": 0,
+   "out": "{\"conversation_id\":\"ee46b248-ba8d-43d4-a162-88c61087461e\",\"status\":\"SUCCESS\",\"response\":\"{\\\"sum\\\": 5}\\n\",\"duration_seconds\":4.567041334,\"num_turns\":1,\"usage\":{\"input_tokens\":10205,\"output_tokens\":85,\"thinking_tokens\":78,\"cache_read_tokens\":0,\"total_tokens\":10290}}\n",
+   "err": []
+  }
+ },
+ "default_json_sample": "{\"conversation_id\":\"add5bce7-0e19-4e27-a0cd-fc27d4068bc4\",\"status\":\"SUCCESS\",\"response\":\"{\\\"sum\\\": 5}\\n\",\"duration_seconds\":5.035097055,\"num_turns\":1,\"usage\":{\"input_tokens\":10193,\"output_tokens\":118,\"thinking_tokens\":111,\"cache_read_tokens\":0,\"total_tokens\":10311}}\n"
+}
