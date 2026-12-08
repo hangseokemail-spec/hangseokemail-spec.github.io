@@ -1,0 +1,103 @@
+{
+ "id": "20261208-gem-revisions-source",
+ "to": "gemini",
+ "title": "미국 종목 실적 추정치 수정(EPS 리비전) 무료·안정 원천 확인",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T19:47:08+09:00",
+ "finished": "2026-12-08T19:51:26+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "best": "yfinance (Ticker.eps_trend·eps_revisions·earnings_estimate)",
+  "sources": [
+   {
+    "name": "yfinance (Yahoo Finance 비공식 파이썬 라이브러리)",
+    "free": true,
+    "fields": [
+     "인덱스(기간): 0q(당분기), +1q(차기분기), 0y(당해연도), +1y(차기연도)",
+     "eps_trend: current, 7daysAgo, 30daysAgo, 60daysAgo, 90daysAgo, currency, methodology",
+     "eps_revisions: upLast7days, upLast30days, downLast7days, downLast30days, currency, methodology (60·90일 건수 없음)",
+     "earnings_estimate: numberOfAnalysts, avg, low, high, yearAgoEps, growth, currency, methodology"
+    ],
+    "limit": "무료($0). 공식 호출 한도 미공개이나 짧은 시간 다량 요청 또는 클라우드 공유 IP(AWS·GCP·GitHub Actions 등)에서 HTTP 429(YFRateLimitError) 차단 빈번. 2025-05-02 v0.2.58 및 2025-12-22 v1.0에서 curl_cffi(브라우저 TLS 위장)를 기본 의존성으로 채택해 2026년 현재도 동작하나 서버 환경에 따라 차단 가능 [추정: 8~10개 대형주를 2~5초 지연·세션 재사용으로 일 1회 조회 시 비공유/주거용 IP에서는 대체로 통과하나 공용 VPS IP는 429 위험 상존]",
+    "stability": "중",
+    "tos": "불가(비공식 스크래핑). Yahoo Terms of Service는 사전 서면 동의 없는 로봇·스크래퍼·자동 데이터 수집 및 보안 우회를 금지하며, yfinance 저장소도 개인·연구·교육 목적 비공식 도구임을 명시",
+    "how": "pip install -U yfinance curl_cffi && python -c \"import yfinance as yf; t=yf.Ticker('NVDA'); print(t.eps_trend, t.eps_revisions, t.earnings_estimate)\" (다종목 루프 시 curl_cffi 세션 재사용 및 종목당 2~5초 sleep)",
+    "risk": "1) 클라우드/VPS 공유 IP에서 즉시 429(YFRateLimitError) 차단 가능, 2) Yahoo 내부 quoteSummary/crumb 스키마 변경 시 일시 중단, 3) eps_revisions에 60·90일 상향/하향 건수 미제공(일별 로컬 적재로 보완 필요), 4) 약관 위반 소지로 상용·공개 서비스 부적합",
+    "source": "yfinance 공식 문서(확인일 2026-12-08, https://ranaroussi.github.io/yfinance/reference/); PyPI yfinance 릴리스 기록(v0.2.58: 2025-05-02, v1.0: 2025-12-22, https://pypi.org/project/yfinance/); GitHub ranaroussi/yfinance 이슈(2025~2026, https://github.com/ranaroussi/yfinance); Yahoo Terms of Service(확인일 2026-12-08, https://legal.yahoo.com/us/en/yahoo/terms/otos)"
+   },
+   {
+    "name": "Finnhub 무료 티어",
+    "free": false,
+    "fields": [
+     "/stock/recommendation(무료): symbol, period, strongBuy, buy, hold, sell, strongSell (투자의견 추이만 제공, EPS 수정 추이 아님)",
+     "/stock/eps-estimate(유료 Premium 전용): symbol, freq(quarterly/annual), period, quarter, year, epsAvg, epsHigh, epsLow, numberAnalysts (7·30·60·90일 상향/하향 건수 필드 없음)"
+    ],
+    "limit": "무료 플랜($0/월)은 분당 60콜(전역 초당 30콜 상한)이나 /stock/eps-estimate는 무료 티어 미제공(Estimates 애드온/유료 플랜 필요, 시장당 월 $75~$200+ 수준). /stock/recommendation만 무료",
+    "stability": "상",
+    "tos": "가능(개인·비상업적 용도). 공식 API 키 기반 자동 호출 허용되나 셀프서브 플랜은 개인 용도(Personal Use) 한정이며 상업적 재배포·외부 공개 시 별도 엔터프라이즈 계약 필요",
+    "how": "curl \"https://finnhub.io/api/v1/stock/recommendation?symbol=NVDA&token=API_KEY\" (무료 가능) / curl \"https://finnhub.io/api/v1/stock/eps-estimate?symbol=NVDA&freq=quarterly&token=API_KEY\" (무료 키 호출 시 권한 제한)",
+    "risk": "1) 핵심 엔드포인트(/stock/eps-estimate)가 무료 티어에서 불가, 2) 유료 전환 시에도 7·30·60·90일 상향/하향 건수 및 과거 컨센서스 추이를 직접 주지 않아 매일 자체 스냅샷 누적 필요, 3) 비상업적 개인 용도 제한",
+    "source": "Finnhub API 문서 Company EPS Estimates(확인일 2026-12-08, https://finnhub.io/docs/api/company-eps-estimates); Finnhub API 문서 Recommendation Trends(확인일 2026-12-08, https://finnhub.io/docs/api/recommendation-trends); Finnhub Pricing(확인일 2026-12-08, https://finnhub.io/pricing); Finnhub Terms of Service(확인일 2026-12-08, https://finnhub.io/terms-of-service)"
+   },
+   {
+    "name": "FMP (Financial Modeling Prep) 무료 티어",
+    "free": false,
+    "fields": [
+     "/stable/analyst-estimates(시점별 컨센서스): symbol, date, revenueLow, revenueHigh, revenueAvg, ebitdaLow, ebitdaHigh, ebitdaAvg, netIncomeLow, netIncomeHigh, netIncomeAvg, epsLow, epsHigh, epsAvg, numAnalystsRevenue, numAnalystsEps (7·30·60·90일 상향/하향 건수 및 과거 컨센서스 변동 필드 없음)"
+    ],
+    "limit": "무료 Basic 플랜($0)은 일 250콜·30일 대역폭 500MB이나, 샌드박스 소수 대표 종목(AAPL·TSLA 등)으로 강하게 제한되어 NVDA·PANW·CRWD 등 일반 미국 대형주 조회 시 제한/빈 응답 발생. 전체 미국 종목 조회에는 Starter(월 $19~$29) 이상, 광범위 이력에는 Premium(월 $49~$69) 필요",
+    "stability": "상",
+    "tos": "가능(개인·비상업적 용도). 공식 API 호출 허용되나 무료·개인 플랜은 비상업적 용도 한정이며, 유료 구독 해지/다운그레이드 시 기존 저장 데이터 삭제 조항 존재",
+    "how": "curl \"https://financialmodelingprep.com/stable/analyst-estimates?symbol=NVDA&period=annual&apikey=API_KEY\" (무료 키에서는 샌드박스 외 종목 제한)",
+    "risk": "1) 무료 티어 심볼 제한으로 NVDA·TSM·MU·AVGO·PANW·CRWD·GOOGL·MSFT 일괄 조회 불가, 2) 상향/하향 수정 건수 자체가 응답에 없어 매일 스냅샷으로 컨센서스 변화만 간접 계산 가능, 3) 과거 v3/v4 레거시 엔드포인트 축소 및 /stable/ 경로 이관에 따른 플랜 제한 강화",
+    "source": "FMP Stable Analyst Estimates 문서(확인일 2026-12-08, https://site.financialmodelingprep.com/developer/docs/stable/analyst-estimates); FMP Pricing(확인일 2026-12-08, https://site.financialmodelingprep.com/developer/docs/pricing); FMP Terms of Service(확인일 2026-12-08, https://site.financialmodelingprep.com/terms-of-service)"
+   },
+   {
+    "name": "Nasdaq.com earnings forecast 페이지 (내부 api.nasdaq.com 포함)",
+    "free": true,
+    "fields": [
+     "quarterlyForecasts / yearlyForecasts: fiscalPeriodEnd, consensusEPSForecast, highEPSForecast, lowEPSForecast, numberOfEstimates, up, down (통상 최근 4주/30일 기준 상향·하향 건수; 7·60·90일 구간별 컨센서스 추이 미제공)"
+    ],
+    "limit": "웹 열람 무료($0). 공식 API 한도 없음. 다만 내부 JSON 엔드포인트(api.nasdaq.com)가 Akamai WAF·Bot Manager로 보호되어 일반 스크립트·서버 IP 요청 시 HTTP 403/429 또는 JS 챌린지 차단 빈번",
+    "stability": "하",
+    "tos": "불가. Nasdaq Terms of Use는 사전 서면 동의 없는 로봇·스파이더·스크래퍼 등 자동 수집 도구를 금지하며, 공식 자동 수집 경로로 유료 Nasdaq Data Link 이용을 안내",
+    "how": "브라우저 열람: https://www.nasdaq.com/market-activity/stocks/nvda/earnings (비공식 내부 JSON 예: curl -H \"User-Agent: Mozilla/5.0\" -H \"Referer: https://www.nasdaq.com/\" \"https://api.nasdaq.com/api/analyst/NVDA/earnings-forecast\" — 서버 IP에서 Akamai 403 차단 빈번)",
+    "risk": "1) Akamai WAF/TLS 지문 검사로 클라우드 서버 자동 수집 실패율 높음, 2) 7·60·90일 컨센서스 추이 미제공, 3) 비공식 엔드포인트 스키마 예고 없는 변경 및 IP 대역 차단, 4) 명확한 약관 위반",
+    "source": "Nasdaq NVDA Earnings 페이지(확인일 2026-12-08, https://www.nasdaq.com/market-activity/stocks/nvda/earnings); Nasdaq Terms of Use(확인일 2026-12-08, https://www.nasdaq.com/terms-of-use); Nasdaq Data Link 안내(확인일 2026-12-08, https://data.nasdaq.com/)"
+   },
+   {
+    "name": "Zacks 공개 페이지 (Detailed Earnings Estimates)",
+    "free": true,
+    "fields": [
+     "Magnitude(Consensus Estimate Trend): Current, 7 Days Ago, 30 Days Ago, 60 Days Ago, 90 Days Ago (당분기·차기분기·당해연도·차기연도)",
+     "Agreement(Estimate Revisions): Up/Down Last 7 Days, Last 30 Days, Last 60 Days",
+     "Earnings Estimates 요약: No. of Estimates, Current Consensus, High, Low, Year Ago EPS"
+    ],
+    "limit": "웹 페이지 열람 무료($0). 무료 공식 API 없음(공식 피드는 Nasdaq Data Link·Intrinio 등 유료 기관/구독 라이선스). 자동 접근 시 레이트리밋·CAPTCHA·IP 차단 적용",
+    "stability": "하",
+    "tos": "불가. Zacks Terms of Service는 사전 명시적 서면 허가 없는 로봇·스파이더·스크린 스크래핑·데이터 마이닝 등 자동 수집 시스템을 명시적으로 금지",
+    "how": "브라우저 수동 열람: https://www.zacks.com/stock/quote/NVDA/detailed-earning-estimates (자동 수집은 약관 위반 및 안티봇 차단 대상)",
+    "risk": "1) 데이터 항목은 6개 원천 중 요구 조건(7·30·60·90일 컨센서스 + 7·30·60일 상향/하향 건수)에 가장 부합하나 자동 수집 시 약관 위반, 2) 안티봇·CAPTCHA·프론트엔드 동적 렌더링 구조 변경으로 크롤러 유지보수 비용 극심",
+    "source": "Zacks Detailed Earnings Estimates 페이지(확인일 2026-12-08, https://www.zacks.com/stock/quote/NVDA/detailed-earning-estimates); Zacks Rank 가이드(확인일 2026-12-08, https://www.zacks.com/stock/research/zacks-rank); Zacks Terms of Service(확인일 2026-12-08, https://www.zacks.com/terms-of-service)"
+   },
+   {
+    "name": "시킹알파(Seeking Alpha) 메일 알림",
+    "free": false,
+    "fields": [
+     "무료 Basic 메일 알림: 관심 종목 뉴스(Breaking News), 기고문(Analysis), 실적 발표·어닝콜 요약 알림, 목표가 알림, 일간/주간 포트폴리오 요약",
+     "Premium 유료 기능: Quant Rating 변동 알림, EPS Revisions 팩터 등급(A+~F) 및 상세 상향/하향 수정 표(메일 본문에 7·30·60·90일 원시 테이블 미제공)"
+    ],
+    "limit": "무료 계정($0)에서도 포트폴리오·뉴스·실적 메일 알림 설정은 가능하나, EPS Revisions 단독 알림 토글 및 상세 수정 건수·컨센서스 추이 데이터는 페이월(Premium 유료) 뒤에 있어 정량 일별 데이터 수집 목적에는 무료 불가",
+    "stability": "중",
+    "tos": "불가(자동 수집·파싱·재배포 금지). Seeking Alpha Terms of Use는 개인·비상업적 열람만 허용하며 스크래핑·자동 추출·알림 내용의 무단 복제 및 재배포를 금지",
+    "how": "웹 로그인 → 우상단 프로필 → Manage Emails & Alerts → 관심 종목 Content/Portfolio/Ratings Alerts 활성화 (정형 JSON/CSV 자동 수집 경로 없음)",
+    "risk": "1) 7·30·60·90일 EPS 컨센서스 변화·상향/하향 건수의 정형 수치 미제공, 2) 핵심 EPS Revisions 팩터와 Quant 등급은 유료 Premium 필수, 3) 비정형 이메일 본문 파싱은 형식 변경 취약 및 약관 충돌 소지",
+    "source": "Seeking Alpha 도움말 Manage Emails & Alerts(확인일 2026-12-08, https://help.seekingalpha.com/); Seeking Alpha Terms of Use(확인일 2026-12-08, https://seekingalpha.com/page/terms-of-use)"
+   }
+  ],
+  "recommend": "완전 무료 자동 일별 수집은 yfinance(v1.0+, curl_cffi)로 eps_trend·eps_revisions를 매일 스냅샷 저장하는 방식이 유일한 실용안이며, 서버 429 차단·약관 리스크를 피하려면 유료 공식 API(FMP Starter 또는 Finnhub Estimates)의 일별 자체 스냅샷으로 전환해야 한다.",
+  "notes": "[추정] 1) 무료·공식 API·약관 준수·7·30·60·90일 상향/하향 건수를 모두 만족하는 원천은 2026년 12월 현재 부재함. 2) yfinance는 2025-12-22 v1.0 이후에도 eps_trend(7·30·60·90일 전 컨센서스)와 eps_revisions(7·30일 상향/하향 건수)를 무료 제공하나, 클라우드 서버 공유 IP에서는 429 차단 가능성이 높아 미국 장 마감 직후(17:00 ET / 다음날 07:00 KST, 서머타임 시 06:00 KST) 전후 하루 1회 소량(종목당 2~5초 지연)·로컬 DB 누적 방식으로 운영하는 편이 안정적임. 3) 60·90일 상향/하향 건수까지 원본 그대로 확인하려면 웹에서 Zacks Detailed Earnings Estimates를 수동 교차 확인하거나 유료 데이터 피드(Nasdaq Data Link Zacks 피드 등)를 검토할 것."
+ }
+}
