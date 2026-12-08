@@ -272,7 +272,13 @@ ARG_BYTES = 90000          # 리눅스 인자 한 개 한도(128KB) 안쪽 — �
 INLINE_BYTES = 60000       # files 본문을 프롬프트에 함께 붙이는 한도(넘는 파일은 작업 폴더 사본만)
 FILE_BLOCK = ('.env', '.git/', '/.ssh', 'credentials', 'secrets', 'seoks-ledger', 'codex_auth')
 RULES_CLAUDE = """
-- [D줄 작업 규칙] 작업 폴더는 읽기 전용 사본이다. 파일을 만들거나 고치지 말고, 명령으로 무엇을 바꾸거나 커밋·푸시하지 않는다. 결과는 마지막 답으로만 낸다."""
+- [D줄 작업 규칙] 작업 폴더는 읽기 전용 사본이다. 파일을 만들거나 고치지 말고, 명령으로 무엇을 바꾸거나 커밋·푸시하지 않는다.
+- 터미널 명령(셸·ls·cat·grep·python 등)은 쓰지 않는다 — 머리 없는(headless) 실행이라 권한 요청이 자동 거부되고 일 전체가 실패한다. 파일이 더 필요하면 파일 읽기 도구로만 읽는다.
+- 결과는 마지막 답으로만 낸다."""
+# 12/9 05:23 서버 첫 시험: Claude가 터미널 명령을 쓰려다 '권한 자동 거부'로 실패 → 위 규칙 + 이런 실패면 한 번 더(더 센 문구)
+RULES_CLAUDE_STRICT = """
+- [다시 시킴] 앞선 시도가 터미널 명령 권한 거부로 실패했다. 이번에는 어떤 도구도 쓰지 말고, 위에 붙인 본문만 보고 바로 답하라."""
+DENIED = ('auto-denied', 'permission that headless', 'permissions.allow', 'dangerously-skip-permissions')
 
 
 def claude_model(req):
@@ -364,7 +370,14 @@ def run_claude(req, want, timeout_s):
             open(os.path.join(work, 'prompt.md'), 'w', encoding='utf-8').write(body)
             body = '작업 폴더의 prompt.md를 끝까지 읽고 거기 적힌 일을 그대로 하라. 결과는 prompt.md가 정한 형식의 마지막 답으로만 낸다.' + RULES_CLAUDE
         lock_ro(work)
+        t0 = time.time()
         res = run_gemini_cli(body, want, timeout_s, model=model, cwd=work, extra=['--disable-slash-commands'], clean_env=True)
+        if res.get('error') and any(w in res['error'] for w in DENIED) and left() > 300:
+            first = res['error']
+            res = run_gemini_cli(body + RULES_CLAUDE_STRICT, want, int(max(60, min(timeout_s - (time.time() - t0), left() - 120))),
+                                 model=model, cwd=work, extra=['--disable-slash-commands'], clean_env=True)
+            if res.get('error'):
+                res['error'] = f'권한 거부 뒤 다시 시켜도 안 됨: {res["error"][:200]} (처음: {first[:120]})'
     finally:
         drop_dir(work)
     if not res.get('error'):
