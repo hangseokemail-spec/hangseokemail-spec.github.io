@@ -137,6 +137,7 @@ def clean(res, cards):
 
 def gemini_view(payload):
     sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
+    os.environ.setdefault('AGENT_TASKS_BUDGET_S', '7200')   # run.py의 시간 예산(36분)은 일감 통로용 — 카드·장부 작업은 넉넉히
     try:
         import run as R
     except Exception:  # noqa: BLE001

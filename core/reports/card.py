@@ -166,6 +166,7 @@ def save_cost(m, cid, sec):
 def gemini_read(meta, txt):
     """agy(구독) — 원문 파일을 작업 폴더에 두고 읽게 한다(명령줄 글자 한도 때문). 안 되면 Gemini API에 원문을 붙여 보냄."""
     sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
+    os.environ.setdefault('AGENT_TASKS_BUDGET_S', '7200')   # run.py의 시간 예산(36분)은 일감 통로용 — 카드·장부 작업은 넉넉히
     import run as R
     work = tempfile.mkdtemp(prefix='card-')
     open(os.path.join(work, 'report.txt'), 'w', encoding='utf-8').write(paged(clip(txt)))
