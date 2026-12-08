@@ -652,9 +652,9 @@ index e1e811d..b224040 100755
   - 면(남은 일, 12/14까지): 메모리 산업 온도계 기준선 코드 — 한국 수출(`ecos:exports`, 반도체 품목은 feed_ecos에 더할 것)·대만 월매출(`twse:rev_*`, 메모리·패키징 계열)·풀의 메모리 관련 시세(MU·SNDK·WDC·SKHY 등) → 점수 하루 한 번(코드). 자리는 레이더 시험판과 맞춰 `core/earnings/thermo.py`(결과 seoks-ledger `radar/thermo/memory.json`).
 
 
-## O-hq-제미나이CLI [상태: 진행(2026-12-08 14:15 전략실 채팅 — ① 허브 일감 통로 끝 ② 서버 시험 14:20 걸어 둠 ③ news-data 세 곳은 B 일감)] 제미나이 일은 가능하면 CLI(구독 몫)로 (석스님 12/8 14:06 "제미나이 일은 가능하다면 cli로 쓰도록 해")
+## O-hq-제미나이CLI [상태: 진행(2026-12-08 14:15 전략실 채팅 — ① 허브 일감 통로 끝 ② 서버 시험 14:11 걸어 둠 ③ news-data 세 곳은 B 일감)] 제미나이 일은 가능하면 CLI(구독 몫)로 (석스님 12/8 14:06 "제미나이 일은 가능하다면 cli로 쓰도록 해")
 - ① 끝: `core/agents/tasks/run.py` — `run_gemini`가 CLI(`gemini -p … -o json`, API 키를 뺀 환경 = 구글 계정 로그인)를 먼저, 명령 없음·로그인 없음·한도(429·quota)·형식 오류면 API로 넘김. 결과 meta `route: cli | api(CLI 안 됨: …)`. 강제로 API만 쓰려면 환경 `GEMINI_ROUTE=api`.
-- ② 서버 시험 `probe-gemini-cli`(줄 codex, 12/8 14:20 한 번, 다시는 `core/runner/kick/probe-gemini-cli.txt`) → `core/ops/probe_gemini_cli.json`. ok면 끝. **명령 없음**이면 실행기가 줄 codex 사용자에 설치(`npm i -g --prefix ~/.local @google/gemini-cli`, PATH 확인)하는 서버 한 번 작업을 걸고 다시 시험. **로그인 필요(auth)**면 선생님 손 한 묶음: 서버 터미널에서 실행기 사용자로 `gemini` 한 번 → 'Login with Google' → 제미나이 구독 계정으로 로그인(기기 코드). 로그인 뒤 kick 파일을 고쳐 다시 시험. **한도(quota)**면 그대로 둠(API로 넘어감) — compute.py C 줄에 석스님 실측을 받는다.
+- ② 서버 시험 `probe-gemini-cli`(줄 codex, 12/8 14:11 한 번, 다시는 `core/runner/kick/probe-gemini-cli.txt`) → `core/ops/probe_gemini_cli.json`. ok면 끝. **명령 없음**이면 실행기가 줄 codex 사용자에 설치(`npm i -g --prefix ~/.local @google/gemini-cli`, PATH 확인)하는 서버 한 번 작업을 걸고 다시 시험. **로그인 필요(auth)**면 선생님 손 한 묶음: 서버 터미널에서 실행기 사용자로 `gemini` 한 번 → 'Login with Google' → 제미나이 구독 계정으로 로그인(기기 코드). 로그인 뒤 kick 파일을 고쳐 다시 시험. **한도(quota)**면 그대로 둠(API로 넘어감) — compute.py C 줄에 석스님 실측을 받는다.
 - ③ news-data의 Gemini API 세 곳(analyze_gemini.py·reddit_research.py gemini·gemini_tasks.py) = B 일감 `core/b/inbox/20261208-1415-제미나이-CLI먼저-news-data.md`(15:00 뒤, 상한 6%).
 - 연산 배분: CLI로 돈 몫은 제미나이 구독(C 줄), API로 넘어간 몫은 구독 밖 — 스킬 seoks-compute 5절.
 - 실행: ②의 후속은 A 실행기(정기 13:17·21:17에 probe 결과 확인), ③은 B 실행기.

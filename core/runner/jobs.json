@@ -7431,7 +7431,7 @@
    "name": "probe-gemini-cli",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
-   "once": "2026-12-08T14:20",
+   "once": "2026-12-08T14:11",
    "once_until": "2026-12-08T23:30",
    "watch": [
     {
