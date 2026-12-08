@@ -7809,7 +7809,16 @@
     ],
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지"
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/gemchat-pull.txt"
+     ]
+    }
+   ],
+   "log_skip": false
   },
   {
    "name": "gemini-report",
