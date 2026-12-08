@@ -6964,7 +6964,7 @@
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
    ],
-   "timeout_min": 55,
+   "timeout_min": 16,
    "commit": [
     {
      "checkout": "{tmp}/ledger",
@@ -6986,17 +6986,20 @@
    "where_why": "Gemini 키·Codex 인증이 서버에만, 녹취·요지는 비공개 장부라 공개 일감 통로를 못 씀",
    "mem_mb": 300,
    "mem_src": "추정(agent-tasks와 같음)",
-   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during).",
+   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during). · 12/8 09:15: 한 번에 34분씩 큰 자리를 잡아 아침 브리프 잠금·배포를 막은 일 → 한 번 13분 한도(남은 일은 다음 실행), 아침 05:40~09:05·저녁 17:50~19:10엔 시작 안 함.",
    "not_during": [
     [
-     "04:00",
-     "09:30"
+     "05:40",
+     "09:05"
     ],
     [
-     "11:50",
-     "12:30"
+     "17:50",
+     "19:10"
     ]
-   ]
+   ],
+   "vars": {
+    "RADAR_KO_BUDGET_S": "780"
+   }
   },
   {
    "name": "earnings-collect-radar8",
