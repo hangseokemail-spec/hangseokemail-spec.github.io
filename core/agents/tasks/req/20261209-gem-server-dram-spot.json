@@ -1,0 +1,9 @@
+{
+ "id": "20261209-gem-server-dram-spot",
+ "to": "gemini",
+ "title": "서버 DDR5 RDIMM 현물가 과거 계열 + 계약가 대조 (선행성 시험용)",
+ "want": "json",
+ "timeout_min": 30,
+ "use": "O-hq-서버디램선행 — 논리 카드 반도체 축 그림자 지표 semi.dram_srv 백필, B 일감 20261209-0640가 읽음",
+ "prompt": "메모리 가격의 선행 지표로 '서버용 DDR5 RDIMM 현물가'를 시험하려 한다. 공개 출처(DRAMeXchange 홈 Module Spot 표, TrendForce 주간 Memory Spot Price Update·월간 Server DIMM Contract 요약, 보도에 인용된 수치)에서 다음을 모아라. ① DDR5 RDIMM 32GB(4800/5600) 현물 평균가 주간 값, 2024-01부터 지금까지(빠진 주는 비워 둠) ② 서버 DDR5 RDIMM(32GB 또는 64GB) 계약가 월·분기 값 또는 전분기 대비 변화율, 같은 기간 ③ DDR5 16Gb 칩 현물가 주간 값(대조용) ④ 과거 사이클(2018·2021·2022)에 현물가 꺾임이 계약가 꺾임보다 몇 달 앞섰는지 근거 있는 서술. 숫자마다 출처 주소와 날짜를 붙이고, 확인 못 한 값은 [추정]. 출력 JSON: {\"rdimm_spot\":[{\"week\":\"YYYY-MM-DD\",\"usd\":0,\"src\":\"\"}],\"server_contract\":[{\"period\":\"YYYY-MM 또는 YYYYQn\",\"usd\":null,\"qoq_pct\":null,\"src\":\"\"}],\"chip_spot_ddr5_16gb\":[{\"week\":\"\",\"usd\":0,\"src\":\"\"}],\"lead_evidence\":[{\"cycle\":\"\",\"spot_turn\":\"YYYY-MM\",\"contract_turn\":\"YYYY-MM\",\"lead_months\":0,\"src\":\"\"}],\"latest\":{\"rdimm_spot_usd\":0,\"week\":\"\",\"vs_peak_pct\":0,\"peak_week\":\"\"},\"notes\":\"\"}"
+}
