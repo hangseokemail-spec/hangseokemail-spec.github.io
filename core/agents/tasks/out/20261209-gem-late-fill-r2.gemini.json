@@ -1,0 +1,58 @@
+{
+ "id": "20261209-gem-late-fill-r2",
+ "to": "gemini",
+ "title": "늦게 오는 지표 2026-12-08 값 — 공식 출처에서 찾기(5계열)",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "web",
+ "started": "2026-12-09T08:39:06+09:00",
+ "finished": "2026-12-09T08:40:26+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "asof": "2026-12-08",
+  "items": [
+   {
+    "series": "fred:DGS10",
+    "date": "2026-12-08",
+    "value": null,
+    "url": "",
+    "quote": "",
+    "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연)."
+   },
+   {
+    "series": "fred:DGS2",
+    "date": "2026-12-08",
+    "value": null,
+    "url": "",
+    "quote": "",
+    "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연)."
+   },
+   {
+    "series": "fred:DGS3MO",
+    "date": "2026-12-08",
+    "value": null,
+    "url": "",
+    "quote": "",
+    "why": "미 재무부에서 당일 15:30~18:00 ET에 발표하나, 현재 시각 기준 허용된 출처에서 아직 해당 날짜의 값을 찾을 수 없음(검색 엔진 미색인 또는 업데이트 지연)."
+   },
+   {
+    "series": "fred:DFF",
+    "date": "2026-12-08",
+    "value": null,
+    "url": "",
+    "quote": "",
+    "why": "뉴욕 연은(New York Fed)에서 다음 영업일 09:00 ET에 발표하므로 아직 발표 전임."
+   },
+   {
+    "series": "fred:BAMLH0A0HYM2",
+    "date": "2026-12-08",
+    "value": null,
+    "url": "",
+    "quote": "",
+    "why": "FRED 등 허용된 출처에서 보통 다음 영업일 오전에 업데이트하므로 아직 발표 전임."
+   }
+  ]
+ }
+}
