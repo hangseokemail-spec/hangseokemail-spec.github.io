@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="석스 브리프 표지">
+<rect width="300" height="400" fill="#0b1f3a"/>
+<text x="22" y="36" fill="#c8962f" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="800" letter-spacing="1.8">SEOKS BRIEF</text>
+<text x="21" y="74" fill="#f5f5f7" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="31" font-weight="900" letter-spacing="-1.2">석스 <tspan fill="#c8962f">브리프</tspan></text>
+<text x="22" y="96" fill="#9aa6b8" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12">정확한 사실 위에 더 큰 의미</text>
+<line x1="22" y1="110" x2="278" y2="110" stroke="#24395a"/>
+<text x="22" y="134" fill="#9aa6b8" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10" font-weight="800">사실</text>
+<text x="112" y="134" fill="#c8962f" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10" font-weight="800">의미</text>
+<g fill="#24395a"><rect x="22" y="144" width="74" height="7" rx="3.5"/><rect x="22" y="160" width="60" height="7" rx="3.5"/><rect x="22" y="176" width="70" height="7" rx="3.5"/><rect x="22" y="192" width="52" height="7" rx="3.5"/></g>
+<g fill="#132b4d"><rect x="22" y="208" width="74" height="40" rx="8"/></g>
+<path d="M30 238l12-9 10 5 12-13 10 6 14-10" fill="none" stroke="#9aa6b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="103" y1="140" x2="103" y2="250" stroke="#24395a"/>
+<g fill="#c8962f"><rect x="112" y="144" width="166" height="8" rx="4"/></g>
+<g fill="#e6dcc6" opacity=".8"><rect x="112" y="162" width="158" height="6" rx="3"/><rect x="112" y="175" width="166" height="6" rx="3"/><rect x="112" y="188" width="140" height="6" rx="3"/><rect x="112" y="201" width="162" height="6" rx="3"/><rect x="112" y="214" width="150" height="6" rx="3"/><rect x="112" y="227" width="166" height="6" rx="3"/><rect x="112" y="240" width="104" height="6" rx="3"/></g>
+<g font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" font-weight="800">
+<rect x="20" y="270" width="80" height="30" rx="15" fill="#132b4d"/><text x="60" y="289.5" fill="#f5f5f7" text-anchor="middle">핫이슈 8</text>
+<rect x="110" y="270" width="80" height="30" rx="15" fill="#132b4d"/><text x="150" y="289.5" fill="#f5f5f7" text-anchor="middle">증권가</text>
+<rect x="200" y="270" width="80" height="30" rx="15" fill="#132b4d"/><text x="240" y="289.5" fill="#f5f5f7" text-anchor="middle">반대로 보면</text>
+</g>
+<rect x="14" y="350" width="272" height="34" rx="17" fill="#132b4d"/>
+<text x="150" y="371.5" fill="#9aa6b8" font-family="Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">Front · Brief · Wind · Chart · Models</text>
+</svg>
