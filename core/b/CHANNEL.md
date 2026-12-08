@@ -14,7 +14,7 @@
 3) 일감마다 python3 core/tools/claim.py take b-<파일 이름> --by "B 실행기"(1이면 건너뜀) → 일감의 '할 일'대로 → 결과를 일감이 정한 곳(없으면 core/b/results/<날짜>/)에 → 일감 맨 위에 '처리: <날짜 시각> B 실행기 — <한 줄>'과 '소모: 시작~끝, 웹 검색 N, 도구 호출 약 N' → git mv 로 core/b/inbox/done/ → release.
 4) 일감에 '예약 만들기'가 있으면 이 계정에 그 예약을 만든다(지시문은 일감에 적힌 그대로).
 5) 끝나면 결과 요약을 core/signal/hq/inbox/<YYYYMMDD-HHMM>-b-결과.md 에 한 장(틀: 보낸 곳 b · 받는 곳 hq · 급함 다음 정기(급한 일감이면 즉시) · 종류 결과 · 한 일·파일·막힌 것과 대안). 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 git pull --rebase.
-6) 계정 B 사용량을 아낀다: 일감에 적힌 상한(웹 검색 수 등)을 넘기면 거기서 멈추고 있는 만큼 올린다.
+6) 석스님 12/9 결정: 계정 B의 최우선은 A(전략실)가 시킨 일이다. 사용량을 아끼려고 멈추거나 미루지 말고 빠르게 끝까지 한다(상한은 어림 — 계정 한도에 실제로 막힐 때만 멈춤). 규칙으로 되는 일은 코드, 뜻을 읽는 반복 일은 Claude API(core/tools/claude_api.py)를 적극 쓰되 전략실 지침(COMPUTE_NOTICE·api_budget.json)을 따르고 애매하면 hq 편지로 자문(기다리지 않고 진행). 쓴 양(시간·도구 호출·API 달러)은 소모 줄과 결과 편지에.
 ```
 - 급한 일감은 서버 `signal-watch`가 이 예약을 깨울 수 있게 되면(예약을 API로 부르는 토큰 — 석스님이 원할 때만) 그때 더한다. 지금은 하루 7번이면 충분하다.
 
@@ -29,7 +29,7 @@
 3) 일감마다 python3 core/tools/claim.py take b-<파일 이름> --by "B 실행기(즉시)"(1이면 건너뜀 — 다른 B 세션이 하는 중) → 일감의 '할 일'대로 → 결과를 일감이 정한 곳(없으면 core/b/results/<날짜>/)에 → 일감 맨 위에 '처리: <날짜 시각> B 실행기 — <한 줄>'과 '소모: 시작~끝, 웹 검색 N, 도구 호출 약 N' → git mv 로 core/b/inbox/done/ → release.
 4) 일감에 '예약 만들기'가 있으면 이 계정에 그 예약을 만든다(지시문은 일감에 적힌 그대로).
 5) 끝나면 결과 요약을 core/signal/hq/inbox/<YYYYMMDD-HHMM>-b-결과.md 에 한 장(틀: 보낸 곳 b · 받는 곳 hq · 급함 다음 정기(급한 일감이면 즉시) · 종류 결과 · 한 일·파일·막힌 것과 대안). 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 git pull --rebase.
-6) 계정 B 사용량을 아낀다: 일감에 적힌 상한을 넘기면 거기서 멈추고 있는 만큼 올린다. 단 목요일 07:00 리셋 전 남은 몫은 아끼지 않는다.
+6) 석스님 12/9 결정: 계정 B의 최우선은 A(전략실)가 시킨 일이다. 사용량을 아끼려고 멈추거나 미루지 말고 빠르게 끝까지 한다(상한은 어림 — 계정 한도에 실제로 막힐 때만 멈춤). 규칙으로 되는 일은 코드, 뜻을 읽는 반복 일은 Claude API(core/tools/claude_api.py)를 적극 쓰되 전략실 지침(COMPUTE_NOTICE·api_budget.json)을 따르고 애매하면 hq 편지로 자문(기다리지 않고 진행). 쓴 양(시간·도구 호출·API 달러)은 소모 줄과 결과 편지에.
 ```
 
 ## 2. 일감 파일 (A가 씀) — `core/b/inbox/<YYYYMMDD-HHMM>-<제목>.md`
