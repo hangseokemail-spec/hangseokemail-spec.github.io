@@ -10,10 +10,8 @@
 
 출력: JSON 한 줄. 끝 코드 0 = 발행(또는 이 칸 할 일 있음) · 3 = 쉼 · 2 = 오류.
 규칙
-  - 발행일: KST 월~토(일요일만 쉼 — 2026-12-09 05:49 석스님 "잡지를 일요일날만 미발행하고 일간지를 월요일도 발행하자.. 주말에도 일은 있으니까").
-  - kind: 전날(미국 날짜)이 미국 거래일이면 'daily'(새 종가 판), 아니면 'weekend'(월요판·미국 휴장 다음 날 — 새 종가 없음,
-    주말·휴일 사이 일과 이번 주 볼 것 중심, 숫자는 마지막 종가 그대로). 옛 규칙(화~토·휴장 다음 날 쉼)은 2026-12-13까지.
-  - asof: 그 날 앞 마지막 미국 거래일(월요판은 금요일 종가).
+  - 발행일: KST 화~토, 그리고 전날(미국 날짜)이 미국 거래일일 때. 미국 휴장 다음 날은 쉼.
+  - asof: 발행일이면 전날(미국 거래일), 아니면 그 날 앞 마지막 미국 거래일.
   - 휴장일: core/calendar.json us.closed, 없으면 projects.json usMarketClosed.
   - 시험 모드: core/brief/rehearsal/ON 이 있고 지금이 until 전(그리고 그날 03:45 KST 전)이면
     rehearsal=true, 판 날짜는 파일의 ed(없으면 다음 발행일), 쓰는 곳 core/brief/rehearsal/<판>/.
@@ -65,19 +63,9 @@ def last_us_before(d):
     return x
 
 
-MON_FROM = dt.date(2026, 12, 14)  # 월요판 첫 호(12/9 석스님 결정) — 그 전은 옛 규칙
-
-
 def is_publish(d):
-    """KST 날짜 d가 브리프 발행일인가 — 월~토(일요일만 쉼). 2026-12-14 전은 옛 규칙(화~토·전날 미국장 열림)."""
-    if d < MON_FROM:
-        return d.weekday() in (1, 2, 3, 4, 5) and us_open(d - dt.timedelta(days=1))
-    return d.weekday() != 6
-
-
-def kind_of(d):
-    """'daily' = 전날 미국장 새 종가 판 · 'weekend' = 월요판·휴장 다음 날(새 종가 없음)."""
-    return 'daily' if us_open(d - dt.timedelta(days=1)) else 'weekend'
+    """KST 날짜 d가 브리프 발행일인가 — 화(1)~토(5) 그리고 전날 미국장이 열림."""
+    return d.weekday() in (1, 2, 3, 4, 5) and us_open(d - dt.timedelta(days=1))
 
 
 def next_publish(d, include=True):
@@ -148,20 +136,16 @@ def judge(now, date_arg=None, slot=None):
         return out, 0
 
     pub = is_publish(d)
-    out.update({'rehearsal': False, 'date': d.isoformat(), 'publish': pub, 'kind': kind_of(d) if pub else None,
+    out.update({'rehearsal': False, 'date': d.isoformat(), 'publish': pub,
                 'asof': last_us_before(d).isoformat(), 'write_root': 'core/brief/hold/'
                 + d.isoformat() + '/'})
     np_ = next_publish(d, include=False)
     out['next'] = np_.isoformat() if np_ else None
     if not pub:
-        if d.weekday() == 6:
-            out['why'] = '일요일은 발행 없음'
-        elif d.weekday() == 0:
-            out['why'] = '월요판은 2026-12-14부터'
+        if d.weekday() in (0, 6):
+            out['why'] = '일·월은 발행 없음'
         else:
             out['why'] = f'전날 미국장 휴장({(d - dt.timedelta(days=1)).isoformat()})'
-    elif out['kind'] == 'weekend':
-        out['why'] = f'발행(월요판·휴장 다음 날) — 새 종가 없음, 숫자는 미국 {out["asof"]} 종가'
     else:
         out['why'] = f'발행 — 미국 {out["asof"]} 종가까지'
 
@@ -174,8 +158,8 @@ def judge(now, date_arg=None, slot=None):
             out['digest'] = 'am' if pub else 'none'
             do = pub
         else:
-            # 저녁: 다음 날이 발행일이면(월~금 + 월요판 앞 일요일) 그 판용 리포트 카드. 금요일은 주간 실 초안 포함.
-            if np_ and np_ == d + dt.timedelta(days=1) and d.weekday() != 5:
+            # 저녁: 월~금, 다음 발행일 판용 리포트 카드. 금요일은 주간 실 초안 포함.
+            if d.weekday() <= 4 and np_:
                 out['digest'] = 'pm'
                 out['for'] = np_.isoformat()
                 out['weekly_draft'] = d.weekday() == 4
@@ -188,7 +172,7 @@ def judge(now, date_arg=None, slot=None):
         do = d.weekday() == 5
         out['why'] = '토요일 석코노미' if do else '석코노미는 토요일만'
         # 이번 주 브리프가 한 번도 없었으면(미국 한 주 내내 휴장) 쉼
-        if do and not any(us_open(d - dt.timedelta(days=k)) for k in range(1, 6)):
+        if do and not any(is_publish(d - dt.timedelta(days=k)) for k in range(0, 5)):
             do = False
             out['why'] = '이번 주 발행 없음'
         out['write_root'] = f'core/seokonomy/hold/{d.isoformat()}/'

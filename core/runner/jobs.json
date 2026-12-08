@@ -1911,7 +1911,7 @@
    "repo": "news-data",
    "cwd": "tools",
    "cron": [
-    "31 4 * * 1-6"
+    "31 4 * * 2-6"
    ],
    "daily": true,
    "priority": 5,
@@ -1937,7 +1937,7 @@
     ],
     "message": "유튜브 수집 {kst_date}"
    },
-   "note": "꺼짐 O-hq-19(11/29 선생님 \"유튜브 정보 수집해서 쓰는건 빼자\" — 12/1 호부터 신문에 유튜브 없음, prep_digest도 안 씀, Gemini 비용 0). 되살리려면 enabled를 지운다. 예전: O-hq-13(11/29): collect.yml의 유튜브 단계만 — YouTube Data API(키)로 지난 24시간 조회수 상위를 고르고 Gemini가 영상 주소(file_uri)로 직접 요약(서버가 유튜브 화면·자막을 긁지 않음). 화~토. 04:28 편집국 트리거로 도는 nd-collect·nd-research-gpt 뒤에 이어 돎(감시 작업이 시각표 작업보다 먼저) → 대개 04:45~04:55 끝. 05:25에 끊음 · 12/9 월요판 재료(주말 이야기)로 월요일도 — 2-6→1-6",
+   "note": "꺼짐 O-hq-19(11/29 선생님 \"유튜브 정보 수집해서 쓰는건 빼자\" — 12/1 호부터 신문에 유튜브 없음, prep_digest도 안 씀, Gemini 비용 0). 되살리려면 enabled를 지운다. 예전: O-hq-13(11/29): collect.yml의 유튜브 단계만 — YouTube Data API(키)로 지난 24시간 조회수 상위를 고르고 Gemini가 영상 주소(file_uri)로 직접 요약(서버가 유튜브 화면·자막을 긁지 않음). 화~토. 04:28 편집국 트리거로 도는 nd-collect·nd-research-gpt 뒤에 이어 돎(감시 작업이 시각표 작업보다 먼저) → 대개 04:45~04:55 끝. 05:25에 끊음",
    "need_1201": "아니오(꺼짐)",
    "mem_measured": "추정 50~90MB(requests + 6갈래 동시 요청, 영상은 받지 않음) — 서버 첫날 rss_mb로 채움",
    "where": "server",
@@ -1953,7 +1953,7 @@
    "repo": "news-data",
    "cwd": "tools",
    "cron": [
-    "30 5 * * 1-6"
+    "30 5 * * 2-6"
    ],
    "daily": true,
    "priority": 5,
@@ -1980,7 +1980,7 @@
     ],
     "message": "레딧 조사(Gemini) {kst_date}"
    },
-   "note": "12/1 지휘 본부 결정(O-hq-12월1일판단 ③)으로 끔 — 11/28부터 늘 글 0개(검색 근거에 진짜 reddit 주소 없음). 레딧은 nd-research-gpt 안의 GPT 레딧만(12/2 04:40 첫 결과는 준비표 레딧 줄). O-hq-13(11/29): collect.yml의 레딧 단계만 — 레딧을 직접 긁지 않고 Gemini 싼 모델 + 구글 검색으로 찾음(서브레딧 12 + 급등락 종목 8 + 주제 2, 동시에 8). 종목 질문은 오늘 finviz.json이 있어야 해서 nd-collect 뒤(05:30)에. GPT 쪽 레딧은 nd-research-gpt(04:28)가 따로 → SNS 영역은 GPT 레딧으로 먼저 시작, Gemini 레딧은 판단 2(05:42)·06:33 보강 재료. 05:52에 끊음 · 12/9 월요판 재료(주말 이야기)로 월요일도 — 2-6→1-6",
+   "note": "12/1 지휘 본부 결정(O-hq-12월1일판단 ③)으로 끔 — 11/28부터 늘 글 0개(검색 근거에 진짜 reddit 주소 없음). 레딧은 nd-research-gpt 안의 GPT 레딧만(12/2 04:40 첫 결과는 준비표 레딧 줄). O-hq-13(11/29): collect.yml의 레딧 단계만 — 레딧을 직접 긁지 않고 Gemini 싼 모델 + 구글 검색으로 찾음(서브레딧 12 + 급등락 종목 8 + 주제 2, 동시에 8). 종목 질문은 오늘 finviz.json이 있어야 해서 nd-collect 뒤(05:30)에. GPT 쪽 레딧은 nd-research-gpt(04:28)가 따로 → SNS 영역은 GPT 레딧으로 먼저 시작, Gemini 레딧은 판단 2(05:42)·06:33 보강 재료. 05:52에 끊음",
    "need_1201": "있으면 좋음(GPT 레딧이 먼저 있음)",
    "mem_measured": "추정 40~70MB(requests, 8갈래) — 서버 첫날 rss_mb로 채움",
    "where": "server",
@@ -2871,9 +2871,9 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 7,
    "cron": [
-    "47 6 * * 1-6",
-    "2 7 * * 1-6",
-    "32 8 * * 1-6",
+    "47 6 * * 2-6",
+    "2 7 * * 2-6",
+    "32 8 * * 2-6",
     "32 7 * * 6",
     "17 13 * * *",
     "17 22 * * *"
@@ -3073,7 +3073,7 @@
    ],
    "timeout_min": 20,
    "fail_reply_after": 1,
-   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로 · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)",
+   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로",
    "need_1201": "꼭(화면)",
    "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
    "where": "server",
@@ -7307,7 +7307,7 @@
     "nd-telegram"
    ],
    "cron": [
-    "20 4 * * 1-6"
+    "20 4 * * 2-6"
    ],
    "late_ok_min": 40,
    "skip_if": "test -f \"digest/clean/$(TZ=Asia/Seoul date +%F)-am/clean.done\"",
@@ -7325,7 +7325,7 @@
    "where_why": "news-data 원자료(텔레그램)와 비공개 seoks-ledger",
    "mem_mb": 90,
    "mem_src": "추정(shadow_triage prep 표준 라이브러리, 글 수천 개)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): nd-telegram(03:40) 뒤 바로, 예비 04:20(clean.done 있으면 건너뜀). news-data tools/shadow_triage.py prep → seoks-ledger digest/clean/<판>-am/chunk-N.jsonl·index.json·clean.done → 아침 소화(04:50). 오늘 원자료가 없으면(시험 00:10) 가장 최근 날짜로. 손 실행 core/runner/kick/brief-clean.txt · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): nd-telegram(03:40) 뒤 바로, 예비 04:20(clean.done 있으면 건너뜀). news-data tools/shadow_triage.py prep → seoks-ledger digest/clean/<판>-am/chunk-N.jsonl·index.json·clean.done → 아침 소화(04:50). 오늘 원자료가 없으면(시험 00:10) 가장 최근 날짜로. 손 실행 core/runner/kick/brief-clean.txt"
   },
   {
    "name": "brief-fringe-src",
@@ -7339,9 +7339,9 @@
     }
    ],
    "cron": [
-    "35 5 * * 1-6",
-    "15 6 * * 1-6",
-    "45 6 * * 1-6"
+    "35 5 * * 2-6",
+    "15 6 * * 2-6",
+    "45 6 * * 2-6"
    ],
    "late_ok_min": 20,
    "skip_if": "test -f \"digest/day/$(TZ=Asia/Seoul date +%F)/fringe-src/done\"",
@@ -7359,7 +7359,7 @@
    "where_why": "비공개 seoks-ledger + 예약 세션 WebFetch 승인 대기 우회(서버에서 공개 글 받기)",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 글 5개)",
-   "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)"
+   "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt"
   },
   {
    "name": "brief-precheck",
@@ -7367,8 +7367,8 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 8,
    "cron": [
-    "5 8 * * 1-6",
-    "12 8 * * 1-6"
+    "5 8 * * 2-6",
+    "12 8 * * 2-6"
    ],
    "late_ok_min": 5,
    "cmd": [
@@ -7386,7 +7386,7 @@
    "where_why": "숫자 끼우기 검사가 서버 시세 풀을 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀 · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀"
   },
   {
    "name": "brief-lock",
@@ -7394,9 +7394,9 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "20 8 * * 1-6",
-    "23-59/3 8 * * 1-6",
-    "*/5 9-11 * * 1-6"
+    "20 8 * * 2-6",
+    "23-59/3 8 * * 2-6",
+    "*/5 9-11 * * 2-6"
    ],
    "late_ok_min": 30,
    "checkouts": [
@@ -7439,7 +7439,7 @@
    "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값) · 12/8 O-hq-브리프잠금 대안 B: 실패해도 check/<판>-lock-err.json(사유가 바뀔 때만 내용이 바뀜)은 커밋 — 대기판 쪽이 원인을 보고 고칠 수 있게. · 12/8 O-hq-브리프잠금 재발 막기: 08:20 한 번이 저장소 잠금으로 밀려 late_ok(30분)가 지나면 실패 재시도(retry)도 안 걸려 아무도 안 돌렸음 → 08:23~08:59 3분마다·09~11시 5분마다 예비 시각(이미 잠겼거나 공개됐으면 skip_if로 바로 건너뜀, 깨우기는 그대로 돎). · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값) · 12/8 O-hq-브리프잠금 대안 B: 실패해도 check/<판>-lock-err.json(사유가 바뀔 때만 내용이 바뀜)은 커밋 — 대기판 쪽이 원인을 보고 고칠 수 있게. · 12/8 O-hq-브리프잠금 재발 막기: 08:20 한 번이 저장소 잠금으로 밀려 late_ok(30분)가 지나면 실패 재시도(retry)도 안 걸려 아무도 안 돌렸음 → 08:23~08:59 3분마다·09~11시 5분마다 예비 시각(이미 잠겼거나 공개됐으면 skip_if로 바로 건너뜀, 깨우기는 그대로 돎).",
    "skip_if": "test -f \"core/brief/locked/$(TZ=Asia/Seoul date +%F).json\" || test -f \"core/brief/editions/$(TZ=Asia/Seoul date +%F).json\"",
    "skip_on": [
     "cron"
@@ -7562,7 +7562,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "27 8 * * 1-6"
+    "27 8 * * 2-6"
    ],
    "late_ok_min": 30,
    "after": [
@@ -7597,7 +7597,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 + 암호화)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만 · 12/9 월요판(석스님 05:49 \"일요일만 미발행, 월요일도 발행\") — 2-6→1-6, 발행 여부는 today.py가 정함(월요판 첫 호 12/14)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만"
   },
   {
    "name": "seokonomy-week",
