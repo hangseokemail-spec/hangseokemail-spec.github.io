@@ -1,0 +1,92 @@
+{
+ "id": "20261209-rv-late-fill",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-rv-late-fill",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T08:56:47+09:00",
+ "finished": "2026-12-09T08:57:34+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "시트의 단위 추정과 제미나이 인용문 검증 때문에 잘못된 값이 장부에 들어갈 수 있습니다. 수집과 대조의 완료 기록도 실패를 재시도하지 못하게 합니다. 서버 파일을 읽는 명령이 실행 환경에서 차단되어 제공된 코드만 정적으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/tools/late_fill.py · _pct(), _day(), ingest_sheet()",
+    "issue": "0.2 미만이면 무조건 100을 곱해 `0.15%`를 `15`로 저장합니다. `NaN`은 숫자로 통과하고, `2026-12-99`처럼 존재하지 않는 날짜나 미래 날짜도 장부 쓰기까지 도달합니다. 비교할 직전 값이 없으면 급변 검사도 작동하지 않습니다.",
+    "suggest": "명시적인 `%` 값은 퍼센트 단위 그대로 읽고, 소수에서 퍼센트로의 변환은 시트의 열 계약이나 셀 서식에 근거해 적용하세요. `math.isfinite()`로 값을 확인하고, `date` 객체로 날짜를 검증한 뒤 관측 가능한 기준일까지의 행만 받으세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/late_fill.py · host_ok(), num_in_quote(), check_item()",
+    "issue": "허용 도메인 주소와 모델이 제출한 인용문만 있으면 공식 원문을 확인한 것으로 처리합니다. 날짜 검사는 답의 `date` 필드에만 적용되고, 인용문의 날짜나 해당 지표 열은 확인하지 않습니다. 예를 들어 값 `0.12`는 인용문에 있는 날짜의 `12`만으로도 통과합니다. 100배 일치에 `bp` 단위 확인이 없기 때문입니다.",
+    "suggest": "출처별 공식 표나 파일에서 기준일 행과 지표 열을 직접 읽어 비교하세요. 직접 확인할 수 없는 답은 보류하고, 단위 변환은 해당 값의 출처 단위가 명시된 경우에만 적용하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/late_fill.py · SHEET_COLS, sheet_values()",
+    "issue": "10년물과 2년물이 같은 `국채 수익률 기준일` 검색어를 사용하고 `_col()`은 첫 일치 열만 돌려줍니다. 만기별 날짜 열이 있으면 두 값에 같은 날짜를 붙입니다. 3개월물도 같은 검색어를 쓰므로 동일한 문제가 생깁니다.",
+    "suggest": "시트 스키마에서 공유 날짜 열을 하나로 명시하거나 만기별 값 열과 날짜 열을 각각 매핑하세요. 날짜 열 후보가 여러 개면 해당 지표를 보류하고 어떤 머리글이 충돌했는지 기록하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect()의 결과 읽기와 `collected` 갱신",
+    "issue": "결과 JSON이 깨졌거나 `result`가 비어 있으면 빈 답으로 처리하고 수집을 완료합니다. 장부를 사용할 수 없거나 일부 쓰기가 예외로 실패해도 같은 완료 표시를 남겨 이후 예약된 재시도가 건너뜁니다.",
+    "suggest": "결과 파일과 `result.items`의 자료형을 확인한 뒤 처리하세요. 응답 파싱과 장부 쓰기 실패는 재시도 가능한 상태로 남기고, `--check`가 미완료 계열을 다시 처리하도록 하세요. 이미 저장한 계열은 재시도 때 건너뛰면 됩니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect() 마지막의 `items: got`",
+    "issue": "추가 수집이 시트에서 먼저 저장한 계열의 상태를 덮어씁니다. 시트에서 A를 채우고 B만 추가 요청하면 `items`가 B의 응답으로 교체되어 A가 저녁 FRED 대조 대상에서 빠집니다.",
+    "suggest": "기존 `items`에 계열별로 병합하고, 이미 장부에 넣은 값의 출처와 대조 기록을 보존하세요. 수집 도중 시트가 같은 계열을 먼저 채운 경우에도 실제 장부에 들어간 값의 기록을 유지하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/late_fill.py · save(), cmd_make(), cmd_collect(), ingest_sheet(), cmd_verify()",
+    "issue": "여러 작업이 같은 상태 파일을 읽어 수정합니다. 실행이 겹치면 나중 저장이 앞선 변경을 지울 수 있고, 둘이 고정된 `.tmp` 경로에 쓰면 임시 파일을 서로 덮거나 `os.replace()`가 실패할 수 있습니다.",
+    "suggest": "상태를 다시 읽고 변경분을 병합해 저장하는 구간을 파일 잠금으로 직렬화하고, 각 저장에 고유한 임시 파일을 쓰세요. 네트워크 조회는 잠금 밖에서 수행하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_verify(), letter()",
+    "issue": "FRED 값으로 장부를 고치는 데 실패해도 예외를 버리고 `fred`를 기록합니다. 이후 대조는 그 행을 건너뛰고 편지에는 장부를 고쳤다고 적습니다. 같은 분에 두 계열이 어긋나면 편지 파일명도 같아 마지막 한 건만 남습니다.",
+    "suggest": "불일치 감지와 장부 교정 완료를 별도로 기록하고, 교정 실패 시 다음 실행에서 교정만 재시도하세요. 편지에는 확인된 교정 상태를 쓰고 파일명에 계열과 기준일을 포함하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/late_fill.py · ingest_sheet(), cmd_collect()의 차이 계열 계산",
+    "issue": "두 입력이 같은 경로에서 이번 실행에 함께 수집될 때만 차이를 계산합니다. 10년물이 기존 장부에 있고 2년물만 시트나 추가 응답으로 들어오면 두 값이 모두 있어도 스프레드가 비어 있습니다.",
+    "suggest": "두 경로에서 공통으로 쓰는 파생 계산을 두고, 장부 쓰기가 끝난 뒤 해당 기준일의 두 입력을 함께 조회해 계산하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect()의 `url`·`quote` 저장",
+    "issue": "모델이 반환한 URL 전체를 거절된 항목까지 상태 파일에 저장합니다. URL에 사용자 정보, 서명된 쿼리, 토큰이 있으면 원문 그대로 남고, 인용문과 출력하는 `why`에도 비밀값이 섞일 수 있습니다.",
+    "suggest": "저장하는 URL은 허용된 HTTPS 출처의 공개 경로로 제한하고 사용자 정보와 쿼리·프래그먼트를 제거하세요. 거절된 응답에는 코드가 만든 사유만 남기고, 검증한 데이터 행에서 필요한 필드만 기록하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/late_fill.py · fred_value(), cmd_verify()",
+    "issue": "미대조 계열과 날짜마다 FRED에 순차 요청합니다. 20일에 5계열이 쌓이면 100번 요청할 수 있고, 각 요청이 20초씩 지연되면 약 33분이 걸립니다. 네트워크 실패도 미발표와 같은 `None`으로 처리되어 반복 장애를 구분하기 어렵습니다.",
+    "suggest": "계열별 미대조 날짜 범위를 한 번에 조회하고 응답 크기와 대조 작업의 총 실행 시간을 제한하세요. 네트워크 오류와 해당 날짜의 값이 비어 있는 경우를 각각 기록하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
