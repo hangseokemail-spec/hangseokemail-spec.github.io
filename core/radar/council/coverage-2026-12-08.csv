@@ -1,0 +1,138 @@
+﻿순위,티커,이름,업종,묶음,현재_home,실에_적힌_자리,실_상태,자리_평가,제안_자리,제안(종류·이유),카드_상태,최근_콜,다음_발표,외국·SEC(추정 표시)
+1,AAPL,애플,기술,TOP100,ai_use/device,ai_use/device;consumer/gadget,실 안,표본 부족,ai_use/device,표본 부족 — 1곳짜리 마디(온도 n=1). QCOM·SONY·ARM 보조로 마디 보강,reported,2026-11-02,,
+2,NVDA,엔비디아,기술,TOP100,ai_infra/chip,ai_infra/chip,실 안,적정,ai_infra/chip,그대로,reported,2026-11-17,,
+3,MSFT,마이크로소프트,기술,TOP100,ai_infra/cloud,ai_infra/cloud;ai_use/apps;ai_use/cloud,실 안,적정,ai_infra/cloud,그대로,reported,2026-10-28,,
+4,GOOGL,구글,통신·인터넷,TOP100,ai_infra/cloud,ai_infra/cloud;ai_use/ads;ai_use/cloud,실 안,적정,ai_infra/cloud,그대로,reported,2026-10-28,,
+5,AMZN,아마존,경기 소비재,TOP100,ai_infra/cloud,ai_infra/cloud;ai_use/cloud;consumer/retail,실 안,적정,ai_infra/cloud,그대로,reported,2026-10-29,,
+6,TSM,TSMC,기술,TOP100,ai_infra/foundry,ai_infra/foundry,실 안,적정,ai_infra/foundry,그대로,reported,2026-10-15,,6-K(추정)
+7,SPCX,스페이스X,산업재,TOP100,,,실 밖(home null),실 밖,economy/aero,새 실(실물 경기),reported,2026-10-20,,신규 상장(확인 필요)
+8,META,메타,통신·인터넷,TOP100,ai_infra/cloud,ai_infra/cloud;ai_use/ads,실 안,적정,ai_infra/cloud,그대로,reported,2026-10-21,,
+9,TSLA,테슬라,경기 소비재,TOP100,consumer/gadget,consumer/gadget,실 안,억지에 가까움,consumer/gadget,억지에 가까움 — EV·로보택시. 그대로 두되 economy/machine 보조 검토,reported,2026-10-21,,
+10,AVGO,브로드컴,기술,TOP100,ai_infra/chip,ai_infra/chip,실 안,적정,ai_infra/chip,그대로,reported,2026-09-02,2026-12-09,
+11,LLY,일라이릴리,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-29,,
+12,BRK-A,버크셔,금융,TOP100,finance/insure,finance/insure,실 안,콜 없음,finance/insure,"콜 없음 — 숫자만, 마디 온도에서 제외",none,,,
+13,ANT,Anthropic,기술,TOP100,ai_infra/demand,ai_infra/demand,실 안,비상장,ai_infra/demand,"비상장 — TOP100 칸을 차지하지만 수집 불가, 대리 지표(고객 콜 언급)만",none,,,비상장
+14,WMT,월마트,필수 소비재,TOP100,consumer/retail,consumer/retail,실 안,적정,consumer/retail,그대로,reported,2026-11-19,,
+15,SKHY,SK하이닉스,기술,TOP100,ai_infra/memory,ai_infra/memory,실 안,적정,ai_infra/memory,그대로,reported,2026-10-27,,SEC 미등록
+16,JPM,JP모건,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,reported,2026-10-13,,
+17,MU,마이크론,기술,TOP100,ai_infra/memory,ai_infra/memory,실 안,적정,ai_infra/memory,그대로,reported,2026-09-30,2026-12-17,
+18,V,비자,금융,TOP100,consumer/pay,consumer/pay,실 안,적정,consumer/pay,그대로,reported,2026-10-27,,
+19,AMD,AMD,기술,TOP100,ai_infra/chip,ai_infra/chip,실 안,적정,ai_infra/chip,그대로,reported,2026-11-03,,
+20,JNJ,존슨앤존슨,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-13,,
+21,XOM,엑슨모빌,에너지,TOP100,,,실 밖(home null),실 밖,economy/energy,새 실(실물 경기) — to_chain ai_infra/power(가스→전력),reported,2026-10-30,,
+22,MA,마스터카드,금융,TOP100,consumer/pay,consumer/pay,실 안,적정,consumer/pay,그대로,reported,2026-10-29,,
+23,ASML,ASML,기술,TOP100,ai_infra/equip,ai_infra/equip,실 안,적정,ai_infra/equip,그대로,reported,2026-10-14,,6-K(추정)
+24,ABBV,애브비,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-30,,
+25,COST,코스트코,필수 소비재,TOP100,consumer/retail,consumer/retail,실 안,적정,consumer/retail,그대로,reported,2026-09-24,2026-12-10,
+26,KO,코카콜라,필수 소비재,TOP100,consumer/brand,consumer/brand,실 안,적정,consumer/brand,그대로,reported,2026-10-27,,
+27,CVX,셰브론,에너지,TOP100,,,실 밖(home null),실 밖,economy/energy,새 실(실물 경기),reported,2026-10-30,,
+28,PG,P&G,필수 소비재,TOP100,consumer/brand,consumer/brand,실 안,적정,consumer/brand,그대로,reported,2026-10-22,,
+29,PLTR,팔란티어,기술,TOP100,ai_use/apps,ai_infra/software;ai_use/apps,실 안,그대로(보조 ai_infra/software),ai_use/apps,그대로(보조 ai_infra/software),reported,2026-11-02,,
+30,CSCO,시스코,기술,TOP100,ai_infra/network,ai_infra/network,실 안,적정,ai_infra/network,그대로,reported,2026-11-12,,
+31,HD,홈디포,경기 소비재,TOP100,consumer/retail,consumer/retail,실 안,적정,consumer/retail,그대로,reported,2026-11-17,,
+32,ORCL,오라클,기술,TOP100,ai_infra/cloud,ai_infra/cloud;ai_use/apps;ai_use/cloud,실 안,적정,ai_infra/cloud,그대로,reported,2026-09-10,2026-12-14,
+33,MRK,머크,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-29,,
+34,BAC,뱅크오브아메리카,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,reported,2026-10-14,,
+35,GE,GE에어로,산업재,TOP100,,,실 밖(home null),실 밖,economy/aero,새 실(실물 경기),reported,2026-10-20,,
+36,INTC,인텔,기술,TOP100,ai_infra/chip,ai_infra/chip;ai_infra/foundry,실 안,적정,ai_infra/chip,그대로,reported,2026-10-29,,
+37,UNH,유나이티드헬스,헬스케어,TOP100,health/payer,health/payer,실 안,적정,health/payer,그대로,reported,2026-10-13,,
+38,PANW,팔로알토,기술,TOP100,ai_use/data,ai_use/data,실 안,적정,ai_use/data,그대로,reported,2026-11-18,,
+39,PM,필립모리스,필수 소비재,TOP100,consumer/brand,consumer/brand,실 안,적정,consumer/brand,그대로,reported,2026-10-21,,
+40,HSBC,HSBC,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,reported,2026-10-27,,6-K(추정)
+41,NVS,노바티스,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-27,,6-K(추정)
+42,AMAT,어플라이드,기술,TOP100,ai_infra/equip,ai_infra/equip,실 안,적정,ai_infra/equip,그대로,reported,2026-11-12,,
+43,AZN,아스트라제네카,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,reported,2026-10-30,,6-K(추정·확인 필요)
+44,MS,모건스탠리,금융,TOP100,finance/market,finance/market,실 안,적정,finance/market,그대로,reported,2026-10-14,,
+45,TXN,텍사스인스트루먼트,기술,TOP100,,,실 밖(home null),실 밖,economy/parts,새 실(실물 경기) — 아날로그 칩 = 산업 재고 선행,reported,2026-10-21,,
+46,SHEL,셸,에너지,TOP100,,,실 밖(home null),실 밖,economy/energy,새 실(실물 경기),reported,2026-10-29,,6-K(추정)
+47,RTX,RTX,산업재,TOP100,,,실 밖(home null),실 밖,economy/aero,새 실(실물 경기),reported,2026-10-20,,
+48,LRCX,램리서치,기술,TOP100,ai_infra/equip,ai_infra/equip,실 안,적정,ai_infra/equip,그대로,reported,2026-10-21,,
+49,RY,로열은행,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,reported,2026-12-03,,6-K/40-F(추정)
+50,TMO,써모피셔,헬스케어,TOP100,health/tools,health/tools,실 안,표본 부족,health/tools,표본 부족 — 2곳(TMO·DHR) 마디,reported,2026-10-21,,
+51,CAT,캐터필러,산업재,TOP100,,,실 밖(home null),실 밖,economy/machine,새 실(실물 경기) — 보조 ai_infra/power(발전기·가스터빈),pending,,,
+52,TM,도요타,경기 소비재,TOP100,consumer/gadget,consumer/gadget,실 안,그대로(외국 6-K),consumer/gadget,그대로(외국 6-K),pending,,,6-K(추정)
+53,AMGN,암젠,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,pending,,,
+54,WFC,웰스파고,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,pending,,,
+55,NFLX,넷플릭스,통신·인터넷,TOP100,ai_use/ads,ai_use/ads;consumer/leisure,실 안,억지,consumer/leisure,"억지 — home이 ai_use/ads(광고 비중 작음). home을 consumer/leisure로, ads는 보조",pending,,,
+56,GS,골드만삭스,금융,TOP100,finance/market,finance/market,실 안,적정,finance/market,그대로,pending,,,
+57,LIN,린데,소재,TOP100,,,실 밖(home null),실 밖,economy/materials,새 실(실물 경기),pending,,,
+58,SAP,SAP,기술,TOP100,ai_use/apps,ai_use/apps,실 안,적정,ai_use/apps,그대로,pending,,,6-K(추정)
+59,ANET,아리스타,기술,TOP100,ai_infra/network,ai_infra/network,실 안,적정,ai_infra/network,그대로,pending,,,
+60,IBM,IBM,기술,TOP100,ai_use/apps,ai_use/apps,실 안,적정,ai_use/apps,그대로,pending,,,
+61,MUFG,미쓰비시UFJ,금융,TOP100,,,실 밖(home 없음),실 밖,finance/bank,기존 마디로,pending,,,6-K(추정)
+62,BABA,알리바바,경기 소비재,TOP100,,,실 밖(home 없음),실 밖,consumer/retail,기존 마디로(보조 ai_use/cloud),pending,,,6-K(추정)
+63,CRWD,크라우드스트라이크,기술,TOP100,ai_use/data,ai_use/data,실 안,적정,ai_use/data,그대로,pending,,,
+64,DELL,델,기술,TOP100,ai_infra/server,ai_infra/server,실 안,적정,ai_infra/server,그대로,pending,,,
+65,GILD,길리어드,헬스케어,TOP100,,,실 밖(home 없음),실 밖,health/pharma,기존 마디로,pending,,,
+66,AXP,아멕스,금융,TOP100,consumer/pay,consumer/pay,실 안,적정,consumer/pay,그대로,pending,,,
+67,DIS,디즈니,통신·인터넷,TOP100,,,실 밖(home 없음),실 밖,consumer/leisure,기존 마디로,pending,,,
+68,GEV,GE버노바,산업재,TOP100,ai_infra/power,ai_infra/power,실 안,적정,ai_infra/power,그대로,pending,,,
+69,TD,TD은행,금융,TOP100,,,실 밖(home 없음),실 밖,finance/bank,기존 마디로,pending,,,6-K/40-F(추정)
+70,MCD,맥도날드,경기 소비재,TOP100,consumer/leisure,consumer/leisure,실 안,적정,consumer/leisure,그대로,pending,,,
+71,VZ,버라이즌,통신·인터넷,TOP100,,,실 밖(home 없음),실 밖,(실 밖 묶음: 통신),실 밖 묶음,pending,,,
+72,APH,암페놀,기술,TOP100,,,실 밖(home 없음),실 밖,ai_infra/network,기존 마디로 — AI 랙 커넥터·케이블(병목 후보),pending,,,
+73,PEP,펩시코,필수 소비재,TOP100,consumer/brand,consumer/brand,실 안,적정,consumer/brand,그대로,pending,,,
+74,KLAC,KLA,기술,TOP100,ai_infra/equip,ai_infra/equip,실 안,적정,ai_infra/equip,그대로,pending,,,
+75,C,씨티,금융,TOP100,finance/bank,finance/bank,실 안,적정,finance/bank,그대로,pending,,,
+76,ARM,Arm,기술,TOP100,,,실 밖(home 없음),실 밖,ai_infra/chip,기존 마디로 — 설계 IP(보조 ai_use/device),pending,,,6-K(추정·확인 필요)
+77,TTE,토탈에너지,에너지,TOP100,,,실 밖(home 없음),실 밖,economy/energy,새 실(실물 경기),pending,,,6-K(추정)
+78,BLK,블랙록,금융,TOP100,,,실 밖(home 없음),실 밖,finance/market,기존 마디로,pending,,,
+79,ADI,아날로그디바이스,기술,TOP100,,,실 밖(home 없음),실 밖,economy/parts,새 실(실물 경기),pending,,,
+80,BHP,BHP,소재,TOP100,,,실 밖(home 없음),실 밖,economy/materials,새 실(실물 경기),pending,,,6-K(추정)
+81,ABT,애보트,헬스케어,TOP100,health/device,health/device,실 안,적정,health/device,그대로,pending,,,
+82,QCOM,퀄컴,기술,TOP100,,,실 밖(home 없음),실 밖,ai_use/device,기존 마디로(보조 ai_infra/chip),pending,,,
+83,WELL,웰타워,부동산,TOP100,,,실 밖(home 없음),실 밖,(실 밖 묶음: 리츠),실 밖 묶음 — FFO·입주율 동종 비교,pending,,,
+84,TMUS,T모바일,통신·인터넷,TOP100,,,실 밖(home 없음),실 밖,(실 밖 묶음: 통신),실 밖 묶음 — 가입자 순증·ARPU 동종 비교,pending,,,
+85,NEE,넥스트에라,유틸리티,TOP100,,,실 밖(home 없음),실 밖,ai_infra/power,기존 마디로 — 데이터센터 전력 계약 유틸리티,pending,,,
+86,SHOP,쇼피파이,기술,TOP100,,,실 밖(home 없음),실 밖,consumer/retail,기존 마디로(보조 consumer/pay),pending,,,양식 확인 필요
+87,UNP,유니언퍼시픽,산업재,TOP100,,,실 밖(home 없음),실 밖,economy/freight,새 실(실물 경기),pending,,,
+88,DE,디어,산업재,TOP100,,,실 밖(home 없음),실 밖,economy/machine,새 실(실물 경기),pending,,,
+89,SAN,산탄데르,금융,TOP100,,,실 밖(home 없음),실 밖,finance/bank,기존 마디로,pending,,,6-K(추정)
+90,SONY,소니,기술,TOP100,,,실 밖(home 없음),실 밖,consumer/gadget,기존 마디로,pending,,,6-K(추정)
+91,SCHW,슈왑,금융,TOP100,finance/market,finance/market,실 안,적정,finance/market,그대로,pending,,,
+92,DHR,다나허,헬스케어,TOP100,health/tools,health/tools,실 안,표본 부족,health/tools,표본 부족,pending,,,
+93,PFE,화이자,헬스케어,TOP100,health/pharma,health/pharma,실 안,적정,health/pharma,그대로,pending,,,
+94,COP,코노코필립스,에너지,TOP100,,,실 밖(home 없음),실 밖,economy/energy,새 실(실물 경기),pending,,,
+95,TJX,TJX,경기 소비재,TOP100,,,실 밖(home 없음),실 밖,consumer/retail,기존 마디로,pending,,,
+96,CRM,세일즈포스,기술,TOP100,ai_use/apps,ai_infra/software;ai_use/apps,실 안,적정,ai_use/apps,그대로,reported,2026-12-02,,
+97,T,AT&T,통신·인터넷,TOP100,,,실 밖(home 없음),실 밖,(실 밖 묶음: 통신),실 밖 묶음,pending,,,
+98,ISRG,인튜이티브서지컬,헬스케어,TOP100,health/device,health/device,실 안,적정,health/device,그대로,pending,,,
+99,BX,블랙스톤,금융,TOP100,finance/market,finance/market,실 안,적정,finance/market,그대로,pending,,,
+100,CB,처브,금융,TOP100,finance/insure,finance/insure,실 안,적정,finance/insure,그대로,pending,,,
+,CRDO,크레도,기술,레이더 추가(100위 밖),ai_infra/network,ai_infra/network,실 안,적정,ai_infra/network,그대로,reported,2026-12-01,,
+,MDB,몽고DB,기술,레이더 추가(100위 밖),ai_use/data,ai_infra/software;ai_use/data,실 안,적정,ai_use/data,그대로,reported,2026-12-01,,
+,MRVL,마벨,기술,레이더 추가(100위 밖),ai_infra/network,ai_infra/network,실 안,적정,ai_infra/network,그대로,reported,2026-12-01,,
+,NTAP,넷앱,기술,레이더 추가(100위 밖),ai_infra/storage,ai_infra/storage,실 안,적정,ai_infra/storage,그대로,reported,2026-12-01,,
+,SNOW,스노우플레이크,기술,레이더 추가(100위 밖),ai_use/data,ai_infra/software;ai_use/data,실 안,적정,ai_use/data,그대로,reported,2026-12-02,,
+,OPENAI,OpenAI,,실에만(회사 목록 없음),ai_infra/demand,ai_infra/demand,실 안(카드·수집 없음),-,ai_infra/demand,"이름만(비상장) — 비상장 — 수집·온도 제외, 고객 콜(MSFT·ORCL·CRWV) 언급으로 대리",없음,,,비상장
+,XAI,xAI,,실에만(회사 목록 없음),ai_infra/demand,ai_infra/demand,실 안(카드·수집 없음),-,ai_infra/demand,이름만(비상장) — 비상장 — 같음,없음,,,비상장
+,AMKR,앰코,,실에만(회사 목록 없음),ai_infra/foundry,ai_infra/foundry,실 안(카드·수집 없음),-,ai_infra/foundry,유지 후보(병목) — CoWoS 밖 패키징 — 병목 마디 공급처,없음,,,
+,2317.TW,폭스콘,,실에만(회사 목록 없음),ai_infra/server,ai_infra/server,실 안(카드·수집 없음),-,ai_infra/server,"유지(대리 지표) — SEC 없음 — 대만 월매출 twse로 신호, 콜은 수동",없음,,,SEC 미등록
+,005930.KS,삼성전자,,실에만(회사 목록 없음),ai_infra/memory,ai_infra/memory,실 안(카드·수집 없음),-,ai_infra/memory,유지(대리 지표) — SEC 없음 — 영문 IR·한국 수출 ecos로 신호,없음,,,SEC 미등록
+,SMCI,슈퍼마이크로,,실에만(회사 목록 없음),ai_infra/server,ai_infra/server,실 안(카드·수집 없음),-,ai_infra/server,유지 후보 — 서버 마디 표본 보강(DELL 1곳뿐),없음,,,
+,CRWV,코어위브,,실에만(회사 목록 없음),ai_infra/cloud,ai_infra/cloud,실 안(카드·수집 없음),-,ai_infra/cloud,유지 후보(병목) — 네오클라우드 — 10-K 고객 집중(MSFT 등) 점수 확인,없음,,,
+,NBIS,네비우스,,실에만(회사 목록 없음),ai_infra/cloud,ai_infra/cloud,실 안(카드·수집 없음),-,ai_infra/cloud,보류 — 점수 확인 전 — 시총·고객 공시 약할 수 있음,없음,,,
+,LITE,루멘텀,,실에만(회사 목록 없음),ai_infra/network,ai_infra/network,실 안(카드·수집 없음),-,ai_infra/network,유지 후보(병목) — 광 부품 — 공급 부족 언급 마디,없음,,,
+,COHR,코히런트,,실에만(회사 목록 없음),ai_infra/network,ai_infra/network,실 안(카드·수집 없음),-,ai_infra/network,유지 후보(병목) — 광 부품,없음,,,
+,FN,파브리넷,,실에만(회사 목록 없음),ai_infra/network,ai_infra/network,실 안(카드·수집 없음),-,ai_infra/network,유지 후보(병목) — NVDA 고객 집중 공시 후보,없음,,,
+,PSTG,퓨어스토리지,,실에만(회사 목록 없음),ai_infra/storage,ai_infra/storage,실 안(카드·수집 없음),-,ai_infra/storage,보류 — 저장 마디 표본(NTAP 1곳) 보강 — 병목 근거 약함,없음,,,
+,WDC,웨스턴디지털,,실에만(회사 목록 없음),ai_infra/storage,ai_infra/storage,실 안(카드·수집 없음),-,ai_infra/storage,유지 후보 — HDD 공급 부족 언급 시 병목,없음,,,
+,STX,씨게이트,,실에만(회사 목록 없음),ai_infra/storage,ai_infra/storage,실 안(카드·수집 없음),-,ai_infra/storage,유지 후보 — 같음,없음,,,
+,VRT,버티브,,실에만(회사 목록 없음),ai_infra/power,ai_infra/power,실 안(카드·수집 없음),-,ai_infra/power,"유지 후보(병목) — 전력·냉각 — AI 인프라 마지막 마디, TOP100엔 GEV 1곳뿐",없음,,,
+,ETN,이튼,,실에만(회사 목록 없음),ai_infra/power,ai_infra/power,실 안(카드·수집 없음),-,ai_infra/power,유지 후보(병목) — 전력 장비,없음,,,
+,CEG,컨스텔레이션,,실에만(회사 목록 없음),ai_infra/power,ai_infra/power,실 안(카드·수집 없음),-,ai_infra/power,유지 후보(병목) — 원전 전력 계약,없음,,,
+,VST,비스트라,,실에만(회사 목록 없음),ai_infra/power,ai_infra/power,실 안(카드·수집 없음),-,ai_infra/power,유지 후보(병목) — 전력,없음,,,
+,NOW,서비스나우,,실에만(회사 목록 없음),ai_use/apps,ai_infra/software;ai_use/apps,실 안(카드·수집 없음),-,ai_use/apps,"비시즌·표본 — 앱 마디 TOP100 6곳 — 표본 보강 불필요, 순위 경계(100위 근처)면 순위 규칙으로",없음,,,
+,INTU,인튜이트,,실에만(회사 목록 없음),ai_use/apps,ai_use/apps,실 안(카드·수집 없음),-,ai_use/apps,빼기 후보 — 앱 마디 표본 충분·병목 아님,없음,,,
+,ADBE,어도비,,실에만(회사 목록 없음),ai_use/apps,ai_use/apps,실 안(카드·수집 없음),-,ai_use/apps,유지(비시즌 선행) — 12·3·6·9월 발표 — 시즌 밖 SW 신호,없음,,,
+,BKNG,부킹,,실에만(회사 목록 없음),consumer/leisure,consumer/leisure,실 안(카드·수집 없음),-,consumer/leisure,표본 보강 — leisure 마디(MCD·NFLX(+DIS)),없음,,,
+,UBER,우버,,실에만(회사 목록 없음),consumer/leisure,consumer/leisure,실 안(카드·수집 없음),-,consumer/leisure,빼기 후보 — DIS 편입 시 leisure 3곳 — 표본 충분,없음,,,
+,KKR,KKR,,실에만(회사 목록 없음),finance/market,finance/market,실 안(카드·수집 없음),-,finance/market,빼기 후보 — market 마디 TOP100 4곳+BLK — 표본 충분,없음,,,
+,PGR,프로그레시브,,실에만(회사 목록 없음),finance/insure,finance/insure,실 안(카드·수집 없음),-,finance/insure,"유지(표본 보강) — insure 마디 실질 1곳(CB, BRK-A 콜 없음)",없음,,,
+,CVS,CVS,,실에만(회사 목록 없음),health/payer,health/payer,실 안(카드·수집 없음),-,health/payer,유지(표본 보강) — payer 마디 TOP100 1곳(UNH),없음,,,
+,CI,시그나,,실에만(회사 목록 없음),health/payer,health/payer,실 안(카드·수집 없음),-,health/payer,유지(표본 보강) — 같음,없음,,,
+,ELV,엘레번스,,실에만(회사 목록 없음),health/payer,health/payer,실 안(카드·수집 없음),-,health/payer,유지(표본 보강) — 같음 — 상한 2곳이면 CVS·ELV·CI 중 2,없음,,,
+,NVO,노보노디스크,,실에만(회사 목록 없음),health/pharma,health/pharma,실 안(카드·수집 없음),-,health/pharma,유지(질문 핵심) — 헬스 실 질문(비만약)의 핵심 — 외국 6-K,없음,,,6-K(추정)
+,BSX,보스턴사이언티픽,,실에만(회사 목록 없음),health/device,health/device,실 안(카드·수집 없음),-,health/device,유지(표본 보강) — device 마디 TOP100 2곳,없음,,,
+,SYK,스트라이커,,실에만(회사 목록 없음),health/device,health/device,실 안(카드·수집 없음),-,health/device,표본 보강 — 같음 — 상한 2곳,없음,,,
+,MDT,메드트로닉,,실에만(회사 목록 없음),health/device,health/device,실 안(카드·수집 없음),-,health/device,빼기 후보 — device 상한 초과,없음,,,
