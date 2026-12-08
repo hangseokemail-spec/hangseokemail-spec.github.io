@@ -1,23 +1,70 @@
 {
  "about": "Claude API 예산·통제판 — 전략실만 고친다(석스님 12/8 22:05 \"api 사용량은 너가 판단해서 지침줘, 너가 컨트롤 할 수 있게\"). 모든 서버 API 호출은 core/tools/claude_api.py를 거치고 이 파일을 매번 읽는다. 숫자를 바꾸면 다음 호출부터 바로 적용.",
- "updated": "2026-12-08 22:10 전략실",
+ "updated": "2026-12-08 22:08 전략실 — 질문하기 70→30, 남은 40은 리포트 카드 +20·실적 레이더 +10·주간 초안 +10",
  "month_usd": 400,
  "keys": [
-  {"env": "ANTHROPIC_API_KEY", "who": "계정 A", "cap_usd": 180},
-  {"env": "ANTHROPIC_API_KEY_B", "who": "계정 B", "cap_usd": 180}
+  {
+   "env": "ANTHROPIC_API_KEY",
+   "who": "계정 A",
+   "cap_usd": 180
+  },
+  {
+   "env": "ANTHROPIC_API_KEY_B",
+   "who": "계정 B",
+   "cap_usd": 180
+  }
  ],
  "reserve_usd": 40,
  "reserve_for": "급한 몫(발행 마감 직전 재시도·석스님이 직접 시킨 일)만 — 쓰면 hq 편지",
  "daily_soft_usd": 13,
- "alarm": {"day_usd": 15, "month_usd": 350},
+ "alarm": {
+  "day_usd": 15,
+  "month_usd": 350
+ },
  "buckets_usd": {
-  "report_card": {"cap": 110, "what": "리포트·어닝콜 1차 카드(숫자·주장 뽑기)", "tier": "work", "batch": true},
-  "digest_tag": {"cap": 30, "what": "소화 카드 꼬리표·무게(hits·w)", "tier": "fast", "batch": true},
-  "earnings": {"cap": 45, "what": "실적 레이더 '남긴 것' 3줄·가이던스 방향 분류", "tier": "judge", "batch": false},
-  "lines_frames": {"cap": 20, "what": "근거 잇기 장부·판단 채점 문장", "tier": "work", "batch": true},
-  "weekly_draft": {"cap": 45, "what": "일요일 결정판 초안·석코노미 보조 초안(최종은 세션)", "tier": "judge", "batch": false},
-  "ask": {"cap": 70, "what": "앱 질문하기(Picker·Stock·자산관리사·단골·결 등 사람 질문)", "tier": "judge", "batch": false},
-  "misc": {"cap": 40, "what": "새로 옮기는 반복 일 시험(그림자 3일 포함)", "tier": "work", "batch": true}
+  "report_card": {
+   "cap": 130,
+   "what": "리포트·어닝콜 1차 카드(숫자·주장 뽑기)",
+   "tier": "work",
+   "batch": true
+  },
+  "digest_tag": {
+   "cap": 30,
+   "what": "소화 카드 꼬리표·무게(hits·w)",
+   "tier": "fast",
+   "batch": true
+  },
+  "earnings": {
+   "cap": 55,
+   "what": "실적 레이더 '남긴 것' 3줄·가이던스 방향 분류",
+   "tier": "judge",
+   "batch": false
+  },
+  "lines_frames": {
+   "cap": 20,
+   "what": "근거 잇기 장부·판단 채점 문장",
+   "tier": "work",
+   "batch": true
+  },
+  "weekly_draft": {
+   "cap": 55,
+   "what": "일요일 결정판 초안·석코노미 보조 초안(최종은 세션)",
+   "tier": "judge",
+   "batch": false
+  },
+  "ask": {
+   "cap": 30,
+   "what": "앱 질문하기(Picker·Stock·자산관리사·단골·결 등 사람 질문)",
+   "tier": "judge",
+   "batch": false,
+   "why": "석스님 12/8 22:07 '앱 질문에 30달러면 충분.. 보는 사람이 거의 없어서'"
+  },
+  "misc": {
+   "cap": 40,
+   "what": "새로 옮기는 반복 일 시험(그림자 3일 포함)",
+   "tier": "work",
+   "batch": true
+  }
  },
  "rules": [
   "등급은 core/models/roles.json — fast·work가 기본, judge는 해석이 필요한 칸만, top은 API로 쓰지 않음(쓰려면 전략실 허락 줄).",
