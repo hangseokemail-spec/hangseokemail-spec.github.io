@@ -28,12 +28,14 @@ function three(x, N) {   // Story 맨 위 '3분 요약' — 한 문장(아래 �
   const tbl = NS.length ? `<table class="board num"><thead><tr><th>한 주 숫자 성적표</th><th>지금</th><th>한 주</th></tr></thead><tbody>${NS.map(r => `<tr><td><b>${esc(r.label)}</b></td><td>${fmt(r.last, 2)}</td><td class="${r.d5 > 0 ? 'up' : r.d5 < 0 ? 'down' : ''}">${esc(r.d5_text || (r.d5 == null ? '–' : pct(r.d5, 2)))}</td></tr>`).join('')}</tbody></table>` : '';
   const odds = OD.length ? `<p class="note">예측시장 확률 1주 전 → 지금 · ${OD.map(o => `${esc(o.title || o.key)} '${esc(ODK[o.top] || o.top || '')}' ${o.from == null ? '–' : Math.round(o.from * 100) + '%'} → ${Math.round(o.to * 100)}%`).join(' · ')}</p>` : '';
   const dl = D.length ? `<h3>지난주와 달라진 것</h3><ul class="bf-todo">${D.slice(0, 3).map(d => `<li>${fillNums(T(d.text || d), N)}</li>`).join('')}</ul>` : '';
-  return `<h2 class="sec">3분 요약 <small>숫자는 코드가 풀에서${T0.asof ? ' · ' + esc(sdate(T0.asof)) + ' 마감' : ''}</small></h2>${box('', tbl + odds + dl)}`;
+  // 넓은 화면: 바뀐 것(글) 왼쪽 · 숫자표 오른쪽(.wk-3m, 12/9 태블릿). 좁은 화면은 원래 순서(표 → 글)
+  const body = `<div class="wk-3m">${tbl || odds ? `<div class="wk-3n">${tbl}${odds}</div>` : ''}${dl ? `<div class="wk-3t">${dl}</div>` : ''}</div>`;
+  return `<h2 class="sec">3분 요약 <small>숫자는 코드가 풀에서${T0.asof ? ' · ' + esc(sdate(T0.asof)) + ' 마감' : ''}</small></h2>${box('', body)}`;
 }
 function story(x, N) {
   const S = x.story || {}, E = S.eye || {};
   return `${S.one ? `<p class="bf-kick" style="margin-top:22px">이번 주를 한 문장으로</p><h1 class="head">${fillNums(S.one, N)}</h1>` : ''}${three(x, N)}
-    ${(S.threads || []).length ? `<h2 class="sec">이야기 지도 <small>크게 움직인 실 · 매크로 → 산업 → 기업</small></h2><div class="wk-grid">${S.threads.map(t => box(t.title, `${(t.path || []).length ? `<div class="wk-path">${t.path.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}${para(t.text, N)}${(t.react || []).length ? `<p class="note">시장 반응 ${t.react.map(k => fillNums(`{{${tokKey(k)}}}`, N)).join(' · ')}</p>` : ''}`)).join('')}</div>` : ''}
+    ${(S.threads || []).length ? `<h2 class="sec">이야기 지도 <small>크게 움직인 이야기 · 매크로 → 산업 → 기업</small></h2><div class="wk-grid">${S.threads.map(t => box(t.title, `${(t.path || []).length ? `<div class="wk-path">${t.path.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}${para(t.text, N)}${(t.react || []).length ? `<p class="note">시장 반응 ${t.react.map(k => fillNums(`{{${tokKey(k)}}}`, N)).join(' · ')}</p>` : ''}`)).join('')}</div>` : ''}
     ${E.right || E.wrong ? `<h2 class="sec">이번 주의 보는 눈 <small>맞은 것 · 틀린 것 · 틀린 이유</small></h2><div class="wk-grid">${box('맞은 것', (E.right || []).map(r => `<p>${fillNums(T(r.text || r), N)}</p>`).join(''))}${box('틀린 것', (E.wrong || []).map(r => `<p>${fillNums(T(r.text || r), N)}</p>`).join('') + (E.why ? `<p class="note">${fillNums(E.why, N)}</p>` : ''))}</div>` : ''}
     ${(S.window || []).length ? `<h2 class="sec">창문 밖 <small>세 축 밖에서 자라는 이야기</small></h2>${S.window.map(w => box(w.title, para(w.text || w, N))).join('')}` : ''}`;
 }
@@ -41,7 +43,7 @@ function indepth(P, N) {   // Depth 맨 위 — 이번 주의 면(PLAN 1절 12/8
   const I = P.indepth;
   if (!I || !I.claim) return '';
   const ch = (I.chain || []).map(c => `<li>${fillNums(T(c.num || ''), N)}${c.why ? ` — ${fillNums(c.why, N)}` : ''}${c.src ? ` <small class="note">${esc(c.src)}</small>` : ''}</li>`).join('');
-  return `<h2 class="sec">인뎁스 — 이번 주의 면 <small>여러 리포트를 이어야 보이는 것</small></h2>
+  return `<h2 class="sec">인뎁스 <small>여러 리포트를 이어야 보이는 것</small></h2>
     ${I.q ? `<p class="bf-kick">이번 주의 질문</p><p data-g><b>${fillNums(I.q, N)}</b></p>` : ''}<h3 class="head" style="font-size:1.25em">${fillNums(I.claim, N)}</h3>
     ${para(I.body, N)}${ch ? box('근거 사슬', `<ol class="bf-todo">${ch}</ol>`) : ''}
     ${I.contra && I.contra.text ? `<div class="bf-contra"><p data-g>${fillNums(I.contra.text, N)}</p>${I.contra.nums ? `<p class="ws">${fillNums(I.contra.nums, N)}</p>` : ''}</div>` : ''}
@@ -67,7 +69,7 @@ function depth(x, N) {
 }
 function verdict(x, N) {
   const V = x.verdict || {}, C = V.contra;
-  return `${(V.axes || []).length ? `<h2 class="sec">내 논리 판정 <small>축마다 강해짐·그대로·약해짐 · 깨짐 조건까지 거리</small></h2><div class="wk-grid">${V.axes.map(a => box(AXK[a.axis] || a.axis, `<p class="wk-move ${esc(a.move)}">${esc(MOVE[a.move] || a.move || '')}</p>${a.dist ? `<p>${fillNums(a.dist, N)}</p>` : ''}${(a.evidence || []).map(e => `<p class="note">${fillNums(T(e.text || e), N)}</p>`).join('')}`)).join('')}</div>` : ''}
+  return `${(V.axes || []).length ? `<h2 class="sec">내 논리 판정 <small>축마다 강해짐·그대로·약해짐 · 깨짐 조건까지 거리</small></h2><div class="wk-grid${V.axes.length === 3 ? ' three' : ''}">${V.axes.map(a => box(AXK[a.axis] || a.axis, `<p class="wk-move ${esc(a.move)}">${esc(MOVE[a.move] || a.move || '')}</p>${a.dist ? `<p>${fillNums(a.dist, N)}</p>` : ''}${(a.evidence || []).map(e => `<p class="note">${fillNums(T(e.text || e), N)}</p>`).join('')}`)).join('')}</div>` : ''}
     ${C && C.text ? `<h2 class="sec">반대편 최강 주장</h2><div class="bf-contra"><p data-g>${fillNums(C.text, N)}</p>${C.would_show ? `<p class="ws"><b>맞으려면 보여야 할 것</b>${fillNums(C.would_show, N)}</p>` : ''}</div>` : ''}`;
 }
 function next(x, N) {

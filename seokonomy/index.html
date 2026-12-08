@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
-<link rel="stylesheet" href="../brief/brief.css?v=10">
+<link rel="stylesheet" href="../brief/brief.css?v=13">
 <style>
 :root{--wine:#7A1426}
 .bf-mast i{color:var(--wine)}
@@ -28,6 +28,33 @@
 .wk-path span+span::before{content:'→ ';color:var(--mute)}
 .wk-move{font-weight:800}.wk-move.strong{color:var(--up)}.wk-move.weak{color:var(--down)}
 @media (max-width:760px){.wk-grid{grid-template-columns:1fr}}
+/* 12/9 태블릿(아이패드 프로) — 본문 17px, 글 단 약 680px, 누르는 곳 44px, 넓은 화면은 3분 요약을 글 왼쪽·숫자표 오른쪽으로 */
+@media (min-width:768px){
+  .wk-cover .sub{font-size:15.5px}
+  .wk-box{padding:16px 20px}
+  .wk-box h3{font-size:17.5px}
+  .wk-box p,.wk-box .bf-todo{font-size:16.5px;line-height:1.8}
+  .wk-path span{font-size:13.5px;padding:2px 11px}
+  .view p[data-g],.view>.bf-todo{font-size:17px;line-height:1.85;max-width:680px}
+  .view>.bf-todo li{margin:4px 0}
+  .view>h1.head{max-width:820px}
+  .view>h3.head,.view>.bf-contra,.view>table.board{max-width:760px}
+  .wk-box .bf-todo{max-width:680px}
+  .view .board{font-size:16px}
+  .view .note{font-size:14.5px}
+}
+@media (min-width:768px) and (pointer:coarse){
+  .arch select{min-height:44px;font-size:15px}
+  .back{min-height:44px}
+}
+@media (min-width:1000px){
+  .wk-3m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);column-gap:36px;align-items:start}
+  .wk-3m>.wk-3t{grid-column:1;grid-row:1}
+  .wk-3m>.wk-3n{grid-column:2;grid-row:1}
+  .wk-3m>.wk-3t h3{margin-top:0}
+  .wk-3m>.wk-3n .board{margin-top:0}
+  .wk-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -51,8 +78,8 @@
 <section class="view" id="v-next" role="tabpanel"></section>
 </main>
 <div id="pop" role="dialog" aria-live="polite"></div>
-<script src="../brief/lib.js?v=1"></script>
-<script src="weekly.js?v=2"></script>
+<script src="../brief/lib.js?v=2"></script>
+<script src="weekly.js?v=3"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>

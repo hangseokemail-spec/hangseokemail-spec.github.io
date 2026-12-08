@@ -268,6 +268,74 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 .cdn{font-size:12px;font-weight:700;color:var(--sub)}.ce{display:block;font-size:11.5px;border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ce.done{background:#e8f5ec;color:#1a7f37}.ce.firm{background:#e8f1ff;color:#0060df;font-weight:700}.ce.est{background:var(--soft);color:var(--sub)}
 .calh .ce{display:inline-block}.prep .blk{margin-bottom:8px}
 @media (max-width:760px){.cd{min-height:64px}.ce{font-size:10px}}
+
+/* 12/9 태블릿(아이패드 프로) — 기준 13형 1032×1376·1376×1032, 11형 834×1210·1210×834. 글 단 약 680px(한 줄 40자 안팎), 본문 17px, 누르는 곳 44px, 넓은 화면은 글 왼쪽·표 오른쪽 */
+@media (min-width:768px){
+  body{font-size:17px}
+  h2{font-size:14px}
+  .note{font-size:18px;max-width:720px}
+  .items .tx,.left .items li .tx{font-size:17px}
+  .items.place .tx{font-size:16.5px}
+  section .items,.read,.bwhat,.how{max-width:680px}
+  .left .items{max-width:680px}
+  .read{font-size:17px}
+  .tile .k{font-size:14px}.tile .d{font-size:14.5px}
+  .gd{font-size:17px}.gd .gc{font-size:14px}
+  .cline p{font-size:19px;max-width:760px}
+  .sg h3{font-size:15px}.sg li p,.pblk p{font-size:16.5px}
+  .qa summary .qs{font-size:17px}.qa summary .who{font-size:14px}
+  .qa .blk{font-size:16.5px}.qa .body{max-width:760px}
+  .rows .nm{font-size:18px}.rows .ln{font-size:15.5px}.rows .dt{font-size:14px}
+  .bs{font-size:16.5px}.how{font-size:16px}.bwhat{font-size:16px}
+  .bk .bwy{font-size:15.5px}.bk .say{font-size:15px}.bk header small{font-size:14px}
+  .nst,.nsay{font-size:15.5px}.nh .role{font-size:14.5px}
+  .tbl{font-size:16px}.tbl td{padding:12px 8px}
+  .brief li{font-size:15.5px}.mcard li{font-size:15px}.monthly>p:not(.mstamp):not(.mt){font-size:17px;line-height:1.7}
+  .dn2,.dn3,.dnb{font-size:14.5px}
+  .chips a{font-size:15px}
+  .cd{min-height:112px}.cdn{font-size:13px}.ce{font-size:12.5px;padding:3px 6px}
+}
+/* 손가락 화면: 누르는 곳 44px */
+@media (min-width:768px) and (pointer:coarse){
+  .search input{height:44px}
+  .search svg{top:13px}
+  .optb,.calh button{width:44px;height:44px}
+  #drw .dx{width:44px;height:44px}
+  .menu a{padding:13px 16px}
+  .chips a,.chips.sm a{display:inline-flex;align-items:center;min-height:44px}
+  .chips.sm a{padding:4px 12px}
+  .more{display:inline-flex;align-items:center;min-height:44px}
+  .bn{min-height:48px}
+  .help::before{content:'';position:absolute;inset:-14px}
+  details.en summary{display:inline-block;padding:12px 0;margin:-8px 0}
+  .bmap summary{padding:10px 0}
+  .ce{padding:5px 6px}
+}
+/* 넓은 화면(13형 세로·가로, 11형 가로, PC): 본문 폭을 넓히고 2단 */
+@media (min-width:1000px){
+  .wrap{max-width:1120px}
+  .co2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+  .co2 .tiles{grid-template-columns:1fr 1fr;margin-top:22px}
+  .co2 .left .items{max-width:none}
+  .duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:44px;max-width:1120px;margin:0 auto;padding:0 24px;border-bottom:1px solid var(--line)}
+  .duo>section{border-bottom:0}
+  .duo>section>.wrap{max-width:none;padding:0}
+  .qasec>.wrap{display:grid;grid-template-columns:minmax(0,760px) minmax(260px,1fr);column-gap:40px;align-items:start}
+  .qasec>.wrap>h2{grid-column:1/-1}
+  .qasec .qa{grid-column:1;grid-row:2}
+  .qasec .qbar{grid-column:2;grid-row:2;position:sticky;top:76px;flex-direction:column;align-items:flex-start;gap:12px;margin:0}
+  .prep{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .prep .pblk{margin-bottom:0}
+  .monthly{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;align-items:start}
+  .monthly>*{grid-column:1}
+  .monthly>.mgrid{grid-column:2;grid-row:1/span 6;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
+/* 휴대폰: 실 위의 자리 띠가 오른쪽으로 넘치던 것 */
+@media (max-width:760px){.strip .stp{flex:0 1 auto;max-width:100%}}
+/* 13형 가로(1376): 양옆 빈 여백만 넓어지지 않게 */
+@media (min-width:1300px){
+  .wrap,.duo{max-width:1240px}
+}
 </style>
 </head>
 <body>
@@ -494,7 +562,7 @@ function callHTML(c) {
     const tc = {}; qs.forEach(x => { const t = x.topic || '기타'; tc[t] = (tc[t] || 0) + 1; });
     const tps = Object.entries(tc).sort((a, b) => b[1] - a[1]);
     const n3 = qs.filter(x => QW(x) >= 3).length;
-    H.push(`<section><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qs.length}개${n3 ? ' · 굵은 글씨 ' + n3 + '개는 숫자·전망·수급·가격·경쟁 질문' : ''} · 답 풀이는 누르면 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2>`
+    H.push(`<section class="qasec"><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qs.length}개${n3 ? ' · 굵은 글씨 ' + n3 + '개는 숫자·전망·수급·가격·경쟁 질문' : ''} · 답 풀이는 누르면 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2>`
       + `<div class="qbar"><div class="chips sm qtp"><a href="#" data-tp="" class="on">전체 ${qs.length}</a>${tps.map(([t, k]) => `<a href="#" data-tp="${esc(t)}">${esc(t)} ${k}</a>`).join('')}</div><button class="more qord" data-ord="w">콜 순서로 보기</button></div>`
       + `<div class="qa qlist">${qs.map((x, i) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}" data-tp="${esc(x.topic || '기타')}" data-w="${QW(x)}" data-o="${i}" class="${QW(x) >= 3 ? 'w3' : ''}"><summary><span class="tp">${esc(x.topic || '질문')}</span><span class="qs">${x.q_ko ? esc(x.q_ko) : '질문 ' + x.n + ' — 요지 준비 중'}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}${x.a_by ? ' → 답 ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details>`).join('')}</div></div></section>`);
   }
@@ -535,9 +603,9 @@ function company(c) {
   // 0) 실 위의 자리·얽힌 회사 — 맨 위(12/8 석스님 15:19 "회사 찾기를 한 경우 얽힌 회사, 실 위의 자리를 맨 위로")
   H.push(`<section><div class="wrap"><h2>실 위의 자리 <span class="help" tabindex="0" data-tip="왼쪽(최종 수요)에서 오른쪽(부품·전력)으로 돈이 흘러간다. 마디를 누르면 그 회사로 넘어간다.">?</span></h2></div><div class="wrap" id="s-mini"></div></section>`);
   H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정.">?</span></h2><div id="s-graph"></div></div></section>`);
-  H.push(`<div class="wrap"><div class="co-top" style="padding-top:4px">`);
   // 1) 이 발표가 실에 남긴 것 — API 카드기(c.left, 병목 질문 판정)가 있으면 그것, 없으면 코드 추림(chainPool)으로 3줄
   const left = S.take(leftOf(c), 3);
+  H.push(`<div class="wrap"><div class="co-top${left.length ? ' co2' : ''}" style="padding-top:4px">`);  // co2: 넓은 화면에서 글 왼쪽·숫자 오른쪽(12/9 태블릿)
   if (left.length) H.push(`<div class="left"><h2>이 발표가 실에 남긴 것 <span class="mu" style="font-weight:500">${esc(nodeName(c) || '')} 마디 · 공급·수요·가격·증설 이야기만</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
   // 2) 숫자
   const hist = (c.history || []);
@@ -555,6 +623,7 @@ function company(c) {
   const warns = (c.warnings || []).map(w => ({text: w, kind: 'risk'}));
   const rn = (c.risk_new || []).map(x => ({text: typeof x === 'string' ? x : x.text, kind: 'risk'}));
   const ch = S.take([...warns, ...(c.changed || []), ...rn], 5);
+  const d0 = H.length;  // 달라진 말·전망이 둘 다 있으면 넓은 화면에서 나란히(.duo, 12/9 태블릿)
   if (ch.length) H.push(`<section><div class="wrap"><h2>달라진 말 <span class="mu" style="font-weight:500">지난 분기 대비</span></h2><ul class="items">` + ch.map(x => { const k = KIC[x.kind] || KIC.new; return `<li><span class="ic ${k[0]}">${k[1]}</span><span class="tx">${esc(x.text)}${x.quote ? `<span class="q">이번 “${esc(x.quote)}”</span>` : ''}${x.prev_quote ? `<span class="q">지난 “${esc(x.prev_quote)}”</span>` : ''}</span></li>`; }).join('') + `</ul></div></section>`);
   // 4) 회사가 내놓은 전망 — 앞에서 쓴 인용은 빼고
   const gd = (c.guide || []).filter(g => !S.dup({text: g.item + ' ' + g.value, quote: g.quote}));
@@ -562,6 +631,7 @@ function company(c) {
   if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table>`
     + (() => { const more = S.take((c.claims || []).map(x => ({text: x.text, quote: x.quote, topic: x.topic, dir: x.dir})), 8); return more.length ? `<button class="more" data-fold="claims">경영진이 한 다른 말 ${more.length}개</button><ul class="items fold" id="f-claims">${more.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic || '')}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>` : ''; })()
     + `</div></section>`);
+  if (ch.length && gd.length) { H.splice(d0, 0, '<div class="duo">'); H.push('</div>'); }
   // 4-1) 어닝콜 — 12/8 21:35 석스님 "요약·카드·페이지 구성이 어닝콜 중요도에 비해 별로": 한 줄 → 좋은·나쁜·숫자 카드 → 준비 발언 → 질문 전부(요지 공개, 답 풀이만 🔒)
   if (c.qa_call || (c.qa || []).length) H.push(callHTML(c));
   // 6) 같은 마디 · 다음에 확인할 발표
