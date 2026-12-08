@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+sys.path.insert(0, HERE)
 import ledger  # noqa: E402
 
 AXES = json.load(open(os.path.join(HERE, 'axes.json'), encoding='utf-8'))
@@ -210,15 +211,39 @@ def build():
         st = [i['status'] for i in c['indicators']]
         c.update(made=now, draft=False, confirmed='2026-12-02 석스님(AI 깨짐 조건 B, 나머지는 초안 그대로 — 언제든 고침)', touched=st.count('닿음'), near=st.count('근처'), missing=st.count('자료 없음'),
                  price_rule='가격은 깨짐 조건이 아니다 — 축 ETF가 150일선 아래 10주면 \'논리 점검 요청\'만')
+        try:  # O-hq-점선면 3(12/8): '기대 깨짐' 줄·괴리 경보(그림자) — 깨짐 조건(touched)에는 세지 않는다
+            import expect
+            c['expect_break'] = expect.expect_break(c['axis'])
+            far = c['touched'] == 0 and c['near'] == 0
+            c['gap_alerts'] = expect.gap_alerts(c['axis'], far, AXES[c['axis']]['watch'], seen=SEEN)
+        except Exception as e:  # noqa: BLE001 — 풀이 없으면 빈 줄
+            c['expect_break'] = {'id': 'expect_break', 'status': '자료 없음', 'note': f'{type(e).__name__}'}
+            c['gap_alerts'] = []
         out.append(c)
     return out
 
 
+SEEN = set()  # (종목, 고점 날짜) — 이미 울린 경보(alerts.jsonl)
+
+
 if __name__ == '__main__':
+    d = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
+    ap = os.path.join(d, 'alerts.jsonl') if d else None
+    if ap and os.path.exists(ap):
+        for ln in open(ap, encoding='utf-8'):
+            try:
+                r = json.loads(ln)
+                SEEN.add((r['sym'], r['peak']))
+            except (ValueError, KeyError):
+                pass
     cards = build()
-    if '--out' in sys.argv:
-        d = sys.argv[sys.argv.index('--out') + 1]
+    if d:
         os.makedirs(d, exist_ok=True)
+        new = [a for c in cards for a in c.get('gap_alerts') or []]
+        if new:
+            with open(ap, 'a', encoding='utf-8') as fh:
+                for a in new:
+                    fh.write(json.dumps(a, ensure_ascii=False) + '\n')
         for c in cards:
             json.dump(c, open(os.path.join(d, f'{c["axis"]}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('카드', len(cards), '장 →', d)

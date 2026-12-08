@@ -5804,7 +5804,7 @@
     "message": "논리 카드 갱신 {kst_date}(서버)"
    },
    "where_why": "공동 풀(sec·twse·dram·customs)과 소화 카드 장부를 읽음 — 코드만(토큰 0)",
-   "note": "O-hq-점선면 2(12/8): 논리 카드가 jobs에 없어 12/2 뒤 멈춤 → 매일 06:45(feed-sec 06:42 뒤). 비공개 seoks-ledger thesis/<축>.json, 지표마다 evid_7d{plus,minus,top}(소화 카드 hits). 공개판은 thesis-status."
+   "note": "O-hq-점선면 2(12/8): 논리 카드가 jobs에 없어 12/2 뒤 멈춤 → 매일 06:45(feed-sec 06:42 뒤). 비공개 seoks-ledger thesis/<축>.json, 지표마다 evid_7d{plus,minus,top}(소화 카드 hits). 공개판은 thesis-status. · 12/8 점선면-3: 카드마다 expect_break(축 ETF÷SPY 26주 저점)·gap_alerts(고점 −20%인데 카드 '멀음' → 부검 3문, 그림자), 새 경보는 thesis/alerts.jsonl에 추가."
   },
   {
    "name": "thesis-status",
@@ -5839,6 +5839,34 @@
    },
    "where_why": "코드만(토큰 0)",
    "note": "O-hq-점선면 2(12/8): 공개 core/thesis/status.json — 축·지표 이름과 상태 낱말만(값·문턱 없음)."
+  },
+  {
+   "name": "thesis-replay-2026",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "once": "2026-12-08T21:40",
+   "once_until": "2026-12-09T03:00",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "mem_mb": 80,
+   "mem_src": "추정(감시 종목 55개 일봉)",
+   "timeout_min": 5,
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/thesis/expect.py\" replay --out thesis/replay-2026.json"
+   ],
+   "commit": {
+    "paths": [
+     "thesis/replay-2026.json"
+    ],
+    "message": "괴리 경보 2026 소급 재생(서버) — O-hq-점선면 3"
+   },
+   "where_why": "공동 시세 풀(코드만, 토큰 0)",
+   "note": "O-hq-점선면 3 항목 2: 축 감시 종목·축 ETF가 2026년 고점 뒤 −20%를 몇 주 만에 울렸나(8주 안?) — 비공개 장부에 표."
   },
   {
    "name": "fred-bofa-first",

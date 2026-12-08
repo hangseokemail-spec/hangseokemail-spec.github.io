@@ -32,6 +32,7 @@ def main():
             'made': c.get('made'),
             'touched': c.get('touched', 0), 'near': c.get('near', 0), 'missing': c.get('missing', 0),
             'indicators': [{'id': i.get('id'), 'name': i.get('name'), 'status': i.get('status')} for i in c.get('indicators') or []],
+            'expect': (c.get('expect_break') or {}).get('status'),  # 축 ETF÷SPY 26주 저점 — 상태 낱말만(12/8 점선면-3)
         }
     out['made'] = max(made) if made else None
     with open(a.out, 'w', encoding='utf-8') as f:
