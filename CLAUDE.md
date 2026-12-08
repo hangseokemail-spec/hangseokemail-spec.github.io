@@ -10,6 +10,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 0. 범위 — 이 지침은 맨 위 폴더의 가판대 파일에만 해당한다
 - 가판대 파일: `index.html` `market/` `magazine/` `play/` `people/` `bio/` `library/`(섹션 전용 주소 — index.html 복사본) `hub.js` `home.js` `projects.json` `summaries.json` `manifest.webmanifest` `icons/` `tools/` `README.md` `CLAUDE.md` `.nojekyll`
 - 같은 저장소의 `question/`(Seok's Question — 2026-11-29 폐간, 코드 창고로만 남김·seoks.app 배포에서 뺌) `stock/`(Seok's Stock) `chart/`(Seok's Picker — 예전 이름 Seok's Chart) `ai-guide/`(AI 잘 쓰는 법) `dangol/`(단골 책방)은 **다른 작업의 앱**이다. 가판대 작업은 그 폴더를 고치지 않고(단골 책방 단추 한 줄만 예외), 그 앱 작업은 각 폴더의 지침을 따른다(stock은 `stock/CLAUDE.md`, chart는 `chart/CLAUDE.md`).
+- `wealth/`(석스 자산관리사 — 2026-12-08, 비공개·가판대 카드 없음·noindex)도 지휘 본부 몫의 다른 앱이다. 가판대 작업은 고치지 않는다. 보유·비중은 화면 코드·저장소 어디에도 쓰지 않는다(모두 Stock 계정 금고 안).
 - `core/`(수집·휴장일·신선도 감시·통합 계획서 PLAN.md·Bridge 협의체와 모델 엔진)·`desk/`(Seok's Bridge)와 `.github/workflows/core-*.yml`·`bridge-model.yml`도 같은 지휘 본부 소유다. 다른 앱은 `core/STATUS.md`의 자기 줄만 고친다.
 - 다른 작업이 가판대 파일을 고칠 수 있는 곳은 둘뿐: `summaries.json`에 자기 호의 요약 한 줄, `projects.json`에 자기 프로그램 등록 한 덩어리.
 
