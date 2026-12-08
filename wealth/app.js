@@ -897,16 +897,21 @@ function habitHtml(p) {
 function bindRuleAdd() { $$('[data-addrule]').forEach((b) => b.onclick = () => { const x = W.profile?.out?.rules_suggested?.[+b.dataset.addrule]; if (!x) return; W.rules.custom = [...new Set([...(W.rules.custom || []), x])]; saveW(); b.outerHTML = '<span class="pill ok">내 규칙에 넣음</span>'; toast('내 매매 규칙에 넣었어요(기록 탭에서 고칠 수 있어요)'); }); }
 
 // ------------------------------------------------------------------ 로그인·탭
-function renderLogin() {
-  document.body.classList.add('locked');
-  main.innerHTML = `<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok's Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p>
+const LOGIN_HTML = `<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok's Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p>
     <form id="lf"><label class="f">아이디<input id="lid" autocomplete="username"></label><label class="f" style="margin-top:8px">비밀번호<input id="lpw" type="password" autocomplete="current-password"></label>
     <p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 들어가면 로그아웃하기 전까지 기억해요.</p></form></section>`;
-  $('#lf').onsubmit = async (e) => {
-    e.preventDefault(); const r = await login($('#lid').value, $('#lpw').value, true);
-    if (!r.ok) { $('#lerr').hidden = false; $('#lerr').textContent = r.error; return; }
+function renderLogin() {
+  document.body.classList.add('locked');
+  if (!$('#lf')) main.innerHTML = LOGIN_HTML; // index.html이 먼저 그려 둔 칸이면 친 글자를 지우지 않는다
+  const f = $('#lf');
+  const submit = async () => {
+    const b = f.querySelector('button'); b.disabled = true; b.textContent = '여는 중…';
+    const r = await login($('#lid').value, $('#lpw').value, true);
+    if (!r.ok) { b.disabled = false; b.textContent = '들어가기'; $('#lerr').hidden = false; $('#lerr').textContent = r.error; return; }
     start();
   };
+  f.onsubmit = (e) => { e.preventDefault(); submit(); };
+  if (window.__wealthPending) { window.__wealthPending = false; submit(); } // 모듈이 오기 전에 누른 '들어가기'
 }
 function go(t) { location.hash = `#${t}`; }
 async function show(t) {
@@ -928,17 +933,26 @@ async function boot() {
   window.onhashchange = () => show(location.hash.slice(1));
   await show(location.hash.slice(1) || 'overview');
 }
+// 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
+const PRE = {
+  uni: loadUniverse(),
+  axes: fetch('/core/thesis/axes.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})),
+};
+PRE.uni.catch(() => {});
 async function start() {
   document.body.classList.remove('locked');
   main.innerHTML = '<p class="loading">시세와 금고를 여는 중…</p>';
-  try { await loadUniverse(); } catch (e) { main.innerHTML = `<p class="note warn">시세 목록을 못 불러왔어요. 새로 고침해 주세요. (${esc(e.message)})</p>`; return; }
-  try { AXES = await (await fetch('/core/thesis/axes.json', { cache: 'no-cache' })).json(); } catch { AXES = {}; }
+  try { await PRE.uni; } catch (e) { try { await loadUniverse(); } catch (e2) { main.innerHTML = `<p class="note warn">시세 목록을 못 불러왔어요. 새로 고침해 주세요. (${esc(e2.message)})</p>`; return; } }
+  AXES = await PRE.axes;
   ensureKrAll().catch(() => {});
   refreshFx().catch(() => {});
   await boot();
 }
 (async () => {
+  const hasSess = (() => { try { return !!(sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess')); } catch { return false; } })();
+  if (!hasSess) { renderLogin(); return; } // 저장된 로그인이 없으면 바로 로그인 칸
+  main.innerHTML = '<p class="loading">금고를 여는 중… (계정 저장소와 맞추는 데 몇 초 걸릴 수 있어요)</p>';
   const u = await restoreSession();
-  if (!u) { try { await loadUniverse(); AXES = await (await fetch('/core/thesis/axes.json')).json().catch(() => ({})); } catch { /* 아래 */ } renderLogin(); return; }
+  if (!u) { renderLogin(); return; }
   start();
 })();

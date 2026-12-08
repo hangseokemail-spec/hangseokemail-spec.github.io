@@ -7,8 +7,22 @@
 <title>석스 자산관리사</title>
 <meta name="description" content="석스님 혼자 쓰는 비공개 자산관리 화면 — 보유·위험·시장 방향·거래 기록·백테스트를 한곳에서.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e3b2e'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='%23e9c46a' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="app.js?v=20261208f">
+<link rel="modulepreload" href="brain.js">
+<link rel="modulepreload" href="../stock/js/core/auth.js">
+<link rel="modulepreload" href="../stock/js/ui/dom.js">
+<link rel="modulepreload" href="../stock/js/core/data.js">
+<link rel="modulepreload" href="../stock/js/core/holdings.js">
+<link rel="modulepreload" href="../stock/js/ui/format.js">
+<link rel="modulepreload" href="../stock/js/core/metrics.js">
+<link rel="modulepreload" href="../stock/js/core/engine.js">
+<link rel="modulepreload" href="../stock/js/core/dates.js">
+<link rel="modulepreload" href="../stock/js/core/fund.js">
+<link rel="modulepreload" href="../stock/js/core/factors.js">
+<link rel="modulepreload" href="../stock/js/core/signals.js">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=20261208e">
+<link rel="stylesheet" href="app.css?v=20261208f">
 </head>
 <body>
 <header class="top">
@@ -29,7 +43,17 @@
   </div>
 </header>
 <main id="main"><p class="loading">시세와 금고를 여는 중…</p></main>
+<script>
+// 첫 화면을 모듈보다 먼저 — 저장된 로그인이 없으면 로그인 칸을 바로(app.js가 같은 칸에 손잡이만 붙임)
+(function () {
+  var s = null; try { s = sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess'); } catch (e) {}
+  if (s) return;
+  document.body.classList.add('locked');
+  document.getElementById('main').innerHTML = '<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok\'s Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p><form id="lf"><label class="f">아이디<input id="lid" autocomplete="username"></label><label class="f" style="margin-top:8px">비밀번호<input id="lpw" type="password" autocomplete="current-password"></label><p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 들어가면 로그아웃하기 전까지 기억해요.</p></form></section>';
+  document.getElementById('lf').onsubmit = function (e) { e.preventDefault(); window.__wealthPending = true; var b = this.querySelector('button'); b.disabled = true; b.textContent = '여는 중…'; };
+})();
+</script>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.js?v=20261208e"></script>
+<script type="module" src="app.js?v=20261208f"></script>
 </body>
 </html>
