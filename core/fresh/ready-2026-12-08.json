@@ -3,7 +3,7 @@
  "us_date": "2026-12-07",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-08 07:24 KST",
+ "made": "2026-12-08 09:17 KST",
  "items": [
   {
    "id": "tg",
@@ -121,9 +121,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "ok",
+   "status": "late",
    "detail": "asof 2026-12-07 · 묵음 2 · 실패 0 · 장중 마지막 12-08 06:11",
-   "at": "06:27",
+   "at": "07:41",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -185,17 +185,6 @@
    "used_by": "wind"
   },
   {
-   "id": "content:wind:kospi",
-   "app": "증시 풍향계 · 코스피",
-   "need_by": "06:30",
-   "status": "ok",
-   "detail": "발행 5,223.94 · 기대 2026-12-07",
-   "at": null,
-   "retry": null,
-   "sev": "high",
-   "used_by": "wind"
-  },
-  {
    "id": "content:wind:fg",
    "app": "증시 풍향계 · CNN 공포·탐욕",
    "need_by": "06:30",
@@ -214,6 +203,17 @@
    "need_by": "07:00",
    "status": "missing",
    "detail": "굳힘  · 발행 ",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
+  },
+  {
+   "id": "bridge_pub",
+   "app": "Seok's Bridge 발행",
+   "need_by": "08:30",
+   "status": "missing",
+   "detail": "hub.json 2026-12-05",
    "at": null,
    "retry": null,
    "sev": "high",
@@ -245,6 +245,11 @@
    "at": "07:24",
    "mode": "audit",
    "summary": "bad 2 · late 1 · missing 2 · ok 14"
+  },
+  {
+   "at": "09:17",
+   "mode": "audit",
+   "summary": "bad 2 · late 2 · missing 3 · ok 12"
   }
  ],
  "retried": [
@@ -252,6 +257,6 @@
   "stock-data",
   "top100-daily"
  ],
- "summary": "bad 2 · late 1 · missing 2 · ok 14",
- "letter": "core/signal/hq/inbox/20261208-0724-아침점검.md"
+ "summary": "bad 2 · late 2 · missing 3 · ok 12",
+ "letter": "core/signal/hq/inbox/20261208-0917-아침점검.md"
 }
