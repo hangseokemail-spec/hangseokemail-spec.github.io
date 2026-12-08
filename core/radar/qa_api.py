@@ -167,7 +167,7 @@ def claude(block, model, timeout=90):
     key = api_key()
     if not key:
         raise RuntimeError('ANTHROPIC_API_KEY 없음')
-    body = {'model': model, 'max_tokens': 2500, 'system': SYSTEM,
+    body = {'model': model, 'max_tokens': 4500, 'system': SYSTEM,
             'messages': [{'role': 'user', 'content': '[문답 덩어리 JSON]\n' + json.dumps(block, ensure_ascii=False)}]}
     req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
                                  headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
@@ -219,6 +219,8 @@ def explain(store, key, n, model=None):
         t0 = time.time()
         try:
             out, usage = claude(block, model)
+            if not isinstance(out, dict) or not out.get('a_ko'):  # 잘리거나 모양이 틀리면 한 번 더(12/8 시험 KO n=2)
+                out, usage = claude(block, model)
         except urllib.error.HTTPError as e:
             store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
