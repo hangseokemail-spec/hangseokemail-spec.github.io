@@ -1,7 +1,7 @@
 {
- "at": "2026-12-08T16:29:09+09:00",
+ "at": "2026-12-08T16:35:57+09:00",
  "path": "/srv/seoks/home/.local/bin/agy",
- "gnome_keyring": false,
+ "gnome_keyring": true,
  "dbus_run_session": true,
  "version": "1.5.26",
  "help": [
@@ -51,16 +51,16 @@
   "  update          Update CLI",
   "  usage           Show account quota usage"
  ],
- "route": "plain",
- "p_rc": 1,
+ "route": "keyring",
+ "p_rc": 0,
  "p_tail": [
-  "Authentication required. Please visit the URL to log in:",
-  "  https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com&code_challenge=WOWMRJUmiIApKCfYL0IxKrb88_tlyW_uYkPwLpFNFzs&code_challenge_method=S256&prompt=consent&redirect_uri=https%3A%2F%2Fantigravity.google%2Foauth-callback&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcclog+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fexperimentsandconfigs+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faicode+openid&state=_Rf9cJVTjX-NYbELIH5UDA",
-  "Waiting for authentication (timeout 60s)...",
-  "Or, paste the authorization code here and press Enter:",
-  "Error: authentication timed out.",
-  "error: authentication failed or timed out"
+  "확인"
  ],
- "ok": false,
- "why": "키링 도구 없음 — sudo apt install -y gnome-keyring dbus-user-session"
+ "usage": [
+  "Gemini Models\tWeekly Limit Remaining\t100%\t2026-12-12T23:29:11Z",
+  "Gemini Models\tFive Hour Limit Remaining\t100%\t2026-12-08T12:36:03Z",
+  "Claude and GPT models\tWeekly Limit Remaining\t100%\t1970-01-01T00:00:00Z",
+  "Claude and GPT models\tFive Hour Limit Remaining\t100%\t1970-01-01T00:00:00Z"
+ ],
+ "ok": true
 }
