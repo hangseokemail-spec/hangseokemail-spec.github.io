@@ -29,6 +29,8 @@ OLD_DRIVE = [('AI/Seoks App/리포트', None), ('AI/석스 페이퍼/리포트',
 RC = ['--low-level-retries', '10', '--retries', '2', '--timeout', '60s', '--contimeout', '20s', '--tpslimit', '4']
 MOVED_MARK = '서버 옮김'
 DONE_MARKS = ('완료', '서버 옮김', '옮김', '반영완료')
+PICK_DIR = '브리프 선정 리포트'   # 그 안 브리프 선정(1Kh1PQGIhmhVibtXcfq0sVo6TUZtvk9aX) — 석스님 12/8 "최종 선정된 리포트는 새 폴더로 옮겨줘, 언제든 볼 수 있게"
+PICK_LIST = 'brief_pick.jsonl'    # 장부 reports/drive/ — 소화가 선정했는데 드라이브 연결이 옮기기를 거절한 파일 이름 {at,name,by}
 
 
 def now():
@@ -274,6 +276,37 @@ def flush_sheet(ledger, present):
 
 
 # ── 명령 ────────────────────────────────────────────────────────────────
+def move_picks(ledger, box):
+    """brief_pick.jsonl에 적힌(아직 안 옮긴) 파일을 리포트함(또는 반영완료) → 브리프 선정 리포트로 moveto. 지우지 않는다."""
+    p = os.path.join(ddir(ledger), PICK_LIST)
+    if not os.path.exists(p):
+        return 0, 0
+    moved_p = os.path.join(ddir(ledger), 'moved.jsonl')
+    done = {r.get('name') for r in read_rows(ledger, 'moved.jsonl') if r.get('to') == PICK_DIR}
+    want = [r['name'] for r in read_rows(ledger, PICK_LIST) if r.get('name') and r['name'] not in done]
+    done_box = None
+    n, fail = 0, 0
+    for name in dict.fromkeys(want):
+        if name in box:
+            src = name
+        else:
+            if done_box is None:
+                done_box = {it['Name'] for it in lsjson(DONE_DIR)}
+            if name not in done_box:
+                continue  # 이미 옮겼거나 이름이 다름 — 손대지 않음
+            src = DONE_DIR + '/' + name
+        x = rclone(['moveto', '@R:' + src, '@R:' + PICK_DIR + '/' + name], timeout=180)
+        if x.returncode != 0:
+            fail += 1
+            print('선정 옮기기 실패', name[:60], err(x))
+            continue
+        n += 1
+        box.pop(name, None)
+        with open(moved_p, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': now().isoformat(timespec='minutes'), 'name': name, 'to': PICK_DIR}, ensure_ascii=False) + '\n')
+    return n, fail
+
+
 def cmd_sync(a):
     """반영 기록에 '반영한 앱'이 적힌 줄(또는 '드라이브 거절')의 파일을 리포트함 → 반영완료로 moveto. 지우지 않는다."""
     if not remote()[0]:
@@ -283,6 +316,7 @@ def cmd_sync(a):
     head, body = (rows[0] if rows else []), rows[1:]
     present = {r[1].strip() for r in body if len(r) > 1 and r[1].strip()}
     box = {it['Name']: it for it in lsjson('')}
+    n_pick, f_pick = move_picks(a.ledger, box)   # 브리프 선정 먼저 — 그 뒤 반영완료 옮기기는 남은 것만
     moved_p = os.path.join(ddir(a.ledger), 'moved.jsonl')
     marks, n_move, n_fail, n_gone = [], 0, 0, 0
     for i, r in enumerate(body, start=2):
@@ -313,7 +347,7 @@ def cmd_sync(a):
         except Exception as e:
             note = f' · 옮김 칸 쓰기 안 됨({type(e).__name__}) — moved.jsonl에만'
     k, why = flush_sheet(a.ledger, present)
-    print(f'시트 {len(body)}줄 · 반영완료로 옮김 {n_move} · 실패 {n_fail} · 리포트함에 없음 {n_gone} · 시트 새 줄 {k}{note}'
+    print(f'브리프 선정으로 옮김 {n_pick} · 실패 {f_pick} · 시트 {len(body)}줄 · 반영완료로 옮김 {n_move} · 실패 {n_fail} · 리포트함에 없음 {n_gone} · 시트 새 줄 {k}{note}'
           + (' · ' + why if why else ''))
 
 

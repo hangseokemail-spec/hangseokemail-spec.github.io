@@ -4780,7 +4780,7 @@
    "mem_mb": 60,
    "mem_src": "추정(rclone 목록·시트 csv, 파이썬 표준 라이브러리)",
    "note": "O-hq-리포트함일원화(12/1 선생님 \"거기에서 반영한 것들은 반영완료에 적용하면 될듯 해. 지우진 말고\"): 반영 기록 시트를 csv로 읽어 '반영한 앱'이 적혔거나 옮김 칸이 '드라이브 거절'인 줄의 파일을 리포트함 → 반영완료로 rclone moveto, 시트 옮김 칸에 '서버 옮김'(시트 쓰기가 안 되면 reports/drive/moved.jsonl에만). 서버가 올린 파일 중 시트에 없는 줄도 이때 적음(안 되면 장부 대기 → 앱·실행기가 drive.py sheet-pending으로 옮김). 지우기 명령은 쓰지 않음(copyto·moveto만). 보호 창 상관없음(발행 저장소 아님)",
-   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험"
+   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험 · 12/8 move_picks(브리프 선정 리포트로 — 장부 reports/drive/brief_pick.jsonl, 석스님 \"최종 선정된 리포트는 새 폴더로\") 가짜 rclone 시험"
   },
   {
    "name": "report-gather",
