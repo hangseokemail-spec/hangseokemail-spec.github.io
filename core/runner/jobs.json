@@ -6687,7 +6687,9 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "20 8 * * 2-6"
+    "20 8 * * 2-6",
+    "23-59/3 8 * * 2-6",
+    "*/5 9-11 * * 2-6"
    ],
    "late_ok_min": 30,
    "checkouts": [
@@ -6730,7 +6732,11 @@
    "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값) · 12/8 O-hq-브리프잠금 대안 B: 실패해도 check/<판>-lock-err.json(사유가 바뀔 때만 내용이 바뀜)은 커밋 — 대기판 쪽이 원인을 보고 고칠 수 있게."
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --lock — hold/<판>/front·brief 합침 → numfill → 노출 brief=rule+dev_pp(±10 자름) → 예측 outcomes·이탈 장부 → locked/<판>.json. 사실 칸 손 숫자·[숫자 빠짐]·front 없음이면 끝 1 → 3분마다 다시(11:58까지 — 12/7 21:05 창간호 마감 12:00, 대기판이 늦게 생기거나 고쳐지면 그때 잠금 — 석스님 12/5·12/7 창간호는 미루지 않음). brief 없으면 규칙값(by 규칙값) · 12/8 O-hq-브리프잠금 대안 B: 실패해도 check/<판>-lock-err.json(사유가 바뀔 때만 내용이 바뀜)은 커밋 — 대기판 쪽이 원인을 보고 고칠 수 있게. · 12/8 O-hq-브리프잠금 재발 막기: 08:20 한 번이 저장소 잠금으로 밀려 late_ok(30분)가 지나면 실패 재시도(retry)도 안 걸려 아무도 안 돌렸음 → 08:23~08:59 3분마다·09~11시 5분마다 예비 시각(이미 잠겼거나 공개됐으면 skip_if로 바로 건너뜀, 깨우기는 그대로 돎).",
+   "skip_if": "test -f \"core/brief/locked/$(TZ=Asia/Seoul date +%F).json\" || test -f \"core/brief/editions/$(TZ=Asia/Seoul date +%F).json\"",
+   "skip_on": [
+    "cron"
+   ]
   },
   {
    "name": "brief-lock-deadline",
