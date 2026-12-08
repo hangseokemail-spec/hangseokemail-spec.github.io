@@ -7586,7 +7586,7 @@
     }
    ],
    "cmd": [
-    "test -x \"$HOME/.local/bin/agy\" || (curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --skip-aliases 2>&1 | tail -5)",
+    "test -x \"$HOME/.local/bin/agy\" || (curl -fsSL https://antigravity.google/cli/install.sh -o \"$RUNNER_TMP/agy_install.sh\" && bash \"$RUNNER_TMP/agy_install.sh\" </dev/null 2>&1 | tail -8)",
     "python3 core/runner/probe_agy.py --out core/ops/probe_agy.json"
    ],
    "timeout_min": 8,
@@ -7603,7 +7603,7 @@
    "mem_mb": 200,
    "mem_src": "추정",
    "need_1201": "아니오",
-   "note": "O-hq-제미나이CLI(석스님 12/8 15:53 \"키링 설정까지 시도해\" — 구글 공식 설치 스크립트 실행 승인): 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 후속 Antigravity CLI(agy)를 줄 codex 사용자 ~/.local/bin에 설치하고, 키링(dbus-run-session + gnome-keyring 빈 암호) 안에서 짧은 답 시험. 결과 core/ops/probe_agy.json. 다시는 core/runner/kick/agy-install.txt"
+   "note": "O-hq-제미나이CLI(석스님 12/8 15:53 \"키링 설정까지 시도해\" — 구글 공식 설치 스크립트 실행 승인): 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 후속 Antigravity CLI(agy)를 줄 codex 사용자 ~/.local/bin에 설치하고, 키링(dbus-run-session + gnome-keyring 빈 암호) 안에서 짧은 답 시험. 결과 core/ops/probe_agy.json. 다시는 core/runner/kick/agy-install.txt · 16:18 '--skip-aliases'를 설치기가 못 알아들어 도움말만 내고 실패 → 플래그 없이 기본 설치"
   }
  ],
  "server": {
