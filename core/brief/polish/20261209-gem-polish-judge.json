@@ -1,0 +1,413 @@
+{
+ "id": "20261209-gem-polish-judge",
+ "made": "2026-12-09T07:17+09:00",
+ "src": [
+  "core/brief/hold/2026-12-09/front.json",
+  "core/brief/hold/2026-12-09/brief.json"
+ ],
+ "items": [
+  {
+   "path": "front.summary",
+   "parts": [
+    "summary"
+   ],
+   "before": "사흘 만의 반등에서 홀로 빠진 반도체가 다시 따라붙을지는 한국 시간 목요일 새벽 연준 점도표와 엔비디아·브로드컴 소식이 한꺼번에 가른다."
+  },
+  {
+   "path": "front.meaning.line",
+   "parts": [
+    "meaning",
+    "line"
+   ],
+   "before": "돈은 기술주를 떠나지 않았다 — 칩에서 소프트웨어로 옮겼을 뿐"
+  },
+  {
+   "path": "front.meaning.why",
+   "parts": [
+    "meaning",
+    "why"
+   ],
+   "before": "어제(12/8) 미국 증시는 사흘 만에 올랐다. S&P500 ⟦spx|d1|pct1⟧, 나스닥100 ⟦ndx|d1|pct1⟧. 그런데 반등의 지도를 펴 보면 빈자리가 하나 있다. 반도체다.\n\n결론부터 말하면, 돈은 기술주를 떠난 게 아니라 기술주 안에서 자리를 옮기고 있다. 칩을 만드는 쪽에서 소프트웨어와 보안 쪽으로.\n\n첫째, 같은 날 마이크로소프트는 ⟦px:MSFT|d1|pct1⟧, 팔로알토는 ⟦px:PANW|d1|pct1⟧ 올랐는데 필라델피아 반도체 지수는 ⟦sox|d1|pct1⟧였다. 5거래일로 넓히면 반도체 ETF(SMH)는 ⟦smh|d5|pct1⟧, 나스닥100 ETF(QQQ)는 ⟦qqq|d5|pct1⟧다. 기술주 하락의 무게를 반도체가 거의 혼자 지고 있다는 뜻이다.\n\n둘째, 반도체를 누르는 짐은 셋이다. 엔비디아의 늦어진 분기 보고서(10-Q), 메모리 가격이 꼭지라는 전망, 그리고 'AI 매출이 멈췄나'라는 의심. 셋 다 이번 주 안에 숫자로 답이 나오는 질문이다. 답이 나오기 전까지 굳이 들고 있을 이유가 없으니 돈이 잠시 비켜 간 것이다.\n\n셋째, 바닥은 그대로다. 10년물 금리는 ⟦us10y|last|num2⟧%에서 내려오지 않았고, 달러인덱스는 ⟦dxy|last|num2⟧로 1년 최고권에 붙어 있다. 지수가 올랐는데도 내린 종목이 오른 종목보다 많았고, 신저가 종목은 오히려 늘었다. 반등이 시장 전체로 퍼진 게 아니라 몇몇 큰 종목이 끌어올렸다는 뜻이다.\n\n반대 가능성도 있다. 소프트웨어는 한 달 내내 크게 빠진 뒤라, 어제 오른 것은 '옮겨 온 돈'이 아니라 단순한 되돌림일 수 있다. 그렇다면 자리 옮김이 아니라 기술주 전체가 아직 바닥을 더듬는 중이다.\n\n그래서 볼 곳은 한국 시간 목요일(12/10) 새벽이다. 4시에 연준 점도표가 나오고, 같은 날 엔비디아 10-Q 제출 기한과 브로드컴·어도비 실적이 겹친다. 답이 반도체에 우호적으로 나오면, 비켜 갔던 돈이 가장 먼저 돌아올 곳도 반도체다. 하나라도 어긋나면 반도체의 '따로 약세'는 한 주 더 간다."
+  },
+  {
+   "path": "front.meaning.axes.ai",
+   "parts": [
+    "meaning",
+    "axes",
+    "ai"
+   ],
+   "before": "AI는 '매출이 멈췄나'와 '그래도 칩은 모자란다'가 맞서 있다. 오픈AI 매출 정체 보도와 BofA의 토큰 값 경고가 한쪽, 구형 GPU 값이 올랐다는 코어위브가 반대쪽이다. 목요일 아침 어도비 실적은 AI가 소프트웨어 매출로 이어지는지를, 다음 주 오라클 실적(12/14)은 AI를 빚으로 짓는 쪽의 체력을 보여 준다."
+  },
+  {
+   "path": "front.meaning.axes.semi",
+   "parts": [
+    "meaning",
+    "axes",
+    "semi"
+   ],
+   "before": "반도체는 반등에서 혼자 빠졌다(12/8 SMH ⟦smh|d1|pct1⟧). 다만 안에서도 갈린다. 엔비디아와 범용 메모리는 무겁고, 브로드컴 같은 맞춤칩(ASIC, 특정 회사용으로 설계한 칩)은 버틴다. 목요일 아침 브로드컴 실적이 이 갈림이 진짜인지 처음 숫자로 보여 준다."
+  },
+  {
+   "path": "front.meaning.axes.cyber",
+   "parts": [
+    "meaning",
+    "axes",
+    "cyber"
+   ],
+   "before": "보안은 실적과 사건이 함께 받치는 주도 업종이다. 크라우드스트라이크의 신규 반복 매출이 사상 최대였고, 국무부 결제망 해킹 같은 사건이 수요를 뒷받침한다. 다만 팔로알토·포티넷에 단기 과열 신호가 켜져 있어, 이번 주 큰 일정이 겹치면 가장 먼저 숨을 고를 자리이기도 하다."
+  },
+  {
+   "path": "front.meaning.fork.text",
+   "parts": [
+    "meaning",
+    "fork",
+    "text"
+   ],
+   "before": "한국 시간 목요일(12/10) 새벽 점도표가 2027년 금리 전망을 9월보다 올려 잡으면, 비싼 돈값이 내년까지 이어져 반도체의 따로 약세도 길어진다. 반대로 엔비디아 분기 보고서가 기한 안에 무난히 나오고 브로드컴이 맞춤칩 주문 증가를 숫자로 보여 주면, 비켜 갔던 돈이 반도체로 먼저 돌아온다. 오늘 판단은 앞쪽, 곧 다음 주 화요일까지 반도체가 나스닥100보다 약한 쪽에 건다. 1면 핫이슈의 '엔비디아가 반도체 ETF보다 같거나 낫다'는 예측은 업종 안의 순서를 본 것이라 이 판단과 부딪치지 않는다."
+  },
+  {
+   "path": "front.cal_look.fomc_next",
+   "parts": [
+    "cal_look",
+    "fomc_next"
+   ],
+   "before": "인상 자체보다 점도표의 2027년 금리 전망이 9월보다 올라가는지가 핵심이다. 2년물 금리가 가장 먼저 답한다."
+  },
+  {
+   "path": "front.cal_look.cpi_mom_next",
+   "parts": [
+    "cal_look",
+    "cpi_mom_next"
+   ],
+   "before": "근원 물가가 석 달째 높은 자리를 지키면 점도표가 매파로 기운 이유가 굳는다. 임대료 항목이 다시 빨라지는지 본다."
+  },
+  {
+   "path": "front.cal_look.AVGO",
+   "parts": [
+    "cal_look",
+    "AVGO"
+   ],
+   "before": "맞춤칩(ASIC) 주문이 늘었다는 숫자가 나오면 '반도체 안에서도 맞춤칩은 버틴다'는 갈림이 확인된다."
+  },
+  {
+   "path": "front.cal_look.ADBE",
+   "parts": [
+    "cal_look",
+    "ADBE"
+   ],
+   "before": "AI가 소프트웨어 매출로 이어지는지 보는 첫 시험대다. 어제 소프트웨어 반등이 되돌림인지 자리 옮김인지도 여기서 갈린다."
+  },
+  {
+   "path": "front.cal_look.COST",
+   "parts": [
+    "cal_look",
+    "COST"
+   ],
+   "before": "세 축 바깥의 소비 체력을 보여 준다. 고금리 속에서도 지갑이 버티는지 본다."
+  },
+  {
+   "path": "front.cal_look.ORCL",
+   "parts": [
+    "cal_look",
+    "ORCL"
+   ],
+   "before": "데이터센터 대출 매각 검토 속에서 현금흐름과 빚 부담을 어떻게 설명하는지가 AI 돈줄 불안의 시험대다."
+  },
+  {
+   "path": "front.cal_look.MU",
+   "parts": [
+    "cal_look",
+    "MU"
+   ],
+   "before": "범용 D램 가격 정점론이 실적 전망에 어떻게 묻어나는지, HBM이 그 공백을 메우는지 본다."
+  },
+  {
+   "path": "front.desk_reads.us10y",
+   "parts": [
+    "desk_reads",
+    "us10y"
+   ],
+   "before": "주가가 올라도 내려오지 않았다. 시장이 점도표 전까지 돈값을 낮출 생각이 없다는 뜻이다."
+  },
+  {
+   "path": "front.desk_reads.dxy",
+   "parts": [
+    "desk_reads",
+    "dxy"
+   ],
+   "before": "1년 최고권에 붙어 있다. 미국 밖 돈까지 빨아들여 전 세계 유동성을 조이는 쪽이다."
+  },
+  {
+   "path": "front.desk_reads.spx",
+   "parts": [
+    "desk_reads",
+    "spx"
+   ],
+   "before": "사흘 만에 올랐지만 내린 종목이 더 많아, 몇몇 큰 종목이 끌어올린 좁은 반등이다."
+  },
+  {
+   "path": "front.desk_reads.ndx",
+   "parts": [
+    "desk_reads",
+    "ndx"
+   ],
+   "before": "소프트웨어가 끌어올렸다. 반도체가 빠진 채 오른 것이라 기술주 안의 자리 옮김을 보여 준다."
+  },
+  {
+   "path": "front.desk_reads.kospi",
+   "parts": [
+    "desk_reads",
+    "kospi"
+   ],
+   "before": "미국 반도체 약세와 엇갈려 크게 올랐다. 메모리 정점론이 한국으로 번지는지는 이번 주 다시 본다."
+  },
+  {
+   "path": "front.desk_reads.wti",
+   "parts": [
+    "desk_reads",
+    "wti"
+   ],
+   "before": "호르무즈 피격 소식에도 한 주 동안 내렸다. 이란 공급 차질은 이미 값에 들어가 있다는 뜻이다."
+  },
+  {
+   "path": "front.desk_reads.gold",
+   "parts": [
+    "desk_reads",
+    "gold"
+   ],
+   "before": "금리가 높은데도 한 주 동안 올랐다. 돈값과 별개로 안전판을 찾는 수요가 남아 있다는 뜻이다."
+  },
+  {
+   "path": "front.desk_reads.odds",
+   "parts": [
+    "desk_reads",
+    "odds"
+   ],
+   "before": "기준금리 인상은 예측시장에서 사실상 확정이다. 관심은 결정이 아니라 2027년 금리 경로로 옮겨 갔다."
+  },
+  {
+   "path": "brief.regime.why",
+   "parts": [
+    "regime",
+    "why"
+   ],
+   "before": "지수는 장기 추세선 아래에서 사흘 만에 올랐지만, 끌어올린 건 몇몇 큰 종목뿐이다. 누르는 힘은 금리 하나에서 달러와 신용 쪽으로 넓어졌다. 다만 단기 자금은 막히지 않아, 돈줄이 끊긴 경색이 아니라 '비싼 돈값'으로 오는 긴축이다."
+  },
+  {
+   "path": "brief.signals.0.what",
+   "parts": [
+    "signals",
+    0,
+    "what"
+   ],
+   "before": "하이일드 스프레드(국채와 저신용 회사채의 금리 차)가 주가 반등과 따로 벌어짐"
+  },
+  {
+   "path": "brief.signals.0.why",
+   "parts": [
+    "signals",
+    0,
+    "why"
+   ],
+   "before": "사흘 연속 넓어져 ⟦hy_oas|last|num2⟧%까지 왔고, 1년 최대치가 멀지 않다. AI를 빚으로 짓는 부담이 오라클 같은 회사 몇 곳을 넘어 신용시장 전체로 번지는지 알려 주는 첫 자리다. 주가가 올라도 이 숫자가 좁혀지지 않으면 반등은 바닥을 바꾸지 못한 것이다."
+  },
+  {
+   "path": "brief.signals.1.what",
+   "parts": [
+    "signals",
+    1,
+    "what"
+   ],
+   "before": "반도체만 반등에서 빠진 기술주 안의 자리 옮김"
+  },
+  {
+   "path": "brief.signals.1.why",
+   "parts": [
+    "signals",
+    1,
+    "why"
+   ],
+   "before": "같은 날 소프트웨어·보안은 오르고 반도체는 대부분 내렸다. 기술주에서 돈이 빠져나간 게 아니라 '이번 주 답을 기다리는 업종'을 비켜 간 것이다. 답이 나오는 한국 시간 목요일 새벽 뒤, 가장 빨리 방향이 바뀔 곳도 여기다. 국면을 금리로 보는 쪽과 업종 순환으로 보는 쪽이 갈렸는데, 의장은 '바닥 위의 자리 옮김'으로 둘을 함께 본다."
+  },
+  {
+   "path": "brief.signals.2.what",
+   "parts": [
+    "signals",
+    2,
+    "what"
+   ],
+   "before": "서비스 물가가 아직 풀리지 않았다는 변방 자료"
+  },
+  {
+   "path": "brief.signals.2.why",
+   "parts": [
+    "signals",
+    2,
+    "why"
+   ],
+   "before": "근원 물가가 석 달째 높은 자리에 머물고, 기업이 체감하는 가격지수와 신규 임대료도 다시 빨라진다는 자료가 있다. 1면 재료가 무게를 둔 '기대인플레 하락·생산성 개선'과 반대쪽 증거라, 점도표가 2027년 금리를 올려 잡을 위험을 키운다."
+  },
+  {
+   "path": "brief.noise.0.what",
+   "parts": [
+    "noise",
+    0,
+    "what"
+   ],
+   "before": "연준 기준금리 인상 그 자체"
+  },
+  {
+   "path": "brief.noise.0.why",
+   "parts": [
+    "noise",
+    0,
+    "why"
+   ],
+   "before": "예측시장에서 사실상 확정이라 이미 값에 들어 있다. 가를 것은 결정이 아니라 2027년 금리 경로와 기자회견 말투다."
+  },
+  {
+   "path": "brief.noise.1.what",
+   "parts": [
+    "noise",
+    1,
+    "what"
+   ],
+   "before": "베센트의 '이란 석유 수입 0' 발언과 호르무즈 피격"
+  },
+  {
+   "path": "brief.noise.1.why",
+   "parts": [
+    "noise",
+    1,
+    "why"
+   ],
+   "before": "이란 원유 선적은 이미 석 달 넘게 멈춰 있고, 피격 소식에도 유가는 한 주 동안 내렸다. 유가에 묻어나기 전까지는 국면 재료가 아니다."
+  },
+  {
+   "path": "brief.noise.2.what",
+   "parts": [
+    "noise",
+    2,
+    "what"
+   ],
+   "before": "엔비디아 선행 PER(12개월 앞 이익 대비 주가) '역대급 저평가'"
+  },
+  {
+   "path": "brief.noise.2.why",
+   "parts": [
+    "noise",
+    2,
+    "why"
+   ],
+   "before": "이익 추정치를 아직 깎는 중이라 PER은 늦게 따라온다. 싸 보이는 숫자가 바닥의 근거가 되려면 추정치 하향이 먼저 멈춰야 한다."
+  },
+  {
+   "path": "brief.ifthen.0.if",
+   "parts": [
+    "ifthen",
+    0,
+    "if"
+   ],
+   "before": "연준 결정과 11월 물가를 지나 하이일드 스프레드가 지난주 초 수준 아래로 되돌아가면"
+  },
+  {
+   "path": "brief.ifthen.0.then",
+   "parts": [
+    "ifthen",
+    0,
+    "then"
+   ],
+   "before": "'누르는 힘이 신용으로 번진다'는 오늘 해석이 틀린 것이다. 금리 하나가 누르는 조정으로 해석을 고치고, 반등이 넓어지는지 본다."
+  },
+  {
+   "path": "brief.ifthen.1.if",
+   "parts": [
+    "ifthen",
+    1,
+    "if"
+   ],
+   "before": "나스닥100이 12/7 종가 아래로 다시 내려가면"
+  },
+  {
+   "path": "brief.ifthen.1.then",
+   "parts": [
+    "ifthen",
+    1,
+    "then"
+   ],
+   "before": "'기술주 안의 자리 옮김'이라는 해석을 버리고 기술주 전체의 약화로 고친다. 보안의 주도가 버티는지도 함께 점검한다."
+  },
+  {
+   "path": "brief.ifthen.2.if",
+   "parts": [
+    "ifthen",
+    2,
+    "if"
+   ],
+   "before": "점도표와 11월 CPI를 지나 10년물 금리가 뚜렷이 내려오면"
+  },
+  {
+   "path": "brief.ifthen.2.then",
+   "parts": [
+    "ifthen",
+    2,
+    "then"
+   ],
+   "before": "'비싼 돈값이 누르는 긴축'이라는 국면 이름이 틀린 것이다. 반도체가 먼저 되돌아오는지 보고 국면 판단을 고친다."
+  },
+  {
+   "path": "brief.ifthen.3.if",
+   "parts": [
+    "ifthen",
+    3,
+    "if"
+   ],
+   "before": "공포지수 VIX가 26을 넘으면"
+  },
+  {
+   "path": "brief.ifthen.3.then",
+   "parts": [
+    "ifthen",
+    3,
+    "then"
+   ],
+   "before": "좁은 반등이 끝나고 돈값으로 오던 긴축이 겁이 이끄는 하락으로 바뀐 것이다. 단기 과열권인 보안주가 버티는지 점검한다."
+  },
+  {
+   "path": "brief.ifthen.4.if",
+   "parts": [
+    "ifthen",
+    4,
+    "if"
+   ],
+   "before": "달러인덱스가 1년 최고를 새로 쓰면"
+  },
+  {
+   "path": "brief.ifthen.4.then",
+   "parts": [
+    "ifthen",
+    4,
+    "then"
+   ],
+   "before": "미국 밖 돈줄까지 마르는 쪽으로 긴축이 넓어진 것이다. 코스피가 미국과 엇갈린 강세를 이어 가는지 점검한다."
+  },
+  {
+   "path": "brief.ifthen.5.if",
+   "parts": [
+    "ifthen",
+    5,
+    "if"
+   ],
+   "before": "이란 선적이 이미 멈춘 상태에서도 WTI가 문턱을 넘어 오르면"
+  },
+  {
+   "path": "brief.ifthen.5.then",
+   "parts": [
+    "ifthen",
+    5,
+    "then"
+   ],
+   "before": "호르무즈가 값에 들어간 소음에서 실제 운송 차질로 바뀐 것이다. 서비스 물가에 에너지 압력이 더해지는지 보고, 유가를 소음으로 본 판단을 고친다."
+  }
+ ]
+}
