@@ -72,26 +72,5 @@
  ],
  "conf": 80,
  "by": "축-ai",
- "research": 2,
- "pred": {
-  "kind": "predict",
-  "id": "P-brief-2026-12-09-11",
-  "ed": "2026-12-09",
-  "area": "brief-front",
-  "seat": "축-ai",
-  "claim": "엔비디아가 기한(미국 12/9) 안에 10-Q 보고서를 내 불확실성 한 겹이 걷히면서, 12/11 종가까지 12/8 종가 대비 반도체 ETF(SMH)보다 같거나 나은 성과를 낸다.",
-  "axis": "semi",
-  "thread": "ai-capex",
-  "horizon": "1w",
-  "confidence": 0.62,
-  "check": {
-   "series": "px:NVDA",
-   "op": ">=",
-   "value": 0,
-   "by": "2026-12-11",
-   "measure": "rel",
-   "ref": "2026-12-08",
-   "vs": "px:SMH"
-  }
- }
+ "research": 2
 }
