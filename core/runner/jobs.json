@@ -7570,6 +7570,40 @@
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리 + API 몇 번)",
    "note": "석스님 12/8 15:19 \"어닝콜 실적 발표에서 한 말은 최근 5개 회사 정도만 … 요약을 3~5줄 정도로 압축\" — 새 콜만 압축(최근 12건 보관), 공개판이 바뀌면·매일 18:05·10:05."
+  },
+  {
+   "name": "agy-install",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-08T16:00",
+   "once_until": "2026-12-08T23:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/agy-install.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "test -x \"$HOME/.local/bin/agy\" || (curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --skip-aliases 2>&1 | tail -5)",
+    "python3 core/runner/probe_agy.py --out core/ops/probe_agy.json"
+   ],
+   "timeout_min": 8,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_agy.json"
+    ],
+    "message": "Antigravity CLI 설치·시험 {kst_date} {kst_hm}(서버) — O-hq-제미나이CLI",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "줄 codex 사용자(일감 통로와 같은 사용자)",
+   "mem_mb": 200,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "O-hq-제미나이CLI(석스님 12/8 15:53 \"키링 설정까지 시도해\" — 구글 공식 설치 스크립트 실행 승인): 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 후속 Antigravity CLI(agy)를 줄 codex 사용자 ~/.local/bin에 설치하고, 키링(dbus-run-session + gnome-keyring 빈 암호) 안에서 짧은 답 시험. 결과 core/ops/probe_agy.json. 다시는 core/runner/kick/agy-install.txt"
   }
  ],
  "server": {
