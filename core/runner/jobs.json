@@ -7603,14 +7603,38 @@
    "mem_mb": 200,
    "mem_src": "추정",
    "need_1201": "아니오",
-   "note": "O-hq-제미나이CLI(석스님 12/8 15:53 \"키링 설정까지 시도해\" — 구글 공식 설치 스크립트 실행 승인): 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 후속 Antigravity CLI(agy)를 줄 codex 사용자 ~/.local/bin에 설치하고, 키링(dbus-run-session + gnome-keyring 빈 암호) 안에서 짧은 답 시험. 결과 core/ops/probe_agy.json. 다시는 core/runner/kick/agy-install.txt · 16:18 '--skip-aliases'를 설치기가 못 알아들어 도움말만 내고 실패 → 플래그 없이 기본 설치 · 16:27 설치 끝(agy 1.5.26) — 키링 도구·로그인은 석스님 손. 12/8~10 15분마다 다시 시험, ok면 건너뜀",
-   "cron": [
-    "*/15 16-23 8-10 12 *"
-   ],
+   "note": "O-hq-제미나이CLI(석스님 12/8 15:53 \"키링 설정까지 시도해\" — 구글 공식 설치 스크립트 실행 승인): 구글이 6/18부터 제미나이 CLI 구독 로그인을 닫아 후속 Antigravity CLI(agy)를 줄 codex 사용자 ~/.local/bin에 설치하고, 키링(dbus-run-session + gnome-keyring 빈 암호) 안에서 짧은 답 시험. 결과 core/ops/probe_agy.json. 다시는 core/runner/kick/agy-install.txt · 16:18 '--skip-aliases'를 설치기가 못 알아들어 도움말만 내고 실패 → 플래그 없이 기본 설치 · 16:27 설치 끝(agy 1.5.26) — 키링 도구·로그인은 석스님 손. 12/8~10 15분마다 다시 시험, ok면 건너뜀 · 16:37 로그인 끝·시험 통과(답 '확인', 키링 세션) — 반복 시험 끔",
+   "cron": null,
    "skip_if": "python3 -c \"import json,sys; sys.exit(0 if json.load(open('core/ops/probe_agy.json')).get('ok') else 1)\"",
    "skip_on": [
     "cron"
    ]
+  },
+  {
+   "name": "agy-usage",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "17 */3 * * *"
+   ],
+   "late_ok_min": 90,
+   "cmd": [
+    "python3 core/runner/agy_usage.py"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/agy_usage.json"
+    ],
+    "message": "제미나이 구독 남은 양 {kst_date} {kst_hm}(서버 agy usage)"
+   },
+   "where": "server",
+   "where_why": "agy 로그인이 줄 codex 사용자 키링에 있음",
+   "mem_mb": 120,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "석스님 12/8 \"뭐 하나만 다 써서 멈추지 않게\" — Antigravity 구독(제미나이 계정 C) 주간·5시간 남은 양을 3시간마다 core/ops/agy_usage.json에(토큰 0). compute.py가 C 줄 실측으로 읽음"
   }
  ],
  "server": {

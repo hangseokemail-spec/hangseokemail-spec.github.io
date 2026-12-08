@@ -1,0 +1,1 @@
+{"id": "20261208-gem-agy-test", "to": "gemini", "title": "Antigravity CLI 길 시험", "prompt": "숫자 2와 3을 더한 값을 JSON으로만 답하라: {\"sum\": 숫자}", "want": "json", "timeout_min": 5}

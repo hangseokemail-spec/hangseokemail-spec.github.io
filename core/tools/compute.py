@@ -51,9 +51,28 @@ def last_reset(reset, t):
     return d if d <= t else d - dt.timedelta(days=7)
 
 
+def agy_read(t):
+    """C 줄 자동 실측 — 서버 agy-usage가 3시간마다 쓰는 core/ops/agy_usage.json(제미나이 주간 남은 %)."""
+    p = os.path.join(ROOT, 'core/ops/agy_usage.json')
+    try:
+        d = json.load(open(p, encoding='utf-8'))
+        at = dt.datetime.fromisoformat(d['at'])
+        if (t - at).total_seconds() > 8 * 3600:
+            return None
+        for r in d.get('rows', []):
+            if r['group'].startswith('Gemini') and r['window'].startswith('Weekly'):
+                return {'at': d['at'], 'type': 'read', 'lane': 'C', 'used': 100 - r['left_pct'], 'by': 'agy usage'}
+    except Exception:
+        return None
+
+
 def gauge(lane, cfg, rows, t):
     """(쓴 % 어림, 근거, 지난 리셋, 다음 리셋)"""
     lc = cfg['lanes'][lane]
+    if lane == 'C':
+        a = agy_read(t)
+        if a:
+            rows = rows + [a]
     lr = last_reset(lc.get('reset', {}), t)
     nr = lr + dt.timedelta(days=7) if lr else None
     mine = [r for r in rows if r.get('lane') == lane and (lr is None or r['at'] >= lr.isoformat())]
