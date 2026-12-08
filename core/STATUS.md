@@ -15,3 +15,4 @@
 
 ## 계약 변경 예고
 (앱이 5절 파일의 칸 이름·위치를 바꾸기 전에 여기에 적는다)
+- 2026-12-08 12:55 전략실(석스님 12:48 "예약은 없으면 만들고, 필요 없는건 없애고"): 새 예약 「석코노미 ⑤ 토요 점검·잠금 칸 (계정 A)」 trig_01K2HjP8eEc9yDMUjQd8aazx(토 09:20, core/seokonomy/PLAN.md 4절). 꺼져 있던 옛 금융 예약 10개 삭제 — 옛 석코노미(trig_01AyARx…)·옛 SEOKONOMY 주간지·12/7 옛 브리프 의미 쓰기·소화·Paper 비상판·Paper 저녁 점검(새)·Bridge 아침 총평·합동 검토·seoks.app 배포 2(Bridge 뒤·풍향계 뒤). 자동 검사가 막아 꺼진 채 남은 8개: 옛 브리프 판단·1면 trig_01PbEZW…, MU 당일 출고 trig_01SwBC9…, Paper 일간지 trig_01NYQoc…, Paper 저녁 점검(옛) trig_015GtXJ…, Paper 가중치 trig_01XcgGY…, seoks.app 배포 3(낮·SEOKONOMY 뒤·Paper 뒤) — 모두 꺼져 있어 돌지 않음.
