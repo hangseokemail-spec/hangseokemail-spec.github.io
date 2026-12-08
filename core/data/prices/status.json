@@ -1,6 +1,6 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-08T16:53+09:00",
+ "updated": "2026-12-08T17:38+09:00",
  "daily": {
   "us": {
    "at": "2026-12-08T07:41:21+09:00",
@@ -13,14 +13,14 @@
    "calls": 18
   },
   "kr": {
-   "at": "2026-12-08T16:41:05+09:00",
+   "at": "2026-12-08T17:24:57+09:00",
    "expected": "2026-12-08",
    "asof": "2026-12-08",
-   "universe": 1360,
-   "ok": 1359,
+   "universe": 1365,
+   "ok": 17,
    "fail_n": 1,
    "stale_n": 11,
-   "calls": 1360
+   "calls": 18
   }
  },
  "live": {
@@ -29,11 +29,11 @@
   "got": 131
  },
  "universe": {
-  "all": 2018,
+  "all": 2023,
   "live": 131,
   "apps": {
    "picker": 544,
-   "stock": 1614,
+   "stock": 1619,
    "top100": 126,
    "bridge": 16,
    "paper": 25,
@@ -68,12 +68,12 @@
   }
  },
  "kiwoom": {
-  "키움 일치율": 0.935,
-  "2주 일치율": 0.9125,
+  "키움 일치율": 0.9222,
+  "2주 일치율": 0.9089,
   "2주 날 수": 4,
   "asof": "2026-12-08",
-  "compared": 1338,
-  "diff_n": 87,
+  "compared": 1337,
+  "diff_n": 104,
   "전환 후보": false,
   "src": "core/data/kiwoom/kr_shadow.json"
  },
