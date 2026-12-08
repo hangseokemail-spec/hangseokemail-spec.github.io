@@ -160,6 +160,47 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
   .rows .dt{grid-column:1/-1;padding:0}
   .qa summary .qs{font-size:15.5px}
 }
+
+/* 12/8 2판 — 메뉴·병목 판 */
+.menu{border-bottom:1px solid var(--line);background:#fff}
+.menu .wrap{display:flex;gap:4px;overflow-x:auto}
+.menu a{padding:12px 14px;font-weight:700;font-size:15px;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
+.menu a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.hero.sm{padding:22px 0 6px}.hero.sm h1{font-size:28px}
+.picker{margin:6px 0 18px}.picker a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.board .bq{font-size:14px;color:var(--sub);margin-bottom:4px}
+.board .bh{font-size:26px;color:var(--ink);font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.board .bh .mu{font-size:17px;font-weight:600}
+.bs{font-size:15.5px;font-weight:600;color:#3a3a3c;margin:0 0 10px}
+.how{margin:0 0 14px;color:var(--sub);font-size:15px}
+.strip{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0 10px}
+.strip .arr{color:var(--faint);font-weight:700;flex:none}
+.strip .stp{display:flex;flex-direction:column;gap:6px;flex:none}
+.pil{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:14.5px;white-space:nowrap;background:#fff}
+.pil i,.legend i,.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--gray);flex:none}
+.pil.up i,.legend i.up,.dot.up{background:var(--green)}.pil.dn i,.legend i.dn,.dot.dn{background:var(--red)}
+.pil.none i,.legend i.none,.dot.none{background:#fff;border:1.5px solid #c7c7cc}
+.pil.up{border-color:#b7dfc1}.pil.dn{border-color:#f2b8bc}.pil.me{outline:3px solid var(--blue);outline-offset:1px}
+.pil em,.legend em,.nh em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:var(--ink);border-radius:6px;padding:1px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:2px 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.nrows{border-top:1px solid var(--line)}
+.nrow{display:grid;grid-template-columns:1.25fr 1fr .9fr 1.6fr;gap:6px 18px;padding:16px 4px;border-bottom:1px solid var(--line);align-items:start;transition:background .4s}
+.nrow.hd{font-size:12.5px;font-weight:700;color:var(--faint);padding:8px 4px}
+.nrow.flash{background:#eef5ff}
+.nh{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.nh b{font-size:17px}
+.nh .role{flex-basis:100%;font-size:13.5px;color:var(--sub)}
+.nst{font-size:14.5px}.nst small,.nnum small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
+.nnum b{font-size:20px}.nsay{font-size:14.5px;color:#3a3a3c}
+.nrow .chips{grid-column:1/-1;margin-top:2px}
+.chips.sm a,.chips.sm .nm-only{font-size:13px;padding:4px 10px}
+.nm-only{display:inline-flex;border:1px dashed var(--line);border-radius:999px;color:var(--faint)}
+.chips a.est{opacity:.72}
+.wk{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft)}.wkh{flex:none;width:64px;font-weight:700;color:var(--sub);padding-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl th{text-align:left;font-size:12.5px;color:var(--faint);padding:8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--soft)}.tbl tr{cursor:pointer}.tbl tbody tr:hover{background:var(--soft)}
+.items.place .tx{font-size:15.5px}
+@media (max-width:760px){.strip{flex-wrap:wrap;overflow:visible;row-gap:10px}.strip .stp{flex-direction:row;flex-wrap:wrap}.nrow{grid-template-columns:1fr 1fr}.nrow.hd{display:none}.nsay{grid-column:1/-1}.tbl th:nth-child(3),.tbl td:nth-child(3){display:none}.board .bh{font-size:21px}}
 </style>
 </head>
 <body>
@@ -354,6 +395,7 @@ function company(c) {
   const n = c.numbers || {}, r = c.reaction || {};
   const H = [], S = Seen();
   const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c) + ' 마디', c.period, c.call_date && md(c.call_date) + ' 발표'].filter(Boolean);
+  H.push(menuHTML('co'));
   H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? enName(c.en) : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>`);
   if (c.status !== 'reported') {
     const nx = nextOf(c);
@@ -414,9 +456,8 @@ function company(c) {
 function placeChain(c) {
   const mini = $('#s-mini'), graph = $('#s-graph');
   if (mini) {
-    if (hasCR && c.chain === null) { mini.closest('section').remove(); }
-    else mount(mini, el => { const r = ChainRadar.mini(el, CHAINS, R, c.ticker, {onPick: go}); if (r && r.line === null) el.innerHTML = ''; }, el => fbThread(el, c.chain || 'ai_infra', c));
-    if (mini.isConnected && !mini.textContent.trim()) mini.closest('section').remove();
+    const h = placeStrip(c);
+    if (!h) mini.closest('section').remove(); else { mini.innerHTML = h; wireStrip(); }
   }
   if (graph) {
     if (!(c.links || []).length) graph.closest('section').remove();
@@ -424,37 +465,126 @@ function placeChain(c) {
   }
 }
 
-/* ---------- 시작 화면(12/8 2판 — 시즌 밖엔 같은 목록을 되풀이하지 않음) ---------- */
-function home() {
-  const rep = Object.values(C).filter(c => c.status === 'reported').sort((a, b) => (b.call_date || '').localeCompare(a.call_date || ''));
+/* ---------- 병목 판·밸류체인(12/8 2판 — 마디 단위로 읽기 쉽게) ---------- */
+const STW = {up: '빨라짐', flat: '비슷', dn: '느려짐', none: '아직 발표 전'};
+function chainDefs() { return (CHAINS && CHAINS.chains) ? (Array.isArray(CHAINS.chains) ? CHAINS.chains : Object.values(CHAINS.chains)) : []; }
+function chainDef(id) { return chainDefs().find(c => c.id === id); }
+function nodeAgg(chainId, nd) {
+  // 마디 회사 = chains.json에 적힌 티커(집이 다른 실이어도) + 집이 이 마디인 회사
+  const ids = new Set((nd.tickers || []).filter(t => C[t]));
+  Object.values(C).forEach(c => { if ((c.chain || 'ai_infra') === chainId && c.node === nd.id) ids.add(c.ticker); });
+  const ms = [...ids].map(t => C[t]).sort((a, b) => (a.mcap_rank || 999) - (b.mcap_rank || 999));
+  const rep = ms.filter(c => c.status === 'reported' && c.signal);
+  const cnt = s => rep.filter(c => c.signal.state === s).length;
+  const acc = cnt('accel'), hold = cnt('hold'), slow = cnt('slow');
+  const short = rep.filter(c => c.signal.short_supply).length;
+  const state = !rep.length ? 'none' : acc > slow && acc >= hold ? 'up' : slow > acc && slow >= hold ? 'dn' : 'flat';
+  const lead = rep[0] || null;
+  const bott = rep.length >= 2 && short / rep.length >= 0.6;
+  const priv = nd.private || [];
+  const names = (nd.tickers || []).filter(t => !C[t] && !priv.includes(t));
+  return {key: chainId + '/' + nd.id, nd, ms: ms.filter(c => !priv.includes(c.ticker)), rep, acc, hold, slow, short, state, lead, bott, names, priv};
+}
+function chainAggs(chainId) {
+  const ch = chainDef(chainId); if (!ch) return [];
+  return ch.steps.map((st, i) => st.nodes.map(nd => Object.assign(nodeAgg(chainId, nd), {step: i})));
+}
+function stripHTML(chainId, meKey) {
+  const steps = chainAggs(chainId);
+  return `<div class="strip">${steps.map((st, i) => `${i ? '<span class="arr">→</span>' : ''}<div class="stp">${st.map(a => `<a class="pil ${a.state}${a.key === meKey ? ' me' : ''}" href="#n:${esc(a.key)}" data-key="${esc(a.key)}"><i></i>${esc(a.nd.short || a.nd.name)}${a.bott ? '<em>병목</em>' : ''}</a>`).join('')}</div>`).join('')}</div>`;
+}
+const LEGEND = `<div class="legend"><span><i class="up"></i>성장 빨라짐</span><span><i class="flat"></i>비슷</span><span><i class="dn"></i>느려짐</span><span><i class="none"></i>아직 발표 전</span><span><em>병목</em> 발표한 회사 대부분이 '공급이 모자란다'고 말한 마디</span></div>`;
+function rowHTML(a) {
+  const ld = a.lead, sg = ld ? ld.signal : null;
+  const num = sg && (sg.value || (sg.num || {}).value) ? `<b>${esc(sg.value || sg.num.value)}</b><small>${esc(ld.ko)} ${esc(sg.label || (sg.num || {}).label || '')}</small>` : '<small class="mu">–</small>';
+  const st = a.rep.length ? `빨라짐 ${a.acc} · 비슷 ${a.hold} · 느려짐 ${a.slow}<small>발표 ${a.rep.length}/${a.ms.length}곳${a.rep.length ? ` · 공급 부족 언급 ${a.short}곳` : ''}</small>` : `<span class="mu">아직 발표 전</span><small>${a.ms.length ? a.ms.length + '곳' : (a.priv.length ? '상장 전 회사' : '')}</small>`;
+  const chips = a.ms.map(c => `<a href="#${c.ticker}">${esc(c.ko)}<small>${esc(dateTxt(c))}</small></a>`).join('') + a.names.map(t => `<span class="nm-only">${esc(t)}</span>`).join('') + a.priv.map(t => `<span class="nm-only">${esc({ANT:'Anthropic',OPENAI:'OpenAI',XAI:'xAI'}[t] || t)} · 비상장</span>`).join('');
+  return `<div class="nrow" id="n:${esc(a.key)}"><div class="nh"><span class="dot ${a.state}"></span><b>${esc(a.nd.name)}</b>${a.bott ? '<em>병목</em>' : ''}<div class="role">${esc(a.nd.role || '')}</div></div><div class="nst">${st}</div><div class="nnum">${num}</div><div class="nsay">${sg && sg.say ? '“' + esc(sg.say) + '”' : ''}</div>${chips ? `<div class="chips sm">${chips}</div>` : ''}</div>`;
+}
+function boardHTML(chainId) {
+  const ch = chainDef(chainId); if (!ch) return '';
+  const steps = chainAggs(chainId), flat = steps.flat();
+  const bots = flat.filter(a => a.bott).map(a => a.nd.short || a.nd.name);
+  const ups = flat.filter(a => a.state === 'up');
+  const far = ups.length ? ups[ups.length - 1].nd.short || ups[ups.length - 1].nd.name : '';
+  const firstUp = ups.length ? ups[0].nd.short || ups[0].nd.name : '';
+  const wait = flat.filter(a => a.state === 'none' && a.ms.length).map(a => a.nd.short || a.nd.name);
+  const head = ups.length ? `수요가 ${firstUp === far ? far : firstUp + '에서 ' + far + '까지'} 번졌다` : '성장이 빨라진 마디가 아직 없다';
+  const sub = [bots.length ? `공급 부족을 말한 마디 ${bots.length}곳(${bots.join('·')})` : '', wait.length ? `아직 발표 전: ${wait.join('·')}` : ''].filter(Boolean).join(' · ');
+  return `<div class="board"><div class="bq">${esc(ch.question || '')}</div><h2 class="bh">${esc(head)}</h2>${sub ? `<div class="bs">${esc(sub)}</div>` : ''}`
+    + `<p class="how">왼쪽이 돈을 쓰는 쪽(수요), 오른쪽으로 갈수록 그 돈을 받아 물건을 대는 쪽(공급)이다. 수요 쪽이 쓰는 돈이 공급 쪽의 매출이 된다.</p>`
+    + stripHTML(chainId) + LEGEND
+    + `<div class="nrows"><div class="nrow hd"><div>마디</div><div>이번 분기 성장</div><div>대표 숫자</div><div>경영진 한마디</div></div>${steps.map((st, i) => st.map(rowHTML).join('')).join('')}</div></div>`;
+}
+function menuHTML(cur) {
+  const it = [['', '병목 판'], ['cal', '발표 일정'], ['list', '전체 회사']];
+  return `<nav class="menu"><div class="wrap">${it.map(([k, n]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${n}</a>`).join('')}</div></nav>`;
+}
+function chainPicker(cur, base) {
+  return `<div class="chips picker">${chainDefs().map(c => `<a href="#${base}${c.id === 'ai_infra' && !base ? '' : 'chain:' + c.id}" class="${c.id === cur ? 'on' : ''}">${esc(c.name)}</a>`).join('')}</div>`;
+}
+
+/* ---------- 시작 화면 = 병목 판 ---------- */
+function home(chainId) {
+  chainId = chainId || 'ai_infra';
+  const rep = Object.values(C).filter(c => c.status === 'reported');
   const recent = rep.filter(c => c.call_date && c.call_date >= addDays(TODAY, -14));
-  const cal = Object.values(C).map(c => [c, nextOf(c)]).filter(x => x[1] && x[1].d >= TODAY && x[1].d <= addDays(TODAY, 90)).sort((a, b) => a[1].d.localeCompare(b[1].d) || (a[0].mcap_rank || 999) - (b[0].mcap_rank || 999));
-  const firm = cal.filter(x => !x[1].est);
-  const nm = x => `${x[0].ko} ${md(x[1].d)}`;
-  const line = recent.length ? `최근 2주 ${recent.length}곳 발표 — 실 위에서 무엇이 바뀌었나`
-    : firm.length ? `실적 발표 쉬는 기간이다. 다음은 ${firm.slice(0, 3).map(nm).join(', ')}.` : '실적 발표 쉬는 기간이다. 1월 하순 시즌을 기다린다.';
-  const H = [];
-  H.push(`<div class="wrap"><div class="hero"><div class="eyebrow">실적 레이더 · 병목이 어느 마디에 있고 어디로 옮겨 가나</div><h1>${esc(line)}</h1>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div></div>`);
-  H.push(`<section><div class="wrap wide" id="h-thread"></div></section>`);
-  const row = (c, i, hide) => { const r = c.reaction || {}, l = leftOf(c)[0]; return `<li${hide ? ' class="xrow" hidden' : ''}><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; };
-  if (recent.length) {
-    H.push(`<section><div class="wrap"><h2>최근 2주 발표</h2><ul class="rows">${recent.map((c, i) => row(c, i, false)).join('')}</ul></div></section>`);
-    const al = []; recent.forEach(c => (c.warnings || []).forEach(w => al.push([c, w])));
-    if (al.length) H.push(`<section><div class="wrap"><h2>경고</h2><ul class="items alert">${al.slice(0, 4).map(([c, w]) => `<li><span class="ic a">!</span><span class="tx"><a href="#${c.ticker}">${esc(c.ko)}</a> ${esc(w)}</span></li>`).join('')}</ul></div></section>`);
-  }
-  if (cal.length) H.push(`<section><div class="wrap"><h2>다음 90일 발표 <span class="help" tabindex="0" data-tip="날짜만 있는 것은 회사가 정한 일정, '쯤'은 지난 발표에서 91일을 더한 어림.">?</span></h2><div class="chips">${cal.slice(0, 36).map(([c, d]) => `<a href="#${c.ticker}"${d.est ? ' style="opacity:.72"' : ''}>${esc(c.ko)}<small>${md(d.d)}${d.est ? '쯤' : ''}</small></a>`).join('')}</div></div></section>`);
-  if (!recent.length && rep.length) H.push(`<section><div class="wrap"><button class="more" id="morerows">지난 시즌 발표 ${rep.length}곳 보기</button><ul class="rows">${rep.map((c, i) => row(c, i, true)).join('')}</ul></div></section>`);
-  H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · 주가 다음 거래일 종가</div></footer>`);
+  const firm = Object.values(C).map(c => [c, nextOf(c)]).filter(x => x[1] && !x[1].est && x[1].d >= TODAY).sort((a, b) => a[1].d.localeCompare(b[1].d));
+  const season = recent.length ? `최근 2주 ${recent.length}곳 발표` : `실적 발표 쉬는 기간${firm.length ? ' · 다음 ' + firm.slice(0, 3).map(x => x[0].ko + ' ' + md(x[1].d)).join(', ') : ''}`;
+  const H = [menuHTML('')];
+  H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">병목 판 · ${esc(season)}</div>${R.market ? `<div class="mk">시장: ${esc(R.market.state || '')}${R.market.line ? ' · ' + esc(R.market.line) : ''}</div>` : ''}</div>${chainPicker(chainId, '')}${boardHTML(chainId)}</div>`);
+  H.push(`<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취 · '병목'은 지금은 회사들의 공급 부족 언급으로 셈(12/14부터 마디별 완판 기간·증설 숫자로)</div></footer>`);
   $('#view').innerHTML = H.join('');
-  const mr = $('#morerows'); if (mr) mr.onclick = () => { document.querySelectorAll('.xrow').forEach(x => x.hidden = false); mr.remove(); };
-  const th = $('#h-thread');
-  if (hasCR) mount(th, el => ChainRadar.thread(el, CHAINS, R, {onPick: go}), el => fbThread(el, 'ai_infra', null));
-  else [...new Set(Object.values(C).map(c => c.chain || 'ai_infra'))].forEach(id => mount(th, () => {}, el => fbThread(el, id, null)));
+  wireStrip();
+}
+function wireStrip() {
+  document.querySelectorAll('.strip a.pil').forEach(a => a.onclick = e => { e.preventDefault(); const el = document.getElementById('n:' + a.dataset.key); if (el) { el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); } else { const c = (chainAggs(a.dataset.key.split('/')[0]).flat().find(x => x.key === a.dataset.key) || {}).lead; if (c) go(c.ticker); } });
+}
+
+/* ---------- 발표 일정 ---------- */
+function calPage() {
+  const H = [menuHTML('cal')];
+  const rep = Object.values(C).filter(c => c.status === 'reported' && c.call_date).sort((a, b) => b.call_date.localeCompare(a.call_date));
+  const recent = rep.filter(c => c.call_date >= addDays(TODAY, -14));
+  const cal = Object.values(C).map(c => [c, nextOf(c)]).filter(x => x[1] && x[1].d >= TODAY && x[1].d <= addDays(TODAY, 90)).sort((a, b) => a[1].d.localeCompare(b[1].d));
+  const wk = {}; cal.forEach(x => { const d = new Date(x[1].d + 'T00:00:00Z'); const mon = addDays(x[1].d, -((d.getUTCDay() + 6) % 7)); (wk[mon] = wk[mon] || []).push(x); });
+  H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">발표 일정</div><h1>${recent.length ? `최근 2주 ${recent.length}곳 발표` : '실적 발표 쉬는 기간'}</h1></div>`);
+  if (recent.length) H.push(`<section><h2>최근 2주 발표</h2><ul class="rows">${recent.map(c => { const r = c.reaction || {}, l = leftOf(c)[0]; return `<li><a href="#${c.ticker}"><span class="dt">${md(c.call_date)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(l ? l.text : '')}</div></span><span class="rx ${cls(r.d1)}">${pct(r.d1)}<small>다음 날</small></span></a></li>`; }).join('')}</ul></section>`);
+  H.push(`<section><h2>다음 90일 <span class="help" tabindex="0" data-tip="날짜만 있는 것은 회사가 정한 일정, '쯤'은 지난 발표에서 91일을 더한 어림.">?</span></h2>${Object.keys(wk).sort().map(m => `<div class="wk"><div class="wkh">${md(m)} 주</div><div class="chips sm">${wk[m].map(([c, d]) => `<a href="#${c.ticker}"${d.est ? ' class="est"' : ''}>${esc(c.ko)}<small>${md(d.d)}${d.est ? '쯤' : ''} · ${esc(nodeName(c) || '')}</small></a>`).join('')}</div></div>`).join('') || '<p class="empty">90일 안 일정 없음</p>'}</section></div>`);
+  $('#view').innerHTML = H.join('');
+}
+
+/* ---------- 전체 회사 ---------- */
+function listPage(chainId) {
+  const H = [menuHTML('list')];
+  const all = Object.values(C).filter(c => !chainId || (c.chain || 'ai_infra') === chainId).sort((a, b) => (a.mcap_rank || 999) - (b.mcap_rank || 999));
+  H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">전체 회사 ${all.length}곳</div></div><div class="chips picker"><a href="#list" class="${!chainId ? 'on' : ''}">전체</a>${chainDefs().map(c => `<a href="#list:${c.id}" class="${c.id === chainId ? 'on' : ''}">${esc(c.name)}</a>`).join('')}</div>`);
+  H.push(`<table class="tbl"><thead><tr><th>순위</th><th>회사</th><th>실 · 마디</th><th>최근 발표</th><th>매출 성장</th><th>다음 발표</th></tr></thead><tbody>${all.map(c => { const n = c.numbers || {}, nx = nextOf(c); return `<tr onclick="go('${c.ticker}')"><td class="mu">${c.mcap_rank || '–'}</td><td><b>${esc(c.ko)}</b> <span class="mu">${esc(c.ticker)}</span></td><td>${esc(c.chain === null ? '실 밖' : chainName(c.chain || 'ai_infra') + ' · ' + (nodeName(c) || '–'))}</td><td>${c.status === 'reported' && c.call_date ? md(c.call_date) : '<span class="mu">' + (c.status === 'none' ? '콜 없음' : '준비 중') + '</span>'}</td><td class="${cls(n.rev_yoy)}">${pct(n.rev_yoy, 0)}</td><td>${nx ? md(nx.d) + (nx.est ? '쯤' : '') : '–'}</td></tr>`; }).join('')}</tbody></table></div>`);
+  $('#view').innerHTML = H.join('');
+}
+
+/* ---------- 회사 한 장의 '실 위의 자리'(읽기 쉬운 띠 + 앞뒤 마디 한 줄) ---------- */
+function placeStrip(c) {
+  const chainId = c.chain || 'ai_infra'; if (c.chain === null || !chainDef(chainId)) return '';
+  const steps = chainAggs(chainId), flat = steps.flat(), key = chainId + '/' + c.node;
+  const me = flat.find(a => a.key === key); if (!me) return '';
+  const prev = steps[me.step - 1] || [], next = steps[me.step + 1] || [];
+  const desc = arr => arr.map(a => `<b>${esc(a.nd.short || a.nd.name)}</b> ${STW[a.state]}${a.bott ? '(병목)' : ''}`).join(', ');
+  return stripHTML(chainId, key) + LEGEND + `<ul class="items place">`
+    + `<li><span class="ic n">◎</span><span class="tx">${esc(c.ko)}는 <b>${esc(chainName(chainId))}</b> 실의 <b>${esc(me.nd.name)}</b> 마디 — ${esc(me.nd.role || '')}. 이 마디는 지금 ${STW[me.state]}${me.rep.length ? ` (발표 ${me.rep.length}곳 중 공급 부족 언급 ${me.short}곳)` : ''}.</span></li>`
+    + (prev.length ? `<li><span class="ic g">←</span><span class="tx">실에서 앞 마디(수요 쪽): ${desc(prev)}</span></li>` : '')
+    + (next.length ? `<li><span class="ic g">→</span><span class="tx">실에서 뒤 마디(공급 쪽): ${desc(next)}</span></li>` : '')
+    + `</ul>`;
 }
 
 function route() {
-  const t = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  const raw = decodeURIComponent(location.hash.slice(1));
   window.scrollTo(0, 0);
+  if (raw === 'cal') { calPage(); document.title = '발표 일정 — 실적 레이더'; return; }
+  if (raw === 'list' || raw.startsWith('list:')) { listPage(raw.split(':')[1] || ''); document.title = '전체 회사 — 실적 레이더'; return; }
+  if (raw.startsWith('chain:')) { home(raw.slice(6)); document.title = '병목 판 — 실적 레이더'; return; }
+  if (raw.startsWith('n:')) { const k = raw.slice(2); home(k.split('/')[0]); setTimeout(() => { const el = document.getElementById('n:' + k); if (el) { el.scrollIntoView({block: 'center'}); el.classList.add('flash'); } }, 50); return; }
+  const t = raw.toUpperCase();
   if (t && C[t]) { company(C[t]); document.title = C[t].ko + ' — 실적 레이더'; }
   else { home(); document.title = '실적 레이더'; }
 }
