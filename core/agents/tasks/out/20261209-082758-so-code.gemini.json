@@ -1,0 +1,43 @@
+{
+ "id": "20261209-082758-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-082758-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-09T08:55:59+09:00",
+ "finished": "2026-12-09T08:57:12+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "아침 발행 창 보호를 위한 일감 지연 로직은 적절하나, 단순 문자열 포함 검사로 인해 의도치 않은 일감이 실행될 위험이 있습니다.",
+  "items": [
+   {
+    "where": "core/agents/tasks/run.py, morning_hold 함수",
+    "issue": "'fg', 'wind', 'fresh' 등의 단어가 단순 부분 문자열로 검사되어, 'config', 'window', 'refresh' 등의 단어가 포함된 일반 일감도 아침 창에 실행(지연 누락)될 수 있습니다.",
+    "suggest": "단순 `k in key` 대신 단어 경계나 접두사를 검사하도록 수정하세요. 예: `import re; return not any(re.search(rf'\\b{k}\\b', key) for k in MORNING_KEEP)` 또는 `id`를 `-`로 분리하여 검사.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/agents/tasks/run.py, morning_hold 함수",
+    "issue": "`now()`가 반환하는 시간의 시간대(Timezone)가 KST가 아니라면 요일(weekday)과 시간(hour) 계산이 한국 시간 05:30~08:45와 어긋나 엉뚱한 시간에 일감이 멈춥니다.",
+    "suggest": "`now()`가 KST를 반환하는지 확인하고, UTC 등 다른 시간대라면 KST로 변환 후 계산하도록 수정하세요.",
+    "severity": "high",
+    "confidence": 80
+   },
+   {
+    "where": "core/runner/jobs.json, brief-precheck 작업",
+    "issue": "`cmd`에서는 `$RUNNER_TMP/ledger`를 참조하지만, `checkouts`의 `link`는 `{tmp}/ledger`로 설정되어 있습니다. 실행기(runner)가 두 변수를 동일한 경로로 치환하지 않으면 경로를 찾지 못해 조용히 실패하거나 옛날 데이터를 읽을 수 있습니다.",
+    "suggest": "실행기 환경에서 `{tmp}`와 `$RUNNER_TMP`가 동일한 경로로 해석되는지 확인하거나, 둘 중 하나로 표기를 통일하세요.",
+    "severity": "mid",
+    "confidence": 70
+   }
+  ]
+ }
+}
