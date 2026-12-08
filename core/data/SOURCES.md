@@ -30,6 +30,7 @@
 | ETF 자금 흐름(상장좌수·순자산 변화) | 공공데이터 | 14:10 | `core/data/krx_etf/flows.json` → board.json `fund` |
 | 국내 일봉 | 야후·네이버(지금) ↔ 키움 ka10081 | 16:40 | `core/data/prices/status.json` · `kiwoom/kr_shadow.json` 일치율 |
 | 미국 일봉 | 야후(지금) ↔ 키움 usa06012 ↔ 알파카(SIP) | 06:12 / 알파카 07:52 | `core/data/prices/status.json` 일치율 |
+| 미국 상장사 기본 정보(이름·한글 이름·업종·시총·PER·EPS·이익률·소개, 1,871곳 — 12/8) | Finviz 공개 종목 쪽(구루 13F 수집기, 분기마다 + 새 종목) | 일 10:40(companies-pool) | `core/data/companies/us_profile.json` — 읽기 `companies.get()`·`name_ko()`, 최신 실적 판정용 아님 |
 | 미국 신고가·신저가·업종 수익률·순위 | 키움 | 06:20 | `core/data/kiwoom/us.json` |
 | 국내 업종·외국인·기관 수급 | 키움 | 16:30 | `core/data/kiwoom/kr_flow.json` |
 | 미국 뉴스 | 알파카 | 08:10·20:10 | 사건 장부 `alpaca_news`(비공개 그림자) · `core/data/feeds/status.json` |

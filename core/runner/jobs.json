@@ -1524,6 +1524,46 @@
    "note": "O-top100-자동갱신 덧붙임 b — 51~100위 가벼운 실적 갱신(숫자는 코드, 글 3줄만 API Batches work 등급) 틀. 지금은 --dry(보낼 요청만 찍음, 커밋 없음). 켜기는 전략실이 MU 시험(12/17) 뒤 — 켤 때 --dry를 빼고 commit·한 달 상한 $40·check_narr 통과분만 top100-work 커밋을 더함"
   },
   {
+   "name": "companies-pool",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "cron": [
+    "40 10 * * 0"
+   ],
+   "late_ok_min": 240,
+   "watch": [
+    {
+     "repo": "guru13f",
+     "paths": [
+      "pipeline/company_cache.json",
+      "data/names_ko.json"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/companies.py build --cache \"$RUNNER_TMP/guru13f/pipeline/company_cache.json\" --names \"$RUNNER_TMP/guru13f/data/names_ko.json\""
+   ],
+   "timeout_min": 5,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/data/companies"
+    ],
+    "message": "미국 상장사 기본 정보 표 {kst_date}(서버 companies-pool — guru13f 수집기 캐시 정리, 새로 받지 않음)"
+   },
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, JSON 2MB)",
+   "need_1201": "아니오",
+   "note": "석스님 12/8 21:22 \"데이터 풀에 정리 잘해놔\" — 구루 13F 수집기(guru13f pipeline/map_prices.py companies, Finviz 공개 종목 쪽)가 쌓은 company_cache.json과 한글 이름을 core/data/companies/us_profile.json 표로(읽기 core/data/companies.py). 일 10:40 + guru13f 캐시·한글 이름이 바뀌면 바로. 새로 받지 않음(받기는 13F 분기 갱신)"
+  },
+  {
    "name": "top100-alt-shadow",
    "lane": "signal",
    "repo": "top100",

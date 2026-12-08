@@ -1,28 +1,30 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-08T21:11+09:00",
+ "updated": "2026-12-08T21:35+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
   "ETF": 6,
-  "매크로·유동성": 39,
+  "매크로·유동성": 40,
   "심리·포지션": 18,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 11,
+  "실적·기업": 12,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
-  "공식": 26,
-  "그림자": 65,
+  "공식": 27,
+  "그림자": 66,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 3
  },
- "total": 104,
+ "total": 106,
  "new_today": [
-  "sheet_sync:us_sentiment"
+  "companies:us_profile",
+  "sheet_sync:us_sentiment",
+  "pool:companies"
  ],
  "blocked": [
   {
@@ -583,6 +585,52 @@
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
+  },
+  {
+   "id": "companies:us_profile",
+   "name": "1,871곳 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개, 받은 날(asof) 칸",
+   "cat": "매크로·유동성",
+   "source": "미국 상장사 기본 정보 표(2026-12-08, 석스님 \"데이터 풀에 정리 잘해놔\")",
+   "jobs": [
+    "companies-pool"
+   ],
+   "freq": "일 10:40",
+   "where": "core/data/companies/us_profile.json",
+   "hub": "core/data/companies/us_profile.json",
+   "read": "json core/data/companies/us_profile.json · 코드 core/data/companies.py (build·get·name_ko)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "guru13f",
+     "mode": "official",
+     "use": "만드는 쪽",
+     "name": "구루 13F"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "100위 밖 종목 이름·소개",
+     "name": "TOP100"
+    },
+    {
+     "app": "paper",
+     "mode": "shadow",
+     "use": "기사 속 종목 한글 이름·한 줄 소개",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "종목 이름표",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "note": "Finviz 공개 종목 쪽(구루 13F 수집기 guru13f pipeline/map_prices.py companies, 키 없음) + 한글 …",
+   "since": "2026-12-08",
+   "last": "2026-12-08 21:35",
+   "max_age_h": 171.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-08"
   },
   {
    "id": "ecos:base_rate",
@@ -2432,6 +2480,41 @@
    "first_seen": "2026-11-26"
   },
   {
+   "id": "pool:companies",
+   "name": "미국 상장사 기본 정보 표 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개(1,871곳, 받은 날 칸)",
+   "cat": "실적·기업",
+   "source": "Finviz 공개 종목 쪽(구루 13F 수집기)",
+   "jobs": [
+    "companies-pool"
+   ],
+   "where": "core/data/companies/us_profile.json",
+   "read": "core/data/companies.py get(['MU']) · name_ko('MU')",
+   "status": "공식",
+   "apps": [
+    {
+     "app": "guru13f",
+     "name": "구루 13F"
+    },
+    {
+     "app": "top100",
+     "name": "TOP100"
+    },
+    {
+     "app": "paper",
+     "name": "Paper·SEOKONOMY"
+    },
+    {
+     "app": "bridge",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "since": "2026-12-08",
+   "freq": "일 10:40",
+   "max_age_h": 171.0,
+   "fresh": "?",
+   "first_seen": "2026-12-08"
+  },
+  {
    "id": "symbols:keys",
    "name": "공통 종목 키(시총 100위 + 모델 ETF, axis·CIK)",
    "cat": "실적·기업",
@@ -2737,7 +2820,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 20:36",
+   "last": "2026-12-08 21:33",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"

@@ -15,6 +15,7 @@
 
 ## 읽는 법 (앱은 원천을 직접 부르지 않고 풀만 읽는다)
 - 시세: `core/data/prices.py` `get_daily` · `get_quote` — 규칙 `PRICES.md`
+- 미국 상장사 기본 정보·한글 이름: `core/data/companies.py` `get([...])` · `name_ko(t)` — 표 `companies/us_profile.json`(받은 날 asof 칸, 최신 실적은 TOP100 표·레이더·series:sec)
 - 지표·사건·일정(서버 장부): `core/data/ledger.py` `get_series` · `get_events` · `get_calendar` — 규칙 `LEDGER.md`
 - 소화 카드·묶음: `core/data/digest.py` `get_digest` · `mark_used`
 - 토스·한투: `core/toss/read.py` `load('<종류>')`만

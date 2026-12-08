@@ -9,6 +9,7 @@
     "archive": "드라이브 AI/원장 보관/금융/<YYYY>/<MM>/prices.csv.gz · intraday.jsonl.gz (매달 1일 03:30, 확인 뒤 서버에서 지움)"
   },
   "sources": {
+    "companies": {"name": "미국 상장사 기본 정보 표(2026-12-08, 석스님 \"데이터 풀에 정리 잘해놔\")", "code": "core/data/companies.py (build·get·name_ko)", "keys": [], "hub": "core/data/companies/us_profile.json", "job": "companies-pool 일 10:40 + guru13f 캐시가 바뀌면", "feeds": {"us_profile": {"src": "Finviz 공개 종목 쪽(구루 13F 수집기 guru13f pipeline/map_prices.py companies, 키 없음) + 한글 이름 guru13f data/names_ko.json", "what": "1,871곳 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개, 받은 날(asof) 칸"}}, "consumers": {"guru13f": {"mode": "official", "use": "만드는 쪽"}, "top100": {"mode": "shadow", "use": "100위 밖 종목 이름·소개"}, "paper": {"mode": "shadow", "use": "기사 속 종목 한글 이름·한 줄 소개"}, "bridge": {"mode": "shadow", "use": "종목 이름표"}}},
     "macro_us": {
       "name": "미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03)",
       "code": "core/data/macro_us.py (series·odds)",
