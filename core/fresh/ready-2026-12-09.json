@@ -3,7 +3,7 @@
  "us_date": "2026-12-08",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-09 08:10 KST",
+ "made": "2026-12-09 08:18 KST",
  "items": [
   {
    "id": "tg",
@@ -133,13 +133,12 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "bad",
-   "detail": "us_expect 20261207(기대 2026-12-08)",
+   "status": "ok",
+   "detail": "us_expect 20261208 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock",
-   "retried": "08:10"
+   "used_by": "stock"
   },
   {
    "id": "px:top100",
@@ -220,10 +219,16 @@
    "at": "08:10",
    "mode": "retry",
    "summary": "bad 2 · late 3 · ok 13"
+  },
+  {
+   "at": "08:18",
+   "mode": "audit",
+   "summary": "bad 1 · late 3 · ok 14"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "bad 2 · late 3 · ok 13"
+ "summary": "bad 1 · late 3 · ok 14",
+ "letter": "core/signal/hq/inbox/20261209-0818-아침점검.md"
 }
