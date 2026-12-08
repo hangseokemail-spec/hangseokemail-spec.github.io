@@ -18,6 +18,9 @@
   txt = CA.call(m, '추출', 'work', [SYSTEM], [(묶음, True), '질문'], max_tokens=8000)
   out = CA.batch(m, [(cid, label, 'work', [SYSTEM], [블록], 4000), ...])   # {cid: 글 또는 None}
   CA.ask('radar', 'monthly', 'work', SYSTEM, USER)          # 한 번 부르고 글만
+  배치표(core/agents/routing.json, 12/9 B): p = CA.route('digest_classify', 카드id) → p['seats']에 claude_api가 있으면 이 통로,
+  아니면 그 자리(제미나이 등 — 일감 통로 req에 "job")로. CA.call(m, 라벨, None, …, job='digest_classify', key=카드id)는 배치표의
+  claude_api 등급으로 부르고 장부에 rjob·slot을 남긴다(성적표 core/tools/routing_review.py가 job×자리로 묶음).
 쓰는 법(명령):
   python3 core/tools/claude_api.py status        # 이번 달 키별·오늘 합계, 다음 호출이 쓸 키
   python3 core/tools/claude_api.py ping [등급]    # 아주 짧은 시험 호출(기본 fast, 1센트 안)
@@ -301,6 +304,7 @@ class Meter:
     def __init__(self, app, job, target='', ledger=True, alerts=True, bucket=None):
         self.alerts, self.bucket = alerts, bucket
         self.app, self.job, self.target, self.ledger = app, job, target, ledger
+        self.route = None   # 배치표 기록 {'rjob': routing job, 'slot': primary|alt|fixed} — call(job=…)·일감 통로가 채움
         self.calls, self.notes = [], []
         self.started = now()
 
@@ -314,8 +318,11 @@ class Meter:
         self.calls.append(c)
         if self.ledger:
             try:
-                _write_row({'at': now().isoformat(timespec='seconds'), 'app': self.app, 'job': self.job, 'label': str(label)[:60],
-                            'model': model, 'key': key, 'bucket': self.bucket, 'batch': batch, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)})
+                row = {'at': now().isoformat(timespec='seconds'), 'app': self.app, 'job': self.job, 'label': str(label)[:60],
+                       'model': model, 'key': key, 'bucket': self.bucket, 'batch': batch, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)}
+                if self.route and self.route.get('rjob'):
+                    row.update({'rjob': self.route['rjob'], 'slot': self.route.get('slot') or 'fixed'})
+                _write_row(row)
                 if self.alerts:
                     _check_alerts()
             except Exception as e:
@@ -406,10 +413,50 @@ def _think_variants(model, max_tokens, think_budget):
     return order
 
 
-def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None):
+def route(job, key=None):
+    """배치표(core/agents/routing.json) — 이 job·key가 갈 자리. {'slot','target','seats',…} 또는 None. 약 1/3은 후보(alt)."""
+    try:
+        sys.path.insert(0, HERE)
+        import routing as R
+        return R.pick(job, key)
+    except Exception:
+        return None
+
+
+def _route_tier(meter, job, key):
+    """job의 claude_api 자리 등급(고른 칸 먼저, 없으면 다른 칸) → meter.route에 rjob·slot. 등급이 없으면 None."""
+    p = route(job, key)
+    if not p:
+        meter.route = {'rjob': job, 'slot': 'fixed'}
+        return None
+    try:
+        import routing as R
+        cfg = R.load()
+        j = (cfg.get('jobs') or {}).get(job) or {}
+        order = [p['slot']] + [x for x in ('primary', 'alt') if x != p['slot']]
+        for slot in order:
+            for st in R.seats(j.get(slot)):
+                if st['company'] == 'claude_api':
+                    meter.route = {'rjob': job, 'slot': slot, 'picked': p['slot']}
+                    return st.get('model') or 'work'
+    except Exception:
+        pass
+    meter.route = {'rjob': job, 'slot': 'other', 'picked': p['slot']}
+    return None
+
+
+def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None,
+         job=None, key=None):
     """바로 부르기(스트리밍). 답 글을 돌려준다. model은 등급 이름('work') 또는 모델 id.
     과부하·한도는 기다렸다 다시, 크레딧 오류는 다른 키로, 생각하기 방식이 안 맞으면 다음 방식으로.
-    bucket(예산판 칸)을 꼭 준다 — 안 주면 meter.bucket. model=None이면 칸 등급."""
+    bucket(예산판 칸)을 꼭 준다 — 안 주면 meter.bucket. model=None이면 칸 등급.
+    job(배치표 job 이름)을 주면: model이 None·'auto'일 때 배치표의 claude_api 등급을 쓰고, 장부에 rjob·slot을 남긴다."""
+    if job:
+        t = _route_tier(meter, job, key)
+        if model in (None, 'auto') and t:
+            model = t
+    if model == 'auto':
+        model = None
     if bucket:
         meter.bucket = bucket
     model, note = plan_call(model, meter.bucket)
@@ -465,9 +512,10 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
     raise RuntimeError(f'{label}: 호출 실패')
 
 
-def ask(app, job, model, system, user, max_tokens=2500, urgent=False, timeout=180, tries=3, bucket=None):
-    """한 번 부르고 글만 돌려준다(장부는 자동)."""
-    return call(Meter(app, job, bucket=bucket), job, model, system, [user], max_tokens=max_tokens, urgent=urgent, timeout=timeout, tries=tries)
+def ask(app, job, model, system, user, max_tokens=2500, urgent=False, timeout=180, tries=3, bucket=None, route_job=None, key=None):
+    """한 번 부르고 글만 돌려준다(장부는 자동). route_job: 배치표 job(장부에 rjob·slot, model None이면 배치표 등급)."""
+    return call(Meter(app, job, bucket=bucket), job, model, system, [user], max_tokens=max_tokens, urgent=urgent, timeout=timeout, tries=tries,
+                job=route_job, key=key)
 
 
 # ───────────────────────── 배치(반값) ─────────────────────────

@@ -8,6 +8,8 @@
 규칙(원본 core/projects/hq.md 공통 규칙 '다른 두 상위 모델을 동료로'·'두 번째 시각'):
 - 기본으로 GPT·제미나이 둘 다에게 보낸다(배치표 core/agents/routing.json — kind → job → primary). GPT 자리는 그 job의
   until_gpt(없으면 2026-12-20)까지 — 12/21부터는 그 job의 alt(제미나이 등)로 넘긴다. --to 로 직접 고를 수 있다.
+- 약 1/3은 그 job의 alt(후보 — 예 code_review는 gemini:carbon)로 보내 비교 표본을 만든다(12/9 05:25 석스님 "그 회사 그 모델이 잘하는지
+  체크해서 … 교체해"). 일감 id로 정해져 다시 물어도 같은 쪽. req·판정 장부에 job·slot·seat → 서버 routing-review(일 09:40)가 성적으로 교체.
 - 한 번만 묻는다. 동료마다 의견 → 클로드가 동료별로 '채택·부분·버림' → 끝. 되묻거나 반박하지 않는다(사실 오류 지적만 원출처로 확인).
 - 기다리느라 일을 멈추지 않는다 — 기한(--until)까지 온 것만으로 간다(늦은 쪽 없이도).
 - 보내지 않는 것: 키·비밀번호·보유 종목·비중·계좌, 법률·건강·가족 사안 본문, 비공개 저장소의 개인 기록.
@@ -184,6 +186,25 @@ def peers(kind, today=None):
     return job, (who or ['gemini'])
 
 
+def route_peers(kind, key):
+    """배치표 pick(core/tools/routing.py — 약 1/3 후보) → (job, 동료, slot, target, 제미나이 모델). 배치표가 없으면 peers()."""
+    job = KIND_JOB.get(kind)
+    p = None
+    if job:
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import routing as R
+            p = R.pick(job, key, only_runnable=True)
+        except Exception:  # noqa: BLE001
+            p = None
+    who = [st['company'] for st in (p or {}).get('seats') or [] if st['company'] in PEERS]
+    if not p or not who:
+        job, who = peers(kind)
+        return job, who, None, None, None
+    model = next((st['model'] for st in p['seats'] if st['company'] == 'gemini' and st.get('model')), None)
+    return job, list(dict.fromkeys(who)), p['slot'], p['target'], model
+
+
 def push_req(p, rid):
     """--push: 일감 한 장만 커밋·올림(다른 바뀐 파일은 건드리지 않음)."""
     rel = os.path.relpath(p, ROOT)
@@ -214,16 +235,21 @@ def cmd_ask():
     body = material()
     if not body.strip():
         print('검토할 자료 없음(--diff · --src · 문서 경로 · --order)'); return 1
-    job, who = peers(kind)
+    job, who, slot, target, gmodel = route_peers(kind, rid)
     if arg('--to'):
         who = [w for w in arg('--to').replace(' ', '').split(',') if w in PEERS + ('claude',)] or who
+        slot, target, gmodel = 'fixed', None, None
     note = arg('--note')
     if note:
         check_secret(note)
     req = {'id': rid, 'to': who, 'rules': 'review', 'kind': kind, 'job': job, 'want': 'json', 'timeout_min': int(arg('--timeout', '15')),
+           'slot': slot or 'fixed', 'target': target,
            'title': f'두 번째 시각({kind}) {rid}', 'use': '클로드 결과물 검토 — 최종 판단은 클로드',
            'prompt': COMMON + GUIDE[kind] + (f'\n\n[클로드가 한 일 한 줄] {note}' if note else '') + '\n\n' + body,
            'due': arg('--until'), 'made': now().isoformat(timespec='minutes')}
+    if gmodel:
+        req['model'] = gmodel   # 제미나이 자리 모델(예 carbon) — run.py gemini_model이 agy 이름으로
+    req = {k: v for k, v in req.items() if v is not None}
     os.makedirs(REQ, exist_ok=True)
     p = os.path.join(REQ, f'{rid}.json')
     if os.path.exists(p):
@@ -231,7 +257,7 @@ def cmd_ask():
     with open(p + '.tmp', 'w', encoding='utf-8') as f:
         json.dump(req, f, ensure_ascii=False, indent=1)
     os.replace(p + '.tmp', p)
-    print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 · 동료 {"+".join(who)}(job {job or "-"})')
+    print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 · 동료 {"+".join(who)}(job {job or "-"} · {req.get("slot")}{" " + target if target else ""})')
     if '--push' in A:
         return push_req(p, rid)
     print('커밋·푸시하면 서버가 1~2분 안에 돌림')
@@ -301,6 +327,16 @@ def cmd_show():
     return 0
 
 
+def seat_name(who, model):
+    """판정 장부 자리 이름(예 gemini:carbon·gpt) — 배치표 성적표(core/tools/routing_review.py)가 job×자리로 묶는다."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import routing as R
+        return R.seat_of_result(who, model)
+    except Exception:  # noqa: BLE001
+        return who
+
+
 def cmd_decide():
     rid, verdict = arg('--id'), arg('--verdict')
     if not rid:
@@ -319,7 +355,8 @@ def cmd_decide():
     for w in targets:
         meta = jload(res_path(rid, w), {}) or {}
         row = {'at': now().isoformat(timespec='minutes'), 'id': rid, 'who': w, 'model': meta.get('model'), 'route': meta.get('route'),
-               'kind': req.get('kind'), 'job': req.get('job'), 'verdict': verdict, 'took': arg('--took', ''), 'left': arg('--left', '')}
+               'kind': req.get('kind'), 'job': req.get('job'), 'slot': req.get('slot'), 'seat': seat_name(w, meta.get('model')),
+               'verdict': verdict, 'took': arg('--took', ''), 'left': arg('--left', '')}
         with open(LOG, 'a', encoding='utf-8') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
         if w != 'gpt' and os.path.exists(ev):  # 효과 장부는 Antigravity 몫(제미나이·Claude)만 — GPT는 위 장부의 who로 센다

@@ -7,7 +7,9 @@
   "error_rate_max": 0.2,
   "late_rate_max": 0.2,
   "cost_note": "같은 품질이면 구독(제미나이·GPT) > API 달러 > 세션",
-  "how": "후보(alt)와 번갈아 일부(약 1/3)를 보내 비교 표본을 늘 만든다. 채택률이 alt보다 15%p 넘게 낮거나 오류·늦음 20% 넘으면 primary와 alt를 바꾸고 바꾼 기록을 log에 한 줄 + 일요일 보고에 한 줄. GPT는 2026-12-21부터 자리 없음 — 그 전에 자동으로 alt로 넘김."
+  "how": "후보(alt)와 번갈아 일부(약 1/3)를 보내 비교 표본을 늘 만든다. 채택률이 alt보다 15%p 넘게 낮거나 오류·늦음 20% 넘으면 primary와 alt를 바꾸고 바꾼 기록을 log에 한 줄 + 일요일 보고에 한 줄. GPT는 2026-12-21부터 자리 없음 — 그 전에 자동으로 alt로 넘김.",
+  "alt_share": 0.33,
+  "alt_share_note": "후보(alt)로 보내는 몫 — 일감 id로 정해 다시 돌려도 같은 쪽(core/tools/routing.py pick). 교체 뒤에는 그 job의 새 표본만 본다(routing_review.py)."
  },
  "jobs": {
   "digest_classify": {

@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 05:45 KST",
+ "updated": "2026-12-09 05:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9202,6 +9202,43 @@
    "mem_src": "추정(표준 라이브러리, API 3번)",
    "need_1201": "아니오",
    "note": "hq 일감 20261209-0540 'agy 제미나이 모델 고르기'(B 12/9): 시험 장부 core/agents/tasks/trials/<id>.json이 채점 전이면 — 결과가 덜 왔으면 MODELS.md 표를 '기다림'으로 갱신하고 25분마다 agent-tasks를 깨움(kick/agent-tasks.txt), 다 오면 코드 채점 + 클로드 블라인드 채점(claude_api work·칸 misc, 과목당 1번) → MODELS.md 표·models.json kind_default(과목 1등). 할 일 없으면 skip_if로 기록 없이 건너뜀. 새 시험은 model_trial.py make 후 푸시"
+  },
+  {
+   "name": "routing-review",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 9 * * 0"
+   ],
+   "once": "2026-12-21T00:20",
+   "once_until": "2026-12-21T12:00",
+   "late_ok_min": 300,
+   "watch": [
+    {
+     "paths": [
+      "core/runner/kick/routing-review.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/routing_review.py --apply"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/routing.json",
+     "core/ops/usage",
+     "core/signal/hq/inbox"
+    ],
+    "message": "배치표 성적표·교체 {kst_date} {kst_hm}(서버 routing-review)"
+   },
+   "where": "server",
+   "where_why": "서버가 장부(일감 결과·판정·API 장부)를 모아 주 1회 — 토큰 0",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "hq 일감 20261209-0540 '배치표 성적교체'(B 12/9) — 석스님 12/9 05:25 \"그 회사 그 모델이 잘하는지 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체\". 일요일 09:40(usage-weekly 10:00 앞): _eval·err·second_opinion·gemini_eval·API 장부를 job×자리로 묶어 채택률·오류·늦음·달러 표 → switch_rule 넘으면 primary↔alt 교체·log 한 줄·hq 편지, 보고 core/ops/usage/routing-<주>.md(일요일 보고가 붙임). until_gpt 지나면 GPT 자리를 alt로(once 12/21 00:20). 다시는 kick/routing-review.txt"
   }
  ],
  "server": {

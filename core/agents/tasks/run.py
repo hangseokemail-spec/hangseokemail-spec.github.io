@@ -5,6 +5,8 @@ req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌�
             "want": "json"|"md", "not_before": "2026-12-08T06:20+09:00"(선택), "timeout_min": 20(선택)}
   제미나이 줄: "model": "neon"|"carbon"|"hydrogen"|"orchestrator"|"gemini-4-…"(선택 — 없으면 kind로 models.json 기본값), "effort": "low"|"medium"|"high"|"xhigh"(선택),
             "kind": "summary"|"code"|"web"|"research"…(선택), "api_fallback": false(선택 — CLI가 안 돼도 API로 안 넘김, 모델 시험용)
+  배치표: "job": "code_review"|"digest_classify"|…(core/agents/routing.json) — to가 없거나 "auto"면 배치표가 to·model을 정한다(약 1/3은 후보 alt,
+            결과·장부에 job·slot·seat). claude_api 자리는 to "api"(서버 Claude API, core/tools/claude_api.py — 칸 bucket은 job으로).
   D줄(to: claude)만: "model": "opus"|"sonnet"|"claude-…"(선택, 기본 Opus high), "effort": "low"|"medium"|"high"(선택),
             "files": ["허브 기준 상대 경로", …](선택 — 읽기 전용 사본 폴더에 복사·짧으면 본문도 붙임), "fallback": false(선택 — 제미나이로 안 넘김)
 - Gemini = agy CLI 먼저(모델은 req model > kind 기본값 core/agents/tasks/models.json — 12/9 석스님 '제미나이 4 계열을 일마다'), 안 되면 API + google_search. GPT = Codex CLI 읽기 전용 + 웹 검색 + 마지막 답.
@@ -20,6 +22,7 @@ import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, th
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))  # routing.py(배치표)·claude_api.py
 REQ, OUT = os.path.join(HERE, 'req'), os.path.join(HERE, 'out')
 KST = dt.timezone(dt.timedelta(hours=9))
 GEM_BASE = 'https://generativelanguage.googleapis.com/v1beta'
@@ -479,6 +482,62 @@ def run_gemini(prompt, want, timeout_s, model=None, api_ok=True, strict=False):
     return res
 
 
+# ───────────── 서버 Claude API 줄(to: "api" — 배치표 claude_api 자리, 12/9 B) ─────────────
+def run_api(req, want, timeout_s):
+    """claude_api.call 한 번(등급 req api_tier, 칸 req bucket 또는 job → routing.bucket). 키·예산은 claude_api가 지킨다."""
+    try:
+        import claude_api as CA
+        import routing as R
+    except Exception as e:
+        return {'error': f'claude_api 못 부름: {type(e).__name__}'}
+    tier = req.get('api_tier') or 'work'
+    bucket = req.get('bucket') or (R.bucket(req['job']) if req.get('job') else 'misc')
+    m = CA.Meter('agent-tasks', req.get('job') or 'task', target=req['id'], bucket=bucket)
+    m.route = {'rjob': req.get('job'), 'slot': req.get('slot')}
+    try:
+        txt = CA.call(m, (req.get('title') or req['id'])[:60], tier, ['너는 Seoks 일감 통로의 일꾼이다. 지시와 규칙을 그대로 따르고, 마지막 답만 낸다.'],
+                      [full_prompt(req)], max_tokens=int(req.get('max_tokens') or 8000), tries=3, timeout=int(min(timeout_s, 900)), bucket=bucket)
+    except Exception as e:
+        return {'error': f'API {type(e).__name__}: {str(e)[:200]}'}
+    model = m.calls[-1]['model'] if m.calls else tier
+    extra = {'model': f'claude_api:{model}', 'route': f'api({tier}·{bucket})', 'usd': m.usd,
+             'usage': {'total_tokens': sum((c.get('in') or 0) + (c.get('out') or 0) for c in m.calls)}}
+    if want == 'json':
+        data = jfrom(txt)
+        return dict(extra, data=data) if data is not None else {'error': 'API: JSON 없음'}
+    return dict(extra, text=txt.strip()) if (txt or '').strip() else {'error': 'API: 빈 답'}
+
+
+def route_req(req):
+    """job이 있고 to가 없거나 "auto"면 배치표로 to·model·api 등급을 정한다(같은 id면 늘 같은 쪽). 결과 메타에 slot·target."""
+    try:
+        import routing as R
+        p = R.pick(req['job'], req['id'], only_runnable=True)
+    except Exception as e:
+        p = None
+        req['route_why'] = f'배치표 못 읽음({type(e).__name__})'
+    if not p or not p.get('seats'):
+        req['to'] = 'gemini'
+        req['route_why'] = req.get('route_why') or f"배치표에 돌릴 자리 없음(job {req['job']}) → 제미나이"
+        return req
+    to = []
+    for st in p['seats']:
+        c = st['company']
+        if c == 'gpt':
+            to.append('gpt')
+        elif c == 'gemini':
+            to.append('gemini')
+            if st.get('model') and not req.get('model'):
+                req['model'] = st['model']
+        elif c == 'claude_api':
+            to.append('api')
+            req.setdefault('api_tier', st.get('model') or 'work')
+        elif c == 'agy_claude':
+            to.append('claude')
+    req.update({'to': list(dict.fromkeys(to)) or 'gemini', 'slot': p['slot'], 'target': p['target'], 'route_why': p['why']})
+    return req
+
+
 # ───────────── 쓰기·올리기 ─────────────
 def out_path(rid, who, want):
     return os.path.join(OUT, f'{rid}.{who}.{"json" if want == "json" else "md"}')
@@ -491,7 +550,8 @@ def err_path(rid, who):
 def write_result(req, who, res, t_start):
     rid, want = req['id'], req.get('want', 'json')
     meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
-            'kind': req.get('kind'), 'trial': req.get('trial'),
+            'kind': req.get('kind'), 'trial': req.get('trial'), 'job': req.get('job'), 'slot': req.get('slot'), 'target': req.get('target'),
+            'seat': seat_name(who, res.get('model') or ('agy:' + (gemini_model(req) or '') if who == 'gemini' else None)) if req.get('job') else None, 'usd': res.get('usd'),
             'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds')}
     meta = {k: v for k, v in meta.items() if v is not None or k in ('model', 'route', 'note')}
     if res.get('error'):
@@ -518,11 +578,21 @@ def write_result(req, who, res, t_start):
                'sec': round((now() - t_start).total_seconds()), 'tokens': u.get('total_tokens'), 'kind': req.get('kind'), 'title': req.get('title')}
         if req.get('trial'):
             row['trial'] = req['trial']
+        if req.get('job'):  # 배치표 성적표(core/tools/routing_review.py)가 job×자리로 묶는다
+            row.update({'job': req['job'], 'slot': req.get('slot') or 'fixed', 'seat': meta.get('seat'), 'usd': res.get('usd')})
         with open(os.path.join(OUT, '_eval.jsonl'), 'a', encoding='utf-8') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
     except Exception:
         pass
     return f'{rid}.{who} 끝'
+
+
+def seat_name(who, model):
+    try:
+        import routing as R
+        return R.seat_of_result(who, model)
+    except Exception:
+        return None
 
 
 def push_now(msg):
@@ -555,6 +625,8 @@ def todo():
             print(os.path.basename(p), '읽기 실패:', type(e).__name__)
             continue
         req.setdefault('id', os.path.splitext(os.path.basename(p))[0])
+        if req.get('job') and req.get('to') in (None, '', 'auto'):
+            route_req(req)
         if not req.get('prompt'):
             print(req['id'], '프롬프트 없음 — 건너뜀')
             continue
@@ -567,7 +639,7 @@ def todo():
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
-            if who not in ('gpt', 'gemini', 'claude'):
+            if who not in ('gpt', 'gemini', 'claude', 'api'):
                 print(req['id'], f'to 값 모름({who}) — 건너뜀')
                 continue
             if os.path.exists(out_path(req['id'], who, req.get('want', 'json'))):
@@ -580,7 +652,7 @@ def todo():
 
 
 def lane(who, jobs):
-    fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude}[who]
+    fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api}[who]
     for req in jobs:
         tmo = int(req.get('timeout_min', 20)) * 60
         if left() < min(tmo, 300):
@@ -589,6 +661,8 @@ def lane(who, jobs):
         t_start = now()
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'api':  # 배치표 claude_api 자리
+            res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
             res = run_gemini(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=gemini_model(req),
                              api_ok=req.get('api_fallback') is not False, strict=bool(req.get('trial')))
@@ -611,7 +685,7 @@ def main():
     if not items:
         print('할 일 없음')
         return
-    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude')}
+    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api')}
     ths = [threading.Thread(target=lane, args=(w, js)) for w, js in by.items() if js]
     for t in ths:
         t.start()
