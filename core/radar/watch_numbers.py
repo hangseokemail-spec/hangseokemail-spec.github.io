@@ -5,7 +5,7 @@
   ① 코드  sec_numbers.py(companyfacts·공동 풀) — 성장·마진·잉여현금흐름·주식보상·재고일수·매출채권일수·RPO·이연매출
           sec_ixbrl.py(10-Q·10-K 인라인 XBRL) — 부문·지역 매출·10% 고객·단기 RPO / 8-K 보도자료 표 — 10-Q 전 숫자
           보도자료 가이던스 정규식(매출 ±%, 범위, 총이익률) · 10-K 위험 요인(Item 1A) 작년 대비 새·바뀐 문단 찾기
-  ② API   claude_api.py, bucket 'earnings', 'work' 등급 — 보도자료에서 가이던스·ARR·순증 ARR·순매출유지율·큰 고객 수 문장 고르기
+  ② API   claude_api.py, bucket 'report_card'(work·batch — 12/9 전략실 자문 답: 뽑기는 report_card, earnings는 방향 분류 해석만), 'work' 등급 — 보도자료에서 가이던스·ARR·순증 ARR·순매출유지율·큰 고객 수 문장 고르기
           (원문 위치 R번호와 함께 → 코드가 원문 대조, 통과한 문장에서만 숫자를 읽음) · 새 위험 문단 한 줄 요약(비공개 메모에만)
   ③ 문턱(코드) 성장 방향 바뀜 · 총이익률·영업이익률 ±1%p · 가이던스 중간값이 직전보다 낮음 · 재고일수 +10일 · RPO−매출 격차 부호 바뀜
           · 위험 요인 새 문단 → '눈에 띈 것' 최대 3개
@@ -39,7 +39,7 @@ except Exception:  # 시험 환경
 
 KST = dt.timezone(dt.timedelta(hours=9))
 UA = os.environ.get('SEC_UA') or 'SeoksRadarPreview research contact@example.com'
-BUCKET = 'earnings'
+BUCKET = 'report_card'  # 12/9 전략실 자문 답 — 문장 뽑기는 report_card 칸
 RUNS = os.path.join(HUB, 'core', 'radar', 'api', 'runs')
 NOTABLE = os.path.join(HUB, 'core', 'radar', 'watch', 'notable.json')
 MAX_USD_RUN = 3.0        # 한 실행 상한(일감 상한 3달러)

@@ -68,7 +68,7 @@ pm = {p['metric']: p for p in picks}
 t('대조 통과 2개만 실음', note['passed'] == 2 and len(note['dropped']) == 2, note)
 t('유지율 숫자는 구절에서 코드가 읽음(118%)', pm.get('nrr', {}).get('value') == 118.0, pm.get('nrr'))
 t('큰 고객 수 512, 자리 R6으로 고침', pm.get('large_customers', {}).get('value') == 512 and pm['large_customers']['loc'] == 'R6', pm.get('large_customers'))
-t('호출은 work 등급·earnings 칸', CALLS and CALLS[0]['model'] == 'work' and CALLS[0]['bucket'] == 'earnings', CALLS)
+t('호출은 work 등급·report_card 칸', CALLS and CALLS[0]['model'] == 'work' and CALLS[0]['bucket'] == 'report_card', CALLS)
 rp = W.read_pick({'metric': 'guide_revenue', 'quote': 'revenue in the range of $1.0 billion to $1.2 billion', 'loc': 'R9'})
 t('범위 구절 → lo·hi·mid', rp and rp['lo'] == 1.0e9 and rp['hi'] == 1.2e9 and rp['mid'] == 1.1e9, rp)
 
