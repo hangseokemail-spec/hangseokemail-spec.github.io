@@ -1,0 +1,85 @@
+{
+ "id": "20261209-so-code-routing",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-so-code-routing",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T07:08:03+09:00",
+ "finished": "2026-12-09T07:12:00+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "배치표 선택·성적 집계·자동 교체 흐름은 전반적으로 깔끔하지만, 배치표가 바뀐 뒤 과거 완료된 auto 일감이 새 제공자로 대량 재실행되는 버그와 교체 직전 일감·동일 자리의 슬롯 귀속 오염 버그가 있어 적용 전 보완이 필요하다.",
+  "items": [
+   {
+    "where": "core/agents/tasks/run.py: todo() (628-648줄) · route_req()",
+    "issue": "완료된 req/<id>.json 파일이 req/에 남는 구조인데, to가 비어 있거나 'auto'인 일감은 매 실행마다 route_req()로 현재 routing.json을 다시 평가한다. 주간 교체로 primary↔alt 회사가 바뀌거나 12/21 GPT 종료가 지나면, 이미 예전 제공자로 끝난 과거 auto 일감에 새 who가 배정되고 out/<id>.<새who>.json이 없으므로 과거 일감이 일괄 재실행된다(특히 claude_api로 바뀌면 불필요한 API 과금 발생).",
+    "suggest": "todo()에서 원래 req['to']가 None/''/'auto'였던 일감은 route_req() 후 resolved_to를 구한 뒤, 다른 제공자(w not in resolved_to)의 완료 파일 out_path(rid, w, want)가 이미 하나라도 존재하면 예전 배치로 완료된 일감으로 보고 건너뛴다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/routing_review.py: collect() (109-113줄)",
+    "issue": "통계 딕셔너리 cell의 키가 (job, seat)뿐이고 slot은 최초 등장 시 한 번만 기록된다. 같은 (job, seat)가 서로 다른 slot(예: primary가 both:gpt+gemini:neon이고 alt가 gemini:neon이거나, 수동 지정·교체 전 기록이 먼저 읽힌 경우)으로 들어오면 이후 표본이 전부 첫 slot에 합쳐져 by_slot()과 decide() 판정이 왜곡된다.",
+    "suggest": "cell의 키를 (job, slot, seat)로 바꾸고, by_slot() 및 loose 집계도 (job, slot, seat) 기준으로 순회하도록 수정한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/routing_review.py: collect()의 old() 및 ①~③ 수집 (105-106줄, 117-124줄, 154-182줄)",
+    "issue": "old(job, t)가 일감 생성(배치) 시각이 아니라 완료 시각(_eval.jsonl의 at) 또는 판정 시각(second_opinion.jsonl의 at)을 교체 시각 cut[job]과 비교한다. 교체 직전에 구 primary로 배치된 일감이 교체 직후 완료되거나 나중에 판정되면 t > cut[job]을 통과해, req/장부에 저장된 옛 slot('primary') 그대로 바뀐 뒤의 새 primary 성적에 합산된다.",
+    "suggest": "req.get('made')가 있으면 parse_at(req['made'])를 우선(또는 min(t, made))으로 old(job, ...)에 넣어 교체 전 배치된 일감을 제외하고, 가능하면 현재 cfg의 R.slot_of(job, seat, cfg)와 불일치하는 옛 slot은 'other'로 처리하거나 제외한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/routing.py: seat_of_result() (159-161줄) · core/agents/tasks/run.py: run_api()/write_result() (499-508줄, 554줄) · core/tools/routing_review.py (190-191줄)",
+    "issue": "1) run_api()가 예외·JSON 없음·빈 답으로 실패할 때 model/route/usd 없이 {'error': ...}만 반환해 err.json의 seat가 api_tier(fast/judge/top)와 무관하게 모두 'claude_api:work'로 기록되고, JSON 실패/빈 답 때 실제 지출된 usd도 agent-tasks 스킵 규칙 때문에 성적표에서 누락된다. 2) seat_of_result()는 모델명에 opus/haiku/fable만 검사해 'claude_api:judge' 같은 등급 문자열이 오면 'claude_api:work'로 오분류한다. 3) routing_review.py 191줄은 seat_of_result를 쓰지 않고 인라인으로 중복 구현하면서 'fable'(top)과 .lower()를 빠뜨렸다.",
+    "suggest": "seat_of_result()에서 ':judge'/':fast'/':top'/':work' 접미사도 인식하게 고치고, run_api()의 모든 오류 반환에 model(m.calls[-1]['model'] 또는 tier)·route·usd(m.usd)를 포함하며, write_result()에서 who=='api'이고 res.get('model')이 없을 때 req.get('api_tier')로 폴백한다. routing_review.py 191줄은 R.seat_of_result('api', r.get('model')) 호출로 통일한다.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/tools/routing_review.py: gpt_handover() (242-255줄) · main() (272줄)",
+    "issue": "main()의 성적 교체는 alt가 claude_session이면 승격을 막지만, gpt_handover()는 alt에 gpt만 없으면(alt_ok) 무조건 primary로 승격시킨다. primary에 gpt가 있고 alt가 claude_session인 job은 12/21 자동 넘김 시 서버가 실행할 수 없는 claude_session이 primary가 된다. 또한 main() 272줄은 startswith('claude_session')만 막아 routing.py 54줄이 허용하는 'session' 접두사를 놓친다.",
+    "suggest": "gpt_handover()의 alt_ok와 main() 272줄 모두 any(R.runnable(s) for s in R.seats(j.get('alt'))) 조건으로 실행 가능한 자리인지 확인한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/routing.py: share() (100-104줄)",
+    "issue": "get('alt_share') or ALT_SHARE 패턴 때문에 routing.json에 후보 분산 중단을 위해 \"alt_share\": 0을 넣어도 0이 falsy로 평가되어 기본값 1/3이 그대로 적용된다.",
+    "suggest": "val = ((cfg or load()).get('switch_rule') or {}).get('alt_share')로 꺼낸 뒤 val is None일 때만 ALT_SHARE를 쓰고, 0.0 <= float(val) <= 1.0 범위로 보정한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/routing_review.py: main() (262-265줄, 308-309줄) · collect() (95줄)",
+    "issue": "1) R.load()가 JSON 오류·읽기 실패 시 조용히 {}를 반환하는데, routing_review.py --apply는 jobs가 비어 있어도 빈 성적표로 routing-<week>.md를 덮어쓰고 종료코드 0을 반환해 장애가 묻힌다. 2) --today 옵션을 지원하면서도 collect()는 since를 day가 아닌 실제 now() 기준으로 계산해 과거·미래 날짜 시뮬레이션 시 기간 창이 어긋난다.",
+    "suggest": "main()에서 cfg.get('jobs')가 비면 stderr에 오류를 출력하고 종료코드 1로 종료한다. collect(days, cfg, day=day)로 기준일을 넘겨 --today 지정 시 그 날짜 끝 시각(day + 'T23:59:59+09:00') 기준으로 since와 상한을 계산한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py: call() (454-460줄) · route() (416-423줄)",
+    "issue": "1) 하나의 Meter 인스턴스로 여러 번 call()을 호출할 때 앞 호출에 job=...을 주면 meter.route가 덮어씌워진 채 유지되어, 이어지는 job 없는 call()까지 이전 rjob/slot으로 장부에 기록된다. 2) route()가 호출될 때마다 sys.path.insert(0, HERE)를 무조건 실행해 루프 호출 시 sys.path가 무한히 커진다.",
+    "suggest": "call()에서 job이 주어질 때 prev_route = meter.route를 저장하고 try/finally로 복원해(run.py처럼 외부에서 meter.route를 미리 지정하고 job=None으로 부르는 흐름은 유지) 다른 호출로 새지 않게 한다. route()에서는 if HERE not in sys.path: 조건을 붙인다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/routing_review.py: collect() ③ 판정 수집 (154-182줄)",
+    "issue": "① _eval.jsonl과 ② err.json 수집에서는 trial 일감을 제외하지만, ③ second_opinion.jsonl·gemini_eval.jsonl 수집에서는 req.get('trial')이나 ev의 trial 여부를 검사하지 않는다. 시험(trial) 일감에 판정이 남으면 결과 수(n)는 빠지고 판정(v)만 들어가 채택률 표본이 섞인다.",
+    "suggest": "SO_LOG와 GEM_LOG 루프에서도 req.get('trial') 또는 r.get('trial')이 참이면 continue로 건너뛴다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
