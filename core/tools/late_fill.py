@@ -140,12 +140,22 @@ def req_id(day=None):
 
 
 # ── make ──
+def et_now():
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo('America/New_York'))
+    except Exception:  # noqa: BLE001
+        return dt.datetime.now(dt.timezone(dt.timedelta(hours=-5)))
+
+
 def prompt_for(asof, items, c):
     lines = []
     for sid in items:
         t = c['targets'][sid]
         lines.append(f'- series "{sid}" — {t["name"]}: {t["ask"]}. 받아 주는 출처 주소: {", ".join(t["hosts"])}')
     return (
+        f"지금은 한국 시각 {now():%Y-%m-%d %H:%M}, 미국 동부 시각 {et_now():%Y-%m-%d %H:%M}이다 — 미국 {asof} 장은 이미 끝났다"
+        f"(미 재무부 일별 수익률은 그날 장 마감 뒤 15:30~18:00 ET에 올라온다). 반드시 웹에서 직접 확인하고, 시각을 짐작해 '발표 전'이라고 하지 않는다.\n"
         f"미국 현지 날짜 {asof} 하루의 아래 지표 값을 공식·1차 출처에서 찾아라. 이 값들은 FRED에 하루 늦게 올라와 아침 판에 비어 있다.\n"
         + "\n".join(lines) + "\n\n"
         "지킬 것:\n"
@@ -174,7 +184,7 @@ def cmd_make():
     if not arg('--asof') and '--force' not in sys.argv and not (4 <= h < 9):
         print(f'아침 창(04~09시) 밖 {now():%H:%M} — 저녁에는 묻지 않음(미국 장이 아직 안 끝난 날짜를 묻게 됨)')
         return 0
-    rid = req_id()
+    rid = req_id() + (('-' + arg('--tag')) if arg('--tag') else '')
     path = os.path.join(REQ, rid + '.json')
     if os.path.exists(path) and '--force' not in sys.argv:
         print(f'이미 냄: {rid}')
@@ -191,7 +201,7 @@ def cmd_make():
     st = load(STATE, {'days': {}})
     day = st['days'].setdefault(asof, {})
     day.update({'req': rid, 'asked': want, 'asked_at': now().isoformat(timespec='minutes'),
-                'ledger': bool(L)})
+                'ledger': bool(L), 'collected': None})
     trim(st)
     save(STATE, st)
     if not want:
@@ -257,24 +267,30 @@ def out_file(rid):
     return p if os.path.exists(p) else None
 
 
+def pending(st):
+    """(asof, rid, out 경로) — 물었고 결과가 왔는데 아직 안 넣은 것."""
+    for a, d in sorted(st.get('days', {}).items()):
+        rid = d.get('req')
+        if rid and d.get('asked') and not d.get('collected'):
+            p = out_file(rid)
+            if p:
+                yield a, rid, p
+
+
 def cmd_collect():
-    day = arg('--date')
-    rid = req_id(day)
     st = load(STATE, {'days': {}})
-    asof = None
-    for a, d in st['days'].items():
-        if d.get('req') == rid:
-            asof = a
-    p = out_file(rid)
-    done = asof and st['days'][asof].get('collected')
+    todo = list(pending(st))
     if '--check' in sys.argv:  # 실행기 skip_if: 할 일 없으면 0
-        return 0 if (not p or not asof or done) else 1
-    if not p or not asof:
-        print(f'{rid}: 결과 아직 없음(또는 오늘 묻지 않음) — 할 일 없음')
+        return 0 if not todo else 1
+    if not todo:
+        print('할 일 없음(물은 일감의 결과가 아직 없거나 이미 넣음)')
         return 0
-    if done and '--force' not in sys.argv:
-        print(f'{rid}: 이미 넣음')
-        return 0
+    for asof, rid, p in todo:
+        collect_one(st, asof, rid, p)
+    return 0
+
+
+def collect_one(st, asof, rid, p):
     c = cfg()
     res = load(p, {}).get('result')
     if isinstance(res, str):
