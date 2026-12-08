@@ -1,0 +1,9 @@
+{
+ "id": "20261209-gem-gaps-top100",
+ "to": "gemini",
+ "want": "json",
+ "timeout_min": 25,
+ "title": "TOP100 빈 칸 — 한글 이름·한 줄 소개와 직원 수 원문 주소",
+ "use": "O-hq-빈칸채우기 3(B 일감 20261208-2005) — 결과는 core/tools/fill_gaps.py web이 출처 붙은 글 칸만 core/data/companies/web_facts.json에 넣음(숫자는 후보로만)",
+ "prompt": "미국 상장 TOP100 종목 중 한글 이름·소개가 비어 있는 종목: ANT (Anthropic PBC), MS (Morgan Stanley), TM (Toyota Motor Corp ADR), BHP (BHP Group Limited ADR), WELL (Welltower Inc). 각 종목마다 한국어로: name_ko = 한국 언론·증권사가 쓰는 한글 회사 이름(없으면 영문 이름을 한글로 읽은 것), what_ko = 무엇을 하는 회사인지 20자 안 명사구(예: \"아이폰·맥 제조, 서비스\", \"급식·시설 관리 서비스\"), desc_ko = 무엇을 팔아 돈을 버는지 1~2문장 해요체(예: \"아이폰 같은 스마트폰과 컴퓨터를 만들어 팔아요.\"), sector = 다음 중 하나: 기술·헬스케어·금융·경기소비재·필수소비재·산업재·에너지·유틸리티·부동산·통신·소재·ETF(Finviz 업종 분류 기준). name_ko·what_ko·desc_ko에는 숫자(매출·직원 수·순위·연도)를 넣지 않는다. sources = 그 회사 IR·SEC/거래소 공시·회사 소개 페이지 등 실제로 연 주소 1~2개(title·url). 확인 못 한 종목은 items에서 빼고 notes에 티커와 까닭을 적는다. 티커가 합병·상폐로 바뀌었으면 desc_ko 대신 notes에 적는다. 출력은 JSON 하나: {\"items\":[{\"t\":\"티커\",\"name_ko\":\"\",\"what_ko\":\"\",\"desc_ko\":\"\",\"sector\":\"\",\"sources\":[{\"title\":\"\",\"url\":\"\"}]}],\"notes\":[\"\"]} 덧붙여 TSM(Taiwan Semiconductor ADR)·TD(Toronto-Dominion Bank)·ANT(Anthropic PBC)·SPCX(Space Exploration Technologies) 네 곳은 가장 최근 연차 보고서(20-F·40-F·10-K·S-1 등)나 회사 공식 페이지에 적힌 직원 수를 그 문서 주소·기준일과 함께 \"employees\":{\"value\":숫자,\"asof\":\"YYYY-MM-DD\",\"url\":\"\",\"quote\":\"원문 한 줄\"}로 그 종목 줄에 넣는다(값은 원문에 적힌 그대로, 어림·추정 금지 — 못 찾으면 비움). ANT·SPCX는 name_ko·what_ko·desc_ko도 함께."
+}
