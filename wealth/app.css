@@ -17,6 +17,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(4vw,14px);background:var(--band);color:var(--bandink)}
 .brand{display:flex;align-items:center;gap:8px;font-size:17px}
+.brand .back{color:rgba(241,244,239,.7);text-decoration:none;font-size:14px;padding:6px 4px}.brand .back:hover{color:#fff}
+body.locked .tabs,body.locked .tools{display:none}
 .brand .lock{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(224,180,76,.18);color:var(--gold)}
 .tabs{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
 .tabs button{flex:none;border:0;background:none;color:rgba(241,244,239,.72);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}

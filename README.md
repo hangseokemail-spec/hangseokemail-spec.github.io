@@ -125,6 +125,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | ~~bios~~ (2026-11-29 폐간 — 카드 뺌) | `bios/issues/index.json` | `img/{날짜}/cover.webp` |
 | nova | `nova/editions/index.json`(`publishAt` 지나야 표시) | 호별 JSON의 `figs.cover` |
 | radar | 읽지 않음(static, 카드 문구는 projects.json) — 화면 `radar/index.html`(공개판, 어닝콜 해석은 `/api/radar/*` 잠금) | `icons/radar-cover.svg`(레이더·점·선·면, 회사·숫자 없음) |
+| wealth | 읽지 않음(static, `noAI` — 카드에 보유·숫자 없음) — 화면 `wealth/`는 Seok's Stock 계정 비밀번호로 잠김 | `icons/wealth-cover.svg`(금빛 자물쇠 + '비공개', `cover.style` 없음 = 그림 그대로) |
 | ~~question~~ (2026-11-29 폐간 — 호기심 탭·카드 뺌, /question/·/curious/ 302) | `question/data/index.json`(`stack: 6`), 링크 `/question/#/t/{id}` | 글자 표지 |
 | bioinfo·aimanual·gyeol·modum·dangol·gugutop·blockpang·omok·chilgyo·paldo·art | 읽지 않음(static) | 각 전용 SVG |
 | mongle | 읽지 않음(static) | 그림 표지 `icons/mongle-cover.svg`(앱 title.webp를 3:4로 잘라 제호를 얹음, `cover.style: plain`) |

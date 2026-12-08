@@ -683,15 +683,15 @@ function judgeHtml(j) {
 
 // ------------------------------------------------------------------ 로그인·탭
 function renderLogin() {
+  document.body.classList.add('locked');
   main.innerHTML = `<section class="card login"><h1>석스 자산관리사</h1><p class="sub">Seok's Stock과 같은 계정으로 들어가요. 개인 자료는 이 계정 비밀번호로 암호화돼 있어요.</p>
     <form id="lf"><label class="f">아이디<input id="lid" autocomplete="username"></label><label class="f" style="margin-top:8px">비밀번호<input id="lpw" type="password" autocomplete="current-password"></label>
-    <p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button><button class="btn" type="button" id="guest">둘러보기(저장 안 됨)</button></div></form></section>`;
+    <p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 들어가면 로그아웃하기 전까지 기억해요.</p></form></section>`;
   $('#lf').onsubmit = async (e) => {
     e.preventDefault(); const r = await login($('#lid').value, $('#lpw').value, true);
     if (!r.ok) { $('#lerr').hidden = false; $('#lerr').textContent = r.error; return; }
     start();
   };
-  $('#guest').onclick = () => { document.body.dataset.guest = '1'; boot(); };
 }
 function go(t) { location.hash = `#${t}`; }
 async function show(t) {
@@ -705,7 +705,7 @@ function applyMask() { const on = !!settings().hideAmounts; document.body.classL
 async function boot() {
   W = loadW(); applyMask();
   const u = currentUser();
-  $('#userBtn').textContent = u ? u.name : (document.body.dataset.guest ? '둘러보는 중' : '로그인');
+  $('#userBtn').textContent = u ? u.name : '로그인';
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };
   $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); };
   $$('.tabs button').forEach((b) => b.onclick = () => go(b.dataset.tab));
@@ -713,6 +713,7 @@ async function boot() {
   await show(location.hash.slice(1) || 'overview');
 }
 async function start() {
+  document.body.classList.remove('locked');
   main.innerHTML = '<p class="loading">시세와 금고를 여는 중…</p>';
   try { await loadUniverse(); } catch (e) { main.innerHTML = `<p class="note warn">시세 목록을 못 불러왔어요. 새로 고침해 주세요. (${esc(e.message)})</p>`; return; }
   try { AXES = await (await fetch('/core/thesis/axes.json', { cache: 'no-cache' })).json(); } catch { AXES = {}; }

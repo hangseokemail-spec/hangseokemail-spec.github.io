@@ -68,7 +68,7 @@
 | Seok's Stock | /stock/ · 가판대 카드 「전략 실험실」 = `/stock/?only=lab#backtest`(백테스트·전략 찾기 두 탭만, 로그인 창 없음 — 12/8 석스님 자료실에서 분리, 결정 고정 P-20261208-4) | 허브 `stock/` | 시세 매일(서버) |
 | TOP100 | /top100/ | top100-work(비공개) → top100(main 화면·data 갈래 자료) | 실적 레이더 보고서 갱신 월~토 10:23·22:53(상위 50), 일봉 06:52·표 시세 칸 06:40(top100-px, 공동 시세 풀)·장중 시세 서버 |
 | 구루 13F | /guru13f/ | guru13f — **구루 30곳**(12/8 석스님, 1·4·12·20분기 상위 10곳씩 + 채움, P-20261208-5) | 2·5·8·11월 18일 10:23(화면 코드 없음 — O-guru13f-1, 30곳 재구축·전달 개편은 B 일감 12/15) |
-| 석스 자산관리사(wealth, 비공개) | /wealth/ — 가판대에 안 올림·noindex | 허브 `wealth/`(화면만 — 보유·거래는 Seok's Stock 계정 금고 `ss.holdings`·`ss.wealth`, 암호화·Apps Script 동기화. Stock `js/core/*` 모듈을 그대로 import) · 방향 탭은 `core/brief/editions/*`·`core/thesis/axes.json`·`core/thesis/status.json`(논리 카드 공개판 — 이름·상태만, `core/thesis/status_public.py --ledger`) | 예약·서버 없음. 캡처·문자 읽기·판단 받기는 Stock 설정의 Claude 키로 브라우저에서(금액 안 보냄) — 12/8 석스님 "개인 자산 관리사 앱" |
+| 석스 자산관리사(wealth, 비공개) | /wealth/ — 가판대 금융 탭 잠긴 카드(12/8 15:23, 표지 자물쇠), 앱은 Stock 계정 비밀번호로 잠김·noindex | 허브 `wealth/`(화면만 — 보유·거래는 Seok's Stock 계정 금고 `ss.holdings`·`ss.wealth`, 암호화·Apps Script 동기화. Stock `js/core/*` 모듈을 그대로 import) · 방향 탭은 `core/brief/editions/*`·`core/thesis/axes.json`·`core/thesis/status.json`(논리 카드 공개판 — 이름·상태만, `core/thesis/status_public.py --ledger`) | 예약·서버 없음. 캡처·문자 읽기·판단 받기는 Stock 설정의 Claude 키로 브라우저에서(금액 안 보냄) — 12/8 석스님 "개인 자산 관리사 앱" |
 | 가판대(홈) | seoks.app/ | 허브 맨 위 | 예약 없음 — 카드 요약은 각 앱이 발행 때 직접 씀(12/2 요약 예약·설정 탭 없앰, 허브 CLAUDE.md 5절). 12/5부터 편지 `## 가판대 카드` 칸을 서버 card-sync가 자동 반영·빠지면 자동 되묻기, 호 있는 앱은 card-check(core/signal/README.md 2-1절) |
 | Nova·바이오인포·AI 사용설명서·결·오목 | /nova/(seoks.app/nova/) 등 | 각 저장소 | Nova 금 22:00 |
 | 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·데스크 마스코트) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
