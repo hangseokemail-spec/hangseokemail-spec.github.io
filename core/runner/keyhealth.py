@@ -137,7 +137,7 @@ def c_datagokr(v):  # 12/2 관세청 품목별 수출입실적(반도체 HS 8542
     got = {}
     for name, url in (('관세청', 'https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + k
                        + '&strtYymm=202509&endYymm=202509&hsSgn=8542'),
-                      ('증권상품시세', 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo?serviceKey=' + k
+                      ('증권상품시세', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo?serviceKey=' + k
                        + '&resultType=json&numOfRows=1&pageNo=1')):
         code, _, b = http(url)
         t = b.decode('utf-8', 'ignore')

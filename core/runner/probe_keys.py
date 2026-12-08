@@ -201,7 +201,21 @@ def dg_forms(v):
 
 def datagokr_retry(v):
     out = {}
-    tests = [('증권상품시세_getETFPriceInfo',
+    # 12/8 21:30 A 실행기: 새 판 주소(/service 없이 <서비스>_V2 — 주식배당 V2가 되는 것과 같은 꼴)를 먼저 본다.
+    # 옛 /service 길만 보면 활용신청이 승인돼도 '안 됨'으로 남아 dg-key-retry가 끝나지 않음
+    tests = [('증권상품시세V2_getETFPriceInfo',
+              'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
+             ('주식시세정보V2_getStockPriceInfo',
+              'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey='),
+             ('지수시세정보V2_getStockMarketIndex',
+              'https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex'
+              '?resultType=json&numOfRows=5&pageNo=1&idxNm=%EC%BD%94%EC%8A%A4%ED%94%BC&serviceKey='),
+             ('파생상품시세정보V2_getStockFuturesPriceInfo',
+              'https://apis.data.go.kr/1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo'
+              '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
+             ('증권상품시세_getETFPriceInfo',
               'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo'
               '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('주식시세정보_getStockPriceInfo',
@@ -249,7 +263,7 @@ def verdict_dg_retry(r):
         sub = {k: v for k, v in t.items() if k.startswith(pre)}
         good = [k for k, v in sub.items() if v.get('ok')]
         if good:
-            res[key] = '됨 — ' + good[0].split('_', 2)[-1] + f" (건수 {sub[good[0]].get('totalCount')}, 기준일 {sub[good[0]].get('basDt')})"
+            res[key] = '됨 — ' + good[0] + f" (건수 {sub[good[0]].get('totalCount')}, 기준일 {sub[good[0]].get('basDt')})"
             continue
         msgs = sorted({str(v.get('errMsg') or v.get('returnAuthMsg') or v.get('resultMsg') or v.get('error') or v.get('http')) for v in sub.values()})
         if any('NOT_REGISTERED' in m for m in msgs):
