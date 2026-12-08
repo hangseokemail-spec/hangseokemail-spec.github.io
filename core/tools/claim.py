@@ -56,6 +56,7 @@ def git(*a, check=True):
 
 def safe_key(k):
     k = re.sub(r"[\\/:*?\"<>|\s]+", "-", k.strip())
+    k = re.sub(r"(?i)\.md$", "", k)   # 일감 키는 파일 이름에서 .md를 뺀다(12/8 — '…md'와 '…'로 두 B 세션이 같은 일감을 잡은 일)
     if not k:
         raise SystemExit("작업키가 비었다")
     return k[:120]
@@ -108,6 +109,9 @@ def take(k, me, ttl, nogit):
     if not nogit:
         git("pull", "-q", "--rebase", "origin", "main", check=False)
     c = load(k)
+    legacy = os.path.join(DIR, safe_key(k) + ".md.json")   # 옛 '.md' 붙은 선점도 본다
+    if not alive(c) and os.path.exists(legacy):
+        c = load(k, open(legacy, encoding="utf-8").read())
     if alive(c) and c.get("by") != me:
         print(f"잡혀 있음: {c.get('by')} · {c.get('at')} ~ {c.get('until')}")
         return 1
