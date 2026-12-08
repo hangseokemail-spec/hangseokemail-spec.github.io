@@ -1,0 +1,86 @@
+{
+ "id": "b-점선면-1",
+ "to": "gemini",
+ "title": "두 번째 시각(code) b-점선면-1",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T20:13:09+09:00",
+ "finished": "2026-12-08T20:15:59+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "자동 채점기·성적표·거절 규칙의 뼈대는 깔끔하지만, 12/11 23:40 실행 시각과 by>=today·미국 장 마감 시차가 이중으로 어긋나 12/12 07:30 첫 검증이 확정 실패하는 구조적 결함이 있습니다. 그 외 날짜 파싱 미방어 크래시, ref=null 조용한 오채점, lock의 부동소수점 경계 오거절, 성적표·신뢰도 간 중복·결측 처리 불일치를 고쳐야 합니다.",
+  "items": [
+   {
+    "where": "core/tools/fusion_machine.py:130-132, core/runner/jobs.json:5672-5718",
+    "issue": "12/11 기한 예측이 12/11 23:40 KST fusion-score에서 채점되지 않아 12/12 07:30 fusion-verify-1211이 100% 실패합니다. (1) 12/11 23:40 KST 실행 시 today가 '2026-12-11'이므로 by >= today 조건에 걸려 by='2026-12-11'이 전량 스킵됩니다. (2) 조건을 by > today로 바꿔도 12/11 23:40 KST는 미 동부 12/11 09:40 AM이라 12/11 미국 종가(12/12 06:00 KST 이후 확정)가 풀에 아직 없어 no-data로 전부 스킵됩니다. 다음 fusion-score는 12/12 23:40이므로 12/12 07:30 검증은 무조건 hq로 즉시 편지 오경보를 보냅니다.",
+    "suggest": "fusion-score 실행 시각을 미국 종가·피드 수집 완료 뒤인 아침(예: 07:00~07:15 KST, today='2026-12-12'로 by < today 자연 통과)으로 옮기거나, fusion-verify-1211 실행 시각을 다음 fusion-score 이후(예: 2026-12-13T07:30)로 조정하고 KST/EST 기준일 정책을 문서·주석과 일치시키세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fusion_machine.py:91-112 (measure_at)",
+    "issue": "경계 조건 3가지가 조용한 오채점·오류·장기 대기를 일으킵니다. (1) machine_ok()가 ref·vs를 검사하지 않아 chg·rel 예측에 \"ref\": null이 들어오면 str(c['ref'])[:10]이 'None'이 되고, 문자열 비교에서 '2026-12-11' <= 'None'이 참(ASCII '2'<'N')이라 _idx가 마지막 행(i1)을 반환해 변화율 0으로 조용히 오채점됩니다(ref 키 자체가 없으면 KeyError). (2) rows[-1][0] >= by여도 시계열 시작일이 by보다 늦으면(rows[0][0] > by) _idx(rows, by)가 None을 반환해 rows[i1][1]에서 TypeError가 납니다. (3) rows[-1][0] < by 검사는 FRED 월간 지표(매월 1일 날짜 기록)에서 by='2026-12-11'일 때 12월치('2026-12-01')가 발표돼도 계속 참이라 다음 해 1월치('2027-01-01')가 나올 때까지 한 달 이상 채점이 막히며, 3일 초과 연휴에 걸린 by도 WAIT_DAYS=3에 걸립니다.",
+    "suggest": "i1 is None 검사를 추가해 ('no-data')를 반환하고, m in ('chg', 'rel')이면 c.get('ref')의 ISO 날짜 유효성을, m == 'rel'이면 c.get('vs') 존재를 먼저 검사하세요. FRED 월간/주간 계열은 마지막 관측일 >= by 대신 계열 주기별 확정 조건을 분리해 처리하세요.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/tools/fusion_machine.py:74, 140, 145 (baseline, grade_machine)",
+    "issue": "grade_machine() 루프가 measure_at()만 try/except로 감싸고 baseline(p)(L145)와 dt.date.fromisoformat(by)(L140)는 예외 방어가 없습니다. 특히 baseline() L74는 c.get('ref')가 없는 level 예측에서 p에 'ed'가 없거나 비어 있으면(기존 outcomes.jsonl 스키마는 ed 대신 at 사용) dt.date.fromisoformat('None')에서 ValueError가 발생해 fusion_score.py 전체가 크래시되며, 앞서 채점된 new 줄 저장과 trust.json·scorecard.json 갱신이 모두 중단됩니다.",
+    "suggest": "baseline()에서 ed = str(p.get('ed') or p.get('at') or '')[:10]로 폴백하고 날짜 파싱을 try/except로 감싸 실패 시 asof=str(c['by'])[:10] 등으로 폴백하세요. grade_machine()에서도 by 날짜 형식 검증과 건별 baseline() 예외 처리를 넣어 한 줄 오류가 전체 배치를 깨뜨리지 않게 하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/fusion_machine.py:241, 244 (scorecard, _week)",
+    "issue": "scorecard()가 by = str(c.get('by') or c.get('when') or g.get('at'))[:10]을 바로 _week(by)(dt.date.fromisoformat)에 넘깁니다. outcomes.jsonl의 말로 된 옛 예측(P-bridge-* 등)에 check.when이 엄격한 YYYY-MM-DD가 아닌 값(예: '12월 말', '2026-12', 'FOMC 후')이 하나라도 채점돼 있으면 ValueError로 scorecard()가 크래시되고, fusion_score.py:108-111 순서상 뒤따르는 pending.json·trust_log.jsonl 쓰기까지 모두 실패합니다.",
+    "suggest": "c.get('by'), c.get('when'), g.get('at'), today 순으로 dt.date.fromisoformat이 성공하는 첫 유효 날짜를 고르는 헬퍼 함수를 만들어 _week()에 넘기세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/lock.py:366, 378",
+    "issue": "abs(float(p['confidence']) - bs['clim']) < 0.10은 IEEE 754 부동소수점 오차 때문에 정확히 10%p 차이인 흔한 조합(0.6 - 0.5 == 0.09999999999999998, 0.7 - 0.6 == 0.09999999999999998)에서 True가 되어 정상 예측을 '10%p 안'으로 잘못 거절합니다. 또한 L366에서 confidence 타입 검사를 같은 continue에 묶어 confidence가 빠진 level 예측은 '이미 참' 거절 검사까지 건너뜁니다.",
+    "suggest": "L378을 abs(float(p['confidence']) - float(bs['clim'])) < 0.10 - 1e-9(또는 round(..., 6) < 0.10)로 수정하고, level의 persist is True 검사는 confidence 숫자 여부 검사와 분리하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fusion_machine.py:56-58 (claim_key), 123-126 (seen_keys)",
+    "issue": "claim_key()가 c.get(k, '')를 정규화 없이 이어 붙여 동일 주장이 다른 키로 갈립니다: (1) 다른 곳의 measure 기본값은 'level'인데 여기서는 ''라 생략본과 measure='level'이 다름, (2) vs가 JSON null이면 'None'이고 키가 없으면 ''임, (3) value 0과 0.0이 '0'/'0.0'으로 갈리고 by도 [:10] 절단을 안 함. 또한 L125가 dup_of가 있는 grade까지 seen_keys에 덮어써서 3번째 중복 줄의 dup_of가 원본(1번)이 아닌 2번을 가리킵니다.",
+    "suggest": "claim_key()에서 measure=c.get('measure') or 'level', vs=c.get('vs') or '', value=f'{float(c[\"value\"]):g}', by=str(c.get('by') or '')[:10]으로 정규화하고, L125는 dup_of가 없는 grade만 seen_keys.setdefault(r['claim_key'], r.get('ref'))로 등록하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/fusion_score.py:70-77",
+    "issue": "(1) trust.json 집계 루프가 grade의 dup_of와 중복 ref를 거르지 않아 scorecard.json에서는 제외한 중복 주장이 실제 과목 신뢰도 trust.json에는 중복 가산됩니다. (2) L76-77 pending 제외 조건이 not (A.machine and (p.get('check') or {}).get('series'))라, series는 있지만 op·value·by 중 하나가 빠진 예측은 grade_machine(machine_ok=False)에서도 건너뛰고 사람 pending에서도 빠져 조용히 영구 누락됩니다.",
+    "suggest": "trust.json 집계에서 g.get('dup_of')와 이미 집계한 ref를 건너뛰고, L77 조건을 not (A.machine and FM.machine_ok(p))로 바꿔 기계 채점 대상 판별과 정확히 일치시키세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/fusion_machine.py:80-83, 151, 186, 232-246",
+    "issue": "(1) level 예측에서 predict.base_of()가 persist를 못 구해 b에 'persist' 키가 없을 때 L151의 bool(b.get('persist'))가 None을 False로 간주해 가짜 persist_hit을 기록합니다. (2) scorecard() L245가 persist_hit이 없는 기존 사람 채점 줄을 0으로 채워 _cell() 전체 n으로 평균을 내므로(brier는 결측 제외), 사람 채점이 섞인 구간의 persist_hit이 실제보다 낮게 왜곡됩니다. (3) scorecard()는 grade_machine()과 달리 rehearsal:·standby 영역을 제외하지 않아 해당 영역의 사람 채점이 있으면 성적표에 섞입니다.",
+    "suggest": "'persist' in b일 때만 grade에 persist_hit을 기록하고, _cell()에서는 persist_hit is not None인 항목만으로 평균을 계산하세요. scorecard()에서도 area가 rehearsal:·standby로 시작하는 예측을 제외하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/fusion_score.py:81-84, core/tools/fusion_machine.py:276-278, 333",
+    "issue": "fusion_machine.py에 edge_to_hit()를 정의해 놓고 fusion_score.py:83에서 같은 변환식을 중복 구현했습니다(edge_to_hit은 selftest 외 호출처 없음). 더 중요하게, 주석과 분모(/ 4.0)는 edge5가 %p 단위(±2.0)임을 가정하는데 selftest L333은 -0.011을 테스트합니다. 만약 chart/db/grades.json의 edge5가 백분율(-1.1)이 아니라 소수 비율(-0.011)이라면 / 4.0 변환값이 사실상 0.5에 눌려 신뢰도 변별력이 사라집니다.",
+    "suggest": "chart/db/grades.json의 실제 edge5 스케일(%p vs 소수 비율)을 확인해 분모(4.0 vs 0.04)를 맞추고, fusion_score.py가 edge_to_hit() 한 곳만 호출하도록 통합하세요.",
+    "severity": "mid",
+    "confidence": 72
+   },
+   {
+    "where": "core/brief/tools/lock.py:371-372, core/tools/fusion_machine.py:157-160",
+    "issue": "(1) lock.py L371의 except Exception: bs = None은 클라우드에 풀이 없는 상황뿐 아니라 base_of 내부 버그나 날짜 오류까지 warn 없이 조용히 통과시킵니다. (2) fusion_machine.py L158은 기존 outcomes.jsonl의 마지막 바이트가 개행(\\n)인지 확인하지 않고 'a' 모드로 이어 쓰므로, 끝 개행이 없는 파일에 붙으면 두 JSON이 한 줄로 합쳐져 lines()의 except ValueError: pass가 두 줄을 모두 조용히 버립니다.",
+    "suggest": "lock.py에서는 풀 경로 부재와 일반 예외를 구분하거나 예외 시 warn에 기록하세요. grade_machine()은 기존 파일이 비어 있지 않고 끝 바이트가 b'\\n'이 아니면 '\\n'을 먼저 쓴 뒤 새 grade 줄을 append하세요.",
+    "severity": "low",
+    "confidence": 82
+   }
+  ]
+ }
+}
