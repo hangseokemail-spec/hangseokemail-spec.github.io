@@ -1,0 +1,28 @@
+{
+ "id": "20261208-gem-pc-1207",
+ "to": "gemini",
+ "title": "Cboe Put/Call 12/7 마감치",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "started": "2026-12-08T18:15:36+09:00",
+ "finished": "2026-12-08T18:17:00+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "date": "2026-12-07",
+  "total": 0.92,
+  "equity": 0.6,
+  "index": 1.03,
+  "latest": {
+   "date": "2026-12-07",
+   "total": 0.92
+  },
+  "sources": [
+   {
+    "name": "Cboe U.S. Options Daily Market Statistics",
+    "date": "2026-12-07",
+    "url": "https://www.cboe.com/us/options/market_statistics/daily/"
+   }
+  ]
+ }
+}
