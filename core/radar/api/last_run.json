@@ -1,96 +1,103 @@
 {
- "at": "2026-12-09T01:16:27+09:00",
+ "at": "2026-12-09T02:47:35+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-09-02-AVGO",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1268,
-   "sec": 51.3
-  },
-  {
-   "key": "2026-09-10-ORCL",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1195,
-   "sec": 44.7
-  },
-  {
-   "key": "2026-09-30-MU",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1067,
-   "sec": 45.3
-  },
-  {
    "key": "2026-10-14-ASML",
-   "failed": true
-  },
-  {
-   "key": "2026-10-15-TSM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1215,
+   "usd": 0.1188,
+   "sec": 42.9
+  },
+  {
+   "key": "2026-12-01-NTAP",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1313,
+   "sec": 47.5
+  },
+  {
+   "key": "2026-10-21-LRCX",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1266,
    "sec": 44.1
   },
   {
-   "key": "2026-10-21-NEE",
+   "key": "2026-10-21-META",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1327,
-   "sec": 47.8
+   "usd": 0.128,
+   "sec": 49.2
   },
   {
-   "key": "2026-10-28-APH",
+   "key": "2026-10-27-SKHY",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.139,
-   "sec": 51.5
+   "usd": 0.1161,
+   "sec": 47.4
   },
   {
-   "key": "2026-11-24-DELL",
+   "key": "2026-10-28-GEV",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.132,
-   "sec": 49.3
+   "usd": 0.1384,
+   "sec": 47.9
+  },
+  {
+   "key": "2026-10-29-INTC",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1561,
+   "sec": 65.9
+  },
+  {
+   "key": "2026-11-03-ANET",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1365,
+   "sec": 47.7
   }
  ],
  "stop": "",
- "day_usd": 0.992,
- "month_usd": 1.401,
+ "day_usd": 2.044,
+ "month_usd": 2.453,
  "summary": {
-  "cards": 7,
+  "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.125,
-  "sec_per_card": 47.7
+  "usd_per_card": 0.131,
+  "sec_per_card": 49.1
  }
 }

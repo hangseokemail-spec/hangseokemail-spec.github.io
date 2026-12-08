@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-09T02:41:45+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-01-NTAP",
+ "usd": 0.1313,
+ "sec": 47.5,
+ "tokens_in": 21172,
+ "tokens_out": 6975,
+ "tokens": {
+  "in": 1573,
+  "out": 6975,
+  "cache_write": 18105,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "NTAP 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 106,
+   "out": 5973,
+   "cache_write": 18105,
+   "cache_read": 870,
+   "usd": 0.1053
+  },
+  {
+   "label": "NTAP 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1467,
+   "out": 1002,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.026
+  }
+ ]
+}
