@@ -2,12 +2,17 @@
    읽는 곳: ../core/seokonomy/issues/index.json {issues:[{issue,date,headline,summary,reading,range}]} → ../core/seokonomy/issues/<토>.json
    호 원고 칸(S1 3절, 12/10까지 '선택'): story{one,threads[{title,path[],text,react[]}],eye{right[],wrong[],why},window[]} ·
    depth{axes_table[],industry{},report{},street_map[{sector,up,hold,down}],probe{},f13,balance} · verdict{axes[{axis,move,dist,evidence[]}],contra{text,would_show}} ·
-   next{sectors[{name,why,frame,break,leader}],swap,watch[],preds[]} · nums{}. 칸이 없으면 그 칸째 숨긴다. 첫 호 전에는 빈 틀(표지 한 장)만. */
+   next{sectors[{name,why,frame,break,leader}],swap,watch[],preds[]} · nums{}. 칸이 없으면 그 칸째 숨긴다. 첫 호 전에는 빈 틀(표지 한 장)만.
+   12/8 B 실행기(PLAN 1·3절, 계약 2판 13절): story.delta[3](바뀐 것 3 — 편집장) · depth.indepth{q,claim,chain[{num,why,src}],contra{text,nums},decides[{what,when}],means}
+   (이번 주의 면 — Depth 맨 위) · depth.street{conclusions[3],split[],moved[],vs_ours,blind,reads[]}(옛 증권가 종합 — 있으면) · verdict.locked(잠금 자리 — 1호는 숨김).
+   숫자 성적표·증권가 집계 표는 서버 표 ../core/seokonomy/week/<토>-tables.json을 화면이 직접 읽는다(코드 칸 — AI가 숫자를 쓰지 않음, 없으면 숨김). */
 const ISS = '../core/seokonomy/issues/';
 const AXK = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const MOVE = {strong: '강해짐', same: '그대로', weak: '약해짐'};
+const ODK = {'hike50+': '50bp 이상 인상', hike25: '25bp 인상', hold: '동결', cut25: '25bp 인하', 'cut50+': '50bp 이상 인하', yes: '예', no: '아니오'};
 const T = s => s == null ? '' : String(s);
-let IDX = null; const CACHE = {};
+let IDX = null; const CACHE = {}, TBL = {};
+const WK = '../core/seokonomy/week/';
 const box = (h, body) => body ? `<div class="wk-box">${h ? `<h3>${esc(h)}</h3>` : ''}${body}</div>` : '';
 const para = (x, N) => lines(x).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('');
 
@@ -16,17 +21,44 @@ function cover(iss, x) {
   return `<section class="wk-cover"><p class="mast">SEOK<i>ONOMY</i></p>
     <p class="sub">석코노미 · 토요일 주간 판정지${iss ? ` · 제${esc(iss.issue)}호 · ${esc(kdate(d))}${iss.range ? ' · ' + esc(iss.range) : ''}` : ' · 첫 호는 12월 12일(토) 10:00'}</p></section>`;
 }
+function three(x, N) {   // Story 맨 위 '3분 요약' — 한 문장(아래 머리) · 숫자 성적표(코드) · 바뀐 것 3(편집장)
+  const T0 = x._t || {}, NS = ((T0.numbers || {}).series || []).filter(r => r.last != null), OD = ((T0.numbers || {}).odds || []).filter(o => o.to != null);
+  const D = (x.story || {}).delta || [];
+  if (!NS.length && !D.length) return '';
+  const tbl = NS.length ? `<table class="board num"><thead><tr><th>한 주 숫자 성적표</th><th>지금</th><th>한 주</th></tr></thead><tbody>${NS.map(r => `<tr><td><b>${esc(r.label)}</b></td><td>${fmt(r.last, 2)}</td><td class="${r.d5 > 0 ? 'up' : r.d5 < 0 ? 'down' : ''}">${esc(r.d5_text || (r.d5 == null ? '–' : pct(r.d5, 2)))}</td></tr>`).join('')}</tbody></table>` : '';
+  const odds = OD.length ? `<p class="note">예측시장 확률 1주 전 → 지금 · ${OD.map(o => `${esc(o.title || o.key)} '${esc(ODK[o.top] || o.top || '')}' ${o.from == null ? '–' : Math.round(o.from * 100) + '%'} → ${Math.round(o.to * 100)}%`).join(' · ')}</p>` : '';
+  const dl = D.length ? `<h3>지난주와 달라진 것</h3><ul class="bf-todo">${D.slice(0, 3).map(d => `<li>${fillNums(T(d.text || d), N)}</li>`).join('')}</ul>` : '';
+  return `<h2 class="sec">3분 요약 <small>숫자는 코드가 풀에서${T0.asof ? ' · ' + esc(sdate(T0.asof)) + ' 마감' : ''}</small></h2>${box('', tbl + odds + dl)}`;
+}
 function story(x, N) {
   const S = x.story || {}, E = S.eye || {};
-  return `${S.one ? `<p class="bf-kick" style="margin-top:22px">이번 주를 한 문장으로</p><h1 class="head">${fillNums(S.one, N)}</h1>` : ''}
+  return `${S.one ? `<p class="bf-kick" style="margin-top:22px">이번 주를 한 문장으로</p><h1 class="head">${fillNums(S.one, N)}</h1>` : ''}${three(x, N)}
     ${(S.threads || []).length ? `<h2 class="sec">이야기 지도 <small>크게 움직인 실 · 매크로 → 산업 → 기업</small></h2><div class="wk-grid">${S.threads.map(t => box(t.title, `${(t.path || []).length ? `<div class="wk-path">${t.path.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : ''}${para(t.text, N)}${(t.react || []).length ? `<p class="note">시장 반응 ${t.react.map(k => fillNums(`{{${tokKey(k)}}}`, N)).join(' · ')}</p>` : ''}`)).join('')}</div>` : ''}
     ${E.right || E.wrong ? `<h2 class="sec">이번 주의 보는 눈 <small>맞은 것 · 틀린 것 · 틀린 이유</small></h2><div class="wk-grid">${box('맞은 것', (E.right || []).map(r => `<p>${fillNums(T(r.text || r), N)}</p>`).join(''))}${box('틀린 것', (E.wrong || []).map(r => `<p>${fillNums(T(r.text || r), N)}</p>`).join('') + (E.why ? `<p class="note">${fillNums(E.why, N)}</p>` : ''))}</div>` : ''}
     ${(S.window || []).length ? `<h2 class="sec">창문 밖 <small>세 축 밖에서 자라는 이야기</small></h2>${S.window.map(w => box(w.title, para(w.text || w, N))).join('')}` : ''}`;
 }
+function indepth(P, N) {   // Depth 맨 위 — 이번 주의 면(PLAN 1절 12/8 19:01): 질문 → 우리 주장 → 근거 사슬 → 반대 → 판가름 → 뜻
+  const I = P.indepth;
+  if (!I || !I.claim) return '';
+  const ch = (I.chain || []).map(c => `<li>${fillNums(T(c.num || ''), N)}${c.why ? ` — ${fillNums(c.why, N)}` : ''}${c.src ? ` <small class="note">${esc(c.src)}</small>` : ''}</li>`).join('');
+  return `<h2 class="sec">인뎁스 — 이번 주의 면 <small>여러 리포트를 이어야 보이는 것</small></h2>
+    ${I.q ? `<p class="bf-kick">이번 주의 질문</p><p data-g><b>${fillNums(I.q, N)}</b></p>` : ''}<h3 class="head" style="font-size:1.25em">${fillNums(I.claim, N)}</h3>
+    ${para(I.body, N)}${ch ? box('근거 사슬', `<ol class="bf-todo">${ch}</ol>`) : ''}
+    ${I.contra && I.contra.text ? `<div class="bf-contra"><p data-g>${fillNums(I.contra.text, N)}</p>${I.contra.nums ? `<p class="ws">${fillNums(I.contra.nums, N)}</p>` : ''}</div>` : ''}
+    ${(I.decides || []).length ? box('무엇이 판가름하나', `<ul class="bf-todo">${I.decides.map(d => `<li>${fillNums(T(d.what || d), N)}${d.when ? ` <small class="note">${esc(d.when)}</small>` : ''}</li>`).join('')}</ul>`) : ''}
+    ${I.means ? box('세 축·미국 시장에 뜻하는 것', para(I.means, N)) : ''}`;
+}
+function street(P, x, N) {   // 옛 증권가 한 주 종합(있으면) + 코드 집계 표(인뎁스 아래 작은 표)
+  const S = P.street || {}, RT = (x._t || {}).report_tally || {};
+  const txt = (S.conclusions || []).length || (S.split || []).length ? `${(S.conclusions || []).length ? box('증권가가 모인 결론', `<ol class="bf-todo">${S.conclusions.map(c => `<li>${fillNums(T(c.text || c), N)}</li>`).join('')}</ol>`) : ''}${(S.split || []).length ? box('갈린 곳', S.split.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${(S.moved || []).length ? box('시각이 움직인 곳', S.moved.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${S.vs_ours ? box('우리 세 축 논리와', para(S.vs_ours, N)) : ''}${S.blind ? box('증권가가 안 보는 것', para(S.blind, N)) : ''}${(S.reads || []).length ? box('원문으로 읽을 만한 것', S.reads.map(r => `<p><b>${esc(r.broker || '')}</b> ${esc(r.title || '')}${r.why ? ` — ${fillNums(r.why, N)}` : ''}</p>`).join('')) : ''}` : '';
+  const sec = (RT.sectors || []).slice(0, 10);
+  const tbl = RT.n ? `<table class="board num"><thead><tr><th>산업</th><th>편</th><th>상향</th><th>유지</th><th>하향</th></tr></thead><tbody>${sec.map(r => `<tr><td><b>${esc(r.sector)}</b></td><td>${fmt(r.n)}</td><td class="up">${fmt(r.up)}</td><td>${fmt(r.keep)}</td><td class="down">${fmt(r.down)}</td></tr>`).join('')}</tbody></table><p class="note">이번 주 리포트 ${fmt(RT.n)}편 · 증권사 ${fmt(RT.brokers)}곳 · 목표가 올린 곳 ${fmt(RT.target_up)} − 내린 곳 ${fmt(RT.target_down)}${RT.vs_prev ? ` · 지난주 ${fmt(RT.vs_prev.n_prev)}편` : ''}</p>` : '';
+  return txt || tbl ? `<h2 class="sec">증권가 한 주 <small>편수·방향은 코드 집계</small></h2>${txt}${tbl}` : '';
+}
 function depth(x, N) {
   const P = x.depth || {};
   const rep = P.report || {}, sm = P.street_map || [];
-  return `${(P.axes_table || []).length ? `<h2 class="sec">세 축 숫자표 <small>코드가 끼운 숫자</small></h2><table class="board num"><tbody>${P.axes_table.map(r => `<tr><td><b>${esc(AXK[r.axis] || r.axis || '')}</b> ${esc(r.label || '')}</td><td>${fillNums(T(r.tok || r.value), N)}</td><td class="opt">${fillNums(T(r.note || ''), N)}</td></tr>`).join('')}</tbody></table>` : ''}
+  return `${indepth(P, N)}${street(P, x, N)}${(P.axes_table || []).length ? `<h2 class="sec">세 축 숫자표 <small>코드가 끼운 숫자</small></h2><table class="board num"><tbody>${P.axes_table.map(r => `<tr><td><b>${esc(AXK[r.axis] || r.axis || '')}</b> ${esc(r.label || '')}</td><td>${fillNums(T(r.tok || r.value), N)}</td><td class="opt">${fillNums(T(r.note || ''), N)}</td></tr>`).join('')}</tbody></table>` : ''}
     ${P.industry && P.industry.name ? `<h2 class="sec">집중 산업 <small>${esc(P.industry.name)}</small></h2>${para(P.industry.text, N)}` : ''}
     ${rep.title ? `<h2 class="sec">리포트 인뎁스 <small>${esc(rep.broker || '')}</small></h2>${box(rep.title, para(rep.text || rep.thesis, N))}` : ''}
     ${sm.length ? `<h2 class="sec">한 주 증권가 시각 지도 <small>상향 · 유지 · 하향 편수</small></h2><table class="board num"><thead><tr><th>섹터</th><th>상향</th><th>유지</th><th>하향</th></tr></thead><tbody>${sm.map(r => `<tr><td><b>${esc(r.sector)}</b></td><td class="up">${fmt(r.up)}</td><td>${fmt(r.hold)}</td><td class="down">${fmt(r.down)}</td></tr>`).join('')}</tbody></table>` : ''}
@@ -56,6 +88,8 @@ async function show(view, date) {
   $('#isno').textContent = ` 제${iss.issue}호`;
   let x = CACHE[iss.date];
   if (!x) x = CACHE[iss.date] = await get(ISS + iss.date + '.json').catch(() => null);
+  if (x && !(iss.date in TBL)) TBL[iss.date] = await get(WK + iss.date + '-tables.json').catch(() => null);
+  if (x) x._t = TBL[iss.date] || null;
   if (!x) { el.innerHTML = cover(iss) + `<div class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`; return; }
   el.innerHTML = cover(iss) + VIEWS[view](x, x.nums || {});
   gloss(el);

@@ -14,6 +14,7 @@
         사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 코드판, 빈 칸은 '빠짐'으로 둔 채 잠근다. front 대기판이 아예 없어도
         코드 칸(숫자 띠·일정)만 든 front(_missing:true)로 잠근다 — 마감 잠금은 막는 검사 없이 반드시 잠금(옛 판으로 돌아가지 않음)
     공통: --out 폴더(쓰는 뿌리를 바꿈 — 시험용), --now 2026-12-08T08:20 (시각 고정 — 시험용)
+    --weekly 를 붙이면 석코노미(core/brief/tools/weekly.py의 --pre·--lock) — 브리프 쪽 코드와 따로
 
 --src 는 시험 판(core/brief/sample/<날짜>.json — front·brief를 한 파일에 담은 것) 또는 front.json·brief.json이 든 폴더.
 숫자는 쓰는 글에 ⟦series|measure|fmt⟧ 토큰으로만 — 사실 칸에 토큰 아닌 숫자(%·$·bp·억·조 …)가 있으면 '손 숫자'로 막는다.
@@ -796,6 +797,10 @@ def cmd_revise():
 
 
 def main():
+    if '--weekly' in A:  # 석코노미(12/8 B 실행기): 브리프 잠금 코드는 건드리지 않고 weekly.py로 넘김
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import weekly  # noqa: E402
+        return weekly.main([x for x in A if x != '--weekly'])
     if '--pre' in A:
         return cmd_pre()
     if '--lock' in A:

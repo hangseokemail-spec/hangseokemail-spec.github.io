@@ -7212,6 +7212,143 @@
    "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만"
   },
   {
+   "name": "seokonomy-week",
+   "lane": "paper",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 6,
+   "cron": [
+    "32 8 * * 6",
+    "35 18 * * 5",
+    "50 20 * * 4"
+   ],
+   "late_ok_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "M=main; [ \"$RUNNER_DOW\" = 5 ] && M=pre; [ \"$RUNNER_DOW\" = 4 ] && M=mid; python3 core/brief/tools/week.py build --ledger \"$RUNNER_TMP/ledger\" --mode $M --drive --out-hub ."
+   ],
+   "timeout_min": 6,
+   "commit": [
+    {
+     "paths": [
+      "core/seokonomy/week"
+     ],
+     "message": "seokonomy-week: 석코노미 공개 숫자 표 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "digest/out"
+     ],
+     "message": "seokonomy-week: week 묶음 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 seoks-ledger 리포트·요지 카드와 서버 시세 풀·드라이브 연결(rclone seoks-drive:)",
+   "mem_mb": 90,
+   "mem_src": "추정(풀 일봉 12종목 + 카드 한 주)",
+   "note": "석코노미 공정 일감 2·3(12/8 B 실행기, core/seokonomy/PLAN.md 2·5절): week.py — 토 08:32 본판(main)·금 18:35 예비판(pre)·목 20:50 중간판(mid, 화~목 리포트 카드만). 비공개 묶음 seoks-ledger digest/out/<토>-week.json(·-mid.json) + 드라이브 AI/석코노미/week/<토>/(계정 B 예약이 읽음) + 공개 숫자 표 core/seokonomy/week/<토>-tables.json(숫자 성적표·증권가 집계 숫자·지난 호 diff·조건판 발동 — 리포트 인용·증권사별 의견 없음). 손 실행 core/runner/kick/seokonomy-week.txt"
+  },
+  {
+   "name": "seokonomy-agents",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 5,
+   "cron": [
+    "50 6 * * 6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/brief/tools/sk_agents.py"
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/agents/tasks/req"
+    ],
+    "message": "seokonomy-agents: 석코노미 제미나이 일감 {kst_date}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "석코노미 공정 일감 6(12/8 B 실행기): 토 06:50 sk_agents.py — 그 주 실 제목·브리프 판 한 줄로 제미나이 일감 둘(req/<YYYYMMDD>-gem-sk-miss.json 놓친 것 후보 5, -gem-sk-contra.json 가장 강한 반대 논지). to gemini만(GPT 12/21 종료). 결과 out/는 RUN-weekly가 참고 재료로"
+  },
+  {
+   "name": "seokonomy-lock",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "cron": [
+    "50 9 * * 6"
+   ],
+   "late_ok_min": 30,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --weekly"
+   ],
+   "retry": {
+    "times": 10,
+    "every_min": 3,
+    "until": "10:25"
+   },
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/seokonomy/locked",
+     "core/seokonomy/check",
+     "core/brief/rehearsal"
+    ],
+    "message": "seokonomy-lock: 석코노미 잠금 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
+   "mem_mb": 80,
+   "mem_src": "추정(brief-lock과 같음)",
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 1·10절): lock.py --lock --weekly(= weekly.py) — core/seokonomy/hold/<토>/seokonomy.json → numfill → core/seokonomy/locked/<토>.json. 늦으면 쓴 데까지(대기판이 있으면 그대로 잠금). 막는 것은 대기판 없음·summary·금지어뿐, 막히면 3분마다 10:25까지 다시"
+  },
+  {
+   "name": "seokonomy-release",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "cron": [
+    "57 9 * * 6"
+   ],
+   "late_ok_min": 40,
+   "after": [
+    "seokonomy-lock"
+   ],
+   "cmd": [
+    "python3 core/brief/tools/weekly.py release"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/seokonomy/issues",
+     "core/fusion/outcomes.jsonl",
+     "projects.json"
+    ],
+    "message": "석코노미 {kst_date} 공개(서버 seokonomy-release — 잠근 판을 공개 칸으로)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 11절): weekly.py release — locked/<토>.json → issues/<토>.json + issues/index.json(issue·date·headline·summary·reading·range — 가판대 index 어댑터 칸) + next.preds outcomes 등록. 첫 호 공개 커밋에서 projects.json 석코노미 카드를 static → index 어댑터로(S1 6-1). 배포 창 토 09:55~10:05"
+  },
+  {
    "name": "hk-big-once",
    "lane": "slow",
    "repo": "seoks-ledger",

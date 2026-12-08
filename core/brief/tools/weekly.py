@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""석코노미 잠금·공개 (서버 작업 seokonomy-lock 토 09:50 · seokonomy-release 토 09:57, 2026-12-08 B 실행기 — 계약 1·11절).
+
+    python3 core/brief/tools/lock.py --pre  --weekly [--date 토] [--src 파일]   검사만(통과 0 · 고칠 것 1) — 편집장 09:40
+    python3 core/brief/tools/lock.py --lock --weekly [--date 토]                대기판 → 숫자 끼움 → core/seokonomy/locked/<토>.json
+    python3 core/brief/tools/weekly.py release [--date 토] [--force]           잠근 판 → issues/<토>.json + index.json(+ 첫 호면 가판대 카드 index 어댑터로)
+    python3 core/brief/tools/weekly.py selftest
+    (lock.py --weekly 는 이 파일의 pre·lock을 부른다 — 브리프 잠금 코드는 건드리지 않음)
+
+경로: 대기 core/seokonomy/hold/<토>/seokonomy.json · 검사 core/seokonomy/check/<토>[-HHMM].json · 잠금 core/seokonomy/locked/<토>.json
+      공개 core/seokonomy/issues/<토>.json + issues/index.json {issues:[{issue,date,headline,summary,reading,range}]} (가판대 index 어댑터 칸 그대로)
+시험 모드(rehearsal/ON, today.py --slot weekly가 rehearsal): 쓰는 곳 core/brief/rehearsal/<토>/ — 공개·issues·outcomes 안 건드림.
+늦으면 쓴 데까지: 09:50에 대기판이 있으면 그대로 잠근다(빈 칸은 화면이 숨김). 대기판이 없으면 잠그지 않는다(그 주 휴간 — hq 편지는 서버 알림 몫).
+막는 것(HARD)은 셋뿐: 대기판 없음 · summary 없음·말줄임표 · 금지어(매수·매도 권유·비중·목표가 숫자). 손 숫자는 경고(주간지는 사실 칸이 따로 없음).
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, HERE)
+KST = dt.timezone(dt.timedelta(hours=9))
+PARTS = ('story', 'depth', 'verdict', 'next')
+HARD = ('대기판 없음', 'summary', '금지어')
+BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
+BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')
+
+
+def jload(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return d
+
+
+def jsave(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    os.replace(tmp, p)
+
+
+def arg(A, name, d=None):
+    return A[A.index(name) + 1] if name in A and A.index(name) + 1 < len(A) else d
+
+
+def judge(A, out_root=ROOT):
+    """→ (sat, rehearsal, write_root, asof, now)"""
+    import today as T
+    now = dt.datetime.fromisoformat(arg(A, '--now')).replace(tzinfo=KST) if arg(A, '--now') else dt.datetime.now(KST)
+    d = dt.date.fromisoformat(arg(A, '--date')) if arg(A, '--date') else None
+    reh = None if d else T.rehearsal(now)
+    if reh and reh.get('ed'):
+        sat = dt.date.fromisoformat(reh['ed'])
+    else:
+        sat = d or (now.date() + dt.timedelta(days=(5 - now.date().weekday()) % 7))
+    asof = (reh or {}).get('asof') or T.last_us_before(sat).isoformat()
+    wr = f'core/brief/rehearsal/{sat.isoformat()}/' if reh else f'core/seokonomy/hold/{sat.isoformat()}/'
+    return sat.isoformat(), bool(reh), wr, asof, now
+
+
+def _walk(x, path, out):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            _walk(v, f'{path}.{k}' if path else k, out)
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            _walk(v, f'{path}[{i}]', out)
+    elif isinstance(x, str):
+        out.append((path, x))
+    return out
+
+
+def check(doc, mode='pre', asof=None):
+    """→ {'ok','errors','warns','stats'} — errors 중 HARD로 시작하는 것만 잠금을 막는다."""
+    import numfill
+    err, warn = [], []
+    if not isinstance(doc, dict):
+        return {'ok': False, 'errors': ['대기판 없음'], 'warns': [], 'stats': {}}
+    sm = (doc.get('summary') or '').strip()
+    if not sm:
+        err.append('summary(가판대 한 문장) 빈 칸')
+    elif sm.endswith(('…', '...')):
+        err.append('summary가 말줄임표로 끝남')
+    elif re.search(r'다룹니다|담았다|들어 있', sm):
+        warn.append("summary에 '~를 다룹니다'류 — 결론으로 맺거나 질문으로")
+    have = [p for p in PARTS if doc.get(p)]
+    if not have:
+        err.append('story·depth·verdict·next 모두 빈 칸')
+    for p in PARTS:
+        if p not in have:
+            warn.append(f'{p} 빈 칸 — 화면이 그 탭을 비움')
+    body = {k: v for k, v in doc.items() if k in PARTS + ('summary', 'headline')}
+    bare = 0
+    for path, s in _walk(body, '', []):
+        m = BANNED_RE.search(s)
+        if m:
+            err.append(f'금지어 {path}: "{m.group(0)}"')
+        m = BLIND_RE.search(s)
+        if m and 'locked' not in path:
+            err.append(f'금지어(보유) {path}: "{m.group(0)}"')
+        if re.search(r'\.(url|link|id|card|cards|axis|by|date|pid)$', path) or re.search(r'preds\[\d+\]\.check', path):
+            continue
+        hits = numfill.bare_numbers(s)
+        if hits:
+            bare += len(hits)
+            warn.append(f'토큰 아닌 숫자 {path}: {", ".join(hits[:3])}')
+        if mode == 'pre':
+            for t in numfill.TOK_RE.findall(s):
+                e = numfill.lint_token(t)
+                if e:
+                    warn.append(f'토큰 {path}: ⟦{t}⟧ — {e}')
+        if mode == 'lock' and numfill.MISSING in s:
+            warn.append(f'숫자 빠짐 {path}')
+    preds = ((doc.get('next') or {}).get('preds') or []) if isinstance(doc.get('next'), dict) else []
+    try:
+        import predict
+        for i, p in enumerate(preds):
+            if isinstance(p, dict):
+                for e in predict.check(p, ed=doc.get('date'), asof=asof):
+                    warn.append(f'예측 next.preds[{i}]: {e}')
+    except Exception as e:  # noqa: BLE001
+        warn.append(f'predict 검사 건너뜀: {type(e).__name__}')
+    if (doc.get('verdict') or {}).get('locked') if isinstance(doc.get('verdict'), dict) else False:
+        lk = doc['verdict']['locked']
+        if not (isinstance(lk, dict) and set(lk) <= {'vault', 'note'}):
+            err.append('금지어(보유) verdict.locked — 자리표시 {vault}만(보유 평문은 seoks-ledger)')
+    st = {'parts': have, 'bare': bare, 'tokens': sum(len(numfill.TOK_RE.findall(s)) for _, s in _walk(body, '', [])), 'preds': len(preds)}
+    return {'ok': not err, 'errors': err, 'warns': warn, 'stats': st}
+
+
+def save_check(res, sat, reh, wr, now, tag):
+    out = dict(res, at=now.isoformat(timespec='minutes'), date=sat, mode=tag, rehearsal=reh)
+    d = os.path.join(ROOT, wr, 'check') if reh else os.path.join(ROOT, 'core', 'seokonomy', 'check')
+    jsave(os.path.join(d, f'{sat}-{now:%H%M}.json'), out)
+    jsave(os.path.join(d, f'{sat}.json'), out)
+
+
+def report(res, head):
+    print(f"{head} · {'통과' if res['ok'] else '고칠 것 %d' % len(res['errors'])} · 경고 {len(res['warns'])} · {json.dumps(res.get('stats') or {}, ensure_ascii=False)}")
+    for e in res['errors'][:30]:
+        print('  ✗', e)
+    for w in res['warns'][:20]:
+        print('  ·', w)
+
+
+def load_hold(A, wr):
+    src = arg(A, '--src')
+    p = (src if os.path.isabs(src) else os.path.join(ROOT, src)) if src else os.path.join(ROOT, wr, 'seokonomy.json')
+    return jload(p), os.path.relpath(p, ROOT)
+
+
+def cmd_pre(A):
+    sat, reh, wr, asof, now = judge(A)
+    doc, where = load_hold(A, wr)
+    res = check(doc, 'pre', asof)
+    res['src'] = where
+    save_check(res, sat, reh, wr, now, 'pre')
+    report(res, f'석코노미 잠금 전 검사 {sat}{" (시험)" if reh else ""} ({where})')
+    return 0 if res['ok'] else 1
+
+
+def issue_no(sat):
+    idx = jload(os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
+    for x in idx.get('issues') or []:
+        if x.get('date') == sat:
+            return x.get('issue')
+    return len([x for x in idx.get('issues') or [] if x.get('date', '') < sat]) + 1
+
+
+def cmd_lock(A):
+    import numfill
+    sat, reh, wr, asof, now = judge(A)
+    locked = os.path.join(ROOT, wr, 'locked.json') if reh else os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json')
+    if os.path.exists(locked) and '--force' not in A:
+        print(f'이미 잠금({sat}) — 할 일 없음(--force로 다시)')
+        return 0
+    doc, where = load_hold(A, wr)
+    if not isinstance(doc, dict):
+        res = {'ok': False, 'errors': ['대기판 없음'], 'warns': [], 'stats': {}, 'src': where}
+        save_check(res, sat, reh, wr, now, 'lock')
+        print(f'대기판 없음({where}) — 잠그지 않음(그 주 휴간, 생기면 다음 시도에 잠금)')
+        return 1
+    doc = dict(doc)
+    doc.update({'v': 1, 'date': sat, 'asof': doc.get('asof') or asof, 'state': 'locked', 'revisions': doc.get('revisions') or []})
+    doc['issue'] = doc.get('issue') or issue_no(sat)
+    if isinstance(doc['issue'], str):
+        m = re.search(r'\d+', doc['issue'])
+        doc['issue'] = int(m.group(0)) if m else issue_no(sat)
+    try:
+        filled, nums, errs = numfill.fill(doc, doc['asof'])
+    except Exception as e:  # noqa: BLE001
+        filled, nums, errs = doc, {}, [{'tok': '', 'path': '', 'why': f'numfill 실패: {type(e).__name__}: {e}'[:200]}]
+    filled['nums'] = nums
+    res = check(filled, 'lock', doc['asof'])
+    res['warns'] = [f"숫자 빠짐 {x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" for x in errs] + res['warns']
+    hard = [e for e in res['errors'] if e.startswith(HARD)]
+    res['ok'] = not hard
+    filled['checks'] = {'ok': res['ok'], 'hard': hard, 'soft': [e for e in res['errors'] if e not in hard], 'warns': res['warns'][:60],
+                        'missing': len(errs), 'at': now.isoformat(timespec='minutes'), 'src': where, **(res.get('stats') or {})}
+    res['src'] = where
+    save_check(res, sat, reh, wr, now, 'lock')
+    report(res, f'석코노미 잠금 {sat}{" (시험)" if reh else ""}')
+    if hard and '--allow' not in A:
+        print(f'막음({len(hard)}) — 편집장이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+        return 1
+    filled['locked_at'] = now.isoformat(timespec='minutes')
+    jsave(locked, filled)
+    print(f'잠금 · {os.path.relpath(locked, ROOT)} · 숫자 {len(nums)} · 못 채움 {len(errs)}')
+    return 0
+
+
+def headline_of(doc):
+    s = doc.get('story') if isinstance(doc.get('story'), dict) else {}
+    return (doc.get('headline') or s.get('one') or '').strip()
+
+
+def reading_of(doc):
+    n = sum(len(s) for _, s in _walk({k: doc.get(k) for k in PARTS}, '', []))
+    return f'{max(3, round(n / 600))}분'
+
+
+def switch_card():
+    """첫 호 공개 커밋에서 가판대 석코노미 카드를 static → index 어댑터로(S1 6-1 줄 그대로). 바꿨으면 True."""
+    p = os.path.join(ROOT, 'projects.json')
+    raw = open(p, encoding='utf-8').read()
+    pj = json.loads(raw)
+    for x in pj.get('projects') or []:
+        if x.get('id') == 'seokonomy' and (x.get('source') or {}).get('type') == 'static':
+            x['source'] = {'type': 'index', 'index': '/core/seokonomy/issues/index.json', 'list': 'issues', 'label': '제{issue}호',
+                           'title': '{headline}', 'summary': '{summary}', 'deck': '{reading}', 'body': '{summary}', 'foot': '{range}'}
+            x['read'] = '새 틀 /seokonomy/ — index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1). 첫 호 공개(weekly.py release)에서 static → index로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김'
+            ind = 2 if raw.startswith('{\n  "') else 1
+            open(p, 'w', encoding='utf-8').write(json.dumps(pj, ensure_ascii=False, indent=ind) + '\n')
+            return True
+    return False
+
+
+def register_preds(doc):
+    p = os.path.join(ROOT, 'core', 'fusion', 'outcomes.jsonl')
+    have = set()
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            try:
+                have.add(json.loads(line).get('id'))
+            except ValueError:
+                pass
+    new = []
+    for i, x in enumerate(((doc.get('next') or {}).get('preds') or []), 1):
+        if not isinstance(x, dict) or str(x.get('area', '')).startswith('rehearsal:'):
+            continue
+        x = dict(x)
+        x.setdefault('kind', 'predict')
+        x.setdefault('id', f'P-seokonomy-{doc["date"]}-{i}')
+        x.setdefault('ed', doc['date'])
+        x.setdefault('area', 'seokonomy')
+        x.setdefault('subject', 'invest')
+        if x['id'] not in have:
+            new.append(x)
+    if new:
+        with open(p, 'a', encoding='utf-8') as fh:
+            for x in new:
+                fh.write(json.dumps(x, ensure_ascii=False) + '\n')
+    return len(new)
+
+
+def cmd_release(A):
+    sat, reh, wr, asof, now = judge(A)
+    if reh:
+        print('시험 모드 — 공개하지 않음(잠근 사본만)')
+        return 0
+    lk = jload(os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json'))
+    if not isinstance(lk, dict):
+        print(f'잠근 판 없음({sat}) — 공개 없음')
+        return 1
+    out = os.path.join(ROOT, 'core', 'seokonomy', 'issues', f'{sat}.json')
+    if os.path.exists(out) and '--force' not in A:
+        print(f'이미 공개됨({sat}) — 할 일 없음')
+        return 0
+    if not (lk.get('checks') or {}).get('ok', True) and '--allow' not in A:
+        print('잠근 판 checks.ok가 false — 공개하지 않음')
+        return 1
+    doc = dict(lk, state='published', published_at=now.isoformat(timespec='minutes'))
+    doc.setdefault('range', doc.get('range') or '')
+    jsave(out, doc)
+    ip = os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json')
+    idx = jload(ip, {}) or {}
+    rows = [x for x in idx.get('issues') or [] if x.get('date') != sat]
+    rows.append({'issue': doc.get('issue'), 'date': sat, 'headline': headline_of(doc), 'summary': (doc.get('summary') or '').strip(),
+                 'reading': reading_of(doc), 'range': doc.get('range') or ''})
+    rows.sort(key=lambda x: x.get('date') or '', reverse=True)
+    jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
+    np_ = register_preds(doc)
+    sw = switch_card()
+    print(f'공개 · core/seokonomy/issues/{sat}.json · 제{doc.get("issue")}호 · 예측 등록 {np_}' + (' · 가판대 카드 index 어댑터로' if sw else ''))
+    return 0
+
+
+def main(A=None):
+    A = list(sys.argv[1:] if A is None else A)
+    if A and A[0] == 'selftest':
+        return selftest()
+    if A and A[0] == 'release':
+        return cmd_release(A[1:])
+    if '--pre' in A:
+        return cmd_pre(A)
+    if '--lock' in A:
+        return cmd_lock(A)
+    print(__doc__)
+    return 2
+
+
+def selftest():
+    import shutil
+    import tempfile
+    global ROOT
+    old = ROOT
+    tmp = tempfile.mkdtemp()
+    try:
+        for f in ('projects.json',):
+            shutil.copy(os.path.join(old, f), os.path.join(tmp, f))
+        os.makedirs(os.path.join(tmp, 'core', 'fusion'))
+        ROOT = tmp
+        sat = '2026-12-12'
+        hold = {'summary': '금리가 이야기를 이겼고, 다음 주는 물가가 판가름한다.',
+                'story': {'one': '돈값이 다시 이야기를 눌렀다', 'threads': [{'title': '금리', 'text': '10년물이 ⟦us10y|d5|bp⟧ 움직였다. 3.5% 빠졌다.'}]},
+                'depth': {'street': {'conclusions': ['하나', '둘', '셋']}}, 'verdict': {'axes': [{'axis': 'ai', 'move': 'same'}]},
+                'next': {'preds': []}}
+        jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', sat, 'seokonomy.json'), hold)
+        A = ['--date', sat, '--now', '2026-12-12T09:40']
+        assert cmd_pre(['--pre'] + A) == 0
+        ck = jload(os.path.join(tmp, 'core', 'seokonomy', 'check', f'{sat}.json'))
+        assert any('토큰 아닌 숫자' in w for w in ck['warns']), ck['warns']
+        assert cmd_lock(['--lock'] + A[:2] + ['--now', '2026-12-12T09:50']) == 0
+        lk = jload(os.path.join(tmp, 'core', 'seokonomy', 'locked', f'{sat}.json'))
+        assert lk['issue'] == 1 and lk['state'] == 'locked' and '⟦' not in json.dumps(lk['story'], ensure_ascii=False)
+        assert cmd_release(['--date', sat, '--now', '2026-12-12T09:57']) == 0
+        ix = jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
+        assert ix['issues'][0]['issue'] == 1 and ix['issues'][0]['headline'] == '돈값이 다시 이야기를 눌렀다'
+        pj = jload(os.path.join(tmp, 'projects.json'))
+        assert [x for x in pj['projects'] if x['id'] == 'seokonomy'][0]['source']['type'] == 'index'
+        # 금지어면 막음
+        bad = dict(hold, summary='지금은 비중 확대 할 때다.')
+        jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', '2026-12-19', 'seokonomy.json'), bad)
+        assert cmd_lock(['--lock', '--date', '2026-12-19', '--now', '2026-12-19T09:50']) == 1
+        assert cmd_lock(['--lock', '--date', '2026-12-26', '--now', '2026-12-26T09:50']) == 1   # 대기판 없음
+    finally:
+        ROOT = old
+    print('weekly selftest 통과 —', tmp)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -234,7 +234,9 @@
 
 - `core/brief/hub.json` = `{key:"<판>|제N호", date:"<판>", label:"제N호", title:<meaning.line>, summary:<front.summary>, link:"/brief/", publishedAt:"<ISO>"}`
 - `core/brief/editions/index.json` = `{updated, editions:[{edition,no,asof,title,summary,published_at,late,revised}]}` (최신이 맨 앞)
-- `core/seokonomy/issues/index.json` = `{issues:[{issue,date,headline,summary,reading,range}]}` (가판대 index 어댑터 칸 그대로). 호 원고 칸은 S1 3절(`story·depth·verdict·next·nums`) — 12/10까지 '선택'.
+- `core/seokonomy/issues/index.json` = `{issues:[{issue,date,headline,summary,reading,range}]}` (가판대 index 어댑터 칸 그대로 — 첫 호 공개 때 `weekly.py release`가 projects.json 카드를 static → index로).
+- **석코노미 호 원고 칸(2판 고정, 12/8 B 실행기 — PLAN 1·3절)**: 겉봉 `v·issue·date·asof·range·state·revisions·summary·headline·nums·checks` + `story{one, delta[3], threads[{title,path[],text,react[]}], eye{right[],wrong[],why}, window[]}` · `depth{indepth{q,claim,body[],chain[{num,why,src}],contra{text,nums},decides[{what,when}],means}, street{conclusions[3],split[],moved[],vs_ours,blind,reads[{broker,title,why}]}, axes_table[], industry{name,text}, probe{}, f13, balance}` · `verdict{axes[{axis,move,dist,evidence[]}], contra{text,would_show}, locked{vault}}` · `next{watch[], sectors[{name,why,frame,break,leader}], swap, preds[]}`. 칸이 없으면 화면이 숨긴다. `verdict.locked`는 1호에 넣지 않는다(화면도 숨김). 숫자 성적표·증권가 집계·지난 호 diff·조건판 발동은 서버 공개 표 `core/seokonomy/week/<토>-tables.json`(`week.py`)을 화면이 직접 읽는다(원고에 옮겨 적지 않음).
+- 석코노미 경로(2판): 대기 `core/seokonomy/hold/<토>/seokonomy.json` · 검사 `core/seokonomy/check/<토>[-HHMM].json` · 잠금 `core/seokonomy/locked/<토>.json` · 공개 `core/seokonomy/issues/<토>.json` · 비공개 묶음 seoks-ledger `digest/out/<토>-week.json`(+ 드라이브 `AI/석코노미/week/<토>/`) · 제작 지시서 `core/brief/RUN-weekly.md` · 코드 `core/brief/tools/week.py`·`weekly.py`(`lock.py --weekly`가 부름)·`sk_agents.py`.
 
 ## 12. today.py 출력 (B·C가 읽는 칸)
 
@@ -242,6 +244,6 @@
 
 ## 13. 선택으로 남긴 칸(1판)
 
-`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.yesterday·seats·fallback·locked_seat`(`todo`는 2판 폐지) · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(12/10).
+`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.yesterday·seats·fallback·locked_seat`(`todo`는 2판 폐지) · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(2판 11절에 이름 고정 — 모두 선택).
 
 - (12/7 전략실, 계정 B 검수) 예측 `by`가 미국 휴장일이면 채점은 그날 이전 마지막 거래일 값으로 한다. 쓰는 쪽은 거래일만 쓴다(RUN-front 규칙). 일별 계열 stale 기준은 그대로(하루 넘게) — 화면이 숫자마다 기준일을 보여 준다.
