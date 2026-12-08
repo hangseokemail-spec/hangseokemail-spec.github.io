@@ -1,10 +1,86 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-08T21:11+09:00",
- "root": "(서버 아님)",
+ "made_at": "2026-12-08T22:57+09:00",
+ "root": "/srv/seoks",
  "summary": {
   "top100": {
    "빈 값": 89
+  },
+  "guru13f": {
+   "빈 값 2개": 19,
+   "빈 값 1개": 83,
+   "빈 값 21개": 31,
+   "빈 값 54개": 1,
+   "빈 값 40개": 2,
+   "빈 값 3개": 6,
+   "빈 값 27개": 2,
+   "빈 값 45개": 3,
+   "빈 값 10개": 4,
+   "빈 값 9개": 5,
+   "빈 값 47개": 2,
+   "빈 값 57개": 2,
+   "빈 값 22개": 1,
+   "빈 값 81개": 1,
+   "빈 값 63개": 2,
+   "빈 값 19개": 2,
+   "빈 값 28개": 1,
+   "빈 값 30개": 2,
+   "빈 값 163개": 1,
+   "빈 값 106개": 1,
+   "빈 값 31개": 2,
+   "빈 값 58개": 1,
+   "빈 값 48개": 3,
+   "빈 값 34개": 1,
+   "빈 값 90개": 1,
+   "빈 값 87개": 1,
+   "빈 값 17개": 2,
+   "빈 값 29개": 2,
+   "빈 값 15개": 7,
+   "빈 값 49개": 1,
+   "빈 값 33개": 3,
+   "빈 값 5개": 3,
+   "빈 값 18개": 2,
+   "빈 값 109개": 1,
+   "빈 값 56개": 1,
+   "빈 값 12개": 4,
+   "빈 값 16개": 2,
+   "빈 값 95개": 2,
+   "빈 값 60개": 2,
+   "빈 값 80개": 1,
+   "빈 값 73개": 1,
+   "빈 값 93개": 1,
+   "빈 값 101개": 1,
+   "빈 값 42개": 2,
+   "빈 값 6개": 6,
+   "빈 값 24개": 1,
+   "빈 값 122개": 1,
+   "빈 값 75개": 1,
+   "빈 값 8개": 6,
+   "빈 값 32개": 1,
+   "빈 값 41개": 1,
+   "빈 값 14개": 1,
+   "빈 값 44개": 1,
+   "빈 값 59개": 1,
+   "빈 값 100개": 1,
+   "빈 값 46개": 1,
+   "빈 값 36개": 2,
+   "빈 값 107개": 1,
+   "빈 값 70개": 1,
+   "빈 값 65개": 21,
+   "빈 값 64개": 1,
+   "빈 값 62개": 1,
+   "빈 값 61개": 1,
+   "빈 값 55개": 1,
+   "빈 값 52개": 1,
+   "빈 값 13개": 4,
+   "빈 값 11개": 5,
+   "빈 값 7개": 3,
+   "빈 값 4개": 2,
+   "빈 값 26개": 1,
+   "빈 값 25개": 1
+  },
+  "radar": {
+   "없음": 31
   }
  },
  "unchecked": [
@@ -12,25 +88,6 @@
    "app": "top100",
    "part": "기업 글(narr)",
    "why": "top100-work 서버 사본 없음(비공개)"
-  },
-  {
-   "app": "guru13f",
-   "why": "guru13f 서버 사본 없음(비공개)"
-  },
-  {
-   "app": "brief",
-   "part": "px: 계열 31개",
-   "why": "시세 풀·장부 없음(서버에서만)"
-  },
-  {
-   "app": "brief",
-   "part": "fred: 계열 6개",
-   "why": "시세 풀·장부 없음(서버에서만)"
-  },
-  {
-   "app": "radar",
-   "why": "seoks-ledger 서버 사본 없음(비공개)",
-   "want": 84
   }
  ],
  "items": [
@@ -656,6 +713,2225 @@
    "field": "gm",
    "ticker": "CB",
    "why": "빈 값"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/altarock.json",
+   "field": "[].rows[][]",
+   "ticker": "altarock",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/altarock.json",
+   "field": "[].buys[][]",
+   "ticker": "altarock",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/altarock.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "altarock",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/altarock.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "altarock",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/altarock.json",
+   "field": "[].weekly[][]",
+   "ticker": "altarock",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].rows[][]",
+   "ticker": "appaloosa",
+   "why": "빈 값 54개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].buys[][]",
+   "ticker": "appaloosa",
+   "why": "빈 값 40개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].sells[][]",
+   "ticker": "appaloosa",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "appaloosa",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "appaloosa",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/appaloosa.json",
+   "field": "[].weekly[][]",
+   "ticker": "appaloosa",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].buys[][]",
+   "ticker": "ark",
+   "why": "빈 값 27개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].sells[][]",
+   "ticker": "ark",
+   "why": "빈 값 45개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].rows[][]",
+   "ticker": "ark",
+   "why": "빈 값 10개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "ark",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "ark",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/ark.json",
+   "field": "[].weekly[][]",
+   "ticker": "ark",
+   "why": "빈 값 9개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].rows[][]",
+   "ticker": "bravewarrior",
+   "why": "빈 값 47개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].buys[][]",
+   "ticker": "bravewarrior",
+   "why": "빈 값 57개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].sells[][]",
+   "ticker": "bravewarrior",
+   "why": "빈 값 27개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "bravewarrior",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "bravewarrior",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bravewarrior.json",
+   "field": "[].weekly[][]",
+   "ticker": "bravewarrior",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bridgewater.json",
+   "field": "[].buys[][]",
+   "ticker": "bridgewater",
+   "why": "빈 값 22개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bridgewater.json",
+   "field": "[].rows[][]",
+   "ticker": "bridgewater",
+   "why": "빈 값 9개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bridgewater.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "bridgewater",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bridgewater.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "bridgewater",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/bridgewater.json",
+   "field": "[].weekly[][]",
+   "ticker": "bridgewater",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].rows[][]",
+   "ticker": "cas",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].buys[][]",
+   "ticker": "cas",
+   "why": "빈 값 9개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].sells[][]",
+   "ticker": "cas",
+   "why": "빈 값 9개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "cas",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "cas",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/cas.json",
+   "field": "[].weekly[][]",
+   "ticker": "cas",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].rows[][]",
+   "ticker": "coatue",
+   "why": "빈 값 81개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].buys[][]",
+   "ticker": "coatue",
+   "why": "빈 값 63개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].sells[][]",
+   "ticker": "coatue",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "coatue",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "coatue",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/coatue.json",
+   "field": "[].weekly[][]",
+   "ticker": "coatue",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].rows[][]",
+   "ticker": "dorsey",
+   "why": "빈 값 19개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].buys[][]",
+   "ticker": "dorsey",
+   "why": "빈 값 28개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].sells[][]",
+   "ticker": "dorsey",
+   "why": "빈 값 30개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "dorsey",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "dorsey",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/dorsey.json",
+   "field": "[].weekly[][]",
+   "ticker": "dorsey",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].rows[][]",
+   "ticker": "duquesne",
+   "why": "빈 값 163개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].buys[][]",
+   "ticker": "duquesne",
+   "why": "빈 값 106개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].sells[][]",
+   "ticker": "duquesne",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "duquesne",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "duquesne",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/duquesne.json",
+   "field": "[].weekly[][]",
+   "ticker": "duquesne",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].rows[][]",
+   "ticker": "elliott",
+   "why": "빈 값 31개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].buys[][]",
+   "ticker": "elliott",
+   "why": "빈 값 58개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].sells[][]",
+   "ticker": "elliott",
+   "why": "빈 값 48개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "elliott",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "elliott",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/elliott.json",
+   "field": "[].weekly[][]",
+   "ticker": "elliott",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].rows[][]",
+   "ticker": "fairfax",
+   "why": "빈 값 34개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].buys[][]",
+   "ticker": "fairfax",
+   "why": "빈 값 90개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].sells[][]",
+   "ticker": "fairfax",
+   "why": "빈 값 87개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "fairfax",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "fairfax",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairfax.json",
+   "field": "[].weekly[][]",
+   "ticker": "fairfax",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].rows[][]",
+   "ticker": "fairholme",
+   "why": "빈 값 17개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].buys[][]",
+   "ticker": "fairholme",
+   "why": "빈 값 29개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].sells[][]",
+   "ticker": "fairholme",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "fairholme",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "fairholme",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/fairholme.json",
+   "field": "[].weekly[][]",
+   "ticker": "fairholme",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].buys[][]",
+   "ticker": "firsteagle",
+   "why": "빈 값 49개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].sells[][]",
+   "ticker": "firsteagle",
+   "why": "빈 값 33개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].rows[][]",
+   "ticker": "firsteagle",
+   "why": "빈 값 5개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "firsteagle",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "firsteagle",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/firsteagle.json",
+   "field": "[].weekly[][]",
+   "ticker": "firsteagle",
+   "why": "빈 값 18개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].rows[][]",
+   "ticker": "glenview",
+   "why": "빈 값 109개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].buys[][]",
+   "ticker": "glenview",
+   "why": "빈 값 56개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].sells[][]",
+   "ticker": "glenview",
+   "why": "빈 값 12개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "glenview",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "glenview",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/glenview.json",
+   "field": "[].weekly[][]",
+   "ticker": "glenview",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/hh.json",
+   "field": "[].rows[][]",
+   "ticker": "hh",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/hh.json",
+   "field": "[].buys[][]",
+   "ticker": "hh",
+   "why": "빈 값 16개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/hh.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "hh",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/hh.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "hh",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/hh.json",
+   "field": "[].weekly[][]",
+   "ticker": "hh",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].rows[][]",
+   "ticker": "kahn",
+   "why": "빈 값 31개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].buys[][]",
+   "ticker": "kahn",
+   "why": "빈 값 95개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].sells[][]",
+   "ticker": "kahn",
+   "why": "빈 값 60개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "kahn",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "kahn",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/kahn.json",
+   "field": "[].weekly[][]",
+   "ticker": "kahn",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].rows[][]",
+   "ticker": "lightstreet",
+   "why": "빈 값 80개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].buys[][]",
+   "ticker": "lightstreet",
+   "why": "빈 값 73개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].sells[][]",
+   "ticker": "lightstreet",
+   "why": "빈 값 18개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "lightstreet",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "lightstreet",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/lightstreet.json",
+   "field": "[].weekly[][]",
+   "ticker": "lightstreet",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].rows[][]",
+   "ticker": "maverick",
+   "why": "빈 값 93개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].buys[][]",
+   "ticker": "maverick",
+   "why": "빈 값 101개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].sells[][]",
+   "ticker": "maverick",
+   "why": "빈 값 42개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "maverick",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "maverick",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/maverick.json",
+   "field": "[].weekly[][]",
+   "ticker": "maverick",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].rows[][]",
+   "ticker": "oakmark",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].buys[][]",
+   "ticker": "oakmark",
+   "why": "빈 값 48개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].sells[][]",
+   "ticker": "oakmark",
+   "why": "빈 값 24개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "oakmark",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "oakmark",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oakmark.json",
+   "field": "[].weekly[][]",
+   "ticker": "oakmark",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].buys[][]",
+   "ticker": "oaktree",
+   "why": "빈 값 122개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].sells[][]",
+   "ticker": "oaktree",
+   "why": "빈 값 48개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].rows[][]",
+   "ticker": "oaktree",
+   "why": "빈 값 75개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "oaktree",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "oaktree",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/oaktree.json",
+   "field": "[].weekly[][]",
+   "ticker": "oaktree",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].rows[][]",
+   "ticker": "pabrai",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].buys[][]",
+   "ticker": "pabrai",
+   "why": "빈 값 32개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].sells[][]",
+   "ticker": "pabrai",
+   "why": "빈 값 33개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "pabrai",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "pabrai",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pabrai.json",
+   "field": "[].weekly[][]",
+   "ticker": "pabrai",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].buys[][]",
+   "ticker": "paulson",
+   "why": "빈 값 41개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].sells[][]",
+   "ticker": "paulson",
+   "why": "빈 값 33개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].rows[][]",
+   "ticker": "paulson",
+   "why": "빈 값 14개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "paulson",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "paulson",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/paulson.json",
+   "field": "[].weekly[][]",
+   "ticker": "paulson",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].rows[][]",
+   "ticker": "pershing",
+   "why": "빈 값 16개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].buys[][]",
+   "ticker": "pershing",
+   "why": "빈 값 19개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].sells[][]",
+   "ticker": "pershing",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "pershing",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "pershing",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/pershing.json",
+   "field": "[].weekly[][]",
+   "ticker": "pershing",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].rows[][]",
+   "ticker": "point72",
+   "why": "빈 값 44개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].buys[][]",
+   "ticker": "point72",
+   "why": "빈 값 45개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].sells[][]",
+   "ticker": "point72",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "point72",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "point72",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/point72.json",
+   "field": "[].weekly[][]",
+   "ticker": "point72",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/polen.json",
+   "field": "[].rows[][]",
+   "ticker": "polen",
+   "why": "빈 값 59개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/polen.json",
+   "field": "[].buys[][]",
+   "ticker": "polen",
+   "why": "빈 값 100개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/polen.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "polen",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/polen.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "polen",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/polen.json",
+   "field": "[].weekly[][]",
+   "ticker": "polen",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].buys[][]",
+   "ticker": "primecap",
+   "why": "빈 값 42개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].sells[][]",
+   "ticker": "primecap",
+   "why": "빈 값 30개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].rows[][]",
+   "ticker": "primecap",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "primecap",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "primecap",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].weekly[][]",
+   "ticker": "primecap",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].sells.hit",
+   "ticker": "primecap",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/primecap.json",
+   "field": "[].sells.avg",
+   "ticker": "primecap",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].rows[][]",
+   "ticker": "semper",
+   "why": "빈 값 29개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].buys[][]",
+   "ticker": "semper",
+   "why": "빈 값 46개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].sells[][]",
+   "ticker": "semper",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "semper",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "semper",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/semper.json",
+   "field": "[].weekly[][]",
+   "ticker": "semper",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].rows[][]",
+   "ticker": "valueact",
+   "why": "빈 값 36개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].buys[][]",
+   "ticker": "valueact",
+   "why": "빈 값 47개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].sells[][]",
+   "ticker": "valueact",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "valueact",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "valueact",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/valueact.json",
+   "field": "[].weekly[][]",
+   "ticker": "valueact",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].rows[][]",
+   "ticker": "whalerock",
+   "why": "빈 값 107개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].buys[][]",
+   "ticker": "whalerock",
+   "why": "빈 값 70개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].sells[][]",
+   "ticker": "whalerock",
+   "why": "빈 값 12개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "whalerock",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "whalerock",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/whalerock.json",
+   "field": "[].weekly[][]",
+   "ticker": "whalerock",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].rows[][]",
+   "ticker": "yacktman",
+   "why": "빈 값 10개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].buys[][]",
+   "ticker": "yacktman",
+   "why": "빈 값 95개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].sells[][]",
+   "ticker": "yacktman",
+   "why": "빈 값 57개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].quarterly[].notrade",
+   "ticker": "yacktman",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].quarterly[].effect",
+   "ticker": "yacktman",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/firms/yacktman.json",
+   "field": "[].weekly[][]",
+   "ticker": "yacktman",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.r12",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.r20",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.spy12",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.spy20",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.rk.12",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].firms[].sel.rk.20",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].rows[].buys3[][]",
+   "ticker": "",
+   "why": "빈 값 40개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].rows[].sell_hit",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.altarock[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.appaloosa[][]",
+   "ticker": "",
+   "why": "빈 값 64개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.ark[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.bravewarrior[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.bridgewater[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.cas[][]",
+   "ticker": "",
+   "why": "빈 값 62개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.coatue[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.dorsey[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.duquesne[][]",
+   "ticker": "",
+   "why": "빈 값 60개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.elliott[][]",
+   "ticker": "",
+   "why": "빈 값 45개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.fairfax[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.fairholme[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.firsteagle[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.glenview[][]",
+   "ticker": "",
+   "why": "빈 값 61개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.hh[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.kahn[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.lightstreet[][]",
+   "ticker": "",
+   "why": "빈 값 63개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.maverick[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.oakmark[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.oaktree[][]",
+   "ticker": "",
+   "why": "빈 값 55개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.pabrai[][]",
+   "ticker": "",
+   "why": "빈 값 52개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.paulson[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.pershing[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.point72[][]",
+   "ticker": "",
+   "why": "빈 값 36개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.polen[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.primecap[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.semper[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.valueact[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.whalerock[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top3.yacktman[][]",
+   "ticker": "",
+   "why": "빈 값 65개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].sell10[][]",
+   "ticker": "",
+   "why": "빈 값 21개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.elliott[][]",
+   "ticker": "",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.duquesne[][]",
+   "ticker": "",
+   "why": "빈 값 13개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.hh[][]",
+   "ticker": "",
+   "why": "빈 값 10개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.pabrai[][]",
+   "ticker": "",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.pershing[][]",
+   "ticker": "",
+   "why": "빈 값 11개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.valueact[][]",
+   "ticker": "",
+   "why": "빈 값 13개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.lightstreet[][]",
+   "ticker": "",
+   "why": "빈 값 13개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.dorsey[][]",
+   "ticker": "",
+   "why": "빈 값 17개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.bravewarrior[][]",
+   "ticker": "",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.fairholme[][]",
+   "ticker": "",
+   "why": "빈 값 13개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.elliott[][]",
+   "ticker": "",
+   "why": "빈 값 11개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.hh[][]",
+   "ticker": "",
+   "why": "빈 값 5개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.pershing[][]",
+   "ticker": "",
+   "why": "빈 값 7개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.valueact[][]",
+   "ticker": "",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.whalerock[][]",
+   "ticker": "",
+   "why": "빈 값 9개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.dorsey[][]",
+   "ticker": "",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.oaktree[][]",
+   "ticker": "",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.fairholme[][]",
+   "ticker": "",
+   "why": "빈 값 10개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.whalerock[][]",
+   "ticker": "",
+   "why": "빈 값 11개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.maverick[][]",
+   "ticker": "",
+   "why": "빈 값 12개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.paulson[][]",
+   "ticker": "",
+   "why": "빈 값 11개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.duquesne[][]",
+   "ticker": "",
+   "why": "빈 값 11개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.lightstreet[][]",
+   "ticker": "",
+   "why": "빈 값 12개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].groups.spy.sell10[][]",
+   "ticker": "",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].groups.qqq.sell10[][]",
+   "ticker": "",
+   "why": "빈 값 15개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].groups.qqq.buy10n[][]",
+   "ticker": "",
+   "why": "빈 값 4개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.point72[][]",
+   "ticker": "",
+   "why": "빈 값 7개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.bravewarrior[][]",
+   "ticker": "",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.point72[][]",
+   "ticker": "",
+   "why": "빈 값 5개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.altarock[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.fairfax[][]",
+   "ticker": "",
+   "why": "빈 값 7개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.fairfax[][]",
+   "ticker": "",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.oaktree[][]",
+   "ticker": "",
+   "why": "빈 값 8개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.polen[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.kahn[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.maverick[][]",
+   "ticker": "",
+   "why": "빈 값 4개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.kahn[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.coatue[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.pabrai[][]",
+   "ticker": "",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.cas[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].buy10[][]",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.paulson[][]",
+   "ticker": "",
+   "why": "빈 값 6개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.bridgewater[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.altarock[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].groups.spy.buy10[][]",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].groups.qqq.buy10[][]",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.ark[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.semper[][]",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.bridgewater[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.cas[][]",
+   "ticker": "",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10.glenview[][]",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].top10_out.glenview[][]",
+   "ticker": "",
+   "why": "빈 값 3개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].cards.outflow[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].cards.outflow[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].cards.outflow[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.inflow[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.inflow[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.inflow[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.outflow[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.outflow[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2025-12-31.outflow[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 2개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-06-30.outflow[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-06-30.outflow[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-06-30.outflow[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-09-30.outflow[].lag.q_to_filed",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-09-30.outflow[].lag.filed_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].by_q.2026-09-30.outflow[].lag.q_to_now",
+   "ticker": "",
+   "why": "빈 값 1개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].dropped[].buys[][]",
+   "ticker": "",
+   "why": "빈 값 26개"
+  },
+  {
+   "app": "guru13f",
+   "file": "guru13f/data/stats.json",
+   "field": "[].dropped[].sells[][]",
+   "ticker": "",
+   "why": "빈 값 25개"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "top100",
+   "ticker": "BRK-A",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "NOW",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "CRWV",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "NBIS",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "SMCI",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "2317.TW",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "AMKR",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "005930.KS",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "LITE",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "COHR",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "FN",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "PSTG",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "WDC",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "STX",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "VRT",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "ETN",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "CEG",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "VST",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "INTU",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "ADBE",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "BKNG",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "UBER",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "KKR",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "PGR",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "CVS",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "CI",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "ELV",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "NVO",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "BSX",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "SYK",
+   "why": "없음 — 카드 없음"
+  },
+  {
+   "app": "radar",
+   "file": "core/radar/universe.json",
+   "field": "core",
+   "ticker": "MDT",
+   "why": "없음 — 카드 없음"
   }
  ],
  "blocked": [
