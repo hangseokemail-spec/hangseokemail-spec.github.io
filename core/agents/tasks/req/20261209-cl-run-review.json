@@ -1,0 +1,14 @@
+{
+ "id": "20261209-cl-run-review",
+ "to": "claude",
+ "model": "opus",
+ "effort": "high",
+ "rules": "work",
+ "want": "md",
+ "timeout_min": 15,
+ "title": "D줄 첫 시험 — 일감 통로 run.py의 D줄 코드 검토",
+ "use": "D줄(Antigravity 안 Claude) 길 열기 첫 시험 — 결과는 B·A가 받아 적용(D는 커밋 안 함)",
+ "made": "2026-12-09T05:25+09:00",
+ "files": ["core/agents/tasks/run.py", "core/tools/compute.py"],
+ "prompt": "너는 서버 일감 통로의 코드 검토자다. 함께 준 두 파일 중 이번에 새로 넣은 D줄 부분을 검토하라.\n- core/agents/tasks/run.py: claude_model · claude_workspace · lock_ro · drop_dir · save_agy_help · run_claude, run_gemini_cli에 더한 cwd·extra·clean_env·status 검사·OSError 처리, full_prompt의 extra·rules: work, todo의 to 목록, lane의 claude 분기.\n- core/tools/compute.py: pick의 SPREAD(남은 양 기준 나누기)와 ROUTE의 조사·코드검토.\n볼 것: 실제로 깨질 버그·경계 조건(빈 값·경로·권한·시간 예산·스레드), 실패할 때 조용히 넘어가는 곳, 키·비밀값이 출력·커밋될 위험, 사본 폴더가 정말 저장소를 못 건드리는지, 더 단순한 길. 스타일 지적은 하지 않는다.\n출력(마크다운): 맨 위 한두 문장 총평 → '## 고칠 점' 표(어디(함수·줄) | 문제 | 고치는 법 | 심각도 high·mid·low | 확신 0~100) → '## 괜찮은 점' 세 줄 안. 고칠 필요 없는 것은 표에 넣지 않는다."
+}

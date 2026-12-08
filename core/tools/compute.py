@@ -4,7 +4,7 @@
 규칙 원본: core/skills/seoks-compute/SKILL.md · 설정: core/agents/usage.json · 기록: core/agents/usage_log.jsonl
 
   python3 core/tools/compute.py status                 # 계기판(남은 양·페이스·권고)
-  python3 core/tools/compute.py pick <일 종류>          # 판단|대화|화면|코드|검수|조사|수집|교차|반복틀|기계|게임
+  python3 core/tools/compute.py pick <일 종류>          # 판단|대화|화면|코드|검수|코드검토|조사|초안|수집|교차|반복틀|기계|게임 (조사·초안·검수·코드검토는 남은 양으로 D줄에도)
   python3 core/tools/compute.py read <A|B|C> <쓴 %> [--by 석스님] [--reset "목 07:00"]   # 실측(사용량 화면)
   python3 core/tools/compute.py spend <A|B|C> <% 추정> "<일>"                            # 추정 소모
   python3 core/tools/compute.py status --notify        # 15% 이하·5%p 단계마다 텔레그램 한 장(core/notify/out/)
@@ -153,9 +153,15 @@ def alert(cfg, rows, state, t):
 ROUTE = {
     '판단': ['A'], '대화': ['A'], '화면': ['A', 'B'], '종합': ['A'],
     '코드': ['B', 'D', 'A'], '검수': ['B', 'D', 'C', 'A'], '게임': ['B'], '시험': ['B', 'A'],
-    '조사': ['C', 'B', 'A'], '초안': ['D', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
+    '조사': ['C', 'D', 'B', 'A'], '초안': ['D', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
+    '코드검토': ['D', 'B', 'C', 'A'],
     '반복틀': ['API', 'B'], '기계': ['CODE'],
 }
+# 남은 양 기준 나누기(12/9 B — hq 일감 'D줄 길 열기' 2): 이 일들은 순서표 첫 줄보다 남은 양이 SPREAD_PT%p 넘게 많은 줄
+# (A·API·CODE 빼고)이 있으면 그 줄로 보낸다. 조사는 웹 검색이 되는 제미나이(C)가 기본, D는 C가 모자랄 때.
+SPREAD = ('조사', '초안', '검수', '코드검토')
+SPREAD_PT = 15
+HOW = {'D': "core/agents/tasks/req/<id>.json에 to: \"claude\"(model opus|sonnet, files [...]) — 결과 out/<id>.claude.{json,md}, 커밋 안 함"}
 
 
 def pick(kind):
@@ -164,6 +170,7 @@ def pick(kind):
     state = status()
     cfg, _ = load()
     t = now()
+    ok = []
     for lane in ROUTE[kind]:
         if lane == 'GPT' and t.date().isoformat() > cfg['lanes']['GPT']['until']:
             continue
@@ -171,9 +178,19 @@ def pick(kind):
             used, adv = state[lane]
             if adv.startswith('바닥') or (adv.startswith('페이스 초과') and lane != ROUTE[kind][-1]):
                 continue
-        print(f"\n→ {kind}: {lane} ({cfg['lanes'][lane]['name']}) — 통로 {cfg['lanes'][lane].get('channel', '이 대화')}")
-        return lane
-    print(f"\n→ {kind}: 다 막힘 — 확신 80 규칙대로 전략실이 판단(미루기·쪼개기·API로)")
+        ok.append(lane)
+    if not ok:
+        return print(f"\n→ {kind}: 다 막힘 — 확신 80 규칙대로 전략실이 판단(미루기·쪼개기·API로)")
+    lane, why = ok[0], ''
+    if kind in SPREAD:
+        spare = [(100 - state[x][0], x) for x in ok if x in state and x != 'A']
+        if spare and lane in state:
+            best_left, best = max(spare)
+            if best != lane and best_left - (100 - state[lane][0]) > SPREAD_PT:
+                why = f" — 남은 양으로 나눔({lane} {100 - state[lane][0]:.0f}% < {best} {best_left:.0f}%)"
+                lane = best
+    print(f"\n→ {kind}: {lane} ({cfg['lanes'][lane]['name']}){why} — 통로 {HOW.get(lane) or cfg['lanes'][lane].get('channel', '이 대화')}")
+    return lane
 
 
 def main(a):

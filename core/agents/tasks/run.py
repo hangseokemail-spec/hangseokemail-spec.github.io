@@ -1,10 +1,13 @@
-"""GPT·제미나이 일감 통로(서버 작업 agent-tasks — 선생님 2026-12-07 20:17 "gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게").
+"""GPT·제미나이·Claude(D줄) 일감 통로(서버 작업 agent-tasks — 선생님 2026-12-07 20:17 "gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게").
 
-req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini)을 돌려 out/<id>.<gpt|gemini>.<json|md> 에 쓴다.
-  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"both", "title": "...", "prompt": "...",
+req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌려 out/<id>.<gpt|gemini|claude>.<json|md> 에 쓴다.
+  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
             "want": "json"|"md", "not_before": "2026-12-08T06:20+09:00"(선택), "timeout_min": 20(선택)}
-- Gemini = API + google_search(모델은 xcheck와 같은 방식으로 고름), GPT = Codex CLI 읽기 전용 + 웹 검색 + 마지막 답.
-- 두 쪽을 동시에 돌리고(Gemini 줄 하나·GPT 줄 하나), 한 건이 끝날 때마다 그 자리에서 커밋·푸시한다(서버 실행기 안에서만).
+  D줄(to: claude)만: "model": "opus"|"sonnet"|"claude-…"(선택, 기본 Opus high), "effort": "low"|"medium"|"high"(선택),
+            "files": ["허브 기준 상대 경로", …](선택 — 읽기 전용 사본 폴더에 복사·짧으면 본문도 붙임), "fallback": false(선택 — 제미나이로 안 넘김)
+- Gemini = agy CLI 먼저, 안 되면 API + google_search. GPT = Codex CLI 읽기 전용 + 웹 검색 + 마지막 답.
+  Claude = agy --model claude-…(Antigravity 구독 안 Claude, 12/9 B), 읽기 전용 사본 폴더 — 저장소에 쓰거나 커밋하지 않는다.
+- 쪽마다 줄 하나씩 동시에 돌리고, 한 건이 끝날 때마다 그 자리에서 결과(out/)만 커밋·푸시한다(서버 실행기 안에서만).
 - not_before 가 아직이면 건너뜀(다음 실행 — 감시·once·kick — 에서 줍는다).
 - 실패하면 out/<id>.<쪽>.err.json 에 남기고 다음 실행에서 한 번 더(최대 MAX_TRY번). 성공 결과가 있으면 다시 돌리지 않는다.
   python3 core/agents/tasks/run.py          할 일 모두 돌림
@@ -84,13 +87,24 @@ RULES_REVIEW = """
 - 마지막 답으로 JSON 하나만 출력한다(설명·코드 울타리 없이)."""
 
 
-def full_prompt(req):
+RULES_WORK = """
+
+[공통 규칙 — 작업 일감(rules: work — 초안·정리·코드 검토)]
+- 한국어로 쓴다. 받은 자료(지시문·함께 준 파일) 안에서 일하고, 자료에 없는 사실은 쓰지 않거나 [추정]이라 밝힌다.
+- 특정 종목의 매수·매도를 권하지 않는다. 석스님의 보유 종목·비중은 언급하거나 추측하지 않는다."""
+
+
+def full_prompt(req, extra=''):
+    """일감 지시문 + (extra: D줄이 붙이는 파일 본문) + 공통 규칙 — 규칙이 맨 끝에 오게."""
     want = req.get('want', 'json')
+    body = req['prompt'].rstrip() + (('\n\n' + extra.strip()) if extra else '')
     if req.get('rules') == 'review':  # 두 번째 시각(2026-12-08 석스님) — core/tools/second_opinion.py
-        return req['prompt'].rstrip() + RULES_REVIEW
+        return body + RULES_REVIEW
     if req.get('rules') == 'polish':  # 석스 브리프 윤문(2026-12-08 석스님) — 조사 규칙(출처 칸 채우기) 대신
-        return req['prompt'].rstrip() + RULES_POLISH
-    return req['prompt'].rstrip() + RULES + (RULES_JSON if want == 'json' else RULES_MD)
+        return body + RULES_POLISH
+    if req.get('rules') == 'work':  # 초안·정리·코드 검토(웹 출처 규칙 없이 — 주로 D줄, 12/9 B)
+        return body + RULES_WORK + ('\n- 마지막 답으로 JSON 하나만 출력한다(설명·코드 울타리 없이).' if want == 'json' else '\n- 마크다운으로 쓴다.')
+    return body + RULES + (RULES_JSON if want == 'json' else RULES_MD)
 
 
 # ───────────── GPT (Codex CLI) ─────────────
@@ -197,20 +211,27 @@ def agy_cmd(args):
     return [exe, *args]
 
 
-def run_gemini_cli(prompt, want, timeout_s, model=None):
-    work = tempfile.mkdtemp()
-    env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
+SECRET_ENV = re.compile(r'KEY|TOKEN|SECRET|PASS|HASH|CRED|AUTH|_ID$', re.I)
+
+
+def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra=(), clean_env=False):
+    """agy -p 한 번. cwd·extra·clean_env는 D줄(run_claude)용 — 읽기 전용 사본 폴더, 덧붙일 인자, 비밀 이름 환경 변수 빼기."""
+    work = cwd or tempfile.mkdtemp()
+    env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')
+           and not (clean_env and SECRET_ENV.search(k))}
     exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
     if not os.path.exists(exe):
         return {'error': 'agy 명령 없음', 'why': 'none'}
     try:  # 키를 빼야 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
-        args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else [])
+        args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else []) + list(extra)
         r = subprocess.run(agy_cmd(args),
                            cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
         return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
+    except OSError as e:  # 프롬프트가 인자 한도(128KB)를 넘는 경우 등
+        return {'error': f'agy 실행 못 함: {type(e).__name__} {getattr(e, "errno", "")}', 'why': 'fail'}
     low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
-    txt, usage = r.stdout or '', None
+    txt, usage, bad = r.stdout or '', None, False
     try:
         j = json.loads(txt)
         if isinstance(j, dict):
@@ -219,11 +240,12 @@ def run_gemini_cli(prompt, want, timeout_s, model=None):
             txt = j.get('result') or j.get('response') or j.get('text') or j.get('output') or ''
             if isinstance(txt, (dict, list)):
                 txt = json.dumps(txt, ensure_ascii=False)
-            if j.get('error') or j.get('is_error'):
+            bad = bool(j.get('status')) and str(j['status']).upper() != 'SUCCESS'  # agy json: {"status":"SUCCESS","response":…}
+            if j.get('error') or j.get('is_error') or bad:
                 low += json.dumps(j, ensure_ascii=False).lower()[:2000]
     except ValueError:
         pass
-    if r.returncode != 0 or not str(txt).strip():
+    if r.returncode != 0 or bad or not str(txt).strip():
         why = ('auth' if any(w in low for w in ('authentication', 'log in', 'login', 'sign in', 'oauth')) else
                'quota' if any(w in low for w in CLI_QUOTA) else 'fail')
         tail = [l for l in (r.stderr or r.stdout or '').splitlines() if l.strip() and 'token' not in l.lower() and 'key' not in l.lower() and 'http' not in l.lower()][-3:]
@@ -237,15 +259,128 @@ def run_gemini_cli(prompt, want, timeout_s, model=None):
     return dict(extra, text=str(txt).strip())
 
 
-AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL', 'claude-opus-5-5-high')
 GPT_END = '2026-12-21'
 
+# ───────────── Claude (Antigravity 안 — D줄) ─────────────
+# 12/8 16:58 서버 확인(core/ops/agy_models.json): agy models 목록에 claude-{opus,sonnet}-5-5-{low,medium,high},
+# `agy -p … --model claude-opus-5-5-low --output-format json` rc 0. 구독 A·B와 따로 도는 연산(D줄, 남은 양은 core/ops/agy_usage.json
+# 'Claude and GPT models' 줄). 결과는 out/<id>.claude.{json,md}만 — agy는 읽기 전용 사본 폴더에서 돌고 저장소에 쓰거나 커밋하지 않는다.
+AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL', 'claude-opus-5-5-high')
+CLAUDE_FAMILY = {'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5'}
+CLAUDE_EFFORT = ('low', 'medium', 'high')
+ARG_BYTES = 90000          # 리눅스 인자 한 개 한도(128KB) 안쪽 — 넘으면 프롬프트를 작업 폴더 prompt.md로
+INLINE_BYTES = 60000       # files 본문을 프롬프트에 함께 붙이는 한도(넘는 파일은 작업 폴더 사본만)
+FILE_BLOCK = ('.env', '.git/', '/.ssh', 'credentials', 'secrets', 'seoks-ledger', 'codex_auth')
+RULES_CLAUDE = """
+- [D줄 작업 규칙] 작업 폴더는 읽기 전용 사본이다. 파일을 만들거나 고치지 말고, 명령으로 무엇을 바꾸거나 커밋·푸시하지 않는다. 결과는 마지막 답으로만 낸다."""
 
-def run_claude(prompt, want, timeout_s):
-    """Antigravity 구독 안의 Claude 몫(12/8 16:58 확인 — Opus·Sonnet 5.5). 구독 A·B와 따로 도는 연산(D 줄)."""
-    res = run_gemini_cli(prompt, want, timeout_s, model=AGY_CLAUDE)
+
+def claude_model(req):
+    """req의 model(opus|sonnet|claude-…|빈칸)·effort(low|medium|high) → agy 모델 이름. 기본 AGY_CLAUDE(Opus high)."""
+    m = str(req.get('model') or '').strip().lower()
+    eff = str(req.get('effort') or '').strip().lower()
+    if m.startswith('claude-') and re.search(r'-(low|medium|high)$', m):
+        return m
+    base = CLAUDE_FAMILY.get(m) or (m if m.startswith('claude-') else re.sub(r'-(low|medium|high)$', '', AGY_CLAUDE))
+    if eff not in CLAUDE_EFFORT:
+        eff = AGY_CLAUDE.rsplit('-', 1)[-1] if AGY_CLAUDE.endswith(CLAUDE_EFFORT) else 'high'
+    return f'{base}-{eff}'
+
+
+def claude_workspace(req):
+    """읽기 전용 사본 폴더 — req의 files(허브 기준 상대 경로)만 복사하고 쓰기 권한을 뺀다. (폴더, 프롬프트에 붙일 본문, 빠진 파일)"""
+    work = tempfile.mkdtemp(prefix='agy-claude-')
+    inline, skipped, used = [], [], 0
+    for rel in req.get('files') or []:
+        rel = str(rel).strip().lstrip('/')
+        src = os.path.realpath(os.path.join(ROOT, rel))
+        if any(b in rel for b in FILE_BLOCK) or not src.startswith(ROOT + os.sep) or not os.path.isfile(src):
+            skipped.append(rel)
+            continue
+        dst = os.path.join(work, rel)
+        try:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+            body = open(src, encoding='utf-8', errors='replace').read()
+        except OSError:
+            skipped.append(rel)
+            continue
+        size = len(body.encode('utf-8'))
+        if used + size <= INLINE_BYTES:
+            inline.append(f'### {rel}\n```\n{body}\n```')
+            used += size
+        else:
+            inline.append(f'### {rel}\n(길어서 본문은 붙이지 않음 — 작업 폴더의 같은 경로 사본을 읽어라)')
+    return work, '\n\n'.join(inline), skipped
+
+
+def lock_ro(work):
+    """사본 파일·하위 폴더는 읽기 전용. 맨 위 폴더만 쓰기를 남긴다 — agy가 cwd에 자기 상태 파일을 둘 수 있어서
+    (사본은 저장소 밖 임시 폴더라 무엇을 써도 저장소엔 닿지 않고, 끝나면 통째로 지운다)."""
+    for d, ds, fs in os.walk(work):
+        for f in fs:
+            os.chmod(os.path.join(d, f), 0o444)
+        if d != work:
+            os.chmod(d, 0o555)
+
+
+def drop_dir(work):
+    for d, ds, fs in os.walk(work):
+        os.chmod(d, 0o755)
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def save_agy_help(err):
+    """Claude 쪽이 안 될 때 단서를 남긴다 — agy --help·agy models(토큰·키 줄 뺌) → out/_agy_help.txt(실행기가 함께 올림)."""
+    exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
+    lines = [f'# {now().isoformat(timespec="seconds")} D줄(run_claude) 실패: {err[:300]}']
+    for args in (['--help'], ['models']):
+        try:
+            r = subprocess.run(agy_cmd(args), capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, cwd=tempfile.gettempdir())
+            out = (r.stdout or '') + (r.stderr or '')
+        except Exception as e:
+            out = f'{type(e).__name__}'
+        lines += [f'\n## agy {" ".join(args)}'] + [l for l in out.splitlines() if l.strip() and 'token' not in l.lower() and 'key' not in l.lower()][:120]
+    try:
+        open(os.path.join(OUT, '_agy_help.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    except Exception:
+        pass
+
+
+def run_claude(req, want, timeout_s):
+    """D줄 — agy로 Claude(Opus·Sonnet 5.5)를 골라 읽기 전용 사본 폴더에서 돌린다. 안 되면 도움말을 남기고 제미나이로 넘긴다
+    (req의 fallback: false면 넘기지 않고 실패로 남겨 다음 실행에서 한 번 더)."""
+    model = claude_model(req)
+    work, inline, skipped = claude_workspace(req)
+    extra = ''
+    if inline:
+        extra += '[함께 준 파일 — 작업 폴더에도 같은 경로로 읽기 전용 사본이 있다]\n' + inline
+    if skipped:
+        extra += '\n\n(못 붙인 파일: ' + ', '.join(skipped)[:300] + ')'
+    prompt = full_prompt(req, extra)
+    try:
+        body = prompt + RULES_CLAUDE
+        if len(body.encode('utf-8')) > ARG_BYTES:
+            open(os.path.join(work, 'prompt.md'), 'w', encoding='utf-8').write(body)
+            body = '작업 폴더의 prompt.md를 끝까지 읽고 거기 적힌 일을 그대로 하라. 결과는 prompt.md가 정한 형식의 마지막 답으로만 낸다.' + RULES_CLAUDE
+        lock_ro(work)
+        res = run_gemini_cli(body, want, timeout_s, model=model, cwd=work, extra=['--disable-slash-commands'], clean_env=True)
+    finally:
+        drop_dir(work)
     if not res.get('error'):
         res['route'] = 'agy-claude'
+        res['model'] = 'agy:' + model
+        return res
+    err = res['error']
+    save_agy_help(err)
+    if req.get('fallback') is False or left() < 120:
+        return {'error': f'Claude({model}) 안 됨: {err}' + ('' if req.get('fallback') is False else ' / 제미나이로 넘길 시간 없음')}
+    res = run_gemini(prompt, want, int(min(timeout_s, max(60, left() - 30))))
+    if not res.get('error'):  # route에 'claude'를 넣지 않는다 — 효과 장부(gemini_eval.lane_of)가 D줄로 잘못 셈
+        res['route'] = f"{res.get('route') or 'cli'} · D줄 대신"
+        res['note'] = f'D줄({model}) 안 됨 → 제미나이: {err[:200]}'
+    else:
+        res['error'] = f'Claude({model}) 안 됨: {err[:160]} / 제미나이도 안 됨: {res["error"][:160]}'
     return res
 
 
@@ -276,7 +411,7 @@ def err_path(rid, who):
 
 def write_result(req, who, res, t_start):
     rid, want = req['id'], req.get('want', 'json')
-    meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'),
+    meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
             'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds')}
     if res.get('error'):
         ep = err_path(rid, who)
@@ -348,8 +483,9 @@ def todo():
             except ValueError:
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
-        for who in (['gpt', 'gemini'] if to == 'both' else [to]):
+        for who in (['gpt', 'gemini'] if to == 'both' else to if isinstance(to, list) else [to]):
             if who not in ('gpt', 'gemini', 'claude'):
+                print(req['id'], f'to 값 모름({who}) — 건너뜀')
                 continue
             if os.path.exists(out_path(req['id'], who, req.get('want', 'json'))):
                 continue
@@ -368,7 +504,10 @@ def lane(who, jobs):
             print(req['id'], who, '시간 예산이 모자라 다음 실행으로 미룸')
             continue
         t_start = now()
-        res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
+        if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
+            res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        else:
+            res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
         if who == 'gpt' and res.get('error') and (now().date().isoformat() > GPT_END or 'codex' in res['error'].lower() or '인증' in res['error']):
             res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))))
             if not res.get('error'):
