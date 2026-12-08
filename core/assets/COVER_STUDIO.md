@@ -19,12 +19,14 @@
    "items": [{"id": "c1", "prompt": "[Nova] …(영어 프롬프트, 글자 넣을지 명시)", "aspect": "3:4", "quality": "high", "resolution": "2k"}],
    "return": "url"}
   ```
-  한 장에 최대 4개. 프롬프트 맨 앞에 `[앱 이름]`(공용 자료실 '만든 앱' 칸). 급하면 지휘 본부 채팅·주문서 실행기가 그림실을 바로 실행(fire)할 수 있다 — 앱은 `core/signal/hq/inbox/`에 `급함: 즉시` 편지로 "표지 요청 올림"만 알린다.
+  한 장에 최대 4개. 프롬프트 맨 앞에 `[앱 이름]`(공용 자료실 '만든 앱' 칸). 요청 파일을 푸시하면 그림실이 몇 분 안에 저절로 깨어난다(3절 — 서버 cover-watch). 따로 편지할 필요 없음.
 - 결과: 그림실이 `core/assets/cover_requests/done/<같은 이름>.json`에 `{"items": [{"id", "url", "job_id", "credits"}], "at", "balance_before", "balance_after"}`를 쓰고 요청 파일을 `done/`으로 옮긴다. 그림 파일은 허브에 올리지 않는다(5MB 규칙) — 앱이 url에서 받는다. 상한을 넘는 요청은 `"refused": "상한"`으로 돌려준다.
 
 ## 3. 그림실이 하는 일 (예약 지시문의 원본 — 지시문은 이 절을 읽고 그대로)
-- 시각: **화~토 05:46**(아침 몫 + 대기 요청), **매일 20:46**(대기 요청만). 할 게 없으면 한 줄로 끝.
-- **기다리지 않는다(12/8 전략실 판단 A — 표지 그림실 편지 20261208-0621, 할 일 없이 06:15까지 30분 기다려 선생님 "왜 이리 오래 걸려")**: 시작할 때 **한 번만** 본다 — news-data `data/covers/<오늘>/hf_requests.json`이 있으면 그리고, 없으면 `core/assets/cover_requests/*.json`만 처리하고 1~2분 안에 끝낸다. 1분마다 다시 보는 대기 루프는 두지 않는다. 늦게 올린 요청은 요청한 쪽이 `cover_requests/`에 파일로 내고 급하면 `core/signal/hq/inbox/`에 `급함: 즉시` 편지 → 전략실·실행기가 그림실을 바로 실행.
+- **요청이 오면 바로(12/8 09:13 선생님 "1분마다 기다리기는 수정 필요.. 요청을 인지해서 처리하는 형태로")**: 앱이 `core/assets/cover_requests/<앱>-<시각>.json`을 푸시하면 서버 `cover-watch`(1분 감시)가 `core/signal/cover-studio/inbox/`에 '요청도착' 편지 → 서버 `signal-watch`가 신호 수신기를 깨움 → 수신기가 이 예약을 덧붙인 말 `[표지 요청] core/assets/cover_requests/<파일>`로 실행(`core/signal/README.md` 6-2). 푸시부터 그리기 시작까지 보통 2~5분. 요청한 앱은 편지를 따로 쓰지 않아도 된다.
+- **정기 회차는 안전망**: 화~토 05:46·매일 20:46 — 못 그린 요청(`cover_requests/*.json`, done/에 없는 것)만 줍는다.
+- **기다리지 않는다**: 어느 회차든 시작할 때 **한 번만** 본다 — 덧붙인 말의 요청 파일과 `core/assets/cover_requests/*.json` 대기분(옛 Paper `news-data data/covers/<오늘>/hf_requests.json`이 있으면 그것도)을 처리하고 끝낸다. 할 게 없으면 잔액 확인 한 줄로 1~2분 안에 끝. 파일이 올 때까지 다시 보는 대기 루프는 두지 않는다(12/8 05:47 회차가 06:15까지 1분마다 기다려 선생님 "왜 이리 오래 걸려").
+- 같은 요청을 두 세션이 그리지 않게: 시작할 때 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by "표지 그림실"`(1이면 그 요청은 건너뜀), 끝나면 요청을 `done/`으로 옮기고 `release`.
 - 시작할 때와 끝날 때 `mcp__Higgsfield__balance`. 시작 잔액이 지난 실행 끝 잔액보다 줄었으면 그 차이를 '그림실 밖 사용'으로 장부에 적는다(누가 썼는지 찾지 않는다). 50크레딧이 넘으면 한 줄 알림.
 - 그릴 때마다 묶음 전후 잔액 차이 = 그 요청의 크레딧. 모델은 `gpt_image_2_6`(high·2k, `use_unlim: false`)가 기본, 요청이 정하면 그대로.
 - 기록: 허브 `core/assets/cover_studio/ledger.jsonl`에 줄 추가(`at, app, purpose, job_ids, credits, balance_before, balance_after` / 밖 사용은 `app: "그림실 밖"`), 그리고 `python3 core/tools/runlog.py api <앱> higgsfield <모델> --units <크레딧>`. Paper 몫은 news-data `tools/api_log.py add higgsfield`에도.

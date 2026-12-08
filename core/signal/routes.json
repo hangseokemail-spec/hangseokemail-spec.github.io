@@ -225,6 +225,16 @@
    "home_routine": "",
    "via": "hold",
    "note": "계정 B 일반 대화 — 2026-12-07 11:06 새 스킬 seoks-diagram 보고(전략실 편지 2조 처리). 저장소·예약 없음. 이 폴더(core/signal/diagram/inbox/)는 그 대화가 깃허브로 읽음 — 수신기를 깨우지 않음"
+  },
+  "cover-studio": {
+   "name": "표지 그림실",
+   "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
+   "token_secret": "SIG_TOKEN_hq",
+   "home_routine": "trig_01HPMRH33iSCMNvE2cXBuH7r",
+   "hold": [],
+   "gap_min": 2,
+   "max_per_day": 12,
+   "note": "12/8 선생님 \"요청을 인지해서 처리하는 형태로\" — 서버 cover-watch가 쓴 '요청도착' 편지만 즉시. 그림실은 채팅에서 만든 예약이라 API 트리거가 없어 수신기를 깨우고, 수신기는 그리지 않고 그림실을 fire_trigger로 실행만(README 6-2). 브리프 아침 표지가 밀리지 않게 발행 창 미룸 없음(수신기는 core/signal만 씀)"
   }
  },
  "receiver": {
