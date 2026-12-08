@@ -1,0 +1,83 @@
+{
+ "id": "20261209-so-code-동료통로",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-so-code-동료통로",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "seat": "gemini:carbon",
+ "started": "2026-12-09T07:12:02+09:00",
+ "finished": "2026-12-09T07:18:06+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "동료 2명 확장과 주간 아이디어 수집 흐름은 깔끔하게 맞물려 있으나, `--push`의 rebase 충돌 시 미푸시 성공 오판, 같은 주 `peer-ideas` 복수 일감의 결과 누락·무한 커밋 루프, 완화된 `SECRET` 정규식의 특수문자 비밀번호 노출 위험은 바로 고치는 것이 안전합니다.",
+  "items": [
+   {
+    "where": "core/tools/second_opinion.py · push_req() (169~182줄)",
+    "issue": "`git pull --rebase --autostash origin main`의 반환값을 확인하지 않고 실패 시 `rebase --abort`도 하지 않은 채 바로 `git push origin HEAD:main`을 실행합니다. 앞선 로컬 커밋이 `origin/main`과 충돌해 rebase가 중간에 멈추면 분리된 `HEAD`가 `origin/main`을 가리키므로 `git push`가 0('Everything up-to-date')을 반환해, 일감은 올라가지 않았는데 '올림'이라고 종료되고 저장소는 rebase 중단+autostash 미복원 상태로 남습니다. 또한 로컬 브랜치에 미푸시 커밋이 이미 있으면 일감 한 장만이 아니라 앞선 커밋까지 함께 main에 올라갑니다.",
+    "suggest": "`p_res = git('pull', '-q', '--rebase', '--autostash', 'origin', 'main')`의 `returncode`가 0이 아니면 `git('rebase', '--abort')`를 실행하고 에러 출력 후 재시도·실패(`return 1`) 처리하세요. 푸시 전 `git('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD')`에 `rel`이 들어 있는지도 확인하거나, 별도 임시 worktree/원격 기준 브랜치에서 일감 파일만 커밋·푸시하면 다른 로컬 커밋이 딸려 올라가는 문제도 막을 수 있습니다.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/tools/peer_ideas.py · pending() (162~192줄)",
+    "issue": "`REQ/*-peer-ideas.json` 전체를 순회하면서 같은 `core/agents/ideas/<YYYY-Www>.json` 경로(`ip`)를 쓰는데 `old.get('id')`를 확인하지 않고 `sorted(peers)`(키 목록)와 `complete` 불리언만 비교합니다. 수동 실행·재실행 등으로 같은 ISO 주에 일감이 2개 생기면 ① 두 일감의 `(동료 목록, complete)`가 같을 때는 새 일감 결과가 영구히 무시되고, ② 다를 때는 `after: [\"agent-tasks\"]`로 돌 때마다 두 일감이 번갈아 파일을 덮어쓰고 커밋하는 무한 핑퐁 루프가 발생합니다. 또 같은 `rid`의 결과 파일이 재실행으로 갱신돼도 동료 키 목록이 같으면 반영되지 않으며, `rid[:8]`이 날짜가 아닌 파일(예: `test-peer-ideas.json`)이 있으면 `strptime` `ValueError`로 전체 수집이 죽습니다.",
+    "suggest": "`re.match(r'^\\d{8}-peer-ideas\\.json$', os.path.basename(rp))`만 대상으로 읽고 `week_key(d)`별로 가장 최신 `rid` 하나만 남긴 뒤 처리하세요. 변경 판정은 `(rid, {w: v['at'] for w, v in peers.items()}, done) == (old.get('id'), {w: (v or {}).get('at') for w, v in (old.get('peers') or {}).items()}, bool(old.get('complete')))`로 비교하면 누락·무한 루프·재실행 미반영이 한꺼번에 해결됩니다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/second_opinion.py · SECRET 정규식 및 material() (51줄, 144줄)",
+    "issue": "코드 오탐을 막으려 비밀값 패턴을 `\\S{6,}`에서 `[\\x27\"]?[A-Za-z0-9_+/=-]{12,}`로 좁히면서 `@`, `!`, `#`, `$`, `%`, `.` 등 일반 비밀번호 특수문자가 빠졌습니다. 예를 들어 `password = \"MyP@ssw0rd!2026\"`은 `@` 앞이 3글자뿐이라 12자 매칭에 실패해 필터를 통과하고 공개 저장소(`hangseokemail-spec.github.io`)의 `core/agents/tasks/req/`에 그대로 커밋될 수 있습니다.",
+    "suggest": "코드 오탐(`SECRET = re.compile(...)`, `secret = get_secret(...)`)은 따옴표 없는 식의 `(` 때문에 생기므로, 따옴표로 감싼 문자열(`[\\x27\"][^\\x27\"\\s]{6,}[\\x27\"]`)과 따옴표 없는 환경변수·토큰 값(`[A-Za-z0-9_+/=@!#$%^&*.-]{10,}`)으로 나누어 `(?i:password|passwd|api_key|secret|token)\\s*[=:]\\s*(?:[\\x27\"][^\\x27\"\\s]{6,}[\\x27\"]|[A-Za-z0-9_+/=@!#$%^&*.-]{10,})`로 쓰면 코드 오탐 없이 특수문자 비밀번호도 차단됩니다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/second_opinion.py · PEERS, seats(), peers() (47줄, 152~166줄)",
+    "issue": "① `PEERS = ('gpt', 'gemini')`에 `'claude'`가 없어(반면 195줄 `--to`와 294줄 `cmd_decide`는 `'claude'`를 허용), `routing.json`의 `primary`나 `alt`가 `'claude'`로 바뀌면 `seats()`가 `[]`를 돌려줍니다. 특히 `primary`가 `claude` 단독이면 163줄 `seats(...) or list(PEERS)` 때문에 오히려 `['gpt', 'gemini']`로 잘못 가고, 12/21 이후 `alt`가 `claude`여도 무시됩니다. ② 문서(`core/agents/tasks/README.md` 17줄)대로 12/21 이후 `alt`에 '제미나이 다른 모델'(`gemini:...`)을 넣어도 165줄 `w not in who`에서 이미 `'gemini'`가 들어 있어 탈락하므로 동료 1명(`['gemini']`)으로 줄고 대체 모델 정보도 `req`에 실리지 않습니다.",
+    "suggest": "`seats()` 검색 대상은 `('gpt', 'gemini', 'claude')`로 넓히고 `j.get('primary')`가 비어 있을 때만 기본값 `['gpt', 'gemini']`를 쓰세요. 12/21 이후 제미나이 내 다른 모델 2자리를 함께 쓰려면 `agent-tasks` 실행기와 맞춰 두 번째 슬롯 이름(예: `gemini2` + 슬롯별 모델 지정)을 지원하거나 `alt`를 `claude` 슬롯으로 넘기도록 규약을 일치시켜야 합니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/second_opinion.py · positional() (89~95줄)",
+    "issue": "`not A[i - 1].startswith('--')` 조건이 값을 받지 않는 불리언 플래그 `--push`를 구분하지 못해, `ask --kind plan --push 설계.md`나 `ask --kind plan --order O-hq-... --push 설계.md`처럼 `--push` 바로 뒤에 문서 경로를 적으면 문서 경로가 조용히 버려집니다. 특히 `--order`나 `--diff`가 함께 있으면 에러 없이 문서만 빠진 채 커밋·푸시됩니다.",
+    "suggest": "값을 받는 옵션 집합(`TAKES_VAL = {'--id', '--kind', '--diff', '--src', '--order', '--note', '--until', '--to', '--timeout'}`)을 두어 `A[i - 1] not in TAKES_VAL`로 판별하거나 `argparse`로 바꾸세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/peer_ideas.py · head_dates() (77~82줄)",
+    "issue": "윤년 해(예: 2028년 1~2월)에 주문 머리 줄에서 이전 해의 `2/29`(또는 비율 표기 `2/29`)를 만나면 79줄 `dt.date(today.year, 2, 29)`는 통과하지만, 82줄 `x.replace(year=today.year - 1)`이 `try` 바깥에 있어 비윤년(2027-02-29) 변환 시 `ValueError`가 나며 `make` 전체가 중단됩니다.",
+    "suggest": "82줄 `x.replace(year=today.year - 1)`과 `out.append(...)`를 78~81줄의 `try ... except ValueError:` 블록 안으로 넣으세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/second_opinion.py · cmd_ask() (195~196줄), cmd_decide() (283~296줄)",
+    "issue": "`cmd_ask()`에서 `--to gem`(문서 예시에 `-gem` 등장) 같은 오타를 넣으면 필터 결과가 빈 리스트가 되어 `or who`로 넘어가 경고 없이 기본 동료 전체에게 전송·푸시됩니다. `cmd_decide()`는 `--who` 값 검증과 쉼표 분리가 없어 `--who gpt,gemini`나 오타를 넣으면 `second_opinion.jsonl`과 `gemini_eval.py`(`w != 'gpt'` 통과)에 잘못된 `who`와 `model: null`이 기록되어 `routing-review` 채택률 통계를 오염시키고, `--who` 생략 시 도착한 결과가 하나도 없으면(`arrived(rid) == []`) 무조건 `['gemini']`로 판정을 남깁니다.",
+    "suggest": "`--to`와 `--who` 모두 쉼표로 나눈 뒤 `{'gpt', 'gemini', 'claude'}` 밖의 값이 있으면 즉시 에러(`return 1`)를 내고, `cmd_decide()`에서 `--who` 없이 `arrived(rid)`가 비어 있으면 판정을 기록하지 말고 에러로 안내하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/jobs.json · peer-ideas (9098~9102줄)",
+    "issue": "`cron`은 금요일 주 1회(`0 18 * * 5`)인데 `\"daily\": true`가 붙어 있습니다(짝인 `peer-ideas-collect`에는 없음). 실행기(`core/runner`)가 `\"daily\": true`를 매일 돌아야 하는 작업의 누락 경고나 당일 보충 실행(catch-up) 기준으로 쓰면 토~목요일에 오경보나 의도치 않은 실행이 날 수 있습니다.",
+    "suggest": "`core/runner`에서 `\"daily\": true` 처리 규칙을 확인해 일일 작업 전용 플래그라면 `peer-ideas`에서 제거하세요.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/tools/second_opinion.py · order_text() (119줄), jload() (102~106줄) 및 core/tools/peer_ideas.py · changed_orders() (93줄), 중복 유틸 (22~61줄)",
+    "issue": "① `jobs.json` 9092줄(`O-hq-내부자매수(12/9 ...):`)처럼 주문 ID 바로 뒤에 공백 없이 `(`나 `:`가 붙은 제목(`## O-hq-xxx(12/9)`)은 `second_opinion.py`의 `(?=[\\s\\[])`에서 못 찾고 `peer_ideas.py`의 `(O-[^\\s\\[]+)`에서는 `(12/9`까지 ID로 묶입니다. ② `jload()`가 파일이 있는데 JSON이 깨진 경우(`routing.json` 수동 편집 오타, 깨진 `out/*.json`)까지 조용히 삼켜 기본 배치로 돌거나 `wait`('의견 옴')와 `show`('결과 없음')가 엇갈립니다. 또한 `peer_ideas.py`는 `second_opinion as SO`를 이미 임포트하면서 `ROOT`·`REQ`·`OUT`·`ORDERS`·`KST`·`now()`·`jload()`를 중복 정의합니다.",
+    "suggest": "주문 ID 뒤 경계를 `[\\s\\[(:]`(및 줄 끝)까지 허용하고, `SO.jload()` 하나를 공유하되 `FileNotFoundError`만 조용히 넘기고 `json.JSONDecodeError`는 `sys.stderr`에 경로를 한 줄 경고하도록 바꾸세요.",
+    "severity": "low",
+    "confidence": 88
+   }
+  ]
+ }
+}
