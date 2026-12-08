@@ -297,7 +297,7 @@ def rows(now=None):
     now = now or dt.datetime.now(KST)
     ref = Ref(now.date() - dt.timedelta(days=25))
     out = []
-    for f in (paper, wind, bridge):
+    for f in (wind,):   # 12/8 석스 브리프 전환 — 옛 Paper·Bridge 판은 더 나오지 않아 검사에서 뺌(함수는 남김)
         try:
             r, pub = f(ref, now)
             for x in r:
