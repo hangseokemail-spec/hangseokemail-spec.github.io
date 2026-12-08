@@ -23,8 +23,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "92c31fde7d64",
-  "updated": "2026-12-08 12:44 KST",
+  "hash": "8b9cffb312e8",
+  "updated": "2026-12-08 13:13 KST",
   "open": [
    "O-hq-리허설1",
    "O-bridge-리포트함",
@@ -33,7 +33,8 @@
    "O-hq-공공데이터3",
    "O-bridge-확신80",
    "O-hq-실적풀",
-   "O-hq-어닝콜보조길"
+   "O-hq-어닝콜보조길",
+   "O-hq-실적레이더-2판"
   ],
   "pending": true,
   "done_hash": "a22c3278fff1"
