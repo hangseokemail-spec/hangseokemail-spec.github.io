@@ -286,7 +286,7 @@
       const d = await getJSON(s.feed);
       const base = new URL(abs(s.feed), location.href);
       const rel = (u) => (u ? new URL(u, base).href : null);
-      return { key: d.key || d.date, date: d.date, label: d.label, title: d.title, summary: d.summary || '', cover: rel(d.cover), link: rel(d.link), publishedAt: d.publishedAt ? Date.parse(d.publishedAt) : null };
+      return { key: d.key || d.date, date: d.date, label: d.label, title: d.title, summary: d.summary || '', cover: rel(d.cover) || (s.cover ? abs(s.cover) : null), link: rel(d.link), publishedAt: d.publishedAt ? Date.parse(d.publishedAt) : null };
     },
   };
 

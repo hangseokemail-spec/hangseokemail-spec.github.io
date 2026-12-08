@@ -120,7 +120,7 @@
       "id": "brief",
       "name": "석스 브리프",
       "kind": "아침 브리프",
-      "desc": "화~토 08:30 — 오늘의 의미·핫이슈 8·증권가·반대로 보면, 국면·노출, 풍향계·차트·모델",
+      "desc": "화~토 08:30 — 오늘의 의미·핫이슈 8·증권가, 의장 총평·조건판, 숫자판·풍향계·차트",
       "group": "daily",
       "tab": "market",
       "url": "/brief/",
@@ -129,7 +129,8 @@
       "source": {
         "type": "hub",
         "feed": "/core/brief/hub.json",
-        "label": "아침 브리프"
+        "label": "아침 브리프",
+        "cover": "icons/brief-cover.jpg"
       },
       "cover": {
         "style": "plain"
@@ -145,7 +146,7 @@
         "time": "08:30",
         "usMarket": true
       },
-      "read": "https://hangseokemail-spec.github.io/core/brief/hub.json 의 summary(공개 때 core/brief/release.py가 판의 카드 요약을 직접 넣음 — 표지는 hub.json cover = /icons/brief-cover.svg)",
+      "read": "https://hangseokemail-spec.github.io/core/brief/hub.json 의 summary(공개 때 core/brief/release.py가 판의 카드 요약을 직접 넣음 — 표지는 고정 icons/brief-cover.jpg(projects.json source.cover — hub.json에 cover가 없으면 이것, 12/8 표지 그림실 c2))",
       "summaryTone": "한다체"
     },
     {
