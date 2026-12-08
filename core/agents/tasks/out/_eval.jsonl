@@ -13,3 +13,4 @@
 {"at": "2026-12-08T20:15:59+09:00", "id": "b-점선면-1", "who": "gemini", "route": "cli", "model": "agy", "sec": 170, "tokens": 47571, "kind": "code", "title": "두 번째 시각(code) b-점선면-1"}
 {"at": "2026-12-08T20:19:05+09:00", "id": "b-점선면-2", "who": "gemini", "route": "cli", "model": "agy", "sec": 183, "tokens": 41883, "kind": "code", "title": "두 번째 시각(code) b-점선면-2"}
 {"at": "2026-12-08T20:21:42+09:00", "id": "b-점선면-3", "who": "gemini", "route": "cli", "model": "agy", "sec": 155, "tokens": 34779, "kind": "code", "title": "두 번째 시각(code) b-점선면-3"}
+{"at": "2026-12-08T22:00:38+09:00", "id": "20261208-b-radar-calls", "who": "gemini", "route": "cli", "model": "agy", "sec": 134, "tokens": 54896, "kind": "code", "title": "두 번째 시각(code) 20261208-b-radar-calls"}

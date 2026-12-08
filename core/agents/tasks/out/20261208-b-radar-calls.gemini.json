@@ -1,0 +1,72 @@
+{
+ "id": "20261208-b-radar-calls",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261208-b-radar-calls",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T21:58:23+09:00",
+ "finished": "2026-12-08T22:00:38+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "질문 요지 공개와 콜 화면 개편 방향은 명확하나, `changed`의 비용·중립 항목이 '좋은 신호' 카드로 오분류되는 버그와 `data-qa-n` 중복에 따른 잠금 풀이 연동 위험이 있습니다. `v2_build.py`의 `--from-radar` 폴백 덮어쓰기와 `qa_check.py`의 의문형 존댓말·타입 검증 누락도 함께 손보는 편이 안전합니다.",
+  "items": [
+   {
+    "where": "core/radar/v2/app.html L473 (callSignals) · radar/index.html 동일 부분",
+    "issue": "좋은 신호(good) 후보에 `c.changed`의 `kind === 'up' || x.kind === 'new'`를 무조건 포함해 악재·중립 변화가 좋은 신호로 잘못 표시됩니다. 실제로 diff의 AAPL 데이터에서 `kind: \"up\"`인 '메모리 가격 전례 없는 폭등'과 `kind: \"new\"`인 '시리 AI 서버 추론 비용 원가 반영', NVDA의 '수출 통제 감독 위원회 신설'이 좋은 신호로 들어갈 수 있습니다.",
+    "suggest": "`changed`의 `kind === 'new'`는 좋은 신호에서 빼고, `kind === 'up'`도 긍정 방향이 보장된 필드(`dir === 'up'`/`tone === 'good'`)가 있는 경우만 쓰거나 좋은 신호는 `claims(dir==='up')`·`left(dir==='up' || tone==='good')` 중심으로 구성하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/v2/app.html L499 (callHTML의 .qlist) · radar/index.html 동일 부분",
+    "issue": "한 애널리스트 덩어리(`n`)를 여러 질문 줄(`k`)로 분리하면서 `<details>`마다 동일한 `data-qa-n=\"${x.n}\"`을 중복 부여합니다. 기존 잠금 해제/토글 핸들러가 `querySelector('[data-qa-n=...]')`처럼 단일 요소만 갱신하면 같은 덩어리의 2번째 이후 질문이 갱신되지 않을 수 있고, 여러 줄을 열 때 같은 답 풀이를 중복 요청·표시해 혼동을 줍니다.",
+    "suggest": "답 풀이 로드·잠금 해제 핸들러가 클릭된 `<details>` 자체(또는 `querySelectorAll`)를 갱신하고 `(call, n)` 단위로 응답을 메모리 캐시하도록 점검하세요. 같은 `n`에 질문이 2개 이상이면 요약/본문에 '같은 질문자 묶음 #n' 안내를 붙여 같은 답 풀이임을 드러내는 편이 좋습니다.",
+    "severity": "high",
+    "confidence": 80
+   },
+   {
+    "where": "core/radar/v2_build.py L349-368 (refresh), L381-389·L499 (main)",
+    "issue": "1) `refresh()`에서 `calls_in` 또는 `calls_ko` 파일이 누락되면 `ci`/`c`가 빈 딕셔너리가 되어 기존 `co['qs']`를 `[]`로, `co['call_line']`을 `None`으로 조용히 덮어씁니다. 2) `main()` L499는 `f\"{tk}-{c.get('fq')}\"`를 쓰는데 L509 `qa_call`과 `refresh()`는 정규화된 `fq`를 써 키가 어긋날 수 있습니다. 3) `--work`를 선택 인자로 바꾼 뒤 `--from-radar` 없이 `--work`를 생략하면 `os.path.join(None, ...)`에서 `TypeError`로 실패하고, 반대로 `--from-radar`에서 쓰지 않는 `--hub`는 여전히 `required=True`입니다.",
+    "suggest": "`refresh()`에서 `ci`가 비면 기존 `co['qs']`를 유지하고 경고를 남기며, `tone.get('say') or tone.get('note')`가 있을 때만 `co['call_line']`을 갱신하세요. `main()` L499도 `f\"{tk}-{fq}\"`로 통일하고, argparse 뒤에서 `not a.from_radar`일 때만 `--work`·`--hub` 필수를 검사하도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/v2/app.html L505-510 (wireCall) · radar/index.html 동일 부분",
+    "issue": "`/radar/prepared` 호출이 네트워크·서버 오류(500, HTML 오류 응답 등)로 `.catch()`에 빠지거나 `QA_API`가 꺼져 있어도 '이 콜은 준비 발언 요지를 아직 만들지 않았어요'를 출력합니다. 실제 API 장애가 데이터 없음으로 오인되어 조용히 묻힙니다.",
+    "suggest": "`j.ok && !(j.items || []).length`일 때만 미작성 문구를 보여주고, `.catch()`·`!j.ok`일 때는 '준비 발언 요지를 불러오지 못했어요'처럼 오류 상태를 구분해 표시(및 `console.warn` 기록)하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/v2_build.py L302-325 (questions_of)",
+    "issue": "1) `it.get('items')`가 존재해도 `it.get('n_blocks') != len(blocks)`이면 경고 없이 `items/<키>.json` 전체를 조용히 버리고 `blocks`로 폴백합니다(향후 녹취 발화자 보정으로 덩어리 수가 바뀌면 수작업 질문 요지가 통째로 빠져도 알기 어렵습니다). 2) `by` 생성 시 `t['speaker']`가 `None`이거나 빈 문자열이면 `'·'.join(...)`에서 `TypeError`가 나거나 `'·이름'`처럼 깨집니다.",
+    "suggest": "`it.get('items')`가 있는데 `n_blocks != len(blocks)`이면 `sys.stderr`에 키와 덩어리 수 차이를 경고 출력하세요. `by`는 `t.get('kind') == 'a' and t.get('speaker')`로 필터링하고 `b.get('asker')`/`b.get('firm')`으로 안전 접근하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/qa_check.py L277-290 (check_items), L309·L313 (items_main)",
+    "issue": "1) 존댓말 정규식 `습니다[.\\s]|입니다[.\\s]`는 질문 문장 끝의 물음표(`습니까?`, `입니까?`, `인가요?`, `습니다?`)를 잡지 못합니다. 2) `topic`이 `ITEM_TOPICS`에 없으면 경고 없이 `'기타'`로 덮어써져 기존 주제명(`마진`, `전망` 등 `v2_build.W3`과도 어긋남)과의 불일치가 숨겨집니다. 3) `k`의 정수 검증과 `(n, k)` 중복 검사가 없어 초안에 문자열 `\"1\"`과 정수 `1`이 섞이면 `good.sort`에서 `TypeError`가 나며, `items_main`의 `len(c['qa'])`는 `'qa'` 키 누락 시 `KeyError`가 납니다.",
+    "suggest": "존댓말 정규식에 `[.?\\s]`와 `(습|입)니까|인가요|나요\\?|까요\\?` 등을 추가하고, `ITEM_TOPICS` 밖의 `topic`은 경고 또는 `pr`에 기록하세요. `k`는 `int` 변환·검증 및 `(n, k)` 중복 검사를 넣고 `items_main`도 `c.get('qa', [])`를 쓰세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/v2_build.py L335-345 (make_public)",
+    "issue": "1) `api_card`의 공개 인용 6개 제한 대상에 `claims`의 `quote`와 `changed`의 `prev_quote`가 빠져 있습니다. 개편된 `callSignals()`가 `claims[].quote`도 콜 화면에 직접 노출하므로 카드당 6개 인용 상한이 우회됩니다. 2) 공개판에 `qs`가 있을 때도 기존 `qa` 배열(563개 덩어리 메타데이터)을 함께 남겨 `radar.public.json`과 `radar/index.html` 인라인 JSON 크기가 불필요하게 커집니다(`app.html`은 `qs`가 있으면 `qa`를 쓰지 않음).",
+    "suggest": "인용 6개 상한 루프에 `claims`의 `quote`(및 필요 시 `changed[].prev_quote`)를 포함하세요. `co.get('qs')`가 채워진 회사는 공개판에서 중복 `qa`를 비우거나 제거해 초기 번들 크기를 줄이는 편이 단순합니다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/v2/app.html L476 (callSignals) · radar/index.html 동일 부분",
+    "issue": "`(c.guide || [])`를 문자열로 합칠 때 `${g.item} ${g.value}`에 빈값 가드가 없어 둘 중 하나가 비어 있으면 화면에 `undefined` 또는 `null`이 그대로 노출됩니다.",
+    "suggest": "`g && (g.item || g.value)`인 항목만 넣고 `${g.item || ''} ${g.value || ''}`.trim()으로 조립하세요.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
