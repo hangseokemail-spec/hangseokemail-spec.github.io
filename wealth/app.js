@@ -505,7 +505,7 @@ function renderPreview() {
   const d = draft;
   const accOpts = H.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name || typeLabel(a.type))}</option>`).join('');
   const guessName = [d.account?.broker, d.account?.name].filter(Boolean).join(' ');
-  const guess = H.accounts.find((a) => guessName && (a.name || '').includes(d.account?.broker || '@@'))?.id || '';
+  const guess = H.accounts.find((a) => d.account?.name && a.name === d.account.name)?.id || H.accounts.find((a) => guessName && (a.name || '').includes(d.account?.broker || '@@'))?.id || '';
   $('#preview').innerHTML = `<section class="card" style="margin-top:16px"><div class="spread"><h2>읽은 내용 — 맞는지 보고 반영</h2><span class="cap">${esc(d.via.join(' · '))}${d.confidence < 0.8 ? ` · 확신 ${(d.confidence * 100).toFixed(0)}%` : ''}</span></div>
     ${d.notes.length ? `<p class="note">${esc(d.notes.join(' / '))}</p>` : ''}
     <div class="row" style="margin:10px 0"><label class="f">어느 계좌에<select id="accSel">${accOpts}<option value="__new">+ 새 계좌</option></select></label>
@@ -513,6 +513,7 @@ function renderPreview() {
       <label class="f" id="newAccT" hidden>종류<select id="newAccType">${ACCOUNT_TYPES.map(([k, l]) => `<option value="${k}" ${k === (d.account?.currency === 'USD' ? 'overseas' : 'general') ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     ${d.holdings.length ? `<h3>보유 ${d.holdings.length}개 ${d.asof ? `<span class="cap">${esc(d.asof)} 기준</span>` : ''}</h3>
       <label class="row cap"><input type="checkbox" id="replaceH" checked style="min-height:auto"> 이 계좌 보유를 이 화면대로 바꾸기(빠진 종목은 지움)</label>
+      ${d.link?.replaceAll ? '<label class="row cap"><input type="checkbox" id="replaceAll" checked style="min-height:auto"> 이 화면이 우리집 전체 합산이라 다른 계좌의 보유·현금은 비우기(두 번 세지 않게 — 거래 기록은 그대로)</label>' : ''}
       <div class="scroll"><table class="stack"><thead><tr><th>읽은 이름</th><th>종목 연결</th><th class="r">수량</th><th class="r">평균단가</th><th class="r">통화</th></tr></thead><tbody>
       ${d.holdings.map((h, i) => `<tr><td>${esc(h.name)}${h.est ? ' <span class="pill">비중으로 어림</span>' : ''}</td><td><input data-hk="${i}" value="${esc(h.key || '')}" placeholder="티커·코드" size="8" list="keyList"> <span class="cap" data-hn="${i}">${esc(h.key ? infoOf(h.key)?.n || '' : '연결 안 됨 — 평가액으로만')}</span></td><td class="r"><input data-hq="${i}" value="${h.qty || ''}" inputmode="decimal" size="7"></td><td class="r"><input data-ha="${i}" value="${h.avg || ''}" inputmode="decimal" size="7"></td><td class="r">${esc(h.cur)}</td></tr>`).join('')}
       </tbody></table></div>` : ''}
@@ -541,6 +542,7 @@ function applyDraft() {
   if (d.holdings.length) {
     const replace = $('#replaceH')?.checked;
     if (replace) H.holdings = H.holdings.filter((x) => x.account !== accId);
+    if ($('#replaceAll')?.checked) { H.holdings = H.holdings.filter((x) => x.account === accId); H.accounts.forEach((a) => { if (a.id !== accId) a.cash = {}; }); }
     for (const h of d.holdings) {
       if (!h.qty && !h.value) continue;
       const key = h.key || `X_${h.name}`;
@@ -571,6 +573,7 @@ function applyDraft() {
   }
   W.tx.sort((a, b) => b.date.localeCompare(a.date));
   W.tx = W.tx.slice(0, 5000);
+  if (d.link?.axisMap) W.axisMap = { ...W.axisMap, ...d.link.axisMap };
   W.uploads.unshift({ at: new Date().toISOString(), what: `${acc.name || typeLabel(acc.type)} — 보유 ${nH} · 거래 ${nT}`, src: d.src });
   W.uploads = W.uploads.slice(0, 100);
   draft = null;
@@ -923,6 +926,23 @@ async function show(t) {
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
 }
 function applyMask() { const on = !!settings().hideAmounts; document.body.classList.toggle('mask', on); $('#hideBtn').setAttribute('aria-pressed', on); }
+// 전략실 '바로 반영' 링크(12/8 20:12 석스님 "앞으로도 결재 내역이나 이런거 변동은 여기에 알릴께.. 앱 자체에 올리는거 보다 그게 편할듯")
+// 채팅에서 받은 보유·거래를 seoks.app/wealth/#imp=<base64url JSON>으로 넘김 → 머리 스크립트가 주소에서 바로 지우고 sessionStorage로 → 로그인 뒤 미리보기 → '반영'
+// 주소 조각(#)은 서버로 가지 않고, 금고는 비밀번호로 잠겨 있어 전략실이 직접 쓸 수 없으므로 이 한 번 누르기가 다리다.
+function takeImport() {
+  let s = null; try { s = sessionStorage.getItem('wealth.imp'); sessionStorage.removeItem('wealth.imp'); } catch { /* 없음 */ }
+  if (!s) return null;
+  try { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); }
+  catch { toast('바로 반영 링크를 읽지 못했어요 — 전략실에 다시 달라고 해 주세요'); return null; }
+}
+async function openImport(imp) {
+  location.hash = '#upload'; await show('upload');
+  try { await ensureKrAll(); } catch { /* 국내 목록 없이 */ }
+  draft = buildDraft([{ ...imp, via: `전략실 바로 반영 링크${imp.note ? ` — ${imp.note}` : ''}`, confidence: 1 }], ['전략실 채팅']);
+  draft.link = imp;
+  renderPreview();
+  $('#preview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 async function boot() {
   W = loadW(); applyMask();
   const u = currentUser();
@@ -930,7 +950,12 @@ async function boot() {
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };
   $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); };
   $$('.tabs button').forEach((b) => b.onclick = () => go(b.dataset.tab));
-  window.onhashchange = () => show(location.hash.slice(1));
+  window.onhashchange = () => {
+    if (location.hash.startsWith('#imp=')) { try { sessionStorage.setItem('wealth.imp', location.hash.slice(5)); } catch { /* 없음 */ } history.replaceState(null, '', `${location.pathname}#upload`); const imp = takeImport(); if (imp) openImport(imp); return; } // 이미 열린 탭에서 링크를 눌렀을 때
+    show(location.hash.slice(1));
+  };
+  const imp = takeImport();
+  if (imp) { await openImport(imp); return; }
   await show(location.hash.slice(1) || 'overview');
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
