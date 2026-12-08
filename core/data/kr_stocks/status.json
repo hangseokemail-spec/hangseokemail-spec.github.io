@@ -1,15 +1,11 @@
 {
- "made": "2026-12-08T20:47+09:00",
- "mode": "daily",
+ "made": "2026-12-08T21:53+09:00",
+ "mode": "fill",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 2843,
- "token": {
-  "ok": true,
-  "cached": true,
-  "exp": "2026-12-09T09:11:49+09:00"
- },
- "minutes": 24.1,
+ "calls": 0,
+ "token": {},
+ "minutes": 0.3,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -18,65 +14,16 @@
   "pref": 112
  },
  "stats": {
-  "daily": 2754,
-  "daily_new": 2772,
+  "daily": 0,
+  "daily_new": 0,
   "adjusted": 0,
   "filled": 0,
   "fill_rows": 0,
-  "pages": 2772,
-  "fails": 18,
+  "pages": 0,
+  "fails": 0,
   "skipped_time": 0
  },
- "fails": [
-  {
-   "k": "012450",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "085660",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "115180",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "059090",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "365340",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "004430",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "033530",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "013990",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "459510",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "002220",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "128660",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  },
-  {
-   "k": "347740",
-   "err": "http 0 rc None RemoteDisconnected: Remote end closed connection without response"
-  }
- ],
+ "fails": [],
  "fill_eta": null,
  "rows_per_page": null,
  "shadow": {
@@ -164,5 +111,5 @@
   "tol_pct": 0.5,
   "mode": "shadow"
  },
- "publish": "올림 fca9c74e"
+ "publish": "바뀐 것 없음"
 }
