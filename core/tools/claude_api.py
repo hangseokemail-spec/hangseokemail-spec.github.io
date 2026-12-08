@@ -3,6 +3,7 @@
 
 서버에서 Claude API(Messages)를 부르는 모든 일은 이 파일로만 부른다. 하는 일:
   ① 모델은 core/models/roles.json 등급(top·judge·work·fast)으로만 — call()에 등급 이름을 주면 지금 모델로 바꾼다(옛 id는 replaced로).
+  ⓪ 예산판 core/agents/api_budget.json을 호출마다 읽는다(키 순서·상한, 칸 bucket 상한·등급, 날짜 비례 20% 넘으면 judge→work, 칸 상한이면 그 칸만 멈춤·ask는 work로).
   ② 키 나눔 — 그달 A 키(ANTHROPIC_API_KEY) 180달러까지 → B 키(ANTHROPIC_API_KEY_B) 180달러까지 → 둘 다 넘으면 멈추고 hq 편지.
      남은 40달러(합계 400까지)는 급한 몫(urgent=True)만. 키가 크레딧·한도 오류를 내면 그 호출은 다른 키로 넘긴다.
   ③ 급하지 않은 일은 batch()(Message Batches, 반값), 같은 지시문은 프롬프트 캐싱(system 끝·(글, True) 블록에 cache_control).
@@ -46,6 +47,70 @@ PRICES = {
     'claude-haiku-5-5': {'in': 0.1, 'out': 0.5, 'cw': 0.125, 'cr': 0.01},
 }
 FALLBACK = {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-5', 'work': 'claude-sonnet-5-5', 'fast': 'claude-haiku-5-5'}
+
+
+BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
+
+
+def budget():
+    """전략실 예산판 core/agents/api_budget.json(12/8 22:05 석스님 '너가 컨트롤') — 호출마다 다시 읽어 숫자를 바로 적용.
+    키 순서·상한, 달 합계, 경보, 칸(bucket)별 상한·등급. 파일이 없거나 깨지면 이 파일 맨 위 기본값."""
+    global KEYS, MONTH_TOTAL, DAY_ALERT, MONTH_ALERT
+    try:
+        b = json.load(open(BUDGET, encoding='utf-8'))
+    except Exception:
+        return {}
+    ks = [(chr(ord('A') + i), k['env'], float(k.get('cap_usd') or 0)) for i, k in enumerate(b.get('keys') or []) if k.get('env')]
+    if ks:
+        KEYS = tuple((n, e) for n, e, _ in ks)
+        for n, _, c in ks:
+            KEY_CAP[n] = c
+            KEY_HARD.setdefault(n, 200.0)
+    MONTH_TOTAL = float(b.get('month_usd') or MONTH_TOTAL)
+    al = b.get('alarm') or {}
+    DAY_ALERT, MONTH_ALERT = float(al.get('day_usd') or DAY_ALERT), float(al.get('month_usd') or MONTH_ALERT)
+    return b
+
+
+def bucket_spent(bucket, month=None):
+    return round(sum(float(r.get('usd') or 0) for r in rows(month) if r.get('bucket') == bucket), 4)
+
+
+def _pace_over(b, s):
+    """그달 사용이 날짜 비례 예산보다 20% 넘게 앞섰나."""
+    t = now()
+    nxt = (t.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    days = (nxt - t.replace(day=1)).days
+    plan = float(b.get('month_usd') or MONTH_TOTAL) * t.day / days
+    return s['total'] > plan * 1.2, plan
+
+
+def plan_call(model, bucket):
+    """(모델 id, 메모) — 예산판 규칙을 적용. 칸 상한에 닿으면 BudgetStop(질문하기 ask는 work로 낮추고 계속)."""
+    b = budget()
+    bk = (b.get('buckets_usd') or {}).get(bucket) if bucket else None
+    if model is None:
+        model = (bk or {}).get('tier') or 'work'
+    if model == 'top' or tier(model) == tier('top'):
+        model = 'judge'   # 규칙: top은 API로 쓰지 않음(전략실 허락 줄이 생기면 풀기)
+    note = ''
+    day = now().strftime('%Y-%m-%d')
+    if bk:
+        used, cap = bucket_spent(bucket), float(bk.get('cap') or 0)
+        if cap and used >= cap:
+            if bucket == 'ask':
+                model, note = 'work', f'칸 {bucket} 상한 — work로 낮춤'
+                _letter(f'칸상한-{bucket}', [f'칸 {bucket} 이번 달 ${used:.2f} ≥ 상한 ${cap:.0f} — 질문하기라 멈추지 않고 work 등급으로 낮춤'], f'bucket:{bucket}:{day}')
+            else:
+                _letter(f'칸상한-{bucket}', [f'칸 {bucket}({bk.get("what", "")}) 이번 달 ${used:.2f} ≥ 상한 ${cap:.0f} — 이 칸만 멈춤',
+                                          '다른 칸에서 끌어 쓰지 않음 — 옮기려면 core/agents/api_budget.json'], f'bucket:{bucket}:{day}')
+                raise BudgetStop(f'칸 {bucket} 상한 ${cap:.0f}에 닿음(${used:.2f})')
+    if b and tier(model) == tier('judge'):
+        over, plan = _pace_over(b, spent())
+        if over:
+            model, note = 'work', '날짜 비례 예산 20% 넘게 앞섬 — judge를 work로'
+            _letter('속도경보', [f'이번 달 사용이 날짜 비례 예산 ${plan:.2f}보다 20% 넘게 앞섬 — judge 호출을 work로 낮추는 중, 새 이관 멈춤'], 'pace:' + day)
+    return tier(model), note
 
 
 class BudgetStop(RuntimeError):
@@ -233,8 +298,8 @@ def _credit_error(code, body):
 class Meter:
     """한 실행(일 하나)의 호출별 토큰·달러. add()마다 장부 한 줄. chart Meter와 칸이 같아 부르는 쪽이 runs 파일도 쓸 수 있다."""
 
-    def __init__(self, app, job, target='', ledger=True, alerts=True):
-        self.alerts = alerts
+    def __init__(self, app, job, target='', ledger=True, alerts=True, bucket=None):
+        self.alerts, self.bucket = alerts, bucket
         self.app, self.job, self.target, self.ledger = app, job, target, ledger
         self.calls, self.notes = [], []
         self.started = now()
@@ -250,7 +315,7 @@ class Meter:
         if self.ledger:
             try:
                 _write_row({'at': now().isoformat(timespec='seconds'), 'app': self.app, 'job': self.job, 'label': str(label)[:60],
-                            'model': model, 'key': key, 'batch': batch, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)})
+                            'model': model, 'key': key, 'bucket': self.bucket, 'batch': batch, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)})
                 if self.alerts:
                     _check_alerts()
             except Exception as e:
@@ -341,10 +406,15 @@ def _think_variants(model, max_tokens, think_budget):
     return order
 
 
-def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900):
+def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None):
     """바로 부르기(스트리밍). 답 글을 돌려준다. model은 등급 이름('work') 또는 모델 id.
-    과부하·한도는 기다렸다 다시, 크레딧 오류는 다른 키로, 생각하기 방식이 안 맞으면 다음 방식으로."""
-    model = tier(model)
+    과부하·한도는 기다렸다 다시, 크레딧 오류는 다른 키로, 생각하기 방식이 안 맞으면 다음 방식으로.
+    bucket(예산판 칸)을 꼭 준다 — 안 주면 meter.bucket. model=None이면 칸 등급."""
+    if bucket:
+        meter.bucket = bucket
+    model, note = plan_call(model, meter.bucket)
+    if note:
+        meter.notes.append(note)
     body = build(model, system, blocks, max_tokens, cache)
     skip = set()
     for th in _think_variants(model, max_tokens, think_budget):
@@ -395,23 +465,26 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
     raise RuntimeError(f'{label}: 호출 실패')
 
 
-def ask(app, job, model, system, user, max_tokens=2500, urgent=False, timeout=180, tries=3):
+def ask(app, job, model, system, user, max_tokens=2500, urgent=False, timeout=180, tries=3, bucket=None):
     """한 번 부르고 글만 돌려준다(장부는 자동)."""
-    return call(Meter(app, job), job, model, system, [user], max_tokens=max_tokens, urgent=urgent, timeout=timeout, tries=tries)
+    return call(Meter(app, job, bucket=bucket), job, model, system, [user], max_tokens=max_tokens, urgent=urgent, timeout=timeout, tries=tries)
 
 
 # ───────────────────────── 배치(반값) ─────────────────────────
-def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False):
+def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
     """items: [(custom_id, label, model, system, blocks, max_tokens[, think_budget])] → {custom_id: 글 또는 None}.
     실패한 것은 None(부르는 쪽이 call()로 다시). 배치 하나는 한 키로 보낸다."""
     if not items:
         return {}
+    if bucket:
+        meter.bucket = bucket
+    budget()
     kname, kval = pick_key(urgent)
     bskip = set()
     reqs, labels, models, safe = [], {}, {}, {}
     for n, it in enumerate(items):
         cid, label, model, system, blocks, mt = it[:6]
-        model = tier(model)
+        model, _ = plan_call(model, meter.bucket)
         b = build(model, system, blocks, mt)
         tb = it[6] if len(it) > 6 else None
         if tb and mt > 2048:
@@ -554,6 +627,7 @@ def parse_json(text):
 def _main(argv):
     cmd = argv[1] if len(argv) > 1 else 'status'
     if cmd == 'status':
+        b = budget()
         s = spent()
         ks = _env_keys()
         try:
@@ -563,6 +637,8 @@ def _main(argv):
         print(f"이번 달 A ${s['A']:.2f}/{KEY_CAP['A']:.0f} · B ${s['B']:.2f}/{KEY_CAP['B']:.0f} · 합계 ${s['total']:.2f}/{MONTH_TOTAL:.0f} · 오늘 ${s['day']:.2f}")
         print(f"키 있음: {', '.join(sorted(ks)) or '없음'} · 다음 호출 키: {nxt}")
         print('등급: ' + ', '.join(f'{t}={tier(t)}' for t in FALLBACK))
+        for k, v in (b.get('buckets_usd') or {}).items():
+            print(f"  칸 {k}: ${bucket_spent(k):.2f}/{v.get('cap')} ({v.get('tier')}{'·batch' if v.get('batch') else ''})")
         return 0
     if cmd == 'ping':
         t = argv[2] if len(argv) > 2 else 'fast'

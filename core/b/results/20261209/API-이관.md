@@ -37,3 +37,13 @@
 ## 아낀 것 어림
 - 이번 일감은 코드 길만 바꿈(새로 옮긴 세션 일 0) — 세션 시간 절감은 ③을 A가 붙인 뒤 일요일 토큰 보고에서 셈.
 - API 시험 비용 $0(가짜 서버로 시험, 실호출은 서버에서 `ping` 한 번 권함 — 1센트 안).
+
+## 덧붙임 — 예산판 읽기 (일감 20261208-2212)
+| 할 일 | 한 것 |
+|---|---|
+| 1 예산판 | `claude_api.budget()`이 호출마다 `core/agents/api_budget.json`을 읽음: 키 순서·상한(`keys[].cap_usd`), `month_usd`, `alarm`. `plan_call()`: 칸(`bucket`) 상한 닿으면 그 칸만 `BudgetStop` + hq 편지 '칸상한-<칸>'(하루 한 장) — `ask`는 멈추지 않고 work로 낮춤 · 그달 사용이 날짜 비례 예산보다 20% 넘게 앞서면 judge→work + '속도경보'(하루 한 장) · `model=None`이면 칸 등급 · top은 judge로(규칙 'top은 API로 안 씀'). 호출은 `call(…, bucket=)` 또는 `Meter(…, bucket=)`, 장부 줄에 `bucket` |
+| 2 표 | `ask_usage.py` README에 '키별' 표 아래 '칸별' 표(등급·batch·이번 달·상한·%, 칸 안 붙인 호출은 따로 한 줄) |
+| 3 칸 붙이기 | 레이더 qa_api = `ask` · monthly = `earnings` · api_card 추출(인용 다시 포함) = `report_card`, 병목·'남긴 것' 판정 = `earnings` |
+
+시험(가짜 서버): 칸 등급으로 haiku, digest_tag 상한 5달러에서 멈춤, ask 상한 뒤 sonnet으로 낮춤, 칸상한·속도경보 편지 생김. api_card 시험 44/44.
+- batch 여부는 칸 설정을 부르는 쪽이 보고 `batch()`를 고름(통로가 강제로 바꾸지 않음 — 실시간 일이 몇 시간 늦어지지 않게).

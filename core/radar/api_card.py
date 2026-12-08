@@ -381,6 +381,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     head = f"회사 {tk} · {(digest or {}).get('company') or ''} · 분기 {fq or '모름'} · 발표 {key[:10]}\n{node_txt}\n{prev_brief(prev)}"
     W, J = tier_model('work'), tier_model('judge')
     src_block = (f'원문 묶음 — {tk}\n' + bundle, True)
+    meter.bucket = 'report_card'   # 예산판 칸: 1차 카드(숫자·주장 뽑기)
     raw = CALL(meter, f'{tk} 추출', W, [SYS_EXTRACT], [src_block, head + '\n\n위 원문에서 사실 장부를 JSON으로.'], max_tokens=12000, think_budget=4000)
     ex = CA.parse_json(raw)
     facts = [f for f in ex.get('facts') or [] if isinstance(f, dict)]
@@ -423,6 +424,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     owned = {i: col for col, ids in refs(card).items() for i in ids}
     flist = [{'id': f['id'], 'kind': f['kind'], 'ko': f.get('ko'), 'quote': f.get('quote'), 'owner': owned.get(f['id'])} for f in facts]
     prev_b = json.dumps((prev or {}).get('bneck') or {}, ensure_ascii=False)
+    meter.bucket = 'earnings'   # 예산판 칸: '남긴 것' 3줄·병목 판정
     jd = CA.parse_json(CALL(meter, f'{tk} 병목 판정', J, [SYS_JUDGE],
                             [f'{head}\n\n지난 분기 병목 답: {prev_b}\n\n이번 사실 목록:\n' + json.dumps(flist, ensure_ascii=False, indent=0)],
                             max_tokens=6000, think_budget=3000))

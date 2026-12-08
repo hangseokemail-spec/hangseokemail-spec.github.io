@@ -50,7 +50,7 @@ RUNS = []
 
 
 def ask(model, system, user, max_tokens=2500):
-    m = CA.Meter('radar', 'monthly')
+    m = CA.Meter('radar', 'monthly', bucket='earnings')
     try:
         txt = CA.call(m, 'monthly', model, [system], [user], max_tokens=max_tokens, tries=3, timeout=180, cache=False)
     except Exception as e:

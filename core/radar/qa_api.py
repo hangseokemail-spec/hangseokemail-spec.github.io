@@ -174,7 +174,7 @@ def claude(block, model, timeout=90, ukey=None):
     if not ukey and not KEY_FILE:   # 서버 키 — 공용 통로(O-hq-API이관 12/8: 키 나눔·장부·경보)
         if CA is None or not CA._keys():
             raise RuntimeError('ANTHROPIC_API_KEY 없음')
-        m = CA.Meter('radar', 'qa')
+        m = CA.Meter('radar', 'qa', bucket='ask')
         txt = CA.call(m, 'qa', model, [SYSTEM], [user], max_tokens=4500, tries=1, timeout=timeout)  # 실시간 — 예전처럼 한 번(모양이 틀리면 explain이 한 번 더)
         c = m.calls[-1]
         return jfrom(txt), {'input_tokens': c['in'] + c['cache_write'] + c['cache_read'], 'output_tokens': c['out']}

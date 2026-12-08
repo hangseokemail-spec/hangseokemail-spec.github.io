@@ -110,6 +110,21 @@ def ledger(day):
     return out
 
 
+def bucket_table(CA, month):
+    b = CA.budget()
+    bk = b.get('buckets_usd') or {}
+    if not bk:
+        return ''
+    out = [f"\n## 칸별 ({month}, 예산판 core/agents/api_budget.json — 통로 장부 기준)", '| 칸 | 하는 일 | 등급 | 이번 달 | 상한 | % |', '|---|---|---|---|---|---|']
+    for k, v in bk.items():
+        u, cap = CA.bucket_spent(k, month), float(v.get('cap') or 0)
+        out.append(f"| {k} | {v.get('what', '')} | {v.get('tier', '')}{'·batch' if v.get('batch') else ''} | ${u:.2f} | ${cap:.0f} | {(u / cap * 100 if cap else 0):.0f}% |")
+    nob = round(sum(float(r.get('usd') or 0) for r in CA.rows(month) if not r.get('bucket')), 2)
+    if nob:
+        out.append(f'| (칸 없음) | 칸을 안 붙인 호출 — 붙여야 함 | | ${nob:.2f} | | |')
+    return '\n'.join(out) + '\n'
+
+
 def key_table(month):
     try:
         import sys
@@ -119,7 +134,7 @@ def key_table(month):
         cap = CA.KEY_CAP
         return (f"\n## 키별 ({month}, 공용 통로 claude_api.py — A {cap['A']:.0f} → B {cap['B']:.0f} → 급한 몫 예비, 합계 {CA.MONTH_TOTAL:.0f})\n"
                 f"| 키 | 이번 달 | 몫 |\n|---|---|---|\n| A | ${s['A']:.2f} | ${cap['A']:.0f} |\n| B | ${s['B']:.2f} | ${cap['B']:.0f} |\n"
-                f"| **합계** | **${s['total']:.2f}** | ${CA.MONTH_TOTAL:.0f} |\n")
+                f"| **합계** | **${s['total']:.2f}** | ${CA.MONTH_TOTAL:.0f} |\n" + bucket_table(CA, month))
     except Exception as e:
         return f"\n## 키별\n- 못 셈: {type(e).__name__}\n"
 
