@@ -1,0 +1,146 @@
+{
+ "id": "20261209-gemini-rival-semi",
+ "to": "gemini",
+ "title": "반대 근거 5 — semi 판단(석코노미 12/12 1호 재료, gemini)",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-09T05:37:29+09:00",
+ "finished": "2026-12-09T05:42:17+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "claims": [
+   {
+    "claim": "메모리·부품 가격 급등이 PC·스마트폰의 두 자릿수 출하 감소(수요 파괴)와 NAND 가격 하락 전환을 촉발하고 있으며, AI 칩 최상단 설계사조차 상승한 메모리 원가를 최종 고객에게 완전히 전가하지 못해 매출총이익률 하락을 예고했다.",
+    "numbers": [
+     {
+      "value": "글로벌 스마트폰 출하량 2026년 -14.0%(10억 9,000만 대)·2027년 -12.6%(9억 5,300만 대), PC 출하량 2026년 -13.9%(2억 5,500만 대)·2027년 -11.2%(2억 2,700만 대) 전망",
+      "date": "2026-12-02",
+      "source": "IDC",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHwdjynx9TXnEzWMqH5UhqoDHeLdPMsiAMJnDXtWgHK-vZ9UtwQi4Gc9UnmBGB4yB57SJbCUo3VHudeNwqFX6nngrW0O5fbT22l3teBvyfnFe737EQz6-M14SGswLOovPqTL0JxkB50nhO-OdE2dJTQOqNSf0EMO7w-whhEaaZeBQv-Eev-h3xWRYjY4cT2p6QtcQfQqqFGXZadeLo="
+     },
+     {
+      "value": "NVIDIA Q4 FY27 GAAP·Non-GAAP 매출총이익률 가이던스 71.0%~72.0%(Q3 FY27 실적 GAAP 74.8%·Non-GAAP 74.9% 대비 약 2.8~3.9%p 하락, HBM 등 메모리 원가 및 Vera Rubin 초기 양산 비용 부담 반영)",
+      "date": "2026-11-17",
+      "source": "NVIDIA Q3 FY27 실적 발표",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG1tbbv1ImBoDI964Mr0CYeFD7KKdUa7UoKHjwgz5SCWh1yQM8pcE0yj8ODlafmXdxBHxPVpXdYert2CvD0fU9BM2221mCXSjSg9DeX5riiadQsBJgS1U5HiOTfUmQcDYKexXlPrPnKBRPMVM3rvgoVyQfd6f2AMWLdRmoErTeEqmv7GKOWI_P4lvovGGirP7Hjhz6dtfVUN7LhgOoTtsDoPcAz87mdY6nyNzqFJKem_WKL"
+     },
+     {
+      "value": "DRAM·eSSD(기업용 SSD) 수급 긴박도 완화 및 리드타임 단축 관측, 2027년 1분기(1Q27) NAND Flash 계약가격 전분기 대비 0%~5% 하락 전환 전망",
+      "date": "2026-12-07",
+      "source": "TrendForce (Weekly Radar 013 및 1Q27 NAND 전망)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFbBlOCkw4OJ8Htz94ncWnaIa7KZ7jnN_NGWIo9jSYehDrdF-iUEdB6x7plZBk1d0-xesHltku-l5L-9yjVl6q3UB_ns2kJvXfgH_9UDO8cHI5QwoomSjdpX-qsZ_OFOO51sQsBACmhNQ=="
+     }
+    ],
+    "early_sign": {
+     "indicator": "TrendForce 분기별 PC·모바일 DRAM 계약가격 전분기 대비(QoQ) 변동률, PC OEM DRAM 재고 주수(Inventory Weeks), NVIDIA 차기 분기(Q1 FY28) 매출총이익률 가이던스",
+     "threshold": "[추정] 향후 3개월 내(2027년 1분기) 범용 DRAM 계약가격 QoQ 상승률이 5% 미만으로 급감하거나 하락 전환하고, PC OEM 재고 주수가 10주를 초과하며, NVIDIA의 Q1 FY28 매출총이익률 가이던스가 72.0%를 회복하지 못할 때"
+    },
+    "refuted_if": "[추정] 2027년 1분기 IDC·TrendForce의 연간 PC·스마트폰 출하 전망이 한 자릿수 감소 이내로 상향 수정되고, NVIDIA가 Q4 FY27 실적에서 72.5% 이상 매출총이익률을 기록하며 차기 분기 74%대 회복 가이던스를 제시하고, DRAM·NAND 계약가격이 동반 상승세를 유지할 때"
+   },
+   {
+    "claim": "선단 파운드리 공급 병목이 심화해도 이를 해소하기 위한 2nm 초기 램프업 감가상각과 해외 팹 확장의 구조적 원가 희석이 가격 인상 효과를 상쇄하며, 선두 파운드리조차 분기 수익성 정점 통과 신호를 내고 있다.",
+    "numbers": [
+     {
+      "value": "TSMC Q3 2026 매출총이익률 66.4%(Q2 2026 67.7% 대비 1.3%p 하락), Q4 2026 매출총이익률 가이던스 65%~67%(중간값 66.0%)·영업이익률 가이던스 56.5%~58.5%(Q3 실적 58.7% 대비 하락)",
+      "date": "2026-10-15",
+      "source": "TSMC Q3 2026 실적 발표",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWthw7StQdwEGuh6LZmXTbVYvN76i86LhfEMSe4lxkjrtOde1dFwfxyaHEV5nuq6hmJDYRvKXOtdl5hkNrykU9Z4m6EnV661K91IXDSVLN4P0FP1ju-8wdvOfQ"
+     },
+     {
+      "value": "해외 팹 램프업에 따른 TSMC 매출총이익률 희석 폭 2026년 연간 약 2%p에서 향후 다년간 확장 후반부 3%~4%p로 확대 전망",
+      "date": "2026-10-15",
+      "source": "TSMC Q3 2026 실적 컨퍼런스콜(CFO Wendell Huang)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGRpOY35ER1jUlGDsiCoz2mDHBeJSmw38IiyEVjy0Z6U7slGCtI1aEYlGA7mcFl1ESYrSsyXRO3PyhLznEjnrsqR1io4lRBzHB8a3yuLkf8iIv89p4M0BkbgZOrvFB0fHQmU3_YFt8MNILKvYNg7RfycvdkQ3HeuAROhqlQaWmkEVKP2gSPqHSB41tM_E2CNA39nARaIgmS3J6C9EeEEK22YbysGIRKCHACBlw_QpdiE5lN825dm7k_UVD6bJG97woNcEXsC9n0IRc="
+     }
+    ],
+    "early_sign": {
+     "indicator": "TSMC Q4 2026 확정 실적 및 Q1 2027 매출총이익률·영업이익률 가이던스(2027년 1월 발표 예정), 2nm 매출 비중 대비 매출총이익률 변동폭",
+     "threshold": "[추정] 2027년 1월 실적 발표에서 TSMC Q1 2027 매출총이익률 가이던스 중간값이 65.0% 미만으로 하향되고, 2nm 및 해외 팹 합산 마진 희석 영향이 분기당 2.5%p를 초과할 때"
+    },
+    "refuted_if": "[추정] TSMC가 2027년 1월 실적 발표에서 선단 웨이퍼 가격 전가를 바탕으로 Q1 2027 매출총이익률 가이던스를 67.5% 이상으로 제시하고, 해외 팹 마진 희석 전망치를 3% 미만으로 축소 수정할 때"
+   },
+   {
+    "claim": "HBM 시장의 단일 공급사 독점 구조가 삼성전자의 HBM4 매출 반격과 마이크론·중국 CXMT의 추격 및 고객사 멀티벤더 다변화로 균열이 나며, 물량 성장보다 가격 급등에 과도하게 의존한 메모리 슈퍼사이클의 가격 결정력이 분산되고 있다.",
+    "numbers": [
+     {
+      "value": "Q3 2026 분기 HBM 매출 추정치 삼성전자 87억 달러(QoQ +33%) vs SK하이닉스 76억 달러(QoQ +11%)로 이번 AI 사이클에서 첫 역전 추정",
+      "date": "2026-10",
+      "source": "Bernstein 리서치 리포트(한국 지역별 수출 데이터 회귀 분석, Korea Herald 보도)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEITTIqeV4aS-ziBs1qevWRPV0cqatenTbeyxZT-yEvROcoF3Yb0ecIO3EPKjAMTDWxVy8pqj-HcPKMBfzoEOZJmc31Exex1-wZh8ZsPdd1XDYuHg0wtABpuGtVLwzuKTGh"
+     },
+     {
+      "value": "Q3 2026 글로벌 DRAM 매출 점유율 삼성전자 38%·SK하이닉스 29%·마이크론 21%·CXMT 9%, 전체 DRAM 비트 출하량 증가율은 QoQ 약 4%에 불과",
+      "date": "2026-11",
+      "source": "Counterpoint Research (Q3 2026 Global Memory Tracker)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFaXorxyNlfknkanPF9fswgCTqMQN5_ZGDfE57eJnKYg1qlad7VEjkaOAlWr-IgapSJGukKLtrsQfRcsXffKAp1cUuExpb_SGbwiK_a4MldtjCQy4oclz3hF3yCm-yBREt2OyMUlQVbQUeVwEI8wbQn9P45hnu_3fotbt3PCBFbsHdvL3sw"
+     }
+    ],
+    "early_sign": {
+     "indicator": "주요 AI 가속기(Rubin·맞춤형 ASIC)향 HBM4 12단 인증 완료 공급사 수(3사 병행 공급 비중) 및 2027년 하반기 HBM3E/HBM4 계약단가 협상 폭",
+     "threshold": "[추정] 향후 3개월 내 SK하이닉스·삼성전자·마이크론 3사가 모두 복수 대형 고객사의 HBM4 양산 인증을 통과하고, 기존 HBM3E 계약단가가 전분기 대비 10% 이상 인하되거나 HBM4 단가 협상 하단이 기가비트(Gb)당 3.00달러 아래로 내려갈 때"
+    },
+    "refuted_if": "[추정] HBM4 12단 양산 수율 격차로 특정 단일 공급사가 2027년 1분기 HBM4 출하 점유율 65% 이상을 재장악하고, TrendForce 집계 2027년 HBM4 평균판매단가(ASP) 추정치가 Gb당 3.50달러 이상으로 추가 상향될 때"
+   },
+   {
+    "claim": "후공정(CoWoS) 병목은 TSMC의 초고속 캐파 증설과 ASE·Amkor 등 OSAT의 'CoWoS-like' 대체 라인 대량 투입으로 단일 병목 지위가 약화되고 있으며, 천문학적 선제 설비투자(CapEx)와 비(非)AI 부문 정체가 후공정 업계의 현금흐름과 전사 성장을 제약하고 있다.",
+    "numbers": [
+     {
+      "value": "ASE Technology 2026년 연간 CapEx를 115억 달러로 상향하고 2027년 추가 확대 예고, 신규 공장 투자로 일시적 잉여현금흐름(FCF) 적자 전환 전망",
+      "date": "2026-10-29",
+      "source": "ASE Technology Q3 2026 실적 발표(TipRanks·Investing.com 요약)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENB6IQFxi4Mx99Y9Goe7HEvBb116z_v7GBVaqOsUHFuzYOm3l6e96gJAWG1WvKnyNWPcQgHs11aIZTWqcVHL4cB9RZzqbY9a1uvyy44bbr_tjz3SYNECbKgBQJFubWIPWTdjmRo3BNXFLMpSoRgFNgCw=="
+     },
+     {
+      "value": "Amkor Technology Q3 2026 컴퓨팅 매출 YoY +37% 사상 최대에도 통신 부문 둔화로 전사 순매출 19억 9,000만 달러(YoY 정체), 2026년 연간 CapEx 약 25억 달러",
+      "date": "2026-10-26",
+      "source": "Amkor Technology Q3 2026 실적 발표",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEBMm9e5SUMEt77dtTzkLjvgkVTdfBEGKJsBDvR1RpwB2kDIw_eXi5wrNTJcA9odMhHNbGEX1W-HUPono-0_-dKpp7Uphc8Wkscpjbp7yzfNPE1yL8J6Tjl4JHp40j6FnmN4gk9qdUiEeMYJ0IIZwN_nYRi9r3xtczEtPNz"
+     },
+     {
+      "value": "TSMC CoWoS 월간 캐파 2026년 13만~14만 장에서 2027년 말 20만~24만 장 이상으로 확대 전망, OSAT 대체(CoWoS-like) 월간 캐파도 2027년 말 ASE 약 4만 5,000장·Amkor 약 2만 장 규모로 증설 추진",
+      "date": "2026-10~12",
+      "source": "반도체 공급망 분석(Keming-IC·BigGo 종합)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHS49MSaKckN9rvL-wHigJ7DRypBMi3CLuq70R7-YmO0N_OU_XGSUI3gouN9JoV29D6E-VPkwFLmhnb-A7lM2Gn1tHHPnzjIsDJW8aHddQfSHj21BWIIxJbDUVqBk6Ef17yGQZzTOaH_az9EstLfA_hNil2cZd-PUMg"
+     }
+    ],
+    "early_sign": {
+     "indicator": "CoWoS 공급 부족률 추정치, ASE·Amkor 분기별 잉여현금흐름(FCF) 및 첨단 패키징(ATM·HDFO) 매출총이익률 추이",
+     "threshold": "[추정] 향후 3개월 내 CoWoS 공급 부족률 추정치가 기존 15~20%에서 10% 미만으로 축소되고, ASE 또는 Amkor가 2027년 1분기 가이던스에서 감가상각 부담 확대·외주 단가 협상 압력으로 매출총이익률 전분기 대비 1.0%p 이상 하락을 제시할 때"
+    },
+    "refuted_if": "[추정] 2027년 1분기에도 TSMC가 CoWoS 추가 가격 인상(10% 이상)을 관철하고, ASE·Amkor 모두 전사 매출이 두 자릿수 YoY 성장하며 매출총이익률 확대와 고객 선수금(advance payments) 추가 유입을 동시 달성할 때"
+   },
+   {
+    "claim": "실제 AI 인프라 확장의 최상위 제약이 반도체 공급망에서 2~5년 걸리는 전력망 연계와 하이퍼스케일러의 영업현금흐름을 초과하는 부채성 설비투자·ROI 임계치로 이동하면서, 칩 공급사의 가격 전가력에 구조적 상한선이 형성되고 있다.",
+    "numbers": [
+     {
+      "value": "주요 클라우드 하이퍼스케일러의 자본지출(CapEx)이 영업현금흐름(Operating Cash Flow)의 약 115%에 도달할 전망으로, 내부 현금 여력을 초과해 회사채·대출 등 외부 부채 조달로 전환",
+      "date": "2026-12",
+      "source": "Goldman Sachs Asset Management ('Up and OVer' 2027 투자 전망, 매일경제 보도)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH20i9zqNJ3cFt26PGHCvyS-nQE4P12qMSxzak0wPUeag2ob7Ga6nq8ykJ1TJw7StGlGcyRsp3J4kwn3ayintVWhijFchBRtPstAWGcKPrgWvvhAFKHFJgq6MVDgA=="
+     },
+     {
+      "value": "미국 주요 하이퍼스케일러 CapEx 2026년 약 8,000억 달러·2027년 1조 1,000억~1조 2,000억 달러 전망, 손익분기(break-even) 달성에만 연간 약 3,000억 달러 AI 매출(최종 사용자 AI 애플리케이션 지출 연 1조 달러) 필요",
+      "date": "2026-09",
+      "source": "Goldman Sachs 리서치 노트(Ryan Hammond, Investing.com 보도)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8wLnzewepugfeT4VEDf5Xj8XnU7atB5JoQcPg6OvU391NEc6VIqefpzcdO0wIUasi8rw9d41PK594R7X14N1b_MVETFqlXVgnhgy1_PvGwMQ7Gc09Q_94XfncBZfrT0814siNKhIDC4JD67i7UABQCSY1yNieFfjP4C7mp8caBshvL8ZAUvK8SiN7HRLjfFhu8ER6u7-CEsExjfldQrGsDEOwqMQG0KCoo_IXR0KmBivlNdQJ3GLp"
+     },
+     {
+      "value": "미국·유럽 주요 데이터센터 거점의 전력망 연계·변전소 승인 대기 기간 24~36개월(전체 유틸리티 연계 최대 4~5년)로 구매된 AI 가속기가 전력·냉각 부족으로 창고에 대기하는 사례 발생",
+      "date": "2026-09~12",
+      "source": "데이터센터 전력 인프라 업계 분석(Spheron Network·Legacy Leaders Magazine)",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwVvepfL3uKtSlOTEHIwaje8Bj7kSyRP3u4vkT_Nfq-ACqHYnoCiJ0ec54CNXid4mqxfO7l9pBYC9XuyephUTMSK1krr8dqW_xYhppJjfgBCLgAypaeo-HyyFwQ3v8385VLR0Dfxf56S5whxtmeJKzxgOdaNHSveZGJNic"
+     }
+    ],
+    "early_sign": {
+     "indicator": "미국 주요 빅테크 4사(마이크로소프트·알파벳·메타·아마존)의 2026년 4분기 실적발표(2027년 1월 말~2월 초 예정) 2027년 CapEx 성장률 가이던스, 대형 데이터센터 전력 연계 지연 공시 건수, AI 관련 투자등급 회사채 신용스프레드",
+     "threshold": "[추정] 향후 3개월 내(2027년 1~2월 실적 시즌) 빅테크 4사 합산 2027년 CapEx 성장률 가이던스가 30% 미만으로 둔화되거나, 대형 하이퍼스케일 캠퍼스 2곳 이상이 전력 연계 지연으로 AI 서버 입고 일정을 2개 분기 이상 공식 연기할 때"
+    },
+    "refuted_if": "[추정] 2027년 1~2월 실적 시즌에서 미국 빅테크 4사가 2027년 CapEx 가이던스를 현 시장 예상치(1조 1,000억~1조 2,000억 달러) 대비 추가 상향하고, 주요 클라우드 사업자의 AI 연간반복매출(ARR) 증가 속도가 인프라 감가상각 증가 속도를 상회하며, 전력 제약에 따른 서버 출하 이연 사례가 해소될 때"
+   }
+  ],
+  "rival_frame": "지금의 메모리·파운드리·후공정 초호황은 지속 가능한 독점적 가격 결정력의 증거가 아니라, 비(非)AI 수요 파괴·해외 팹과 신공정 원가 희석·공급사 과점 경쟁·전력망과 현금흐름 한계가 동시에 임계점에 도달하며 마진 정점 통과와 차기 공급 과잉을 앞당기는 '과열 사이클의 정점 신호'[추정]다.",
+  "notes": "기준 시각: 2026-12-08 15:37 EST(한국 시각 2026-12-09 05:37 KST). 모든 사실 수치는 2026년 9~12월 공개 실적 발표·리서치 요약·보도 자료를 그대로 인용했으며, 향후 3개월 조기 신호 문턱·반증 기준 및 맞수 판단 해석은 [추정]으로 표기했다. URL은 웹 검색 도구가 반환한 원본 리다이렉트 주소를 변형 없이 기재했다."
+ }
+}
