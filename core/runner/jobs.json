@@ -7635,6 +7635,39 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "석스님 12/8 \"뭐 하나만 다 써서 멈추지 않게\" — Antigravity 구독(제미나이 계정 C) 주간·5시간 남은 양을 3시간마다 core/ops/agy_usage.json에(토큰 0). compute.py가 C 줄 실측으로 읽음"
+  },
+  {
+   "name": "agy-models",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-08T16:58",
+   "once_until": "2026-12-08T23:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/agy-models.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/runner/agy_models.py"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/agy_models.json"
+    ],
+    "message": "Antigravity 모델 목록·Claude·GPT 몫 시험 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "agy 로그인이 줄 codex 사용자 키링",
+   "mem_mb": 150,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "석스님 12/8 16:46 \"ㅇㅇ\": Antigravity 구독 안 모델 목록(agy models)과 GPT·Claude·Gemini 모델로 짧은 JSON 답 시험, 기본 -p --output-format json 모양 표본. 다시는 core/runner/kick/agy-models.txt"
   }
  ],
  "server": {
