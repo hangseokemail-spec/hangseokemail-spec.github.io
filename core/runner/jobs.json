@@ -7589,7 +7589,9 @@
      "core/brief/editions",
      "core/brief/hub.json",
      "core/brief/vault",
-     "core/brief/rehearsal"
+     "core/brief/rehearsal",
+     "core/ops/numcheck",
+     "core/signal/hq/inbox"
     ],
     "message": "석스 브리프 {kst_date} 공개(서버 brief-release — 잠근 판을 공개 칸으로)",
     "theirs": true
@@ -7597,7 +7599,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 + 암호화)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용)"
   },
   {
    "name": "seokonomy-week",
@@ -7726,7 +7728,9 @@
     "paths": [
      "core/seokonomy/issues",
      "core/fusion/outcomes.jsonl",
-     "projects.json"
+     "projects.json",
+     "core/ops/numcheck",
+     "core/signal/hq/inbox"
     ],
     "message": "석코노미 {kst_date} 공개(서버 seokonomy-release — 잠근 판을 공개 칸으로)",
     "theirs": true
@@ -7734,7 +7738,7 @@
    "where": "server",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 11절): weekly.py release — locked/<토>.json → issues/<토>.json + issues/index.json(issue·date·headline·summary·reading·range — 가판대 index 어댑터 칸) + next.preds outcomes 등록. 첫 호 공개 커밋에서 projects.json 석코노미 카드를 static → index 어댑터로(S1 6-1). 배포 창 토 09:55~10:05"
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 11절): weekly.py release — locked/<토>.json → issues/<토>.json + issues/index.json(issue·date·headline·summary·reading·range — 가판대 index 어댑터 칸) + next.preds outcomes 등록. 첫 호 공개 커밋에서 projects.json 석코노미 카드를 static → index 어댑터로(S1 6-1). 배포 창 토 09:55~10:05 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용)"
   },
   {
    "name": "hk-big-once",
@@ -9457,6 +9461,88 @@
    "mem_src": "추정(agy models·codex 목록 명령)",
    "need_1201": "아니오",
    "note": "12/9 석스님 '새 모델 = 역할 시험부터' 알아채기 셋 중 둘(클로드는 model-watch 09:13): agy models(제미나이 이름만 — 같은 계열 세기 갈래는 한 번)·Codex 모델 목록(12/20까지, 명령이 판마다 달라 시도 기록 core/ops/codex_models.json) → core/models/peers_known.json 밖이면 역할 시험 대기열 + hq 편지. 처음 본 회사는 기록만"
+  },
+  {
+   "name": "probe-yf-est",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-09T09:00",
+   "once_until": "2026-12-09T23:30",
+   "cmd": [
+    "python3 core/data/yf_est.py probe --hub . --out core/ops/probe_yf_est.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_yf_est.json"
+    ],
+    "message": "야후 추정치 시험 {kst_date} {kst_hm}(서버) — 수치 자동화 5",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "공용 IP 429 여부를 서버에서 봐야 함(제미나이 조사 위험 1)",
+   "mem_mb": 120,
+   "mem_src": "추정(yfinance·pandas)",
+   "note": "새 원천 순서 ①(core/data/README.md) — yfinance eps_trend·eps_revisions·earnings_estimate·analyst_price_targets를 NVDA·MSFT·TSM 3종목만 3초 간격으로, 필드 이름·성공 수만 core/ops/probe_yf_est.json(값 없음). 근거 core/agents/tasks/out/20261208-gem-revisions-source.gemini.json",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "yf-est",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 7 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "cmd": [
+    "python3 core/data/yf_est.py run --hub . --max 140 --gap 3"
+   ],
+   "timeout_min": 20,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/data/yf_est.json"
+    ],
+    "message": "야후 추정치 {kst_date}(서버 yf-est — TOP100·레이더 명부 eps_trend·eps_revisions·earnings_estimate·목표가, 그림자)"
+   },
+   "where": "server",
+   "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
+   "mem_mb": 150,
+   "mem_src": "추정(yfinance·pandas, 137종목 차례로)",
+   "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체",
+   "need_1201": "아니오"
+  },
+  {
+   "name": "numcheck-daily",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 8 * * 2-6",
+    "10 10 * * 6"
+   ],
+   "late_ok_min": 60,
+   "after": [
+    "brief-release",
+    "seokonomy-release"
+   ],
+   "cmd": [
+    "python3 core/tools/numcheck.py check --app brief-edition --write; [ $? -le 3 ]",
+    "if [ \"$RUNNER_DOW\" = 6 ]; then python3 core/tools/numcheck.py check --app seokonomy --file core/seokonomy/issues/$(TZ=Asia/Seoul date +%F).json --write; [ $? -le 3 ]; fi"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/ops/numcheck"
+    ],
+    "message": "숫자 대조 {kst_date} {kst_hm}(서버 numcheck-daily — 공개 판 ↔ 공동 풀)"
+   },
+   "where": "server",
+   "where_why": "시세 풀·장부(서버 /srv/seoks/data)를 읽음 — 키 없음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
+   "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(토 10:10) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
+   "need_1201": "아니오"
   }
  ],
  "server": {

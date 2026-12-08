@@ -1,0 +1,446 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-09",
+ "runs": {
+  "brief:2026-12-08.json": {
+   "app": "brief",
+   "asof": "2026-12-07",
+   "at": "2026-12-09T06:16+09:00",
+   "total": 56,
+   "count": {
+    "맞음": 18,
+    "어긋남": 8,
+    "카드 확인 못 함": 30
+   },
+   "bad": 8,
+   "bare": 1,
+   "bare_hard": 0,
+   "ok": false,
+   "rows": [
+    {
+     "k": "n6",
+     "tok": "vix|last|num2",
+     "label": "VIX",
+     "shown": 23.24,
+     "asof_shown": "2026-12-07",
+     "src": "야후(시세 풀)",
+     "pool": 23.26,
+     "asof_pool": "2026-12-07",
+     "d_pool": "23.26",
+     "verdict": "어긋남",
+     "why": "값 다름 23.24 → 풀 23.26 (허용 0.01)"
+    },
+    {
+     "k": "n8",
+     "tok": "card:cl:2026-12-08:neocloud-capex-cut#2",
+     "label": "하향폭",
+     "shown": "40.6",
+     "asof_shown": "2026-12-07",
+     "src": "우주방산AI로봇 아카이브",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n11",
+     "tok": "card:cl:2026-12-08:fomc-dec-hike#1",
+     "label": "칼시 기준 이번 수요일 25bp 인상 확률",
+     "shown": "97",
+     "asof_shown": "2026-12-06",
+     "src": "@BullTheoryio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n12",
+     "tok": "card:cl:2026-12-08:fomc-dec-hike#2",
+     "label": "FT·시카고대 설문 경제학자 중 0.25%p 인상 전망 비율",
+     "shown": "84",
+     "asof_shown": "2026-12-07",
+     "src": "@BullTheoryio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n13",
+     "tok": "card:cl:2026-12-08:us-jobs-nov#1",
+     "label": "미국 11월 비농업 고용 증감",
+     "shown": "-6천",
+     "asof_shown": "2026-12-07",
+     "src": "한화투자증권 경제 임혜윤",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n14",
+     "tok": "card:cl:2026-12-08:us-jobs-nov#2",
+     "label": "11월 고용 시장 예상치(증가)",
+     "shown": "9만",
+     "asof_shown": "2026-12-07",
+     "src": "한화투자증권 경제 임혜윤",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n15",
+     "tok": "card:cl:2026-12-08:us-jobs-nov#3",
+     "label": "11월 실업률",
+     "shown": "4.0",
+     "asof_shown": "2026-12-07",
+     "src": "한화투자증권 경제 임혜윤",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n16",
+     "tok": "card:cl:2026-12-08:fomc-dots-split#3",
+     "label": "9월 점도표 2027년 중간값",
+     "shown": "4.125",
+     "asof_shown": "2026-12-07",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n17",
+     "tok": "card:cl:2026-12-08:fomc-dots-split#1",
+     "label": "BofA 2027년 점도표 중간값 전망(2회 인상)",
+     "shown": "4.625",
+     "asof_shown": "2026-12-07",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n18",
+     "tok": "card:cl:2026-12-08:fomc-dots-split#2",
+     "label": "GS 2027년 점도표 중간값 전망(1회 인상)",
+     "shown": "4.375",
+     "asof_shown": "2026-12-07",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-08:fomc-dec-hike#3",
+     "label": "같은 설문에서 내년 1월 추가 인상 예상 비율",
+     "shown": "71",
+     "asof_shown": "2026-12-07",
+     "src": "@BullTheoryio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n20",
+     "tok": "fedfunds|last|num2",
+     "label": "연방기금 실효금리",
+     "shown": 3.89,
+     "asof_shown": "2026-12-03",
+     "src": "FRED",
+     "pool": 3.89,
+     "asof_pool": "2026-12-04",
+     "d_pool": "3.89%",
+     "verdict": "어긋남",
+     "why": "기준일 다름 2026-12-03 → 풀 2026-12-04"
+    },
+    {
+     "k": "n21",
+     "tok": "us2y|d5|bp",
+     "label": "미 2년물",
+     "shown": 25,
+     "asof_shown": "2026-12-03",
+     "src": "FRED",
+     "pool": 10,
+     "asof_pool": "2026-12-04",
+     "d_pool": "+10bp",
+     "verdict": "어긋남",
+     "why": "기준일 다름 2026-12-03 → 풀 2026-12-04"
+    },
+    {
+     "k": "n23",
+     "tok": "us2y|last|num2",
+     "label": "미 2년물",
+     "shown": 4.86,
+     "asof_shown": "2026-12-03",
+     "src": "FRED",
+     "pool": 4.79,
+     "asof_pool": "2026-12-04",
+     "d_pool": "4.79%",
+     "verdict": "어긋남",
+     "why": "기준일 다름 2026-12-03 → 풀 2026-12-04"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-08:nvda-megaspeed-restate#1",
+     "label": "청문회에서 언급된 메가스피드의 엔비디아 칩 구매 규모(언론 보도)",
+     "shown": "46억",
+     "asof_shown": "2026-12-07",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n25",
+     "tok": "card:cl:2026-12-08:nvda-taiwan-review#1",
+     "label": "대만 가권지수 장중 최대 낙폭",
+     "shown": "5",
+     "asof_shown": "2026-12-07",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-08:nvda-taiwan-review#3",
+     "label": "TSMC 하락폭(이상)",
+     "shown": "4",
+     "asof_shown": "2026-12-07",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-08:nvda-target-cuts#3",
+     "label": "씨티 2028년 EPS 전망 하향폭",
+     "shown": "10",
+     "asof_shown": "2026-12-07",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-08:neocloud-capex-cut#1",
+     "label": "네오클라우드 2027~2030 누적 CAPEX 새 전망(기존 1조 2,700억)",
+     "shown": "7,548억",
+     "asof_shown": "2026-12-07",
+     "src": "우주방산AI로봇 아카이브",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-08:oracle-cds-record#1",
+     "label": "오라클 5년물 CDS 스프레드(사상 최고)",
+     "shown": "387.8",
+     "asof_shown": "2026-12-07",
+     "src": "[하나증권 해외채권] 허성우",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-08:softbank-cds#1",
+     "label": "소프트뱅크 5년물 CDS 프리미엄(약, 12/5 도쿄 06:30)",
+     "shown": "585",
+     "asof_shown": "2026-12-07",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-08:coreweave-raise#1",
+     "label": "초기 총조달액",
+     "shown": "30억",
+     "asof_shown": "2026-12-07",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n33",
+     "tok": "card:cl:2026-12-08:coreweave-raise#3",
+     "label": "최대 주식 수 증가 가능성",
+     "shown": "17.6",
+     "asof_shown": "2026-12-07",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n34",
+     "tok": "card:cl:2026-12-08:coreweave-raise#2",
+     "label": "워런트 전량 행사 시 총조달액",
+     "shown": "77.5억",
+     "asof_shown": "2026-12-07",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-08:samsung-dram-q4#1",
+     "label": "삼성전자 4분기 D램 가격 인상률(전 분기 대비)",
+     "shown": "20",
+     "asof_shown": "2026-12-07",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-08:ddr5-spot-fall#2",
+     "label": "전고점 2185달러 대비 하락폭",
+     "shown": "37.5",
+     "asof_shown": "2026-12-07",
+     "src": "홍명수인사이트 구독자",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-08:bernstein-mu-down#2",
+     "label": "D램 가격 정점까지 예상 기간",
+     "shown": "12",
+     "asof_shown": "2026-12-07",
+     "src": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n38",
+     "tok": "card:cl:2026-12-08:bofa-memory-super#1",
+     "label": "BofA 2030년 메모리 TAM 전망(2026년 1조 달러)",
+     "shown": "2조",
+     "asof_shown": "2026-12-07",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n41",
+     "tok": "card:cl:2026-12-08:pqc-acceleration#1",
+     "label": "삼성SDS 10거래일 상승률",
+     "shown": "47.86",
+     "asof_shown": "2026-12-07",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-08:lges-cyberattack#1",
+     "label": "LG엔솔 글로벌 생산라인 수",
+     "shown": "15",
+     "asof_shown": "2026-12-07",
+     "src": "가치투자클럽",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-08:lges-cyberattack#2",
+     "label": "7일 생산 재개 라인 수",
+     "shown": "7",
+     "asof_shown": "2026-12-07",
+     "src": "가치투자클럽",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n49",
+     "tok": "card:cl:2026-12-08:us-23h-trading#1",
+     "label": "하루 거래 시간(미 동부 20~21시 1시간만 중단)",
+     "shown": "23",
+     "asof_shown": "2026-12-06",
+     "src": "@KobeissiLetter",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n50",
+     "tok": "card:cl:2026-12-08:us-23h-trading#2",
+     "label": "아시아 투자자의 미국 주식 보유액",
+     "shown": "4조5000억",
+     "asof_shown": "2026-12-07",
+     "src": "@KobeissiLetter",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n51",
+     "tok": "card:cl:2026-12-08:tsla-spacex-off#1",
+     "label": "테슬라 프리장 등락(한국 20:58 기준)",
+     "shown": "-8.5",
+     "asof_shown": "2026-12-07",
+     "src": "@DeItaone",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n53",
+     "tok": "wti|last|num2",
+     "label": "WTI",
+     "shown": 81.23,
+     "asof_shown": "2026-12-07",
+     "src": "야후(시세 풀)",
+     "pool": 81.59,
+     "asof_pool": "2026-12-07",
+     "d_pool": "81.59",
+     "verdict": "어긋남",
+     "why": "값 다름 81.23 → 풀 81.59 (허용 0.01)"
+    },
+    {
+     "k": "n54",
+     "tok": "wti|d1|pct1",
+     "label": "WTI",
+     "shown": -2.3,
+     "asof_shown": "2026-12-07",
+     "src": "야후(시세 풀)",
+     "pool": -1.9,
+     "asof_pool": "2026-12-07",
+     "d_pool": "-1.9%",
+     "verdict": "어긋남",
+     "why": "값 다름 -2.3 → 풀 -1.9 (허용 0.1)"
+    },
+    {
+     "k": "n55",
+     "tok": "wti|d5|pct1",
+     "label": "WTI",
+     "shown": -1.4,
+     "asof_shown": "2026-12-07",
+     "src": "야후(시세 풀)",
+     "pool": -1.0,
+     "asof_pool": "2026-12-07",
+     "d_pool": "-1.0%",
+     "verdict": "어긋남",
+     "why": "값 다름 -1.4 → 풀 -1.0 (허용 0.1)"
+    },
+    {
+     "k": "n56",
+     "tok": "brent|d1|pct1",
+     "label": "브렌트",
+     "shown": -2.4,
+     "asof_shown": "2026-12-07",
+     "src": "야후(시세 풀)",
+     "pool": -1.9,
+     "asof_pool": "2026-12-07",
+     "d_pool": "-1.9%",
+     "verdict": "어긋남",
+     "why": "값 다름 -2.4 → 풀 -1.9 (허용 0.1)"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "brief.preds[1].claim",
+     "nums": [
+      "4%"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/editions/2026-12-08.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-08.json": {
+   "total": 56,
+   "bad": 8,
+   "bare_hard": 0,
+   "ok": false,
+   "at": "2026-12-09T06:16+09:00"
+  }
+ }
+}

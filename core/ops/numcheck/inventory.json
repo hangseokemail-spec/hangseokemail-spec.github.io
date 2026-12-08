@@ -1,0 +1,119 @@
+{
+ "made_at": "2026-12-09T06:19+09:00",
+ "screens": [
+  {
+   "app": "브리프",
+   "part": "Front 사실 칸·숫자 표",
+   "file": "core/brief/editions/2026-12-08.json",
+   "src_now": "numfill 토큰(풀)",
+   "nums": 56,
+   "nums_nosrc": 0,
+   "bare_fields": 1,
+   "bare_paths": [
+    "brief.preds[].claim"
+   ]
+  },
+  {
+   "app": "실적 레이더",
+   "part": "카드 data",
+   "file": "radar/briefs.json",
+   "src_now": "sec_numbers.py(XBRL)·원문 인용",
+   "nums": 0,
+   "nums_nosrc": 0,
+   "bare_fields": 27,
+   "bare_paths": [
+    "items[].lines[]",
+    "items[].made_at",
+    "made_at"
+   ]
+  },
+  {
+   "app": "실적 레이더",
+   "part": "카드 data",
+   "file": "radar/monthly.json",
+   "src_now": "sec_numbers.py(XBRL)·원문 인용",
+   "nums": 0,
+   "nums_nosrc": 0,
+   "bare_fields": 23,
+   "bare_paths": [
+    "months[].bad[]",
+    "months[].bottleneck[]",
+    "months[].good[]",
+    "months[].made_at",
+    "months[].month",
+    "months[].risk[]",
+    "months[].watch[]"
+   ]
+  },
+  {
+   "app": "Stock",
+   "part": "화면 자료",
+   "file": "stock/data/monthly_US_ETF.json",
+   "src_now": "코드(시세·지표 계산)",
+   "nums": 0,
+   "nums_nosrc": 0,
+   "bare_fields": 0,
+   "bare_paths": []
+  },
+  {
+   "app": "Stock",
+   "part": "화면 자료",
+   "file": "stock/data/monthly_US_STOCK.json",
+   "src_now": "코드(시세·지표 계산)",
+   "nums": 0,
+   "nums_nosrc": 0,
+   "bare_fields": 0,
+   "bare_paths": []
+  },
+  {
+   "app": "Stock",
+   "part": "화면 자료",
+   "file": "stock/data/universe.json",
+   "src_now": "코드(시세·지표 계산)",
+   "nums": 0,
+   "nums_nosrc": 0,
+   "bare_fields": 1069,
+   "bare_paths": [
+    "items[].k",
+    "items[].n"
+   ]
+  }
+ ],
+ "prompts": [
+  {
+   "file": "core/brief/RUN-digest.md",
+   "no_number_rule": false,
+   "mentions_numbers": 8
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "no_number_rule": true,
+   "mentions_numbers": 17
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "no_number_rule": true,
+   "mentions_numbers": 16
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "no_number_rule": true,
+   "mentions_numbers": 21
+  },
+  {
+   "file": "core/radar/ko_draft.py",
+   "no_number_rule": false,
+   "mentions_numbers": 11
+  },
+  {
+   "file": "core/radar/watch_numbers.py",
+   "no_number_rule": false,
+   "mentions_numbers": 24
+  },
+  {
+   "file": "core/reports/card.py",
+   "no_number_rule": false,
+   "mentions_numbers": 16
+  }
+ ]
+}

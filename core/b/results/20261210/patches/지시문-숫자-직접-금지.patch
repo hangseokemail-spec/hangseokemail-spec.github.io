@@ -1,0 +1,36 @@
+diff --git a/core/brief/RUN-front.md b/core/brief/RUN-front.md
+index dd9b9210b..53c897941 100644
+--- a/core/brief/RUN-front.md
++++ b/core/brief/RUN-front.md
+@@ -9,6 +9,7 @@
+ 
+ 지시문은 고정, 절차는 이 파일만 고친다. 경로·칸 이름은 `core/brief/CONTRACT.md`(다르면 계약서). 한국어로만.
+ 
++> **12/9 수치 자동화(석스님 05:38 "수치들, 정량 데이터 이런 건 데이터 풀에서 자동으로 가져와서 반영하게 해.. 오류 나면 안 돼")**: **숫자를 직접 쓰지 않는다** — 어느 칸이든 숫자는 자리표 `⟦계열|measure|fmt⟧`(같은 뜻 `{{series:계열|measure|fmt}}`)만 쓴다. 값·관측일·출처(src)는 코드(numfill)가 공동 풀에서 꽂고, 풀에 없으면 그 자리는 비운다('자료 없음'·'[숫자 빠짐]'). 공개 직전 `core/tools/numcheck.py`가 화면 숫자를 풀 최신값과 다시 대조해 어긋난 칸은 '확인 중'으로 바꾸고(석코노미는 공개를 멈춤) 전략실에 알린다. 손 숫자 허용 칸은 조건판·예측 문턱(`ifthen[].value`·`check.value`)뿐.
+ ## 예약 지시문 (그대로 — cron `CRON_TZ=Asia/Seoul 40 5 * * 2-6`, 주 세션 judge(편집 진행), 저장소 허브·seoks-ledger·seoks·news-data·guru13f)
+ ```
+ 너는 석스 브리프 Front의 편집 진행이다. 한국어로만 쓴다. 허브 core/brief/RUN-front.md를 끝까지 읽고 그대로 한다.
+diff --git a/core/brief/RUN-judge.md b/core/brief/RUN-judge.md
+index 525e08a99..dabcdde99 100644
+--- a/core/brief/RUN-judge.md
++++ b/core/brief/RUN-judge.md
+@@ -34,6 +34,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) 
+ - **모델 셋은 판단하지 않는다.** 분석가·의장에게 `core/model/**`를 주지 않고, 어떤 문장에도 Keel·Alpha·Spinnaker·'모의 모델'·'세 모델'·'규칙값'을 쓰지 않는다. `todo` 칸은 쓰지 않는다(조건판이 대신).
+ - `exposure`·`todo` 칸은 쓰지 않는다(계약 2판 — 남아 있으면 `lock.py`가 걷어 내고 경고만). `⟦model:…⟧` 토큰은 '모델 셋 폐지(12/8)'로 거절된다.
+ - 분석가 메모 모양: 국면 한 줄 · 신호 후보·소음 후보 · 조건판 후보(계열·문턱·기한) · `seats` 한 줄(**다른 자리와 갈린 점**이 보이게) · 확신.
++> **12/9 수치 자동화(석스님 05:38 "수치들, 정량 데이터 이런 건 데이터 풀에서 자동으로 가져와서 반영하게 해.. 오류 나면 안 돼")**: **숫자를 직접 쓰지 않는다** — 어느 칸이든 숫자는 자리표 `⟦계열|measure|fmt⟧`(같은 뜻 `{{series:계열|measure|fmt}}`)만 쓴다. 값·관측일·출처(src)는 코드(numfill)가 공동 풀에서 꽂고, 풀에 없으면 그 자리는 비운다('자료 없음'·'[숫자 빠짐]'). 공개 직전 `core/tools/numcheck.py`가 화면 숫자를 풀 최신값과 다시 대조해 어긋난 칸은 '확인 중'으로 바꾸고(석코노미는 공개를 멈춤) 전략실에 알린다. 손 숫자 허용 칸은 조건판·예측 문턱(`ifthen[].value`·`check.value`)뿐.
+ - 의장이 `H/brief.json`에 쓰는 칸(숫자는 ⟦⟧ 토큰만, 조건판 `value`만 숫자):
+   - `regime{name,pctile,why}` — why에 모델 이야기 없이.
+   - ~~`review`~~ — **12/8 12:25 폐지(0-0절).** (옛 규칙: 의장 총평 1,500~2,000자, 번호 붙는 중제목 4~6개. 첫 부분 = 어제와 달라진 것, 가운데 = 오늘 재료를 한 줄로 꿰기·증권가와 갈리는 곳·세 축 속도, 마지막 = 이번 주 무엇을 보나(조건판으로 이음). Front `meaning.why`를 되풀이하지 않고 그 위를 꿴다.)
+diff --git a/core/brief/RUN-weekly.md b/core/brief/RUN-weekly.md
+index 5b6669a4a..b8b50d3fa 100644
+--- a/core/brief/RUN-weekly.md
++++ b/core/brief/RUN-weekly.md
+@@ -46,6 +46,7 @@ week.json 칸: `gists`(그 주 요지) · `thread_draft`(금 18:50 주간 실 
+ - 칸 `depth.indepth` = `{q, claim, body, chain[{num,why,src}], contra{text,nums}, decides[{what,when}], means}` — 약 3,000~4,500자:
+   ① `q` 이번 주의 질문 하나(여러 리포트가 각자 다른 쪽에서 건드린 한 현상) ② `claim` **우리 주장** — 여러 리포트를 이어야만 보이는 한 문장 ③ `body`(문단 배열)·`chain` 근거 사슬 — 숫자 → 해석 → 결론, 숫자마다 출처(증권사·제목·쪽) ④ `contra` 가장 강한 반대 견해를 같은 무게로, 그쪽 숫자까지 ⑤ `decides` 무엇이 판가름하나 — 지표·문턱·날짜(채점 가능하게, Lens watch와 같음) ⑥ `means` 세 축·미국 시장에 뜻하는 것.
+ - 알맹이 원칙: 구체적 수치와 논리로 설득한다. 원문 문장은 옮기지 않되 수치·논리·근거는 출처와 함께 우리 말로 빠짐없이. 거죽만 남을 거면 칸을 싣지 않는다.
++> **12/9 수치 자동화(석스님 05:38 "수치들, 정량 데이터 이런 건 데이터 풀에서 자동으로 가져와서 반영하게 해.. 오류 나면 안 돼")**: **숫자를 직접 쓰지 않는다** — 어느 칸이든 숫자는 자리표 `⟦계열|measure|fmt⟧`(같은 뜻 `{{series:계열|measure|fmt}}`)만 쓴다. 값·관측일·출처(src)는 코드(numfill)가 공동 풀에서 꽂고, 풀에 없으면 그 자리는 비운다('자료 없음'·'[숫자 빠짐]'). 공개 직전 `core/tools/numcheck.py`가 화면 숫자를 풀 최신값과 다시 대조해 어긋난 칸은 '확인 중'으로 바꾸고(석코노미는 공개를 멈춤) 전략실에 알린다. 손 숫자 허용 칸은 조건판·예측 문턱(`ifthen[].value`·`check.value`)뿐.
+ - 숫자: 풀에 있는 것은 ⟦⟧ 토큰, 리포트 숫자는 카드 토큰 `⟦card:<id>#N⟧`(1부터). 목표가 숫자는 싣지 않는다(방향·변화율만).
+ 
+ ## 4. 쓰는 법 (RUN-judge 맨 위 12/8 17:04 석스님 줄 그대로)

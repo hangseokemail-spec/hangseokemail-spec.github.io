@@ -40,6 +40,7 @@ def load_R():
 
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
 import claude_api as CA  # 공용 통로(O-hq-API이관 12/8) — 키 나눔·장부·경보는 거기서
+from numcheck import keep_sourced  # 12/9 수치 자동화 — 모델 글의 숫자 ↔ 입력 카드 대조(코드)
 
 
 def keys():
@@ -127,6 +128,9 @@ def do_briefs(R, keep=12, limit=8):
         txt = ask(tier('work'), SYS_BRIEF, json.dumps(card_digest(c), ensure_ascii=False), 900)
         j = jfrom(txt)
         lines = [l.strip() for l in (j.get('lines') or []) if l and l.strip()][:5]
+        lines, cut = keep_sourced(lines, card_digest(c))  # 12/9 수치 자동화 — 입력 카드에 없는 숫자를 쓴 줄은 뺀다(지어낸 숫자 0)
+        for l, b in cut:
+            print(f'  {c["ticker"]}: 카드에 없는 숫자 {b} — 줄 뺌: {l[:60]}')
         if len(lines) < 3:
             print(f'  {c["ticker"]}: 줄 수 모자람 — 건너뜀')
             continue
@@ -158,6 +162,11 @@ def do_month(R, month):
         j = jfrom(ask(tier('judge'), SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('총평 형식이 틀림')
+    for k in ('good', 'bad', 'risk', 'bottleneck', 'watch'):  # 12/9 수치 자동화 — 카드 요지에 없는 숫자를 쓴 항목은 뺀다
+        if isinstance(j.get(k), list):
+            j[k], cut = keep_sourced(j[k], user)
+            for l, b in cut:
+                print(f'  총평 {k}: 카드에 없는 숫자 {b} — 뺌: {l[:60]}')
     j.update({'month': month, 'n_calls': len(rep), 'through': max(c['call_date'] for c in rep) if rep else '', 'model': tier('judge'),
               'made_at': now().isoformat(timespec='seconds')})
     doc['months'] = [m for m in doc.get('months', []) if m.get('month') != month] + [j]

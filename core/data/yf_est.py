@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""야후(yfinance) 애널리스트 추정치 → 공동 풀 그림자 — 수치 자동화 5(12/9 B 실행기, 제미나이 조사 core/agents/tasks/out/20261208-gem-revisions-source.gemini.json).
+
+  python3 core/data/yf_est.py run   --hub . [--max 140] [--gap 3]   # TOP100 + 레이더 명부 → core/data/yf_est.json
+  python3 core/data/yf_est.py probe --hub . --out core/ops/probe_yf_est.json   # 서버 시험(3종목, 필드 이름·건수만)
+  python3 core/data/yf_est.py selftest
+
+받는 것(종목마다, 기간 0q·+1q·0y·+1y): eps_trend(current·7·30·60·90일 전) · eps_revisions(7·30일 상향·하향 건수) ·
+earnings_estimate(애널리스트 수·평균·낮음·높음·1년 전 EPS·증가율) · analyst_price_targets(평균·중앙·높음·낮음 — TOP100 tgt 빈 칸용).
+파생 칸(코드 계산, 칸마다 src·asof): fpe = 현재가 ÷ +1y 평균 EPS · egt = +1y 증가율(%) · rev30 = 30일 상향 − 하향(+1y) ·
+trend30_pct = +1y EPS 30일 전 대비 변화율(%) · tgt = 목표가 평균.
+
+원칙(core/data/README.md): 서버가 한 번만 받아 풀에 넣고 앱은 이 파일만 읽는다. 그림자로 시작(mode: shadow).
+야후는 비공식 길이라(약관·429 위험, 제미나이 조사) 종목당 gap초 쉬고, 429·막힘이 3번 이어지면 그날은 멈추고 받은 것만 쓴다.
+yfinance가 없으면 파일을 건드리지 않고 정상 종료. 키 없음. 보유·비중과 무관.
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOP100_URL = 'https://raw.githubusercontent.com/hangseokemail-spec/top100/data/meta.json'
+PERIODS = ('0q', '+1q', '0y', '+1y')
+
+
+def now_kst():
+    return dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+
+
+def jsave(p, obj):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    tmp = p + '.tmp'
+    json.dump(obj, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, p)
+
+
+def top100():
+    try:
+        with urllib.request.urlopen(urllib.request.Request(TOP100_URL, headers={'User-Agent': 'seoks-pool/1'}), timeout=20) as r:
+            m = json.loads(r.read().decode())
+        return [t for t in (m.get('top') or []) if isinstance(t, str) and t][:100]  # finnhub.py top100()과 같은 칸
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def radar(hub):
+    try:
+        u = json.load(open(os.path.join(hub, 'core', 'radar', 'universe.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    return [x['ticker'] for x in u.get('entries') or [] if isinstance(x, dict) and isinstance(x.get('ticker'), str)]
+
+
+def ysym(t):
+    return t.replace('.', '-') if not t.endswith(('.KS', '.KQ', '.T', '.HK')) else t
+
+
+def clean(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) or math.isinf(f) else round(f, 4)
+
+
+def frame(df, cols):
+    """판다스 표 → {기간: {칸: 값}} (pandas 없이도 dict면 그대로)."""
+    out = {}
+    if df is None:
+        return out
+    try:
+        d = df.to_dict(orient='index')
+    except Exception:  # noqa: BLE001
+        d = df if isinstance(df, dict) else {}
+    for p, row in (d or {}).items():
+        if str(p) in PERIODS and isinstance(row, dict):
+            out[str(p)] = {c: clean(row.get(c)) for c in cols if c in row}
+    return out
+
+
+def derive(r, px):
+    """→ 파생 칸 {fpe, egt, rev30, trend30_pct, tgt, n}. 값이 없으면 칸을 두지 않음(지어내지 않음)."""
+    d = {}
+    ee = (r.get('earnings_estimate') or {}).get('+1y') or {}
+    tr = (r.get('eps_trend') or {}).get('+1y') or {}
+    rv = (r.get('eps_revisions') or {}).get('+1y') or {}
+    avg = ee.get('avg') if ee.get('avg') is not None else tr.get('current')
+    if px and avg and avg > 0:
+        d['fpe'] = round(px / avg, 2)
+    if ee.get('growth') is not None:
+        d['egt'] = round(ee['growth'] * 100, 2)
+    if rv.get('upLast30days') is not None and rv.get('downLast30days') is not None:
+        d['rev30'] = int(rv['upLast30days'] - rv['downLast30days'])
+    if tr.get('current') and tr.get('30daysAgo'):
+        d['trend30_pct'] = round((tr['current'] / tr['30daysAgo'] - 1) * 100, 2)
+    tg = r.get('price_targets') or {}
+    if tg.get('mean'):
+        d['tgt'] = round(tg['mean'], 2)
+    if ee.get('numberOfAnalysts') is not None:
+        d['n'] = int(ee['numberOfAnalysts'])
+    return d
+
+
+def one(yf, t):
+    tk = yf.Ticker(ysym(t))
+    r = {'eps_trend': frame(tk.eps_trend, ('current', '7daysAgo', '30daysAgo', '60daysAgo', '90daysAgo')),
+         'eps_revisions': frame(tk.eps_revisions, ('upLast7days', 'upLast30days', 'downLast7days', 'downLast30days')),
+         'earnings_estimate': frame(tk.earnings_estimate, ('numberOfAnalysts', 'avg', 'low', 'high', 'yearAgoEps', 'growth'))}
+    try:
+        pt = tk.analyst_price_targets or {}
+        r['price_targets'] = {k: clean(pt.get(k)) for k in ('current', 'mean', 'median', 'high', 'low') if pt.get(k) is not None}
+    except Exception:  # noqa: BLE001
+        r['price_targets'] = {}
+    return r
+
+
+def pool_px(tickers):
+    """현재가는 공동 시세 풀 마지막 종가(야후에 또 묻지 않음)."""
+    try:
+        sys.path.insert(0, HERE)
+        import prices
+        got = prices.get_daily(tickers, allow_fetch=False)
+        return {t: (b[-1]['close'], b[-1]['date']) for t, b in got.items() if b}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def run(hub, mx=140, gap=3.0, tickers=None):
+    try:
+        import yfinance as yf
+    except ImportError:
+        print('yfinance 없음 — 건너뜀(파일 그대로)')
+        return 0
+    syms = tickers or list(dict.fromkeys(top100() + radar(hub)))[:mx]
+    if not syms:
+        print('종목 목록 없음 — 건너뜀')
+        return 0
+    px = pool_px(syms)
+    data, fail, streak = {}, [], 0
+    for i, t in enumerate(syms):
+        if i:
+            time.sleep(gap)
+        try:
+            r = one(yf, t)
+            if not any(r[k] for k in ('eps_trend', 'eps_revisions', 'earnings_estimate')):
+                fail.append([t, '빈 값'])
+                continue
+            p, pd_ = px.get(t, (None, None))
+            r['derived'] = derive(r, p)
+            r['px_asof'] = pd_
+            data[t] = r
+            streak = 0
+        except Exception as e:  # noqa: BLE001
+            msg = f'{type(e).__name__}: {str(e)[:80]}'
+            fail.append([t, msg])
+            streak = streak + 1 if ('RateLimit' in msg or '429' in msg or 'Too Many' in msg) else 0
+            if streak >= 3:
+                print('야후 429가 3번 이어짐 — 그날은 여기서 멈춤')
+                break
+    if not data:
+        print(f'받은 것 없음({len(fail)} 실패) — 파일 그대로')
+        return 0
+    asof = now_kst().strftime('%Y-%m-%d %H:%M KST')
+    out = {'at': asof, 'source': 'yfinance(야후 비공식, 애널리스트 추정치)', 'kind': 'eps_estimates', 'mode': 'shadow',
+           'order': '수치 자동화 5(12/9 B)', 'note': '그림자 — 화면·점수는 각 앱 규칙. 파생 칸 derived는 코드 계산(fpe=풀 종가÷+1y 평균 EPS, '
+           'egt=+1y 증가율 %, rev30=30일 상향−하향, trend30_pct=+1y EPS 30일 변화율 %, tgt=목표가 평균). 원천을 직접 부르지 말고 이 파일을 읽는다.',
+           'count': len(data), 'want': len(syms), 'fail': fail[:40], 'data': data}
+    jsave(os.path.join(hub, 'core', 'data', 'yf_est.json'), out)
+    print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)}')
+    return 0
+
+
+def probe(hub, out):
+    rec = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'what': 'yfinance eps_trend·eps_revisions·earnings_estimate·analyst_price_targets 시험(3종목)'}
+    try:
+        import yfinance as yf
+        rec['yfinance'] = getattr(yf, '__version__', '?')
+    except ImportError:
+        rec['yfinance'] = '없음 — pip install -U yfinance curl_cffi 필요'
+        jsave(os.path.join(hub, out), rec)
+        print(rec)
+        return 0
+    rows = {}
+    for t in ('NVDA', 'MSFT', 'TSM'):
+        try:
+            r = one(yf, t)
+            rows[t] = {k: (sorted(v) if isinstance(v, dict) else None) for k, v in r.items()}
+            rows[t]['fields_1y'] = sorted(((r.get('earnings_estimate') or {}).get('+1y') or {}).keys())
+            rows[t]['ok'] = bool(r.get('earnings_estimate'))
+        except Exception as e:  # noqa: BLE001
+            rows[t] = {'ok': False, 'err': f'{type(e).__name__}: {str(e)[:120]}'}
+        time.sleep(3)
+    rec['rows'] = rows
+    rec['ok'] = sum(1 for v in rows.values() if v.get('ok'))
+    jsave(os.path.join(hub, out), rec)
+    print(json.dumps(rec, ensure_ascii=False)[:800])
+    return 0
+
+
+def selftest():
+    r = {'earnings_estimate': {'+1y': {'avg': 5.0, 'growth': 0.25, 'numberOfAnalysts': 40}},
+         'eps_trend': {'+1y': {'current': 5.0, '30daysAgo': 4.0}},
+         'eps_revisions': {'+1y': {'upLast30days': 7, 'downLast30days': 2}},
+         'price_targets': {'mean': 250.0}}
+    d = derive(r, 200.0)
+    assert d == {'fpe': 40.0, 'egt': 25.0, 'rev30': 5, 'trend30_pct': 25.0, 'tgt': 250.0, 'n': 40}, d
+    assert derive({}, 100.0) == {}
+    assert ysym('BRK.B') == 'BRK-B' and ysym('005930.KS') == '005930.KS'
+    print('yf_est selftest 통과')
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('what', choices=['run', 'probe', 'selftest'])
+    ap.add_argument('--hub', default='.')
+    ap.add_argument('--max', type=int, default=140)
+    ap.add_argument('--gap', type=float, default=3.0)
+    ap.add_argument('--out', default='core/ops/probe_yf_est.json')
+    a = ap.parse_args()
+    if a.what == 'selftest':
+        return selftest()
+    if a.what == 'probe':
+        return probe(a.hub, a.out)
+    return run(a.hub, a.max, a.gap)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

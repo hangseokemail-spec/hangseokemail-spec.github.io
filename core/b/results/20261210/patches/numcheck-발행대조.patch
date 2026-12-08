@@ -1,0 +1,64 @@
+diff --git a/core/brief/tools/release.py b/core/brief/tools/release.py
+index 811e3ad78..7fe9ce607 100644
+--- a/core/brief/tools/release.py
++++ b/core/brief/tools/release.py
+@@ -108,6 +108,23 @@ def today_info(now, ed_arg):
+         return {'date': ed_arg or now.date().isoformat(), 'publish': True, 'rehearsal': False}
+ 
+ 
++def numcheck_gate(doc, lp, reh=False):
++    """공개 직전 화면 숫자 ↔ 공동 풀 대조(core/tools/numcheck.py, 12/9 수치 자동화 4). 어긋난·출처 없는 칸만 '확인 중'으로 바꾸고
++    hq 편지(급함: 즉시) — 판은 멈추지 않는다(브리프 규칙). 결과는 core/ops/numcheck/<날짜>.json. 도구가 깨지면 기록만 하고 공개는 그대로."""
++    try:
++        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
++        import numcheck
++        res = numcheck.check_doc(doc, 'brief')
++        held = numcheck.mark(doc, res) if not res['ok'] else []
++        if not reh:
++            numcheck.write_day(res, lp)
++            if not res['ok']:
++                numcheck.letter(res, os.path.relpath(lp, ROOT), held)
++        return f"숫자 대조 {res['total']}칸 · {res['count']}" + (f" · 확인 중 {held}" if held else '')
++    except Exception as e:  # 대조 도구 고장으로 발행을 막지 않는다
++        return f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}'
++
++
+ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
+     now = now or dt.datetime.now(KST)
+     td = today_info(now, ed)
+@@ -145,6 +162,9 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
+     pub = max(now, dt.datetime.combine(now.date(), PUBLISH_AT, tzinfo=KST)) if now.date().isoformat() == ed else now
+     doc['published_at'] = pub.isoformat(timespec='minutes')  # 정시면 08:30, 늦으면 실제 시각
+     doc['late'] = now.date().isoformat() == ed and now.time() > PUBLISH_AT
++    nc = numcheck_gate(doc, lp, reh)
++    if nc:
++        print(nc)
+     if reh:
+         doc['rehearsal'] = True
+         jsave(ep, doc)
+diff --git a/core/brief/tools/weekly.py b/core/brief/tools/weekly.py
+index 82492e522..a47c6abcf 100644
+--- a/core/brief/tools/weekly.py
++++ b/core/brief/tools/weekly.py
+@@ -286,6 +286,21 @@ def cmd_release(A):
+         print('잠근 판 checks.ok가 false — 공개하지 않음')
+         return 1
+     doc = dict(lk, state='published', published_at=now.isoformat(timespec='minutes'))
++    try:  # 12/9 수치 자동화 4 — 공개 직전 화면 숫자 ↔ 공동 풀 대조. 어긋나면 멈춤 + hq 편지(급함: 즉시). --allow면 그 칸만 '확인 중'으로 공개
++        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
++        import numcheck
++        lp = os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json')
++        nres = numcheck.check_doc(doc, 'seokonomy')
++        numcheck.write_day(nres, lp)
++        if not nres['ok']:
++            held = numcheck.mark(doc, nres) if '--allow' in A else []
++            numcheck.letter(nres, os.path.relpath(lp, ROOT), held, stopped=not held)
++            if not held:
++                print(f"숫자 대조 어긋남 {nres['bad']}칸·사실 칸 손 숫자 {nres['bare_hard']} — 공개하지 않음(hq 편지). 확인 뒤 --allow로 그 칸만 '확인 중' 공개")
++                return 2
++        print(f"숫자 대조 {nres['total']}칸 · {nres['count']}")
++    except Exception as e:  # 대조 도구 고장으로 발행을 막지 않는다
++        print(f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}')
+     doc.setdefault('range', doc.get('range') or '')
+     jsave(out, doc)
+     ip = os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json')

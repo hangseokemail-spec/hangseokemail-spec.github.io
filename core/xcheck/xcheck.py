@@ -118,13 +118,33 @@ def close(a, b, it):
     return abs(a - b) <= abs(b) * tol / 100 + 1e-9
 
 
-def build(req, gem, gpt, t0):
-    """gpt가 None이면 아직 대기(Gemini만으로 먼저 판정)."""
+def code_first(req):
+    """수치 자동화 6(12/9 B): 코드 대조 먼저 — 항목에 series(브리프 토큰 몸통, 예 'spx|last|num2')가 있으면 core/tools/numcheck.py가
+    공동 풀로 판정한다. 코드가 '맞음'으로 가린 항목은 GPT·제미나이에 보내지 않는다(토큰 절약). 틀림·풀에 없음·series 없는 항목만 웹 확인.
+    numcheck를 못 불러오면(풀 없음 등) 전부 웹 확인으로 — 예전과 같음."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+        import numcheck
+        rows, left = numcheck.xcheck_code(req)
+    except Exception as e:  # 코드 대조가 깨져도 교차 확인은 멈추지 않는다
+        print('코드 대조 건너뜀:', type(e).__name__, str(e)[:160])
+        return {}, list(req.get('items', []))
+    return {r['id']: r for r in rows}, left
+
+
+def build(req, gem, gpt, t0, code=None):
+    """gpt가 None이면 아직 대기(Gemini만으로 먼저 판정). code = code_first의 {id: 코드 판정}."""
     items = req.get('items', [])
+    code = code or {}
     gi = {x.get('id'): x for x in ((gpt or {}).get('items') or [])}
     mi = {x.get('id'): x for x in (gem.get('items') or [])}
     rows = []
     for it in items:
+        c = code.get(it['id'])
+        if c and c.get('verdict') == '맞음':
+            rows.append({'id': it['id'], 'app': it.get('app'), 'label': it['label'], 'published': num(it.get('value')),
+                         'code': c.get('pool'), 'code_asof': c.get('pool_asof'), 'by': 'code', 'verdict': '맞음'})
+            continue
         pub = num(it.get('value'))
         g, m = gi.get(it['id'], {}), mi.get(it['id'], {})
         gv, mv = num(g.get('value')), num(m.get('value'))
@@ -134,6 +154,7 @@ def build(req, gem, gpt, t0):
         rows.append({'id': it['id'], 'app': it.get('app'), 'label': it['label'], 'published': pub,
                      'gpt': gv, 'gpt_src': g.get('source'), 'gpt_url': g.get('url'), 'gpt_asof': g.get('asof'),
                      'gemini': mv, 'gemini_src': m.get('source'), 'gemini_url': m.get('url'), 'gemini_asof': m.get('asof'),
+                     'code': (c or {}).get('pool'), 'code_verdict': (c or {}).get('verdict'), 'code_why': (c or {}).get('why'),
                      'verdict': verdict})
     return {'date': req.get('date'), 'started': t0.isoformat(timespec='seconds'),
             'finished': dt.datetime.now(KST).isoformat(timespec='seconds'),
@@ -141,6 +162,7 @@ def build(req, gem, gpt, t0):
             'gpt_error': (gpt or {}).get('error'), 'gemini_error': gem.get('error'), 'gemini_model': gem.get('model'),
             'gemini_raw': {k: v for k, v in gem.items() if k != 'model'},
             'summary': {v: sum(r['verdict'] == v for r in rows) for v in ('맞음', '갈림', '틀림 의심', '확인 못 함')},
+            'by_code': sum(1 for r in rows if r.get('by') == 'code'),
             'rows': rows}
 
 
@@ -173,20 +195,27 @@ def main():
         return
     for p, op, old in todo:
         req = json.load(open(p, encoding='utf-8'))
-        prompt = ask_text(req.get('items', []))
+        code, left = code_first(req)
         t0 = dt.datetime.now(KST)
+        if not left:  # 코드가 전부 가림 — 웹 확인 없이 끝
+            out = build(req, {}, {}, t0, code)
+            out['gpt_state'] = '불필요(코드 대조로 끝)'
+            json.dump(out, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print(os.path.basename(p), '코드 대조만으로 끝:', out['summary'])
+            continue
+        prompt = ask_text(left)
         if old and old.get('gemini_raw') is not None:
             gem = dict(old['gemini_raw'], model=old.get('gemini_model'))
         else:
             gem = run_gemini(prompt)
-            first = build(req, gem, None, t0)
+            first = build(req, gem, None, t0, code)
             json.dump(first, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             print(os.path.basename(p), 'Gemini 먼저:', first['summary'], 'gemini오류 ' + str(gem.get('error')) if gem.get('error') else '')
             push_now(f"교차 확인 {req.get('date')} — Gemini 먼저(GPT 대기)")
         if only_gem:
             continue
         gpt = run_gpt(prompt)
-        out = build(req, gem, gpt, t0)
+        out = build(req, gem, gpt, t0, code)
         json.dump(out, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(os.path.basename(p), out['summary'], 'gpt오류 ' + str(gpt.get('error'))[:200] if gpt.get('error') else 'GPT 덧붙임')
 

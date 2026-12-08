@@ -12,6 +12,12 @@
 - Gemini 먼저 → `out/<날짜>.json`(`gpt_state: 대기`)을 그 자리에서 푸시 → GPT(Codex, 읽기 전용 샌드박스 + `--output-last-message` 마지막 답)를 덧붙여 다시 씀(`gpt_state` ok·오류). '대기'로 남은 out은 다음 실행에서 GPT만 다시. `--gemini-only`면 Gemini만.
 - 12/1에 결과가 안 온 까닭: 감시 경로가 폴더 이름이라 서버 작업이 한 번도 안 돎(runner.py 고침). Codex 쪽은 이미 읽기 전용 + 마지막 답이었다. 예비 길 `core/runner/kick/xcheck.txt`.
 
+## 코드 대조 먼저 (12/9 수치 자동화 6 — B 실행기)
+- req 항목에 `series`(브리프 토큰 몸통, 예 `spx|last|num2` · `px:^GSPC|d1|pct2` · `us10y|last|num2` — `core/brief/series_map.json` 별칭)를 넣으면, `xcheck.py`가 GPT·제미나이에 묻기 전에 `core/tools/numcheck.py`(`xcheck_code`)로 공동 풀 값과 먼저 대조한다.
+- 코드가 '맞음'으로 가린 항목은 웹 확인에 보내지 않는다(행 `by: code`, `code`·`code_asof`). 코드 '틀림'·'풀에 없음'·`series` 없는 항목만 GPT·제미나이로 — 풀이 틀렸을 수도 있어 틀림도 웹으로 확인한다. 전부 코드로 끝나면 `gpt_state: 불필요(코드 대조로 끝)`.
+- 결과 `out/<날짜>.json`에 `by_code`(코드로 끝난 수)와 행마다 `code_verdict`·`code_why`. numcheck를 못 불러오면 예전처럼 전부 웹 확인.
+- 발행 숫자 자체의 매일 대조는 `core/tools/numcheck.py`(서버 `numcheck-daily`, 결과 `core/ops/numcheck/<날짜>.json`) — xcheck는 그 위에서 '풀 자체가 맞나'를 보는 바깥 확인이다.
+
 ## 판정
 - 허용 오차: 지수·주가 0.3%, 금리 0.03%p(`tol_abs`), 환율 0.3%, 원자재 0.5%, 비트코인 1.5%(시각 차).
 - `맞음` = 찾은 쪽 모두 맞음 · `갈림` = 하나는 맞고 하나는 다름 · `틀림 의심` = 둘 다 다름 · `확인 못 함` = 둘 다 못 찾음.

@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-09T05:16+09:00",
+ "updated": "2026-12-09T06:19+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -9,21 +9,22 @@
   "심리·포지션": 18,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 14,
+  "실적·기업": 15,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
   "공식": 27,
-  "그림자": 68,
+  "그림자": 69,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 3
  },
- "total": 108,
+ "total": 109,
  "new_today": [
   "finviz_insider:fv_insider",
-  "finviz_insider:insider_signal"
+  "finviz_insider:insider_signal",
+  "yf_est:yf_est"
  ],
  "blocked": [
   {
@@ -2678,7 +2679,7 @@
     }
    ],
    "since": "2026-12-09",
-   "last": "2026-12-09 05:15",
+   "last": "2026-12-09 05:32",
    "max_age_h": 63.0,
    "fresh": "ok",
    "first_seen": "2026-12-09"
@@ -2720,7 +2721,7 @@
     }
    ],
    "since": "2026-12-09",
-   "last": "2026-12-09 05:15",
+   "last": "2026-12-09 05:32",
    "max_age_h": 63.0,
    "fresh": "ok",
    "first_seen": "2026-12-09"
@@ -2837,6 +2838,44 @@
    "max_age_h": 27.0,
    "fresh": "?",
    "first_seen": "2026-11-29"
+  },
+  {
+   "id": "yf_est:yf_est",
+   "name": "TOP100·레이더 명부 EPS 추정 추세(eps_trend 현재·7·30·60·90일 전)·수정 건수(eps_revisions 7·30일 상향·하향)·추정 요약(earnings_estimate 애널리스트 수·평균…",
+   "cat": "실적·기업",
+   "source": "야후 애널리스트 추정치(yfinance, 비공식·키 없음)",
+   "jobs": [
+    "yf-est"
+   ],
+   "freq": "화~토 07:20",
+   "where": "core/data/yf_est.json",
+   "hub": "core/data/yf_est.json",
+   "read": "json core/data/yf_est.json · 코드 core/data/yf_est.py (run·probe·selftest)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "빈 칸만 — fpe·egt·tgt(fill_gaps.py top100, src pool:yf_est). Finviz 값이 있으면 그대로",
+     "name": "TOP100"
+    },
+    {
+     "app": "radar",
+     "mode": "shadow",
+     "use": "실적 전후 EPS 수정 방향(rev30·trend30_pct) — 화면은 레이더 규칙",
+     "name": "radar"
+    },
+    {
+     "app": "brief",
+     "mode": "shadow",
+     "use": "추정치 수정 흐름 재료(축별 rev30 합) — 숫자는 토큰으로만",
+     "name": "brief"
+    }
+   ],
+   "since": "2026-12-09",
+   "max_age_h": 75.0,
+   "fresh": "?",
+   "first_seen": "2026-12-09"
   },
   {
    "id": "digest:cards",

@@ -2,7 +2,7 @@
 """fill_gaps — 내 앱 빈 칸을 이미 있는 자료로 채우고, 못 채우는 칸은 까닭을 붙여 나눈다(O-hq-빈칸채우기 2·3, 2026-12-09 B 실행기).
 표준 라이브러리, 토큰 0. 새로 받지 않는다 — 공동 풀(core/data)·서버 장부·시세 풀에 이미 있는 값만 쓴다.
 
-  python3 core/tools/fill_gaps.py top100  --site <top100 사본> [--dry]   # 서버 작업 gaps-fill-top100 (top100-fund 다음)
+  python3 core/tools/fill_gaps.py top100  --site <top100 사본> [--dry]   # 서버 작업 gaps-fill-top100 (top100-fund 다음, fpe·egt·tgt는 core/data/yf_est.json)
   python3 core/tools/fill_gaps.py guru13f --site <guru13f 사본> [--dry]  # 서버 작업 gaps-fill-13f (companies-pool 다음)
   python3 core/tools/fill_gaps.py series-urls [--dry]                    # 지표 원천 주소(규칙) → core/series/source_urls.json
   python3 core/tools/fill_gaps.py web [--dry]                            # 제미나이 결과(out/20261209-gem-gaps-*) → core/data/companies/web_facts.json
@@ -97,7 +97,8 @@ def classify_top100(row, doc, prof=None):
         elif k == 'emp':
             out.append((k, 'blocked', '직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤'))
         elif k in EST or k == 'egt':
-            out.append((k, 'blocked', '추정·EPS 증가율 — Finviz 스냅샷뿐(EPS 추정 유료)'))
+            out.append((k, 'blocked', '추정·EPS 증가율·목표가 — Finviz 빈 값이고 야후 추정치 풀(core/data/yf_est.json)에도 없음'
+                        + ('' if k in YF_MAP else '(rec·eg는 야후 파생 칸 없음 — fh_reco로 대체 검토)')))
         elif k == 'eve':
             out.append((k, 'blocked', 'EV/EBITDA — Finviz 빈 값, series:sec에 EBITDA 없음'))
         elif k == 'beta':
@@ -105,6 +106,25 @@ def classify_top100(row, doc, prof=None):
         else:
             out.append((k, 'open', 'Finviz 빈 값 — 원인 미확인'))
     return out
+
+
+YF_MAX_AGE = 4   # yf_est(야후 추정치)는 받은 날이 4일 안일 때만 채움
+YF_MAP = {'fpe': 'fpe', 'egt': 'egt', 'tgt': 'tgt'}  # TOP100 칸 → core/data/yf_est.json derived 칸(코드 계산)
+_YF = None
+
+
+def yf_est():
+    """공동 풀 core/data/yf_est.json(서버 yf-est — eps_trend·eps_revisions·earnings_estimate·목표가) → ({티커: derived}, 받은 날). 낡으면 빈 것."""
+    global _YF
+    if _YF is None:
+        d = load_json(os.path.join(HUB, 'core', 'data', 'yf_est.json'), {}) or {}
+        at = str(d.get('at') or '')[:10]
+        try:
+            ok = (TODAY - dt.date.fromisoformat(at)).days <= YF_MAX_AGE
+        except ValueError:
+            ok = False
+        _YF = ({t: (r.get('derived') or {}) for t, r in (d.get('data') or {}).items()} if ok else {}, at)
+    return _YF
 
 
 def pool_beta(t):
@@ -188,6 +208,11 @@ def fill_top100(site, dry=False):
                     sec = sec_vals(t)
                 if sec.get(k) is not None:
                     val, src, asof = sec[k], 'series:sec', sec.get('_asof')
+            if val is None and k in YF_MAP and not young(row, doc):  # 수치 자동화 5(12/9): 추정·목표가 = 야후 추정치 풀(그림자 원천, 빈 칸만)
+                yd, yat = yf_est()
+                v = (yd.get(t) or yd.get(t.replace('.', '-')) or {}).get(YF_MAP[k])
+                if v is not None:
+                    val, src, asof = v, 'pool:yf_est(' + YF_MAP[k] + ')', yat
             if val is None and k == 'beta' and not young(row, doc):
                 b, last = pool_beta(t)
                 if b is not None:

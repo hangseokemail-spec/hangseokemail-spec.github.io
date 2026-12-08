@@ -43,7 +43,7 @@ CAT_RULES = {
     'kiwoom:us_rank': '심리·포지션', 'macro_us:odds': '사건 확률', 'macro_us:us_cot': '심리·포지션', 'macro_us:us_vol': '심리·포지션',
     'datagokr_etf': 'ETF', 'ecos': '매크로·유동성', 'alpaca': '미국 가격', 'alpaca:news': '뉴스·리포트',
     'home_pc': 'ETF', 'macro_free': '매크로·유동성', 'macro_free:event_odds': '사건 확률', 'macro_free:vix_term': '심리·포지션',
-    'macro_cmdty': '원자재', 'finnhub': '실적·기업', 'finviz_insider': '실적·기업', 'eia': '원자재',
+    'macro_cmdty': '원자재', 'finnhub': '실적·기업', 'finviz_insider': '실적·기업', 'eia': '원자재', 'yf_est': '실적·기업',
     'macro_more': '심리·포지션', 'macro_more:us_ratios': '매크로·유동성', 'macro_more:us_mmf': '매크로·유동성',
     'fred': '매크로·유동성', 'sec': '실적·기업', 'twse': '실적·기업', 'dramexchange': '실적·기업', 'customs': '실적·기업',
     'feed-reports': '뉴스·리포트', 'feed-blogs': '뉴스·리포트',

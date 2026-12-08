@@ -13,6 +13,7 @@
 | 알파카 data API | 서버(무료 계정, 분당 200회, `core/data/alpaca.py`) | 미국 일봉·스냅숏·뉴스 공식 API — 야후가 막힐 때 대체 | 무료 IEX는 일부 거래소 → 종가 대조 필요(12/3 시험: QQQ 0.21%, NVDA 0.01% 차이 — `core/ops/probe_alpaca.json`) | O-hq-알파카 |
 | 집 컴퓨터(내장 브라우저) | 선생님 컴퓨터 예약 08:10·19:10 | RISE 2개 그날 보유(KB 사이트가 서버 차단) | 컴퓨터가 꺼지면 하루 늦음(WiseReport로 대신) | O-etf-5 |
 | Finnhub 무료 API | 서버(`FINNHUB_API_KEY`, 분당 60회, `core/data/finnhub.py`) | 미국 실적 발표 일정(장 전·뒤, EPS·매출 예상/실제), 애널리스트 추천 추세, 내부자 거래 — 12/3 시험 4가지 모두 무료로 됨(`core/ops/probe_finnhub_1203.json`) | 분당 60회라 종목 많이는 못 돎(TOP100 주 1회). 시세는 쓰지 않음(야후·키움·알파카로 충분) | O-hq-핀허브 |
+| 야후 애널리스트 추정치(yfinance) | 서버(키 없음, 비공식 — 종목당 3초, `core/data/yf_est.py`) | EPS 추정 추세·수정 건수·추정 요약·목표가(TOP100·레이더 명부 137곳) — 무료 원천 중 EPS 리비전을 주는 유일한 길(제미나이 조사 12/8) | 비공식·약관 위험·공용 IP 429 — 그림자로만, 막히면 Finnhub 무료 목표가(/stock/price-target) | 수치 자동화 5(12/9) |
 | 미국 재무부 FiscalData(키 없음) | 서버 `core/data/macro_free.py tga` | TGA 일별 닫는 잔고(2015~, 10억 달러) — FRED WTREGEN(주간, 목~수 7일 평균에 가까움: 12/3 대조 152주 중 105주가 1% 안)보다 며칠 빠름 | 미 동부 다음 영업일 16시쯤 올라옴, 2022-04 전은 줄 이름이 다름(코드가 맞춤) | O-hq-무료원천3 |
 | Kalshi·Polymarket 공개 API(키 없음) | 서버 `core/data/macro_free.py odds` | 시장이 보는 확률 — 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비, 두 곳 10%p 넘게 다르면 표시 | 매크로 시장만(정치·선거·스포츠 안 받음), 경기침체는 두 곳 기준이 조금 다름(NBER 그해 vs 그해 말까지) | O-hq-무료원천3 |
 | 야후 원자재 선물·ETF + CFTC 분해 보고서(키 없음) | 서버 `core/data/macro_cmdty.py` | WTI·브렌트·천연가스·금·은·구리·DBC·DBA·BDRY 일봉, 금/은·브렌트−WTI, 원유·금·구리 관리 자금 순포지션(미결제약정 대비 %)·3년 백분위, 후보 M14~M16 값 | 점수 밖(표시 전용) — 12/3 시험에서 M14~M16 모두 채택 안 됨(`core/factors/macro_trial_2026-12-03_원자재_결과.json`). 선물은 근월 연결(만기 바뀔 때 틈) | O-hq-핵심매크로-원자재 |
@@ -37,6 +38,7 @@
 | RISE 그날 보유 | 집 컴퓨터 | 08:10·19:10 | seoks-ledger `snap/etf/home/` (비공개) |
 | 미국 실적 발표 일정(오늘~+14일) | Finnhub | 일~금 18:40 | `core/data/earnings_cal.json` |
 | TOP100 애널리스트 추천 추세·내부자 거래(90일) | Finnhub | 일 09:40(주 1회) | `core/data/fh_reco.json` · `core/data/fh_insider.json` |
+| TOP100·레이더 명부 EPS 추정 추세·수정 건수·목표가 | 야후(yfinance) | 화~토 07:20 | `core/data/yf_est.json` |
 | 시장 전체 내부자 거래(매수 전부·매도 10만$+, 60일) → 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) | Finviz 내부자 목록(Form 4) | 화~토 09:10·평일 21:10(fv-insider) | `core/data/insider_signal.json`(점수) · `core/data/fv_insider.json`(장부) — 그림자, 점수 반영은 팩터 I1 시험 뒤 |
 | TGA 일별 | 재무부 FiscalData | 06:40 · 19:40(화~토) | `core/series/tga_daily.json` · `core/data/macro_free/status.json` |
 | 매크로 사건 확률 | Kalshi ↔ Polymarket | 06:45 · 18:45(매일) | `core/series/event_odds.json`(120일 기록·flags) |
