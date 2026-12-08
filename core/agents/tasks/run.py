@@ -168,6 +168,7 @@ CLI_AUTH = ('login', 'auth', 'credential', 'oauth', 'sign in', 'unauthenticated'
 def run_gemini_cli(prompt, want, timeout_s):
     work = tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
+    env['GEMINI_FORCE_FILE_STORAGE'] = 'true'  # 서버엔 OS 키체인이 없어 libsecret이 멈춤 — 로그인 정보는 ~/.gemini/gemini-credentials.json
     try:  # 키를 빼야 CLI가 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
         exe = shutil.which('gemini') or os.path.expanduser('~/.local/bin/gemini')
         r = subprocess.run([exe, '-p', prompt, '-o', 'json'], cwd=work, env=env,
