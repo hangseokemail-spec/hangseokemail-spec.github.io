@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-08T14:12:29+09:00",
+ "user": null,
+ "path": null,
+ "has_settings": false,
+ "has_oauth_file": false,
+ "ok": false,
+ "why": "gemini 명령 없음 — 서버에 npm i -g @google/gemini-cli 필요"
+}
