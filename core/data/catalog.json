@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-08T21:35+09:00",
+ "updated": "2026-12-09T05:16+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 3,
@@ -9,22 +9,21 @@
   "심리·포지션": 18,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 12,
+  "실적·기업": 14,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
   "공식": 27,
-  "그림자": 66,
+  "그림자": 68,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 3
  },
- "total": 106,
+ "total": 108,
  "new_today": [
-  "companies:us_profile",
-  "sheet_sync:us_sentiment",
-  "pool:companies"
+  "finviz_insider:fv_insider",
+  "finviz_insider:insider_signal"
  ],
  "blocked": [
   {
@@ -65,7 +64,7 @@
    "freq": "미국 장중 5분마다",
    "where": "서버 /srv/seoks/data/prices/quote.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-08 06:11",
+   "last": "2026-12-09 05:07",
    "read": "core/data/prices.py get_quote(['SPY'], max_age_min=10)",
    "status": "공식",
    "apps": [
@@ -456,7 +455,7 @@
    "hub": "core/etf/board.json",
    "since": "2026-11-30",
    "freq": "평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50",
-   "last": "2026-12-08 18:56",
+   "last": "2026-12-09 03:51",
    "max_age_h": 65.7,
    "fresh": "ok",
    "first_seen": "2026-11-30"
@@ -1459,7 +1458,7 @@
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
-   "last": "2026-12-08 09:23",
+   "last": "2026-12-08 21:49",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1521,7 +1520,7 @@
    ],
    "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
    "since": "2026-12-08",
-   "last": "2026-12-08 18:27",
+   "last": "2026-12-08 22:21",
    "max_age_h": 11.0,
    "fresh": "ok",
    "first_seen": "2026-12-08"
@@ -1866,7 +1865,7 @@
    "status": "그림자",
    "note": "aaii.com sentiment.xls",
    "since": "2026-12-03",
-   "last": "2026-12-08 09:23",
+   "last": "2026-12-08 21:49",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1969,7 +1968,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-08 07:19",
+   "last": "2026-12-08 22:21",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2025,7 +2024,7 @@
    ],
    "note": "FINRA Reg SHO 일별 CNMSshvol",
    "since": "2026-12-03",
-   "last": "2026-12-08 09:23",
+   "last": "2026-12-08 21:49",
    "max_age_h": 63.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2643,6 +2642,90 @@
    "first_seen": "2026-12-03"
   },
   {
+   "id": "finviz_insider:fv_insider",
+   "name": "내부자 장내 매수 전부·매도 10만 달러 이상 최근 60일 장부(티커·이름·직책·날짜·단가·수량·금액·보유·SEC 원문·시총·업종)",
+   "cat": "실적·기업",
+   "source": "Finviz 내부자 거래 목록(finviz.com/insidertrading, Elite 토큰 있으면 elite)",
+   "keys": [
+    "FINVIZ_AUTH"
+   ],
+   "jobs": [
+    "fv-insider"
+   ],
+   "freq": "화~토 09:10 / 평일 21:10",
+   "where": "core/data/fv_insider.json",
+   "hub": "core/data/fv_insider.json",
+   "read": "json core/data/fv_insider.json · 코드 core/data/finviz_insider.py (collect·signal)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "picker",
+     "mode": "shadow",
+     "use": "TOP10·종목 화면 '내부자 매수' 참고 표시(점수 반영은 I1 시험 뒤) — O-picker-내부자매수",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업 카드 내부자 칸 — 매수 가중 점수·집단 매수 표시(Finnhub 90일과 교차) — O-top100-내부자매수",
+     "name": "TOP100"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "브리프 Chart 탭 후보 재료 — 집단 매수 종목",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "since": "2026-12-09",
+   "last": "2026-12-09 05:15",
+   "max_age_h": 63.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-09"
+  },
+  {
+   "id": "finviz_insider:insider_signal",
+   "name": "시장 전체 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점, 매수자 수·금액·최근 5건, TOP100은 Finnhub 90일 곁붙임)",
+   "cat": "실적·기업",
+   "source": "Finviz 내부자 거래 목록(finviz.com/insidertrading, Elite 토큰 있으면 elite)",
+   "keys": [
+    "FINVIZ_AUTH"
+   ],
+   "jobs": [
+    "fv-insider"
+   ],
+   "freq": "화~토 09:10 / 평일 21:10",
+   "where": "core/data/insider_signal.json",
+   "hub": "core/data/insider_signal.json",
+   "read": "json core/data/insider_signal.json · 코드 core/data/finviz_insider.py (collect·signal)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "picker",
+     "mode": "shadow",
+     "use": "TOP10·종목 화면 '내부자 매수' 참고 표시(점수 반영은 I1 시험 뒤) — O-picker-내부자매수",
+     "name": "Seok's Picker"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업 카드 내부자 칸 — 매수 가중 점수·집단 매수 표시(Finnhub 90일과 교차) — O-top100-내부자매수",
+     "name": "TOP100"
+    },
+    {
+     "app": "bridge",
+     "mode": "shadow",
+     "use": "브리프 Chart 탭 후보 재료 — 집단 매수 종목",
+     "name": "Seok's Bridge"
+    }
+   ],
+   "since": "2026-12-09",
+   "last": "2026-12-09 05:15",
+   "max_age_h": 63.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-09"
+  },
+  {
    "cat": "실적·기업",
    "keys": [
     "DATA_GO_KR_KEY"
@@ -2703,7 +2786,7 @@
    "source": "sec",
    "read": "core/data/ledger.py get_series(['sec:AAPL.capex'])",
    "note": "단계 관찰 · 예 sec:AAPL.capex",
-   "last": "2026-12-08 06:49",
+   "last": "2026-12-08 22:45",
    "max_age_h": 66.8,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2801,7 +2884,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 18:12",
+   "last": "2026-12-08 22:12",
    "max_age_h": 10.5,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2820,7 +2903,7 @@
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
    "since": "2026-12-02",
-   "last": "2026-12-08 21:33",
+   "last": "2026-12-09 04:56",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2902,7 +2985,7 @@
    "note": "받는 법 원본 core/reports/SOURCES.md",
    "since": "2026-11-29",
    "freq": "평일 08:47·11:57·21:27·23:27",
-   "last": "2026-12-08 11:58",
+   "last": "2026-12-08 23:27",
    "max_age_h": 60.3,
    "fresh": "ok",
    "first_seen": "2026-11-29"

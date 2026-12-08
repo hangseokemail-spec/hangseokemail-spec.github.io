@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 19:30 KST",
+ "updated": "2026-12-09 05:20 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -8777,6 +8777,41 @@
    "where": "server",
    "where_why": "키는 서버에만",
    "note": "12/8 석스님 '이미 신청했고 키도 있어' — 같은 DATA_GO_KR_KEY로 어느 API가 열리는지(feed-industry customs HTTP 403 원인 가리기)"
+  },
+  {
+   "name": "fv-insider",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "Finviz Elite 토큰은 서버에만(없으면 공개 쪽으로 받음)",
+   "env_opt": [
+    "FINVIZ_AUTH",
+    "FINVIZ_KEY",
+    "FINVIZ_API_KEY"
+   ],
+   "nice": 15,
+   "cron": [
+    "10 9 * * 2-6",
+    "10 21 * * 1-5"
+   ],
+   "late_ok_min": 240,
+   "once": "2026-12-09T05:40",
+   "once_until": "2026-12-09T12:00",
+   "cmd": [
+    "python3 core/data/finviz_insider.py collect --hub ."
+   ],
+   "timeout_min": 3,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 2번·HTML 약 0.4MB씩)",
+   "commit": {
+    "paths": [
+     "core/data/fv_insider.json",
+     "core/data/insider_signal.json"
+    ],
+    "message": "Finviz 내부자 거래·매수 가중 신호 그림자 {kst_date} {kst_hm}(서버) — O-hq-내부자매수",
+    "theirs": true
+   },
+   "note": "O-hq-내부자매수(12/9 05:13 석스님 \"매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점 주고 적용할 수 있는 거 바로 진행하자\"): Finviz insidertrading 매수(tc=1)·매도(tc=2) 최신 목록을 60일 장부에 쌓고 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) 계산. 공개 목록은 한 번에 200건이라 하루 두 번(09:10·21:10 KST — 미국 장 끝난 뒤 공시·장중 공시) 받아 빠짐을 줄인다. 그림자 — 점수 반영은 core/factors/candidates.md I1 시험 뒤."
   }
  ],
  "server": {

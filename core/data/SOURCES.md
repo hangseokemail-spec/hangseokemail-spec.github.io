@@ -37,6 +37,7 @@
 | RISE 그날 보유 | 집 컴퓨터 | 08:10·19:10 | seoks-ledger `snap/etf/home/` (비공개) |
 | 미국 실적 발표 일정(오늘~+14일) | Finnhub | 일~금 18:40 | `core/data/earnings_cal.json` |
 | TOP100 애널리스트 추천 추세·내부자 거래(90일) | Finnhub | 일 09:40(주 1회) | `core/data/fh_reco.json` · `core/data/fh_insider.json` |
+| 시장 전체 내부자 거래(매수 전부·매도 10만$+, 60일) → 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) | Finviz 내부자 목록(Form 4) | 화~토 09:10·평일 21:10(fv-insider) | `core/data/insider_signal.json`(점수) · `core/data/fv_insider.json`(장부) — 그림자, 점수 반영은 팩터 I1 시험 뒤 |
 | TGA 일별 | 재무부 FiscalData | 06:40 · 19:40(화~토) | `core/series/tga_daily.json` · `core/data/macro_free/status.json` |
 | 매크로 사건 확률 | Kalshi ↔ Polymarket | 06:45 · 18:45(매일) | `core/series/event_odds.json`(120일 기록·flags) |
 | 원자재(유가·구리·금·DBC·COT) | 야후 · CFTC | 06:05(화~토) · 18:30(월~금) | `core/series/us_cmdty.json`(board·derived·candidates·cot·hist 2023-06~) |
