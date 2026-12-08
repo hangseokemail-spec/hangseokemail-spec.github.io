@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = '/tmp/hub_check'
 DEVICES = [  # 이름, 너비, 높이, 휴대 기기
     ('pc', 1280, 900, False), ('laptop', 1366, 768, False), ('wide', 1536, 864, False),
-    ('tab_v', 820, 1180, True), ('tab_h', 1180, 820, True), ('phone_v', 390, 844, True), ('phone_h', 844, 390, True),
+    ('tab_v', 820, 1180, True), ('tab_h', 1180, 820, True), ('ipadpro13_v', 1032, 1376, True), ('ipadpro13_h', 1376, 1032, True), ('ipadpro11_v', 834, 1210, True), ('ipadpro11_h', 1210, 834, True), ('phone_v', 390, 844, True), ('phone_h', 844, 390, True),
 ]
 MEASURE = """() => {
   const cards = [...document.querySelectorAll('#grid .card')].filter(c => !c.hidden);
