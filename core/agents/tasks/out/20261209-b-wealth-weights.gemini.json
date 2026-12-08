@@ -1,0 +1,81 @@
+{
+ "id": "20261209-b-wealth-weights",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-b-wealth-weights",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "started": "2026-12-09T05:47:29+09:00",
+ "finished": "2026-12-09T05:50:48+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "비중 검증·채점·장부 반영 흐름은 간결하지만, 두 사용자(seoks-radar·seoks) 간 파일 권한·경쟁 조건으로 비중 제출이 유실되거나 쓰기가 실패할 수 있고, 퍼센트 합계 하한(1%)과 자동 100배 보정(<=1.5)이 정면 충돌합니다.",
+  "items": [
+   {
+    "where": "core/wealth/score.py — intake, put_pending, _write",
+    "issue": "intake()가 pending.json을 읽고 장부에 쓰는 사이 put_pending()이 새 비중(또는 다른 묶음)을 저장하면 intake() 끝의 os.remove(p)가 새 제출을 그대로 삭제합니다. 또한 _write()가 고정 이름 p+'.tmp'를 써 동시 요청 시 파일이 깨질 수 있고, open() 후 chmod(0o660) 사이에 기본 umask(예: 0022)로 잠시 world-readable 상태가 노출됩니다.",
+    "suggest": "intake()는 읽기 전에 pending.json을 고유 이름(예: pending.<pid>.work)으로 os.replace()해 격리한 뒤 처리·삭제하거나 put_pending과 공용 잠금 파일에 fcntl.flock을 거세요. _write()는 tempfile.NamedTemporaryFile(dir=..., delete=False) 또는 os.open(..., os.O_CREAT|os.O_EXCL, mode) 후 os.fchmod(fd, mode)로 권한을 먼저 맞추고 os.replace()하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/score.py — _mkdir, intake",
+    "issue": "_mkdir(p)가 os.makedirs() 뒤 말단 폴더(wealth/in)에만 chmod 0o2770을 걸어, put_pending이 먼저 실행되면 중간 폴더 <data>/wealth가 umask 기본 권한(그룹 쓰기 없음)으로 생성됩니다. 이후 seoks가 feed.json을 쓸 때 _mkdir의 chmod가 EPERM으로 조용히 무시되고 쓰기가 실패합니다. 반대로 intake()는 pending.json에 PermissionError가 나도 _load()가 None을 반환해 '깨진 파일'로 오인하고 상위 폴더 쓰기 권한만으로 멀쩡한 파일을 os.remove()로 지워 버립니다.",
+    "suggest": "_mkdir()이 data 아래 새로 생성하는 각 단계(wealth, wealth/in)에 0o2770을 적용하고 chmod 실패를 조용히 삼키지 마세요. intake()에서는 _load() 대신 직접 open/json.load를 호출해 json.JSONDecodeError일 때만 삭제(또는 .bad로 이동)하고, PermissionError·OSError는 삭제하지 말고 실패로 보고하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/score.py — check_post, load_weights, intake",
+    "issue": "check_post()는 오류 문구('100 안팎')와 달리 비중 합계 1.0~100.5를 허용하는데, load_weights()는 합계 <=1.5를 0~1 비율로 보고 100을 곱합니다. 합계 1.0~1.5%의 부분 비중이 들어오면 100~150%로 부풀려 채점되고, 반대로 클라이언트가 잘못 보낸 0~1 비율(예: 0.4+0.6=1.0)도 check_post를 통과해 소수 둘째 자리로 잘린 뒤 intake의 _same()이 100배 된 cur과 원값 new를 매번 다르게 판단합니다.",
+    "suggest": "전체 계좌 비중만 받는다면 check_post의 하한을 현실적 범위(예: tot < 95)로 올리세요. 부분 비중을 허용해야 한다면 v:1 스키마로 저장된 파일에는 load_weights()의 mul=100.0 자동 변환을 끄고, 모든 값이 <=1.0이고 합이 0.95~1.05인 구판·수동 파일에만 제한 적용하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/score.py — intake, _same",
+    "issue": "intake()의 t16 = str(x)[:16] 문자열 비교는 시간대(+09:00 vs Z/+00:00)와 초를 잘라냅니다. 전략실이 latest.json의 updated를 UTC로 적으면 KST received_at보다 9시간 작게 비교되어 최신 장부 수정을 예전 pending.json이 덮어쓸 수 있습니다. 또한 _same()이 종목·비중만 비교하고 meta(axis·cls)와 asof를 무시해, 사용자가 화면에서 종목의 축·자산군 분류를 고쳐 보내도 '같은 비중'으로 버려집니다.",
+    "suggest": "시각 비교는 dt.datetime.fromisoformat()으로 파싱(naive 시각은 KST 부여)해 datetime 객체로 비교하고, _same() 비교 대상에 각 종목의 axis·cls(필요 시 asof)를 포함하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/score.py — load_weights, intake, build_feed, Classifier, run",
+    "issue": "latest.json이 존재하지만 수동 편집 오류로 JSON 파싱에 실패하면 load_weights()·_load()가 조용히 {}를 반환해, 한 묶음만 온 pending.json을 반영할 때 다른 묶음을 날린 채 덮어쓰거나 feed.json을 '입력 대기'로 덮어씁니다. Classifier도 axes.json·universe.json 읽기 실패를 pass로 삼켜 전 종목이 other/stock으로 오채점(반도체 0% 오경보, ETF 20% 상한 적용)되고 watch_all이 비어 경보가 오판됩니다. 장부 파일(latest.json·<주>.json·score.json·feed.json) 쓰기도 직접 open('w')라 중단 시 파일이 깨질 수 있습니다.",
+    "suggest": "latest.json이 존재할 때 파싱 실패하면 빈 dict로 진행하지 말고 예외로 중단해 기존 장부를 보호하세요. axes.json·universe.json 로드 실패도 최소한 경고 후 중단하거나 기존 feed.json을 유지하고, 장부 파일 쓰기도 _write()와 동일하게 임시 파일+os.replace()로 원자화하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/score.py — check_post",
+    "issue": "1) KEY_RE의 '$'는 파이썬 정규식에서 끝 개행('\\n') 앞에도 매칭되어 'NVDA\\n' 같은 키가 통과됩니다. 2) asof를 정규식 검사 전에 [:10]으로 먼저 잘라 '2026-12-08 garbage'가 통과되고, 정규식만 봐서 '2026-02-31' 같은 없는 날짜도 통과됩니다. 3) isinstance(sc.get('meta') or {}, dict)는 meta가 [], 0, false, ''일 때 or {}로 대체되어 잘못된 타입을 통과시킵니다.",
+    "suggest": "KEY_RE.fullmatch(k)(또는 '\\Z')를 쓰고, asof는 문자열인지 확인한 뒤(ISO 시각 접미사를 허용할 게 아니면 슬라이싱 없이) dt.date.fromisoformat(asof)로 실존 날짜를 검증하세요. meta는 'if \"meta\" in sc and sc[\"meta\"] is not None and not isinstance(sc[\"meta\"], dict): raise Reject(...)'로 검사하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/score.py — alert_lines",
+    "issue": "held.setdefault(r['key'], set()).add(sid)가 if r['pct'] > 0 조건 밖에 있어 check_post에서 허용되는 0% 종목도 '갖고 있는 종목'으로 경보가 뜹니다. 또한 axis_etf를 'a.get(\"sym\") not in watch_all' 부정 조건으로 판별해 감시 목록에서 빠진 개별주 경보가 대표 ETF로 잘못 표시되며, 45일 alerts.jsonl에 같은 종목 경보가 여러 날 쌓였을 때 중복 제거 없이 모두 출력되고 비-dict 줄이나 sym 누락 시 예외가 납니다.",
+    "suggest": "r['pct'] > 0일 때만 held에 넣고, 대표 ETF 여부는 axes.json의 ETF 지정 목록(또는 alerts 레코드의 명시 필드)으로 양성 일치 확인하세요. 각 줄에서 isinstance(a, dict)와 a.get('sym')을 검사하고, 같은 sym 경보는 최신 asof 1건만 남기도록 중복 제거하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/score.py — build_feed, rule_lines, run",
+    "issue": "두 계좌 묶음 중 하나만 입력되고 나머지는 '입력 대기'인데 경고가 없을 때, W가 비어 있지 않아 headline이 '두 계좌 묶음 모두 정해 둔 비중 원칙 안에 있고...'라고 사실과 다르게 표시됩니다. 또한 asof가 빈 문자열이면 rule_lines에 '( 비중)'이 출력되고, schedule은 정렬 없이 [:12]로 잘라 입력 순서에 따라 가까운 일정이 누락될 수 있으며, --data 경로가 없으면 경고 없이 feed.json 배포를 건너뜁니다.",
+    "suggest": "headline은 모든 SCOPES가 채점된 경우에만 '두 계좌 묶음 모두...'를 쓰고 일부만 있으면 입력된 묶음 기준 문구로 분기하세요. asof가 비면 괄호 표기를 생략하고, schedule은 date 오름차순 정렬 뒤 [:12]를 자르세요. --data가 지정됐는데 디렉터리가 없으면 경고 출력 또는 실패 처리하세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/score.py — check_post, Classifier, alert_lines",
+    "issue": "KEY_RE가 소문자(a-z)를 허용하지만 Classifier.axis/cls의 'CASH_' 접두사·axes.json·universe.json 조회와 alert_lines의 sym 매칭은 모두 대소문자를 구분합니다. 소문자 티커('nvda', 'cash_krw' 등)가 들어오면 other/stock으로 오분류되고 보유 경보도 매칭되지 않습니다.",
+    "suggest": "영문 티커·CASH_ 키를 대문자로 정규화할 정책이라면 check_post와 load_weights에서 ASCII 영문 키를 .upper()로 통일하거나, Classifier·alert_lines 조회 시 대소문자를 무시하도록 맞추세요.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
