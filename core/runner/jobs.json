@@ -9057,6 +9057,56 @@
    "note": "12/8 석스님 '이미 신청했고 키도 있어' — 같은 DATA_GO_KR_KEY로 어느 API가 열리는지(feed-industry customs HTTP 403 원인 가리기)"
   },
   {
+   "name": "probe-datagokr-1209",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "once": "2026-12-09T05:58",
+   "once_until": "2026-12-09T12:00",
+   "cmd": [
+    "python3 core/runner/probe_datagokr_1208.py --out core/ops/probe_datagokr_1209.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_1209.json"
+    ],
+    "message": "공공데이터 키 시험 {kst_date} {kst_hm}(서버) — 관세청 새 활용신청 확인",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만",
+   "note": "12/9 05:48 석스님 '관세청 공공데이터 신청했어..확인해봐' — 같은 키로 관세청 nitemtrade 등 새로 열렸는지. 승인 반영이 1~2시간 늦을 수 있어 07:10에 한 번 더"
+  },
+  {
+   "name": "probe-datagokr-1209-b",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "once": "2026-12-09T07:10",
+   "once_until": "2026-12-09T13:00",
+   "cmd": [
+    "python3 core/runner/probe_datagokr_1208.py --out core/ops/probe_datagokr_1209.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_1209.json"
+    ],
+    "message": "공공데이터 키 시험 {kst_date} {kst_hm}(서버) — 관세청 새 활용신청 확인",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만",
+   "note": "12/9 05:48 석스님 '관세청 공공데이터 신청했어..확인해봐' — 같은 키로 관세청 nitemtrade 등 새로 열렸는지. 승인 반영이 1~2시간 늦을 수 있어 07:10에 한 번 더"
+  },
+  {
    "name": "fv-insider",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
