@@ -263,3 +263,4 @@
 {"kind": "run", "date": "2026-12-08", "at": "19:54:01", "app": "hq", "task": "점선면-3-기대깨짐", "start": "19:52", "end": "19:54", "edition": "자동", "late_min": null, "missing": null, "note": "B 실행기(즉시) — 1·2만"}
 {"kind": "run", "date": "2026-12-08", "at": "21:11:34", "app": "hq", "task": "빈 칸 채우기", "start": "21:09", "end": "21:30", "edition": "축소", "late_min": null, "missing": null, "note": "gaps.py·gaps-scan 등록, 공개분 top100 빈 값 89(서버 첫 실행 22:40에 13F·레이더·브리프 시세 포함), 13F·TOP100 일감은 저장소 권한 없음"}
 {"kind": "run", "date": "2026-12-08", "at": "21:12:25", "app": "guru13f", "task": "30곳-재구축", "start": "20:45", "end": "22:40", "edition": null, "late_min": null, "missing": null, "note": "B 대화 — 30곳 재구축·전달 개편, TOP100 자동갱신 1단계"}
+{"kind": "agent", "date": "2026-12-08", "at": "21:26:17", "app": "hq", "task": "실행기정기2117", "role": "주세션", "model": "opus", "tokens": 0, "tools": 60, "ms": 2220000, "service": "claude_sub"}
