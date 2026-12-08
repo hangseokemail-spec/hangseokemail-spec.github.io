@@ -588,7 +588,7 @@ index e1e811d..b224040 100755
 - 3) 12/20까지 바꾸고, 12/21 00:00 이후 Codex 인증 작업이 실패 편지를 쏟지 않게 막는다(`enabled:false`). `core/agents/AGENTS.md`·`core/WIKI.md` GPT 줄 고침.
 - 실행: A 실행기(화~토 04:20~08:45 밖). 끝나면 replylog 한 줄.
 
-## O-hq-한경큰리포트 [상태: 진행(2026-12-07 21:45 신호 수신기 — 2는 선생님 확인 받음(21:37 "서버가 매일 하게"), verdict '끝'이면 실행 / 21:40 A 실행기: 1 서버 일회 작업 hk-big-once(12/7 21:50~12/8 03:30) 걸어 둠 — core/reports/hk_big.py·hk_big_1207.json(목록 문서에 report_idx가 없어 한경 산업 목록에서 제목으로 찾음, 리포트함·반영완료 같은 제목은 건너뜀). 남은 것: 다음 정기에 seoks-ledger reports/drive/hk_big.json verdict 확인 → '끝'이면 1 완료·research 회신함에 한 줄, '서버 막힘'이면 research에 PC 길 회신) ] 한경 컨센서스 20쪽 이상 산업 리포트를 서버가 받아 리포트함에 (12/7 21:10 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261207-2059-research-리포트-수집-경과·막힌-길)
+## O-hq-한경큰리포트 [상태: 완료(2026-12-08 19:30 전략실 채팅 — hk-big-once verdict '끝'(19편 모두 이미 있음, 막힘 0) → 2는 report-keep 대신 새 하루 10편 `report-pick`(daily10.py)의 한경 원천으로 들어감, O-hq-리포트10) / 옛: 진행(2026-12-07 21:45 신호 수신기 — 2는 선생님 확인 받음(21:37 "서버가 매일 하게"), verdict '끝'이면 실행 / 21:40 A 실행기: 1 서버 일회 작업 hk-big-once(12/7 21:50~12/8 03:30) 걸어 둠 — core/reports/hk_big.py·hk_big_1207.json(목록 문서에 report_idx가 없어 한경 산업 목록에서 제목으로 찾음, 리포트함·반영완료 같은 제목은 건너뜀). 남은 것: 다음 정기에 seoks-ledger reports/drive/hk_big.json verdict 확인 → '끝'이면 1 완료·research 회신함에 한 줄, '서버 막힘'이면 research에 PC 길 회신) ] 한경 컨센서스 20쪽 이상 산업 리포트를 서버가 받아 리포트함에 (12/7 21:10 신호 수신기, 드라이브 지시서 seoks-ledger dispatch/hq/done/20261207-2059-research-리포트-수집-경과·막힌-길)
 - 배경: research(계정 B 「자료조사」)가 한경 컨센서스 산업 리포트 2주 치(11/23~12/07) 153건 중 Weekly·Daily 빼고 20쪽 이상 19건을 골라 목록 문서 「20쪽 이상 산업·심층 리포트 목록 (2026-11-23~12-07)」을 리포트함에 넣었다. 클라우드 curl은 프록시 403, 드라이브 연결 업로드는 파일당 약 3MB 한도라 13건이 막힘. 번호(report_idx) 19개는 그 목록 문서에.
 - 1(실행: A 실행기, 일회): 목록 문서의 report_idx를 읽고, **리포트함·반영완료에 같은 제목이 있는 것은 빼고**(report-keep이 네이버 쪽으로 이미 넣은 것 다수 — SK 'IT인플레이션'·SK 자동차산업·iM '양보다 질'·유진 '빅파마' 등) 나머지만 서버 `once` 작업으로 `https://consensus.hankyung.com/analysis/downpdf?report_idx=<번호>`를 4초 간격으로 받아 `core/reports/drive.py`로 리포트함에 `YYYYMMDD_증권사_제목.pdf`(md5 중복 건너뜀, 지우기 없음). 서울 서버 IP가 한경에 막히면(403·429 연속) 멈추고 research 회신함에 '서버 막힘' — 그때 대안은 선생님 PC Remote Control(research가 카드 올려 둠).
 - 2(선생님 확인 필요 — 새 정기 작업): 매주 한 번 서버가 한경 컨센서스 산업 리포트 쪽수를 세어 20쪽 이상만 리포트함에(research 제안). 1이 되면 report-keep에 한경 원천을 더하는 쪽(새 예약 대신 기존 작업 확장)을 권함.
@@ -669,3 +669,10 @@ index e1e811d..b224040 100755
 - 12:00 `brief-lock-deadline`은 안전망으로 그대로 둔다(끄지 않음). 옛 Paper·Bridge로 되돌리지 않는다(RUNBOOK).
 - 회신: 공개 시각·원인·수정판 여부를 replylog 한 줄, 막히면 회신 파일 + 확신 80 규칙.
 - 실행: A 실행기(지금 바로)
+
+
+## O-hq-리포트10 [상태: 진행(2026-12-08 19:30 전략실 채팅 — 코드·서버 작업·화면·규칙 올림, 첫 회 오늘 밤: report-backlog-export 19:30~ → B 21:07 / report-backlog-gemini 20:50 / report-pick 21:40 → report-card 22:20 → report-lens 00:10) ] 리포트 하루 10편 + 카드 공유 + Lens 논리 장부 + 석코노미 면 인뎁스
+- 석스님 12/8 19:01 "매일 리포트를 무조건 다 받지 말고 20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게 … 여러개를 보면서 일관된 논리 … 상반된 견해가 있다면 그건 둘다 … 알맹이 다 빼고 그냥 거죽만 얘기할거면 아예 다 빼 … 석코노미 … 면으로 해석한 깊이 있는 리포트를 너가 직접" · 19:05 "멋진 말로 탭하나 … 한번 읽은거는 다른 곳에서도 또 읽지 않게" · 19:08 "정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든" · 19:09 "밀린 리포트들 요약 다 b에게 시켜서 카드로"
+- 실행: A 실행기(정기 13:17·21:17 안전망)
+- 한 일(12/8 19:30): `core/reports/daily10.py`·`card.py`·`lens.py`, `telegram.py`(20쪽↑·미국 후보와 모델 포트만), 서버 작업 report-pick·report-card·report-lens·report-backlog-export(한 번)·report-backlog-gemini·report-card-import, report-keep 끔, core-reports 원문 안 받음, 브리프 Lens 탭(`brief/lens.js`), 규칙 `core/reports/README.md` 3판·SOURCES·RUN-digest pm(리포트 다시 안 읽고 카드 옮겨 적기)·석코노미 PLAN 1절, 결정 고정 P-20261208-8~12, B 일감 `core/b/inbox/20261208-1915-밀린리포트-카드.md`, research 회신(매일 고르기 멈춤).
+- 남은 것(다음 정기가 확인): ① 오늘 밤 첫 회 결과 — `reports/daily10/<날짜>.json` 10편인지, 카드 reader 나눔(claude-judge 3)·verified 숫자 수, Lens `core/brief/lens/latest.json` 생겼는지 ② agy가 report.txt 파일을 읽는지(안 되면 Gemini API로 넘어가는지) — 실패면 card.py 고침 ③ 12/13(일) 효율화 보고에 쓰임 장부(`reports/lens/usage.json`)·리포트 API 비용 ④ 토 석코노미 예약(계정 B 토 08:35)이 PLAN 1절 새 인뎁스대로 쓰는지 — 12/12 09:20 A 점검

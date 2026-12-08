@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Lens — 리포트 카드를 모아 '세상을 보는 논리'를 만든다(주문 O-hq-리포트10, 2026-12-08 석스님).
+
+  19:01 "전체적인 맥락에서 이걸 읽으면서 논리가 만들어지고 그걸로 세상을 바라보는 툴이 되는게 의미가 있는데.. 그걸 너가 해주면 좋겠어.
+   여러개를 보면서 일관된 논리가 만들어지면 그걸 말해주고, 그게 만들어진 근거를 들어서 얘기해주고.. 동일한 현상을 해석하는 상반된 견해가
+   있다면 그건 둘다 말해주고.. 정확하고 구체적인 수치와 논리를 들어 날 설득해주면 되."
+  19:05 "멋진 말로 탭하나 만들어서 보여줘. 한번 읽은거는 다른 곳에서도 또 읽지 않게 정보를 가공한 부분을 잘 공유해"
+
+  python3 core/reports/lens.py --ledger <seoks-ledger> [--hub <허브>] [--days 14] [--force]
+  python3 core/reports/lens.py --ledger <seoks-ledger> --check     # 새 카드가 없으면 0(skip_if)
+
+흐름(매일 저녁, 카드 뒤)
+  1) 입력 = 논리 장부(reports/lens/ledger.json) + 지난 실행 뒤 새 카드 전부 + 최근 14일 카드 요지(논지·태그). 원문은 읽지 않는다.
+  2) 두 번째 시각: 제미나이(agy 구독 → 안 되면 API)가 같은 카드로 '내가 보는 논리·충돌'을 먼저 낸다(독립 의견).
+  3) 판단: Claude API top 등급이 장부를 고친다 — 일관된 논리(theses)·같은 현상의 상반된 견해(conflicts)·오늘 바뀐 것(changes).
+     제미나이 의견은 항목마다 받음·버림을 적는다(gemini 칸). 숫자는 카드의 확인된 숫자(verified)만 — 코드가 카드에서 값을 다시 넣어 바꿀 수 없게 한다.
+  4) 쓰기 — 비공개 원장 reports/lens/ledger.json·day/<날짜>.json·usage.json(쓰임 장부) · 카드 색인 used_by += 'lens'
+            공개 허브 core/brief/lens/latest.json·<날짜>.json — 브리프 Lens 탭이 읽음(우리 말·수치·출처(증권사·제목·날짜), 원문 문장 없음).
+비용: 리포트 API 몫(card.py와 같은 상한, core/reports/api/runs).
+"""
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.normpath(os.path.join(HERE, '..', '..'))   # 이 파일이 든 허브(비용 기록·공개 Lens를 같은 저장소에 커밋)
+sys.path.insert(0, HERE)
+import card as C  # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+NOW = dt.datetime.now(KST)
+TODAY = NOW.strftime('%Y-%m-%d')
+MAX_THESES, MAX_CONFLICTS = 8, 5
+
+SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포트 카드(이미 원문을 읽고 숫자를 확인한 요약)를 받아, 한 사람의 미국 주식 투자자가
+세상을 보는 '논리 장부'를 고친다. 리포트 하나는 점이다. 너는 점을 이어 면을 만든다 — 여러 리포트가 같은 방향을 가리키면 그것이 논리가 되고,
+같은 현상을 다르게 읽으면 그것이 충돌이다. 요약·짜깁기는 쓸모없다. 수치와 인과로 독자를 설득한다.
+
+규칙
+- 근거는 카드에 있는 숫자만. 숫자를 쓸 때는 반드시 ev 칸에 {"card": 카드 id, "n": 숫자 id}로 단다(값은 코드가 카드에서 다시 넣는다). 카드에 없는 숫자는 쓰지 않는다.
+- 논리(theses)는 최대 8개. 한 논리 = 한 문장 주장(claim) + 근거 사슬(chain, 3~6단계 — 숫자 → 해석 → 결론) + 강도(0~100, 근거 카드 수·숫자 단단함·반대 근거로)
+  + 상태(new 새로 | up 강해짐 | same 그대로 | down 약해짐 | broken 깨짐) + 반대 근거(counter — 같은 카드 묶음 안의 반대 숫자·주장) + 지켜볼 것(watch — 지표·문턱·기한, 검증 가능하게).
+  카드 2장 이상이 받칠 때만 새 논리로 세운다. 한 장뿐이면 seeds(싹)에 둔다.
+- 충돌(conflicts)은 최대 5개. 같은 현상을 두 리포트 무리가 반대로 읽을 때. 양쪽을 같은 무게로 — 각 쪽의 주장·근거 숫자·누가(카드). 그리고 무엇이 판가름하나(decides: 지표·날짜),
+  지금 어느 쪽이 근거가 더 단단한가(lean: a|b|unclear)와 이유.
+- 장부는 쌓인다: 어제 논리를 이유 없이 지우지 않는다. 새 카드가 없던 논리는 same. 깨진 논리는 broken으로 한 번 보여 준 뒤 다음 날 뺀다.
+- headline: 오늘 장부가 말하는 것 한 문장(어제와 달라진 점이 있으면 그것). changes: 오늘 바뀐 것만, 한 줄씩.
+- 쉬운 한국어, 한다체. 독자가 바로 알아듣게. 매수·매도 권유 금지. 원문 문장을 옮기지 않는다.
+- 아래 '제미나이 의견'은 다른 시각이다. 항목마다 받을지 버릴지 정하고 gemini 칸에 적는다(받은 것 한 줄, 버린 것과 까닭 한 줄). 싸우지 말고 맞는 것은 받는다.
+
+출력: JSON 하나만
+{"headline":"…",
+ "theses":[{"id":"t1","name":"짧은 이름","claim":"…","chain":[{"step":"…","ev":[{"card":"…","n":"n3"}]}],"strength":72,"status":"up","since":"YYYY-MM-DD",
+            "cards":["카드 id…"],"counter":{"claim":"…","ev":[{"card":"…","n":"n2"}]},"watch":[{"what":"…","threshold":"…","by":"YYYY-MM"}],"today":"오늘 무엇이 더해졌나 한 줄 또는 빈칸"}],
+ "conflicts":[{"id":"c1","phenomenon":"무엇을 두고","a":{"claim":"…","cards":["…"],"ev":[{"card":"…","n":"n1"}]},"b":{"claim":"…","cards":["…"],"ev":[…]},
+               "decides":"…","lean":"a|b|unclear","why":"…"}],
+ "seeds":[{"claim":"…","card":"…"}],
+ "changes":[{"ref":"t1|c1","line":"…"}],
+ "gemini":{"took":["…"],"left":["… — 까닭"]}}"""
+
+SYS_GEM = """아래는 증권사 리포트 카드들(이미 원문을 읽고 숫자를 확인한 요약)과 어제까지의 논리 장부다.
+너는 다른 시각을 주는 검토자다. 이 카드들을 이어서 (1) 여러 카드가 함께 가리키는 논리 3~6개(근거 카드 id와 숫자 id), (2) 같은 현상을 반대로 읽는 충돌 1~4개,
+(3) 어제 장부에서 약해졌거나 틀렸다고 보는 것, (4) 장부가 놓친 반대 논리를 JSON 하나로 답하라:
+{"theses":[{"claim":"…","cards":["…"],"nums":["카드id:n1"]}],"conflicts":[{"phenomenon":"…","a":"…","b":"…","cards_a":[],"cards_b":[]}],"weaker":["…"],"missed":["…"]}
+숫자는 카드에 있는 것만. 한국어, 매수·매도 권유 금지."""
+
+
+def jload(p, d):
+    return C.jload(p, d)
+
+
+def jsave(p, o):
+    C.jsave(p, o)
+
+
+def compact(card):
+    """모델에 줄 카드 — 원문 없이 논지·사슬·확인된 숫자·예측·반대·태그만."""
+    return {'id': card['id'], 'src': f"{card.get('broker')} · {card.get('title')} · {card.get('date')} · {card.get('pages')}쪽",
+            'axis': card.get('axis'), 'thesis': card.get('thesis'), 'why_now': card.get('why_now'), 'chain': card.get('chain'),
+            'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period', 'kind', 'p')} for n in card.get('nums', [])],
+            'calls': card.get('calls'), 'vs_consensus': card.get('vs_consensus'), 'counter': card.get('counter'),
+            'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance')}
+
+
+def load_cards(ledger, days):
+    cut = (NOW - dt.timedelta(days=days)).strftime('%Y-%m-%d')
+    out = {}
+    for p in glob.glob(os.path.join(ledger, 'reports', 'cards', '20*', '*.json')):
+        c = jload(p, None)
+        if isinstance(c, dict) and c.get('id') and (c.get('check') or {}).get('ok') and str(c.get('made_at', '')) >= cut:
+            out[c['id']] = c
+    return out
+
+
+def fill_ev(evs, cards, used):
+    """ev [{card, n}] → 카드의 확인된 숫자로 값을 다시 채움. 카드·숫자가 없으면 버림."""
+    out = []
+    for e in evs or []:
+        c = cards.get(str(e.get('card')))
+        if not c:
+            continue
+        n = next((x for x in c.get('nums', []) if x.get('id') == e.get('n')), None) if e.get('n') else None
+        row = {'card': c['id'], 'src': f"{c.get('broker')} · {c.get('title')}", 'date': c.get('date'), 'url': c.get('url')}
+        if n:
+            row.update(n=n['id'], what=n.get('what'), value=n.get('value'), unit=n.get('unit'), period=n.get('period'), kind=n.get('kind'), p=n.get('p'))
+        elif e.get('n'):
+            continue
+        used.add(c['id'])
+        out.append(row)
+    return out
+
+
+def clean(res, cards):
+    used = set()
+    for t in res.get('theses', [])[:MAX_THESES]:
+        for s in t.get('chain') or []:
+            s['ev'] = fill_ev(s.get('ev'), cards, used)
+        if t.get('counter'):
+            t['counter']['ev'] = fill_ev(t['counter'].get('ev'), cards, used)
+        t['cards'] = [x for x in t.get('cards', []) if x in cards]
+        used.update(t['cards'])
+        t['src'] = [{'card': x, 'src': f"{cards[x].get('broker')} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in t['cards']]
+    res['theses'] = res.get('theses', [])[:MAX_THESES]
+    for cf in res.get('conflicts', [])[:MAX_CONFLICTS]:
+        for side in ('a', 'b'):
+            s = cf.get(side) or {}
+            s['ev'] = fill_ev(s.get('ev'), cards, used)
+            s['cards'] = [x for x in s.get('cards', []) if x in cards]
+            used.update(s['cards'])
+            s['src'] = [{'card': x, 'src': f"{cards[x].get('broker')} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in s['cards']]
+    res['conflicts'] = res.get('conflicts', [])[:MAX_CONFLICTS]
+    for sd in res.get('seeds', []):
+        c = cards.get(sd.get('card'))
+        if c:
+            sd['src'] = f"{c.get('broker')} · {c.get('title')}"
+            used.add(c['id'])
+    return res, used
+
+
+def gemini_view(payload):
+    sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
+    try:
+        import run as R
+    except Exception:  # noqa: BLE001
+        return None, '통로 없음'
+    body = SYS_GEM + '\n\n' + json.dumps(payload, ensure_ascii=False)
+    if len(body.encode()) < 120000:   # 명령줄 한도 안이면 agy(구독) 먼저
+        res = R.run_gemini_cli(body, 'json', 480)
+        if res.get('data'):
+            return res['data'], 'gemini-cli'
+    res = R.run_gemini_api(body, 'json', 480)
+    return (res.get('data'), 'gemini-api') if res.get('data') else (None, str(res.get('error'))[:120])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--ledger', default='.')
+    ap.add_argument('--hub', default=HUB)
+    ap.add_argument('--days', type=int, default=14)
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--check', action='store_true')
+    a = ap.parse_args()
+    L = os.path.join(a.ledger, 'reports', 'lens')
+    led = jload(os.path.join(L, 'ledger.json'), {'about': 'Lens 논리 장부 — lens.py가 매일 고침', 'theses': [], 'conflicts': [], 'seeds': [], 'last_card_at': ''})
+    cards = load_cards(a.ledger, a.days)
+    new = {k: v for k, v in cards.items() if str(v.get('made_at', '')) > led.get('last_card_at', '')}
+    if a.check:
+        sys.exit(0 if not new else 1)
+    if not new and not a.force:
+        print('새 카드 없음 — 장부 그대로'); return
+    old = {k: v for k, v in cards.items() if k not in new}
+    payload = {'today': TODAY, 'ledger': {k: led.get(k) for k in ('theses', 'conflicts', 'seeds')},
+               'new_cards': [compact(c) for c in sorted(new.values(), key=lambda c: c['id'])],
+               'recent_cards_brief': [{'id': c['id'], 'src': f"{c.get('broker')} · {c.get('title')}", 'thesis': c.get('thesis'), 'tags': c.get('tags'),
+                                       'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period')} for n in c.get('nums', [])[:6]]}
+                                      for c in sorted(old.values(), key=lambda c: c['id'])]}
+    t0 = time.time()
+    gem, gem_how = gemini_view(payload)
+    print(f'제미나이 의견: {gem_how}')
+    sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+    import claude_api as CA
+    if not C.budget_ok(1.5):
+        print('리포트 API 몫 상한 — 오늘 장부는 쉼(대안: 내일 몫으로 이어서, 카드는 그대로 쌓임)'); return
+    m = CA.Meter('report-lens', TODAY)
+    blocks = [json.dumps(payload, ensure_ascii=False), '제미나이 의견(다른 시각):\n' + json.dumps(gem, ensure_ascii=False) if gem else '제미나이 의견: 없음(오늘은 혼자 판단)',
+              '위 장부와 카드로 오늘 논리 장부 JSON 하나.']
+    raw = CA.call(m, 'Lens 장부', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_LENS], blocks, max_tokens=20000, think_budget=8000)
+    C.save_cost(m, 'lens-' + TODAY.replace('-', ''), time.time() - t0)
+    res = CA.parse_json(raw)
+    if not isinstance(res, dict) or not res.get('theses') and not res.get('conflicts'):
+        print('장부 답이 틀과 다름 — 어제 장부 유지'); return
+    res, used = clean(res, cards)
+    for t in res['theses']:
+        t.setdefault('since', TODAY)
+    led.update({'theses': res['theses'],
+                'conflicts': res['conflicts'], 'seeds': res.get('seeds', [])[:12], 'headline': res.get('headline'),
+                'last_card_at': max(str(c.get('made_at', '')) for c in cards.values()) if cards else led.get('last_card_at', ''),
+                'updated': NOW.isoformat(timespec='minutes')})
+    # 어제 broken이었던 것은 오늘 장부에서 뺀다(한 번 보여 줌)
+    prev_broken = {t.get('id') for t in jload(os.path.join(L, 'ledger.json'), {}).get('theses', []) if t.get('status') == 'broken'}
+    led['theses'] = [t for t in led['theses'] if not (t.get('status') == 'broken' and t.get('id') in prev_broken)]
+    jsave(os.path.join(L, 'ledger.json'), led)
+    day = {'date': TODAY, 'headline': res.get('headline'), 'changes': res.get('changes', []), 'gemini': res.get('gemini'), 'gemini_route': gem_how,
+           'new_cards': sorted(new), 'n_cards_window': len(cards), 'cost_usd': m.usd}
+    jsave(os.path.join(L, 'day', f'{TODAY}.json'), day)
+    # 쓰임 장부 — 카드 색인 used_by, 7일 동안 안 쓰인 카드
+    ip = os.path.join(a.ledger, 'reports', 'cards', 'index.json')
+    idx = jload(ip, {'cards': {}})
+    for cid in used:
+        if cid in idx['cards'] and 'lens' not in idx['cards'][cid].setdefault('used_by', []):
+            idx['cards'][cid]['used_by'].append('lens')
+    jsave(ip, idx)
+    week = (NOW - dt.timedelta(days=7)).strftime('%Y-%m-%d')
+    recent = {k: v for k, v in idx['cards'].items() if str(v.get('made_at', '')) >= week}
+    picks = []
+    for p in sorted(glob.glob(os.path.join(a.ledger, 'reports', 'daily10', '20*.json')))[-7:]:
+        picks += jload(p, {}).get('picks', [])
+    have = set(idx['cards'])
+    usage = {'at': NOW.isoformat(timespec='minutes'), 'week_cards': len(recent), 'used': sum(1 for v in recent.values() if v.get('used_by')),
+             'unused': [{'id': k, 'title': v.get('title')} for k, v in recent.items() if not v.get('used_by')],
+             'picks_week': len(picks), 'picks_without_card': [p['id'] for p in picks if p['id'] not in have],
+             'readers': {r: sum(1 for v in recent.values() if str(v.get('reader', '')).startswith(r)) for r in ('claude-judge', 'claude-work', 'claude-b', 'gemini')}}
+    jsave(os.path.join(L, 'usage.json'), usage)
+    # 공개 Lens 파일(브리프 Lens 탭)
+    pub = {'date': TODAY, 'updated': NOW.isoformat(timespec='minutes'), 'headline': res.get('headline'), 'changes': res.get('changes', []),
+           'theses': led['theses'], 'conflicts': led['conflicts'], 'seeds': led['seeds'],
+           'stats': {'cards_14d': len(cards), 'new_today': len(new), 'used_week': usage['used'], 'week_cards': usage['week_cards']},
+           'note': '증권사 리포트(20쪽 이상·미국)를 카드로 읽고 이어 만든 논리. 숫자는 리포트에서 확인한 값, 문장은 우리 말. 투자 권유가 아니다.'}
+    for p in (os.path.join(a.hub, 'core', 'brief', 'lens', 'latest.json'), os.path.join(a.hub, 'core', 'brief', 'lens', f'{TODAY}.json')):
+        jsave(p, pub)
+    print(f"Lens: 논리 {len(led['theses'])} · 충돌 {len(led['conflicts'])} · 새 카드 {len(new)} · 쓰인 카드(7일) {usage['used']}/{usage['week_cards']} · ${m.usd:.2f}")
+    print('  ' + str(res.get('headline'))[:120])
+
+
+if __name__ == '__main__':
+    main()

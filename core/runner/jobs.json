@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-08 18:3x KST — gemini-sheet-sync 더함(O-hq-수치자동, 계정 B 일감 20261208-1818) · 2026-12-08 14:xx KST — radar-api-card·radar-api-card-test 더함(레이더 API 카드기, 계정 B 일감 20261208-1345) · 2026-12-08 11:4x KST — top100-px 더함(TOP100 표 시세 칸 매일 자동, 석스님 12/8) · 2026-12-08 06:50 KST — earnings-probe-equibles(한 번)·earnings-watch(12/18 MU 당일)·earnings-watch-rehearsal(12/15) 더함, earnings-collect·key-health에 EQUIBLES_KEY(·ROIC_KEY) — O-hq-실적레이더·O-hq-어닝콜보조길",
+ "updated": "2026-12-08 19:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -3923,7 +3923,7 @@
     "27 23 * * 1-5"
    ],
    "cmd": [
-    "REPORT_PDF_DIR=\"$RUNNER_TMP/ledger/reports\" python3 core/reports/top.py"
+    "python3 core/reports/top.py"
    ],
    "commit": [
     {
@@ -3931,16 +3931,9 @@
       "core/reports"
      ],
      "message": "많이 본 리포트 {kst_date} {kst_hm}(서버)"
-    },
-    {
-     "checkout": "{tmp}/ledger",
-     "paths": [
-      "reports"
-     ],
-     "message": "많이 본 리포트 원문 {kst_date} {kst_hm}(서버 core-reports)"
     }
    ],
-   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함)",
+   "note": "텔레그램 @getfeed '데일리 리포트'와 같은 목록을 원천에서. 목록은 공개(core/reports), PDF 원문은 비공개 seoks-ledger reports/ · 12/7 브리프(C 서버, RUNBOOK 판정 15): 하루 4번 08:47·11:57·21:27·23:27(계약 23:47은 chart-intraday 23:47과 무거운 작업 같은 칸이라 20분 당김, 13~21시 피함) · 12/8 19:01 하루 10편 규칙 — 원문 PDF는 더 받지 않음(목록만 공개 core/reports). 원문은 report-pick이 고른 10편만",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -4615,7 +4608,7 @@
    "where_why": "링크된 네이버 리서치 원문을 크롬으로 받음",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분"
+   "note": "한 번에 40건까지. 링크마다 쪽수·미국 여부를 재서 미국이면 쪽수와 상관없이 원문 보관(seoks-ledger reports/<YYYY-MM>/ — 15쪽 이상 deep_queue.jsonl, 미만 brief_queue.jsonl), 모델 포트는 mp_queue.jsonl — 선생님 11/29 18:01·18:20. 12/1 O-hq-리포트함일원화(선생님 20:27 \"텔레그램이나 네이버 증권 리서치에서 리포트 찾으면 구글 드라이브에 넣어주고\"): 연 원문은 미국 아님·국내 종목(사흘 안)까지 모두 드라이브 AI/경제 리포트함 바로 아래에 YYYYMMDD_증권사_제목.pdf로 올림(core/reports/drive.py, rclone seoks-drive: 먼저·없으면 GDRIVE_RCLONE_TOKEN, 같은 md5면 안 올림, 장부 reports/drive/tg.jsonl). 원장 원문·큐는 예전 규칙(미국만) · 12/2 실행기: 드라이브 올리기가 붙은 뒤 12/1 22:37·12/2 10:37 두 번 15분 한도로 끊김(rc=124, 크롬 EPIPE) → 한도 40분 · 12/8 하루 10편 규칙: 20쪽 이상·미국만 후보로 남기고(daily10이 고름) 나머지는 버림, 리포트함 올리기 안 함(모델 포트는 Street MP용으로 남김)"
   },
   {
    "name": "stock-toss-check",
@@ -4753,8 +4746,9 @@
    "where_why": "네이버 리서치를 크롬으로 엶 · 원문은 서버 디스크",
    "mem_mb": 350,
    "mem_src": "추정(헤드리스 크롬)",
-   "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전) · 12/1 O-hq-리포트함일원화: 보관한 원문을 받자마자 드라이브 AI/경제 리포트함에도(core/reports/drive.py, 장부 reports/drive/keep.jsonl)",
-   "need_1201": "좋음"
+   "note": "11/30 선생님 06:07 \"리포트는 9시에 한번 돌려보고 리포트 쓸만한 것들(월간, 주간 단위 추천, 산업 리포트 20페이지 이상짜리들, 인뎁스 보고서 30페이지 이상) 은 보관해놔\" — core/reports/keep.py. 원문은 서버 share/reports/keep(깃에 PDF 안 쌓음), 목록은 원장 reports/keep/index.json. 첫날(11/30)은 7일치·220건, 그 뒤 평일 09:00 2일치(아침 정시 창 뒤·게임 시간 전) · 12/1 O-hq-리포트함일원화: 보관한 원문을 받자마자 드라이브 AI/경제 리포트함에도(core/reports/drive.py, 장부 reports/drive/keep.jsonl) · 12/8 19:01 석스님 \"무조건 다 받지 말고 20페이지 이상되는 미국을 설명하는 것만 10편정도\" — 꺼 둠(지우지 않음). 대신 report-pick(core/reports/daily10.py)",
+   "need_1201": "좋음",
+   "enabled": false
   },
   {
    "name": "report-sync",
@@ -7905,6 +7899,313 @@
    "mem_src": "추정",
    "need_1201": "아니오",
    "note": "12/8 18:38 gemchat-pull이 결과 문서를 못 가져와 원인 보기 — 결과 폴더 목록(이름·크기만)과 pull --dry. 다시는 core/runner/kick/gemchat-debug.txt"
+  },
+  {
+   "name": "report-pick",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "네이버 리서치를 크롬으로 엶 · 한경은 서울 IP · 원문·드라이브 연결이 서버에만",
+   "cron": [
+    "40 21 * * *"
+   ],
+   "late_ok_min": 120,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-pick.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/reports/daily10.py\" --ledger . --check",
+   "skip_on": [
+    "cron"
+   ],
+   "env_opt": [
+    "GDRIVE_RCLONE_TOKEN",
+    "GDRIVE_CLIENT_ID",
+    "GDRIVE_CLIENT_SECRET"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/daily10.py\" --ledger . --n 10 --days 2"
+   ],
+   "timeout_min": 45,
+   "nice": 15,
+   "mem_mb": 350,
+   "mem_src": "추정(헤드리스 크롬)",
+   "commit": {
+    "paths": [
+     "reports/daily10",
+     "reports/drive"
+    ],
+    "message": "하루 10편 {kst_date} {kst_hm} — 고름 {out:picked|0}편(서버 report-pick)",
+    "always": true
+   },
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함)"
+  },
+  {
+   "name": "report-card",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY·agy 로그인·원문 글이 서버에만",
+   "cron": [
+    "20 22 * * *",
+    "20 1 * * *"
+   ],
+   "after": [
+    "report-pick:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-card.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/reports/card.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "python3 core/reports/card.py --ledger \"$RUNNER_TMP/ledger\" --daily"
+   ],
+   "timeout_min": 90,
+   "nice": 10,
+   "mem_mb": 80,
+   "mem_src": "추정",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports/cards"
+     ],
+     "message": "리포트 카드 {kst_date} {kst_hm}(서버 — 상위 3 Claude·나머지 제미나이)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/reports/api"
+     ],
+     "message": "리포트 카드 비용 기록 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10(12/8 19:08 석스님 \"정말 중요한거는 매일 3개 정도만 너가 직접 하고 나머지는 계정 b든 제미나이든\"): core/reports/card.py --daily — 중요도 상위 3편 Claude API judge, 나머지 7편 제미나이(agy 파일 읽기 → Gemini API → Claude work). 숫자는 원문 대조(verified). 카드 = 비공개 seoks-ledger reports/cards/ — 모든 앱이 원문 대신 이 카드를 읽는다. 리포트 몫 하루 6달러·월 120달러"
+  },
+  {
+   "name": "report-lens",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY·비공개 카드가 서버에만",
+   "cron": [
+    "10 0 * * *",
+    "50 3 * * *"
+   ],
+   "after": [
+    "report-card:changed",
+    "report-card-import:changed",
+    "report-backlog-gemini:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-lens.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/reports/lens.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B",
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY"
+   ],
+   "cmd": [
+    "python3 core/reports/lens.py --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 30,
+   "nice": 10,
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports/lens",
+      "reports/cards/index.json"
+     ],
+     "message": "Lens 논리 장부 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/brief/lens",
+      "core/reports/api"
+     ],
+     "message": "브리프 Lens {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10(12/8 19:01·19:05 석스님 \"여러개를 보면서 일관된 논리가 만들어지면 그걸 말해주고 … 상반된 견해가 있다면 둘다 … 멋진 말로 탭하나\"): core/reports/lens.py — 새 카드 + 논리 장부 → 제미나이 독립 의견 → Claude API top이 장부(논리·충돌·바뀐 것) 고침, 숫자는 카드의 확인된 값으로 코드가 다시 채움. 공개 core/brief/lens/latest.json(브리프 Lens 탭), 비공개 reports/lens/(장부·쓰임 장부 usage.json). 아침 정시 창(04:20~08:45) 전에 끝나도록 00:10·03:50"
+  },
+  {
+   "name": "report-backlog-export",
+   "lane": "slow",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "보관 원문(share/reports/keep)이 서버에만",
+   "once": "2026-12-08T19:30",
+   "once_until": "2026-12-08T23:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-backlog-export.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/card.py\" --ledger . --export-backlog --max 150 --b-n 25"
+   ],
+   "timeout_min": 40,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(pdftotext)",
+   "commit": {
+    "paths": [
+     "reports/cards",
+     "reports/daily10"
+    ],
+    "message": "밀린 리포트 원문 글 내보내기 {kst_date} {kst_hm}(서버 — 계정 B·제미나이 카드 몫)",
+    "always": true
+   },
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10(12/8 19:09 석스님 \"계정 b 용량 남고 … 밀린 리포트들 요약 다 b에게 시켜서 카드로 만들어놔\"): 20쪽↑·미국 밀린 리포트 원문 글 → 비공개 reports/cards/src/(gz) + backlog.json. 중요도 앞 25편 who=B(일감 core/b/inbox/20261208-1915-밀린리포트-카드.md), 나머지 who=gemini(report-backlog-gemini). 여기 든 것은 daily10 state.picked에 적어 다시 안 고름"
+  },
+  {
+   "name": "report-backlog-gemini",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "agy 로그인·Gemini 키가 서버에만",
+   "cron": [
+    "50 20 * * *",
+    "50 22 * * *",
+    "20 2 * * *",
+    "40 9 * * *",
+    "40 11 * * *"
+   ],
+   "after": [
+    "report-backlog-export:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-backlog-gemini.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "GEMINI_API_KEY",
+    "GEMINI_RESEARCH_KEY",
+    "ANTHROPIC_API_KEY"
+   ],
+   "cmd": [
+    "python3 core/reports/card.py --ledger \"$RUNNER_TMP/ledger\" --backlog-gemini --max 12"
+   ],
+   "timeout_min": 110,
+   "nice": 12,
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports/cards"
+     ],
+     "message": "밀린 리포트 카드(제미나이) {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10: backlog.json who=gemini(+B가 36시간 안에 못 한 것)를 제미나이로 카드화, 회당 12편. 다 끝나면 할 일 없이 지나감"
+  },
+  {
+   "name": "report-card-import",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "가벼움 — 원장만",
+   "cron": [
+    "25 */2 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "reports/cards/20*"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/card.py\" --ledger . --import"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "commit": {
+    "paths": [
+     "reports/cards"
+    ],
+    "message": "리포트 카드 검사·색인 {kst_date} {kst_hm}(서버)"
+   },
+   "need_1201": "아니오",
+   "note": "O-hq-리포트10: 계정 B·채팅이 쓴 카드를 원문 글과 숫자 대조(verified)·색인, 카드가 된 src 글은 지움"
   }
  ],
  "server": {

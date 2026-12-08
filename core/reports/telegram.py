@@ -103,7 +103,7 @@ def main():
 #     미국이면 15쪽 미만도 원문 보관(kept) → brief_queue.jsonl(저녁 점검이 요지 한 줄). 미국 아님은 그대로 버림(Paper는 미국 주식만).
 #     긴 보관은 드라이브 — 키(GDRIVE_RCLONE_TOKEN)가 있으면 올리고 links.json에 drive 경로를 적는다. 키 전에는 seoks-ledger가 임시 창고.
 #   국내 종목분석(company) 칸은 열지 않고 뺀다.
-MIN_PAGES = int(os.environ.get('TG_MIN_PAGES', '15'))
+MIN_PAGES = int(os.environ.get('TG_MIN_PAGES', '20'))   # 12/8 하루 10편 규칙 — 20쪽 이상만 후보
 DEEP_Q = os.path.join(D, 'deep_queue.jsonl')
 BRIEF_Q = os.path.join(D, 'brief_queue.jsonl')
 DRIVE_PATH = os.environ.get('GDRIVE_REPORT_PATH', 'AI/Seoks App/리포트')
@@ -287,12 +287,14 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 head = _pdf_text(t, last=2)
                 score = us_score(v['title'], head)
                 v.update(pages=pages, us=score >= 6, us_score=score, day=day, checked=now)
-                v['kept'] = bool(v['us'])  # 11/29 18:20 — 미국이면 쪽수와 상관없이 보관(드라이브가 긴 창고)
+                # 12/8 19:01 석스님 "무조건 다 받지 말고 20페이지 이상되는 미국을 설명하는 것만 10편정도" — 여기서는 후보만 남긴다.
+                # 20쪽 이상·미국 = 하루 10편 후보(daily10.py가 고르고 리포트함에 올림), 모델 포트가 보이면 Street MP용으로만 남김. 나머지는 버림(리포트함에도 안 올림).
+                mp_ = has_mp(_pdf_text(t))
                 v['deep'] = bool(v['us'] and pages >= MIN_PAGES)
+                v['kept'] = bool(v['deep'] or mp_)
                 if not v['kept']:
-                    v['drive'] = to_box(box, t, v, day)  # 12/1 — 미국 아님도 드라이브 리포트함에는 올림
                     v['pdf'] = 'dropped'
-                    v['why'] = '미국 아님(원장엔 안 둠, 드라이브 리포트함엔 올림)'
+                    v['why'] = '20쪽 미만이거나 미국 아님 — 받지 않음(12/8 하루 10편 규칙)'
                     os.remove(t)
                     continue
                 folder = os.path.join(OUT, day[:7])
@@ -301,11 +303,12 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                 f = os.path.join(folder, name)
                 os.replace(t, f)
                 v['pdf'] = os.path.relpath(f, OUT)
-                v['mp'] = has_mp(_pdf_text(f))
-                v['drive'] = to_box(box, f, v, day)
+                v['mp'] = mp_
+                v['drive'] = None   # 리포트함 올리기는 daily10.py가 고른 10편만
                 row = {'key': f"{v['cat']}/{v['nid']}", 'day': day, 'title': v['title'], 'pages': pages,
-                       'pdf': v['pdf'], 'drive': v['drive'], 'mp': v['mp'], 'queued': now}
-                _queue(DEEP_Q if v['deep'] else BRIEF_Q, row)
+                       'pdf': v['pdf'], 'drive': None, 'mp': v['mp'], 'queued': now}
+                if v['deep']:
+                    _queue(DEEP_Q, row)
                 if v['mp']:
                     _queue(MP_Q, row)
             await b.close()

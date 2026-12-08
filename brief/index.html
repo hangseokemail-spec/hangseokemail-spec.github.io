@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>석스 브리프 — 정확한 사실 위에 더 큰 의미</title>
-<meta name="description" content="화~토 08:30 한 번. 숫자 10칸·오늘의 의미·이번 주 볼 것·핫이슈 7~12(Front), 풍향계·위험 바늘·조건판(Brief), 숫자판·실적 달력·Active ETF(Desk), 심리·유동성(Flow), 매수·매도 TOP10과 산업 풍향계(Chart).">
+<meta name="description" content="화~토 08:30 한 번. 숫자 10칸·오늘의 의미·이번 주 볼 것·핫이슈 7~12(Front), 풍향계·위험 바늘·조건판(Brief), 리포트를 이어 만든 논리와 갈리는 해석(Lens), 숫자판·실적 달력·Active ETF(Desk), 심리·유동성(Flow), 매수·매도 TOP10과 산업 풍향계(Chart).">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23c9a85a'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
-<link rel="stylesheet" href="brief.css?v=8">
+<link rel="stylesheet" href="brief.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -24,6 +24,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="front" aria-selected="true">Front</button>
     <button class="tab" role="tab" data-v="brief" aria-selected="false">Brief</button>
+    <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
     <button class="tab" role="tab" data-v="flow" aria-selected="false">Flow</button>
     <button class="tab" role="tab" data-v="desk" aria-selected="false">Desk</button>
     <button class="tab" role="tab" data-v="chart" aria-selected="false">Chart</button>
@@ -33,6 +34,7 @@
 <main>
 <section class="view on" id="v-front" role="tabpanel"><div class="empty">오늘 판을 불러오는 중입니다.</div></section>
 <section class="view" id="v-brief" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
+<section class="view" id="v-lens" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-flow" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-chart" role="tabpanel"><div class="empty">불러오는 중입니다.</div></section>
 <section class="view" id="v-desk" role="tabpanel">
@@ -43,7 +45,7 @@
 <div id="pop" role="dialog" aria-live="polite"></div>
 
 <script src="lib.js?v=1"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>
