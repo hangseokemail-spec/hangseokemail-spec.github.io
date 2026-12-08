@@ -99,7 +99,7 @@ def fill_ev(evs, cards, used):
         if not c:
             continue
         n = next((x for x in c.get('nums', []) if x.get('id') == e.get('n')), None) if e.get('n') else None
-        row = {'card': c['id'], 'src': f"{c.get('broker')} · {c.get('title')}", 'date': c.get('date'), 'url': c.get('url')}
+        row = {'card': c['id'], 'src': f"{c.get('broker') or '증권사 미상'} · {c.get('title')}", 'date': c.get('date'), 'url': c.get('url')}
         if n:
             row.update(n=n['id'], what=n.get('what'), value=n.get('value'), unit=n.get('unit'), period=n.get('period'), kind=n.get('kind'), p=n.get('p'))
         elif e.get('n'):
@@ -118,7 +118,7 @@ def clean(res, cards):
             t['counter']['ev'] = fill_ev(t['counter'].get('ev'), cards, used)
         t['cards'] = [x for x in t.get('cards', []) if x in cards]
         used.update(t['cards'])
-        t['src'] = [{'card': x, 'src': f"{cards[x].get('broker')} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in t['cards']]
+        t['src'] = [{'card': x, 'src': f"{cards[x].get('broker') or '증권사 미상'} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in t['cards']]
     res['theses'] = res.get('theses', [])[:MAX_THESES]
     for cf in res.get('conflicts', [])[:MAX_CONFLICTS]:
         for side in ('a', 'b'):
@@ -126,12 +126,12 @@ def clean(res, cards):
             s['ev'] = fill_ev(s.get('ev'), cards, used)
             s['cards'] = [x for x in s.get('cards', []) if x in cards]
             used.update(s['cards'])
-            s['src'] = [{'card': x, 'src': f"{cards[x].get('broker')} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in s['cards']]
+            s['src'] = [{'card': x, 'src': f"{cards[x].get('broker') or '증권사 미상'} · {cards[x].get('title')}", 'date': cards[x].get('date')} for x in s['cards']]
     res['conflicts'] = res.get('conflicts', [])[:MAX_CONFLICTS]
     for sd in res.get('seeds', []):
         c = cards.get(sd.get('card'))
         if c:
-            sd['src'] = f"{c.get('broker')} · {c.get('title')}"
+            sd['src'] = f"{c.get('broker') or '증권사 미상'} · {c.get('title')}"
             used.add(c['id'])
     return res, used
 
@@ -171,7 +171,7 @@ def main():
     old = {k: v for k, v in cards.items() if k not in new}
     payload = {'today': TODAY, 'ledger': {k: led.get(k) for k in ('theses', 'conflicts', 'seeds')},
                'new_cards': [compact(c) for c in sorted(new.values(), key=lambda c: c['id'])],
-               'recent_cards_brief': [{'id': c['id'], 'src': f"{c.get('broker')} · {c.get('title')}", 'thesis': c.get('thesis'), 'tags': c.get('tags'),
+               'recent_cards_brief': [{'id': c['id'], 'src': f"{c.get('broker') or '증권사 미상'} · {c.get('title')}", 'thesis': c.get('thesis'), 'tags': c.get('tags'),
                                        'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period')} for n in c.get('nums', [])[:6]]}
                                       for c in sorted(old.values(), key=lambda c: c['id'])]}
     t0 = time.time()
