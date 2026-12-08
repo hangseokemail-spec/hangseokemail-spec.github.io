@@ -1,0 +1,72 @@
+{
+ "id": "b-점선면-3",
+ "to": "gemini",
+ "title": "두 번째 시각(code) b-점선면-3",
+ "model": "agy",
+ "route": "cli",
+ "started": "2026-12-08T20:19:08+09:00",
+ "finished": "2026-12-08T20:21:42+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "기대 깨짐·괴리 경보·2026 소급 재생의 핵심 골격과 공개/비공개 분리는 깔끔하게 구현됐습니다. 다만 52주 슬라이딩 윈도우 이탈 시 매일 중복 경보가 쏟아지는 버그, 2025년 기발동 종목이 2026년 재생 결과를 왜곡하는 문제, 그리고 `alerts.jsonl` 커밋 경로 누락 가능성은 실운영 전 바로 잡아야 합니다.",
+  "items": [
+   {
+    "where": "core/thesis/expect.py:67-87, core/thesis/cards.py:226-246",
+    "issue": "`drawdown()`이 최근 252거래일(`rows[-252:]`)의 최고가 날짜(`hi_d`)를 반환하고 `seen`을 `(sym, hi_d)`로만 비교합니다. 종목이 고점 대비 -20% 아래에 1년 가까이 머물면 기존 고점이 252일 윈도우 밖으로 밀려나면서 그다음 거래일(하락 초입)이 새 `hi_d`로 잡혀, 신고점이 전혀 없는데도 `alerts.jsonl`에 매일 중복 경보가 쌓입니다. 또한 동률 고점 시 `max()`가 앞 날짜를 골라 앞 날짜가 윈도우에서 빠질 때도 같은 문제가 생깁니다.",
+    "suggest": "`alerts.jsonl`에서 종목별 마지막 경보의 `first`(발동일)를 읽어 `hi_d > last_first[sym]`(마지막 경보 이후에 형성된 새 고점)일 때만 재발동하도록 바꾸거나, 기존 고점 가격을 함께 저장해 그보다 높은 신고점 갱신 후 재하락 시에만 울리게 하세요. `drawdown()`의 `max`도 동률 시 최신 날짜를 고르도록 `max(w, key=lambda x: (x[1], x[0]))`로 변경하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/expect.py:90-115",
+    "issue": "`replay(2026)`이 2026년 첫 거래일(`idx0`)부터 돌면서 52주 고점은 2025년까지 조회하므로, 2025년 고점에서 이미 -20% 아래로 내려온 채 2026년을 시작한 종목이 첫 거래일에 즉시 발동 후 `break`됩니다. 이로 인해 `weeks`가 실제보다 부풀려져 `within8`이 왜곡되고, 정작 2026년에 새 고점 후 -20% 빠진 사건은 누락됩니다. 미발동 분기(110줄)는 `ytd_hi = max(yr)`(2026년 고점)을 써 기준도 어긋나며, 103·111줄이 `year` 이후 연도 데이터까지 읽습니다.",
+    "suggest": "'2026년 고점 뒤 -20%'가 목적이라면 고점 탐색을 `rows[idx0:i + 1]`(또는 `hi_d[:4] == str(year)`)로 제한하고, 루프 상한을 `idx0 + len(yr)`로 닫으며 111줄도 `rows` 대신 `yr`을 사용하세요. 2025년 말 고점에서 이어진 2026년 첫 돌파를 포함하려는 의도라면 `idx0 - 1` 시점에 이미 -20% 이하인 고점은 제외하고 신규 돌파만 집계하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/runner/jobs.json:5804-5808",
+    "issue": "`thesis-cards` 잡에서 `note`만 수정되고 `commit.paths`는 변경되지 않았습니다. 기존 `commit.paths`가 `thesis/ai.json` 등 개별 파일이나 `thesis/*.json`으로 지정돼 있다면, `cards.py`가 기록한 `thesis/alerts.jsonl`이 커밋되지 않아 경보 이력이 유실되고 매 실행마다 `SEEN` 중복 방지가 무력화됩니다.",
+    "suggest": "`core/runner/jobs.json`의 `thesis-cards` 잡 `commit.paths`를 확인해 `thesis/alerts.jsonl`(또는 디렉터리 `thesis/`)이 포함돼 있지 않다면 추가하세요.",
+    "severity": "high",
+    "confidence": 80
+   },
+   {
+    "where": "core/thesis/cards.py:217",
+    "issue": "`far = c['touched'] == 0 and c['near'] == 0` 조건만 사용하면 피드 장애 등으로 축의 모든 지표가 '자료 없음'(`missing == len(st)` 또는 지표 0개)일 때도 `far`가 `True`가 되어, 논리 카드가 '멀음'이라며 잘못된 괴리 경보를 울립니다.",
+    "suggest": "`far = c['touched'] == 0 and c['near'] == 0 and st.count('멀음') > 0`(또는 `c['missing'] < len(st)`)으로 바꿔 실제로 '멀음' 판정 지표가 1개 이상 있을 때만 괴리 경보를 허용하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/expect.py:77-87,95, core/thesis/cards.py:218,226-245",
+    "issue": "`gap_alerts()`가 `([etf] if etf else []) + list(watch)`를 중복 제거 없이 돌고, 경보 생성 후 `seen`에 추가하지 않습니다(게다가 `SEEN`이 빈 집합이면 `seen = seen or set()`이 새 지역 집합을 만듭니다). 축 ETF가 `watch`에 중복돼 있거나 두 축이 같은 종목을 감시할 경우, 같은 날 `alerts.jsonl`에 동일 경보가 여러 줄 기록됩니다. `replay()` 95줄도 `etf`가 `watch`에 있으면 `summary.n`·`fired`에 이중 집계됩니다.",
+    "suggest": "`seen = set() if seen is None else seen`으로 고치고 경보 추가 직후 `seen.add((s, hi_d))`로 갱신하세요(축별 경보를 따로 남길 의도라면 `SEEN` 키를 `(axis, sym, peak)`로 통일). `gap_alerts()`와 `replay()` 모두 `dict.fromkeys(([etf] if etf else []) + list(watch))`로 종목 목록을 중복 제거하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/thesis/cards.py:214-221",
+    "issue": "`expect_break()`와 `gap_alerts()`가 하나의 `try` 블록에 묶여 있어 `gap_alerts()`에서 예외가 나면 정상 계산된 `c['expect_break']`까지 '자료 없음'으로 덮어씁니다. 또 예외 메시지나 `stderr` 로그 없이 `type(e).__name__`만 `note`에 남겨 장애 원인 파악이 어렵습니다.",
+    "suggest": "`expect_break()`와 `gap_alerts()`를 별도 `try` 블록으로 분리하고, 예외 발생 시 `sys.stderr`에 축과 오류 요약(`type(e).__name__`, 메시지)을 남기도록 수정하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/thesis/expect.py:34-37,63,72,106,111",
+    "issue": "`closes()`가 `close is not None`만 확인하므로 종가에 `0`·음수·`NaN`이 섞이면 `now / lo`, `rows[-1][1] / hi`, `v / hi`에서 `ZeroDivisionError`나 잘못된 값이 나옵니다. 또한 `prices.get_daily` 반환값이 날짜 오름차순이 보장되지 않으면 슬라이싱(`rows[-HIGH_WIN:]`, `rs[-1]`)이 조용히 오동작합니다. 덧붙여 `drawdown()`은 소수 첫째 자리 반올림 후 `-20.0`과 비교해 `-19.96%`에서 발동하는 반면 `replay()`는 반올림 전 값으로 비교해 경계 판정이 불일치합니다.",
+    "suggest": "`closes()`에서 `v = float(x['close'])`가 유한 양수(`math.isfinite(v) and v > 0`)인 행만 남기고 날짜 오름차순(`sorted(..., key=lambda x: x[0])`)으로 정렬하세요. `drawdown()`과 `replay()`의 `-20.0%` 비교도 둘 다 반올림 전 원값 기준으로 통일하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/expect.py:79-83,34-37,145-155",
+    "issue": "`gap_alerts()`가 `card_far`가 `False`일 때도 모든 `watch` 종목의 시세를 단건씩(`prices.get_daily([sym])`) 조회한 뒤 83줄에서 건너뜁니다. 또한 `expect.py replay` 실행 시 시세 풀 경로 오류 등으로 전 종목이 '자료 없음'이어도 종료 코드 0으로 빈 결과 파일을 그대로 커밋합니다.",
+    "suggest": "`gap_alerts()` 첫 줄에 `if not card_far: return []`를 두고, `replay()`/`cards.py`에서는 대상 종목 전체를 `prices.get_daily(syms, allow_fetch=False)` 한 번으로 배치 조회해 넘기세요. `replay` CLI는 모든 행이 `'자료 없음'`이면 `sys.exit(1)`로 실패시켜 빈 결과 커밋을 막으세요.",
+    "severity": "low",
+    "confidence": 88
+   }
+  ]
+ }
+}
