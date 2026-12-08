@@ -1,0 +1,99 @@
+{
+ "id": "20261209-so-code-역할시험",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-so-code-역할시험",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-09T07:26:08+09:00",
+ "finished": "2026-12-09T07:29:08+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "6과목 역할 시험·블라인드 채점·새 모델 감지 흐름은 전반적으로 깔끔하지만, 기존 모델 실패·미완료 실행에서도 배치표를 덮어쓰는 버그, `score_longread`의 미응답 만점 우회, `codex_models`의 정규식 오탐 및 공개 저장소 민감정보 기록 위험 등 실제로 깨질 지점이 여러 곳 있습니다.",
+  "items": [
+   {
+    "where": "core/tools/role_trial.py · run_trial (배치표 반영 및 incomplete 처리)",
+    "issue": "기존 primary 모델(`cur_ids`)이 오류·시간 한도·할당량 상한으로 점수가 없을 때 `cur_score = max([...] or [0])`가 0이 되어, 살아남은 아무 모델(1점이어도)이 0.5점 이상 앞선 것으로 판정돼 `routing.json`의 primary를 덮어씁니다. 또한 시간 한도(`incomplete`)나 제미나이/API 상한으로 일부만 돈 실행에서도 `--apply`면 즉시 배치표를 바꿉니다.",
+    "suggest": "현재 primary 중 `ok`에 점수가 있는 항목이 없으면 비교 불가로 보고 `continue`로 건너뛰고, `incomplete`이거나 `guard.gem_stop`·API 상한으로 중단된 실행에서는 `--apply`라도 `routing.json` 반영을 보류하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/role_trial.py · score_longread",
+    "issue": "`if part != 'digest' and not got and not any((data or {}).get(p) for p in ('nvda', 'nvda_claims')): continue`가 자료 2 제공 여부를 실행 상태가 아니라 모델의 답으로 판별합니다. 자료 2가 정상 제공됐는데 모델이 `nvda`·`nvda_claims`를 비워 내면 해당 문항이 채점에서 통째로 빠져 `digest`만으로 만점을 받을 수 있습니다. 또 `nvda_claims`는 정답이 `False`일 때 모델이 엉뚱한 문자열을 내도 참 목록에 없으면 정답으로 채점됩니다.",
+    "suggest": "`prompts()`에서 자료 2 포함 여부(`has_nvda`)를 함께 반환해 `score_longread(data, has_nvda)`로 전달하고 `not has_nvda`일 때만 `nvda`·`nvda_claims`를 건너뛰세요. `nvda_claims`는 bool 또는 명시적 참(`true/참/yes`)·거짓(`false/거짓/no`)만 인정하고 그 외 값은 오답 처리하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/runner/peer_models_watch.py · codex_models, main (CODEX_RAW 기록)",
+    "issue": "1) `~/.codex/*model*.json` 원문 전체에 `o[0-9][a-z0-9.\\-]*|codex-[a-z0-9.\\-]+` 정규식(`re.I`)을 돌려 토크나이저명(`o200k_base`), 설명 문구(`codex-based` 등), 마침표로 끝나는 토큰(`gpt-5.`)이 새 모델명으로 잘못 잡혀 대기열과 `hq` 편지를 오염시킵니다. CLI 조회가 성공해도 캐시 파일을 무조건 합칩니다. 2) `tries`의 `head`가 `'token'` 문자열만 걸러내어 CLI 오류/디버그 출력에 `key`·`secret`·`bearer`·`sk-`·계정 이메일 등이 섞이면 공개 허브의 `core/ops/codex_models.json`에 그대로 커밋될 위험이 있습니다.",
+    "suggest": "캐시 파일은 CLI 조회가 실패했을 때만 보조로 쓰고, 정규식 대신 `json.load()`로 실제 모델 ID 필드(`id`/`slug`/`model` 등)만 추출하세요. CLI 출력 정규식도 끝의 `.`/`-`를 제외하고 `o[1-9](?:-[a-z0-9-]+)?` 등으로 좁히세요. `codex_models.json`에는 원문 `head`를 빼거나 `key|secret|auth|bearer|sk-|password|email`을 함께 마스킹·제외하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/role_trial.py · gpt_call, ask, lanes",
+    "issue": "`gpt_call`이 프롬프트를 CLI 인자로 직접 넘기는데(`codex exec ... prompt`), `longread`는 `digest.md`와 SEC NVIDIA 8-K 전문을 합쳐 리눅스 단일 인자 한도(`MAX_ARG_STRLEN`, 128KB)를 넘겨 `OSError(E2BIG)`로 실패할 수 있습니다. 게다가 `gpt_call`과 `ask`의 gpt 분기는 `OSError`를 잡지 않고 `lanes` 스레드에도 예외 처리가 없어, 예외 한 번에 해당 회사 스레드가 조용히 죽고 남은 과목이 모두 누락됩니다.",
+    "suggest": "`codex exec` 호출 시 프롬프트를 인자 대신 stdin(`input=prompt`, 필요 시 `-` 인자)으로 전달해 128KB 한도를 피하고, `gpt_call`과 `lanes` 스레드 루프에서 일반 `Exception`을 잡아 오류로 기록·저장하도록 바꾸세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/role_trial.py · cmd_queue, run_trial, first_done",
+    "issue": "1) `cmd_queue`가 `r['incomplete']`이거나 상한 중단으로 덜 끝난 경우에도 큐 파일에 `done`을 기록해 재실행(이어하기)이 막힙니다. 2) `run_trial`은 `label == 'first'`일 때만 이전 날짜 실행 디렉터리를 재사용하고 `queue`/`run`은 자정이 지나면 새 `rid`를 만들어 기존 답을 재사용하지 못합니다(`first`도 `old[0]`을 써서 `first_done`의 `fs[-1]`과 방향이 반대). 3) 블라인드 채점이 시간 한도로 중단되면 `row[c]['why']`가 `'채점 없음'`이거나 일부 채점자만 반영돼 `incomplete`가 `False`로 잘못 판정됩니다.",
+    "suggest": "`incomplete` 계산에 `_grade_*.json`의 `skip == '시간 한도'` 여부도 포함하고, `cmd_queue`는 `not r['incomplete']`이거나 `attempt >= 3`일 때만 `done`을 기록하세요. `runs/*-<slug>` 재사용은 `queue`에도 적용하고 `old[-1]`(최신)로 통일하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/role_trial.py · score_longread, score_code, score_web, run_trial (점수 집계)",
+    "issue": "모델이나 채점자가 JSON 배열(`[...]`)·문자열 등 `dict`가 아닌 유효 JSON을 반환하면 `(data or {}).get(...)` 또는 `got.get(k)`에서 `AttributeError`가 나 결과 저장·보고·편지 작성 직전에 프로세스가 통째로 죽습니다.",
+    "suggest": "각 `score_*` 함수와 블라인드·`korean`·`judgment` 채점 진입부에서 `isinstance(data, dict)`(및 하위 `got` dict 여부)를 검사해 형식이 어긋난 답은 `error`나 최저점으로 안전하게 처리하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/role_trial.py · score_code",
+    "issue": "`for i, x in enumerate(items)`에서 이미 다른 버그와 매칭된 `i in used`를 건너뛰지 않아 항목 하나(특히 `file`이 비어 `same=True`인 항목)가 여러 버그 정답으로 중복 인정됩니다. 또한 `same and (near or kw)` 조건이라 줄 번호만 ±1 이내면 엉뚱한 지적도 정답 처리됩니다.",
+    "suggest": "`if i in used: continue`를 추가해 1:1 매칭으로 제한하고, `file`이 비어 있을 때 모든 파일에 매칭되지 않게 하거나 `near` 단독 일치 대신 파일 일치 + 키워드(또는 더 좁은 근거)를 함께 확인하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/role_trial.py · agy_weekly_left / core/runner/peer_models_watch.py · agy_models, codex_models",
+    "issue": "1) 세 함수 모두 `cwd=tempfile.mkdtemp()`를 생성한 뒤 삭제하지 않아 실행할 때마다 `/tmp`에 빈 디렉터리가 누적됩니다. 2) `peer_models_watch.py`가 `core/agents/tasks/run.py`의 `agy_cmd`·환경 정리 로직을 중복 구현해 추후 어긋날 수 있고, `agy_weekly_left`는 `stdin=subprocess.DEVNULL`이 빠져 비대화형 실행 시 멈출 수 있습니다. 3) `agy_models`가 `r.returncode`를 확인하지 않고 `r.stderr`까지 파싱해 오류 메시지에 모델명이 나오면 목록으로 오인합니다.",
+    "suggest": "세 곳 모두 `with tempfile.TemporaryDirectory() as td:`를 사용하고, `peer_models_watch.py`도 `run.py`의 `agy_cmd`를 재사용하며 `agy_weekly_left`에 `stdin=subprocess.DEVNULL`을 추가하세요. `agy_models`는 `r.returncode == 0`일 때 `r.stdout`만 파싱하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/role_trial.py · runmod, LOCK, nvda_text",
+    "issue": "1) 모듈 전역 `LOCK`이 선언만 되고 쓰이지 않으며, `lanes`에서 `gemini`와 `gpt` 스레드가 동시에 `runmod()`를 호출할 때 전역 `_RUN` 지연 초기화가 경합합니다. 2) `nvda_text()`가 고정 파일명(`role_trial_nvda.txt`)에 비원자적으로 쓰고 존재 여부만 확인해, 쓰기 중단 시 빈 파일이 남거나 향후 `nvda.json`이 다른 분기 공시로 바뀌어도 옛 캐시를 계속 읽습니다.",
+    "suggest": "`runmod()`의 `_RUN` 초기화를 `with LOCK:`으로 보호(또는 `lanes` 전에 선로드)하고, `nvda_text()` 캐시 파일명에 `spec['url']` 또는 `sha256_text[:8]` 해시를 포함해 비어 있지 않을 때만 `.tmp` + `os.replace`로 저장하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/runner/peer_models_watch.py · main, codex_models",
+    "issue": "`KNOWN`(`peers_known.json`)과 `CODEX_RAW`(`codex_models.json`)를 저장할 때 부모 디렉터리 생성(`os.makedirs`)과 원자적 쓰기(`.tmp` + `os.replace`)가 없어 디렉터리가 없으면 예외가 나고, 쓰기 도중 중단되면 `peers_known.json`이 깨져 다음 실행에서 기존 모델 목록을 전부 잃습니다. 또 `codex_models`의 두 `glob` 패턴(`models_cache*.json`, `*model*.json`)이 같은 파일을 중복 탐색합니다.",
+    "suggest": "`role_trial.py`의 `jsave`처럼 `os.makedirs` + `with open(..., '.tmp')` + `os.replace`로 원자 저장하고, 캐시 파일 목록은 `sorted(set(...))`로 중복을 제거하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/role_trial.py · run_trial (GPT 만료 후 후보, until_gpt 정리, both: 비교)",
+    "issue": "1) `GPT_LAST` 이후 `gpt:` 후보로 `run`/`queue`를 호출하면 `contestants`에서 후보 자신만 빠진 채 기존 모델끼리 유료 시험을 그대로 실행합니다. 2) `primary`가 `gpt`에서 타사 모델로 바뀌어도 `cur['until_gpt']` 필드가 그대로 남습니다. 3) `both:gpt+gemini:...` 자리에서 `cur_score`를 `gpt`와 `gemini` 중 최댓값으로 잡고 전체 1등(`win`)만 보므로, 새 제미나이 모델이 기존 제미나이보다 0.5점 넘게 높아도 `gpt`나 `claude`가 더 높으면 제미나이 교체가 일어나지 않습니다.",
+    "suggest": "`candidate`가 `gpt:`이고 `not gpt_open()`이면 시험을 시작하지 말고 즉시 반환하세요. `primary` 교체 시 새 승자가 `gpt:`가 아니면 `cur.pop('until_gpt', None)`으로 지우세요. `both:` 자리는 기존 제미나이 참가자와 제미나이 참가자 최고점을 직접 비교하도록 분리하세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
