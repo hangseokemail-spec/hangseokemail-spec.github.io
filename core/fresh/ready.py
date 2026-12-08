@@ -243,6 +243,17 @@ def bridge_items():
 
 
 ROOT_REPO = 'hangseokemail-spec.github.io'
+BRIEF_START = '2026-12-08'
+
+
+def brief_items():
+    # 석스 브리프 공개(화~토 08:30, 창간호 12/8만 마감 12:00 — core/brief/CONTRACT.md 5절)
+    due = '12:00' if D == BRIEF_START else '08:30'
+    hub = raw(ROOT_REPO, 'core/brief/hub.json') or {}
+    ok = hub.get('date') == D
+    if not ok and NOW < at(due) + dt.timedelta(minutes=5):
+        return   # 마감+5분 전에는 아직 안 나왔어도 문제로 치지 않음
+    item('brief_pub', '석스 브리프 발행', due, 'ok' if ok else 'missing', f'hub.json {hub.get("date")} {hub.get("label", "")}'.strip(), None, None)
 
 
 def retry(path):
@@ -393,8 +404,11 @@ def main():
     judge_items()
     content_items()
     if '--audit' in args:
-        paper_published()
-        bridge_items()
+        if D >= BRIEF_START:   # 12/8 석스 브리프 전환 — 옛 Paper·Bridge는 내지 않으니 브리프 공개만 본다(RUNBOOK 맨 위 결정)
+            brief_items()
+        else:
+            paper_published()
+            bridge_items()
     path = os.path.join(HERE, f'ready-{D}.json')
     rep = {'date': D, 'us_date': U.isoformat(), 'us_close_kst': US_CLOSE.strftime('%H:%M'), 'edition': EDITION,
            'made': NOW.strftime('%Y-%m-%d %H:%M KST'), 'items': ITEMS}
