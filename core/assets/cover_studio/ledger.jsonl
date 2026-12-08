@@ -1,2 +1,3 @@
 {"at":"2026-12-07T20:48+09:00","app":"끝 잔액","balance_after":4764.59,"note":"첫 기준 잔액 — 요청 없음"}
 {"at":"2026-12-08T06:17+09:00","app":"끝 잔액","balance_after":4764.59,"note":"Paper 요청 없음(06:15까지 hf_requests.json 안 옴) · 대기 요청 없음 · 그림실 밖 사용 0"}
+{"at": "2026-12-08T10:42+09:00", "app": "brief", "purpose": "석스 브리프 고정 표지(가판대 카드용) 2장", "job_ids": ["968c6ed3-8153-4450-baa2-c1b39865d77e", "e8f3e021-f709-4c6d-b509-7cda4f155d15"], "credits": 4.0, "balance_before": 4764.59, "balance_after": 4760.59, "by": "수신기", "note": "그림실 밖 사용 0"}

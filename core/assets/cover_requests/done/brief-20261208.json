@@ -1,0 +1,23 @@
+{
+ "app": "brief",
+ "items": [
+  {
+   "id": "c1",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MgicSGgBwV8fylUrrgMSoP0v6o/hf_20261208_014018_968c6ed3-8153-4450-baa2-c1b39865d77e.png",
+   "job_id": "968c6ed3-8153-4450-baa2-c1b39865d77e",
+   "credits": 2
+  },
+  {
+   "id": "c2",
+   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3MgicSGgBwV8fylUrrgMSoP0v6o/hf_20261208_014018_e8f3e021-f709-4c6d-b509-7cda4f155d15.png",
+   "job_id": "e8f3e021-f709-4c6d-b509-7cda4f155d15",
+   "credits": 2
+  }
+ ],
+ "model": "gpt_image_2_6 high 2k 3:4",
+ "at": "2026-12-08T10:42+09:00",
+ "balance_before": 4764.59,
+ "balance_after": 4760.59,
+ "by": "신호 수신기(그림실 즉시 손)",
+ "note": "두 장 다 완료. 수신기 세션은 cloudfront를 못 받아 눈으로 보지 않음 — 전략실이 고를 때 확인. 저장은 요청 note대로 icons/brief-cover.jpg(3:4, 300KB 안)"
+}
