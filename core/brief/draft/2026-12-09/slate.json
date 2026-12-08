@@ -1,0 +1,234 @@
+{
+ "ed": "2026-12-09",
+ "items": [
+  {
+   "card": "cl:2026-12-09:nvda-10q-wed",
+   "title": "엔비디아 재무팀은 늦어진 10-Q를 미국 시간 수요일에 내겠다는 목표로 서두르고 있고 위험 고지 문구가 바뀔 수 있다는 보도가 나왔지만, 이사회 일부는 다시 미루는 안도 검토해 제출일 자체가 이번 주 최대 변수다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 95,
+   "conf": 78,
+   "research": true,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 1
+  },
+  {
+   "card": "cl:2026-12-09:us-tech-selloff-1207",
+   "title": "엔비디아 회계 불확실성과 테슬라 합병 무산이 겹친 12/7 장에서 나스닥이 이틀 연속 크게 빠졌고, 반도체 지수는 4% 급락해 기술 하드웨어가 하락을 이끌었다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "macro",
+   "thr": [
+    "sector-rotation",
+    "win-macro"
+   ],
+   "score": 88,
+   "conf": 90,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "rank": 2
+  },
+  {
+   "card": "cl:2026-12-09:openai-rev-stall",
+   "title": "WSJ는 오픈AI 매출 연환산이 두 달째 약 500억 달러에 멈춰 내부 목표를 20% 밑돈다고 보도했고, CFO는 3분기 매출 100억 달러·전년비 140~150% 성장을 들어 반박했지만 분기 합계와 연환산을 바꿔 말했다는 지적이 붙었다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization"
+   ],
+   "score": 86,
+   "conf": 75,
+   "research": true,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 3
+  },
+  {
+   "card": "cl:2026-12-09:nvda-china-secret-2020",
+   "title": "CBS는 중국 공시 자료를 근거로 엔비디아가 2020년 중국 정부와 비밀 합의를 맺어 국유 기업들이 미국 수출 통제를 피해 칩 수천 개를 사게 도왔다고 보도해, 수출 통제 위반 쟁점이 새로 붙었다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "export-control"
+   ],
+   "score": 85,
+   "conf": 62,
+   "research": true,
+   "desk": "축-semi",
+   "why": "score",
+   "rank": 4
+  },
+  {
+   "card": "cl:2026-12-09:oracle-loan-sale",
+   "title": "뉴멕시코 오라클 데이터센터에 180억 달러를 빌려준 20여 개 은행 일부가 대출 매각을 알아보고 있다 — 인허가가 막히고 오라클이 임대료 지급 시작을 늦출 수 있다고 알리면서다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 82,
+   "conf": 75,
+   "research": true,
+   "desk": "창문-2",
+   "why": "score",
+   "rank": 5
+  },
+  {
+   "card": "cl:2026-12-09:tsla-spacex-fallout",
+   "title": "테슬라·스페이스X 합병 협상은 테슬라에 10~30% 프리미엄을 얹는 안까지 갔다가 가치 산정 이견으로 끝났고, 테슬라는 10% 넘게 빠진 반면 합병의 득이 작다고 봐 온 쪽은 오히려 결렬을 다행으로 본다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 80,
+   "conf": 88,
+   "research": false,
+   "desk": "창문-2",
+   "why": "score",
+   "rank": 6
+  },
+  {
+   "card": "cl:2026-12-09:state-dept-hack",
+   "title": "미 국무부의 해외 결제 시스템(SHIFTS)이 약 2주 전 해킹당해 아직 멈춰 있고, 몇 주 전 농무부 지급 시스템 침해에 이어 연방 기관 결제망이 잇달아 뚫렸다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": "policy",
+   "thr": [
+    "security-platform",
+    "win-policy"
+   ],
+   "score": 78,
+   "conf": 85,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "score",
+   "rank": 7
+  },
+  {
+   "card": "cl:2026-12-09:shutdown-troops-threat",
+   "title": "임시예산이 11일 끝나는데 이란전 예산을 두고 양당이 맞서 12일 0시 셧다운 가능성이 커졌고, 트럼프는 셧다운이 오면 아시아·유럽(우크라이나·나토 포함)·아프리카에서 병력을 빼겠다고 압박했다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "policy",
+   "thr": [
+    "win-policy",
+    "win-geo"
+   ],
+   "score": 78,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "rank": 8
+  },
+  {
+   "card": "cl:2026-12-09:iran-hormuz-tankers",
+   "title": "이란이 카타르 LNG 운반선을 공격했다는 카타르 규탄이 나오고 호르무즈 동쪽에서 유조선이 기뢰에 맞아 불이 나, 봉쇄 속 해상 에너지 운송 위험이 다시 커졌다 — 이란은 연료를 아끼려 수요일을 임시 공휴일로 정했다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "win-geo",
+    "win-energy"
+   ],
+   "score": 76,
+   "conf": 80,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "rank": 9
+  },
+  {
+   "card": "cl:2026-12-09:coreweave-old-gpu-price",
+   "title": "코어위브 CFO는 구형 암페어·호퍼 GPU 가격이 전분기보다 30~50% 올랐고 확인된 수요가 남은 2027년 용량의 10배라고 밝혀, 설비투자 하향 흐름과 반대되는 현장 신호를 냈다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 76,
+   "conf": 70,
+   "research": true,
+   "desk": "축-semi",
+   "why": "score",
+   "rank": 10
+  },
+  {
+   "card": "cl:2026-12-09:nvda-board-lawsuit",
+   "title": "젠슨 황을 CEO 자리에 다시 앉힌 엔비디아 이사회가 소송을 당하면서 사생활 논란이 공시 지연에 이어 지배구조 다툼으로 번졌다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 75,
+   "conf": 70,
+   "research": true,
+   "desk": "축-cyber",
+   "why": "score",
+   "rank": 11
+  },
+  {
+   "card": "cl:2026-12-09:bofa-ai-early-peak",
+   "title": "BofA는 토큰 사용량이 급증하는데도 토큰 값이 여름 뒤 절반으로 떨어져 AI 매출이 6월 말 이후 사실상 정체했다며, 설비투자 정점이 예상보다 일찍 올 수 있다고 경고했다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "score": 74,
+   "conf": 70,
+   "research": true,
+   "desk": "축-ai",
+   "why": "score",
+   "rank": 12
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  "편집 진행 05:50 — 축-ai 6건 몰림을 기자당 2~3건으로 나눔(10→축-semi, 11→축-cyber, 5→창문-2)"
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상."
+}
