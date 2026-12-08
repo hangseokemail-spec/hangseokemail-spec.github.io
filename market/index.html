@@ -136,6 +136,19 @@ button{font:inherit}
 .mcv.cv-fb *,.mcv .cv-overlay{display:none}
 .foldbtn{padding:5px 12px;border:0;border-radius:999px;background:none;color:var(--link);font-size:13.5px;font-weight:600;cursor:pointer}
 .foldbtn:hover{text-decoration:underline}
+/* 내 순서 바꾸기(2026-12-08 — 이 기기에만 저장) */
+.ordbtn{font-size:13.5px;font-weight:600;white-space:nowrap}
+.tabnote .edhint{margin-right:4px}
+.pillbtn{margin-left:10px;padding:5px 16px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.board.editing .card{box-shadow:0 0 0 2px rgba(0,113,227,.28),0 2px 14px rgba(0,0,0,.04);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board.editing .card:hover,.board.editing .card:active{transform:none}
+.board.editing .card:hover .cv{transform:none}
+.board.editing .card.dragging{opacity:.5;box-shadow:0 0 0 2px var(--blue)}
+.edc{position:absolute;left:50%;bottom:8px;z-index:7;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(29,29,31,.84);transform:translateX(-50%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.edc .mv,.edc .grip{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.edc .mv:hover{background:rgba(255,255,255,.16)}
+.edc .grip{font-size:17px;cursor:grab;touch-action:none}
+@media (max-width:600px) and (orientation:portrait){.edc{bottom:6px}.edc .mv,.edc .grip{width:30px;height:30px}.edc .mv{transform:rotate(90deg)}}
 @media (max-width:600px) and (orientation:portrait){.subs{margin-top:10px}.sub{padding:5px 12px;font-size:13px}.fold{margin-top:14px}}
 .empty{margin:60px 0 20px;text-align:center;font-size:17px;color:var(--mute)}
 
@@ -355,6 +368,6 @@ footer a{color:#424245}
   <span>파란 점은 아직 안 연 새 호예요. 이 기기에서 가판대를 거쳐 연 것만 기억해요. <a href="#" id="forget">읽음 기록 지우기</a></span>
   <span id="checked"></span>
 </footer>
-<script src="hub.js?v=1208a" defer></script>
+<script src="hub.js?v=1208o" defer></script>
 </body>
 </html>

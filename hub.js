@@ -1325,6 +1325,113 @@
       .sort((x, y) => (y.f - x.f) || (x.f && y.f ? y.a.localeCompare(x.a) : 0) || (y.n - x.n) || (x.b - y.b))
       .map((x) => x.c);
   }
+  /* ---------- 내 순서 (2026-12-08 석스님 "앱 순서 내가 옮길 수 있도록 … 사람마다 보는 순서가 다를 수도") ---------- */
+  // 탭마다 보는 사람이 정한 순서를 이 기기에만 적는다(서버로 안 보냄). 정해 두면 그 탭은 자주 쓴 순서 대신 이 순서 — 앞 6장이 카드, 나머지는 접힌 목록.
+  // 순서에 없는 새 앱은 added 7일 동안 맨 앞, 그 뒤엔 맨 뒤. '기본 순서로'를 누르면 지운다.
+  const ORDSTORE = 'seoks-hub-order-v1';
+  function ordLoad() { try { return JSON.parse(localStorage.getItem(ORDSTORE)) || {}; } catch (err) { return {}; } }
+  function ordSave(o) { try { localStorage.setItem(ORDSTORE, JSON.stringify(o)); } catch (err) { /* 저장 못 하는 브라우저면 이번 화면에서만 */ } }
+  const myOrder = (tid) => { const o = ordLoad()[tid]; return Array.isArray(o) && o.length ? o : null; };
+  function applyMine(mine, cards) {
+    const pos = (sid) => { const i = mine.indexOf(sid); return i >= 0 ? i : addedFresh(sid) ? -1 : 1000; };
+    const r = cards.map((c, i) => ({ c, i })).sort((x, y) => pos(x.c.dataset.sid) - pos(y.c.dataset.sid) || x.i - y.i).map((x) => x.c);
+    r.forEach((c, i) => { c.style.order = i; });
+    return r;
+  }
+  const sidsOf = (cards) => [...new Set(cards.map((c) => c.dataset.sid))];
+  function defaultOrder(t, cards) {
+    const ord = t && t.order;
+    if (t && Array.isArray(t.subs) && t.subs.length) return rankCards(cards, ord);
+    if (Array.isArray(ord)) { const ix = (c) => { const i = ord.indexOf(c.dataset.sid); return i < 0 ? 99 : i; }; return cards.map((c, i) => ({ c, i })).sort((x, y) => ix(x.c) - ix(y.c) || x.i - y.i).map((x) => x.c); }
+    return cards.slice();
+  }
+  const tabCards = () => [...document.querySelectorAll('#grid .card')].filter((c) => !c.hidden);
+  state.edit = null; state.editList = null;
+  function startEdit() {
+    const t = (state.tabs || []).find((x) => x.id === state.tab);
+    if (!t || t.id === 'new') return;
+    const cards = [...document.querySelectorAll('#grid .card')].filter((c) => c.dataset.absent !== '1' && (t.id === 'all' ? !c.dataset.extra : c.dataset.tab === t.id))
+      .map((c, i) => ({ c, i })).sort((x, y) => (+x.c.style.order || 0) - (+y.c.style.order || 0) || x.i - y.i).map((x) => x.c);
+    state.edit = t.id; state.editList = sidsOf(cards);
+    showTab(t.id);
+  }
+  function endEdit() { state.edit = null; state.editList = null; showTab(state.tab); }
+  function saveEdit() { const o = ordLoad(); o[state.edit] = state.editList.slice(); ordSave(o); }
+  function resetEdit() {
+    const o = ordLoad(); delete o[state.edit]; ordSave(o);
+    const t = (state.tabs || []).find((x) => x.id === state.edit);
+    state.editList = sidsOf(defaultOrder(t, tabCards()));
+    showTab(state.edit);
+  }
+  function moveBy(sid, d) {
+    const L = state.editList, i = L.indexOf(sid), j = i + d;
+    if (i < 0 || j < 0 || j >= L.length) return;
+    [L[i], L[j]] = [L[j], L[i]];
+    saveEdit(); applyMine(L, tabCards()); equalizeSoon();
+  }
+  function paintEdit() {
+    $('#subs').hidden = true; $('#fold').hidden = true;
+    $('#main').classList.add('editing');
+    const cards = tabCards();
+    applyMine(state.editList, cards);
+    cards.forEach((c) => {
+      const w = $('.cvwrap', c);
+      if (!w || $('.edc', w)) return;
+      w.insertAdjacentHTML('beforeend', '<span class="edc"><button type="button" class="mv" data-mv="-1" aria-label="앞으로">‹</button><span class="grip" role="img" aria-label="끌어서 옮기기">⠿</span><button type="button" class="mv" data-mv="1" aria-label="뒤로">›</button></span>');
+    });
+  }
+  function clearEdit() {
+    const m = $('#main'); if (m) m.classList.remove('editing');
+    document.querySelectorAll('#grid .edc').forEach((e) => e.remove());
+  }
+  function bindEdit() {
+    const grid = $('#grid');
+    // 고치는 동안 카드를 눌러도 앱이 열리지 않게(화살표만 받는다)
+    grid.addEventListener('click', (e) => {
+      if (!state.edit) return;
+      const card = e.target.closest('.card'); if (!card) return;
+      e.preventDefault(); e.stopPropagation();
+      const b = e.target.closest('[data-mv]');
+      if (b) moveBy(card.dataset.sid, +b.dataset.mv);
+    }, true);
+    grid.addEventListener('dragstart', (e) => { if (state.edit) e.preventDefault(); });
+    let drag = null;
+    grid.addEventListener('pointerdown', (e) => {
+      if (!state.edit || e.button > 0) return;
+      const card = e.target.closest('.card');
+      if (!card || e.target.closest('[data-mv]')) return;
+      const grip = e.target.closest('.grip');
+      if (e.pointerType !== 'mouse' && !grip) return; // 손가락은 손잡이로만 끈다(카드 위는 화면 내리기)
+      e.preventDefault();
+      drag = { sid: card.dataset.sid, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+      try { (grip || card).setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        drag.on = true;
+        document.querySelectorAll('#grid .card').forEach((c) => c.classList.toggle('dragging', c.dataset.sid === drag.sid));
+      }
+      e.preventDefault();
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      const tc = under && under.closest('#grid .card');
+      const L = state.editList;
+      if (tc && tc.dataset.sid !== drag.sid && L) {
+        const to = L.indexOf(tc.dataset.sid);
+        if (to >= 0) { L.splice(L.indexOf(drag.sid), 1); L.splice(to, 0, drag.sid); applyMine(L, tabCards()); saveEdit(); }
+      }
+      if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
+    }, { passive: false });
+    const drop = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      document.querySelectorAll('#grid .card.dragging').forEach((c) => c.classList.remove('dragging'));
+      drag = null; equalizeSoon();
+    };
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.edit) endEdit(); });
+  }
   function rowCap() { // 이 기기에서 카드 한 줄에 들어가는 장 수
     if (LIST_MODE.matches || HCARD.matches) return 4;
     const board = $('#main'); if (!board) return 6;
@@ -1338,15 +1445,16 @@
     if (!box || !fold) return;
     box.hidden = true; fold.hidden = true; box.innerHTML = ''; fold.innerHTML = '';
     if (!t) return false;
+    const mine = t.id !== 'new' ? myOrder(t.id) : null; // 보는 사람이 정한 순서가 있으면 그 순서(자주 쓴 순서보다 먼저)
     if (!Array.isArray(t.subs) || !t.subs.length) { // 갈래 없는 탭('전체'·'오늘' 포함)도 6장 넘으면 나머지는 접는다(2026-12-04 선생님 "가판대 전체에서 보여지는 건 6개까지만")
-      const vis = cards.slice().sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
+      const vis = mine ? applyMine(mine, cards) : cards.slice().sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
       return foldRest(t, vis, MAXSHOW);
     }
     const cur = t.subs.some((g) => g.id === state.sub[t.id]) ? state.sub[t.id] : 'all';
     box.innerHTML = [{ id: 'all', name: '전체' }, ...t.subs].map((g) => `<button type="button" class="sub" data-sub="${esc(g.id)}" aria-pressed="${g.id === cur}">${esc(g.name)}</button>`).join('');
     box.hidden = false;
     box.querySelectorAll('.sub').forEach((b) => b.addEventListener('click', () => { state.sub[t.id] = b.dataset.sub; showTab(t.id); }));
-    const ranked = rankCards(cards, ord);
+    const ranked = mine ? applyMine(mine, cards) : rankCards(cards, ord);
     ranked.forEach((c, i) => { c.style.order = i; });
     if (cur !== 'all') {
       const ids = (t.subs.find((g) => g.id === cur) || {}).ids || [];
@@ -1428,15 +1536,22 @@
         markSeen(visible().filter((p) => state.items[p.id] && state.items[p.id].key).map((p) => p.id));
         paintRead(); showTab('new');
       });
+    } else if (state.edit && state.edit === state.tab) {
+      el.innerHTML = '<span class="edhint">손잡이 ⠿를 끌거나 화살표로 자리를 바꿔요 · 이 기기에만 저장돼요</span><button class="textbtn" id="ordreset" type="button">기본 순서로</button><button class="pillbtn" id="orddone" type="button">완료</button>';
+      $('#ordreset').addEventListener('click', resetEdit);
+      $('#orddone').addEventListener('click', endEdit);
     } else {
       const t = (state.tabs || []).find((x) => x.id === state.tab) || {};
-      el.textContent = t.note || '';
+      const can = state.tab !== 'new' && sidsOf([...document.querySelectorAll('#grid .card')].filter((c) => c.dataset.absent !== '1' && (state.tab === 'all' || c.dataset.tab === state.tab))).length > 1;
+      el.innerHTML = esc(t.note || '') + (can ? '<button class="textbtn ordbtn" id="ordstart" type="button">순서 바꾸기 ›</button>' : '');
+      const b = $('#ordstart'); if (b) b.addEventListener('click', startEdit);
     }
     el.hidden = !el.textContent.trim();
   }
 
   function showTab(id, byUser) {
     if (!(state.tabs || []).some((t) => t.id === id)) id = state.tabs[1] ? state.tabs[1].id : state.tabs[0] ? state.tabs[0].id : 'all';
+    if (state.edit && state.edit !== id) { state.edit = null; state.editList = null; }
     state.tab = id;
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
     let shown = 0;
@@ -1450,7 +1565,7 @@
       if (on) shown++;
     });
     const tcfg = (state.tabs || []).find((t) => t.id === id);
-    paintSubs(tcfg, [...document.querySelectorAll('#grid .card')].filter((c) => !c.hidden), ord);
+    if (state.edit === id) paintEdit(); else { clearEdit(); paintSubs(tcfg, [...document.querySelectorAll('#grid .card')].filter((c) => !c.hidden), ord); }
     const empty = $('#empty');
     empty.hidden = shown > 0 || id === 'settings';
     // 설정 탭: 카드 대신 설정 화면(ai.js가 그린다)
@@ -1522,6 +1637,7 @@
       $('#credit').innerHTML = m ? `<span>${esc(m[1])}</span> <em>${esc(m[2])}</em>` : `<em>${esc(cfg.credit)}</em>`;
     } else $('#credit').hidden = true;
     layout(cfg);
+    bindEdit();
     if (window.HubAI) window.HubAI.init({
       projects: visible,
       item: (id) => state.items[id],
