@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""연산 배분 계기판 — 계정 A(본진)·B·제미나이(C)·서버 API의 남은 양을 어림하고 새 일을 어디로 보낼지 알려 준다.
+
+규칙 원본: core/skills/seoks-compute/SKILL.md · 설정: core/agents/usage.json · 기록: core/agents/usage_log.jsonl
+
+  python3 core/tools/compute.py status                 # 계기판(남은 양·페이스·권고)
+  python3 core/tools/compute.py pick <일 종류>          # 판단|대화|화면|코드|검수|조사|수집|교차|반복틀|기계|게임
+  python3 core/tools/compute.py read <A|B|C> <쓴 %> [--by 석스님] [--reset "목 07:00"]   # 실측(사용량 화면)
+  python3 core/tools/compute.py spend <A|B|C> <% 추정> "<일>"                            # 추정 소모
+  python3 core/tools/compute.py status --notify        # 15% 이하·5%p 단계마다 텔레그램 한 장(core/notify/out/)
+숫자는 실측이 있으면 실측 + 그 뒤 추정 합, 실측이 없으면 리셋 뒤 추정 합. 리셋 시각을 모르면 페이스는 계산하지 않는다.
+"""
+import json, os, sys, datetime as dt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CFG = os.path.join(ROOT, 'core/agents/usage.json')
+LOG = os.path.join(ROOT, 'core/agents/usage_log.jsonl')
+OUT = os.path.join(ROOT, 'core/notify/out')
+KST = dt.timezone(dt.timedelta(hours=9))
+DOW = {'월': 0, '화': 1, '수': 2, '목': 3, '금': 4, '토': 5, '일': 6}
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def load():
+    cfg = json.load(open(CFG, encoding='utf-8'))
+    rows = []
+    if os.path.exists(LOG):
+        for line in open(LOG, encoding='utf-8'):
+            line = line.strip()
+            if line:
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    pass
+    return cfg, rows
+
+
+def add(row):
+    with open(LOG, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(row, ensure_ascii=False) + '\n')
+
+
+def last_reset(reset, t):
+    if reset.get('dow') is None or not reset.get('time'):
+        return None
+    h, m = map(int, reset['time'].split(':'))
+    d = t.replace(hour=h, minute=m, second=0, microsecond=0) - dt.timedelta(days=(t.weekday() - reset['dow']) % 7)
+    return d if d <= t else d - dt.timedelta(days=7)
+
+
+def gauge(lane, cfg, rows, t):
+    """(쓴 % 어림, 근거, 지난 리셋, 다음 리셋)"""
+    lc = cfg['lanes'][lane]
+    lr = last_reset(lc.get('reset', {}), t)
+    nr = lr + dt.timedelta(days=7) if lr else None
+    mine = [r for r in rows if r.get('lane') == lane and (lr is None or r['at'] >= lr.isoformat())]
+    reads = [r for r in mine if r['type'] == 'read']
+    if reads:
+        base = reads[-1]
+        used = base['used'] + sum(r['pct'] for r in mine if r['type'] == 'spend' and r['at'] > base['at'])
+        why = f"실측 {base['used']}%({base['at'][5:16]}, {base.get('by', '?')}) + 그 뒤 추정"
+    else:
+        used = sum(r['pct'] for r in mine if r['type'] == 'spend')
+        why = '추정만(실측 없음)' if lr else '추정만 — 리셋 시각 모름, 기록 전체 합'
+    return min(used, 100.0), why, lr, nr
+
+
+def advice(lane, used, lr, nr, cfg, t):
+    lc = cfg['lanes'][lane]
+    left = 100 - used
+    if lane == 'B' and nr and (nr - t).total_seconds() <= lc.get('burn_before_reset_h', 48) * 3600 and left > 15:
+        return f"리셋 {nr:%m/%d %H:%M} 전 — 남은 {left:.0f}% 당겨 쓰기(B 일감 '바로')"
+    if left <= lc.get('floor_pct', 10):
+        return '바닥 — 새 일 받지 않음, 돌던 예약·급한 일만'
+    if lr:
+        elapsed = (t - lr).total_seconds() / (7 * 86400) * 100
+        line = elapsed + lc.get('pace_margin_pct', 10)
+        if used > line:
+            return f"페이스 초과(쓴 {used:.0f}% > 선 {line:.0f}%) — 새 큰 일은 다른 줄로"
+        return f"여유(쓴 {used:.0f}% ≤ 선 {line:.0f}%)"
+    return '리셋 시각 모름 — 남은 양만 보고 판단'
+
+
+def status(notify=False):
+    cfg, rows = load()
+    t = now()
+    print(f"# 연산 계기판 {t:%Y-%m-%d %H:%M} KST")
+    state = {}
+    for lane in ('A', 'B', 'C'):
+        used, why, lr, nr = gauge(lane, cfg, rows, t)
+        adv = advice(lane, used, lr, nr, cfg, t)
+        state[lane] = (used, adv)
+        nxt = f"{nr:%m/%d(%a) %H:%M}" if nr else cfg['lanes'][lane]['reset'].get('note', '?')
+        print(f"- {lane} {cfg['lanes'][lane]['name']}: 남은 약 {100 - used:.0f}% · 다음 리셋 {nxt} · {adv} [{why}]")
+    gpt = cfg['lanes']['GPT']
+    print(f"- GPT: {gpt['until']}까지만" + (' — 끝남, C로' if t.date().isoformat() > gpt['until'] else ''))
+    api = cfg['lanes']['API']
+    month = os.path.join(ROOT, f"core/ops/ask/{t:%Y-%m}.json")
+    usd = None
+    if os.path.exists(month):
+        try:
+            d = json.load(open(month, encoding='utf-8'))
+            usd = sum(v.get('usd', 0) for v in d.get('month', {}).values() if isinstance(v, dict))
+        except Exception:
+            usd = None
+    print(f"- API: 이달 {('%.1f$' % usd) if usd is not None else '장부 확인'} / {api['month_usd']}$ (경보 하루 {api['alert_day_usd']}$·달 {api['alert_month_usd']}$)")
+    if notify:
+        alert(cfg, rows, state, t)
+    return state
+
+
+def alert(cfg, rows, state, t):
+    a = cfg['alerts']
+    sent = {r['lane']: r['step'] for r in rows if r.get('type') == 'alert'}
+    for lane, (used, adv) in state.items():
+        left = 100 - used
+        if left > a['first_pct']:
+            continue
+        step = int((a['first_pct'] - left) // a['step_pct'])  # 15→0, 10→1, 5→2, 0→3
+        if sent.get(lane, -1) >= step:
+            continue
+        os.makedirs(OUT, exist_ok=True)
+        p = os.path.join(OUT, f"{t:%Y%m%d-%H%M}-사용량-{lane}.md")
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(f"# 사용량 알림 — {cfg['lanes'][lane]['name']}\n남은 약 {left:.0f}%. {adv}\n")
+        add({'at': t.isoformat(), 'type': 'alert', 'lane': lane, 'step': step, 'left': round(left, 1)})
+        print(f"  → 알림 {os.path.relpath(p, ROOT)}")
+
+
+ROUTE = {
+    '판단': ['A'], '대화': ['A'], '화면': ['A', 'B'], '종합': ['A'],
+    '코드': ['B', 'A'], '검수': ['B', 'C', 'A'], '게임': ['B'], '시험': ['B', 'A'],
+    '조사': ['C', 'B', 'A'], '수집': ['CODE', 'C', 'B'], '교차': ['C', 'GPT', 'B'],
+    '반복틀': ['API', 'B'], '기계': ['CODE'],
+}
+
+
+def pick(kind):
+    if kind not in ROUTE:
+        sys.exit(f"일 종류: {'|'.join(ROUTE)}")
+    state = status()
+    cfg, _ = load()
+    t = now()
+    for lane in ROUTE[kind]:
+        if lane == 'GPT' and t.date().isoformat() > cfg['lanes']['GPT']['until']:
+            continue
+        if lane in state:
+            used, adv = state[lane]
+            if adv.startswith('바닥') or (adv.startswith('페이스 초과') and lane != ROUTE[kind][-1]):
+                continue
+        print(f"\n→ {kind}: {lane} ({cfg['lanes'][lane]['name']}) — 통로 {cfg['lanes'][lane].get('channel', '이 대화')}")
+        return lane
+    print(f"\n→ {kind}: 다 막힘 — 확신 80 규칙대로 전략실이 판단(미루기·쪼개기·API로)")
+
+
+def main(a):
+    if not a or a[0] == 'status':
+        return status('--notify' in a)
+    t = now().isoformat()
+    if a[0] == 'pick' and len(a) > 1:
+        return pick(a[1])
+    if a[0] == 'read' and len(a) >= 3:
+        row = {'at': t, 'type': 'read', 'lane': a[1], 'used': float(a[2])}
+        if '--by' in a:
+            row['by'] = a[a.index('--by') + 1]
+        add(row)
+        if '--reset' in a:
+            dw, hm = a[a.index('--reset') + 1].split()
+            cfg = json.load(open(CFG, encoding='utf-8'))
+            cfg['lanes'][a[1]]['reset'] = {'dow': DOW[dw[0]], 'time': hm, 'note': f'{dw} {hm} KST'}
+            json.dump(cfg, open(CFG, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        return print('기록함', row)
+    if a[0] == 'spend' and len(a) >= 4:
+        row = {'at': t, 'type': 'spend', 'lane': a[1], 'pct': float(a[2]), 'work': a[3]}
+        add(row)
+        return print('기록함', row)
+    print(__doc__)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

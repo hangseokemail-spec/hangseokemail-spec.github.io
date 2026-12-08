@@ -1,4 +1,6 @@
-# B 일감 소모표 (core/b/CHANNEL.md 3절)
+# 일감 소모표 — A·B·제미나이 눈금 (core/b/CHANNEL.md 3절 · 스킬 seoks-compute)
+
+계기판·기록은 `core/tools/compute.py`·`core/agents/usage_log.jsonl`. 이 표는 '이런 일 1개 ≈ 몇 %' 눈금만 모은다.
 
 B 실행기 일감 파일의 '소모:' 줄·결과 편지를 전략실이 한 줄씩 모은다. 다음 일감 '상한'을 잡을 때 본다.
 
