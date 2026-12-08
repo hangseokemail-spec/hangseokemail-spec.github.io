@@ -1,0 +1,7 @@
+{
+  "week": "2026-W50",
+  "note": "일감이 끝날 때마다 줄 하나(core/b/inbox/done/20261208-2150-주간사용량-기록.md). before_pct·after_pct는 실행기가 한도 화면을 볼 수 없으면 null, est true.",
+  "rows": [
+    {"who": "B 실행기", "where": "B 통로", "what": "주간 사용량 기록 규칙 받음·기록 파일 만듦", "at": "2026-12-08 21:47", "before_pct": null, "after_pct": null, "est": true}
+  ]
+}
