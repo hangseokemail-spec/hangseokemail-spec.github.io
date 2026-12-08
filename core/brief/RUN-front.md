@@ -81,6 +81,17 @@ python3 core/brief/tools/numfill.py lint H
   `summary`·`meaning`은 비워 둔다(판단·1면 예약의 편집장 몫). assemble은 이미 있는 편집장 칸을 지운 적 없다.
 - 07:45 `python3 core/brief/tools/lock.py --pre --date <date>`(시험 모드는 `--date` 없이 `lock.py --pre --src core/brief/rehearsal/<date>` — `--date`를 주면 시험 모드가 꺼져 시험 예측이 실전 판으로 걸리고 검사 결과가 실전 자리 `core/brief/check/`에 쓰인다, 12/7 시험 회차 편지)의 '고칠 것' 중 `front.hot…` 줄을 해당 기자에게 **한 번** 고치게 하고 다시 assemble. 08:05·08:12 서버 검사(`core/brief/check/<date>.json`)도 같은 식으로 08:18까지.
 
+## 5-1. 윤문 — 제미나이가 표현을 검토하고 편집 진행이 판정한다 (07:40~07:58, 2026-12-09부터 · 석스님 12/8 16:52)
+석스님: "내용은 클로드가 쓰지만 윤문.. 즉 표현은 제미나이가 한번 검토하게 하고 검토의견 반영해서 최종 글 작성하자" · "표현이 뭘 전달하고자 하는지 좀 애매하고 잘 안 읽혀 … 쉽게 읽히면서도 의미 전달이 잘 될 수 있도록".
+1. 07:40 assemble·check가 통과하면 바로:
+   `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json --due 07:58`(시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 제미나이(agy 구독)로 돌린다. 기다리는 동안 lock --pre '고칠 것'을 먼저 본다.
+2. `python3 core/brief/tools/polish.py wait --id … --until 07:56` → 끝 코드 0이면 `polish.py show --id …`로 제안을 펼쳐 **하나씩** 판정한다. 기준은 '석스님이 출근길에 한 번 읽고 바로 이해하나'.
+   - `accept` — 뜻 그대로이고 더 쉽다. · `adapt` — 방향은 맞지만 뉘앙스·확신 세기·사실이 조금 바뀌었다 → 고친 문장을 `final`에. · `reject` — 사실·숫자·주장 세기를 바꿈, 원문에 없는 정보를 더함, 오히려 길고 흐려짐(까닭을 `note`에).
+   - 제미나이가 짚지 않았어도 1~3위 제목·meaning이 여전히 흐리면 `self`로 직접 다듬는다.
+3. 판정을 `D/polish-front-decisions.json`([{path, verdict, final, note}])에 쓰고 `polish.py apply --id … --decisions D/polish-front-decisions.json` → 다시 `assemble`·`check`·`numfill.py lint`. apply는 자리표(⟦⟧)·숫자가 한 글자라도 달라진 칸을 막고 원문을 둔다.
+4. wait 끝 코드 3(기한 넘음·두 번 실패)이면 기다리지 않는다 — polish.py `GUIDE` 기준으로 1~3위 제목·meaning만 직접 다듬고 `verdict:"self"`로 기록한다. 발행을 늦추지 않는다.
+5. 기록 `core/brief/polish/<id>.json`을 커밋한다(받음·고쳐 받음·버림 비율 — 주간 효율화 보고).
+
 ## 6. 끝
 ```
 python3 core/tools/runlog.py add brief 의미쓰기 "<자리>|<모델>|<토큰>|<도구수>|<밀리초>" …   # 기자마다, 도구가 알려 준 값만

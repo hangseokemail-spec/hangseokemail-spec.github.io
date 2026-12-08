@@ -75,6 +75,14 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 ```
 - `locked_seat`(보유 잠금 칸)은 서버에 `BRIEF_LOCK_PASS`가 들어가기 전엔 **넣지 않는다**. 보유 평문은 seoks-ledger `brief/lock/<판>.json`에만, 허브에는 어떤 모양으로도 쓰지 않는다.
 
+## 2-1. 윤문 — 제미나이 검토 → 편집장·의장이 판정 (08:00~08:14, 2026-12-09부터 · 석스님 12/8 16:52)
+1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime.why`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00):
+   `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen --due 08:10` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 이미 끝났으니 넣지 않는다.
+2. `polish.py wait --id … --until 08:09` → 0이면 `polish.py show`로 펼쳐 RUN-front 5-1절 2와 같은 기준(accept·adapt·reject·self)으로 판정 — `front.*`는 편집장, `brief.*`는 의장 몫. 의장이 최종 판정한다.
+3. 판정 `D/polish-judge-decisions.json` → `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시.
+4. 끝 코드 3이면 기다리지 않고 `meaning.line`·`meaning.why`·`summary`·`regime.why`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
+5. 기록 `core/brief/polish/<id>.json` 커밋. 석코노미(토)도 같은 길을 쓴다(id `<날짜>-gem-polish-weekly`).
+
 ## 3. 고치기 (08:05 → 08:18)
 - 서버 `brief-precheck`가 `core/brief/check/<date>-0805.json`·`-0812.json`을 쓴다(`git pull --rebase`로 받음). `fail` 줄부터 고친다 — `brief.*`는 의장이, `front.meaning`·`summary`는 편집장이, `front.hot…`은 RUN-front 편집 진행에 넘긴다. `fix`는 시간 남을 때만.
 - 08:18까지 마지막 푸시. **08:20 서버가 잠근다 — 그 뒤엔 `H/`에 쓰지 않는다**(고칠 것은 `lock.py --revise`가 맡는 수정판 몫, 의장이 hq 편지로 요청).

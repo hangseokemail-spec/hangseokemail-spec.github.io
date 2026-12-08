@@ -12,6 +12,7 @@
   4) apply  클로드가 쓴 판정 파일(decisions)을 원고에 반영 — 토큰·숫자가 한 글자라도 달라지면 그 칸은 막고 원문 유지
 
     python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-front --src D/hot-1.json D/hot-2.json … D/street.json [--due 07:58]
+    python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen
     python3 core/brief/tools/polish.py wait  --id … --until 07:58
     python3 core/brief/tools/polish.py show  --id …
     python3 core/brief/tools/polish.py apply --id … --decisions D/polish-front-decisions.json [--dry]
@@ -183,6 +184,9 @@ def cmd_req():
     if not rid or not srcs:
         print('--id 와 --src 가 필요'); return 1
     its = items_of(srcs)
+    only = [x for x in (arg('--only') or '').split(',') if x]
+    if only:  # 칸 이름 앞부분으로 거름(예 meaning,summary,regime,signals) — 파일 이름 뒤 첫 칸 기준
+        its = [(p, t) for p, t in its if p.split('.', 1)[-1].split('.')[0] in only]
     if not its:
         print('다듬을 글 칸 없음'); return 1
     body = '\n'.join(json.dumps({'path': p, 'text': t}, ensure_ascii=False) for p, t in its)
