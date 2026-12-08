@@ -186,23 +186,25 @@ def agy_cmd(args):
     return [exe, *args]
 
 
-def run_gemini_cli(prompt, want, timeout_s):
+def run_gemini_cli(prompt, want, timeout_s, model=None):
     work = tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')}
     exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
     if not os.path.exists(exe):
         return {'error': 'agy 명령 없음', 'why': 'none'}
     try:  # 키를 빼야 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
-        r = subprocess.run(agy_cmd(['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s']),
+        args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else [])
+        r = subprocess.run(agy_cmd(args),
                            cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
         return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
     low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
-    txt, model = r.stdout or '', None
+    txt, usage = r.stdout or '', None
     try:
         j = json.loads(txt)
         if isinstance(j, dict):
-            model = j.get('model')
+            usage = j.get('usage')
+            model = j.get('model') or model
             txt = j.get('result') or j.get('response') or j.get('text') or j.get('output') or ''
             if isinstance(txt, (dict, list)):
                 txt = json.dumps(txt, ensure_ascii=False)
@@ -215,13 +217,25 @@ def run_gemini_cli(prompt, want, timeout_s):
                'quota' if any(w in low for w in CLI_QUOTA) else 'fail')
         tail = [l for l in (r.stderr or r.stdout or '').splitlines() if l.strip() and 'token' not in l.lower() and 'key' not in l.lower() and 'http' not in l.lower()][-3:]
         return {'error': f'agy rc={r.returncode} {why}: ' + ' | '.join(tail)[-240:], 'why': why}
-    extra = {'model': 'agy' + (f':{model}' if model else ''), 'route': 'cli'}
+    extra = {'model': 'agy' + (f':{model}' if model else ''), 'route': 'cli', 'usage': usage}
     if want == 'json':
         data = jfrom(str(txt))
         if data is None:
             return {'error': 'agy: JSON 없음', 'why': 'format'}
         return dict(extra, data=data)
     return dict(extra, text=str(txt).strip())
+
+
+AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL', 'claude-opus-5-5-high')
+GPT_END = '2026-12-21'
+
+
+def run_claude(prompt, want, timeout_s):
+    """Antigravity 구독 안의 Claude 몫(12/8 16:58 확인 — Opus·Sonnet 5.5). 구독 A·B와 따로 도는 연산(D 줄)."""
+    res = run_gemini_cli(prompt, want, timeout_s, model=AGY_CLAUDE)
+    if not res.get('error'):
+        res['route'] = 'agy-claude'
+    return res
 
 
 def run_gemini(prompt, want, timeout_s):
@@ -271,6 +285,14 @@ def write_result(req, who, res, t_start):
     ep = err_path(rid, who)
     if os.path.exists(ep):
         os.remove(ep)
+    try:  # 제미나이 효과 장부(석스님 12/8 16:54 "제미나이의 효과를 잘 기록해줘 … 쓰임이 괜찮으면 구독량을 늘리려고") — 판정은 core/agents/gemini_eval.py
+        u = res.get('usage') or {}
+        row = {'at': meta['finished'], 'id': rid, 'who': who, 'route': res.get('route'), 'model': res.get('model'),
+               'sec': round((now() - t_start).total_seconds()), 'tokens': u.get('total_tokens'), 'kind': req.get('kind'), 'title': req.get('title')}
+        with open(os.path.join(OUT, '_eval.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row, ensure_ascii=False) + '\n')
+    except Exception:
+        pass
     return f'{rid}.{who} 끝'
 
 
@@ -316,7 +338,7 @@ def todo():
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else [to]):
-            if who not in ('gpt', 'gemini'):
+            if who not in ('gpt', 'gemini', 'claude'):
                 continue
             if os.path.exists(out_path(req['id'], who, req.get('want', 'json'))):
                 continue
@@ -328,7 +350,7 @@ def todo():
 
 
 def lane(who, jobs):
-    fn = run_gpt if who == 'gpt' else run_gemini
+    fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude}[who]
     for req in jobs:
         tmo = int(req.get('timeout_min', 20)) * 60
         if left() < min(tmo, 300):
@@ -336,6 +358,10 @@ def lane(who, jobs):
             continue
         t_start = now()
         res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
+        if who == 'gpt' and res.get('error') and (now().date().isoformat() > GPT_END or 'codex' in res['error'].lower() or '인증' in res['error']):
+            res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))))
+            if not res.get('error'):
+                res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
         msg = write_result(req, who, res, t_start)
         print(msg)
         push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')
@@ -349,7 +375,7 @@ def main():
     if not items:
         print('할 일 없음')
         return
-    by = {'gpt': [r for r, w in items if w == 'gpt'], 'gemini': [r for r, w in items if w == 'gemini']}
+    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude')}
     ths = [threading.Thread(target=lane, args=(w, js)) for w, js in by.items() if js]
     for t in ths:
         t.start()
