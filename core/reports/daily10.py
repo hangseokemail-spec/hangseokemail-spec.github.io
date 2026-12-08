@@ -12,6 +12,7 @@
      ③ 한경 컨센서스 산업 목록(서울 서버, 4초 간격 — hk_big.py와 같은 길) ④ 대기열 — 전에 조건을 넘었지만 10편에 못 든 것(주말·휴일엔 여기서 채움)
   2) 조건 — 20쪽 이상 + 미국 점수 US_MIN 이상(제목·앞 3쪽의 미국 말·미국 티커) + 정기물(데일리·모닝·코멘트) 아님.
   3) 고르기 — 관심 축 7편 · 그 밖 3편(편협 막기, SOURCES 2-7), 같은 증권사 3편·같은 축 3편까지. 순서: 미국 점수 → 쪽수 → 화자 명부 → 최신.
+     증권사 다양성(12/8 석스님): 첫 바퀴는 한 증권사 1편, 최근 7일에 덜 나온 증권사에 가산, 모자라면 같은 증권사 3편까지 채움.
      같은 리포트가 두 길로 오면 '증권사 앞 두 글자 + 제목' 정규화로 하나로 본다. **한 번 고른 리포트는 다시 고르지 않는다.**
   4) 받기 — 고른 10편만 드라이브 'AI/경제 리포트함'에 올리고(drive.Box — md5 중복이면 안 올림), 전문 글을 서버 share/reports/text/<id>.txt로 뽑는다
      → 다음 단계 card.py(리포트 카드, 한 번 읽고 모두가 공유)가 읽는다.
@@ -263,18 +264,35 @@ def from_hk(st, days, tmp, limit=14):
 
 
 # ───────────────────────── 고르기 ─────────────────────────
-def rank(c):
+def recent_brokers(D, days=7):
+    """최근 7일 하루 10편에 든 증권사(앞 두 글자)별 편수 — 덜 나온 증권사를 먼저 고르려고(12/8 석스님 증권사 다양성)."""
+    cnt = {}
+    for i in range(1, days + 1):
+        day = (NOW - dt.timedelta(days=i)).strftime('%Y-%m-%d')
+        for r in jload(os.path.join(D, f'{day}.json'), {}).get('picks', []):
+            b = broker_stem(r.get('broker'))[:2]
+            if b:
+                cnt[b] = cnt.get(b, 0) + 1
+    return cnt
+
+
+def rank(c, recent=None):
     rec = 1.0 if str(c.get('date', '')) >= (NOW - dt.timedelta(days=3)).strftime('%Y-%m-%d') else 0.0
-    return (rec, min(c['us'], 80) / 80 * 3 + min(c['pages'], 80) / 80 * 1.5 + (1.0 if c.get('speakers') else 0) + rec * 2, str(c.get('date', '')))
+    # 증권사 다양성(12/8 석스님 "각 증권사마다 각자의 뷰가 있으니.. 다양성을 위해서"): 최근 7일에 덜 나온 증권사에 가산
+    seen_n = (recent or {}).get(broker_stem(c.get('broker'))[:2], 0)
+    div = 1.0 if seen_n == 0 else 0.5 if seen_n <= 2 else 0.0
+    return (rec, min(c['us'], 80) / 80 * 3 + min(c['pages'], 80) / 80 * 1.5 + (1.0 if c.get('speakers') else 0) + rec * 2 + div,
+            str(c.get('date', '')))
 
 
-def choose(cands, n):
-    cands = sorted(cands, key=rank, reverse=True)
+def choose(cands, n, recent=None):
+    cands = sorted(cands, key=lambda c: rank(c, recent), reverse=True)
     picks, by_b, by_a, seen = [], {}, {}, set()
+    cap = [1]   # 첫 바퀴는 한 증권사 1편, 모자라면 BROKER_CAP까지
 
     def can(c, axis_quota):
         b = broker_stem(c.get('broker'))[:2]
-        if c['same'] in seen or by_b.get(b, 0) >= BROKER_CAP:
+        if c['same'] in seen or by_b.get(b, 0) >= cap[0]:
             return False
         if c['axis'] != 'other' and by_a.get(c['axis'], 0) >= AXIS_CAP:
             return False
@@ -291,12 +309,13 @@ def choose(cands, n):
         by_a[c['axis']] = by_a.get(c['axis'], 0) + 1
 
     n_axis = round(n * AXIS_N / 10)
-    for quota, k in (('axis', n_axis), ('other', n - n_axis)):
-        for c in cands:
-            if sum(1 for p in picks if (p['axis'] != 'other') == (quota == 'axis')) >= k:
-                break
-            if can(c, quota):
-                take(c)
+    for cap[0] in (1, BROKER_CAP):
+        for quota, k in (('axis', n_axis), ('other', n - n_axis)):
+            for c in cands:
+                if sum(1 for p in picks if (p['axis'] != 'other') == (quota == 'axis')) >= k:
+                    break
+                if can(c, quota):
+                    take(c)
     for c in cands:   # 한쪽이 모자라면 다른 쪽으로 채움
         if len(picks) >= n:
             break
@@ -376,7 +395,7 @@ def main():
                 c['path'] = dst
         add(c, True)
 
-    chosen = choose(list(cands.values()), need)
+    chosen = choose(list(cands.values()), need, recent_brokers(D))
     print(f"후보(조건 넘음) {len(cands)} · 새로 받은 원문 {len(fresh)} · 고름 {len(chosen)}/{need}")
     for c in chosen:
         print(f"  [{c['axis']}] {c.get('date')} {c.get('broker')} {str(c.get('title'))[:46]} ({c['pages']}쪽, 미국 {c['us']}, {c.get('src')})")
