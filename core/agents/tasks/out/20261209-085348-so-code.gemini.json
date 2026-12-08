@@ -1,0 +1,92 @@
+{
+ "id": "20261209-085348-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-085348-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T08:57:15+09:00",
+ "finished": "2026-12-09T08:59:47+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "늦은 수치를 토큰 0으로 전파하는 구조는 깔끔하지만, 빈 기록 파일 무조건 생성, 차단 시 hq 편지 무한 중복 발송, gate 재조회 누락, wind의 취약한 정규식·CSV 치환 등 실운용에서 바로 깨질 버그가 여러 곳 있다.",
+  "items": [
+   {
+    "where": "core/tools/fresh_propagate.py:68-86 (mirror_wind)",
+    "issue": "seoks의 fresh_propagate.json이 한 번이라도 생기면, 오늘자 새 wind 기록이 하나도 없어도 마지막 줄 wj(hp, h)를 무조건 실행해 빈 파일(runs: [])을 생성한다. 매일 05:30 cron 실행 시 변경 사항이 없어도 core/fresh/propagate-<날짜>.json이 생성·커밋되어 docstring('같은 값이면 기록도 안 늘림')과 모순된다.",
+    "suggest": "added = False 플래그를 두고 h['runs'].append(r2)가 실제로 한 번 이상 수행됐을 때만 wj(hp, h)를 호출하도록 고친다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:90-99, 138-146, 219-225 (letter, brief, wind)",
+    "issue": "1) brief()에서 flips가 발생하면 숫자를 고치지 않으므로, cron(하루 4회)과 after 6개가 돌 때마다 분(HHMM)이 바뀐 새 파일명으로 '급함: 즉시' hq 편지를 반복 발송한다. wind()의 점수 구간 넘음(blocked)도 매 실행마다 at이 달라 fresh_propagate.json에 새 항목으로 쌓이고, 커밋 → fresh-propagate-wind:changed → mirror_wind() 순으로 중복 편지가 반복 발송된다. 2) brief()의 if flips: letter(...)에 not dry 검사가 없어 --dry 실행 시에도 실제 편지 파일을 쓴다. 3) letter()에 os.makedirs가 없고, 같은 분에 2건이 오면 'a' 모드로 한 파일에 두 편지가 합쳐진다.",
+    "suggest": "brief()에서 if flips and not dry:로 제한한다. 당일 propagate-<날짜>.json(wind는 data/runs/fresh_propagate.json)에 같은 대상·같은 값(from→to)의 flips/blocked 기록이 이미 있으면 중복 편지와 중복 로그를 생략한다. letter()에 os.makedirs(os.path.dirname(p), exist_ok=True)를 추가하고, 파일이 이미 있으면 순번을 붙여 분리한다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:290-322 (gate)",
+    "issue": "late_fill.py treasury를 실행해 재무부 수익률을 성공적으로 채워 넣은 뒤에도 late_fill.json을 다시 읽지 않고 당기기 전의 rows·late 그대로 ok=False와 '옛 값 미 10년물(없음)...'을 fresh-gate.json에 저장한다. 또한 subprocess.run(timeout=120)에서 TimeoutExpired나 OSError가 나면 예외를 잡지 않아 결과 파일조차 남기지 않고 비정상 종료한다.",
+    "suggest": "subprocess.run을 try/except (subprocess.TimeoutExpired, OSError)로 감싸 실패 내역을 pulled에 기록하고, returncode == 0이면 late_fill.json을 다시 읽어 rows의 got과 late 목록을 갱신한 뒤 ok와 line을 계산한다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:237-238, 270-276 (wind — board JSON 치환)",
+    "issue": "re.search(r'\"vix\":\\{[^{}]*\\}', raw)는 공백('\"vix\": {')이나 중첩 객체가 있으면 None을 반환한다. 이때 if raw2:만 조용히 건너뛰고 comments·db.csv·log만 덮어써 숫자판과 해석·DB가 불일치하게 되며, 다음 실행마다 숫자판이 옛 값 그대로라 comments의 revised가 무한 누적된다. 또한 JSON 앞쪽에 다른 \"vix\":{...} 키가 있으면 엉뚱한 블록을 덮어쓸 위험이 있다.",
+    "suggest": "이미 bd = json.loads(raw)로 파싱해 vx를 갱신했으므로 bd를 그대로 직렬화해 저장하는 편이 훨씬 단순하고 안전하다. 기존 1줄 압축 포맷 유지가 꼭 필요하면 m is None일 때 wj(bp, bd)로 폴백하거나, cm·db.csv를 쓰기 전에 오류를 내고 중단한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:262-267 (wind — db.csv 치환)",
+    "issue": "re.sub(rb',' + re.escape(o_txt.encode()) + rb',', ..., count=1)은 1) VIX보다 앞쪽 칼럼에 우연히 같은 숫자가 있으면 엉뚱한 칼럼을 고치고, 2) VIX가 마지막 칼럼이면 뒤에 쉼표가 없어 아예 치환되지 않으며, 3) db.csv에 끝 0이 생략된 형태(예: 21.6, 20)로 저장돼 있으면 o_txt(21.60, 20.00)와 불일치해 조용히 누락된다.",
+    "suggest": "db.csv 첫 줄 헤더에서 VIX 칼럼 인덱스를 찾고, 해당 날짜 행을 쉼표(또는 csv 모듈)로 나눠 그 인덱스의 값이 abs(float(val) - old) < 0.005인지 검증한 뒤 정확히 해당 칸만 n_txt로 교체한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:228-261 (wind — 등락 부호 반전·None 크래시)",
+    "issue": "1) brief()와 달리 wind()는 chg_old → chg_new의 부호가 뒤집힌 경우를 검사하지 않고 절댓값(abs)만 치환한다. VIX가 -0.15%에서 +0.12%로 반전되면 '0.15% 하락' 문장이 '0.12% 하락'으로 잘못 바뀌어 거짓 해석이 된다. 2) spark 길이가 2 미만이고 vx.get('chg')가 None이면 chg_new가 None이 되어 259줄 chg_new < 0에서 TypeError로 크래시한다.",
+    "suggest": "sign(chg_old)와 sign(chg_new)가 둘 다 0이 아니고 다르면 band 넘김과 동일하게 수정하지 않고 hq 편지로 넘긴다. 259줄에서는 chg_new is not None일 때만 등락률 괄호 표기를 넣도록 분기한다.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:157-177 (josa_ro, fix_text)",
+    "issue": "1) 한국어 맞춤법상 ㄹ 받침(끝자리 1·7·8: 일·칠·팔) 뒤에는 '으로'가 아니라 '로'를 써야 하는데 num_txt[-1] in '013678'로 되어 있어 '21.81으로', '21.87으로', '21.88으로' 같은 오교정이 발생한다. 2) 172줄 조사 치환 정규식에 앞쪽 숫자 경계(?<![\\d.])가 빠져 있어 '121.68로' 같은 수가 '121.83으로'로 부분 오치환될 수 있다.",
+    "suggest": "josa_ro 조건을 num_txt[-1] in '036'으로 고치고, 172줄 정규식을 r'(?<![\\d.])' + re.escape(old) + r'(으로|로)(?![가-힣])'로 바꾼다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:126-137 (brief)",
+    "issue": "1) numfill.resolve()가 현재 판의 n['asof']보다 과거 날짜 값을 반환해도(풀 지연·복구 오류 등) 비교 없이 최신 값을 옛 값으로 퇴행 덮어쓰기할 수 있다. 2) 반대로 전 거래일과 종가가 우연히 같고 기준일(asof)만 최신으로 바뀐 경우(이번 21.68 사고와 유사), str(new.get('d')) == str(n.get('d'))에서 continue되어 n['asof']가 옛 날짜로 남아 신선도 감시 오경보가 해소되지 않는다.",
+    "suggest": "n.get('asof')와 new.get('asof')가 모두 있을 때 new['asof'] < n['asof']면 continue로 퇴행을 막는다. 표시값 d가 같더라도 new['asof'] > n['asof']이면 revisions는 추가하지 않되 ed['nums'][k]['asof'] 메타데이터는 갱신하도록 처리한다.",
+    "severity": "mid",
+    "confidence": 86
+   },
+   {
+    "where": "core/runner/jobs.json:9856-9869, 9899-9902 & core/tools/fresh_propagate.py:336",
+    "issue": "1) fresh-propagate는 --date 없이 항상 오늘 KST 날짜(NOW) 판만 보는데, cron에 05:30(오늘 브리프 08:20 잠금 전)이 들어있어 매일 헛돈다. 반대로 어제 브리프의 지연 지표(FRED HY OAS 등)가 자정~08:19 사이에 들어오면 날짜가 바뀌어 어제 판을 갱신하지 못하고 놓친다. 2) fresh-propagate와 fresh-propagate-wind가 둘 다 08:46(46 8)에 동시에 돌아 wind 완료 전 mirror_wind()가 먼저 실행된 뒤 after: fresh-propagate-wind:changed로 불필요하게 재실행된다.",
+    "suggest": "발행 전 시간대(예: 00:00~08:19)에 오늘 판이 없으면 직전 발행판을 갱신할지 결정해 반영하거나, 오늘 판만 다룰 것이라면 05:30 cron을 제거한다. fresh-propagate의 08:46 cron은 48 8로 2분 늦춰 wind와의 경합을 피한다.",
+    "severity": "mid",
+    "confidence": 84
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:71, 148, 193, 282 (경계 조건·None 방어)",
+    "issue": "1) mirror_wind()에서 RUNNER_ROOT가 설정됐는데 repos/all/seoks@main 경로가 다르거나 파일이 없을 때 아무 로그 없이 조용히 리턴해 wind hq 편지 누락을 알기 어렵다. 2) brief() 148줄 ed.setdefault('revisions', []).append(...)는 JSON에 \"revisions\": null이면 AttributeError가 난다. 3) pool_vix() 193줄은 hist.vix 행이 길이 1이거나 [day, None]이면 IndexError/TypeError가 난다. 4) us_day_expected() 282줄은 calendar.json에 \"us\": null이면 AttributeError가 난다.",
+    "suggest": "mirror_wind()에서 RUNNER_ROOT가 있는데 seoks 저장소 디렉토리 자체가 없으면 경고를 출력한다. 148줄은 ed['revisions'] = (ed.get('revisions') or []) + [...], 193줄은 if r and len(r) >= 2 and r[0] == day and r[1] is not None:, 282줄은 (rj(...) or {}).get('us') or {}로 방어한다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
