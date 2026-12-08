@@ -4751,6 +4751,42 @@
    "enabled": false
   },
   {
+   "name": "report-univ",
+   "lane": "slow",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "20 9,17 * * *"
+   ],
+   "late_ok_min": 120,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/report-univ.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/univ.py\" --ledger ."
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/univ",
+     "reports/drive"
+    ],
+    "message": "대학 투자학회 리서치 {kst_date} {kst_hm}(서버 report-univ)"
+   },
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 80,
+   "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
+   "note": "2026-12-08 석스님 \"snusmic·starskku·kuvic 이 3곳도 좋은 리포트들 나오는 곳이니 반영할것들 반영해주면 되\" — 성균관대 STAR 게시판·고려대 KUVIC 목록의 새 글 PDF를 리포트함에 YYYYMMDD_<학회>_<제목>.pdf로(drive.Box, 같은 md5 안 올림, 지우지 않음). 처음엔 90일 안 글만. 서울대 SMIC는 사이트가 자바스크립트 쿠키 확인(봇 차단)이라 코드로 읽지 않음(우회 안 함). 그 뒤 feed-reports가 사건으로, 소화 pm이 거르기(20쪽↑·미국 기준·시기)로 고름. 하루 두 번(09:20·17:20 — 소화 pm 18:50 앞).",
+   "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)"
+  },
+  {
    "name": "report-sync",
    "lane": "signal",
    "priority": 6,
