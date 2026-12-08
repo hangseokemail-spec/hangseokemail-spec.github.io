@@ -1,0 +1,104 @@
+{
+ "id": "20261209-gemini-rival-ai",
+ "to": "gemini",
+ "title": "반대 근거 5 — ai 판단(석코노미 12/12 1호 재료, gemini)",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "started": "2026-12-09T05:29:13+09:00",
+ "finished": "2026-12-09T05:33:40+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "claims": [
+   {
+    "claim": "빅테크의 막대한 AI 설비투자가 영업현금흐름을 초과하며 대규모 잉여현금흐름(FCF) 적자를 유발하고 있다.",
+    "numbers": [
+     {
+      "value": "알파벳 Q3 2026 FCF -91억 달러, 메타 Q3 2026 FCF -21.2억 달러, 아마존 최근 12개월 FCF -424억 달러",
+      "date": "2026년 11월 21일",
+      "source": "The AI Selloff Wiped Out $8 Trillion in 45 Days",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGAXOcg_gzWZPrUu-ppWtrHxkWk91oTtHsFGN6f_SnihVXkb88LcMHdcBjv3xAfMhwLfchwFtSRa1T88EEKJ-jGq-Lo-OMR9I-XjCzKMOSeO3izZIGgGsV6LotTkHJlJIFmjHweV2sN_tU8b3Qsr0P8vQ21avUMVQ=="
+     }
+    ],
+    "early_sign": {
+     "indicator": "빅테크 3사(아마존, 알파벳, 메타)의 분기별 잉여현금흐름(FCF) 합산액",
+     "threshold": "2개 분기 연속 마이너스(-) 지속 또는 적자 폭 확대"
+    },
+    "refuted_if": "다음 분기 실적에서 AI 클라우드 매출 급증으로 영업현금흐름이 설비투자를 상회하여 FCF가 흑자 전환할 경우"
+   },
+   {
+    "claim": "공식 설비투자(Capex) 장부에 잡히지 않는 1조 달러 이상의 미착공 데이터센터 리스 계약이 존재해, 실제 재무적 부담은 발표된 수치보다 훨씬 크다.",
+    "numbers": [
+     {
+      "value": "미착공 데이터센터 리스 계약 1조 200억 달러 (마이크로소프트 3,650억 달러, 메타 3,560억 달러 등)",
+      "date": "2026년 10월 24일",
+      "source": "Investi",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGnCH8nHyey8iGRsJF_E1VuamLYdhXfo2Qf4wGop6gIe7BUxtI6UjtDYwtwYbgoAyn-BvSrgqIHXReRkyOkVa4IwvAmDs31vIgKsUbrWc8AZwYdLfg1I9LEduPfsrojOguOSrANWg=="
+     }
+    ],
+    "early_sign": {
+     "indicator": "빅테크 10-Q 보고서 내 부외 부채(Off-balance sheet obligations) 및 운용리스 약정액 증가 속도",
+     "threshold": "분기별 리스 약정액 증가율이 클라우드 매출 증가율을 2배 이상 초과"
+    },
+    "refuted_if": "리스 계약이 실제 가동으로 이어지며 클라우드 매출로 즉각 인식되어 리스 비용 대비 수익(ROI)이 증명될 경우"
+   },
+   {
+    "claim": "자체 현금 창출력만으로 AI 투자를 감당하지 못해 대규모 부채를 끌어쓰고 있으며, 이로 인해 신용등급 강등 경고까지 나오고 있다.",
+    "numbers": [
+     {
+      "value": "아마존 2026년 1~9월 장기 부채 1,151억 달러 조달",
+      "date": "2026년 11월 20일",
+      "source": "Walnut",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHJ9tSNyY7nH66OaAqU_wHegikavRZLD_jm7iVqYZn9tGY5m7_zYs8aLRAvtlLr-qi0BNN3i9tzjIxBorIViiE26tAIjmBZWU7Un6oRhOGtp-LtRePqGnKK5j_PywxjtraqU53Uss5QDw=="
+     },
+     {
+      "value": "S&P, 메타 신용등급 전망 '안정적'에서 '부정적'으로 하향 (레버리지 1.0x 초과 우려)",
+      "date": "2026년 10월 30일",
+      "source": "S&P Global Ratings",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7kooTG6jGJPh954DQZYNscidKvz7K-KfCjz8yL2VhGcVw_pRt27VAIyIVAc4XWt2WXJeXMYL-qDn5UNPBbQ5RYGcKIWehhdrU8a8Oz4NaFNhXVpJi7ArqF8vFextri2NnI3efEJsm5IxRDaoWQOm7rcS_jzEWZTpVYnDndsg_NRnNAa1zB6sP"
+     }
+    ],
+    "early_sign": {
+     "indicator": "빅테크의 회사채 발행 규모 및 신용평가사(S&P, Moody's)의 신용등급/전망 보고서",
+     "threshold": "주요 빅테크 중 1곳 이상의 실제 신용등급(Credit Rating) 강등 발생"
+    },
+    "refuted_if": "금리 인하 환경에서 차입 비용이 크게 감소하거나, AI 수익화 성공으로 레버리지 비율이 다시 0.5x 미만으로 안정화될 경우"
+   },
+   {
+    "claim": "설비투자 증가분의 상당 부분이 실제 컴퓨팅 인프라 용량 확대가 아닌, 메모리 및 부품 가격 인상(Memflation)에 따른 비용 팽창이다.",
+    "numbers": [
+     {
+      "value": "메모리 관련 비용 상승(Memflation)이 2027년까지 지속될 것으로 전망 (Gartner 분석)",
+      "date": "2026년 12월 3일",
+      "source": "AI Business Weekly",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFZjYP_gZ6emj81WhpVSA1K09bns0_7bk0IPOEos0OPVvQhwYVVx4AtwqIEktTERUdzdqYCPlHY20rdSCuzQQ_YQ8MyeYf8InCG5ykIsT10H6YggWlEid2H_3lJpUnM4XODrRu13BaYj3oiOA=="
+     }
+    ],
+    "early_sign": {
+     "indicator": "클라우드 서비스 제공자(CSP)의 1달러 투자 대비 확보 가능한 GPU/컴퓨팅 인스턴스 수량(Capacity per Capex)",
+     "threshold": "단위 용량당 구축 비용이 전년 대비 20% 이상 상승"
+    },
+    "refuted_if": "엔비디아 외 대체 AI 칩(자체 칩 등) 도입 확대로 인프라 구축 단가가 하락하고 마진이 개선될 경우"
+   },
+   {
+    "claim": "인프라 투자는 폭증하고 있으나, 이를 도입한 기업 고객의 과반수가 아직 유의미한 재무적 이익을 얻지 못해 향후 클라우드 수요 둔화가 우려된다.",
+    "numbers": [
+     {
+      "value": "기업 CEO의 56%가 AI로 인한 유의미한 재무적 이익을 보지 못했다고 응답 (PwC 설문)",
+      "date": "2026년 12월 3일",
+      "source": "AI Business Weekly",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFZjYP_gZ6emj81WhpVSA1K09bns0_7bk0IPOEos0OPVvQhwYVVx4AtwqIEktTERUdzdqYCPlHY20rdSCuzQQ_YQ8MyeYf8InCG5ykIsT10H6YggWlEid2H_3lJpUnM4XODrRu13BaYj3oiOA=="
+     }
+    ],
+    "early_sign": {
+     "indicator": "마이크로소프트 Azure, AWS, Google Cloud의 AI 서비스 관련 잔여 계약 가치(RPO, 수주잔고) 증가율",
+     "threshold": "클라우드 3사의 분기별 수주잔고(RPO) 증가율이 전분기 대비 하락 전환"
+    },
+    "refuted_if": "B2B 기업들의 AI 도입 후 생산성 향상 및 비용 절감 사례가 다수 보고되며, 소프트웨어/클라우드 갱신 계약 규모가 급증할 경우"
+   }
+  ],
+  "rival_frame": "빅테크의 AI 투자는 미래 수익을 위한 선제적 인프라 장악이 아니라, 부품 인플레이션과 부외 부채로 멍든 '밑빠진 독에 물 붓기'식 출혈 경쟁일 수 있다.",
+  "notes": "모든 데이터는 2026년 9~12월 공개된 실적 발표 및 기사를 바탕으로 작성되었으며, 특정 종목에 대한 투자 권유를 포함하지 않습니다."
+ }
+}
