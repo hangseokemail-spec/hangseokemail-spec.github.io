@@ -458,8 +458,9 @@ def emergency_sim():
 
 # ── 하루 ──
 def run_day(ledger, date, out, cut_hm='06:00', ctx_for=None):
-    """ctx_for(date) → 자르지 않은 맥락(Ctx). 기본은 importance.server_ctx."""
-    ctx_for = ctx_for or IM.server_ctx
+    """ctx_for(date) → 운영이 그날 점수에 쓰는 맥락(Ctx). 기본은 importance.sel_ctx(선정 시각에서 자른 운영 경로) —
+    3 '새는 정보'는 이 운영 맥락과 리허설이 따로 자른 맥락을 견준다(12/9 1차: 자르지 않은 server_ctx를 쓰던 소급 계산이 X를 새게 함 → 운영을 sel_ctx로 고침)."""
+    ctx_for = ctx_for or getattr(IM, 'sel_ctx', None) or IM.server_ctx
     rep = {'date': date, 'steps': {}}
     am, recent, led = day_inputs(ledger, date)
     if not am:

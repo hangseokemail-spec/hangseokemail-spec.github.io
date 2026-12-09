@@ -652,6 +652,50 @@ def merge_day(date, root, cards=None, **top):
     return doc
 
 
+SEL_HM = '06:00'   # 판 날짜 선정 시각(KST) — 그날 점수는 이 시각에 알 수 있던 자료로만(리허설 3 '새는 정보', 12/9 B)
+
+
+def _last_close(cut):
+    """선정 시각에 이미 끝난 마지막 미국 마감 날짜 — 뉴욕 16:00 전이면 전날."""
+    try:
+        from zoneinfo import ZoneInfo
+        ny = cut.astimezone(ZoneInfo('America/New_York'))
+    except Exception:  # noqa: BLE001
+        ny = cut.astimezone(dt.timezone(dt.timedelta(hours=-5)))
+    return (ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)).isoformat()
+
+
+def sel_ctx(date, hm=None, base=None):
+    """그날 점수용 맥락 = server_ctx를 선정 시각에서 자른 것. 시세는 끝난 미국 마감까지, 보도·지난 카드는 시각까지,
+    추정치·계열은 전날까지(yf-est가 07:20에 그날 줄을 씀). 12/9 리허설 1차: 소급 계산(preempt 백필)에서 X(첫 거래일 반응)가
+    선정 뒤 마감으로 채워져 I가 바뀌던 것을 막는다. 결과 채점(preempt의 server_ctx(until))은 미래를 봐야 하므로 그대로."""
+    base = base or server_ctx(date)
+    h, m = (int(x) for x in (hm or SEL_HM).split(':'))
+    cut = dt.datetime.combine(_ld(date), dt.time(h, m), KST)
+    iso, lc, cd = cut.isoformat(timespec='minutes'), _last_close(cut), str(date)[:10]
+
+    def closes(sym):
+        return [(d, v) for d, v in (base._closes(sym) if base._closes else []) if str(d)[:10] <= lc]
+
+    def news(syms, since, until):
+        ev = base._news(syms, since, until) if base._news else None
+        return None if ev is None else [e for e in ev if not _after(e.get('known_at') or e.get('day'), iso)]
+
+    def eps(sym):
+        return [(d, v) for d, v in (base._eps(sym) if base._eps else []) if str(d)[:10] < cd]
+
+    def series(sid):
+        return [(d, v) for d, v in (base._series(sid) if base._series else []) if str(d)[:10] < cd]
+
+    def history(day, days):
+        return [c for c in (base._hist(day, days) if base._hist else []) if not _after(c.get('known_at') or c.get('made_at'), iso)]
+
+    x = Ctx(base.date, closes=closes, news=news if base._news else None, eps=eps, history=history, hot_thr=set(base.hot_thr), series=series)
+    x.prior, x.src, x.lines, x.pinned = base.prior, base.src, base.lines, base.pinned
+    x.cut = iso
+    return x
+
+
 def load_day(date, root=None):
     return ((_load(day_path(date, root), {}) or {}).get('cards')) or {}
 
@@ -665,7 +709,7 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
     for k in kinds:
         d = _load(os.path.join(root, 'digest', 'day', date, f'{k}.json'))
         cards += (d.get('cards') if isinstance(d, dict) else d) or []
-    imp = compute(server_ctx(date), cards)
+    imp = compute(sel_ctx(date), cards)   # 선정 시각에서 자른 자료로(늦게 다시 돌려도 같은 값)
     p = day_path(date, root)
     merge_day(date, root, imp)
     n = sum(1 for v in imp.values() if v.get('I') is not None)
@@ -915,7 +959,7 @@ def cmd_preempt(since, until, root=None):
             cards_by_day[day] = cs
             imp = load_day(day, root)
             if not imp:   # 소급: 그날 시점 맥락으로 계산해 둔다
-                imp = compute(server_ctx(day), cs)
+                imp = compute(sel_ctx(day), cs)   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
                 merge_day(day, root, imp, backfill=True)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)

@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 21:25 KST",
+ "updated": "2026-12-09 21:35 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -10801,6 +10801,36 @@
    },
    "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
    "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md + 일감 20261209-1735 리허설: 실제 후보 풀로 새 로직 그림자 판·검사·새는 정보·결정성·경계·비상 모의. 실제 지면에는 아무것도 안 나감."
+  },
+  {
+   "name": "brain-rehearsal-1b",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "once": "2026-12-09T22:30",
+   "once_until": "2026-12-10T03:00",
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(판 셋 카드·imp 다시 계산·그림자 판)",
+   "timeout_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/brain_rehearsal.py run --ledger \"$RUNNER_TMP/ledger\" --dates 2026-12-08,2026-12-09 --out core/brief/rehearsal/brain --no-letter"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/rehearsal/brain"
+    ],
+    "message": "뇌 로직 리허설 다시(새는 정보 고친 뒤) 2026-12-08,2026-12-09(서버 brain-rehearsal-1b — 지면 안 나감)"
+   },
+   "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
+   "note": "B 12/9 21:3x: 1차에서 3 새는 정보 실패(12/8 X·I 23장 — 소급 계산이 선정 뒤 마감을 씀) → importance.sel_ctx로 고친 뒤 한 번 더 확인"
   },
   {
    "name": "brain-rehearsal-view",
