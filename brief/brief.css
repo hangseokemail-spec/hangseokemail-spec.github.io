@@ -1166,7 +1166,7 @@ main{overflow-wrap:break-word}
 .bf-week .dh span{font-size:12.5px;color:var(--mute)}
 .bf-week .dh em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:var(--brass);border-radius:999px;padding:0 7px}
 .bf-week .ev{padding:6px 0 0;border-top:1px solid var(--hair);margin-top:6px}
-.bf-week .ev:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.bf-week .evs>.ev:first-child{border-top:0;margin-top:0;padding-top:0}
 .bf-week .wt{margin:0;font-size:14px;line-height:1.45;text-align:left!important}
 .bf-week .wt .tm{display:block;font-size:12px;font-weight:800;color:var(--brass)}
 .bf-week .why{margin:3px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
@@ -1175,11 +1175,10 @@ main{overflow-wrap:break-word}
   .bf-week{grid-template-columns:1fr;gap:0;border-top:1px solid var(--hair)}
   .bf-week>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;padding:10px 4px}
   .bf-week>li.is-today{border:0;border-bottom:1px solid var(--hair);border-left:4px solid var(--brass);background:#fffaf0}
-  .bf-week>li.none{display:none}
-  .bf-week .dh{flex-direction:column;gap:0;grid-row:span 9;margin:0}
+  .bf-week>li.none:not(.is-today){display:none}
+  .bf-week .dh{flex-direction:column;gap:0;margin:0}
   .bf-week .dh em{margin:2px 0 0}
-  .bf-week .ev{grid-column:2;border-top:0;margin:0;padding:0}
-  .bf-week .no{grid-column:2}
+  .bf-week .ev{border-top:0;margin:0 0 6px;padding:0}
 }
 
 /* 13번 핵심 코멘트 부제 */

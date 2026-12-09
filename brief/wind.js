@@ -98,9 +98,12 @@
     // Bridge 주소(/desk/) 기준으로 읽혀 44개 지표 차트가 모두 비었다 → getJSON이 받는 상대 경로도 /seoks/로 돌린다
     js = js.replace(/async function getJSON\(url\) \{/, `async function getJSON(url) { if (/^data\\//.test(url)) url = "${BASE}" + url;`);
     // 12/9 석스님 16번: 신고가 TOP40 표에 수익률 열·정렬(값은 위 BRIEF_* — 원본 코드가 바뀌어 못 찾으면 그대로 둔다)
-    js = js.replace('${th("chg", "등락", "r")}</tr>', '${th("chg", "1일", "r")}${window.BRIEF_T40H ? window.BRIEF_T40H(th) : ""}</tr>');
-    js = js.replace('"M"}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td></tr>', '"M"}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td>${window.BRIEF_T40R ? window.BRIEF_T40R(r) : ""}</tr>');
-    js = js.replace('const x = a[k], y = c[k];', 'const x = window.BRIEF_RV ? window.BRIEF_RV(a, k) : a[k], y = window.BRIEF_RV ? window.BRIEF_RV(c, k) : c[k];');
+    const T40 = [['${th("chg", "등락", "r")}</tr>', '${th("chg", "1일", "r")}${window.BRIEF_T40H ? window.BRIEF_T40H(th) : ""}</tr>'],
+      ['"M"}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td></tr>', '"M"}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td>${window.BRIEF_T40R ? window.BRIEF_T40R(r) : ""}</tr>'],
+      ['const x = a[k], y = c[k];', 'const x = window.BRIEF_RV ? window.BRIEF_RV(a, k) : a[k], y = window.BRIEF_RV ? window.BRIEF_RV(c, k) : c[k];']];
+    const miss = T40.filter(([a]) => js.split(a).length !== 2);   // 셋 다 정확히 한 번씩 있을 때만 바꾼다(일부만 바뀌면 열이 어긋남)
+    if (miss.length) console.warn('[브리프] 풍향계 TOP40 원본이 바뀌어 수익률 열을 건너뜀:', miss.map(x => x[0].slice(0, 30)));
+    else T40.forEach(([a, b]) => { js = js.replace(a, b); });
     // 21번: 심리·유동성 지표 카드에 기준일자를 늘 — 원본은 그날과 다를 때만 붙였다
     js = js.replace('const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ?', 'const ob = obsFor(kind, m.key, i) || D()[i], obTxt = ob ?');
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
@@ -154,20 +157,21 @@
   const HUB = '../core/series/';
   let AUX = null;
   const auxData = () => AUX = AUX || (async () => {
-    const r = await fetch(HUB + 'us_macro_board.json', {cache: 'no-cache'}).then(x => x.json());
+    const r = await fetch(HUB + 'us_macro_board.json', {cache: 'no-cache'}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
     const files = [...new Set((r.cards || []).map(c => String(c.id || '').split('.')[0]).filter(Boolean))];
     const F = {}; await Promise.all(files.map(f => fetch(HUB + f + '.json', {cache: 'no-cache'}).then(x => x.ok ? x.json() : null).then(j => F[f] = j).catch(() => {})));
     return (r.cards || []).map(c => {
-      const [f, k] = String(c.id || '').split('.'), d = F[f]; if (!d) return null;
+      const [f, k] = String(c.id || '').split('.'), d = F[f];
       let h = d.hist && d.hist[k === 'vix_term' ? 'vix9d_vix3m' : k];
       if (h && !Array.isArray(h)) h = h.lev;
+      if (!d) return {name: c.name, p: null};
       if (k === 'gdpnow' && Array.isArray(d.snap)) { const q = c.quarter || (d.snap[d.snap.length - 1] || [])[1]; h = d.snap.filter(x => x[1] === q).map(x => [x[0], x[2]]); }
-      if (!Array.isArray(h) || h.length < 3) return null;
+      if (!Array.isArray(h) || h.length < 3) return {name: c.name, p: null};
       const end = new Date(String(h[h.length - 1][0]).slice(0, 10) + 'T00:00:00Z').getTime() - 87 * 864e5;
-      const p = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= end && x[1] != null);
-      return p.length >= 3 ? p : null;
+      const p = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= end && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1]));
+      return {name: c.name, p: p.length >= 3 ? p : null};
     });
-  })().catch(() => []);
+  })().catch(e => { AUX = null; console.warn('[브리프] 보조판 시계열 못 읽음', e); return []; });
   function sparkSvg(p) {
     const v = p.map(x => +x[1]), lo = Math.min(...v), hi = Math.max(...v), W = 160, H = 34;
     const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)]);
@@ -177,24 +181,36 @@
   async function auxSpark(view) {
     const box = view.querySelector('#macroaux'); if (!box) return;
     const tiles = [...box.querySelectorAll('.grid.tg > .tile')]; if (!tiles.length || tiles.every(t => t.dataset.sp)) return;
-    const S = await auxData();
-    tiles.forEach((t, i) => { if (t.dataset.sp) return; t.dataset.sp = 1; const p = S[i]; if (p) t.insertAdjacentHTML('beforeend', `<div class="bf-mspw">${sparkSvg(p)}</div>`); });
+    const S = await auxData(); if (!S.length) return;   // 못 읽었으면 표시 안 하고 다음 그리기 때 다시
+    tiles.forEach(t => { if (t.dataset.sp) return; t.dataset.sp = 1; const nm = ((t.querySelector('.n') || {}).textContent || '').trim();
+      const m = S.find(x => x && x.name && nm.startsWith(x.name)); if (m && m.p) t.insertAdjacentHTML('beforeend', `<div class="bf-mspw">${sparkSvg(m.p)}</div>`); });
   }
   // 16번: 신고가 TOP40 표에 1일·1주·1달·3달·YTD·1년·3년 수익률 열(정렬 가능) — chart/data/hilo.json(r: d1·w1·m1·m3·ytd·y1) + 3년은 종목 파일(chart/data/h/<티커>.json 월봉)
   const RET = {}, Y3 = {}, RCOL = [['w1', '1주'], ['m1', '1달'], ['m3', '3달'], ['ytd', 'YTD'], ['y1', '1년'], ['y3', '3년']];
-  const retLoad = fetch('../chart/data/hilo.json', {cache: 'no-cache'}).then(x => x.json()).then(j => Object.entries(j.list || {}).forEach(([t, v]) => RET[t] = v.r || {})).catch(() => {});
-  const rv = (r, k) => k === 'y3' ? Y3[r.t] : k.startsWith('r_') ? (RET[r.t] || {})[k.slice(2)] : r[k];
-  const pc = v => v == null ? '' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)}%</span>`;
+  const retGet = () => fetch('../chart/data/hilo.json', {cache: 'no-cache'}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
+    .then(j => { Object.entries(j.list || {}).forEach(([t, v]) => RET[t] = v.r || {}); y3Fill(document); })
+    .catch(e => console.warn('[브리프] 수익률(hilo.json) 못 읽음 — 열은 빈칸', e));
+  retGet();   // 풍향계 화면은 기다리지 않는다 — 오면 표 칸만 채움
+  const rv = (r, k) => { const v = k === 'y3' ? Y3[r.t] : k.startsWith('r_') ? (RET[r.t] || {})[k.slice(2)] : r[k]; return v === '' ? null : v; };
+  const pc = v => v == null || v === '' || !Number.isFinite(+v) ? '' : (v = +v, `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)}%</span>`);
   window.BRIEF_RV = rv;
   window.BRIEF_T40H = th => RCOL.map(([k, n]) => th(k === 'y3' ? 'y3' : 'r_' + k, n, 'r hr')).join('');
-  window.BRIEF_T40R = r => RCOL.map(([k]) => `<td class="r num hr" ${k === 'y3' ? `data-y3="${String(r.t).replace(/"/g, '')}"` : ''}>${pc(k === 'y3' ? Y3[r.t] : (RET[r.t] || {})[k])}</td>`).join('');
+  const val = (t, k) => k === 'y3' ? Y3[t] : (RET[t] || {})[k];
+  window.BRIEF_T40R = r => { const t = String(r.t).replace(/[^A-Za-z0-9.\-]/g, ''); return RCOL.map(([k]) => `<td class="r num hr" data-rt="${t}" data-rk="${k}">${pc(val(t, k))}</td>`).join(''); };
+  function retFill(root) { root.querySelectorAll('#t40 td[data-rk]').forEach(td => { if (!td.textContent) td.innerHTML = pc(val(td.dataset.rt, td.dataset.rk)); }); }
+  // 3년 = 종목 파일 월봉 36개월 — 한 종목 한 번, 동시에 6개까지, 실패하면 다음에 다시
+  let y3Busy = 0; const y3Q = [];
+  function y3Next() {
+    while (y3Busy < 6 && y3Q.length) { const t = y3Q.shift(); y3Busy++;
+      fetch(`../chart/data/h/${encodeURIComponent(t)}.json`).then(x => x.status === 404 ? null : x.ok ? x.json() : Promise.reject(x.status)).then(h => {
+        const c = h && h.m && h.m.c, last = c && c[c.length - 1], prev = c && c.length >= 37 ? c[c.length - 37] : null;
+        Y3[t] = typeof last === 'number' && typeof prev === 'number' && last > 0 && prev > 0 ? (last / prev - 1) * 100 : '';
+        retFill(document);
+      }).catch(() => { delete Y3[t]; }).finally(() => { y3Busy--; y3Next(); }); }
+  }
   function y3Fill(view) {
-    const cells = [...view.querySelectorAll('#t40 td[data-y3]')]; if (!cells.length) return;
-    cells.forEach(td => { const t = td.dataset.y3; if (t in Y3) { if (!td.dataset.f) { td.dataset.f = 1; td.innerHTML = pc(Y3[t]); } return; }
-      Y3[t] = null; fetch(`../chart/data/h/${encodeURIComponent(t)}.json`, {cache: 'no-cache'}).then(x => x.ok ? x.json() : null).then(h => {
-        const c = h && h.m && h.m.c; if (c && c.length >= 37 && c[c.length - 37]) Y3[t] = (c[c.length - 1] / c[c.length - 37] - 1) * 100;
-        view.querySelectorAll(`#t40 td[data-y3="${t}"]`).forEach(x => { x.dataset.f = 1; x.innerHTML = pc(Y3[t]); });
-      }).catch(() => {}); });
+    view.querySelectorAll('#t40 td[data-rk="y3"]').forEach(td => { const t = td.dataset.rt; if (!(t in Y3) && t in RET) { Y3[t] = null; y3Q.push(t); } });   // 종목 파일은 hilo 목록(Picker 524종목)에 있는 것만 — 없는 건 404 대신 빈칸
+    retFill(view); y3Next();
   }
   function tidy(view) {
     quad(view);
@@ -286,7 +302,7 @@
       <section class="sheet"><div class="datebar" id="datebar"></div><div id="view"><p class="wload">풍향계를 불러오는 중입니다.</p></div></section>
       <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div></div>`;
     try {
-      const [css, js] = await Promise.all([text(BASE + 'assets/style.css'), text(BASE + 'assets/app.js'), retLoad,
+      const [css, js] = await Promise.all([text(BASE + 'assets/style.css'), text(BASE + 'assets/app.js'),
         window.META ? 0 : load(BASE + 'assets/meta.js'), window.Chart ? 0 : load('https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js')]);
       const st = document.createElement('style');
       st.textContent = fixCssColors(scopeCss(css.replace(/\.tabs\b/g, '.wtabs').replace(/\.tab\b/g, '.wtab'), '.wwrap .wapp')) + `.wwrap .wapp{${THEME}}`;

@@ -82,7 +82,9 @@
     const cf = (L.conflicts || []).map(conflict).join('');
     const sd = (L.seeds || []).map(x => `<li>${tx(x.claim)}${cite([{card: x.card, src: x.src, date: x.date, url: x.url}])}</li>`).join('');
     // 12/9 석스님 17번: '밤 갱신' 대신 실제 갱신 시각(한국)
-    const up = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(String(L.updated || '')), upd = up ? `${+up[2]}월 ${+up[3]}일(${'일월화수목금토'[new Date(`${up[1]}-${up[2]}-${up[3]}T12:00:00`).getDay()]}) ${up[4]} 갱신(한국 시각)` : `${esc(L.date || '')} 갱신`;
+    const us = String(L.updated || ''), ut = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(us) ? new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(us) ? us : us + '+09:00') : null;   // 오프셋 없으면 한국 시각으로 봄
+    const kp = ut && !isNaN(ut) ? Object.fromEntries(new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(ut).map(x => [x.type, x.value])) : null;
+    const upd = kp ? `${kp.month}월 ${kp.day}일(${kp.weekday}) ${kp.hour}:${kp.minute} 갱신(한국 시각)` : `${esc(L.date || '')} 갱신`;
     el.innerHTML = `<p class="dateline"><b>${upd}</b></p>
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
       <h2 class="sec">논리</h2>${th}

@@ -98,7 +98,7 @@ B.tiles = (N) => { if (N) B.N = N;
 };
 
 /* ---------- 이번 주 볼 것(코드) + 볼 것 한 줄(판의 front.cal_look) ---------- */
-B.cal = (look = {}) => {
+B.cal = (look) => { look = look || {};
   // 12/9 석스님 1번: 요일 달력 — 월~일 칸(오늘 표시), 칸 안에 시각(한국)·무엇·왜 한 줄. 토·일 판은 다음 주를 보인다.
   const d = B.d || {}, now = kst(new Date()), today = ymd(now), wd = (now.getUTCDay() + 6) % 7;   // 월=0
   const mon = new Date(now.getTime() - wd * 864e5 + (wd >= 5 ? 7 * 864e5 : 0)), days = [...Array(7)].map((_, k) => ymd(new Date(mon.getTime() + k * 864e5)));
@@ -112,8 +112,9 @@ B.cal = (look = {}) => {
   const ec = d.ec, ix = ec ? Object.fromEntries(ec.cols.map((c, i) => [c, i])) : {};
   (ec ? ec.rows : []).forEach(r => {
     const sym = r[ix.symbol], big = r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9; if (!big) return;
-    const us = r[ix.date], h = r[ix.hour]; let day = us, time = '';
-    if (h === 'amc') { day = ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)); time = '06:00경'; } else if (h === 'bmo') time = '22:00경';
+    const us = r[ix.date], h = r[ix.hour]; if (!us) return; let day = us, time = '';
+    // 발표 시각 자료는 '장 마감 뒤(amc)·장 열기 전(bmo)'뿐 — 정확한 시각을 지어내지 않는다(두 번째 시각 12/9)
+    if (h === 'amc') { day = ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)); time = '아침 · 미국 장 마감 뒤'; } else if (h === 'bmo') time = '밤 · 미국 장 열기 전';
     if (day < first || day > last) return;
     out.push({k: day + (h === 'amc' ? '06:00' : h === 'bmo' ? '22:00' : '12:00'), day, time, what: `${NAME[sym] || sym} 실적`, ids: [sym], tk: sym});
   });
@@ -127,8 +128,8 @@ B.cal = (look = {}) => {
   if (!merged.length) return '';
   const cell = day => { const L = merged.filter(o => o.day === day), dd = new Date(day + 'T12:00:00Z');
     return `<li class="${day === today ? 'is-today' : day < today ? 'past' : ''}${L.length ? '' : ' none'}"><p class="dh"><b>${'월화수목금토일'[(dd.getUTCDay() + 6) % 7]}</b><span class="num">${dd.getUTCMonth() + 1}/${dd.getUTCDate()}</span>${day === today ? '<em>오늘</em>' : ''}</p>
-      ${L.length ? L.map(o => { const why = o.ids.map(lookOf).filter(Boolean)[0] || ''; return `<div class="ev"><p class="wt"><span class="tm num">${esc(o.time || '시각 미정')}</span><b>${esc(o.what)}</b></p>${why ? `<p class="why" data-g>${esc(why)}</p>` : ''}</div>`; }).join('') : '<p class="no">큰 일정 없음</p>'}</li>`; };
-  return `<h2 class="sec">이번 주 볼 것 <small>${wd >= 5 ? '다음 주 · ' : ''}한국 시각 · 큰 지표와 큰 회사 실적</small></h2><ol class="bf-week" style="--cols:${days.map(x => merged.some(o => o.day === x) && x >= today ? 'minmax(0,1.7fr)' : 'minmax(0,.6fr)').join(' ')}">${days.map(cell).join('')}</ol>`;
+      <div class="evs">${L.length ? L.map(o => { const why = o.ids.map(lookOf).filter(Boolean)[0] || ''; return `<div class="ev"><p class="wt"><span class="tm num">${esc(o.time || '시각 미정')}</span><b>${esc(o.what)}</b></p>${why ? `<p class="why" data-g>${esc(why)}</p>` : ''}</div>`; }).join('') : '<p class="no">큰 일정 없음</p>'}</div></li>`; };
+  return `<h2 class="sec">이번 주 볼 것 <small>${wd >= 5 ? '다음 주 · ' : ''}한국 시각 · 큰 지표와 큰 회사 실적</small></h2><ol class="bf-week" style="--cols:${days.map(x => merged.some(o => o.day === x) && x >= today ? 'minmax(0,1.7fr)' : merged.some(o => o.day === x) ? 'minmax(0,1fr)' : 'minmax(0,.6fr)').join(' ')}">${days.map(cell).join('')}</ol>`;
 };
 
 /* ---------- 지난 거래일 큰 실적(서프라이즈) ---------- */
@@ -373,11 +374,11 @@ function earnCal(rows, ix) {
 }
 // 12/9 석스님 27번: 사건 확률은 시장이 가장 중요하게 보는 서로 다른 5건만 — 거래대금(24시간) 순, 같은 사건 다른 날짜·같은 회의 여러 결과는 하나로, 주제(kind)가 겹치면 다음 순번으로 미룸
 function oddsTop5(qs) {
-  const fam = q => { const k = (q.kalshi || {}).event, sl = (q.poly || {}).slug; return k ? String(k).split('-')[0] : sl ? String(sl).replace(/-?\d{6,}$/, '').replace(/-(in|by|before)-.*$/, '') : q.id; };
-  const vol = q => +q.vol24 || +(q.kalshi || {}).vol24 || +(q.poly || {}).vol24 || 0;
+  const fam = q => { const k = (q.kalshi || {}).event, sl = (q.poly || {}).slug; return k ? String(k).split('-')[0] : sl ? String(sl).replace(/-?\d{6,}$/, '').replace(/-(in|by|before|on)-.*$/, '').replace(/-20\d{2}$/, '') : q.id; };
+  const vol = q => +q.vol24 || ((+(q.kalshi || {}).vol24 || 0) + (+(q.poly || {}).vol24 || 0));
   const seen = new Set(), L = qs.slice().sort((a, b) => vol(b) - vol(a)).filter(q => { const f = fam(q); if (seen.has(f)) return false; seen.add(f); return true; });
   const kinds = new Set(), pick = [];
-  L.forEach(q => { if (pick.length < 5 && !kinds.has(q.kind)) { pick.push(q); kinds.add(q.kind); } });
+  L.forEach(q => { if (pick.length < 5 && (!q.kind || !kinds.has(q.kind))) { pick.push(q); if (q.kind) kinds.add(q.kind); } });
   L.forEach(q => { if (pick.length < 5 && !pick.includes(q)) pick.push(q); });
   return pick;
 }
