@@ -1,0 +1,57 @@
+{
+ "id": "20261209-154227-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-154227-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T15:44:12+09:00",
+ "finished": "2026-12-09T15:46:57+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "관세청 국가별 수출 수집과 그림자 지표 구조는 전반적으로 깔끔하나, 부분 실패·빈 응답 시 조용히 정상 처리되거나 중국+홍콩 비중이 왜곡되는 버그와 불필요한 중복 호출·키 노출 위험을 먼저 손봐야 한다.",
+  "items": [
+   {
+    "where": "core/thesis/cards.py:152-153 (card_semi, kr_exp_cnty)",
+    "issue": "chk와 chk_ly 계산이 share/prev가 비어 있지 않기만 하면 누락된 CN 또는 HK를 0으로 취급한다. CN 수집이 부분 실패하고 TW·US만 있으면 중국+홍콩 비중이 0%로, HK만 있으면 홍콩 단독 비중으로 조용히 왜곡되어 전년비 급락처럼 보인다.",
+    "suggest": "chk는 'CN' in share and 'HK' in share일 때만(chk_ly도 'CN' in prev and 'HK' in prev일 때만) 계산하고 나머지는 None으로 둔다. 가능하면 반올림 전 원값 합 (raw_cn + raw_hk) / tot[asof] * 100으로 계산해 이중 반올림 오차(±0.1%p)도 없애고, status도 share 대신 chk is not None 기준으로 판정한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_industry.py:205-234 (customs_nation)",
+    "issue": "XML 파싱 실패와 빈 응답이 조용히 'ok'로 넘어가며 당일 스탬프(customs_nation.last)까지 찍힌다. <resultCode>00만 들어 있으면 items가 비거나 year/expDlr 태그가 달라 got=False여도 bad가 오르지 않아 (0, 'ok')를 반환하고 당일 재실행을 막는다. 또 statCd 태그가 없거나 형식이 다르면 coded가 비어 else items로 떨어지면서, 특정 나라 조회에 다른 나라 줄이 섞이거나 ALL 조회에서 합계 줄이 중복 합산된다.",
+    "suggest": "1) 성공 판정을 '<resultCode>00</resultCode>' not in x로 좁혀 001 같은 코드 오탐을 막는다. 2) (hs, cc)에서 파싱된 행이 0건(got=False)이면 bad += 1과 errs 기록을 남겨 'ok'·스탬프 저장을 막는다. 3) coded가 비었을 때 items 전체를 무조건 합산하지 말고 에러/경고로 처리한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/data/feed_industry.py:194-224 (customs_nation)",
+    "issue": "호출 구조 중복과 서버 시간(타임아웃) 누적 위험이 있다. cc=='ALL'(cntyCd 생략) 응답에 모든 나라의 statCd 줄이 온다는 전제라면 나머지 7개국×2 HS×2구간=28회 호출이 완전히 중복된다. 반대로 cntyCd 생략 호출이 행 제한·지연·미지원으로 불안정하다면 기존 customs()가 이미 수집하는 customs:exp_hs8542·854232와 겹치는 ALL을 nitemtrade로 받을 필요가 없다. 또한 인증 오류·한도 초과·타임아웃 시 조기 중단이 없어 32회 지연이 누적되면 feed-industry 전체 작업이 멈출 수 있다.",
+    "suggest": "첫 실제 호출에서 cntyCd 생략 응답에 7개국과 전체가 빠짐없이 오는지 확인해, 다 온다면 4회 호출(HS 2×구간 2)만으로 7개국과 ALL을 동시에 집계하도록 단순화한다(불가하면 ALL 호출을 빼고 기존 customs:exp_hs8542를 분모로 사용). 인증/한도 오류 코드나 연속 네트워크 실패(예: 3회) 시 루프를 즉시 중단하는 조기 탈출을 넣는다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/cards.py:143-162 (card_semi, kr_exp_cnty)",
+    "issue": "tot은 isinstance(r.get('value'), (int, float))로 걸렀지만 나라별 m은 타입 검사가 없다. 7개국 중 한 시리즈의 asof/ly 값에 None이나 문자열이 섞이면 TypeError가 바깥 except로 빠져 나머지 6개국 비중까지 통째로 사라지고 note에 'TypeError'만 남는다. 또 asof를 max(tot)로만 잡기 때문에 ALL만 새 달이 들어가고 나라별 시리즈가 부분 실패로 한 달 뒤처지면 직전 공통 달 대신 전체가 '자료 없음(그림자)'이 된다.",
+    "suggest": "m 생성 시에도 isinstance(r.get('value'), (int, float)) 조건을 붙이고(tot은 > 0 확인), asof는 tot·CN·HK가 모두 존재하는 최신 달(교집합 max)로 선택한다. except 분기에서는 원인 파악이 되도록 예외 메시지 일부도 남기고 unit·by_country 등 기본 키 구조를 유지한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_industry.py:198-204 (customs_nation)",
+    "issue": "serviceKey가 쿼리에 직접 붙은 url을 호출하고 예외를 str(e) 그대로 120자 잘라 errs와 feed.report(error_sample)에 넘긴다. feed.get이 URL이 포함된 예외(예: requests 계열 HTTPError/ConnectionError)를 던지면 120자 안에 DATA_GO_KR_KEY 앞부분이 잘려 들어가 리포트·로그에 노출될 위험이 있다.",
+    "suggest": "errs에 담기 전에 re.sub(r'serviceKey=[^&\\s]+', 'serviceKey=***', str(e))로 키를 마스킹하거나 type(e).__name__과 상태 코드만 기록한다. 아울러 DATA_GO_KR_KEY가 이미 URL 인코딩된 값이면 urllib.parse.quote(key, safe='')가 %를 이중 인코딩하므로 기존 customs()의 키 처리 방식과 일치하는지 확인한다.",
+    "severity": "mid",
+    "confidence": 85
+   }
+  ]
+ }
+}
