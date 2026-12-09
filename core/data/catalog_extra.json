@@ -1,26 +1,525 @@
 {
-  "_설명": "자료 지도(core/tools/catalog.py)가 원본 파일(consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·reports/SOURCES.md)에서 못 읽는 자료만 여기 적는다 — 토스·한투(core/toss/read.py), 리포트·MP·소화 카드, ETF 판, 휴장일, 앱이 만든 공개 자료. 원천을 더할 때는 consumers.json sources에 먼저 적고(지도에 저절로 올라감), 거기 맞지 않는 것만 여기 한 덩어리. 칸: id·name·cat(분류)·source·keys(이름만)·jobs(서버 작업 이름)·where·read·status(공식/그림자/표시 전용/막힘)·apps·hub(신선도를 볼 허브 파일, 없으면 비움)·note·since",
-  "items": [
-    {"id": "toss:us_daily", "name": "토스 미국 일봉(수정주가 최근 5개)·종가 대조", "cat": "미국 가격", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-us-close"], "where": "서버 /srv/seoks/share/toss/latest/us_daily.json · 비공개 seoks-ledger snap/toss/latest/us_daily.json", "read": "core/toss/read.py close_map('us_daily')", "status": "그림자", "apps": ["picker", "stock", "top100", "bridge"], "note": "야후 종가 교차 확인·실패 종목 보충. 공개에는 계산 결과만, 출처 '토스증권'", "since": "2026-11-29"},
-    {"id": "toss:us_live", "name": "토스 미국 장중 현재가(웹소켓 실시간 포함)", "cat": "미국 가격", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-us-live", "toss-stream-watch"], "where": "서버 공유 폴더에만(커밋 안 함)", "read": "core/toss/read.py live_map() · price_map('us_live', max_age_h=1)", "status": "그림자", "apps": ["picker", "top100"], "since": "2026-11-29"},
-    {"id": "toss:us_rank", "name": "토스 고객 거래대금 상위·급등락 수(서학개미 관심)", "cat": "심리·포지션", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-us-close"], "where": "비공개 seoks-ledger snap/toss/latest/us_rank.json", "read": "core/toss/read.py load('us_rank')", "status": "그림자", "apps": ["paper", "seoks", "bridge", "guru13f"], "since": "2026-11-29"},
-    {"id": "toss:kr_index", "name": "토스 코스피·코스닥·국채 2~30년·랭킹·환율(kr_index·kr_rank·fx)", "cat": "국내 가격", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-kr-close"], "where": "비공개 seoks-ledger snap/toss/latest/{kr_index,kr_rank,fx}.json", "read": "core/toss/read.py load('kr_index') · load('fx')", "status": "그림자", "apps": ["seoks", "bridge", "paper"], "since": "2026-11-29"},
-    {"id": "toss:kr_flow", "name": "토스 코스피·코스닥 투자자별 매수·매도 대금(최근 5일)", "cat": "심리·포지션", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-kr-flow"], "where": "비공개 seoks-ledger snap/toss/latest/kr_flow.json", "read": "core/toss/read.py load('kr_flow')", "status": "그림자", "apps": ["seoks", "bridge", "paper"], "since": "2026-11-29"},
-    {"id": "toss:master", "name": "토스 국내·미국 종목 목록(상장·폐지)", "cat": "실적·기업", "source": "토스증권", "keys": ["TOSS_CLIENT_ID", "TOSS_CLIENT_SECRET"], "jobs": ["toss-master"], "where": "비공개 seoks-ledger snap/toss/latest/master_*.json", "read": "core/toss/read.py load('master_us')", "status": "그림자", "apps": ["stock"], "since": "2026-11-29"},
-    {"id": "kis:us", "name": "한국투자증권 미국 신고가·수급·뉴스(us_breadth·us_flow·us_news)", "cat": "심리·포지션", "source": "한국투자증권", "keys": ["KIS_APP_KEY", "KIS_APP_SECRET"], "jobs": ["kis-us-close", "kis-us-news"], "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json", "read": "core/toss/read.py load('us_breadth', src='kis')", "status": "그림자", "apps": ["seoks", "guru13f", "top100"], "note": "거래소당 100개 한도 — summary.capped면 '일부'", "since": "2026-11-29"},
-    {"id": "kis:kr", "name": "한국투자증권 국내 신용÷예탁·펀드·전망(kr_funds·kr_view)", "cat": "심리·포지션", "source": "한국투자증권", "keys": ["KIS_APP_KEY", "KIS_APP_SECRET"], "jobs": ["kis-kr-funds", "kis-kr-view"], "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json", "read": "core/toss/read.py load('kr_funds', src='kis')", "status": "그림자", "apps": ["seoks", "paper"], "since": "2026-11-29"},
-    {"id": "reports:latest", "name": "그날 많이 본 증권사 리포트 목록(제목·증권사·주소)", "cat": "뉴스·리포트", "source": "네이버 증권 리서치", "keys": [], "jobs": ["core-reports"], "where": "core/reports/latest.json · core/reports/daily/<날짜>.json", "read": "json core/reports/latest.json (top10·top10_company·all)", "status": "공식", "apps": ["paper", "bridge", "top100"], "hub": "core/reports/latest.json", "note": "받는 법 원본 core/reports/SOURCES.md", "since": "2026-11-29"},
-    {"id": "reports:mp", "name": "증권사 모델 포트폴리오(Street MP) 편입·편출", "cat": "뉴스·리포트", "source": "증권사 리서치(네이버·텔레그램)", "keys": [], "jobs": ["core-mp"], "where": "core/mp/latest.json · core/mp/<시리즈>/<발간일>.json", "read": "json core/mp/latest.json (시리즈·상태는 core/mp/README.md)", "status": "공식", "apps": ["bridge", "guru13f", "top100"], "hub": "core/mp/latest.json", "since": "2026-11-29"},
-    {"id": "reports:pdf", "name": "리포트 원문 PDF·텔레그램 @getfeed 글·링크", "cat": "뉴스·리포트", "source": "네이버·텔레그램", "keys": ["TG_API_ID", "TG_API_HASH"], "jobs": ["tg-getfeed", "tg-getfeed-pdf", "report-keep"], "where": "비공개 seoks-ledger reports/<YYYY-MM>/ · reports/telegram/getfeed/<날짜>.jsonl", "read": "공개 화면엔 제목·증권사·주소만 — 원문은 비공개 원장에서", "status": "공식", "apps": ["paper", "bridge", "top100"], "since": "2026-11-29"},
-    {"id": "reports:drive", "name": "드라이브 경제 리포트함(선생님·앱이 넣는 PDF)", "cat": "뉴스·리포트", "source": "구글 드라이브 AI/경제 리포트함", "keys": [], "jobs": ["feed-reports", "report-sync"], "where": "드라이브 AI/경제 리포트함 → 사건 장부 kind report(비공개)", "read": "core/data/ledger.py get_events(kinds=['report']) · 규칙 core/reports/README.md", "status": "공식", "apps": ["paper", "bridge", "top100", "stock", "seoks", "picker", "guru13f"], "since": "2026-11-29"},
-    {"id": "digest:cards", "name": "정보원 소화 카드·아침/저녁/주간 묶음(리포트·기사·블로그·뉴스를 한 번만 읽은 요약)", "cat": "뉴스·리포트", "source": "사건 장부 → Claude 소화", "keys": [], "jobs": ["digest-build", "digest-sync", "digest-usage"], "where": "서버 share/digest/<날짜>-<am|pm|week>.json · 비공개 seoks-ledger digest/", "read": "core/data/digest.py get_digest('am') · 쓰면 mark_used([...], app=…)", "status": "공식", "apps": ["bridge", "paper"], "hub": "core/data/feeds/usage.json", "note": "소스마다 주간 '쓰인 카드 ÷ 만든 카드' — 안 쓰이는 소스는 끔", "since": "2026-12-02"},
-    {"id": "ledger:calendar", "name": "경제지표 발표 일정(CPI·고용·GDP·PCE·FOMC…)·Nasdaq 실적 달력", "cat": "사건 확률", "source": "FRED·Nasdaq", "keys": ["FRED_KEY"], "jobs": ["feed-macro"], "where": "서버 /srv/seoks/data/calendar/upcoming.json", "read": "core/data/ledger.py get_calendar(days=7)", "status": "공식", "apps": ["bridge", "paper", "seoks"], "since": "2026-12-02"},
-    {"id": "etf:board", "name": "Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리)", "cat": "ETF", "source": "운용사 홈페이지·WiseReport·키움·공공데이터", "keys": [], "jobs": ["etf-board", "etf-us-changes"], "where": "core/etf/board.json · 비공개 seoks-ledger snap/etf/us_changes/<발행일>.json", "read": "json core/etf/board.json", "status": "공식", "apps": ["bridge", "paper"], "hub": "core/etf/board.json", "since": "2026-11-30"},
-    {"id": "calendar:market", "name": "미국·한국 휴장일·반일장 달력", "cat": "사건 확률", "source": "지휘 본부(손)", "keys": [], "jobs": [], "where": "core/calendar.json", "read": "core/data/prices.py calendar() · last_us_session()", "status": "공식", "apps": ["picker", "stock", "top100", "bridge", "paper", "seoks", "etf"], "note": "해마다 12월에 다음 해를 더함", "since": "2026-11-26"},
-    {"id": "symbols:keys", "name": "공통 종목 키(시총 100위 + 모델 ETF, axis·CIK)", "cat": "실적·기업", "source": "지휘 본부", "keys": [], "jobs": [], "where": "core/data/symbols.json", "read": "python3 core/data/ledger.py symbols · json core/data/symbols.json", "status": "공식", "apps": ["bridge", "top100", "paper"], "since": "2026-12-02"},
-    {"id": "pool:companies", "name": "미국 상장사 기본 정보 표 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개(1,871곳, 받은 날 칸)", "cat": "실적·기업", "source": "Finviz 공개 종목 쪽(구루 13F 수집기)", "keys": [], "jobs": ["companies-pool"], "where": "core/data/companies/us_profile.json", "read": "core/data/companies.py get(['MU']) · name_ko('MU')", "status": "공식", "apps": ["guru13f", "top100", "paper", "bridge"], "since": "2026-12-08"},
-    {"id": "app:top100", "name": "TOP100 기업 목록·분석 자료(앱이 만든 공개 자료 — top100.json 시세 칸은 매일 공동 시세 풀로 다시 계산, 실적 칸은 서버 top100-fund가 Finviz 스냅샷·공동 풀로 매일(fund = 그 날짜, 칸별 출처 fund_auto.json), 새 칸 esurp·recd·ins·shv, 레이더 요점 radar_link.json, 시장의 시선 누적 data/senti/)", "cat": "실적·기업", "source": "TOP100 앱", "keys": [], "jobs": ["top100-daily", "top100-px"], "where": "hangseokemail-spec/top100 data 갈래 meta.json·top100.json", "read": "seoks.app/top100/data/top100.json", "status": "공식", "apps": ["bridge", "paper"], "since": "2026-11-26"},
-    {"id": "app:guru13f", "name": "구루 13F 분기 매매·합의(앱이 만든 공개 자료)", "cat": "실적·기업", "source": "SEC 13F(구루 앱)", "keys": [], "jobs": [], "where": "hangseokemail-spec/guru13f data/stats.json · data/firms/<id>.json", "read": "seoks.app/guru13f/data/stats.json (quarter.buy10·sell10·consensus)", "status": "공식", "apps": ["bridge", "top100"], "note": "분기마다(2·5·8·11월 18일)", "since": "2026-11-26"},
-    {"id": "bundle:server-memory", "name": "서버 메모리 묶음 — 서버 RDIMM 현물·DDR5 16Gb 칩 현물·서버 계약가·현물÷계약·관세청 반도체 수출(HS 8542, 나라별 포함)·대만 메모리 월매출", "cat": "실적·기업", "source": "DRAMeXchange · TrendForce(제미나이 백필) · 관세청 · TWSE", "jobs": ["feed-industry"], "where": "서버 장부 series/: dramexchange_ddr5_rdimm_32gb_4800_5600 · dramexchange_ddr5_16gb_2gx8_4800_5600 · dram_server_rdimm_contract(·_qoq) · customs_exp_hs8542 · customs_8542_<나라>·customs_854232_<나라>(+_kg 물량, 나라 CN·HK·TW·VN·US·JP·SG·ALL — 12/9 nitemtrade) · twse_rev_2408(Nanya)·twse_rev_2344(Winbond)·twse_rev_8299(Phison) — 현물÷계약 비율은 계산값(저장 안 함)", "read": "core/thesis/memory_srv.py compute()·indicator() · core/data/ledger.py get_series(['dram:ddr5_rdimm_32gb_4800_5600','dram:server_rdimm_contract','customs:exp_hs8542','customs:8542:CN','customs:8542:ALL'])", "status": "그림자", "apps": ["brief", "seokonomy", "thesis"], "note": "12/9 O-hq-서버디램선행. 쓰는 곳: 브리프 반도체 축(memory-cycle 알림 카드 → 핫이슈 후보)·석코노미 Depth 반도체(숫자표 한 줄)·논리 카드 semi.dram·semi.dram_srv·semi.kr_exp_cnty(그림자 — 나라별 비중, 중국+홍콩 vs 대만·미국). 석코노미 Depth 반도체 숫자표 한 줄 재료: 반도체 수출 중국+홍콩 비중(전년 같은 달 대비)·대만·미국 비중(관세청 nitemtrade, 평일 하루 한 번·발표 매월 15일경). 값은 서버에만 — 공개는 4주 방향만. 문턱(4주 부호·±10%·역전/복귀·전고점 −20%)은 12/23까지 그림자 기록만. 계약가 월 1회(TrendForce 월말 요약 → 제미나이 일감)", "since": "2026-12-09"}
-  ]
+ "_설명": "자료 지도(core/tools/catalog.py)가 원본 파일(consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·reports/SOURCES.md)에서 못 읽는 자료만 여기 적는다 — 토스·한투(core/toss/read.py), 리포트·MP·소화 카드, ETF 판, 휴장일, 앱이 만든 공개 자료. 원천을 더할 때는 consumers.json sources에 먼저 적고(지도에 저절로 올라감), 거기 맞지 않는 것만 여기 한 덩어리. 칸: id·name·cat(분류)·source·keys(이름만)·jobs(서버 작업 이름)·where·read·status(공식/그림자/표시 전용/막힘)·apps·hub(신선도를 볼 허브 파일, 없으면 비움)·note·since",
+ "items": [
+  {
+   "id": "toss:us_daily",
+   "name": "토스 미국 일봉(수정주가 최근 5개)·종가 대조",
+   "cat": "미국 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-close"
+   ],
+   "where": "서버 /srv/seoks/share/toss/latest/us_daily.json · 비공개 seoks-ledger snap/toss/latest/us_daily.json",
+   "read": "core/toss/read.py close_map('us_daily')",
+   "status": "그림자",
+   "apps": [
+    "picker",
+    "stock",
+    "top100",
+    "bridge"
+   ],
+   "note": "야후 종가 교차 확인·실패 종목 보충. 공개에는 계산 결과만, 출처 '토스증권'",
+   "since": "2026-11-29"
+  },
+  {
+   "id": "toss:us_live",
+   "name": "토스 미국 장중 현재가(웹소켓 실시간 포함)",
+   "cat": "미국 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-live",
+    "toss-stream-watch"
+   ],
+   "where": "서버 공유 폴더에만(커밋 안 함)",
+   "read": "core/toss/read.py live_map() · price_map('us_live', max_age_h=1)",
+   "status": "그림자",
+   "apps": [
+    "picker",
+    "top100"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "toss:us_rank",
+   "name": "토스 고객 거래대금 상위·급등락 수(서학개미 관심)",
+   "cat": "심리·포지션",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-us-close"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/us_rank.json",
+   "read": "core/toss/read.py load('us_rank')",
+   "status": "그림자",
+   "apps": [
+    "paper",
+    "seoks",
+    "bridge",
+    "guru13f"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "toss:kr_index",
+   "name": "토스 코스피·코스닥·국채 2~30년·랭킹·환율(kr_index·kr_rank·fx)",
+   "cat": "국내 가격",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-kr-close"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/{kr_index,kr_rank,fx}.json",
+   "read": "core/toss/read.py load('kr_index') · load('fx')",
+   "status": "그림자",
+   "apps": [
+    "seoks",
+    "bridge",
+    "paper"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "toss:kr_flow",
+   "name": "토스 코스피·코스닥 투자자별 매수·매도 대금(최근 5일)",
+   "cat": "심리·포지션",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-kr-flow"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/kr_flow.json",
+   "read": "core/toss/read.py load('kr_flow')",
+   "status": "그림자",
+   "apps": [
+    "seoks",
+    "bridge",
+    "paper"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "toss:master",
+   "name": "토스 국내·미국 종목 목록(상장·폐지)",
+   "cat": "실적·기업",
+   "source": "토스증권",
+   "keys": [
+    "TOSS_CLIENT_ID",
+    "TOSS_CLIENT_SECRET"
+   ],
+   "jobs": [
+    "toss-master"
+   ],
+   "where": "비공개 seoks-ledger snap/toss/latest/master_*.json",
+   "read": "core/toss/read.py load('master_us')",
+   "status": "그림자",
+   "apps": [
+    "stock"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "kis:us",
+   "name": "한국투자증권 미국 신고가·수급·뉴스(us_breadth·us_flow·us_news)",
+   "cat": "심리·포지션",
+   "source": "한국투자증권",
+   "keys": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "jobs": [
+    "kis-us-close",
+    "kis-us-news"
+   ],
+   "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json",
+   "read": "core/toss/read.py load('us_breadth', src='kis')",
+   "status": "그림자",
+   "apps": [
+    "seoks",
+    "guru13f",
+    "top100"
+   ],
+   "note": "거래소당 100개 한도 — summary.capped면 '일부'",
+   "since": "2026-11-29"
+  },
+  {
+   "id": "kis:kr",
+   "name": "한국투자증권 국내 신용÷예탁·펀드·전망(kr_funds·kr_view)",
+   "cat": "심리·포지션",
+   "source": "한국투자증권",
+   "keys": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "jobs": [
+    "kis-kr-funds",
+    "kis-kr-view"
+   ],
+   "where": "비공개 seoks-ledger snap/kis/latest/<종류>.json",
+   "read": "core/toss/read.py load('kr_funds', src='kis')",
+   "status": "그림자",
+   "apps": [
+    "seoks",
+    "paper"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "reports:latest",
+   "name": "그날 많이 본 증권사 리포트 목록(제목·증권사·주소)",
+   "cat": "뉴스·리포트",
+   "source": "네이버 증권 리서치",
+   "keys": [],
+   "jobs": [
+    "core-reports"
+   ],
+   "where": "core/reports/latest.json · core/reports/daily/<날짜>.json",
+   "read": "json core/reports/latest.json (top10·top10_company·all)",
+   "status": "공식",
+   "apps": [
+    "paper",
+    "bridge",
+    "top100"
+   ],
+   "hub": "core/reports/latest.json",
+   "note": "받는 법 원본 core/reports/SOURCES.md",
+   "since": "2026-11-29"
+  },
+  {
+   "id": "reports:mp",
+   "name": "증권사 모델 포트폴리오(Street MP) 편입·편출",
+   "cat": "뉴스·리포트",
+   "source": "증권사 리서치(네이버·텔레그램)",
+   "keys": [],
+   "jobs": [
+    "core-mp"
+   ],
+   "where": "core/mp/latest.json · core/mp/<시리즈>/<발간일>.json",
+   "read": "json core/mp/latest.json (시리즈·상태는 core/mp/README.md)",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "guru13f",
+    "top100"
+   ],
+   "hub": "core/mp/latest.json",
+   "since": "2026-11-29"
+  },
+  {
+   "id": "reports:pdf",
+   "name": "리포트 원문 PDF·텔레그램 @getfeed 글·링크",
+   "cat": "뉴스·리포트",
+   "source": "네이버·텔레그램",
+   "keys": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "jobs": [
+    "tg-getfeed",
+    "tg-getfeed-pdf",
+    "report-keep"
+   ],
+   "where": "비공개 seoks-ledger reports/<YYYY-MM>/ · reports/telegram/getfeed/<날짜>.jsonl",
+   "read": "공개 화면엔 제목·증권사·주소만 — 원문은 비공개 원장에서",
+   "status": "공식",
+   "apps": [
+    "paper",
+    "bridge",
+    "top100"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "reports:drive",
+   "name": "드라이브 경제 리포트함(선생님·앱이 넣는 PDF)",
+   "cat": "뉴스·리포트",
+   "source": "구글 드라이브 AI/경제 리포트함",
+   "keys": [],
+   "jobs": [
+    "feed-reports",
+    "report-sync"
+   ],
+   "where": "드라이브 AI/경제 리포트함 → 사건 장부 kind report(비공개)",
+   "read": "core/data/ledger.py get_events(kinds=['report']) · 규칙 core/reports/README.md",
+   "status": "공식",
+   "apps": [
+    "paper",
+    "bridge",
+    "top100",
+    "stock",
+    "seoks",
+    "picker",
+    "guru13f"
+   ],
+   "since": "2026-11-29"
+  },
+  {
+   "id": "digest:cards",
+   "name": "정보원 소화 카드·아침/저녁/주간 묶음(리포트·기사·블로그·뉴스를 한 번만 읽은 요약)",
+   "cat": "뉴스·리포트",
+   "source": "사건 장부 → Claude 소화",
+   "keys": [],
+   "jobs": [
+    "digest-build",
+    "digest-sync",
+    "digest-usage"
+   ],
+   "where": "서버 share/digest/<날짜>-<am|pm|week>.json · 비공개 seoks-ledger digest/",
+   "read": "core/data/digest.py get_digest('am') · 쓰면 mark_used([...], app=…)",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "paper"
+   ],
+   "hub": "core/data/feeds/usage.json",
+   "note": "소스마다 주간 '쓰인 카드 ÷ 만든 카드' — 안 쓰이는 소스는 끔",
+   "since": "2026-12-02"
+  },
+  {
+   "id": "ledger:calendar",
+   "name": "경제지표 발표 일정(CPI·고용·GDP·PCE·FOMC…)·Nasdaq 실적 달력",
+   "cat": "사건 확률",
+   "source": "FRED·Nasdaq",
+   "keys": [
+    "FRED_KEY"
+   ],
+   "jobs": [
+    "feed-macro"
+   ],
+   "where": "서버 /srv/seoks/data/calendar/upcoming.json",
+   "read": "core/data/ledger.py get_calendar(days=7)",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "paper",
+    "seoks"
+   ],
+   "since": "2026-12-02"
+  },
+  {
+   "id": "etf:board",
+   "name": "Active ETF 판(액티브 ETF 미국 주식 보유 변화·자금 흐름·괴리)",
+   "cat": "ETF",
+   "source": "운용사 홈페이지·WiseReport·키움·공공데이터",
+   "keys": [],
+   "jobs": [
+    "etf-board",
+    "etf-us-changes"
+   ],
+   "where": "core/etf/board.json · 비공개 seoks-ledger snap/etf/us_changes/<발행일>.json",
+   "read": "json core/etf/board.json",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "paper"
+   ],
+   "hub": "core/etf/board.json",
+   "since": "2026-11-30"
+  },
+  {
+   "id": "calendar:market",
+   "name": "미국·한국 휴장일·반일장 달력",
+   "cat": "사건 확률",
+   "source": "지휘 본부(손)",
+   "keys": [],
+   "jobs": [],
+   "where": "core/calendar.json",
+   "read": "core/data/prices.py calendar() · last_us_session()",
+   "status": "공식",
+   "apps": [
+    "picker",
+    "stock",
+    "top100",
+    "bridge",
+    "paper",
+    "seoks",
+    "etf"
+   ],
+   "note": "해마다 12월에 다음 해를 더함",
+   "since": "2026-11-26"
+  },
+  {
+   "id": "symbols:keys",
+   "name": "공통 종목 키(시총 100위 + 모델 ETF, axis·CIK)",
+   "cat": "실적·기업",
+   "source": "지휘 본부",
+   "keys": [],
+   "jobs": [],
+   "where": "core/data/symbols.json",
+   "read": "python3 core/data/ledger.py symbols · json core/data/symbols.json",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "top100",
+    "paper"
+   ],
+   "since": "2026-12-02"
+  },
+  {
+   "id": "pool:companies",
+   "name": "미국 상장사 기본 정보 표 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개(1,871곳, 받은 날 칸)",
+   "cat": "실적·기업",
+   "source": "Finviz 공개 종목 쪽(구루 13F 수집기)",
+   "keys": [],
+   "jobs": [
+    "companies-pool"
+   ],
+   "where": "core/data/companies/us_profile.json",
+   "read": "core/data/companies.py get(['MU']) · name_ko('MU')",
+   "status": "공식",
+   "apps": [
+    "guru13f",
+    "top100",
+    "paper",
+    "bridge"
+   ],
+   "since": "2026-12-08"
+  },
+  {
+   "id": "app:top100",
+   "name": "TOP100 기업 목록·분석 자료(앱이 만든 공개 자료 — top100.json 시세 칸은 매일 공동 시세 풀로 다시 계산, 실적 칸은 서버 top100-fund가 Finviz 스냅샷·공동 풀로 매일(fund = 그 날짜, 칸별 출처 fund_auto.json), 새 칸 esurp·recd·ins·shv, 레이더 요점 radar_link.json, 시장의 시선 누적 data/senti/)",
+   "cat": "실적·기업",
+   "source": "TOP100 앱",
+   "keys": [],
+   "jobs": [
+    "top100-daily",
+    "top100-px"
+   ],
+   "where": "hangseokemail-spec/top100 data 갈래 meta.json·top100.json",
+   "read": "seoks.app/top100/data/top100.json",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "paper"
+   ],
+   "since": "2026-11-26"
+  },
+  {
+   "id": "app:guru13f",
+   "name": "구루 13F 분기 매매·합의(앱이 만든 공개 자료)",
+   "cat": "실적·기업",
+   "source": "SEC 13F(구루 앱)",
+   "keys": [],
+   "jobs": [],
+   "where": "hangseokemail-spec/guru13f data/stats.json · data/firms/<id>.json",
+   "read": "seoks.app/guru13f/data/stats.json (quarter.buy10·sell10·consensus)",
+   "status": "공식",
+   "apps": [
+    "bridge",
+    "top100"
+   ],
+   "note": "분기마다(2·5·8·11월 18일)",
+   "since": "2026-11-26"
+  },
+  {
+   "id": "bundle:server-memory",
+   "name": "서버 메모리 묶음 — 서버 RDIMM 현물·DDR5 16Gb 칩 현물·서버 계약가·현물÷계약·관세청 반도체 수출(HS 8542, 나라별 포함)·대만 메모리 월매출",
+   "cat": "실적·기업",
+   "source": "DRAMeXchange · TrendForce(제미나이 백필) · 관세청 · TWSE",
+   "jobs": [
+    "feed-industry"
+   ],
+   "where": "서버 장부 series/: dramexchange_ddr5_rdimm_32gb_4800_5600 · dramexchange_ddr5_16gb_2gx8_4800_5600 · dram_server_rdimm_contract(·_qoq) · customs_exp_hs8542 · customs_8542_<나라>·customs_854232_<나라>(+_kg 물량, 나라 CN·HK·TW·VN·US·JP·SG·ALL — 12/9 nitemtrade) · twse_rev_2408(Nanya)·twse_rev_2344(Winbond)·twse_rev_8299(Phison) — 현물÷계약 비율은 계산값(저장 안 함)",
+   "read": "core/thesis/memory_srv.py compute()·indicator() · core/data/ledger.py get_series(['dram:ddr5_rdimm_32gb_4800_5600','dram:server_rdimm_contract','customs:exp_hs8542','customs:8542:CN','customs:8542:ALL'])",
+   "status": "그림자",
+   "apps": [
+    "brief",
+    "seokonomy",
+    "thesis"
+   ],
+   "note": "12/9 O-hq-서버디램선행. 쓰는 곳: 브리프 반도체 축(memory-cycle 알림 카드 → 핫이슈 후보)·석코노미 Depth 반도체(숫자표 한 줄)·논리 카드 semi.dram·semi.dram_srv·semi.kr_exp_cnty(그림자 — 나라별 비중, 중국+홍콩 vs 대만·미국). 석코노미 Depth 반도체 숫자표 한 줄 재료: 반도체 수출 중국+홍콩 비중(전년 같은 달 대비)·대만·미국 비중(관세청 nitemtrade, 평일 하루 한 번·발표 매월 15일경). 값은 서버에만 — 공개는 4주 방향만. 문턱(4주 부호·±10%·역전/복귀·전고점 −20%)은 12/23까지 그림자 기록만. 계약가 월 1회(TrendForce 월말 요약 → 제미나이 일감)",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "bundle:krx-index",
+   "name": "금융위 지수시세 — 코스피·코스닥·코스피200·KRX300 공식 종가, VKOSPI(코스피200 변동성지수), 채권 종합지수",
+   "cat": "국내 가격",
+   "source": "공공데이터포털 금융위원회_지수시세정보(15094807)",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 장부 series/: krx_idx_kospi·krx_idx_kosdaq·krx_idx_k200·krx_idx_krx300·krx_idx_vkospi·krx_idx_bond_total(3년 백필) · 허브 core/data/datagokr_more/signals.json(VKOSPI 3년 백분위·5일 방향만)",
+   "read": "core/data/ledger.py get_series(['krx_idx:kospi','krx_idx:vkospi']) · core/data/datagokr_more/signals.json",
+   "status": "그림자",
+   "apps": [
+    "brief",
+    "seokonomy",
+    "thesis"
+   ],
+   "note": "12/9 B 일감 공공데이터 8개. 쓰는 곳: 국내 지수 둘째 원천(야후·네이버 대조) · VKOSPI → 브리프 Wind 한국 심리·Front 한국 칸(백분위만 공개) · 채권지수 → 석코노미 매크로. 공공누리 4유형 — 화면엔 출처 한 줄, 원자료 재배포 금지(계산·해석만). T+1 13시 뒤",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "bundle:krx-deriv",
+   "name": "금융위 파생상품시세 — 코스피200 최근월 선물 베이시스·미결제약정, 코스피200 옵션 풋÷콜 거래량",
+   "cat": "심리·포지션",
+   "source": "공공데이터포털 금융위원회_파생상품시세정보",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 장부 series/: krx_deriv_k200f_basis·krx_deriv_k200f_oi·krx_deriv_k200_pc_vol(20영업일 백필부터 쌓음)",
+   "read": "core/data/ledger.py get_series(['krx_deriv:k200f_basis','krx_deriv:k200_pc_vol'])",
+   "status": "그림자",
+   "apps": [
+    "brief",
+    "thesis"
+   ],
+   "note": "12/9 B 일감. 한국 쏠림 지표 후보(빠른 트랙 시험) — 베이시스 백워데이션·풋콜 급등. 오퍼레이션은 명세에서 확인해 core/data/datagokr_more/ops.json에 고정",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "bundle:krx-div",
+   "name": "금융위 주식배당 — 종목별 보통주 주당 현금배당·배당 기준일·지급일(5년)",
+   "cat": "실적·기업",
+   "source": "공공데이터포털 금융위원회_주식배당정보(15043284, 공공누리 2유형)",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 data/krx_div/rows.jsonl(원본) · 장부 series/ krx_div_<6자리>(날짜 = 배당 기준일)",
+   "read": "core/data/ledger.py get_series(['krx_div:005930'])",
+   "status": "그림자",
+   "apps": [
+    "stock",
+    "wealth",
+    "retire"
+   ],
+   "note": "12/9 B 일감. 쓰는 곳: Stock 전략 실험실 국내 개별주 총수익 보정(키움 수정주가에 현금배당 빠짐) · 자산관리사 '연간 배당' 대조 · 노후 설계 배당 칸. 공공누리 2유형(상업적 이용 금지) — 계산·해석만",
+   "since": "2026-12-09"
+  },
+  {
+   "id": "bundle:customs10",
+   "name": "관세청 수출 주요품목별 10일 단위 잠정치 — 반도체·전체·승용차·선박·석유제품·무선통신·컴퓨터주변기기·디스플레이(1~10·1~20일·월)",
+   "cat": "매크로·유동성",
+   "source": "공공데이터포털 관세청(15157908)",
+   "jobs": [
+    "customs10"
+   ],
+   "where": "서버 장부 series/ customs10_<품목>_<10|20|M>(2016년부터) · 허브 core/data/datagokr_more/customs10.json(반도체 전년비·전월 같은 구간 대비·구간별 가속도·비중 %)",
+   "read": "core/data/datagokr_more/customs10.json · core/data/ledger.py get_series(['customs10:semi:10','customs10:semi:M'])",
+   "status": "그림자",
+   "apps": [
+    "brief",
+    "seokonomy",
+    "thesis"
+   ],
+   "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
+   "since": "2026-12-09"
+  }
+ ]
 }

@@ -10212,6 +10212,113 @@
     "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code 2>&1 | tail -3; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py selftest"
    ],
    "note": "12/9 15:17 석스님 '처음인 만큼 잘 처리가 되나 확인하고 보고' — API 실행기 설치·키·비용 장부 한 번 시험(일감 안 건드림). 결과 core/ops/api_exec_selftest.json"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공공데이터포털 키 DATA_GO_KR_KEY는 서버에만(계정당 하나)",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "nice": 10,
+   "name": "datagokr-more-probe",
+   "lane": "signal",
+   "once": "2026-12-09T16:25",
+   "once_until": "2026-12-09T22:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/datagokr-more-probe.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/feed_datagokr_more.py probe"
+   ],
+   "timeout_min": 5,
+   "mem_mb": 40,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_more.json",
+     "core/data/datagokr_more"
+    ],
+    "message": "공공데이터 새 넷 시험(명세·주소) {kst_date} {kst_hm}(서버) — B 일감 공공데이터 8개",
+    "always": true
+   },
+   "note": "B 일감 20261209-1550(석스님 12/9 15:41 '8개..잘 활용해봐'): data.go.kr 명세 md에서 오퍼레이션 이름을 읽고 지수·파생·배당·10일 잠정치를 한 번씩 — 열린 주소를 core/data/datagokr_more/ops.json에 고정. 다시 돌리려면 core/kick/datagokr-more-probe.txt를 고침"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공공데이터포털 키 DATA_GO_KR_KEY는 서버에만(계정당 하나)",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "nice": 10,
+   "name": "datagokr-more-daily",
+   "lane": "prices",
+   "once": "2026-12-09T16:40",
+   "once_until": "2026-12-09T23:00",
+   "cron": [
+    "20 14 * * 1-5",
+    "20 17 * * 1-5"
+   ],
+   "daily": true,
+   "late_ok_min": 120,
+   "after": [
+    "datagokr-more-probe"
+   ],
+   "cmd": [
+    "python3 core/data/feed_datagokr_more.py daily"
+   ],
+   "timeout_min": 40,
+   "mem_mb": 90,
+   "mem_src": "추정(표준 라이브러리, 첫날 지수 3년·배당 5년 쪽 넘김)",
+   "commit": {
+    "paths": [
+     "core/data/datagokr_more",
+     "core/data/feeds/status.json",
+     "core/series/registry.json"
+    ],
+    "message": "공공데이터 지수·파생·배당 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형)"
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공공데이터포털 키 DATA_GO_KR_KEY는 서버에만(계정당 하나)",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "nice": 10,
+   "name": "customs10",
+   "lane": "prices",
+   "once": "2026-12-09T16:50",
+   "once_until": "2026-12-09T23:30",
+   "cron": [
+    "20 11,15 1,2,11,12,21,22 * *"
+   ],
+   "after": [
+    "datagokr-more-probe"
+   ],
+   "cmd": [
+    "python3 core/data/feed_datagokr_more.py customs10"
+   ],
+   "timeout_min": 20,
+   "mem_mb": 60,
+   "commit": {
+    "paths": [
+     "core/data/datagokr_more",
+     "core/data/feeds/status.json",
+     "core/series/registry.json"
+    ],
+    "message": "관세청 10일 잠정치 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M>"
   }
  ],
  "server": {

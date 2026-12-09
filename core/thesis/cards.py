@@ -135,6 +135,16 @@ def card_semi():
                 'breadth': f'{up}/{tot}사 증가' if tot else None, 'by_role': byrole,
                 'break': '3개월 연속 감소(전년비 음수)', 'status': status(v, lambda x: False, lambda x: x < 0),
                 'note': '합계는 TSMC·폭스콘·Quanta가 끈다 — 늘어난 회사 수·역할별을 함께 본다(12/2). 연속 개월 수는 12/2부터 셈'})
+    try:  # 12/9 B 일감 공공데이터 8개: 관세청 10일 잠정치 — kr_exp 첫 줄(그림자, 깨짐 셈 밖). 계산값은 feed_datagokr_more.py customs10
+        c10 = (json.load(open(os.path.join(HERE, '..', 'data', 'datagokr_more', 'customs10.json'), encoding='utf-8')).get('semi') or {})
+    except (OSError, ValueError):
+        c10 = {}
+    ind.append({'id': 'kr_exp10', 'name': '한국 반도체 수출 10일 잠정치 전년비 — 그림자', 'shadow': True,
+                'value': c10.get('semi_yoy'), 'unit': '%', 'asof': c10.get('asof'), 'span': c10.get('period'),
+                'by_span': c10.get('semi_yoy_by_span'), 'share': c10.get('semi_share'),
+                'status': '그림자' if c10.get('semi_yoy') is not None else '자료 없음(그림자)',
+                'break': '(그림자) 볼 것: 1~10일→1~20일→월 전년비가 차례로 꺾이는지(가속도)',
+                'note': '관세청 수출 주요품목별 10일 단위 잠정치 — 매월 11·21·다음 달 1일, 월 확정치(kr_exp)보다 2~5주 빠름'})
     ex = S('customs:exp_hs8542')
     ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',

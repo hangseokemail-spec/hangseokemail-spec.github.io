@@ -1,27 +1,31 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-09T15:41+09:00",
+ "updated": "2026-12-09T15:55+09:00",
  "counts": {
   "미국 가격": 6,
-  "국내 가격": 3,
+  "국내 가격": 4,
   "ETF": 6,
-  "매크로·유동성": 40,
-  "심리·포지션": 18,
+  "매크로·유동성": 41,
+  "심리·포지션": 19,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 21,
+  "실적·기업": 22,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
   "공식": 27,
-  "그림자": 75,
+  "그림자": 79,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 3
  },
- "total": 115,
+ "total": 119,
  "new_today": [
+  "bundle:krx-index",
+  "bundle:customs10",
+  "bundle:krx-deriv",
+  "bundle:krx-div",
   "bundle:server-memory",
   "finviz_insider:fv_insider",
   "finviz_insider:insider_signal",
@@ -330,6 +334,38 @@
    "first_seen": "2026-12-01"
   },
   {
+   "id": "bundle:krx-index",
+   "name": "금융위 지수시세 — 코스피·코스닥·코스피200·KRX300 공식 종가, VKOSPI(코스피200 변동성지수), 채권 종합지수",
+   "cat": "국내 가격",
+   "source": "공공데이터포털 금융위원회_지수시세정보(15094807)",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 장부 series/: krx_idx_kospi·krx_idx_kosdaq·krx_idx_k200·krx_idx_krx300·krx_idx_vkospi·krx_idx_bond_total(3년 백필) · 허브 core/data/datagokr_more/signals.json(VKOSPI 3년 백분위·5일 방향만)",
+   "read": "core/data/ledger.py get_series(['krx_idx:kospi','krx_idx:vkospi']) · core/data/datagokr_more/signals.json",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "name": "brief"
+    },
+    {
+     "app": "seokonomy",
+     "name": "seokonomy"
+    },
+    {
+     "app": "thesis",
+     "name": "thesis"
+    }
+   ],
+   "note": "12/9 B 일감 공공데이터 8개. 쓰는 곳: 국내 지수 둘째 원천(야후·네이버 대조) · VKOSPI → 브리프 Wind 한국 심리·Front 한국 칸(백분위만 공개) · 채권지수 → 석코노미 매크로. 공공누리 4유형 — 화면엔 출처 한 줄, 원자료 재배포 금지(계산·해석만). T+1 13시 뒤",
+   "since": "2026-12-09",
+   "freq": "평일 14:20·17:20",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "first_seen": "2026-12-09"
+  },
+  {
    "id": "kiwoom:kr_daily",
    "name": "국내 일봉(수정주가) 최근 5봉 — 풀(야후·네이버)과 같은 날 종가 대조, 0.2% 넘으면 기록",
    "cat": "국내 가격",
@@ -589,6 +625,38 @@
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
+  },
+  {
+   "id": "bundle:customs10",
+   "name": "관세청 수출 주요품목별 10일 단위 잠정치 — 반도체·전체·승용차·선박·석유제품·무선통신·컴퓨터주변기기·디스플레이(1~10·1~20일·월)",
+   "cat": "매크로·유동성",
+   "source": "공공데이터포털 관세청(15157908)",
+   "jobs": [
+    "customs10"
+   ],
+   "where": "서버 장부 series/ customs10_<품목>_<10|20|M>(2016년부터) · 허브 core/data/datagokr_more/customs10.json(반도체 전년비·전월 같은 구간 대비·구간별 가속도·비중 %)",
+   "read": "core/data/datagokr_more/customs10.json · core/data/ledger.py get_series(['customs10:semi:10','customs10:semi:M'])",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "name": "brief"
+    },
+    {
+     "app": "seokonomy",
+     "name": "seokonomy"
+    },
+    {
+     "app": "thesis",
+     "name": "thesis"
+    }
+   ],
+   "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
+   "since": "2026-12-09",
+   "freq": "1,2,11,12,21,22일 11:20·15:20",
+   "max_age_h": 171.6,
+   "fresh": "?",
+   "first_seen": "2026-12-09"
   },
   {
    "id": "companies:us_profile",
@@ -1683,6 +1751,34 @@
    "first_seen": "2026-12-03"
   },
   {
+   "id": "bundle:krx-deriv",
+   "name": "금융위 파생상품시세 — 코스피200 최근월 선물 베이시스·미결제약정, 코스피200 옵션 풋÷콜 거래량",
+   "cat": "심리·포지션",
+   "source": "공공데이터포털 금융위원회_파생상품시세정보",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 장부 series/: krx_deriv_k200f_basis·krx_deriv_k200f_oi·krx_deriv_k200_pc_vol(20영업일 백필부터 쌓음)",
+   "read": "core/data/ledger.py get_series(['krx_deriv:k200f_basis','krx_deriv:k200_pc_vol'])",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "name": "brief"
+    },
+    {
+     "app": "thesis",
+     "name": "thesis"
+    }
+   ],
+   "note": "12/9 B 일감. 한국 쏠림 지표 후보(빠른 트랙 시험) — 베이시스 백워데이션·풋콜 급등. 오퍼레이션은 명세에서 확인해 core/data/datagokr_more/ops.json에 고정",
+   "since": "2026-12-09",
+   "freq": "평일 14:20·17:20",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "first_seen": "2026-12-09"
+  },
+  {
    "id": "kis:kr",
    "name": "한국투자증권 국내 신용÷예탁·펀드·전망(kr_funds·kr_view)",
    "cat": "심리·포지션",
@@ -2543,6 +2639,38 @@
    "since": "2026-12-02",
    "fresh": "-",
    "first_seen": "2026-12-02"
+  },
+  {
+   "id": "bundle:krx-div",
+   "name": "금융위 주식배당 — 종목별 보통주 주당 현금배당·배당 기준일·지급일(5년)",
+   "cat": "실적·기업",
+   "source": "공공데이터포털 금융위원회_주식배당정보(15043284, 공공누리 2유형)",
+   "jobs": [
+    "datagokr-more-daily"
+   ],
+   "where": "서버 data/krx_div/rows.jsonl(원본) · 장부 series/ krx_div_<6자리>(날짜 = 배당 기준일)",
+   "read": "core/data/ledger.py get_series(['krx_div:005930'])",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "stock",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "wealth",
+     "name": "wealth"
+    },
+    {
+     "app": "retire",
+     "name": "retire"
+    }
+   ],
+   "note": "12/9 B 일감. 쓰는 곳: Stock 전략 실험실 국내 개별주 총수익 보정(키움 수정주가에 현금배당 빠짐) · 자산관리사 '연간 배당' 대조 · 노후 설계 배당 칸. 공공누리 2유형(상업적 이용 금지) — 계산·해석만",
+   "since": "2026-12-09",
+   "freq": "평일 14:20·17:20",
+   "max_age_h": 72.0,
+   "fresh": "?",
+   "first_seen": "2026-12-09"
   },
   {
    "id": "bundle:server-memory",
