@@ -98,3 +98,4 @@
 {"at": "2026-12-09T16:22:10+09:00", "id": "20261209-council-brain-gpt-g2", "who": "gpt", "route": null, "model": "codex", "sec": 133, "tokens": null, "kind": null, "title": "협의체 뇌 로직 — gpt-g2"}
 {"at": "2026-12-09T16:25:57+09:00", "id": "20261209-council-brain-gem-m2", "who": "gemini", "route": "cli", "model": "agy:gemini-pro-orchestrator", "sec": 259, "tokens": 71786, "kind": null, "title": "협의체 뇌 로직 — gem-m2"}
 {"at": "2026-12-09T16:29:56+09:00", "id": "20261209-council-brain-gpt-g3", "who": "gpt", "route": null, "model": "codex", "sec": 123, "tokens": null, "kind": null, "title": "협의체 뇌 로직 — gpt-g3 선행성·선점 평가틀"}
+{"at": "2026-12-09T16:33:56+09:00", "id": "20261209-council-brain-gem-m1n", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-xhigh", "sec": 364, "tokens": 80309, "kind": null, "title": "협의체 뇌 로직 — gem-m1 (네온 — 석스님 16:19)"}
