@@ -373,6 +373,22 @@ def attach_imp(root, date, cards, recent=()):
     return cards
 
 
+def attach_recall(root, date, items, recs=None):
+    """뇌 로직 6(final.md 3-3): 항목마다 recall[] — 오늘 단서에 닿는 지난 카드(활성도 순 3장 + 반대 1장). 기자 재료일 뿐 지면 칸 아님.
+    순위·건수는 건드리지 않는다. recall.json(importance.py recall)이 없으면 서버에서 그 자리에서 만들고, 실패하면 빈 칸."""
+    try:
+        if recs is None:
+            recs = importance.load_recall(date, root)
+            if recs is None and root:
+                recs = importance.recall_day(date, root)
+        for it in items:
+            if it.get('card'):
+                it['recall'] = importance.for_item(it, recs or [])
+    except Exception as e:  # noqa: BLE001
+        print(f'다시 꺼내기 붙이기 실패(빈 칸): {e}', file=sys.stderr)
+    return items
+
+
 def check(doc, need_off=None):
     """slate·front·판 어느 쪽이든 → (ok, msgs)"""
     need_off = min_off() if need_off is None else need_off
@@ -595,6 +611,16 @@ def selftest():
     assert any(g['strong'] and set(g['ranks']) >= {1, 2} for g in s5['merge']), s5['merge']
     ok5, m5 = check({'hot': [{'title': '엔비디아 a', 'axis': ['ai']}, {'title': '엔비디아 b', 'axis': ['ai']}] + [{'axis': [], 'title': t} for t in ('관세', '유가', '비만약 임상')] + [{'axis': ['ai']}] * 2}, 3)
     assert not ok5 and any('NVDA' in m for m in m5), m5
+    # 뇌 로직 6: 항목 recall[] — 순위·건수 그대로, 단서 겹치는 지난 카드만
+    sr = slate(c5, '2026-12-08', need_off=3)
+    before = [(x['card'], x['rank']) for x in sr['items']]
+    recs = [{'kind': 'crowd', 'cues': ['NVDA'], 'cards': [{'card': 'old:1', 'date': '2026-11-01', 'claim': '옛 카드', 'opposite': False, 'A': 0.3, 'cues': ['NVDA']},
+                                                          {'card': 'old:2', 'date': '2026-10-01', 'claim': '반대 카드', 'opposite': True, 'A': -0.2, 'cues': ['NVDA']}]}]
+    attach_recall(None, '2026-12-08', sr['items'], recs)
+    assert [(x['card'], x['rank']) for x in sr['items']] == before
+    hit = [x for x in sr['items'] if 'NVDA' in (x.get('syms') or []) or x.get('lead') == 'NVDA']
+    assert hit and all([r['card'] for r in x['recall']] == ['old:1', 'old:2'] for x in hit), [x.get('recall') for x in hit]
+    assert all(x.get('recall') == [] for x in sr['items'] if x not in hit and x.get('card'))
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 
 
@@ -638,6 +664,8 @@ def main():
         if not _rh:
             attach_imp(root, a.date, cards, recent)
         out = slate(cards, a.date, a.min_off, recent, led)
+        if not _rh and (imp_weights.applies('brief', a.date) or os.environ.get('BRAIN_FORCE')):   # 12/11 전엔 붙이지 않음(지면 재료 그대로)
+            attach_recall(root, a.date, out['items'])
         if not _rh and root:
             try:   # 그림자 셋을 imp.json에(지면 미사용, 다른 칸 보존·바꿔 끼워 쓰기)
                 importance.merge_day(a.date, root, None, shadow=out.get('shadow'))

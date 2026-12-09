@@ -14,7 +14,7 @@ trigger 문법(lines.json에 적힌 그대로 읽음):
   twse:server_odm_rev_yoy · twse:mem_rev_yoy · call_put · basis · open_interest · VKOSPI — 재료가 없으면 그 고리만 '자료 없음'.
 
     python3 core/thesis/lines.py run [--today YYYY-MM-DD] [--dry]        # 판정 → lines_status.json·changes/<날짜>.json
-    python3 core/thesis/lines.py week [--today D]                         # 석코노미 Verdict/Depth용 판별 한 주 표(JSON, 값 없음)
+    python3 core/thesis/lines.py week [--today D] [--recall]              # 석코노미 Verdict/Depth용 판별 한 주 표(JSON, 값 없음). --recall = 판마다 다시 꺼낸 옛 카드(서버·비공개만)
     python3 core/thesis/lines.py test --out core/factors/scout/20261209-고리-결과.json   # 빠른 트랙 시험(사전등록 그대로, 서버)
     python3 core/thesis/lines.py seed-frames --dir <seoks-ledger>/frames  # 세 판 씨앗 파일(없을 때만 — 서버 한 번)
     python3 core/thesis/lines.py selftest
@@ -529,8 +529,36 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
     return out, changes
 
 
-def week(today=None):
-    """석코노미 Verdict/Depth용 — 판마다 지난 7일 켜진·꺼진 고리, 기울기 변화, 맞수, 다음 판가름(값 없음)."""
+def week_recall(frames_doc, today, ledger=None, days=7, n=5):
+    """뇌 로직 6(final.md 3-3) — 판마다 지난 7일 '다시 꺼낸 옛 카드'(importance.py recall → 비공개 L/digest/day/<날짜>/recall.json).
+    고리 켜짐·꺼짐 단서는 그 판으로, 다른 단서는 판의 고리 id·앞뒤 계열과 겹칠 때만. 판마다 활성도 순 n장 + 반대 1장. 장부 없으면 None."""
+    ledger = ledger or os.environ.get('LEDGER_DIR')
+    if not ledger:
+        return None
+    recs = []
+    for i in range(days):
+        d = (dt.date.fromisoformat(today) - dt.timedelta(days=i)).isoformat()
+        recs += load_json(os.path.join(ledger, 'digest', 'day', d, 'recall.json'), {}).get('recs') or []
+    out = {}
+    for fid in (frames_doc.get('frames') or {}):
+        ls = [ln for ln in frames_doc.get('lines') or [] if ln.get('frame') == fid]
+        cues = {x for ln in ls for x in (ln.get('id'), ln.get('from'), ln.get('to')) if x}
+        main, opp, seen = [], [], set()
+        for r in recs:
+            mine = r.get('frame') == fid
+            for x in r.get('cards') or []:
+                if x['card'] in seen or not (mine or cues & (set(x.get('cues') or []) | set(r.get('cues') or []))):
+                    continue
+                seen.add(x['card'])
+                (opp if x.get('opposite') else main).append(dict(x, cue=r.get('kind')))
+        main.sort(key=lambda x: -(x['A'] if x.get('A') is not None else -99))
+        out[fid] = main[:n] + opp[:1]
+    return out
+
+
+def week(today=None, with_recall=False):
+    """석코노미 Verdict/Depth용 — 판마다 지난 7일 켜진·꺼진 고리, 기울기 변화, 맞수, 다음 판가름(값 없음).
+    with_recall(--recall, 서버·비공개 장부 있을 때만): 판마다 recall[] — 인뎁스 재료(지면 칸 아님). 공개 파일에 쓰지 않는다."""
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
     doc, st = load_json(LINES, {}), load_json(STATUS, {})
     d0 = (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()
@@ -551,6 +579,10 @@ def week(today=None):
                                'state': ((st.get('lines') or {}).get(ln['id']) or {}).get('state'), 'rival': ln.get('rival')} for ln in ls],
                     'moved': len(tilts) + sum(1 for c in ch if c.get('frame') == fid and c.get('line'))}
     big = max(out, key=lambda k: out[k]['moved']) if out and any(v['moved'] for v in out.values()) else None
+    if with_recall:
+        rc = week_recall(doc, today)
+        for fid, v in out.items():
+            v['recall'] = (rc or {}).get(fid, []) if rc is not None else None
     return {'asof': today, 'since': d0, 'depth_frame': big, 'frames': out}
 
 
@@ -833,6 +865,19 @@ def selftest():
     k = json.load(open(os.path.join(fd, 'F-kr-flow.json')))
     assert [x['s'] for x in k['scenarios']] == ['기본', '과열', '공포'] and k['would_break'] == '' and '깨짐 시나리오 없음' in k['note']
     _FIX = None
+    # 뇌 로직 6: week --recall — 판의 고리 단서에 닿는 꺼낸 카드만, 장부 없으면 None
+    import tempfile
+    lg = tempfile.mkdtemp()
+    dd = os.path.join(lg, 'digest', 'day', '2026-12-08')
+    os.makedirs(dd)
+    json.dump({'recs': [{'kind': 'line', 'line': 'L-x', 'frame': 'F-a', 'cues': ['L-x'], 'cards': [{'card': 'k1', 'A': 0.2, 'opposite': False, 'cues': []}]},
+                        {'kind': 'crowd', 'cues': ['MU'], 'cards': [{'card': 'k2', 'A': 0.5, 'opposite': False, 'cues': ['s:b']},
+                                                                    {'card': 'k3', 'A': 0.9, 'opposite': False, 'cues': ['zz']}]}]},
+              open(os.path.join(dd, 'recall.json'), 'w'), ensure_ascii=False)
+    fd = {'frames': {'F-a': {}, 'F-b': {}}, 'lines': [{'id': 'L-x', 'frame': 'F-a', 'from': 's:a', 'to': 's:b'}, {'id': 'L-y', 'frame': 'F-b', 'from': 'q', 'to': 'r'}]}
+    wr = week_recall(fd, '2026-12-09', ledger=lg)
+    assert [x['card'] for x in wr['F-a']] == ['k2', 'k1'] and wr['F-b'] == [], wr
+    assert week_recall(fd, '2026-12-09', ledger='') is None or os.environ.get('LEDGER_DIR')
     print('lines selftest 통과')
 
 
@@ -843,7 +888,7 @@ if __name__ == '__main__':
         out, ch = run(opt('--today'), write='--dry' not in a)
         print(json.dumps({'counts': out['counts'], 'changes': len(ch), 'lean': {k: v['lean'] for k, v in out['frames'].items()}}, ensure_ascii=False))
     elif a[:1] == ['week']:
-        print(json.dumps(week(opt('--today')), ensure_ascii=False, indent=1))
+        print(json.dumps(week(opt('--today'), with_recall='--recall' in a), ensure_ascii=False, indent=1))
     elif a[:1] == ['test']:
         r = fast_test(opt('--today'))
         p = opt('--out', TEST_OUT)

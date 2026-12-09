@@ -173,6 +173,24 @@ def _applies(date):
         return False
 
 
+def recall_tail(date, day_dir):
+    """importance.py recall 결과(L/digest/day/<날짜>/recall.json) → judge_input 끝 줄. 파일이 없고 서버(LEDGER_DIR)면 그 자리에서 만든다.
+    실패해도 merge는 그대로(빈 목록)."""
+    try:
+        sys.path.insert(0, HERE)
+        import importance
+        p = os.path.join(day_dir, importance.RECALL_LOG)
+        recs = None
+        if os.path.exists(p):
+            recs = (json.load(open(p, encoding='utf-8')) or {}).get('recs')
+        elif os.environ.get('LEDGER_DIR') and os.path.abspath(day_dir) == os.path.abspath(os.path.join(os.environ['LEDGER_DIR'], 'digest', 'day', date)):
+            recs = importance.recall_day(date, os.environ['LEDGER_DIR'])
+        return importance.recall_lines(recs or [])
+    except Exception as e:  # noqa: BLE001
+        print(f'다시 꺼내기 붙이기 실패(건너뜀): {e}', file=sys.stderr)
+        return []
+
+
 def merge(date, root=None, clean=None, out=None, seed=None):
     clean, out = paths(date, root, clean, out)
     os.makedirs(out, exist_ok=True)
@@ -275,12 +293,17 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     lines.append(f'\n# 하·버림 표본 {len(sample)}건 (무작위 {int(LOW_SAMPLE * 100)}%, 전체 {len(low)}건) — 변방 5건은 select.py fringe가 따로 고름')
     for x in sample:
         lines.append(f'- {x["id"]} [{x["rank"]}·{x["src"]}·{x["axis"]}] {x["title"]}')
+    rc = recall_tail(date, os.path.dirname(os.path.abspath(out))) if (_applies(date) or os.environ.get('BRAIN_FORCE')) else []   # 12/11(apply_from) 전엔 judge 재료 그대로
+    if rc:   # 뇌 로직 6(final.md 3-3) — 다시 꺼낸 옛 기억은 judge 재료 끝에만(지면 칸 아님)
+        lines.append(f'\n# 다시 꺼낸 옛 기억 {sum(1 for x in rc if x.startswith("  ·"))}장 — 오늘 단서에 닿는 지난 카드(재료로만, 그대로 싣지 않음)')
+        lines += rc
     open(os.path.join(out, 'judge_input.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     st = {'date': date, 'items': len(idx), 'classified': len(cls), 'chunks': n_chunks, 'missing_chunks': missing_chunks,
           'rank': {r: sum(1 for c in cls.values() if c['rank'] == r) for r in RANKS},
           'topics': len(tops), 'topics_off_axis': sum(1 for t in tops if not t['on_axis']), 'low': len(low),
           'judge_chars': sum(len(x) for x in lines)}
     st['tscore'] = 'new' if new else 'old'
+    st['recall_lines'] = len(rc)
     st['quiet_in_judge'] = sum(1 for t in tops[:TOPIC_MAX] if t.get('quiet'))
     doc = {'stats': st, 'topics': tops[:TOPIC_MAX], 'low': low, 'mid_off': mid_off, 'shadow_old': shadow_old,
            '_설명': '비공개(seoks-ledger). topics=상·중 주제 묶음(judge 재료), low=하·안 적힌 글, mid_off=축 밖 중 — select.py fringe 재료.'}
@@ -331,6 +354,13 @@ def selftest():
     m3 = json.load(open(os.path.join(out3, 'merged.json'), encoding='utf-8'))
     assert st3['tscore'] == 'new' and m3['topics'][0]['topic'] == '서버재고' and m3['topics'][0]['quiet'], m3['topics']
     assert m3['shadow_old'][0] == '급등주' and m3['topics'][0]['ids'][0] == 'b1'   # 옛 순서는 그림자, 주제 안은 출처 등급 순
+    # 뇌 로직 6: recall.json이 있으면 judge_input 끝에 '다시 꺼낸 옛 기억'(재료만)
+    json.dump({'recs': [{'kind': 'crowd', 'why': 'MU 보도 급증 시작', 'cues': ['MU'], 'cards': [
+        {'card': 'card:old1', 'date': '2026-10-01', 'claim': '서버 재고가 먼저 줄었다', 'opposite': False, 'A': 0.1}]}]},
+        open(os.path.join(tmp, 'recall.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    st4 = merge('2026-12-11', clean=clean3, out=os.path.join(tmp, 'o4'))
+    ji = open(os.path.join(tmp, 'o4', 'judge_input.txt'), encoding='utf-8').read()
+    assert st4['recall_lines'] == 2 and ji.rstrip().endswith('서버 재고가 먼저 줄었다') and '다시 꺼낸 옛 기억 1장' in ji, ji[-300:]
     print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
 
 

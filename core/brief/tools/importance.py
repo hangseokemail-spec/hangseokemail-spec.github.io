@@ -12,6 +12,7 @@
 
     python3 core/brief/tools/importance.py compute --date YYYY-MM-DD [--kinds am,pm]   # → L/digest/day/<날짜>/imp.json {카드 id: imp}
     python3 core/brief/tools/importance.py preempt [--since 2026-12-01] [--until 오늘]     # 선점 채점·라벨 → L/digest/preempt.jsonl + core/brief/preempt_score.json(숫자만)
+    python3 core/brief/tools/importance.py recall --date YYYY-MM-DD                      # 다시 꺼내기(단서 8종) → L/digest/day/<날짜>/recall.json(비공개, 지면 칸 아님)
     python3 core/brief/tools/importance.py selftest
 """
 import argparse
@@ -873,6 +874,474 @@ def cmd_preempt(since, until, root=None):
     return 0
 
 
+# ── 다시 꺼내기(final.md 3-3, 일감 6) — recall. 토큰 0. 출구는 입력뿐(judge_input 끝·slate 항목 recall[]·lines.py week --recall), 화면 칸 없음 ──
+RECALL_DAYS = 365          # cue 겹침을 보는 기간
+RECALL_MAX = 3             # 활성도 순 최대 3장 + 반대 방향 1장 강제
+REAPPEAR_GAP = 3           # 재등장은 다른 뿌리 & 직전 관측에서 3일 이상
+LEAD_MAX_D = 92            # 앞보기 상한 3개월(final.md 10절)
+DUE_MARKS = (7, 30, 90)    # 약속 만기 점검일
+IND_DAYS = 180             # 지표 '-' 카드는 180일
+PATTERNS = [{'id': 'PAT-ddr5-spot-4w', 'series': 'dram:ddr5_16gb_2gx8_4800_5600', 'cue': 'dram:ddr5_16gb_spot', 'weeks': 4, 'pct': -10.0,
+             'name': '서버 DDR5 현물 4주 −10%'}]   # 닮은 무늬(첫 무늬 — final.md 3-3). 늘리면 전략실 결정
+RECALL_KINDS = ('crowd', 'cons', 'line', 'indicator', 'x', 'due', 'fix', 'pattern')
+RECALL_LOG = 'recall.json'
+
+
+_MEMO = {'cues': {}, 'grams': {}, 'A': {}, 'known': {}}   # recall 한 번 도는 동안만 — 값과 함께 카드 객체를 쥐어 id 재사용을 막음
+
+
+def _memo(kind, c, fn):
+    k = id(c)
+    hit = _MEMO[kind].get(k)
+    if hit is not None and hit[0] is c:
+        return hit[1]
+    v = fn(c)
+    _MEMO[kind][k] = (c, v)
+    return v
+
+
+def _m_cues(c):
+    return _memo('cues', c, cues_of)
+
+
+def _m_grams(c):
+    return _memo('grams', c, lambda x: _grams(x.get('claim')))
+
+
+def _m_known(c):
+    return _memo('known', c, lambda x: eff_known(x) or '')
+
+
+def cues_of(c):
+    """카드의 단서 — 종목·실(thr)·지표(hits.to)·계열·고리 id·lead 앞뒤. 축(axis)은 너무 넓어 넣지 않는다."""
+    out = set(_strs(c.get('syms'))) | set(_strs(c.get('thr'))) | set(_strs(c.get('cue'))) | set(_strs(c.get('series')))
+    for h in c.get('hits') or []:
+        if isinstance(h, dict):
+            out.update(str(h.get(k)) for k in ('to', 'series', 'ind', 'line') if h.get(k))
+    ld = c.get('lead')
+    if isinstance(ld, dict):
+        out.update(str(ld.get(k)) for k in ('from', 'to') if ld.get(k))
+    out.discard('')
+    return out
+
+
+def _root_set(c):
+    r = c.get('root')
+    if isinstance(r, list) and r:
+        return {str(x) for x in r}
+    rs = {str(x.get('src_key') or x.get('url') or x.get('name')) for x in c.get('src') or [] if isinstance(x, dict)}
+    if c.get('src_key'):
+        rs.add(str(c['src_key']))
+    rs.discard('None')
+    return rs or {str(card_key(c))}
+
+
+def eff_known(c):
+    """카드가 알려진 날(KST 날짜 문자열) — known_at > made_at."""
+    x = _dtm(c.get('known_at') or c.get('made_at'))
+    if x:
+        return x.astimezone(KST).date().isoformat()
+    d = _ld(c.get('known_at') or c.get('made_at'))
+    return d.isoformat() if d else None
+
+
+def _same_point(a, b):
+    """b가 a의 재등장인가 — 같은 lead 쌍, 또는 단서 하나 이상 겹치고 claim 3-그램 자카드 ≥ 0.2."""
+    la, lb = a.get('lead'), b.get('lead')
+    if isinstance(la, dict) and isinstance(lb, dict) and la.get('from') and (la.get('from'), la.get('to')) == (lb.get('from'), lb.get('to')):
+        return True
+    if not (_m_cues(a) & _m_cues(b)):
+        return False
+    ga, gb = _m_grams(a), _m_grams(b)
+    return bool(ga and gb) and len(ga & gb) / len(ga | gb) >= 0.2
+
+
+def observations(c, later, asof):
+    """t_j 날짜들 — 첫 등장 + (다른 뿌리 & 직전 관측 3일 이상 & asof 이전) 재등장만. 조회·같은 뿌리 반복은 0."""
+    d0 = eff_known(c)
+    if not d0 or d0 > asof:
+        return []
+    obs, roots = [d0], set(_root_set(c))
+    kn = _m_known
+    for b in sorted((x for x in later if x is not c and d0 < kn(x) <= asof), key=kn):
+        db = kn(b)
+        if not db or db <= obs[-1] or db > asof or b.get('taint'):
+            continue
+        if (_ld(db) - _ld(obs[-1])).days < REAPPEAR_GAP:
+            continue
+        rb = _root_set(b)
+        if rb & roots or not _same_point(c, b):
+            continue
+        obs.append(db)
+        roots |= rb
+    return obs
+
+
+def _near(keys, idx):
+    """단서(keys)가 하나라도 겹치는 카드만(재등장 후보) — 색인 {단서: [카드]}로 빠르게."""
+    if idx is None:
+        return None
+    out, seen = [], set()
+    for k in keys:
+        for b in idx.get(k, ()):
+            if id(b) not in seen:
+                seen.add(id(b))
+                out.append(b)
+    return out
+
+
+def cue_index(cards):
+    idx = {}
+    for c in cards:
+        for k in _m_cues(c):
+            idx.setdefault(k, []).append(c)
+    return idx
+
+
+def activation(c, later, asof, idx=None):
+    """A = ln Σ t_j^(−0.5) + ln(I/50). t_j = 관측부터 asof까지 날 수(같은 날은 0.5일). I 없으면 50.
+    idx(cue_index)를 주면 단서 겹치는 카드만 재등장 후보로 본다(1년 치 카드에서도 빠르게)."""
+    if idx is not None:
+        hit = _MEMO['A'].get((id(c), asof))
+        if hit is not None and hit[0] is c:
+            return hit[1]
+    near = _near(_m_cues(c), idx)
+    obs = observations(c, near if near is not None else later, asof)
+    if not obs:
+        return None
+    a = _ld(asof)
+    s = sum(max(0.5, (a - _ld(d)).days) ** -0.5 for d in obs)
+    imp = c.get('imp') if isinstance(c.get('imp'), dict) else {}
+    I = imp.get('I') if isinstance(imp.get('I'), (int, float)) else 50.0
+    A = round(math.log(s) + math.log(max(1.0, I) / 50.0), 4)
+    if idx is not None:
+        _MEMO['A'][(id(c), asof)] = (c, A)
+    return A
+
+
+def _brief(c, A, why, opp=False):
+    imp = c.get('imp') if isinstance(c.get('imp'), dict) else {}
+    return {'card': card_key(c), 'date': eff_known(c), 'claim': str(c.get('claim') or c.get('title') or '')[:120], 'stance': c.get('stance'),
+            'A': A, 'I': imp.get('I'), 'why': why, 'opposite': opp, 'cues': sorted(cues_of(c))[:12]}
+
+
+def recall_for(trig, history, asof, cache=None):
+    """단서 하나 → 꺼낼 옛 카드. trig = {kind, cues[], dir(+1/−1/0), …kind별 칸}. history = 지난 카드(asof 앞만 씀).
+    활성도 A 순 최대 3장 + 반대 방향 1장 강제(없으면 opposite_none). 뒤 정보 금지: asof 뒤에 알려진 카드는 보지 않는다."""
+    kind = trig.get('kind')
+    cues = set(_strs(trig.get('cues')))
+    lo = (_ld(asof) - dt.timedelta(days=RECALL_DAYS)).isoformat()
+    cache = cache if cache is not None else {}
+    if cache.get('key') != (id(history), asof):
+        base = [c for c in history if isinstance(c, dict) and not c.get('taint') and not c.get('void')
+                and eff_known(c) and lo <= eff_known(c) <= asof]
+        for v in _MEMO.values():
+            v.clear()
+        cache.update(key=(id(history), asof), base=base, idx=cue_index(base))
+    ex = set(_strs(trig.get('exclude')))
+    pool = [c for c in cache['base'] if card_key(c) not in ex] if ex else cache['base']
+    idx = cache['idx']
+    ok = {id(c) for c in pool}
+    by_cue = [c for c in _near(sorted(cues), idx) if id(c) in ok] if cues else []
+    sel = by_cue
+    force_first = None
+    if kind == 'crowd':                       # 그 주제에서 처음 잡은 카드
+        sel = sorted(by_cue, key=lambda c: (eff_known(c), str(card_key(c))))
+        force_first = sel[0] if sel else None
+    elif kind == 'cons':                      # 같은 종목의 앞선 L 높은 카드
+        syms = set(_strs(trig.get('syms'))) or cues
+        sel = [c for c in pool if set(_strs(c.get('syms'))) & syms]
+        hi = [c for c in sel if ((c.get('imp') or {}).get('L') or 0) >= 0.6]
+        sel = hi or sel
+    elif kind == 'line':                      # 고리 앞쪽 계열 카드(+ 고리 id 단서)
+        front = set(_strs(trig.get('from'))) | {x for x in cues if str(x).startswith('L-')}
+        sel = [c for c in pool if cues_of(c) & front] or by_cue
+    elif kind == 'indicator':                 # 그 지표·축에 '-'로 닿은 180일 카드
+        lo2 = (_ld(asof) - dt.timedelta(days=IND_DAYS)).isoformat()
+        sel = [c for c in pool if eff_known(c) >= lo2 and any(isinstance(h, dict) and h.get('dir') == '-' and str(h.get('to')) in cues
+                                                                for h in c.get('hits') or [])]
+    elif kind == 'x':                         # 가격이 예상과 역행 — 잠든 반례·맞수 설명(카드 방향과 반대 쪽)
+        d0 = trig.get('dir') or 0
+        sel = [c for c in by_cue if d0 and _sign(c) == -d0]
+    elif kind == 'due':                       # 약속 만기 — lead.lag 도래 또는 7·30·90일
+        sel = []
+        for c in pool:
+            ld = c.get('lead') if isinstance(c.get('lead'), dict) else None
+            if not ld or not ld.get('from'):
+                continue
+            age = (_ld(asof) - _ld(eff_known(c))).days
+            lag = ld.get('lag_d')
+            if (isinstance(lag, int) and lag <= LEAD_MAX_D and age == lag) or age in DUE_MARKS:
+                sel.append(c)
+    elif kind == 'fix':                       # 원천 정정 — 그 자료를 쓴 판정·예측
+        rs = set(_strs(trig.get('roots')))
+        sel = [c for c in pool if _root_set(c) & rs]
+    elif kind == 'pattern':                   # 닮은 무늬 — 그 직전 국면(지난 발생일 앞 28일)의 기록
+        sel = []
+        for pd in _strs(trig.get('prev')):
+            a0 = (_ld(pd) - dt.timedelta(days=28)).isoformat()
+            sel += [c for c in by_cue if a0 <= eff_known(c) <= pd and c not in sel]
+    scored = []
+    for c in sel:
+        A = activation(c, pool, asof, idx)
+        if A is not None:
+            scored.append((A, c))
+    scored.sort(key=lambda x: (-x[0], str(card_key(x[1]))))
+    pick = scored[:RECALL_MAX]
+    if force_first is not None:                # 처음 잡은 카드는 맨 앞(나머지는 활성도 순)
+        A0 = activation(force_first, pool, asof, idx)
+        pick = [(A0, force_first)] + [x for x in scored if x[1] is not force_first][:RECALL_MAX - 1]
+    out = [_brief(c, A, kind) for A, c in pick]
+    # 반대 방향 1장 강제 — 단서 방향(없으면 고른 카드 다수 방향)의 반대
+    d0 = trig.get('dir') or (1 if sum(_sign(c) for _, c in pick) > 0 else -1 if sum(_sign(c) for _, c in pick) < 0 else 0)
+    opp_none = False
+    if pick and d0 and not any(_sign(c) == -d0 for _, c in pick):
+        have = {id(c) for _, c in pick}
+        cand = [c for c in (by_cue or sel) if id(c) not in have and _sign(c) == -d0]   # 단서에 닿는 카드 안에서만
+        best = sorted(((activation(c, pool, asof, idx), c) for c in cand), key=lambda x: (-(x[0] if x[0] is not None else -99), str(card_key(x[1]))))
+        if best and best[0][0] is not None:
+            out.append(_brief(best[0][1], best[0][0], kind, opp=True))
+        else:
+            opp_none = True
+    res = {'kind': kind, 'cues': sorted(cues), 'why': trig.get('why'), 'cards': out, 'opposite_none': opp_none}
+    res.update({k: trig[k] for k in ('line', 'frame') if trig.get(k)})
+    return res
+
+
+def _chg_pct(rows, d, weeks):
+    rows = [(x, v) for x, v in rows if x <= d]
+    if not rows:
+        return None
+    lo = (_ld(d) - dt.timedelta(weeks=weeks)).isoformat()
+    old = [v for x, v in rows if x <= lo]
+    if not old or not old[-1]:
+        return None
+    return (rows[-1][1] / old[-1] - 1) * 100
+
+
+def pattern_hits(rows, pat, asof):
+    """무늬 발생일 목록(켜짐이 시작된 날만 — 전날 꺼짐·오늘 켜짐). asof까지."""
+    ds = [x for x, _ in rows if x <= asof]
+    on, prev = [], False
+    for d in ds:
+        ch = _chg_pct(rows, d, pat['weeks'])
+        now = ch is not None and ch <= pat['pct']
+        if now and not prev:
+            on.append(d)
+        prev = now
+    return on
+
+
+def triggers_for_day(ctx, date, today_cards, lines_doc=None, changes=None, status=None, prev_status=None):
+    """그날 단서 8종을 코드로 찾는다(값은 그날까지만). 반환 [trig]. 자료가 없는 단서는 조용히 건너뜀."""
+    trig = []
+    syms = sorted({s for c in today_cards for s in _strs(c.get('syms')) if not s.startswith('^')})
+    for s in syms:                                                   # ① 보도 급증 시작 · ② 컨센서스 수정 시작
+        tc, _ = t_crowd(ctx, {'syms': [s]}, date, date)
+        if tc == date:
+            trig.append({'kind': 'crowd', 'cues': [s], 'syms': [s], 'why': f'{s} 보도 급증 시작'})
+        eps = ctx.series(f'yf_est:{s}:eps1y')
+        if eps:
+            c1, c0 = _chg_pct(eps, date, 4), _chg_pct(eps, (_ld(date) - dt.timedelta(days=1)).isoformat(), 4)
+            if c1 is not None and abs(c1) >= 2 and not (c0 is not None and abs(c0) >= 2):
+                trig.append({'kind': 'cons', 'cues': [s], 'syms': [s], 'dir': 1 if c1 > 0 else -1, 'why': f'{s} 이익 추정치 수정 시작'})
+    lns = {ln.get('id'): ln for ln in (lines_doc or {}).get('lines') or []}
+    for ch in changes or []:                                         # ③ 고리 켜짐·꺼짐
+        ln = lns.get(ch.get('line'))
+        if not ln:
+            continue
+        trig.append({'kind': 'line', 'cues': [ln['id'], ln.get('from'), ln.get('to')], 'from': [ln.get('from')], 'line': ln['id'],
+                     'frame': ln.get('frame'), 'dir': 1 if ch.get('after') == '켜짐' else -1, 'why': f"{ln['id']} {ch.get('after')}"})
+    for ax, a in ((status or {}).get('axes') or {}).items():          # ④ 논리 카드 지표 상태 변화
+        for ind in a.get('indicators') or []:
+            k = f"{ax}.{ind.get('id')}"
+            old = (prev_status or {}).get(k)
+            if old is not None and old != ind.get('status'):
+                trig.append({'kind': 'indicator', 'cues': [k, ind.get('id')], 'dir': -1, 'why': f'{k} {old}→{ind.get("status")}'})
+    for c in today_cards:                                             # ⑤ 가격 역행(X=1) · ⑧-원천 정정
+        x = (c.get('imp') or {}).get('X') if isinstance(c.get('imp'), dict) else None
+        if x == 1:
+            trig.append({'kind': 'x', 'cues': sorted(cues_of(c)), 'dir': _sign(c), 'exclude': [card_key(c)], 'why': '가격이 카드 방향과 반대로'})
+        if c.get('correction') or re.search(r'정정|수정\s?발표|하향\s?수정된\s?원자료|revis(?:ed|ion)|restat', str(c.get('claim') or '') + str(c.get('title') or ''), re.I) and c.get('type') == 'event' and c.get('nums'):
+            trig.append({'kind': 'fix', 'cues': sorted(cues_of(c)), 'roots': sorted(_root_set(c)), 'exclude': [card_key(c)], 'why': '원천 정정'})
+    trig.append({'kind': 'due', 'cues': [], 'why': '약속 만기(lead.lag·7·30·90일)'})   # ⑥ 매일
+    for p in PATTERNS:                                                # ⑦ 닮은 무늬
+        rows = ctx.series(p['series'])
+        hits = pattern_hits(rows, p, date) if rows else []
+        if hits and hits[-1] == date:
+            trig.append({'kind': 'pattern', 'cues': [p['series'], p['cue']], 'prev': hits[:-1], 'dir': -1, 'why': p['name']})
+    return trig
+
+
+def recall_run(ctx, date, today_cards, history, **kw):
+    mine = [card_key(c) for c in today_cards if isinstance(c, dict)]   # 오늘 재료 자신은 '옛 기억'이 아님
+    out = []
+    cache = {}
+    for t in triggers_for_day(ctx, date, today_cards, **kw):
+        t['exclude'] = sorted(set(_strs(t.get('exclude'))) | set(k for k in mine if k))
+        r = recall_for(t, history, date, cache)
+        if r['cards'] or t['kind'] != 'due':
+            out.append(r)
+    return out
+
+
+def recall_lines(recs, limit=12):
+    """judge_input 끝에 붙일 줄(카드 id·날·한 줄). 화면 칸 아님 — 재료."""
+    lines = []
+    for r in recs:
+        if not r['cards']:
+            continue
+        lines.append(f"- 단서 {r['kind']}: {r.get('why') or ''}")
+        for x in r['cards']:
+            lines.append(f"  · {x['card']} ({x['date']}{'·반대' if x['opposite'] else ''}) {x['claim'][:90]}")
+        if len(lines) >= limit * 4:
+            break
+    return lines
+
+
+def for_item(item, recs, n=RECALL_MAX):
+    """slate 항목 하나에 닿는 꺼낸 카드(단서 겹침) — 활성도 순 최대 3 + 반대 1. 자기 카드는 뺌."""
+    cs = set(_strs(item.get('syms'))) | set(_strs(item.get('thr'))) | set(_strs(item.get('cues')))
+    if isinstance(item.get('lead'), str) and item.get('lead'):
+        cs.add(item['lead'])
+    seen, main, opp = {item.get('card')}, [], []
+    for r in recs:
+        for x in r['cards']:
+            if x['card'] in seen or not (cs & (set(x.get('cues') or []) | set(r.get('cues') or []))):
+                continue
+            seen.add(x['card'])
+            (opp if x['opposite'] else main).append(x)
+    main.sort(key=lambda x: -(x['A'] if x['A'] is not None else -99))
+    return main[:n] + opp[:1]
+
+
+def recall_path(date, root=None):
+    return os.path.join(root or ledger_root() or '', 'digest', 'day', date, RECALL_LOG)
+
+
+def recall_day(date, root=None, ctx=None, save=True):
+    """서버: 그날(어제 pm + 오늘 am 카드)의 단서로 꺼내기 → L/digest/day/<날짜>/recall.json(비공개). 반환 recs."""
+    root = root or ledger_root()
+    if not root:
+        raise RuntimeError('LEDGER_DIR가 없음 — 서버에서 돌린다')
+    ctx = ctx or server_ctx(date)
+    prev = (_ld(date) - dt.timedelta(days=1)).isoformat()
+    today = []
+    for d, k in ((prev, 'pm'), (date, 'am')):
+        x = _load(os.path.join(root, 'digest', 'day', d, f'{k}.json'))
+        today += (x.get('cards') if isinstance(x, dict) else x) or []
+    hist = ctx.history(RECALL_DAYS)
+    imp = {}
+    for d in sorted({eff_known(c) for c in hist + today if isinstance(c, dict) and eff_known(c)} | {date, prev}):
+        imp.update(load_day(d, root))   # 그날 imp.json(없으면 I=50으로 봄 — 다시 계산하지 않음)
+    attach(today, imp)
+    attach(hist, imp)
+    chp = os.path.join(THESIS, 'changes', f'{date}.json')
+    changes = (_load(chp, {}) or {}).get('changes') or []
+    st_path = os.path.join(root, 'digest', 'recall_state.json')
+    prev_st = (_load(st_path, {}) or {}).get('ind') or None
+    status = _load(os.path.join(THESIS, 'status.json'), {}) or {}
+    recs = recall_run(ctx, date, today, hist, lines_doc=ctx.lines, changes=changes, status=status, prev_status=prev_st)
+    if save:
+        save_json(recall_path(date, root), {'date': date, 'ver': VER, 'recs': recs,
+                                            '_설명': '비공개 — 다시 꺼낸 옛 카드(importance.py recall). 지면 칸 아님, judge·기자·석코노미 재료.'})
+        cur = {f"{ax}.{ind.get('id')}": ind.get('status') for ax, a in (status.get('axes') or {}).items() for ind in a.get('indicators') or []}
+        save_json(st_path, {'date': date, 'ind': cur})
+    return recs
+
+
+def load_recall(date, root=None):
+    return ((_load(recall_path(date, root), {}) or {}).get('recs')) or None
+
+
+def cmd_recall(date, root=None):
+    root = root or ledger_root()
+    if not root:
+        print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
+        return 2
+    recs = recall_day(date, root)
+    kinds = {}
+    for r in recs:
+        kinds[r['kind']] = kinds.get(r['kind'], 0) + len(r['cards'])
+    print(json.dumps({'date': date, 'triggers': len(recs), 'cards_by_kind': kinds}, ensure_ascii=False))   # 숫자만
+    return 0
+
+
+def selftest_recall():
+    """단서 8종 각각 + 활성도·반대 1장·뒤 정보 금지."""
+    asof = '2026-12-09'
+    D = lambda n: (_ld(asof) - dt.timedelta(days=n)).isoformat()
+    def card(i, days, syms=(), claim='메모리 재고가 줄어 계약값이 오른다', stance='bull', root='news:a', **kw):
+        c = {'id': f'c{i}', 'known_at': D(days), 'syms': list(syms), 'claim': claim, 'stance': stance, 'root': [root]}
+        c.update(kw)
+        return c
+    H = [card(1, 200, ['MU'], root='news:a'), card(2, 120, ['MU'], root='report:b', imp={'I': 80, 'L': 0.8}),
+         card(3, 60, ['MU'], claim='메모리 재고가 줄어 계약값이 오른다 다시 확인', root='news:c'),
+         card(4, 30, ['MU'], claim='메모리 값 고점 지나 내린다', stance='bear', root='news:d'),
+         card(5, 10, ['MU'], claim='HBM 수주 늘어 실적 개선', root='news:e', imp={'I': 30, 'L': 0.2}),
+         card(6, 400, ['MU'], root='news:f'),                                         # 365일 밖
+         card(7, -1, ['MU'], root='news:g'),                                          # 뒤 정보(내일) — 보면 안 됨
+         card(8, 50, ['SMH'], thr=['ai-capex'], hits=[{'to': 'semi.dram', 'dir': '-'}], stance='bear', root='news:h'),
+         card(9, 90, ['SMH'], lead={'from': 'dram:ddr5_16gb_spot', 'to': 'dram:contract', 'sign': '+', 'lag_d': 90}, root='news:i'),
+         card(10, 7, ['NVDA'], lead={'from': 'a', 'to': 'b', 'sign': '+', 'lag_d': 60}, root='news:j'),
+         card(11, 40, ['NVDA'], claim='엔비디아 수출 통계', root='src:kita'),
+         card(12, 35, [], cue=['dram:ddr5_16gb_spot'], claim='현물 하락 국면 시작', stance='bear', root='news:k'),
+         card(13, 20, ['MU'], taint=1, root='brief:x')]                               # 우리 산출물 — 안 꺼냄
+    # 활성도: 재등장(다른 뿌리·3일 이상·같은 점)이 있는 c1 > 없는 같은 나이 카드
+    a1 = activation(H[0], H, asof)
+    lone = card(99, 200, ['MU'], claim='전혀 다른 이야기 하나', root='news:z')
+    assert a1 > activation(lone, H + [lone], asof), (a1,)
+    assert observations(H[0], H, asof) == [D(200), D(120), D(60)], observations(H[0], H, asof)   # 다른 뿌리·같은 점 재등장만(c4·c5는 다른 점)
+    same_root = [H[0], dict(H[2], root=['news:a'])]
+    assert observations(H[0], same_root, asof) == [D(200)]                          # 같은 뿌리 반복은 0
+    ids = lambda r: [x['card'] for x in r['cards']]
+    r = recall_for({'kind': 'crowd', 'cues': ['MU']}, H, asof)
+    assert ids(r)[0] == 'c1' and 'c6' not in ids(r) and 'c7' not in ids(r) and 'c13' not in ids(r), ids(r)   # 처음 잡은 카드 먼저, 365일·뒤 정보·오염 뺌
+    assert len([x for x in r['cards'] if not x['opposite']]) <= 3 and any(x['stance'] == 'bear' for x in r['cards']), r   # 반대 방향 1장
+    r = recall_for({'kind': 'cons', 'cues': ['MU'], 'syms': ['MU'], 'dir': 1}, H, asof)
+    assert ids(r)[0] == 'c2' and 'c5' not in ids(r)[:1], ids(r)                       # L 높은 앞선 카드
+    r = recall_for({'kind': 'line', 'cues': ['L-mem-6', 'dram:ddr5_16gb_spot'], 'from': ['dram:ddr5_16gb_spot'], 'dir': 1}, H, asof)
+    assert 'c9' in ids(r) and 'c12' in ids(r), ids(r)                                 # 고리 앞쪽 계열 카드
+    r = recall_for({'kind': 'indicator', 'cues': ['semi.dram'], 'dir': -1}, H, asof)
+    assert ids(r)[:1] == ['c8'], ids(r)                                               # 그 지표에 '-'로 닿은 카드
+    r = recall_for({'kind': 'x', 'cues': ['MU'], 'dir': 1}, H, asof)
+    assert ids(r) and all(x['stance'] == 'bear' for x in r['cards'] if not x['opposite']), r   # 잠든 반례(반대 쪽)
+    r = recall_for({'kind': 'due', 'cues': []}, H, asof)
+    assert set(ids(r)[:3]) >= {'c9', 'c10'}, ids(r)                                   # lag 90일 도래·7일 점검
+    r = recall_for({'kind': 'fix', 'cues': [], 'roots': ['src:kita']}, H, asof)
+    assert ids(r)[:1] == ['c11'], ids(r)                                              # 그 원천을 쓴 카드
+    r = recall_for({'kind': 'pattern', 'cues': ['dram:ddr5_16gb_spot'], 'prev': [D(30)], 'dir': -1}, H, asof)
+    assert ids(r)[:1] == ['c12'], ids(r)                                              # 지난 무늬 직전 국면
+    assert recall_for({'kind': 'crowd', 'cues': ['ZZZ'], 'dir': 1}, H, asof)['cards'] == []
+    # 단서 찾기(코드): 무늬 켜짐 시작일·고리 변화·지표 상태 변화·X=1·정정·추정치 수정
+    days = [(_ld(asof) - dt.timedelta(days=i)).isoformat() for i in range(120, -1, -1)]
+    vals = [100.0] * 121
+    for i in range(50, 60):
+        vals[i] = 100 - (i - 49) * 1.5          # 지난번 무늬(약 60일 전)
+    for i in range(60, 121):
+        vals[i] = 100.0
+    vals[120] = 85.0                            # 오늘 다시 4주 −15%
+    rows = list(zip(days, vals))
+    p = PATTERNS[0]
+    hits = pattern_hits(rows, p, asof)
+    assert hits[-1] == asof and len(hits) == 2, hits
+    eps = [(D(60), 10.0), (D(1), 10.0), (asof, 10.5)]
+    ctx = Ctx(asof, closes=lambda s: [], news=lambda syms, a, b: [{'known_at': asof, 'src_key': f'n{i}'} for i in range(9)] if 'MU' in syms else [],
+              series=lambda sid: rows if sid == p['series'] else eps if sid == 'yf_est:MU:eps1y' else [], hot_thr=set())
+    today = [dict(card(20, 0, ['MU'], claim='메모리 수출 원자료 정정 발표', type='event', nums=[{'v': 1}], root='src:kita'), imp={'X': 1})]
+    lines_doc = {'lines': [{'id': 'L-mem-6', 'frame': 'F-mem-cycle', 'from': 'dram:ddr5_16gb_spot', 'to': 'dram:contract'}]}
+    status = {'axes': {'semi': {'indicators': [{'id': 'dram', 'status': '근처'}]}}}
+    tr = triggers_for_day(ctx, asof, today, lines_doc=lines_doc, changes=[{'line': 'L-mem-6', 'after': '켜짐'}], status=status, prev_status={'semi.dram': '멀음'})
+    got = {t['kind'] for t in tr}
+    assert got == set(RECALL_KINDS), got
+    recs = recall_run(ctx, asof, today, H, lines_doc=lines_doc, changes=[{'line': 'L-mem-6', 'after': '켜짐'}], status=status, prev_status={'semi.dram': '멀음'})
+    assert recall_lines(recs) and all('c7' not in [x['card'] for x in r['cards']] for r in recs)
+    it = for_item({'card': 'c20', 'syms': ['MU'], 'thr': []}, recs)
+    assert 0 < len(it) <= 4 and 'c20' not in [x['card'] for x in it], it
+    return len(RECALL_KINDS)
+
+
+
 # ── 시험 ──
 def selftest():
     days = [(dt.date(2026, 6, 1) + dt.timedelta(days=i)) for i in range(200)]
@@ -943,7 +1412,8 @@ def selftest():
     recs = preempt(ctx, {sel_day: [cu]}, {sel_day: {'u': {'I': 90, 'L': 0.8, 'P': 0.7}}}, sel_day, day)
     assert len(recs) == 1 and recs[0]['t_code'] == sel_day and not recs[0]['selected'], recs
     assert score_summary(recs, day)['n'] == 1
-    print(f"importance selftest 통과 — 조용한 선행 I={a['I']} · 퍼진 글 I={b['I']} · 수출통제 {compute_one(ctx, p)['I']}")
+    nk = selftest_recall()
+    print(f"importance selftest 통과 — 다시 꺼내기 단서 {nk}종 · 조용한 선행 I={a['I']} · 퍼진 글 I={b['I']} · 수출통제 {compute_one(ctx, p)['I']}")
     return 0
 
 
@@ -952,10 +1422,13 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     c = sub.add_parser('compute'); c.add_argument('--date', required=True); c.add_argument('--kinds', default='am,pm')
     pr = sub.add_parser('preempt'); pr.add_argument('--since', default='2026-12-01'); pr.add_argument('--until')
+    rc = sub.add_parser('recall'); rc.add_argument('--date', required=True)
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         return selftest()
+    if a.cmd == 'recall':
+        return cmd_recall(a.date)
     if a.cmd == 'preempt':
         return cmd_preempt(a.since, a.until or dt.datetime.now(KST).strftime('%Y-%m-%d'))
     return cmd_compute(a.date, tuple(x for x in a.kinds.split(',') if x))
