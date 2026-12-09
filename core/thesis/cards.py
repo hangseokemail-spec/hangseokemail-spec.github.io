@@ -139,6 +139,27 @@ def card_semi():
     ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
                 'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 품목별 수출입실적(월, 24개월 받음) — 발표는 다음 달 중순'})
+    try:  # 12/9 일감 관세청-국가별: 반도체 수출 나라별 비중 그림자 줄(nitemtrade) — 깨짐·근처 셈 밖
+        tot = {r['date']: r['value'] for r in S('customs:8542:ALL') if isinstance(r.get('value'), (int, float)) and r['value']}
+        share, prev, asof = {}, {}, (max(tot) if tot else None)
+        ly = f'{int(asof[:4]) - 1}{asof[4:]}' if asof else None
+        for cc in ('CN', 'HK', 'TW', 'US', 'VN', 'JP', 'SG'):
+            m = {r['date']: r['value'] for r in S(f'customs:8542:{cc}')}
+            if asof in m:
+                share[cc] = round(m[asof] / tot[asof] * 100, 1)
+            if ly in m and ly in tot:
+                prev[cc] = round(m[ly] / tot[ly] * 100, 1)
+        chk = (share.get('CN', 0) + share.get('HK', 0)) if share else None
+        chk_ly = (prev.get('CN', 0) + prev.get('HK', 0)) if prev else None
+        ind.append({'id': 'kr_exp_cnty', 'name': '한국 반도체 수출 나라별 비중(HS 8542) — 그림자', 'shadow': True,
+                    'value': round(chk, 1) if chk is not None else None, 'unit': '% 중국+홍콩', 'asof': asof,
+                    'ly': round(chk_ly, 1) if chk_ly is not None else None, 'by_country': share, 'by_country_ly': prev,
+                    'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 중국+홍콩 비중 전년 같은 달 대비 큰 변화 · 대만·미국 비중 오름',
+                    'status': '그림자' if share else '자료 없음(그림자)',
+                    'note': '중국+홍콩은 수출통제·중국 CSP 감축(TrendForce 11월) 확인 재료, 대만·미국은 AI 서버 쪽. 관세청 품목별 국가별(nitemtrade, 월)'})
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'kr_exp_cnty', 'name': '한국 반도체 수출 나라별 비중(HS 8542) — 그림자', 'shadow': True, 'value': None,
+                    'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     dr = [r for r in S('dram:ddr5_16gb_2gx8_4800_5600') if isinstance(r.get('value'), (int, float))]
     dv, span = None, 0
     if len(dr) >= 2:  # 12/8 점선면-2: 기록이 12/2부터라 13주 대신 4주(쌓인 만큼) 변화로 '임시'

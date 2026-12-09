@@ -66,7 +66,7 @@ def _spath(sid):
     src, _, name = sid.partition(':')
     if not name:
         raise ValueError(f'지표 id는 "원천:이름" 모양: {sid}')
-    safe = name.replace('/', '_').replace(' ', '_')
+    safe = name.replace('/', '_').replace(' ', '_').replace(':', '_')  # 12/9 customs:8542:CN 같은 두 겹 id
     return os.path.join(root(), 'series', f'{src}_{safe}.csv'), src
 
 

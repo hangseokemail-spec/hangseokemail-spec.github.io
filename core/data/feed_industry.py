@@ -6,6 +6,8 @@
 - 메모리 현물가(DRAMeXchange 첫 화면 표): series dram:<품목> = Session Average. 값은 서버에만 — 공개 화면에는 4주 변화 방향만(최종안 1절).
 - 한국 반도체 수출(관세청 품목별 수출입실적, 공공데이터포털): series customs:exp_hs<코드> (달러), 최근 13개월을 매번 다시 받아 수정치는 새 줄.
   키 DATA_GO_KR_KEY가 없거나 아직 등록 전이면 그 칸만 건너뛴다.
+- 나라별(관세청 품목별 국가별 수출입실적 nitemtrade, 12/9): series customs:<HS>:<나라>(달러)·customs:<HS>:<나라>:kg(물량),
+  HS 8542·854232 × CN·HK·TW·VN·US·JP·SG·ALL(나라 없이 받은 합). 24개월(1년 구간 둘), 평일 하루 한 번(발표는 매월 15일경).
 
     python3 core/data/feed_industry.py
 """
@@ -29,6 +31,7 @@ TW_WATCH = {  # 코드: 이름 — AI·반도체 공급망 대표(파운드리·
 TW_MEM = {'2408': 'Nanya', '2344': 'Winbond'}  # 12/9 서버 메모리 묶음 — 메모리 월매출(감시 합계 twse:rev_watch_*에는 안 넣음)
 TW_MEM['6223'] = 'MPI'  # 12/9 빠른 트랙 편입(core/thesis/scout_fast.py, 그림자 semi.mpi) — 감시 합계에는 안 넣음
 HS = {'8542': '집적회로(반도체 전체)', '854232': '메모리'}
+CNTY = {'CN': '중국', 'HK': '홍콩', 'TW': '대만', 'VN': '베트남', 'US': '미국', 'JP': '일본', 'SG': '싱가포르', 'ALL': '전체'}
 
 
 def roc_month(s):   # '11510' → '2026-10-01'
@@ -152,6 +155,85 @@ def customs(errs):
     return n, 'ok'
 
 
+def _spans():
+    t = feed.now().date().replace(day=1)
+    e1 = t - dt.timedelta(days=1)
+    s1 = (dt.date(e1.year - 1, e1.month, 1) + dt.timedelta(days=32)).replace(day=1)
+    e0 = s1 - dt.timedelta(days=1)
+    s0 = s1.replace(year=s1.year - 1)
+    return [(s0.strftime('%Y%m'), e0.strftime('%Y%m')), (s1.strftime('%Y%m'), e1.strftime('%Y%m'))]
+
+
+def _tag(it, name):
+    return (re.findall(f'<{name}>(.*?)</{name}>', it, re.S) or [''])[0].strip()
+
+
+def _num(v):
+    try:
+        return float(v.replace(',', ''))
+    except ValueError:
+        return None
+
+
+def customs_nation(errs):
+    """12/9 일감 관세청-국가별: nitemtrade(국가별) 반도체 수출 — 평일 하루 한 번(같은 날 다시 불리면 건너뜀)."""
+    key = os.environ.get('DATA_GO_KR_KEY', '').strip()
+    if not key:
+        return 0, '키 없음'
+    today = feed.now().date()
+    if today.weekday() >= 5:
+        return 0, '주말 건너뜀'
+    stamp = os.path.join(ledger.root(), 'state', 'customs_nation.last')
+    try:
+        if open(stamp, encoding='utf-8').read().strip() == today.isoformat():
+            return 0, '오늘 받음'
+    except OSError:
+        pass
+    n, bad = 0, 0
+    now = feed.now().isoformat(timespec='seconds')
+    for hs, desc in HS.items():
+        for cc, cname in CNTY.items():
+            dlr, wgt, got = {}, {}, False
+            for start, end in _spans():
+                url = ('https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
+                       + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}' + ('' if cc == 'ALL' else f'&cntyCd={cc}'))
+                try:
+                    x = feed.get(url, raw=True).decode('utf-8', 'ignore')
+                except Exception as e:  # noqa
+                    errs.append(f'customs_n {hs} {cc} {start}: {e}'[:120]); bad += 1
+                    continue
+                if '<resultCode>00' not in x:
+                    msg = (re.findall(r'<returnAuthMsg>(.*?)</returnAuthMsg>|<resultMsg>(.*?)</resultMsg>', x) or [('', '응답 이상')])[0]
+                    errs.append(f'customs_n {hs} {cc} {start}: {"".join(msg)[:80]}'); bad += 1
+                    continue
+                items = re.findall(r'<item>(.*?)</item>', x, re.S)
+                # 나라를 줬으면 그 나라 줄만, ALL이면 나라 코드가 있는 줄만 더한다(합계 줄 겹침 막기 — 나라 코드가 하나도 없으면 다 더함)
+                coded = [it for it in items if re.fullmatch(r'[A-Z]{2}', _tag(it, 'statCd'))]
+                use = [it for it in coded if cc == 'ALL' or _tag(it, 'statCd') == cc] if coded else items
+                for it in use:
+                    y = _tag(it, 'year')
+                    if not re.fullmatch(r'\d{4}\.\d{2}', y):
+                        continue
+                    d, w = _num(_tag(it, 'expDlr')), _num(_tag(it, 'expWgt'))
+                    if d is not None:
+                        dlr[y] = dlr.get(y, 0) + d; got = True
+                    if w is not None:
+                        wgt[y] = wgt.get(y, 0) + w
+            if not got:
+                continue
+            for sid, tbl, unit, what in ((f'customs:{hs}:{cc}', dlr, '달러', '수출액'), (f'customs:{hs}:{cc}:kg', wgt, 'kg', '수출 물량')):
+                if not tbl:
+                    continue
+                rows = [{'date': f'{y[:4]}-{y[5:]}-01', 'value': v, 'known_at': now} for y, v in sorted(tbl.items())]
+                n += ledger.put_series(sid, rows)
+                ledger.register(sid, src='customs', unit=unit, freq='월', axis=['semi'], history='최근 24개월부터 쌓음(12/9)',
+                                note=f'한국 {desc}(HS {hs}) {cname} {what} — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순')
+    if not bad:
+        os.makedirs(os.path.dirname(stamp), exist_ok=True)
+        open(stamp, 'w', encoding='utf-8').write(today.isoformat())
+    return n, 'ok' if not bad else f'일부 실패 {bad}'
+
+
 def main():
     errs = []
     tw = taiwan(errs)
@@ -169,8 +251,9 @@ def main():
     except Exception as e:  # noqa: BLE001
         errs.append(f'scout_fast: {e}'[:120])
     cu, cu_state = customs(errs)
+    cn, cn_state = customs_nation(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 
