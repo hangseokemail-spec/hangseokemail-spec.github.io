@@ -1,0 +1,85 @@
+{
+ "id": "20261209-091834-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-091834-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T09:36:43+09:00",
+ "finished": "2026-12-09T09:40:28+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적인 빠른 트랙 편입과 그림자 분리 구조는 깔끔하나, scout_fast.py의 알림 실패·FinMind 빈 응답·DIX.csv 빈 응답이 조용히 넘어가며 상태를 오염시키는 버그와, fasttrack_20261209.py의 결측 월 처리 누락을 우선 고치는 것이 좋습니다.",
+  "items": [
+   {
+    "where": "core/thesis/scout_fast.py:244-268 (alerts)",
+    "issue": "digest.put_cards(made) 호출 전에 st['last_card']와 st[which]를 먼저 갱신하고, put_cards가 실패해도 예외를 삼킨 뒤 _save_state(st)로 저장합니다. run()의 errs에도 올라가지 않아 feed-industry는 정상으로 보고되고, 다음 실행에서는 asof 일치와 14일 쿨다운 때문에 실패한 알림이 영구 유실됩니다. 또한 digest 모듈이 sys.path에 없어도 selftest(dry=True)에서 걸러지지 않습니다.",
+    "suggest": "digest.put_cards(made)가 성공한 뒤에만 st['last_card']와 st[which]를 갱신하고 st.pop('put_fail', None)을 수행하세요. 실패 시에는 예외를 그대로 올려 run()의 errs에 기록되게 하고, 필요한 경우 digest 모듈 경로를 sys.path에 명시하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/scout_fast.py:97-115, 272-279 (backfill_mpi, run)",
+    "issue": "backfill_mpi()가 FinMind 응답의 status 코드나 data 비어 있음 여부를 검사하지 않습니다. API 한도 초과(status 402, data: [])나 일시 장애로 빈 목록이 오면 예외 없이 0을 반환하고, run()이 st['mpi_backfill']={'rows': 0}을 저장해 이후 백필이 영구히 재시도되지 않습니다.",
+    "suggest": "backfill_mpi()에서 d.get('status') != 200 또는 not (d.get('data') or [])이면 RuntimeError를 발생시키고, run()에서도 n > 0 또는 len(rows(MPI)) >= 15일 때만 st['mpi_backfill']을 기록하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/scout_fast.py:72-94 (parse_dix, fetch_gex)",
+    "issue": "parse_dix()가 (KeyError, ValueError)만 무시해 빈 목록을 반환하므로, SqueezeMetrics가 HTML 차단 페이지를 주거나 헤더를 바꿔도 fetch_gex()가 오류 없이 넘어갑니다(11일 뒤 stale까지 인지 불가). 또한 열이 누락된 손상 행은 csv.DictReader가 None을 넣어 float(None)에서 TypeError로 전체 파싱이 깨지고, 'NaN'/'inf'는 _num()을 통과해 백분위 계산(v <= NaN 전부 False → 0.0)을 망가뜨립니다.",
+    "suggest": "parse_dix()에서 (KeyError, ValueError, TypeError)를 처리하고 math.isfinite(g) and math.isfinite(x)로 필터링하세요. fetch_gex()에서는 not data일 때 ValueError를 발생시켜 run()의 errs로 즉시 보고되게 하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/factors/scout/fasttrack_20261209.py:89-94, 55-66 (monthly_sig, test, judge)",
+    "issue": "monthly_sig()의 rev.rolling(3).sum() / rev.shift(12).rolling(3).sum()과 yoy.shift(3)은 달력 월이 아니라 행 수 기준입니다. 향후 20261209-gem-scout-backfill 결과(X5·X6·X7, 빠진 달 가능성 명시)로 이 스크립트를 재사용할 때 한 달만 결측돼도 그 뒤 모든 전년비가 어긋난 달끼리 계산됩니다. 또한 분모 0일 때 inf가 생기거나 상수 구간에서 spearmanr가 NaN을 반환해 비표준 JSON이 출력될 수 있고, 56줄 주석('# 같은 날짜로 묶인 중복 제거')은 구현이 비어 있습니다.",
+    "suggest": "monthly_sig() 시작 시 rev = rev.reindex(pd.date_range(rev.index.min(), rev.index.max(), freq='ME'))로 빠진 달을 NaN 처리하고 분모 0을 np.nan으로 치환하세요. test()에서는 np.isfinite(r) 확인 후 비유한 값을 None으로 저장하고, pos 중복 제거가 필요하면 s.groupby(pos).last() 등으로 실제로 구현하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/scout_fast.py:162-168, 184, 228 (_stale, indicator, make_card)",
+    "issue": "make_card()에서 mpi 카드의 valid_until을 매출 기준월 1일(YYYY-MM-01) + 60일로 잡습니다. 대만 월매출은 다음 달 10일경(~40일 뒤) 공개되므로 생성 시점에 유효기간이 약 20일만 남고(시험 시차 1~3개월), 수집이 늦으면 이미 만료된 카드가 됩니다. 반대로 _stale(m['asof'], 75)는 다음 달 1일 + 75일 기준이라 11월·12월 두 달이 연달아 누락돼도 다다음 달 16일에야 자료 끊김으로 표시됩니다(주석 '# 그달 말 + 45일'과 불일치).",
+    "suggest": "mpi 카드의 valid_until은 dt.datetime.now(KST).date() + dt.timedelta(days=60)(또는 공개 예정일인 다음 달 10일 + 60일)로 계산하고, _stale()의 mpi 한도는 다음 달 1일 기준 약 50~52일(다다음 달 10일 + 약 7영업일)로 낮추세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/scout_fast.py:200-228 (triggers, make_card)",
+    "issue": "gex 상위 10% 진입(지수 약세 경향)과 mpi 전년비 가속(MU·SMH 약세 경향) 모두 대상 자산에 약세 신호인데 hits[].dir에 '+'를 넣고 있습니다. 기존 소화 카드·논리 평가 코드가 hits[].dir을 '해당 축 논리에 우호(+)/불리(-)'로 해석한다면 두 지표의 방향이 반대로 집계됩니다.",
+    "suggest": "digest·cards의 hits[].dir 규약을 확인해 '축 논리 지지(+)/약화(-)' 의미라면 gex hot과 mpi 가속에 '-', gex cold와 mpi 둔화에 '+'를 부여하세요. 지표 값 증감 의미라면 코드 주석에 명시해 혼동을 막으세요.",
+    "severity": "mid",
+    "confidence": 70
+   },
+   {
+    "where": "core/thesis/scout_fast.py:50, 59-68, 206, 246-253 (rows, _save_state, triggers, alerts)",
+    "issue": "네 가지 경계 조건이 있습니다: (1) alerts()가 KST 대신 시스템 로컬 시간대인 dt.date.today()를 써 UTC 서버 기준 00~09시 KST에 쿨다운 날짜가 하루 어긋납니다. (2) _save_state()가 with 문과 임시파일 교체 없이 바로 덮어써 중단 시 상태 파일이 손상될 수 있습니다. (3) triggers('mpi')의 a != 0 and b != 0 때문에 yoy3_chg가 +1.5 → 0.0 → -1.5로 반올림 0.0을 거쳐 전환되면 알림이 누락됩니다. (4) gex_metrics()와 alerts()의 s[-2]가 rows()가 날짜 오름차순임을 암묵 가정합니다.",
+    "suggest": "alerts()에서 dt.datetime.now(KST).date()를 쓰고, _save_state()는 tmp 파일에 with open으로 쓴 뒤 os.replace()로 교체하세요. rows()는 date 기준 정렬해 반환하고, mpi 부호 전환은 직전 0이 아닌 부호(last_nonzero_sign)를 상태에 저장해 비교하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/scout_fast.py:174, 306 (indicator, selftest)",
+    "issue": "indicator('gex')는 실제 표시값인 m['pct_1y']가 아니라 m['now'] is None만 검사해 데이터가 1~119일일 때 value=None인데 status='그림자'로 반환됩니다. 또한 selftest() 306줄의 assert alerts(dry=True) == [] or True는 항상 참이어서 검증 역할을 못 합니다.",
+    "suggest": "m['pct_1y'] is None일 때 '자료 없음(그림자)' 또는 '표본 부족(그림자)'으로 분기하고, selftest()에서 'or True'를 제거해 실제 기대 결과(예: 반환 타입·카드 내용)를 단언하세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/feed_industry.py:30 & core/thesis/scout_fast.py:117 (TW_MEM, register_mpi)",
+    "issue": "프로브카드 기업 MPI(6223)를 메모리 묶음 딕셔너리 TW_MEM에 넣어 수집하고 있으며, taiwan()이 매일 레지스트리 설명을 덮어쓰면 scout_fast.register_mpi()가 곧장 다시 덮어쓰는 구조입니다. 추후 다른 코드가 TW_MEM을 메모리 제조사 목록으로 참조하면 MPI가 혼입될 수 있습니다.",
+    "suggest": "feed_industry.py에 비집계 개별 종목용 딕셔너리(예: TW_EXTRA)를 분리해 MPI를 넣고, taiwan()에서 이미 상세 note가 있는 항목은 덮어쓰지 않게 하거나 메타데이터 등록 주체를 한 곳으로 통일하세요.",
+    "severity": "low",
+    "confidence": 70
+   }
+  ]
+ }
+}
