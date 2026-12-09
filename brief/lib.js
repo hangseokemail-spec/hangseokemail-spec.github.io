@@ -61,6 +61,12 @@ const GLOSS = {
   '현금성': '값이 거의 안 변하고 바로 현금으로 바꿀 수 있는 자산(SGOV 같은 초단기 국채).',
   '국면': '모든 앱의 결과를 모아 정한 오늘 시장을 대하는 태도. 공격·확대·중립·축소·방어 다섯 단계.',
 };
+// (i) 풀이 — 글 속 낱말은 건드리지 않고 ⓘ 단추로만 연다(12/9 석스님 5·13·20번)
+const INFO = {
+  '확신': '확신 = 이 해석이 맞을 확률(0~100, 편집 판단). 80 이상은 근거 둘 이상이 맞음, 60 아래는 가설.',
+  '경고선': '경고선 = 풍향계 점수가 이 선을 넘으면 구간(판단)이 바뀌는 점수. 위 경고선을 넘으면 한 단계 좋아지고, 아래 경고선 밑으로 가면 한 단계 나빠진다. 남은 점수가 작을수록 판단이 곧 바뀔 수 있다.',
+  '근거 강도': '근거 강도 = 이 논리를 받치는 리포트 수·숫자의 단단함·반대 근거를 함께 따져 매긴 0~100 점수(편집 판단). 막대가 길수록 근거가 단단하고, 60 아래는 아직 가설에 가깝다.',
+};
 const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
 // 숫자·영문에 붙은 말(25bp·13GW)은 풀이 단추로 쪼개지 않는다 — 단어 단위 줄바꿈이 깨짐
 const AN = /[0-9A-Za-z.%$]/;
@@ -93,7 +99,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
   if (!t) { if (!ev.target.closest('#pop')) pop.classList.remove('on'); return; }
   ev.preventDefault();
-  pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k])}`;
+  pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');
   const r = t.getBoundingClientRect(), w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';

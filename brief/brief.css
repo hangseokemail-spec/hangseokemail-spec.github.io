@@ -540,7 +540,6 @@ button.hv-chip:hover,button.hv-chip:focus-visible{border-color:var(--ink);outlin
 
 /* ================= 석스 브리프 새 칸 (12/7) ================= */
 :root{--play:"Playfair Display",Georgia,serif;--win:#6b5ca5;--ai:#3e7cb1;--semi:#b0673a;--cyber:#1f6f6a}
-html,body{overflow-x:hidden}
 .bf-mast{font-family:var(--play);font-weight:900;font-size:21px;letter-spacing:-.01em}
 .bf-mast i{font-style:italic;font-weight:600;color:var(--brass)}
 .bf-mast small{font-family:var(--sans)}
@@ -1133,3 +1132,72 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ch-card .ins{font-style:normal;font-size:11px;font-weight:800;color:var(--up);border:1px solid var(--up);border-radius:999px;padding:1px 6px;white-space:nowrap}
 .ch-ins li{grid-template-columns:150px 1fr}
 @media (max-width:640px){.ch-ins li{grid-template-columns:1fr}}
+
+/* ===== 12/9 석스님 14:20 화면 수정(B 실행기) ===== */
+/* 3·6·11·12·26번 글자 체계 통일 — 모든 탭 본문 양쪽 정렬·단어 단위 줄바꿈, 한 판 안 문단 가로폭 하나 */
+:root{--measure:none}
+main p,main li,main dd,.wwrap .wapp p,.wwrap .wapp li,.wwrap .wapp .cap,.wwrap .wapp .note,.wwrap .wapp .fc .bd,.wwrap .wapp .why{text-align:justify!important;text-align-last:left;word-break:keep-all;overflow-wrap:break-word}
+main{overflow-wrap:break-word}
+.bf-meaning>.bf-kick,.bf-meaning>h1.head,.bf-meaning>.lede,.lede,.review,.bf-contra p,.bf-deb p,.ln-head,.ln-t .ln-claim,.bf-read{max-width:var(--measure)!important}
+/* 핫이슈: 사실·이면의 의미·이 해석이 틀리려면 — 같은 글자 크기·줄 간격 */
+.bf-hot .fact ul,.bf-hot .fact li,.bf-hot .mean p,.bf-wrong,.bf-hot .mean .link{font-size:16px!important;line-height:1.8!important}
+.bf-hot .fact ul{color:var(--ink)}
+.bf-wrong{text-align:justify;text-align-last:left}
+/* 세 축 칸도 같은 크기 */
+.bf-axes p,.bf-fork p{font-size:16px!important;line-height:1.8!important}
+/* 시장의 변화 카드 뒷면 자간·줄 간격 */
+.wwrap .wapp .mc .bk p,.wwrap .wapp .mc .bk{letter-spacing:0!important;line-height:1.6!important;word-break:keep-all}
+/* 휴대폰 세로 가로 넘침 0 */
+.wwrap .wapp img,.wwrap .wapp svg,.wwrap .wapp canvas{max-width:100%}
+.wwrap .wapp .card,.wwrap .wapp .grid>*{min-width:0}
+
+/* ⓘ 풀이 단추(5·13·20번) */
+.term.bf-i{border:0;background:none;padding:0 0 0 3px;font:inherit;font-size:.95em;color:var(--brass);cursor:pointer;text-decoration:none}
+.wwrap .wapp .wcap .term.bf-i{font-weight:700;padding-left:6px}
+.bf-chip.conf{display:inline-flex;align-items:center}
+
+/* 1번 요일 달력 */
+.bf-week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:var(--cols,repeat(7,minmax(0,1fr)));gap:8px}
+.bf-week>li{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px 10px 12px;min-width:0}
+.bf-week>li.is-today{border:2px solid var(--brass);background:#fffaf0}
+.bf-week>li.past{opacity:.55}
+.bf-week .dh{display:flex;align-items:baseline;gap:6px;margin:0 0 6px;text-align:left!important}
+.bf-week .dh b{font-family:var(--serif);font-weight:900;font-size:18px}
+.bf-week .dh span{font-size:12.5px;color:var(--mute)}
+.bf-week .dh em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:var(--brass);border-radius:999px;padding:0 7px}
+.bf-week .ev{padding:6px 0 0;border-top:1px solid var(--hair);margin-top:6px}
+.bf-week .ev:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.bf-week .wt{margin:0;font-size:14px;line-height:1.45;text-align:left!important}
+.bf-week .wt .tm{display:block;font-size:12px;font-weight:800;color:var(--brass)}
+.bf-week .why{margin:3px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.bf-week .no{margin:0;font-size:12.5px;color:var(--mute)}
+@media (max-width:900px){
+  .bf-week{grid-template-columns:1fr;gap:0;border-top:1px solid var(--hair)}
+  .bf-week>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;padding:10px 4px}
+  .bf-week>li.is-today{border:0;border-bottom:1px solid var(--hair);border-left:4px solid var(--brass);background:#fffaf0}
+  .bf-week>li.none{display:none}
+  .bf-week .dh{flex-direction:column;gap:0;grid-row:span 9;margin:0}
+  .bf-week .dh em{margin:2px 0 0}
+  .bf-week .ev{grid-column:2;border-top:0;margin:0;padding:0}
+  .bf-week .no{grid-column:2}
+}
+
+/* 13번 핵심 코멘트 부제 */
+.wwrap .wapp .wsub2{margin:-4px 0 8px;font-size:12.5px;color:#6b7b85;text-align:left!important}
+/* 16번 신고가 TOP40 수익률 열 — 표가 넓어 한 단으로, 넘치면 표 안에서만 옆으로 */
+.wwrap .wapp .t40w{display:block!important;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wwrap .wapp .t40w table.t40{min-width:760px;margin-bottom:0}
+.wwrap .wapp table.st td.hr,.wwrap .wapp table.st th.hr{font-size:12.5px}
+.wwrap .wapp table.st td.hr .up{color:#12703f}.wwrap .wapp table.st td.hr .down{color:#b3261e}
+/* 24번 보조판 작은 차트 */
+.wwrap .wapp .bf-mspw{margin-top:6px}
+.bf-msp{display:block;width:100%;height:34px}
+.bf-msp polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.bf-msp circle{fill:#9a7420}
+.bf-msp-l{display:block;font-size:11px;color:#6b7b85;margin-top:1px}
+/* 20번 Lens 근거 강도 이름표 */
+.ln-barw{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.ln-barw .ln-bar{margin-left:0}
+.ln-barn{font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ln-barn b{color:var(--ink)}
+@media (max-width:640px){.ln-barw{margin-left:0}}

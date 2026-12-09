@@ -6,8 +6,8 @@ const ED_DIR = '../core/brief/editions/';
 const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
-const VIEWS = ['front', 'brief', 'lens', 'flow', 'desk', 'chart'];  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=10').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const VIEWS = ['front', 'brief', 'desk', 'lens', 'flow', 'chart'];  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
+const boards = () => need('desk.js?v=11').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -60,15 +60,16 @@ function threadName(id) { const t = (D.threads || {})[id]; return t ? t.name : S
 function hotItem(h, i, N, wide) {
   const ax = [].concat(h.axis || h.axes || []).filter(Boolean), thr = [].concat(h.thr || h.threads || []).filter(Boolean);
   const off = h.off_axis ?? !ax.length;
-  const chips = (off ? `<span class="bf-chip win">창문${h.window && WIN[h.window] ? ' · ' + WIN[h.window] : ''}</span>` : '') + ax.map(a => `<span class="bf-chip ax-${esc(a)}">${esc(AX[a] || a)}</span>`).join('') + (h.conf != null && h.conf < 80 ? `<span class="bf-chip conf">확신 ${esc(h.conf)}</span>` : '');
+  const chips = (off ? `<span class="bf-chip win">창문${h.window && WIN[h.window] ? ' · ' + WIN[h.window] : ''}</span>` : '') + ax.map(a => `<span class="bf-chip ax-${esc(a)}">${esc(AX[a] || a)}</span>`).join('') + (h.conf != null && h.conf !== '' ? `<span class="bf-chip conf">확신 ${esc(h.conf)}<button class="term bf-i" type="button" data-k="확신" aria-label="확신 뜻">ⓘ</button></span>` : '');
+  if (h.conf == null || h.conf === '') console.warn('[브리프] 핫이슈 확신 숫자 빠짐:', h.rank || i + 1, h.title || '');  // 12/9 석스님 5번 — 검사(RUN-judge)에서 막혀야 하는 칸
   const nr = (h.numrow || []).map(c => typeof c === 'string' ? {label: c, tok: `{{${c}}}`} : c);
-  const src = (h.src || []).map(s => typeof s === 'string' ? s : `${s.name || ''}${s.grade ? ` <i>${esc(s.grade)}</i>` : ''}`);
+  // 12/9 석스님 2번: 출처(src) 표시는 뺀다 — 자료(판 json)는 그대로
   return `<details class="bf-hot" ${i < 3 ? 'open' : ''}>
     <summary><span class="rk">${esc(h.rank || i + 1)}</span><h3>${esc(h.title || '')}</h3><span class="chips">${chips}</span></summary>
     <div class="bf-hot-g">
       <div class="fact"><p class="lab">사실</p><ul data-g>${lines(h.fact).map(l => `<li>${fillNums(l, N)}</li>`).join('')}</ul>
         ${nr.length ? `<table class="bf-numrow num"><tr>${nr.map(c => `<th>${esc(c.label || '')}</th>`).join('')}</tr><tr>${nr.map(c => `<td>${fillNums(c.tok || c.value || '', N)}</td>`).join('')}</tr></table>` : ''}
-        ${src.length ? `<p class="src">출처 ${src.map(s => s.replace(/^([^<]*)/, m => esc(m))).join(' · ')}</p>` : ''}</div>
+</div>
       <div class="mean"><p class="lab">이면의 의미</p>${lines(h.meaning).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}
         ${h.link || thr.length ? `<p class="link"><b>세 축·실</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
     </div>
@@ -195,7 +196,7 @@ async function windIn(slot, t, g) {
   if (windHost.parentNode !== slot) slot.appendChild(windHost);
   if (!windReady) windReady = (async () => {
     await windFact();
-    await need('wind.js?v=2');
+    await need('wind.js?v=3');
     if (!window.WIND) throw new Error('wind');
     await WIND.mount(windHost.querySelector('#wind-app'));
     for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));
@@ -217,7 +218,7 @@ async function showChart(t) {
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens() {
-  await need('lens.js?v=2');
+  await need('lens.js?v=3');
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens')); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {

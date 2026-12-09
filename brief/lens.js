@@ -45,7 +45,8 @@
     return `<h2 class="sec">시기별로 확인할 것</h2><div data-g class="ln-tl">${groups.map(g => `<section><h4>${esc(g.head)}</h4><ul>${g.rows.map(r =>
       `<li><span class="ln-tno" title="논리 ${r.no}">${r.no}</span><span class="ln-what">${r.day ? `<b class="ln-day">${esc(r.day)}</b> ` : ''}${tx(r.w.what)}</span>${r.w.threshold ? `<span class="ln-thr">${tx(r.w.threshold)}</span>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>`;
   }
-  const bar = v => `<span class="ln-bar" title="근거 강도 ${esc(v)}/100"><i style="width:${Math.max(4, Math.min(100, +v || 0))}%"></i></span>`;
+  // 12/9 석스님 20번: 오른쪽 위 막대에 이름·숫자·뜻(ⓘ) — 막대 = 근거 강도(0~100, 리포트 수·숫자의 단단함·반대 근거로 매김, lens.py 38행)
+  const bar = v => v == null || v === '' ? '' : `<span class="ln-barw"><span class="ln-barn">근거 강도 <b class="num">${esc(v)}</b><button class="term bf-i" type="button" data-k="근거 강도" aria-label="근거 강도 뜻">ⓘ</button></span><span class="ln-bar" title="근거 강도 ${esc(v)}/100"><i style="width:${Math.max(4, Math.min(100, +v || 0))}%"></i></span></span>`;
   const WARN = {down: '약해짐', broken: '깨짐'};
 
   function thesis(t, i) {
@@ -77,7 +78,9 @@
     const th = sorted.map(thesis).join('');
     const cf = (L.conflicts || []).map(conflict).join('');
     const sd = (L.seeds || []).map(x => `<li>${tx(x.claim)}${cite([{card: x.card, src: x.src, date: x.date, url: x.url}])}</li>`).join('');
-    el.innerHTML = `<p class="dateline"><b>${esc(L.date || '')}</b> 밤 갱신</p>
+    // 12/9 석스님 17번: '밤 갱신' 대신 실제 갱신 시각(한국)
+    const up = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(String(L.updated || '')), upd = up ? `${+up[2]}월 ${+up[3]}일(${'일월화수목금토'[new Date(`${up[1]}-${up[2]}-${up[3]}T12:00:00`).getDay()]}) ${up[4]} 갱신(한국 시각)` : `${esc(L.date || '')} 갱신`;
+    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
       <h2 class="sec">논리</h2>${th}
       ${cf ? `<h2 class="sec">갈리는 해석</h2>${cf}` : ''}
