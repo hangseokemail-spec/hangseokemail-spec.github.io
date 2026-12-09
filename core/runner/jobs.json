@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 19:00 KST",
+ "updated": "2026-12-09 21:25 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -8208,6 +8208,47 @@
     ]
    ],
    "note": "O-hq-실적레이더-2판 9번(B 일감 20261208-1350): ① universe.py — TOP100 표(seoks.app/top100/data/top100.json)로 명부 universe.json 갱신, 순위 규칙은 매달 첫 미국 거래일이 지난 첫 실행에서 한 번(들어오기 95위 안·나가기 110위 밖 2달, 실 마디 회사는 core로 남음) — 1~8일 10:40·일요일 21:30에 돌고 그 달 이미 했으면 명부만 새로 씀. ② chain_candidates.py — 그 달 첫 일요일 21:30에만 체인 밖 회사 점수표 candidates.json(공시 35·상호 20·반복 20·병목 15·최근 10, 토큰 0). SEC는 회사마다 submissions 1번 + 연간 보고서 1번(SEC_UA, 0.3초 간격), 원문은 $RUNNER_TMP/radar_10k에만. 공개엔 티커·마디·점수만. 확정은 월간 협의체."
+  },
+  {
+   "name": "radar-code-cards",
+   "lane": "slow",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 12 * * *"
+   ],
+   "once": "2026-12-09T22:40",
+   "once_until": "2026-12-10T03:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-code-cards.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/code_cards.py --fetch --missing-from radar/index.html",
+    "python3 core/radar/code_cards.py --patch-public radar/index.html"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "core/radar/code_cards.json",
+     "radar/index.html"
+    ],
+    "message": "실적 레이더 코드 카드(SEC 숫자) {kst_date} {kst_hm}(서버 radar-code-cards)"
+   },
+   "where": "server",
+   "where_why": "SEC_UA가 서버에 · 하루 1번 자동",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, companyfacts 회사당 수 MB)",
+   "need_1201": "아니오",
+   "note": "B 일감 20261209-2045 3번(석스님 12/9 20:37 '실적 레이더부터 최신으로') — 어닝콜 카드 없는 명부 회사(51~100위·실 핵심)를 SEC 분기 숫자 코드 카드로(AI 0). once 한 번 + 매일 12:20(아침 창 04:20~08:45·13~21시 피함). v2_build.py 정식·--from-radar 빌드도 code_cards.apply()로 같은 카드를 붙임. 외국 상장(20-F·6-K)은 '분기 숫자 없음' 까닭"
   },
   {
    "name": "radar-api-card",

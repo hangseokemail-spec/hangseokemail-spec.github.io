@@ -376,6 +376,11 @@ def refresh(path, L, outd, hub=None):
         if not co.get('prepared') and c.get('prepared'):
             co['prepared'] = [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in c['prepared']]
     add_notable(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
+    try:  # 코드 카드(code_cards.py)
+        import code_cards
+        code_cards.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
+    except Exception as e:
+        print('코드 카드 건너뜀:', e)
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -575,6 +580,16 @@ def main():
                       'none': sum(1 for c in companies.values() if c['status'] == 'none')},
            'companies': companies}
     add_notable(out, H)
+    try:  # 어닝콜 카드가 없는 회사는 SEC 숫자 코드 카드로(code_cards.py, 12/9 석스님 "실적 레이더부터 최신으로")
+        import code_cards
+        if code_cards.apply(out, H):
+            for tk, co in out['companies'].items():
+                if co.get('card') == 'code':
+                    sg = dict(co.get('signal') or {'signal': None})
+                    sg.update(q=co.get('fq'), date=co.get('call_date'), name=co.get('ko'))
+                    signals[tk] = sg
+    except Exception as e:
+        print('코드 카드 건너뜀:', e)
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     pub = make_public(out)

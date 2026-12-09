@@ -600,7 +600,7 @@ function company(c) {
   if (c.status !== 'reported') {
     const nx = nextOf(c);
     const st = c.status === 'upcoming' ? [(nx ? kmd(nx.d, c.ticker) + (nx.est ? '쯤 발표' : ' 발표 예정') : '발표 예정'), '아직 발표 전이다. 같은 실의 회사들이 먼저 보낸 신호를 본다.']
-      : c.status === 'pending' ? ['준비 중', '이번 분기 카드를 만드는 중이다.'] : ['실적 콜 없음', c.none_why || '이 회사는 분기 실적 발표 콜이 없다.'];
+      : c.status === 'pending' ? ['준비 중', c.pending_why || '이번 분기 카드를 만드는 중이다.'] : ['실적 콜 없음', c.none_why || '이 회사는 분기 실적 발표 콜이 없다.'];
     H.push(`<div class="verdict"><span class="pill wait"><i></i>${esc(st[0])}</span><p>${esc(st[1])}</p></div>`);
     H.push(`</div></div>`);
     H.push(`<section><div class="wrap"><h2>실 위의 자리</h2></div><div class="wrap" id="s-mini"></div></section>`);
@@ -609,6 +609,7 @@ function company(c) {
     placeChain(c); return;
   }
   H.push(`</div></div>`);
+  if (c.card === 'code') H.push(`<div class="wrap"><p class="note">공시 숫자 카드 · ${esc(c.card_src || 'SEC')} · ${esc((c.verdict || {}).note || '경영진 말·질의응답 요지는 아직 없다')}</p></div>`);  // 12/9 코드 카드(code_cards.py)
   // 0) 실 위의 자리·얽힌 회사 — 맨 위(12/8 석스님 15:19 "회사 찾기를 한 경우 얽힌 회사, 실 위의 자리를 맨 위로")
   H.push(`<section><div class="wrap"><h2>실 위의 자리 <span class="help" tabindex="0" data-tip="왼쪽(최종 수요)에서 오른쪽(부품·전력)으로 돈이 흘러간다. 마디를 누르면 그 회사로 넘어간다.">?</span></h2></div><div class="wrap" id="s-mini"></div></section>`);
   H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정.">?</span></h2><div id="s-graph"></div></div></section>`);
