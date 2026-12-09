@@ -182,7 +182,7 @@ def fix_text(s, old, new, words=('VIX', '공포지수')):
 
 def walk(o, fn):
     if isinstance(o, dict):
-        return {k: walk(v, fn) for k, v in o.items()}
+        return {k: (v if k == '_num' else walk(v, fn)) for k, v in o.items()}   # 자리표 원본은 numbind 몫
     if isinstance(o, list):
         return [walk(v, fn) for v in o]
     return fn(o)
@@ -244,17 +244,30 @@ def wind(seoks, date, dry):
     # 먼저 쓰고 numbind render로 코드가 다시 채운다. 아래 글 고치기는 묶이지 않은 나머지 문장만 맡는다.
     cp = os.path.join(seoks, 'data', 'comments', f'{U}.json')
     nb = os.path.join(seoks, 'scripts', 'numbind.py')
-    rendered = 0
-    if not dry and raw2 and os.path.exists(nb) and (rj(cp) or {}).get('_num'):
-        open(bp, 'w', encoding='utf-8').write(raw2)
+    rendered, nb_err = 0, None
+    has_num = bool((rj(cp) or {}).get('_num')) and os.path.exists(nb)
+    if not dry and raw2 and has_num:
         import subprocess
-        r = subprocess.run([sys.executable, nb, 'render', U, '--note',
-                            f'VIX {int(U[5:7])}/{int(U[8:10])} 최종값 {n_txt} — 묶인 숫자 칸을 코드가 다시 채움(fresh-propagate·numbind)'],
-                           cwd=seoks, capture_output=True, text=True)
+        open(bp, 'w', encoding='utf-8').write(raw2)   # render가 새 숫자판을 읽게 먼저 씀(아래에서 다시 쓰지 않음)
         try:
-            rendered = json.loads(r.stdout).get('changed', 0)
-        except ValueError:
-            print('numbind render 실패:', (r.stderr or r.stdout)[-300:])
+            r = subprocess.run([sys.executable, nb, 'render', U, '--note',
+                                f'VIX {int(U[5:7])}/{int(U[8:10])} 최종값 {n_txt} — 묶인 숫자 칸을 코드가 다시 채움(fresh-propagate·numbind)'],
+                               cwd=seoks, capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+            out = json.loads(r.stdout) if r.stdout.strip() else None
+            if r.returncode != 0 or not isinstance(out, dict):
+                nb_err = f'numbind render 끝 코드 {r.returncode}: {(r.stderr or r.stdout)[-200:]}'
+            else:
+                rendered = int(out.get('changed') or 0)
+                if out.get('missing') or out.get('stale'):
+                    nb_err = f"numbind render 남은 것: 못 채움 {out.get('missing')} · 바뀐 칸 {out.get('stale')}"[:300]
+        except (subprocess.TimeoutExpired, ValueError, OSError) as e:
+            nb_err = f'numbind render 실패: {type(e).__name__}: {e}'[:300]
+        if nb_err:
+            print(nb_err)
+            letter(f'풍향계 {U} 자리표 다시 채우기 문제 — 숫자판은 최종값, 묶인 글 확인 필요',
+                   f'- {nb_err}\n- 숫자판은 VIX {n_txt}로 바뀜. seoks에서 `python3 scripts/numbind.py render {U}` 결과를 보고 고쳐 주세요.')
+    elif dry and has_num:
+        print('(dry: numbind render 생략 — 실제 실행에서는 묶인 칸을 코드가 먼저 다시 채움)')
     cm = rj(cp)
     n_fix = [0]
     pairs = [(o_txt, n_txt)]
@@ -281,13 +294,19 @@ def wind(seoks, date, dry):
     print(f'풍향계 {U}: VIX {old} → {pv:.2f}, 등락 {chg_old} → {chg_new}, 자리표로 다시 채운 칸 {rendered} · 글 고친 문장 {n_fix[0]}곳')
     if dry:
         return 0
-    if raw2:
+    if raw2 and not (has_num and not dry):
         open(bp, 'w', encoding='utf-8').write(raw2)
     if cm:
         wj(cp, cm)
+        if has_num and n_fix[0]:   # 글 고치기가 바꾼 칸은 자리표를 다시 묶음(다음 render가 '바뀐 칸'으로 건너뛰지 않게 — late_fix와 같게)
+            import subprocess
+            try:
+                subprocess.run([sys.executable, nb, 'bind', U], cwd=seoks, capture_output=True, encoding='utf-8', errors='replace', timeout=60)
+            except (subprocess.TimeoutExpired, OSError) as e:
+                print('numbind bind 실패:', e)
     if db_b:
         open(dbp, 'wb').write(b'\n'.join(lines))
-    log('wind', '증시 풍향계', changes, {'date_us': U, 'text_fixed': n_fix[0], 'numbind_fields': rendered})
+    log('wind', '증시 풍향계', changes, {'date_us': U, 'text_fixed': n_fix[0], 'numbind_fields': rendered, **({'numbind_error': nb_err} if nb_err else {})})
     return 0
 
 

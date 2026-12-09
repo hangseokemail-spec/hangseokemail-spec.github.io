@@ -89,11 +89,24 @@ def is_fact_path(path):
 def nums_at_lock():
     """12/9 수치 코드화: 사실 칸 밖(의미·반론·Brief 글) 손 숫자·[숫자 빠짐]도 실패. 잠금(08:20)에서 막을지는
     core/brief/balance.json nums_at_lock: 'fail'(기본)·'warn' — 08:30을 지켜야 할 때 전략실이 바꾸는 스위치(사실 칸은 늘 실패)."""
+    if NUMS_AT_LOCK:            # 시험용 고정값(selftest)
+        return NUMS_AT_LOCK
+    p = os.path.join(numfill.HUB, 'core', 'brief', 'balance.json')
     try:
-        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('nums_at_lock')
-    except (OSError, ValueError, AttributeError):
+        with open(p, encoding='utf-8') as f:
+            v = json.load(f).get('nums_at_lock')
+    except FileNotFoundError:
         v = None
+    except (OSError, ValueError, AttributeError) as e:
+        print(f'checks: balance.json 읽기 실패 — nums_at_lock을 fail로 봄 ({type(e).__name__})', file=sys.stderr)
+        v = None
+    v = str(v).strip().lower() if v is not None else None
+    if v not in (None, 'fail', 'warn'):
+        print(f'checks: balance.json nums_at_lock 값 {v!r}을 모름 — fail로 봄', file=sys.stderr)
     return 'warn' if v == 'warn' else 'fail'
+
+
+NUMS_AT_LOCK = None
 
 
 def _len(s):
@@ -115,6 +128,13 @@ def hand_numbers(front, brief=None):
             if re.search(r'ifthen\[\d+\]\.value$', path):   # 조건판 문턱은 숫자 칸(계약 4절)
                 continue
             hits = numfill.bare_numbers(s)
+            m = re.search(r'ifthen\[(\d+)\]\.if$', path)
+            if m and hits:   # 조건 글이 문턱 값(value 칸)을 되풀이한 것은 손 숫자가 아님
+                try:
+                    tv = float(((d.get('ifthen') or [])[int(m.group(1))] or {}).get('value'))
+                    hits = [h for h in hits if abs(float(re.sub(r'[^\d.\-]', '', h.replace('−', '-')) or 'nan') - tv) > 1e-9]
+                except (ValueError, TypeError, IndexError):
+                    pass
             if hits:
                 (fail if is_fact_path(path) else warn).append((path, hits))
     return fail, warn
@@ -450,8 +470,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     else:
         lf, lw = [], []
     fail += [_f(p, f'숫자 못 채움 {h}') for p, h in lf]
-    (warn if soft_ok else fail).extend(_f(p, f'숫자 못 채움 {h}') for p, h in lw)
-    ch['nums'] = 'ok' if not (hf or lf or hw or lw) else ('warn' if soft_ok and not (hf or lf) else 'fail')
+    fail += [_f(p, f'숫자 못 채움 {h}') for p, h in lw]   # 화면에 '[숫자 빠짐]'·⟦⟧가 보이는 것은 스위치와 무관하게 실패
+    ch['nums'] = 'ok' if not (hf or lf or hw or lw) else ('warn' if soft_ok and not (hf or lf or lw) else 'fail')
     ch['bare'] = sum(len(h) for _, h in hf + hw)
     ch['missing'] = sum(len(h) for _, h in lf + lw)
     if front is not None:
@@ -544,6 +564,14 @@ def selftest():
     assert not r2['ok'] and any('사실 칸 손 숫자' in x['what'] for x in r2['fail'])
     mf = [x for x in r2['fail'] if x['where'].endswith('hot[0].meaning')]
     assert mf and '3.5%' in mf[0]['what'] and "'10'" not in mf[0]['what'], mf
+    global NUMS_AT_LOCK
+    for mode, where in (('fail', 'fail'), ('warn', 'warn')):   # 스위치 두 값 모두(balance.json과 무관하게)
+        NUMS_AT_LOCK = mode
+        r3 = run(bad, brief, mode='lock')
+        assert any('사실 칸 손 숫자' in x['what'] for x in r3['fail']), mode
+        assert any(x['where'].endswith('hot[0].meaning') for x in r3[where]), (mode, r3[where][:2])
+    NUMS_AT_LOCK = None
+    assert numfill.bare_numbers('지수가 6800으로 올랐다') == ['6800'] and numfill.bare_numbers('10-Q는 제출') == []
     # 축 밖 2건이면 실패
     two = json.loads(json.dumps(front))
     offs = [i for i, h in enumerate(two['hot']) if not h['axis']]
