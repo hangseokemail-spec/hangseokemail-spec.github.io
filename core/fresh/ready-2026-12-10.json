@@ -3,7 +3,7 @@
  "us_date": "2026-12-09",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-10 08:08 KST",
+ "made": "2026-12-10 08:13 KST",
  "items": [
   {
    "id": "tg",
@@ -219,8 +219,14 @@
    "at": "08:08",
    "mode": "retry",
    "summary": "bad 1 · late 2 · ok 15"
+  },
+  {
+   "at": "08:13",
+   "mode": "audit",
+   "summary": "bad 1 · late 2 · ok 15"
   }
  ],
  "retried": [],
- "summary": "bad 1 · late 2 · ok 15"
+ "summary": "bad 1 · late 2 · ok 15",
+ "letter": "core/signal/hq/inbox/20261210-0813-아침점검.md"
 }
