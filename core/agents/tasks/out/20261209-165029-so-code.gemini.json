@@ -1,0 +1,71 @@
+{
+ "id": "20261209-165029-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-165029-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T16:59:35+09:00",
+ "finished": "2026-12-09T17:01:54+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "컨센서스 4계열을 일별 장부에 누적하는 구조와 장부 오류 격리 방향은 깔끔하지만, selftest의 로케일·환경변수 정리 누락, 매 실행마다 정적 registry.json을 여는 런타임 등록 블록, <티커> 패턴 ID로 인한 카탈로그 거짓 정상(fresh: ok) 표시, 그리고 +1y 회계연도 롤오버·30일 이동창에 따른 '추정치 수정일' 오탐 경계 조건을 손볼 필요가 있다.",
+  "items": [
+   {
+    "where": "core/data/yf_est.py selftest() 281~296줄",
+    "issue": "open(os.path.join(hub_reg, 'registry.json'), 'w')가 with 없이 열리고 encoding='utf-8'이 빠져 있어, 크론·systemd 등 ASCII/C 로케일에서 한글('<티커>')을 쓸 때 UnicodeEncodeError가 나거나 버퍼가 닫히기 전에 hist()가 파일을 읽을 수 있다. 또한 SEOKS_DATA_DIR 복원이 try/finally로 감싸져 있지 않아 중간 실패 시 삭제된 임시 경로가 환경변수에 남는다.",
+    "suggest": "with open(os.path.join(hub_reg, 'registry.json'), 'w', encoding='utf-8') as f: json.dump(..., f, ensure_ascii=False)로 바꾸고 SEOKS_DATA_DIR 변경·복원을 try/finally로 감싼다. 가능하면 BRK.B·005930.KS처럼 점(.)이 든 티커와 같은 날 값 변경(rev+1) 케이스도 selftest에 추가한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/data/yf_est.py hist() 178~189줄",
+    "issue": "이미 core/series/registry.json에 커밋된 정적 템플릿 4건을 매 run마다 6,700줄 넘는 registry.json을 파싱해 재확인한다. 게다가 ledger.register()에 hub 인자를 넘기지 않아, 별도 hub 경로로 실행·테스트할 때 해당 ID가 없으면 대상 hub가 아닌 운영 허브의 registry.json을 수정할 위험이 있고 open()도 with로 닫히지 않는다.",
+    "suggest": "registry.json은 git으로 관리되는 정적 파일이므로 hist() 안의 런타임 등록 블록을 제거해 단순화한다. 꼭 유지해야 한다면 with open(...)을 쓰고 ledger.register()가 hub 경로를 명시적으로 받도록 확인한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/series/registry.json 6752~6798줄 · core/data/catalog.json series:yf_est",
+    "issue": "기존 종목별 계열(sec:AAPL.capex, twse:rev_2303 등)과 달리 '<티커>' 플레이스홀더를 리터럴 ID로 등록했다. registry.json을 순회해 CSV 존재·신선도를 점검하는 도구가 있다면 '<티커>' 파일을 찾지 못해 실패할 수 있다. 실제로 이번 catalog.json에서 series:yf_est는 yf-est 잡과 연결되지 않았고 첫 수집(12/10) 전인데도 registry.json 수정 시각(2026-12-09 16:47)이 last로 잡혀 fresh: 'ok'로 거짓 정상 표시된다.",
+    "suggest": "registry.json과 catalog.py가 패턴 ID를 지원하는지 확인하고, catalog.py에서 series:yf_est의 주기·신선도를 yf-est 잡 또는 실제 yf_est_*.csv 파일 기준으로 연결해 거짓 fresh: 'ok'를 막는다. 패턴 ID를 유지할 경우 자동 점검기가 건너뛸 수 있게 패턴 표시 필드를 두거나 규칙을 명시한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/yf_est.py hist() 166~189줄",
+    "issue": "예외 출력이 type(e).__name__만 찍고 실제 예외 메시지(e)를 버려 디스크 부족·권한·형식 오류 발생 시 로그만으로 원인을 파악하기 어렵다. 또한 시스템성 오류가 나면 최대 548회(137종목×4칸) 실패 로그를 쏟고도 exit code 0으로 끝나 이력 누락이 조용히 넘어갈 수 있다.",
+    "suggest": "로그에 f'{type(e).__name__}: {e}'로 원인을 남기고, 실패 건수(err)를 집계해 최종 요약 줄에 함께 출력한다. 연속 실패가 임계치(예: 10회)를 넘으면 루프를 중단해 로그 폭주를 막는다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/yf_est.py hist_vals() 150~159줄 · core/series/registry.json note",
+    "issue": "'앞 줄과 값이 다른 날짜 = 추정치 수정일' 전제에 경계 조건이 있다. eps1y·sales1y는 상대 기간('+1y')이라 기업 회계연도가 넘어가는 날(FY 롤오버) 실제 수정 없이도 값이 크게 뛰어 수정일로 오탐된다. rev30 역시 30일 이동 창이라 30일 전 수정이 만료돼 빠질 때 값이 변하고, 같은 날 상향 1·하향 1은 0으로 상쇄된다. eps1y가 earnings_estimate 누락 시 eps_trend.current로 대체될 때 반올림 차이가 있으면 가짜 변동이 생길 수 있다.",
+    "suggest": "롤오버 오탐을 구분할 수 있도록 yf_est.json이나 보조 메타에 0y/+1y 기준 회계연도(또는 전일 +1y와 당일 0y 일치 여부로 롤오버 판별하는 규칙)를 남기고, registry.json·결과 문서의 읽는 법에 FY 롤오버 점프와 rev30 30일 만료 변동 주의사항을 명시한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/series/registry.json unit · core/data/yf_est.py HIST 144~147줄",
+    "issue": "eps1y·sales1y·tgt 단위가 모두 '달러/주'·'달러'로 고정돼 있다. selftest에 005930.KS가 포함된 것처럼 비미국 상장 종목이나 보고 통화가 USD가 아닌 ADR이 수집 대상에 들어오면 야후가 현지/보고 통화(KRW·TWD·EUR 등) 값을 돌려주므로 단위가 어긋난다.",
+    "suggest": "unit 또는 note에 '비미국·일부 ADR은 현지/보고 통화 기준'임을 명시하거나, 추후 통화 혼용을 막기 위해 yf_est.json에 종목 통화 필드를 함께 저장하는 방안을 검토한다.",
+    "severity": "low",
+    "confidence": 78
+   },
+   {
+    "where": "core/data/yf_est.py hist() 163~164줄 · run() 233줄",
+    "issue": "hist()가 run() 종료 시점의 KST 날짜(at = now_kst())를 date로 쓴다. 화~토 07:20 KST 수집분은 미국 전일 장 마감 기준이라 미국 주가·매크로 계열(미국 거래일)과 date로 직접 조인하면 1일 어긋나며, 자정 전후 수동 실행(7~15분 소요) 시 yf_est.json 생성 시각과 이력 date가 하루 달라질 수 있다.",
+    "suggest": "run() 시작 시점의 now_kst()를 yf_est.json과 hist()에 공통 전달해 날짜 불일치를 없애고, 미국 주가 계열과 선점 평가를 결합할 때는 date 대신 known_at 기준으로 정렬하도록 문서에 명시한다.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
