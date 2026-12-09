@@ -1,0 +1,106 @@
+{
+ "id": "b-feedsec-1209",
+ "to": "gemini",
+ "title": "두 번째 시각(code) b-feedsec-1209",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T13:24:46+09:00",
+ "finished": "2026-12-09T13:28:45+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "실적 지표 확장과 함정 보정 방향은 타당하지만, 주식분할 시 10-K/10-Q 비교 연수 차이로 인한 4분기 EPS 붕괴·다중 개념 병합 우선순위 역전·중단사업 재작성 시 정상 Q4 훼손·FACTS_VER 실패 종목 누락 등 실데이터를 망가뜨리는 고심각도 버그가 여러 곳 있다.",
+  "items": [
+   {
+    "where": "core/data/feed_sec.py annual_check (161-183줄) · quarterly (132-158줄)",
+    "issue": "10-Q는 2개년, 10-K는 3개년을 비교 공시하므로 주식분할이 일어난 종목에서 latest=True(eps_dil)가 치명적으로 깨진다. 예컨대 Y+2년에 10:1 분할이 있으면 Y년 Q1~Q3는 Y+1년 10-Q(분할 전)가 마지막이고 Y년 연간은 Y+2년 10-K(분할 후 1/10)가 선택된다. 이때 annual_check가 e['val'] - p3를 계산하면 분할 후 연간값에서 분할 전 3분기 합을 빼 4분기 EPS가 거대한 음수로 왜곡된다(분할 직전 해 Q1만 분할 전, Q2·Q3·연간은 분할 후로 섞이는 경우도 동일). 또한 latest 방식 자체도 분할 이전 ~1~2년치만 보정되어 과거 시계열에 분할 단층이 남는다.",
+    "suggest": "annual_check에서 eps_dil 역산 시 latest 10-K와 Q1~Q3의 기준 시점이 어긋나지 않도록 같은 회계연도 최초 10-K(earliest filed)에서 해당 연도 최초 Q1~Q3 합을 빼 Q4를 먼저 구하고, 분할 보정은 별도 분할 이력(또는 shares_dil 급변 검증)으로 전체 시계열에 일괄 적용한다. 당장 임시 방어만 넣는다면 annual_check(latest=True)에서 e['filed']와 Q1~Q3의 최신 filed(first가 아닌 실제 선택된 e['filed']) 사이에 큰 간격(예: >180일)이나 규모 불일치가 있으면 역산을 건너뛰거나 최초 10-K 기준으로 계산한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_sec.py annual_check (165-182줄)",
+    "issue": "quarterly()는 latest=True일 때 first[key]를 따로 기록해 known_at(filed)을 최초 공시일로 유지하지만, annual_check()는 first를 추적하지 않고 latest 10-K의 e['filed']를 그대로 q[en]의 known_at으로 넣는다. 10-K는 3개년을 싣기 때문에 4분기 EPS의 known_at이 최대 2년 뒤 비교 10-K 제출일로 밀린다(recent 밖 과거 분기나 8-K 2.02 없는 종목은 EARN_FACTS 보정도 못 받아 그대로 남는다).",
+    "suggest": "annual_check()에서도 first_ann[k] = min(first_ann.get(k, e['filed']), e['filed'])를 함께 기록해 q[en]의 filed에 e['filed'] 대신 first_ann[(st_, en)]을 넣는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_sec.py annual_check (176-180줄)",
+    "issue": "latest=False 지표에서 Q2나 Q3 도중 사업부 분사·중단사업 재분류가 발생하면 Q1·Q2 최초 10-Q는 분사 전(포함) 기준이고, Q3 10-Q의 9개월 누적(9M)과 10-K 연간(FY)은 분사 후(계속사업) 기준이 된다. 이때 quarterly()가 구한 Q4 = FY - 9M은 같은 계속사업 기준이라 정상 값인데, annual_check가 FY(계속사업)와 (Q1_분사전 + Q2_분사전 + Q3_계속사업 + Q4)를 비교해 1% 넘게 다르다고 판단하고 정상 Q4를 FY - p3로 덮어써 Q1·Q2 재작성 차액 전체를 Q4에 떠넘겨 매출·이익을 급락/음수로 망가뜨린다.",
+    "suggest": "이미 quarterly()에서 구한 q[en]을 덮어쓰기 전에, 그 해 9개월 누적값(9M)이 존재하고 p3(Q1+Q2+Q3)와 1% 넘게 다르면 Q1~Q3가 중간에 재작성된 것이므로 FY - 9M 값을 유지하고 덮어쓰지 않는다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_sec.py facts (199-220줄)",
+    "issue": "FACTS의 개념 리스트는 주 개념이 앞, 대체(fallback) 개념이 뒤다(예: netinc의 NetIncomeLoss → ProfitLoss → NetIncomeLossAvailableToCommonStockholdersBasic, revenue의 RevenueFromContract... → Revenues). 그런데 sorted(per, key=lambda x: x[0])는 안정 정렬이라 두 개념의 최신 날짜(max(m))가 같으면 원래 순서가 유지되고, 뒤이은 merged.update(m)에서 리스트 뒤쪽의 하위 fallback 개념이 앞쪽의 주 개념을 덮어쓴다.",
+    "suggest": "enumerate(concepts)로 인덱스를 받아 per.append((max(m), -idx, m))으로 저장하고 sorted(per, key=lambda x: (x[0], x[1]))로 정렬해, 최신 날짜가 같을 때 리스트 앞쪽(우선순위 높은) 개념이 마지막에 update되어 이기도록 바꾼다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_sec.py main (245-261줄)",
+    "issue": "FACTS_VER가 올라 allfacts=True로 실행될 때 네트워크 오류·SEC 429·예외로 일부(또는 다수) 종목이 실패해도 루프 끝에서 st['facts_ver'] = FACTS_VER가 무조건 저장된다(ok=False여도 저장). 다음 실행부터는 allfacts=False이고 실패 종목도 st['facts_at']에 이전 버전 날짜가 남아 있어, 새 공시가 나올 때까지 새 지표 5개·REV_FIX·annual_check가 영구 누락된다.",
+    "suggest": "전역 facts_ver 대신 종목별 버전 맵(예: st.setdefault('facts_ver_by', {})[s['sym']] = FACTS_VER)을 성공한 종목에 한해 갱신하고, 재수집 조건에 st.get('facts_ver_by', {}).get(s['sym']) != FACTS_VER를 추가한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_sec.py facts (204-207줄) · NO_SUB (49줄)",
+    "issue": "shares_dil은 NO_SUB라 직접 3개월 값만 뽑는데 미국 10-K XBRL에는 단독 3개월 Q4 희석주식수가 거의 없고 12개월 평균만 공시된다. 206줄에서 name != 'shares_dil'로 annual_check마저 건너뛰므로 대부분 종목의 shares_dil 시계열에서 매년 Q4가 통째로 빠진다.",
+    "suggest": "실적 트래킹이 4개 분기 shares_dil을 기대한다면 Q4가 없을 때 4 * annual - (Q1 + Q2 + Q3) 근사값(단, 주식분할 기준 일치 확인 후) 또는 10-K 12개월 평균을 Q4 대체값으로 채울지 정해 보완한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/feed_sec.py filings (105-109줄) · facts (223-226줄)",
+    "issue": "filings()가 읽는 submissions의 recent 배열은 최근 약 1,000건만 담는다(Form 4·424B2·8-K가 잦은 대형주·금융주는 1~3년치뿐). 반면 companyfacts는 10년+ 전체를 적재하므로 최근 분기만 8-K 2.02 날짜로 known_at이 앞당겨지고 과거 분기는 10-Q/10-K 제출일로 남아 백테스트 시계열 기준이 기간·종목마다 불일치하게 끊긴다.",
+    "suggest": "allfacts(또는 최초 1회) 실행 시 d['filings']['files']의 아카이브 submissions JSON도 순회해 종목별 8-K 2.02 날짜 목록을 상태 파일에 누적 캐시한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_sec.py filings (122-123줄) · kind_of (89-94줄)",
+    "issue": "FORMS에 '10-Q/A'·'10-K/A'가 포함되어 있고 quarterly()도 정정 공시를 수용하지만, kind_of()는 '10q_a'·'10k_a'를 반환하는 반면 122줄은 ('8k_earnings', '10q', '10k')만 검사해 정정 공시가 나와도 companyfacts를 다시 받지 않는다.",
+    "suggest": "122줄 조건을 if k in ('8k_earnings', '10q', '10k', '10q_a', '10k_a'): 로 바꾼다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_sec.py facts (222-229줄)",
+    "issue": "ledger.put_series가 시리즈 전체 덮어쓰기가 아니라 (date, known_at) 기준 upsert/append 방식이라면, FACTS_VER 2에서 known_at=10-Q 제출일로 저장된 구 행(REV_FIX 전 매출·annual_check 전 Q4 등)이 삭제되지 않고 남는다. FACTS_VER 3가 더 이른 known_at=8-K 날짜로 새 값을 넣으면, 최신 known_at 기준으로 읽을 때 예전 잘못된 값(더 늦은 10-Q 날짜)이 새 값을 덮어 가리는 문제가 생긴다.",
+    "suggest": "ledger.put_series의 키·병합 방식을 확인하고, FACTS_VER 변경으로 재계산할 때는 해당 sid의 기존 행을 교체(replace)하거나 같은 date의 구 행을 정리하도록 한다.",
+    "severity": "mid",
+    "confidence": 70
+   },
+   {
+    "where": "core/data/feed_sec.py filings (124줄)",
+    "issue": "st['seen'][s['sym']] = sorted(seen)[-400:]는 accessionNumber 문자열 순으로 자른다. 앞 10자리는 제출 주체 CIK라 내부자 Form 4(0001xxxxxx-...)가 회사 자체 공시(0000xxxxxx-...)보다 뒤에 정렬된다. 누적 공시가 400건을 넘은 종목은 회사 자체의 최신 10-K/10-Q/8-K가 저장 직후 잘려 나가, 120일 동안 매일 새 공시로 재인식되어 companyfacts를 반복 다운로드하게 된다.",
+    "suggest": "seen을 {acc: filingDate} 딕셔너리로 저장해 filingDate 기준 최신 400건만 남기거나, since 이전 날짜 항목만 정리한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_sec.py facts (200-220줄)",
+    "issue": "quarterly()와 annual_check()가 개념(c)별로 따로 실행된 뒤 병합된다. 적자 분기만 EarningsPerShareBasicAndDiluted로 태그되고 나머지 분기와 연간은 EarningsPerShareDiluted로 태그되는 흔한 경우, EarningsPerShareDiluted 쪽 prev가 2개뿐이라 len(prev) != 3으로 annual_check가 조용히 건너뛰어 그 해 Q4 eps_dil이 누락된다.",
+    "suggest": "후보 개념들의 분기 값을 우선순위에 따라 먼저 merged로 합친 뒤, 합쳐진 결과에 대해 annual_check를 수행한다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/feed_sec.py save_state (70-73줄) · load_state (65-67줄)",
+    "issue": "open(p, 'w', ...)을 with 문 없이 원본 파일에 직접 써서, 실행 중 프로세스 종료·예외 발생 시 feed_sec.json이 빈 파일이나 깨진 JSON으로 남아 이후 실행마다 load_state()가 영구 실패한다.",
+    "suggest": "with open(p + '.tmp', 'w', encoding='utf-8') as f: 로 쓰고 os.replace(p + '.tmp', p)로 원자적 교체하며, load_state()도 with open(...)으로 닫는다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
