@@ -102,6 +102,22 @@ def parse(hub, rel):
     return f
 
 
+def backup_fired(hub):
+    """Actions 예비 신호선이 깨운 편지 경로 모음(core/signal/backup_fired.jsonl)."""
+    out = set()
+    try:
+        for line in open(os.path.join(hub, 'core', 'signal', 'backup_fired.jsonl'), encoding='utf-8'):
+            try:
+                r = json.loads(line)
+                if r.get('status') == 'fired':
+                    out.add(r.get('rel'))
+            except ValueError:
+                pass
+    except OSError:
+        pass
+    return out
+
+
 def stamp_of(rel):
     m = re.match(r'(\d{8})-(\d{4})', os.path.basename(rel))
     if not m:
@@ -299,6 +315,11 @@ def _run(dry, hub, state):
         if f.get('_handled'):
             rec['status'] = 'handled'
             say("  → '처리:' 줄이 있음 — 이미 처리된 편지라 부르지 않음")
+        elif rel.replace(os.sep, '/') in backup_fired(hub):
+            # 12/10 Actions 예비 신호선(core/signal/backup.py)이 서버 대신 이미 깨움 — 두 번 깨우지 않음
+            rec['status'] = 'fired'
+            rec['note'] = 'Actions 예비 신호선이 먼저 깨움'
+            say('  → Actions 예비 신호선이 이미 깨운 편지 — 부르지 않음')
         elif (apps.get(app) or {}).get('via') == 'mailbox':
             # 서버 우편함 앱(O-hq-서버우편함 11/29): 계정 B 앱은 수신기가 손댈 수 없다 — mailbox-bridge가 out/<앱>/로 옮긴다
             rec['status'] = 'mailbox'

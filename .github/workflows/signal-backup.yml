@@ -1,0 +1,49 @@
+name: 예비 신호선(서버 signal-watch 대신)
+# 석스님 12/10 03:19 "액션 예비로 두자" — 편지가 올라오면 4분 기다렸다가 서버가 아직 안 깨웠을 때만 깨운다(core/signal/backup.py).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/signal/*/inbox/*.md"
+      - "core/b/inbox/*.md"
+permissions:
+  contents: write
+concurrency:
+  group: signal-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 올라온 편지
+        id: f
+        run: |
+          B="${{ github.event.before }}"
+          git cat-file -e "$B" 2>/dev/null || B=HEAD~1
+          git diff --name-only --diff-filter=A "$B" HEAD -- 'core/signal/*/inbox/*.md' 'core/b/inbox/*.md' > /tmp/letters.txt || true
+          echo "n=$(wc -l < /tmp/letters.txt)" >> "$GITHUB_OUTPUT"
+      - name: 서버 차례 기다림(4분)
+        if: steps.f.outputs.n != '0'
+        run: sleep 240
+      - name: 최신 허브 받고 판정
+        if: steps.f.outputs.n != '0'
+        env:
+          SIG_TOKEN_hq: ${{ secrets.SIG_TOKEN_hq }}
+          SIG_TOKEN_b: ${{ secrets.SIG_TOKEN_b }}
+        run: |
+          git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+          python3 core/signal/backup.py $(cat /tmp/letters.txt)
+      - name: 장부 올리기
+        if: steps.f.outputs.n != '0'
+        run: |
+          [ -f core/signal/backup_fired.jsonl ] || exit 0
+          git config user.name "hangseokemail-spec"
+          git config user.email "hangseokemail-spec@users.noreply.github.com"
+          git add core/signal/backup_fired.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -qm "예비 신호선 장부 $(TZ=Asia/Seoul date '+%F %H:%M')(Actions)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
