@@ -1,0 +1,57 @@
+{
+ "id": "20261209-185221-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-185221-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T18:53:20+09:00",
+ "finished": "2026-12-09T18:54:28+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "블로그 본문과 외부 링크 수집 로직이 요구사항에 맞게 잘 구현되었습니다. 다만 딕셔너리 키 에러로 인한 크래시 위험, 외부 링크의 EUC-KR 인코딩 깨짐, ISO 시간 문자열 비교 버그 등 몇 가지 경계 조건 처리가 필요합니다.",
+  "items": [
+   {
+    "where": "core/data/feed_blogs.py 107, 113줄 (add_bodies)",
+    "issue": "e['metrics']가 초기화되어 있지 않으면 KeyError가 발생하여 스크립트가 중단됩니다. 특히 except 블록 안에서 에러가 나면 조용히 넘어가지 못하고 전체가 실패합니다.",
+    "suggest": "e.setdefault('metrics', {})['body_chars'] = len(text) 및 e.setdefault('metrics', {})['body_error'] = type(ex).__name__ 로 변경하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_blogs.py 88줄 (open_link)",
+    "issue": "b.decode('utf-8', 'replace')로 고정하면, 이그전 등이 링크한 외부 언론사/증권사 사이트가 EUC-KR을 사용할 경우 한글이 모두 깨집니다.",
+    "suggest": "cchardet 같은 라이브러리를 쓰거나, 간단히 text = b.decode('utf-8', 'replace'); if '' in text: text = b.decode('euc-kr', 'replace') 형태의 폴백(fallback)을 추가하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_blogs.py 168줄 (main)",
+    "issue": "have 집합에 id만 저장하므로, 이전 실행에서 본문 수집에 실패(타임아웃 등)해 RSS 요약만 저장된 글은 다음 실행 때 본문 재시도를 하지 않고 영원히 건너뜁니다.",
+    "suggest": "have = {x['id'] for x in ... if x.get('text')} 처럼 본문이 성공적으로 수집된 경우만 have에 넣도록 하여 실패 건을 재시도하게 하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/feed_blogs.py 102줄 (add_bodies)",
+    "issue": "e['known_at'] < cut 에서 ISO 문자열을 직접 비교하는데, 시간대(timezone) 오프셋(+09:00)이나 밀리초(.000) 유무에 따라 문자열 비교 결과가 실제 시간 순서와 다를 수 있습니다(예: '+'는 '.'보다 ASCII 코드가 작음).",
+    "suggest": "문자열 비교 대신 datetime.fromisoformat()으로 파싱하여 datetime 객체끼리 비교하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/jobs.json 292줄 및 feed_blogs.py 82줄",
+    "issue": "timeout_min을 10분으로 늘렸으나, 새 글이 많고 링크 5개가 각각 25초 타임아웃에 걸리면 10분을 초과해 작업이 강제 종료될 위험이 있습니다.",
+    "suggest": "open_link의 timeout을 10~15초로 줄이거나, jobs.json의 timeout_min을 15~20분으로 더 넉넉하게 잡으세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
