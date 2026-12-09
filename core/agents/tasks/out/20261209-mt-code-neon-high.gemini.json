@@ -1,0 +1,82 @@
+{
+ "id": "20261209-mt-code-neon-high",
+ "to": "gemini",
+ "title": "모델 시험 20261209-mt — 코드 검토(버그 심은 diff) · gemini-4-neon-high",
+ "model": "agy:gemini-4-neon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "trial": "20261209-mt",
+ "started": "2026-12-09T09:43:37+09:00",
+ "finished": "2026-12-09T09:44:24+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "실행 시 무조건 TypeError로 중단되는 시간대 비교 오류와 토요일을 개장일로 보는 주말 판정 버그, DEBUG 시 GH_TOKEN을 그대로 출력하는 비밀값 유출 문제가 있습니다. 서머타임 미반영, 로컬 시간대 혼용, 예외 무시와 가변 기본 인자도 함께 고쳐야 합니다.",
+  "items": [
+   {
+    "where": "core/tools/demo_holiday.py:41-44",
+    "issue": "now = dt.datetime.now()는 naive datetime이고 close는 tzinfo=ET가 붙은 aware datetime이라 now > close 비교 시 무조건 TypeError가 발생해 스크립트가 깨집니다.",
+    "suggest": "now = dt.datetime.now(ET)로 aware datetime을 사용해 같은 시간대끼리 비교하도록 바꿉니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:48-49",
+    "issue": "DEBUG 환경변수가 켜지면 GH_TOKEN 비밀값을 표준출력에 그대로 출력해 로그나 CI 출력으로 토큰이 유출될 위험이 있습니다. 게다가 이 스크립트는 GH_TOKEN을 사용하지도 않습니다.",
+    "suggest": "토큰을 출력하는 48-49줄을 삭제합니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:25-28",
+    "issue": "weekday()는 월=0..토=5, 일=6을 반환하므로 day.weekday() > 5 조건은 일요일만 휴장으로 보고 토요일(5)을 개장일로 잘못 판정합니다.",
+    "suggest": "day.weekday() >= 5로 수정합니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:41-44",
+    "issue": "market_closed_now()가 16:00 이후인지만 검사해 주말·휴장일이나 개장 전(00:00~09:29 ET)에도 False('지금 장 열림')를 반환합니다.",
+    "suggest": "now = dt.datetime.now(ET) 기준으로 is_open(now.date(), load_holidays()) 여부와 정규장 시간(dt.time(9, 30) <= now.time() < dt.time(16, 0))을 함께 확인하고, main()에서 load_holidays() 결과를 재사용합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/demo_holiday.py:32-33",
+    "issue": "문서에는 미국 동부 기준 오늘이라고 명시했으나 dt.datetime.now().date()가 서버의 로컬 시간대(예: KST/UTC)를 사용해 미국 동부와 날짜가 하루 어긋날 수 있습니다.",
+    "suggest": "day = dt.datetime.now(ET).date()로 변경합니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/demo_holiday.py:16-21",
+    "issue": "except Exception: pass로 projects.json 누락·JSON 손상·잘못된 날짜 문자열 오류를 조용히 삼켜 빈 목록이나 일부만 로드된 목록으로 잘못된 개장일을 반환합니다.",
+    "suggest": "예외를 숨기지 말고 그대로 발생시키거나 원인을 stderr에 명확히 알리고 종료하도록 바꿉니다. 또한 usMarketClosed 값이 null인 경우를 대비해 (d.get('usMarketClosed') or [])를 사용합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/demo_holiday.py:12",
+    "issue": "ET = dt.timezone(dt.timedelta(hours=-5))로 고정해 미국 서머타임(EDT, UTC-4) 기간(3~11월)에 1시간 오차가 생깁니다.",
+    "suggest": "표준 라이브러리의 from zoneinfo import ZoneInfo를 써서 ET = ZoneInfo('America/New_York')로 바꿉니다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/demo_holiday.py:15-22",
+    "issue": "가변 기본 인자 holidays=[] 때문에 같은 프로세스에서 여러 번 호출할수록 휴장일이 중복 누적되며, open()을 with 없이 호출해 파일 핸들이 즉시 닫히지 않습니다.",
+    "suggest": "매개변수를 제거하고 with open(...) as f:로 읽어 set으로 반환합니다({dt.date.fromisoformat(x) for x in ...}).",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/demo_holiday.py:11",
+    "issue": "os.path.dirname을 3번 중첩해 경로를 계산하는 방식은 읽기 어렵고 단계 실수가 나기 쉽습니다.",
+    "suggest": "pathlib.Path(__file__).resolve().parents[2] / 'projects.json'으로 단순화합니다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
