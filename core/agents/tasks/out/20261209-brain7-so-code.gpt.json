@@ -1,0 +1,84 @@
+{
+ "id": "20261209-brain7-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-brain7-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T18:28:53+09:00",
+ "finished": "2026-12-09T18:29:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "일부 그림자 고리는 등록 후 공식 승격에 필요한 증거를 쌓을 수 없습니다. 에피소드 누락과 사건 후 지면을 사전 관측으로 세는 경로도 있습니다. 검토 범위는 제공된 diff 앞부분입니다.",
+  "items": [
+   {
+    "where": "core/thesis/memory.py · replay 1), 2-1), 3-1) 및 decay",
+    "issue": "신규 고리의 통계 증거는 생성 시 한 번만 더하고, 그림자 고리는 에피소드 채점에서 제외합니다. 통계 쌍은 판 방향 보너스와 최대 BF 20을 받아도 6주 감쇠 후 로그오즈가 약 −0.40입니다. 이 경로에서는 공식 승격 조건에 도달할 수 없습니다.",
+    "suggest": "기전·맞수가 확인된 그림자의 에피소드를 공식 고리와 같은 기준으로 채점하고, 재시험에서 앞 증거와 28일 이상 떨어진 자료 구간만 add_evidence에 전달하세요. 승격 검사는 증거가 반영된 뒤 실행하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/memory.py · replay 2) 및 2-1)",
+    "issue": "배포 전에 생성된 기전 대기 고리는 memory.gate가 없습니다. 배포 후 기전·맞수를 채우면 대기 목록에서는 빠지지만 formal_p_ok를 얻을 경로가 없어 그림자 상태에 남습니다.",
+    "suggest": "기존 대기 고리는 새 문으로 한 번 재시험하고 결과를 저장하세요. 통과한 고리만 그림자 확인으로 넘기고 자료 부족이면 대기 목록에 남겨 재시도하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/thesis/memory.py · _episode_step",
+    "issue": "새 켜짐 since가 보이면 채점 전인 ep.open을 덮어써 이전 에피소드가 사라집니다. 만기일에 대상 자료가 없거나 조회가 실패해도 scored를 먼저 갱신해 이후 자료가 도착했을 때 채점할 수 없습니다.",
+    "suggest": "미채점 에피소드를 since별로 보관하고 만기가 지난 항목을 순서대로 처리하세요. 자료 누락은 유예 기간 동안 재시도하고, 실제 변화량 0과 조회 실패는 별도 결과로 기록하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/memory.py · misses의 done 키와 target 저장",
+    "issue": "중복 검사에는 실제 대상 키를 쓰지만 비공개 대상의 저장 행에는 hold만 남깁니다. 다음 실행에서 같은 사건을 읽어도 실제 대상 키와 일치하지 않아 겹치는 조회 기간마다 행이 다시 쌓이고 성적표 건수가 부풀 수 있습니다.",
+    "suggest": "비공개 장부에서 대상·날짜·사건 종류별로 중복을 제거한 뒤 공개 파일에는 익명 집계만 쓰세요. 같은 조회 기간으로 두 번 실행해도 행과 집계가 늘지 않는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/memory.py · _cards_before, miss_cause, _on_paper",
+    "issue": "카드는 사건일 이전으로 제한하지만 지면은 사건 당일도 포함합니다. 사건 전에 만든 카드를 사건 발생 후 당일 브리프에서 처음 인용해도 paper_saw가 참이 되어 사전 관측으로 소급됩니다.",
+    "suggest": "발행 시각을 확인할 수 없으면 지면과 수집 사건 조회에도 사건일 미만 조건을 적용하세요. 시각이 있는 경우 사건 시각과 같은 시간대로 맞춘 뒤 비교하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/memory.py · _fast5 및 _remain",
+    "issue": "비교 지수의 날짜가 하나라도 비면 원수익률을 그대로 사용합니다. fast5는 잔차와 원수익률을 같은 z 점수에 섞고, 남은 몫은 분자와 분모에 서로 다른 기준을 적용해 0.5 판정이 뒤집힐 수 있습니다.",
+    "suggest": "지수 조정이 필요한 대상은 지수 시작·끝 값이 모두 있는 구간만 사용하세요. fast5는 유효 표본이 충분할 때만 z를 계산하고, 남은 몫은 분자와 분모 모두 조정할 수 있을 때 판정하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/memory.py · _month_cap 및 replay 저장 순서",
+    "issue": "trials_month.json에는 closed를 먼저 저장하고 실제 강등은 뒤에서 lines.json에 저장합니다. 그 사이 실행이 중단되면 다음 실행은 closed인 달을 건너뛰어 강등을 복구하지 못합니다.",
+    "suggest": "닫힌 달의 demote 판정을 저장하되 replay마다 해당 월 고리에 멱등하게 적용하고, 상태가 실제로 바뀐 경우에만 강등 로그를 남기세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/gate.py · test_pair, null_max, m5",
+    "issue": "M5는 같은 φ 구간에 처음 들어온 쌍의 대리 분포를 나머지 쌍에 재사용합니다. 운영은 쌍마다 추정 모수로 대리를 새로 만들며, M5의 프로세스 전역 캐시 키에는 seed와 n_surr도 없어 한 프로세스에서 설정을 바꿔 다시 실행하면 이전 분포를 재사용합니다.",
+    "suggest": "문턱 검증에 운영과 같은 cache=False 실행을 사용하고 거짓 통과율과 표본 수를 함께 기록하세요. 캐시 모의를 유지한다면 캐시를 실행별로 초기화하고 근사 모의 결과로 표시하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/thesis/memory.py · _cards_before, _imp_top20, miss_cause",
+    "issue": "수집 사건을 읽는 데 실패해 nev가 None인 경우도 사건 0건처럼 처리합니다. 중요도 파일을 읽지 못한 경우도 상위 20위 밖처럼 처리해 장부 장애가 수집 누락·사전 관측 없음·점수 탈락으로 집계될 수 있습니다.",
+    "suggest": "판정에 필요한 자료를 읽지 못하면 원인을 미판정으로 남기고 실패한 자료 종류만 기록하세요. 실제로 0건을 확인했거나 순위를 조회한 경우에만 원인을 확정하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
