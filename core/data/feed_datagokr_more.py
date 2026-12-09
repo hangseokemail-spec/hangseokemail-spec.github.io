@@ -51,16 +51,19 @@ APIS = {
     'idx_bond': {'spec': '15094807', 'org': '1160100', 'svc': ['GetMarketIndexInfoService_V2', 'service/GetMarketIndexInfoService'],
                  'ops': ['getBondMarketIndex_V2', 'getBondMarketIndex'], 'test': {'numOfRows': 50}},
     'fut': {'spec': None, 'org': '1160100', 'svc': ['GetDerivativeProductInfoService_V2', 'service/GetDerivativeProductInfoService'],
-            'ops': ['getStockFuturesPriceInfo_V2', 'getStockIndexFuturesPriceInfo_V2', 'getFuturesPriceInfo_V2', 'getStockFuturesPriceInfo'],
+            'ops': ['getIndexFuturesPriceInfo_V2', 'getStockIndexFuturesPriceInfo_V2', 'getStockFuturesPriceInfo_V2', 'getStockFuturesPriceInfo'],
             'test': {'numOfRows': 5}},
     'opt': {'spec': None, 'org': '1160100', 'svc': ['GetDerivativeProductInfoService_V2', 'service/GetDerivativeProductInfoService'],
-            'ops': ['getOptionsPriceInfo_V2', 'getStockIndexOptionsPriceInfo_V2', 'getOptionPriceInfo_V2', 'getOptionsPriceInfo'],
+            'ops': ['getIndexOptionsPriceInfo_V2', 'getStockIndexOptionsPriceInfo_V2', 'getOptionsPriceInfo_V2', 'getOptionsPriceInfo'],
             'test': {'numOfRows': 5}},
     'div': {'spec': '15043284', 'org': '1160100', 'svc': ['GetStocDiviInfoService_V2', 'service/GetStocDiviInfoService'],
             'ops': ['getDiviInfo_V2', 'getDiviInfo'], 'test': {'numOfRows': 3}},
-    'cus10': {'spec': '15157908', 'org': '1220000', 'svc': ['prlstMmUtPrviExpAcrs'],
+    'cus10': {'spec': '15157908', 'org': '1220000', 'svc': ['prlstMmUtPrviExpAcrs', 'PrlstMmUtPrviExpAcrs', 'prlstMmUtPrviExpAcrsService'],
               'ops': ['getPrlstMmUtPrviExpAcrsList', 'getPrlstMmUtPrviExpAcrs', 'getprlstMmUtPrviExpAcrsList'], 'test': {}, 'xml': True},
 }
+# 12/9 15:52 서버 시험(core/ops/probe_datagokr_1209.json): 지수 주가·파생지수, 배당 getDiviInfo_V2, 선물 getStockFuturesPriceInfo_V2 = 열림(200)
+#   옵션 getOptionsPriceInfo_V2 = 시간 초과(주소 판정 못 함), 10일 잠정치 prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrsList = 서비스 없음 → 명세에서 이름을 읽음
+#   '주식선물'이 개별주 선물일 수 있어 지수 선물·옵션 이름을 앞에 둠(없으면 400 한 번으로 넘어감, 코스피200 줄이 없으면 state names_sample에 남김)
 SPEC_EXTRA = ['15094808', '15094809']   # 파생상품시세 명세 번호 후보(제목에 '파생상품시세'가 있는 것만 씀)
 
 IDX_WANT = {'kospi': ['코스피'], 'kosdaq': ['코스닥'], 'k200': ['코스피 200', '코스피200'], 'krx300': ['KRX 300', 'KRX300']}
@@ -415,7 +418,7 @@ def do_deriv(errs, specs, idx):
         d -= dt.timedelta(days=1)
         if d.weekday() >= 5 or d.isoformat() in st.get('done', []):
             continue
-        r = deriv_day(fapi, oapi, d)
+        r = deriv_day(fapi, oapi if days < 5 else None, d)
         if r is None:
             if fapi.errors and not fapi.fixed:
                 errs.append('deriv: ' + fapi.errors[-1])
