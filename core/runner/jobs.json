@@ -300,7 +300,45 @@
    },
    "where": "server",
    "where_why": "공개 RSS rss.blog.naver.com — 로그인 없음, 가벼움",
-   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 원문 전체는 받지 않음(제목·링크·시각·RSS 요약만 서버 장부)"
+   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 12/9부터 새 글 본문 전체(비공개 장부 text)·이그전·농구천재는 글 속 링크 본문(links[]) — 소화가 feed_blogs.py pending으로 빠짐없이 카드(석스님 12/9 18:49·18:59)"
+  },
+  {
+   "name": "flow-check",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 5,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ld"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cron": [
+    "47 9 * * *",
+    "47 21 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/data/flow.py run --nd \"$RUNNER_TMP/nd\" --ledger \"$RUNNER_TMP/ld\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/data/flow_status.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "flow-check: 데이터 흐름 점검 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "서버 장부 사건(RUNNER_ROOT/data)·news-data 원자료·seoks-ledger 소화 카드를 한자리에서 셈",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 7일 파일)",
+   "note": "석스님 12/9 18:58 \"데이터 활용 잘하자 … 빼먹는게 없을듯.. 내가 말하기 전에 다 빠지는걸??\" — 원천별 모음→카드→지면 쓰임을 매일 두 번 세어 끊긴 곳(수집멈춤·소화누락·미사용·흐름표밖)을 hq 편지로. 지도 core/data/FLOW.md, 흐름표 core/data/flow.json. 손 실행 core/runner/kick/flow-check.txt"
   },
   {
    "name": "chart-daily",
