@@ -1,6 +1,6 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-09T07:42+09:00",
+ "updated": "2026-12-09T17:44+09:00",
  "daily": {
   "us": {
    "at": "2026-12-09T07:42:20+09:00",
@@ -13,14 +13,14 @@
    "calls": 18
   },
   "kr": {
-   "at": "2026-12-08T17:24:57+09:00",
-   "expected": "2026-12-08",
-   "asof": "2026-12-08",
-   "universe": 1365,
-   "ok": 17,
+   "at": "2026-12-09T17:38:14+09:00",
+   "expected": "2026-12-09",
+   "asof": "2026-12-09",
+   "universe": 1363,
+   "ok": 1362,
    "fail_n": 1,
    "stale_n": 11,
-   "calls": 18
+   "calls": 1370
   }
  },
  "live": {
@@ -29,11 +29,11 @@
   "got": 131
  },
  "universe": {
-  "all": 2023,
+  "all": 2021,
   "live": 131,
   "apps": {
    "picker": 544,
-   "stock": 1619,
+   "stock": 1617,
    "top100": 126,
    "bridge": 16,
    "paper": 25,
@@ -47,7 +47,7 @@
   "top100": "shadow",
   "bridge": "shadow",
   "paper": "shadow",
-  "wind": "shadow"
+  "wind": "pool"
  },
  "sample": {
   "SPY": {
@@ -68,20 +68,20 @@
   }
  },
  "kiwoom": {
-  "키움 일치율": 0.9222,
-  "2주 일치율": 0.9089,
-  "2주 날 수": 4,
-  "asof": "2026-12-08",
-  "compared": 1337,
-  "diff_n": 104,
+  "키움 일치율": 0.9266,
+  "2주 일치율": 0.9128,
+  "2주 날 수": 5,
+  "asof": "2026-12-09",
+  "compared": 1349,
+  "diff_n": 99,
   "전환 후보": false,
   "src": "core/data/kiwoom/kr_shadow.json"
  },
  "alpaca": {
   "알파카 일치율": 1.0,
   "2주 일치율": 1.0,
-  "2주 날 수": 4,
-  "asof": "2026-12-07",
+  "2주 날 수": 5,
+  "asof": "2026-12-08",
   "feed": "sip",
   "compared": 625,
   "diff_n": 0,
