@@ -11,6 +11,7 @@
 순서에 쓰는 곳: brief_select `_rank` → core/thesis/imp_weights.py blend('brief', …) (apply_from 2026-12-11부터, 그 전엔 그림자).
 
     python3 core/brief/tools/importance.py compute --date YYYY-MM-DD [--kinds am,pm]   # → L/digest/day/<날짜>/imp.json {카드 id: imp}
+    python3 core/brief/tools/importance.py preempt [--since 2026-12-01] [--until 오늘]     # 선점 채점·라벨 → L/digest/preempt.jsonl + core/brief/preempt_score.json(숫자만)
     python3 core/brief/tools/importance.py selftest
 """
 import argparse
@@ -67,9 +68,9 @@ def text_of(c):
 class Ctx:
     """closes(sym) → [(date, close)] · news(syms, since, until) → [event] · eps(sym) → [(date, v)] · history(date, days) → [card]."""
 
-    def __init__(self, date, closes=None, news=None, eps=None, history=None, hot_thr=None):
+    def __init__(self, date, closes=None, news=None, eps=None, history=None, hot_thr=None, series=None):
         self.date = date
-        self._closes, self._news, self._eps, self._hist = closes, news, eps, history
+        self._closes, self._news, self._eps, self._hist, self._series = closes, news, eps, history, series
         self.prior = _load(os.path.join(THESIS, 'lead_prior.json'), {}) or {}
         self.src = _load(os.path.join(THESIS, 'lead_src.json'), {}) or {}
         self.lines = _load(os.path.join(THESIS, 'lines.json'), {}) or {}
@@ -90,6 +91,12 @@ class Ctx:
             return self._news(syms, since, until) if self._news else None
         except Exception:
             return None
+
+    def series(self, sid):
+        try:
+            return self._series(sid) if self._series else []
+        except Exception:
+            return []
 
     def eps(self, sym):
         try:
@@ -139,10 +146,10 @@ def server_ctx(date):
         import ledger
         return ledger.get_events(kinds=list(NEWS_KINDS), syms=syms, since=since, until=until)
 
-    def eps(sym):
+    def series(sid):
         import ledger
-        r = ledger.get_series([f'yf_est:{sym}:eps1y'])
-        rows = r.get(f'yf_est:{sym}:eps1y') if isinstance(r, dict) else None
+        r = ledger.get_series([sid])
+        rows = r.get(sid) if isinstance(r, dict) else None
         out = []
         for x in rows or []:
             if isinstance(x, dict):
@@ -153,12 +160,15 @@ def server_ctx(date):
                 out.append((str(d)[:10], float(v)))
         return out
 
+    def eps(sym):
+        return series(f'yf_est:{sym}:eps1y')
+
     def history(day, days):
         import digest
         d0 = (_ld(day) - dt.timedelta(days=days)).isoformat()
         return digest.get_cards(since=d0, until=day)
 
-    return Ctx(date, closes=closes, news=news, eps=eps, history=history)
+    return Ctx(date, closes=closes, news=news, eps=eps, history=history, series=series)
 
 
 # ── 항목별 ──
@@ -524,6 +534,261 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
     return 0
 
 
+# ── 선점 채점(final.md 3-5) — preempt·label. 토큰 0, 전부 그때 시점 자료로(값은 장부 asof) ──
+CROWD_X, CROWD_MIN, CROWD_ROOTS = 3, 5, 3
+WINDOWS = {'y5': 5, 'Y4': 20, 'Y13': 65}
+PREEMPT_LOG = 'preempt.jsonl'
+SCORE_PUBLIC = os.path.join(HUB, 'core', 'brief', 'preempt_score.json')
+
+
+def _tdays(ctx):
+    return [d for d, _ in ctx.closes(BENCH)]
+
+
+def _tidx(days, d):
+    """d 이상인 첫 거래일 자리(없으면 None)."""
+    for i, x in enumerate(days):
+        if x >= d:
+            return i
+    return None
+
+
+def t_crowd(ctx, c, start, until):
+    syms = [x for x in c.get('syms') or [] if isinstance(x, str)]
+    if not syms:
+        return None, '결측'
+    d0 = _ld(start)
+    ev = ctx.news(syms, (d0 - dt.timedelta(days=30)).isoformat(), until)
+    if ev is None:
+        return None, '결측'
+    by = {}
+    for e in ev:
+        k = str(e.get('known_at') or e.get('day') or '')[:10]
+        if k:
+            by.setdefault(k, []).append(e)
+    d = d0
+    while d.isoformat() <= until:
+        base = [len(by.get((d - dt.timedelta(days=i)).isoformat(), [])) for i in range(1, 31)]
+        m30 = statistics.median(base)
+        today = by.get(d.isoformat(), [])
+        roots = {str(e.get('src_key') or e.get('src') or e.get('ch') or e.get('id')) for e in today}
+        if len(today) >= max(CROWD_MIN, CROWD_X * m30) and len(roots) >= CROWD_ROOTS:
+            return d.isoformat(), None
+        d += dt.timedelta(days=1)
+    return None, '우측 검열'
+
+
+def t_cons(ctx, c, start, until):
+    sym, sg = _lead_sym(c), _sign(c)
+    if not sym or not sg:
+        return None, '결측'
+    eps = [(d, v) for d, v in ctx.series(f'yf_est:{sym}:eps1y') if d <= until]
+    rev = [(d, v) for d, v in ctx.series(f'yf_est:{sym}:rev30') if d <= until]
+    base = [v for d, v in eps if d <= start]
+    if not base or (eps and (_ld(eps[0][0]) - _ld(start)).days > -20 and len(base) < 2):
+        return None, '결측'      # 이력 20일 전엔 결측(설계)
+    b = base[-1]
+    for d, v in eps:
+        if d > start and b and sg * (v / b - 1) * 100 >= 2:
+            return d, None
+    for d, v in rev:
+        if d > start and sg * v > 3:
+            return d, None
+    return None, '우측 검열'
+
+
+def _er_after(ctx, c, start):
+    er = _excess(ctx, c)
+    if not er:
+        return None, None
+    before = [v for d, v in er if d < start][-60:]
+    after = [(d, v) for d, v in er if d >= start]
+    if len(before) < 20:
+        return None, None
+    return after, statistics.pstdev(before) or None
+
+
+def t_px(ctx, c, start, until):
+    sg = _sign(c)
+    after, sd = _er_after(ctx, c, start)
+    if not sg or after is None or not sd:
+        return None, '결측'
+    cum = 0.0
+    for n, (d, v) in enumerate([x for x in after if x[0] <= until], 1):
+        cum += v
+        if sg * cum > 2 * sd * math.sqrt(n):
+            return d, None
+    return None, '우측 검열'
+
+
+def label(ctx, c, t_sel, until):
+    """사후 중요도(시장 쪽: |CAR|≥2σ√n 또는 컨센서스 ≥3%) — 창마다 y. 실물 F는 고리·지표 상태 연결 전까지 결측. 창이 덜 차면 None(대기)."""
+    after, sd = _er_after(ctx, c, t_sel)
+    sym, sg = _lead_sym(c), _sign(c)
+    eps = ctx.series(f'yf_est:{sym}:eps1y') if sym else []
+    b = [v for d, v in eps if d <= t_sel]
+    out = {}
+    for k, n in WINDOWS.items():
+        if after is None or not sd:
+            out[k] = None
+            continue
+        win = [x for x in after if x[0] <= until][:n]
+        if len(win) < n:
+            out[k] = None
+            continue
+        car = sum(v for _, v in win)
+        y = abs(car) >= 2 * sd * math.sqrt(n)
+        if not y and b and b[-1]:
+            end = win[-1][0]
+            e2 = [v for d, v in eps if d <= end]
+            y = bool(e2) and abs(e2[-1] / b[-1] - 1) * 100 >= 3
+        out[k] = 1 if y else 0
+    out['F'] = None
+    # 남은 몫 = CAR(t_sel→창 끝)/CAR(t_sel−20일→창 끝) — 카드 방향, 4주 창
+    er = _excess(ctx, c)
+    rem = None
+    if er and sg:
+        ds = [d for d, _ in er]
+        i0 = _tidx(ds, t_sel)
+        if i0 is not None and i0 >= 20 and i0 + WINDOWS['Y4'] <= len(ds) and ds[min(len(ds) - 1, i0 + WINDOWS['Y4'] - 1)] <= until:
+            end = i0 + WINDOWS['Y4']
+            a = sum(v for _, v in er[i0:end]) * sg
+            tot = sum(v for _, v in er[i0 - 20:end]) * sg
+            rem = round(a / tot, 3) if tot > 1e-9 else None
+    out['remain'] = rem
+    return out
+
+
+def lead_days(ctx, t_sel, times):
+    """리드 = min(t_crowd, t_cons, t_px) − t_sel (거래일). → (값, 상태)"""
+    got = [t for t in times if t]
+    if not got:
+        return None, '우측 검열'
+    days = _tdays(ctx)
+    a, b = _tidx(days, t_sel), _tidx(days, min(got))
+    if a is None or b is None:
+        return None, '결측'
+    if a == b:
+        return 0, '순서 미확정'
+    return b - a, None
+
+
+def verdict(rec):
+    y = rec.get('label', {}).get('Y4')
+    if y is None:
+        y = rec.get('label', {}).get('y5')
+    ld, rem = rec.get('lead'), rec.get('label', {}).get('remain')
+    if y is None:
+        return '대기'
+    if rec.get('selected'):
+        if y == 1 and ld is not None and ld >= 5 and rem is not None and rem >= 0.5:
+            return '선점 적중'
+        if y == 1 and ld is not None and ld <= 0:
+            return '늦음'
+        if y == 0 and rec.get('quiet'):
+            return '헛짚음'
+        return '보통'
+    if y == 1 and ld is not None and ld >= 5:
+        return '잘못 고름'
+    return '보통'
+
+
+def selected_days(since, until):
+    """판마다 핫이슈에 든 카드 id → 처음 든 날(t_sel)."""
+    out = {}
+    try:
+        names = sorted(f for f in os.listdir(EDITIONS) if re.match(r'\d{4}-\d{2}-\d{2}\.json$', f))
+    except OSError:
+        return out
+    for f in names:
+        d = f[:10]
+        if not (since <= d <= until):
+            continue
+        ed = _load(os.path.join(EDITIONS, f), {}) or {}
+        for h in (ed.get('front') or {}).get('hot') or []:
+            for cid in h.get('cards') or []:
+                out.setdefault(cid, d)
+    return out
+
+
+def preempt(ctx, cards_by_day, imp_by_day, since, until):
+    """cards_by_day {날짜: [카드]} · imp_by_day {날짜: {id: imp}} → 채점 줄 목록. 대상 = 판에 실린 카드 + 코드 I 상위 20."""
+    sel = selected_days(since, until)
+    recs, seen = [], set()
+    for day in sorted(cards_by_day):
+        imp = imp_by_day.get(day) or {}
+        top20 = {k for k, _ in sorted(((k, v.get('I')) for k, v in imp.items() if v.get('I') is not None), key=lambda kv: -kv[1])[:20]}
+        for c in cards_by_day[day]:
+            k = card_key(c)
+            if not k or k in seen:
+                continue
+            eid = c.get('event_id') or k
+            in_sel = sel.get(eid) or sel.get(k)
+            if not in_sel and k not in top20 and eid not in top20:
+                continue
+            seen.add(k)
+            t_code = day if (k in top20 or eid in top20) else None
+            t_sel = in_sel or t_code
+            x = imp.get(k) or imp.get(eid) or {}
+            tc, sc = t_crowd(ctx, c, t_sel, until)
+            tn, sn = t_cons(ctx, c, t_sel, until)
+            tp, sp = t_px(ctx, c, t_sel, until)
+            ld, ls = lead_days(ctx, t_sel, [tc, tn, tp])
+            rec = {'card': k, 'day': day, 't_sel': in_sel, 't_code': t_code, 't_crowd': tc, 't_cons': tn, 't_px': tp,
+                   'state': {'crowd': sc, 'cons': sn, 'px': sp, 'lead': ls}, 'lead': ld, 'selected': bool(in_sel),
+                   'I': x.get('I'), 'quiet': bool(x.get('L') is not None and x.get('P') is not None and x['L'] >= 0.6 and x['P'] >= 0.6),
+                   'K': x.get('K'), 'label': label(ctx, c, t_sel, until), 'ver': VER}
+            rec['verdict'] = verdict(rec)
+            recs.append(rec)
+    return recs
+
+
+def score_summary(recs, until):
+    """공개 허브 요약 — 숫자만(카드·종목 이름 없음)."""
+    v = {}
+    for r in recs:
+        v[r['verdict']] = v.get(r['verdict'], 0) + 1
+    sel = [r for r in recs if r['selected'] and r['verdict'] != '대기']
+    lead = sorted(r['lead'] for r in recs if r['lead'] is not None and (r['label'].get('Y4') or r['label'].get('y5')))
+    return {'asof': until, 'n': len(recs), 'selected': sum(1 for r in recs if r['selected']), 'verdict': v,
+            'hit_rate_selected': round(sum(1 for r in sel if r['verdict'] == '선점 적중') / len(sel), 3) if sel else None,
+            'median_lead_y1': lead[len(lead) // 2] if lead else None, 'ver': VER,
+            '_설명': '뇌 로직 선점 채점 요약(importance.py preempt) — 화면 미사용. 줄별 기록은 비공개 L/digest/preempt.jsonl.'}
+
+
+def cmd_preempt(since, until, root=None):
+    root = root or ledger_root()
+    if not root:
+        print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
+        return 2
+    cards_by_day, imp_by_day = {}, {}
+    d = _ld(since)
+    while d.isoformat() <= until:
+        day = d.isoformat()
+        cs = []
+        for k in ('am', 'pm'):
+            x = _load(os.path.join(root, 'digest', 'day', day, f'{k}.json'))
+            cs += (x.get('cards') if isinstance(x, dict) else x) or []
+        if cs:
+            cards_by_day[day] = cs
+            imp = load_day(day, root)
+            if not imp:   # 소급: 그날 시점 맥락으로 계산해 둔다
+                imp = compute(server_ctx(day), cs)
+                p = day_path(day, root)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                json.dump({'date': day, 'ver': VER, 'backfill': True, 'cards': imp}, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+            imp_by_day[day] = imp
+        d += dt.timedelta(days=1)
+    recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until)
+    with open(os.path.join(root, 'digest', PREEMPT_LOG), 'w', encoding='utf-8') as f:
+        for r in recs:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    sm = score_summary(recs, until)
+    json.dump(sm, open(SCORE_PUBLIC, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps({k: sm[k] for k in ('asof', 'n', 'selected', 'verdict')}, ensure_ascii=False))
+    return 0
+
+
 # ── 시험 ──
 def selftest():
     days = [(dt.date(2026, 6, 1) + dt.timedelta(days=i)) for i in range(200)]
@@ -563,6 +828,27 @@ def selftest():
     cs = [dict(q), dict(h)]
     attach(cs, compute(ctx, cs))
     assert all('imp' in c for c in cs)
+    # 선점 채점: 조용히 고른 날 뒤에 값이 카드 방향으로 크게 움직이고, 보도가 나중에 몰림 → 리드>0
+    sel_day = days[-30]
+    up = [v * (1 + (0.02 * (i - (len(days) - 25)) if i >= len(days) - 25 else 0)) * (1 + rnd.gauss(0, 0.002)) for i, v in enumerate(spy)]
+    series['UP'] = list(zip(days, up))
+    burst = days[-15]
+    news['UP'] = [{'known_at': burst, 'src_key': f'n{i}'} for i in range(8)]
+    cu = {'id': 'u', 'event_id': 'u', 'type': 'report', 'cls': '산업', 'claim': '재고 감소로 수주 회복', 'syms': ['UP'], 'stance': 'bull',
+          'axis': ['semi'], 'src': [{'src_key': 'report:가'}], 'known_at': sel_day}
+    tc, _ = t_crowd(ctx, cu, sel_day, day)
+    tp, _ = t_px(ctx, cu, sel_day, day)
+    assert tc == burst and tp and tp > sel_day, (tc, tp)
+    ld, st = lead_days(ctx, sel_day, [tc, tp])
+    assert ld and ld >= 5, (ld, st)
+    lb = label(ctx, cu, sel_day, day)
+    assert lb['y5'] in (0, 1) and lb['Y4'] == 1 and lb['Y13'] is None, lb
+    rec = {'selected': True, 'lead': ld, 'label': dict(lb, remain=0.8), 'quiet': True}
+    assert verdict(rec) == '선점 적중' and verdict(dict(rec, lead=0)) == '늦음' and verdict(dict(rec, selected=False)) == '잘못 고름'
+    assert verdict({'selected': True, 'lead': None, 'label': {'Y4': 0}, 'quiet': True}) == '헛짚음'
+    recs = preempt(ctx, {sel_day: [cu]}, {sel_day: {'u': {'I': 90, 'L': 0.8, 'P': 0.7}}}, sel_day, day)
+    assert len(recs) == 1 and recs[0]['t_code'] == sel_day and not recs[0]['selected'], recs
+    assert score_summary(recs, day)['n'] == 1
     print(f"importance selftest 통과 — 조용한 선행 I={a['I']} · 퍼진 글 I={b['I']} · 수출통제 {compute_one(ctx, p)['I']}")
     return 0
 
@@ -571,10 +857,13 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     c = sub.add_parser('compute'); c.add_argument('--date', required=True); c.add_argument('--kinds', default='am,pm')
+    pr = sub.add_parser('preempt'); pr.add_argument('--since', default='2026-12-01'); pr.add_argument('--until')
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         return selftest()
+    if a.cmd == 'preempt':
+        return cmd_preempt(a.since, a.until or dt.datetime.now(KST).strftime('%Y-%m-%d'))
     return cmd_compute(a.date, tuple(x for x in a.kinds.split(',') if x))
 
 
