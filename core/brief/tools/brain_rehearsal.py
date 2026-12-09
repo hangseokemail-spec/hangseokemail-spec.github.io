@@ -696,6 +696,107 @@ def selftest():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ── 논리 글·지정 방 되돌려 보기(D-hq-2026-12-09-6 6번, B 12/9) — V·S 항 있는 I vs 없는 I, triage 논 자리 있음 vs 없음 ──
+def _imp_without_vs(ctx, cards):
+    """V·S 항을 끈 I(옛 imp-2026-12-09.1과 같은 셈 — V 칸 없음·S 0)."""
+    keep_s, keep_v, keep_src = IM.S_term, IM.V_term, getattr(ctx, 'src', None)
+    try:
+        IM.S_term = lambda c, rooms=None: 0.0
+        IM.V_term = lambda c: None
+        if isinstance(keep_src, dict):   # 지정 방 첫 베타(lead_src prior)도 뺀다 — 이번 결정 전 셈
+            rooms = IM._pick_rooms()
+            hit = lambda k: any(x and ''.join(str(x).split()) in ''.join(k.split()) for r in rooms for x in (r.get('match'), r.get('alias')))
+            ctx.src = dict(keep_src, src={k: v for k, v in (keep_src.get('src') or {}).items() if not hit(k)})
+        return IM.compute(ctx, cards)
+    finally:
+        IM.S_term, IM.V_term = keep_s, keep_v
+        if isinstance(keep_src, dict):
+            ctx.src = keep_src
+
+
+def view_day(ledger, date, ctx_for=None):
+    cards = []
+    for k in ('am', 'pm'):
+        cards += _cards(_load(os.path.join(ledger, 'digest', 'day', date, f'{k}.json')))
+    cards = [c for c in cards if isinstance(c, dict) and IM.card_key(c)]
+    if not cards:
+        return {'date': date, 'cards': 0, 'moved': []}
+    ctx = (ctx_for or IM.server_ctx)(date)
+    new = IM.compute(ctx, copy.deepcopy(cards))
+    old = _imp_without_vs(ctx, copy.deepcopy(cards))
+    key = lambda imp: [k for k, _ in sorted(((k, v.get('I') or 0) for k, v in imp.items()), key=lambda kv: (-kv[1], kv[0]))]
+    rn, ro = {k: i + 1 for i, k in enumerate(key(new))}, {k: i + 1 for i, k in enumerate(key(old))}
+    byk = {IM.card_key(c): c for c in cards}
+    moved = []
+    for k in rn:
+        if k not in ro or rn[k] == ro[k]:
+            continue
+        a, b = new[k], old.get(k) or {}
+        moved.append({'card': k, 'title': short_title(byk.get(k) or {}, {}), 'rank_old': ro[k], 'rank_new': rn[k],
+                      'I_old': b.get('I'), 'I_new': a.get('I'), 'S': a.get('S'), 'V': a.get('V')})
+    moved.sort(key=lambda m: (min(m['rank_old'], m['rank_new']) > 30, -abs(m['rank_old'] - m['rank_new']), m['rank_new']))
+    tri = {'ran': False}
+    try:
+        import triage
+        src = os.path.join(ledger, 'digest', 'day', date, 'triage')
+        clean = os.path.join(ledger, 'digest', 'clean', f'{date}-am')
+        if glob.glob(os.path.join(src, 'cls*.tsv')):
+            res, keep_vf, keep_own = {}, triage.VIEW_FROM, triage._owner
+            tmp = tempfile.mkdtemp(prefix='view-')
+            try:
+                triage._owner = lambda: None
+                for mode, vf in (('view', '0000-00-00'), ('plain', '9999-12-31')):
+                    out = os.path.join(tmp, mode)
+                    os.makedirs(out, exist_ok=True)
+                    for f in glob.glob(os.path.join(src, 'cls*.tsv')):
+                        shutil.copy(f, out)
+                    triage.VIEW_FROM = vf
+                    st = triage.merge(date, ledger, clean, out, seed=0)
+                    m = _load(os.path.join(out, 'merged.json'), {}) or {}
+                    res[mode] = {'st': st if isinstance(st, dict) else {}, 'topics': [t.get('topic') for t in m.get('topics') or []]}
+            finally:
+                triage.VIEW_FROM, triage._owner = keep_vf, keep_own
+                shutil.rmtree(tmp, ignore_errors=True)
+            a, b = res['view'], res['plain']
+            tri = {'ran': True, 'topics': len(a['topics']), 'only_view': len(set(a['topics']) - set(b['topics'])),
+                   'view_in_judge': a['st'].get('view_in_judge'), 'pick_in_judge': a['st'].get('pick_in_judge'),
+                   'view_hist': a['st'].get('view_hist'), 'quiet_in_judge': [a['st'].get('quiet_in_judge'), b['st'].get('quiet_in_judge')]}
+        else:
+            tri = {'ran': False, 'why': '분류 파일 없음'}
+    except Exception as e:  # noqa: BLE001
+        tri = {'ran': False, 'why': f'{type(e).__name__}: {e}'[:200]}
+    return {'date': date, 'cards': len(cards), 'with_S': sum(1 for v in new.values() if v.get('S')),
+            'with_V': sum(1 for v in new.values() if v.get('V') is not None), 'moved_n': len(moved), 'moved': moved[:10], 'triage': tri}
+
+
+def cmd_view(a):
+    d0, d1 = dt.date.fromisoformat(a.since), dt.date.fromisoformat(a.until)
+    days, d = [], d0
+    while d <= d1:
+        days.append(view_day(a.ledger, d.isoformat()))
+        d += dt.timedelta(days=1)
+    days = [x for x in days if x['cards']]
+    allm = sorted([dict(m, date=x['date']) for x in days for m in x['moved']],
+                  key=lambda m: (min(m['rank_old'], m['rank_new']) > 30, -abs(m['rank_old'] - m['rank_new'])))[:10]
+    out = os.path.join(HUB, a.out)
+    _save(os.path.join(out, 'view.json'), {'since': a.since, 'until': a.until, 'days': days, 'top10': allm, 'ver': IM.VER})
+    L = [f'# 논리 글·지정 방 되돌려 보기 — {a.since}~{a.until} (D-hq-2026-12-09-6 6번, 지면 안 나감)', '',
+         '- 비교: 지금 I(V 0.10·지정 방 S) vs V·S 끈 I(imp-2026-12-09.1 셈). 12/9 이전 카드엔 judge `view` 칸이 없어 V는 빠진 항(재분배) — 이번 차이는 **S(지정 방)만**, V 효과는 12/10 판부터.',
+         '- triage: 같은 분류 파일로 논 자리(8)·지정 방 자리·하→중 켬 vs 끔(옛 4칸 분류라 논은 예비 표지 VIEW_RE만).', '',
+         '| 날짜 | 카드 | S 붙음 | 순위 바뀜 | triage 논 자리 | 지정 방 자리 | 새로 든 주제 | 조용한(켬/끔) |', '|---|---|---|---|---|---|---|---|']
+    for x in days:
+        t = x['triage']
+        L.append(f"| {x['date']} | {x['cards']} | {x['with_S']} | {x['moved_n']} | {t.get('view_in_judge', '')} | {t.get('pick_in_judge', '')} | "
+                 f"{t.get('only_view', '')} | {'/'.join(str(v) for v in t.get('quiet_in_judge') or []) or t.get('why', '')} |")
+    L += ['', '## 순위가 바뀐 상위 10건', '', '| 날짜 | 카드 | 제목 | 옛 순위 → 새 | I 옛 → 새 | S | V |', '|---|---|---|---|---|---|---|']
+    L += [f"| {m['date']} | {m['card']} | {m['title']} | {m['rank_old']} → {m['rank_new']} | {m['I_old']} → {m['I_new']} | {m['S']} | {m['V']} |" for m in allm]
+    if not allm:
+        L.append('| (바뀐 것 없음 — 지정 방 카드가 없었거나 S가 순위를 넘기지 못함) | | | | | | |')
+    _save(os.path.join(out, 'view.md'), '\n'.join(L) + '\n')
+    print(json.dumps({'days': len(days), 'moved': sum(x['moved_n'] for x in days), 'top10': len(allm)}, ensure_ascii=False))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -705,10 +806,17 @@ def main():
     r.add_argument('--out', default=os.path.join('core', 'brief', 'rehearsal', 'brain'))
     r.add_argument('--cut', default='06:00', help='선정 시각(KST, 판 날짜) — 새는 정보 시험의 자르는 선')
     r.add_argument('--no-letter', action='store_true')
+    v = sub.add_parser('view', help='논리 글·지정 방(V·S) 켬/끔 순위 비교')
+    v.add_argument('--ledger', required=True)
+    v.add_argument('--since', default='2026-12-01')
+    v.add_argument('--until', default='2026-12-09')
+    v.add_argument('--out', default=os.path.join('core', 'brief', 'rehearsal', 'brain'))
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         return selftest()
+    if a.cmd == 'view':
+        return cmd_view(a)
     return cmd_run(a)
 
 

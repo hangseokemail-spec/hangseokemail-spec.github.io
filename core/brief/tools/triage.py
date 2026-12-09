@@ -61,7 +61,7 @@ def pick_of(it, rooms=None):
     s = ' '.join(str((it or {}).get(k) or '') for k in ('ch', 'pub', 'src_key', 'title'))
     s = ''.join(s.split())
     for r in rooms:
-        if r.get('match') and ''.join(r['match'].split()) in s:
+        if any(k and ''.join(str(k).split()) in s for k in (r.get('match'), r.get('alias'))):   # alias도(B 검수 12/9)
             return r
     return None
 
@@ -270,7 +270,9 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             it = idx.get(iid) or {}
             if c.get('view') is None:
                 c['view'] = view_hint(it.get('text'))
-            c['pick'] = (pick_of(it, PR) or {}).get('match')
+            pr_ = pick_of(it, PR) or {}
+            c['pick'] = pr_.get('match')
+            c['pick_grade'] = pr_.get('grade')
             if c['rank'] == '하' and ((c['view'] or 0) >= 2 or c['pick']):
                 c['rank'] = '중'
     by_topic = {}
@@ -294,8 +296,11 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     def grade(i):
         gr = g(i, 'grade', None)
         if isinstance(gr, str) and gr[:1] in 'ABCD':
-            return 'ABCD'.index(gr[:1])
-        return SRC_GRADE.get(str(g(i, 'src', '?')).lower(), 3)
+            gv = 'ABCD'.index(gr[:1])
+        else:
+            gv = SRC_GRADE.get(str(g(i, 'src', '?')).lower(), 3)
+        pg = (cls.get(i) or {}).get('pick_grade')   # 지정 방 글은 pick_rooms grade를 출처 등급으로(B 검수 12/9 — 주제 안 앞 4줄에 들게)
+        return min(gv, int(pg)) if isinstance(pg, (int, float)) else gv
 
     def is_quiet(ids):
         return max(g(i, 'dup', 1) for i in ids) <= QUIET_DUP and any(QUIET_RE.search(g(i, 'text', '') or '') or grade(i) == 0 for i in ids)
@@ -354,16 +359,21 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             want += [t for t in got if id(t) not in seen]
             seen.update(id(t) for t in got)
         want = want[:int(PR.get('seats_max') or 15)]
-        want += [t for t in tops if (t.get('view') or 0) >= 2 and id(t) not in seen][:VIEW_SLOTS]
+        seen = {id(t) for t in want}
+        want += [t for t in tops if (t.get('view') or 0) >= 2 and id(t) not in seen
+                 and max(g(i, 'dup', 1) for i in t['ids']) <= QUIET_DUP][:VIEW_SLOTS]   # 겹침 ≤2(이미 퍼진 글 말고)
         win = tops[:TOPIC_MAX]
         inwin = {id(t) for t in win}
         add = [t for t in want if id(t) not in inwin]
         if add:
             keep = {id(t) for t in want}
-            drop = [t for t in reversed(win) if id(t) not in keep][:len(add)]
+            # 빼는 자리는 조용한 후보가 아닌 끝자리부터(조용한 20자리를 밀어내지 않게 — B 검수 12/9), 모자라면 조용한 후보 끝자리
+            cand = [t for t in reversed(win) if id(t) not in keep]
+            drop = ([t for t in cand if not t.get('quiet')] + [t for t in cand if t.get('quiet')])[:len(add)]
             ds = {id(t) for t in drop}
             win = [t for t in win if id(t) not in ds] + add[:len(drop)]
-            tops = win + [t for t in tops if id(t) not in {id(x) for x in win}]
+            wn = {id(x) for x in win}
+            tops = win + [t for t in tops if id(t) not in wn]
     # 하 + 안 적힌 글 — 변방 재료(select.py fringe)와 judge 표본
     low = []
     for i, it in idx.items():
@@ -470,6 +480,23 @@ def selftest():
     st4 = merge('2026-12-11', clean=clean3, out=os.path.join(tmp, 'o4'))
     ji = open(os.path.join(tmp, 'o4', 'judge_input.txt'), encoding='utf-8').read()
     assert st4['recall_lines'] == 2 and ji.rstrip().endswith('서버 재고가 먼저 줄었다') and '다시 꺼낸 옛 기억 1장' in ji, ji[-300:]
+    # D-hq-2026-12-09-6(12/10부터): 논 칸·예비 표지·지정 방 하→중·주제 안 지정 방 앞·4칸 옛 꼴
+    rows5 = [{'id': 'v1', 'src': 'tg', 'ch': '아무방', 'views': 50, 'dup': 1, 'text': '금리 동결'},
+             {'id': 'v2', 'src': 'tg', 'ch': '루팡', 'views': 1, 'dup': 1, 'text': '금리 동결 해석'},
+             {'id': 'v3', 'src': 'tg', 'ch': '이은택의 그림 전략', 'views': 1, 'dup': 1, 'text': '그림'},
+             {'id': 'v4', 'src': 'tg', 'ch': '긴방', 'views': 1, 'dup': 1, 'text': ('그래서 결국 앞으로 전망은 이렇다. ' * 20)}]
+    c5, o5 = os.path.join(tmp, 'c5'), os.path.join(tmp, 'o5')
+    os.makedirs(c5); os.makedirs(o5)
+    open(os.path.join(c5, 'chunk-1.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows5) + '\n')
+    open(os.path.join(o5, 'cls-1.tsv'), 'w', encoding='utf-8').write('v1\tmacro\t중\t금리동결\t0\nv2\tmacro\t하\t금리동결\t1\nv3\tmacro\t하\t그림전략\t3\nv4\tetc\t하\t긴글\n')
+    st5 = merge('2026-12-10', clean=c5, out=o5)
+    m5 = json.load(open(os.path.join(o5, 'merged.json'), encoding='utf-8'))
+    tp = {t['topic']: t for t in m5['topics']}
+    assert set(tp) == {'금리동결', '그림전략', '긴글'}, tp.keys()          # 하라도 지정 방·논 2↑·예비 표지 2는 중으로
+    assert tp['금리동결']['ids'][0] == 'v2' and tp['금리동결']['pick'] == ['루팡'], tp['금리동결']
+    assert tp['그림전략']['pick'] == ['이그전'] and tp['그림전략']['view'] == 3 and tp['긴글']['view'] == 2
+    assert st5['view_hist'] == {'0': 1, '1': 1, '2': 1, '3': 1} and st5['pick_in_judge'] == 2, st5
+    assert '·논3·지정]' in open(os.path.join(o5, 'judge_input.txt'), encoding='utf-8').read()
     print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
 
 

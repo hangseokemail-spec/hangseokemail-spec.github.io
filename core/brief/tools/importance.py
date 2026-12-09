@@ -54,7 +54,8 @@ def S_term(c, rooms=None):
         else:
             names.append(x)
     s = ''.join(' '.join(str(n) for n in names if n).split())
-    return max([float(r.get('bonus') or 0) for r in rooms if r.get('match') and ''.join(r['match'].split()) in s] or [0.0])
+    keys = lambda r: [''.join(str(x).split()) for x in (r.get('match'), r.get('alias')) if x]   # alias(예 '이은택의 그림 전략')도 — B 검수 12/9
+    return max([float(r.get('bonus') or 0) for r in rooms if any(k and k in s for k in keys(r))] or [0.0])
 
 
 def V_term(c):
@@ -579,11 +580,12 @@ def compute_one(ctx, c, day=None):
     pinned = bool(pin and ((isinstance(z, (int, float)) and abs(z) >= 2) or (c.get('type') in ('event', 'report') and parts['N'] >= 0.5)))
     if pinned:
         k_eff = 0.0   # K 면제
-    I = 100 * (base + B + S) * (1 - 0.4 * k_eff)
+    I = 100 * (base + B) * (1 - 0.4 * k_eff)
     flags = []
     if any(isinstance(h, dict) and h.get('dir') == '-' for h in c.get('hits') or []):
         I *= 1.3
         flags.append('깨짐쪽×1.3')
+    I += 100 * S * (1 - 0.4 * k_eff)   # 지정 방 가산은 깨짐쪽 ×1.3 뒤에 더함 — I를 100·bonus(최대 6점) 넘게 올리지 않음(B 검수 12/9)
     if pinned:
         I = max(I, 80.0)
         flags.append(f'잊지않음:{pin}')
@@ -1459,6 +1461,22 @@ def selftest():
     recs = preempt(ctx, {sel_day: [cu]}, {sel_day: {'u': {'I': 90, 'L': 0.8, 'P': 0.7}}}, sel_day, day)
     assert len(recs) == 1 and recs[0]['t_code'] == sel_day and not recs[0]['selected'], recs
     assert score_summary(recs, day)['n'] == 1
+    # D-hq-2026-12-09-6: ① 논리 글 view 3 > view 0 ② 지정 방 가산 ≤ 6점(깨짐쪽 ×1.3이어도) ③ 조회·겹침이 커도 I가 오르지 않음
+    v3, v0 = compute_one(ctx, dict(q, id='v3', view=3)), compute_one(ctx, dict(q, id='v0', view=0))
+    assert v3['I'] > v0['I'] and v3['V'] == 1.0 and v0['V'] == 0.0, (v3['I'], v0['I'])
+    assert 'V' in a['miss'] and a['V'] is None                                 # view 없으면 빠진 항(재분배)
+    vh = compute_one(ctx, dict(q, id='vh', view_hint=2))
+    assert abs(vh['V'] - 2 / 3) < 1e-3
+    for base_c in (q, br):
+        plain = compute_one(ctx, dict(base_c, id='s0'))
+        for nm, bonus in (('루팡', 0.06), ('이은택의 그림 전략', 0.06), ('카리스석스의 주식 이야기 Chat', 0.03)):
+            pk = compute_one(ctx, dict(base_c, id='s1', src=[dict(x, name=nm) for x in base_c['src']]))   # 원천 수는 그대로, 이름만 지정 방
+            assert pk['S'] == bonus and 0 < pk['I'] - plain['I'] <= 6.0 + 1e-6, (nm, pk['I'], plain['I'], pk['S'])
+    assert S_term({'src': [{'name': '아무 방'}]}) == 0.0
+    lo = compute_one(ctx, dict(q, id='lo', views_pct=0.1, dup=1))
+    for extra in ({'views_pct': 0.99}, {'dup': 40}, {'views_pct': 0.99, 'dup': 40, 'views': 500000}):
+        hi = compute_one(ctx, dict(q, id='hi', **extra))
+        assert hi['I'] <= lo['I'] + 1e-6, (extra, hi['I'], lo['I'])
     nk = selftest_recall()
     print(f"importance selftest 통과 — 다시 꺼내기 단서 {nk}종 · 조용한 선행 I={a['I']} · 퍼진 글 I={b['I']} · 수출통제 {compute_one(ctx, p)['I']}")
     return 0

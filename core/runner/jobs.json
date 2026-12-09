@@ -10506,14 +10506,17 @@
     }
    ],
    "cmd": [
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/importance.py preempt --since 2026-12-01"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/importance.py preempt --since 2026-12-01",
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/thesis/rooms_score.py run --since 2026-12-01"
    ],
    "commit": [
     {
      "paths": [
-      "core/brief/preempt_score.json"
+      "core/brief/preempt_score.json",
+      "core/thesis/rooms_score.json",
+      "core/signal/hq/inbox"
      ],
-     "message": "선점 채점 요약 {kst_date}(서버 brain-preempt — 숫자만)",
+     "message": "선점 채점 요약·방 성적표 {kst_date}(서버 brain-preempt — 숫자만)",
      "theirs": true
     },
     {
@@ -10526,7 +10529,7 @@
     }
    ],
    "where_why": "비공개 장부 카드와 서버 시세 풀·yf_est 이력 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산."
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장."
   },
   {
    "name": "brain-metrics",
@@ -10596,6 +10599,37 @@
    },
    "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
    "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md + 일감 20261209-1735 리허설: 실제 후보 풀로 새 로직 그림자 판·검사·새는 정보·결정성·경계·비상 모의. 실제 지면에는 아무것도 안 나감."
+  },
+  {
+   "name": "brain-rehearsal-view",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "once": "2026-12-09T21:40",
+   "once_until": "2026-12-10T03:00",
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(12/1~12/9 카드 imp 두 번·triage 두 번)",
+   "timeout_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/brain_rehearsal.py view --ledger \"$RUNNER_TMP/ledger\" --since 2026-12-01 --until 2026-12-09 --out core/brief/rehearsal/brain"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/rehearsal/brain/view.json",
+     "core/brief/rehearsal/brain/view.md"
+    ],
+    "message": "논리 글·지정 방 되돌려 보기 12/1~12/9(서버 brain-rehearsal-view — 지면 안 나감)"
+   },
+   "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-6 6번(일감 20261209-1900, B 실행기 12/9): V·S 항 켬/끔 I 순위 비교 + triage 논 자리·지정 방 자리 켬/끔 → view.md(순위 바뀐 상위 10건). 12/9 이전 카드엔 judge view가 없어 S 효과만 보임. 지면 안 나감."
   },
   {
    "name": "brain-rehearsal-2",
