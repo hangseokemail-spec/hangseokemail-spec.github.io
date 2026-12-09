@@ -1,0 +1,524 @@
+{
+ "ed": "2026-12-10",
+ "items": [
+  {
+   "card": "cl:2026-12-10:fomc-hike-priced",
+   "title": "12월 FOMC 25bp 인상은 시장이 사실상 100% 반영했고(50bp도 소수 확률), 관건은 2027년 점도표가 추가 인상을 1회로 보느냐 2회 이상으로 보느냐와 워시 의장의 말투로 옮겨 갔다 — 1회 이내면 산타 랠리, 2회 이상이면 2018년 말 충격이 거론된다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 92,
+   "conf": 90,
+   "research": false,
+   "desk": "창문-1",
+   "why": "편집 진행",
+   "syms": [],
+   "members": [
+    "hk0045",
+    "tg1015",
+    "tg0544",
+    "hk0037",
+    "x1870",
+    "x1545",
+    "tg0061",
+    "tg0948",
+    "x1982",
+    "x1819",
+    "tg0531",
+    "hk0019",
+    "hk0034",
+    "tg0238",
+    "tg0453",
+    "tg0147"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "rank": 1
+  },
+  {
+   "card": "cl:2026-12-10:nvda-10q-deadline",
+   "title": "JP모건이 엔비디아 신용 리포트 \"Unfinished Business\"에서 채권 비중축소를 유지했고, CDS가 올해 290% 넘게 올라 약 136bp에 이르며 S&P가 AA 등급 하향을 검토하는 등 시장 초점이 CEO 복귀에서 재무보고·신용으로 옮겨 갔다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 82,
+   "conf": 85,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "x1913",
+    "x2031",
+    "tg0412",
+    "x1662",
+    "tg0426"
+   ],
+   "lead": "NVDA",
+   "sector": "금융",
+   "impact": 18,
+   "rank_score": 76.1,
+   "I": 52.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 2,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-10:nvda-credit-jpm",
+    "cl:2026-12-10:nvda-pwc-auditor",
+    "cl:2026-12-10:nvda-megaspeed-indict"
+   ]
+  },
+  {
+   "card": "cl:2026-12-10:neocloud-capex-cut",
+   "title": "블룸버그 인텔리전스가 네오클라우드·AI 데이터센터 개발사의 2027~2030년 누적 자본지출 전망을 1.27조 달러에서 7,548억 달러로 낮췄고, 하이퍼스케일러·네오클라우드 투자 증가율도 2027년 약 40%에서 2028년 한 자릿수 후반으로 꺾일 것으로 봤다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 85,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "syms": [
+    "CRWV",
+    "NBIS"
+   ],
+   "members": [
+    "tg0733",
+    "x1572"
+   ],
+   "lead": "META",
+   "sector": "금융",
+   "impact": 16,
+   "rank_score": 85.35,
+   "I": 70.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 3,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-10:semianalysis-2028-cut",
+    "cl:2026-12-10:nscale-anyscale-drop"
+   ]
+  },
+  {
+   "card": "cl:2026-12-10:memory-crack",
+   "title": "스마트폰용 메모리 계약가격이 약 2년 만에 처음 내렸고 11월 기준 NAND 평균가는 약 8% 떨어졌으며 서버 부품 가격 상승도 멈춰 메모리 슈퍼사이클 전제에 첫 균열이 났다 — RBC는 마이크론 목표가를 1,500달러에서 1,000달러로 낮췄다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 88,
+   "conf": 85,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "syms": [
+    "MU",
+    "000660.KS",
+    "005930.KS"
+   ],
+   "members": [
+    "x1625",
+    "tg0293",
+    "x1652",
+    "x1944",
+    "tg0623"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 19,
+   "rank_score": 92.6,
+   "I": 85.2,
+   "quiet": true,
+   "quiet_loose": true,
+   "rank": 4,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-09:memory-tp-cuts"
+   ]
+  },
+  {
+   "card": "cl:2026-12-10:avgo-earnings-due",
+   "title": "브로드컴 실적이 한국시간 10일 아침 나오는데, JP모건 점검으로는 2세대 할라피뇨 XPU(2028년 양산)를 테이프아웃했고 메타 MTIA는 향후 18~24개월 여러 세대 양산이 순조롭다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 80,
+   "conf": 80,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "syms": [
+    "AVGO",
+    "META"
+   ],
+   "members": [
+    "x1535",
+    "tg0409",
+    "tg0264",
+    "x1797"
+   ],
+   "lead": "AVGO",
+   "sector": "기타",
+   "impact": 17,
+   "rank_score": 76.95,
+   "I": 56.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 5,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-10:ai-stocks-burden-wsj",
+   "title": "WSJ는 S&P500이 버티는 건 AI 주도주에서 다른 업종으로 돈이 옮겨 간 덕이라며, 최근 3개월 동일가중지수는 1.3% 오르고 시총가중은 5.3% 내렸으며 하이퍼스케일러 회사채 스프레드가 정크 평균을 웃돈다고 짚었다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 80,
+   "conf": 85,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0791"
+   ],
+   "lead": "RSP",
+   "sector": "기타",
+   "impact": 26,
+   "rank_score": 74.05,
+   "I": 48.1,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 6,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-10:ai-easy-money-ending"
+   ]
+  },
+  {
+   "card": "cl:2026-12-10:samsung-modexus",
+   "title": "삼성전자가 미국 데이터센터 냉각업체 모덱서스를 전액 현금으로 사들이기로 해 한국 기업 해외 인수 사상 최대가 됐고, AI 데이터센터 설비 공급자로 B2B 전환에 속도를 낸다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "score": 90,
+   "conf": 95,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "syms": [
+    "MOD",
+    "005930.KS"
+   ],
+   "members": [
+    "hk0035",
+    "x1671",
+    "x1677",
+    "x1888",
+    "x1898",
+    "x1920",
+    "x1956",
+    "hk0006"
+   ],
+   "lead": "005930.KS",
+   "sector": "기타",
+   "impact": 10,
+   "rank_score": 76.1,
+   "I": 52.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 7,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-10:cyber-rally-valuation",
+   "title": "사이버보안 ETF(HACK)가 올해 약 76% 올라 나스닥(약 7%)을 크게 앞섰고 12/9에도 보안·소프트웨어가 일제히 강세로 PANW가 52주 신고가를 냈지만, PER 67배 부담이 커지고 있다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform",
+    "sector-rotation"
+   ],
+   "score": 72,
+   "conf": 80,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "편집 진행",
+   "syms": [
+    "PANW",
+    "CRWD",
+    "FTNT",
+    "CSCO"
+   ],
+   "members": [
+    "hk0036",
+    "tg0308",
+    "tg0312",
+    "tg0328",
+    "tg0397",
+    "tg0303"
+   ],
+   "lead": "PANW",
+   "sector": null,
+   "rank": 8
+  },
+  {
+   "card": "cl:2026-12-10:eia-oil-cut",
+   "title": "미 EIA가 글로벌 재고 축적과 중동 생산능력 회복을 근거로 올해·내년 브렌트 전망을 배럴당 96달러·85달러로 낮추고 2027년 휘발유 평균가 전망도 갤런당 3.52달러로 크게 내렸다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "energy",
+   "thr": [
+    "win-energy"
+   ],
+   "score": 62,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "섹터 보정",
+   "syms": [],
+   "members": [
+    "x1806",
+    "tg0839"
+   ],
+   "lead": null,
+   "sector": "에너지",
+   "impact": 11,
+   "rank_score": 65.7,
+   "I": 58.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 9,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-10:ndaa-humanoid",
+   "title": "FY27 국방수권법 최종안에 특정 무인지상차량의 조달·운용 금지 조항(Sec. 852)이 새로 들어가 중국산 휴머노이드 로봇이 규제 대상으로 명시됐다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "china",
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "score": 55,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-2",
+   "why": "편집 진행",
+   "syms": [],
+   "members": [
+    "tg0275",
+    "tg0700",
+    "tg0068"
+   ],
+   "lead": null,
+   "sector": "산업",
+   "rank": 10
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-10:hyperscaler-capex-stifel",
+   "in": "cl:2026-12-10:tsla-spacex-merger-off",
+   "why": "축 밖 1<3"
+  },
+  {
+   "out": "cl:2026-12-10:burry-cyber-short",
+   "in": "blog:ranto28:224510082754",
+   "why": "축 밖 2<3"
+  },
+  {
+   "out": "blog:ranto28:224510082754",
+   "in": "cl:2026-12-10:eia-oil-cut",
+   "why": "축 밖 섹터 2<3 — 에너지 더함"
+  },
+  {
+   "out": "cl:2026-12-10:nvda-10q-deadline",
+   "in": "cl:2026-12-09:memory-tp-cuts",
+   "why": "선점 구제"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-09:memory-tp-cuts",
+   "cl:2026-12-10:neocloud-capex-cut",
+   "cl:2026-12-10:semianalysis-2028-cut",
+   "cl:2026-12-10:avgo-earnings-due",
+   "cl:2026-12-10:samsung-modexus",
+   "cl:2026-12-10:nvda-credit-jpm",
+   "cl:2026-12-10:ai-easy-money-ending",
+   "cl:2026-12-10:ai-stocks-burden-wsj",
+   "blog:ssh_fedinsight:224510444665",
+   "cl:2026-12-10:tsla-spacex-merger-off",
+   "cl:2026-12-10:eia-oil-cut"
+  ],
+  "new": [
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-09:memory-tp-cuts",
+   "cl:2026-12-10:neocloud-capex-cut",
+   "cl:2026-12-10:semianalysis-2028-cut",
+   "cl:2026-12-10:avgo-earnings-due",
+   "cl:2026-12-10:samsung-modexus",
+   "cl:2026-12-10:nvda-credit-jpm",
+   "cl:2026-12-10:ai-easy-money-ending",
+   "cl:2026-12-10:ai-stocks-burden-wsj",
+   "blog:ssh_fedinsight:224510444665",
+   "cl:2026-12-10:tsla-spacex-merger-off",
+   "cl:2026-12-10:eia-oil-cut"
+  ],
+  "old": [
+   "cl:2026-12-10:nvda-10q-deadline",
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-10:fomc-hike-priced",
+   "cl:2026-12-10:ai-stocks-burden-wsj",
+   "cl:2026-12-10:neocloud-capex-cut",
+   "cl:2026-12-10:samsung-modexus",
+   "cl:2026-12-10:nvda-credit-jpm",
+   "cl:2026-12-10:burry-cyber-short",
+   "cl:2026-12-10:semianalysis-2028-cut",
+   "cl:2026-12-10:avgo-earnings-due",
+   "cl:2026-12-10:tsla-spacex-merger-off",
+   "blog:ranto28:224507926110"
+  ],
+  "spread": [
+   "cl:2026-12-10:fomc-hike-priced",
+   "cl:2026-12-10:trump-fed-pressure",
+   "cl:2026-12-10:nvda-10q-deadline",
+   "cl:2026-12-10:samsung-modexus",
+   "cl:2026-12-10:anthropic-crypto-ban",
+   "cl:2026-12-10:gme-btc-sale",
+   "cl:2026-12-10:cyber-rally-valuation",
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-10:nvda-credit-jpm",
+   "cl:2026-12-10:tsla-spacex-merger-off",
+   "cl:2026-12-10:avgo-earnings-due",
+   "cl:2026-12-10:nvda-pwc-auditor"
+  ],
+  "random": [
+   "cl:2026-12-10:gme-btc-sale",
+   "cl:2026-12-10:google-agent-openai-models",
+   "cl:2026-12-10:hyperscaler-capex-stifel",
+   "cl:2026-12-10:sailpoint-ai-arr",
+   "cl:2026-12-10:synopsys-q4",
+   "cl:2026-12-10:japan-ai-dc-20gw",
+   "cl:2026-12-10:malaysia-dual-ai",
+   "cl:2026-12-10:burry-cyber-short",
+   "cl:2026-12-10:coreweave-gpu-pricing",
+   "cl:2026-12-10:nvda-pwc-auditor",
+   "cl:2026-12-10:dol-401k-alts",
+   "cl:2026-12-10:vietnam-us-trade"
+  ],
+  "applied": true,
+  "scored": 58
+ },
+ "off_sectors": [
+  "금융",
+  "에너지",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ],
+   "cards": [
+    "cl:2026-12-10:memory-crack",
+    "cl:2026-12-09:memory-tp-cuts",
+    "cl:2026-12-10:neocloud-capex-cut",
+    "cl:2026-12-10:semianalysis-2028-cut",
+    "cl:2026-12-10:avgo-earnings-due",
+    "cl:2026-12-10:samsung-modexus",
+    "cl:2026-12-10:nvda-credit-jpm",
+    "cl:2026-12-10:ai-easy-money-ending",
+    "cl:2026-12-10:ai-stocks-burden-wsj",
+    "cl:2026-12-10:tsla-spacex-merger-off"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 memory-cycle",
+    "같은 실 sector-rotation",
+    "주인공 005930.KS",
+    "주인공 NVDA"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "2": [
+     6
+    ],
+    "6": [
+     2
+    ],
+    "7": [
+     9
+    ],
+    "9": [
+     7
+    ]
+   }
+  }
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).",
+ "edit_note": "편집 진행(12/10): 12/9 14:20 ① 겹침 합침 — 엔비디아 4장→2위, AI 투자 하향 3장→3위, 메모리 2장→4위, 순환 2장→6위. ③ 테슬라·스페이스X는 12/9 판 몫(지난 판 6위)이라 뺌. FOMC 결과(04:00, 재료 마감 뒤)를 재조사로 1위, 보안 축 1건·NDAA 휴머노이드(산업)를 넣음."
+}

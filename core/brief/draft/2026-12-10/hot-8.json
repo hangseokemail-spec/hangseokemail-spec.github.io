@@ -1,0 +1,32 @@
+{
+ "rank": 8,
+ "title": "보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론",
+ "axis": ["cyber"],
+ "off_axis": false,
+ "window": null,
+ "thr": "security-platform",
+ "lead": "PANW",
+ "fact": [
+  "사이버보안 ETF(HACK)는 올해 약 ⟦card:cl:2026-12-10:cyber-rally-valuation#1⟧ 올라 나스닥을 크게 앞섰고, 보안주 PER(주가수익비율)은 ⟦card:cl:2026-12-10:cyber-rally-valuation#2⟧에 이른다. 12/9에도 보안주가 강세여서 팔로알토네트웍스가 52주 신고가를 냈다.",
+  "마이클 버리(2008년 금융위기 때 주택시장 붕괴에 베팅해 이름을 알린 투자자)는 팔로알토·크라우드스트라이크 공매도를 공개했다. 팔로알토의 매출 대비 주가(P/S, 지난 12개월)가 약 ⟦card:cl:2026-12-10:burry-cyber-short#1⟧까지 뛰었고, 'AI가 암호를 깬다'는 공포가 실적 개선으로 이어지지 않을 것이라는 논리다.",
+  "수요 쪽 근거도 쌓인다. 업계 전문가는 IT 예산 가운데 보안 비중이 2027년 약 ⟦card:cl:2026-12-10:cyber-budget-up#1⟧까지 커진다고 봤다. 세일포인트(신원 보안)는 전체 연간 반복 매출(ARR)이 ⟦card:cl:2026-12-10:sailpoint-ai-arr#1⟧, 증가율이 ⟦card:cl:2026-12-10:sailpoint-ai-arr#2⟧라고 밝혔고, FBI는 AI를 쓰는 해커가 침투부터 탈취까지 ⟦card:cl:2026-12-10:fbi-ai-hackers#1⟧ 안에 끝낸다고 경고했다."
+ ],
+ "numrow": [
+  {"label": "팔로알토 12/9 하루", "tok": "⟦px:PANW|d1|pct1⟧"},
+  {"label": "크라우드스트라이크 12/9 하루", "tok": "⟦px:CRWD|d1|pct1⟧"},
+  {"label": "보안 ETF(CIBR) 20거래일", "tok": "⟦px:CIBR|d20|pct1⟧"}
+ ],
+ "meaning": "보안주 논쟁은 '수요가 있나'가 아니라 '그 수요가 이미 주가에 다 들어갔나'다. 수요는 양쪽 모두 인정한다.\n\n버리가 겨눈 것도 수요가 아니라 값이다. 팔로알토의 매출 대비 주가가 크게 뛴 만큼, 앞으로 몇 년의 성장을 지금 미리 사고 있다는 뜻이다. 실적이 좋아도 기대보다 덜 좋으면 주가가 빠지는 구간에 들어섰다는 경고다.\n\n수요 쪽 숫자는 반대로 말한다. 보안 예산 비중이 커지고, 세일포인트처럼 AI 보안 매출이 목표보다 빨리 늘며, FBI가 'AI 해커'를 공식 경고했다. 공격이 빨라지면 방어 예산은 깎기 어렵다.\n\n오늘 판에서 보안주가 특히 예민한 이유는 둘이다. 첫째, PER이 높은 주식일수록 금리가 오래 높게 머무는 것(1위)에 약하다. 둘째, AI 대형주에서 빠진 돈(6위)이 'AI의 안전한 수혜주'로 보안주에 몰렸다면, 그 돈은 들어온 만큼 빨리 나갈 수도 있다.\n\n그래서 볼 것은 시장이 빠지는 날에도 보안주가 버티는지다. 버티면 수요론이, 함께 더 빠지면 버리의 과열론이 힘을 얻는다.",
+ "link": "보안 플랫폼 실(security-platform)의 가치평가 논쟁이다. 금리(1위)와 업종 순환(6위)이 보안 축 주가의 방향을 함께 가른다.",
+ "wrong_if": "12/31까지 나스닥이 빠지는 날에도 보안 ETF(CIBR)가 나스닥 100보다 꾸준히 강하면, 과열론보다 수요론이 맞다는 뜻이다. 반대로 시장 하락일에 보안주가 더 크게 빠지면 쏠린 돈이 빠져나가는 것이다.",
+ "src": [
+  {"name": "한경", "url": "https://www.hankyung.com/article/202612098161i", "grade": "C"},
+  {"name": "급등일보 미국주식(버리)", "url": "https://t.me/FastStockNewsUSA/25218", "grade": "C"},
+  {"name": "루팡(세일포인트·보안 예산)", "url": "https://t.me/bornlupin/21507", "grade": "D"},
+  {"name": "@wallstengine(FBI)", "url": "https://x.com/wallstengine/status/2130589302165995813", "grade": "D"}
+ ],
+ "cards": ["cl:2026-12-10:cyber-rally-valuation", "cl:2026-12-10:burry-cyber-short", "cl:2026-12-10:cyber-budget-up", "cl:2026-12-10:sailpoint-ai-arr", "cl:2026-12-10:fbi-ai-hackers"],
+ "conf": 70,
+ "by": "축-cyber",
+ "research": 0
+}
