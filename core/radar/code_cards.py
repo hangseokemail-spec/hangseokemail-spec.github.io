@@ -62,11 +62,7 @@ def latest_release(cik):
     for f, dt, it in zip(forms, sub['filingDate'], sub.get('items', [''] * len(forms))):
         if f == '8-K' and '2.02' in (it or ''):
             return dt, '8-K', foreign
-    if foreign:
-        for f, dt in zip(forms, sub['filingDate']):
-            if f == '6-K':
-                return dt, '6-K', True
-    return None, None, foreign
+    return None, None, foreign   # 6-K는 실적 발표인지 양식만으로 알 수 없어 release로 쓰지 않는다(12/9 GPT 검토)
 
 
 def fy_fp(facts, end):
@@ -104,6 +100,10 @@ def fetch_one(tk, cik):
         facts = (facts_box.get('d') or ({}, None))[0].get('facts', {}) if facts_box.get('d') else {}
         qs = []
         for q in b.get('quarters') or []:
+            src = q.get('src') or {}
+            for k in ('eps_diluted', 'net_income'):  # 연간−누계 차감 값은 주식 수·범위가 달라 틀리기 쉬움(BKNG·ADBE EPS, ANET 순이익 — 12/9 GPT 검토) → 비움
+                if (src.get(k) or {}).get('how') == 'ytd-diff':
+                    q[k] = None
             if not q.get('revenue') and q.get('eps_diluted') is None:
                 continue
             fy, fq = fy_fp(facts, q['end'])

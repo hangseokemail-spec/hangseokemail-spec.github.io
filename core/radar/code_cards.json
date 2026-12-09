@@ -1,6 +1,6 @@
 {
 "asof": "2026-12-09",
-"built_at": "2026-12-09T21:19+09:00",
+"built_at": "2026-12-09T21:34+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -44,8 +44,6 @@
 "revenue": 10974000000,
 "gross_profit": 6032000000,
 "op_income": 1911000000,
-"net_income": 9229000000,
-"eps_diluted": 5.26,
 "capex": 720000000,
 "op_cash": 2868000000,
 "inventory": 6194000000,
@@ -148,8 +146,6 @@
 "revenue": 11459000000,
 "gross_profit": 6537000000,
 "op_income": 2251000000,
-"net_income": 1776000000,
-"eps_diluted": 1.02,
 "capex": 689000000,
 "op_cash": 3315000000,
 "inventory": 6488000000,
@@ -244,7 +240,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T12:18:15+00:00"
+"fetched_at": "2026-12-09T12:33:23+00:00"
 },
 "ADBE": {
 "cik": 796343,
@@ -287,8 +283,6 @@
 "revenue": 5606000000,
 "gross_profit": 4990000000,
 "op_income": 1957000000,
-"net_income": 1683000000,
-"eps_diluted": 3.7799999999999994,
 "capex": 48000000,
 "op_cash": 2921000000,
 "receivables": 2072000000,
@@ -391,8 +385,6 @@
 "revenue": 6194000000,
 "gross_profit": 5545000000,
 "op_income": 2261000000,
-"net_income": 1856000000,
-"eps_diluted": 4.4399999999999995,
 "capex": 34000000,
 "op_cash": 3160000000,
 "receivables": 2344000000,
@@ -487,7 +479,7 @@
 "gross_margin_qoq_bp": -50
 }
 ],
-"fetched_at": "2026-12-09T12:18:48+00:00"
+"fetched_at": "2026-12-09T12:33:54+00:00"
 },
 "ADI": {
 "cik": 6281,
@@ -505,8 +497,6 @@
 "revenue": 2443205000,
 "gross_profit": 1416128000,
 "op_income": 569392000,
-"net_income": 478072000,
-"eps_diluted": 0.96,
 "capex": 165410000,
 "op_cash": 1050817000,
 "inventory": 1447687000,
@@ -606,8 +596,6 @@
 "revenue": 3076117000,
 "gross_profit": 1941817000,
 "op_income": 945211000,
-"net_income": 787738000,
-"eps_diluted": 1.5899999999999994,
 "capex": 215153000,
 "op_cash": 1700810000,
 "inventory": 1656323000,
@@ -710,8 +698,6 @@
 "revenue": 4373420000,
 "gross_profit": 3032720000,
 "op_income": 1868514000,
-"net_income": 1650159000,
-"eps_diluted": 3.380000000000001,
 "capex": 340233000,
 "op_cash": 2341030000,
 "inventory": 2083908000,
@@ -728,7 +714,7 @@
 "gross_margin_qoq_bp": 200
 }
 ],
-"fetched_at": "2026-12-09T12:18:13+00:00"
+"fetched_at": "2026-12-09T12:33:21+00:00"
 },
 "AMGN": {
 "cik": 318154,
@@ -771,8 +757,6 @@
 "revenue": 9086000000,
 "gross_profit": 5974000000,
 "op_income": 2311000000,
-"net_income": 627000000,
-"eps_diluted": 1.1599999999999993,
 "capex": 371000000,
 "op_cash": 4771000000,
 "inventory": 6998000000,
@@ -875,8 +859,6 @@
 "revenue": 9866000000,
 "gross_profit": 6890000000,
 "op_income": 2720000000,
-"net_income": 1333000000,
-"eps_diluted": 2.460000000000001,
 "capex": 642000000,
 "op_cash": 1603000000,
 "inventory": 6225000000,
@@ -971,7 +953,7 @@
 "gross_margin_qoq_bp": 110
 }
 ],
-"fetched_at": "2026-12-09T12:17:51+00:00"
+"fetched_at": "2026-12-09T12:32:57+00:00"
 },
 "AMKR": {
 "cik": 1047127,
@@ -1014,8 +996,6 @@
 "revenue": 1629118000,
 "gross_profit": 246710000,
 "op_income": 134435000,
-"net_income": 105649000,
-"eps_diluted": 0.42999999999999994,
 "capex": 285729000,
 "op_cash": 537608000,
 "inventory": 310910000,
@@ -1118,8 +1098,6 @@
 "revenue": 1888046000,
 "gross_profit": 314629000,
 "op_income": 184968000,
-"net_income": 171761000,
-"eps_diluted": 0.69,
 "capex": 432083000,
 "op_cash": 644480000,
 "inventory": 437797000,
@@ -1214,7 +1192,7 @@
 "gross_margin_qoq_bp": 150
 }
 ],
-"fetched_at": "2026-12-09T12:18:36+00:00"
+"fetched_at": "2026-12-09T12:33:44+00:00"
 },
 "ANET": {
 "cik": 1596532,
@@ -1257,8 +1235,6 @@
 "revenue": 1930390000,
 "gross_profit": 1230991000,
 "op_income": 799636000,
-"net_income": -2051055148,
-"eps_diluted": -4.18,
 "op_cash": 1030928000,
 "inventory": 1834600000,
 "receivables": 1140500000,
@@ -1357,8 +1333,6 @@
 "revenue": 2487800000,
 "gross_profit": 1563800000,
 "op_income": 1032900000,
-"net_income": -2555596489,
-"eps_diluted": 0.75,
 "op_cash": 1261900000,
 "inventory": 2247100000,
 "receivables": 1886900000,
@@ -1449,7 +1423,7 @@
 "gross_margin_qoq_bp": 70
 }
 ],
-"fetched_at": "2026-12-09T12:17:57+00:00"
+"fetched_at": "2026-12-09T12:33:03+00:00"
 },
 "APH": {
 "cik": 820313,
@@ -1492,8 +1466,6 @@
 "revenue": 4317800000,
 "gross_profit": 1480700000,
 "op_income": 953700000,
-"net_income": 746200000,
-"eps_diluted": 0.5899999999999999,
 "capex": 199800000,
 "op_cash": 847100000,
 "inventory": 2545700000,
@@ -1596,8 +1568,6 @@
 "revenue": 6439000000,
 "gross_profit": 2461100000,
 "op_income": 1722700000,
-"net_income": 1195200000,
-"eps_diluted": 0.9299999999999997,
 "capex": 253700000,
 "op_cash": 1722200000,
 "inventory": 3424900000,
@@ -1692,16 +1662,16 @@
 "gross_margin_qoq_bp": -120
 }
 ],
-"fetched_at": "2026-12-09T12:18:07+00:00"
+"fetched_at": "2026-12-09T12:33:14+00:00"
 },
 "ARM": {
 "cik": 1973239,
 "name": "ARM HOLDINGS PLC /UK",
-"release": "2026-11-23",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:41+00:00"
+"fetched_at": "2026-12-09T12:33:18+00:00"
 },
 "AXP": {
 "cik": 4962,
@@ -1732,8 +1702,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 9952000000,
-"net_income": 2170000000,
-"eps_diluted": 3.039999999999999,
 "capex": 495000000,
 "op_cash": 5778000000,
 "revenue_yoy_pct": 4.1,
@@ -1796,8 +1764,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 10942000000,
-"net_income": 2462000000,
-"eps_diluted": 3.530000000000001,
 "capex": 722000000,
 "op_cash": 3067000000,
 "revenue_yoy_pct": 9.9,
@@ -1854,25 +1820,25 @@
 "capex_qoq_pct": 5.5
 }
 ],
-"fetched_at": "2026-12-09T12:18:02+00:00"
+"fetched_at": "2026-12-09T12:33:09+00:00"
 },
 "BABA": {
 "cik": 1577552,
 "name": "Alibaba Group Holding Ltd",
-"release": "2026-12-04",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:39+00:00"
+"fetched_at": "2026-12-09T12:33:06+00:00"
 },
 "BHP": {
 "cik": 811809,
 "name": "BHP GROUP LIMITED",
-"release": "2026-12-03",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:42+00:00"
+"fetched_at": "2026-12-09T12:33:21+00:00"
 },
 "BKNG": {
 "cik": 1075531,
@@ -1906,7 +1872,6 @@
 "fp": 4,
 "revenue": 5471000000,
 "op_income": 1729000000,
-"eps_diluted": 32.24000000000001,
 "capex": 76000000,
 "op_cash": 721000000,
 "op_margin_pct": 31.6,
@@ -1978,7 +1943,6 @@
 "fp": 4,
 "revenue": 6349000000,
 "op_income": 2030000000,
-"eps_diluted": 44.17999999999999,
 "capex": 73000000,
 "op_cash": 1490000000,
 "op_margin_pct": 32.0,
@@ -2043,7 +2007,7 @@
 "op_income_yoy_pct": -1.9
 }
 ],
-"fetched_at": "2026-12-09T12:18:49+00:00"
+"fetched_at": "2026-12-09T12:33:55+00:00"
 },
 "BLK": {
 "cik": 2012383,
@@ -2078,8 +2042,6 @@
 "fp": 4,
 "revenue": 5677000000,
 "op_income": 2075000000,
-"net_income": 1670000000,
-"eps_diluted": 10.639999999999997,
 "capex": 90000000,
 "op_cash": 2618000000,
 "op_margin_pct": 36.6,
@@ -2154,8 +2116,6 @@
 "fp": 4,
 "revenue": 7008000000,
 "op_income": 1661000000,
-"net_income": 1127000000,
-"eps_diluted": 7.100000000000001,
 "capex": 130000000,
 "op_cash": 2277000000,
 "op_margin_pct": 23.7,
@@ -2223,7 +2183,7 @@
 "op_income_yoy_pct": 19.1
 }
 ],
-"fetched_at": "2026-12-09T12:18:12+00:00"
+"fetched_at": "2026-12-09T12:33:19+00:00"
 },
 "BRK-A": {
 "cik": 1067983,
@@ -2255,7 +2215,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 62856000000,
-"net_income": 19694000000,
 "capex": 5347000000,
 "op_cash": 4621000000,
 "inventory": 24008000000,
@@ -2323,7 +2282,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 62734000000,
-"net_income": 19199000000,
 "capex": 6202000000,
 "op_cash": 11192000000,
 "inventory": 24424000000,
@@ -2385,7 +2343,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-09T12:17:47+00:00"
+"fetched_at": "2026-12-09T12:32:54+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -2425,7 +2383,6 @@
 "revenue": 4561000000,
 "gross_profit": 3095000000,
 "op_income": 675000000,
-"eps_diluted": 0.38,
 "capex": 277000000,
 "op_cash": 1456000000,
 "inventory": 2810000000,
@@ -2517,7 +2474,6 @@
 "revenue": 5286000000,
 "gross_profit": 3679000000,
 "op_income": 825000000,
-"eps_diluted": 0.44999999999999996,
 "capex": 351000000,
 "op_cash": 1364000000,
 "inventory": 2943000000,
@@ -2601,7 +2557,7 @@
 "gross_margin_qoq_bp": -400
 }
 ],
-"fetched_at": "2026-12-09T12:18:57+00:00"
+"fetched_at": "2026-12-09T12:34:03+00:00"
 },
 "BX": {
 "cik": 1393818,
@@ -2632,8 +2588,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 3082565000,
-"net_income": 703873000,
-"eps_diluted": 0.9100000000000001,
 "capex": 11886000,
 "op_cash": 161405000,
 "revenue_yoy_pct": 139.9,
@@ -2696,8 +2650,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 4360272000,
-"net_income": 1015201000,
-"eps_diluted": 1.3000000000000003,
 "capex": 22350000,
 "op_cash": 1067795000,
 "revenue_yoy_pct": 41.4,
@@ -2754,7 +2706,7 @@
 "capex_qoq_pct": 43.8
 }
 ],
-"fetched_at": "2026-12-09T12:18:31+00:00"
+"fetched_at": "2026-12-09T12:33:39+00:00"
 },
 "C": {
 "cik": 831001,
@@ -2770,8 +2722,6 @@
 "fy": 2023,
 "fp": 4,
 "revenue": 17044000000,
-"net_income": -1839000000,
-"eps_diluted": -1.0999999999999996,
 "capex": 1765000000,
 "op_cash": -4666000000,
 "revenue_qoq_pct": -15.4,
@@ -2832,8 +2782,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 19164000000,
-"net_income": 2856000000,
-"eps_diluted": 1.33,
 "capex": 1688000000,
 "op_cash": 24796000000,
 "revenue_yoy_pct": 12.4,
@@ -2896,8 +2844,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 19871000000,
-"net_income": 2471000000,
-"eps_diluted": 1.21,
 "capex": 1631000000,
 "op_cash": 26555000000,
 "revenue_yoy_pct": 3.7,
@@ -2906,7 +2852,7 @@
 "capex_qoq_pct": 0.9
 }
 ],
-"fetched_at": "2026-12-09T12:18:10+00:00"
+"fetched_at": "2026-12-09T12:33:17+00:00"
 },
 "CAT": {
 "cik": 18230,
@@ -2950,7 +2896,6 @@
 "revenue": 16215000000,
 "gross_profit": 5894000000,
 "op_income": 2924000000,
-"eps_diluted": 5.780000000000001,
 "capex": 703000000,
 "op_cash": 3393000000,
 "inventory": 16827000000,
@@ -3058,7 +3003,6 @@
 "revenue": 19133000000,
 "gross_profit": 5826000000,
 "op_income": 2660000000,
-"eps_diluted": 5.119999999999999,
 "capex": 898000000,
 "op_cash": 3591000000,
 "inventory": 18135000000,
@@ -3158,7 +3102,7 @@
 "gross_margin_qoq_bp": -230
 }
 ],
-"fetched_at": "2026-12-09T12:17:49+00:00"
+"fetched_at": "2026-12-09T12:32:55+00:00"
 },
 "CB": {
 "cik": 896159,
@@ -3187,8 +3131,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 14175000000,
-"net_income": 2575000000,
-"eps_diluted": 6.32,
 "op_cash": 4565000000,
 "revenue_yoy_pct": 9.1,
 "revenue_qoq_pct": -4.5
@@ -3239,8 +3181,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 15065000000,
-"net_income": 3210000000,
-"eps_diluted": 8.07,
 "op_cash": 4060000000,
 "revenue_yoy_pct": 6.3,
 "revenue_qoq_pct": -6.7
@@ -3285,7 +3225,7 @@
 "revenue_qoq_pct": 2.4
 }
 ],
-"fetched_at": "2026-12-09T12:18:32+00:00"
+"fetched_at": "2026-12-09T12:33:40+00:00"
 },
 "CEG": {
 "cik": 1868275,
@@ -3347,8 +3287,6 @@
 "fp": 4,
 "revenue": 4526000000,
 "op_income": 972000000,
-"net_income": 852000000,
-"eps_diluted": 2.7200000000000006,
 "capex": 729000000,
 "op_cash": -1016000000,
 "inventory": 1600000000,
@@ -3440,8 +3378,6 @@
 "fp": 4,
 "revenue": 5694000000,
 "op_income": 598000000,
-"net_income": 432000000,
-"eps_diluted": 1.3800000000000008,
 "capex": 986000000,
 "op_cash": 805000000,
 "inventory": 1736000000,
@@ -3506,7 +3442,7 @@
 "rpo_yoy_pct": 1286.5
 }
 ],
-"fetched_at": "2026-12-09T12:18:45+00:00"
+"fetched_at": "2026-12-09T12:33:51+00:00"
 },
 "CI": {
 "cik": 1739940,
@@ -3544,7 +3480,6 @@
 "revenue": 65649000000,
 "gross_profit": 16628000000,
 "op_income": 2173000000,
-"eps_diluted": 5.069999999999999,
 "op_cash": 5212000000,
 "inventory": 6692000000,
 "gross_margin_pct": 25.3,
@@ -3627,8 +3562,6 @@
 "revenue": 72472000000,
 "gross_profit": 14677000000,
 "op_income": 2345000000,
-"net_income": 1234000000,
-"eps_diluted": 4.66,
 "op_cash": 6149000000,
 "inventory": 7338000000,
 "gross_margin_pct": 20.3,
@@ -3703,7 +3636,7 @@
 "gross_margin_qoq_bp": -40
 }
 ],
-"fetched_at": "2026-12-09T12:18:54+00:00"
+"fetched_at": "2026-12-09T12:34:00+00:00"
 },
 "COHR": {
 "cik": 820318,
@@ -3789,8 +3722,6 @@
 "fp": 4,
 "revenue": 1529436000,
 "gross_profit": 546149000,
-"net_income": -114983000,
-"eps_diluted": -0.8200000000000001,
 "capex": 131350000,
 "op_cash": 130284000,
 "inventory": 1437636000,
@@ -3881,8 +3812,6 @@
 "fp": 4,
 "revenue": 2045533000,
 "gross_profit": 787075000,
-"net_income": 222532000,
-"eps_diluted": 1.2000000000000002,
 "capex": 555681000,
 "op_cash": 69456000,
 "inventory": 2581043000,
@@ -3920,7 +3849,7 @@
 "gross_margin_qoq_bp": 60
 }
 ],
-"fetched_at": "2026-12-09T12:18:38+00:00"
+"fetched_at": "2026-12-09T12:33:46+00:00"
 },
 "COP": {
 "cik": 1163165,
@@ -3955,8 +3884,6 @@
 "fp": 4,
 "revenue": 12748000000,
 "gross_profit": 7675000000,
-"net_income": 2306000000,
-"eps_diluted": 1.8999999999999995,
 "op_cash": 4457000000,
 "inventory": 1809000000,
 "gross_margin_pct": 60.2,
@@ -4027,8 +3954,6 @@
 "fp": 4,
 "revenue": 11387000000,
 "gross_profit": 6192000000,
-"net_income": 1442000000,
-"eps_diluted": 1.17,
 "op_cash": 4318000000,
 "inventory": 1873000000,
 "gross_margin_pct": 54.4,
@@ -4092,7 +4017,7 @@
 "gross_margin_qoq_bp": -610
 }
 ],
-"fetched_at": "2026-12-09T12:18:27+00:00"
+"fetched_at": "2026-12-09T12:33:35+00:00"
 },
 "CRWD": {
 "cik": 1535527,
@@ -4135,8 +4060,6 @@
 "revenue": 1058538000,
 "gross_profit": 785857000,
 "op_income": -81271000,
-"net_income": -85577000,
-"eps_diluted": -0.35,
 "capex": 87211000,
 "op_cash": 345722000,
 "receivables": 1128564000,
@@ -4239,8 +4162,6 @@
 "revenue": 1305375000,
 "gross_profit": 993677000,
 "op_income": 13786000,
-"net_income": 60714000,
-"eps_diluted": 0.24,
 "capex": 102465000,
 "op_cash": 497869000,
 "receivables": 1361844000,
@@ -4335,7 +4256,7 @@
 "gross_margin_qoq_bp": 130
 }
 ],
-"fetched_at": "2026-12-09T12:18:00+00:00"
+"fetched_at": "2026-12-09T12:33:06+00:00"
 },
 "CRWV": {
 "cik": 1769628,
@@ -4372,8 +4293,6 @@
 "revenue": 747004000,
 "gross_profit": 565196000,
 "op_income": 112316000,
-"net_income": -50924000,
-"eps_diluted": -0.2400000000000002,
 "capex": 3497749000,
 "op_cash": 186564000,
 "receivables": 417000000,
@@ -4464,8 +4383,6 @@
 "revenue": 1571904000,
 "gross_profit": 1062789000,
 "op_income": -89589000,
-"net_income": -452726000,
-"eps_diluted": -0.94,
 "capex": 4059761000,
 "op_cash": 1558949000,
 "receivables": 3169000000,
@@ -4559,7 +4476,7 @@
 "gross_margin_qoq_bp": 180
 }
 ],
-"fetched_at": "2026-12-09T12:18:34+00:00"
+"fetched_at": "2026-12-09T12:33:42+00:00"
 },
 "CVS": {
 "cik": 64803,
@@ -4602,8 +4519,6 @@
 "revenue": 97710000000,
 "gross_profit": 42442000000,
 "op_income": 2368000000,
-"net_income": 1644000000,
-"eps_diluted": 1.31,
 "capex": 768000000,
 "op_cash": 1860000000,
 "inventory": 18107000000,
@@ -4706,8 +4621,6 @@
 "revenue": 105693000000,
 "gross_profit": 46633000000,
 "op_income": 2112000000,
-"net_income": 2943000000,
-"eps_diluted": 2.32,
 "capex": 784000000,
 "op_cash": 3390000000,
 "inventory": 19246000000,
@@ -4802,7 +4715,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T12:18:53+00:00"
+"fetched_at": "2026-12-09T12:34:00+00:00"
 },
 "DE": {
 "cik": 315189,
@@ -4837,8 +4750,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 11144000000,
-"net_income": 1245000000,
-"eps_diluted": 4.580000000000002,
 "capex": 597000000,
 "op_cash": 5092000000,
 "inventory": 7093000000,
@@ -4917,8 +4828,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 12394000000,
-"net_income": 1065000000,
-"eps_diluted": 3.9299999999999997,
 "capex": 508000000,
 "op_cash": 3995000000,
 "inventory": 7406000000,
@@ -4991,7 +4900,7 @@
 "rpo_yoy_pct": 2.6
 }
 ],
-"fetched_at": "2026-12-09T12:18:21+00:00"
+"fetched_at": "2026-12-09T12:33:29+00:00"
 },
 "DELL": {
 "cik": 1571996,
@@ -5147,8 +5056,6 @@
 "revenue": 33379000000,
 "gross_profit": 6730000000,
 "op_income": 3092000000,
-"net_income": 2259000000,
-"eps_diluted": 3.34,
 "capex": 721000000,
 "op_cash": 4674000000,
 "inventory": 10437000000,
@@ -5251,7 +5158,7 @@
 "gross_margin_qoq_bp": 10
 }
 ],
-"fetched_at": "2026-12-09T12:18:00+00:00"
+"fetched_at": "2026-12-09T12:33:07+00:00"
 },
 "DHR": {
 "cik": 313616,
@@ -5296,8 +5203,6 @@
 "revenue": 6538000000,
 "gross_profit": 3890000000,
 "op_income": 1425000000,
-"net_income": 1086000000,
-"eps_diluted": 1.4900000000000002,
 "capex": 516000000,
 "op_cash": 2019000000,
 "inventory": 2330000000,
@@ -5408,8 +5313,6 @@
 "revenue": 6838000000,
 "gross_profit": 3966000000,
 "op_income": 1502000000,
-"net_income": 1197000000,
-"eps_diluted": 1.6799999999999997,
 "capex": 371000000,
 "op_cash": 2117000000,
 "inventory": 2489000000,
@@ -5512,7 +5415,7 @@
 "gross_margin_qoq_bp": 90
 }
 ],
-"fetched_at": "2026-12-09T12:18:25+00:00"
+"fetched_at": "2026-12-09T12:33:33+00:00"
 },
 "DIS": {
 "cik": 1744489,
@@ -5529,8 +5432,6 @@
 "fp": 4,
 "revenue": 22574000000,
 "op_income": 3655000000,
-"net_income": 460000000,
-"eps_diluted": 0.26000000000000023,
 "capex": 1489000000,
 "op_cash": 5518000000,
 "inventory": 2022000000,
@@ -5618,8 +5519,6 @@
 "fp": 4,
 "revenue": 22464000000,
 "op_income": 3480000000,
-"net_income": 1313000000,
-"eps_diluted": 0.7299999999999995,
 "capex": 1916000000,
 "op_cash": 4474000000,
 "inventory": 2134000000,
@@ -5710,8 +5609,6 @@
 "fp": 4,
 "revenue": 25947000000,
 "op_income": 4970000000,
-"net_income": 2612000000,
-"eps_diluted": 1.5099999999999998,
 "capex": 1918000000,
 "op_cash": 6755000000,
 "inventory": 2190000000,
@@ -5726,7 +5623,7 @@
 "rpo_yoy_pct": 12.5
 }
 ],
-"fetched_at": "2026-12-09T12:18:03+00:00"
+"fetched_at": "2026-12-09T12:33:10+00:00"
 },
 "ELV": {
 "cik": 1156039,
@@ -5765,8 +5662,6 @@
 "revenue": 45442000000,
 "gross_profit": 39430000000,
 "op_income": 673000000,
-"net_income": 418000000,
-"eps_diluted": 1.870000000000001,
 "capex": 322000000,
 "op_cash": 706000000,
 "gross_margin_pct": 86.8,
@@ -5853,8 +5748,6 @@
 "revenue": 49747000000,
 "gross_profit": 44225000000,
 "op_income": 309000000,
-"net_income": 547000000,
-"eps_diluted": 2.539999999999999,
 "capex": 293000000,
 "op_cash": 84000000,
 "gross_margin_pct": 88.9,
@@ -5933,7 +5826,7 @@
 "gross_margin_qoq_bp": -10
 }
 ],
-"fetched_at": "2026-12-09T12:18:55+00:00"
+"fetched_at": "2026-12-09T12:34:02+00:00"
 },
 "ETN": {
 "cik": 1551182,
@@ -5970,8 +5863,6 @@
 "fp": 4,
 "revenue": 6240000000,
 "gross_profit": 2429000000,
-"net_income": 971000000,
-"eps_diluted": 2.45,
 "capex": 255000000,
 "op_cash": 1597000000,
 "inventory": 4227000000,
@@ -6054,8 +5945,6 @@
 "fp": 4,
 "revenue": 7055000000,
 "gross_profit": 2598000000,
-"net_income": 1132000000,
-"eps_diluted": 2.9099999999999993,
 "capex": 392000000,
 "op_cash": 1965000000,
 "inventory": 4721000000,
@@ -6131,7 +6020,7 @@
 "gross_margin_qoq_bp": 120
 }
 ],
-"fetched_at": "2026-12-09T12:18:44+00:00"
+"fetched_at": "2026-12-09T12:33:51+00:00"
 },
 "FN": {
 "cik": 1408710,
@@ -6227,8 +6116,6 @@
 "revenue": 909692000,
 "gross_profit": 111291000,
 "op_income": 89056000,
-"net_income": 87207000,
-"eps_diluted": 2.42,
 "capex": 50410000,
 "op_cash": 55093000,
 "inventory": 581015000,
@@ -6331,8 +6218,6 @@
 "revenue": 1315788000,
 "gross_profit": 158051000,
 "op_income": 134249000,
-"net_income": 139260000,
-"eps_diluted": 3.83,
 "capex": 91869000,
 "op_cash": 54967000,
 "inventory": 1021235000,
@@ -6375,7 +6260,7 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T12:18:39+00:00"
+"fetched_at": "2026-12-09T12:33:47+00:00"
 },
 "GEV": {
 "cik": 1996810,
@@ -6416,8 +6301,6 @@
 "revenue": 10559000000,
 "gross_profit": 2123000000,
 "op_income": 593000000,
-"net_income": 484000000,
-"eps_diluted": 1.73,
 "capex": 350000000,
 "op_cash": 921000000,
 "inventory": 8587000000,
@@ -6519,8 +6402,6 @@
 "revenue": 10956000000,
 "gross_profit": 2322000000,
 "op_income": 601000000,
-"net_income": 3664000000,
-"eps_diluted": 13.280000000000001,
 "capex": 671000000,
 "op_cash": 2479000000,
 "inventory": 10429000000,
@@ -6615,7 +6496,7 @@
 "gross_margin_qoq_bp": 330
 }
 ],
-"fetched_at": "2026-12-09T12:18:04+00:00"
+"fetched_at": "2026-12-09T12:33:11+00:00"
 },
 "GILD": {
 "cik": 882095,
@@ -6658,8 +6539,6 @@
 "revenue": 7569000000,
 "gross_profit": 5988000000,
 "op_income": 2452000000,
-"net_income": 1783000000,
-"eps_diluted": 1.42,
 "capex": 147000000,
 "op_cash": 2975000000,
 "inventory": 1710000000,
@@ -6762,8 +6641,6 @@
 "revenue": 7925000000,
 "gross_profit": 6301000000,
 "op_income": 1984000000,
-"net_income": 2183000000,
-"eps_diluted": 1.7400000000000002,
 "capex": 205000000,
 "op_cash": 3327000000,
 "inventory": 1774000000,
@@ -6858,7 +6735,7 @@
 "gross_margin_qoq_bp": 130
 }
 ],
-"fetched_at": "2026-12-09T12:18:01+00:00"
+"fetched_at": "2026-12-09T12:33:08+00:00"
 },
 "GS": {
 "cik": 886982,
@@ -6889,8 +6766,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 13869000000,
-"net_income": 4111000000,
-"eps_diluted": 11.899999999999999,
 "capex": 586000000,
 "op_cash": 46766000000,
 "revenue_yoy_pct": 22.5,
@@ -6953,8 +6828,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 13454000000,
-"net_income": 4617000000,
-"eps_diluted": 13.990000000000002,
 "capex": 531000000,
 "op_cash": -16276000000,
 "revenue_yoy_pct": -3.0,
@@ -7011,7 +6884,7 @@
 "capex_qoq_pct": 4.6
 }
 ],
-"fetched_at": "2026-12-09T12:17:54+00:00"
+"fetched_at": "2026-12-09T12:33:00+00:00"
 },
 "IBM": {
 "cik": 51143,
@@ -7052,8 +6925,6 @@
 "fp": 4,
 "revenue": 17554000000,
 "gross_profit": 10439000000,
-"net_income": 2914000000,
-"eps_diluted": 3.11,
 "capex": 303000000,
 "op_cash": 4330000000,
 "inventory": 1289000000,
@@ -7152,8 +7023,6 @@
 "fp": 4,
 "revenue": 19686000000,
 "gross_profit": 11928000000,
-"net_income": 5600000000,
-"eps_diluted": 5.9,
 "capex": 382000000,
 "op_cash": 4040000000,
 "inventory": 1220000000,
@@ -7245,7 +7114,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T12:17:57+00:00"
+"fetched_at": "2026-12-09T12:33:04+00:00"
 },
 "INTU": {
 "cik": 896878,
@@ -7319,8 +7188,6 @@
 "fp": 4,
 "revenue": 3831000000,
 "op_income": 339000000,
-"net_income": 381000000,
-"eps_diluted": 1.3399999999999999,
 "capex": -15000000,
 "op_cash": 381000000,
 "receivables": 530000000,
@@ -7397,8 +7264,6 @@
 "fp": 4,
 "revenue": 4354000000,
 "op_income": 475000000,
-"net_income": 363000000,
-"eps_diluted": 1.4100000000000001,
 "capex": 27000000,
 "op_cash": 1331000000,
 "receivables": 625000000,
@@ -7430,7 +7295,7 @@
 "op_income_yoy_pct": 62.5
 }
 ],
-"fetched_at": "2026-12-09T12:18:47+00:00"
+"fetched_at": "2026-12-09T12:33:53+00:00"
 },
 "ISRG": {
 "cik": 1035267,
@@ -7473,8 +7338,6 @@
 "revenue": 2413500000,
 "gross_profit": 1642200000,
 "op_income": 734900000,
-"net_income": 685700000,
-"eps_diluted": 1.8899999999999997,
 "capex": 312000000,
 "op_cash": 822600000,
 "inventory": 1487200000,
@@ -7577,8 +7440,6 @@
 "revenue": 2866200000,
 "gross_profit": 1904300000,
 "op_income": 864300000,
-"net_income": 794800000,
-"eps_diluted": 2.2,
 "capex": 162500000,
 "op_cash": 892500000,
 "inventory": 1840000000,
@@ -7673,7 +7534,7 @@
 "gross_margin_qoq_bp": 60
 }
 ],
-"fetched_at": "2026-12-09T12:18:30+00:00"
+"fetched_at": "2026-12-09T12:33:38+00:00"
 },
 "KKR": {
 "cik": 1404912,
@@ -7701,7 +7562,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 3258354000,
-"net_income": 1125555000,
 "op_cash": -111655000,
 "revenue_yoy_pct": -26.4,
 "revenue_qoq_pct": -32.0
@@ -7749,7 +7609,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 5739306000,
-"net_income": 1145907000,
 "op_cash": -4900331000,
 "revenue_yoy_pct": 76.1,
 "revenue_qoq_pct": 3.9
@@ -7791,7 +7650,7 @@
 "revenue_qoq_pct": -20.3
 }
 ],
-"fetched_at": "2026-12-09T12:18:50+00:00"
+"fetched_at": "2026-12-09T12:33:56+00:00"
 },
 "KLAC": {
 "cik": 319201,
@@ -7883,8 +7742,6 @@
 "fp": 4,
 "revenue": 3174741000,
 "gross_profit": 1967455000,
-"net_income": 1202849000,
-"eps_diluted": -18.28,
 "capex": 100408000,
 "op_cash": 1164991000,
 "inventory": 3212149000,
@@ -7977,8 +7834,6 @@
 "fp": 4,
 "revenue": 3657556000,
 "gross_profit": 2244448000,
-"net_income": 1363059000,
-"eps_diluted": -22.6,
 "capex": 89288000,
 "op_cash": 906430000,
 "inventory": 3648538000,
@@ -8016,7 +7871,7 @@
 "gross_margin_qoq_bp": 50
 }
 ],
-"fetched_at": "2026-12-09T12:18:09+00:00"
+"fetched_at": "2026-12-09T12:33:16+00:00"
 },
 "LIN": {
 "cik": 1707925,
@@ -8057,8 +7912,6 @@
 "fp": 4,
 "revenue": 8282000000,
 "op_income": 2270000000,
-"net_income": 1725000000,
-"eps_diluted": 3.5999999999999996,
 "capex": 1250000000,
 "op_cash": 2809000000,
 "inventory": 1946000000,
@@ -8157,8 +8010,6 @@
 "fp": 4,
 "revenue": 8764000000,
 "op_income": 2018000000,
-"net_income": 1530000000,
-"eps_diluted": 3.2699999999999996,
 "capex": 1458000000,
 "op_cash": 3030000000,
 "inventory": 2055000000,
@@ -8250,7 +8101,7 @@
 "rpo_yoy_pct": 6.5
 }
 ],
-"fetched_at": "2026-12-09T12:17:55+00:00"
+"fetched_at": "2026-12-09T12:33:01+00:00"
 },
 "LITE": {
 "cik": 1633978,
@@ -8340,8 +8191,6 @@
 "revenue": 480700000,
 "gross_profit": 159900000,
 "op_income": -8400000,
-"net_income": 213300000,
-"eps_diluted": 3.0900000000000003,
 "capex": 53900000,
 "op_cash": 64000000,
 "inventory": 470100000,
@@ -8436,8 +8285,6 @@
 "revenue": 1006300000,
 "gross_profit": 477300000,
 "op_income": 279300000,
-"net_income": -7161700000,
-"eps_diluted": -95.55,
 "capex": 166800000,
 "op_cash": 363000000,
 "inventory": 691600000,
@@ -8478,7 +8325,7 @@
 "gross_margin_qoq_bp": 360
 }
 ],
-"fetched_at": "2026-12-09T12:18:37+00:00"
+"fetched_at": "2026-12-09T12:33:45+00:00"
 },
 "MCD": {
 "cik": 63908,
@@ -8519,8 +8366,6 @@
 "fp": 4,
 "revenue": 6388000000,
 "op_income": 2868000000,
-"net_income": 2016000000,
-"eps_diluted": 2.8000000000000007,
 "capex": 807000000,
 "op_cash": 2631000000,
 "inventory": 56000000,
@@ -8611,8 +8456,6 @@
 "fp": 4,
 "revenue": 7009000000,
 "op_income": 3156000000,
-"net_income": 2164000000,
-"eps_diluted": 3.0299999999999994,
 "capex": 1059000000,
 "op_cash": 2697000000,
 "inventory": 61000000,
@@ -8696,7 +8539,7 @@
 "gross_margin_qoq_bp": 0
 }
 ],
-"fetched_at": "2026-12-09T12:18:06+00:00"
+"fetched_at": "2026-12-09T12:33:12+00:00"
 },
 "MDT": {
 "cik": 1613103,
@@ -8769,8 +8612,6 @@
 "revenue": 8927000000,
 "gross_profit": 5780000000,
 "op_income": 1436000000,
-"net_income": -3605995338,
-"eps_diluted": 0.8199999999999998,
 "capex": 459000000,
 "op_cash": 2528000000,
 "inventory": 5476000000,
@@ -8881,8 +8722,6 @@
 "revenue": 9807000000,
 "gross_profit": 6409000000,
 "op_income": 1873000000,
-"net_income": -3556995199,
-"eps_diluted": 0.9700000000000002,
 "capex": 488000000,
 "op_cash": 2573000000,
 "inventory": 5951000000,
@@ -8957,25 +8796,25 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T12:18:58+00:00"
+"fetched_at": "2026-12-09T12:34:06+00:00"
 },
 "MUFG": {
 "cik": 67088,
 "name": "Mitsubishi UFJ Financial Group, Inc.",
-"release": "2026-12-01",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:38+00:00"
+"fetched_at": "2026-12-09T12:33:05+00:00"
 },
 "NBIS": {
 "cik": 1513845,
 "name": "NEBIUS GROUP N.V.",
-"release": "2026-11-12",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:45+00:00"
+"fetched_at": "2026-12-09T12:33:43+00:00"
 },
 "NEE": {
 "cik": 753308,
@@ -9052,8 +8891,6 @@
 "fp": 4,
 "revenue": 5300000000,
 "op_income": 941000000,
-"net_income": 1203000000,
-"eps_diluted": 0.5800000000000001,
 "op_cash": 1981000000,
 "inventory": 2214000000,
 "receivables": 3336000000,
@@ -9132,8 +8969,6 @@
 "fp": 4,
 "revenue": 6100000000,
 "op_income": 1586000000,
-"net_income": 1535000000,
-"eps_diluted": 0.73,
 "op_cash": 2499000000,
 "inventory": 2420000000,
 "receivables": 4018000000,
@@ -9165,7 +9000,7 @@
 "receivables_yoy_pct": 31.0
 }
 ],
-"fetched_at": "2026-12-09T12:18:19+00:00"
+"fetched_at": "2026-12-09T12:33:27+00:00"
 },
 "NFLX": {
 "cik": 1065280,
@@ -9205,8 +9040,6 @@
 "revenue": 10246513000,
 "gross_profit": 4479149000,
 "op_income": 2272766000,
-"net_income": 1868976000,
-"eps_diluted": -13.58,
 "capex": 158674000,
 "op_cash": 1536894000,
 "gross_margin_pct": 43.7,
@@ -9293,8 +9126,6 @@
 "revenue": 12050762000,
 "gross_profit": 5528141000,
 "op_income": 2956663000,
-"net_income": 2418320000,
-"eps_diluted": -17.14,
 "capex": 239335000,
 "op_cash": 2111642000,
 "gross_margin_pct": 45.9,
@@ -9373,7 +9204,7 @@
 "gross_margin_qoq_bp": 90
 }
 ],
-"fetched_at": "2026-12-09T12:17:53+00:00"
+"fetched_at": "2026-12-09T12:32:59+00:00"
 },
 "NOW": {
 "cik": 1373715,
@@ -9416,8 +9247,6 @@
 "revenue": 2957000000,
 "gross_profit": 2326000000,
 "op_income": 374000000,
-"net_income": 384000000,
-"eps_diluted": -3.63,
 "capex": 253000000,
 "op_cash": 1635000000,
 "receivables": 2240000000,
@@ -9520,8 +9349,6 @@
 "revenue": 3568000000,
 "gross_profit": 2734000000,
 "op_income": 443000000,
-"net_income": 401000000,
-"eps_diluted": -4.76,
 "capex": 238000000,
 "op_cash": 2238000000,
 "receivables": 2627000000,
@@ -9616,16 +9443,16 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T12:18:33+00:00"
+"fetched_at": "2026-12-09T12:33:41+00:00"
 },
 "NVO": {
 "cik": 353278,
 "name": "NOVO NORDISK A/S",
-"release": "2026-12-07",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:45+00:00"
+"fetched_at": "2026-12-09T12:34:02+00:00"
 },
 "PEP": {
 "cik": 77476,
@@ -9666,8 +9493,6 @@
 "revenue": 27784000000,
 "gross_profit": 14603000000,
 "op_income": 2250000000,
-"net_income": 1523000000,
-"eps_diluted": 1.1100000000000003,
 "capex": 2468000000,
 "op_cash": 6287000000,
 "inventory": 5306000000,
@@ -9762,8 +9587,6 @@
 "revenue": 29343000000,
 "gross_profit": 15620000000,
 "op_income": 3557000000,
-"net_income": 2540000000,
-"eps_diluted": 1.8499999999999996,
 "capex": 1916000000,
 "op_cash": 6619000000,
 "inventory": 5845000000,
@@ -9850,7 +9673,7 @@
 "gross_margin_qoq_bp": 20
 }
 ],
-"fetched_at": "2026-12-09T12:18:08+00:00"
+"fetched_at": "2026-12-09T12:33:15+00:00"
 },
 "PFE": {
 "cik": 78003,
@@ -9889,8 +9712,6 @@
 "fp": 4,
 "revenue": 17763000000,
 "gross_profit": 11854000000,
-"net_income": 410000000,
-"eps_diluted": 0.06999999999999984,
 "capex": 917000000,
 "op_cash": 6721000000,
 "inventory": 10851000000,
@@ -9981,8 +9802,6 @@
 "fp": 4,
 "revenue": 17557000000,
 "gross_profit": 12285000000,
-"net_income": -1648000000,
-"eps_diluted": -0.2899999999999998,
 "capex": 845000000,
 "op_cash": 5348000000,
 "inventory": 10654000000,
@@ -10066,7 +9885,7 @@
 "gross_margin_qoq_bp": 290
 }
 ],
-"fetched_at": "2026-12-09T12:18:26+00:00"
+"fetched_at": "2026-12-09T12:33:34+00:00"
 },
 "PGR": {
 "cik": 80661,
@@ -10097,8 +9916,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 20276200000,
-"net_income": 2356500000,
-"eps_diluted": 4.01,
 "capex": 110200000,
 "op_cash": 3007300000,
 "revenue_yoy_pct": 20.0,
@@ -10161,8 +9978,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 22746000000,
-"net_income": 2951000000,
-"eps_diluted": 5.02,
 "capex": 121000000,
 "op_cash": 3170000000,
 "revenue_yoy_pct": 12.2,
@@ -10219,7 +10034,7 @@
 "capex_qoq_pct": -15.9
 }
 ],
-"fetched_at": "2026-12-09T12:18:52+00:00"
+"fetched_at": "2026-12-09T12:33:59+00:00"
 },
 "PSTG": {
 "cik": 1474432,
@@ -10292,8 +10107,6 @@
 "revenue": 879842000,
 "gross_profit": 594001000,
 "op_income": 42467000,
-"net_income": 42435000,
-"eps_diluted": 0.12,
 "capex": 56086000,
 "op_cash": 208508000,
 "inventory": 42810000,
@@ -10404,8 +10217,6 @@
 "revenue": 1058903000,
 "gross_profit": 740087000,
 "op_income": 87198000,
-"net_income": 100252000,
-"eps_diluted": 0.29000000000000004,
 "capex": 66552000,
 "op_cash": 267999000,
 "inventory": 75935000,
@@ -10480,7 +10291,7 @@
 "gross_margin_qoq_bp": -30
 }
 ],
-"fetched_at": "2026-12-09T12:18:40+00:00"
+"fetched_at": "2026-12-09T12:33:48+00:00"
 },
 "QCOM": {
 "cik": 804328,
@@ -10498,8 +10309,6 @@
 "revenue": 10244000000,
 "gross_profit": 5777000000,
 "op_income": 2582000000,
-"net_income": 2920000000,
-"eps_diluted": 2.580000000000001,
 "capex": 256000000,
 "op_cash": 2647000000,
 "inventory": 6423000000,
@@ -10593,8 +10402,6 @@
 "revenue": 11271000000,
 "gross_profit": 6237000000,
 "op_income": 2918000000,
-"net_income": -3117000000,
-"eps_diluted": -2.7800000000000002,
 "capex": 407000000,
 "op_cash": 3996000000,
 "inventory": 6526000000,
@@ -10691,8 +10498,6 @@
 "revenue": 10322000000,
 "gross_profit": 5238000000,
 "op_income": 1356000000,
-"net_income": 1251000000,
-"eps_diluted": 1.17,
 "capex": 916000000,
 "op_cash": 2740000000,
 "inventory": 8640000000,
@@ -10709,25 +10514,25 @@
 "gross_margin_qoq_bp": -240
 }
 ],
-"fetched_at": "2026-12-09T12:18:16+00:00"
+"fetched_at": "2026-12-09T12:33:24+00:00"
 },
 "SAN": {
 "cik": 891478,
 "name": "Banco Santander, S.A.",
-"release": "2026-12-04",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:43+00:00"
+"fetched_at": "2026-12-09T12:33:30+00:00"
 },
 "SAP": {
 "cik": 1000184,
 "name": "SAP SE",
-"release": "2026-10-26",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:37+00:00"
+"fetched_at": "2026-12-09T12:33:02+00:00"
 },
 "SCHW": {
 "cik": 316709,
@@ -10758,8 +10563,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 5329000000,
-"net_income": -4096058000,
-"eps_diluted": 0.9400000000000004,
 "capex": 254000000,
 "op_cash": -10827000000,
 "revenue_yoy_pct": 19.5,
@@ -10822,8 +10625,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 6336000000,
-"net_income": -6384148000,
-"eps_diluted": 1.3200000000000003,
 "capex": 158000000,
 "op_cash": -763000000,
 "revenue_yoy_pct": 18.9,
@@ -10880,7 +10681,7 @@
 "capex_qoq_pct": 69.7
 }
 ],
-"fetched_at": "2026-12-09T12:18:24+00:00"
+"fetched_at": "2026-12-09T12:33:32+00:00"
 },
 "SHOP": {
 "cik": 1594805,
@@ -10917,8 +10718,6 @@
 "revenue": 2812000000,
 "gross_profit": 1352000000,
 "op_income": 465000000,
-"net_income": 1293000000,
-"eps_diluted": 0.99,
 "capex": 4000000,
 "op_cash": 615000000,
 "inventory": 26000000,
@@ -11004,8 +10803,6 @@
 "revenue": 3672000000,
 "gross_profit": 1693000000,
 "op_income": 631000000,
-"net_income": 743000000,
-"eps_diluted": 0.57,
 "capex": 10000000,
 "op_cash": 725000000,
 "inventory": 21000000,
@@ -11086,7 +10883,7 @@
 "gross_margin_qoq_bp": -10
 }
 ],
-"fetched_at": "2026-12-09T12:18:20+00:00"
+"fetched_at": "2026-12-09T12:33:27+00:00"
 },
 "SMCI": {
 "cik": 1375365,
@@ -11188,8 +10985,6 @@
 "revenue": 5756911000,
 "gross_profit": 544102000,
 "op_income": 228391000,
-"net_income": 195154000,
-"eps_diluted": 0.30999999999999983,
 "capex": 22678000,
 "op_cash": 863613000,
 "inventory": 4680375000,
@@ -11300,8 +11095,6 @@
 "revenue": 11119777000,
 "gross_profit": 1942631000,
 "op_income": 1488064000,
-"net_income": 1178217000,
-"eps_diluted": 1.6699999999999997,
 "capex": 28230000,
 "op_cash": 746961000,
 "inventory": 12895949000,
@@ -11348,16 +11141,16 @@
 "gross_margin_qoq_bp": -480
 }
 ],
-"fetched_at": "2026-12-09T12:18:35+00:00"
+"fetched_at": "2026-12-09T12:33:44+00:00"
 },
 "SONY": {
 "cik": 313838,
 "name": "Sony Group Corporation",
-"release": "2026-12-03",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:44+00:00"
+"fetched_at": "2026-12-09T12:33:31+00:00"
 },
 "STX": {
 "cik": 1137789,
@@ -11453,8 +11246,6 @@
 "revenue": 2444000000,
 "gross_profit": 914000000,
 "op_income": 568000000,
-"net_income": 488000000,
-"eps_diluted": 2.25,
 "capex": 83000000,
 "op_cash": 508000000,
 "inventory": 1440000000,
@@ -11557,8 +11348,6 @@
 "revenue": 3629000000,
 "gross_profit": 1898000000,
 "op_income": 1559000000,
-"net_income": 1294000000,
-"eps_diluted": 5.610000000000001,
 "capex": 187000000,
 "op_cash": 1305000000,
 "inventory": 1571000000,
@@ -11601,7 +11390,7 @@
 "gross_margin_qoq_bp": 500
 }
 ],
-"fetched_at": "2026-12-09T12:18:42+00:00"
+"fetched_at": "2026-12-09T12:33:49+00:00"
 },
 "SYK": {
 "cik": 310764,
@@ -11844,7 +11633,7 @@
 "gross_margin_qoq_bp": -310
 }
 ],
-"fetched_at": "2026-12-09T12:18:57+00:00"
+"fetched_at": "2026-12-09T12:34:05+00:00"
 },
 "T": {
 "cik": 732717,
@@ -11885,8 +11674,6 @@
 "fp": 4,
 "revenue": 32298000000,
 "op_income": 5326000000,
-"net_income": 4080000000,
-"eps_diluted": 0.5599999999999999,
 "capex": 6843000000,
 "op_cash": 11896000000,
 "inventory": 2270000000,
@@ -11985,8 +11772,6 @@
 "fp": 4,
 "revenue": 33466000000,
 "op_income": 5788000000,
-"net_income": 3788000000,
-"eps_diluted": 0.5300000000000002,
 "capex": 6781000000,
 "op_cash": 11320000000,
 "inventory": 2420000000,
@@ -12075,16 +11860,16 @@
 "rpo_yoy_pct": 2.2
 }
 ],
-"fetched_at": "2026-12-09T12:18:29+00:00"
+"fetched_at": "2026-12-09T12:33:37+00:00"
 },
 "TD": {
 "cik": 947263,
 "name": "TORONTO DOMINION BANK",
-"release": "2026-12-04",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:40+00:00"
+"fetched_at": "2026-12-09T12:33:11+00:00"
 },
 "TJX": {
 "cik": 109198,
@@ -12123,8 +11908,6 @@
 "fp": 4,
 "revenue": 16350000000,
 "gross_profit": 4979000000,
-"net_income": 1397688000,
-"eps_diluted": 1.23,
 "capex": 514000000,
 "op_cash": 2704000000,
 "inventory": 6421000000,
@@ -12215,8 +11998,6 @@
 "fp": 4,
 "revenue": 17743000000,
 "gross_profit": 5476000000,
-"net_income": 1772706000,
-"eps_diluted": 1.5700000000000003,
 "capex": 468000000,
 "op_cash": 3157000000,
 "inventory": 7297000000,
@@ -12300,16 +12081,16 @@
 "gross_margin_qoq_bp": -50
 }
 ],
-"fetched_at": "2026-12-09T12:18:28+00:00"
+"fetched_at": "2026-12-09T12:33:36+00:00"
 },
 "TM": {
 "cik": 1094517,
 "name": "TOYOTA MOTOR CORP/",
-"release": "2026-12-08",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:36+00:00"
+"fetched_at": "2026-12-09T12:32:56+00:00"
 },
 "TMUS": {
 "cik": 1283699,
@@ -12349,8 +12130,6 @@
 "fp": 4,
 "revenue": 21872000000,
 "op_income": 4586000000,
-"net_income": 2981000000,
-"eps_diluted": 2.5600000000000005,
 "capex": 2212000000,
 "op_cash": 5549000000,
 "inventory": 1607000000,
@@ -12441,8 +12220,6 @@
 "fp": 4,
 "revenue": 24334000000,
 "op_income": 3736000000,
-"net_income": 2103000000,
-"eps_diluted": 1.9000000000000004,
 "capex": 2469000000,
 "op_cash": 6654000000,
 "inventory": 2405000000,
@@ -12526,16 +12303,16 @@
 "receivables_yoy_pct": -1.4
 }
 ],
-"fetched_at": "2026-12-09T12:18:18+00:00"
+"fetched_at": "2026-12-09T12:33:26+00:00"
 },
 "TTE": {
 "cik": 879764,
 "name": "TotalEnergies SE",
-"release": "2026-12-01",
-"release_form": "6-K",
+"release": null,
+"release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T12:19:42+00:00"
+"fetched_at": "2026-12-09T12:33:19+00:00"
 },
 "UBER": {
 "cik": 1543151,
@@ -12656,8 +12433,6 @@
 "fp": 4,
 "revenue": 14366000000,
 "op_income": 1774000000,
-"net_income": 296000000,
-"eps_diluted": 0.16000000000000014,
 "capex": 75000000,
 "op_cash": 2883000000,
 "receivables": 3827000000,
@@ -12733,7 +12508,7 @@
 "receivables_yoy_pct": 17.3
 }
 ],
-"fetched_at": "2026-12-09T12:18:49+00:00"
+"fetched_at": "2026-12-09T12:33:56+00:00"
 },
 "UNP": {
 "cik": 100885,
@@ -12770,8 +12545,6 @@
 "fp": 4,
 "revenue": 6121000000,
 "op_income": 2525000000,
-"net_income": 1762000000,
-"eps_diluted": 2.91,
 "capex": 922000000,
 "op_cash": 2662000000,
 "receivables": 1894000000,
@@ -12856,8 +12629,6 @@
 "fp": 4,
 "revenue": 6085000000,
 "op_income": 2401000000,
-"net_income": 1848000000,
-"eps_diluted": 3.110000000000001,
 "capex": 999000000,
 "op_cash": 2225000000,
 "receivables": 1860000000,
@@ -12935,7 +12706,7 @@
 "receivables_yoy_pct": 11.4
 }
 ],
-"fetched_at": "2026-12-09T12:18:20+00:00"
+"fetched_at": "2026-12-09T12:33:28+00:00"
 },
 "VRT": {
 "cik": 1674101,
@@ -12978,8 +12749,6 @@
 "revenue": 2346400000,
 "gross_profit": 870200000,
 "op_income": 457200000,
-"net_income": 147000000,
-"eps_diluted": 0.38,
 "capex": 60700000,
 "op_cash": 425200000,
 "inventory": 1244400000,
@@ -13082,8 +12851,6 @@
 "revenue": 2880000000,
 "gross_profit": 1121400000,
 "op_income": 579900000,
-"net_income": 445600000,
-"eps_diluted": 1.1400000000000001,
 "capex": 93300000,
 "op_cash": 978900000,
 "inventory": 1456500000,
@@ -13178,7 +12945,7 @@
 "gross_margin_qoq_bp": 40
 }
 ],
-"fetched_at": "2026-12-09T12:18:43+00:00"
+"fetched_at": "2026-12-09T12:33:50+00:00"
 },
 "VST": {
 "cik": 1692819,
@@ -13218,8 +12985,6 @@
 "fp": 4,
 "revenue": 3662000000,
 "op_income": 599000000,
-"net_income": 441000000,
-"eps_diluted": 1.1399999999999997,
 "capex": 430000000,
 "op_cash": 1353000000,
 "inventory": 970000000,
@@ -13317,8 +13082,6 @@
 "fp": 4,
 "revenue": 4805000000,
 "op_income": 474000000,
-"net_income": 233000000,
-"eps_diluted": 0.5400000000000003,
 "capex": 836000000,
 "op_cash": 1432000000,
 "receivables": 2323000000,
@@ -13402,7 +13165,7 @@
 "rpo_yoy_pct": 116.1
 }
 ],
-"fetched_at": "2026-12-09T12:18:46+00:00"
+"fetched_at": "2026-12-09T12:33:52+00:00"
 },
 "VZ": {
 "cik": 732712,
@@ -13437,8 +13200,6 @@
 "fp": 4,
 "revenue": 35681000000,
 "op_income": 7421000000,
-"net_income": 5448000000,
-"eps_diluted": 1.1799999999999997,
 "op_cash": 10432000000,
 "inventory": 2247000000,
 "op_margin_pct": 20.8,
@@ -13509,8 +13270,6 @@
 "fp": 4,
 "revenue": 36381000000,
 "op_income": 5004000000,
-"net_income": 2776000000,
-"eps_diluted": 0.5499999999999998,
 "op_cash": 9114000000,
 "inventory": 2441000000,
 "op_margin_pct": 13.8,
@@ -13574,7 +13333,7 @@
 "inventory_yoy_pct": 2.8
 }
 ],
-"fetched_at": "2026-12-09T12:18:06+00:00"
+"fetched_at": "2026-12-09T12:33:13+00:00"
 },
 "WDC": {
 "cik": 106040,
@@ -13774,8 +13533,6 @@
 "revenue": 3747000000,
 "gross_profit": 2028000000,
 "op_income": 1563000000,
-"net_income": 3195000000,
-"eps_diluted": 8.23,
 "capex": 108000000,
 "op_cash": 1389000000,
 "inventory": 1511000000,
@@ -13818,7 +13575,7 @@
 "gross_margin_qoq_bp": 370
 }
 ],
-"fetched_at": "2026-12-09T12:18:41+00:00"
+"fetched_at": "2026-12-09T12:33:48+00:00"
 },
 "WELL": {
 "cik": 766704,
@@ -13850,7 +13607,6 @@
 "fp": 4,
 "revenue": 1761878000,
 "gross_profit": 352578000,
-"eps_diluted": 0.18000000000000016,
 "op_cash": 559212000,
 "gross_margin_pct": 20.0,
 "revenue_yoy_pct": 39.5,
@@ -13910,7 +13666,6 @@
 "fp": 4,
 "revenue": 2556052000,
 "gross_profit": 622120000,
-"eps_diluted": 0.1299999999999999,
 "op_cash": 654329000,
 "gross_margin_pct": 24.3,
 "revenue_yoy_pct": 45.1,
@@ -13963,7 +13718,7 @@
 "gross_margin_qoq_bp": 0
 }
 ],
-"fetched_at": "2026-12-09T12:18:17+00:00"
+"fetched_at": "2026-12-09T12:33:25+00:00"
 },
 "WFC": {
 "cik": 72971,
@@ -13992,8 +13747,6 @@
 "fy": 2024,
 "fp": 4,
 "revenue": 20378000000,
-"net_income": 5079000000,
-"eps_diluted": 1.4300000000000002,
 "op_cash": 8904000000,
 "revenue_yoy_pct": -0.5,
 "revenue_qoq_pct": 0.1
@@ -14044,8 +13797,6 @@
 "fy": 2025,
 "fp": 4,
 "revenue": 21292000000,
-"net_income": 5361000000,
-"eps_diluted": 1.62,
 "op_cash": 4121000000,
 "revenue_yoy_pct": 4.5,
 "revenue_qoq_pct": -0.7
@@ -14090,7 +13841,7 @@
 "revenue_qoq_pct": -3.3
 }
 ],
-"fetched_at": "2026-12-09T12:17:52+00:00"
+"fetched_at": "2026-12-09T12:32:58+00:00"
 }
 }
 }
