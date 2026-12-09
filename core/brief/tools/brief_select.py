@@ -186,7 +186,8 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='au
 def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     _ED[0] = date
     need_off = min_off() if need_off is None else need_off
-    pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'gist') and c.get('type') != 'gist' and c.get('event_id')]
+    # 'blog'(이웃 블로그·지메일 뉴스레터)도 후보 — 12/9까지 빠져 있어 지메일 카드 15장이 한 번도 못 실림(flow 점검으로 발견, 석스님 18:58 "데이터 활용 잘하자")
+    pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'blog') and c.get('event_id')]
     seen, uniq = set(), []
     for c in sorted(pool, key=lambda c: (-_rank(c), -(c.get('conf') or 0))):
         if c['event_id'] in seen:
@@ -261,7 +262,7 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     if _new_on(date):
         used = set(importance.selected_days((dt.date.fromisoformat(date) - dt.timedelta(days=4)).isoformat(),
                                             (dt.date.fromisoformat(date) - dt.timedelta(days=1)).isoformat()))
-        rc = [c for c in (recent or []) if c.get('event_id') and c.get('type', 'event') in ('event', 'report') and c['event_id'] not in used]
+        rc = [c for c in (recent or []) if c.get('event_id') and c.get('type', 'event') in ('event', 'report', 'blog') and c['event_id'] not in used]
         rescue(pick, uniq + rc, fixes)
     for i, s in enumerate(pick, 1):
         s['rank'] = i
