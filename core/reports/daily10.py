@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""하루 10편 — 20쪽 이상, 미국을 설명하는 리포트만 받는다(주문 O-hq-리포트10, 2026-12-08 19:01 석스님).
+"""하루 1~4편 — 20쪽 이상, 미국·글로벌을 설명하는 리포트만 받는다(주문 O-hq-리포트10, 2026-12-08 19:01 석스님 · 4판 12/9 19:13).
+
+  4판(12/9 19:13 석스님): "리포트를 하루 10개까지 하지 말고.. 1~4개 정도까지만 확인하고.. 모으는 단계에서 이거 국내용인지 글로벌 용인지
+   파악해서 국내용이면 아예 모으지 마.. 아깝게 쓰지도 못하는데 낭비하는건 싫으니까 그걸 최소화 … 그만큼 선별을 잘해서 리포트함에 넣어주고"
+   → 상한 4편(질 문턱을 못 넘으면 1~3편), 모으는 단계 1차 선별 = 코드 거르기(토큰 0) + 앞 3쪽만 보는 국내·글로벌 판정(work 등급, 한 편 약 3천 토큰,
+     전문을 읽는 카드의 약 3%) — 국내용은 리포트함에 올리지 않고 카드도 만들지 않는다. 대학 투자학회(univ.py)도 이 문 하나로 들어온다.
 
   "매일 리포트를 무조건 다 받지 말고 20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 이걸 주말 포함해서 매일 10개..
    한번 받은거 또 받아서 2번 쓰는일 없게.. 그리고 그걸 잘 정리하고 논리를 만들어보자."
@@ -31,21 +36,37 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(KST)
 TODAY = NOW.strftime('%Y-%m-%d')
 MIN_PAGES = int(os.environ.get('PICK_MIN_PAGES', '20'))
+SCREEN_MAX = int(os.environ.get('PICK_SCREEN_MAX', '12'))   # 한 회 판정 상한(넘는 후보는 대기열에서 다음 회차)
+DEPTH_MIN = int(os.environ.get('PICK_DEPTH_MIN', '3'))      # 판정 깊이 1~5 중 이 값 미만은 고르지 않음(그래서 1~4편)
 US_MIN = int(os.environ.get('PICK_US_MIN', '16'))   # 앞 3쪽에 미국 말·티커 16번 이상(12/8 시험: 미국 비중 큰 리포트가 16~45)
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 POOL_DAYS = 21            # 대기열은 21일까지(그보다 오래된 리포트는 고르지 않음)
 SEEN_DAYS = 60
 BROKER_CAP, AXIS_CAP = 3, 3
-AXIS_N = 7                # 관심 축 7 · 그 밖 3
+AXIS_N = 7                # 관심 축 7할 · 그 밖 3할(4편이면 3·1)
 
 NAVER_CATS = [('invest', 'invest', '투자전략'), ('industry', 'industry', '산업분석'), ('economy', 'economy', '경제분석'),
               ('debenture', 'debenture', '채권분석'), ('company', 'company', '국내종목')]
-PERIODIC = re.compile(r'데일리|Daily|DAILY|모닝|Morning|MORNING|코멘트|Comment|장마감|마감\s*시황|일일|Weekly\s*Brief|주간\s*시황', re.I)
+PERIODIC = re.compile(r'데일리|Daily|DAILY|모닝|Morning|MORNING|코멘트|Comment|장마감|마감\s*시황|일일|Weekly\s*Brief|주간\s*시황|Nowcast|신한생각', re.I)
 US_T = re.compile(r'미국|US\b|U\.S\.|글로벌|Global|GLOBAL|해외|S&P|나스닥|NASDAQ|연준|Fed|FOMC|빅테크|엔비디아|NVIDIA|월가|달러|트럼프|관세', re.I)
 US_WORDS = ['미국', 'S&P', 'S&P500', '나스닥', 'NASDAQ', 'Nasdaq', '다우', '연준', 'FOMC', 'Fed', '파월', '월가', '빅테크', '매그니피센트',
             'M7', '하이퍼스케일러', '해외주식', '글로벌 주식', 'NYSE', 'ADR', '엔비디아', '애플', '마이크로소프트', '테슬라', '알파벳', '구글',
             '아마존', '메타', '브로드컴', '오픈AI', 'OpenAI', '트럼프', '관세', '미 국채', '달러', '실리콘밸리']
 TICK = re.compile(r'\(([A-Z]{1,5})(?:\s*US)?\)|\b([A-Z]{2,5})\s+US\b|\b(?:NASDAQ|NYSE):\s*[A-Z]{1,5}')
+# 국내용 거르기(4판) — 코드 단계. 한국 시장·한국 기업 말, KRX 6자리 코드, 국내 중소형 IR 전문 발행처.
+KR_WORDS = ['코스피', 'KOSPI', '코스닥', 'KOSDAQ', '국내 증시', '국내 기업', '밸류업', '원화', '원/달러', '외국인 순매수', '기관 순매수',
+            '삼성전자', 'SK하이닉스', '현대차', '기아', 'LG에너지솔루션', 'LG전자', '삼성SDI', '포스코', 'POSCO', '네이버', '카카오', '셀트리온',
+            'HD현대', '두산', 'KB금융', '신한지주', '한국은행', '금융위', '국토부', '산업부', '억원', '조원', '국내']
+KRX = re.compile(r'(?<![\d.,])A?\d{6}(?:\.K[SQ])?(?![\d.,%])')
+KR_TITLE = re.compile(r'코스피|코스닥|KOSPI|KOSDAQ|밸류업|국내\s*(?:증시|주식|기업|시장)|한국\s*(?:증시|주식)|K-', re.I)
+KR_ONLY = ('한국IR협의회',)   # 국내 중소형 기업 IR 보고서만 내는 곳 — 받지 않음
+
+
+def kr_score(title, head):
+    s = (title or '') + '\n' + (head or '')
+    return sum(s.count(w) for w in KR_WORDS) + 2 * len(KRX.findall(head or ''))
+
+
 # 관심 축(SOURCES 2-7) — 7편은 여기서, 3편은 그 밖(새 테마·돈의 흐름)
 AXES = {
     'ai_infra': r'반도체|HBM|D램|DRAM|낸드|NAND|메모리|파운드리|데이터\s*센터|데이터센터|GPU|AI\s*인프라|엔비디아|NVIDIA|브로드컴|TSMC|ASML|장비|광통신|네트워킹|냉각|액침|전력기기|변압기|CXL|ASIC|하이퍼스케일',
@@ -144,14 +165,62 @@ def examine(path, meta, sp):
     c = Cand(meta)
     c.update(pages=pages, us=sc, axis=axis_of(meta.get('title'), head) if head else 'other',
              periodic=bool(PERIODIC.search(meta.get('title') or '')), at=NOW.isoformat(timespec='minutes'))
+    c['_head'] = head
     if head:
         who = speaker_hit(sp, meta.get('broker'), head)
         if who:
             c['speakers'] = who
+    kr = kr_score(meta.get('title'), head) if head else 0
+    c['kr'] = kr
     c['ok'] = bool(pages >= MIN_PAGES and sc >= US_MIN and not c['periodic'])
     if meta.get('cat') == '국내종목' and sc < US_MIN * 2:   # 국내 종목 리포트는 미국 비중이 아주 클 때만
         c['ok'] = False
+    # 4판 코드 거르기(토큰 0): 한국 말·KRX 코드가 미국 말보다 많거나, 제목이 한국 시장이거나, 국내 IR 전문 발행처면 국내용
+    if c['ok'] and (kr >= sc or KR_TITLE.search(meta.get('title') or '') or any(x in (meta.get('broker') or '') for x in KR_ONLY)):
+        c['ok'], c['why'] = False, '국내용(코드)'
     return c
+
+
+SYS_SCREEN = """너는 증권사 리포트의 앞 몇 쪽만 보고 '미국 주식 투자자가 끝까지 읽을 가치가 있나'를 가르는 1차 선별자다.
+독자는 미국 주식에 투자한다. 한국 시장·한국 기업이 주인공인 리포트는 아무리 좋아도 쓸 데가 없다(미국 이야기가 배경으로만 나오면 국내용).
+미국 기업·미국 시장·글로벌 산업 구조(밸류체인·수요·공급·정책)를 설명하면 글로벌용이다. 한국 기업이 나와도 글로벌 산업을 설명하는 데 쓰이면 글로벌용.
+JSON 하나만 답한다:
+{"focus":"us|global|kr|other","us_share":0~100,"kr_share":0~100,
+ "kind":"인뎁스|연간전망|산업분석|전략|주간|기업|자산배분|기타",
+ "depth":1~5,   // 5=자체 조사·수치로 쌓은 논리가 길게 이어짐, 3=정리 위주지만 이 리포트만의 주장과 수치가 있음, 1=시황 나열·목차뿐
+ "why":"한 문장"}"""
+
+
+def screen(c, head):
+    """4판 1차 선별 — 앞 3쪽(약 7천 자)만 work 등급에 보여 국내용·깊이를 가른다. 실패하면 코드 규칙으로(국내 말이 미국 말의 절반 넘으면 국내)."""
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+        import claude_api as CA
+        r = jload(os.path.join(HUB, 'core', 'models', 'roles.json'), {})
+        model = ((r.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
+        m = CA.Meter('report-screen', c.get('key'))
+        src = f"[제목] {c.get('title')}\n[증권사] {c.get('broker')} · {c.get('cat')} · {c.get('pages')}쪽\n\n[앞 3쪽]\n{(head or '')[:7000]}"
+        raw = CA.call(m, 'screen', model, [SYS_SCREEN], [src, 'JSON 하나.'], max_tokens=3000, think_budget=1024)
+        j = CA.parse_json(raw) or {}
+        save_cost(m, c.get('key'))
+        if j.get('focus'):
+            ok = j['focus'] in ('us', 'global') and int(j.get('us_share') or 0) >= 50 and int(j.get('kr_share') or 0) < 40
+            return {'by': 'work', 'ok': ok, 'focus': j.get('focus'), 'us_share': j.get('us_share'), 'kr_share': j.get('kr_share'),
+                    'kind': j.get('kind'), 'depth': int(j.get('depth') or 3), 'why': str(j.get('why') or '')[:140]}
+    except (Exception, SystemExit) as e:  # noqa: BLE001 — 키 없음(SystemExit)도 코드 규칙으로
+        print('  판정 실패(코드 규칙으로)', c.get('key'), type(e).__name__)
+    ok = c.get('kr', 0) * 2 <= c.get('us', 0) and bool(US_T.search(c.get('title') or ''))
+    return {'by': 'code', 'ok': ok, 'depth': 3, 'why': '판정 모델 실패 — 코드 규칙(제목에 미국·글로벌 단서 + 국내 말 ≤ 미국 말 절반)'}
+
+
+def save_cost(m, key):
+    if not getattr(m, 'calls', None):
+        return
+    tok = {k: sum(x[k] for x in m.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
+    d = os.path.join(HUB, 'core', 'reports', 'api', 'runs', NOW.strftime('%Y-%m'))
+    jsave(os.path.join(d, f"{NOW.strftime('%d%H%M%S')}-screen-{hashlib.md5(str(key).encode()).hexdigest()[:6]}-{m.usd:.3f}.json"),
+          {'at': NOW.isoformat(timespec='seconds'), 'app': 'reports', 'service': 'claude_api', 'job': 'report-screen', 'target': str(key),
+           'usd': m.usd, 'tokens': tok, 'models': sorted({x['model'] for x in m.calls})})
 
 
 def from_backlog(ledger, st):
@@ -165,6 +234,19 @@ def from_backlog(ledger, st):
         out.append({'key': key, 'title': r.get('title'), 'broker': r.get('broker'), 'date': r.get('date'), 'cat': r.get('cat'),
                     'pages': r.get('pages'), 'url': r.get('url'), 'src': 'naver(보관)',
                     'path': os.path.join(STORE, 'keep', r['server_pdf']), 'drive': r.get('drive')})
+    return out
+
+
+def from_univ(ledger):
+    """대학 투자학회(univ.py가 서버에 받아 둔 원문) — 4판부터 리포트함에 바로 올리지 않고 이 문으로 들어와 같은 선별을 받는다."""
+    idx = jload(os.path.join(ledger, 'reports', 'univ', 'index.json'), {}).get('seen', {})
+    cut = (NOW - dt.timedelta(days=POOL_DAYS)).strftime('%Y-%m-%d')
+    out = []
+    for key, r in idx.items():
+        if not r.get('server_pdf') or (r.get('pages') or 0) < MIN_PAGES or str(r.get('date') or '') < cut:
+            continue
+        out.append({'key': key, 'title': r.get('title'), 'broker': r.get('club'), 'date': r.get('date'), 'cat': '대학 리서치',
+                    'pages': r.get('pages'), 'url': r.get('url'), 'src': 'univ', 'path': os.path.join(STORE, r['server_pdf'])})
     return out
 
 
@@ -282,8 +364,11 @@ def rank(c, recent=None):
     # 증권사 다양성(12/8 석스님 20:45 "비슷한 조건이면 다양성을 찾으라는 말"): 질이 먼저, 비슷할 때만 갈리게 작은 가산
     seen_n = (recent or {}).get(broker_stem(c.get('broker'))[:2], 0)
     div = 0.2 if seen_n == 0 else 0.1 if seen_n <= 2 else 0.0
-    return (rec, min(c['us'], 80) / 80 * 3 + min(c['pages'], 80) / 80 * 1.5 + (1.0 if c.get('speakers') else 0) + rec * 2 + div,
-            str(c.get('date', '')))
+    sc = c.get('screen') or {}
+    depth = (sc.get('depth') or 3) - 3                      # 4판: 판정 깊이(1~5)를 질 점수에 — 인뎁스·연간전망이 앞으로
+    weekly = 0.8 if re.search(r'Weekly|위클리|주간|Monthly|월간', str(c.get('title') or ''), re.I) else 0.0
+    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 80) / 80 * 1.5 + (1.0 if c.get('speakers') else 0) + rec * 2 + div
+            + depth * 1.2 - weekly, str(c.get('date', '')))
 
 
 def choose(cands, n, recent=None):
@@ -291,6 +376,9 @@ def choose(cands, n, recent=None):
     picks, by_b, by_a, seen = [], {}, {}, set()
 
     def can(c, axis_quota):
+        sc = c.get('screen') or {}
+        if not sc.get('ok') or (sc.get('depth') or 0) < DEPTH_MIN:   # 4판: 1차 선별을 통과한 것만
+            return False
         b = broker_stem(c.get('broker'))[:2]
         if c['same'] in seen or by_b.get(b, 0) >= BROKER_CAP:
             return False
@@ -331,7 +419,7 @@ def pick_id(c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', default='.')
-    ap.add_argument('--n', type=int, default=10)
+    ap.add_argument('--n', type=int, default=4)   # 4판: 하루 최대 4편(질 문턱 못 넘으면 1~3)
     ap.add_argument('--days', type=int, default=2)
     ap.add_argument('--no-naver', action='store_true')
     ap.add_argument('--no-hk', action='store_true')
@@ -341,7 +429,8 @@ def main():
     D = os.path.join(a.ledger, 'reports', 'daily10')
     day_p = os.path.join(D, f'{TODAY}.json')
     if a.check:
-        sys.exit(0 if len(jload(day_p, {}).get('picks', [])) >= a.n else 1)
+        d = jload(day_p, {})
+        sys.exit(0 if d.get('done') or len(d.get('picks', [])) >= a.n else 1)
     st = jload(os.path.join(D, 'state.json'), {'about': 'core/reports/daily10.py — picked(고른 것, 다시 안 고름)·pool(조건 넘은 대기열)·seen(본 것)',
                                              'picked': {}, 'pool': {}, 'seen': {}})
     for k in ('picked', 'pool', 'seen'):
@@ -371,7 +460,7 @@ def main():
             st['pool'].pop(k, None); continue
         add(Cand(c), True)
     # 보관분·텔레그램 원문(이미 받아 둠 — 새로 안 받음, 미국 점수만 다시)
-    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger):
+    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger) + from_univ(a.ledger):
         if meta['key'] in st['seen'] or meta['key'] in st['picked'] or not os.path.exists(meta['path']):
             continue
         c = examine(meta['path'], meta, sp)
@@ -394,12 +483,35 @@ def main():
                 c['path'] = dst
         add(c, True)
 
-    chosen = choose(list(cands.values()), need, recent_brokers(D))
+    # 4판 1차 선별 — 질 순서로 앞 3쪽 판정(한 회 SCREEN_MAX편, 통과가 need+4편 모이면 멈춤). 국내용은 버리고 서버 원문도 지운다.
+    recent = recent_brokers(D)
+    n_scr = n_pass = 0
+    for c in sorted(cands.values(), key=lambda c: rank(c, recent), reverse=True):
+        if not (c.get('screen') or {}).get('by'):
+            if n_scr >= SCREEN_MAX or n_pass >= need + 4:
+                continue
+            head = c.get('_head') or pdf_text(c['path'], last=3)
+            c['screen'] = screen(c, head) if not a.dry or os.environ.get('PICK_SCREEN_DRY') else {'by': 'dry', 'ok': True, 'depth': 3}
+            n_scr += 1
+            st['seen'].setdefault(c['key'], {'at': TODAY})['screen'] = c['screen']
+        if c['screen'].get('ok'):
+            n_pass += 1
+        else:
+            print(f"  국내용·얕음 버림: {c.get('broker')} {str(c.get('title'))[:40]} — {c['screen'].get('why')}")
+            cands.pop(c['same'], None)
+            if not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
+                os.remove(c['path'])
+    for c in cands.values():
+        c.pop('_head', None)
+    print(f"1차 선별: 판정 {n_scr}편 · 통과 {n_pass}편")
+    chosen = choose(list(cands.values()), need, recent)
     print(f"후보(조건 넘음) {len(cands)} · 새로 받은 원문 {len(fresh)} · 고름 {len(chosen)}/{need}")
     for c in chosen:
         print(f"  [{c['axis']}] {c.get('date')} {c.get('broker')} {str(c.get('title'))[:46]} ({c['pages']}쪽, 미국 {c['us']}, {c.get('src')})")
     if a.dry:
         shutil.rmtree(tmp, ignore_errors=True); return
+    for c in chosen:
+        c.pop('_head', None)
 
     import drive
     try:
@@ -423,27 +535,28 @@ def main():
         row = {'id': pid, 'key': c['key'], 'same': c['same'], 'title': c.get('title'), 'broker': c.get('broker'), 'date': c.get('date'),
                'cat': c.get('cat'), 'pages': c['pages'], 'us': c['us'], 'axis': c['axis'], 'src': c.get('src'), 'url': c.get('url'),
                'speakers': c.get('speakers', []), 'drive': dname, 'pdf': c['path'], 'text': os.path.relpath(tp, STORE),
-               'chars': len(txt), 'picked_at': NOW.isoformat(timespec='minutes')}
+               'chars': len(txt), 'screen': c.get('screen'), 'picked_at': NOW.isoformat(timespec='minutes')}
         out.append(row)
         st['picked'][c['key']] = {'id': pid, 'same': c['same'], 'date': TODAY, 'title': c.get('title')}
         st['pool'].pop(c['key'], None)
     # 조건은 넘었지만 못 든 것 → 대기열(주말·휴일 몫)
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
-            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'axis', 'src', 'url', 'path', 'speakers', 'drive', 'ok')}
+            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'drive', 'ok', 'screen')}
     cut = (NOW - dt.timedelta(days=SEEN_DAYS)).strftime('%Y-%m-%d')
     st['seen'] = {k: v for k, v in st['seen'].items() if v.get('at', '') >= cut}
     st['updated'] = NOW.isoformat(timespec='minutes')
     jsave(os.path.join(D, 'state.json'), st)
-    rec = jload(day_p, {'date': TODAY, 'about': '그날 고른 리포트(20쪽↑·미국) — card.py가 카드를 만들고 lens.py가 논리 장부에 넣는다', 'picks': []})
+    rec = jload(day_p, {'date': TODAY, 'about': '그날 고른 리포트(20쪽↑·미국·글로벌, 최대 4편) — card.py가 카드를 만들고 lens.py가 논리 장부에 넣는다', 'picks': []})
     rec['picks'] = done_today + out
     rec['pool_left'] = len(st['pool'])
+    rec['done'] = True   # 4판: 문턱 때문에 4편이 안 돼도 그날은 끝(같은 날 다시 돌지 않음)
     rec['updated'] = NOW.isoformat(timespec='minutes')
     jsave(day_p, rec)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"오늘 {len(rec['picks'])}편 · 대기열 {len(st['pool'])}편" + (f" · 리포트함 {box.n}" if box is not None else ' · 드라이브 연결 없음'))
-    if len(rec['picks']) < a.n:   # 모자라면 알림(대안: 조건 낮추기 대신 다음 회차·대기열)
-        print(f'주의: {a.n}편에 못 미침({len(rec["picks"])}편) — 후보가 모자람')
+    if len(rec['picks']) < a.n:   # 4판: 문턱을 낮추지 않는다 — 좋은 것만 1~3편
+        print(f'참고: {len(rec["picks"])}편(상한 {a.n}) — 문턱(글로벌·깊이 {DEPTH_MIN}↑)을 넘은 것만')
     gho = os.environ.get('GITHUB_OUTPUT')
     if gho:
         open(gho, 'a').write(f"picked={len(out)}\n")

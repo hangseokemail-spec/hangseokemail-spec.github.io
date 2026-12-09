@@ -10,7 +10,7 @@
    "card": {"prefix": "x:", "where": "am 소화"}, "use": ["브리프 핫이슈"], "expect_cards_per_day": 5},
   {"id": "hankyung", "name": "한경(유료 A-)", "collect": {"job": "집 컴퓨터 예약 18:13", "nd_raw": "hankyung_evening.json", "nd_prev_day": true, "count": "articles", "every_h": 24},
    "card": {"prefix": "hk", "where": "am 소화"}, "use": ["브리프 핫이슈"], "expect_cards_per_day": 1},
-  {"id": "reports", "name": "증권사·대학 리포트(리포트함·getfeed·네이버 리서치)", "collect": {"job": "feed-reports 매시·tg-getfeed·core-reports·report-univ", "ledger_kind": "report", "every_h": 24},
+  {"id": "reports", "name": "증권사·대학 리포트(리포트함·getfeed·네이버 리서치)", "collect": {"job": "feed-reports 매시·tg-getfeed·core-reports·report-univ(4판: 서버 보관만 → report-pick이 국내·글로벌 판정 후 최대 4편)", "ledger_kind": "report", "every_h": 24},
    "card": {"prefix": "report:", "where": "서버 report-card(하루 10편, 20쪽↑·미국) → pm 소화가 옮겨 적음"}, "use": ["브리프 Lens", "석코노미 인뎁스", "논리 장부"], "expect_cards_per_day": 3},
   {"id": "blogs", "name": "이웃 블로그 6곳(메르·성상현·오일전문가·이그전·군포금융치료센터·농구천재)", "collect": {"job": "feed-blogs 04:30·12:10·18:10·22:10", "ledger_kind": "blog", "tier": "neighbor_blog", "every_h": 72},
    "card": {"prefix": "blog:", "where": "am·pm 소화 첫머리(feed_blogs.py pending)"}, "use": ["브리프 핫이슈·Lens", "석코노미"], "expect_cards_per_day": 0.5},

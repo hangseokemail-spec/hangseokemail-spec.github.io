@@ -11,8 +11,11 @@
   python3 core/reports/card.py --ledger <seoks-ledger> --import           # B·누구든 쓴 카드 검사·색인, 카드가 생긴 src 글은 지움
   python3 core/reports/card.py --ledger <seoks-ledger> --check            # 할 일 없으면 0(skip_if)
 
+4판(12/9 19:13 석스님 "리포트도 좋은게 많은데 너무 짧게 지나가서 그 정수를 다 못 받는거 같아서 아까울때가 있어. 좀 더 깊이 있게 그 리포트의 논리를
+  전달해줘. 많이 안해도 되니까"): 하루 최대 4편이라 4편 모두 judge 등급이 끝까지 읽고, 카드에 논리 전개(flow)·핵심 도표·숨은 전제·미국 투자 함의를 더한다.
+  카드마다 읽기 좋은 '해설' 문서(구글 문서)를 리포트함 PDF 바로 옆에 둔다 — 이름 `<PDF 이름> (해설)`. 비공개(석스님 드라이브)라 공개 화면 규칙과 따로.
 읽는 사람 나누기(daily)
-  중요도 상위 3편 → Claude API judge 등급(core/models/roles.json — '전략실이 직접' 몫, 구독 A 사용량을 쓰지 않음)
+  (3판) 중요도 상위 3편 → Claude API judge 등급(core/models/roles.json — '전략실이 직접' 몫, 구독 A 사용량을 쓰지 않음)
   나머지 7편     → 제미나이(agy 구독, 원문 파일을 작업 폴더에 두고 읽힘) → 안 되면 Gemini API → 그래도 안 되면 Claude API work 등급
   밀린 것(backlog) → 계정 B(core/b/inbox 일감, 같은 틀로 카드를 써서 reports/cards/에)
 카드(비공개 seoks-ledger reports/cards/<YYYY-MM>/<id>.json) — 틀은 SYS_CARD. 숫자는 코드가 원문에서 찾아 맞는지 표시(verified), 못 찾으면 뺀다.
@@ -30,7 +33,7 @@ TODAY = NOW.strftime('%Y-%m-%d')
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 RUNS = os.path.join(HUB, 'core', 'reports', 'api', 'runs')
 DAY_CAP, MONTH_CAP = 6.0, 120.0
-CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '3'))
+CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '4'))   # 4판: 하루 최대 4편 모두 judge
 MAX_CHARS = 140000      # 원문 글 상한(약 100쪽) — 넘으면 앞 70%·뒤 30%를 남김(결론·전망이 뒤에 있어서)
 
 SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사람이 원문을 다시 읽지 않아도 되게 '리포트 카드'를 만드는 분석가다.
@@ -42,13 +45,18 @@ SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사
 - 원문 문장을 옮기지 않는다 — 한국어로 다시 쓴다(인용이 꼭 필요하면 15단어 미만, quote 칸에만).
 - 한다체. 회사·지표 이름은 한국어(티커 병기 가능).
 - 미국 시장·미국 기업에 닿는 내용을 먼저. 국내 내용은 미국과 이어질 때만.
+- 짧게 거죽만 남기지 않는다. flow는 리포트를 처음부터 끝까지 따라가며 '왜 그렇게 말하는지'를 근거와 함께 풀어, 원문을 안 읽은 사람이 논리를 그대로 따라올 수 있게 쓴다.
 
 출력: JSON 하나만
 {
  "thesis": "이 리포트가 결국 말하는 것 — 완결된 한 문장(제목 되풀이 금지)",
  "why_now": "왜 지금 이 말을 하나(촉발 사건·데이터) 한 문장",
+ "flow": [{"head": "소제목(이 리포트 논리의 한 마디)", "body": "3~6문장 — 리포트가 이 대목에서 무엇을 보이고 어떤 근거로 다음 대목으로 넘어가는지, 원문을 다시 안 읽어도 되게 우리 말로", "nums": ["n2","n5"]}],   // 4~7개, 리포트 논리 순서대로
  "chain": [{"step": "인과 고리 한 단계(원인→결과)", "nums": ["n1","n3"]}],          // 3~6단계, 숫자 id로 근거를 단다
- "nums": [{"id":"n1","what":"무엇","value":"원문 표기 그대로의 숫자(예 1,250 / 38.5)","unit":"억달러|%|배|…","period":"2026E|3Q26|2027년|…","kind":"actual|estimate|target","p":12,"ko":"한국어 한 문장"}],   // 8~15개, 결론을 받치는 것 위주
+ "exhibits": [{"what": "핵심 도표·표 이름", "p": 14, "takeaway": "그 도표가 보여 주는 것 한두 문장(숫자 포함)"}],   // 2~4개, 논리를 받치는 것만
+ "assumptions": ["이 논리가 말없이 깔고 있는 전제 — 2~3개"],
+ "us_take": [{"who": "미국 종목·업종·지표(티커 병기)", "so": "이 리포트 논리대로면 어떻게 되나 한 문장", "watch": "확인할 지표·시점"}],   // 2~4개
+ "nums": [{"id":"n1","what":"무엇","value":"원문 표기 그대로의 숫자(예 1,250 / 38.5)","unit":"억달러|%|배|…","period":"2026E|3Q26|2027년|…","kind":"actual|estimate|target","p":12,"ko":"한국어 한 문장"}],   // 12~25개, 결론을 받치는 것 위주
  "calls": [{"what":"검증 가능한 예측","target":"수치·방향","by":"기한(YYYY-MM 또는 분기)","nums":["n4"]}],   // 날짜·숫자가 있는 예측만, 없으면 []
  "vs_consensus": "시장 통념·컨센서스와 다른 점 한두 문장(없으면 '같음' + 이유)",
  "counter": "이 논리가 틀리려면 무엇이 보여야 하나 — 지표·문턱으로",
@@ -116,7 +124,7 @@ def verify(card, txt):
     ids = {n.get('id') for n in keep}
     for c in card.get('chain') or []:
         c['nums'] = [x for x in c.get('nums') or [] if x in ids]
-    for c in card.get('calls') or []:
+    for c in (card.get('calls') or []) + (card.get('flow') or []):
         c['nums'] = [x for x in c.get('nums') or [] if x in ids]
     card['check'] = {'nums_ok': len(keep), 'nums_dropped': drop, 'ok': len(keep) >= 3 and bool(card.get('thesis'))}
     return card
@@ -225,11 +233,85 @@ def make_card(meta, txt, reader):
     return None, who
 
 
+def _e(x):
+    import html as H
+    return H.escape(str(x or ''))
+
+
+def doc_html(card):
+    """카드 → 읽기 좋은 해설 문서(HTML → 드라이브가 구글 문서로 바꿈). 확인된 숫자만, 원문 문장은 옮기지 않음."""
+    nums = {n.get('id'): n for n in card.get('nums') or []}
+
+    def refs(ids):
+        xs = [nums[i] for i in ids or [] if i in nums]
+        return ('<br><small>근거: ' + ' · '.join(f"{_e(n.get('what'))} {_e(n.get('value'))}{_e(n.get('unit'))}"
+                                               f"({_e(n.get('period'))}, p{_e(n.get('p'))})" for n in xs) + '</small>') if xs else ''
+    st = card.get('stance') or {}
+    h = [f"<h1>{_e(card.get('title'))}</h1>",
+         f"<p><small>{_e(card.get('broker'))} · {_e(card.get('date'))} · {_e(card.get('pages'))}쪽 · 읽은 모델 {_e(card.get('reader'))} · "
+         f"확인된 숫자 {len(nums)}개</small></p>",
+         f"<h2>한 줄 결론</h2><p><b>{_e(card.get('thesis'))}</b></p>",
+         f"<p>왜 지금: {_e(card.get('why_now'))}</p>"]
+    if st:
+        h.append(f"<p>입장: {_e(st.get('view'))} — {_e(st.get('on'))}</p>")
+    if card.get('flow'):
+        h.append('<h2>논리 전개 — 리포트를 따라가며</h2>')
+        for i, f in enumerate(card['flow'], 1):
+            h.append(f"<h3>{i}. {_e(f.get('head'))}</h3><p>{_e(f.get('body'))}{refs(f.get('nums'))}</p>")
+    if card.get('chain'):
+        h.append('<h2>인과 사슬</h2><ol>' + ''.join(f"<li>{_e(c.get('step'))}{refs(c.get('nums'))}</li>" for c in card['chain']) + '</ol>')
+    if card.get('exhibits'):
+        h.append('<h2>핵심 도표</h2><ul>' + ''.join(f"<li><b>{_e(x.get('what'))}</b> (p{_e(x.get('p'))}) — {_e(x.get('takeaway'))}</li>"
+                                                for x in card['exhibits']) + '</ul>')
+    if nums:
+        h.append('<h2>숫자 (원문 대조 확인)</h2><table border="1" cellpadding="4"><tr><th>무엇</th><th>값</th><th>시점</th><th>종류</th><th>쪽</th></tr>'
+                 + ''.join(f"<tr><td>{_e(n.get('what'))}</td><td>{_e(n.get('value'))} {_e(n.get('unit'))}</td><td>{_e(n.get('period'))}</td>"
+                           f"<td>{ {'actual': '실적', 'estimate': '전망', 'target': '목표'}.get(n.get('kind'), _e(n.get('kind'))) }</td><td>{_e(n.get('p'))}</td></tr>"
+                           for n in nums.values()) + '</table>')
+    h.append(f"<h2>시장 생각과 다른 점</h2><p>{_e(card.get('vs_consensus'))}</p>")
+    if card.get('assumptions'):
+        h.append('<h2>숨은 전제</h2><ul>' + ''.join(f'<li>{_e(x)}</li>' for x in card['assumptions']) + '</ul>')
+    h.append(f"<h2>틀리려면 무엇이 보여야 하나</h2><p>{_e(card.get('counter'))}</p>")
+    if card.get('risks'):
+        h.append('<h2>리포트가 든 위험</h2><ul>' + ''.join(f'<li>{_e(x)}</li>' for x in card['risks']) + '</ul>')
+    if card.get('calls'):
+        h.append('<h2>검증할 예측</h2><ul>' + ''.join(f"<li>{_e(c.get('what'))} — {_e(c.get('target'))} (기한 {_e(c.get('by'))})</li>"
+                                                for c in card['calls']) + '</ul>')
+    if card.get('us_take'):
+        h.append('<h2>미국 주식으로 옮기면</h2><ul>' + ''.join(f"<li><b>{_e(x.get('who'))}</b>: {_e(x.get('so'))} — 볼 것: {_e(x.get('watch'))}</li>"
+                                                     for x in card['us_take']) + '</ul>')
+    h.append(f"<p><small>근거의 단단함: {_e(card.get('grade_note'))}<br>원문: 리포트함 {_e(card.get('drive'))}</small></p>")
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + '\n'.join(h) + '</body></html>'
+
+
+def put_doc(card):
+    """해설 문서를 리포트함 PDF 옆에 구글 문서로(rclone html 가져오기). 실패해도 카드는 그대로 — 이름 또는 None."""
+    try:
+        import drive
+        if not drive.remote()[0]:
+            return None
+        base = str(card.get('drive') or '')
+        base = base.split('/')[-1] if base and not base.startswith('dup:') and base != 'None' else drive.drive_name(card.get('date'), card.get('broker'), card.get('title'))
+        name = os.path.splitext(base)[0] + ' (해설)'
+        work = tempfile.mkdtemp(prefix='doc-')
+        f = os.path.join(work, name + '.html')
+        open(f, 'w', encoding='utf-8').write(doc_html(card))
+        r = drive.rclone(['copyto', f, '@R:' + name + '.html'], extra=['--drive-import-formats', 'html'])
+        shutil.rmtree(work, ignore_errors=True)
+        if r.returncode != 0:
+            print('  해설 문서 올리기 실패', drive.err(r)); return None
+        return name
+    except Exception as e:  # noqa: BLE001
+        print('  해설 문서 실패', type(e).__name__); return None
+
+
 def finish(ledger, meta, card, who, txt):
     card = verify(card, txt)
     card.update({'id': meta['id'], 'title': meta.get('title'), 'broker': meta.get('broker'), 'date': meta.get('date'), 'pages': meta.get('pages'),
                  'axis': meta.get('axis'), 'us': meta.get('us'), 'speakers': meta.get('speakers', []), 'drive': meta.get('drive'),
                  'url': meta.get('url'), 'reader': who, 'made_at': NOW.isoformat(timespec='minutes')})
+    if card.get('check', {}).get('ok') and os.environ.get('CARD_DOC', '1') == '1':
+        card['doc'] = put_doc(card)
     jsave(card_path(ledger, meta['id']), card)
     index_add(ledger, card)
     return card

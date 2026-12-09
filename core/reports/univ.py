@@ -6,8 +6,9 @@
 - 서울대 SMIC       http://snusmic.com/research/ — 사이트가 자바스크립트 쿠키 확인(봇 차단)을 걸어 두어 이 코드는 읽지 않는다.
   우회하지 않는다. 석스님 컴퓨터 브라우저(Claude in Chrome)로 받거나 석스님이 리포트함에 넣는다.
 
-새 글의 PDF를 받아 리포트함 바로 아래에 `YYYYMMDD_<학회>_<제목>.pdf`로 올린다(drive.Box — 같은 md5는 안 올림).
-그다음 feed-reports가 사건 장부로, 소화(RUN-digest 2절 거르기: 20쪽↑·미국 기준·시기)가 고른다. 지우지 않는다.
+4판(12/9 19:13 석스님 "국내용이면 아예 모으지 마"): 새 글의 PDF를 리포트함에 바로 올리지 않고 서버 share/reports/univ/에 받아 두기만 한다.
+하루 1~4편 문(daily10.py — 코드 거르기 + 앞 3쪽 국내·글로벌 판정)이 증권사 리포트와 같이 고르고, 고른 것만 리포트함에 올린다.
+(옛 3판: 리포트함 바로 아래에 `YYYYMMDD_<학회>_<제목>.pdf` — 국내 종목 보고서가 대부분이라 쓰이지 못하고 쌓였다.)
 본 글은 장부 reports/univ/index.json(학회·글 키 → 날짜·제목·쪽수·드라이브 이름).
 
     python3 core/reports/univ.py --ledger <seoks-ledger> [--since-days 90] [--dry]
@@ -102,7 +103,7 @@ def main():
             items += fn()
         except Exception as e:  # 한 곳이 막혀도 다른 곳은 받는다
             errs.append(f'{fn.__name__}: {type(e).__name__} {str(e)[:120]}')
-    box = drive.Box(a.ledger, 'univ') if not a.dry else None
+    store = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
     up = 0
     for it in items:
         if it['key'] in idx['seen'] or (it.get('date') and it['date'] < cut):
@@ -117,27 +118,25 @@ def main():
                 continue
             if it.get('date') and it['date'] < cut:
                 continue
-            with tempfile.TemporaryDirectory() as td:
-                f = os.path.join(td, 'r.pdf')
-                open(f, 'wb').write(get(pdf, binary=True, timeout=120))
-                pg = pages_of(f)
-                title = (it.get('name') + ' ' if it.get('name') and it['name'] not in it['title'] else '') + it['title']
-                name = drive.drive_name(it.get('date'), it['club'], title)
-                dest = box.put(f, name, it['club'], key=it['key'], meta={'broker': it['club'], 'pages': pg, 'url': it['url']})
-            if dest is None:
-                errs.append(f"{it['key']}: 드라이브 올리기 실패/연결 없음")
-                continue
+            rel = os.path.join('univ', NOW.strftime('%Y-%m'), re.sub(r'\W', '_', it['key']) + '.pdf')
+            f = os.path.join(store, rel)
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            open(f, 'wb').write(get(pdf, binary=True, timeout=120))
+            pg = pages_of(f)
+            title = (it.get('name') + ' ' if it.get('name') and it['name'] not in it['title'] else '') + it['title']
+            if pg < 20:   # 20쪽 미만은 문에 들 수 없으니 보관하지 않음
+                os.remove(f); rel = None
             idx['seen'][it['key']] = {'at': NOW.strftime('%Y-%m-%d %H:%M'), 'club': it['club'], 'date': it.get('date'),
-                                      'title': title, 'pages': pg, 'drive': dest, 'url': it['url']}
+                                      'title': title, 'pages': pg, 'server_pdf': rel, 'url': it['url']}
             up += 1
         except Exception as e:
             errs.append(f"{it['key']}: {type(e).__name__} {str(e)[:120]}")
     if not a.dry:
         os.makedirs(os.path.dirname(ip), exist_ok=True)
         idx['at'] = NOW.isoformat(timespec='minutes')
-        idx['last'] = {'listed': len(items), 'uploaded': up, 'errors': errs[:20]}
+        idx['last'] = {'listed': len(items), 'kept': up, 'errors': errs[:20]}
         json.dump(idx, open(ip, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'대학 리서치: 목록 {len(items)} · 올림 {up} · 문제 {len(errs)}')
+    print(f'대학 리서치: 목록 {len(items)} · 서버에 받아 둠 {up}(고르기는 report-pick) · 문제 {len(errs)}')
     for e in errs:
         print('  ', e)
     return 0

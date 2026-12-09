@@ -5087,7 +5087,7 @@
    "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 80,
    "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
-   "note": "2026-12-08 석스님 \"snusmic·starskku·kuvic 이 3곳도 좋은 리포트들 나오는 곳이니 반영할것들 반영해주면 되\" — 성균관대 STAR 게시판·고려대 KUVIC 목록의 새 글 PDF를 리포트함에 YYYYMMDD_<학회>_<제목>.pdf로(drive.Box, 같은 md5 안 올림, 지우지 않음). 처음엔 90일 안 글만. 서울대 SMIC는 사이트가 자바스크립트 쿠키 확인(봇 차단)이라 코드로 읽지 않음(우회 안 함). 그 뒤 feed-reports가 사건으로, 소화 pm이 거르기(20쪽↑·미국 기준·시기)로 고름. 하루 두 번(09:20·17:20 — 소화 pm 18:50 앞).",
+   "note": "2026-12-08 석스님 \"snusmic·starskku·kuvic 이 3곳도 좋은 리포트들 나오는 곳이니 반영할것들 반영해주면 되\" — 성균관대 STAR 게시판·고려대 KUVIC 목록의 새 글 PDF를 리포트함에 YYYYMMDD_<학회>_<제목>.pdf로(drive.Box, 같은 md5 안 올림, 지우지 않음). 처음엔 90일 안 글만. 서울대 SMIC는 사이트가 자바스크립트 쿠키 확인(봇 차단)이라 코드로 읽지 않음(우회 안 함). 그 뒤 feed-reports가 사건으로, 소화 pm이 거르기(20쪽↑·미국 기준·시기)로 고름. 하루 두 번(09:20·17:20 — 소화 pm 18:50 앞). · 4판(12/9): 리포트함에 바로 올리지 않고 서버 share/reports/univ/에 받아 두기만 — report-pick이 같은 선별로 고름",
    "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)"
   },
   {
@@ -8904,10 +8904,11 @@
    "env_opt": [
     "GDRIVE_RCLONE_TOKEN",
     "GDRIVE_CLIENT_ID",
-    "GDRIVE_CLIENT_SECRET"
+    "GDRIVE_CLIENT_SECRET",
+    "ANTHROPIC_API_KEY"
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/reports/daily10.py\" --ledger . --n 10 --days 2"
+    "python3 \"$RUNNER_HUB/core/reports/daily10.py\" --ledger . --n 4 --days 2"
    ],
    "timeout_min": 45,
    "nice": 15,
@@ -8918,11 +8919,11 @@
      "reports/daily10",
      "reports/drive"
     ],
-    "message": "하루 10편 {kst_date} {kst_hm} — 고름 {out:picked|0}편(서버 report-pick)",
+    "message": "하루 1~4편 {kst_date} {kst_hm} — 고름 {out:picked|0}편(서버 report-pick)",
     "always": true
    },
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함)"
+   "note": "O-hq-리포트10(12/8 19:01 석스님 \"20페이지 이상되는 미국을 설명하는 것만 10편정도 받아.. 주말 포함해서 매일 10개.. 한번 받은거 또 받아서 2번 쓰는일 없게\"): core/reports/daily10.py — 네이버·텔레그램 후보·한경 컨센서스·대기열에서 20쪽↑·미국 점수 16↑·정기물 아님, 관심 축 7·그 밖 3, 증권사·축 3편까지. 고른 10편만 드라이브 리포트함에, 전문 글은 서버 share/reports/text. 주말은 대기열에서. 매일 21:40(13~21시 heavy 피함) · 4판(12/9 19:13 석스님 \"하루 10개까지 하지 말고.. 1~4개 정도까지만 … 국내용이면 아예 모으지 마\"): --n 4, 코드 거르기 + 앞 3쪽 국내·글로벌 판정(work 등급) 통과·깊이 3↑만, 대학 리서치도 이 문으로"
   },
   {
    "name": "report-card",
@@ -8978,7 +8979,7 @@
      "paths": [
       "reports/cards"
      ],
-     "message": "리포트 카드 {kst_date} {kst_hm}(서버 — 상위 3 Claude·나머지 제미나이)",
+     "message": "리포트 카드 {kst_date} {kst_hm}(서버 — 최대 4편 모두 Claude judge·해설 문서)",
      "always": true
     },
     {
