@@ -65,6 +65,20 @@
      "quote": "",
      "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
      "status": "넣음"
+    },
+    "fred:DGS10": {
+     "value": 5.07,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
+    },
+    "fred:DGS2": {
+     "value": 4.86,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
     }
    }
   },
@@ -77,6 +91,20 @@
      "quote": "",
      "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
      "status": "넣음"
+    },
+    "fred:DGS10": {
+     "value": 5.08,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
+    },
+    "fred:DGS2": {
+     "value": 4.86,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
     }
    }
   },
@@ -89,6 +117,20 @@
      "quote": "",
      "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
      "status": "넣음"
+    },
+    "fred:DGS10": {
+     "value": 5.01,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
+    },
+    "fred:DGS2": {
+     "value": 4.79,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
     }
    }
   },
@@ -101,10 +143,24 @@
      "quote": "",
      "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
      "status": "넣음"
+    },
+    "fred:DGS10": {
+     "value": 5.01,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
+    },
+    "fred:DGS2": {
+     "value": 4.79,
+     "host": "home.treasury.gov",
+     "why": "장부에 이미 있음(FRED 등)",
+     "at": "2026-12-09T12:41+09:00",
+     "status": "이미 있음"
     }
    }
   }
  },
- "updated": "2026-12-09T08:46+09:00",
- "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·제미나이 답의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
+ "updated": "2026-12-09T12:41+09:00",
+ "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·받은 값의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
 }
