@@ -45,8 +45,10 @@
 ### 2-3. 증권사 자체 사이트
 | 증권사 | 상태 | 대안 |
 |---|---|---|
-| 미래에셋 | **서울 서버에서 원문 PDF 받기 됨(11/29 17:41 시험, 200·PDF)**. 원문 PDF는 공개(`securities.miraeasset.com/bbs/maildownload/…`, 로그인 없음). 게시판 목록(`bbs/board/message/list.do?categoryId=1539`)이 해외 자동 접속에 빈 화면 | 서울 서버에서 시험 → 안 되면 선생님 PC Claude 앱 브라우저(로그인 불필요, 수집 시각에 PC만 켜져 있으면 됨) |
-| 삼성 | `samsungpop.com` 원문 PDF가 해외 접속에 410 → **서울 서버에서는 받기 됨(11/29 17:41, 200·PDF)**. 새 호 목록 화면은 아직 못 찾음(`?MENU_CODE=…`는 안내 화면으로 넘어감) | 최신 호 주소를 찾는 길만 남음 — 선생님이 보시는 목록 주소를 받으면 붙임 |
+| 미래에셋 | **12/9 붙음 — feeds.json `mirae-global`(해외기업 categoryId=1531)·`mirae-industry`(1535)·`mirae-strategy`(1539), 목록 쪽 `javascript:downConfirm` 안 `/bbs/download/<n>.pdf` (EUC-KR)**. 서울 서버에서 원문 PDF 받기 됨(11/29 17:41 시험, 200·PDF). 원문 PDF는 공개(`securities.miraeasset.com/bbs/maildownload/…`, 로그인 없음). 게시판 목록(`bbs/board/message/list.do?categoryId=1539`)이 해외 자동 접속에 빈 화면 | 서울 서버에서 시험 → 안 되면 선생님 PC Claude 앱 브라우저(로그인 불필요, 수집 시각에 PC만 켜져 있으면 됨) |
+| 삼성 | 12/9 20:15 시험 때 사이트 전체 '긴급 점검' 화면 — feeds.json `samsung-global` status find 그대로(다음 회차 다시). `samsungpop.com` 원문 PDF가 해외 접속에 410 → **서울 서버에서는 받기 됨(11/29 17:41, 200·PDF)**. 새 호 목록 화면은 아직 못 찾음(`?MENU_CODE=…`는 안내 화면으로 넘어감) | 최신 호 주소를 찾는 길만 남음 — 선생님이 보시는 목록 주소를 받으면 붙임 |
+| 하나 | **12/9 붙음 — feeds.json `hana-gstrategy`·`hana-gindustry`·`hana-gcompany`(`hanaw.com …list.cmd?pid=8&cid=1~3`, `download.cmd?bbsSeq=…`)** | — |
+| 한투·KB·키움·NH·신한 | 12/9 시험: 한투 원문은 로그인, KB·키움·신한은 목록이 자바스크립트로만, NH는 서울 서버 접속 안 됨 — feeds.json에 off로 까닭만(우회 안 함, 네이버로 들어오는 것만 씀) | — |
 | 신한금융 아카이브 | `shinhangroup.com/kr/archive/business/detail/1008` 참신한 자산전략 요약 공개 | 네이버로 충분 |
 
 ### 2-4. 텔레그램
@@ -92,7 +94,8 @@
 - 지메일 「석스-리서치」 — 시킹알파 워치리스트 Seoks Research(세 축 대표 13종목)·Wall Street Breakfast·FactSet·야데니 QuickTakes, 필터로 자동 보관·읽음, 기존 「시킹 알파」 라벨도 저녁 소화가 읽음, 2026-12-07
 
 ### 2-9. 고정 원천 틀 (12/9 석스님 "틀이 잡히면 거기서 지속적으로 얻으면 될것 같아. 지금처럼 뭐 할때마다 사방을 찾는게 아니라")
-- 원천 목록은 `core/reports/feeds.json` 한 곳 — 연준(베이지북·통화정책·금융안정)·BIS 분기·EIA 단기 에너지 전망·JP모건 Guide to the Markets, 미래에셋 해외주식(시험), 삼성증권(목록 주소 찾는 중). 서버 `report-feeds`(20:50)가 새 원문만 받아 두고 `report-pick`이 같은 선별로 고른다. 붙었는지는 seoks-ledger `reports/feeds/probe.json`. 원천 늘리기·등급 매기기는 계정 B 일감 `core/b/inbox/20261209-1945-…`.
+- 원천 목록은 `core/reports/feeds.json` 한 곳 — 연준(베이지북·통화정책·금융안정)·BIS 분기·EIA 단기 에너지 전망·JP모건 Guide to the Markets·ECB(Economic Bulletin·금융안정)·뱅가드 VEMO·SSGA 섹터 차트 팩(시험), 미래에셋 3칸·하나 3칸(12/9 붙음), 삼성증권(점검 중 — find). 꺼 둔 것(까닭은 칸 `why`): IMF·CBO·IEA(403 봇 차단)·블랙록(동의 화면)·세계은행 GEP(최신 호 순서 보장 안 됨)·한투·KB·키움·NH·신한.
+- **월 등급(12/9 B 설계)**: `core/reports/feeds_grade.py`(토큰 0) — 원천별 받음·선별 통과·고름·좋은 카드·쓰임·실패를 세어 A(몫 `per_run` +1)·B·C(끔)로, 장부 `reports/feeds/grade.json`. 새 원천은 찾으러 다니지 않고 feeds.json `status: probe`로만 들어온다. 설계 `core/b/results/20261210/리포트원천-지속설계.md`. 서버 `report-feeds`(20:50)가 새 원문만 받아 두고 `report-pick`이 같은 선별로 고른다. 붙었는지는 seoks-ledger `reports/feeds/probe.json`. 원천 늘리기·등급 매기기는 계정 B 일감 `core/b/inbox/20261209-1945-…`.
 
 ## 3. 못 쓰는 것
 - 깃허브 Actions(11/28부터 안 씀 — 모든 정기 작업은 아마존 서버 `core/runner/jobs.json`).

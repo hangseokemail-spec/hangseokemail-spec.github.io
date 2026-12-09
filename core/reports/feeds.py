@@ -9,7 +9,7 @@
   리포트함에는 올리지 않는다 — report-pick(daily10.py from_feeds)이 같은 선별(코드 → 앞 3쪽 판정 → 하루 1~2편)로 고른다.
 - kind: html(목록 쪽 → PDF 링크, follow_re면 한 단계 더) · fixed(고정 주소 PDF — md5가 바뀌면 새 호) · rss(항목 링크에서 PDF).
 - 원천마다 결과(찾은 링크 수·새로 받음·실패 까닭)를 reports/feeds/probe.json에 남긴다 — status probe·find 원천이 붙는지 여기서 본다.
-- 예의: 같은 곳 요청 사이 3초, 원천당 한 회 새 원문 3편까지, 처음 보는 원천은 가장 최근 2편만(옛 호를 한꺼번에 받지 않음).
+- 예의: 같은 곳 요청 사이 3초, 원천당 한 회 새 원문 3편까지(원천 칸 per_run이 있으면 그만큼 — 월 등급이 정함), 처음 보는 원천은 가장 최근 2편만(옛 호를 한꺼번에 받지 않음).
 """
 import argparse, datetime as dt, hashlib, html, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
@@ -66,11 +66,18 @@ def links(page, base, pattern):
     """쪽 안 href·src에서 pattern에 맞는 주소(절대 주소, 나온 순서, 중복 없이)와 그 링크 글자."""
     rx = re.compile(pattern)
     out = {}
-    for m in re.finditer(r'<a\b[^>]*?href\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</a>', page, re.S | re.I):
-        href = html.unescape(m.group(1))
-        if rx.search(href):
-            u = urllib.parse.urljoin(base, href)
-            out.setdefault(u, re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(m.group(2)))).strip()[:160])
+    for m in re.finditer(r'<a\b([^>]*?)href\s*=\s*(["\'])(.*?)\2([^>]*)>(.*?)</a>', page, re.S | re.I):
+        href = html.unescape(m.group(3))
+        hit = rx.search(href)
+        if hit:
+            # javascript:downConfirm('…pdf') 같은 href는 맞은 부분만 주소로(미래에셋 12/9 시험)
+            u = urllib.parse.urljoin(base, hit.group(0) if href.lower().startswith('javascript') else href)
+            text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(m.group(5)))).strip()
+            if not text:   # 그림 단추면 title 속성(예 "20261209_Market Issue.pdf(새창열기)")
+                t = re.search(r'title\s*=\s*["\']([^"\']+)', m.group(1) + m.group(4))
+                text = html.unescape(t.group(1)).strip() if t else ''
+            text = re.sub(r'\.pdf\b.*$', '', text, flags=re.I | re.S).strip()   # "…pdf(새창열림)" 꼬리 떼기
+            out.setdefault(u, text[:160])
     for m in rx.finditer(page):   # a 태그 밖(스크립트·JSON)에 든 주소도
         u = urllib.parse.urljoin(base, html.unescape(m.group(0)))
         out.setdefault(u, '')
@@ -116,10 +123,12 @@ def run(src, idx, probe):
     except Exception as e:  # noqa: BLE001
         st['error'] = f'{type(e).__name__}: {str(e)[:160]}'
         return st
+    # 새 것부터 — 연준 베이지북처럼 쪽이 옛 호부터 늘어놓는 원천이 있음(12/9 시험: 1월·3월 호를 먼저 집음). 날짜 없는 건 받은 날로 보고 앞에
+    cands = sorted(cands, key=lambda c: date_of(c[0] + ' ' + (c[1] or '')), reverse=True)
     st['found'] = len(cands)
     st['sample'] = [u for u, _ in cands[:3]]
     seen_src = [k for k, v in idx.items() if v.get('src') == src['id']]
-    limit = FIRST_N if not seen_src else PER_SRC
+    limit = FIRST_N if not seen_src else int(src.get('per_run') or PER_SRC)   # per_run = 등급(feeds_grade.py)이 늘리는 몫
     for u, text in cands:
         if st['new'] >= limit:
             break
@@ -145,7 +154,8 @@ def run(src, idx, probe):
         os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, 'wb').write(b)
         pg = pages_of(f)
-        d = date_of(u) if src.get('kind') != 'fixed' else TODAY
+        # date_from fetch: 주소 숫자가 날짜가 아닌 원천(ECB eb202606 = 2026년 6호)은 받은 날로
+        d = date_of(u + ' ' + (text or '')) if src.get('kind') != 'fixed' and src.get('date_from') != 'fetch' else TODAY
         t = text or pdf_title(f) or f"{src['title']} {d[:7]}"
         idx[key] = {'src': src['id'], 'org': src['org'], 'title': f"{src['title']} — {t}" if src['title'] not in t else t, 'date': d,
                     'pages': pg, 'url': u, 'server_pdf': rel, 'md5': md5, 'global': bool(src.get('global')),

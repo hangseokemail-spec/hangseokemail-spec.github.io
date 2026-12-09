@@ -425,8 +425,9 @@ def cmd_daily(a):
     picks = todo_daily(a.ledger)
     if not picks:
         print('카드 만들 리포트 없음'); return
-    order = sorted(picks, key=importance, reverse=True)
-    n_ok = 0
+    to_b = {x['id'] for x in jload(os.path.join(a.ledger, 'reports', 'cards', 'backlog.json'), {}).get('items', []) if x.get('handoff')}
+    order = sorted([p for p in picks if p['id'] not in to_b], key=importance, reverse=True)   # 이미 B로 넘긴 편은 다시 안 읽음
+    n_ok, handed = 0, []
     for i, meta in enumerate(order):
         tp = os.path.join(STORE, meta.get('text') or '')
         if not meta.get('text') or not os.path.exists(tp):
@@ -440,14 +441,59 @@ def cmd_daily(a):
             reader = 'claude' if i < CLAUDE_N else 'gemini'
             card, who = make_card(meta, txt, reader)
             if not card:
-                print(f"  {meta['id']}: 카드 실패 — {who}"); continue
+                print(f"  {meta['id']}: 카드 실패 — {who} → 계정 B 몫으로 넘김")
+                hand_b(a.ledger, meta, txt, who, handed)
+                continue
             c = finish(a.ledger, meta, card, who, txt)
             good = True
         finally:
             own_end(meta['id'], good)
         n_ok += 1
         print(f"  {meta['id']} [{who}] 숫자 {c['check']['nums_ok']}개 확인 · {str(c.get('thesis'))[:60]}")
-    print(f'카드 {n_ok}/{len(picks)}장')
+    print(f'카드 {n_ok}/{len(picks)}장' + (f' · 계정 B로 넘김 {len(handed)}편' if handed else ''))
+    if handed:
+        b_letter(handed)
+
+
+def hand_b(ledger, meta, txt, why, handed):
+    """오늘 몫 넘김(12/9 석스님 19:42 "이런 리포트 읽어서 카드 만들고 하는건 계정 b도 시켜") — 제미나이·Claude API가 모두 실패했거나
+    리포트 API 몫(하루 DAY_CAP)이 찬 편은 --export-backlog와 같은 틀로 원문 글을 reports/cards/src/에 두고 backlog.json에 who B로 적는다.
+    카드는 B가 같은 SYS_CARD 틀로 써서 reports/cards/<YYYY-MM>/<id>.json에(서버 report-card-import가 대조·색인). 같은 id는 한 번만."""
+    D = os.path.join(ledger, 'reports', 'cards', 'src')
+    os.makedirs(D, exist_ok=True)
+    mp = os.path.join(ledger, 'reports', 'cards', 'backlog.json')
+    man = jload(mp, {'about': '계정 B가 카드로 만들 밀린 리포트 — src/<id>.txt.gz 원문 글, 카드는 reports/cards/<YYYY-MM>/<id>.json', 'items': []})
+    if any(x['id'] == meta['id'] for x in man['items']):
+        return
+    with gzip.open(os.path.join(D, meta['id'] + '.txt.gz'), 'wt', encoding='utf-8') as f:
+        f.write(paged(clip(txt, BACKLOG_CHARS)))
+    man['items'].append({'id': meta['id'], 'key': meta.get('key'), 'title': meta.get('title'), 'broker': meta.get('broker'), 'date': meta.get('date'),
+                         'pages': meta.get('pages'), 'us': meta.get('us'), 'axis': meta.get('axis'), 'speakers': meta.get('speakers', []),
+                         'url': meta.get('url'), 'drive': meta.get('drive'), 'src': f"reports/cards/src/{meta['id']}.txt.gz", 'chars': len(txt),
+                         'status': '대기', 'who': 'B', 'handoff': TODAY, 'handoff_why': str(why)[:120]})
+    man['updated'] = NOW.isoformat(timespec='minutes')
+    jsave(mp, man)
+    handed.append(meta['id'])
+
+
+def b_letter(ids):
+    """허브 core/b/inbox/에 일감 한 장(서버 signal-watch가 B를 깨움). 공개 저장소라 id만 — 제목·내용은 비공개 backlog.json에."""
+    f = os.path.join(HUB, 'core', 'b', 'inbox', f"{NOW:%Y%m%d-%H%M}-리포트카드-넘김.md")
+    if os.path.exists(f):
+        return
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    open(f, 'w', encoding='utf-8').write(f"""# 리포트 카드 오늘 몫 넘김 {len(ids)}편 (서버 report-card — 제미나이·API 실패 또는 리포트 API 몫 상한)
+- 보낸 곳: report-card(서버 코드, 전략실 규칙 12/9 19:42)
+- 받는 곳: b
+- 할 때: 바로
+- 급함: 다음 정기
+- 상한: 웹 검색 0 · 원천 호출 0 · 카드 1장 ≈ B 사용량 3~4%
+- 결과 둘 곳: 카드 = 비공개 seoks-ledger `reports/cards/<YYYY-MM>/<id>.json` · 요약 `core/b/results/{NOW:%Y%m%d}/리포트카드-넘김.md`
+- 할 일: seoks-ledger `reports/cards/backlog.json`에서 아래 id(`who: "B"`, `handoff: "{TODAY}"`)를 `reports/cards/src/<id>.txt.gz` 끝까지 읽고
+  허브 `core/reports/card.py`의 `SYS_CARD` 틀 그대로 카드 한 장씩(`"id"`, `"reader": "claude-b"`). 방법·지킬 것은 `core/b/inbox/done/20261208-1915-밀린리포트-카드.md`와 같다.
+  시작 전 카드 파일이 이미 있으면 건너뛴다(36시간 뒤 서버 report-backlog-gemini가 남은 것을 제미나이로).
+- id: {' · '.join(ids)}
+""")
 
 
 def cmd_export(a):

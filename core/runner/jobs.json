@@ -5096,6 +5096,46 @@
    "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)"
   },
   {
+   "name": "report-feeds-grade",
+   "lane": "slow",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "cron": [
+    "30 21 1 * *"
+   ],
+   "late_ok_min": 720,
+   "cmd": [
+    "python3 core/reports/feeds_grade.py --ledger \"$RUNNER_TMP/ledger\" --days 60 --apply"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "reports/feeds"
+     ],
+     "message": "리포트 원천 월 등급 {kst_date}(서버 report-feeds-grade)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/reports/feeds.json"
+     ],
+     "message": "리포트 원천 월 등급 반영 {kst_date}(서버 — A 몫 늘림·C 끔)"
+    }
+   ],
+   "note": "12/9 석스님 19:42 \"지속적으로 좋은 리포트에서 소스를 가져오는 방법.. 안정적이고.. 좋은 퀄리티,, 경제적 효율성\" — 매달 1일(팩터 순환과 같은 리듬) 원천별 받음·고름·좋은 카드율·실패로 A(per_run+1)·C(off)를 feeds.json에 적음. 토큰 0. 설계 core/b/results/20261210/리포트원천-지속설계.md. 12/9 API 실행기가 넣고 꺼 둠 — 켜기는 전략실",
+   "enabled": false
+  },
+  {
    "name": "report-feeds",
    "lane": "slow",
    "priority": 6,
@@ -9028,7 +9068,8 @@
      "paths": [
       "core/reports/api",
       "core/ops/done",
-      "core/voices"
+      "core/voices",
+      "core/b/inbox"
      ],
      "message": "리포트 카드 비용 기록 {kst_date} {kst_hm}(서버)"
     }
