@@ -536,7 +536,7 @@ def summary_md(reps, bt, em, seok, dates):
     L += ['', '## 4 결정성·경계(가짜 입력)', '', '| 시험 | 결과 | 내용 |', '|---|---|---|']
     L += [f"| {t['test']} | {ok(t['ok'])} | {t['why']} |" for t in bt]
     L += ['', '## 5 비상 모의', '', '```', json.dumps(em, ensure_ascii=False, indent=1)[:3000], '```', '',
-          '## 석코노미 30:70 한 번(12/5 주)', '', '```', json.dumps(seok, ensure_ascii=False, indent=1)[:2000], '```', '',
+          f"## 석코노미 30:70 한 번({'~'.join((seok.get('week') or [SEOK_DAY])[-1:])} 주)", '', '```', json.dumps(seok, ensure_ascii=False, indent=1)[:2000], '```', '',
           '## triage(새 조용한 20자리 대 옛 tscore)', '']
     for r in reps:
         L.append(f"- {r['date']}: {json.dumps(((r['steps'].get('1') or {}).get('triage')), ensure_ascii=False)}")
@@ -596,6 +596,10 @@ def cmd_run(a):
         def ctx_cut(day):
             return cut_ctx(IM.server_ctx(day), cut_time(day, a.cut))
         seok = seokonomy_rank(ledger, ctx_cut)
+        if not seok.get('cards') and dates and max(dates) > SEOK_DAY:   # 12/9 1차·1b: 12/5 주 소화 카드 0장(장부에 그 주 digest/day 없음) → 마지막 판까지 7일로
+            alt = seokonomy_rank(ledger, ctx_cut, day=max(dates))
+            alt['fallback'] = f'{SEOK_DAY} 주 카드 0장 → {max(dates)}까지 7일로 대신'
+            seok = alt
     except Exception as e:  # noqa: BLE001
         seok = {'ran': False, 'why': f'오류 {type(e).__name__}: {e}'}
     md, verdict = summary_md(reps, bt, em, seok, dates)
