@@ -42,7 +42,7 @@ SECTOR_WORDS = (
     ('헬스케어', r'제약|바이오|신약|의료|병원|FDA|임상|비만약|백신|헬스케어|보험사 의료'),
     ('금융', r'은행|금리|국채|채권|대출|신용|보험|증권사|연준|FOMC|달러|환율|부동산|모기지|사모|하이일드'),
     ('소비', r'소비|소매|유통|자동차|전기차|여행|항공권|외식|명품|의류|마트|쇼핑|연말 쇼핑|게임|미디어|스트리밍'),
-    ('산업', r'산업|제조|방산|철강|조선|기계|물류|운송|항공기|건설|인프라|화학|소재|구리|리튬|희토류|광산'),
+    ('산업', r'제조업|방산|철강|조선업|조선사|기계 장비|공작기계|물류|운송|항공기|건설사|화학|구리|리튬|희토류|광산'),
 )
 # 회사 표에 없는 이름(비상장·흔한 별칭) → 의사 티커
 ALIASES = {'오픈AI': 'OPENAI', '오픈에이아이': 'OPENAI', '앤트로픽': 'ANTHROPIC', '스페이스X': 'SPACEX', '스페이스엑스': 'SPACEX',
@@ -51,7 +51,8 @@ ALIASES = {'오픈AI': 'OPENAI', '오픈에이아이': 'OPENAI', '앤트로픽':
            '아마존': 'AMZN', '애플': 'AAPL', '엔비디아': 'NVDA', '테슬라': 'TSLA', '오라클': 'ORCL', '브로드컴': 'AVGO', '마이크론': 'MU',
            'AMD': 'AMD', '인텔': 'INTC', '코어위브': 'CRWV', '팔란티어': 'PLTR', '넷플릭스': 'NFLX', '버크셔': 'BRK-B'}
 MEGA_CAP = 500000.0        # 백만 달러 — 5천억 달러↑ 회사가 주인공이면 파급력 가산
-NUM_TOKEN_RE = re.compile(r'\{\{n\d+\}\}|⟦[^⟧]*⟧|[-+]?\d[\d,]*(?:\.\d+)?\s?(?:%p|%|bp|배|달러|원|pt|포인트|억|조|만)?')
+TOK_ONE_RE = re.compile(r'\{\{n\d+\}\}|⟦[^⟧]*⟧')   # 숫자 자리 토큰 — 늘 숫자 1개, 길이 4자로 셈
+NUM_TOKEN_RE = re.compile(r'[-+]?\d[\d,]*(?:\.\d+)?\s?(?:%p|%|bp|배|달러|원|pt|포인트|억|조|만)?')
 # ⑦ 내부 말 — 독자에게 쓰지 않는다('이 값을 넘으면 경고' 식으로 풀어 쓴다)
 INTERNAL_RE = re.compile(r'문턱|임계(?:값|치)|트리거|발동선|컷오프|z-?점수|백분위\s?\d|pctile|regime|레짐')
 STOP = set('그리고 그러나 하지만 이번 지난 오늘 어제 내일 대한 위한 따른 관련 뉴스 기사 미국 시장 주가 증시 확인 재확인 우려 기대 전망 발표 보도 결국 까지 만에 에서 으로 하다 됐다 했다'.split())
@@ -87,7 +88,7 @@ def companies():
                 t = r[ci['t']]
                 nk = r[ci['name_ko']] if 'name_ko' in ci else None
                 info[t] = {'sector': r[ci['sector']] if 'sector' in ci else None, 'mcap': r[ci['mcap']] if 'mcap' in ci else None}
-                if nk and len(nk) >= 2 and nk not in names:
+                if nk and len(nk) >= 3 and nk not in names:   # 2글자 이름은 일반 낱말과 겹쳐(제미나이 검토) 별칭에만
                     names[nk] = t
             except (IndexError, KeyError, TypeError):
                 continue
@@ -101,10 +102,12 @@ def names_in(text):
     out = []
     for m in C['rx'].finditer(text or ''):
         # 영문 별칭은 낱말 경계에서만('AMD'가 'AMDX'에 걸리지 않게)
+        a, b = m.start(), m.end()
         if re.match(r'[A-Za-z]', m.group(0)):
-            a, b = m.start(), m.end()
             if (a and re.match(r'[A-Za-z0-9]', text[a - 1])) or (b < len(text) and re.match(r'[A-Za-z0-9]', text[b])):
                 continue
+        elif a and re.match(r'[가-힣]', text[a - 1]):   # 한글 이름은 낱말 머리에서만('박스권'의 '박스' 같은 부분 일치 막기)
+            continue
         out.append((m.start(), C['names'][m.group(0)]))
     return out
 
@@ -113,15 +116,15 @@ def lead_of(item):
     """제목 주인공 종목 — 칸 `lead`(티커) > 제목에 맨 먼저 나온 회사 > 카드 `syms` 첫째(slate). 없으면 None."""
     if not isinstance(item, dict):
         return None
-    if item.get('lead'):
-        return str(item['lead']).upper()
+    if 'lead' in item:   # 편집자가 lead=''로 두면 주인공 없음(오탐 끄기)
+        return str(item['lead']).upper() if item['lead'] else None
     title = item.get('title') or item.get('claim') or ''
     head = re.split(r'\s[—–-]\s', title, maxsplit=1)[0]   # 줄표 앞이 주제
     hit = names_in(head) or names_in(title)
     if hit:
         return sorted(hit)[0][1]
-    syms = item.get('syms') or []
-    return str(syms[0]).upper() if syms and isinstance(syms[0], str) else None
+    syms = [x for x in item.get('syms') or [] if isinstance(x, str) and not x.startswith('^') and not re.search(r'=[FX]$', x)]
+    return syms[0].upper() if syms else None
 
 
 # ── ② 섹터·파급력 ──
@@ -131,9 +134,7 @@ def sector_of(item):
         return '기타'
     if item.get('sector') in SECTORS:
         return item['sector']
-    fact = item.get('fact')
-    text = ' '.join(x for x in [item.get('title') or '', item.get('claim') or '', fact[0] if isinstance(fact, list) and fact and isinstance(fact[0], str) else '',
-                                ' '.join(i for i in (item.get('inds') or []) if isinstance(i, str))] if x)
+    text = ' '.join(x for x in [item.get('title') or '', item.get('claim') or '', ' '.join(i for i in (item.get('inds') or []) if isinstance(i, str))] if x)
     for sec, rx in SECTOR_WORDS:
         if re.search(rx, text):
             return sec
@@ -141,12 +142,24 @@ def sector_of(item):
     ps = (companies()['info'].get(ld) or {}).get('sector') if ld else None
     if ps in PROFILE_SECTOR and PROFILE_SECTOR[ps] != '기타':
         return PROFILE_SECTOR[ps]
+    w = _win(item)
+    if w in WINDOW_SECTOR and WINDOW_SECTOR[w] != '기타':
+        return WINDOW_SECTOR[w]
+    fact = item.get('fact')   # 배경 설명의 낱말은 마지막에만(제미나이 검토 — '규제' 한 번에 정책으로 끌려가지 않게)
+    f0 = fact[0] if isinstance(fact, list) and fact and isinstance(fact[0], str) else ''
+    for sec, rx in SECTOR_WORDS:
+        if f0 and re.search(rx, f0):
+            return sec
+    return '기타'
+
+
+def _win(item):
     w = item.get('window')
     if not w:
         for t in item.get('thr') or []:
             if isinstance(t, str) and t.startswith('win-'):
-                w = t[4:]
-    return WINDOW_SECTOR.get(w, '기타')
+                return t[4:]
+    return w
 
 
 def impact(card):
@@ -160,7 +173,7 @@ def impact(card):
     if isinstance(cap, (int, float)):
         pts += 10 if cap >= MEGA_CAP else 6 if cap >= 100000 else 2
     pts += 3 * min(len(card.get('inds') or []), 3) + 2 * min(len(syms), 3)
-    w = card.get('window')
+    w = _win(card)
     if w in ('macro', 'policy', 'energy') or any(s.startswith('^') for s in syms) or card.get('cls') == '매크로':
         pts += 8
     return min(pts, 30)
@@ -172,9 +185,8 @@ def sector_check(hot, need=MIN_SECTORS):
     for i, h in enumerate(hot or []):
         if isinstance(h, dict) and not h.get('axis'):
             secs.setdefault(sector_of(h), []).append(h.get('rank') or i + 1)
-    real = {k: v for k, v in secs.items() if k != '기타'}
-    n = len(real) + (1 if '기타' in secs else 0)
-    return n >= need, secs
+    real = [k for k in secs if k != '기타']   # '기타'(기술·중국·유럽일본 등)는 '전혀 다른 섹터'로 세지 않는다
+    return len(real) >= need, secs
 
 
 # ── ① 겹침 ──
@@ -253,8 +265,10 @@ def merge_groups(items):
         if len(g) < 2:
             continue
         ws = sorted({w for (a, b), v in why.items() if a in g and b in g for w in v})
+        # 꼭 합칠 짝(같은 주인공·같은 카드)은 항목마다 따로 — 같은 실로만 이어진 항목까지 '꼭'으로 묶지 않는다(제미나이 검토)
+        strong = {i: [items[j].get('rank') or j + 1 for j in g if j != i and any(not w.startswith('같은 실') for w in why.get((min(i, j), max(i, j)), ()))] for i in g}
         out.append({'ranks': [items[i].get('rank') or i + 1 for i in g], 'cards': [items[i].get('card') for i in g], 'why': ws,
-                    'strong': any(not w.startswith('같은 실') for w in ws)})
+                    'strong': any(strong.values()), 'strong_pairs': {items[i].get('rank') or i + 1: v for i, v in strong.items() if v}})
     return out
 
 
@@ -271,19 +285,27 @@ def _ts(s):
     if not s:
         return None
     s = str(s)
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', s.strip()):   # 날짜만 = 그날 끝으로(00:00으로 읽으면 미국 날짜 새 사건이 '지난 판 전'이 됨 — 제미나이 검토)
+        d = _d(s)
+        return dt.datetime(d.year, d.month, d.day, 23, 59, tzinfo=KST) if d else None
     try:
         t = dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
         return t if t.tzinfo else t.replace(tzinfo=KST)
     except ValueError:
         d = _d(s)
-        return dt.datetime(d.year, d.month, d.day, tzinfo=KST) if d else None
+        return dt.datetime(d.year, d.month, d.day, 23, 59, tzinfo=KST) if d else None
 
 
 def card_time(card):
     """카드의 사건 시각 — event_date > date > known_at > src[].date 중 가장 이른 것."""
     if not isinstance(card, dict):
         return None
-    for k in ('event_date', 'date', 'known_at'):
+    keys = ('event_date', 'date', 'known_at')
+    for k in keys:   # 시각까지 있는 값 먼저
+        v = card.get(k)
+        if isinstance(v, str) and 'T' in v:
+            return _ts(v)
+    for k in keys:
         t = _ts(card.get(k))
         if t:
             return t
@@ -295,7 +317,7 @@ def card_time(card):
 def prev_edition(ed, root=BRIEF):
     """ed 앞의 마지막 공개 판(editions/index.json) → (날짜, 판 dict) 또는 (None, None)."""
     idx = _load(os.path.join(root, 'editions', 'index.json'), {}) or {}
-    eds = sorted(x.get('edition') for x in idx.get('editions', []) if isinstance(x, dict) and (x.get('edition') or '') < (ed or ''))
+    eds = sorted(x['edition'] for x in idx.get('editions', []) if isinstance(x, dict) and isinstance(x.get('edition'), str) and x['edition'] and x['edition'] < (ed or ''))
     for e in reversed(eds):
         doc = _load(os.path.join(root, 'editions', f'{e}.json'))
         if isinstance(doc, dict):
@@ -360,10 +382,11 @@ def timing_check(hot, ed, prev=None, prev_ed=None, cards=None):
 
 
 _DATE_RES = (
+    ('nyk', re.compile(r'내년\s?(\d{1,2})월(?:\s?(\d{1,2})일)?')),
     ('ymd', re.compile(r'(?<!\d)(20\d\d)-(\d{1,2})-(\d{1,2})(?!\d)')),
     ('ykm', re.compile(r'(?<!\d)(20\d\d)년\s?(\d{1,2})월(?:\s?(\d{1,2})일)?')),
     ('kmd', re.compile(r'(?<![\d년])(\d{1,2})월\s?(\d{1,2})일')),
-    ('md', re.compile(r'(?<![\d/.\-])(\d{1,2})/(\d{1,2})(?![\d/%])')),
+    ('md', re.compile(r'(?<![\d/.\-])(\d{1,2})/(\d{1,2})(?![\d/%]|\s?분기|\s?년물|년)')),
     ('km', re.compile(r'(?<![\d년.])(\d{1,2})월(?!\s?\d{1,2}일|물|간|째|분)')),
 )
 
@@ -379,13 +402,17 @@ def dates_in(text, ed):
                 continue
             g = m.groups()
             try:
-                if kind == 'ymd':
+                if kind == 'nyk':
+                    d = dt.date(e.year + 1, int(g[0]), int(g[1] or 1))
+                elif kind == 'ymd':
                     d = dt.date(int(g[0]), int(g[1]), int(g[2]))
                 elif kind == 'ykm':
                     d = dt.date(int(g[0]), int(g[1]), int(g[2] or 1))
                 else:
                     mo, da = (int(g[0]), int(g[1])) if kind in ('kmd', 'md') else (int(g[0]), 1)
                     if not 1 <= mo <= 12 or not 1 <= da <= 31:
+                        continue
+                    if kind == 'md' and (mo, da) in ((1, 2), (1, 3), (2, 3), (1, 4), (3, 4)):   # 분수(1/2·3/4)는 날짜로 안 봄
                         continue
                     cands = []
                     for y in (e.year - 1, e.year, e.year + 1):
@@ -457,9 +484,8 @@ def glossary_check(front, terms=None):
     if not terms:
         return []
     seq = []
-    hot = sorted([h for h in (front or {}).get('hot') or [] if isinstance(h, dict)], key=lambda h: h.get('rank') or 99)
-    for h in hot:
-        i = ((front or {}).get('hot') or []).index(h)
+    hot = sorted([(i, h) for i, h in enumerate((front or {}).get('hot') or []) if isinstance(h, dict)], key=lambda x: x[1].get('rank') or 99)
+    for i, h in hot:
         for k in ('fact', 'meaning', 'link', 'wrong_if'):   # 제목은 짧은 머리라 빼고 본문만
             v = h.get(k)
             for j, s in enumerate(v if isinstance(v, list) else [v]):
@@ -467,42 +493,51 @@ def glossary_check(front, terms=None):
                     seq.append((f'front.hot[{i}].{k}' + (f'[{j}]' if isinstance(v, list) else ''), s))
     out, done = [], set()
     keys = sorted(terms, key=len, reverse=True)
+    rxs = {t: re.compile((r'(?<![A-Za-z0-9])' if re.match(r'[A-Za-z0-9]', t) else '') + re.escape(t) + (r'(?![A-Za-z0-9])' if re.search(r'[A-Za-z0-9]$', t) else ''),
+                         re.I if re.match(r'[A-Za-z]', t) else 0) for t in keys}
+    key_of = lambda t: str(terms[t]).strip().lower()   # 같은 풀이(Capex·capex, 세마포·Semafor)는 한 번만
     for where, s in seq:
         for t in keys:
-            if t in done:
+            if key_of(t) in done:
                 continue
-            rx = re.compile((r'(?<![A-Za-z0-9])' if re.match(r'[A-Za-z0-9]', t) else '') + re.escape(t) + (r'(?![A-Za-z0-9])' if re.search(r'[A-Za-z0-9]$', t) else ''))
-            m = rx.search(s)
+            m = rxs[t].search(s)
             if not m:
                 continue
-            done.add(t)
-            after = s[m.end():m.end() + 2]
+            done.add(key_of(t))
+            after = s[m.end():m.end() + 3]
             before = s[max(0, m.start() - 1):m.start()]
-            if not re.match(r'\s?\(', after) and before != '(':
+            if not re.match(r'\s?\(|[가-힣]\(', after) and before != '(':
                 out.append((where, f'"{t}" 처음 나온 자리에 괄호 풀이 없음 → {t}({terms[t]})(⑤)'))
     return out
 
 
 # ── ⑦ 코멘트: 숫자만 나열한 문장 ──
 def sentences(text):
-    return [x.strip() for x in re.split(r'(?<=[다요음함\.\!\?])\s+', text or '') if x.strip()]
+    """마침표·물음표·느낌표·줄바꿈으로 나눈다('보다 '·'필요 ' 같은 데서 자르지 않게 — 제미나이 검토)."""
+    return [x.strip() for x in re.split(r'(?<=[\.\!\?])\s+|\n+', text or '') if x.strip()]
+
+
+def _nums(sent):
+    s = TOK_ONE_RE.sub('#NUM', sent or '')
+    return s, s.count('#NUM') + sum(1 for m in NUM_TOKEN_RE.finditer(s.replace('#NUM', '')) if re.search(r'\d', m.group(0)))
 
 
 def numeric_ratio(sent):
     """문장에서 숫자(토큰 포함)가 차지하는 비율 — 글자 수 기준(공백 뺌)."""
-    s = re.sub(r'\s', '', sent or '')
-    if not s:
+    t, k = _nums(sent)
+    t = re.sub(r'\s', '', t)
+    if not t:
         return 0.0
-    n = sum(len(re.sub(r'\s', '', m.group(0))) for m in NUM_TOKEN_RE.finditer(sent) if re.search(r'\d', m.group(0)))
-    return n / len(s)
+    rest = t.replace('#NUM', '')
+    n = 4 * t.count('#NUM') + sum(len(m.group(0)) for m in NUM_TOKEN_RE.finditer(rest) if re.search(r'\d', m.group(0)))
+    return n / (len(rest) + 4 * t.count('#NUM'))
 
 
 def numeric_sentences(text, ratio=0.22, min_nums=3):
     """숫자 되읽기 문장 — 숫자가 min_nums개↑이고 비율이 ratio↑ → [문장]"""
     out = []
     for s in sentences(text):
-        nums = [m for m in NUM_TOKEN_RE.finditer(s) if re.search(r'\d', m.group(0))]
-        if len(nums) >= min_nums and numeric_ratio(s) >= ratio:
+        if _nums(s)[1] >= min_nums and numeric_ratio(s) >= ratio:
             out.append(s)
     return out
 
@@ -594,6 +629,11 @@ def selftest():
                       {'rank': 3, 'card': 'c', 'title': '오라클 대출', 'thr': ['ai-capex']}, {'rank': 4, 'card': 'd', 'title': '셧다운'}])
     assert len(g) == 1 and g[0]['ranks'] == [1, 2, 3] and g[0]['strong'], g
     assert impact({'syms': ['NVDA'], 'inds': ['반도체', 'AI'], 'window': None}) > impact({'syms': ['CRWV']})
+    # 제미나이 검토 반영: 분기·분수·내년, 날짜만 카드, lead='' 끄기, 한글 부분 일치
+    assert [str(d) for _, d in dates_in('1/4분기, 3/4, 2/10년물, 내년 7월', '2026-12-09')] == ['2027-07-01'], dates_in('1/4분기, 3/4, 2/10년물, 내년 7월', '2026-12-09')
+    tf4, tx4 = timing_check([{'title': '새 사건', 'cards': ['cl:z']}], '2026-12-10', {'front': {'hot': []}}, '2026-12-09', [{'event_id': 'cl:z', 'date': '2026-12-09'}])
+    assert not tf4 and not tx4, (tf4, tx4)
+    assert lead_of({'lead': '', 'title': '엔비디아'}) is None and lead_of({'title': '박스권 장세', 'syms': ['^GSPC']}) is None
     print('rules selftest 통과')
 
 

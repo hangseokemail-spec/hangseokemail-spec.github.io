@@ -138,18 +138,20 @@ def run(ed=None, dry=False):
     if not ed:
         return {'ok': False, 'why': '공개 판 없음'}
     edition = _load(os.path.join(BRIEF, 'editions', f'{ed}.json')) or _load(os.path.join(BRIEF, 'locked', f'{ed}.json'))
+    if not isinstance(edition, dict):
+        return {'ok': False, 'why': f'판 파일 없음({ed})'}
     lp = os.path.join(LENS, f'{ed}.json')
     lens = _load(lp)
-    if not isinstance(lens, dict):   # 오늘 밤 Lens가 아직 없으면 latest(전날 밤)를 오늘 판 기준으로
+    if not isinstance(lens, dict):   # 오늘 밤 Lens가 아직 없으면 latest(전날 밤)를 오늘 판 기준으로 — 그 날짜 파일에도 pick을 적어 넘김 이력을 지킨다
         latest = _load(os.path.join(LENS, 'latest.json'))
-        if not isinstance(latest, dict):
+        if not isinstance(latest, dict) or not latest.get('date'):
             return {'ok': False, 'why': 'Lens 파일 없음'}
-        lens, lp = latest, None
+        lens, lp = latest, os.path.join(LENS, f"{latest['date']}.json")
     prev = None
     d0 = dt.date.fromisoformat(ed)
     for i in range(1, 6):
         pp = _load(os.path.join(LENS, f'{(d0 - dt.timedelta(days=i)).isoformat()}.json'))
-        if isinstance(pp, dict) and pp.get('pick'):
+        if isinstance(pp, dict) and pp.get('pick') and pp['pick'].get('edition') != ed:   # 같은 판으로 고른 기록은 건너뜀
             prev = pp['pick']
             break
     show, rec = pick(lens, edition or {}, prev, ed)

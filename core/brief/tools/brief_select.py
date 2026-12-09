@@ -133,12 +133,12 @@ def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
         have = {}
         for i in offs:
             have.setdefault(pick[i].get('sector') or '기타', []).append(i)
-        if len(have) >= need or not offs:
+        if len([k for k in have if k != '기타']) >= need or not offs:
             break
         sec = rules.sector_of(c)
-        if sec in have or not _off(c) or any(s.get('card') == c.get('event_id') for s in pick):
+        if sec in have or sec == '기타' or not _off(c) or any(s.get('card') == c.get('event_id') for s in pick):
             continue
-        dup = [i for k, ix in have.items() if len(ix) > 1 for i in ix]
+        dup = [i for k, ix in have.items() if len(ix) > 1 or k == '기타' for i in ix]
         if not dup:
             break
         j = min(dup, key=lambda i: (pick[i].get('rank_score') or 0))
@@ -200,7 +200,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
             k += 1
             nxt = (ledger_threads or {}).get(WIN_THR[w], {}).get('next_check') if isinstance(ledger_threads, dict) else None
             s = {'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
-                 'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '창문 메모', 'next_check': nxt}
+                 'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '창문 메모', 'next_check': nxt, 'sector': rules.WINDOW_SECTOR.get(w, '기타')}
             on = [i for i, x in enumerate(pick) if not x['off_axis']]
             if len(pick) < N_HOT:
                 pick.append(s)
@@ -213,12 +213,13 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
     # ② 축 밖 최소 3건은 서로 다른 섹터(12/9 14:20) — 남은 축 밖 후보(점수 40↑) → 72시간 창문 카드 순서로 바꿔 넣는다
     have_ids = {s['card'] for s in pick}
     more = [c for c in uniq if c['event_id'] not in have_ids and _off(c) and (c.get('score') or 0) >= OFF_SCORE]
-    more += sorted([c for c in (recent or []) if c.get('event_id') not in have_ids and _off(c)], key=lambda c: -_rank(c))
+    more += sorted([c for c in (recent or []) if c.get('event_id') and c.get('event_id') not in have_ids and c.get('type', 'event') != 'gist' and _off(c)
+                    and ((c.get('score') or 0) >= OFF_SCORE or _window_of(c))], key=lambda c: -_rank(c))
     diversify(pick, more, fixes=fixes)
     while len(pick) < N_HOT:  # 카드가 7장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
         w = week_windows(date)[len(pick) % 2]
         pick.append({'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
-                     'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '카드 모자람 — 창문 메모'})
+                     'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '카드 모자람 — 창문 메모', 'sector': rules.WINDOW_SECTOR.get(w, '기타')})
         off_n += 1
     pick.sort(key=lambda s: (s['why'] in ('창문 메모', '카드 모자람 — 창문 메모'), -(s.get('rank_score') or s['score'] or 0)))
     for i, s in enumerate(pick, 1):
@@ -228,7 +229,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
     for g in merge:
         for r in g['ranks']:
             pick[r - 1]['merge_with'] = [x for x in g['ranks'] if x != r]
-            pick[r - 1]['merge_strong'] = g['strong']
+            pick[r - 1]['merge_strong'] = bool(g.get('strong_pairs', {}).get(r))
     offs = [s for s in pick if s['off_axis']]
     return {'ed': date, 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes,
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
