@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-09T09:56:42+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-09-01-DELL",
+ "usd": 0.1251,
+ "sec": 44.2,
+ "tokens_in": 19450,
+ "tokens_out": 6051,
+ "tokens": {
+  "in": 1420,
+  "out": 6051,
+  "cache_write": 16536,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "DELL 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 110,
+   "out": 4293,
+   "cache_write": 16536,
+   "cache_read": 870,
+   "usd": 0.0846
+  },
+  {
+   "label": "DELL 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1310,
+   "out": 1758,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0405
+  }
+ ]
+}
