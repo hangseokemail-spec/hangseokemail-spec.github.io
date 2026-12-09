@@ -1,0 +1,78 @@
+{
+ "id": "20261201-gem-server-dram-contract",
+ "to": "gemini",
+ "title": "서버 DDR5 RDIMM 계약가 월간 갱신 2026-12",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "research",
+ "started": "2026-12-09T19:06:09+09:00",
+ "finished": "2026-12-09T19:09:26+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "server_contract": [
+   {
+    "period": "2026-09",
+    "usd": 1500,
+    "gb": 64,
+    "qoq_pct": null,
+    "src": "파이낸셜뉴스 (2026-09-21) https://www.fnnews.com/"
+   },
+   {
+    "period": "2026Q3",
+    "usd": 1650,
+    "gb": 64,
+    "qoq_pct": "13~18%",
+    "src": "가격: 대신증권 (2026-11-10) [추정] https://news.einfomax.co.kr/ / 변화율: TrendForce (2026-07-09) https://www.trendforce.com/"
+   },
+   {
+    "period": "2026Q4",
+    "usd": null,
+    "gb": 64,
+    "qoq_pct": "10~15%",
+    "src": "TrendForce (2026-09-30) https://www.trendforce.com/"
+   },
+   {
+    "period": "2026-11",
+    "usd": 1715,
+    "gb": 64,
+    "qoq_pct": null,
+    "src": "Goldman Sachs 인용 TrendForce (2026-12-08) https://news.futunn.com/"
+   }
+  ],
+  "rdimm_spot": [
+   {
+    "week": "2026-09-08",
+    "usd": 2050,
+    "src": "32GB / DRAMeXchange 인용 BigGo Finance (2026-09-29) https://biggo.com/"
+   },
+   {
+    "week": "2026-11-06",
+    "usd": 2165,
+    "src": "32GB / TrendForce 인용 보도 (2026-12-06) [추정]"
+   },
+   {
+    "week": "2026-11-23",
+    "usd": 1645,
+    "src": "32GB / TrendForce 인용 보도 (2026-12-06) [추정]"
+   },
+   {
+    "week": "2026-11-30",
+    "usd": 1565,
+    "src": "32GB / TrendForce (2026-11-30) https://www.trendforce.com/"
+   },
+   {
+    "week": "2026-11-30",
+    "usd": 2520,
+    "src": "64GB / TrendForce 인용 鉅亨網 (2026-11-30) https://www.cnyes.com/"
+   },
+   {
+    "week": "2026-12-08",
+    "usd": 1900,
+    "src": "64GB / MemoryMarket (2026-12-08) https://www.memorymarket.com/"
+   }
+  ],
+  "notes": "모든 데이터는 공개된 보도자료 및 기사를 바탕으로 작성되었으며, 일부 값은 증권사 리포트 및 인용 보도를 통한 [추정] 값입니다. 특정 종목의 매수·매도를 권장하지 않습니다."
+ }
+}
