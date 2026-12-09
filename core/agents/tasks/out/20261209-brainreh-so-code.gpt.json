@@ -1,0 +1,77 @@
+{
+ "id": "20261209-brainreh-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-brainreh-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T18:40:43+09:00",
+ "finished": "2026-12-09T18:41:25+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "선정 시각 뒤의 카드가 그림자 판에 들어갈 수 있고, 비교한 카드가 0장이어도 정보 누출 검사가 통과합니다. 공개 허브에 저장하는 결과에는 비공개 장부에서 가져온 자유 텍스트와 하위 프로세스 출력이 포함됩니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · run_day, day_inputs, attach_cut_imp, leak_test",
+    "issue": "선정 시각 뒤의 카드는 leak_test에서만 제외됩니다. 앞서 만드는 새·옛 판에는 am과 recent가 그대로 들어가므로, selftest가 넣는 07:30 카드도 06:00 판에서 뽑힐 수 있습니다. 최근 카드의 저장 imp와 현재 스레드 장부도 시각 검증 없이 사용합니다.",
+    "suggest": "선정 시각을 먼저 계산하고, 당시 확인 가능했던 카드만 am과 recent에서 골라 동일한 후보 풀을 새·옛 판과 검사에 넘기세요. 최근 카드 점수와 스레드 상태는 당시 스냅샷을 사용하거나 당시 데이터로 재계산하세요. 07:30 카드가 양쪽 slate의 후보에도 들지 않는지 시험에 추가하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · short_title, slot_public, rank_md, run_day, emergency_sim, cmd_run",
+    "issue": "공개 허브에 커밋할 결과에 장부 사건 카드의 claim 앞부분, why·fixes·shadow와 imp의 err, 예외 메시지·트레이스백, 비상 모의 stdout·stderr를 저장합니다. 글자 수 제한이나 taint 확인만으로는 비공개 문구나 비밀값이 그대로 커밋되는 것을 막을 수 없습니다.",
+    "suggest": "공개 출력은 이미 공개된 판 제목, 공개 가능한 카드 ID, 수치와 고정 상태 코드의 명시적 허용 목록으로 직렬화하세요. 장부 원문에서 뽑은 제목과 자유 텍스트 진단은 커밋 경로 밖에 두고, 비상 모의는 검증된 결과 필드만 저장하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · leak_test, run_day의 3단계",
+    "issue": "모든 카드가 선정 뒤에 나왔거나 유효한 키가 없어 checked가 0이어도 bugs가 비어 있으므로 통과합니다. 또한 점수 항의 값이 NaN이면 절댓값 비교가 거짓이어서 자른 값과 정상 값의 차이도 놓칩니다.",
+    "suggest": "비교 가능한 카드가 0장이면 미실행 또는 실패로 기록하세요. 유효하지 않은 키나 시각으로 제외된 수를 따로 집계하고, NaN과 무한대는 점수 비교 전에 검사 실패로 처리하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · cmd_run, summary_md",
+    "issue": "`--dates ', ,'`는 빈 날짜 목록이 되어 실자료를 한 번도 검사하지 않아도 all()이 2·3단계를 통과시키고, 가짜 시험만 성공하면 4단계도 통과합니다. 잘못된 날짜·시각이나 실행 예외로 판정이 실패해도 명령은 종료 코드 0을 반환합니다.",
+    "suggest": "출력 전에 날짜가 한 개 이상인지 확인하고 각 날짜와 시각을 파싱하세요. 보고서는 남기되 입력 오류와 필수 단계의 실행 오류에는 0이 아닌 종료 코드를 반환해 실행기가 실패를 구분할 수 있게 하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · checks_on",
+    "issue": "BS.check가 반환한 ok를 버리고 메시지 존재 여부만 사용하며, rules.run의 실패 중 메시지에 conf가 든 항목은 모두 제외합니다. 따라서 신뢰도 검사에 실패한 판도 2단계를 통과할 수 있습니다.",
+    "suggest": "BS.check의 ok가 거짓이면 2단계를 실패시키세요. 신뢰도 실패는 유지하고, 편집에서 합치기로 한 겹침만 검사 식별자와 항목 위치를 기준으로 예외 처리하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · cmd_run의 LEDGER_DIR 설정",
+    "issue": "LEDGER_DIR이 이미 설정되어 있으면 setdefault가 기존 값을 유지합니다. IM.server_ctx나 비상 모의가 이 환경 변수를 사용하면 카드와 저장 점수는 --ledger에서 읽고 맥락이나 모의 입력은 다른 장부에서 읽을 수 있습니다.",
+    "suggest": "--ledger를 절대 경로로 정규화한 뒤 맥락 생성과 비상 모의에 명시적으로 넘기세요. 기존 인터페이스가 환경 변수만 받는다면 이번 실행의 LEDGER_DIR을 해당 경로로 설정하세요.",
+    "severity": "mid",
+    "confidence": 89
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · triage_run, run_day",
+    "issue": "새·옛 주제 수가 달라도 둘 다 TOPIC_MAX 이하면 count_same이 참입니다. 분류 파일이 없거나 merge가 예외로 끝나도 1단계는 통과로 표시되어 요약 표만 보면 재현이 끝난 것으로 보입니다.",
+    "suggest": "count_same은 두 주제 수의 동등 비교로 계산하고 상한 준수 여부는 별도 필드로 기록하세요. merge 미실행이나 결과 파일 읽기 실패는 1단계 요약 표에 부분 실행으로 표시하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py · last_close, boundary_tests.tz, emergency_sim",
+    "issue": "last_close는 16시와 달력 날짜만 사용해 휴장일과 조기 폐장을 반영하지 않고, 시간대 데이터가 없으면 여름에도 UTC−5로 계산합니다. 별도로 비상 모의는 출력 전체를 메모리에 모은 뒤 잘라서, 출력 제한이 서버 메모리 사용량을 제한하지 못합니다.",
+    "suggest": "거래일과 실제 세션 종료 시각을 제공하는 기존 함수가 있으면 재사용하고, 시간대 데이터가 없으면 명시적으로 실패시키세요. 여름과 조기 폐장 경계를 시험에 추가하세요. 비상 모의 출력은 실행 중 바이트 상한을 적용하고 상한을 넘기면 실패를 기록하세요.",
+    "severity": "mid",
+    "confidence": 95
+   }
+  ]
+ }
+}
