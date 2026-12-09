@@ -10,7 +10,7 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210c';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210d';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -23,7 +23,7 @@ const main = $('#main');
 /* 휴대폰에서 표를 카드처럼 쌓을 때 칸 이름 붙이기 */
 new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(main, { childList: true, subtree: true });
 
-let D = { accounts: [], judgments: {} }, AXES = null, BRIEF = null, THESIS = null, draft = null, tab = 'account', btFill = null, pricedAt = null;
+let D = { accounts: [], judgments: {} }, AXES = null, draft = null, tab = 'account', btFill = null, pricedAt = null;
 const pct = (x, d = 1) => fmtPct(x, d);
 const chg = (x, d = 1) => fmtPct(x, d, true); /* 오르내림은 부호까지(색만으로 구분하지 않게) */
 const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
@@ -62,14 +62,12 @@ function axisOf(key, name = '') {
 // ------------------------------------------------------------------ 시장 쪽 자료(공개 파일)
 const subN = (s, nums) => String(s || '').replace(/\{\{(n\d+)\}\}/g, (_, k) => nums?.[k]?.d ?? '');
 async function loadBrief() {
-  if (BRIEF) return BRIEF;
-  const idx = await (await fetch('/core/brief/editions/index.json', { cache: 'no-cache' })).json();
+  const idx = await getJson('/core/brief/editions/index.json');
   const ed = idx.editions?.[0]?.edition;
   if (!ed) throw new Error('브리프 호가 없음');
-  BRIEF = await (await fetch(`/core/brief/editions/${ed}.json`, { cache: 'no-cache' })).json();
-  return BRIEF;
+  return getJson(`/core/brief/editions/${ed}.json`);
 }
-async function loadThesis() { if (THESIS) return THESIS; try { THESIS = await (await fetch('/core/thesis/status.json', { cache: 'no-cache' })).json(); } catch { THESIS = { axes: {} }; } return THESIS; }
+async function loadThesis() { try { return await getJson('/core/thesis/status.json'); } catch { return { axes: {} }; } }
 async function axisTrend(ax) {
   const key = AX_PROXY[ax];
   try {
@@ -86,10 +84,10 @@ async function marketCtx() {
   const T = await loadThesis();
   const tr = Object.fromEntries(await Promise.all(['ai', 'semi', 'cyber'].map(async (a) => [a, await axisTrend(a)])));
   const nums = B?.nums || {};
-  const S = await sentiment(B); const { _short, ...sent } = S;
+  const S = (await sentiment(B).catch(() => null)) || {}; const { _short, ...sent } = S;
   return { B, nums, _short,
     sentiment: sent,
-    thesis: Object.fromEntries(Object.entries(T.axes || {}).map(([a, t]) => [a, { thesis: t.thesis, made: t.made, indicators: t.indicators.map((i) => `${i.name}: ${i.status}`) }])),
+    thesis: Object.fromEntries(Object.entries(T.axes || {}).map(([a, t]) => [a, { thesis: t.thesis, made: t.made, indicators: (t.indicators || []).map((i) => `${i.name}: ${i.status}`) }])),
     axis_price: Object.fromEntries(Object.entries(tr).map(([a, x]) => [a, x && { etf: x.key, m1_pct: +(x.m1 * 100).toFixed(1), m3_pct: +(x.m3 * 100).toFixed(1), vs_ma150_pct: +(x.vsMa * 100).toFixed(1), weeks_below_ma150: x.weeksBelow }])),
     brief: B && { edition: B.edition, asof: B.asof, regime: B.brief?.regime && { name: B.brief.regime.name, why: subN(B.brief.regime.why, nums) }, seats: (B.brief?.seats || []).map((s) => ({ seat: s.seat, line: subN(s.line, nums), conf: s.conf })),
       signals: (B.brief?.signals || []).map((s) => subN(`${s.what} — ${s.why}`, nums)), noise: (B.brief?.noise || []).map((s) => subN(s.what, nums)),
@@ -108,12 +106,12 @@ function refreshPrices() {
     const keys = [...new Set(D.accounts.flatMap((a) => (a.holdings || []).map((h) => h.key)))];
     if (!keys.length) return;
     let fresh = false;
-    if (Date.now() - fxAt > 18e5) { fxAt = Date.now(); await refreshFx().catch(() => {}); }
+    if (Date.now() - fxAt > 18e5) { try { await refreshFx(); fxAt = Date.now(); } catch { /* 다음에 다시 */ } }
     /* 1) 시세 DB 새 판(바뀌지 않았으면 304) */
     try {
       const j = await (await fetch('/stock/data/universe.json', { cache: 'no-cache' })).json();
       const m = new Map(j.items.map((x) => [x.k, x]));
-      for (const k of keys) { const it = assetInfo(k), n = m.get(k); if (it && n?.p && (n.e || 0) >= (it.e || 0)) Object.assign(it, { p: n.p, pp: n.pp, e: n.e }); }
+      for (const k of keys) { const it = assetInfo(k), n = m.get(k); if (it && n?.p && ((n.e || 0) > (it.e || 0) || !it.p)) Object.assign(it, { p: n.p, pp: n.pp, e: n.e }); }
       fresh = true;
     } catch { /* 지금 값 그대로 */ }
     /* 2) 국내 개별주는 시세 목록 값이 비어 있을 수 있어 전 종목 목록 값으로 채움 */
@@ -236,9 +234,9 @@ function bindAccTools(a) {
   if (!a) return;
   $$('#toUp').forEach((b) => b.onclick = () => { upTo = a.id; go('upload'); });
   if (!$('#renAcc')) return;
-  $('#renAcc').onclick = () => { const d = $('#accMenu > div'); d.innerHTML = `<form id="renF" class="row"><input name="n" value="${esc(a.name)}" maxlength="24" aria-label="새 이름"><button class="btn small gold" type="submit">저장</button></form>`; const f = $('#renF'); f.n.focus(); f.onsubmit = (e) => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; a.name = n; saveD(); renderAccount(); }; };
-  $('#curAcc').onclick = () => { a.cur = a.cur === 'USD' ? 'KRW' : 'USD'; saveD(); renderAccount(); };
-  $('#delAcc').onclick = (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요(판단 기록까지)'; return; } D.accounts = D.accounts.filter((x) => x.id !== a.id); delete D.judgments[a.id]; saveD(); setScope('all'); renderAccount(); toast('계좌를 지웠어요'); };
+  $('#renAcc').onclick = () => { const d = $('#accMenu > div'); d.innerHTML = `<form id="renF" class="row"><input name="n" value="${esc(a.name)}" maxlength="24" aria-label="새 이름"><button class="btn small gold" type="submit">저장</button></form>`; const f = $('#renF'); f.n.focus(); f.onsubmit = (e) => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; D = loadD(); const x = accOf(a.id); if (!x) return; if (D.accounts.some((y) => y.id !== x.id && y.name === n)) { toast('같은 이름 계좌가 있어요'); return; } x.name = n; saveD(); renderAccount(); }; };
+  $('#curAcc').onclick = () => { D = loadD(); const x = accOf(a.id); if (!x) return; x.cur = x.cur === 'USD' ? 'KRW' : 'USD'; saveD(); renderAccount(); };
+  $('#delAcc').onclick = (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요(판단 기록까지)'; return; } D = loadD(); D.accounts = D.accounts.filter((x) => x.id !== a.id); delete D.judgments[a.id]; saveD(); setScope('all'); renderAccount(); toast('계좌를 지웠어요'); };
 }
 
 // ------------------------------------------------------------------ 올리기
@@ -349,7 +347,7 @@ function renderPreview() {
   d.rows.forEach((_, i) => mark(i));
   $$('[data-hk]').forEach((inp) => {
     const find = (q) => { const u = q.toUpperCase(); return infoOf(u) ? u : infoOf(q) ? q : null; };
-    const set = (k) => { const i = +inp.dataset.hk, h = d.rows[i]; h.key = k; const c = (k && infoOf(k)?.cur) || h.raw?.cur || h.cur; if (c !== h.cur) { h.cur = c; if (h.raw) { Object.assign(h, inCur(h.raw, c)); $(`[data-ha="${i}"]`).value = h.avg ?? ''; } } mark(i); };
+    const set = (k) => { const i = +inp.dataset.hk, h = d.rows[i]; h.key = k; const c = (k && infoOf(k)?.cur) || h.raw?.cur || h.cur; if (c !== h.cur) { h.cur = c; if (h.raw) { Object.assign(h, inCur(h.raw, c)); $(`[data-ha="${i}"]`).value = h.avg ?? ''; } } const now = h.price || (k && infoOf(k)?.p); if (k && !(h.qty > 0) && h.value > 0 && now) { h.qty = +(h.value / now).toFixed(4); $(`[data-hq="${i}"]`).value = h.qty; } mark(i); };
     inp.oninput = () => { const q = inp.value.trim(); $('#keyList').innerHTML = (q ? searchAssets(q, 8) : []).map((x) => `<option value="${esc(x.k)}">${esc(x.n)}</option>`).join(''); set(q ? find(q) : null); };
     inp.onchange = () => { const q = inp.value.trim(); if (!q) return; const k = find(q) || resolveKey(q, null); if (k) { inp.value = k; set(k); } };
   });
@@ -371,7 +369,7 @@ function applyDraft() {
     const key = h.key || `X_${h.name}`, row = { key, name: h.key ? infoOf(h.key)?.n || h.name : h.name, qty: h.qty || 0, avg: h.avg || null, cur: h.cur };
     if (!h.key) { const p = h.price || (h.qty && h.value ? h.value / h.qty : null); if (p && h.qty) row.manualPrice = p; else row.value = (h.value || 0) * (h.cur === 'USD' ? fx : 1); }
     const ex = m.get(key);
-    if (ex) { const q = ex.qty + row.qty; ex.avg = ex.avg && row.avg && q ? (ex.avg * ex.qty + row.avg * row.qty) / q : null; ex.qty = q; } else m.set(key, row);
+    if (ex) { const q = ex.qty + row.qty; ex.avg = ex.avg && row.avg && q ? (ex.avg * ex.qty + row.avg * row.qty) / q : null; ex.qty = q; if (ex.value != null || row.value != null) ex.value = (ex.value || 0) + (row.value || 0); } else m.set(key, row);
   }
   const cash = {}; if (d.cash.KRW) cash.KRW = Math.round(d.cash.KRW); if (d.cash.USD) cash.USD = +d.cash.USD.toFixed(2);
   if (!m.size && !cash.KRW && !cash.USD) { toast('수량이 들어간 종목이 없어요'); return; }
@@ -379,7 +377,7 @@ function applyDraft() {
   saveD(); draft = null; files = []; upTo = null; setScope(a.id);
   const j = D.judgments[a.id]?.[0], same = j && j.fp === fpOf(a.id);
   go('account');
-  refreshPrices().then(() => { if (tab === 'account' && scope === a.id) drawLive(); serverLink().catch(() => {}); if (!same && settings().apiKey && a.holdings.length) startJudge(a.id); });
+  (async () => { if (pricing) await pricing; await refreshPrices(); })().catch(() => {}).then(() => { if (tab === 'account' && scope === a.id) drawLive(); return Promise.race([serverLink().catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]); }).then(() => { if (!same && settings().apiKey && a.holdings.length) startJudge(a.id); });
   toast(!a.holdings.length || !settings().apiKey ? '반영했어요' : same ? '반영했어요 — 보유가 그대로라 지난 판단을 그대로 보여 드려요' : '반영했어요 — 판단을 시작해요');
 }
 
@@ -392,6 +390,7 @@ function btState(sc) {
 }
 function renderBacktest() {
   fixScope();
+  if (scope !== 'all' && !hasAny(accOf(scope) || {})) scope = D.accounts.filter(hasAny).length === 1 ? D.accounts.find(hasAny).id : 'all';
   const some = D.accounts.some(hasAny), fill = btFill; btFill = null;
   const label = () => (scope === 'all' ? '모아보기' : accOf(scope)?.name || '');
   const put = (sc) => { const b = btState(sc); if (b.err) { toast(b.err); return false; } if (b.skipped.length) toast(`시세가 없어 뺀 종목 ${b.skipped.length}개`); sessionStorage.setItem('ss.pendingBt', JSON.stringify(b.state)); return true; };
@@ -420,9 +419,15 @@ function pathHtml(path) {
 }
 const JOBS = {}; /* 계좌 id → {t0, base} 진행 중 판단(탭을 옮겨도 이어짐) */
 const r1 = (x) => (x == null || !isFinite(x) ? null : +x.toFixed(1));
-let RADAR = null, CAL = null;
-async function radarOf(k) { if (!RADAR) { try { RADAR = (await (await fetch('/radar/briefs.json', { cache: 'no-cache' })).json()).items || []; } catch { RADAR = []; } } const x = RADAR.filter((i) => i.ticker === k).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)))[0]; return x ? { period: x.period, call_date: x.call_date, tag: x.tag, lines: (x.lines || []).slice(0, 3) } : null; }
-async function earnDate(k) { if (!CAL) { try { const j = await (await fetch('/core/data/earnings_cal.json', { cache: 'no-cache' })).json(); CAL = j.rows || []; } catch { CAL = []; } } const t = today(); const x = CAL.filter((r) => r[1] === k && r[0] >= t).sort((a, b) => a[0].localeCompare(b[0]))[0]; return x ? `${x[0]}${x[2] === 'bmo' ? ' 장 전' : x[2] === 'amc' ? ' 장 뒤' : ''}(미국 날짜)` : null; }
+/* 공개 자료는 한 번 받아 30분 쓴다 — 여러 종목이 한꺼번에 물어도 요청은 하나, 실패는 기억하지 않는다 */
+const CACHE = {};
+function getJson(url) {
+  const c = CACHE[url]; if (c && Date.now() - c.at < 18e5) return c.p;
+  const p = fetch(url, { cache: 'no-cache' }).then((x) => { if (!x.ok) throw new Error(`${url} ${x.status}`); return x.json(); });
+  CACHE[url] = { at: Date.now(), p }; p.catch(() => { delete CACHE[url]; }); return p;
+}
+async function radarOf(k) { const all = (await getJson('/radar/briefs.json')).items || []; const x = all.filter((i) => i.ticker === k).sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)))[0]; return x ? { period: x.period, call_date: x.call_date, tag: x.tag, lines: (x.lines || []).slice(0, 3) } : null; }
+async function earnDate(k) { const rows = (await getJson('/core/data/earnings_cal.json')).rows || [], us = String(ymdIn(Date.now() / 1000, 'America/New_York')), t = `${us.slice(0, 4)}-${us.slice(4, 6)}-${us.slice(6)}`; const x = rows.filter((r) => r[1] === k && r[0] >= t).sort((a, b) => a[0].localeCompare(b[0]))[0]; return x ? `${x[0]}${x[2] === 'bmo' ? ' 장 전' : x[2] === 'amc' ? ' 장 뒤' : ''}(미국 날짜)` : null; }
 async function payloadOf(sc) {
   const { v, rows } = view(sc), M = await marketCtx(), { B, nums, _short, ...m } = M;
   const held = rows.filter((r) => !r.isCash && r.weight >= 0.005).slice(0, 15);
@@ -431,7 +436,7 @@ async function payloadOf(sc) {
   const stocks = await Promise.all(held.map(async (r) => {
     const k = r.key, nm = String(r.name || '').replace(/\s*\(.*$/, '');
     const said = (B?.front?.hot || []).filter((h) => { const t = subN([h.title, ...(h.fact || []), h.meaning].join(' '), nums); return (/^[A-Z.]{2,}$/.test(k) && new RegExp(`\\b${k.replace('.', '\\.')}\\b`).test(t)) || (nm.length >= 2 && t.includes(nm)); }).map((h) => ({ title: h.title, meaning: subN(h.meaning, nums).slice(0, 350) }));
-    const [chart, earnings, radar, ed] = await Promise.all([tech(k), fundamentals(k), radarOf(k), earnDate(k)]);
+    const [chart, earnings, radar, ed] = await Promise.all([tech(k), fundamentals(k), radarOf(k), earnDate(k)].map((x) => x.catch(() => null))); /* 한 종목 자료가 비어도 판단은 이어진다 */
     return { key: k, chart, earnings, radar, next_earnings: ed || B?.front?.cal_look?.[k] || null, short_volume_pct: _short?.[k] ?? null, in_todays_brief: said };
   }));
   const group = {}; for (const r of rows) group[r.axis] = r1((group[r.axis] || 0) + r.weight * 100);
@@ -484,7 +489,7 @@ function judgeHtml(j) {
     <p class="head">${esc(o.headline || '')}</p>
     <div class="grid half">${[['위험', o.risk?.level, o.risk?.why], ['지금 시기와', o.timing?.fit, o.timing?.why]].map(([t, v, w]) => `<div><h3>${t} <span class="pill ${vCls(v)}">${esc(v || '–')}</span></h3><p class="sub" style="margin:0">${esc(w || '')}</p></div>`).join('')}</div>
     ${arr(o.stocks).length ? `<h3>종목마다</h3><ul class="calls">${arr(o.stocks).map((s) => `<li><b>${esc(nm(s.key))}</b><span class="pill ${vCls(s.call)}">${esc(s.call || '–')}</span><span class="sub">${esc(s.why || '')}</span></li>`).join('')}</ul>` : ''}
-    <div class="grid half">${arr(o.next).length ? `<div><h3>볼 일정</h3><ul class="list">${arr(o.next).map((n) => `<li><b class="num">${esc(n.date || '')}</b> ${esc(n.what || n)}</li>`).join('')}</ul></div>` : ''}${arr(o.dont).length ? `<div><h3>하지 말 것</h3><ul class="list">${arr(o.dont).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
+    <div class="grid half">${arr(o.next).length ? `<div><h3>볼 일정</h3><ul class="list">${arr(o.next).map((n) => `<li><b class="num">${esc(n?.date || '')}</b> ${esc(typeof n === 'string' ? n : n?.what || '')}</li>`).join('')}</ul></div>` : ''}${arr(o.dont).length ? `<div><h3>하지 말 것</h3><ul class="list">${arr(o.dont).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>
     ${pathHtml(j.path)}<p class="cap">투자 권유가 아니라 받은 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
 }
 
@@ -498,7 +503,7 @@ function renderLogin() {
   const f = $('#lf');
   const submit = async () => {
     const b = f.querySelector('button'); b.disabled = true; b.textContent = '여는 중…';
-    const r = await login($('#lid').value, $('#lpw').value, true);
+    const r = await login($('#lid').value, $('#lpw').value, true).catch((e) => ({ ok: false, error: `들어가지 못했어요 — 다시 눌러 주세요(${e.message})` }));
     if (!r.ok) { b.disabled = false; b.textContent = '들어가기'; $('#lerr').hidden = false; $('#lerr').textContent = r.error; return; }
     start();
   };
@@ -527,7 +532,7 @@ function weightsOfAll() {
 }
 async function serverLink() {
   if (!currentUser()) return;
-  try { await fetch('/api/radar/me', { cache: 'no-store' }); } catch { return; }
+  try { if (!(await fetch('/api/radar/me', { cache: 'no-store' })).ok) return; } catch { return; }
   try {
     const fam = weightsOfAll();
     /* 주 1회(석스님 결정) — 같은 주에 종목이 바뀌거나 비중이 1%p 단위로 달라졌을 때만 다시 */
@@ -575,7 +580,7 @@ async function start() {
   const hasSess = (() => { try { return !!(sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess')); } catch { return false; } })();
   if (!hasSess) { renderLogin(); return; } // 저장된 로그인이 없으면 바로 로그인 칸
   main.innerHTML = '<p class="loading">금고를 여는 중… (계정 저장소와 맞추는 데 몇 초 걸릴 수 있어요)</p>';
-  const u = await restoreSession();
+  const u = await restoreSession().catch(() => null);
   if (!u) { renderLogin(); return; }
   start();
 })();
