@@ -25,11 +25,12 @@ LIST = 'https://www.hankyung.com/premium9'
 ART = 'https://www.hankyung.com/article/{}'
 RSS = ['https://www.hankyung.com/feed/all-news', 'https://www.hankyung.com/feed/economy', 'https://www.hankyung.com/feed/finance']
 OPEN_MAX = 8          # 집 길과 같게 — 중요한 것 8건만 연다
-ID_RE = re.compile(r'href="(?:https?://www\.hankyung\.com)?/article/(\d{10,}[a-z]?)"[^>]*>(.*?)</a>', re.S)
+ID_RE = re.compile(r'href="(?:https?://www\.hankyung\.com)?/article/(\d{10,}[a-z]?)(?:[?#][^"]*)?"[^>]*>(.*?)</a>', re.S)
 
 
 def _txt(s):
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
+    s = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', s or '', flags=re.S | re.I)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 
 
 def parse_list(page):
@@ -47,7 +48,7 @@ def parse_article(page):
     p = page or ''
     m = re.search(r'입력\s*([0-9]{4}[.\-][0-9]{2}[.\-][0-9]{2}\s*[0-9]{2}:[0-9]{2})', _txt(p))
     sm = re.search(r'class="[^"]*summary-news-cont[^"]*"[^>]*>(.*?)</div>', p, re.S)
-    body = re.search(r'class="[^"]*article-body[^"]*"[^>]*>(.*?)</div>', p, re.S)
+    body = re.search(r'class="[^"]*article-body[^"]*"[^>]*>(.{0,6000})', p, re.S)   # 안에 div가 끼어도 잘리지 않게 넉넉히 떼어 길이만 잼
     return {'login': '마이한경' in p, 'time': m.group(1).replace('.', '-') if m else None,
             'summary_len': len(_txt(sm.group(1))) if sm else 0, 'body_len': len(_txt(body.group(1))) if body else 0}
 
@@ -88,7 +89,8 @@ def hk():
            'rss': rss, 'errors': errs}
     p = os.path.join(ledger.root(), 'shadow', 'hankyung', f'{day}.json')
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
     ok = bool(items)
     feed.report('shadow-hk', ok, articles=len(items), opened=len(opened), cookie=bool(cookie), login=login,
                 body_ok=sum(1 for i in items if i.get('body_ok')), rss=rss, errors=len(errs), error_sample=errs[:3])
@@ -102,7 +104,9 @@ def selftest():
     assert [x['id'] for x in ls] == ['2026120912345', '2026120900001'] and ls[0]['title'].endswith('메모리 사이클'), ls
     a = parse_article('<header>마이한경</header><span>입력2026.12.09 18:01</span><div class="summary-news-cont">요약 셋</div>'
                       '<div class="article-body">' + '가' * 400 + '</div>')
-    assert a == {'login': True, 'time': '2026-12-09 18:01', 'summary_len': 4, 'body_len': 400}, a
+    assert a['login'] and a['time'] == '2026-12-09 18:01' and a['summary_len'] == 4 and a['body_len'] >= 400, a
+    assert parse_list('<a href="/article/2026120912999?utm=x">쿼리 붙은 기사 제목</a>')[0]['id'] == '2026120912999'
+    assert parse_article('<div class="article-body"><div>캡션</div>' + '나' * 500 + '<script>var x=1;</script></div>')['body_len'] > 300
     assert parse_article('<a>개인회원</a>')['login'] is False
     print('feed_xhk selftest 통과')
     return 0

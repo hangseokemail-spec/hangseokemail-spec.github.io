@@ -768,7 +768,10 @@ def view_day(ledger, date, ctx_for=None):
     except Exception as e:  # noqa: BLE001
         tri = {'ran': False, 'why': type(e).__name__}   # 예외 문구(경로·입력)는 공개 파일에 안 씀(12/9 동료 검토)
     return {'date': date, 'cards': len(cards), 'with_S': sum(1 for v in new.values() if v.get('S')),
-            'with_V': sum(1 for v in new.values() if v.get('V') is not None), 'moved_n': len(moved), 'moved': moved[:10], 'triage': tri}
+            'with_V': sum(1 for v in new.values() if v.get('V') is not None), 'moved_n': len(moved), 'moved': moved[:10], 'triage': tri,
+            'moved_big': sum(1 for m in moved if abs(m['rank_old'] - m['rank_new']) >= 5),   # 자르기 전 전체로(12/9 동료 검토)
+            'top30_in': sum(1 for m in moved if m['rank_new'] <= 30 < m['rank_old']),
+            'top30_out': sum(1 for m in moved if m['rank_old'] <= 30 < m['rank_new'])}
 
 
 def cmd_view(a):
@@ -784,10 +787,10 @@ def cmd_view(a):
     # 카드 id·제목이 든 카드별 비교는 비공개 장부에만(12/9 1925 전략실 판정 2) — 공개 view.json·view.md는 개수·순위 변동 수·자리 수·상태 코드만
     _save(os.path.join(a.ledger, 'rehearsal', 'brain', 'view_full.json'), {'since': a.since, 'until': a.until, 'days': days, 'top10': allm, 'ver': IM.VER})
     pub = [{k: v for k, v in x.items() if k != 'moved'} for x in days]
-    for x, y in zip(pub, days):
-        x['moved_big'] = sum(1 for m in y['moved'] if abs(m['rank_old'] - m['rank_new']) >= 5)
-        x['top30_in'] = sum(1 for m in y['moved'] if m['rank_new'] <= 30 < m['rank_old'])
-        x['top30_out'] = sum(1 for m in y['moved'] if m['rank_old'] <= 30 < m['rank_new'])
+    for x, y in zip(pub, days):   # 옛 모양(칸 없음)이면 잘린 목록으로라도
+        for k, f in (('moved_big', lambda m: abs(m['rank_old'] - m['rank_new']) >= 5), ('top30_in', lambda m: m['rank_new'] <= 30 < m['rank_old']),
+                     ('top30_out', lambda m: m['rank_old'] <= 30 < m['rank_new'])):
+            x.setdefault(k, sum(1 for m in y['moved'] if f(m)))
     _save(os.path.join(out, 'view.json'), {'since': a.since, 'until': a.until, 'days': pub, 'top10_n': len(allm), 'ver': IM.VER,
                                            '_설명': '카드별(id·제목)은 비공개 장부 rehearsal/brain/view_full.json'})
     L = [f'# 논리 글·지정 방 되돌려 보기 — {a.since}~{a.until} (D-hq-2026-12-09-6 6번, 지면 안 나감)', '',

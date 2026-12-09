@@ -485,13 +485,20 @@ def opt_backfill(oapi, st, kt, errs, start):
         bdays += 1
         opt = oapi.pages(max_pages=15, basDt=d.strftime('%Y%m%d'))
         if opt is None:
+            fails = st.setdefault('opt_bf_fail', {})
+            fails[d.isoformat()] = fails.get(d.isoformat(), 0) + 1
+            if fails[d.isoformat()] >= 3:   # 같은 날이 세 회차 내리 실패 — 그날은 건너뛰고 기록(커서가 영구히 묶이지 않게, 12/9 동료 검토)
+                errs.append(f'opt 백필: {d.isoformat()} 세 회차 실패 — 건너뜀')
+                st.setdefault('opt_bf_skipped', []).append(d.isoformat())
+                fails.pop(d.isoformat(), None)
+                st['opt_bf_cursor'] = d.isoformat()
+                continue
             streak += 1
-            gap = True   # 빈 날이 생기면 이번 회차엔 커서를 더 옮기지 않음(다음 회차에 그날부터 다시)
-            if streak >= OPT_BF_MAXERR:
-                stopped = 'opt 백필: 오류 연속 %d번 — %s에서 멈춤, 다음 회차에 이어 받음' % (streak, d.isoformat())
-                errs.append(stopped + ' · ' + (oapi.errors[-1] if oapi.errors else '')[:80])
-                break
-            continue
+            gap = True   # 빈 날이 생기면 그 회차는 거기서 멈춤 — 커서를 못 옮기니 뒤를 받아도 다음 회차에 다시 받게 됨(헛호출 막기)
+            stopped = 'opt 백필: %s 실패 — 멈춤, 다음 회차에 그날부터' % d.isoformat()
+            errs.append(stopped + ' · ' + (oapi.errors[-1] if oapi.errors else '')[:80])
+            break
+        (st.get('opt_bf_fail') or {}).pop(d.isoformat(), None)
         streak = 0
         v = opt_pc(opt)
         if v is not None:
@@ -551,7 +558,7 @@ def do_deriv(errs, specs, idx):
             fails += 1
         st['oi_key'], st['fut_name'] = r.get('oi_key'), r.get('fut_name')
     bf = {}
-    if use_opt and oapi.fixed:   # 옵션 백필: 최근 창 밖(그 앞)부터 회차마다 20영업일씩 거꾸로
+    if use_opt:   # 옵션 백필(최근 창에 새 영업일이 없어 oapi를 안 불렀어도 — 12/9 동료 검토): 최근 창 밖(그 앞)부터 회차마다 20영업일씩 거꾸로
         st.setdefault('opt_bf_cursor', (today - dt.timedelta(days=back)).isoformat())
         try:
             more, bf = opt_backfill(oapi, st, kt, errs, today)
