@@ -74,7 +74,7 @@
   "axis": "macro",
   "thread": "rates-liquidity",
   "horizon": "1w",
-  "confidence": 0.58,
+  "confidence": 0.65,
   "check": {
    "series": "fred:DGS2",
    "op": ">",

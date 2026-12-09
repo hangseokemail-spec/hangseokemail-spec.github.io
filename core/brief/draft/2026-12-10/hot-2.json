@@ -103,7 +103,7 @@
   "axis": "semi",
   "thread": "ai-capex",
   "horizon": "1w",
-  "confidence": 0.56,
+  "confidence": 0.58,
   "check": {
    "series": "px:NVDA",
    "op": "<=",
