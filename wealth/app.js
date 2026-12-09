@@ -10,7 +10,7 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210a';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -138,7 +138,7 @@ function refreshPrices() {
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
   await refreshPrices();
-  if (tab === 'account' && $('#live')) drawLive();
+  if (tab === 'account' && $('#live') && !$('#renF')) drawLive(); /* 이름 고치는 중엔 다시 그리지 않음 */
 }
 
 // ------------------------------------------------------------------ 계산

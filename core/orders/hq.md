@@ -441,7 +441,7 @@ index e1e811d..b224040 100755
 - 원칙: 키 값은 어디에도 쓰지 않는다(상태 코드·메시지·건수만).
 - 실행: A 실행기(급함, 토큰 한도 20만)
 
-## O-hq-공공데이터3 공공데이터 새 세 API를 공동 데이터 풀에 — 지수시세·주식배당·파생상품시세 (12/3 06:15 선생님 "공공 포털에서 더 필요한거 말해" → 전략실 추천 셋 → 선생님 06:15 여섯 개 승인 화면)  [상태: 대기(2026-12-09 13:20 석스님 활용신청 화면 — 지수시세·주식시세·증권상품시세 12/8, 파생상품시세·관세청 10일 수출 12/9 승인. 주식배당정보는 12/3 서버 시험에서 이미 '됨'이라 함께 진행. 승인이 서버 키에 반영되길 기다림 — B 일감 core/b/inbox/20261209-1325-공공데이터3-반영되면.md가 매일 07시 확인 뒤 되는 날 바로 실행)]
+## O-hq-공공데이터3 공공데이터 새 세 API를 공동 데이터 풀에 — 지수시세·주식배당·파생상품시세 (12/3 06:15 선생님 "공공 포털에서 더 필요한거 말해" → 전략실 추천 셋 → 선생님 06:15 여섯 개 승인 화면)  [상태: 완료(2026-12-10 07:44 B 실행기 — 수집기 core/data/feed_datagokr_more.py, 지수·파생 12/9부터, 관세청 10일 잠정치 12/10 07:28부터, 배당 전체 받기 고침. 결과 core/b/results/20261210/공공데이터3.md)]
 - 주소(06:14 가짜 키로 경로 확인, 모두 사유 30 = 주소 맞음): 지수 `1160100/service/GetMarketIndexInfoService/getStockMarketIndex`(채권·파생 지수 getBondMarketIndex·getDerivationProductMarketIndex도 있음) · 배당 **`1160100/GetStocDiviInfoService_V2/getDiviInfo_V2`**(service 없는 V2 경로 — 옛 경로는 없음) · 파생 `1160100/service/GetDerivativeProductInfoService/getStockFuturesPriceInfo`·`getOptionsPriceInfo`. 키는 기존 DATA_GO_KR_KEY 하나.
 - 할 일: ① 서버 수집기 하나(core/data/feed_datagokr_more.py, 작은 자리, 평일 14:20 + 예비 17:20 — T+1) → 지수: 코스피·코스닥·KRX 업종지수 일별(첫날 3년 채우기) `core/data/krx_index/` · 배당: 국내 보통주 배당 기준일·주당배당금(첫날 5년) `core/data/kr_div/` · 파생: 코스피200 선물 시세·미결제약정, 옵션 콜·풋 거래대금·미결제 → 한국 풋콜 `core/data/kr_deriv/` ② 쓰임(그림자부터): Stock 국내 개별주 총수익(배당 재투자) 보정 — 키움 수정주가는 현금배당 빠짐 / 코스피·코스닥 공식값을 토스 kr_index와 대조 → 2주 일치 99%면 1순위 / 한국 풋콜·선물 미결제를 풍향계·Bridge 한국 심리 그림자 칸(표시 전용) ③ SOURCES.md·PRICES.md 절·consumers.json·catalog 다시 만들기 ④ 앱 알림(stock·seoks·bridge·paper 주문서에 한 줄씩, 08:45 뒤) ⑤ 회신.
 - 원칙: 앱은 풀 파일만 읽는다. 키 값은 어디에도 쓰지 않는다. 트래픽은 오퍼레이션마다 하루 10,000건 안(첫날 채우기 포함 하루 수백 건).
