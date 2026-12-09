@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 16:07 KST",
+ "updated": "2026-12-09 16:13 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -10398,6 +10398,59 @@
     "theirs": true
    },
    "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M>"
+  },
+  {
+   "name": "memory-replay",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "30 23 * * *"
+   ],
+   "late_ok_min": 120,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 · 판 셋 계열 20개 안팎 쌍 순위상관 + 통과 후보 시험)",
+   "timeout_min": 4,
+   "cmd": [
+    "python3 core/thesis/memory.py nightly"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/memory",
+     "core/thesis/lines.json"
+    ],
+    "message": "해석의 기억 밤 재생 {kst_date}(서버)"
+   },
+   "where_why": "공동 풀(시세·dram·twse·customs·krx·fred)·소화 카드(서버 장부)를 읽음 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-3 해석의 기억(core/thesis/MEMORY.md): 흔적 공급원 ①같이 움직임·놀람 ②카드 lead(독립 출처 2) ③탐사 후보 leads를 버퍼에 넣고(하루 7·버퍼 30) → 감쇠(단기 τ10일·장기 26주) → 밤 재생(s≥3·다른 날 3·출처 2 → 빠른 트랙 시험, 통과는 lines.json origin memory·state 그림자 + pending_why.json) → 재공고화(lines_status 채점 반대면 고쳐 쓰기·retest.jsonl) → 장기 0 아래 보관함. 큰 자리를 쥐지 않게 quick·nice 15·4분. 보유 닿음 가중은 서버 비공개 파일 SEOKS_HOLD_SYMS가 있을 때만(메모리에서만 읽고 기록 안 함)."
+  },
+  {
+   "name": "memory-journal",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "0 9 * * 6"
+   ],
+   "late_ok_min": 40,
+   "nice": 10,
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "timeout_min": 2,
+   "cmd": [
+    "python3 core/thesis/memory.py journal"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/memory/journal"
+    ],
+    "message": "이번 주 기억 일지 {kst_date}(서버)"
+   },
+   "where_why": "허브 파일만 읽음 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-3: 석코노미 Verdict '이번 주 기억 일지' 세 칸(새로 생긴 연결·접은 연결·고쳐 본 연결 + 지켜보는 흔적 상위 7) → core/thesis/memory/journal/<날짜>.json. 아침 창 순서표에 넣지 않아 09:00(seokonomy-lock 09:50 전). 첫 회 12/12(빈 일지), 내용이 차는 첫 회 12/19."
   }
  ],
  "server": {

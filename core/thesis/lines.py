@@ -445,6 +445,8 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
     pl = prev.get('lines') or {}
     states, changes = {}, []
     for ln in doc.get('lines') or []:
+        if ln.get('state') == '그림자':   # 기억에서 막 올라와 기전 한 줄을 기다리는 고리(memory.py) — 판정·바뀜에 넣지 않음
+            continue
         lid = ln['id']
         old = dict(pl.get(lid) or {})
         try:
