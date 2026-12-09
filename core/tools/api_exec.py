@@ -252,12 +252,17 @@ def run_one(path, name, text, why, dry=False):
         usd = float(o.get('total_cost_usd') or o.get('cost_usd') or 0)
         turns = o.get('num_turns')
         ok = ok and not o.get('is_error')
+        if not ok:
+            err = f"rc={r.returncode} subtype={o.get('subtype')} result={str(o.get('result', ''))[:300]} | {err}"
     except Exception as e:  # noqa: BLE001
         err = err or f'{type(e).__name__}: {e}'
     sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
-    ledger({'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': name, 'label': '일감', 'model': model,
-            'key': 'B', 'batch': False, 'usd': round(usd, 4), 'turns': turns, 'ok': ok, 'why': why,
-            'min': round((now() - t0).total_seconds() / 60, 1)})
+    row = {'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': name, 'label': '일감', 'model': model,
+           'key': 'B', 'batch': False, 'usd': round(usd, 4), 'turns': turns, 'ok': ok, 'why': why,
+           'min': round((now() - t0).total_seconds() / 60, 1)}
+    if not ok:
+        row['err'] = mask(err)[-400:]   # 12/9 18:5x 전략실 — 헛돈 까닭을 남김(키 모양은 가림)
+    ledger(row)
     if ok:
         done_mark(name, why)
     sh('python3', 'core/tools/claim.py', 'release', key, '--by', ME)
@@ -265,6 +270,62 @@ def run_one(path, name, text, why, dry=False):
     if not ok:
         print(err, file=sys.stderr)
     return 0 if ok else 1
+
+
+def mask(t):
+    return re.sub(r'(sk-ant-[A-Za-z0-9_-]{4})[A-Za-z0-9_-]+', r'\1…', str(t or ''))
+
+
+def idle_twice():
+    """최근 일감 두 번이 모두 0달러·실패면 멈춤(12/9 17:51·18:03 헛돎 뒤) — 그 뒤 diag가 통과하면 풀림."""
+    rows = []
+    for p in sorted(glob.glob(os.path.join(LEDGER, '*.jsonl')))[-2:]:
+        for line in open(p, encoding='utf-8'):
+            try:
+                o = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if o.get('app') == 'api-exec' and o.get('label') in ('일감', '진단'):
+                rows.append(o)
+    rows.sort(key=lambda o: o.get('at', ''))
+    if rows and rows[-1].get('label') == '진단' and rows[-1].get('ok'):
+        return False
+    jobs = [o for o in rows if o.get('label') == '일감'][-2:]
+    return len(jobs) == 2 and all((not o.get('ok')) and not o.get('usd') for o in jobs)
+
+
+def diag():
+    """실제 일감과 같은 깃발(judge 모델·--dangerously-skip-permissions)로 아주 짧게 돌려 헛도는 까닭을 남김 → core/ops/api_exec_diag.json."""
+    t0 = now()
+    model = model_of('judge')
+    res = {'at': t0.isoformat(timespec='minutes'), 'model': model, 'ok': False, 'uid': os.getuid() if hasattr(os, 'getuid') else None}
+    try:
+        r = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '-p', "한국어로 '시험 성공' 한 줄만 답하라. 도구는 쓰지 마라.",
+                            '--output-format', 'json', '--model', model, '--max-turns', '2',
+                            '--dangerously-skip-permissions'],
+                           cwd=HUB, capture_output=True, text=True, timeout=300)
+        res['rc'] = r.returncode
+        res['stderr'] = mask((r.stderr or '')[-500:])
+        try:
+            o = json.loads(r.stdout.strip().splitlines()[-1])
+            res.update({'subtype': o.get('subtype'), 'is_error': bool(o.get('is_error')), 'turns': o.get('num_turns'),
+                        'result': mask(str(o.get('result', ''))[:300]),
+                        'usd': round(float(o.get('total_cost_usd') or 0), 4)})
+            res['ok'] = r.returncode == 0 and not o.get('is_error')
+        except Exception as e:  # noqa: BLE001
+            res['stdout'] = mask((r.stdout or '')[-500:])
+            res['parse'] = f'{type(e).__name__}'
+    except Exception as e:  # noqa: BLE001
+        res['error'] = mask(f'{type(e).__name__}: {str(e)[:200]}')
+    p = os.path.join(HUB, 'core', 'ops', 'api_exec_diag.json')
+    json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    sh('git', 'add', os.path.relpath(p, HUB))
+    sh('git', *IDENT, 'commit', '-q', '-m', 'API 실행기 진단 ' + ('통과' if res['ok'] else '실패'), '--', os.path.relpath(p, HUB))
+    push_retry()
+    ledger({'at': res['at'], 'app': 'api-exec', 'job': 'diag', 'label': '진단', 'model': model,
+            'key': 'B', 'batch': False, 'usd': res.get('usd', 0), 'ok': res['ok']})
+    print(json.dumps(res, ensure_ascii=False))
+    return 0 if res['ok'] else 1
 
 
 def selftest():
@@ -299,6 +360,8 @@ def main(argv):
     cmd = argv[0] if argv else 'pick'
     if cmd == 'selftest':
         return selftest()
+    if cmd == 'diag':
+        return diag()
     if cmd == 'status':
         print(json.dumps({'month_usd': round(month_cost(), 2), 'cap_usd': cap(), 'b_limited': b_limited()},
                          ensure_ascii=False))
@@ -307,6 +370,9 @@ def main(argv):
     mx = int(argv[argv.index('--max') + 1]) if '--max' in argv else 1
     if morning_window():
         print('API 실행기: 일감 없음(아침 창)')
+        return 0
+    if idle_twice():
+        print('API 실행기: 일감 없음(최근 두 번 0달러로 헛돎 — 멈춤, `api_exec.py diag` 통과하면 풀림)')
         return 0
     spent, c = month_cost(), cap()
     if c and spent >= c:
