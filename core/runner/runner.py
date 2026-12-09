@@ -359,7 +359,10 @@ def brief_hold(job, now):
     name = job['name']
     if name in bw.get('allow', []) or any(name.startswith(p) for p in bw.get('exempt_prefix', ['brief-'])):
         return None
-    est = job.get('est_min', min(job.get('timeout_min', 30), bw.get('est_cap', 15)))
+    hub_key = f'{HUB_REPO}@main'
+    if hub_key not in repo_keys(job):  # 허브 저장소 잠금과 안 부딪히는 작업은 막지 않음(동료 검토 12/10)
+        return None
+    est = job.get('est_min', min(job.get('timeout_min', 30), bw.get('est_cap', 25)))
     if est <= bw.get('short_min', 4):
         return None
     lk = _hm(bw.get('lock', '08:20'))
@@ -367,6 +370,11 @@ def brief_hold(job, now):
     if lk - est <= x < _hm(bw.get('to', '08:35')):
         h, m = map(int, bw.get('to', '08:35').split(':'))
         return now.replace(hour=h, minute=m, second=0, microsecond=0)
+    # 08:35가 지나도 오늘 판이 아직 안 잠겼으면 max_to까지 3분씩 더 미룸(긴 작업이 복구 회차를 막지 않게)
+    if _hm(bw.get('to', '08:35')) <= x < _hm(bw.get('max_to', '09:30')):
+        locked = os.path.join(root('hub'), 'core', 'brief', 'locked', now.date().isoformat() + '.json')
+        if not os.path.exists(locked):
+            return now.replace(second=0, microsecond=0) + dt.timedelta(minutes=3)
     return None
 
 
