@@ -125,7 +125,9 @@
 
 ## 6. 시간 규칙
 - **아침 정시 창**: 화~토 04:20~08:45에는 news-data·news·seoks·허브 `chart/`·`desk/`·`core/bridge`에 쓰지 않는다(급한 고침만).
-- **마감 먼저**: 늦게 온 정보로 고치면 그날 '수정판 HH:MM' 표기(REMODEL 결정 6).
+- **최신 수치가 먼저(2026-12-09 석스님 "시간에 쫓겨서 과거 데이터 내보내지 말고 … 일간지든 주간지든")**: 모든 일간지·주간지는 수치 레이어(`core/data/FRESH.md` 원칙 1~5 — 수치마다 받는 길 여러 겹, 앞 레이어 시각이 지나면 다음 레이어, 앱마다 final 하나)로 오늘 기준일 값을 채운 뒤 내보낸다. 정시는 목표, 지난 값으로 정시를 맞추지 않는다. final에도 못 채운 값(원천 발표 전)만 '확인 중'으로 내고 들어오면 수정판. 옛 '06:25 굳힘(전날 값으로 정시·수정판 없음)'은 폐지. 발행 전 관문 표·코드는 FRESH.md '발행 전 수치 관문'(`core/tools/fresh_propagate.py gate`, 석코노미는 `--weekly`).
+- **마감 뒤 고침**: 늦게 온 정보로 고치면 그날 '수정판 HH:MM' 표기(REMODEL 결정 6).
+- **앱 이름은 지금 이름만(12/9 석스님 "picker는 없어 … 최신 앱 명칭")**: 옛 Seok's Picker·Seok's Bridge는 쓰지 않고 석스 브리프(Chart·Wind 탭)·석코노미로 쓴다. 저장소 폴더·작업·편지함 이름(`chart/`·`desk/`·`core/bridge`·신호줄 `picker`·`bridge`)은 코드 열쇠라 그대로 둔다.
 - 미국 휴장 다음 날은 Paper·풍향계·Bridge 쉼(`core/calendar.json`, projects.json `usMarketClosed`).
 
 ## 7. 가중치·판단 바꾸기 (모든 앱 공통) — 원본 `core/decisions/APP_DECIDE.md`

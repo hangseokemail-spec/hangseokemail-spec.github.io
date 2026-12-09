@@ -289,7 +289,7 @@ def us_day_expected():
     return d.isoformat()
 
 
-def gate(dry):
+def gate(dry, weekly=False):
     """계열마다 기대 관측일이 찼는지 → 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률 = late_fill.py treasury).
     결과 core/brief/check/<날짜>-fresh-gate.json 한 장 + 표준 출력 한 줄(brief-precheck 결과 옆에 둠)."""
     import subprocess
@@ -300,6 +300,9 @@ def gate(dry):
     uv = rj(os.path.join(HUB, 'core', 'series', 'us_vol.json'), {})
     vx = ((((uv.get('board') or {}).get('vix_term') or {}).get('extra') or {}).get('vix') or {})
     rows.append({'series': 'VIX(us_vol)', 'want': U, 'got': vx.get('date'), 'next': '18:30 macro-us — 아침은 풍향계 숫자판 야후 일봉 종가'})
+    sl = rj(os.path.join(HUB, 'core', 'series', 'us_sentiment.json'), {}).get('last') or {}
+    rows.append({'series': '공포탐욕(us_sentiment fg)', 'want': U, 'got': sl.get('fg'), 'next': '06:13 제미나이 시트 → 풍향계 수치 레이어(FRESH.md 풍향계 표) — 없으면 확인 중'})
+    rows.append({'series': '풋콜(us_sentiment pc)', 'want': U, 'got': sl.get('pc'), 'next': 'Cboe 일별 통계(macro_more.cboe) → 제미나이 시트'})
     lf = (rj(os.path.join(HUB, 'core', 'series', 'late_fill.json'), {}).get('days') or {}).get(U) or {}
     for k, nm in (('fred:DGS10', '미 10년물'), ('fred:DGS2', '미 2년물'), ('fred:BAMLH0A0HYM2', '하이일드 OAS')):
         it = (lf.get('items') or {}).get(k) or {}
@@ -313,10 +316,11 @@ def gate(dry):
         pulled = {'cmd': 'late_fill.py treasury', 'rc': r.returncode, 'tail': (r.stdout + r.stderr)[-300:]}
     for r in rows:
         r['ok'] = (r['got'] or '') >= U
-    line = f"수치 관문 {NOW:%H:%M}: 기대 {U} — " + ('모두 찼음' if not late else '옛 값 ' + ', '.join(f"{r['series']}({r['got'] or '없음'})" for r in late))
+    line = ('석코노미 ' if weekly else '') + f"수치 관문 {NOW:%H:%M}: 기대 {U} — " + ('모두 찼음' if not late else '옛 값 ' + ', '.join(f"{r['series']}({r['got'] or '없음'})" for r in late))
     print(line)
     if not dry:
-        wj(os.path.join(HUB, 'core', 'brief', 'check', f'{NOW:%Y-%m-%d}-fresh-gate.json'),
+        # --weekly = 석코노미(토, 기대 관측일 = 그 주 금요일 — 오늘 전 마지막 미국 거래일과 같음)
+        wj(os.path.join(HUB, 'core', 'seokonomy' if weekly else 'brief', 'check', f'{NOW:%Y-%m-%d}-fresh-gate.json'),
            {'at': NOW.strftime('%Y-%m-%dT%H:%M+09:00'), 'want_us': U, 'line': line, 'rows': rows, 'pulled': pulled})
     return 0
 
@@ -327,9 +331,10 @@ def main():
     ap.add_argument('--date')
     ap.add_argument('--seoks', default='.')
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--weekly', action='store_true', help='gate: 석코노미 판(결과 core/seokonomy/check/)')
     a = ap.parse_args()
     if a.kind == 'gate':
-        return gate(a.dry)
+        return gate(a.dry, a.weekly)
     if a.kind == 'brief':
         if not a.dry:
             mirror_wind()

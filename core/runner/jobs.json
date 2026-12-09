@@ -5820,7 +5820,7 @@
     ],
     "message": "data: CNN 공포탐욕 자동(Benzinga 인용, 서버 작업)"
    },
-   "note": "12/1 O-hq-12월1일판단 ④: 키 없음. DAILY.md 1)대로 CNN을 직접 열지 않고(CNN 자료 주소는 봇에 418) Benzinga 공개 RSS의 장 요약 기사('At a current reading of N … on <요일>')만 읽어 manual.json에 빈 날짜를 채움 → keys-work-signal이 점수 다시 계산. 기사가 미국 마감 약 11시간 뒤(KST 17시 무렵)라 06:20 숫자판에는 전날 값이 들어가고, 06:25까지 그날 값이 없으면 Paper·풍향계 모두 전날 값(날짜 표기)으로 굳히고, 늦게 온 값은 수정판 없이 준비표에만(O-hq-12월2일준비 ④, 12/1). 이미 있는 값은 덮지 않음(장중 값만 바꿈)",
+   "note": "12/1 O-hq-12월1일판단 ④: 키 없음. DAILY.md 1)대로 CNN을 직접 열지 않고(CNN 자료 주소는 봇에 418) Benzinga 공개 RSS의 장 요약 기사('At a current reading of N … on <요일>')만 읽어 manual.json에 빈 날짜를 채움 → keys-work-signal이 점수 다시 계산. 기사가 미국 마감 약 11시간 뒤(KST 17시 무렵)라 06:20 숫자판에는 전날 값이 들어가고, 옛 규칙 '06:25까지 없으면 전날 값으로 굳힘·수정판 없음'(O-hq-12월2일준비 ④)은 12/9 석스님 결정으로 폐지 — 지금은 core/data/FRESH.md 수치 레이어(① 06:13 제미나이 시트 → seoks-fresh-merge, 이 작업은 예비 레이어, 지난 값을 오늘 값처럼 내보내지 않음, 늦게 온 값은 수정판). 이미 있는 값은 덮지 않음(장중 값만 바꿈)",
    "where": "server",
    "where_why": "키 없음 — RSS",
    "mem_mb": 20,

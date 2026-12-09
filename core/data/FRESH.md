@@ -50,4 +50,5 @@
 | 석코노미 | 금요일 마감 시세·주간 지표 | 그 주 금요일 | 토 06:12 `prices-daily` | 위와 같은 순서 | 토 09:50 잠금 |
 | Seok's Paper | 지수·VIX·10년물·코스피 | 미국 전날·한국 오늘 | `nd-close` 06:23 → 07:42 시세 풀 | 풀 값으로 수정판(Paper 편집국 몫) | 07:00 |
 - **발행 뒤 늦게 온 값**(`fresh-propagate`, 토큰 0): 풀 계열 작업이 새 값을 커밋하면 그날 낸 브리프 판의 숫자 자리(nums)를 다시 계산해 바뀐 칸만 갈아 끼우고 판 머리 '수정판 HH:MM — 수치 갱신(무엇 n개)'. 글은 안 건드림 — 부호가 뒤집히면 hq 편지. 풍향계는 `fresh-propagate-wind`(VIX 숫자판·해석 속 같은 숫자, 08:46부터 — seoks 아침 창 밖). 기록 `core/fresh/propagate-<날짜>.json`.
+- **12/9 10시 신호 수신기(편지 20261209-0652)**: 관문 코드에 공포탐욕·풋콜 줄(`core/series/us_sentiment.json` `last`)을 더했고, 석코노미는 `gate --weekly`(결과 `core/seokonomy/check/`). 토 09:44 서버 작업 `fresh-gate-seokonomy`는 예약 추가라 전략실 확인 뒤 jobs.json에 넣는다(그 전에는 석코노미 제작 세션이 RUN-weekly대로 직접 돌림). Paper는 편지 `core/signal/paper/inbox/`로 공지.
 - 아직 코드로 안 이은 판: Paper(news-data 비공개 저장소)·TOP100·실적 레이더·자산관리사·가판대 카드 — 각 앱이 풀에서 읽는 자리를 찾아 같은 방식으로 붙인다(전략실 차례).
