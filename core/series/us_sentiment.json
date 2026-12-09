@@ -17,36 +17,26 @@
  },
  "rule": "날짜 = 각 지표의 기준일(미국 날짜). 같은 기준일은 시트의 나중 줄이 이김. 손 입력은 덮지 않음(seoks flowpool이 새 날짜만 씀)",
  "by": "core/data/sheet_sync.py (서버 gemini-sheet-sync, O-hq-수치자동)",
- "updated": "2026-12-09T10:22+09:00",
+ "updated": "2026-12-09T18:20+09:00",
  "last": {
   "fg": "2026-12-08",
-  "pc": "2026-12-07",
+  "pc": "2026-12-08",
   "aaii": "2026-12-02",
   "margin": "2026-10"
  },
  "n": 13,
  "warn": [],
  "run": {
-  "at": "2026-12-09T10:22+09:00",
-  "late_fill": {
-   "found": {},
-   "put": [],
-   "hold": [],
-   "notes": []
-  },
+  "at": "2026-12-09T18:20+09:00",
   "sheet": {
-   "ok": true,
-   "rows": 19,
-   "last": "2026-12-08",
-   "missing_cols": []
+   "ok": false,
+   "error": "RuntimeError — 내보내기 실패"
   },
   "cboe": {
    "ok": true,
-   "rows": 985,
-   "pc_new": 9,
-   "errors": [
-    "2026-12-08: HTTP 403"
-   ]
+   "rows": 986,
+   "pc_new": 10,
+   "errors": []
   }
  },
  "data": {
@@ -189,7 +179,13 @@
   "2026-12-08": {
    "fg": 32.0,
    "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
-   "fg_rating": "Fear"
+   "fg_rating": "Fear",
+   "pc": {
+    "total": 0.92,
+    "equity": 0.61,
+    "index": 1.11
+   },
+   "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
   }
  },
  "margin": {
