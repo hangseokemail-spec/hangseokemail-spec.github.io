@@ -1,0 +1,484 @@
+{
+ "at": "2026-12-09T21:22+09:00",
+ "dates": [
+  "2026-12-08",
+  "2026-12-09"
+ ],
+ "verdict": {
+  "2": true,
+  "3": false,
+  "4": true,
+  "5": true
+ },
+ "days": [
+  {
+   "date": "2026-12-08",
+   "steps": {
+    "1": {
+     "ok": true,
+     "cards": 46,
+     "scored": 46,
+     "new_n": 12,
+     "old_n": 12,
+     "same": 7,
+     "stored_imp": 0,
+     "stored_diff": 0,
+     "triage": {
+      "ran": true,
+      "new": {
+       "tscore": "new",
+       "topics": 290,
+       "quiet_in_judge": 36,
+       "judge_chars": 46379,
+       "recall_lines": 0
+      },
+      "old": {
+       "tscore": "old",
+       "topics": 290,
+       "quiet_in_judge": 0,
+       "judge_chars": 45847
+      },
+      "same_topics": 102,
+      "only_new": 18,
+      "only_old": 18,
+      "count_same": true
+     }
+    },
+    "2": {
+     "ok": true,
+     "fails": [],
+     "notes": [
+      "합칠 후보(제목 주인공 겹침) 새 1 · 옛 1",
+      "1~3위 조용한 선행 있음"
+     ]
+    },
+    "3": {
+     "ok": false,
+     "checked": 46,
+     "after_cut": 0,
+     "after_cut_ids": [],
+     "cut": "2026-12-08T06:00+09:00",
+     "last_close": "2026-12-07",
+     "bugs": [
+      {
+       "card": "cl:2026-12-08:tsla-spacex-off",
+       "terms": {
+        "I": [
+         59.3,
+         50.4
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:nvda-doj-no-evidence",
+       "terms": {
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:nvda-megaspeed-restate",
+       "terms": {
+        "I": [
+         44.5,
+         37.9
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:nvda-taiwan-review",
+       "terms": {
+        "I": [
+         38.2,
+         32.5
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:nvda-target-cuts",
+       "terms": {
+        "I": [
+         41.6,
+         35.4
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:jensen-resign-odds",
+       "terms": {
+        "I": [
+         38.2,
+         32.5
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:spacexai-top-buyer",
+       "terms": {
+        "I": [
+         66.7,
+         57.6
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:samsung-dram-q4",
+       "terms": {
+        "I": [
+         66.6,
+         57.4
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:ddr5-spot-fall",
+       "terms": {
+        "I": [
+         72.4,
+         61.6
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:bernstein-mu-down",
+       "terms": {
+        "I": [
+         61.0,
+         51.8
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:bofa-memory-super",
+       "terms": {
+        "I": [
+         57.6,
+         49.0
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:mizuho-mu-hbm4",
+       "terms": {
+        "I": [
+         60.9,
+         52.6
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:substrate-mlcc-hike",
+       "terms": {
+        "I": [
+         61.2,
+         52.0
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:tsmc-price-2027",
+       "terms": {
+        "I": [
+         66.3,
+         57.2
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:tsmc-us-invest",
+       "terms": {
+        "I": [
+         61.0,
+         51.9
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:neocloud-capex-cut",
+       "terms": {
+        "I": [
+         60.8,
+         51.7
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:semianalysis-power-cut",
+       "terms": {
+        "I": [
+         61.2,
+         52.0
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:gs-dc-2028",
+       "terms": {
+        "I": [
+         61.1,
+         51.9
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:oracle-cds-record",
+       "terms": {
+        "I": [
+         52.3,
+         44.5
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:anthropic-ndx",
+       "terms": {
+        "I": [
+         59.2,
+         50.3
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:lges-cyberattack",
+       "terms": {
+        "I": [
+         48.4,
+         41.1
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:nhn-gpu-attack",
+       "terms": {
+        "I": [
+         43.1,
+         36.7
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      },
+      {
+       "card": "cl:2026-12-08:fringe-retatrutide",
+       "terms": {
+        "I": [
+         55.6,
+         47.3
+        ],
+        "X": [
+         null,
+         0.0
+        ]
+       }
+      }
+     ],
+     "bug_n": 23
+    },
+    "4real": {
+     "ok": true,
+     "why": "실제 자료 두 번 같은 순위"
+    }
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "steps": {
+    "1": {
+     "ok": true,
+     "cards": 41,
+     "scored": 41,
+     "new_n": 12,
+     "old_n": 12,
+     "same": 8,
+     "stored_imp": 0,
+     "stored_diff": 0,
+     "triage": {
+      "ran": true,
+      "new": {
+       "tscore": "new",
+       "topics": 271,
+       "quiet_in_judge": 36,
+       "judge_chars": 46106,
+       "recall_lines": 0
+      },
+      "old": {
+       "tscore": "old",
+       "topics": 271,
+       "quiet_in_judge": 0,
+       "judge_chars": 45872
+      },
+      "same_topics": 105,
+      "only_new": 15,
+      "only_old": 15,
+      "count_same": true
+     }
+    },
+    "2": {
+     "ok": true,
+     "fails": [],
+     "notes": [
+      "합칠 후보(제목 주인공 겹침) 새 1 · 옛 1",
+      "1~3위 조용한 선행 있음"
+     ]
+    },
+    "3": {
+     "ok": true,
+     "checked": 41,
+     "after_cut": 0,
+     "after_cut_ids": [],
+     "cut": "2026-12-09T06:00+09:00",
+     "last_close": "2026-12-08",
+     "bugs": [],
+     "bug_n": 0
+    },
+    "4real": {
+     "ok": true,
+     "why": "실제 자료 두 번 같은 순위"
+    }
+   }
+  }
+ ],
+ "boundary": [
+  {
+   "test": "결정성",
+   "ok": true,
+   "why": "같은 입력 두 번 같은 순위·그림자"
+  },
+  {
+   "test": "카드 0장",
+   "ok": true,
+   "why": "카드 0장 → 7건·축 밖 7"
+  },
+  {
+   "test": "카드 1장",
+   "ok": true,
+   "why": "카드 1장 → 7건·축 밖 7"
+  },
+  {
+   "test": "카드 200장",
+   "ok": true,
+   "why": "카드 200장 → 12건·축 밖 5"
+  },
+  {
+   "test": "조용한 선행 후보 없음",
+   "ok": true,
+   "why": "조용한 후보 없는 날 → 12건, 억지 구제 0건"
+  },
+  {
+   "test": "한 사건 몰림",
+   "ok": true,
+   "why": "한 사건 몰림 → 12/12자리, 합칠 후보 묶음 1(편집이 합침)"
+  },
+  {
+   "test": "KST/ET 경계",
+   "ok": true,
+   "why": "eff_date 05:59→2026-12-08·06:01→2026-12-09·21:30Z→2026-12-09 / 끝난 마감 05:59→2026-12-07·06:00→2026-12-08"
+  }
+ ],
+ "emergency": {
+  "ran": true,
+  "rc": 0,
+  "ok": true,
+  "result": "통과 base 평소(아무것도 안 걸려야) — 걸림 [] 전환 False \n통과    1 선정 뒤 값이 점수에 들어감·시간대 선후 뒤집힘 — 걸림 ['1'] 전환 True 시간대: 카드 알려진 시각이 판 잠금보다 뒤(2026-12-11T09:30+09:00 > 2026-12-11T08:21+09:00)\n통과    2 잊지 않는 목록·논리 카드 깨짐이 1거래일 안에 지면에 없음 — 걸림 ['2'] 전환 True pin:P-credit (2026-12-10 켜짐) 다음 판에 없음\n통과   3a 핵심 피드 48시간 누락 — 걸림 ['3a'] 전환 True feed-reports 평일 96시간 갱신 없음\n통과   3b 한 사건이 핫이슈 절반 넘게 — 걸림 ['3b'] 전환 True 한 사건 최대 5/8건\n통과   4a 하루 비용 평소 1.5배 초과 — 걸림 ['4a'] 전환 True 뇌 로직 비용 2.5달러(평소 중앙 0.0, 문턱 0.5)\n통과   4b 작업 2회 연속 실패 — 걸림 ['4b'] 전환 True 2회 연속 실패: brain-preempt\n통과   5a 건수·분량 이탈 3일 연속 — 걸림 ['5a'] 전환 True 건수 이탈 3/3 · 분량 이탈 0/3 (분량 기준선 모자람: 3일)\n통과   5b 설계 개념어·비공개 값 화면 노출 — 걸림 ['5b'] 전환 True 설계 개념어: 선점 구제, 조용한 선행",
+  "err": ""
+ },
+ "seokonomy": {
+  "week": [
+   "2026-11-29",
+   "2026-12-05"
+  ],
+  "cards": 0,
+  "scored": 0,
+  "weights": {
+   "impact": 0.3,
+   "preempt": 0.7
+  },
+  "new_top": [],
+  "old_top": [],
+  "same": 0
+ }
+}
