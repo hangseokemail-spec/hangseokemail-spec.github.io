@@ -90,7 +90,7 @@
  "data_go_kr": {
   "present": true,
   "order": "O-hq-키확인-재시험",
-  "at": "2026-12-09 22:15 KST",
+  "at": "2026-12-09 22:16 KST",
   "key_shape": {
    "len": 64,
    "inner_space": false,
@@ -113,7 +113,7 @@
    },
    "주식시세정보V2_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.03,
+    "sec": 0.05,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -121,7 +121,7 @@
    },
    "지수시세정보V2_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.06,
+    "sec": 0.03,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -145,7 +145,7 @@
    },
    "주식시세정보_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.03,
+    "sec": 0.05,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -161,7 +161,7 @@
    },
    "주식배당정보_getDiviInfo_V2_디코딩키를 인코딩해 넣음": {
     "http": 200,
-    "sec": 0.2,
+    "sec": 0.29,
     "resultCode": "00",
     "resultMsg": "NORMAL SERVICE.",
     "totalCount": 71650,
@@ -724,6 +724,11 @@
   },
   {
    "at": "2026-12-09 22:15 KST",
+   "mode": "dg-only",
+   "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 주식시세정보: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
+  },
+  {
+   "at": "2026-12-09 22:16 KST",
    "mode": "dg-only",
    "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 주식시세정보: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
   }
