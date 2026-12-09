@@ -1907,6 +1907,29 @@
    "mem_src": "추정(requests 여러 단계)"
   },
   {
+   "name": "radar-api-probe",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 안 127.0.0.1:8830·Caddy를 봐야 함 — 읽기만",
+   "once": "2026-12-10T09:01",
+   "once_until": "2026-12-10T20:00",
+   "nice": 15,
+   "mem_mb": 30,
+   "timeout_min": 2,
+   "cmd": [
+    "python3 core/radar/server/probe.py --out core/ops/radar_api_probe.json"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/radar_api_probe.json"
+    ],
+    "message": "레이더 해석 서버 진단 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "한 번만 — 12/10 08:57 B가 seoks.app/api/radar 525 확인(Cloudflare ↔ Caddy TLS 끊김). 고치지 않고 원인만"
+  },
+  {
    "name": "room-probe",
    "lane": "quick",
    "repo": "hangseokemail-spec.github.io",
