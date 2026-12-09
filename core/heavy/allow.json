@@ -1,0 +1,6 @@
+{
+ "about": "깃허브 Actions에서 돌려도 되는 무거운 계산 목록(core/heavy/README.md). 이름 → cmd(저장소 맨 위에서), paths(결과로 올릴 곳), timeout_min, private(선택).",
+ "items": {
+  "selftest": {"cmd": "python3 -c \"import os,platform;m=os.sysconf('SC_PAGE_SIZE')*os.sysconf('SC_PHYS_PAGES')/2**30;print('러너', platform.machine(), os.cpu_count(), 'CPU', round(m,1), 'GB')\"", "paths": [], "timeout_min": 5, "note": "러너 크기 확인"}
+ }
+}

@@ -1,5 +1,7 @@
 # 연산·API 공지 — 모든 세션이 일을 시작하기 전에 읽는다 (전략실이 고침)
 
+**2026-12-10 03:27 석스님 — 서버 메모리로 버거운 계산은 깃허브 Actions로** ("당분간 서버 메모리를 더 늘릴 계획은 없으니까"): 700MB를 넘을 계산·서버에서 OOM 난 계산·게임 시간(13~21시)의 200MB 이상 한 번짜리는 `core/heavy/`(README) — allow.json에 등록하고 req 한 장 푸시 → `.github/workflows/heavy.yml`. 아침 발행 정기 작업은 서버가 먼저(Actions는 예비, 03:19 "액션 예비로 두자"), 정기 반복은 Actions에 넣지 않는다(계정 표시 재발 막기).
+
 **2026-12-10 02:41 석스님 — 제미나이는 Antigravity CLI(agy)와 제미나이 채팅 통로(core/agents/gemchat)로만. Gemini API(무료·유료 키 모두)는 부르지 않는다** — **순서(02:53): 1순위 agy, 2순위 제미나이 채팅**(일감 통로는 agy가 한도·로그인 문제거나 두 번 실패하면 같은 일감을 채팅 통로 `t-<id>`로 넘기고, 결과는 gemchat pull이 `tasks/out/<id>.gemini.*`로 되돌림). **Antigravity GPT 줄도 쓴다(02:53)**: Codex가 안 되거나 12/21 뒤에는 agy 목록의 GPT 모델 먼저, 없으면 agy 제미나이 ("안티그래비티 cli,, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마..이걸로 즉시 전환"). 서버 실행기가 `core/agents/gemini_policy.json`(api: false)을 읽어 어떤 작업에도 제미나이 키를 넘기지 않는다. 일감 통로·발행 숫자 교차 확인(xcheck)·실적 레이더 요지(radar-ko)·news-data 조사원·뉴스 분석·일감·석스스코프·레딧은 agy로 돈다(API 넘김 없음). 유튜브 영상 요약은 agy가 못 하므로 제미나이 채팅 통로로. 새 코드도 Gemini API를 부르지 않는다 — 다시 켜는 것은 석스님 결정으로만.
 
 

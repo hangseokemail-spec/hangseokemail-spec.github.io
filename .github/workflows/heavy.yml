@@ -1,0 +1,37 @@
+name: 무거운 계산(서버 메모리 대신)
+# 석스님 12/10 03:27 "서버 메모리로 버거운 계산은 깃허브 이용하게 하자" — core/heavy/README.md. 한 번짜리만, 정기 반복 없음.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/heavy/req/*.json"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: heavy
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 계산(출력은 기록에 안 찍음)
+        env:
+          SRC_TOKEN: ${{ secrets.SRC_TOKEN }}
+        run: python3 core/heavy/run.py
+      - name: 결과 올리기
+        run: |
+          git config user.name "hangseokemail-spec"
+          git config user.email "hangseokemail-spec@users.noreply.github.com"
+          git add core/heavy/out
+          while read -r p; do [ -n "$p" ] && git add -- "$p" || true; done < core/heavy/.paths
+          if [ -d priv ]; then (cd priv && git config user.name "hangseokemail-spec" && git config user.email "hangseokemail-spec@users.noreply.github.com" && git add -A && (git diff --cached --quiet || git commit -qm "무거운 계산 결과(Actions)") && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done) || echo "비공개 결과 올리기 실패"; fi
+          git diff --cached --quiet || git commit -qm "무거운 계산 결과 $(TZ=Asia/Seoul date '+%F %H:%M')(Actions)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

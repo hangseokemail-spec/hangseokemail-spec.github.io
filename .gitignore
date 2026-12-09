@@ -1,2 +1,4 @@
 __pycache__/
 core/data/store/
+core/heavy/.paths
+priv/
