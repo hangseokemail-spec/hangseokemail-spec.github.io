@@ -46,6 +46,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 
 **기자에게 주는 입력(이것만 — 블라인드)**: 자기 핫이슈의 slate 줄 · 그 카드와 `members` 원글 · `gist.json` · 실 장부(`L/digest/threads/ledger.json`, 없으면 `core/data/threads.json`) · 숫자 토큰 목록(`core/brief/series_map.json`의 별칭, 그 밖 `⟦px:<티커>|…⟧`) · 반론 기자만 `D/street-cand.json`과 `L/digest/day/<date>/pm.json` 리포트 카드.
 **주지 않는 것**: `core/model/**`(규칙 모델·노출) · `core/brief/vault/**` · seoks-ledger `brief/lock/**`(보유) · `hold/<date>/brief.json` · 채점표 · 어제 노출 · seoks-ledger `radar/memo/_front/**`(보유·관심 종목 공시 메모 — 편집장만, RUN-judge 2절). 기자 지시문에 이 경로를 적지 않는다.
+- **축-semi 메모리 알림(12/9 O-hq-서버디램선행)**: 코드(`core/thesis/memory_srv.py`, feed-industry 18:25)가 서버 DDR5 RDIMM 현물의 문턱 넘음(4주 부호 바뀜·±10%·현물이 계약 아래로/다시 위로·전고점 −20% 첫 돌파)에 소화 카드(`thr: memory-cycle`, 등급 A, `by: code:memory_srv`) 한 장을 만든다 — desk는 이 카드를 반도체 핫이슈 후보로 받고, 기자는 '뷰 다시 보기' 신호로만 쓴다(단독 매매 신호·꺾임 단정 금지, 값은 방향만). 12/23까지는 그림자라 카드가 오지 않는다.
 
 **기자 규칙(지시문에 그대로)**
 1. 카드에 있는 사실은 다시 찾지 않는다. **확신(conf) 80 미만만** 원문·웹을 **항목당 3회, 판 전체 30회**까지 다시 본다. 볼 때마다 `D/research.jsonl`에 한 줄 `{"hot":N,"q":"…","url":"…","seat":"…","at":"HH:MM"}` — 판 전체 줄 수가 30이면 멈춘다(`wc -l`). 핫이슈 칸 `research`에 그 항목 횟수.
