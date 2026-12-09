@@ -130,7 +130,11 @@ def load_index(clean):
                     continue
                 iid = it.get('id') or it.get('event_id')
                 if iid:
-                    idx.setdefault(iid, {}).update(it)
+                    e = idx.setdefault(iid, {})
+                    full = e.get('text') or ''
+                    e.update(it)
+                    if len(full) > len(e.get('text') or ''):   # index.json 원문(링크 본문 포함)이 덩이 앞부분보다 길면 원문을 둔다
+                        e['text'] = full
             else:
                 p = line.split('\t')
                 if len(p) >= 4:
@@ -384,7 +388,8 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             body = body[:260] if cls[i]['rank'] == '상' else body[:130]
             vtag = (f'·논{cls[i].get("view") or 0}' + ('·지정' if cls[i].get('pick') else '')) if vo else ''
             if vo and ((cls[i].get('view') or 0) >= 2 or cls[i].get('pick')):
-                body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:420]   # 논리 글은 논리가 보이게 길게
+                pr = pick_of(it, PR) or {}
+                body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:1500 if pr.get('links') else 420]   # 논리 글은 길게, 링크 여는 방(이그전)은 링크 본문까지
             lines.append(f'- {i} [{cls[i]["rank"]}·{it.get("src", "?")}·조회{it.get("views", 0)}·겹침{it.get("dup", 1)}{vtag}] {body}')
         if t['n'] > 4:
             lines.append(f'- (같은 주제 {t["n"] - 4}건 더)')

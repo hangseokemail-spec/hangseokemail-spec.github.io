@@ -17,6 +17,10 @@
   "telegram:카리스석스의 주식 이야기 Chat": [
    3,
    2
+  ],
+  "telegram:이그전 (이은택의 그림 전략)": [
+   4,
+   2
   ]
  },
  "_pick_note": "지정 방 첫 베타(core/brief/pick_rooms.json prior, D-hq-2026-12-09-6). 나머지 방은 [1,1]에서 preempt 채점으로."
