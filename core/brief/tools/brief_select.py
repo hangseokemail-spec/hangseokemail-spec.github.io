@@ -554,7 +554,7 @@ def selftest():
     quiet = imp(card(50, 62, ['semi']), 78, 0.8, 0.9)
     old10 = slate(base + [quiet], '2026-12-09', need_off=3)
     assert 'cl:50' not in [x['card'] for x in old10['items'][:3]] and not old10['shadow']['applied']
-    new11 = slate(base + [quiet], '2026-12-11', need_off=3)
+    new11 = slate(base + [quiet], '2026-12-10', need_off=3)   # 적용 첫날(12/10) 경계 — 제미나이 검토 12/9 채택
     assert 'cl:50' in [x['card'] for x in new11['items'][:3]], [(x['card'], x['rank_score']) for x in new11['items']]
     assert len(new11['items']) == len(old10['items']) and new11['off_n'] >= 3 and check(new11, 3)[0]
     assert set(new11['shadow']) >= {'new', 'old', 'spread', 'random'}

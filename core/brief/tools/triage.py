@@ -58,7 +58,7 @@ def pick_rooms():
 def pick_of(it, rooms=None):
     """글(덩이 줄)이 지정 방 글이면 그 방 칸(dict), 아니면 None. 방 이름·src_key에서 찾는다."""
     rooms = (rooms if rooms is not None else pick_rooms()).get('rooms') or []
-    s = ' '.join(str((it or {}).get(k) or '') for k in ('ch', 'pub', 'src_key', 'title'))
+    s = ' '.join(str((it or {}).get(k) or '') for k in ('ch', 'pub', 'src_key', 'title', 'src'))
     s = ''.join(s.split())
     for r in rooms:
         if any(k and ''.join(str(k).split()) in s for k in (r.get('match'), r.get('alias'))):   # alias도(B 검수 12/9)
@@ -197,8 +197,9 @@ def read_cls(out, idx):
             if rank not in RANKS:
                 continue
             v = None
-            if len(p) > 4 and p[4].strip()[:1] in '0123':
-                v = int(p[4].strip()[:1])
+            if len(p) > 4:   # '2'·'논 2'·'논:2' 모두 받음(제미나이 검토 12/9 채택)
+                mv = re.search(r'[0-3]', p[4])
+                v = int(mv.group(0)) if mv else None
             cls[p[0]] = {'axis': _norm_axis(p[1]), 'rank': rank, 'topic': (p[3].strip()[:20] if len(p) > 3 else '') or '기타', 'view': v}
     return cls
 
