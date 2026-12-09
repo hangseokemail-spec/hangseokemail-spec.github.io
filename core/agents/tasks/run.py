@@ -771,6 +771,17 @@ def agy_gpt_model():
 
 
 CHAT_REQ = os.path.join(ROOT, 'core', 'agents', 'gemchat', 'req')
+AGY_FLOOR = int(os.environ.get('AGY_GEM_FLOOR', '12'))  # 제미나이 주간 남은 % — 이 아래면 일감 통로는 채팅으로(아침 발행·xcheck 몫 남김)
+
+
+def agy_gem_low():
+    """core/ops/agy_usage.json(서버 agy-usage 3시간마다)의 Gemini Models 주간 남은 양이 AGY_FLOOR 아래면 True. 못 읽으면 False."""
+    try:
+        rows = json.load(open(os.path.join(ROOT, 'core', 'ops', 'agy_usage.json'), encoding='utf-8')).get('rows') or []
+        w = [r for r in rows if r.get('group') == 'Gemini Models' and 'Weekly' in (r.get('window') or '')]
+        return bool(w) and w[0].get('left_pct') is not None and float(w[0]['left_pct']) < AGY_FLOOR
+    except Exception:
+        return False
 
 
 def to_gemchat(req, why):
@@ -796,6 +807,9 @@ def _run_one(who, fn, req, tmo):
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'api':  # 배치표 claude_api 자리
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
+            # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남기고, 급하지 않은 일감은 바로 채팅으로
+            res = {'error': f'agy 제미나이 주간 남은 양 {AGY_FLOOR}% 아래 → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, "agy 주간 한도 아낌")})', 'chat': True}
         elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
             res = run_gemini(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=gemini_model(req),
                              api_ok=req.get('api_fallback') is not False, strict=bool(req.get('trial')))
