@@ -1,6 +1,6 @@
 {
  "about": "Claude API 예산·통제판 — 전략실만 고친다(석스님 12/8 22:05 \"api 사용량은 너가 판단해서 지침줘, 너가 컨트롤 할 수 있게\"). 모든 서버 API 호출은 core/tools/claude_api.py를 거치고 이 파일을 매번 읽는다. 숫자를 바꾸면 다음 호출부터 바로 적용.",
- "updated": "2026-12-09 05:20 전략실 — 구독 외부 연산 먼저",
+ "updated": "2026-12-09 15:05 전략실 — API 실행기 몫 120달러(키별 180 한도 안)",
  "month_usd": 400,
  "keys": [
   {
@@ -64,6 +64,13 @@
    "what": "새로 옮기는 반복 일 시험(그림자 3일 포함)",
    "tier": "work",
    "batch": true
+  },
+  "agent_exec": {
+   "cap": 120,
+   "what": "API 실행기 — 계정 B가 한도에 닿았을 때만 B 일감 이어받기(core/tools/api_exec.py, Claude Code 헤드리스)",
+   "tier": "judge",
+   "batch": false,
+   "why": "석스님 12/9 14:53 허락 'b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로'"
   }
  },
  "rules": [

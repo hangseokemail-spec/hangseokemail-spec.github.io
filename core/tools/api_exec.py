@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""API 실행기 — 계정 B가 한도에 닿았을 때만 B 일감을 Claude API(Claude Code 헤드리스)로 이어받는다.
+
+석스님 12/9 14:53 허락: "그러자.. 이건 b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로 쓰자".
+
+  python3 core/tools/api_exec.py pick [--max 1] [--dry]     # 이어받을 일감 하나(기본) 처리
+  python3 core/tools/api_exec.py status                      # 이번 달 비용·남은 몫
+
+B 먼저 — 이어받는 조건(셋 중 하나):
+  ① B가 잡았다가(선점 b-<파일>) 끝내지 못하고 선점이 만료됨('처리:' 줄 없음) → B가 한도·오류로 멈춘 것
+  ② 일감이 올라온 지(파일 이름 YYYYMMDD-HHMM, 없으면 '할 때' 시각) 40분이 지나도록 B가 잡지 않음 → B 실행기가 못 깨어남(한도)
+  ③ core/b/LIMIT.json 의 until이 지금 뒤 → 전략실·석스님이 'B 한도' 표시(그동안은 바로 이어받음)
+안전장치:
+  - 한 번에 일감 하나. B와 같은 선점 키라 동시에 잡지 않는다. '- 실행: B만' 일감은 줍지 않는다.
+  - 화~토 04:20~08:45에는 줍지 않는다(앱 아침 창). 지우기·키·예약·결제 일은 지시로 막는다.
+  - 비용: 출력 json의 total_cost_usd를 core/ops/ask/ledger/<YYYY-MM>.jsonl(app 'api-exec', key 'B')에 적고,
+    예산판 core/agents/api_budget.json buckets_usd.agent_exec.cap(달)을 넘으면 멈춤.
+  - 끝나면 결과 편지(core/signal/hq/inbox/…-api-결과.md) — 전략실이 처음 며칠 매번 검토.
+  - 키 값은 어디에도 쓰지 않는다. 지시는 한국어로만.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
+KST = dt.timezone(dt.timedelta(hours=9))
+INBOX = os.path.join(HUB, 'core', 'b', 'inbox')
+CLAIMS = os.path.join(HUB, 'core', 'claims')
+LIMIT = os.path.join(HUB, 'core', 'b', 'LIMIT.json')
+LEDGER = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger')
+ROLES = os.path.join(HUB, 'core', 'models', 'roles.json')
+BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
+ME = 'API 실행기'
+WAIT_MIN = 40
+IDENT = ['-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com']
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def sh(*a, **kw):
+    return subprocess.run(list(a), cwd=HUB, capture_output=True, text=True, **kw)
+
+
+def parse_t(s):
+    try:
+        t = dt.datetime.fromisoformat(s)
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def month_cost():
+    p = os.path.join(LEDGER, now().strftime('%Y-%m') + '.jsonl')
+    tot = 0.0
+    if os.path.exists(p):
+        for ln in open(p, encoding='utf-8'):
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if r.get('app') == 'api-exec':
+                tot += float(r.get('usd') or 0)
+    return tot
+
+
+def cap():
+    try:
+        b = json.load(open(BUDGET, encoding='utf-8'))
+        return float(((b.get('buckets_usd') or {}).get('agent_exec') or {}).get('cap') or 0)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def model_of(tier):
+    try:
+        r = json.load(open(ROLES, encoding='utf-8'))
+        r = r.get('tiers', r)
+        return (r.get(tier) or r['judge'])['model']
+    except Exception:  # noqa: BLE001
+        return 'claude-opus-5-5'
+
+
+def morning_window():
+    n = now()
+    return n.weekday() in (1, 2, 3, 4, 5) and dt.time(4, 20) <= n.time() < dt.time(8, 45)
+
+
+def b_limited():
+    try:
+        u = parse_t(json.load(open(LIMIT, encoding='utf-8')).get('until', ''))
+        return bool(u and now() < u)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def claim_rec(key):
+    p = os.path.join(CLAIMS, key + '.json')
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def posted_at(name, text):
+    m = re.match(r'(\d{8})-(\d{4})', name)
+    if m:
+        return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    m = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', text)
+    if m:
+        return dt.datetime.strptime(m.group(1) + ' ' + m.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+    return None
+
+
+def due(text):
+    if re.search(r'^- 처리:', text, re.M) or re.search(r'^- 실행:\s*B만', text, re.M):
+        return False
+    m = re.search(r'^- 할 때:\s*(.*)$', text, re.M)
+    if not m:
+        return True
+    w = m.group(1).strip()
+    m2 = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', w)
+    if not w or w.startswith('바로') or not m2:
+        return True
+    return now() >= dt.datetime.strptime(m2.group(1) + ' ' + m2.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+
+
+def why_take(name, text):
+    """이어받을 까닭(문자열) 또는 None(B에게 맡김)."""
+    rec = claim_rec('b-' + name)
+    if rec:
+        until = parse_t(rec.get('until', ''))
+        if until and now() < until:
+            return None                     # 누가(B 또는 나) 하는 중
+        if rec.get('by', '').startswith('B'):
+            return f"B 선점 만료({rec.get('until')}) — 멈춘 일감 이어받음"
+    if b_limited():
+        return 'B 한도 표시(LIMIT.json)'
+    t = posted_at(name, text)
+    if t and (now() - t).total_seconds() >= WAIT_MIN * 60 and not rec:
+        return f'올라온 지 {WAIT_MIN}분 넘도록 B가 안 잡음'
+    return None
+
+
+def candidates():
+    out = []
+    for p in sorted(glob.glob(os.path.join(INBOX, '*.md'))):
+        t = open(p, encoding='utf-8').read()
+        name = os.path.basename(p)[:-3]
+        if due(t):
+            w = why_take(name, t)
+            if w:
+                out.append((p, name, t, w))
+    return out
+
+
+PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B 실행기가 사용량 한도에 닿아 멈춘 일을 Claude API로 이어받는다({why}).
+한국어로만 쓴다(보고·커밋 메시지·코드 주석까지). 질문하지 말고 끝까지 한다.
+
+지금 있는 곳은 허브 저장소(hangseokemail-spec.github.io) 작업 사본이다. 먼저 CLAUDE.md, core/b/CHANNEL.md, core/agents/COMPUTE_NOTICE.md를 읽는다.
+일감 파일: {path}
+- 일감의 '할 일'대로 한다. 다른 저장소가 필요하면 `git clone --depth 1 https://github.com/hangseokemail-spec/<저장소>`로 받아 같은 신원으로 커밋·푸시한다.
+- B가 하다 멈춘 일감일 수 있다: 시작 전에 `git log --oneline -40`과 결과 파일({result})을 보고 이미 한 부분은 다시 하지 않는다.
+- 하지 않는 것: 파일·데이터·브랜치 지우기(되돌릴 수 없는 일), 키·비밀값 읽기·쓰기·출력, claude.ai 예약·결제·로그인, 보유 종목·계좌 쓰기,
+  화~토 04:20~08:45의 Paper·풍향계(seoks)·Picker(chart/)·브리프(brief/·core/brief/tools/) 파일 수정, 강제 푸시.
+  일감이 이런 일을 시키면 그 부분은 하지 말고 결과 편지에 '전략실 몫'으로 남긴다.
+- 숫자는 공동 데이터 풀(core/data/CATALOG.md)에서만. 원천을 화면용으로 직접 부르지 않는다.
+- 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase. 커밋 메시지 끝 줄에 'API 실행기(Claude API)'.
+- 끝나면: 결과를 일감이 정한 곳에 쓰고, 일감 파일 맨 아래에 '- 처리: <KST 시각> API 실행기 — <한 줄>'을 더해 core/b/inbox/done/으로 옮긴 뒤
+  core/signal/hq/inbox/<YYYYMMDD-HHMM>-api-결과.md 에 결과 편지 한 장(보낸 곳 api-exec · 받는 곳 hq · 급함 다음 정기 · 종류 결과 · 한 일·커밋·남은 것).
+- 막히면 같은 편지에 무엇이 막혔나와 대안을 함께 쓴다.
+"""
+
+
+def push_retry():
+    for _ in range(3):
+        sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
+        if sh('git', 'push', '-q', 'origin', 'HEAD:main').returncode == 0:
+            return True
+    return False
+
+
+def ledger(row):
+    os.makedirs(LEDGER, exist_ok=True)
+    p = os.path.join(LEDGER, now().strftime('%Y-%m') + '.jsonl')
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(row, ensure_ascii=False) + '\n')
+    rel = os.path.relpath(p, HUB)
+    sh('git', 'add', rel)
+    sh('git', *IDENT, 'commit', '-q', '-m', 'API 실행기 비용 장부 한 줄', '--', rel)
+    push_retry()
+
+
+def run_one(path, name, text, why, dry=False):
+    key = 'b-' + name
+    if dry:
+        print(f'이어받기(시험): {name} — {why}')
+        return 0
+    if sh('python3', 'core/tools/claim.py', 'take', key, '--by', ME, '--ttl', '120').returncode != 0:
+        return None
+    tier = (re.search(r'^- 모델:\s*(top|judge|work)', text, re.M) or [None, 'judge'])[1]
+    model = model_of(tier)
+    m = re.search(r'^- 결과 둘 곳:\s*(.*)$', text, re.M)
+    result = m.group(1).strip() if m else 'core/b/results/<날짜>/'
+    prompt = PROMPT.format(path=os.path.relpath(path, HUB), result=result, why=why)
+    t0 = now()
+    usd, turns, ok, err = 0.0, None, False, ''
+    try:
+        r = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '-p', prompt, '--output-format', 'json',
+                            '--model', model, '--max-turns', '150', '--dangerously-skip-permissions'],
+                           cwd=HUB, capture_output=True, text=True,
+                           timeout=int(os.environ.get('API_EXEC_TIMEOUT', '3300')))
+        ok = r.returncode == 0
+        err = (r.stderr or '')[-600:]
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+        usd = float(o.get('total_cost_usd') or o.get('cost_usd') or 0)
+        turns = o.get('num_turns')
+        ok = ok and not o.get('is_error')
+    except Exception as e:  # noqa: BLE001
+        err = err or f'{type(e).__name__}: {e}'
+    sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
+    ledger({'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': name, 'label': '일감', 'model': model,
+            'key': 'B', 'batch': False, 'usd': round(usd, 4), 'turns': turns, 'ok': ok, 'why': why,
+            'min': round((now() - t0).total_seconds() / 60, 1)})
+    sh('python3', 'core/tools/claim.py', 'release', key, '--by', ME)
+    print(('끝' if ok else '실패') + f': {name} · {usd:.2f}달러 · {turns}턴 · {why}')
+    if not ok:
+        print(err, file=sys.stderr)
+    return 0 if ok else 1
+
+
+def main(argv):
+    cmd = argv[0] if argv else 'pick'
+    if cmd == 'status':
+        print(json.dumps({'month_usd': round(month_cost(), 2), 'cap_usd': cap(), 'b_limited': b_limited()},
+                         ensure_ascii=False))
+        return 0
+    dry = '--dry' in argv
+    mx = int(argv[argv.index('--max') + 1]) if '--max' in argv else 1
+    if morning_window():
+        print('API 실행기: 일감 없음(아침 창)')
+        return 0
+    spent, c = month_cost(), cap()
+    if c and spent >= c:
+        print(f'API 실행기: 일감 없음(이번 달 몫 다 씀 {spent:.2f}/{c:.0f}달러)')
+        return 0
+    done = 0
+    for path, name, text, why in candidates():
+        if done >= mx:
+            break
+        if run_one(path, name, text, why, dry) is not None:
+            done += 1
+    if not done:
+        print('API 실행기: 일감 없음')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
