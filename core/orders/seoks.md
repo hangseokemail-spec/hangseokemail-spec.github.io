@@ -85,13 +85,13 @@
 - 실행: A 실행기(전략실 바로 실행, 03:30 전)
 
 
-## O-seoks-키움폭 키움 미국 신고가·신저가 개수 그림자 — 시장 폭 교차 확인 (12/3 O-hq-새원천배분)  [상태: 진행(2026-12-09 13:20 전략실 채팅 — 석스님 13:10 "이런거 빠르게 처리해.. 계정b랑 나눠서": B 일감 core/b/inbox/20261209-1320-그림자-기록3종.md)]
+## O-seoks-키움폭 키움 미국 신고가·신저가 개수 그림자 — 시장 폭 교차 확인 (12/3 O-hq-새원천배분)  [상태: 완료(2026-12-09 13:35 B 실행기 — seoks scripts/shadow_free.py → data/shadow/kiwoom_breadth.jsonl, 서버 seoks-shadow-free 화~토 08:52 + 오늘 13:45 한 번. 첫 줄: 풍향계 nh 107·nl 407(12/8), 키움 개수는 TR 꺼짐으로 빈 칸)]
 - 할 일: 서버 kiwoom-us(화~토 06:20)가 쌓는 core/data/kiwoom/us.json(미국 신고가·신저가 — usa24100 주식·usa24101 ETF)을 읽어 풍향계의 시장 폭(Finviz nh/nl)과 같은 날 개수를 data/shadow/kiwoom_breadth.jsonl에 **기록만**. 점수·가중치·화면에는 쓰지 않는다 — 넣는 것은 검증실 심사 → core/series 등록 → 시험실(WEIGHTS.md) 뒤.
 - 원칙: 앱은 원천(키움·알파카·공공데이터)을 직접 부르지 않고 풀 파일만 읽는다. 키 값은 어디에도 쓰지 않는다. 키움·알파카는 조회만.
 - 완료 기준: 그림자 줄이 화~토 하루 한 줄, 회신 한 장.
 - 실행: A 실행기(08:45 뒤 정기)
 
-## O-seoks-무료원천그림자 순유동성 일별판(TGA 일별)·VIX 기간 구조·사건 확률 그림자 (12/3 O-hq-무료원천3)  [상태: 진행(2026-12-09 13:20 전략실 채팅 — 석스님 13:10 "이런거 빠르게 처리해.. 계정b랑 나눠서": B 일감 core/b/inbox/20261209-1320-그림자-기록3종.md)]
+## O-seoks-무료원천그림자 순유동성 일별판(TGA 일별)·VIX 기간 구조·사건 확률 그림자 (12/3 O-hq-무료원천3)  [상태: 완료(2026-12-09 13:35 B 실행기 — 같은 shadow_free.py: netliq_daily·vix_term·event_odds.jsonl, registry 관찰 후보 3(treasury:tga_daily·odds:macro·yahoo:vix_term). 일별판이 주간판보다 평균 2.94일 앞섬(최근 1년 262일, 공개 시차 반영, −1~6일). 순유동성·VIX 줄은 서버 풀에서 오늘 13:45 첫 값)]
 - 할 일: 풀이 쌓기 시작한 무료 원천 3개를 풍향계가 **기록만**(점수·가중치·화면 그대로).
   ① 순유동성 일별판: `scripts/liq2.py` 순유동성(WALCL − WTREGEN − RRPONTSYD)의 TGA 자리에 허브 `core/series/tga_daily.json`(재무부 DTS 일별, 10억 달러, 2015~)을 넣은 판을 나란히 계산 → `data/shadow/netliq_daily.jsonl`에 날마다 한 줄(날짜·주간판 값·일별판 값·두 판 60거래일 변화·그 날 쓴 TGA 날짜와 WTREGEN 날짜 → 일별판이 며칠 앞선지). 참고: 12/3 실행기 대조에서 WTREGEN은 목~수 7일 평균에 가깝다(152주 중 105주가 1% 안) — 일별판은 수요일 값을 기다리지 않아 보통 2~6일 빠름.
   ② VIX 기간 구조: 공동 시세 풀(`core/data/prices.py get_daily`)의 ^VIX·^VIX9D·^VIX3M·^VIX6M 종가 → VIX/VIX3M·VIX9D/VIX(1 넘으면 단기 공포가 장기보다 큼)를 같은 파일이나 `data/shadow/vix_term.jsonl`에.

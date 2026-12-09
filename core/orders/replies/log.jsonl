@@ -59,3 +59,6 @@
 {"t": "2026-12-09 12:24", "order": "O-top100-내부자매수", "by": "A 실행기", "result": "완료 — 내부자 칸 맨 위 매수 중심 줄(ins30·Finnhub 90일 대체), 매도 작게, 점수 안 씀. refresh_fund.py --pool-only 더하고 top100-fund가 스냅샷 최신일 때도 돌게. 참고: 12/9 top100-fund 07:35·09:05 커밋이 저장소에 없었음(로컬 시험은 정상) — 12/10 07:35 fund_auto.json 커밋으로 확인, 깨우기 파일 kick/top100-fund.txt 새로", "commit": "bd22aa6"}
 {"t": "2026-12-09 12:24", "order": "O-seoks-유동성2판", "by": "A 실행기", "result": "머리 상태 줄만 '새로'로 남아 있던 것을 완료로 정리(본문은 12/3 12:50 확인 완료)"}
 {"t": "2026-12-09 13:16", "order": "O-hq-공동시세풀-2", "by": "B", "result": "풍향계 매크로 4개 pool 전환(seoks ca2012e), TOP100·Stock·Picker는 그림자 차이로 건너뜀 — 차이 종목은 core/b/results/20261209/공동시세풀-앱전환.md"}
+{"t": "2026-12-09 13:20", "order": "O-picker-키움교차", "by": "B", "result": "kiwoom_xcheck.py·서버 08:55 — Picker 값만 쌓임(키움 TR 꺼짐)"}
+{"t": "2026-12-09 13:20", "order": "O-seoks-키움폭", "by": "B", "result": "shadow_free.py kiwoom_breadth·서버 08:52 — 키움 개수는 TR 꺼짐으로 빈 칸"}
+{"t": "2026-12-09 13:20", "order": "O-seoks-무료원천그림자", "by": "B", "result": "netliq_daily·vix_term·event_odds 기록·registry 관찰 3, 일별판 평균 2.94일 앞섬"}
