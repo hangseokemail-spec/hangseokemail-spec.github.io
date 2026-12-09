@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""서버가 가진 비밀값을 깃허브 저장소 Actions 비밀값으로 옮긴다(석스님 12/10 03:27 "되면 진행해") — 사람이 토큰을 다시 찾지 않게.
+쓰는 법: python3 core/tools/gh_secret_put.py <비밀값 이름>... [--repo hangseokemail-spec/hangseokemail-spec.github.io]
+- 값은 환경 변수(실행기가 env로 넣음)에서 읽고, 저장소 공개 키로 봉인(libsodium sealed box)해 PUT 한다. 값은 어디에도 출력·기록하지 않는다.
+- 결과(이름·HTTP 코드·저장소 비밀값 목록에 그 이름이 보이는지)만 core/ops/gh_secret_put.json 에.
+- 필요: GITHUB_TOKEN에 저장소 비밀값 쓰기 권한(클래식 repo 범위 또는 세분 토큰 Secrets: write), PyNaCl(없으면 한 번 설치 시도).
+"""
+import base64, datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'core', 'ops', 'gh_secret_put.json')
+
+
+def api(method, path, tok, body=None):
+    req = urllib.request.Request('https://api.github.com' + path, method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
+                                          'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'seoks-gh-secret-put'})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            t = r.read().decode() or '{}'
+            return r.status, json.loads(t) if t.strip() else {}
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode() or '{}')
+        except ValueError:
+            return e.code, {}
+    except Exception as e:
+        return 0, {'error': type(e).__name__}
+
+
+def nacl():
+    try:
+        from nacl import encoding, public  # noqa
+        return True
+    except ImportError:
+        r = subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'pynacl'], capture_output=True, text=True, timeout=300)
+        if r.returncode != 0:
+            subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--user', 'pynacl'], capture_output=True, text=True, timeout=300)
+        try:
+            import importlib, site
+            importlib.invalidate_caches()
+            sys.path.append(site.getusersitepackages())
+            from nacl import encoding, public  # noqa
+            return True
+        except Exception:
+            return False
+
+
+def main(a):
+    repo = 'hangseokemail-spec/hangseokemail-spec.github.io'
+    if '--repo' in a:
+        i = a.index('--repo'); repo = a[i + 1]; a = a[:i] + a[i + 2:]
+    names = [x for x in a if not x.startswith('-')]
+    res = {'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), 'repo': repo, 'items': {}}
+    tok = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
+    if not tok:
+        res['error'] = 'GITHUB_TOKEN 없음'
+    elif not nacl():
+        res['error'] = 'PyNaCl 설치 못 함'
+    else:
+        from nacl import encoding, public
+        code, key = api('GET', f'/repos/{repo}/actions/secrets/public-key', tok)
+        res['public_key_http'] = code
+        if code != 200:
+            res['error'] = f'공개 키 못 받음(HTTP {code}) — 토큰에 비밀값 권한이 없을 수 있음'
+        else:
+            pk = public.PublicKey(key['key'].encode(), encoding.Base64Encoder())
+            for n in names:
+                v = os.environ.get(n, '')
+                if not v:
+                    res['items'][n] = {'ok': False, 'why': '서버에 값 없음'}
+                    continue
+                enc = base64.b64encode(public.SealedBox(pk).encrypt(v.encode())).decode()
+                c, _ = api('PUT', f'/repos/{repo}/actions/secrets/{n}', tok, {'encrypted_value': enc, 'key_id': key['key_id']})
+                res['items'][n] = {'ok': c in (201, 204), 'http': c}
+            c, lst = api('GET', f'/repos/{repo}/actions/secrets?per_page=100', tok)
+            have = {s.get('name') for s in (lst.get('secrets') or [])} if c == 200 else set()
+            for n in names:
+                res['items'].setdefault(n, {})['listed'] = n in have
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(res, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(res, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

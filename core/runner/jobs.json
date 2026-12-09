@@ -11011,6 +11011,41 @@
    },
    "note": "X·한경 서버 수집 그림자 1단계(B 일감 20261209-1925, 석스님 12/9 19:18). 한경 프리미엄9 목록(공개)·RSS 후보를 21:40·03:20에 모아 서버 자료 폴더 shadow/hankyung/에만 — news-data에는 안 씀(집 길 hk_passes를 흔들지 않게). HK_COOKIE(비밀값)가 들어오면 기사 8건의 로그인·요약 칸만 셈(본문 저장 안 함). 설계 core/b/results/20261210/X한경-서버수집-설계.md",
    "tested": "12/9 selftest(가짜 목록·기사 HTML) — 실제 한경은 작업공간 망에서 막혀 첫 서버 회차로 확인"
+  },
+  {
+   "name": "gh-secret-put",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-10T03:36",
+   "once_until": "2026-12-10T04:15",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/gh-secret-put.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/gh_secret_put.py SIG_TOKEN_b"
+   ],
+   "timeout_min": 8,
+   "env_opt": [
+    "GITHUB_TOKEN",
+    "SIG_TOKEN_b"
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/gh_secret_put.json"
+    ],
+    "message": "서버 비밀값 → 깃허브 Actions 비밀값 옮김 결과 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "값은 서버 비밀값에만 있음 — 사람이 토큰을 다시 찾지 않게",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "note": "석스님 12/10 03:27 \"되면 진행해\" — 계정 B 깨우는 토큰을 Actions 예비 신호선용으로. 값은 출력하지 않고 결과 코드만."
   }
  ],
  "server": {
