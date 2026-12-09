@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 08:55 KST",
+ "updated": "2026-12-09 10:28 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9155,6 +9155,31 @@
      "08:45"
     ]
    ]
+  },
+  {
+   "name": "probe-datagokr-1209-c",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "env_opt": [
+    "DATA_GO_KR_KEY"
+   ],
+   "once": "2026-12-09T10:33",
+   "once_until": "2026-12-09T14:00",
+   "cmd": [
+    "python3 core/runner/probe_datagokr_1208.py --out core/ops/probe_datagokr_1209.json"
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_datagokr_1209.json"
+    ],
+    "message": "공공데이터 키 시험 {kst_date} {kst_hm}(서버) — 관세청 새 활용신청 확인",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "키는 서버에만",
+   "note": "12/9 10:27 — 매시 시험(probe-datagokr-watch)이 09:20·10:20에 결과를 안 올려 한 번 직접(주식시세 _V2 오퍼 새 주소 포함)"
   },
   {
    "name": "probe-datagokr-watch",
