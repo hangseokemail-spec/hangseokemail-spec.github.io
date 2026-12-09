@@ -303,6 +303,12 @@ def _run(dry, hub, state):
             # 서버 우편함 앱(O-hq-서버우편함 11/29): 계정 B 앱은 수신기가 손댈 수 없다 — mailbox-bridge가 out/<앱>/로 옮긴다
             rec['status'] = 'mailbox'
             say('  → 서버 우편함 앱(via: mailbox) — 부르지 않고 mailbox-bridge가 out/로 전달')
+        elif (app == 'hq' and '-b-' in os.path.basename(rel) and (apps.get('hq') or {}).get('b_via') == 'api'
+              and (stamp_of(rel) or now) + dt.timedelta(minutes=15) > now):
+            # 12/9 19:09 석스님 "편지가 트리거 … 이때 api" — B 편지는 서버 hq-letter-api(Claude API)가 먼저 받는다. 15분 지나도 처리 줄이 없으면 수신기가 대신
+            nb = (stamp_of(rel) or now) + dt.timedelta(minutes=15)
+            rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note='API 먼저')
+            say(f'  → 계정 B 편지 — API 처리기 먼저, {nb:%H:%M}까지 처리 줄 없으면 수신기')
         elif f['_urgent'] and '회신' in f['_title'] and '선생님' not in f.get('급함', ''):
             # 핑퐁 막기(O-hq-18 겹침 규칙 ③): 회신 편지는 '즉시'라 적혀 있어도 다음 정기로(선생님 결정이 든 회신은 급함 칸에 '즉시(선생님)'로)
             rec.update(status='next-regular', note='회신은 다음 정기')

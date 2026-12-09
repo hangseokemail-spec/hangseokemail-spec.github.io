@@ -24,7 +24,8 @@
    "home_routine": "trig_01P11CDU8MKN8HUG4bZ9azLb",
    "max_per_day": 30,
    "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다) · 12/9 18:5x 석스님 \"b 편지 거의 즉시\" — 하루 12→30번, 간격 10→5분, 수신기 전체 20→40번",
-   "gap_min": 5
+   "gap_min": 5,
+   "b_via": "api"
   },
   "paper": {
    "name": "Paper 저녁 점검",

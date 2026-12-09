@@ -10291,8 +10291,40 @@
    "note": "O-picker-키움교차(12/9 B 실행기): 기록만 — 판정·순위·화면 그대로. once는 첫 줄 확인용 한 번"
   },
   {
+   "name": "hq-letter-api",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 2,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/signal/hq/inbox/*-b-*.md"
+     ],
+     "bypass_cap": true
+    }
+   ],
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 15,
+   "skip_if": "python3 core/tools/api_exec.py letters --dry | grep -q '편지 없음'",
+   "env": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "nice": 5,
+   "timeout_min": 35,
+   "mem_mb": 900,
+   "mem_src": "추정(Claude Code CLI node 한 번 + git)",
+   "cmd": [
+    "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code >/dev/null 2>&1; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py letters"
+   ],
+   "note": "12/9 19:09 석스님 \"편지를 보내는 것이 트리거가 되어서 깨우는 형태가 좋겠는데.. 이때 api 쓰자\": 전략실 편지함에 계정 B 편지(-b-)가 푸시되면 감시(watch)가 바로 이 작업을 깨워 Claude API(헤드리스, 키 B, judge 등급)로 README 6-3대로 판정까지. 한 번에 쌓인 편지 모두. 실패·아침 창·이번 달 몫 끝이면 signal-watch가 15분 뒤 신호 수신기로 대신 받음(routes.json hq b_via=api). 비용 ask 장부 app api-exec label 편지, 예산판 agent_exec와 함께"
+  },
+  {
    "name": "api-exec",
-   "lane": "slow",
+   "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "cron": [
@@ -10314,11 +10346,11 @@
   },
   {
    "name": "api-exec-diag",
-   "lane": "slow",
+   "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "once": "2026-12-09T18:52",
-   "once_until": "2026-12-09T21:30",
+   "once": "2026-12-09T19:15",
+   "once_until": "2026-12-09T22:00",
    "env": [
     "ANTHROPIC_API_KEY_B"
    ],

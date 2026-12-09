@@ -38,6 +38,7 @@ ROLES = os.path.join(HUB, 'core', 'models', 'roles.json')
 BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
 ME = 'API 실행기'
 WAIT_MIN = 20
+RESET_AT = '2026-12-09T19:10'  # 12/9 19:1x 깃발 되돌이 넣음 — 그 전 헛돎은 멈춤 판단에서 뺌
 GRACE_MIN = 10
 IDENT = ['-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com']
 
@@ -208,6 +209,42 @@ PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B
 """
 
 
+TOOLS = 'Bash,Read,Write,Edit,Glob,Grep'
+
+
+def claude_run(prompt, tier, max_turns, timeout):
+    """헤드리스 Claude Code 한 번. 0턴·0달러로 헛돌면 깃발을 바꿔 다시(12/9 17:51·18:03 헛돎 뒤 — 까닭을 모르는 동안 셋 다 해 봄):
+    ① 그 등급+권한 건너뛰기 ② 그 등급+도구 허용 목록(root에서 건너뛰기가 막히는 경우) ③ work 등급+도구 허용 목록(모델 접근이 막히는 경우)."""
+    tries = [(model_of(tier), True), (model_of(tier), False), (model_of('work'), False)]
+    usd_all, last = 0.0, {}
+    for i, (model, skip) in enumerate(tries):
+        a = [os.environ.get('CLAUDE_BIN', 'claude'), '-p', prompt, '--output-format', 'json', '--model', model,
+             '--max-turns', str(max_turns)]
+        a += ['--dangerously-skip-permissions'] if skip else ['--allowedTools', TOOLS, '--permission-mode', 'acceptEdits']
+        res = {'model': model, 'skip': skip, 'ok': False, 'usd': 0.0, 'turns': None, 'err': ''}
+        try:
+            r = subprocess.run(a, cwd=HUB, capture_output=True, text=True, timeout=timeout)
+            res['err'] = (r.stderr or '')[-400:]
+            try:
+                o = json.loads(r.stdout.strip().splitlines()[-1])
+                res.update(usd=float(o.get('total_cost_usd') or o.get('cost_usd') or 0), turns=o.get('num_turns'),
+                           ok=r.returncode == 0 and not o.get('is_error'))
+                if not res['ok']:
+                    res['err'] = f"rc={r.returncode} subtype={o.get('subtype')} result={str(o.get('result', ''))[:300]} | {res['err']}"
+            except Exception as e:  # noqa: BLE001
+                res['err'] = f"rc={r.returncode} 출력 못 읽음({type(e).__name__}) {(r.stdout or '')[-200:]} | {res['err']}"
+        except Exception as e:  # noqa: BLE001
+            res['err'] = f'{type(e).__name__}: {str(e)[:200]}'
+        usd_all += res['usd']
+        res['err'] = mask(res['err'])[-400:]
+        res['try'] = i + 1
+        last = res
+        if res['ok'] or res['usd'] > 0.05 or (res['turns'] or 0) > 2:
+            break   # 돌기는 했다(성공이든 일하다 실패든) — 깃발 문제가 아니므로 다시 하지 않음
+    last['usd_all'] = round(usd_all, 4)
+    return last
+
+
 def push_retry():
     for _ in range(3):
         sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
@@ -240,22 +277,8 @@ def run_one(path, name, text, why, dry=False):
     result = m.group(1).strip() if m else 'core/b/results/<날짜>/'
     prompt = PROMPT.format(path=os.path.relpath(path, HUB), result=result, why=why)
     t0 = now()
-    usd, turns, ok, err = 0.0, None, False, ''
-    try:
-        r = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '-p', prompt, '--output-format', 'json',
-                            '--model', model, '--max-turns', '150', '--dangerously-skip-permissions'],
-                           cwd=HUB, capture_output=True, text=True,
-                           timeout=int(os.environ.get('API_EXEC_TIMEOUT', '3300')))
-        ok = r.returncode == 0
-        err = (r.stderr or '')[-600:]
-        o = json.loads(r.stdout.strip().splitlines()[-1])
-        usd = float(o.get('total_cost_usd') or o.get('cost_usd') or 0)
-        turns = o.get('num_turns')
-        ok = ok and not o.get('is_error')
-        if not ok:
-            err = f"rc={r.returncode} subtype={o.get('subtype')} result={str(o.get('result', ''))[:300]} | {err}"
-    except Exception as e:  # noqa: BLE001
-        err = err or f'{type(e).__name__}: {e}'
+    r = claude_run(prompt, tier, 150, int(os.environ.get('API_EXEC_TIMEOUT', '3300')))
+    usd, turns, ok, err, model = r['usd_all'], r['turns'], r['ok'], f"{r['try']}번째({r['model']}{'·건너뛰기' if r['skip'] else '·허용목록'}) {r['err']}", r['model']
     sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
     row = {'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': name, 'label': '일감', 'model': model,
            'key': 'B', 'batch': False, 'usd': round(usd, 4), 'turns': turns, 'ok': ok, 'why': why,
@@ -272,6 +295,76 @@ def run_one(path, name, text, why, dry=False):
     return 0 if ok else 1
 
 
+HQ_INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+LETTER_PROMPT = """너는 석스님 투자 시스템 전략실의 '편지 즉시 처리기'다(Claude API, 2026-12-09 19:09 석스님 "편지를 보내는 것이 트리거가 되어서 깨우는 형태가 좋겠는데.. 이때 api 쓰자").
+한국어로만 쓴다(보고·커밋 메시지까지). 질문하지 말고 끝까지 한다.
+지금 있는 곳은 허브 저장소(hangseokemail-spec.github.io) 작업 사본이다. 먼저 core/NOW.md, core/signal/README.md의 6절(겹침 규칙)·6-3절(계정 B 편지 — 그 자리에서 판정까지)·8절을 읽는다.
+처리할 편지(전략실 편지함, 계정 B가 보냄 — 이 실행기가 이미 선점함): 
+{files}
+- 6-3절대로: 결과만 있는 편지는 처리 줄 + done/. B가 '막힌 것과 대안'·'전략실이 정할 것'에 낸 물음은 B가 낸 대안을 기본으로 채택해 판정하고, 할 일은 B 편지함 core/b/inbox/<YYYYMMDD-HHMM>-수신기판정-<원편지 시각>.md 한 장으로(여러 편지면 한 장에 모아도 됨). 동료 검수 판정 기준도 6-3절.
+- 전략실로 넘기는 것(석스님만 할 일·decision_guard 2·사전등록/동결 숫자·서버 작업 켜고 끄기·돈 한도·지우기)은 core/orders/replies/<YYYYMMDD-HHMM>-hq-B편지-전략실몫.md 에 '제가 고르면 A'와 함께. 이것만 있을 때 끝에 한 줄 보고에 적는다.
+- 편지마다 맨 위에 '- 처리: <KST 시각> 편지 즉시 처리기(API) — <한 줄>'을 더하고 `git mv`로 core/signal/hq/inbox/done/ 에 옮긴다.
+- 하지 않는 것: 파일·데이터·브랜치 지우기, 키·비밀값 읽기·쓰기·출력, 예약·결제·로그인, 보유 종목·계좌 쓰기, 강제 푸시, 화~토 04:20~08:45의 브리프·Paper·풍향계·Picker 파일 수정, 서버 jobs.json enabled 바꾸기.
+- 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase, 커밋 메시지 끝 줄 '편지 즉시 처리기(Claude API)'.
+- 마지막 출력은 한 줄: '편지 n장 처리 — 판정 일감 <파일 또는 없음> · 전략실 몫 <있음/없음>'.
+"""
+
+
+def pending_letters():
+    out = []
+    for p in sorted(glob.glob(os.path.join(HQ_INBOX, '*-b-*.md'))):
+        try:
+            t = open(p, encoding='utf-8').read()
+        except OSError:
+            continue
+        if re.search(r'^\s*(?:[-*>]\s*)?\**처리\**\s*:', t, re.M):
+            continue
+        out.append(p)
+    return out
+
+
+def letters(dry=False):
+    """전략실 편지함의 계정 B 편지를 오자마자 Claude API로 처리(서버 hq-letter-api가 편지 푸시를 보고 부름)."""
+    if morning_window():
+        print('편지 처리기: 편지 없음(아침 창 — 08:45 뒤)')
+        return 0
+    if idle_twice():
+        print('편지 처리기: 편지 없음(API 실행기 멈춤 — 수신기가 15분 뒤 대신 받음)')
+        return 0
+    spent, c = month_cost(), cap()
+    if c and spent >= c:
+        print(f'편지 처리기: 편지 없음(이번 달 몫 다 씀 {spent:.2f}/{c:.0f}달러 — 수신기가 대신 받음)')
+        return 0
+    todo = pending_letters()
+    if not todo:
+        print('편지 처리기: 편지 없음')
+        return 0
+    if dry:
+        print(f'편지 처리기(시험): {len(todo)}장 — ' + ', '.join(os.path.basename(x) for x in todo))
+        return 0
+    took = []
+    for p in todo[:12]:
+        if sh('python3', 'core/tools/claim.py', 'take', 'signal-' + os.path.basename(p), '--by', '편지 즉시 처리기(API)', '--ttl', '40').returncode == 0:
+            took.append(p)
+    if not took:
+        print('편지 처리기: 편지 없음(모두 다른 세션이 처리 중)')
+        return 0
+    t0 = now()
+    files = '\n'.join('- ' + os.path.relpath(p, HUB) for p in took)
+    r = claude_run(LETTER_PROMPT.format(files=files), 'judge', 80, 1800)
+    sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
+    row = {'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': f'편지 {len(took)}장', 'label': '편지',
+           'model': r['model'], 'key': 'B', 'batch': False, 'usd': r['usd_all'], 'turns': r['turns'], 'ok': r['ok'],
+           'min': round((now() - t0).total_seconds() / 60, 1)}
+    if not r['ok']:
+        row['err'] = f"{r['try']}번째 {r['err']}"
+    ledger(row)
+    for p in took:
+        sh('python3', 'core/tools/claim.py', 'release', 'signal-' + os.path.basename(p), '--by', '편지 즉시 처리기(API)')
+    print(('끝' if r['ok'] else '실패') + f": 편지 {len(took)}장 · {r['usd_all']:.2f}달러 · {r['turns']}턴")
+    return 0 if r['ok'] else 1
+
+
 def mask(t):
     return re.sub(r'(sk-ant-[A-Za-z0-9_-]{4})[A-Za-z0-9_-]+', r'\1…', str(t or ''))
 
@@ -285,12 +378,13 @@ def idle_twice():
                 o = json.loads(line)
             except Exception:  # noqa: BLE001
                 continue
-            if o.get('app') == 'api-exec' and o.get('label') in ('일감', '진단'):
+            if o.get('app') == 'api-exec' and o.get('label') in ('일감', '진단', '편지'):
                 rows.append(o)
+    rows = [o for o in rows if o.get('at', '') >= RESET_AT]   # 되돌이(claude_run) 넣은 뒤부터만 셈
     rows.sort(key=lambda o: o.get('at', ''))
     if rows and rows[-1].get('label') == '진단' and rows[-1].get('ok'):
         return False
-    jobs = [o for o in rows if o.get('label') == '일감'][-2:]
+    jobs = [o for o in rows if o.get('label') in ('일감', '편지')][-2:]
     return len(jobs) == 2 and all((not o.get('ok')) and not o.get('usd') for o in jobs)
 
 
@@ -329,7 +423,8 @@ def diag():
     except Exception as e:  # noqa: BLE001
         res['version'] = f'{type(e).__name__}'
     res['probes'] = [_probe(model_of('judge'), True), _probe(model_of('judge'), False), _probe(model_of('fast'), True)]
-    res['ok'] = res['probes'][0]['ok']
+    res['ok'] = any(x['ok'] for x in res['probes'])   # 하나라도 되면 claude_run 되돌이로 일할 수 있음
+    res['works_with'] = [f"{x['model']}{'·건너뛰기' if x['skip'] else '·허용목록'}" for x in res['probes'] if x['ok']]
     p = os.path.join(HUB, 'core', 'ops', 'api_exec_diag.json')
     json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
@@ -376,6 +471,8 @@ def main(argv):
         return selftest()
     if cmd == 'diag':
         return diag()
+    if cmd == 'letters':
+        return letters('--dry' in argv)
     if cmd == 'status':
         print(json.dumps({'month_usd': round(month_cost(), 2), 'cap_usd': cap(), 'b_limited': b_limited()},
                          ensure_ascii=False))
