@@ -345,6 +345,28 @@ def hold_until(job, now):
             h, m = map(int, b.split(':'))
             t = now.replace(hour=h, minute=m, second=0, microsecond=0)
             return t if t > now else t + dt.timedelta(days=1)
+    return brief_hold(job, now)
+
+
+def brief_hold(job, now):
+    """브리프 잠금 창(12/10 B 실행기 — 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아 10분 늦음):
+    server.brief_window의 요일에, 오래 걸릴 수 있는 작업(est_min, 없으면 min(timeout_min, est_cap))이
+    lock 시각 전에 끝나지 못할 때부터 to까지는 시작하지 않는다 — 허브 저장소 잠금을 brief-lock·release에 비워 둔다.
+    exempt_prefix·allow 작업과 짧은 작업(short_min 이하)은 그대로."""
+    bw = SERVER.get('brief_window')
+    if not bw or now.weekday() not in bw.get('weekdays', [1, 2, 3, 4, 5]):
+        return None
+    name = job['name']
+    if name in bw.get('allow', []) or any(name.startswith(p) for p in bw.get('exempt_prefix', ['brief-'])):
+        return None
+    est = job.get('est_min', min(job.get('timeout_min', 30), bw.get('est_cap', 15)))
+    if est <= bw.get('short_min', 4):
+        return None
+    lk = _hm(bw.get('lock', '08:20'))
+    x = now.hour * 60 + now.minute
+    if lk - est <= x < _hm(bw.get('to', '08:35')):
+        h, m = map(int, bw.get('to', '08:35').split(':'))
+        return now.replace(hour=h, minute=m, second=0, microsecond=0)
     return None
 
 

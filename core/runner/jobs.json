@@ -9959,9 +9959,9 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "20 7 * * 2-6"
+    "45 8 * * 2-6"
    ],
-   "late_ok_min": 120,
+   "late_ok_min": 90,
    "cmd": [
     "python3 core/data/yf_est.py run --hub . --max 140 --gap 3"
    ],
@@ -9977,7 +9977,7 @@
    "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
    "mem_mb": 150,
    "mem_src": "추정(yfinance·pandas, 137종목 차례로)",
-   "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체. 12/9 컨센서스 이력: run마다 종목별 eps1y·rev30·sales1y·tgt를 공동 장부 yf_est:<티커>:<칸>에 하루 한 줄씩(덮어쓰기 없음, 서버 data/series — 커밋 대상 아님)",
+   "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체. 12/9 컨센서스 이력: run마다 종목별 eps1y·rev30·sales1y·tgt를 공동 장부 yf_est:<티커>:<칸>에 하루 한 줄씩(덮어쓰기 없음, 서버 data/series — 커밋 대상 아님) · 12/10 B 실행기: 07:20 시각이 아침 줄에 밀려 08:1x~08:27 허브 저장소를 붙들어 brief-lock이 못 돎 → 08:45로(브리프 공개 뒤). 07:45 gaps-fill-top100은 전날 파일을 읽음(그림자 원천)",
    "need_1201": "아니오"
   },
   {
@@ -11111,6 +11111,11 @@
    "from": "06:00",
    "to": "08:45",
    "order": [
+    "fresh-gate-brief",
+    "brief-precheck",
+    "brief-lock",
+    "brief-switch",
+    "brief-release",
     "keys-work-signal",
     "keys-work-auto",
     "gemini-sheet-sync",
@@ -11130,7 +11135,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음"
   },
   "oom_retry": 1,
   "repos": {
@@ -11149,6 +11154,40 @@
    "percent": 50,
    "swappiness": 60,
    "about": "2GB면 zram 약 1GB(zstd) + 디스크 스왑 2GB(뒤 순위). 1GB 때 75%·80에서 줄임"
+  },
+  "brief_window": {
+   "weekdays": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "lock": "08:20",
+   "to": "08:35",
+   "est_cap": 15,
+   "short_min": 4,
+   "exempt_prefix": [
+    "brief-"
+   ],
+   "allow": [
+    "fresh-gate-brief",
+    "deploy-site",
+    "card-sync",
+    "signal-watch",
+    "mailbox-bridge",
+    "core-orders",
+    "now",
+    "numcheck-daily",
+    "top100-senti-log",
+    "fresh-propagate",
+    "late-fill-collect",
+    "feed-macro",
+    "gemini-sheet-sync",
+    "log-tail",
+    "runner-log"
+   ],
+   "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로"
   }
  }
 }
