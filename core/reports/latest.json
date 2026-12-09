@@ -1,947 +1,686 @@
 {
- "date": "2026-12-08",
- "at": "2026-12-08T23:27+09:00",
- "count": 84,
+ "date": "2026-12-09",
+ "at": "2026-12-09T11:59+09:00",
+ "count": 55,
  "top10": [
   {
-   "cat": "산업분석",
-   "nid": "47444",
-   "title": "2027년, 수주의 양보다는 구성이 중요해지는 해",
-   "broker": "IBK투자증권",
+   "cat": "데일리",
+   "nid": "38448",
+   "title": "12/9 KB 리서치 모닝코멘트",
+   "broker": "KB증권",
    "item": "",
-   "views": 1967,
-   "url": "https://stock.naver.com/research/industry/47444"
+   "views": 871,
+   "url": "https://stock.naver.com/research/daily/38448"
   },
   {
    "cat": "산업분석",
-   "nid": "47459",
+   "nid": "47474",
+   "title": "환율도 막지 못하는 방한 수요",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 777,
+   "url": "https://stock.naver.com/research/industry/47474"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47477",
    "title": "안녕하세요 데일리에요 (로봇/방산/조선)",
    "broker": "유진투자증권",
    "item": "",
-   "views": 1962,
-   "url": "https://stock.naver.com/research/industry/47459"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38432",
-   "title": "12/8 KB 리서치 모닝코멘트",
-   "broker": "KB증권",
-   "item": "",
-   "views": 1877,
-   "url": "https://stock.naver.com/research/daily/38432"
+   "views": 721,
+   "url": "https://stock.naver.com/research/industry/47477"
   },
   {
    "cat": "산업분석",
-   "nid": "47457",
-   "title": "[ESG] LG에너지솔루션, 30일 안 전체 재개가 주가 변수",
-   "broker": "한화투자증권",
+   "nid": "47480",
+   "title": "주가 누르기 방지법이 시작점",
+   "broker": "유안타증권",
    "item": "",
-   "views": 1850,
-   "url": "https://stock.naver.com/research/industry/47457"
+   "views": 602,
+   "url": "https://stock.naver.com/research/industry/47480"
   },
   {
    "cat": "산업분석",
-   "nid": "47456",
-   "title": "종전은 멀고, 군비지출 피크아웃은 더 멀다",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 1799,
-   "url": "https://stock.naver.com/research/industry/47456"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47450",
-   "title": "완성차 지역별 판매 동향(2026년 11월): 되찾은 생산, 이제 신차의 시간",
-   "broker": "하나증권",
-   "item": "",
-   "views": 1778,
-   "url": "https://stock.naver.com/research/industry/47450"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47448",
+   "nid": "47476",
    "title": "[IBKS Daily] 인터넷/게임",
    "broker": "IBK투자증권",
    "item": "",
-   "views": 1597,
-   "url": "https://stock.naver.com/research/industry/47448"
+   "views": 562,
+   "url": "https://stock.naver.com/research/industry/47476"
   },
   {
    "cat": "산업분석",
-   "nid": "47473",
-   "title": "[디지털자산] 12월: 디지털자산 정책 인사이트",
+   "nid": "47481",
+   "title": "일본, 중국 그리고 지방 공항",
    "broker": "한화투자증권",
    "item": "",
-   "views": 1495,
-   "url": "https://stock.naver.com/research/industry/47473"
+   "views": 488,
+   "url": "https://stock.naver.com/research/industry/47481"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47478",
+   "title": "통신 Weekly - ‘해’는 ‘저’물지 않는다, KT 해저케이블 사업가치 부각",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 485,
+   "url": "https://stock.naver.com/research/industry/47478"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47479",
+   "title": "[ESG] 12/9 「공정한 가액」 시행, 자회사 주주에게 유리할까",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 481,
+   "url": "https://stock.naver.com/research/industry/47479"
   },
   {
    "cat": "경제분석",
-   "nid": "14116",
-   "title": "1,200원대로 달려가고 있는 달러-원 환율",
-   "broker": "iM증권",
+   "nid": "14117",
+   "title": "AI 금융 불안, 신용 위기로 번질까",
+   "broker": "신한투자증권",
    "item": "",
-   "views": 1444,
-   "url": "https://stock.naver.com/research/economy/14116"
+   "views": 455,
+   "url": "https://stock.naver.com/research/economy/14117"
   },
   {
-   "cat": "데일리",
-   "nid": "38428",
-   "title": "12/7 KB 리서치 장마감코멘트",
-   "broker": "KB증권",
+   "cat": "투자전략",
+   "nid": "41112",
+   "title": "[주황전략] KOSPI PBR 레인지 상향의 근거",
+   "broker": "한화투자증권",
    "item": "",
-   "views": 1437,
-   "url": "https://stock.naver.com/research/daily/38428"
+   "views": 444,
+   "url": "https://stock.naver.com/research/invest/41112"
   }
  ],
  "top10_company": [
   {
    "cat": "국내종목",
-   "nid": "98674",
-   "title": "인니팜, 꾸준히 벌고 더 커진다",
-   "broker": "유안타증권",
-   "item": "포스코인터내셔널",
-   "views": 3343,
-   "url": "https://stock.naver.com/research/company/98674"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98673",
-   "title": "AI 브레이크다운",
-   "broker": "키움증권",
-   "item": "NHN",
-   "views": 3115,
-   "url": "https://stock.naver.com/research/company/98673"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98675",
-   "title": "업사이드 리스크가 훨씬 더 큰 시점",
-   "broker": "하나증권",
-   "item": "SK텔레콤",
-   "views": 3087,
-   "url": "https://stock.naver.com/research/company/98675"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98676",
-   "title": "중동 영향은 3분기를 끝으로 해소",
-   "broker": "하나증권",
-   "item": "E1",
-   "views": 2815,
-   "url": "https://stock.naver.com/research/company/98676"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98669",
-   "title": "인터넷 중소형주 탑픽",
-   "broker": "키움증권",
-   "item": "NHN KCP",
-   "views": 2788,
-   "url": "https://stock.naver.com/research/company/98669"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98670",
-   "title": "실적 가시성 확보가 중요",
-   "broker": "키움증권",
-   "item": "신세계",
-   "views": 2731,
-   "url": "https://stock.naver.com/research/company/98670"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98668",
-   "title": "직수입과 대량거래로 넓힌 외형",
-   "broker": "미래에셋증권",
-   "item": "미트박스",
-   "views": 2613,
-   "url": "https://stock.naver.com/research/company/98668"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98672",
-   "title": "3분기 실적 악화. 중국 수요 증가는 긍정적",
-   "broker": "키움증권",
-   "item": "제이피아이헬스케어",
-   "views": 2536,
-   "url": "https://stock.naver.com/research/company/98672"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98677",
-   "title": "테일러메이드 관련 코멘트 - 이제는 F&F의 시간",
+   "nid": "98692",
+   "title": "2027년 성장 동력의 다변화",
    "broker": "한화투자증권",
-   "item": "F&F",
-   "views": 2346,
-   "url": "https://stock.naver.com/research/company/98677"
+   "item": "LG씨엔에스",
+   "views": 1753,
+   "url": "https://stock.naver.com/research/company/98692"
   },
   {
    "cat": "국내종목",
-   "nid": "98671",
-   "title": "반도체 증설 사이클 수혜 지속 전망",
-   "broker": "키움증권",
+   "nid": "98679",
+   "title": "수주 확대와 캐파 증설의 하모니",
+   "broker": "미래에셋증권",
+   "item": "LS",
+   "views": 1277,
+   "url": "https://stock.naver.com/research/company/98679"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98687",
+   "title": "반등 타이밍",
+   "broker": "신한투자증권",
+   "item": "비에이치",
+   "views": 1087,
+   "url": "https://stock.naver.com/research/company/98687"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98678",
+   "title": "27년 본업 재차 레벨업, 크레인은 숨고르기",
+   "broker": "미래에셋증권",
+   "item": "현대힘스",
+   "views": 996,
+   "url": "https://stock.naver.com/research/company/98678"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98683",
+   "title": "수율을 높이는 습도제어 기술의 진화",
+   "broker": "한국IR협의회",
+   "item": "저스템",
+   "views": 994,
+   "url": "https://stock.naver.com/research/company/98683"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98688",
+   "title": "팹에서 장비로, 다시 미국으로",
+   "broker": "신한투자증권",
    "item": "아스플로",
-   "views": 1847,
-   "url": "https://stock.naver.com/research/company/98671"
+   "views": 953,
+   "url": "https://stock.naver.com/research/company/98688"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98680",
+   "title": "앞으로 2년이 정말 기대됩니다",
+   "broker": "IBK투자증권",
+   "item": "코나아이",
+   "views": 932,
+   "url": "https://stock.naver.com/research/company/98680"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98689",
+   "title": "콥데이 後記: 국내, 북미 회복 및 호주 성장 기대",
+   "broker": "유진투자증권",
+   "item": "전진건설로봇",
+   "views": 925,
+   "url": "https://stock.naver.com/research/company/98689"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98690",
+   "title": "운송 견문록 2편; 턴어라운드 기대주",
+   "broker": "신한투자증권",
+   "item": "트리니티항공",
+   "views": 915,
+   "url": "https://stock.naver.com/research/company/98690"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98691",
+   "title": "연골은 재생, 기업가치는 재평가",
+   "broker": "한국IR협의회",
+   "item": "메디포스트",
+   "views": 910,
+   "url": "https://stock.naver.com/research/company/98691"
   }
  ],
  "all": [
   {
    "cat": "국내종목",
-   "nid": "98674",
-   "title": "인니팜, 꾸준히 벌고 더 커진다",
-   "broker": "유안타증권",
-   "item": "포스코인터내셔널",
-   "views": 3343,
-   "url": "https://stock.naver.com/research/company/98674"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98673",
-   "title": "AI 브레이크다운",
-   "broker": "키움증권",
-   "item": "NHN",
-   "views": 3115,
-   "url": "https://stock.naver.com/research/company/98673"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98675",
-   "title": "업사이드 리스크가 훨씬 더 큰 시점",
-   "broker": "하나증권",
-   "item": "SK텔레콤",
-   "views": 3087,
-   "url": "https://stock.naver.com/research/company/98675"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98676",
-   "title": "중동 영향은 3분기를 끝으로 해소",
-   "broker": "하나증권",
-   "item": "E1",
-   "views": 2815,
-   "url": "https://stock.naver.com/research/company/98676"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98669",
-   "title": "인터넷 중소형주 탑픽",
-   "broker": "키움증권",
-   "item": "NHN KCP",
-   "views": 2788,
-   "url": "https://stock.naver.com/research/company/98669"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98670",
-   "title": "실적 가시성 확보가 중요",
-   "broker": "키움증권",
-   "item": "신세계",
-   "views": 2731,
-   "url": "https://stock.naver.com/research/company/98670"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98668",
-   "title": "직수입과 대량거래로 넓힌 외형",
-   "broker": "미래에셋증권",
-   "item": "미트박스",
-   "views": 2613,
-   "url": "https://stock.naver.com/research/company/98668"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98672",
-   "title": "3분기 실적 악화. 중국 수요 증가는 긍정적",
-   "broker": "키움증권",
-   "item": "제이피아이헬스케어",
-   "views": 2536,
-   "url": "https://stock.naver.com/research/company/98672"
-  },
-  {
-   "cat": "국내종목",
-   "nid": "98677",
-   "title": "테일러메이드 관련 코멘트 - 이제는 F&F의 시간",
+   "nid": "98692",
+   "title": "2027년 성장 동력의 다변화",
    "broker": "한화투자증권",
-   "item": "F&F",
-   "views": 2346,
-   "url": "https://stock.naver.com/research/company/98677"
+   "item": "LG씨엔에스",
+   "views": 1753,
+   "url": "https://stock.naver.com/research/company/98692"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98679",
+   "title": "수주 확대와 캐파 증설의 하모니",
+   "broker": "미래에셋증권",
+   "item": "LS",
+   "views": 1277,
+   "url": "https://stock.naver.com/research/company/98679"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98687",
+   "title": "반등 타이밍",
+   "broker": "신한투자증권",
+   "item": "비에이치",
+   "views": 1087,
+   "url": "https://stock.naver.com/research/company/98687"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98678",
+   "title": "27년 본업 재차 레벨업, 크레인은 숨고르기",
+   "broker": "미래에셋증권",
+   "item": "현대힘스",
+   "views": 996,
+   "url": "https://stock.naver.com/research/company/98678"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98683",
+   "title": "수율을 높이는 습도제어 기술의 진화",
+   "broker": "한국IR협의회",
+   "item": "저스템",
+   "views": 994,
+   "url": "https://stock.naver.com/research/company/98683"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98688",
+   "title": "팹에서 장비로, 다시 미국으로",
+   "broker": "신한투자증권",
+   "item": "아스플로",
+   "views": 953,
+   "url": "https://stock.naver.com/research/company/98688"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98680",
+   "title": "앞으로 2년이 정말 기대됩니다",
+   "broker": "IBK투자증권",
+   "item": "코나아이",
+   "views": 932,
+   "url": "https://stock.naver.com/research/company/98680"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98689",
+   "title": "콥데이 後記: 국내, 북미 회복 및 호주 성장 기대",
+   "broker": "유진투자증권",
+   "item": "전진건설로봇",
+   "views": 925,
+   "url": "https://stock.naver.com/research/company/98689"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98690",
+   "title": "운송 견문록 2편; 턴어라운드 기대주",
+   "broker": "신한투자증권",
+   "item": "트리니티항공",
+   "views": 915,
+   "url": "https://stock.naver.com/research/company/98690"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98691",
+   "title": "연골은 재생, 기업가치는 재평가",
+   "broker": "한국IR협의회",
+   "item": "메디포스트",
+   "views": 910,
+   "url": "https://stock.naver.com/research/company/98691"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98681",
+   "title": "반도체 고객과 동반 성장 기대",
+   "broker": "한국IR협의회",
+   "item": "세미티에스",
+   "views": 898,
+   "url": "https://stock.naver.com/research/company/98681"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98685",
+   "title": "북미 사업 확대에 주목할 필요",
+   "broker": "한국IR협의회",
+   "item": "삼보모터스",
+   "views": 889,
+   "url": "https://stock.naver.com/research/company/98685"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38448",
+   "title": "12/9 KB 리서치 모닝코멘트",
+   "broker": "KB증권",
+   "item": "",
+   "views": 871,
+   "url": "https://stock.naver.com/research/daily/38448"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98684",
+   "title": "‘롬앤’을 보유한 색조화장품 전문 기업",
+   "broker": "한국IR협의회",
+   "item": "아이패밀리에스씨",
+   "views": 862,
+   "url": "https://stock.naver.com/research/company/98684"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98682",
+   "title": "지방재정 회복과 AI 관제 전환의 수혜",
+   "broker": "한국IR협의회",
+   "item": "송우인포텍",
+   "views": 856,
+   "url": "https://stock.naver.com/research/company/98682"
   },
   {
    "cat": "산업분석",
-   "nid": "47444",
-   "title": "2027년, 수주의 양보다는 구성이 중요해지는 해",
+   "nid": "47474",
+   "title": "환율도 막지 못하는 방한 수요",
    "broker": "IBK투자증권",
    "item": "",
-   "views": 1967,
-   "url": "https://stock.naver.com/research/industry/47444"
+   "views": 777,
+   "url": "https://stock.naver.com/research/industry/47474"
   },
   {
    "cat": "산업분석",
-   "nid": "47459",
+   "nid": "47477",
    "title": "안녕하세요 데일리에요 (로봇/방산/조선)",
    "broker": "유진투자증권",
    "item": "",
-   "views": 1962,
-   "url": "https://stock.naver.com/research/industry/47459"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38432",
-   "title": "12/8 KB 리서치 모닝코멘트",
-   "broker": "KB증권",
-   "item": "",
-   "views": 1877,
-   "url": "https://stock.naver.com/research/daily/38432"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47457",
-   "title": "[ESG] LG에너지솔루션, 30일 안 전체 재개가 주가 변수",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 1850,
-   "url": "https://stock.naver.com/research/industry/47457"
+   "views": 721,
+   "url": "https://stock.naver.com/research/industry/47477"
   },
   {
    "cat": "국내종목",
-   "nid": "98671",
-   "title": "반도체 증설 사이클 수혜 지속 전망",
-   "broker": "키움증권",
-   "item": "아스플로",
-   "views": 1847,
-   "url": "https://stock.naver.com/research/company/98671"
+   "nid": "98686",
+   "title": "전방 산업의 한계",
+   "broker": "IBK투자증권",
+   "item": "인터플렉스",
+   "views": 711,
+   "url": "https://stock.naver.com/research/company/98686"
   },
   {
    "cat": "산업분석",
-   "nid": "47456",
-   "title": "종전은 멀고, 군비지출 피크아웃은 더 멀다",
-   "broker": "한화투자증권",
+   "nid": "47480",
+   "title": "주가 누르기 방지법이 시작점",
+   "broker": "유안타증권",
    "item": "",
-   "views": 1799,
-   "url": "https://stock.naver.com/research/industry/47456"
+   "views": 602,
+   "url": "https://stock.naver.com/research/industry/47480"
   },
   {
    "cat": "산업분석",
-   "nid": "47450",
-   "title": "완성차 지역별 판매 동향(2026년 11월): 되찾은 생산, 이제 신차의 시간",
-   "broker": "하나증권",
-   "item": "",
-   "views": 1778,
-   "url": "https://stock.naver.com/research/industry/47450"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47448",
+   "nid": "47476",
    "title": "[IBKS Daily] 인터넷/게임",
    "broker": "IBK투자증권",
    "item": "",
-   "views": 1597,
-   "url": "https://stock.naver.com/research/industry/47448"
+   "views": 562,
+   "url": "https://stock.naver.com/research/industry/47476"
   },
   {
    "cat": "산업분석",
-   "nid": "47473",
-   "title": "[디지털자산] 12월: 디지털자산 정책 인사이트",
+   "nid": "47481",
+   "title": "일본, 중국 그리고 지방 공항",
    "broker": "한화투자증권",
    "item": "",
-   "views": 1495,
-   "url": "https://stock.naver.com/research/industry/47473"
+   "views": 488,
+   "url": "https://stock.naver.com/research/industry/47481"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47478",
+   "title": "통신 Weekly - ‘해’는 ‘저’물지 않는다, KT 해저케이블 사업가치 부각",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 485,
+   "url": "https://stock.naver.com/research/industry/47478"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47479",
+   "title": "[ESG] 12/9 「공정한 가액」 시행, 자회사 주주에게 유리할까",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 481,
+   "url": "https://stock.naver.com/research/industry/47479"
   },
   {
    "cat": "경제분석",
-   "nid": "14116",
-   "title": "1,200원대로 달려가고 있는 달러-원 환율",
-   "broker": "iM증권",
-   "item": "",
-   "views": 1444,
-   "url": "https://stock.naver.com/research/economy/14116"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38428",
-   "title": "12/7 KB 리서치 장마감코멘트",
-   "broker": "KB증권",
-   "item": "",
-   "views": 1437,
-   "url": "https://stock.naver.com/research/daily/38428"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38438",
-   "title": "Daily Market Digest (12월 8일)",
+   "nid": "14117",
+   "title": "AI 금융 불안, 신용 위기로 번질까",
    "broker": "신한투자증권",
    "item": "",
-   "views": 1337,
-   "url": "https://stock.naver.com/research/daily/38438"
+   "views": 455,
+   "url": "https://stock.naver.com/research/economy/14117"
   },
   {
    "cat": "투자전략",
-   "nid": "41102",
-   "title": "주간 금리·환율 전망",
-   "broker": "대신증권",
+   "nid": "41112",
+   "title": "[주황전략] KOSPI PBR 레인지 상향의 근거",
+   "broker": "한화투자증권",
    "item": "",
-   "views": 1320,
-   "url": "https://stock.naver.com/research/invest/41102"
+   "views": 444,
+   "url": "https://stock.naver.com/research/invest/41112"
   },
   {
    "cat": "데일리",
-   "nid": "38433",
-   "title": "[IBKS Daily] Morning Brief(261208)",
-   "broker": "IBK투자증권",
-   "item": "",
-   "views": 1308,
-   "url": "https://stock.naver.com/research/daily/38433"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41090",
-   "title": "[Global ETF] ETF 트렌드 & 포트폴리오: 목요일에 가늠할 반등 기대의 유효성",
-   "broker": "하나증권",
-   "item": "",
-   "views": 1287,
-   "url": "https://stock.naver.com/research/invest/41090"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11669",
-   "title": "Weekly Credit Monitor",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 1287,
-   "url": "https://stock.naver.com/research/debenture/11669"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11671",
-   "title": "채권 Daily (2026.12.08)",
+   "nid": "38456",
+   "title": "유안타 AI 미국 주식시장 마감 시황 (26.12.09)",
    "broker": "유안타증권",
    "item": "",
-   "views": 1270,
-   "url": "https://stock.naver.com/research/debenture/11671"
+   "views": 409,
+   "url": "https://stock.naver.com/research/daily/38456"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47475",
+   "title": "해약환급금준비금은 해결될 수 있을까?",
+   "broker": "iM증권",
+   "item": "",
+   "views": 392,
+   "url": "https://stock.naver.com/research/industry/47475"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47482",
+   "title": "디지털 자산Daily",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 382,
+   "url": "https://stock.naver.com/research/industry/47482"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38454",
+   "title": "Daily Morning Brief(2026.12.09)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 370,
+   "url": "https://stock.naver.com/research/daily/38454"
   },
   {
    "cat": "채권분석",
-   "nid": "11670",
+   "nid": "11676",
+   "title": "Daily Bond Morning Brief(2026.12.09)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 352,
+   "url": "https://stock.naver.com/research/debenture/11676"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11679",
+   "title": "[FOMC 프리뷰] 인상보다 점도표가 중요",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 345,
+   "url": "https://stock.naver.com/research/debenture/11679"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41105",
+   "title": "[TPA] 총포트폴리오 12월 배분안",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 313,
+   "url": "https://stock.naver.com/research/invest/41105"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38446",
+   "title": "SK증권 아침에 슥_2026.12.09",
+   "broker": "SK증권",
+   "item": "",
+   "views": 311,
+   "url": "https://stock.naver.com/research/daily/38446"
+  },
+  {
+   "cat": "경제분석",
+   "nid": "14118",
+   "title": "12/09, Kiwoom Morning Letter",
+   "broker": "키움증권",
+   "item": "",
+   "views": 298,
+   "url": "https://stock.naver.com/research/economy/14118"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38447",
+   "title": "SK증권 Global Carbon Market Daily_261209",
+   "broker": "SK증권",
+   "item": "",
+   "views": 283,
+   "url": "https://stock.naver.com/research/daily/38447"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41109",
+   "title": "대만 기업 탐방기 - AI의 내일, 대만에서 묻다",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 280,
+   "url": "https://stock.naver.com/research/invest/41109"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38445",
+   "title": "국내 주식 마감 시황 - AI 노이즈 반도체 vs 정책 기대 非반도체(12월 8일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 278,
+   "url": "https://stock.naver.com/research/daily/38445"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41107",
+   "title": "12/09, 슈퍼위크를 버틸만한 증시 내부 체력",
+   "broker": "키움증권",
+   "item": "",
+   "views": 252,
+   "url": "https://stock.naver.com/research/invest/41107"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38449",
+   "title": "Eugene Daily Snapshot - 비반도체의 반격",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 244,
+   "url": "https://stock.naver.com/research/daily/38449"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38450",
+   "title": "[Market Time] 12월 FOMC 앞두고 경계감 유입",
+   "broker": "iM증권",
+   "item": "",
+   "views": 238,
+   "url": "https://stock.naver.com/research/daily/38450"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41106",
+   "title": "12/09 달러, 금리 하락 속 약세",
+   "broker": "키움증권",
+   "item": "",
+   "views": 222,
+   "url": "https://stock.naver.com/research/invest/41106"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41111",
+   "title": "[실전 퀀트] 매출 둔화보다 금리 고점이 중요",
+   "broker": "하나증권",
+   "item": "",
+   "views": 218,
+   "url": "https://stock.naver.com/research/invest/41111"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11673",
+   "title": "12월 FOMC Preview: 점도표가 중요한 이유",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 215,
+   "url": "https://stock.naver.com/research/debenture/11673"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38455",
+   "title": "국내주식 마감 시황 (26.12.08) - KOSPI 누르기 방지법",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 212,
+   "url": "https://stock.naver.com/research/daily/38455"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41110",
+   "title": "신한 Earnings Guide: 정상화의 시차",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 211,
+   "url": "https://stock.naver.com/research/invest/41110"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41108",
+   "title": "[IBKS Daily] Start with IBKS(2026.12.09) 비반도체 업종 순환매에 코스피 장중 상승 전환",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 198,
+   "url": "https://stock.naver.com/research/invest/41108"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38451",
+   "title": "Daily 신한생각 (12월 9일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 187,
+   "url": "https://stock.naver.com/research/daily/38451"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11674",
    "title": "Eugenes FICC Update",
    "broker": "유진투자증권",
    "item": "",
-   "views": 1262,
-   "url": "https://stock.naver.com/research/debenture/11670"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47443",
-   "title": "[AI Money Map 07] 더 가팔라지는 AI 마라톤: 빅테크 현금흐름 역전 현실화",
-   "broker": "IBK투자증권",
-   "item": "",
-   "views": 1193,
-   "url": "https://stock.naver.com/research/industry/47443"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47446",
-   "title": "주가누르기방지법 통과, 어떤 지주회사를 볼까?",
-   "broker": "키움증권",
-   "item": "",
-   "views": 1112,
-   "url": "https://stock.naver.com/research/industry/47446"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47462",
-   "title": "현실화",
-   "broker": "대신증권",
-   "item": "",
-   "views": 1082,
-   "url": "https://stock.naver.com/research/industry/47462"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47470",
-   "title": "2027 Outlook #15-1 (해설판) [반도체/디스플레이] Prolonged Upcycle",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 1078,
-   "url": "https://stock.naver.com/research/industry/47470"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47445",
-   "title": "화장품 수출: 하반기 성장 가속",
-   "broker": "키움증권",
-   "item": "",
-   "views": 1026,
-   "url": "https://stock.naver.com/research/industry/47445"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47449",
-   "title": "황금기의 미국 전력시장 톺아보기(feat. BAAJA)",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 992,
-   "url": "https://stock.naver.com/research/industry/47449"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47452",
-   "title": "BAAJA, 5차 국가철도망 수혜 분석",
-   "broker": "하나증권",
-   "item": "",
-   "views": 966,
-   "url": "https://stock.naver.com/research/industry/47452"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47461",
-   "title": "리츠 체크포인트: 배당 안정성과 조달 경쟁력",
-   "broker": "대신증권",
-   "item": "",
-   "views": 888,
-   "url": "https://stock.naver.com/research/industry/47461"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47453",
-   "title": "11월 인천공항 수송실적: 이대로라면 1분기 대박입니다",
-   "broker": "하나증권",
-   "item": "",
-   "views": 884,
-   "url": "https://stock.naver.com/research/industry/47453"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47465",
-   "title": "2027 Outlook #8 (해설판) [조선] 좋은 배는 풍랑일 때 드러난다",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 878,
-   "url": "https://stock.naver.com/research/industry/47465"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47460",
-   "title": "철강 Weekly - ATI, 니켈계 분말합금 증설 결정",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 873,
-   "url": "https://stock.naver.com/research/industry/47460"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47463",
-   "title": "2027 Outlook #7 (해설판) 모빌리티: 허니문이 끝나고, 현실이 왔다",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 867,
-   "url": "https://stock.naver.com/research/industry/47463"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47471",
-   "title": "2027 Outlook #16 (해설판) [철강/금속] Supply Matters",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 865,
-   "url": "https://stock.naver.com/research/industry/47471"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47468",
-   "title": "2027 Outlook #12 (해설판) [제약/바이오] 재편의 시대, 증명의 가치",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 845,
-   "url": "https://stock.naver.com/research/industry/47468"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47447",
-   "title": "미워도 다시 한 번",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 836,
-   "url": "https://stock.naver.com/research/industry/47447"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47466",
-   "title": "2027 Outlook #13 (해설판) [전기전자/IT부품] Conviction",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 818,
-   "url": "https://stock.naver.com/research/industry/47466"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47451",
-   "title": "Aviation Industry - 11월 항공 데이터: 비수기에도 견조한 수요",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 809,
-   "url": "https://stock.naver.com/research/industry/47451"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47469",
-   "title": "2027 Outlook #15-2 (해설판) [IT소재장비] Prolonged Upcycle",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 784,
-   "url": "https://stock.naver.com/research/industry/47469"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47472",
-   "title": "2027 Outlook #17 (해설판) [금융] 변동성을 넘어서는 안정성",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 759,
-   "url": "https://stock.naver.com/research/industry/47472"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47467",
-   "title": "2027 Outlook #14 (해설판)음식료/유통: 기저와 극복",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 746,
-   "url": "https://stock.naver.com/research/industry/47467"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47454",
-   "title": "[Crypto] 비트코인, 수요 위축에 보안 불확실성 가세",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 745,
-   "url": "https://stock.naver.com/research/industry/47454"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47458",
-   "title": "근황 업데이트",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 735,
-   "url": "https://stock.naver.com/research/industry/47458"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47464",
-   "title": "2027 Outlook #6 (해설판) [플랫폼/게임] 분화와 수렴: 2027년 기업가치의 재편",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 720,
-   "url": "https://stock.naver.com/research/industry/47464"
-  },
-  {
-   "cat": "경제분석",
-   "nid": "14113",
-   "title": "미국 임시예산 만료 임박, 고개를 드는 재정 리스크",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 706,
-   "url": "https://stock.naver.com/research/economy/14113"
-  },
-  {
-   "cat": "경제분석",
-   "nid": "14114",
-   "title": "(Macro Snapshot) 미국 예산안 협상, 중동 리스크의 변곡점 될까",
-   "broker": "키움증권",
-   "item": "",
-   "views": 669,
-   "url": "https://stock.naver.com/research/economy/14114"
-  },
-  {
-   "cat": "산업분석",
-   "nid": "47455",
-   "title": "[ESG & Transition] 통키[通 Keys] Transition Weekly",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 651,
-   "url": "https://stock.naver.com/research/industry/47455"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41099",
-   "title": "[2027년 연간전망] Peak And Beyond",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 637,
-   "url": "https://stock.naver.com/research/invest/41099"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41100",
-   "title": "도전받는 AI Capex 치킨게임 논리",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 572,
-   "url": "https://stock.naver.com/research/invest/41100"
+   "views": 164,
+   "url": "https://stock.naver.com/research/debenture/11674"
   },
   {
    "cat": "데일리",
-   "nid": "38431",
-   "title": "SK증권 아침에 슥_2026.12.08",
-   "broker": "SK증권",
+   "nid": "38453",
+   "title": "[DS Defense Daily] 2026-12-09",
+   "broker": "DS투자증권",
    "item": "",
-   "views": 568,
-   "url": "https://stock.naver.com/research/daily/38431"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38444",
-   "title": "마켓레이더 - AI CapEx 노이즈 확산, 20일선에서 시험받는 반등 (12월 8일)",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 562,
-   "url": "https://stock.naver.com/research/daily/38444"
-  },
-  {
-   "cat": "경제분석",
-   "nid": "14115",
-   "title": "12/08, Kiwoom Morning Letter",
-   "broker": "키움증권",
-   "item": "",
-   "views": 561,
-   "url": "https://stock.naver.com/research/economy/14115"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41098",
-   "title": "양자에서 보안, 전력망까지 인프라 테마에 주목",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 550,
-   "url": "https://stock.naver.com/research/invest/41098"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38436",
-   "title": "[Market Time] 메모리 반도체 피크 아웃 우려 재확산",
-   "broker": "iM증권",
-   "item": "",
-   "views": 547,
-   "url": "https://stock.naver.com/research/daily/38436"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38430",
-   "title": "SK증권 Global Carbon Market Daily_261208",
-   "broker": "SK증권",
-   "item": "",
-   "views": 521,
-   "url": "https://stock.naver.com/research/daily/38430"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41101",
-   "title": "AI 악재와 사이버 보안 이슈 혼재, 방향성 탐색 국면",
-   "broker": "대신증권",
-   "item": "",
-   "views": 490,
-   "url": "https://stock.naver.com/research/invest/41101"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41104",
-   "title": "2027 Outlook #5 (해설판) Show Me the Money",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 474,
-   "url": "https://stock.naver.com/research/invest/41104"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41087",
-   "title": "[미국은 지금] AI가 바꾼 암호의 기대수명",
-   "broker": "키움증권",
-   "item": "",
-   "views": 471,
-   "url": "https://stock.naver.com/research/invest/41087"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38443",
-   "title": "미국 BIS 규제: 또 한번 중국 AI 국산화 가속화의 계기",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 448,
-   "url": "https://stock.naver.com/research/daily/38443"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38429",
-   "title": "국내 주식 마감 시황 - 재차 3대 수급 이탈, 20일선은 지지(12월 7일)",
-   "broker": "신한투자증권",
-   "item": "",
-   "views": 445,
-   "url": "https://stock.naver.com/research/daily/38429"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41093",
-   "title": "12/08, AI 성장 기대치가 낮아지고 있지만, 이미 주가는 그 이상을 반영 중",
-   "broker": "키움증권",
-   "item": "",
-   "views": 444,
-   "url": "https://stock.naver.com/research/invest/41093"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38435",
-   "title": "Eugene Daily Snapshot - 5200선 공방 속 ADR은 석 달 만의 최고치",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 443,
-   "url": "https://stock.naver.com/research/daily/38435"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38442",
-   "title": "고용 양호해도 물가가 중요",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 415,
-   "url": "https://stock.naver.com/research/daily/38442"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38437",
-   "title": "유안타 AI 미국 주식시장 마감 시황 (26.12.08)",
-   "broker": "유안타증권",
-   "item": "",
-   "views": 410,
-   "url": "https://stock.naver.com/research/daily/38437"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41094",
-   "title": "[Digital Issue Focus] 최근 비트코인 급락에 던져보는 세 가지 질문",
-   "broker": "키움증권",
-   "item": "",
-   "views": 408,
-   "url": "https://stock.naver.com/research/invest/41094"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38441",
-   "title": "미국 크레딧 시장에서 하이퍼스케일러의 부담은 얼마나 될까",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 405,
-   "url": "https://stock.naver.com/research/daily/38441"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41097",
-   "title": "[ETF Spectrum] CES는 예고편, 본편은 개막 후부터",
-   "broker": "유안타증권",
-   "item": "",
-   "views": 398,
-   "url": "https://stock.naver.com/research/invest/41097"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41096",
-   "title": "Peak-Out의 두 단서, 미국 원유 시황과 관세 재부과",
-   "broker": "유안타증권",
-   "item": "",
-   "views": 390,
-   "url": "https://stock.naver.com/research/invest/41096"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41103",
-   "title": "2027 Outlook #4 (해설판) 신흥국 전망: isolation",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 384,
-   "url": "https://stock.naver.com/research/invest/41103"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41089",
-   "title": "[신흥국 전략] 인도, 기준금리 50bp 인상 배경과 향후 전망",
-   "broker": "하나증권",
-   "item": "",
-   "views": 378,
-   "url": "https://stock.naver.com/research/invest/41089"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38439",
-   "title": "미국 추가 긴축 우려, 신중한 접근 필요",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 374,
-   "url": "https://stock.naver.com/research/daily/38439"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38434",
-   "title": "국내주식 마감 시황 (26.12.07) - 대만 -5%, 여전한 불확실성",
-   "broker": "유안타증권",
-   "item": "",
-   "views": 373,
-   "url": "https://stock.naver.com/research/daily/38434"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41091",
-   "title": "뉴 ETF 라인 업 : 글로벌 AI파운드리, 美반도체 커버드콜, 마이크론커버드콜+채권 등 ETF 5종 상장",
-   "broker": "키움증권",
-   "item": "",
-   "views": 372,
-   "url": "https://stock.naver.com/research/invest/41091"
-  },
-  {
-   "cat": "데일리",
-   "nid": "38440",
-   "title": "성장성 검증 국면: 2018 년이 남긴 단서",
-   "broker": "메리츠증권",
-   "item": "",
-   "views": 362,
-   "url": "https://stock.naver.com/research/daily/38440"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41088",
-   "title": "12/08 달러, 금리 하락 속 약세",
-   "broker": "키움증권",
-   "item": "",
-   "views": 354,
-   "url": "https://stock.naver.com/research/invest/41088"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41095",
-   "title": "[중국은 지금] 12월 정치국회의: ‘안정’ 제일",
-   "broker": "키움증권",
-   "item": "",
-   "views": 350,
-   "url": "https://stock.naver.com/research/invest/41095"
-  },
-  {
-   "cat": "투자전략",
-   "nid": "41092",
-   "title": "[IBKS Daily] Start with IBKS(2026.12.08) 코스피, 외국인· 기관 동반 매도세",
-   "broker": "IBK투자증권",
-   "item": "",
-   "views": 343,
-   "url": "https://stock.naver.com/research/invest/41092"
+   "views": 161,
+   "url": "https://stock.naver.com/research/daily/38453"
   },
   {
    "cat": "채권분석",
-   "nid": "11672",
-   "title": "[12월] ‘12개월 선행’ 지표의 함정",
+   "nid": "11677",
+   "title": "元大金利: No-Ponzi condition, 국채 리스크 비교",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 160,
+   "url": "https://stock.naver.com/research/debenture/11677"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38452",
+   "title": "Daily Morning Brief(2026.12.08)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 154,
+   "url": "https://stock.naver.com/research/daily/38452"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11675",
+   "title": "Daily Bond Morning Brief(2026.12.08)",
+   "broker": "다올투자증권",
+   "item": "",
+   "views": 149,
+   "url": "https://stock.naver.com/research/debenture/11675"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11678",
+   "title": "KTB 컨퍼런스: 장기물 발행 비중 30%의 의미",
    "broker": "하나증권",
    "item": "",
-   "views": 328,
-   "url": "https://stock.naver.com/research/debenture/11672"
+   "views": 138,
+   "url": "https://stock.naver.com/research/debenture/11678"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11680",
+   "title": "27년 국고채 공급 전망 업데이트",
+   "broker": "iM증권",
+   "item": "",
+   "views": 123,
+   "url": "https://stock.naver.com/research/debenture/11680"
+  },
+  {
+   "cat": "데일리",
+   "nid": "38457",
+   "title": "마켓레이더 - 마지막 FOMC 대기, 외국인 등 짙은 관망세 (12월 9일)",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 12,
+   "url": "https://stock.naver.com/research/daily/38457"
   }
  ]
 }
