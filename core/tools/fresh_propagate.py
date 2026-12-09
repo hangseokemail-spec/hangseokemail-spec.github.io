@@ -240,8 +240,21 @@ def wind(seoks, date, dry):
     changes = [{'what': 'VIX 종가', 'from': old, 'to': round(pv, 2)}]
     if chg_old is not None and chg_new != chg_old:
         changes.append({'what': 'VIX 등락%', 'from': chg_old, 'to': chg_new})
-    # 해석(코멘트) 속 같은 숫자
+    # 해석(코멘트) 속 같은 숫자 — 12/9 수치 코드화: 자리표로 묶인 칸(seoks scripts/numbind.py, 코멘트 `_num`)은 숫자판을
+    # 먼저 쓰고 numbind render로 코드가 다시 채운다. 아래 글 고치기는 묶이지 않은 나머지 문장만 맡는다.
     cp = os.path.join(seoks, 'data', 'comments', f'{U}.json')
+    nb = os.path.join(seoks, 'scripts', 'numbind.py')
+    rendered = 0
+    if not dry and raw2 and os.path.exists(nb) and (rj(cp) or {}).get('_num'):
+        open(bp, 'w', encoding='utf-8').write(raw2)
+        import subprocess
+        r = subprocess.run([sys.executable, nb, 'render', U, '--note',
+                            f'VIX {int(U[5:7])}/{int(U[8:10])} 최종값 {n_txt} — 묶인 숫자 칸을 코드가 다시 채움(fresh-propagate·numbind)'],
+                           cwd=seoks, capture_output=True, text=True)
+        try:
+            rendered = json.loads(r.stdout).get('changed', 0)
+        except ValueError:
+            print('numbind render 실패:', (r.stderr or r.stdout)[-300:])
     cm = rj(cp)
     n_fix = [0]
     pairs = [(o_txt, n_txt)]
@@ -265,7 +278,7 @@ def wind(seoks, date, dry):
     for i, ln in enumerate(lines):
         if ln.startswith(U.encode()):
             lines[i] = re.sub(rb',' + re.escape(o_txt.encode()) + rb',', b',' + n_txt.encode() + b',', ln, count=1)
-    print(f'풍향계 {U}: VIX {old} → {pv:.2f}, 등락 {chg_old} → {chg_new}, 해석 고친 문장 {n_fix[0]}곳')
+    print(f'풍향계 {U}: VIX {old} → {pv:.2f}, 등락 {chg_old} → {chg_new}, 자리표로 다시 채운 칸 {rendered} · 글 고친 문장 {n_fix[0]}곳')
     if dry:
         return 0
     if raw2:
@@ -274,7 +287,7 @@ def wind(seoks, date, dry):
         wj(cp, cm)
     if db_b:
         open(dbp, 'wb').write(b'\n'.join(lines))
-    log('wind', '증시 풍향계', changes, {'date_us': U, 'text_fixed': n_fix[0]})
+    log('wind', '증시 풍향계', changes, {'date_us': U, 'text_fixed': n_fix[0], 'numbind_fields': rendered})
     return 0
 
 

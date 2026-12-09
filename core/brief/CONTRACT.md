@@ -211,7 +211,7 @@
 | 예측 수 | 판 전체 6건 넘으면 warn('하루 5건 이하'), persist·평소 확률 10%p 안쪽 warn | `preds_n` |
 | 같은 이야기 | 같은 카드 id(`⟦card:…⟧`·`cards`)가 4칸 넘게 인용되면 warn | `card_repeat` |
 | fred 지난 값 | `lock.py --pre`: `fred:DGS2·DFF·DGS10`이 기준일 전날까지 장부에 없으면 warn + 서버 `feed-macro` 한 번 더(실행기 큐) | `fred_late` |
-| 숫자 | 사실 칸 손 숫자 0·`[숫자 빠짐]` 0 | `nums`·`bare`·`missing` |
+| 숫자 | 사실 칸 손 숫자 0·`[숫자 빠짐]` 0. **12/9 수치 코드화: 화면 글 칸 어디든(의미·반론·Brief 글 포함) 손 숫자·못 채운 숫자 = 실패**(날짜·순위·서수·기간·제품·10-Q는 뺌), 잠금에서 `balance.json` `nums_at_lock:'warn'`이면 사실 칸 밖만 경고 — `checks.hand_numbers`·`nums_at_lock`. 늦은 최종값은 `fresh_propagate.py brief`가 nums를 다시 채움(글은 {{nN}}이라 그대로), 풍향계는 seoks `numbind.py render` | `nums`·`bare`·`missing` |
 | 금지어 | Front에 비중·매수·매도 권유·목표가 숫자 0, 원문 통째 0 | `banned` |
 | 예측 | `preds` 모두 `predict.py check` 통과 | `predict` |
 | 겹침(12/9 ①) | 한 판에 제목 주인공 종목(`lead`)이 겹치면 **실패**, 핫이슈끼리 카드를 나누면 고칠 것. slate는 같은 주인공·카드·실을 `merge`(합칠 후보)로 표시 — `rules.overlap_check`·`merge_groups` | `lead_dup` |

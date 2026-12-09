@@ -3082,8 +3082,8 @@
    "mem_src": "잼 wrangler RSS 198MB",
    "closed_note": "bios 뺌(2026-11-29 바이오스 폐간 — 지난 호 주소 /bios/는 deploy_cf.py CLOSED가 홈으로 302, O-hq-바이오스폐간-2)",
    "check_note": "12/8 전환(wip/brief-switch): /brief/ 점검 더함. /desk/ /news/ /seoks/ /chart/는 deploy_cf.py MOVED 넘김 쪽(200)이라 그대로 통과. /shelf/·/seokonomy/는 화면이 선 뒤 더함",
-   "once": "2026-12-09T14:40",
-   "once_until": "2026-12-09T16:07"
+   "once": "2026-12-09T14:48",
+   "once_until": "2026-12-09T16:18"
   },
   {
    "name": "signal-watch",

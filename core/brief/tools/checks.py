@@ -86,6 +86,16 @@ def is_fact_path(path):
     return bool(re.search(r'hot\[\d+\]\.(fact|numrow)', path))
 
 
+def nums_at_lock():
+    """12/9 수치 코드화: 사실 칸 밖(의미·반론·Brief 글) 손 숫자·[숫자 빠짐]도 실패. 잠금(08:20)에서 막을지는
+    core/brief/balance.json nums_at_lock: 'fail'(기본)·'warn' — 08:30을 지켜야 할 때 전략실이 바꾸는 스위치(사실 칸은 늘 실패)."""
+    try:
+        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('nums_at_lock')
+    except (OSError, ValueError, AttributeError):
+        v = None
+    return 'warn' if v == 'warn' else 'fail'
+
+
 def _len(s):
     s = s if isinstance(s, str) else ' '.join(x for x in s or [] if isinstance(x, str))
     n = len(TOK_RE.sub('', PH_RE.sub('', s)))
@@ -429,7 +439,10 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     # 숫자
     hf, hw = hand_numbers(front, brief)
     fail += [_f(p, f'사실 칸 손 숫자 {h}') for p, h in hf]
-    warn += [_f(p, f'손 숫자(경고) {h}', 'judge' if p.startswith('brief') else 'front') for p, h in hw]
+    # 12/9 14:30 석스님 "일간지가 수치를 틀리면 답이 없다" — 화면에 보이는 글 칸 어디든 손 숫자·못 채운 숫자는 실패
+    # (예전엔 사실 칸 밖은 경고). 숫자는 ⟦⟧ 토큰으로만 — 날짜·순위·서수·기간·제품 이름은 numfill.bare_numbers가 뺀다.
+    soft_ok = locked and nums_at_lock() == 'warn'
+    (warn if soft_ok else fail).extend(_f(p, f'손 숫자 {h} — ⟦⟧ 토큰으로', 'judge' if p.startswith('brief') else 'front') for p, h in hw)
     if locked:
         lf, lw = leftovers(front, brief)
     elif asof:
@@ -437,8 +450,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     else:
         lf, lw = [], []
     fail += [_f(p, f'숫자 못 채움 {h}') for p, h in lf]
-    warn += [_f(p, f'숫자 못 채움(경고) {h}') for p, h in lw]
-    ch['nums'] = 'ok' if not (hf or lf) else 'fail'
+    (warn if soft_ok else fail).extend(_f(p, f'숫자 못 채움 {h}') for p, h in lw)
+    ch['nums'] = 'ok' if not (hf or lf or hw or lw) else ('warn' if soft_ok and not (hf or lf) else 'fail')
     ch['bare'] = sum(len(h) for _, h in hf + hw)
     ch['missing'] = sum(len(h) for _, h in lf + lw)
     if front is not None:
@@ -523,12 +536,14 @@ def selftest():
     r = run(front, brief, mode='pre', ed='2026-12-08', rehearsal=True)
     assert r['checks']['off_axis'] >= 3 and r['checks']['bare'] == 0, (r['checks'], r['warn'][:3])
     assert not [x for x in r['fail'] if '손 숫자' in x['what']], r['fail']
-    # 손 숫자를 사실 칸에 치면 실패, 의미 칸이면 경고
+    # 손 숫자: 사실 칸 = 실패, 의미 칸도 실패(12/9 수치 코드화 — nums_at_lock 'warn'일 때 잠금에서만 경고)
     bad = json.loads(json.dumps(front))
     bad['hot'][0]['fact'][0] = '나스닥100은 26,895.4로 2.6% 내렸다.'
-    bad['hot'][0]['meaning'] += ' 3.5% 더 빠질 수 있다.'
+    bad['hot'][0]['meaning'] += ' 3.5% 더 빠질 수 있다. 10-Q는 제출하면 끝난다.'
     r2 = run(bad, brief, mode='lock')
-    assert not r2['ok'] and any('사실 칸 손 숫자' in x['what'] for x in r2['fail']) and any('손 숫자(경고)' in x['what'] for x in r2['warn'])
+    assert not r2['ok'] and any('사실 칸 손 숫자' in x['what'] for x in r2['fail'])
+    mf = [x for x in r2['fail'] if x['where'].endswith('hot[0].meaning')]
+    assert mf and '3.5%' in mf[0]['what'] and "'10'" not in mf[0]['what'], mf
     # 축 밖 2건이면 실패
     two = json.loads(json.dumps(front))
     offs = [i for i, h in enumerate(two['hot']) if not h['axis']]
