@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 10:28 KST",
+ "updated": "2026-12-09 11:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9783,6 +9783,36 @@
     "message": "늦은 지표 대조 {kst_date} {kst_hm}(서버 late-fill-verify — 제미나이 값 ↔ FRED)"
    },
    "note": "저녁 FRED 수집(18:05) 뒤 넣은 제미나이 값을 FRED 공개 CSV와 대조 → core/ops/late_fill_check.jsonl. 허용 차(tol)를 넘으면 장부를 FRED 값으로 고치고 그 계열을 꺼(disabled) 다음 날부터 묻지 않으며 전략실 편지(다음 정기). 석스님 2026-12-09 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" — 판 기준일 값이 장부에 늦게 오는 FRED 계열(10년물·2년물·3개월물·실효금리·하이일드 스프레드)을 제미나이가 공식 출처에서 찾고 코드가 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 확인한 줄만 장부에 넣음(core/tools/late_fill.py, 대상 core/series/late_fill_targets.json). 토큰 0(제미나이는 agent-tasks 몫)."
+  },
+  {
+   "name": "late-fill-fresh",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "서버 장부(/srv/seoks/data)에 씀 — 키 없음, 표준 라이브러리(공개 CSV 두 곳)",
+   "mem_mb": 30,
+   "mem_src": "추정(요청 9번)",
+   "need_1201": "아니오",
+   "nice": 10,
+   "cron": [
+    "40 */2 * * *",
+    "50 5 * * 2-6",
+    "20 7 * * 2-6",
+    "10 8 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/tools/late_fill.py treasury || true",
+    "python3 core/tools/late_fill.py fred || true"
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "core/series/late_fill.json"
+    ],
+    "message": "늦은 지표 최신화 {kst_date} {kst_hm}(서버 late-fill-fresh — 재무부·FRED 원본, 바뀐 것만)"
+   },
+   "note": "석스님 2026-12-09 \"가능한 모든 수치는 최신으로 항상 유지\": 재무부 공식 일별 수익률 CSV(10년물·2년물·3개월물 — 장 마감 뒤 KST 05:30~08:00 공개)와 FRED 공개 CSV(국채·EFFR(23시 무렵)·하이일드 OAS·10년−2년·10년−3개월, 최근 14일)를 2시간마다 + 아침 05:50·07:20·08:10에 받아 장부에 '올라오는 대로'(같으면 건너뜀, FRED가 다르면 rev+1로 FRED가 이김). feed-macro(06:05·18:05)만으로는 다음 회차까지 비던 값을 채움. 기록 파일은 바뀐 것이 있을 때만 씀(커밋 어지럽힘 없음). 토큰 0."
   },
   {
    "name": "watchdog",

@@ -42,7 +42,7 @@ def fred_series(errs):
     n = 0
     for sid, desc in FRED_SERIES.items():
         try:
-            last = ledger.get_series(f'fred:{sid}').get(f'fred:{sid}') or []
+            last = ledger.get_series([f'fred:{sid}']).get(f'fred:{sid}') or []  # 목록으로(문자열이면 늘 빈 값 → 매번 2015년부터 다시 받던 것, 12/9 고침)
             start = (dt.date.fromisoformat(last[-1]['date']) - dt.timedelta(days=60)).isoformat() if last else '2015-01-01'
             obs = fred('series/observations', series_id=sid, observation_start=start).get('observations', [])
             rows = [{'date': o['date'], 'value': o['value'], 'known_at': o.get('realtime_start') or o['date']}

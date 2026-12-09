@@ -14,6 +14,7 @@
 기록 core/series/late_fill.json · 대조 장부 core/ops/late_fill_check.jsonl · 대상·출처 규칙 core/series/late_fill_targets.json
 
   python3 core/tools/late_fill.py treasury
+  python3 core/tools/late_fill.py fred          (FRED 원본 최근 14일 — 올라오는 대로, 2시간마다 late-fill-fresh)
   python3 core/tools/late_fill.py make [--asof YYYY-MM-DD] [--force] [--tag r2]
   python3 core/tools/late_fill.py collect [--check] [--force]
   python3 core/tools/late_fill.py verify [--no-net]
@@ -98,6 +99,15 @@ def trim(st):
         st['days'].pop(d, None)
     st['updated'] = now().isoformat(timespec='minutes')
     st['_설명'] = '늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·받은 값의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조'
+
+
+def save_if_changed(st, before):
+    """기록(days)이 바뀌었을 때만 저장 — 같은 값이면 파일·커밋을 건드리지 않음."""
+    trim(st)
+    if json.dumps(st.get('days'), sort_keys=True, ensure_ascii=False) != before:
+        save(STATE, st)
+        return True
+    return False
 
 
 def today_info():
@@ -235,6 +245,7 @@ def put_values(vals, host, why, days=7):
     """{계열: {날짜: 값}} → 장부에 없는 날짜만 + 차이 계열 + 기록. → 요약"""
     L = ledger_mod()
     st = state()
+    before = json.dumps(st.get('days'), sort_keys=True, ensure_ascii=False)
     cut = (now().date() - dt.timedelta(days=days)).isoformat()
     rep = {'found': {k: max(v) for k, v in vals.items() if v}, 'put': [], 'hold': [], 'ledger': bool(L)}
     touched = []
@@ -249,8 +260,7 @@ def put_values(vals, host, why, days=7):
             elif s == '보류':
                 rep['hold'].append(f'{sid} {d}')
     rep['put'] += derive(L, st, touched + list(rep['found'].values()))
-    trim(st)
-    save(STATE, st)
+    save_if_changed(st, before)
     return rep
 
 
@@ -289,6 +299,36 @@ def cmd_treasury():
             print(f'재무부 {yy} 받기 실패: {type(e).__name__}')
     if vals:
         print('재무부 일별 수익률:', json.dumps(put_values(vals, 'home.treasury.gov', '미 재무부 Daily Treasury Par Yield Curve(코드 직접)'), ensure_ascii=False))
+    return 0
+
+
+# ── FRED 원본을 자주(레이어 ① 보강) ──
+def cmd_fred():
+    """대상·차이 계열의 FRED 공개 CSV(최근 14일)를 받아 장부에 그대로(같으면 건너뜀, 다르면 rev+1로 FRED가 이김).
+    feed-macro(06:05·18:05)만으로는 다음 날 아침까지 비던 값(EFFR 23시 무렵·OAS·H.15 06:15 무렵)을 올라오는 대로 채운다."""
+    c = cfg()
+    L = ledger_mod()
+    if not L:
+        print('장부 없는 자리(서버 밖) — 할 일 없음')
+        return 0
+    d1 = now().date().isoformat()
+    d0 = (now().date() - dt.timedelta(days=14)).isoformat()
+    added = []
+    for sid in list(c['targets']) + list(c['derived']):
+        got, err = fred_range(sid, d0, d1, raw=True)
+        if err:
+            print(f'{sid}: FRED 받기 실패 {err}')
+            continue
+        rows = [{'date': d, 'value': v, 'known_at': now().isoformat(timespec='seconds'), 'src': 'fred'}
+                for d, v in sorted(got.items())]
+        try:
+            n = L.put_series(sid, rows)
+        except Exception as e:  # noqa: BLE001
+            print(f'{sid}: 장부 쓰기 실패 {type(e).__name__}')
+            continue
+        if n:
+            added.append(f'{sid} +{n}(마지막 {max(got)})')
+    print('FRED 원본:', ', '.join(added) if added else '새 값 없음')
     return 0
 
 
@@ -572,7 +612,7 @@ def cmd_collect():
 
 
 # ── verify ──
-def fred_range(sid, d0, d1):
+def fred_range(sid, d0, d1, raw=False):
     """FRED 공개 CSV(키 없음) → ({날짜: 값}, 오류 또는 None)."""
     code = sid.split(':', 1)[1]
     url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}&cosd={d0}&coed={d1}'
@@ -585,7 +625,7 @@ def fred_range(sid, d0, d1):
     for line in txt.splitlines()[1:]:
         parts = line.split(',')
         if len(parts) >= 2 and fnum(parts[1]) is not None:
-            out[parts[0]] = fnum(parts[1])
+            out[parts[0]] = parts[1].strip() if raw else fnum(parts[1])   # raw: feed-macro와 같은 글자 그대로(같으면 장부가 건너뜀)
     return out, None
 
 
@@ -694,7 +734,7 @@ def selftest():
 
 if __name__ == '__main__':
     sub = sys.argv[1] if len(sys.argv) > 1 else ''
-    fn = {'make': cmd_make, 'collect': cmd_collect, 'verify': cmd_verify, 'treasury': cmd_treasury, 'selftest': selftest}.get(sub)
+    fn = {'make': cmd_make, 'collect': cmd_collect, 'verify': cmd_verify, 'treasury': cmd_treasury, 'fred': cmd_fred, 'selftest': selftest}.get(sub)
     if not fn:
         print(__doc__)
         sys.exit(2)
