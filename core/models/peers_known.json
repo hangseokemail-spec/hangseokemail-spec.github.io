@@ -15,5 +15,24 @@
   "gemini-pro-orchestrator",
   "gemini-pro-orchestrator-argon",
   "gemini-pro-orchestrator-neon"
- ]
+ ],
+ "gpt": [
+  "codex-auto-review",
+  "gpt-5",
+  "gpt-5.6",
+  "gpt-5.6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-6",
+  "gpt-6-astra",
+  "gpt-6-luna",
+  "gpt-6-sol",
+  "gpt-6.1",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6.2",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol"
+ ],
+ "updated": "2026-12-09T11:03:52+09:00"
 }

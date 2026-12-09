@@ -1,0 +1,100 @@
+{
+ "at": "2026-12-09T11:03:52+09:00",
+ "names": [
+  "codex-auto-review",
+  "gpt-5",
+  "gpt-5.6",
+  "gpt-5.6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-6",
+  "gpt-6-astra",
+  "gpt-6-luna",
+  "gpt-6-sol",
+  "gpt-6.1",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6.2",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol"
+ ],
+ "tries": [
+  {
+   "cmd": "codex models list",
+   "rc": 2,
+   "found": [],
+   "head": []
+  },
+  {
+   "cmd": "codex models",
+   "rc": 1,
+   "found": [],
+   "head": []
+  },
+  {
+   "cmd": "codex debug models",
+   "rc": 0,
+   "found": [
+    "codex-auto-review",
+    "gpt-5",
+    "gpt-5.6",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ],
+   "head": []
+  },
+  {
+   "file": "models_cache.json",
+   "found": [
+    "codex-auto-review",
+    "gpt-5",
+    "gpt-5.6",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ]
+  },
+  {
+   "file": "models_cache.json",
+   "found": [
+    "codex-auto-review",
+    "gpt-5",
+    "gpt-5.6",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol"
+   ]
+  }
+ ]
+}
