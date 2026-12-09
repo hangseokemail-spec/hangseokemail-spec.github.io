@@ -1,0 +1,37 @@
+{
+ "asof": "2026-12-10",
+ "rooms": [
+  {
+   "room": "루팡",
+   "pick": true,
+   "cards": 4,
+   "view_n": 0,
+   "logic": 0,
+   "logic_ratio": null,
+   "view3_lead": 0,
+   "scored": 0,
+   "hit_rate": null,
+   "preempt": 0,
+   "lead_src_post": 0.667
+  },
+  {
+   "room": "private:나머지",
+   "pick": false,
+   "cards": 78,
+   "view_n": 0,
+   "logic": 0,
+   "logic_ratio": null,
+   "view3_lead": 0,
+   "scored": 0,
+   "hit_rate": null,
+   "preempt": 0,
+   "lead_src_post": null,
+   "rooms_n": 42,
+   "hit_avg": null
+  }
+ ],
+ "weeks": [],
+ "alert": [],
+ "_설명": "텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 합계 한 줄 private:나머지(다른 방 평균은 방마다 따로 셈). 적중 = 선점 채점 Y4(4주 사후 중요)=1, 선점 = 판정 \"선점 적중\", logic_ratio = judge view 2↑ 비율(12/10부터). alert = 지정 방이 4주 연속 다른 방 평균보다 낮음(자동으로 빼지 않음 — 석스님께 보고).",
+ "read_errors": 0
+}
