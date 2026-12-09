@@ -21,58 +21,37 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "bbf59609936c",
-  "updated": "2026-12-09 07:32 KST",
-  "open": [
-   "O-hq-리허설1",
-   "O-bridge-리포트함",
-   "O-hq-공동시세풀-2",
-   "O-bridge-국내ETF괴리",
-   "O-hq-공공데이터3",
-   "O-bridge-확신80",
-   "O-hq-실적풀",
-   "O-hq-어닝콜보조길"
-  ],
-  "pending": true,
+  "hash": "64231d3a8a47",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "a22c3278fff1"
  },
  "paper": {
-  "hash": "553082a070c6",
-  "updated": "2026-12-08 07:21 KST",
-  "open": [
-   "O-paper-읽기그림자-2"
-  ],
-  "pending": true,
+  "hash": "93457f08fdf2",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "4f4cf884fbf0",
-  "updated": "2026-12-09 07:32 KST",
-  "open": [
-   "O-picker-리포트함",
-   "O-picker-키움교차"
-  ],
-  "pending": true,
+  "hash": "78aea8771612",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "c7a673ca9942",
-  "updated": "2026-12-09 12:22 KST",
-  "open": [
-   "O-seoks-리포트함",
-   "O-seoks-신저가목록",
-   "O-seoks-키움폭",
-   "O-seoks-무료원천그림자"
-  ],
-  "pending": true,
+  "hash": "e52941d49c06",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "08acf0054402"
  },
  "stock": {
-  "hash": "99fd4787cfd2",
-  "updated": "2026-12-04 12:25 KST",
-  "open": [
-   "O-stock-리포트함"
-  ],
+  "hash": "47801b2af337",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
   "pending": false,
   "done_hash": "99fd4787cfd2"
  },
