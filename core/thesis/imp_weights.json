@@ -1,0 +1,6 @@
+{
+  "_note": "뇌 로직 순서 섞기 — 발행물별 무게(D-hq-2026-12-09-4, 석스님 12/9 16:52 \"1간지는 파급력 대 선점력을 5대5로 두고, 주간지는, 파급력 3, 그 다음에 선점력 7\"). impact = 옛 점수+파급력 min(100, score+rules.impact), preempt = 선행·선점 중요도 I(importance.py compute). rank = impact·min(100, score+impact) + preempt·I. 사전등록 문서에 이 값으로 적고 동결 — 동결 뒤엔 바꾸지 않는다. 읽는 곳: core/thesis/imp_weights.py",
+  "ver": "2026-12-09.1",
+  "brief": {"impact": 0.5, "preempt": 0.5, "quiet_top3_min": 1},
+  "seokonomy": {"impact": 0.3, "preempt": 0.7}
+}

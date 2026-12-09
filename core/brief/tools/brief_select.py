@@ -31,6 +31,8 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 import triage  # noqa: E402
 import rules  # noqa: E402 — 12/9 14:20 글 규칙(섹터·파급력·합칠 후보)
+sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+import imp_weights  # noqa: E402 — 12/9 16:52 뇌 로직 순서 섞기(브리프 파급력 50 : 선점 50)
 
 AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
@@ -121,8 +123,10 @@ def _slot(c, why):
 
 
 def _rank(c):
-    """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'."""
-    return (c.get('score') or 0) + rules.impact(c)
+    """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'.
+    카드에 imp.I(importance.py compute)가 있으면 브리프 무게로 섞음: 0.5·min(100, score+파급력) + 0.5·I
+    (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님). 없으면 옛 순서 그대로."""
+    return imp_weights.blend('brief', (c.get('score') or 0) + rules.impact(c), imp_weights.imp_of(c))
 
 
 def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
@@ -235,7 +239,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
             '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
-                     'merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력.'}
+                     'merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).'}
 
 
 def check(doc, need_off=None):
