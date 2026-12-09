@@ -1,0 +1,17 @@
+{
+ "id": "20261210-071527-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-071527-so-code",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T08:48:14+09:00",
+ "finished": "2026-12-10T08:48:33+09:00",
+ "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
