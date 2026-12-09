@@ -81,6 +81,33 @@ def taiwan(errs):
     return n
 
 
+_MON = {m: i + 1 for i, m in enumerate(('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'))}
+LAST_UPD_RE = re.compile(r'Last\s*Update[^0-9A-Za-z]{0,40}(?:<[^>]*>\s*)*'
+                         r'(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|([A-Za-z]{3})[a-z]*\.?\s*(\d{1,2}),?\s*(\d{4})|(\d{1,2})\s*([A-Za-z]{3})[a-z]*\.?,?\s*(\d{4}))', re.I)
+
+
+def dram_asof(h, pos, today):
+    """표(tbody) 앞 가장 가까운 'Last Update' 날짜 — 12/9 전략실 판정(B 0652): 받는 날이 아니라 화면 갱신일로 적어
+    대만 휴장일에 같은 값이 오늘 날짜로 쌓이지 않게. 못 읽거나 앞날·30일 넘게 옛날이면 None(→ 받는 날 그대로)."""
+    best = None
+    for m in LAST_UPD_RE.finditer(h, 0, pos):
+        best = m
+    if not best:
+        return None
+    g = best.groups()
+    try:
+        if g[0]:
+            d = dt.date(int(g[0]), int(g[1]), int(g[2]))
+        elif g[3]:
+            d = dt.date(int(g[5]), _MON[g[3][:3].lower()], int(g[4]))
+        else:
+            d = dt.date(int(g[8]), _MON[g[7][:3].lower()], int(g[6]))
+    except (ValueError, KeyError):
+        return None
+    t = dt.date.fromisoformat(today)
+    return d.isoformat() if t - dt.timedelta(days=30) <= d <= t else None
+
+
 def dram(errs):
     if feed.now().weekday() >= 5:
         return 0
@@ -90,7 +117,9 @@ def dram(errs):
         errs.append(f'dram: {e}'[:120])
         return 0
     today, n, seen = feed.now().date().isoformat(), 0, 0
-    for tid, body in re.findall(r'<tbody id="(tb_[A-Za-z]+SpotPrice)">(.*?)</tbody>', h, re.S):
+    for mt in re.finditer(r'<tbody id="(tb_[A-Za-z]+SpotPrice)">(.*?)</tbody>', h, re.S):
+        tid, body = mt.group(1), mt.group(2)
+        day = dram_asof(h, mt.start(), today) or today   # 화면 Last Update 날짜(못 읽으면 받는 날)
         for tr in re.findall(r'<tr>(.*?)</tr>', body, re.S):
             tds = re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)
             if len(tds) < 6:
@@ -102,7 +131,7 @@ def dram(errs):
             seen += 1
             slug = re.sub(r'[^0-9A-Za-z]+', '_', name).strip('_').lower()
             sid = f'dram:{slug}'
-            n += ledger.put_series(sid, [{'date': today, 'value': avg, 'known_at': feed.now().isoformat(timespec='seconds')}])
+            n += ledger.put_series(sid, [{'date': day, 'value': avg, 'known_at': feed.now().isoformat(timespec='seconds')}])
             ledger.register(sid, src='dramexchange', unit='달러', freq='평일', axis=['semi'], history='2026-12~(과거 없음)',
                             note=f'{name} 현물 평균({tid}) — 값은 서버에만, 공개는 4주 방향만')
     if not seen:
@@ -234,7 +263,22 @@ def customs_nation(errs):
     return n, 'ok' if not bad else f'일부 실패 {bad}'
 
 
+def selftest():
+    h = ('<div>DRAM Spot Price <span>Last Update: Dec.8 2026 18:10 (GMT+8)</span></div><tbody id="tb_DRAMSpotPrice"></tbody>'
+         '<div>Flash <em>Last Update</em> 2026/12/05</div><tbody id="tb_FlashSpotPrice"></tbody><tbody id="tb_XSpotPrice"></tbody>')
+    ps = [m.start() for m in re.finditer(r'<tbody id=', h)]
+    assert dram_asof(h, ps[0], '2026-12-09') == '2026-12-08'
+    assert dram_asof(h, ps[1], '2026-12-09') == '2026-12-05' and dram_asof(h, ps[2], '2026-12-09') == '2026-12-05'
+    assert dram_asof('<tbody id=', 0, '2026-12-09') is None                                  # 없으면 받는 날
+    assert dram_asof('Last Update: 2027-01-03<tbody', 30, '2026-12-09') is None              # 앞날은 안 믿음
+    assert dram_asof('Last Update 9 Dec 2026<tbody', 27, '2026-12-09') == '2026-12-09'
+    print('feed_industry selftest 통과(dram Last Update 날짜)')
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ['selftest']:
+        return selftest()
     errs = []
     tw = taiwan(errs)
     dr = dram(errs)
