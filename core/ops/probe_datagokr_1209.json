@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T14:27+09:00",
+ "at": "2026-12-09T15:33+09:00",
  "key_present": true,
  "period": [
   "202608",
@@ -18,11 +18,11 @@
   {
    "name": "관세청 품목별 수출입실적(nitemtrade)",
    "url": "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
-   "http": 403,
-   "returnReasonCode": "/returnReasonCode>\n",
-   "returnAuthMsg": "/returnAuthMsg>\n  ",
-   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <OpenAPI_ServiceResponse> <cmmMsgHeader> <errMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</errMsg> <returnAuthMsg>등록되지 않은 서비스키",
-   "result": "신청 필요"
+   "http": 200,
+   "resultCode": "/resultCode>",
+   "resultMsg": "/resultMsg>",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상서비스.</resultMsg></header><body><items><item><ba",
+   "result": "열림"
   },
   {
    "name": "관세청 품목별 국가별 수출입실적",
@@ -32,6 +32,42 @@
    "returnAuthMsg": "/returnAuthMsg>\n  ",
    "head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <OpenAPI_ServiceResponse> <cmmMsgHeader> <errMsg>NO_OPENAPI_SERVICE_ERROR</errMsg> <returnAuthMsg>해당 오픈API 서비스가 없거나 폐기됨</",
    "result": "확인 필요"
+  },
+  {
+   "name": "관세청 nitemtrade(cntyCd=CN)",
+   "url": "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
+   "http": 200,
+   "resultCode": "/resultCode>",
+   "resultMsg": "/resultMsg>",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상서비스.</resultMsg></header><body><items><item><ba",
+   "result": "열림"
+  },
+  {
+   "name": "관세청 nitemtrade(http)",
+   "url": "http://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
+   "http": 200,
+   "resultCode": "/resultCode>",
+   "resultMsg": "/resultMsg>",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상서비스.</resultMsg></header><body><items><item><ba",
+   "result": "열림"
+  },
+  {
+   "name": "관세청 nitemtrade(HS 10자리)",
+   "url": "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList",
+   "http": 200,
+   "resultCode": "/resultCode>",
+   "resultMsg": "/resultMsg>",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상서비스.</resultMsg></header><body><items/></body><",
+   "result": "열림"
+  },
+  {
+   "name": "관세청 국가별(nationtrade, 대조)",
+   "url": "https://apis.data.go.kr/1220000/nationtrade/getNationtradeList",
+   "http": 403,
+   "returnReasonCode": "/returnReasonCode>\n",
+   "returnAuthMsg": "/returnAuthMsg>\n  ",
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <OpenAPI_ServiceResponse> <cmmMsgHeader> <errMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</errMsg> <returnAuthMsg>등록되지 않은 서비스키",
+   "result": "신청 필요"
   },
   {
    "name": "금융위 증권상품시세(ETF)",
