@@ -1,0 +1,64 @@
+{
+ "id": "20261209-185221-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-185221-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T18:53:20+09:00",
+ "finished": "2026-12-09T18:53:54+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 본문 요청이 예외를 내면 RSS 요약은 저장 경로로 넘어갑니다. 다만 차단 페이지가 정상 본문으로 처리되거나, 본문·링크 수집이 10분을 넘겨 RSS 사건 저장까지 밀리는 경우가 있습니다.",
+  "items": [
+   {
+    "where": "core/data/feed_blogs.py · post_body(), open_link()",
+    "issue": "네이버가 HTTP 200으로 차단·로그인 안내를 돌려주면 본문 표식이 없어도 페이지 전체를 읽어 `text`에 넣습니다. 외부 링크도 안내문이 200자를 넘으면 `ok:true`가 될 수 있습니다. 두 경우 모두 문서에 적힌 직접 열기 조건을 건너뜁니다.",
+    "suggest": "네이버는 본문 요소가 확인된 경우에만 `text`를 채우고, 본문이 없으면 RSS 요약과 실패 사유를 남기세요. 외부 링크도 차단·로그인 응답을 `ok:false`로 기록하고, HTML은 응답의 문자셋을 확인해 디코딩하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/data/feed_blogs.py · main(), add_bodies(), open_link() / core/runner/jobs.json · feed-blogs",
+    "issue": "이그전 글 하나에 본문 요청 2회와 외부 링크 최대 5회가 직렬로 붙습니다. 설정된 요청 제한만 합쳐도 최대 185초여서 여러 글이 밀리면 10분 안에 `ledger.put_events()`에 도달하지 못할 수 있습니다. 응답 크기 제한도 호출부에 없어 큰 HTML이나 PDF가 메모리를 점유할 수 있습니다.",
+    "suggest": "RSS 사건을 먼저 저장하고 본문·링크는 별도로 보강하세요. 저장된 사건 중 보강이 끝나지 않은 건은 다음 실행에서 재시도할 수 있게 하고, 작업 전체 마감 시각과 응답별 최대 다운로드 바이트를 적용하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_blogs.py · open_link()의 feed.get(u)",
+    "issue": "블로그 작성자가 정한 URL을 서버가 그대로 요청합니다. 이 호출부에는 내부 주소나 루프백 목적지를 거르는 검사가 없어, 공용 HTTP 함수에서도 검사하지 않으면 서버 내부로 요청이 나갈 수 있습니다.",
+    "suggest": "공용 HTTP 함수의 외부 URL 검사를 확인하세요. 없다면 허용 스킴을 HTTP(S)로 제한하고 실제 연결 주소와 리디렉션 목적지를 매번 검사해 내부 및 특수 목적지로의 요청을 막으세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_blogs.py · pending() / core/brief/RUN-digest.md · 이웃 블로그 처리 규칙",
+    "issue": "`pending 36`은 조회 시작값을 날짜로 자른 뒤 실제 36시간 경계를 검사하지 않아 더 오래된 글을 반환할 수 있습니다. 또 표시된 제외 조건은 카드 ID뿐이어서 `discarded`에만 기록한 일상·공지 글은 후속 회차에 다시 나타날 수 있습니다.",
+    "suggest": "날짜는 장부 조회 범위를 줄이는 데 쓰고, 반환 전에 `known_at`을 시간대가 있는 시각으로 변환해 정확한 경계와 비교하세요. `discarded`에도 사건 ID를 저장하고 `pending()`의 제외 집합에 포함하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/data/feed_blogs.py · BLOGS / core/brief/RUN-digest.md · 이웃 블로그 6곳",
+    "issue": "실행 설정의 `doctordk`·`tosoha1` 표시명과 지침의 ‘군포금융치료센터’·‘이것 또한 지나가리라’가 일치하지 않습니다. `pending()`은 계층만 검사하므로, 두 ID가 다른 블로그라면 의도한 출처가 빠져도 드러나지 않습니다.",
+    "suggest": "원본 이웃 목록으로 두 네이버 ID를 대조해 `BLOGS`를 확정하세요. 같은 블로그의 별칭이면 실행 설정과 지침에 동일한 이름을 사용하세요.",
+    "severity": "mid",
+    "confidence": 83
+   },
+   {
+    "where": "core/data/feed_blogs.py · post_body(), open_link() / core/brief/RUN-digest.md · 본문과 링크 읽기",
+    "issue": "본문 3만 자, 링크 5개, PDF 앞 40쪽에서 잘려도 반환값에 제한에 걸렸다는 표시가 없습니다. 소화 단계는 값이 채워져 있으면 원문을 끝까지 확인한 것으로 처리해 뒷부분의 근거나 전망을 놓칠 수 있습니다.",
+    "suggest": "길이·링크 수·PDF 페이지 제한에 걸리면 해당 항목에 잘림 여부를 표시하고, 소화 지침의 직접 열기 조건에 포함하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
