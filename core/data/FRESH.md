@@ -31,7 +31,7 @@
     | 시각(KST) | 레이어 | 무엇 | 코드 |
     |---|---|---|---|
     | 06:05 | ① 서버 | FRED 수집 | `feed-macro` |
-    | 06:13~06:26 | ① 서버 | 제미나이 정기 보고 시트 P~W 칸(재무부 일별 수익률·뉴욕 연은 EFFR·FRED OAS + 기준일) → 장부에 '없는 날짜만'(전날 값과의 차 확인) | `gemini-sheet-sync` → `core/tools/late_fill.py` `ingest_sheet` |
+    | 06:20~08:05 | ① 서버 | 제미나이 시트 P~W 칸(재무부 일별 수익률·뉴욕 연은 EFFR·FRED OAS + 기준일) → 장부에 '없는 날짜만'(전날 값과의 차 확인). 05:55 정기 작업은 지시를 못 바꿔(12/9 제미나이 결과) **06:20 `gemchat-daily-late`가 매일 일감**을 내고 제미나이 매시간 작업이 오늘 줄 P~W를 채움 | `gemini-sheet-sync` 07:25·08:05 회차 → `core/tools/late_fill.py` `ingest_sheet` |
     | 06:30 | ① 서버 | 미 재무부 공식 일별 수익률 CSV를 코드로 직접(10년물·2년물·3개월물 — FRED DGS*와 같은 원천, 하루 빠름. 12/9 시험에서 제미나이 검색은 이 값을 못 찾음) | `late-fill-make` → `late_fill.py treasury` |
     | 06:30~08:10 | ② 서버 | 그래도 빈 계열만 제미나이(agy) 일감 → 출처 주소·날짜·원문 속 숫자·전날 값과의 차를 코드가 확인한 줄만 장부에 | `late-fill-make` → `agent-tasks` → `late-fill-collect` |
     | 2시간마다 + 05:50·07:20·08:10 | ① 서버 | 재무부 CSV·FRED 원본(최근 14일)을 올라오는 대로 — EFFR(23시 무렵)·OAS·H.15(06:15 무렵)도 다음 회차를 기다리지 않음 | `late-fill-fresh` → `late_fill.py treasury`·`fred` |

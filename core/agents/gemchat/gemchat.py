@@ -11,6 +11,8 @@ Antigravity(agy, 서버 일감 통로)와 제미나이 앱 채팅은 한도가 �
 토큰 0, rclone 원격 seoks-drive:(drive-inbox와 같은 설정)만 쓴다. 키·토큰은 출력하지 않는다.
 
   python3 core/agents/gemchat/gemchat.py push|pull|both [--dry]
+  python3 core/agents/gemchat/gemchat.py daily  — daily/*.md 틀로 오늘 일감(req/<YYYYMMDD>-<틀 이름>.md)을 만듦(이미 있으면 건너뜀).
+    매일 도는 일감은 결과가 와도 hq 편지를 쓰지 않음(out/에만 — 날마다 편지가 쌓이지 않게, 2026-12-09).
 """
 import datetime as dt, glob, json, os, re, subprocess, sys, tempfile
 
@@ -23,6 +25,30 @@ INBOX = 'AI/Seoks App/제미나이 일감'
 OUTBOX = 'AI/Seoks App/제미나이 결과'
 RC = ['--drive-export-formats', 'txt', '--low-level-retries', '5', '--retries', '2', '--timeout', '60s', '--tpslimit', '4']
 STALE_H = 30
+DAILY_DIR = os.path.join(HERE, 'daily')
+
+
+def daily_names():
+    return [os.path.basename(p)[:-3] for p in sorted(glob.glob(os.path.join(DAILY_DIR, '*.md')))]
+
+
+def is_daily(rid):
+    return any(re.fullmatch(r'\d{8}-' + re.escape(n), rid) for n in daily_names())
+
+
+def make_daily(dry=False):
+    made = []
+    day = now().strftime('%Y%m%d')
+    for n in daily_names():
+        out = os.path.join(HERE, 'req', f'{day}-{n}.md')
+        if os.path.exists(out):
+            continue
+        body = open(os.path.join(DAILY_DIR, n + '.md'), encoding='utf-8').read().replace('{date}', now().strftime('%Y-%m-%d'))
+        if dry:
+            print('만들 일감:', os.path.basename(out)); continue
+        open(out, 'w', encoding='utf-8').write(body)
+        made.append(os.path.basename(out)[:-3])
+    return made
 
 
 def now():
@@ -144,6 +170,9 @@ def letter(kind, ids, extra=''):
 def main(a):
     cmd = a[0] if a else 'both'
     dry = '--dry' in a
+    if cmd == 'daily':
+        print('gemchat daily: 만듦', make_daily(dry))
+        return
     st = load_state()
     pushed, got = [], []
     if cmd in ('push', 'both'):
@@ -156,8 +185,9 @@ def main(a):
             letter('막힘', stale, f'{STALE_H}시간 넘게 결과가 없음 — 제미나이 앱 예약된 작업이 꺼졌거나 드라이브 연결이 끊겼을 수 있음. '
                    '대안: 같은 일감을 core/agents/tasks/req/(Antigravity)로 다시 보내거나, 석스님께 제미나이 앱 예약된 작업 확인 한 줄.')
             st['stale_warned'] += stale
-    if got and not dry:
-        letter('결과', got)
+    loud = [g for g in got if not is_daily(g)]
+    if loud and not dry:
+        letter('결과', loud)
     if not dry:
         save_state(st)
     print(f'gemchat: 보냄 {len(pushed)} {pushed} · 받음 {len(got)} {got}')

@@ -8646,6 +8646,32 @@
    ]
   },
   {
+   "name": "gemchat-daily-late",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "파일 한 장 쓰기뿐(뒤의 gemchat-push가 드라이브로 올림)",
+   "nice": 15,
+   "mem_mb": 15,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "timeout_min": 2,
+   "late_ok_min": 40,
+   "cron": [
+    "20 6 * * 2-6"
+   ],
+   "cmd": [
+    "python3 core/agents/gemchat/gemchat.py daily"
+   ],
+   "commit": {
+    "paths": [
+     "core/agents/gemchat/req"
+    ],
+    "message": "제미나이 매일 일감 {kst_date} {kst_hm}(서버 gemchat-daily-late)"
+   },
+   "note": "석스님 12/9 08:3x \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고 해서 넣어\" · 11:2x \"제미나이 쪽 연락은 전략실이 … 가능한 모든 수치는 최신으로\": 제미나이 05:55 정기 작업은 지시를 제자리에서 못 바꿈(제미나이 결과 20261209-정기보고-칸추가) → 화~토 06:20에 daily/늦은지표.md 틀로 오늘 일감 req/<YYYYMMDD>-늦은지표.md를 만들고, gemchat-push가 드라이브로, 제미나이 매시간 작업이 시트 '일별 기록' 오늘 줄 P~W를 채움 → gemini-sheet-sync 07:25·08:05 회차가 late_fill.ingest_sheet로 장부에 '없는 날짜만'. 결과는 out/에만(hq 편지 없음). 깨움 메일은 서버가 못 보내 매시간 안전망에 맡김. 토큰 0."
+  },
+  {
    "name": "gemini-report",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -8683,6 +8709,8 @@
    "cron": [
     "13 6 * * *",
     "40 6 * * *",
+    "25 7 * * 2-6",
+    "5 8 * * 2-6",
     "20 10 * * *",
     "20 18 * * *",
     "20 22 * * *"
@@ -8700,7 +8728,7 @@
     "theirs": true,
     "always": true
    },
-   "note": "수치 레이어 ①(2026-12-09 석스님 \"공포탐욕 새벽 6시 13분에 제미나이가 정기보고 해..그거 적용해..제대로 코드화해\" · \"수치 받는 방식을 레이어로\" — 규칙 core/data/FRESH.md): 06:13 회차는 시트에 오늘 수집일자 줄이 생길 때까지 1분마다 다시 내보냄(--wait-today 06:26). 바꾸면 바로 뒤 seoks-fresh-merge가 seoks data/manual.json에 새 날짜만 써서 keys-work-signal 재계산. (12/9 전: 06:12 한 번만 돌아 06:13 보고보다 먼저 끝나고 아침 순서 목록에 없어 밀림 → 공포탐욕 12/8=32를 아침 판에 못 씀.) 이전 메모 — O-hq-수치자동(12/8): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json, 같은 회차에 macro_more.cboe로 Cboe 풋콜을 시트보다 먼저. 토큰 0. · 12/9 석스님 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고\": 시트 P~W 칸(미 국채 10년물·2년물·3개월물·EFFR·하이일드 OAS + 기준일)을 core/tools/late_fill.ingest_sheet가 서버 장부에 '없는 날짜만' 넣음(전날 값과의 차 확인, src gemini-sheet) → 기록 core/series/late_fill.json, 저녁 late-fill-verify가 FRED와 대조.",
+   "note": "수치 레이어 ①(2026-12-09 석스님 \"공포탐욕 새벽 6시 13분에 제미나이가 정기보고 해..그거 적용해..제대로 코드화해\" · \"수치 받는 방식을 레이어로\" — 규칙 core/data/FRESH.md): 06:13 회차는 시트에 오늘 수집일자 줄이 생길 때까지 1분마다 다시 내보냄(--wait-today 06:26). 바꾸면 바로 뒤 seoks-fresh-merge가 seoks data/manual.json에 새 날짜만 써서 keys-work-signal 재계산. (12/9 전: 06:12 한 번만 돌아 06:13 보고보다 먼저 끝나고 아침 순서 목록에 없어 밀림 → 공포탐욕 12/8=32를 아침 판에 못 씀.) 이전 메모 — O-hq-수치자동(12/8): 시트 「수치 조사_gemini」 탭 '일별 기록'을 xlsx로 내보내 머리글 이름으로 fg·pc·margin·aaii → 풀 core/series/us_sentiment.json, 같은 회차에 macro_more.cboe로 Cboe 풋콜을 시트보다 먼저. 토큰 0. · 12/9 석스님 \"너가 못 찾는건 제미나이한테 주고 매일 아침 수치 정기적으로 올릴 때 같이 올리라고\": 시트 P~W 칸(미 국채 10년물·2년물·3개월물·EFFR·하이일드 OAS + 기준일)을 core/tools/late_fill.ingest_sheet가 서버 장부에 '없는 날짜만' 넣음(전날 값과의 차 확인, src gemini-sheet) → 기록 core/series/late_fill.json, 저녁 late-fill-verify가 FRED와 대조. · 12/9 신호 수신기: 07:25·08:05(화~토) 회차 더함 — 제미나이 매일 일감(gemchat-daily-late 06:20)이 채운 P~W를 08:20 브리프 잠금 전에 받음.",
    "priority": 9
   },
   {
