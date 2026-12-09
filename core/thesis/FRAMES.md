@@ -7,7 +7,7 @@
 ```json
 {"id":"F-ai-capex-cycle","rev":3,"name":"AI 설비투자는 아직 늘어나는 쪽이다","axis":["ai","semi"],
  "claim":"한 문장 — 여러 선을 이어야만 보이는 우리 주장",
- "lines":["L-0042","L-0051"],            // 받치는 선(선 장부 id) — 선 장부 전에는 근거 카드·리포트 카드 id
+ "lines":["L-mem-1","L-mem-2"],          // 받치는 고리 — 12/9부터 연결 고리 사전 core/thesis/LINES.md·lines.json id
  "scenarios":[{"s":"기본","p":0.55,"looks_like":"이렇게 되면 이 면이 맞다","watch":["ai.capex_ocf","tw_rev"]},
               {"s":"강세","p":0.25,"looks_like":"…","rule":"tw_rev_yoy>30 & capex_ocf<1.0"},
               {"s":"깨짐","p":0.20,"looks_like":"…","would_break":"무엇이 오면 이 면을 버리나"}],
