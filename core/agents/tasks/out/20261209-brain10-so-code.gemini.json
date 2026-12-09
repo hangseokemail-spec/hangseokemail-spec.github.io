@@ -1,0 +1,112 @@
+{
+ "id": "20261209-brain10-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-brain10-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T18:39:42+09:00",
+ "finished": "2026-12-09T18:42:55+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지표·비상 감시·예약 연결의 뼈대와 공개/비공개 분리는 깔끔하지만, 자정 경계 실행·일반 단어 오탐·UTC/KST 날짜 처리·preempt.jsonl 중복 처리 때문에 실제 운영에서 비상 전환 오작동이나 지표 누락이 날 구석이 여럿 있습니다.",
+  "items": [
+   {
+    "where": "core/thesis/brain_metrics.py:42(CONCEPT_RE)·474(c5b_words), core/thesis/brain_guard.json:4(armed.5b)",
+    "issue": "CONCEPT_RE에 일반 경제·산업 기사에 흔히 나오는 '활성도', '사전등록', '이미 알려짐'과 단어 경계 없는 'preempt'(preemptive 등에도 일치)가 들어 있는데 5b가 armed: true다. 정상 기사 한 줄만 나와도 비상 전환(brain_fallback.json on)이 오작동해 새 로직 전체가 꺼진다.",
+    "suggest": "일반 단어는 실제 내부 용어로 좁히기(예: '활성도'→'기억 활성도|활성도 점수', 'preempt'→'preempt\\.jsonl|preempt_score', '사전등록'·'이미 알려짐' 제거 또는 내부 표기 패턴으로 한정).",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/runner/jobs.json(brain-metrics cron/after/cmd), core/thesis/brain_metrics.py:766(main)",
+    "issue": "brain-metrics가 23:55 KST(after: brain-preempt, late_ok_min: 120)에 --date 없이 실행된다. brain-preempt가 5분만 늦어 자정을 넘기면 datetime.now(KST)가 다음 날이 되어 당일 지표가 빠지고 아직 없는 내일 판을 검사한다. daily(23:59)와 guard(00:00) 사이에 자정을 넘기면 두 명령이 서로 다른 날짜 파일에 기록된다.",
+    "suggest": "daily와 guard를 한 프로세스·한 날짜로 묶는 하위 명령을 두거나, jobs.json에서 자정 넘김을 감안한 기준 날짜(예: KST 3시간 전 날짜)를 변수로 고정해 두 명령에 --date로 넘기고, brain-preempt/brain-metrics 시각도 여유 있게 앞당긴다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:307-341(c1_leak), core/runner/jobs.json(brain-metrics cmd)",
+    "issue": "c1_leak에 세 가지 문제가 겹친다. (1) jobs.json의 brain-metrics cmd는 다른 작업과 달리 LEDGER_DIR=\"$RUNNER_TMP/ledger\"를 설정하지 않아 importance.server_ctx(date)가 장부를 못 찾고 매번 unknown이 될 위험이 크다. (2) 23:55 KST에 현재 시점의 lines.json·regime.json·시세/피드로 아침 08시 저장값 I를 재계산해 LEAK_TOL=0.5와 비교하므로, memory-replay(23:30)나 하루 중 갱신 값 때문에 정상 판도 비상 전환이 오탐될 수 있고, am/pm을 같은 dict에 덮어써 같은 event_id의 오후 카드가 known_at > lock 오탐을 낼 수 있다. (3) top3 카드가 전날 pm·리콜 카드라 오늘 am/pm.json에서 0건 매칭돼도 continue 후 '(False, 이상 없음)'으로 조용히 통과한다.",
+    "suggest": "jobs.json에 LEDGER_DIR=\"$RUNNER_TMP/ledger\"를 추가하고 c1_leak에서도 P.ledger를 명시 전달한다. cards 적재 시 am을 pm으로 덮어쓰지 말고(am 우선·필요 시 전날 pm 포함), 실제 검사한 카드가 0건이면 (None, '검사 대상 카드 없음')을 반환한다. 23:55 재계산이 당일 중 변하는 입력(regime.json·lines.json 등)에 영향받지 않는지 리허설에서 검증한다.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:125-138(collect), 192-203(brief_metrics M7·M8), 107-117(_known)",
+    "issue": "(1) collect()의 recs.setdefault(r.get('card'), r)는 preempt.jsonl에 같은 카드가 라벨 성숙에 따라 여러 줄 기록될 때 최초('대기') 줄만 남기고 나중 업데이트를 버린다. (2) M7·M8은 FREEZE_FROM~date로 거르지 않고 recs.values() 전체를 집계해 brain-preempt --since 2026-12-01의 동결 전(12/1~12/10) 소급 카드와 date 이후 카드가 섞인다. (3) _known()의 r['t_crowd'] < r['t_sel']이 문자열 비교라 UTC(Z)와 KST(+09:00)가 섞이면 선후가 뒤집힌다.",
+    "suggest": "collect()에서 카드 id가 있는 줄은 recs[cid] = r로 최신 줄을 취하고, M7·M8도 FREEZE_FROM <= day <= date 범위로 필터한다. _known()은 _dtm()으로 파싱한 datetime 객체끼리 비교한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:285-295(_weekday_hours), 382-395(c3a_feeds)",
+    "issue": "(1) _weekday_hours(a, b)가 a를 KST로 변환하지 않고 .replace(hour=0, ...)로 자정을 자른다. status.json의 at이 UTC면 KST 09:00 기준으로 날짜가 잘려 금 23시~토 09시가 평일로 계산되고 월 00시~09시가 주말로 빠져 최대 9시간 오차가 난다. (2) c3a_feeds()는 at이 비었거나 파싱 실패하면 _weekday_hours가 0.0을 반환해 '정상'으로 조용히 통과하고, CORE_FEEDS 3개 중 1~2개가 status.json에서 아예 사라져도 나머지 1개만 있으면 누락을 잡지 못한다.",
+    "suggest": "_weekday_hours 시작에 t, b = a.astimezone(KST), b.astimezone(KST)를 둔다. c3a_feeds에서 핵심 피드 키가 없거나 at 파싱이 None(또는 ok is False)이면 정상으로 넘기지 말고 bad(또는 누락 표시)로 처리한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:344-379(c2_pinned)",
+    "issue": "(1) PIN_KW에 없는 새 pinned 키가 생기거나 _ind_kws(name) 결과가 빈 리스트 []이면 'if kws is None: continue'를 통과해 kws=[]로 pending에 쌓이고, 다음 판에서 _kw_hit(text, [])가 항상 False라 비상 전환이 무조건 오탐된다. (2) _kw_hit가 대소문자를 구분해 'VIX'·'SOFR' 등의 소문자 표기를 놓친다. (3) 당일 아침에 켜져 당일 판에 이미 다룬 항목도 since >= date라 당일 판을 안 보고 pending에 남겨, 다음 날 판에 없으면 오탐된다.",
+    "suggest": "'if not kws: continue'로 빈 키워드를 거르고, _kw_hit는 text.lower() 기준으로 비교한다. 새로 켜진 항목은 당일 ed가 있고 이미 당일 지면에 키워드가 나왔다면 pending에 넣지 않는다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:235-245(job_runs), 446-451(c4b_jobs)",
+    "issue": "(1) c4b_jobs가 s in ('fail', 'oom')만 실패로 본다. jobs.json에 timeout_min이 있는데 'timeout' 등 다른 실패 상태는 2회 연속 실패로 안 잡히고, m9와 달리 None을 안 걸러 status: None 로그가 끼면 연속 실패 판정이 깨진다. (2) job_runs가 --date 대신 P.now.date()만 써서 과거 날짜로 재실행할 때 날짜가 어긋난다.",
+    "suggest": "st = [s for s in v if s not in ('skip', None)] 후 실패 판정을 s != 'ok'로 넓히고, job_runs에 기준 date를 인자로 받게 바꾼다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/importance.py:284-291(regime_on)·513(compute_one), core/thesis/lines.py:364-373(beta_verdict_of)",
+    "issue": "compute_one()이 카드 1장마다 regime_on(ctx.date)를 호출하면서 sys.path.insert(0, THESIS)로 경로를 수만 번 중복 삽입하고, brain_fallback.json·imp_weights.json·regime.json 3개 파일을 카드마다 매번 열어 JSON 파싱한다(preempt·리허설에서 불필요한 I/O 및 sys.path 비대화). lines.py의 beta_verdict_of도 같은 패턴이다.",
+    "suggest": "sys.path는 모듈 초기화 때 중복 확인 후 1회만 추가하고, importance.py는 ctx 생성 시 regime_on(date)를 1회 계산해 ctx.regime에 저장해 쓴다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:493(guard), core/thesis/imp_weights.py:125-149(selftest), core/brief/tools/week.py:469-485(selftest)",
+    "issue": "guard() 493줄의 live 판정이 P.fallback이 아니라 전역 imp_weights.FALLBACK(실제 허브)을 읽는다. 실제 허브에 brain_fallback.json on: true인 상태가 되면 brain_metrics.py simulate/selftest, imp_weights.py selftest, week.py selftest가 모두 실패한다. 또한 imp_weights.py selftest는 tempfile.mkdtemp()를 지우지 않고 파일 핸들을 with 없이 열며, week.py selftest는 실제 허브 폴더에 파일을 썼다 지운다.",
+    "suggest": "guard()에서 P.hub != HUB일 때는 P.fallback 기준으로 live를 계산(또는 imp_weights.applies에 fallback 경로 인자 허용)하고, 각 selftest는 임시 디렉터리에서 FALLBACK을 격리해 검증한 뒤 with/shutil.rmtree로 정리한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:222-232(brain_cost), 255(m9), 439(c4a_cost)",
+    "issue": "brain_cost()가 str(r.get('at'))[:10]으로 비교해 비용 장부의 at이 UTC면 KST 00:00~08:59 비용이 전날로 잡히고 매월 1일 새벽 비용은 전달 파일에 있어 누락된다. 또한 m9와 c4a_cost가 날짜마다 호출해 같은 월간 jsonl을 45회 이상 반복 파싱하며, usd가 숫자 변환 불가 문자열이면 daily()가 예외로 중단된다.",
+    "suggest": "월간 파일은 한 번만 읽어 _dtm(r.get('at')).astimezone(KST).strftime('%Y-%m-%d') 기준으로 일별 합계 dict를 만들고(월초 경계는 전월 파일 포함), float 변환 실패는 방어한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:418-434(c3c_primary)",
+    "issue": "imp.json의 'L_type'을 한국어 분류명('어닝콜 수주·재고·가이던스' 등)과 비교하는데, importance.py(510줄)는 L_type()이 (lt, lt_name) 두 값을 반환한다. imp.json의 'L_type' 칸에 숫자 점수가 저장되고 분류명이 다른 키에 있다면 이 조건이 항상 거짓이 되어 1차 원천 비중이 과소 집계된다.",
+    "suggest": "imp.json 실제 출력에서 타입 이름이 들어가는 키를 확인해 맞추고, simulate()에 3c 케이스도 추가해 검증한다.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/runner/jobs.json(brain-metrics commit.paths, memory-replay commit.paths)",
+    "issue": "brain-metrics의 commit.paths에 core/thesis/brain_fallback.json이 포함돼 있으나 비상 전환 전에는 이 파일이 존재하지 않는다(memory-replay의 core/seokonomy/indepth_candidates도 첫 기록 전엔 미존재). 실행기가 파일 존재 여부를 확인하지 않고 git add를 호출하면 정상 실행마다 커밋 단계가 실패할 수 있다.",
+    "suggest": "실행기가 없는 commit.paths를 무시하는지 확인하고, 아니라면 초기 core/thesis/brain_fallback.json({\"on\": false})을 미리 저장소에 둔다.",
+    "severity": "low",
+    "confidence": 60
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:175-177(brief_metrics med_lead)",
+    "issue": "v[len(v) // 2]는 짝수 표본일 때 중앙값이 아니라 위쪽 값을 선택해 표본이 적은 초기 M2 판정(ln >= lo + 2)이 왜곡될 수 있다.",
+    "suggest": "이미 import된 statistics.median(v)로 바꾼다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
