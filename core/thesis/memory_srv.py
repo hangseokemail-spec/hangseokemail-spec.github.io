@@ -17,6 +17,8 @@
     3) 알림 카드(소화 카드 풀, thr memory-cycle, 등급 A): ① 4주 변화 부호 바뀜 ② 4주 변화가 ±10% 처음 넘음
        ③ 현물이 계약 아래로/다시 위로 ④ 전고점 대비 −20% 처음 돌파. SHADOW_UNTIL 전에는 기록(log)만 하고 카드는 안 만듦,
        지난 7일 3번 이상이면 기록에 too_frequent — 전략실이 문턱을 올림.
+    3-1) 계약가 월 1회(12/9 판정 0652): 달마다 5일 이후 첫 실행에 제미나이 일감 req/<YYYYMM>01-gem-server-dram-contract.json 한 장,
+       결과는 EXTRA_OUTS로 backfill.
     4) 수집 공백: 마지막 값(또는 마지막으로 값이 바뀐 날)이 7영업일 넘게 지나면 hq 편지 한 장(같은 공백엔 한 번).
 
     python3 core/thesis/memory_srv.py show       # 지금 지표(값 포함 — 서버에서만 보기)
@@ -44,7 +46,7 @@ def EXTRA_OUTS():
     d = os.path.dirname(GEM_OUT)
     try:
         return sorted(os.path.join(d, n) for n in os.listdir(d)
-                      if re.search(r'-server-dram-spot\.[a-z]+\.json$', n) and os.path.join(d, n) != GEM_OUT)
+                      if re.search(r'-server-dram-(spot|contract)\.[a-z]+\.json$', n) and os.path.join(d, n) != GEM_OUT)
     except OSError:
         return []
 
@@ -326,6 +328,44 @@ def backfill(path=GEM_OUT, tag='gemini-backfill'):
     return res
 
 
+REQ_DIR = os.path.join(HUB, 'core', 'agents', 'tasks', 'req')
+CONTRACT_DAY = 5   # 달마다 5일 이후 첫 실행에 한 장(전달 말 TrendForce 월간 계약가 요약이 나온 뒤)
+
+
+def contract_req_id(today):
+    return f'{today:%Y%m}01-gem-server-dram-contract'
+
+
+def contract_req(today=None):
+    """12/9 전략실 판정 0652: 서버 DDR5 RDIMM 계약가 월 1회 제미나이 일감 — 달마다 한 장(이미 있으면 안 씀).
+    결과 out/<id>.gemini.json은 EXTRA_OUTS(-server-dram-contract)로 run()이 backfill(출처 없는 값·[추정]은 안 넣음).
+    돌려줌: 쓴 경로 또는 None. feed-industry 커밋 경로에 req가 있어 서버가 올림 → agent-tasks가 주움."""
+    today = today or dt.datetime.now(KST).date()
+    if today.day < CONTRACT_DAY:
+        return None
+    rid = contract_req_id(today)
+    path = os.path.join(REQ_DIR, rid + '.json')
+    out = os.path.join(os.path.dirname(GEM_OUT), rid + '.gemini.json')
+    if os.path.exists(path) or os.path.exists(out):
+        return None
+    y, m = today.year, today.month
+    since = f'{y - 1 if m <= 3 else y}-{(m - 3 - 1) % 12 + 1:02d}'
+    req = {
+        'id': rid, 'to': 'gemini', 'kind': 'research', 'want': 'json', 'timeout_min': 30,
+        'title': f'서버 DDR5 RDIMM 계약가 월간 갱신 {y}-{m:02d}',
+        'use': '전략실 판정 0652 — memory_srv.py 현물÷계약 비율의 분모(dram:server_rdimm_contract), run()이 backfill',
+        'prompt': (f'서버용 DDR5 RDIMM(32GB 또는 64GB) 계약가를 {since}부터 지금까지 월·분기 값으로 모아라. '
+                   '공개 출처(TrendForce 월간 Server DRAM/DIMM 계약가 요약·분기 전망 보도자료, DRAMeXchange Contract Price 표, '
+                   '보도에 인용된 수치)만. 값이 없고 전분기 대비 변화율만 있으면 qoq_pct만 채운다. 64GB 값이면 gb에 64. '
+                   '숫자마다 출처 주소와 날짜, 확인 못 한 값은 [추정]. 출력 JSON: '
+                   '{"server_contract":[{"period":"YYYY-MM 또는 YYYYQn","usd":null,"gb":32,"qoq_pct":null,"src":""}],'
+                   '"rdimm_spot":[{"week":"YYYY-MM-DD","usd":0,"src":""}],"notes":""} — rdimm_spot은 같은 기간 주간 현물이 출처와 함께 보이면만.'),
+    }
+    os.makedirs(REQ_DIR, exist_ok=True)
+    json.dump(req, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return path
+
+
 def run():
     """feed-industry가 dram() 다음에 부름. 실패해도 feed를 멈추지 않는다 — 오류 문장 목록만 돌려줌."""
     errs = []
@@ -355,6 +395,10 @@ def run():
             json.dump(st, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     except Exception as e:  # noqa: BLE001
         errs.append(f'dram_srv backfill: {e}'[:120])
+    try:
+        contract_req()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'dram_srv contract_req: {e}'[:120])
     for f in (alerts, stale_letter):
         try:
             f()
@@ -399,6 +443,17 @@ def selftest():
     assert isinstance(hits, list)
     ind = indicator()
     assert ind['status'] == '그림자' and ind['dir'] in ('오름', '내림', '보합'), ind
+    global REQ_DIR
+    keep, REQ_DIR = REQ_DIR, os.path.join(tmp, 'req')
+    try:
+        assert contract_req(dt.date(2026, 12, 3)) is None                     # 5일 전엔 안 씀
+        p1 = contract_req(dt.date(2026, 12, 9))
+        assert p1 and p1.endswith('20261201-gem-server-dram-contract.json') and '2026-09' in open(p1, encoding='utf-8').read()
+        assert contract_req(dt.date(2026, 12, 20)) is None                    # 같은 달 두 번 안 씀
+        assert contract_req(dt.date(2027, 2, 5)).endswith('20270201-gem-server-dram-contract.json')
+        assert '2026-11' in open(os.path.join(REQ_DIR, '20270201-gem-server-dram-contract.json'), encoding='utf-8').read()
+    finally:
+        REQ_DIR = keep
     print('selftest ok', m, ind['dir'])
 
 

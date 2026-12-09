@@ -219,13 +219,14 @@
    "commit": {
     "paths": [
      "core/data/feeds/status.json",
-     "core/series/registry.json"
+     "core/series/registry.json",
+     "core/agents/tasks/req"
     ],
     "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
     "theirs": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232)"
+   "note": "새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
   },
   {
    "name": "feed-reports",

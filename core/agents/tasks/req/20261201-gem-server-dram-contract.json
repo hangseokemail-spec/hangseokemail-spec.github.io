@@ -1,0 +1,10 @@
+{
+ "id": "20261201-gem-server-dram-contract",
+ "to": "gemini",
+ "kind": "research",
+ "want": "json",
+ "timeout_min": 30,
+ "title": "서버 DDR5 RDIMM 계약가 월간 갱신 2026-12",
+ "use": "전략실 판정 0652 — memory_srv.py 현물÷계약 비율의 분모(dram:server_rdimm_contract), run()이 backfill",
+ "prompt": "서버용 DDR5 RDIMM(32GB 또는 64GB) 계약가를 2026-09부터 지금까지 월·분기 값으로 모아라. 공개 출처(TrendForce 월간 Server DRAM/DIMM 계약가 요약·분기 전망 보도자료, DRAMeXchange Contract Price 표, 보도에 인용된 수치)만. 값이 없고 전분기 대비 변화율만 있으면 qoq_pct만 채운다. 64GB 값이면 gb에 64. 숫자마다 출처 주소와 날짜, 확인 못 한 값은 [추정]. 출력 JSON: {\"server_contract\":[{\"period\":\"YYYY-MM 또는 YYYYQn\",\"usd\":null,\"gb\":32,\"qoq_pct\":null,\"src\":\"\"}],\"rdimm_spot\":[{\"week\":\"YYYY-MM-DD\",\"usd\":0,\"src\":\"\"}],\"notes\":\"\"} — rdimm_spot은 같은 기간 주간 현물이 출처와 함께 보이면만."
+}

@@ -8,6 +8,7 @@
   키 DATA_GO_KR_KEY가 없거나 아직 등록 전이면 그 칸만 건너뛴다.
 - 나라별(관세청 품목별 국가별 수출입실적 nitemtrade, 12/9): series customs:<HS>:<나라>(달러)·customs:<HS>:<나라>:kg(물량),
   HS 8542·854232 × CN·HK·TW·VN·US·JP·SG·ALL(나라 없이 받은 합). 24개월(1년 구간 둘), 평일 하루 한 번(발표는 매월 15일경).
+- Vast.ai GPU 임대 단가(12/9 판정 0920, X8): series vast:dph_<gpu>·vast:n_<gpu> — 공개 검색에서 하루 한 줄(과거 없음, 1년 뒤 후보 시험).
 
     python3 core/data/feed_industry.py
 """
@@ -136,6 +137,51 @@ def dram(errs):
                             note=f'{name} 현물 평균({tid}) — 값은 서버에만, 공개는 4주 방향만')
     if not seen:
         errs.append('dram: 표를 못 읽음(화면이 바뀌었을 수 있음)')
+    return n
+
+
+VAST_GPU = {'H100 SXM': 'h100_sxm', 'H200': 'h200', 'A100 SXM4': 'a100_sxm4', 'RTX 4090': 'rtx4090'}
+
+
+def _median(xs):
+    xs = sorted(xs)
+    k = len(xs)
+    return None if not k else (xs[k // 2] if k % 2 else (xs[k // 2 - 1] + xs[k // 2]) / 2)
+
+
+def vast(errs):
+    """12/9 전략실 판정(0920 X8): Vast.ai GPU 임대 단가 — 과거 무료 원천이 없어 오늘부터 하루 한 줄 쌓기.
+    공개 검색 bundles(키 없음)에서 검증·임대 가능 오퍼의 GPU 1장당 시간 단가(dph_total/num_gpus) 중앙값.
+    series vast:dph_<gpu>(달러/시간), 오퍼 수 vast:n_<gpu>. 하루 한 번(같은 날 같은 값은 장부가 건너뜀). 시험 후보는 1년 뒤."""
+    import json as _json
+    day, n = feed.now().date().isoformat(), 0
+    for gpu, slug in VAST_GPU.items():
+        q = {'verified': {'eq': True}, 'rentable': {'eq': True}, 'rented': {'eq': False}, 'gpu_name': {'eq': gpu},
+             'type': 'on-demand', 'limit': 500}
+        url = 'https://console.vast.ai/api/v0/bundles/?q=' + urllib.parse.quote(_json.dumps(q))
+        try:
+            d = feed.get(url, tries=2, timeout=30)
+        except Exception as e:  # noqa
+            errs.append(f'vast {gpu}: {e}'[:120])
+            continue
+        per = []
+        for o in (d.get('offers') or []) if isinstance(d, dict) else []:
+            try:
+                g, p = int(o.get('num_gpus') or 0), float(o.get('dph_total') or 0)
+            except (TypeError, ValueError):
+                continue
+            if g > 0 and p > 0 and (o.get('gpu_name') or gpu) == gpu:
+                per.append(p / g)
+        if len(per) < 3:
+            errs.append(f'vast {gpu}: 오퍼 {len(per)}개(3개 미만 — 안 적음)')
+            continue
+        kn = feed.now().isoformat(timespec='seconds')
+        n += ledger.put_series(f'vast:dph_{slug}', [{'date': day, 'value': round(_median(per), 4), 'known_at': kn}])
+        n += ledger.put_series(f'vast:n_{slug}', [{'date': day, 'value': len(per), 'known_at': kn}])
+        ledger.register(f'vast:dph_{slug}', src='vast.ai', unit='달러/시간(GPU 1장)', freq='일', axis=['ai'], history='2026-12-10~(과거 없음)',
+                        note=f'{gpu} 검증·임대 가능 온디맨드 오퍼 1장당 시간 단가 중앙값 — 후보 X8(1년 뒤 시험)')
+        ledger.register(f'vast:n_{slug}', src='vast.ai', unit='개', freq='일', axis=['ai'], history='2026-12-10~(과거 없음)',
+                        note=f'{gpu} 빈 오퍼 수(공급 쪽 참고)')
     return n
 
 
@@ -272,6 +318,7 @@ def selftest():
     assert dram_asof('<tbody id=', 0, '2026-12-09') is None                                  # 없으면 받는 날
     assert dram_asof('Last Update: 2027-01-03<tbody', 30, '2026-12-09') is None              # 앞날은 안 믿음
     assert dram_asof('Last Update 9 Dec 2026<tbody', 27, '2026-12-09') == '2026-12-09'
+    assert _median([3, 1, 2]) == 2 and _median([1, 2, 3, 4]) == 2.5 and _median([]) is None
     print('feed_industry selftest 통과(dram Last Update 날짜)')
     return 0
 
@@ -294,10 +341,15 @@ def main():
         errs += scout_fast.run()
     except Exception as e:  # noqa: BLE001
         errs.append(f'scout_fast: {e}'[:120])
+    try:
+        va = vast(errs)
+    except Exception as e:  # noqa: BLE001 — Vast.ai가 막혀도 다른 칸은 그대로
+        va = 0
+        errs.append(f'vast: {e}'[:120])
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 
