@@ -403,8 +403,8 @@ def letters(dry=False):
         return 0
     t0 = now()
     files = '\n'.join('- ' + os.path.relpath(p, HUB) for p in took)
-    heavy = any(re.search(r'전략실이 정할 것|검수 요청|판정은 전략실|사전등록|동결', open(p, encoding='utf-8').read()) for p in took)
-    r = claude_run(LETTER_PROMPT.format(files=files), 'judge' if heavy else 'work', 80, 1800)
+    # 12/9 20:09 석스님 "수신기가 좋은 모델일 이유가 없잖아" — 편지 판정은 늘 work(Sonnet). 무거운 판단(사전등록·동결 등)은 어차피 전략실로 넘김
+    r = claude_run(LETTER_PROMPT.format(files=files), 'work', 80, 1800)
     sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
     row = {'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': f'편지 {len(took)}장', 'label': '편지',
            'model': r['model'], 'key': 'B', 'batch': False, 'usd': r['usd_all'], 'turns': r['turns'], 'ok': r['ok'],
