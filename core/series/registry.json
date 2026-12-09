@@ -2,6 +2,390 @@
  "_설명": "공동 팩터·자료 등록부(PLAN 3-2절). 한 번 쌓기 시작한 자료는 판단에서 빠져도 수집을 멈추지 않는다. 단계: 관찰 → 사용 → 뺌(뺌이어도 수집은 계속).",
  "series": [
   {
+   "id": "customs:854232:ALL",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 전체 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:ALL:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 전체 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:CN",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 중국 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:CN:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 중국 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:HK",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 홍콩 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:HK:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 홍콩 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:JP",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 일본 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:JP:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 일본 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:SG",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 싱가포르 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:SG:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 싱가포르 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:TW",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 대만 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:TW:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 대만 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:US",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 미국 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:US:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 미국 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:VN",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 베트남 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:854232:VN:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 메모리(HS 854232) 베트남 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:ALL",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 전체 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:ALL:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 전체 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:CN",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 중국 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:CN:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 중국 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:HK",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 홍콩 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:HK:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 홍콩 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:JP",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 일본 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:JP:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 일본 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:SG",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 싱가포르 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:SG:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 싱가포르 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:TW",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 대만 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:TW:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 대만 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:US",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 미국 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:US:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 미국 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:VN",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 베트남 수출액 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
+   "id": "customs:8542:VN:kg",
+   "stage": "관찰",
+   "src": "customs",
+   "unit": "kg",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "최근 24개월부터 쌓음(12/9)",
+   "note": "한국 집적회로(반도체 전체)(HS 8542) 베트남 수출 물량 — 관세청 품목별 국가별(nitemtrade), 발표는 다음 달 중순"
+  },
+  {
    "id": "customs:exp_hs8542",
    "stage": "관찰",
    "src": "customs",
@@ -6522,6 +6906,18 @@
    "note": "TSMC 월매출"
   },
   {
+   "id": "twse:rev_2344",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Winbond 월매출"
+  },
+  {
    "id": "twse:rev_2345",
    "stage": "관찰",
    "src": "twse",
@@ -6556,6 +6952,18 @@
    ],
    "history": "2026-12~(최신 한 달씩 쌓음)",
    "note": "Quanta 월매출"
+  },
+  {
+   "id": "twse:rev_2408",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12~(최신 한 달씩 쌓음)",
+   "note": "Nanya 월매출"
   },
   {
    "id": "twse:rev_2454",
@@ -6736,6 +7144,102 @@
    ],
    "history": "2026-12~",
    "note": "대표 19사 월매출 합의 전년 같은 달 대비(원천의 去年當月營收로 계산) — semi 카드 깨짐 조건"
+  },
+  {
+   "id": "vast:dph_a100_sxm4",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "달러/시간(GPU 1장)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "A100 SXM4 검증·임대 가능 온디맨드 오퍼 1장당 시간 단가 중앙값 — 후보 X8(1년 뒤 시험)"
+  },
+  {
+   "id": "vast:dph_h100_sxm",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "달러/시간(GPU 1장)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "H100 SXM 검증·임대 가능 온디맨드 오퍼 1장당 시간 단가 중앙값 — 후보 X8(1년 뒤 시험)"
+  },
+  {
+   "id": "vast:dph_h200",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "달러/시간(GPU 1장)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "H200 검증·임대 가능 온디맨드 오퍼 1장당 시간 단가 중앙값 — 후보 X8(1년 뒤 시험)"
+  },
+  {
+   "id": "vast:dph_rtx4090",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "달러/시간(GPU 1장)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "RTX 4090 검증·임대 가능 온디맨드 오퍼 1장당 시간 단가 중앙값 — 후보 X8(1년 뒤 시험)"
+  },
+  {
+   "id": "vast:n_a100_sxm4",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "개",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "A100 SXM4 빈 오퍼 수(공급 쪽 참고)"
+  },
+  {
+   "id": "vast:n_h100_sxm",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "개",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "H100 SXM 빈 오퍼 수(공급 쪽 참고)"
+  },
+  {
+   "id": "vast:n_h200",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "개",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "H200 빈 오퍼 수(공급 쪽 참고)"
+  },
+  {
+   "id": "vast:n_rtx4090",
+   "stage": "관찰",
+   "src": "vast.ai",
+   "unit": "개",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2026-12-10~(과거 없음)",
+   "note": "RTX 4090 빈 오퍼 수(공급 쪽 참고)"
   },
   {
    "id": "yahoo:vix_term",
