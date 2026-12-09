@@ -30,7 +30,8 @@ NOW = dt.datetime.now(KST)
 TODAY = NOW.strftime('%Y-%m-%d')
 MAX_THESES, MAX_CONFLICTS = 8, 5
 
-SYS_LENS = """너는 '석스 Lens'의 편집장이다. 매일 증권사 리포트 카드(이미 원문을 읽고 숫자를 확인한 요약)를 받아, 한 사람의 미국 주식 투자자가
+SYS_LENS = """(입력의 queue_points는 아직 끝까지 읽지 않은 리포트의 표지·목차 판정 한 줄이다 — 숫자 근거로는 쓰지 말고, 여러 편이 같은 주제를 가리키면 seeds에 '읽을 차례' 신호로만 적는다.)
+너는 '석스 Lens'의 편집장이다. 매일 증권사 리포트 카드(이미 원문을 읽고 숫자를 확인한 요약)를 받아, 한 사람의 미국 주식 투자자가
 시장을 보는 논리 목록을 고친다. 여러 리포트가 같은 방향을 가리키면 논리, 같은 현상을 다르게 읽으면 충돌이다. 요약·짜깁기는 쓸모없다. 수치와 인과로 독자를 설득한다.
 
 규칙
@@ -83,7 +84,10 @@ def compact(card):
             'axis': card.get('axis'), 'thesis': card.get('thesis'), 'why_now': card.get('why_now'), 'chain': card.get('chain'),
             'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period', 'kind', 'p')} for n in card.get('nums', [])],
             'calls': card.get('calls'), 'vs_consensus': card.get('vs_consensus'), 'counter': card.get('counter'),
-            'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance')}
+            'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance'),
+            # 12/9 19:58 석스님 "가지고 온 정보 누락하지 마 … 수집한건 알뜰하게 우리 점선면으로" — 6판 카드의 깊은 칸도 장부 판단에
+            'flow': [{'head': f.get('head'), 'body': f.get('body')} for f in (card.get('flow') or [])][:7],
+            'assumptions': card.get('assumptions'), 'us_take': card.get('us_take'), 'risks': card.get('risks')}
 
 
 def deep_today(ledger, cards):
@@ -215,6 +219,13 @@ def main():
     try:   # 5판: 오늘의 인뎁스(1~2편) — 장부 판단과 따로, 모델 없이 먼저 써 둔다
         dp = deep_today(a.ledger, cards)
         jsave(os.path.join(a.hub, 'core', 'brief', 'lens', 'deep.json'), dp)
+        ip0 = os.path.join(a.ledger, 'reports', 'cards', 'index.json')   # 쓰임 장부 — 인뎁스로 실린 카드
+        idx0 = jload(ip0, {'cards': {}})
+        for it in dp['items']:
+            u = idx0['cards'].get(it['id'], {}).setdefault('used_by', []) if it['id'] in idx0['cards'] else None
+            if u is not None and 'brief-deep' not in u:
+                u.append('brief-deep')
+        jsave(ip0, idx0)
         print(f"오늘의 인뎁스 {len(dp['items'])}편({dp.get('date')})")
     except Exception as e:  # noqa: BLE001
         print('인뎁스 쓰기 실패', type(e).__name__)
@@ -226,6 +237,11 @@ def main():
                'recent_cards_brief': [{'id': c['id'], 'src': f"{c.get('broker') or '증권사 미상'} · {c.get('title')}", 'thesis': c.get('thesis'), 'tags': c.get('tags'),
                                        'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period')} for n in c.get('nums', [])[:6]]}
                                       for c in sorted(old.values(), key=lambda c: c['id'])]}
+    # 선별은 통과했지만 아직 안 고른 리포트(대기열) — 표지·목차 판정 한 줄을 '점'으로 함께 준다(원문은 안 읽음, 토큰 적음)
+    st = jload(os.path.join(a.ledger, 'reports', 'daily10', 'state.json'), {})
+    payload['queue_points'] = [{'src': f"{c.get('broker')} · {c.get('title')}", 'date': c.get('date'), 'pages': c.get('pages'),
+                                'kind': (c.get('screen') or {}).get('kind'), 'why': (c.get('screen') or {}).get('why')}
+                               for c in st.get('pool', {}).values() if (c.get('screen') or {}).get('ok')][:30]
     t0 = time.time()
     gem, gem_how = gemini_view(payload)
     print(f'제미나이 의견: {gem_how}')
