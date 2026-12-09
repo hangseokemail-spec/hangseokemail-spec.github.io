@@ -1,0 +1,43 @@
+{
+ "id": "20261209-184402-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-184402-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-09T18:50:12+09:00",
+ "finished": "2026-12-09T18:51:49+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "지정 방 가중치와 논리 글(view) 로직, 가중치 재분배(V항 누락 시 0.9 나누기)가 요구사항에 맞게 잘 구현되었습니다. 다만 triage 단계에서 지정 방을 찾거나 AI 응답을 파싱할 때 누락이 발생할 수 있는 경계 조건이 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/triage.py의 pick_of 함수",
+    "issue": "idx 항목(it)은 보통 출처를 'src' 키에 저장하는데(triage.py 385줄 참고), 검사 대상 키('ch', 'pub', 'src_key', 'title')에 'src'가 빠져 있습니다. 이로 인해 원시 청크 데이터에서 지정 방(예: telegram:루팡)을 찾지 못하고 가산점과 자리 보장이 조용히 누락될 위험이 큽니다.",
+    "suggest": "키 목록에 'src'를 추가하세요. `for k in ('ch', 'pub', 'src_key', 'title', 'src'):`",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/triage.py의 read_cls 함수",
+    "issue": "AI가 지시를 어기고 '논 2'나 '논: 2'처럼 접두사를 붙여 출력하면 `p[4].strip()[:1]`이 숫자가 아니게 되어 파싱에 실패하고 view 값이 조용히 None이 됩니다.",
+    "suggest": "정규식을 사용해 숫자를 추출하는 것이 안전합니다. 예: `m = re.search(r'[0-3]', p[4]); v = int(m.group(0)) if m else None`",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brief_select.py의 selftest()",
+    "issue": "뇌 로직 적용일이 12/10으로 당겨졌으나, 테스트 코드는 여전히 '2026-12-11'(new11)을 검사하고 있어 12/10 당일의 경계값 테스트가 누락되었습니다.",
+    "suggest": "`new11 = slate(..., '2026-12-10', ...)`으로 변경하여 12/10부터 새 로직이 정상 작동하는지 확인하는 것이 좋습니다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
