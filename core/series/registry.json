@@ -6600,6 +6600,42 @@
    ],
    "history": "2026-12~",
    "note": "대표 19사 월매출 합의 전년 같은 달 대비(원천의 去年當月營收로 계산) — semi 카드 깨짐 조건"
+  },
+  {
+   "id": "treasury:tga_daily",
+   "stage": "관찰",
+   "src": "treasury",
+   "unit": "10억 달러",
+   "freq": "일",
+   "axis": [
+    "liq"
+   ],
+   "history": "2015-01~(core/series/tga_daily.json)",
+   "note": "순유동성 일별판 TGA 자리 — 풍향계 그림자 seoks data/shadow/netliq_daily.jsonl(O-seoks-무료원천그림자 12/9). 주간 WTREGEN보다 평균 2.9일 앞섬(최근 1년, 공개 시차 반영). 검증실 매달 심사 후보"
+  },
+  {
+   "id": "odds:macro",
+   "stage": "관찰",
+   "src": "kalshi·polymarket",
+   "unit": "확률 0~1",
+   "freq": "일",
+   "axis": [
+    "sentiment"
+   ],
+   "history": "2026-12-03~(core/series/event_odds.json)",
+   "note": "다음 FOMC·경기침체·CPI 사건 확률 — 풍향계 그림자 seoks data/shadow/event_odds.jsonl. 검증실 매달 심사 후보"
+  },
+  {
+   "id": "yahoo:vix_term",
+   "stage": "관찰",
+   "src": "yahoo(공동 시세 풀)",
+   "unit": "비율",
+   "freq": "일",
+   "axis": [
+    "sentiment"
+   ],
+   "history": "풀 90일 + 그림자 2026-12-09~",
+   "note": "^VIX÷^VIX3M·^VIX9D÷^VIX·^VIX÷^VIX6M — 풍향계 그림자 seoks data/shadow/vix_term.jsonl. 12/3 시험 M1·M2 탈락(부호 반대)이라 표시·관찰만. 검증실 매달 심사 후보"
   }
  ]
 }

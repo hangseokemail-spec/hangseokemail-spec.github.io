@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 11:30 KST",
+ "updated": "2026-12-09 13:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -10031,6 +10031,79 @@
     "theirs": true
    },
    "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆)."
+  },
+  {
+   "name": "seoks-shadow-free",
+   "lane": "seoks",
+   "repo": "seoks",
+   "where": "server",
+   "where_why": "키 없음 — 허브 파일·공동 풀(서버)만 읽음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 파일 몇 개)",
+   "nice": 15,
+   "cron": [
+    "52 8 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "daily": true,
+   "once": "2026-12-09T13:45",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "author": [
+    "seoks-bot",
+    "seoks-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 scripts/shadow_free.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "data/shadow"
+    ],
+    "message": "data: 풍향계 그림자 기록(키움 폭·순유동성 일별판·VIX 기간 구조·사건 확률) {kst_date} {kst_hm}(서버)"
+   },
+   "need_1201": "아니오",
+   "note": "O-seoks-키움폭·O-seoks-무료원천그림자(12/9 B 실행기): 기록만 — 점수·가중치·화면 그대로. once는 첫 줄 확인용 한 번"
+  },
+  {
+   "name": "chart-kiwoom-xcheck",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음 — 허브 파일만 읽음",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "nice": 15,
+   "cron": [
+    "55 8 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "daily": true,
+   "once": "2026-12-09T13:45",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "cmd": [
+    "python3 chart/tools/kiwoom_xcheck.py"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "chart/data/shadow"
+    ],
+    "message": "Picker 키움 교차 그림자 {kst_date} {kst_hm}(서버) — O-picker-키움교차",
+    "theirs": true
+   },
+   "need_1201": "아니오",
+   "note": "O-picker-키움교차(12/9 B 실행기): 기록만 — 판정·순위·화면 그대로. once는 첫 줄 확인용 한 번"
   }
  ],
  "server": {
