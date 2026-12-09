@@ -1,0 +1,105 @@
+{
+ "id": "20261209-brain7-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-brain7-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T18:33:53+09:00",
+ "finished": "2026-12-09T18:37:36+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "표준 라이브러리만으로 새 통계 문·로그오즈·Beta·CUSUM·놓침 원인 분류까지 구조를 깔끔하게 짰으나, 그림자 고리가 승격 조건(σ(s)≥0.5)에 영원히 도달할 수 없는 데드락, AR(1) 대리 계열의 변동성 이중 축소, 기존 장기 고리의 첫 감쇠 폭주, 에피소드 유실·보유종목 중복 기록 등 실제 운영에서 바로 깨질 핵심 버그 몇 군데를 손봐야 합니다.",
+  "items": [
+   {
+    "where": "core/thesis/memory.py:841-855, 885-895, 309-313 (replay 2-1·3-1, decay)",
+    "issue": "그림자 고리의 공식 승격 데드락. 새 기억 고리는 stat(lo0=-3.476)·mech(lo0=-2.197)에 첫 증거 ln(BF)≤2.996을 한 번만 더해 대부분 초기 lo<0(σ(lo)<0.5)으로 시작하는데, replay 3-1(888줄)이 state=='그림자' 고리의 에피소드 채점을 건너뛰고 add_evidence 재호출 경로도 없으며 decay()(309줄)는 그림자 고리에도 감쇠를 적용한다. 결국 6주가 지나도 sigmoid(lo)>=0.5에 도달할 수 없어 공식 승격이 막힌다.",
+    "suggest": "replay 3-1에서 그림자 고리도 _episode_step으로 lo·beta를 갱신하되 errs(CUSUM)에만 넣지 않거나, 그림자 기간 중 28일 간격 이후 별개 구간 재시험으로 add_evidence를 호출하는 경로를 추가한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/gate.py:90-104, 130-147 (ar1, Model.sample)",
+    "issue": "ar1()이 반환하는 sd는 이미 잔차(innovation) 표준편차 σ_ε인데, Model.sample()(132줄)에서 s = self.sd * sqrt(1 - phi^2)로 √(1-φ²)를 한 번 더 곱해 대리 계열 변동성이 실제보다 √(1-φ²)배 축소된다. 특히 incr 모드에서 드리프트(self.m) 대비 변동성 비율이 왜곡되고, diff=False에서 큰 inc가 누적되면 math.exp(inc)가 OverflowError나 inf/NaN(spearman 순위 훼손)을 낼 수 있다.",
+    "suggest": "ar1()이 잔차 표준편차를 반환한다면 Model.sample()에서 innovation 표준편차는 s = self.sd 그대로 쓰고 초기값만 정상분포 표준편차 self.sd / sqrt(max(1e-9, 1 - phi*phi))로 뽑는다. diff=False의 incr 모드는 로그 공간에서 계산하거나 inc 범위를 클램핑해 오버플로를 막는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/memory.py:309-313, 893-895 (decay, replay 3-1)",
+    "issue": "기존 long.json 고리에 처음 lo를 부여할 때(893줄) lo_decayed를 설정하지 않아, 다음 날 decay()(310줄)에서 lq가 오래된 e['since'](수개월~수년 전)로 떨어진다. 결과적으로 전날 채점된 첫 에피소드의 로그오즈 변화가 하루 만에 수백 일 치 감쇠로 거의 증발한다.",
+    "suggest": "893줄(기존 고리 lo 초기화)과 814줄(신규 고리 생성)에서 e['lo_decayed'] = today를 함께 저장한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/memory.py:731-758 (_episode_step)",
+    "issue": "두 가지 에피소드 유실 버그: (1) 735줄이 open 에피소드 존재 여부를 보지 않고 ep['open'] = since로 덮어써, lag(최대 90일) 전에 고리가 꺼졌다 다시 켜지면 이전 에피소드가 영구 유실된다(잦게 깜빡이는 고리는 평생 미채점). (2) 23:30 KST 실행 시점엔 미국 당일 종가가 없고 거시 지표도 지연되는데, end == today에 target_move가 None이면 즉시 ep['open']=None, ep['scored']=op, nodata+=1로 영구 폐기한다.",
+    "suggest": "(1) not ep.get('open')일 때만 새 open을 열거나 미채점 open 목록(큐)으로 관리하고, (2) mv is None일 때는 end 이후 유예 기간(예: 5~7일) 동안 open을 유지해 재시도한 뒤 유예 경과 시에만 nodata로 닫는다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/memory.py:1259, 1289-1293, 1327 (misses)",
+    "issue": "보유 종목은 misses.jsonl에 target='hold'로 기록되지만(1292줄), 중복 검사(1289줄)는 (day, tg, kind) in done으로 실제 티커 tg를 비교한다. 따라서 lookback=3일 동안 보유 종목의 5종 사건(fast·fast5·slow20·slow60·dd15)이 매 실행마다 중복 기록된다(1289줄의 or 뒤 조건도 앞과 동일해 중복).",
+    "suggest": "중복 판정 키를 저장 형태와 맞추되 같은 날 복수 보유 종목이 충돌하지 않도록 비공개 해시나 별도 로컬 상태 파일로 중복을 관리하고, 1289줄의 중복 or 조건을 제거한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/thesis/gate.py:277-282 (bf)",
+    "issue": "p is None일 때 BF_MAX(20.0)를 반환해, p값이 누락된 경우 오히려 최대 증거(ln(20)≈+3.0)가 로그오즈에 가산된다.",
+    "suggest": "if p is None: return 1.0으로 분리해 누락 시 증거 0이 되게 고치고, p <= 0일 때만 BF_MAX를 반환한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/memory.py:1176-1192 (_cards_before), 1234-1244 (miss_cause), 1297 (misses)",
+    "issue": "놓침 원인 분류 3가지 결함: (1) kospi처럼 px: 접두사가 없고 AXIS_REP에 px: 대표 심볼이 없으면 syms가 빈 집합이 되어 DG.get_cards(..., syms=syms or None)가 전체 시장 카드를 조회하고, 대부분 paper_saw=True(cause=None)로 오판한다. (2) LG.get_events(..., since=d0, until=day)에 < day 필터가 없어 사건 당일 뉴스가 nev에 섞여 '묶음 오류'로 오분류될 수 있다. (3) misses()가 kind=='fast'에만 leaders 역탐색을 수행해 fast5·slow20·slow60·dd15는 '수집 누락' 분기(1239줄)에 도달할 수 없다.",
+    "suggest": "syms가 비면 None으로 전체 조회하지 말고 축/키워드 기반 매핑을 두거나 빈 결과로 처리한다. get_events도 until을 day-1일로 제한하거나 날짜 < day 필터를 걸고, 비-fast 사건의 '수집 누락' 판정 규칙(역탐색 수행 여부)을 명확히 맞춘다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/memory.py:1147-1164 (_fast5), 1357-1380 (_remain)",
+    "issue": "(1) _fast5(1158줄)와 _remain(1372줄)이 d0 in bm and d1 in bm일 때만 SPY 수익률을 빼므로, 미국 휴장일이나 23:30 KST(미국 장 마감 전) kospi 계산 시 벤치마크 차감이 조용히 생략된다. 특히 _fast5에서는 hist는 지수 차감 잔차인데 당일 값 v만 원수익률이 되어 z-score가 왜곡된다. (2) _remain에서 사건 전 20관측 추세가 사건 방향과 반대여서 tot가 0에 가까운 같은 부호 값이면, 사건 뒤 미세한 변동 aft만으로 R=aft/tot가 0.5를 크게 넘어 거짓 1순위 후보가 된다.",
+    "suggest": "벤치마크에 d1이 아직 없으면 None을 반환해 다음 날 계산하거나 d 이하 직전 거래일로 정합성을 맞춘다. _remain은 abs(tot) 최소 하한(또는 사건 당일 변화폭 대비 비율)을 두어 분모 근접 0 폭주를 방지한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/thesis/memory.py:1270-1288 (misses)",
+    "issue": "_chg_series(r, tg)가 원시 배열 r보다 정확히 1 짧다고 가정하고 ki = k + 1을 사용한다. r에 0값·결측이 있어 _chg_series가 한 항목이라도 건너뛰면 r[ki]가 다른 날짜를 가리키거나 IndexError가 발생할 수 있다.",
+    "suggest": "r_idx = {d: i for i, (d, _) in enumerate(r)}로 day에 해당하는 ki를 직접 찾아 인덱싱한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/gate.py:127-128, 226-237, 255, 535 (Model.key, null_max, test_pair, main)",
+    "issue": "전역 대리 캐시 _NULL의 키(ma.key(), mb.key(), len(specs))에 diff_a·diff_b·n_surr가 빠져 있어, 같은 프로세스에서 다른 n_surr나 diff 조합으로 호출하면 잘못된 귀무 분포를 재사용한다. 또한 M5에서 모든 반복이 고정 시드(20261209)와 첫 표본의 추정 m·sd로 만든 캐시를 공유해 반복 간 p값이 상관된다. 535줄 출력 _설명도 바뀐 문턱(0.09) 대신 옛 값(0.10)이 남아 있다.",
+    "suggest": "캐시 키에 (diff_a, diff_b, n_surr)를 포함하고 M5 내부 로컬 캐시로 격리하며, 535줄 _설명 문자열을 P_SHADOW 값으로 동적 표기한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/memory.py:651-656 (_round_days), 669-706 (_month_cap), 841-857 (replay 2-1·2-2)",
+    "issue": "(1) _round_days()가 brain_rounds 임포트 실패를 조용히 삼키고 빈 rounds set을 반환해, 동결 기간 중 오류 알림 없이 공식 승격이 영구 차단된다. (2) replay()에서 공식 승격(2-1) 뒤에 _month_cap(2-2)을 돌려, 달 마감일과 승격일이 겹치면 2-1에서 굳음 로그·promoted 필드를 남긴 직후 2-2에서 그림자로 강등되는 모순이 생긴다. 또한 _month_cap은 write=False여도 log()를 호출한다.",
+    "suggest": "_round_days() 임포트 실패 시 stderr/로그에 경고를 남기고, replay()에서 _month_cap(2-2)을 공식 승격(2-1)보다 먼저 실행하며 강등 시 promoted 필드 제거 및 log()의 write 가드를 추가한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/thesis/memory.py:641-647 (_lo_init), 1391 (_lines_changed)",
+    "issue": "(1) _lo_init의 frame_dir 판정이 {from, to} 집합 비교만 해 인과 방향 역전(A→B vs B→A)을 구분하지 않고, 사람 고리의 trigger 방향('내림')과 INVERT도 반영하지 않은 채 원시 sign만 비교한다. (2) _lines_changed 주석과 뇌로직-7.md는 '판 접힘·버림 아님'이라 했으나 1391줄 제외 목록('버림', '판가름', '닫힘')에 '접힘'이 빠져 있다.",
+    "suggest": "(1) _lo_init에서 from/to 방향 일치 여부와 _want(ln) 기준 부호를 비교하도록 고치고, (2) lines.json 실제 상태 값을 확인해 '접힘'을 쓴다면 1391줄 튜플에 추가한다.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
