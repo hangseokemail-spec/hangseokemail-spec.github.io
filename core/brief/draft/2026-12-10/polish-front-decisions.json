@@ -1,0 +1,235 @@
+[
+ {
+  "path": "hot-1.title",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.fact.1",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-1.wrong_if",
+  "verdict": "adapt",
+  "final": "시장이 '내년 두 번 더'를 믿지 않는다고 볼 조건이 있다. 미국 12/10(목) 11월 CPI가 예상보다 뚜렷이 낮게 나오고, 2년물 금리가 12/11까지 회의 전 수준 아래로 내려가는 경우다. 그때는 이번 회의를 매파 전환이 아니라 마지막 인상에 가까운 것으로 다시 해석해야 한다.",
+  "note": "'신호는 분명하다'가 결론처럼 읽혀 조건문으로 고침"
+ },
+ {
+  "path": "hot-10.title",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-10.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-10.fact.1",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-10.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-10.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-10.wrong_if",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-2.title",
+  "verdict": "reject",
+  "note": "10-Q 숫자가 빠져 막힘 — 사실 칸에 풀이가 있어 원문 유지"
+ },
+ {
+  "path": "hot-2.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-2.fact.1",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-2.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-2.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-2.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-3.title",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-3.fact.0",
+  "verdict": "adapt",
+  "final": "블룸버그 인텔리전스는 네오클라우드(엔비디아 GPU를 사서 빌려주는 신생 클라우드)와 AI 데이터센터 개발사의 2027년부터 2030년까지의 누적 자본지출(설비투자) 전망을 ⟦card:cl:2026-12-10:neocloud-capex-cut#1⟧로 낮췄다. 하향 폭은 ⟦card:cl:2026-12-10:neocloud-capex-cut#2⟧다. 대형 클라우드 4사까지 합친 투자 증가율도 2027년을 정점으로 2028년에는 한 자릿수 후반으로 꺾인다고 봤다.",
+  "note": "연도 범위 물결표는 손 숫자 검사에 걸려 원래 꼴 유지"
+ },
+ {
+  "path": "hot-3.fact.3",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-3.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-3.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-3.wrong_if",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-4.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-4.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-4.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-5.title",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-5.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-5.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-5.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-5.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-6.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-6.fact.1",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-6.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-6.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-6.wrong_if",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-7.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-7.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-7.wrong_if",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-8.fact.1",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-8.fact.2",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-8.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-8.link",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-9.title",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-9.fact.0",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-9.meaning",
+  "verdict": "accept"
+ },
+ {
+  "path": "hot-9.wrong_if",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.contra.text",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.contra.would_show",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.q",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.sides.0.claim",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.sides.2.claim",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.known",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.unknown",
+  "verdict": "accept"
+ },
+ {
+  "path": "street.debate.verdict",
+  "verdict": "accept"
+ }
+]
