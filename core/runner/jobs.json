@@ -281,7 +281,7 @@
     }
    ],
    "cron": [
-    "40 5 * * *",
+    "30 4 * * *",
     "10 12,18,22 * * *"
    ],
    "priority": 5,
@@ -289,7 +289,7 @@
    "cmd": [
     "python3 core/data/feed_blogs.py"
    ],
-   "timeout_min": 5,
+   "timeout_min": 10,
    "commit": {
     "paths": [
      "core/data/feeds/status.json"
