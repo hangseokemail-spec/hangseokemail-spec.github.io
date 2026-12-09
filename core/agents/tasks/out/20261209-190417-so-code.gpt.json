@@ -1,0 +1,50 @@
+{
+ "id": "20261209-190417-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-190417-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T19:07:34+09:00",
+ "finished": "2026-12-09T19:08:00+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, Vast.ai 수집이 전부 실패해도 작업은 성공으로 보고될 수 있고, 월간 계약가 요청은 파일 쓰기가 중단되면 그달 재시도가 막힐 수 있습니다. 실행 환경에서 저장소를 읽지 못해 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/thesis/memory_srv.py, contract_req()의 존재 확인과 JSON 쓰기",
+    "issue": "최종 경로를 먼저 생성한 뒤 JSON을 쓰므로, 쓰기 도중 프로세스가 중단되면 빈 파일이나 불완전한 JSON이 남을 수 있습니다. 다음 실행은 파일이 있다는 이유로 건너뛰어 그달 요청이 누락될 수 있습니다.",
+    "suggest": "같은 디렉터리의 임시 파일에 UTF-8 JSON을 완전히 쓰고 닫은 뒤 os.replace()로 게시하세요. 기존 요청도 JSON 파싱과 id 확인에 성공한 경우에만 건너뛰면 이미 남은 불완전한 파일을 복구할 수 있습니다.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/data/feed_industry.py, main()의 ok 및 error_sample",
+    "issue": "Vast.ai 조회가 네 GPU 모두 실패해도 대만 수집이 성공하면 종료 코드와 상태 보고는 성공입니다. 앞선 오류가 다섯 개 이상이면 오류 예시에도 Vast.ai 실패가 나타나지 않습니다. vast_rows_added=0만으로는 실패와 정상적인 당일 중복을 구별할 수 없습니다.",
+    "suggest": "기존 작업 종료 정책을 유지하면서 GPU별 조회 성공 여부, 유효 오퍼 수, 실패 사유를 별도 상태 필드로 보고하세요. 정상 조회 후 중복으로 추가된 행이 없는 경우도 구별하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/feed_industry.py, vast()의 limit=500 및 vast:n_* 등록",
+    "issue": "검색 결과가 500개에서 잘리는 GPU는 vast:n_*가 전체 빈 오퍼 수를 나타내지 못합니다. 중앙값도 API가 먼저 반환한 표본에 좌우되므로 반환 순서에 가격 편향이 있으면 시계열에 그대로 반영됩니다.",
+    "suggest": "응답이 한도에 닿으면 잘림 가능성을 상태에 기록하세요. API가 전체 건수나 페이지 순회를 지원하면 이를 사용하고, 지원하지 않으면 개수와 중앙값을 최대 500개 반환 표본의 통계로 등록하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/runner/jobs.json, feed-industry.commit.paths",
+    "issue": "월간 계약가 요청 하나를 올리기 위해 요청 디렉터리 전체를 자동 커밋 대상으로 지정했습니다. 러너가 경로 아래 변경을 일괄 스테이징한다면, 같은 작업 트리에 있는 다른 미완성 요청이나 비공개 내용이 담긴 요청도 함께 커밋될 수 있습니다.",
+    "suggest": "이번 실행에서 생성한 계약가 요청 파일의 정확한 경로만 커밋 대상으로 넘기세요. 다른 요청 JSON을 작업 트리에 둔 상태에서 함께 스테이징되지 않는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 82
+   }
+  ]
+ }
+}
