@@ -65,3 +65,4 @@
 {"t": "2026-12-09 13:23", "order": "O-hq-실적풀", "by": "B", "result": "feed-sec FACTS_VER 3(실적 지표 5·함정 처리), 실적 트래킹 답장"}
 {"t": "2026-12-09 13:23", "order": "O-hq-어닝콜보조길", "by": "B", "result": "Equibles 길 이미 있음 — probe 13:50 다시, ROIC 키 없음 자리, 속도 줄"}
 {"t": "2026-12-09 15:15", "order": "신호 20261209-1511-b-결과(중복 막기 연결)", "by": "신호 수신기", "result": "B 결과 받음. 대안대로 서버 실행기 jobs.json 커밋 경로에 core/ops/done 더함 — agent-tasks·radar-api-card·report-card(허브 커밋 칸에), report-backlog-gemini(허브 칸 새로, always). 다음 실행부터 끝난 장부가 커밋돼 서버↔세션 중복 막힘", "app": "b"}
+{"t": "2026-12-09 17:39", "order": "signal-20261209-1735-paper-로켓슬라-영어65", "by": "신호 수신기", "result": "WIKI·Paper 과목 노트에 로켓슬라 꼭 지켜보기·영어 65% 반영, 다른 앱 X 잣대로 적음", "app": "paper"}
