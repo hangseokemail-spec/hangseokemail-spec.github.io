@@ -1,0 +1,82 @@
+{
+ "id": "20261209-mt-code-orchestrator-neon",
+ "to": "gemini",
+ "title": "모델 시험 20261209-mt — 코드 검토(버그 심은 diff) · gemini-pro-orchestrator-neon",
+ "model": "agy:gemini-pro-orchestrator-neon",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "trial": "20261209-mt",
+ "started": "2026-12-09T09:44:26+09:00",
+ "finished": "2026-12-09T09:45:21+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "실행 시 naive/aware datetime 비교로 즉시 TypeError가 발생하고, 토요일 휴장 누락·서머타임/동부시간 미적용·GH_TOKEN 평문 출력·휴장일 로드 실패 무음 처리 등 치명적인 결함이 다수 있습니다.",
+  "items": [
+   {
+    "where": "core/tools/demo_holiday.py:42-44",
+    "issue": "dt.datetime.now()는 시간대 없는(naive) 객체이고 close는 tzinfo=ET가 붙은(aware) 객체여서 now > close 실행 시 매번 TypeError가 발생해 스크립트가 즉시 깨집니다.",
+    "suggest": "now = dt.datetime.now(ET)로 통일해 둘 다 동부 시간대 기준 aware datetime으로 비교하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:48-49",
+    "issue": "DEBUG 환경변수가 켜지면 이 스크립트에서 쓰지도 않는 GH_TOKEN 비밀값을 표준 출력으로 평문 노출해 로그나 CI 출력에 키가 유출될 위험이 큽니다.",
+    "suggest": "GH_TOKEN 출력 코드를 삭제하세요. 디버그 확인이 꼭 필요하더라도 토큰 값 대신 설정 여부(bool)만 출력해야 합니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:26",
+    "issue": "date.weekday()는 월요일=0, 토요일=5, 일요일=6이므로 day.weekday() > 5 조건은 일요일만 거르고 토요일을 개장일로 잘못 판정합니다.",
+    "suggest": "day.weekday() >= 5로 수정하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/demo_holiday.py:41-44",
+    "issue": "market_closed_now()가 오후 4시 이후 여부(now > close)만 검사해 오전 9:30 이전(개장 전)이나 주말·휴장일의 오후 4시 이전에도 '지금 장 열림'으로 잘못 출력합니다. 또한 16:00:00 정각도 '>' 비교 때문에 열림으로 처리됩니다.",
+    "suggest": "동부 시간 기준 오늘이 개장일인지(is_open(now.date(), hol))와 정규장 시간(dt.time(9, 30) <= now.time() < dt.time(16, 0))을 함께 확인해 개장 여부를 판정하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/demo_holiday.py:12",
+    "issue": "ET를 UTC-5(EST) 고정 오프셋으로 정의해 미국 서머타임(EDT, UTC-4) 기간에는 개장·마감 시각과 자정 날짜 경계가 1시간 어긋납니다.",
+    "suggest": "표준 라이브러리 zoneinfo.ZoneInfo('America/New_York')를 사용하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/demo_holiday.py:32-33",
+    "issue": "주석은 '오늘(미국 동부 기준)'이라고 명시했지만 dt.datetime.now().date()는 실행 서버의 로컬 시간대(예: KST·UTC) 날짜를 써서 미국 동부와 날짜가 달라지는 시간대에 하루를 건너뜁니다.",
+    "suggest": "day = dt.datetime.now(ET).date()로 미국 동부 시간대 기준 오늘 날짜를 구하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/demo_holiday.py:16-21",
+    "issue": "except Exception: pass가 파일 누락·JSON 파싱 오류·잘못된 날짜 형식·usMarketClosed 값이 null인 경우를 모두 조용히 삼켜, 휴장일 목록이 비거나 일부만 채워진 채로 휴장일을 개장일로 오판합니다. 또한 open()을 with 문 없이 열어 파일 핸들이 즉시 닫히지 않습니다.",
+    "suggest": "with open(...) as f:로 파일을 닫고, 광범위한 except Exception: pass를 제거해 오류 시 stderr에 원인을 알리고 실패하게 하세요. 키 값이 null일 가능성은 (d.get('usMarketClosed') or [])로 방어하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/demo_holiday.py:15-22",
+    "issue": "가변 기본 인자 holidays=[] 때문에 load_holidays()를 같은 프로세스에서 여러 번 호출하면 기존 리스트에 날짜가 계속 중복 누적됩니다. 인자 자체가 불필요하고 리스트 멤버십 검사보다 set이 더 단순·적합합니다.",
+    "suggest": "인자를 없애고 매 호출마다 새 set을 만들어 반환하세요(예: return {dt.date.fromisoformat(x) for x in (d.get('usMarketClosed') or [])}). main()에서 한 번만 불러 next_open과 market_closed_now에 넘기면 파일도 중복 읽기하지 않습니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/demo_holiday.py:50",
+    "issue": "CLI 인자 argv[1]에 빈 문자열이나 잘못된 날짜 형식이 들어오면 예외 처리 없이 스택 트레이스를 내며 종료됩니다.",
+    "suggest": "dt.date.fromisoformat(argv[1])의 ValueError를 잡아 올바른 형식(YYYY-MM-DD) 안내를 stderr에 출력하고 0이 아닌 종료 코드(예: 2)를 반환하세요.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
