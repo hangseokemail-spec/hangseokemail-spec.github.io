@@ -56,7 +56,7 @@
 |---|---|---|
 | 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
 | 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0. 디스크: 서버엔 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, 감시 disk-watch 매시(12/3 O-hq-서버공간) | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` 1-1절 |
-| 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
+| 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 우리 일에 안 씀**(12/3 18:56부터 막힘은 풀려 Pages 빌드·github.io·raw 주소 모두 정상 — 12/10 확인. 우리 워크플로는 cron을 꺼 둔 채 서버 core/runner가 대신 돌림, 다시 켜지 않음) | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림(클로드 배포 예약 5개는 12/05 선생님 결정으로 끔)(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |
 - 계정 B는 **게임 등 개별 앱 작업실**로만 남음(투자 앱은 전부 A). B 관리판 `core/b/README.md`.
@@ -175,7 +175,7 @@
 - (12/8 해결) TOP100 표 시세 칸이 Finviz 예약 때만 바뀌어 며칠씩 묵던 것(12/4→12/8) → 서버 `top100-px`(top100 `scripts/refresh_px.py`, 화~토 06:40·top100-daily 뒤·예비 07:45·10:15)가 공동 시세 풀로 매일 다시 계산(석스님 "데이터풀에 시세 데이터 있으니 … 몇일씩 걸리지 않게"). 실적 갱신 예약 이름은 '실적 레이더 · TOP100 보고서 갱신'으로 통일.
 - (12/1 20:46 해결) TOP100 실적 예약: 월~토 10:23 전 기업(trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53 상위 50만(trig_018sTSpLZn7QL3x5988a4PG5), 서버 top100-earn-watch 09:05·22:05 뒤.
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
-- 깃허브 Actions·Pages·raw 막힘 → 모든 화면·감시는 seoks.app 사본을 읽어야 함.
+- 깃허브 Actions·Pages·raw 막힘은 12/3 18:56 풀림(12/10 03:18 b-general 확인: Pages 빌드 12/9 300건↑ 실패 0, github.io·raw 200). 그래도 화면·감시는 seoks.app 사본을 읽고, 우리 워크플로 11개는 cron 주석 처리로 꺼 둔 채(11/28 이후 실행 0) 서버가 대신 돈다.
 
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) | 등록 |
