@@ -2,13 +2,14 @@
 """API 실행기 — 계정 B가 한도에 닿았을 때만 B 일감을 Claude API(Claude Code 헤드리스)로 이어받는다.
 
 석스님 12/9 14:53 허락: "그러자.. 이건 b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로 쓰자".
+15:03 "40분 너무 길고 20분 정도로 하자.. 그리고 api가 하는 일 b를 비롯하여 다른 아이들이 중복해서 하지 못하게" → 20분, 중복 막기는 core/tools/owner.py.
 
   python3 core/tools/api_exec.py pick [--max 1] [--dry]     # 이어받을 일감 하나(기본) 처리
   python3 core/tools/api_exec.py status                      # 이번 달 비용·남은 몫
 
 B 먼저 — 이어받는 조건(셋 중 하나):
-  ① B가 잡았다가(선점 b-<파일>) 끝내지 못하고 선점이 만료됨('처리:' 줄 없음) → B가 한도·오류로 멈춘 것
-  ② 일감이 올라온 지(파일 이름 YYYYMMDD-HHMM, 없으면 '할 때' 시각) 40분이 지나도록 B가 잡지 않음 → B 실행기가 못 깨어남(한도)
+  ① B가 잡았다가(선점 b-<파일>) 끝내지 못하고 선점이 만료된 지 10분 넘음 + 최근 15분 B 커밋에 그 일감 흔적 없음 → B가 멈춘 것
+  ② 일감이 올라온 지(파일 이름 YYYYMMDD-HHMM, 없으면 '할 때' 시각) 20분이 지나도록 B가 잡지 않음 → B 실행기가 못 깨어남(한도)
   ③ core/b/LIMIT.json 의 until이 지금 뒤 → 전략실·석스님이 'B 한도' 표시(그동안은 바로 이어받음)
 안전장치:
   - 한 번에 일감 하나. B와 같은 선점 키라 동시에 잡지 않는다. '- 실행: B만' 일감은 줍지 않는다.
@@ -36,7 +37,8 @@ LEDGER = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger')
 ROLES = os.path.join(HUB, 'core', 'models', 'roles.json')
 BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
 ME = 'API 실행기'
-WAIT_MIN = 40
+WAIT_MIN = 20
+GRACE_MIN = 10
 IDENT = ['-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com']
 
 
@@ -118,6 +120,15 @@ def posted_at(name, text):
     return None
 
 
+def _done(name):
+    try:
+        sys.path.insert(0, HERE)
+        import owner
+        return bool(owner.is_done('b_inbox', name))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def due(text):
     if re.search(r'^- 처리:', text, re.M) or re.search(r'^- 실행:\s*B만', text, re.M):
         return False
@@ -139,6 +150,10 @@ def why_take(name, text):
         if until and now() < until:
             return None                     # 누가(B 또는 나) 하는 중
         if rec.get('by', '').startswith('B'):
+            if until and (now() - until).total_seconds() < GRACE_MIN * 60:
+                return None                 # 만료 직후 — B가 선점을 다시 잡을 틈
+            if b_recent(name):
+                return None                 # B가 아직 커밋하는 중(선점만 늦음)
             return f"B 선점 만료({rec.get('until')}) — 멈춘 일감 이어받음"
     if b_limited():
         return 'B 한도 표시(LIMIT.json)'
@@ -148,12 +163,27 @@ def why_take(name, text):
     return None
 
 
+def b_recent(name, minutes=15):
+    stem = re.sub(r'^\d{8}-\d{4}-', '', name)
+    r = sh('git', 'log', f'--since={minutes}.minutes', '--format=%s%n%b')
+    return bool(stem) and stem in (r.stdout or '')
+
+
+def done_mark(name, why):
+    try:
+        sys.path.insert(0, HERE)
+        import owner
+        owner.done('b_inbox', name, 'api_exec', why)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def candidates():
     out = []
     for p in sorted(glob.glob(os.path.join(INBOX, '*.md'))):
         t = open(p, encoding='utf-8').read()
         name = os.path.basename(p)[:-3]
-        if due(t):
+        if due(t) and not _done(name):
             w = why_take(name, t)
             if w:
                 out.append((p, name, t, w))
@@ -228,6 +258,8 @@ def run_one(path, name, text, why, dry=False):
     ledger({'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': name, 'label': '일감', 'model': model,
             'key': 'B', 'batch': False, 'usd': round(usd, 4), 'turns': turns, 'ok': ok, 'why': why,
             'min': round((now() - t0).total_seconds() / 60, 1)})
+    if ok:
+        done_mark(name, why)
     sh('python3', 'core/tools/claim.py', 'release', key, '--by', ME)
     print(('끝' if ok else '실패') + f': {name} · {usd:.2f}달러 · {turns}턴 · {why}')
     if not ok:

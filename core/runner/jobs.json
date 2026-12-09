@@ -10151,7 +10151,7 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "cron": [
-    "7,27,47 * * * *"
+    "*/10 * * * *"
    ],
    "late_ok_min": 20,
    "skip_if": "python3 core/tools/api_exec.py pick --dry | grep -q '일감 없음'",
@@ -10165,7 +10165,7 @@
    "cmd": [
     "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code >/dev/null 2>&1; claude --version && ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py pick --max 1"
    ],
-   "note": "12/9 석스님 14:53 허락 \"b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로\": B 선점이 끝나지 않고 만료됐거나·올라온 지 40분 넘게 B가 안 잡았거나·core/b/LIMIT.json 표시일 때만 B 일감을 Claude API(Claude Code 헤드리스, 키 B)로 이어받음. 한 번에 하나, 아침 창(화~토 04:20~08:45) 안 함, 지우기·키·예약 금지, 비용 ask 장부 app api-exec, 예산판 agent_exec 120달러/달."
+   "note": "12/9 석스님 14:53 허락 \"b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로\": B 선점이 끝나지 않고 만료됐거나·올라온 지 20분 넘게 B가 안 잡았거나·core/b/LIMIT.json 표시일 때만 B 일감을 Claude API(Claude Code 헤드리스, 키 B)로 이어받음. 한 번에 하나, 아침 창(화~토 04:20~08:45) 안 함, 지우기·키·예약 금지, 비용 ask 장부 app api-exec, 예산판 agent_exec 120달러/달. · 12/9 15:03 석스님 \"20분 정도로\" — 10분마다 확인, 20분 미처리면 이어받음, 끝난 일감은 core/ops/done/b_inbox.jsonl(owner.py)"
   }
  ],
  "server": {
