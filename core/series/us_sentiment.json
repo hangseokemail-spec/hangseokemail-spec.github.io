@@ -17,28 +17,36 @@
  },
  "rule": "날짜 = 각 지표의 기준일(미국 날짜). 같은 기준일은 시트의 나중 줄이 이김. 손 입력은 덮지 않음(seoks flowpool이 새 날짜만 씀)",
  "by": "core/data/sheet_sync.py (서버 gemini-sheet-sync, O-hq-수치자동)",
- "updated": "2026-12-08T22:21+09:00",
+ "updated": "2026-12-09T10:22+09:00",
  "last": {
-  "fg": "2026-12-07",
+  "fg": "2026-12-08",
   "pc": "2026-12-07",
   "aaii": "2026-12-02",
   "margin": "2026-10"
  },
- "n": 12,
+ "n": 13,
  "warn": [],
  "run": {
-  "at": "2026-12-08T22:21+09:00",
+  "at": "2026-12-09T10:22+09:00",
+  "late_fill": {
+   "found": {},
+   "put": [],
+   "hold": [],
+   "notes": []
+  },
   "sheet": {
    "ok": true,
-   "rows": 18,
-   "last": "2026-12-07",
+   "rows": 19,
+   "last": "2026-12-08",
    "missing_cols": []
   },
   "cboe": {
    "ok": true,
    "rows": 985,
    "pc_new": 9,
-   "errors": []
+   "errors": [
+    "2026-12-08: HTTP 403"
+   ]
   }
  },
  "data": {
@@ -177,6 +185,11 @@
     "index": 1.03
    },
    "pc_src": "Cboe 일별 옵션 통계(공동 풀 us_cboe)"
+  },
+  "2026-12-08": {
+   "fg": 32.0,
+   "fg_src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)",
+   "fg_rating": "Fear"
   }
  },
  "margin": {
@@ -184,7 +197,7 @@
    "debit_mn": 1448360.0,
    "prev_mn": 1183654.0,
    "yoy": 22.3635,
-   "got": "2026-12-08",
+   "got": "2026-12-09",
    "src": "수치 조사_gemini(제미나이 시트, 서버 gemini-sheet-sync)"
   }
  }
