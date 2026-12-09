@@ -1,0 +1,64 @@
+{
+ "id": "20261209-185914-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-185914-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-09T19:13:13+09:00",
+ "finished": "2026-12-09T19:14:31+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 판정 요구사항을 간결하게 반영했으나, 플랫폼 URL 정규화의 비채널 경로 처리와 DRAMeXchange 날짜 정규식에서 실전 데이터가 들어올 때 오작동할 경계 조건이 보입니다.",
+  "items": [
+   {
+    "where": "core/data/digest.py:374-393 (`PLATFORM_HOSTS`, `_root_norm`)",
+    "issue": "`youtube.com/watch?v=...`, `youtube.com/shorts/...`, `instagram.com/p/...`, `x.com/i/...`, `linkedin.com/posts/...`, `blog.naver.com/PostView.naver?blogId=...`처럼 채널/작성자가 첫 경로가 아닌 URL은 `youtube.com/watch`, `blog.naver.com/postview.naver` 등 공통 예약어 한 뿌리로 뭉쳐 서로 다른 작성자가 같은 출처로 취급됩니다. 반대로 `<id>.substack.com`은 호스트가 `substack.com`과 달라 `PLATFORM_HOSTS`에 걸리지 않고, `youtu.be/<id>`는 모든 영상이 `youtu.be` 단일 뿌리로 합쳐집니다.",
+    "suggest": "`watch`·`shorts`·`live`·`embed`·`playlist`·`p`·`reel`·`posts`·`i`·`search` 등 비채널 첫 조각은 채널 뿌리로 쓰지 않도록 예외 처리(예: `blog.naver.com`은 쿼리의 `blogId` 추출, `youtube.com/watch`·`youtu.be` 등은 영상 id 포함 또는 별도 키 유지)하고, `host.endswith('.substack.com')` 같은 서브도메인형 플랫폼은 호스트 자체를 채널 뿌리로 쓰되 `substack.com/profile` 등 비채널 경로를 걸러내세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_industry.py:85-109 (`LAST_UPD_RE`, `dram_asof`)",
+    "issue": "`Last\\s*Update[^0-9A-Za-z]{0,40}(?:<[^>]*>\\s*)*`는 `<span>Last Update</span>: 2026-12-08`처럼 닫는 태그 뒤에 `:`이 오거나, `Last Updated:`, `Last Update (GMT+8):`, `Last Update Time:`처럼 `Update` 뒤에 영문자·괄호가 붙으면 `[^0-9A-Za-z]`가 끊겨 날짜를 읽지 못합니다(실제 HTML 미확인 상태). 또한 `feed.now()`가 UTC 기준이라면 대만(GMT+8) 날짜가 UTC보다 하루 빠를 때 `d <= t` 조건이 정상 갱신일을 미래 날짜로 버릴 수 있습니다.",
+    "suggest": "정규식 앞부분을 `r'Last\\s*Update(?:d|s)?(?:\\s*\\([^)]{0,20}\\))?(?:\\s*Time)?(?:<[^>]*>|[^0-9A-Za-z<]){0,60}'`처럼 태그와 구두점·부가 표기가 섞여도 통과하게 바꾸고, `feed.now()`가 UTC일 가능성이 있다면 `d <= t` 비교 시 대만 시간대(UTC+8) 기준 오늘과 비교하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/week.py:364-377, 440 (`rank_shadow`, `build`)",
+    "issue": "1) `rank_shadow`가 호출될 때마다 `sys.path.insert(0, ...)`를 중복 추가하며, 같은 저장소 내 `core/brief/tools/importance.py`가 이미 `import importance`로 로드돼 있으면 `sys.path`를 바꿔도 `sys.modules['importance']` 캐시 때문에 `core/thesis/importance.py` 대신 다른 `importance`를 잡을 수 있습니다. 2) `IM.attach(cs, IM.load_day(...))`의 `except Exception: pass`가 실제 코드 오류도 삼켜 조용히 `scored: 0`을 냅니다. 3) `rank_shadow`가 `{'ok': False, ...}`를 반환해도 `tables['rank_shadow']`는 `None` 대신 값이 전부 `None`인 dict를 출력합니다.",
+    "suggest": "`core/thesis/importance.py`를 명시하려면 `importlib.util.spec_from_file_location` 등으로 경로를 고정하거나 `sys.path` 중복 삽입을 막고, `IM.load_day`는 `imp.json` 부재만 허용하며 예외 발생 시 `rank_shadow`에 오류 사유를 남기세요. `build`의 `tables['rank_shadow']` 조건은 `if (week.get('rank_shadow') or {}).get('ok') else None`으로 바꾸세요.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/data/digest.py:456-460 (`_norm_point`)",
+    "issue": "`ts_pub`이 채워져 있어도 기존 카드에 남아 있던 `ts_unknown: True`를 제거하지 않으며, 공백 문자열(`' '`)은 `not in ('', None)`을 통과해 `ts_unknown`으로 잡히지 않습니다.",
+    "suggest": "`tp = tp.strip() if isinstance(tp, str) else tp` 후 `c['ts_pub'] = tp or None`, `if c['ts_pub'] is None: c['ts_unknown'] = True` / `else: c.pop('ts_unknown', None)`으로 정리하세요.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/digest.py:305-307 (`LEAD_NEG_RE`)",
+    "issue": "`선행하지는 않는다`·`이어지지는 않는다`처럼 보조사 `는`이 끼거나 `선행되지 않는다`, `선행할 수 없다`는 걸리지 않으며, 영어는 `not follow`, `won't/cannot/never/no longer + lead|precede|drive|follow`가 빠졌습니다.",
+    "suggest": "한국어에 `(?:하|되)` 및 `지[는도]?\\s?(?:않|못)`을 허용하고, 영어는 `\\b(?:not|never|no\\s+longer|cannot|can't|won't)\\s+(?:necessarily\\s+)?(?:lead|precede|drive|follow)\\w*` 형태로 보강하세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/digest.py:310 (`TAINT_RE`)",
+    "issue": "`(?<![가-힣A-Za-z])석스(?![가-힣]*님)(?=\\s|$|[^가-힣]|\\s?브리프|\\s?가판대)`는 `석스 선생님`·`석스 님`처럼 공백이 들어가면 오탐을 못 막고, 반대로 `석스의`·`석스가`처럼 조사가 붙으면 뒤쪽 `[^가-힣]` 조건에 걸려 매칭되지 않습니다.",
+    "suggest": "`(?<![가-힣A-Za-z])석스(?!\\s*(?:선생)?님)(?=\\s|$|[^가-힣]|(?:브리프|가판대|[이가은는의와과도를로만])(?=\\s|$|[^가-힣]))`처럼 공백 포함 호칭 예외와 조사 허용을 분리하세요.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
