@@ -89,7 +89,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-09T22:10:07+09:00",
+  "at": "2026-12-10T04:30:58+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -122,22 +122,22 @@
     "stale": false
    },
    "ranto28": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-09T07:20:00+09:00",
-    "new": 0,
+    "last_post": "2026-12-10T00:10:00+09:00",
+    "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-08T22:43:31+09:00",
-    "new": 0,
+    "last_post": "2026-12-09T22:46:52+09:00",
+    "new": 1,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -153,9 +153,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 0,
+  "events_added": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-09T22:10:07+09:00",
+  "last_ok": "2026-12-10T04:30:58+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
