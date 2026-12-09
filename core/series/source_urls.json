@@ -1,7 +1,7 @@
 {
- "at": "2026-12-09T17:15+09:00",
+ "at": "2026-12-09T19:40+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 598,
+ "n": 632,
  "missing": [
   "dram:server_rdimm_contract",
   "dram:server_rdimm_contract_qoq",
@@ -18,6 +18,14 @@
   "sqz:dix",
   "sqz:gex",
   "treasury:tga_daily",
+  "vast:dph_a100_sxm4",
+  "vast:dph_h100_sxm",
+  "vast:dph_h200",
+  "vast:dph_rtx4090",
+  "vast:n_a100_sxm4",
+  "vast:n_h100_sxm",
+  "vast:n_h200",
+  "vast:n_rtx4090",
   "yahoo:vix_term",
   "yf_est:<티커>:base1y",
   "yf_est:<티커>:eps1y",
@@ -26,6 +34,134 @@
   "yf_est:<티커>:tgt"
  ],
  "urls": {
+  "customs:854232:ALL": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:ALL:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:CN": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:CN:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:HK": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:HK:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:JP": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:JP:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:SG": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:SG:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:TW": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:TW:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:US": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:US:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:VN": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:854232:VN:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:ALL": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:ALL:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:CN": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:CN:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:HK": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:HK:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:JP": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:JP:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:SG": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:SG:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:TW": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:TW:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:US": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:US:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:VN": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
+  "customs:8542:VN:kg": {
+   "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
+   "src": "customs"
+  },
   "customs:exp_hs8542": {
    "url": "https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList",
    "code": "8542",
@@ -2359,6 +2495,11 @@
    "code": "2330",
    "src": "twse"
   },
+  "twse:rev_2344": {
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+   "code": "2344",
+   "src": "twse"
+  },
   "twse:rev_2345": {
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
    "code": "2345",
@@ -2372,6 +2513,11 @@
   "twse:rev_2382": {
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
    "code": "2382",
+   "src": "twse"
+  },
+  "twse:rev_2408": {
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+   "code": "2408",
    "src": "twse"
   },
   "twse:rev_2454": {
