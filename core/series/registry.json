@@ -586,6 +586,130 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "krx_deriv:k200_pc_vol",
+   "stage": "관찰",
+   "unit": "배",
+   "note": "코스피200 옵션 풋÷콜 거래량 — 한국 쏠림 지표 후보(빠른 트랙) — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지)",
+   "src": "datagokr",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "20영업일 백필(12/9)"
+  },
+  {
+   "id": "krx_deriv:k200f_basis",
+   "stage": "관찰",
+   "unit": "pt",
+   "note": "코스피200 최근월 선물 − 현물(콘탱고 +·백워데이션 −) — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지)",
+   "src": "datagokr",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "20영업일 백필(12/9)"
+  },
+  {
+   "id": "krx_deriv:k200f_oi",
+   "stage": "관찰",
+   "unit": "계약",
+   "note": "코스피200 최근월 선물 미결제약정 — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지)",
+   "src": "datagokr",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "20영업일 백필(12/9)"
+  },
+  {
+   "id": "krx_div:<6자리>",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "원/주",
+   "freq": "배당마다",
+   "axis": [
+    "kr"
+   ],
+   "history": "5년 백필(12/9)",
+   "note": "보통주 주당 현금배당(날짜 = 배당 기준일) — 공공데이터포털 금융위원회_주식배당정보(공공누리 2유형). 원본 서버 data/krx_div/rows.jsonl. 쓰는 곳: Stock 국내 개별주 총수익 보정·자산관리사 연간 배당 대조·노후 설계 배당 칸"
+  },
+  {
+   "id": "krx_idx:k200",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "pt",
+   "freq": "일",
+   "axis": [
+    "kr"
+   ],
+   "history": "3년 백필(12/9)",
+   "note": "코스피 200 종가 — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지), T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)"
+  },
+  {
+   "id": "krx_idx:kosdaq",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "pt",
+   "freq": "일",
+   "axis": [
+    "kr"
+   ],
+   "history": "3년 백필(12/9)",
+   "note": "코스닥 종가 — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지), T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)"
+  },
+  {
+   "id": "krx_idx:kospi",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "pt",
+   "freq": "일",
+   "axis": [
+    "kr"
+   ],
+   "history": "3년 백필(12/9)",
+   "note": "코스피 종가 — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지), T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)"
+  },
+  {
+   "id": "krx_idx:krx300",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "pt",
+   "freq": "일",
+   "axis": [
+    "kr"
+   ],
+   "history": "3년 백필(12/9)",
+   "note": "KRX 300 종가 — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지), T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)"
+  },
+  {
+   "id": "krx_idx:vkospi",
+   "stage": "관찰",
+   "src": "datagokr",
+   "unit": "pt",
+   "freq": "일",
+   "axis": [
+    "kr",
+    "sentiment"
+   ],
+   "history": "3년 백필(12/9)",
+   "note": "코스피 200 변동성지수(한국판 VIX) — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지). Wind 한국 심리·브리프 Front 한국 칸 재료(백분위만 공개)"
+  },
+  {
+   "id": "odds:macro",
+   "stage": "관찰",
+   "src": "kalshi·polymarket",
+   "unit": "확률 0~1",
+   "freq": "일",
+   "axis": [
+    "sentiment"
+   ],
+   "history": "2026-12-03~(core/series/event_odds.json)",
+   "note": "다음 FOMC·경기침체·CPI 사건 확률 — 풍향계 그림자 seoks data/shadow/event_odds.jsonl. 검증실 매달 심사 후보"
+  },
+  {
    "id": "sec:AAPL.capex",
    "stage": "관찰",
    "src": "sec",
@@ -6338,6 +6462,18 @@
    "note": "S&P500 옵션 딜러 감마 노출 — 빠른 편입 2026-12-09 그림자 ai.gex (core/factors/scout/20261209-결과.md)"
   },
   {
+   "id": "treasury:tga_daily",
+   "stage": "관찰",
+   "src": "treasury",
+   "unit": "10억 달러",
+   "freq": "일",
+   "axis": [
+    "liq"
+   ],
+   "history": "2015-01~(core/series/tga_daily.json)",
+   "note": "순유동성 일별판 TGA 자리 — 풍향계 그림자 seoks data/shadow/netliq_daily.jsonl(O-seoks-무료원천그림자 12/9). 주간 WTREGEN보다 평균 2.9일 앞섬(최근 1년, 공개 시차 반영). 검증실 매달 심사 후보"
+  },
+  {
    "id": "twse:rev_2303",
    "stage": "관찰",
    "src": "twse",
@@ -6600,30 +6736,6 @@
    ],
    "history": "2026-12~",
    "note": "대표 19사 월매출 합의 전년 같은 달 대비(원천의 去年當月營收로 계산) — semi 카드 깨짐 조건"
-  },
-  {
-   "id": "treasury:tga_daily",
-   "stage": "관찰",
-   "src": "treasury",
-   "unit": "10억 달러",
-   "freq": "일",
-   "axis": [
-    "liq"
-   ],
-   "history": "2015-01~(core/series/tga_daily.json)",
-   "note": "순유동성 일별판 TGA 자리 — 풍향계 그림자 seoks data/shadow/netliq_daily.jsonl(O-seoks-무료원천그림자 12/9). 주간 WTREGEN보다 평균 2.9일 앞섬(최근 1년, 공개 시차 반영). 검증실 매달 심사 후보"
-  },
-  {
-   "id": "odds:macro",
-   "stage": "관찰",
-   "src": "kalshi·polymarket",
-   "unit": "확률 0~1",
-   "freq": "일",
-   "axis": [
-    "sentiment"
-   ],
-   "history": "2026-12-03~(core/series/event_odds.json)",
-   "note": "다음 FOMC·경기침체·CPI 사건 확률 — 풍향계 그림자 seoks data/shadow/event_odds.jsonl. 검증실 매달 심사 후보"
   },
   {
    "id": "yahoo:vix_term",

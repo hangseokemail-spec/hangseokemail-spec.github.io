@@ -1,0 +1,62 @@
+{
+ "at": "2026-12-09T16:42+09:00",
+ "ok": true,
+ "calls": 527,
+ "parts": {
+  "index": {
+   "rows_added": 3665,
+   "series": [
+    "k200",
+    "kosdaq",
+    "kospi",
+    "krx300",
+    "vkospi"
+   ],
+   "vkospi_name": "코스피 200 변동성지수",
+   "bond_name": null,
+   "backfilled": {
+    "kospi": true,
+    "kosdaq": true,
+    "k200": true,
+    "krx300": true,
+    "vkospi": true
+   }
+  },
+  "deriv": {
+   "days": 20,
+   "opt_days": 5,
+   "fut_ok": true,
+   "opt_ok": true,
+   "oi_key": "opnint",
+   "incomplete_days": 0,
+   "rows_added": 45
+  },
+  "div": {
+   "new_rows": 60000,
+   "codes": 1950,
+   "amt_key": "stckGenrDvdnAmt",
+   "day_key": "dvdnBasDt",
+   "raw_total": 60000,
+   "span_fail": 6,
+   "rows_added": 23850
+  }
+ },
+ "errors": [
+  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 60000/71650줄만 받음(쪽 60)"
+ ],
+ "ops": {
+  "idx_deriv": "1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
+  "idx_bond": "1160100/GetMarketIndexInfoService_V2/getBondMarketIndex_V2",
+  "fut": "1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo_V2",
+  "div": "1160100/GetStocDiviInfoService_V2/getDiviInfo_V2",
+  "cus10": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
+  "idx_stock": "1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2",
+  "opt": "1160100/GetDerivativeProductInfoService_V2/getOptionsPriceInfo_V2"
+ },
+ "about": "값은 서버 장부에만(공공누리 4유형·2유형 — 원자료 재배포 금지). 여기는 상태·이름·건수. 규칙 core/data/PRICES.md"
+}

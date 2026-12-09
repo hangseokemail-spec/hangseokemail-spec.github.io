@@ -1,5 +1,56 @@
 {
  "_설명": "새 원천 수집기 상태(새 판 3번). 값은 서버 장부에만 — 여기는 개수·오류·시각. fail_streak 3 이상이면 지휘 본부가 본다.",
+ "datagokr-more": {
+  "at": "2026-12-09T16:47:44+09:00",
+  "calls": 527,
+  "deriv": {
+   "days": 20,
+   "fut_ok": true,
+   "incomplete_days": 0,
+   "oi_key": "opnint",
+   "opt_days": 5,
+   "opt_ok": true,
+   "rows_added": 45
+  },
+  "div": {
+   "amt_key": "stckGenrDvdnAmt",
+   "codes": 1950,
+   "day_key": "dvdnBasDt",
+   "new_rows": 60000,
+   "raw_total": 60000,
+   "rows_added": 23850,
+   "span_fail": 6
+  },
+  "error_sample": [
+   "div: div: 60000/71650줄만 받음(쪽 60)",
+   "div: div: 60000/71650줄만 받음(쪽 60)",
+   "div: div: 60000/71650줄만 받음(쪽 60)",
+   "div: div: 60000/71650줄만 받음(쪽 60)"
+  ],
+  "errors": 6,
+  "fail_streak": 0,
+  "index": {
+   "backfilled": {
+    "k200": true,
+    "kosdaq": true,
+    "kospi": true,
+    "krx300": true,
+    "vkospi": true
+   },
+   "bond_name": null,
+   "rows_added": 3665,
+   "series": [
+    "k200",
+    "kosdaq",
+    "kospi",
+    "krx300",
+    "vkospi"
+   ],
+   "vkospi_name": "코스피 200 변동성지수"
+  },
+  "last_ok": "2026-12-09T16:47:44+09:00",
+  "ok": true
+ },
  "etf-krx-daily": {
   "at": "2026-12-09T14:11:18+09:00",
   "basDt": "2026-12-08",

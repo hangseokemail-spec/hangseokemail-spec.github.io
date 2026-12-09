@@ -23,5 +23,15 @@
   "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
   "key_form": "quoted",
   "at": "2026-12-09T16:41+09:00"
+ },
+ "idx_stock": {
+  "path": "1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:42+09:00"
+ },
+ "opt": {
+  "path": "1160100/GetDerivativeProductInfoService_V2/getOptionsPriceInfo_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:42+09:00"
  }
 }
