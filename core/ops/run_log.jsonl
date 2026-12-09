@@ -300,3 +300,6 @@
 {"kind": "agent", "date": "2026-12-10", "at": "05:03:33", "app": "brief", "task": "소화-am", "role": "fast-3", "model": "claude-haiku-5-5", "tokens": 186275, "tools": 5, "ms": 167420, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-10", "at": "05:03:33", "app": "brief", "task": "소화-am", "role": "blog", "model": "claude-opus-5-5", "tokens": 165503, "tools": 5, "ms": 114486, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-10", "at": "05:03:33", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:03", "edition": null, "late_min": null, "missing": null, "note": "사건 48·변방 5·블로그 10(이웃 블로그 첫 카드), FOMC·10-Q·AVGO 결과는 재료 마감 뒤라 missing"}
+{"kind": "agent", "date": "2026-12-10", "at": "06:43:05", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 209806, "tools": 7, "ms": 173484, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-10", "at": "06:43:05", "app": "seoks", "task": "아침코멘트", "role": "원인·실적 일꾼", "model": "opus", "tokens": 179109, "tools": 42, "ms": 153061, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-10", "at": "06:43:05", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:44", "edition": "정식", "late_min": null, "missing": null, "note": null}
