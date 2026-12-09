@@ -36,7 +36,7 @@ BLOGS = {
     'oilpro1': '오일전문가(임인홍)',
     'egzion': '이그전',
     'doctordk': '의교창(추정)',
-    'tosoha1': '농구천재(추정)',
+    'tosoha1': '농구천재',
 }
 TIER, WEIGHT, GRADE = 'neighbor_blog', 1.2, 'C'
 STALE_DAYS = 14
@@ -45,7 +45,7 @@ SUMMARY_MAX = 400
 # 새 글은 본문(PostView 안쪽 페이지)을 비공개 장부 사건 `text`에 넣고, LINK_BLOGS는 글 속 링크도 열어 `links[]`에.
 BODY_DAYS = 3          # 이 날수 안의 새 글만 본문을 받는다(지난 글을 매번 다시 받지 않음)
 BODY_MAX = 30000
-LINK_BLOGS = {'egzion'}   # 이그전 — 18:46 "거기 들어 있는 링크도 열어서 내용 꼼꼼하게 확인하고"
+LINK_BLOGS = {'egzion', 'tosoha1'}   # 이그전(18:46 "링크도 열어서 내용 꼼꼼하게")·농구천재(18:59 "농구천재 블로그도")
 LINK_MAX, LINK_CHARS = 5, 20000
 
 
