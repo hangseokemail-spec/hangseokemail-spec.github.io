@@ -10637,8 +10637,8 @@
     "python3 core/data/feed_datagokr_more.py daily"
    ],
    "timeout_min": 40,
-   "mem_mb": 90,
-   "mem_src": "추정(표준 라이브러리, 첫날 지수 3년·배당 5년 쪽 넘김)",
+   "mem_mb": 200,
+   "mem_src": "12/9 실측 419 → 12/10 배당을 파일로 흘려 읽게 고침(다음 실측으로 맞춤)",
    "commit": {
     "paths": [
      "core/data/datagokr_more",
@@ -10661,8 +10661,8 @@
    "nice": 10,
    "name": "customs10",
    "lane": "prices",
-   "once": "2026-12-09T16:50",
-   "once_until": "2026-12-09T23:30",
+   "once": "2026-12-10T07:24",
+   "once_until": "2026-12-10T12:00",
    "cron": [
     "20 11,15 1,2,11,12,21,22 * *"
    ],

@@ -21,6 +21,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -593,60 +594,86 @@ def _code(r):
 
 
 def do_div(errs, specs):
+    """배당 API는 기간 인자를 무시하고 늘 전체(7만여 줄)를 준다(12/9 실측 — 여섯 구간 모두 total 71,650).
+    그래서 구간을 나누지 않고 전체를 한 번 훑고, 총 줄 수가 그대로인 날은 건너뛴다(월요일은 정정분 때문에 다시)."""
     st = state('div')
     api = Api('div', specs)
     today = feed.now().date()
-    if not st.get('backfilled'):
-        spans = [(f'{y}0101', f'{y + 1}0101') for y in range(today.year - 5, today.year + 1)]
-    else:
-        spans = [((today - dt.timedelta(days=21)).strftime('%Y%m%d'), (today + dt.timedelta(days=1)).strftime('%Y%m%d'))]
     dirp = data_dir('krx_div')
     rawp = os.path.join(dirp, 'rows.jsonl')
-    seen = set()
+    seen, bad, n_new, fetched = set(), 0, 0, False
+
+    def h(ln):
+        return hashlib.blake2b(ln.encode('utf-8'), digest_size=12).digest()   # 줄 전체 대신 지문만(메모리)
     if os.path.exists(rawp):
         for ln in open(rawp, encoding='utf-8'):
-            seen.add(ln.strip())
-    new, bad = [], 0
-    for b, e in spans:
-        api.incomplete = False
-        rows = api.pages(max_pages=60, beginBasDt=b, endBasDt=e)
-        if rows is None or api.incomplete:
-            bad += 1
-            errs.append('div: ' + (api.errors[-1] if api.errors else '실패'))
-            if rows is None:
-                break
-        for r in rows or []:
-            ln = json.dumps(r, ensure_ascii=False, sort_keys=True)
-            if ln not in seen:
-                seen.add(ln)
-                new.append(ln)
-    if new:
+            if ln.strip():
+                seen.add(h(ln.strip()))
+    r = api.call(numOfRows=1000, pageNo=1)
+    total = (r or {}).get('total') or 0
+    if not r:
+        bad = 1
+        errs.append('div: ' + (api.errors[-1] if api.errors else '실패'))
+    elif not (st.get('full_total') == total and (today.weekday() or st.get('full_at') == today.isoformat())):
+        fetched, got, page = True, 0, 1
         with open(rawp, 'a', encoding='utf-8') as f:
-            f.write('\n'.join(new) + '\n')
-    # 종목별 계열은 원본 전체에서 매번 다시 만든다(put_series가 같은 값은 건너뜀) — 중간에 멈춰도 다음에 복구
-    allrows = [json.loads(x) for x in seen if x]
-    fields = sorted({k for r in allrows for k in r})
-    amt_k = next((k for k in ('stckGenrDvdnAmt', 'stckGenrCashDvdnAmt', 'cashDvdnAmt', 'dvdnAmt') if k in fields), None)
-    day_k = next((k for k in ('dvdnBasDt', 'stckDvdnBasDt', 'dvdnBsDt', 'basDt') if k in fields), None)
+            while r and r['items']:
+                got += len(r['items'])
+                for x in r['items']:
+                    ln = json.dumps(x, ensure_ascii=False, sort_keys=True)
+                    k = h(ln)
+                    if k not in seen:
+                        seen.add(k)
+                        f.write(ln + '\n')
+                        n_new += 1
+                if got >= total or page >= total // 1000 + 3:
+                    break
+                page += 1
+                time.sleep(0.2)
+                for _ in range(3):   # 쪽 하나가 시간 초과면 그 쪽만 다시
+                    r = api.call(numOfRows=1000, pageNo=page)
+                    if r:
+                        break
+                    time.sleep(3)
+        if got < total:
+            bad = 1
+            errs.append(f'div: {got}/{total}줄만 받음(쪽 {page})' + (' · ' + api.errors[-1] if api.errors else ''))
+        else:
+            st['full_total'], st['full_at'] = total, today.isoformat()
+    # 종목별 계열은 원본 파일에서 매번 다시 만든다(put_series가 같은 값은 건너뜀) — 중간에 멈춰도 다음에 복구
     kt = feed.now().isoformat(timespec='seconds')
-    per, n = {}, 0
-    if allrows and not (amt_k and day_k):
-        errs.append(f'div: 배당금·기준일 칸을 못 찾음(필드 {",".join(fields[:30])})'[:200])
-    for r in allrows if amt_k and day_k else []:
-        code, v, d = _code(r), num(r.get(amt_k)), iso(r.get(day_k))
-        if code and v and d:
-            per.setdefault(code, {})[d] = v
+    per, n, fields, amt_k, day_k = {}, 0, st.get('fields') or [], st.get('amt_key'), st.get('day_key')
+    if (n_new or not st.get('backfilled')) and os.path.exists(rawp):
+        fs = set()
+        for ln in open(rawp, encoding='utf-8'):
+            if ln.strip():
+                fs |= set(json.loads(ln))
+        fields = sorted(fs)
+        amt_k = next((k for k in ('stckGenrDvdnAmt', 'stckGenrCashDvdnAmt', 'cashDvdnAmt', 'dvdnAmt') if k in fields), None)
+        day_k = next((k for k in ('dvdnBasDt', 'stckDvdnBasDt', 'dvdnBsDt', 'basDt') if k in fields), None)
+        if fields and not (amt_k and day_k):
+            errs.append(f'div: 배당금·기준일 칸을 못 찾음(필드 {",".join(fields[:30])})'[:200])
+        elif fields:
+            for ln in open(rawp, encoding='utf-8'):
+                if not ln.strip():
+                    continue
+                x = json.loads(ln)
+                code, v, d = _code(x), num(x.get(amt_k)), iso(x.get(day_k))
+                if code and v and d:
+                    per.setdefault(code, {})[d] = v
     for code, m in per.items():
         n += ledger.put_series(f'krx_div:{code}', [{'date': d, 'value': v, 'known_at': kt} for d, v in sorted(m.items())])
     if per:
-        ledger.register('krx_div:<6자리>', src='datagokr', unit='원/주', freq='배당마다', axis=['kr'], history='5년 백필(12/9)',
+        st['codes'] = len(per)
+        ledger.register('krx_div:<6자리>', src='datagokr', unit='원/주', freq='배당마다', axis=['kr'], history='API가 주는 전체(12/10)',
                         note=f'보통주 주당 현금배당(날짜 = 배당 기준일) — {SRC_DIV}. 원본 서버 data/krx_div/rows.jsonl. 쓰는 곳: Stock 국내 개별주 총수익 보정·자산관리사 연간 배당 대조·노후 설계 배당 칸')
     if not bad and per and not st.get('backfilled'):
         st['backfilled'] = True
     if fields:
         st.update(fields=fields[:60], amt_key=amt_k, day_key=day_k)
     state('div', st)
-    return n, {'new_rows': len(new), 'codes': len(per), 'amt_key': amt_k, 'day_key': day_k, 'raw_total': len(seen), 'span_fail': bad}
+    return n, {'new_rows': n_new, 'codes': st.get('codes') or len(per), 'amt_key': amt_k, 'day_key': day_k, 'raw_total': len(seen),
+               'api_total': total, 'fetched': fetched, 'incomplete': bad}
 
 
 def daily(a):
@@ -712,6 +739,77 @@ def per_norm(v):
     return None
 
 
+# 12/10: 실제 응답은 가로형이었다 — 한 줄 = 한 구간(priodYear·priodMon·priodDt), 품목은 itemUsdAmt00~10 칸(명세 md에 이름 없음).
+# 칸 순서를 짐작하지 않고, 관세청이 이미 발표한 숫자(아래)와 맞는 칸만 그 품목으로 쓴다. 안 맞으면 그 품목은 비운다.
+CUS_ANCHOR = {
+    ('2026-11', '10'): {'total_musd': 33460, 'yoy': {'total': 111.9, 'semi': 331.2, 'petro': 100.7, 'comp': 237.7, 'car': -4.3}},
+    ('2026-11', '20'): {'total_musd': 77400, 'yoy': {'petro': 91.9, 'comp': 330.6, 'car': -5.6}},
+}
+
+
+def wide_period(v, allv):
+    """priodDt 값 → '10'|'20'|'M'. 끝 숫자로 읽고, 값이 1·2·3뿐이면 차례로."""
+    nums = re.findall(r'\d+', str(v))
+    if not nums:
+        return per_norm(v)
+    x = int(nums[-1][-2:])
+    if {int(re.findall(r'\d+', str(a))[-1][-2:]) for a in allv if re.findall(r'\d+', str(a))} <= {1, 2, 3}:
+        return {1: '10', 2: '20', 3: 'M'}[x]
+    return '10' if x == 10 else '20' if x == 20 else 'M' if x >= 28 or x == 0 else None
+
+
+def wide_rows(items):
+    """{(YYYY-MM, 구간): {칸: 값}}"""
+    allv = {i.get('priodDt') for i in items if i.get('priodDt') not in (None, '')}
+    out = {}
+    for i in items:
+        y, m = re.sub(r'\D', '', str(i.get('priodYear') or '')), re.sub(r'\D', '', str(i.get('priodMon') or ''))
+        if len(y) == 4 and len(m) == 6 and m[:4] == y:
+            m = m[4:]
+        per = wide_period(i.get('priodDt'), allv)
+        if len(y) != 4 or not m or not 1 <= int(m) <= 12 or not per:
+            continue
+        out[(f'{y}-{int(m):02d}', per)] = {k: num(v) for k, v in i.items() if re.fullmatch(r'itemUsdAmt\d\d', k) and num(v) is not None}
+    return out
+
+
+def wide_map(rows):
+    """발표 숫자와 맞는 칸 찾기 → ({품목: 칸}, 달러 배수, 까닭 목록). 두 번째 발표로 한 번 더 확인한다."""
+    why, mp, scale = [], {}, None
+
+    def yoys(ym, per):
+        a, b = rows.get((ym, per)) or {}, rows.get((f'{int(ym[:4]) - 1}{ym[4:]}', per)) or {}
+        return {k: (a[k] / b[k] - 1) * 100 for k in a if b.get(k)}
+    for (ym, per), an in CUS_ANCHOR.items():
+        y = yoys(ym, per)
+        if not y:
+            why.append(f'{ym}:{per} 줄 없음')
+            continue
+        for slug, want in an['yoy'].items():
+            near = sorted((abs(v - want), k) for k, v in y.items())
+            tol = max(1.5, abs(want) * 0.015)   # 뒤에 고친 값(정정) 여유
+            hit = [k for d, k in near if d <= tol]
+            if slug in mp:
+                if mp[slug] not in hit:
+                    why.append(f'{slug}: {ym}:{per}에서 안 맞음({y.get(mp[slug], 0):.1f} ↔ {want})')
+                    mp.pop(slug)
+            elif len(hit) == 1 and (ym, per) == next(iter(CUS_ANCHOR)):
+                mp[slug] = hit[0]
+            elif (ym, per) == next(iter(CUS_ANCHOR)):
+                why.append(f'{slug}: 맞는 칸 {len(hit)}개(가까운 칸 {near[0][1]} 차이 {near[0][0]:.1f})')
+        tk = mp.get('total')
+        if tk:
+            v = (rows.get((ym, per)) or {}).get(tk) or 0
+            ok = [m for m in (1, 1e3, 1e6) if abs(v * m / 1e6 / an['total_musd'] - 1) <= 0.02]
+            if not ok or (scale and ok[0] != scale):
+                why.append(f'{ym}:{per} 전체 금액이 발표와 안 맞음')
+                return {}, None, why
+            scale = ok[0]
+    if len(set(mp.values())) != len(mp):
+        return {}, None, why + ['한 칸이 두 품목에 맞음']
+    return (mp, scale, why) if scale else ({}, None, why)
+
+
 def cus_calc(semi, tot):
     """semi·tot: {구간: {YYYY-MM: 달러}} — 최신 구간 전년비·전월 같은 구간 대비·구간별 전년비·비중."""
     rank = {'10': 0, '20': 1, 'M': 2}
@@ -764,8 +862,23 @@ def customs10(a):
     with open(os.path.join(raw, f'{spans[-1][1]}.json'), 'w', encoding='utf-8') as fo:
         fo.write(json.dumps(items[-3000:], ensure_ascii=False))
     kt = now.isoformat(timespec='seconds')
+    span_errs = len(errs)   # 받기 실패(칸 맞추기 실패와 구분)
     table, clash, names = {}, 0, set()
-    for i in items:
+    wide = any('itemUsdAmt00' in i for i in items)
+    if wide:
+        rows = wide_rows(items)
+        f = {'form': 'wide', 'priodDt': sorted({str(i.get('priodDt')) for i in items})[:12], 'rows': len(rows)}
+        if not st.get('wide_map'):
+            mp, scale, why = wide_map(rows)
+            if mp:
+                st['wide_map'], st['wide_scale'] = mp, scale
+            errs += why
+        f.update(map=st.get('wide_map'), scale=st.get('wide_scale'))
+        for (ym, per), cells in rows.items():
+            for slug, k in (st.get('wide_map') or {}).items():
+                if cells.get(k):   # 0·빈칸은 아직 발표 전
+                    table.setdefault((slug, per), {})[ym] = cells[k] * st['wide_scale']
+    for i in [] if wide else items:
         nm = str(i.get(f['name']) or '').strip()
         names.add(nm)
         ym = re.sub(r'\D', '', str(i.get(f['ym']) or ''))[:6] if f['ym'] else ''
@@ -788,7 +901,7 @@ def customs10(a):
     if table:
         ledger.register('customs10:<품목>:<구간>', src='customs', unit='달러', freq='10일', axis=['semi', 'macro'], history='2016년부터(12/9)',
                         note=f'수출 주요품목 10일 누적(구간 10=1~10일·20=1~20일·M=월) — {SRC_CUS}. 매월 11·21·다음 달 1일 발표. 가장 빠른 반도체 실물 숫자')
-        if not errs and not st.get('backfilled'):
+        if not st.get('backfilled') and (not errs or (wide and st.get('wide_map') and not span_errs)):
             st['backfilled'] = True
     # 계산은 장부 전체에서(증분 실행도 전년 값이 있게)
     semi, tot = {}, {}
@@ -802,7 +915,9 @@ def customs10(a):
     card_err = None
     if calc:
         key = f"{calc['asof']}:{calc['span']}"
-        if st.get('last_key') != key:
+        if not st.get('last_key'):   # 첫 채우기 회차 — 이미 지난 발표라 알림 카드를 만들지 않는다
+            st['last_key'] = key
+        elif st.get('last_key') != key:
             card_err = card(calc, key)
             if card_err is None:
                 st['last_key'] = key   # 카드가 실제로 들어간 뒤에만 — 실패하면 다음 실행이 다시
