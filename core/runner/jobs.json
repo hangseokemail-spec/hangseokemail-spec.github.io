@@ -8990,7 +8990,8 @@
     {
      "paths": [
       "core/reports/api",
-      "core/ops/done"
+      "core/ops/done",
+      "core/voices"
      ],
      "message": "리포트 카드 비용 기록 {kst_date} {kst_hm}(서버)"
     }

@@ -70,6 +70,7 @@ SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사
  "tags": ["AI 설비투자 지속성","메모리 가격 사이클"],   // 이 리포트가 답하는 '현상' 질문 2~4개 — 다른 리포트와 묶는 열쇠(일반적인 말로)
  "stance": {"view":"강세|약세|중립|혼재","on":"무엇에 대해"},
  "grade_note": "이 리포트의 근거가 얼마나 단단한가 한 줄(1차 자료·자체 조사·단순 인용 등)",
+ "analysts": ["표지·첫 쪽에 적힌 작성 애널리스트 이름(한글, 여러 명이면 모두) — 없으면 []"],
  "opus": {"need": false, "why": "한 문장"}   // 상위 판단 모델이 원문을 함께 꼼꼼히 읽어야 할 만큼 중요한가 — 아래 셋 중 하나면 true:
                                            // ① AI 인프라·전력·소프트웨어 같은 핵심 축의 판단을 바꿀 새 주장·숫자 ② 시장 통념과 정면으로 다른 결론 ③ 숫자·논리가 복잡해 이 카드만으로는 확신 80 미만
 }"""
@@ -330,11 +331,43 @@ def put_doc(card):
         print('  해설 문서 실패', type(e).__name__); return None
 
 
+ANALYSTS = os.path.join(HUB, 'core', 'voices', 'analysts.json')
+
+
+def remember_analysts(card):
+    """카드를 쓴 리포트의 작성자를 공개 명부 core/voices/analysts.json에 — 리포트 수·좋은 리포트 수·최근 제목.
+    좋은 리포트 = Opus 함께 표시(opus.need) 또는 판정 깊이 4↑·확인 숫자 10개↑. daily10.py가 다음 고르기에서 가산한다."""
+    names = [re.sub(r'\s+', '', str(n)) for n in (card.get('analysts') or []) if 2 <= len(re.sub(r'\s+', '', str(n))) <= 4]
+    if not names:
+        return
+    d = jload(ANALYSTS, {'about': '리포트 작성자 명부(자동) — card.py가 카드마다 적고 daily10.py가 고를 때 가산(좋은 리포트 1편당 +0.4, 최대 +1.6). '
+                                  '12/9 19:34 석스님 "결국 리포트의 품질은 누가 작성했는가야.. 그 이름들을 기억해두자"', 'analysts': {}})
+    for n in dict.fromkeys(names):
+        k = f"{n}|{re.sub(r'(금융)?(투자)?증권$', '', str(card.get('broker') or '').strip())}"
+        a = d['analysts'].setdefault(k, {'name': n, 'org': card.get('broker'), 'reports': 0, 'good': 0, 'first': TODAY, 'titles': []})
+        if card['id'] in [t.get('id') for t in a['titles']]:
+            continue
+        a['reports'] += 1
+        a['good'] += 1 if card.get('good') else 0
+        a['last'] = TODAY
+        a['titles'] = ([{'id': card['id'], 'title': card.get('title'), 'date': card.get('date'), 'good': bool(card.get('good'))}] + a['titles'])[:6]
+    d['updated'] = NOW.isoformat(timespec='minutes')
+    jsave(ANALYSTS, d)
+
+
 def finish(ledger, meta, card, who, txt):
     card = verify(card, txt)
     card.update({'id': meta['id'], 'title': meta.get('title'), 'broker': meta.get('broker'), 'date': meta.get('date'), 'pages': meta.get('pages'),
                  'axis': meta.get('axis'), 'us': meta.get('us'), 'speakers': meta.get('speakers', []), 'drive': meta.get('drive'),
                  'url': meta.get('url'), 'reader': who, 'made_at': NOW.isoformat(timespec='minutes')})
+    # 12/9 19:34 석스님 "좋은 리포트로 표시된거는 누가 썼는지 그 이름을 기억해두고.. 다음에 그 사람이 쓴 리포트는 가중치를 둬"
+    sc = meta.get('screen') or {}
+    card['good'] = bool(card.get('check', {}).get('ok') and ((card.get('opus') or {}).get('need')
+                        or ((sc.get('depth') or 0) >= 4 and card['check'].get('nums_ok', 0) >= 10)))
+    try:
+        remember_analysts(card)
+    except Exception as e:  # noqa: BLE001
+        print('  애널리스트 기억 실패', type(e).__name__)
     if card.get('check', {}).get('ok') and os.environ.get('CARD_DOC', '1') == '1':
         card['doc'] = put_doc(card)
     jsave(card_path(ledger, meta['id']), card)

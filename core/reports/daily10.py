@@ -79,6 +79,7 @@ AXES = {
     'health': r'헬스케어|바이오|신약|제약|비만|GLP|의료|임상',
 }
 AXIS_RE = {k: re.compile(v, re.I) for k, v in AXES.items()}
+LEARNED = []   # main()에서 채움 — 좋은 리포트를 쓴 작성자
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 HK = 'https://consensus.hankyung.com'
 
@@ -144,6 +145,18 @@ def speakers():
     return [x for x in sp if x.get('org') and x.get('name') and x.get('group') in ('kr_best', 'watch', 'global_guru')]
 
 
+def learned():
+    """카드가 배운 작성자(core/voices/analysts.json) — 좋은 리포트를 쓴 사람만."""
+    d = jload(os.path.join(HUB, 'core', 'voices', 'analysts.json'), {}).get('analysts', {})
+    return [{'name': a['name'], 'org': a.get('org') or '', 'good': a.get('good', 0)} for a in d.values() if a.get('good', 0) > 0]
+
+
+def learned_bonus(ls, broker, head):
+    b, h = broker_stem(broker), (head or '')[:6000]
+    good = sum(a['good'] for a in ls if a['name'] in h and broker_stem(a['org']) and broker_stem(a['org'])[:2] == (b or '')[:2])
+    return min(0.4 * good, 1.6)
+
+
 def speaker_hit(sp, broker, head):
     b = broker_stem(broker)
     return [x['name'] for x in sp if broker_stem(x['org']) and broker_stem(x['org']) in (b or '') and x['name'] in (head or '')[:6000]]
@@ -173,6 +186,9 @@ def examine(path, meta, sp):
         who = speaker_hit(sp, meta.get('broker'), head)
         if who:
             c['speakers'] = who
+        lb = learned_bonus(LEARNED, meta.get('broker'), head)   # 12/9 19:34 석스님: 좋은 리포트를 쓴 사람의 다음 리포트에 가중치
+        if lb:
+            c['learned'] = lb
     kr = kr_score(meta.get('title'), head) if head else 0
     c['kr'] = kr
     c['ok'] = bool(pages >= MIN_PAGES and sc >= US_MIN and not c['periodic'])
@@ -370,8 +386,8 @@ def rank(c, recent=None):
     sc = c.get('screen') or {}
     depth = (sc.get('depth') or 3) - 3                      # 4판: 판정 깊이(1~5)를 질 점수에 — 인뎁스·연간전망이 앞으로
     weekly = 0.8 if re.search(r'Weekly|위클리|주간|Monthly|월간', str(c.get('title') or ''), re.I) else 0.0
-    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 80) / 80 * 1.5 + (1.0 if c.get('speakers') else 0) + rec * 2 + div
-            + depth * 1.2 - weekly, str(c.get('date', '')))
+    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 80) / 80 * 1.5 + (1.5 if c.get('speakers') else 0) + rec * 2 + div
+            + depth * 1.2 - weekly + (c.get('learned') or 0), str(c.get('date', '')))
 
 
 def choose(cands, n, recent=None):
@@ -448,6 +464,7 @@ def main():
     if need <= 0:
         print(f'오늘 {len(done_today)}편 이미 고름 — 할 일 없음'); return
     sp = speakers()
+    LEARNED[:] = learned()
     tmp = tempfile.mkdtemp(prefix='pick-')
     cands = {}
 
@@ -558,7 +575,7 @@ def main():
     # 조건은 넘었지만 못 든 것 → 대기열(주말·휴일 몫)
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
-            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'drive', 'ok', 'screen')}
+            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen')}
     # 5판 드라이브 정리 — 리포트함 바로 아래 = 앞으로 읽을 것(대기열)만
     if box is not None:
         for k, c in st['pool'].items():   # 대기열은 리포트함 바로 아래에(석스님이 보고 직접 고를 수도)
