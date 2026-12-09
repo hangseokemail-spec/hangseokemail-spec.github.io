@@ -36,6 +36,7 @@ def main():
     ap.add_argument('--data', required=True)
     ap.add_argument('--cache', default=os.path.expanduser('~/.cache/earn_watch'))
     ap.add_argument('--out', default='core/signal/top100/earn_status.json')
+    ap.add_argument('--kick-b', default='', help='상위 50 새 실적을 B 수신함 일감으로(예 core/b/inbox)')
     A = ap.parse_args()
     os.makedirs(A.cache, exist_ok=True)
     reps = json.load(open(os.path.join(A.site, 'data', 'reports.json'), encoding='utf-8'))
@@ -45,6 +46,10 @@ def main():
     except Exception:
         top = []
     rank = {t: i + 1 for i, t in enumerate(top)}
+    try:  # 실적 레이더 공개판에서 top100-fund가 만든 radar_link.json — 레이더가 새 분기 카드를 만들면 SEC 공시와 같이 '새 실적'(12/10 석스님 "어닝콜 자료 올라오면 바로 수정")
+        radar = json.load(open(os.path.join(A.site, 'data', 'radar_link.json'), encoding='utf-8')).get('companies') or {}
+    except Exception:
+        radar = {}
     cp = os.path.join(A.cache, 'cik.json')
     cmap = json.load(open(cp)) if os.path.exists(cp) else {}
     if not cmap or time.time() - os.path.getmtime(cp) > 7 * 86400:
@@ -91,10 +96,13 @@ def main():
                 forms.append(f'8-K 2.02 {fd}')
             elif fm == '6-K' and nxt and fd >= nxt and fd > written:
                 forms.append(f'6-K {fd}')
+        rl = radar.get(t) or {}
+        if rl.get('status') == 'reported' and (rl.get('end') or '') > fq_end:
+            forms.append(f"레이더 카드 {rl.get('fq') or rl.get('end')}")
         rk = rank.get(t)
         row = {'t': t, 'rank': rk, 'top50': bool(rk and rk <= 50)}
         if forms:
-            new.append(dict(row, forms=forms[:4]))
+            new.append(dict(row, forms=forms[:4], fq_end=fq_end))
         elif nxt and today > nxt:
             overdue.append(dict(row, next_earn=nxt))
     key = lambda x: (not x['top50'], x['rank'] or 999)
@@ -117,7 +125,33 @@ def main():
     out = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'checked': len(tickers), **body,
            'about': 'core/runner/earn_watch.py(서버 top100-earn-watch) — 실적 예약은 new가 비면 모델 없이 끝낸다'}
     json.dump(out, open(A.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    kick_b(new, A)
     print(f'썼음 — 새 실적 {len(new)}(상위 50 {sum(x["top50"] for x in new)}) · 예정일 지남 {len(overdue)} · 못 읽음 {len(miss)}')
+
+
+def kick_b(new, A):
+    """상위 50의 새 실적을 정기 10:23·22:53을 기다리지 않고 B 실행기(즉시)에 — core/b/inbox에 일감, 같은 기업·같은 첫 공시는 한 번만."""
+    if not A.kick_b:
+        return
+    sp = os.path.join(os.path.dirname(A.out), 'earn_kicked.json')
+    try:
+        done = json.load(open(sp, encoding='utf-8'))
+    except Exception:
+        done = {}
+    now = dt.datetime.now(KST)
+    for x in new:
+        key = f"{x['t']}|{x.get('fq_end', '')}"
+        if not x['top50'] or key in done:
+            continue
+        done[key] = now.isoformat(timespec='minutes')
+        fn = os.path.join(A.kick_b, f"{now:%Y%m%d-%H%M}-TOP100-{x['t']}-실적반영.md")
+        open(fn, 'w', encoding='utf-8').write(
+            f"# TOP100 {x['t']} 새 실적 반영 — 서버 earn-watch 자동 일감\n- 보낸 곳: hq(서버 top100-earn-watch, 토큰 0)\n- 받는 곳: b\n"
+            f"- 할 때: 바로\n- 급함: 즉시\n- 실행: B 먼저(한도에 닿거나 20분 손 안 대면 API 실행기)\n- 모델: judge\n- 상한: 웹 검색 10회 · B 사용량 약 5% 안\n"
+            f"- 결과 둘 곳: top100-work·top100 커밋 + hq 결과 편지\n- 감지: {', '.join(x['forms'])} (순위 {x['rank']})\n"
+            f"- 할 일: top100-work `doc/실적갱신_절차.md` 3·4절대로 {x['t']} 보고서를 새 분기로. 어닝콜은 실적 레이더 카드(/radar/#{x['t']})만 읽는다. "
+            f"10:23·22:53 예약이 이미 같은 fq로 고쳤으면(top100 data/{x['t']}.json meta.fq_end) 손대지 않고 '이미 반영' 한 줄로 끝.\n")
+    json.dump(done, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':
