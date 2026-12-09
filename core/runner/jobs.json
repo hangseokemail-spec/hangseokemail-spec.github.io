@@ -3435,6 +3435,31 @@
    "mem_src": "추정"
   },
   {
+   "name": "runner-log-1209n",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/runner/runner.py\" flush-log --to core/ops/runner_log.jsonl --root \"$RUNNER_ROOT\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "core/ops/runner_log.jsonl",
+     "core/ops/runner_status.json"
+    ],
+    "message": "서버 실행기 기록 {kst_date}",
+    "always": true
+   },
+   "note": "12/9 21:45 내일 아침 사전 점검 — 오늘 05:30~06:30 큰 자리를 쥔 작업 확인용 한 번",
+   "need_1201": "-",
+   "where": "server",
+   "where_why": "서버 기록",
+   "mem_mb": 25,
+   "mem_src": "추정",
+   "once": "2026-12-09T21:47",
+   "once_until": "2026-12-09T23:30"
+  },
+  {
    "name": "probe-social",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
