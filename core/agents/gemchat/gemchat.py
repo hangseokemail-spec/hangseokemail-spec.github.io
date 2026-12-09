@@ -143,6 +143,8 @@ def pull(st, dry=False):
         open(out, 'w', encoding='utf-8').write(
             f'<!-- 제미나이 채팅 결과 · 일감 {rid} · 보냄 {meta.get("at", "?")} · 받음 {now():%Y-%m-%d %H:%M} KST · 드라이브 {name} -->\n'
             f'# {meta.get("title") or rid}\n\n{txt}\n')
+        if rid.startswith('t-'):  # 일감 통로에서 넘어온 것(agy가 못 함) — 결과를 원래 자리 out/<id>.gemini.*로 되돌림
+            back_to_tasks(rid[2:], txt, meta)
         move(d, name, OUTBOX + '/받음')
         for it2 in listing(INBOX):
             if rid in it2.get('Name', ''):
@@ -156,6 +158,32 @@ def pull(st, dry=False):
             pass
         got.append(rid)
     return got
+
+
+def back_to_tasks(tid, txt, meta):
+    """제미나이 2순위(12/10 석스님 "1순위 안티그래비티 cli, 2순위 gemini 채팅") — 채팅 결과를 일감 통로 결과 자리에."""
+    tdir = os.path.join(ROOT, 'core', 'agents', 'tasks')
+    try:
+        req = json.load(open(os.path.join(tdir, 'req', tid + '.json'), encoding='utf-8'))
+    except Exception:
+        req = {}
+    head = {'id': tid, 'to': 'gemini', 'title': req.get('title') or meta.get('title'), 'model': 'gemini-chat', 'route': 'chat(agy 안 됨 → 제미나이 채팅)',
+            'finished': now().isoformat(timespec='seconds')}
+    out = os.path.join(tdir, 'out', tid + '.gemini')
+    data = None
+    if req.get('want', 'json') == 'json':
+        m = re.search(r'\{.*\}|\[.*\]', txt, re.S)
+        try:
+            data = json.loads(m.group(0)) if m else None
+        except ValueError:
+            data = None
+    if data is not None:
+        json.dump(dict(head, result=data), open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    else:
+        open(out + '.md', 'w', encoding='utf-8').write(f"<!-- 일감 {tid} · gemini 채팅 · {head['finished']} -->\n# {head['title'] or tid}\n\n{txt}\n")
+    ep = out + '.err.json'
+    if os.path.exists(ep):
+        os.remove(ep)
 
 
 def letter(kind, ids, extra=''):

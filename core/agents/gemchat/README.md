@@ -9,6 +9,9 @@
 | Antigravity(agy) | 정해진 틀의 조사·정리·교차 확인 — 바로 결과가 필요할 때 | `core/agents/tasks/req/<id>.json` (`to: gemini`) | 1~3분 |
 | 제미나이 앱 채팅 | 동시에 더 돌리고 싶을 때, **Deep Research** 같은 긴 조사, 앱 기능(드라이브·지메일 읽기)이 필요할 때 | `core/agents/gemchat/req/<id>.md` | 깨움 메일로 약 5분(12/8 실측 19:08 메일 → 19:12 허브), 안전망 매시간 |
 
+## 0. 2순위 자동 넘김 (12/10 02:53 석스님 "1순위 안티그래비티 cli, 2순위 gemini 채팅")
+- 일감 통로(core/agents/tasks/run.py)의 제미나이 일이 agy에서 한도·로그인 문제거나 두 번 실패하면 서버가 같은 지시로 `req/t-<원래 id>.md`를 만든다(req의 `chat_fallback: false`면 안 넘김). 결과는 pull이 `out/t-<id>.md`와 함께 `core/agents/tasks/out/<id>.gemini.json|md`로 되돌린다. 서버엔 지메일이 없어 깨움 메일 없이 매시간 작업이 줍는다.
+
 ## 1. 일감 쓰기 (A가 씀) — `req/<YYYYMMDD>-<짧은 이름>.md`
 ```
 # <제목>

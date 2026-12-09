@@ -573,7 +573,8 @@ def write_result(req, who, res, t_start):
     if res.get('error'):
         ep = err_path(rid, who)
         old = json.load(open(ep, encoding='utf-8')) if os.path.exists(ep) else {}
-        json.dump(dict(meta, error=res['error'], tries=old.get('tries', 0) + 1), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        json.dump(dict(meta, error=res['error'], tries=MAX_TRY if res.get('chat') else old.get('tries', 0) + 1,
+                       **({'chat': 't-' + rid} if res.get('chat') else {})), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         return f'{rid}.{who} 실패: {res["error"][:160]}'
     if want == 'json':
         body = dict(meta, grounding=res.get('grounding'), queries=res.get('queries'), result=res['data'])
@@ -618,7 +619,7 @@ def push_now(msg):
     with GIT_LOCK:
         g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
         br = (g('symbolic-ref', '--short', 'HEAD').stdout or '').strip() or 'main'
-        g('add', '-A', 'core/agents/tasks/out')
+        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req')
         if g('diff', '--cached', '--quiet').returncode == 0:
             return
         g('commit', '-qm', msg)
@@ -758,6 +759,37 @@ def lane(who, jobs):
         push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')
 
 
+def agy_gpt_model():
+    """Antigravity 'Claude and GPT models' 줄의 GPT 모델(서버 agy models 목록 core/ops/agy_models.json — agy-models 작업이 채움).
+    없으면 None. 석스님 12/10 02:53 "안티그래비티 gpt 라인도 사용하고"."""
+    try:
+        names = json.load(open(os.path.join(ROOT, 'core', 'ops', 'agy_models.json'), encoding='utf-8')).get('names') or []
+    except Exception:
+        return None
+    g = [n for n in names if 'gpt' in n.lower()]
+    return (sorted(g, key=lambda n: (0 if n.endswith('-high') else 1 if 'medium' in n else 2, n))[:1] or [None])[0]
+
+
+CHAT_REQ = os.path.join(ROOT, 'core', 'agents', 'gemchat', 'req')
+
+
+def to_gemchat(req, why):
+    """제미나이 2순위 — agy가 안 되면 같은 일감을 제미나이 채팅 통로로(석스님 12/10 02:53 "1순위 안티그래비티 cli, 2순위 gemini 채팅").
+    결과는 gemchat pull이 out/<id>.gemini.md(·.json)로 되돌려 놓는다(채팅 일감 번호 t-<id>). 이미 넘겼으면 그 번호."""
+    cid = 't-' + req['id']
+    p = os.path.join(CHAT_REQ, cid + '.md')
+    if not os.path.exists(p):
+        os.makedirs(CHAT_REQ, exist_ok=True)
+        shape = 'JSON' if req.get('want', 'json') == 'json' else '마크다운'
+        body = full_prompt(req).replace('\r', '')
+        open(p, 'w', encoding='utf-8').write(
+            f"# {req.get('title') or req['id']}\n- 제목: {req.get('title') or req['id']}\n- 급함: 다음 예약\n"
+            f"- 깊이: {'Deep Research' if req.get('kind') == 'research' else '보통'}\n- 결과 모양: {shape}\n"
+            f"- 할 일: 아래 지시 그대로(일감 통로 {req['id']} — Antigravity가 못 해서 넘어옴: {why[:80]})\n"
+            f"- 하지 않을 것: 매수·매도 권유, 보유 종목 언급, 키·비밀번호\n\n## 지시\n{body}\n")
+    return cid
+
+
 def _run_one(who, fn, req, tmo):
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
@@ -770,9 +802,21 @@ def _run_one(who, fn, req, tmo):
         else:
             res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
         if who == 'gpt' and res.get('error') and (now().date().isoformat() > GPT_END or 'codex' in res['error'].lower() or '인증' in res['error']):
+            gm = agy_gpt_model()  # 12/10 석스님 "안티그래비티 gpt 라인도" — 같은 GPT 계열이 있으면 그것 먼저
+            if gm:
+                r2 = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gm)
+                if not r2.get('error'):
+                    r2['route'] = f'agy-gpt({gm} — Codex 대신)'
+                    return r2
             res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gemini_model(req))
             if not res.get('error'):
                 res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
+        if who == 'gemini' and res.get('error') and not req.get('trial') and req.get('chat_fallback', True) is not False:
+            ep = err_path(req['id'], 'gemini')
+            tries = (json.load(open(ep, encoding='utf-8')).get('tries', 0) if os.path.exists(ep) else 0) + 1
+            hard = any(w in res['error'] for w in (' auth', ' quota', 'agy 명령 없음'))
+            if hard or tries >= MAX_TRY:
+                res = dict(res, error=res['error'] + f' → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, res["error"])})', chat=True)
         return res
 
 
