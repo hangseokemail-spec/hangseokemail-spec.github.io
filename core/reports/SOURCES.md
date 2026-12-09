@@ -91,6 +91,9 @@
 ### 2-8. 메일로 받는 리서치
 - 지메일 「석스-리서치」 — 시킹알파 워치리스트 Seoks Research(세 축 대표 13종목)·Wall Street Breakfast·FactSet·야데니 QuickTakes, 필터로 자동 보관·읽음, 기존 「시킹 알파」 라벨도 저녁 소화가 읽음, 2026-12-07
 
+### 2-9. 고정 원천 틀 (12/9 석스님 "틀이 잡히면 거기서 지속적으로 얻으면 될것 같아. 지금처럼 뭐 할때마다 사방을 찾는게 아니라")
+- 원천 목록은 `core/reports/feeds.json` 한 곳 — 연준(베이지북·통화정책·금융안정)·BIS 분기·EIA 단기 에너지 전망·JP모건 Guide to the Markets, 미래에셋 해외주식(시험), 삼성증권(목록 주소 찾는 중). 서버 `report-feeds`(20:50)가 새 원문만 받아 두고 `report-pick`이 같은 선별로 고른다. 붙었는지는 seoks-ledger `reports/feeds/probe.json`. 원천 늘리기·등급 매기기는 계정 B 일감 `core/b/inbox/20261209-1945-…`.
+
 ## 3. 못 쓰는 것
 - 깃허브 Actions(11/28부터 안 씀 — 모든 정기 작업은 아마존 서버 `core/runner/jobs.json`).
 - 웹 읽기 도구(WebFetch)는 네이버·텔레그램 일부를 막는다 — 확인용으로만.
