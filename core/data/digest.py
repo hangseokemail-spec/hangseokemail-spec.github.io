@@ -728,13 +728,31 @@ def build_digest(when='am', day=None):
     by_cls = {k: [c['id'] for c in cards if c.get('cls') == k] for k in CLS}
     doc = {'when': when, 'date': day, 'from': lo.isoformat(), 'to': hi.isoformat(),
            'made_at': now().isoformat(timespec='seconds'), 'n': len(cards),
-           'by_cls': {k: v for k, v in by_cls.items() if v}, 'cards': cards,
+           'by_cls': {k: v for k, v in by_cls.items() if v}, 'cards': cards, 'links': links_stat(lo, hi),
            '_설명': '소화 카드 묶음(비공개). 앱은 이 카드만 읽고, 발행물에 쓴 카드 id를 digest.mark_used로 남긴다. 공개 화면엔 증권사·제목·핵심 한 줄·링크만.'}
     p = os.path.join(share_dir(), f'{day}-{when}.json')
     tmp = p + '.tmp'
     json.dump(doc, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.replace(tmp, p)
     return doc
+
+
+def links_stat(lo, hi):
+    """링크 여는 블로그(이그전·농구천재 — feed_blogs.LINK_BLOGS) 글의 `links[]` 중 본문을 연 것/전체(창 안, 12/9 수신기 판정 1조).
+    사람이 아침마다 보지 않게 build 줄·묶음 문서 `links` 칸에 자동으로 남긴다."""
+    ok = tot = posts = 0
+    try:
+        evs = ledger.get_events(kinds='blog', since=(lo - dt.timedelta(days=1)).date().isoformat(), until=hi.date().isoformat())
+    except Exception:  # noqa — 장부를 못 읽어도 묶음은 만든다
+        return {'ok': 0, 'total': 0, 'posts': 0, 'error': 'ledger'}
+    for e in evs:
+        ls = e.get('links')
+        if not isinstance(ls, list) or not ls or not (lo <= _ts(e['known_at']) < hi):
+            continue
+        posts += 1
+        tot += len(ls)
+        ok += sum(1 for x in ls if isinstance(x, dict) and x.get('ok'))
+    return {'ok': ok, 'total': tot, 'posts': posts}
 
 
 def get_digest(when='am', day=None, rebuild=False):
@@ -1067,7 +1085,8 @@ def zero_letter(d):
     open(p, 'w', encoding='utf-8').write(
         f'# 소화 묶음 0장 — {key}\n\n- 보낸 곳: 서버(digest-build)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
         f'- 할 일: 카드 쓰기 회차(소화 am·pm)가 돌았는지·seoks-ledger digest/inbox에 푸시됐는지(inbox/bad 포함) 확인 → 빠졌으면 메움 카드(backfill_for: "{key}")로. 메움 카드가 들어오면 digest-sync가 이 묶음을 다시 만든다.\n\n'
-        f'- 창: {d["from"]} ~ {d["to"]}\n')
+        f'- 창: {d["from"]} ~ {d["to"]}\n'
+        f'- links ok/전체: {(d.get("links") or {}).get("ok", 0)}/{(d.get("links") or {}).get("total", 0)}\n')
     return p
 
 
@@ -1099,7 +1118,9 @@ def main():
             n = now()
             when = 'week' if n.weekday() == 5 and 6 <= n.hour <= 9 else ('am' if n.hour < 12 else 'pm')
         d = build_digest(when, a.date)
-        print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False))
+        lk = d.get('links') or {}
+        print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False),
+              f'· links ok/전체 {lk.get("ok", 0)}/{lk.get("total", 0)}(글 {lk.get("posts", 0)})')
         if not d['n'] and not a.date:
             print('편지', zero_letter(d))
     elif a.cmd == 'sync':

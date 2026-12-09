@@ -223,10 +223,11 @@
      "core/agents/tasks/req"
     ],
     "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
+   "note": "12/9 수신기 판정 4조: commit always — 끝 상태 1(대만 원천 실패 등)이어도 status.json(fail_streak·error_sample)을 올림(12/9 18:25 보고가 비던 까닭). 새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
   },
   {
    "name": "feed-reports",
@@ -6067,7 +6068,7 @@
    ],
    "timeout_min": 3,
    "where": "server",
-   "note": "O-hq-정보원소화(12/2 19:22): 소화 카드 묶음 am 05:50(Paper·풍향계·Bridge·Picker)·pm 18:20(TOP100·Active ETF·저녁 점검)·week 토 06:00(SEOKONOMY) → $RUNNER_ROOT/share/digest/<날짜>-<때>.json. LLM 없음·커밋 없음(비공개). 카드 쓰기(Claude 읽기)는 따로 · 12/8 점선면-2: 묶음 카드 0장이면 core/signal/hq/inbox/<시각>-digest-0장-<날짜>-<때>.md(급함 즉시, 같은 묶음 한 번) 커밋. 메움 카드(backfill_for)는 메운 묶음에 들어가고 digest-sync가 그 묶음을 다시 만듦.",
+   "note": "O-hq-정보원소화(12/2 19:22): 소화 카드 묶음 am 05:50(Paper·풍향계·Bridge·Picker)·pm 18:20(TOP100·Active ETF·저녁 점검)·week 토 06:00(SEOKONOMY) → $RUNNER_ROOT/share/digest/<날짜>-<때>.json. LLM 없음·커밋 없음(비공개). 카드 쓰기(Claude 읽기)는 따로 · 12/8 점선면-2: 묶음 카드 0장이면 core/signal/hq/inbox/<시각>-digest-0장-<날짜>-<때>.md(급함 즉시, 같은 묶음 한 번) 커밋. 메움 카드(backfill_for)는 메운 묶음에 들어가고 digest-sync가 그 묶음을 다시 만듦. · 12/9 수신기 판정 1조: 실행 줄·묶음 문서 `links`·0장 편지에 이그전·농구천재 `links ok/전체`(창 안 글 기준).",
    "commit": {
     "paths": [
      "core/signal/hq/inbox"
