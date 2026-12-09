@@ -383,5 +383,35 @@
       "switched": "2026-12-09 B 실행기(O-hq-공동시세풀-2, seoks ca2012e) — 매크로 4개(KRW=X·CL=F·GC=F·BTC-USD)만. 그림자 12/5·12/8 diff 0(12/8 KRW=X 날짜 차이는 앱이 장중 봉을 더 받은 것 — 24시간 상품 시각 차이)",
       "adapter": "seoks scripts/macro_db.py fetch_pool(sym) → get_daily(app='wind', allow_fetch=False), 풀 없음·stale·처음 쌓기면 fetch(sym) 야후 직접"
     }
+  },
+  "series_apps": {
+    "_설명": "지표 등록부(fred·series:*)·장부 묶음(ledger:*)처럼 consumers 칸이 없는 계열의 쓰는 앱. catalog.py가 읽어 CATALOG 쓰는 앱 칸에 넣는다. 2026-12-09 B 일감 1935 — 허브·seoks 코드에서 실제로 읽는 곳을 grep으로 찾음(만드는 코드·상태 파일·시트 내보내기는 뺌).",
+    "fred:BAMLH0A0HYM2": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)"}, {"app": "thesis", "use": "논리 줄 lines.py·기억 memory.py"}, {"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) hy·lq_hy"}],
+    "fred:DFF": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)"}],
+    "fred:T10Y2Y": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)"}],
+    "fred:T10Y3M": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)"}],
+    "fred:DGS10": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)·lock.py"}, {"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) us10y"}],
+    "fred:DGS2": [{"app": "brief", "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)·lock.py"}],
+    "fred:RRPONTSYD": [{"app": "thesis", "use": "기억 memory.py 고정 지표"}, {"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) 순유동성"}],
+    "fred:WALCL": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) fed·순유동성"}],
+    "fred:WTREGEN": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) 순유동성"}, {"app": "brief", "use": "json:tga_daily(macro_free가 WTREGEN 일별판으로)"}],
+    "fred:EFFR": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) effr"}],
+    "fred:M2SL": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) m2"}],
+    "fred:NFCI": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) NFCI"}],
+    "fred:TOTBKCR": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) bank"}],
+    "fred:VIXCLS": [{"app": "seoks", "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) vix"}],
+    "series:customs": [{"app": "thesis", "use": "논리 줄 lines.py(관세청 반도체 수출)"}],
+    "series:datagokr": [{"app": "thesis", "use": "논리 카드 cards.py"}],
+    "series:dramexchange": [{"app": "thesis", "use": "메모리 논리 memory_srv.py(디램 현물)"}],
+    "series:trendforce": [{"app": "thesis", "use": "메모리 논리 memory_srv.py(계약가)"}],
+    "series:twse": [{"app": "thesis", "use": "빠른 탐사 scout_fast.py(대만 월매출)"}],
+    "series:squeezemetrics": [{"app": "thesis", "use": "빠른 탐사 scout_fast.py(DIX·GEX)"}],
+    "series:sec": [{"app": "radar", "use": "실적 레이더 sec_numbers.py(분기 재무)"}],
+    "series:yf_est": [{"app": "brief", "use": "중요도 importance.py(EPS 1년 추정 변화)"}],
+    "series:treasury": [{"app": "brief", "use": "DGS 늦을 때 재무부 일별 CSV로 메움(late_fill treasury → fresh_propagate)"}],
+    "series:yahoo(공동 시세 풀)": [{"app": "stock", "use": "stock/js/core/data.js"}, {"app": "seoks", "use": "macro_db fetch_pool"}],
+    "series:kalshi·polymarket": [{"app": "seoks", "use": "그림자 shadow_free.py event_odds(지면 안 나감)"}],
+    "ledger:feed-blogs": [{"app": "brief", "use": "소화 첫머리 블로그 카드(brief_select blog 종류)"}],
+    "ledger:feed-reports": [{"app": "brief", "use": "report-card → 브리프 Lens"}, {"app": "paper", "use": "석코노미 인뎁스"}]
   }
 }

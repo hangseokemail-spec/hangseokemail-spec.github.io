@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-09T17:00+09:00",
+ "updated": "2026-12-09T19:30+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
@@ -9,18 +9,18 @@
   "심리·포지션": 19,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 24,
+  "실적·기업": 25,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
   "공식": 27,
-  "그림자": 81,
+  "그림자": 82,
   "표시 전용": 10,
   "쉼": 0,
   "막힘": 3
  },
- "total": 121,
+ "total": 122,
  "new_today": [
   "bundle:krx-index",
   "bundle:customs10",
@@ -135,7 +135,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 2023개(앱별 picker 544, stock 1619, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
+   "note": "종목 2021개(앱별 picker 544, stock 1617, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 73.5,
    "fresh": "ok",
@@ -292,7 +292,7 @@
    "freq": "16:40·17:20 예비(묵은 것만)",
    "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-08 17:24",
+   "last": "2026-12-09 17:38",
    "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
    "status": "공식",
    "apps": [
@@ -327,7 +327,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 2023개(앱별 picker 544, stock 1619, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
+   "note": "종목 2021개(앱별 picker 544, stock 1617, top100 126, bridge 16, paper 25, wind 17) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 74.3,
    "fresh": "ok",
@@ -347,7 +347,7 @@
    "apps": [
     {
      "app": "brief",
-     "name": "brief"
+     "name": "석스 브리프"
     },
     {
      "app": "seokonomy",
@@ -355,7 +355,7 @@
     },
     {
      "app": "thesis",
-     "name": "thesis"
+     "name": "논리 카드"
     }
    ],
    "note": "12/9 B 일감 공공데이터 8개. 쓰는 곳: 국내 지수 둘째 원천(야후·네이버 대조) · VKOSPI → 브리프 Wind 한국 심리·Front 한국 칸(백분위만 공개) · 채권지수 → 석코노미 매크로. 공공누리 4유형 — 화면엔 출처 한 줄, 원자료 재배포 금지(계산·해석만). T+1 13시 뒤",
@@ -392,7 +392,7 @@
    ],
    "note": "ka10081",
    "since": "2026-12-03",
-   "last": "2026-12-09 08:03",
+   "last": "2026-12-09 17:44",
    "max_age_h": 74.3,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -545,7 +545,7 @@
    ],
    "note": "ka40003",
    "since": "2026-12-03",
-   "last": "2026-12-08 16:25",
+   "last": "2026-12-09 17:25",
    "max_age_h": 73.3,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -621,7 +621,7 @@
    ],
    "note": "ka40004",
    "since": "2026-12-03",
-   "last": "2026-12-08 16:33",
+   "last": "2026-12-09 17:26",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -640,7 +640,7 @@
    "apps": [
     {
      "app": "brief",
-     "name": "brief"
+     "name": "석스 브리프"
     },
     {
      "app": "seokonomy",
@@ -648,13 +648,13 @@
     },
     {
      "app": "thesis",
-     "name": "thesis"
+     "name": "논리 카드"
     }
    ],
    "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
    "since": "2026-12-09",
    "freq": "1,2,11,12,21,22일 11:20·15:20",
-   "max_age_h": 172.7,
+   "max_age_h": 175.2,
    "fresh": "?",
    "first_seen": "2026-12-09"
   },
@@ -994,7 +994,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLC0A0CM'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1011,13 +1011,30 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)",
+     "name": "석스 브리프"
+    },
+    {
+     "app": "thesis",
+     "use": "논리 줄 lines.py·기억 memory.py",
+     "name": "논리 카드"
+    },
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) hy·lq_hy",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:BAMLH0A0HYM2",
    "name": "하이일드 스프레드 (fred:BAMLH0A0HYM2)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLH0A0HYM2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1040,7 +1057,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:CPIAUCSL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1057,13 +1074,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:DFF",
    "name": "연방기금 실효금리 (fred:DFF)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DFF'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1080,13 +1104,25 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)·lock.py",
+     "name": "석스 브리프"
+    },
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) us10y",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:DGS10",
    "name": "미 10년물 금리 (fred:DGS10)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS10'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1103,13 +1139,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)·lock.py",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:DGS2",
    "name": "미 2년물 금리 (fred:DGS2)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1132,7 +1175,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DTWEXBGS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1149,13 +1192,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) effr",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:EFFR",
    "name": "연방기금 실효금리(영업일, DFF와 정의 다름) (fred:EFFR)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:EFFR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1178,7 +1228,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:GACDFSA066MSFRBPHI'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1201,7 +1251,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ICSA'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1218,13 +1268,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) m2",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:M2SL",
    "name": "M2 통화량(월간) (fred:M2SL)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:M2SL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1241,13 +1298,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) NFCI",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:NFCI",
    "name": "시카고 연준 금융여건지수(주간) (fred:NFCI)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:NFCI'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1264,13 +1328,25 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "기억 memory.py 고정 지표",
+     "name": "논리 카드"
+    },
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) 순유동성",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:RRPONTSYD",
    "name": "역레포 잔액 (fred:RRPONTSYD)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RRPONTSYD'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1293,7 +1369,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RSAFS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1310,13 +1386,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:T10Y2Y",
    "name": "10년−2년 (fred:T10Y2Y)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y2Y'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1333,13 +1416,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "브리프 숫자 토큰(core/brief/series_map.json → numfill)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:T10Y3M",
    "name": "10년−3개월 (fred:T10Y3M)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y3M'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1356,13 +1446,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) bank",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:TOTBKCR",
    "name": "은행 신용 총액(H.8 주간) (fred:TOTBKCR)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:TOTBKCR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1385,7 +1482,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:UNRATE'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1402,13 +1499,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) vix",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:VIXCLS",
    "name": "VIX (fred:VIXCLS)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VIXCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1431,7 +1535,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VXVCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1448,13 +1552,20 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) fed·순유동성",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:WALCL",
    "name": "연준 총자산 (fred:WALCL)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WALCL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1471,13 +1582,25 @@
    "where": "서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "풍향계 Flow 지표(seoks data/pool_map.json → flowpool.py, 풀 먼저) 순유동성",
+     "name": "증시 풍향계"
+    },
+    {
+     "app": "brief",
+     "use": "json:tga_daily(macro_free가 WTREGEN 일별판으로)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "fred:WTREGEN",
    "name": "재무부 일반계정(TGA) (fred:WTREGEN)",
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WTREGEN'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-09 08:17",
+   "last": "2026-12-09 18:05",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1593,7 +1716,7 @@
    ],
    "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
    "since": "2026-12-08",
-   "last": "2026-12-09 10:22",
+   "last": "2026-12-09 18:20",
    "max_age_h": 11.0,
    "fresh": "ok",
    "first_seen": "2026-12-08"
@@ -1764,11 +1887,11 @@
    "apps": [
     {
      "app": "brief",
-     "name": "brief"
+     "name": "석스 브리프"
     },
     {
      "app": "thesis",
-     "name": "thesis"
+     "name": "논리 카드"
     }
    ],
    "note": "12/9 B 일감. 한국 쏠림 지표 후보(빠른 트랙 시험) — 베이시스 백워데이션·풋콜 급등. 오퍼레이션은 명세에서 확인해 core/data/datagokr_more/ops.json에 고정",
@@ -1880,7 +2003,7 @@
    ],
    "note": "ka10051·ka90009",
    "since": "2026-12-03",
-   "last": "2026-12-08 16:33",
+   "last": "2026-12-09 17:26",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2001,7 +2124,7 @@
    ],
    "note": "키움 ka10051 종합 줄",
    "since": "2026-12-03",
-   "last": "2026-12-08 16:33",
+   "last": "2026-12-09 17:26",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2069,7 +2192,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-09 10:22",
+   "last": "2026-12-09 18:20",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2686,7 +2809,7 @@
    "apps": [
     {
      "app": "brief",
-     "name": "brief"
+     "name": "석스 브리프"
     },
     {
      "app": "seokonomy",
@@ -2694,7 +2817,7 @@
     },
     {
      "app": "thesis",
-     "name": "thesis"
+     "name": "논리 카드"
     }
    ],
    "note": "12/9 O-hq-서버디램선행. 쓰는 곳: 브리프 반도체 축(memory-cycle 알림 카드 → 핫이슈 후보)·석코노미 Depth 반도체(숫자표 한 줄)·논리 카드 semi.dram·semi.dram_srv·semi.kr_exp_cnty(그림자 — 나라별 비중, 중국+홍콩 vs 대만·미국). 석코노미 Depth 반도체 숫자표 한 줄 재료: 반도체 수출 중국+홍콩 비중(전년 같은 달 대비)·대만·미국 비중(관세청 nitemtrade, 평일 하루 한 번·발표 매월 15일경). 값은 서버에만 — 공개는 4주 방향만. 문턱(4주 부호·±10%·역전/복귀·전고점 −20%)은 12/23까지 그림자 기록만. 계약가 월 1회(TrendForce 월말 요약 → 제미나이 일감)",
@@ -2902,13 +3025,20 @@
    "where": "서버 /srv/seoks/data/series/customs_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "논리 줄 lines.py(관세청 반도체 수출)",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:customs",
-   "name": "관세청 반도체 수출 — 2계열",
+   "name": "관세청 반도체 수출 — 34계열",
    "source": "customs",
-   "read": "core/data/ledger.py get_series(['customs:exp_hs8542'])",
-   "note": "단계 관찰 · 예 customs:exp_hs8542",
-   "last": "2026-12-08 20:33",
+   "read": "core/data/ledger.py get_series(['customs:854232:ALL'])",
+   "note": "단계 관찰 · 예 customs:854232:ALL",
+   "last": "2026-12-09 19:23",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2918,13 +3048,20 @@
    "where": "서버 /srv/seoks/data/series/datagokr_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "논리 카드 cards.py",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:datagokr",
    "name": "datagokr — 9계열",
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -2937,13 +3074,20 @@
    "where": "서버 /srv/seoks/data/series/dramexchange_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "메모리 논리 memory_srv.py(디램 현물)",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:dramexchange",
    "name": "DRAMeXchange 메모리 현물 가격 — 23계열",
    "source": "dramexchange",
    "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
    "note": "단계 관찰 · 예 dram:128gb_tlc",
-   "last": "2026-12-08 20:33",
+   "last": "2026-12-09 19:23",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -2953,13 +3097,20 @@
    "where": "서버 /srv/seoks/data/series/kalshi·polymarket_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "seoks",
+     "use": "그림자 shadow_free.py event_odds(지면 안 나감)",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:kalshi·polymarket",
    "name": "kalshi·polymarket — 1계열",
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -2975,6 +3126,13 @@
    "where": "서버 /srv/seoks/data/series/sec_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "radar",
+     "use": "실적 레이더 sec_numbers.py(분기 재무)",
+     "name": "실적 레이더"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:sec",
    "name": "SEC 기업 재무(capex·매출·영업현금·원가·재고·RPO + EPS 희석·영업이익·순이익·매출총이익·희석주식수, 분기) — 522계열",
@@ -2991,13 +3149,20 @@
    "where": "서버 /srv/seoks/data/series/squeezemetrics_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "빠른 탐사 scout_fast.py(DIX·GEX)",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:squeezemetrics",
    "name": "squeezemetrics — 2계열",
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3006,13 +3171,20 @@
    "where": "서버 /srv/seoks/data/series/treasury_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "DGS 늦을 때 재무부 일별 CSV로 메움(late_fill treasury → fresh_propagate)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:treasury",
    "name": "treasury — 1계열",
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3021,13 +3193,20 @@
    "where": "서버 /srv/seoks/data/series/trendforce_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "메모리 논리 memory_srv.py(계약가)",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:trendforce",
    "name": "trendforce — 2계열",
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3040,14 +3219,36 @@
    "where": "서버 /srv/seoks/data/series/twse_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "thesis",
+     "use": "빠른 탐사 scout_fast.py(대만 월매출)",
+     "name": "논리 카드"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:twse",
-   "name": "대만 AI·반도체 공급망 19사 월매출 — 22계열",
+   "name": "대만 AI·반도체 공급망 19사 월매출 — 24계열",
    "source": "twse",
    "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
    "note": "단계 관찰 · 예 twse:rev_2303",
-   "last": "2026-12-08 20:33",
+   "last": "2026-12-09 19:23",
    "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
+   "where": "서버 /srv/seoks/data/series/vast.ai_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:vast.ai",
+   "name": "vast.ai — 8계열",
+   "source": "vast.ai",
+   "read": "core/data/ledger.py get_series(['vast:dph_a100_sxm4'])",
+   "note": "단계 관찰 · 예 vast:dph_a100_sxm4",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3056,13 +3257,25 @@
    "where": "서버 /srv/seoks/data/series/yahoo(공동 시세 풀)_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "stock",
+     "use": "stock/js/core/data.js",
+     "name": "Seok's Stock"
+    },
+    {
+     "app": "seoks",
+     "use": "macro_db fetch_pool",
+     "name": "증시 풍향계"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:yahoo(공동 시세 풀)",
    "name": "yahoo(공동 시세 풀) — 1계열",
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3071,13 +3284,20 @@
    "where": "서버 /srv/seoks/data/series/yf_est_<이름>.csv(장부) · 등록 core/series/registry.json",
    "hub": "core/data/feeds/status.json",
    "status": "그림자",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "중요도 importance.py(EPS 1년 추정 변화)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
    "id": "series:yf_est",
    "name": "yf_est — 5계열",
    "source": "yf_est",
    "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
    "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
-   "last": "2026-12-09 16:54",
+   "last": "2026-12-09 19:23",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3132,13 +3352,13 @@
      "app": "radar",
      "mode": "shadow",
      "use": "실적 전후 EPS 수정 방향(rev30·trend30_pct) — 화면은 레이더 규칙",
-     "name": "radar"
+     "name": "실적 레이더"
     },
     {
      "app": "brief",
      "mode": "shadow",
      "use": "추정치 수정 흐름 재료(축별 rev30 합) — 숫자는 토큰으로만",
-     "name": "brief"
+     "name": "석스 브리프"
     }
    ],
    "since": "2026-12-09",
@@ -3186,14 +3406,21 @@
    "jobs": [
     "feed-blogs"
    ],
-   "freq": "매일 05:40·12:10·18:10·22:10",
+   "freq": "매일 04:30·12:10·18:10·22:10",
    "where": "서버 /srv/seoks/data/events/<날짜>.jsonl(사건 장부, 비공개)",
    "hub": "core/data/feeds/status.json",
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "소화 첫머리 블로그 카드(brief_select blog 종류)",
+     "name": "석스 브리프"
+    }
+   ],
    "since": "2026-12-02",
-   "last": "2026-12-09 12:11",
-   "max_age_h": 10.5,
+   "last": "2026-12-09 18:56",
+   "max_age_h": 10.7,
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3210,8 +3437,20 @@
    "hub": "core/data/feeds/status.json",
    "read": "core/data/ledger.py get_events(kinds=[…])",
    "status": "공식",
+   "apps": [
+    {
+     "app": "brief",
+     "use": "report-card → 브리프 Lens",
+     "name": "석스 브리프"
+    },
+    {
+     "app": "paper",
+     "use": "석코노미 인뎁스",
+     "name": "Paper·SEOKONOMY"
+    }
+   ],
    "since": "2026-12-02",
-   "last": "2026-12-09 15:54",
+   "last": "2026-12-09 17:52",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"

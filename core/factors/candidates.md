@@ -74,6 +74,8 @@
 | X9 | 로빈후드 예측시장 계약 수 | + | 로빈후드 월별 지표 | 이벤트 거래 참여 | 대기 — 표본 부족(2025-09~), 2027-03 다시 |
 (Polymarket 거시/금리 확률은 위 E1·E2·S7과 같음 — 따로 두지 않음)
 
+- **아무도 안 읽는 계열 15개(12/9 B 일감 1935 — 쓰게 할지/끌지 전략실 판정)**: fred:BAMLC0A0CM(IG 스프레드) · CPIAUCSL · DTWEXBGS(달러 지수 — 풍향계 liq2.py는 FRED 직접) · GACDFSA066MSFRBPHI(필라델피아 연준) · ICSA(실업수당) · RSAFS(소매판매) · UNRATE · VXVCLS(VIX 3개월 — 12/3 팩터 시험 sim만) · ecos:m2 · macro_more:us_mmf · macro_more:aaii(풍향계는 시트판 us_sentiment.json을 읽음) · edgar_form4 · eps_revision · kr_credit_deposit · series:vast.ai(12/10 첫 줄, X8). 결과 core/b/results/20261210/쓰는곳-장부.md
+
 ## 다른 앱 (각 앱 주문으로 따로 — 지금은 목록만)
 - Picker 신호, TOP100 점수, Paper 선정 가중치: 같은 방식 적용 가능(각 규칙 원본에 한 줄). 후보가 생기면 여기 표를 그 앱 이름으로 더한다.
 

@@ -32,7 +32,7 @@ CATS = ['미국 가격', '국내 가격', 'ETF', '매크로·유동성', '심리
 
 APP_NAMES = {
     'wind': '증시 풍향계', 'seoks': '증시 풍향계', 'picker': "Seok's Picker", 'stock': "Seok's Stock",
-    'top100': 'TOP100', 'bridge': "Seok's Bridge", 'paper': 'Paper·SEOKONOMY', 'etf': 'Active ETF',
+    'top100': 'TOP100', 'bridge': "Seok's Bridge", 'brief': '석스 브리프', 'thesis': '논리 카드', 'radar': '실적 레이더', 'factors': '팩터 순환', 'paper': 'Paper·SEOKONOMY', 'etf': 'Active ETF',
     'etf_all': 'Active ETF', 'hq': '지휘 본부', 'guru13f': '구루 13F', 'prices_kr': '시세 풀(국내 일봉)', 'dangol': '단골 책방',
 }
 APP_ID = {'wind': 'seoks', 'etf_all': 'etf'}  # 우편함 이름으로 맞춤
@@ -497,6 +497,7 @@ def collect():
     # 6) 신선도·키
     now = now_kst()
     ks = key_state()
+    series_apps = {k: v for k, v in ((jload('core/data/consumers.json', {}) or {}).get('series_apps') or {}).items() if isinstance(v, list)}
     fst = jload('core/data/feeds/status.json', {}) or {}
     for it in items:
         last = parse_ts(it.get('last')) if it.get('last') else None
@@ -527,6 +528,8 @@ def collect():
         if miss and it['status'] != '막힘':
             it['status'] = '막힘'
             it['alt'] = it.get('alt') or (f"키 {', '.join(miss)} 안 통함(승인 반영 대기 등 — core/ops/keyhealth.json)" + (f" · 그동안: {it['timing']}" if it.get('timing') else ''))
+        if not it.get('apps') and it['id'] in series_apps:   # 지표 등록부·장부 묶음은 consumers.json series_apps에서(12/9 B 일감 1935)
+            it['apps'] = [{'app': a['app'], 'use': short(a.get('use'), 90)} for a in series_apps[it['id']] if isinstance(a, dict) and a.get('app')]
         seen, apps = set(), []
         for x in it.get('apps', []):
             aid = APP_ID.get(x['app'], x['app'])
