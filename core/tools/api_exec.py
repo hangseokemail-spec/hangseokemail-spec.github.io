@@ -267,8 +267,38 @@ def run_one(path, name, text, why, dry=False):
     return 0 if ok else 1
 
 
+def selftest():
+    """설치·키·비용 장부가 도는지 아주 짧게 시험(일감은 건드리지 않음) → core/ops/api_exec_selftest.json."""
+    t0 = now()
+    res = {'at': t0.isoformat(timespec='minutes'), 'ok': False}
+    try:
+        v = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '--version'], capture_output=True, text=True, timeout=60)
+        res['version'] = (v.stdout or v.stderr).strip()[:80]
+        r = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '-p', "한국어로 '시험 성공' 한 줄만 답하라. 도구는 쓰지 마라.",
+                            '--output-format', 'json', '--model', model_of('fast'), '--max-turns', '1'],
+                           cwd=HUB, capture_output=True, text=True, timeout=300)
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+        res.update({'reply': str(o.get('result', ''))[:60], 'usd': round(float(o.get('total_cost_usd') or 0), 4),
+                    'is_error': bool(o.get('is_error')), 'rc': r.returncode})
+        res['ok'] = r.returncode == 0 and not o.get('is_error')
+    except Exception as e:  # noqa: BLE001
+        res['error'] = f'{type(e).__name__}: {str(e)[:200]}'
+    p = os.path.join(HUB, 'core', 'ops', 'api_exec_selftest.json')
+    json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    sh('git', 'add', os.path.relpath(p, HUB))
+    sh('git', *IDENT, 'commit', '-q', '-m', 'API 실행기 자체 시험 ' + ('통과' if res['ok'] else '실패'), '--', os.path.relpath(p, HUB))
+    push_retry()
+    if res.get('usd'):
+        ledger({'at': res['at'], 'app': 'api-exec', 'job': 'selftest', 'label': '시험', 'model': model_of('fast'),
+                'key': 'B', 'batch': False, 'usd': res['usd'], 'ok': res['ok']})
+    print(json.dumps(res, ensure_ascii=False))
+    return 0 if res['ok'] else 1
+
+
 def main(argv):
     cmd = argv[0] if argv else 'pick'
+    if cmd == 'selftest':
+        return selftest()
     if cmd == 'status':
         print(json.dumps({'month_usd': round(month_cost(), 2), 'cap_usd': cap(), 'b_limited': b_limited()},
                          ensure_ascii=False))
