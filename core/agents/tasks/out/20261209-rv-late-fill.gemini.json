@@ -1,0 +1,106 @@
+{
+ "id": "20261209-rv-late-fill",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-rv-late-fill",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T08:59:49+09:00",
+ "finished": "2026-12-09T09:02:39+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "표준 라이브러리만으로 2단계 수집·검증·자동 차단을 깔끔하게 엮었으나, 레이어 ①(시트) 기록을 레이어 ②(collect)가 통째로 덮어써 저녁 FRED 대조가 누락되는 치명적 버그와 날짜 상한·중복 편지 덮어쓰기·파생 계열 누락 등 실운영에서 깨질 경계 조건들이 있다.",
+  "items": [
+   {
+    "where": "core/tools/late_fill.py · cmd_collect()의 st['days'][asof].update({'collected': known, 'items': got, ...})",
+    "issue": "06:13에 ingest_sheet(레이어 ①)가 st['days'][asof]['items']에 기록한 '넣음' 항목들을, 같은 날 1개라도 부족해 실행된 cmd_collect(레이어 ②)가 items 통째 교체로 지워 버린다. 그 결과 18:45 cmd_verify가 레이어 ①로 넣은 값들을 전혀 FRED와 대조하지 못한다.",
+    "suggest": "items 키를 통째로 덮어쓰지 말고 cur = st['days'][asof].setdefault('items', {})에 sid별로 병합하되, 이미 status가 '넣음'인 기존 항목(예: gemini-sheet)은 같은 sid로 새 값이 들어온 경우가 아니면 보존한다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/late_fill.py · _day() 및 ingest_sheet()",
+    "issue": "① _day()가 dt.date(y, m, d) 검증을 하지 않아 '2026-02-30' 같은 잘못된 날짜 문자열이 그대로 통과한다. ② ingest_sheet()에 날짜 상한 검사가 없어, 06:13 KST 보고 시트에 미국 현지 기준일(전날) 대신 한국 당일 날짜나 오타 미래 날짜가 적히면 미국 장이 닫히기도 전 날짜로 장부에 들어가 다음 날 수집까지 막는다.",
+    "suggest": "_day()에서 dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()로 유효 날짜를 검증하고(ValueError 시 None), ingest_sheet()에서 미국 기준 최대 허용일(예: (now() - dt.timedelta(hours=13)).date().isoformat() 또는 today_info()의 asof)보다 큰 d는 거부·보류한다.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/tools/late_fill.py · letter()",
+    "issue": "편지 파일명이 '{now():%Y%m%d-%H%M}-늦은지표-어긋남.md'로 분 단위 시각만 쓰기 때문에, 같은 cmd_verify 실행에서 2개 이상 계열이 어긋나면 뒤 계열의 편지가 앞 계열 편지를 조용히 덮어쓴다.",
+    "suggest": "파일명에 계열 코드와 기준일을 포함한다(예: f\"{now():%Y%m%d-%H%M}-늦은지표-어긋남-{sid.replace(':', '-')}-{asof}.md\").",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/tools/late_fill.py · ingest_sheet()의 rows_l = ledger_rows(L, sid, cut)",
+    "issue": "장부 조회 시작일을 cut(7일 전)으로 잘라 가져온 뒤 그 안에서 last_before(rows_l, d)를 찾는다. d가 cut 당일이거나 주말·휴일 직후 cut 근처이면 이전 영업일 행이 잘려 prev가 None이 되고, max_jump 검증이 조용히 건너뛰어진다.",
+    "suggest": "ledger_rows 조회 시작일은 cut보다 20일 더 앞(예: now().date() - dt.timedelta(days=days + 20))으로 넓혀 가져오고, 입력 대상 필터만 d < cut으로 유지한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/late_fill.py · _pct() 및 check_item()",
+    "issue": "① _pct()가 '%'를 먼저 제거한 뒤 0 < abs(v) < 0.2면 100을 곱하므로, 저금리 구간 등에서 '0.15%'처럼 퍼센트 기호가 이미 붙은 값이 15.0으로 100배 왜곡된다. ② 'NaN'·'Inf' 문자열이 float()를 통과하며 abs(nan - prev) > max_jump는 False가 되어 max_jump를 뚫고 장부와 late_fill.json(비표준 JSON NaN)을 오염시킨다.",
+    "suggest": "_pct()에서 '%' 포함 여부를 먼저 기록해 '%'가 없었을 때만 소수→퍼센트 변환을 적용하고, _pct()와 check_item() 모두 math.isfinite(v)가 False면 거부한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect(), ingest_sheet(), cmd_verify()의 derived(파생 계열) 처리",
+    "issue": "① cmd_collect(a in rows and b in rows)와 ingest_sheet(a in got and b in got) 모두 이번 실행에서 a·b 둘 다 새로 들어온 경우만 파생 계열(10년−2년 등)을 계산한다. 한쪽은 FRED·시트에 이미 있고 다른 쪽만 보충된 경우 파생 계열이 비어 남는다. ② ingest_sheet()는 dv.get('how') == 'a-b' 확인이 빠져 있다. ③ cmd_verify()는 host == 'calc'를 건너뛰므로, 원 계열(DGS10 등)이 틀려 FRED 값으로 고쳐도 잘못 계산된 파생 계열 값은 장부에 그대로 남는다.",
+    "suggest": "파생 계열 계산 시 이번 실행 결과와 장부(L)에서 해당 날짜의 a·b 값을 함께 조회하고, ingest_sheet()에도 dv.get('how') == 'a-b'를 검사한다. cmd_verify()가 원 계열을 FRED 값으로 수정할 때 그 계열에 의존하는 파생 계열도 장부 기준으로 재계산·갱신(또는 FRED 대조)한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect()의 res 파싱 및 items 루프",
+    "issue": "① 제미나이가 JSON 객체 대신 배열([...])을 반환하면 json.loads(res) 뒤 (res or {}).get('items')에서 AttributeError로 비정상 종료한다. ② items 안에 같은 sid가 두 번 들어와 앞 항목은 '확인'(rows[sid] 설정), 뒤 항목은 '거절'/'없음'(got[sid]를 value=None, host=''로 덮음)이면, 장부에는 src='gemini:'로 쓰고 state에는 status='넣음', value=None으로 남아 다음 cmd_verify의 float(r['value'])에서 TypeError로 깨진다.",
+    "suggest": "isinstance(res, dict)를 확인한 뒤 items를 꺼내고, sid가 빈 문자열이면 건너뛴다. 중복 sid는 이미 '확인'된 항목을 뒤의 비확인 항목이 덮지 못하게 하거나 덮을 때 rows.pop(sid, None)로 rows와 got을 일치시킨다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_verify()의 L.put_series 예외 처리 및 letter() 문구",
+    "issue": "장부 수정 시 L이 None이거나 L.put_series가 예외를 내도 except Exception: pass로 조용히 넘어가면서, r['fred'] = f를 저장해 재시도를 막고 편지에는 '장부는 FRED 값으로 고쳤고'라고 사실과 다르게 알린다.",
+    "suggest": "장부 수정 성공 여부(fixed)를 기록해 실패 시 경고를 출력하고 편지 본문에 '장부 자동 수정 실패 — 수동 확인 필요'를 명시하며, L이 없거나 쓰기 실패 시에는 다음 실행에서 재시도할 수 있게 별도 상태(예: ledger_fixed: False)를 남긴다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/late_fill.py · fred_value() 및 cmd_verify()",
+    "issue": "미국 주식장은 열려 publish=True이지만 채권장이 휴장인 날(예: Veterans Day) FRED CSV는 해당 날짜에 '.'을 반환한다. 현재 fred_value()는 '.' 파싱 실패와 미발표·네트워크 오류를 모두 None으로 반환하므로, 제미나이가 전날 값을 당겨 쓴 휴장일 오기입을 탐지하지 못하고 20일 동안 매 실행마다 같은 URL을 반복 요청한다(네트워크 장애 시 직렬 timeout=20 누적 위험도 있음).",
+    "suggest": "fred_value()가 숫자·결측('.')·미발표/오류를 구분해 반환하게 하고, 며칠 지난 날짜가 계속 '.'이면 휴장/결측으로 확정해 반복 호출을 멈추며(필요 시 경고), 네트워크 오류가 연속 발생하면 cmd_verify 루프를 조기 중단한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/late_fill.py · cmd_collect()의 st['days'][asof].update({'collected': known, ...})",
+    "issue": "장부 잠금·일시 오류 등으로 L.put_series가 실패하거나 L이 None이어서 항목이 '보류'되어도 collected 타임스탬프가 찍힌다. 이후 예약된 재실행(06:45·07:10·07:40·08:10)의 --check가 done=True로 판단해 재시도 없이 종료한다.",
+    "suggest": "장부 쓰기 실패·장부 없음으로 '보류'된 항목이 남아 있으면 collected를 설정하지 않거나, 미반영 보류 항목이 있으면 --check가 1을 반환해 재시도하도록 분리한다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/tools/late_fill.py · save()",
+    "issue": "임시 파일명이 고정된 p + '.tmp'이다. agent-tasks 직후 실행되는 late-fill-collect와 정기 시각(06:45 등)의 late-fill-collect, 혹은 지연된 gemini-sheet-sync와 06:30 late-fill-make가 겹치면 같은 .tmp 파일에 동시 쓰기·os.replace 충돌로 상태 파일이 깨지거나 예외가 날 수 있다.",
+    "suggest": "임시 파일명에 PID를 붙이고(f'{p}.{os.getpid()}.tmp'), 가능하면 상태 파일(STATE·TARGETS) 갱신 구간에 fcntl.flock 잠금을 건다.",
+    "severity": "low",
+    "confidence": 83
+   },
+   {
+    "where": "core/tools/late_fill.py · num_in_quote()",
+    "issue": "정규식 r'-?\\d+(?:\\.\\d+)?'는 '2026-12-08' 같은 ISO 날짜의 '-12', '-08'을 음수(-12.0, -8.0)로 추출해 음수 값(예: -0.08 → v*100 = -8.0)을 오탐 통과시킬 수 있다.",
+    "suggest": "숫자 추출 전에 YYYY-MM-DD·MM/DD/YYYY 날짜 패턴을 제거하고, 패턴을 r'(?<!\\d)-?\\d+(?:\\.\\d+)?'로 바꿔 숫자 뒤 하이픈을 음수 부호로 읽지 않게 한다.",
+    "severity": "low",
+    "confidence": 78
+   }
+  ]
+ }
+}
