@@ -1,0 +1,92 @@
+{
+ "id": "20261209-192538-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-192538-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-09T19:28:28+09:00",
+ "finished": "2026-12-09T19:31:56+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 4판 전환과 동료 검토 반영이 잘 정리됐으나, 옵션 백필이 주말·재실행에 조용히 건너뛰거나 단일 날짜 오류에 영구 정체되는 버그, 리포트 1차 선별에서 깊이 미달·대기열 탈락 처리가 어긋나는 버그, 리허설 순위 변동 집계가 상위 10건만 세는 버그가 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brain_rehearsal.py:769-790 (view_day, cmd_view)",
+    "issue": "view_day가 반환 dict에 'moved': moved[:10]으로 10건만 잘라 넣는데, cmd_view가 그 잘린 y['moved']를 순회해 moved_big·top30_in·top30_out을 계산합니다. 하루 순위 변동이 10건을 넘으면 세 지표가 모두 조용히 과소 집계되고 top30_in/out 짝도 어긋납니다.",
+    "suggest": "view_day 안에서 자르기 전 전체 moved 리스트로 moved_big·top30_in·top30_out을 계산해 반환 dict에 함께 담고, cmd_view에서는 그 값을 그대로 pub에 넘기세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:553-554 (do_deriv)",
+    "issue": "oapi는 do_deriv 호출마다 새로 만들어져 oapi.fixed가 None으로 시작하고, 최근 창 루프에서 deriv_day가 실행돼야만 설정됩니다. 최근 영업일이 모두 done에 들어 있는 토·일·월요일이나 공휴일·수동 재실행 때는 deriv_day가 한 번도 불리지 않아 oapi.fixed가 None으로 남고, if use_opt and oapi.fixed가 거짓이 되어 opt_backfill이 아예 건너뜁니다.",
+    "suggest": "조건을 if use_opt and (oapi.fixed is not None or not oapi.errors): 로 바꿔 최근 창에 새 영업일이 없을 때도 opt_backfill이 직접 oapi.pages를 호출하도록 하고, 최근 창에서 실제 오류가 나고 fixed도 못 잡은 경우에만 건너뛰세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:486-501 (opt_backfill)",
+    "issue": "첫날만 실패(opt is None)하고 다음날부터 성공하면 gap=True로 opt_bf_cursor가 멈춘 채 streak는 0으로 초기화되어 errs도 비고 opt_bf_stopped=False가 됩니다. 일시 오류여도 뒤 19영업일(최대 ~285회 호출)을 버리고 다음 회차에 다시 받게 되며, 특정 과거 날짜가 API에서 계속 실패하면 커서가 영구 고정되어 매 회차 같은 20영업일을 오류 보고 없이 무한 반복합니다.",
+    "suggest": "opt is None이 나오면 그 회차 루프를 바로 멈춰 불필요한 재호출을 막고, 날짜별 실패 횟수를 state(예: opt_bf_fail)에 기록해 2~3회차 연속 실패한 특정 날짜는 errs에 남기고 건너뛸 수 있게 하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/reports/daily10.py:489-504, 543-545 (main)",
+    "issue": "두 가지가 겹쳐 선별이 막힐 수 있습니다. (1) else 로그에는 '국내용·얕음 버림'이라 적어 두고 if 조건은 c['screen'].get('ok')만 봐서 depth < DEPTH_MIN(3)인 리포트도 n_pass에 포함되고 cands·pool에 남습니다. 이런 얕은 리포트가 pool에 쌓이면 n_pass >= need + 4에 먼저 걸려 새 후보가 판정조차 못 받고 choose에서도 0편이 뽑히는 교착이 생깁니다. (2) 탈락 시 cands.pop만 하고 st['pool'].pop(c['key'], None)을 안 해, backlog·telegram·univ 출처 대기열 항목은 파일이 안 지워져 21일 동안 매일 다시 올라와 탈락을 반복합니다.",
+    "suggest": "통과 판정을 pass_ok = bool(c['screen'].get('ok')) and (c['screen'].get('depth') or 0) >= DEPTH_MIN 으로 통일해 미달이면 else에서 버리고, else 분기에 st['pool'].pop(c['key'], None)을 추가하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/reports/daily10.py:57-67, 179 (KRX, KR_TITLE, KR_WORDS, examine)",
+    "issue": "토큰 0 코드 거르기의 오탐 위험이 큽니다. (1) KRX 정규식 (?<![\\d.,])A?\\d{6}... 는 차트·표의 YYYYMM(202501~202612)이나 문서번호·영숫자 뒤 6자리까지 모두 KRX 코드(+2점)로 잡습니다. (2) KR_TITLE의 K-(re.I, 단어 경계 없음)는 미국 매크로 리포트의 'K-shaped(K-자형)', '10-K-', 'SK-'까지 제목 국내용으로 바로 버립니다. (3) KR_WORDS가 '국내'와 '국내 증시'·'국내 기업'을 중복 가산하고 삼성전자·SK하이닉스·억원·조원을 포함해, 글로벌 HBM·반도체 밸류체인 리포트가 kr >= sc로 screen() 전에 잘릴 수 있습니다.",
+    "suggest": "KRX를 (?<![A-Za-z\\d.,-])(?:A\\d{6}|\\d{6}\\.K[SQ]|\\(\\d{6}\\))(?![A-Za-z\\d.,%]) 같이 종목코드 표기로 좁히고, KR_TITLE의 K-는 (?<![A-Za-z0-9])K-(?:증시|방산|뷰티|푸드|바이오|배터리|조선|콘텐츠|엔터)처럼 구체화하며, 코드 탈락 기준도 kr >= sc보다 여유를 두어(예: kr > sc * 1.5) 경계 리포트는 screen()에 넘기세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/reports/daily10.py:184-213, 494-503 (SYS_SCREEN, screen, main)",
+    "issue": "(1) SYS_SCREEN은 us_share가 '미국 단독'인지 '미국+글로벌'인지 설명하지 않는데, 코드는 focus=='global'이어도 us_share >= 50을 요구해 글로벌 원자재·공급망·매크로(예: focus=global, us_share=35, kr_share=10)가 탈락합니다. (2) 모델이 '60%'·'3.5'처럼 문자열·소수를 주면 int()에서 ValueError가 나 유료 API 결과를 버리고 코드 규칙으로 떨어집니다. (3) 일시적 API 오류로 코드 규칙(by='code')으로 폴백한 결과가 st['seen']에 영구 저장되고, US_T가 제목에 없는 글로벌 리포트는 PDF까지 os.remove로 삭제돼 복구 후 재판정이 불가능합니다.",
+    "suggest": "SYS_SCREEN에 us_share를 '미국·글로벌 비중'으로 명시하거나 focus=='global'일 때 us_share 문턱을 낮추고(예: >=30, kr_share<30), 숫자 파싱은 정규식/float로 안전하게 처리하며, by=='code' 폴백 결과는 PDF를 삭제하지 말고 st['seen']에 확정 저장하지 않아 다음 회차에 work 모델로 재판정되게 하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/reports/card.py:236-238, 287-305 (_e, put_doc)",
+    "issue": "(1) rclone copyto ... --drive-import-formats html은 HTML을 구글 문서로 가져오며 확장자가 바뀌기 때문에, --drive-allow-import-name-change 옵션이 없으면 rclone이 확장자 변경을 거부하며 실패할 수 있습니다(copyto 대신 copy 대상 폴더 지정이 안전). (2) tempfile.mkdtemp가 예외 시 정리되지 않고(finally/TemporaryDirectory 없음), open(...).write(...)에 with가 없어 rclone 실행 전 플러시·닫힘이 보장되지 않습니다. (3) _e(x)의 str(x or '')는 숫자 0·0.0이 들어오면 빈 문자열로 지워 버립니다.",
+    "suggest": "extra=['--drive-import-formats', 'html', '--drive-allow-import-name-change']를 넣고 실제 rclone 동작을 1회 검증(copyto가 .html을 남기거나 오류 내면 copy로 전환)하세요. with tempfile.TemporaryDirectory(prefix='doc-') as work: 와 with open(...) as fp: 를 쓰고, _e는 H.escape('' if x is None else str(x))로 바꾸세요.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/reports/card.py:48-61 (SYS_CARD)",
+    "issue": "4판에서 flow(4~7개×3~6문장), exhibits, assumptions, us_take가 추가되고 nums도 12~25개로 늘어 출력 토큰이 기존 3판 대비 2~3배 커집니다. diff에 없는 make_card()의 max_tokens가 기존 값(특히 think_budget 포함) 그대로면 JSON이 중간에 잘려 파싱 실패할 위험이 있습니다.",
+    "suggest": "make_card()가 CA.call에 넘기는 max_tokens가 think_budget을 제외하고도 최소 8,000 이상(포함 시 12,000 이상)인지 확인해 상향하세요.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/reports/daily10.py:46, 376-386 (AXIS_N, choose)",
+    "issue": "AXIS_N = 7 주석을 '관심 축 7할 · 그 밖 3할(4편이면 3·1)'로 바꿨지만 이번 diff에서 choose()의 축 배분 로직은 수정되지 않았습니다. choose()가 AXIS_N을 비율이 아닌 절대 편수(7)로 비교하고 있다면 --n 4일 때 관심 축 4편·그 밖 0편으로 뽑혀 3·1 규칙이 적용되지 않습니다.",
+    "suggest": "choose()에서 AXIS_N 사용처를 확인해 절대 편수 비교라면 round(n * AXIS_N / 10) 등 n 비례 계산으로 바꾸세요.",
+    "severity": "low",
+    "confidence": 60
+   },
+   {
+    "where": "core/claims/b-20261209-1925-논리글-검토반영.json, core/ops/done/b_inbox.jsonl, core/data/flow.json:14",
+    "issue": "20261209-1925-논리글-검토반영 일감이 inbox/done으로 옮겨지고 결과 문서까지 작성됐는데, claim 파일이 삭제되지 않고 남아 있으며 b_inbox.jsonl 완료 기록도 빠져 있습니다. 또한 flow.json 14줄 card.where에 여전히 '하루 10편'이 남아 있고 expect_cards_per_day가 3이라 4판 문턱으로 1~2편만 뽑히는 날 flow-check 경고가 날 수 있습니다.",
+    "suggest": "core/claims/b-20261209-1925-논리글-검토반영.json을 삭제하고 b_inbox.jsonl에 완료 줄을 추가하세요. flow.json의 reports 항목도 4판(최대 4편, expect_cards_per_day 1~2)에 맞춰 정리하세요.",
+    "severity": "low",
+    "confidence": 92
+   }
+  ]
+ }
+}
