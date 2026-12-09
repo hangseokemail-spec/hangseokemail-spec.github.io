@@ -1,0 +1,71 @@
+{
+ "id": "20261209-145016-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-145016-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T14:57:03+09:00",
+ "finished": "2026-12-09T14:59:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "손 숫자 차단을 전체 글 칸으로 넓히고 풍향계 늦은 값 반영에 numbind render를 연결한 방향은 타당하지만, checks.py selftest가 실제 balance.json 설정에 묶여 깨질 버그와 fresh_propagate.py의 numbind 실패 무시·_num 불일치 위험, 2026-12-09.json revisions 스키마 불일치를 손봐야 한다.",
+  "items": [
+   {
+    "where": "core/brief/tools/checks.py:539-546 (selftest)",
+    "issue": "selftest()가 mode='lock'으로 run()을 호출할 때 디스크의 실제 core/brief/balance.json을 읽는 nums_at_lock()에 의존한다. 전략실이 운영 중 nums_at_lock을 'warn'으로 바꾸는 순간 hot[0].meaning이 fail이 아니라 warn으로 빠져 selftest()가 실패하며, 정작 'warn' 분기 동작은 테스트되지 않는다.",
+    "suggest": "run()에 nums_at_lock 오버라이드 인자를 받거나 selftest() 안에서 nums_at_lock을 임시 패치해 balance.json과 독립적으로 실행하고, 'fail' 모드와 'warn' 모드(사실 칸은 여전히 실패, 사실 칸 밖은 경고, ch['nums']=='warn')를 둘 다 검증하도록 추가한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:248-257 (wind)",
+    "issue": "subprocess.run([..., nb, 'render', ...])가 r.returncode != 0을 검사하지 않고 timeout도 없으며, json.loads(r.stdout).get('changed', 0)에서 ValueError만 잡는다. render가 0이 아닌 코드로 실패하거나 JSON 에러 객체를 출력하면 조용히 rendered=0으로 넘어가고, stdout이 dict가 아닌 JSON(null·배열 등)이면 bp를 이미 디스크에 덮어쓴 상태에서 AttributeError로 중단되어 bp·cp·dbp가 어긋난다. 또한 cron의 비UTF-8 로캘에서 text=True만 쓰면 한글 --note/출력 인코딩 오류가 날 수 있다.",
+    "suggest": "subprocess.run에 timeout=30, encoding='utf-8', errors='replace'를 지정하고, r.returncode != 0 확인과 isinstance(data, dict) 검사를 추가한다. 실패 시 조용히 numbind_fields: 0으로 정상 종료하지 말고 log()에 오류 상태를 남기거나 실패를 명확히 알리며, 249줄과 284줄에서 bp를 두 번 쓰는 중복도 제거한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:248-288 (wind)",
+    "issue": "numbind render 직후 cm = rj(cp)를 다시 읽어 옛 글 치환(pairs)을 돌리고 wj(cp, cm)로 덮어쓰는데, late_fix.py와 달리 고친 칸을 다시 bind하지 않는다. 치환 순회가 새로 생긴 cm['_num'] 키를 건너뛰지 않으면 _num 메타데이터 자체가 깨질 수 있고, _num이 추적 중인 문장 안의 다른 숫자를 치환하면 이후 numbind render가 '사람이 고친 칸'으로 오인해 자동 갱신을 멈출 수 있다. 또한 dbp 갱신이 render 뒤(288줄)에 있고 자료 묶음(r:)은 재생성되지 않아 VIX에 연동된 r: 자리표는 갱신되지 않을 수 있다.",
+    "suggest": "cm 문자열 치환 순회에서 '_num' 등 메타 키와 이미 _num에 묶인 칸은 제외하거나, n_fix[0] > 0일 때 late_fix.py처럼 numbind bind를 다시 호출해 스냅샷을 맞춘다. numbind render가 dbp나 r: 파일을 참조하는지도 확인해 필요하면 dbp를 먼저 쓰거나 갱신 범위를 주석·로그에 명시한다.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/brief/editions/2026-12-09.json:17-20 (revisions[1])",
+    "issue": "바로 앞 revisions[0] 항목은 {\"at\": \"2026-12-09 14:30 KST\", \"by\": \"전략실\", \"why\": \"...\"} 구조인데, 새로 추가한 revisions[1]은 날짜·시간대 없는 \"at\": \"14:48\"과 \"by\" 누락, \"why\" 대신 \"what\" 키를 써서 같은 배열 안에서 스키마가 어긋난다. 화면이나 집계 스크립트가 r.why·r.by나 전체 날짜 형식의 r.at을 기대하면 빈 값/undefined 출력이나 파싱 오류가 날 수 있다.",
+    "suggest": "기존 항목과 동일하게 \"at\": \"2026-12-09 14:48 KST\", \"by\": \"B 실행기\", \"why\": \"...\" 형식으로 맞춘다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/checks.py:89-96 (nums_at_lock)",
+    "issue": "balance.json 읽기·JSON 파싱 예외(OSError, ValueError, AttributeError)를 모두 삼켜 조용히 'fail'을 반환하고, 'WARN' 같은 대소문자·오타 값도 경고 없이 'fail'로 떨어뜨린다. 08:20 잠금 직전에 08:30 마감을 지키려 스위치를 켰을 때 오타나 깨진 JSON 때문에 스위치가 먹지 않아도 원인이 드러나지 않는다.",
+    "suggest": "with open(...)을 쓰고 문자열은 .strip().lower()로 정규화하며, balance.json 파싱 실패나 None/'fail'/'warn' 외의 알 수 없는 값이 들어 있으면 경고(stderr 또는 warn 목록)를 남겨 운영자가 즉시 인지하게 한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/checks.py:453-454 (run)",
+    "issue": "nums_at_lock=='warn'(soft_ok=True)일 때 손 숫자(hw)뿐 아니라 숫자 못 채움(lw, 화면에 '[숫자 빠짐]'이나 미치환 ⟦⟧가 그대로 노출되는 오류)까지 warn으로 내려가 발행이 허용된다. 또한 ch['nums']에 기존('ok'|'fail')에 없던 'warn' 상태가 새로 생겨, 호출부가 ch['nums'] == 'ok'로 검사하고 있으면 warn도 실패로 오판할 수 있다.",
+    "suggest": "화면이 깨져 보이는 lw(숫자 못 채움)는 soft_ok와 무관하게 계속 fail로 유지하고 nums_at_lock='warn'은 손 숫자(hw)만 완화하도록 분리한다. lock.py 등 호출부에서 ch['nums'] == 'ok'를 엄격 비교하는 곳이 없는지도 확인한다.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "core/tools/fresh_propagate.py:248-281 (wind, dry 모드)",
+    "issue": "dry=True일 때 numbind render를 건너뛴 채 원래 cp에 옛 글 치환을 돌려 '자리표로 다시 채운 칸 0 · 글 고친 문장 N곳'을 출력하므로, 실제 실행 결과와 다른 수치가 표시된다.",
+    "suggest": "dry=True 출력에 '(dry 모드라 numbind render 생략)'을 명시하거나, numbind.py render에 --dry-run 옵션을 두어 실제 갱신 예정 칸 수를 그대로 보여 주게 한다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
