@@ -282,7 +282,13 @@ def _norm_card(c, ev=None):
     c['hits'] = clean_hits(c.get('hits'))
     c.setdefault('by', 'claude')
     _norm_brief(c, typed)
-    _norm_point(c, ev)
+    try:   # 뇌 로직 점 칸은 덧붙이는 칸 — 어떤 입력에서도 카드 넣기(아침 소화)를 멈추지 않는다(검수 brain4: inf lag·root=1 TypeError)
+        _norm_point(c, ev)
+    except Exception as e:  # noqa: BLE001
+        if isinstance(c.get('lead'), dict):
+            c['lead_drop'] = 'point-error'
+            c.pop('lead', None)
+        c.setdefault('_warn', []).append(f'point: {type(e).__name__}') if isinstance(c.get('_warn', []), list) else None
     return c
 
 
