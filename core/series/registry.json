@@ -6748,6 +6748,54 @@
    ],
    "history": "풀 90일 + 그림자 2026-12-09~",
    "note": "^VIX÷^VIX3M·^VIX9D÷^VIX·^VIX÷^VIX6M — 풍향계 그림자 seoks data/shadow/vix_term.jsonl. 12/3 시험 M1·M2 탈락(부호 반대)이라 표시·관찰만. 검증실 매달 심사 후보"
+  },
+  {
+   "id": "yf_est:<티커>:eps1y",
+   "stage": "관찰",
+   "src": "yf_est",
+   "unit": "달러/주",
+   "freq": "일(화~토 07:20)",
+   "axis": [
+    "earnings"
+   ],
+   "history": "2026-12-10부터 쌓음",
+   "note": "+1y 평균 EPS 추정(없으면 eps_trend current) — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. 협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py"
+  },
+  {
+   "id": "yf_est:<티커>:rev30",
+   "stage": "관찰",
+   "src": "yf_est",
+   "unit": "건",
+   "freq": "일(화~토 07:20)",
+   "axis": [
+    "earnings"
+   ],
+   "history": "2026-12-10부터 쌓음",
+   "note": "+1y EPS 30일 상향−하향 수정 건수 — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. 협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py"
+  },
+  {
+   "id": "yf_est:<티커>:sales1y",
+   "stage": "관찰",
+   "src": "yf_est",
+   "unit": "달러",
+   "freq": "일(화~토 07:20)",
+   "axis": [
+    "earnings"
+   ],
+   "history": "2026-12-10부터 쌓음",
+   "note": "+1y 평균 매출 추정(revenue_estimate) — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. 협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py"
+  },
+  {
+   "id": "yf_est:<티커>:tgt",
+   "stage": "관찰",
+   "src": "yf_est",
+   "unit": "달러",
+   "freq": "일(화~토 07:20)",
+   "axis": [
+    "earnings"
+   ],
+   "history": "2026-12-10부터 쌓음",
+   "note": "애널리스트 목표가 평균 — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. 협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py"
   }
  ]
 }

@@ -10,6 +10,13 @@ earnings_estimate(애널리스트 수·평균·낮음·높음·1년 전 EPS·증
 파생 칸(코드 계산, 칸마다 src·asof): fpe = 현재가 ÷ +1y 평균 EPS · egt = +1y 증가율(%) · rev30 = 30일 상향 − 하향(+1y) ·
 trend30_pct = +1y EPS 30일 전 대비 변화율(%) · tgt = 목표가 평균.
 
+이력(12/9 협의체 뇌 로직 최종안 6절 1번 — 추정치가 바뀐 날 = 시장이 알아챈 날의 하나): run마다 종목별 4계열을 공동 장부에
+덮어쓰지 않고 하루 한 줄씩 쌓는다(ledger.put_series — 서버 data/series/yf_est_<티커>_<칸>.csv, 날짜 = 받은 KST 날짜,
+known_at = 받은 시각, 같은 날 다시 받아 값이 같으면 건너뜀·다르면 rev+1, 날이 바뀌면 값이 같아도 날짜만 바뀐 새 줄).
+  yf_est:<티커>:eps1y  +1y 평균 EPS(없으면 eps_trend current) · yf_est:<티커>:rev30  30일 상향−하향(+1y)
+  yf_est:<티커>:sales1y  +1y 평균 매출 추정(revenue_estimate, 있을 때만) · yf_est:<티커>:tgt  목표가 평균
+읽기: ledger.get_series(['yf_est:NVDA:eps1y']) — 값이 바뀐 날짜를 보면 된다. 지면·화면 변화 없음.
+
 원칙(core/data/README.md): 서버가 한 번만 받아 풀에 넣고 앱은 이 파일만 읽는다. 그림자로 시작(mode: shadow).
 야후는 비공식 길이라(약관·429 위험, 제미나이 조사) 종목당 gap초 쉬고, 429·막힘이 3번 이어지면 그날은 멈추고 받은 것만 쓴다.
 yfinance가 없으면 파일을 건드리지 않고 정상 종료. 키 없음. 보유·비중과 무관.
@@ -111,6 +118,10 @@ def one(yf, t):
     r = {'eps_trend': frame(tk.eps_trend, ('current', '7daysAgo', '30daysAgo', '60daysAgo', '90daysAgo')),
          'eps_revisions': frame(tk.eps_revisions, ('upLast7days', 'upLast30days', 'downLast7days', 'downLast30days')),
          'earnings_estimate': frame(tk.earnings_estimate, ('numberOfAnalysts', 'avg', 'low', 'high', 'yearAgoEps', 'growth'))}
+    try:  # 매출 추정 — 같은 earningsTrend 응답에서 나옴(12/9 이력용, 없으면 빈 칸)
+        r['revenue_estimate'] = frame(tk.revenue_estimate, ('numberOfAnalysts', 'avg', 'low', 'high', 'growth'))
+    except Exception:  # noqa: BLE001
+        r['revenue_estimate'] = {}
     try:
         pt = tk.analyst_price_targets or {}
         r['price_targets'] = {k: clean(pt.get(k)) for k in ('current', 'mean', 'median', 'high', 'low') if pt.get(k) is not None}
@@ -128,6 +139,54 @@ def pool_px(tickers):
         return {t: (b[-1]['close'], b[-1]['date']) for t, b in got.items() if b}
     except Exception:  # noqa: BLE001
         return {}
+
+
+HIST = {'eps1y': ('달러/주', '+1y 평균 EPS 추정(없으면 eps_trend current)'),
+        'rev30': ('건', '+1y EPS 30일 상향−하향 수정 건수'),
+        'sales1y': ('달러', '+1y 평균 매출 추정(revenue_estimate)'),
+        'tgt': ('달러', '애널리스트 목표가 평균')}
+
+
+def hist_vals(r):
+    """종목 하나 → 이력 4칸 {eps1y, rev30, sales1y, tgt} (없는 칸은 빼고, 지어내지 않음)."""
+    ee = (r.get('earnings_estimate') or {}).get('+1y') or {}
+    tr = (r.get('eps_trend') or {}).get('+1y') or {}
+    se = (r.get('revenue_estimate') or {}).get('+1y') or {}
+    d = r.get('derived') or {}
+    v = {'eps1y': ee.get('avg') if ee.get('avg') is not None else tr.get('current'),
+         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': d.get('tgt')}
+    return {k: x for k, x in v.items() if x is not None}
+
+
+def hist(hub, data, at=None):
+    """공동 장부에 하루 한 줄씩(덮어쓰기 금지). 더한 줄 수. 장부 오류는 수집 파일을 막지 않는다."""
+    at = at or now_kst()
+    day, known = at.strftime('%Y-%m-%d'), at.replace(microsecond=0).isoformat()
+    try:
+        sys.path.insert(0, HERE)
+        import ledger
+    except Exception as e:  # noqa: BLE001
+        print(f'이력: 장부 못 엶 — {type(e).__name__}')
+        return 0
+    n = 0
+    for t, r in data.items():
+        for k, x in hist_vals(r).items():
+            try:
+                n += ledger.put_series(f'yf_est:{t}:{k}', [{'date': day, 'value': x, 'known_at': known, 'src': 'yf_est'}])
+            except Exception as e:  # noqa: BLE001
+                print(f'이력 {t}:{k} 실패 — {type(e).__name__}')
+    try:  # 등록부 — 없을 때만(있으면 파일을 건드리지 않음)
+        reg = json.load(open(os.path.join(hub, 'core', 'series', 'registry.json'), encoding='utf-8'))
+        have = {x.get('id') for x in reg.get('series') or []}
+        for k, (unit, what) in HIST.items():
+            sid = f'yf_est:<티커>:{k}'
+            if sid not in have:
+                ledger.register(sid, src='yf_est', unit=unit, freq='일(화~토 07:20)', axis=['earnings'], history='2026-12-10부터 쌓음',
+                                note=f'{what} — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. '
+                                     '협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py')
+    except Exception as e:  # noqa: BLE001
+        print(f'이력 등록부 실패 — {type(e).__name__}')
+    return n
 
 
 def run(hub, mx=140, gap=3.0, tickers=None):
@@ -171,7 +230,8 @@ def run(hub, mx=140, gap=3.0, tickers=None):
            'egt=+1y 증가율 %, rev30=30일 상향−하향, trend30_pct=+1y EPS 30일 변화율 %, tgt=목표가 평균). 원천을 직접 부르지 말고 이 파일을 읽는다.',
            'count': len(data), 'want': len(syms), 'fail': fail[:40], 'data': data}
     jsave(os.path.join(hub, 'core', 'data', 'yf_est.json'), out)
-    print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)}')
+    nh = hist(hub, data)
+    print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)} · 이력 {nh}줄')
     return 0
 
 
@@ -211,6 +271,29 @@ def selftest():
     assert d == {'fpe': 40.0, 'egt': 25.0, 'rev30': 5, 'trend30_pct': 25.0, 'tgt': 250.0, 'n': 40}, d
     assert derive({}, 100.0) == {}
     assert ysym('BRK.B') == 'BRK-B' and ysym('005930.KS') == '005930.KS'
+    r['derived'] = d
+    r['revenue_estimate'] = {'+1y': {'avg': 1.0e9}}
+    assert hist_vals(r) == {'eps1y': 5.0, 'rev30': 5, 'sales1y': 1.0e9, 'tgt': 250.0}, hist_vals(r)
+    assert hist_vals({'eps_trend': {'+1y': {'current': 3.0}}}) == {'eps1y': 3.0}
+    import tempfile
+    sys.path.insert(0, HERE)
+    import ledger
+    with tempfile.TemporaryDirectory() as tmp:
+        old = os.environ.get('SEOKS_DATA_DIR')
+        os.environ['SEOKS_DATA_DIR'] = tmp
+        hub_reg = os.path.join(tmp, 'hub', 'core', 'series')
+        os.makedirs(hub_reg)
+        json.dump({'series': [{'id': f'yf_est:<티커>:{k}'} for k in HIST]}, open(os.path.join(hub_reg, 'registry.json'), 'w'))
+        t1 = dt.datetime(2026, 12, 10, 7, 20, tzinfo=dt.timezone(dt.timedelta(hours=9)))
+        a = hist(os.path.join(tmp, 'hub'), {'ZZZ': r}, t1)
+        b = hist(os.path.join(tmp, 'hub'), {'ZZZ': r}, t1)            # 같은 날 같은 값 → 건너뜀
+        c = hist(os.path.join(tmp, 'hub'), {'ZZZ': r}, t1 + dt.timedelta(days=1))  # 다음 날 같은 값 → 날짜만 새 줄
+        g = ledger.get_series(['yf_est:ZZZ:eps1y'])['yf_est:ZZZ:eps1y']
+        if old is None:
+            os.environ.pop('SEOKS_DATA_DIR')
+        else:
+            os.environ['SEOKS_DATA_DIR'] = old
+    assert (a, b, c) == (4, 0, 4) and [x['date'] for x in g] == ['2026-12-10', '2026-12-11'], (a, b, c, g)
     print('yf_est selftest 통과')
     return 0
 
