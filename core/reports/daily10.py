@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """하루 1~4편 — 20쪽 이상, 미국·글로벌을 설명하는 리포트만 받는다(주문 O-hq-리포트10, 2026-12-08 19:01 석스님 · 4판 12/9 19:13).
 
+  6판(12/9 19:49 석스님): "소넷이 목차만 보고 버릴것과 남길것에 대한 1차 선별 … 전체 페이지수도 기록 … 버릴건 다른 폴더 … 페이지 긴것과 차례 내용이 괜찮은걸
+   우선적으로 1~3개 제미나이에게" → 판정은 표지+목차(약 4천 자, 앞 3쪽 7천 자에서 줄임), 쪽수 가중 키움, 하루 1~3편, 드라이브 이름에 '(N쪽)'.
   5판(12/9 19:29·19:30 석스님): "리포트는 사실 하루에 1개 읽는것도 어려운데.. 2개 보는것도 대단" → 하루 1~2편(둘째 편은 깊이 4↑일 때만).
    "탈락한거는 바로 다른 폴더로 옮기고.. 남아 있는건 앞으로 읽어야 할것,, 선정되지 않은것들만 남게 해줘. 나도 가끔씩 들어가서 볼 수 있게"
    → 리포트함 바로 아래 = 선별 통과·아직 안 고른 대기열만 / 고른 것 = '브리프 선정 리포트' 폴더(해설 문서 옆에) / 국내용·얕음·기한 지남 = '탈락' 폴더.
@@ -203,13 +205,26 @@ def examine(path, meta, sp):
     return c
 
 
-SYS_SCREEN = """너는 증권사 리포트의 앞 몇 쪽만 보고 '미국 주식 투자자가 끝까지 읽을 가치가 있나'를 가르는 1차 선별자다.
+TOC_RE = re.compile(r'목\s*차|차\s*례|Contents|CONTENTS|Table of Contents|Index|INDEX')
+
+
+def toc_text(path):
+    """12/9 19:49 석스님 "목차보면 대략적으로 어떤 건지 알 수 있으니까" — 표지 첫머리 + 목차 쪽만(약 4천 자). 목차가 없으면 앞 2쪽."""
+    pages = pdf_text(path, last=6).split('\f')
+    cover = (pages[0] if pages else '').strip()[:1200]
+    toc = next((pg for pg in pages[1:6] if TOC_RE.search(pg[:600])), '')
+    if toc:
+        return f"[표지]\n{cover}\n\n[목차]\n{toc.strip()[:3000]}", True
+    return '[앞 2쪽]\n' + '\n'.join(pg.strip() for pg in pages[:2])[:3800], False
+
+
+SYS_SCREEN = """너는 증권사 리포트의 표지와 목차(없으면 앞 2쪽)만 보고 '미국 주식 투자자가 끝까지 읽을 가치가 있나'를 가르는 1차 선별자다.
 독자는 미국 주식에 투자한다. 한국 시장·한국 기업이 주인공인 리포트는 아무리 좋아도 쓸 데가 없다(미국 이야기가 배경으로만 나오면 국내용).
 미국 기업·미국 시장·글로벌 산업 구조(밸류체인·수요·공급·정책)를 설명하면 글로벌용이다. 한국 기업이 나와도 글로벌 산업을 설명하는 데 쓰이면 글로벌용.
 JSON 하나만 답한다:
 {"focus":"us|global|kr|other","us_share":0~100,"kr_share":0~100,
  "kind":"인뎁스|연간전망|산업분석|전략|주간|기업|자산배분|기타",
- "depth":1~5,   // 5=자체 조사·수치로 쌓은 논리가 길게 이어짐, 3=정리 위주지만 이 리포트만의 주장과 수치가 있음, 1=시황 나열·목차뿐
+ "depth":1~5,   // 목차의 짜임으로 판단 — 5=한 주제를 여러 장(章)에 걸쳐 자체 조사·수치로 깊게 파고듦, 3=정리 위주지만 이 리포트만의 주장이 보임, 1=시황·종목 나열
  "why":"한 문장"}"""
 
 
@@ -221,14 +236,16 @@ def screen(c, head):
         r = jload(os.path.join(HUB, 'core', 'models', 'roles.json'), {})
         model = ((r.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
         m = CA.Meter('report-screen', c.get('key'))
-        src = f"[제목] {c.get('title')}\n[증권사] {c.get('broker')} · {c.get('cat')} · {c.get('pages')}쪽\n\n[앞 3쪽]\n{(head or '')[:7000]}"
+        body, has_toc = toc_text(c['path']) if c.get('path') and os.path.exists(c['path']) else ((head or '')[:3800], False)
+        src = f"[제목] {c.get('title')}\n[증권사] {c.get('broker')} · {c.get('cat')} · 전체 {c.get('pages')}쪽\n\n{body}"
         raw = CA.call(m, 'screen', model, [SYS_SCREEN], [src, 'JSON 하나.'], max_tokens=3000, think_budget=1024)
         j = CA.parse_json(raw) or {}
         save_cost(m, c.get('key'))
         if j.get('focus'):
             ok = j['focus'] in ('us', 'global') and (c.get('global') or int(j.get('us_share') or 0) >= 50) and int(j.get('kr_share') or 0) < 40
             return {'by': 'work', 'ok': ok, 'focus': j.get('focus'), 'us_share': j.get('us_share'), 'kr_share': j.get('kr_share'),
-                    'kind': j.get('kind'), 'depth': int(j.get('depth') or 3), 'why': str(j.get('why') or '')[:140]}
+                    'kind': j.get('kind'), 'depth': int(j.get('depth') or 3), 'why': str(j.get('why') or '')[:140], 'toc': has_toc,
+                    'pages': c.get('pages')}
     except (Exception, SystemExit) as e:  # noqa: BLE001 — 키 없음(SystemExit)도 코드 규칙으로
         print('  판정 실패(코드 규칙으로)', c.get('key'), type(e).__name__)
     ok = bool(c.get('global')) or (c.get('kr', 0) * 2 <= c.get('us', 0) and bool(US_T.search(c.get('title') or '')))
@@ -399,7 +416,7 @@ def rank(c, recent=None):
     sc = c.get('screen') or {}
     depth = (sc.get('depth') or 3) - 3                      # 4판: 판정 깊이(1~5)를 질 점수에 — 인뎁스·연간전망이 앞으로
     weekly = 0.8 if re.search(r'Weekly|위클리|주간|Monthly|월간', str(c.get('title') or ''), re.I) else 0.0
-    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 80) / 80 * 1.5 + (1.5 if c.get('speakers') else 0) + rec * 2 + div
+    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 100) / 100 * 2.5 + (1.5 if c.get('speakers') else 0) + rec * 2 + div
             + depth * 1.2 - weekly + (c.get('learned') or 0), str(c.get('date', '')))
 
 
@@ -428,8 +445,8 @@ def choose(cands, n, recent=None):
         by_b[b] = by_b.get(b, 0) + 1
         by_a[c['axis']] = by_a.get(c['axis'], 0) + 1
 
-    n_axis = round(n * AXIS_N / 10) if n > 2 else 0   # 5판: 2편 이하면 축 몫 없이 질 순서(다양성은 증권사 가산만)
-    quotas = (('axis', n_axis), ('other', n - n_axis)) if n > 2 else ()
+    n_axis = round(n * AXIS_N / 10) if n > 3 else 0   # 5판: 2편 이하면 축 몫 없이 질 순서(다양성은 증권사 가산만)
+    quotas = (('axis', n_axis), ('other', n - n_axis)) if n > 3 else ()
     for quota, k in quotas:
         for c in cands:
             if sum(1 for p in picks if (p['axis'] != 'other') == (quota == 'axis')) >= k:
@@ -455,7 +472,7 @@ def pick_id(c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', default='.')
-    ap.add_argument('--n', type=int, default=2)   # 5판: 하루 1~2편
+    ap.add_argument('--n', type=int, default=3)   # 6판(12/9 19:49): 하루 1~3편 — 둘째·셋째는 깊이 4↑
     ap.add_argument('--days', type=int, default=2)
     ap.add_argument('--no-naver', action='store_true')
     ap.add_argument('--no-hk', action='store_true')
@@ -573,7 +590,7 @@ def main():
                 if dname and not str(dname).startswith('dup:') and str(dname) not in ('None', '') and '/' not in str(dname):
                     dname = drive.move_in_box(a.ledger, str(dname), drive.PICK_DIR) or dname
                 elif not dname or str(dname).startswith('dup:') or str(dname) in ('None', ''):
-                    dname = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '하루 1~2편',
+                    dname = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), f"{c.get('title')} ({c.get('pages')}쪽)"), '하루 1~2편',
                                     key=c['key'], meta={'broker': c.get('broker', ''), 'pages': c['pages'], 'us': c['us'], 'pick': pid},
                                     folder=drive.PICK_DIR) or dname
             except Exception as e:  # noqa: BLE001
@@ -595,7 +612,7 @@ def main():
             dn = str(c.get('drive') or '')
             if not dn or dn.startswith('dup:') or dn == 'None':
                 try:
-                    c['drive'] = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '대기열',
+                    c['drive'] = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), f"{c.get('title')} ({c.get('pages')}쪽)"), '대기열',
                                          key=k, meta={'broker': c.get('broker', ''), 'pages': c.get('pages'), 'us': c.get('us')}) or c.get('drive')
                 except Exception as e:  # noqa: BLE001
                     print('대기열 올리기 실패', k, type(e).__name__)
@@ -606,7 +623,7 @@ def main():
                 if dn and not dn.startswith('dup:') and dn != 'None' and '/' not in dn:
                     ok = drive.move_in_box(a.ledger, dn, drive.DROP_DIR)
                 elif c.get('path') and os.path.exists(c['path']):
-                    ok = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '탈락', key=c.get('key'),
+                    ok = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), f"{c.get('title')} ({c.get('pages')}쪽)"), '탈락', key=c.get('key'),
                                  meta={'why': c.get('why'), 'pages': c.get('pages'), 'us': c.get('us'), 'kr': c.get('kr')}, folder=drive.DROP_DIR)
                 else:
                     ok = None

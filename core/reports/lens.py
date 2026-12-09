@@ -94,7 +94,7 @@ def deep_today(ledger, cards):
         if not picks:
             continue
         out = []
-        for r in picks[:2]:
+        for r in picks[:3]:
             c = cards[r['id']]
             nums = c.get('nums') or []
             out.append({'id': c['id'], 'src': f"{c.get('broker') or '증권사 미상'} · {c.get('title')}", 'date': c.get('date'), 'pages': c.get('pages'),
