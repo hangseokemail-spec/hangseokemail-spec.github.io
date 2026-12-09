@@ -1,0 +1,35 @@
+{
+ "id": "20261209-212503-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-212503-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T21:33:13+09:00",
+ "finished": "2026-12-09T21:34:18+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "미국 마감 시간(16:00)과 일광절약시간제를 고려한 뉴욕 시간 변환 및 맥락 분리 로직이 훌륭합니다. 다만 데이터가 없거나 초기화되지 않아 None이 반환될 수 있는 경계 조건에서 TypeError가 발생할 위험이 있어 방어적 코드를 제안합니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py, sel_ctx 함수 내부 (x = Ctx(...) 부분)",
+    "issue": "base.hot_thr 값이 None일 경우 set(None)이 호출되어 TypeError('NoneType' object is not iterable)가 발생하며 실패할 수 있습니다.",
+    "suggest": "set(base.hot_thr or [])로 변경하여 None일 때 빈 집합으로 안전하게 초기화되도록 수정하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/importance.py, sel_ctx 함수 내부 (closes, eps, series, history 래퍼 함수)",
+    "issue": "base._closes(sym) 등의 호출 결과가 None일 경우(예: 해당 종목/계열 데이터가 없을 때), for 루프에서 언패킹 시 TypeError가 발생할 수 있습니다.",
+    "suggest": "[(d, v) for d, v in ((base._closes(sym) or []) if base._closes else []) if ...] 와 같이 호출 결과에 or []를 추가하여 None 반환 시 빈 리스트로 안전하게 순회하도록 변경하세요. (eps, series, history 함수에도 동일하게 적용)",
+    "severity": "mid",
+    "confidence": 85
+   }
+  ]
+ }
+}
