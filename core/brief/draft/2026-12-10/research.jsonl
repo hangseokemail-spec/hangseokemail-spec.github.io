@@ -5,3 +5,11 @@
 {"hot":2,"q":"엔비디아 10-Q 제출 여부","url":"https://www.bloomberg.com/news/articles/2026-12-09/nvidia-files-latest-quarterly-report-before-final-sec-deadline","seat":"축-semi","at":"07:00"}
 {"hot":2,"q":"엔비디아 10-Q 본문(내부통제·재분류) — 열기 실패","url":"https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm","seat":"축-semi","at":"07:02"}
 {"hot":2,"q":"엔비디아 10-Q 제출 뒤 보도","url":"https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html","seat":"축-semi","at":"07:08"}
+{"seat":"분석-B","q":"마이크론 12/9(미국) +11% 상승 원인","url":null,"result":"못 찾음(검색 결과가 12/2·12/3 장기계약 기사뿐) — 원인 미확인으로 메모에 적음","at":"07:22"}
+{"seat":"분석-B","q":"브로드컴 실적 뒤 시간외 주가 반응","url":null,"result":"결과가 2025년 기사와 섞여 날짜 확인 불가 — 미확인으로 둠","at":"07:23"}
+{"seat":"분석-B","q":"마이크론 12/9 급등·연준 결정일 메모리주 동반 상승 원인(2차)","url":null,"result":"못 찾음 — 항목당 3회 중 2회 쓰고 멈춤","at":"07:24"}
+{"item":"변방2-BOJ회의","q":"Bank of Japan December 2026 policy meeting date rate hike yen 161","url":"https://www.fxstreet.com/news/boj-tells-japan-government-it-plans-to-raise-rate-to-15-next-week-kyodo-news-202612062357","seat":"분석-C","at":"07:09"}
+{"item":"변방2-BOJ회의","q":"BoJ rate decision December 2026 date time hike to 1.5% preview","url":"https://admiralmarkets.com/analytics/traders-blog/boj-rate-decision-december-2026-preview","seat":"분석-C","at":"07:10"}
+{"q":"GDPNow 12/9 하향(3.10→1.61) 원인 — 검색","url":"https://www.atlantafed.org/en/research-and-data/data/gdpnow","seat":"분석-A","at":"07:08"}
+{"q":"GDPNow 12/9 갱신 원문 — 1.5%, 항목별 원인 문단 없음","url":"https://www.atlantafed.org/en/research-and-data/data/gdpnow","seat":"분석-A","at":"07:09"}
+{"q":"GDPNow 12/9 하향과 10월 무역적자 연결 — 검색, 확인 못 함","url":"https://continuumeconomics.com/a/375138bc/us-q4-gdp-now-seen-at-31-rather-than-36-after-wider-november-trade-deficit","seat":"분석-A","at":"07:09"}
