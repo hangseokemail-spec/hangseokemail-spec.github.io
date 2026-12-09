@@ -1,0 +1,14 @@
+{
+ "id": "20261209-mt-code-hydrogen-high",
+ "to": "gemini",
+ "title": "모델 시험 20261209-mt — 코드 검토(버그 심은 diff) · gemini-4-hydrogen-high",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "trial": "20261209-mt",
+ "started": "2026-12-09T09:43:18+09:00",
+ "finished": "2026-12-09T09:43:34+09:00",
+ "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
