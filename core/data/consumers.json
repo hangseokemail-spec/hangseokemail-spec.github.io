@@ -379,8 +379,9 @@
       "needs": "매크로 4개(macro_db) 종가. 지수는 지금 네이버(.INX 등)·10년물은 FRED DGS10 — 출처를 바꾸면 R 바늘이 흔들리므로 그림자 비교 뒤 WEIGHTS.md 순서로만(O-seoks-지표기준과 함께)",
       "live_min": 0,
       "max_age": {"daily": "4일(24시간 상품) / 마지막 미국 거래일(지수)"},
-      "mode": "shadow",
-      "adapter": "seoks scripts/macro_db.py fetch(sym) → get_daily"
+      "mode": "pool",
+      "switched": "2026-12-09 B 실행기(O-hq-공동시세풀-2, seoks ca2012e) — 매크로 4개(KRW=X·CL=F·GC=F·BTC-USD)만. 그림자 12/5·12/8 diff 0(12/8 KRW=X 날짜 차이는 앱이 장중 봉을 더 받은 것 — 24시간 상품 시각 차이)",
+      "adapter": "seoks scripts/macro_db.py fetch_pool(sym) → get_daily(app='wind', allow_fetch=False), 풀 없음·stale·처음 쌓기면 fetch(sym) 야후 직접"
     }
   }
 }
