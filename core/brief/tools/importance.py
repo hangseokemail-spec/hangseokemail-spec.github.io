@@ -59,13 +59,19 @@ def S_term(c, rooms=None):
 
 
 def V_term(c):
-    v = c.get('view')
-    if v is None:
-        v = c.get('view_hint')
-    try:
-        return max(0.0, min(1.0, float(v) / 3)) if v is not None else None
-    except (TypeError, ValueError):
+    # 카드 맨 위 'view'는 옛 칸(의견·목표가 변화 글자, 기본 '')과 이름이 같다 — 0~3 숫자만 논리 점수로 읽는다(B 검수 12/9)
+    def num(x):
+        if isinstance(x, bool):
+            return None
+        if isinstance(x, (int, float)) and 0 <= x <= 3:
+            return float(x)
+        if isinstance(x, str) and x.strip() in ('0', '1', '2', '3'):
+            return float(x.strip())
         return None
+    v = num(c.get('view'))
+    if v is None:
+        v = num(c.get('view_hint'))
+    return v / 3 if v is not None else None
 AXIS_ETF = {'ai': ['QQQ'], 'semi': ['SMH'], 'cyber': ['CIBR', 'HACK']}
 BENCH = 'SPY'
 NEWS_KINDS = ('news', 'x', 'telegram', 'hankyung')
@@ -1465,6 +1471,7 @@ def selftest():
     v3, v0 = compute_one(ctx, dict(q, id='v3', view=3)), compute_one(ctx, dict(q, id='v0', view=0))
     assert v3['I'] > v0['I'] and v3['V'] == 1.0 and v0['V'] == 0.0, (v3['I'], v0['I'])
     assert 'V' in a['miss'] and a['V'] is None                                 # view 없으면 빠진 항(재분배)
+    assert compute_one(ctx, dict(q, id='vs', view='상향'))['V'] is None and compute_one(ctx, dict(q, id='ve', view=''))['V'] is None   # 옛 글자 칸
     vh = compute_one(ctx, dict(q, id='vh', view_hint=2))
     assert abs(vh['V'] - 2 / 3) < 1e-3
     for base_c in (q, br):

@@ -720,9 +720,9 @@ def selftest():
     root = tempfile.mkdtemp(prefix='brainst-')
     try:
         eds, now, ed = _mk_hub(root)
-        _save(os.path.join(eds, '2026-12-10.json'), ed('2026-12-10', text='조용한 선행'))
-        P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=1))
-        g = guard(P, '2026-12-10')
+        _save(os.path.join(eds, '2026-12-09.json'), ed('2026-12-09', text='조용한 선행'))   # 적용 12/10로 당김(12/9 18:41) — 적용일 전 = 12/9
+        P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=2))
+        g = guard(P, '2026-12-09')
         assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
         assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown'
         # 하루 지표 — 장부 없으면 M1 등은 null+까닭, M5는 m5.json, M9 건수

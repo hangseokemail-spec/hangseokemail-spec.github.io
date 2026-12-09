@@ -301,8 +301,13 @@ SIGN_ALIAS = {'+': '+', '-': '-', '양': '+', '음': '-', 'pos': '+', 'neg': '-'
 LEAD_CUE_RE = re.compile(r'→|->|앞서|선행|뒤따|뒤이어|이어(?:지|진|져)|따라\s?(?:오|움직)|끌어|이끌|밀어\s?올|반영되|전이|파급|시차|후행|'
                          r'(?:개월|달|분기|주|일|년)\s?(?:뒤|후)|leads?\b|lead(?:s|ing)?\s+to|ahead of|precede|follow(?:s|ed)?\b|drives?\b|pass(?:es)?\s+through|\blag(?:s|ged)?\b',
                          re.I)
+# 12/9 판정 1-②: 부정문('선행하지 않는다'·'앞서지 않는다'·'이어지지 않' …)은 앞뒤 주장이 아님 — lead로 통과시키지 않음
+LEAD_NEG_RE = re.compile(r'(?:앞서|선행하|뒤따르|뒤따라|이어지|이어져|따라오|따라 움직이|전이되|파급되|반영되|후행하)\S{0,2}\s?(?:지\s?(?:않|못|도 않)|는\s?(?:것은|건)\s?아니)|'
+                         r'(?:앞서|선행|이어|뒤따|전이|파급)\S{0,3}\s?(?:없|아니)|'
+                         r"\b(?:does|do|did)\s?n[o']t\s+(?:lead|precede|drive|follow)|\bnot\s+(?:lead|precede|drive)|\bno\s+lead", re.I)
 # 우리 산출물·모델 글(되먹임 금지 — taint=1). src_key·url·by에서 찾는다.
-TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|석스|seokonomy|석코노미|'
+# 12/9 판정 1-④(brain4 검수): '석스'·'seoks'는 낱말로만 — '카리스석스'(석스님 개인 방, 사람 글) 같은 이름 안 글자는 오탐
+TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|(?<![가-힣A-Za-z])석스(?![가-힣]*님)(?=\s|$|[^가-힣]|\s?브리프|\s?가판대)|\bseoks\b|seokonomy|석코노미|'
                       r'^(?:brief|bridge|paper|wind|seoks|model|ai|gpt|gemini|claude|llm)[:/]|:(?:gpt|gemini|claude|chatgpt)$|chatgpt\.com|perplexity\.ai', re.I)
 
 
@@ -357,20 +362,34 @@ def check_lead(c):
     text = ' '.join(str(x or '') for x in (c.get('claim'), c.get('title'), ld.get('quote'), ld.get('why')))
     if not LEAD_CUE_RE.search(text):
         return None, '원문에 앞뒤 주장 표지 없음'
+    if LEAD_NEG_RE.search(text):
+        return None, '부정문 — 앞뒤 주장이 아님'
     out = {'from': fr[:80], 'to': to[:80], 'sign': sg, 'lag': ld.get('lag'), 'lag_d': lag_d}
     if ld.get('quote'):
         out['quote'] = str(ld['quote'])[:200]
     return out, None
 
 
+# 12/9 판정 1-③: 플랫폼 주소는 도메인이 아니라 채널·작성자 단위로 뿌리(t.me/<방>·youtube.com/@<채널>·x.com/<계정>·blog.naver.com/<id> …)
+PLATFORM_HOSTS = {'t.me', 'telegram.me', 'youtube.com', 'youtu.be', 'x.com', 'twitter.com', 'blog.naver.com', 'medium.com', 'substack.com',
+                  'facebook.com', 'instagram.com', 'threads.net', 'tiktok.com', 'brunch.co.kr', 'tistory.com', 'cafe.naver.com', 'post.naver.com', 'linkedin.com'}
+
+
 def _root_norm(x):
-    """원천 하나 → 뿌리 키. url은 도메인(www 뺌), src_key는 '종류:누구'까지(글 번호 뺌)."""
+    """원천 하나 → 뿌리 키. url은 도메인(www 뺌, 플랫폼은 도메인/채널), src_key는 '종류:누구'까지(글 번호 뺌)."""
     s = str(x or '').strip()
     if not s:
         return None
-    m = re.match(r'^[a-z]+://(?:www\.|m\.)?([^/:?#]+)', s, re.I)
+    m = re.match(r'^[a-z]+://(?:www\.|m\.)?([^/:?#]+)(?::\d+)?(/[^?#]*)?', s, re.I)
     if m:
-        return m.group(1).lower()
+        host = m.group(1).lower()
+        if host in PLATFORM_HOSTS:
+            segs = [x for x in (m.group(2) or '').split('/') if x]
+            if segs and segs[0].lower() in ('s', 'c', 'channel', 'user', 'in', 'company') and len(segs) > 1:   # t.me/s/<방>·youtube /channel/<id>
+                segs = segs[1:]
+            if segs and host not in ('youtu.be',):
+                return f'{host}/{segs[0].lower()}'
+        return host
     parts = s.split(':')
     return ':'.join(parts[:2]).lower() if len(parts) > 1 else s.lower()
 
@@ -386,7 +405,14 @@ def root_of(c, ev=None):
     orig = c.get('orig') or c.get('repost_of') or m.get('orig') or m.get('repost_of') or m.get('via_orig')
     if orig:
         raw.append(orig)          # 옮긴 글 — 원 출처 한 뿌리
-    elif not raw:
+    alias = {}   # 12/9 판정 1-①: 같은 발행처 두 뿌리는 하나로 — 한 원천 칸에 src_key와 url이 같이 있으면 그 도메인은 src_key 뿌리로 묶음
+    if not orig and not given:
+        for x in c.get('src') or []:
+            if isinstance(x, dict) and x.get('src_key') and x.get('url'):
+                d, k = _root_norm(x['url']), _root_norm(x['src_key'])
+                if d and k:
+                    alias.setdefault(d, k)
+    if not orig and not raw:
         for x in c.get('src') or []:
             if isinstance(x, dict):
                 raw.append(x.get('src_key') or x.get('url') or x.get('name'))
@@ -395,6 +421,7 @@ def root_of(c, ev=None):
     keep = []
     for x in raw:
         k = _root_norm(x)
+        k = alias.get(k, k)
         if k and k not in keep:
             keep.append(k)
     return keep
@@ -426,7 +453,11 @@ def _norm_point(c, ev=None):
             c.setdefault('_warn', []).append(f'lead 버림: {why}')
     c['root'] = root_of(c, ev)
     c['taint'] = taint_of(c, ev)
-    c.setdefault('ts_pub', ev.get('ts_pub') or ev.get('published') or ev.get('pub_at') or c.get('known_at'))
+    # 12/9 판정 1-⑤: ts_pub 빈 값은 막지 않고 '시각 모름'(None + ts_unknown) — 시기 판정에서만 뺀다
+    tp = c.get('ts_pub') or ev.get('ts_pub') or ev.get('published') or ev.get('pub_at') or c.get('known_at')
+    c['ts_pub'] = tp if tp not in ('', None) else None
+    if c['ts_pub'] is None:
+        c['ts_unknown'] = True
     c.setdefault('ver', PT_VER)
     return c
 
@@ -872,7 +903,7 @@ def _selftest_point():
             'src': [{'src_key': 'news:갑일보', 'url': 'https://www.gap.co.kr/a/1'}, {'src_key': 'news:갑일보:2'}, {'url': 'https://gap.co.kr/b/2'}]}
     ok = _norm_card(dict(base, lead={'from': 'dram:spot', 'to': 'dram:contract', 'sign': '양', 'lag': '1분기'}))
     assert ok['lead'] == {'from': 'dram:spot', 'to': 'dram:contract', 'sign': '+', 'lag': '1분기', 'lag_d': 91}, ok.get('lead')
-    assert ok['root'] == ['news:갑일보', 'gap.co.kr'] and ok['taint'] == 0 and ok['ts_pub'] == base['known_at'] and ok['ver'] == PT_VER, ok['root']
+    assert ok['root'] == ['news:갑일보'] and ok['taint'] == 0 and ok['ts_pub'] == base['known_at'] and ok['ver'] == PT_VER, ok['root']
     for bad, why in ((dict(base, lead={'from': 'a', 'to': 'b', 'sign': '+', 'lag': '6개월'}), '상한'),
                      (dict(base, lead={'from': 'a', 'to': 'a', 'sign': '+'}), '같음'),
                      (dict(base, lead={'from': 'a', 'to': 'b', 'sign': '?'}), 'sign'),
@@ -891,6 +922,20 @@ def _selftest_point():
     assert _norm_card(dict(base, src=[{'src_key': 'x:gemini'}]))['taint'] == 1
     assert _norm_card(dict(base, src=[{'src_key': 'news:paper-times'}]))['taint'] == 0
     assert lag_to_days('6주') == 42 and lag_to_days('2개월') == 61 and lag_to_days(None) is None
+    # 12/9 판정 1번(brain4 두 동료 검수 남은 다섯)
+    one = _norm_card(dict(base, src=[{'src_key': 'news:갑일보', 'url': 'https://www.gap.co.kr/a/1'}, {'url': 'https://gap.co.kr/b/2'}]))
+    assert one['root'] == ['news:갑일보'], one['root']                                     # ① 같은 발행처 두 뿌리 → 하나
+    for neg in ('현물값 하락이 계약값에 선행하지 않는다', '재고는 가격에 앞서지 않는다', '수주가 매출로 이어지지 않는다', 'spot does not lead contract'):
+        x = _norm_card(dict(base, claim=neg, lead={'from': 'a', 'to': 'b', 'sign': '+'}))
+        assert 'lead' not in x and '부정문' in x['lead_drop'], (neg, x.get('lead_drop'))   # ② 부정문은 lead 아님
+    assert _norm_card(dict(base, claim='현물값 하락이 계약값에 선행한다', lead={'from': 'a', 'to': 'b', 'sign': '+'}))['lead']['from'] == 'a'
+    pf = _norm_card(dict(base, src=[{'url': 'https://t.me/lupin/123'}, {'url': 'https://t.me/s/somong/9'}, {'url': 'https://www.youtube.com/@abc/videos'},
+                                    {'url': 'https://x.com/someone/status/1'}, {'url': 'https://blog.naver.com/kim/2233'}]))
+    assert pf['root'] == ['t.me/lupin', 't.me/somong', 'youtube.com/@abc', 'x.com/someone', 'blog.naver.com/kim'], pf['root']   # ③ 플랫폼은 채널 단위
+    for nm, t in (('telegram:카리스석스의 주식 이야기 Chat', 0), ('news:석스님 인터뷰', 0), ('telegram:석스 브리프', 1), ('blog:seoks', 1), ('blog:seoksan', 0)):
+        assert _norm_card(dict(base, src=[{'src_key': nm}]))['taint'] == t, nm                # ④ 이름 오탐은 낱말 경계로
+    tu = _norm_card(dict(base, known_at=None, ts_pub=''))
+    assert tu['ts_pub'] is None and tu['ts_unknown'] is True                                 # ⑤ ts_pub 빈 값 — 막지 않고 '시각 모름'
 
 
 def _selftest_brief(ev):

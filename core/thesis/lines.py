@@ -886,7 +886,7 @@ def selftest():
         s3 = {'state': ON, 'since': '2026-09-01'}
         score_line(ln, s3, '2026-12-14')
         assert s3['state'] == REST, s3
-        assert beta_verdict_of('L-ai-3', '2026-12-10') is None   # 적용일 전 — 옛 규칙
+        assert beta_verdict_of('L-ai-3', '2026-12-09') is None   # 적용일 전 — 옛 규칙(적용 12/10로 당김 — 12/9 18:41)
     finally:
         LONG_PATH = _lp
     back, _ = run('2026-12-09', doc={'frames': {}, 'lines': [dict(ln, id='L-ai-3', frame='F-x')]},
