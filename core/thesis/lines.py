@@ -1,0 +1,813 @@
+#!/usr/bin/env python3
+"""연결 고리 사전 가동 — 숫자(점)를 판(면)으로 잇는 코드 (D-hq-2026-12-09-2, 설계 원본 core/thesis/LINES.md)
+
+전략실이 `lines.json`에 적은 고리마다 `trigger`를 풀 계열로 판정해 켜짐·꺼짐·자료 없음을 매긴다(토큰 0, 표준 라이브러리).
+- `lines_status.json`(공개): 고리마다 state·since·방향(오름·내림)·채점(hit)·시험 결과 — **값·문턱 넘은 정도는 쓰지 않는다**.
+- `changes/<날짜>.json`(공개): 상태가 바뀐 고리만 한 줄(무엇이·어느 고리·어느 판·어느 시나리오 쪽). 비어 있으면 그날 해석 글 없음.
+- 판 기울기: 시나리오마다 `tilt_rule`(frame_score.py 문법 `line(L-…)==1`)을 고리 상태로 계산.
+
+trigger 문법(lines.json에 적힌 그대로 읽음):
+  항 = 함수(이름) 부등호 수 | 이름 부등호 수     함수 = chg4w·chg13w(주)·chg3m(달)·chg5d(관측 5개)·pctl252(최근 252개 중 백분위)
+  식 = 항 & 항 … | …   (& 가 | 보다 먼저)   ·   끝에 `for N releases` = 마지막 N번 발표 모두 참
+  chg는 가격류면 %, 금리·스프레드·비율(…_yoy·…_share·…_accel·fred)이면 차이(%p).
+계산 이름(풀 계열에서 여기서 만듦): spot_contract_ratio · customs10_semi_yoy_accel · customs_cnhk_share · capex_ocf ·
+  twse:server_odm_rev_yoy · twse:mem_rev_yoy · call_put · basis · open_interest · VKOSPI — 재료가 없으면 그 고리만 '자료 없음'.
+
+    python3 core/thesis/lines.py run [--today YYYY-MM-DD] [--dry]        # 판정 → lines_status.json·changes/<날짜>.json
+    python3 core/thesis/lines.py week [--today D]                         # 석코노미 Verdict/Depth용 판별 한 주 표(JSON, 값 없음)
+    python3 core/thesis/lines.py test --out core/factors/scout/20261209-고리-결과.json   # 빠른 트랙 시험(사전등록 그대로, 서버)
+    python3 core/thesis/lines.py seed-frames --dir <seoks-ledger>/frames  # 세 판 씨앗 파일(없을 때만 — 서버 한 번)
+    python3 core/thesis/lines.py selftest
+"""
+import datetime as dt
+import glob
+import json
+import math
+import os
+import random
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'brief', 'tools'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+KST = dt.timezone(dt.timedelta(hours=9))
+LINES = os.path.join(HERE, 'lines.json')
+STATUS = os.path.join(HERE, 'lines_status.json')
+CHANGES = os.path.join(HERE, 'changes')
+TEST_OUT = os.path.join(HUB, 'core', 'factors', 'scout', '20261209-고리-결과.json')
+
+ON, OFF, NODATA, REST = '켜짐', '꺼짐', '자료 없음', '쉼'
+
+# ── 이름 → 풀 계열 (lines.json 이름을 바꾸지 않고 여기서 맞춤) ──
+ALIAS = {'dram:ddr5_16gb_spot': 'dram:ddr5_16gb_2gx8_4800_5600', 'VKOSPI': 'krx_idx:vkospi',
+         'basis': 'krx_deriv:k200f_basis', 'open_interest': 'krx_deriv:k200f_oi'}
+DIFF_HINT = ('_yoy', '_share', '_accel', '_qoq', 'ratio', 'basis', 'call_put')
+
+# 고리가 켜지면 기우는 시나리오(전략실 초안이 없어 B가 lines.json 문장으로 붙인 기본값 — lines.json에 `toward`가 있으면 그것이 우선)
+TOWARD = {'L-mem-1': '기본', 'L-mem-2': '깨짐', 'L-mem-3': '기본', 'L-mem-4': '기본', 'L-mem-5': '기본', 'L-mem-6': '기본',
+          'L-ai-1': '기본', 'L-ai-2': '깨짐', 'L-ai-3': '깨짐', 'L-ai-4': '기본',
+          'L-kr-1': '공포', 'L-kr-2': '과열', 'L-kr-3': '공포', 'L-kr-4': None}
+QUIET = {'F-mem-cycle': '강세', 'F-ai-capex': '강세', 'F-kr-flow': '기본'}   # 고리가 모두 꺼져 있으면
+SEVERITY = ['깨짐', '공포', '과열', '기본', '강세']                         # 동점이면 앞쪽(더 센 쪽)
+
+# 채점 대상(`to`를 풀에서 읽는 법). None = 코드로 못 읽음(채점 불가)
+TARGET = {'L-mem-1': ('lvl', 'dram:server_rdimm_contract_qoq'), 'L-mem-2': ('rel', 'px:MU', 'px:SMH'),
+          'L-mem-3': ('chg', 'dram:ddr5_rdimm_32gb_4800_5600'), 'L-mem-4': None,
+          'L-mem-5': ('chg', 'dram:server_rdimm_contract'), 'L-mem-6': ('chg', 'dram:ddr5_16gb_2gx8_4800_5600'),
+          'L-ai-1': ('chg', 'bigtech_capex'), 'L-ai-2': ('rel', 'px:SMH', 'px:SPY'), 'L-ai-3': ('rel', 'px:SMH', 'px:SPY'),
+          'L-ai-4': ('chg', 'twse:rev_2330'), 'L-kr-1': ('chg', 'kospi'), 'L-kr-2': ('chg', 'kospi'), 'L-kr-3': ('chg', 'kospi'),
+          'L-kr-4': None}
+INVERT = {'L-ai-2'}   # `to`가 'AI 축 깨짐'인데 채점 대상은 SMH÷SPY — 기대 방향을 뒤집음
+BIG4 = ('MSFT', 'GOOGL', 'AMZN', 'META')
+MISS_REST = 6   # 연속 반대 6주면 쉼(빠른 트랙 빼기 규칙)
+REST_DAYS = 91
+
+# ── 풀 읽기 (바꿔 끼울 수 있게 — selftest는 메모리 표) ──
+_FIX = None
+_RC = {}
+
+
+def raw_rows(name, asof):
+    """풀 계열 → [(date, value)] asof까지 오름차순. 모르면 []."""
+    name = ALIAS.get(name, name)
+    if _FIX is not None:
+        return [(d, v) for d, v in _FIX.get(name, []) if d <= asof]
+    ck = (name, asof)
+    if ck in _RC:
+        return _RC[ck]
+    rows = []
+    try:
+        import numfill
+        sp = numfill.spec_of(name)
+        if sp:
+            rows = numfill.load_rows(sp['series'], asof)[0]
+        elif ':' in name:
+            import ledger
+            for x in ledger.get_series([name])[name]:
+                try:
+                    if x['date'] <= asof:
+                        rows.append((x['date'][:10], float(x['value'])))
+                except (TypeError, ValueError):
+                    pass
+            rows.sort()
+    except Exception:  # 풀이 없는 자리(클라우드) — 자료 없음
+        rows = []
+    _RC[ck] = rows
+    return rows
+
+
+def _mo(d, k):
+    y, m = int(d[:4]), int(d[5:7]) + k
+    while m < 1:
+        y, m = y - 1, m + 12
+    while m > 12:
+        y, m = y + 1, m - 12
+    return f'{y:04d}-{m:02d}'
+
+
+def _yoy_sum(ids, asof):
+    """월 계열 여럿의 합 → 전년 같은 달 대비 %. 모든 회사 값이 있는 달만."""
+    per = [dict((d[:7], v) for d, v in raw_rows(i, asof)) for i in ids]
+    if not per or any(not p for p in per):
+        return []
+    months = sorted(set.intersection(*[set(p) for p in per]))
+    out = []
+    for m in months:
+        prev = _mo(m + '-01', -12)
+        if all(prev in p for p in per):
+            a, b = sum(p[m] for p in per), sum(p[prev] for p in per)
+            if b:
+                out.append((m + '-01', (a / b - 1) * 100))
+    return out
+
+
+def _last_le(rows, d):
+    v = None
+    for r in rows:
+        if r[0] <= d:
+            v = r
+        else:
+            break
+    return v
+
+
+def _bigtech(field, asof):
+    per = [dict((d[:7], v) for d, v in raw_rows(f'sec:{t}.{field}', asof)) for t in BIG4]
+    if any(not p for p in per):
+        return {}
+    qs = sorted(set.intersection(*[set(p) for p in per]))
+    return {q: sum(p[q] for p in per) for q in qs}
+
+
+def computed(name, asof):
+    """계산 이름 → rows, 모르는 이름이면 None(→ 풀 계열로 읽음)."""
+    if name == 'spot_contract_ratio':
+        sp, ct = raw_rows('dram:ddr5_rdimm_32gb_4800_5600', asof), raw_rows('dram:server_rdimm_contract', asof)
+        out = []
+        for d, v in sp:
+            c = _last_le(ct, d)
+            if c and c[1]:
+                out.append((d, v / c[1]))
+        return out
+    if name == 'customs_cnhk_share':
+        cn, hk, al = (dict((d[:7], v) for d, v in raw_rows(f'customs:8542:{k}', asof)) for k in ('CN', 'HK', 'ALL'))
+        return [(m + '-01', (cn[m] + hk.get(m, 0)) / al[m] * 100) for m in sorted(cn) if m in al and al[m]]
+    if name == 'customs10_semi_yoy_accel':
+        rel = []   # 발표 순서: 달마다 10일 → 20일 → 월말
+        for per, day in (('10', '10'), ('20', '20'), ('M', '28')):
+            for d, v in raw_rows(f'customs10:semi:{per}', asof):
+                rel.append((f'{d[:7]}-{day}', per, d[:7], v))
+        rel.sort()
+        idx = {(r[1], r[2]): r[3] for r in rel}
+        yoy = []
+        for dd, per, m, v in rel:
+            b = idx.get((per, _mo(m + '-01', -12)))
+            if b:
+                yoy.append((dd, (v / b - 1) * 100))
+        return [(yoy[i][0], yoy[i][1] - yoy[i - 1][1]) for i in range(1, len(yoy))]
+    if name == 'capex_ocf':
+        cx, oc = _bigtech('capex', asof), _bigtech('opcf', asof)
+        qs = sorted(set(cx) & set(oc))
+        out = []
+        for i in range(3, len(qs)):
+            w = qs[i - 3:i + 1]
+            o = sum(oc[q] for q in w)
+            if o:
+                out.append((w[-1] + '-28', abs(sum(cx[q] for q in w)) / o))
+        return out
+    if name == 'bigtech_capex':
+        cx = _bigtech('capex', asof)
+        return [(q + '-28', abs(v)) for q, v in sorted(cx.items())]
+    if name == 'twse:server_odm_rev_yoy':
+        return _yoy_sum(['twse:rev_2382', 'twse:rev_6669', 'twse:rev_2317'], asof)
+    if name == 'twse:mem_rev_yoy':
+        return _yoy_sum(['twse:rev_2408', 'twse:rev_2344'], asof)
+    if name == 'call_put':
+        return [(d, 1 / v) for d, v in raw_rows('krx_deriv:k200_pc_vol', asof) if v]
+    if name in ('cloud_rev_growth_chg', 'credit_deposit', 'flow5d_rank', 'tw_export_orders_yoy'):
+        return []   # 풀에 아직 재료 없음(need)
+    return None
+
+
+def rows_of(name, asof):
+    c = computed(name, asof)
+    return c if c is not None else raw_rows(name, asof)
+
+
+def is_diff(name):
+    n = ALIAS.get(name, name)
+    if n.startswith(('fred:', 'ecos:')) or any(h in n for h in DIFF_HINT):
+        return True
+    try:
+        import numfill
+        sp = numfill.spec_of(n)
+        return bool(sp and sp.get('chg') == 'diff')
+    except Exception:
+        return False
+
+
+# ── trigger 판정 ──
+FN = r'(chg4w|chg13w|chg3m|chg5d|pctl252|level)'
+NAME = r'[A-Za-z0-9_:\.\^=\-]+'
+TERM = re.compile(rf'^\s*(?:{FN}\(\s*({NAME})\s*\)|({NAME}))\s*(>=|<=|>|<|==)\s*(-?\d+(?:\.\d+)?)\s*$')
+FOR = re.compile(r'\s+for\s+(\d+)\s+releases?\s*$')
+OPS = {'>=': lambda a, b: a >= b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '<': lambda a, b: a < b,
+       '==': lambda a, b: abs(a - b) < 1e-9}
+
+
+def parse(trig):
+    t = str(trig or '').strip()
+    if not t:
+        raise ValueError('trigger 빈칸')
+    n = 1
+    m = FOR.search(t)
+    if m:
+        n, t = int(m.group(1)), t[:m.start()]
+    tree = []
+    for grp in t.split('|'):
+        terms = []
+        for x in grp.split('&'):
+            mm = TERM.match(x)
+            if not mm:
+                raise ValueError(f'읽을 수 없는 항: {x.strip()}')
+            f, n1, n2, op, v = mm.groups()
+            terms.append({'f': f or 'level', 'name': n1 or n2, 'op': op, 'value': float(v)})
+        tree.append(terms)
+    return tree, n
+
+
+def _back(rows, days=None, months=None, obs=None):
+    if not rows:
+        return None
+    if obs is not None:
+        return rows[-1 - obs] if len(rows) > obs else None
+    last = rows[-1][0]
+    if months:
+        cut = _mo(last, -months) + last[7:]
+    else:
+        cut = (dt.date.fromisoformat(last) - dt.timedelta(days=days)).isoformat()
+    return _last_le(rows, cut)
+
+
+def term_value(t, asof):
+    """→ (값|None, 사유)"""
+    rows = rows_of(t['name'], asof)
+    if not rows:
+        return None, f'{t["name"]}: 자료 없음'
+    last = rows[-1]
+    f = t['f']
+    if f == 'level':
+        return last[1], ''
+    if f == 'pctl252':
+        w = [v for _, v in rows[-252:]]
+        if len(w) < 126:
+            return None, f'{t["name"]}: 관측 {len(w)}개(126 미만)'
+        return 100.0 * sum(1 for v in w if v <= last[1]) / len(w), ''
+    b = {'chg4w': lambda: _back(rows, days=28), 'chg13w': lambda: _back(rows, days=91),
+         'chg3m': lambda: _back(rows, months=3), 'chg5d': lambda: _back(rows, obs=5)}[f]()
+    if not b:
+        return None, f'{t["name"]}: 비교할 앞 값 없음'
+    if is_diff(t['name']):
+        return last[1] - b[1], ''
+    if not b[1]:
+        return None, f'{t["name"]}: 앞 값 0'
+    return (last[1] / b[1] - 1) * 100, ''
+
+
+def _eval_once(tree, asof):
+    groups, whys = [], []
+    for terms in tree:
+        vals = []
+        for t in terms:
+            v, why = term_value(t, asof)
+            if v is None:
+                vals.append(None)
+                whys.append(why)
+            else:
+                vals.append(OPS[t['op']](v, t['value']))
+        groups.append(False if any(v is False for v in vals) else (True if all(v is True for v in vals) else None))
+    if any(g is True for g in groups):
+        return True, whys
+    if all(g is False for g in groups):
+        return False, whys
+    return None, whys
+
+
+def eval_trigger(trig, asof):
+    """→ (참|거짓|None, 사유 목록). `for N releases`는 첫 항 계열의 마지막 N번 발표일마다."""
+    tree, n = parse(trig)
+    if n <= 1:
+        return _eval_once(tree, asof)
+    rows = rows_of(tree[0][0]['name'], asof)
+    if len(rows) < n:
+        return None, [f'{tree[0][0]["name"]}: 발표 {len(rows)}번(필요 {n})']
+    res = [_eval_once(tree, d)[0] for d, _ in rows[-n:]]
+    if any(r is False for r in res):
+        return False, []
+    if all(r is True for r in res):
+        return True, []
+    return None, ['일부 발표 판정 불가']
+
+
+def trig_dir(trig):
+    """켜짐이 가리키는 `from`의 방향: 첫 항 부등호 < → 내림, > → 오름."""
+    try:
+        op = parse(trig)[0][0][0]['op']
+    except ValueError:
+        return None
+    return '내림' if op.startswith('<') else ('오름' if op.startswith('>') else None)
+
+
+def lag_days(lag):
+    s = str(lag or '')
+    nums = [float(x) for x in re.findall(r'\d+(?:\.\d+)?', s)] or [1]
+    k = max(nums)
+    unit = 91 if '분기' in s else (30.4 if '개월' in s or '달' in s else 7)
+    return max(7, int(round(k * unit)))
+
+
+# ── 채점: 켜진 채로 lag가 지나면 `to`가 기대 방향으로 갔나 (주 1회) ──
+def target_move(spec, start, end):
+    if not spec:
+        return None
+    kind = spec[0]
+    if kind == 'rel':
+        a, b = rows_of(spec[1], end), rows_of(spec[2], end)
+        a0, a1, b0, b1 = _last_le(a, start), _last_le(a, end), _last_le(b, start), _last_le(b, end)
+        if not (a0 and a1 and b0 and b1 and a0[1] and b0[1]) or a1[0] <= start:
+            return None
+        return (a1[1] / a0[1] - 1) - (b1[1] / b0[1] - 1)
+    r = rows_of(spec[1], end)
+    r0, r1 = _last_le(r, start), _last_le(r, end)
+    if not (r0 and r1) or r1[0] <= start:
+        return None
+    if kind == 'lvl' or is_diff(spec[1]):
+        return r1[1] - r0[1]
+    return (r1[1] / r0[1] - 1) if r0[1] else None
+
+
+def score_line(ln, st, today):
+    """켜짐이고 since+lag가 지났으면 이번 주 한 번 채점. st(이 고리 상태)를 고침."""
+    if st.get('state') != ON or not st.get('since'):
+        return
+    wk = dt.date.fromisoformat(today).isocalendar()
+    wkey = f'{wk[0]}-W{wk[1]:02d}'
+    if st.get('scored_week') == wkey:
+        return
+    lag = lag_days(ln.get('lag'))
+    if (dt.date.fromisoformat(today) - dt.date.fromisoformat(st['since'])).days < lag:
+        return
+    start = (dt.date.fromisoformat(today) - dt.timedelta(days=lag)).isoformat()
+    mv = target_move(TARGET.get(ln['id']), start, today)
+    if mv is None:
+        st['hit_note'] = '대상 계열을 코드로 못 읽음(채점 불가)' if not TARGET.get(ln['id']) else '대상 값 없음'
+        return
+    want = (-1 if trig_dir(ln.get('trigger')) == '내림' else 1) * (1 if ln.get('sign', '+') == '+' else -1)
+    if ln['id'] in INVERT:
+        want = -want
+    ok = (mv > 0 and want > 0) or (mv < 0 and want < 0)
+    h = st.setdefault('hit', {'n': 0, 'ok': 0})
+    h['n'] += 1
+    h['ok'] += 1 if ok else 0
+    h['rate'] = round(h['ok'] / h['n'], 3)
+    seq = (st.get('recent') or [])[-(MISS_REST - 1):] + [1 if ok else 0]
+    st['recent'] = seq
+    st['scored_week'] = wkey
+    if len(seq) >= MISS_REST and not any(seq[-MISS_REST:]):
+        st['state'] = REST
+        st['rest_until'] = (dt.date.fromisoformat(today) + dt.timedelta(days=REST_DAYS)).isoformat()
+        st['since'] = today
+
+
+# ── 판 기울기 (frame_score.py 문법 line(L-…)) ──
+def toward(ln):
+    return ln['toward'] if 'toward' in ln else TOWARD.get(ln['id'])
+
+
+def tilt_rules(doc):
+    """판마다 {시나리오: rule} — 그 시나리오로 기우는 고리 중 하나라도 켜짐 / 조용한 시나리오는 모두 꺼짐."""
+    out = {}
+    for fid, fr in (doc.get('frames') or {}).items():
+        ls = [ln for ln in doc.get('lines') or [] if ln.get('frame') == fid]
+        r = {}
+        for s in fr.get('scenarios') or {}:
+            ids = [ln['id'] for ln in ls if toward(ln) == s]
+            if s == QUIET.get(fid):
+                r[s] = ' & '.join(f'line({ln["id"]})==0' for ln in ls if toward(ln))
+            elif ids:
+                r[s] = ' | '.join(f'line({i})==1' for i in ids)
+            else:
+                r[s] = ''
+        out[fid] = r
+    return out
+
+
+def frame_tilt(doc, states):
+    import frame_score
+    out = {}
+    rules = tilt_rules(doc)
+    for fid, fr in (doc.get('frames') or {}).items():
+        ls = [ln for ln in doc.get('lines') or [] if ln.get('frame') == fid]
+        votes = {}
+        for ln in ls:
+            if states.get(ln['id'], {}).get('state') == ON and toward(ln):
+                votes[toward(ln)] = votes.get(toward(ln), 0) + 1
+        res = {}
+        for s, rule in rules[fid].items():
+            res[s] = frame_score.eval_line_rule(rule, states) if rule else None
+        lean = None
+        if votes:
+            top = max(votes.values())
+            lean = sorted([s for s, v in votes.items() if v == top], key=lambda s: SEVERITY.index(s) if s in SEVERITY else 9)[0]
+        elif res.get(QUIET.get(fid)) is True:
+            lean = QUIET.get(fid)
+        out[fid] = {'lean': lean, 'votes': votes, 'rules': res,
+                    'on': [ln['id'] for ln in ls if states.get(ln['id'], {}).get('state') == ON],
+                    'nodata': [ln['id'] for ln in ls if states.get(ln['id'], {}).get('state') == NODATA]}
+    return out
+
+
+# ── 하루 판정 ──
+def load_json(p, default):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return default
+
+
+def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes_dir=CHANGES):
+    today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    doc = doc if doc is not None else load_json(LINES, {})
+    prev = prev if prev is not None else load_json(status_path, {})
+    first = not prev.get('lines')
+    pl = prev.get('lines') or {}
+    states, changes = {}, []
+    for ln in doc.get('lines') or []:
+        lid = ln['id']
+        old = dict(pl.get(lid) or {})
+        try:
+            ok, whys = eval_trigger(ln.get('trigger'), today)
+        except ValueError as e:
+            ok, whys = None, [f'trigger 문법: {e}']
+        new = ON if ok is True else (OFF if ok is False else NODATA)
+        st = {k: v for k, v in old.items() if k in ('hit', 'recent', 'scored_week', 'rest_until', 'since', 'state', 'test', 'hit_note')}
+        before = old.get('state')
+        if before == REST and old.get('rest_until', '') > today:
+            new = REST
+        if st.get('state') != new:
+            st['since'] = today
+        st['state'] = new
+        st['frame'] = ln.get('frame')
+        st['toward'] = toward(ln)
+        st['dir'] = trig_dir(ln.get('trigger')) if new == ON else None
+        st['why_none'] = ('; '.join(whys)[:200] if new == NODATA else None)
+        if new == NODATA and ln.get('need'):
+            st['need'] = ln['need']
+        else:
+            st.pop('need', None)
+        score_line(ln, st, today)
+        states[lid] = {k: v for k, v in st.items() if v is not None}
+        after = states[lid]['state']
+        if not first and before != after and (after == ON or (before == ON and after in (OFF, REST))):
+            changes.append({'line': lid, 'frame': ln.get('frame'), 'from': ln.get('from'), 'to': ln.get('to'), 'lag': ln.get('lag'),
+                            'before': before, 'after': after, 'dir': trig_dir(ln.get('trigger')),
+                            'toward': toward(ln) if after == ON else None, 'rival': ln.get('rival')})
+    # 시험 결과(빠른 트랙) 붙이기
+    tr = load_json(TEST_OUT, {})
+    for r in tr.get('lines') or []:
+        if r.get('id') in states:
+            states[r['id']]['test'] = {'verdict': r.get('verdict'), 'at': tr.get('at')}
+    for lid, st in states.items():
+        st.setdefault('test', {'verdict': '대기'})
+    tilt = frame_tilt(doc, states)
+    prev_tilt = prev.get('frames') or {}
+    for fid, t in tilt.items():
+        before = (prev_tilt.get(fid) or {}).get('lean')
+        if not first and before != t['lean']:
+            changes.append({'frame': fid, 'kind': '기울기', 'before': before, 'after': t['lean']})
+    out = {'_설명': '연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py',
+           'updated': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M'), 'asof': today, 'first_run': first or None,
+           'counts': {s: sum(1 for x in states.values() if x['state'] == s) for s in (ON, OFF, NODATA, REST)},
+           'lines': states, 'frames': tilt}
+    out = {k: v for k, v in out.items() if v is not None}
+    if write:
+        json.dump(out, open(status_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        if changes:
+            os.makedirs(changes_dir, exist_ok=True)
+            p = os.path.join(changes_dir, f'{today}.json')
+            old = load_json(p, {}).get('changes') or []
+            keys = {(c.get('line'), c.get('frame'), c.get('after')) for c in old}
+            old += [c for c in changes if (c.get('line'), c.get('frame'), c.get('after')) not in keys]
+            json.dump({'date': today, 'about': '상태가 바뀐 고리·판만 — 이 파일이 있을 때만 브리프 1면 한 단락(RUN-front 5-2)', 'changes': old},
+                      open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return out, changes
+
+
+def week(today=None):
+    """석코노미 Verdict/Depth용 — 판마다 지난 7일 켜진·꺼진 고리, 기울기 변화, 맞수, 다음 판가름(값 없음)."""
+    today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    doc, st = load_json(LINES, {}), load_json(STATUS, {})
+    d0 = (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()
+    ch = []
+    for p in sorted(glob.glob(os.path.join(CHANGES, '*.json'))):
+        d = os.path.basename(p)[:10]
+        if d0 < d <= today:
+            ch += [dict(c, date=d) for c in load_json(p, {}).get('changes') or []]
+    out = {}
+    for fid, fr in (doc.get('frames') or {}).items():
+        ls = [ln for ln in doc.get('lines') or [] if ln.get('frame') == fid]
+        tilts = [c for c in ch if c.get('frame') == fid and c.get('kind') == '기울기']
+        out[fid] = {'name': fr.get('name'), 'lean': ((st.get('frames') or {}).get(fid) or {}).get('lean'),
+                    'lean_moves': [(c['date'], c.get('before'), c.get('after')) for c in tilts],
+                    'turned_on': [c['line'] for c in ch if c.get('frame') == fid and c.get('after') == ON],
+                    'turned_off': [c['line'] for c in ch if c.get('frame') == fid and c.get('line') and c.get('after') != ON],
+                    'lines': [{'id': ln['id'], 'from': ln.get('from'), 'to': ln.get('to'), 'lag': ln.get('lag'),
+                               'state': ((st.get('lines') or {}).get(ln['id']) or {}).get('state'), 'rival': ln.get('rival')} for ln in ls],
+                    'moved': len(tilts) + sum(1 for c in ch if c.get('frame') == fid and c.get('line'))}
+    big = max(out, key=lambda k: out[k]['moved']) if out and any(v['moved'] for v in out.values()) else None
+    return {'asof': today, 'since': d0, 'depth_frame': big, 'frames': out}
+
+
+# ── 빠른 트랙 시험 (사전등록 core/factors/scout/20261209-고리-사전등록.md 그대로) ──
+def _rank(x):
+    o = sorted(range(len(x)), key=lambda i: x[i])
+    r = [0.0] * len(x)
+    i = 0
+    while i < len(o):
+        j = i
+        while j + 1 < len(o) and x[o[j + 1]] == x[o[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[o[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def spearman(x, y):
+    if len(x) < 3:
+        return None
+    a, b = _rank(x), _rank(y)
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    sa = math.sqrt(sum((v - ma) ** 2 for v in a))
+    sb = math.sqrt(sum((v - mb) ** 2 for v in b))
+    if not sa or not sb:
+        return None
+    return sum((a[i] - ma) * (b[i] - mb) for i in range(len(a))) / (sa * sb)
+
+
+def block_sigma(x, y, block, nboot=500, seed=20261209):
+    n = len(x)
+    if n < 8:
+        return None
+    rnd = random.Random(seed)
+    b = max(1, min(block, n // 3))
+    vals = []
+    for _ in range(nboot):
+        idx = []
+        while len(idx) < n:
+            s = rnd.randrange(0, n - b + 1)
+            idx += list(range(s, s + b))
+        idx = idx[:n]
+        r = spearman([x[i] for i in idx], [y[i] for i in idx])
+        if r is not None:
+            vals.append(r)
+    if len(vals) < 10:
+        return None
+    m = sum(vals) / len(vals)
+    return math.sqrt(sum((v - m) ** 2 for v in vals) / len(vals))
+
+
+# 사전등록 표(변환·시차·대상) — lines.json `test` 그대로, 결과를 본 뒤 바꾸지 않는다
+PREREG = {
+    'L-ai-3': {'x': 'fred:BAMLH0A0HYM2', 'transform': [('chg', 28)], 'lags_d': [14, 28, 56], 'target': ('rel', 'px:SMH', 'px:SPY'),
+               'freq': 'w', 'want': -1},
+    'L-ai-2': {'x': 'capex_ocf', 'transform': [('level', 0), ('chg', 182)], 'lags_d': [91, 182], 'target': ('rel', 'px:SMH', 'px:SPY'),
+               'freq': 'q', 'want': -1},   # sign +는 '비율↑→깨짐' — 대상이 SMH÷SPY라 기대 부호 −
+}
+MIN_HIST_DAYS = 365
+
+
+def _hist_ok(name, today):
+    rows = rows_of(name, today)
+    return bool(rows) and (dt.date.fromisoformat(rows[-1][0]) - dt.date.fromisoformat(rows[0][0])).days >= MIN_HIST_DAYS, rows
+
+
+def fast_test(today=None, years=2):
+    today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    doc = load_json(LINES, {})
+    start = (dt.date.fromisoformat(today) - dt.timedelta(days=365 * years)).isoformat()
+    res = []
+    for ln in doc.get('lines') or []:
+        lid = ln['id']
+        pr = PREREG.get(lid)
+        if not pr:
+            res.append({'id': lid, 'verdict': '대기', 'why': '과거 값 1년 미만이거나 대상 계열이 풀에 없음(사전등록 표 밖)'})
+            continue
+        ok, rows = _hist_ok(pr['x'], today)
+        if not ok:
+            res.append({'id': lid, 'verdict': '대기', 'why': f'{pr["x"]} 과거 값 1년 미만(풀)'})
+            continue
+        rows = [r for r in rows if r[0] >= start]
+        if pr['freq'] == 'w':   # 주 표본(금요일 기준 마지막 값)
+            wk = {}
+            for d, v in rows:
+                y, w, _ = dt.date.fromisoformat(d).isocalendar()
+                wk[(y, w)] = (d, v)
+            rows = [wk[k] for k in sorted(wk)]
+        combos = []
+        for tf, td in pr['transform']:
+            for lag in pr['lags_d']:
+                xs, ys = [], []
+                for d, v in rows:
+                    if tf == 'chg':
+                        b = _last_le(rows, (dt.date.fromisoformat(d) - dt.timedelta(days=td)).isoformat())
+                        if not b or b[0] == d:
+                            continue
+                        xv = v - b[1] if is_diff(pr['x']) else (v / b[1] - 1 if b[1] else None)
+                    else:
+                        xv = v
+                    end = (dt.date.fromisoformat(d) + dt.timedelta(days=lag)).isoformat()
+                    if end > today or xv is None:
+                        continue
+                    yv = target_move(pr['target'], d, end)
+                    if yv is None:
+                        continue
+                    xs.append(xv)
+                    ys.append(yv)
+                rho = spearman(xs, ys)
+                blk = max(1, lag // (7 if pr['freq'] == 'w' else 91))
+                sg = block_sigma(xs, ys, blk) if rho is not None else None
+                h = len(xs) // 2
+                r1, r2 = (spearman(xs[:h], ys[:h]), spearman(xs[h:], ys[h:])) if h >= 3 else (None, None)
+                combos.append({'transform': f'{tf}{td or ""}', 'lag_d': lag, 'n': len(xs), 'rho': None if rho is None else round(rho, 3),
+                               'sigma': None if sg is None else round(sg, 3), 'half1': None if r1 is None else round(r1, 3),
+                               'half2': None if r2 is None else round(r2, 3)})
+        verdict, why = judge(ln, combos, pr.get('want'))
+        res.append({'id': lid, 'verdict': verdict, 'why': why, 'combos': combos})
+    return {'at': today, 'about': '연결 고리 빠른 트랙 시험(core/factors/README.md 5절, 사전등록 core/factors/scout/20261209-고리-사전등록.md)',
+            'lines': res}
+
+
+def judge(ln, combos, want=None):
+    """README 5절 통과 셋: ① 같은 변환 안 시차 셋 중 둘 이상 같은 부호 + 하나 이상 |ρ|≥0.2 & |ρ|>σ ② 앞·뒤 절반 부호 같음 ③ 이유(why)."""
+    want = want or (1 if ln.get('sign', '+') == '+' else -1)
+    best = None
+    for tf in sorted({c['transform'] for c in combos}):
+        cs = [c for c in combos if c['transform'] == tf and c['rho'] is not None and c['n'] >= 8]
+        if not cs:
+            continue
+        same = [c for c in cs if (c['rho'] > 0) == (want > 0)]
+        strong = [c for c in same if abs(c['rho']) >= 0.2 and c['sigma'] and abs(c['rho']) > c['sigma']]
+        halves = [c for c in strong if c['half1'] is not None and c['half2'] is not None and (c['half1'] > 0) == (c['half2'] > 0) == (want > 0)]
+        if len(same) >= min(2, len(cs)) and halves and ln.get('why'):
+            return '통과', f'{tf}: 같은 부호 {len(same)}/{len(cs)}, 강한 시차 {len(strong)}, 절반 일치 {len(halves)}'
+        best = best or f'{tf}: 같은 부호 {len(same)}/{len(cs)}, 강한 시차 {len(strong)}, 절반 일치 {len(halves)}'
+    if best is None:
+        return '표본 부족', '쓸 수 있는 조합 없음(n<8)'
+    return '탈락', best
+
+
+# ── 씨앗 판 파일(비공개 seoks-ledger frames/) ──
+def seed_frames(fdir, today=None):
+    today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    doc = load_json(LINES, {})
+    rules = tilt_rules(doc)
+    os.makedirs(fdir, exist_ok=True)
+    made = []
+    for fid, fr in (doc.get('frames') or {}).items():
+        p = os.path.join(fdir, f'{fid}.json')
+        if os.path.exists(p):
+            continue
+        sc = fr.get('scenarios') or {}
+        ls = [ln for ln in doc.get('lines') or [] if ln.get('frame') == fid]
+        body = {'id': fid, 'rev': 0, 'name': fr.get('name'), 'axis': fr.get('axis'),
+                'claim': sc.get('기본', ''), 'question': fr.get('name'),
+                'lines': [ln['id'] for ln in ls],
+                'scenarios': [{'s': s, 'p': None, 'looks_like': t, 'rule': '', 'tilt_rule': rules[fid].get(s, '')} for s, t in sc.items()],
+                'rival': '', 'rivals_from_lines': [ln.get('rival') for ln in ls if ln.get('rival')],
+                'would_break': sc.get('깨짐', ''), 'for_axes': '', 'born': today, 'updated': today, 'next_check': None,
+                'state': '씨앗', 'track': [],
+                'note': '연결 고리 사전(core/thesis/lines.json) 문장 그대로 — 확률·rule(결과 판정식)·rival(맞수 판)은 12/12 석코노미 1호 인뎁스가 처음 매김. tilt_rule = 고리 상태로 계산한 기울기(lines.py)'}
+        json.dump(body, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        made.append(fid)
+    return made
+
+
+# ── 시험 ──
+def selftest():
+    global _FIX
+    import tempfile
+    import frame_score
+
+    def daily(start, n, f):
+        d, out, i = dt.date.fromisoformat(start), [], 0
+        while len(out) < n:
+            if d.weekday() < 5:
+                out.append((d.isoformat(), f(i)))
+                i += 1
+            d += dt.timedelta(days=1)
+        return out
+    _FIX = {
+        'dram:ddr5_rdimm_32gb_4800_5600': daily('2026-10-01', 50, lambda i: 300 - 2 * i),   # 4주에 약 −13%
+        'dram:server_rdimm_contract': [('2026-10-01', 250.0), ('2026-11-01', 240.0)],
+        'dram:ddr5_16gb_2gx8_4800_5600': daily('2026-10-01', 50, lambda i: 20.0),
+        'fred:BAMLH0A0HYM2': daily('2024-01-01', 800, lambda i: 3 + 0.001 * i),
+        'krx_idx:vkospi': daily('2025-06-01', 300, lambda i: 20 + (30 if i == 299 else 0)),
+        'customs10:semi:10': [('2025-10-01', 100.0), ('2025-11-01', 100.0), ('2026-10-01', 150.0), ('2026-11-01', 130.0)],
+        'customs10:semi:20': [('2025-10-01', 200.0), ('2025-11-01', 200.0), ('2026-10-01', 280.0), ('2026-11-01', 250.0)],
+        'customs10:semi:M': [('2025-10-01', 300.0), ('2026-10-01', 400.0)],
+        'px:SMH': daily('2024-01-01', 800, lambda i: 100 + 0.1 * i), 'px:SPY': daily('2024-01-01', 800, lambda i: 100 + 0.05 * i),
+    }
+    today = '2026-12-09'
+    # 문법
+    assert parse('chg4w(dram:ddr5_16gb_spot) < -5')[1] == 1
+    assert parse('customs10_semi_yoy_accel < 0 for 2 releases')[1] == 2
+    for bad in ('', 'x >> 1', 'foo(x)<1'):
+        try:
+            parse(bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    assert lag_days('1분기') == 91 and lag_days('4~12주') == 84 and lag_days('1~2개월') == 61
+    # 계산 이름
+    r = computed('spot_contract_ratio', today)
+    assert r and r[-1][1] < 1.0, r[-1]
+    acc = computed('customs10_semi_yoy_accel', today)
+    assert len(acc) >= 2 and acc[-1][1] < 0 and acc[-2][1] < 0, acc
+    assert computed('capex_ocf', today) == []
+    doc = load_json(LINES, {})
+    tmp = tempfile.mkdtemp()
+    sp, cd = os.path.join(tmp, 's.json'), os.path.join(tmp, 'ch')
+    out, ch = run(today, doc=doc, prev={}, status_path=sp, changes_dir=cd)
+    L = out['lines']
+    assert L['L-mem-1']['state'] == ON and L['L-mem-1']['dir'] == '내림', L['L-mem-1']
+    assert L['L-mem-2']['state'] == ON          # 현물 < 계약
+    assert L['L-mem-3']['state'] == OFF
+    assert L['L-mem-4']['state'] == ON, L['L-mem-4']   # 두 번 연속 감속
+    assert L['L-mem-6']['state'] == NODATA and 'need' in L['L-mem-6']
+    assert L['L-ai-2']['state'] == NODATA
+    assert L['L-kr-1']['state'] == ON, L['L-kr-1']
+    assert L['L-ai-3']['state'] == OFF
+    assert ch == [] and out.get('first_run')          # 첫 판은 바뀜 기록 없음
+    assert out['frames']['F-mem-cycle']['lean'] == '기본' and out['frames']['F-mem-cycle']['rules']['깨짐'] is True, out['frames']['F-mem-cycle']
+    assert out['frames']['F-kr-flow']['lean'] == '공포'
+    blob = json.dumps(out, ensure_ascii=False)
+    assert '"value"' not in blob and '300' not in blob   # 값 안 씀
+    # 다음 날: 서버 현물 회복 → L-mem-1 꺼짐 → 바뀜 기록
+    _FIX['dram:ddr5_rdimm_32gb_4800_5600'] = _FIX['dram:ddr5_rdimm_32gb_4800_5600'] + [('2026-12-10', 400.0)]
+    _RC.clear()
+    out2, ch2 = run('2026-12-10', doc=doc, prev=out, status_path=sp, changes_dir=cd)
+    assert out2['lines']['L-mem-1']['state'] == OFF and out2['lines']['L-mem-1']['since'] == '2026-12-10'
+    assert any(c.get('line') == 'L-mem-1' and c['after'] == OFF for c in ch2), ch2
+    assert os.path.exists(os.path.join(cd, '2026-12-10.json'))
+    # frame_score line() 문법
+    st = out2['lines']
+    assert frame_score.eval_line_rule('line(L-mem-4)==1 & line(L-mem-1)==0', st) is True
+    assert frame_score.eval_line_rule('line(L-mem-6)==1', st) is None
+    assert frame_score.eval_line_rule('line(L-mem-3)', st) is False
+    frame_score.parse('line(L-mem-1)==1 & px:MU>1')
+    # 채점: 켜진 채 lag 지난 주마다
+    s = {'state': ON, 'since': '2026-01-01'}
+    ln = {'id': 'L-ai-3', 'trigger': 'chg4w(fred:BAMLH0A0HYM2) > 0.5', 'sign': '-', 'lag': '0~8주'}
+    score_line(ln, s, '2026-03-02')
+    assert s.get('hit', {}).get('n') == 1 and s['hit']['ok'] == 0, s     # SMH가 SPY보다 올랐음 → 기대(내림)와 반대
+    for k in range(1, 6):
+        score_line(ln, s, (dt.date(2026, 3, 2) + dt.timedelta(days=7 * k)).isoformat())
+    assert s['state'] == REST and s['hit']['n'] == 6, s
+    # 시험
+    t = fast_test(today)
+    v = {x['id']: x for x in t['lines']}
+    assert v['L-mem-1']['verdict'] == '대기' and v['L-ai-3']['verdict'] in ('통과', '탈락', '표본 부족'), v['L-ai-3']
+    assert abs(spearman([1, 2, 3, 4], [2, 4, 6, 8]) - 1.0) < 1e-9
+    # 씨앗
+    fd = os.path.join(tmp, 'frames')
+    assert sorted(seed_frames(fd, today)) == ['F-ai-capex', 'F-kr-flow', 'F-mem-cycle'] and seed_frames(fd, today) == []
+    f = json.load(open(os.path.join(fd, 'F-mem-cycle.json')))
+    assert f['would_break'] and all(s['p'] is None and s['rule'] == '' for s in f['scenarios'])
+    frame_score.parse(f['scenarios'][0]['tilt_rule'])
+    _FIX = None
+    print('lines selftest 통과')
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    opt = (lambda k, d=None: a[a.index(k) + 1] if k in a else d)
+    if a[:1] == ['run']:
+        out, ch = run(opt('--today'), write='--dry' not in a)
+        print(json.dumps({'counts': out['counts'], 'changes': len(ch), 'lean': {k: v['lean'] for k, v in out['frames'].items()}}, ensure_ascii=False))
+    elif a[:1] == ['week']:
+        print(json.dumps(week(opt('--today')), ensure_ascii=False, indent=1))
+    elif a[:1] == ['test']:
+        r = fast_test(opt('--today'))
+        p = opt('--out', TEST_OUT)
+        json.dump(r, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(json.dumps({x['id']: x['verdict'] for x in r['lines']}, ensure_ascii=False))
+    elif a[:1] == ['seed-frames']:
+        d = opt('--dir')
+        print('씨앗 판', seed_frames(d))
+    elif a[:1] == ['selftest']:
+        selftest()
+    else:
+        print(__doc__)

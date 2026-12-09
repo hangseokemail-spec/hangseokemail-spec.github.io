@@ -64,6 +64,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 - (12/7 시험판 계정 B 검수) `summary`는 `meaning.line`의 낱말·말을 되풀이하지 않는다(가판대 카드에 제목과 함께 보임). `meaning.why`의 근거(업종 등락·신고가 수 등)는 hot의 사실 칸·토큰에 있는 것만 — 없으면 그 문장을 뺀다. 자리별 예측이 fork와 반대 쪽에 걸리면 fork 끝에 한 줄 밝힌다. 의장 `brief` 문장에 '확신 74' 같은 손 숫자를 쓰지 않는다(확신은 칸으로).
 - 갈림길 예측은 `preds`에 넣고 `python3 core/brief/tools/predict.py check H/front.json --ed <date>` 통과. 행동 조언(사라·팔라·비중)과 모델 이름은 Front에 쓰지 않는다. 숫자는 ⟦⟧ 토큰만.
 - 기자 원고와 갈리면 고치지 말고 의장에게 한 줄로 알린다(`contra`가 반박할 대상이 바뀌면 `contra.target`만 맞춤).
+- **숫자가 이어지는 길 한 단락(12/9 D-hq-2026-12-09-2, 연결 고리 사전 `core/thesis/LINES.md`)**: `core/thesis/changes/<어제>.json`·`<오늘>.json`(서버 `lines-daily` 16:50·06:50)이 **있고 `changes`가 비어 있지 않을 때만** `meaning.why` 끝에 줄을 바꿔 한 단락 — 바뀐 숫자 → 시차를 두고 이어지는 곳 → 그래서 기운 쪽 → 세 축에 뜻 → 다음에 확인할 숫자·날짜, 그리고 맞수(`rival`) 한 줄. 고리 원문은 `core/thesis/lines.json`(why·lag·rival), 기운 쪽은 `core/thesis/lines_status.json` `frames.<id>.lean`. 화면 글엔 '고리·판'·id를 쓰지 않고 뜻을 풀어서(`core/WRITING.md` 1-1), id는 데이터 칸 `meaning.lines:[id]`에만. 숫자는 ⟦⟧ 토큰. 파일이 없거나 비었으면 쓰지 않는다(새 칸·새 알림 없음).
 
 ### 분석가 3(judge) — Brief 재료, 07:50까지 `D/r1-<자리>.md`
 | 자리 | 보는 것 |

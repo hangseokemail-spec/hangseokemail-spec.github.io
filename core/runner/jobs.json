@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 15:49 KST",
+ "updated": "2026-12-09 16:07 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9993,6 +9993,85 @@
    },
    "where_why": "비공개 seoks-ledger — 클라우드 B 세션이 못 씀",
    "note": "12/9 제미나이 기획 검토 4: 씨앗 면 셋(frames/*.json) 시나리오에 rule 칸이 없으면 빈칸('')으로 넣음(있으면 그대로). 채우는 건 12/12 석코노미 인뎁스."
+  },
+  {
+   "name": "lines-daily",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "50 6 * * 1-5",
+    "50 16 * * 1-5"
+   ],
+   "late_ok_min": 90,
+   "nice": 10,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리 · 계열 30개 안팎)",
+   "timeout_min": 2,
+   "cmd": [
+    "python3 core/thesis/lines.py run"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/lines_status.json",
+     "core/thesis/changes"
+    ],
+    "message": "연결 고리 상태 {kst_date} {kst_hm}(서버)"
+   },
+   "where_why": "공동 풀(dram·twse·customs·krx·sec·fred·시세)을 읽음 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법."
+  },
+  {
+   "name": "lines-test-20261209",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-09T21:30",
+   "once_until": "2026-12-10T03:00",
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 부트스트랩 500번 × 조합 7)",
+   "timeout_min": 5,
+   "cmd": [
+    "python3 core/thesis/lines.py test --out core/factors/scout/20261209-고리-결과.json"
+   ],
+   "commit": {
+    "paths": [
+     "core/factors/scout/20261209-고리-결과.json"
+    ],
+    "message": "연결 고리 빠른 트랙 시험 결과(서버 한 번) — 사전등록 20261209-고리-사전등록"
+   },
+   "where_why": "과거 값(풀)이 서버에만 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-2 항목 3: 과거 값 1년 이상인 고리(L-ai-3 하이일드, L-ai-2 설비투자÷영업현금흐름)만 사전등록(core/factors/scout/20261209-고리-사전등록.md) 그대로 시험, 나머지는 '대기'. 결과는 다음 lines-daily가 lines_status.json test 칸에 붙임."
+  },
+  {
+   "name": "frames-lines-seed",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "once": "2026-12-09T17:30",
+   "once_until": "2026-12-09T23:00",
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "timeout_min": 2,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/hub/core/thesis/lines.py\" seed-frames --dir frames"
+   ],
+   "commit": {
+    "paths": [
+     "frames"
+    ],
+    "message": "판단 장부 씨앗 판 셋(메모리·AI 설비투자·한국 돈 흐름) — 연결 고리 사전 문장 그대로(서버 한 번)"
+   },
+   "where_why": "비공개 seoks-ledger — 클라우드 B 세션이 못 씀",
+   "note": "D-hq-2026-12-09-2 항목 2: frames/F-mem-cycle·F-ai-capex·F-kr-flow.json이 없을 때만 만듦(claim=기본 시나리오, would_break=깨짐 시나리오, 시나리오 문장·고리 id·고리 맞수 목록은 lines.json 그대로). 확률 p·결과 rule·판 맞수 rival은 비움 — 12/12 석코노미 1호가 처음 매김. tilt_rule = 고리 상태 기울기식(line(L-…))."
   },
   {
    "name": "fresh-propagate",

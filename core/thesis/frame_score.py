@@ -9,6 +9,8 @@ rule 문법(한 줄):
        이름 = numfill 계열(별칭 us10y·hy_oas, 원천:이름 px:MU·fred:DGS10·twse:rev_watch_yoy …)
               또는 논리 카드 지표 id(core/thesis/indicators.json — ai.capex_ocf: 카드의 지금 값, 지난 값 없음)
        chg = 면을 고친 날(updated, 없으면 born) 대비 % 변화 · rel = chg(이름) − chg(기준이름) (%p)
+     | line(L-…) 부등호 수 | line(L-…)   — 연결 고리 상태(core/thesis/lines_status.json, lines.py): 켜짐=1·꺼짐·쉼=0·자료 없음=판정 불가
+                                            (부등호 없이 쓰면 ==1. 12/9 D-hq-2026-12-09-2)
   식 = 항 & 항 … | 항 & 항 …      (& 가 | 보다 먼저)        예: "twse:rev_watch_yoy>30 & ai.capex_ocf<1.0"
 채점: 시나리오마다 따로 예·아니오(브라이어 (p−o)²) + 참이 정확히 하나면 여러 갈래 브라이어 Σ(p−o)².
       참이 0개(빈틈)·2개 이상(겹침)이면 여러 갈래 점수는 비우고 note에 적는다(GPT 검토: 셋이 모든 결과를 덮고 합이 1이어야).
@@ -34,6 +36,8 @@ sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
 KST = dt.timezone(dt.timedelta(hours=9))
 NAME = r'[A-Za-z0-9_:\.\^=\-]+'
 TERM = re.compile(rf'^\s*(?:(chg|rel|level)\(\s*({NAME})\s*(?:,\s*({NAME})\s*)?\)|({NAME}))\s*(>=|<=|>|<|==)\s*(-?\d+(?:\.\d+)?)\s*$')
+LINE_TERM = re.compile(r'^\s*line\(\s*(L-[A-Za-z0-9\-]+)\s*\)\s*(?:(>=|<=|>|<|==)\s*(-?\d+(?:\.\d+)?))?\s*$')
+LINES_STATUS = os.path.join(HERE, 'lines_status.json')
 OPS = {'>=': lambda a, b: a >= b, '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '<': lambda a, b: a < b, '==': lambda a, b: abs(a - b) < 1e-9}
 
 
@@ -45,6 +49,10 @@ def parse(rule):
     for grp in str(rule).split('|'):
         terms = []
         for t in grp.split('&'):
+            lm = LINE_TERM.match(t)
+            if lm:
+                terms.append({'f': 'line', 'name': lm.group(1), 'vs': None, 'op': lm.group(2) or '==', 'value': float(lm.group(3) or 1)})
+                continue
             m = TERM.match(t)
             if not m:
                 raise ValueError(f'읽을 수 없는 항: {t.strip()}')
@@ -97,8 +105,52 @@ def _at(rows, d):
     return v[-1] if v else None
 
 
+_LS = None
+
+
+def line_states():
+    global _LS
+    if _LS is None:
+        try:
+            _LS = json.load(open(LINES_STATUS, encoding='utf-8')).get('lines') or {}
+        except (OSError, ValueError):
+            _LS = {}
+    return _LS
+
+
+def line_value(lid, states=None):
+    """켜짐 1 · 꺼짐·쉼 0 · 자료 없음·모름 None"""
+    st = ((states if states is not None else line_states()).get(lid) or {}).get('state')
+    return 1.0 if st == '켜짐' else (0.0 if st in ('꺼짐', '쉼') else None)
+
+
+def eval_line_rule(rule, states=None):
+    """line(L-…) 항만으로 된 식을 고리 상태로 판정 → 참|거짓|None(세 값 논리). 다른 항이 섞이면 그 항은 판정 불가."""
+    try:
+        tree = parse(rule)
+    except ValueError:
+        return None
+    groups = []
+    for terms in tree:
+        vals = []
+        for t in terms:
+            v = line_value(t['name'], states) if t['f'] == 'line' else None
+            vals.append(None if v is None else OPS[t['op']](v, t['value']))
+        groups.append(False if any(v is False for v in vals) else (True if all(v is True for v in vals) else None))
+    if any(g is True for g in groups):
+        return True
+    if all(g is False for g in groups):
+        return False
+    return None
+
+
 def eval_term(t, day, ref, cards_dir=None):
     """→ (참|거짓|None, 사유 또는 값)"""
+    if t['f'] == 'line':
+        v = line_value(t['name'])
+        if v is None:
+            return None, f'{t["name"]}: 고리 상태 자료 없음'
+        return OPS[t['op']](v, t['value']), v
     if t['name'] in indicators():
         if t['f'] != 'level':
             return None, f'{t["name"]}: 카드 지표는 지금 값만(chg·rel 안 됨)'
@@ -290,6 +342,11 @@ def selftest():
     bars('SMH', lambda i: 100.0 + 0.2 * i)
     numfill.use_fixture(tmp)
     assert len(parse('px:MU>1 & chg(px:MU)>0 | rel(px:MU,px:SMH)<0')) == 2
+    assert parse('line(L-mem-1)')[0][0] == {'f': 'line', 'name': 'L-mem-1', 'vs': None, 'op': '==', 'value': 1.0}
+    st = {'L-a': {'state': '켜짐'}, 'L-b': {'state': '꺼짐'}, 'L-c': {'state': '자료 없음'}}
+    assert eval_line_rule('line(L-a)==1 & line(L-b)==0', st) is True
+    assert eval_line_rule('line(L-c)==1 | line(L-b)==1', st) is None
+    assert eval_line_rule('line(L-b) | line(L-a)==0', st) is False
     for bad in ('', 'px:MU >> 3', 'rel(px:MU)>0'):
         try:
             parse(bad)

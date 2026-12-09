@@ -32,3 +32,11 @@
 - `why`·`rival`·`trigger` 없는 고리는 세우지 않는다. 과거 값 1년 미만이면 `test: 대기`로 두고 상태만 표시(성적 없음).
 - 석스님이 읽는 글에는 '고리'·'판'·id 대신 뜻을 풀어 쓴다(`core/WRITING.md` 1-1). 예: "서버 메모리 현물값이 한 달 새 10% 넘게 빠졌다 — 보통 다음 분기 계약값 상승폭이 줄어드는 신호다".
 - 새 지표(탐사·석스님 말씀)가 빠른 트랙을 통과하면 어느 판의 어느 고리에 붙는지까지 정해야 편입이다.
+
+## 4. 코드·자리 (12/9 B 실행기 — 일감 core/b/inbox/done/20261209-1610-연결고리-사전-가동.md)
+- `core/thesis/lines.py run`(서버 `lines-daily` 평일 06:50·16:50) → 공개 `lines_status.json`(상태·since·방향·채점·시험 판정, 값 없음) · `changes/<날짜>.json`(바뀐 날만). 첫 회차는 바뀜 기록 없이 상태만.
+- 이름 맞춤(lines.json은 그대로): `dram:ddr5_16gb_spot`→`dram:ddr5_16gb_2gx8_4800_5600`, `VKOSPI`→`krx_idx:vkospi`, `basis`·`open_interest`→`krx_deriv:k200f_basis`·`k200f_oi`, `call_put`=1÷`krx_deriv:k200_pc_vol`. 계산 이름은 lines.py `computed()`.
+- 켜지면 기우는 시나리오는 lines.py `TOWARD`(B 초안) — lines.json 고리에 `toward`를 적으면 그것이 우선. 판 기울기식은 `tilt_rule`(`frame_score.py` `line(L-…)` 문법, 켜짐=1).
+- 채점: 켜진 채 `lag`가 지나면 주 1회 `to`(lines.py `TARGET`)가 기대 방향으로 갔나 → `hit{n,ok,rate}`, 6주 연속 반대면 `쉼`(91일).
+- 빠른 트랙 시험: 사전등록 `core/factors/scout/20261209-고리-사전등록.md`, 서버 한 번 `lines-test-20261209` → `20261209-고리-결과.json` → status `test` 칸.
+- 글 자리: 브리프 편집장 `core/brief/RUN-judge.md` 1절 · 석코노미 `core/seokonomy/PLAN.md` 1절(`lines.py week`) · 결정판 `core/fusion/README.md` 4-1 (마).
