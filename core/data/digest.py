@@ -282,6 +282,146 @@ def _norm_card(c, ev=None):
     c['hits'] = clean_hits(c.get('hits'))
     c.setdefault('by', 'claude')
     _norm_brief(c, typed)
+    _norm_point(c, ev)
+    return c
+
+
+# ── 뇌 로직 점 스키마(final.md 3-2, 일감 4 — 12/9) — lead 검증·root·taint·ts_pub. 토큰 0(코드만) ──
+PT_VER = 'pt-2026-12-09.1'
+LEAD_MAX_D = 92          # 앞보기 상한 3개월(final.md 10절) — 넘는 lead는 세우지 않는다
+SIGN_ALIAS = {'+': '+', '-': '-', '양': '+', '음': '-', 'pos': '+', 'neg': '-', 'up': '+', 'down': '-',
+              '같은 방향': '+', '반대 방향': '-', '1': '+', '-1': '-', '+1': '+'}
+# 원문에 '앞→뒤' 주장이 있다는 표지(코드 확인 — 판단은 judge 몫, 여기선 근거 문장이 있는지만)
+LEAD_CUE_RE = re.compile(r'→|->|앞서|선행|뒤따|뒤이어|이어(?:지|진|져)|따라\s?(?:오|움직)|끌어|이끌|밀어\s?올|반영되|전이|파급|시차|후행|'
+                         r'(?:개월|달|분기|주|일|년)\s?(?:뒤|후)|leads?\b|lead(?:s|ing)?\s+to|ahead of|precede|follow(?:s|ed)?\b|drives?\b|pass(?:es)?\s+through|\blag(?:s|ged)?\b',
+                         re.I)
+# 우리 산출물·모델 글(되먹임 금지 — taint=1). src_key·url·by에서 찾는다.
+TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|석스|seokonomy|석코노미|'
+                      r'^(?:brief|bridge|paper|wind|seoks|model|ai|gpt|gemini|claude|llm)[:/]|:(?:gpt|gemini|claude|chatgpt)$|chatgpt\.com|perplexity\.ai', re.I)
+
+
+def lag_to_days(lag):
+    """'1분기'·'2개월'·'6주'·'10일'·숫자(일) → 일수. 못 읽으면 None."""
+    if lag in (None, ''):
+        return None
+    if isinstance(lag, (int, float)):
+        return int(lag) if lag > 0 else None
+    s = str(lag)
+    nums = [float(x) for x in re.findall(r'\d+(?:\.\d+)?', s)]
+    if not nums:
+        return None
+    k = max(nums)
+    if '분기' in s or re.search(r'\bq', s, re.I):
+        u = 91
+    elif '개월' in s or '달' in s or re.search(r'mon', s, re.I):
+        u = 30.4
+    elif '주' in s or re.search(r'w', s, re.I):
+        u = 7
+    elif '일' in s or re.search(r'd', s, re.I) or re.fullmatch(r'\s*\d+(?:\.\d+)?\s*', s):
+        u = 1
+    elif '년' in s or re.search(r'y', s, re.I):
+        u = 365
+    else:
+        return None
+    d = int(round(k * u))
+    return d if d > 0 else None
+
+
+def check_lead(c):
+    """judge가 단 lead{from,to,sign,lag} 검증 → (정리된 lead 또는 None, 버린 까닭 또는 None).
+    원문(claim·title·lead.quote)에 앞뒤 주장 표지가 있을 때만, from·to 서로 다른 글자, sign +/-, lag 있으면 0<lag≤3개월."""
+    ld = c.get('lead')
+    if ld in (None, '', {}):
+        return None, None
+    if not isinstance(ld, dict):
+        return None, None          # 글자 lead는 편집용 주인공 티커(rules.lead_of) — 그대로 둔다
+    fr, to = str(ld.get('from') or '').strip(), str(ld.get('to') or '').strip()
+    if not fr or not to:
+        return None, 'from·to 빠짐'
+    if fr == to:
+        return None, 'from과 to가 같음'
+    sg = SIGN_ALIAS.get(str(ld.get('sign', '')).strip().lower() if ld.get('sign') is not None else '', None)
+    if sg is None:
+        return None, f"sign 모름: {ld.get('sign')!r}"
+    lag_d = lag_to_days(ld.get('lag'))
+    if ld.get('lag') not in (None, '') and lag_d is None:
+        return None, f"lag 못 읽음: {ld.get('lag')!r}"
+    if lag_d is not None and lag_d > LEAD_MAX_D:
+        return None, f'lag {lag_d}일 — 앞보기 상한 3개월({LEAD_MAX_D}일) 넘음'
+    text = ' '.join(str(x or '') for x in (c.get('claim'), c.get('title'), ld.get('quote'), ld.get('why')))
+    if not LEAD_CUE_RE.search(text):
+        return None, '원문에 앞뒤 주장 표지 없음'
+    out = {'from': fr[:80], 'to': to[:80], 'sign': sg, 'lag': ld.get('lag'), 'lag_d': lag_d}
+    if ld.get('quote'):
+        out['quote'] = str(ld['quote'])[:200]
+    return out, None
+
+
+def _root_norm(x):
+    """원천 하나 → 뿌리 키. url은 도메인(www 뺌), src_key는 '종류:누구'까지(글 번호 뺌)."""
+    s = str(x or '').strip()
+    if not s:
+        return None
+    m = re.match(r'^[a-z]+://(?:www\.|m\.)?([^/:?#]+)', s, re.I)
+    if m:
+        return m.group(1).lower()
+    parts = s.split(':')
+    return ':'.join(parts[:2]).lower() if len(parts) > 1 else s.lower()
+
+
+def root_of(c, ev=None):
+    """원천 계보 — 같은 원천 반복은 한 뿌리. 옮긴 글(via·repost_of·orig)은 원 출처로 센다."""
+    ev = ev or {}
+    m = ev.get('metrics') or {}
+    raw = []
+    given = c.get('root')
+    if given:
+        raw += [given] if isinstance(given, str) else [x for x in given if isinstance(x, str)]
+    orig = c.get('orig') or c.get('repost_of') or m.get('orig') or m.get('repost_of') or m.get('via_orig')
+    if orig:
+        raw.append(orig)          # 옮긴 글 — 원 출처 한 뿌리
+    elif not raw:
+        for x in c.get('src') or []:
+            if isinstance(x, dict):
+                raw.append(x.get('src_key') or x.get('url') or x.get('name'))
+        if not raw and c.get('src_key'):
+            raw.append(c['src_key'])
+    keep = []
+    for x in raw:
+        k = _root_norm(x)
+        if k and k not in keep:
+            keep.append(k)
+    return keep
+
+
+def taint_of(c, ev=None):
+    """모델·우리 산출물이면 1(무게 0), 아니면 0. 카드에 1이 이미 있으면 그대로."""
+    if c.get('taint') in (1, True, '1'):
+        return 1
+    ev = ev or {}
+    keys = [c.get('src_key'), c.get('link'), (ev.get('metrics') or {}).get('source')] + list(c.get('root') or [])
+    for x in c.get('src') or []:
+        if isinstance(x, dict):
+            keys += [x.get('src_key'), x.get('url'), x.get('name')]
+    if c.get('kind') in ('model', 'ai') or ev.get('kind') in ('model', 'ai'):
+        return 1
+    return 1 if any(k and TAINT_RE.search(str(k)) for k in keys) else 0
+
+
+def _norm_point(c, ev=None):
+    ev = ev or {}
+    ld, why = check_lead(c)
+    if ld:
+        c['lead'] = ld
+    elif isinstance(c.get('lead'), dict) or why:
+        c.pop('lead', None)
+        if why:
+            c['lead_drop'] = why
+            c.setdefault('_warn', []).append(f'lead 버림: {why}')
+    c['root'] = root_of(c, ev)
+    c['taint'] = taint_of(c, ev)
+    c.setdefault('ts_pub', ev.get('ts_pub') or ev.get('published') or ev.get('pub_at') or c.get('known_at'))
+    c.setdefault('ver', PT_VER)
     return c
 
 
@@ -716,7 +856,35 @@ def selftest():
     assert put_cards([{'event_id': 'report:x1', 'void': True, 'why': '20쪽 이하'}]) == 1
     assert put_cards([{'event_id': 'report:x1', 'void': True}]) == 0 and len(get_cards()) == before - 1
     assert 'card:report:x1' not in {c['id'] for c in get_cards()}
+    _selftest_point()
     print('digest selftest 통과 —', tmp)
+
+
+def _selftest_point():
+    """뇌 로직 점 스키마(일감 4): lead 검증·root·taint·ts_pub."""
+    base = {'event_id': 'news:p1', 'cls': '산업', 'claim': '현물값 하락이 1분기 뒤 계약값으로 이어진다', 'known_at': '2026-12-09T07:00+09:00',
+            'src': [{'src_key': 'news:갑일보', 'url': 'https://www.gap.co.kr/a/1'}, {'src_key': 'news:갑일보:2'}, {'url': 'https://gap.co.kr/b/2'}]}
+    ok = _norm_card(dict(base, lead={'from': 'dram:spot', 'to': 'dram:contract', 'sign': '양', 'lag': '1분기'}))
+    assert ok['lead'] == {'from': 'dram:spot', 'to': 'dram:contract', 'sign': '+', 'lag': '1분기', 'lag_d': 91}, ok.get('lead')
+    assert ok['root'] == ['news:갑일보', 'gap.co.kr'] and ok['taint'] == 0 and ok['ts_pub'] == base['known_at'] and ok['ver'] == PT_VER, ok['root']
+    for bad, why in ((dict(base, lead={'from': 'a', 'to': 'b', 'sign': '+', 'lag': '6개월'}), '상한'),
+                     (dict(base, lead={'from': 'a', 'to': 'a', 'sign': '+'}), '같음'),
+                     (dict(base, lead={'from': 'a', 'to': 'b', 'sign': '?'}), 'sign'),
+                     (dict(base, lead={'from': 'a', 'to': 'b', 'sign': '+', 'lag': '언젠가'}), 'lag'),
+                     (dict(base, claim='메모리 값이 내렸다', lead={'from': 'a', 'to': 'b', 'sign': '-'}), '표지'),
+                     (dict(base, lead={'to': 'b', 'sign': '+'}), '빠짐')):
+        x = _norm_card(bad)
+        assert 'lead' not in x and why in x['lead_drop'], (why, x.get('lead_drop'))
+    q = _norm_card(dict(base, claim='메모리 값이 내렸다', lead={'from': 'a', 'to': 'b', 'sign': '-', 'lag': 30, 'quote': '재고가 줄면 두 달 뒤 값이 오른다'}))
+    assert q['lead']['lag_d'] == 30 and q['lead']['sign'] == '-'          # 근거 문장(quote)에 앞뒤 표지 — 받음
+    assert _norm_card(dict(base, lead='NVDA'))['lead'] == 'NVDA'          # 글자 lead(주인공 티커)는 그대로
+    rp = _norm_card(dict(base, orig='https://www.reuters.com/x'))
+    assert rp['root'] == ['reuters.com']                                  # 옮긴 글 — 원 출처 한 뿌리
+    assert _norm_card(dict(base, src=[{'src_key': 'brief:2026-12-08'}]))['taint'] == 1
+    assert _norm_card(dict(base, src=[{'url': 'https://seoks.app/brief/'}]))['taint'] == 1
+    assert _norm_card(dict(base, src=[{'src_key': 'x:gemini'}]))['taint'] == 1
+    assert _norm_card(dict(base, src=[{'src_key': 'news:paper-times'}]))['taint'] == 0
+    assert lag_to_days('6주') == 42 and lag_to_days('2개월') == 61 and lag_to_days(None) is None
 
 
 def _selftest_brief(ev):

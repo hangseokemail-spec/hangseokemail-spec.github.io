@@ -116,7 +116,7 @@ def lead_of(item):
     """제목 주인공 종목 — 칸 `lead`(티커) > 제목에 맨 먼저 나온 회사 > 카드 `syms` 첫째(slate). 없으면 None."""
     if not isinstance(item, dict):
         return None
-    if 'lead' in item:   # 편집자가 lead=''로 두면 주인공 없음(오탐 끄기)
+    if 'lead' in item and not isinstance(item['lead'], dict):   # 편집자가 lead=''로 두면 주인공 없음(오탐 끄기). dict는 뇌 로직 앞뒤 주장(digest 점 스키마)이라 티커 아님
         return str(item['lead']).upper() if item['lead'] else None
     title = item.get('title') or item.get('claim') or ''
     head = re.split(r'\s[—–-]\s', title, maxsplit=1)[0]   # 줄표 앞이 주제
