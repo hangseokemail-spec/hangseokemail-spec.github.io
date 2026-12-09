@@ -294,14 +294,17 @@ def cmd_daily(a):
         ok, why = own_take(meta['id'])
         if not ok:
             print(f"  {meta['id']}: 건너뜀(중복 막기 — {why})"); continue
-        txt = open(tp, encoding='utf-8', errors='replace').read()
-        reader = 'claude' if i < CLAUDE_N else 'gemini'
-        card, who = make_card(meta, txt, reader)
-        if not card:
-            own_end(meta['id'], False)
-            print(f"  {meta['id']}: 카드 실패 — {who}"); continue
-        c = finish(a.ledger, meta, card, who, txt)
-        own_end(meta['id'], True)
+        good = False
+        try:
+            txt = open(tp, encoding='utf-8', errors='replace').read()
+            reader = 'claude' if i < CLAUDE_N else 'gemini'
+            card, who = make_card(meta, txt, reader)
+            if not card:
+                print(f"  {meta['id']}: 카드 실패 — {who}"); continue
+            c = finish(a.ledger, meta, card, who, txt)
+            good = True
+        finally:
+            own_end(meta['id'], good)
         n_ok += 1
         print(f"  {meta['id']} [{who}] 숫자 {c['check']['nums_ok']}개 확인 · {str(c.get('thesis'))[:60]}")
     print(f'카드 {n_ok}/{len(picks)}장')
@@ -387,7 +390,8 @@ def cmd_import(a):
         c.setdefault('check', {})['imported'] = NOW.isoformat(timespec='minutes')
         jsave(p, c)
         index_add(a.ledger, c)
-        own_end(cid, True, f"claude_session:{c.get('reader') or 'import'}")   # B·채팅이 쓴 카드도 끝난 장부에(다시 안 만들게)
+        if (c.get('check') or {}).get('ok'):
+            own_end(cid, True, f"claude_session:{c.get('reader') or 'import'}")   # B·채팅이 쓴 카드도 끝난 장부에(다시 안 만들게)
         n += 1
     man['updated'] = NOW.isoformat(timespec='minutes')
     if man.get('items'):
@@ -411,15 +415,18 @@ def cmd_backlog_gemini(a):
         ok, why = own_take(it['id'])
         if not ok:
             print(f"  {it['id']}: 건너뜀(중복 막기 — {why})"); continue
-        txt = gzip.open(src, 'rt', encoding='utf-8').read()
-        c, who = gemini_read(it, txt)
-        if not c:
-            own_end(it['id'], False)
-            print(f"  {it['id']}: {who}"); continue
-        c = finish(a.ledger, it, c, who, txt)
-        own_end(it['id'], True)
-        c['check']['imported'] = NOW.isoformat(timespec='minutes')
-        jsave(card_path(a.ledger, it['id']), c)
+        good = False
+        try:
+            txt = gzip.open(src, 'rt', encoding='utf-8').read()
+            c, who = gemini_read(it, txt)
+            if not c:
+                print(f"  {it['id']}: {who}"); continue
+            c = finish(a.ledger, it, c, who, txt)
+            c['check']['imported'] = NOW.isoformat(timespec='minutes')
+            jsave(card_path(a.ledger, it['id']), c)
+            good = bool(c['check']['ok'])   # 숫자 부족이면 끝난 장부에 안 적음(다시 하게)
+        finally:
+            own_end(it['id'], good)
         it['status'] = '카드' if c['check']['ok'] else '다시(숫자 부족)'
         if c['check']['ok']:
             os.remove(src)

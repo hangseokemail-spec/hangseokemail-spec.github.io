@@ -93,6 +93,12 @@ def rotate(job, limit_kb=None):
     if not os.path.exists(p) or os.path.getsize(p) <= lim:
         return 0
     this = dt.datetime.now(KST).strftime('%Y-%m')
+    try:   # 맨 앞 줄이 이번 달이면 옮길 줄이 없다 — 매번 통째로 읽지 않게
+        with open(p, encoding='utf-8') as f:
+            if str(json.loads(f.readline() or '{}').get('at', ''))[:7] == this:
+                return 0
+    except ValueError:
+        pass
     keep, move = [], {}
     for ln in open(p, encoding='utf-8'):
         if not ln.strip():
@@ -110,7 +116,7 @@ def rotate(job, limit_kb=None):
     for m, lns in move.items():
         with open(os.path.join(DONE, f'{safe(job)}.{m}.jsonl'), 'a', encoding='utf-8') as f:
             f.writelines(lns)
-    tmp = p + '.tmp'
+    tmp = f'{p}.{os.getpid()}.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         f.writelines(keep)
     os.replace(tmp, p)
@@ -141,7 +147,10 @@ def claim(cmd, job, key, by, ttl=90, local=None):
         args += ['--ttl', str(ttl)]
     if cmd != 'check' and _local(local):
         args.append('--no-git')
-    r = subprocess.run(args, cwd=HUB, capture_output=True, text=True)
+    try:
+        r = subprocess.run(args, cwd=HUB, capture_output=True, text=True, timeout=20 if _local(local) else 120)
+    except subprocess.TimeoutExpired:
+        return 9, '선점 오류: claim.py 시간 넘김'
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
@@ -179,6 +188,11 @@ def _take(job, key, by, ttl, redo, own, local):
 
 
 def done(job, key, by, note='', local=None):
+    with _lock():   # 회전·덧붙이기·풀기를 한 구역에서(동시 done이 줄을 잃지 않게)
+        return _done(job, key, by, note, local)
+
+
+def _done(job, key, by, note, local):
     os.makedirs(DONE, exist_ok=True)
     try:
         rotate(job)
@@ -195,7 +209,8 @@ def done(job, key, by, note='', local=None):
 
 def release(job, key, by, local=None):
     """끝내지 못하고 놓을 때(실패) — 장부에 적지 않고 선점만 푼다(다음에 다시 할 수 있게)."""
-    return claim('release', job, key, by, local=local)
+    with _lock():
+        return claim('release', job, key, by, local=local)
 
 
 def who(job, key):

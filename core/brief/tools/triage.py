@@ -108,8 +108,9 @@ OWN_JOB = 'digest_classify'
 OWNER_PY = os.path.join(HUB, 'core', 'tools', 'owner.py')
 
 
-def own_key(clean, f):
-    return f'{os.path.basename(os.path.normpath(clean))}:chunk-{_chunk_no(f)}'
+def own_key(date, clean, f):
+    b = os.path.basename(os.path.normpath(clean))
+    return f'{b if date in b else date + "/" + b}:chunk-{_chunk_no(f)}'   # 날짜가 늘 들어가게(다음 날 덩이가 막히지 않게)
 
 
 def _owner():
@@ -126,7 +127,7 @@ def prompts(date, root=None, clean=None, out=None):
     O = _owner()
     res = []
     for f in chunk_files(clean):
-        n, k = _chunk_no(f), own_key(clean, f)
+        n, k = _chunk_no(f), own_key(date, clean, f)
         if os.path.exists(os.path.join(out, f'cls-{n}.tsv')) or (O and O.is_done(OWN_JOB, k)):
             continue   # 이미 나눈 덩이 — 다시 하지 않음
         body = FAST_PROMPT.format(chunk=f, out=os.path.join(out, f'cls-{n}.tsv'))
@@ -168,7 +169,7 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     O = _owner()
     if O:   # cls가 생긴 덩이는 끝난 장부에(이미 적힌 것은 건너뜀)
         for f in chunk_files(clean):
-            k = own_key(clean, f)
+            k = own_key(date, clean, f)
             if _chunk_no(f) in done_chunks and not O.is_done(OWN_JOB, k):
                 try:
                     O.done(OWN_JOB, k, 'claude_session:triage-merge', local=True)
@@ -268,8 +269,8 @@ def selftest():
     ps = prompts('2026-12-08', clean=clean, out=out)
     assert len(ps) == 1 and 'cls-2.tsv' in ps[0], '이미 나눈 덩이 1은 지시문에서 빠져야 함'
     if O:
-        assert O.is_done(OWN_JOB, 'clean:chunk-1') and not O.is_done(OWN_JOB, 'clean:chunk-2'), 'merge가 덩이 1만 끝난 장부에'
-        assert 'owner.py take digest_classify clean:chunk-2' in ps[0]
+        assert O.is_done(OWN_JOB, '2026-12-08/clean:chunk-1') and not O.is_done(OWN_JOB, '2026-12-08/clean:chunk-2'), 'merge가 덩이 1만 끝난 장부에'
+        assert 'owner.py take digest_classify 2026-12-08/clean:chunk-2' in ps[0]
     print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
 
 

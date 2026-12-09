@@ -724,10 +724,30 @@ def lane(who, jobs):
         t_start = now()
         ok, why = own_gate(req, who)
         if not ok:
-            json.dump({'id': req['id'], 'to': who, 'job': req.get('job'), 'key': req.get('key'), 'error': f'skip:중복 — {why}', 'tries': MAX_TRY},
-                      open(err_path(req['id'], who), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            print(req['id'], who, '건너뜀(중복 막기):', why)
+            if str(why).startswith(('이미 끝남', '주인 아님')):   # 다시 돌릴 까닭이 없는 것만 영구 건너뜀
+                with open(err_path(req['id'], who), 'w', encoding='utf-8') as f:
+                    json.dump({'id': req['id'], 'to': who, 'job': req.get('job'), 'key': req.get('key'), 'error': f'skip:중복 — {why}', 'tries': MAX_TRY},
+                              f, ensure_ascii=False, indent=1)
+                push_now(f'일감 통로: {req["id"]}.{who} 건너뜀(중복) {now().strftime("%m/%d %H:%M")}')
+            print(req['id'], who, '건너뜀(중복 막기):', why, '' if str(why).startswith(('이미 끝남', '주인 아님')) else '— 다음 실행에 다시 봄')
             continue
+        res = None
+        try:
+            res = _run_one(who, fn, req, tmo)
+        except Exception as e:
+            res = {'error': f'{type(e).__name__}: {str(e)[:200]}'}
+        try:
+            msg = write_result(req, who, res, t_start)
+            own_end(req, who, not res.get('error'))   # 결과를 쓴 뒤에 끝 표시
+        except Exception:
+            own_end(req, who, False)
+            raise
+        print(msg)
+        push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')
+
+
+def _run_one(who, fn, req, tmo):
+    if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'api':  # 배치표 claude_api 자리
@@ -741,10 +761,7 @@ def lane(who, jobs):
             res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gemini_model(req))
             if not res.get('error'):
                 res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
-        own_end(req, who, not res.get('error'))
-        msg = write_result(req, who, res, t_start)
-        print(msg)
-        push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')
+        return res
 
 
 def main():

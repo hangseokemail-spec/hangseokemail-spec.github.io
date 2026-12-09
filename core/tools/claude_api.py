@@ -471,12 +471,12 @@ def _skip_row(meter, label, job, key, why):
     print(f'  {label}: 부르지 않음(중복 막기 — {why})', file=sys.stderr)
 
 
-def own_take(meter, label, job, key, own=True):
+def own_take(meter, label, job, key, own=True, ttl=90):
     """job·key를 이 통로가 해도 되나. (True, None) 또는 (False, 이유). owner.py를 못 읽으면 막지 않는다."""
     O = _owner()
     if not O or not job or key in (None, ''):
         return True, None
-    ok, why = O.take(job, key, _by(meter), own=own, local=True)
+    ok, why = O.take(job, key, _by(meter), ttl=ttl, own=own, local=True)
     if not ok:
         _skip_row(meter, label, job, key, why)
     return ok, why
@@ -510,7 +510,7 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
         good = False
         try:
             text = _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, urgent, cache, timeout, bucket, job, key)
-            good = text is not None
+            good = bool(text)
             return text
         finally:
             own_end(meter, job, key, good)
@@ -598,11 +598,12 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, j
             meter.bucket = bucket
         okey = lambda cid: (keys or {}).get(cid, cid)
         go, skipped = [], {}
-        for it in items:
-            ok, _ = own_take(meter, it[1], job, okey(it[0]), own)
-            (go.append(it) if ok else skipped.__setitem__(it[0], None))
+        ttl = max(90, int(max_wait // 60) + 15)   # 배치를 기다리는 동안 선점이 풀리지 않게
         res = {}
         try:
+            for it in items:
+                ok, _ = own_take(meter, it[1], job, okey(it[0]), own, ttl)
+                (go.append(it) if ok else skipped.__setitem__(it[0], None))
             res = _batch(meter, go, poll, max_wait, urgent, bucket) if go else {}
         finally:
             for it in go:
