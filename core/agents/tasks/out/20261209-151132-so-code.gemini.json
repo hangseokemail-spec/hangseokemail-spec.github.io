@@ -1,0 +1,113 @@
+{
+ "id": "20261209-151132-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-151132-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T15:13:35+09:00",
+ "finished": "2026-12-09T15:16:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적인 중복 막기 구조와 방향은 깔끔하지만, 동시 완료·로테이션 경합, 배치 TTL 부족, 날짜 빠진 소화 키, 예외·실패 시 선점 누수 및 잘못된 done 기록 등 실제 운영에서 깨질 버그가 여러 곳에 있습니다.",
+  "items": [
+   {
+    "where": "core/tools/owner.py: done(), rotate(), release()",
+    "issue": "_lock()이 take()에만 걸려 있고 done()·rotate()·release()에는 없다. 장부가 512KB를 넘어 rotate()가 돌 때 동시 done()이 겹치면 같은 줄이 월별 파일에 중복 기록되고, 고정 이름(p + '.tmp') 충돌이 나며, rotate()가 p를 읽고 os.replace()하기 사이에 다른 프로세스가 append한 새 done 줄이 조용히 덮어써져 유실된다. release()도 take()와 로컬 선점 파일에서 경합할 수 있다.",
+    "suggest": "done()(rotate+append+release)과 release()도 _lock() 안에서 실행하고, rotate()의 임시 파일은 PID·난수가 붙은 고유 이름(예: tempfile.NamedTemporaryFile(dir=DONE, delete=False))을 쓴 뒤 os.replace()한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/owner.py: _lock(), claim()",
+    "issue": "전역 단일 락(/tmp/seoks-owner.lock)을 잡은 채 timeout 없는 subprocess.run(claim.py)을 실행한다. local=False(기본 git pull/push)에서 네트워크 지연이나 git 멈춤이 생기면 관련 없는 모든 job의 take()까지 서버 전체에서 무기한 블로킹된다.",
+    "suggest": "claim()의 subprocess.run에 timeout(예: local 15초, git 60초)을 두고, 락 파일을 job별(seoks-owner-<safe(job)>.lock, 모드 'a')로 분리하거나 git 푸시 구간은 락 밖으로 뺀다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/triage.py: own_key()",
+    "issue": "키를 os.path.basename(os.path.normpath(clean)) + ':chunk-N'으로 만든다. paths(date)가 '.../<date>/clean' 형태이거나 --clean .../clean으로 넘기면(실제 selftest()에서도 키가 'clean:chunk-1'이 됨) 날짜가 빠져 다음 날 브리핑 덩이가 전부 '이미 끝남'으로 건너뛰어진다.",
+    "suggest": "own_key(date, clean, f)처럼 date 인자를 받아 키에 날짜를 반드시 포함시킨다(예: f'{date}:chunk-{_chunk_no(f)}' 또는 basename에 date가 없을 때 date를 앞에 붙임).",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/claude_api.py: batch()",
+    "issue": "배치 대기 한도(max_wait)는 기본 5시간(300분)인데 own_take()는 기본 ttl=90분으로 선점한다. 배치가 90분을 넘기면 처리 도중 선점이 만료돼 다른 실행기가 같은 항목을 중복 제출(이중 과금)할 수 있다. 또한 for it in items: own_take() 루프가 try 밖에 있어 중간 예외 시 먼저 잡은 선점이 풀리지 않으며, call()과 달리 redo 인자가 없다.",
+    "suggest": "own_take()에 ttl 인자를 추가해 batch()에서는 ttl=max(90, int(max_wait // 60) + 15)로 넘기고, own_take() 루프도 try...finally 안에 넣어 중간 실패 시 go에 담긴 선점을 해제한다. redo=False 인자도 함께 추가한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/reports/card.py: cmd_backlog_gemini(), cmd_daily()",
+    "issue": "1) cmd_backlog_gemini()에서 own_end(it['id'], True)가 jsave() 이전이자 c['check']['ok'] 확인 이전에 무조건 호출된다. 숫자 부족으로 status가 '다시(숫자 부족)'가 된 카드나 저장 실패 카드도 끝난 장부에 영구 기록돼 재시도가 막힌다. 2) 두 함수 모두 own_take() 이후 try...finally가 없어 원문 읽기·모델 호출·저장 중 예외가 나면 선점이 90분간 묶인다.",
+    "suggest": "두 함수 모두 own_take() 이후를 try...finally로 감싸고, cmd_backlog_gemini()는 jsave() 성공 후 own_end(it['id'], bool(c['check']['ok']))로 호출한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/agents/tasks/run.py: lane()",
+    "issue": "1) own_gate() 거절 사유가 일시적 선점('선점돼 있음')이어도 무조건 err.json에 tries=MAX_TRY를 적어 영구 포기한다(선점한 쪽이 실패·해제해도 영원히 안 돌림). 2) skip err.json을 쓴 뒤 with 없이 파일을 열고 push_now() 없이 continue해 원격 out/에 반영되지 않을 수 있다. 3) run_* 호출에 try...finally가 없어 예외 시 선점이 누수된다. 4) own_end()가 write_result()보다 먼저 실행돼 결과 저장 실패 시에도 done 처리된다.",
+    "suggest": "why가 '이미 끝남'·'주인 아님'일 때만 tries=MAX_TRY로 영구 skip 기록(with open + push_now)하고, '선점돼 있음'은 다음 실행으로 미룬다. run_*과 write_result()를 try...finally로 감싸고 write_result() 성공 후에만 done 처리한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/claude_api.py: call(), ask()",
+    "issue": "1) call()이 good = text is not None으로 판정해 빈 문자열('')도 성공(done)으로 기록된다(batch()의 bool(...) 및 문서 '빈 답이면 release'와 불일치). 2) 기존 라우팅용 인자(job, key)에 중복 막기를 자동 결합해, 바깥에서 이미 take한 일꾼(api_card·card 등)이나 한 키로 2단계 호출(추출+재시도)을 하는 코드가 라우팅용으로 job·key를 넘기면 자기 선점에 막히거나 2번째 호출이 '이미 끝남'으로 None을 받는다. 3) call()은 bucket 인자를 own_take() 전에 meter.bucket에 반영하지 않아 _skip_row에 이전 bucket이 기록되고, ask()는 own·redo를 넘길 수 없다.",
+    "suggest": "call()은 good = bool(text)로 고치고, own_take() 전에 if bucket: meter.bucket = bucket을 적용하며, ask()에도 own·redo 인자를 추가한다. 라우팅용 job·key와 중복 막기(예: dedup=False 또는 별도 플래그)를 분리해 다단계·외부 게이트 호출처와 충돌하지 않게 하는 편이 안전하다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/agents/tasks/run.py: own_gate(), own_end() / core/tools/claude_api.py: call()",
+    "issue": "redo=True일 때 owner.take(..., redo=True)를 부르지 않고 owner 로직 전체를 건너뛴다(radar/api_card.py와 다름). 재실행 중 동시 실행이 막히지 않고, 아직 done 장부에 없던 키를 redo로 돌렸을 때 done이 기록되지 않는다.",
+    "suggest": "redo=True여도 owner.take(..., redo=True)로 선점과 주인 판정을 거치고, 끝나면 done/release를 호출하도록 radar/api_card.py와 통일한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/owner.py: is_done(), done_files()",
+    "issue": "rotate()로 월별 파일을 나눠도 is_done()은 매 호출마다 현재 파일과 과거 모든 월별 파일을 열어 모든 줄을 json.loads()한다(그것도 _lock() 안에서). 새 키는 끝까지 일치하지 않으므로 이력이 쌓일수록 batch()나 triage.py 반복에서 O(키 수 × 전체 이력) 디스크·CPU 비용이 선형 증가한다.",
+    "suggest": "프로세스 내 파일 mtime/크기 기반 키 집합 캐시 또는 일괄 조회 함수(done_keys(job))를 두고, 최소한 json.loads() 전에 문자열 포함 여부(if k not in ln: continue)로 빠르게 거른다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/agents/tasks/run.py, core/tools/claude_api.py, core/brief/tools/triage.py, core/reports/card.py, core/tools/owner.py",
+    "issue": "_owner()가 모든 예외를 삼켜 None을 반환하고, own_end()·merge()·owner.done()(rotate OSError 및 claim('release') 반환코드 무시)가 실패를 로그 없이 조용히 넘긴다. owner.py 문법 오류나 core/ops/done 권한/디스크 문제가 생겨도 경고 한 줄 없이 중복 막기가 꺼진 채 돌아간다.",
+    "suggest": "예외로 계속 진행하더라도 sys.stderr에 실패 원인 한 줄을 남기고, owner.done()에서 claim('release')가 실패하면 경고를 출력한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/triage.py: prompts()",
+    "issue": "1) OWNER_PY와 k를 따옴표 없이 Bash 명령 문자열에 넣어 경로·폴더명에 공백이나 셸 특수문자가 있으면 명령이 깨진다. 2) 기존 '도구는 Read와 Write만 쓴다' 지시를 Bash 포함으로 바꿨는데, 실제 하위 에이전트가 Read·Write 전용 권한으로 실행된다면 owner.py Bash 호출이 차단될 수 있다.",
+    "suggest": "OWNER_PY와 k를 shlex.quote()로 감싸고, prompts() 결과를 실행하는 호출처가 하위 에이전트에 Bash 권한을 주는지 확인한다(또는 take/done을 하위 프롬프트 대신 호출 스크립트 쪽에서 처리한다).",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/agents/tasks/run.py: COMP, route_req()",
+    "issue": "COMP에서 'claude'를 'agy_claude'로 매핑했는데 owner.py 상단 회사 목록(claude_session·api_exec·claude_api·gemini·gpt·server)에는 없는 이름이다. routing.py의 owner_of() 반환값과 다르면 D줄 일감이 '주인 아님'으로 거절될 수 있다. 또한 route_req()는 req.get('key') or req['id']를 써서 key=0일 때 own_gate(key in (None, ''))와 키 해석이 어긋난다.",
+    "suggest": "owner.company('agy_claude:agent-tasks')가 routing.py의 D줄 주인 이름과 일치하는지 확인하고, route_req()도 key in (None, '') 기준으로 통일한다.",
+    "severity": "low",
+    "confidence": 60
+   },
+   {
+    "where": "core/tools/owner.py 및 호출처 5곳(run.py, claude_api.py, triage.py, card.py, api_card.py)",
+    "issue": "4개 파일이 매 호출마다 sys.path.insert(0, ...)를 중복 여부 확인 없이 실행해 반복 실행 시 sys.path가 계속 늘어나며, 5개 파일이 take/try-finally/done-release 보일러플레이트를 각자 복사해 쓰다 보니 try/finally 누락·redo 처리 불일치·빈 답 판정 오류가 분산 발생했다.",
+    "suggest": "sys.path 추가는 모듈 최상단에서 한 번만 수행하고, owner.py에 @contextlib.contextmanager 기반 guard(job, key, by, ...)를 제공해 모든 일꾼이 동일한 선점·완료·해제 수명주기를 재사용하게 단순화한다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
