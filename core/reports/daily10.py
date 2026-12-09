@@ -176,7 +176,8 @@ class Cand(dict):
 def examine(path, meta, sp):
     """받은 원문 하나 → 후보 dict(조건을 넘었나 ok 포함). 원문은 지우지 않는다(부른 쪽이 정함)."""
     pages = meta.get('pages') or pdf_pages(path)
-    head = pdf_text(path, last=3) if pages >= MIN_PAGES else ''
+    minp = meta.get('min_pages') or MIN_PAGES
+    head = pdf_text(path, last=3) if pages >= minp else ''
     sc = us_score(meta.get('title'), head) if head else 0
     c = Cand(meta)
     c.update(pages=pages, us=sc, axis=axis_of(meta.get('title'), head) if head else 'other',
@@ -191,7 +192,9 @@ def examine(path, meta, sp):
             c['learned'] = lb
     kr = kr_score(meta.get('title'), head) if head else 0
     c['kr'] = kr
-    c['ok'] = bool(pages >= MIN_PAGES and sc >= US_MIN and not c['periodic'])
+    c['ok'] = bool(pages >= minp and (sc >= US_MIN or meta.get('global')) and not c['periodic'])
+    if meta.get('global'):   # 미국·글로벌 1차 자료(연준·BIS·EIA·운용사) — 국내용 코드 거르기 없이 앞 3쪽 판정으로
+        return c
     if meta.get('cat') == '국내종목' and sc < US_MIN * 2:   # 국내 종목 리포트는 미국 비중이 아주 클 때만
         c['ok'] = False
     # 4판 코드 거르기(토큰 0): 한국 말·KRX 코드가 미국 말보다 많거나, 제목이 한국 시장이거나, 국내 IR 전문 발행처면 국내용
@@ -223,12 +226,12 @@ def screen(c, head):
         j = CA.parse_json(raw) or {}
         save_cost(m, c.get('key'))
         if j.get('focus'):
-            ok = j['focus'] in ('us', 'global') and int(j.get('us_share') or 0) >= 50 and int(j.get('kr_share') or 0) < 40
+            ok = j['focus'] in ('us', 'global') and (c.get('global') or int(j.get('us_share') or 0) >= 50) and int(j.get('kr_share') or 0) < 40
             return {'by': 'work', 'ok': ok, 'focus': j.get('focus'), 'us_share': j.get('us_share'), 'kr_share': j.get('kr_share'),
                     'kind': j.get('kind'), 'depth': int(j.get('depth') or 3), 'why': str(j.get('why') or '')[:140]}
     except (Exception, SystemExit) as e:  # noqa: BLE001 — 키 없음(SystemExit)도 코드 규칙으로
         print('  판정 실패(코드 규칙으로)', c.get('key'), type(e).__name__)
-    ok = c.get('kr', 0) * 2 <= c.get('us', 0) and bool(US_T.search(c.get('title') or ''))
+    ok = bool(c.get('global')) or (c.get('kr', 0) * 2 <= c.get('us', 0) and bool(US_T.search(c.get('title') or '')))
     return {'by': 'code', 'ok': ok, 'depth': 3, 'why': '판정 모델 실패 — 코드 규칙(제목에 미국·글로벌 단서 + 국내 말 ≤ 미국 말 절반)'}
 
 
@@ -267,6 +270,16 @@ def from_univ(ledger):
         out.append({'key': key, 'title': r.get('title'), 'broker': r.get('club'), 'date': r.get('date'), 'cat': '대학 리서치',
                     'pages': r.get('pages'), 'url': r.get('url'), 'src': 'univ', 'path': os.path.join(STORE, r['server_pdf'])})
     return out
+
+
+def from_feeds(ledger):
+    """고정 원천(feeds.json — 연준·BIS·EIA·운용사·증권사 자체 사이트)에서 feeds.py가 받아 둔 원문. global 원천은 국내용 코드 거르기 없이 판정만."""
+    idx = jload(os.path.join(ledger, 'reports', 'feeds', 'index.json'), {}).get('items', {})
+    cut = (NOW - dt.timedelta(days=POOL_DAYS * 3)).strftime('%Y-%m-%d')   # 연준·BIS 같은 반기·분기물은 좀 더 오래 둠(63일)
+    return [{'key': k, 'title': r.get('title'), 'broker': r.get('org'), 'date': r.get('date'), 'cat': '고정 원천', 'pages': r.get('pages'),
+             'url': r.get('url'), 'src': 'feed:' + str(r.get('src')), 'path': os.path.join(STORE, r['server_pdf']),
+             'global': bool(r.get('global')), 'min_pages': r.get('min_pages') or MIN_PAGES}
+            for k, r in idx.items() if r.get('server_pdf') and str(r.get('date') or '') >= cut]
 
 
 def from_telegram(ledger):
@@ -489,7 +502,7 @@ def main():
             st['pool'].pop(k, None); continue
         add(Cand(c), True)
     # 보관분·텔레그램 원문(이미 받아 둠 — 새로 안 받음, 미국 점수만 다시)
-    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger) + from_univ(a.ledger):
+    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger) + from_univ(a.ledger) + from_feeds(a.ledger):
         if meta['key'] in st['seen'] or meta['key'] in st['picked'] or not os.path.exists(meta['path']):
             continue
         c = examine(meta['path'], meta, sp)
@@ -575,7 +588,7 @@ def main():
     # 조건은 넘었지만 못 든 것 → 대기열(주말·휴일 몫)
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
-            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen')}
+            st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen', 'global', 'min_pages')}
     # 5판 드라이브 정리 — 리포트함 바로 아래 = 앞으로 읽을 것(대기열)만
     if box is not None:
         for k, c in st['pool'].items():   # 대기열은 리포트함 바로 아래에(석스님이 보고 직접 고를 수도)

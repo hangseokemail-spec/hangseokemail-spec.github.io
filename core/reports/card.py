@@ -36,7 +36,7 @@ NOW = dt.datetime.now(KST)
 TODAY = NOW.strftime('%Y-%m-%d')
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 RUNS = os.path.join(HUB, 'core', 'reports', 'api', 'runs')
-DAY_CAP, MONTH_CAP = 6.0, 120.0
+DAY_CAP, MONTH_CAP = 10.0, 200.0   # 12/9 19:42 석스님 "카드로 만드는데 api를 어느정도 써도 될것 같고" (옛 6·120)
 CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '0'))   # 5판: 처음 읽기는 모두 제미나이(0), Opus는 opus.need일 때만
 MAX_CHARS = 140000      # 원문 글 상한(약 100쪽) — 넘으면 앞 70%·뒤 30%를 남김(결론·전망이 뒤에 있어서)
 

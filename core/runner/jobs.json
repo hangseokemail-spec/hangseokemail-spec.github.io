@@ -5096,6 +5096,43 @@
    "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)"
   },
   {
+   "name": "report-feeds",
+   "lane": "slow",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "50 20 * * *"
+   ],
+   "late_ok_min": 120,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/kick/report-feeds.txt",
+      "core/reports/feeds.json"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/feeds.py\" --ledger . --probe"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "reports/feeds"
+    ],
+    "message": "리포트 고정 원천 {kst_date} {kst_hm}(서버 report-feeds)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "서울 서버라야 국내 증권사 사이트(미래에셋·삼성)가 열림 · pdfinfo",
+   "mem_mb": 80,
+   "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
+   "note": "12/9 19:40 석스님 \"대안1,2 동시에 진행하자.. 어느정도 틀이 잡히면 거기서 지속적으로 얻으면 될것 같아. 지금처럼 뭐 할때마다 사방을 찾는게 아니라\" — core/reports/feeds.json(원천 틀) 한 곳만 돌아 새 원문을 서버 share/reports/feeds/에 받고 장부 reports/feeds/index.json·probe.json. 리포트함에는 안 올림 — report-pick(21:40)이 같은 선별로 고름. feeds.json을 고쳐 푸시하면 바로 다시 돎.",
+   "tested": "12/9 작업공간: 링크 찾기·날짜 읽기 시험(실제 받기는 서버에서 처음 — probe.json으로 확인)"
+  },
+  {
    "name": "report-sync",
    "lane": "signal",
    "priority": 6,
