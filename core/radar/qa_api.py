@@ -8,6 +8,9 @@
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
   POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
+  GET/POST /radar/opt {"key"?, "model"?, "clear_key"?} (잠금 풀린 기기만) → 설정 금고: Claude API 키·풀이 모델을 서버에 하나만 둔다
+       (12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게"). 값은 <state>/radar_opt.json(0600, 서비스만)
+       에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
   (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
@@ -339,7 +342,62 @@ def cookie_hdr(v):
 
 
 
-def serve(store, port, allow_origin, gate=None):
+# ───────────── 설정 금고(12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 … 비번만 맞추면 볼 수 있게") ─────────────
+UKEY_RE = re.compile(r'^sk-ant-[A-Za-z0-9_\-]{20,}$')
+
+
+def allowed_models():
+    try:
+        return {t.get('model') for t in json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))['tiers'].values()}
+    except Exception:
+        return set()
+
+
+def check_key(key):
+    """키가 Anthropic에서 받아들여지는지(토큰 안 드는 모델 목록 요청). True/False, 확인 못 하면 None. 키 값은 출력하지 않음."""
+    req = urllib.request.Request(API + '/v1/models?limit=1', headers={'x-api-key': key, 'anthropic-version': '2023-06-01'})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        return False if e.code in (401, 403) else None
+    except Exception:
+        return None
+
+
+class Vault:
+    """<state>/radar_opt.json — {key, model}. state 폴더는 서비스 사용자만(2700), 파일은 0600."""
+    def __init__(self, state):
+        self.p = os.path.join(state, 'radar_opt.json')
+        self.lock = threading.Lock()
+
+    def get(self):
+        try:
+            d = json.load(open(self.p, encoding='utf-8'))
+            return d if isinstance(d, dict) else {}
+        except Exception:
+            return {}
+
+    def put(self, d):
+        with self.lock:
+            old = os.umask(0o077)
+            try:
+                tmp = self.p + '.tmp'
+                with open(tmp, 'w', encoding='utf-8') as f:
+                    json.dump(d, f)
+                os.chmod(tmp, 0o600)
+                os.replace(tmp, self.p)
+            finally:
+                os.umask(old)
+
+    def view(self):
+        d = self.get()
+        k = d.get('key') or ''
+        return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': d.get('model') or model_name()}
+
+
+def serve(store, port, allow_origin, gate=None, vault=None):
+    vault = vault or Vault(store.state)
     class H(http.server.BaseHTTPRequestHandler):
         def _ip(self):
             return (self.headers.get('X-Radar-Client-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
@@ -381,10 +439,50 @@ def serve(store, port, allow_origin, gate=None):
             got = WEALTH.put_pending(store.L, rec)
             return self._send(202, {'ok': True, 'scopes': got})
 
+        def _opt_post(self):
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})
+            n = min(int(self.headers.get('Content-Length') or 0), 4000)
+            try:
+                body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}')
+                assert isinstance(body, dict)
+            except Exception:
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            d = vault.get()
+            note = ''
+            if body.get('clear_key'):
+                d.pop('key', None)
+            k = str(body.get('key') or '').strip()
+            if k:
+                if not UKEY_RE.match(k):
+                    return self._send(400, {'ok': False, 'error': '키 모양이 아니에요 — sk-ant-로 시작하는 Claude API 키를 넣어 주세요'})
+                ok = check_key(k)
+                if ok is False:
+                    return self._send(400, {'ok': False, 'error': 'Anthropic이 이 키를 받지 않아요 — 콘솔에서 키를 다시 확인해 주세요'})
+                if ok is None:
+                    note = '키 확인을 못 했지만 저장했어요(풀이 때 다시 확인)'
+                d['key'] = k
+            if 'model' in body:
+                m = str(body.get('model') or '')
+                if m and m not in allowed_models():
+                    return self._send(400, {'ok': False, 'error': '고를 수 없는 모델'})
+                if m:
+                    d['model'] = m
+                else:
+                    d.pop('model', None)
+            d['at'] = now().isoformat(timespec='seconds')
+            vault.put(d)
+            out = vault.view()
+            if note:
+                out['note'] = note
+            return self._send(200, out)
+
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
             if u.path.rstrip('/').endswith('/wealth/weights'):
                 return self._wealth_post()
+            if u.path.rstrip('/').endswith('/radar/opt'):
+                return self._opt_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
@@ -412,6 +510,10 @@ def serve(store, port, allow_origin, gate=None):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None
                 return self._send(200, {'ok': True, 'unlocked': self._authed()}, {'Set-Cookie': cookie_hdr(v)} if v else None)
+            if path.endswith('/radar/opt'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})
+                return self._send(200, vault.view())
             if path.endswith('/wealth/feed'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
@@ -437,14 +539,15 @@ def serve(store, port, allow_origin, gate=None):
                 except ValueError:
                     n = 0
                 # 화면 설정의 모델(등급표 안의 것만)·석스님이 넣은 키(이 요청에만 씀, 저장·기록 안 함) — 12/8 15:19 "api를 옵션에서 넣을 수 있게 … 모델도 선택하게"
-                want = (q.get('model') or [''])[0]
-                try:
-                    allowed = {t.get('model') for t in json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))['tiers'].values()}
-                except Exception:
-                    allowed = set()
+                # 12/9부터 화면은 키·모델을 보내지 않고 설정 금고(Vault)의 것을 씀 — 어느 기기든 같은 키(머리글이 오면 그것 먼저, 옛 화면 호환)
+                saved = vault.get()
+                want = (q.get('model') or [''])[0] or saved.get('model') or ''
+                allowed = allowed_models()
                 ukey = (self.headers.get('X-Claude-Key') or '').strip()
-                if ukey and not re.match(r'^sk-ant-[A-Za-z0-9_\-]{20,}$', ukey):
+                if ukey and not UKEY_RE.match(ukey):
                     ukey = ''
+                if not ukey and UKEY_RE.match(saved.get('key') or ''):
+                    ukey = saved['key']
                 code, obj = explain(store, call, n, model=want if want in allowed else None, ukey=ukey or None)
                 return self._send(code, obj)
             return self._send(404, {'ok': False, 'error': '없는 길'})
