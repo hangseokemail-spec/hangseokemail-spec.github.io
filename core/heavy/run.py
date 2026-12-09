@@ -9,6 +9,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 
 def main():
+    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
     allow = json.load(open(os.path.join(HERE, 'allow.json'), encoding='utf-8'))['items']
     done_paths = []
     for p in sorted(glob.glob(os.path.join(HERE, 'req', '*.json'))):
