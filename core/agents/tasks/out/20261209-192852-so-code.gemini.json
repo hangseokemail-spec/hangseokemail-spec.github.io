@@ -1,0 +1,49 @@
+{
+ "id": "20261209-192852-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-192852-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T19:33:56+09:00",
+ "finished": "2026-12-09T19:34:58+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "전반적으로 요구사항을 잘 구현했으나, 파일 디스크립터 누수와 HTML 정규식 파싱 시 중첩 태그로 인한 본문 잘림 문제가 있어 수정이 필요합니다.",
+  "items": [
+   {
+    "where": "hk() 함수 내 json.dump(...) 줄",
+    "issue": "open()으로 연 파일을 명시적으로 닫지 않아 파일 디스크립터 누수가 발생할 수 있습니다.",
+    "suggest": "with open(p, 'w', encoding='utf-8') as f: 블록을 사용하여 json.dump(doc, f, ensure_ascii=False, indent=1) 형태로 변경하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "parse_article() 함수 내 sm 및 body 정규식",
+    "issue": "(.*?)</div>는 본문이나 요약에 중첩된 <div>(이미지 캡션, 광고 등)가 하나라도 있으면 거기서 매칭을 멈춥니다. 실제 본문이 길어도 중간에 잘려서 body_len > 300 조건을 통과하지 못할 수 있습니다.",
+    "suggest": "정규식 끝을 </div> 대신 더 넓은 범위(예: </article> 또는 하단 관련 기사 클래스)로 잡거나, 단순히 (.{0,2000})처럼 충분한 글자수를 가져와 길이를 재도록 변경하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "전역 변수 ID_RE",
+    "issue": "기사 주소 뒤에 쿼리 파라미터나 해시(예: ?extra=1)가 붙어있을 경우 \"와 바로 이어지지 않아 매칭에 실패합니다.",
+    "suggest": "정규식의 ID 그룹 뒤 \" 부분을 (?:[?#][^\"]*)?\" 로 변경하여 파라미터가 있어도 무시하고 매칭되도록 하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "_txt() 함수",
+    "issue": "<[^>]+>로 태그만 제거하면 <script>나 <style> 안의 자바스크립트/CSS 코드가 텍스트로 남아 글자 수(body_len)가 부풀려질 수 있습니다.",
+    "suggest": "태그 제거 전에 re.sub(r'<(script|style)[^>]*>.*?</\\1>', ' ', s, flags=re.S|re.I)를 추가해 스크립트와 스타일 내용을 먼저 날리는 것을 고려해 보세요.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
