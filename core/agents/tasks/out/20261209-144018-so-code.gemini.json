@@ -1,0 +1,106 @@
+{
+ "id": "20261209-144018-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-144018-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-09T14:47:29+09:00",
+ "finished": "2026-12-09T14:52:07+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "규칙 구현 범위는 넓고 기존 검사를 깨지 않도록 방어 장치도 두었으나, 잠금을 막는 실패(fail) 규칙과 Lens 일일 흐름에서 실제 운영 시 오탐·누락을 일으킬 경계 조건 버그가 여럿 있습니다. 특히 날짜만 있는 카드 시각을 00:00 KST로 계산하는 문제, Lens의 latest.json 폴백 시 carry 유실, 한국어 회사명 부분 일치 오탐, 연도 없는 내년 날짜의 과거 해석을 우선 손봐야 합니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/rules.py _ts()·card_time()·timing_check()",
+    "issue": "_ts()가 날짜만 있는 문자열('YYYY-MM-DD')을 해당일 00:00 KST로 바꾸고, card_time()이 known_at보다 event_date·date를 먼저 반환합니다. 전 판 잠금(plock)이 전 판 날 08:20 KST이므로, 미국 장에서 방금 나온 새 사건(예: 12/10 판에 실릴 12/9 미국 날짜 카드)이 전부 '2026-12-09 00:00 < 08:20'으로 stale=True가 되어 대량 fix와 오탐 fail(잠금 차단)이 발생합니다.",
+    "suggest": "날짜만 있는 문자열은 시분초가 있는 타임스탬프와 구분해 처리하십시오. event_date·date에 시각이 없으면 known_at(시각 포함)을 우선하거나, 날짜만 비교할 때는 'd < pd'(전 판 날짜보다 엄격히 이전)일 때만 stale로 판정하십시오.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/lens_pick.py run()·pick()",
+    "issue": "report-lens가 밤에 돌고 release.py가 다음 날 08:30에 실행되면 당일 <ed>.json이 아직 없어 latest.json(전날 밤 파일)으로 폴백하며 lp=None이 됩니다. 이 경우 show·pick이 latest.json에만 쓰이고 <날짜>.json에는 저장되지 않아, 그날 밤 report-lens가 latest.json을 덮어쓰면 carry 이력이 통째로 사라집니다(다음 날 prev 탐색이 <날짜>.json만 보기 때문). 또한 edition 파일이 없을 때도 실패하지 않고 빈 딕셔너리({})로 진행해 겹침 제거 없이 latest.json을 덮어씁니다.",
+    "suggest": "carry 상태는 별도 상태 파일(예: core/brief/lens/pick_state.json)에 저장·조회하거나, latest.json 폴백 시 lens['date'].json에도 pick을 기록하고 prev 조회 시 같은 edition의 pick은 건너뛰도록 하십시오. edition이 None이면 즉시 {'ok': False, 'why': '판 파일 없음'}을 반환하십시오.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/rules.py _DATE_RES·dates_in()·horizon_check()",
+    "issue": "두 가지 결함이 잠금 차단 규칙(horizon_check)에 직접 걸립니다. (1) md 정규식 (\\d{1,2})/(\\d{1,2})가 금융 기사에서 흔한 '1/4분기'·'3/4분기'·'2/10년물'·'10/2년물'·'2/3'·'1/2'를 날짜(2월 10일, 3월 4일 등)로 오인해 2달 초과 fail을 냅니다. (2) 연도 없는 날짜를 판 날짜와 가장 가까운 해로 잡는 로직 때문에 12/9 기준 '내년 7월'·'내년 8월'·'10월'처럼 6~11개월 뒤 전망이 올해 과거 날짜(2026-07-01 등)로 해석되어 2달 검사를 조용히 통과합니다.",
+    "suggest": "md 패턴에서 뒤에 '분기'·'년물'이 오거나 분수 표현(1/2·2/3·3/4 등)인 경우를 제외하고, '내년\\s?(\\d{1,2})월(?:\\s?(\\d{1,2})일)?' 패턴을 추가해 명시적으로 e.year+1로 해석하십시오.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/rules.py names_in()·lead_of()",
+    "issue": "us_profile.json의 2글자 이상 한국어 회사명(~668개)에 대해 경계 검사 없이 부분 일치만 수행합니다. '취업 비자'(V)·'금리 타겟'(TGT)·'블록체인'(XYZ/SQ)·'스탠포드'(F)·'박스권'(BOX)·'스냅샷'(SNAP)·'미스매치'(MTCH)·'옵션 델타'(DAL) 같은 일반 표현이 종목으로 오인되어 overlap_check에서 잠금 차단(fail)되거나 lens_pick에서 논리가 잘못 제외될 수 있습니다. 또한 lead_of()의 syms[0] 폴백이 '^GSPC'·'^TNX' 같은 지수/선물 심볼을 거르지 않고, 편집자가 오탐을 끄려고 lead=''를 넣어도 falsy라 names_in()으로 떨어집니다.",
+    "suggest": "한국어 회사명에도 최소한 왼쪽 한글 경계((?<![가-힣]))를 적용하고 모호한 2글자 회사명 예외 목록을 두십시오. syms[0] 폴백에서는 '^' 시작이나 '=F'/'=X' 지수·선물 티커를 제외하고, 'lead' 키가 명시적으로 빈 문자열이면 None을 반환해 수동 해제를 허용하십시오.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/rules.py prev_edition()",
+    "issue": "editions/index.json 항목 중 edition이 null이거나 누락된 항목이 하나라도 있으면 `(x.get('edition') or '') < (ed or '')`가 참이 되어 sorted()에 None이 들어가 TypeError로 깨집니다. checks.py가 rules.run() 예외를 warn 한 줄로 삼키기 때문에, 이 오류가 나면 conf·lead_dup·horizon 등 rules.py 전체 검사가 조용히 무력화됩니다.",
+    "suggest": "필터 조건을 `isinstance(x, dict) and isinstance(x.get('edition'), str) and x['edition'] and x['edition'] < (ed or '')`로 고치십시오.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/rules.py merge_groups()",
+    "issue": "Union-Find로 강한 조건(주인공·같은 카드)과 약한 조건(같은 실 thr)을 한 그래프에 묶은 뒤, 묶음 안에 강한 조건 간선이 하나라도 있으면 그룹 전체에 strong=True를 붙입니다. 예를 들어 1·2위가 NVDA로 겹치고 3·4위(MSFT·ORCL)가 같은 실 'ai-infra'를 공유하면, 3·4위까지 NVDA와 '꼭 합칠 것(merge_strong=True)'으로 표시됩니다.",
+    "suggest": "강한 조건(lead·card)과 약한 조건(thr)을 분리해 그룹핑하거나, 각 항목의 merge_strong은 실제로 자신과 강한 조건을 공유하는 짝이 있을 때만 True로 표시하십시오.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/lens.js L78-L80 및 누락된 brief/app.js",
+    "issue": "(1) `Array.isArray(L.show) && L.show.length` 조건 때문에, lens_pick.py가 모든 논리가 오늘 판과 겹친다고 판단해 `show: []`를 기록해도 화면이 `all.slice(0, 3)`으로 폴백해 겹치는 논리 3개를 그대로 보여줍니다. 반대로 `L.show`에 없는 ID만 남아 `.filter(Boolean)` 결과가 빈 배열이면 화면이 통째로 비어 버립니다. (2) 결과 보고서에는 `app.js lens.js?v=3`을 언급했으나 diff에 `brief/app.js`가 빠져 있어 브라우저 캐시에 구버전 `lens.js`가 남을 수 있습니다.",
+    "suggest": "`Array.isArray(L.show)`가 참이고 `L.show.length === 0`인 경우(의도적 0건)와 `L.show` 미존재(공개 전)를 구분해 처리하고(예: 매칭 실패 시에만 폴백 또는 안내 문구 표시), `brief/app.js`의 `lens.js?v=3` 캐시 무효화 변경이 커밋에 포함되었는지 확인하십시오.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brief_select.py slate() L213-L234",
+    "issue": "(1) recent(72시간 카드)를 more에 붙일 때 `event_id` 존재 여부, `type != 'gist'`, 최소 점수(OFF_SCORE) 또는 창문(`win-*`) 여부를 거르지 않아 gist나 매우 낮은 점수의 옛 카드가 오늘 높은 점수의 축 밖 카드를 밀어낼 수 있습니다. (2) `while len(pick) < N_HOT:`로 채우는 창문 메모 슬롯에 `'sector'` 키가 빠져 있어 `off_sectors` 계산(`s.get('sector') or '기타'`)이 창문 섹터 대신 `'기타'`로 잡힙니다.",
+    "suggest": "recent 필터에 `c.get('event_id') and c.get('type', 'event') != 'gist'`와 최소 점수 또는 `_window_of(c)` 조건을 추가하고, 창문 메모 슬롯 생성 시 `'sector': rules.WINDOW_SECTOR.get(w, '기타')`를 채우십시오.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/rules.py sector_of()·impact()",
+    "issue": "(1) SECTOR_WORDS가 '정책'(규제·제재·법안·보조금·세액공제·관세 포함)을 맨 앞에서 title+claim+fact[0]+inds 전체에 매칭하므로, 에너지·헬스케어·금융·소비 기사의 fact[0]에 배경 설명으로 '규제'·'관세'·'보조금'이 한 번만 나와도 전부 '정책'으로 분류됩니다('산업'의 '조선'→조선일보, '기계'→기계적, '산업'→반도체 산업도 동일). (2) impact()는 `card.get('window')`만 보고 `thr`의 `win-*`는 보지 않아(sector_of()와 불일치), window 칸 없이 `thr: ['win-macro']`만 있는 카드가 +8 파급력 가산을 놓칩니다.",
+    "suggest": "sector_of()에서 title·inds를 먼저 검사하고 fact[0]은 회사 표·창문 판정 뒤 최후 수단으로 미루거나 광범위한 어근(조선·기계·건설·소재·산업)을 좁히십시오. impact()에서도 sector_of()와 같은 방식으로 `win-*` thr를 함께 읽으십시오.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/rules.py sentences()·numeric_ratio()·numeric_sentences()",
+    "issue": "(1) sentences()의 `(?<=[다요음함\\.\\!\\?])\\s+` 패턴이 문장 끝이 아닌 '보다 ', '마다 ', '주요 ', '필요 ', '다음 ', '포함 ' 뒤에서도 문장을 잘라내 숫자 개수(min_nums) 누락과 비율 왜곡을 일으킵니다. (2) NUM_TOKEN_RE에 `⟦[^⟧]*⟧`를 넣었지만 뒤에서 `re.search(r'\\d', m.group(0))`로 걸러내므로, `⟦vix:val⟧` 같은 숫자 없는 토큰은 무시되고 `⟦sp500:chg⟧`처럼 키 이름에 숫자가 든 토큰만 11글자 길이로 과대 계상됩니다.",
+    "suggest": "문장 분리는 마침표·물음표·느낌표·줄바꿈 기준을 우선하고, 종결어미 분리는 '보다|마다|주요|필요|다음|포함' 등 비종결어를 제외하십시오. `⟦...⟧`와 `{{n\\d+}}` 토큰은 `\\d` 검사 없이 항상 숫자 1개로 세고 길이는 고정값(예: 4자)으로 계산하십시오.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/rules.py glossary_check()·core/brief/glossary.json",
+    "issue": "(1) done 집합이 대소문자를 구분하고 동의어를 묶지 않아, 'Capex(설비투자)'를 이미 풀이해도 본문 뒤에 'capex'가 나오면 다시 경고합니다('세마포'/'Semafor'도 동일). (2) `before != '('`와 `after`의 `\\s?\\(`만 검사해 '매파적(긴축 성향)'이나 '미 에너지정보청(미 EIA)'처럼 자연스러운 풀이가 오탐됩니다. (3) `hot.index(h)` 대신 `enumerate`를 쓰고, 정규식은 루프 밖에서 한 번만 컴파일하는 편이 안전하고 단순합니다.",
+    "suggest": "done을 소문자(또는 풀이 값) 기준으로 정규화하고, 괄호 안에 포함된 경우와 '매파적(' 같은 1글자 접미사 뒤 괄호를 허용하며, `enumerate` 정렬과 정규식 사전 컴파일로 정리하십시오.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/rules.py sector_check()",
+    "issue": "`real = {k: v for k, v in secs.items() if k != '기타'}; n = len(real) + (1 if '기타' in secs else 0)`은 딕셔너리 키 특성상 `len(secs)`와 완전히 같습니다. '기타'를 제외하려던 의도라면 버그(기타가 유효 섹터 1개로 계산됨)이고, 포함하려던 의도라면 불필요하게 복잡한 식입니다.",
+    "suggest": "'기타'를 유효 섹터에서 빼려면 `len(real) >= need`로, 포함하려면 `len(secs) >= need`로 의도에 맞게 명확히 바꾸십시오.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
