@@ -1,0 +1,63 @@
+{
+ "id": "20261209-brain4-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-brain4-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T18:27:34+09:00",
+ "finished": "2026-12-09T18:28:09+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "같은 발행처가 두 뿌리로 집계되고, 일부 시차 입력은 lead만 버리는 대신 카드 정규화를 중단시킵니다. 선후관계 검증에는 원문과 무관한 표현이나 부정문도 통과하는 경로가 있습니다. 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/data/digest.py root_of(), _selftest_point()",
+    "issue": "출처에 src_key가 있으면 URL보다 우선하므로 같은 발행처가 `news:갑일보`와 `gap.co.kr` 두 뿌리로 집계됩니다. 자체 테스트가 이 중복을 기대값으로 고정하고 있어 출처 수를 쓰는 중요도 계산에 그대로 반영됩니다. 또한 `orig`와 카드의 `root`가 함께 있으면 기존 `root`에 원 출처를 추가해 전재 기사도 여러 뿌리로 남습니다.",
+    "suggest": "같은 출처 항목에 들어 있는 src_key와 URL 도메인을 별칭으로 묶어 한 키로 집계하세요. `orig`가 있으면 그 원 출처만 반환하고, 자체 테스트에서 두 경우 모두 뿌리 하나를 확인하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py lag_to_days(), check_lead()",
+    "issue": "`lag: true`는 1일로 처리되고, 문자열 `-6주`와 `0~6주`는 모두 42일로 통과합니다. 숫자 `0.5`는 0으로 잘린 뒤 검증을 통과합니다. 양의 무한대는 `int()`에서 예외를 내므로 카드 정규화가 중단됩니다.",
+    "suggest": "불리언과 비유한 수를 먼저 거르고, 문자열은 지원하는 숫자·단위 형식 전체에 일치할 때만 변환하세요. 범위를 지원한다면 양 끝을 각각 검증하고, 반올림이나 절삭 전에 실제 시차가 0일 초과 92일 이하인지 검사하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py check_lead(), LEAD_CUE_RE, _selftest_point()",
+    "issue": "`A는 B에 선행하지 않는다`도 `선행`에 걸려 통과합니다. 제목이나 `lead.why`에 무관한 단서가 있어도 통과하며, 자체 테스트도 `from=a, to=b`를 뒷받침하지 않는 인용문을 허용합니다.",
+    "suggest": "`why`를 근거에서 빼고, `quote`가 있으면 그 문장의 선후관계를 검사하세요. 부정 표현이나 주체가 맞지 않는 경우에는 lead를 버리거나 검토 대상으로 남기고, 정상·부정·무관 인용 사례를 각각 테스트하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/digest.py root_of(), _norm_point()",
+    "issue": "카드의 `root`가 `1`처럼 참이면서 순회할 수 없는 값이면 `TypeError`가 납니다. 객체가 들어오면 키 이름이 출처로 조용히 집계됩니다.",
+    "suggest": "`root`는 문자열 또는 문자열 배열만 받으세요. 다른 값은 무시하고 `orig`, `src`, `src_key`에서 출처를 다시 계산하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py _norm_point()의 ts_pub 설정",
+    "issue": "카드에 `ts_pub: null`이나 빈 문자열이 있으면 `setdefault`가 값을 채우지 않습니다. 사건 원장에 발행 시각이 있어도 카드에는 빈 값이 남습니다.",
+    "suggest": "카드의 `ts_pub`가 비어 있으면 사건의 `ts_pub`, `published`, `pub_at`, 카드의 `known_at` 순으로 첫 유효한 값을 넣으세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py check_lead(), _norm_point()의 lead_drop·_warn",
+    "issue": "잘못된 `sign`과 `lag`의 원문이 길이 제한 없이 두 진단 필드에 복사됩니다. 오입력에 민감한 문자열이 섞이면 검증에 실패한 값도 장부에 남을 수 있습니다.",
+    "suggest": "진단에는 `sign 형식 오류`, `lag 형식 오류`처럼 고정된 사유만 저장하고 입력 원문은 제외하세요.",
+    "severity": "mid",
+    "confidence": 96
+   }
+  ]
+ }
+}
