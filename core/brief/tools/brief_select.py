@@ -547,12 +547,12 @@ def selftest():
     # 점수 60 이상이 14장인 날 → 12건에서 자름
     s4 = slate([card(i, 95 - i, ['ai']) for i in range(10)] + [card(30 + i, 80, [], 'macro') for i in range(4)], '2026-12-08', need_off=3)
     assert len(s4['items']) == N_MAX, len(s4['items'])
-    # 뇌 로직(12/11부터): 조용한 선행 글 구제·1~3위 최소 1건, 그 전날은 옛 순서 그대로(그림자만)
+    # 뇌 로직(12/10부터 — 12/9 18:41 당김): 조용한 선행 글 구제·1~3위 최소 1건, 그 전날은 옛 순서 그대로(그림자만)
     def imp(c, I, L=0.4, P=0.3):
         return dict(c, imp={'I': I, 'L': L, 'P': P})
     base = [imp(card(i, 95 - i, ['ai']), 20) for i in range(8)] + [imp(card(30 + i, 70, [], w), 20) for i, w in enumerate(['macro', 'energy', 'bio'])]
     quiet = imp(card(50, 62, ['semi']), 78, 0.8, 0.9)
-    old10 = slate(base + [quiet], '2026-12-10', need_off=3)
+    old10 = slate(base + [quiet], '2026-12-09', need_off=3)
     assert 'cl:50' not in [x['card'] for x in old10['items'][:3]] and not old10['shadow']['applied']
     new11 = slate(base + [quiet], '2026-12-11', need_off=3)
     assert 'cl:50' in [x['card'] for x in new11['items'][:3]], [(x['card'], x['rank_score']) for x in new11['items']]

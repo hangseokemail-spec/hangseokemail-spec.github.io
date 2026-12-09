@@ -30,9 +30,41 @@ THESIS = os.path.join(HUB, 'core', 'thesis')
 DATA = os.path.join(HUB, 'core', 'data')
 EDITIONS = os.path.join(HUB, 'core', 'brief', 'editions')
 KST = dt.timezone(dt.timedelta(hours=9))
-VER = 'imp-2026-12-09.1'
+VER = 'imp-2026-12-09.2'   # .2: V·S 항(D-hq-2026-12-09-6)
 
-W = {'L': 0.30, 'P': 0.25, 'X': 0.15, 'N': 0.10, 'Q': 0.10, 'R': 0.10}
+# D-hq-2026-12-09-6(석스님 12/9 18:35): 논리 글 V 0.10, 나머지 ×0.9. V = 카드 view(0~3, judge)/3 — 없으면 빠진 항(재분배)
+W = {'L': 0.27, 'P': 0.225, 'X': 0.135, 'N': 0.09, 'Q': 0.09, 'R': 0.09, 'V': 0.10}
+PICK_ROOMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pick_rooms.json')
+
+
+def _pick_rooms():
+    try:
+        return json.load(open(PICK_ROOMS, encoding='utf-8')).get('rooms') or []
+    except (OSError, ValueError):
+        return []
+
+
+def S_term(c, rooms=None):
+    """석스님 지정 방 가산(core/brief/pick_rooms.json bonus 중 최댓값) — 카드 원천 이름·src_key·ch에서 찾는다."""
+    rooms = _pick_rooms() if rooms is None else rooms
+    names = [c.get('src_key'), c.get('ch'), c.get('pub')]
+    for x in c.get('src') or []:
+        if isinstance(x, dict):
+            names += [x.get('src_key'), x.get('name'), x.get('ch'), x.get('via')]
+        else:
+            names.append(x)
+    s = ''.join(' '.join(str(n) for n in names if n).split())
+    return max([float(r.get('bonus') or 0) for r in rooms if r.get('match') and ''.join(r['match'].split()) in s] or [0.0])
+
+
+def V_term(c):
+    v = c.get('view')
+    if v is None:
+        v = c.get('view_hint')
+    try:
+        return max(0.0, min(1.0, float(v) / 3)) if v is not None else None
+    except (TypeError, ValueError):
+        return None
 AXIS_ETF = {'ai': ['QQQ'], 'semi': ['SMH'], 'cyber': ['CIBR', 'HACK']}
 BENCH = 'SPY'
 NEWS_KINDS = ('news', 'x', 'telegram', 'hankyung')
@@ -529,13 +561,15 @@ def compute_one(ctx, c, day=None):
     roots = roots_of(c)
     parts['Q'] = Q_term(c, roots)
     parts['R'] = R_term(c, ctx.lines)
-    for k in ('P', 'X'):
+    parts['V'] = V_term(c)
+    for k in ('P', 'X', 'V'):
         if parts[k] is None and k not in miss:
             miss.append(k)
     have = {k: v for k, v in parts.items() if v is not None}
     wsum = sum(W[k] for k in have)
     base = sum(W[k] * v for k, v in have.items()) / wsum if wsum else 0.0
     B = B_term(c, parts['N'], parts['R'], parts['Q'], roots)
+    S = S_term(c)
     K = K_term(ctx, c, roots)
     pp = [v for v in (pcons, pr) if v is not None]
     p_pc = sum(pp) / len(pp) if pp else 0.5
@@ -545,7 +579,7 @@ def compute_one(ctx, c, day=None):
     pinned = bool(pin and ((isinstance(z, (int, float)) and abs(z) >= 2) or (c.get('type') in ('event', 'report') and parts['N'] >= 0.5)))
     if pinned:
         k_eff = 0.0   # K 면제
-    I = 100 * (base + B) * (1 - 0.4 * k_eff)
+    I = 100 * (base + B + S) * (1 - 0.4 * k_eff)
     flags = []
     if any(isinstance(h, dict) and h.get('dir') == '-' for h in c.get('hits') or []):
         I *= 1.3
@@ -556,7 +590,7 @@ def compute_one(ctx, c, day=None):
     I = max(0.0, min(100.0, I))
     r = lambda v: None if v is None else round(v, 3)
     return {'I': round(I, 1), 'L': r(parts['L']), 'L_type': lt_name, 'P': r(parts['P']), 'P_crowd': r(pc), 'P_price': r(pr),
-            'P_cons': r(pcons), 'X': r(parts['X']), 'N': r(parts['N']), 'Q': r(parts['Q']), 'R': r(parts['R']), 'B': r(B),
+            'P_cons': r(pcons), 'X': r(parts['X']), 'N': r(parts['N']), 'Q': r(parts['Q']), 'R': r(parts['R']), 'V': r(parts['V']), 'S': r(S), 'B': r(B),
             'K': r(K), 'K_eff': r(k_eff), 'roots': roots, 'miss': miss, 'flags': flags, 'ver': VER}
 
 

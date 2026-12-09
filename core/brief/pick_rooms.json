@@ -3,7 +3,7 @@
  "ver": "2026-12-09.1",
  "rooms": [
   {"match": "루팡", "bonus": 0.06, "seats": 6, "grade": 1, "prior": [4, 2]},
-  {"match": "소몽", "bonus": 0.06, "seats": 6, "grade": 1, "prior": [4, 2]},
+  {"match": "소수의견", "alias": "소몽", "bonus": 0.06, "seats": 6, "grade": 1, "prior": [4, 2]},
   {"match": "카리스석스", "bonus": 0.03, "seats": 3, "grade": 2, "prior": [3, 2]}
  ],
  "seats_max": 15

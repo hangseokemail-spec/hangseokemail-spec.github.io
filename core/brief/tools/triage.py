@@ -41,15 +41,47 @@ URL_RE = re.compile(r'https?://\S+')
 QUIET_SLOTS = 20
 QUIET_DUP = 2
 QUIET_RE = re.compile(r'리포트|보고서|어닝\s?콜|컨퍼런스\s?콜|실적\s?발표|가이던스|공시|10-[QK]|8-K|잠정\s?실적|수출입?\s?통계|발표치|속보치|원자료|earnings call|guidance|filing', re.I)
+# 논리 글·지정 방(D-hq-2026-12-09-6, 석스님 12/9 18:35·18:41 "미루지 말고 당장 내일부터") — 12/10 판부터, 뇌 로직 적용일과 따로
+VIEW_FROM = '2026-12-10'
+VIEW_SLOTS = 8        # judge 120자리 중 논리 글(논 2↑) 주제 보장 몫
+VIEW_RE = re.compile(r'그래서|따라서|때문에|결국|그렇다면|향후|앞으로|전망|가능성|시나리오|예상|만약|것으로 보|될 것|할 것')
+PICK_ROOMS = os.path.join(HUB, 'core', 'brief', 'pick_rooms.json')
+
+
+def pick_rooms():
+    try:
+        return json.load(open(PICK_ROOMS, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'rooms': [], 'seats_max': 0}
+
+
+def pick_of(it, rooms=None):
+    """글(덩이 줄)이 지정 방 글이면 그 방 칸(dict), 아니면 None. 방 이름·src_key에서 찾는다."""
+    rooms = (rooms if rooms is not None else pick_rooms()).get('rooms') or []
+    s = ' '.join(str((it or {}).get(k) or '') for k in ('ch', 'pub', 'src_key', 'title'))
+    s = ''.join(s.split())
+    for r in rooms:
+        if r.get('match') and ''.join(r['match'].split()) in s:
+            return r
+    return None
+
+
+def view_hint(text):
+    """fast 논 칸이 없을 때만 쓰는 예비 표지 — 300자↑ 글에서 논리 낱말 3개↑이면 2."""
+    t = text or ''
+    return 2 if len(t) >= 300 and len(VIEW_RE.findall(t)) >= 3 else 0
+
+
 SRC_GRADE = {'report': 0, 'filing': 0, 'data': 0, 'hk': 1, 'news': 1, 'blog': 2, 'gmail': 2, 'yt': 3, 'youtube': 3, 'x': 3, 'tg': 4, 'telegram': 4}
 
 FAST_PROMPT = """너는 석스 브리프 아침 소화의 1차 분류 일꾼(fast)이다. 한국어로만 쓴다.
 파일 {chunk} 를 Read로 끝까지 읽는다(잘리면 offset으로 이어 읽기). 한 줄이 글 하나다(id·조회·겹침·앞부분).
 줄마다 미국 주식 투자자에게 오늘 아침 브리프 핫이슈 후보로서의 가치를 매긴다:
 - 축: ai · semi · cyber (세 축) / macro · policy · geo · energy · consumer · bio · china · eujp (창문) / corp(그 밖의 미국 기업) · kr(국내 주식) · etc
-- 중요: 상(꼭 다룰 새 사건·숫자) / 중(다룰 만함) / 하(약함·의견뿐·오래됨 — 그래도 변방 후보) / 버림(광고·인사·잡담·무관)
+- 중요: 상(꼭 다룰 새 사건·숫자) / 중(다룰 만함) / 하(약함·근거 없는 감상·응원·매수 권유·오래됨 — 그래도 변방 후보) / 버림(광고·인사·잡담·무관)
+- 논(0~3, 글쓴이가 자기 논리·관점을 세웠나 — 맞든 틀리든): 0 사실·시황 나열 / 1 해석 한 줄 / 2 지금 상황에서 무엇이 왜 움직이는지(기전) / 3 기전 + 앞으로 무엇이 일어날지(조건·시기·틀리는 조건 중 하나 이상). **논 2 이상이면 중요는 최소 '중'**(의견 글이라고 내리지 않음)
 - 주제: 사건을 6~14자로(같은 사건이면 같은 낱말로 — 예: 마벨실적, 엔비디아청문회)
-결과는 Write 한 번으로 {out} 에 탭으로 나눈 줄만: `id<TAB>축<TAB>중요<TAB>주제` — 상·중·하인 글만(버림은 적지 않음), 항목당 55자 안. 머리줄·설명 없이.
+결과는 Write 한 번으로 {out} 에 탭으로 나눈 줄만: `id<TAB>축<TAB>중요<TAB>주제<TAB>논` — 상·중·하인 글만(버림은 적지 않음), 항목당 60자 안. 머리줄·설명 없이.
 도구는 Read와 Write만 쓴다. 보유·비중은 묻지도 쓰지도 않는다. 답은 '완료 N줄' 한 줄만."""
 
 
@@ -160,8 +192,15 @@ def read_cls(out, idx):
             rank = p[2].strip()
             if rank not in RANKS:
                 continue
-            cls[p[0]] = {'axis': _norm_axis(p[1]), 'rank': rank, 'topic': (p[3].strip()[:20] if len(p) > 3 else '') or '기타'}
+            v = None
+            if len(p) > 4 and p[4].strip()[:1] in '0123':
+                v = int(p[4].strip()[:1])
+            cls[p[0]] = {'axis': _norm_axis(p[1]), 'rank': rank, 'topic': (p[3].strip()[:20] if len(p) > 3 else '') or '기타', 'view': v}
     return cls
+
+
+def _view_on(date):
+    return str(date) >= VIEW_FROM
 
 
 def _applies(date):
@@ -220,6 +259,16 @@ def merge(date, root=None, clean=None, out=None, seed=None):
                     O.done(OWN_JOB, k, 'claude_session:triage-merge', local=True)
                 except Exception:
                     pass
+    vo = _view_on(date)
+    PR = pick_rooms() if vo else {'rooms': []}
+    if vo:   # 논 2↑·지정 방 글은 하라도 중으로(judge가 보게) — fast가 놓친 논 칸은 예비 표지로
+        for iid, c in cls.items():
+            it = idx.get(iid) or {}
+            if c.get('view') is None:
+                c['view'] = view_hint(it.get('text'))
+            c['pick'] = (pick_of(it, PR) or {}).get('match')
+            if c['rank'] == '하' and ((c['view'] or 0) >= 2 or c['pick']):
+                c['rank'] = '중'
     by_topic = {}
     for iid, c in cls.items():
         if c['rank'] in ('상', '중'):
@@ -248,7 +297,24 @@ def merge(date, root=None, clean=None, out=None, seed=None):
         return max(g(i, 'dup', 1) for i in ids) <= QUIET_DUP and any(QUIET_RE.search(g(i, 'text', '') or '') or grade(i) == 0 for i in ids)
 
     new = _applies(date)
-    tscore = tscore_new if new else tscore_old
+    tscore0 = tscore_new if new else tscore_old
+
+    def vmax(ids):
+        return max((cls[i].get('view') or 0) for i in ids)
+
+    def pick_bonus(ids):
+        b = 0.0
+        for i in ids:
+            r = pick_of(idx.get(i) or {}, PR)
+            if r:
+                b = max(b, float(r.get('bonus') or 0) * 20)   # 0.06 → +1.2, 0.03 → +0.6 (상 하나 = 2)
+        return b
+
+    def tscore(ids):
+        s = tscore0(ids)
+        if vo:
+            s += 0.5 * vmax(ids) + pick_bonus(ids)
+        return s
 
     def topic_axis(ids):
         votes = {}
@@ -267,7 +333,8 @@ def merge(date, root=None, clean=None, out=None, seed=None):
         ax = topic_axis(ids)
         tops.append({'topic': t, 'axis': ax, 'on_axis': ax in AXES, 'rank': '상' if any(cls[i]['rank'] == '상' for i in ids) else '중',
                      'score': round(tscore(ids), 1), 'n': len(ids), 'src_n': len({g(i, 'src', '?') for i in ids}), 'ids': ids,
-                     'quiet': bool(new and is_quiet(ids))})
+                     'quiet': bool(new and is_quiet(ids)), 'view': vmax(ids) if vo else None,
+                     'pick': sorted({cls[i].get('pick') for i in ids if cls[i].get('pick')}) if vo else []})
     qn = _quiet_slots(date) if new else QUIET_SLOTS
     if new and len(tops) > TOPIC_MAX:   # 120자리 중 20자리(국면 깃발 날은 30)는 조용한 후보 — 앞 100 + 그 밖의 조용한 후보 20(모자라면 점수 순으로 채움)
         head = tops[:TOPIC_MAX - qn]
@@ -276,6 +343,23 @@ def merge(date, root=None, clean=None, out=None, seed=None):
         qs = {id(t) for t in q}
         fill = [t for t in rest if id(t) not in qs][:TOPIC_MAX - len(head) - len(q)]
         tops = head + q + fill + [t for t in rest if id(t) not in qs and t not in fill]
+    if vo and len(tops) > TOPIC_MAX:   # 논리 글 8자리·지정 방 자리(방마다 seats, 합계 seats_max) 보장 — 앞 120 밖이면 끝자리와 바꿈
+        want, seen = [], set()
+        for r in PR.get('rooms') or []:
+            got = [t for t in tops if r['match'] in t['pick']][:int(r.get('seats') or 0)]
+            want += [t for t in got if id(t) not in seen]
+            seen.update(id(t) for t in got)
+        want = want[:int(PR.get('seats_max') or 15)]
+        want += [t for t in tops if (t.get('view') or 0) >= 2 and id(t) not in seen][:VIEW_SLOTS]
+        win = tops[:TOPIC_MAX]
+        inwin = {id(t) for t in win}
+        add = [t for t in want if id(t) not in inwin]
+        if add:
+            keep = {id(t) for t in want}
+            drop = [t for t in reversed(win) if id(t) not in keep][:len(add)]
+            ds = {id(t) for t in drop}
+            win = [t for t in win if id(t) not in ds] + add[:len(drop)]
+            tops = win + [t for t in tops if id(t) not in {id(x) for x in win}]
     # 하 + 안 적힌 글 — 변방 재료(select.py fringe)와 judge 표본
     low = []
     for i, it in idx.items():
@@ -298,7 +382,10 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             it = idx.get(i) or {}
             body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()
             body = body[:260] if cls[i]['rank'] == '상' else body[:130]
-            lines.append(f'- {i} [{cls[i]["rank"]}·{it.get("src", "?")}·조회{it.get("views", 0)}·겹침{it.get("dup", 1)}] {body}')
+            vtag = (f'·논{cls[i].get("view") or 0}' + ('·지정' if cls[i].get('pick') else '')) if vo else ''
+            if vo and ((cls[i].get('view') or 0) >= 2 or cls[i].get('pick')):
+                body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:420]   # 논리 글은 논리가 보이게 길게
+            lines.append(f'- {i} [{cls[i]["rank"]}·{it.get("src", "?")}·조회{it.get("views", 0)}·겹침{it.get("dup", 1)}{vtag}] {body}')
         if t['n'] > 4:
             lines.append(f'- (같은 주제 {t["n"] - 4}건 더)')
     rnd = random.Random(seed or date)
@@ -318,6 +405,10 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     st['tscore'] = 'new' if new else 'old'
     st['recall_lines'] = len(rc)
     st['quiet_in_judge'] = sum(1 for t in tops[:TOPIC_MAX] if t.get('quiet'))
+    if vo:
+        st['view_in_judge'] = sum(1 for t in tops[:TOPIC_MAX] if (t.get('view') or 0) >= 2)
+        st['pick_in_judge'] = sum(1 for t in tops[:TOPIC_MAX] if t.get('pick'))
+        st['view_hist'] = {str(v): sum(1 for c in cls.values() if (c.get('view') or 0) == v) for v in range(4)}
     doc = {'stats': st, 'topics': tops[:TOPIC_MAX], 'low': low, 'mid_off': mid_off, 'shadow_old': shadow_old,
            '_설명': '비공개(seoks-ledger). topics=상·중 주제 묶음(judge 재료), low=하·안 적힌 글, mid_off=축 밖 중 — select.py fringe 재료.'}
     json.dump(doc, open(os.path.join(out, 'merged.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
