@@ -36,6 +36,12 @@ RANKS = ('상', '중', '하')
 TOPIC_MAX = 120      # judge 몫(S2 상한 am 70만) — 점수 상위 주제만
 LOW_SAMPLE = 0.10    # 하·안 적힌 글 표본
 URL_RE = re.compile(r'https?://\S+')
+# 뇌 로직 3번(final.md 3-1) — 12/11(imp_weights.json apply_from brief)부터: 겹침 항 0·출처 0.5·min(독립 뿌리,2)·주제 안 출처 등급 순,
+# judge 120자리 중 20자리는 조용한 후보(dup≤2, 상·중, 리포트·어닝콜·원자료 알림). 옛 tscore 상위 120은 merged.json shadow_old에.
+QUIET_SLOTS = 20
+QUIET_DUP = 2
+QUIET_RE = re.compile(r'리포트|보고서|어닝\s?콜|컨퍼런스\s?콜|실적\s?발표|가이던스|공시|10-[QK]|8-K|잠정\s?실적|수출입?\s?통계|발표치|속보치|원자료|earnings call|guidance|filing', re.I)
+SRC_GRADE = {'report': 0, 'filing': 0, 'data': 0, 'hk': 1, 'news': 1, 'blog': 2, 'gmail': 2, 'yt': 3, 'youtube': 3, 'x': 3, 'tg': 4, 'telegram': 4}
 
 FAST_PROMPT = """너는 석스 브리프 아침 소화의 1차 분류 일꾼(fast)이다. 한국어로만 쓴다.
 파일 {chunk} 를 Read로 끝까지 읽는다(잘리면 offset으로 이어 읽기). 한 줄이 글 하나다(id·조회·겹침·앞부분).
@@ -158,6 +164,15 @@ def read_cls(out, idx):
     return cls
 
 
+def _applies(date):
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+        import imp_weights
+        return imp_weights.applies('brief', date)
+    except Exception:
+        return False
+
+
 def merge(date, root=None, clean=None, out=None, seed=None):
     clean, out = paths(date, root, clean, out)
     os.makedirs(out, exist_ok=True)
@@ -183,9 +198,27 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     def g(i, k, d=0):
         return (idx.get(i) or {}).get(k) or d
 
-    def tscore(ids):
+    def tscore_old(ids):
         return sum(2 if cls[i]['rank'] == '상' else 1 for i in ids) + sum(min(g(i, 'dup', 1), 5) for i in ids) * 0.3 + \
             0.5 * len({g(i, 'src', '?') for i in ids})
+
+    def roots(ids):   # 독립 뿌리 — 출처 종류×채널
+        return len({(g(i, 'src', '?'), g(i, 'ch', '') or g(i, 'pub', '')) for i in ids})
+
+    def tscore_new(ids):
+        return sum(2 if cls[i]['rank'] == '상' else 1 for i in ids) + 0.5 * min(roots(ids), 2)
+
+    def grade(i):
+        gr = g(i, 'grade', None)
+        if isinstance(gr, str) and gr[:1] in 'ABCD':
+            return 'ABCD'.index(gr[:1])
+        return SRC_GRADE.get(str(g(i, 'src', '?')).lower(), 3)
+
+    def is_quiet(ids):
+        return max(g(i, 'dup', 1) for i in ids) <= QUIET_DUP and any(QUIET_RE.search(g(i, 'text', '') or '') or grade(i) == 0 for i in ids)
+
+    new = _applies(date)
+    tscore = tscore_new if new else tscore_old
 
     def topic_axis(ids):
         votes = {}
@@ -193,13 +226,25 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             votes[cls[i]['axis']] = votes.get(cls[i]['axis'], 0) + (2 if cls[i]['rank'] == '상' else 1)
         return max(votes.items(), key=lambda kv: kv[1])[0]
 
+    shadow_old = [t for t, ids in sorted(by_topic.items(), key=lambda kv: -tscore_old(kv[1]))][:TOPIC_MAX]
     topics = sorted(by_topic.items(), key=lambda kv: -tscore(kv[1]))
     tops = []
     for t, ids in topics:
-        ids.sort(key=lambda i: (cls[i]['rank'] != '상', -g(i, 'views')))
+        if new:
+            ids.sort(key=lambda i: (cls[i]['rank'] != '상', grade(i), -g(i, 'views')))
+        else:
+            ids.sort(key=lambda i: (cls[i]['rank'] != '상', -g(i, 'views')))
         ax = topic_axis(ids)
         tops.append({'topic': t, 'axis': ax, 'on_axis': ax in AXES, 'rank': '상' if any(cls[i]['rank'] == '상' for i in ids) else '중',
-                     'score': round(tscore(ids), 1), 'n': len(ids), 'src_n': len({g(i, 'src', '?') for i in ids}), 'ids': ids})
+                     'score': round(tscore(ids), 1), 'n': len(ids), 'src_n': len({g(i, 'src', '?') for i in ids}), 'ids': ids,
+                     'quiet': bool(new and is_quiet(ids))})
+    if new and len(tops) > TOPIC_MAX:   # 120자리 중 20자리는 조용한 후보 — 앞 100 + 그 밖의 조용한 후보 20(모자라면 점수 순으로 채움)
+        head = tops[:TOPIC_MAX - QUIET_SLOTS]
+        rest = tops[TOPIC_MAX - QUIET_SLOTS:]
+        q = [t for t in rest if t['quiet']][:QUIET_SLOTS]
+        qs = {id(t) for t in q}
+        fill = [t for t in rest if id(t) not in qs][:TOPIC_MAX - len(head) - len(q)]
+        tops = head + q + fill + [t for t in rest if id(t) not in qs and t not in fill]
     # 하 + 안 적힌 글 — 변방 재료(select.py fringe)와 judge 표본
     low = []
     for i, it in idx.items():
@@ -235,7 +280,9 @@ def merge(date, root=None, clean=None, out=None, seed=None):
           'rank': {r: sum(1 for c in cls.values() if c['rank'] == r) for r in RANKS},
           'topics': len(tops), 'topics_off_axis': sum(1 for t in tops if not t['on_axis']), 'low': len(low),
           'judge_chars': sum(len(x) for x in lines)}
-    doc = {'stats': st, 'topics': tops[:TOPIC_MAX], 'low': low, 'mid_off': mid_off,
+    st['tscore'] = 'new' if new else 'old'
+    st['quiet_in_judge'] = sum(1 for t in tops[:TOPIC_MAX] if t.get('quiet'))
+    doc = {'stats': st, 'topics': tops[:TOPIC_MAX], 'low': low, 'mid_off': mid_off, 'shadow_old': shadow_old,
            '_설명': '비공개(seoks-ledger). topics=상·중 주제 묶음(judge 재료), low=하·안 적힌 글, mid_off=축 밖 중 — select.py fringe 재료.'}
     json.dump(doc, open(os.path.join(out, 'merged.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return st
@@ -271,6 +318,19 @@ def selftest():
     if O:
         assert O.is_done(OWN_JOB, '2026-12-08/clean:chunk-1') and not O.is_done(OWN_JOB, '2026-12-08/clean:chunk-2'), 'merge가 덩이 1만 끝난 장부에'
         assert 'owner.py take digest_classify 2026-12-08/clean:chunk-2' in ps[0]
+    assert st['tscore'] == 'old' and m['shadow_old'][0] == '마이크론실적'
+    # 12/11부터: 겹침 항 0 — 겹침 많은 주제가 더는 앞서지 않음, 조용한 후보 표시
+    rows3 = [{'id': f'a{i}', 'src': 'tg', 'ch': '큰방', 'views': 9000, 'dup': 5, 'text': f'급등 {i}'} for i in range(3)] + \
+            [{'id': 'b1', 'src': 'report', 'ch': '가증권', 'views': 10, 'dup': 1, 'text': '리포트: 서버 재고 감소'},
+             {'id': 'b2', 'src': 'hk', 'ch': '한경', 'views': 5, 'dup': 1, 'text': '어닝콜 수주 증가'}]
+    clean3, out3 = os.path.join(tmp, 'c3'), os.path.join(tmp, 'o3')
+    os.makedirs(clean3); os.makedirs(out3)
+    open(os.path.join(clean3, 'chunk-1.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows3) + '\n')
+    open(os.path.join(out3, 'cls-1.tsv'), 'w', encoding='utf-8').write('a0\tai\t상\t급등주\na1\tai\t중\t급등주\na2\tai\t중\t급등주\nb1\tsemi\t상\t서버재고\nb2\tsemi\t상\t서버재고\n')
+    st3 = merge('2026-12-11', clean=clean3, out=out3)
+    m3 = json.load(open(os.path.join(out3, 'merged.json'), encoding='utf-8'))
+    assert st3['tscore'] == 'new' and m3['topics'][0]['topic'] == '서버재고' and m3['topics'][0]['quiet'], m3['topics']
+    assert m3['shadow_old'][0] == '급등주' and m3['topics'][0]['ids'][0] == 'b1'   # 옛 순서는 그림자, 주제 안은 출처 등급 순
     print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
 
 
