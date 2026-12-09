@@ -1,0 +1,24 @@
+{
+ "id": "20261209-202407-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-202407-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T20:52:05+09:00",
+ "finished": "2026-12-09T20:55:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "where": "core/reports/feeds_grade.py:51-56, 99-108",
+  "issue": "jload가 파일 누락·JSON 깨짐·잘못된 --ledger 경로를 빈 dict({})로 조용히 삼킨다. 특히 cards/index.json 읽기에 실패하면 pick>=3인 모든 정상 원천이 good=0 → good/pick=0.0<0.34 → C 등급으로 판정되어 --apply 실행 시 feeds.json의 활성 원천 전체가 status='off'로 자동 비활성화·커밋된다.",
+  "suggest": "feeds.json, reports/feeds/index.json, reports/cards/index.json 존재 여부와 정상 파싱을 먼저 검사하고, 하나라도 누락·손상되면 grade.json/feeds.json을 쓰지 않고 0이 아닌 종료 코드로 즉시 실패시킨다.",
+  "severity": "high",
+  "confidence": 95
+ }
+}
