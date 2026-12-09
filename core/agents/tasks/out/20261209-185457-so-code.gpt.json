@@ -1,0 +1,78 @@
+{
+ "id": "20261209-185457-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-185457-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T19:06:09+09:00",
+ "finished": "2026-12-09T19:06:52+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "비공개 장부의 카드 제목과 식별자가 공개 저장소에 커밋되는 경로를 먼저 막아야 합니다. 방 성적표는 채점 기록 연결, 연속 주 계산, 논리 글 비율의 분모를 고쳐야 보고 수치를 신뢰할 수 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brain_rehearsal.py view_day(), cmd_view() / core/runner/jobs.json brain-rehearsal-view",
+    "issue": "비공개 장부 카드의 식별자와 제목이 view.json과 view.md에 들어가고, 예약 작업이 두 파일을 공개 저장소에 커밋한다. triage 예외 문자열도 같은 산출물에 기록돼 내부 경로나 입력 내용이 추가로 노출될 수 있다.",
+    "suggest": "카드별 순위 비교는 비공개 장부에 저장하고 공개 파일에는 날짜별 카드 수, 순위 변동 건수, 자리 수만 남긴다. 실패 사유는 정해진 상태 코드로 기록하고 상세 진단은 서버 로그에 남긴다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/rooms_score.py label_of(), score()",
+    "issue": "비공개 방 이름에서 만든 4자리 해시를 공개하면 후보 이름을 같은 방식으로 계산해 대조할 수 있다. 같은 번호가 나온 두 방은 하나의 방으로 합산돼 적중률과 비교군 평균까지 바뀐다.",
+    "suggest": "방별 집계는 비공개 장부에 저장한다. 공개 파일에는 지정 방별 수치와 나머지 방의 합계 및 비교군 평균만 싣는다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/rooms_score.py score()의 rec_by",
+    "issue": "채점 기록을 카드 키 하나로 묶고 첫 행만 남겨, 같은 카드가 여러 선정일에 등장하면 모든 날짜에 첫 날짜의 Y4와 선점 판정이 붙는다. 월요일을 사이에 두고 재등장하면 주별 적중률도 왜곡된다.",
+    "suggest": "선점 채점기가 사용하는 카드 식별자와 선정일을 복합 키로 사용한다. 같은 키의 갱신 행이 있을 때는 최신 채점 결과를 고르고, 식별자가 없는 카드와 행은 연결에서 제외한다.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/thesis/rooms_score.py score()의 alert 계산과 hq_letter()",
+    "issue": "채점 기록이 없는 주는 주별 목록에서 빠지고 표본 부족 주는 continue로 건너뛴다. 그래서 중간에 빈 주가 있어도 4주 연속으로 집계된다. 마지막 비교 가능 주가 오래전이어도 현재 주 이름으로 경보가 다시 발송될 수 있다.",
+    "suggest": "Y4가 성숙한 최신 비교 대상 주를 기준으로 월요일을 7일씩 거슬러 확인한다. 주가 빠졌거나 어느 한쪽의 표본이 부족하면 연속 계산을 끊고, 편지 중복 방지 키에는 경보를 만든 채점 주의 월요일을 사용한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/rooms_score.py score() / core/thesis/brain_rounds.py rooms_lines()",
+    "issue": "방별 논리 글 비율은 view가 있는 카드만 분모로 쓰는데 월 보고는 전체 카드 수로 가중한다. view 도입 전 카드가 많은 방의 비중이 과대해진다. 여러 방에서 온 카드도 방별로 합산되므로 결과가 텔레그램 카드 단위 비율과 다를 수 있다.",
+    "suggest": "카드 순회 중 텔레그램 카드별 view 유효 건수와 view 2 이상 건수를 각각 한 번씩 모아 전체 합계로 저장한다. 월 보고는 이 두 건수로 비율을 계산하고 view 3 전망 건수도 같은 카드 단위로 집계한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/rooms_score.py _load(), run()",
+    "issue": "카드 파일이 없거나 읽기 권한이 없거나 JSON이 깨져도 모두 빈 입력으로 처리한다. preempt.jsonl의 깨진 줄도 조용히 버려, 일부 또는 전체 입력이 빠진 성적표가 정상 종료 후 기존 결과를 덮어쓸 수 있다.",
+    "suggest": "아직 생성되지 않은 판에 한해 파일 부재를 허용한다. 읽기 오류와 JSON 파싱 오류는 파일명과 오류 건수를 기록하고 실패로 종료한다. 입력 검증을 마친 뒤 임시 파일에 쓰고 원자적으로 교체한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/triage.py pick_of(), merge()의 grade()",
+    "issue": "빈 grade 문자열은 파이썬에서 `'' in 'ABCD'`가 참이어서 A등급으로 처리된다. 공백뿐인 match나 alias도 정규화하면 빈 문자열이 되어 모든 글에 지정 방으로 매칭된다.",
+    "suggest": "grade는 첫 글자가 비어 있지 않을 때만 A~D로 해석한다. 방 이름은 공백 제거를 먼저 하고 정규화한 키가 비어 있으면 매칭에서 제외한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py view_day(), cmd_view()",
+    "issue": "분류 TSV만 확인하고 오전 clean 경로를 고정한다. 해당 분류가 다른 판에서 왔거나 clean이 누락돼도 merge가 빈 결과를 반환하면 ran=true로 기록된다. 카드가 없는 날짜는 보고에서 제거돼 장부 누락과 순위 변동 없음도 구분하기 어렵다.",
+    "suggest": "분류 파일과 같은 판의 clean 입력을 선택하고 분류 ID가 clean에서 실제로 해석됐는지 확인한다. 요청한 모든 날짜를 결과에 남겨 입력 누락과 비교 성공을 구분하고, 전 구간에 유효한 카드가 없으면 실패로 종료한다.",
+    "severity": "mid",
+    "confidence": 90
+   }
+  ]
+ }
+}
