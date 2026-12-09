@@ -10278,8 +10278,8 @@
    "lane": "slow",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "once": "2026-12-09T19:00",
-   "once_until": "2026-12-09T20:30",
+   "once": "2026-12-09T18:52",
+   "once_until": "2026-12-09T21:30",
    "env": [
     "ANTHROPIC_API_KEY_B"
    ],

@@ -294,18 +294,16 @@ def idle_twice():
     return len(jobs) == 2 and all((not o.get('ok')) and not o.get('usd') for o in jobs)
 
 
-def diag():
-    """실제 일감과 같은 깃발(judge 모델·--dangerously-skip-permissions)로 아주 짧게 돌려 헛도는 까닭을 남김 → core/ops/api_exec_diag.json."""
-    t0 = now()
-    model = model_of('judge')
-    res = {'at': t0.isoformat(timespec='minutes'), 'model': model, 'ok': False, 'uid': os.getuid() if hasattr(os, 'getuid') else None}
+def _probe(model, skip):
+    a = [os.environ.get('CLAUDE_BIN', 'claude'), '-p', "한국어로 '시험 성공' 한 줄만 답하라. 도구는 쓰지 마라.",
+         '--output-format', 'json', '--model', model, '--max-turns', '2']
+    if skip:
+        a.append('--dangerously-skip-permissions')
+    res = {'model': model, 'skip': skip, 'ok': False}
     try:
-        r = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '-p', "한국어로 '시험 성공' 한 줄만 답하라. 도구는 쓰지 마라.",
-                            '--output-format', 'json', '--model', model, '--max-turns', '2',
-                            '--dangerously-skip-permissions'],
-                           cwd=HUB, capture_output=True, text=True, timeout=300)
+        r = subprocess.run(a, cwd=HUB, capture_output=True, text=True, timeout=240)
         res['rc'] = r.returncode
-        res['stderr'] = mask((r.stderr or '')[-500:])
+        res['stderr'] = mask((r.stderr or '')[-400:])
         try:
             o = json.loads(r.stdout.strip().splitlines()[-1])
             res.update({'subtype': o.get('subtype'), 'is_error': bool(o.get('is_error')), 'turns': o.get('num_turns'),
@@ -313,17 +311,33 @@ def diag():
                         'usd': round(float(o.get('total_cost_usd') or 0), 4)})
             res['ok'] = r.returncode == 0 and not o.get('is_error')
         except Exception as e:  # noqa: BLE001
-            res['stdout'] = mask((r.stdout or '')[-500:])
-            res['parse'] = f'{type(e).__name__}'
+            res['stdout'] = mask((r.stdout or '')[-400:])
+            res['parse'] = type(e).__name__
     except Exception as e:  # noqa: BLE001
         res['error'] = mask(f'{type(e).__name__}: {str(e)[:200]}')
+    return res
+
+
+def diag():
+    """헛도는 까닭 가려내기 → core/ops/api_exec_diag.json: ① 실제 일감과 같은 judge+권한 건너뛰기 ② judge만 ③ fast+권한 건너뛰기."""
+    t0 = now()
+    res = {'at': t0.isoformat(timespec='minutes'), 'uid': os.getuid() if hasattr(os, 'getuid') else None,
+           'home_writable': os.access(os.path.expanduser('~'), os.W_OK)}
+    try:
+        v = subprocess.run([os.environ.get('CLAUDE_BIN', 'claude'), '--version'], capture_output=True, text=True, timeout=60)
+        res['version'] = (v.stdout or v.stderr).strip()[:80]
+    except Exception as e:  # noqa: BLE001
+        res['version'] = f'{type(e).__name__}'
+    res['probes'] = [_probe(model_of('judge'), True), _probe(model_of('judge'), False), _probe(model_of('fast'), True)]
+    res['ok'] = res['probes'][0]['ok']
     p = os.path.join(HUB, 'core', 'ops', 'api_exec_diag.json')
     json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
     sh('git', 'add', os.path.relpath(p, HUB))
     sh('git', *IDENT, 'commit', '-q', '-m', 'API 실행기 진단 ' + ('통과' if res['ok'] else '실패'), '--', os.path.relpath(p, HUB))
     push_retry()
-    ledger({'at': res['at'], 'app': 'api-exec', 'job': 'diag', 'label': '진단', 'model': model,
-            'key': 'B', 'batch': False, 'usd': res.get('usd', 0), 'ok': res['ok']})
+    ledger({'at': res['at'], 'app': 'api-exec', 'job': 'diag', 'label': '진단', 'model': model_of('judge'),
+            'key': 'B', 'batch': False, 'usd': round(sum(x.get('usd') or 0 for x in res['probes']), 4), 'ok': res['ok']})
     print(json.dumps(res, ensure_ascii=False))
     return 0 if res['ok'] else 1
 
