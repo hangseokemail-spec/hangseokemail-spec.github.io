@@ -56,6 +56,54 @@ def _ld(s):
         return None
 
 
+def _strs(v):
+    """문자열 하나·목록 모두 → 문자열 목록(글자 단위 순회 막기)."""
+    if isinstance(v, str):
+        return [v] if v else []
+    return [x for x in (v or []) if isinstance(x, str) and x]
+
+
+def _dtm(s):
+    """시각 있는 ISO 문자열 → aware datetime(시각대 없으면 KST로 봄). 날짜만이면 None."""
+    s = str(s or '')
+    if len(s) < 13:
+        return None
+    try:
+        x = dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return x if x.tzinfo else x.replace(tzinfo=KST)
+
+
+def eff_date(known_at, fallback=None):
+    """사건 뒤 첫 미국 마감 거래일(일봉 날짜 기준) — 뉴욕 16:00 마감 전이면 그날, 뒤면 다음 날. 시각 없으면 그 날짜."""
+    x = _dtm(known_at)
+    if x is None:
+        return _ld(known_at) or _ld(fallback)
+    try:
+        from zoneinfo import ZoneInfo
+        ny = x.astimezone(ZoneInfo('America/New_York'))
+    except Exception:
+        ny = x.astimezone(dt.timezone(dt.timedelta(hours=-5)))
+    return ny.date() + dt.timedelta(days=1) if ny.hour >= 16 else ny.date()
+
+
+def _before(a, b):
+    """a가 b보다 앞인가(둘 다 시각 있으면 시각, 아니면 날짜 문자열)."""
+    da, db = _dtm(a), _dtm(b)
+    if da and db:
+        return da < db
+    return str(a or '')[:10] < str(b or '')[:10]
+
+
+def _after(a, b):
+    """a가 b보다 확실히 뒤인가 — 둘 다 시각 있으면 시각, 아니면 날짜가 더 늦을 때만."""
+    da, db = _dtm(a), _dtm(b)
+    if da and db:
+        return da > db
+    return str(a or '')[:10] > str(b or '')[:10]
+
+
 def card_key(c):
     return c.get('id') or c.get('event_id')
 
@@ -86,23 +134,24 @@ class Ctx:
                 self._cache[sym] = []
         return self._cache[sym]
 
+    def _memo(self, k, fn, dflt):
+        if k not in self._cache:
+            try:
+                self._cache[k] = fn()
+            except Exception:
+                self._cache[k] = dflt
+        return self._cache[k]
+
     def news(self, syms, since, until):
-        try:
-            return self._news(syms, since, until) if self._news else None
-        except Exception:
+        if not self._news:
             return None
+        return self._memo(('news', tuple(sorted(syms)), since, until), lambda: self._news(syms, since, until), None)
 
     def series(self, sid):
-        try:
-            return self._series(sid) if self._series else []
-        except Exception:
-            return []
+        return self._memo(('series', sid), lambda: sorted(self._series(sid)) if self._series else [], [])
 
     def eps(self, sym):
-        try:
-            return self._eps(sym) if self._eps else []
-        except Exception:
-            return []
+        return self._memo(('eps', sym), lambda: sorted(self._eps(sym)) if self._eps else [], [])
 
     def history(self, days=14):
         k = ('hist', days)
@@ -189,7 +238,7 @@ def _lead_sym(c):
 
 
 def _bench(c):
-    for a in c.get('axis') or []:
+    for a in _strs(c.get('axis')):
         if a in AXIS_ETF:
             return AXIS_ETF[a]
     return [BENCH]
@@ -213,24 +262,21 @@ def L_type(c, prior):
 
 def L_link(c, lines):
     """고리 앞쪽 계열 1.0 / judge `lead` 칸만 0.6 / 뒤쪽만 0.3. 카드 cue·hits에 계열·고리 id가 있을 때만."""
-    cue = set()
+    ser, ids = set(), set()   # 계열 단서와 고리 id 단서를 따로(검토 12/9: 섞으면 뒤쪽 적중도 앞쪽으로 셈)
     for k in ('cue', 'series'):
-        cue.update(x for x in (c.get(k) or []) if isinstance(x, str))
+        for x in _strs(c.get(k)):
+            (ids if x.startswith('L-') else ser).add(x)
     for h in c.get('hits') or []:
         if isinstance(h, dict):
-            cue.update(str(h.get(k)) for k in ('id', 'series', 'ind', 'line') if h.get(k))
-    front, back = set(), set()
-    for ln in lines.get('lines') or []:
-        if ln.get('id') in cue or ln.get('from') in cue:
-            front.add(ln.get('id'))
-        elif ln.get('to') in cue:
-            back.add(ln.get('id'))
-    if front:
+            ser.update(str(h.get(k)) for k in ('series', 'ind') if h.get(k))
+            ids.update(str(h.get(k)) for k in ('line',) if h.get(k))
+    lns = lines.get('lines') or []
+    if any(ln.get('from') in ser for ln in lns):
         return 1.0
-    if isinstance(c.get('lead'), dict) and c['lead'].get('from'):
-        return 0.6
-    if back:
+    if any(ln.get('to') in ser for ln in lns):
         return 0.3
+    if (isinstance(c.get('lead'), dict) and c['lead'].get('from')) or any(ln.get('id') in ids for ln in lns):
+        return 0.6
     return None
 
 
@@ -262,12 +308,15 @@ def _ret_series(rows):
 
 def _excess(ctx, c):
     sym = _lead_sym(c)
-    if not sym:
+    if not sym or sym == BENCH:
         return None
     a = dict(_ret_series(ctx.closes(sym)))
     if not a:
         return None
-    for b in _bench(c):
+    bench = _bench(c)
+    if sym in bench or sym in sum(AXIS_ETF.values(), []):   # 주인공이 축 ETF 자체면 시장(SPY) 대비
+        bench = [BENCH]
+    for b in bench:
         br = dict(_ret_series(ctx.closes(b)))
         if br:
             return sorted((d, a[d] - br[d]) for d in a if d in br)
@@ -310,15 +359,18 @@ def X_term(ctx, c, known):
 
 
 def P_crowd(ctx, c, day):
-    syms = [x for x in c.get('syms') or [] if isinstance(x, str)]
+    syms = _strs(c.get('syms'))
     if not syms:
         return None
     d = _ld(day)
     ev = ctx.news(syms, (d - dt.timedelta(days=33)).isoformat(), d.isoformat())
     if ev is None:
         return None
+    cut = c.get('known_at') or c.get('made_at')
     cnt = {}
     for e in ev:
+        if cut and _after(e.get('known_at') or e.get('day'), cut):
+            continue   # 카드보다 뒤에 나온 기사는 세지 않음(그때 시점)
         k = str(e.get('known_at') or e.get('day') or '')[:10]
         if k:
             cnt[k] = cnt.get(k, 0) + 1
@@ -333,14 +385,21 @@ def P_cons(ctx, c, known):
     sym, s = _lead_sym(c), _sign(c)
     if not sym or not known:
         return None
-    rows = [(d, v) for d, v in ctx.eps(sym) if d <= known.isoformat()]
-    if len(rows) < 2 or (_ld(rows[-1][0]) - _ld(rows[0][0])).days < 20:
+    rows = sorted((d, v) for d, v in ctx.eps(sym) if d <= known.isoformat())   # 값이 바뀐 날만 적힌 계단 계열
+    if not rows or (known - _ld(rows[0][0])).days < 20:
         return None
     lo = (known - dt.timedelta(days=30)).isoformat()
-    old = next((v for d, v in rows if d >= lo), rows[0][1])
-    if not old:
-        return None
-    ch = (rows[-1][1] / old - 1) * 100
+    olds = [v for d, v in rows if d <= lo]
+    old = olds[-1] if olds else rows[0][1]
+    base = sorted(ctx.series(f'yf_est:{sym}:base1y'))
+    if base:   # 회계연도 교체가 30일 안에 있으면 비교 불가
+        b0 = [v for d, v in base if d <= lo]
+        b1 = [v for d, v in base if d <= known.isoformat()]
+        if b0 and b1 and b0[-1] != b1[-1]:
+            return None
+    if not old or abs(old) < 0.05 or (old < 0) != (rows[-1][1] < 0):
+        return None   # 적자 전환·극소 분모는 결측
+    ch = (rows[-1][1] - old) / abs(old) * 100
     m = ch * s if s else abs(ch)
     return 1.0 if m <= 1 else 0.0 if m >= 3 else _clip01(1 - (m - 1) / 2)
 
@@ -353,12 +412,16 @@ def _grams(t):
 def N_term(ctx, c):
     g = _grams(c.get('claim'))
     me = card_key(c)
-    keys = set(c.get('syms') or []) | set(x for x in (c.get('thr') or []) if isinstance(x, str))
+    keys = set(_strs(c.get('syms'))) | set(_strs(c.get('thr')))
+    cut = c.get('known_at') or c.get('made_at')
     jmax = 0.0
     for h in ctx.history(14):
         if card_key(h) == me or not g:
             continue
-        if keys and not (keys & (set(h.get('syms') or []) | set(h.get('thr') or []))):
+        hk = h.get('known_at') or h.get('made_at')
+        if cut and hk and not _before(hk, cut) and (_dtm(hk) and _dtm(cut) or str(hk)[:10] > str(cut)[:10]):
+            continue   # 이 카드 뒤에 나온 카드는 비교하지 않음(그때 시점)
+        if keys and not (keys & (set(_strs(h.get('syms'))) | set(_strs(h.get('thr'))))):
             continue
         hg = _grams(h.get('claim'))
         if hg:
@@ -384,10 +447,10 @@ def R_term(c, lines):
     line_thr = set()
     for fid, fr in (lines.get('frames') or {}).items():
         line_thr.update(x for x in (fr.get('thr') or []) if isinstance(x, str))
-    thr = set(x for x in (c.get('thr') or []) if isinstance(x, str))
+    thr = set(_strs(c.get('thr')))
     if c.get('cue') or (thr & line_thr):
         return 0.7
-    if c.get('axis'):
+    if _strs(c.get('axis')):
         return 0.4
     if c.get('window') or any(str(t).startswith('win-') for t in thr):
         return 0.2
@@ -413,8 +476,8 @@ def K_term(ctx, c, roots):
     k = min(1.0, math.log2(1 + roots) / 4)
     v = c.get('views_pct')
     if isinstance(v, (int, float)):
-        k = max(k, v / 100 if v > 1 else v)
-    thr = set(x for x in (c.get('thr') or []) if isinstance(x, str))
+        k = max(k, _clip01(v / 100.0))   # 0~100 백분위로 고정
+    thr = set(_strs(c.get('thr')))
     if thr & ctx.hot_thr:
         k = max(k, 0.7)
     return k
@@ -431,7 +494,7 @@ def pinned_of(ctx, c):
 def compute_one(ctx, c, day=None):
     day = day or ctx.date
     kt = c.get('known_at') or c.get('made_at')
-    known = _ld(kt) or _ld(day)
+    known = eff_date(kt, day)
     miss, parts = [], {}
     lt, lt_name = L_type(c, ctx.prior)
     ll = L_link(c, ctx.lines)
@@ -463,14 +526,17 @@ def compute_one(ctx, c, day=None):
     pp = [v for v in (pcons, pr) if v is not None]
     p_pc = sum(pp) / len(pp) if pp else 0.5
     k_eff = K * (0.5 + 0.5 * (1 - p_pc))
+    pin = pinned_of(ctx, c)
+    z = c.get('z')
+    pinned = bool(pin and ((isinstance(z, (int, float)) and abs(z) >= 2) or (c.get('type') in ('event', 'report') and parts['N'] >= 0.5)))
+    if pinned:
+        k_eff = 0.0   # K 면제
     I = 100 * (base + B) * (1 - 0.4 * k_eff)
     flags = []
     if any(isinstance(h, dict) and h.get('dir') == '-' for h in c.get('hits') or []):
         I *= 1.3
         flags.append('깨짐쪽×1.3')
-    pin = pinned_of(ctx, c)
-    z = c.get('z')
-    if pin and ((isinstance(z, (int, float)) and abs(z) >= 2) or c.get('type') == 'event'):
+    if pinned:
         I = max(I, 80.0)
         flags.append(f'잊지않음:{pin}')
     I = max(0.0, min(100.0, I))
@@ -509,6 +575,27 @@ def day_path(date, root=None):
     return os.path.join(root or ledger_root() or '', 'digest', 'day', date, 'imp.json')
 
 
+def save_json(p, doc):
+    """임시 파일에 쓰고 바꿔 끼움(중간에 끊겨도 반쪽 파일 없음)."""
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False)
+    os.replace(tmp, p)
+
+
+def merge_day(date, root, cards=None, **top):
+    """imp.json에 cards를 덧붙이고 최상위 칸(shadow 등)은 그대로 둔다."""
+    p = day_path(date, root)
+    doc = _load(p, {}) or {}
+    if cards:
+        doc.setdefault('cards', {}).update(cards)
+    doc.update(top)
+    doc.update(date=date, ver=VER, at=dt.datetime.now(KST).isoformat(timespec='seconds'))
+    save_json(p, doc)
+    return doc
+
+
 def load_day(date, root=None):
     return ((_load(day_path(date, root), {}) or {}).get('cards')) or {}
 
@@ -524,11 +611,7 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
         cards += (d.get('cards') if isinstance(d, dict) else d) or []
     imp = compute(server_ctx(date), cards)
     p = day_path(date, root)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    old = (_load(p, {}) or {}).get('cards') or {}
-    old.update(imp)
-    with open(p, 'w', encoding='utf-8') as f:
-        json.dump({'date': date, 'ver': VER, 'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'cards': old}, f, ensure_ascii=False)
+    merge_day(date, root, imp)
     n = sum(1 for v in imp.values() if v.get('I') is not None)
     print(json.dumps({'date': date, 'cards': len(imp), 'scored': n, 'out': p}, ensure_ascii=False))
     return 0
@@ -774,9 +857,7 @@ def cmd_preempt(since, until, root=None):
             imp = load_day(day, root)
             if not imp:   # 소급: 그날 시점 맥락으로 계산해 둔다
                 imp = compute(server_ctx(day), cs)
-                p = day_path(day, root)
-                os.makedirs(os.path.dirname(p), exist_ok=True)
-                json.dump({'date': day, 'ver': VER, 'backfill': True, 'cards': imp}, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+                merge_day(day, root, imp, backfill=True)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)
     recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until)
@@ -784,7 +865,7 @@ def cmd_preempt(since, until, root=None):
         for r in recs:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
     sm = score_summary(recs, until)
-    json.dump(sm, open(SCORE_PUBLIC, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    save_json(SCORE_PUBLIC, sm)
     print(json.dumps({k: sm[k] for k in ('asof', 'n', 'selected', 'verdict')}, ensure_ascii=False))
     return 0
 
@@ -828,6 +909,16 @@ def selftest():
     cs = [dict(q), dict(h)]
     attach(cs, compute(ctx, cs))
     assert all('imp' in c for c in cs)
+    # 검토 12/9 반영: 시각대(뉴욕 마감 전후)·계단 계열 P_cons·문자열 thr
+    assert eff_date('2026-12-09T03:00+09:00') == dt.date(2026, 12, 8)     # 뉴욕 12/8 13시 — 장중
+    assert eff_date('2026-12-09T07:30+09:00') == dt.date(2026, 12, 9)     # 뉴욕 12/8 17:30 — 마감 뒤 → 다음 날
+    assert eff_date('2026-12-09') == dt.date(2026, 12, 9)
+    k0 = dt.date(2026, 12, 9)
+    step = Ctx('2026-12-09', eps=lambda s: [('2026-10-01', 10.0), ('2026-12-08', 12.5)], hot_thr=set())
+    assert P_cons(step, {'syms': ['A'], 'stance': 'bull'}, k0) == 0.0          # 어제 +25% 상향 → 이미 반영
+    flat = Ctx('2026-12-09', eps=lambda s: [('2026-10-01', 10.0)], hot_thr=set())
+    assert P_cons(flat, {'syms': ['A'], 'stance': 'bull'}, k0) == 1.0          # 두 달 무변동 → 미반영
+    assert _bench({'axis': 'semi'}) == ['SMH'] and R_term({'axis': 'ai'}, {}) == 0.4
     # 선점 채점: 조용히 고른 날 뒤에 값이 카드 방향으로 크게 움직이고, 보도가 나중에 몰림 → 리드>0
     sel_day = days[-30]
     up = [v * (1 + (0.02 * (i - (len(days) - 25)) if i >= len(days) - 25 else 0)) * (1 + rnd.gauss(0, 0.002)) for i, v in enumerate(spy)]
