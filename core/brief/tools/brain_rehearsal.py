@@ -781,7 +781,15 @@ def cmd_view(a):
     allm = sorted([dict(m, date=x['date']) for x in days for m in x['moved']],
                   key=lambda m: (min(m['rank_old'], m['rank_new']) > 30, -abs(m['rank_old'] - m['rank_new'])))[:10]
     out = os.path.join(HUB, a.out)
-    _save(os.path.join(out, 'view.json'), {'since': a.since, 'until': a.until, 'days': days, 'top10': allm, 'ver': IM.VER})
+    # 카드 id·제목이 든 카드별 비교는 비공개 장부에만(12/9 1925 전략실 판정 2) — 공개 view.json·view.md는 개수·순위 변동 수·자리 수·상태 코드만
+    _save(os.path.join(a.ledger, 'rehearsal', 'brain', 'view_full.json'), {'since': a.since, 'until': a.until, 'days': days, 'top10': allm, 'ver': IM.VER})
+    pub = [{k: v for k, v in x.items() if k != 'moved'} for x in days]
+    for x, y in zip(pub, days):
+        x['moved_big'] = sum(1 for m in y['moved'] if abs(m['rank_old'] - m['rank_new']) >= 5)
+        x['top30_in'] = sum(1 for m in y['moved'] if m['rank_new'] <= 30 < m['rank_old'])
+        x['top30_out'] = sum(1 for m in y['moved'] if m['rank_old'] <= 30 < m['rank_new'])
+    _save(os.path.join(out, 'view.json'), {'since': a.since, 'until': a.until, 'days': pub, 'top10_n': len(allm), 'ver': IM.VER,
+                                           '_설명': '카드별(id·제목)은 비공개 장부 rehearsal/brain/view_full.json'})
     L = [f'# 논리 글·지정 방 되돌려 보기 — {a.since}~{a.until} (D-hq-2026-12-09-6 6번, 지면 안 나감)', '',
          '- 비교: 지금 I(V 0.10·지정 방 S) vs V·S 끈 I(imp-2026-12-09.1 셈). 12/9 이전 카드엔 judge `view` 칸이 없어 V는 빠진 항(재분배) — 이번 차이는 **S(지정 방)만**, V 효과는 12/10 판부터.',
          '- triage: 같은 분류 파일로 논 자리(8)·지정 방 자리·하→중 켬 vs 끔(옛 4칸 분류라 논은 예비 표지 VIEW_RE만).', '',
@@ -790,10 +798,9 @@ def cmd_view(a):
         t = x['triage']
         L.append(f"| {x['date']} | {x['cards']} | {x['with_S']} | {x['moved_n']} | {t.get('view_in_judge', '')} | {t.get('pick_in_judge', '')} | "
                  f"{t.get('only_view', '')} | {'/'.join(str(v) for v in t.get('quiet_in_judge') or []) or t.get('why', '')} |")
-    L += ['', '## 순위가 바뀐 상위 10건', '', '| 날짜 | 카드 | 제목 | 옛 순위 → 새 | I 옛 → 새 | S | V |', '|---|---|---|---|---|---|---|']
-    L += [f"| {m['date']} | {m['card']} | {m['title']} | {m['rank_old']} → {m['rank_new']} | {m['I_old']} → {m['I_new']} | {m['S']} | {m['V']} |" for m in allm]
-    if not allm:
-        L.append('| (바뀐 것 없음 — 지정 방 카드가 없었거나 S가 순위를 넘기지 못함) | | | | | | |')
+    L += ['', '## 순위 변동 크기', '', '| 날짜 | 바뀜 | 5칸↑ | 30위 안으로 | 30위 밖으로 |', '|---|---|---|---|---|']
+    L += [f"| {x['date']} | {x['moved_n']} | {x['moved_big']} | {x['top30_in']} | {x['top30_out']} |" for x in pub]
+    L += ['', '- 카드별 순위(id·제목)는 비공개 장부 `rehearsal/brain/view_full.json`에만 둔다(12/9 전략실 판정).']
     _save(os.path.join(out, 'view.md'), '\n'.join(L) + '\n')
     print(json.dumps({'days': len(days), 'moved': sum(x['moved_n'] for x in days), 'top10': len(allm)}, ensure_ascii=False))
     return 0

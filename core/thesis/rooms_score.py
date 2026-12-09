@@ -91,10 +91,10 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
         rec_by[(k, str(r.get('day') or '')[:10])] = r
         if ((r.get('label') or {}).get('Y4') is not None) or k not in rec_card:
             rec_card[k] = r
-    agg, weeks = {}, {}
+    agg, weeks, full = {}, {}, {}
 
-    def slot(lbl, pick):
-        return agg.setdefault(lbl, {'pick': pick, 'cards': 0, 'view_n': 0, 'logic': 0, 'view3_lead': 0, 'scored': 0, 'hit': 0, 'preempt': 0,
+    def slot(lbl, pick, store=None):
+        return (agg if store is None else store).setdefault(lbl, {'pick': pick, 'cards': 0, 'view_n': 0, 'logic': 0, 'view3_lead': 0, 'scored': 0, 'hit': 0, 'preempt': 0,
                                     'post': None})
 
     for day in sorted(cards_by_day):
@@ -117,33 +117,44 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
                 if rk in seen:   # 한 카드에 같은 방이 match·alias로 두 번 — 한 번만 셈
                     continue
                 seen.add(rk)
-                a = slot(lbl, pk)
-                a['cards'] += 1
-                if isinstance(v, (int, float)):
-                    a['view_n'] += 1
-                    a['logic'] += 1 if v >= 2 else 0
-                    a['view3_lead'] += 1 if v >= 3 and isinstance(c.get('lead'), dict) else 0
                 y = ((r or {}).get('label') or {}).get('Y4')
-                if y is not None:
-                    a['scored'] += 1
-                    a['hit'] += 1 if y == 1 else 0
-                    a['preempt'] += 1 if r.get('verdict') == '선점 적중' else 0
+                if y is not None:   # 주별은 방마다 한 번
                     w = weeks.setdefault(week_of(day), {}).setdefault(rk, [0, 0, pk])
                     w[0] += 1
                     w[1] += 1 if y == 1 else 0
                 ls = lead_src.get('src') or {}
                 ab = ls.get('telegram:' + nm) or (ls.get('telegram:' + lbl) if pk else None)
-                if ab and a['post'] is None and (ab[0] + ab[1]) > 0:
-                    a['post'] = round(ab[0] / (ab[0] + ab[1]), 3)
-    rows = []
-    for lbl, a in agg.items():
-        rows.append({'room': lbl, 'pick': a['pick'], 'cards': a['cards'],
-                     'view_n': a['view_n'], 'logic': a['logic'],
-                     'logic_ratio': round(a['logic'] / a['view_n'], 3) if a['view_n'] else None,
-                     'view3_lead': a['view3_lead'], 'scored': a['scored'],
-                     'hit_rate': round(a['hit'] / a['scored'], 3) if a['scored'] else None,
-                     'preempt': a['preempt'], 'lead_src_post': a['post']})
-    rows.sort(key=lambda x: (not x['pick'], -x['cards'], x['room']))
+                for a, one in ((slot(lbl, pk), pk), (slot(rk, pk, full), True)):   # 공개(지정 방·나머지 합계) + 방마다(비공개 장부로만)
+                    a['cards'] += 1
+                    if isinstance(v, (int, float)):
+                        a['view_n'] += 1
+                        a['logic'] += 1 if v >= 2 else 0
+                        a['view3_lead'] += 1 if v >= 3 and isinstance(c.get('lead'), dict) else 0
+                    if y is not None:
+                        a['scored'] += 1
+                        a['hit'] += 1 if y == 1 else 0
+                        a['preempt'] += 1 if r.get('verdict') == '선점 적중' else 0
+                    if one and ab and a['post'] is None and (ab[0] + ab[1]) > 0:   # 합계 줄엔 lead_src 사후값을 안 붙임
+                        a['post'] = round(ab[0] / (ab[0] + ab[1]), 3)
+    def to_rows(src):
+        out = []
+        for lbl, a in src.items():
+            out.append({'room': lbl, 'pick': a['pick'], 'cards': a['cards'],
+                        'view_n': a['view_n'], 'logic': a['logic'],
+                        'logic_ratio': round(a['logic'] / a['view_n'], 3) if a['view_n'] else None,
+                        'view3_lead': a['view3_lead'], 'scored': a['scored'],
+                        'hit_rate': round(a['hit'] / a['scored'], 3) if a['scored'] else None,
+                        'preempt': a['preempt'], 'lead_src_post': a['post']})
+        out.sort(key=lambda x: (not x['pick'], -x['cards'], x['room']))
+        return out
+
+    rows, full_rows = to_rows(agg), to_rows(full)
+    priv = [x for x in full_rows if not x['pick']]
+    for x in rows:   # 나머지 합계 줄에 방 수·방마다 적중률 평균(표본 MIN_SCORED↑)
+        if x['room'] == PRIVATE:
+            hr = [p['hit_rate'] for p in priv if p['scored'] >= MIN_SCORED]
+            x['rooms_n'] = len(priv)
+            x['hit_avg'] = round(sum(hr) / len(hr), 3) if hr else None
     # 주별 — 지정 방 적중률 vs 다른 방 평균
     wk = []
     for w in sorted(weeks):
@@ -166,7 +177,7 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
             d = (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
         if streak >= ALERT_WEEKS:
             alert.append({'room': r['match'], 'weeks': streak, 'week': last})
-    return {'asof': asof, 'rooms': rows, 'weeks': wk[-12:], 'alert': alert,
+    return {'asof': asof, 'rooms': rows, 'weeks': wk[-12:], 'alert': alert, '_full': full_rows,
             '_설명': '텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 합계 한 줄 private:나머지(다른 방 평균은 방마다 따로 셈). 적중 = 선점 채점 Y4(4주 사후 중요)=1, '
                      '선점 = 판정 "선점 적중", logic_ratio = judge view 2↑ 비율(12/10부터). alert = 지정 방이 4주 연속 다른 방 평균보다 낮음(자동으로 빼지 않음 — 석스님께 보고).'}
 
@@ -217,6 +228,11 @@ def run(since, until, root):
         return 1
     doc = score(cards_by_day, recs, _load(LEAD_SRC, {}) or {}, rooms, until)
     doc['read_errors'] = len(bad)
+    full = doc.pop('_full')
+    fp = os.path.join(root, 'thesis', 'rooms_score_full.json')   # 방마다(비공개 방 이름 포함) — 비공개 장부에만(brain-preempt 장부 커밋)
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    json.dump({'asof': until, 'rooms': full, 'weeks': doc['weeks']}, open(fp + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(fp + '.tmp', fp)
     tmp = OUT + '.tmp'
     json.dump(doc, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.replace(tmp, OUT)
@@ -242,7 +258,10 @@ def selftest():
     doc = score(cards, recs, {'src': {'telegram:루팡': [4, 2]}}, rooms, '2026-12-28')
     by = {r['room']: r for r in doc['rooms']}
     assert set(by) == {'루팡', '이그전', label_of('비밀방', rooms)[0]} and label_of('비밀방', rooms)[0].startswith('private:')
-    assert '비밀방' not in json.dumps(doc, ensure_ascii=False)                    # 비공개 방 이름은 안 나감
+    full = doc.pop('_full')
+    assert '비밀방' not in json.dumps(doc, ensure_ascii=False)                    # 비공개 방 이름은 공개 문서에 안 나감
+    assert any(r['room'] == '비밀방' for r in full)                              # 방마다는 비공개 장부 몫에만
+    assert by[PRIVATE]['rooms_n'] == 1 and by[PRIVATE]['hit_avg'] == 1.0 and by[PRIVATE]['lead_src_post'] is None
     assert by['루팡']['cards'] == 16 and by['루팡']['logic_ratio'] == 0.25 and by['루팡']['view3_lead'] == 4 and by['루팡']['lead_src_post'] == 0.667
     assert by['이그전']['hit_rate'] == 1.0 and by['이그전']['preempt'] == 16
     assert doc['alert'] == [{'room': '루팡', 'weeks': 4, 'week': '2026-12-21'}], doc['alert']   # 루팡만 4주 연속 다른 방 평균보다 낮음
