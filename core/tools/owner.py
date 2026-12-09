@@ -11,10 +11,18 @@
   python3 core/tools/owner.py take <job> <key> --by <일꾼>     # 0이면 해도 됨, 1이면 하지 말 것(이유 출력)
   python3 core/tools/owner.py done <job> <key> --by <일꾼>     # 끝 표시 + 선점 풀기
   python3 core/tools/owner.py who  <job> <key>                 # 주인·선점·끝 여부
+  (take·done에 --local = 파일만, take에 --any = 주인 칸 안 봄, --redo = 끝난 것도 다시)
 파이썬: sys.path.insert(0,'<허브>/core/tools'); import owner; ok, why = owner.take(job, key, by); …; owner.done(job, key, by)
+  own=False   — 주인 칸을 보지 않음(제미나이 먼저→API처럼 배치표 자리를 스스로 고르는 지휘 코드: 레이더 카드·리포트 카드·소화 덩이)
+  local=True  — 선점을 파일로만(claim.py --no-git). 한 서버 안 여러 프로세스(통로·실행기)용 — 일마다 커밋·푸시하지 않게.
+                환경 OWNER_LOCAL=1이면 기본이 local. 끝난 장부는 부른 쪽의 평소 커밋에 실려 간다.
+장부가 크면(OWNER_ROTATE_KB, 기본 512KB) 지난 줄을 <job>.<YYYY-MM>.jsonl로 옮긴다(지우지 않음, is_done은 둘 다 본다).
 일꾼 이름(by)은 회사 이름으로 시작한다: claude_session(A·B) · api_exec · claude_api · gemini · gpt · server.
 """
+import contextlib
 import datetime as dt
+import fcntl
+import glob
 import json
 import os
 import re
@@ -53,19 +61,60 @@ def done_path(job):
     return os.path.join(DONE, safe(job) + '.jsonl')
 
 
+ROTATE_KB = int(os.environ.get('OWNER_ROTATE_KB', '512'))
+
+
+def done_files(job):
+    """지금 장부 + 달별로 나눈 장부(새것 먼저)."""
+    base = safe(job)
+    olds = sorted(glob.glob(os.path.join(DONE, base + '.[0-9][0-9][0-9][0-9]-[0-9][0-9].jsonl')), reverse=True)
+    return [done_path(job)] + olds
+
+
 def is_done(job, key):
-    p = done_path(job)
-    if not os.path.exists(p):
-        return None
     k = str(key)
-    for ln in open(p, encoding='utf-8'):
-        try:
-            r = json.loads(ln)
-        except ValueError:
+    for p in done_files(job):
+        if not os.path.exists(p):
             continue
-        if str(r.get('key')) == k:
-            return r
+        for ln in open(p, encoding='utf-8'):
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if str(r.get('key')) == k:
+                return r
     return None
+
+
+def rotate(job, limit_kb=None):
+    """장부가 limit_kb를 넘으면 이번 달이 아닌 줄을 그 달 파일(<job>.<YYYY-MM>.jsonl)로 옮긴다. 지우지 않는다."""
+    p = done_path(job)
+    lim = (ROTATE_KB if limit_kb is None else limit_kb) * 1024
+    if not os.path.exists(p) or os.path.getsize(p) <= lim:
+        return 0
+    this = dt.datetime.now(KST).strftime('%Y-%m')
+    keep, move = [], {}
+    for ln in open(p, encoding='utf-8'):
+        if not ln.strip():
+            continue
+        try:
+            m = str(json.loads(ln).get('at', ''))[:7]
+        except ValueError:
+            m = ''
+        if re.fullmatch(r'\d{4}-\d{2}', m) and m != this:
+            move.setdefault(m, []).append(ln if ln.endswith('\n') else ln + '\n')
+        else:
+            keep.append(ln if ln.endswith('\n') else ln + '\n')
+    if not move:
+        return 0
+    for m, lns in move.items():
+        with open(os.path.join(DONE, f'{safe(job)}.{m}.jsonl'), 'a', encoding='utf-8') as f:
+            f.writelines(lns)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.writelines(keep)
+    os.replace(tmp, p)
+    return sum(len(v) for v in move.values())
 
 
 def owner_of(job, key):
@@ -82,38 +131,71 @@ def owner_of(job, key):
     return cs or None
 
 
-def claim(cmd, job, key, by, ttl=90):
+def _local(local):
+    return os.environ.get('OWNER_LOCAL') == '1' if local is None else bool(local)
+
+
+def claim(cmd, job, key, by, ttl=90, local=None):
     args = ['python3', os.path.join(HERE, 'claim.py'), cmd, ckey(job, key), '--by', by]
     if cmd == 'take':
         args += ['--ttl', str(ttl)]
+    if cmd != 'check' and _local(local):
+        args.append('--no-git')
     r = subprocess.run(args, cwd=HUB, capture_output=True, text=True)
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
-def take(job, key, by, ttl=90, redo=False):
+@contextlib.contextmanager
+def _lock():
+    """한 기계 안 동시 take를 한 줄로 세운다(파일 선점은 '보고 쓰기'라 그사이 끼어들 수 있어서)."""
+    import tempfile
+    with open(os.path.join(tempfile.gettempdir(), 'seoks-owner.lock'), 'w') as f:   # 기계마다 하나(저장소에 안 남게)
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def take(job, key, by, ttl=90, redo=False, own=True, local=None):
+    with _lock():
+        return _take(job, key, by, ttl, redo, own, local)
+
+
+def _take(job, key, by, ttl, redo, own, local):
     if not redo:
         d = is_done(job, key)
         if d:
             return False, f"이미 끝남: {d.get('by')} {d.get('at')}"
-    own = owner_of(job, key)
-    me = company(by)
-    if own and me not in own:
-        return False, f"주인 아님: 배치표 주인 {','.join(own)} · 나 {me}"
-    rc, out = claim('take', job, key, by, ttl)
+    if own:
+        ow = owner_of(job, key)
+        me = company(by)
+        if ow and me not in ow:
+            return False, f"주인 아님: 배치표 주인 {','.join(ow)} · 나 {me}"
+    rc, out = claim('take', job, key, by, ttl, local)
     if rc != 0:
         return False, out or '선점돼 있음'
     return True, '해도 됨'
 
 
-def done(job, key, by, note=''):
+def done(job, key, by, note='', local=None):
     os.makedirs(DONE, exist_ok=True)
+    try:
+        rotate(job)
+    except OSError:
+        pass
     row = {'key': str(key), 'by': by, 'at': dt.datetime.now(KST).isoformat(timespec='minutes')}
     if note:
         row['note'] = note
     with open(done_path(job), 'a', encoding='utf-8') as f:
         f.write(json.dumps(row, ensure_ascii=False) + '\n')
-    claim('release', job, key, by)
+    claim('release', job, key, by, local=local)
     return row
+
+
+def release(job, key, by, local=None):
+    """끝내지 못하고 놓을 때(실패) — 장부에 적지 않고 선점만 푼다(다음에 다시 할 수 있게)."""
+    return claim('release', job, key, by, local=local)
 
 
 def who(job, key):
@@ -134,10 +216,12 @@ def main(argv):
         print('--by <일꾼> 필요', file=sys.stderr)
         return 2
     if cmd == 'take':
-        ok, why = take(job, key, by, int(argv[argv.index('--ttl') + 1]) if '--ttl' in argv else 90, '--redo' in argv)
+        ok, why = take(job, key, by, int(argv[argv.index('--ttl') + 1]) if '--ttl' in argv else 90, '--redo' in argv,
+                       own='--any' not in argv, local=True if '--local' in argv else None)
         print(why)
         return 0 if ok else 1
-    print(json.dumps(done(job, key, by, argv[argv.index('--note') + 1] if '--note' in argv else ''), ensure_ascii=False))
+    print(json.dumps(done(job, key, by, argv[argv.index('--note') + 1] if '--note' in argv else '',
+                          local=True if '--local' in argv else None), ensure_ascii=False))
     return 0
 
 

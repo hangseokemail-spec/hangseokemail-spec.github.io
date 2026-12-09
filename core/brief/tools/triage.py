@@ -15,6 +15,9 @@
     python3 core/brief/tools/triage.py merge   --date 2026-12-08 [--root <seoks-ledger>] [--clean <폴더>] [--out <폴더>]
     python3 core/brief/tools/triage.py selftest
 seoks-ledger 자리: --root > $LEDGER_DIR(lock.py와 같은 이름) > $SEOKS_LEDGER_DIR > 허브 옆 ../seoks-ledger.
+중복 막기(owner.py, 12/9 석스님 15:03): job digest_classify · key <clean 폴더 이름>:chunk-N(덩이 = 카드 원천 묶음).
+  prompts는 이미 cls가 있거나 끝난 장부에 든 덩이를 빼고, 지시문 머리에 take(1이면 그 덩이 안 함)·끝에 done 줄을 붙인다.
+  merge는 cls가 생긴 덩이를 끝난 장부(core/ops/done/digest_classify.jsonl)에 적는다 — 세션(예약 ①)이 같은 덩이를 다시 나누지 않게.
 """
 import argparse
 import glob
@@ -101,9 +104,38 @@ def load_index(clean):
     return idx
 
 
+OWN_JOB = 'digest_classify'
+OWNER_PY = os.path.join(HUB, 'core', 'tools', 'owner.py')
+
+
+def own_key(clean, f):
+    return f'{os.path.basename(os.path.normpath(clean))}:chunk-{_chunk_no(f)}'
+
+
+def _owner():
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import owner
+        return owner
+    except Exception:
+        return None
+
+
 def prompts(date, root=None, clean=None, out=None):
     clean, out = paths(date, root, clean, out)
-    return [FAST_PROMPT.format(chunk=f, out=os.path.join(out, f'cls-{_chunk_no(f)}.tsv')) for f in chunk_files(clean)]
+    O = _owner()
+    res = []
+    for f in chunk_files(clean):
+        n, k = _chunk_no(f), own_key(clean, f)
+        if os.path.exists(os.path.join(out, f'cls-{n}.tsv')) or (O and O.is_done(OWN_JOB, k)):
+            continue   # 이미 나눈 덩이 — 다시 하지 않음
+        body = FAST_PROMPT.format(chunk=f, out=os.path.join(out, f'cls-{n}.tsv'))
+        if O:
+            body = (f'먼저 Bash로 `python3 {OWNER_PY} take {OWN_JOB} {k} --by "claude_session:fast-{n}" --any --local` — 1이면 이 덩이는 하지 말고 '
+                    f"'중복 — 건너뜀' 한 줄로 끝낸다.\n" + body.replace('도구는 Read와 Write만 쓴다.', '도구는 Read·Write와 이 owner.py 두 줄(Bash)만 쓴다.')
+                    + f'\n다 쓴 뒤 Bash로 `python3 {OWNER_PY} done {OWN_JOB} {k} --by "claude_session:fast-{n}" --local`.')
+        res.append(body)
+    return res
 
 
 def _norm_axis(a):
@@ -133,6 +165,15 @@ def merge(date, root=None, clean=None, out=None, seed=None):
     n_chunks = len(chunk_files(clean))
     done_chunks = {_chunk_no(f) for f in glob.glob(os.path.join(out, 'cls-*.tsv')) + glob.glob(os.path.join(out, 'cls_*.tsv'))}
     missing_chunks = sorted({_chunk_no(f) for f in chunk_files(clean)} - done_chunks)
+    O = _owner()
+    if O:   # cls가 생긴 덩이는 끝난 장부에(이미 적힌 것은 건너뜀)
+        for f in chunk_files(clean):
+            k = own_key(clean, f)
+            if _chunk_no(f) in done_chunks and not O.is_done(OWN_JOB, k):
+                try:
+                    O.done(OWN_JOB, k, 'claude_session:triage-merge', local=True)
+                except Exception:
+                    pass
     by_topic = {}
     for iid, c in cls.items():
         if c['rank'] in ('상', '중'):
@@ -205,6 +246,9 @@ def selftest():
     clean, out = os.path.join(tmp, 'clean'), os.path.join(tmp, 'out')
     os.makedirs(clean)
     os.makedirs(out)
+    O = _owner()
+    if O:   # 시험은 진짜 장부(core/ops/done)에 쓰지 않게
+        O.DONE = os.path.join(tmp, 'done')
     rows1 = [{'id': f'tg{i:04d}', 'src': 'tg', 'ch': f'방{i % 3}', 'views': 1000 - i, 'dup': 1 + i % 3, 'text': f'글 {i} https://x.y/{i} 내용'} for i in range(1, 11)]
     rows2 = [{'id': f'hk{i:04d}', 'src': 'hk', 'ch': '한경', 'views': 0, 'dup': 1, 'text': f'한경 기사 {i}'} for i in range(1, 6)]
     for n, rows in ((1, rows1), (2, rows2)):
@@ -222,7 +266,10 @@ def selftest():
     assert {x['id'] for x in m['mid_off']} == {'tg0004', 'tg0007'}
     assert 'https' not in open(os.path.join(out, 'judge_input.txt'), encoding='utf-8').read()
     ps = prompts('2026-12-08', clean=clean, out=out)
-    assert len(ps) == 2 and 'cls-2.tsv' in ps[1]
+    assert len(ps) == 1 and 'cls-2.tsv' in ps[0], '이미 나눈 덩이 1은 지시문에서 빠져야 함'
+    if O:
+        assert O.is_done(OWN_JOB, 'clean:chunk-1') and not O.is_done(OWN_JOB, 'clean:chunk-2'), 'merge가 덩이 1만 끝난 장부에'
+        assert 'owner.py take digest_classify clean:chunk-2' in ps[0]
     print('triage selftest 통과 —', json.dumps(st, ensure_ascii=False))
 
 

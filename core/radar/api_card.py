@@ -665,8 +665,39 @@ def pick_only(L, spec):
     return out
 
 
-def run_one(L, key, test=False, log=print):
+def own(fn, okey, *a):
+    """중복 막기(owner.py, 12/9 석스님 15:03) — job long_doc_extract · key 티커:콜 날짜. 지휘 코드라 주인 칸은 안 봄, 선점은 파일만."""
+    if CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 장부·선점을 건드리지 않음
+        return (True, None) if fn == 'take' else None
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import owner
+    except Exception:
+        return (True, None) if fn == 'take' else None
+    if fn == 'take':
+        return owner.take(EXTRACT_JOB, okey, 'server:radar-api-card', *a, own=False, local=True)
+    return (owner.done if fn == 'done' else owner.release)(EXTRACT_JOB, okey, 'server:radar-api-card', local=True)
+
+
+def run_one(L, key, test=False, log=print, redo=False):
     tk = key[11:]
+    okey = f'{tk}:{key[:10]}'
+    if not test:
+        ok, why = own('take', okey, 90, redo)
+        if not ok:
+            log(f'  {key}: 건너뜀(중복 막기 — {why})')
+            return None
+    good = False
+    try:
+        card = _run_one(L, key, tk, test, log)
+        good = bool(card)
+        return card
+    finally:
+        if not test:
+            own('done' if good else 'release', okey)
+
+
+def _run_one(L, key, tk, test, log):
     dp = digests(L).get(key)
     digest = jl(dp) if dp else None
     pr, px = live_for(L, tk, key[:10])
@@ -748,7 +779,7 @@ def main():
             stop = why
             print('멈춤:', why)
             break
-        c = run_one(L, k, a.test)
+        c = run_one(L, k, a.test, redo=bool(a.only))   # --only = 일부러 다시
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],

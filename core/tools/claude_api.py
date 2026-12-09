@@ -445,12 +445,79 @@ def _route_tier(meter, job, key):
     return None
 
 
+# ───────────────────────── 중복 막기(owner.py, 12/9 석스님 15:03) ─────────────────────────
+def _owner():
+    try:
+        sys.path.insert(0, HERE)
+        import owner
+        return owner
+    except Exception:
+        return None
+
+
+def _by(meter):
+    return f'claude_api:{meter.app}'
+
+
+def _skip_row(meter, label, job, key, why):
+    """부르지 않은 일 — 장부에 0달러 한 줄('skip:중복')."""
+    try:
+        _write_row({'at': now().isoformat(timespec='seconds'), 'app': meter.app, 'job': meter.job, 'label': f'skip:중복 {label}'[:60],
+                    'model': 'skip', 'key': '-', 'bucket': meter.bucket, 'batch': False, 'in': 0, 'out': 0, 'cw': 0, 'cr': 0, 'usd': 0.0,
+                    'rjob': job, 'okey': str(key)[:120], 'skip': '중복', 'why': str(why)[:160]})
+    except Exception:
+        pass
+    meter.notes.append(f'skip:중복 {label} — {why}')
+    print(f'  {label}: 부르지 않음(중복 막기 — {why})', file=sys.stderr)
+
+
+def own_take(meter, label, job, key, own=True):
+    """job·key를 이 통로가 해도 되나. (True, None) 또는 (False, 이유). owner.py를 못 읽으면 막지 않는다."""
+    O = _owner()
+    if not O or not job or key in (None, ''):
+        return True, None
+    ok, why = O.take(job, key, _by(meter), own=own, local=True)
+    if not ok:
+        _skip_row(meter, label, job, key, why)
+    return ok, why
+
+
+def own_end(meter, job, key, ok):
+    O = _owner()
+    if not O or not job or key in (None, ''):
+        return
+    try:
+        if ok:
+            O.done(job, key, _by(meter), local=True)
+        else:
+            O.release(job, key, _by(meter), local=True)
+    except Exception:
+        pass
+
+
 def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None,
-         job=None, key=None):
+         job=None, key=None, own=True, redo=False):
     """바로 부르기(스트리밍). 답 글을 돌려준다. model은 등급 이름('work') 또는 모델 id.
     과부하·한도는 기다렸다 다시, 크레딧 오류는 다른 키로, 생각하기 방식이 안 맞으면 다음 방식으로.
     bucket(예산판 칸)을 꼭 준다 — 안 주면 meter.bucket. model=None이면 칸 등급.
-    job(배치표 job 이름)을 주면: model이 None·'auto'일 때 배치표의 claude_api 등급을 쓰고, 장부에 rjob·slot을 남긴다."""
+    job(배치표 job 이름)을 주면: model이 None·'auto'일 때 배치표의 claude_api 등급을 쓰고, 장부에 rjob·slot을 남긴다.
+    job과 key를 함께 주면 중복 막기(owner.py): 이미 끝났거나·남이 잡았거나·배치표 주인이 아니면 부르지 않고 None(장부 'skip:중복').
+    own=False면 주인 칸은 보지 않음(제미나이 실패 뒤 API로 메우는 지휘 코드), redo=True면 끝난 것도 다시."""
+    if job and key not in (None, '') and not redo:
+        ok, _ = own_take(meter, label, job, key, own)
+        if not ok:
+            return None
+        good = False
+        try:
+            text = _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, urgent, cache, timeout, bucket, job, key)
+            good = text is not None
+            return text
+        finally:
+            own_end(meter, job, key, good)
+    return _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, urgent, cache, timeout, bucket, job, key)
+
+
+def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, urgent, cache, timeout, bucket, job, key):
     if job:
         t = _route_tier(meter, job, key)
         if model in (None, 'auto') and t:
@@ -513,15 +580,38 @@ def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_b
 
 
 def ask(app, job, model, system, user, max_tokens=2500, urgent=False, timeout=180, tries=3, bucket=None, route_job=None, key=None):
-    """한 번 부르고 글만 돌려준다(장부는 자동). route_job: 배치표 job(장부에 rjob·slot, model None이면 배치표 등급)."""
+    """한 번 부르고 글만 돌려준다(장부는 자동). route_job: 배치표 job(장부에 rjob·slot, model None이면 배치표 등급).
+    route_job과 key를 함께 주면 중복 막기 — 이미 했거나 남의 몫이면 None."""
     return call(Meter(app, job, bucket=bucket), job, model, system, [user], max_tokens=max_tokens, urgent=urgent, timeout=timeout, tries=tries,
                 job=route_job, key=key)
 
 
 # ───────────────────────── 배치(반값) ─────────────────────────
-def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
+def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, job=None, keys=None, own=True):
     """items: [(custom_id, label, model, system, blocks, max_tokens[, think_budget])] → {custom_id: 글 또는 None}.
-    실패한 것은 None(부르는 쪽이 call()로 다시). 배치 하나는 한 키로 보낸다."""
+    실패한 것은 None(부르는 쪽이 call()로 다시). 배치 하나는 한 키로 보낸다.
+    job을 주면 중복 막기(owner.py): key는 keys[custom_id](없으면 custom_id). take가 거절한 것은 보내지 않고 None(장부 'skip:중복')."""
+    if not items:
+        return {}
+    if job:
+        if bucket:
+            meter.bucket = bucket
+        okey = lambda cid: (keys or {}).get(cid, cid)
+        go, skipped = [], {}
+        for it in items:
+            ok, _ = own_take(meter, it[1], job, okey(it[0]), own)
+            (go.append(it) if ok else skipped.__setitem__(it[0], None))
+        res = {}
+        try:
+            res = _batch(meter, go, poll, max_wait, urgent, bucket) if go else {}
+        finally:
+            for it in go:
+                own_end(meter, job, okey(it[0]), bool(res.get(it[0])))
+        return {**skipped, **res}
+    return _batch(meter, items, poll, max_wait, urgent, bucket)
+
+
+def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
     if not items:
         return {}
     if bucket:

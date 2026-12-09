@@ -14,6 +14,10 @@ req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌�
 - 쪽마다 줄 하나씩 동시에 돌리고, 한 건이 끝날 때마다 그 자리에서 결과(out/)만 커밋·푸시한다(서버 실행기 안에서만).
 - not_before 가 아직이면 건너뜀(다음 실행 — 감시·once·kick — 에서 줍는다).
 - 실패하면 out/<id>.<쪽>.err.json 에 남기고 다음 실행에서 한 번 더(최대 MAX_TRY번). 성공 결과가 있으면 다시 돌리지 않는다.
+- 중복 막기(owner.py, 12/9 석스님 15:03): req에 "job"과 "key"(대상 — 카드 원천 id·리포트 파일·티커+분기)가 있으면 돌리기 전에
+  owner.take(job, key) — 이미 끝났거나·남이 잡았거나·배치표 주인이 아니면 돌리지 않고 err.json에 'skip:중복'(다시 안 돌림).
+  끝나면 owner.done(장부 core/ops/done/<job>.jsonl), 실패면 선점만 푼다. 배치표 자리도 key로 고른다(주인 판정과 같게).
+  쪽이 둘 이상인 교차 일감은 일부러 겹치는 것이라 막지 않는다. "redo": true면 끝난 것도 다시.
   python3 core/agents/tasks/run.py          할 일 모두 돌림
   python3 core/agents/tasks/run.py --check  할 일이 없으면 0, 있으면 1(실행기 skip_if)
 표준 라이브러리만. 키 값은 출력하지 않는다(환경 변수 이름만).
@@ -512,7 +516,7 @@ def route_req(req):
     """job이 있고 to가 없거나 "auto"면 배치표로 to·model·api 등급을 정한다(같은 id면 늘 같은 쪽). 결과 메타에 slot·target."""
     try:
         import routing as R
-        p = R.pick(req['job'], req['id'], only_runnable=True)
+        p = R.pick(req['job'], req.get('key') or req['id'], only_runnable=True)
     except Exception as e:
         p = None
         req['route_why'] = f'배치표 못 읽음({type(e).__name__})'
@@ -674,6 +678,42 @@ def todo():
     return items
 
 
+COMP = {'gpt': 'gpt', 'gemini': 'gemini', 'claude': 'agy_claude', 'api': 'claude_api'}
+
+
+def _owner():
+    try:
+        import owner
+        return owner
+    except Exception:
+        return None
+
+
+def own_gate(req, who):
+    """(True, None) 해도 됨 · (False, 이유) 하지 말 것 · 막을 대상이 아니면 (True, None)."""
+    job, key, O = req.get('job'), req.get('key'), _owner()
+    if not job or key in (None, '') or not O or req.get('redo'):
+        return True, None
+    to = req.get('to')
+    if to == 'both' or (isinstance(to, list) and len(to) > 1):
+        return True, None   # 교차 확인 — 일부러 둘 다
+    ok, why = O.take(job, key, f"{COMP.get(who, who)}:agent-tasks", own=bool(req.get('slot')), local=True)
+    return ok, why
+
+
+def own_end(req, who, ok):
+    job, key, O = req.get('job'), req.get('key'), _owner()
+    if not job or key in (None, '') or not O or req.get('redo'):
+        return
+    to = req.get('to')
+    if to == 'both' or (isinstance(to, list) and len(to) > 1):
+        return
+    try:
+        (O.done if ok else O.release)(job, key, f"{COMP.get(who, who)}:agent-tasks", local=True)
+    except Exception:
+        pass
+
+
 def lane(who, jobs):
     fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api}[who]
     for req in jobs:
@@ -682,6 +722,12 @@ def lane(who, jobs):
             print(req['id'], who, '시간 예산이 모자라 다음 실행으로 미룸')
             continue
         t_start = now()
+        ok, why = own_gate(req, who)
+        if not ok:
+            json.dump({'id': req['id'], 'to': who, 'job': req.get('job'), 'key': req.get('key'), 'error': f'skip:중복 — {why}', 'tries': MAX_TRY},
+                      open(err_path(req['id'], who), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print(req['id'], who, '건너뜀(중복 막기):', why)
+            continue
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'api':  # 배치표 claude_api 자리
@@ -695,6 +741,7 @@ def lane(who, jobs):
             res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gemini_model(req))
             if not res.get('error'):
                 res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
+        own_end(req, who, not res.get('error'))
         msg = write_result(req, who, res, t_start)
         print(msg)
         push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')

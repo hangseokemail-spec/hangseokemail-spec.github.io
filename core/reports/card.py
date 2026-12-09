@@ -247,6 +247,30 @@ def index_add(ledger, card):
     jsave(p, idx)
 
 
+# ───────────────────────── 중복 막기(owner.py, 12/9 석스님 15:03) ─────────────────────────
+# job report_card · key = 리포트 id(파일 이름). 서버 코드는 제미나이 먼저→API로 자리를 스스로 고르니 주인 칸은 보지 않고(own=False)
+# 선점(파일만)·끝난 장부(core/ops/done/report_card.jsonl)만 — 세션(예약 ①)·B·제미나이 몫이 같은 카드를 다시 만들지 않게.
+OWN_JOB, OWN_BY = 'report_card', 'server:report-card'
+
+
+def own_take(cid):
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import owner
+    except Exception:  # noqa: BLE001
+        return True, None
+    return owner.take(OWN_JOB, cid, OWN_BY, own=False, local=True)
+
+
+def own_end(cid, ok, by=OWN_BY):
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import owner
+        (owner.done if ok else owner.release)(OWN_JOB, cid, by, local=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 # ───────────────────────── 모드 ─────────────────────────
 def todo_daily(ledger):
     out = []
@@ -267,12 +291,17 @@ def cmd_daily(a):
         tp = os.path.join(STORE, meta.get('text') or '')
         if not meta.get('text') or not os.path.exists(tp):
             print(f"  {meta['id']}: 원문 글 없음 — 건너뜀"); continue
+        ok, why = own_take(meta['id'])
+        if not ok:
+            print(f"  {meta['id']}: 건너뜀(중복 막기 — {why})"); continue
         txt = open(tp, encoding='utf-8', errors='replace').read()
         reader = 'claude' if i < CLAUDE_N else 'gemini'
         card, who = make_card(meta, txt, reader)
         if not card:
+            own_end(meta['id'], False)
             print(f"  {meta['id']}: 카드 실패 — {who}"); continue
         c = finish(a.ledger, meta, card, who, txt)
+        own_end(meta['id'], True)
         n_ok += 1
         print(f"  {meta['id']} [{who}] 숫자 {c['check']['nums_ok']}개 확인 · {str(c.get('thesis'))[:60]}")
     print(f'카드 {n_ok}/{len(picks)}장')
@@ -358,6 +387,7 @@ def cmd_import(a):
         c.setdefault('check', {})['imported'] = NOW.isoformat(timespec='minutes')
         jsave(p, c)
         index_add(a.ledger, c)
+        own_end(cid, True, f"claude_session:{c.get('reader') or 'import'}")   # B·채팅이 쓴 카드도 끝난 장부에(다시 안 만들게)
         n += 1
     man['updated'] = NOW.isoformat(timespec='minutes')
     if man.get('items'):
@@ -378,11 +408,16 @@ def cmd_backlog_gemini(a):
         src = os.path.join(a.ledger, it['src'])
         if not os.path.exists(src):
             continue
+        ok, why = own_take(it['id'])
+        if not ok:
+            print(f"  {it['id']}: 건너뜀(중복 막기 — {why})"); continue
         txt = gzip.open(src, 'rt', encoding='utf-8').read()
         c, who = gemini_read(it, txt)
         if not c:
+            own_end(it['id'], False)
             print(f"  {it['id']}: {who}"); continue
         c = finish(a.ledger, it, c, who, txt)
+        own_end(it['id'], True)
         c['check']['imported'] = NOW.isoformat(timespec='minutes')
         jsave(card_path(a.ledger, it['id']), c)
         it['status'] = '카드' if c['check']['ok'] else '다시(숫자 부족)'
