@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T07:38+09:00",
+ "at": "2026-12-09T10:39+09:00",
  "key_present": true,
  "period": [
   "202608",
@@ -65,9 +65,9 @@
    "url": "https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
    "http": 200,
    "resultCode": "resultCode\":\"00\",\"resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1",
-   "resultMsg": "resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":1269",
-   "totalCount": "totalCount\":1269053,\"items\":{\"item\":[{\"basDt\":\"20261207\",\"srtnCd\":\"0000D0\",\"isin",
-   "head": "{\"response\":{\"header\":{\"resultCode\":\"00\",\"resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":1269053,\"items\":{\"item\":[{\"basDt\":\"2026120",
+   "resultMsg": "resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":1270",
+   "totalCount": "totalCount\":1270250,\"items\":{\"item\":[{\"basDt\":\"20261208\",\"srtnCd\":\"0000D0\",\"isin",
+   "head": "{\"response\":{\"header\":{\"resultCode\":\"00\",\"resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":1270250,\"items\":{\"item\":[{\"basDt\":\"2026120",
    "result": "열림"
   },
   {
@@ -78,6 +78,16 @@
    "returnAuthMsg": "returnAuthMsg\": \"해당 오픈API 서비스가 없거나 폐기됨\",\n      \"returnReasonCode\": \"12\"\n    }\n  ",
    "head": "{ \"OpenAPI_ServiceResponse\": { \"cmmMsgHeader\": { \"errMsg\": \"NO_OPENAPI_SERVICE_ERROR\", \"returnAuthMsg\": \"해당 오픈API 서비스가 없거나 폐기됨\", \"returnReasonCode\": \"12\" } } }",
    "result": "확인 필요"
+  },
+  {
+   "name": "금융위 주식시세 V2(_V2 오퍼)",
+   "url": "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2",
+   "http": 200,
+   "resultCode": "resultCode\":\"00\",\"resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1",
+   "resultMsg": "resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":4615",
+   "totalCount": "totalCount\":4615895,\"items\":{\"item\":[{\"basDt\":\"20261208\",\"srtnCd\":\"900110\",\"isin",
+   "head": "{\"response\":{\"header\":{\"resultCode\":\"00\",\"resultMsg\":\"NORMAL SERVICE.\"},\"body\":{\"numOfRows\":1,\"pageNo\":1,\"totalCount\":4615895,\"items\":{\"item\":[{\"basDt\":\"2026120",
+   "result": "열림"
   },
   {
    "name": "금융위 주식배당 V2",
