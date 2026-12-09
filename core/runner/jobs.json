@@ -10807,6 +10807,35 @@
    "where_why": "공동 풀을 읽음 — 코드만(토큰 0). 외부 눈은 agent-tasks 통로(GPT·제미나이 구독)",
    "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 MEMORY.md 5절 5·6: 매달 1일 보관함 전부 + 무작위 표본 20쌍을 최신 자료로 다시 시험(다시 맞으면 되살림, 문턱 절반) + GPT·제미나이 협의체 반론석 두 장(req/<날짜>-council-memory-blindspot-gpt|gem, 고리·판 목록만) — 답은 다음 memory-replay가 풀 이름 맞는 쌍만 흔적으로, 나머지는 monthly.json unmatched(전략실·의장 판정).",
    "enabled": false
+  },
+  {
+   "name": "shadow-hk",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "cron": [
+    "40 21 * * *",
+    "20 3 * * *"
+   ],
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 목록 1쪽·기사 8건)",
+   "cmd": [
+    "python3 core/data/feed_xhk.py hk"
+   ],
+   "env_opt": [
+    "HK_COOKIE"
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "core/data/feeds/status.json"
+    ],
+    "message": "그림자 한경 {kst_date} {kst_hm}(서버 — 개수만)",
+    "theirs": true,
+    "always": true
+   },
+   "note": "X·한경 서버 수집 그림자 1단계(B 일감 20261209-1925, 석스님 12/9 19:18). 한경 프리미엄9 목록(공개)·RSS 후보를 21:40·03:20에 모아 서버 자료 폴더 shadow/hankyung/에만 — news-data에는 안 씀(집 길 hk_passes를 흔들지 않게). HK_COOKIE(비밀값)가 들어오면 기사 8건의 로그인·요약 칸만 셈(본문 저장 안 함). 설계 core/b/results/20261210/X한경-서버수집-설계.md",
+   "tested": "12/9 selftest(가짜 목록·기사 HTML) — 실제 한경은 작업공간 망에서 막혀 첫 서버 회차로 확인"
   }
  ],
  "server": {
