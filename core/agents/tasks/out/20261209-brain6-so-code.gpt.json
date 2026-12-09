@@ -1,0 +1,63 @@
+{
+ "id": "20261209-brain6-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-brain6-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T18:28:12+09:00",
+ "finished": "2026-12-09T18:28:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "제공된 diff에서 같은 날짜를 재실행하면 지표 변화 단서가 사라지고, 과거 날짜를 재생하면 최신 상태가 섞이는 문제를 확인했습니다. 서버 파일 접근이 차단되어 실행 경로와 처리 시간은 실측하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py · recall_day",
+    "issue": "단일 recall_state.json의 날짜를 확인하지 않고 직전 상태로 사용합니다. 첫 실행이 오늘 상태를 저장한 뒤 같은 날짜를 재실행하면 지표 변화 단서가 사라지고 recall.json도 덮어씁니다. 과거 날짜를 재생할 때도 현재 status.json을 읽으므로 당시 알 수 없던 상태가 결과에 섞입니다.",
+    "suggest": "지표 상태를 날짜별로 보관하고 D일 단서는 D와 D-1 스냅숏으로 계산하세요. 과거 스냅숏이 없으면 해당 단서의 자료 누락을 기록하세요. 같은 날짜를 두 번 실행해 지표 단서가 유지되는지 확인하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/importance.py · recall_for, activation, observations",
+    "issue": "과거 카드 범위의 상한이 `<= asof`여서 기준일 카드가 들어옵니다. 아침 재료에 없는 당일 카드가 인출될 수 있고, 재료 카드 ID를 제외하더라도 활성도는 제외 목록을 적용하기 전의 색인을 사용해 당일 카드의 재등장으로 점수가 올라갈 수 있습니다.",
+    "suggest": "인출 대상과 재등장 색인에 동일하게 `known < asof`를 적용하세요. 아침 시점까지 알려진 같은 날 기록도 필요하다면 KST 기준 시각을 명시하고 두 경로에 같은 컷오프를 사용하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/importance.py · recall_for의 반대 방향 선택, for_item / core/thesis/lines.py · week_recall",
+    "issue": "상위 카드에 이미 반대 방향 카드가 있으면 `opposite`가 False로 남습니다. 예를 들어 +방향 단서의 인출 순서가 A=0.9인 찬성 카드, A=0.8인 반대 카드여도, slate나 주간 집계에서 찬성 카드가 더 들어와 이 반대 카드의 순위가 밀리면 반대 1장 보장이 사라집니다. 같은 카드가 여러 단서에 등장할 때는 먼저 나온 분류가 고정됩니다.",
+    "suggest": "반대 방향의 기준과 카드 방향을 결과에 보존하세요. slate와 주간 집계는 중복을 제거한 뒤 그 기준에 맞는 카드 중 활성도가 가장 높은 1장을 확보하고 나머지 자리를 채우세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/brief/tools/importance.py · _chg_pct, triggers_for_day의 EPS 컨센서스 분기",
+    "issue": "4주 전 EPS가 음수이면 변경 방향이 뒤집힙니다. 예를 들어 -2에서 -1로 개선되면 현재 계산은 -50%를 반환하고 하향 단서를 만듭니다. 4주 전 EPS가 0이면 실제 수정이 있어도 단서를 조용히 건너뜁니다.",
+    "suggest": "EPS 변화율은 `(현재 - 기준) / abs(기준)`으로 따로 계산하세요. 기준이 0이면 변화율을 정의할 수 없는 경우로 기록하고, 0에서 출발하는 수정의 발화 조건을 별도로 정하세요. 음수에서 0을 건너는 경우도 검증하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/triage.py · merge, recall_tail",
+    "issue": "merge가 `out`의 부모를 날짜별 원본 디렉터리로 간주합니다. `out`을 별도 작업 경로로 지정하면 정상 장부에 recall.json이 있어도 읽지 못하며, 그 출력 경로의 부모에 다른 실행의 recall.json이 있으면 날짜를 확인하지 않고 붙입니다.",
+    "suggest": "merge에서 사용하는 입력 장부와 `date`로 recall.json 경로를 정하고 출력 디렉터리와 독립시키세요. 파일 내부 날짜를 확인하고 기본 출력과 별도 출력이 같은 recall을 붙이는지 검증하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/brief/tools/importance.py · pattern_hits, recall_for, activation",
+    "issue": "무늬 검색은 계열의 날짜마다 전체 행을 다시 훑어 O(R²)입니다. 활성도 계산도 한 종목에 카드 K장이 몰리면 카드마다 겹치는 후보 K장을 모으고 정렬합니다. 전체 2만 2천 장이라는 요약 수치만으로는 공통 단서에 카드가 몰릴 때 아침 작업 제한을 지킬지 판단하기 어렵습니다.",
+    "suggest": "무늬 검색은 날짜순 한 번의 순회에서 4주 전 위치를 이동시키며 계산하세요. 재등장 후보는 날짜순으로 색인하고 같은 날 후보의 순서를 카드 ID 등으로 고정하세요. 실제 장부에서 가장 빈번한 단서와 가장 긴 계열을 기준으로 실행 시간과 최대 메모리를 측정하세요.",
+    "severity": "mid",
+    "confidence": 93
+   }
+  ]
+ }
+}
