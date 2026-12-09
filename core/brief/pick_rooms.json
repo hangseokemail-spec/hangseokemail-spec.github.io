@@ -1,0 +1,10 @@
+{
+ "_note": "석스님 지정 방(D-hq-2026-12-09-6, 12/9 18:35 \"텔레그램 방에서는 루팡, 소몽 채널은 가중치.. 내 개인 채널도 가중치 줘.. 약간..그리고 나머진 로직으로 돌려\"). match = 방 이름·src_key에 이 낱말이 들어가면. bonus = importance I의 가산(0~1 척도, K 감점 전 — B 항과 같은 자리), seats = triage에서 judge 자리 보장 몫(방 합계 상한 15), grade = triage 출처 등급(작을수록 앞), prior = lead_src 첫 베타. 나머지 방은 가산 없이 lead_src 학습(전망 적중·선점)으로만. 수집 쪽 같은 목록: news-data tools/collect_telegram.py BOOST 기본값.",
+ "ver": "2026-12-09.1",
+ "rooms": [
+  {"match": "루팡", "bonus": 0.06, "seats": 6, "grade": 1, "prior": [4, 2]},
+  {"match": "소몽", "bonus": 0.06, "seats": 6, "grade": 1, "prior": [4, 2]},
+  {"match": "카리스석스", "bonus": 0.03, "seats": 3, "grade": 2, "prior": [3, 2]}
+ ],
+ "seats_max": 15
+}
