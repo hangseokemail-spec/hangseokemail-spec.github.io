@@ -665,14 +665,14 @@ def _last_close(cut):
     return (ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)).isoformat()
 
 
-def sel_ctx(date, hm=None, base=None):
+def sel_ctx(date, hm=None, base=None, cut_day=None):
     """그날 점수용 맥락 = server_ctx를 선정 시각에서 자른 것. 시세는 끝난 미국 마감까지, 보도·지난 카드는 시각까지,
     추정치·계열은 전날까지(yf-est가 07:20에 그날 줄을 씀). 12/9 리허설 1차: 소급 계산(preempt 백필)에서 X(첫 거래일 반응)가
     선정 뒤 마감으로 채워져 I가 바뀌던 것을 막는다. 결과 채점(preempt의 server_ctx(until))은 미래를 봐야 하므로 그대로."""
     base = base or server_ctx(date)
     h, m = (int(x) for x in (hm or SEL_HM).split(':'))
-    cut = dt.datetime.combine(_ld(date), dt.time(h, m), KST)
-    iso, lc, cd = cut.isoformat(timespec='minutes'), _last_close(cut), str(date)[:10]
+    cut = dt.datetime.combine(_ld(cut_day or date), dt.time(h, m), KST)   # cut_day: pm 카드는 다음 날 판에서 고르므로 그날 06:00
+    iso, lc, cd = cut.isoformat(timespec='minutes'), _last_close(cut), str(cut_day or date)[:10]
 
     def closes(sym):
         return [(d, v) for d, v in (base._closes(sym) if base._closes else []) if str(d)[:10] <= lc]
@@ -696,6 +696,15 @@ def sel_ctx(date, hm=None, base=None):
     return x
 
 
+def compute_sel(date, am, pm):
+    """am 카드는 그날 06:00, pm 카드는 다음 날 06:00(다음 판 선정)에서 자른 맥락으로 — 늦게·소급으로 돌려도 같은 값(12/9 GPT 검토)."""
+    base = server_ctx(date)
+    imp = compute(sel_ctx(date, base=base), am) if am else {}
+    if pm:
+        imp.update(compute(sel_ctx(date, base=base, cut_day=(_ld(date) + dt.timedelta(days=1)).isoformat()), pm))
+    return imp
+
+
 def load_day(date, root=None):
     return ((_load(day_path(date, root), {}) or {}).get('cards')) or {}
 
@@ -705,13 +714,13 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
     if not root:
         print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
         return 2
-    cards = []
+    by = {}
     for k in kinds:
         d = _load(os.path.join(root, 'digest', 'day', date, f'{k}.json'))
-        cards += (d.get('cards') if isinstance(d, dict) else d) or []
-    imp = compute(sel_ctx(date), cards)   # 선정 시각에서 자른 자료로(늦게 다시 돌려도 같은 값)
+        by[k] = (d.get('cards') if isinstance(d, dict) else d) or []
+    imp = compute_sel(date, by.get('am') or [], by.get('pm') or [])   # 선정 시각에서 자른 자료로(늦게 다시 돌려도 같은 값)
     p = day_path(date, root)
-    merge_day(date, root, imp)
+    merge_day(date, root, imp, cut=SEL_HM)
     n = sum(1 for v in imp.values() if v.get('I') is not None)
     print(json.dumps({'date': date, 'cards': len(imp), 'scored': n, 'out': p}, ensure_ascii=False))
     return 0
@@ -951,16 +960,18 @@ def cmd_preempt(since, until, root=None):
     d = _ld(since)
     while d.isoformat() <= until:
         day = d.isoformat()
-        cs = []
+        cs, kk = [], {}
         for k in ('am', 'pm'):
             x = _load(os.path.join(root, 'digest', 'day', day, f'{k}.json'))
-            cs += (x.get('cards') if isinstance(x, dict) else x) or []
+            kk[k] = (x.get('cards') if isinstance(x, dict) else x) or []
+            cs += kk[k]
         if cs:
             cards_by_day[day] = cs
-            imp = load_day(day, root)
-            if not imp:   # 소급: 그날 시점 맥락으로 계산해 둔다
-                imp = compute(sel_ctx(day), cs)   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
-                merge_day(day, root, imp, backfill=True)
+            doc = _load(day_path(day, root), {}) or {}
+            imp = doc.get('cards') or {}
+            if not imp or (doc.get('backfill') and doc.get('cut') != SEL_HM):   # 소급(옛 백필은 자르지 않은 맥락이었으니 다시)
+                imp = compute_sel(day, kk['am'], kk['pm'])   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
+                merge_day(day, root, imp, backfill=True, cut=SEL_HM)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)
     recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until)

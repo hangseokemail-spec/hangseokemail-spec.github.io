@@ -108,7 +108,7 @@ def fetch_one(tk, cik):
                 continue
             fy, fq = fy_fp(facts, q['end'])
             q = dict(q, fy=fy, fp=fq)
-            qs.append({k: q.get(k) for k in KEEP if q.get(k) is not None})
+            qs.append({k: (round(q[k], 2) if k == 'eps_diluted' else round(q[k], 1) if isinstance(q[k], float) else q[k]) for k in KEEP if q.get(k) is not None})  # 소수점 찌꺼기 정리(12/9 제미나이)
         return {'cik': int(cik), 'name': b.get('name'), 'release': rel, 'release_form': rform, 'foreign': bool(foreign),
                 'quarters': qs[-9:], 'fetched_at': D.datetime.now(D.timezone.utc).isoformat(timespec='seconds')}
     finally:
