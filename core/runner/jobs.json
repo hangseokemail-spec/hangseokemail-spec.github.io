@@ -7310,7 +7310,8 @@
    "commit": [
     {
      "paths": [
-      "core/agents/tasks/out"
+      "core/agents/tasks/out",
+      "core/ops/done"
      ],
      "message": "일감 통로 {kst_date} {kst_hm}(서버 GPT·Gemini)"
     },
@@ -8145,7 +8146,8 @@
     {
      "paths": [
       "core/radar/api",
-      "core/agents/tasks/out/_eval.jsonl"
+      "core/agents/tasks/out/_eval.jsonl",
+      "core/ops/done"
      ],
      "message": "레이더 API 카드 비용 기록 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판"
     }
@@ -8940,7 +8942,8 @@
     },
     {
      "paths": [
-      "core/reports/api"
+      "core/reports/api",
+      "core/ops/done"
      ],
      "message": "리포트 카드 비용 기록 {kst_date} {kst_hm}(서버)"
     }
@@ -9103,6 +9106,13 @@
       "reports/cards"
      ],
      "message": "밀린 리포트 카드(제미나이) {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/done"
+     ],
+     "message": "끝난 장부(중복 막기) {kst_date} {kst_hm}(서버) — core/tools/owner.py",
      "always": true
     }
    ],
