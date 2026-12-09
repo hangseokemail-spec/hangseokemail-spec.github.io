@@ -34,8 +34,10 @@ def put(row):
             lines = [x for x in f.read().splitlines() if x.strip()]
     lines = [x for x in lines if json.loads(x).get("day") != row["day"]]
     lines.append(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
-    with open(OUT, "w", encoding="utf-8") as f:
+    tmp = OUT + ".tmp"   # 원자 쓰기(12/9 두 번째 시각)
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    os.replace(tmp, OUT)
 
 
 def main():
@@ -43,6 +45,9 @@ def main():
     k = jload(os.path.join(HUB, "core", "data", "kiwoom", "us.json")) or {}
     hl = jload(os.path.join(HUB, "chart", "data", "hilo.json")) or {}
     sc = jload(os.path.join(HUB, "chart", "data", "sectors.json")) or {}
+    if not hl.get("list") or not sc.get("list"):   # Picker 핵심 파일이 없거나 깨졌으면 오늘 줄을 덮어쓰지 않고 실패로(12/9 두 번째 시각)
+        print("Picker hilo.json·sectors.json 읽기 실패 — 기록 안 함", file=sys.stderr)
+        return 1
     res = k.get("result") or {}
     kc = (k.get("summary") or {}).get("kiwoom") or {}
     L = hl.get("list") or {}
@@ -53,20 +58,28 @@ def main():
            "picker_high": highs[:60],
            "kiwoom_nh": kc.get("nh"), "kiwoom_nl": kc.get("nl"),
            "kiwoom_high_list": None}
-    kh = res.get("usa24100") or res.get("usa24101") or {}
-    if isinstance(kh, dict) and kh.get("syms"):
-        ks = sorted(set(kh["syms"]))
+    ks = set()   # 신고가 TR 둘(주식 usa24100·ETF usa24101)을 합침 — 문자열만, 대문자·BRK.B→BRK-B
+    for tr in ("usa24100", "usa24101"):
+        kh = res.get(tr) or {}
+        for x in (kh.get("syms") or []) if isinstance(kh, dict) else []:
+            if isinstance(x, str) and x.strip():
+                ks.add(x.strip().upper().replace(".", "-"))
+    if ks:
+        ks = sorted(ks)
+        row["kiwoom_high_list_n"] = len(ks)
         row["kiwoom_high_list"] = ks[:100]
         row["both_high"] = sorted(set(ks) & set(highs))
         row["only_picker_high"] = sorted(set(highs) - set(ks))[:60]
     row["picker_sectors"] = {x["etf"]: {p: x.get(p) for p in ("w1", "m1", "m3", "m6", "ytd")} for x in (sc.get("list") or []) if x.get("etf")}
     row["picker_sectors_d"] = sc.get("asof")
-    ks = res.get("usa23000")
-    row["kiwoom_sectors"] = ks if isinstance(ks, dict) and ks else None
+    ks23 = res.get("usa23000")   # 응답 모양 확정 전에는 원시 응답을 쌓지 않고 개수만(12/9 두 번째 시각)
+    row["kiwoom_sectors"] = None
+    if ks23:
+        row["kiwoom_sectors_n"] = len(ks23) if isinstance(ks23, (list, dict)) else None
     notes = []
-    if not kc and not kh:
+    if not kc and not ks:
         notes.append("키움 미국 신고가 TR(usa24100·usa24101) 정기 실행 꺼짐 — 본문 칸 미확인(core/data/kiwoom_trs.json)")
-    if row["kiwoom_sectors"] is None:
+    if not ks23:
         notes.append("키움 업종별 기간 수익률(usa23000) 아직 안 받음 — Picker 값만 쌓음")
     if notes:
         row["note"] = " · ".join(notes)

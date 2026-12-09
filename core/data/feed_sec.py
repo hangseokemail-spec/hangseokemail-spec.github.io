@@ -70,7 +70,10 @@ def load_state():
 def save_state(st):
     p = state_path()
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump(st, open(p, 'w', encoding='utf-8'))
+    tmp = p + '.tmp'   # 원자 저장(12/9 두 번째 시각) — 쓰다 끊겨도 앞 상태가 남게
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(st, f)
+    os.replace(tmp, p)
 
 
 def fill_cik(rows):
@@ -119,7 +122,7 @@ def filings(s, st, since):
                     'axis': s.get('axis') or [], 'title': f'{s["sym"]} {form}' + (' 실적' if k == '8k_earnings' else ''),
                     'url': url, 'grade': None, 'private': False, 'metrics': {'items': r.get('items', [''] * (i + 1))[i]}})
         seen.add(acc)
-        if k in ('8k_earnings', '10q', '10k'):
+        if k in ('8k_earnings', '10q', '10k') or form in ('10-Q/A', '10-K/A'):   # 수정 공시도 지표 다시 받기(12/9)
             refetch = True
     st['seen'][s['sym']] = sorted(seen)[-400:]
     return out, refetch
@@ -140,8 +143,15 @@ def quarterly(entries, latest=False, sub=True):
         first[key] = min(first.get(key, e['filed']), e['filed'])
         if key not in by or (e['filed'] > by[key]['filed'] if latest else e['filed'] < by[key]['filed']):
             by[key] = e   # 기본은 처음 알려진 값(나중 정정은 새 줄)
-    if latest:
-        by = {k: dict(e, filed=first[k]) for k, e in by.items()}
+    if latest:   # 값이 처음 값과 같으면 처음 알려진 날, 다르면(분할 뒤 다시 낸 값) 그 값이 나온 날 — 미리 보기 막음(12/9 두 번째 시각)
+        firstv = {}
+        for e in entries:
+            if 'start' in e and e.get('form', '').split('/')[0] in ('10-Q', '10-K'):
+                k = (e['start'], e['end'])
+                if e['filed'] == first.get(k):
+                    firstv[k] = e['val']
+        by = {k: (dict(e, filed=first[k]) if firstv.get(k) is not None and abs(e['val'] - firstv[k]) <= abs(firstv[k]) * 0.005 else e)
+              for k, e in by.items()}
     q = {}
     starts = {}
     for (s, en), e in by.items():
@@ -160,7 +170,9 @@ def quarterly(entries, latest=False, sub=True):
 
 def annual_check(units, q, latest=False):
     """연간(330~380일) 값과 그 해 4분기 합이 1% 넘게 다르면 4분기 = 연간 − 앞 3분기로 고친다(재작성 뒤 역산).
-    EPS(비율)는 4분기 직접 값이 없을 때만 연간 − 앞 3분기 합으로 채운다(근사). 고친 수를 돌려준다."""
+    EPS·주식 수(latest)는 빼기를 하지 않는다 — 기간마다 희석 주식 수가 달라 4분기 직접 값이 없으면 빈 칸(12/9 두 번째 시각). 고친 수를 돌려준다."""
+    if latest:
+        return 0
     fixed = 0
     ann = {}
     for e in units:
@@ -174,12 +186,13 @@ def annual_check(units, q, latest=False):
         if len(prev) != 3:
             continue
         p3 = sum(q[k][0] for k in prev)
-        if en in q and not latest:
+        known = max([e['filed']] + [q[k][1] for k in prev])   # 넣은 값 모두가 알려진 날
+        if en in q:
             tot = p3 + q[en][0]
             if e['val'] and abs(tot - e['val']) / abs(e['val']) > 0.01:
-                q[en] = (e['val'] - p3, max(q[en][1], e['filed'])); fixed += 1
-        elif en not in q:
-            q[en] = (round(e['val'] - p3, 4) if latest else e['val'] - p3, e['filed']); fixed += 1
+                q[en] = (e['val'] - p3, max(q[en][1], known)); fixed += 1
+        else:
+            q[en] = (e['val'] - p3, known); fixed += 1
     return fixed
 
 
@@ -221,7 +234,7 @@ def facts(s):
         rows = []
         for en, (v, f) in sorted(merged.items()):
             if name in EARN_FACTS and e8:   # 10-Q보다 먼저 나온 실적 8-K(분기 끝 뒤 100일 안)
-                early = [d for d in e8 if en < d < f and _days(en, d) <= 100]
+                early = [d for d in e8 if en < d < f and _days(en, d) <= 75]   # 그 분기 실적 보도 창(12/9 100→75일)
                 if early:
                     f = early[0]
             rows.append({'date': en, 'value': v, 'known_at': f})
