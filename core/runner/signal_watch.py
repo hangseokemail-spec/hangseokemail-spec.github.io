@@ -95,6 +95,9 @@ def parse(hub, rel):
     else:
         f['_app'] = parts[2]
         f['_urgent'] = f.get('급함', '').replace(' ', '').startswith('즉시')
+        # 12/9 18:47 석스님 "b한테 편지오면 … 거의 즉시" — 전략실 편지함의 계정 B 편지(-b-)는 급함 칸과 상관없이 바로 깨운다
+        if parts[2] == 'hq' and re.search(r'-b-', os.path.basename(rel)):
+            f['_urgent'] = True
     f['_handled'] = any(re.match(r'\s*(?:[-*>]\s*)?\**처리\**\s*:', l) for l in txt.splitlines())  # O-hq-18 겹침 규칙 ①
     return f
 

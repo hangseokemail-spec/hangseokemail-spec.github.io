@@ -12,7 +12,7 @@
   "hold_about": "화~토 04:20~08:45 KST(아침 발행 창)에는 깨우지 않고 그 창 끝으로 미룬다",
   "gap_min": 10,
   "max_per_day": 6,
-  "receiver_max_per_day": 20,
+  "receiver_max_per_day": 40,
   "receiver_about": "수신기 하나를 모든 앱이 함께 쓰므로 앱마다 상한과 별도로 하루 전체 20번까지(O-hq-18 — 즉시 남발·핑퐁 막기), 수신기 전체 3분 간격(세션 둘이 같은 때 허브를 고치지 않게)",
   "receiver_gap_min": 3
  },
@@ -22,8 +22,9 @@
    "routine_id": "trig_01BMFPhUT8AhYNuoinpm4L2Q",
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_01P11CDU8MKN8HUG4bZ9azLb",
-   "max_per_day": 12,
-   "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다)"
+   "max_per_day": 30,
+   "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다) · 12/9 18:5x 석스님 \"b 편지 거의 즉시\" — 하루 12→30번, 간격 10→5분, 수신기 전체 20→40번",
+   "gap_min": 5
   },
   "paper": {
    "name": "Paper 저녁 점검",
