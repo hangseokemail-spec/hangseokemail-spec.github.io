@@ -1907,6 +1907,35 @@
    "mem_src": "추정(requests 여러 단계)"
   },
   {
+   "name": "room-probe",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "비공개 news-data 텔레그램 수집 결과를 읽음 — 코드만(토큰 0)",
+   "once": "2026-12-10T08:50",
+   "once_until": "2026-12-10T20:00",
+   "nice": 15,
+   "mem_mb": 80,
+   "timeout_min": 3,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "python3 core/brief/tools/room_probe.py --nd \"$RUNNER_TMP/nd\""
+   ],
+   "commit": {
+    "paths": [
+     "core/ops/room_probe.json"
+    ],
+    "message": "지정 방 수집 확인 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "note": "한 번만 — B 일감 20261210-0625(석스님 12/10 06:20 이형수 방). 지정 방이 수집에 들어오는지·최근 7일 글 수·수집기 BOOST에 있는지"
+  },
+  {
    "name": "nd-telegram",
    "workflow": "collect.yml",
    "lane": "paper",
