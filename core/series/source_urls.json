@@ -1,10 +1,12 @@
 {
- "at": "2026-12-09T07:32+09:00",
+ "at": "2026-12-09T10:04+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 597,
+ "n": 598,
  "missing": [
   "dram:server_rdimm_contract",
-  "dram:server_rdimm_contract_qoq"
+  "dram:server_rdimm_contract_qoq",
+  "sqz:dix",
+  "sqz:gex"
  ],
  "urls": {
   "customs:exp_hs8542": {
@@ -2398,6 +2400,11 @@
   "twse:rev_5347": {
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
    "code": "5347",
+   "src": "twse"
+  },
+  "twse:rev_6223": {
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+   "code": "6223",
    "src": "twse"
   },
   "twse:rev_6488": {
