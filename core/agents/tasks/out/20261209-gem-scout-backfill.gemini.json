@@ -1,0 +1,704 @@
+{
+ "id": "20261209-gem-scout-backfill",
+ "to": "gemini",
+ "title": "새 지표 탐사 백필 — 대만 수출 수주·로빈후드 신용융자·NCC 랜섬웨어(월별 과거 값)",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "job": "web_research",
+ "seat": "gemini",
+ "started": "2026-12-09T09:40:30+09:00",
+ "finished": "2026-12-09T09:42:57+09:00",
+ "grounding": [
+  {
+   "title": "eunittrust.com.my",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGFl7BLllHYaS5VIbNx9KPKA3dDFF3wahFmpjw6gXbar7hgVvtBsiVAX3JsgpuKvXZ5x_9qOQodHNm25DFdSlOFwGzy5fO1IWELijTe-rNZSqiKY95t0Uu0O2w3E0tS_0MzAx-YpT6KEY_tgSiK5cWrbziW"
+  },
+  {
+   "title": "amcham.com.tw",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDV8jOAEjxEOtxNjxFQfZY0KxcHW2Ux-T6kh45xiVbilyg97FtsHpEDpsxbbdBGqZR3AygPVKcSf-q3imGeaRAv9dp0A5LioMqO4um6Kpkro8KX5CRCjwbmLkmVBig2cGLbV9HIJkOYdLuOSS2AP-G60B8bRvCQINVZIrsy08p"
+  },
+  {
+   "title": "moea.gov.tw",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGEm6GzGpkuV1T0a6RjvRllMLzfiuvPpIfPfQ4NMlmaVOXS61X8yLiofudYlXc8A4KomDQ1DsgqjGSnZjdWsT4DRhr_k4DmGDnIY2wo8zCJuy9NWMqzNcqKSbqpqen-ZQQIrfm7Rzw369oUnSl0a_B7BoJgEodYExOIq2OThEnbMqiwiAdyhXbzb09V05rmnH5Rcd6LwkFBRuYxyA=="
+  },
+  {
+   "title": "biggo.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4j8eQ-unfrkzRic4vUu20p8jL6jQ6gKSBkonunuPUDF38HwI31VovmDxQ4hBvhhbnz1X2kxHJgQuA6SZT56RDoSdyRaBH4Q3Wcd_YyUX6ef1-KiWuRmZZ_3lAggFooZZnRsLzvhBmHbqsu-IsXU__cdYixZ7KVkMi"
+  },
+  {
+   "title": "edgeconsultancykw.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwOCMilT8xmX90FqxA6iAgNA9p7EFD531M76EtUTnK3fYANEDoSQwZPv10vbPXqFe2Esb-mFcIzcD6aiyltUVtAkatc3UAMC5IrMMnyz17y8hC3vfmw7TiFFPP-miUuolcaqbBWuCyH_FIG03DDYO5Ag_NSv0ODx_MD8HCfLRyUqHbkrwzyVsRtfyQUA=="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFgqxP9BXfKF9Jld0cPVPCopou8rCJ7U6IKz8dNwvuOQl2WFDfnw7bEJuqRuOZwE6KEcPI5hbbprXHBoDyqUI-tLK6Lm8zGdnHSt8kehbM6XFXHxBvtHsH9peE2vltxOVbO60C1SacIYZ_p5UamwJvmssdz5rUBNSUMMM1tRb3ynF4_K2ymmAM="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGJAO2JtVxP8mxdkbHxPGvO6BnLOE_oYwvLzbChmjOhz8cHrfovINkHCRrcQ8iSZwaMmG-CZ2WtXWAI1cJR98nSuhRQUC0V3SUXoG7PjtrKYj_OTUclWIPbXbLEQRQ7PGbiv2j2YFvJjpzFpGL8DyC2ibT9Y2dnpfZ3HrfvQFsISVnMwdDnImg="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFASGK1LjlDYzRlgt-JXicHL_bYX7l04DTlRmI86R7toC6IhJH_2PTIdfKa-pXV_lZue38X3kC4RA9QBdwQ7KP6lDODdfpzZKFxL_02bPAuzwx1HVYNZlFsCbmj2nNoXLrmAKHVtqxCEtWQ1w8caRvgZ93-fY0_yN1wnmodbsWqv0Sg3eoCPYI="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGRS9maC2mhuknFixSXnaxg14wdfHqJzX12NtZXoFp8W8aaUqY2cTGpD7uw1opJgeZxtMhkeErDI_Bj9dAFg0WTKKciDH56tg0t-zxI-crgMOSYggKiThk1vjeqcNwLLOwRGCKd1h7VMVGUOR6L6LXC3LQKkDPNul9HsgW0lC1rl3fflZCojMA="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVb9ViNJSF4W6t64EJpEwbplww6z0HwH58cGyuBNFDvl6kDaJHlJ7cRrdDcjJyPOdmZ3xEOC3KHSxIP1YKsHpy5T1xpFZYygjiTpK6KLM2k6rAsbASAfxhqcJ6HbxV20HmiQbg7WRznZtc64e8TJ30cFXcI5MIDF08X7EGhoh6lzHGlU_mOQ4="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHa17pucGMuKX9bQHAMuDSUBzINU5MfOkNh7qqBJXC8nRMYKitxqbafW6NryLUY1xh1VF2Ji8h8IxyQqXehDyFyzNAooSA0M_WZZgsUnlsLRpc_QVbhmeo1FRU4AB5zzluSWP3FOCGRMSv8tKAv5UBmwqiwCCpjKXoxeeS9MIAXahnWqIkEZEU="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFTtnTT5I5TClojj_cDxv3NBcMUnPZGa6OKCyDfuIcC24QmzQhfVVxIGi6nwLfl9iFQ2Xj6CahkHFWfkFnqzXEELO4DsOTOJbqLddvmqa4rLtvUb8oJIAyUgcRgh1zgCfueLJWh9aP36nlQ7MiOoDhsLtvr7QRzijbWlaqxnaMoTS4UvEk85hQ="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHai_TfrjshkEnPikv1MmvGwWeb3SAG4QCRz-A9MQ75MbWRHw3ABEpLjbuBv9CTmev_SYmYLKeGqrb8OJMIHiW39qewtY4ccNL6qUIsRefydt7jtfABCVujqflQZEBj-5y6TBDShzaaYCiDsi76qd1nT7AqZfnsj2gqDDkgJm_LyehdgC508oQ="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHXewWaQdh2jnR24AVFzA_zFbL8Skg7hgTnKx-wGVjym61WMyX473IodbzB0IM6g9n8dUsOll1lZOrmC9qRnnT3xldIMJ_EkdvyM7OZyrN6K5oFoXxaPQymVAg74naI-1kOodCMKWBYMp-Jw9QXrXEjsLUIgQrg3_wPYP-y34LXNBXvFVKEbos="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHHj7yG6fpszz_-MyDRJ600_UTLQPrqPZT4MrO1WqfLTu6qvQLP0_vMutE5y2zWAobcILzZ8MshtnsSWOgicVjpFVNLunfzqMlMc-Z7g_8QmRHVcAUsP6TTku9QWlUdh7pgrdFZty0skVUeWanGAm0NFHa5v7NazEHV1-SEwcGqaXcbRLiuNlw="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQW4GnWZjIZwa8uc2Bdq-HtuRPaSPz67GuAGpmP5lwATH6ZAWfXIOfby_pgaop9ZG3TxIDGqoBxSt8zYJlJcnlePtVI0yBYz47Fci72KtGsXmSFekfzCB8s-sMOXuSWEq51tnLKo7RV3Ffa8nw5i0zMvrmAD1WDn0aQDobRjnUHKxlOXKhL9HdaU3BHpOTaKVxauwdjYYHBMoktyoVO74wbSnb_WQ6JOy_BOKN3XrjRI4="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFne8zJJixirJxs36shLPu7UQOSMbUwfuY3aDns_szh5r3ZNeG__Ol_oHSGcnZpOUbwWJloz22U_wAFeELK4bik6aGX4E27mrEO4IZGfZtakHePGi8PPRj7g2iDV0laGXsc2F3CrXeVKviNRxEyPBxxIoN2lIoc4vuibfvCtdHpPNFRTgYDpIQ="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoa_Qdk6u1FKKQgiG_TTm5DeOatsseuv5e3l5qKBfoqokOLICVYibcJ-pEz-Y1iOy_ufCAKSL2YCfwV68hfn5UqQvSrozIy87PJVmr5DlhCheRRyehXWXKl3INpZ3DbHE--GN-0oW_AKSlzaufF_Www1EcA-hyaiXCjtnLYwvMsELrNO1zrf8="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdh3FWGnLqkAFulyrWXJZYcop7Eg9hUS_Da47U84VJ6gCb2upIAf8EEldCU9T8WouM_JNIHP11VlwcvQzB4RhmVMFVq3yqSuw8EtxgHB_2JeNahCi8HMfq6Csqn-ltbF3-BwO4YjQ2A1apQRrP6aSSZDpGtai9LNcWNWhMbniuxa3nGHwOFIM="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH4lq7MssXKcdgd7SX5X0GzKLybm0jVRrKRvj0lDrRGyNeH7XAtBYEFN65tdDmKexTPf-xht4zd7xOA-QVMCVO7LsVOh-sPjrPr2xgborr0hKfGJKGIId6zHFfSp7XvMrttA9XZKh7NZXdKJmXoc0T2VbT8OrwM3VzQDYyFOwUQTQRajJx09qA="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEXzZ1PAbP0MtF7ed25JSFKF6YCk7UCG7S-su7ow0Cp6ibtxynQqOASRAMstDPpH8mRndL2kC-b2eya4ctYSydm3A77e3BFZ_aGYiZHF0vSu1cnSFzsxclz-vqwribcVD4VPMpX6ghJDQtLDxodrm0AkxvGoCjXPJzpAcjGfuq_6_DrGfoY-YoqtwBAvZKV9ia74cFu-tOI56M2_P-OSkYo1VTFdPMCB1NDHY_mMCuy"
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFvMDW0rP1C30LwkQYTFCQigi-1jKU2vDSkgnYF1SAoQqtzCX8RGztW2uWf1DMg1rh1ELK1EbcPFZHP_2GSzIpRMVZiFhymZIRVClNPHsIU1w3bZgnyB6MnTA7pPKNy4t0jtjCk6vBC3IdI1RarUt2h_f_UgvDlS-VdDgvCBNhB5pqe5RszitgpH2aXiUiUd0giaXUNI3bxsMwtO535u0yD3Jk3WUUU5PxDQGWECTUBfio="
+  },
+  {
+   "title": "robinhood.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHbqSdjjUdOVc-LFKMXKob2F5MDUYyEoQHIhtV07pEov2JpnrOFrEDWS_ixL4n4jHGnESpA0ozO9SAbzRicdf9DjiXD8ck4q2gsre3C_X_-cTF6LUopZwGF540ACYlW9HLOqW8x2y3ZcioBWzOF0-_Arkhkqq-sxWP2wWFP7fUn0Bo_6fLc5jqTinNV1N7OGCOwGdg3pIfh70Tk02gCbiYWYKIelEkeDGEqG9Af478nutFK"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFuUW-hfL_k7BL_MUzWSFIcvMHgt175G7K1IhVp5mSm4289B8Vi0Wru77rn4S9jP0gWt8EguzGMMiWUDv7Gzze2qcfwQDe8Gh6N7OunaIZvB_ceBlKBtABqsQflqX_6SKXyuEaQe4teqRIC0U4TK0sSAb-JDSk9xWmfCZQ="
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEPHy0UcbG7AzXiOc4QRWYPxWLABYg6uzHQpEGqADIUZocG9Bgz15md_ykfJLsSOUWaN9gj21O8ANQe_n1_CPMPI0I_6YVyoOOHBsM90aXAzOeFEqEC2uLtQC1NLPDL4FNRRaVgZnTLeyJaZyjZQ7o5bUn6NDCcEHHzRbbq"
+  },
+  {
+   "title": "mynewsdesk.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFXfbMTO5DcoGIMv2aafOdy4UD2WRbFKdU1A-TV83x7a1U5e8aVtl5vMAUnPajfSpzJvKwKxIdS-Qm7MwNyIftXcke6U14wioLfJUZ5C_z0Zeyga7Pzh22-VEAciPm3EOeQ4ApRuxjBIJctiGLHgWtTuL_0vjjxu8hPyI2Bbj6cbA_LGgnkOwxqt9w7cPGZhQ=="
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH62RYgproLtoR38gyd6uehWJasa6MHIwNCzKGSz_b_7mA6iAVckH-U7B3c5DE3MOnovwDZIieAWzcwLzsLxySUav_vmkTop_W_Y9KyAHmnoxX8pWmc05PkFFL8jFU7QwK4SSfwipDtc5BoprjV7J0_TLSWsRoSF5gAWzwR7NhIqg=="
+  },
+  {
+   "title": "rongannetworks.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERMRD5hexT695PBhPmQWjbPkJlTZkxSsFl9dVBZmvOXXaNbSbNZO7WECYOKBsdEIf6dN4NfdKHEF_0crL36wV4ewkZYNIYVDj2tHSxsGYQecosPu4bDBHBO2E3Aiu7dY4htWN5USajPSkT5k8xoNPzd3JS8CAFGrJF7w=="
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGcTh3e3R0ZHJ6lBQvv3_x4hHAXNikFLODSCYizuWUaic5XseNvTFRvskJGxchcp5L-oAcNyrRKzjB8qbNSDgOP955FbiYMp5V02ErJ99rOpgOeRyuT8P9Fey25nrdgcY5jcnWpIYxebVB9B-1mbsZOqLed-TQ4gfkciU0C_gXsfCU="
+  },
+  {
+   "title": "fox-it.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFcYKDbuFkyC4imqMxIYzwMnAXGg9lsZrU61hkHTcCslY4EJR529Npwx111RPw68RAOED2TPvTKCamE095ydRRPn1n6eHHCYpaSxi06Q1UPpmiGnmYuSgNVFElkkgq1K5jD9CcMD9gz4cNzw2GMOqv6P8HbwKbVCDA8YXkT-zM60Hj2F5WKMoCRpD9pPYGNMA=="
+  },
+  {
+   "title": "nccgroupplc.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTMiL4cUnANYomtBEiVBd7_bIC4tAa48BhqbbnvU0WwyYBBbuY66TmNnWCbmeUHgK6ecAVp4M_Vd3oK9OlefFudVolgt44d2Bjs-M9aFfRR64pW4syLNj0lLaH-M9YmwKFrBtDupC9rdHPiAoFyHEiGYcADDD5OosStfLk4KwmvTsuhvbN77a3adis0yjBxA=="
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMpInDiOoZHxhSC9Mun1JwCYXrW1a2rNSIZETmD_TBPvwc4jNQc8xoFTd9mkC-opm5oD58lh1RM4HKze4NCvT73ecj_co75cSM0iexUpJ6L77NqOa0aHGy1zjCKmmIOKwZWvKahi1__yEyNKUCHukY-1Rp8mS1nCdGCiVWZCdivM1weuH4bjdCnUmn"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtEmUiLbx-5tYrmrrvishy8qsuVJpcAZlUspQdfRNJFv5ich9IQew1Rf5IEZF-JESI3VOBpnbfuCMdO0bEZAA1jGzCjcOKqDa_6qhxd5xurz4dhUNbRTwmQ20aSDe2t1arQCIxAD10Y5QjHyKi8vR1JJSJmCShUrtWtGi7ZpZHG7sL8DxCNnlKoBXv9lQttA=="
+  },
+  {
+   "title": "securitypointbreak.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFMsNz5jaZXUpG_Jn8XOmiC4ztfiOG6j1V02fP4T9Voh2MndK5mw_EEkXR6YuNoCHdQUah3bQlcdwgtuX6C7qkvub2tWQkp0LfijVOGBSDhcmIyVT_aWzzbwq24QDrgCfQGjQFSD843KM4PkBcd_0sIcKqbPitXZ3HmHCu5mtYSAmciuQi63r74BwzCaoKNCF0z9eQKciDj0GruxAthe4p3D2k8HoJl"
+  },
+  {
+   "title": "fox-it.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEd_tkK9OF7WpWqG9N5YtA_Gd67DjW3FfR9HlXqd3xuobgV7pV1MgrI2Htx3NPuTOYRxIb__56-i9PLyfBY1K7uIN9-WIKNLSvuaBlQdrwIAIB3HolHNvq1V9I0h1cW4IJBxJwVhXbis8j7KtIZhi_mq8t14GtHmdigtHNTg9CgfhQxJ-1pqIDmTCzx"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEIEL1GHK7lOx2FGlYkPXAlN3o3DNAGUi4ynZzRbcxfBhZaAt4WnGIKgu_CB56d4YD_olN7KZDWgzkAWJZA8qgBQTxLbB_ivxeNfpi5kTTbWKyUzAOOhAgCx2vLjFTvWDTAR85fpbdyflVgkqzziaB0mupSQeoObrtNQryBqhqiVzydIloADG9JvXG1"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHce6-A5S6xO74piPfkLFwwK8t_L4ZGctLWH-wJQOnfFVugB8hWylgBNEvR5N1MsG-kUN59003gSs4kJ9GmptFMEYD9s-p1_RVvdWy3mQk926moUltX7330rDd5uFFNyNUuEqeHqDDtYdFFmZMNWJ5c-OQAAFN9YZLCKnJwHPtEW2_IWsL72lrquHMwZJo="
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHaAS1J_8vqFWNBz3wzbctWNXGPeEEt25bkoGW9exvUIASUqTdAzUbWmAhfwcV0knWHzUDKPs1TX_mPsBDFZLbzap2u5EtPfIvVruSj_SHVWW1LRiQRB6NAOtNfIktsto52UFzKom3FWmbwD8cPWG4xmSQjWgNeWHcaTDElxGXZ8yqhbmHhp0O0XxvP82qh"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFb-CE1kCI4QFqJOAkJmKi-RhFkRWgC_bvOOcImBOn5Gcu15xVl1MWuMA3XlMXrJBVXGC5wYdLZk2Yg92LzbtgdDq9eAP1yb8_vus8n-curQtFTy4jGEEh95A40mTb1TQc6cJmM81k-6y1bm3UGna3e29QFfoBLPLUFXehnhIWjlCz1MH2xr5afkyzQLNf4Lg=="
+  },
+  {
+   "title": "fox-it.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQrbbCstIEA5KX4MXnGfC74Rw9NuWqkuv7tQVAJQEgbRuqlo7ONT6YuRY1MZhRWpiBGrJfUXUrrC6_swARawRbvM1z4QktV4FaKwkWVzcQu8a7aCvxkJBMCsylB5CtUAdOwxSIFWAGlSRIaLQQmwY1F_dCvj-LmI8DEbjt56nQ0kqkn0tmxh_JRcO37lY="
+  },
+  {
+   "title": "fox-it.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGPp1tzHqvNxJHVtj7vJsUUSfbRwPiRKMlV0__71hbN5DrKBBYypmSEyWVKeppB7Kyl_2QYbN5ELrrb4oWXO6p3PIb_q881KVqqpxR84fBNwUCOZvtiur9BQ36Ll0-K0keGXBdfm0M-8_ZovvMt-tOykHLXG3WKn4yvBC9JPE9IBa2vZdUI-aOjqHkq"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHarP4299GIwTN7JrMkgjZwrhsd0nBnf8s_TxTK6DX5bqjNwR8wjEtkkcNrO-iRjdwZIyZdokK4VI3ACnwfxFKDDMS6Te9Id7_ihiciR3Tr3tkKCvkRfk19L9-VqGPENwVTr7YO8wElBwwikGYnjkDTCRwvB_3P5mXxBKxgpgnipaeVZ-lTNMwxU10p"
+  },
+  {
+   "title": "publicnow.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFilPKtHzpocJwTcnTmj_uPWeMgj8-wnnZWmecKppWro_Fpt3QHVFJrko6MfJajEuHPWfkL74t0BJIisR_vk1uiOk6wUJYfKVA7n0nBbcKF1e4UPHbJS7hPfEVXgfjKwF8v6KY9lnpMoi3IStpoTkfaeGUwsgGW-GxA8ykkCrCpE-tNDOQwFpLC"
+  },
+  {
+   "title": "nccgroup.com",
+   "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGL2WZJlmK9MK1lpkdNkxXMnjgJIQ29ekHGbVWGlYNhVvboGlnJLzRa7VEzJUYVWjNMpqTgLR3YvETUWMySDco3juc8ZLERvgW5uYdSr5KR9qxViHdRsXh6LuWa7Ze2jlCeDdw75GANXIpYHy_ZY2Ax2KsxgArIkk2gemngqHRyDqHeodZHmjMiOQ=="
+  }
+ ],
+ "queries": [
+  "\"Robinhood\" \"Monthly Metrics\" \"margin book\" 2025 site:investors.robinhood.com",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware 2025",
+  "\"Taiwan\" \"Export Orders\" \"Electronic Products\" \"Information and Communication\" 2023 filetype:pdf",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware 2026",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware \"June 2023\"",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware 2024",
+  "\"Taiwan\" \"Export Orders\" \"Information and Communication Products\" \"Electronic Products\" \"US$\" \"billion\" 2025",
+  "site:moea.gov.tw/MNS/dos_e/ \"Export Orders\"",
+  "\"Robinhood\" \"Monthly Metrics\" \"Margin Book\" \"2022\" site:investors.robinhood.com",
+  "\"Robinhood\" \"Monthly Metrics\" \"margin book\" 2023 site:investors.robinhood.com",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware \"April 2023\"",
+  "\"Margin Book\" \"Event Contracts Traded\" site:investors.robinhood.com",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware 2023",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware \"May 2023\"",
+  "\"Taiwan\" \"Export Orders\" \"Information and Communication Products\" \"Electronic Products\" \"US$\" \"billion\" 2026",
+  "\"Robinhood\" \"Monthly Metrics\" \"margin book\" 2024 site:investors.robinhood.com",
+  "\"NCC Group\" \"Monthly Threat Pulse\" ransomware \"July 2023\"",
+  "\"Event Contracts Traded\" Robinhood site:investors.robinhood.com"
+ ],
+ "result": {
+  "tw_orders": [
+   {
+    "month": "2023-08",
+    "electronics_usd_bn": "",
+    "ict_usd_bn": "12.19",
+    "total_usd_bn": "46.04",
+    "src": "대만 경제부(MOEA) (Pheim 인용)",
+    "released": "2023-09-30"
+   },
+   {
+    "month": "2023-09",
+    "electronics_usd_bn": "",
+    "ict_usd_bn": "",
+    "total_usd_bn": "51.4",
+    "src": "대만 경제부(MOEA) (AmCham Taiwan 인용)",
+    "released": "2023-11-05"
+   },
+   {
+    "month": "2024-01",
+    "electronics_usd_bn": "",
+    "ict_usd_bn": "",
+    "total_usd_bn": "48.4",
+    "src": "대만 경제부(MOEA) 통계처 보도자료",
+    "released": "2024-02-27"
+   },
+   {
+    "month": "2026-08",
+    "electronics_usd_bn": "45.75",
+    "ict_usd_bn": "34.21",
+    "total_usd_bn": "102.96",
+    "src": "대만 경제부(MOEA) (BigGo Finance 인용)",
+    "released": "2026-09-22"
+   },
+   {
+    "month": "2026-09",
+    "electronics_usd_bn": "47.42",
+    "ict_usd_bn": "43.88",
+    "total_usd_bn": "114.21",
+    "src": "대만 경제부(MOEA) (The Edge for Economic Consultancy 인용)",
+    "released": "2026-10-20"
+   }
+  ],
+  "hood": [
+   {
+    "month": "2022-06",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports July 2022 Operating Data",
+    "released": "2022-08-18"
+   },
+   {
+    "month": "2022-07",
+    "margin_book_usd_bn": "4.0",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports July 2022 Operating Data",
+    "released": "2022-08-18"
+   },
+   {
+    "month": "2022-08",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2022-09",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2022-10",
+    "margin_book_usd_bn": "4.2",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2022-11",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2022-12",
+    "margin_book_usd_bn": "3.8",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-01",
+    "margin_book_usd_bn": "3.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-02",
+    "margin_book_usd_bn": "3.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-03",
+    "margin_book_usd_bn": "3.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-04",
+    "margin_book_usd_bn": "3.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-05",
+    "margin_book_usd_bn": "3.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports May 2023 Operating Data",
+    "released": "2023-06"
+   },
+   {
+    "month": "2023-06",
+    "margin_book_usd_bn": "3.3",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports July 2023 Operating Data",
+    "released": "2023-08-16"
+   },
+   {
+    "month": "2023-07",
+    "margin_book_usd_bn": "3.4",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports July 2023 Operating Data",
+    "released": "2023-08-16"
+   },
+   {
+    "month": "2023-08",
+    "margin_book_usd_bn": "3.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. September 2023 Monthly Metrics Dashboard",
+    "released": "2023-10"
+   },
+   {
+    "month": "2023-09",
+    "margin_book_usd_bn": "3.6",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. September 2023 Monthly Metrics Dashboard",
+    "released": "2023-10"
+   },
+   {
+    "month": "2023-10",
+    "margin_book_usd_bn": "3.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. October 2023 Monthly Metrics Dashboard",
+    "released": "2023-11"
+   },
+   {
+    "month": "2023-11",
+    "margin_book_usd_bn": "3.4",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. March 2024 Monthly Metrics Dashboard",
+    "released": "2024-04"
+   },
+   {
+    "month": "2023-12",
+    "margin_book_usd_bn": "3.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. March 2024 Monthly Metrics Dashboard",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-01",
+    "margin_book_usd_bn": "3.6",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. March 2024 Monthly Metrics Dashboard",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-02",
+    "margin_book_usd_bn": "3.8",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. March 2024 Monthly Metrics Dashboard",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-03",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. March 2024 Monthly Metrics Dashboard",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-04",
+    "margin_book_usd_bn": "4.1",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. May 2024 Monthly Metrics Dashboard",
+    "released": "2024-06"
+   },
+   {
+    "month": "2024-05",
+    "margin_book_usd_bn": "4.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. May 2024 Monthly Metrics Dashboard",
+    "released": "2024-06"
+   },
+   {
+    "month": "2024-06",
+    "margin_book_usd_bn": "5.0",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. July 2024 Monthly Metrics Dashboard",
+    "released": "2024-08"
+   },
+   {
+    "month": "2024-07",
+    "margin_book_usd_bn": "5.4",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. July 2024 Monthly Metrics Dashboard",
+    "released": "2024-08"
+   },
+   {
+    "month": "2024-08",
+    "margin_book_usd_bn": "5.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. August 2024 Monthly Metrics Dashboard",
+    "released": "2024-09"
+   },
+   {
+    "month": "2024-09",
+    "margin_book_usd_bn": "5.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. September 2024 Monthly Metrics Dashboard",
+    "released": "2024-10"
+   },
+   {
+    "month": "2025-08",
+    "margin_book_usd_bn": "12.5",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. Reports August 2025 Operating Data",
+    "released": "2025-09-11"
+   },
+   {
+    "month": "2025-10",
+    "margin_book_usd_bn": "13.9",
+    "event_contracts_mn": "",
+    "src": "Form 8-K for Robinhood Markets INC",
+    "released": "2025-11-05"
+   },
+   {
+    "month": "2025-11",
+    "margin_book_usd_bn": "15.2",
+    "event_contracts_mn": "",
+    "src": "Robinhood Markets, Inc. November 2025 Monthly Metrics Dashboard",
+    "released": "2025-12"
+   },
+   {
+    "month": "2025-12",
+    "margin_book_usd_bn": "16.8",
+    "event_contracts_mn": "",
+    "src": "Robinhood Reports Fourth Quarter and Full Year 2025 Results",
+    "released": "2026-02-10"
+   },
+   {
+    "month": "2026-01",
+    "margin_book_usd_bn": "18.4",
+    "event_contracts_mn": "3400",
+    "src": "Robinhood Markets, Inc. Reports January 2026 Operating Data",
+    "released": "2026-02-19"
+   },
+   {
+    "month": "2026-07",
+    "margin_book_usd_bn": "20.7",
+    "event_contracts_mn": "6100",
+    "src": "Robinhood Markets, Inc. Reports July 2026 Operating Data",
+    "released": "2026-08-12"
+   },
+   {
+    "month": "2026-08",
+    "margin_book_usd_bn": "21.5",
+    "event_contracts_mn": "4700",
+    "src": "Robinhood Markets, Inc. Reports August 2026 Operating Data",
+    "released": "2026-09-10"
+   },
+   {
+    "month": "2026-09",
+    "margin_book_usd_bn": "22.1",
+    "event_contracts_mn": "5600",
+    "src": "Robinhood Markets, Inc. Reports October 2026 Operating Data",
+    "released": "2026-11-12"
+   },
+   {
+    "month": "2026-10",
+    "margin_book_usd_bn": "22.9",
+    "event_contracts_mn": "5900",
+    "src": "Robinhood Markets, Inc. Reports October 2026 Operating Data",
+    "released": "2026-11-12"
+   }
+  ],
+  "ncc": [
+   {
+    "month": "2023-01",
+    "ransomware_attacks": "165",
+    "src": "Monthly Threat Pulse January 2023 - NCC Group",
+    "released": "2023-02-27"
+   },
+   {
+    "month": "2023-02",
+    "ransomware_attacks": "240",
+    "src": "Monthly Threat Pulse February 2023 - NCC Group",
+    "released": "2023-03"
+   },
+   {
+    "month": "2023-03",
+    "ransomware_attacks": "459",
+    "src": "NCC Group Monthly Threat Pulse – March 2023",
+    "released": "2023-04-19"
+   },
+   {
+    "month": "2023-04",
+    "ransomware_attacks": "352",
+    "src": "NCC Group Monthly Threat Pulse – May 2023",
+    "released": "2023-06-21"
+   },
+   {
+    "month": "2023-05",
+    "ransomware_attacks": "436",
+    "src": "NCC Group Monthly Threat Pulse – May 2023",
+    "released": "2023-06-21"
+   },
+   {
+    "month": "2023-06",
+    "ransomware_attacks": "434",
+    "src": "融安网络工业网络安全态势报告【2023年第7期】 (NCC Group 인용)",
+    "released": "2023-08-07"
+   },
+   {
+    "month": "2023-07",
+    "ransomware_attacks": "502",
+    "src": "NCC Group Monthly Threat Pulse - July 2023",
+    "released": "2023-08-22"
+   },
+   {
+    "month": "2023-10",
+    "ransomware_attacks": "341",
+    "src": "NCC Group Monthly Threat Pulse – Review of October 2024",
+    "released": "2024-11-25"
+   },
+   {
+    "month": "2024-02",
+    "ransomware_attacks": "416",
+    "src": "Monthly Threat Pulse - NCC Group",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-03",
+    "ransomware_attacks": "421",
+    "src": "Monthly Threat Pulse - NCC Group",
+    "released": "2024-04"
+   },
+   {
+    "month": "2024-06",
+    "ransomware_attacks": "331",
+    "src": "NCC Group Monthly Threat Pulse – Review of June 2024",
+    "released": "2024-07-30"
+   },
+   {
+    "month": "2024-09",
+    "ransomware_attacks": "407",
+    "src": "NCC Group Monthly Threat Pulse – Review of October 2024",
+    "released": "2024-11-25"
+   },
+   {
+    "month": "2024-10",
+    "ransomware_attacks": "486",
+    "src": "NCC Group Monthly Threat Pulse – Review of October 2024",
+    "released": "2024-11-25"
+   },
+   {
+    "month": "2024-12",
+    "ransomware_attacks": "574",
+    "src": "NCC Group Monthly Threat Pulse – Review of December 2024",
+    "released": "2025-01-22"
+   },
+   {
+    "month": "2025-02",
+    "ransomware_attacks": "1099",
+    "src": "Fully Autonomous AI Agent Executed a Ransomware Attack, NCC Group Says",
+    "released": "2026-08-26"
+   },
+   {
+    "month": "2025-05",
+    "ransomware_attacks": "393",
+    "src": "NCC Group Monthly Threat Pulse – Review of May 2025",
+    "released": "2025-06-25"
+   },
+   {
+    "month": "2025-06",
+    "ransomware_attacks": "371",
+    "src": "NCC Group Monthly Threat Pulse – Review of July 2025",
+    "released": "2025-08-27"
+   },
+   {
+    "month": "2025-07",
+    "ransomware_attacks": "376",
+    "src": "NCC Group Monthly Threat Pulse – Review of July 2025",
+    "released": "2025-08-27"
+   },
+   {
+    "month": "2025-08",
+    "ransomware_attacks": "328",
+    "src": "NCC Group Monthly Threat Pulse – Review of August 2025",
+    "released": "2025-09-17"
+   },
+   {
+    "month": "2025-09",
+    "ransomware_attacks": "421",
+    "src": "NCC Group Monthly Threat Pulse - Review of October 2025",
+    "released": "2025-11-18"
+   },
+   {
+    "month": "2025-10",
+    "ransomware_attacks": "594",
+    "src": "NCC Group Monthly Threat Pulse - Review of October 2025",
+    "released": "2025-11-18"
+   },
+   {
+    "month": "2025-11",
+    "ransomware_attacks": "693",
+    "src": "NCC Group Monthly Threat Pulse – Review of December 2025",
+    "released": "2026-01-29"
+   },
+   {
+    "month": "2025-12",
+    "ransomware_attacks": "783",
+    "src": "NCC Group Monthly Threat Pulse – Review of December 2025",
+    "released": "2026-01-29"
+   },
+   {
+    "month": "2026-02",
+    "ransomware_attacks": "635",
+    "src": "NCC Group Monthly Threat Pulse - Review of March 2026",
+    "released": "2026-04-29"
+   },
+   {
+    "month": "2026-03",
+    "ransomware_attacks": "775",
+    "src": "NCC Group Monthly Threat Pulse - Review of March 2026",
+    "released": "2026-04-29"
+   },
+   {
+    "month": "2026-05",
+    "ransomware_attacks": "749",
+    "src": "NCC Group Monthly Threat Pulse – Review of May 2026",
+    "released": "2026-06-24"
+   },
+   {
+    "month": "2026-06",
+    "ransomware_attacks": "665",
+    "src": "NCC Group Monthly Threat Pulse – Review of June 2026",
+    "released": "2026-07-22"
+   },
+   {
+    "month": "2026-07",
+    "ransomware_attacks": "894",
+    "src": "Fully Autonomous AI Agent Executed a Ransomware Attack, NCC Group Says",
+    "released": "2026-08-26"
+   },
+   {
+    "month": "2026-08",
+    "ransomware_attacks": "1073",
+    "src": "NCC Group Monthly Threat Pulse – Review of August",
+    "released": "2026-09-23"
+   },
+   {
+    "month": "2026-09",
+    "ransomware_attacks": "851",
+    "src": "NCC Group Monthly Threat Pulse – Review of October",
+    "released": "2026-11-25"
+   },
+   {
+    "month": "2026-10",
+    "ransomware_attacks": "1049",
+    "src": "NCC Group Monthly Threat Pulse – Review of October",
+    "released": "2026-11-25"
+   }
+  ],
+  "notes": "요청된 기간 중 검색을 통해 원출처(또는 원출처를 인용한 신뢰할 수 있는 자료)에서 구체적인 수치가 확인되지 않은 달은 배열에서 제외하거나 빈칸으로 처리했습니다. 대만 수출 수주(tw_orders)의 경우 2023년 일부 월과 2026년 최근 월의 달러 기준 수치만 확인되었으며, Robinhood(hood) 지표는 2022년 상반기 및 2024년 말~2025년 중순 등 일부 월간 보고서 수치가 누락되었습니다. NCC Group 랜섬웨어 공격 건수(ncc) 역시 월간 보고서가 검색되지 않은 일부 달(예: 2023년 8~9월, 2024년 1월 등)은 제외되었습니다. 추정치나 출처가 불분명한 데이터는 규칙에 따라 모두 배제했습니다."
+ }
+}
