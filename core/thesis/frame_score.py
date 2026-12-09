@@ -209,12 +209,31 @@ def eval_rule(rule, day, ref, cards_dir=None):
     return None, ' · '.join(whys)
 
 
-def score_frame(fr, today, cards_dir=None):
-    """확인일이 지났으면 채점 줄 하나(dict), 아니면 None."""
+MAX_AHEAD_D = 92   # 면 확인일 상한 3개월(final.md 10절 — 석스님 12/9 17:09, 기본 2개월)
+
+
+def horizon_err(fr):
+    """next_check가 기준일(updated·born)에서 3개월 넘게 앞이면 거부 사유, 아니면 None."""
     day = str(fr.get('next_check') or '')[:10]
-    if not day or day >= today or fr.get('state') == '버림':
+    ref = str(fr.get('updated') or fr.get('born') or '')[:10]
+    try:
+        gap = (dt.date.fromisoformat(day) - dt.date.fromisoformat(ref)).days
+    except ValueError:
+        return None
+    return f'next_check {day}가 기준일 {ref}에서 {gap}일 — 앞보기 상한 3개월({MAX_AHEAD_D}일) 넘음(거부, 3개월 안으로 다시 잡을 것)' if gap > MAX_AHEAD_D else None
+
+
+def score_frame(fr, today, cards_dir=None):
+    """확인일이 지났으면 채점 줄 하나(dict), 아니면 None. 확인일이 3개월 넘게 앞인 면은 채점하지 않고 거부 줄."""
+    day = str(fr.get('next_check') or '')[:10]
+    if not day or fr.get('state') == '버림':
         return None
     ref = str(fr.get('updated') or fr.get('born') or '')[:10]
+    err = horizon_err(fr)
+    if err:
+        return {'kind': 'frame-reject', 'frame': fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'why': err}
+    if day >= today:
+        return None
     rows = []
     for sc in fr.get('scenarios') or []:
         p = sc.get('p')
@@ -306,6 +325,8 @@ def public_summary(fdir):
                 rows.append(json.loads(ln))
             except ValueError:
                 pass
+    rej = {r.get('frame') for r in rows if r.get('kind') == 'frame-reject'}
+    rows = [r for r in rows if r.get('kind') != 'frame-reject']
     sc = [s for r in rows for s in r.get('scenarios') or []]
     bb = [s['brier'] for s in sc if s.get('brier') is not None]
     bm = [r['brier_multi'] for r in rows if r.get('brier_multi') is not None]
@@ -316,7 +337,7 @@ def public_summary(fdir):
             no_rule += sum(1 for s in fr.get('scenarios') or [] if not str(s.get('rule') or '').strip())
         except (OSError, ValueError, AttributeError):
             pass
-    return {'frames': len(frames), 'checks': len(rows), 'scenarios_scored': len(bb), 'undecidable': sum(1 for s in sc if s.get('truth') is None),
+    return {'frames': len(frames), 'checks': len(rows), 'rejected_horizon': len(rej), 'scenarios_scored': len(bb), 'undecidable': sum(1 for s in sc if s.get('truth') is None),
             'brier_binary': round(sum(bb) / len(bb), 4) if bb else None, 'brier_multi': round(sum(bm) / len(bm), 4) if bm else None,
             'gap_or_overlap': sum(1 for r in rows if 'note' in r and ('빈틈' in r['note'] or '겹침' in r['note'])),
             'rule_blank': no_rule, '참고': True,
@@ -379,6 +400,10 @@ def selftest():
     assert run(fdir, today='2026-12-20') == []   # 같은 확인일은 한 번만
     s = public_summary(fdir)
     assert s['frames'] == 2 and s['checks'] == 1 and s['rule_blank'] == 1, s
+    far = {'id': 'F-far', 'rev': 1, 'updated': '2026-12-11', 'next_check': '2027-06-01', 'scenarios': []}
+    r = score_frame(far, '2026-12-12')
+    assert r and r['kind'] == 'frame-reject' and '3개월' in r['why'], r          # 확인일 3개월 넘음 → 거부
+    assert horizon_err(dict(far, next_check='2027-02-10')) is None                 # 2개월 = 기본, 통과
     print('frame_score selftest 통과')
 
 

@@ -321,6 +321,15 @@ def trig_dir(trig):
     return '내림' if op.startswith('<') else ('오름' if op.startswith('>') else None)
 
 
+MAX_LAG_D = 92   # 앞보기 상한 3개월(final.md 10절 — 석스님 12/9 17:09 "앞을 보는건 최대 3개월..어지간하면 2달"). 기본은 2개월(61일)
+
+
+def lag_over(ln):
+    """고리 lag가 3개월을 넘으면 경고 문장, 아니면 None."""
+    d = lag_days(ln.get('lag'))
+    return f'{ln.get("id")}: lag {ln.get("lag")!r}={d}일 — 앞보기 상한 3개월({MAX_LAG_D}일) 넘음, 시험 제외·채점은 3개월로 줄여 봄' if d > MAX_LAG_D else None
+
+
 def lag_days(lag):
     s = str(lag or '')
     nums = [float(x) for x in re.findall(r'\d+(?:\.\d+)?', s)] or [1]
@@ -357,7 +366,7 @@ def score_line(ln, st, today):
     wkey = f'{wk[0]}-W{wk[1]:02d}'
     if st.get('scored_week') == wkey:
         return
-    lag = lag_days(ln.get('lag'))
+    lag = min(lag_days(ln.get('lag')), MAX_LAG_D)   # 3개월 넘는 lag는 3개월로 줄여 채점(final.md 10절)
     if (dt.date.fromisoformat(today) - dt.date.fromisoformat(st['since'])).days < lag:
         return
     start = (dt.date.fromisoformat(today) - dt.timedelta(days=lag)).isoformat()
@@ -617,6 +626,10 @@ def fast_test(today=None, years=2):
     for ln in doc.get('lines') or []:
         lid = ln['id']
         pr = PREREG.get(lid)
+        warn = lag_over(ln)
+        if warn:
+            res.append({'id': lid, 'verdict': '제외', 'why': warn})
+            continue
         if not pr:
             res.append({'id': lid, 'verdict': '대기', 'why': '과거 값 1년 미만이거나 대상 계열이 풀에 없음(사전등록 표 밖)'})
             continue
@@ -634,7 +647,7 @@ def fast_test(today=None, years=2):
             rows = [wk[k] for k in sorted(wk)]
         combos = []
         for tf, td in pr['transform']:
-            for lag in pr['lags_d']:
+            for lag in [x for x in pr['lags_d'] if x <= MAX_LAG_D]:   # 3개월 넘는 시차는 시험하지 않음
                 xs, ys = [], []
                 for d, v in rows:
                     if tf == 'chg':
@@ -664,7 +677,7 @@ def fast_test(today=None, years=2):
                                'half2': None if r2 is None else round(r2, 3)})
         verdict, why = judge(ln, combos, pr.get('want'))
         res.append({'id': lid, 'verdict': verdict, 'why': why, 'combos': combos})
-    return {'at': today, 'about': '연결 고리 빠른 트랙 시험(core/factors/README.md 5절, 사전등록 core/factors/scout/20261209-고리-사전등록.md)',
+    return {'at': today, 'max_lag_d': MAX_LAG_D, 'about': '연결 고리 빠른 트랙 시험(core/factors/README.md 5절, 사전등록 core/factors/scout/20261209-고리-사전등록.md)',
             'lines': res}
 
 
@@ -751,6 +764,7 @@ def selftest():
         except ValueError:
             pass
     assert lag_days('1분기') == 91 and lag_days('4~12주') == 84 and lag_days('1~2개월') == 61
+    assert lag_over({'id': 'a', 'lag': '1~3개월'}) is None and lag_over({'id': 'b', 'lag': '1~2분기'})   # 3개월 상한
     # 계산 이름
     r = computed('spot_contract_ratio', today)
     assert r and r[-1][1] < 1.0, r[-1]
@@ -838,6 +852,10 @@ if __name__ == '__main__':
     elif a[:1] == ['seed-frames']:
         d = opt('--dir')
         print('씨앗 판', seed_frames(d))
+    elif a[:1] == ['lags']:   # 앞보기 상한 점검 — 넘는 고리 경고(끝 코드 1)
+        ws = [w for w in (lag_over(ln) for ln in load_json(LINES, {}).get('lines') or []) if w]
+        print('\n'.join(ws) or f'모든 고리 lag ≤ {MAX_LAG_D}일')
+        sys.exit(1 if ws else 0)
     elif a[:1] == ['selftest']:
         selftest()
     else:

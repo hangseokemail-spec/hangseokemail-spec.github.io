@@ -619,7 +619,8 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
 
 # ── 선점 채점(final.md 3-5) — preempt·label. 토큰 0, 전부 그때 시점 자료로(값은 장부 asof) ──
 CROWD_X, CROWD_MIN, CROWD_ROOTS = 3, 5, 3
-WINDOWS = {'y5': 5, 'Y4': 20, 'Y13': 65}
+WINDOWS = {'y5': 5, 'Y4': 20, 'Y8': 40}          # 판정 창(앞보기 기본 2개월=8주 — final.md 10절, D-hq-2026-12-09-5)
+MAX_WINDOWS = {'Y13': 65}                         # '최대' 칸 — 기록만, 판정엔 쓰지 않음(3개월 상한)
 PREEMPT_LOG = 'preempt.jsonl'
 SCORE_PUBLIC = os.path.join(HUB, 'core', 'brief', 'preempt_score.json')
 
@@ -705,19 +706,20 @@ def t_px(ctx, c, start, until):
 
 
 def label(ctx, c, t_sel, until):
-    """사후 중요도(시장 쪽: |CAR|≥2σ√n 또는 컨센서스 ≥3%) — 창마다 y. 실물 F는 고리·지표 상태 연결 전까지 결측. 창이 덜 차면 None(대기)."""
+    """사후 중요도(시장 쪽: |CAR|≥2σ√n 또는 컨센서스 ≥3%) — 창마다 y(판정 창 1주·4주·8주, 13주는 out['max'] 기록만). 실물 F는 고리·지표 상태 연결 전까지 결측. 창이 덜 차면 None(대기)."""
     after, sd = _er_after(ctx, c, t_sel)
     sym, sg = _lead_sym(c), _sign(c)
     eps = ctx.series(f'yf_est:{sym}:eps1y') if sym else []
     b = [v for d, v in eps if d <= t_sel]
-    out = {}
-    for k, n in WINDOWS.items():
+    out, mx = {}, {}
+    for k, n in list(WINDOWS.items()) + list(MAX_WINDOWS.items()):
+        dst = mx if k in MAX_WINDOWS else out
         if after is None or not sd:
-            out[k] = None
+            dst[k] = None
             continue
         win = [x for x in after if x[0] <= until][:n]
         if len(win) < n:
-            out[k] = None
+            dst[k] = None
             continue
         car = sum(v for _, v in win)
         y = abs(car) >= 2 * sd * math.sqrt(n)
@@ -725,7 +727,8 @@ def label(ctx, c, t_sel, until):
             end = win[-1][0]
             e2 = [v for d, v in eps if d <= end]
             y = bool(e2) and abs(e2[-1] / b[-1] - 1) * 100 >= 3
-        out[k] = 1 if y else 0
+        dst[k] = 1 if y else 0
+    out['max'] = mx      # 13주 — 기록만(판정 제외)
     out['F'] = None
     # 남은 몫 = CAR(t_sel→창 끝)/CAR(t_sel−20일→창 끝) — 카드 방향, 4주 창
     er = _excess(ctx, c)
@@ -933,7 +936,7 @@ def selftest():
     ld, st = lead_days(ctx, sel_day, [tc, tp])
     assert ld and ld >= 5, (ld, st)
     lb = label(ctx, cu, sel_day, day)
-    assert lb['y5'] in (0, 1) and lb['Y4'] == 1 and lb['Y13'] is None, lb
+    assert lb['y5'] in (0, 1) and lb['Y4'] == 1 and lb['Y8'] is None and lb['max']['Y13'] is None and 'Y13' not in lb, lb
     rec = {'selected': True, 'lead': ld, 'label': dict(lb, remain=0.8), 'quiet': True}
     assert verdict(rec) == '선점 적중' and verdict(dict(rec, lead=0)) == '늦음' and verdict(dict(rec, selected=False)) == '잘못 고름'
     assert verdict({'selected': True, 'lead': None, 'label': {'Y4': 0}, 'quiet': True}) == '헛짚음'

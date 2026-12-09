@@ -181,10 +181,11 @@
 
 ```json
 {"kind":"predict","id":"P-brief-2026-12-08-1","ed":"2026-12-08","area":"brief-front|brief|seokonomy|explore","seat":"의장","claim":"…",
- "axis":"semi","thread":"memory-cycle","horizon":"1d|1w|4w|13w","confidence":0.62,
+ "axis":"semi","thread":"memory-cycle","horizon":"1d|1w|4w|8w|13w","confidence":0.62,
  "check":{"series":"px:MU","op":">=","value":0,"by":"2026-12-15","measure":"rel","ref":"2026-12-07","vs":"px:SOXX"},
  "base":{"persist":true,"clim":0.53,"clim_n":750}}
 ```
+- **앞보기 상한(12/9 석스님, final.md 10절)**: `check.by`는 판 날짜에서 3개월(92일) 안 — 넘으면 `predict.py check`가 거절. 기본은 2개월(`8w`). outcomes에 이미 있는 3개월 넘는 줄은 `fusion_score.py`가 '참고'로 표시하고 신뢰도 계산에서 뺀다.
 필수 `id·ed·area·seat·claim·horizon·confidence·check{series,op,value,by}`. `base`는 `predict.py check`가 넣음(선택). **금리 예측은 `fred:` 계열(`fred:DGS10`·`fred:DGS2`)로 걸고 채점한다**(화면 숫자는 시세 풀 `us10y` — 두 원천이 하루 어긋날 수 있어 예측·채점은 하나로, 2판). 이미 참(`base.persist:true`)이거나 확신이 평소 확률(`base.clim`)과 10%p 안쪽이면 warn. 풀에 없는 series는 거절. 시험 모드는 `area` 앞에 `rehearsal:`를 붙이고 outcomes에 넣지 않음.
 
 ## 8. 카드 (digest 카드 확장, 판정 8)

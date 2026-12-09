@@ -25,7 +25,8 @@ import numfill  # noqa: E402
 HUB = numfill.HUB
 REQ = ('id', 'ed', 'area', 'seat', 'claim', 'horizon', 'confidence', 'check')
 AREAS = ('brief-front', 'brief', 'seokonomy', 'explore', 'standby')
-HORIZONS = {'1d': 1, '1w': 5, '4w': 20, '13w': 65}
+HORIZONS = {'1d': 1, '1w': 5, '4w': 20, '8w': 40, '13w': 65}   # 앞보기 기본 2개월(8w), 최대 3개월(13w) — final.md 10절
+MAX_AHEAD_D = 92   # check.by는 판 날짜에서 3개월(92일) 안 — 넘는 새 예측은 거절(석스님 12/9 17:09)
 OPS = ('>=', '<=', '>', '<', '==')
 MEASURES = ('level', 'chg', 'rel')
 ID_RE = re.compile(r'^P-(brief|seokonomy|explore|standby)-\d{4}-\d{2}-\d{2}-\d+$')
@@ -184,6 +185,8 @@ def check_line(line, ed=None, asof=None, rehearsal=None, with_base=True):
             by = dt.date.fromisoformat(str(chk.get('by')))
             if line.get('ed') and by <= dt.date.fromisoformat(line['ed'][:10]):
                 errs.append('check.by가 판 날짜보다 뒤여야 함')
+            if line.get('ed') and (by - dt.date.fromisoformat(line['ed'][:10])).days > MAX_AHEAD_D:
+                errs.append(f'check.by가 판 날짜에서 3개월({MAX_AHEAD_D}일) 넘음 — 앞보기는 최대 3개월, 보통 2개월')
             if chk.get('ref') and dt.date.fromisoformat(str(chk['ref'])) >= by:
                 errs.append('check.ref가 by보다 앞이어야 함')
         except (TypeError, ValueError):
@@ -263,6 +266,8 @@ def selftest():
     assert not ok and any('풀에 없음' in e for e in errs), errs
     ok, errs, _ = check_line(dict(good, area='rehearsal:brief-front'), rehearsal=False, with_base=False)
     assert not ok
+    ok, errs, _ = check_line(dict(good, check=dict(good['check'], by='2027-04-01')), ed='2026-12-08', with_base=False)
+    assert not ok and any('3개월' in e for e in errs), errs          # 기한 3개월 넘는 새 예측 거절
     # base: 오르기만 하는 가짜 계열이면 chg>0은 persist·clim 1
     import tempfile
     import prices

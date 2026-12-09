@@ -66,7 +66,14 @@ def metrics_doc(date, brief=None, seokonomy=None):
         out.update(d or {})
         out['weights'] = {k: v for k, v in load(pub).items() if k in ('impact', 'preempt')}
         return out
-    return {'date': date, 'brief': part(brief, 'brief'), 'seokonomy': part(seokonomy, 'seokonomy')}
+    doc = {'date': date, 'brief': part(brief, 'brief'), 'seokonomy': part(seokonomy, 'seokonomy')}
+    try:   # 월간 회차(final.md 10절) — 이 날이 들어갈 판정 회차·익은 라벨
+        import brain_rounds
+        ri = brain_rounds.which(date)
+        doc['round'] = {'n': ri['n'], 'judge_on': ri['date'], 'labels': ri['labels']}
+    except Exception:  # noqa: BLE001
+        pass
+    return doc
 
 
 def selftest():
@@ -85,7 +92,7 @@ def selftest():
     assert blend('brief', 120, 80, date='2026-12-11') == 90.0
     assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
     d = metrics_doc('2026-12-09', brief={'M1': 0.1})
-    assert set(d) == {'date', 'brief', 'seokonomy'} and d['brief']['M1'] == 0.1 and d['seokonomy']['M9'] is None
+    assert set(d) - {'round'} == {'date', 'brief', 'seokonomy'} and d.get('round', {}).get('n') == 1 and d['brief']['M1'] == 0.1 and d['seokonomy']['M9'] is None
     print('imp_weights selftest 통과')
 
 

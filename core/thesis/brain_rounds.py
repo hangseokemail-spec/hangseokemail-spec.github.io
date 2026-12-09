@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""뇌 로직 월간 회차 — 판정은 한 달마다, 앞보기는 기본 2개월·최대 3개월 (D-hq-2026-12-09-5, final.md 10절).
+
+석스님 12/9 17:09 "판정은 1달 단위로 하고 앞을 보는건 최대 3개월..어지간하면 2달이야 … 1달 1달 보면서 실제와 떨어진 기준은 수정해 가면서".
+
+- 회차: 1회차 2027-01-13, 2회차 2027-02-12, 3회차 2027-03-12, 그 뒤 매달 12일(동결 12/12 시작 → 한 달마다 판정).
+- 회차마다 '그때까지 익은 라벨'로 정식 판정:
+    1회차  — '해가 없나' 중심: M1·M5·M9 정식, M2·M4·M6은 1주(y5) 라벨, M3·M7은 참고(4주 라벨 일부만 익음).
+    2회차~ — 4주(Y4) 라벨 정식: M2·M3·M4·M7(4주).
+    3회차~ — 8주(Y8) 라벨도 정식: M7(8주 ≤50%, 옛 '13주' 문턱을 8주로 — 13주는 '최대' 칸 기록만).
+- 고치는 방식: 문턱을 못 넘은 항만, 한 회차에 최대 3항(원인 섞임 막기). 항마다 전 값·후 값·이유 한 줄 → 결정 장부.
+  다음 회차는 '지난 회차에 고친 것이 나아졌나'를 먼저 본다.
+
+    python3 core/thesis/brain_rounds.py plan [--upto 2027-06-30]       # 회차표
+    python3 core/thesis/brain_rounds.py which --date 2027-02-01         # 그날 속한 회차·익은 라벨
+    python3 core/thesis/brain_rounds.py report --n 1 [--date …] [--preempt L/digest/preempt.jsonl]
+        → core/thesis/brain_metrics/rounds/<n>회차.md (brain_metrics/<날짜>.json 평균 + 선점 라벨 요약 + 고칠 후보 빈 표)
+    python3 core/thesis/brain_rounds.py selftest
+
+토큰 0. 화면·지면 변화 0(판정 보고만).
+"""
+import datetime as dt
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+METRICS_DIR = os.path.join(HERE, 'brain_metrics')
+ROUNDS_DIR = os.path.join(METRICS_DIR, 'rounds')
+FREEZE_START = '2026-12-12'
+FIRST = ['2027-01-13', '2027-02-12', '2027-03-12']   # final.md 10절 그대로, 그 뒤 매달 12일
+MAX_FIX = 3
+MAX_AHEAD_D = 92     # 앞보기 상한 3개월(고리 lag·면 next_check·예측 기한 공통)
+DEFAULT_AHEAD_D = 61  # 기본 2개월
+PUBS = ('brief', 'seokonomy')
+METRICS = tuple(f'M{i}' for i in range(1, 10))
+
+# 회차별 지표 지위 — '정식' / 'y5'(1주 라벨로 정식) / '참고' / '수집'
+STATUS = {
+    1: {'M1': '정식', 'M2': 'y5', 'M3': '참고', 'M4': 'y5', 'M5': '정식', 'M6': 'y5', 'M7': '참고', 'M8': '수집', 'M9': '정식'},
+    2: {'M1': '정식', 'M2': '정식', 'M3': '정식', 'M4': '정식', 'M5': '정식', 'M6': '정식', 'M7': '정식(4주)', 'M8': '수집', 'M9': '정식'},
+    3: {'M1': '정식', 'M2': '정식', 'M3': '정식', 'M4': '정식', 'M5': '정식', 'M6': '정식', 'M7': '정식(4주·8주)', 'M8': '수집', 'M9': '정식'},
+}
+THRESH = {   # final.md 5절 표(13주 → 8주, 10절)
+    'M1': '1~3위 이미 알려짐 비율 ≤ 옛 − 15%p', 'M2': 'y=1 중앙 리드 > 0 & ≥ 옛 + 2거래일', 'M3': '1~3위 선점 적중률 ≥ 옛 + 0.10 & ≥ 확산순',
+    'M4': '지킴 줄 P@3 ≥ 옛 − 0.05', 'M5': '빠른 트랙 거짓 통과 ≤ 0.10', 'M6': '놓침 — 옛보다 2건 이상 더 놓치면 되돌림',
+    'M7': '선점 구제 헛짚음률 4주 ≤ 60%, 8주 ≤ 50%', 'M8': 'K 아래 1/3 대 위 1/3(수집만)', 'M9': '분량 ±10%·7~12건 / 월 10달러 / 작업 성공 95%',
+}
+
+
+def _d(s):
+    return dt.date.fromisoformat(str(s)[:10])
+
+
+def round_date(n):
+    """n회차 판정일(YYYY-MM-DD)."""
+    if n < 1:
+        raise ValueError('회차는 1부터')
+    if n <= len(FIRST):
+        return FIRST[n - 1]
+    y, m = 2027, 3 + (n - len(FIRST))
+    y += (m - 1) // 12
+    m = (m - 1) % 12 + 1
+    return f'{y:04d}-{m:02d}-12'
+
+
+def plan(upto):
+    out, n = [], 1
+    while round_date(n) <= upto:
+        out.append(round_info(n))
+        n += 1
+    return out
+
+
+def labels_ripe(n):
+    """그 회차에 정식으로 쓰는 사후 중요도 창."""
+    return ['y5'] if n == 1 else (['y5', 'Y4'] if n == 2 else ['y5', 'Y4', 'Y8'])
+
+
+def round_info(n):
+    st = STATUS[min(n, 3)]
+    prev = round_date(n - 1) if n > 1 else FREEZE_START
+    return {'n': n, 'date': round_date(n), 'window': [prev, round_date(n)], 'focus': '해가 없나' if n == 1 else ('4주 라벨' if n == 2 else '4주·8주 라벨'),
+            'labels': labels_ripe(n), 'status': st, 'max_fix': MAX_FIX, 'check_prev_fix': n > 1}
+
+
+def which(date):
+    """그날 판정 기준이 되는 다음 회차(동결 전이면 1회차)."""
+    n = 1
+    while round_date(n) < str(date)[:10]:
+        n += 1
+    return round_info(n)
+
+
+def check_fixes(fixes):
+    """고칠 후보 목록 검사 — 최대 3항, 항마다 metric·what·before·after·why. → 오류 목록."""
+    errs = []
+    if len(fixes) > MAX_FIX:
+        errs.append(f'한 회차에 고치는 항은 최대 {MAX_FIX}개(지금 {len(fixes)})')
+    for i, f in enumerate(fixes, 1):
+        for k in ('metric', 'what', 'before', 'after', 'why'):
+            if f.get(k) in (None, ''):
+                errs.append(f'{i}번 {k} 비었음')
+        if f.get('metric') and f['metric'] not in METRICS:
+            errs.append(f'{i}번 metric은 M1~M9')
+    return errs
+
+
+def metrics_mean(start, end, mdir=METRICS_DIR):
+    """brain_metrics/<날짜>.json(start < 날짜 ≤ end) 발행물별 M 평균 — 숫자 칸만."""
+    acc = {p: {m: [] for m in METRICS} for p in PUBS}
+    days = 0
+    for p in sorted(glob.glob(os.path.join(mdir, '????-??-??.json'))):
+        d = os.path.basename(p)[:10]
+        if not (start < d <= end):
+            continue
+        try:
+            doc = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        days += 1
+        for pub in PUBS:
+            for m in METRICS:
+                v = (doc.get(pub) or {}).get(m)
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    acc[pub][m].append(float(v))
+    return days, {pub: {m: (round(sum(v) / len(v), 4) if v else None) for m, v in ms.items()} for pub, ms in acc.items()}
+
+
+def preempt_ripe(recs, n):
+    """선점 채점 줄 → 회차에 익은 창별 y=1 비율·채움(라벨 있는 줄 비율). 13주(max)는 세지 않음."""
+    out = {}
+    for w in labels_ripe(n):
+        got = [r['label'].get(w) for r in recs if isinstance(r.get('label'), dict)]
+        filled = [x for x in got if x is not None]
+        out[w] = {'n': len(got), 'filled': round(len(filled) / len(got), 3) if got else None, 'y1': sum(1 for x in filled if x == 1)}
+    return out
+
+
+def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None):
+    """회차 보고 한 장(마크다운)."""
+    ri = round_info(n)
+    end = str(date or ri['date'])[:10]
+    days, mm = metrics_mean(ri['window'][0], end, mdir)
+    recs = []
+    if preempt_path and os.path.exists(preempt_path):
+        for ln in open(preempt_path, encoding='utf-8'):
+            try:
+                recs.append(json.loads(ln))
+            except ValueError:
+                pass
+    pr = preempt_ripe(recs, n) if recs else {}
+    L = [f'# 뇌 로직 {n}회차 판정 — {ri["date"]} ({ri["focus"]})', '',
+         f'- 기간: {ri["window"][0]} 다음 날 ~ {end} · 지표 계산한 날 {days}일 · 정식 라벨 {", ".join(ri["labels"])} (13주는 기록만)',
+         f'- 원칙(final.md 10절): 문턱 못 넘은 항만, 최대 {MAX_FIX}항, 전후 값·이유를 결정 장부에. 앞보기 기본 2개월·최대 3개월.', '']
+    if ri['check_prev_fix']:
+        L += ['## 0. 지난 회차에 고친 것 — 나아졌나(먼저 본다)', '', '| 항 | 고친 내용 | 지난 값 | 이번 값 | 나아짐? |', '|---|---|---|---|---|', '| | | | | |', '']
+    L += ['## 1. 지표', '', '| 지표 | 지위 | 문턱 | 브리프 | 석코노미 | 통과? |', '|---|---|---|---|---|---|']
+    for m in METRICS:
+        b, s = mm['brief'][m], mm['seokonomy'][m]
+        L.append(f'| {m} | {ri["status"][m]} | {THRESH[m]} | {"" if b is None else b} | {"" if s is None else s} | |')
+    L.append('')
+    if pr:
+        L += ['## 2. 선점 라벨(익은 창만)', '', '| 창 | 줄 | 채움 | y=1 |', '|---|---|---|---|']
+        L += [f'| {w} | {v["n"]} | {v["filled"]} | {v["y1"]} |' for w, v in pr.items()]
+        L.append('')
+    L += [f'## 3. 고칠 후보 (최대 {MAX_FIX}항)', '', '| # | 지표 | 고칠 것(무게·문턱·고리 trigger·lag) | 전 값 | 후 값 | 이유 |', '|---|---|---|---|---|---|']
+    fx = fixes or []
+    for i in range(MAX_FIX):
+        f = fx[i] if i < len(fx) else {}
+        L.append(f'| {i + 1} | {f.get("metric", "")} | {f.get("what", "")} | {f.get("before", "")} | {f.get("after", "")} | {f.get("why", "")} |')
+    L += ['', '- 고친 항은 `core/decisions/2026-MM.jsonl`에 한 줄씩(전후 값·이유), 다음 회차 0절에서 먼저 본다.', '']
+    if fx:
+        errs = check_fixes(fx)
+        if errs:
+            L += ['> 고칠 후보 오류: ' + ' · '.join(errs), '']
+    return '\n'.join(L)
+
+
+def selftest():
+    import tempfile
+    assert [round_date(i) for i in (1, 2, 3, 4, 13)] == ['2027-01-13', '2027-02-12', '2027-03-12', '2027-04-12', '2028-01-12']
+    assert which('2026-12-20')['n'] == 1 and which('2027-01-13')['n'] == 1 and which('2027-01-14')['n'] == 2
+    assert labels_ripe(1) == ['y5'] and 'Y8' in labels_ripe(3) and all('Y13' not in labels_ripe(k) for k in range(1, 6))
+    assert round_info(1)['status']['M3'] == '참고' and round_info(2)['status']['M3'] == '정식'
+    assert len(plan('2027-06-30')) == 6
+    ok = [{'metric': 'M1', 'what': 'K 문턱', 'before': 0.7, 'after': 0.65, 'why': 'M1 문턱 못 넘음'}]
+    assert check_fixes(ok) == [] and check_fixes(ok * 4) and check_fixes([{'metric': 'M10'}])
+    td = tempfile.mkdtemp()
+    for d, v in (('2027-01-02', 0.2), ('2027-01-03', 0.4), ('2026-12-01', 9)):
+        json.dump({'date': d, 'brief': {'M1': v}, 'seokonomy': {'M1': None}}, open(os.path.join(td, f'{d}.json'), 'w'))
+    days, mm = metrics_mean('2026-12-12', '2027-01-13', td)
+    assert days == 2 and mm['brief']['M1'] == 0.3 and mm['seokonomy']['M1'] is None
+    pp = os.path.join(td, 'p.jsonl')
+    with open(pp, 'w') as f:
+        for lb in ({'y5': 1, 'Y4': None, 'Y8': None, 'max': {'Y13': None}}, {'y5': 0, 'Y4': 1, 'Y8': None, 'max': {'Y13': None}}):
+            f.write(json.dumps({'label': lb}) + '\n')
+    md = report(2, date='2027-02-12', preempt_path=pp, mdir=td, fixes=ok)
+    assert '고칠 후보 (최대 3항)' in md and '| Y4 | 2 | 0.5 | 1 |' in md and '지난 회차에 고친 것' in md and 'Y13 |' not in md
+    assert '지난 회차' not in report(1, mdir=td)
+    print('brain_rounds selftest 통과 — 1회차', round_date(1), '· 2회차', round_date(2), '· 3회차', round_date(3))
+    return 0
+
+
+def main(a):
+    opt = (lambda k, d=None: a[a.index(k) + 1] if k in a else d)
+    if a[:1] == ['plan']:
+        print(json.dumps(plan(opt('--upto', '2027-06-30')), ensure_ascii=False, indent=1))
+    elif a[:1] == ['which']:
+        print(json.dumps(which(opt('--date', dt.date.today().isoformat())), ensure_ascii=False))
+    elif a[:1] == ['report']:
+        n = int(opt('--n', '1'))
+        md = report(n, opt('--date'), opt('--preempt'))
+        os.makedirs(ROUNDS_DIR, exist_ok=True)
+        p = os.path.join(ROUNDS_DIR, f'{n}회차.md')
+        open(p, 'w', encoding='utf-8').write(md)
+        print(p)
+    elif a[:1] == ['selftest']:
+        return selftest()
+    else:
+        print(__doc__)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

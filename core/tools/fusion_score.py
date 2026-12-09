@@ -22,6 +22,24 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 F = os.environ.get('FUSION_DIR') or os.path.join(HUB, 'core', 'fusion')   # FUSION_DIR: 시험(fusion_machine.py twice)
 A0 = B0 = 10.0   # 사전 — 적중 0.5에 표본 20건 무게
+MAX_AHEAD_D = 92            # 예측 기한 상한 3개월(final.md 10절, 석스님 12/9 17:09 — 보통 2개월)
+CAP_FROM = '2026-12-09'     # 이날부터 세운 3개월 넘는 예측은 거절, 그 전 것은 '참고'(신뢰도 계산에서 뺌)
+
+
+def ahead_days(p):
+    try:
+        return (dt.date.fromisoformat(str((p.get('check') or {}).get('when') or (p.get('check') or {}).get('by'))[:10])
+                - dt.date.fromisoformat(str(p.get('ed') or p.get('at'))[:10])).days
+    except (TypeError, ValueError):
+        return None
+
+
+def horizon_class(p):
+    """None = 상한 안 · '거절' = 12/9부터 세운 3개월 넘는 새 예측 · '참고' = 그 전 것."""
+    d = ahead_days(p)
+    if d is None or d <= MAX_AHEAD_D:
+        return None
+    return '거절' if str(p.get('ed') or p.get('at'))[:10] >= CAP_FROM else '참고'
 
 
 def jload(p, d):
@@ -71,13 +89,19 @@ def main():
 
     rows = lines(os.path.join(F, 'outcomes.jsonl'))
     preds = {r['id']: r for r in rows if r.get('kind') == 'predict' and r.get('id')}
+    over = {pid: horizon_class(p) for pid, p in preds.items() if horizon_class(p)}
+    for pid, c in over.items():
+        if c == '거절':
+            preds.pop(pid)            # 3개월 넘는 새 예측 — 채점·대기 목록에 넣지 않음
+        else:
+            preds[pid] = dict(preds[pid], ref_only='참고')   # 옛 줄 — 보이되 신뢰도엔 안 셈
     graded = {}
     for r in rows:
         if r.get('kind') == 'grade' and r.get('ref') in preds:
             graded[r['ref']] = r
     for pid, g in graded.items():
         p = preds[pid]
-        if str(g.get('at', ''))[:10] >= since:
+        if str(g.get('at', ''))[:10] >= since and not p.get('ref_only'):
             put(p.get('subject', '?'), p.get('area', 'all'), float(g.get('score', 0)), 1)
     pending = [p for pid, p in preds.items() if pid not in graded and str((p.get('check') or {}).get('when', '9999'))[:10] <= today
                and not (A.machine and ((p.get('check') or {}).get('series') or (locks.get(pid) or {}).get('conds')))]   # 조건 있는 줄은 기계 몫(3일 넘게 값 없거나 판정 불가면 machine-wait로)
@@ -127,7 +151,9 @@ def main():
         with open(os.path.join(F, 'trust_log.jsonl'), 'a', encoding='utf-8') as f:
             for c in changes:
                 f.write(json.dumps(c, ensure_ascii=False) + '\n')
-    print(f'{today}: 칸 {len(tally)} · 바뀜 {len(changes)} · 채점 대기 {len(pending)}')
+    nrej = sum(1 for c in over.values() if c == '거절')
+    print(f'{today}: 칸 {len(tally)} · 바뀜 {len(changes)} · 채점 대기 {len(pending)}'
+          + (f' · 3개월 넘는 예측 거절 {nrej}·참고 {len(over) - nrej}' if over else ''))
 
 
 if __name__ == '__main__':
