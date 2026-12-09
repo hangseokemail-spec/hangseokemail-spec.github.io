@@ -23,9 +23,9 @@
    "token_secret": "SIG_TOKEN_hq",
    "home_routine": "trig_01P11CDU8MKN8HUG4bZ9azLb",
    "max_per_day": 30,
-   "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다) · 12/9 18:5x 석스님 \"b 편지 거의 즉시\" — 하루 12→30번, 간격 10→5분, 수신기 전체 20→40번",
+   "note": "주문서 실행기 몫 편지도 수신기가 받음(실행기 trig_01P11CDU8MKN8HUG4bZ9azLb는 정기 실행으로 남은 것을 줍는다) · 12/9 18:5x 석스님 \"b 편지 거의 즉시\" — 하루 12→30번, 간격 10→5분, 수신기 전체 20→40번 · 12/9 19:16 석스님 \"그정도 비용은 별로\" — B 편지는 수신기(구독)가 바로, 결과만 있는 편지는 서버 코드가 0원으로 닫고, API는 15분 지나도 못 했을 때만 대타",
    "gap_min": 5,
-   "b_via": "api"
+   "b_via": "receiver"
   },
   "paper": {
    "name": "Paper 저녁 점검",

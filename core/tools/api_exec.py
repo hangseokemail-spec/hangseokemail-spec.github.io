@@ -296,6 +296,7 @@ def run_one(path, name, text, why, dry=False):
 
 
 HQ_INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+FALLBACK_MIN = 15  # 수신기가 이만큼 지나도 못 했으면 API 대타
 LETTER_PROMPT = """너는 석스님 투자 시스템 전략실의 '편지 즉시 처리기'다(Claude API, 2026-12-09 19:09 석스님 "편지를 보내는 것이 트리거가 되어서 깨우는 형태가 좋겠는데.. 이때 api 쓰자").
 한국어로만 쓴다(보고·커밋 메시지까지). 질문하지 말고 끝까지 한다.
 지금 있는 곳은 허브 저장소(hangseokemail-spec.github.io) 작업 사본이다. 먼저 core/NOW.md, core/signal/README.md의 6절(겹침 규칙)·6-3절(계정 B 편지 — 그 자리에서 판정까지)·8절을 읽는다.
@@ -308,6 +309,34 @@ LETTER_PROMPT = """너는 석스님 투자 시스템 전략실의 '편지 즉시
 - 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase, 커밋 메시지 끝 줄 '편지 즉시 처리기(Claude API)'.
 - 마지막 출력은 한 줄: '편지 n장 처리 — 판정 일감 <파일 또는 없음> · 전략실 몫 <있음/없음>'.
 """
+
+
+ASK_HEAD = re.compile(r'^##+\s*(막힌|막힘|전략실|정할|판단|요청|선생님|석스님|검수 요청)', re.M)
+NONE_BODY = re.compile(r'^\s*[-*]?\s*(없음|없다|해당 없음|막힌 것 없음)[.。]?\s*$')
+
+
+def needs_ai(text):
+    """물을 것이 있는 편지인가 — '막힌 것·전략실이 정할 것·검수 요청' 같은 절에 '없음'이 아닌 줄이 하나라도 있으면 참."""
+    for m in ASK_HEAD.finditer(text):
+        body = text[m.end():].split('\n## ', 1)[0]
+        lines = [l for l in body.splitlines()[1:] if l.strip() and not l.strip().startswith('소모')]
+        if any(not NONE_BODY.match(l) for l in lines):
+            return True
+    return False
+
+
+def close_plain(p):
+    """물을 것 없는 결과 편지는 AI 없이 닫음(0원) — 처리 줄 + done/."""
+    if sh('python3', 'core/tools/claim.py', 'take', 'signal-' + os.path.basename(p), '--by', '편지 즉시 처리기(코드)', '--ttl', '5').returncode != 0:
+        return None
+    t = open(p, encoding='utf-8').read()
+    line = f"- 처리: {now():%Y-%m-%d %H:%M} 편지 즉시 처리기(코드) — 결과 보고만, 물을 것 없음\n"
+    open(p, 'w', encoding='utf-8').write(line + t)
+    rel = os.path.relpath(p, HUB)
+    dst = os.path.join('core', 'signal', 'hq', 'inbox', 'done', os.path.basename(p))
+    sh('git', 'add', rel)
+    sh('git', 'mv', '-k', rel, dst)
+    return dst
 
 
 def pending_letters():
@@ -339,6 +368,29 @@ def letters(dry=False):
     if not todo:
         print('편지 처리기: 편지 없음')
         return 0
+    # 12/9 19:16 석스님 "비용이 그리 많이 들면" — 결과만 있는 편지는 코드가 0원으로 닫고, 물을 것이 있는 편지만 AI로
+    plain = [p for p in todo if not needs_ai(open(p, encoding='utf-8').read())]
+    if plain and not dry:
+        plain = [p for p in plain if close_plain(p)]
+        sh('git', *IDENT, 'commit', '-q', '-m', f'편지 즉시 처리기(코드): 결과 보고 {len(plain)}장 닫음 — 물을 것 없음')
+        push_retry()
+        print(f'편지 처리기: 결과 보고 {len(plain)}장 코드로 닫음(0원)')
+    todo = [p for p in todo if p not in plain]
+    # 12/9 19:16 석스님 "겨우 그거 확인하는데 그정도 비용이 드는건 별로" — 판정은 신호 수신기(구독)가 먼저 바로 하고,
+    # API는 수신기가 15분 안에 못 했을 때만(대타)
+    def age_min(p):
+        m = re.match(r'(\d{8})-(\d{4})', os.path.basename(p))
+        if not m:
+            return 999
+        t = dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+        return (now() - t).total_seconds() / 60
+    todo = [p for p in todo if age_min(p) >= FALLBACK_MIN]
+    if not todo:
+        if dry and plain:
+            print(f'편지 처리기(시험): 코드로 닫을 결과 보고 {len(plain)}장')
+            return 0
+        print('편지 처리기: 편지 없음(남은 물음 없음)')
+        return 0
     if dry:
         print(f'편지 처리기(시험): {len(todo)}장 — ' + ', '.join(os.path.basename(x) for x in todo))
         return 0
@@ -351,7 +403,8 @@ def letters(dry=False):
         return 0
     t0 = now()
     files = '\n'.join('- ' + os.path.relpath(p, HUB) for p in took)
-    r = claude_run(LETTER_PROMPT.format(files=files), 'judge', 80, 1800)
+    heavy = any(re.search(r'전략실이 정할 것|검수 요청|판정은 전략실|사전등록|동결', open(p, encoding='utf-8').read()) for p in took)
+    r = claude_run(LETTER_PROMPT.format(files=files), 'judge' if heavy else 'work', 80, 1800)
     sh('git', 'pull', '-q', '--rebase', 'origin', 'main')
     row = {'at': t0.isoformat(timespec='minutes'), 'app': 'api-exec', 'job': f'편지 {len(took)}장', 'label': '편지',
            'model': r['model'], 'key': 'B', 'batch': False, 'usd': r['usd_all'], 'turns': r['turns'], 'ok': r['ok'],

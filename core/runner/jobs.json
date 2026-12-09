@@ -10321,7 +10321,7 @@
    "cmd": [
     "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code >/dev/null 2>&1; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py letters"
    ],
-   "note": "12/9 19:09 석스님 \"편지를 보내는 것이 트리거가 되어서 깨우는 형태가 좋겠는데.. 이때 api 쓰자\": 전략실 편지함에 계정 B 편지(-b-)가 푸시되면 감시(watch)가 바로 이 작업을 깨워 Claude API(헤드리스, 키 B, judge 등급)로 README 6-3대로 판정까지. 한 번에 쌓인 편지 모두. 실패·아침 창·이번 달 몫 끝이면 signal-watch가 15분 뒤 신호 수신기로 대신 받음(routes.json hq b_via=api). 비용 ask 장부 app api-exec label 편지, 예산판 agent_exec와 함께"
+   "note": "12/9 19:09·19:16 석스님 — 계정 B 편지가 푸시되면 감시가 바로 깨움: ① 물을 것 없는 결과 보고는 코드로 닫음(0원) ② 판정은 신호 수신기(구독)가 먼저 바로 ③ 수신기가 15분 지나도 처리 못 한 편지만 Claude API로 대타(Sonnet, 무거운 판정만 judge). cron 10분은 대타 확인용. 비용 ask 장부 app api-exec label 편지"
   },
   {
    "name": "api-exec",
