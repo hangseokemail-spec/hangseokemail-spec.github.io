@@ -358,6 +358,24 @@ def target_move(spec, start, end):
     return (r1[1] / r0[1] - 1) if r0[1] else None
 
 
+LONG_PATH = os.path.join(HERE, 'memory', 'long.json')   # memory.py가 고리마다 beta{verdict} 를 씀(일감 7)
+
+
+def beta_verdict_of(line_id, today):
+    """long.json 이 고리의 에피소드 Beta 판정('신뢰'·'보통'·'쉼'·'참고') — 적용일(imp_weights brief apply_from, 비상 시 끔) 전이거나 없으면 None."""
+    try:
+        sys.path.insert(0, HERE)
+        import imp_weights
+        if not imp_weights.applies('brief', today):
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    e = ((load_json(LONG_PATH, {}) or {}).get('lines') or {}).get(line_id) or {}
+    b = e.get('beta') if isinstance(e, dict) else None
+    v = b.get('verdict') if isinstance(b, dict) else None
+    return v if v in ('신뢰', '보통', '쉼', '참고') else None
+
+
 def score_line(ln, st, today):
     """켜짐이고 since+lag가 지났으면 이번 주 한 번 채점. st(이 고리 상태)를 고침."""
     if st.get('state') != ON or not st.get('since'):
@@ -386,7 +404,13 @@ def score_line(ln, st, today):
     seq = (st.get('recent') or [])[-(MISS_REST - 1):] + [1 if ok else 0]
     st['recent'] = seq
     st['scored_week'] = wkey
-    if len(seq) >= MISS_REST and not any(seq[-MISS_REST:]):
+    bv = beta_verdict_of(ln['id'], today)
+    if bv is not None:   # 뇌 로직(final.md 3-5 '다른 층'): 에피소드 Beta 판정이 있으면 그것만 — '6주 연속' 쉼은 폐지
+        st['beta'] = bv
+        rest = bv == REST
+    else:                # Beta 판정이 없거나 적용일(12/11) 전이면 옛 규칙 그대로
+        rest = len(seq) >= MISS_REST and not any(seq[-MISS_REST:])
+    if rest:
         st['state'] = REST
         st['rest_until'] = (dt.date.fromisoformat(today) + dt.timedelta(days=REST_DAYS)).isoformat()
         st['since'] = today
@@ -848,6 +872,23 @@ def selftest():
         score_line(ln, s, (dt.date(2026, 3, 2) + dt.timedelta(days=7 * k)).isoformat())
     assert s['state'] == REST and s['hit']['n'] == 6, s
     assert s['recent'] == [] and s['rest_until']
+    # 뇌 로직: long.json beta 판정이 있으면(12/11부터) 6주 규칙 대신 Beta — '참고'면 6주 반대라도 쉬지 않음, '쉼'이면 쉼
+    global LONG_PATH
+    _lp = LONG_PATH
+    try:
+        LONG_PATH = os.path.join(tmp, 'long.json')
+        json.dump({'lines': {'L-ai-3': {'beta': {'verdict': '참고'}}}}, open(LONG_PATH, 'w', encoding='utf-8'))
+        s2 = {'state': ON, 'since': '2026-09-01'}
+        for k in range(6):
+            score_line(ln, s2, (dt.date(2026, 12, 14) + dt.timedelta(days=7 * k)).isoformat())
+        assert s2['state'] == ON and s2.get('beta') == '참고', s2
+        json.dump({'lines': {'L-ai-3': {'beta': {'verdict': '쉼'}}}}, open(LONG_PATH, 'w', encoding='utf-8'))
+        s3 = {'state': ON, 'since': '2026-09-01'}
+        score_line(ln, s3, '2026-12-14')
+        assert s3['state'] == REST, s3
+        assert beta_verdict_of('L-ai-3', '2026-12-10') is None   # 적용일 전 — 옛 규칙
+    finally:
+        LONG_PATH = _lp
     back, _ = run('2026-12-09', doc={'frames': {}, 'lines': [dict(ln, id='L-ai-3', frame='F-x')]},
                   prev={'lines': {'L-ai-3': dict(s, rest_until='2026-12-01')}}, write=False)
     assert back['lines']['L-ai-3']['state'] != REST and back['lines']['L-ai-3'].get('recent') == [] and 'rest_until' not in back['lines']['L-ai-3']

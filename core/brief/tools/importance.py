@@ -281,6 +281,16 @@ def L_link(c, lines):
     return None
 
 
+def regime_on(date):
+    """core/thesis/imp_weights.regime_on — 적용일 전·비상 전환 중·파일 없으면 거짓."""
+    try:
+        sys.path.insert(0, THESIS)
+        import imp_weights
+        return imp_weights.regime_on(date)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def L_src(c, src):
     a0, b0 = (src.get('prior') or [1, 1])[:2]
     keys = [c.get('src_key')] + [x.get('src_key') for x in c.get('src') or [] if isinstance(x, dict)]
@@ -500,6 +510,9 @@ def compute_one(ctx, c, day=None):
     lt, lt_name = L_type(c, ctx.prior)
     ll = L_link(c, ctx.lines)
     ls = L_src(c, ctx.src)
+    if ls is not None and regime_on(ctx.date):   # 국면 깃발(final.md 3-5): L_src를 사전값 쪽으로 30% 되돌림
+        a0, b0 = (ctx.src.get('prior') or [1, 1])[:2]
+        ls = ls + 0.3 * (a0 / (a0 + b0) - ls)
     lw = [(0.4, lt), (0.3, ll), (0.3, ls)]
     if ll is None:
         miss.append('L_link')

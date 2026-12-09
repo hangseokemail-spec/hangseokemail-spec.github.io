@@ -34,6 +34,8 @@ week.json 칸(S2 2절 + PLAN 2절)
   delta            지난 호 대비 — 축 판정·실 목록(새로·사라짐)
   ifthen_fired     그 주 브리프 조건판 줄마다 지금 값·발동 여부
   wrong_preds      그 주 예측 중 채점에서 틀린 것(채점 줄이 있을 때)
+  indepth_first    인뎁스 후보 1순위(뇌 로직 9절 3 — 지금 알려도 의미 있는 놓침, core/seokonomy/indepth_candidates/<토>.json,
+                   memory.py miss_review). 석코노미 적용일(12/12) 전·비상 전환 중엔 빈 목록. 새 칸 없이 기존 인뎁스 글 안에서 다룬다
 """
 import argparse
 import datetime as dt
@@ -341,6 +343,20 @@ def f13_week(sat):
 
 
 # ── 묶기 ──
+def indepth_first(sat):
+    """그 주 인뎁스 후보 1순위 목록(memory.py miss_review가 씀) — 석코노미 적용일 전·비상 전환 중이면 []."""
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+        import imp_weights
+        if not imp_weights.applies('seokonomy', sat.isoformat()):
+            return []
+    except Exception:  # noqa: BLE001
+        return []
+    doc = jload(os.path.join(HUB, 'core', 'seokonomy', 'indepth_candidates', f'{sat.isoformat()}.json')) or {}
+    its = [x for x in (doc.get('items') or []) if isinstance(x, dict)]
+    return sorted(its, key=lambda x: (x.get('rank') or 9, x.get('day') or ''))
+
+
 def build(ledger, sat, mode, now):
     ds = days(sat, mode)
     asof = asof_for(sat, mode, now)
@@ -373,6 +389,7 @@ def build(ledger, sat, mode, now):
         'balance': jload(os.path.join(HUB, 'core', 'brief', 'balance.json')), 'miss': miss, 'f13': f13_week(sat),
         'numbers': nums, 'report_tally': dict(t_now, vs_prev=tally_delta(t_now, t_prev)),
         'delta': delta, 'ifthen_fired': fired, 'wrong_preds': wrong,
+        'indepth_first': indepth_first(sat) if mode != 'mid' else [],
     }
     tables = {
         'v': 1, 'sat': sat.isoformat(), 'mode': mode, 'asof': asof, 'made': week['made'], 'range': week['range'],
@@ -449,6 +466,23 @@ def selftest():
     mid, _ = build(L, sat, 'mid', dt.datetime(2026, 12, 10, 20, 50, tzinfo=KST))
     assert mid['days'] == ['2026-12-08', '2026-12-09', '2026-12-10'] and mid['report_tally']['n'] == 2 and mid['lens'] is None
     assert f13_week(dt.date(2026, 2, 21)) and not f13_week(dt.date(2026, 2, 14)) and not f13_week(sat)
+    assert week['indepth_first'] == [] or all('rank' in x for x in week['indepth_first'])
+    # 뇌 로직 7-1: 인뎁스 후보 1순위 — 적용일(12/12) 전 토요일은 빈 목록, 뒤엔 파일 그대로 1순위부터
+    cd = os.path.join(HUB, 'core', 'seokonomy', 'indepth_candidates')
+    p = os.path.join(cd, '2099-01-03.json')
+    made = not os.path.exists(p)
+    try:
+        if made:
+            jsave(p, {'sat': '2099-01-03', 'items': [{'rank': 2, 'id': 'b'}, {'rank': 1, 'id': 'a', 'day': '2098-12-30'}]})
+        assert [x['id'] for x in indepth_first(dt.date(2099, 1, 3))] == ['a', 'b']
+        assert indepth_first(dt.date(2026, 12, 5)) == []
+    finally:
+        if made:
+            os.remove(p)
+            try:
+                os.rmdir(cd)
+            except OSError:
+                pass
     print('week selftest 통과 —', L)
 
 

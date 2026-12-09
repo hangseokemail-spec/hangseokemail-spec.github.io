@@ -27,8 +27,42 @@ def _doc():
         return {}
 
 
+FALLBACK = os.path.join(HERE, 'brain_fallback.json')   # 비상 조건(final.md 5절) — brain_metrics.py guard가 켜고, 전략실이 손으로 끔
+
+
+def fallback_on():
+    """비상 전환이 켜져 있나 — 켜지면 새 순서·새 tscore·다시 꺼내기·Beta 쉼을 모두 끄고 옛 것으로(지면은 옛 순서)."""
+    try:
+        with open(FALLBACK, encoding='utf-8') as f:
+            return bool((json.load(f) or {}).get('on'))
+    except (OSError, ValueError):
+        return False
+
+
+REGIME = os.path.join(HERE, 'memory', 'regime.json')   # 국면 깃발(memory.py — CUSUM>4 또는 늦음 2주 5건 초과, 4주)
+
+
+def regime_on(date):
+    """국면 전환 깃발이 그 날짜에 켜져 있나(final.md 3-5 국면 전환) — 적용일(브리프) 전·비상 전환 중엔 거짓.
+    켜지면: triage 조용한 후보 20→30자리, importance L_src를 사전값 쪽으로 30% 되돌림, 단기 τ 절반(memory.py)."""
+    if not applies('brief', date):
+        return False
+    try:
+        with open(REGIME, encoding='utf-8') as f:
+            rg = json.load(f) or {}
+    except (OSError, ValueError):
+        return False
+    if not rg.get('flag'):
+        return False
+    d = str(date or '')[:10]
+    return bool(d) and (rg.get('since') or '') <= d <= (rg.get('until') or '9999-12-31')
+
+
 def applies(pub, date):
-    """그 판 날짜(YYYY-MM-DD)에 새 순서를 실제로 쓰나 — imp_weights.json apply_from(브리프 12/11, 석코노미 12/12). 날짜 없으면 참."""
+    """그 판 날짜(YYYY-MM-DD)에 새 순서를 실제로 쓰나 — imp_weights.json apply_from(브리프 12/11, 석코노미 12/12). 날짜 없으면 참.
+    brain_fallback.json on이면 언제나 거짓(옛 순서로 자동 전환)."""
+    if fallback_on():
+        return False
     start = (_doc().get('apply_from') or {}).get(pub)
     return not (start and date and str(date)[:10] < start)
 
@@ -91,6 +125,27 @@ def selftest():
     assert blend('brief', 120, 80, date='2026-12-10') == 120    # 적용 전날 — 옛 순서
     assert blend('brief', 120, 80, date='2026-12-11') == 90.0
     assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
+    global FALLBACK
+    _fb = FALLBACK
+    try:   # 비상 전환 켜짐 → 적용일 뒤라도 옛 순서
+        import tempfile
+        FALLBACK = os.path.join(tempfile.mkdtemp(), 'brain_fallback.json')
+        json.dump({'on': True, 'why': ['시험']}, open(FALLBACK, 'w', encoding='utf-8'))
+        assert applies('brief', '2026-12-11') is False and blend('brief', 120, 80, date='2026-12-11') == 120
+        json.dump({'on': False}, open(FALLBACK, 'w', encoding='utf-8'))
+        assert applies('brief', '2026-12-11') is True
+    finally:
+        FALLBACK = _fb
+    global REGIME
+    _rg = REGIME
+    try:
+        import tempfile
+        REGIME = os.path.join(tempfile.mkdtemp(), 'regime.json')
+        json.dump({'flag': True, 'since': '2026-12-14', 'until': '2027-01-11'}, open(REGIME, 'w', encoding='utf-8'))
+        assert regime_on('2026-12-20') and not regime_on('2026-12-13') and not regime_on('2027-01-12')
+        assert not regime_on('2026-12-10')   # 적용일 전
+    finally:
+        REGIME = _rg
     d = metrics_doc('2026-12-09', brief={'M1': 0.1})
     assert set(d) - {'round'} == {'date', 'brief', 'seokonomy'} and d.get('round', {}).get('n') == 1 and d['brief']['M1'] == 0.1 and d['seokonomy']['M9'] is None
     print('imp_weights selftest 통과')

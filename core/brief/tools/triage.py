@@ -173,6 +173,18 @@ def _applies(date):
         return False
 
 
+QUIET_SLOTS_REGIME = 30   # 국면 깃발이 켜진 날(final.md 3-5) — 조용한 후보 20→30자리
+
+
+def _quiet_slots(date):
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+        import imp_weights
+        return QUIET_SLOTS_REGIME if imp_weights.regime_on(date) else QUIET_SLOTS
+    except Exception:  # noqa: BLE001
+        return QUIET_SLOTS
+
+
 def recall_tail(date, day_dir):
     """importance.py recall 결과(L/digest/day/<날짜>/recall.json) → judge_input 끝 줄. 파일이 없고 서버(LEDGER_DIR)면 그 자리에서 만든다.
     실패해도 merge는 그대로(빈 목록)."""
@@ -256,10 +268,11 @@ def merge(date, root=None, clean=None, out=None, seed=None):
         tops.append({'topic': t, 'axis': ax, 'on_axis': ax in AXES, 'rank': '상' if any(cls[i]['rank'] == '상' for i in ids) else '중',
                      'score': round(tscore(ids), 1), 'n': len(ids), 'src_n': len({g(i, 'src', '?') for i in ids}), 'ids': ids,
                      'quiet': bool(new and is_quiet(ids))})
-    if new and len(tops) > TOPIC_MAX:   # 120자리 중 20자리는 조용한 후보 — 앞 100 + 그 밖의 조용한 후보 20(모자라면 점수 순으로 채움)
-        head = tops[:TOPIC_MAX - QUIET_SLOTS]
-        rest = tops[TOPIC_MAX - QUIET_SLOTS:]
-        q = [t for t in rest if t['quiet']][:QUIET_SLOTS]
+    qn = _quiet_slots(date) if new else QUIET_SLOTS
+    if new and len(tops) > TOPIC_MAX:   # 120자리 중 20자리(국면 깃발 날은 30)는 조용한 후보 — 앞 100 + 그 밖의 조용한 후보 20(모자라면 점수 순으로 채움)
+        head = tops[:TOPIC_MAX - qn]
+        rest = tops[TOPIC_MAX - qn:]
+        q = [t for t in rest if t['quiet']][:qn]
         qs = {id(t) for t in q}
         fill = [t for t in rest if id(t) not in qs][:TOPIC_MAX - len(head) - len(q)]
         tops = head + q + fill + [t for t in rest if id(t) not in qs and t not in fill]

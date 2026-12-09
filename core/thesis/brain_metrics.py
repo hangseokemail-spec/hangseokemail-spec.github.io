@@ -1,0 +1,776 @@
+#!/usr/bin/env python3
+"""뇌 로직 지표 M1~M9 하루 계산 + 비상 조건 감시 (일감 20261209-1700의 10번, 설계 core/council/2026-12-09-brain/final.md 5절).
+
+토큰 0(표준 라이브러리 + 허브 코드). 서버 작업 brain-metrics(매일 23:55, 허브 저장소 + seoks-ledger 체크아웃)가 부른다.
+
+    python3 core/thesis/brain_metrics.py daily --date YYYY-MM-DD [--ledger DIR]   # → core/thesis/brain_metrics/<날짜>.json (숫자만)
+    python3 core/thesis/brain_metrics.py guard --date YYYY-MM-DD [--ledger DIR]   # 비상 조건 5개 → 걸리면 brain_fallback.json on + hq 편지
+    python3 core/thesis/brain_metrics.py simulate                                 # 비상 조건 5개를 하나씩 일으켜 전환되는지(임시 폴더) — 리허설 5번
+    python3 core/thesis/brain_metrics.py selftest
+
+지표 칸(발행물별 'brief'·'seokonomy', 틀은 imp_weights.metrics_doc): M값은 {'new','old',…,'pass'} 또는 None, 못 잰 까닭은 'why'{M: 까닭}.
+- 공개 허브에는 숫자만 쓴다(카드 id·종목·원문 없음). 재료는 비공개 장부(L/digest/day/<날짜>/imp.json의 shadow, L/digest/preempt.jsonl).
+- 비상 전환(core/thesis/brain_fallback.json on)은 imp_weights.applies()를 거짓으로 만들어 brief_select·triage·week·lines가 옛 방식으로 돈다.
+  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/11) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
+- 어느 조건을 전환에 쓰는지는 core/thesis/brain_guard.json armed(전략실이 고침). 기본: 1차 원천 비중(3c)만 감시(정의가 설계에 없어 리허설 기준값 확인 뒤 켬).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import statistics
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HUB, 'core', 'brief', 'tools'))
+import imp_weights  # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+VER = 'brain-metrics-2026-12-09.1'
+FREEZE_FROM = '2026-12-11'          # 지표 누적 시작(브리프 새 순서 첫날)
+HOT_MIN, HOT_MAX = 7, 12
+LEN_TOL = 0.10                      # 분량 ±10%
+LEN_BASE_N = 10                     # 분량 기준선 최소 판 수(동결 전 4주가 목표, 모자라면 '못 잼')
+COST_MULT, COST_FLOOR = 1.5, 0.5    # 뇌 로직 새 비용 하루 평소 1.5배 & 0.5달러 넘으면
+MONTH_CAP = 10.0                    # 새 정기 비용 월 10달러(M9)
+FEED_HOURS = 48                     # 핵심 피드 평일 시간 48시간
+CORE_FEEDS = ('feed-reports', 'feed-sec', 'feed-macro')
+BRAIN_JOBS = ('brain-recall', 'brain-preempt', 'brain-metrics', 'memory-replay')
+LEAK_TOL = 0.5                      # 다시 계산한 I가 저장값과 이만큼 넘게 다르면 '뒤 정보 섞임' 의심
+# 화면에 나오면 안 되는 설계 개념어(final.md 4절 '화면 글에 설계 개념어를 쓰지 않는 규칙')
+CONCEPT_RE = re.compile(r'뇌 로직|선점 점수|선점 구제|선행·선점|이미 알려짐|조용한 선행|활성도|그림자 판|사전등록|K_eff|P_crowd|P_cons|P_price|imp\.json|preempt|recall\[|t_sel|t_crowd|t_cons|t_px|L_src|lead_prior')
+PIN_KW = {'P-credit': ['신용 스프레드', '하이일드', '스프레드', '회사채'], 'P-funding': ['자금시장', 'SOFR', '레포', '단기자금', '유동성'],
+          'P-vixterm': ['VIX', '변동성', '공포지수'], 'P-guide': ['가이던스'], 'P-export': ['수출통제', '수출 통제', '수출 규제', '반출'],
+          'P-break': None}   # P-break는 금고 안(보유) — 공개 지면으로 잴 수 없음
+STOP = {'급등', '급락', '경색', '변화', '지표', '조건', '방향', '합', '평균', '분기', '매출', '성장률', '회사', '전체', '부문', '다음', '해'}
+DEFAULT_ARM = {'1': True, '2': True, '3a': True, '3b': True, '3c': False, '4a': True, '4b': True, '5a': True, '5b': True}
+COND_NAME = {'1': '선정 뒤 값이 점수에 들어감·시간대 선후 뒤집힘', '2': '잊지 않는 목록·논리 카드 깨짐이 1거래일 안에 지면에 없음',
+             '3a': '핵심 피드 48시간 누락', '3b': '한 사건이 핫이슈 절반 넘게', '3c': '1차 원천 비중 40% 미만',
+             '4a': '하루 비용 평소 1.5배 초과', '4b': '작업 2회 연속 실패', '5a': '건수·분량 이탈 3일 연속', '5b': '설계 개념어·비공개 값 화면 노출'}
+
+
+def _load(p, d=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return d
+
+
+def _jl(p):
+    out = []
+    try:
+        with open(p, encoding='utf-8') as f:
+            for ln in f:
+                ln = ln.strip()
+                if ln:
+                    try:
+                        out.append(json.loads(ln))
+                    except ValueError:
+                        pass
+    except OSError:
+        pass
+    return out
+
+
+def _save(p, doc):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    os.replace(tmp, p)
+
+
+def _dtm(s):
+    if not s:
+        return None
+    try:
+        x = dt.datetime.fromisoformat(str(s).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return x if x.tzinfo else x.replace(tzinfo=KST)
+
+
+class Paths:
+    """읽고 쓰는 곳 — 시험에선 임시 폴더로 바꿔 끼운다."""
+    def __init__(self, hub=HUB, ledger=None, runner_root=None, now=None):
+        self.hub = hub
+        self.ledger = ledger
+        self.runner_root = runner_root if runner_root is not None else os.environ.get('RUNNER_ROOT')
+        self.now = now or dt.datetime.now(KST)
+        j = lambda *a: os.path.join(hub, *a)
+        self.editions = j('core', 'brief', 'editions')
+        self.feeds = j('core', 'data', 'feeds', 'status.json')
+        self.cost = j('core', 'ops', 'ask', 'ledger')
+        self.m5 = j('core', 'thesis', 'memory', 'm5.json')
+        self.misses = j('core', 'thesis', 'memory', 'misses.jsonl')
+        self.pinned_st = j('core', 'thesis', 'memory', 'pinned_status.json')
+        self.status = j('core', 'thesis', 'status.json')
+        self.out = j('core', 'thesis', 'brain_metrics')
+        self.guard_state = j('core', 'thesis', 'brain_metrics', 'guard_state.json')
+        self.fallback = j('core', 'thesis', 'brain_fallback.json')
+        self.arm = j('core', 'thesis', 'brain_guard.json')
+        self.inbox = j('core', 'signal', 'hq', 'inbox')
+
+    def day(self, date, name):
+        return os.path.join(self.ledger, 'digest', 'day', date, name) if self.ledger else None
+
+    def preempt(self):
+        return os.path.join(self.ledger, 'digest', 'preempt.jsonl') if self.ledger else None
+
+
+# ── 판 읽기 ──
+def edition(P, date):
+    return _load(os.path.join(P.editions, f'{date}.json'))
+
+
+def edition_dates(P, until=None):
+    try:
+        ds = sorted(f[:10] for f in os.listdir(P.editions) if re.match(r'\d{4}-\d{2}-\d{2}\.json$', f))
+    except OSError:
+        return []
+    return [d for d in ds if not until or d <= until]
+
+
+def hot_of(ed):
+    return ((ed or {}).get('front') or {}).get('hot') or []
+
+
+def front_text(ed):
+    """화면에 나가는 글(앞면 전체) — 칸 이름은 빼고 값만."""
+    out = []
+
+    def walk(x):
+        if isinstance(x, str):
+            out.append(x)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                if k in ('cards', 'by', 'link', 'src', 'research', 'conf', 'rank', 'axis', 'window', 'thr', 'off_axis'):
+                    continue
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk((ed or {}).get('front') or {})
+    return '\n'.join(out)
+
+
+def hot_chars(ed):
+    return sum(len(front_text({'front': {'hot': [h]}})) for h in hot_of(ed))
+
+
+# ── 지표 M1~M9 ──
+def _top3(lst):
+    return [x for x in (lst or []) if x][:3]
+
+
+def _known(cid, imp, recs):
+    """선정 때 '이미 알려짐' — t_crowd < t_sel(채점 줄) 또는 선정 때 P_price=0(없으면 P_crowd=0으로 대신)."""
+    r = recs.get(cid)
+    if r and r.get('t_crowd') and r.get('t_sel') and r['t_crowd'] < r['t_sel']:
+        return True
+    x = imp.get(cid) or {}
+    if x.get('P_price') is not None:
+        return x['P_price'] == 0
+    if x.get('P_crowd') is not None:
+        return x['P_crowd'] == 0
+    return None
+
+
+def _y(rec):
+    lb = (rec or {}).get('label') or {}
+    y = lb.get('Y4')
+    return lb.get('y5') if y is None else y
+
+
+def _rate(vals):
+    v = [x for x in vals if x is not None]
+    return (round(sum(1 for x in v if x) / len(v), 3), len(v)) if v else (None, 0)
+
+
+def collect(P, date):
+    """FREEZE_FROM~date 날마다 그림자 셋(imp.json shadow) + 채점 줄 → 지표 재료."""
+    recs = {}
+    for r in _jl(P.preempt()) if P.ledger else []:
+        recs.setdefault(r.get('card'), r)
+    days = []
+    d = dt.date.fromisoformat(FREEZE_FROM)
+    end = dt.date.fromisoformat(date)
+    while d <= end:
+        doc = _load(P.day(d.isoformat(), 'imp.json'), {}) if P.ledger else {}
+        sh = (doc or {}).get('shadow')
+        if sh:
+            days.append((d.isoformat(), sh, (doc or {}).get('cards') or {}))
+        d += dt.timedelta(days=1)
+    return days, recs
+
+
+def brief_metrics(P, date):
+    M, why = {}, {}
+    if not P.ledger:
+        for m in ('M1', 'M2', 'M3', 'M4', 'M7', 'M8'):
+            why[m] = '비공개 장부(LEDGER_DIR) 없음 — 서버에서만 잰다'
+        days, recs = [], {}
+    else:
+        days, recs = collect(P, date)
+        if not days:
+            for m in ('M1', 'M2', 'M3', 'M4', 'M7', 'M8'):
+                why[m] = f'그림자 셋이 아직 없음({FREEZE_FROM}부터 imp.json shadow)'
+    if days:
+        # M1 — 1~3위 이미 알려짐 비율(옛 순서 대비 −15%p 이하)
+        kn = {k: [] for k in ('new', 'old', 'spread', 'random')}
+        today = {}
+        for d, sh, imp in days:
+            for k, lk in (('new', 'used'), ('old', 'old'), ('spread', 'spread'), ('random', 'random')):
+                vals = [_known(c, imp, recs) for c in _top3(sh.get(lk))]
+                kn[k] += vals
+                if d == date:
+                    today[k] = _rate(vals)[0]
+        r = {k: _rate(v) for k, v in kn.items()}
+        m1 = {k: r[k][0] for k in kn}
+        m1['n'] = r['new'][1]
+        m1['today'] = today or None
+        m1['pass'] = None if None in (m1['new'], m1['old']) else m1['new'] <= m1['old'] - 0.15
+        M['M1'] = m1
+        # M2·M3·M4 — 라벨이 익은 채점 줄만
+        lab = {k: [] for k in ('new', 'old', 'spread')}
+        for d, sh, imp in days:
+            for k, lk in (('new', 'used'), ('old', 'old'), ('spread', 'spread')):
+                for c in _top3(sh.get(lk)):
+                    rr = recs.get(c)
+                    if rr and _y(rr) is not None:
+                        lab[k].append(rr)
+        if not lab['new']:
+            for m in ('M2', 'M3', 'M4'):
+                why[m] = '라벨이 아직 안 익음(y5 5거래일·Y4 4주 — 월간 회차 brain_rounds)'
+        else:
+            def med_lead(rs):
+                v = sorted(x['lead'] for x in rs if _y(x) == 1 and x.get('lead') is not None)
+                return (v[len(v) // 2] if v else None), len(v)
+            ln, nn = med_lead(lab['new'])
+            lo, no = med_lead(lab['old'])
+            M['M2'] = {'new': ln, 'old': lo, 'n_new': nn, 'n_old': no,
+                       'pass': None if ln is None or lo is None else (ln > 0 and ln >= lo + 2)}
+            hit = lambda rs: _rate([x.get('verdict') == '선점 적중' for x in rs])
+            (hn, n1), (ho, n2), (hs, n3) = hit(lab['new']), hit(lab['old']), hit(lab['spread'])
+            M['M3'] = {'new': hn, 'old': ho, 'spread': hs, 'n': n1, 'ref': n1 < 30,
+                       'pass': None if None in (hn, ho) else (hn >= ho + 0.10 and (hs is None or hn >= hs))}
+            p3 = lambda rs: _rate([_y(x) == 1 for x in rs])
+            (pn, _), (po, n_o) = p3(lab['new']), p3(lab['old'])
+            M['M4'] = {'new': pn, 'old': po, 'n_old': n_o, 'pass': None if None in (pn, po) else pn >= po - 0.05}
+            if n2 == 0:
+                why['M2'] = why['M3'] = why['M4'] = '옛 순서 카드 채점 줄이 모자람(채점 대상 = 지면 + 코드 I 상위 20) — 전략실 판정 때 재계산'
+        # M7 — 선점 구제(조용한 선행) 헛짚음률
+        q = [x for x in recs.values() if x.get('quiet') and x.get('selected') and x.get('verdict') not in (None, '대기')]
+        if q:
+            rt, n = _rate([x['verdict'] == '헛짚음' for x in q])
+            M['M7'] = {'rate': rt, 'n': n, 'pass': rt <= 0.60}
+        else:
+            why['M7'] = '라벨 익은 구제 글 없음'
+        # M8 — K 아래 1/3 대 위 1/3 선점 적중률(수집만)
+        ks = sorted((x for x in recs.values() if x.get('K') is not None and x.get('verdict') not in (None, '대기')), key=lambda x: x['K'])
+        if len(ks) >= 6:
+            t = len(ks) // 3
+            lo3, hi3 = _rate([x['verdict'] == '선점 적중' for x in ks[:t]]), _rate([x['verdict'] == '선점 적중' for x in ks[-t:]])
+            M['M8'] = {'low_k': lo3[0], 'high_k': hi3[0], 'n_each': t, 'ref': True}
+        else:
+            why['M8'] = '라벨 익은 줄 6건 미만'
+    # M5 — 빠른 트랙 거짓 통과(무작위 1,000회)
+    m5 = _load(P.m5) or {}
+    a = (m5.get('adopted_p_shadow_0.09') or {}).get('mean')
+    o = (m5.get('old_gate_NW_1sigma') or {}).get('pass')
+    if a is None:
+        why['M5'] = 'core/thesis/memory/m5.json 없음(gate.py m5)'
+    else:
+        M['M5'] = {'new': a, 'old': o, 'pass': a <= 0.10, 'at': m5.get('at')}
+    # M6 — 놓침(빠른·느린 사건)
+    ms = [m for m in _jl(P.misses) if FREEZE_FROM <= str(m.get('day') or '') <= date]
+    M['M6'] = {'n': len(ms), 'fast': sum(1 for m in ms if m.get('kind', 'fast') == 'fast'),
+               'slow': sum(1 for m in ms if m.get('kind', 'fast') != 'fast'), 'old': None, 'pass': None}
+    why['M6'] = '옛 순서 놓침 기준선은 memory.py scorecard 사전 기록만 — 회차 판정 때 비교'
+    # M9 — 분량·건수·비용·작업 성공
+    M['M9'] = m9(P, date)
+    return M, why
+
+
+def brain_cost(P, day):
+    """그날 뇌 로직 새 비용(달러) — 비용 장부에서 job·app·label·bucket에 brain·lead가 든 줄."""
+    tot = 0.0
+    for r in _jl(os.path.join(P.cost, f'{day[:7]}.jsonl')):
+        if str(r.get('at') or '')[:10] != day:
+            continue
+        tag = ' '.join(str(r.get(k) or '') for k in ('job', 'app', 'label', 'bucket'))
+        if re.search(r'brain|뇌 로직|lead_check|digest-lead', tag, re.I):
+            tot += float(r.get('usd') or 0)
+    return round(tot, 4)
+
+
+def job_runs(P, names, days=3):
+    """서버 실행기 기록(RUNNER_ROOT/state/log/<날짜>.jsonl) — 작업별 최근 상태 목록(오래된 순). 없으면 None."""
+    if not P.runner_root:
+        return None
+    out = {n: [] for n in names}
+    d0 = P.now.date()
+    for i in range(days, -1, -1):
+        for r in _jl(os.path.join(P.runner_root, 'state', 'log', f'{(d0 - dt.timedelta(days=i)).isoformat()}.jsonl')):
+            if r.get('job') in out:
+                out[r['job']].append(r.get('status'))
+    return out
+
+
+def m9(P, date):
+    ed = edition(P, date)
+    n = len(hot_of(ed)) if ed else None
+    past = [d for d in edition_dates(P, date) if d < date][-20:]
+    base = [hot_chars(edition(P, d)) for d in past]
+    base = [b for b in base if b]
+    ch = hot_chars(ed) if ed else None
+    dev = round(ch / statistics.median(base) - 1, 3) if ch and len(base) >= LEN_BASE_N else None
+    month = sum(brain_cost(P, (dt.date.fromisoformat(date).replace(day=1) + dt.timedelta(days=i)).isoformat())
+                for i in range(dt.date.fromisoformat(date).day))
+    runs = job_runs(P, BRAIN_JOBS) or {}
+    st = [s for v in runs.values() for s in v if s not in ('skip', None)]
+    succ = round(sum(1 for s in st if s == 'ok') / len(st), 3) if st else None
+    return {'hot_n': n, 'hot_ok': None if n is None else HOT_MIN <= n <= HOT_MAX, 'len_dev': dev,
+            'len_base_n': len(base), 'cost_day': brain_cost(P, date), 'cost_month': round(month, 3),
+            'success': succ, 'pass': None if n is None else (HOT_MIN <= n <= HOT_MAX and month <= MONTH_CAP
+                                                             and (succ is None or succ >= 0.95) and (dev is None or abs(dev) <= LEN_TOL))}
+
+
+def seokonomy_metrics(P, date, brief):
+    why = {m: '석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일' for m in ('M1', 'M2', 'M3', 'M4', 'M7', 'M8')}
+    M = {'M5': brief.get('M5'), 'M6': brief.get('M6')}
+    M['M9'] = {'cost_month': (brief.get('M9') or {}).get('cost_month'), 'pass': None}
+    why['M9'] = '석코노미 분량·건수는 토요일 호에만 — 다음 회차에서 연결'
+    return M, why
+
+
+def daily(P, date, write=True):
+    b, bw = brief_metrics(P, date)
+    s, sw = seokonomy_metrics(P, date, b)
+    b['why'], s['why'] = bw, sw
+    doc = imp_weights.metrics_doc(date, brief=b, seokonomy=s)
+    doc.update(ver=VER, made=P.now.isoformat(timespec='minutes'), applied=imp_weights.applies('brief', date),
+               fallback=imp_weights.fallback_on() if P.hub == HUB else bool((_load(P.fallback) or {}).get('on')))
+    if write:
+        _save(os.path.join(P.out, f'{date}.json'), doc)
+    return doc
+
+
+# ── 비상 조건(final.md 5절) ──
+def _weekday_hours(a, b):
+    """a~b 사이 평일 시간(토·일 제외)."""
+    if not a or b <= a:
+        return 0.0
+    h, t = 0.0, a
+    while t < b:
+        nxt = min(b, (t + dt.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0))
+        if t.astimezone(KST).weekday() < 5:
+            h += (nxt - t).total_seconds() / 3600
+        t = nxt
+    return h
+
+
+def _kw_hit(text, kws):
+    return any(k and k in text for k in kws)
+
+
+def _ind_kws(name):
+    toks = [t for t in re.split(r'[\s÷+·,()—\-/]+', name or '') if len(t) >= 2 and t not in STOP and not re.match(r'^\d', t)]
+    return toks
+
+
+def c1_leak(P, date, ed):
+    """1) 선정 뒤 값이 점수에 들어감·시간대 선후 뒤집힘 — ① 지면 카드 known_at이 잠금 시각보다 뒤(시간대 오류)
+    ② 1~3위 카드 I를 그날 시점으로 다시 계산해 저장값과 다르면(뒤 정보 섞임)."""
+    if not ed:
+        return None, '그날 판 없음'
+    lock = _dtm(ed.get('locked_at') or ed.get('published_at'))
+    ids = [c for h in hot_of(ed)[:3] for c in (h.get('cards') or [])]
+    if not P.ledger:
+        return None, '비공개 장부 없음 — 서버에서만'
+    cards = {}
+    for k in ('am', 'pm'):
+        x = _load(P.day(date, f'{k}.json'))
+        for c in (x.get('cards') if isinstance(x, dict) else x) or []:
+            if isinstance(c, dict):
+                cards[c.get('event_id') or c.get('id')] = c
+    bad = []
+    for cid in ids:
+        c = cards.get(cid)
+        if not c:
+            continue
+        ka = _dtm(c.get('known_at') or c.get('ts_pub'))
+        if lock and ka and ka > lock:
+            bad.append(f'시간대: 카드 알려진 시각이 판 잠금보다 뒤({ka.isoformat(timespec="minutes")} > {lock.isoformat(timespec="minutes")})')
+    imp = ((_load(P.day(date, 'imp.json'), {}) or {}).get('cards')) or {}
+    try:
+        import importance
+        ctx = importance.server_ctx(date)
+        for cid in ids:
+            c, x = cards.get(cid), imp.get(cid)
+            if not c or not x or x.get('I') is None or x.get('backfill'):
+                continue
+            again = importance.compute_one(ctx, c).get('I')
+            if again is not None and abs(again - x['I']) > LEAK_TOL:
+                bad.append(f'다시 계산한 I {again} ≠ 저장 {x["I"]} (1~3위 카드 하나)')
+    except Exception as e:  # noqa: BLE001
+        if not bad:
+            return None, f'다시 계산 못 함: {str(e)[:120]}'
+    return (bool(bad), '; '.join(bad) if bad else '이상 없음')
+
+
+def c2_pinned(P, date, ed, state):
+    """2) 잊지 않는 목록 켜짐·논리 카드 '닿음'이 새로 생기면 다음 판(1거래일)에 올라와야 한다.
+    가드 상태(guard_state.json)에 지난 상태를 두고 바뀐 것만 '기다림'으로 — 다음 판 날짜가 오면 지면 글에서 낱말로 찾는다."""
+    pend = state.setdefault('pending', [])
+    last = state.setdefault('last', {})
+    cur = {}
+    for k, v in ((_load(P.pinned_st) or {}).get('items') or {}).items():
+        cur[f'pin:{k}'] = v.get('state')
+    for ax, a in ((_load(P.status) or {}).get('axes') or {}).items():
+        for ind in a.get('indicators') or []:
+            cur[f'ind:{ax}.{ind.get("id")}'] = (ind.get('status'), ind.get('name'))
+    first = not last
+    for k, v in cur.items():
+        s = v[0] if isinstance(v, tuple) else v
+        prev = last.get(k)
+        hot_state = (k.startswith('pin:') and s == '켜짐') or (k.startswith('ind:') and s == '닿음')
+        if not first and hot_state and prev != s:
+            kws = PIN_KW.get(k[4:], []) if k.startswith('pin:') else _ind_kws(v[1] if isinstance(v, tuple) else '')
+            if kws is None:
+                continue   # 금고 안 — 공개 지면으로 못 잼
+            pend.append({'key': k, 'since': date, 'kws': kws})
+        last[k] = s
+    due = [p for p in pend if p['since'] < date]
+    if not ed:
+        return (None, f'그날 판 없음 — 기다림 {len(pend)}건') if pend else (False, '새로 켜진 것 없음')
+    text = front_text(ed)
+    bad, keep = [], []
+    for p in pend:
+        if p['since'] >= date:
+            keep.append(p)
+        elif _kw_hit(text, p['kws']):
+            continue
+        else:
+            bad.append(f'{p["key"]} ({p["since"]} 켜짐) 다음 판에 없음')
+    state['pending'] = keep
+    if first:
+        return False, '첫 실행 — 지금 상태를 기준으로 둠'
+    return (bool(bad), '; '.join(bad) if bad else (f'기다림 {len(keep)}건' if keep else ('지난 것 모두 지면에 있음' if due else '새로 켜진 것 없음')))
+
+
+def c3a_feeds(P):
+    st = _load(P.feeds) or {}
+    bad, seen = [], 0
+    for k in CORE_FEEDS:
+        v = st.get(k)
+        if not isinstance(v, dict):
+            continue
+        seen += 1
+        h = _weekday_hours(_dtm(v.get('at')), P.now)
+        if h > FEED_HOURS:
+            bad.append(f'{k} 평일 {int(h)}시간 갱신 없음')
+    if not seen:
+        return None, '피드 상태 파일에 핵심 피드 없음'
+    return bool(bad), '; '.join(bad) if bad else '핵심 피드 정상'
+
+
+def c3b_one_event(ed):
+    hot = hot_of(ed)
+    if not hot:
+        return None, '그날 판 없음'
+    try:
+        import rules
+        leads = [rules.lead_of(h) for h in hot]
+    except Exception:  # noqa: BLE001
+        leads = [None] * len(hot)
+    groups = {}
+    for i, h in enumerate(hot):
+        keys = {f'lead:{leads[i]}'} if leads[i] else set()
+        keys |= {f'card:{c}' for c in (h.get('cards') or [])}
+        for k in keys:
+            groups.setdefault(k, set()).add(i)
+    mx = max((len(v) for v in groups.values()), default=0)
+    return mx > len(hot) / 2, f'한 사건 최대 {mx}/{len(hot)}건'
+
+
+def c3c_primary(P, date):
+    if not P.ledger:
+        return None, '비공개 장부 없음'
+    n = p = 0
+    imp = ((_load(P.day(date, 'imp.json'), {}) or {}).get('cards')) or {}
+    for k in ('am', 'pm'):
+        x = _load(P.day(date, f'{k}.json'))
+        for c in (x.get('cards') if isinstance(x, dict) else x) or []:
+            if not isinstance(c, dict):
+                continue
+            n += 1
+            lt = (imp.get(c.get('event_id') or c.get('id')) or {}).get('L_type') or ''
+            if c.get('type') == 'report' or lt in ('어닝콜 수주·재고·가이던스', '원자료 숫자', '정책 초안'):
+                p += 1
+    if n < 30:
+        return None, f'카드 {n}장 — 30장 미만이라 안 잼'
+    r = p / n
+    return r < 0.40, f'1차 원천 {round(r * 100)}% ({p}/{n})'
+
+
+def c4a_cost(P, date):
+    d0 = dt.date.fromisoformat(date)
+    prev = [brain_cost(P, (d0 - dt.timedelta(days=i)).isoformat()) for i in range(1, 15)]
+    today = brain_cost(P, date)
+    base = statistics.median(prev) if prev else 0.0
+    lim = max(COST_MULT * base, COST_FLOOR)
+    return today > lim, f'뇌 로직 비용 {today}달러(평소 중앙 {round(base, 3)}, 문턱 {round(lim, 3)})'
+
+
+def c4b_jobs(P):
+    runs = job_runs(P, BRAIN_JOBS)
+    if runs is None:
+        return None, '실행기 기록(RUNNER_ROOT) 없음 — 서버에서만'
+    bad = [n for n, v in runs.items() if len([s for s in v if s != 'skip']) >= 2 and all(s in ('fail', 'oom') for s in [s for s in v if s != 'skip'][-2:])]
+    return bool(bad), ('2회 연속 실패: ' + ', '.join(bad)) if bad else '작업 정상'
+
+
+def c5a_volume(P, date):
+    ds = [d for d in edition_dates(P, date)][-3:]
+    if len(ds) < 3:
+        return None, f'판 {len(ds)}개 — 3개 미만'
+    off_n, off_len, notes = 0, 0, []
+    for d in ds:
+        ed = edition(P, d)
+        n = len(hot_of(ed))
+        if not (HOT_MIN <= n <= HOT_MAX):
+            off_n += 1
+        past = [hot_chars(edition(P, x)) for x in edition_dates(P, d) if x < d][-20:]
+        past = [x for x in past if x]
+        if len(past) >= LEN_BASE_N:
+            dev = hot_chars(ed) / statistics.median(past) - 1
+            if abs(dev) > LEN_TOL:
+                off_len += 1
+        else:
+            notes.append(f'{d} 분량 기준 {len(past)}판')
+    trip = off_n == 3 or off_len == 3
+    return trip, f'건수 이탈 {off_n}/3 · 분량 이탈 {off_len}/3' + (f' (분량 기준선 모자람: {len(notes)}일)' if notes else '')
+
+
+def c5b_words(ed):
+    if not ed:
+        return None, '그날 판 없음'
+    t = front_text(ed)
+    hits = sorted(set(CONCEPT_RE.findall(t)))
+    return bool(hits), ('설계 개념어: ' + ', '.join(hits)) if hits else '개념어 없음(비공개 보유 값은 서버 금고라 여기선 못 잼)'
+
+
+def guard(P, date, write=True):
+    ed = edition(P, date)
+    state = _load(P.guard_state, {}) or {}
+    arm = dict(DEFAULT_ARM, **((_load(P.arm) or {}).get('armed') or {}))
+    res = {}
+    for k, fn in (('1', lambda: c1_leak(P, date, ed)), ('2', lambda: c2_pinned(P, date, ed, state)), ('3a', lambda: c3a_feeds(P)),
+                  ('3b', lambda: c3b_one_event(ed)), ('3c', lambda: c3c_primary(P, date)), ('4a', lambda: c4a_cost(P, date)),
+                  ('4b', lambda: c4b_jobs(P)), ('5a', lambda: c5a_volume(P, date)), ('5b', lambda: c5b_words(ed))):
+        try:
+            hit, note = fn()
+        except Exception as e:  # noqa: BLE001
+            hit, note = None, f'검사 오류: {str(e)[:120]}'
+        res[k] = {'hit': hit, 'state': 'unknown' if hit is None else ('걸림' if hit else '정상'), 'note': note,
+                  'armed': bool(arm.get(k)), 'name': COND_NAME[k]}
+    live = imp_weights.applies('brief', date) or bool((_load(P.fallback) or {}).get('on'))
+    trips = [k for k, v in res.items() if v['hit'] and v['armed']]
+    out = {'date': date, 'made': P.now.isoformat(timespec='minutes'), 'live': live, 'conds': res, 'trips': trips, 'ver': VER}
+    if write:
+        state['last_run'] = out['made']
+        _save(P.guard_state, state)
+        md = _load(os.path.join(P.out, f'{date}.json'), {}) or {'date': date}
+        md['guard'] = {k: {'state': v['state'], 'armed': v['armed']} for k, v in res.items()}
+        md['guard_trips'] = trips
+        _save(os.path.join(P.out, f'{date}.json'), md)
+    if trips and live and write:
+        fb = _load(P.fallback, {}) or {}
+        why = [f'{k} {res[k]["name"]}: {res[k]["note"]}' for k in trips]
+        if not fb.get('on'):
+            fb = {'on': True, 'since': out['made'], 'why': why, 'until': None,
+                  '_설명': '뇌 로직 비상 전환(final.md 5절) — on이면 imp_weights.applies()가 거짓 → 지면은 옛 순서. 끄기는 전략실이 손으로 on:false.'}
+            _save(P.fallback, fb)
+            letter(P, date, why)
+        else:
+            fb.setdefault('more', []).append({'at': out['made'], 'why': why})
+            _save(P.fallback, fb)
+        out['fallback'] = 'on'
+    elif trips and not live:
+        out['fallback'] = '시험 운전(적용일 전) — 전환 안 함'
+    return out
+
+
+def letter(P, date, why):
+    os.makedirs(P.inbox, exist_ok=True)
+    name = P.now.strftime('%Y%m%d-%H%M') + '-brain-비상.md'
+    body = (f'# 뇌 로직 비상 전환 — {date} 판부터 옛 순서\n- 보낸 곳: server(brain-metrics guard)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
+            f'- 한 일: 비상 조건이 걸려 core/thesis/brain_fallback.json on — 다음 판부터 브리프·석코노미 순서·tscore·다시 꺼내기가 옛 방식(기록·채점은 계속).\n'
+            '## 걸린 조건\n' + ''.join(f'- {w}\n' for w in why) +
+            '## 대안\n- 원인을 고친 뒤 결정 장부에 correction 한 줄, brain_fallback.json의 on을 false로(전략실 손).\n'
+            '- 잘못 걸린 조건이면 core/thesis/brain_guard.json armed에서 그 조건만 끄고 까닭 한 줄.\n')
+    with open(os.path.join(P.inbox, name), 'w', encoding='utf-8') as f:
+        f.write(body)
+    return name
+
+
+# ── 모의(리허설 5번) ──
+def _mk_hub(root):
+    """임시 허브 — 판 셋(12/9·12/10·12/11, 정상)·피드·잊지 않는 목록·논리 카드."""
+    def ed(d, n=8, text='반도체 재고가 줄었다', extra=None):
+        hot = [{'rank': i + 1, 'title': f'제목 {d} {i} {"가나다"[i % 3]}', 'fact': [text + f' {i}'], 'cards': [f'cl:{d}:{i}']} for i in range(n)]
+        doc = {'edition': d, 'locked_at': f'{d}T08:21+09:00', 'published_at': f'{d}T08:30+09:00', 'front': {'hot': hot, 'summary': '요약'}}
+        if extra:
+            doc['front'].update(extra)
+        return doc
+    eds = os.path.join(root, 'core', 'brief', 'editions')
+    os.makedirs(eds)
+    for d in ('2026-12-09', '2026-12-10', '2026-12-11'):
+        _save(os.path.join(eds, f'{d}.json'), ed(d))
+    now = dt.datetime(2026, 12, 11, 23, 55, tzinfo=KST)
+    _save(os.path.join(root, 'core', 'data', 'feeds', 'status.json'),
+          {k: {'at': (now - dt.timedelta(hours=5)).isoformat(), 'ok': True} for k in CORE_FEEDS})
+    _save(os.path.join(root, 'core', 'thesis', 'memory', 'pinned_status.json'), {'items': {'P-credit': {'state': '꺼짐'}}})
+    _save(os.path.join(root, 'core', 'thesis', 'status.json'), {'axes': {'ai': {'indicators': [{'id': 'capex4', 'name': '빅테크 4사 분기 설비투자 합', 'status': '멀음'}]}}})
+    os.makedirs(os.path.join(root, 'core', 'ops', 'ask', 'ledger'))
+    return eds, now, ed
+
+
+def simulate(verbose=True):
+    """비상 조건 5개(세부 9칸 중 잴 수 있는 것)를 하나씩 일으켜 guard가 잡고 전환되는지. 모두 임시 폴더."""
+    report = {}
+    for case in ('base', '1', '2', '3a', '3b', '4a', '4b', '5a', '5b'):
+        root = tempfile.mkdtemp(prefix='brainsim-')
+        try:
+            eds, now, ed = _mk_hub(root)
+            L = os.path.join(root, 'ledger')
+            rr = os.path.join(root, 'runner')
+            day = '2026-12-11'
+            os.makedirs(os.path.join(L, 'digest', 'day', day))
+            _save(os.path.join(L, 'digest', 'day', day, 'am.json'), {'cards': [{'event_id': f'cl:{day}:{i}', 'known_at': f'{day}T06:00+09:00', 'type': 'event'} for i in range(8)]})
+            P = Paths(hub=root, ledger=L, runner_root=rr, now=now)
+            # 첫 실행(상태 기준 잡기) — 하루 전
+            P0 = Paths(hub=root, ledger=L, runner_root=rr, now=now - dt.timedelta(days=1))
+            guard(P0, '2026-12-10')
+            if os.path.exists(P.fallback):
+                os.remove(P.fallback)
+            if case == '1':
+                _save(os.path.join(L, 'digest', 'day', day, 'am.json'), {'cards': [{'event_id': f'cl:{day}:0', 'known_at': f'{day}T09:30+09:00'}]})
+            elif case == '2':
+                _save(P.pinned_st, {'items': {'P-credit': {'state': '켜짐'}}})
+                guard(Paths(hub=root, ledger=L, runner_root=rr, now=now - dt.timedelta(hours=12)), '2026-12-10')   # 12/10 밤 켜짐 발견
+                if os.path.exists(P.fallback):
+                    os.remove(P.fallback)
+            elif case == '3a':
+                _save(P.feeds, {'feed-reports': {'at': (now - dt.timedelta(days=4)).isoformat()}, 'feed-sec': {'at': now.isoformat()}})
+            elif case == '3b':
+                e = ed(day)
+                for h in e['front']['hot'][:5]:
+                    h['cards'] = ['cl:same']
+                _save(os.path.join(eds, f'{day}.json'), e)
+            elif case == '4a':
+                with open(os.path.join(P.cost, '2026-12.jsonl'), 'w', encoding='utf-8') as f:
+                    f.write(json.dumps({'at': f'{day}T10:00+09:00', 'job': 'brain-lead-check', 'usd': 2.5}) + '\n')
+            elif case == '4b':
+                os.makedirs(os.path.join(rr, 'state', 'log'))
+                with open(os.path.join(rr, 'state', 'log', f'{day}.jsonl'), 'w', encoding='utf-8') as f:
+                    for _ in range(2):
+                        f.write(json.dumps({'job': 'brain-preempt', 'status': 'fail'}) + '\n')
+            elif case == '5a':
+                for d in ('2026-12-09', '2026-12-10', '2026-12-11'):
+                    _save(os.path.join(eds, f'{d}.json'), ed(d, n=5))
+            elif case == '5b':
+                _save(os.path.join(eds, f'{day}.json'), ed(day, text='조용한 선행 글이 선점 구제로 올라왔다'))
+            g = guard(P, day)
+            fb = _load(P.fallback) or {}
+            caught = [k for k in g['trips']]
+            letters = [f for f in os.listdir(P.inbox)] if os.path.isdir(P.inbox) else []
+            ok = (not caught and not fb.get('on')) if case == 'base' else (case in caught and fb.get('on') is True and any('brain-비상' in x for x in letters))
+            report[case] = {'ok': ok, 'trips': caught, 'fallback': bool(fb.get('on')), 'note': g['conds'].get(case, {}).get('note') if case != 'base' else ''}
+            # 전환이 실제로 옛 순서로 가는지(imp_weights가 이 파일을 보게 바꿔 끼움)
+            if case != 'base' and fb.get('on'):
+                old = imp_weights.FALLBACK
+                imp_weights.FALLBACK = P.fallback
+                try:
+                    report[case]['old_order'] = (not imp_weights.applies('brief', day)) and imp_weights.blend('brief', 120, 80, date=day) == 120
+                finally:
+                    imp_weights.FALLBACK = old
+                report[case]['ok'] = report[case]['ok'] and report[case]['old_order']
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    allok = all(v['ok'] for v in report.values())
+    if verbose:
+        for k, v in report.items():
+            print(f'{"통과" if v["ok"] else "실패"} {k:>4} {COND_NAME.get(k, "평소(아무것도 안 걸려야)")} — 걸림 {v["trips"]} 전환 {v["fallback"]} {v.get("note") or ""}')
+    return allok, report
+
+
+def selftest():
+    ok, rep = simulate(verbose=False)
+    assert ok, json.dumps(rep, ensure_ascii=False, indent=1)
+    # 적용일 전(시험 운전): 걸려도 전환·편지 없음
+    root = tempfile.mkdtemp(prefix='brainst-')
+    try:
+        eds, now, ed = _mk_hub(root)
+        _save(os.path.join(eds, '2026-12-10.json'), ed('2026-12-10', text='조용한 선행'))
+        P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=1))
+        g = guard(P, '2026-12-10')
+        assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
+        assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown'
+        # 하루 지표 — 장부 없으면 M1 등은 null+까닭, M5는 m5.json, M9 건수
+        _save(os.path.join(root, 'core', 'thesis', 'memory', 'm5.json'), {'adopted_p_shadow_0.09': {'mean': 0.09}, 'old_gate_NW_1sigma': {'pass': 0.625}, 'at': '2026-12-09'})
+        doc = daily(Paths(hub=root, now=now), '2026-12-11')
+        b = doc['brief']
+        assert b['M1'] is None and 'M1' in b['why'] and b['M5']['pass'] is True and b['M9']['hot_n'] == 8 and b['M9']['hot_ok'], b
+        assert set(doc) >= {'brief', 'seokonomy', 'date'} and doc['seokonomy']['M5'] == b['M5']
+        # 장부가 있으면 그림자 셋으로 M1
+        L = os.path.join(root, 'ledger')
+        _save(os.path.join(L, 'digest', 'day', '2026-12-11', 'imp.json'), {'cards': {'a': {'P_price': 0}, 'b': {'P_price': 0.8}, 'c': {'P_price': 0.9},
+                                                                                     'x': {'P_price': 0}, 'y': {'P_price': 0}, 'z': {'P_price': 0.5}},
+                                                                           'shadow': {'used': ['a', 'b', 'c'], 'old': ['x', 'y', 'z'], 'spread': ['x', 'y', 'a'], 'random': ['b', 'c', 'z']}})
+        doc = daily(Paths(hub=root, ledger=L, now=now), '2026-12-11')
+        m1 = doc['brief']['M1']
+        assert m1['new'] == 0.333 and m1['old'] == 0.667 and m1['pass'] is True, m1
+        assert 'a' not in json.dumps(doc['brief']['M1']).replace('"', ' ').split(), '공개 지표에 카드 id 금지'
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    assert _weekday_hours(dt.datetime(2026, 12, 11, 20, tzinfo=KST), dt.datetime(2026, 12, 14, 20, tzinfo=KST)) == 24.0   # 금 20시~월 20시 = 평일 24시간
+    print('brain_metrics selftest 통과 — 비상 모의 9칸(평소 포함) 전부 잡고 옛 순서로 전환')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    for n in ('daily', 'guard'):
+        p = sub.add_parser(n)
+        p.add_argument('--date')
+        p.add_argument('--ledger', default=os.environ.get('LEDGER_DIR'))
+    sub.add_parser('simulate')
+    sub.add_parser('selftest')
+    a = ap.parse_args()
+    if a.cmd == 'selftest':
+        return selftest()
+    if a.cmd == 'simulate':
+        ok, _ = simulate()
+        sys.exit(0 if ok else 1)
+    date = a.date or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    P = Paths(ledger=a.ledger)
+    if a.cmd == 'daily':
+        doc = daily(P, date)
+        print(json.dumps({'date': date, 'M1': doc['brief'].get('M1'), 'M5': doc['brief'].get('M5'), 'M9': doc['brief'].get('M9')}, ensure_ascii=False))
+    else:
+        g = guard(P, date)
+        print(json.dumps({'date': date, 'live': g['live'], 'trips': g['trips'], 'fallback': g.get('fallback'),
+                          'states': {k: v['state'] for k, v in g['conds'].items()}}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

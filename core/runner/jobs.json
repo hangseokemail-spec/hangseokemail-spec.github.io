@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 16:40 KST",
+ "updated": "2026-12-09 19:00 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -10414,18 +10414,200 @@
    "mem_src": "추정(표준 라이브러리 · 판 셋 계열 20개 안팎 쌍 순위상관 + 통과 후보 시험)",
    "timeout_min": 8,
    "cmd": [
-    "python3 core/thesis/memory.py nightly"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/thesis/memory.py nightly"
    ],
    "commit": {
     "paths": [
      "core/thesis/memory",
-     "core/thesis/lines.json"
+     "core/thesis/lines.json",
+     "core/seokonomy/indepth_candidates"
     ],
     "message": "해석의 기억 밤 재생 {kst_date}(서버)"
    },
    "where_why": "공동 풀(시세·dram·twse·customs·krx·fred)·소화 카드(서버 장부)를 읽음 — 코드만(토큰 0)",
-   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 해석의 기억(core/thesis/MEMORY.md): 흔적 공급원 ①같이 움직임·놀람 ②카드 lead(독립 출처 2) ③탐사 후보 leads를 버퍼에 넣고(하루 7·버퍼 30) → 감쇠(단기 τ10일·장기 26주) → 밤 재생(s≥3·다른 날 3·출처 2 → 빠른 트랙 시험, 통과는 lines.json origin memory·state 그림자 + pending_why.json) → 재공고화(lines_status 채점 반대면 고쳐 쓰기·retest.jsonl) → 장기 0 아래 보관함. 큰 자리를 쥐지 않게 quick·nice 15·4분. 보유 닿음 가중은 서버 비공개 파일 SEOKS_HOLD_SYMS가 있을 때만(메모리에서만 읽고 기록 안 함). 12/9 더함(MEMORY.md 5절 잘못 잊는 것 막기): 잊지 않는 목록 pinned.json(감쇠 없음·매일 pinned_status.json), 놓침 장부 misses.jsonl(지수·세 축 ETF |z|≥2 날 미리 본 것 없으면 풀 전체 역탐색 → 흔적), 빈도 맞춤 감쇠(발표 간격), 탐색 몫 3자리, 체계 성적 scorecard.json.",
-   "enabled": false
+   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 해석의 기억(core/thesis/MEMORY.md): 흔적 공급원 ①같이 움직임·놀람 ②카드 lead(독립 출처 2) ③탐사 후보 leads를 버퍼에 넣고(하루 7·버퍼 30) → 감쇠(단기 τ10일·장기 26주) → 밤 재생(s≥3·다른 날 3·출처 2 → 빠른 트랙 시험, 통과는 lines.json origin memory·state 그림자 + pending_why.json) → 재공고화(lines_status 채점 반대면 고쳐 쓰기·retest.jsonl) → 장기 0 아래 보관함. 큰 자리를 쥐지 않게 quick·nice 15·4분. 보유 닿음 가중은 서버 비공개 파일 SEOKS_HOLD_SYMS가 있을 때만(메모리에서만 읽고 기록 안 함). 12/9 더함(MEMORY.md 5절 잘못 잊는 것 막기): 잊지 않는 목록 pinned.json(감쇠 없음·매일 pinned_status.json), 놓침 장부 misses.jsonl(지수·세 축 ETF |z|≥2 날 미리 본 것 없으면 풀 전체 역탐색 → 흔적), 빈도 맞춤 감쇠(발표 간격), 탐색 몫 3자리, 체계 성적 scorecard.json. 12/9 B(뇌 로직 10): seoks-ledger 체크아웃·LEDGER_DIR(놓침 원인 카드·'늦음' 2주 셈 — preempt.jsonl), 커밋에 core/seokonomy/indepth_candidates(놓침 '지금 알려도 의미' → 석코노미 인뎁스 1순위). enabled false는 그대로 — 켜기는 전략실 결정.",
+   "enabled": false,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ]
+  },
+  {
+   "name": "brain-recall",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "35 4 * * 2-6"
+   ],
+   "late_ok_min": 40,
+   "nice": 10,
+   "mem_mb": 120,
+   "mem_src": "추정(지난 365일 카드 약 2만 장 단서 겹침 — 클라우드 시험 3초)",
+   "timeout_min": 5,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" recall --date $(TZ=Asia/Seoul date +%F)"
+   ],
+   "commit": {
+    "paths": [
+     "digest/day"
+    ],
+    "message": "다시 꺼내기 {kst_date}(서버 brain-recall)"
+   },
+   "where_why": "비공개 장부 카드·공동 풀을 읽음 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-3 다시 꺼내기: 오늘 단서(보도 급증·컨센서스 수정·고리 켜짐/꺼짐·지표 상태·역행·약속 만기·정정·닮은 무늬)에 닿는 지난 카드 → L/digest/day/<날짜>/recall.json. triage merge(am 소화 05:1x)·brief_select slate가 읽음(없으면 그 자리에서 만듦). 12/11 전엔 지면 재료에 안 붙음(imp_weights apply_from)."
+  },
+  {
+   "name": "brain-preempt",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "45 23 * * *"
+   ],
+   "late_ok_min": 120,
+   "nice": 15,
+   "mem_mb": 150,
+   "mem_src": "추정(12/1부터 날마다 카드·imp + 시세 풀 축 ETF)",
+   "timeout_min": 10,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/importance.py preempt --since 2026-12-01"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/brief/preempt_score.json"
+     ],
+     "message": "선점 채점 요약 {kst_date}(서버 brain-preempt — 숫자만)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "digest/preempt.jsonl",
+      "digest/day"
+     ],
+     "message": "선점 채점·소급 imp {kst_date}(서버 brain-preempt)"
+    }
+   ],
+   "where_why": "비공개 장부 카드와 서버 시세 풀·yf_est 이력 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산."
+  },
+  {
+   "name": "brain-metrics",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "55 23 * * *"
+   ],
+   "late_ok_min": 120,
+   "nice": 15,
+   "after": [
+    "brain-preempt"
+   ],
+   "mem_mb": 80,
+   "mem_src": "추정(판·그림자·채점 줄 읽기 + 1~3위 I 다시 계산)",
+   "timeout_min": 5,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/thesis/brain_metrics.py daily --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/thesis/brain_metrics.py guard --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/brain_metrics",
+     "core/thesis/brain_fallback.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "뇌 로직 지표·비상 감시 {kst_date}(서버 brain-metrics)"
+   },
+   "where_why": "비공개 장부(그림자 셋·채점 줄)와 실행기 기록 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 5절: M1~M9 하루 값 core/thesis/brain_metrics/<날짜>.json(숫자만, 브리프·석코노미 두 칸) + 비상 조건 5개 감시 — 걸리면 core/thesis/brain_fallback.json on(→ imp_weights.applies 거짓 → 다음 판부터 옛 순서) + hq 편지 '-brain-비상'. 적용일(12/11) 전엔 시험 운전(재기만). 전환에 쓰는 조건은 core/thesis/brain_guard.json armed. 끄기는 전략실이 손으로."
+  },
+  {
+   "name": "brain-rehearsal-1",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "once": "2026-12-09T21:20",
+   "once_until": "2026-12-10T03:00",
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(판 셋 카드·imp 다시 계산·그림자 판)",
+   "timeout_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/brain_rehearsal.py run --ledger \"$RUNNER_TMP/ledger\" --dates 2026-12-08,2026-12-09 --out core/brief/rehearsal/brain"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/rehearsal/brain",
+     "core/signal/hq/inbox"
+    ],
+    "message": "뇌 로직 리허설 2026-12-08,2026-12-09(서버 brain-rehearsal-1 — 지면 안 나감)"
+   },
+   "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md + 일감 20261209-1735 리허설: 실제 후보 풀로 새 로직 그림자 판·검사·새는 정보·결정성·경계·비상 모의. 실제 지면에는 아무것도 안 나감."
+  },
+  {
+   "name": "brain-rehearsal-2",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "once": "2026-12-10T14:00",
+   "once_until": "2026-12-10T17:00",
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(판 셋 카드·imp 다시 계산·그림자 판)",
+   "timeout_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/brain_rehearsal.py run --ledger \"$RUNNER_TMP/ledger\" --dates 2026-12-08,2026-12-09,2026-12-10 --out core/brief/rehearsal/brain"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/rehearsal/brain",
+     "core/signal/hq/inbox"
+    ],
+    "message": "뇌 로직 리허설 2026-12-08,2026-12-09,2026-12-10(서버 brain-rehearsal-2 — 지면 안 나감)"
+   },
+   "where_why": "비공개 장부의 그날 후보 풀로 새 로직을 되돌려 돌림 — 코드만(토큰 0)",
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md + 일감 20261209-1735 리허설: 실제 후보 풀로 새 로직 그림자 판·검사·새는 정보·결정성·경계·비상 모의. 실제 지면에는 아무것도 안 나감."
   },
   {
    "name": "memory-journal",
