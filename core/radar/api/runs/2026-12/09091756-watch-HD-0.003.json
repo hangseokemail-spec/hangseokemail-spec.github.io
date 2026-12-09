@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-09T09:17:56+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "watch",
+ "bucket": "report_card",
+ "target": "HD",
+ "usd": 0.0031,
+ "calls": [
+  {
+   "label": "보도자료 문장 고르기",
+   "model": "claude-sonnet-5-5",
+   "in": 24,
+   "out": 250,
+   "cache_write": 1449,
+   "cache_read": 524,
+   "usd": 0.0031
+  }
+ ]
+}

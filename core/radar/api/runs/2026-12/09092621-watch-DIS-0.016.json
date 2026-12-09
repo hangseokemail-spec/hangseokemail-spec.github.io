@@ -1,0 +1,29 @@
+{
+ "at": "2026-12-09T09:26:21+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "watch",
+ "bucket": "report_card",
+ "target": "DIS",
+ "usd": 0.0159,
+ "calls": [
+  {
+   "label": "보도자료 문장 고르기",
+   "model": "claude-sonnet-5-5",
+   "in": 24,
+   "out": 451,
+   "cache_write": 2985,
+   "cache_read": 524,
+   "usd": 0.006
+  },
+  {
+   "label": "위험 요인 새 문단",
+   "model": "claude-sonnet-5-5",
+   "in": 1726,
+   "out": 643,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0099
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-09T09:11:23+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "watch-test",
+ "bucket": "report_card",
+ "target": "MU",
+ "usd": 0.014,
+ "calls": [
+  {
+   "label": "위험 요인 새 문단",
+   "model": "claude-sonnet-5-5",
+   "in": 1074,
+   "out": 1183,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.014
+  }
+ ]
+}
