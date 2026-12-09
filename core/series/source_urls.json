@@ -1,7 +1,7 @@
 {
- "at": "2026-12-09T19:40+09:00",
+ "at": "2026-12-09T23:25+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 632,
+ "n": 1075,
  "missing": [
   "dram:server_rdimm_contract",
   "dram:server_rdimm_contract_qoq",
@@ -395,7 +395,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
    "src": "sec"
   },
+  "sec:AAPL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+   "src": "sec"
+  },
+  "sec:AAPL.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+   "src": "sec"
+  },
   "sec:AAPL.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+   "src": "sec"
+  },
+  "sec:AAPL.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
    "src": "sec"
   },
@@ -403,7 +415,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
    "src": "sec"
   },
+  "sec:AAPL.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+   "src": "sec"
+  },
   "sec:AAPL.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+   "src": "sec"
+  },
+  "sec:AAPL.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
    "src": "sec"
   },
@@ -415,7 +435,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
    "src": "sec"
   },
+  "sec:ABBV.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
+   "src": "sec"
+  },
+  "sec:ABBV.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
+   "src": "sec"
+  },
   "sec:ABBV.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
+   "src": "sec"
+  },
+  "sec:ABBV.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
    "src": "sec"
   },
@@ -423,7 +455,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
    "src": "sec"
   },
+  "sec:ABBV.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
+   "src": "sec"
+  },
   "sec:ABBV.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
+   "src": "sec"
+  },
+  "sec:ABBV.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551152.json",
    "src": "sec"
   },
@@ -435,7 +475,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
    "src": "sec"
   },
+  "sec:ABT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
+   "src": "sec"
+  },
+  "sec:ABT.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
+   "src": "sec"
+  },
   "sec:ABT.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
+   "src": "sec"
+  },
+  "sec:ABT.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
    "src": "sec"
   },
@@ -443,7 +495,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
    "src": "sec"
   },
+  "sec:ABT.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
+   "src": "sec"
+  },
   "sec:ABT.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
+   "src": "sec"
+  },
+  "sec:ABT.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000001800.json",
    "src": "sec"
   },
@@ -455,7 +515,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
    "src": "sec"
   },
+  "sec:ACN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
+   "src": "sec"
+  },
+  "sec:ACN.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
+   "src": "sec"
+  },
   "sec:ACN.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
+   "src": "sec"
+  },
+  "sec:ACN.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
    "src": "sec"
   },
@@ -467,6 +539,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
    "src": "sec"
   },
+  "sec:ACN.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json",
+   "src": "sec"
+  },
   "sec:ADI.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
    "src": "sec"
@@ -475,7 +551,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
    "src": "sec"
   },
+  "sec:ADI.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
+   "src": "sec"
+  },
+  "sec:ADI.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
+   "src": "sec"
+  },
   "sec:ADI.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
+   "src": "sec"
+  },
+  "sec:ADI.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
    "src": "sec"
   },
@@ -483,7 +571,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
    "src": "sec"
   },
+  "sec:ADI.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
+   "src": "sec"
+  },
   "sec:ADI.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
+   "src": "sec"
+  },
+  "sec:ADI.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006281.json",
    "src": "sec"
   },
@@ -495,7 +591,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
    "src": "sec"
   },
+  "sec:AKAM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
+   "src": "sec"
+  },
+  "sec:AKAM.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
+   "src": "sec"
+  },
   "sec:AKAM.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
+   "src": "sec"
+  },
+  "sec:AKAM.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
    "src": "sec"
   },
@@ -507,6 +615,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
    "src": "sec"
   },
+  "sec:AKAM.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001086222.json",
+   "src": "sec"
+  },
   "sec:AMAT.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
@@ -515,7 +627,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
   },
+  "sec:AMAT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
+  "sec:AMAT.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
   "sec:AMAT.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
+  "sec:AMAT.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
   },
@@ -523,7 +647,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
   },
+  "sec:AMAT.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
   "sec:AMAT.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
+  "sec:AMAT.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
   },
@@ -535,11 +667,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
    "src": "sec"
   },
+  "sec:AMD.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
+   "src": "sec"
+  },
+  "sec:AMD.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
+   "src": "sec"
+  },
   "sec:AMD.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
    "src": "sec"
   },
+  "sec:AMD.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
+   "src": "sec"
+  },
   "sec:AMD.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
+   "src": "sec"
+  },
+  "sec:AMD.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
    "src": "sec"
   },
@@ -551,6 +699,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
    "src": "sec"
   },
+  "sec:AMD.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json",
+   "src": "sec"
+  },
   "sec:AMGN.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
    "src": "sec"
@@ -559,7 +711,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
    "src": "sec"
   },
+  "sec:AMGN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+   "src": "sec"
+  },
+  "sec:AMGN.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+   "src": "sec"
+  },
   "sec:AMGN.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+   "src": "sec"
+  },
+  "sec:AMGN.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
    "src": "sec"
   },
@@ -567,7 +731,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
    "src": "sec"
   },
+  "sec:AMGN.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+   "src": "sec"
+  },
   "sec:AMGN.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+   "src": "sec"
+  },
+  "sec:AMGN.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
    "src": "sec"
   },
@@ -579,11 +751,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
    "src": "sec"
   },
+  "sec:AMZN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+   "src": "sec"
+  },
+  "sec:AMZN.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+   "src": "sec"
+  },
   "sec:AMZN.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
    "src": "sec"
   },
+  "sec:AMZN.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+   "src": "sec"
+  },
   "sec:AMZN.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+   "src": "sec"
+  },
+  "sec:AMZN.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
    "src": "sec"
   },
@@ -595,6 +783,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
    "src": "sec"
   },
+  "sec:AMZN.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+   "src": "sec"
+  },
   "sec:ANET.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
    "src": "sec"
@@ -603,11 +795,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
    "src": "sec"
   },
+  "sec:ANET.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
+   "src": "sec"
+  },
+  "sec:ANET.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
+   "src": "sec"
+  },
   "sec:ANET.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
    "src": "sec"
   },
+  "sec:ANET.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
+   "src": "sec"
+  },
   "sec:ANET.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
+   "src": "sec"
+  },
+  "sec:ANET.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
    "src": "sec"
   },
@@ -619,6 +827,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
    "src": "sec"
   },
+  "sec:ANET.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001596532.json",
+   "src": "sec"
+  },
   "sec:APH.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
    "src": "sec"
@@ -627,7 +839,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
    "src": "sec"
   },
+  "sec:APH.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
+   "src": "sec"
+  },
+  "sec:APH.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
+   "src": "sec"
+  },
   "sec:APH.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
+   "src": "sec"
+  },
+  "sec:APH.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
    "src": "sec"
   },
@@ -635,7 +859,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
    "src": "sec"
   },
+  "sec:APH.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
+   "src": "sec"
+  },
   "sec:APH.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
+   "src": "sec"
+  },
+  "sec:APH.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000820313.json",
    "src": "sec"
   },
@@ -663,11 +895,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
    "src": "sec"
   },
+  "sec:AVGO.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
+   "src": "sec"
+  },
+  "sec:AVGO.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
+   "src": "sec"
+  },
   "sec:AVGO.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
    "src": "sec"
   },
+  "sec:AVGO.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
+   "src": "sec"
+  },
   "sec:AVGO.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
+   "src": "sec"
+  },
+  "sec:AVGO.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
    "src": "sec"
   },
@@ -679,7 +927,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
    "src": "sec"
   },
+  "sec:AVGO.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001730168.json",
+   "src": "sec"
+  },
   "sec:AXP.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+   "src": "sec"
+  },
+  "sec:AXP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+   "src": "sec"
+  },
+  "sec:AXP.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
    "src": "sec"
   },
@@ -687,7 +947,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
    "src": "sec"
   },
+  "sec:AXP.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+   "src": "sec"
+  },
   "sec:AXP.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+   "src": "sec"
+  },
+  "sec:AXP.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
    "src": "sec"
   },
@@ -699,6 +967,14 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001577552.json",
    "src": "sec"
   },
+  "sec:BAC.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000070858.json",
+   "src": "sec"
+  },
+  "sec:BAC.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000070858.json",
+   "src": "sec"
+  },
   "sec:BAC.opcf": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000070858.json",
    "src": "sec"
@@ -707,7 +983,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000070858.json",
    "src": "sec"
   },
+  "sec:BAC.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000070858.json",
+   "src": "sec"
+  },
   "sec:BLK.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
+   "src": "sec"
+  },
+  "sec:BLK.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
+   "src": "sec"
+  },
+  "sec:BLK.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
    "src": "sec"
   },
@@ -715,7 +1003,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
    "src": "sec"
   },
+  "sec:BLK.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
+   "src": "sec"
+  },
   "sec:BLK.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
+   "src": "sec"
+  },
+  "sec:BLK.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002012383.json",
    "src": "sec"
   },
@@ -727,7 +1023,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001067983.json",
    "src": "sec"
   },
+  "sec:BRK-B.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001067983.json",
+   "src": "sec"
+  },
   "sec:BRK-B.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001067983.json",
+   "src": "sec"
+  },
+  "sec:BRK-B.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001067983.json",
    "src": "sec"
   },
@@ -743,11 +1047,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
    "src": "sec"
   },
+  "sec:C.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
+   "src": "sec"
+  },
+  "sec:C.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
+   "src": "sec"
+  },
   "sec:C.opcf": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
    "src": "sec"
   },
   "sec:C.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
+   "src": "sec"
+  },
+  "sec:C.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000831001.json",
    "src": "sec"
   },
@@ -759,11 +1075,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
    "src": "sec"
   },
+  "sec:CAT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+   "src": "sec"
+  },
+  "sec:CAT.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+   "src": "sec"
+  },
   "sec:CAT.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
    "src": "sec"
   },
+  "sec:CAT.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+   "src": "sec"
+  },
   "sec:CAT.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+   "src": "sec"
+  },
+  "sec:CAT.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
    "src": "sec"
   },
@@ -775,6 +1107,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
    "src": "sec"
   },
+  "sec:CAT.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+   "src": "sec"
+  },
   "sec:CDNS.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
    "src": "sec"
@@ -783,11 +1119,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
    "src": "sec"
   },
+  "sec:CDNS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
+   "src": "sec"
+  },
   "sec:CDNS.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
    "src": "sec"
   },
+  "sec:CDNS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
+   "src": "sec"
+  },
   "sec:CDNS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
+   "src": "sec"
+  },
+  "sec:CDNS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
    "src": "sec"
   },
@@ -799,7 +1147,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
    "src": "sec"
   },
+  "sec:CDNS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000813672.json",
+   "src": "sec"
+  },
   "sec:CEG.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
+   "src": "sec"
+  },
+  "sec:CEG.eps_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
    "src": "sec"
   },
@@ -807,7 +1163,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
    "src": "sec"
   },
+  "sec:CEG.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
+   "src": "sec"
+  },
   "sec:CEG.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
+   "src": "sec"
+  },
+  "sec:CEG.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
    "src": "sec"
   },
@@ -819,6 +1183,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
    "src": "sec"
   },
+  "sec:CEG.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001868275.json",
+   "src": "sec"
+  },
   "sec:COP.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
    "src": "sec"
@@ -827,7 +1195,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
    "src": "sec"
   },
+  "sec:COP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
+   "src": "sec"
+  },
   "sec:COP.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
+   "src": "sec"
+  },
+  "sec:COP.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
    "src": "sec"
   },
@@ -843,6 +1219,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
    "src": "sec"
   },
+  "sec:COP.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001163165.json",
+   "src": "sec"
+  },
   "sec:COST.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
    "src": "sec"
@@ -851,7 +1231,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
    "src": "sec"
   },
+  "sec:COST.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+   "src": "sec"
+  },
+  "sec:COST.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+   "src": "sec"
+  },
   "sec:COST.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+   "src": "sec"
+  },
+  "sec:COST.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
    "src": "sec"
   },
@@ -859,7 +1251,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
    "src": "sec"
   },
+  "sec:COST.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+   "src": "sec"
+  },
   "sec:COST.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+   "src": "sec"
+  },
+  "sec:COST.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
    "src": "sec"
   },
@@ -871,7 +1271,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
    "src": "sec"
   },
+  "sec:CRM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+   "src": "sec"
+  },
+  "sec:CRM.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+   "src": "sec"
+  },
+  "sec:CRM.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+   "src": "sec"
+  },
   "sec:CRM.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+   "src": "sec"
+  },
+  "sec:CRM.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
    "src": "sec"
   },
@@ -883,6 +1299,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
    "src": "sec"
   },
+  "sec:CRM.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+   "src": "sec"
+  },
   "sec:CRWD.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
    "src": "sec"
@@ -891,7 +1311,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
    "src": "sec"
   },
+  "sec:CRWD.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+   "src": "sec"
+  },
+  "sec:CRWD.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+   "src": "sec"
+  },
+  "sec:CRWD.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+   "src": "sec"
+  },
   "sec:CRWD.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+   "src": "sec"
+  },
+  "sec:CRWD.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
    "src": "sec"
   },
@@ -903,6 +1339,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
    "src": "sec"
   },
+  "sec:CRWD.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001535527.json",
+   "src": "sec"
+  },
   "sec:CSCO.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
    "src": "sec"
@@ -911,11 +1351,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
    "src": "sec"
   },
+  "sec:CSCO.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+   "src": "sec"
+  },
+  "sec:CSCO.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+   "src": "sec"
+  },
   "sec:CSCO.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
    "src": "sec"
   },
+  "sec:CSCO.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+   "src": "sec"
+  },
   "sec:CSCO.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+   "src": "sec"
+  },
+  "sec:CSCO.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
    "src": "sec"
   },
@@ -927,6 +1383,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
    "src": "sec"
   },
+  "sec:CSCO.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+   "src": "sec"
+  },
   "sec:CVX.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
    "src": "sec"
@@ -935,7 +1395,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
    "src": "sec"
   },
+  "sec:CVX.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+   "src": "sec"
+  },
   "sec:CVX.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+   "src": "sec"
+  },
+  "sec:CVX.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
    "src": "sec"
   },
@@ -947,6 +1415,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
    "src": "sec"
   },
+  "sec:CVX.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+   "src": "sec"
+  },
   "sec:DE.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
    "src": "sec"
@@ -955,11 +1427,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
    "src": "sec"
   },
+  "sec:DE.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
+   "src": "sec"
+  },
+  "sec:DE.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
+   "src": "sec"
+  },
   "sec:DE.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
    "src": "sec"
   },
+  "sec:DE.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
+   "src": "sec"
+  },
   "sec:DE.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
+   "src": "sec"
+  },
+  "sec:DE.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
    "src": "sec"
   },
@@ -971,6 +1459,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
    "src": "sec"
   },
+  "sec:DE.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000315189.json",
+   "src": "sec"
+  },
   "sec:DELL.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
    "src": "sec"
@@ -979,11 +1471,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
    "src": "sec"
   },
+  "sec:DELL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
+   "src": "sec"
+  },
+  "sec:DELL.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
+   "src": "sec"
+  },
   "sec:DELL.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
    "src": "sec"
   },
+  "sec:DELL.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
+   "src": "sec"
+  },
   "sec:DELL.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
+   "src": "sec"
+  },
+  "sec:DELL.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
    "src": "sec"
   },
@@ -995,6 +1503,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
    "src": "sec"
   },
+  "sec:DELL.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001571996.json",
+   "src": "sec"
+  },
   "sec:DHR.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
    "src": "sec"
@@ -1003,11 +1515,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
    "src": "sec"
   },
+  "sec:DHR.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
+   "src": "sec"
+  },
+  "sec:DHR.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
+   "src": "sec"
+  },
   "sec:DHR.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
    "src": "sec"
   },
+  "sec:DHR.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
+   "src": "sec"
+  },
   "sec:DHR.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
+   "src": "sec"
+  },
+  "sec:DHR.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
    "src": "sec"
   },
@@ -1019,7 +1547,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
    "src": "sec"
   },
+  "sec:DHR.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000313616.json",
+   "src": "sec"
+  },
   "sec:DIS.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+   "src": "sec"
+  },
+  "sec:DIS.eps_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
    "src": "sec"
   },
@@ -1027,7 +1563,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
    "src": "sec"
   },
+  "sec:DIS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+   "src": "sec"
+  },
   "sec:DIS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+   "src": "sec"
+  },
+  "sec:DIS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
    "src": "sec"
   },
@@ -1039,6 +1583,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
    "src": "sec"
   },
+  "sec:DIS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+   "src": "sec"
+  },
   "sec:ETN.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
    "src": "sec"
@@ -1047,11 +1595,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
    "src": "sec"
   },
+  "sec:ETN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
+   "src": "sec"
+  },
   "sec:ETN.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
    "src": "sec"
   },
+  "sec:ETN.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
+   "src": "sec"
+  },
   "sec:ETN.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
+   "src": "sec"
+  },
+  "sec:ETN.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
    "src": "sec"
   },
@@ -1063,6 +1623,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
    "src": "sec"
   },
+  "sec:ETN.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001551182.json",
+   "src": "sec"
+  },
   "sec:FTNT.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
    "src": "sec"
@@ -1071,11 +1635,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
    "src": "sec"
   },
+  "sec:FTNT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+   "src": "sec"
+  },
+  "sec:FTNT.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+   "src": "sec"
+  },
   "sec:FTNT.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
    "src": "sec"
   },
+  "sec:FTNT.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+   "src": "sec"
+  },
   "sec:FTNT.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+   "src": "sec"
+  },
+  "sec:FTNT.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
    "src": "sec"
   },
@@ -1087,6 +1667,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
    "src": "sec"
   },
+  "sec:FTNT.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001262039.json",
+   "src": "sec"
+  },
   "sec:GE.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
    "src": "sec"
@@ -1095,11 +1679,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
    "src": "sec"
   },
+  "sec:GE.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+   "src": "sec"
+  },
+  "sec:GE.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+   "src": "sec"
+  },
   "sec:GE.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
    "src": "sec"
   },
+  "sec:GE.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+   "src": "sec"
+  },
   "sec:GE.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+   "src": "sec"
+  },
+  "sec:GE.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
    "src": "sec"
   },
@@ -1111,6 +1711,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
    "src": "sec"
   },
+  "sec:GE.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json",
+   "src": "sec"
+  },
   "sec:GEN.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
    "src": "sec"
@@ -1119,11 +1723,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
    "src": "sec"
   },
+  "sec:GEN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
+   "src": "sec"
+  },
+  "sec:GEN.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
+   "src": "sec"
+  },
   "sec:GEN.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
    "src": "sec"
   },
+  "sec:GEN.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
+   "src": "sec"
+  },
   "sec:GEN.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
+   "src": "sec"
+  },
+  "sec:GEN.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
    "src": "sec"
   },
@@ -1135,6 +1755,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
    "src": "sec"
   },
+  "sec:GEN.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000849399.json",
+   "src": "sec"
+  },
   "sec:GEV.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
    "src": "sec"
@@ -1143,11 +1767,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
    "src": "sec"
   },
+  "sec:GEV.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
+   "src": "sec"
+  },
+  "sec:GEV.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
+   "src": "sec"
+  },
   "sec:GEV.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
    "src": "sec"
   },
+  "sec:GEV.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
+   "src": "sec"
+  },
   "sec:GEV.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
+   "src": "sec"
+  },
+  "sec:GEV.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
    "src": "sec"
   },
@@ -1159,6 +1799,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
    "src": "sec"
   },
+  "sec:GEV.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001996810.json",
+   "src": "sec"
+  },
   "sec:GILD.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
    "src": "sec"
@@ -1167,7 +1811,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
    "src": "sec"
   },
+  "sec:GILD.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
+   "src": "sec"
+  },
+  "sec:GILD.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
+   "src": "sec"
+  },
   "sec:GILD.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
+   "src": "sec"
+  },
+  "sec:GILD.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
    "src": "sec"
   },
@@ -1175,7 +1831,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
    "src": "sec"
   },
+  "sec:GILD.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
+   "src": "sec"
+  },
   "sec:GILD.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
+   "src": "sec"
+  },
+  "sec:GILD.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000882095.json",
    "src": "sec"
   },
@@ -1187,11 +1851,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
    "src": "sec"
   },
+  "sec:GOOGL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+   "src": "sec"
+  },
   "sec:GOOGL.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
    "src": "sec"
   },
+  "sec:GOOGL.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+   "src": "sec"
+  },
   "sec:GOOGL.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+   "src": "sec"
+  },
+  "sec:GOOGL.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
    "src": "sec"
   },
@@ -1203,11 +1879,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
    "src": "sec"
   },
+  "sec:GOOGL.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+   "src": "sec"
+  },
   "sec:GS.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
    "src": "sec"
   },
+  "sec:GS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
+   "src": "sec"
+  },
+  "sec:GS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
+   "src": "sec"
+  },
   "sec:GS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
+   "src": "sec"
+  },
+  "sec:GS.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
    "src": "sec"
   },
@@ -1219,11 +1911,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
    "src": "sec"
   },
+  "sec:HD.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+   "src": "sec"
+  },
+  "sec:HD.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+   "src": "sec"
+  },
   "sec:HD.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
    "src": "sec"
   },
+  "sec:HD.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+   "src": "sec"
+  },
   "sec:HD.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+   "src": "sec"
+  },
+  "sec:HD.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
    "src": "sec"
   },
@@ -1235,6 +1943,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
    "src": "sec"
   },
+  "sec:HD.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+   "src": "sec"
+  },
   "sec:IBM.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
    "src": "sec"
@@ -1243,7 +1955,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
    "src": "sec"
   },
+  "sec:IBM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+   "src": "sec"
+  },
+  "sec:IBM.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+   "src": "sec"
+  },
   "sec:IBM.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+   "src": "sec"
+  },
+  "sec:IBM.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
    "src": "sec"
   },
@@ -1259,6 +1983,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
    "src": "sec"
   },
+  "sec:IBM.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+   "src": "sec"
+  },
   "sec:INTC.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
    "src": "sec"
@@ -1267,11 +1995,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
    "src": "sec"
   },
+  "sec:INTC.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+   "src": "sec"
+  },
+  "sec:INTC.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+   "src": "sec"
+  },
   "sec:INTC.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
    "src": "sec"
   },
+  "sec:INTC.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+   "src": "sec"
+  },
   "sec:INTC.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+   "src": "sec"
+  },
+  "sec:INTC.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
    "src": "sec"
   },
@@ -1283,6 +2027,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
    "src": "sec"
   },
+  "sec:INTC.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+   "src": "sec"
+  },
   "sec:JNJ.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
    "src": "sec"
@@ -1291,7 +2039,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
    "src": "sec"
   },
+  "sec:JNJ.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
+  "sec:JNJ.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
   "sec:JNJ.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
+  "sec:JNJ.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
    "src": "sec"
   },
@@ -1299,8 +2059,24 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
    "src": "sec"
   },
+  "sec:JNJ.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
   "sec:JNJ.revenue": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
+  "sec:JNJ.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+   "src": "sec"
+  },
+  "sec:JPM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+   "src": "sec"
+  },
+  "sec:JPM.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
    "src": "sec"
   },
   "sec:JPM.opcf": {
@@ -1308,6 +2084,10 @@
    "src": "sec"
   },
   "sec:JPM.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+   "src": "sec"
+  },
+  "sec:JPM.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
    "src": "sec"
   },
@@ -1319,11 +2099,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
    "src": "sec"
   },
+  "sec:KLAC.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
+   "src": "sec"
+  },
+  "sec:KLAC.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
+   "src": "sec"
+  },
   "sec:KLAC.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
    "src": "sec"
   },
+  "sec:KLAC.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
+   "src": "sec"
+  },
   "sec:KLAC.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
+   "src": "sec"
+  },
+  "sec:KLAC.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
    "src": "sec"
   },
@@ -1335,6 +2131,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
    "src": "sec"
   },
+  "sec:KLAC.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000319201.json",
+   "src": "sec"
+  },
   "sec:KO.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
    "src": "sec"
@@ -1343,7 +2143,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
    "src": "sec"
   },
+  "sec:KO.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+   "src": "sec"
+  },
+  "sec:KO.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+   "src": "sec"
+  },
   "sec:KO.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+   "src": "sec"
+  },
+  "sec:KO.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
    "src": "sec"
   },
@@ -1351,7 +2163,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
    "src": "sec"
   },
+  "sec:KO.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+   "src": "sec"
+  },
   "sec:KO.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+   "src": "sec"
+  },
+  "sec:KO.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
    "src": "sec"
   },
@@ -1359,11 +2179,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
    "src": "sec"
   },
+  "sec:LIN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
+   "src": "sec"
+  },
   "sec:LIN.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
    "src": "sec"
   },
+  "sec:LIN.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
+   "src": "sec"
+  },
   "sec:LIN.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
+   "src": "sec"
+  },
+  "sec:LIN.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
    "src": "sec"
   },
@@ -1375,6 +2207,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
    "src": "sec"
   },
+  "sec:LIN.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001707925.json",
+   "src": "sec"
+  },
   "sec:LLY.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
    "src": "sec"
@@ -1383,7 +2219,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
    "src": "sec"
   },
+  "sec:LLY.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
+   "src": "sec"
+  },
   "sec:LLY.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
+   "src": "sec"
+  },
+  "sec:LLY.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
    "src": "sec"
   },
@@ -1395,6 +2239,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
    "src": "sec"
   },
+  "sec:LLY.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000059478.json",
+   "src": "sec"
+  },
   "sec:LRCX.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
    "src": "sec"
@@ -1403,11 +2251,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
    "src": "sec"
   },
+  "sec:LRCX.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
+   "src": "sec"
+  },
+  "sec:LRCX.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
+   "src": "sec"
+  },
   "sec:LRCX.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
    "src": "sec"
   },
+  "sec:LRCX.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
+   "src": "sec"
+  },
   "sec:LRCX.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
+   "src": "sec"
+  },
+  "sec:LRCX.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
    "src": "sec"
   },
@@ -1419,11 +2283,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
    "src": "sec"
   },
+  "sec:LRCX.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json",
+   "src": "sec"
+  },
   "sec:MA.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
    "src": "sec"
   },
+  "sec:MA.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
+   "src": "sec"
+  },
+  "sec:MA.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
+   "src": "sec"
+  },
   "sec:MA.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
+   "src": "sec"
+  },
+  "sec:MA.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
    "src": "sec"
   },
@@ -1435,6 +2315,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
    "src": "sec"
   },
+  "sec:MA.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001141391.json",
+   "src": "sec"
+  },
   "sec:MCD.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
    "src": "sec"
@@ -1443,7 +2327,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
    "src": "sec"
   },
+  "sec:MCD.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+   "src": "sec"
+  },
   "sec:MCD.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+   "src": "sec"
+  },
+  "sec:MCD.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
    "src": "sec"
   },
@@ -1451,7 +2343,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
    "src": "sec"
   },
+  "sec:MCD.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+   "src": "sec"
+  },
   "sec:MCD.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+   "src": "sec"
+  },
+  "sec:MCD.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
    "src": "sec"
   },
@@ -1463,7 +2363,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
    "src": "sec"
   },
+  "sec:MCHP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
+   "src": "sec"
+  },
+  "sec:MCHP.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
+   "src": "sec"
+  },
   "sec:MCHP.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
+   "src": "sec"
+  },
+  "sec:MCHP.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
    "src": "sec"
   },
@@ -1471,7 +2383,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
    "src": "sec"
   },
+  "sec:MCHP.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
+   "src": "sec"
+  },
   "sec:MCHP.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
+   "src": "sec"
+  },
+  "sec:MCHP.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000827054.json",
    "src": "sec"
   },
@@ -1483,11 +2403,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
    "src": "sec"
   },
+  "sec:META.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
+   "src": "sec"
+  },
+  "sec:META.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
+   "src": "sec"
+  },
   "sec:META.opcf": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
    "src": "sec"
   },
+  "sec:META.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
+   "src": "sec"
+  },
   "sec:META.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
+   "src": "sec"
+  },
+  "sec:META.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
    "src": "sec"
   },
@@ -1499,7 +2435,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
    "src": "sec"
   },
+  "sec:MRK.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
+   "src": "sec"
+  },
   "sec:MRK.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
+   "src": "sec"
+  },
+  "sec:MRK.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
    "src": "sec"
   },
@@ -1511,6 +2455,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
    "src": "sec"
   },
+  "sec:MRK.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
+   "src": "sec"
+  },
   "sec:MRVL.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
    "src": "sec"
@@ -1519,7 +2467,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
    "src": "sec"
   },
+  "sec:MRVL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
+  "sec:MRVL.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
   "sec:MRVL.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
+  "sec:MRVL.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
    "src": "sec"
   },
@@ -1527,8 +2487,24 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
    "src": "sec"
   },
+  "sec:MRVL.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
   "sec:MRVL.revenue": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
+  "sec:MRVL.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835632.json",
+   "src": "sec"
+  },
+  "sec:MS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000895421.json",
+   "src": "sec"
+  },
+  "sec:MS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000895421.json",
    "src": "sec"
   },
   "sec:MS.opcf": {
@@ -1536,6 +2512,10 @@
    "src": "sec"
   },
   "sec:MS.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000895421.json",
+   "src": "sec"
+  },
+  "sec:MS.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000895421.json",
    "src": "sec"
   },
@@ -1547,11 +2527,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
    "src": "sec"
   },
+  "sec:MSFT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+   "src": "sec"
+  },
+  "sec:MSFT.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+   "src": "sec"
+  },
   "sec:MSFT.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
    "src": "sec"
   },
+  "sec:MSFT.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+   "src": "sec"
+  },
   "sec:MSFT.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+   "src": "sec"
+  },
+  "sec:MSFT.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
    "src": "sec"
   },
@@ -1563,6 +2559,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
    "src": "sec"
   },
+  "sec:MSFT.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+   "src": "sec"
+  },
   "sec:MU.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
    "src": "sec"
@@ -1571,11 +2571,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
    "src": "sec"
   },
+  "sec:MU.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+   "src": "sec"
+  },
+  "sec:MU.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+   "src": "sec"
+  },
   "sec:MU.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
    "src": "sec"
   },
+  "sec:MU.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+   "src": "sec"
+  },
   "sec:MU.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+   "src": "sec"
+  },
+  "sec:MU.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
    "src": "sec"
   },
@@ -1587,7 +2603,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
    "src": "sec"
   },
+  "sec:MU.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json",
+   "src": "sec"
+  },
+  "sec:NEE.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
+   "src": "sec"
+  },
   "sec:NEE.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
+   "src": "sec"
+  },
+  "sec:NEE.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
    "src": "sec"
   },
@@ -1595,7 +2623,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
    "src": "sec"
   },
+  "sec:NEE.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
+   "src": "sec"
+  },
   "sec:NEE.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
+   "src": "sec"
+  },
+  "sec:NEE.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000753308.json",
    "src": "sec"
   },
@@ -1607,7 +2643,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
    "src": "sec"
   },
+  "sec:NET.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+   "src": "sec"
+  },
+  "sec:NET.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+   "src": "sec"
+  },
+  "sec:NET.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+   "src": "sec"
+  },
   "sec:NET.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+   "src": "sec"
+  },
+  "sec:NET.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
    "src": "sec"
   },
@@ -1619,6 +2671,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
    "src": "sec"
   },
+  "sec:NET.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001477333.json",
+   "src": "sec"
+  },
   "sec:NFLX.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
    "src": "sec"
@@ -1627,11 +2683,31 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
    "src": "sec"
   },
+  "sec:NFLX.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
+   "src": "sec"
+  },
+  "sec:NFLX.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
+   "src": "sec"
+  },
+  "sec:NFLX.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
+   "src": "sec"
+  },
   "sec:NFLX.opcf": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
    "src": "sec"
   },
+  "sec:NFLX.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
+   "src": "sec"
+  },
   "sec:NFLX.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
+   "src": "sec"
+  },
+  "sec:NFLX.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001065280.json",
    "src": "sec"
   },
@@ -1643,7 +2719,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
    "src": "sec"
   },
+  "sec:NOW.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+   "src": "sec"
+  },
+  "sec:NOW.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+   "src": "sec"
+  },
+  "sec:NOW.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+   "src": "sec"
+  },
   "sec:NOW.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+   "src": "sec"
+  },
+  "sec:NOW.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
    "src": "sec"
   },
@@ -1655,6 +2747,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
    "src": "sec"
   },
+  "sec:NOW.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001373715.json",
+   "src": "sec"
+  },
   "sec:NVDA.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
    "src": "sec"
@@ -1663,11 +2759,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
    "src": "sec"
   },
+  "sec:NVDA.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+   "src": "sec"
+  },
+  "sec:NVDA.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+   "src": "sec"
+  },
   "sec:NVDA.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
    "src": "sec"
   },
+  "sec:NVDA.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+   "src": "sec"
+  },
   "sec:NVDA.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+   "src": "sec"
+  },
+  "sec:NVDA.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
    "src": "sec"
   },
@@ -1679,6 +2791,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
    "src": "sec"
   },
+  "sec:NVDA.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+   "src": "sec"
+  },
   "sec:OKTA.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
    "src": "sec"
@@ -1687,7 +2803,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
    "src": "sec"
   },
+  "sec:OKTA.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+   "src": "sec"
+  },
+  "sec:OKTA.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+   "src": "sec"
+  },
+  "sec:OKTA.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+   "src": "sec"
+  },
   "sec:OKTA.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+   "src": "sec"
+  },
+  "sec:OKTA.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
    "src": "sec"
   },
@@ -1699,6 +2831,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
    "src": "sec"
   },
+  "sec:OKTA.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660134.json",
+   "src": "sec"
+  },
   "sec:ON.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
    "src": "sec"
@@ -1707,11 +2843,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
    "src": "sec"
   },
+  "sec:ON.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
+   "src": "sec"
+  },
+  "sec:ON.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
+   "src": "sec"
+  },
   "sec:ON.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
    "src": "sec"
   },
+  "sec:ON.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
+   "src": "sec"
+  },
   "sec:ON.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
+   "src": "sec"
+  },
+  "sec:ON.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
    "src": "sec"
   },
@@ -1723,6 +2875,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
    "src": "sec"
   },
+  "sec:ON.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001097864.json",
+   "src": "sec"
+  },
   "sec:ORCL.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
    "src": "sec"
@@ -1731,11 +2887,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
    "src": "sec"
   },
+  "sec:ORCL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+   "src": "sec"
+  },
+  "sec:ORCL.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+   "src": "sec"
+  },
   "sec:ORCL.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
    "src": "sec"
   },
+  "sec:ORCL.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+   "src": "sec"
+  },
   "sec:ORCL.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+   "src": "sec"
+  },
+  "sec:ORCL.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
    "src": "sec"
   },
@@ -1747,6 +2919,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
    "src": "sec"
   },
+  "sec:ORCL.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001341439.json",
+   "src": "sec"
+  },
   "sec:PANW.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
    "src": "sec"
@@ -1755,11 +2931,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
    "src": "sec"
   },
+  "sec:PANW.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+   "src": "sec"
+  },
+  "sec:PANW.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+   "src": "sec"
+  },
   "sec:PANW.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
    "src": "sec"
   },
+  "sec:PANW.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+   "src": "sec"
+  },
   "sec:PANW.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+   "src": "sec"
+  },
+  "sec:PANW.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
    "src": "sec"
   },
@@ -1771,6 +2963,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
    "src": "sec"
   },
+  "sec:PANW.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001327567.json",
+   "src": "sec"
+  },
   "sec:PEP.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
    "src": "sec"
@@ -1779,7 +2975,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
    "src": "sec"
   },
+  "sec:PEP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+   "src": "sec"
+  },
+  "sec:PEP.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+   "src": "sec"
+  },
   "sec:PEP.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+   "src": "sec"
+  },
+  "sec:PEP.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
    "src": "sec"
   },
@@ -1787,7 +2995,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
    "src": "sec"
   },
+  "sec:PEP.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+   "src": "sec"
+  },
   "sec:PEP.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
+   "src": "sec"
+  },
+  "sec:PEP.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json",
    "src": "sec"
   },
@@ -1799,7 +3015,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
    "src": "sec"
   },
+  "sec:PFE.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
+   "src": "sec"
+  },
   "sec:PFE.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
+   "src": "sec"
+  },
+  "sec:PFE.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
    "src": "sec"
   },
@@ -1815,6 +3039,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
    "src": "sec"
   },
+  "sec:PFE.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json",
+   "src": "sec"
+  },
   "sec:PG.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
    "src": "sec"
@@ -1823,7 +3051,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
    "src": "sec"
   },
+  "sec:PG.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+   "src": "sec"
+  },
   "sec:PG.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+   "src": "sec"
+  },
+  "sec:PG.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
    "src": "sec"
   },
@@ -1831,7 +3067,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
    "src": "sec"
   },
+  "sec:PG.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+   "src": "sec"
+  },
   "sec:PG.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+   "src": "sec"
+  },
+  "sec:PG.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
    "src": "sec"
   },
@@ -1843,7 +3087,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
    "src": "sec"
   },
+  "sec:PLTR.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+   "src": "sec"
+  },
+  "sec:PLTR.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+   "src": "sec"
+  },
+  "sec:PLTR.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+   "src": "sec"
+  },
   "sec:PLTR.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+   "src": "sec"
+  },
+  "sec:PLTR.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
    "src": "sec"
   },
@@ -1855,6 +3115,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
    "src": "sec"
   },
+  "sec:PLTR.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001321655.json",
+   "src": "sec"
+  },
   "sec:PM.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
    "src": "sec"
@@ -1863,7 +3127,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
    "src": "sec"
   },
+  "sec:PM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
+   "src": "sec"
+  },
+  "sec:PM.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
+   "src": "sec"
+  },
   "sec:PM.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
+   "src": "sec"
+  },
+  "sec:PM.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
    "src": "sec"
   },
@@ -1871,7 +3147,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
    "src": "sec"
   },
+  "sec:PM.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
+   "src": "sec"
+  },
   "sec:PM.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
+   "src": "sec"
+  },
+  "sec:PM.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001413329.json",
    "src": "sec"
   },
@@ -1883,11 +3167,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
    "src": "sec"
   },
+  "sec:QCOM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
+   "src": "sec"
+  },
   "sec:QCOM.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
    "src": "sec"
   },
+  "sec:QCOM.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
+   "src": "sec"
+  },
   "sec:QCOM.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
+   "src": "sec"
+  },
+  "sec:QCOM.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
    "src": "sec"
   },
@@ -1899,6 +3195,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
    "src": "sec"
   },
+  "sec:QCOM.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000804328.json",
+   "src": "sec"
+  },
   "sec:QLYS.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
    "src": "sec"
@@ -1907,7 +3207,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
    "src": "sec"
   },
+  "sec:QLYS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
+   "src": "sec"
+  },
+  "sec:QLYS.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
+   "src": "sec"
+  },
+  "sec:QLYS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
+   "src": "sec"
+  },
   "sec:QLYS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
+   "src": "sec"
+  },
+  "sec:QLYS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
    "src": "sec"
   },
@@ -1919,6 +3235,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
    "src": "sec"
   },
+  "sec:QLYS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001107843.json",
+   "src": "sec"
+  },
   "sec:RBRK.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
    "src": "sec"
@@ -1927,11 +3247,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
    "src": "sec"
   },
+  "sec:RBRK.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+   "src": "sec"
+  },
+  "sec:RBRK.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+   "src": "sec"
+  },
   "sec:RBRK.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
    "src": "sec"
   },
+  "sec:RBRK.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+   "src": "sec"
+  },
   "sec:RBRK.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+   "src": "sec"
+  },
+  "sec:RBRK.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
    "src": "sec"
   },
@@ -1943,6 +3279,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
    "src": "sec"
   },
+  "sec:RBRK.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001943896.json",
+   "src": "sec"
+  },
   "sec:RTX.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
    "src": "sec"
@@ -1951,11 +3291,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
    "src": "sec"
   },
+  "sec:RTX.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
+   "src": "sec"
+  },
+  "sec:RTX.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
+   "src": "sec"
+  },
   "sec:RTX.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
    "src": "sec"
   },
+  "sec:RTX.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
+   "src": "sec"
+  },
   "sec:RTX.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
+   "src": "sec"
+  },
+  "sec:RTX.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
    "src": "sec"
   },
@@ -1967,6 +3323,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
    "src": "sec"
   },
+  "sec:RTX.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000101829.json",
+   "src": "sec"
+  },
   "sec:S.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
    "src": "sec"
@@ -1975,7 +3335,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
    "src": "sec"
   },
+  "sec:S.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+   "src": "sec"
+  },
+  "sec:S.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+   "src": "sec"
+  },
+  "sec:S.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+   "src": "sec"
+  },
   "sec:S.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+   "src": "sec"
+  },
+  "sec:S.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
    "src": "sec"
   },
@@ -1987,7 +3363,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
    "src": "sec"
   },
+  "sec:S.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001583708.json",
+   "src": "sec"
+  },
   "sec:SCHW.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000316709.json",
+   "src": "sec"
+  },
+  "sec:SCHW.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000316709.json",
+   "src": "sec"
+  },
+  "sec:SCHW.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000316709.json",
    "src": "sec"
   },
@@ -1999,6 +3387,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000316709.json",
    "src": "sec"
   },
+  "sec:SCHW.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000316709.json",
+   "src": "sec"
+  },
   "sec:SHOP.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
    "src": "sec"
@@ -2007,7 +3399,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
    "src": "sec"
   },
+  "sec:SHOP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+   "src": "sec"
+  },
+  "sec:SHOP.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+   "src": "sec"
+  },
   "sec:SHOP.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+   "src": "sec"
+  },
+  "sec:SHOP.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
    "src": "sec"
   },
@@ -2015,7 +3419,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
    "src": "sec"
   },
+  "sec:SHOP.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+   "src": "sec"
+  },
   "sec:SHOP.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
+   "src": "sec"
+  },
+  "sec:SHOP.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001594805.json",
    "src": "sec"
   },
@@ -2027,11 +3439,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
    "src": "sec"
   },
+  "sec:SMCI.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
+   "src": "sec"
+  },
+  "sec:SMCI.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
+   "src": "sec"
+  },
   "sec:SMCI.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
    "src": "sec"
   },
+  "sec:SMCI.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
+   "src": "sec"
+  },
   "sec:SMCI.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
+   "src": "sec"
+  },
+  "sec:SMCI.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
    "src": "sec"
   },
@@ -2043,6 +3471,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
    "src": "sec"
   },
+  "sec:SMCI.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001375365.json",
+   "src": "sec"
+  },
   "sec:SNPS.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
    "src": "sec"
@@ -2051,11 +3483,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
    "src": "sec"
   },
+  "sec:SNPS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+   "src": "sec"
+  },
+  "sec:SNPS.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+   "src": "sec"
+  },
   "sec:SNPS.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
    "src": "sec"
   },
+  "sec:SNPS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+   "src": "sec"
+  },
   "sec:SNPS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+   "src": "sec"
+  },
+  "sec:SNPS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
    "src": "sec"
   },
@@ -2067,6 +3515,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
    "src": "sec"
   },
+  "sec:SNPS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000883241.json",
+   "src": "sec"
+  },
   "sec:SPCX.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
    "src": "sec"
@@ -2075,11 +3527,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
    "src": "sec"
   },
+  "sec:SPCX.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
+   "src": "sec"
+  },
   "sec:SPCX.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
    "src": "sec"
   },
+  "sec:SPCX.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
+   "src": "sec"
+  },
   "sec:SPCX.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
+   "src": "sec"
+  },
+  "sec:SPCX.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
    "src": "sec"
   },
@@ -2091,6 +3555,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
    "src": "sec"
   },
+  "sec:SPCX.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001181412.json",
+   "src": "sec"
+  },
   "sec:T.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
    "src": "sec"
@@ -2099,11 +3567,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
    "src": "sec"
   },
+  "sec:T.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
+   "src": "sec"
+  },
   "sec:T.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
    "src": "sec"
   },
+  "sec:T.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
+   "src": "sec"
+  },
   "sec:T.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
+   "src": "sec"
+  },
+  "sec:T.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
    "src": "sec"
   },
@@ -2115,6 +3595,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
    "src": "sec"
   },
+  "sec:T.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732717.json",
+   "src": "sec"
+  },
   "sec:TENB.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
    "src": "sec"
@@ -2123,7 +3607,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
    "src": "sec"
   },
+  "sec:TENB.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
+   "src": "sec"
+  },
+  "sec:TENB.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
+   "src": "sec"
+  },
+  "sec:TENB.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
+   "src": "sec"
+  },
   "sec:TENB.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
+   "src": "sec"
+  },
+  "sec:TENB.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
    "src": "sec"
   },
@@ -2132,6 +3632,10 @@
    "src": "sec"
   },
   "sec:TENB.rpo": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
+   "src": "sec"
+  },
+  "sec:TENB.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001660280.json",
    "src": "sec"
   },
@@ -2159,11 +3663,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
    "src": "sec"
   },
+  "sec:TMO.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
+   "src": "sec"
+  },
+  "sec:TMO.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
+   "src": "sec"
+  },
   "sec:TMO.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
    "src": "sec"
   },
+  "sec:TMO.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
+   "src": "sec"
+  },
   "sec:TMO.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
+   "src": "sec"
+  },
+  "sec:TMO.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
    "src": "sec"
   },
@@ -2175,6 +3695,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
    "src": "sec"
   },
+  "sec:TMO.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097745.json",
+   "src": "sec"
+  },
   "sec:TMUS.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
    "src": "sec"
@@ -2183,11 +3707,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
    "src": "sec"
   },
+  "sec:TMUS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
+   "src": "sec"
+  },
   "sec:TMUS.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
    "src": "sec"
   },
+  "sec:TMUS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
+   "src": "sec"
+  },
   "sec:TMUS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
+   "src": "sec"
+  },
+  "sec:TMUS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
    "src": "sec"
   },
@@ -2199,6 +3735,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
    "src": "sec"
   },
+  "sec:TMUS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001283699.json",
+   "src": "sec"
+  },
   "sec:TSLA.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
    "src": "sec"
@@ -2207,11 +3747,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
    "src": "sec"
   },
+  "sec:TSLA.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+   "src": "sec"
+  },
+  "sec:TSLA.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+   "src": "sec"
+  },
   "sec:TSLA.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
    "src": "sec"
   },
+  "sec:TSLA.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+   "src": "sec"
+  },
   "sec:TSLA.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+   "src": "sec"
+  },
+  "sec:TSLA.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
    "src": "sec"
   },
@@ -2223,6 +3779,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
    "src": "sec"
   },
+  "sec:TSLA.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json",
+   "src": "sec"
+  },
   "sec:TXN.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
    "src": "sec"
@@ -2231,7 +3791,19 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
    "src": "sec"
   },
+  "sec:TXN.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
+   "src": "sec"
+  },
+  "sec:TXN.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
+   "src": "sec"
+  },
   "sec:TXN.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
+   "src": "sec"
+  },
+  "sec:TXN.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
    "src": "sec"
   },
@@ -2239,7 +3811,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
    "src": "sec"
   },
+  "sec:TXN.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
+   "src": "sec"
+  },
   "sec:TXN.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
+   "src": "sec"
+  },
+  "sec:TXN.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000097476.json",
    "src": "sec"
   },
@@ -2251,11 +3831,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
    "src": "sec"
   },
+  "sec:UNH.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+   "src": "sec"
+  },
   "sec:UNH.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
    "src": "sec"
   },
+  "sec:UNH.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+   "src": "sec"
+  },
   "sec:UNH.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+   "src": "sec"
+  },
+  "sec:UNH.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
    "src": "sec"
   },
@@ -2267,11 +3859,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
    "src": "sec"
   },
+  "sec:UNH.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+   "src": "sec"
+  },
   "sec:UNP.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
    "src": "sec"
   },
+  "sec:UNP.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
+   "src": "sec"
+  },
+  "sec:UNP.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
+   "src": "sec"
+  },
   "sec:UNP.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
+   "src": "sec"
+  },
+  "sec:UNP.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
    "src": "sec"
   },
@@ -2283,11 +3891,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
    "src": "sec"
   },
+  "sec:UNP.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000100885.json",
+   "src": "sec"
+  },
   "sec:V.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
    "src": "sec"
   },
+  "sec:V.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
+   "src": "sec"
+  },
   "sec:V.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
+   "src": "sec"
+  },
+  "sec:V.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
    "src": "sec"
   },
@@ -2307,7 +3927,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
    "src": "sec"
   },
+  "sec:VRNS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
+   "src": "sec"
+  },
+  "sec:VRNS.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
+   "src": "sec"
+  },
+  "sec:VRNS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
+   "src": "sec"
+  },
   "sec:VRNS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
+   "src": "sec"
+  },
+  "sec:VRNS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
    "src": "sec"
   },
@@ -2319,6 +3955,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
    "src": "sec"
   },
+  "sec:VRNS.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001361113.json",
+   "src": "sec"
+  },
   "sec:VRT.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
    "src": "sec"
@@ -2327,7 +3967,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
    "src": "sec"
   },
+  "sec:VRT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
+   "src": "sec"
+  },
   "sec:VRT.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
+   "src": "sec"
+  },
+  "sec:VRT.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
    "src": "sec"
   },
@@ -2335,7 +3983,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
    "src": "sec"
   },
+  "sec:VRT.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
+   "src": "sec"
+  },
   "sec:VRT.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
+   "src": "sec"
+  },
+  "sec:VRT.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001674101.json",
    "src": "sec"
   },
@@ -2343,11 +3999,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
    "src": "sec"
   },
+  "sec:VST.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
+   "src": "sec"
+  },
   "sec:VST.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
    "src": "sec"
   },
+  "sec:VST.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
+   "src": "sec"
+  },
   "sec:VST.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
+   "src": "sec"
+  },
+  "sec:VST.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
    "src": "sec"
   },
@@ -2359,6 +4027,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
    "src": "sec"
   },
+  "sec:VST.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001692819.json",
+   "src": "sec"
+  },
   "sec:VZ.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
    "src": "sec"
@@ -2367,7 +4039,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
    "src": "sec"
   },
+  "sec:VZ.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+   "src": "sec"
+  },
   "sec:VZ.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+   "src": "sec"
+  },
+  "sec:VZ.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
    "src": "sec"
   },
@@ -2375,11 +4055,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
    "src": "sec"
   },
+  "sec:VZ.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+   "src": "sec"
+  },
   "sec:VZ.revenue": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
    "src": "sec"
   },
+  "sec:VZ.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+   "src": "sec"
+  },
   "sec:WELL.cogs": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000766704.json",
+   "src": "sec"
+  },
+  "sec:WELL.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000766704.json",
+   "src": "sec"
+  },
+  "sec:WELL.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000766704.json",
    "src": "sec"
   },
@@ -2391,11 +4087,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000766704.json",
    "src": "sec"
   },
+  "sec:WELL.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000766704.json",
+   "src": "sec"
+  },
+  "sec:WFC.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000072971.json",
+   "src": "sec"
+  },
+  "sec:WFC.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000072971.json",
+   "src": "sec"
+  },
   "sec:WFC.opcf": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000072971.json",
    "src": "sec"
   },
   "sec:WFC.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000072971.json",
+   "src": "sec"
+  },
+  "sec:WFC.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000072971.json",
    "src": "sec"
   },
@@ -2407,11 +4119,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
    "src": "sec"
   },
+  "sec:WMB.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
+   "src": "sec"
+  },
   "sec:WMB.inventory": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
    "src": "sec"
   },
+  "sec:WMB.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
+   "src": "sec"
+  },
   "sec:WMB.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
+   "src": "sec"
+  },
+  "sec:WMB.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
    "src": "sec"
   },
@@ -2423,6 +4147,10 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
    "src": "sec"
   },
+  "sec:WMB.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000107263.json",
+   "src": "sec"
+  },
   "sec:WMT.capex": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
    "src": "sec"
@@ -2431,7 +4159,15 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
    "src": "sec"
   },
+  "sec:WMT.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+   "src": "sec"
+  },
   "sec:WMT.inventory": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+   "src": "sec"
+  },
+  "sec:WMT.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
    "src": "sec"
   },
@@ -2439,11 +4175,27 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
    "src": "sec"
   },
+  "sec:WMT.opinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+   "src": "sec"
+  },
   "sec:WMT.revenue": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
    "src": "sec"
   },
+  "sec:WMT.shares_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+   "src": "sec"
+  },
   "sec:XOM.capex": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002115436.json",
+   "src": "sec"
+  },
+  "sec:XOM.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002115436.json",
+   "src": "sec"
+  },
+  "sec:XOM.netinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002115436.json",
    "src": "sec"
   },
@@ -2463,7 +4215,23 @@
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
    "src": "sec"
   },
+  "sec:ZS.eps_dil": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+   "src": "sec"
+  },
+  "sec:ZS.gross": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+   "src": "sec"
+  },
+  "sec:ZS.netinc": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+   "src": "sec"
+  },
   "sec:ZS.opcf": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+   "src": "sec"
+  },
+  "sec:ZS.opinc": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
    "src": "sec"
   },
@@ -2472,6 +4240,10 @@
    "src": "sec"
   },
   "sec:ZS.rpo": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
+   "src": "sec"
+  },
+  "sec:ZS.shares_dil": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001713683.json",
    "src": "sec"
   },
