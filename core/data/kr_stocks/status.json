@@ -1,11 +1,15 @@
 {
- "made": "2026-12-09T03:11+09:00",
- "mode": "fill",
+ "made": "2026-12-09T20:35+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.3,
+ "calls": 2915,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-10T17:25:26+09:00"
+ },
+ "minutes": 14.2,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -14,25 +18,34 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
+  "daily": 2770,
+  "daily_new": 2788,
   "adjusted": 0,
   "filled": 0,
   "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "pages": 2772,
+  "fails": 2,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "474490",
+   "err": "빈 응답"
+  },
+  {
+   "k": "473000",
+   "err": "빈 응답"
+  }
+ ],
  "fill_eta": null,
  "rows_per_page": null,
  "shadow": {
   "today": {
    "day": "2026-12-09",
-   "n": 844,
-   "match": 437,
-   "rate": 0.5178,
-   "diff_n": 407,
+   "n": 839,
+   "match": 485,
+   "rate": 0.5781,
+   "diff_n": 354,
    "top": [
     {
      "k": "218410",
@@ -63,6 +76,13 @@
      "pct": 3.34
     },
     {
+     "k": "180640",
+     "d": 20261209,
+     "kiwoom": 198700,
+     "stock_px": 205500.0,
+     "pct": -3.31
+    },
+    {
      "k": "010120",
      "d": 20261204,
      "kiwoom": 160600,
@@ -77,13 +97,6 @@
      "pct": 3.15
     },
     {
-     "k": "319660",
-     "d": 20261202,
-     "kiwoom": 88300,
-     "stock_px": 91000.0,
-     "pct": -2.97
-    },
-    {
      "k": "085620",
      "d": 20261204,
      "kiwoom": 24500,
@@ -91,25 +104,25 @@
      "pct": 2.94
     },
     {
-     "k": "031980",
-     "d": 20261202,
-     "kiwoom": 145100,
-     "stock_px": 149500.0,
-     "pct": -2.94
-    },
-    {
      "k": "062040",
      "d": 20261204,
      "kiwoom": 137800,
      "stock_px": 134000.0,
      "pct": 2.84
+    },
+    {
+     "k": "009830",
+     "d": 20261204,
+     "kiwoom": 24050,
+     "stock_px": 23400.0,
+     "pct": 2.78
     }
    ]
   },
   "days": 7,
-  "rate_7d": 0.512,
+  "rate_7d": 0.5206,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 dbdcb4a1"
 }
