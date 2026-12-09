@@ -5,6 +5,7 @@
 // - 시장 쪽: 같은 주소의 공개 자료만 읽음(/core/brief/editions/*, /core/thesis/axes.json·status.json, Stock 시세 DB)
 // - Claude: Stock 설정의 API 키(금고 안 ss.priv)로 브라우저에서 직접. 금액은 보내지 않고 비중·수량만.
 // Stock 모듈의 export 이름에 기대므로 stock/CLAUDE.md에 '자산관리사가 씀'을 적어 둠.
+// ★ 고친 뒤 꼭: node --input-type=module --check < wealth/app.js (12/9 한 줄 주석이 코드를 삼켜 로그인이 안 되던 일 — 그냥 node --check는 못 잡음). 줄 중간 // 주석 금지, /* */ 쓰기.
 import { restoreSession, login, logout, currentUser, PERSONAL } from '../stock/js/core/auth.js';
 import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
@@ -1075,7 +1076,7 @@ let FEED = null;
 const CLS_EN = { 개별주: 'stock', ETF: 'etf', 현금: 'cash', '채권·현금성': 'bond', 혼합: 'mixed' };
 function weightsOf(sc) {
   const weights = {}, meta = {};
-  for (const r of view(sc).rows) { const p = +(r.weight * 100).toFixed(2); if (!(p > 0) || !/^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:-]{0,23}$/.test(r.key)) continue; // 서버가 받는 키 모양만 weights[r.key] = p; meta[r.key] = { axis: r.axis, ...(CLS_EN[r.exp?.cls] ? { cls: CLS_EN[r.exp.cls] } : {}) }; }
+  for (const r of view(sc).rows) { const p = +(r.weight * 100).toFixed(2); if (!(p > 0) || !/^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:-]{0,23}$/.test(r.key)) continue; /* 서버가 받는 키 모양만 */ weights[r.key] = p; meta[r.key] = { axis: r.axis, ...(CLS_EN[r.exp?.cls] ? { cls: CLS_EN[r.exp.cls] } : {}) }; }
   return Object.keys(weights).length ? { weights, meta, asof: today() } : null;
 }
 async function serverLink() {
