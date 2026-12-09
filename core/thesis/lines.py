@@ -74,28 +74,26 @@ def raw_rows(name, asof):
     name = ALIAS.get(name, name)
     if _FIX is not None:
         return [(d, v) for d, v in _FIX.get(name, []) if d <= asof]
-    ck = (name, asof)
-    if ck in _RC:
-        return _RC[ck]
-    rows = []
-    try:
-        import numfill
-        sp = numfill.spec_of(name)
-        if sp:
-            rows = numfill.load_rows(sp['series'], asof)[0]
-        elif ':' in name:
-            import ledger
-            for x in ledger.get_series([name])[name]:
-                try:
-                    if x['date'] <= asof:
-                        rows.append((x['date'][:10], float(x['value'])))
-                except (TypeError, ValueError):
-                    pass
-            rows.sort()
-    except Exception:  # 풀이 없는 자리(클라우드) — 자료 없음
+    if name not in _RC:   # 이름마다 한 번 전체를 읽고(시험의 날짜마다 다시 읽지 않게) asof로 자른다
         rows = []
-    _RC[ck] = rows
-    return rows
+        try:
+            import numfill
+        except ImportError:   # 풀 코드가 없는 자리 — 자료 없음
+            numfill = None
+        if numfill:
+            sp = numfill.spec_of(name)
+            if sp:
+                rows = list(numfill.load_rows(sp['series'], '9999-12-31')[0])
+            elif ':' in name:
+                import ledger   # 풀 오류(파일 깨짐 등)는 삼키지 않는다 — 전부 '자료 없음'으로 덮어쓰지 않게
+                for x in ledger.get_series([name]).get(name) or []:
+                    try:
+                        rows.append((str(x['date'])[:10], float(x['value'])))
+                    except (TypeError, ValueError):
+                        pass
+                rows = sorted(dict(rows).items())
+        _RC[name] = rows
+    return [r for r in _RC[name] if r[0] <= asof]
 
 
 def _mo(d, k):
@@ -153,12 +151,13 @@ def computed(name, asof):
         return out
     if name == 'customs_cnhk_share':
         cn, hk, al = (dict((d[:7], v) for d, v in raw_rows(f'customs:8542:{k}', asof)) for k in ('CN', 'HK', 'ALL'))
-        return [(m + '-01', (cn[m] + hk.get(m, 0)) / al[m] * 100) for m in sorted(cn) if m in al and al[m]]
+        return [(m + '-01', (cn[m] + hk[m]) / al[m] * 100) for m in sorted(cn) if m in hk and m in al and al[m]]   # 셋 다 있는 달만
     if name == 'customs10_semi_yoy_accel':
         rel = []   # 발표 순서: 달마다 10일 → 20일 → 월말
         for per, day in (('10', '10'), ('20', '20'), ('M', '28')):
-            for d, v in raw_rows(f'customs10:semi:{per}', asof):
-                rel.append((f'{d[:7]}-{day}', per, d[:7], v))
+            for d, v in raw_rows(f'customs10:semi:{per}', '9999-12-31'):   # 원천 날짜는 그달 1일 — 발표일로 바꾼 뒤 asof로 자름
+                if f'{d[:7]}-{day}' <= asof:
+                    rel.append((f'{d[:7]}-{day}', per, d[:7], v))
         rel.sort()
         idx = {(r[1], r[2]): r[3] for r in rel}
         yoy = []
@@ -173,6 +172,8 @@ def computed(name, asof):
         out = []
         for i in range(3, len(qs)):
             w = qs[i - 3:i + 1]
+            if _mo(w[0] + '-01', 9) != w[-1]:   # 연속 4분기만
+                continue
             o = sum(oc[q] for q in w)
             if o:
                 out.append((w[-1] + '-28', abs(sum(cx[q] for q in w)) / o))
@@ -368,6 +369,7 @@ def score_line(ln, st, today):
     if ln['id'] in INVERT:
         want = -want
     ok = (mv > 0 and want > 0) or (mv < 0 and want < 0)
+    st.pop('hit_note', None)
     h = st.setdefault('hit', {'n': 0, 'ok': 0})
     h['n'] += 1
     h['ok'] += 1 if ok else 0
@@ -379,6 +381,7 @@ def score_line(ln, st, today):
         st['state'] = REST
         st['rest_until'] = (dt.date.fromisoformat(today) + dt.timedelta(days=REST_DAYS)).isoformat()
         st['since'] = today
+        st['recent'] = []
 
 
 # ── 판 기울기 (frame_score.py 문법 line(L-…)) ──
@@ -395,7 +398,7 @@ def tilt_rules(doc):
         for s in fr.get('scenarios') or {}:
             ids = [ln['id'] for ln in ls if toward(ln) == s]
             if s == QUIET.get(fid):
-                r[s] = ' & '.join(f'line({ln["id"]})==0' for ln in ls if toward(ln))
+                r[s] = ' & '.join(f'line({ln["id"]})==0' for ln in ls if toward(ln) and toward(ln) != s)
             elif ids:
                 r[s] = ' | '.join(f'line({i})==1' for i in ids)
             else:
@@ -417,13 +420,18 @@ def frame_tilt(doc, states):
         res = {}
         for s, rule in rules[fid].items():
             res[s] = frame_score.eval_line_rule(rule, states) if rule else None
-        lean = None
+        lean, partial = None, False
         if votes:
             top = max(votes.values())
             lean = sorted([s for s, v in votes.items() if v == top], key=lambda s: SEVERITY.index(s) if s in SEVERITY else 9)[0]
         elif res.get(QUIET.get(fid)) is True:
             lean = QUIET.get(fid)
-        out[fid] = {'lean': lean, 'votes': votes, 'rules': res,
+        else:   # 켜진 고리 없음 — 자료 있는 고리가 절반 이상 꺼져 있으면 조용한 쪽(일부 자료 표시)
+            have = [ln for ln in ls if states.get(ln['id'], {}).get('state') in (OFF, REST)]
+            if ls and len(have) * 2 >= len(ls):
+                lean = QUIET.get(fid)
+                partial = True
+        out[fid] = {'lean': lean, 'partial': partial or None, 'votes': votes, 'rules': res,
                     'on': [ln['id'] for ln in ls if states.get(ln['id'], {}).get('state') == ON],
                     'nodata': [ln['id'] for ln in ls if states.get(ln['id'], {}).get('state') == NODATA]}
     return out
@@ -458,6 +466,9 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
         before = old.get('state')
         if before == REST and old.get('rest_until', '') > today:
             new = REST
+        elif before == REST:   # 쉼이 끝남 — 지난 반대 기록을 비우고 새로 잰다
+            st['recent'] = []
+            st.pop('rest_until', None)
         if st.get('state') != new:
             st['since'] = today
         st['state'] = new
@@ -495,7 +506,9 @@ def run(today=None, write=True, doc=None, prev=None, status_path=STATUS, changes
            'lines': states, 'frames': tilt}
     out = {k: v for k, v in out.items() if v is not None}
     if write:
-        json.dump(out, open(status_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        tmp = status_path + '.tmp'
+        json.dump(out, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        os.replace(tmp, status_path)
         if changes:
             os.makedirs(changes_dir, exist_ok=True)
             p = os.path.join(changes_dir, f'{today}.json')
@@ -586,7 +599,7 @@ PREREG = {
     'L-ai-3': {'x': 'fred:BAMLH0A0HYM2', 'transform': [('chg', 28)], 'lags_d': [14, 28, 56], 'target': ('rel', 'px:SMH', 'px:SPY'),
                'freq': 'w', 'want': -1},
     'L-ai-2': {'x': 'capex_ocf', 'transform': [('level', 0), ('chg', 182)], 'lags_d': [91, 182], 'target': ('rel', 'px:SMH', 'px:SPY'),
-               'freq': 'q', 'want': -1},   # sign +는 '비율↑→깨짐' — 대상이 SMH÷SPY라 기대 부호 −
+               'freq': 'q', 'want': -1, 'pub_lag_d': 45},   # sign +는 '비율↑→깨짐' — 대상이 SMH÷SPY라 기대 부호 −
 }
 MIN_HIST_DAYS = 365
 
@@ -611,6 +624,7 @@ def fast_test(today=None, years=2):
         if not ok:
             res.append({'id': lid, 'verdict': '대기', 'why': f'{pr["x"]} 과거 값 1년 미만(풀)'})
             continue
+        full = rows
         rows = [r for r in rows if r[0] >= start]
         if pr['freq'] == 'w':   # 주 표본(금요일 기준 마지막 값)
             wk = {}
@@ -624,16 +638,18 @@ def fast_test(today=None, years=2):
                 xs, ys = [], []
                 for d, v in rows:
                     if tf == 'chg':
-                        b = _last_le(rows, (dt.date.fromisoformat(d) - dt.timedelta(days=td)).isoformat())
+                        cut = (_mo(d, -round(td / 30.4)) + d[7:]) if pr['freq'] == 'q' else (dt.date.fromisoformat(d) - dt.timedelta(days=td)).isoformat()
+                        b = _last_le(full, cut)
                         if not b or b[0] == d:
                             continue
                         xv = v - b[1] if is_diff(pr['x']) else (v / b[1] - 1 if b[1] else None)
                     else:
                         xv = v
-                    end = (dt.date.fromisoformat(d) + dt.timedelta(days=lag)).isoformat()
+                    d0 = (dt.date.fromisoformat(d) + dt.timedelta(days=pr.get('pub_lag_d', 0))).isoformat()   # 분기 실적은 공시 뒤부터
+                    end = (dt.date.fromisoformat(d0) + dt.timedelta(days=lag)).isoformat()
                     if end > today or xv is None:
                         continue
-                    yv = target_move(pr['target'], d, end)
+                    yv = target_move(pr['target'], d0, end)
                     if yv is None:
                         continue
                     xs.append(xv)
@@ -660,10 +676,11 @@ def judge(ln, combos, want=None):
         cs = [c for c in combos if c['transform'] == tf and c['rho'] is not None and c['n'] >= 8]
         if not cs:
             continue
-        same = [c for c in cs if (c['rho'] > 0) == (want > 0)]
-        strong = [c for c in same if abs(c['rho']) >= 0.2 and c['sigma'] and abs(c['rho']) > c['sigma']]
-        halves = [c for c in strong if c['half1'] is not None and c['half2'] is not None and (c['half1'] > 0) == (c['half2'] > 0) == (want > 0)]
-        if len(same) >= min(2, len(cs)) and halves and ln.get('why'):
+        nlag = len({c['lag_d'] for c in combos if c['transform'] == tf})
+        same = [c for c in cs if c['rho'] * want > 0]
+        strong = [c for c in same if abs(c['rho']) >= 0.2 and c['sigma'] is not None and abs(c['rho']) > c['sigma']]
+        halves = [c for c in strong if c['half1'] is not None and c['half2'] is not None and c['half1'] * want > 0 and c['half2'] * want > 0]
+        if len(same) >= min(2, nlag) and halves and ln.get('why'):
             return '통과', f'{tf}: 같은 부호 {len(same)}/{len(cs)}, 강한 시차 {len(strong)}, 절반 일치 {len(halves)}'
         best = best or f'{tf}: 같은 부호 {len(same)}/{len(cs)}, 강한 시차 {len(strong)}, 절반 일치 {len(halves)}'
     if best is None:
@@ -691,7 +708,8 @@ def seed_frames(fdir, today=None):
                 'rival': '', 'rivals_from_lines': [ln.get('rival') for ln in ls if ln.get('rival')],
                 'would_break': sc.get('깨짐', ''), 'for_axes': '', 'born': today, 'updated': today, 'next_check': None,
                 'state': '씨앗', 'track': [],
-                'note': '연결 고리 사전(core/thesis/lines.json) 문장 그대로 — 확률·rule(결과 판정식)·rival(맞수 판)은 12/12 석코노미 1호 인뎁스가 처음 매김. tilt_rule = 고리 상태로 계산한 기울기(lines.py)'}
+                **({} if sc.get('깨짐') else {'todo': ['would_break']}),
+                'note': '연결 고리 사전(core/thesis/lines.json) 문장 그대로 — 확률·rule(결과 판정식)·rival(맞수 판)은 12/12 석코노미 1호 인뎁스가 처음 매김. tilt_rule = 고리 상태로 계산한 기울기(lines.py)' + ('' if sc.get('깨짐') else ' · 깨짐 시나리오 없음 — would_break는 1호가 채움(FRAMES 3절: 채우기 전엔 확률을 매기지 않음)')}
         json.dump(body, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         made.append(fid)
     return made
@@ -748,6 +766,11 @@ def selftest():
     assert L['L-mem-2']['state'] == ON          # 현물 < 계약
     assert L['L-mem-3']['state'] == OFF
     assert L['L-mem-4']['state'] == ON, L['L-mem-4']   # 두 번 연속 감속
+    assert eval_trigger('customs10_semi_yoy_accel < 0 for 2 releases', '2026-11-15')[0] is True   # 11/20 발표 전 — 11/10까지
+    keep = _FIX['customs10:semi:10']
+    _FIX['customs10:semi:10'] = [('2025-10-01', 100.0), ('2025-11-01', 100.0), ('2026-10-01', 150.0), ('2026-11-01', 145.0)]
+    assert eval_trigger('customs10_semi_yoy_accel < 0 for 2 releases', today)[0] is False   # 앞 발표 가속 → 한 번 감속만으론 꺼짐
+    _FIX['customs10:semi:10'] = keep
     assert L['L-mem-6']['state'] == NODATA and 'need' in L['L-mem-6']
     assert L['L-ai-2']['state'] == NODATA
     assert L['L-kr-1']['state'] == ON, L['L-kr-1']
@@ -778,6 +801,10 @@ def selftest():
     for k in range(1, 6):
         score_line(ln, s, (dt.date(2026, 3, 2) + dt.timedelta(days=7 * k)).isoformat())
     assert s['state'] == REST and s['hit']['n'] == 6, s
+    assert s['recent'] == [] and s['rest_until']
+    back, _ = run('2026-12-09', doc={'frames': {}, 'lines': [dict(ln, id='L-ai-3', frame='F-x')]},
+                  prev={'lines': {'L-ai-3': dict(s, rest_until='2026-12-01')}}, write=False)
+    assert back['lines']['L-ai-3']['state'] != REST and back['lines']['L-ai-3'].get('recent') == [] and 'rest_until' not in back['lines']['L-ai-3']
     # 시험
     t = fast_test(today)
     v = {x['id']: x for x in t['lines']}
@@ -789,6 +816,8 @@ def selftest():
     f = json.load(open(os.path.join(fd, 'F-mem-cycle.json')))
     assert f['would_break'] and all(s['p'] is None and s['rule'] == '' for s in f['scenarios'])
     frame_score.parse(f['scenarios'][0]['tilt_rule'])
+    k = json.load(open(os.path.join(fd, 'F-kr-flow.json')))
+    assert [x['s'] for x in k['scenarios']] == ['기본', '과열', '공포'] and k['would_break'] == '' and '깨짐 시나리오 없음' in k['note']
     _FIX = None
     print('lines selftest 통과')
 
