@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-10T08:44+09:00",
+ "want_us": "2026-12-09",
+ "line": "수치 관문 08:44: 기대 2026-12-09 — 옛 값 하이일드 OAS(없음)",
+ "rows": [
+  {
+   "series": "시세 풀(미국 일봉)",
+   "want": "2026-12-09",
+   "got": "2026-12-09",
+   "next": "07:40 prices-daily 재시도 → 야후 직접(allow_fetch)",
+   "ok": true
+  },
+  {
+   "series": "VIX(us_vol)",
+   "want": "2026-12-09",
+   "got": "2026-12-09",
+   "next": "18:30 macro-us — 아침은 풍향계 숫자판 야후 일봉 종가",
+   "ok": true
+  },
+  {
+   "series": "미 10년물",
+   "want": "2026-12-09",
+   "got": "2026-12-09",
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": true
+  },
+  {
+   "series": "미 2년물",
+   "want": "2026-12-09",
+   "got": "2026-12-09",
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": true
+  },
+  {
+   "series": "하이일드 OAS",
+   "want": "2026-12-09",
+   "got": null,
+   "next": "다음 영업일 FRED(아침엔 대개 없음 — 확인 중 표기)",
+   "ok": false
+  }
+ ],
+ "pulled": null
+}
