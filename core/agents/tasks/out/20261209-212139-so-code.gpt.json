@@ -1,0 +1,42 @@
+{
+ "id": "20261209-212139-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-212139-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T21:31:50+09:00",
+ "finished": "2026-12-09T21:32:14+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "제공된 diff 앞부분에서 분기 EPS의 산출 방식과 비교 기준, 6-K 날짜의 의미를 바로잡을 필요가 있습니다. 수집기와 서버 작업 정의는 발췌에 없어 실패 처리, 비밀값 노출, 기존 코드 재사용 여부, 실행 한도는 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/radar/code_cards.json · by.BKNG.quarters 및 by.ADBE.quarters의 eps_diluted",
+    "issue": "BKNG의 2025년 3분기 EPS는 3.38, 4분기는 44.18, 다음 분기는 1.36으로 기록돼 주당 기준이 섞였을 가능성이 큽니다. ADBE의 4분기 EPS 3.7799999999999994는 차감으로 산출한 값으로 보입니다. 연간 EPS와 분기 EPS는 가중평균 희석주식수가 달라 단순 차감으로 4분기 EPS를 구하면 공시값과 어긋날 수 있습니다.",
+    "suggest": "4분기 EPS는 실적 발표나 공시에서 분기 기간이 명시된 값을 가져오고, 확인할 수 없으면 비워 두세요. 주식분할 전후 값은 동일한 분할 조정 기준으로 맞춘 뒤 시계열에 넣으세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/code_cards.json · by.ANET.quarters의 2024년·2025년 4분기 net_income",
+    "issue": "두 해 모두 4분기 순손실이 20억 달러를 넘게 기록됩니다. 특히 2025년 4분기는 순손실 25.56억 달러와 희석 EPS +0.75가 같은 행에 있어, 순이익 산출에 범위나 기간이 다른 사실값이 섞였는지 확인이 필요합니다.",
+    "suggest": "두 분기의 순이익을 실적 발표의 연결 손익계산서와 대조하세요. 연간값에서 9개월 누계값을 빼는 경우에는 두 값의 XBRL 태그, 연결·귀속 범위, 통화, 회계연도 시작일이 모두 일치할 때만 계산하세요.",
+    "severity": "high",
+    "confidence": 94
+   },
+   {
+    "where": "core/data/CATALOG.md · radar:code_cards 행 및 core/radar/code_cards.json · by.ARM, by.BABA, by.BHP의 release",
+    "issue": "카탈로그는 release를 최근 실적 8-K(2.02) 날짜로 설명하지만, 세 회사에는 6-K 날짜가 같은 필드에 들어 있습니다. 6-K 양식명만으로는 실적 발표 여부를 판별할 수 없어 화면이나 후속 코드가 일반 공시일을 실적일로 읽을 수 있습니다.",
+    "suggest": "실적 발표로 확인된 날짜만 release에 넣으세요. 일반 6-K 공시일도 필요하면 별도 필드에 저장하고 카탈로그와 화면에 최근 6-K 제출일로 표시하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
