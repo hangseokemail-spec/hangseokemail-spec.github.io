@@ -13,6 +13,7 @@
 | Antigravity | 제미나이 92% 남음 | 일 08:29 | **제미나이 4 계열(Neon·Carbon·Hydrogen·Orchestrator)만** — 긴 자료 읽기·웹 근거·표·PDF 화면·여러 단계 조사. 안의 Claude 몫은 쓰지 않음(클로드는 API) |
 | D Antigravity 안 Claude | 99% 남음(Claude and GPT 줄) | agy usage 'Claude and GPT models' | **비상용** — A·B·API가 모두 막혔을 때만(`compute.py pick`이 그때만 D를 고름, 12/9 05:20 석스님 "거기서 소넷을 쓸 거면 걍 api로"). 정기 일감에 `to: "claude"` 쓰지 않음. 제미나이 모델 고르기는 `core/agents/tasks/MODELS.md` |
 | 서버 Claude API | 12월 22달러/400 | 매달 1일 | 반복 틀 일은 여기로 — 아래 예산판 |
+- **12/9 14:53 석스님 — API를 구조로 쓴다**: "b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로 쓰자..이거 말고도 구조적으로 api를 쓰면 편한곳에는 api로 가자". ① 코드 일감은 B 먼저, B가 한도에 닿으면 서버 **API 실행기**(`api-exec`, `core/tools/api_exec.py`)가 이어받음(예산판 agent_exec 120달러/달). ② **정해진 시각에 서버에서 도는 글 일**(카드 뽑기·분류·요약·한글 풀이·검토 초안·문서 점검)은 세션 예약보다 `core/tools/claude_api.py`(배치·캐싱)가 기본 — 새 반복 일을 만들 때 '세션이어야 하는 까닭'(웹 검색·여러 저장소 판단·석스님 대화)이 없으면 API로 만든다. 판단·최종 편집·석스님 대화는 그대로 세션(A).
 - 리셋 뒤에도 원칙은 같다: A는 판단·대화, 나머지는 B·제미나이·D·API·서버 코드. 계기판 `python3 core/tools/compute.py status`.
 
 ## 다른 두 상위 모델을 동료로 (12/9 05:17) · 주특기 (05:20)
