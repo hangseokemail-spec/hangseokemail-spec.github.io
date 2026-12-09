@@ -1,0 +1,126 @@
+{
+ "id": "20261209-155739-so-plan",
+ "to": "gemini",
+ "title": "두 번째 시각(plan) 20261209-155739-so-plan",
+ "model": "agy:gemini-pro-orchestrator",
+ "route": "cli",
+ "note": null,
+ "kind": "plan",
+ "job": "plan_review",
+ "slot": "alt",
+ "target": "gemini:orchestrator",
+ "seat": "gemini:orchestrator",
+ "started": "2026-12-09T16:02:23+09:00",
+ "finished": "2026-12-09T16:04:34+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "점(지표)을 선(고리)과 면(판)으로 잇는 방향과 '바뀐 날만 해석' 원칙은 실용적이지만, 단방향(약세) 편향·채터링·부호 모호성·중복 계상·채점 시간축 충돌 등 실행 단계에서 오경보와 왜곡을 부를 설계 구멍이 여럿 있다.",
+  "items": [
+   {
+    "type": "빠진 것",
+    "where": "core/thesis/lines.json — frames.F-mem-cycle, frames.F-ai-capex 및 L-mem-1~L-mem-6, L-ai-1~L-ai-4의 trigger",
+    "issue": "두 판 모두 '강세' 시나리오를 두고도 소속 고리 10개의 trigger가 전부 약화·하락 조건뿐이라 강세 시나리오를 양(+)의 신호로 켤 수 없고, '꺼짐'이 중립인지 반전인지 구분되지 않는다. 또한 F-ai-capex 강세 문구에 적힌 'GPU 대여값'은 대응 고리 자체가 없다.",
+    "suggest": "고리 상태를 3상태(강세/중립/약세)로 확장하거나 trigger_up/trigger_down을 분리해 각 고리가 어느 시나리오를 지지·반증하는지 명시한다. F-ai-capex 강세 문구의 GPU 대여값은 고리를 추가하거나 문구에서 뺀다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "type": "빠진 것",
+    "where": "core/thesis/LINES.md 1절(trigger)·2절 2·4번, core/thesis/lines.json — L-kr-4 및 임계값 trigger 전반",
+    "issue": "모든 trigger가 단일 경계값(< -10, < 1.0, > 90)이라 경계 부근에서 미세 진동할 때마다 '바뀐 날'로 잡혀 매일 브리프 Front에 거짓 알림이 반복된다. 특히 L-kr-4의 'flow5d_rank <= 3'은 특정 테마에 묶여 있지 않아 매 영업일 어떤 3개 ETF에 대해 항상 참이 되므로 단일 고리의 이진 켜짐/꺼짐 스키마와 충돌한다.",
+    "suggest": "켜짐·꺼짐에 히스테리시스(예: 켜짐 < -10%, 꺼짐 > -5%)와 최소 유지기간(min_hold) 또는 쿨다운을 의무 칸으로 추가한다. L-kr-4는 고정 감시 테마 집합을 두거나 '전주 대비 순위 급등+임계 유입액 초과' 같은 이벤트 조건으로 바꾼다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "type": "빠진 것",
+    "where": "core/thesis/LINES.md 2절 5번(채점·쉬는 고리), core/thesis/lines.json — L-mem-4·L-mem-5·L-ai-2·L-ai-3의 to 칸",
+    "issue": "to 칸에 풀 계열 키와 자연어('AI 축 깨짐(논리 카드)', '다음 실적 매출 서프라이즈')가 섞여 있어 lines.py가 자동 채점할 수 없다. 또한 '따라왔다'의 수치 판정식과 연속 점등 시 중복 구간(overlapping window) 처리 기준이 없고, 분기 시차 고리(lag 1~2분기)에 '6주 연속 반대 → 쉬는 고리'를 적용하면 같은 분기 오답을 6주 중복 계상하거나 반대로 1.5년간 작동하지 않는 모순이 생긴다.",
+    "suggest": "모든 고리에 기계 판독용 to_series와 hit_rule(예: lag 종료 시점 수익률 부호·임계치)을 별도 필드로 분리하고, 퇴출 기준은 '6주' 고정 대신 '비중복(non-overlapping) 독립 이벤트 N회 연속 오답'으로 시간축을 맞춘다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "type": "빠진 것",
+    "where": "core/thesis/LINES.md 1절(sign), core/thesis/lines.json — L-mem-1·L-kr-1·L-kr-3",
+    "issue": "sign의 의미가 고리마다 섞여 있다. L-mem-1(sign: '+')은 원계열 간 양의 상관(trigger 켜짐 → to 하락)을 뜻하지만, L-kr-1(sign: '+')은 trigger 켜짐 → to 상승(역발상)을 뜻해 코드가 trigger 점등 시 기대 방향을 일관되게 해석할 수 없다. 특히 L-kr-3은 음수 조건(basis < 0)과 양수 조건(OI 증가)이 섞여 있고 why도 '하락 베팅이 쌓인다'까지만 적어 놓아 sign: '+'가 역발상 반등인지 추세추종인지 모호하다.",
+    "suggest": "sign을 '원계열 상관' 대신 'expected_to_dir_on_trigger(+/-)'로 재정의해 trigger가 켜졌을 때 to의 기대 방향을 단일 의미로 통일한다. L-kr-3의 why에는 역발상 반등 기전(숏커버·극단 쏠림 해소 등)을 명시하거나 추세 신호라면 방향과 F-kr-flow 공포 시나리오를 맞춘다.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "type": "빠진 것",
+    "where": "core/thesis/LINES.md 1절(state)·2절 3번, core/thesis/lines.json — need가 붙은 7개 고리",
+    "issue": "14개 중 7개가 아직 미수집(자료 없음) 상태인데, 판(면) 점수 계산에서 결측 고리를 꺼짐(0)으로 처리하면 거짓 안심을 만들고 분모에서 제외하면 남은 1~2개 고리가 판 전체를 과도하게 흔든다. 또한 일·10일·월·분기 혼합 주기에서 갱신 지연(stale) 만료 기준과 관세청 잠정치→확정치 수정 시 소급 이벤트 발생 여부가 비어 있다.",
+    "suggest": "판 출력에 유효 커버리지(예: 유효 3/6)와 최소 커버리지 미달 시 '판정 보류' 규칙을 추가한다. 고리마다 stale_after(갱신 만료 일수)를 두고, 확정치 수정은 as_of 스냅샷 기준으로만 평가해 과거 알람이 뒤늦게 울리지 않게 막는다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "type": "위험",
+    "where": "core/thesis/LINES.md 2절 4번, core/thesis/lines.json — F-mem-cycle(L-mem-1~L-mem-6)",
+    "issue": "가장 강한 반대 논리: F-mem-cycle의 6개 고리가 범용 DRAM(현물·PC 칩·대만 범용사·중국 비중)에 치우쳐 있고 HBM·고부가 서버 수요를 직접 재는 축이 빠져 있다. 게다가 L-mem-3→L-mem-1→L-mem-2는 같은 RDIMM 현물가를 공유하는 연쇄 구조라 범용 현물만 흔들려도 고리 3~4개가 한꺼번에 켜지며(삼중 계상), 이 결과가 매일 Front 브리프와 자산관리사 PLEDGE 점검으로 직결되면 바쁜 교사 투자자가 구조적 흐름 속에서 과잉 반응할 위험이 크다.",
+    "suggest": "F-mem-cycle에 HBM/고대역폭·선단 메모리 수요를 대리하는 축을 최소 1개 편입하고(없으면 판 이름과 범위를 '범용 메모리 사이클'로 좁힘), 연쇄 관계인 L-mem-1·2·3은 독립 투표가 아니라 단일 '가격 채널' 내 1·2·3단계 진행도로 합산한다.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "type": "위험",
+    "where": "core/thesis/LINES.md 2절 4번, core/thesis/lines.json — F-kr-flow, L-ai-2, L-ai-3",
+    "issue": "1~4주 단기 수급·파생 신호(F-kr-flow)가 1~2분기 구조 테제(F-ai-capex)와 같은 매일 Front 브리프 경로에 섞이면 장중 대응이 어려운 교사에게 단기 소음과 잦은 매매 충동만 키운다. 또한 L-ai-3은 from에 '오라클 CDS'를 적어 두고 실제 trigger는 에너지·소비재 비중이 큰 미국 전체 하이일드 스프레드(BAMLH0A0HYM2)를 써서 AI와 무관한 신용 충격에 오경보를 내며, L-ai-2의 SEC 공시 기반 지표는 실적발표보다 4~6주 늦어 선행 경보가 아닌 후행 경보가 될 위험이 있다.",
+    "suggest": "고리·판에 시계(horizon: 구조/분기 vs 단기/주간)를 붙여 단기 수급 고리는 자산관리사 PLEDGE 점검 및 구조 테제 요약과 물리적으로 분리한다. L-ai-3은 기술/통신 업종 신용 스프레드나 AI 인프라 발행사 지표가 확보될 때까지 보조(참고) 등급으로 낮추고, L-ai-2는 10-Q 대신 실적발표 직후 컨센서스·보도자료 집계 시점을 쓰도록 소스를 재검토한다.",
+    "severity": "high",
+    "confidence": 84
+   },
+   {
+    "type": "위험",
+    "where": "core/thesis/LINES.md 2절 5번·3절(과거 값 1년 미만이면 test: 대기)",
+    "issue": "월간·분기 시차 고리에서 1년치 과거 값은 독립 관측치가 1~4회에 불과하고, 일간 극단치 고리(VKOSPI 90백분위)도 1년 내 실제 스트레스 구간은 1~2번뿐이다. 이 소표본으로 산출한 hit(예: 3/4, 75%)을 그대로 노출하면 통계적 과신(소표본 착시)을 부르거나 정상 고리를 조기 폐기할 위험이 크다.",
+    "suggest": "hit 백분율 표기와 자동 퇴출은 '최소 1년'이 아니라 '비중복 트리거 발생 횟수 최소 N회(예: 일간 10회, 월·분기 6~8회 또는 최소 1개 완전 사이클)' 충족 시에만 활성화하고, 그 전까지는 '표본 부족(n=2)'으로만 표시한다.",
+    "severity": "mid",
+    "confidence": 86
+   },
+   {
+    "type": "더 나은 길",
+    "where": "core/thesis/LINES.md 1절(trigger), core/thesis/lines.json — trigger 문자열 전반",
+    "issue": "trigger 문자열에 chg4w, pctl252뿐 아니라 영어 구문('for 2 releases'), 논리 연산('&'), 풀에 없는 임시 파생명(spot_contract_ratio, customs10_semi_yoy_accel, flow5d_rank)이 뒤섞여 커스텀 문자열 파서를 키우는 구조다. 조건이 늘수록 frame_score.py와 lines.py가 취약해진다.",
+    "suggest": "비율·가속도·백분위·순위는 이미 있는 core/factors/ 파이프라인에서 표준 계열로 먼저 계산해 풀에 올리고, lines.json의 trigger는 파서 없이 바로 평가되는 작은 JSON 조건 객체(예: {\"all\": [{\"key\": ..., \"op\": \"<\", \"on\": -10, \"off\": -5, \"consecutive\": 2}]})로 단순화한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "type": "더 나은 길",
+    "where": "core/thesis/LINES.md 1절(rival)·2절 4번, core/thesis/lines.json — need 7개 항목 및 rival 문구",
+    "issue": "절반이 미수집(need)인 14개 고리를 한 번에 본 사전으로 운영하면 빈 칸 처리와 예외 대응에 개발력이 분산된다. 또 매번 똑같은 정적 rival 한 줄을 브리프에 반복 노출하면 독자가 금세 무시(배너 맹시)하게 된다.",
+    "suggest": "lines.json을 즉시 가동·백테스트 가능한 active(5~7개)와 수집 대기 backlog로 분리해 먼저 2~4주 파이프라인을 검증한다. rival에는 이미 풀에 있는 대조 지표 키(rival_check, 예: L-kr-1의 환율·HY, L-mem-4의 물량·환율)를 연결해 코드가 매번 '맞수 가설 + 현재 대조 수치'를 토큰 0으로 함께 찍게 바꾼다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "type": "차용 아이디어",
+    "where": "core/thesis/LINES.md 1절·2절 3번, core/thesis/lines.json — frames·lines 구조",
+    "issue": "현재는 고리가 한 방향 경보만 울리고 rival은 문장으로만 남아 있어, 여러 시나리오 중 무엇이 진짜로 기각되는지 한눈에 드러나지 않는다.",
+    "suggest": "CIA 정보분석 방법론인 경쟁 가설 분석(ACH, Richards Heuer 'Psychology of Intelligence Analysis')을 차용해, 각 고리에 시나리오별 적합도 행렬(예: votes: {\"기본\": 0, \"강세\": -1, \"깨짐\": +1})과 변별력(diagnosticity: 높음/보통)을 부여한다. 브리프와 석코노미는 '지지 근거 나열' 대신 '어느 시나리오가 이번에 모순(-)을 맞았는지' 중심으로 요약한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "type": "차용 아이디어",
+    "where": "core/thesis/LINES.md 2절 3·4번, core/thesis/lines.json — F-mem-cycle·F-ai-capex 집계",
+    "issue": "같은 종류의 지표가 연쇄로 켜질 때 중복 계상되고, 단발성 튐에도 판이 흔들려 자산관리사 점검이 과민해질 수 있다.",
+    "suggest": "미국 컨퍼런스보드 경기선행지수(The Conference Board LEI)의 전환점 판정 기준인 '3Ds 규칙(Depth·Duration·Diffusion)'을 차용한다. 판 안의 고리를 독립 채널(예: 가격·실물출하·시장반응)로 묶고, 깊이(임계 돌파)+지속성(연속 유지)+확산(서로 다른 2개 이상 채널 동시 점등)이 모두 충족될 때만 판의 시나리오 전환 경보나 PLEDGE 점검을 발동한다.",
+    "severity": "high",
+    "confidence": 87
+   },
+   {
+    "type": "차용 아이디어",
+    "where": "core/thesis/LINES.md 2절 3·4·5번(판 기울기 계산·석코노미·채점)",
+    "issue": "고리의 이진 켜짐/꺼짐만으로는 변화의 강도(예: -10.1% vs -35%)가 버려지고, 단순 적중률(hit)은 극단적 확신이나 애매한 신호의 품질 차이를 구분하지 못한다.",
+    "suggest": "Philip Tetlock의 Good Judgment Project(Superforecasting)와 예측 플랫폼 Metaculus의 '기준율 기반 점진적 확률 갱신 + Brier Score' 방식을 경량 차용한다. 각 고리를 0~1 강도(또는 소폭 가중치 증감)로 환산해 토요일 석코노미에 '지난주 대비 시나리오 비중 변화와 고리별 기여도(예: 깨짐 20%→32%, +12%p)'를 코드로 기록하고, 장기 채점도 단순 hit 외에 예측 보정 점수(Brier Score)를 병행한다.",
+    "severity": "mid",
+    "confidence": 80
+   }
+  ]
+ }
+}
