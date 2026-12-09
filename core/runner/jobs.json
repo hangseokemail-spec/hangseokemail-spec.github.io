@@ -3420,7 +3420,8 @@
      "core/ops/runner_log.jsonl",
      "core/ops/runner_status.json"
     ],
-    "message": "서버 실행기 기록 {kst_date}"
+    "message": "서버 실행기 기록 {kst_date}",
+    "always": true
    },
    "note": "하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
    "need_1201": "-",

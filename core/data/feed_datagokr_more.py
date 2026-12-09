@@ -441,19 +441,65 @@ def deriv_day(fapi, oapi, d):
     if oapi:
         opt = oapi.pages(max_pages=15, basDt=ds)
         res['opt_ok'] = opt is not None
-        c = p = 0.0
-        for i in opt or []:
-            nm = _nm(i)
-            if not _is_k200(nm):
-                continue
-            v = num(pick(i, 'trqu', 'trdVol')) or 0
-            cp = str(i.get('rghtTpNm') or i.get('optnTpNm') or i.get('cpTp') or '')
-            if re.search(r'콜|CALL', cp, re.I) or (not cp and re.search(r'(^|\s)C(\s|\d|$)|콜|\bCALL\b', nm, re.I)):
-                c += v
-            elif re.search(r'풋|PUT', cp, re.I) or (not cp and re.search(r'(^|\s)P(\s|\d|$)|풋|\bPUT\b', nm, re.I)):
-                p += v
-        res['pc_vol'] = round(p / c, 3) if c > 0 and p > 0 else None   # 한쪽만 읽히면 비율을 안 씀
+        res['pc_vol'] = opt_pc(opt)   # 한쪽만 읽히면 비율을 안 씀
     return res
+
+
+def opt_pc(opt):
+    """옵션 한 날 줄들 → 코스피200 풋÷콜 거래량(한쪽만 읽히면 None)."""
+    c = p = 0.0
+    for i in opt or []:
+        nm = _nm(i)
+        if not _is_k200(nm):
+            continue
+        v = num(pick(i, 'trqu', 'trdVol')) or 0
+        cp = str(i.get('rghtTpNm') or i.get('optnTpNm') or i.get('cpTp') or '')
+        if re.search(r'콜|CALL', cp, re.I) or (not cp and re.search(r'(^|\s)C(\s|\d|$)|콜|\bCALL\b', nm, re.I)):
+            c += v
+        elif re.search(r'풋|PUT', cp, re.I) or (not cp and re.search(r'(^|\s)P(\s|\d|$)|풋|\bPUT\b', nm, re.I)):
+            p += v
+    return round(p / c, 3) if c > 0 and p > 0 else None
+
+
+OPT_BF_STEP = 20        # 회차마다 거꾸로 채우는 영업일(12/9 1920 수신기 판정 — '최근 5영업일' 제한 풂)
+OPT_BF_YEARS = 3        # 백필 바닥(지수 3년과 같게 — VKOSPI 3년 백분위와 나란히)
+OPT_BF_MAXERR = 2       # 시간 초과·오류가 이만큼 이어지면 그 회차는 멈추고 다음 회차에 이어 받음
+
+
+def opt_backfill(oapi, st, kt, errs, start):
+    """옵션 풋콜을 커서(st['opt_bf_cursor'])부터 과거로 OPT_BF_STEP 영업일씩 채운다. 실패한 날은 커서를 넘기지 않는다."""
+    floor = start - dt.timedelta(days=365 * OPT_BF_YEARS)
+    if st.get('opt_bf_done'):
+        return [], {'opt_bf_end': st.get('opt_bf_cursor'), 'opt_bf_done': True}
+    cur = dt.date.fromisoformat(st['opt_bf_cursor']) if st.get('opt_bf_cursor') else start
+    rows, bdays, streak, stopped, gap = [], 0, 0, None, False
+    d = cur
+    while bdays < OPT_BF_STEP:
+        d -= dt.timedelta(days=1)
+        if d < floor:
+            if not gap:
+                st['opt_bf_done'] = True
+            break
+        if d.weekday() >= 5:
+            continue
+        bdays += 1
+        opt = oapi.pages(max_pages=15, basDt=d.strftime('%Y%m%d'))
+        if opt is None:
+            streak += 1
+            gap = True   # 빈 날이 생기면 이번 회차엔 커서를 더 옮기지 않음(다음 회차에 그날부터 다시)
+            if streak >= OPT_BF_MAXERR:
+                stopped = 'opt 백필: 오류 연속 %d번 — %s에서 멈춤, 다음 회차에 이어 받음' % (streak, d.isoformat())
+                errs.append(stopped + ' · ' + (oapi.errors[-1] if oapi.errors else '')[:80])
+                break
+            continue
+        streak = 0
+        v = opt_pc(opt)
+        if v is not None:
+            rows.append({'date': d.isoformat(), 'value': v, 'known_at': kt})
+        if not gap:
+            st['opt_bf_cursor'] = d.isoformat()   # 성공한(또는 휴장 0줄) 날까지만 커서를 옮김
+    return rows, {'opt_bf_end': st.get('opt_bf_cursor'), 'opt_bf_rows': len(rows), 'opt_bf_done': bool(st.get('opt_bf_done')),
+                  'opt_bf_stopped': bool(stopped)}
 
 
 def do_deriv(errs, specs, idx):
@@ -472,7 +518,7 @@ def do_deriv(errs, specs, idx):
         d -= dt.timedelta(days=1)
         if d.weekday() >= 5 or d.isoformat() in done:
             continue
-        r = deriv_day(fapi, oapi if use_opt and opt_days < 5 else None, d)
+        r = deriv_day(fapi, oapi if use_opt else None, d)
         if r is None:
             if not fapi.fixed:
                 errs.append('deriv: ' + (fapi.errors[-1] if fapi.errors else '실패'))
@@ -504,6 +550,15 @@ def do_deriv(errs, specs, idx):
         else:
             fails += 1
         st['oi_key'], st['fut_name'] = r.get('oi_key'), r.get('fut_name')
+    bf = {}
+    if use_opt and oapi.fixed:   # 옵션 백필: 최근 창 밖(그 앞)부터 회차마다 20영업일씩 거꾸로
+        st.setdefault('opt_bf_cursor', (today - dt.timedelta(days=back)).isoformat())
+        try:
+            more, bf = opt_backfill(oapi, st, kt, errs, today)
+            have = {x['date'] for x in pc}
+            pc += [x for x in more if x['date'] not in have]
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'opt 백필: {type(e).__name__}'[:80])
     reg = dict(src='datagokr', freq='일', axis=['kr', 'sentiment'], history='20영업일 백필(12/9)')
     if basis:
         n += put('krx_deriv:k200f_basis', basis, unit='pt', note=f'코스피200 최근월 선물 − 현물(콘탱고 +·백워데이션 −) — {SRC_FSC}', **reg)
@@ -516,7 +571,7 @@ def do_deriv(errs, specs, idx):
         st['backfilled'] = True
     state('deriv', st)
     return n, {'days': days, 'opt_days': opt_days, 'fut_ok': fapi.fixed is not None, 'opt_ok': oapi.fixed is not None,
-               'oi_key': st.get('oi_key'), 'incomplete_days': fails}
+               'oi_key': st.get('oi_key'), 'incomplete_days': fails, **bf}
 
 
 # ---------------------------------------------------------------- 배당
