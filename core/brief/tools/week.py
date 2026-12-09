@@ -357,6 +357,46 @@ def indepth_first(sat):
     return sorted(its, key=lambda x: (x.get('rank') or 9, x.get('day') or ''))
 
 
+def rank_shadow(ledger, ds, top=10):
+    """석코노미 week 순위 그림자(전략실 판정 12/9 19:00 1-5, M1~M4용) — 그 주 사건·리포트 카드를 옛 순서(score+impact)와
+    imp_weights.blend('seokonomy', 옛, I)로 한 번씩 줄 세워 순위만 남긴다. 지면 영향 없음(week.json 비공개 칸, 공개 표엔 숫자만).
+    I는 장부 digest/day/<날짜>/imp.json(importance compute·preempt 소급)을 붙인다 — 없으면 그 카드는 옛 점수 그대로(blend가 I 없으면 옛 값)."""
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+        import imp_weights
+        import importance as IM
+        import rules
+    except Exception as e:  # noqa: BLE001
+        return {'ok': False, 'why': f'불러오기 실패: {type(e).__name__}'}
+    cards, seen = [], set()
+    for d in ds:
+        cs = [c for c in cards_of(ledger, [d]) if c.get('type', 'event') in ('event', 'report') and c.get('event_id')]
+        try:
+            IM.attach(cs, IM.load_day(d.isoformat(), ledger))
+        except Exception:  # noqa: BLE001
+            pass
+        for c in cs:
+            if c['event_id'] not in seen:
+                seen.add(c['event_id'])
+                cards.append(c)
+
+    def old(c):
+        try:
+            return float(c.get('score') or 0) + float(rules.impact(c) or 0)
+        except Exception:  # noqa: BLE001
+            return float(c.get('score') or 0)
+
+    def new(c):
+        return imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None)   # date=None — 적용일과 상관없이 그림자 셈
+    a = [c['event_id'] for c in sorted(cards, key=lambda c: (-new(c), c['event_id']))]
+    b = [c['event_id'] for c in sorted(cards, key=lambda c: (-old(c), c['event_id']))]
+    w = imp_weights.load('seokonomy')
+    return {'ok': True, 'cards': len(cards), 'scored': sum(1 for c in cards if imp_weights.imp_of(c) is not None),
+            'weights': {'impact': w.get('impact'), 'preempt': w.get('preempt')}, 'applied': imp_weights.applies('seokonomy', ds[-1].isoformat()),
+            'new_top': a[:top * 2], 'old_top': b[:top * 2], 'same_top10': len(set(a[:top]) & set(b[:top])),
+            'moved_in': [x for x in a[:top] if x not in b[:top]]}
+
+
 def build(ledger, sat, mode, now):
     ds = days(sat, mode)
     asof = asof_for(sat, mode, now)
@@ -390,12 +430,14 @@ def build(ledger, sat, mode, now):
         'numbers': nums, 'report_tally': dict(t_now, vs_prev=tally_delta(t_now, t_prev)),
         'delta': delta, 'ifthen_fired': fired, 'wrong_preds': wrong,
         'indepth_first': indepth_first(sat) if mode != 'mid' else [],
+        'rank_shadow': rank_shadow(ledger, ds) if mode != 'mid' else None,   # 12/9 판정 1-5 — 순위만, 지면 영향 없음
     }
     tables = {
         'v': 1, 'sat': sat.isoformat(), 'mode': mode, 'asof': asof, 'made': week['made'], 'range': week['range'],
         'numbers': nums, 'report_tally': {k: week['report_tally'][k] for k in ('n', 'brokers', 'by_cls', 'by_grade', 'sectors', 'target_up', 'target_down', 'target_net', 'vs_prev')},
         'delta': delta, 'ifthen_fired': [{k: r[k] for k in ('ed', 'kind', 'series', 'op', 'value', 'by', 'now', 'fired')} for r in fired],
         'wrong_preds': len(wrong), 'f13': week['f13'],
+        'rank_shadow': {k: (week['rank_shadow'] or {}).get(k) for k in ('cards', 'scored', 'same_top10', 'applied')} if week.get('rank_shadow') else None,   # 공개 — 숫자만
     }
     return week, tables
 
@@ -483,6 +525,13 @@ def selftest():
                 os.rmdir(cd)
             except OSError:
                 pass
+    # 12/9 판정 1-5: 석코노미 week 순위 그림자 — 숫자만 공개 표, id는 비공개 week에만
+    rs = week['rank_shadow']
+    assert rs['ok'] and rs['cards'] == 3 and set(rs['old_top']) == {'card:report:a', 'card:report:b', 'news:x'}, rs
+    assert set(tables['rank_shadow']) == {'cards', 'scored', 'same_top10', 'applied'} and 'card:' not in json.dumps(tables['rank_shadow'])
+    jsave(os.path.join(d, 'imp.json'), {'cards': {'news:x': {'I': 99.0}}})
+    rs2 = rank_shadow(L, [dt.date(2026, 12, 10)])
+    assert rs2['scored'] == 1 and rs2['new_top'][0] == 'news:x', rs2           # I 높은 카드가 30:70 순위에서 앞으로
     print('week selftest 통과 —', L)
 
 
