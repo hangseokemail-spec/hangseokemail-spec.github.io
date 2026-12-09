@@ -1,0 +1,78 @@
+{
+ "id": "20261210-so-customs10",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-so-customs10",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-10T08:48:58+09:00",
+ "finished": "2026-12-10T08:52:19+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "배당 전체 스트리밍으로 메모리 병목을 줄이고 관세청 가로형 응답을 앵커 숫자로 검증해 매핑하는 방향은 타당하다. 다만 배당 API 빈 응답 시 조용한 성공 처리, 관세청 부분 매핑의 영구 고정·백필 완료 오판, append-only 파일의 정정/중단 취약점을 고칠 필요가 있다.",
+  "items": [
+   {
+    "where": "core/data/feed_datagokr_more.py:do_div (total 판정 및 got < total 분기)",
+    "issue": "첫 쪽 응답이 빈 목록({'items': [], 'total': 0})이거나 total 필드가 빠져 0으로 떨어지면 if not r:을 통과해 elif로 진입한 뒤 got < total(0 < 0 또는 1000 < 0)이 거짓이 되어 오류 없이 st['full_total']=0, st['full_at']=today로 조용히 덮어쓴다.",
+    "suggest": "if not r or total <= 0:에서 실패(bad=1, errs 추가)로 분기하고, 루프 뒤에도 if got == 0 or got < total:일 때 실패로 처리해 full_total을 갱신하지 않는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:wide_map / customs10 (st['wide_map'] 저장 및 backfilled 설정)",
+    "issue": "wide_map은 total만 맞고 핵심 품목인 semi 등이 매칭 실패해도 scale이 있으면 부분 딕셔너리 mp를 반환한다. customs10은 if mp:만으로 이를 st['wide_map']에 영구 저장하고 wide and st.get('wide_map') and not span_errs로 st['backfilled']=True까지 설정해, 이후 실행에서 semi 없이 고정된다.",
+    "suggest": "st['wide_map'] 저장과 backfilled=True 조건 전에 필수 품목({'total', 'semi'} <= set(mp)) 포함 여부를 확인해 미충족 시 매핑을 캐시하지 않는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:wide_map (두 번째 앵커 누락 처리)",
+    "issue": "두 번째 기준 구간(('2026-11', '20'))이 rows에 없으면 if not y: why.append(...); continue로 건너뛴 뒤에도 첫 번째 구간 결과만으로 (mp, scale, why)를 그대로 반환해 2차 교차 검증 없이 매핑이 확정된다.",
+    "suggest": "CUS_ANCHOR의 모든 앵커에서 검증이 수행되었는지(예: 확인된 앵커 수 == len(CUS_ANCHOR)) 체크해 하나라도 빠지면 ({}, None, why)를 반환한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:do_div (rows.jsonl append-only 및 json.loads)",
+    "issue": "월요일 정정분 재수집이 append('a')와 해시 중복 제거 방식이라 ① A→B→A로 원복된 정정분은 A 해시가 이미 seen에 있어 재기록되지 않아 잘못된 B가 끝에 남아 우선 적용되고, ② 취소(0원/삭제)는 기존 줄이 남고 if code and v and d:가 0을 건너뛰어 지워지지 않으며, ③ 쓰기 중 타임아웃·OOM으로 줄이 잘리면 다음 실행에서 예외 처리 없는 json.loads(ln)가 영구 실패한다.",
+    "suggest": "전체 재수집(fetched) 시 임시 파일(rows.jsonl.tmp)에 전체 스냅샷을 쓴 뒤 got >= total일 때만 os.replace로 원자적 교체하고, 새·이전 해시 집합 비교(new_seen != seen)로 변경 여부를 판단해 계열을 갱신한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:wide_rows (out[(ym, per)] 대입)",
+    "issue": "같은 (ym, per) 키가 여러 줄 들어와도(수출·수입 구분 행, 겹치는 구간 등) 세로형과 달리 clash 검사 없이 마지막 줄이 앞선 값을 조용히 덮어쓴다.",
+    "suggest": "이미 out에 있는 (ym, per) 키에 다른 값 딕셔너리가 들어오면 clash를 집계해 errs에 남기거나, 수출 행 구분 필드가 있는지 확인해 필터링한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:wide_period",
+    "issue": "nums[-1][-2:] 추출과 현재 배치 allv 기준 <= {1, 2, 3} 판정은 ① 월간 priodDt가 YYYYMM(예: 202610·202611) 형태면 월 숫자를 일자로 오독해 10월은 '10'으로 오분류하고 나머지 월은 버리며, ② 증분 실행에서 끝 두 자리가 1~3인 단일 날짜(예: 01)만 들어오면 {1} <= {1, 2, 3}가 참이 되어 '10'으로 오분류될 수 있다.",
+    "suggest": "6자리 YYYYMM 등 숫자 길이를 먼저 구분하고, 1/2/3 코드 판정은 실제 1~3 코드 형식(한 자리 숫자 등)이거나 전체 백필에서 확인된 priodDt 형식을 상태에 고정해 쓰도록 바꾼다.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:do_div (월요일 재수집 건너뜀 조건)",
+    "issue": "today.weekday() or st.get('full_at') == today.isoformat()는 월요일(0)에만 정정분 재수집을 허용하므로, 월요일 실행이 실패하거나 빠지면 화요일부터 건너뛰어 다음 주 월요일까지 정정 반영이 미뤄진다.",
+    "suggest": "full_at이 있고 (today - dt.date.fromisoformat(st['full_at'])).days < 7인 경우에만 건너뛰게 바꾸면 월요일 실패 시 다음 날 자동 재시도된다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py:customs10 (st['last_key'] 첫 회차 초기화)",
+    "issue": "첫 백필에서 최신 구간 수신이 실패(span_errs > 0)해 과거 연월까지만 calc가 계산되어도 st['last_key']가 그 과거 키로 저장된다. 이후 백필이 완료되는 회차에서 last_key != key가 되어 이미 지난 발표의 알림 카드가 생성될 수 있다.",
+    "suggest": "backfilled 갱신 전 was_backfilled = bool(st.get('backfilled'))를 기록해 두고, not was_backfilled인 회차에서는 backfilled가 True가 되었을 때만 st['last_key'] = key를 저장하고 card()는 호출하지 않는다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
