@@ -8,26 +8,59 @@
  "sector": "금융",
  "fact": [
   "연준(미 연방준비제도)은 미국 12/9(한국 12/10 새벽) 기준금리를 한 단계 올렸다. 9월에 이은 올해 두 번째 인상이다. 회의 전 시장이 매긴 이 인상 확률은 ⟦card:cl:2026-12-10:fomc-hike-priced#1⟧이었고, 폭스비즈니스는 표결을 만장일치로 전했다.",
-  "관건이던 점도표(위원들이 각자 적어 낸 앞으로의 금리 전망)는 내년 말 금리 중간값을 지금보다 두 번 더 올린 수준으로 그렸다. 회의 전 시장은 한 번 더 올리는 수준(⟦card:cl:2026-12-10:fomc-hike-priced#3⟧)을 예상했다. 함께 낸 경제 전망에서 내년 근원 PCE 물가(식품·에너지를 뺀 개인소비지출 물가) 전망도 9월보다 올라갔다.",
+  "관건이던 점도표(위원들이 각자 적어 낸 앞으로의 금리 전망)는 내년 말 금리 중간값을 지금보다 두 번 더 올린 수준으로 그렸다. 회의 전 시장은 한 번 더 올리는 수준(⟦card:cl:2026-12-10:fomc-hike-priced#3⟧)을 예상했다. 함께 낸 경제 전망에서 내년 근원 PCE(개인소비지출 물가, 식품·에너지 제외) 전망도 9월보다 올라갔다.",
   "워시 의장은 회견에서 이번 조치가 물가를 제때 목표로 되돌리는 데 도움이 된다고 했고, 물가를 '가장 역진적이고 불공평한 부담'이라고 불렀다. 트럼프 대통령이 보좌관 나탈리 하프의 이메일과 공개 서한으로 인하를 요구한 직후였지만 연준은 반대로 갔다.",
   "시장은 매파(긴축 선호) 신호로 받아들였다. 12/9 S&P 500은 ⟦spx|d1|pct1⟧, 나스닥 100은 ⟦ndx|d1|pct1⟧ 움직였다. 미 10년물 금리는 하루 ⟦us10y|d1|bp⟧ 바뀌어 ⟦us10y|last|num2⟧로 마감했다."
  ],
  "numrow": [
-  {"label": "S&P 500 12/9 하루", "tok": "⟦spx|d1|pct1⟧"},
-  {"label": "미 10년물 12/9 하루", "tok": "⟦us10y|d1|bp⟧"},
-  {"label": "미 2년물 하루", "tok": "⟦us2y|d1|bp⟧"},
-  {"label": "달러 지수 12/9 하루", "tok": "⟦dxy|d1|pct1⟧"}
+  {
+   "label": "S&P 500 12/9 하루",
+   "tok": "⟦spx|d1|pct1⟧"
+  },
+  {
+   "label": "미 10년물 12/9 하루",
+   "tok": "⟦us10y|d1|bp⟧"
+  },
+  {
+   "label": "미 5년물 12/9 하루",
+   "tok": "⟦us5y|d1|bp⟧"
+  },
+  {
+   "label": "달러 지수 12/9 하루",
+   "tok": "⟦dxy|d1|pct1⟧"
+  }
  ],
  "meaning": "이번 FOMC(연방공개시장위원회)의 뉴스는 인상 자체가 아니다. 금리를 올리는 시기가 '한 번 더' 길어졌다는 점이다.\n\n인상은 시장이 ⟦card:cl:2026-12-10:fomc-hike-priced#1⟧ 확률로 이미 값을 매겨 둔 일이었다. 새로운 것은 점도표다. 시장은 내년에 한 번 더 올리고 멈추는 그림을 기대했는데, 위원들은 두 번을 적었다. 금리의 꼭대기가 더 높고, 더 늦게 온다는 뜻이다. 내년 근원 물가 전망을 함께 올린 데서 까닭이 보인다. 연준은 물가가 생각보다 덜 내려온다고 본다.\n\n이게 왜 중요한가. 첫째, AI 대형주가 투자 정점론과 신용 걱정으로 이미 흔들리고 있다(오늘 2·3위). 금리가 오래 높게 머물면 먼 미래 이익에 기대는 성장주 값이 가장 크게 눌린다. 둘째, 대통령이 공개적으로 인하를 요구한 직후였다. 연준이 독립성을 보여 주려고 더 단단하게 나왔다고 볼 수 있다. 정치 압박이 오히려 매파 신호를 키운 셈이다.\n\n반대 가능성도 있다. 점도표는 약속이 아니다. AI 걱정으로 돈이 국채로 몰리면서 10년물 금리는 회의 전부터 내려와 있었다(⟦us10y|last|num2⟧). 워시 의장은 시장 흐름을 중시해 온 사람이라, 증시가 크게 빠지면 속도를 늦출 여지도 있다. 회의 뒤 주가 하락이 크지 않았다면, 시장은 '두 번'을 반쯤만 믿는 것이다.\n\n그래서 볼 것은 두 가지다. 하나는 미국 12/10(목) 11월 소비자물가(CPI)다. 강하게 나오면 1월 추가 인상이 굳어지고, 약하면 점도표의 두 번째 인상부터 의심받는다. 다른 하나는 2년물 금리다. 연준 말을 시장이 믿는지 가장 빨리 보여 주는 숫자다.",
- "link": "금리·유동성 실(rates-liquidity)이 세 축 모두에 걸린다. 금리가 오래 높으면 AI 설비투자 기업의 빚 비용과 성장주 가치평가가 함께 눌린다. 오늘 2위(엔비디아 신용)·3위(AI 투자 전망 하향)와 같은 방향의 압력이다.",
+ "link": "금리·유동성 흐름이 세 축 모두에 걸린다. 금리가 오래 높으면 AI 설비투자 기업의 빚 비용과 성장주 가치평가가 함께 눌린다. 오늘 2위(엔비디아 신용)·3위(AI 투자 전망 하향)와 같은 방향의 압력이다.",
  "wrong_if": "미국 12/10(목) 11월 CPI가 예상보다 뚜렷이 약하고, 2년물 금리가 12/11까지 회의 전 수준 아래로 내려가면 시장이 '내년 두 번 더'를 믿지 않는다는 뜻이다. 그때 이번 회의는 매파 전환이 아니라 마지막 인상에 가까운 것으로 다시 읽어야 한다.",
  "src": [
-  {"name": "야후파이낸스 FOMC 실시간", "url": "https://finance.yahoo.com/economy/live/fed-meeting-live-updates-federal-reserve-meets-for-final-interest-rate-decision-of-2026-with-dot-plot-in-focus-153511028.html", "grade": "C"},
-  {"name": "폭스비즈니스", "url": "https://www.foxbusiness.com/economy/federal-reserve-interest-rate-decision-december-9-2026", "grade": "C"},
-  {"name": "한경", "url": "https://www.hankyung.com/article/202612097935i", "grade": "C"},
-  {"name": "@zerohedge(트럼프 서한)", "url": "https://x.com/zerohedge/status/2130497863440343441", "grade": "D"}
+  {
+   "name": "야후파이낸스 FOMC 실시간",
+   "url": "https://finance.yahoo.com/economy/live/fed-meeting-live-updates-federal-reserve-meets-for-final-interest-rate-decision-of-2026-with-dot-plot-in-focus-153511028.html",
+   "grade": "C"
+  },
+  {
+   "name": "폭스비즈니스",
+   "url": "https://www.foxbusiness.com/economy/federal-reserve-interest-rate-decision-december-9-2026",
+   "grade": "C"
+  },
+  {
+   "name": "한경",
+   "url": "https://www.hankyung.com/article/202612097935i",
+   "grade": "C"
+  },
+  {
+   "name": "@zerohedge(트럼프 서한)",
+   "url": "https://x.com/zerohedge/status/2130497863440343441",
+   "grade": "D"
+  }
  ],
- "cards": ["cl:2026-12-10:fomc-hike-priced", "cl:2026-12-10:trump-fed-pressure", "cl:2026-12-10:treasury-rally", "cl:2026-12-10:gs-hike-path"],
+ "cards": [
+  "cl:2026-12-10:fomc-hike-priced",
+  "cl:2026-12-10:trump-fed-pressure",
+  "cl:2026-12-10:treasury-rally",
+  "cl:2026-12-10:gs-hike-path"
+ ],
  "conf": 75,
  "by": "창문-1",
  "research": 2,
@@ -42,6 +75,13 @@
   "thread": "rates-liquidity",
   "horizon": "1w",
   "confidence": 0.58,
-  "check": {"series": "fred:DGS2", "op": ">", "value": 0, "by": "2026-12-18", "measure": "chg", "ref": "2026-12-09"}
+  "check": {
+   "series": "fred:DGS2",
+   "op": ">",
+   "value": 0,
+   "by": "2026-12-18",
+   "measure": "chg",
+   "ref": "2026-12-09"
+  }
  }
 }

@@ -1,7 +1,9 @@
 {
  "rank": 6,
  "title": "S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형주 밖으로",
- "axis": ["ai"],
+ "axis": [
+  "ai"
+ ],
  "off_axis": false,
  "window": null,
  "thr": "sector-rotation",
@@ -12,20 +14,49 @@
   "최근 20거래일 동일가중 ETF(RSP)는 ⟦rsp|d20|pct1⟧, 나스닥 100 ETF(QQQ)는 ⟦qqq|d20|pct1⟧ 움직였다."
  ],
  "numrow": [
-  {"label": "RSP 20거래일", "tok": "⟦rsp|d20|pct1⟧"},
-  {"label": "QQQ 20거래일", "tok": "⟦qqq|d20|pct1⟧"},
-  {"label": "러셀 2000 20거래일", "tok": "⟦rut|d20|pct1⟧"}
+  {
+   "label": "RSP 20거래일",
+   "tok": "⟦rsp|d20|pct1⟧"
+  },
+  {
+   "label": "QQQ 20거래일",
+   "tok": "⟦qqq|d20|pct1⟧"
+  },
+  {
+   "label": "러셀 2000 20거래일",
+   "tok": "⟦rut|d20|pct1⟧"
+  }
  ],
  "meaning": "지수만 보면 시장은 멀쩡하다. 속을 보면 돈이 AI 대형주에서 빠져 나머지 업종으로 옮겨 가고 있다. 하락장이라기보다 주도권이 바뀌는 중이다.\n\n동일가중 지수가 오르고 시가총액 지수가 내렸다는 것은, 평균적인 종목은 괜찮은데 덩치 큰 몇 종목이 지수를 끌어내렸다는 뜻이다. 그 덩치 큰 종목이 AI 대형주다. 더 눈에 띄는 것은 빚 값이다. 세계에서 가장 돈을 잘 버는 회사들의 회사채가 투기등급 평균보다 높은 웃돈을 얹어 줘야 팔린다는 것은, 채권 투자자가 AI 투자의 회수를 의심하기 시작했다는 신호다.\n\n이 흐름이 이어질 근거는 오늘 판 곳곳에 있다. 금리는 더 오래 높고(1위), AI 투자 전망은 깎이며(3위), 엔비디아는 신용 문제를 안고 있다(2위). 웰스파고의 말처럼 투자 증가율이 정점이라면, 'AI면 다 오른다'는 프리미엄부터 줄어든다.\n\n반대 가능성도 있다. 순환은 빠르게 뒤집힌다. 브로드컴 실적(5위)처럼 AI 매출이 예상을 크게 넘는 소식 하나에 돈이 다시 몰릴 수 있다. 레버리지 펀드의 매수 쏠림이 2016년 이후 손꼽힐 만큼 커서, 방향이 바뀌면 움직임도 거칠어진다.\n\n그래서 볼 것은 RSP가 QQQ보다 강한 흐름이 이어지는지, 그리고 대형 클라우드 회사채 가산금리가 더 벌어지는지다.",
- "link": "업종 순환 실(sector-rotation)과 AI 설비투자 실(ai-capex)을 잇는다. AI 축의 약세가 시장 전체의 약세로 번지지 않고 다른 업종의 강세로 흡수되고 있다는 점이 오늘 판의 중심 그림이다.",
+ "link": "업종 순환과 AI 설비투자를 잇는다. AI 축의 약세가 시장 전체의 약세로 번지지 않고 다른 업종의 강세로 흡수되고 있다는 점이 오늘 판의 중심 그림이다.",
  "wrong_if": "12/31까지 QQQ가 RSP보다 강해지고, 대형 클라우드 회사채 가산금리가 줄면 순환은 일시적이었다는 뜻이다. AI 대형주로 돈이 다시 몰리는 쪽이 맞는 해석이 된다.",
  "src": [
-  {"name": "Fund Easy 잡담모드(WSJ 인용)", "url": "https://t.me/fundeasy_choi/8920", "grade": "D"},
-  {"name": "한투증권 미국/중국전략 정정영(TS롬바드)", "url": "https://t.me/G2strategy/35057", "grade": "C"},
-  {"name": "@RealNickMugalli(웰스파고)", "url": "https://x.com/RealNickMugalli/status/2130298043056730426", "grade": "D"},
-  {"name": "CTRINE(레버리지 펀드)", "url": "https://t.me/teamctrine/17508", "grade": "D"}
+  {
+   "name": "Fund Easy 잡담모드(WSJ 인용)",
+   "url": "https://t.me/fundeasy_choi/8920",
+   "grade": "D"
+  },
+  {
+   "name": "한투증권 미국/중국전략 정정영(TS롬바드)",
+   "url": "https://t.me/G2strategy/35057",
+   "grade": "C"
+  },
+  {
+   "name": "@RealNickMugalli(웰스파고)",
+   "url": "https://x.com/RealNickMugalli/status/2130298043056730426",
+   "grade": "D"
+  },
+  {
+   "name": "CTRINE(레버리지 펀드)",
+   "url": "https://t.me/teamctrine/17508",
+   "grade": "D"
+  }
  ],
- "cards": ["cl:2026-12-10:ai-stocks-burden-wsj", "cl:2026-12-10:ai-easy-money-ending", "cl:2026-12-10:leveraged-funds-long"],
+ "cards": [
+  "cl:2026-12-10:ai-stocks-burden-wsj",
+  "cl:2026-12-10:ai-easy-money-ending",
+  "cl:2026-12-10:leveraged-funds-long"
+ ],
  "conf": 70,
  "by": "축-ai",
  "research": 0
