@@ -3,7 +3,7 @@
 
 preempt(23:45) 뒤 서버 brain-preempt가 이어서 돌린다(토큰 0, 코드만).
 읽기: 비공개 장부 L/digest/day/<날짜>/am|pm.json 카드 · L/digest/preempt.jsonl(선점 채점 줄) · core/thesis/lead_src.json · core/brief/pick_rooms.json
-쓰기: core/thesis/rooms_score.json(공개 — 숫자만). 지정 방(pick_rooms)은 match 이름, 나머지 방은 'private:<번호>'(이름 해시 4자리).
+쓰기: core/thesis/rooms_score.json(공개 — 숫자만). 지정 방(pick_rooms)은 match 이름, 나머지 방은 합계 한 줄 'private:나머지'(12/9 동료 검토 — 해시 라벨 뺌).
 
 방마다: 카드 수 · 논리 글(view 2↑) 비율 · view 3 전망(lead) 수 · 채점된 줄(라벨 익은 것) · 적중(Y4=1 사후 중요) · 선점(판정 '선점 적중') · lead_src 사후 평균.
 주(월요일 시작)마다 같은 값을 쌓아, 지정 방이 4주 연속 '다른 방 평균' 적중률보다 낮으면 alert(자동으로 빼지 않음 — 석스님 지정, hq 편지는 brain-preempt가 alert를 보고 한 장).
@@ -13,7 +13,6 @@ preempt(23:45) 뒤 서버 brain-preempt가 이어서 돌린다(토큰 0, 코드�
 """
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 import sys
@@ -44,6 +43,9 @@ def tg_rooms(c):
     """카드의 텔레그램 방 이름 목록(src_key 'telegram:<방>'·src[].src_key)."""
     out = []
     keys = [c.get('src_key')] + [x.get('src_key') for x in c.get('src') or [] if isinstance(x, dict)]
+    for x in [c] + [x for x in c.get('src') or [] if isinstance(x, dict)]:   # src_key가 없고 kind·이름만 있는 원천(12/9 동료 검토)
+        if not x.get('src_key') and str(x.get('kind') or x.get('type') or '').lower() in ('telegram', 'tg'):
+            keys.append('telegram:' + str(x.get('channel') or x.get('ch') or x.get('name') or ''))
     for k in keys:
         k = str(k or '')
         if k.startswith('telegram:') or k.startswith('tg:'):
@@ -53,13 +55,22 @@ def tg_rooms(c):
     return out
 
 
+PRIVATE = 'private:나머지'   # 비공개 방은 공개 파일에 합계 한 줄만(12/9 동료 검토 — 4자리 해시는 사전 대조·충돌 위험)
+
+
 def label_of(name, rooms):
-    """공개 이름 — 지정 방은 match, 나머지는 private:<해시 4자리>."""
+    """(공개 라벨, 지정 방?) — 지정 방은 match, 나머지는 모두 PRIVATE."""
     f = _flat(name)
     for r in rooms:
-        if any(k and _flat(k) in f for k in (r.get('match'), r.get('alias'))):
+        if any(k and _flat(k) and _flat(k) in f for k in (r.get('match'), r.get('alias'))):   # 빈 match·alias는 모든 방에 걸리지 않게
             return r['match'], True
-    return 'private:' + str(int(hashlib.sha1(f.encode('utf-8')).hexdigest()[:8], 16) % 10000).zfill(4), False
+    return PRIVATE, False
+
+
+def _room_of(name, rooms):
+    """주별 비교용 내부 키(메모리에서만, 파일에 안 씀) — 지정 방은 match, 나머지는 방 이름 그대로."""
+    lbl, pk = label_of(name, rooms)
+    return (lbl if pk else _flat(name)), pk
 
 
 def week_of(day):
@@ -72,9 +83,14 @@ def card_key(c):
 
 
 def score(cards_by_day, recs, lead_src, rooms, asof):
-    rec_by = {}
-    for r in recs:
-        rec_by.setdefault(r.get('card'), r)
+    rec_by, rec_card = {}, {}
+    for r in recs:   # (카드, 날짜)로 잇고, 같은 키는 뒤(최신) 줄이 이김 — card 없는 줄은 버림(12/9 동료 검토)
+        k = r.get('card')
+        if not k:
+            continue
+        rec_by[(k, str(r.get('day') or '')[:10])] = r
+        if ((r.get('label') or {}).get('Y4') is not None) or k not in rec_card:
+            rec_card[k] = r
     agg, weeks = {}, {}
 
     def slot(lbl, pick):
@@ -88,11 +104,19 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
             names = tg_rooms(c)
             if not names:
                 continue
-            k = card_key(c)
-            r = rec_by.get(k) or rec_by.get(c.get('event_id'))
+            k, eid = card_key(c), c.get('event_id')
+            r = None
+            for kk in (k, eid):
+                if kk and r is None:
+                    r = rec_by.get((kk, day)) or rec_card.get(kk)
             v = c.get('view')
+            seen = set()
             for nm in names:
                 lbl, pk = label_of(nm, rooms)
+                rk, _ = _room_of(nm, rooms)
+                if rk in seen:   # 한 카드에 같은 방이 match·alias로 두 번 — 한 번만 셈
+                    continue
+                seen.add(rk)
                 a = slot(lbl, pk)
                 a['cards'] += 1
                 if isinstance(v, (int, float)):
@@ -104,15 +128,17 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
                     a['scored'] += 1
                     a['hit'] += 1 if y == 1 else 0
                     a['preempt'] += 1 if r.get('verdict') == '선점 적중' else 0
-                    w = weeks.setdefault(week_of(day), {}).setdefault(lbl, [0, 0, pk])
+                    w = weeks.setdefault(week_of(day), {}).setdefault(rk, [0, 0, pk])
                     w[0] += 1
                     w[1] += 1 if y == 1 else 0
-                ab = (lead_src.get('src') or {}).get('telegram:' + nm)
-                if ab and a['post'] is None:
+                ls = lead_src.get('src') or {}
+                ab = ls.get('telegram:' + nm) or (ls.get('telegram:' + lbl) if pk else None)
+                if ab and a['post'] is None and (ab[0] + ab[1]) > 0:
                     a['post'] = round(ab[0] / (ab[0] + ab[1]), 3)
     rows = []
     for lbl, a in agg.items():
         rows.append({'room': lbl, 'pick': a['pick'], 'cards': a['cards'],
+                     'view_n': a['view_n'], 'logic': a['logic'],
                      'logic_ratio': round(a['logic'] / a['view_n'], 3) if a['view_n'] else None,
                      'view3_lead': a['view3_lead'], 'scored': a['scored'],
                      'hit_rate': round(a['hit'] / a['scored'], 3) if a['scored'] else None,
@@ -125,18 +151,23 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
         avg = round(sum(others) / len(others), 3) if others else None
         picks = {lbl: round(h / n, 3) for lbl, (n, h, pk) in weeks[w].items() if pk and n >= MIN_SCORED}
         wk.append({'week': w, 'others_avg': avg, 'pick': picks})
+    # 연속 = 달력상 이어진 월요일 — 빠진 주·표본 부족 주는 연속을 끊는다. 경보는 가장 최근 채점 주에서 끝난 연속만(12/9 동료 검토)
     alert = []
+    last = wk[-1]['week'] if wk else None
+    byw = {w['week']: w for w in wk}
     for r in rooms:
-        streak = 0
-        for w in wk:
+        streak, d = 0, last
+        while d and d in byw:
+            w = byw[d]
             v = w['pick'].get(r['match'])
-            if v is None or w['others_avg'] is None:
-                continue
-            streak = streak + 1 if v < w['others_avg'] else 0
+            if v is None or w['others_avg'] is None or v >= w['others_avg']:
+                break
+            streak += 1
+            d = (dt.date.fromisoformat(d) - dt.timedelta(days=7)).isoformat()
         if streak >= ALERT_WEEKS:
-            alert.append({'room': r['match'], 'weeks': streak})
+            alert.append({'room': r['match'], 'weeks': streak, 'week': last})
     return {'asof': asof, 'rooms': rows, 'weeks': wk[-12:], 'alert': alert,
-            '_설명': '텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 private:<번호>. 적중 = 선점 채점 Y4(4주 사후 중요)=1, '
+            '_설명': '텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 합계 한 줄 private:나머지(다른 방 평균은 방마다 따로 셈). 적중 = 선점 채점 Y4(4주 사후 중요)=1, '
                      '선점 = 판정 "선점 적중", logic_ratio = judge view 2↑ 비율(12/10부터). alert = 지정 방이 4주 연속 다른 방 평균보다 낮음(자동으로 빼지 않음 — 석스님께 보고).'}
 
 
@@ -144,7 +175,7 @@ def hq_letter(doc):
     """alert가 있으면 그 주에 한 장만(같은 이름 파일이 있으면 안 씀)."""
     if not doc.get('alert'):
         return None
-    wk = week_of(doc['asof']).replace('-', '')
+    wk = (doc['alert'][0].get('week') or week_of(doc['asof'])).replace('-', '')   # 경보를 만든 채점 주 — 새 채점 없으면 다시 안 씀
     p = os.path.join(HQ_INBOX, f'{wk}-0000-rooms-지정방부진.md')
     if os.path.exists(p) or os.path.exists(os.path.join(HQ_INBOX, 'done', os.path.basename(p))):
         return None
@@ -159,11 +190,15 @@ def hq_letter(doc):
 def run(since, until, root):
     rooms = (_load(PICK, {}) or {}).get('rooms') or []
     cards_by_day = {}
-    d = dt.date.fromisoformat(since)
-    while d.isoformat() <= until:
+    bad = []
+    d, end = dt.date.fromisoformat(since), dt.date.fromisoformat(until)
+    while d <= end:
         cs = []
         for k in ('am', 'pm'):
-            x = _load(os.path.join(root, 'digest', 'day', d.isoformat(), f'{k}.json'))
+            fp = os.path.join(root, 'digest', 'day', d.isoformat(), f'{k}.json')
+            x = _load(fp)
+            if x is None and os.path.exists(fp):   # 있는데 못 읽음 — 없는 판(아직 안 만든 날)과 구분
+                bad.append(f'{d.isoformat()}/{k}')
             cs += (x.get('cards') if isinstance(x, dict) else x) or []
         if cs:
             cards_by_day[d.isoformat()] = cs
@@ -175,9 +210,16 @@ def run(since, until, root):
             try:
                 recs.append(json.loads(ln))
             except ValueError:
-                pass
+                if ln.strip():
+                    bad.append('preempt')
+    if len(bad) > 3:   # 입력이 많이 빠졌으면 옛 성적표를 덮지 않고 실패
+        print(json.dumps({'fail': '입력 읽기 오류', 'n': len(bad), 'sample': bad[:5]}, ensure_ascii=False), file=sys.stderr)
+        return 1
     doc = score(cards_by_day, recs, _load(LEAD_SRC, {}) or {}, rooms, until)
-    json.dump(doc, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    doc['read_errors'] = len(bad)
+    tmp = OUT + '.tmp'
+    json.dump(doc, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, OUT)
     lt = hq_letter(doc)
     print(json.dumps({'asof': until, 'rooms': len(doc['rooms']), 'pick': [r['room'] for r in doc['rooms'] if r['pick']],
                       'alert': doc['alert'], 'letter': bool(lt)}, ensure_ascii=False))
@@ -203,8 +245,20 @@ def selftest():
     assert '비밀방' not in json.dumps(doc, ensure_ascii=False)                    # 비공개 방 이름은 안 나감
     assert by['루팡']['cards'] == 16 and by['루팡']['logic_ratio'] == 0.25 and by['루팡']['view3_lead'] == 4 and by['루팡']['lead_src_post'] == 0.667
     assert by['이그전']['hit_rate'] == 1.0 and by['이그전']['preempt'] == 16
-    assert doc['alert'] == [{'room': '루팡', 'weeks': 4}], doc['alert']           # 루팡만 4주 연속 다른 방 평균보다 낮음
+    assert doc['alert'] == [{'room': '루팡', 'weeks': 4, 'week': '2026-12-21'}], doc['alert']   # 루팡만 4주 연속 다른 방 평균보다 낮음
     assert [r['room'] for r in doc['rooms']][:2] == ['루팡', '이그전']
+    # 빈 주가 끼면 연속이 끊김(12/1·12/8·12/22·12/29 — 12/15 빠짐)
+    c2 = {('2026-12-29' if d == '2026-12-15' else d): cs for d, cs in cards.items()}
+    assert score(c2, [dict(r) for r in recs], {}, rooms, '2027-01-04')['alert'] == []
+    # card 없는 채점 줄이 엉뚱한 카드에 붙지 않음 · 같은 카드 다른 날은 그날 줄
+    d3 = score({'2026-12-01': [{'event_id': None, 'src': [{'src_key': 'telegram:루팡'}]}]}, [{'label': {'Y4': 1}}], {}, rooms, '2026-12-01')
+    assert d3['rooms'][0]['scored'] == 0
+    d4 = score({'2026-12-01': [{'id': 'x', 'src': [{'src_key': 'telegram:루팡'}]}], '2026-12-08': [{'id': 'x', 'src': [{'src_key': 'telegram:루팡'}]}]},
+               [{'card': 'x', 'day': '2026-12-01', 'label': {'Y4': 1}}, {'card': 'x', 'day': '2026-12-08', 'label': {'Y4': 0}}], {}, rooms, '2026-12-08')
+    assert d4['rooms'][0]['hit_rate'] == 0.5, d4['rooms']
+    # match·alias 두 원천 → 한 번만, kind·name만 있는 원천도 읽음
+    d5 = score({'2026-12-01': [{'id': 'y', 'src': [{'src_key': 'telegram:이그전'}, {'kind': 'telegram', 'name': '이은택의 그림 전략'}]}]}, [], {}, rooms, '2026-12-01')
+    assert d5['rooms'][0]['cards'] == 1, d5['rooms']
     print('rooms_score selftest 통과 —', json.dumps({k: by['루팡'][k] for k in ('cards', 'hit_rate', 'logic_ratio')}, ensure_ascii=False))
     return 0
 

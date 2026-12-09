@@ -149,11 +149,16 @@ def rooms_lines(path=None):
         return ['## 2-1. 논리 글·지정 방', '', '- (rooms_score.json 없음 — brain-preempt 뒤 생김)', '']
     rs = doc['rooms']
     vn = [r for r in rs if r.get('logic_ratio') is not None]
-    tot = sum(r['cards'] for r in vn)
-    lr = round(sum(r['logic_ratio'] * r['cards'] for r in vn) / tot, 3) if tot else None
+    if all('view_n' in r for r in vn):   # 분모 = view가 있는 카드(12/9 동료 검토 — 전체 카드로 가중하면 12/10 전 카드 많은 방이 커짐)
+        tot = sum(r['view_n'] for r in vn)
+        lr = round(sum(r['logic'] for r in vn) / tot, 3) if tot else None
+    else:   # 옛 rooms_score.json
+        tot = sum(r['cards'] for r in vn)
+        lr = round(sum(r['logic_ratio'] * r['cards'] for r in vn) / tot, 3) if tot else None
     v3 = sum(r.get('view3_lead') or 0 for r in rs)
-    oth = [r['hit_rate'] for r in rs if not r['pick'] and r.get('hit_rate') is not None]
-    oavg = round(sum(oth) / len(oth), 3) if oth else None
+    oth = [r for r in rs if not r['pick'] and (r.get('scored') or 0) >= 3]   # rooms_score MIN_SCORED와 같은 기준
+    sc = sum(r['scored'] for r in oth)
+    oavg = round(sum(r['hit_rate'] * r['scored'] for r in oth) / sc, 3) if sc else None
     pk = ' · '.join(f"{r['room']} 카드 {r['cards']}·적중 {r.get('hit_rate')}·선점 {r.get('preempt')}" for r in rs if r['pick']) or '없음'
     al = ' · '.join(f"{a['room']} {a['weeks']}주" for a in doc.get('alert') or []) or '없음'
     return ['## 2-1. 논리 글·지정 방 (D-hq-2026-12-09-6)', '',
@@ -161,7 +166,7 @@ def rooms_lines(path=None):
             f'- 지정 방: {pk} / 다른 방 평균 적중 {oavg} · 4주 연속 부진 {al}(자동으로 빼지 않음 — 석스님께 보고)', '']
 
 
-def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None):
+def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_path=None):
     """회차 보고 한 장(마크다운)."""
     ri = round_info(n)
     end = str(date or ri['date'])[:10]
@@ -188,7 +193,7 @@ def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None):
         L += ['## 2. 선점 라벨(익은 창만)', '', '| 창 | 줄 | 채움 | y=1 |', '|---|---|---|---|']
         L += [f'| {w} | {v["n"]} | {v["filled"]} | {v["y1"]} |' for w, v in pr.items()]
         L.append('')
-    L += rooms_lines()
+    L += rooms_lines(rooms_path)
     L += [f'## 3. 고칠 후보 (최대 {MAX_FIX}항)', '', '| # | 지표 | 고칠 것(무게·문턱·고리 trigger·lag) | 전 값 | 후 값 | 이유 |', '|---|---|---|---|---|---|']
     fx = fixes or []
     for i in range(MAX_FIX):

@@ -147,10 +147,11 @@
      "core/data/symbols.json"
     ],
     "message": "feed-sec: 새 원천 수집 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시"
+   "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "name": "feed-macro",
@@ -185,10 +186,11 @@
      "core/series/registry.json"
     ],
     "message": "feed-macro: 새 원천 수집 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): FRED 지표 22개(12/8 Flow용 EFFR·M2SL·TOTBKCR·NFCI·VXVCLS 더함)·발표 일정 30일 + Nasdaq 실적 달력 14일·EPS 추정치 사진"
+   "note": "새 판 3번(12/2): FRED 지표 22개(12/8 Flow용 EFFR·M2SL·TOTBKCR·NFCI·VXVCLS 더함)·발표 일정 30일 + Nasdaq 실적 달력 14일·EPS 추정치 사진 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "name": "feed-industry",
@@ -263,10 +265,11 @@
      "core/series/registry.json"
     ],
     "message": "feed-reports: 새 원천 수집 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함"
+   "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "name": "feed-blogs",
@@ -297,11 +300,12 @@
      "core/data/feeds/status.json"
     ],
     "message": "feed-blogs: 이웃 블로그 RSS {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
    "where": "server",
    "where_why": "공개 RSS rss.blog.naver.com — 로그인 없음, 가벼움",
-   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 12/9부터 새 글 본문 전체(비공개 장부 text)·이그전·농구천재는 글 속 링크 본문(links[]) — 소화가 feed_blogs.py pending으로 빠짐없이 카드(석스님 12/9 18:49·18:59)"
+   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 12/9부터 새 글 본문 전체(비공개 장부 text)·이그전·농구천재는 글 속 링크 본문(links[]) — 소화가 feed_blogs.py pending으로 빠짐없이 카드(석스님 12/9 18:49·18:59) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "name": "flow-check",
@@ -3728,9 +3732,10 @@
      "core/data/feeds/status.json"
     ],
     "message": "feed-alpaca-news: 알파카 뉴스 그림자 {kst_date} {kst_hm}(서버) — O-hq-알파카",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
-   "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news"
+   "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -10454,9 +10459,10 @@
      "core/series/registry.json"
     ],
     "message": "공공데이터 지수·파생·배당 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
-   "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형)"
+   "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -10488,9 +10494,10 @@
      "core/series/registry.json"
     ],
     "message": "관세청 10일 잠정치 {kst_date} {kst_hm}(서버)",
-    "theirs": true
+    "theirs": true,
+    "always": true
    },
-   "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M>"
+   "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M> · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
   },
   {
    "name": "memory-replay",

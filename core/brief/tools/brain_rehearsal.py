@@ -740,7 +740,9 @@ def view_day(ledger, date, ctx_for=None):
         import triage
         src = os.path.join(ledger, 'digest', 'day', date, 'triage')
         clean = os.path.join(ledger, 'digest', 'clean', f'{date}-am')
-        if glob.glob(os.path.join(src, 'cls*.tsv')):
+        if glob.glob(os.path.join(src, 'cls*.tsv')) and not os.path.isdir(clean):
+            tri = {'ran': False, 'why': 'clean 없음'}   # clean이 없으면 merge가 빈 결과로 '돌았다'고 찍히지 않게(12/9 동료 검토)
+        elif glob.glob(os.path.join(src, 'cls*.tsv')):
             res, keep_vf, keep_own = {}, triage.VIEW_FROM, triage._owner
             tmp = tempfile.mkdtemp(prefix='view-')
             try:
@@ -764,7 +766,7 @@ def view_day(ledger, date, ctx_for=None):
         else:
             tri = {'ran': False, 'why': '분류 파일 없음'}
     except Exception as e:  # noqa: BLE001
-        tri = {'ran': False, 'why': f'{type(e).__name__}: {e}'[:200]}
+        tri = {'ran': False, 'why': type(e).__name__}   # 예외 문구(경로·입력)는 공개 파일에 안 씀(12/9 동료 검토)
     return {'date': date, 'cards': len(cards), 'with_S': sum(1 for v in new.values() if v.get('S')),
             'with_V': sum(1 for v in new.values() if v.get('V') is not None), 'moved_n': len(moved), 'moved': moved[:10], 'triage': tri}
 

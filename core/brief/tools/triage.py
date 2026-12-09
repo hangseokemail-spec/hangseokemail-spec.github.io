@@ -61,7 +61,7 @@ def pick_of(it, rooms=None):
     s = ' '.join(str((it or {}).get(k) or '') for k in ('ch', 'pub', 'src_key', 'title', 'src'))
     s = ''.join(s.split())
     for r in rooms:
-        if any(k and ''.join(str(k).split()) in s for k in (r.get('match'), r.get('alias'))):   # alias도(B 검수 12/9)
+        if any(k and ''.join(str(k).split()) and ''.join(str(k).split()) in s for k in (r.get('match'), r.get('alias'))):   # alias도(B 검수 12/9) · 공백뿐인 이름은 무시
             return r
     return None
 
@@ -296,7 +296,7 @@ def merge(date, root=None, clean=None, out=None, seed=None):
 
     def grade(i):
         gr = g(i, 'grade', None)
-        if isinstance(gr, str) and gr[:1] in 'ABCD':
+        if isinstance(gr, str) and gr[:1] and gr[:1] in 'ABCD':   # 빈 문자열이 A로 잡히지 않게(12/9 동료 검토)
             gv = 'ABCD'.index(gr[:1])
         else:
             gv = SRC_GRADE.get(str(g(i, 'src', '?')).lower(), 3)
