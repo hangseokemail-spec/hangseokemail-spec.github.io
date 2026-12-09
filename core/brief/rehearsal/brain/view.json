@@ -1,0 +1,63 @@
+{
+ "since": "2026-12-01",
+ "until": "2026-12-09",
+ "days": [
+  {
+   "date": "2026-12-08",
+   "cards": 93,
+   "with_S": 4,
+   "with_V": 0,
+   "moved_n": 35,
+   "triage": {
+    "ran": true,
+    "topics": 120,
+    "only_view": 53,
+    "view_in_judge": 71,
+    "pick_in_judge": 26,
+    "view_hist": {
+     "0": 879,
+     "1": 0,
+     "2": 117,
+     "3": 0
+    },
+    "quiet_in_judge": [
+     0,
+     0
+    ]
+   },
+   "moved_big": 4,
+   "top30_in": 1,
+   "top30_out": 1
+  },
+  {
+   "date": "2026-12-09",
+   "cards": 46,
+   "with_S": 0,
+   "with_V": 0,
+   "moved_n": 0,
+   "triage": {
+    "ran": true,
+    "topics": 120,
+    "only_view": 49,
+    "view_in_judge": 66,
+    "pick_in_judge": 0,
+    "view_hist": {
+     "0": 939,
+     "1": 0,
+     "2": 69,
+     "3": 0
+    },
+    "quiet_in_judge": [
+     0,
+     0
+    ]
+   },
+   "moved_big": 0,
+   "top30_in": 0,
+   "top30_out": 0
+  }
+ ],
+ "top10_n": 10,
+ "ver": "imp-2026-12-09.2",
+ "_설명": "카드별(id·제목)은 비공개 장부 rehearsal/brain/view_full.json"
+}
