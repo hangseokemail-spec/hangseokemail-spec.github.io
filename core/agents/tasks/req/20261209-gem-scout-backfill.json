@@ -1,0 +1,12 @@
+{
+ "id": "20261209-gem-scout-backfill",
+ "to": "gemini",
+ "job": "web_research",
+ "model": "orchestrator",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "새 지표 탐사 백필 — 대만 수출 수주·로빈후드 신용융자·NCC 랜섬웨어(월별 과거 값)",
+ "prompt": "새 지표 후보 3개의 과거 월별 값을 원출처에서 모아 JSON으로 달라. 각 값에 원출처 주소(src)와 공개 날짜(released, 모르면 빈칸)를 단다. 출처 없는 값·추정 값은 넣지 말고 빈칸으로 둔다(넣으면 버린다).\n1) tw_orders — 대만 경제부(MOEA) 통계처 '외판 수주(Export Orders)' 월별: 2023-01~2026-10. 칸: month(YYYY-MM), electronics_usd_bn(전자제품 수주, 억이 아니라 10억 달러 단위), ict_usd_bn(정보통신제품 수주, 10억 달러), total_usd_bn, src, released. 월보 부표·영문 보도자료(https://www.moea.gov.tw/MNS/dos_e/) 우선.\n2) hood — Robinhood Markets 월별 운영 지표(Monthly Metrics, 8-K·IR 보도자료): 2022-01~2026-11. 칸: month, margin_book_usd_bn(월말 신용융자 잔액, 10억 달러), event_contracts_mn(예측시장 이벤트 계약 거래 수, 백만 — 없으면 빈칸), src, released.\n3) ncc — NCC Group 월간 위협 보고(Threat Pulse/Monthly Threat Pulse) 랜섬웨어 공격 건수: 2023-01~2026-10. 칸: month, ransomware_attacks(건), src, released.\n모양: {\"tw_orders\":[...], \"hood\":[...], \"ncc\":[...], \"notes\":\"빠진 달과 까닭\"}",
+ "from": "B 실행기 — 일감 20261209-지표탐사-시험",
+ "then": "결과가 오면 core/factors/scout/fasttrack_20261209.py 와 같은 잣대(README 5절)로 X5·X6·X7 시험 — 전략실이 B 일감으로"
+}

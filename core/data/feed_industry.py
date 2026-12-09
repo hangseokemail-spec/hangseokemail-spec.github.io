@@ -27,6 +27,7 @@ TW_WATCH = {  # 코드: 이름 — AI·반도체 공급망 대표(파운드리·
     '5347': 'VIS',
 }
 TW_MEM = {'2408': 'Nanya', '2344': 'Winbond'}  # 12/9 서버 메모리 묶음 — 메모리 월매출(감시 합계 twse:rev_watch_*에는 안 넣음)
+TW_MEM['6223'] = 'MPI'  # 12/9 빠른 트랙 편입(core/thesis/scout_fast.py, 그림자 semi.mpi) — 감시 합계에는 안 넣음
 HS = {'8542': '집적회로(반도체 전체)', '854232': '메모리'}
 
 
@@ -161,6 +162,12 @@ def main():
         errs += memory_srv.run()
     except Exception as e:  # noqa: BLE001
         errs.append(f'dram_srv: {e}'[:120])
+    try:  # 12/9 빠른 트랙 편입(B 일감 20261209-지표탐사-시험): GEX 받기·MPI 백필·알림 카드(코드만, 토큰 0)
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'thesis'))
+        import scout_fast
+        errs += scout_fast.run()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout_fast: {e}'[:120])
     cu, cu_state = customs(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
     feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state,

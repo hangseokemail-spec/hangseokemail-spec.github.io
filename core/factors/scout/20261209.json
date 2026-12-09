@@ -43,7 +43,8 @@
    "confidence": 85,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "못 받음 12/9",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "Polymarket 거시/금리 예측 확률",
@@ -63,7 +64,8 @@
    "confidence": 80,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "이미 있음(E1·E2·S7)",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "NCC Group 랜섬웨어 위협 지수",
@@ -83,7 +85,8 @@
    "confidence": 85,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "대기 — 백필(대체 R1 표시 전용 12/9)",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "SqueezeMetrics GEX (Gamma Exposure)",
@@ -103,7 +106,8 @@
    "confidence": 95,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "빠른 편입 12/9",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "대만 수출 수주 (전자/IT 제품)",
@@ -123,7 +127,8 @@
    "confidence": 95,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "대기 — 백필",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "대만 정보통신제품 수출 주문액",
@@ -143,7 +148,8 @@
    "confidence": 65,
    "by": "gpt",
    "seen": false,
-   "status": "새로"
+   "status": "대기 — 백필(5와 묶음)",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "MPI 웨이퍼 테스트 공급사 월매출",
@@ -163,7 +169,8 @@
    "confidence": 49,
    "by": "gpt",
    "seen": false,
-   "status": "새로"
+   "status": "빠른 편입 12/9",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "ASE 조립·테스트·소재 월매출",
@@ -183,7 +190,8 @@
    "confidence": 57,
    "by": "gpt",
    "seen": false,
-   "status": "새로"
+   "status": "표시 전용 12/9",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "PC용 DDR4 8Gb 월 계약가",
@@ -223,7 +231,8 @@
    "confidence": 47,
    "by": "gpt",
    "seen": false,
-   "status": "새로"
+   "status": "대기 — 백필",
+   "result": "core/factors/scout/20261209-결과.md"
   },
   {
    "name": "로빈후드 예측시장 계약 거래량",
@@ -243,7 +252,8 @@
    "confidence": 42,
    "by": "gpt",
    "seen": false,
-   "status": "새로"
+   "status": "대기 — 표본 부족",
+   "result": "core/factors/scout/20261209-결과.md"
   }
  ]
 }

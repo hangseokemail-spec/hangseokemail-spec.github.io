@@ -106,6 +106,11 @@ def card_ai():
                 'note': '부문(Azure·Google Cloud·AWS) 성장률은 SEC 숫자에 없어 실적 직후 \'논리 변화 한 줄\'이 채운다 — 그 전까지 회사 전체 매출로 대신'})
     ind.append({'id': 'guide', 'name': '다음 해 설비투자 가이던스 방향', 'value': None, 'break': '4사 중 2사 이상 하향', 'status': '자료 없음',
                 'note': '실적 직후 논리 변화 한 줄(Alpha Vantage 녹취 시험 뒤)이 채운다'})
+    try:  # 12/9 빠른 트랙 편입: 시장 감마 노출 그림자 줄(core/thesis/scout_fast.py)
+        import scout_fast
+        ind.append(scout_fast.indicator('gex'))
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'gex', 'name': '시장 감마 노출(GEX) — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
 
 
@@ -153,6 +158,11 @@ def card_semi():
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'dram_srv', 'name': '서버 DDR5 RDIMM 32GB 현물 — 그림자', 'shadow': True, 'value': None,
                     'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    try:  # 12/9 빠른 트랙 편입: MPI 프로브카드 월매출 그림자 줄(core/thesis/scout_fast.py)
+        import scout_fast
+        ind.append(scout_fast.indicator('mpi'))
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'mpi', 'name': 'MPI 프로브카드 월매출 — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     days = []
     for s in AXES['semi']['inv_days']:
         inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')

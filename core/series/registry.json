@@ -6314,6 +6314,30 @@
    "note": "rpo — 분기 말 잔액"
   },
   {
+   "id": "sqz:dix",
+   "stage": "관찰",
+   "src": "squeezemetrics",
+   "unit": "비율",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2011-05~",
+   "note": "다크풀 지수(DIX) — GEX와 같은 파일, 표시 전용"
+  },
+  {
+   "id": "sqz:gex",
+   "stage": "관찰",
+   "src": "squeezemetrics",
+   "unit": "달러(감마 1%당)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2011-05~(DIX.csv 전체)",
+   "note": "S&P500 옵션 딜러 감마 노출 — 빠른 편입 2026-12-09 그림자 ai.gex (core/factors/scout/20261209-결과.md)"
+  },
+  {
    "id": "twse:rev_2303",
    "stage": "관찰",
    "src": "twse",
@@ -6504,6 +6528,18 @@
    ],
    "history": "2026-12~(최신 한 달씩 쌓음)",
    "note": "VIS 월매출"
+  },
+  {
+   "id": "twse:rev_6223",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "천 대만달러",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2022-01~(FinMind 백필) + 매달 TPEx 원값",
+   "note": "MPI 월매출(프로브카드) — 빠른 편입 2026-12-09 그림자 semi.mpi (core/factors/scout/20261209-결과.md)"
   },
   {
    "id": "twse:rev_6488",

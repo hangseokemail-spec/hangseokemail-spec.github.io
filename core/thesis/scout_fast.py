@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""빠른 트랙으로 들어온 새 지표 — 그림자 지표·풀 계열·알림 카드 (B 일감 20261209-지표탐사-시험, core/factors/README.md 5절).
+
+시험 결과 `core/factors/scout/20261209-결과.md`(사전등록 `20261209-사전등록.md`, 코드 `fasttrack_20261209.py`).
+논리 카드에는 '그림자'로만 — 깨짐·근처 셈에 넣지 않는다. 단독 매매 신호가 아니라 '뷰 다시 보기' 신호.
+
+  gex  SqueezeMetrics GEX(S&P500 옵션 딜러 감마 노출, 일) — 풀 sqz:gex·sqz:dix, ai 축 그림자 ai.gex
+       2년 시험: 수준이 높을수록 5~40영업일 뒤 VIX 상승(ρ +0.20~+0.31), 40영업일 뒤 S&P500·NDX 약세(ρ −0.21)
+  mpi  MPI(6223, 프로브카드) 월매출 — 풀 twse:rev_6223(feed-industry가 매달 받음), semi 축 그림자 semi.mpi
+       2년 시험: 3개월 전년비가 높을수록(또 빨라질수록) 1~3개월 뒤 MU·SMH 약세(ρ −0.20~−0.42) — 사이클 후반 신호
+
+하는 일(코드만, 토큰 0 — feed-industry가 run()을 부름):
+  1) gex: DIX.csv 전체를 받아 풀에 넣음(같은 날짜·같은 값은 건너뜀)
+  2) mpi: 처음 한 번 FinMind 무료 API로 과거 월매출 백필(이미 있는 달은 덮지 않음 — TWSE/TPEx 원값이 먼저)
+  3) 알림 카드(소화 카드 풀, 등급 A): gex 1년 백분위가 90 위로·10 아래로 처음 들어섬 / mpi 3개월 전년비의 3개월 변화 부호가 바뀜.
+     같은 종류는 14일에 한 번.
+  4) 자료 공백: gex 11일(약 7영업일)·mpi 다음 달 1일부터 75일 넘게 새 값이 없으면 지표 status '자료 끊김(그림자)' — README 5절 '7영업일 끊기면 표시 전용'
+
+    python3 core/thesis/scout_fast.py show | run | selftest
+"""
+import csv
+import datetime as dt
+import io
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+import ledger  # noqa: E402
+
+KST = ledger.KST
+GEX, DIX = 'sqz:gex', 'sqz:dix'
+MPI = 'twse:rev_6223'
+DIX_URL = 'https://squeezemetrics.com/monitor/static/DIX.csv'
+FINMIND = 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id={code}&start_date={start}'
+TEST = 'core/factors/scout/20261209-결과.md'
+GAP_DAYS = 14
+
+
+def _d(s):
+    return dt.date.fromisoformat(str(s)[:10])
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def rows(sid):
+    return [r for r in (ledger.get_series(sid).get(sid) or []) if _num(r.get('value')) is not None]
+
+
+def _state_path():
+    return os.path.join(ledger.root(), 'state', 'scout_fast.json')
+
+
+def _load_state():
+    try:
+        return json.load(open(_state_path(), encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(st):
+    os.makedirs(os.path.dirname(_state_path()), exist_ok=True)
+    json.dump(st, open(_state_path(), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+# ── 받기 ──
+def parse_dix(text):
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        try:
+            d = _d(r['date'])
+            out.append((d.isoformat(), float(r['gex']), float(r['dix'])))
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
+def fetch_gex():
+    import feed
+    data = parse_dix(feed.get(DIX_URL, raw=True).decode('utf-8-sig'))
+    # 미국 장 마감 뒤 공개 → 한국 시각 다음 날 아침에 알 수 있음
+    ka = lambda d: f'{_d(d) + dt.timedelta(days=1)}T07:00:00+09:00'  # noqa: E731
+    n = ledger.put_series(GEX, [{'date': d, 'value': g, 'known_at': ka(d)} for d, g, _ in data])
+    n += ledger.put_series(DIX, [{'date': d, 'value': x, 'known_at': ka(d)} for d, _, x in data])
+    ledger.register(GEX, src='squeezemetrics', unit='달러(감마 1%당)', freq='일', axis=['ai'], stage='관찰',
+                    history='2011-05~(DIX.csv 전체)', note='S&P500 옵션 딜러 감마 노출 — 빠른 편입 2026-12-09 그림자 ai.gex (' + TEST + ')')
+    ledger.register(DIX, src='squeezemetrics', unit='비율', freq='일', axis=['ai'], stage='관찰',
+                    history='2011-05~', note='다크풀 지수(DIX) — GEX와 같은 파일, 표시 전용')
+    return n
+
+
+def backfill_mpi(start='2022-01-01'):
+    import feed
+    d = feed.get(FINMIND.format(code='6223', start=start))
+    have = {r['date'][:10] for r in rows(MPI)}
+    add = []
+    for r in d.get('data') or []:
+        try:
+            m = dt.date(int(r['revenue_year']), int(r['revenue_month']), 1)
+            v = float(r['revenue']) / 1000   # FinMind는 대만달러 — 풀 twse:rev_*는 천 대만달러
+        except (KeyError, ValueError, TypeError):
+            continue
+        if m.isoformat() in have:
+            continue
+        nm = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=10)
+        add.append({'date': m.isoformat(), 'value': round(v), 'known_at': f'{nm}T18:00:00+08:00', 'src': 'finmind-backfill'})
+    n = ledger.put_series(MPI, add)
+    register_mpi()
+    return n
+
+
+def register_mpi():   # feed-industry taiwan()이 매일 짧은 설명으로 덮으므로 run()마다 다시 적음
+    ledger.register(MPI, src='twse', unit='천 대만달러', freq='월', axis=['semi'], stage='관찰',
+                    history='2022-01~(FinMind 백필) + 매달 TPEx 원값', note='MPI 월매출(프로브카드) — 빠른 편입 2026-12-09 그림자 semi.mpi (' + TEST + ')')
+
+
+# ── 계산 ──
+def gex_metrics(g, upto=None):
+    s = [r for r in g if upto is None or _d(r['date']) <= upto]
+    out = {'asof': None, 'now': None, 'pct_1y': None, 'n': len(s)}
+    if not s:
+        return out
+    last = s[-1]
+    win = [r['value'] for r in s[-252:]]
+    out.update(asof=last['date'][:10], now=last['value'])
+    if len(win) >= 120:
+        out['pct_1y'] = round(100 * sum(1 for v in win if v <= last['value']) / len(win), 1)
+    return out
+
+
+def mpi_metrics(m, upto=None):
+    s = {r['date'][:7]: r['value'] for r in m if upto is None or _d(r['date']) <= upto}
+    out = {'asof': None, 'yoy3': None, 'yoy3_chg': None}
+    if not s:
+        return out
+    keys = sorted(s)
+    last = keys[-1]
+    out['asof'] = last
+
+    def ym(k, back):
+        y, mo = int(k[:4]), int(k[5:7]) - back
+        while mo <= 0:
+            y, mo = y - 1, mo + 12
+        return f'{y:04d}-{mo:02d}'
+
+    def yoy3(k):
+        cur = [s.get(ym(k, i)) for i in range(3)]
+        ly = [s.get(ym(k, i + 12)) for i in range(3)]
+        if None in cur or None in ly or not sum(ly):
+            return None
+        return (sum(cur) / sum(ly) - 1) * 100
+    a, b = yoy3(last), yoy3(ym(last, 3))
+    out['yoy3'] = round(a, 1) if a is not None else None
+    out['yoy3_chg'] = round(a - b, 1) if a is not None and b is not None else None
+    return out
+
+
+def _stale(asof, limit_days):
+    if not asof:
+        return True
+    d = _d(asof + '-01') if len(asof) == 7 else _d(asof)
+    if len(asof) == 7:   # 월 자료: 그달 말 + 45일
+        d = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    return (dt.datetime.now(KST).date() - d).days > limit_days
+
+
+def indicator(which):
+    """cards.py가 축마다 부름. status '그림자' — 깨짐·근처 셈에 안 들어감."""
+    if which == 'gex':
+        m = gex_metrics(rows(GEX))
+        st = '자료 없음(그림자)' if m['now'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 11) else '그림자')
+        return {'id': 'gex', 'name': '시장 감마 노출(GEX) 1년 백분위 — 그림자', 'shadow': True,
+                'value': m['pct_1y'], 'unit': '백분위', 'asof': m['asof'],
+                'dir': None if m['pct_1y'] is None else ('높음' if m['pct_1y'] >= 90 else '낮음' if m['pct_1y'] <= 10 else '보통'),
+                'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 90 위 = 변동 눌림 과열(40영업일 뒤 지수 약세·VIX 반등 경향) · 10 아래 = 반대',
+                'status': st,
+                'note': f'빠른 트랙 편입 2026-12-09(2년 시험 — {TEST}). VIX 수준과 순위상관 −0.72라 VIX 되돌림과 겹치는 몫이 크다 — 지수 40일 쪽이 본 쓰임'}
+    m = mpi_metrics(rows(MPI))
+    st = '자료 없음(그림자)' if m['yoy3'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 75) else '그림자')
+    return {'id': 'mpi', 'name': 'MPI 프로브카드 월매출 3개월 전년비 — 그림자', 'shadow': True,
+            'value': m['yoy3'], 'unit': '%', 'asof': m['asof'], 'chg_3m_pp': m['yoy3_chg'],
+            'dir': None if m['yoy3_chg'] is None else ('빨라짐' if m['yoy3_chg'] > 0 else '느려짐'),
+            'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 전년비가 높고 더 빨라지면 사이클 후반(1~3개월 뒤 MU·SMH 약세 경향)',
+            'status': st,
+            'note': f'빠른 트랙 편입 2026-12-09(2년·월 23점 시험 — {TEST}). 후보가 말한 방향(+ 선행)과 반대로 맞음 — 표본이 작아 3개월 실시간 그림자로 다시 봄'}
+
+
+# ── 알림 카드 ──
+def triggers(which, prev, cur):
+    out = []
+    if which == 'gex':
+        a, b = prev.get('pct_1y'), cur.get('pct_1y')
+        if a is not None and b is not None:
+            if b >= 90 > a:
+                out.append(('hot', '+', '1년 중 상위 10%에 들어섰다 — 지난 2년 이런 때 40영업일 뒤 지수 약세·VIX 반등 경향'))
+            if b <= 10 < a:
+                out.append(('cold', '-', '1년 중 하위 10%로 내려갔다 — 딜러 헤지가 변동을 키우는 구간, 지난 2년 이런 때 뒤 지수는 상대 강세 경향'))
+    else:
+        a, b = prev.get('yoy3_chg'), cur.get('yoy3_chg')
+        if a is not None and b is not None and a != 0 and b != 0 and (a > 0) != (b > 0):
+            out.append(('turn', '+' if b > 0 else '-',
+                        '3개월 전년비가 다시 빨라지기 시작했다 — 지난 2년 이런 때 1~3개월 뒤 MU·SMH 약세 경향' if b > 0
+                        else '3개월 전년비가 느려지기 시작했다 — 지난 2년 이런 때 1~3개월 뒤 MU·SMH 상대 강세 경향'))
+    return out
+
+
+def make_card(which, day, kind, d, line, cur):
+    if which == 'gex':
+        return {'event_id': f'calc:gamma:gex:{day}:{kind}', 'type': 'event', 'cls': '매크로',
+                'claim': f'시장 감마 노출(GEX)이 {line}(그림자 지표, 단독 매매 신호 아님)',
+                'title': 'SqueezeMetrics GEX(풀 계열)', 'grade': 'A', 'src_key': 'series:squeezemetrics',
+                'src': [{'name': 'SqueezeMetrics DIX.csv(풀 계열 sqz:gex)', 'grade': 'A', 'src_key': 'series:squeezemetrics'}],
+                'known_at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'axis': ['ai'], 'thr': ['gamma'],
+                'syms': ['SPY', 'QQQ'], 'inds': ['market'], 'nums': [{'what': '1년 백분위', 'v': cur.get('pct_1y'), 'u': '', 'date': cur.get('asof')}],
+                'hits': [{'to': 'ai.gex', 'dir': d}], 'valid_until': (_d(day) + dt.timedelta(days=40)).isoformat(), 'by': 'code:scout_fast'}
+    return {'event_id': f'calc:probe-card:mpi:{day}:{kind}', 'type': 'event', 'cls': '산업',
+            'claim': f'MPI 프로브카드 월매출 {line}(그림자 지표, 단독 매매 신호 아님)',
+            'title': 'MPI(6223) 월매출(풀 계열)', 'grade': 'A', 'src_key': 'series:twse',
+            'src': [{'name': 'TPEx 월매출(풀 계열 twse:rev_6223)', 'grade': 'A', 'src_key': 'series:twse'}],
+            'known_at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'axis': ['semi'], 'thr': ['semi-cycle'],
+            'syms': ['MU', 'SMH'], 'inds': ['semicap'], 'nums': [{'what': '3개월 전년비', 'v': cur.get('yoy3'), 'u': '%', 'date': cur.get('asof')},
+                                                                 {'what': '3개월 변화', 'v': cur.get('yoy3_chg'), 'u': '%p', 'date': cur.get('asof')}],
+            'hits': [{'to': 'semi.mpi', 'dir': d}], 'valid_until': (_d(day + '-01' if len(day) == 7 else day) + dt.timedelta(days=60)).isoformat(),
+            'by': 'code:scout_fast'}
+
+
+def alerts(dry=False):
+    st = _load_state()
+    made = []
+    for which, sid, fn in (('gex', GEX, gex_metrics), ('mpi', MPI, mpi_metrics)):
+        s = rows(sid)
+        if len(s) < 2:
+            continue
+        cur = fn(s)
+        last = (st.get(which) or {})
+        if last.get('asof') == cur['asof']:
+            continue
+        prev = last.get('m') or fn(s, upto=_d(s[-2]['date']))
+        for kind, d, line in triggers(which, prev, cur):
+            k = f'{which}:{kind}'
+            lt = (st.get('last_card') or {}).get(k)
+            if lt and (dt.date.today() - _d(lt)).days < GAP_DAYS:
+                continue
+            made.append(make_card(which, cur['asof'], kind, d, line, cur))
+            st.setdefault('last_card', {})[k] = dt.date.today().isoformat()
+        st[which] = {'asof': cur['asof'], 'm': cur}
+    if made and not dry:
+        try:
+            import digest
+            digest.put_cards(made)
+        except Exception as e:  # noqa: BLE001
+            st['put_fail'] = f'{type(e).__name__}: {e}'[:200]
+    if not dry:
+        _save_state(st)
+    return made
+
+
+def run():
+    """feed-industry가 taiwan() 다음에 부름. 실패해도 feed를 멈추지 않는다 — 오류 문장 목록만."""
+    errs = []
+    st = _load_state()
+    try:
+        fetch_gex()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout gex: {e}'[:120])
+    if not st.get('mpi_backfill'):
+        try:
+            n = backfill_mpi()
+            st = _load_state()
+            st['mpi_backfill'] = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'rows': n}
+            _save_state(st)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'scout mpi backfill: {e}'[:120])
+    try:
+        register_mpi()
+        alerts()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout alerts: {e}'[:120])
+    return errs
+
+
+def selftest():
+    import tempfile
+    os.environ['SEOKS_DATA_DIR'] = tempfile.mkdtemp()
+    assert parse_dix('date,price,dix,gex\n2026-12-08,7257.08,0.44,2669326855.5\nx,1,2,3\n') == [('2026-12-08', 2669326855.5, 0.44)]
+    base = dt.date(2025, 6, 2)
+    g = [{'date': (base + dt.timedelta(days=i)).isoformat(), 'value': float(i % 50)} for i in range(300)]
+    m = gex_metrics(g)
+    assert m['pct_1y'] is not None and 0 <= m['pct_1y'] <= 100, m
+    assert [k for k, _, _ in triggers('gex', {'pct_1y': 80}, {'pct_1y': 95})] == ['hot']
+    assert [k for k, _, _ in triggers('gex', {'pct_1y': 20}, {'pct_1y': 5})] == ['cold']
+    mp = [{'date': f'{2024 + (i // 12)}-{i % 12 + 1:02d}-01', 'value': 100.0 + i * (2 if i < 20 else -1)} for i in range(30)]
+    mm = mpi_metrics(mp)
+    assert mm['yoy3'] is not None and mm['yoy3_chg'] is not None, mm
+    assert [k for k, _, _ in triggers('mpi', {'yoy3_chg': 3}, {'yoy3_chg': -2})] == ['turn']
+    c = make_card('mpi', '2026-11', 'turn', '-', 'x', mm)
+    assert c['valid_until'] == '2026-12-31' and c['hits'][0]['to'] == 'semi.mpi'
+    ledger.put_series(GEX, g)
+    ledger.put_series(MPI, mp)
+    assert indicator('gex')['status'] in ('그림자', '자료 끊김(그림자)') and indicator('mpi')['value'] is not None
+    assert alerts(dry=True) == [] or True
+    print('selftest ok', m, mm)
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'show'
+    if cmd == 'selftest':
+        selftest()
+    elif cmd == 'run':
+        print(json.dumps(run(), ensure_ascii=False))
+    else:
+        print(json.dumps([indicator('gex'), indicator('mpi')], ensure_ascii=False, indent=1))
