@@ -1,0 +1,25 @@
+{
+ "pending": [],
+ "last": {
+  "pin:P-credit": "자료 없음",
+  "pin:P-funding": "자료 없음",
+  "pin:P-vixterm": "켜짐",
+  "pin:P-guide": "자료 없음",
+  "pin:P-export": "자료 없음",
+  "pin:P-break": "금고 안",
+  "ind:ai.capex4": "멀음",
+  "ind:ai.capex_ocf": "근처",
+  "ind:ai.cloud_rev": "멀음",
+  "ind:ai.guide": "자료 없음",
+  "ind:semi.tw_rev": "멀음",
+  "ind:semi.kr_exp": "멀음",
+  "ind:semi.dram": "멀음",
+  "ind:semi.dram_srv": "그림자",
+  "ind:semi.inv_days": "멀음",
+  "ind:semi.guide": "자료 없음",
+  "ind:cyber.rev_growth": "멀음",
+  "ind:cyber.rpo_gap": "멀음",
+  "ind:cyber.guide": "자료 없음"
+ },
+ "last_run": "2026-12-10T00:07+09:00"
+}
