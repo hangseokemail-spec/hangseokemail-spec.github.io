@@ -1,0 +1,126 @@
+[
+ {
+  "path": "front.summary",
+  "verdict": "adapt",
+  "final": "내년에도 금리를 두 번 더 올리겠다는 예고가 나온 날 오히려 반도체가 가장 크게 올랐는데, 이 반등이 번 돈으로 투자하는 회사에만 머물지 빚으로 투자하는 회사까지 번질지는 오늘 밤 미국 소비자물가가 먼저 가른다.",
+  "note": "가판대 카드는 한 문장 규칙 — 목적어 보완만 받음"
+ },
+ {
+  "path": "front.meaning.line",
+  "verdict": "adapt",
+  "final": "연준이 추가 인상을 예고한 날 시장은 오히려 불안을 덜었다 — 지금 시장이 묻는 것은 금리가 아니라 AI에 쓴 돈이다",
+  "note": "1면 제목은 한 줄 — 풀이는 받고 줄표 유지"
+ },
+ {
+  "path": "front.meaning.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.meaning.axes.ai",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.meaning.axes.semi",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.meaning.axes.cyber",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.meaning.fork.text",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.cal_look.cpi_mom_next",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.cal_look.COST",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.desk_reads.dxy",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.desk_reads.spx",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.desk_reads.kospi",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.desk_reads.wti",
+  "verdict": "accept"
+ },
+ {
+  "path": "front.desk_reads.gold",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.regime.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.0.what",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.0.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.1.what",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.1.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.2.what",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.signals.2.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.noise.1.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.noise.2.why",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.0.if",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.0.then",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.1.then",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.2.if",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.2.then",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.3.then",
+  "verdict": "accept"
+ },
+ {
+  "path": "brief.ifthen.4.then",
+  "verdict": "accept"
+ }
+]
