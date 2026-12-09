@@ -825,6 +825,11 @@ def _run_one(who, fn, req, tmo):
             res = run_gemini_cli(full_prompt(req), req.get('want', 'json'), int(min(tmo, max(60, left() - 30))), model=gemini_model(req))
             if not res.get('error'):
                 res['route'] = f'agy-gemini(GPT 대신 — GPT 구독 {GPT_END}까지)'
+            elif left() > 180:  # 12/10 03:03 석스님 "여차하면 이거 바로바로 써" — Antigravity 'Claude and GPT' 줄의 Claude
+                r3 = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+                if not r3.get('error'):
+                    r3['route'] = 'agy-claude(GPT·agy 제미나이 다 안 됨)'
+                    return r3
         if who == 'gemini' and res.get('error') and not req.get('trial') and req.get('chat_fallback', True) is not False:
             ep = err_path(req['id'], 'gemini')
             tries = (json.load(open(ep, encoding='utf-8')).get('tries', 0) if os.path.exists(ep) else 0) + 1
