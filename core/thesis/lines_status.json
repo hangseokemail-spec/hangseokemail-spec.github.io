@@ -1,188 +1,194 @@
 {
  "_설명": "연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py",
- "updated": "2026-12-09 17:19",
- "asof": "2026-12-09",
- "first_run": true,
+ "updated": "2026-12-10 07:02",
+ "asof": "2026-12-10",
  "counts": {
-  "켜짐": 0,
-  "꺼짐": 3,
-  "자료 없음": 11,
+  "켜짐": 1,
+  "꺼짐": 5,
+  "자료 없음": 8,
   "쉼": 0
  },
  "lines": {
   "L-mem-1": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-10",
+   "state": "켜짐",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-mem-cycle",
    "toward": "기본",
-   "why_none": "dram:ddr5_rdimm_32gb_4800_5600: 비교할 앞 값 없음",
-   "test": {
-    "verdict": "대기"
-   }
+   "dir": "내림"
   },
   "L-mem-2": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
-   "frame": "F-mem-cycle",
-   "toward": "깨짐",
-   "why_none": "spot_contract_ratio: 자료 없음",
-   "need": [
-    "dram:server_rdimm_contract(값)"
-   ],
+   "since": "2026-12-10",
+   "state": "꺼짐",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
+   "frame": "F-mem-cycle",
+   "toward": "깨짐"
   },
   "L-mem-3": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-mem-cycle",
    "toward": "기본",
-   "why_none": "dram:ddr5_16gb_spot: 비교할 앞 값 없음",
-   "test": {
-    "verdict": "대기"
-   }
+   "why_none": "dram:ddr5_16gb_spot: 비교할 앞 값 없음"
   },
   "L-mem-4": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-mem-cycle",
    "toward": "기본",
    "why_none": "customs10_semi_yoy_accel: 발표 0번(필요 2)",
    "need": [
     "customs10(B 일감 20261209-1550)"
-   ],
-   "test": {
-    "verdict": "대기"
-   }
+   ]
   },
   "L-mem-5": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-mem-cycle",
    "toward": "기본",
-   "why_none": "twse:mem_rev_yoy: 자료 없음",
-   "test": {
-    "verdict": "대기"
-   }
+   "why_none": "twse:mem_rev_yoy: 자료 없음"
   },
   "L-mem-6": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
-   "frame": "F-mem-cycle",
-   "toward": "기본",
-   "why_none": "customs_cnhk_share: 자료 없음",
-   "need": [
-    "customs nitemtrade(B 일감 20261209-1540)"
-   ],
+   "since": "2026-12-10",
+   "state": "꺼짐",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
+   "frame": "F-mem-cycle",
+   "toward": "기본"
   },
   "L-ai-1": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-ai-capex",
    "toward": "기본",
-   "why_none": "twse:server_odm_rev_yoy: 자료 없음",
-   "test": {
-    "verdict": "대기"
-   }
+   "why_none": "twse:server_odm_rev_yoy: 자료 없음"
   },
   "L-ai-2": {
    "since": "2026-12-09",
    "state": "꺼짐",
-   "frame": "F-ai-capex",
-   "toward": "깨짐",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "제외",
+    "at": "2026-12-09"
+   },
+   "frame": "F-ai-capex",
+   "toward": "깨짐"
   },
   "L-ai-3": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-ai-capex",
    "toward": "깨짐",
    "why_none": "fred:BAMLH0A0HYM2: 자료 없음",
    "need": [
     "오라클 CDS 계열(없으면 하이일드만)"
-   ],
-   "test": {
-    "verdict": "대기"
-   }
+   ]
   },
   "L-ai-4": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-ai-capex",
    "toward": "기본",
    "why_none": "tw_export_orders_yoy: 자료 없음",
    "need": [
     "탐사 후보 시험(20261209-지표탐사-시험)"
-   ],
-   "test": {
-    "verdict": "대기"
-   }
+   ]
   },
   "L-kr-1": {
    "since": "2026-12-09",
    "state": "꺼짐",
-   "frame": "F-kr-flow",
-   "toward": "공포",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
+   "frame": "F-kr-flow",
+   "toward": "공포"
   },
   "L-kr-2": {
    "since": "2026-12-09",
    "state": "자료 없음",
+   "test": {
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
    "frame": "F-kr-flow",
    "toward": "과열",
    "why_none": "credit_deposit: 자료 없음; call_put: 관측 5개(126 미만)",
    "need": [
     "krx_deriv 옵션(응답 지연 확인)"
-   ],
-   "test": {
-    "verdict": "대기"
-   }
+   ]
   },
   "L-kr-3": {
    "since": "2026-12-09",
    "state": "꺼짐",
-   "frame": "F-kr-flow",
-   "toward": "공포",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
+   "frame": "F-kr-flow",
+   "toward": "공포"
   },
   "L-kr-4": {
    "since": "2026-12-09",
    "state": "자료 없음",
-   "frame": "F-kr-flow",
-   "why_none": "flow5d_rank: 자료 없음",
    "test": {
-    "verdict": "대기"
-   }
+    "verdict": "대기",
+    "at": "2026-12-09"
+   },
+   "frame": "F-kr-flow",
+   "why_none": "flow5d_rank: 자료 없음"
   }
  },
  "frames": {
   "F-mem-cycle": {
-   "lean": null,
+   "lean": "기본",
    "partial": null,
-   "votes": {},
-   "rules": {
-    "기본": null,
-    "강세": null,
-    "깨짐": null
+   "votes": {
+    "기본": 1
    },
-   "on": [],
+   "rules": {
+    "기본": true,
+    "강세": false,
+    "깨짐": false
+   },
+   "on": [
+    "L-mem-1"
+   ],
    "nodata": [
-    "L-mem-1",
-    "L-mem-2",
     "L-mem-3",
     "L-mem-4",
-    "L-mem-5",
-    "L-mem-6"
+    "L-mem-5"
    ]
   },
   "F-ai-capex": {

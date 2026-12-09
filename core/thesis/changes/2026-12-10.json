@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-10",
+ "about": "상태가 바뀐 고리·판만 — 이 파일이 있을 때만 브리프 1면 한 단락(RUN-front 5-2)",
+ "changes": [
+  {
+   "line": "L-mem-1",
+   "frame": "F-mem-cycle",
+   "from": "dram:ddr5_rdimm_32gb_4800_5600",
+   "to": "dram:server_rdimm_contract_qoq",
+   "lag": "1분기",
+   "before": "자료 없음",
+   "after": "켜짐",
+   "dir": "내림",
+   "toward": "기본",
+   "rival": "서버 물량 대부분이 장기계약이라 현물 하락은 범용 재고 털기일 뿐, 계약값은 버틴다"
+  },
+  {
+   "frame": "F-mem-cycle",
+   "kind": "기울기",
+   "before": null,
+   "after": "기본"
+  }
+ ]
+}
