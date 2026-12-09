@@ -1,0 +1,106 @@
+{
+ "id": "20261209-155656-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-155656-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T15:58:41+09:00",
+ "finished": "2026-12-09T16:02:20+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "4개 신규 공공데이터 API의 탐색·백필·계산 흐름이 깔끔하게 잡혀 있으나, 부분 실패가 ok=True·backfilled=True로 영구 고착되는 지점과 윤년·품목명 매칭·선물 스프레드·XML 파싱 등 실운영에서 데이터를 깨뜨릴 경계 버그가 여럿 있습니다. probe 결과를 바탕으로 필드·품목명을 고정하기 전에 아래 실패 경로와 키 노출 방어부터 보강하는 편이 안전합니다.",
+  "items": [
+   {
+    "where": "core/data/feed_datagokr_more.py customs10() (증분 기간 spans 계산)",
+    "issue": "윤년 3월에 today.replace(day=1) - 1일이 2월 29일이 되어 prev.replace(year=prev.year - 1)가 ValueError로 즉시 죽습니다. 또한 증분 spans가 14개월(예: 202511~202612)이라 관세청 API가 조회 기간을 1년(12개월)으로 제한할 경우 첫 백필 뒤 매 증분 실행이 실패합니다.",
+    "suggest": "prev.replace(day=1, year=prev.year - 1) 또는 f'{prev.year - 1}{prev.month:02d}'로 윤년 오류를 없애고, 증분 실행은 최근 2개월만 조회한 뒤 전년·전월 값은 ledger.get_series()에서 읽거나 12개월 이하 구간으로 나누어 호출하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py do_deriv(), deriv_day()",
+    "issue": "1) oapi가 실패해도 errs에 기록되지 않고 중단(break) 조건도 없어 20영업일 백필 동안 매 날짜마다 oapi의 모든 후보 경로×키 조합을 반복 호출합니다. 2) k200 현물이나 옵션(pc_vol)이 비어 있어도 해당 날짜를 st['done']에 넣고 하루만 성공해도 backfilled=True로 확정해 누락분이 영구 복구되지 않습니다. 3) index가 이미 백필된 날에는 idx['k200']에 최근 12일만 들어있어 'or ledger...' 분기를 타지 않으므로 deriv 28일 백필 시 과거 구간의 베이시스가 빠집니다.",
+    "suggest": "oapi가 fixed 없이 실패하면 errs에 기록하고 이후 날짜에서 oapi 호출을 건너뛰세요. k200은 ledger의 krx_idx:k200과 idx.get('k200')을 or 대신 병합({**ledger_map, **idx_map})하고, st['done']과 backfilled=True는 기대 지표가 채워지고 백필 루프에 실패가 없을 때만 기록하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py customs10(), cus_fields(), per_norm()",
+    "issue": "1) CUS_ITEMS 매칭에서 'w in nm' 때문에 '반도체'가 '반도체 제조용 장비'·'메모리반도체' 등에 걸려 table[('semi', per)][ym]을 덮어씁니다(선박·승용차·석유제품도 동일 위험). 2) per_norm의 re.search(r'(10|20)', s)는 '2026년 12월 1~10일' 같은 문자열에서 '2026'의 '20'을 먼저 잡아 10일치를 20일치로 오분류하고, cus_fields의 per_k는 unitCd('1000USD'·'MT') 같은 단위 칸을 구간 칸으로 오인할 수 있으며 amt_k는 sorted(keys) 순서 때문에 전년동기 금액(bfyrExpDlr 등)을 당기 금액보다 먼저 집을 수 있습니다. 3) 이 때문에 table이 비어도 ok=True·종료코드 0으로 보고합니다.",
+    "suggest": "품목명은 완전 일치를 우선하고 부분 일치 시 장비·부품 등 제외 규칙을 두거나 probe 결과의 실제 품목명으로 고정 매핑하세요. per_norm은 연도를 제거하거나 '1~10'/'1~20' 패턴을 먼저 매칭하고, items는 있는데 table이 비면 ok=False·종료코드 1로 실패 처리하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py do_div()",
+    "issue": "1) 실제 API 응답의 배당금/기준일 필드명이 후보 4개에 없으면 amt_k·day_k가 None인 채로 rows.jsonl에 원자료가 기록되고(seen에 편입), 오류가 전혀 보고되지 않으며 backfilled=True가 찍힙니다. 이후 필드명을 고쳐도 seen 때문에 5년 치가 장부에 영구 누락됩니다. 2) 주석과 달리 보통주 필터가 없고, 우선주 ISIN(예: KR7005931001)에서 isin[3:9](005931)는 KRX 단축코드(005935)와 다릅니다. 3) 동일 (종목, 기준일) 중복 행을 순서대로 덮어쓰며, 신규 행이 없는 날 st.update로 기존 fields·amt_key·day_key가 빈 값으로 덮입니다.",
+    "suggest": "new가 있는데 amt_k 또는 day_k가 None이면 errs에 추가하고 backfilled=True를 막으세요(복구 시 rows.jsonl 전체에서 재적재 가능하도록). srtnCd(앞 'A' 제거)를 우선 쓰고 보통주 조건(예: 관련 구분 필드 또는 isin[8] == '0')을 명시하며, st의 fields·amt_key·day_key는 fields가 비어 있지 않을 때만 갱신하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py Api.__init__(), Api.call(), Api.pages()",
+    "issue": "1) ops.json에 key_form을 저장해 두고 Api.__init__에서 읽지 않아, 두 번째 키 모양이 맞는 API는 매 페이지 호출마다 첫 키로 실패해 일일 호출 한도를 2배 소모합니다. 2) self.fixed가 이미 확정된 상태에서 타임아웃·5xx·한도초과(rc is None)가 나면 다른 후보 경로 전체를 순회하며 쿼터를 낭비하고, 다른 경로가 우연히 성공해도 self.fixed가 참이라 ops.json을 갱신하지 않습니다. 3) pages()가 2페이지 이후 실패 시 예외나 None 대신 잘린 out을 그대로 반환해 호출자가 불완전 데이터를 백필 완료로 오판합니다.",
+    "suggest": "ops.json에서 key_form도 불러와 우선 시도하세요. self.fixed가 있을 때는 NO_OPENAPI_SERVICE나 HTTP 404일 때만 후보 경로를 재탐색하고(성공 시 ops.json 갱신), 5xx·타임아웃·한도초과면 즉시 None을 반환하세요. pages()는 2페이지 이후 실패 시 None을 반환하거나 (out, complete)를 분리해 불완전 백필을 구분하세요.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py _is_k200(), deriv_day()",
+    "issue": "1) _is_k200이 선물 스프레드(예: '코스피200 F 202612-202703'·'스프레드')나 섹터·배당 지수 선물을 제외하지 않아, 분기 만기 롤오버 주간에 스프레드 거래량이 최대가 되면 선물 종가가 스프레드 가격(~0.5pt)으로 잡혀 베이시스가 -350pt 수준으로 오염됩니다. 2) 옵션에서 pick(i, 'itmsNm', 'prdctNm')는 itmsNm에 값이 있으면 prdctNm을 보지 않으므로 itmsNm에 '코스피200'이 없고 prdctNm에만 있는 형태나 'C202612'처럼 공백 없는 표기에서 풋/콜 거래량이 누락됩니다.",
+    "suggest": "_is_k200에서 '스프레드'·'SPREAD'·r'\\d{4,6}\\s*-\\s*\\d{4,6}'·'섹터'·'배당'·'TR'을 제외하고, 베이시스 계산 전 선물·현물 괴리율 상한(예: 20%)을 검증하세요. 옵션 판별은 itmsNm과 prdctNm을 합친 문자열로 _is_k200을 검사하고 콜/풋 정규식을 r'(^|\\s)C(\\s|\\d|$)|콜|\\bCALL\\b' 형태로 보완하세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py do_index(), daily(), customs10(), card()",
+    "issue": "부분 실패가 조용히 묻힙니다: 1) do_index는 kospi만 >500건이면 vkospi·bond_total이 실패해도 단일 st['backfilled']=True를 설정해 두 계열의 3년 백필이 영구 누락됩니다. 2) daily()는 ok = bool(got)로만 판정해 do_deriv·do_div가 예외로 전부 실패해도 ok=True·종료코드 0을 반환합니다. 3) customs10()은 일부 연도가 실패(errs 존재)해도 backfilled=True를 찍고, card() 실행 전에 st['last_key']를 갱신해 semi_yoy가 None이거나 digest.put_cards()가 실패해도 다음 실행에서 알림 카드를 다시 만들지 않으며 카드 실패를 errs에도 남기지 않습니다.",
+    "suggest": "do_index의 backfilled는 idx_stock·vkospi·bond_total별로 분리하세요. daily()는 deriv·div 예외나 치명 오류 시 ok 또는 별도 경보 플래그가 실패로 뜨게 하세요. customs10()은 not errs일 때만 backfilled=True를 기록하고, card()가 실제로 카드를 저장해 True를 반환할 때만 st['last_key']를 갱신하며 예외를 errs에 추가하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py parse()",
+    "issue": "XML 파싱이 정규식 <([A-Za-z0-9_]+)>([^<]*)</\\1>에 의존해 <![CDATA[...]]>가 들어있는 필드는 아예 추출되지 않고(&amp; 등 XML 엔티티도 디코딩되지 않음), xml=True인 관세청 응답에서 품목명 등이 통째로 빠질 수 있습니다.",
+    "suggest": "표준 라이브러리 xml.etree.ElementTree.fromstring()으로 resultCode·totalCount·item을 파싱하고, 깨진 XML 예외 시에만 현재 정규식을 보조 수단으로 쓰세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py read_spec(), spec_ops(), spec_svcs(), probe()",
+    "issue": "1) read_spec()의 URL 정규식이 끝 슬래시('/')까지 잡아 spec_svcs()가 'org/svc//op' 같은 이중 슬래시 404 주소를 만들 수 있습니다. 2) spec_ops()에서 cus10의 필터 want가 빈 문자열이라 명세 md의 예제 코드에 나온 모든 get*(getElementById 등)가 알파벳순으로 self.cfg['ops'] 앞에 붙어 수십 번의 404 호출을 유발합니다. 3) probe()에서 찾은 SPEC_EXTRA(파생상품시세 명세 번호)를 메모리 상의 APIS 딕셔너리에만 대입하므로 이후 별도 프로세스로 실행되는 daily()에서는 fut·opt의 spec이 다시 None이 됩니다.",
+    "suggest": "read_spec()/spec_svcs()에서 추출 URL에 .rstrip('/')을 적용하세요. spec_ops()는 본문 전체 정규식보다 추출된 URL 끝부분과 self.cfg['ops']를 우선 배치하고 cus10도 의미 있는 키워드로 거르세요. specs.json에 파생상품시세 매핑(또는 specs_saved()에서 제목 기준 재매핑)을 유지하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py Api.call(), daily(), customs10(), probe()",
+    "issue": "serviceKey가 포함된 URL로 http()를 호출한 뒤 응답 텍스트·예외 메시지(errs, self.errors)를 그대로 공개 허브 JSON(status.json, customs10.json, probe_datagokr_more.json)과 feed.report에 저장합니다. http()나 urllib 예외·게이트웨이 오류 본문에 요청 URL이 에코될 경우 API 키가 공개 저장소에 커밋될 위험이 있습니다.",
+    "suggest": "re.sub(r'(serviceKey=)[^&\\s\\'\"<>]+', r'\\1***', text) 같은 마스킹 함수를 두고 self.errors, errs, feed.report에 넣는 모든 오류 문자열을 반드시 통과시키세요.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py signals(), do_index(), customs10()",
+    "issue": "경계 조건 3건: 1) signals()는 None을 걸러 vals를 만들지만 asof는 필터 전 vk[-1]['date']를 써서 마지막 행이 비숫자면 날짜와 값이 어긋납니다. 2) do_index()의 VKOSPI·채권지수 이름 최초 탐색 구간이 최근 7일이라 설·추석 긴 연휴(+ T+1 지연)에 영업일이 0일이면 이름을 못 찾습니다. 3) customs10()에서 추출된 ym의 월이 01~12 밖이면 dt.date(...)에서 ValueError로 종료합니다.",
+    "suggest": "signals()는 (r['date'], num(r['value'])) 쌍으로 필터링해 마지막 날짜와 값을 같이 꺼내고, do_index() 이름 탐색 창을 14일로 늘리며, customs10()에서 1 <= int(ym[4:6]) <= 12를 검증한 뒤 table에 넣으세요.",
+    "severity": "low",
+    "confidence": 82
+   },
+   {
+    "where": "core/data/feed_datagokr_more.py customs10(), do_div()",
+    "issue": "1) probe()는 cus10을 test: {}로 호출하지만 customs10()은 api.pages()로 numOfRows=1000·pageNo=1을 붙여 호출하므로 관세청 API가 해당 파라미터를 거부하거나 상한을 둘 경우 probe만 통과하고 실운용이 깨질 수 있습니다. 2) do_div()는 GetStocDiviInfoService에 beginBasDt·endBasDt를 가정했는데, 금융위 배당정보 API가 해당 범위 파라미터를 지원하지 않고 무시하면 연도 루프 6회마다 전체 DB를 60페이지씩 중복 조회하게 됩니다.",
+    "suggest": "probe()의 cus10 호출에도 실제 실행과 같은 페이징 파라미터를 시험(또는 명세에 없으면 미전송)하고, do_div() 백필 전에 probe로 저장된 15043284 명세 필드에서 beginBasDt·endBasDt 지원 여부를 확인·검증하세요.",
+    "severity": "low",
+    "confidence": 70
+   }
+  ]
+ }
+}
