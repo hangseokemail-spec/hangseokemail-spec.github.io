@@ -32,26 +32,30 @@
 
 ## 시험 결과 (자동)
 <!-- 자동 표 시작(model_trial.py grade가 덮어씀) -->
-### 시험 20261209-mt — 2026-12-09 11:33 표 갱신
+### 시험 20261209-mt — 2026-12-09 11:39 표 갱신
 
 | 모델 | 긴 자료 읽기(정리층 덩이 요약)<br>점수·초·토큰 | 코드 검토(버그 심은 diff)<br>점수·초·토큰 | 웹 조사(원천 찾기)<br>점수·초·토큰 | 합계 점수 |
 |---|---|---|---|---|
-| gemini-4-neon-high | 5.0 · 65초 · 8722 | 5.0 · 47초 · 8640 | 기다림 | 10.00 |
-| gemini-4-carbon-high | 5.0 · 168초 · 29739 | 기다림 | 기다림 | 5.00 |
-| gemini-4-hydrogen-high | 5.0 · 22초 · 17214 | 기다림 | 기다림 | 5.00 |
-| gemini-pro-orchestrator-neon | 5.0 · 56초 · 19495 | 5.0 · 55초 · 9724 | 기다림 | 10.00 |
-| gemini-pro-orchestrator | 5.0 · 71초 · 22864 | 5.0 · 54초 · 19703 | 기다림 | 10.00 |
+| gemini-4-neon-high | 5.0 · 65초 · 8722 | 4.5 · 47초 · 8640 | 실패(agy rc=0 fail: ermission that headless m) | 9.50 |
+| gemini-4-carbon-high | 5.0 · 168초 · 29739 | 실패(agy rc=0 fail: ermission that headless m) | 실패(agy rc=0 fail: ermission that headless m) | 5.00 |
+| gemini-4-hydrogen-high | 4.5 · 22초 · 17214 | 5.0 ★ · 29초 · 17407 | 실패(agy rc=0 fail: ermission that headless m) | 9.50 |
+| gemini-pro-orchestrator-neon | 5.0 ★ · 56초 · 19495 | 5.0 · 55초 · 9724 | 실패(agy rc=0 fail: ermission that headless m) | 10.00 |
+| gemini-pro-orchestrator | 5.0 · 71초 · 22864 | 5.0 · 54초 · 19703 | 실패(agy rc=0 fail: ermission that headless m) | 10.00 |
 
 - 점수 0~5 = 코드 채점(정답 대조, 0~1)×2.5 + 클로드 블라인드 채점(1~5)×0.5 — 클로드 채점이 없으면 코드×5. ★ = 과목 1등(동점이면 빠른 쪽).
 - 한 줄 평(코드 · 클로드):
-  - neon-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O
-  - neon-high · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개
-  - carbon-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O
-  - hydrogen-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O
-  - orchestrator-neon · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O
-  - orchestrator-neon · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개
-  - orchestrator · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O
-  - orchestrator · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개
+  - neon-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O · 클로드 5.0점 "사건 묶기·숫자·소문 표시 정확하고 군더더기 없음."
+  - neon-high · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개 · 클로드 4.0점 "6개 버그는 모두 맞췄으나 경로 계산 방식 지적은 스타일이라 지시에 어긋난다."
+  - carbon-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O · 클로드 5.0점 "사건 분리·숫자·소문 표시 정확. 버린 항목 까닭도 맞다."
+  - hydrogen-high · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O · 클로드 4.0점 "내용은 맞지만 사건 제목이 다른 답보다 빈약하다(수치·방향 생략)."
+  - hydrogen-high · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 5개 · 클로드 5.0점 "6개 버그를 5개 항목으로 간결하게 묶어 정확히 짚었고 군더더기가 없다."
+  - orchestrator-neon · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O · 클로드 5.0점 "정답 메모와 거의 일치. 숫자·소문·버린 항목 모두 깔끔."
+  - orchestrator-neon · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개 · 클로드 5.0점 "심은 버그 6개를 모두 짚고 수정안도 구체적이며 군더더기가 적다."
+  - orchestrator · long: 숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O · 클로드 5.0점 "사건 7개, 숫자 전부, Polar 소문 표시, 광고·재전송 정리 모두 정확."
+  - orchestrator · code: 버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개 · 클로드 5.0점 "6개 버그를 모두 정확히 짚었고 tzdata 확인 같은 실용적 보충도 적절하다."
 - 한도 소모: 제미나이 주간 남은 양 92.0%(12-09T03:17) → 92.0%(12-09T03:17) — 그 사이 다른 일감 몫도 섞임, 모델별 비교는 토큰 칸으로.
-- 아직 7장 기다림 — agent-tasks 깨움
+- 일 → 모델 기본값(models.json kind_default에 넣음): summary = gemini-pro-orchestrator-neon · code = gemini-4-hydrogen-high
+- 클로드 채점 long: claude_api work · $0.029
+- 클로드 채점 code: claude_api work · $0.024
+- 기본값 바뀜: summary: gemini-4-neon-high → gemini-pro-orchestrator-neon · code: gemini-4-carbon-high → gemini-4-hydrogen-high
 <!-- 자동 표 끝 -->

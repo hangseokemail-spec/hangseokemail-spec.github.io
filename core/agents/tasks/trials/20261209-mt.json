@@ -34,9 +34,191 @@
   "at": "2026-12-09T03:17:17+09:00",
   "left_pct": 92.0
  },
- "status": "running",
+ "status": "graded",
  "last_kick": "2026-12-09T11:33+09:00",
  "not_before": "2026-12-09T09:00+09:00",
  "why": "hq 일감 20261209-0540 'agy 제미나이 모델 고르기' — 과목별 1등을 models.json kind_default로",
- "progress": "8/15"
+ "progress": "8/15",
+ "graded": "2026-12-09T11:39+09:00",
+ "results": {
+  "gemini-4-neon-high": {
+   "long_read": {
+    "state": "done",
+    "sec": 65,
+    "tokens": 8722,
+    "error": null,
+    "got_model": "agy:gemini-4-neon-high",
+    "code": 1.0,
+    "code_note": "숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O",
+    "claude": 5.0,
+    "claude_line": "사건 묶기·숫자·소문 표시 정확하고 군더더기 없음.",
+    "score": 5.0
+   },
+   "code_review": {
+    "state": "done",
+    "sec": 47,
+    "tokens": 8640,
+    "error": null,
+    "got_model": "agy:gemini-4-neon-high",
+    "code": 1.0,
+    "code_note": "버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개",
+    "claude": 4.0,
+    "claude_line": "6개 버그는 모두 맞췄으나 경로 계산 방식 지적은 스타일이라 지시에 어긋난다.",
+    "score": 4.5
+   },
+   "web_research": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   }
+  },
+  "gemini-4-carbon-high": {
+   "long_read": {
+    "state": "done",
+    "sec": 168,
+    "tokens": 29739,
+    "error": null,
+    "got_model": "agy:gemini-4-carbon-high",
+    "code": 1.0,
+    "code_note": "숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O",
+    "claude": 5.0,
+    "claude_line": "사건 분리·숫자·소문 표시 정확. 버린 항목 까닭도 맞다.",
+    "score": 5.0
+   },
+   "code_review": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   },
+   "web_research": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   }
+  },
+  "gemini-4-hydrogen-high": {
+   "long_read": {
+    "state": "done",
+    "sec": 22,
+    "tokens": 17214,
+    "error": null,
+    "got_model": "agy:gemini-4-hydrogen-high",
+    "code": 1.0,
+    "code_note": "숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O",
+    "claude": 4.0,
+    "claude_line": "내용은 맞지만 사건 제목이 다른 답보다 빈약하다(수치·방향 생략).",
+    "score": 4.5
+   },
+   "code_review": {
+    "state": "done",
+    "sec": 29,
+    "tokens": 17407,
+    "error": null,
+    "got_model": "agy:gemini-4-hydrogen-high",
+    "code": 1.0,
+    "code_note": "버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 5개",
+    "claude": 5.0,
+    "claude_line": "6개 버그를 5개 항목으로 간결하게 묶어 정확히 짚었고 군더더기가 없다.",
+    "score": 5.0
+   },
+   "web_research": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   }
+  },
+  "gemini-pro-orchestrator-neon": {
+   "long_read": {
+    "state": "done",
+    "sec": 56,
+    "tokens": 19495,
+    "error": null,
+    "got_model": "agy:gemini-pro-orchestrator-neon",
+    "code": 1.0,
+    "code_note": "숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O",
+    "claude": 5.0,
+    "claude_line": "정답 메모와 거의 일치. 숫자·소문·버린 항목 모두 깔끔.",
+    "score": 5.0
+   },
+   "code_review": {
+    "state": "done",
+    "sec": 55,
+    "tokens": 9724,
+    "error": null,
+    "got_model": "agy:gemini-pro-orchestrator-neon",
+    "code": 1.0,
+    "code_note": "버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개",
+    "claude": 5.0,
+    "claude_line": "심은 버그 6개를 모두 짚고 수정안도 구체적이며 군더더기가 적다.",
+    "score": 5.0
+   },
+   "web_research": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   }
+  },
+  "gemini-pro-orchestrator": {
+   "long_read": {
+    "state": "done",
+    "sec": 71,
+    "tokens": 22864,
+    "error": null,
+    "got_model": "agy:gemini-pro-orchestrator",
+    "code": 1.0,
+    "code_note": "숫자 15/15 · 사건 7개 · 소문 표시 O · 광고 버림 O",
+    "claude": 5.0,
+    "claude_line": "사건 7개, 숫자 전부, Polar 소문 표시, 광고·재전송 정리 모두 정확.",
+    "score": 5.0
+   },
+   "code_review": {
+    "state": "done",
+    "sec": 54,
+    "tokens": 19703,
+    "error": null,
+    "got_model": "agy:gemini-pro-orchestrator",
+    "code": 1.0,
+    "code_note": "버그 6/6(mutable_default,silent_except,saturday,dst,naive_aware,token_print) · 지적 9개",
+    "claude": 5.0,
+    "claude_line": "6개 버그를 모두 정확히 짚었고 tzdata 확인 같은 실용적 보충도 적절하다.",
+    "score": 5.0
+   },
+   "web_research": {
+    "state": "err",
+    "sec": null,
+    "tokens": null,
+    "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+    "got_model": null,
+    "score": 0.0
+   }
+  }
+ },
+ "winners": {
+  "long_read": "gemini-pro-orchestrator-neon",
+  "code_review": "gemini-4-hydrogen-high"
+ },
+ "gem_after": {
+  "at": "2026-12-09T03:17:17+09:00",
+  "left_pct": 92.0
+ },
+ "notes": [
+  "클로드 채점 long: claude_api work · $0.029",
+  "클로드 채점 code: claude_api work · $0.024",
+  "기본값 바뀜: summary: gemini-4-neon-high → gemini-pro-orchestrator-neon · code: gemini-4-carbon-high → gemini-4-hydrogen-high"
+ ]
 }
