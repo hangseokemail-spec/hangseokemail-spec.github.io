@@ -7597,6 +7597,7 @@
     "paths": [
      "core/brief/editions",
      "core/brief/hub.json",
+     "core/brief/lens",
      "core/brief/vault",
      "core/brief/rehearsal",
      "core/ops/numcheck",

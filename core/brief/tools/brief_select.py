@@ -12,6 +12,8 @@ CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 
     python3 core/brief/tools/brief_select.py selftest
 
 규칙(코드가 정함 — 판단 문장은 쓰지 않는다)
+- 12/9 14:20 석스님: 순서 = score + 파급력(rules.impact — 시총·업종 범위·지수 영향). 축 밖은 서로 다른 섹터 3개↑(rules.sector_of, 모자라면 바꿔 넣음).
+  같은 주인공 티커·같은 카드·같은 실은 merge(합칠 후보)로 표시. check는 판·대기판의 제목 주인공 겹침을 실패로.
 - slate: score 순 7~12건(12/8 석스님 — score 60 이상이 12건 넘으면 12건, 모자라도 최소 7건). 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
   그래도 모자라면 ① 지난 72시간 카드 중 창문 실(thr win-* 또는 window 칸) ② 이번 주 창문 짝(ISO 주로 4주 한 바퀴)의 '창문 메모' 자리.
 - fringe: 변방 5 — 하·중으로 매겨진 축 밖 글에서, 상위 3 출처 밖, 창문(축 이름)·출처가 겹치지 않게.
@@ -28,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 import triage  # noqa: E402
+import rules  # noqa: E402 — 12/9 14:20 글 규칙(섹터·파급력·합칠 후보)
 
 AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
@@ -112,7 +115,36 @@ def _desk(c):
 def _slot(c, why):
     return {'card': c.get('event_id'), 'title': c.get('claim') or c.get('title') or '', 'axis': [a for a in (c.get('axis') or []) if a in AXES],
             'off_axis': _off(c), 'window': _window_of(c), 'thr': c.get('thr') or [], 'score': c.get('score'), 'conf': c.get('conf'),
-            'research': (c.get('conf') if isinstance(c.get('conf'), (int, float)) else 60) < 80, 'desk': _desk(c), 'why': why}
+            'research': (c.get('conf') if isinstance(c.get('conf'), (int, float)) else 60) < 80, 'desk': _desk(c), 'why': why,
+            'syms': c.get('syms') or [], 'members': c.get('members') or [], 'lead': rules.lead_of(c), 'sector': rules.sector_of(c),
+            'impact': rules.impact(c), 'rank_score': _rank(c)}
+
+
+def _rank(c):
+    """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'."""
+    return (c.get('score') or 0) + rules.impact(c)
+
+
+def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
+    """축 밖 자리의 섹터가 need개 미만이면, 겹치는 섹터의 최하위 축 밖 자리를 새 섹터 축 밖 후보(rest, 점수 순)로 바꾼다."""
+    fixes = fixes if fixes is not None else []
+    for c in rest:
+        offs = [i for i, s in enumerate(pick) if s['off_axis']]
+        have = {}
+        for i in offs:
+            have.setdefault(pick[i].get('sector') or '기타', []).append(i)
+        if len(have) >= need or not offs:
+            break
+        sec = rules.sector_of(c)
+        if sec in have or not _off(c) or any(s.get('card') == c.get('event_id') for s in pick):
+            continue
+        dup = [i for k, ix in have.items() if len(ix) > 1 for i in ix]
+        if not dup:
+            break
+        j = min(dup, key=lambda i: (pick[i].get('rank_score') or 0))
+        fixes.append({'out': pick[j]['card'], 'in': c.get('event_id'), 'why': f'축 밖 섹터 {len(have)}<{need} — {sec} 더함'})
+        pick[j] = _slot(c, '섹터 보정')
+    return pick
 
 
 def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
@@ -120,12 +152,12 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
     need_off = min_off() if need_off is None else need_off
     pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'gist') and c.get('type') != 'gist' and c.get('event_id')]
     seen, uniq = set(), []
-    for c in sorted(pool, key=lambda c: (-(c.get('score') or 0), -(c.get('conf') or 0))):
+    for c in sorted(pool, key=lambda c: (-_rank(c), -(c.get('conf') or 0))):
         if c['event_id'] in seen:
             continue
         seen.add(c['event_id'])
         uniq.append(c)
-    N_HOT = max(N_MIN, min(N_MAX, sum(1 for c in uniq if (c.get('score') or 0) >= HOT_SCORE)))
+    N_HOT = max(N_MIN, min(N_MAX, sum(1 for c in uniq if (c.get('score') or 0) >= HOT_SCORE)))   # 몇 건 싣나는 score 그대로, 순서는 파급력 더한 점수
     pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
     fixes = []
     off_n = sum(1 for s in pick if s['off_axis'])
@@ -178,17 +210,31 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None):
             else:
                 break
             off_n += 1
+    # ② 축 밖 최소 3건은 서로 다른 섹터(12/9 14:20) — 남은 축 밖 후보(점수 40↑) → 72시간 창문 카드 순서로 바꿔 넣는다
+    have_ids = {s['card'] for s in pick}
+    more = [c for c in uniq if c['event_id'] not in have_ids and _off(c) and (c.get('score') or 0) >= OFF_SCORE]
+    more += sorted([c for c in (recent or []) if c.get('event_id') not in have_ids and _off(c)], key=lambda c: -_rank(c))
+    diversify(pick, more, fixes=fixes)
     while len(pick) < N_HOT:  # 카드가 7장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
         w = week_windows(date)[len(pick) % 2]
         pick.append({'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
                      'research': True, 'desk': '창문-1' if w in DESK1 else '창문-2', 'why': '카드 모자람 — 창문 메모'})
         off_n += 1
-    pick.sort(key=lambda s: (s['why'] in ('창문 메모', '카드 모자람 — 창문 메모'), -(s['score'] or 0)))
+    pick.sort(key=lambda s: (s['why'] in ('창문 메모', '카드 모자람 — 창문 메모'), -(s.get('rank_score') or s['score'] or 0)))
     for i, s in enumerate(pick, 1):
         s['rank'] = i
-    return {'ed': date, 'items': pick, 'min_off': need_off, 'off_n': sum(1 for s in pick if s['off_axis']), 'fixes': fixes,
+    # ① 겹침 — 같은 주인공 티커·같은 카드·같은 실을 한 묶음 '합칠 후보'로 표시(편집 진행이 한 기사로 합침)
+    merge = rules.merge_groups(pick)
+    for g in merge:
+        for r in g['ranks']:
+            pick[r - 1]['merge_with'] = [x for x in g['ranks'] if x != r]
+            pick[r - 1]['merge_strong'] = g['strong']
+    offs = [s for s in pick if s['off_axis']]
+    return {'ed': date, 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes,
+            'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
-            '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상.'}
+            '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
+                     'merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력.'}
 
 
 def check(doc, need_off=None):
@@ -206,6 +252,11 @@ def check(doc, need_off=None):
     cards = [s.get('card') for s in items if s.get('card')]
     if len(cards) != len(set(cards)):
         msgs.append('같은 카드가 두 자리에')
+    if 'hot' in (doc or {}):   # 판·대기판: 제목 주인공 겹침 = 실패(slate는 합칠 후보 표시만)
+        msgs += [m for _, m in rules.overlap_check(items)[0]]
+    ok_sec, secs = rules.sector_check(items)
+    if not ok_sec and off >= need_off:
+        msgs.append(f'축 밖 섹터 {len(secs)}개({"·".join(sorted(secs))}) < {rules.MIN_SECTORS}')
     return not msgs, msgs
 
 
@@ -373,7 +424,18 @@ def selftest():
     r = assemble(dr, outp)
     fr2 = json.load(open(outp, encoding='utf-8'))
     assert r['hot'] == 3 and r['off_axis'] == 2 and fr2['summary'] == '편집장 문장' and len(fr2['preds']) == 4 and 'pred' not in fr2['hot'][0]
-    print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'])
+    # 12/9: 축 밖 섹터가 겹치면(정책 셋) 다른 섹터 후보로 바꿈 · 같은 주인공은 합칠 후보
+    c5 = [card(i, 90 - i, ['ai']) for i in range(5)] + [dict(card(40, 70, [], 'policy'), claim='관세 발표'), dict(card(41, 69, [], 'policy'), claim='셧다운 시한'),
+                                                       dict(card(42, 68, [], 'policy'), claim='예산안 표결'), dict(card(43, 50, [], 'energy'), claim='유가 급등'),
+                                                       dict(card(44, 45, [], 'bio'), claim='비만약 임상')]
+    c5[0]['claim'] = '엔비디아 10-Q 제출'
+    c5[1]['claim'] = '엔비디아 이사회 소송'
+    s5 = slate(c5, '2026-12-08', need_off=3)
+    assert len(s5['off_sectors']) >= 3 and any('섹터' in (f.get('why') or '') for f in s5['fixes']), (s5['off_sectors'], s5['fixes'])
+    assert any(g['strong'] and set(g['ranks']) >= {1, 2} for g in s5['merge']), s5['merge']
+    ok5, m5 = check({'hot': [{'title': '엔비디아 a', 'axis': ['ai']}, {'title': '엔비디아 b', 'axis': ['ai']}] + [{'axis': [], 'title': t} for t in ('관세', '유가', '비만약 임상')] + [{'axis': ['ai']}] * 2}, 3)
+    assert not ok5 and any('NVDA' in m for m in m5), m5
+    print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 
 
 def main():

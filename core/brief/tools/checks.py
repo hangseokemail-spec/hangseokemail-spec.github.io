@@ -7,7 +7,8 @@
     brief3 = checks.rule_only_brief()                    # 판단이 끝내 없을 때(by '코드판') — 빈 국면 칸만, 문장 없음
 
 2판(2026-12-09, 석스님 12/8 '모델 셋 폐지' D-hq-2026-12-08-1): 노출(exposure)·모델 셋 검사는 없앰. 새 칸 검사(review·ifthen·예측 수·
-같은 카드 반복)는 모두 fix·warn — 08:30을 흔들지 않는다. 옛 판·대기판에 남은 exposure·todo는 lock.py가 잠글 때 걷어 낸다.
+같은 카드 반복)는 모두 fix·warn — 08:30을 흔들지 않는다.
+12/9 14:20 석스님 글 규칙은 rules.py(겹침·섹터·시기·2달·용어·확신) — run() 끝에서 부른다. 옛 판·대기판에 남은 exposure·todo는 lock.py가 잠글 때 걷어 낸다.
 
 규칙(코드는 판단 문장을 쓰지 않는다):
 - 사실 칸(hot[].fact·numrow)의 손 숫자·'[숫자 빠짐]'·남은 ⟦⟧ = 실패. 의미·반론·Brief 문장 칸은 경고.
@@ -141,6 +142,15 @@ def token_errors(front, brief, asof, cards=None):
                 if err:
                     (fail if is_fact_path(path) else warn).append((path, [f'⟦{t}⟧ {err}']))
     return fail, warn
+
+
+def rules_at_lock():
+    """12/9 글 규칙 실패를 잠금(08:20)에서 막을지 — core/brief/balance.json rules_at_lock: 'fail'(기본)·'warn'"""
+    try:
+        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('rules_at_lock')
+    except (OSError, ValueError, AttributeError):
+        v = None
+    return 'warn' if v == 'warn' else 'fail'
 
 
 # ── Front 모양·편협 방지 ──
@@ -488,6 +498,20 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     cr = card_repeat(front, brief)
     ch['card_repeat'] = len(cr)
     warn += cr
+    # 12/9 14:20 석스님 글 규칙(rules.py — ① 겹침 ② 축 밖 섹터 ③ 시기·2달 ⑤ 용어 ⑥ 확신). 실패는 pre에서 '고칠 것',
+    # lock에서는 balance.json rules_at_lock이 'fail'(기본)이면 막고 'warn'이면 경고만(전략실이 08:30을 지킬 때 바꾸는 스위치).
+    if front is not None:
+        try:
+            import rules
+            rr = rules.run(front, brief, ed, cards)
+            hard = not locked or rules_at_lock() == 'fail'
+            fail_or = fail if hard else warn
+            fail_or += [_f(w, t) for w, t in rr['fail']]
+            fix += [_f(w, t) for w, t in rr['fix']]
+            warn += [_f(w, t) for w, t in rr['warn']]
+            ch.update(rr['checks'])
+        except Exception as e:  # noqa: BLE001 — 새 규칙이 깨져도 기존 검사는 돈다
+            warn.append(_f('rules', f'글 규칙 검사 실패: {type(e).__name__}: {e}'[:200]))
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 
@@ -544,6 +568,14 @@ def selftest():
     f4 = json.loads(json.dumps(front))
     f4['street'] = []   # 12/8 증권가 칸 폐지 — 없어도 실패가 아님
     assert not any('front.street' == x['where'] for x in run(f4, brief)['fail'])
+    # 12/9 글 규칙: 확신 빠짐·같은 주인공 = 실패(pre는 '고칠 것'), 잠금에서 rules_at_lock='warn'이면 경고로
+    f5 = json.loads(json.dumps(front))
+    f5['hot'][0].pop('conf', None)
+    f5['hot'][1]['title'] = f5['hot'][0]['title'] = '엔비디아 실적 — 맞춤칩 주문'
+    r5 = run(f5, brief, mode='pre', ed='2026-12-08', rehearsal=True)
+    wh5 = [x['what'] for x in r5['fail']]
+    assert any('확신' in x for x in wh5) and any('제목 주인공 NVDA' in x for x in wh5), wh5
+    assert 'lead_dup' in r5['checks'] and 'off_sectors' in r5['checks']
     rb = rule_only_brief()
     assert rb['by'] == '코드판' and 'exposure' not in rb and rb['regime']['why'] == ''
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))

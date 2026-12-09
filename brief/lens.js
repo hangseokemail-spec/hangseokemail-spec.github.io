@@ -53,6 +53,7 @@
     const w = WARN[t.status];
     return `<article data-g class="ln-t${w ? ' ln-' + t.status : ''}">
       <header><span class="ln-no">${i + 1}</span><span class="ln-name">${tx(t.name)}</span>${w ? `<span class="ln-st">${w}</span>` : ''}${bar(t.strength)}</header>
+      ${t.about ? `<p class="ln-about" style="font-size:13px;color:var(--mute);margin:6px 0 0">${tx(t.about)}</p>` : ''}
       <p class="ln-claim">${tx(t.claim)}</p>
       <ol class="ln-chain">${(t.chain || []).map(c => `<li>${tx(c.step)}${cite(c.ev)}</li>`).join('')}</ol>
       ${t.counter && t.counter.claim ? `<div class="ln-counter"><b>반대 근거</b><ul>${sents(t.counter.claim).map(x => `<li>${tx(x)}</li>`).join('')}</ul>${cite(t.counter.ev)}</div>` : ''}
@@ -74,7 +75,9 @@
     NAMES = {}; [...(L.theses || []), ...(L.conflicts || [])].forEach(x => { if (x.id) NAMES[x.id] = x.name || x.phenomenon || ''; });
     // 낯선 말 풀이: 그날 리포트에서 나온 말(terms)을 공용 풀이에 더한다 — 누르면 설명
     if (typeof GLOSS === 'object' && L.terms) { Object.entries(L.terms).forEach(([k, v]) => { if (k && v && !(k in GLOSS)) { GLOSS[k] = v; GKEYS.push(k); } }); GKEYS.sort((a, b) => b.length - a.length); }
-    const sorted = (L.theses || []).slice().sort((a, b) => (b.strength || 0) - (a.strength || 0));
+    // 12/9 석스님 18번: 오늘 판과 겹치지 않는 논리 3개만 — show(core/brief/tools/lens_pick.py, 판 공개 뒤)가 있으면 그 셋, 없으면 강도 상위 3개
+    const all = (L.theses || []).slice().sort((a, b) => (b.strength || 0) - (a.strength || 0));
+    const sorted = Array.isArray(L.show) && L.show.length ? L.show.map(id => all.find(t => t.id === id)).filter(Boolean) : all.slice(0, 3);
     const th = sorted.map(thesis).join('');
     const cf = (L.conflicts || []).map(conflict).join('');
     const sd = (L.seeds || []).map(x => `<li>${tx(x.claim)}${cite([{card: x.card, src: x.src, date: x.date, url: x.url}])}</li>`).join('');

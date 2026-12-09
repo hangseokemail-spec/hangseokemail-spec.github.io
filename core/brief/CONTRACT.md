@@ -113,7 +113,10 @@
 | `wrong_if` | 필수 | 이 해석이 틀리려면 |
 | `src` | 필수 | `[{name,url,grade}]` 1개 이상 |
 | `cards` | 선택 | 근거 카드 `event_id[]` |
-| `conf` | 선택 | 0~100. 80 미만이면 화면에 '확신 N' |
+| `conf` | **필수(12/9 14:20 ⑥)** | 0~100 = 이 해석이 맞을 확률. 빠지면 검사 실패. 80 미만이면 화면에 '확신 N' |
+| `lead` | 선택(12/9) | 제목 주인공 티커 — 없으면 코드가 제목의 첫 회사 이름으로 정함(`rules.lead_of`). 한 판에 같은 주인공 둘 = 실패 |
+| `sector` | 선택(12/9) | 축 밖 섹터 `에너지·소비·헬스케어·금융·산업·정책·기타` — 없으면 코드가 글·회사 표·창문으로 정함 |
+| `follow` | 선택(12/9) | 지난 판 사건의 후속이면 true(또는 제목에 '후속') — 새 카드(새 사실)가 있을 때만 |
 | `by` | 선택 | 쓴 자리(`축-ai`·`창문-1`…) |
 | `research` | 선택 | 재조사 횟수(항목당 3회 상한) |
 
@@ -211,6 +214,16 @@
 | 숫자 | 사실 칸 손 숫자 0·`[숫자 빠짐]` 0 | `nums`·`bare`·`missing` |
 | 금지어 | Front에 비중·매수·매도 권유·목표가 숫자 0, 원문 통째 0 | `banned` |
 | 예측 | `preds` 모두 `predict.py check` 통과 | `predict` |
+| 겹침(12/9 ①) | 한 판에 제목 주인공 종목(`lead`)이 겹치면 **실패**, 핫이슈끼리 카드를 나누면 고칠 것. slate는 같은 주인공·카드·실을 `merge`(합칠 후보)로 표시 — `rules.overlap_check`·`merge_groups` | `lead_dup` |
+| 축 밖 섹터(12/9 ②) | 축 밖 핫이슈 섹터 서로 다른 3개↑(고칠 것). slate는 모자라면 바꿔 넣고, 순서 = score + 파급력(시총·업종 범위·지수 영향) — `rules.sector_check`·`impact` | `off_sectors` |
+| 시기(12/9 ③) | 지난 판에 실린 사건(같은 카드)인데 새 카드 없음 = **실패**, 새 카드 있으면 `follow` 표시(고칠 것). 카드 사건 시각이 지난 판 잠금(전 판 08:20) 전 + 지난 판과 같은 주인공·낱말 = **실패** — `rules.timing_check` | `stale` |
+| 2달(12/9 ③) | `hot[].wrong_if` 글 속 날짜·`preds` `check.by`·`ifthen` `by`·`cal_look` `when`이 판 날짜+62일 안, 넘으면 **실패** — `rules.horizon_check` | `horizon` |
+| 확신(12/9 ⑥) | 핫이슈마다 `conf` 0~100, 없으면 **실패** — `rules.conf_check` | `conf_missing` |
+| 용어(12/9 ⑤) | `core/brief/glossary.json` 목록 용어가 핫이슈 본문 첫 등장에 괄호 풀이 없음 = 경고 — `rules.glossary_check` | `gloss` |
+| 해석만(12/9 ⑦) | `desk_reads` 숫자 되읽기(숫자 3개↑·비율 높음)·내부 말('문턱' 등) = 경고. 풍향계·심리·유동성 원본은 seoks `scripts/check_comments.py` | `comment` |
+| Lens 3개(12/9 18번) | 공개 뒤 `lens_pick.py`가 오늘 판과 겹치지 않는 논리 중요도 상위 3개만 `show`, 4위↓ `carry`(최대 2일), 보이는 논리마다 `about` 한 줄 | (lens 파일 `pick`) |
+
+- 12/9 글 규칙의 **실패**는 `--pre`에서 '고칠 것', `--lock`에서는 `core/brief/balance.json` `rules_at_lock`이 `fail`(기본)이면 막고 `warn`이면 경고만 — 08:30을 지켜야 할 때 전략실이 바꾸는 스위치.
 
 ## 10. 코드·작업 이름 (판정 10·16)
 
@@ -223,6 +236,8 @@
 | `core/brief/tools/predict.py check` | 7절 형식·풀 존재(12/8은 이것만) | B |
 | `core/brief/tools/brief_select.py slate·fringe·check·street` | 핫이슈 8·축 밖·변방 5·반대 리포트 후보. **파일 이름은 `select.py`가 아니라 `brief_select.py`**(B 12/7 — `select.py`가 같은 폴더에 있으면 select를 내장으로 안 넣은 파이썬에서 표준 모듈 select를 가려 subprocess가 깨짐). 지시문의 `select.py`는 이것으로 읽는다 | B |
 | `core/brief/tools/checks.py` | 9절 검사 모음(lock.py가 부름) | B |
+| `core/brief/tools/rules.py` | 12/9 14:20 글 규칙(겹침·섹터·파급력·시기·2달·용어·확신·해석만) — checks.py·brief_select.py가 부름, `selftest`·`check <판> --prev <지난 판>` | B |
+| `core/brief/tools/lens_pick.py` + `core/brief/glossary.json` | Lens 하루 3개 고르기(release.py가 공개 뒤 부름, brief-release가 `core/brief/lens` 커밋) · 용어 풀이 목록 | B |
 | `core/brief/tools/lock.py --pre / --lock / --revise` | 검사 / 잠금(합침·옛 칸 걷기·numfill·예측) / 수정판 | C |
 | 화면 코드 칸 `brief/desk.js` | 띠·일정·바늘·주도주·조건판 거리·Desk·실적 표 — 화면이 풀 파일을 직접 읽음(토큰 0). 의장·편집장은 이 숫자를 옮겨 적지 않는다 | A |
 | `core/brief/tools/release.py` | 잠근 판 → 공개 판·index·hub·vault | C |

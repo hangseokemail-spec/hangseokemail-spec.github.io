@@ -179,6 +179,15 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
     write_index_hub(doc, out, now)
     print(f"공개 · {ed} 제{doc['no']}호 · editions·index·hub.json{' · vault' if vt else ''} {now:%H:%M}"
           + (' · 늦음(late)' if doc['late'] else '') + (' · 판단 빠짐(규칙값)' if (doc.get('brief') or {}).get('by') == '규칙값' else ''))
+    # 12/9 14:20 석스님 18번: Lens는 오늘 판과 겹치지 않는 논리 3개만(lens_pick.py — 실패해도 공개는 그대로)
+    if os.path.abspath(out) == os.path.abspath(ROOT):
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import lens_pick
+            r = lens_pick.run(ed)
+            print(f"Lens 고르기 · 보임 {r.get('show')} · 겹쳐 뺌 {r.get('skipped')} · 넘김 {r.get('carry')}" if r.get('ok') else f"Lens 고르기 건너뜀: {r.get('why')}")
+        except Exception as e:  # noqa: BLE001
+            print(f'Lens 고르기 실패(공개는 됨): {type(e).__name__}: {e}'[:200])
     return 0
 
 
