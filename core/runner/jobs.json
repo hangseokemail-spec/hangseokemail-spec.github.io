@@ -10326,7 +10326,7 @@
    "mem_mb": 900,
    "mem_src": "추정(Claude Code CLI node 한 번 + git)",
    "cmd": [
-    "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code >/dev/null 2>&1; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py letters"
+    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py letters"
    ],
    "note": "12/9 19:09·19:16 석스님 — 계정 B 편지가 푸시되면 감시가 바로 깨움: ① 물을 것 없는 결과 보고는 코드로 닫음(0원) ② 판정은 신호 수신기(구독)가 먼저 바로 ③ 수신기가 15분 지나도 처리 못 한 편지만 Claude API로 대타(Sonnet, 무거운 판정만 judge). cron 10분은 대타 확인용. 비용 ask 장부 app api-exec label 편지"
   },
@@ -10348,7 +10348,7 @@
    "mem_mb": 900,
    "mem_src": "추정(Claude Code CLI node 한 번 + git)",
    "cmd": [
-    "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code >/dev/null 2>&1; claude --version && ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py pick --max 1"
+    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py pick --max 1"
    ],
    "note": "12/9 석스님 14:53 허락 \"b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로\": B 선점이 끝나지 않고 만료됐거나·올라온 지 20분 넘게 B가 안 잡았거나·core/b/LIMIT.json 표시일 때만 B 일감을 Claude API(Claude Code 헤드리스, 키 B)로 이어받음. 한 번에 하나, 아침 창(화~토 04:20~08:45) 안 함, 지우기·키·예약 금지, 비용 ask 장부 app api-exec, 예산판 agent_exec 120달러/달. · 12/9 15:03 석스님 \"20분 정도로\" — 10분마다 확인, 20분 미처리면 이어받음, 끝난 일감은 core/ops/done/b_inbox.jsonl(owner.py)"
   },
@@ -10357,8 +10357,8 @@
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "once": "2026-12-09T19:15",
-   "once_until": "2026-12-09T22:00",
+   "once": "2026-12-09T19:36",
+   "once_until": "2026-12-09T22:30",
    "env": [
     "ANTHROPIC_API_KEY_B"
    ],
@@ -10367,9 +10367,9 @@
    "mem_mb": 900,
    "mem_src": "추정(Claude Code CLI 한 번)",
    "cmd": [
-    "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code 2>&1 | tail -3; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py diag"
+    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py diag"
    ],
-   "note": "12/9 18:5x 전략실(B 편지 1838 '막힌 것') — api-exec가 17:51·18:03 0턴·0달러로 헛돎. 실제 일감과 같은 깃발(judge 모델·--dangerously-skip-permissions)로 한 번 돌려 까닭을 core/ops/api_exec_diag.json에. 그동안 api_exec.py는 두 번 헛돌면 멈춤(diag 통과 때 풀림)"
+   "note": "12/9 18:5x 전략실(B 편지 1838 '막힌 것') — api-exec가 17:51·18:03 0턴·0달러로 헛돎. 실제 일감과 같은 깃발(judge 모델·--dangerously-skip-permissions)로 한 번 돌려 까닭을 core/ops/api_exec_diag.json에. 그동안 api_exec.py는 두 번 헛돌면 멈춤(diag 통과 때 풀림) · 19:20 진단: Claude Code 2.1.197이 Opus 5.5 미지원(2.1.280↑ 필요) → claude_cli.sh가 판을 올리고 다시 진단"
   },
   {
    "name": "api-exec-selftest",
@@ -10386,7 +10386,7 @@
    "mem_mb": 900,
    "mem_src": "추정(Claude Code CLI 설치·한 번)",
    "cmd": [
-    "export PATH=\"$RUNNER_CACHE/npm/bin:$PATH\"; command -v claude >/dev/null 2>&1 || npm i -g --prefix \"$RUNNER_CACHE/npm\" @anthropic-ai/claude-code 2>&1 | tail -3; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py selftest"
+    ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py selftest"
    ],
    "note": "12/9 15:17 석스님 '처음인 만큼 잘 처리가 되나 확인하고 보고' — API 실행기 설치·키·비용 장부 한 번 시험(일감 안 건드림). 결과 core/ops/api_exec_selftest.json"
   },
