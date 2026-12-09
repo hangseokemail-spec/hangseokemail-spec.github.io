@@ -1,0 +1,71 @@
+{
+ "id": "20261209-185914-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-185914-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T19:06:55+09:00",
+ "finished": "2026-12-09T19:07:32+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 발행 시각과 출처 뿌리에서 서로 다른 정보를 같은 값으로 처리하거나 같은 출처를 중복 집계할 수 있습니다. 주간 순위의 실패 처리와 DRAM 표별 갱신일 연결도 보완이 필요합니다. 로컬 명령 실행이 막혀 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/data/digest.py:456, _norm_point()",
+    "issue": "발행 시각이 빈 카드에 known_at이 있으면 수집 시각을 ts_pub로 넣고 ts_unknown을 표시하지 않습니다. 발행 시각을 모르면 시기 판정에서 제외한다는 변경 계약과 어긋납니다. 공백 문자열도 유효한 시각처럼 남습니다.",
+    "suggest": "ts_pub 후보를 카드와 사건의 발행 시각 필드로 제한하고 빈 문자열과 공백을 걸러 주세요. 시각을 찾지 못하면 ts_pub=None과 ts_unknown=true를 기록하고, 유효한 시각을 찾으면 기존 ts_unknown을 제거하세요. known_at만 있는 카드도 테스트하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py:407, root_of()",
+    "issue": "URL과 src_key를 연결하는 별칭이 카드 한 장에서만 유지됩니다. 같은 발행처를 첫 카드가 src_key와 URL로 기록하고 둘째 카드가 URL만 기록하면 두 카드의 root가 각각 news:갑일보와 gap.co.kr로 남아 교차 카드 집계에서 별개 출처로 셀 수 있습니다.",
+    "suggest": "신뢰할 수 있는 출처 매핑을 두거나 교차 카드 집계 전에 src_key와 URL의 별칭을 통합하세요. 같은 발행처를 서로 다른 방식으로 적은 카드 두 장이 한 뿌리로 집계되는지 확인하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/data/digest.py:372, _root_norm()",
+    "issue": "일반 유튜브 영상 주소는 전부 youtube.com/watch, 단축 주소는 전부 youtu.be로 묶입니다. 서로 다른 채널의 영상은 한 뿌리로 합쳐지고, 같은 영상도 주소 형식에 따라 두 뿌리로 갈립니다.",
+    "suggest": "watch?v=와 youtu.be에서 같은 영상 ID를 추출하고, 수집 메타데이터나 src_key에 채널 ID가 있으면 그 값으로 통일하세요. 채널을 확인할 수 없는 주소는 채널 단위 독립 출처 집계에서 제외하고 두 주소 형식과 서로 다른 채널을 테스트하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/digest.py:362, check_lead()",
+    "issue": "claim·title·quote·why 전체에 부정 표현을 검사하므로 다른 관계를 부정하는 문장까지 현재 lead를 무효화합니다. 반대로 '선행하지는 않는다'는 정규식에서 빠져 선행 표지만으로 통과할 수 있습니다.",
+    "suggest": "quote가 있으면 그 안에서 해당 from→to 관계를 주장하는 문장에 부정 검사를 적용하세요. 'A는 B에 선행하지만 C에는 선행하지 않는다'의 A→B와 'A는 B에 선행하지는 않는다'의 A→B를 각각 통과·제외 사례로 추가하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/week.py:371, rank_shadow()",
+    "issue": "일별 중요도 로드나 연결에서 예외가 나면 조용히 무시한 뒤 ok=true로 반환합니다. imp.json이 없는 날과 파일 손상으로 점수를 잃은 날을 구분할 수 없어 구순위 일치율이 실제보다 높게 보일 수 있습니다.",
+    "suggest": "정상적인 파일 부재는 기존 점수로 처리하고, 읽기·파싱·연결 실패는 날짜와 오류 유형을 비공개 week.json에 기록하세요. 일부 날짜가 실패한 결과에는 부분 집계 상태를 표시하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/week.py:381, rank_shadow().old()",
+    "issue": "score가 숫자로 변환할 수 없는 값이면 try에서 실패한 뒤 except에서 같은 변환을 반복합니다. 그림자 순위 카드 한 장 때문에 주간 빌드 전체가 중단될 수 있습니다.",
+    "suggest": "score와 impact를 각각 한 번 변환하고, 변환 불가 값은 해당 카드 ID와 함께 비공개 결과에 기록한 뒤 그 카드만 그림자 순위에서 제외하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/feed_industry.py:89, dram_asof()",
+    "issue": "표 앞의 HTML 전체에서 가장 가까운 날짜를 고르므로 자체 갱신일이 없는 표는 앞 표의 날짜를 물려받습니다. 새 테스트도 세 번째 표가 Flash 날짜를 물려받도록 고정해, 다른 표의 날짜로 시계열을 저장하는 문제를 놓칩니다.",
+    "suggest": "해당 표가 속한 섹션 안에서만 Last Update를 찾고, 갱신일이 없는 표는 기존 수집일 대체 규칙을 적용하면서 상태에 대체 건수를 남기세요. 세 번째 표의 날짜 파싱 결과를 None으로 검사하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
