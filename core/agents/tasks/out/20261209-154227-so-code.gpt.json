@@ -1,0 +1,57 @@
+{
+ "id": "20261209-154227-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-154227-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T15:44:12+09:00",
+ "finished": "2026-12-09T15:44:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 응답 구조가 예상과 달라 유효한 데이터가 0건이어도 수집을 성공으로 기록할 수 있고, 카드에서는 중국·홍콩 자료의 누락을 0%로 처리합니다. 서버 파일을 열 수 없어 제공된 변경분을 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/data/feed_industry.py — customs_nation()의 응답 파싱과 완료 스탬프",
+    "issue": "응답 코드가 00이면 item이 없거나 year·expDlr 형식이 달라 전부 건너뛰어도 bad가 증가하지 않습니다. 32개 요청에서 유효한 수출액이 하나도 없어도 'ok'를 반환하고 완료 스탬프를 남겨 당일 재실행을 막습니다.",
+    "suggest": "요청별로 응답 구조와 유효 행 수를 검사하고, 명세상 정상 무자료 응답과 파싱 실패를 구분하세요. 검증을 통과한 경우에만 완료 스탬프를 쓰세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/cards.py — card_semi()의 chk·chk_ly 계산",
+    "issue": "중국이나 홍콩 행이 누락되면 0으로 더합니다. 예를 들어 대만 행만 있어도 중국+홍콩 비중이 0.0%로 표시되고, 현재와 전년의 누락 상태가 다르면 실제 비중 변화처럼 보입니다.",
+    "suggest": "현재와 전년 각각 CN·HK 양쪽에 유효한 값이 있을 때만 합산하세요. 한쪽이라도 누락되면 해당 합계는 None으로 두고, 원천에서 확인된 0은 그대로 계산하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/feed_industry.py — customs_nation()의 coded/use 필터",
+    "issue": "두 글자 국가 코드가 한 건도 없으면 국가 지정 요청도 items 전체를 합산합니다. statCd 이름이나 코드 형식이 바뀌면 응답의 총계나 다른 국가 값이 요청한 국가의 수출액으로 저장될 수 있습니다.",
+    "suggest": "국가 지정 요청은 요청 코드와 일치하는 행만 받아들이세요. ALL은 명세에서 확인한 월별 공식 합계 행 또는 전체 국가 행 중 한 방식만 사용하고, 인식하지 못한 응답 형식은 수집 실패로 기록하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/data/feed_industry.py — customs_nation()의 오류 처리와 main()의 feed.report()",
+    "issue": "국가별 요청 실패로 '일부 실패'가 반환되어도 대만 수집 오류가 없으면 작업 종료 코드는 0입니다. 반대로 국가별 장부 쓰기나 스탬프 쓰기에서 예외가 나면 feed.report()에 도달하지 않습니다.",
+    "suggest": "국가별 수집과 저장 오류를 보고에 담고 실제 실패를 작업 종료 상태에도 반영하세요. 키 없음과 주말 건너뜀은 기존처럼 정상 건너뜀 상태로 구분하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/feed_industry.py — customs_nation()의 요청 예외 및 API 오류 메시지 기록",
+    "issue": "서비스 키를 URL 쿼리에 넣은 상태에서 예외 문자열과 서버 오류 메시지를 보고에 복사합니다. HTTP 라이브러리나 서버가 요청 URL을 메시지에 포함하면, 120자로 잘라도 키 일부가 노출될 수 있습니다.",
+    "suggest": "보고에는 HS·국가·조회 구간과 예외 유형, HTTP 상태 코드 또는 검증된 API 오류 코드만 남기세요. 예외 원문과 서버 오류 메시지 원문은 보고에서 빼세요.",
+    "severity": "mid",
+    "confidence": 85
+   }
+  ]
+ }
+}
