@@ -170,6 +170,8 @@ def gem_models(key):
 
 
 def run_gemini_api(prompt, want, timeout_s):
+    if not gemini_api_allowed():
+        return {'error': '제미나이 API 막음(core/agents/gemini_policy.json — agy·제미나이 채팅만)'}
     key = os.environ.get('GEMINI_RESEARCH_KEY') or os.environ.get('GEMINI_API_KEY')
     if not key:
         return {'error': 'Gemini 키 없음(GEMINI_RESEARCH_KEY·GEMINI_API_KEY)'}
@@ -459,10 +461,20 @@ def gemini_model(req):
     return m if m.startswith('gemini-') else None
 
 
+def gemini_api_allowed():
+    """core/agents/gemini_policy.json api가 true일 때만 제미나이 API를 부른다(없거나 못 읽으면 막음)."""
+    try:
+        return json.load(open(os.path.join(HERE, '..', 'gemini_policy.json'), encoding='utf-8')).get('api') is True
+    except Exception:
+        return False
+
+
 def run_gemini(prompt, want, timeout_s, model=None, api_ok=True, strict=False):
     """제미나이: agy CLI(모델 지정 가능) → 안 되면 API. model을 줬는데 그 모델로 일반 실패(fail)면 agy 기본 모델로 한 번 더
     (strict면 안 함 — 모델 시험). api_ok False면 API로 넘기지 않는다(시험이 다른 모델 답으로 섞이지 않게)."""
-    if os.environ.get('GEMINI_ROUTE', 'cli') != 'api':
+    if not gemini_api_allowed():  # 12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 … api 호출 하지마" — API 넘김 없음
+        api_ok = False
+    if os.environ.get('GEMINI_ROUTE', 'cli') != 'api' or not api_ok:
         res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)), model=model)
         if res.get('error') and model and not strict and res.get('why') == 'fail' and left() > 300:
             first = res['error']

@@ -165,13 +165,31 @@ def secrets():
         tok = _SECRETS.get('GITHUB_TOKEN') or _SECRETS.get('GH_TOKEN')
         if tok:
             _SECRETS['GITHUB_TOKEN'] = _SECRETS['GH_TOKEN'] = tok
+        # 제미나이 API 막음(2026-12-10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마..즉시 전환").
+        # core/agents/gemini_policy.json 의 api가 true가 아니면 어떤 작업에도 제미나이 키를 넘기지 않는다 — 코드 어디서 API를
+        # 부르려 해도 키가 없어 못 부른다(제미나이 일은 agy CLI·제미나이 채팅 통로로만).
+        if not gemini_api_allowed():
+            for k in GEMINI_KEYS:
+                _SECRETS.pop(k, None)
     return _SECRETS
+
+
+GEMINI_KEYS = ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')
+
+
+def gemini_api_allowed():
+    """제미나이 API 허용 여부 — 정책 파일이 없거나 못 읽어도 막는 쪽(False)."""
+    try:
+        pol = json.load(open(os.path.join(HERE, '..', 'agents', 'gemini_policy.json'), encoding='utf-8'))
+        return pol.get('api') is True
+    except Exception:
+        return False
 
 
 # 서버에 꼭 있어야 할 비밀값 이름(2026-11-29 지휘 본부 13개 + 배포·깃허브) — 값은 어디에도 안 씀
 SECRET_NAMES = ['GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
                 'FINVIZ_API_KEY', 'FINVIZ_AUTH', 'FINVIZ_KEY', 'FRED_KEY', 'ONESIGNAL_KEY', 'TG_API_ID', 'TG_API_HASH',
-                'GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA',
+                'YOUTUBE_API_KEY', 'DART_API_KEY', 'ANTHROPIC_API_KEY', 'SEC_UA',
                 'TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET', 'KIS_APP_KEY', 'KIS_APP_SECRET']
 
 
@@ -184,7 +202,7 @@ SECRET_NAMES = ['GITHUB_TOKEN', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID',
 # api_log가 무료 사용을 유료로 적는다.
 ALIASES = {'FINVIZ_KEY': [('FINVIZ_API_KEY', 'finviz'), ('FINVIZ_AUTH', 'finviz')]}
 # 없어도 되는 이름(대체하지 않음) — 상태 보고에 이유만 붙인다
-SECRET_NOTES = {'GEMINI_RESEARCH_KEY': '선택 — 없으면 코드가 GEMINI_API_KEY(무료 등급)로 넘어감. 유료 프로젝트 키라 대체하지 않음'}
+SECRET_NOTES = {}  # 제미나이 키 두 개는 12/10부터 쓰지 않음(gemini_policy.json) — 꼭 있어야 할 목록에서도 뺐다
 _ALIAS_VALS = set()
 
 

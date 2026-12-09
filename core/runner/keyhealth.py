@@ -56,7 +56,7 @@ INFO = {
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
 JOB_KEYS = {'nd-telegram': 'TG', 'nd-collect': 'FINVIZ_API_KEY', 'nd-close': 'FINVIZ_API_KEY', 'keys-work-auto': 'FINVIZ_AUTH',
             'freeze': 'FINVIZ_KEY', 'deploy-site': 'CLOUDFLARE_API_TOKEN', 'stock-fund': 'DART_API_KEY',
-            'nd-reddit-gemini': 'GEMINI_API_KEY', 'nd-gemini-tasks': 'GEMINI_API_KEY', 'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
+            'chart-api-sayo-auto': 'ANTHROPIC_API_KEY',
             'toss-us-close': 'TOSS', 'toss-master': 'TOSS', 'kis-us-close': 'KIS', 'kis-kr-funds': 'KIS',
             'etf-kiwoom-nav': 'KIWOOM', 'kiwoom-kr': 'KIWOOM', 'kiwoom-us': 'KIWOOM',
             'media-tmdb': 'TMDB_API_KEY', 'media-kobis': 'KOBIS_API_KEY',
@@ -318,8 +318,8 @@ def run_checks():
     out, seen_vals = {}, {}
     used = used_keys()
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
-            ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred), ('GEMINI_API_KEY', c_gemini),
-            ('GEMINI_RESEARCH_KEY', c_gemini), ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic),
+            ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred),
+            ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic),
             ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
     ALWAYS = {'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인

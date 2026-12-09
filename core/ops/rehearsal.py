@@ -166,22 +166,15 @@ def part_codex():
 
 # ───── ⑤ Gemini ─────
 def part_gemini():
-    for n in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY'):
-        key = os.environ.get(n)
-        if not key:
-            add('Gemini', n, None, '이 리허설에 없음')
-            continue
-        c, b = get(f'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key={key}')
-        names = []
-        if c == 200:
-            names = [m['name'].split('/', 1)[1] for m in json.loads(b).get('models', []) if 'generateContent' in (m.get('supportedGenerationMethods') or [])]
-        add('Gemini', f'{n} 모델 목록', c == 200, f'응답 {c} · 모델 {len(names)}개', '다른 Gemini 키로(GEMINI_API_KEY ↔ GEMINI_RESEARCH_KEY)')
-        fl = sorted([x for x in names if 'flash' in x and 'lite' not in x and not any(w in x for w in ('image', 'tts', 'audio', 'live'))], reverse=True)[:1]
-        if fl:
-            body = json.dumps({'contents': [{'parts': [{'text': 'Reply with exactly: OK'}]}], 'generationConfig': {'maxOutputTokens': 20}}).encode()
-            c2, b2 = get(f'https://generativelanguage.googleapis.com/v1beta/models/{fl[0]}:generateContent?key={key}',
-                         {'Content-Type': 'application/json'}, data=body, timeout=60)
-            add('Gemini', f'{n} 짧은 답({fl[0]})', c2 == 200, f'응답 {c2}', '한도면 다른 키·다음 모델')
+    """12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마" — API는 부르지 않고 agy만 본다."""
+    try:
+        pol = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents', 'gemini_policy.json'), encoding='utf-8'))
+    except Exception:
+        pol = {}
+    add('Gemini', 'API 막음(gemini_policy.json)', pol.get('api') is not True, '막음' if pol.get('api') is not True else '열림', 'API는 석스님 결정으로만 다시 켬')
+    import shutil
+    exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
+    add('Gemini', 'agy 명령', os.path.exists(exe), exe if os.path.exists(exe) else '없음', 'Antigravity CLI 설치·구글 로그인(석스님 한 번)')
 
 
 # ───── ⑤-2 텔레그램 중계 ─────

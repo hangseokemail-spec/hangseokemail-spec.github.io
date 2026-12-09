@@ -1855,7 +1855,7 @@
     "python finviz_quotes.py || echo \"종목 수치 실패\"",
     "python collect_earnings.py || echo \"실적 실패\"",
     "python collect_markets.py || echo \"시장 지표 실패\"",
-    "if [ -n \"$GEMINI_API_KEY\" ]; then python analyze_gemini.py || echo \"Gemini 뉴스 분석 실패\"; fi"
+    "timeout 420 python analyze_gemini.py || echo \"Gemini 뉴스 분석(agy) 실패\""
    ],
    "timeout_min": 25,
    "commit": {
@@ -2249,7 +2249,7 @@
     "GEMINI_RESEARCH_KEY"
    ],
    "cmd": [
-    "if [ -n \"${GEMINI_RESEARCH_KEY:-}\" ]; then python research_gemini.py; else python analyze_gemini.py; fi"
+    "timeout 1500 python research_gemini.py"
    ],
    "timeout_min": 15,
    "commit": {

@@ -1,0 +1,7 @@
+{
+  "api": false,
+  "since": "2026-12-10T02:41+09:00",
+  "why": "석스님 12/10 02:41 \"안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마..이걸로 즉시 전환\"",
+  "routes": ["agy CLI(Antigravity, 구독)", "제미나이 채팅 통로(core/agents/gemchat)"],
+  "note": "api가 true가 아니면 서버 실행기(core/runner/runner.py)가 GEMINI_API_KEY·GEMINI_RESEARCH_KEY·GOOGLE_API_KEY를 어떤 작업에도 넘기지 않는다. 다시 켜는 것은 석스님 결정으로만."
+}

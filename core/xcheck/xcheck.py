@@ -1,6 +1,6 @@
 """발행 숫자 교차 확인(서버 작업 xcheck — 선생님 지시 2026-11-30 20:09 "발간된 정량적 지표들 정확한지 제미나이·GPT와 다 같이 크로스체크").
 
-req/<날짜>.json(지휘 본부 확인 예약이 씀)의 항목마다 GPT(Codex CLI + 웹 검색)와 Gemini(API + 구글 검색)에게
+req/<날짜>.json(지휘 본부 확인 예약이 씀)의 항목마다 GPT(Codex CLI + 웹 검색)와 Gemini(Antigravity CLI — 12/10부터 API 안 씀)에게
 **발행 값을 보여 주지 않고** 같은 지표의 값을 따로 찾게 한 뒤, 발행 값과 비교해 out/<날짜>.json 에 쓴다.
 표준 라이브러리만. 키 값은 출력하지 않는다.
 
@@ -65,39 +65,22 @@ def gem_req(url, body=None, timeout=240):
 
 
 def run_gemini(prompt):
-    key = os.environ.get('GEMINI_RESEARCH_KEY') or os.environ.get('GEMINI_API_KEY')
-    if not key:
-        return {'error': 'Gemini 키 없음'}
+    """Gemini = Antigravity CLI(agy, 구독)만 — 12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마".
+    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli를 그대로 쓴다(키를 뺀 환경, 웹 조사 기본 모델). API는 부르지 않는다."""
     try:
-        ms = gem_req(f'{GEM_BASE}/models?pageSize=200&key={key}', timeout=30).get('models', [])
-        names = [m['name'].split('/', 1)[1] for m in ms if 'generateContent' in (m.get('supportedGenerationMethods') or [])]
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'agents', 'tasks'))
+        import run as T
     except Exception as e:
-        names = []
-    def score(n):  # 정확도가 먼저: pro → flash(lite 아님) → 나머지, 숫자 큰 판 먼저
-        v = re.findall(r'(\d+(?:\.\d+)?)', n)
-        ver = float(v[0]) if v else 0
-        tier = 0 if 'pro' in n else 1 if ('flash' in n and 'lite' not in n) else 2
-        bad = any(w in n for w in ('image', 'tts', 'audio', 'embedding', 'live', 'thinking-exp', 'learnlm', 'gemma'))
-        return (bad, tier, -ver)
-    order = sorted([n for n in names if n.startswith('gemini')], key=score)[:4] or ['gemini-2.5-pro', 'gemini-2.5-flash']
-    err = ''
-    for model in order:
-        try:
-            body = {'contents': [{'parts': [{'text': prompt}]}], 'tools': [{'google_search': {}}],
-                    'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 8192}}
-            res = gem_req(f'{GEM_BASE}/models/{model}:generateContent?key={key}', body)
-            cand = (res.get('candidates') or [{}])[0]
-            txt = ''.join(p.get('text', '') for p in (cand.get('content') or {}).get('parts', []))
-            data = jfrom(txt)
-            if data:
-                data['model'] = model
-                return data
-            err = f'{model}: JSON 없음'
-        except urllib.error.HTTPError as e:
-            err = f'{model}: HTTP {e.code}'
-        except Exception as e:
-            err = f'{model}: {type(e).__name__}'
-    return {'error': err}
+        return {'error': f'agy 통로 못 불러옴: {type(e).__name__}'}
+    model = T.gemini_model({'kind': 'web'})
+    res = T.run_gemini_cli(prompt + '\n각 항목의 url에는 실제로 연 출처 주소를 적는다.', 'json', 900, model=model)
+    if res.get('error') and model and res.get('why') == 'fail':
+        res = T.run_gemini_cli(prompt, 'json', 900)
+    if res.get('error'):
+        return {'error': res['error']}
+    data = res.get('data') if isinstance(res.get('data'), dict) else {'items': res.get('data') or []}
+    data['model'] = res.get('model')
+    return data
 
 
 def num(v):

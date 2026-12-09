@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""실적 레이더 v2 — 어닝콜 문답·준비 발언 한국어 요지 초안(서버 작업 radar-ko, Gemini 주력 + GPT 대조).
+"""실적 레이더 v2 — 어닝콜 문답·준비 발언 한국어 요지 초안(서버 작업 radar-ko, Gemini(Antigravity CLI — 12/10부터 API 안 씀) 주력 + GPT 대조).
 
 녹취·요지는 비공개라 공개 일감 통로(core/agents/tasks — 프롬프트·결과가 허브에 남음)를 쓰지 않고, 이 작업이
 비공개 seoks-ledger를 직접 읽고 쓴다. 허브에는 이 코드와 계획표(티커·분기 이름만)만 둔다.
@@ -11,7 +11,7 @@
   python3 core/radar/ko_draft.py --ledger <seoks-ledger> [--only NVDA-FY2027Q3] [--check] [--dry]
 문장 복제 금지: 요지 풀이 + 원문 짧은 인용(15단어 미만) 하나만. 키 값은 출력하지 않는다. 표준 라이브러리만.
 """
-import argparse, datetime as dt, glob, json, os, re, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+import argparse, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -119,45 +119,30 @@ def gem_req(url, body, timeout):
 
 
 def run_gemini(instr, data, timeout_s):
-    key = os.environ.get('GEMINI_RESEARCH_KEY') or os.environ.get('GEMINI_API_KEY')
-    if not key:
-        return {'error': 'Gemini 키 없음'}
-    models = (gem_models(key) if gem_models else None) or ['gemini-2.5-pro', 'gemini-2.5-flash']
-    text = instr + '\n[입력 JSON]\n' + json.dumps(data, ensure_ascii=False)
-    err = ''
-    for model in models:
-        for mo, think in ((65536, True), (65536, False), (32768, False)):
-            if left() < 90:
-                return {'error': (err + ' / ' if err else '') + '시간 예산 다 씀'}
-            gc = {'temperature': 0.2, 'maxOutputTokens': mo, 'responseMimeType': 'application/json'}
-            if think:  # 생각 토큰이 출력 한도를 먹어 잘린 일(12/8 NVDA v2 — 생각 6.3만)을 막음
-                gc['thinkingConfig'] = {'thinkingBudget': 8192}
-            body = {'contents': [{'parts': [{'text': text}]}], 'generationConfig': gc}
-            try:
-                res = gem_req(f'{GEM_BASE}/models/{model}:generateContent?key={key}', body, timeout=min(timeout_s, max(90, int(left()))))
-                cand = (res.get('candidates') or [{}])[0]
-                txt = ''.join(p.get('text', '') for p in (cand.get('content') or {}).get('parts', []) if not p.get('thought'))
-                data_out = jfrom(txt)
-                use = res.get('usageMetadata') or {}
-                if data_out is not None and cand.get('finishReason') == 'MAX_TOKENS':
-                    err = f'{model}: 출력 한도에서 잘림'
-                    break
-                if data_out is not None:
-                    return {'data': data_out, 'model': model, 'finish': cand.get('finishReason'),
-                            'usage': {k: use.get(k) for k in ('promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount', 'totalTokenCount')}}
-                err = f'{model}: JSON 없음({cand.get("finishReason")})'
-                break
-            except urllib.error.HTTPError as e:
-                err = f'{model}: HTTP {e.code}'
-                if e.code == 400:
-                    continue  # 생각 설정·출력 한도 탓일 수 있음 — 설정을 바꿔 다시
-                if e.code == 429:
-                    time.sleep(20)
-                break
-            except Exception as e:
-                err = f'{model}: {type(e).__name__}'
-                break
-    return {'error': err}
+    """Gemini = Antigravity CLI(agy, 구독)만 — 12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마".
+    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli(키 뺀 환경)를 쓴다. 입력이 인자 한도(약 90KB)를 넘으면
+    임시 작업 폴더의 input.json으로 넘기고 그 파일을 읽게 한다. API는 부르지 않는다."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents', 'tasks'))
+        import run as T
+    except Exception as e:
+        return {'error': f'agy 통로 못 불러옴: {type(e).__name__}'}
+    blob = json.dumps(data, ensure_ascii=False)
+    work = tempfile.mkdtemp()
+    if len((instr + blob).encode()) > 90000:
+        open(os.path.join(work, 'input.json'), 'w', encoding='utf-8').write(blob)
+        prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
+    else:
+        prompt = instr + '\n[입력 JSON]\n' + blob
+    model = T.gemini_model({'kind': 'summary'})
+    tmo = int(min(timeout_s, max(120, int(left()) - 60)))
+    res = T.run_gemini_cli(prompt, 'json', tmo, model=model, cwd=work)
+    if res.get('error') and model and res.get('why') == 'fail' and left() > 300:
+        res = T.run_gemini_cli(prompt, 'json', int(min(timeout_s, max(120, int(left()) - 60))), cwd=work)
+    shutil.rmtree(work, ignore_errors=True)
+    if res.get('error'):
+        return {'error': res['error']}
+    return {'data': res['data'], 'model': res.get('model'), 'route': 'cli', 'usage': res.get('usage')}
 
 
 # ───────────── GPT (Codex CLI, 읽기 전용 — 입력은 작업 폴더 파일) ─────────────

@@ -1,5 +1,8 @@
 # 석스님의 AI 도우미 공통 지침 (GPT·제미나이 CLI용 — 서버 ~/.codex/AGENTS.md · ~/.gemini/GEMINI.md에 같은 내용)
 
+**2026-12-10 02:41 석스님 — 제미나이는 Antigravity CLI(agy)와 제미나이 채팅 통로(core/agents/gemchat)로만. Gemini API(무료·유료 키 모두)는 부르지 않는다** ("안티그래비티 cli,, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마..이걸로 즉시 전환"). 서버 실행기가 `core/agents/gemini_policy.json`(api: false)을 읽어 어떤 작업에도 제미나이 키를 넘기지 않는다. 일감 통로·발행 숫자 교차 확인(xcheck)·실적 레이더 요지(radar-ko)·news-data 조사원·뉴스 분석·일감·석스스코프·레딧은 agy로 돈다(API 넘김 없음). 유튜브 영상 요약은 agy가 못 하므로 제미나이 채팅 통로로. 새 코드도 Gemini API를 부르지 않는다 — 다시 켜는 것은 석스님 결정으로만.
+
+
 - **연산·API 공지(12/8 22:10 전략실)**: 일을 시작하기 전에 `core/agents/COMPUTE_NOTICE.md`(이번 주 줄별 규칙)와 API 예산판 `core/agents/api_budget.json`을 본다 — 전략실만 고친다.
 
 원본: 허브 `core/agents/AGENTS.md`(지휘 본부가 고침, 서버 작업 agents-sync가 하루 한 번 맞춤). 선생님 지시(2026-12-01): "GPT나 제미나이도 석스 위키는 채울 수 있으니… 연락도 컨트롤하면 좋고. 너(클로드 전략실)는 웹상의 내 대리인."
