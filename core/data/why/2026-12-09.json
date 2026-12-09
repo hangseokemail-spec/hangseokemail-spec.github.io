@@ -1,21 +1,41 @@
-{"date":"2026-12-09","made":"2026-12-10 06:10","by":"seoks","items":[
-{"t":"MU","chg":11.11,"why":"CHIPS법 직접 보조금 계약에 묶였던 2년 자사주 매입 제한(2024-12-09부터 직원 주식보상 희석 상쇄 수준)이 12/9 풀리면서, 이날부터 효력이 나는 351.6억 달러 매입 승인을 다시 쓸 수 있게 된 것이 급등 원인으로 보도됐다.","src":["Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html","Longbridge|https://longbridge.com/news/307463471"],"kind":"정책","sure":"확인"},
-{"t":"SNPS","chg":8.94,"why":"12/8 장 마감 뒤 발표한 회계 4분기 매출이 26.12억 달러(전년 22.55억 달러)로 기록을 세웠고, 수주잔고도 약 140억 달러로 최대였으며, 1분기 매출 전망 중간값을 28.5억 달러로 냈다.","src":["StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-9-2026"],"kind":"실적","sure":"확인"},
-{"t":"COIN","chg":8.84,"why":"12/9 비트코인이 5.4% 올라 약 4만9,947달러로 5만 달러 선을 되찾으면서 스트래티지·로빈후드와 함께 비트코인 관련주가 동반 상승했다.","src":["Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html","Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"],"kind":"업종","sure":"확인"},
-{"t":"OKTA","chg":-6.67,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 12/1 3분기 실적 뒤 4분기 EPS 전망(0.97~0.99달러, 시장 예상 1.03달러)이 실망을 준 뒤 이어진 약세에, 12/9 소프트웨어주가 가장 많이 빠진 업종이었던 흐름이 겹친 것으로 보인다.","src":["Finviz(Schaeffer's)|https://finviz.com/news/429167/okta-stock-brushes-off-strong-q3-bull-notes","Kiplinger|https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary"],"kind":"업종","sure":"추정"},
-{"t":"NTRS","chg":-6.49,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 경영진이 12/9 골드만삭스 금융서비스 콘퍼런스에 나선다고 회사가 미리 알렸으나 발언 내용을 다룬 기사는 찾지 못했다. 연준이 금리를 0.25%p 올리고 추가 인상을 시사한 날이다.","src":["Finviz(회사 공지)|https://finviz.com/news/427055/northern-trust-leaders-to-participate-in-goldman-sachs-financial-services-conference-2026-on-december-9","Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"],"kind":"기타","sure":"추정"},
-{"t":"ADBE","chg":-5.66,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 12/9 소프트웨어주(어도비·세일즈포스·서비스나우)가 가장 많이 빠진 업종이었고, 4분기 실적 발표를 앞둔 경계가 겹친 것으로 보인다(구체적 원인은 기사에 없음).","src":["Kiplinger|https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary","StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-9-2026"],"kind":"업종","sure":"추정"},
-{"t":"TSLA","chg":-4.3,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 12/7 스페이스X 합병 계획 취소 발표로 급락한 뒤 약세가 이어진 것으로 보인다(12/9 하락 이유는 기사에 없음).","src":["Morningstar(Dow Jones)|https://www.morningstar.com/news/dow-jones/202612072723/tesla-shares-sink-after-spacex-merger-called-off","Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html"],"kind":"기타","sure":"추정"},
-{"t":"MSFT","chg":-3.98,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 12/9 세일즈포스와 함께 내린 것은 확인되나 이유는 기사에 없다. 2020년 3월 이후 최악의 한 주(12/5까지, 기사 제목 기준·본문 미확인) 뒤 소프트웨어 약세가 이어진 것으로 보인다.","src":["Kiplinger|https://www.kiplinger.com/investing/live/december-fed-meeting-2026-updates-and-commentary","247 Wall St.|https://247wallst.com/investing/2026/12/05/microsoft-stock-just-had-its-worst-week-since-march-2020/"],"kind":"업종","sure":"추정"},
-{"t":"ICE","chg":1.66,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 10/29 발표한 3분기 매출 28억 달러(+15%)·조정 EPS 2.02달러(+18%) 실적과 MarketAxess 인수 완료 시점이 2027년 1분기로 앞당겨진 흐름 위에서 신고가를 이어 간 것으로 보인다.","src":["FX News Group|https://fxnewsgroup.com/forex-news/exchanges/intercontinental-exchange-registers-15-y-y-increase-in-q3-2026-revenues/"],"kind":"기타","sure":"추정"},
-{"t":"HST","chg":-1.46,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 호텔주 연말 강세로 신고가를 낸 뒤, 연준이 금리를 올리고 추가 인상을 시사한 날 금리에 민감한 리츠가 숨을 고른 것으로 보인다.","src":["Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"],"kind":"업종","sure":"추정"},
-{"t":"MAR","chg":-1.33,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 호텔주 연말 강세로 신고가를 낸 뒤, 연준 금리 인상일 S&P 500 대부분 종목이 내린 흐름에 함께 숨을 고른 것으로 보인다.","src":["Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"],"kind":"업종","sure":"추정"},
-{"t":"CBOE","chg":-1.18,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 11월 거래량 발표 뒤 신고가 흐름에서 연준 금리 인상일 시장 전반 약세에 소폭 밀린 것으로 보인다.","src":["Finviz(회사 발표 제목)|https://finviz.com/news/430042/cboe-global-markets-reports-trading-volume-for-november-2026"],"kind":"기타","sure":"추정"},
-{"t":"REGN","chg":-0.8,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 신고가 부근에서 연준 금리 인상일 시장 전반 약세에 소폭 밀린 것으로 보인다.","src":["Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"],"kind":"기타","sure":"추정"},
-{"t":"LH","chg":0.65,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 금리 인상일에도 방어적 헬스케어 서비스주로 신고가를 이어 간 것으로 보인다.","src":[],"kind":"기타","sure":"추정"},
-{"t":"LYV","chg":0.62,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 뚜렷한 촉매 없이 신고가 흐름을 소폭 이어 간 것으로 보인다.","src":[],"kind":"기타","sure":"추정"},
-{"t":"YUM","chg":0.4,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 11/3 3분기 실적(조정 EPS 1.56달러, KFC 동일점포 +1%·타코벨 −4%)과 피자헛 매각 완료 뒤 방어적 외식주로 신고가를 이어 간 것으로 보인다.","src":["Benzinga(회사 보도자료)|https://www.benzinga.com/node/62812957"],"kind":"기타","sure":"추정"},
-{"t":"OMC","chg":-0.17,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 신고가 부근에서 시장 전반 약세에 보합권으로 마감한 것으로 보인다.","src":[],"kind":"기타","sure":"추정"},
-{"t":"DIS","chg":0.07,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 신고가 부근에서 보합권으로 마감한 것으로 보인다.","src":[],"kind":"기타","sure":"추정"},
-{"t":"NDAQ","chg":-0.05,"why":"뚜렷한 개별 뉴스 확인 못 함 — 추정: 거래소주(ICE 강세·CBOE 약세)가 엇갈린 가운데 신고가 부근 보합으로 마감한 것으로 보인다.","src":[],"kind":"업종","sure":"추정"}
-],"sectors":[],"note":"섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 12/9 없음). 배경: 연준 12/9 기준금리 0.25%p 인상(4.00~4.25%), 만장일치, 2027년 추가 인상 시사, 의장 케빈 워시 — Swissinfo(Bloomberg)."}
+{
+ "date": "2026-12-09",
+ "made": "2026-12-10 06:10",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "MU",
+   "chg": 11.11,
+   "why": "CHIPS법 직접 보조금 계약에 묶였던 2년 자사주 매입 제한(2024-12-09부터 직원 주식보상 희석 상쇄 수준)이 12/9 풀리면서, 이날부터 효력이 나는 351.6억 달러 매입 승인을 다시 쓸 수 있게 된 것이 급등 원인으로 보도됐다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html",
+    "Longbridge|https://longbridge.com/news/307463471"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "SNPS",
+   "chg": 8.94,
+   "why": "12/8 장 마감 뒤 발표한 회계 4분기 매출이 26.12억 달러(전년 22.55억 달러)로 기록을 세웠고, 수주잔고도 약 140억 달러로 최대였으며, 1분기 매출 전망 중간값을 28.5억 달러로 냈다.",
+   "src": [
+    "StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-9-2026"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "COIN",
+   "chg": 8.84,
+   "why": "12/9 비트코인이 5.4% 올라 약 4만9,947달러로 5만 달러 선을 되찾으면서 스트래티지·로빈후드와 함께 비트코인 관련주가 동반 상승했다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-9-dow-sp-500-nasdaq-091741216.html",
+    "Swissinfo(Bloomberg)|https://www.swissinfo.ch/eng/stocks-fall-as-fed-hikes-and-signals-more-to-come:-markets-wrap/92509541"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 12/9 없음). 배경: 연준 12/9 기준금리 0.25%p 인상(4.00~4.25%), 만장일치, 2027년 추가 인상 시사, 의장 케빈 워시 — Swissinfo(Bloomberg). · 12/10 석스님 \"확인된 이유 모르는건 넣지마\" — 추정 16종목 뺌"
+}
