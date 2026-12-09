@@ -210,5 +210,25 @@
   "last_ok": "2026-12-09T07:47:57+09:00",
   "ok": true,
   "series_rows_added": 6
+ },
+ "shadow-hk": {
+  "articles": 0,
+  "at": "2026-12-09T21:49:58+09:00",
+  "body_ok": 0,
+  "cookie": false,
+  "error_sample": [
+   "목록: HTTP 403 · https://www.hankyung.com/premium9"
+  ],
+  "errors": 1,
+  "fail_streak": 1,
+  "last_ok": null,
+  "login": null,
+  "ok": false,
+  "opened": 0,
+  "rss": {
+   "all-news": "RuntimeError",
+   "economy": "RuntimeError",
+   "finance": "RuntimeError"
+  }
  }
 }
