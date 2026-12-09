@@ -595,7 +595,7 @@ def _code(r):
 
 def do_div(errs, specs):
     """배당 API는 기간 인자를 무시하고 늘 전체(7만여 줄)를 준다(12/9 실측 — 여섯 구간 모두 total 71,650).
-    그래서 구간을 나누지 않고 전체를 한 번 훑고, 총 줄 수가 그대로인 날은 건너뛴다(월요일은 정정분 때문에 다시)."""
+    그래서 구간을 나누지 않고 전체를 한 번 훑고, 총 줄 수가 그대로인 날은 건너뛴다(이레가 지나면 정정분 때문에 다시)."""
     st = state('div')
     api = Api('div', specs)
     today = feed.now().date()
@@ -614,9 +614,14 @@ def do_div(errs, specs):
     if not r:
         bad = 1
         errs.append('div: ' + (api.errors[-1] if api.errors else '실패'))
-    elif not (st.get('full_total') == total and (today.weekday() or st.get('full_at') == today.isoformat())):
+    elif total <= 0 or not r['items']:
+        bad = 1
+        errs.append('div: 빈 응답(총 줄 수 0)')
+    elif not (st.get('full_total') == total and st.get('full_at') and (today - dt.date.fromisoformat(st['full_at'])).days < 7):
         fetched, got, page = True, 0, 1
-        with open(rawp, 'a', encoding='utf-8') as f:
+        tmp = rawp + '.tmp'   # 다 받은 뒤에만 바꿔 끼움 — 중간에 끊겨도 앞 판이 남는다
+        old, seen = seen, set()
+        with open(tmp, 'w', encoding='utf-8') as f:
             while r and r['items']:
                 got += len(r['items'])
                 for x in r['items']:
@@ -625,7 +630,7 @@ def do_div(errs, specs):
                     if k not in seen:
                         seen.add(k)
                         f.write(ln + '\n')
-                        n_new += 1
+                        n_new += k not in old
                 if got >= total or page >= total // 1000 + 3:
                     break
                 page += 1
@@ -637,8 +642,12 @@ def do_div(errs, specs):
                     time.sleep(3)
         if got < total:
             bad = 1
+            seen, n_new = old, 0
+            os.remove(tmp)
             errs.append(f'div: {got}/{total}줄만 받음(쪽 {page})' + (' · ' + api.errors[-1] if api.errors else ''))
         else:
+            os.replace(tmp, rawp)
+            n_new += bool(old - seen)   # 사라진 줄만 있어도 계열을 다시 만든다
             st['full_total'], st['full_at'] = total, today.isoformat()
     # 종목별 계열은 원본 파일에서 매번 다시 만든다(put_series가 같은 값은 건너뜀) — 중간에 멈춰도 다음에 복구
     kt = feed.now().isoformat(timespec='seconds')
@@ -747,30 +756,31 @@ CUS_ANCHOR = {
 }
 
 
-def wide_period(v, allv):
-    """priodDt 값 → '10'|'20'|'M'. 끝 숫자로 읽고, 값이 1·2·3뿐이면 차례로."""
-    nums = re.findall(r'\d+', str(v))
-    if not nums:
-        return per_norm(v)
-    x = int(nums[-1][-2:])
-    if {int(re.findall(r'\d+', str(a))[-1][-2:]) for a in allv if re.findall(r'\d+', str(a))} <= {1, 2, 3}:
-        return {1: '10', 2: '20', 3: 'M'}[x]
-    return '10' if x == 10 else '20' if x == 20 else 'M' if x >= 28 or x == 0 else None
+def wide_period(v):
+    """priodDt 값('01~10'·'01~20'·'01~31', 12/10 실측) → '10'|'20'|'M'. 다른 모양이면 None — 짐작하지 않는다."""
+    m = re.fullmatch(r'\s*0?1\s*[~\-]\s*(\d{1,2})\s*', str(v))
+    if not m:
+        return None
+    x = int(m.group(1))
+    return '10' if x == 10 else '20' if x == 20 else 'M' if 28 <= x <= 31 else None
 
 
 def wide_rows(items):
     """{(YYYY-MM, 구간): {칸: 값}}"""
-    allv = {i.get('priodDt') for i in items if i.get('priodDt') not in (None, '')}
-    out = {}
+    out, clash = {}, 0
     for i in items:
         y, m = re.sub(r'\D', '', str(i.get('priodYear') or '')), re.sub(r'\D', '', str(i.get('priodMon') or ''))
         if len(y) == 4 and len(m) == 6 and m[:4] == y:
             m = m[4:]
-        per = wide_period(i.get('priodDt'), allv)
+        per = wide_period(i.get('priodDt'))
         if len(y) != 4 or not m or not 1 <= int(m) <= 12 or not per:
             continue
-        out[(f'{y}-{int(m):02d}', per)] = {k: num(v) for k, v in i.items() if re.fullmatch(r'itemUsdAmt\d\d', k) and num(v) is not None}
-    return out
+        cells = {k: num(v) for k, v in i.items() if re.fullmatch(r'itemUsdAmt\d\d', k) and num(v) is not None}
+        key = (f'{y}-{int(m):02d}', per)
+        if key in out and out[key] != cells:
+            clash += 1
+        out[key] = cells
+    return out, clash
 
 
 def wide_map(rows):
@@ -805,6 +815,10 @@ def wide_map(rows):
                 why.append(f'{ym}:{per} 전체 금액이 발표와 안 맞음')
                 return {}, None, why
             scale = ok[0]
+    if any(not yoys(*k) for k in CUS_ANCHOR):
+        return {}, None, why + ['맞춰 볼 발표 구간이 다 있지 않음 — 칸을 정하지 않음']
+    if not {'total', 'semi'} <= set(mp):
+        return {}, None, why + ['전체·반도체 칸을 못 정함']
     if len(set(mp.values())) != len(mp):
         return {}, None, why + ['한 칸이 두 품목에 맞음']
     return (mp, scale, why) if scale else ({}, None, why)
@@ -866,7 +880,7 @@ def customs10(a):
     table, clash, names = {}, 0, set()
     wide = any('itemUsdAmt00' in i for i in items)
     if wide:
-        rows = wide_rows(items)
+        rows, clash = wide_rows(items)
         f = {'form': 'wide', 'priodDt': sorted({str(i.get('priodDt')) for i in items})[:12], 'rows': len(rows)}
         if not st.get('wide_map'):
             mp, scale, why = wide_map(rows)
