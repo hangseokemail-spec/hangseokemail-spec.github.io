@@ -1,4 +1,4 @@
-# 지금 판 — 2026-12-09 13:31 KST (자동, core/tools/now.py)
+# 지금 판 — 2026-12-09 15:20 KST (자동, core/tools/now.py)
 세션은 이 한 장부터 읽는다. 자세한 것은 그때만 `core/WIKI.md`·선생님 편 해당 절·주문서 원문.
 
 ## 금지·시간 창
@@ -30,8 +30,8 @@
 - [고정] 리포트 읽는 사람 나누기 = 중요한 3편만 Claude(전략실·API judge), 나머지는 제미나이·계정 B. 한 번 읽은 리포트는 … (석스님 12/8 19:05·19:08)
 
 ## 최근 한 줄 회신 (replies/log.jsonl)
-- 12-09 13:20 O-picker-키움교차 — kiwoom_xcheck.py·서버 08:55 — Picker 값만 쌓임(키움 TR 꺼짐)
 - 12-09 13:20 O-seoks-키움폭 — shadow_free.py kiwoom_breadth·서버 08:52 — 키움 개수는 TR 꺼짐으로 빈 칸
 - 12-09 13:20 O-seoks-무료원천그림자 — netliq_daily·vix_term·event_odds 기록·registry 관찰 3, 일별판 평균 2.94일 앞섬
 - 12-09 13:23 O-hq-실적풀 — feed-sec FACTS_VER 3(실적 지표 5·함정 처리), 실적 트래킹 답장
 - 12-09 13:23 O-hq-어닝콜보조길 — Equibles 길 이미 있음 — probe 13:50 다시, ROIC 키 없음 자리, 속도 줄
+- 12-09 15:15 신호 20261209-1511-b-결과(중복 막기 연결) — B 결과 받음. 대안대로 서버 실행기 jobs.json 커밋 경로에 core/ops/done 더함 — agent-tasks·…
