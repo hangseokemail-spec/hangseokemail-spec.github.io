@@ -1,0 +1,78 @@
+{
+ "id": "20261209-202407-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-202407-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-09T20:52:05+09:00",
+ "finished": "2026-12-09T20:52:45+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "카드 넘김은 중간에 실패하면 미처리 건을 다음 회차에서도 건너뛸 수 있습니다. 월 등급 작업을 켜기 전에 수집 실패 집계와 장부 읽기 오류 처리, 같은 달 재실행 동작을 고쳐야 합니다.",
+  "items": [
+   {
+    "where": "core/reports/card.py:425, cmd_daily·hand_b·b_letter",
+    "issue": "hand_b가 장부에 handoff를 먼저 저장하고, B에게 보낼 편지는 전체 반복이 끝난 뒤에 씁니다. 뒤쪽 리포트 처리나 편지 쓰기가 실패하면 장부에만 남은 ID를 이후 회차가 계속 제외합니다. 같은 분에 재실행해도 기존 편지가 있으면 새 ID를 추가하지 않습니다.",
+    "suggest": "장부에 알림 대기 상태를 기록하고, 매 회차 시작 시 신규 picks가 비어 있어도 알림 대기 건을 다시 처리하세요. 같은 편지에 ID를 중복 없이 합치고, 허브에 게시된 것을 확인한 뒤 알림 완료를 기록하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/reports/card.py:469, hand_b의 기존 ID 검사",
+    "issue": "기존 --export-backlog로 등록된 ID에 handoff가 없으면 cmd_daily가 다시 읽을 수 있지만, 실패 후 hand_b는 같은 ID가 있다는 이유로 즉시 반환합니다. B 편지에도 포함되지 않아 다음 회차에서 카드 생성을 반복 시도할 수 있습니다.",
+    "suggest": "기존 항목의 완료 여부와 담당자를 확인한 뒤, 넘길 수 있는 미처리 항목이면 기존 행에 who·handoff를 갱신하고 알림 대기에 넣으세요. 완료 건과 다른 작업자가 처리 중인 건은 별도로 판별하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/reports/feeds_grade.py:85, 실패 집계",
+    "issue": "매일 수집한 결과 중 마지막 probe만 월 1회 읽습니다. 3일 연속 실패도 첫 등급 실행에서는 최대 1회로 계산되고, 두 등급 실행 사이의 복구와 재실패도 구분할 수 없습니다. 원천별 probe에 at이 없다면 첫 실행에서 None과 None을 비교해 실패를 한 번도 올리지 않습니다.",
+    "suggest": "feeds.py에서 원천별 수집 회차 ID와 연속 실패 횟수를 매일 저장하고, 등급 스크립트는 그 값을 읽으세요. 수집 성공, 링크 0건, 다운로드 실패가 각각 연속 실패 횟수에 어떻게 반영되는지도 수집 단계에서 정하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/reports/feeds_grade.py:27, jload와 --apply",
+    "issue": "장부 읽기 실패와 빈 집계를 같은 값으로 처리합니다. feeds/index.json에 수집 10편이 있고 해당 기간의 일별 picks 파일이 손상되거나 읽히지 않으면, 실제 선정 내역이 있어도 pick=0으로 계산해 원천을 off로 커밋할 수 있습니다.",
+    "suggest": "등급 결정에 필요한 파일은 읽기·파싱 실패 시 경로를 출력하고 --apply를 중단하세요. 정상적인 미생성 파일만 빈 값으로 허용하고, grade.json과 feeds.json은 임시 파일을 쓴 뒤 os.replace로 교체하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/reports/feeds_grade.py:100, 등급 반영",
+    "issue": "같은 달에 --apply를 재실행하면 같은 A 판정으로 per_run이 다시 증가합니다. 반대로 모든 원천이 B 또는 '-'이면 grade 값을 메모리에서 바꾸고도 changed가 비어 feeds.json에 저장하지 않습니다. probe 원천이 A를 받으면 승격 분기에도 도달하지 않습니다.",
+    "suggest": "마지막 반영 월을 별도 필드에 저장해 per_run 증가는 원천별 월 1회로 제한하세요. grade 변경도 저장 조건에 포함하고, C로 끄는 경우를 제외하면 probe 승격을 A·B 판정과 독립적으로 적용하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/reports/feeds.py:126, 후보 정렬과 date_from 처리",
+    "issue": "날짜를 못 읽은 후보에 TODAY를 부여해 정렬하므로 날짜 없는 링크가 실제 최근호보다 앞설 수 있습니다. ECB는 저장할 때만 date_from=fetch를 적용해 정렬과 저장의 기준이 다르고, 첫 회차에 받은 과거 호도 당일 발간물처럼 기록됩니다.",
+    "suggest": "발간일과 수집일을 별도 필드로 두고, 발간일을 확인한 후보는 그 날짜로 정렬하세요. ECB Economic Bulletin은 URL의 연도와 호수를 정렬에만 사용하고, 발간일을 확인할 수 없으면 비워 두세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/reports/feeds.py:131, 원천별 수집 한도",
+    "issue": "루프 종료 조건은 성공 건수 st['new']만 제한합니다. 새 원천에서 PDF 링크가 많이 나오고 다운로드가 연속 실패하면 첫 회 2편 제한과 무관하게 후보를 계속 요청합니다. 여러 원천이 동시에 이 상태가 되면 작업 시간이 늘어나 뒤쪽 원천이 밀릴 수 있습니다.",
+    "suggest": "원천별 새 문서 한도와 별도로 다운로드 시도 상한을 두고, 같은 회차에서 원천에 쓸 수 있는 시간을 제한하세요. 상한으로 중단하면 probe에 시도 수와 중단 사유를 기록하세요.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "core/runner/jobs.json:9068, report-card의 허브 커밋 경로",
+    "issue": "자동 생성 편지를 올리기 위해 core/b/inbox 전체를 커밋 대상으로 추가했습니다. 작업기가 디렉터리 아래 변경을 일괄 스테이징하면 같은 체크아웃에 들어온 다른 일감이나 하위 done 변경까지 공개 허브에 함께 올라갈 수 있습니다.",
+    "suggest": "이번 회차에서 만든 편지의 정확한 경로만 커밋 대상으로 넘기세요. 작업기가 동적 경로를 지원하지 않으면 자동 넘김 전용 경로를 만들고 감시기와 커밋 범위를 그 경로에 맞추세요.",
+    "severity": "mid",
+    "confidence": 83
+   }
+  ]
+ }
+}
