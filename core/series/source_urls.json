@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T16:48+09:00",
+ "at": "2026-12-09T16:58+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
  "n": 598,
  "missing": [
@@ -18,7 +18,11 @@
   "sqz:dix",
   "sqz:gex",
   "treasury:tga_daily",
-  "yahoo:vix_term"
+  "yahoo:vix_term",
+  "yf_est:<티커>:eps1y",
+  "yf_est:<티커>:rev30",
+  "yf_est:<티커>:sales1y",
+  "yf_est:<티커>:tgt"
  ],
  "urls": {
   "customs:exp_hs8542": {
