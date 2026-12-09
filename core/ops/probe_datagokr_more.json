@@ -1,0 +1,390 @@
+{
+ "at": "2026-12-09T16:40+09:00",
+ "job": "B 일감 20261209-1550",
+ "key": "있음",
+ "specs": {
+  "15043284": {
+   "num": "15043284",
+   "ok": true,
+   "title": "금융위원회_주식배당정보",
+   "urls": [
+    "1160100/GetStocDiviInfoService_V2"
+   ],
+   "ops": [],
+   "fields": [
+    "basDt",
+    "body",
+    "crno",
+    "header",
+    "numOfRows",
+    "pageNo",
+    "resultType",
+    "serviceKey",
+    "stckIssuCmpyNm",
+    "xml"
+   ],
+   "bytes": 2221
+  },
+  "15094807": {
+   "num": "15094807",
+   "ok": true,
+   "title": "금융위원회_지수시세정보",
+   "urls": [
+    "1160100/GetMarketIndexInfoService_V2"
+   ],
+   "ops": [],
+   "fields": [
+    "basDt",
+    "beginBasDt",
+    "beginCnvt",
+    "beginDurt",
+    "beginEpyItmsCnt",
+    "beginFltRt",
+    "beginLsYrEdVsFltRg",
+    "beginLsYrEdVsFltRt",
+    "beginLstgMrktTotAmt",
+    "beginNPrcIdxVs",
+    "beginTotBnfIdxVs",
+    "beginTrPrc",
+    "beginTrqu",
+    "beginVs",
+    "beginYtm",
+    "body",
+    "endBasDt",
+    "endCnvt",
+    "endDurt",
+    "endEpyItmsCnt",
+    "endFltRt",
+    "endLsYrEdVsFltRg",
+    "endLsYrEdVsFltRt",
+    "endLstgMrktTotAmt",
+    "endNPrcIdxVs",
+    "endTotBnfIdxVs",
+    "endTrPrc",
+    "endTrqu",
+    "endVs",
+    "endYtm",
+    "header",
+    "idxNm",
+    "likeBasDt",
+    "likeIdxNm",
+    "numOfRows",
+    "pageNo",
+    "resultType",
+    "serviceKey"
+   ],
+   "bytes": 5816
+  },
+  "15094808": {
+   "num": "15094808",
+   "ok": true,
+   "title": "금융위원회_주식시세정보",
+   "urls": [
+    "1160100/GetStockSecuritiesInfoService_V2"
+   ],
+   "ops": [],
+   "fields": [
+    "basDt",
+    "beginBasDt",
+    "beginFltRt",
+    "beginLstgScrtCnt",
+    "beginLstgStCnt",
+    "beginMrktTotAmt",
+    "beginStLstgCnt",
+    "beginTrPrc",
+    "beginTrqu",
+    "beginVs",
+    "body",
+    "endBasDt",
+    "endFltRt",
+    "endLstgScrtCnt",
+    "endLstgStCnt",
+    "endMrktTotAmt",
+    "endStLstgCnt",
+    "endTrPrc",
+    "endTrqu",
+    "endVs",
+    "header",
+    "isinCd",
+    "itmsNm",
+    "likeBasDt",
+    "likeIsinCd",
+    "likeItmsNm",
+    "likePurRgtScrtItmsCd",
+    "likePurRgtScrtItmsNm",
+    "likeSrtnCd",
+    "mrktCls",
+    "mrktCtg",
+    "numOfRows",
+    "pageNo",
+    "purRgtScrtItmsNm",
+    "resultType",
+    "serviceKey"
+   ],
+   "bytes": 8538
+  },
+  "15094809": {
+   "num": "15094809",
+   "ok": true,
+   "title": "금융위원회_금융투자협회종합통계정보",
+   "urls": [
+    "1160100/service/GetKofiaStatisticsInfoService"
+   ],
+   "ops": [],
+   "fields": [
+    "actCtg",
+    "basDt",
+    "basYm",
+    "beginBasDt",
+    "beginBasYm",
+    "beginCrdTrFingWhl",
+    "beginCrdTrLndrWhl",
+    "beginDpsgScrtMogFing",
+    "beginInvrDpsgAmt",
+    "beginNPptTotAmt",
+    "beginScrtCmpyCnt",
+    "brkPn",
+    "byNtnl",
+    "byPrdGrp",
+    "bzds",
+    "ctg",
+    "ctgBsonCntrForm",
+    "ctgDlbDls",
+    "ctgElbEls",
+    "ctgPrplcPsub",
+    "endBasDt",
+    "endBasYm",
+    "endCrdTrFingWhl",
+    "endCrdTrLndrWhl",
+    "endDpsgScrtMogFing",
+    "endInvrDpsgAmt",
+    "endNPptTotAmt",
+    "endScrtCmpyCnt",
+    "invrCtg",
+    "kind",
+    "likeBasDt",
+    "likeBasYm",
+    "likePrdNm",
+    "mngInvTgt",
+    "numOfRows",
+    "pageNo",
+    "prdGrp",
+    "prdNm",
+    "presCtg",
+    "resultType",
+    "serviceKey",
+    "tstCtg",
+    "tstMthdCtg",
+    "xchNm"
+   ],
+   "bytes": 7968
+  },
+  "15157908": {
+   "num": "15157908",
+   "ok": true,
+   "title": "관세청_수출 주요품목별 10일 단위 잠정치 통계",
+   "urls": [
+    "1220000/prlstMmUtPrviExpAcrs"
+   ],
+   "ops": [],
+   "fields": [
+    "body",
+    "endYymm",
+    "header",
+    "serviceKey",
+    "strtYymm"
+   ],
+   "bytes": 1592
+  }
+ },
+ "apis": {
+  "idx_stock": {
+   "ok": false,
+   "path": null,
+   "total": null,
+   "fields": [],
+   "names_sample": [],
+   "tried": 4,
+   "errors": [
+    "1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2: HTTP 504 {   \"OpenAPI_ServiceResponse\": {     \"cmmMsgHeader\": {       \"errMsg\": \"SERVICET",
+    "1160100/GetMarketIndexInfoService_V2/getStockMarketIndex: NO_OPENAPI_SERVICE",
+    "1160100/service/GetMarketIndexInfoService/getStockMarketIndex_V2: NO_OPENAPI_SERVICE",
+    "1160100/service/GetMarketIndexInfoService/getStockMarketIndex: NO_OPENAPI_SERVICE"
+   ]
+  },
+  "idx_deriv": {
+   "ok": true,
+   "path": "1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
+   "total": 378054,
+   "fields": [
+    "basDt",
+    "clpr",
+    "fltRt",
+    "hipr",
+    "idxNm",
+    "lopr",
+    "mkp",
+    "trPrc",
+    "trqu",
+    "vs"
+   ],
+   "names_sample": [
+    "10년국채선물 레버리지지수",
+    "10년국채선물 인버스 레버리지지수",
+    "10년국채선물 인버스지수",
+    "10년국채선물지수",
+    "5년 국채선물 추종 인버스지수",
+    "5년 국채선물 추종 지수",
+    "AI 반도체 위클리 고정 30% 커버드콜 지수",
+    "K200 USD 선물 바이셀지수",
+    "KRX 100 동일가중지수",
+    "KRX 2차전지 TOP 10 TR 레버리지 지수",
+    "KRX 2차전지 TOP 10 TR 지수",
+    "KRX 2차전지 TOP 10 레버리지지수",
+    "KRX 2차전지 TOP 10 선물 TWAP 인버스지수",
+    "KRX 2차전지 TOP 10 선물 TWAP 지수",
+    "KRX 2차전지 TOP 10 주식국채혼합(채권형)지수"
+   ],
+   "tried": 6,
+   "errors": []
+  },
+  "idx_bond": {
+   "ok": true,
+   "path": "1160100/GetMarketIndexInfoService_V2/getBondMarketIndex_V2",
+   "total": 5105,
+   "fields": [
+    "basDt",
+    "clRinvIdxClpr",
+    "clRinvIdxVs",
+    "cnvt",
+    "durt",
+    "idxNm",
+    "mrktPrcIdxClpr",
+    "mrktPrcIdxVs",
+    "nPrcIdxClpr",
+    "nPrcIdxVs",
+    "totBnfIdxClpr",
+    "totBnfIdxVs",
+    "ytm",
+    "zrRinvIdxClpr",
+    "zrRinvIdxVs"
+   ],
+   "names_sample": [
+    "KRX 채권지수",
+    "KTB 지수",
+    "국고채프라임지수"
+   ],
+   "tried": 4,
+   "errors": []
+  },
+  "fut": {
+   "ok": true,
+   "path": "1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo_V2",
+   "total": 5666409,
+   "fields": [
+    "basDt",
+    "clpr",
+    "hipr",
+    "isinCd",
+    "itmsNm",
+    "lopr",
+    "mkp",
+    "opnint",
+    "prdCtg",
+    "sptPrc",
+    "srtnCd",
+    "stmPrc",
+    "trPrc",
+    "trqu",
+    "vs"
+   ],
+   "names_sample": [
+    "금양       F 202504 (  10)",
+    "금양       F 202505 (  10)",
+    "금양       F 202506 (  10)",
+    "금양       F 202509 (  10)",
+    "금양       F 202512 (  10)"
+   ],
+   "tried": 8,
+   "errors": [
+    "1160100/GetDerivativeProductInfoService_V2/getIndexFuturesPriceInfo_V2: NO_OPENAPI_SERVICE",
+    "1160100/GetDerivativeProductInfoService_V2/getStockIndexFuturesPriceInfo_V2: NO_OPENAPI_SERVICE"
+   ]
+  },
+  "opt": {
+   "ok": false,
+   "path": null,
+   "total": null,
+   "fields": [],
+   "names_sample": [],
+   "tried": 8,
+   "errors": [
+    "1160100/service/GetDerivativeProductInfoService/getIndexOptionsPriceInfo_V2: NO_OPENAPI_SERVICE",
+    "1160100/service/GetDerivativeProductInfoService/getStockIndexOptionsPriceInfo_V2: NO_OPENAPI_SERVICE",
+    "1160100/service/GetDerivativeProductInfoService/getOptionsPriceInfo_V2: NO_OPENAPI_SERVICE",
+    "1160100/service/GetDerivativeProductInfoService/getOptionsPriceInfo: NO_OPENAPI_SERVICE"
+   ]
+  },
+  "div": {
+   "ok": true,
+   "path": "1160100/GetStocDiviInfoService_V2/getDiviInfo_V2",
+   "total": 71650,
+   "fields": [
+    "basDt",
+    "cashDvdnPayDt",
+    "cashGrdnDvdnRt",
+    "crno",
+    "dvdnBasDt",
+    "isinCd",
+    "isinCdNm",
+    "scrsItmsKcd",
+    "scrsItmsKcdNm",
+    "stckDvdnRcd",
+    "stckDvdnRcdNm",
+    "stckGenrCashDvdnRt",
+    "stckGenrDvdnAmt",
+    "stckGenrDvdnRt",
+    "stckGrdnDvdnAmt",
+    "stckGrdnDvdnRt",
+    "stckHndvDt",
+    "stckIssuCmpyNm",
+    "stckParPrc",
+    "stckStacMd",
+    "trsnmDptyDcd",
+    "trsnmDptyDcdNm"
+   ],
+   "names_sample": [
+    "우리은행"
+   ],
+   "tried": 4,
+   "errors": []
+  },
+  "cus10": {
+   "ok": true,
+   "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
+   "total": 3,
+   "fields": [
+    "itemUsdAmt00",
+    "itemUsdAmt01",
+    "itemUsdAmt02",
+    "itemUsdAmt03",
+    "itemUsdAmt04",
+    "itemUsdAmt05",
+    "itemUsdAmt06",
+    "itemUsdAmt07",
+    "itemUsdAmt08",
+    "itemUsdAmt09",
+    "itemUsdAmt10",
+    "priodDt",
+    "priodMon",
+    "priodYear"
+   ],
+   "names_sample": [],
+   "tried": 9,
+   "errors": [
+    "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrsList: NO_OPENAPI_SERVICE"
+   ]
+  }
+ },
+ "calls": 20
+}

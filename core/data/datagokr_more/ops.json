@@ -1,0 +1,27 @@
+{
+ "idx_deriv": {
+  "path": "1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:40+09:00"
+ },
+ "idx_bond": {
+  "path": "1160100/GetMarketIndexInfoService_V2/getBondMarketIndex_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:40+09:00"
+ },
+ "fut": {
+  "path": "1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:40+09:00"
+ },
+ "div": {
+  "path": "1160100/GetStocDiviInfoService_V2/getDiviInfo_V2",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:41+09:00"
+ },
+ "cus10": {
+  "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
+  "key_form": "quoted",
+  "at": "2026-12-09T16:41+09:00"
+ }
+}
