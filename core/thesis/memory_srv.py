@@ -39,6 +39,16 @@ SPOT = 'dram:ddr5_rdimm_32gb_4800_5600'
 CONTRACT = 'dram:server_rdimm_contract'
 CONTRACT_QOQ = 'dram:server_rdimm_contract_qoq'
 GEM_OUT = os.path.join(HUB, 'core', 'agents', 'tasks', 'out', '20261209-gem-server-dram-spot.gemini.json')
+def EXTRA_OUTS():
+    """core/agents/tasks/out/*-server-dram-spot.*.json 중 GEM_OUT 말고 — 12/9 드라이브 지시서(제미나이 6개월 정리) 등."""
+    d = os.path.dirname(GEM_OUT)
+    try:
+        return sorted(os.path.join(d, n) for n in os.listdir(d)
+                      if re.search(r'-server-dram-spot\.[a-z]+\.json$', n) and os.path.join(d, n) != GEM_OUT)
+    except OSError:
+        return []
+
+
 SHADOW_UNTIL = '2026-12-23'   # 첫 2주는 문턱을 그림자로(기록만) — 그 뒤 카드
 T_4W = 10.0                   # ② 4주 ±10%
 T_PEAK = -20.0                # ④ 전고점 대비 −20%
@@ -329,6 +339,18 @@ def run():
             r = backfill(GEM_OUT)
             st = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else {}
             st['gem_done'], st['gem_result'] = os.path.getmtime(GEM_OUT), r
+            os.makedirs(os.path.dirname(sp), exist_ok=True)
+            json.dump(st, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        # 덧붙인 결과(드라이브 지시서로 온 제미나이 정리 등) — 같은 틀이면 파일마다 한 번씩
+        for f in EXTRA_OUTS():
+            done = st.get('extra_done') or {}
+            k = os.path.basename(f)
+            if done.get(k) == os.path.getmtime(f):
+                continue
+            r = backfill(f, tag='gemini-backfill-drive')
+            st = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else {}
+            st.setdefault('extra_done', {})[k] = os.path.getmtime(f)
+            st.setdefault('extra_result', {})[k] = r
             os.makedirs(os.path.dirname(sp), exist_ok=True)
             json.dump(st, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     except Exception as e:  # noqa: BLE001

@@ -1,0 +1,144 @@
+{
+ "id": "20261209-drive-server-dram-spot",
+ "to": "gemini",
+ "title": "서버 DDR5 RDIMM·D램 현물가 6개월 정리(드라이브 지시서로 받음)",
+ "note": "seoks-ledger dispatch/hq/done/20261209-0632-… 원문에서 날짜가 정확한 값만 옮김. 2026-06·07 '돌파·선' 값, TrendForce 4분기 +10~15%(범위), 64GB·96GB(용량 섞임 방지)는 뺌.",
+ "result": {
+  "rdimm_spot": [
+   {
+    "week": "2026-08-31",
+    "usd": 1800,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-09-07",
+    "usd": 1900,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-09-14",
+    "usd": 2050,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-09-28",
+    "usd": 2163,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-10-12",
+    "usd": 2185,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-10-26",
+    "usd": 2165,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-11-23",
+    "usd": 1645,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-11-30",
+    "usd": 1565,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   },
+   {
+    "week": "2026-12-07",
+    "usd": 1365,
+    "src": "DRAMeXchange(dramexchange.com) 현물 평균 — 드라이브 지시서 20261209-0630(제미나이 정리, 인용 디지털타임스 2026-12-08·머니투데이 2026-10-15·뉴스1 2026-09-29)"
+   }
+  ],
+  "server_contract": [
+   {
+    "period": "2026-06-09",
+    "usd": 730,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "period": "2026-07-07",
+    "usd": 730,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "period": "2026-08-11",
+    "usd": 900,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "period": "2026-09-08",
+    "usd": 930,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "period": "2026-10-13",
+    "usd": 930,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "period": "2026-11-10",
+    "usd": 1030,
+    "qoq_pct": null,
+    "gb": 32,
+    "src": "CFM MemoryMarket(chinaflashmarket.com) DDR5 RDIMM 32GB 월간 계약 평균 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   }
+  ],
+  "chip_spot_ddr5_16gb": [
+   {
+    "week": "2026-07-02",
+    "usd": 46.67,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-09-02",
+    "usd": 54.25,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-09-30",
+    "usd": 57.9,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-10-30",
+    "usd": 61.5,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-11-02",
+    "usd": 62.16,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-12-07",
+    "usd": 57.1,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   },
+   {
+    "week": "2026-12-08",
+    "usd": 56.5,
+    "src": "DRAMeXchange(dramexchange.com) 칩 현물 — 드라이브 지시서 20261209-0630(제미나이 정리)"
+   }
+  ],
+  "lead_evidence": [],
+  "latest": {
+   "rdimm_spot_usd": 1365,
+   "week": "2026-12-07",
+   "vs_peak_pct": -37.53,
+   "peak_week": "2026-10-12"
+  },
+  "notes": "현물은 10/12 고점 대비 −37.5%, 계약 평균은 6월→11월 상승 — 현물 프리미엄이 계약가 쪽으로 수렴. 12/18 마이크론 FY27 1분기 실적에서 LTA 가격대 확인."
+ }
+}
