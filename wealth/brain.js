@@ -17,20 +17,42 @@ export async function roles() {
   catch { ROLES = { judge: 'claude-opus-5-5', top: 'claude-fable-5-2', work: 'claude-sonnet-5-5' }; }
   return ROLES;
 }
-export async function callClaude({ model, system, content, maxTokens = 5000 }) {
-  const s = settings();
-  if (!s.apiKey) throw new Error('Claude API 키가 없어요');
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model, max_tokens: maxTokens, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] }),
-  });
-  if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error(r.status === 401 ? 'API 키가 맞지 않아요' : `API 오류 ${r.status} (${model}) ${t.slice(0, 140)}`); }
-  const j = await r.json();
-  const txt = (j.content || []).map((c) => c.text || '').join('');
+// 12/9 석스님 "가족 전체 판단받기도 안되고 … 매매분석 받기도 잘 안되고" — 원인: 긴 한국어 JSON을 글로 받으면 따옴표 하나에 깨짐
+// (Expected ',' after array element). 그래서 답을 '도구 입력'으로 받아(서버가 JSON을 맞춰 줌) 깨질 수 없게 하고,
+// 붐빔(429·529)은 한 번 다시, 길이 끊김은 더 길게 한 번 다시. 글로 온 답은 고쳐 읽기 → 그래도 안 되면 '이 JSON 고쳐 줘' 한 번.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function parseLoose(txt) {
   const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/) || [null, txt];
   const i = m[1].indexOf('{'), k = m[1].lastIndexOf('}');
-  return { out: JSON.parse(m[1].slice(i, k + 1)), model };
+  const raw = m[1].slice(i, k + 1);
+  try { return JSON.parse(raw); } catch { /* 고쳐 읽기 */ }
+  return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1').replace(/[\u201c\u201d]/g, '"'));
+}
+async function post(body, tries = 3) {
+  const s = settings();
+  if (!s.apiKey) throw new Error('Claude API 키가 없어요');
+  for (let n = 1; ; n++) {
+    let r;
+    try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }); }
+    catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 닿지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
+    if (r.ok) return r.json();
+    const t = await r.text().catch(() => '');
+    if (r.status === 401) throw new Error('API 키가 맞지 않아요');
+    if ([429, 500, 502, 503, 529].includes(r.status) && n < tries) { await sleep(4000 * n); continue; }
+    throw new Error(`API 오류 ${r.status} (${body.model}) ${t.slice(0, 140)}`);
+  }
+}
+export async function callClaude({ model, system, content, maxTokens = 8000 }) {
+  const ask = async (mt) => post({ model, max_tokens: mt, system: [{ type: 'text', text: `${system}\n\n답은 반드시 answer 도구 하나로, 위 스키마 칸 그대로 넣는다.`, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }],
+    tools: [{ name: 'answer', description: '결과(위 스키마의 JSON 객체)', input_schema: { type: 'object', additionalProperties: true } }], tool_choice: { type: 'tool', name: 'answer' } });
+  let j = await ask(maxTokens);
+  if (j.stop_reason === 'max_tokens') j = await ask(Math.min(16000, Math.round(maxTokens * 1.8)));
+  const tu = (j.content || []).find((c) => c.type === 'tool_use');
+  if (tu && tu.input && typeof tu.input === 'object' && Object.keys(tu.input).length) return { out: tu.input, model };
+  const txt = (j.content || []).map((c) => c.text || '').join('');
+  try { return { out: parseLoose(txt), model }; } catch { /* 한 번 고쳐 받기 */ }
+  const fx = await post({ model, max_tokens: maxTokens, messages: [{ role: 'user', content: `아래 글을 같은 내용의 올바른 JSON 객체 하나로만 다시 써라(설명 없이).\n\n${txt.slice(0, 30000)}` }] });
+  return { out: parseLoose((fx.content || []).map((c) => c.text || '').join('')), model };
 }
 
 // ------------------------------------------------------------------ 단계 판단
@@ -51,10 +73,12 @@ export async function escalate({ system, payload, onStep, minConf = 60 }) {
   path.push({ stage: '오퍼스 단독', model: a.model, out: a.out });
   if (sure(a.out)) return { final: a.out, path, by: '오퍼스 단독' };
   onStep?.(`2단계 — 확신 ${a.out.confidence ?? '?'}·${a.out.verdict || '?'} → 협의체 3명이 나눠 보는 중…`);
-  const votes = await Promise.all(LENSES.map(async ([name, focus]) => {
+  const settled = await Promise.allSettled(LENSES.map(async ([name, focus]) => {
     const v = await callClaude({ model: R.judge, system: `${system}\n\n너는 협의체 위원 '${name}'이다. ${focus} 결론과 확신은 네 관점에서 따로 낸다.`, content: `${data}\n\n1단계 단독 의견(참고, 따라가지 말 것):\n${JSON.stringify(a.out)}` });
     return { lens: name, out: v.out };
   }));
+  const votes = settled.filter((x) => x.status === 'fulfilled').map((x) => x.value);
+  if (!votes.length) throw new Error(`협의체 위원 모두 실패 — ${settled[0].reason?.message || ''}`);
   path.push({ stage: '협의체', model: R.judge, votes });
   onStep?.('2단계 — 의장이 세 의견을 모으는 중…');
   const c = await callClaude({ model: R.judge, system: `${system}\n\n너는 협의체 의장이다. 세 위원 의견의 맞는 근거만 모아 하나의 결론을 낸다. 위원끼리 갈린 지점과 그 이유를 'split' 칸에 한 줄로 쓴다(없으면 null).`, content: `${data}\n\n위원 의견:\n${JSON.stringify(votes)}` });
@@ -120,6 +144,8 @@ export async function tradeStats(tx) {
   const lots = {}, closed = [], ctxBuy = [], ctxSell = [];
   const pxCache = {};
   const px = async (k) => { if (!(k in pxCache)) { try { pxCache[k] = await loadPx(k); } catch { pxCache[k] = null; } } return pxCache[k]; };
+  const keys = ['QQQ', ...new Set(list.map((t) => t.key))];
+  for (let i = 0; i < keys.length; i += 8) await Promise.all(keys.slice(i, i + 8).map(px)); // 12/9 한 종목씩 받아 40초 걸리던 것
   const q = await px('QQQ');
   const around = (p, d, back, fwd) => { if (!p) return null; const i = idxAt(p.day, d); if (i < 0) return null; const c = p.close; const o = { pre1m: i >= 21 ? c[i] / c[i - 21] - 1 : null, ma50: sma(c, i, 50) ? c[i] / sma(c, i, 50) - 1 : null, hi52: (() => { let h = 0; for (let j = Math.max(0, i - 251); j <= i; j++) h = Math.max(h, c[j]); return c[i] / h - 1; })(), day: i ? c[i] / c[i - 1] - 1 : null }; if (fwd) { o.post1m = i + 21 < c.length ? c[i + 21] / c[i] - 1 : null; o.post3m = i + 63 < c.length ? c[i + 63] / c[i] - 1 : null; } return o; };
   for (const t of list) {

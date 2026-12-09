@@ -11,7 +11,7 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { loadHoldings, saveHoldings, valuate, mergeByKey, dailyBalance, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, ACCOUNT_TYPES, typeLabel, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtMoneyShort, fmtPct, fmtPp, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, tradeStats } from './brain.js';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, tradeStats } from './brain.js?v=20261209c';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -232,7 +232,7 @@ async function renderOverview(keepEdit) {
   };
   $$('#rangeBtns button').forEach((b) => b.onclick = () => { range = b.dataset.r; $$('#rangeBtns button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawTrend(); });
   bindScopeBar((keep) => renderOverview(keep)); bindGo();
-  if ($('#famQuick')) $('#famQuick').onclick = () => { if (!settings().apiKey) { go('family'); return; } runFamily($('#famQuick'), $('#famStep'), document.createElement('div'))?.then(() => renderOverview()); };
+  if ($('#famQuick')) $('#famQuick').onclick = () => { if (!settings().apiKey) { go('family'); return; } runFamily($('#famQuick'), $('#famStep'), document.createElement('div'))?.then((ok) => { if (ok) renderOverview(); }); };
   if ($('#toRule')) $('#toRule').onclick = () => { setScope(ra); renderOverview(); };
   if (keepEdit) { const b = $('#reorder'); b?.click(); }
   $$('tr.go').forEach((tr) => tr.onclick = () => { setScope(tr.dataset.acc); renderOverview(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -824,14 +824,15 @@ async function judgePayload() {
 }
 async function runJudgment({ kind, btn, step, out, system, payloadFn, save, html, minConf }) {
   if (!settings().apiKey) { toast('API 키를 먼저 넣어 주세요'); return; }
-  btn.disabled = true; step.textContent = '자료 모으는 중…';
+  btn.disabled = true; const t0 = Date.now(); let base = '자료 모으는 중…';
+  const tick = setInterval(() => { step.textContent = `${base} · ${Math.round((Date.now() - t0) / 1000)}초 (보통 1~4분, 이 화면을 켜 둔 채로)`; }, 1000);
   try {
     const payload = await payloadFn();
-    const r = await escalate({ system, payload, minConf, onStep: (s) => { step.textContent = s; } });
+    const r = await escalate({ system, payload, minConf, onStep: (s) => { base = s; } });
     const j = { at: new Date().toISOString(), kind, by: r.by, model: r.path[r.path.length - 1].model, brief: payload.brief?.edition || null, q: payload.question || null, keys: payload.tickers?.map((t) => t.key) || null, out: r.final, path: r.path };
-    save(j); saveW(); step.textContent = ''; out.innerHTML = html(j); bindGo();
-  } catch (e) { step.textContent = ''; out.innerHTML = `<p class="note warn">${esc(e.message)}</p>`; }
-  finally { btn.disabled = false; }
+    save(j); saveW(); out.innerHTML = html(j); bindGo(); return true;
+  } catch (e) { out.innerHTML = `<p class="note warn">${esc(e.message)}</p>`; toast(`판단을 못 받았어요 — ${e.message}`); return false; }
+  finally { clearInterval(tick); step.textContent = ''; btn.disabled = false; }
 }
 function bindGo() { $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go)); }
 async function renderJudge() {
@@ -997,15 +998,16 @@ async function renderHabits() {
   $('#habitBtn').onclick = async () => {
     if (!settings().apiKey) { toast('API 키를 먼저 넣어 주세요'); return; }
     if (!st) { toast('계산할 거래 기록이 없어요'); return; }
-    const b = $('#habitBtn'); b.disabled = true; $('#hStep').textContent = `${R.judge}가 매매 기록을 읽는 중…(1분 안팎)`;
+    const b = $('#habitBtn'); b.disabled = true; const t0 = Date.now();
+    const tick = setInterval(() => { $('#hStep').textContent = `${R.judge}가 매매 기록을 읽는 중… ${Math.round((Date.now() - t0) / 1000)}초 (보통 1~2분, 이 화면을 켜 둔 채로)`; }, 1000);
     try {
       const V = view();
       const trades = W.tx.slice(0, 400).map((t) => [t.date, t.side, t.key || t.name, t.qty, t.price, infoOf(t.key)?.g || null, t.key ? axisOf(t.key, t.name) : null]);
-      const r = await callClaude({ model: R.judge, system: HABIT_SYS, content: `자료(JSON):\n${JSON.stringify({ today: today(), stats: st, trades_cols: ['date', 'side', 'key', 'qty', 'price', 'group', 'axis'], trades, rules: W.rules, axis_now_pct: Object.fromEntries(Object.entries(V.ax).map(([k, v]) => [k, +(v * 100).toFixed(1)])) })}`, maxTokens: 6000 });
+      const r = await callClaude({ model: R.judge, system: HABIT_SYS, content: `자료(JSON):\n${JSON.stringify({ today: today(), stats: st, trades_cols: ['date', 'side', 'key', 'qty', 'price', 'group', 'axis'], trades, rules: W.rules, axis_now_pct: Object.fromEntries(Object.entries(V.ax).map(([k, v]) => [k, +(v * 100).toFixed(1)])) })}`, maxTokens: 8000 });
       W.profile = { at: new Date().toISOString(), model: r.model, stats: st, out: r.out }; saveW();
       $('#hStep').textContent = ''; $('#hOut').innerHTML = habitHtml(W.profile); bindRuleAdd(); toast('분석을 저장했어요 — 판단 받기에 함께 들어가요');
-    } catch (e) { $('#hStep').textContent = ''; $('#hOut').innerHTML = `<p class="note warn">${esc(e.message)}</p>`; }
-    finally { b.disabled = false; }
+    } catch (e) { $('#hOut').innerHTML = `<p class="note warn">${esc(e.message)}</p>`; toast(`분석을 못 받았어요 — ${e.message}`); }
+    finally { clearInterval(tick); $('#hStep').textContent = ''; b.disabled = false; }
   };
 }
 function habitHtml(p) {
