@@ -623,14 +623,14 @@ MORNING_KEEP = ('polish', 'brief', 'front', 'judge', 'seokonomy', 'wind', 'fg', 
 
 
 def morning_hold(req):
-    """아침 발행 창에는 발행에 쓰는 일감(윤문·브리프·수치)만 돌린다 — 긴 조사·탐사가 서버 큰 자리를 쥐어
+    """아침 발행 창(화~토 04:40~08:45)에는 발행에 쓰는 일감(윤문·브리프·수치)만 돌린다 — 긴 조사·탐사가 서버 큰 자리를 쥐어
     06시 수집·08:20 잠금이 밀린 일(12/9: 05:46~06:26 큰 자리 막힘 → 미국 마감·시세 풀·풍향계 늦음) 막기.
     req에 "morning": true 를 주면 창 안에서도 돈다."""
     t = now()
     if t.weekday() not in (1, 2, 3, 4, 5):   # 화~토
         return False
     hm = t.hour * 60 + t.minute
-    if not (5 * 60 + 30 <= hm < 8 * 60 + 45):
+    if not (4 * 60 + 40 <= hm < 8 * 60 + 45):   # 12/9 밤: 05:21에 시작한 일감이 05:42까지 큰 자리를 쥐어 04:40부터(일감 최대 40분 → 05:20 전에 끝남)
         return False
     if req.get('morning'):
         return False
@@ -655,7 +655,7 @@ def todo():
             print(req['id'], '프롬프트 없음 — 건너뜀')
             continue
         if morning_hold(req):
-            print(req['id'], '아침 발행 창(화~토 05:30~08:45) — 발행에 안 쓰는 일감이라 08:50 뒤로 미룸')
+            print(req['id'], '아침 발행 창(화~토 04:40~08:45) — 발행에 안 쓰는 일감이라 08:50 뒤로 미룸')
             continue
         if req.get('not_before'):
             try:
