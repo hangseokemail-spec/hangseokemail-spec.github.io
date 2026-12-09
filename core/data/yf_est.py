@@ -144,7 +144,13 @@ def pool_px(tickers):
 HIST = {'eps1y': ('달러/주', '+1y 평균 EPS 추정(없으면 eps_trend current)'),
         'rev30': ('건', '+1y EPS 30일 상향−하향 수정 건수'),
         'sales1y': ('달러', '+1y 평균 매출 추정(revenue_estimate)'),
-        'tgt': ('달러', '애널리스트 목표가 평균')}
+        'tgt': ('달러', '애널리스트 목표가 평균'),
+        'base1y': ('달러/주', '+1y 행의 yearAgoEps(기준 연도 EPS) — 이 값이 같은 날 크게 바뀌면 회계연도가 넘어간 것(수정 아님)')}
+
+
+NOTE = ('값이 앞 줄과 다른 날짜 = "변화 최초 관측일"(수정은 그 앞 관측과 이 날 사이 어딘가 — 빈 날은 못 받은 날). '
+        '+1y는 상대 기간이라 base1y가 같은 날 바뀌면 회계연도 교체로 보고 수정에서 뺀다. rev30은 30일 이동 집계라 차이를 개별 수정일로 쓰지 않는다. '
+        '협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py')
 
 
 def hist_vals(r):
@@ -154,12 +160,12 @@ def hist_vals(r):
     se = (r.get('revenue_estimate') or {}).get('+1y') or {}
     d = r.get('derived') or {}
     v = {'eps1y': ee.get('avg') if ee.get('avg') is not None else tr.get('current'),
-         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': d.get('tgt')}
+         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': d.get('tgt'), 'base1y': ee.get('yearAgoEps')}
     return {k: x for k, x in v.items() if x is not None}
 
 
 def hist(hub, data, at=None):
-    """공동 장부에 하루 한 줄씩(덮어쓰기 금지). 더한 줄 수. 장부 오류는 수집 파일을 막지 않는다."""
+    """공동 장부에 하루 한 줄씩(덮어쓰기 금지). → {added, tried, fail, err}. 장부 오류는 수집 파일을 막지 않고 yf_est.json hist 칸에 남는다."""
     at = at or now_kst()
     day, known = at.strftime('%Y-%m-%d'), at.replace(microsecond=0).isoformat()
     try:
@@ -167,13 +173,15 @@ def hist(hub, data, at=None):
         import ledger
     except Exception as e:  # noqa: BLE001
         print(f'이력: 장부 못 엶 — {type(e).__name__}')
-        return 0
-    n = 0
+        return {'added': 0, 'tried': 0, 'fail': 0, 'err': f'장부 못 엶: {type(e).__name__}'}
+    n = tried = bad = 0
     for t, r in data.items():
         for k, x in hist_vals(r).items():
+            tried += 1
             try:
                 n += ledger.put_series(f'yf_est:{t}:{k}', [{'date': day, 'value': x, 'known_at': known, 'src': 'yf_est'}])
             except Exception as e:  # noqa: BLE001
+                bad += 1
                 print(f'이력 {t}:{k} 실패 — {type(e).__name__}')
     try:  # 등록부 — 없을 때만(있으면 파일을 건드리지 않음)
         reg = json.load(open(os.path.join(hub, 'core', 'series', 'registry.json'), encoding='utf-8'))
@@ -182,11 +190,10 @@ def hist(hub, data, at=None):
             sid = f'yf_est:<티커>:{k}'
             if sid not in have:
                 ledger.register(sid, src='yf_est', unit=unit, freq='일(화~토 07:20)', axis=['earnings'], history='2026-12-10부터 쌓음',
-                                note=f'{what} — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). 값이 바뀐 날 = 추정치 수정일. '
-                                     '협의체 뇌 로직 최종안 6절 1번(선점 평가). 원본 core/data/yf_est.py')
+                                note=f'{what} — 컨센서스 이력(덮어쓰기 없이 하루 한 줄, 날짜 = 받은 KST 날짜). {NOTE}')
     except Exception as e:  # noqa: BLE001
         print(f'이력 등록부 실패 — {type(e).__name__}')
-    return n
+    return {'added': n, 'tried': tried, 'fail': bad, 'err': '전부 실패' if tried and bad == tried else None}
 
 
 def run(hub, mx=140, gap=3.0, tickers=None):
@@ -229,9 +236,9 @@ def run(hub, mx=140, gap=3.0, tickers=None):
            'order': '수치 자동화 5(12/9 B)', 'note': '그림자 — 화면·점수는 각 앱 규칙. 파생 칸 derived는 코드 계산(fpe=풀 종가÷+1y 평균 EPS, '
            'egt=+1y 증가율 %, rev30=30일 상향−하향, trend30_pct=+1y EPS 30일 변화율 %, tgt=목표가 평균). 원천을 직접 부르지 말고 이 파일을 읽는다.',
            'count': len(data), 'want': len(syms), 'fail': fail[:40], 'data': data}
+    out['hist'] = hist(hub, data)  # 장부 쓰기 결과(added·tried·fail·err) — err가 있으면 이력이 빠진 날
     jsave(os.path.join(hub, 'core', 'data', 'yf_est.json'), out)
-    nh = hist(hub, data)
-    print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)} · 이력 {nh}줄')
+    print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)} · 이력 {out["hist"]}')
     return 0
 
 
@@ -274,6 +281,7 @@ def selftest():
     r['derived'] = d
     r['revenue_estimate'] = {'+1y': {'avg': 1.0e9}}
     assert hist_vals(r) == {'eps1y': 5.0, 'rev30': 5, 'sales1y': 1.0e9, 'tgt': 250.0}, hist_vals(r)
+    r['earnings_estimate']['+1y']['yearAgoEps'] = 4.0
     assert hist_vals({'eps_trend': {'+1y': {'current': 3.0}}}) == {'eps1y': 3.0}
     import tempfile
     sys.path.insert(0, HERE)
@@ -293,7 +301,8 @@ def selftest():
             os.environ.pop('SEOKS_DATA_DIR')
         else:
             os.environ['SEOKS_DATA_DIR'] = old
-    assert (a, b, c) == (4, 0, 4) and [x['date'] for x in g] == ['2026-12-10', '2026-12-11'], (a, b, c, g)
+    a, b, c = a['added'], b['added'], c['added']
+    assert (a, b, c) == (5, 0, 5) and [x['date'] for x in g] == ['2026-12-10', '2026-12-11'], (a, b, c, g)
     print('yf_est selftest 통과')
     return 0
 

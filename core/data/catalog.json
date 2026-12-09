@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-09T16:49+09:00",
+ "updated": "2026-12-09T17:00+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
@@ -654,7 +654,7 @@
    "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
    "since": "2026-12-09",
    "freq": "1,2,11,12,21,22일 11:20·15:20",
-   "max_age_h": 172.5,
+   "max_age_h": 172.7,
    "fresh": "?",
    "first_seen": "2026-12-09"
   },
@@ -2924,7 +2924,7 @@
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -2959,7 +2959,7 @@
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -2997,7 +2997,7 @@
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3012,7 +3012,7 @@
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3027,7 +3027,7 @@
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3062,7 +3062,7 @@
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-09 16:47",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3073,11 +3073,11 @@
    "status": "그림자",
    "since": "2026-12-02",
    "id": "series:yf_est",
-   "name": "yf_est — 4계열",
+   "name": "yf_est — 5계열",
    "source": "yf_est",
-   "read": "core/data/ledger.py get_series(['yf_est:<티커>:eps1y'])",
-   "note": "단계 관찰 · 예 yf_est:<티커>:eps1y",
-   "last": "2026-12-09 16:47",
+   "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
+   "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
+   "last": "2026-12-09 16:54",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
