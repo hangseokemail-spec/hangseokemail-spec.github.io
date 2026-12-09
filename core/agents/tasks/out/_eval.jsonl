@@ -95,3 +95,4 @@
 {"at": "2026-12-09T16:12:32+09:00", "id": "20261209-160652-so-code", "who": "gemini", "route": "cli", "model": "agy", "sec": 214, "tokens": 57971, "kind": "code", "title": "두 번째 시각(code) 20261209-160652-so-code", "job": "code_review", "slot": "alt", "seat": "gemini", "usd": null}
 {"at": "2026-12-09T16:19:53+09:00", "id": "20261209-council-brain-gpt-g1", "who": "gpt", "route": null, "model": "codex", "sec": 108, "tokens": null, "kind": null, "title": "협의체 뇌 로직 — gpt-g1"}
 {"at": "2026-12-09T16:21:35+09:00", "id": "20261209-council-brain-gem-m1", "who": "gemini", "route": "cli", "model": "agy", "sec": 210, "tokens": 44875, "kind": null, "title": "협의체 뇌 로직 — gem-m1"}
+{"at": "2026-12-09T16:22:10+09:00", "id": "20261209-council-brain-gpt-g2", "who": "gpt", "route": null, "model": "codex", "sec": 133, "tokens": null, "kind": null, "title": "협의체 뇌 로직 — gpt-g2"}
