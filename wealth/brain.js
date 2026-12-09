@@ -1,11 +1,10 @@
-// 자산관리사의 '머리' — 판단에 넣을 자료 모으기 + 매매 습관 계산 + 단계 판단(오퍼스 → 협의체 → top)
+// 자산관리사의 '머리' — 판단에 넣을 자료 모으기 + 단계 판단(오퍼스 → 협의체 → top)
 // 2026-12-08 석스님: "이런 류의 판단은 최소 오퍼스급으로.. 오퍼스가 확실히 모르겠다고 하면 협의체.. 협의체가 답이 없다고 하면 fable까지"
 // 모델 이름은 박지 않고 /core/models/roles.json 등급(judge·top)을 읽는다.
 import { settings } from '../stock/js/ui/dom.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 
 const DAY = 86400000;
-const isoDay = (s) => Math.round(Date.parse(`${s}T00:00:00Z`) / DAY);
 const r1 = (x, d = 1) => (x == null || !isFinite(x) ? null : +x.toFixed(d));
 const pctv = (x) => r1(x * 100);
 
@@ -59,9 +58,9 @@ export async function callClaude({ model, system, content, maxTokens = 8000 }) {
 const LENSES = [
   ['차트·수급', '가격 추세(이동평균·상대강도·고점 대비)·변동성·공매도 비중·시장 폭과 심리 숫자를 중심으로 본다. 다른 쪽은 참고만.'],
   ['실적·밸류·소식', '분기 실적 흐름(매출·영업이익률·현금흐름·설비투자)·실적 일정·오늘 브리프 기사·논리 카드를 중심으로 본다.'],
-  ['원칙·습관·반론', '석스님의 세 축 배분 원칙·매매 규칙·지금까지 매매 습관(실수 패턴)과 가장 센 반론을 중심으로 본다. 뇌동매매인지 먼저 의심한다.'],
+  ['쏠림·반론', '겹친 쏠림(같이 움직이는 종목·ETF)·과거 위기 낙폭·석스님 생각과의 거리, 그리고 가장 센 반론을 중심으로 본다. 뇌동매매를 부추기는 판단인지 먼저 의심한다.'],
 ];
-const dir = (v) => (/^(한다|산다|조정|일부)/.test(v || '') ? '+' : /^(하지 않는다|사지 않는다|유지)/.test(v || '') ? '-' : '?');
+const dir = (v) => (/^괜찮음/.test(v || '') ? '+' : /^(조심|손볼)/.test(v || '') ? '-' : '?');
 /** 오퍼스 단독 → (모르면) 협의체 3명 + 의장 → (답이 없으면) top 등급. 각 단계 결과를 path로 남긴다. */
 export async function escalate({ system, payload, onStep, minConf = 60 }) {
   const R = await roles();
@@ -92,7 +91,6 @@ export async function escalate({ system, payload, onStep, minConf = 60 }) {
 }
 
 // ------------------------------------------------------------------ 차트(공동 시세 DB)
-const idxAt = (day, d) => { let lo = 0, hi = day.length - 1, ans = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (day[m] <= d) { ans = m; lo = m + 1; } else hi = m - 1; } return ans; };
 const sma = (c, i, n) => { if (i < n - 1) return null; let s = 0; for (let j = i - n + 1; j <= i; j++) s += c[j]; return s / n; };
 function rsi(c, i, n = 14) { if (i < n) return null; let g = 0, l = 0; for (let j = i - n + 1; j <= i; j++) { const d = c[j] - c[j - 1]; if (d > 0) g += d; else l -= d; } return l === 0 ? 100 : 100 - 100 / (1 + g / l); }
 export async function tech(key) {
@@ -137,40 +135,18 @@ export async function sentiment(brief) {
   return SENT;
 }
 
-// ------------------------------------------------------------------ 매매 습관(거래 기록 → FIFO 짝짓기 + 앞뒤 가격)
-export async function tradeStats(tx) {
-  const list = tx.filter((t) => (t.side === 'buy' || t.side === 'sell') && t.key && t.qty > 0 && t.date).slice().sort((a, b) => a.date.localeCompare(b.date));
-  if (!list.length) return null;
-  const lots = {}, closed = [], ctxBuy = [], ctxSell = [];
-  const pxCache = {};
-  const px = async (k) => { if (!(k in pxCache)) { try { pxCache[k] = await loadPx(k); } catch { pxCache[k] = null; } } return pxCache[k]; };
-  const keys = ['QQQ', ...new Set(list.map((t) => t.key))];
-  for (let i = 0; i < keys.length; i += 8) await Promise.all(keys.slice(i, i + 8).map(px)); // 12/9 한 종목씩 받아 40초 걸리던 것
-  const q = await px('QQQ');
-  const around = (p, d, back, fwd) => { if (!p) return null; const i = idxAt(p.day, d); if (i < 0) return null; const c = p.close; const o = { pre1m: i >= 21 ? c[i] / c[i - 21] - 1 : null, ma50: sma(c, i, 50) ? c[i] / sma(c, i, 50) - 1 : null, hi52: (() => { let h = 0; for (let j = Math.max(0, i - 251); j <= i; j++) h = Math.max(h, c[j]); return c[i] / h - 1; })(), day: i ? c[i] / c[i - 1] - 1 : null }; if (fwd) { o.post1m = i + 21 < c.length ? c[i + 21] / c[i] - 1 : null; o.post3m = i + 63 < c.length ? c[i + 63] / c[i] - 1 : null; } return o; };
-  for (const t of list) {
-    const d = isoDay(t.date), p = await px(t.key), cx = around(p, d, true, true), qd = around(q, d, false, false);
-    const price = t.price || (p ? p.close[Math.max(0, idxAt(p.day, d))] : null);
-    if (t.side === 'buy') { (lots[t.key] ||= []).push({ date: t.date, d, px: price, qty: t.qty }); ctxBuy.push({ key: t.key, date: t.date, ...cx, qqqDay: qd?.day ?? null }); }
-    else {
-      ctxSell.push({ key: t.key, date: t.date, ...cx, qqqDay: qd?.day ?? null });
-      let left = t.qty; const L = lots[t.key] || [];
-      while (left > 1e-9 && L.length) { const lot = L[0], m = Math.min(left, lot.qty); if (lot.px && price) closed.push({ key: t.key, buy: lot.date, sell: t.date, ret: price / lot.px - 1, days: d - lot.d, qty: m }); lot.qty -= m; left -= m; if (lot.qty <= 1e-9) L.shift(); }
-    }
+// ------------------------------------------------------------------ 거의 같이 움직이는 짝(겹친 쏠림) — 같은 시장끼리, 최근 1년 날마다 수익률 상관
+export async function twins(keys, min = 0.85) {
+  const R = {};
+  await Promise.all(keys.map(async (k) => { try { const p = await loadPx(k), m = new Map(); for (let i = Math.max(1, p.close.length - 252); i < p.close.length; i++) m.set(p.day[i], p.close[i] / p.close[i - 1] - 1); if (m.size > 60) R[k] = m; } catch { /* 시세 없음 */ } }));
+  const ks = keys.filter((k) => R[k]), out = [];
+  for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) {
+    if (assetInfo(ks[a])?.m !== assetInfo(ks[b])?.m) continue;
+    const xs = [], ys = []; for (const [d, x] of R[ks[a]]) { const y = R[ks[b]].get(d); if (y != null) { xs.push(x); ys.push(y); } }
+    const n = xs.length; if (n < 60) continue;
+    const mx = xs.reduce((t, x) => t + x, 0) / n, my = ys.reduce((t, x) => t + x, 0) / n;
+    let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < n; i++) { const u = xs[i] - mx, v = ys[i] - my; sxy += u * v; sx += u * u; sy += v * v; }
+    const c = sxy / Math.sqrt(sx * sy); if (c >= min) out.push([ks[a], ks[b], +c.toFixed(2)]);
   }
-  const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
-  const wins = closed.filter((c) => c.ret > 0), loss = closed.filter((c) => c.ret <= 0);
-  const span = (isoDay(list[list.length - 1].date) - isoDay(list[0].date)) / 30.4 || 1;
-  const cnt = {}; list.forEach((t) => { cnt[t.key] = (cnt[t.key] || 0) + 1; });
-  const share = (arr, f) => { const a = arr.filter((x) => f(x) != null); return a.length ? r1(a.filter((x) => f(x)).length / a.length * 100) : null; };
-  const pick = (arr, k) => arr.map((x) => x[k]).filter((v) => v != null);
-  return {
-    period: `${list[0].date} ~ ${list[list.length - 1].date}`, months: r1(span), trades: list.length, buys: list.filter((t) => t.side === 'buy').length, sells: list.filter((t) => t.side === 'sell').length, per_month: r1(list.length / span),
-    tickers: Object.keys(cnt).length, most_traded: Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8),
-    realized: { n: closed.length, win_rate_pct: closed.length ? r1(wins.length / closed.length * 100) : null, avg_win_pct: pctv(avg(pick(wins, 'ret'))), avg_loss_pct: pctv(avg(pick(loss, 'ret'))), median_hold_days_win: med(pick(wins, 'days')), median_hold_days_loss: med(pick(loss, 'days')), best: closed.slice().sort((a, b) => b.ret - a.ret).slice(0, 3).map((c) => [c.key, pctv(c.ret), c.days]), worst: closed.slice().sort((a, b) => a.ret - b.ret).slice(0, 3).map((c) => [c.key, pctv(c.ret), c.days]) },
-    buy_context: { n: ctxBuy.length, after_1m_rally_over10_pct: share(ctxBuy, (x) => (x.pre1m == null ? null : x.pre1m > 0.1)), after_1m_drop_over10_pct: share(ctxBuy, (x) => (x.pre1m == null ? null : x.pre1m < -0.1)), above_ma50_pct: share(ctxBuy, (x) => (x.ma50 == null ? null : x.ma50 > 0)), within5_of_52w_high_pct: share(ctxBuy, (x) => (x.hi52 == null ? null : x.hi52 > -0.05)), median_post1m_pct: pctv(med(pick(ctxBuy, 'post1m'))), median_post3m_pct: pctv(med(pick(ctxBuy, 'post3m'))) },
-    sell_context: { n: ctxSell.length, on_qqq_down2_day_pct: share(ctxSell, (x) => (x.qqqDay == null ? null : x.qqqDay < -0.02)), after_1m_drop_over10_pct: share(ctxSell, (x) => (x.pre1m == null ? null : x.pre1m < -0.1)), below_ma50_pct: share(ctxSell, (x) => (x.ma50 == null ? null : x.ma50 < 0)), median_post1m_pct: pctv(med(pick(ctxSell, 'post1m'))), median_post3m_pct: pctv(med(pick(ctxSell, 'post3m'))), rose_10pct_within_3m_after_sell_pct: share(ctxSell, (x) => (x.post3m == null ? null : x.post3m > 0.1)) },
-    _note: '수익률은 거래 단가(없으면 그날 종가) 기준 FIFO, 수수료·환율 제외. 앞뒤 가격은 공동 시세 DB.',
-  };
+  return out.sort((x, y) => y[2] - x[2]).slice(0, 8);
 }

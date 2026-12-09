@@ -8,6 +8,7 @@
   --line:light-dark(#e3e2da,#26302b);--band:light-dark(#0e3b2e,#0b2a21);--bandink:#f1f4ef;--gold:#e0b44c;
   --up:light-dark(#d23a3a,#ff6b6b);--down:light-dark(#2765d0,#6aa0ff);
   --ai:#2a9d8f;--semi:#e09a2b;--cyber:#8a5aa8;--other:#8a948f;--cash:light-dark(#c3cbc6,#4a5550);
+  --c1:light-dark(#1f7a5c,#4fbf97);--c2:light-dark(#c98a1b,#e6b04a);--c3:light-dark(#3f6fb5,#7fa8e6);--c4:light-dark(#a2506f,#d688a6);--c5:light-dark(#6f5aa8,#a794da);--c6:light-dark(#4b97a6,#7cc7d4);--c7:light-dark(#8c7a4c,#c2ae79);
   --warn:light-dark(#b8461d,#ff9a6b);--ok:light-dark(#2f7d4f,#6fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -138,3 +139,28 @@ tr.go{cursor:pointer}tr.go:hover td{background:color-mix(in srgb,var(--gold) 8%,
 @media(min-width:760px) and (max-width:899px){.grid.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* 13형 가로(1300↑): 장부 칸을 조금 더 넓게, 양옆 빈 여백만 늘지 않게 */
 @media(min-width:1300px){main{max-width:1320px}.grid.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+
+/* 12/10 단순화 — 계좌 칩·계좌 메뉴·비중 범례·종목 한 줄 */
+.chip{cursor:default}button.chip{cursor:pointer;min-height:40px;font-size:14px;padding:6px 14px}
+button.chip[aria-pressed=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+button.chip:focus-visible,.link:focus-visible,.x:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chip.add{border-style:dashed}
+.chip .x{border:0;background:none;min-width:32px;min-height:32px;font-size:18px;cursor:pointer;color:var(--sub)}
+.addform{display:grid;gap:12px;margin:0 0 16px;max-width:520px}.addform fieldset{border:0;padding:0;margin:0;display:flex;gap:18px;align-items:center}.addform legend{padding:0;font-size:14px;color:var(--sub);float:left}.addform input[type=radio]{min-height:auto;width:18px;height:18px;vertical-align:-3px}.addform fieldset label{padding:10px 0;color:var(--ink)}
+.hero.one{grid-template-columns:minmax(0,1fr)}.hero.one .big{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+.menu{position:relative}.menu summary{list-style:none;width:44px;min-height:44px;display:grid;place-items:center;font-size:22px;color:var(--bandink);border-radius:10px;padding:0}.menu summary::-webkit-details-marker{display:none}.menu[open] summary{background:rgba(255,255,255,.12)}
+.menu>div{position:absolute;right:0;top:48px;z-index:10;display:grid;gap:6px;min-width:220px;max-width:calc(100vw - 48px);padding:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}.legend li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.legend .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link{border:0;background:none;padding:0;color:inherit;font-weight:600;cursor:pointer;text-align:start}
+.calls{list-style:none;margin:0 0 8px;padding:0}.calls li{display:grid;grid-template-columns:minmax(0,10em) auto minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}.calls li:last-child{border-bottom:0}
+@media(max-width:600px){.calls li{grid-template-columns:minmax(0,1fr) auto}.calls li .sub{grid-column:1/-1}}
+.pill.big{font-size:16px;padding:4px 12px}.judge .head{font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.4;margin:10px 0 14px;text-wrap:pretty}
+.old{border-top:1px solid var(--line);padding:4px 0}.old[open]{padding-bottom:14px}
+tr.bad td{background:color-mix(in srgb,var(--up) 9%,transparent)}tr.bad input[data-hk]{border-color:var(--up)}
+.edit input{max-width:100%}
+@media(min-width:601px) and (max-width:1100px){.pos th,.pos td{padding-inline:5px}.pos{font-size:14px}}
+@media(min-width:900px) and (max-width:1200px){.grid.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.grid.two .donut-wrap{grid-template-columns:minmax(0,1fr)}.grid.two .donut-wrap svg{max-width:170px;margin:auto}}
+.btn.small{white-space:nowrap}
+/* 휴대폰 종목 표: 이름 한 줄 + 두 칸씩(길이 절반) */
+@media(max-width:600px){.pos tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}.pos td:first-child{grid-column:1/-1;padding-inline-start:0;font-size:15px;font-weight:600}.pos td:first-child::before{display:none}.pos td{padding-inline-start:5.2em}.pos td::before{width:5em;margin-inline-start:-5.2em}}
+.pos th{white-space:nowrap}
