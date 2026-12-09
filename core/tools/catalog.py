@@ -468,7 +468,7 @@ def collect():
                 items.append(dict(base, id=r['id'], name=f"{r.get('note') or r['id']} ({r['id']})", source='FRED(세인트루이스 연준)',
                                   read=f"core/data/ledger.py get_series(['{r['id']}'])", note=f"단계 {r.get('stage')} · {r.get('freq', '')}".strip(' ·')))
         else:
-            label = {'sec': 'SEC 기업 재무(capex·매출·영업현금·재고·RPO, 분기)', 'twse': '대만 AI·반도체 공급망 19사 월매출',
+            label = {'sec': 'SEC 기업 재무(capex·매출·영업현금·원가·재고·RPO + EPS 희석·영업이익·순이익·매출총이익·희석주식수, 분기)', 'twse': '대만 AI·반도체 공급망 19사 월매출',
                      'dramexchange': 'DRAMeXchange 메모리 현물 가격', 'customs': '관세청 반도체 수출'}.get(src, src)
             ex = rows[0]['id']
             items.append(dict(base, id=f'series:{src}', name=f'{label} — {len(rows)}계열', source=src,

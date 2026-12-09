@@ -644,6 +644,8 @@ def main():
             status['eq']['stop'] = 'EQUIBLES_KEY 없음'
         elif eq_lock:
             status['eq']['stop'] = eq_lock
+        # R1a ROIC.AI(v3 길 순서 2번째): 서버 키가 들어오고 --probe로 응답 모양을 본 뒤 켠다 — 지금은 자리만(12/9 B 실행기)
+        status['roic'] = {'stop': 'ROIC_KEY 없음' if not (os.environ.get('ROIC_KEY') or '').strip() else '키 있음 — 길은 아직 끔(probe 뒤 켬)'}
         probe = []
         if a.probe:
             queue = queue[:a.probe]

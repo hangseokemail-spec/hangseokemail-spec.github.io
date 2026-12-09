@@ -16,7 +16,7 @@
 3. **메우기**: 시총 1~100 순서로 각 회사 최근 콜 전부 → 그 앞 3분기. 지난 콜이 비면 14일 뒤 한 번 더, 그다음 빈 칸 확정.
 - R1 Alpha Vantage `EARNINGS_CALL_TRANSCRIPT`(무료 하루 25회 → 23회). 티커마다 맞은 분기 방식(회계·달력)을 `av_qmap.json`에 적어 다음부터 1회. 한도·유료 안내(`Information`)는 그 자리에서 멈추고 앞부분을 기록.
 - 발표일·회계 분기: SEC 8-K 2.02(같은 분기 고침 공시 45일 안은 하나로) + 최근 10-K 결산월. 외국 기업(6-K)은 TOP100 `earn`으로 최근 1콜만 — 앞 분기는 빈 칸 목록으로.
-- 속도: 100곳×4분기 ≈ 400칸, 하루 23회 → 최근 콜 약 5일, 전부 약 3주(1월 하순 실적 시즌 전에 끝).
+- 속도: 100곳×4분기 ≈ 400칸. Alpha Vantage 23회 + Equibles 서버 몫(core/ops/quota.json, 하루 60 안팎 — 한 칸에 목록·쪽수만큼) → 하루 약 50~80칸, 전부 약 1주(12/9 고침 — 예전 AV만 약 3주). ROIC.AI(R1a)는 서버 키가 없어 `_status.json` roic.stop 'ROIC_KEY 없음'으로 건너뜀.
 
 ## 2-1. 12/8 더한 것 (O-hq-어닝콜보조길·O-hq-실적레이더)
 - **R1b Equibles**(`EQUIBLES_KEY`): `GET https://api.equibles.com/v1/stocks/<티커>/earnings-calls/<회계연도>/<분기>/speakers?limit=200&offset=` (Bearer 머리, 쪽마다 1회, 회사 회계 기준). 새 콜·지난 콜 모두 Equibles → Alpha Vantage 순서. 빈 응답·회사 요약본(`isFiledRecord`)은 14일 안 다시 안 물음. 몫·잠금은 **`core/ops/quota.json`**(서버 하루 60, 12/18 06:00~09:00 잠금). 시험 `--probe N` → `_probe_equibles.json`.

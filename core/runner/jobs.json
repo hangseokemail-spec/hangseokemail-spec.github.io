@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 13:30 KST",
+ "updated": "2026-12-09 13:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -7120,8 +7120,7 @@
    "lane": "signal",
    "priority": 6,
    "repo": "seoks-ledger",
-   "once": "2026-12-08T07:30",
-   "once_until": "2026-12-08T13:00",
+   "once": "2026-12-09T13:50",
    "cmd": [
     "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --top 100 --back 3 --state \"$RUNNER_ROOT/state/earnings\" --probe 3 --no-drive"
    ],
@@ -7151,7 +7150,7 @@
      ]
     }
    ],
-   "note": "O-hq-어닝콜보조길 --probe 3(12/8 석스님 EQUIBLES_KEY 넣음): 수집기 줄의 빈 칸 3개만 Equibles(/v1/stocks/<티커>/earnings-calls/<회계연도>/<분기>/speakers)로 받아 응답 모양(쪽수·발언 수·직함·단어·분기 일치)을 seoks-ledger digest/calls/_probe_equibles.json에(원문 없음), 받은 콜은 정리본으로. Alpha Vantage 안 씀. 다시 하려면 kick 파일을 고침"
+   "note": "O-hq-어닝콜보조길 --probe 3(12/8 석스님 EQUIBLES_KEY 넣음): 수집기 줄의 빈 칸 3개만 Equibles(/v1/stocks/<티커>/earnings-calls/<회계연도>/<분기>/speakers)로 받아 응답 모양(쪽수·발언 수·직함·단어·분기 일치)을 seoks-ledger digest/calls/_probe_equibles.json에(원문 없음), 받은 콜은 정리본으로. Alpha Vantage 안 씀. 다시 하려면 kick 파일을 고침 · 12/9 B 실행기: EQUIBLES_KEY 서버 들어온 뒤 다시 한 번(12/8 07:30 회차 결과를 공개 허브에서 확인 못 해 한 번 더, 3콜). 결과 seoks-ledger digest/calls/_probe_equibles.json(원문 없음) → 전략실이 README 5절에"
   },
   {
    "name": "earnings-watch",
