@@ -1,10 +1,10 @@
 {
- "at": "2026-12-09T16:42+09:00",
+ "at": "2026-12-09T16:49+09:00",
  "ok": true,
- "calls": 527,
+ "calls": 361,
  "parts": {
   "index": {
-   "rows_added": 3665,
+   "rows_added": 0,
    "series": [
     "k200",
     "kosdaq",
@@ -23,28 +23,28 @@
    }
   },
   "deriv": {
-   "days": 20,
-   "opt_days": 5,
+   "days": 0,
+   "opt_days": 0,
    "fut_ok": true,
    "opt_ok": true,
    "oi_key": "opnint",
    "incomplete_days": 0,
-   "rows_added": 45
+   "rows_added": 0
   },
   "div": {
-   "new_rows": 60000,
+   "new_rows": 0,
    "codes": 1950,
    "amt_key": "stckGenrDvdnAmt",
    "day_key": "dvdnBasDt",
    "raw_total": 60000,
    "span_fail": 6,
-   "rows_added": 23850
+   "rows_added": 0
   }
  },
  "errors": [
   "div: div: 60000/71650줄만 받음(쪽 60)",
   "div: div: 60000/71650줄만 받음(쪽 60)",
-  "div: div: 60000/71650줄만 받음(쪽 60)",
+  "div: div: 54000/71650줄만 받음(쪽 55)",
   "div: div: 60000/71650줄만 받음(쪽 60)",
   "div: div: 60000/71650줄만 받음(쪽 60)",
   "div: div: 60000/71650줄만 받음(쪽 60)"
