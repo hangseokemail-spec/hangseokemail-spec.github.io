@@ -7,8 +7,8 @@
  "note": null,
  "kind": "web",
  "trial": "20261209-mt",
- "started": "2026-12-09T09:54:39+09:00",
- "finished": "2026-12-09T09:55:06+09:00",
+ "started": "2026-12-09T11:37:35+09:00",
+ "finished": "2026-12-09T11:38:16+09:00",
  "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
- "tries": 1
+ "tries": 2
 }
