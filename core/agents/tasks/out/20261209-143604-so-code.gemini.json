@@ -1,0 +1,78 @@
+{
+ "id": "20261209-143604-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-143604-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T14:39:42+09:00",
+ "finished": "2026-12-09T14:43:05+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 석스님 요청을 기존 구조를 크게 흔들지 않고 잘 반영했으나, wind.js의 비동기 데이터·문자열 패치 경계 조건과 desk.js/lens.js의 빈 값·시간대·정렬 처리에서 실제로 오표시나 깨짐이 날 수 있는 지점이 여럿 있습니다.",
+  "items": [
+   {
+    "where": "brief/wind.js:187, 195 (pc, y3Fill)",
+    "issue": "3년 수익률 계산에서 이전 값(c[c.length - 37])만 검사하고 최신 값(c[c.length - 1])의 null 여부를 확인하지 않아, 최신 월봉 종가가 null이면 (null / x - 1) * 100이 -100으로 계산되어 '-100%'로 오표시됩니다. 또한 pc(v)가 v == null만 걸러내어 NaN은 'NaN%'로 출력되고 빈 문자열('')이 들어오면 v.toFixed(1)에서 TypeError로 TOP40 표 전체 렌더가 깨집니다.",
+    "suggest": "y3Fill에서 const last = c[c.length - 1], prev = c[c.length - 37]; if (typeof last === 'number' && typeof prev === 'number' && last > 0 && prev > 0) 조건으로 바꾸고, pc(v)는 const n = Number(v); if (v == null || v === '' || !Number.isFinite(n)) return '';로 방어하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "brief/wind.js:191-198 (y3Fill)",
+    "issue": "TOP40 표를 열 때마다 종목별 전체 월봉 JSON을 최대 40개까지 cache: 'no-cache'로 동시 fetch하여 네트워크·모바일 부담이 크고, 일시적 통신 실패 시 .catch(() => {})로 조용히 넘어간 뒤 Y3[t] = null이 세션 내내 캐시되어 재시도되지 않습니다. 또한 40개 응답이 끝나기 전에 '3년' 열로 정렬하면 미로드 행이 뒤섞인 채 재정렬되지 않습니다.",
+    "suggest": "이미 한 번 내려받는 chart/data/hilo.json 생성 단계에 y3 필드를 함께 넣으면 추가 요청 40건과 정렬 불일치가 한 번에 사라집니다. 클라이언트 계산을 유지한다면 cache: 'no-cache'를 빼고, 실패 시 delete Y3[t]와 console.warn을 남겨 다음 렌더에서 재시도되게 하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "brief/wind.js:101-103 (TOP40 문자열 치환)",
+    "issue": "주석은 원본 코드가 바뀌면 그대로 둔다고 했으나, 헤더(th)·행(td)·정렬(const x = a[k], y = c[k];) 세 곳을 각각 독립적으로 js.replace하고 있어 그중 일부만 매칭되면 열 개수가 어긋난 깨진 표가 그려집니다.",
+    "suggest": "세 대상 문자열이 원본 js에 모두 존재하는지 먼저 확인([p1, p2, p3].every(p => js.includes(p)))한 뒤 한꺼번에 치환하고, 하나라도 없으면 치환을 전부 건너뛰고 console.warn으로 알리세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/wind.js:155-182 (auxData, auxSpark, sparkSvg)",
+    "issue": "① auxSpark가 DOM .tile과 us_macro_board.json의 cards를 배열 인덱스(i)로만 짝지어, 풍향계 원본 카드 순서나 개수가 하나라도 어긋나면 다른 지표의 차트가 조용히 붙습니다. ② auxData가 us_macro_board.json의 x.ok를 확인하지 않고 실패 시 빈 배열을 AUX에 영구 캐시하며, auxSpark는 S가 비어도 t.dataset.sp = 1을 찍어 재시도를 막습니다. ③ x[1] != null만 걸러 빈 문자열·NaN이 들어오면 SVG polyline 좌표가 NaN으로 깨집니다.",
+    "suggest": "타일 제목/ID로 매칭하거나 최소한 tiles.length === S.length를 검증하고, fetch 실패 시 AUX = null로 되돌리며 S.length가 0이면 dataset.sp를 설정하지 마세요. 시계열 필터는 x[1] !== '' && Number.isFinite(+x[1])로 바꾸세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/lens.js:82 (L.updated 표시)",
+    "issue": "정규식으로 문자열 앞부분(YYYY-MM-DDTHH:MM)만 잘라 쓰고 끝의 시간대 표기(Z, +00:00 등)를 무시한 채 '(한국 시각)'을 붙입니다. L.updated가 UTC(Z)로 기록되는 경우 9시간 어긋난 시각(및 날짜·요일)이 한국 시각으로 잘못 표시됩니다.",
+    "suggest": "시간대 오프셋이 없으면 '+09:00'을 붙여 Date로 파싱하고(+9시간 보정 후 getUTC* 사용 또는 Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', ...})), 유효하지 않은 날짜면 기존 L.date로 폴백하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/desk.js:101-131 (B.cal)",
+    "issue": "① front.cal_look이 JSON에 null로 오면 기본값(look = {})이 적용되지 않아 Object.entries(look)에서 TypeError가 납니다. ② --cols가 x >= today 조건을 걸어 목·금요일에 일정이 있던 지난 날(월~수)도 0.6fr(본문 약 60px)로 찌그러져 세로로 길게 늘어집니다. ③ 실적 날짜(us)가 비어 있고 h === 'amc'이면 Invalid Date로 RangeError가 나며, '06:00경'/'22:00경'은 미국 동부 표준시(겨울) 기준이라 서머타임(3~11월)에는 1시간 어긋납니다.",
+    "suggest": "함수 시작에 look = look || {};를 넣고 실적 루프에 if (!us) return;을 추가하세요. --cols는 지난 날이라도 일정이 있으면 최소 1fr(또는 x >= today 조건 제거)을 주고, 실적 시각은 미국 서머타임 여부를 반영하거나 '아침(05~06시)'/'밤(21~22시)'처럼 범위를 두는 편이 안전합니다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "brief/desk.js:375-383 (oddsTop5)",
+    "issue": "① vol 계산이 +q.vol24 || +q.kalshi.vol24 || +q.poly.vol24로 되어 있어 상위 vol24가 없고 두 시장 모두 존재하는 질문은 kalshi 거래대금만 쓰고 poly 거래대금을 버립니다. ② q.kind가 비어 있는(undefined/null/'') 질문이 여럿이면 모두 같은 키로 묶여 첫 건만 1차 통과하고 나머지는 거래대금이 커도 뒤로 밀립니다. ③ 폴리마켓 slug 정규식이 6자리 이상 숫자만 제거해 '-2026'이나 '-on-december-10' 같은 날짜 변형은 같은 사건으로 묶이지 않습니다.",
+    "suggest": "vol은 (+q.vol24) || ((+(q.kalshi || {}).vol24 || 0) + (+(q.poly || {}).vol24 || 0))로 합산하고, kind 중복 검사는 if (pick.length < 5 && (!q.kind || !kinds.has(q.kind))) { pick.push(q); if (q.kind) kinds.add(q.kind); }로 고치세요. slug 정리는 -(in|by|before|on)-.*$와 -20\\d{2}$도 제거하는 편이 낫습니다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/brief.css:1179 (.bf-week .dh 모바일 그리드)",
+    "issue": "900px 이하에서 .bf-week .dh에 grid-row: span 9를 고정해 두어 일정이 1건뿐인 날도 암묵적 행 9개와 행 간격(4px×8=32px)만큼 불필요한 빈 여백이 생기고, 실적 피크일에 10건 이상이 몰리면 10번째 일정부터 날짜 열 정렬이 어긋납니다.",
+    "suggest": "각 날짜 <li> 안에서 .ev 목록을 <div class=\"evs\"> 하나로 감싸 2열 그리드(64px minmax(0,1fr))의 직계 자식을 .dh와 .evs 두 개로 만들고 grid-row: span 9를 제거하세요.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
