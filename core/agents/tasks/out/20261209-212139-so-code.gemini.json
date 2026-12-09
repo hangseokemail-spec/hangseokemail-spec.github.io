@@ -1,0 +1,49 @@
+{
+ "id": "20261209-212139-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-212139-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T21:31:50+09:00",
+ "finished": "2026-12-09T21:33:11+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "SEC companyfacts 데이터를 파싱해 분기 실적을 추출하는 과정에서 10-K(4분기) 역산 로직의 치명적 오류와 부동소수점 정밀도 문제, 빈 배열 등 경계 조건 처리가 누락된 부분이 발견되었습니다.",
+  "items": [
+   {
+    "where": "core/radar/code_cards.json (ANET 데이터)",
+    "issue": "ANET의 24년 4분기, 25년 4분기 `net_income`이 각각 -20억 달러, -25억 달러 등 비정상적인 음수로 계산되었습니다. 특히 25년 4분기는 순이익이 음수인데 `eps_diluted`는 양수(0.75)로 모순됩니다. 10-K 연간 누적값에서 1~3분기를 차감해 4분기를 구할 때, XBRL 태그의 차원(dimension) 필터링이 누락되어 엉뚱한 값이 합산/차감되고 있는 것으로 보입니다.",
+    "suggest": "10-K에서 4분기 값을 역산하는 파이썬 로직에서 `has_dimensions=False` 조건이 제대로 적용되었는지 확인하고, 누적값 차감 시 동일한 태그와 차원을 가진 1~3분기 값만 빼도록 수정하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/code_cards.json (전반)",
+    "issue": "`eps_diluted` 값에 부동소수점 정밀도 오류(예: `3.7799999999999994`, `0.42999999999999994`)가 그대로 출력되어 파일 용량을 불필요하게 차지하고 가독성을 떨어뜨립니다.",
+    "suggest": "JSON 직렬화 전에 `eps_diluted` 등의 실수 값을 `round(val, 2)`로 반올림하여 깔끔하게 저장하세요.",
+    "severity": "low",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/code_cards.json (BRK-A 데이터)",
+    "issue": "BRK-A(버크셔 해서웨이)의 경우 `eps_diluted` 필드가 아예 누락되어 있습니다. EPS가 수천 달러 단위라 이상치로 잘못 필터링되었거나 다른 태그를 사용할 가능성이 있습니다.",
+    "suggest": "BRK-A의 EPS 누락 원인을 파악해 예외 처리를 추가하거나, 프론트엔드(`app.html`)에서 `eps_diluted`가 없을 때 `undefined`나 `NaN`이 노출되지 않도록 안전하게 렌더링(`val.eps_diluted || '-'`)하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/code_cards.json (ARM, BABA 등 외국 상장사)",
+    "issue": "외국 상장사는 `\"foreign\": true`와 함께 `\"quarters\": []` 빈 배열을 가집니다. 데이터를 소비하는 `apply()`나 프론트엔드에서 최근 분기를 가져오기 위해 `quarters[-1]`에 무작정 접근하면 에러가 발생해 조용히 실패하거나 화면이 깨질 수 있습니다.",
+    "suggest": "데이터를 읽는 쪽(`v2_build.py`의 `apply()` 및 `app.html`)에서 `if not company.get('quarters'):` 또는 `quarters.length > 0` 같은 방어 로직이 있는지 확인하고 없다면 추가하세요.",
+    "severity": "mid",
+    "confidence": 95
+   }
+  ]
+ }
+}
