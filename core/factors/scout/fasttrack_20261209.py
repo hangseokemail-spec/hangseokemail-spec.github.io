@@ -58,6 +58,8 @@ def test(sig, price, lags, block_of, label):
         if n < 8:
             out.append(dict(lag=h, n=n, rho=None)); continue
         r = spearmanr(x, y).correlation
+        if not np.isfinite(r):   # 상수 입력 등 — 표본 없음으로(12/9 두 번째 시각)
+            out.append(dict(lag=h, n=int(n), rho=None)); continue
         sd = block_sigma(x, y, block_of(h))
         half = n // 2
         r1 = spearmanr(x[:half], y[:half]).correlation
@@ -135,4 +137,4 @@ for t in ['CIBR', 'CRWD', 'PANW']:
         R[f'{t} | {vname}'] = test(v.dropna(), px(t), [21, 42, 63], lambda h: max(1, h // 21), f'R1 {t} {vname}')
         combos += 3
 results['R1 랜섬웨어 공시 건수'] = R
-print(json.dumps(dict(combos=combos, results=results), ensure_ascii=False, indent=1, default=float))
+print(json.dumps(dict(combos=combos, results=results), ensure_ascii=False, indent=1, default=lambda v: float(v) if np.isfinite(v) else None))

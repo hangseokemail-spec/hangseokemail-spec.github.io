@@ -22,6 +22,7 @@ import csv
 import datetime as dt
 import io
 import json
+import math
 import os
 import sys
 
@@ -44,7 +45,7 @@ def _d(s):
 
 
 def _num(v):
-    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
 
 
 def rows(sid):
@@ -63,25 +64,36 @@ def _load_state():
 
 
 def _save_state(st):
-    os.makedirs(os.path.dirname(_state_path()), exist_ok=True)
-    json.dump(st, open(_state_path(), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    p = _state_path()
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)   # 쓰는 도중 끊겨도 앞 상태가 남게
 
 
 # ── 받기 ──
 def parse_dix(text):
+    rd = csv.DictReader(io.StringIO(text))
+    if not {'date', 'gex', 'dix'} <= set(rd.fieldnames or []):
+        raise ValueError(f'DIX.csv 머리줄이 바뀜: {rd.fieldnames}')
     out = []
-    for r in csv.DictReader(io.StringIO(text)):
+    for r in rd:
         try:
             d = _d(r['date'])
-            out.append((d.isoformat(), float(r['gex']), float(r['dix'])))
+            g, x = float(r['gex']), float(r['dix'])
         except (KeyError, ValueError):
             continue
+        if math.isfinite(g) and math.isfinite(x):
+            out.append((d.isoformat(), g, x))
     return out
 
 
 def fetch_gex():
     import feed
     data = parse_dix(feed.get(DIX_URL, raw=True).decode('utf-8-sig'))
+    if not data:
+        raise ValueError('DIX.csv 유효 줄 0')
     # 미국 장 마감 뒤 공개 → 한국 시각 다음 날 아침에 알 수 있음
     ka = lambda d: f'{_d(d) + dt.timedelta(days=1)}T07:00:00+09:00'  # noqa: E731
     n = ledger.put_series(GEX, [{'date': d, 'value': g, 'known_at': ka(d)} for d, g, _ in data])
@@ -96,6 +108,8 @@ def fetch_gex():
 def backfill_mpi(start='2022-01-01'):
     import feed
     d = feed.get(FINMIND.format(code='6223', start=start))
+    if d.get('status') not in (200, None) or not d.get('data'):
+        raise ValueError(f"FinMind 응답 비었음: {d.get('msg')}")
     have = {r['date'][:10] for r in rows(MPI)}
     add = []
     for r in d.get('data') or []:
@@ -110,7 +124,14 @@ def backfill_mpi(start='2022-01-01'):
         add.append({'date': m.isoformat(), 'value': round(v), 'known_at': f'{nm}T18:00:00+08:00', 'src': 'finmind-backfill'})
     n = ledger.put_series(MPI, add)
     register_mpi()
-    return n
+    got = {r['date'][:7] for r in rows(MPI)}
+    want, m = [], dt.date.fromisoformat(start)
+    last = dt.datetime.now(KST).date().replace(day=1)
+    while m < last.replace(year=last.year if last.month > 1 else last.year - 1, month=last.month - 1 if last.month > 1 else 12):
+        want.append(m.isoformat()[:7])
+        m = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    missing = [k for k in want if k not in got]
+    return n, missing
 
 
 def register_mpi():   # feed-industry taiwan()이 매일 짧은 설명으로 덮으므로 run()마다 다시 적음
@@ -156,6 +177,7 @@ def mpi_metrics(m, upto=None):
     a, b = yoy3(last), yoy3(ym(last, 3))
     out['yoy3'] = round(a, 1) if a is not None else None
     out['yoy3_chg'] = round(a - b, 1) if a is not None and b is not None else None
+    out['yoy3_chg_raw'] = (a - b) if a is not None and b is not None else None   # 판정은 반올림 전 값
     return out
 
 
@@ -196,15 +218,16 @@ def triggers(which, prev, cur):
         a, b = prev.get('pct_1y'), cur.get('pct_1y')
         if a is not None and b is not None:
             if b >= 90 > a:
-                out.append(('hot', '+', '1년 중 상위 10%에 들어섰다 — 지난 2년 이런 때 40영업일 뒤 지수 약세·VIX 반등 경향'))
+                out.append(('hot', '+', '1년 중 상위 10%에 들어섰다 — 2년 시험에서 수준이 높을수록 40영업일 뒤 지수 약세·VIX 상승 쪽(순위상관, 이 문턱 자체는 따로 시험 안 함)'))
             if b <= 10 < a:
-                out.append(('cold', '-', '1년 중 하위 10%로 내려갔다 — 딜러 헤지가 변동을 키우는 구간, 지난 2년 이런 때 뒤 지수는 상대 강세 경향'))
+                out.append(('cold', '-', '1년 중 하위 10%로 내려갔다 — 딜러 헤지가 변동을 키우는 구간(2년 시험은 수준 순위상관, 이 문턱 자체는 따로 시험 안 함)'))
     else:
-        a, b = prev.get('yoy3_chg'), cur.get('yoy3_chg')
-        if a is not None and b is not None and a != 0 and b != 0 and (a > 0) != (b > 0):
+        a = prev.get('sign')   # 마지막 0 아닌 부호(0을 거치는 전환도 잡음)
+        b = cur.get('yoy3_chg_raw')
+        if a and b is not None and b != 0 and (1 if b > 0 else -1) != a:
             out.append(('turn', '+' if b > 0 else '-',
-                        '3개월 전년비가 다시 빨라지기 시작했다 — 지난 2년 이런 때 1~3개월 뒤 MU·SMH 약세 경향' if b > 0
-                        else '3개월 전년비가 느려지기 시작했다 — 지난 2년 이런 때 1~3개월 뒤 MU·SMH 상대 강세 경향'))
+                        '3개월 전년비가 다시 빨라지기 시작했다 — 2년 시험에서 높고 빨라질수록 1~3개월 뒤 MU·SMH 약세 쪽(부호 전환 자체는 따로 시험 안 함)' if b > 0
+                        else '3개월 전년비가 느려지기 시작했다 — 2년 시험에서 느려질수록 1~3개월 뒤 MU·SMH 상대 강세 쪽(부호 전환 자체는 따로 시험 안 함)'))
     return out
 
 
@@ -228,35 +251,49 @@ def make_card(which, day, kind, d, line, cur):
             'by': 'code:scout_fast'}
 
 
+def _with_sign(cur, prev_sign=None):
+    v = cur.get('yoy3_chg_raw')
+    cur['sign'] = (1 if v > 0 else -1) if v else prev_sign
+    return cur
+
+
 def alerts(dry=False):
+    """상태가 없으면(첫 실행·상태 유실) 지금 값을 기준으로만 적고 카드는 안 만든다. 카드 저장이 실패하면 상태를 확정하지 않고 오류를 올린다."""
     st = _load_state()
-    made = []
-    for which, sid, fn in (('gex', GEX, gex_metrics), ('mpi', MPI, mpi_metrics)):
+    made, nxt = [], {}
+    today = dt.datetime.now(KST).date()
+    for which, sid, fn, lim in (('gex', GEX, gex_metrics, 11), ('mpi', MPI, mpi_metrics, 75)):
         s = rows(sid)
         if len(s) < 2:
             continue
-        cur = fn(s)
         last = (st.get(which) or {})
+        cur = fn(s)
+        if which == 'mpi':
+            cur = _with_sign(cur, (last.get('m') or {}).get('sign'))
         if last.get('asof') == cur['asof']:
             continue
-        prev = last.get('m') or fn(s, upto=_d(s[-2]['date']))
-        for kind, d, line in triggers(which, prev, cur):
+        nxt[which] = {'asof': cur['asof'], 'm': cur}
+        if not last.get('m') or _stale(cur['asof'], lim):
+            continue   # 기준만 적음 / 끊긴 자료로는 카드 안 만듦
+        for kind, d, line in triggers(which, last['m'], cur):
             k = f'{which}:{kind}'
             lt = (st.get('last_card') or {}).get(k)
-            if lt and (dt.date.today() - _d(lt)).days < GAP_DAYS:
+            if lt and (today - _d(lt)).days < GAP_DAYS:
                 continue
-            made.append(make_card(which, cur['asof'], kind, d, line, cur))
-            st.setdefault('last_card', {})[k] = dt.date.today().isoformat()
-        st[which] = {'asof': cur['asof'], 'm': cur}
-    if made and not dry:
-        try:
-            import digest
-            digest.put_cards(made)
-        except Exception as e:  # noqa: BLE001
-            st['put_fail'] = f'{type(e).__name__}: {e}'[:200]
-    if not dry:
-        _save_state(st)
-    return made
+            c = make_card(which, cur['asof'], kind, d, line, cur)
+            if c['valid_until'] < today.isoformat():
+                continue
+            made.append((k, c))
+    if dry:
+        return [c for _, c in made]
+    if made:
+        import digest   # 실패하면 위로 — run()이 오류로 남기고 상태는 그대로(다음 실행에서 같은 event_id로 다시, put_cards가 중복을 거름)
+        digest.put_cards([c for _, c in made])
+        for k, _ in made:
+            st.setdefault('last_card', {})[k] = today.isoformat()
+    st.update(nxt)
+    _save_state(st)
+    return [c for _, c in made]
 
 
 def run():
@@ -269,9 +306,14 @@ def run():
         errs.append(f'scout gex: {e}'[:120])
     if not st.get('mpi_backfill'):
         try:
-            n = backfill_mpi()
+            n, missing = backfill_mpi()
             st = _load_state()
-            st['mpi_backfill'] = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'rows': n}
+            rec = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'rows': n, 'missing': missing}
+            if missing:   # 빈 달이 있으면 완료로 적지 않음 — 다음 실행에서 다시
+                st['mpi_backfill_try'] = rec
+                errs.append(f'scout mpi backfill: 빈 달 {len(missing)}개 {missing[:3]}')
+            else:
+                st['mpi_backfill'] = rec
             _save_state(st)
         except Exception as e:  # noqa: BLE001
             errs.append(f'scout mpi backfill: {e}'[:120])
@@ -296,7 +338,9 @@ def selftest():
     mp = [{'date': f'{2024 + (i // 12)}-{i % 12 + 1:02d}-01', 'value': 100.0 + i * (2 if i < 20 else -1)} for i in range(30)]
     mm = mpi_metrics(mp)
     assert mm['yoy3'] is not None and mm['yoy3_chg'] is not None, mm
-    assert [k for k, _, _ in triggers('mpi', {'yoy3_chg': 3}, {'yoy3_chg': -2})] == ['turn']
+    assert [k for k, _, _ in triggers('mpi', {'sign': 1}, {'yoy3_chg_raw': -0.04})] == ['turn']
+    assert triggers('mpi', {'sign': -1}, {'yoy3_chg_raw': -2}) == [] and triggers('mpi', {'sign': 1}, {'yoy3_chg_raw': 0}) == []
+    assert parse_dix('date,price,dix,gex\n2026-12-08,1,nan,5\n') == []
     c = make_card('mpi', '2026-11', 'turn', '-', 'x', mm)
     assert c['valid_until'] == '2026-12-31' and c['hits'][0]['to'] == 'semi.mpi'
     ledger.put_series(GEX, g)
