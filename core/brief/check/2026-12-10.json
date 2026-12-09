@@ -9,8 +9,7 @@
   "[B] front.preds[2]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
   "[B] front.preds[2]: 확신과 평소 확률(clim 0.47)이 10%p 안쪽 — 새 정보가 없는 줄",
   "[B] front.hot[2].fact[0]: \"Capex\" 처음 나온 자리에 괄호 풀이 없음 → Capex(설비투자)(⑤)",
-  "글 기준(긴 문장): '32곳' @ front.summary → 70자 넘는 문장 32개 — 가장 긴 곳 front.summary(118자)",
-  "fred 지난 값 — DFF 2026-12-07 (기준일 2026-12-09 전날 2026-12-08까지 필요) · feed-macro 다시 깨움"
+  "글 기준(긴 문장): '32곳' @ front.summary → 70자 넘는 문장 32개 — 가장 긴 곳 front.summary(118자)"
  ],
  "stats": {
   "hot": 10,
@@ -46,13 +45,10 @@
   "horizon": 0,
   "gloss": 1,
   "comment": 0,
-  "write_lint": 0,
-  "fred_late": [
-   "DFF 2026-12-07"
-  ]
+  "write_lint": 0
  },
  "src": "core/brief/hold/2026-12-10",
- "at": "2026-12-10T08:09+09:00",
+ "at": "2026-12-10T08:12+09:00",
  "edition": "2026-12-10",
  "mode": "pre",
  "rehearsal": false
