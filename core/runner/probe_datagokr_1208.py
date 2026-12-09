@@ -17,6 +17,7 @@ TESTS = [
     ('금융위 증권상품시세 V2(ETF)', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 증권상품시세 V2(ETF, _V2 오퍼)', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식시세 V2', 'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
+    ('금융위 주식시세 V2(_V2 오퍼)', 'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식배당 V2', 'https://apis.data.go.kr/1160100/GetStocDiviInfoService_V2/getDiviInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식배당(대조군)', 'https://apis.data.go.kr/1160100/service/GetStocDiviInfoService/getDiviInfo', {'numOfRows': '1', 'resultType': 'json'}),
 ]

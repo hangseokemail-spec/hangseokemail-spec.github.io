@@ -631,7 +631,8 @@ def morning_hold(req):
     if req.get('morning'):
         return False
     key = (str(req.get('id', '')) + ' ' + str(req.get('title', ''))).lower()
-    return not any(k in key for k in MORNING_KEEP)
+    words = set(re.split(r'[^a-z0-9가-힣]+', key))      # 낱말 단위(config·window·refresh에 걸리지 않게)
+    return not any(k in words for k in MORNING_KEEP)
 
 
 def todo():

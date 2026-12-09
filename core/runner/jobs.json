@@ -9181,7 +9181,7 @@
    "cron": [
     "20 7-22 * * *"
    ],
-   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_datagokr_1209.json')); r={t['name']:t['result'] for t in d['tests']}; ok=lambda *n: any(r.get(k)=='열림' for k in n); sys.exit(0 if ok('관세청 품목별 수출입실적(Itemtrade)') and ok('관세청 품목별 수출입실적(nitemtrade)') and ok('금융위 증권상품시세(ETF)','금융위 증권상품시세 V2(ETF)','금융위 증권상품시세 V2(ETF, _V2 오퍼)') and ok('금융위 주식시세','금융위 주식시세 V2') else 1)\"",
+   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_datagokr_1209.json')); r={t['name']:t['result'] for t in d['tests']}; ok=lambda *n: any(r.get(k)=='열림' for k in n); sys.exit(0 if ok('관세청 품목별 수출입실적(Itemtrade)') and ok('관세청 품목별 수출입실적(nitemtrade)') and ok('금융위 증권상품시세(ETF)','금융위 증권상품시세 V2(ETF)','금융위 증권상품시세 V2(ETF, _V2 오퍼)') and ok('금융위 주식시세','금융위 주식시세 V2','금융위 주식시세 V2(_V2 오퍼)') else 1)\"",
    "not_during": [
     [
      "05:30",

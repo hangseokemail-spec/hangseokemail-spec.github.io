@@ -84,8 +84,11 @@ def have_list():
     it = items.values() if isinstance(items, dict) else items
     for v in it:
         if isinstance(v, dict):
-            n = v.get('note') or v.get('name') or v.get('id') or ''
-            names.append(str(v.get('id', '')) + ' ' + str(n)[:40])
+            vid = str(v.get('id', ''))
+            if re.match(r'(sec|px|bar|kr|us):[A-Z0-9.]+[._]', vid):   # 종목별 계열은 빼고 지표 묶음만(프롬프트가 잘리지 않게)
+                continue
+            n = v.get('note') or v.get('name') or ''
+            names.append(vid + ' ' + str(n)[:30])
     try:
         for line in open(CANDS, encoding='utf-8'):
             m = re.match(r'\|\s*[A-Z]+\d+\s*\|\s*([^|]+)\|', line)
@@ -93,7 +96,7 @@ def have_list():
                 names.append(m.group(1).strip()[:50])
     except OSError:
         pass
-    return names
+    return list(dict.fromkeys(names))
 
 
 def make():
@@ -125,20 +128,47 @@ def make():
 
 
 def parse(res):
-    if isinstance(res, dict):
-        return res.get('candidates') or (res.get('result') or {}).get('candidates') if isinstance(res.get('result'), dict) \
-            else res.get('candidates') or parse_text(res.get('result'))
-    return parse_text(res)
+    """후보 목록, 읽을 수 없으면 None(그 출처를 처리 완료로 적지 않는다)."""
+    if not isinstance(res, dict):
+        return None
+    if isinstance(res.get('candidates'), list):
+        return res['candidates']
+    r = res.get('result')
+    if isinstance(r, dict):
+        return r.get('candidates') if isinstance(r.get('candidates'), list) else None
+    return parse_text(r)
 
 
 def parse_text(s):
     if not isinstance(s, str):
-        return []
+        return None
     m = re.search(r'\{.*\}', s, re.S)
     try:
-        return (json.loads(m.group(0)) if m else {}).get('candidates') or []
+        c = (json.loads(m.group(0)) if m else {}).get('candidates')
+        return c if isinstance(c, list) else None
     except Exception:  # noqa: BLE001
-        return []
+        return None
+
+
+KEEP = {'name': 80, 'what': 200, 'publisher': 80, 'url': 300, 'freq': 10, 'release_lag': 40, 'history_from': 10, 'access': 20,
+        'free': 0, 'axis': 20, 'leads': 120, 'lead_guess': 60, 'why': 200, 'evidence': 300, 'confidence': 0}
+
+
+def clean(c):
+    """허용 칸만, 한 줄로, 길이 제한. 인증 값이 붙은 주소는 버림."""
+    out = {}
+    for k, n in KEEP.items():
+        v = c.get(k)
+        if v is None:
+            continue
+        if n == 0:
+            out[k] = v if isinstance(v, (bool, int, float)) else None
+            continue
+        v = ' '.join(str(v).split())[:n]
+        if k in ('url', 'evidence') and re.search(r'(api[_-]?key|token|secret|serviceKey|password)=', v, re.I):
+            v = ''
+        out[k] = v
+    return out
 
 
 def b_order(day, rel, fresh):
@@ -149,10 +179,15 @@ def b_order(day, rel, fresh):
     done = os.path.join(inbox, 'done', name)
     lines = '\n'.join(f'  - {c.get("name")} ({c.get("axis", "")}, {c.get("freq", "")}, {c.get("history_from", "")}~) — {c.get("leads", "")}'
                       for c in fresh)
-    if os.path.exists(path) or os.path.exists(done):
-        with open(path if os.path.exists(path) else done, 'a', encoding='utf-8') as f:
+    if os.path.exists(path):          # 아직 처리 안 된 일감 → 덧붙임
+        with open(path, 'a', encoding='utf-8') as f:
             f.write(f'\n## 더 온 후보 ({now().strftime("%m/%d %H:%M")})\n{lines}\n')
         return
+    k = 2
+    while os.path.exists(done) or os.path.exists(path):   # 처리 끝난 일감 뒤에 온 후보 → 새 일감
+        name = f'{day}-지표탐사-시험-{k}.md'
+        path, done = os.path.join(inbox, name), os.path.join(inbox, 'done', name)
+        k += 1
     os.makedirs(inbox, exist_ok=True)
     body = f"""# 새 지표 탐사 후보 시험 — {day} (빠른 트랙)
 - 보낸 곳: hq(서버 indicator-scout-collect — 코드가 씀)
@@ -175,7 +210,7 @@ def b_order(day, rel, fresh):
 
 def collect():
     have = ' '.join(have_list()).lower()
-    batches = {}
+    batches, added = {}, {}
     for p in sorted(glob.glob(os.path.join(OUT, '*-scout-*.json'))):
         if p.endswith('.err.json'):
             continue
@@ -184,32 +219,50 @@ def collect():
             continue
         day, who = m.group(1), m.group(2)
         dst = os.path.join(SCOUT, day + '.json')
-        cur = jload(dst, {'day': day, 'from': [], 'candidates': []})
+        if dst in batches:
+            cur = batches[dst]
+        elif os.path.exists(dst):
+            cur = jload(dst)
+            if not isinstance(cur, dict):
+                print(os.path.basename(dst), '묶음 파일이 깨짐 — 덮어쓰지 않고 멈춤')
+                continue
+        else:
+            cur = {'day': day, 'from': [], 'candidates': []}
         if who in cur['from']:
             continue
-        rows = parse(jload(p, {})) or []
+        rows = parse(jload(p))
+        if rows is None:
+            print(os.path.basename(p), '결과를 읽을 수 없음 — 처리 완료로 적지 않음')
+            continue
+        names = {str(c.get('name', '')).lower() for c in cur['candidates']}
         for c in rows:
             if not isinstance(c, dict) or not c.get('name'):
                 continue
-            key = str(c.get('name')).lower()
-            c['by'] = who
+            c = clean(c)
+            key = c['name'].lower()
+            if key in names:          # 두 탐사원이 같은 것을 냄
+                continue
+            names.add(key)
             words = [w for w in re.findall(r'[a-z가-힣0-9]{3,}', key) if w not in GENERIC]
             hit = sum(1 for w in words if w in have)
+            c['by'] = who
             c['seen'] = bool(words) and hit / len(words) >= 0.67
             c['status'] = '이미 있음' if c['seen'] else '새로'
             cur['candidates'].append(c)
+            if not c['seen']:
+                added.setdefault(dst, []).append(c)
         cur['from'].append(who)
         batches[dst] = cur
-    if '--check' in A:
-        sys.exit(0 if batches else 1)
+    if '--check' in A:   # 실행기 skip_if: 모을 것이 없으면 0(건너뜀), 있으면 1
+        sys.exit(1 if batches else 0)
     os.makedirs(SCOUT, exist_ok=True)
     for dst, cur in batches.items():
-        json.dump(cur, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        fresh = [c for c in cur['candidates'] if c['status'] == '새로']
-        if fresh and len(cur['from']) == len(set(cur['from'])):
-            b_order(cur['day'], os.path.relpath(dst, ROOT), fresh)
-    print(json.dumps({'wrote': [os.path.basename(d) for d in batches],
-                      'new': sum(1 for c in (x for b in batches.values() for x in b['candidates']) if c['status'] == '새로')},
+        tmp = dst + '.tmp'
+        json.dump(cur, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        os.replace(tmp, dst)
+        if added.get(dst):
+            b_order(cur['day'], os.path.relpath(dst, ROOT), added[dst])
+    print(json.dumps({'wrote': [os.path.basename(d) for d in batches], 'new': sum(len(v) for v in added.values())},
                      ensure_ascii=False))
 
 
