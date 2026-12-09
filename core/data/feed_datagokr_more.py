@@ -59,7 +59,7 @@ APIS = {
     'div': {'spec': '15043284', 'org': '1160100', 'svc': ['GetStocDiviInfoService_V2', 'service/GetStocDiviInfoService'],
             'ops': ['getDiviInfo_V2', 'getDiviInfo'], 'test': {'numOfRows': 3}},
     'cus10': {'spec': '15157908', 'org': '1220000', 'svc': ['prlstMmUtPrviExpAcrs', 'PrlstMmUtPrviExpAcrs', 'prlstMmUtPrviExpAcrsService'],
-              'ops': ['getPrlstMmUtPrviExpAcrsList', 'getPrlstMmUtPrviExpAcrs', 'getprlstMmUtPrviExpAcrsList'], 'test': {}, 'xml': True},
+              'ops': ['getPrlstMmUtPrviExpAcrsList', 'getPrlstMmUtPrviExpAcrs', 'getprlstMmUtPrviExpAcrsList'], 'test': {'numOfRows': 10, 'pageNo': 1}, 'xml': True},
 }
 # 12/9 15:52 서버 시험(core/ops/probe_datagokr_1209.json): 지수 주가·파생지수, 배당 getDiviInfo_V2, 선물 getStockFuturesPriceInfo_V2 = 열림(200)
 #   옵션 getOptionsPriceInfo_V2 = 시간 초과(주소 판정 못 함), 10일 잠정치 prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrsList = 서비스 없음 → 명세에서 이름을 읽음
@@ -86,7 +86,17 @@ def load_ops():
 def save_json(name, obj, indent=1):
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, name)
-    open(p, 'w', encoding='utf-8').write(json.dumps(obj, ensure_ascii=False, indent=indent) + '\n')
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:   # 두 번째 시각(12/9): 반쯤 쓴 JSON을 읽지 않게 임시 파일 → 바꿔 끼움
+        f.write(json.dumps(obj, ensure_ascii=False, indent=indent) + '\n')
+    os.replace(p + '.tmp', p)
+
+
+def mask(t):
+    """오류 문자열에서 키 가리기 — 공개 허브·feeds/status.json에 들어가는 모든 오류는 이걸 지난다."""
+    t = re.sub(r'(serviceKey=)[^&\s\'"<>]+', r'\1***', str(t))
+    for _, k in key_forms():
+        t = t.replace(k, '***').replace(urllib.parse.unquote(k), '***')
+    return t
 
 
 # ---------------------------------------------------------------- 명세 읽기(공개 문서 — 키 없음)
@@ -97,26 +107,30 @@ def read_spec(num):
     except Exception as e:  # noqa: BLE001
         return {'num': num, 'ok': False, 'why': str(e)[:120]}
     title = (re.findall(r'^#\s*(.+)$', t, re.M) or [''])[0].strip()
-    urls = sorted(set(re.findall(r'apis\.data\.go\.kr/(\d{7}/[A-Za-z0-9_/]+)', t)))
-    ops = sorted(set(re.findall(r'\b(get[A-Za-z0-9_]+)\b', t)))
+    urls = sorted({u.rstrip('/') for u in re.findall(r'apis\.data\.go\.kr/(\d{7}/[A-Za-z0-9_/]+)', t)})
+    ops = sorted(set(re.findall(r'\b(get[A-Z][A-Za-z0-9_]+)\b', t)))
     fields = sorted(set(re.findall(r'\|\s*([a-z][A-Za-z0-9]{2,30})\s*\|', t)))
     return {'num': num, 'ok': True, 'title': title[:80], 'urls': urls[:20], 'ops': ops[:40], 'fields': fields[:150], 'bytes': len(t)}
 
 
+def spec_for(specs, api):
+    n = APIS[api]['spec']
+    if not n and api in ('fut', 'opt'):   # 파생상품시세 명세 번호 — 저장된 명세 제목으로 다시 찾음(probe와 daily가 다른 프로세스)
+        n = next((k for k, v in specs.items() if '파생상품시세' in (v.get('title') or '')), None)
+    return specs.get(n or '') or {}
+
+
 def spec_ops(specs, api):
-    s = specs.get(APIS[api]['spec'] or '') or {}
-    found = list(s.get('ops') or [])
-    for u in s.get('urls') or []:
-        found += [u.split('/')[-1]] if u.split('/')[-1].startswith('get') else []
-    want = {'idx_stock': 'Stock', 'idx_deriv': 'Deriv', 'idx_bond': 'Bond', 'fut': 'Futures', 'opt': 'Option', 'div': 'Divi', 'cus10': ''}[api]
-    return [o for o in dict.fromkeys(found) if want.lower() in o.lower()]
+    s = spec_for(specs, api)
+    found = [u.split('/')[-1] for u in s.get('urls') or [] if u.split('/')[-1].startswith('get')] + list(s.get('ops') or [])
+    want = {'idx_stock': 'stock', 'idx_deriv': 'deriv', 'idx_bond': 'bond', 'fut': 'futures', 'opt': 'option', 'div': 'divi', 'cus10': 'exp'}[api]
+    return [o for o in dict.fromkeys(found) if want in o.lower() and 'element' not in o.lower()][:6]
 
 
 def spec_svcs(specs, api):
-    s = specs.get(APIS[api]['spec'] or '') or {}
     out = []
-    for u in s.get('urls') or []:
-        parts = u.split('/')
+    for u in spec_for(specs, api).get('urls') or []:
+        parts = u.strip('/').split('/')
         if parts[0] == APIS[api]['org'] and len(parts) >= 2:
             svc = '/'.join(parts[1:-1]) if parts[-1].startswith('get') else '/'.join(parts[1:])
             if svc:
@@ -126,7 +140,7 @@ def spec_svcs(specs, api):
 
 # ---------------------------------------------------------------- 호출
 def parse(text, xml=False):
-    """(resultCode, total, items) — JSON 또는 XML."""
+    """(resultCode, total, items) — JSON 또는 XML(ElementTree 먼저 — CDATA·엔티티, 깨지면 정규식)."""
     if not xml:
         try:
             j = json.loads(text)
@@ -139,6 +153,16 @@ def parse(text, xml=False):
             return str(hd.get('resultCode')), int(body.get('totalCount') or 0), it
         except (ValueError, KeyError, TypeError):
             pass
+    try:
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(text.strip().encode('utf-8'))
+        code = root.findtext('.//resultCode')
+        if code is not None:
+            items = [{c.tag: (c.text or '').strip() for c in it} for it in root.iter('item')]
+            tot = root.findtext('.//totalCount')
+            return code.strip(), int(tot) if tot and tot.strip().isdigit() else len(items), items
+    except Exception:  # noqa: BLE001
+        pass
     code = (re.findall(r'<resultCode>(.*?)</resultCode>', text) or [None])[0]
     if code is None:
         return None, 0, []
@@ -152,12 +176,18 @@ def parse(text, xml=False):
 class Api:
     def __init__(self, name, specs=None):
         self.name, self.cfg = name, APIS[name]
-        self.fixed = (load_ops().get(name) or {}).get('path')
+        saved = load_ops().get(name) or {}
+        self.fixed, self.kf = saved.get('path'), saved.get('key_form')
         specs = specs or {}
         svcs = list(dict.fromkeys(spec_svcs(specs, name) + self.cfg['svc']))
         ops = list(dict.fromkeys(spec_ops(specs, name) + self.cfg['ops']))
         self.paths = [f"{self.cfg['org']}/{s}/{o}" for s in svcs for o in ops]
         self.errors = []
+        self.incomplete = False   # pages()가 total보다 적게 받았으면 True — 백필 완료로 치지 않는다
+
+    def _keys(self):
+        ks = key_forms()
+        return sorted(ks, key=lambda x: x[0] != self.kf) if self.kf else ks
 
     def call(self, **params):
         xml = self.cfg.get('xml')
@@ -166,22 +196,24 @@ class Api:
             q['resultType'] = 'json'
         paths = [self.fixed] + [x for x in self.paths if x != self.fixed] if self.fixed else self.paths
         for path in paths:
-            for kf, k in key_forms():
+            gone = False
+            for kf, k in self._keys():
                 CALLS['n'] += 1
                 code, text = http(f'https://apis.data.go.kr/{path}?serviceKey={k}&{urllib.parse.urlencode(q)}')
                 rc, tot, items = parse(text, xml)
                 if rc in ('00', '0', '000'):
-                    if not self.fixed:
-                        self.fixed = path
+                    if self.fixed != path or self.kf != kf:
+                        self.fixed, self.kf = path, kf
                         o = load_ops()
                         o[self.name] = {'path': path, 'key_form': kf, 'at': feed.now().isoformat(timespec='minutes')}
                         save_json('ops.json', o)
                     return {'total': tot, 'items': items}
-                self.errors.append(f'{path}: {rc or why_bad(code, text)}'[:150])
-                if 'NO_OPENAPI_SERVICE' in text or code == 404:
+                self.errors.append(mask(f'{path}: {rc or why_bad(code, text)}')[:150])
+                gone = 'NO_OPENAPI_SERVICE' in text or code == 404
+                if gone:
                     break   # 이 주소는 없음 — 키 모양 바꿔도 같다
-            if self.fixed and path == self.fixed and rc not in (None,):
-                return None   # 고정 주소가 정상 응답 꼴로 오류(자료 없음·인자) — 다른 주소로 새지 않음
+            if path == self.fixed and not gone:
+                return None   # 고정 주소의 시간 초과·한도·인자 오류 — 다른 후보로 새며 호출을 쓰지 않는다
         return None
 
     def pages(self, max_pages=40, rows=1000, **params):
@@ -196,6 +228,9 @@ class Api:
                 break
             out += nx['items']
             time.sleep(0.2)
+        if len(out) < r['total']:
+            self.incomplete = True
+            self.errors.append(f'{self.name}: {len(out)}/{r["total"]}줄만 받음(쪽 {page})')
         return out
 
 
@@ -293,62 +328,61 @@ def idx_rows(items, names):
 
 
 def do_index(errs, specs):
+    """계열마다 백필 완료를 따로 적는다(두 번째 시각 12/9 — 하나만 돼도 전부 끝난 걸로 치지 않게)."""
     st = state('index')
+    bf = st.setdefault('bf', {})
     today = feed.now().date()
-    first = not st.get('backfilled')
-    begin = (today - dt.timedelta(days=365 * 3 + 7)) if first else (today - dt.timedelta(days=12))
-    rng = {'beginBasDt': begin.strftime('%Y%m%d'), 'endBasDt': (today + dt.timedelta(days=1)).strftime('%Y%m%d')}
+    end = (today + dt.timedelta(days=1)).strftime('%Y%m%d')
+
+    def rng(slug):
+        b = today - (dt.timedelta(days=12) if bf.get(slug) else dt.timedelta(days=365 * 3 + 7))
+        return {'beginBasDt': b.strftime('%Y%m%d'), 'endBasDt': end}
+
     kt = feed.now().isoformat(timespec='seconds')
     got, n = {}, 0
-    api = Api('idx_stock', specs)
-    for slug, names in IDX_WANT.items():
-        rows = api.pages(idxNm=names[0], **rng)
+
+    def one(api, slug, names, unit_axis, note):
+        nonlocal n
+        api.incomplete = False
+        rows = api.pages(idxNm=names[0], **rng(slug))
         if rows is None:
             errs.append(f'idx {slug}: ' + (api.errors[-1] if api.errors else '실패'))
-            break
+            return
         m = idx_rows(rows, names)
         if not m and len(names) > 1:
-            m = idx_rows(api.pages(idxNm=names[1], **rng) or [], names)
-        if m:
-            got[slug] = m
-            n += put(f'krx_idx:{slug}', [{'date': d, 'value': v, 'known_at': kt} for d, v in sorted(m.items())],
-                     src='datagokr', unit='pt', freq='일', axis=['kr'], history='3년 백필(12/9)',
-                     note=f'{names[0]} 종가 — {SRC_FSC}, T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)')
-    # 파생지수(VKOSPI) — 이름을 모르면 그날 전체에서 '변동성' 이름을 찾는다
+            m = idx_rows(api.pages(idxNm=names[1], **rng(slug)) or [], names)
+        if not m:
+            errs.append(f'idx {slug}: 자료 0줄')
+            return
+        got[slug] = m
+        n += put(f'krx_idx:{slug}', [{'date': d, 'value': v, 'known_at': kt} for d, v in sorted(m.items())],
+                 src='datagokr', unit='pt', freq='일', axis=unit_axis, history='3년 백필(12/9)', note=note)
+        if not api.incomplete and (bf.get(slug) or len(m) > 500):
+            bf[slug] = True
+
+    api = Api('idx_stock', specs)
+    for slug, names in IDX_WANT.items():
+        one(api, slug, names, ['kr'], f'{names[0]} 종가 — {SRC_FSC}, T+1 13시 뒤. 야후·네이버 국내 지수의 둘째 원천(대조)')
+    win = {'beginBasDt': (today - dt.timedelta(days=14)).strftime('%Y%m%d'), 'endBasDt': end}
+    # 파생지수(VKOSPI) — 이름을 모르면 최근 14일 전체에서 '변동성' 이름을 찾는다
     dapi = Api('idx_deriv', specs)
-    vk_name = st.get('vkospi_name')
-    if not vk_name:
-        day = dapi.pages(max_pages=3, beginBasDt=(today - dt.timedelta(days=7)).strftime('%Y%m%d'), endBasDt=rng['endBasDt'])
-        nm = sorted({str(i.get('idxNm') or '') for i in (day or [])})
+    if not st.get('vkospi_name'):
+        nm = sorted({str(i.get('idxNm') or '') for i in (dapi.pages(max_pages=5, **win) or [])})
         st['deriv_names'] = nm[:80]
-        vk_name = next((x for want in VKOSPI_NAMES for x in nm if want in x and '레버리지' not in x and '인버스' not in x), None)
-        st['vkospi_name'] = vk_name
-    if vk_name:
-        m = idx_rows(dapi.pages(idxNm=vk_name, **rng) or [], [vk_name])
-        if m:
-            got['vkospi'] = m
-            n += put('krx_idx:vkospi', [{'date': d, 'value': v, 'known_at': kt} for d, v in sorted(m.items())],
-                     src='datagokr', unit='pt', freq='일', axis=['kr', 'sentiment'], history='3년 백필(12/9)',
-                     note=f'{vk_name}(한국판 VIX) — {SRC_FSC}. Wind 한국 심리·브리프 Front 한국 칸 재료(백분위만 공개)')
+        st['vkospi_name'] = next((x for want in VKOSPI_NAMES for x in nm if want in x and '레버리지' not in x and '인버스' not in x), None)
+    if st.get('vkospi_name'):
+        one(dapi, 'vkospi', [st['vkospi_name']], ['kr', 'sentiment'],
+            f"{st['vkospi_name']}(한국판 VIX) — {SRC_FSC}. Wind 한국 심리·브리프 Front 한국 칸 재료(백분위만 공개)")
     else:
         errs.append('idx vkospi: 파생지수 이름 못 찾음 ' + (dapi.errors[-1] if dapi.errors else ''))
-    # 채권지수 — 이름 목록만 적고 '종합' 총수익 하나를 계열로
+    # 채권지수 — 이름 목록을 적고 '종합' 총수익 하나를 계열로
     bapi = Api('idx_bond', specs)
-    bname = st.get('bond_name')
-    if not bname:
-        day = bapi.pages(max_pages=3, beginBasDt=(today - dt.timedelta(days=7)).strftime('%Y%m%d'), endBasDt=rng['endBasDt'])
-        nm = sorted({str(i.get('idxNm') or '') for i in (day or [])})
+    if not st.get('bond_name'):
+        nm = sorted({str(i.get('idxNm') or '') for i in (bapi.pages(max_pages=5, **win) or [])})
         st['bond_names'] = nm[:80]
-        bname = next((x for x in nm if '종합' in x and '총수익' in x), None) or next((x for x in nm if '종합' in x), None)
-        st['bond_name'] = bname
-    if bname:
-        m = idx_rows(bapi.pages(idxNm=bname, **rng) or [], [bname])
-        if m:
-            n += put('krx_idx:bond_total', [{'date': d, 'value': v, 'known_at': kt} for d, v in sorted(m.items())],
-                     src='datagokr', unit='pt', freq='일', axis=['macro'], history='3년 백필(12/9)',
-                     note=f'{bname} — {SRC_FSC}. 석코노미 매크로(채권) 재료')
-    if got.get('kospi') and (not first or len(got['kospi']) > 500):
-        st['backfilled'] = True
+        st['bond_name'] = next((x for x in nm if '종합' in x and '총수익' in x), None) or next((x for x in nm if '종합' in x), None)
+    if st.get('bond_name'):
+        one(bapi, 'bond_total', [st['bond_name']], ['macro'], f"{st['bond_name']} — {SRC_FSC}. 석코노미 매크로(채권) 재료")
     state('index', st)
     return n, got, st
 
@@ -357,24 +391,35 @@ def pct_rank(vals, x):
     return round(sum(v <= x for v in vals) / len(vals) * 100) if vals else None
 
 
-def signals(got):
+def signals():
     """허브에 둘 계산값 — VKOSPI 3년 백분위·5일 변화 방향(값 자체는 안 씀)."""
     out = {'at': feed.now().isoformat(timespec='minutes'), 'src': SRC_FSC + ' — 계산값만(원자료 재배포 금지)'}
-    vk = sorted((ledger.get_series(['krx_idx:vkospi']).get('krx_idx:vkospi') or []), key=lambda r: r['date'])
-    vals = [num(r['value']) for r in vk if num(r['value']) is not None]
-    if len(vals) >= 60:
-        cur = vals[-1]
-        out['vkospi'] = {'asof': vk[-1]['date'], 'pct_3y': pct_rank(vals[-756:], cur),
+    vk = [(r['date'], num(r['value'])) for r in sorted(ledger.get_series(['krx_idx:vkospi']).get('krx_idx:vkospi') or [], key=lambda r: r['date'])]
+    vk = [x for x in vk if x[1] is not None]
+    if len(vk) >= 60:
+        vals = [v for _, v in vk][-756:]
+        cur, pr = vals[-1], pct_rank(vals, vals[-1])
+        out['vkospi'] = {'asof': vk[-1][0], 'pct_3y': pr,
                          'chg5d_dir': ('+' if cur > vals[-6] else '-' if cur < vals[-6] else '0') if len(vals) > 6 else None,
-                         'band': '높음' if pct_rank(vals[-756:], cur) >= 80 else '낮음' if pct_rank(vals[-756:], cur) <= 20 else '보통',
+                         'band': '높음' if pr >= 80 else '낮음' if pr <= 20 else '보통',
                          'how': 'VKOSPI 종가의 최근 3년 백분위 — 80↑ 높음(공포)·20↓ 낮음(안심)'}
     return out
 
 
 # ---------------------------------------------------------------- 파생(선물 베이시스·미결제·옵션 풋콜)
+def _nm(i):
+    return ' '.join(str(i.get(k) or '') for k in ('itmsNm', 'prdctNm', 'prdNm') if i.get(k))
+
+
 def _is_k200(nm):
     s = nm.replace(' ', '').upper()
-    return ('코스피200' in s or 'KOSPI200' in s) and '미니' not in s and 'MINI' not in s and '위클리' not in s and '변동성' not in s
+    bad = ('미니', 'MINI', '위클리', 'WEEKLY', '변동성', '스프레드', 'SPREAD', '섹터', '배당', 'TR', '레버리지')
+    return ('코스피200' in s or 'KOSPI200' in s) and not any(b in s for b in bad) and not re.search(r'\d{4,6}\s*-\s*\d{4,6}', nm)
+
+
+def _expiry(i):
+    m = re.search(r'(20\d{2})(0[1-9]|1[0-2])', _nm(i)) or re.search(r'(20\d{2})(0[1-9]|1[0-2])', str(i.get('xpirDt') or i.get('expDt') or ''))
+    return m.group(1) + m.group(2) if m else None
 
 
 def deriv_day(fapi, oapi, d):
@@ -382,26 +427,32 @@ def deriv_day(fapi, oapi, d):
     fut = fapi.pages(max_pages=10, basDt=ds)
     if not fut:
         return None
-    k2 = [i for i in fut if _is_k200(str(pick(i, 'itmsNm', 'prdctNm') or ''))]
+    k2 = [i for i in fut if _is_k200(_nm(i))]
     if not k2:
-        return {'n': len(fut), 'names': sorted({str(pick(i, 'itmsNm') or '') for i in fut})[:10]}
-    front = max(k2, key=lambda i: num(pick(i, 'trqu', 'trdVol')) or 0)
-    oi_key = next((k for k in front if re.search(r'opnint|unstl|unsetl|opIn|oi$', k, re.I)), None)
-    res = {'fut_name': pick(front, 'itmsNm'), 'fut_close': num(pick(front, 'clpr', 'clsPrc')),
+        return {'n': len(fut), 'names': sorted({_nm(i) for i in fut})[:10]}
+    # 최근월 = 오늘 이후 가장 가까운 만기(만기 교체 주간에 차근월 거래량이 커도 섞이지 않게), 만기를 못 읽으면 거래량 최대
+    ym = d.strftime('%Y%m')
+    exp = sorted({e for e in (_expiry(i) for i in k2) if e and e >= ym})
+    pool = [i for i in k2 if _expiry(i) == exp[0]] if exp else k2
+    front = max(pool, key=lambda i: num(pick(i, 'trqu', 'trdVol')) or 0)
+    oi_key = next((k for k in front if re.search(r'opnint|unstl|unsetl|opIn', k, re.I)), None)
+    res = {'fut_name': _nm(front), 'fut_close': num(pick(front, 'clpr', 'clsPrc')),
            'oi': num(front.get(oi_key)) if oi_key else None, 'oi_key': oi_key}
-    opt = oapi.pages(max_pages=15, basDt=ds) if oapi else None
-    if opt:
+    if oapi:
+        opt = oapi.pages(max_pages=15, basDt=ds)
+        res['opt_ok'] = opt is not None
         c = p = 0.0
-        for i in opt:
-            nm = str(pick(i, 'itmsNm', 'prdctNm') or '')
+        for i in opt or []:
+            nm = _nm(i)
             if not _is_k200(nm):
                 continue
             v = num(pick(i, 'trqu', 'trdVol')) or 0
-            if re.search(r'(^|\s)C(\s|$)|콜|CALL', nm, re.I):
+            cp = str(i.get('rghtTpNm') or i.get('optnTpNm') or i.get('cpTp') or '')
+            if re.search(r'콜|CALL', cp, re.I) or (not cp and re.search(r'(^|\s)C(\s|\d|$)|콜|\bCALL\b', nm, re.I)):
                 c += v
-            elif re.search(r'(^|\s)P(\s|$)|풋|PUT', nm, re.I):
+            elif re.search(r'풋|PUT', cp, re.I) or (not cp and re.search(r'(^|\s)P(\s|\d|$)|풋|\bPUT\b', nm, re.I)):
                 p += v
-        res['pc_vol'] = round(p / c, 3) if c else None
+        res['pc_vol'] = round(p / c, 3) if c > 0 and p > 0 else None   # 한쪽만 읽히면 비율을 안 씀
     return res
 
 
@@ -409,33 +460,49 @@ def do_deriv(errs, specs, idx):
     st = state('deriv')
     fapi, oapi = Api('fut', specs), Api('opt', specs)
     today = feed.now().date()
-    back = 28 if not st.get('backfilled') else 5
-    k200 = (idx or {}).get('k200') or {r['date']: num(r['value']) for r in (ledger.get_series(['krx_idx:k200']).get('krx_idx:k200') or [])}
+    back = 28 if not st.get('backfilled') else 7
+    k200 = {r['date']: num(r['value']) for r in (ledger.get_series(['krx_idx:k200']).get('krx_idx:k200') or [])}
+    k200.update((idx or {}).get('k200') or {})   # 장부 + 이번에 받은 값(덮어 합침)
     kt = feed.now().isoformat(timespec='seconds')
-    basis, oi, pc, n, days = [], [], [], 0, 0
+    basis, oi, pc, n, days, opt_days, fails = [], [], [], 0, 0, 0, 0
+    done = set(st.get('done', []))
+    use_opt = True
     d = today
     for _ in range(back):
         d -= dt.timedelta(days=1)
-        if d.weekday() >= 5 or d.isoformat() in st.get('done', []):
+        if d.weekday() >= 5 or d.isoformat() in done:
             continue
-        r = deriv_day(fapi, oapi if days < 5 else None, d)
+        r = deriv_day(fapi, oapi if use_opt and opt_days < 5 else None, d)
         if r is None:
-            if fapi.errors and not fapi.fixed:
-                errs.append('deriv: ' + fapi.errors[-1])
+            if not fapi.fixed:
+                errs.append('deriv: ' + (fapi.errors[-1] if fapi.errors else '실패'))
                 break
-            continue
+            continue   # 휴장일(0줄) 또는 그날 실패 — done에 안 넣어 다음에 다시
         if 'fut_close' not in r:
             st['names_sample'] = r.get('names')
-            continue
+            errs.append('deriv: 코스피200 선물 줄 없음(state names_sample)')
+            break
+        if r.get('opt_ok') is False:
+            use_opt = False
+            errs.append('deriv opt: ' + (oapi.errors[-1] if oapi.errors else '실패'))
+        elif r.get('opt_ok'):
+            opt_days += 1
         days += 1
         k = k200.get(d.isoformat())
         if r.get('fut_close') is not None and k:
-            basis.append({'date': d.isoformat(), 'value': round(r['fut_close'] - k, 2), 'known_at': kt})
+            b = round(r['fut_close'] - k, 2)
+            if abs(b) <= k * 0.2:   # 괴리 20% 넘으면 잘못 고른 계약(스프레드 등) — 버림
+                basis.append({'date': d.isoformat(), 'value': b, 'known_at': kt})
+            else:
+                errs.append(f'deriv basis {d}: 괴리 과다 {r.get("fut_name")}'[:120])
         if r.get('oi') is not None:
             oi.append({'date': d.isoformat(), 'value': r['oi'], 'known_at': kt})
         if r.get('pc_vol') is not None:
             pc.append({'date': d.isoformat(), 'value': r['pc_vol'], 'known_at': kt})
-        st.setdefault('done', []).append(d.isoformat())
+        if k and r.get('fut_close') is not None and r.get('oi') is not None:
+            done.add(d.isoformat())   # 베이시스·미결제가 다 채워진 날만 끝남 — 현물이 늦으면 다음에 다시
+        else:
+            fails += 1
         st['oi_key'], st['fut_name'] = r.get('oi_key'), r.get('fut_name')
     reg = dict(src='datagokr', freq='일', axis=['kr', 'sentiment'], history='20영업일 백필(12/9)')
     if basis:
@@ -444,39 +511,49 @@ def do_deriv(errs, specs, idx):
         n += put('krx_deriv:k200f_oi', oi, unit='계약', note=f'코스피200 최근월 선물 미결제약정 — {SRC_FSC}', **reg)
     if pc:
         n += put('krx_deriv:k200_pc_vol', pc, unit='배', note=f'코스피200 옵션 풋÷콜 거래량 — 한국 쏠림 지표 후보(빠른 트랙) — {SRC_FSC}', **reg)
-    st['done'] = sorted(set(st.get('done', [])))[-60:]
-    if days:
+    st['done'] = sorted(done)[-60:]
+    if days >= 10 and not fails:
         st['backfilled'] = True
     state('deriv', st)
-    return n, {'days': days, 'fut_ok': fapi.fixed is not None, 'opt_ok': oapi.fixed is not None, 'oi_key': st.get('oi_key')}
+    return n, {'days': days, 'opt_days': opt_days, 'fut_ok': fapi.fixed is not None, 'opt_ok': oapi.fixed is not None,
+               'oi_key': st.get('oi_key'), 'incomplete_days': fails}
 
 
 # ---------------------------------------------------------------- 배당
+def _code(r):
+    s = str(r.get('srtnCd') or '').strip().lstrip('A')
+    if re.fullmatch(r'\d{6}|\d{5}[A-Z0-9]', s):
+        return s
+    isin = str(r.get('isinCd') or '')
+    if isin.startswith('KR7') and len(isin) == 12 and isin[8] == '0':   # 보통주만(우선주 ISIN 9번째 자리는 0이 아님)
+        return isin[3:9]
+    return None
+
+
 def do_div(errs, specs):
     st = state('div')
     api = Api('div', specs)
     today = feed.now().date()
-    spans = []
     if not st.get('backfilled'):
-        for y in range(today.year - 5, today.year + 1):
-            spans.append((f'{y}0101', f'{y}1231'))
+        spans = [(f'{y}0101', f'{y + 1}0101') for y in range(today.year - 5, today.year + 1)]
     else:
-        spans.append(((today - dt.timedelta(days=21)).strftime('%Y%m%d'), (today + dt.timedelta(days=1)).strftime('%Y%m%d')))
+        spans = [((today - dt.timedelta(days=21)).strftime('%Y%m%d'), (today + dt.timedelta(days=1)).strftime('%Y%m%d'))]
     dirp = data_dir('krx_div')
     rawp = os.path.join(dirp, 'rows.jsonl')
     seen = set()
     if os.path.exists(rawp):
         for ln in open(rawp, encoding='utf-8'):
             seen.add(ln.strip())
-    new, fields, ok_spans = [], set(), 0
+    new, bad = [], 0
     for b, e in spans:
+        api.incomplete = False
         rows = api.pages(max_pages=60, beginBasDt=b, endBasDt=e)
-        if rows is None:
+        if rows is None or api.incomplete:
+            bad += 1
             errs.append('div: ' + (api.errors[-1] if api.errors else '실패'))
-            break
-        ok_spans += 1
-        for r in rows:
-            fields |= set(r)
+            if rows is None:
+                break
+        for r in rows or []:
             ln = json.dumps(r, ensure_ascii=False, sort_keys=True)
             if ln not in seen:
                 seen.add(ln)
@@ -484,16 +561,17 @@ def do_div(errs, specs):
     if new:
         with open(rawp, 'a', encoding='utf-8') as f:
             f.write('\n'.join(new) + '\n')
-    # 종목별 계열: 보통주 주당 현금배당(필드 이름은 명세·첫 응답에서 — 아래 후보 중 있는 것)
-    kt = feed.now().isoformat(timespec='seconds')
-    per, n = {}, 0
+    # 종목별 계열은 원본 전체에서 매번 다시 만든다(put_series가 같은 값은 건너뜀) — 중간에 멈춰도 다음에 복구
+    allrows = [json.loads(x) for x in seen if x]
+    fields = sorted({k for r in allrows for k in r})
     amt_k = next((k for k in ('stckGenrDvdnAmt', 'stckGenrCashDvdnAmt', 'cashDvdnAmt', 'dvdnAmt') if k in fields), None)
     day_k = next((k for k in ('dvdnBasDt', 'stckDvdnBasDt', 'dvdnBsDt', 'basDt') if k in fields), None)
-    for ln in new:
-        r = json.loads(ln)
-        isin = str(r.get('isinCd') or '')
-        code = isin[3:9] if isin.startswith('KR') and len(isin) == 12 else None
-        v, d = num(r.get(amt_k)) if amt_k else None, iso(r.get(day_k)) if day_k else None
+    kt = feed.now().isoformat(timespec='seconds')
+    per, n = {}, 0
+    if allrows and not (amt_k and day_k):
+        errs.append(f'div: 배당금·기준일 칸을 못 찾음(필드 {",".join(fields[:30])})'[:200])
+    for r in allrows if amt_k and day_k else []:
+        code, v, d = _code(r), num(r.get(amt_k)), iso(r.get(day_k))
         if code and v and d:
             per.setdefault(code, {})[d] = v
     for code, m in per.items():
@@ -501,11 +579,12 @@ def do_div(errs, specs):
     if per:
         ledger.register('krx_div:<6자리>', src='datagokr', unit='원/주', freq='배당마다', axis=['kr'], history='5년 백필(12/9)',
                         note=f'보통주 주당 현금배당(날짜 = 배당 기준일) — {SRC_DIV}. 원본 서버 data/krx_div/rows.jsonl. 쓰는 곳: Stock 국내 개별주 총수익 보정·자산관리사 연간 배당 대조·노후 설계 배당 칸')
-    if ok_spans == len(spans) and not st.get('backfilled'):
+    if not bad and per and not st.get('backfilled'):
         st['backfilled'] = True
-    st.update(fields=sorted(fields)[:60], amt_key=amt_k, day_key=day_k)
+    if fields:
+        st.update(fields=fields[:60], amt_key=amt_k, day_key=day_k)
     state('div', st)
-    return n, {'new_rows': len(new), 'codes': len(per), 'amt_key': amt_k, 'day_key': day_k, 'raw_total': len(seen)}
+    return n, {'new_rows': len(new), 'codes': len(per), 'amt_key': amt_k, 'day_key': day_k, 'raw_total': len(seen), 'span_fail': bad}
 
 
 def daily(a):
@@ -514,22 +593,27 @@ def daily(a):
         feed.report('datagokr-more', False, why='DATA_GO_KR_KEY 없음')
         return 1
     specs = specs_saved()
-    errs, parts = [], {}
-    n_idx, got, ist = do_index(errs, specs)
-    parts['index'] = {'rows_added': n_idx, 'series': sorted(got), 'vkospi_name': ist.get('vkospi_name'), 'bond_name': ist.get('bond_name')}
+    errs, parts, got = [], {}, {}
+    for name, fn in (('index', lambda: do_index(errs, specs)), ('deriv', lambda: do_deriv(errs, specs, got)), ('div', lambda: do_div(errs, specs))):
+        try:   # 하나가 죽어도 나머지는 돈다
+            r = fn()
+            if name == 'index':
+                n_idx, g, ist = r
+                got.update(g)
+                parts['index'] = {'rows_added': n_idx, 'series': sorted(g), 'vkospi_name': ist.get('vkospi_name'),
+                                  'bond_name': ist.get('bond_name'), 'backfilled': ist.get('bf')}
+            else:
+                parts[name] = dict(r[1], rows_added=r[0])
+        except Exception as e:  # noqa: BLE001
+            errs.append(mask(f'{name}: {type(e).__name__}: {e}')[:150])
+            parts[name] = {'fail': True}
     try:
-        n_d, dinfo = do_deriv(errs, specs, got)
-        parts['deriv'] = dict(dinfo, rows_added=n_d)
+        save_json('signals.json', signals())
     except Exception as e:  # noqa: BLE001
-        errs.append(f'deriv: {type(e).__name__}: {e}'[:150])
-    try:
-        n_v, vinfo = do_div(errs, specs)
-        parts['div'] = dict(vinfo, rows_added=n_v)
-    except Exception as e:  # noqa: BLE001
-        errs.append(f'div: {type(e).__name__}: {e}'[:150])
-    save_json('signals.json', signals(got))
-    ok = bool(got)
-    st = {'at': now.isoformat(timespec='minutes'), 'ok': ok, 'calls': CALLS['n'], 'parts': parts, 'errors': errs[:8],
+        errs.append(f'signals: {type(e).__name__}'[:80])
+    errs = [mask(e) for e in errs]
+    ok = bool(got) and not any(p.get('fail') for p in parts.values())
+    st = {'at': now.isoformat(timespec='minutes'), 'ok': ok, 'calls': CALLS['n'], 'parts': parts, 'errors': errs[:10],
           'ops': {k: v.get('path') for k, v in load_ops().items()},
           'about': '값은 서버 장부에만(공공누리 4유형·2유형 — 원자료 재배포 금지). 여기는 상태·이름·건수. 규칙 core/data/PRICES.md'}
     save_json('status.json', st)
@@ -540,27 +624,50 @@ def daily(a):
 
 # ---------------------------------------------------------------- 관세청 10일 잠정치
 def cus_fields(items):
-    """이름 칸(값에 '반도체'), 구간 칸, 금액 칸을 응답에서 찾는다."""
+    """이름 칸(값에 '반도체'), 구간 칸, 연월 칸, 당기 금액 칸을 응답에서 찾는다(찾은 이름은 customs10.json fields)."""
     keys = sorted({k for i in items for k in i})
-    name_k = next((k for k in keys if any('반도체' in str(i.get(k, '')) for i in items)), None)
-    amt_k = next((k for k in keys if re.search(r'expdlr|expamt|dlr|amt', k, re.I) and not k.lower().endswith('rt')), None)
-    rest = [k for k in keys if k not in (name_k, amt_k)]
+    name_k = next((k for k in keys if any(str(i.get(k, '')).strip() == '반도체' for i in items)), None) \
+        or next((k for k in keys if any('반도체' in str(i.get(k, '')) for i in items)), None)
+    amts = [k for k in keys if re.search(r'expdlr|expamt|dlr|amt', k, re.I) and not k.lower().endswith('rt')]
+    amt_k = next((k for k in amts if not re.match(r'(bf|pre|prv|ly|lst|bef)', k, re.I)), amts[0] if amts else None)   # 전년 금액 칸 피함
+    rest = [k for k in keys if k not in (name_k, amt_k) and k not in amts]
 
-    def few(k):   # 구간·연월 칸은 값 종류가 적고 숫자만은 아니다(구간) / 6자리 연월
+    def few(k):
         return len({str(i.get(k, '')) for i in items}) <= 6
-    per_k = next((k for k in rest if re.search(r'prd|term|pd|unit|dd|seq|div|gb|cd', k, re.I) and few(k)
-                  and any(re.search(r'10|20|월|말|M', str(i.get(k, ''))) for i in items)), None)
-    ym_k = next((k for k in rest if k != per_k and re.search(r'yymm|ym$|year|priod|period|title', k, re.I)
-                 and any(re.fullmatch(r'\D*\d{4}\D?\d{2}\D*', str(i.get(k, ''))) for i in items)), None)
+    per_k = next((k for k in rest if few(k) and any(re.search(r'1\s*[~\-]\s*(10|20)|10일|20일|상순|중순|월\s*(전체|누계)?$', str(i.get(k, ''))) for i in items)), None)
+    ym_k = next((k for k in rest if k != per_k and any(re.fullmatch(r'\D*20\d{2}\D?(0[1-9]|1[0-2])\D*', str(i.get(k, ''))) for i in items)), None)
     return {'keys': keys, 'name': name_k, 'period': per_k, 'ym': ym_k, 'amt': amt_k}
 
 
 def per_norm(v):
-    s = str(v)
-    if re.search(r'월|말|M|31|30|28|29', s) and not re.search(r'1\s*[~\-]\s*(10|20)\b', s):
+    s = re.sub(r'20\d{2}\s*[년.\-/]?', ' ', str(v))   # 연도의 '20'을 구간으로 잘못 읽지 않게
+    if re.search(r'1\s*[~\-]\s*10|10일|상순', s):
+        return '10'
+    if re.search(r'1\s*[~\-]\s*20|20일|중순', s):
+        return '20'
+    if re.search(r'월|말|전체|누계|M', s):
         return 'M'
-    m = re.search(r'(10|20)', s)
-    return m.group(1) if m else None
+    return None
+
+
+def cus_calc(semi, tot):
+    """semi·tot: {구간: {YYYY-MM: 달러}} — 최신 구간 전년비·전월 같은 구간 대비·구간별 전년비·비중."""
+    rank = {'10': 0, '20': 1, 'M': 2}
+    cands = [(ym, per) for per, m in semi.items() for ym in m]
+    if not cands:
+        return {}
+    ym, per = max(cands, key=lambda x: (x[0], rank[x[1]]))
+    m = semi[per]
+    ly = f'{int(ym[:4]) - 1}{ym[4:]}'
+    pm = (dt.date(int(ym[:4]), int(ym[5:7]), 1) - dt.timedelta(days=1)).strftime('%Y-%m')
+    yoy = (m[ym] / m[ly] - 1) * 100 if m.get(ly) else None
+    mom = (m[ym] / m[pm] - 1) * 100 if m.get(pm) else None
+    acc = {p2: round((semi[p2][ym] / semi[p2][ly] - 1) * 100, 1) for p2 in ('10', '20', 'M')
+           if semi.get(p2, {}).get(ym) and semi[p2].get(ly)}
+    share = round(m[ym] / tot[per][ym] * 100, 1) if tot.get(per, {}).get(ym) else None
+    return {'asof': ym, 'span': per, 'period': {'10': '1~10일', '20': '1~20일', 'M': '월 전체'}[per],
+            'semi_yoy': round(yoy, 1) if yoy is not None else None,
+            'semi_vs_prev_month_same_span': round(mom, 1) if mom is not None else None, 'semi_yoy_by_span': acc, 'semi_share': share}
 
 
 def customs10(a):
@@ -573,86 +680,90 @@ def customs10(a):
     today = now.date()
     if not st.get('backfilled'):
         spans = [(f'{y}01', f'{y}12') for y in range(2016, today.year)] + [(f'{today.year}01', today.strftime('%Y%m'))]
-    else:
-        prev = (today.replace(day=1) - dt.timedelta(days=1))
-        spans = [(prev.replace(year=prev.year - 1).strftime('%Y%m'), today.strftime('%Y%m'))]
+    else:   # 지난달~이번 달만(전년·전월 값은 장부에서) — 윤년·1년 조회 한도 걱정 없음
+        prev = today.replace(day=1) - dt.timedelta(days=1)
+        spans = [(f'{prev.year:04d}{prev.month:02d}', today.strftime('%Y%m'))]
     items, errs = [], []
     for b, e in spans:
+        api.incomplete = False
         r = api.pages(max_pages=20, strtYymm=b, endYymm=e)
-        if r is None:
+        if r is None or api.incomplete:
             errs.append(f'{b}: ' + (api.errors[-1] if api.errors else '실패'))
             if not api.fixed:
                 break
-            continue
-        items += r
+        items += r or []
     if not items:
+        errs = [mask(x) for x in errs]
         feed.report('customs10', False, why=(errs[-1] if errs else '자료 없음')[:160], calls=CALLS['n'])
         save_json('customs10.json', {'at': now.isoformat(timespec='minutes'), 'ok': False, 'errors': errs[-4:], 'calls': CALLS['n']})
         return 1
     f = cus_fields(items)
     raw = data_dir('customs10')
-    open(os.path.join(raw, 'last.json'), 'w', encoding='utf-8').write(json.dumps(items, ensure_ascii=False))
+    with open(os.path.join(raw, f'{spans[-1][1]}.json'), 'w', encoding='utf-8') as fo:
+        fo.write(json.dumps(items[-3000:], ensure_ascii=False))
     kt = now.isoformat(timespec='seconds')
-    table = {}   # (slug, period) -> {yyyy-mm: 달러}
+    table, clash, names = {}, 0, set()
     for i in items:
-        nm = str(i.get(f['name']) or '')
+        nm = str(i.get(f['name']) or '').strip()
+        names.add(nm)
         ym = re.sub(r'\D', '', str(i.get(f['ym']) or ''))[:6] if f['ym'] else ''
-        per = per_norm(i.get(f['period'])) if f['period'] else 'M'
+        per = per_norm(i.get(f['period'])) if f['period'] else None
         v = num(i.get(f['amt'])) if f['amt'] else None
-        if len(ym) != 6 or not per or v is None:
+        if len(ym) != 6 or not (1 <= int(ym[4:]) <= 12) or not per or v is None:
             continue
         for slug, want in CUS_ITEMS.items():
-            ws = want if isinstance(want, list) else [want]
-            if any(nm.strip() == w or (slug != 'total' and w in nm) for w in ws):
-                table.setdefault((slug, per), {})[f'{ym[:4]}-{ym[4:]}'] = v
+            if nm in (want if isinstance(want, list) else [want]):   # 완전 일치만('메모리반도체'·'반도체 제조용 장비'가 섞이지 않게)
+                cell = table.setdefault((slug, per), {})
+                k = f'{ym[:4]}-{ym[4:]}'
+                if k in cell and cell[k] != v:
+                    clash += 1
+                cell[k] = v
+    if clash:
+        errs.append(f'같은 품목·연월·구간에 다른 금액 {clash}건 — 칸 고르기 확인(fields)')
     n = 0
     for (slug, per), m in table.items():
         n += ledger.put_series(f'customs10:{slug}:{per}', [{'date': d + '-01', 'value': v, 'known_at': kt} for d, v in sorted(m.items())])
     if table:
         ledger.register('customs10:<품목>:<구간>', src='customs', unit='달러', freq='10일', axis=['semi', 'macro'], history='2016년부터(12/9)',
                         note=f'수출 주요품목 10일 누적(구간 10=1~10일·20=1~20일·M=월) — {SRC_CUS}. 매월 11·21·다음 달 1일 발표. 가장 빠른 반도체 실물 숫자')
-        st['backfilled'] = True
-    # 계산값 — 반도체: 최신 구간 전년비·전월 같은 구간 대비·10→20→월 가속도·전체 대비 비중
-    calc = {}
-    semi = {per: m for (s, per), m in table.items() if s == 'semi'}
-    tot = {per: m for (s, per), m in table.items() if s == 'total'}
-    latest = None
-    for per in ('M', '20', '10'):
-        for ym in sorted(semi.get(per, {}), reverse=True)[:1]:
-            if latest is None or (ym, {'10': 0, '20': 1, 'M': 2}[per]) > (latest[0], {'10': 0, '20': 1, 'M': 2}[latest[1]]):
-                latest = (ym, per)
-    if latest:
-        ym, per = latest
-        m = semi[per]
-        ly = f'{int(ym[:4]) - 1}{ym[4:]}'
-        pm = (dt.date(int(ym[:4]), int(ym[5:]), 1) - dt.timedelta(days=1)).strftime('%Y-%m')
-        yoy = (m[ym] / m[ly] - 1) * 100 if m.get(ly) else None
-        mom = (m[ym] / m[pm] - 1) * 100 if m.get(pm) else None
-        acc = {}
-        for p2 in ('10', '20', 'M'):
-            s2 = semi.get(p2, {})
-            if s2.get(ym) and s2.get(ly):
-                acc[p2] = round((s2[ym] / s2[ly] - 1) * 100, 1)
-        share = round(m[ym] / tot[per][ym] * 100, 1) if tot.get(per, {}).get(ym) else None
-        calc = {'asof': ym, 'period': {'10': '1~10일', '20': '1~20일', 'M': '월 전체'}[per], 'semi_yoy': round(yoy, 1) if yoy is not None else None,
-                'semi_vs_prev_month_same_span': round(mom, 1) if mom is not None else None, 'semi_yoy_by_span': acc, 'semi_share': share}
-        key = f'{ym}:{per}'
+        if not errs and not st.get('backfilled'):
+            st['backfilled'] = True
+    # 계산은 장부 전체에서(증분 실행도 전년 값이 있게)
+    semi, tot = {}, {}
+    for per in ('10', '20', 'M'):
+        for slug, dst in (('semi', semi), ('total', tot)):
+            sid = f'customs10:{slug}:{per}'
+            rows = ledger.get_series([sid]).get(sid) or []
+            if rows:
+                dst[per] = {r['date'][:7]: num(r['value']) for r in rows if num(r['value'])}
+    calc = cus_calc(semi, tot)
+    card_err = None
+    if calc:
+        key = f"{calc['asof']}:{calc['span']}"
         if st.get('last_key') != key:
-            st['last_key'] = key
-            calc['new'] = True
-            card(calc, key)
+            card_err = card(calc, key)
+            if card_err is None:
+                st['last_key'] = key   # 카드가 실제로 들어간 뒤에만 — 실패하면 다음 실행이 다시
+                calc['new'] = True
+            else:
+                errs.append('카드: ' + card_err)
     state('cus10', st)
-    out = {'at': now.isoformat(timespec='minutes'), 'ok': True, 'path': api.fixed, 'fields': f, 'series': sorted(f'{s}:{p}' for s, p in table),
-           'semi': calc, 'calls': CALLS['n'], 'errors': errs[-4:], 'src': SRC_CUS + ' — 계산값(%)만'}
+    errs = [mask(x) for x in errs]
+    ok = bool(table)
+    if not ok:
+        errs.append('품목·구간 칸을 못 맞춤 — fields·item_names 확인')
+    out = {'at': now.isoformat(timespec='minutes'), 'ok': ok, 'path': api.fixed, 'fields': f, 'item_names': sorted(names)[:60],
+           'series': sorted(f'{s}:{p}' for s, p in table), 'semi': calc, 'calls': CALLS['n'], 'errors': errs[-6:], 'src': SRC_CUS + ' — 계산값(%)만'}
     save_json('customs10.json', out)
-    feed.report('customs10', True, calls=CALLS['n'], series=len(table), asof=calc.get('asof'), period=calc.get('period'), errors=len(errs))
-    return 0
+    feed.report('customs10', ok, calls=CALLS['n'], series=len(table), asof=calc.get('asof'), period=calc.get('period'), errors=len(errs),
+                error_sample=errs[:3])
+    return 0 if ok else 1
 
 
 def card(calc, key):
-    """발표 알림 카드(소화 카드 풀, thr memory-cycle) — 브리프 핫이슈 후보. 같은 구간은 한 번."""
+    """발표 알림 카드(소화 카드 풀, thr memory-cycle) — 브리프 핫이슈 후보. 같은 구간은 한 번. 오류면 문자열."""
     if calc.get('semi_yoy') is None:
-        return
+        return '전년 같은 구간 값 없음'
     d = '+' if calc['semi_yoy'] >= 0 else '-'
     nums = [{'what': f"반도체 수출 {calc['period']} 전년비", 'v': calc['semi_yoy'], 'u': '%', 'date': calc['asof']}]
     if calc.get('semi_vs_prev_month_same_span') is not None:
@@ -669,8 +780,9 @@ def card(calc, key):
     try:
         import digest
         digest.put_cards([c])
+        return None
     except Exception as e:  # noqa: BLE001
-        print('카드 실패', type(e).__name__, e)
+        return f'{type(e).__name__}: {e}'[:120]
 
 
 def main():
