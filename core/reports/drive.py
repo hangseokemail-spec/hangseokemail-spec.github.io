@@ -30,6 +30,7 @@ RC = ['--low-level-retries', '10', '--retries', '2', '--timeout', '60s', '--cont
 MOVED_MARK = '서버 옮김'
 DONE_MARKS = ('완료', '서버 옮김', '옮김', '반영완료')
 PICK_DIR = '브리프 선정 리포트'   # 그 안 브리프 선정(1Kh1PQGIhmhVibtXcfq0sVo6TUZtvk9aX) — 석스님 12/8 "최종 선정된 리포트는 새 폴더로 옮겨줘, 언제든 볼 수 있게"
+DROP_DIR = '탈락'                 # 12/9 19:30 석스님 "탈락한거는 바로 다른 폴더로 옮기고.. 남아 있는건 앞으로 읽어야 할것,, 선정되지 않은것들만 남게" — 국내용·얕음·기한 지남
 PICK_LIST = 'brief_pick.jsonl'    # 장부 reports/drive/ — 소화가 선정했는데 드라이브 연결이 옮기기를 거절한 파일 이름 {at,name,by}
 
 
@@ -159,8 +160,8 @@ class Box:
         self._list()
         return md5 in self.md5s
 
-    def put(self, path, name, src, key=None, done=False, meta=None):
-        """올린 드라이브 이름 / 이미 있으면 'dup:<이름>' / 실패·연결 없음이면 None."""
+    def put(self, path, name, src, key=None, done=False, meta=None, folder=None):
+        """올린 드라이브 이름 / 이미 있으면 'dup:<이름>' / 실패·연결 없음이면 None. folder = 리포트함 안 폴더(탈락·브리프 선정 리포트)."""
         if not self.ok or not os.path.exists(path):
             return None
         self._list()
@@ -171,7 +172,7 @@ class Box:
         if name in self.names and self.names[name] != size:
             stem, ext = os.path.splitext(name)
             name = f'{stem}_{(key or m)[-8:].replace("/", "-")}{ext}'
-        dest = (DONE_DIR + '/' if done else '') + name
+        dest = (folder + '/' if folder else DONE_DIR + '/' if done else '') + name
         r = rclone(['copyto', path, '@R:' + dest])
         if r.returncode != 0:
             self.n['fail'] += 1
@@ -180,7 +181,7 @@ class Box:
         self.md5s[m], self.names[name] = name, size
         self.n['up'] += 1
         row = {'at': now().isoformat(timespec='minutes'), 'name': name, 'md5': m, 'size': size, 'src': src,
-               'job': self.job, 'key': key, 'folder': DONE_DIR if done else '리포트함', 'sheet': False}
+               'job': self.job, 'key': key, 'folder': folder or (DONE_DIR if done else '리포트함'), 'sheet': False}
         row.update(meta or {})
         with open(self.path, 'a', encoding='utf-8') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
@@ -276,6 +277,35 @@ def flush_sheet(ledger, present):
 
 
 # ── 명령 ────────────────────────────────────────────────────────────────
+def move_in_box(ledger, name, to, frm=''):
+    """리포트함 안에서 옮기기(지우지 않음). 성공하면 새 경로, 실패면 None. 장부 moved.jsonl."""
+    src = (frm + '/' if frm else '') + name
+    x = rclone(['moveto', '@R:' + src, '@R:' + to + '/' + name], timeout=180)
+    if x.returncode != 0:
+        print('옮기기 실패', name[:60], '→', to, err(x))
+        return None
+    with open(os.path.join(ddir(ledger), 'moved.jsonl'), 'a', encoding='utf-8') as f:
+        f.write(json.dumps({'at': now().isoformat(timespec='minutes'), 'name': name, 'from': frm or '리포트함', 'to': to}, ensure_ascii=False) + '\n')
+    return to + '/' + name
+
+
+def tidy_root(ledger, keep, picked=()):
+    """12/9 19:30 석스님: 리포트함 바로 아래에는 '앞으로 읽을 것(선별 통과·아직 안 고른 것)'만 남긴다.
+    서버 작업이 올린 파일(장부에 있는 이름) 중 keep(대기열)에 없는 것 → 탈락 폴더로. 석스님이 직접 넣은 파일·해설 문서는 손대지 않는다."""
+    ours = {r['name'] for r in read_rows(ledger) if r.get('name') and r.get('md5') and r.get('folder') in (None, '리포트함')}
+    moved = 0
+    try:
+        root = [it['Name'] for it in lsjson('')]
+    except RuntimeError as e:
+        print(e); return 0
+    for name in root:
+        if name in keep or name not in ours or '(해설)' in name:
+            continue
+        if move_in_box(ledger, name, PICK_DIR if name in picked else DROP_DIR):
+            moved += 1
+    return moved
+
+
 def move_picks(ledger, box):
     """brief_pick.jsonl에 적힌(아직 안 옮긴) 파일을 리포트함(또는 반영완료) → 브리프 선정 리포트로 moveto. 지우지 않는다."""
     p = os.path.join(ddir(ledger), PICK_LIST)

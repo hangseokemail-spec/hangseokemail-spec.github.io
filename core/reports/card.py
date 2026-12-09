@@ -11,9 +11,13 @@
   python3 core/reports/card.py --ledger <seoks-ledger> --import           # B·누구든 쓴 카드 검사·색인, 카드가 생긴 src 글은 지움
   python3 core/reports/card.py --ledger <seoks-ledger> --check            # 할 일 없으면 0(skip_if)
 
+5판(12/9 19:29 석스님 "오퍼스가 4개를 다 읽는건 조금 비효율적 … 제미나이 시키자.. 제미나이가 긴글 잘 읽으니까 … 매일 1~2개만 깊이 있게 인뎁스처럼
+  브리프에 넣어줘 … 오퍼스가 함께 해야 할정도로 중요하다고 체크해서 보내면 그때 오퍼스가 꼼꼼하게 읽고 정리하자"): 하루 1~2편 모두 제미나이가 먼저 끝까지 읽고
+  카드 끝 `opus.need`로 'Opus가 함께 읽을 만큼 중요한가'를 표시한다. need=true일 때만 judge 등급이 원문 전체 + 제미나이 카드를 받아 꼼꼼히 다시 읽고 고친 카드로 바꾼다.
+  이 1~2편은 lens.py가 브리프 Lens 탭 맨 위 '오늘의 인뎁스'로 싣는다.
 4판(12/9 19:13 석스님 "리포트도 좋은게 많은데 너무 짧게 지나가서 그 정수를 다 못 받는거 같아서 아까울때가 있어. 좀 더 깊이 있게 그 리포트의 논리를
   전달해줘. 많이 안해도 되니까"): 하루 최대 4편이라 4편 모두 judge 등급이 끝까지 읽고, 카드에 논리 전개(flow)·핵심 도표·숨은 전제·미국 투자 함의를 더한다.
-  카드마다 읽기 좋은 '해설' 문서(구글 문서)를 리포트함 PDF 바로 옆에 둔다 — 이름 `<PDF 이름> (해설)`. 비공개(석스님 드라이브)라 공개 화면 규칙과 따로.
+  카드마다 읽기 좋은 '해설' 문서(구글 문서)를 '브리프 선정 리포트' 폴더의 PDF 바로 옆에 둔다 — 이름 `<PDF 이름> (해설)`. 비공개(석스님 드라이브)라 공개 화면 규칙과 따로.
 읽는 사람 나누기(daily)
   (3판) 중요도 상위 3편 → Claude API judge 등급(core/models/roles.json — '전략실이 직접' 몫, 구독 A 사용량을 쓰지 않음)
   나머지 7편     → 제미나이(agy 구독, 원문 파일을 작업 폴더에 두고 읽힘) → 안 되면 Gemini API → 그래도 안 되면 Claude API work 등급
@@ -33,7 +37,7 @@ TODAY = NOW.strftime('%Y-%m-%d')
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 RUNS = os.path.join(HUB, 'core', 'reports', 'api', 'runs')
 DAY_CAP, MONTH_CAP = 6.0, 120.0
-CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '4'))   # 4판: 하루 최대 4편 모두 judge
+CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '0'))   # 5판: 처음 읽기는 모두 제미나이(0), Opus는 opus.need일 때만
 MAX_CHARS = 140000      # 원문 글 상한(약 100쪽) — 넘으면 앞 70%·뒤 30%를 남김(결론·전망이 뒤에 있어서)
 
 SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사람이 원문을 다시 읽지 않아도 되게 '리포트 카드'를 만드는 분석가다.
@@ -65,7 +69,9 @@ SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사
  "sectors": ["반도체","전력"],
  "tags": ["AI 설비투자 지속성","메모리 가격 사이클"],   // 이 리포트가 답하는 '현상' 질문 2~4개 — 다른 리포트와 묶는 열쇠(일반적인 말로)
  "stance": {"view":"강세|약세|중립|혼재","on":"무엇에 대해"},
- "grade_note": "이 리포트의 근거가 얼마나 단단한가 한 줄(1차 자료·자체 조사·단순 인용 등)"
+ "grade_note": "이 리포트의 근거가 얼마나 단단한가 한 줄(1차 자료·자체 조사·단순 인용 등)",
+ "opus": {"need": false, "why": "한 문장"}   // 상위 판단 모델이 원문을 함께 꼼꼼히 읽어야 할 만큼 중요한가 — 아래 셋 중 하나면 true:
+                                           // ① AI 인프라·전력·소프트웨어 같은 핵심 축의 판단을 바꿀 새 주장·숫자 ② 시장 통념과 정면으로 다른 결론 ③ 숫자·논리가 복잡해 이 카드만으로는 확신 80 미만
 }"""
 
 AXIS_W = {'ai_infra': 3, 'energy': 2, 'software': 2, 'defense': 1, 'health': 1, 'other': 0}
@@ -149,13 +155,17 @@ def tier(t):
     return ((r.get('tiers') or {}).get(t) or {}).get('model') or {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-5', 'work': 'claude-sonnet-5-5'}[t]
 
 
-def claude_read(meta, txt, t='judge'):
+def claude_read(meta, txt, t='judge', first=None):
     sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
     import claude_api as CA
     m = CA.Meter('report-card', meta['id'])
     src = f"[리포트] {meta.get('broker')} · {meta.get('title')} · {meta.get('date')} · {meta.get('pages')}쪽\n\n{paged(clip(txt))}"
     t0 = time.time()
-    raw = CA.call(m, f"{meta['id']} 카드", tier(t), [SYS_CARD], [src, '위 리포트로 리포트 카드 JSON 하나.'], max_tokens=20000, think_budget=4000)
+    ask = ['위 리포트로 리포트 카드 JSON 하나.']
+    if first:   # 5판: 제미나이가 먼저 쓴 카드 — 빠진 논리·틀린 숫자·약한 연결을 원문으로 바로잡아 더 꼼꼼한 카드로
+        ask = ['제미나이가 먼저 쓴 카드(참고 — 그대로 믿지 말고 원문으로 확인):\n' + json.dumps(first, ensure_ascii=False)[:30000],
+               '원문을 끝까지 꼼꼼히 다시 읽고, 위 카드에서 빠진 논리·틀린 숫자·약한 연결을 바로잡은 리포트 카드 JSON 하나.']
+    raw = CA.call(m, f"{meta['id']} 카드", tier(t), [SYS_CARD], [src] + ask, max_tokens=24000, think_budget=6000)
     save_cost(m, meta['id'], time.time() - t0)
     return CA.parse_json(raw), f'claude-{t}'
 
@@ -224,6 +234,19 @@ def make_card(meta, txt, reader):
             print(f"  {meta['id']}: 리포트 API 몫 상한 — 제미나이로")
     c, who = gemini_read(meta, txt)
     if c:
+        op = c.get('opus') if isinstance(c.get('opus'), dict) else {}
+        if op.get('need') and os.environ.get('CARD_OPUS', '1') == '1':
+            if budget_ok(1.5):
+                try:
+                    c2, who2 = claude_read(meta, txt, 'judge', first=c)
+                    if c2 and c2.get('thesis'):
+                        c2['opus'] = {'need': True, 'why': op.get('why'), 'by': who2, 'first': who}
+                        print(f"  {meta['id']}: 제미나이가 'Opus 함께' 표시 — {str(op.get('why'))[:60]}")
+                        return c2, f'{who}+{who2}'
+                except (Exception, SystemExit) as e:  # noqa: BLE001
+                    print(f"  {meta['id']}: Opus 다시 읽기 실패 {type(e).__name__} — 제미나이 카드로")
+            else:
+                print(f"  {meta['id']}: Opus 표시됐지만 리포트 API 몫 상한 — 제미나이 카드로")
         return c, who
     if budget_ok(0.5):
         try:
@@ -291,16 +314,18 @@ def put_doc(card):
         if not drive.remote()[0]:
             return None
         base = str(card.get('drive') or '')
-        base = base.split('/')[-1] if base and not base.startswith('dup:') and base != 'None' else drive.drive_name(card.get('date'), card.get('broker'), card.get('title'))
+        ok = base and not base.startswith('dup:') and base != 'None'
+        folder = os.path.dirname(base) if ok and '/' in base else drive.PICK_DIR   # 5판: 고른 PDF가 있는 '브리프 선정 리포트' 폴더에 나란히
+        base = base.split('/')[-1] if ok else drive.drive_name(card.get('date'), card.get('broker'), card.get('title'))
         name = os.path.splitext(base)[0] + ' (해설)'
         work = tempfile.mkdtemp(prefix='doc-')
         f = os.path.join(work, name + '.html')
         open(f, 'w', encoding='utf-8').write(doc_html(card))
-        r = drive.rclone(['copyto', f, '@R:' + name + '.html'], extra=['--drive-import-formats', 'html'])
+        r = drive.rclone(['copyto', f, '@R:' + folder + '/' + name + '.html'], extra=['--drive-import-formats', 'html'])
         shutil.rmtree(work, ignore_errors=True)
         if r.returncode != 0:
             print('  해설 문서 올리기 실패', drive.err(r)); return None
-        return name
+        return folder + '/' + name
     except Exception as e:  # noqa: BLE001
         print('  해설 문서 실패', type(e).__name__); return None
 

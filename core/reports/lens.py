@@ -86,6 +86,31 @@ def compact(card):
             'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance')}
 
 
+def deep_today(ledger, cards):
+    """5판(12/9 19:29 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼 브리프에 넣어줘"): 가장 최근 고른 날의 1~2편 카드 → 브리프 Lens 탭 맨 위 '오늘의 인뎁스'.
+    카드에 있는 우리 말·확인된 숫자만(원문 문장 없음). 모델을 부르지 않는다(토큰 0)."""
+    for p in sorted(glob.glob(os.path.join(ledger, 'reports', 'daily10', '20*.json')), reverse=True)[:4]:
+        picks = [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen')]   # 4판 이후(국내·글로벌 판정을 거친) 것만
+        if not picks:
+            continue
+        out = []
+        for r in picks[:2]:
+            c = cards[r['id']]
+            nums = c.get('nums') or []
+            out.append({'id': c['id'], 'src': f"{c.get('broker') or '증권사 미상'} · {c.get('title')}", 'date': c.get('date'), 'pages': c.get('pages'),
+                        'url': c.get('url'), 'thesis': c.get('thesis'), 'why_now': c.get('why_now'), 'stance': c.get('stance'),
+                        'flow': [{'head': f.get('head'), 'body': f.get('body'),
+                                  'nums': [{k: n.get(k) for k in ('what', 'value', 'unit', 'period', 'p')} for n in nums if n.get('id') in (f.get('nums') or [])]}
+                                 for f in (c.get('flow') or [])][:7],
+                        'chain': [x.get('step') for x in (c.get('chain') or [])][:6] if not c.get('flow') else [],
+                        'nums': [{k: n.get(k) for k in ('what', 'value', 'unit', 'period', 'kind', 'p')} for n in nums][:12],
+                        'vs_consensus': c.get('vs_consensus'), 'assumptions': (c.get('assumptions') or [])[:3], 'counter': c.get('counter'),
+                        'us_take': (c.get('us_take') or [])[:4], 'calls': [{k: x.get(k) for k in ('what', 'target', 'by')} for x in (c.get('calls') or [])][:4],
+                        'reader': 'Opus 함께' if '+' in str(c.get('reader') or '') else '제미나이' if 'gemini' in str(c.get('reader') or '') else 'Claude'})
+        return {'date': jload(p, {}).get('date'), 'updated': NOW.isoformat(timespec='minutes'), 'items': out}
+    return {'date': TODAY, 'updated': NOW.isoformat(timespec='minutes'), 'items': []}
+
+
 def load_cards(ledger, days):
     cut = (NOW - dt.timedelta(days=days)).strftime('%Y-%m-%d')
     out = {}
@@ -187,6 +212,12 @@ def main():
     new = {k: v for k, v in cards.items() if str(v.get('made_at', '')) > led.get('last_card_at', '')}
     if a.check:
         sys.exit(0 if not new else 1)
+    try:   # 5판: 오늘의 인뎁스(1~2편) — 장부 판단과 따로, 모델 없이 먼저 써 둔다
+        dp = deep_today(a.ledger, cards)
+        jsave(os.path.join(a.hub, 'core', 'brief', 'lens', 'deep.json'), dp)
+        print(f"오늘의 인뎁스 {len(dp['items'])}편({dp.get('date')})")
+    except Exception as e:  # noqa: BLE001
+        print('인뎁스 쓰기 실패', type(e).__name__)
     if not new and not a.force:
         print('새 카드 없음 — 장부 그대로'); return
     old = {k: v for k, v in cards.items() if k not in new}

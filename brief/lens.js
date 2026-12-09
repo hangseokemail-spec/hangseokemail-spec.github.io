@@ -1,5 +1,6 @@
 /* 석스 브리프 Lens 탭 — 리포트를 이어 만든 '세상을 보는 논리' (2026-12-08 석스님 19:01·19:05, 주문 O-hq-리포트10)
    자료: ../core/brief/lens/latest.json (서버 report-lens — core/reports/lens.py가 매일 밤 고침). 판(08:30)과 따로 갱신된다.
+   12/9 19:29 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼 브리프에 넣어줘" — 맨 위 '오늘의 인뎁스'(../core/brief/lens/deep.json, lens.py deep_today: 카드의 우리 말·확인된 숫자만).
    칸: 오늘 한 줄 · 논리(주장 크게·근거 사슬·반대 근거) · 갈리는 해석 · 시기별로 확인할 것 · 한 편만 말하는 것 · 참고문헌(접힘, 본문엔 [n]만). 12/8 21:10 석스님: 메시지 전달이 먼저. 숫자는 리포트에서 확인한 값만. */
 (function () {
   // 참고문헌: 화면에 처음 나온 순서대로 리포트에 번호를 매긴다 — 본문엔 [1] 숫자만
@@ -64,13 +65,37 @@
     return `<article data-g class="ln-c"><h3>${tx(c.phenomenon)}</h3><div class="ln-sides">${side(c.a, 'a')}${side(c.b, 'b')}</div>
       ${c.decides ? `<p class="ln-decide"><b>판가름</b>${tx(c.decides)}</p>` : ''}</article>`;
   }
+  // 오늘의 인뎁스 — 리포트 한 편을 처음부터 끝까지 따라가는 해설(1~2편)
+  const numv = n => `${esc(n.value)}${n.unit ? ' ' + esc(n.unit) : ''}`;
+  const numl = ns => (ns || []).length ? `<span class="ln-dnums">${ns.map(n => `${esc(n.what)} <b class="num">${numv(n)}</b>${n.period ? `(${esc(n.period)})` : ''}`).join(' · ')}</span>` : '';
+  function deepOne(d) {
+    const ref = cite([{card: d.id, src: d.src, date: d.date, url: d.url}]);
+    const flow = (d.flow || []).length ? `<ol class="ln-dflow">${d.flow.map(f => `<li><b>${tx(f.head)}</b><p>${tx(f.body)}</p>${numl(f.nums)}</li>`).join('')}</ol>`
+      : (d.chain || []).length ? `<ol class="ln-chain">${d.chain.map(x => `<li>${tx(x)}</li>`).join('')}</ol>` : '';
+    const ut = (d.us_take || []).length ? `<div class="ln-dsub"><b>미국 주식으로 옮기면</b><ul>${d.us_take.map(x => `<li><b>${tx(x.who)}</b> — ${tx(x.so)}${x.watch ? ` <span class="ln-thr">볼 것: ${tx(x.watch)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
+    const nums = (d.nums || []).length ? `<details class="ln-dsub"><summary>확인한 숫자 ${d.nums.length}개</summary><ul>${d.nums.map(n => `<li>${esc(n.what)} <b class="num">${numv(n)}</b> ${n.period ? esc(n.period) : ''}${n.p ? ` · p.${esc(n.p)}` : ''}</li>`).join('')}</ul></details>` : '';
+    const asm = (d.assumptions || []).length ? `<div class="ln-dsub"><b>깔고 있는 전제</b><ul>${d.assumptions.map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>` : '';
+    return `<article data-g class="ln-t ln-deep">
+      <header><span class="ln-name">${esc(String(d.src || '').split(' · ').slice(1).join(' · ') || d.src)}</span><span class="ln-st" style="background:none;color:var(--mute)">${esc(String(d.src || '').split(' · ')[0])} · ${esc(d.pages || '')}쪽 · ${esc(d.reader || '')}</span></header>
+      <p class="ln-claim">${tx(d.thesis)}${ref}</p>
+      ${d.why_now ? `<p class="ln-about" style="font-size:14px;color:var(--mute);margin:4px 0 10px">왜 지금 — ${tx(d.why_now)}</p>` : ''}
+      ${flow}
+      ${d.vs_consensus ? `<div class="ln-dsub"><b>시장 생각과 다른 점</b><p>${tx(d.vs_consensus)}</p></div>` : ''}
+      ${asm}${ut}
+      ${d.counter ? `<div class="ln-counter"><b>틀리려면</b><ul>${sents(d.counter).map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>` : ''}
+      ${nums}
+    </article>`;
+  }
   async function show(el) {
-    let L = null;
+    let L = null, DP = null;
     try { const r = await fetch('../core/brief/lens/latest.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) L = await r.json(); } catch (e) {}
-    if (!L || !(L.theses || []).length && !(L.conflicts || []).length) {
+    try { const r = await fetch('../core/brief/lens/deep.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) DP = await r.json(); } catch (e) {}
+    const hasDeep = DP && (DP.items || []).length;
+    if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep) {
       el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
       return;
     }
+    L = L || {theses: [], conflicts: [], seeds: []};
     REF = []; RIX = {};
     NAMES = {}; [...(L.theses || []), ...(L.conflicts || [])].forEach(x => { if (x.id) NAMES[x.id] = x.name || x.phenomenon || ''; });
     // 낯선 말 풀이: 그날 리포트에서 나온 말(terms)을 공용 풀이에 더한다 — 누르면 설명
@@ -87,9 +112,11 @@
     const us = String(L.updated || ''), ut = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(us) ? new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(us) ? us : us + '+09:00') : null;   // 오프셋 없으면 한국 시각으로 봄
     const kp = ut && !isNaN(ut) ? Object.fromEntries(new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(ut).map(x => [x.type, x.value])) : null;
     const upd = kp ? `${kp.month}월 ${kp.day}일(${kp.weekday}) ${kp.hour}:${kp.minute} 갱신(한국 시각)` : `${esc(L.date || '')} 갱신`;
+    const dp = hasDeep ? `<h2 class="sec">오늘의 인뎁스${DP.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${esc(String(DP.date).slice(5).replace('-', '/'))} 고른 리포트</small>` : ''}</h2><p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">하루 한두 편만 골라 끝까지 읽고, 리포트의 논리를 처음부터 따라갑니다. 숫자는 원문과 대조한 값만.</p>${DP.items.map(deepOne).join('')}` : '';
     el.innerHTML = `<p class="dateline"><b>${upd}</b></p>
+      ${dp}
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
-      <h2 class="sec">논리</h2>${th}
+      ${th ? `<h2 class="sec">논리</h2>${th}` : ''}
       ${cf ? `<h2 class="sec">갈리는 해석</h2>${cf}` : ''}
       ${timeline(sorted)}
       ${sd ? `<h2 class="sec">한 편만 말하는 것</h2><ul data-g class="ln-seeds">${sd}</ul>` : ''}

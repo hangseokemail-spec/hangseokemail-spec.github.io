@@ -1200,3 +1200,11 @@ main{overflow-wrap:break-word}
 .ln-barn{font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
 .ln-barn b{color:var(--ink)}
 @media (max-width:640px){.ln-barw{margin-left:0}}
+/* 오늘의 인뎁스(12/9 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼") */
+.ln-deep .ln-name{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:-.02em}
+.ln-dflow{margin:10px 0 4px;padding-left:22px}.ln-dflow li{margin:12px 0}
+.ln-dflow li>b{font-size:15.5px}.ln-dflow li p{margin:4px 0 2px;line-height:1.72;font-size:15px}
+.ln-dnums{display:block;font-size:13px;color:var(--mute);line-height:1.6}
+.ln-dsub{font-size:14.5px;margin:12px 0 0}.ln-dsub>b,.ln-dsub>summary{font-weight:700}
+.ln-dsub p{margin:4px 0;line-height:1.65}.ln-dsub ul{margin:4px 0;padding-left:20px}.ln-dsub li{margin:4px 0;line-height:1.6}
+.ln-dsub summary{cursor:pointer}

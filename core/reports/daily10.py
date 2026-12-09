@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """하루 1~4편 — 20쪽 이상, 미국·글로벌을 설명하는 리포트만 받는다(주문 O-hq-리포트10, 2026-12-08 19:01 석스님 · 4판 12/9 19:13).
 
+  5판(12/9 19:29·19:30 석스님): "리포트는 사실 하루에 1개 읽는것도 어려운데.. 2개 보는것도 대단" → 하루 1~2편(둘째 편은 깊이 4↑일 때만).
+   "탈락한거는 바로 다른 폴더로 옮기고.. 남아 있는건 앞으로 읽어야 할것,, 선정되지 않은것들만 남게 해줘. 나도 가끔씩 들어가서 볼 수 있게"
+   → 리포트함 바로 아래 = 선별 통과·아직 안 고른 대기열만 / 고른 것 = '브리프 선정 리포트' 폴더(해설 문서 옆에) / 국내용·얕음·기한 지남 = '탈락' 폴더.
   4판(12/9 19:13 석스님): "리포트를 하루 10개까지 하지 말고.. 1~4개 정도까지만 확인하고.. 모으는 단계에서 이거 국내용인지 글로벌 용인지
    파악해서 국내용이면 아예 모으지 마.. 아깝게 쓰지도 못하는데 낭비하는건 싫으니까 그걸 최소화 … 그만큼 선별을 잘해서 리포트함에 넣어주고"
    → 상한 4편(질 문턱을 못 넘으면 1~3편), 모으는 단계 1차 선별 = 코드 거르기(토큰 0) + 앞 3쪽만 보는 국내·글로벌 판정(work 등급, 한 편 약 3천 토큰,
@@ -26,7 +29,7 @@
      조건을 넘지 못한 원문은 지운다(서버 임시 폴더만 — 리포트함·반영완료에서는 아무것도 지우지 않음).
 공개 저장소에는 아무것도 쓰지 않는다(제목·증권사도 비공개 원장에만 — 공개 Lens 파일은 lens.py가 우리 말로 따로 만든다).
 """
-import argparse, asyncio, datetime as dt, gzip, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import argparse, asyncio, datetime as dt, glob, gzip, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))   # 이 파일이 든 허브(비용 기록·공개 Lens를 같은 저장소에 커밋)
@@ -396,8 +399,9 @@ def choose(cands, n, recent=None):
         by_b[b] = by_b.get(b, 0) + 1
         by_a[c['axis']] = by_a.get(c['axis'], 0) + 1
 
-    n_axis = round(n * AXIS_N / 10)
-    for quota, k in (('axis', n_axis), ('other', n - n_axis)):
+    n_axis = round(n * AXIS_N / 10) if n > 2 else 0   # 5판: 2편 이하면 축 몫 없이 질 순서(다양성은 증권사 가산만)
+    quotas = (('axis', n_axis), ('other', n - n_axis)) if n > 2 else ()
+    for quota, k in quotas:
         for c in cands:
             if sum(1 for p in picks if (p['axis'] != 'other') == (quota == 'axis')) >= k:
                 break
@@ -406,6 +410,9 @@ def choose(cands, n, recent=None):
     for c in cands:   # 한쪽이 모자라면 다른 쪽으로 채움
         if len(picks) >= n:
             break
+        # 5판: 둘째 편부터는 깊이 한 단계 더(4↑) — "2개 보는것도 대단"
+        if picks and ((c.get('screen') or {}).get('depth') or 0) < DEPTH_MIN + 1:
+            continue
         if can(c, None):
             take(c)
     return picks
@@ -419,7 +426,7 @@ def pick_id(c):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', default='.')
-    ap.add_argument('--n', type=int, default=4)   # 4판: 하루 최대 4편(질 문턱 못 넘으면 1~3)
+    ap.add_argument('--n', type=int, default=2)   # 5판: 하루 1~2편
     ap.add_argument('--days', type=int, default=2)
     ap.add_argument('--no-naver', action='store_true')
     ap.add_argument('--no-hk', action='store_true')
@@ -444,10 +451,15 @@ def main():
     tmp = tempfile.mkdtemp(prefix='pick-')
     cands = {}
 
+    rejected = []   # 5판: 20쪽↑인데 떨어진 것 → 드라이브 '탈락' 폴더(석스님이 가끔 들어가 볼 수 있게)
+
     def add(c, keep_file):
         c['same'] = same_key(c.get('broker'), c.get('title'))
         if c['key'] in st['picked'] or c['same'] in picked_same:
             return
+        if not c.get('ok') and (c.get('pages') or 0) >= MIN_PAGES and c.get('path'):
+            c.setdefault('why', '국내용' if c.get('kr', 0) >= c.get('us', 0) else '미국 비중 낮음' if c.get('us', 0) < US_MIN else '정기물' if c.get('periodic') else '조건 미달')
+            rejected.append(c)
         if c.get('ok'):
             c['keep_file'] = keep_file
             old = cands.get(c['same'])
@@ -499,8 +511,8 @@ def main():
         else:
             print(f"  국내용·얕음 버림: {c.get('broker')} {str(c.get('title'))[:40]} — {c['screen'].get('why')}")
             cands.pop(c['same'], None)
-            if not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
-                os.remove(c['path'])
+            c['why'] = '판정: ' + str(c['screen'].get('why') or '')[:80]
+            rejected.append(c)
     for c in cands.values():
         c.pop('_head', None)
     print(f"1차 선별: 판정 {n_scr}편 · 통과 {n_pass}편")
@@ -526,10 +538,14 @@ def main():
         os.makedirs(os.path.dirname(tp), exist_ok=True)
         open(tp, 'w', encoding='utf-8').write(txt)
         dname = c.get('drive')
-        if box is not None and not (dname and not str(dname).startswith('dup:') and str(dname) not in ('None', '')):
+        if box is not None:   # 5판: 고른 것은 '브리프 선정 리포트' 폴더로 — 대기열에서 리포트함에 올라가 있던 것은 옮기고, 없으면 그 폴더에 올림
             try:
-                dname = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '하루 10편',
-                                key=c['key'], meta={'broker': c.get('broker', ''), 'pages': c['pages'], 'us': c['us'], 'pick': pid})
+                if dname and not str(dname).startswith('dup:') and str(dname) not in ('None', '') and '/' not in str(dname):
+                    dname = drive.move_in_box(a.ledger, str(dname), drive.PICK_DIR) or dname
+                elif not dname or str(dname).startswith('dup:') or str(dname) in ('None', ''):
+                    dname = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '하루 1~2편',
+                                    key=c['key'], meta={'broker': c.get('broker', ''), 'pages': c['pages'], 'us': c['us'], 'pick': pid},
+                                    folder=drive.PICK_DIR) or dname
             except Exception as e:  # noqa: BLE001
                 print('리포트함 올리기 실패', pid, type(e).__name__)
         row = {'id': pid, 'key': c['key'], 'same': c['same'], 'title': c.get('title'), 'broker': c.get('broker'), 'date': c.get('date'),
@@ -543,6 +559,40 @@ def main():
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
             st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'drive', 'ok', 'screen')}
+    # 5판 드라이브 정리 — 리포트함 바로 아래 = 앞으로 읽을 것(대기열)만
+    if box is not None:
+        for k, c in st['pool'].items():   # 대기열은 리포트함 바로 아래에(석스님이 보고 직접 고를 수도)
+            dn = str(c.get('drive') or '')
+            if not dn or dn.startswith('dup:') or dn == 'None':
+                try:
+                    c['drive'] = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '대기열',
+                                         key=k, meta={'broker': c.get('broker', ''), 'pages': c.get('pages'), 'us': c.get('us')}) or c.get('drive')
+                except Exception as e:  # noqa: BLE001
+                    print('대기열 올리기 실패', k, type(e).__name__)
+        n_drop = 0
+        for c in rejected:   # 떨어진 것은 '탈락' 폴더로(리포트함에 있던 것은 옮기고, 아니면 올림)
+            dn = str(c.get('drive') or '')
+            try:
+                if dn and not dn.startswith('dup:') and dn != 'None' and '/' not in dn:
+                    ok = drive.move_in_box(a.ledger, dn, drive.DROP_DIR)
+                elif c.get('path') and os.path.exists(c['path']):
+                    ok = box.put(c['path'], drive.drive_name(c.get('date'), c.get('broker'), c.get('title')), '탈락', key=c.get('key'),
+                                 meta={'why': c.get('why'), 'pages': c.get('pages'), 'us': c.get('us'), 'kr': c.get('kr')}, folder=drive.DROP_DIR)
+                else:
+                    ok = None
+                n_drop += 1 if ok else 0
+            except Exception as e:  # noqa: BLE001
+                print('탈락 옮기기 실패', c.get('key'), type(e).__name__)
+        keep = {str(c.get('drive')) for c in st['pool'].values() if c.get('drive')}
+        picked_names = set()
+        for dp in glob.glob(os.path.join(D, '20*.json')):
+            picked_names |= {str(r.get('drive')) for r in jload(dp, {}).get('picks', []) if r.get('drive') and '/' not in str(r.get('drive'))}
+        picked_names |= {str(r.get('drive')) for r in out if r.get('drive')}
+        n_tidy = drive.tidy_root(a.ledger, keep, picked_names)
+        print(f'드라이브: 탈락 {n_drop}편 · 지난 것 정리(탈락으로) {n_tidy}편 · 리포트함에 남은 대기열 {len(keep)}편')
+    for c in rejected:   # 서버 임시 원문 정리(드라이브에는 남김)
+        if not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
+            os.remove(c['path'])
     cut = (NOW - dt.timedelta(days=SEEN_DAYS)).strftime('%Y-%m-%d')
     st['seen'] = {k: v for k, v in st['seen'].items() if v.get('at', '') >= cut}
     st['updated'] = NOW.isoformat(timespec='minutes')
