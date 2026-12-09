@@ -42,4 +42,4 @@
 - 켜지면 기우는 시나리오는 lines.py `TOWARD`(B 초안) — lines.json 고리에 `toward`를 적으면 그것이 우선. 판 기울기식은 `tilt_rule`(`frame_score.py` `line(L-…)` 문법, 켜짐=1).
 - 채점: 켜진 채 `lag`가 지나면 주 1회 `to`(lines.py `TARGET`)가 기대 방향으로 갔나 → `hit{n,ok,rate}`, 6주 연속 반대면 `쉼`(91일).
 - 빠른 트랙 시험: 사전등록 `core/factors/scout/20261209-고리-사전등록.md`, 서버 한 번 `lines-test-20261209` → `20261209-고리-결과.json` → status `test` 칸.
-- 글 자리: 브리프 편집장 `core/brief/RUN-judge.md` 1절 · 석코노미 `core/seokonomy/PLAN.md` 1절(`lines.py week`) · 결정판 `core/fusion/README.md` 4-1 (마).
+- 글 자리: **보류(12/9 16:17 석스님 '화면은 그대로, 내부 로직만, 1달 동결 측정' — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감)**. RUN-judge·석코노미 PLAN·결정판 (마) 줄은 되돌림. 내부 계산(lines-daily)만 돎.
