@@ -1,0 +1,43 @@
+{
+ "id": "20261209-190417-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-190417-so-code",
+ "model": "gemini-3.1-pro-preview",
+ "route": "api(CLI 안 됨: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-09T19:14:35+09:00",
+ "finished": "2026-12-09T19:15:50+09:00",
+ "grounding": [],
+ "queries": [],
+ "result": {
+  "summary": "전반적인 로직과 날짜 계산은 훌륭하나, API 응답 파싱 시의 조용한 실패 가능성과 파일 리소스 누수 등 몇 가지 잠재적 버그가 있습니다.",
+  "items": [
+   {
+    "where": "core/data/feed_industry.py, vast() 함수 내 for o in ... 부분",
+    "issue": "feed.get()이 JSON을 자동 파싱하지 않고 문자열을 반환할 경우, isinstance(d, dict)가 False가 되어 빈 리스트를 순회하게 되고 결과적으로 오퍼 0개로 조용히 실패할 수 있습니다.",
+    "suggest": "feed.get()의 반환값이 문자열일 경우를 대비해, isinstance(d, str)이면 d = _json.loads(d)로 파싱하는 로직을 추가하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/thesis/memory_srv.py, contract_req() 함수 내 json.dump() 부분",
+    "issue": "open()으로 연 파일 객체를 명시적으로 닫지 않아 파일 디스크립터 누수가 발생할 수 있습니다.",
+    "suggest": "with open(path, 'w', encoding='utf-8') as f:\n    json.dump(req, f, ensure_ascii=False, indent=1)\n와 같이 컨텍스트 매니저를 사용하세요.",
+    "severity": "low",
+    "confidence": 100
+   },
+   {
+    "where": "core/data/feed_industry.py, vast() 함수 내 url 생성 부분",
+    "issue": "urllib.parse.quote를 사용하고 있으나, 파일 상단에 import urllib.parse가 선언되어 있지 않다면 NameError가 발생하여 해당 수집이 실패합니다.",
+    "suggest": "파일 상단에 import urllib.parse가 포함되어 있는지 확인하고, 없다면 추가하세요.",
+    "severity": "mid",
+    "confidence": 80
+   }
+  ]
+ }
+}
