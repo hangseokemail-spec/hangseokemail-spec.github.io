@@ -19,6 +19,20 @@ METRICS = tuple(f'M{i}' for i in range(1, 10))
 _DEFAULT = {'brief': {'impact': 0.5, 'preempt': 0.5, 'quiet_top3_min': 1}, 'seokonomy': {'impact': 0.3, 'preempt': 0.7}}
 
 
+def _doc():
+    try:
+        with open(PATH, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def applies(pub, date):
+    """그 판 날짜(YYYY-MM-DD)에 새 순서를 실제로 쓰나 — imp_weights.json apply_from(브리프 12/11, 석코노미 12/12). 날짜 없으면 참."""
+    start = (_doc().get('apply_from') or {}).get(pub)
+    return not (start and date and str(date)[:10] < start)
+
+
 def load(pub):
     if pub not in PUBS:
         raise ValueError(f'발행물은 {PUBS} 중 하나: {pub}')
@@ -37,9 +51,9 @@ def imp_of(card):
     return float(v) if isinstance(v, (int, float)) else None
 
 
-def blend(pub, old, I):
-    """old = score+파급력, I = 선점 중요도. I가 None이면 old 그대로(옛 순서)."""
-    if I is None:
+def blend(pub, old, I, date=None):
+    """old = score+파급력, I = 선점 중요도. I가 None이거나 apply_from 전이면 old 그대로(옛 순서 — I는 그림자로만)."""
+    if I is None or not applies(pub, date):
         return old
     w = load(pub)
     return round(w['impact'] * min(100.0, old) + w['preempt'] * I, 3)
@@ -67,6 +81,9 @@ def selftest():
     hi_impact, hi_pre = (90, 40), (50, 80)
     assert blend('brief', *hi_impact) == blend('brief', *hi_pre) == 65.0  # 일간지 5:5 — 둘이 같음
     assert blend('seokonomy', *hi_pre) > blend('seokonomy', *hi_impact)
+    assert blend('brief', 120, 80, date='2026-12-10') == 120    # 적용 전날 — 옛 순서
+    assert blend('brief', 120, 80, date='2026-12-11') == 90.0
+    assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
     d = metrics_doc('2026-12-09', brief={'M1': 0.1})
     assert set(d) == {'date', 'brief', 'seokonomy'} and d['brief']['M1'] == 0.1 and d['seokonomy']['M9'] is None
     print('imp_weights selftest 통과')
