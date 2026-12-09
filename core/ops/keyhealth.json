@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-08T20:29:49+09:00",
+ "checked_at": "2026-12-09T20:07:03+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -20,7 +20,7 @@
   },
   "DATA_GO_KR_KEY": {
    "status": "ok",
-   "why": "관세청 ok · 증권상품시세 bad"
+   "why": "관세청 ok · 증권상품시세 err"
   },
   "EQUIBLES_KEY": {
    "status": "ok"
@@ -55,8 +55,7 @@
    "status": "ok"
   },
   "NAVER": {
-   "status": "skip",
-   "why": "네이버 검색 상한·예산 — keyhealth 하루 예산 2"
+   "status": "ok"
   },
   "ONESIGNAL_KEY": {
    "status": "skip",
