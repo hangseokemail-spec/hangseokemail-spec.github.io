@@ -1,0 +1,119 @@
+{
+ "id": "20261209-brainreh-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261209-brainreh-so-code",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini",
+ "started": "2026-12-09T18:42:58+09:00",
+ "finished": "2026-12-09T18:46:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "장부 읽기 전용 격리와 기본 자가시험 구조는 깔끔하지만, 1단계 리허설에서 선정 시각 이후 카드가 걸러지지 않고 공개 허브에 정제되지 않은 텍스트가 쓰일 수 있으며, 3단계 누수 검사·conf 검사·triage·석코노미·비상 모의에서 실패가 조용히 통과로 넘어가는 구멍이 여러 곳 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — run_day() 1단계",
+    "issue": "3단계 leak_test()는 known_at/made_at이 cut_dt 이후인 카드를 '선정 뒤 카드'로 제외하지만, 1단계(attach_cut_imp, BS.slate)는 am.json 전체를 필터 없이 그대로 넣는다. 06:00 이후 생성된 카드가 그림자 판에 뽑혀 실제 판 비교가 오염된다.",
+    "suggest": "1단계에서 `iso = cut_dt.isoformat(timespec='minutes')` 기준으로 `not IM._after(c.get('known_at') or c.get('made_at'), iso)`인 카드만 `cards`로 넘기고 제외 건수를 기록한다. `leak_test()`에는 원본 `am`을 그대로 넘긴다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — run_day(), front_of(), checks_on(), cmd_run(), emergency_sim()",
+    "issue": "비공개 장부 자료를 읽어 공개 허브(`core/brief/rehearsal/brain/`, `core/signal/hq/inbox/`)에 커밋하는 구조인데, `slot_public()`·`rank_md()` 밖의 출력 경로가 정제되지 않았다. (1) `slate.json`·`rank.md`에 `new.get('fixes')`와 `new.get('shadow')`가 원문 그대로 들어가고, (2) `front_of()`가 `short_title()` 대신 원본 `s.get('title')`을 `rules.run()`에 넘겨 비공개(리포트·녹취·taint) 제목이 실패 메시지에 섞여 `요약.md`·`result.json`·편지로 나갈 수 있으며, (3) 예외 시 `traceback.format_exc()`와 `emergency_sim`의 stdout/stderr 원문이 공개 파일에 그대로 저장된다.",
+    "suggest": "`front_of()`에 `cmap`·`ed_titles`를 넘겨 `short_title()`만 쓰거나 `rules.run()` 메시지에서 제목을 카드 id로 치환하고, `fixes`·`shadow`는 id·숫자·사유 코드만 화이트리스트로 추려 저장한다. `result.json`의 `trace`와 `emergency_sim` 출력도 공개 커밋용으로는 예외 타입·종료코드·구조화된 판정 요약만 남긴다.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — leak_test(), run_day() 3단계",
+    "issue": "3단계 통과 여부가 `not lk['bugs']`만 본다. 모든 카드가 `after_cut`이거나 `card_key`가 없어 `checked == 0`이어도 통과로 찍히고, `IM.compute_one()`이 양쪽 모두에서 예외/오류(`err` 반환, TERMS 전부 `None`)를 내도 차이가 없어 통과로 처리된다.",
+    "suggest": "`leak_test()`에서 `err`가 있는 카드 수와 `I is not None`인 계산 성공 건수(`scored`)를 함께 집계하고, `checked == 0` 또는 `scored == 0`이면 3단계를 실패로 판정한다(이 경우 `letter()`의 `s['3']['bugs'][0]` 접근도 `if s['3']['bugs']:`로 가드).",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — cut_ctx()",
+    "issue": "(1) `news()`가 `e.get('known_at') or e.get('day')`를 `IM._after(..., iso)`로 비교하는데, 시각 없이 날짜(`YYYY-MM-DD`)만 있는 당일 보도는 `YYYY-MM-DDT06:00+09:00`보다 앞선 것으로 취급되어 선정 뒤 당일 보도가 새어 들어올 수 있다(`eps`·`series`는 `< cd`로 엄격히 자른 것과 불일치). `known_at`/`made_at`이 둘 다 없는 항목도 통과한다. (2) `news`만 `if base._news else None`이고 `closes`·`eps`·`history`·`series`는 `base._*`가 `None`이어도 빈 리스트를 돌려주는 래퍼를 넘겨 `full`과 `cut`의 동작이 달라질 수 있다.",
+    "suggest": "보도 항목에 `known_at`이 없고 `day`만 있으면 `str(e['day'])[:10] < cd`로 자르고, `closes`·`eps`·`history`·`series`도 `base._*`가 `None`이면 `None`을 그대로 넘긴다.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — cut_ctx(), day_inputs(), core/b/results/20261210/뇌로직-리허설.md",
+    "issue": "`cut_ctx()`가 `hot_thr=set(base.hot_thr)`를 자르지 않고 그대로 복사하고, `day_inputs()`도 현재 시점의 `digest/threads/ledger.json`을 그대로 읽어 1단계 `BS.slate()`에 넘긴다. 미래 스레드 상태가 `cut`과 `full` 양쪽에 동일하게 들어가 3단계 누수 검사가 이를 잡지 못하며, 문서의 한계 목록에도 빠져 있다.",
+    "suggest": "`hot_thr`과 `ledger.json`을 `cut_dt` 기준으로 시점 필터링할 수 있으면 필터링하고, 당장 어렵다면 문서와 `요약.md`의 한계 항목에 `hot_thr`·`ledger.json` 미절단을 명시한다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — checks_on(), front_of()",
+    "issue": "독스트링은 `rules.run(겹침·섹터·conf)`를 검사한다고 적어 놓고, 실제 코드는 `'conf' not in str(m)`으로 `conf` 실패를 `notes`에도 남기지 않고 조용히 버린다(부분 문자열 매칭이라 `conflict`·`confirm` 같은 다른 실패도 가릴 수 있음). 또한 `ok, msgs = BS.check(new, need_off)`에서 반환값 `ok`를 확인하지 않는다.",
+    "suggest": "`front_of()`에서 `cmap`을 참조해 카드의 실제 `conf` 값을 채운 뒤 `conf` 문자열 필터를 제거하거나, 의도적 제외라면 독스트링에서 빼고 정확한 규칙명으로만 제외한 뒤 `notes`에 기록한다. `if not ok and not msgs:`도 `fails`에 추가한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — letter()",
+    "issue": "`letter()`가 1·2·3단계 실패만 `fails`에 모아, `4real`(실자료 결정성), 가짜 경계 시험(`bt`), 비상 모의(`em`)가 실패·미실행이어도 `## 막힌 것과 대안`에 `- 없음`이라고 적힌다.",
+    "suggest": "`letter()`에 `bt`와 `em`을 넘겨 `4real` 실패, `bt`의 실패 항목, `em`의 미실행·실패 사유를 모두 `fails`에 포함한다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — seokonomy_rank(), cmd_run(), selftest()",
+    "issue": "(1) `seokonomy_rank()`에서 하루 미채점 카드가 400장을 넘으면(`len(miss) <= 400`) 경고나 결과 표시 없이 그날 계산 전체를 건너뛰어 `new_top`이 옛 점수로 폴백되며, `IM.compute` 예외도 stderr에만 찍고 결과 dict에 남기지 않는다. (2) 7일 각각 `IM.server_ctx(d)`를 새로 열어 메모리·디스크 I/O가 커지고, `pm.json` 카드까지 `06:00` 컷 맥락으로 채점한다. (3) `selftest()`에서 `seokonomy_rank()`가 한 번도 실행되지 않는다.",
+    "suggest": "400장 초과 건너뜀·예외 발생 날짜를 `seok['skipped_days']`·`seok['errors']`에 명시하고, 상한이 필요하면 청크 분할 계산하거나 건너뛴 경우 `ok: False`로 표시한다. `pm.json`은 당일 오후 시각(예: 18:00) 또는 카드 `known_at` 기준으로 자르고, `selftest()`에 주간 가짜 카드로 `seokonomy_rank()` 호출을 추가한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — triage_run(), run_day(), selftest()",
+    "issue": "(1) `triage_run()`이 예외로 실패(`ran: False`)해도 1단계 `ok`와 `verdict`, `letter()`에 전혀 반영되지 않아 조용히 묻힌다. (2) `'count_same': len(a) == len(b) or (len(a) <= triage.TOPIC_MAX and len(b) <= triage.TOPIC_MAX)`는 토픽 수가 `TOPIC_MAX` 이하이기만 하면 `new` 0건·`old` 20건이어도 `True`가 된다. (3) `selftest()`가 `cls*.tsv`를 만들지 않아 `triage_run()` 본문이 검증되지 않는다.",
+    "suggest": "분류 파일 부재가 아닌 런타임 예외는 `요약.md`와 `letter()`에 경고·실패로 올리고, `count_same`은 `len(a) == len(b)`와 상한 준수(`0 < len(a) <= triage.TOPIC_MAX`)를 분리한다. `selftest()`에 최소 `cls*.tsv` 샘플을 넣어 `triage_run()` 경로를 실제로 실행한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — day_inputs(), attach_cut_imp(), run_day()",
+    "issue": "(1) `day_inputs()`의 `c not in am`은 전체 dict 동등 비교라 같은 `event_id`라도 필드 하나만 다르면 `recent`에 남는다. (2) `run_day()`가 `cards + rc` 순서로 `cmap`을 만들고 `checks_on()`에 넘겨, 중복 id가 있으면 과거 카드(`rc`)가 오늘 카드(`cards`)를 덮어쓴다. `cmap`이 `event_id`만 키로 써 `id`만 있는 카드는 누락된다. (3) `attach_cut_imp()`의 `for i in range(1, 4): past.update(...)`도 더 오래된 날(3일 전)이 어제(1일 전) 값을 덮어쓰는 순서다.",
+    "suggest": "`day_inputs()`는 `IM.card_key(c)` 집합으로 중복 제거하고, `cmap`·`checks_on`은 `rc + cards` 순서(오늘 우선)와 `c.get('event_id') or c.get('id')` 키를 사용한다. `attach_cut_imp()` 루프는 `range(3, 0, -1)`로 바꿔 최신 날짜가 우선하도록 한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — cmd_run() 및 상단 import",
+    "issue": "`os.environ.setdefault('LEDGER_DIR', ledger)`는 실행 환경에 `LEDGER_DIR`가 이미 다른 경로(또는 빈 문자열)로 설정돼 있으면 덮어쓰지 않아, `day_inputs()`와 `IM.server_ctx()`가 서로 다른 장부를 읽을 수 있다. 또한 `brief_select`·`importance`가 최상단에서 import되므로 import 시점에 `LEDGER_DIR`을 읽어 상수화하는 코드가 있다면 `cmd_run()`의 설정이 늦다.",
+    "suggest": "`os.environ['LEDGER_DIR'] = os.path.abspath(ledger)`로 강제 지정하고, `importance`/`brief_select`가 import 시점에 `LEDGER_DIR`을 읽는다면 `cmd_run()`에서 환경변수를 설정한 뒤 import하거나 `server_ctx`에 `ledger` 인자를 명시적으로 넘긴다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — emergency_sim(), cmd_run(), summary_md()",
+    "issue": "(1) `emergency_sim()`이 `ok`를 `r.returncode == 0`만으로 판단해, `brain_metrics.py simulate`가 종료코드 0으로 `{\"ok\": false}` 같은 실패 JSON을 출력해도 5단계가 통과로 판정된다. (2) `--dates`가 비어 `reps == []`이면 `summary_md()`의 `all(... for r in reps)`가 전부 `True`가 되어 실제 판을 하나도 돌리지 않고 2·3·4단계가 통과한다.",
+    "suggest": "`emergency_sim()`에서 파싱된 `doc`이 dict이고 `'ok'`(또는 `'pass'`) 키가 있으면 `r.returncode == 0 and bool(doc['ok'])`로 판정한다. `cmd_run()` 초입에서 `if not dates:`이면 오류 코드 2로 종료한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — rank_md()",
+    "issue": "`seokonomy_rank()`는 `imp_weights.blend(..., date=None)`으로 날짜 게이트를 명시 해제했지만, `rank_md()`는 `BS.imp_weights.blend('brief', ...)`를 `date` 없이 호출한다. `blend()`가 기본 날짜로 적용일(12/11)을 검사하는 구조라면 12/9·12/10 리허설의 '새 rank' 열에 옛 점수가 찍힐 수 있다. 또한 표 셀(`ta`, `tb`, `why`, `title`)의 `|`·줄바꿈이 이스케이프되지 않아 마크다운 표가 깨질 수 있다.",
+    "suggest": "`rank_md()`에서도 `imp_weights.blend('brief', ..., date=None)`을 명시하고(들어온 카드는 `s.get('rank_score')` 사용), 표 셀 출력 전에 `\\n`→공백, `|`→`\\|`로 치환한다.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/brief/tools/brain_rehearsal.py — last_close()",
+    "issue": "`ZoneInfo('America/New_York')` 로드 실패 시 예외를 삼키고 `UTC-5`(표준시)로 고정 폴백한다. 12월에는 맞지만 서머타임(EDT, UTC-4) 기간에 `tzdata`가 없는 환경에서는 마감 시각이 1시간 어긋나 하루 치 시세 경계가 조용히 틀어진다.",
+    "suggest": "`ZoneInfo` 실패 시 stderr에 경고를 남기거나(또는 결과 메타에 기록), 서버 필수 의존성으로 보고 명시적 오류를 낸다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
