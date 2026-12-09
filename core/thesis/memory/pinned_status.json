@@ -1,0 +1,29 @@
+{
+ "asof": "2026-12-09",
+ "items": {
+  "P-credit": {
+   "state": "자료 없음",
+   "since": "2026-12-09"
+  },
+  "P-funding": {
+   "state": "자료 없음",
+   "since": "2026-12-09"
+  },
+  "P-vixterm": {
+   "state": "켜짐",
+   "since": "2026-12-09"
+  },
+  "P-guide": {
+   "state": "자료 없음",
+   "since": "2026-12-09"
+  },
+  "P-export": {
+   "state": "자료 없음",
+   "since": "2026-12-09"
+  },
+  "P-break": {
+   "state": "금고 안",
+   "since": "2026-12-09"
+  }
+ }
+}

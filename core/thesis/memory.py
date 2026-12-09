@@ -40,7 +40,8 @@ KST = L.KST
 MEM = os.path.join(HERE, 'memory')
 P = {k: os.path.join(MEM, v) for k, v in {
     'short': 'short.jsonl', 'long': 'long.json', 'archive': 'archive.jsonl', 'pending': 'pending_why.json',
-    'log': 'log.jsonl', 'retest': 'retest.jsonl', 'journal': 'journal'}.items()}
+    'log': 'log.jsonl', 'retest': 'retest.jsonl', 'journal': 'journal', 'pinned': 'pinned.json', 'pinned_status': 'pinned_status.json',
+    'misses': 'misses.jsonl', 'scorecard': 'scorecard.json', 'monthly': 'monthly.json'}.items()}
 SCOUT_GLOB = os.path.join(HUB, 'core', 'factors', 'scout', '2*.json')
 
 # ── 값(MEMORY.md 그대로) ──
@@ -54,7 +55,15 @@ SCHEMA_CUT = 0.75       # 살아 있는 판과 같은 쪽이면 강도 문턱 ×
 LONG_START_HAND = 5.0   # 사람이 쓴 고리(LINES.md)의 첫 장기 강도
 LONG_HIT = 1.0          # 맞으면 +
 PENDING_DAYS = 3        # 기전 한 줄을 이 날수 안에 못 채우면 올리지 않음(보관함)
-SRC_KIND = {'comove': '같이 움직임', 'surprise': '놀람 뒤 따라감', 'card': '카드', 'scout': '탐사 후보', 'seoks': '석스님 말씀'}
+SRC_KIND = {'comove': '같이 움직임', 'surprise': '놀람 뒤 따라감', 'card': '카드', 'scout': '탐사 후보', 'seoks': '석스님 말씀',
+            'miss': '놓친 움직임 역탐색', 'replay': '월 전수 재생', 'external': '외부 눈', 'explore': '탐색 몫'}
+EXPLORE_MAX = 3          # 버퍼 10% = 판 밖 무작위 쌍 자리
+DAILY_GAP = 1.43         # 일 자료 평균 간격(달력일) — 빈도 맞춤 감쇠의 기준
+BIG_Z = 2.0              # 놓침 장부: 큰 움직임
+BIG_TARGETS = ['px:SPY', 'px:QQQ', 'px:SMH', 'px:CIBR', 'kospi']
+MISS_BACK = (5, 40)      # 앞 1~8주(관측)
+SCORE_WEEKS = 8
+
 AXIS_REP = {'semi': ['px:SMH', 'px:MU', 'px:TSM'], 'ai': ['px:NVDA', 'px:QQQ'], 'kr': ['kospi'], 'cyber': ['px:CIBR']}
 # 같이 움직임 감지 시험(사전등록 core/factors/scout/20261209-기억-사전등록.md — 결과를 본 뒤 바꾸지 않음)
 RHO_WIN, RHO_YEAR, RHO_TOP = 20, 252, 0.95
@@ -171,14 +180,14 @@ def _archived():
     return {r['key']: r for r in _jl(P['archive']) if r.get('key')}
 
 
-def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=None, axis=None, buf=None, write=True):
+def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=None, axis=None, buf=None, write=True, relearn=None):
     """같은 쌍이면 강화(다른 날·다른 출처만), 새 쌍이면 흔적 한 줄. → (상태, 흔적)"""
     day = day or today_s()
     if src not in SRC_KIND:
         raise ValueError(f'출처는 {list(SRC_KIND)} 중 하나')
     if not a or not b or a == b:
         raise ValueError('a·b는 서로 다른 계열')
-    directed = directed if directed is not None else src in ('surprise', 'card', 'scout', 'seoks')
+    directed = directed if directed is not None else src in ('surprise', 'card', 'scout', 'seoks', 'miss', 'external')
     buf = load_short() if buf is None else buf
     k = key_of(a, b, directed)
     alt = key_of(a, b, not directed)
@@ -188,6 +197,7 @@ def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=No
         seen = {(d, s) for d, s in tr.get('hits') or []}
         if (day, src) in seen:
             return '같은 날 같은 출처', tr
+        _decay_one(tr, day)
         tr['s'] = round(tr['s'] + w, 3)
         tr['hits'].append([day, src])
         tr['last'] = day
@@ -204,14 +214,21 @@ def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=No
                 return '오늘 상한(7)', None
             buf.remove(weakest)
             _forget(weakest, day, '하루 상한에 밀림', write)
-        arc = _archived().get(k) or _archived().get(alt)
+        arc = _archived().get(k) or _archived().get(alt) or relearn
         tr = {'key': k, 'a': a, 'b': b, 'directed': directed, 's': w, 'born': day, 'last': day, 'hits': [[day, src]],
-              'lag': lag, 'sign': sign, 'note': (note or '')[:120] or None, 'relearn': bool(arc) or None, 'tau': TAU_SHORT}
+              'lag': lag, 'sign': sign, 'note': (note or '')[:120] or None, 'relearn': bool(arc) or None, 'tau': TAU_SHORT,
+              'explore': (src == 'explore') or None}
         tr = {x: v for x, v in tr.items() if v is not None}
         buf.append(tr)
         state = '다시 배움' if arc else '새 흔적'
+        ex = [t for t in buf if t.get('explore')]
+        while len(ex) > EXPLORE_MAX:            # 탐색 몫은 버퍼의 10%까지
+            weakest = min(ex, key=lambda t: t['s'])
+            ex.remove(weakest)
+            buf.remove(weakest)
+            _forget(weakest, day, '탐색 몫 상한(3)', write)
         while len(buf) > BUF_MAX:
-            weakest = min(buf, key=lambda t: t['s'])
+            weakest = min([t for t in buf if not t.get('explore')] or buf, key=lambda t: t['s'])
             buf.remove(weakest)
             _forget(weakest, day, '버퍼 상한(30)', write)
     if write:
@@ -227,18 +244,45 @@ def _forget(tr, day, why, write=True):
         log('잊음', day=day, key=tr['key'], why=why)
 
 
-# ── decay: 망각 곡선 ──
+# ── decay: 망각 곡선 (빈도 맞춤 — 발표 횟수로 셈, 잊지 않는 목록은 감쇠 없음) ──
+_GAP = {}
+
+
+def _gap(name, today):
+    """계열 평균 발표 간격(달력일). 모르면 일 자료로 봄."""
+    if name not in _GAP:
+        try:
+            r = L.rows_of(name, today)[-60:]
+        except Exception:
+            r = []
+        _GAP[name] = (_days(r[0][0], r[-1][0]) / (len(r) - 1)) if len(r) >= 3 else DAILY_GAP
+    return max(DAILY_GAP, _GAP[name])
+
+
+def _slow():
+    """체계 성적이 '잘못 잊음 10% 넘음'이면 감쇠를 늦춤(τ×1.5)."""
+    return 1.5 if (L.load_json(P['scorecard'], {}).get('decision') or {}).get('slow_decay') else 1.0
+
+
+def _decay_one(t, today):
+    if t.get('pinned') or _pinned_hit(t.get('a'), t.get('b')):
+        t['pinned'] = True
+        return
+    last = t.get('decayed') or t.get('last') or t['born']
+    dd = max(0, _days(last, today))
+    if dd:
+        f = DAILY_GAP / max(_gap(t['a'], today), _gap(t['b'], today))   # 월 자료면 같은 날수에 덜 잊힘
+        t['s'] = round(t['s'] * math.exp(-dd * f / (float(t.get('tau') or TAU_SHORT) * _slow())), 4)
+        t['decayed'] = today
+
+
 def decay(today=None, write=True):
     today = today or today_s()
     buf = load_short()
     keep, gone = [], []
     for t in buf:
-        last = t.get('decayed') or t.get('last') or t['born']
-        dd = max(0, _days(last, today))
-        if dd:
-            t['s'] = round(t['s'] * math.exp(-dd / float(t.get('tau') or TAU_SHORT)), 4)
-            t['decayed'] = today
-        (keep if t['s'] >= FORGET_BELOW else gone).append(t)
+        _decay_one(t, today)
+        (keep if t['s'] >= FORGET_BELOW or t.get('pinned') else gone).append(t)
     for t in gone:
         _forget(t, today, '다시 안 보여 흐려짐', write)
     lg = load_long()
@@ -418,12 +462,12 @@ def scan(today=None, write=True):
     today = today or today_s()
     buf = load_short()
     res = []
-    for a, b, src, kw in scan_comove(today) + scan_cards(today) + scan_scout(today):
+    for a, b, src, kw in scan_comove(today) + scan_cards(today) + scan_scout(today) + scan_explore(today) + scan_outside(today):
         try:
-            st, _ = add(a, b, src, day=today, buf=buf, write=False, **{k: v for k, v in kw.items() if k in ('lag', 'sign', 'note', 'z', 'axis')})
+            st, _ = add(a, b, src, day=today, buf=buf, write=write, **{k: v for k, v in kw.items() if k in ('lag', 'sign', 'note', 'z', 'axis', 'relearn')})
         except ValueError as e:
             st = f'건너뜀: {e}'
-        res.append((st, key_of(a, b, src != 'comove'), src))
+        res.append((st, key_of(a, b, src not in ('comove', 'explore', 'replay')), src))
     if write:
         _wjl(P['short'], buf)
         for st, k, src in res:
@@ -669,6 +713,362 @@ def _pred_err(ln, st, today):
         return 1.0
 
 
+
+# ── 잊지 않는 목록(섬광 기억) — 감쇠 없음, 매일 봄 ──
+PINNED_DEFAULT = [
+    {'id': 'P-credit', 'name': '신용 스프레드 급등', 'series': ['fred:BAMLH0A0HYM2'], 'trigger': 'chg4w(fred:BAMLH0A0HYM2) > 1',
+     'why': '하이일드 스프레드가 한 달에 1%p 넘게 벌어지면 위험자산 전체가 같이 빠진 적이 많다'},
+    {'id': 'P-funding', 'name': '자금시장 경색', 'series': ['fred:SOFR', 'fred:RRPONTSYD', 'fred:WRESBAL'],
+     'trigger': 'chg5d(fred:SOFR) > 0.15', 'why': '단기 자금 금리가 정책금리 밖으로 튀면 유동성 사고의 앞 신호(2019·2020)'},
+    {'id': 'P-vixterm', 'name': 'VIX 기간구조 역전', 'series': ['vix_term'], 'trigger': 'vix_term > 1',
+     'why': '단기 변동성이 장기보다 비싸지는 역전은 급락 국면의 표식'},
+    {'id': 'P-guide', 'name': '빅테크 가이던스 하향', 'series': [], 'cards': ['가이던스 하향', '가이던스를 낮', 'guidance cut', 'lowered guidance'],
+     'why': 'AI 설비투자 축의 판이 바뀌는 첫 장면'},
+    {'id': 'P-export', 'name': '수출통제', 'series': [], 'cards': ['수출통제', '수출 통제', 'export control', 'Entity List', '엔티티 리스트'],
+     'why': '반도체 축의 깨짐 조건과 바로 닿음'},
+    {'id': 'P-break', 'name': '보유 종목 깨짐 조건', 'series': [], 'private': True,
+     'why': '자산관리사 금고 안 결정판에서만 봄(공개 저장소에는 종목을 쓰지 않음)'},
+]
+
+
+def load_pinned():
+    d = L.load_json(P['pinned'], {})
+    if not d.get('items'):
+        d = {'_설명': '잊지 않는 목록 — 드물지만 치명적인 무늬. 감쇠하지 않고 매일 본다. 전략실이 관리, 늘릴 땐 까닭(why) 한 줄. 문턱은 전략실이 고침.',
+             'items': PINNED_DEFAULT}
+    return d
+
+
+def _pinned_hit(a, b):
+    ser = {x for it in load_pinned()['items'] for x in it.get('series') or []}
+    return bool({a, b} & ser)
+
+
+def pinned_check(today=None, write=True):
+    """→ {id: 켜짐|꺼짐|자료 없음|금고 안} (값 없음)"""
+    today = today or today_s()
+    out = {}
+    cards = None
+    for it in load_pinned()['items']:
+        if it.get('private'):
+            out[it['id']] = '금고 안'
+            continue
+        if it.get('trigger'):
+            try:
+                ok, _ = L.eval_trigger(it['trigger'], today)
+            except ValueError:
+                ok = None
+            out[it['id']] = '켜짐' if ok is True else ('꺼짐' if ok is False else '자료 없음')
+        elif it.get('cards'):
+            if cards is None:
+                try:
+                    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+                    import digest
+                    lo = (dt.date.fromisoformat(today) - dt.timedelta(days=1)).isoformat()
+                    cards = digest.get_cards(since=lo, until=today + 'T23:59:59+09:00')
+                except Exception:
+                    cards = []
+            hit = any(any(k.lower() in (c.get('claim') or '').lower() for k in it['cards']) for c in cards)
+            out[it['id']] = '켜짐' if hit else ('꺼짐' if cards else '자료 없음')
+    if write:
+        if not os.path.exists(P['pinned']):
+            _wj(P['pinned'], load_pinned())
+        prev = L.load_json(P['pinned_status'], {}).get('items') or {}
+        st = {}
+        for k, v in out.items():
+            since = (prev.get(k) or {}).get('since') if (prev.get(k) or {}).get('state') == v else today
+            st[k] = {'state': v, 'since': since}
+            if v == '켜짐' and (prev.get(k) or {}).get('state') != '켜짐':
+                log('잊지 않는 목록 켜짐', day=today, pin=k)
+        _wj(P['pinned_status'], {'asof': today, 'items': st})
+    return out
+
+
+# ── 풀 전체(역탐색·탐색 몫·전수 재생용) ──
+_UNI = None   # 시험용 바꿔 끼우기
+
+
+def universe(limit=600):
+    if _UNI is not None:
+        return list(_UNI)
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+        import ledger
+        fs = sorted(glob.glob(os.path.join(ledger.root(), 'series', '*.csv')))
+    except Exception:
+        fs = []
+    out = []
+    for f in fs[:limit * 2]:
+        base = os.path.basename(f)[:-4]
+        src, _, name = base.partition('_')
+        if name:
+            out.append(f'{src}:{name}')
+    return out[:limit]
+
+
+def _comove_sign(a, b, today):
+    ra, rb = _daily(a, today), _daily(b, today)
+    if not ra or not rb:
+        return None
+    da, db = dict(_chg_series(ra, a)), dict(_chg_series(rb, b))
+    common = sorted(set(da) & set(db))[-(RHO_YEAR + RHO_WIN):]
+    if len(common) < RHO_WIN * 4 or common[-1] < (dt.date.fromisoformat(today) - dt.timedelta(days=5)).isoformat():
+        return None
+    rhos = [L.spearman([da[d] for d in common[e - RHO_WIN:e]], [db[d] for d in common[e - RHO_WIN:e]])
+            for e in range(RHO_WIN, len(common) + 1)]
+    rhos = [r for r in rhos if r is not None]
+    if len(rhos) < 40:
+        return None
+    cut = sorted(abs(r) for r in rhos[:-1])[int(RHO_TOP * (len(rhos) - 1)) - 1]
+    return ('+' if rhos[-1] > 0 else '-') if abs(rhos[-1]) > cut else None
+
+
+def scan_explore(today, tries=30):
+    """탐색 몫: 판 밖·한 번도 안 본 계열 쌍을 날짜 씨앗으로 무작위로 골라 같이 움직임 시험 — 걸린 것만(최대 3)."""
+    import random
+    uni = universe()
+    if len(uni) < 4:
+        return []
+    inside = {x for v in groups().values() for x in v}
+    seen = {t['key'] for t in load_short()} | set(_archived())
+    rnd = random.Random(f'explore-{today}')
+    out = []
+    for _ in range(tries):
+        a, b = rnd.sample(uni, 2)
+        if (a in inside and b in inside) or key_of(a, b, False) in seen:
+            continue
+        sg = _comove_sign(a, b, today)
+        if sg:
+            out.append((a, b, 'explore', {'sign': sg, 'note': '판 밖 무작위 쌍(탐색 몫)'}))
+            if len(out) >= EXPLORE_MAX:
+                break
+    return out
+
+
+# ── 놓침 장부: 큰 움직임마다 미리 본 것이 있었나 ──
+def _z_last(rows_chg, k):
+    xs = [v for _, v in rows_chg[max(0, k - 252):k]]
+    return _z(xs, rows_chg[k][1])
+
+
+def _chg_n(rows, name, n):
+    diff = L.is_diff(name)
+    out = []
+    for i in range(n, len(rows)):
+        p, c = rows[i - n][1], rows[i][1]
+        if diff:
+            out.append((rows[i][0], c - p))
+        elif p:
+            out.append((rows[i][0], c / p - 1))
+    return out
+
+
+def _covered(target, day):
+    """(고리만, 고리 또는 흔적) — 그날 앞에 켜져 있던 고리·버퍼 흔적이 그 움직임에 닿아 있었나."""
+    doc = L.load_json(L.LINES, {})
+    st = L.load_json(L.STATUS, {}).get('lines') or {}
+    fr = doc.get('frames') or {}
+    ax = {'px:SMH': {'semi', 'ai'}, 'px:QQQ': {'ai'}, 'px:CIBR': {'cyber'}, 'kospi': {'kr'}}.get(target)
+    by_line = False
+    for ln in doc.get('lines') or []:
+        s = st.get(ln['id']) or {}
+        if s.get('state') != L.ON or (s.get('since') or '9') > day:
+            continue
+        fax = set((fr.get(ln.get('frame')) or {}).get('axis') or []) | ({'kr'} if ln.get('frame') == 'F-kr-flow' else set())
+        if ln.get('to') == target or ax is None or (ax & fax):
+            by_line = True
+            break
+    by_trace = any(target in (t['a'], t['b']) or (ax and (set(AXIS_REP.get(next(iter(ax)), [])) & {t['a'], t['b']}))
+                   for t in load_short() if t.get('born', '9') <= day)
+    return by_line, by_line or by_trace
+
+
+def misses(today=None, write=True, lookback=3):
+    """지수·세 축 ETF(+보유)가 |z|≥2로 움직인 날 → 미리 본 고리·흔적이 없었으면 '놓침' → 앞 1~8주 먼저 움직인 계열을 풀 전체에서 찾아 흔적으로."""
+    today = today or today_s()
+    done = {(m['day'], m['target']) for m in _jl(P['misses'])}
+    uni = None
+    res = []
+    for tg in BIG_TARGETS + sorted(_hold_syms()):
+        r = _daily(tg, today)
+        if not r:
+            continue
+        ch = _chg_series(r, tg)
+        for k in range(max(60, len(ch) - lookback), len(ch)):
+            day = ch[k][0]
+            z = _z_last(ch, k)
+            if z is None or abs(z) < BIG_Z or (day, tg) in done:
+                continue
+            hold = tg in _hold_syms()
+            by_line, by_any = _covered(tg, day)
+            row = {'day': day, 'target': 'hold' if hold else tg, 'dir': '+' if z > 0 else '-', 'covered_lines': by_line,
+                   'covered': by_any, 'leaders': [], 'wrong_forget': False}
+            if not by_any:
+                uni = uni if uni is not None else universe()
+                cands = []
+                for name in uni:
+                    if name == tg:
+                        continue
+                    rr = _daily(name, day)
+                    if len(rr) < 120:
+                        continue
+                    c20 = _chg_n(rr, name, 20)
+                    best = None
+                    for back in range(MISS_BACK[0], MISS_BACK[1] + 1, 5):
+                        j = len(c20) - 1 - back
+                        if j < 60:
+                            break
+                        zz = _z([v for _, v in c20[max(0, j - 252):j]], c20[j][1])
+                        if zz is not None and abs(zz) >= BIG_Z and (best is None or abs(zz) > abs(best[1])):
+                            best = (back, zz)
+                    if best:
+                        cands.append((abs(best[1]), name, best[0], '+' if (best[1] > 0) == (z > 0) else '-'))
+                cands.sort(reverse=True)
+                arc_a = {a['a'] for a in _jl(P['archive']) if a.get('b') == tg}
+                for _, name, back, sg in cands[:3]:
+                    row['leaders'].append(name if not hold else name)
+                    if write and not hold:
+                        add(name, tg, 'miss', day=today, lag=f'{back}관측', sign=sg, note=f'{day} 큰 움직임 놓침 — 역탐색')
+                row['wrong_forget'] = bool(arc_a & set(row['leaders']))
+            done.add((day, tg))
+            res.append(row)
+            if write:
+                _ajl(P['misses'], row)
+    return res
+
+
+def scorecard(today=None, write=True, start='2026-12-09'):
+    """체계 성적 두 줄: ① 큰 움직임 중 미리 켜진 고리·흔적이 있던 비율 ② 놓친 것 중 보관함에 원인이 있던 비율."""
+    today = today or today_s()
+    lo = (dt.date.fromisoformat(today) - dt.timedelta(weeks=SCORE_WEEKS)).isoformat()
+    ms = [m for m in _jl(P['misses']) if m['day'] > lo]
+    n = len(ms)
+    cov = sum(1 for m in ms if m['covered'])
+    covl = sum(1 for m in ms if m['covered_lines'])
+    miss = [m for m in ms if not m['covered']]
+    wf = sum(1 for m in miss if m.get('wrong_forget'))
+    r1 = round(cov / n, 3) if n else None
+    r1l = round(covl / n, 3) if n else None
+    r2 = round(wf / len(miss), 3) if miss else None
+    shadow_end = (dt.date.fromisoformat(start) + dt.timedelta(weeks=SCORE_WEEKS)).isoformat()
+    dec = {'slow_decay': bool(r2 is not None and len(miss) >= 5 and r2 > 0.10),
+           'off_candidate': bool(today >= shadow_end and r1 is not None and r1l is not None and r1 <= r1l),
+           'shadow_until': shadow_end}
+    out = {'_설명': "해석의 기억 체계 성적(값 없음) — ① 미리 본 비율(고리+흔적) vs 고리 사전만 ② 잘못 잊음률. 8주 그림자 뒤 ①이 고리 사전만보다 낫지 않으면 끄기 판정(전략실), ②가 10% 넘으면 감쇠를 늦춤(τ×1.5).",
+           'asof': today, 'since': lo, 'big_moves': n, 'saw_rate': r1, 'saw_rate_lines_only': r1l, 'missed': len(miss),
+           'wrong_forget': wf, 'wrong_forget_rate': r2, 'decision': dec}
+    if write:
+        prev = (L.load_json(P['scorecard'], {}).get('decision') or {})
+        _wj(P['scorecard'], out)
+        if dec['slow_decay'] != bool(prev.get('slow_decay')) or dec['off_candidate'] != bool(prev.get('off_candidate')):
+            log('체계 성적 판정 바뀜', day=today, decision=dec)
+    return out
+
+
+# ── 한 달에 한 번: 전수 재생 + 외부 눈 ──
+def full_replay(today=None, sample=20, write=True):
+    import random
+    today = today or today_s()
+    pairs = {}
+    for a in _jl(P['archive']):
+        if a.get('a') and a.get('b'):
+            pairs[key_of(a['a'], a['b'], False)] = (a['a'], a['b'])
+    uni = universe()
+    rnd = random.Random(f'full-{today[:7]}')
+    for _ in range(sample if len(uni) >= 2 else 0):
+        a, b = rnd.sample(uni, 2)
+        pairs.setdefault(key_of(a, b, False), (a, b))
+    revived, tested = [], 0
+    for k, (a, b) in sorted(pairs.items()):
+        v, why, dirn, lag, sign, _ = fast_test(a, b, today)
+        if v == '자료 없음':
+            continue
+        tested += 1
+        if v == '통과':
+            x, y = dirn
+            if write:
+                add(x, y, 'replay', day=today, lag=_lag_text(lag), sign=sign, note='월 전수 재생에서 다시 맞음', relearn=True)
+            revived.append(f'{x}>{y}')
+    out = {'tested': tested, 'revived': revived}
+    if write:
+        m = L.load_json(P['monthly'], {})
+        m.setdefault('runs', {})[today[:7]] = dict(out, at=today)
+        _wj(P['monthly'], m)
+        log('월 전수 재생', day=today, tested=tested, revived=len(revived))
+    return out
+
+
+REQ_DIR = os.path.join(HUB, 'core', 'agents', 'tasks', 'req')
+OUT_DIR = os.path.join(HUB, 'core', 'agents', 'tasks', 'out')
+
+
+def outside_ask(today=None, write=True):
+    """월 1회 GPT·제미나이에 고리·판 목록만 주고 '이 체계가 안 보고 있는 것' 반론을 묻는다(협의체 자리 둘)."""
+    today = today or today_s()
+    doc = L.load_json(L.LINES, {})
+    fr = '\n'.join(f'- {f.get("name")}' for f in (doc.get('frames') or {}).values())
+    ls = '\n'.join(f'- {ln.get("from")} → {ln.get("to")} (시차 {ln.get("lag")})' for ln in doc.get('lines') or [])
+    names = sorted({x for v in groups().values() for x in v})
+    prompt = ('너는 협의체의 반론석이다. 아래는 우리가 지금 보고 있는 큰 질문(판)과 숫자 사이 연결(고리) 목록이다. '
+              '이 체계가 **안 보고 있는** 것 — 지금 판들이 못 잡는 새 국면, 빠진 선행 계열, 반대로 움직일 수 있는 연결 — 을 최대 7개 내라. '
+              '각 항목은 JSON {"from": 앞서는 계열, "to": 따라가는 계열, "lag": 시차, "why": 경제적 이유 한 줄, "evidence": 근거·출처}. '
+              f'계열 이름은 가능하면 아래 우리 풀 이름을 그대로 쓰고, 없으면 설명으로 쓴다(그건 사람이 판정한다).\n\n판:\n{fr}\n\n고리:\n{ls}\n\n풀 이름 예:\n'
+              + ', '.join(names) + '\n\n답: {"pairs": [...]}')
+    ids = []
+    for to, tag in (('gpt', 'gpt'), ('gemini', 'gem')):
+        rid = f'{today.replace("-", "")}-council-memory-blindspot-{tag}'
+        ids.append(rid)
+        if write:
+            p = os.path.join(REQ_DIR, rid + '.json')
+            if not os.path.exists(p):
+                _wj(p, {'id': rid, 'to': to, 'rules': 'work', 'kind': 'council', 'want': 'json',
+                        'title': '해석의 기억 — 이 체계가 안 보고 있는 것(월 1회 외부 눈)', 'prompt': prompt})
+    if write:
+        m = L.load_json(P['monthly'], {})
+        m.setdefault('outside', {})[today[:7]] = {'ids': ids, 'asked': today, 'taken': False}
+        _wj(P['monthly'], m)
+    return ids
+
+
+def scan_outside(today):
+    """외부 눈 답이 오면 한 번만: 풀 이름과 맞는 쌍은 흔적, 나머지는 monthly.json에 남겨 전략실·의장이 판정."""
+    m = L.load_json(P['monthly'], {})
+    out = []
+    known = set(universe()) | {x for v in groups().values() for x in v}
+    changed = False
+    for mon, e in (m.get('outside') or {}).items():
+        if e.get('taken'):
+            continue
+        got = 0
+        for rid in e.get('ids') or []:
+            for f in glob.glob(os.path.join(OUT_DIR, rid + '.*.json')):
+                if f.endswith('.err.json'):
+                    continue
+                got += 1
+                r = L.load_json(f, {}).get('result')
+                if isinstance(r, str):
+                    try:
+                        r = json.loads(re.sub(r'^```(?:json)?|```$', '', r.strip()).strip())
+                    except ValueError:
+                        r = {}
+                for pr in (r or {}).get('pairs') or []:
+                    a, b = str(pr.get('from', '')).strip(), str(pr.get('to', '')).strip()
+                    if a in known and b in known and a != b:
+                        out.append((a, b, 'external', {'lag': pr.get('lag'), 'note': str(pr.get('why', ''))[:100]}))
+                    else:
+                        e.setdefault('unmatched', []).append({k: str(pr.get(k, ''))[:160] for k in ('from', 'to', 'lag', 'why')})
+        if got >= len(e.get('ids') or []) and got:
+            e['taken'] = today
+            changed = True
+    if changed:
+        _wj(P['monthly'], m)
+    return out
+
+
+def monthly(today=None):
+    today = today or today_s()
+    return {'full_replay': full_replay(today), 'outside': outside_ask(today)}
+
 # ── 주간 일지 ──
 def journal(today=None, write=True):
     today = today or today_s()
@@ -689,6 +1089,10 @@ def journal(today=None, write=True):
            'about': "석코노미 Verdict '이번 주 기억 일지' 세 칸 — 화면엔 '새로 생긴 연결·더는 맞지 않아 접은 연결·고쳐 본 연결'(설계 이름 금지). 값 없음.",
            'new': new, 'forgot': forgot, 'rewrote': rewrote,
            'watching': [{'a': t['a'], 'b': t['b'], 'days': len({d for d, _ in t['hits']})} for t in top(sh, 7)],
+           'pinned_on': [k for k, v in (L.load_json(P['pinned_status'], {}).get('items') or {}).items() if v.get('state') == '켜짐'],
+           'missed': [{'day': m['day'], 'target': m['target'], 'leaders': m['leaders']} for m in _jl(P['misses'])
+                      if lo < m['day'] <= today and not m['covered']],
+           'scorecard': {k: v for k, v in L.load_json(P['scorecard'], {}).items() if not k.startswith('_')},
            'counts': counts()}
     if write:
         _wj(os.path.join(P['journal'], f'{today}.json'), out)
@@ -704,7 +1108,8 @@ def counts():
     return {'buffer': len(load_short()), 'long': len(load_long()['lines']),
             'lines_memory': sum(1 for ln in doc.get('lines') or [] if ln.get('origin') == 'memory'),
             'pending_why': len(L.load_json(P['pending'], {}).get('pending') or []),
-            'archive': len(_jl(P['archive']))}
+            'archive': len(_jl(P['archive'])), 'pinned': len(load_pinned()['items']),
+            'misses': len(_jl(P['misses']))}
 
 
 def init_long(today=None):
@@ -721,20 +1126,25 @@ def init_long(today=None):
 def nightly(today=None):
     today = today or today_s()
     init_long(today)
+    pinned_check(today)
+    ms = misses(today)
     sc = scan(today)
     decay(today)
     rp = replay(today)
-    return {'scan': len([s for s in sc if not s[0].startswith(('같은 날', '건너뜀', '오늘 상한'))]), 'replay': rp, 'counts': counts()}
+    scorecard(today)
+    return {'scan': len([s for s in sc if not s[0].startswith(('같은 날', '건너뜀', '오늘 상한'))]), 'replay': rp, 'big_moves': len(ms), 'counts': counts()}
 
 
 # ── 시험 ──
 def selftest():
     import tempfile
-    global P
+    global P, _UNI, REQ_DIR, OUT_DIR
     old = dict(P)
     oldL = (L.LINES, L.STATUS, L._FIX)
     tmp = tempfile.mkdtemp()
     P = {k: os.path.join(tmp, os.path.basename(v)) for k, v in old.items()}
+    oldR = (REQ_DIR, OUT_DIR)
+    REQ_DIR, OUT_DIR = os.path.join(tmp, 'req'), os.path.join(tmp, 'out')
     L.LINES = os.path.join(tmp, 'lines.json')
     L.STATUS = os.path.join(tmp, 'lines_status.json')
     json.dump({'frames': {'F-x': {'name': 'x', 'axis': ['semi'], 'scenarios': {'기본': 'a'}}},
@@ -800,9 +1210,59 @@ def selftest():
         assert all(x['s'] >= FORGET_BELOW for x in load_short())
         j = journal('2025-12-19')
         assert j['forgot'] and j['rewrote'] and 'counts' in j, j
+        # ── 잘못 잊는 것 막기 ──
+        _GAP.clear()
+        # 빈도 맞춤: 월 자료 쌍은 같은 날수에 덜 잊힘
+        m_days = [(dt.date(2024, 1, 1) + dt.timedelta(days=30 * i)).isoformat() for i in range(30)]
+        L._FIX['ecos:MM'] = [(d, 100 + i) for i, d in enumerate(m_days)]
+        L._FIX['ecos:NN'] = [(d, 50 + i) for i, d in enumerate(m_days)]
+        L._RC.clear()
+        add('ecos:MM', 'ecos:NN', 'card', day='2026-03-01')
+        add('px:BB', 'px:SMH', 'card', day='2026-03-01')
+        decay('2026-03-11')
+        sm = {t['key']: t['s'] for t in load_short()}
+        assert sm['ecos:MM>ecos:NN'] > sm['px:BB>px:SMH'], sm
+        # 잊지 않는 목록: 감쇠 없음
+        add('fred:BAMLH0A0HYM2', 'px:SMH', 'card', day='2026-03-01')
+        decay('2026-06-01')
+        assert any(t['a'] == 'fred:BAMLH0A0HYM2' and t['s'] >= 1 for t in load_short())
+        assert pinned_check('2026-06-01')['P-break'] == '금고 안'
+        # 탐색 몫 상한 3
+        for i in range(5):
+            add(f'px:E{i}', f'px:F{i}', 'explore', day='2026-06-02')
+        assert sum(1 for t in load_short() if t.get('explore')) == EXPLORE_MAX
+        # 놓침 장부: SPY가 크게 빠진 날, 앞서 움직인 px:LD를 역탐색으로 찾음
+        rnd2 = random.Random(3)
+        dd = [(dt.date(2025, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(400)]
+        spy, ld = [100.0], [100.0]
+        for i in range(1, 400):
+            spy.append(spy[-1] * (1 + rnd2.gauss(0, 0.005) - (0.06 if i == 399 else 0)))
+            ld.append(ld[-1] * (1 + rnd2.gauss(0, 0.005) - (0.03 if 370 <= i <= 372 else 0)))
+        L._FIX['px:SPY'] = list(zip(dd, spy))
+        L._FIX['px:LD'] = list(zip(dd, ld))
+        L._RC.clear()
+        _UNI = ['px:SPY', 'px:LD']
+        ms = misses(dd[-1])
+        assert ms and ms[0]['target'] == 'px:SPY' and not ms[0]['covered'] and 'px:LD' in ms[0]['leaders'], ms
+        assert any(t['a'] == 'px:LD' and t['b'] == 'px:SPY' for t in load_short())
+        assert misses(dd[-1]) == []          # 같은 날 한 번
+        sc = scorecard(dd[-1])
+        assert sc['big_moves'] == 1 and sc['saw_rate'] == 0.0, sc
+        # 외부 눈: 요청 두 장 → 답을 흔적으로
+        ids = outside_ask('2026-07-01')
+        assert len(ids) == 2 and all(os.path.exists(os.path.join(REQ_DIR, i + '.json')) for i in ids)
+        _wj(os.path.join(OUT_DIR, ids[0] + '.gpt.json'), {'result': {'pairs': [{'from': 'px:LD', 'to': 'px:SMH', 'lag': '4주', 'why': 'x'},
+                                                                              {'from': '모르는 것', 'to': 'px:SMH'}]}})
+        _wj(os.path.join(OUT_DIR, ids[1] + '.gemini.json'), {'result': '{"pairs": []}'})
+        assert scan_outside('2026-07-02') == [('px:LD', 'px:SMH', 'external', {'lag': '4주', 'note': 'x'})]
+        assert L.load_json(P['monthly'], {})['outside']['2026-07']['unmatched']
+        assert full_replay('2026-07-01')['tested'] >= 1
         print('memory.py selftest 통과')
     finally:
         P = old
+        _UNI = None
+        REQ_DIR, OUT_DIR = oldR
+        _GAP.clear()
         L.LINES, L.STATUS, L._FIX = oldL
         L._RC.clear()
 
@@ -817,7 +1277,8 @@ def show():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['add', 'scan', 'decay', 'replay', 'nightly', 'journal', 'show', 'selftest', 'init'])
+    ap.add_argument('cmd', choices=['add', 'scan', 'decay', 'replay', 'nightly', 'journal', 'show', 'selftest', 'init', 'misses', 'pinned',
+                                       'scorecard', 'monthly', 'full-replay', 'outside'])
     ap.add_argument('--today')
     ap.add_argument('--a')
     ap.add_argument('--b')
@@ -839,7 +1300,8 @@ def main():
         st, tr = add(x.a, x.b, x.src, day=x.today, lag=x.lag, sign=x.sign, note=x.note, z=x.z, axis=x.axis or None)
         print(st, json.dumps(tr, ensure_ascii=False) if tr else '')
         return
-    fn = {'scan': scan, 'decay': decay, 'replay': replay, 'nightly': nightly, 'journal': journal}[x.cmd]
+    fn = {'scan': scan, 'decay': decay, 'replay': replay, 'nightly': nightly, 'journal': journal, 'misses': misses,
+          'pinned': pinned_check, 'scorecard': scorecard, 'monthly': monthly, 'full-replay': full_replay, 'outside': outside_ask}[x.cmd]
     r = fn(x.today)
     print(json.dumps(r if not isinstance(r, tuple) else {'keep': len(r[0]), 'gone': len(r[1])}, ensure_ascii=False, default=str)[:3000])
 

@@ -1,0 +1,66 @@
+{
+ "_설명": "잊지 않는 목록 — 드물지만 치명적인 무늬. 감쇠하지 않고 매일 본다. 전략실이 관리, 늘릴 땐 까닭(why) 한 줄. 문턱은 전략실이 고침.",
+ "items": [
+  {
+   "id": "P-credit",
+   "name": "신용 스프레드 급등",
+   "series": [
+    "fred:BAMLH0A0HYM2"
+   ],
+   "trigger": "chg4w(fred:BAMLH0A0HYM2) > 1",
+   "why": "하이일드 스프레드가 한 달에 1%p 넘게 벌어지면 위험자산 전체가 같이 빠진 적이 많다"
+  },
+  {
+   "id": "P-funding",
+   "name": "자금시장 경색",
+   "series": [
+    "fred:SOFR",
+    "fred:RRPONTSYD",
+    "fred:WRESBAL"
+   ],
+   "trigger": "chg5d(fred:SOFR) > 0.15",
+   "why": "단기 자금 금리가 정책금리 밖으로 튀면 유동성 사고의 앞 신호(2019·2020)"
+  },
+  {
+   "id": "P-vixterm",
+   "name": "VIX 기간구조 역전",
+   "series": [
+    "vix_term"
+   ],
+   "trigger": "vix_term > 1",
+   "why": "단기 변동성이 장기보다 비싸지는 역전은 급락 국면의 표식"
+  },
+  {
+   "id": "P-guide",
+   "name": "빅테크 가이던스 하향",
+   "series": [],
+   "cards": [
+    "가이던스 하향",
+    "가이던스를 낮",
+    "guidance cut",
+    "lowered guidance"
+   ],
+   "why": "AI 설비투자 축의 판이 바뀌는 첫 장면"
+  },
+  {
+   "id": "P-export",
+   "name": "수출통제",
+   "series": [],
+   "cards": [
+    "수출통제",
+    "수출 통제",
+    "export control",
+    "Entity List",
+    "엔티티 리스트"
+   ],
+   "why": "반도체 축의 깨짐 조건과 바로 닿음"
+  },
+  {
+   "id": "P-break",
+   "name": "보유 종목 깨짐 조건",
+   "series": [],
+   "private": true,
+   "why": "자산관리사 금고 안 결정판에서만 봄(공개 저장소에는 종목을 쓰지 않음)"
+  }
+ ]
+}

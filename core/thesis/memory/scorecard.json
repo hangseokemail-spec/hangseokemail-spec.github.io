@@ -1,0 +1,16 @@
+{
+ "_설명": "해석의 기억 체계 성적(값 없음) — ① 미리 본 비율(고리+흔적) vs 고리 사전만 ② 잘못 잊음률. 8주 그림자 뒤 ①이 고리 사전만보다 낫지 않으면 끄기 판정(전략실), ②가 10% 넘으면 감쇠를 늦춤(τ×1.5).",
+ "asof": "2026-12-09",
+ "since": "2026-10-14",
+ "big_moves": 0,
+ "saw_rate": null,
+ "saw_rate_lines_only": null,
+ "missed": 0,
+ "wrong_forget": 0,
+ "wrong_forget_rate": null,
+ "decision": {
+  "slow_decay": false,
+  "off_candidate": false,
+  "shadow_until": "2027-02-03"
+ }
+}
