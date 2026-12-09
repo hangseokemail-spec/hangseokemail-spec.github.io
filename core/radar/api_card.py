@@ -23,7 +23,7 @@
   코드가 먼저 정리한다 — num→said_vs_done, guide→guide, said→left, 나머지 changed 순으로 한 칸만 남김. bneck·facts는 참조표라 주인 칸이 아니다.
   같은 인용이 두 사실에 있으면 뒤 것 인용을 비우고, 같은 숫자가 주인 칸 글에 3번 나오면 실패.
 
-모델(core/models/roles.json 등급 — 이름을 박지 않음): 추출 = work, left·bneck 판정 = judge. 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보)로만.
+모델(core/models/roles.json 등급 — 이름을 박지 않음): 추출 = 제미나이 4(agy 구독, 배치표 long_doc_extract) 먼저 → 미달·실패면 API work(12/9~12/11은 둘 다 돌려 그림자 비교 — extract()), left·bneck 판정 = judge. 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보)로만.
   프롬프트 캐시: 고정 지시(system) + 원문 묶음(첫 사용자 글, cache)을 앞에 → 인용 다시 묻기는 캐시를 읽음.
   인용이 원문에 없거나 15단어 이상이면 그 사실만 한 번 다시 묻고, 그래도 틀리면 인용 칸을 비움.
 한도: 하루 15달러·한 달 150달러(레이더 몫) — 허브 core/radar/api/runs 합계로 판단, 넘으면 새 카드를 시작하지 않음.
@@ -107,6 +107,126 @@ def tier_model(tier):
     if m in rep:
         m = ((r.get('tiers') or {}).get(rep[m]) or {}).get('model') or m
     return m
+
+
+# ───────────── 추출 먼저 제미나이(주문 O-hq-외부연산총동원 2·3번, 12/9 B — 12/10 몫을 오늘로) ─────────────
+# 긴 원문 읽기 = 제미나이 4 주특기(배치표 long_doc_extract), 한국어 판정(left·bneck) = 클로드 API judge 그대로.
+# 12/9~12/11 그림자: 제미나이·API 둘 다 뽑아 코드 점수(인용 원문 일치율·사실 수)로 채택을 정하고 core/agents/tasks/out/_eval.jsonl에 기록
+# (verdict 채택·부분·버림 → routing_review 성적표). 12/12부터는 제미나이 먼저, 점수 미달·실패일 때만 API.
+SHADOW_UNTIL = '2026-12-11'
+GEM_MIN_RATE, GEM_MIN_FACTS = 0.6, 4
+EXTRACT_JOB = 'long_doc_extract'
+EVAL_LOG = os.path.join(HUB, 'core', 'agents', 'tasks', 'out', '_eval.jsonl')
+
+
+def gem_extract(tk, bundle, head, timeout_s=360):
+    """agy 제미나이(구독)로 추출 JSON — (ex, meta) 또는 (None, meta). 원문은 작업 폴더 source.txt로(인자 한도 피함). Gemini API로 넘기지 않음."""
+    meta = {'who': 'gemini', 'seat': 'gemini', 'model': None, 'sec': 0}
+    if os.environ.get('RADAR_GEMINI', '1') == '0' or CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 제미나이를 부르지 않음
+        meta['error'] = 'RADAR_GEMINI=0' if CALL is CA.call else '시험'
+        return None, meta
+    t0 = time.time()
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'agents', 'tasks'))
+        import run as AT
+        import routing as R
+        cfg = R.load()
+        seat = next((x for x in R.seats(((cfg.get('jobs') or {}).get(EXTRACT_JOB) or {}).get('primary')) if x['company'] == 'gemini'), {'company': 'gemini', 'model': 'hydrogen'})
+        model = AT.gemini_model({'model': seat.get('model') or 'hydrogen'})
+        meta['seat'] = R.label(seat)
+    except Exception as e:
+        meta['error'] = f'통로 못 부름: {type(e).__name__} {str(e)[:120]}'
+        return None, meta
+    import tempfile
+    work = tempfile.mkdtemp(prefix='radar-gem-')
+    try:
+        open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(f'원문 묶음 — {tk}\n' + bundle)
+        prompt = (SYS_EXTRACT + '\n\n작업 폴더의 source.txt가 원문 묶음이다(줄마다 [위치]). 파일만 읽고 다른 도구·웹은 쓰지 않는다.\n\n'
+                  + head + '\n\n위 원문에서 사실 장부를 JSON으로. 마지막 답으로 JSON 하나만(설명·코드 울타리 없이).')
+        res = AT.run_gemini_cli(prompt, 'json', timeout_s, model=model, cwd=work)
+    except Exception as e:
+        res = {'error': f'{type(e).__name__}: {str(e)[:160]}'}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    meta.update({'sec': round(time.time() - t0, 1), 'model': res.get('model') or model, 'route': res.get('route'),
+                 'tokens': (res.get('usage') or {}).get('total_tokens') if isinstance(res.get('usage'), dict) else None})
+    if res.get('error') or not isinstance(res.get('data'), dict):
+        meta['error'] = res.get('error') or 'JSON 모양 아님'
+        return None, meta
+    return res['data'], meta
+
+
+def norm_facts(ex):
+    facts = [f for f in (ex or {}).get('facts') or [] if isinstance(f, dict)]
+    for n, f in enumerate(facts, 1):
+        f['id'] = str(f.get('id') or f'f{n}')
+        f['kind'] = f.get('kind') if f.get('kind') in ('num', 'said', 'guide') else 'said'
+    return facts
+
+
+def extract_score(ex, turns):
+    """코드 점수 — 인용이 원문과 맞는 사실 비율·사실 수(다시 묻기 전). 사본으로 재서 원본을 건드리지 않음."""
+    facts = json.loads(json.dumps(norm_facts(ex)))
+    if not facts:
+        return {'n': 0, 'ok': 0, 'rate': 0.0}
+    bad = verify_quotes(facts, turns)
+    ok = len(facts) - len(bad)
+    return {'n': len(facts), 'ok': ok, 'rate': round(ok / len(facts), 3)}
+
+
+def eval_log(rows):
+    if CALL is not CA.call:   # 시험은 장부에 쓰지 않음
+        return
+    try:
+        os.makedirs(os.path.dirname(EVAL_LOG), exist_ok=True)
+        with open(EVAL_LOG, 'a', encoding='utf-8') as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    except Exception:
+        pass
+
+
+def extract(tk, key, bundle, head, src_block, turns, meter, W, log=print, test=False):
+    """추출 JSON 하나와 기록(card['extract']). 그림자 기간이면 둘 다, 아니면 제미나이 먼저."""
+    day = now().strftime('%Y-%m-%d')
+    shadow = day <= SHADOW_UNTIL
+    api_call = lambda: CA.parse_json(CALL(meter, f'{tk} 추출', W, [SYS_EXTRACT], [src_block, head + '\n\n위 원문에서 사실 장부를 JSON으로.'], max_tokens=12000, think_budget=4000))
+    gx, gm = gem_extract(tk, bundle, head)
+    gs = extract_score(gx, turns) if gx else None
+    good_g = bool(gs and gs['n'] >= GEM_MIN_FACTS and gs['rate'] >= GEM_MIN_RATE)
+    ax = asc = None
+    t_api = time.time()
+    if shadow or not good_g:
+        try:
+            ax = api_call()
+            asc = extract_score(ax, turns)
+        except Exception as e:
+            if not gx:
+                raise
+            log(f'  {tk}: API 추출 실패 {e} — 제미나이 것 씀')
+    sec_api = round(time.time() - t_api, 1)
+    if gx and ax:
+        use = 'gemini' if good_g and gs['rate'] >= asc['rate'] - 0.05 else 'api'   # 비슷하면 구독(제미나이)
+    else:
+        use = 'gemini' if gx else 'api'
+    ex = gx if use == 'gemini' else ax
+    rec = {'by': use, 'shadow': shadow, 'gemini': dict(gm, score=gs), 'api': {'score': asc, 'sec': sec_api} if ax is not None else None}
+    at = now().isoformat(timespec='seconds')
+    rid = f'radar-{key}' + ('-test' if test else '')
+    rows = []
+    if gx or (gm.get('error') and gm['error'] not in ('시험', 'RADAR_GEMINI=0')):
+        rows.append({'at': at, 'id': rid, 'who': 'gemini', 'route': gm.get('route') or 'cli', 'model': gm.get('model'), 'sec': gm.get('sec'),
+                     'tokens': gm.get('tokens'), 'kind': 'extract', 'title': f'레이더 추출 {tk}', 'job': EXTRACT_JOB,
+                     'slot': 'primary', 'seat': gm.get('seat'), 'src': 'radar-api-card', 'score': gs, 'error': gm.get('error'),
+                     'verdict': ('채택' if use == 'gemini' else '부분' if gx and good_g else '버림') if gx else None})
+    if ax is not None:
+        rows.append({'at': at, 'id': rid, 'who': 'api', 'route': 'api(work·report_card)', 'model': f'claude_api:{W}', 'sec': sec_api,
+                     'kind': 'extract', 'title': f'레이더 추출 {tk}', 'job': EXTRACT_JOB, 'slot': 'alt', 'seat': 'claude_api:work',
+                     'src': 'radar-api-card', 'score': asc, 'verdict': '채택' if use == 'api' else '부분' if asc and asc['rate'] >= GEM_MIN_RATE else '버림'})
+    eval_log(rows)
+    log(f"  {tk}: 추출 {use}" + (f" · 제미나이 {gs['ok']}/{gs['n']}" if gs else f" · 제미나이 실패({str(gm.get('error'))[:60]})")
+        + (f" · API {asc['ok']}/{asc['n']}" if asc else ''))
+    return ex, rec
 
 
 # ───────────────────────── 비용·한도 ─────────────────────────
@@ -382,12 +502,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     W, J = tier_model('work'), tier_model('judge')
     src_block = (f'원문 묶음 — {tk}\n' + bundle, True)
     meter.bucket = 'report_card'   # 예산판 칸: 1차 카드(숫자·주장 뽑기)
-    raw = CALL(meter, f'{tk} 추출', W, [SYS_EXTRACT], [src_block, head + '\n\n위 원문에서 사실 장부를 JSON으로.'], max_tokens=12000, think_budget=4000)
-    ex = CA.parse_json(raw)
-    facts = [f for f in ex.get('facts') or [] if isinstance(f, dict)]
-    for n, f in enumerate(facts, 1):
-        f['id'] = str(f.get('id') or f'f{n}')
-        f['kind'] = f.get('kind') if f.get('kind') in ('num', 'said', 'guide') else 'said'
+    ex, ex_rec = extract(tk, key, bundle, head, src_block, turns, meter, W, log=log, test=bool(getattr(meter, 'test', False)))
+    facts = norm_facts(ex)
     qn = len(facts)
     bad = verify_quotes(facts, turns)
     retried = len(bad)
@@ -413,7 +529,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
         f.pop('quote_why', None)
     ids = {f['id'] for f in facts}
     card = {'v': 1, 'ticker': tk, 'key': key, 'call_date': key[:10], 'fiscal_q': fq, 'home': home, 'inputs': inputs,
-            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': W, 'judge': J}, 'facts': facts,
+            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': W, 'judge': J}, 'extract': ex_rec, 'facts': facts,
             'changed': [x for x in ex.get('changed') or [] if isinstance(x, dict) and x.get('fact') in ids][:3],
             'guide': [x for x in ex.get('guide') or [] if isinstance(x, dict) and x.get('fact') in ids],
             'said_vs_done': [dict(x, src='model') for x in ex.get('said_vs_done') or [] if isinstance(x, dict) and x.get('fact') in ids]}

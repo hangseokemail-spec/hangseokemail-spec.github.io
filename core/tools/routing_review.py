@@ -132,6 +132,8 @@ def collect(days, cfg):
             if r['sec'] > 0.75 * tmo or (due and t > due):
                 x['late'] += 1
         x['usd'] += float(r.get('usd') or 0)
+        if r.get('error'):   # 서버 코드가 직접 쓴 줄(레이더 추출 등 — 12/9 B)은 실패도 이 장부에
+            x['err'] += 1
     # ② 실패(err.json — 다음 실행에서 다시 해 성공했으면 err 파일이 지워지므로 남은 것만 = 진짜 실패)
     for p in glob.glob(os.path.join(TASKS, 'out', '*.err.json')):
         e = jload(p, {}) or {}
@@ -182,6 +184,18 @@ def collect(days, cfg):
             slot = r.get('slot') if r.get('slot') not in (None, 'fixed') else R.slot_of(job, seat, cfg)
             c(job, seat, slot)['v'].append(VSCORE[v['verdict']])
             judged.add((v['id'], who))
+    # ③-2 코드 판정(12/9 B — 레이더 추출처럼 서버 코드가 점수로 채택을 정해 _eval.jsonl에 verdict를 같이 쓴 줄)
+    for r in jl(EVAL):
+        t = parse_at(r.get('at'))
+        if not t or t < since or r.get('verdict') not in VSCORE or (r.get('id'), r.get('who')) in judged:
+            continue
+        job = job_of(r, req_of(r.get('id')))
+        if not job or old(job, t):
+            continue
+        seat = r.get('seat') or R.seat_of_result(r.get('who'), r.get('model'))
+        slot = r.get('slot') if r.get('slot') not in (None, 'fixed') else R.slot_of(job, seat, cfg)
+        c(job, seat, slot)['v'].append(VSCORE[r['verdict']])
+        judged.add((r.get('id'), r.get('who')))
     # ④ API 장부(rjob이 있는 줄 — 일감 통로 api 줄은 ①에도 있으니 달러만 더하지 않게 app이 agent-tasks면 건너뜀)
     for p in glob.glob(os.path.join(LEDGER, '*.jsonl')):
         for r in jl(p):

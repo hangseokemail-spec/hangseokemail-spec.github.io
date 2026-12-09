@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 13:40 KST",
+ "updated": "2026-12-09 15:20 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -2017,9 +2017,10 @@
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python codex_auth.py load",
     "python research_gpt.py",
-    "timeout 1000 python reddit_research.py gpt || echo \"레딧(GPT) 실패\""
+    "timeout 1000 python reddit_research.py gpt || echo \"레딧(GPT) 실패\"",
+    "timeout 960 python research_gpt.py --pass2 || echo \"GPT 조사원 2 실패\""
    ],
-   "timeout_min": 35,
+   "timeout_min": 55,
    "commit": {
     "paths": [
      "config/codex_auth.enc",
@@ -6151,6 +6152,42 @@
    "note": "O-hq-점선면 2 항목 3: BAMLH0A0HYM2·BAMLC0A0CM 장부 첫 날짜 — 3년 창으로 잘렸으면(첫 날짜 2023~) 전략실이 '보존' 표시·등록부 고침."
   },
   {
+   "name": "doc-watch",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "30 21 * * *"
+   ],
+   "priority": 5,
+   "mem_mb": 60,
+   "skip_if": "python3 core/tools/doc_watch.py check",
+   "skip_on": [
+    "cron"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/tools/doc_watch.py run --hours 24"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "core/ops/doc_watch",
+     "core/ops/ask/ledger"
+    ],
+    "message": "지침·공지 점검 {kst_date}(서버 Claude API work) — O-hq-외부연산총동원 10번",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY(·_B)가 서버에만",
+   "mem_src": "추정(표준 라이브러리·git)",
+   "note": "O-hq-외부연산총동원 10번(12/9 B — 12/10 몫을 오늘로): 지난 24시간 바뀐 지침·공지(CLAUDE·README·RUN·CONTRACT·COMPUTE_NOTICE·CHANNEL·NOW 등) diff → 코드가 없는 경로·테스트 없는 파이썬을 먼저 찾고, 뜻 읽기(부딪히는 규칙·문서 정리·테스트 초안)만 Claude API work 한 번(예산판 misc). 결과 core/ops/doc_watch/<날짜>.md·json — 제안이며 고치기는 문서 주인. Antigravity Claude는 쓰지 않음"
+  },
+  {
    "name": "digest-usage",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
@@ -8094,7 +8131,7 @@
    "cmd": [
     "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-15 --backfill-from 2026-12-09 --status core/radar/api/last_run.json"
    ],
-   "timeout_min": 25,
+   "timeout_min": 45,
    "nice": 10,
    "commit": [
     {
@@ -8107,7 +8144,8 @@
     },
     {
      "paths": [
-      "core/radar/api"
+      "core/radar/api",
+      "core/agents/tasks/out/_eval.jsonl"
      ],
      "message": "레이더 API 카드 비용 기록 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판"
     }
