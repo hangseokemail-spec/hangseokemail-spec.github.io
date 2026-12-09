@@ -56,12 +56,11 @@
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "f27e29016a1a",
-  "updated": "2026-12-03 12:31 KST",
+  "hash": "c7a673ca9942",
+  "updated": "2026-12-09 12:22 KST",
   "open": [
    "O-seoks-리포트함",
    "O-seoks-신저가목록",
-   "O-seoks-유동성2판",
    "O-seoks-키움폭",
    "O-seoks-무료원천그림자"
   ],
@@ -78,12 +77,10 @@
   "done_hash": "99fd4787cfd2"
  },
  "top100": {
-  "hash": "dac950892f9f",
-  "updated": "2026-12-09 07:32 KST",
-  "open": [
-   "O-top100-내부자매수"
-  ],
-  "pending": true,
+  "hash": "83716e2b28b2",
+  "updated": "2026-12-09 12:22 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "2088e4c82cd8"
  }
 }
