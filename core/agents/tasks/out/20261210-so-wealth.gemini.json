@@ -1,0 +1,99 @@
+{
+ "id": "20261210-so-wealth",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-so-wealth",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-hydrogen-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-10T08:52:21+09:00",
+ "finished": "2026-12-10T08:56:00+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "구조가 단순하고 방어 코드도 전반적으로 잘 짜였으나, 현금 비중 통화 미환산과 백그라운드 판단 저장 뒤 계좌 설정 버튼이 죽은 객체를 수정하는 버그가 실제로 깨질 지점입니다. 그 외 미국 실적 날짜 시간대 불일치, 보조 데이터 중복 요청·영구 빈 캐시, 시세·판단 경합 조건을 손보면 안정성이 크게 올라갑니다.",
+  "items": [
+   {
+    "where": "buildDraft() — cash 루프",
+    "issue": "현금 항목에 금액(amount) 없이 비중(weightPct)만 들어온 경우 total * weightPct / 100을 통화 변환 없이 그대로 d.cash[cc]에 더한다. 총자산 통화(totCur)와 현금 통화(cc)가 다르면(예: 원화 화면에 달러 예수금 비중 10%) 원화 금액이 그대로 달러 현금으로 잡혀 ~1,400배(또는 1/1,400배) 왜곡된다.",
+    "suggest": "바로 위 종목 루프처럼 totCur와 cc가 다를 때 환율로 환산한다: const cc = c.currency === 'USD' ? 'USD' : 'KRW'; const t = totCur === cc ? total : cc === 'USD' ? total / fx : total * fx; if (x == null && n(c.weightPct) && total) x = t * n(c.weightPct) / 100;",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "bindAccTools() (renAcc·curAcc) 및 startJudge() (D = loadD())",
+    "issue": "startJudge()가 끝나면 D = loadD()로 D와 D.accounts 안의 계좌 객체를 새로 만든 뒤 #judge만 다시 그린다(redrawJudge). #live는 그대로이므로 bindAccTools(a) 클로저가 붙잡은 a는 새 D.accounts에서 분리된 옛 객체가 된다. 이후 '이름 바꾸기'나 '원화/달러로 보기'를 누르면 분리된 a만 수정되고 saveD()는 바뀌지 않은 새 D를 저장해 변경이 조용히 무시된다(다른 계좌나 모아보기 판단이 백그라운드에서 끝나도 동일).",
+    "suggest": "bindAccTools에 객체 a 대신 계좌 id를 쓰거나, renAcc·curAcc·delAcc 클릭/제출 핸들러 안에서 실행 시점에 D = loadD(); const curA = accOf(a.id); if (!curA) return;으로 최신 계좌를 다시 찾아 수정·저장한다. renAcc에도 bindAdd와 같은 중복 이름 검사를 추가한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "earnDate()",
+    "issue": "earnings_cal.json의 실적일(r[0])은 미국 날짜인데 비교 기준 t에 브라우저 로컬 시간(한국 KST)의 today()를 쓴다. KST 00:00~14:00(미국 장중 및 장 마감 후 AMC 실적 발표 시간 포함)에는 today()가 미국 날짜보다 하루 앞서므로 당일 미국 실적 일정이 r[0] >= t에서 탈락한다.",
+    "suggest": "const t = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });로 미국 동부 시간 기준 오늘 날짜와 비교한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "radarOf(), earnDate(), loadThesis() 및 payloadOf()의 Promise.all",
+    "issue": "(1) RADAR·CAL을 응답이 온 뒤에야 대입하므로, 첫 판단 시 held(최대 15종목)가 병렬 실행되면서 /radar/briefs.json과 /core/data/earnings_cal.json을 각각 최대 15회 동시에 중복 요청한다. (2) 일시적 오류나 5xx 응답이 나면 빈 배열/객체([], { axes: {} })가 영구 캐시되어 새로고침 전까지 재시도하지 않는다. (3) BRIEF·THESIS·RADAR·CAL에 만료 시간이 없어 탭을 다음 날까지 열어 두면 전날 자료로 계속 판단한다.",
+    "suggest": "데이터 대신 진행 중 Promise(또는 { at, p } 형태의 TTL 캐시)를 캐시해 동시 호출을 1회로 합치고, fetch 후 r.ok를 확인해 실패 시 캐시 변수를 null로 되돌려 다음 호출에서 재시도되게 한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "refreshPrices() 및 applyDraft()",
+    "issue": "(1) fxAt = Date.now()를 refreshFx() 호출 전에 기록해 환율 갱신이 일시 실패해도 30분 동안 재시도하지 않는다. (2) 1단계 universe.json 반영 조건이 (n.e || 0) >= (it.e || 0)이라 같은 날 3단계 장중 시세로 이미 갱신된 뒤 5분 주기 tickPrices()가 돌면 구 스냅샷 값으로 덮어쓰고, 3단계가 실패하면 이전 시세로 되돌아간다. (3) 1~3단계가 모두 실패해도 끝에 무조건 pricedAt = new Date()를 찍어 화면에 방금 계산된 것처럼 표시한다. (4) refreshPrices() 실행 중에 applyDraft()로 새 종목이 추가되면 기존 pricing Promise를 그대로 반환해 새 종목 시세가 다음 주기까지 갱신되지 않는다.",
+    "suggest": "(1) refreshFx().then(() => { fxAt = Date.now(); })로 성공 시에만 시각 기록. (2) 1단계는 (n.e || 0) > (it.e || 0) || !it.p일 때만 덮어쓰기. (3) 하나 이상 실제로 성공했을 때만 pricedAt 갱신. (4) applyDraft()에서는 보유 키 집합이 바뀌었으면 기존 pricing 종료 후 한 번 더 갱신하도록 처리한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "serverLink() 및 applyDraft()",
+    "issue": "(1) fetch('/api/radar/me')는 401/403/404 응답에서도 예외를 던지지 않는데 r.ok를 확인하지 않아, 인증 쿠키가 없거나 API가 없는 환경에서도 /api/wealth/weights POST와 /api/wealth/feed GET을 계속 호출한다. (2) applyDraft()에서 serverLink()를 기다리지 않고 즉시 startJudge(a.id)를 부르므로, #upload로 바로 진입해 캡처를 올린 경우 FEED가 null인 상태로 판단 요청(server_check: null)이 나갈 수 있다.",
+    "suggest": "const me = await fetch('/api/radar/me', { cache: 'no-store' }); if (!me.ok) return;으로 비정상 응답 시 즉시 중단한다. applyDraft()에서는 serverLink().catch(() => {}) 완료(또는 짧은 타임아웃) 뒤에 startJudge(a.id)를 시작한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "applyDraft() 및 startJudge() (JOBS[sc])",
+    "issue": "계좌 A의 판단이 진행 중(1~4분)일 때 A에 새 캡처를 반영하면 applyDraft()는 '반영했어요 — 판단을 시작해요' 토스트를 띄우지만, startJudge()의 if (JOBS[sc]) return;에 걸려 새 판단이 시작되지 않는다. 이후 이전 보유 기준의 옛 판단이 완료되어 최신 판단으로 저장되고 지문 불일치 경고만 남는다.",
+    "suggest": "진행 중 작업 완료 시 현재 fpOf(sc) !== J.fp이면 옛 결과를 버리거나 최신 보유로 자동 재실행(pending 플래그)하고, applyDraft()에서 이미 JOBS[a.id]가 돌고 있으면 그 상태를 정확히 안내한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "renderPreview() ([data-hk] 핸들러) 및 applyDraft()",
+    "issue": "(1) 원화 화면에서 미매칭되어 cur='KRW', avg=200000으로 잡힌 미국 종목을 사용자가 미리보기에서 티커로 연결하면 h.cur만 'USD'로 바뀌고 h.avg는 환산 없이 200000 그대로 남아 20만 달러로 저장될 수 있다. (2) 평가액(value)만 있고 수량(qty)이 0인 미매칭 행을 종목 연결만 하고 수량을 안 채운 채 반영하면 if (h.key && !(h.qty > 0)) continue;에 의해 경고 없이 조용히 삭제된다. (3) 미매칭 행(!h.key) 중 같은 이름(예: '+ 종목 더하기'를 두 번 눌러 기본 이름 '직접 넣음'이 겹친 경우)이 병합될 때 row.value가 합산되지 않아 뒤 행의 평가액이 사라진다.",
+    "suggest": "(1) set(k)에서 통화가 바뀌고 h.avg가 있으면 fx로 환산하거나 단가 재확인 안내를 표시한다. (2) set(k)에서 !h.qty && h.value && infoOf(k)?.p이면 수량을 자동 추정하고, applyDraft()에서 h.key && !(h.qty > 0)인 행이 있으면 조용히 버리지 말고 경고 토스트를 띄운다. (3) 미매칭 행 병합 시 ex.value = (ex.value || 0) + (row.value || 0)을 합산한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "marketCtx() 및 payloadOf()",
+    "issue": "loadBrief·loadThesis·riskCheck·twins는 실패 시 판단이 계속되도록 방어했지만, sentiment(B)는 try/catch 없이 바로 구조분해하고, T.axes[a].indicators가 비어 있으면 .map에서 예외가 나며, payloadOf()의 Promise.all([tech(k), fundamentals(k), ...])도 한 종목만 실패하면 전체 판단이 중단된다.",
+    "suggest": "const S = (await sentiment(B).catch(() => null)) || {};, (t.indicators || []).map(...), tech(k).catch(() => null), fundamentals(k).catch(() => null)로 개별 보조 자료 실패가 전체 판단을 깨지 않게 격리한다.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "하단 초기화 IIFE (restoreSession), renderLogin() (submit), renderBacktest()",
+    "issue": "(1) restoreSession()이나 login()이 네트워크·암호화 예외로 reject되면 try/catch가 없어 '금고를 여는 중…' 화면이나 비활성화된 '여는 중…' 버튼에서 영구 정지한다. (2) 보유가 없는 계좌를 선택한 상태에서 백테스트 탭으로 가면 hasAny 필터로 해당 계좌 칩이 안 그려져 아무 칩도 선택되지 않은 채 버튼은 빈 계좌 이름으로 표시되어 클릭 시 오류만 난다.",
+    "suggest": "(1) restoreSession()과 login()을 try/catch로 감싸 실패 시 오류 메시지와 로그인/재시도 UI로 복구한다. (2) renderBacktest()에서 scope !== 'all'이고 !hasAny(accOf(scope))이면 보유가 있는 첫 계좌(또는 'all')로 scope를 맞춘다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "judgeHtml() (o.next) 및 imgB64() (onerror)",
+    "issue": "(1) Claude 응답의 next 배열 원소가 { date: '12/15' }처럼 what 필드 없는 객체로 오면 n.what || n이 객체 자체를 esc()에 넘겨 '[object Object]'가 출력된다. (2) imgB64()에서 이미지 디코딩 실패(onerror) 시 URL.revokeObjectURL(img.src)를 호출하지 않아 실패한 파일의 ObjectURL이 해제되지 않는다.",
+    "suggest": "(1) typeof n === 'string' ? n : n?.what || ''로 문자열을 안전하게 추출한다. (2) img.onerror 안에서도 URL.revokeObjectURL(img.src)를 호출한다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
