@@ -1,0 +1,59 @@
+{
+ "data": {
+  "items": [
+   {
+    "file": "diff1",
+    "line": 7,
+    "issue": "kst_today()가 KST가 아니라 UTC 날짜를 돌려준다(utcnow). KST 00:00~09:00 사이에는 UTC 날짜가 하루 전이라 last_ok와 비교가 어긋난다. 그래서 daily 작업이 이미 성공했는데도 다시 돌거나, 반대로 건너뛰어야 할 작업이 건너뛰어지지 않는다.",
+    "fix": "dt.datetime.now(KST).date().isoformat()을 쓴다."
+   },
+   {
+    "file": "diff1",
+    "line": 16,
+    "issue": "자정을 넘는 창(예: 22:00~02:00)의 조건이 `s <= t and t < e`로 잘못됐다. s > e이면 이 식은 항상 False라서 창이 전혀 적용되지 않고, not_during 작업이 금지 시간에 그대로 실행된다.",
+    "fix": "`return s <= t or t < e`로 바꾼다."
+   },
+   {
+    "file": "diff1",
+    "line": 19,
+    "issue": "done=[]는 mutable 기본 인자라 호출 간에 공유된다. 한 번 고른 작업 이름이 다음 호출에도 남아서, 두 번째 호출부터는 같은 작업이 `name in done`에 걸려 영원히 건너뛰어진다. docstring의 '호출마다 새로'와 어긋난다.",
+    "fix": "`done=None`으로 받고 함수 안에서 `if done is None: done = []`로 새로 만든다."
+   },
+   {
+    "file": "diff1",
+    "line": 32,
+    "issue": "docstring은 priority 큰 수를 먼저 하라고 했는데 sorted가 기본 오름차순이라 작은 수가 먼저 나온다. 우선순위가 거꾸로 적용된다.",
+    "fix": "`sorted(out, key=lambda j: j.get('priority', 0), reverse=True)`로 바꾼다."
+   },
+   {
+    "file": "diff2",
+    "line": 12,
+    "issue": "API 키 전체를 print로 출력해 로그에 비밀값이 노출된다.",
+    "fix": "키를 출력하지 않는다. 필요하면 모델명만 로그에 남기고, 키가 없으면(None) 명확한 예외를 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 19,
+    "issue": "모든 예외를 삼키고 빈 문자열을 돌려준다. docstring은 실패하면 까닭을 알리고 예외를 올린다고 했는데, 호출자는 실패와 빈 응답을 구분하지 못하고 비용 기록도 조용히 빠진다.",
+    "fix": "except 블록에서 원인을 로그로 남기고 `raise`로 다시 올리거나 구체적 예외로 감싸서 올린다. 빈 문자열은 돌려주지 않는다."
+   },
+   {
+    "file": "diff2",
+    "line": 21,
+    "issue": "가격이 백만 토큰당 달러인데 1000으로 나눠서 비용이 1000배 부풀려진다.",
+    "fix": "`/ 1_000_000`으로 나눈다."
+   },
+   {
+    "file": "diff2",
+    "line": 22,
+    "issue": "장부를 'w'로 열어 호출할 때마다 기존 기록이 지워지고 마지막 한 줄만 남는다. '추가만' 한다는 의도에 어긋나고 누적 비용 기록이 사라진다.",
+    "fix": "`open(LEDGER, 'a', encoding='utf-8')`로 열고, 디렉터리가 없을 수 있으면 먼저 os.makedirs로 만든다."
+   }
+  ]
+ },
+ "model": "claude-sonnet-5-5",
+ "sec": 16,
+ "usd": 0.0247,
+ "cid": "claude:work",
+ "at": "2026-12-09T10:09:47+09:00"
+}

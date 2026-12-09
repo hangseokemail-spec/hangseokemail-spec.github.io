@@ -1,0 +1,51 @@
+{
+ "data": {
+  "digest": {
+   "wind_score_1204": 37.5,
+   "spx_close": 7297.07,
+   "spx_chg_pct": -1.47,
+   "ndx_chg_pct": -2.59,
+   "vix": 21.78,
+   "us10y_pct": 5.02,
+   "kospi_chg_pct": -5.01,
+   "tech_sector_chg_pct": -3.22,
+   "healthcare_sector_chg_pct": 1.33,
+   "hike_prob_pct": 94.5,
+   "spy_from_high_pct": -6.5,
+   "top_score": 51,
+   "rec_exposure_pct": 28,
+   "move_index": 90.45,
+   "tips10_pct": 2.91,
+   "gdpnow_pct": 3.1
+  },
+  "nvda": {
+   "revenue_b": 115.8,
+   "revenue_yoy_pct": 103,
+   "datacenter_b": 107.6,
+   "gaap_gm_pct": 74.8,
+   "hopper_china_b": 2.4,
+   "supply_commit_b": 390,
+   "supply_commit_prev_b": 279,
+   "cash_b": 53.5,
+   "dso_days": 64,
+   "inventory_b": 39.7,
+   "ocf_b": 48.3,
+   "returned_b": 28.1,
+   "q4_rev_guide_b": 130.0,
+   "q4_gm_low_pct": 71.0,
+   "q4_gm_high_pct": 72.0,
+   "sb_energy_max_b": 105.0,
+   "buyback_left_b": 227.3
+  },
+  "nvda_claims": {
+   "china_dc_in_q4_outlook": false,
+   "supply_up_from_memory": true,
+   "q4_extra_week": true,
+   "dso_down_qoq": false
+  }
+ },
+ "model": "codex",
+ "sec": 17,
+ "cid": "gpt:codex",
+ "at": "2026-12-09T10:08:25+09:00"
+}

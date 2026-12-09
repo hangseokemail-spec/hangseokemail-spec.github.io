@@ -1,0 +1,5 @@
+{
+ "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --",
+ "cid": "gemini:gemini-4-hydrogen-high",
+ "at": "2026-12-09T10:12:38+09:00"
+}

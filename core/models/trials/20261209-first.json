@@ -1,0 +1,465 @@
+{
+ "id": "20261209-first",
+ "incomplete": false,
+ "at": "2026-12-09T10:20+09:00",
+ "candidate": null,
+ "contestants": [
+  "claude:judge",
+  "claude:work",
+  "gemini:gemini-4-neon-high",
+  "gemini:gemini-4-hydrogen-high",
+  "gemini:gemini-4-carbon-high",
+  "gemini:gemini-pro-orchestrator",
+  "gpt:codex"
+ ],
+ "subjects": [
+  "judgment",
+  "korean",
+  "longread",
+  "code",
+  "web",
+  "rebuttal"
+ ],
+ "graders": [
+  "gpt:codex",
+  "gemini:gemini-4-neon-high",
+  "claude:top"
+ ],
+ "table": {
+  "judgment": {
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 19,
+    "detail": {
+     "graders": {
+      "claude:top": 5.0,
+      "gpt:codex": 3.0
+     },
+     "outcome": 1.0
+    },
+    "score": 4.2
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 13,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 2.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.4
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-neon-high",
+    "sec": 65,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 3.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.8
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-hydrogen-high",
+    "sec": 27,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 2.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.4
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "ok",
+    "model": "agy:gemini-pro-orchestrator",
+    "sec": 64,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 3.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.8
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 22,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0,
+      "gpt:codex": 4.0
+     },
+     "outcome": 0.5
+    },
+    "score": 3.4
+   }
+  },
+  "korean": {
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 20,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0,
+      "gpt:codex": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.0
+   },
+   "claude:work": {
+    "status": "error",
+    "why": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "ok",
+    "model": "agy:gemini-pro-orchestrator",
+    "sec": 129,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.5
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 16,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 4.0
+     },
+     "aitell": []
+    },
+    "score": 4.0
+   }
+  },
+  "longread": {
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 11,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 10,
+    "score": 4.89,
+    "detail": {
+     "right": 36,
+     "total": 37,
+     "miss": [
+      "hike_prob_pct"
+     ]
+    }
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-neon-high",
+    "sec": 37,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-hydrogen-high",
+    "sec": 25,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "ok",
+    "model": "agy:gemini-pro-orchestrator",
+    "sec": 48,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 17,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   }
+  },
+  "code": {
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 20,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 4
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 16,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 1
+    }
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-neon-high",
+    "sec": 79,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 1
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-hydrogen-high",
+    "sec": 34,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 4
+    }
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 30,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 3
+    }
+   }
+  },
+  "web": {
+   "claude:judge": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "claude:work": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 20,
+    "score": 5.0,
+    "detail": {
+     "w1": 1.0,
+     "w2": 1.0,
+     "w3": 1.0
+    }
+   }
+  },
+  "rebuttal": {
+   "claude:judge": {
+    "status": "error",
+    "why": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+   },
+   "claude:work": {
+    "status": "error",
+    "why": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-pro-orchestrator": {
+    "status": "skip",
+    "why": "제미나이 주간 3%p 씀(상한 3.0%p)"
+   },
+   "gpt:codex": {
+    "status": "error",
+    "why": "채점 없음"
+   }
+  }
+ },
+ "winners": {
+  "judgment": "claude:judge 4.2",
+  "korean": "gpt:codex 4.0",
+  "longread": "claude:judge 5.0",
+  "code": "claude:judge 5.0",
+  "web": "gpt:codex 5.0",
+  "rebuttal": "채점된 답 없음"
+ },
+ "changes": [
+  {
+   "at": "2026-12-09T10:20+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "claude_api:judge",
+   "to": "gpt",
+   "why": "역할 시험 20261209-first 한국어 글: gpt:codex 4.0 vs 지금 3.0",
+   "trial": "core/models/trials/20261209-first.json"
+  },
+  {
+   "at": "2026-12-09T10:20+09:00",
+   "by": "role_trial",
+   "job": "web_research",
+   "subject": "web",
+   "from": "gemini:orchestrator",
+   "to": "gpt",
+   "why": "역할 시험 20261209-first 웹 조사: gpt:codex 5.0 vs 지금 0",
+   "trial": "core/models/trials/20261209-first.json"
+  }
+ ],
+ "applied": true,
+ "notes": {},
+ "usd": 0.8414,
+ "gem_stop": "제미나이 주간 3%p 씀(상한 3.0%p)",
+ "gem_weekly_left_start": 75.0,
+ "fake": false,
+ "margin": 0.5,
+ "grader_note": "클로드 채점자는 top을 청했으나 예산판 규칙(top은 API로 안 씀)으로 judge 등급이 채점",
+ "attempt": 1
+}

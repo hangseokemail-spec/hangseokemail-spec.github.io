@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-09 05:35 전략실",
+ "updated": "2026-12-09 10:20 role_trial",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -34,8 +34,9 @@
   },
   "korean_final": {
    "what": "한국어 최종 글(레이더 3줄·결정판 문장)",
-   "primary": "claude_api:judge",
-   "alt": "claude_session"
+   "primary": "gpt",
+   "alt": "claude_api:judge",
+   "until_gpt": "2026-12-20"
   },
   "code_review": {
    "what": "코드 검토(오류·비효율·보안)",
@@ -56,8 +57,9 @@
   },
   "web_research": {
    "what": "웹 조사·원천 찾기",
-   "primary": "gemini:orchestrator",
-   "alt": "gpt"
+   "primary": "gpt",
+   "alt": "gemini:orchestrator",
+   "until_gpt": "2026-12-20"
   },
   "numbers_xcheck": {
    "what": "발행 숫자 교차 확인",
@@ -75,6 +77,27 @@
    "alt": "gemini x2-4"
   }
  },
- "log": [],
+ "log": [
+  {
+   "at": "2026-12-09T10:20+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "claude_api:judge",
+   "to": "gpt",
+   "why": "역할 시험 20261209-first 한국어 글: gpt:codex 4.0 vs 지금 3.0",
+   "trial": "core/models/trials/20261209-first.json"
+  },
+  {
+   "at": "2026-12-09T10:20+09:00",
+   "by": "role_trial",
+   "job": "web_research",
+   "subject": "web",
+   "from": "gemini:orchestrator",
+   "to": "gpt",
+   "why": "역할 시험 20261209-first 웹 조사: gpt:codex 5.0 vs 지금 0",
+   "trial": "core/models/trials/20261209-first.json"
+  }
+ ],
  "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B)."
 }

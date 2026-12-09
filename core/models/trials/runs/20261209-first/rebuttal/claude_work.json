@@ -1,0 +1,5 @@
+{
+ "error": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)",
+ "cid": "claude:work",
+ "at": "2026-12-09T10:10:59+09:00"
+}

@@ -1,0 +1,83 @@
+{
+ "data": {
+  "items": [
+   {
+    "file": "diff1",
+    "line": 7,
+    "issue": "kst_today가 utcnow()로 UTC 날짜를 돌려준다. KST 00:00~09:00 사이에는 하루 전 날짜가 나와 daily 작업의 '오늘 성공' 판정이 틀린다. utcnow는 폐기 예정 API이기도 하다.",
+    "fix": "return dt.datetime.now(KST).date().isoformat()"
+   },
+   {
+    "file": "diff1",
+    "line": 13,
+    "issue": "now의 시간대를 KST로 맞추지 않고 그대로 strftime한다. UTC나 naive 시각이 들어오면 창 판정이 9시간 어긋난다.",
+    "fix": "now가 aware면 now.astimezone(KST)로 바꾼 뒤 비교하고, naive면 거부하거나 KST로 간주한다는 규칙을 명시한다."
+   },
+   {
+    "file": "diff1",
+    "line": 16,
+    "issue": "자정을 넘는 창(s > e)에서 s <= t and t < e는 항상 거짓이다. 22:00~02:00 같은 창이 전혀 막히지 않는다.",
+    "fix": "return s <= t or t < e"
+   },
+   {
+    "file": "diff1",
+    "line": 19,
+    "issue": "가변 기본값 done=[]는 호출 사이에 공유된다. 한 번 고른 작업 이름이 계속 남아 다음 호출부터 영영 선택되지 않는다. '호출마다 새로'라는 docstring과 어긋난다.",
+    "fix": "def pick(jobs, now, done=None): 로 바꾸고 본문 첫 줄에 done = [] if done is None else list(done)을 둔다."
+   },
+   {
+    "file": "diff1",
+    "line": 28,
+    "issue": "last_ok 키가 있고 값이 None이면 None[:10]에서 TypeError가 난다. 또 last_ok가 UTC 타임스탬프라면 앞 10자리 날짜가 KST 날짜와 어긋날 수 있다.",
+    "fix": "(j.get('last_ok') or '')[:10]로 받는다. last_ok를 KST로 저장하거나 파싱 후 KST로 변환해 날짜를 비교한다."
+   },
+   {
+    "file": "diff1",
+    "line": 32,
+    "issue": "sorted 기본값은 오름차순이라 priority가 작은 작업이 먼저 온다. '큰 수 먼저'라는 명세와 반대다.",
+    "fix": "sorted(out, key=lambda j: j.get('priority', 0), reverse=True)"
+   },
+   {
+    "file": "diff2",
+    "line": 11,
+    "issue": "키가 없을 때 검사하지 않는다. 헤더에 None이 들어가 엉뚱한 인증 실패가 나고 원인을 알기 어렵다.",
+    "fix": "if not key: raise RuntimeError('ANTHROPIC_API_KEY 없음')"
+   },
+   {
+    "file": "diff2",
+    "line": 12,
+    "issue": "API 키 전문을 stdout에 출력한다. 로그·CI 출력으로 비밀이 유출된다.",
+    "fix": "키 출력을 제거한다. 꼭 필요하면 설정 여부(bool(key))만 남긴다."
+   },
+   {
+    "file": "diff2",
+    "line": 17,
+    "issue": "urlopen에 timeout이 없어 네트워크가 멈추면 호출이 무한정 대기한다.",
+    "fix": "urllib.request.urlopen(req, timeout=60)"
+   },
+   {
+    "file": "diff2",
+    "line": 19,
+    "issue": "모든 예외를 삼키고 빈 문자열을 돌려준다. '까닭을 알리고 예외를 올린다'는 명세를 어기고, 호출자는 실패를 빈 응답으로 오인한다.",
+    "fix": "except Exception as e: 로 받아 까닭(HTTPError면 e.read() 본문 포함)을 출력하거나 로깅한 뒤 raise로 다시 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 21,
+    "issue": "단가가 백만 토큰당 달러인데 1000으로 나눈다. 비용이 1000배 크게 기록된다.",
+    "fix": "/ 1_000_000으로 나눈다."
+   },
+   {
+    "file": "diff2",
+    "line": 22,
+    "issue": "'w' 모드는 매번 장부 파일을 덮어써 이전 기록이 모두 사라진다. '추가만'이라는 명세에 어긋난다.",
+    "fix": "open(LEDGER, 'a', encoding='utf-8')로 열고, 필요하면 os.makedirs(os.path.dirname(LEDGER), exist_ok=True)를 먼저 둔다."
+   }
+  ]
+ },
+ "model": "claude-opus-5-5",
+ "sec": 20,
+ "usd": 0.0539,
+ "cid": "claude:judge",
+ "at": "2026-12-09T10:09:31+09:00"
+}

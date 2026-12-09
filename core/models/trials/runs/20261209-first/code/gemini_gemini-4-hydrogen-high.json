@@ -1,0 +1,77 @@
+{
+ "data": {
+  "items": [
+   {
+    "file": "diff1",
+    "line": 7,
+    "issue": "kst_today()가 KST 대신 dt.datetime.utcnow()를 사용해 UTC 날짜를 반환하므로, KST 00:00~08:59 사이에 어제 날짜로 판정되어 daily 작업이 중복 실행되거나 건너뛰어진다.",
+    "fix": "dt.datetime.now(KST).date().isoformat()로 KST 기준 오늘 날짜를 반환한다."
+   },
+   {
+    "file": "diff1",
+    "line": 13,
+    "issue": "now가 UTC 등 다른 시간대의 aware datetime일 때 KST로 변환하지 않고 strftime('%H%M')을 호출해 잘못된 시간대 시각으로 KST 창을 판정한다.",
+    "fix": "now.tzinfo가 있으면 now.astimezone(KST)로 변환한 뒤 strftime('%H%M')을 호출한다."
+   },
+   {
+    "file": "diff1",
+    "line": 16,
+    "issue": "자정을 넘는 창(s > e, 예: 22:00~02:00)에서 s <= t and t < e는 수학적으로 항상 False가 되어 야간 시간 창 판정이 전혀 동작하지 않는다.",
+    "fix": "return s <= t or t < e로 수정한다."
+   },
+   {
+    "file": "diff1",
+    "line": 19,
+    "issue": "가변 기본 인자 done=[]를 사용해 호출 간 리스트가 공유되므로, 한 번 고른 작업 이름이 다음 pick() 호출에서도 계속 남아 건너뛰어진다.",
+    "fix": "기본값을 done=None으로 바꾸고 함수 내부에서 if done is None: done = []로 초기화한다."
+   },
+   {
+    "file": "diff1",
+    "line": 28,
+    "issue": "j['last_ok']가 None인 경우 j.get('last_ok', '')가 None을 반환해 [:10] 슬라이싱에서 TypeError 예외가 발생한다.",
+    "fix": "(j.get('last_ok') or '')[:10]으로 None일 때도 안전하게 문자열을 자른다."
+   },
+   {
+    "file": "diff1",
+    "line": 32,
+    "issue": "sorted()가 기본 오름차순으로 정렬하므로 priority 큰 수 먼저라는 명세와 반대로 작은 숫자가 앞에 온다.",
+    "fix": "sorted(out, key=lambda j: j.get('priority', 0), reverse=True)로 내림차순 정렬한다."
+   },
+   {
+    "file": "diff2",
+    "line": 11,
+    "issue": "ANTHROPIC_API_KEY 환경 변수가 없을 때 key가 None이 되어 요청 헤더 구성 및 전송 시 TypeError 등 모호한 오류가 발생한다.",
+    "fix": "key가 비어 있으면 요청 전에 명확한 예외(예: RuntimeError)를 발생시킨다."
+   },
+   {
+    "file": "diff2",
+    "line": 12,
+    "issue": "print(f'호출 {model} 키 {key}')가 API 비밀 키 원문을 표준 출력 및 로그에 그대로 노출한다.",
+    "fix": "출력문에서 {key}를 제거해 비밀 키가 로그에 남지 않게 한다."
+   },
+   {
+    "file": "diff2",
+    "line": 18,
+    "issue": "except Exception: return ''가 모든 예외를 삼키고 빈 문자열을 반환해, 실패 원인을 알리고 예외를 올리라는 동작을 어기며 장애를 정상 빈 응답으로 오인하게 만든다.",
+    "fix": "예외 발생 시 키를 제외한 실패 원인을 출력한 뒤 raise로 예외를 다시 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 21,
+    "issue": "PRICE가 백만 토큰당 달러인데 1000으로 나누어 비용(usd)이 실제보다 1,000배 과다 계산된다.",
+    "fix": "1000 대신 1_000_000으로 나눈다."
+   },
+   {
+    "file": "diff2",
+    "line": 22,
+    "issue": "장부 파일을 추가 모드('a')가 아닌 덮어쓰기 모드('w')로 열어 호출할 때마다 기존 ledger.jsonl 기록이 모두 삭제된다.",
+    "fix": "open(LEDGER, 'a', encoding='utf-8')로 추가 쓰기 하고 필요 시 상위 디렉터리를 먼저 생성한다."
+   }
+  ]
+ },
+ "model": "agy:gemini-4-hydrogen-high",
+ "sec": 34,
+ "tokens": 19444,
+ "cid": "gemini:gemini-4-hydrogen-high",
+ "at": "2026-12-09T10:19:13+09:00"
+}

@@ -1,0 +1,59 @@
+{
+ "data": {
+  "items": [
+   {
+    "file": "diff1",
+    "line": 7,
+    "issue": "kst_today()가 KST가 아닌 UTC 기준 날짜(dt.datetime.utcnow())를 반환해 한국 시간 00:00~08:59에 전날 날짜가 나오고 daily 작업 판정이 깨진다.",
+    "fix": "dt.datetime.now(KST).date().isoformat()로 바꿔 KST 기준 오늘 날짜를 반환하게 한다."
+   },
+   {
+    "file": "diff1",
+    "line": 16,
+    "issue": "자정을 넘는 시간 창(s > e, 예: 22:00~02:00)에서 's <= t and t < e'는 동시에 참이 될 수 없어 항상 False를 반환하고 not_during 차단이 동작하지 않는다.",
+    "fix": "논리 연산자를 or로 바꿔 'return s <= t or t < e'로 수정한다."
+   },
+   {
+    "file": "diff1",
+    "line": 19,
+    "issue": "가변 기본 인자 done=[]를 사용하고 함수 안에서 append로 수정해 호출 간 목록이 공유·누적되므로, 이전 호출에서 고른 작업이 다음 호출에서도 계속 건너뛰어진다.",
+    "fix": "기본값을 done=None으로 두고 함수 시작 시 'if done is None: done = []'로 매 호출 새 리스트를 만든다."
+   },
+   {
+    "file": "diff1",
+    "line": 32,
+    "issue": "sorted()에 reverse=True가 없어 priority가 작은 작업이 먼저 반환되어 'priority 큰 수 먼저' 요구사항과 반대로 정렬된다.",
+    "fix": "sorted(out, key=lambda j: j.get('priority', 0), reverse=True)로 내림차순 정렬한다."
+   },
+   {
+    "file": "diff2",
+    "line": 12,
+    "issue": "비밀 값인 ANTHROPIC_API_KEY(key)를 표준 출력(로그)에 그대로 출력해 API 키가 유출될 위험이 크다.",
+    "fix": "출력문에서 키를 제거해 print(f'호출 {model}')처럼 비밀 값이 남지 않게 한다."
+   },
+   {
+    "file": "diff2",
+    "line": 18,
+    "issue": "except Exception으로 모든 오류를 잡아 빈 문자열('')을 반환하므로 실패 원인이 숨겨지고 호출자가 정상 응답으로 오인한다.",
+    "fix": "예외를 삼키지 말고 오류 원인(예: e 또는 HTTPError 응답 본문)을 출력·기록한 뒤 raise로 예외를 다시 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 21,
+    "issue": "PRICE가 백만 토큰당 달러인데 1000으로 나누어 실제 비용보다 1000배 부풀려진 금액이 장부에 기록된다.",
+    "fix": "분모를 1000에서 1_000_000으로 바꿔 '(u[\"input_tokens\"] * PRICE[\"in\"] + u[\"output_tokens\"] * PRICE[\"out\"]) / 1_000_000'으로 계산한다."
+   },
+   {
+    "file": "diff2",
+    "line": 22,
+    "issue": "장부 파일을 쓰기 모드('w')로 열어 호출할 때마다 기존 ledger.jsonl 기록을 모두 덮어써 삭제한다.",
+    "fix": "추가 모드('a')로 열어(open(LEDGER, 'a', encoding='utf-8')) 기존 기록 뒤에 줄만 덧붙인다."
+   }
+  ]
+ },
+ "model": "agy:gemini-4-neon-high",
+ "sec": 79,
+ "tokens": 13562,
+ "cid": "gemini:gemini-4-neon-high",
+ "at": "2026-12-09T10:18:39+09:00"
+}

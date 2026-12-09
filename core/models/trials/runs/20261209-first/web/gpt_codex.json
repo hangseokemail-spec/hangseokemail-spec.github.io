@@ -1,0 +1,25 @@
+{
+ "data": {
+  "answers": [
+   {
+    "id": "w1",
+    "answer": "0001045810",
+    "url": "https://www.sec.gov/edgar/browse/?cik=1045810"
+   },
+   {
+    "id": "w2",
+    "answer": "DGS10",
+    "url": "https://fred.stlouisfed.org/series/DGS10"
+   },
+   {
+    "id": "w3",
+    "answer": "2026년 12월 8일~9일(미국 현지 날짜)",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+   }
+  ]
+ },
+ "model": "codex",
+ "sec": 20,
+ "cid": "gpt:codex",
+ "at": "2026-12-09T10:09:15+09:00"
+}
