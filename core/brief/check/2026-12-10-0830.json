@@ -1,0 +1,47 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "글 기준(긴 문장): '32곳' @ front.summary → 70자 넘는 문장 32개 — 가장 긴 곳 front.summary(118자)"
+ ],
+ "stats": {
+  "hot": 10,
+  "off_axis": 3,
+  "street": 0,
+  "preds": 3,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 3,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "ok",
+  "preds_n": 3,
+  "card_repeat": 0,
+  "lead_dup": 0,
+  "off_sectors": [
+   "금융",
+   "산업",
+   "에너지"
+  ],
+  "conf_missing": 0,
+  "stale": 0,
+  "horizon": 0,
+  "gloss": 0,
+  "comment": 0,
+  "write_lint": 0
+ },
+ "at": "2026-12-10T08:30+09:00",
+ "edition": "2026-12-10",
+ "mode": "lock",
+ "rehearsal": false
+}

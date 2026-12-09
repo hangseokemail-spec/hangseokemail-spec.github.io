@@ -1,14 +1,7 @@
 {
- "ok": false,
- "errors": [
-  "예측 P-brief-2026-12-10-11: 자신감 0.58가 기저율 0.54과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-10-12: 자신감 0.56가 기저율 0.47과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것"
- ],
+ "ok": true,
+ "errors": [],
  "warns": [
-  "[B] front.preds[0]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] front.preds[2]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] front.preds[2]: 확신과 평소 확률(clim 0.47)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] front.hot[2].fact[0]: \"Capex\" 처음 나온 자리에 괄호 풀이 없음 → Capex(설비투자)(⑤)",
   "글 기준(긴 문장): '32곳' @ front.summary → 70자 넘는 문장 32개 — 가장 긴 곳 front.summary(118자)"
  ],
  "stats": {
@@ -16,7 +9,7 @@
   "off_axis": 3,
   "street": 0,
   "preds": 3,
-  "tokens": 115,
+  "tokens": 0,
   "checks_b": true,
   "numfill_b": true
  },
@@ -43,13 +36,12 @@
   "conf_missing": 0,
   "stale": 0,
   "horizon": 0,
-  "gloss": 1,
+  "gloss": 0,
   "comment": 0,
   "write_lint": 0
  },
- "src": "core/brief/hold/2026-12-10",
- "at": "2026-12-10T08:12+09:00",
+ "at": "2026-12-10T08:30+09:00",
  "edition": "2026-12-10",
- "mode": "pre",
+ "mode": "lock",
  "rehearsal": false
 }
