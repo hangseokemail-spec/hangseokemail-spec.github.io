@@ -1,0 +1,105 @@
+{
+ "id": "20261209-brain10-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261209-brain10-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-09T18:39:42+09:00",
+ "finished": "2026-12-09T18:40:39+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 제공된 diff에서 비상 감시가 브리프에 쓴 장부와 다른 장부를 읽거나 검사 자료가 빠져도 정상으로 기록하는 경로가 보입니다. 서버 파일 접근이 실패해 실행기와 기존 생산 코드의 동작은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/runner/jobs.json brain-metrics · core/thesis/brain_metrics.py c1_leak",
+    "issue": "작업은 보조 체크아웃을 --ledger로 넘기지만, 중요도 재계산은 그 경로를 전달하지 않고 importance.server_ctx(date)를 호출합니다. 서버 기본 장부가 보조 체크아웃과 다르면 같은 카드의 저장 점수와 재계산 점수를 서로 다른 입력으로 비교해 비상 전환을 잘못 켤 수 있습니다.",
+    "suggest": "server_ctx에 P.ledger를 명시적으로 전달하고, 기본 장부와 --ledger가 다를 때 카드와 재계산 입력 모두 지정한 장부를 읽는지 확인하세요.",
+    "severity": "high",
+    "confidence": 91
+   },
+   {
+    "where": "core/runner/jobs.json brain-metrics cmd · core/thesis/brain_metrics.py main",
+    "issue": "23:55 작업은 120분 늦게 시작할 수 있고, daily와 guard가 각자 실행 순간의 KST 날짜를 고릅니다. 자정을 넘겨 시작하면 예약일 판을 건너뛰고, 두 명령 사이에 자정이 지나면 서로 다른 날짜의 파일을 씁니다. guard는 해당 날짜의 daily 파일이 없어도 새 파일을 만들므로 이 어긋남이 성공으로 남습니다.",
+    "suggest": "실행기의 예약 회차에서 KST 기준일을 한 번 정해 두 명령에 같은 --date로 전달하세요. 자정 이후 시작과 두 명령 사이의 자정 통과를 각각 확인하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py c1_leak",
+    "issue": "판은 있지만 장부 파일이 빠졌거나 카드 ID가 하나도 연결되지 않으면 두 검사 모두 건너뛴 뒤 '이상 없음'을 반환할 수 있습니다. 잠금 시각이나 점수가 없는 경우도 실제 검사 건수에 드러나지 않습니다.",
+    "suggest": "시각 비교와 점수 재계산의 대상 수와 완료 수를 따로 세세요. 위반을 찾으면 즉시 걸림을 반환하고, 위반이 없더라도 필수 대상의 검사가 빠졌으면 unknown과 누락 건수를 기록하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py c1_leak · core/brief/tools/importance.py compute_one",
+    "issue": "저장된 I를 다시 계산할 때 선정 당시의 가중치와 국면 상태를 고정하지 않습니다. 예를 들어 오전 선정 이후 국면 깃발이 켜지면 야간 재계산만 L_src를 보정하므로, 정상적인 상태 변경이 선정 뒤 정보 혼입으로 판정될 수 있습니다.",
+    "suggest": "선정 시 사용한 입력 스냅샷과 국면 적용 여부를 imp.json에 남겨 재계산에 쓰세요. 같은 입력을 재현할 수 없는 판은 점수 비교 결과를 unknown으로 남기세요.",
+    "severity": "high",
+    "confidence": 94
+   },
+   {
+    "where": "core/thesis/brain_metrics.py _weekday_hours · c3a_feeds",
+    "issue": "요일은 KST로 판정하지만 구간은 원본 타임스탬프의 시간대 자정에서 나눕니다. 같은 갱신 시각을 Z와 +09:00으로 표기했을 때 주말 제외 시간이 달라질 수 있습니다. 또한 피드 하나만 있어도 나머지 필수 피드 누락을 무시하고, 잘못된 at은 경과 0시간으로 처리합니다.",
+    "suggest": "두 시각을 먼저 KST로 변환한 뒤 KST 자정에서 구간을 나누세요. 필수 피드별 마지막 유효 갱신 시각을 확인하고, 누락이나 파싱 실패를 정상 판정에서 제외하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py c5b_words",
+    "issue": "5b에는 비공개 값 노출 검사가 없습니다. 개념어가 없으면 5b 전체가 정상으로 기록되므로, 비공개 값 노출을 감지하지 못한 경우와 두 검사를 모두 통과한 경우가 구분되지 않습니다.",
+    "suggest": "개념어와 비공개 값의 검사 상태를 구분하세요. 서버에서 실제 공개 렌더링 입력을 비공개 기준값과 비교한 뒤 일치 여부만 반환하고, 기준값을 읽지 못했으면 해당 검사를 unknown으로 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py c2_pinned · guard · letter · core/runner/jobs.json brain-metrics commit",
+    "issue": "guard_state.json은 지표 디렉터리와 함께 공개 허브에 커밋되지만, pending에 표시 이름에서 추출한 키워드와 내부 식별자를 저장합니다. 비상 편지와 fallback 파일도 검사 사유를 그대로 기록해 내부 식별자가 공개 산출물에 들어갈 수 있습니다.",
+    "suggest": "가드 상태와 상세 사유는 비공개 장부에만 저장하세요. 공개 파일과 편지에는 조건 번호, 상태, 건수처럼 사전에 허용한 값만 쓰고 공개 경로의 커밋 목록에서도 guard_state.json을 빼세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/thesis/brain_metrics.py guard · letter",
+    "issue": "guard는 다음 판 누락 항목을 대기열에서 제거한 상태와 지표를 먼저 저장하고, 이후 fallback과 편지를 씁니다. 중간 실패 뒤 같은 파일 상태에서 재시도하면 2번 조건을 재검출하지 못하거나, 이미 fallback이 켜졌다는 이유로 빠진 편지를 다시 쓰지 않을 수 있습니다.",
+    "suggest": "비상 사건에 날짜와 조건으로 안정적인 ID를 부여해 기록하세요. 재시도 때 같은 ID의 fallback과 편지를 모두 복구할 수 있게 하고, 두 산출물이 저장된 뒤에 대기 항목을 처리 완료로 표시하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py collect · brief_metrics M1~M4, M7, M8",
+    "issue": "채점 줄을 카드 ID로만 묶고 첫 줄을 계속 사용합니다. 같은 카드가 다른 판에 다시 등장하거나 같은 카드의 대기 줄 뒤에 확정 줄이 추가되면 잘못된 회차나 오래된 판정을 가져올 수 있습니다. M7과 M8은 채점 장부 전체를 써서 동결일 전 표본도 섞입니다.",
+    "suggest": "생산 코드의 채점 식별자에 맞춰 카드와 판 날짜 또는 선정 시각을 함께 키로 쓰고, 같은 회차 안에서는 최신 확정 판정을 고르세요. M7과 M8도 선정일이 동결일부터 기준일까지인 줄로 집계하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py brief_metrics med_lead",
+    "issue": "짝수 표본에서 가운데 두 값의 평균 대신 큰 값을 중앙값으로 씁니다. 예를 들어 선행일 0일과 4일을 4일로 집계하므로 M2의 2일 개선 판정이 바뀔 수 있습니다.",
+    "suggest": "이미 가져온 statistics.median을 사용하고, 짝수 표본에서 통과 여부가 달라지는 사례를 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py job_runs · c4b_jobs · m9",
+    "issue": "작업 로그 경로가 없거나 파일을 읽지 못해도 RUNNER_ROOT 문자열이 있으면 빈 목록을 반환해 4b가 '작업 정상'으로 찍힙니다. M9도 성공률을 읽지 못한 상태에서 전체 통과를 반환할 수 있습니다.",
+    "suggest": "작업이 예정되지 않은 경우와 로그 누락·읽기 실패를 구분하세요. 예정된 실행의 기록이 없으면 4b와 M9 성공률을 unknown으로 표시하고, 다른 항목에 위반이 없을 때는 M9 전체 통과 판정도 보류하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/importance.py compute_one · regime_on · core/thesis/brain_metrics.py collect · m9",
+    "issue": "카드마다 sys.path에 같은 경로를 다시 넣고 국면·전환 설정을 다시 읽습니다. 지표 작업도 동결일부터의 카드 맵을 모두 메모리에 보관하고, 월 비용을 계산할 때 같은 월 장부를 날짜 수만큼 다시 파싱합니다. 누적 데이터가 늘면 80MB로 잡은 지표 작업의 시간과 메모리 사용량도 함께 늘어납니다.",
+    "suggest": "국면 적용 여부는 계산 컨텍스트를 만들 때 한 번 정하세요. 지표는 날짜별 그림자 상위 ID에 필요한 점수만 읽어 집계하고, 비용 장부는 월 파일을 한 번 순회해 일별 합계를 만드세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
