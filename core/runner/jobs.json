@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-09 15:31 KST",
+ "updated": "2026-12-09 15:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -9283,39 +9283,6 @@
    "where": "server",
    "where_why": "키는 서버에만",
    "note": "12/9 15:30 석스님 승인 났다고 하심 — nitemtrade 명세대로(cntyCd)·http·10자리 HS·대조 API로 다시"
-  },
-  {
-   "name": "probe-datagokr-watch",
-   "lane": "signal",
-   "repo": "hangseokemail-spec.github.io",
-   "env_opt": [
-    "DATA_GO_KR_KEY"
-   ],
-   "cmd": [
-    "python3 core/runner/probe_datagokr_1208.py --out core/ops/probe_datagokr_1209.json"
-   ],
-   "timeout_min": 3,
-   "nice": 15,
-   "commit": {
-    "paths": [
-     "core/ops/probe_datagokr_1209.json"
-    ],
-    "message": "공공데이터 키 정기 시험 {kst_date} {kst_hm}(서버) — 승인 반영 기다림",
-    "always": true
-   },
-   "where": "server",
-   "where_why": "키는 서버에만",
-   "note": "12/9 06:20 석스님 '그거 둘 다 승인이야.. 자동 승인이라 … 적용되는데 시간은 필요한듯.. 주기적으로 체크해봐' — 금융위 증권상품시세·주식시세, 관세청 Itemtrade·nitemtrade가 모두 열릴 때까지 매시 20분(07~22시) 시험, 다 열리면 skip_if로 건너뜀. 다 열린 뒤 전략실이 이 줄을 지운다",
-   "cron": [
-    "20 7-22 * * *"
-   ],
-   "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_datagokr_1209.json')); r={t['name']:t['result'] for t in d['tests']}; ok=lambda *n: any(r.get(k)=='열림' for k in n); sys.exit(0 if ok('관세청 품목별 수출입실적(Itemtrade)') and ok('관세청 품목별 수출입실적(nitemtrade)') and ok('금융위 증권상품시세(ETF)','금융위 증권상품시세 V2(ETF)','금융위 증권상품시세 V2(ETF, _V2 오퍼)') and ok('금융위 주식시세','금융위 주식시세 V2','금융위 주식시세 V2(_V2 오퍼)') else 1)\"",
-   "not_during": [
-    [
-     "05:30",
-     "08:45"
-    ]
-   ]
   },
   {
    "name": "fv-insider",
