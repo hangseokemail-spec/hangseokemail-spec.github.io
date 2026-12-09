@@ -12,6 +12,11 @@ TESTS = [
     ('관세청 품목별 수출입실적(Itemtrade)', 'https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'hsSgn': '8542'}),
     ('관세청 품목별 수출입실적(nitemtrade)', 'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'hsSgn': '8542'}),
     ('관세청 품목별 국가별 수출입실적', 'https://apis.data.go.kr/1220000/nationitemtrade/getNationItemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'hsSgn': '8542'}),
+    # 12/9 15:30 석스님 "확실하게 신청 했고 승인도 났음.. 잘못된 코드를 부여해서 부르고 있는건 아니야?" — data.go.kr 15100475 명세 그대로(필수 cntyCd 포함)·http·10자리 HS로 한 번씩
+    ('관세청 nitemtrade(cntyCd=CN)', 'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'cntyCd': 'CN', 'hsSgn': '8542'}),
+    ('관세청 nitemtrade(http)', 'http://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList', {'strtYymm': ym1, 'endYymm': ym2, 'cntyCd': 'CN', 'hsSgn': '8542'}),
+    ('관세청 nitemtrade(HS 10자리)', 'https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList', {'strtYymm': ym2, 'endYymm': ym2, 'cntyCd': 'CN', 'hsSgn': '8542321000'}),
+    ('관세청 국가별(nationtrade, 대조)', 'https://apis.data.go.kr/1220000/nationtrade/getNationtradeList', {'strtYymm': ym2, 'endYymm': ym2, 'cntyCd': 'CN'}),
     ('금융위 증권상품시세(ETF)', 'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 주식시세', 'https://apis.data.go.kr/1160100/service/GetStockSecuritiesInfoService/getStockPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
     ('금융위 증권상품시세 V2(ETF)', 'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo', {'numOfRows': '1', 'resultType': 'json'}),
