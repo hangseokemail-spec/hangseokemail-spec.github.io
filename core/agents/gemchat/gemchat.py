@@ -130,6 +130,8 @@ def pull(st, dry=False):
         if not m:
             continue
         rid = re.sub(r'\.(txt|docx)$', '', m.group(1))
+        if rid.startswith('c-'):   # 자산관리사 협의체(비공개) — core/agents/tasks/council.py가 장부로 받음, 공개 out에 두지 않음
+            continue
         if rid in st['got']:
             continue
         r = rclone(['cat', f'{REMOTE}{d + "/" if d else ""}{name}'])

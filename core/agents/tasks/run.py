@@ -20,6 +20,7 @@ req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌�
   쪽이 둘 이상인 교차 일감은 일부러 겹치는 것이라 막지 않는다. "redo": true면 끝난 것도 다시.
   python3 core/agents/tasks/run.py          할 일 모두 돌림
   python3 core/agents/tasks/run.py --check  할 일이 없으면 0, 있으면 1(실행기 skip_if)
+  python3 core/agents/tasks/run.py --council <seoks-ledger> [--check]  자산관리사 협의체 제미나이 자리(비공개 줄, council.py)
 표준 라이브러리만. 키 값은 출력하지 않는다(환경 변수 이름만).
 """
 import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
@@ -843,6 +844,9 @@ def _run_one(who, fn, req, tmo):
 
 
 def main():
+    if '--council' in sys.argv:  # 자산관리사 협의체 제미나이 자리 — 비공개 장부 wealth/council-req → council-out(12/10, council.py)
+        import council
+        return council.main(sys.argv)
     os.makedirs(OUT, exist_ok=True)
     items = todo()
     if '--check' in sys.argv:  # 실행기 skip_if: 할 일이 없으면 0(건너뜀), 있으면 1
