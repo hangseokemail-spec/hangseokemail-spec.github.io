@@ -381,6 +381,11 @@ def refresh(path, L, outd, hub=None):
         code_cards.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
     except Exception as e:
         print('코드 카드 건너뜀:', e)
+    try:  # 10-Q 정독 칸(tenq_cards.py, 12/10)
+        import tenq_cards
+        tenq_cards.apply(out, hub)
+    except (Exception, SystemExit) as e:
+        print('10-Q 정독 칸 건너뜀:', e)
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -590,6 +595,11 @@ def main():
                     signals[tk] = sg
     except Exception as e:
         print('코드 카드 건너뜀:', e)
+    try:  # 10-Q 정독 칸(tenq_cards.py, 12/10)
+        import tenq_cards
+        tenq_cards.apply(out, H)
+    except (Exception, SystemExit) as e:
+        print('10-Q 정독 칸 건너뜀:', e)
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     pub = make_public(out)

@@ -268,6 +268,11 @@ def patch_public(path, hub):
     s, st, en, R = read_public(path)
     before = sum(1 for c in R['companies'].values() if c.get('status') == 'reported')
     n = apply(R, hub)
+    try:  # 10-Q 정독 칸(tenq_cards.py) — 공개판에 실린 어닝콜 카드 위에
+        import tenq_cards
+        tenq_cards.apply(R, hub)
+    except (Exception, SystemExit) as e:
+        print('10-Q 정독 칸 건너뜀:', e)
     R['code_built_at'] = D.datetime.now(D.timezone(D.timedelta(hours=9))).isoformat(timespec='minutes')
     # 화면 틀은 늘 지금 app.html로 다시 그린다(render.py — 같은 chains·chain.js·잠금 API 주소)
     import subprocess, tempfile

@@ -11,6 +11,7 @@
 | `watch_numbers.py` + `watch_numbers_test.py` | 공시 주목 숫자(WATCH_NUMBERS.md): 코드 숫자·가이던스 정규식 → 코드가 못 찾은 문장만 API(bucket earnings, 원문 대조 통과분만) → 문턱 최대 3개 → 비공개 `radar/memo/`·공개 `watch/notable.json`(회사 한 장 '이번 공시에서 눈에 띈 것'). 서버 `radar-watch`(12/9) |
 | `verify_10k.py` | Gemini 등이 뽑은 10-K 고객·공급처 후보를 10-K 원문에서 이름으로 다시 찾아 '공시 35/15점'을 줌(못 찾으면 0) |
 | `code_cards.py` | 어닝콜 카드가 없는 명부 회사(51~100위·실 핵심)를 SEC 분기 숫자 **코드 카드**로(12/9, 협의체 B1). `--fetch` → 공개 `code_cards.json`, `--patch-public radar/index.html`(화면 자료만 바꿔 app.html로 다시 그림), `v2_build.py`도 `apply()`로 같은 카드. 외국 상장(20-F·6-K)은 '분기 숫자 없음' 까닭, SEC 표가 200일 넘게 멈춘 회사는 대기로. 서버 `radar-code-cards`(매일 12:20) |
+| `tenq_numbers.py` + `tenq_cards.py` + `tenq/` | **10-Q 정독 칸**(12/10 석스님 — 엔비디아부터): `tenq_numbers.py <티커> --cache <비공개 폴더>`가 10-Q 본문 XBRL·표에서 숫자·태그·쪽을 뽑아 `tenq/<키>.num.json`으로(원문 문장은 저장 안 함), 글은 `tenq/<키>.card.json`(숫자는 자리표 `{칸.때:모양}`만), `tenq_cards.py --check`가 손 숫자·쪽 검사, `apply()`를 `v2_build.py`·`code_cards.patch_public`이 불러 다음 빌드에도 남음. 우려 판정은 커짐·남음·풀림 셋. 새 분기 카드가 나오면 저절로 빠짐 |
 | `build.py` | 카드 말 칸 + 숫자 + 가이던스 대비 + 주가 반응(공동 시세 자료 읽기) + 인용 원문 대조(정확 일치·위치·15단어) + 선 신뢰도 점수(공시35·상호20·반복20·강도15·최근10) + R1~R6 + 교차 기업 + 산업 온도계 + GPT 교차검증 일치율 + A·B 합 맞춤 → data.json |
 | `chain.js` + `chains.json` + `chain-schema.md` + `chain-demo.html` | v2 실(밸류 체인)·관계도 부품(radar-chain, 12/8). 실 5개 정의(마디·회사·home), 실 전체·회사 실 띠·관계도(노출도) 그림과 제목 문장. 시험 쪽은 같은 폴더의 radar.json(비공개, 허브에 없음)을 읽음 |
 | `render.py` + `preview.html` | data.json을 넣은 한 장짜리 시험판 화면(탭: 기업 카드·밸류 체인·산업 지도·관계도·과거 기록·합 맞춤). 인용이 들어가므로 공개 자리에 올리지 않음 |

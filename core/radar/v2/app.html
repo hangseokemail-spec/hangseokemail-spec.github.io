@@ -95,6 +95,12 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .gd .gc{font-size:13px;font-weight:700;white-space:nowrap}
 .gd td:last-child{width:52px;text-align:right}
 @media (max-width:560px){.gd .gv{white-space:normal}}
+.tq .lead{font-size:20px;font-weight:700;line-height:1.45;margin:0 0 12px;max-width:860px}.tq .cnt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tq .cnt span,.tq .tg{flex:none;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tg-up{background:#fdecee;color:var(--red)}.tg-keep{background:#fff4e0;color:var(--amber)}.tg-ok{background:#e8f5ec;color:var(--green)}
+.tq details{border-bottom:1px solid var(--line)}.tq summary{display:flex;align-items:center;gap:10px;padding:13px 0;cursor:pointer;list-style:none;font-weight:700;font-size:16px;min-height:44px}.tq summary::-webkit-details-marker{display:none}.tq summary::after{content:'＋';margin-left:auto;color:var(--faint);font-weight:500}.tq details[open] summary::after{content:'－'}
+.tq details p{margin:0 0 8px;font-size:16px;max-width:860px}.tq details .nx{font-size:14px;color:var(--sub);margin-bottom:14px}
+.tq .sc{overflow-x:auto}.tq .tt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tq .tt th{font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.tq .tt td{text-align:right;padding:9px 0 9px 12px;border-bottom:1px solid var(--soft);white-space:nowrap}.tq .tt td:first-child,.tq .tt th:first-child{text-align:left;padding-left:0}.tq .tt td:nth-child(2){font-weight:700}
+@media (max-width:560px){.tq .tt{font-size:13px}.tq .tt td,.tq .tt th{padding-left:8px}.tq .lead{font-size:18px}}
 .callsec .ch{font-size:22px;color:var(--ink);margin:0 0 14px}.callsec .ch .mu{font-weight:500;font-size:14px}
 .cline{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.cline .lb{display:block;font-size:12.5px;font-weight:700;color:#c7c7cc;margin-bottom:4px}.cline p{margin:0;font-size:18px;font-weight:700;line-height:1.55;text-align:justify}
 .sig3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -591,6 +597,18 @@ function wireCall(c) {
   document.querySelectorAll('.qtp a').forEach(a => a.onclick = e => { e.preventDefault(); document.querySelectorAll('.qtp a').forEach(b => b.classList.toggle('on', b === a)); const t = a.dataset.tp; [...list.children].forEach(d => d.hidden = !!t && d.dataset.tp !== t); });
   const ob = document.querySelector('.qord'); if (ob) ob.onclick = () => { const w = ob.dataset.ord === 'w'; ob.dataset.ord = w ? 'o' : 'w'; ob.textContent = w ? '중요한 순서로 보기' : '콜 순서로 보기'; sortBy(w ? 'o' : 'w'); };
 }
+const TQ = {'커짐': 'tg-up', '남음': 'tg-keep', '풀림': 'tg-ok'};
+function tenqHTML(c) {
+  const t = c.tenq, pg = p => (p || []).length ? ` <span class="mu">(${p.join('·')}쪽)</span>` : '';
+  const o = [];
+  o.push(`<section class="tq"><div class="wrap"><h2>${esc(t.form)} 정독 <span class="mu" style="font-weight:500">${esc(kmd(t.filed, c.ticker))} 접수 · <a href="${esc(t.url)}" target="_blank" rel="noopener">SEC 원문</a></span></h2><p class="lead">${esc(t.line)}</p>`);
+  o.push(`<div class="cnt">${['커짐', '남음', '풀림'].map(k => `<span class="${TQ[k]}">${k === '커짐' ? '커진' : k === '남음' ? '남은' : '풀린'} 우려 ${t.count[k] || 0}</span>`).join('')}</div>`);
+  o.push((t.concerns || []).map((x, i) => `<details${i < 3 ? ' open' : ''}><summary><span class="tg ${TQ[x.tag]}">${esc(x.tag)}</span><span>${esc(x.q)}</span></summary><p>${esc(x.a)}${pg(x.p)}</p><p class="nx">다음에 볼 것: ${esc(x.next)}</p></details>`).join(''));
+  o.push(`<button class="more" data-fold="tqt">핵심 숫자 ${t.table.length}줄 · 직전 분기·1년 전 비교</button><div class="fold sc" id="f-tqt"><table class="tt"><tr><th>달러</th><th>이번</th><th>직전 분기</th><th>1년 전</th></tr>${t.table.map(r => `<tr><td>${esc(r.k)}</td><td>${esc(r.now || '–')}</td><td>${esc(r.prev || '–')}</td><td>${esc(r.yago || '–')}</td></tr>`).join('')}</table></div><br>`);
+  o.push(`<button class="more" data-fold="tqr">새로 들어온 위험 문구 ${t.risk.length}개</button><ul class="items fold" id="f-tqr">${t.risk.map(x => `<li><span class="ic r">!</span><span class="tx">${esc(x.text)}${pg(x.p)}</span></li>`).join('')}</ul><br>`);
+  o.push(`<button class="more" data-fold="tqn">다음에 확인할 숫자 ${t.next.length}개</button><div class="fold" id="f-tqn"><p class="mu" style="margin:10px 0 0">${esc(t.next_when)}</p><ul class="items">${t.next.map(x => `<li><span class="ic n">·</span><span class="tx"><b>${esc(x.what)}</b> ${esc(x.look)}</span></li>`).join('')}</ul><p class="mu">${esc(t.keep)}</p></div></div></section>`);
+  return o.join('');
+}
 function company(c) {
   const n = c.numbers || {}, r = c.reaction || {};
   const H = [], S = Seen();
@@ -631,6 +649,7 @@ function company(c) {
     <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div><div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div></div>
   </div>`);
   H.push(`</div></div>`);
+  if (c.tenq) H.push(tenqHTML(c));  // 2-1) 10-Q 정독(tenq_cards.py, 12/10 석스님 "10q 꼼꼼하게 … 우려 가려움 해소")
   // 3) 달라진 말 — 위에 나온 사실은 다시 쓰지 않음
   const KIC = {new: ['g', '＋'], up: ['g', '↑'], down: ['r', '↓'], gone: ['n', '－'], risk: ['r', '!']};
   const warns = (c.warnings || []).map(w => ({text: w, kind: 'risk'}));
