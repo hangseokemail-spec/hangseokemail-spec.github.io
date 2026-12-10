@@ -11,14 +11,14 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210g';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261210g';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210h';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261210h';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
-const TABS = ['account', 'ask', 'upload', 'history', 'backtest'];
+const TABS = ['account', 'ask', 'upload', 'history', 'backtest', 'report'];
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -224,8 +224,9 @@ function drawAccHist() {
 }
 const accName = (id) => accOf(id)?.name || id;
 /* 알림 단추(🔔) — 홈 화면 앱이면 켜기, 아니면 안내 한 줄 · 받은 알림 */
-function bellBar() { return `<div class="bellrow"><details class="bell" id="bell"><summary aria-label="알림">🔔${(BOOK.data?.alerts || []).length ? `<span class="dotn">${Math.min(99, BOOK.data.alerts.length)}</span>` : ''}</summary><div class="bellbox"><div class="row"><button type="button" class="btn small gold" id="pushBtn">알림 켜기</button><span class="cap" id="pushMsg"></span></div><h3 style="margin-top:10px">받은 알림</h3>${alertsHtml(BOOK.data?.alerts)}</div></details></div>`; }
+function bellBar() { return `<div class="bellrow"><button type="button" class="btn small" id="repBtn">리포트·PDF</button><details class="bell" id="bell"><summary aria-label="알림">🔔${(BOOK.data?.alerts || []).length ? `<span class="dotn">${Math.min(99, BOOK.data.alerts.length)}</span>` : ''}</summary><div class="bellbox"><div class="row"><button type="button" class="btn small gold" id="pushBtn">알림 켜기</button><span class="cap" id="pushMsg"></span></div><h3 style="margin-top:10px">받은 알림</h3>${alertsHtml(BOOK.data?.alerts)}</div></details></div>`; }
 function bindBell() {
+  if ($('#repBtn')) $('#repBtn').onclick = () => { repScope = scope; go('report'); };
   const b = $('#pushBtn'); if (!b) return;
   pushState().then((st) => { if (st === 'on' && b.isConnected) { b.textContent = '알림 켜짐'; b.disabled = true; } });
   b.onclick = async () => { b.disabled = true; try { const r = await enablePush(); $('#pushMsg').textContent = r.msg; if (r.ok) b.textContent = '알림 켜짐'; else b.disabled = false; } catch (e) { $('#pushMsg').textContent = `못 켰어요 — ${e.message}`; b.disabled = false; } };
@@ -697,11 +698,71 @@ function go(t) { if (location.hash === `#${t}`) show(t); else location.hash = `#
 async function show(t) {
   if (String(t).startsWith('imp=')) history.replaceState(null, '', `${location.pathname}#account`); /* 없앤 옛 '바로 반영' 링크 — 주소에 남지 않게 지움 */
   tab = TABS.includes(t) ? t : 'account';
+  if (tab !== 'report') document.title = '석스 자산관리사';
   $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
   D = loadD();
-  try { ({ account: renderAccount, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
+  document.body.classList.toggle('rep', tab === 'report');
+  try { ({ report: renderReport, account: renderAccount, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
+}
+// ------------------------------------------------------------------ 리포트 보기 + PDF(12/10 13:43 석스님 "자산운용사의 리포트처럼 … pdf로 저장하면 그럴싸하게")
+let repScope = null;
+const REPK = 'wealth.repOpt';
+const repOpt = () => { try { return { hide: false, council: true, ...JSON.parse(localStorage.getItem(REPK) || '{}') }; } catch { return { hide: false, council: true }; } };
+function renderReport() {
+  fixScope();
+  const o = repOpt(), sc = repScope && (repScope === 'all' || accOf(repScope)) ? repScope : scope;
+  const a = accOf(sc), T = totals(sc), { rows, cur, fx } = T, isAll = sc === 'all';
+  const M = (krw, sign = false) => (o.hide ? '<span class="cap">—</span>' : money(krw, cur, fx, sign));
+  const entry = BOOK.data?.judgments?.[isAll ? 'all' : sc] || null, j = entry?.latest || null;
+  const arr2 = (x) => (Array.isArray(x) ? x : x ? [x] : []), t2 = (x) => (x == null ? '' : typeof x === 'object' ? x.text || x.what || x.why || JSON.stringify(x) : String(x));
+  const asof = today(), who = isAll ? `모아보기 — 계좌 ${D.accounts.filter(hasAny).length}개` : a?.name || '';
+  const axisSum = {}; for (const r of rows) axisSum[r.axis] = (axisSum[r.axis] || 0) + r.weight;
+  const AXK = { ai: 'AI·빅테크', semi: '반도체', cyber: '사이버보안', other: '세 축 밖', cash: '현금' };
+  const sb = BOOK.data?.scoreboard, trig = (BOOK.data?.triggers || []).filter((t) => isAll || !t.account || t.account === sc);
+  const ch = (BOOK.data?.changes || []).filter((x) => isAll || x.account === sc).slice(0, 12);
+  const doNow = arr2(j?.do_now).map(t2), beta = j?.beta?.port ?? j?.port_beta ?? null;
+  document.title = `석스 자산관리사 리포트 ${asof}`;
+  main.innerHTML = `<div class="repbar noprint"><div class="row"><button type="button" class="btn" id="repBack">‹ 돌아가기</button>
+      <label class="cap">대상 <select id="repSc">${[...(D.accounts.filter(hasAny).length > 1 ? [['all', '모아보기']] : []), ...D.accounts.filter(hasAny).map((x) => [x.id, x.name])].map(([id, n]) => `<option value="${esc(id)}" ${id === sc ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="cap"><input type="checkbox" id="repHide" ${o.hide ? 'checked' : ''}> 금액 숨기기(비중·%만)</label>
+      <label class="cap"><input type="checkbox" id="repCouncil" ${o.council ? 'checked' : ''}> 위원 의견 넣기</label>
+      <button type="button" class="btn gold" id="repPdf">PDF 저장</button></div><p class="cap">아이패드: PDF 저장 → 공유 단추 → ‘PDF로 저장’ · PC: 프린터를 ‘PDF로 저장’으로.</p></div>
+  <article class="report" id="report">
+    <header class="rcover"><div><div class="kicker">SEOK'S WEALTH REPORT</div><h1>석스 자산관리사 리포트</h1><p class="sub">${esc(who)} · 기준일 ${esc(asof)} · 시세 ${esc(pricedAt ? fmtAt(pricedAt) : '마지막 저장')} · 환율 ${fx.toFixed(1)}원</p></div></header>
+    <section class="rsec"><h2>요약</h2>
+      ${j ? `<p class="rlead"><span class="pill big">${esc(j.verdict || '')}</span> ${esc(j.headline || '')}</p>` : '<p class="sub">장부 판단이 아직 없어요.</p>'}
+      <div class="rkpi">
+        <div><span>총평가액</span><b>${M(T.total)}</b></div>
+        <div><span>오늘</span><b class="${dcls(T.day)}">${T.dayPct == null ? '–' : chg(T.dayPct, 2)}</b></div>
+        <div><span>평가 손익</span><b class="${dcls(T.pl)}">${T.plPct == null ? '–' : chg(T.plPct)}</b>${o.hide ? '' : `<small>${M(T.pl, true)}</small>`}</div>
+        <div><span>배당(연, 어림)</span><b id="repDiv">…</b></div>
+        <div><span>포트 베타</span><b>${beta == null ? '–' : esc(beta)}</b></div>
+      </div>
+      <table class="rt"><tbody><tr><th>지금 할 일</th><td>${esc(doNow[0] || (j ? '할 일 없음' : '판단 대기'))}</td></tr><tr><th>다음 결정일</th><td>${esc(t2(sb?.next_decision) || arr2(j?.watch).map((w) => (typeof w === 'object' ? `${w.date || ''} ${w.what || ''}` : w))[0] || '–')}</td></tr><tr><th>성적표</th><td>${esc(sb?.line || '채점 전')}</td></tr></tbody></table>
+    </section>
+    <section class="rsec two"><div><h2>자산 배분</h2>${donut(rows)}</div><div><h3>축별</h3><table class="rt">${Object.entries(axisSum).sort((x, y) => y[1] - x[1]).map(([k, w]) => `<tr><td>${esc(AXK[k] || k)}</td><td class="r num">${pct(w)}</td></tr>`).join('')}</table>
+      ${isAll ? `<h3>계좌별</h3><table class="rt">${D.accounts.filter(hasAny).map((x) => { const t = totals(x.id); return `<tr><td>${esc(x.name)}</td><td class="r num">${pct(t.total / (T.total || 1))}</td><td class="r num ${dcls(t.plPct)}">${t.plPct == null ? '–' : chg(t.plPct)}</td></tr>`; }).join('')}</table>` : ''}</div></section>
+    <section class="rsec"><h2>보유 종목</h2><table class="rt zebra"><thead><tr><th>종목</th><th class="r">현재가</th><th class="r">오늘</th>${o.hide ? '' : '<th class="r">평가액</th>'}<th class="r">손익</th><th class="r">비중</th><th class="r">배당</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${esc(r.name)}${r.isCash ? '' : ` <span class="cap">${esc(r.key)}</span>`}</td><td class="r">${r.isCash ? '' : px(r.price, r.cur)}</td><td class="r num ${dcls(r.dayPct)}">${r.dayPct == null || r.isCash ? '' : chg(r.dayPct, 2)}</td>${o.hide ? '' : `<td class="r">${M(r.value)}</td>`}<td class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td class="r num">${pct(r.weight)}</td><td class="r num" data-rdv="${esc(r.key)}"></td></tr>`).join('')}</tbody></table></section>
+    ${j && arr2(j.stocks).length ? `<section class="rsec"><h2>종목 판단</h2>${arr2(j.stocks).map((x) => { const m = x.mine || {}; return `<div class="rstk"><h3>${esc(x.name || x.key || x.ticker)} <span class="pill">${esc(typeof m === 'string' ? m : m.call || '')}</span></h3><p class="sub">${esc(typeof m === 'string' ? '' : m.why || '')}</p><dl class="kv">${[['펀더멘털', x.fundamental], ['센티멘털', x.sentiment], ['매크로', x.macro], ['강점', x.strength], ['약점', x.weakness]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(t2(v))}</dd>`).join('')}</dl></div>`; }).join('')}</section>` : ''}
+    ${o.council && j && arr2(j.council).length ? `<section class="rsec"><h2>위원별 의견</h2>${arr2(j.council).map((m) => `<div class="member"><b>${esc(m.lens || m.member || '위원')}</b> — ${esc(m.conclusion || m.verdict || '')}${m.prob != null ? ` · ${esc(m.prob)}%` : ''}${m.evidence || m.why ? `<p><span class="k">근거</span> ${esc(t2(m.evidence || m.why))}</p>` : ''}${m.worry ? `<p><span class="k">걱정</span> ${esc(t2(m.worry))}</p>` : ''}${m.alt ? `<p><span class="k">대안</span> ${esc(t2(m.alt))}</p>` : ''}</div>`).join('')}</section>` : ''}
+    ${j && arr2(j.alternatives).length ? `<section class="rsec"><h2>대안 방향</h2><table class="rt zebra"><thead><tr><th>방향</th><th>뺀다</th><th>넣는다</th><th class="r">MDD 지금→대안</th><th class="r">CAGR 지금→대안</th></tr></thead><tbody>${arr2(j.alternatives).map((x) => { const b = x.backtest || {}; return `<tr><td><b>${esc(x.direction || x.name || '')}</b>${x.why ? `<br><span class="cap">${esc(x.why)}</span>` : ''}</td><td>${esc(arr2(x.out).map(t2).join(', '))}</td><td>${esc(arr2(x.in).map(t2).join(', '))}</td><td class="r num">${esc(b.mdd ?? '–')} → ${esc(b.alt_mdd ?? '–')}</td><td class="r num">${esc(b.cagr ?? '–')} → ${esc(b.alt_cagr ?? '–')}</td></tr>`; }).join('')}</tbody></table></section>` : ''}
+    ${trig.length ? `<section class="rsec"><h2>걸어 둔 트리거</h2><table class="rt zebra"><thead><tr><th>대상</th><th>조건</th><th>행동</th><th>상태</th><th>기한</th></tr></thead><tbody>${trig.map((t) => `<tr><td>${esc(t2(t.target))}</td><td>${esc(typeof t.cond === 'object' ? `${t.cond.type || ''} ${t.cond.value ?? ''}` : t2(t.cond))}</td><td>${esc(t2(t.action))}</td><td>${esc(t.state || '')}</td><td class="num">${esc(t.until || '')}</td></tr>`).join('')}</tbody></table></section>` : ''}
+    ${ch.length ? `<section class="rsec"><h2>바뀐 기록</h2><table class="rt zebra"><tbody>${ch.map((x) => `<tr><td class="num">${esc(fmtAt(x.ts).slice(0, 16))}</td><td>${esc(accName(x.account))}</td><td>${esc((x.diff || []).map((d) => `${d.ticker} ${o.hide ? (d.after > d.before ? '늘림' : d.after ? '줄임' : '뺌') : `${d.before}→${d.after}주`}`).join(' · '))}</td></tr>`).join('')}</tbody></table></section>` : ''}
+    <footer class="rfoot">판단 출처: ${esc(j ? `${j.by || '전략실'} · ${j.model || ''} · ${fmtAt(j.at || j.made || '')}${j.criteria_v ? ` · 기준 v${j.criteria_v}` : ''}` : '–')} · 가격·수익률·배당은 코드 계산(Stock 시세 DB) · 투자 권유가 아니며 결정은 석스님 몫입니다.</footer>
+  </article>`;
+  /* 쪽마다 머리(제목·기준일) — @page 여백 칸(크롬·엣지), 꼬리는 app.css의 쪽 번호 */
+  let ph = $('#repPage'); if (!ph) { ph = document.createElement('style'); ph.id = 'repPage'; document.head.append(ph); }
+  ph.textContent = `@page{@top-left{content:${JSON.stringify(`석스 자산관리사 · ${who}`)};font-size:8.5pt;color:#777}@top-right{content:${JSON.stringify(`기준일 ${asof}`)};font-size:8.5pt;color:#777}}`;
+  const save = (k, v) => { const x = repOpt(); x[k] = v; try { localStorage.setItem(REPK, JSON.stringify(x)); } catch { /* 없음 */ } renderReport(); };
+  $('#repBack').onclick = () => { history.back(); };
+  $('#repSc').onchange = (e) => { repScope = e.target.value; renderReport(); };
+  $('#repHide').onchange = (e) => save('hide', e.target.checked);
+  $('#repCouncil').onchange = (e) => save('council', e.target.checked);
+  $('#repPdf').onclick = () => { document.title = `석스 자산관리사 리포트 ${asof}`; window.print(); };
+  divOf(sc).then((d) => { const el = $('#repDiv'); if (!el) return; el.innerHTML = d ? (o.hide && T.total ? `${(d.annual / T.total * 100).toFixed(2)}%` : M(d.annual)) : '자료 없음'; if (d) $$('[data-rdv]').forEach((c) => { const r = rows.find((x) => x.key === c.dataset.rdv), v = d.by[c.dataset.rdv]; c.textContent = v && r?.value ? `${(v / r.value * 100).toFixed(1)}%` : ''; }); });
 }
 let askTimer = null;
 function renderAsk() {
