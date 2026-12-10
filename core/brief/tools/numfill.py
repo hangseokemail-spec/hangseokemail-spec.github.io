@@ -389,9 +389,51 @@ def resolve(tok_body, asof, idx=None):
     v, d, err = compute(spec, measure, asof)
     if err:
         return None, err
+    aligned = None
+    if name in WIND_ALIGN and measure in ('last', 'd1', 'd5', 'd20', 'ytd'):
+        v, aligned = wind_align(name, spec, measure, v, d, asof)
     text, shown, unit = fmt_value(v, d, measure, fmt, spec)
-    return {'v': shown, 'unit': unit, 'asof': d, 'src': spec.get('src'), 'd': text, 'fmt': fmt,
-            'label': spec.get('label'), 'stale': stale(spec, d, asof)}, None
+    num = {'v': shown, 'unit': unit, 'asof': d, 'src': spec.get('src'), 'd': text, 'fmt': fmt,
+           'label': spec.get('label'), 'stale': stale(spec, d, asof)}
+    if aligned:
+        num['aligned'] = aligned
+        num['src'] = '풍향계(CBOE 종가 — 시세 풀과 0.3% 넘게 달라 맞춤)'
+    return num, None
+
+
+# 12/10 수신기 판정 1(B 그림 전수 점검): 같은 날 VIX가 두 숫자(Front 20.6 = 야후 시세 풀 vs Desk·Brief 20.73 = 풍향계 CBOE 종가).
+# 같은 날 값이 0.3% 넘게 다르면 잠금 때 풍향계 값으로 맞춘다 — 판 안의 VIX는 한 값만. 변화(d1·d5…)는 끝 값만 옮긴 만큼 같이 옮긴다.
+# 맞춘 칸은 num['aligned']에 남기고 lock.py가 '고칠 것'에 한 줄 적는다. 원천 교체(numfill vix → CBOE)는 별도 일감.
+WIND_ALIGN = {'vix': ('core', 'series', 'us_vol.json', 'vix')}
+ALIGN_TOL = 0.003
+
+
+def wind_value(name, d):
+    """풍향계 계열(core/series/us_vol.json hist)의 날짜 d 값 — 없으면 None."""
+    a, b, c, key = WIND_ALIGN[name]
+    try:
+        with open(os.path.join(HERE, '..', '..', '..', a, b, c), encoding='utf-8') as fh:
+            hist = (json.load(fh).get('hist') or {}).get(key) or []
+    except (OSError, ValueError):
+        return None
+    for dd, x in reversed(hist):
+        if dd == d and isinstance(x, (int, float)):
+            return float(x)
+        if dd < d:
+            break
+    return None
+
+
+def wind_align(name, spec, measure, v, d, asof):
+    """→ (맞춘 v, 한 줄 또는 None). 차 계열(chg diff)만 — 끝 값이 옮겨 간 만큼 변화도 옮긴다."""
+    if spec.get('chg') != 'diff' or v is None or not d:
+        return v, None
+    last, _, err = compute(spec, 'last', asof)
+    w = wind_value(name, d)
+    if err or last in (None, 0) or w is None or abs(w - last) / abs(last) <= ALIGN_TOL:
+        return v, None
+    delta = w - last
+    return v + delta, f'{spec.get("label") or name} {d} 시세 풀 {last:g} → 풍향계 {w:g}(차 {abs(delta) / abs(last) * 100:.1f}%) — 판 안 값 하나로 맞춤'
 
 
 # ── 풀 없이 토큰 검사(클라우드 기자용) ──
@@ -500,6 +542,14 @@ def attach_moves(nums, asof):
             mv['u'] = 'bp' if spec.get('chg') == 'diff' and spec.get('unit') == '%' else ('' if spec.get('chg') == 'diff' else '%')
             mv['line'] = [round(v * sc, 4) for _, v in rows[-21:]]
             mv['from'] = rows[-21:][0][0]
+            if n.get('aligned') and parts[0] in WIND_ALIGN and spec.get('chg') == 'diff':   # 맞춘 값이면 팝업 선 끝·변화도 같은 값으로
+                w = wind_value(parts[0], rows[-1][0])
+                if w is not None:
+                    delta = w - rows[-1][1] * sc
+                    mv['line'][-1] = round(w, 4)
+                    for m in ('d1', 'd5', 'd20'):
+                        if m in mv:
+                            mv[m] = round(mv[m] + delta, 2)
             n['mv'] = mv
         except Exception:  # noqa: BLE001 — 덤 칸이라 실패해도 판은 그대로
             continue

@@ -690,6 +690,12 @@ def lock_doc(front, brief, where, state, sd=None):
     res['warns'] = pre_warn + res['warns']
     for e in nerr:
         (res['errors'] if e.startswith('numfill.py 없음') else res['warns']).append(e)
+    # 12/10 수신기 판정 1: 풍향계 값으로 맞춘 숫자(numfill aligned)는 '고칠 것'(soft — 판은 막지 않음)에 한 줄
+    for k, n in sorted((doc.get('nums') or {}).items()):
+        if isinstance(n, dict) and n.get('aligned'):
+            ln = f"원천 차 맞춤: {n['aligned']}"
+            if ln not in res['errors']:
+                res['errors'].append(ln)
     for i, h in enumerate((doc['front'] or {}).get('hot') or []):
         if isinstance(h, dict) and MISSING in json.dumps({k: h.get(k) for k in ('fact', 'numrow')}, ensure_ascii=False):
             ln = f'숫자 빠짐(사실 칸) hot[{i}] — 토큰을 못 채움'

@@ -597,7 +597,7 @@ def figure_check(ed=None, asof=None):
     시장 체력·섹터·Picker 캔들)의 그림 끝 값·기간 변화 = 적힌 숫자, 기준일 같음, 빈 점 없음(figure_check.py) → [(where, what)].
     Chart 카드 20장은 chart_check가 따로 보므로 뺀다."""
     import figure_check as FC
-    return [(w, t) for w, t in FC.bad_lines(FC.run(ed, asof)) if not w.startswith('fig.Chart 매수')]
+    return [(w, t) for w, t in FC.bad_lines(FC.run(ed, asof, with_cards=False)) if not w.startswith('fig.Chart 매수')]
 
 
 def lens_check(ed=None, root=None):

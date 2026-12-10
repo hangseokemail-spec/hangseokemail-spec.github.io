@@ -115,6 +115,8 @@ def chg(a, kind, back=1):
     if len(a) <= back:
         return None
     x, y = a[-1][1], a[-1 - back][1]
+    if x is None or y is None or (kind == 'pct' and not y):   # 12/10 두 번째 시각: 빈 점·0 하나로 칸 검사 전체가 멈추지 않게
+        return None
     return (x - y) * 100 if kind == 'bp' else (x - y) if kind == 'pt' else (x / y - 1) * 100
 
 
@@ -166,6 +168,39 @@ def locked(N, k):
     return None
 
 
+def locked_n(N, k):
+    t = LOCKTOK.get(k)
+    if not t:
+        return None
+    for n in N.values():
+        if n and str(n.get('tok') or '').startswith(t) and isinstance(n.get('v'), (int, float)):
+            return n
+    return None
+
+
+def lock_series(a, N, k):
+    """desk.js serL과 같게(12/10 두 번째 시각): 잠긴 값 기준일까지 자르고, 끝 날짜가 같으면 끝 점을 바꾸고, 계열이 늦으면 잠긴 점을 붙인다."""
+    n = locked_n(N, k)
+    if not n:
+        return a, None
+    d = str(n.get('asof') or '')[:10]
+    if not d:
+        return a, None
+    a = [p for p in a if str(p[0])[:10] <= d]
+    if not a:
+        return a, n['v']
+    if str(a[-1][0])[:10] == d:
+        return a[:-1] + [(a[-1][0], n['v'])], n['v']
+    return a + [(d, n['v'])], n['v']
+
+
+def iso(s):
+    try:
+        return dt.date.fromisoformat(str(s)[:10])
+    except ValueError:
+        return None
+
+
 def asof_of(k, a):
     lat = seoks('latest') or {}
     return ((lat.get('asof') or {}).get(SER_ASOF.get(k, '')) if k in SER_ASOF else None) or (a[-1][0] if a else '')
@@ -203,11 +238,11 @@ def f_tiles(ed, asof, N):
         db = date_bad(k, d, asof)
         if db:
             bad.append(db)
-        lv = locked(N, k)
         raw = a[-1][1]
         note = ''
-        if lv is not None and vfar(lv, raw):   # 화면(desk.js serL)은 마지막 점을 잠긴 값으로 바꿔 그린다 — 원천 차가 크면(2%↑) 하루 변화가 두 원천에 걸침
-            a = a[:-1] + [(a[-1][0], lv)]
+        a2, lv = lock_series(a, N, k)
+        if lv is not None and a2 and raw and vfar(lv, raw):   # 화면(desk.js serL)은 마지막 점을 잠긴 값으로 바꿔 그린다 — 원천 차가 크면(2%↑) 하루 변화가 두 원천에 걸침
+            a = a2
             note = f'마지막 점을 잠긴 값 {lv}로(풍향계 계열 {raw}, 차 {abs(lv / raw - 1) * 100:.1f}%)'
             if abs(lv / raw - 1) * 100 > 2:
                 bad.append(f'잠긴 값 {lv}과 풍향계 계열 끝 {raw}이 2% 넘게 다름 — 원천 점검')
@@ -288,9 +323,10 @@ def f_desk(ed, asof, N):
             out.append(row(f'Desk 시장 카드 {k}', 'Desk', SER[k][1], '–', '–', ['자료 없음']))
             continue
         bad = []
-        lv = locked(N, k)
-        if lv is not None:   # desk.js serL — 마지막 점 = 잠긴 값
-            a = a[:-1] + [(a[-1][0], lv)]
+        a, _ = lock_series(a, N, k)   # desk.js serL — 기준일 맞춘 뒤 마지막 점 = 잠긴 값
+        if not a:
+            out.append(row(f'Desk 시장 카드 {k}', 'Desk', SER[k][1], '–', '–', ['잠긴 값 기준일까지 자료 없음']))
+            continue
         c6 = chg(a, kind, 126) if len(a) > 126 else None
         # 화면 spark(desk.js): 끝에서 126거래일 전부터 6일 간격 — 6개월 숫자와 같은 구간
         p = a[-127:]
@@ -313,10 +349,13 @@ def f_odds(ed, asof):
     H = ev.get('history') or {}
     out = []
     for q in o.get('questions') or []:
-        h = H.get(q.get('id'))
-        if not h or q.get('unit') != '확률':
+        if q.get('unit') != '확률':
             continue
-        last = h[-1][1] or h[-1][2] or {}
+        h = H.get(q.get('id'))
+        if not h or q.get('now') is None:
+            out.append(row(f'Desk 사건 확률 {q.get("id")}', 'Desk', 'core/series/event_odds.json', '–', '–', [] if H else ['사건 확률 이력 파일을 못 읽음 — 그림 검사 못 함'], '이력 없음 — 그림 없음(숫자만)'))
+            continue
+        last = {kk: vv for kk, vv in (h[-1][1] or h[-1][2] or {}).items() if isinstance(vv, (int, float))}
         if not last:
             continue
         top = max(last, key=lambda x: last[x])
@@ -349,10 +388,11 @@ def f_aux(ed, asof):
             qq = c.get('quarter') or (d['snap'][-1] or [None, None])[1]
             h = [[x[0], x[2]] for x in d['snap'] if x[1] == qq]
         bad = []
+        if isinstance(h, list):   # 12/10 두 번째 시각: 빈 값을 먼저 거르고 점 개수를 센다
+            h = [p for p in h if isinstance(p, (list, tuple)) and len(p) >= 2 and isinstance(p[1], (int, float)) and iso(p[0])]
         if not isinstance(h, list) or len(h) < 3:
             out.append(row(f'Flow 보조판 {c.get("name")}', 'Flow', c.get('id'), fmtv(c.get('value'), 3), '–', [], '그림 없음(시계열 없음 — 숫자만)'))
             continue
-        h = [p for p in h if p[1] not in (None, '')]
         lt, lv = str(h[-1][0])[:10], float(h[-1][1])
         if str(c.get('date'))[:10] != lt:
             bad.append(f'카드 기준일 {c.get("date")} ≠ 그림 끝 {lt}')
@@ -369,7 +409,7 @@ def f_aux(ed, asof):
         hz = sum(1 for x in p if float(x[1]) == 0)
         if hz and k not in ('srf', 'rrp'):
             bad.append(f'그림 0점 {hz}개')
-        if asof and lt < asof:
+        if asof and lt < asof and iso(asof):
             gap = (dt.date.fromisoformat(asof) - dt.date.fromisoformat(lt)).days
             note = f'원천 주기상 {gap}일 전 값' if gap > 0 else ''
         else:
@@ -404,20 +444,20 @@ def f_brief(ed, asof, NN=None):
         if lat.get('date') and D and lat['date'] != D[-1]:
             out.append(row('Brief 풍향계 판 날짜', 'Brief', 'latest.json·wind.json', lat['date'], D[-1], [f'풍향계 판 {lat["date"]} ≠ 점수 끝 {D[-1]}']))
         bd = seoks('board/' + str(lat.get('date'))) if lat.get('date') else None
+        if not bd:
+            out.append(row('미국 증시 현황 지수·TOP40', 'Desk·Brief', f'board/{lat.get("date")}', '–', '–', ['미국 증시 현황 판을 못 읽음 — 검사 못 함']))
         if bd:
             for k, x in (bd.get('indices') or {}).items():
                 sp, bad = x.get('spark') or [], []
                 if sp and vfar(x.get('close'), sp[-1]):
                     bad.append(f'종가 {x.get("close")} ≠ 선 끝 {sp[-1]}')
-                if len(sp) >= 2 and x.get('chg') is not None and abs((sp[-1] / sp[-2] - 1) * 100 - x['chg']) > TOL:
+                if len(sp) >= 2 and sp[-2] and sp[-1] is not None and x.get('chg') is not None and abs((sp[-1] / sp[-2] - 1) * 100 - x['chg']) > TOL:
                     bad.append(f'등락 {x["chg"]}% ≠ 선 마지막 구간 {(sp[-1] / sp[-2] - 1) * 100:+.2f}%')
                 if holes(sp):
                     bad.append('선 빈 점·0')
                 if k in SER:
-                    a = [p for p in ser(k) if p[0] <= bd.get('date')]
-                    lv = locked(NN, k)
-                    if a and lv is not None:
-                        a[-1] = (a[-1][0], lv)
+                    a = [p for p in ser(k) if p[0] <= str(bd.get('date') or '')]
+                    a, _ = lock_series(a, NN, k)
                     if a and vfar(x.get('close'), a[-1][1]):
                         bad.append(f'현황 종가 {x.get("close")} ≠ Front 숫자 칸 {a[-1][1]} — 같은 날 두 화면 숫자가 다름(원천 차)')
                 out.append(row(f'미국 증시 현황 지수 {k}', 'Desk·Brief', f'board/{bd.get("date")} indices', f'{x.get("close")} {fmtv(x.get("chg"))}%', f'선 끝 {sp[-1] if sp else "–"}', bad))
@@ -442,8 +482,8 @@ def f_brief(ed, asof, NN=None):
     out.append(row('Brief 위험 바늘(계기판)', 'Brief', 'chart/data/market_turn.json', fmtv(t.get('top_score'), 0), '같은 값으로 바늘', bad))
     band = t.get('top_band')
     st = (ts.get('top') or {}).get(band) or {}
-    bad = [] if st and (ts.get('all') or {}).get('dd5') else [f'구간 {band} 확률표 없음']
-    miss = [k for k in ['정상', '주의', '경계', '위험', '심각'] if (ts.get('top') or {}).get(k, {}).get('dd5') is None]
+    bad = [] if st and (ts.get('all') or {}).get('dd5') is not None else [f'구간 {band} 확률표 없음']
+    miss = [k for k in ['정상', '주의', '경계', '위험', '심각'] if ((ts.get('top') or {}).get(k) or {}).get('dd5') is None]
     if miss:
         bad.append('막대 빈 구간 ' + '·'.join(miss))
     out.append(row('Brief 낙폭 경고등 구간 막대', 'Brief', 'chart/data/turn_stats.json', f'{band} {st.get("dd5")}%', '같은 값으로 막대', bad))
@@ -466,20 +506,32 @@ def f_brief(ed, asof, NN=None):
 
 
 # ── 7. Chart 탭 — 카드 20장·물속 그래프(checks.chart_check) + Picker 종목 화면(chart/app.js 캔들·이평) ──
-def f_chart(ed, asof):
+# 12/10 수신기 판정 2: 인수 완료로 상장 폐지된 종목 — 캔들이 멈춘 게 정상이라 '고칠 것'에서 뺀다(chart 앱 목록 정리는 chart 몫).
+DELISTED = {'AES': '2026-12-02 GIP·EQT 컨소시엄 인수 완료로 상장 폐지(마지막 거래 12/1)',
+            'TECH': '2026-12-02 Merck KGaA 인수 완료($73 현금)로 상장 폐지(마지막 거래 12/1)'}
+
+
+def f_chart(ed, asof, with_cards=True):
     out = []
     try:
+        if not with_cards:   # 12/10 두 번째 시각: checks.run이 chart_check를 이미 돌림 — 거기서 부를 땐 다시 안 돌림
+            raise StopIteration
         sys.path.insert(0, HERE)
         import checks  # noqa: E402
         cf = checks.chart_check()
         out.append(row('Chart 매수·매도 TOP10 카드 20장 + 물속 그래프', 'Chart', 'chart/data/top10·index·h · core/data/drawdown.json', '카드 숫자', '카드 그림', [f'{w}: {t}' for w, t in cf]))
+    except StopIteration:
+        pass
     except Exception as e:  # noqa: BLE001
         out.append(row('Chart 카드', 'Chart', 'checks.chart_check', '–', '–', [f'검사 실패 {type(e).__name__}: {e}']))
     ix = J('chart', 'data', 'index.json') or {}
     il = {x.get('t'): x for x in ix.get('list') or []}
     td = os.path.join(ROOT, 'chart', 'data', 't')
-    bad, n, ma_bad, wk_bad = [], 0, [], []
+    bad, n, ma_bad, wk_bad, gone = [], 0, [], [], []
     for t, x in sorted(il.items()):
+        if t in DELISTED:
+            gone.append(f'{t}: {DELISTED[t]}')
+            continue
         d = J('chart', 'data', 't', f'{t}.json')
         if not d:
             bad.append(f'{t} 종목 파일 없음')
@@ -487,7 +539,7 @@ def f_chart(ed, asof):
         n += 1
         c = d.get('chart') or {}
         T, C = c.get('t') or [], c.get('c') or []
-        if not C:
+        if not C or not T or C[-1] is None:
             bad.append(f'{t} 일봉 없음')
             continue
         if T[-1] != str(ix.get('asof'))[:10]:
@@ -496,10 +548,10 @@ def f_chart(ed, asof):
             bad.append(f'{t} 목록 가격 {x["pr"]} ≠ 캔들 끝 {C[-1]}')
         if d.get('price') is not None and vfar(d['price'], C[-1]):
             bad.append(f'{t} 화면 가격 {d["price"]} ≠ 캔들 끝 {C[-1]}')
-        if len(C) >= 2 and d.get('chg1d') is not None and abs((C[-1] / C[-2] - 1) * 100 - d['chg1d']) > TOL:
+        if len(C) >= 2 and C[-2] and d.get('chg1d') is not None and abs((C[-1] / C[-2] - 1) * 100 - d['chg1d']) > TOL:
             bad.append(f'{t} 하루 {d["chg1d"]}% ≠ 캔들 {(C[-1] / C[-2] - 1) * 100:+.2f}%')
         m2 = c.get('ma200') or []
-        if len(C) >= 200 and m2 and m2[-1] is not None:
+        if len(C) >= 200 and m2 and m2[-1] is not None and all(isinstance(v, (int, float)) for v in C[-200:]):
             sma = sum(C[-200:]) / 200
             if abs(m2[-1] / sma - 1) * 100 > 2.0:     # 서버 200일선(긴 과거) vs 그림 안 일봉 평균 — 2% 넘으면 분할·다른 종목 값 의심
                 ma_bad.append(f'{t} 200일선 {m2[-1]} vs 일봉 평균 {sma:.2f}')
@@ -512,10 +564,11 @@ def f_chart(ed, asof):
             # 주봉 화면 = 긴 기록(h.w) + 일봉 묶음 — 이어 붙는 곳에서 값이 30% 넘게 뛰면(분할 미반영) 그림에 절벽
             first = T[0] if T else ''
             pre = [(a, b) for a, b in zip(wt, wc) if a < first and b]
-            if pre and C and abs(C[0] / pre[-1][1] - 1) > 0.30:
+            if pre and C and C[0] and abs(C[0] / pre[-1][1] - 1) > 0.30:
                 wk_bad.append(f'{t} 주봉 긴 기록 끝 {pre[-1][1]}({pre[-1][0]}) → 일봉 첫 값 {C[0]}({first}) {abs(C[0] / pre[-1][1] - 1) * 100:.0f}% 절벽')
     msg = bad[:10] + (['…외 %d건' % (len(bad) - 10)] if len(bad) > 10 else [])
-    out.append(row(f'Picker 종목 화면 캔들 {n}종목', 'Chart', 'chart/data/t/<티커>.json', '목록 가격·하루 등락', '캔들 끝', msg))
+    out.append(row(f'Picker 종목 화면 캔들 {n}종목', 'Chart', 'chart/data/t/<티커>.json', '목록 가격·하루 등락', '캔들 끝', msg,
+                   ('상장 폐지 제외 — ' + ' · '.join(gone)) if gone else ''))
     out.append(row(f'Picker 종목 화면 200일선', 'Chart', 'chart/data/t ma200', '서버 200일선', '일봉 평균', ma_bad[:10] + (['…외 %d건' % (len(ma_bad) - 10)] if len(ma_bad) > 10 else [])))
     out.append(row(f'Picker 주봉·월봉 이음', 'Chart', 'chart/data/h w + t chart', '긴 기록', '일봉', wk_bad[:10] + (['…외 %d건' % (len(wk_bad) - 10)] if len(wk_bad) > 10 else [])))
     return out
@@ -534,7 +587,7 @@ def f_misc(ed, asof):
 FIGS = [f_tiles, f_pop, f_desk, f_odds, f_aux, f_brief, f_chart, f_misc]
 
 
-def run(ed=None, asof=None):
+def run(ed=None, asof=None, with_cards=True):
     """ed 판의 공개본(editions/<ed>.json)이 있으면 그 nums·asof로, 없으면(08:05 잠금 전 — 숫자 토큰만 있음) 받은 asof와 빈 nums로.
     ed가 없을 때만 가장 최근 공개 판을 쓴다(지난 판으로 오늘을 재지 않게)."""
     e = (J('core', 'brief', 'editions', f'{ed}.json') or {}) if ed else nums_of(None)
@@ -544,7 +597,7 @@ def run(ed=None, asof=None):
     rows = []
     for f in FIGS:
         try:
-            rows += f(ed, asof, N) if f.__code__.co_argcount == 3 else f(ed, asof)
+            rows += f(ed, asof, N) if f is not f_chart and f.__code__.co_argcount == 3 else f(ed, asof, with_cards) if f is f_chart else f(ed, asof)
         except Exception as x:  # noqa: BLE001 — 한 칸이 깨져도 나머지는 돈다
             rows.append(row(f.__name__, '?', '-', '-', '-', [f'검사 실패 {type(x).__name__}: {x}'[:200]]))
     return rows
@@ -577,6 +630,10 @@ def selftest():
     assert not new, f'새 그림 data-fig {new} — figure_check.FIGS에 검사 줄을 더하고 known에 올릴 것'
     assert chg([('a', 100), ('b', 110)], 'pct') == 10.000000000000009 or abs(chg([('a', 100), ('b', 110)], 'pct') - 10) < 1e-9
     assert far(1.0, 1.4, 'pct') and not far(1.0, 1.2, 'pct') and far(-6.7, -4.0, 'bp')
+    assert chg([('a', 0), ('b', 1)], 'pct') is None and chg([('a', None), ('b', 1)], 'bp') is None
+    NN = {'n1': {'tok': 'vix|last|num1', 'v': 20.7, 'asof': '2026-12-09'}}
+    assert lock_series([('2026-12-08', 21.8), ('2026-12-09', 20.6), ('2026-12-10', 19.0)], NN, 'vix')[0][-1] == ('2026-12-09', 20.7)   # 지난 판: 자르고 바꿈
+    assert lock_series([('2026-12-08', 21.8)], NN, 'vix')[0] == [('2026-12-08', 21.8), ('2026-12-09', 20.7)]   # 계열이 늦으면 붙임
     print('figure_check selftest 통과')
 
 

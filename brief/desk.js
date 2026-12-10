@@ -25,10 +25,15 @@ const SER = {
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
 B.N = {};
-function lastOf(k, a) { const t = LOCKTOK[k]; if (t) for (const n of Object.values(B.N)) if (n && String(n.tok || '').startsWith(t) && typeof n.v === 'number') return n.v; return a.length ? a[a.length - 1][1] : null; }
+function lockOf(k) { const t = LOCKTOK[k]; if (t) for (const n of Object.values(B.N)) if (n && String(n.tok || '').startsWith(t) && typeof n.v === 'number') return n; return null; }
+function lastOf(k, a) { const n = lockOf(k); if (n) return n.v; return a.length ? a[a.length - 1][1] : null; }
 // 12/10 그림 전수 점검(figure_check): 칸은 잠긴 값(20.6)을 적고 그림·하루 변화는 풍향계 계열 끝(20.74)으로 그려 어긋났다 →
 // 칸·띠·Desk 카드도 큰 차트 창(B.chart)처럼 마지막 점을 잠긴 값으로 바꾼 계열로 그린다(그림 끝 = 적힌 숫자, 하루 변화도 같은 끝).
-function serL(k) { const a = ser(k).slice(); const lv = lastOf(k, a); if (a.length && lv != null && Math.abs(lv - a[a.length - 1][1]) > 1e-9) a[a.length - 1] = [a[a.length - 1][0], lv]; return a; }
+// 12/10 두 번째 시각(GPT·제미나이 같은 지적): 잠긴 값의 기준일(n.asof)과 계열 끝 날짜를 맞춘 뒤에만 바꾼다 — 지난 판을 열면 계열을 판 기준일까지 자르고,
+// 계열 끝이 같은 날이면 끝 점을 바꾸고, 계열이 하루 늦으면 잠긴 점을 붙인다(다른 거래일 종가를 덮어쓰지 않음).
+function serL(k) { let a = ser(k).slice(); const n = lockOf(k); if (!n) return a; const d = String(n.asof || '').slice(0, 10);
+  if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a; const e = a[a.length - 1];
+  if (String(e[0]).slice(0, 10) === d) { if (Math.abs(n.v - e[1]) > 1e-9) a[a.length - 1] = [e[0], n.v]; } else a.push([d, n.v]); return a; }
 const TAPE = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];
 const NAME = {AVGO: '브로드컴', COST: '코스트코', ORCL: '오라클', MU: '마이크론', ADBE: '어도비', NKE: '나이키', ACN: '액센츄어', LEN: '레나', JBL: '자빌', CCL: '카니발', KMX: '카맥스', CASY: '케이시스', UNFI: '유나이티드 내추럴 푸즈', FDX: '페덱스', GIS: '제너럴 밀스', PAYX: '페이첵스', NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', DELL: '델', PANW: '팔로알토', CRWD: '크라우드스트라이크', LLY: '일라이 릴리', AMGN: '암젠', TMO: '써모피셔', DIS: '디즈니', GILD: '길리어드', V: '비자'};
 const AXIS = {semi: ['NVDA', 'AMD', 'MU', 'AVGO', 'TSM', 'ASML', 'AMAT', 'LRCX', 'KLAC', 'MRVL', 'ARM', 'INTC', 'QCOM', 'SMCI'], cyber: ['PANW', 'CRWD', 'ZS', 'FTNT', 'NET', 'S', 'OKTA', 'CYBR'], ai: ['MSFT', 'GOOGL', 'META', 'AMZN', 'ORCL', 'DELL', 'CRWV', 'PLTR', 'NOW', 'ADBE']};
