@@ -62,7 +62,10 @@ function pxSeries(f, keep = 800) {
 }
 
 // 계열 → [[날짜, 값]…] (빈 값 뺌)
-function ser(k) {
+// 12/10 전략실 판정(지난 판 그림): 지난 판(#front/2026-12-08 등)을 열면 app.js가 B.cut = 그 판 미국 종가 기준일 — 모든 계열을 그날까지 자른다
+B.cut = '';
+function ser(k) { const a = ser0(k); return B.cut ? a.filter(p => String(p[0]).slice(0, 10) <= B.cut) : a; }
+function ser0(k) {
   const d = B.d || {}, def = SER[k]; if (!def) return [];
   if (def.src === 's' && d.s) { const col = d.s.cols[def.col] || []; return d.s.dates.map((x, i) => [x, col[i]]).filter(p => p[1] != null && !isNaN(p[1])); }
   if (def.src === 'c' && d.c && d.c.hist) return (d.c.hist[def.col] || []).filter(p => p[1] != null);

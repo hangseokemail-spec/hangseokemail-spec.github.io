@@ -264,12 +264,26 @@ def cboe(hub):
                     pass
     except Exception as e:  # noqa: BLE001
         errs.append(f'SKEW: {e}')
+    # 12/10 B 일감(차트신호-그림자 '같이 처리'): VIX 공식 종가도 CBOE에서 — 브리프 numfill이 판 안 VIX를 이 값으로 맞춤(야후 풀 값과 0.3%↑ 다를 때)
+    try:
+        raw = get('https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv', kind='cboe').decode('utf-8', 'replace')
+        for line in raw.splitlines()[1:]:
+            a = line.split(',')
+            if len(a) >= 5:
+                try:
+                    d = dt.datetime.strptime(a[0].strip(), '%m/%d/%Y').date().isoformat()
+                    if d >= KEEP_FROM:
+                        rows.setdefault(d, {**have.get(d, {})})['vix'] = round(float(a[4]), 2)
+                except ValueError:
+                    pass
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'VIX: {e}')
     for d, v in rows.items():   # 위에서 덮지 않게 pc 다시 합침
         if 'pc' not in v and have.get(d, {}).get('pc'):
             v['pc'] = have[d]['pc']
     n = put_series(hub, 'us_cboe.json', {
         'what': 'CBOE 옵션 심리 — 일별 풋콜(전체·주식·지수·SPX·VIX·ETP)과 SKEW(꼬리 위험 가격). 풍향계 손 입력 pc는 대조용으로 남김',
-        'cols': {'pc.total': '전체 풋콜', 'pc.equity': '주식 풋콜', 'pc.index': '지수 풋콜', 'pc.spx': 'SPX 풋콜', 'pc.vix': 'VIX 풋콜', 'skew': 'CBOE SKEW'},
+        'cols': {'pc.total': '전체 풋콜', 'pc.equity': '주식 풋콜', 'pc.index': '지수 풋콜', 'pc.spx': 'SPX 풋콜', 'pc.vix': 'VIX 풋콜', 'skew': 'CBOE SKEW', 'vix': 'VIX 종가(CBOE 공식)'},
         'note': '풋콜은 그날 장 뒤 CBOE가 올림 — 매 회차 최근 6거래일 중 빈 날만 다시 받는다(과거 풋콜 일괄 파일 없음, 오늘부터 쌓임)',
         'by': 'core/data/macro_more.py cboe (O-hq-핵심매크로-보탬)'}, rows)
     got = sum(1 for v in rows.values() if v.get('pc'))

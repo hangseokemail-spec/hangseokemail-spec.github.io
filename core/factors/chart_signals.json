@@ -1,0 +1,64 @@
+{
+ "about": "차트 신호 그림자 점수 6개 — 공식·매개변수·사전 등록(결정 D-hq-2026-12-10-1, B 일감 20261210-1625). 12/12 실시간 기록 시작 전에 동결. 동결 뒤 숫자를 고치려면 correction 결정 줄을 먼저 푸시하고 version을 올린다. 화면 순위에는 쓰지 않는다.",
+ "version": 1,
+ "registered": "2026-12-10 KST (API 실행기)",
+ "frozen_from": "2026-12-12",
+ "code": "core/factors/chart_signals.py",
+ "universe": "Picker 명부 chart/db/universe.json(그날 명부) · 시세는 공동 시세 풀 get_daily(allow_fetch=False) · 기준 지수 SPY",
+ "price_rules": "C=조정 종가(adjclose), O·H=시가·고가 × (adjclose/close). 신호는 t날 종가까지만 씀(t 종가 확정 뒤 계산). 풀이 묵으면 그날 점수를 내지 않음",
+ "signals": [
+  {"id": "near52h", "name": "52주 신고가 근접+최근성", "priority": "GPT 5·제미나이 5",
+   "formula": "근접 = C[t] / max(H[t-251..t]); 경과일 = t − 그 고점 날(같으면 가장 최근); 점수 = 백분위(근접) + 백분위(1 − 경과일/252); 켜짐 = 근접 ≥ 0.90 그리고 경과일 ≤ 20",
+   "source": "George·Hwang 2004 JF · Bhootra·Hur 2013 JBF"},
+  {"id": "hiturn_rs21", "name": "거래 활발 1개월 상대강도", "priority": "GPT 5·제미나이 5",
+   "formula": "R21 = C[t]/C[t-21] − 1; A = 최근 21일 거래량 합 ÷ 그 앞 겹치지 않는 21일 묶음 12개 합의 중앙값(회전율 대용); A 상위 20% 안에서 R21 상위 20%가 켜짐; 점수 = A 상위 20% 안 R21 백분위",
+   "source": "Medhat·Schmeling 2022 RFS · J. Empirical Finance 2024"},
+  {"id": "trend_fip", "name": "추세 선명도 결합 상대강도(frog-in-the-pan)", "priority": "제미나이 5",
+   "formula": "R = C[t-21]/C[t-252] − 1(12-1); ID = 부호(R) × (내린 날 비율 − 오른 날 비율), 같은 창; 점수 = 백분위(R) + (1 − 백분위(ID)); 켜짐 = R 상위 30% 안에서 ID 하위 50%(조금씩 꾸준히 오른 쪽)",
+   "source": "Da·Gurun·Warachka 2014 RFS · Cai·Li·Keasey 2024"},
+  {"id": "resid_mom", "name": "지수 영향 뺀 잔차 모멘텀", "priority": "제미나이 5",
+   "formula": "t-252..t-21 일간 수익을 SPY에 회귀해 β; 잔차 e = r − β·r_SPY; 점수 = Σe ÷ (sd(e)·√n)의 백분위; 켜짐 = 상위 20%",
+   "source": "Blitz·Huij·Martens 2011 JEF"},
+  {"id": "lmad", "name": "21·200일 이동평균 비율과 기울기(정배열)", "priority": "GPT 4·제미나이 4",
+   "formula": "LMAD = MA21/MA200; 켜짐 = C > MA21 > MA200 그리고 MA200이 20거래일 전보다 높음 그리고 LMAD 백분위 상위 20%; 점수 = 백분위(LMAD)",
+   "source": "Avramov·Kaplanski·Subrahmanyam 2021 MS(이동평균 거리)"},
+  {"id": "vol_breakout", "name": "거래량 충격 동반 돌파", "priority": "GPT 3·제미나이 4",
+   "formula": "거래량 배수 = V[t] ÷ 평균(V[t-20..t-1]); 돌파 = C[t] > max(H[t-20..t-1]); 켜짐 = 돌파 그리고 배수 ≥ 2.0; 점수 = 돌파한 종목의 배수",
+   "source": "Gervais·Kaniel·Mingelgrin 2001 JF"}
+ ],
+ "params": {
+  "near52h": {"near_min": 0.90, "days_max": 20},
+  "hiturn_rs21": {"ret_days": 21, "base_blocks": 12, "act_top": 0.20, "ret_top": 0.20},
+  "trend_fip": {"look": 252, "skip": 21, "ret_top": 0.30, "id_low": 0.50},
+  "resid_mom": {"look": 252, "skip": 21, "top": 0.20},
+  "lmad": {"short": 21, "long": 200, "slope_days": 20, "top": 0.20},
+  "vol_breakout": {"vol_base": 20, "break_days": 20, "vol_mult": 2.0}
+ },
+ "evaluation": {
+  "live_start": "2026-12-11",
+  "live_note": "12/12(토) 06:50 서버 회차가 12/11 미국장 기록을 처음 남김 — 판정은 이 실시간 기록으로만",
+  "horizons": [5, 10, 20, 40],
+  "horizon_note": "주 판정 20일(4주), 목표 40일(8주), 3개월 상한. 진입 t+1 시가(조정), 청산 t+h 조정 종가",
+  "hit": "앞날 수익 > 0",
+  "control": "같은 날 같은 명부(앞날 수익이 있는 종목)에서 같은 개수 무작위 — 상승 수 초기하 분포 1,000번. 초과 수익은 그날 명부 같은 비중 평균 대비",
+  "overlap": "같은 종목이 열린 창(h일) 안에 다시 켜지면 첫 신호만",
+  "random_draws": 1000,
+  "family": "신호 6 × 기간 4 = 24조합. 무작위 회차마다 24조합 z의 최댓값 → 그 분포에서 관측 z 이상 비율 = p(가족) (뇌 로직 final.md 3-4 '가족 p'와 같은 꼴, 대리 계열 대신 같은 날 무작위 선택)",
+  "min_samples": {
+   "5": {"events": 100, "dates": 10},
+   "10": {"events": 80, "dates": 10},
+   "20": {"events": 60, "dates": 8},
+   "40": {"events": 40, "dates": 6}
+  },
+  "retro": "최근 2년 소급은 '탐색용' 표시(규칙에 학습하는 숫자가 없어 걷어내기·전진은 달마다 나눈 초과 적중으로 갈음). 판정에 쓰지 않음",
+  "review_dates": ["2027-01-13", "2027-02-12", "2027-03-12"],
+  "review_rule": "뇌 로직 월간 판정과 같은 날, 한 회차 바꿈(채택·버림) 최대 3개"
+ },
+ "gate": {
+  "shadow_p": 0.10,
+  "official_p": 0.05,
+  "official_excess_hit": 0.05,
+  "both_halves_same_sign": true,
+  "note": "그림자 통과 = p(가족)≤0.10 & 초과 적중>0 & 앞뒤 절반 부호 같음. 채택 후보 = p(가족)≤0.05 & 초과 적중 ≥ +5%p & 앞뒤 절반 같음(결정 줄 success_if와 같게)"
+ }
+}

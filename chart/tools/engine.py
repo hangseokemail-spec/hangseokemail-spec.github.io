@@ -19,6 +19,7 @@ AI_FRESH_DAYS = 9  # AI 판정이 이 기간(달력일) 안이면 화면 맨 위
 # 2026-12-02 선생님 "판정 내릴때 짧게 보고 바로바로 바꾸라고": 화면 판정은 다각도 모델(매일 종가 + 장중 30분마다 다시 계산)이 정한다.
 # 주 1회 판정자 A·B·C(AI) 판정은 화면을 덮지 않고 '판정자 의견'(view.ai_opinion)으로만 붙는다. 되돌리려면 "ai".
 VIEW_SOURCE = "model"
+STALE_BD = 3   # 마지막 봉이 기준일보다 평일 3일 넘게 늦으면 목록에서 뺌(12/10 AES·TECH 상장 폐지 — 전략실 판정)
 
 
 def r(x, n=2):
@@ -497,12 +498,17 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         except Exception as e:
             print("섹터 수익률 계산 실패", repr(e))
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)
-    index, snap, live_rows = [], [], []
+    index, snap, live_rows, dropped = [], [], [], []
     for x in sel:
         tk = x["t"]
         if tk not in today.index: continue
         df = F.load_px(px_dir, tk)
         df = df[df.index <= last_day]
+        # 12/10 전략실 판정(Picker 묵은 종목 AES·TECH — 상장 폐지): 마지막 봉이 기준일보다 평일 STALE_BD일 넘게 늦으면
+        # 목록·TOP10·기록에서 뺀다(묵은 값으로 오늘 판정을 내지 않음). 뺀 종목과 그 기준일은 index.json dropped_stale에.
+        if df is None or not len(df) or np.busday_count(df.index[-1].date(), last_day.date()) > STALE_BD:
+            dropped.append({"t": tk, "asof": str(df.index[-1].date()) if df is not None and len(df) else None})
+            continue
         try:
             res = analyze(x, df, today.loc[tk], contrib[tk], meta, mkt, secs, imp)
             res["model"]["feats"] = feat_list(tk)
@@ -554,10 +560,14 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
         new_t = {x["t"]: x for x in index}
-        merged = [new_t.pop(x["t"], x) for x in old_ix["list"]] + list(new_t.values())
+        gone = {x["t"] for x in dropped}
+        merged = [new_t.pop(x["t"], x) for x in old_ix["list"] if x["t"] not in gone] + list(new_t.values())
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
     else:
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
+    if dropped:
+        ix["dropped_stale"] = dropped
+        print("묵은 종목 뺌(기준일보다 평일 %d일 넘게 늦음):" % STALE_BD, ", ".join(f"{x['t']}({x['asof']})" for x in dropped))
     if len(index) > 20:
         json.dump(ix, open(ip, "w"), ensure_ascii=False, separators=(",", ":"))
         try:  # 오늘의 TOP10(기술 지표만, 코드로) → data/top10.json

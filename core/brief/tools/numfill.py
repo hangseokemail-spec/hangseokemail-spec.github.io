@@ -397,7 +397,7 @@ def resolve(tok_body, asof, idx=None):
            'label': spec.get('label'), 'stale': stale(spec, d, asof)}
     if aligned:
         num['aligned'] = aligned
-        num['src'] = '풍향계(CBOE 종가 — 시세 풀과 0.3% 넘게 달라 맞춤)'
+        num['src'] = 'CBOE 공식 종가(시세 풀과 0.3% 넘게 달라 맞춤)'
     return num, None
 
 
@@ -406,13 +406,24 @@ def resolve(tok_body, asof, idx=None):
 # 맞춘 칸은 num['aligned']에 남기고 lock.py가 '고칠 것'에 한 줄 적는다. 원천 교체(numfill vix → CBOE)는 별도 일감.
 WIND_ALIGN = {'vix': ('core', 'series', 'us_vol.json', 'vix')}
 ALIGN_TOL = 0.003
+CBOE_ALIGN = {'vix': 'vix'}   # us_cboe.json data[날짜] 칸 — CBOE 공식 종가가 먼저, 없으면 WIND_ALIGN
 
 
 def wind_value(name, d):
-    """풍향계 계열(core/series/us_vol.json hist)의 날짜 d 값 — 없으면 None."""
+    """날짜 d의 CBOE 공식 종가 — 먼저 core/series/us_cboe.json data[d].vix(CBOE VIX_History, 12/10 B 일감 '원천 CBOE로'),
+    없으면 풍향계 계열(core/series/us_vol.json hist). 둘 다 없으면 None."""
+    base = os.path.join(HERE, '..', '..', '..')
+    if name in CBOE_ALIGN:
+        try:
+            with open(os.path.join(base, 'core', 'series', 'us_cboe.json'), encoding='utf-8') as fh:
+                x = ((json.load(fh).get('data') or {}).get(d) or {}).get(CBOE_ALIGN[name])
+            if isinstance(x, (int, float)):
+                return float(x)
+        except (OSError, ValueError):
+            pass
     a, b, c, key = WIND_ALIGN[name]
     try:
-        with open(os.path.join(HERE, '..', '..', '..', a, b, c), encoding='utf-8') as fh:
+        with open(os.path.join(base, a, b, c), encoding='utf-8') as fh:
             hist = (json.load(fh).get('hist') or {}).get(key) or []
     except (OSError, ValueError):
         return None
@@ -433,7 +444,7 @@ def wind_align(name, spec, measure, v, d, asof):
     if err or last in (None, 0) or w is None or abs(w - last) / abs(last) <= ALIGN_TOL:
         return v, None
     delta = w - last
-    return v + delta, f'{spec.get("label") or name} {d} 시세 풀 {last:g} → 풍향계 {w:g}(차 {abs(delta) / abs(last) * 100:.1f}%) — 판 안 값 하나로 맞춤'
+    return v + delta, f'{spec.get("label") or name} {d} 시세 풀 {last:g} → CBOE 종가 {w:g}(차 {abs(delta) / abs(last) * 100:.1f}%) — 판 안 값 하나로 맞춤'
 
 
 # ── 풀 없이 토큰 검사(클라우드 기자용) ──

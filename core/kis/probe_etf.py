@@ -16,12 +16,14 @@ CODES = ['0118S0', '0153X0', '407830', '0236J0', '0219Z0', '426030']   # SOL·PL
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', required=True)
+    ap.add_argument('--codes', help='쉼표로 나눈 ETF 코드(기본 CODES) — 12/10 RISE 3종 시험(B 일감 차트신호-그림자 같이 처리)')
+    ap.add_argument('--out', default='kis_component_probe.json', help='snap/etf/ 아래 파일 이름')
     root = os.environ.get('RUNNER_ROOT', '/srv/seoks')
     ap.add_argument('--state', default=os.path.join(root, 'state', 'kis'))
     a = ap.parse_args()
     k = Kis(a.state)
     out = {'made_at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime('%Y-%m-%d %H:%M KST'), 'tr': 'FHKST121600C0', 'etfs': {}}
-    for c in CODES:
+    for c in (a.codes.split(',') if a.codes else CODES):
         try:
             j = k.get('FHKST121600C0', {'FID_COND_MRKT_DIV_CODE': 'J', 'FID_INPUT_ISCD': c, 'FID_COND_SCR_DIV_CODE': '11216'})
             o1, o2 = j.get('output1'), j.get('output2') or []
@@ -34,7 +36,7 @@ def main():
             out['etfs'][c] = {'ok': False, 'error': str(e)}
     d = os.path.join(a.ledger, 'snap', 'etf')
     os.makedirs(d, exist_ok=True)
-    json.dump(out, open(os.path.join(d, 'kis_component_probe.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(out, open(os.path.join(d, os.path.basename(a.out)), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print({c: (v.get('n_rows') if v.get('ok') else v.get('error')) for c, v in out['etfs'].items()})
 
 
