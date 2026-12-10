@@ -289,6 +289,8 @@ RULES_CLAUDE = """
 # 12/9 05:23 서버 첫 시험: Claude가 터미널 명령을 쓰려다 '권한 자동 거부'로 실패 → 위 규칙 + 이런 실패면 한 번 더(더 센 문구)
 RULES_CLAUDE_STRICT = """
 - [다시 시킴] 앞선 시도가 터미널 명령 권한 거부로 실패했다. 이번에는 어떤 도구도 쓰지 말고, 위에 붙인 본문만 보고 바로 답하라."""
+RULES_NO_SHELL = """
+- [다시 시킴] 앞선 시도가 터미널 명령 권한 거부로 실패했다. 터미널 명령(셸·git·ls·cat·grep·python 등)과 파일 쓰기는 쓰지 말고, 위에 붙인 본문과 (필요하면) 웹 검색만으로 마지막 답을 바로 내라."""
 DENIED = ('auto-denied', 'permission that headless', 'permissions.allow', 'dangerously-skip-permissions')
 
 
@@ -478,9 +480,10 @@ def run_gemini(prompt, want, timeout_s, model=None, api_ok=True, strict=False):
         res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)), model=model)
         if res.get('error') and model and not strict and res.get('why') == 'fail' and left() > 300:
             first = res['error']
-            res = run_gemini_cli(prompt, want, min(timeout_s, max(120, int(left()) - 90)))
+            denied = any(w in first for w in DENIED)   # 12/10 아침 검토 일감 넷이 터미널 명령 권한 거부로 실패 → 같은 모델로 명령 쓰지 말라고 한 번 더
+            res = run_gemini_cli(prompt + (RULES_NO_SHELL if denied else ''), want, min(timeout_s, max(120, int(left()) - 90)), model=model if denied else None)
             if not res.get('error'):
-                res['note'] = f'{model} 안 됨 → agy 기본 모델: {first[:160]}'
+                res['note'] = f'권한 거부 → 명령 없이 다시: {first[:120]}' if denied else f'{model} 안 됨 → agy 기본 모델: {first[:160]}'
         if not res.get('error'):
             return res
         cli_err = res['error']

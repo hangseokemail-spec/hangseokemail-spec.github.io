@@ -1046,7 +1046,7 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14, asks=os.path.join(_HUB, 
             open(os.path.join(bad, name + '.err'), 'w', encoding='utf-8').write(f'{type(ex).__name__}: {ex}\n')
             errs.append(name)
     # 석스님 지정 꼭지 카드(허브 core/brief/asks/<판>.json — B는 이 장부에 못 써서 허브를 거침, 12/10). 같은 event_id는 put_cards가 거름
-    for f in sorted(glob.glob(os.path.join(asks, '20*.json'))):
+    for f in sorted(glob.glob(os.path.join(asks, '20*.json'))) if asks else []:
         if os.path.basename(f)[:10] < (now() - dt.timedelta(days=3)).date().isoformat():
             continue
         try:

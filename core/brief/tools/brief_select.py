@@ -171,13 +171,27 @@ def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
     return pick
 
 
+ASK_ERRS = []
+
+
 def load_asks(date):
     """그 판의 석스님 지정 꼭지 → (카드 목록, 꼭지 목록). 파일이 없으면 빈 목록(평소)."""
-    d = _load(os.path.join(ASKS, f'{date}.json'), {}) if date else {}
-    d = d if isinstance(d, dict) else {}
-    asks = [a for a in d.get('asks') or [] if isinstance(a, dict) and a.get('card')]
-    want = {a['card'] for a in asks}
-    return [c for c in d.get('cards') or [] if isinstance(c, dict) and c.get('event_id') in want], asks
+    p = os.path.join(ASKS, f'{date}.json')
+    del ASK_ERRS[:]
+    if not date or not os.path.exists(p):
+        return [], []
+    d = _load(p)
+    if not isinstance(d, dict) or d.get('ed') != date or not d.get('asks'):
+        ASK_ERRS.append(f'지정 꼭지 파일 잘못 — asks/{date}.json(JSON·ed·asks 확인)')
+        return [], []
+    cs = {c.get('event_id'): c for c in d.get('cards') or [] if isinstance(c, dict)}
+    asks = []
+    for i, a in enumerate(d['asks']):
+        if isinstance(a, dict) and a.get('card') in cs:
+            asks.append(a)
+        else:   # 잘못된 항목은 알리고 나머지로 간다(발행을 멈추지 않음)
+            ASK_ERRS.append(f'지정 꼭지 {i + 1}번째 항목에 맞는 카드 없음 — asks/{date}.json')
+    return [cs[a['card']] for a in asks], asks
 
 
 def put_asks(pick, ask_cards, asks, fixes, need_off=MIN_OFF):
@@ -186,11 +200,12 @@ def put_asks(pick, ask_cards, asks, fixes, need_off=MIN_OFF):
     by = {a['card']: a for a in asks}
     for c in ask_cards:
         eid = c['event_id']
-        had_quiet = any(s.get('quiet') or s.get('quiet_loose') for s in pick[:3])
+        qq = [i for i, s in enumerate(pick[:3]) if s.get('quiet') or s.get('quiet_loose')]
+        had_quiet = bool(qq)
         cur = next((s for s in pick if s.get('card') == eid), None)
         if cur is None:
             off = _off(c)
-            slots = [i for i, s in enumerate(pick) if bool(s['off_axis']) == off and s.get('card') and s.get('card') not in by and not s.get('quiet') and '조용한 선행' not in (s.get('why') or '')]
+            slots = [i for i, s in enumerate(pick) if bool(s['off_axis']) == off and s.get('card') and s.get('card') not in by and not s.get('quiet') and '조용한 선행' not in (s.get('why') or '') and qq != [i]]
             # 같은 주인공 자리가 있으면 그 자리부터(어차피 한 기사로 합침)
             lead = rules.lead_of(c)
             same = [i for i in slots if lead and pick[i].get('lead') == lead]
@@ -198,19 +213,18 @@ def put_asks(pick, ask_cards, asks, fixes, need_off=MIN_OFF):
             if j is None and sum(1 for s in pick if s['off_axis']) > need_off:   # 카드가 거의 없는 날 — 남는 창문 메모 자리
                 j = next((i for i in range(len(pick) - 1, -1, -1) if not pick[i].get('card')), None)
             if j is None:
-                if len(pick) >= N_MAX:
-                    fixes.append({'ask': eid, 'why': '지정 꼭지를 넣을 자리 없음 — 편집 진행이 손으로'})
-                    continue
-                fixes.append({'add': eid, 'why': '석스님 지정'})
-            else:
-                fixes.append({'out': pick[j]['card'], 'in': eid, 'why': '석스님 지정'})
-                pick.pop(j)
+                # 건수는 늘리지 않는다 — check가 '빠짐'으로 알려 편집 진행이 손으로 바꾼다
+                fixes.append({'ask': eid, 'why': '지정 꼭지를 넣을 자리 없음(축 밖 최소치·조용한 선행 보호) — 편집 진행이 손으로'})
+                continue
+            fixes.append({'out': pick[j]['card'], 'in': eid, 'why': '석스님 지정'})
+            pick.pop(j)
             cur = _slot(c, '석스님 지정')
             k = next((i for i, s in enumerate(pick) if (s.get('rank_score') or 0) < (cur.get('rank_score') or 0)), len(pick))
             pick.insert(k, cur)
             if had_quiet and not any(s.get('quiet') or s.get('quiet_loose') for s in pick[:3]):
-                q = next(i for i, s in enumerate(pick) if s.get('quiet') or s.get('quiet_loose'))
-                pick.insert(2, pick.pop(q))
+                q = next((i for i, s in enumerate(pick) if s.get('quiet') or s.get('quiet_loose')), None)
+                if q is not None:
+                    pick.insert(2, pick.pop(q))
         cur['ask'] = by[eid].get('id') or True
         cur['ask_file'] = 'core/brief/asks/'
     return pick
@@ -457,8 +471,15 @@ def check(doc, need_off=None, ed=None):
     if len(cards) != len(set(cards)):
         msgs.append('같은 카드가 두 자리에')
     ed = ed or (doc or {}).get('ed')   # 석스님 지정 꼭지(asks/<판>.json)가 있으면 빠지면 안 됨
-    for a in load_asks(ed)[1]:
-        if not any(a['card'] == s.get('card') or a['card'] in (s.get('cards') or []) for s in items):
+    asks, used = load_asks(ed)[1], set()
+    msgs += ASK_ERRS
+    for a in asks:   # 꼭지마다 다른 자리 하나 — slate는 그 자리의 주 카드, 판·대기판은 근거 카드 첫째이면서 지정 축
+        ax = set(a.get('axis') or [])
+        j = next((i for i, s in enumerate(items) if i not in used and (a['card'] == s.get('card') or a['card'] == (s.get('cards') or [None])[0] or s.get('ask') and a['card'] in (s.get('cards') or []))
+                  and (not ax or ax & set(s.get('axis') or []))), None)
+        if j is not None:
+            used.add(j)
+        else:
             msgs.append(f"석스님 지정 꼭지 빠짐 — {a.get('id')}({a['card']})")
     if 'hot' in (doc or {}):   # 판·대기판: 제목 주인공 겹침 = 실패(slate는 합칠 후보 표시만)
         msgs += [m for _, m in rules.overlap_check(items)[0]]
@@ -682,7 +703,7 @@ def selftest():
     assert all(x.get('recall') == [] for x in sr['items'] if x not in hit and x.get('card'))
     # 석스님 지정 꼭지: 총 건수·축 밖·조용한 선행 그대로, 그림자에는 없음, 빠지면 check 실패
     ac = dict(card(90, 88, ['ai']), event_id='cl:ask', syms=['NVDA'], claim='엔비디아 10-Q 속 우려 점검')
-    json.dump({'cards': [ac], 'asks': [{'id': 'nvda-10q', 'card': 'cl:ask'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
+    json.dump({'ed': '2026-12-11', 'cards': [ac], 'asks': [{'id': 'nvda-10q', 'card': 'cl:ask'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
     for pool_ in (base + qs, base + [out_lp], cards[:4], []):
         b0 = (slate(pool_, '2026-12-11', need_off=3, _inner=True), slate(pool_, '2026-12-11', need_off=3))
         assert len(b0[0]['items']) == len(b0[1]['items']) and b0[1]['off_n'] >= 3, b0[1]['fixes']
@@ -694,6 +715,9 @@ def selftest():
     no = slate(base, '2026-12-11', need_off=3)
     no['items'] = [x for x in no['items'] if not x.get('ask')]
     assert any('지정 꼭지 빠짐' in m for m in check(no, 3)[1])
+    json.dump({'ed': '2026-12-11', 'cards': [], 'asks': [{'id': 'x', 'card': 'cl:none'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
+    bad_ask = slate(base, '2026-12-11', need_off=3)   # 망가진 지정 파일이 선정을 멈추지 않고 check가 알림
+    assert len(bad_ask['items']) == len(slate(base, '2026-12-11', need_off=3, _inner=True)['items']) and any('맞는 카드 없음' in m for m in check(bad_ask, 3)[1])
     ASKS = keep_asks
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 
