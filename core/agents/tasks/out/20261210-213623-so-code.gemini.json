@@ -1,0 +1,78 @@
+{
+ "id": "20261210-213623-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-213623-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-10T21:40:28+09:00",
+ "finished": "2026-12-10T21:49:18+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "문단별 자간 시뮬레이션과 줄 단위 래핑·롤백 구조는 정교하지만, 모든 앱에 공용 적용할 때 가상 DOM 충돌, 고유 폭 컨테이너에서의 ResizeObserver 무한 진동, MutationObserver 레코드 유실 위험이 있습니다. 또한 다단·float 줄 판별 누락과 iPadOS/macOS WebKit의 NFD 한글·nowrap 조사 분리·대량 Range 측정 병목은 배포 전 보완하는 편이 안전합니다.",
+  "items": [
+   {
+    "where": "core/ui/textfit.js:30-48, 148-150, 179-181 (nowrap, put, undo)",
+    "issue": "put()이 기존 Text 노드를 splitText()로 쪼개 <tf-n>·<tf-l> 안으로 이동시키고 undo()가 el.normalize()로 텍스트 노드를 병합합니다. React·Vue·Svelte 등 가상 DOM이나 바닐라 JS가 원본 Text 노드 참조를 들고 있는 동적 앱에서는 상태 갱신·언마운트 시 removeChild/insertBefore에서 NotFoundError가 발생해 화면이 깨질 수 있습니다. 또한 <tf-n>은 st.wraps에 기록되지 않아 reset()으로도 복원되지 않으며, SKIP에 math·.katex·mjx-container가 없어 수식 내부 텍스트에 <tf-n>이 끼어들면 수식 DOM이 깨집니다.",
+    "suggest": "① 동적 프레임워크 마운트 영역을 자동 제외하거나 DOM을 쪼개지 않고 CSS(text-align: justify, word-break: keep-all, 문단 단위 letter-spacing)만 적용하는 안전 모드(예: data-mode='css')를 지원하세요. ② <tf-n>도 st.nowraps 배열에 기록해 TextFit.reset()에서 원복되게 하고, ③ SKIP에 'math,.katex,mjx-container'를 추가하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/ui/textfit.js:60, 146, 155-157, 198-199 (ResizeObserver, sigOf, inner)",
+    "issue": "198줄 'if (e.contentRect.width) q.add(e.target)'는 폭 변화가 아니라 '폭 > 0'만 검사하므로 높이만 1px 바뀌어도 매번 재큐잉됩니다. 특히 flex 행의 형제 문단들, table-cell, fit-content 박스, 세로 스크롤바 경계에서는 keep-all·자간·<tf-l> 적용과 reset()이 본인 또는 옆 문단의 clientWidth를 1~2px씩 번갈아 바꾸면서 sigOf(el)이 계속 달라져 160ms 주기로 무한 진동(핑퐁 루프)할 수 있습니다. 반대로 inner()로 찾아낸 안쪽 블록(k)에는 watch(k)가 걸리지 않아 부모 폭은 그대로이고 안쪽 블록 폭만 바뀔 때는 갱신이 누락됩니다.",
+    "suggest": "① WeakMap에 마지막 관측 폭을 저장해 Math.abs(e.contentRect.width - prevW) >= 1일 때만 큐에 넣으세요. ② 짧은 시간 내 같은 요소가 3회 이상 연속 재조정되면 진동으로 간주해 중단하는 서킷 브레이커(또는 clientWidth ±1px 허용 오차)를 두세요. ③ inner()에서 out.add(k)를 할 때 watch(k)도 함께 등록하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/ui/textfit.js:194-195, 219 (flush, TextFit.run의 mo.takeRecords)",
+    "issue": "flush()와 TextFit.run()이 tune() 직후 mo.takeRecords()를 호출해 반환값을 버립니다. 같은 프레임의 앞선 requestAnimationFrame 콜백이나 직전 동기 코드에서 앱이 추가·변경한 DOM의 mutation record가 아직 마이크로태스크로 배달되기 전 큐에 대기 중이었다면, tune()의 자체 변경분과 함께 앱의 실제 DOM 변경 기록까지 통째로 버려져 새로 생긴 문단이 영구히 감시에서 누락됩니다.",
+    "suggest": "tune() 실행 직전에 대기 중인 외부 레코드를 먼저 꺼내 처리(const pre = mo.takeRecords(); if (pre.length) handleMutations(pre);)한 뒤 tune()을 실행하고, tune() 직후의 mo.takeRecords()만 폐기하도록 분리하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/ui/textfit.js:124-132, 168-183 (rows, measure, tune 높이 검증)",
+    "issue": "줄 판별과 측정에 세 가지 버그가 있습니다. ① 127줄 새 줄 조건(w.l < prev.r - p.fs * .5 || w.t < prev.t - p.lh * .9)에 '아래 줄로 내려간 경우'가 없어, 2단 이상 다단 레이아웃에서 1단 끝줄과 2단 첫줄의 y 차이가 0.9*lh 이하일 때(1~2줄 문단)나 왼쪽 float 때문에 아랫줄 시작 x(w.l)가 윗줄 끝(prev.r)보다 오른쪽일 때 두 줄을 한 줄로 합쳐 <tf-l>이 두 줄에 걸치고 p.bad = 1로 실패합니다. ② 129줄 'w.l = w.l2'가 p.words 원본을 직접 덮어써 edges(F) 직후 실행되는 pick(p)(143줄 q.r1 - q.l)의 첫 줄 조각 폭 계산이 틀어집니다. ③ 중첩 목록(<li>본문...<ul><li>자식...</li></ul></li>)에서는 자식 자간 변경(p.d)으로 자식 높이가 바뀌어도 부모(p.d === 0)는 172줄 재측정을 건너뛰어 183줄에서 부모 높이가 변한 것으로 오판되고 무조건 undo로 롤백됩니다.",
+    "suggest": "① 127줄에 'w.t > prev.t + p.lh * .55' 및 다단 칼럼 인덱스 변경 조건을 추가하세요. ② 129줄에서 원본 w.l을 바꾸지 말고 'prev = w.multi ? {...w, l: w.l2} : w'로 지역 변수만 갱신하세요. ③ p.kids가 true인 문단은 모든 자식의 p.d 적용이 끝난 뒤(175줄 직전) p.h = p.el.getBoundingClientRect().height로 기준 높이를 다시 잡으세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/ui/textfit.js:28-42, 67, 74, 87 (NW, nowrap, probe, words — iPadOS/macOS WebKit)",
+    "issue": "아이패드 사파리(WebKit) 및 한국어 경계 조건 세 곳에서 오동작합니다. ① nowrap()이 '<tf-n>12월 9일</tf-n>에', '<tf-n>S&P 500</tf-n>이'처럼 숫자·단위만 감싸고 바로 붙은 조사·구두점을 바깥에 남겨 WebKit에서 white-space: nowrap 인라인 경계 직후 줄이 바뀌며 외톨이 조사·마침표가 다음 줄 첫머리로 떨어질 수 있고, NW 정규식의 날짜 순서 때문에 '2026년 12월 10일'은 '<tf-n>2026년 12월</tf-n> 10일'로 잘려 '12월'과 '10일' 사이가 끊깁니다. ② iPadOS·macOS 클립보드/파일에서 유입되는 NFD(자모 분리, U+1100~U+11FF) 한글은 74줄 /[가-힣]/g에서 0개로 세어져 영문으로 오판·스킵되고, 87줄 ch도 자모 코드유닛 수(2~3배)로 부풀려집니다. ③ 67줄 probe()가 display: inline을 걸러내지 않아 2줄 이상 걸친 인라인 요소(.j, [data-textfit])가 들어오면 clientWidth=0, fr[0].width 오판 및 작동하지 않는 justify가 적용됩니다.",
+    "suggest": "① NW 날짜 패턴을 '\\d{4}년\\s\\d{1,2}월(?:\\s\\d{1,2}일)?|\\d{1,2}월\\s\\d{1,2}일'로 고치고, 매칭 직후 공백 없이 붙은 한글 조사·닫는 부호([가-힣.,!?:;%)\\]}’”']*)까지 함께 <tf-n>에 포함하세요. ② 한글 비율 검사는 t.normalize('NFC') 기준(또는 /[가-힣\\u1100-\\u11FF\\u3130-\\u318F]/g)으로 하고 글자 수는 가능하면 Intl.Segmenter 그래핌 단위를 활용하세요. ③ 67줄에서 isInline(c.display) || isAtom(c.display) || /^table(?!-cell|-caption)/.test(c.display)를 제외하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/ui/textfit.js:104-109, 162-174, 192, 201-216 (tune, measure, start, mo 성능)",
+    "issue": "① 162~165줄 루프 안에서 set()(스타일 쓰기)과 getComputedStyle()(스타일 읽기)이 매 문단마다 교차해 문단 수만큼 강제 스타일 재계산(Layout Thrashing)이 일어납니다. ② 한 배치(최대 150개 문단)에서 모든 어절(data-chars는 모든 글자)마다 range.getBoundingClientRect()를 2~3회 반복 호출해 아이패드 회전·Split View 조절 시 한 rAF 프레임에 1만~2만 회 측정이 몰려 프레임 드롭이 생길 수 있습니다. ③ 한글 다이나믹 서브셋 웹폰트(Pretendard 등)는 스크롤 중 새 글자 청크가 로드될 때마다 fonts.loadingdone이 반복 발생하는데, 매번 gen++으로 문서 전체 캐시를 무효화하고 전부 재측정합니다. ④ scan과 mo가 SKIP([contenteditable], nav, [data-textfit='off']) 내부 요소에도 ro.observe를 걸고 타이핑마다 q.add를 실행합니다.",
+    "suggest": "① 165줄 overflowWrap은 probe()의 getComputedStyle 결과를 재사용하고 p.st.kids 스타일 읽기를 쓰기 루프 앞으로 분리하세요. ② 배치 한도를 뷰포트 우선 40개 또는 프레임 시간 예산(예: 10~12ms 초과 시 다음 rAF로 이월)으로 줄이세요. ③ watch()와 mo의 host 판정에서 el.closest(SKIP)이면 즉시 무시하고, loadingdone에서는 뷰포트 내 문단부터 점진 갱신하거나 실제 폭·높이가 바뀐 문단만 다시 다듬으세요.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/ui/textfit.js:139-150, 161, 165, 200 (reset, pick, data-nowrap)",
+    "issue": "① reset()이 기존 인라인 text-align 등을 백업 없이 제거하고 overflow-wrap은 제거하지 않습니다. 그 결과 인라인 style='text-align: justify'가 지정된 영문·수치 문단은 첫 실행에서는 was=true로 다듬어지지만, 리사이즈 재실행 시 reset()이 인라인 justify를 지워 was=false가 되면서 한글 20% 미만 조건(74줄)에 걸려 왼쪽 정렬로 깨집니다. ② 원래 자간이 p.ls0 < LO(-0.035em, 예: -0.04em)인 요소는 pick()에서 d=0까지 스킵되어 n0=0으로 남고, 일반 문단에서는 원래 자간 대신 +0.01em 이상으로 강제 확대됩니다. ③ pick()이 text-indent(첫 줄 들여쓰기)를 빼지 않아 들여쓰기 문단의 줄바꿈 예측이 밀립니다. ④ data-nowrap='all'일 때 NWSKIP에 D.chars가 빠져 카드 요약 칸에도 <tf-n>이 걸리고, characterData 변경 시에는 nowrap이 다시 돌지 않습니다.",
+    "suggest": "① 처음 다듬기 전 건드리는 6개 인라인 스타일(overflow-wrap 포함)의 기존 값과 priority를 st에 저장해 reset()에서 그대로 복원하세요. ② 139줄을 'if (d && p.ls0 + d < LO) continue;'로 바꿔 d=0 기준점(n0)을 항상 계산하고, 각 run 첫 줄 초기 x에 num(c.textIndent)를 반영하세요. ③ NWSKIP에 D.chars를 추가하고 data-nowrap='all'일 때도 동적 변경된 문단에 nowrap이 일관되게 적용되도록 맞추세요.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "core/ui/textfit.js:95, 156, 171-172, 180 (인라인 자식 글자 크기 및 래퍼 생존 검사)",
+    "issue": "① 부모 문단에 letter-spacing이 있으면 자식에게는 부모 기준 px 값으로 상속되므로 글자 크기가 다른 인라인 자식(<small> 등)에서는 w.ls === p.ls0 비교가 거짓이 되어 172줄 w.ls += p.d가 누락되고 <tf-l>의 em 기준도 어긋납니다. ② 156줄 el.contains(st.wraps[0])은 역순 삽입 때문에 맨 마지막 줄의 <tf-l> 하나만 확인하므로, textContent가 같은 상태에서 앱이 문단 앞쪽 DOM만 교체하면 앞쪽 <tf-l>이 유실된 채 재실행이 건너뛰어집니다.",
+    "suggest": "① 172줄에서 자식 글자 크기 비율을 반영해 'w.ls += p.d * (p.fs / w.fs)'(또는 px 단위 자간)로 계산하고 상속 여부를 정확히 판별하세요. ② 156줄 래퍼 검사를 'st.wraps.every(b => el.contains(b))'로 바꾸세요.",
+    "severity": "low",
+    "confidence": 86
+   }
+  ]
+ }
+}
