@@ -8302,7 +8302,7 @@
    "priority": 5,
    "repo": "seoks-ledger",
    "cron": [
-    "*/10 * * * *"
+    "*/5 * * * *"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/wealth/book.py\" sync --ledger . --data /srv/seoks/state/radar-data"
@@ -8311,9 +8311,13 @@
    "nice": 10,
    "commit": {
     "paths": [
-     "wealth/db"
+     "wealth/db",
+     "wealth/qa",
+     "wealth/acks.jsonl",
+     "wealth/alerts.jsonl",
+     "wealth/turn/book_state.json"
     ],
-    "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력 옮김)"
+    "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력·물어보기 옮김, 새 판단·답 알림 줄)"
    },
    "where": "server",
    "where_why": "화면이 POST /api/wealth/book으로 낸 작업(레이더 API가 자료 폴더 wealth/in/book_ops.jsonl에 둠)을 비공개 장부로 옮기고 거울 wealth/book.json을 다시 만듦",
@@ -8346,7 +8350,7 @@
    "priority": 5,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "*/10 * * * *"
+    "*/5 * * * *"
    ],
    "cmd": [
     "python3 core/wealth/book.py letters --data /srv/seoks/state/radar-data --hub ."

@@ -174,9 +174,16 @@ def check_post(raw):
         raise Reject('보낸 모양이 틀림')
     if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
         rid = str(body.get('id') or '')
-        if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,64}$', rid):
+        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,80}$', rid):
             raise Reject('봤음 id 모양이 틀림')
-        return {'op': 'ack', 'id': rid, 'what': 'trigger' if body.get('what') == 'trigger' else 'alert'}
+        return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
+    if body.get('op') == 'qa':   # JUDGE 12절 물어보기 — 질문만(공개 쪽엔 id만)
+        q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(body.get('text') or '')).strip()
+        if not q:
+            raise Reject('질문이 비었음')
+        if len(q) > 2000:
+            raise Reject('질문은 2000자 안')
+        return {'op': 'qa', 'q': q}
     if body.get('op') == 'import':   # 12/10 13:48 석스님 — 앱 금고(1판)에 넣은 계좌를 장부로 한 번
         nm = _name(body.get('name')).strip()
         if not nm:
@@ -395,6 +402,14 @@ def apply_post(data, op):
         if not isinstance(b, dict):
             b = _empty_book()
         t = stamp()
+        if op['op'] == 'qa':
+            qid = f'{now():%Y%m%d-%H%M%S}-{os.urandom(2).hex()}'
+            rec = {'id': qid, 'q': op['q'], 'at': t, 'status': '대기'}
+            _append(P['ops'], {'op': 'qa', 'id': qid, 'q': op['q'], 'at': t})
+            b['qa'] = ([rec] + list(b.get('qa') or []))[:50]
+            _write(P['mirror'], b)
+            _write(os.path.join(P['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': t})
+            return {'ok': True, 'qa': rec}
         if op['op'] == 'ack':
             _append(P['ops'], {**op, 'at': t})
             b.setdefault('acks', {})[op['id']] = t
@@ -450,6 +465,14 @@ def _judgments(L):
             j = _load(f) or {}
             hist.append({'file': os.path.basename(f), 'at': j.get('at') or j.get('made'), 'headline': j.get('headline'), 'verdict': j.get('verdict'),
                          'confidence': j.get('confidence'), 'fp': j.get('fp'), 'by': j.get('by'), 'model': j.get('model')})
+        if isinstance(latest, dict):
+            latest = {**latest, 'id': f'{os.path.basename(d)}/{os.path.basename(files[0])}'}
+            if not latest.get('changed') and hist:   # 12절 '지난 판단과 달라진 점' — 없으면 결론 비교
+                h0 = hist[0]
+                if h0.get('verdict') and h0.get('verdict') != latest.get('verdict'):
+                    latest['changed_auto'] = f"결론 {h0['verdict']} → {latest.get('verdict')}"
+                elif h0.get('verdict'):
+                    latest['changed_auto'] = f"결론은 그대로({h0['verdict']})"
         out[os.path.basename(d)] = {'latest': latest, 'history': hist}
     return out
 
@@ -468,7 +491,7 @@ def build_mirror(L):
             'holdings': _load(os.path.join(db, 'holdings.json'), _empty_book()['holdings']),
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
-            'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'synced_at': stamp()}
+            'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L), 'synced_at': stamp()}
 
 
 def _triggers(L):
@@ -476,6 +499,51 @@ def _triggers(L):
     t = _load(os.path.join(L, 'wealth', 'triggers.json'))
     t = t.get('triggers') if isinstance(t, dict) else t
     return [x for x in (t or []) if isinstance(x, dict) and x.get('state', x.get('status')) not in ('해제', '만료')][:40]
+
+
+def _qa(L):
+    out = []
+    for f in sorted(glob.glob(os.path.join(L, 'wealth', 'qa', '*.json')), reverse=True)[:50]:
+        j = _load(f)
+        if isinstance(j, dict):
+            out.append({**j, 'id': j.get('id') or os.path.basename(f)[:-5]})
+    return out
+
+
+def notify(L, accs_doc=None):
+    """새 판단·답이 온 질문 → 장부 wealth/alerts.jsonl 한 줄(push.py가 앱 푸시·텔레그램). 처음엔 지금 것을 '본 것'으로만."""
+    sp = os.path.join(L, 'wealth', 'turn', 'book_state.json')
+    st = _load(sp)
+    first = not isinstance(st, dict)
+    st = st if isinstance(st, dict) else {'judgments': [], 'qa': []}
+    names = {a.get('id'): a.get('name') for a in (accs_doc or {}).get('accounts') or []}
+    lines = []
+    t = stamp()
+    for acc, e in _judgments(L).items():
+        jid = (e.get('latest') or {}).get('id')
+        if jid and jid not in st['judgments']:
+            st['judgments'].append(jid)
+            if not first:
+                when = str((e['latest'].get('at') or e['latest'].get('made') or t))[:16].replace('T', ' ')
+                who = '모아보기' if acc == 'all' else (names.get(acc) or acc)
+                lines.append({'id': f'judg-{jid}', 'at': t[:16], 'level': 'info', 'kind': 'judgment', 'title': f'새 판단 — {who} {when[5:]}',
+                              'push': f"새 판단 — {who} {when[5:]}: {e['latest'].get('headline') or ''}"[:180], 'url': f'/wealth/#account'})
+    for q in _qa(L):
+        if q.get('answer') and q['id'] not in st['qa']:
+            st['qa'].append(q['id'])
+            if not first:
+                lines.append({'id': f"qa-{q['id']}", 'at': t[:16], 'level': 'info', 'kind': 'qa', 'title': '답이 왔어요',
+                              'push': f"답이 왔어요 — {str(q.get('q') or '')[:40]}", 'url': '/wealth/#ask'})
+    st['judgments'] = st['judgments'][-400:]
+    st['qa'] = st['qa'][-400:]
+    os.makedirs(os.path.dirname(sp), exist_ok=True)
+    with open(sp, 'w', encoding='utf-8') as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+    if lines:
+        with open(os.path.join(L, 'wealth', 'alerts.jsonl'), 'a', encoding='utf-8') as f:
+            for x in lines:
+                f.write(json.dumps(x, ensure_ascii=False) + '\n')
+    return len(lines)
 
 
 def _acks(L):
@@ -492,6 +560,9 @@ def _replay(doc, ops):
                 doc['changes'] = ([ch] + doc['changes'])[:60]
             elif op.get('op') == 'ack':
                 doc.setdefault('acks', {})[op['id']] = op.get('at')
+            elif op.get('op') == 'qa':
+                if not any(q.get('id') == op['id'] for q in doc.get('qa') or []):
+                    doc['qa'] = ([{'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': '대기'}] + list(doc.get('qa') or []))[:50]
             elif op.get('op') == 'import':
                 _, _, ch = import_op(doc, op, op.get('at'))
                 doc['changes'] = ([ch] + doc['changes'])[:60]
@@ -521,6 +592,13 @@ def sync(L, data):
                     with open(os.path.join(L, 'wealth', 'acks.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({'id': op['id'], 'what': op.get('what'), 'at': op.get('at')}, ensure_ascii=False) + '\n')
                     n += 1
+                elif op.get('op') == 'qa':
+                    qp = os.path.join(L, 'wealth', 'qa', f"{op['id']}.json")
+                    if not os.path.exists(qp):
+                        os.makedirs(os.path.dirname(qp), exist_ok=True)
+                        with open(qp, 'w', encoding='utf-8') as f:
+                            json.dump({'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': '대기'}, f, ensure_ascii=False, indent=1)
+                    n += 1
                 elif op.get('op') == 'import':
                     tmp = {'accounts': accs, 'holdings': hold}
                     _, how, ch = import_op(tmp, op, op.get('at'))
@@ -549,6 +627,10 @@ def sync(L, data):
             with open(p, 'w', encoding='utf-8') as f:
                 json.dump(obj, f, ensure_ascii=False, indent=1)
         os.remove(work)
+    try:
+        notify(L, _load(os.path.join(db, 'accounts.json')))
+    except Exception as e:
+        print(f'알림 줄 못 씀 {type(e).__name__}')
     if data and os.path.isdir(data):
         with LOCK:
             m = build_mirror(L)
@@ -603,6 +685,23 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
             f.write(_letter(r['account'], r, t.isoformat(timespec='minutes')))
         os.remove(p)
         made.append(os.path.relpath(out, hub))
+    for p in sorted(glob.glob(os.path.join(rq, '..', 'qa_req', '*.json'))):   # 물어보기 — 미루지 않음, 본문엔 id만
+        r = _load(p) or {}
+        qid = str(r.get('id') or '')
+        if re.match(r'^\d{8}-\d{6}-[0-9a-f]{4}$', qid):
+            out = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f'{t:%Y%m%d-%H%M}-wealth-질문-{qid}.md')
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, 'w', encoding='utf-8') as f:
+                f.write(f"""# 자산관리사 물어보기 — 질문 {qid}
+- 보낸 곳: 서버 wealth-judge-req(자동) · 받는 곳: hq · 급함: 즉시 · 종류: wealth-질문
+- 질문: 비공개 장부 `wealth/qa/{qid}.json`(이 편지엔 질문 내용을 쓰지 않음) · 받은 때 {str(r.get('at'))[:16]}
+- 할 일: 장부 `wealth/qa/{qid}.json`을 읽고 `core/wealth/JUDGE.md` 11·12절대로 답을 같은 파일에 쓴다 — 사실이면 judge 한 명(5분 안), 살까/팔까면 협의체(Claude 둘 + 제미나이 하나, 20분 안, 넘으면 중간 답 `partial`부터). 답 칸: `answer`{{conclusion, confidence, line, triggers[], council[], alternatives[]}}·`status: 답함`·`answered_at`. 서버 wealth-book이 보고 앱 푸시 "답이 왔어요".
+
+## 막힌 것
+없음
+""")
+            made.append(os.path.relpath(out, hub))
+        os.remove(p)
     for p in sorted(glob.glob(os.path.join(rq, '..', 'review', '*.json'))):
         r = _load(p) or {}
         acc = str(r.get('account') or '')

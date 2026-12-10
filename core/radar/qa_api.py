@@ -14,7 +14,7 @@
        (12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게"). 값은 <state>/radar_opt.json(0600, 서비스만)
        에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
-  (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표) · POST /wealth/book → core/wealth/book.py 규칙으로 적용
+  (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
   (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
@@ -674,6 +674,20 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._ack_post()
             if u.path.rstrip('/').endswith('/wealth/book'):
                 return self._book_post()
+            if u.path.rstrip('/').endswith('/wealth/qa'):   # 12/10 물어보기 — 질문 글 → 같은 장부 길(op qa)
+                n = int(self.headers.get('Content-Length') or 0)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if BOOK is None:
+                    return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
+                try:
+                    body = json.loads(self.rfile.read(min(n, 8000)).decode('utf-8') or '{}')
+                    out = BOOK.apply_post(store.L, BOOK.check_post(json.dumps({'op': 'qa', 'text': (body or {}).get('text')})))
+                except BOOK.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
+                except Exception:
+                    return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+                return self._send(200, out)
             if u.path.rstrip('/').endswith('/radar/opt'):
                 return self._opt_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
@@ -710,6 +724,12 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if path.endswith('/wealth/push/key'):   # 웹 푸시 공개 키(VAPID public — 비밀 아님, push.py가 서버에서 만듦)
                 k = WPUSH.public_key(store.L) if WPUSH else None
                 return self._send(200 if k else 503, {'ok': bool(k), 'key': k} if k else {'ok': False, 'error': '알림 키가 아직 없음'})
+            if path.endswith('/wealth/qa'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if BOOK is None:
+                    return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
+                return self._send(200, {'ok': True, 'qa': BOOK.read_book(store.L).get('qa') or []})
             if path.endswith('/wealth/book'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})

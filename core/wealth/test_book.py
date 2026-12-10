@@ -201,9 +201,45 @@ def t_import(tmp):
     ok(n == 6 and len(accs) == 5, f'장부도 같은 합치기 ({n}, {len(accs)})')
 
 
+def t_qa(tmp):
+    D = os.path.join(tmp, 'qa')
+    os.makedirs(D)
+    L = os.path.join(tmp, 'ledger_qa')
+    os.makedirs(os.path.join(L, 'wealth', 'judgments', 'a1'))
+    os.makedirs(os.path.join(L, 'wealth', 'db'))
+    json.dump({'at': '2026-12-09T10:00', 'verdict': '조심'}, open(os.path.join(L, 'wealth', 'judgments', 'a1', '20261209-1000.json'), 'w'))
+    B.sync(L, D)
+    ok(not os.path.exists(os.path.join(L, 'wealth', 'alerts.jsonl')), '처음엔 지금 판단을 본 것으로만(알림 없음)')
+    r = post(D, {'op': 'qa', 'text': '가짜 종목 AAA 살까?'})
+    qid = r['qa']['id']
+    ok(r['qa']['status'] == '대기' and B.read_book(D)['qa'][0]['id'] == qid, '질문 → 거울에 대기')
+    hub = os.path.join(tmp, 'hub_qa')
+    made = B.letters(D, hub)
+    ok(len(made) == 1 and '질문' in made[0], '질문은 미루지 않고 hq 편지')
+    ok('AAA' not in open(os.path.join(hub, made[0]), encoding='utf-8').read(), '공개 편지에 질문 내용 0')
+    B.sync(L, D)
+    qp = os.path.join(L, 'wealth', 'qa', f'{qid}.json')
+    ok(os.path.exists(qp), '질문이 장부 wealth/qa로')
+    j = json.load(open(qp))
+    j.update({'status': '답함', 'answer': {'conclusion': '기다린다', 'confidence': 60, 'line': '가짜 답'}})
+    json.dump(j, open(qp, 'w'))
+    json.dump({'at': '2026-12-10T14:20', 'verdict': '괜찮음', 'headline': '가짜 새 판단'}, open(os.path.join(L, 'wealth', 'judgments', 'a1', '20261210-1420.json'), 'w'))
+    B.sync(L, D)
+    al = B._jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))
+    ok(sorted(a['kind'] for a in al) == ['judgment', 'qa'], f'새 판단·답 → 알림 줄 둘 ({[a["kind"] for a in al]})')
+    b = B.read_book(D)
+    ok(b['qa'][0]['answer']['conclusion'] == '기다린다', '답이 거울에')
+    lt = b['judgments']['a1']['latest']
+    ok(lt['id'] == 'a1/20261210-1420.json' and '조심 → 괜찮음' in lt.get('changed_auto', ''), '판단 id·달라진 점 자동')
+    B.sync(L, D)
+    ok(len(B._jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))) == 2, '두 번 알리지 않음')
+    ok(post(D, {'op': 'ack', 'id': 'a1/20261210-1420.json', 'what': 'judgment'})['ack'], '판단 봤음(/ 들어간 id)')
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         t_import(tmp)
+        t_qa(tmp)
         D = t_rules(tmp)
         L = t_sync(tmp, D)
         t_daily(tmp, L)

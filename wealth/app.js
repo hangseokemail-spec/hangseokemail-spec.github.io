@@ -11,14 +11,14 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210f';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen } from './book.js?v=20261210f';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210g';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261210g';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
-const TABS = ['account', 'upload', 'history', 'backtest'];
+const TABS = ['account', 'ask', 'upload', 'history', 'backtest'];
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -658,6 +658,7 @@ function drawJudge(sc, err = null) {
     ${j ? (BOOK.data ? `<details><summary>마지막 API 판단 ${esc(fmtAt(j.at, 5))}</summary>${judgeHtml(j)}</details>` : judgeHtml(j)) : J ? '' : `<p class="sub">아직 API 판단이 없어요. 비중만 보내고 금액은 보내지 않아요.</p>`}
     ${list.length > 1 ? `<details style="margin-top:12px"><summary>지난 API 판단 ${list.length - 1}개</summary>${list.slice(1).map((x) => `<details class="old"><summary><b class="num">${esc(fmtAt(x.at, 2).slice(0, 14))}</b> <span class="pill ${vCls(x.out?.verdict)}">${esc(x.out?.verdict || '')}</span> ${esc(x.out?.headline || '')}</summary>${judgeHtml(x)}</details>`).join('')}</details>` : ''}</section>`;
   box.innerHTML = server + api;
+  if (entry?.latest) setTimeout(() => markSeenJ(entry.latest), 1500); /* 한 번 열어 보면 '새 판단'이 다음부터 사라짐 */
   if (BOOK.data) bindJudgeCard(box, entry, (weights, name) => { btAlt = { name, weights }; btFill = sc; go('backtest'); }, () => { BOOK.data.acks = { ...(BOOK.data.acks || {}) }; toast('봤음 — 다시 알리지 않아요'); });
   if ($('#jBtn')) $('#jBtn').onclick = () => startJudge(sc);
   bindKeyBox();
@@ -698,9 +699,24 @@ async function show(t) {
   tab = TABS.includes(t) ? t : 'account';
   $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
   D = loadD();
-  try { ({ account: renderAccount, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
+  try { ({ account: renderAccount, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
+}
+let askTimer = null;
+function renderAsk() {
+  const draw = (list) => {
+    const keep = $('#askF')?.t.value || '';
+    main.innerHTML = `<h1>물어보기</h1>${BOOK.on || BOOK.data ? askHtml(list) : `<p class="note warn">장부에 닿지 않았어요(${esc(BOOK.err || '')}) — 계좌 탭에서 장부를 먼저 연결해 주세요.</p>`}`;
+    const f = $('#askF'); if (!f) return; f.t.value = keep;
+    $('#chat')?.lastElementChild?.scrollIntoView({ block: 'end' });
+    f.onsubmit = async (e) => { e.preventDefault(); const t = f.t.value.trim(); if (!t) return; const b = f.querySelector('button'); b.disabled = true;
+      try { const q = await sendAsk(t); f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || [])]; draw(BOOK.data?.qa || [q]); toast('물었어요 — 답이 오면 알려 드려요'); }
+      catch (err) { toast(`못 보냈어요 — ${err.message}`); b.disabled = false; } };
+  };
+  draw(BOOK.data?.qa || []);
+  clearInterval(askTimer);
+  askTimer = setInterval(async () => { if (tab !== 'ask') { clearInterval(askTimer); return; } if (document.hidden || !(BOOK.data?.qa || []).some((q) => !q.answer)) return; const l = await getAsk().catch(() => null); if (l && BOOK.data) { const had = BOOK.data.qa.filter((q) => q.answer).length; BOOK.data.qa = l; if (l.filter((q) => q.answer).length > had) { draw(l); toast('답이 왔어요'); } } }, 3e4);
 }
 function renderHistory() {
   main.innerHTML = `<h1>바뀐 기록</h1><p class="sub">언제·어느 계좌에서·무엇이 몇 주에서 몇 주로·어디서(캡처·거래 내역·메시지·채팅) 바뀌었는지 — 장부에 쌓인 그대로예요.</p>${BOOK.data ? historyHtml(BOOK.data.changes, accName) : `<p class="note warn">장부에 닿지 않았어요(${esc(BOOK.err || '')}) — 실적 레이더에서 비밀번호로 이 기기 잠금을 한 번 풀면 보여요.</p>`}`;
