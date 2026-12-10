@@ -505,7 +505,7 @@ def imp_fresh(root, date):
     rel = os.path.join('digest', 'day', date, 'am.json')
     am = os.path.join(root, rel)
     if not os.path.exists(am):
-        return True
+        return False   # 아직 안 당겨진 것 — 한 번은 당겨 본다
     if doc.get('am_sha'):
         return doc['am_sha'] == importance.file_sha(am)
     made = importance._dtm(doc.get('cards_at') or doc.get('at'))
