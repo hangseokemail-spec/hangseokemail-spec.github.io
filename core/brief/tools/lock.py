@@ -676,6 +676,14 @@ def lock_doc(front, brief, where, state, sd=None):
         pre_warn.append('brief 대기판 없음 — 코드판 대체(by:코드판)')
     brief = strip_gone(brief, pre_warn)
     doc = envelope(front, brief, state, sd)
+    try:   # 12/10 석스님: 용어 괄호 풀이는 글을 끊는다 → 판 gloss 칸으로 옮기고 화면은 밑줄 클릭 풀이
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import rules as _rules  # noqa: E402
+        _gm = _rules.gloss_move(doc)
+        if _gm:
+            pre_warn.append(f'용어 괄호 풀이 {_gm}곳 → gloss 칸(화면 밑줄 풀이)')
+    except Exception as e:  # noqa: BLE001 — 옮기기가 깨져도 잠금은 간다
+        pre_warn.append(f'gloss_move 실패: {type(e).__name__}')
     doc, nums, nerr, left = numfill(doc, doc['asof'])
     doc['nums'] = dict(doc.get('nums') or {}, **nums)
     res = check(doc['front'], doc['brief'], 'lock')

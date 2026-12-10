@@ -11140,6 +11140,38 @@
    "mem_mb": 60,
    "mem_src": "추정",
    "note": "석스님 12/10 03:27 \"되면 진행해\" — 계정 B 깨우는 토큰을 Actions 예비 신호선용으로. 값은 출력하지 않고 결과 코드만."
+  },
+  {
+   "name": "brief-revise-1210",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --revise --date 2026-12-10 --src core/brief/hold/2026-12-10-rev --why \"석스님 12/10 09:56 지적 반영 — 낯선 말(역진적·세 축) 풀기, 물음표, 2년물 기준 값 숫자로, 용어 괄호 풀이를 밑줄 풀이로\""
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/brief/editions",
+     "core/brief/hub.json",
+     "core/brief/check"
+    ],
+    "message": "석스 브리프 2026-12-10 수정판(서버 lock --revise — 석스님 09:56 지적)",
+    "theirs": true
+   },
+   "note": "12/10 09:56 석스님 브리프 지적 — 글 고침 수정판. 숫자는 서버 풀로 다시 끼움(2년물 prev·last 새 토큰)",
+   "where": "server",
+   "where_why": "numfill이 서버 시세 풀을 읽음",
+   "mem_mb": 90,
+   "mem_src": "brief-lock과 같음",
+   "once": "2026-12-10T10:08",
+   "once_until": "2026-12-10T12:30"
   }
  ],
  "server": {

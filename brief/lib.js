@@ -67,7 +67,10 @@ const INFO = {
   '경고선': '경고선 = 풍향계 점수가 이 선을 넘으면 구간(판단)이 바뀌는 점수. 위 경고선을 넘으면 한 단계 좋아지고, 아래 경고선 밑으로 가면 한 단계 나빠진다. 남은 점수가 작을수록 판단이 곧 바뀔 수 있다.',
   '근거 강도': '근거 강도 = 이 논리를 받치는 리포트 수·숫자의 단단함·반대 근거를 함께 따져 매긴 0~100 점수(편집 판단). 막대가 길수록 근거가 단단하고, 60 아래는 아직 가설에 가깝다.',
 };
-const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+let GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+// 12/10 석스님 '괄호 안에 넣으면 글이 끊겨 — 밑줄 긋고 모르는 사람 클릭' → 판의 gloss 칸·공용 용어 목록(glossary.json)도 같은 밑줄 풀이로
+function addGloss(o) { if (!o || typeof o !== 'object') return; let n = 0; for (const [k, v] of Object.entries(o)) { if (k && v && typeof v === 'string' && !GLOSS[k] && k.length <= 20) { GLOSS[k] = v; n++; } } if (n) GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length); }
+fetch('../core/brief/glossary.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(g => g && addGloss(g.terms)).catch(() => {});
 // 숫자·영문에 붙은 말(25bp·13GW)은 풀이 단추로 쪼개지 않는다 — 단어 단위 줄바꿈이 깨짐
 const AN = /[0-9A-Za-z.%$]/;
 function at(txt, k, from) { for (let i = txt.indexOf(k, from); i >= 0; i = txt.indexOf(k, i + 1)) { if (!(i > 0 && AN.test(txt[i - 1])) && !AN.test(txt[i + k.length] || '')) return i; } return -1; }

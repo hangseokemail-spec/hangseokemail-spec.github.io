@@ -9,6 +9,7 @@ checks.py(검사)·brief_select.py(선정)·lens_pick.py(렌즈)가 함께 쓰�
   ⑤ 용어   glossary_check(core/brief/glossary.json 목록 — 첫 등장 괄호 풀이 없으면 경고)
   ⑥ 확신   conf_check(핫이슈 conf 0~100 없으면 실패)
   ⑦ 코멘트 numeric_sentences(숫자만 나열한 문장) · INTERNAL_RE('문턱' 같은 내부 말) — seoks 풍향계 코멘트 검사와 같은 기준
+  ⑨ 문장   style_check(core/brief/style.json — 금지 말·물음 머리 물음표·'○○ 수준' 뒤 숫자) · gloss_move(용어 괄호 풀이 → 판 gloss 칸, 화면은 밑줄 풀이) — 석스님 12/10 09:56
 
     python3 core/brief/tools/rules.py selftest
     python3 core/brief/tools/rules.py check <판.json> [--prev <지난 판.json>]   # 새 규칙만 따로 보기
@@ -24,6 +25,7 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 BRIEF = os.path.join(HUB, 'core', 'brief')
 PROFILE = os.path.join(HUB, 'core', 'data', 'companies', 'us_profile.json')
 GLOSSARY = os.path.join(BRIEF, 'glossary.json')
+STYLE = os.path.join(BRIEF, 'style.json')
 KST = dt.timezone(dt.timedelta(hours=9))
 
 HORIZON_DAYS = 62          # ③ 확인·전망 시기 최대 2달(일간지)
@@ -479,7 +481,7 @@ def glossary():
 
 
 def glossary_check(front, terms=None):
-    """핫이슈 본문(순위 순 fact→meaning→link→wrong_if)에서 목록 용어가 처음 나온 자리에 괄호 풀이가 없으면 → warn[(where, what)]"""
+    """핫이슈 본문에서 목록 용어 뒤에 괄호 풀이가 붙었으면 → warn[(where, what)] (12/10부터 반대: 풀이는 화면 밑줄 클릭)"""
     terms = glossary() if terms is None else terms
     if not terms:
         return []
@@ -505,9 +507,8 @@ def glossary_check(front, terms=None):
                 continue
             done.add(key_of(t))
             after = s[m.end():m.end() + 3]
-            before = s[max(0, m.start() - 1):m.start()]
-            if not re.match(r'\s?\(|[가-힣]\(', after) and before != '(':
-                out.append((where, f'"{t}" 처음 나온 자리에 괄호 풀이 없음 → {t}({terms[t]})(⑤)'))
+            if re.match(r'\s?\(', after):   # 12/10 석스님: 괄호 풀이는 글을 끊는다 → 화면 밑줄 풀이(클릭)로. 잠글 때 gloss_move가 옮김
+                out.append((where, f'"{t}" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)'))
     return out
 
 
@@ -551,6 +552,131 @@ def comment_check(text):
     return out
 
 
+# ── ⑨ 문장 규칙(석스님 12/10 09:56 — 지적받은 말은 style.json에 쌓아 다음 호부터 코드가 막는다) ──
+TEXT_SKIP = {'src', 'by', 'who', 'ref', 'label', 'id', 'pid', 'thr', 'axis', 'window', 'sector', 'seat', 'area', 'measure', 'vs',
+             'at', 'date', 'ed', 'card', 'cards', 'syms', 'key', 'url', 'tag', 'kind', 'state', 'lead', 'gloss', 'nums', 'checks',
+             'revisions', 'cover', 'stance', 'regime', 'sym', 'ticker', 'unit', 'fmt', 'series', 'metric'}
+NUM_NEAR_RE = re.compile(r'\{\{n\d+\}\}|⟦[^⟧]*⟧|\d[\d,.]*\s?(?:%p?|bp|달러|원|배|pt)')
+
+
+def style():
+    d = _load(STYLE, {}) or {}
+    return d if isinstance(d, dict) else {}
+
+
+def text_fields(o, path=''):
+    """판(front·brief) 안 독자에게 보이는 글 칸 → [(path, str)] — 한글이 있는 문자열만, 출처·식별 칸은 뺀다."""
+    out = []
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in TEXT_SKIP or str(k).startswith('_'):
+                continue
+            out += text_fields(v, f'{path}.{k}' if path else str(k))
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            out += text_fields(v, f'{path}[{i}]')
+    elif isinstance(o, str) and re.search(r'[가-힣]', o):
+        out.append((path, o))
+    return out
+
+
+def style_check(front, brief=None, st=None):
+    """→ fail[(where, what)] — 금지 말·물음 머리 마침표·'○○ 수준' 숫자 없음. 지적은 '바꿀 말'과 함께."""
+    st = style() if st is None else st
+    out = []
+    bans = [(re.compile(b['rx']), b) for b in st.get('ban') or [] if isinstance(b, dict) and b.get('rx')]
+    qh = re.compile(st['question_heads']) if st.get('question_heads') else None
+    vg = re.compile(st['vague_level']) if st.get('vague_level') else None
+    for where, t in text_fields({'front': front or {}, 'brief': brief or {}}):
+        for rx, b in bans:
+            m = rx.search(t)
+            if m:
+                out.append((where, f'금지 말 "{m.group(0)}" → {b.get("say", "풀어 쓸 것")}(⑨ {b.get("why", "")})'))
+        if qh:
+            m = qh.search(t)
+            if m:
+                out.append((where, f'물음 머리 "{m.group(0)[-14:]}" — 물음이면 물음표(?)로 끝낼 것(⑨ 12/10)'))
+        if vg:
+            for sent in sentences(t):
+                m = vg.search(sent)
+                if m and not NUM_NEAR_RE.search(sent[m.end():m.end() + 18]):
+                    out.append((where, f'"{m.group(0)}" 뒤에 실제 값이 없음 — "회의 전 수준(3.52%)"처럼 숫자 토큰을 바로 붙일 것(⑨ 12/10)'))
+    return out
+
+
+GLOSS_NO = re.compile(r'\d|\{\{|⟦|보도|인용|집계|기준|추정|예상치|점검|리포트|@|발표|제출|위\)|^\s*[A-Z0-9 .,&-]+\s*$')
+TIME_WORDS = set('올해 내년 작년 지난 이번 오늘 어제 내일 당시 이후 이전 그날'.split())
+
+
+def _term_before(t, i):
+    """괄호 앞 낱말(풀이 대상) → (start, term) — 마지막 어절, 두 글자 이하 한글이면 앞 어절까지(근원 물가·변동성 지수)."""
+    j = i
+    while j > 0 and not t[j - 1].isspace() and t[j - 1] not in '"\'“”‘’,.·':
+        j -= 1
+    term = t[j:i]
+    if not term or re.search(r'[는은던한된할다]$', term) or re.search(r'\d', term) or not re.search(r'[가-힣A-Za-z]', term):
+        return None
+    if re.fullmatch(r'[가-힣]{1,2}', term) and j > 1 and t[j - 1] == ' ':
+        k = j - 1
+        while k > 0 and not t[k - 1].isspace():
+            k -= 1
+        prev = t[k:j - 1]
+        if re.fullmatch(r'[가-힣]{2,4}', prev) and prev not in TIME_WORDS and not re.search(r'[은는이가을를의에도와과로]$', prev):
+            return k, prev + ' ' + term
+    return j, term
+
+
+def gloss_move(doc, terms=None):
+    """잠글 때: 글 속 '용어(풀이)'를 '용어'로 바꾸고 풀이는 doc['gloss'][용어]에 — 화면 lib.js gloss()가 밑줄 클릭 풀이로 연다.
+    출처·숫자·순위 괄호('(오늘 2위)'·'(블룸버그 보도)'·'({{n3}})'·'(SMH)')는 건드리지 않는다. → 옮긴 수"""
+    terms = glossary() if terms is None else terms
+    gl = dict(doc.get('gloss') or {})
+    n = 0
+    rx = re.compile(r'\(([^()]{3,48})\)')
+
+    def fix(t):
+        nonlocal n
+        out, last = [], 0
+        for m in rx.finditer(t):
+            body = m.group(1).strip()
+            if GLOSS_NO.search(body) or body.endswith('다'):
+                continue
+            tb = _term_before(t, m.start())
+            if not tb:
+                continue
+            j, term = tb
+            if re.fullmatch(r'[A-Za-z0-9&.\- ]+', term) and re.match(r'[A-Z]{2,5},', body) and term not in terms:
+                continue   # 'ETF(RSP, …)' — 일반어에 종목 이름을 단 괄호는 풀이가 아니다
+            if term in terms or (len(body) >= 8 and ' ' in body):   # 짧은 덧말('고객(데이터센터)'·'이자(가산금리)')은 뜻을 좁히는 말이라 둔다
+                gl.setdefault(term, body)
+                out.append(t[last:m.start()])
+                last = m.end()
+                n += 1
+        out.append(t[last:])
+        return ''.join(out)
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k in TEXT_SKIP or str(k).startswith('_'):
+                    continue
+                if isinstance(v, str):
+                    o[k] = fix(v)
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                if isinstance(v, str):
+                    o[i] = fix(v)
+                else:
+                    walk(v)
+    walk(doc.get('front'))
+    walk(doc.get('brief'))
+    if gl:
+        doc['gloss'] = gl
+    return n
+
+
 # ── 한 번에(checks.run이 부름) ──
 def run(front, brief, ed=None, cards=None, prev=None, prev_ed=None):
     """→ {'fail': [(where, what)], 'fix': [...], 'warn': [...], 'checks': {...}}"""
@@ -578,6 +704,9 @@ def run(front, brief, ed=None, cards=None, prev=None, prev_ed=None):
     gl = glossary_check(front)
     warn += gl
     ch['gloss'] = len(gl)
+    sc = style_check(front, brief)   # ⑨ 12/10 — 지적받은 말·물음표·'수준' 뒤 숫자: 고칠 것(잠글 때는 rules_at_lock 스위치)
+    fail += sc
+    ch['style'] = len(sc)
     # ⑦ 숫자 뜻 한 줄(desk_reads)도 코멘트와 같은 기준 — 숫자 되읽기·내부 말은 경고(풍향계 코멘트 원본 검사는 seoks check_comments.py)
     dr = (front or {}).get('desk_reads')
     cm = 0
@@ -619,9 +748,23 @@ def selftest():
     h2 = [dict(hot[1], cards=['cl:t', 'cl:t2'])]
     tf2, tx2 = timing_check(h2, '2026-12-09', prev, '2026-12-08', [])
     assert not tf2 and any('follow' in w for w, _ in tx2), (tf2, tx2)
-    gl = glossary_check({'hot': hot}, {'세마포': '미국 경제·정치 전문 온라인 매체', 'LNG': '액화천연가스'})
-    assert {m.split('"')[1] for _, m in gl} == {'세마포', 'LNG'}, gl
-    assert not glossary_check({'hot': [{'rank': 1, 'title': 'LNG 값', 'fact': ['LNG(액화천연가스)가 올랐다', 'LNG가 또']}]}, {'LNG': 'x'})
+    # ⑤ 12/10부터 반대: 괄호 풀이가 있으면 경고, 없으면 통과(풀이는 화면 밑줄 클릭)
+    assert glossary_check({'hot': [{'rank': 1, 'title': 'LNG 값', 'fact': ['LNG(액화천연가스)가 올랐다', 'LNG가 또']}]}, {'LNG': 'x'})
+    assert not glossary_check({'hot': [{'rank': 1, 'title': 'LNG 값', 'fact': ['LNG가 올랐다']}]}, {'LNG': 'x'})
+    # ⑨ 문장 규칙(12/10)
+    st = {'ban': [{'rx': '역진적', 'say': 'x'}, {'rx': '세 ?축(?:·실)?', 'say': 'y'}],
+          'question_heads': r'(?:이게|왜)[^.?!\n]{0,24}(?:중요한가|인가)\.', 'vague_level': r'(?:회의|고점) ?(?:전 )?수준'}
+    bad = {'hot': [{'meaning': '물가는 가장 역진적인 부담이다.\n\n이게 왜 중요한가. 2년물 금리가 회의 전 수준 아래로 내려가면 끝.'}]}
+    r9 = style_check(bad, {}, st)
+    assert len(r9) == 3, r9
+    good = {'hot': [{'meaning': '물가는 소득이 적은 사람에게 더 무겁다.\n\n이게 왜 중요한가? 2년물 금리가 회의 전 수준({{n7}}) 아래로 내려가면 끝.'}]}
+    assert not style_check(good, {}, st), style_check(good, {}, st)
+    d = {'front': {'hot': [{'fact': ['연준(미 연방준비제도)은 올렸다. 10년물은 내려왔다({{n3}}). 오늘 2위(엔비디아 신용)와 같다.',
+                                     '변동성 지수(VIX, 주가 출렁임에 대한 시장 예상)도 내렸다. 반도체 ETF(SMH)는 올랐다.']}]}, 'brief': {}}
+    assert gloss_move(d, {}) == 2, d
+    f = d['front']['hot'][0]['fact']
+    assert f[0].startswith('연준은 올렸다') and '({{n3}})' in f[0] and '(엔비디아 신용)' in f[0] and '(SMH)' in f[1], f
+    assert d['gloss'] == {'연준': '미 연방준비제도', '변동성 지수': 'VIX, 주가 출렁임에 대한 시장 예상'}, d['gloss']
     ns = numeric_sentences('VIX는 17.2, 하이일드 스프레드 3.1%, 10년물 4.6%다. 겁은 차분한데 신용은 아직 조용하다는 뜻이다.')
     assert len(ns) == 1 and ns[0].startswith('VIX'), ns
     assert comment_check('이 문턱을 넘으면 위험하다') and not comment_check('겁이 줄었으니 이번 주는 신용 쪽을 본다.')

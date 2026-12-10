@@ -57,7 +57,7 @@ def series_to_tok(s):
             parts += ['last', 'num2'][len(parts) - 1:] if len(parts) < 3 else []
         return '⟦' + '|'.join(parts) + '⟧'
     return SER_RE.sub(one, s)
-MEASURES = ('last', 'd1', 'd5', 'd20', 'ytd', 'pctile1y', 'date')
+MEASURES = ('last', 'prev', 'd1', 'd5', 'd20', 'ytd', 'pctile1y', 'date')   # prev = 바로 전 거래일 값(12/10 석스님 '회의 전 수준(이게 얼마??)' — 기준 값을 숫자로)
 CHG = {'d1': 1, 'd5': 5, 'd20': 20}
 FMTS = ('pct1', 'pct2', 'bp', 'num0', 'num1', 'num2', 'usd', 'krw', 'date')
 STALE_DAYS = {'d': 1, 'w': 10, 'm': 45}  # CONTRACT 6절: 기준일이 asof보다 하루 넘게 밀리면 stale
@@ -217,6 +217,10 @@ def compute(spec, measure, asof):
         return last * spec.get('scale', 1), d, None
     if measure == 'date':
         return None, d, None
+    if measure == 'prev':
+        if len(rows) < 2:
+            return None, d, 'prev에 값 모자람'
+        return rows[-2][1] * spec.get('scale', 1), rows[-2][0], None
     if measure in CHG:
         n = CHG[measure]
         if len(rows) <= n:

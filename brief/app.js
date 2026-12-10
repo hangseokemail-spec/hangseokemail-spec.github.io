@@ -44,7 +44,7 @@ async function loadEd(date) {
   return D.ed[date] = D.ed[date] || prep(await get(ED_DIR + date + '.json'));
 }
 // 글 속에 ⟦…⟧ 토큰이 남은 판(대기판·시험 판)은 로컬 흉내 numfill로 잠근 판 모양을 만든다(계약 2절)
-const prep = e => JSON.stringify(e).includes('⟦') ? mockFill(e) : e;
+const prep = e => { if (e && e.gloss) addGloss(e.gloss); return JSON.stringify(e).includes('⟦') ? mockFill(e) : e; };
 function head(e) {
   const d = edDate(e), sat = new Date(String(d).slice(0, 10) + 'T12:00:00').getDay() === 6;
   $('#edno').textContent = e.no ? ` 제${e.no}호` : '';
@@ -71,7 +71,7 @@ function hotItem(h, i, N, wide) {
         ${nr.length ? `<table class="bf-numrow num"><tr>${nr.map(c => `<th>${esc(c.label || '')}</th>`).join('')}</tr><tr>${nr.map(c => `<td>${fillNums(c.tok || c.value || '', N)}</td>`).join('')}</tr></table>` : ''}
 </div>
       <div class="mean"><p class="lab">이면의 의미</p>${lines(h.meaning).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}
-        ${h.link || thr.length ? `<p class="link"><b>세 축·실</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
+        ${h.link || thr.length ? `<p class="link"><b>함께 볼 흐름</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
     </div>
     ${h.wrong_if ? `<p class="bf-wrong"><b>이 해석이 틀리려면</b>${fillNums(h.wrong_if, N)}</p>` : ''}
   </details>`;
