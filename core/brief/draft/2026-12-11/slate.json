@@ -1,0 +1,689 @@
+{
+ "ed": "2026-12-11",
+ "asks": [
+  "cl:2026-12-11:nvda-10q-read"
+ ],
+ "items": [
+  {
+   "card": "cl:2026-12-11:nscale-pause",
+   "title": "엔비디아가 투자한 네오클라우드 엔스케일이 엔비디아 신용보증 협상이 길어지자 앤트로픽용 웨스트버지니아 모나크 캠퍼스 공사를 단계 축소하고 채용·대금 지급을 미뤘다 — 수요가 아니라 자금이 AI 인프라 확장의 첫 병목으로 드러났다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "score": 94,
+   "conf": 92,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "NVDA",
+    "CRWV",
+    "NBIS"
+   ],
+   "members": [
+    "tg0097",
+    "tg0043",
+    "tg0532",
+    "tg0477",
+    "tg0184",
+    "tg0645",
+    "tg0601",
+    "tg1215",
+    "tg0384",
+    "tg0653"
+   ],
+   "lead": "",
+   "sector": "금융",
+   "impact": 22,
+   "rank_score": 116,
+   "I": 34.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 1,
+   "merge_with": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": true,
+   "merged": [
+    "cl:2026-12-11:neocloud-credit",
+    "cl:2026-12-11:fitch-ai-debt"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:nvda-10q-read",
+   "title": "엔비디아 10-Q는 실적을 고치지 않았고 완제품 재고 걱정은 덜었지만, 매출채권·공급 약정·고객 보증·지분 투자가 크게 늘어 고객의 자금 위험이 엔비디아 장부로 옮겨 오고 있다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 88,
+   "conf": 88,
+   "research": false,
+   "desk": "축-ai",
+   "why": "석스님 지정",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [],
+   "lead": "NVDA",
+   "sector": "금융",
+   "impact": 18,
+   "rank_score": 106,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "ask": "nvda-10q",
+   "ask_file": "core/brief/asks/2026-12-11.json",
+   "rank": 2,
+   "merge_with": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": true,
+   "merged": []
+  },
+  {
+   "card": "cl:2026-12-11:avgo-fy26q4",
+   "title": "브로드컴은 4분기 매출·이익과 1분기 가이던스가 모두 예상을 넘고 내년 AI 매출 전망까지 올렸지만, 메모리 탑재 증가로 이익률이 낮아지고 고객 잔존가치 보증이 커지면서 주가 반응은 시간외 상승폭을 대부분 반납하는 데 그쳤다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "foundry-packaging"
+   ],
+   "score": 95,
+   "conf": 95,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "AVGO"
+   ],
+   "members": [
+    "tg0036",
+    "tg0019",
+    "tg0093",
+    "tg0029",
+    "tg0395",
+    "tg0076",
+    "tg0096",
+    "tg0117",
+    "tg0118",
+    "tg0144",
+    "tg1074",
+    "tg1103"
+   ],
+   "lead": "AVGO",
+   "sector": "기타",
+   "impact": 18,
+   "rank_score": 113,
+   "I": 74.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "rank": 3,
+   "merge_with": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": true,
+   "merged": [
+    "cl:2026-12-11:avgo-supply-prepay"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:fomc-dec-hike",
+   "title": "연준은 만장일치로 25bp 올려 4.00~4.25%로 맞추고 2027년 말 점도표 중간값을 50bp 높였지만, 장기물 금리가 더 크게 내려 시장은 \"더 높게, 그러나 길지 않게\"로 읽었다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 92,
+   "conf": 95,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score · 편집 진행 합침",
+   "syms": [],
+   "members": [
+    "tg0846",
+    "tg0910",
+    "tg0858",
+    "tg1200",
+    "tg0257",
+    "tg0743",
+    "tg0155",
+    "tg0106",
+    "tg0284",
+    "tg0286",
+    "tg0995",
+    "tg1198"
+   ],
+   "lead": "",
+   "sector": "금융",
+   "impact": 11,
+   "rank_score": 103,
+   "I": 44.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 4,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": false,
+   "merged": [
+    "cl:2026-12-11:cpi-nov-inline",
+    "cl:2026-12-11:fed-path-split",
+    "cl:2026-12-11:warsh-presser"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:tsmc-nov-sales",
+   "title": "TSMC 11월 매출은 사상 최고였던 10월보다 4% 남짓 줄었지만 전년보다 63.5% 늘어 11월 기준 최고를 기록해, 엔스케일 사태와 별개로 AI 칩 수요 자체는 꺾이지 않았음을 보여 줬다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "foundry-packaging",
+    "ai-capex"
+   ],
+   "score": 85,
+   "conf": 98,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "TSM"
+   ],
+   "members": [
+    "tg0001",
+    "tg0007",
+    "tg0039",
+    "tg1203",
+    "tg0788",
+    "tg0847",
+    "tg0057",
+    "tg0151"
+   ],
+   "lead": "TSM",
+   "sector": "기타",
+   "impact": 15,
+   "rank_score": 100,
+   "I": 50.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 5,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": false,
+   "merged": [
+    "cl:2026-12-11:spacex-arizona-campus"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:pqc-acceleration",
+   "title": "양자내성암호 전환이 양자컴퓨터가 아니라 최첨단 AI의 암호 해독 위험 때문에 앞당겨지면서, 팔로알토 CEO는 Y2K급 작업이라 했고 시스코는 1,000억 달러 넘는 노후 장비 교체 수요를 제시해 보안 지출의 새 교체 주기가 열리고 있다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 85,
+   "conf": 82,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "PANW",
+    "CSCO",
+    "NET"
+   ],
+   "members": [
+    "tg0009",
+    "tg0040",
+    "tg0100",
+    "tg0046",
+    "tg0240",
+    "tg0306",
+    "tg0341",
+    "tg1407"
+   ],
+   "lead": "PANW",
+   "sector": "금융",
+   "impact": 18,
+   "rank_score": 103,
+   "I": 37.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 6,
+   "merged": [
+    "cl:2026-12-11:cloudflare-share",
+    "cl:2026-12-11:software-new-lows"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:nand-contract-first-drop",
+   "title": "휴대폰용 기준 NAND 계약가가 2년 만에 처음 내리고 월가가 전망을 줄줄이 낮추면서 메모리 수급 재균형이 1년 앞당겨질 수 있다는 시각이 퍼졌고, 국내 신평사는 비관 시나리오에서 SK하이닉스 2029년 이익이 크게 줄 수 있다고 봤다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 82,
+   "conf": 80,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "MU",
+    "000660.KS",
+    "005930.KS"
+   ],
+   "members": [
+    "tg0643",
+    "tg0560",
+    "tg0237",
+    "tg0331",
+    "tg0310",
+    "tg0369",
+    "tg0621"
+   ],
+   "lead": "MU",
+   "sector": "기타",
+   "impact": 12,
+   "rank_score": 94,
+   "I": 81.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 7,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11
+   ],
+   "merge_strong": false,
+   "merged": [
+    "cl:2026-12-11:dell-supplier-deposit",
+    "cl:2026-12-11:micron-buyback",
+    "cl:2026-12-11:sk-hynix-malaysia"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:ndaa-blackwell-ban",
+   "title": "미 하원이 공개한 국방수권법안에 엔비디아 블랙웰의 대중국 수출 18개월 금지, AI 칩 원격 접근 허가제, 동맹국 장비 수출 제한 확대가 들어가 대중 기술 통제가 법률로 굳어질 수 있다 — 상·하원 조율은 남았다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "china",
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "score": 80,
+   "conf": 80,
+   "research": false,
+   "desk": "창문-2",
+   "why": "score · 편집 진행 합침",
+   "syms": [
+    "NVDA",
+    "ASML"
+   ],
+   "members": [
+    "tg0533",
+    "tg0561",
+    "tg1090"
+   ],
+   "lead": "",
+   "sector": "정책",
+   "impact": 20,
+   "rank_score": 100,
+   "I": 45.1,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 8,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    10,
+    11
+   ],
+   "merge_strong": true,
+   "merged": [
+    "cl:2026-12-11:fringe-ndaa-bonding-tools"
+   ]
+  },
+  {
+   "card": "cl:2026-12-11:shutdown-deadline",
+   "title": "하원은 임시예산안을 큰 표차로 통과시켰지만 상원이 국방수권법·농업법을 묶은 패키지 절차 표결에서 60표를 얻지 못해 12일부터 셧다운 가능성이 다시 나왔다 — 베팅시장은 가능성을 낮게 본다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "policy",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 72,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "섹터 보정",
+   "syms": [],
+   "members": [
+    "tg0042",
+    "tg1090",
+    "tg0169",
+    "tg0003",
+    "tg0437",
+    "tg0045",
+    "tg0195"
+   ],
+   "lead": "",
+   "sector": "정책",
+   "impact": 11,
+   "rank_score": 83,
+   "I": 40.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 9,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10
+   ],
+   "merge_strong": true,
+   "merged": []
+  },
+  {
+   "card": "cl:2026-12-11:consumer-travel-ads-strength",
+   "title": "반도체·SW가 흔들리는 사이 여행·광고·공연·스트리밍 같은 소비·광고주가 조용히 신고가를 쓰고 있어, 자금이 AI 대형주 밖으로 옮겨 가는 흐름이 이어진다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "consumer",
+   "thr": [
+    "sector-rotation",
+    "consumer-labor"
+   ],
+   "score": 60,
+   "conf": 70,
+   "research": true,
+   "desk": "창문-2",
+   "why": "섹터 보정",
+   "syms": [
+    "DIS",
+    "LYV",
+    "OMC",
+    "SPOT",
+    "MAR",
+    "ABNB"
+   ],
+   "members": [
+    "tg0281",
+    "tg0270",
+    "tg0302",
+    "tg0299"
+   ],
+   "lead": "DIS",
+   "sector": "소비",
+   "impact": 18,
+   "rank_score": 78,
+   "I": 23.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 10,
+   "merged": []
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-11:warsh-presser",
+   "in": "cl:2026-12-11:shutdown-deadline",
+   "why": "축 밖 섹터 1<3 — 정책 더함"
+  },
+  {
+   "out": "cl:2026-12-11:cpi-nov-inline",
+   "in": "cl:2026-12-11:consumer-travel-ads-strength",
+   "why": "축 밖 섹터 2<3 — 소비 더함"
+  },
+  {
+   "out": "cl:2026-12-11:nvda-10q-filed",
+   "in": "cl:2026-12-11:nvda-10q-read",
+   "why": "석스님 지정"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-11:nscale-pause",
+   "cl:2026-12-11:avgo-fy26q4",
+   "cl:2026-12-11:nvda-10q-read",
+   "cl:2026-12-11:avgo-supply-prepay",
+   "cl:2026-12-11:fomc-dec-hike",
+   "cl:2026-12-11:pqc-acceleration",
+   "cl:2026-12-11:tsmc-nov-sales",
+   "cl:2026-12-11:ndaa-blackwell-ban",
+   "cl:2026-12-11:neocloud-credit",
+   "cl:2026-12-11:nand-contract-first-drop",
+   "cl:2026-12-11:shutdown-deadline",
+   "cl:2026-12-11:consumer-travel-ads-strength"
+  ],
+  "new": [
+   "cl:2026-12-11:nscale-pause",
+   "cl:2026-12-11:avgo-fy26q4",
+   "cl:2026-12-11:avgo-supply-prepay",
+   "cl:2026-12-11:fomc-dec-hike",
+   "cl:2026-12-11:pqc-acceleration",
+   "cl:2026-12-11:tsmc-nov-sales",
+   "cl:2026-12-11:ndaa-blackwell-ban",
+   "cl:2026-12-11:neocloud-credit",
+   "cl:2026-12-11:nvda-10q-filed",
+   "cl:2026-12-11:nand-contract-first-drop",
+   "cl:2026-12-11:shutdown-deadline",
+   "gmail:1a24cca22c1f496b"
+  ],
+  "old": [
+   "cl:2026-12-11:nscale-pause",
+   "cl:2026-12-11:avgo-fy26q4",
+   "cl:2026-12-11:avgo-supply-prepay",
+   "cl:2026-12-11:fomc-dec-hike",
+   "cl:2026-12-11:pqc-acceleration",
+   "cl:2026-12-11:tsmc-nov-sales",
+   "cl:2026-12-11:ndaa-blackwell-ban",
+   "cl:2026-12-11:neocloud-credit",
+   "cl:2026-12-11:nvda-10q-filed",
+   "cl:2026-12-11:nand-contract-first-drop",
+   "cl:2026-12-11:shutdown-deadline",
+   "cl:2026-12-11:consumer-travel-ads-strength"
+  ],
+  "spread": [
+   "cl:2026-12-11:avgo-fy26q4",
+   "cl:2026-12-11:fomc-dec-hike",
+   "cl:2026-12-11:nscale-pause",
+   "cl:2026-12-11:cpi-nov-inline",
+   "cl:2026-12-11:pqc-acceleration",
+   "cl:2026-12-11:tsmc-nov-sales",
+   "cl:2026-12-11:nvda-10q-filed",
+   "cl:2026-12-11:software-new-lows",
+   "cl:2026-12-11:neocloud-credit",
+   "cl:2026-12-11:nand-contract-first-drop",
+   "cl:2026-12-11:shutdown-deadline",
+   "cl:2026-12-11:warsh-presser"
+  ],
+  "random": [
+   "cl:2026-12-11:amazon-alexa-devices",
+   "cl:2026-12-11:avgo-fy26q4",
+   "cl:2026-12-11:deepseek-ipo",
+   "cl:2026-12-11:nvda-10q-filed",
+   "cl:2026-12-11:software-new-lows",
+   "cl:2026-12-11:boeing-avav",
+   "cl:2026-12-11:sk-hynix-malaysia",
+   "cl:2026-12-11:avgo-supply-prepay",
+   "cl:2026-12-11:shutdown-deadline",
+   "cl:2026-12-11:dell-supplier-deposit",
+   "cl:2026-12-11:iran-fuel-shutdown",
+   "cl:2026-12-11:spacex-arizona-campus"
+  ],
+  "applied": false,
+  "scored": 36
+ },
+ "off_sectors": [
+  "금융",
+  "소비",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "cards": [
+    "cl:2026-12-11:nscale-pause",
+    "cl:2026-12-11:avgo-fy26q4",
+    "cl:2026-12-11:nvda-10q-read",
+    "cl:2026-12-11:avgo-supply-prepay",
+    "cl:2026-12-11:fomc-dec-hike",
+    "cl:2026-12-11:tsmc-nov-sales",
+    "cl:2026-12-11:ndaa-blackwell-ban",
+    "cl:2026-12-11:neocloud-credit",
+    "cl:2026-12-11:nand-contract-first-drop",
+    "cl:2026-12-11:shutdown-deadline"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 foundry-packaging",
+    "같은 실 memory-cycle",
+    "같은 실 rates-liquidity",
+    "같은 카드",
+    "주인공 AVGO",
+    "주인공 NVDA"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "1": [
+     3,
+     8,
+     9
+    ],
+    "2": [
+     4
+    ],
+    "3": [
+     1,
+     8,
+     9
+    ],
+    "4": [
+     2
+    ],
+    "8": [
+     1,
+     3,
+     9,
+     11
+    ],
+    "9": [
+     1,
+     3,
+     8
+    ],
+    "11": [
+     8
+    ]
+   }
+  }
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).",
+ "edit": "편집 진행 12/11 05:50 — 겹침 합침: 브로드컴 2·4 → 3위 한 건, 신생 클라우드 자금(9)→1위, CPI·연준 경로 → 금리 한 건(4위), 메모리는 후속(어제 4위)로 델·마이크론 더함, 국방수권법은 주인공 없음(lead '')·창문-2. 지정 꼭지(엔비디아 10-Q)를 2위로 — 예측 id -12 그대로."
+}
