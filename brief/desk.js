@@ -156,7 +156,7 @@ B.needles = (opt = {}) => {   // opt.noDir: 방향 바늘은 위의 풍향계 �
     const mv = wk == null ? '' : sc - wk > 0.05 ? `<span class="mv up">1주 전 ${fmt(wk, 1)} → 지금 ${fmt(sc, 1)} ▲</span>` : sc - wk < -0.05 ? `<span class="mv down">1주 전 ${fmt(wk, 1)} → 지금 ${fmt(sc, 1)} ▼</span>` : `<span class="mv">1주 전과 같음</span>`;
     dir = `<article class="bf-ndl"><p class="q">방향 바늘 <small>시장에 부는 바람</small></p><div class="dial">${dial(segs, Math.max(0, Math.min(1, sc / 100)), true)}</div>
       <p class="t"><b>${esc(zn)}</b> <span class="num">${fmt(sc, 1)}점</span></p><p class="r">${esc(ZONE_READ[zn] || '')}</p>${mv}
-      <p class="h"><b>무엇을 재나</b> 돈의 흐름(유동성)과 투자자 심리를 합친 풍향계 점수(0~100). 오른쪽일수록 주식에 순풍, 왼쪽일수록 역풍. 최근 3년 백분위 ${fmt(last(w.pct3y), 0)}(100에 가까울수록 순풍이 센 날).</p></article>`; }
+      <p class="h"><b>무엇을 재나</b> 돈의 흐름(유동성)과 투자자 심리를 합친 풍향계 점수(0~100). 오른쪽일수록 주식에 순풍, 왼쪽일수록 역풍. 지금은 ${POS3Y(last(w.pct3y))}(최근 3년 최고·최저 사이 위치).</p></article>`; }
   let risk = '', rb = '';
   if (t) { rb = t.top_band || ''; const TI = t.top_items || {}, top3 = Object.entries(TI).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
     risk = `<article class="bf-ndl"><p class="q">위험 바늘 <small>꺾일 신호가 얼마나 쌓였나</small></p><div class="dial">${dial(RISK_SEGS, Math.max(0, Math.min(1, (t.top_score || 0) / 100)), true)}</div>
@@ -290,12 +290,13 @@ function chartBox() {
 }
 // pts=[[날짜,값]…] · def={label,dp,unit,pre,kind} · th={op,value,by} 선택
 B.chartOpen = (title, pts, def, th, note) => {
-  const o = chartBox(); let per = def.kind === 'prob' ? 1e9 : 252;
+  const o = chartBox(); let per = def.per0 || (def.kind === 'prob' ? 1e9 : 252);
   const draw = () => {
     const a = pts.slice(-per); if (a.length < 2) { o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button><p>${esc(title)} — 그릴 자료가 모자랍니다.</p></div>`; o.classList.add('on'); return; }
     const W = Math.min(innerWidth - 40, 760), H = Math.min(300, Math.round(W * .56)), L = 52, R = 10, T = 12, Bm = 26;
     let v = a.map(p => p[1]); if (th) v = v.concat([th.value]);
     let lo = Math.min(...v), hi = Math.max(...v); if (hi === lo) { hi += 1; lo -= 1; } const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+    if (def.range) { lo = Math.min(lo, def.range[0]); hi = Math.max(hi, def.range[1]); }
     const X = i => L + i / (a.length - 1) * (W - L - R), Y = y => T + (1 - (y - lo) / (hi - lo)) * (H - T - Bm);
     const line = a.map((p, i) => `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
     const ticks = [0, 1, 2, 3].map(k => lo + (hi - lo) * k / 3);
@@ -310,6 +311,7 @@ B.chartOpen = (title, pts, def, th, note) => {
       <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="ch" role="img" aria-label="${esc(title)} 추이">
         ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="g"/><text x="${L - 6}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${fv(t)}</text>`).join('')}
         ${xl.map(i => `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === a.length - 1 ? 'end' : 'middle'}">${esc(a[i][0].slice(2).replace(/-/g, '.'))}</text>`).join('')}
+        ${(def.zones || []).filter(z => z.from > lo && z.from < hi).map(z => `<line x1="${L}" x2="${W - R}" y1="${Y(z.from).toFixed(1)}" y2="${Y(z.from).toFixed(1)}" class="zn"/>`).join('')}${(def.zones || []).map((z, k, Z) => { const a0 = Math.max(lo, z.from), a1 = Math.min(hi, (Z[k + 1] || {from: hi}).from); return a1 - a0 > (hi - lo) * .07 ? `<text x="${W - R - 4}" y="${(Y((a0 + a1) / 2) + 4).toFixed(1)}" text-anchor="end" class="znt">${esc(z.name)}</text>` : ''; }).join('')}
         ${th ? `<line x1="${L}" x2="${W - R}" y1="${Y(th.value).toFixed(1)}" y2="${Y(th.value).toFixed(1)}" class="th"/><text x="${W - R}" y="${(Y(th.value) - 5).toFixed(1)}" text-anchor="end" class="tht">문턱 ${esc(th.op.replace('>=', '≥').replace('<=', '≤'))} ${fv(th.value)}${th.by ? ' · ' + esc(sdate(th.by)) + '까지' : ''}</text>` : ''}
         <polyline points="${line}" class="ln"/><circle cx="${X(a.length - 1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="3.5" class="dot"/>
         <line class="cx" y1="${T}" y2="${H - Bm}" x1="-9" x2="-9"/><circle class="cd" r="4" cx="-9" cy="-9"/></svg>

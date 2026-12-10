@@ -106,6 +106,13 @@
     else T40.forEach(([a, b]) => { js = js.replace(a, b); });
     // 21번: 심리·유동성 지표 카드에 기준일자를 늘 — 원본은 그날과 다를 때만 붙였다
     js = js.replace('const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ?', 'const ob = obsFor(kind, m.key, i) || D()[i], obTxt = ob ?');
+    // 12/10 석스님 5번: 매크로 보조판 — 제목은 이름만, '읽는 중' 빼고, '3년 중 87%' 대신 뜻(최근 3년 위쪽 끝 근처)으로. 작은 선의 3년 최고·최저 가로선은 auxSpark
+    js = js.split('<h3 class="lqh">매크로 보조판 — 점수에는 안 들어갑니다</h3>').join('<h3 class="lqh">매크로 보조판</h3>');
+    js = js.split('<div class="cap">매크로 보조판 읽는 중…</div>').join('');
+    js = js.split('값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽).').join('값 · 1주 변화 · 최근 3년 중 어디쯤인가(작은 선의 연한 가로선 두 줄이 최근 3년 최고·최저). 점수에는 안 들어갑니다.');
+    js = js.split('` <span class="w">3년 중 ${Math.round(p)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(p) : "3년 중 " + Math.round(p) + "%"}</span>`');
+    js = js.split('` <span class="w">3년 중 ${Math.round(x.pos_3y)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(x.pos_3y) : "3년 중 " + Math.round(x.pos_3y) + "%"}</span>`');
+    js = js.split('return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;').join('return window.POS3Y ? window.POS3Y(p, full ? "" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`) : `${full ? "최근 3년" : "기록 시작 이후"} 중 ${p}백분위`;');
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
     js = js.replace(/history\.replaceState\(/g, '(function(){})(');  // Bridge 주소(#wind)를 지우지 않게
     js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.66) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
@@ -169,21 +176,45 @@
       if (!Array.isArray(h) || h.length < 3) return {name: c.name, p: null};
       const end = new Date(String(h[h.length - 1][0]).slice(0, 10) + 'T00:00:00Z').getTime() - 87 * 864e5;
       const p = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= end && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1]));
-      return {name: c.name, p: p.length >= 3 ? p : null};
+      const y3 = new Date(String(h[h.length - 1][0]).slice(0, 10) + 'T00:00:00Z').getTime() - 3 * 365.25 * 864e5;
+      const v3 = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= y3 && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1])).map(x => +x[1]);
+      return {name: c.name, p: p.length >= 3 ? p : null, hi: v3.length > 20 ? Math.max(...v3) : null, lo: v3.length > 20 ? Math.min(...v3) : null, yrs: v3.length > 20 ? Math.min(3, (new Date(String(h[h.length - 1][0]).slice(0, 10)) - new Date(String(h.find(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= y3)[0]).slice(0, 10))) / 3.156e10) : 0};
     });
   })().catch(e => { AUX = null; console.warn('[브리프] 보조판 시계열 못 읽음', e); return []; });
-  function sparkSvg(p) {
-    const v = p.map(x => +x[1]), lo = Math.min(...v), hi = Math.max(...v), W = 160, H = 34;
+  function sparkSvg(p, r) {
+    r = r || {}; const v = p.map(x => +x[1]), band = r.hi != null && r.lo != null && r.hi > r.lo, lo = band ? r.lo : Math.min(...v), hi = band ? r.hi : Math.max(...v), W = 160, H = band ? 40 : 34;
     const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)]);
     const pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), up = v[v.length - 1] >= v[0];
-    return `<svg class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')} · ${p.length}개 값</span>`;
+    const ln = band ? `<line x1="0" x2="${W}" y1="3" y2="3" class="b3"/><line x1="0" x2="${W}" y1="${H - 3}" y2="${H - 3}" class="b3"/>` : '';
+    return `<svg class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ln}<polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')}${band ? ` · 연한 선 = 최근 ${r.yrs >= 2.9 ? 3 : Math.max(1, Math.round(r.yrs))}년 최고·최저` : ''}</span>`;
   }
   async function auxSpark(view) {
     const box = view.querySelector('#macroaux'); if (!box) return;
     const tiles = [...box.querySelectorAll('.grid.tg > .tile')]; if (!tiles.length || tiles.every(t => t.dataset.sp)) return;
     const S = await auxData(); if (!S.length) return;   // 못 읽었으면 표시 안 하고 다음 그리기 때 다시
     tiles.forEach(t => { if (t.dataset.sp) return; t.dataset.sp = 1; const nm = ((t.querySelector('.n') || {}).textContent || '').trim();
-      const m = S.find(x => x && x.name && nm.startsWith(x.name)); if (m && m.p) t.insertAdjacentHTML('beforeend', `<div class="bf-mspw">${sparkSvg(m.p)}</div>`); });
+      const m = S.find(x => x && x.name && nm.startsWith(x.name)); if (m && m.p) t.insertAdjacentHTML('beforeend', `<div class="bf-mspw">${sparkSvg(m.p, m)}</div>`); });
+  }
+  // 12/10 석스님 4번: 풍향계 점수·심리 바람·유동성 바람 계기판을 누르면 지난 흐름(기본 3개월 ≈ 60거래일, 1년·3년·전체 단추) + 구간 경계선.
+  // 값은 풍향계 자료(/seoks/data/wind.json dates·w·sent·liq) 그대로 — 다시 모으지 않음. 그림은 브리프 큰 차트 창(desk.js chartOpen).
+  let WJ = null;
+  const HK = {w: ['증시 풍향계 점수', 'w'], sent: ['심리 바람', 'sent'], liq: ['유동성 바람', 'liq']};
+  async function histOpen(k) {
+    const BB = window.BRIEF_BOARDS; if (!BB || !BB.chartOpen) return;
+    WJ = WJ || await fetch(BASE + 'data/wind.json', {cache: 'no-cache'}).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (!WJ) return;
+    const [title, col] = HK[k], a = (WJ[col] || []).map((v, i) => [WJ.dates[i], v]).filter(p => p[1] != null);
+    const zones = k === 'w' ? (WJ.zones || []).map(z => ({from: z.from, name: zoneWord(z.name)})) : [{from: 0, name: '약함'}, {from: 50, name: '셈'}];
+    BB.chartOpen(title, a, {label: title, dp: 1, kind: 'pt', per0: 63, range: [0, 100], zones}, null,
+      k === 'w' ? '점선 = 구간 경계(30·45·55·70). 풍향계 자료 그대로.' : k === 'sent' ? '심리 바람 = 트렌드캐치를 거꾸로(공포일수록 높음). 점선 = 가운데(50).' : '유동성 바람 = 돈이 넉넉할수록 높음. 점선 = 가운데(50).');
+  }
+  function histBind(view) {
+    const card = view.querySelector('.wcard'); if (!card) return;
+    const tag = (el, k) => { if (!el || el.dataset.wh) return; el.dataset.wh = k; el.setAttribute('role', 'button'); el.tabIndex = 0; el.title = '누르면 지난 흐름';
+      el.addEventListener('click', ev => { if (ev.target.closest('button,a')) return; histOpen(k); }); el.addEventListener('keydown', ev => { if (ev.key === 'Enter') histOpen(k); }); };
+    tag(card.querySelector('.gauge'), 'w'); tag(card.querySelector('.wnow .big'), 'w');
+    const wp = card.querySelectorAll('.wparts .wp'); tag(wp[0], 'sent'); tag(wp[1], 'liq');
+    if (!card.querySelector('.wh-hint') && card.querySelector('.gauge')) card.querySelector('.gauge').insertAdjacentHTML('afterend', '<p class="wh-hint">계기판·심리·유동성 막대를 누르면 지난 흐름</p>');
   }
   // 16번: 신고가 TOP40 표에 1일·1주·1달·3달·YTD·1년·3년 수익률 열(정렬 가능) — chart/data/hilo.json(r: d1·w1·m1·m3·ytd·y1) + 3년은 종목 파일(chart/data/h/<티커>.json 월봉)
   const RET = {}, Y3 = {}, RCOL = [['w1', '1주'], ['m1', '1달'], ['m3', '3달'], ['ytd', 'YTD'], ['y1', '1년'], ['y3', '3년']];
@@ -243,7 +274,7 @@
     if (gl && fe && gl.nextElementSibling !== fe) gl.after(fe);
     // 13번: 핵심 코멘트 칸 이름 아래 작은 글
     view.querySelectorAll('.pts > h3').forEach(h => { if (/핵심 코멘트/.test(h.textContent) && !(h.nextElementSibling || {}).classList?.contains('wsub2')) h.insertAdjacentHTML('afterend', '<p class="wsub2">숫자가 아니라 뜻을 읽는 칸</p>'); });
-    auxSpark(view); y3Fill(view);
+    auxSpark(view); y3Fill(view); histBind(view);
     // 코멘트 카드를 맨 위 도표 바로 아래로
     const pts = view.querySelector(':scope > .pts'), top = view.querySelector(':scope > .wtop, :scope > .grid.g2');
     const wk = view.querySelector(':scope > .wk');

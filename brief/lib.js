@@ -146,7 +146,10 @@ const STANCE_DO = {
 const WIND_SEGS = Object.assign([{to: .2, color: '#dde4e7'}, {to: .5, color: '#c7d6d4'}, {to: .8, color: '#8fb5b0'}, {to: 1, color: '#1f6f6a'}], {ends: ['약함', '순풍']});
 const RISK_SEGS = Object.assign([{to: .2, color: '#dde4e7', label: '정상'}, {to: .4, color: '#e6d6b3', label: '주의'}, {to: .6, color: '#d9b26a', label: '경계'}, {to: .8, color: '#c98a46', label: '위험', ink: '#fff'}, {to: 1, color: '#c2561c', label: '심각', ink: '#fff'}], {ends: ['안전', '위험']});
 const STANCE_SEGS = Object.assign(STANCE.map((n, i) => ({to: (i + 1) / 5, color: ['#9c7a2b', '#c9a85a', '#cbd5d9', '#7a8992', '#3d4f5c'][i], label: n, ink: i === 0 || i >= 3 ? '#fff' : '#14232e'})), {ends: ['공격', '방어']});
-const windLine = p => p >= 80 ? `최근 3년 중 상위 ${Math.max(1, 100 - p)}%의 날씨다. 과거엔 이 구간 뒤 석 달 성적이 가장 좋았다.` : p >= 50 ? '평범한 날씨다. 석 달 뒤를 특별히 좋게도 나쁘게도 보지 않는다.' : '바람이 약한 쪽이다. 다만 과거엔 이 구간도 석 달 뒤 평균은 플러스였다.';
+// 12/10 석스님 5번: '3년 중 87%' 같은 숫자 대신 뜻으로 — 최근 3년 최고·최저 사이 어디쯤인가
+const POS3Y = (p, pre) => p == null || isNaN(p) ? '' : `${pre ? pre + ' ' : '최근 3년 '}${p >= 90 ? '위쪽 끝 근처' : p >= 70 ? '높은 편' : p > 30 ? '중간쯤' : p > 10 ? '낮은 편' : '아래쪽 끝 근처'}`;
+window.POS3Y = POS3Y;
+const windLine = p => p >= 80 ? `${POS3Y(p)}의 날씨다. 과거엔 이 구간 뒤 석 달 성적이 가장 좋았다.` : p >= 50 ? '평범한 날씨다. 석 달 뒤를 특별히 좋게도 나쁘게도 보지 않는다.' : '바람이 약한 쪽이다. 다만 과거엔 이 구간도 석 달 뒤 평균은 플러스였다.';
 const RISK_LINE = {'정상': '꺾일 신호가 거의 없다.', '주의': '꺾일 신호가 조금 보인다.', '경계': '꺾일 신호가 늘고 있다. 새로 사는 것은 조심.', '위험': '고점에서 꺾일 신호가 많다. 앞으로 2~4주는 조심.', '심각': '꺾일 신호가 크게 켜졌다. 주식을 줄일 때.'};
 
 /* ---------- 숫자 끼우기(화면 쪽) — 글 속 {{nN}}을 판의 nums에서 꺼내 그린다. AI는 숫자를 쓰지 않는다(계약 판정 7) ----------
