@@ -66,9 +66,29 @@ def _load(p, default=None):
         return default
 
 
+def _rq_gid():
+    """레이더 서비스와 같이 쓰는 그룹 seoks-rq(12/10 — 설치 전에 실행기가 만든 폴더가 그룹 seoks라 서비스가 못 읽던 것)."""
+    try:
+        import grp
+        return grp.getgrnam('seoks-rq').gr_gid
+    except Exception:
+        return None
+
+
+def _rq(p):
+    g = _rq_gid()
+    if g is not None:
+        try:
+            if os.stat(p).st_gid != g:
+                os.chown(p, -1, g)
+        except OSError:
+            pass
+
+
 def _mkdir(p):
-    """서비스(seoks-radar)와 실행기(seoks)가 같은 그룹으로 함께 쓰는 폴더 — 2770(score.py와 같음)."""
+    """서비스(seoks-radar)와 실행기(seoks)가 같은 그룹(seoks-rq)으로 함께 쓰는 폴더 — 2770(score.py와 같음)."""
     os.makedirs(p, exist_ok=True)
+    _rq(p)
     try:
         os.chmod(p, 0o2770)
     except OSError:
@@ -80,6 +100,7 @@ def _write(p, obj, mode=0o660):
     tmp = f'{p}.{os.getpid()}.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
+    _rq(tmp)
     try:
         os.chmod(tmp, mode)
     except OSError:
@@ -93,6 +114,7 @@ def _append(p, obj, mode=0o660):
     with open(p, 'a', encoding='utf-8') as f:
         f.write(json.dumps(obj, ensure_ascii=False) + '\n')
     if new:
+        _rq(p)
         try:
             os.chmod(p, mode)
         except OSError:
