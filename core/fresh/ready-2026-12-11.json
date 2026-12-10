@@ -3,7 +3,7 @@
  "us_date": "2026-12-10",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-11 07:47 KST",
+ "made": "2026-12-11 08:04 KST",
  "items": [
   {
    "id": "tg",
@@ -133,13 +133,12 @@
    "id": "px:stock",
    "app": "Stock 백테스트 가격 날짜",
    "need_by": "06:55",
-   "status": "bad",
-   "detail": "us_expect 20261209(기대 2026-12-10)",
+   "status": "ok",
+   "detail": "us_expect 20261210 · 묵음 0",
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock",
-   "retried": "07:47"
+   "used_by": "stock"
   },
   {
    "id": "px:top100",
@@ -208,6 +207,28 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "brief_lens",
+   "app": "석스 브리프 Lens",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "lens/latest.json 2026-12-11",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "report_card",
+   "app": "리포트 카드(어제 고른 것)",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "2026-12-10 고름 3편 · 카드 안 된 것 0편",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
   }
  ],
  "runs": [
@@ -220,10 +241,16 @@
    "at": "07:47",
    "mode": "retry",
    "summary": "bad 2 · late 3 · missing 1 · ok 12"
+  },
+  {
+   "at": "08:04",
+   "mode": "audit",
+   "summary": "bad 1 · late 3 · missing 1 · ok 15"
   }
  ],
  "retried": [
   "stock-data"
  ],
- "summary": "bad 2 · late 3 · missing 1 · ok 12"
+ "summary": "bad 1 · late 3 · missing 1 · ok 15",
+ "letter": "core/signal/hq/inbox/20261211-0804-아침점검.md"
 }
