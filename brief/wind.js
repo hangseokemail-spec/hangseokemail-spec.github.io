@@ -187,7 +187,7 @@
     const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)]);
     const pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), up = v[v.length - 1] >= v[0];
     const ln = band ? `<line x1="0" x2="${W}" y1="3" y2="3" class="b3"/><line x1="0" x2="${W}" y1="${H - 3}" y2="${H - 3}" class="b3"/>` : '';
-    return `<svg class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ln}<polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')}${band ? ` · 연한 선 = ${r.yrs >= 2.9 ? '최근 3년' : `${String(r.from).replace('-', '.')}부터`} 최고·최저` : ''}</span>`;
+    return `<svg data-fig="aux" data-asof="${String(p[p.length - 1][0]).slice(0, 10)}" data-v="${v[v.length - 1]}" class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ln}<polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')}${band ? ` · 연한 선 = ${r.yrs >= 2.9 ? '최근 3년' : `${String(r.from).replace('-', '.')}부터`} 최고·최저` : ''}</span>`;
   }
   async function auxSpark(view) {
     const box = view.querySelector('#macroaux'); if (!box) return;

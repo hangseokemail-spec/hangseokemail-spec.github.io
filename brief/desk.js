@@ -26,6 +26,9 @@ const SER = {
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
 B.N = {};
 function lastOf(k, a) { const t = LOCKTOK[k]; if (t) for (const n of Object.values(B.N)) if (n && String(n.tok || '').startsWith(t) && typeof n.v === 'number') return n.v; return a.length ? a[a.length - 1][1] : null; }
+// 12/10 그림 전수 점검(figure_check): 칸은 잠긴 값(20.6)을 적고 그림·하루 변화는 풍향계 계열 끝(20.74)으로 그려 어긋났다 →
+// 칸·띠·Desk 카드도 큰 차트 창(B.chart)처럼 마지막 점을 잠긴 값으로 바꾼 계열로 그린다(그림 끝 = 적힌 숫자, 하루 변화도 같은 끝).
+function serL(k) { const a = ser(k).slice(); const lv = lastOf(k, a); if (a.length && lv != null && Math.abs(lv - a[a.length - 1][1]) > 1e-9) a[a.length - 1] = [a[a.length - 1][0], lv]; return a; }
 const TAPE = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];
 const NAME = {AVGO: '브로드컴', COST: '코스트코', ORCL: '오라클', MU: '마이크론', ADBE: '어도비', NKE: '나이키', ACN: '액센츄어', LEN: '레나', JBL: '자빌', CCL: '카니발', KMX: '카맥스', CASY: '케이시스', UNFI: '유나이티드 내추럴 푸즈', FDX: '페덱스', GIS: '제너럴 밀스', PAYX: '페이첵스', NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', DELL: '델', PANW: '팔로알토', CRWD: '크라우드스트라이크', LLY: '일라이 릴리', AMGN: '암젠', TMO: '써모피셔', DIS: '디즈니', GILD: '길리어드', V: '비자'};
 const AXIS = {semi: ['NVDA', 'AMD', 'MU', 'AVGO', 'TSM', 'ASML', 'AMAT', 'LRCX', 'KLAC', 'MRVL', 'ARM', 'INTC', 'QCOM', 'SMCI'], cyber: ['PANW', 'CRWD', 'ZS', 'FTNT', 'NET', 'S', 'OKTA', 'CYBR'], ai: ['MSFT', 'GOOGL', 'META', 'AMZN', 'ORCL', 'DELL', 'CRWV', 'PLTR', 'NOW', 'ADBE']};
@@ -73,7 +76,7 @@ function asofOf(k, a) { const def = SER[k], lat = (B.d || {}).lat; return (def.a
 
 /* ---------- 숫자 띠 ---------- */
 B.tape = (N) => { if (N) B.N = N;
-  const items = TAPE.map(k => { const a = ser(k), def = SER[k]; if (!a.length) return ''; const c = chgOf(a, def);
+  const items = TAPE.map(k => { const a = serL(k), def = SER[k]; if (!a.length) return ''; const c = chgOf(a, def);
     return `<span role="listitem" data-ch="${k}" title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 자료 풀"><i>${esc(def.label)}</i>${nf(lastOf(k, a), def)} <em class="${cls(c)}">${chgTxt(c, def)}</em></span>`; }).filter(Boolean);
   return items.length ? `<div class="bf-tape num" role="list">${items.join('')}</div>` : '';
 };
@@ -81,14 +84,14 @@ B.tape = (N) => { if (N) B.N = N;
 /* ---------- 숫자 10칸 — 작은 그래프(12/8 12:25 석스님 "프론트에 수치들 작은 그래프로 채워줘, 10칸 정도") ---------- */
 const TILES = ['spx', 'ndx', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];   // 12/8 석스님: 반도체 지수 넣음(구리는 Desk 원자재에 그대로)
 function tileSpark(a, up) {
-  const p = a.slice(-64); if (p.length < 3) return '';
+  const p = a.slice(-64); if (p.length < 3) return ''; const fg = `data-fig="tile" data-asof="${p[p.length - 1][0]}" data-v="${p[p.length - 1][1]}" data-v0="${p[0][1]}"`;
   const v = p.map(x => x[1]), lo = Math.min(...v), hi = Math.max(...v), W = 120, H = 34;
   const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)]);
   const pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tsp ${up}" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" class="ar"/><polyline points="${pts}" class="ln"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4" class="dt"/></svg>`;
+  return `<svg ${fg} viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tsp ${up}" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" class="ar"/><polyline points="${pts}" class="ln"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4" class="dt"/></svg>`;
 }
 B.tiles = (N) => { if (N) B.N = N;
-  const items = TILES.map(k => { const a = ser(k), def = SER[k]; if (!a.length) return '';
+  const items = TILES.map(k => { const a = serL(k), def = SER[k]; if (!a.length) return '';
     const c = chgOf(a, def), c3 = a.length > 63 ? chgOf(a, def, 63) : null;
     // 위험 지표(VIX·금리·하이일드·달러)는 오르면 나쁜 쪽 — 그래프 색은 '시장에 좋은 쪽'이 아니라 방향(오름·내림)만 보인다
     return `<div class="bf-tile" role="listitem" data-ch="${k}" title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 큰 차트">
@@ -280,11 +283,12 @@ B.ifthen = (rows, N) => { if (N) B.N = N;
       <p class="then" data-g>→ ${fillNums(r.then || '', N)}</p>${st}</div>`; }).join('')}</div>`;
 };
 
-function spark(a) {
-  const p = a.slice(-130).filter((_, i, x) => (x.length - 1 - i) % 5 === 0); if (p.length < 3) return '';
+function spark(a) {   // 12/10 그림 전수 점검: 예전엔 끝에서 125일 전부터 5일 간격이라 '6개월'(126일 전) 숫자와 구간이 달랐다(나스닥100 −5.8% vs 그림 −8.8%)
+  const p = a.slice(-127).filter((_, i, x) => (x.length - 1 - i) % 6 === 0); if (p.length < 3) return '';
+  const fg = `data-fig="desk-card" data-asof="${p[p.length - 1][0]}" data-v="${p[p.length - 1][1]}" data-v0="${p[0][1]}"`;
   const v = p.map(x => x[1]), lo = Math.min(...v), hi = Math.max(...v), W = 150, H = 40;
   const pts = v.map((y, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" class="spk" role="img" aria-label="6개월 추이"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  return `<svg ${fg} viewBox="0 0 ${W} ${H}" class="spk" role="img" aria-label="6개월 추이"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 }
 /* ---------- 차트 창: 숫자를 누르면 뜬다(조건판 문턱 선 포함) ---------- */
 const PERS = [['3개월', 63], ['6개월', 126], ['1년', 252], ['3년', 756], ['전체', 1e9]];
@@ -396,7 +400,7 @@ function oddsTop5(qs) {
 const GROUPS = [['금리·달러', ['us10y', 'dxy']], ['지수', ['spx', 'ndx', 'ixic', 'dji', 'kospi']], ['원자재', ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper']]];
 B.desk = (e, sub) => {
   const d = B.d || {}, N = (e && e.nums) || {}; B.N = N; const R = ((e && e.desk) || {}).reads || ((e && e.front) || {}).desk_reads || {};
-  const card = k => { const a = ser(k), def = SER[k]; if (!a.length) return '';
+  const card = k => { const a = serL(k), def = SER[k]; if (!a.length) return '';
     const c1 = chgOf(a, def), c5 = chgOf(a, def, 5), c6 = a.length > 126 ? chgOf(a, def, 126) : null;
     return `<article class="bf-mc" data-ch="${k}"><p class="n">${esc(def.label)} <small>${esc(sdate(asofOf(k, a)))}</small><span class="go">차트 ›</span></p><p class="v num">${nf(lastOf(k, a), def)} <em class="${cls(c1)}">${chgTxt(c1, def)}</em></p>
       <p class="s num">1주 ${chgTxt(c5, def)}${c6 != null ? ` · 6개월 ${chgTxt(c6, def)}` : ''}</p>${spark(a)}${R[k] ? `<p class="r" data-g>${fillNums(R[k], N)}</p>` : ''}</article>`; };

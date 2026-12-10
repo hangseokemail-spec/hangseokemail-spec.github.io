@@ -592,6 +592,14 @@ def dd_check(root, cards):
     return out
 
 
+def figure_check(ed=None, asof=None):
+    """12/10 석스님 11:35 '다른 것도 다 코드로 점검' — 브리프 모든 그림(숫자 칸·팝업·Desk 카드·사건 확률·보조판·풍향계·경고등·
+    시장 체력·섹터·Picker 캔들)의 그림 끝 값·기간 변화 = 적힌 숫자, 기준일 같음, 빈 점 없음(figure_check.py) → [(where, what)].
+    Chart 카드 20장은 chart_check가 따로 보므로 뺀다."""
+    import figure_check as FC
+    return [(w, t) for w, t in FC.bad_lines(FC.run(ed, asof)) if not w.startswith('fig.Chart 매수')]
+
+
 def lens_check(ed=None, root=None):
     """12/10 석스님 '렌즈가 어제 판 그대로' — 공개 Lens(core/brief/lens/latest.json) 날짜가 판 날짜가 아니면 → [(where, what)]."""
     root = root or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -717,6 +725,12 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         ch['chart_bad'] = len(cf)
     except Exception as e:  # noqa: BLE001
         warn.append(_f('chart', f'Chart 카드 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
+    try:   # 12/10 석스님 — 브리프 모든 그림 = 적힌 숫자(figure_check.py, 판은 막지 않음)
+        gf = figure_check(ed, asof)
+        (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in gf)
+        ch['figure_bad'] = len(gf)
+    except Exception as e:  # noqa: BLE001
+        warn.append(_f('fig', f'그림 전수 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 

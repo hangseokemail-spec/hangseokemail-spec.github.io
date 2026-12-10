@@ -49,7 +49,7 @@
     const pts = w.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
     const ln = (v, k, cl) => v == null ? '' : `<line x1="${L}" x2="${W - R + 4}" y1="${Y(v)}" y2="${Y(v)}" class="b3"/><text x="${W - R + 8}" y="${(+Y(v) + 4).toFixed(1)}" class="${cl}">${k} ${pct(v, 0)}</text>`;
     const near = x.mdd3 != null && avg != null && Math.abs(+Y(x.mdd3) - +Y(avg)) < 14;   // 두 글이 겹치면 '보통'을 위로 조금
-    return `<svg class="bf-msp ch-ddg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 1년 52주 고점 대비 하락률">
+    return `<svg data-fig="dd" data-v="${w[w.length - 1]}" class="bf-msp ch-ddg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 1년 52주 고점 대비 하락률">
       <line x1="${L}" x2="${W - R + 4}" y1="${Y(0)}" y2="${Y(0)}" class="z0"/><text x="${W - R + 8}" y="${(+Y(0) + 4).toFixed(1)}" class="t0">고점 0%</text>
       ${ln(x.mdd3, '최대', 'tm')}${near ? ln(avg, '보통', 'ta').replace(/y="([\d.]+)" class="ta"/, (m, y) => `y="${(+y - 9).toFixed(1)}" class="ta"`) : ln(avg, '보통', 'ta')}
       <polygon points="${X(0)},${Y(0)} ${pts} ${X(w.length - 1)},${Y(0)}" class="ar"/><polyline points="${pts}"/>
@@ -105,7 +105,7 @@
     if (z) { if (z.stop != null) g += `<line x1="0" x2="${W}" y1="${Y(z.stop)}" y2="${Y(z.stop)}" class="sl"/>`; }
     else { const ml = a => a.map((v, i) => v == null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(' '); g += `<polyline points="${ml(m40)}" class="m40"/>`; }
     const last = S.prev != null && now != null ? `<line x1="${X(n - 2)}" y1="${Y(c[n - 2])}" x2="${X(n - 1)}" y2="${Y(c[n - 1])}" style="stroke:var(${now >= S.prev ? '--up' : '--down'});stroke-width:2.6;vector-effect:non-scaling-stroke"/>` : '';
-    return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="cs">${g}<polyline points="${line}" class="ln"/>${last}<circle cx="${X(n - 1)}" cy="${Y(c[n - 1])}" r="3" class="dt"/></svg>`;
+    return `<svg data-fig="chart-card" data-v="${c[n - 1]}" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="cs">${g}<polyline points="${line}" class="ln"/>${last}<circle cx="${X(n - 1)}" cy="${Y(c[n - 1])}" r="3" class="dt"/></svg>`;
   }
   const d1Of = t => { const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? x.c : null; };
   const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;

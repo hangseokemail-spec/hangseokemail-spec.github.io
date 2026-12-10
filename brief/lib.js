@@ -237,7 +237,7 @@ async function mvOf(n, edAsof) {
 function mvSpark(v) {
   if (!v || v.length < 3) return ''; const W = 220, H = 54, lo = Math.min(...v), hi = Math.max(...v);
   const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 4 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 8)]), pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" class="mv-sp ${v[v.length - 1] >= v[0] ? 'u' : 'd'}" aria-label="1개월 흐름"><polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3"/></svg>`;
+  return `<svg data-fig="pop" data-v="${v[v.length - 1]}" data-v0="${v[0]}" viewBox="0 0 ${W} ${H}" class="mv-sp ${v[v.length - 1] >= v[0] ? 'u' : 'd'}" aria-label="1개월 흐름"><polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3"/></svg>`;
 }
 const mvTxt = (x, u) => x == null || isNaN(x) ? '–' : (x = Math.abs(x) < (u === 'bp' ? .5 : u === '' ? .005 : .05) ? 0 : x, 0) ? '' : u === 'bp' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 0)}bp` : u === '' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 2)}` : pct(x, 1);
 let popSeq = 0;
