@@ -1,0 +1,194 @@
+{
+ "id": "20261210-chart-signal-gem",
+ "to": "gemini",
+ "title": "Chart 탭 기술적 신호 조사(석스님 12/10 09:56)",
+ "model": "agy:gemini-4-neon-xhigh",
+ "route": "cli",
+ "note": null,
+ "kind": "plan",
+ "started": "2026-12-10T10:06:47+09:00",
+ "finished": "2026-12-10T10:17:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "signals": [
+   {
+    "name": "52주 신고가 근접 + 최근성 결합 (52-Week High Nearness & Recency)",
+    "formula": "Near52H_t = Close_t / max(High_{t-251..t}); DaysSince52H_t = t - argmax_{s in [t-251..t]}(High_s); Recency_t = 1 - (DaysSince52H_t / 252); 결합점수 = z(Near52H_t) + z(Recency_t) 또는 조건 필터 (Near52H_t >= 0.90 및 DaysSince52H_t <= 20)",
+    "params": "룩백=252거래일(52주), 근접 임계=0.90 이상(또는 유니버스 상위 20%), 최근성 임계=20거래일 이내 [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "George & Hwang(2004)는 52주 신고가 근접 롱-숏 포트폴리오가 월평균 0.45%(1월 포함), 1.23%(1월 제외) 수익률을 기록하며 전통 6개월 모멘텀(약 1.0%/월)을 압도하고 3~5년 장기 반전이 없음을 보고함. Bhootra & Hur(2013)는 52주 신고가를 최근에 기록한 상위 10% 종목이 오래전 기록한 하위 10% 대비 월평균 0.70% 초과수익을 내며, 최근성 조건을 결합할 때 기존 52주 신고가 근접 전략의 월평균 수익이 약 2배 커진다고 보고함.",
+    "source": "George & Hwang, The Journal of Finance, 2004-10, https://doi.org/10.1111/j.1540-6261.2004.00695.x | Bhootra & Hur, Journal of Banking & Finance, 2013-10, https://doi.org/10.1016/j.jbankfin.2013.05.025",
+    "recent_decay": "52주 신고가 신호 단독의 2024~2026년 미국 대형주 표본 검증 논문은 확인 못 함. 다만 상위 모멘텀 지수인 MSCI USA Momentum은 2024년 Gross +32.33%(Net +31.99%)로 MSCI USA Gross +25.08%(Net +24.58%)를 크게 앞섰으나, 2025년에는 Gross +17.78%(Net +17.34%) vs MSCI USA Gross +17.75%(Net +17.31%)로 초과수익이 급격히 축소됨(MSCI, 2025, https://www.msci.com/www/index-factsheet/msci-usa-momentum-index/703025 ; https://www.msci.com/www/index-factsheet/msci-usa-index-usd/10191285). 또한 Lee(2025-12-11, arXiv:2512.11913, https://arxiv.org/abs/2512.11913)는 기계적 모멘텀 알파가 쌍곡선 감쇠(R^2=0.65)를 보이며 2015년 이후 팩터 ETF 성장과 함께 군집화·감쇠가 가속(rho=-0.63)되었다고 보고함.",
+    "priority": 5
+   },
+   {
+    "name": "고회전율 조건부 단기 모멘텀 (High-Turnover Short-Term Momentum)",
+    "formula": "R21_t = Close_t / Close_{t-21} - 1; 일봉 OHLCV만 있는 환경에서 회전율 대리지표로 상대 거래대금 RelDV_t = mean(Close*Volume, t-20..t) / mean(Close*Volume, t-125..t) 및 유니버스 내 21일 평균 거래대금 순위(DV_rank) 사용; 조건부 신호 = (RelDV_t 상위 40% 또는 DV_rank 상위 50%) 내에서 R21_t 횡단면 상위 분위 [추정: 원 논문은 발행주식수 대비 회전율(share turnover) 사용]",
+    "params": "수익률 창=21거래일(1개월), 상대 거래대금 비교창=21일/126일, 고회전 필터=상위 40~50% [추정]",
+    "horizon_weeks": "2-4주 (최대 8주)",
+    "evidence": "Medhat & Schmeling(2022)은 직전 1개월 수익률과 회전율(share turnover)을 이중 정렬하면 저회전율 종목은 전통적 단기 반전을 보이지만 고회전율 종목은 반대로 강력한 단기 모멘텀을 보임을 입증함. 고회전율 모멘텀 구간은 연환산 약 16% 수준 수익률을 보고했고, 거래비용 차감 후에도 생존하며 특히 대형주·고유동성·애널리스트 커버리지가 높은 종목에서 가장 강해 미국 시총 상위·AI 체인 유니버스에 적합함.",
+    "source": "Medhat & Schmeling, The Review of Financial Studies, 2022-03, https://doi.org/10.1093/rfs/hhab055",
+    "recent_decay": "2024~2026년 기간만 분리해 고회전율 단기 모멘텀의 감쇠를 검증한 논문은 확인 못 함. 다만 Lee(2025-12-11, https://arxiv.org/abs/2512.11913)는 기계적 모멘텀·반전 계열 전반에서 2015년 이후 군집화 가속과 알파 감쇠를 보고함.",
+    "priority": 5
+   },
+   {
+    "name": "추세 선명도·연속성 결합 상대강도(RS) 순위 (Trended Momentum & Frog-in-the-Pan RS)",
+    "formula": "R_L = Close_t / Close_{t-L} - 1 (또는 최근 5일 제외 Close_{t-5}/Close_{t-L}-1); RS_rank = percent_rank(R_L, universe_t); TrendClarity(R2_t) = OLS(ln(Close_{t-L+1..t}) ~ [1..L])의 결정계수 R^2; FIP_ID_t = sign(R_L) * (%음봉일 - %양봉일); 결합 RS 점수 = RS_rank * R2_t (보조 필터: FIP_ID_t 하위 50%)",
+    "params": "룩백 L=63거래일(3개월) 또는 126거래일(6개월), 단기 스킵=0 또는 5거래일, R^2 상위 40% [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Cai, Li & Keasey(2024 SSRN / 2026 JFQA)는 시간 추세 회귀 R^2로 측정한 추세 선명도 상위 5분위 모멘텀이 연환산 12.68%(초기 초안 연 11.34%, 6개월 보유 5.67%)를 기록해 전통 모멘텀(약 6.90%)을 크게 상회하며 형성 직후 단기 반전을 줄인다고 보고함. Da, Gurun & Warachka(2014)는 점진적·연속적 상승(낮은 ID) 종목이 단발 점프 종목보다 지속적인 모멘텀을 보이고 장기 반전이 약함을 입증함.",
+    "source": "Cai, Li & Keasey, SSRN 4740445, 2024, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4740445 및 Journal of Financial and Quantitative Analysis, 2026, https://doi.org/10.1017/s0022109026103275 | Da, Gurun & Warachka, The Review of Financial Studies, 2014-07, https://doi.org/10.1093/rfs/hhu003",
+    "recent_decay": "2024~2026년 최신 학술 성과(Cai et al., 2026 JFQA 게재)가 오히려 경로 선명도 결합이 단순 모멘텀의 단기 반전·감쇠를 보완함을 보고함. 다만 2025~2026년 AI 테마 급반전 구간에 한정한 표본 외 수치 검증은 확인 못 함.",
+    "priority": 5
+   },
+   {
+    "name": "베타·지수 제거 잔차 모멘텀 (Beta-Adjusted Residual Momentum)",
+    "formula": "최근 W_reg=126거래일 일별 수익률에 대해 r_{i,d} = alpha_i + beta_i * r_{bench,d} + eps_{i,d} (bench=SPY 또는 QQQ/유니버스 동일가중 지수)를 OLS 추정; 최근 W_mom=42~63거래일 잔차 모멘텀 ResMom_t = sum_{d=t-W_mom+1..t}(eps_{i,d}) / (std(eps_{i,d}) * sqrt(W_mom)); 업종/AI 세부군 평균 잔차 모멘텀을 보조 병기",
+    "params": "회귀창 W_reg=126거래일(약 6개월), 잔차 누적창 W_mom=42거래일(2개월) 또는 63거래일(3개월) [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Blitz, Huij & Martens(2011)는 시장·팩터 노출을 제거한 잔차 수익률 기준 모멘텀이 전통 총수익 모멘텀 대비 위험조정 수익(샤프비율)을 약 2배 높이고 극단적 낙폭과 시간 가변 베타 노출을 크게 줄임을 입증함. Moskowitz & Grinblatt(1999)는 개별 모멘텀의 상당 부분이 업종 모멘텀에서 비롯되며 업종 강도 자체가 독립적 예측력을 가짐을 보고함.",
+    "source": "Blitz, Huij & Martens, Journal of Empirical Finance, 2011-06, https://doi.org/10.1016/j.jempfin.2011.01.003 | Moskowitz & Grinblatt, The Journal of Finance, 1999-08, https://doi.org/10.1111/0022-1082.00146",
+    "recent_decay": "2024~2026년 잔차 모멘텀 단독의 최신 감쇠 수치는 확인 못 함. [추정] 고베타 AI 종목이 지수 급변에 동반 흔들리는 국면에서는 총수익 모멘텀보다 베타 중립 잔차 모멘텀이 크래시 방어에 구조적으로 유리함.",
+    "priority": 5
+   },
+   {
+    "name": "변동성 조정 모멘텀 (Volatility-Scaled Momentum)",
+    "formula": "Vol21_t = std(r_{t-20..t}) * sqrt(252); R_W = Close_t / Close_{t-W} - 1; VolScaledMom_t = R_W / max(Vol21_t, vol_floor); 포트폴리오/신호 가중 스케일링 w_t = min(target_vol / Vol21_t, w_max)",
+    "params": "모멘텀 창 W=42 또는 63거래일, 실현변동성 창=21거래일(1개월), target_vol=0.20, vol_floor=0.10, w_max=2.0 [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Barroso & Santa-Clara(2015)는 모멘텀 전략의 변동성이 예측 가능하며 실현변동성 역비례 스케일링을 적용할 때 모멘텀 크래시를 사실상 제거하고 샤프비율을 약 2배 가까이 높임을 입증함. Daniel & Moskowitz(2016)는 변동성 급등·하락장 반등 국면에서 비조정 모멘텀의 극단적 음의 왜도와 폭락 위험을 규명했고, Moreira & Muir(2017)는 변동성 관리가 주요 팩터의 위험조정 수익을 개선함을 확인함.",
+    "source": "Barroso & Santa-Clara, Journal of Financial Economics, 2015-04, https://doi.org/10.1016/j.jfineco.2014.11.010 | Daniel & Moskowitz, Journal of Financial Economics, 2016, https://doi.org/10.1016/j.jfineco.2015.12.002 | Moreira & Muir, The Journal of Finance, 2017, https://doi.org/10.1111/jofi.12513",
+    "recent_decay": "2024~2026년 변동성 조정 모멘텀 단독의 최신 실증 논문 수치는 확인 못 함. [추정] 2024~2026년 AI·반도체 주도주의 변동성 확대와 군집 해소 국면에서 비조정 모멘텀의 좌측 꼬리위험을 줄이는 필수 필터로 유효성이 유지될 가능성이 높음.",
+    "priority": 5
+   },
+   {
+    "name": "이동평균 거리(MAD) 및 정배열·기울기 (Moving Average Distance & MA Alignment/Slope)",
+    "formula": "MAD_t = (SMA_21(Close)_t - SMA_200(Close)_t) / SMA_200(Close)_t; 기울기 Slope20_t = (SMA_20(t) - SMA_20(t-5)) / (5 * ATR_14(t)); 정배열 조건 Align_t = I(Close_t > SMA_20 > SMA_50 > SMA_200); 고변동성 종목 단기 추세 필터 = I(Close_{t-1} > SMA_10)",
+    "params": "단기 MA=21일(보조 10일), 중기=50일, 장기=200일, ATR=14일, MAD 횡단면 상위 20~30% [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Avramov, Kaplanski & Subrahmanyam(2021)은 21일/200일 이동평균 거리(MAD) 롱-숏 헤지 포트폴리오가 가치가중 연환산 알파 약 9%(다요인 모형 대비 약 9.05%)를 기록하며 전통 모멘텀과 52주 신고가를 통제한 뒤에도 유효하고 특히 롱(상승) 방향에 예측력이 집중된다고 보고함. Han, Yang & Zhou(2013)는 10일 이동평균 상회 보유 규칙이 변동성이 높은 종목군에서 강한 양의 알파와 약 60%의 상승장 타이밍 적중률을 낸다고 보고함.",
+    "source": "Avramov, Kaplanski & Subrahmanyam, Review of Financial Economics, 2021-04, https://doi.org/10.1002/rfe.1118 | Han, Yang & Zhou, Journal of Financial and Quantitative Analysis, 2013-10, https://doi.org/10.1017/S0022109013000586",
+    "recent_decay": "2024~2026년 MAD 단독의 최신 재현 수치는 확인 못 함. [추정] 단순 이동평균 교차는 횡보장 휩쏘에 취약하므로(Bajgrowicz & Scaillet, 2012) 교차 여부가 아니라 정규화 거리(MAD)의 크기·기울기와 변동성 필터를 함께 써야 함.",
+    "priority": 4
+   },
+   {
+    "name": "다중 기간 이동평균 추세 결합 (Multi-Horizon Trend Factor)",
+    "formula": "정규화 MA 비율 A_{i,t,L} = SMA_L(Close_i)_t / Close_{i,t}, L in {5, 10, 20, 50, 100, 200}; 과거 롤링 학습창(예: 12~24개월)에서 다음 달 수익률에 대한 횡단면 Ridge 회귀 계수 beta_L을 매달 워크포워드 추정(또는 사전 고정 가중)하여 기대수익 점수 Score_{i,t} = sum_L(beta_L * A_{i,t,L}) 산출",
+    "params": "MA 기간 집합={5, 10, 20, 50, 100, 200}거래일(원 논문은 3일 포함), 롤링 추정창=12~24개월, L2 규제화 적용 [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Han, Zhou & Zhu(2016)는 단기·중기·장기 이동평균 정보를 통합한 Trend Factor가 단독 단기반전·중기모멘텀·장기반전 전략의 샤프비율을 2배 이상 상회하며, 2007~2008년 금융위기 구간에서도 시장(-2.03%/월)과 모멘텀(-3.88%/월)이 급락할 때 월 +0.75%의 양의 수익률을 유지했음을 보고함.",
+    "source": "Han, Zhou & Zhu, Journal of Financial Economics, 2016-11, https://doi.org/10.1016/j.jfineco.2016.01.029",
+    "recent_decay": "2024~2026년 미국 시총 상위주 전용 Trend Factor 최신 감쇠 수치는 확인 못 함. [추정] 6~7개 MA 가중치를 최근 1~2년 짧은 창에서 자유 추정하면 과적합 위험이 크므로 강한 L2 규제화 또는 동일·고정 가중 버전과 비교 검증이 필수임.",
+    "priority": 4
+   },
+   {
+    "name": "비정상 고거래량 동반 돌파 (Abnormal High-Volume Breakout & High-Volume Premium)",
+    "formula": "VolPct50_t = percent_rank(Volume_t, Volume_{t-49..t}) >= 0.90 (또는 Volume_t / SMA_50(Volume)_t >= 1.5); 가격 돌파 = (Close_t > max(High_{t-20..t-1})); 봉 강도 CLV_t = (Close_t - Low_t) / max(High_t - Low_t, 1e-9) >= 0.60; 과열 감점 필터 = 최근 126일 누적수익률·회전율이 모두 최상위 10%인 후기 과열 구간 경계",
+    "params": "거래량 비교창=50거래일(상위 10% 또는 1.5배), 돌파 채널=20거래일, CLV 임계=0.60 [추정]",
+    "horizon_weeks": "2-6주 (4주 중심)",
+    "evidence": "Gervais, Kaniel & Mingelgrin(2001)은 직전 50거래일 대비 거래량 상위 10% 충격을 겪은 종목이 이후 약 1개월(20거래일) 동안 유의한 양의 초과수익('고거래량 수익 프리미엄')을 보이며 다양한 기업 규모 구간에서 강건함을 보고함. Lee & Swaminathan(2000)은 거래량이 모멘텀 크기와 지속기간을 예측하며 고거래량 구간에서 모멘텀 스프레드가 크지만 장기 고거래량 승자는 더 빨리 반전됨을 입증함.",
+    "source": "Gervais, Kaniel & Mingelgrin, The Journal of Finance, 2001-06, https://doi.org/10.1111/0022-1082.00349 | Lee & Swaminathan, The Journal of Finance, 2000-10, https://doi.org/10.1111/0022-1082.00280",
+    "recent_decay": "2024~2026년 고거래량 프리미엄 단독 감쇠 수치는 확인 못 함. [추정] 최근 미국 대형주에서 리밸런싱·옵션 만기·패시브 자금 유입에 따른 일회성 거래량 스파이크가 잦아 거래량 단독이 아니라 가격 돌파 및 상단 종가(CLV) 동반 조건이 필수임.",
+    "priority": 4
+   },
+   {
+    "name": "시장 폭(Breadth / IOMA) 대비 개별 상대강도 (Individual Strength vs. Market Breadth)",
+    "formula": "유니버스 N종목 기준 시장 폭 Breadth50_t = (1/N)*sum_i I(Close_{i,t} > SMA_50,i), Breadth20_t = (1/N)*sum_i I(Close_{i,t} > SMA_20,i); 개별 폭 대비 강도 RelToPool_t = R20_{i,t} - median_j(R20_{j,t}); 레짐 결합 = (Breadth50_t 상승 또는 0.40~0.85 구간일 때 추세·돌파 가중 상향; Breadth50_t < 0.35 약세 폭에서도 Close_i > SMA_50,i 및 RelToPool_t 상위 15%인 종목을 방어·주도 후보로 분리)",
+    "params": "시장 폭 이동평균=20일·50일·200일(IOMA), 개별 상대수익 창=20거래일, 약세 폭 임계=0.35 [추정]",
+    "horizon_weeks": "4-8주",
+    "evidence": "Yu, Webb & Lin(2025)은 지수별 시장 폭 비율 및 20·50·200일 이동평균 상회 비율(IOMA)을 활용한 월간 타이밍 전략이 미래 시장 방향 예측과 모멘텀·반전 국면 구분에 유효함을 보고함. Neely, Rapach, Tu & Zhou(2014)는 이동평균·모멘텀·거래량 기술적 지표가 거시변수와 동등하거나 우수한 주식 위험프리미엄 예측력을 제공함을 입증함.",
+    "source": "Yu, Webb & Lin, The Journal of Investing, 2025-02, https://doi.org/10.3905/joi.2024.1.341 | Neely, Rapach, Tu & Zhou, Management Science, 2014, https://doi.org/10.1287/mnsc.2013.1838",
+    "recent_decay": "Yu, Webb & Lin(2025-02)이 최신 연구이며 뚜렷한 붕괴 근거는 확인 못 함. [추정] 다만 2024~2025년 소수 초대형 AI주 쏠림 장세에서는 동일가중 시장 폭이 약해도 시총가중 지수가 상승하는 괴리가 나타나므로 동일가중 폭과 시총가중 추세를 병행 해석해야 함.",
+    "priority": 4
+   },
+   {
+    "name": "오버나이트 갭 누적 및 '줄다리기(Tug-of-War)' 지속 (Overnight Momentum & Night-to-Day Tug-of-War)",
+    "formula": "r_ON,d = Open_d / Close_{d-1} - 1; r_ID,d = Close_d / Open_d - 1; (A) 21일 누적 오버나이트 모멘텀 CumON21_t = prod_{d=t-20..t}(1 + r_ON,d) - 1; (B) 줄다리기 빈도 AB_NR21_t = (1/21)*sum_{d=t-20..t} I(r_ON,d > 0 and r_ID,d < 0); (C) 대규모 양의 갭(r_ON > 1.5*ATR_14/Close_{t-1}) 후 5거래일간 Low가 갭 시가 하단을 훼손하지 않는 갭 지속 조건",
+    "params": "누적·빈도 창=21거래일(1개월), 대규모 갭 임계=1.5*ATR_14, 지지 확인=5거래일 [추정]",
+    "horizon_weeks": "2-4주 (최대 8주)",
+    "evidence": "Lou, Polk & Skouras(2019)는 전통적 주식 모멘텀 수익이 거의 전적으로 오버나이트(전일 종가→당일 시가) 구간에서 발생하고 장중에는 반대 압력이 작용함을 입증함. Akbas, Boehmer, Jiang & Koch(2022)는 한 달간 양(+)의 오버나이트 수익 뒤 음(-)의 장중 반전이 잦은(AB_NR 상위) 종목이 장중 차익거래자의 과잉 교정 회복으로 다음 달 횡단면에서 유의하게 높은 초과수익(1개월 후 정점, 수개월 지속)을 냄을 보고함.",
+    "source": "Lou, Polk & Skouras, Journal of Financial Economics, 2019, https://doi.org/10.1016/j.jfineco.2019.03.011 | Akbas, Boehmer, Jiang & Koch, Journal of Financial Economics, 2022, https://doi.org/10.1016/j.jfineco.2021.09.019",
+    "recent_decay": "2024~2026년 기간만 분리한 오버나이트·줄다리기 신호 감쇠 검증 논문은 확인 못 함. [추정] 최근 미국 증시의 야간(24시간) 거래 플랫폼 확대와 개인투자자 야간 주문 변화로 시가 갭 구조가 달라졌을 가능성이 있어 최근 1~2년 워크포워드 성적 확인 후 채택 여부를 결정해야 함.",
+    "priority": 3
+   },
+   {
+    "name": "변동성 수축(VCP·볼린저 스퀴즈) 후 거래량 동반 돌파 (Volatility Contraction / Squeeze Breakout)",
+    "formula": "BBW20_t = (4 * std_20(Close)_t) / SMA_20(Close)_t; 수축 조건 = (percent_rank(BBW20_t, BBW20_{t-125..t}) <= 0.20 또는 ATR_10/ATR_50 <= 0.70) AND 직전 3개 10일 구간 고저폭 단계 축소(Range_1 > Range_2 > Range_3); 상승 추세 필터 = (Close_t > SMA_50 > SMA_200 AND Near52H_t >= 0.85); 돌파 트리거 = Close_t > max(High_{t-10..t-1}) AND Volume_t >= 1.5*SMA_50(Volume)_t",
+    "params": "볼린저 창=20일, 스퀴즈 비교창=126거래일(하위 20%), ATR 비율=10일/50일(<=0.70), 거래량 배수=1.5배 [추정]",
+    "horizon_weeks": "2-8주",
+    "evidence": "Minervini식 VCP 자체를 직접 검증한 피어리뷰 학술 논문은 확인 못 함. 실무·퀀트 백테스트 문헌에서는 방향 필터 없는 단순 볼린저 스퀴즈 돌파의 승률이 낮으나(약 35~45% 수준 보고), 52주 신고가 근접·200일선 상승 추세 필터 및 손절 규칙을 결합한 규칙화 VCP 백테스트에서는 승률 개선(약 45~60% 수준)과 손익비·최대낙폭 개선이 보고됨. 공식 학술 검증이 부재하므로 [추정] 가설 신호로 분류하고 고거래량(Gervais et al., 2001)·52주 신고가(George & Hwang, 2004) 근거와 결합해 평가해야 함.",
+    "source": "학술 피어리뷰 VCP 단독 검증: 확인 못 함 | 보조 학술 근거: George & Hwang, The Journal of Finance, 2004-10, https://doi.org/10.1111/j.1540-6261.2004.00695.x ; Gervais, Kaniel & Mingelgrin, The Journal of Finance, 2001-06, https://doi.org/10.1111/0022-1082.00349",
+    "recent_decay": "2024~2026년 학술 감쇠 수치는 확인 못 함. [추정] 알고리즘 시장에서 수축 구간 직전·직후 유동성 스윕(거짓 돌파, headfake)이 빈번해져 종가 확정 및 거래량 급증 확인 없는 단순 스퀴즈 신호는 붕괴 위험이 높음.",
+    "priority": 3
+   },
+   {
+    "name": "실적 발표 후 드리프트(PEAD) OHLCV 대리지표 + 52주 신고가 결합 (PEAD Proxy + 52W High Anchoring)",
+    "formula": "실적일 데이터 부재 시 OHLCV 단독 서프라이즈 대리지표: Event_t = I(Open_t/Close_{t-1} - 1 >= 2.0*ATR_20/Close_{t-1} AND Volume_t >= 2.5*SMA_50(Volume)_t AND CLV_t >= 0.65); 기술적 결합 필터 = Event_t 발생 시 Near52H_t >= 0.90 및 이후 3~5거래일간 Event일 저가(Low_event) 유지(실적 캘린더 연동 시 실적 발표 직후 1~2거래일로 한정)",
+    "params": "갭 임계=2.0*ATR_20, 거래량 배수=2.5배, CLV>=0.65, 52주 신고가 근접>=0.90, 지지 확인=3~5거래일 [추정]",
+    "horizon_weeks": "4-8주 (현대 대형주는 1-4주 내 조기 반영)",
+    "evidence": "Bernard & Thomas(1989)는 실적 서프라이즈 이후 수주~수개월간 같은 방향으로 가격이 표류하는 PEAD를 체계화함. George, Hwang & Li(2015 SSRN / 2018 JFE)는 투자자의 52주 신고가 앵커링이 실적 뉴스에 대한 과소반응을 유발해 PEAD의 상당 부분을 설명한다고 보고함.",
+    "source": "Bernard & Thomas, Journal of Accounting Research, 1989, https://doi.org/10.2307/2491062 | George, Hwang & Li, SSRN 2391455, 2015, https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2391455 및 Journal of Financial Economics, 2018, https://doi.org/10.1016/j.jfineco.2018.01.005 | 감쇠 출처: Martineau, Critical Finance Review, 2022, https://doi.org/10.1561/104.00000122",
+    "recent_decay": "명확한 구조적 붕괴 증거가 존재함. Martineau(2022)는 십진법 호가 전환·전자 차익거래·HFT 확산으로 인해 미국 대형주 및 중형주에서 전통적 PEAD가 대략 2006년 이후 사실상 소멸했으며, 실적 발표 당일에 정보가 즉각 가격에 반영된다고 보고함. 따라서 미국 시총 상위주 대상 Chart 탭에서는 단독 PEAD에 높은 가중치를 두지 말고 52주 신고가 돌파 보조 확인용으로만 제한 사용해야 함.",
+    "priority": 2
+   }
+  ],
+  "weak": [
+   {
+    "name": "단순 RSI 과매수·과매도 역추세 단독 (예: RSI(14) > 70 매도 / < 30 매수)",
+    "why": "강한 상승 추세(특히 2024~2025년 AI 주도 대형주)에서 RSI > 70 과매수 상태가 수주~수개월 이어져 조기 이탈·역추세 손실을 유발함 [추정]. 대규모 기술적 규칙 메타분석(Park & Irwin, 2007)과 데이터 스누핑·거래비용 재검증(Sullivan, Timmermann & White, 1999; Bajgrowicz & Scaillet, 2012)에서 단순 오실레이터·기술적 규칙은 미국 대형주에서 표본 외 지속성과 비용 차감 후 순알파를 유지하지 못함.",
+    "source": "Sullivan, Timmermann & White, The Journal of Finance, 1999-10, https://doi.org/10.1111/0022-1082.00163 | Park & Irwin, Journal of Economic Surveys, 2007, https://doi.org/10.1111/j.1467-6419.2007.00519.x | Bajgrowicz & Scaillet, Journal of Financial Economics, 2012, https://doi.org/10.1016/j.jfineco.2012.06.001"
+   },
+   {
+    "name": "데드크로스·골든크로스(50일/200일 이동평균 교차) 단독",
+    "why": "후행성이 극심해 1~8주 방향 예측 창에서는 전환점의 대부분을 놓친 뒤 신호가 발생하며, 횡보장에서 거짓 교차(휩쏘)와 매매 비용이 누적됨. Brock, Lakonishok & LeBaron(1992)의 단순 이동평균 규칙을 1987~2011년 표본 외 검증한 Fang, Jacobsen & Qin(2014)은 이동평균 규칙의 예측력이 표본 외에서 완전히 사라졌다고 보고함. Bajgrowicz & Scaillet(2012)도 DJIA 1897~2011년 검증에서 낮은 거래비용만 적용해도 단순 이동평균 규칙의 수익이 소멸함을 입증함.",
+    "source": "Brock, Lakonishok & LeBaron, The Journal of Finance, 1992, https://doi.org/10.1111/j.1540-6261.1992.tb04681.x | Bajgrowicz & Scaillet, Journal of Financial Economics, 2012, https://doi.org/10.1016/j.jfineco.2012.06.001 | Fang, Jacobsen & Qin, Review of Financial Economics, 2014, https://doi.org/10.1016/j.rfe.2013.05.004"
+   },
+   {
+    "name": "MACD 시그널선 교차 단독 (예: 12/26/9 교차)",
+    "why": "이중 지수평활 구조로 추세 전환 포착이 늦고 횡보 구간에서 신호가 과다 발생해 회전율 대비 순초과수익이 취약함. Chong & Ng(2008)가 영국 FT30 과거 표본에서 제한적 성과를 보고한 사례는 있으나, 미국 대형주 대상 대량 기술적 규칙의 표본 외·거래비용·데이터 스누핑 재검증(Sullivan et al., 1999; Park & Irwin, 2007; Bajgrowicz & Scaillet, 2012)에서는 사전 선별 가능한 지속적 순알파가 입증되지 못함.",
+    "source": "Chong & Ng, Applied Economics Letters, 2008, https://doi.org/10.1080/13504850600993598 | Bajgrowicz & Scaillet, Journal of Financial Economics, 2012, https://doi.org/10.1016/j.jfineco.2012.06.001 | Park & Irwin, Journal of Economic Surveys, 2007, https://doi.org/10.1111/j.1467-6419.2007.00519.x"
+   },
+   {
+    "name": "무조건적 단기 반전(1주~1개월 낙폭과대 매수·급등 매도) 단독",
+    "why": "Jegadeesh(1990)가 초기 보고한 단기 반전은 월 편도 회전율이 100~200%에 달해 Novy-Marx & Velikov(2016) 분석에서 거래비용 차감 후 순수익이 대부분 소멸함. Da, Liu & Schaumburg(2014)는 1982~2009년 대형·애널리스트 커버리지 종목에서 표준 단기반전 월 알파가 0.33%(t=1.37)로 비유의함을 보였고, Medhat & Schmeling(2022)은 고회전율 대형주에서는 단기 반전이 아니라 반대로 단기 모멘텀이 발생함을 입증함. Lee(2025) 역시 군집화된 반전 요인의 폭락 확률이 1.7~1.8배 높다고 보고함.",
+    "source": "Jegadeesh, The Journal of Finance, 1990, https://doi.org/10.1111/j.1540-6261.1990.tb05110.x | Da, Liu & Schaumburg, Management Science, 2014-03, https://doi.org/10.1287/mnsc.2013.1766 | Novy-Marx & Velikov, The Review of Financial Studies, 2016, https://doi.org/10.1093/rfs/hhv063 | Medhat & Schmeling, The Review of Financial Studies, 2022-03, https://doi.org/10.1093/rfs/hhab055 | Lee, arXiv:2512.11913, 2025-12-11, https://arxiv.org/abs/2512.11913"
+   },
+   {
+    "name": "미국 대형주 대상 전통적 PEAD(실적 서프라이즈 단독 추격)",
+    "why": "Martineau(2022)는 미국 대형·중형주에서 십진법 호가·알고리즘·HFT 확산으로 약 2006년 이후 전통적 PEAD가 사실상 소멸했으며 실적 발표 당일에 가격이 즉각 효율적으로 반영된다고 입증함. 시총 상위·AI 체인 종목에서 실적 발표 직후 단순 추격만으로는 1~8주 초과수익을 기대하기 어려움.",
+    "source": "Martineau, Critical Finance Review, 2022, https://doi.org/10.1561/104.00000122"
+   },
+   {
+    "name": "육안·주관적 고전 차트 패턴 단독 (머리어깨형·이중천장 등 거래량·추세 필터 없음)",
+    "why": "Lo, Mamaysky & Wang(2000)은 비모수 커널 회귀로 머리어깨형 등 일부 패턴의 조건부 수익률 분포 차이를 제시했으나, 이는 통계적 정보성 확인이지 거래비용 차감 후 실전 알파 입증이 아니며 육안 판독은 사후 해석·확증편향이 심각함 [추정]. Park & Irwin(2007)은 기술적 분석 실증 다수가 데이터 스누핑과 사후 선택 편향에 취약하다고 지적함.",
+    "source": "Lo, Mamaysky & Wang, The Journal of Finance, 2000-08, https://doi.org/10.1111/0022-1082.00265 | Park & Irwin, Journal of Economic Surveys, 2007, https://doi.org/10.1111/j.1467-6419.2007.00519.x"
+   },
+   {
+    "name": "거래량 없는 단순 가격 돌파(TRB) 및 볼린저 밴드 상단 터치 역추세 매도 단독",
+    "why": "Fang, Jacobsen & Qin(2014)은 단순 거래구간 돌파(TRB) 규칙의 예측력이 1987~2011년 표본 외 구간에서 소멸했음을 보고함. 또한 볼린저 밴드 상단 터치는 변동성 확장·강세 추세의 시작일 수 있어 모멘텀 장세에서 상단 터치 단독 매도는 '밴드 타기' 손실에 노출됨 [추정].",
+    "source": "Fang, Jacobsen & Qin, Review of Financial Economics, 2014, https://doi.org/10.1016/j.rfe.2013.05.004 | 볼린저 밴드 역추세 실패 해석: [추정] (단독 미국 대형주 학술 논문 확인 못 함)"
+   }
+  ],
+  "eval": {
+   "protocol": "1) 걷어내기(Walk-Forward) 검증: 최근 12~24개월 롤링 학습창(AI 시대 최근 성적 중시 [추정])에서 임계값·분위수·가중치를 추정한 뒤 직후 1개월(21거래일) 완전 표본 외(OOS) 구간을 평가하고 매달 1개월 전진. 1~8주(5~40거래일) 보유기간 중첩에 따른 정보 누수를 차단하기 위해 학습창 끝과 평가창 시작 사이에 최소 H거래일(보유기간 길이)의 퍼지(Purging)와 엠바고(Embargo)를 둠(Lopez de Prado, 2018). 2) 같은 날 무작위 대조군 비교: 신호가 발생한 매 거래일 t마다 동일 시세 풀 내 전체 종목(또는 동일 날짜 무작위 비복원 표본 1,000회 평균)의 향후 H주 수익률·상승비율을 기준선으로 삼아 '같은 날 초과 적중률'과 '같은 날 평균 초과수익'을 산출해 시장 베타 운을 제거함 [추정]. 3) 거래 비용 및 회전율 통제: 미국 시총 상위 유동주 기준 왕복 10~20 bps(스트레스 테스트 30~50 bps)를 차감하고 [추정], 월 편도 회전율이 50%를 넘으면 대부분 이상현상의 순수익이 붕괴하므로(Novy-Marx & Velikov, 2016) 진입 기준보다 유지 기준을 느슨하게 두는 Buy/Hold Spread 버퍼를 적용. 4) 최근 1~2년 가중 및 매달 판정: 매달 말 미국 정규장 마감 확정(미국 동부시각 16:00 ET / 한국시각 익일 05:00 KST(서머타임 EDT) 또는 06:00 KST(표준시 EST)) 시점에 최근 12~24개월 OOS 성적(반감기 12개월 지수감쇠 가중 [추정])을 집계해 기준 미달 신호는 즉시 가중치 0(관찰 강등) 후 3개월 미회복 시 영구 폐기 [추정]. McLean & Pontiff(2016)가 보고한 표본 외 26%·출판 후 58% 감쇠를 고려해 과거 백테스트 대비 실전 기대치를 보수적으로 할인함.",
+   "metrics": "매달 판정 핵심 지표 3개 [추정]: (1) 비용 차감 후 같은 날 무작위(유니버스) 대비 평균 초과수익 및 Newey-West HAC t-통계량(중첩 보유기간 H거래일의 자기상관을 lag=H-1로 보정; Newey & West, 1987). 신규 채택은 다중검정 기준 t>3.0(Harvey, Liu & Zhu, 2016) 또는 보수적 실무 후보 기준 t>2.0 + Deflated Sharpe Ratio>0.95(Bailey & Lopez de Prado, 2014), 월간 유지 기준은 최근 12개월 순초과수익>0 [추정]. (2) 같은 날 무작위 대비 초과 적중률(Excess Hit Rate = HitRate_signal - HitRate_same_day_universe): 상승장 착시를 제거한 순수 방향성 적중력(최근 12개월 평균 +3%p 이상 목표, 연속 3개월 <= 0%p 시 경고·퇴출 검토 [추정]). (3) 월간 횡단면 순위 정보계수(Spearman Rank IC) 및 ICIR + 월 편도 회전율(Turnover): 신호 점수와 향후 H주 수익률 순위의 단조 상관성 측정(최근 12개월 평균 Rank IC <= 0 또는 회전율 과다로 비용 차감 후 알파 소멸 시 퇴출 [추정]).",
+   "min_samples": "중첩 보유기간(예: 4주=20거래일, 8주=40거래일)에서는 일별 신호가 서로 강하게 겹치므로 단순 사건 수가 아니라 '독립(비중첩) 유효 표본 수'를 기준으로 삼아야 함 [추정]. (1) 시간축 최소치: 비중첩 월 기준 최소 24~36개월(최근 1~2년 중시 원칙상 핵심 판정은 최근 12~24개월로 하되, 12개월만으로는 검정력이 낮으므로 24개월 보조창 병행) [추정]. (2) 검정력 기반 사건 수 최소치 [추정]: 기준 적중률 50% 대비 +5%p(55%)를 단측 alpha=0.05·검정력 80%로 판별하려면 독립 이항 표본 약 618건, +10%p(60%) 판별에도 약 155건이 필요함. 따라서 단일 종목이 아니라 시총 상위·AI 체인 전체 풀(예: 50~150종목)을 횡단면 풀링해 월 최소 15~30건(연 180~360건, 같은 날 동시 발생은 날짜 클러스터로 할인) 이상 발생하는 신호만 월간 판정 대상으로 삼고, 월 5건 미만 희소 신호(예: VCP·대규모 갭)는 누적 독립 클러스터 최소 30건 도달 전까지 즉각 폐기를 유예하고 관찰 유지함 [추정].",
+   "null_test": "우연 통과(데이터 스누핑) 차단 3단계 대리·귀무 검정: (1) 대리 무작위 시계열(Surrogate) 검정: IAAFT(Iterative Amplitude Adjusted Fourier Transform) 위상 무작위화 대리 시계열(Theiler et al., 1992; Schreiber & Schmitz, 2000) 1,000개를 생성해 수익률 분포·변동성·선형 파워 스펙트럼은 보존하면서 추세·비선형 패턴을 제거한 뒤 실제 신호의 순초과수익·Rank IC가 대리 분포 상위 5%(p<0.05)를 넘는지 검증. (2) 정상 블록 부트스트랩(Stationary Block Bootstrap; Politis & Romano, 1994): 기하분포 랜덤 블록(평균 길이 10~20거래일 [추정])으로 변동성 군집을 유지한 1,000회 리샘플링 검증. (3) 날짜 층화 횡단면 셔플(Same-Day Cross-Sectional Permutation): 각 거래일 t 내부에서 신호 점수를 종목 간 무작위 1,000회 재배치해 시장 방향·변동성을 100% 고정한 상태에서 순수 종목 선별 p-value 산출 [추정]. (4) 다중검정 보정: 후보 10~12개 신호와 매개변수 조합 동시 탐색에 대해 White's Reality Check(White, 2000), Hansen의 SPA 검정(Hansen, 2005), Deflated Sharpe Ratio(Bailey & Lopez de Prado, 2014), False Discovery Rate(Bajgrowicz & Scaillet, 2012)를 적용하고, 핵심 테마 차원의 재현성은 경험적 베이즈 축소 관점(Jensen, Kelly & Pedersen, 2023)으로 보조 점검.",
+   "source": "Newey & West, Econometrica, 1987, https://doi.org/10.2307/1913610 | Theiler et al., Physica D, 1992, https://doi.org/10.1016/0167-2789(92)90102-S | Politis & Romano, Journal of the American Statistical Association, 1994, https://doi.org/10.1080/01621459.1994.10476870 | Schreiber & Schmitz, Physica D, 2000, https://doi.org/10.1016/S0167-2789(00)00043-9 | White, Econometrica, 2000, https://doi.org/10.2307/2999434 | Hansen, Journal of Business & Economic Statistics, 2005, https://doi.org/10.1198/073500105000000063 | Bajgrowicz & Scaillet, Journal of Financial Economics, 2012, https://doi.org/10.1016/j.jfineco.2012.06.001 | Bailey & Lopez de Prado, Journal of Portfolio Management, 2014, https://doi.org/10.3905/jpm.2014.40.5.094 | Harvey, Liu & Zhu, The Review of Financial Studies, 2016, https://doi.org/10.1093/rfs/hhv059 | McLean & Pontiff, The Journal of Finance, 2016, https://doi.org/10.1111/jofi.12365 | Novy-Marx & Velikov, The Review of Financial Studies, 2016, https://doi.org/10.1093/rfs/hhv063 | Lopez de Prado, Advances in Financial Machine Learning (Wiley, ISBN 978-1-119-48208-6), 2018 (서평 DOI: https://doi.org/10.1080/14697688.2019.1703030) | Jensen, Kelly & Pedersen, The Journal of Finance, 2023, https://doi.org/10.1111/jofi.13249"
+  },
+  "chart_checks": [
+   "[수정주가 일관성 검사] 캔들(O/H/L/C)과 이동평균·52주 신고가·기간 수익률 숫자가 동일한 수정주가(액면분할·배당 반영) 기준을 쓰는지 대조하고, 원주가 High/Low와 수정 Close 혼용을 막기 위해 모든 봉에서 Low <= min(Open, Close) <= max(Open, Close) <= High 불변식과 분할 비율 일괄 적용 여부를 검증한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[기간·거래일 창 일치 검사] 차트 X축 표시 기간(시작일~종료일)과 상단 요약 카드의 기간 수익률·이동평균 계산 기준이 거래일(예: 1M=21거래일, 52W=252거래일)인지 달력일(30일/365일)인지 통일되었는지 검사하며, 차트 첫 봉 대비 마지막 봉 수익률과 숫자 배지 오차가 0.05%p를 넘으면 실패 처리한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[정규화 기준점(Base-100 / 0%) 일치 검사] 종목과 벤치마크(SPY/QQQ) 또는 상대강도(RS) 비교 차트에서 두 시계열의 0%(또는 100) 시작 거래일 t_0가 완전히 동일하고 t_0 값이 정확히 0.00%(100.0)인지 검증해, 결측일·휴장일 밀림으로 인한 그림-숫자 괴리를 차단한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[이중 Y축·로그/선형 축 왜곡 검사] 가격과 보조지표 또는 종목과 지수를 이중 Y축에 겹칠 때 임의 스케일 조정으로 교차점이 왜곡되지 않는지 점검하고, 차트 내 최고가/최저가 배수가 2.0배 이상인 고변동성 AI 종목의 중장기 차트에는 로그 축 전환 또는 명시적 스케일 배지를 강제하며, Y축 패딩 부족으로 52주 신고가선·MA선이 클리핑되지 않는지 확인한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[미국 장 마감 시각·미완성 일봉 혼입 검사] 미국 정규장 마감(미국 동부시각 16:00 ET / 한국시각 익일 05:00 KST(서머타임 EDT) 또는 06:00 KST(표준시 EST)) 전 장중 미완성 봉을 확정 일봉처럼 거래량 비율(Volume/SMA50)이나 종가 돌파 신호에 혼입하지 않는지 is_eod_final 플래그로 검증하고, 장중에는 직전 확정 일봉 기준임을 UI에 명시한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[지표 워밍업(Warmup) NaN 및 끝점 동기화 검사] 200일 이동평균·52주 신고가·126일 회귀 잔차 계산 시 화면 표시 기간만 잘라 계산하지 않고 최소 252거래일 선행 버퍼를 로드해 계산한 뒤 화면 구간만 슬라이싱하며, 화면 마지막 날짜의 지표 숫자 테이블 값과 차트 마지막 데이터 포인트 툴팁 값이 소수점 둘째 자리까지 일치하는지 자동 대조한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[신호 마커 시점 누수(Look-Ahead) 검사] 종가 확정 후 생성되는 돌파·신고가·MAD 신호 마커가 당일 시가나 전일 봉에 선행 표시되지 않는지, 성과 요약(향후 1~8주 수익률)의 진입 기준가(Close_t 또는 Open_{t+1})가 차트 진입선·마커 날짜와 정확히 일치하는지 검사한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[분할 거래량 보정 및 결측일 보간 금지 검사] 액면분할 전후 거래량에 분할 비율 역수가 정확히 반영되었는지 확인해 가짜 거래량 급증/급감을 방지하고, 거래일 캘린더상 결측일이나 거래량 0인 날을 앞값 채우기(forward-fill)해 가짜 변동성 수축(VCP·스퀴즈)이 생성되지 않도록 결측 보간을 차단한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[횡단면 순위·시장 폭 기준일 및 유니버스 정합성 검사] 차트 옆에 표시되는 상대강도(RS) 백분위와 시장 폭(% > MA50)이 개별 차트의 마지막 거래일과 동일한 기준일 및 동일한 구성 종목 풀(유효 종목 수 N과 업데이트 지연 종목 제외 여부 표시)에서 산출되었는지 검증한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)",
+   "[단위·반올림·스냅샷 회귀 테스트] 상단 요약 배지(현재가, 등락률 %, 52주 고점 대비 %, MAD %, RS 백분위), 차트 툴팁, 원시 API 응답 간 차이를 배치 렌더링마다 자동 비교해 가격 $0.01·비율 0.05%p 초과 불일치와 소수(0.05) vs 퍼센트(5%)·% vs %p 단위 혼용을 빌드 단계에서 차단한다. (근거: [추정] 실무 차트 QA 규칙, 학술 출처 확인 못 함)"
+  ],
+  "summary": "priority는 5가 최우선, 1이 최저 기준이다. 미국 시총 상위·AI 체인 종목의 1~8주 방향 예측을 일봉 OHLCV만으로 개선하려면, 학술·실무 근거가 가장 탄탄한 5개 최우선 축(priority 5)—(1) 52주 신고가 근접+최근성, (2) 고회전율 조건부 단기 모멘텀(대형·고유동성 종목에서 특히 강함), (3) 추세 선명도(R^2)·연속성(FIP) 결합 상대강도, (4) 베타 제거 잔차 모멘텀, (5) 변동성 조정 모멘텀—을 핵심으로 두고, 이동평균 거리(MAD)·다중 기간 Trend Factor·고거래량 돌파·시장 폭(IOMA) 레짐 필터(priority 4)를 보조로 결합하는 설계가 유망하다 [추정]. 반대로 단순 RSI 역추세·골든/데드크로스·MACD 교차·무조건적 단기 반전·거래량 없는 단순 돌파는 표본 외 지속성과 거래비용 후 순알파가 무너졌으며, 미국 대형주 전통 PEAD 역시 약 2006년 이후 사실상 소멸(Martineau, 2022)했으므로 단독 핵심 신호에서 제외해야 한다. 최근 2024~2025년 MSCI USA Momentum의 초과수익이 2024년 큰 폭 우세 후 2025년 거의 평탄화되었고(MSCI, 2025), 2015년 이후 기계적 모멘텀의 군집화·쌍곡선 알파 감쇠가 가속(Lee, 2025)되고 있으므로, 퍼지·엠바고 기반 월간 워크포워드, 같은 날 무작위 종목 대비 비용 차감 순초과수익·초과 적중률·Rank IC 3대 지표, IAAFT·블록 부트스트랩·날짜 셔플 대리검정 및 다중검정 보정으로 매달 부진 신호를 퇴출하고, 10개 차트 그림-숫자 정합성 검사로 데이터·축·정규화 오류를 사전 차단하는 운용 체계가 필수적이다 [추정]. 본 연구는 지표·검증 체계 설계를 위한 정보 제공 목적이며 특정 종목의 매수·매도를 권하지 않는다."
+ }
+}
