@@ -1,11 +1,15 @@
 {
- "made": "2026-12-10T03:27+09:00",
- "mode": "fill",
+ "made": "2026-12-10T21:00+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.3,
+ "calls": 2934,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-11T17:23:47+09:00"
+ },
+ "minutes": 14.3,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -14,25 +18,34 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
-  "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "daily": 2768,
+  "daily_new": 2768,
+  "adjusted": 2,
+  "filled": 2,
+  "fill_rows": 8673,
+  "pages": 2788,
+  "fails": 2,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "473000",
+   "err": "빈 응답"
+  },
+  {
+   "k": "474490",
+   "err": "빈 응답"
+  }
+ ],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 3.1,
  "shadow": {
   "today": {
    "day": "2026-12-10",
-   "n": 839,
-   "match": 485,
-   "rate": 0.5781,
-   "diff_n": 354,
+   "n": 833,
+   "match": 480,
+   "rate": 0.5762,
+   "diff_n": 353,
    "top": [
     {
      "k": "218410",
@@ -107,9 +120,9 @@
    ]
   },
   "days": 8,
-  "rate_7d": 0.5194,
+  "rate_7d": 0.5191,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 b7381087"
 }
