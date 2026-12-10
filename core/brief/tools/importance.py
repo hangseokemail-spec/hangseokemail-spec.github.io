@@ -145,6 +145,16 @@ def _after(a, b):
     return str(a or '')[:10] > str(b or '')[:10]
 
 
+CARD_IN = ('type', 'cls', 'claim', 'syms', 'stance', 'axis', 'src', 'ch', 'nums', 'hits', 'thr', 'z', 'w', 'grade', 'prior', 'lead', 'cue', 'window', 'root',
+           'taint', 'views_pct', 'view', 'view_hint', 'pick', 'frames', 'via', 'items')   # I를 재는 데 쓰는 카드 칸
+
+
+def card_sha(c):
+    """카드에서 I에 들어가는 칸만의 지문 — 같은 id라도 글이 바뀌었으면 앞에 잰 I를 쓰지 않게(검수 2차 두 번째 시각 1)."""
+    import hashlib
+    return hashlib.sha1(json.dumps({k: c.get(k) for k in CARD_IN if c.get(k) is not None}, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
 def card_key(c):
     return c.get('id') or c.get('event_id')
 
@@ -631,9 +641,9 @@ def compute(ctx, cards):
     for c in cards:
         if isinstance(c, dict) and card_key(c):
             try:
-                out[card_key(c)] = compute_one(ctx, c)
+                out[card_key(c)] = dict(compute_one(ctx, c), sha=card_sha(c), **({'at': ctx.got} if getattr(ctx, 'got', None) else {}))
             except Exception as e:   # 한 장이 틀려도 나머지는 — 그 카드는 옛 순서
-                out[card_key(c)] = {'I': None, 'err': str(e)[:200], 'ver': VER}
+                out[card_key(c)] = {'I': None, 'err': str(e)[:200], 'ver': VER, 'sha': card_sha(c)}
     return out
 
 
@@ -728,7 +738,7 @@ def sel_ctx(date, hm=None, base=None, cut_day=None, got=None):
 
     x = Ctx(base.date, closes=closes, news=news if base._news else None, eps=eps, history=history, hot_thr=set(base.hot_thr), series=series)
     x.prior, x.src, x.lines, x.pinned = base.prior, base.src, base.lines, base.pinned
-    x.cut = iso
+    x.cut, x.got = iso, got
     return x
 
 
@@ -752,12 +762,25 @@ def fill_known(cards, date, kind, cut=None):
 def compute_sel(date, am, pm):
     """am·pm 카드 모두 그 판 날짜(date) 06:00에서 자른 맥락으로 — 늦게·소급으로 돌려도 같은 값(12/9 GPT 검토).
     pm을 다음 날 06:00에서 자르면 하루 미래가 열려 같은 날 am과 잣대가 달랐다(12/10 검수 10). 비상 감시(brain_metrics c1)도 이 잣대."""
+    got = dt.datetime.now(KST).isoformat(timespec='seconds')   # 자료를 읽기 전에 한 번 못박음 — 계산 도중 들어온 보도가 카드마다 다르게 섞이지 않고, 감시가 같은 상한으로 되잼
     base = server_ctx(date)
-    ctx = sel_ctx(date, base=base)
+    ctx = sel_ctx(date, base=base, got=got)
     imp = compute(ctx, fill_known(am, date, 'am', ctx.cut)) if am else {}
     if pm:
         imp.update(compute(ctx, fill_known(pm, date, 'pm', ctx.cut)))
     return imp
+
+
+def read_am(root, date):
+    """am.json을 한 번만 읽어 (카드, 지문) — 읽는 사이 파일이 바뀌어도 카드와 지문이 어긋나지 않게."""
+    import hashlib
+    try:
+        with open(os.path.join(root, 'digest', 'day', date, 'am.json'), 'rb') as f:
+            raw = f.read()
+        d = json.loads(raw.decode('utf-8'))
+    except (OSError, ValueError):
+        return [], None
+    return (d.get('cards') if isinstance(d, dict) else d) or [], hashlib.sha1(raw).hexdigest()[:16]
 
 
 def file_sha(p):
@@ -780,13 +803,16 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
         print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
         return 2
     by = {}
-    sha = file_sha(os.path.join(root, 'digest', 'day', date, 'am.json'))
+    am_cards, sha = read_am(root, date)
     old = _load(day_path(date, root), {}) or {}
     if 'am' in kinds and 'pm' not in kinds and sha and old.get('am_sha') == sha and old.get('cut') == cut_mark(date) \
             and all(isinstance(v, dict) and v.get('I') is not None for v in (old.get('cards') or {'': None}).values()):
         print(json.dumps({'date': date, 'same': True, 'cards': len(old['cards'])}, ensure_ascii=False))   # 05:42에 같은 카드로 이미 다 잼
         return 0
     for k in kinds:
+        if k == 'am':
+            by[k] = am_cards
+            continue
         d = _load(os.path.join(root, 'digest', 'day', date, f'{k}.json'))
         by[k] = (d.get('cards') if isinstance(d, dict) else d) or []
     imp = compute_sel(date, by.get('am') or [], by.get('pm') or [])   # 선정 시각에서 자른 자료로(늦게 다시 돌려도 같은 값)

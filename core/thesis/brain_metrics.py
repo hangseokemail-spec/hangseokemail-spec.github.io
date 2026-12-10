@@ -417,7 +417,7 @@ def c1_leak(P, date, ed):
         if lock and ka and ka > lock:
             bad.append(f'시간대: 카드 알려진 시각이 판 잠금보다 뒤({ka.isoformat(timespec="minutes")} > {lock.isoformat(timespec="minutes")})')
     imp = ((_load(P.day(date, 'imp.json'), {}) or {}).get('cards')) or {}
-    n = 0
+    n = gone = chg = 0
     try:
         import importance
         base, ctxs = None, {}
@@ -426,22 +426,32 @@ def c1_leak(P, date, ed):
             x = imp.get(cid) or (imp.get(importance.card_key(c)) if c else None)
             if not c or not x or x.get('I') is None or x.get('backfill'):
                 continue
+            if x.get('sha') and x['sha'] != importance.card_sha(c):
+                chg += 1   # 잰 뒤 카드 글이 바뀜 — 같은 입력이 아니라 견주지 않음
+                continue
             got = x.get('at') or f'{date}T05:59:00+09:00'
             if got not in ctxs:
                 base = base or importance.server_ctx(date)
                 ctxs[got] = importance.sel_ctx(date, base=base, got=got)
             ctx = ctxs[got]
             again = importance.compute_one(ctx, importance.fill_known([c], date, kind[cid], ctx.cut)[0])
+            same = [t for t in TIME_TERMS if x.get(t) is not None and again.get(t) is not None]
+            gone += sum(1 for t in TIME_TERMS if x.get(t) is None and again.get(t) is not None)   # 잴 때 없던 자료가 뒤에 들어옴 — 새는 쪽이 아님
             n += 1
             off = [t for t in TIME_TERMS if x.get(t) is not None and (again.get(t) is None or abs(again[t] - x[t]) > TERM_TOL)]
-            if off:
+            if not same and not off:
+                note.append('견줄 시세·보도 칸 없음')
+            elif off:
                 bad.append('다시 잰 칸이 저장값과 다름: ' + ', '.join(f'{t} {again.get(t)} ≠ {x[t]}' for t in off) + ' (1~3위 카드 하나)')
             elif again.get('I') is not None and abs(again['I'] - x['I']) > LEAK_TOL:
                 note.append(f'I {x["I"]}→{again["I"]}')
     except Exception as e:  # noqa: BLE001
         if not bad:
             return None, f'다시 계산 못 함: {str(e)[:120]}'
-    return (bool(bad), '; '.join(bad) if bad else f'이상 없음({n}장 다시 잼)' + (f' · 참고: 시세·보도 칸은 같고 낮에 바뀐 표로 I만 다름 {len(note)}장({", ".join(note[:3])})' if note else ''))
+    extra = (f' · 글이 바뀌어 안 견줌 {chg}장' if chg else '') + (f' · 잴 때 비었던 칸 {gone}개' if gone else '') + (f' · 참고 {len(note)}장({", ".join(note[:3])})' if note else '')
+    if not bad and not n:
+        return None, '1~3위에 견줄 저장 I가 없음' + extra
+    return (bool(bad), '; '.join(bad) if bad else f'이상 없음({n}장 다시 잼)' + extra)
 
 
 def c2_pinned(P, date, ed, state):

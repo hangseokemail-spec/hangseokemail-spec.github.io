@@ -454,9 +454,14 @@ def attach_imp(root, date, cards, recent=()):
 
         def sel():
             if ctx[0] is None:
-                ctx[0] = importance.sel_ctx(date)
+                ctx[0] = importance.sel_ctx(date, got=dt.datetime.now(importance.KST).isoformat(timespec='seconds'))
             return ctx[0]
         imp = importance.load_day(date, root)
+        sha = {importance.card_key(c): importance.card_sha(c) for c in cards if isinstance(c, dict)}
+        sha.update({c.get('event_id'): importance.card_sha(c) for c in cards if isinstance(c, dict) and c.get('event_id')})
+        old = [k for k, v in imp.items() if isinstance(v, dict) and v.get('sha') and k in sha and v['sha'] != sha[k]]
+        for k in old:   # 같은 id라도 글이 바뀐 카드 — 앞에 잰 I를 버리고 서버면 다시, 클라우드면 중앙값
+            imp.pop(k)
         miss = [c for c in cards if isinstance(c, dict) and importance.card_key(c)
                 and not has_i(imp.get(importance.card_key(c))) and not has_i(imp.get(c.get('event_id')))]   # 키가 있어도 I가 비었으면 빠진 것(검수 2차 3)
         if miss and ready:
@@ -534,7 +539,7 @@ def wait_imp(root, date, now=None, sleep=30):
     left = lambda: (end - n).total_seconds() - (time.monotonic() - t0)
     while True:
         try:
-            r = subprocess.run(['git', '-C', root, 'pull', '-q', '--ff-only'], timeout=max(15, min(60, left())), capture_output=True, text=True)
+            r = subprocess.run(['git', '-C', root, 'pull', '-q', '--ff-only'], timeout=max(5, min(60, left())), capture_output=True, text=True)
             err = (r.stderr or '').strip()[-300:] if r.returncode else None
         except Exception as e:  # noqa: BLE001
             err = str(e)[:300]
@@ -743,6 +748,10 @@ def _imp_selftest():
         assert dict(seen)['cl:p'] == '2026-12-10T18:20:00+09:00' and dict(seen)['cl:b'] == '2026-12-11T05:50:00+09:00', seen
         assert all(imp_weights.imp_of(c) is not None for c in cards + recent) and cards[0]['imp']['I'] == 40.0
         assert 'cl:p' not in importance.load_day('2026-12-10', root)   # 지난 날 파일엔 안 씀
+        importance.server_ready = lambda: False   # 클라우드: 글이 바뀐 카드는 앞에 잰 I를 붙이지 않고 비움
+        chg = [dict(am[1], claim='재고가 도로 늘었다'), dict(am[1])]
+        attach_imp(root, day, chg[:1]); attach_imp(root, day, chg[1:])
+        assert imp_weights.imp_of(chg[0]) is None and imp_weights.imp_of(chg[1]) is not None, chg
     finally:
         importance.server_ctx, importance.server_ready = old
         import shutil
