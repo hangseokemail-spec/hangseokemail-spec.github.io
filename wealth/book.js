@@ -126,8 +126,31 @@ function trigHtml(trigs, acks) {
   return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
+/* 장부 판단 칸 이름 맞추기(12/10 — 판단 쪽이 쓴 칸: stocks[].me·fund·senti·beta_qqq·hold_vote{probs,avg,result}, alternatives[].dir·when·beta, risk·council 객체) */
+const RISKK = { beta_now: '포트 베타', mix: '구성', overlap: '겹침', fx: '환율', crisis: '위기 낙폭', roles: '계좌 역할', level: '수준', why: '까닭' };
+function riskTxt(r) {
+  if (!r || typeof r !== 'object') return r;
+  return Object.entries(r).map(([k, v]) => `${RISKK[k] || k}: ${v && typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a} ${b}${typeof b === 'number' && k === 'mix' ? '%' : ''}`).join(', ') : v}`).join(' / ');
+}
+function normJ(j0) {
+  if (!j0) return j0;
+  const j = { ...j0 };
+  j.risk = riskTxt(j.risk);
+  j.stocks = arr(j.stocks).map((s0) => {
+    const s = { ...s0 };
+    if (!s.mine && s.me) s.mine = typeof s.me === 'string' ? { call: s.me.split(/[—\-:]/)[0].trim().slice(0, 14), why: s.me } : s.me;
+    s.fundamental = s.fundamental || s.fund; s.sentiment = s.sentiment || s.senti;
+    if (s.beta_qqq != null && !String(s.weakness || '').includes('베타')) s.strength = `${s.strength ? `${txt(s.strength)} · ` : ''}베타(QQQ 대비) ${s.beta_qqq}`;
+    const v = s.hold_vote;
+    if (v && Array.isArray(v.probs)) s.hold_vote = { votes: v.probs.map((p, i) => ({ lens: `위원 ${i + 1}`, prob: p })), prob: v.avg != null ? Math.round(v.avg) : null, result: v.result };
+    return s;
+  });
+  j.alternatives = arr(j.alternatives).map((a0) => ({ ...a0, direction: a0.direction || a0.dir || a0.name, why: [a0.why, a0.when ? `언제: ${a0.when}` : '', a0.beta ? `베타: ${a0.beta}` : ''].filter(Boolean).join(' · ') }));
+  j.council = arr(j.council).map((m) => ({ ...m, lens: [m.model, m.lens].filter(Boolean).join(' — ') || m.lens, conclusion: m.conclusion || [m.verdict, m.headline].filter(Boolean).join(' — '), alt: m.alt || m.alternative || (Array.isArray(m.alternatives) ? m.alternatives.map(txt).join(' / ') : m.alternatives), evidence: m.evidence || m.why || (Array.isArray(m.do_now) ? m.do_now.join(' · ') : m.do_now) }));
+  return j;
+}
 export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판단', triggers = [], acks = {} } = {}) {
-  const j = entry?.latest;
+  const j = normJ(entry?.latest);
   const tg = trigHtml(triggers, acks);
   if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>`;
   const waiting = fpNow && j.fp && j.fp !== fpNow;
