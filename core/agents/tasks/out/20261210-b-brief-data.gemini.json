@@ -1,0 +1,57 @@
+{
+ "id": "20261210-b-brief-data",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-b-brief-data",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T10:36:59+09:00",
+ "finished": "2026-12-10T10:38:34+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "제시된 앞부분 diff(`brief/*.js`, `brief/index.html`, 결과·로그, `lens/2026-12-10.json` 앞부분)에서는 큰 장애를 낼 결함은 없으나, `ret.json`/`hilo.json` 병합 시 `null` 덮어쓰기와 비이스케이프 HTML 속성, 시세·기준일 누락 시 조용히 실패하는 경계 조건 5건을 고치는 편이 안전하다. (`checks.py`, `t40_ret.py`, `lens.py`, `gh_secret_put.json` 등 뒤쪽 파일은 diff가 잘려 검토하지 못함.)",
+  "items": [
+   {
+    "where": "brief/wind.js:228-230 (`retGet`)",
+    "issue": "`Object.assign({}, RET[t] || {}, v.r || {})`가 `hilo.json`의 `v.r`에 `null`이나 `undefined`인 기간이 있어도 `ret.json`(`t40_ret.py`)이 이미 채운 값을 그대로 덮어써 빈칸으로 만들 수 있다.",
+    "suggest": "`v.r`에서 `rv != null`인 키만 골라 복사한다: `const dst = Object.assign({}, RET[t] || {}); for (const [k, rv] of Object.entries(v.r || {})) if (rv != null) dst[k] = rv; RET[t] = dst;`",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "brief/wind.js:239 (`BRIEF_T40R`)",
+    "issue": "`retFill`은 `td.title = w`로 DOM 속성에 직접 넣지만, `BRIEF_T40R`은 HTML 문자열에 `title=\"${w}\"`로 이스케이프 없이 넣는다. `t40_ret.py`의 `miss` 사유 문자열에 `\"`, `<`, `&`가 들어가면 표 셀 마크업이 깨진다.",
+    "suggest": "`BRIEF_T40R`에서 `w`를 HTML 이스케이프한다(`esc` 함수가 있으면 `esc(w)`, 없으면 `String(w).replace(/&/g,'&amp;').replace(/\"/g,'&quot;').replace(/</g,'&lt;')`).",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/app.js:121 (`showFront`), brief/lib.js:103-104·221·231·243 (`mvRows`, `mvOf`, `popSeq`)",
+    "issue": "(1) `mvOf`가 기준일(`n.asof || n.date || edAsof`)이 없으면 `null`을 반환하도록 바뀌었는데 `showFront`는 `e.asof`만 넘긴다(`e.edition`/`e.date`만 있는 판이나 미변경 `mvBind` 호출부가 있으면 클릭 시 조용히 `.mvk`가 해제됨). (2) `mvRows`에서 `f.dd[i]`가 `null`/`NaN`이거나 길이가 어긋나면 `0`일 반복 또는 `toISOString()` `RangeError`로 전체 시계열이 버려지고, `mvOf`는 `BB.ser(alias)`에 2점이 있어도 폴백 `mvFile`이 실패하면 `a`를 빈 배열로 덮어쓴다. (3) `let popSeq = 0`이 이를 참조하는 클릭 리스너(103줄) 아래(243줄)에 선언되어 TDZ 위험이 있다.",
+    "suggest": "`showFront`(및 다른 `mvBind` 호출부)에서 `mvBind(el, N, e.asof || edDate(e))`를 넘기고, `mvRows` 루프 첫 줄에 `if (!Number.isFinite(f.dd[i]) || i + 1 >= f.c.length) break;`를 두며, `mvOf` 폴백은 새 배열이 더 길 때만 교체한다. `let popSeq = 0;`은 `const pop = $('#pop');` 바로 아래로 올린다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "brief/chart.js:95-98 (`drawCards`)",
+    "issue": "(1) 매수 카드에서 `z.close`가 비어 있고 장중 시세 `q`가 있을 때 `lv = q && close != null && ...`가 거짓이 되어 `now`가 `q[0]` 대신 `undefined`가 된다. (2) 매도 카드(`!buy`)도 `(T || {}).asof`를 먼저 쓰므로 `t10.json`과 `index.json`의 날짜가 어긋나면 다른 기준일로 주봉을 자른다(또 `asof`에 시각이 붙으면 `T[i] < asof`가 당일 주봉을 못 걸러낼 수 있음).",
+    "suggest": "`const hasQ = q && (close == null || Math.abs(q[0] - close) > 1e-6);`, `now = hasQ ? q[0] : close`, `d1 = hasQ ? q[1] : (ix[t] || {}).c`로 고치고, `asof`는 `String((buy ? (T || {}).asof || (C.idx || {}).asof : (C.idx || {}).asof || (T || {}).asof) || '').slice(0, 10)`으로 카드 종류에 맞춘다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "brief/desk.js:182-186 (`B.leaders`)",
+    "issue": "`market_turn.json`(`mt`)의 `below50` 판정과 `chart/data/index.json`(`cix`)의 등락률 `D1`을 날짜 대조 없이 합치므로, 한쪽 파일만 갱신 실패·지연된 날에는 다른 날의 등락률을 붙이거나 '반등 중' 오표시가 날 수 있다. `d1`이 `\"\"`일 때도 `d1 == null`을 통과해 `pct(\"\", 1)`이 호출된다.",
+    "suggest": "`mt.asof`와 `cix.asof`(앞 10자리)가 둘 다 있을 때 같을 경우에만 `D1`을 채우고, 칩 렌더링에서 `d1` 검사를 `d1 == null || d1 === '' || !Number.isFinite(+d1)`로 바꾼다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
