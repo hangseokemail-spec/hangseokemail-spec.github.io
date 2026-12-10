@@ -1,0 +1,78 @@
+{
+ "id": "20261210-so-asks",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-so-asks",
+ "model": "agy",
+ "route": "cli",
+ "note": "gemini-4-carbon-high 안 됨 → agy 기본 모델: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-10T09:27:20+09:00",
+ "finished": "2026-12-10T09:30:46+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지정 꼭지(asks) 연동 구조는 깔끔하지만, digest.sync로 원장에 먼저 들어간 지정 꼭지 카드가 그림자 비교(shadow)에 섞이는 문제와 put_asks에서 quiet_loose 자리가 팝될 때 StopIteration으로 slate가 크래시할 버그를 먼저 고쳐야 합니다. (diff가 tenq/NVDA-FY2027Q3.num.json에서 잘려 tenq_cards.py·tenq_numbers.py·radar/index.html은 검토 대상에서 빠졌습니다.)",
+  "items": [
+   {
+    "where": "core/data/digest.py (sync, L1048-1055) 및 core/brief/tools/brief_select.py (_slate L315, put_asks L183-216)",
+    "issue": "digest.sync가 허브 asks/20*.json 카드를 원장 장부에 미리 넣기 때문에(미래 날짜 상한도 없음), brief_select.py slate 실행 시 지정 꼭지 카드가 이미 일반 입력 cards에 포함되어 들어옵니다. 이 때문에 (1) _slate(..., _inner=True)가 load_asks만 건너뛰고 cards에서 지정 꼭지 카드를 빼지 않아 shadow['old']/shadow['new']에 지정 꼭지가 섞여 final.md 사전등록 규칙('그림자에는 넣지 않음')을 깨고, (2) 본 선정에서도 일반 카드로 먼저 뽑혀 put_asks가 cur is not None으로 넘어가 why='석스님 지정'이 붙지 않으며 asks/<판>.json 수정분이 장부 구버전에 가려집니다. (3) 이틀 이상 앞당겨 만든 asks 파일은 이전 날 판에 일반 카드로 조기 유입됩니다. selftest는 ac를 pool_에 넣지 않아 이 경로를 놓쳤습니다.",
+    "suggest": "brief_select.py _slate 시작부에서 해당 판(또는 asks/ 내 미발행 판)의 지정 꼭지 event_id 집합을 cards와 recent에서 먼저 제거해 그림자·일반 선정 모두에서 분리하고, _inner=False일 때만 put_asks가 asks/<판>.json의 최신 카드를 넣도록 바꿉니다(selftest에 pool_ + [ac] 케이스 추가). digest.py sync에서도 파일명을 re.fullmatch(r'20\\d\\d-\\d\\d-\\d\\d\\.json', name)로 거르고 name[:10] > (now() + dt.timedelta(days=1)).date().isoformat() 같은 상한을 둡니다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/brief_select.py (put_asks, L189-214)",
+    "issue": "had_quiet는 s.get('quiet') or s.get('quiet_loose')를 모두 검사하지만 교체 후보 slots 필터(L193)는 not s.get('quiet')만 제외하고 quiet_loose를 빠뜨렸습니다. 1~3위에 구제 자리가 아닌 자연 선정 quiet_loose 자리가 유일하게 있을 때 same(같은 주인공)이나 slots[-1]로 걸려 pick.pop(j)로 제거되면, L212의 next(i for i, s in enumerate(pick) if s.get('quiet') or s.get('quiet_loose'))가 기본값 없이 호출되어 StopIteration으로 slate가 크래시하고 발행을 막습니다.",
+    "suggest": "L193 slots 필터에 and not s.get('quiet_loose')를 추가하고, L212도 q = next((i for i, s in enumerate(pick) if s.get('quiet') or s.get('quiet_loose')), None) 후 if q is not None:일 때만 이동하도록 방어합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/brief_select.py (put_asks, L193-206)",
+    "issue": "같은 축의 실카드 교체 후보(slots)가 비어 창문 메모로 대체할 때 sum(1 for s in pick if s['off_axis']) > need_off 조건만 봅니다. 지정 꼭지가 축 밖(off=True)이고 축 밖 자리가 정확히 need_off(3개)이며 모두 창문 메모나 quiet인 날에는 창문 메모를 축 밖 지정 꼭지로 바꿔도 off_n이 유지되는데도 3 > 3이 거짓이라 교체하지 못합니다. 그 결과 len(pick) < N_MAX면 총 건수가 1건 늘고, len(pick) >= N_MAX면 삽입을 포기해 직후 check가 실패합니다. 반대로 off=False이고 축 안 자리가 모두 quiet이며 축 밖이 실카드로만 need_off를 초과한 날에도 같은 문제가 납니다.",
+    "suggest": "창문 메모 대체 조건을 if j is None and (off or sum(1 for s in pick if s['off_axis']) > need_off):로 고치고, 그래도 j is None이면 반대 축의 비-quiet·비-ask 실카드(off가 True이거나 off_n > need_off일 때)를 최후 교체 후보로 허용해 N_MAX에서 삽입을 포기하지 않도록 합니다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/brief_select.py (put_asks L193-211, _slate L315)",
+    "issue": "put_asks가 diversify 이후에 실행되면서 축 밖 자리(off=True)나 창문 메모를 뽑아낼 때 rules.sector_check(items)(축 밖 최소 섹터 수) 유지 여부를 확인하지 않습니다. 교체로 빠진 자리가 유일한 섹터였다면 check가 섹터 부족으로 실패해 발행을 막을 수 있습니다.",
+    "suggest": "축 밖 교체 후보 j(또는 창문 메모)를 고를 때 해당 자리를 빼고 cur를 넣어도 rules.sector_check를 통과하는(또는 고유 섹터 수가 줄지 않는) 인덱스를 우선 선택하도록 필터링합니다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/digest.py (sync L1049-1055, selftest L899)",
+    "issue": "selftest에서 asks를 끄려고 sync(repo, asks=\"\")를 넘기는데, sync가 if asks: 없이 glob.glob(os.path.join(asks, '20*.json'))을 호출합니다. os.path.join(\"\", '20*.json')은 현재 작업 디렉터리의 '20*.json'이 되어 CWD에 날짜 JSON이 있으면 엉뚱한 파일을 읽고, asks=None이면 TypeError가 납니다. 또한 L1055에서 예외 메시지를 버리고 type(ex).__name__만 남겨 실패 원인을 알기 어렵고 open(f)를 with 없이 엽니다.",
+    "suggest": "if asks: 가드를 두고, with open(f, encoding='utf-8') as fp:로 읽으며, 예외 기록은 f'asks/{os.path.basename(f)}: {type(ex).__name__}: {ex}'로 남깁니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/brief_select.py (put_asks, L215)",
+    "issue": "cur['ask_file'] = 'core/brief/asks/'가 파일이 아니라 디렉터리 경로로 들어가 있어, 필드명만 보고 파일을 열려는 후속 코드가 그대로 쓸 수 없습니다.",
+    "suggest": "put_asks에 date를 전달해 cur['ask_file'] = f'core/brief/asks/{date}.json'으로 기록합니다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brief_select.py (check L459, main L717-718)",
+    "issue": "main에서 re.search(r'/(20\\d\\d-\\d\\d-\\d\\d)/', os.path.abspath(a.file)) 결과를 check의 ed 인자로 넘기고 check는 ed = ed or (doc or {}).get('ed')로 씁니다. 상위 디렉터리에 다른 날짜가 있는 경로(예: /tmp/2026-12-10/.../slate.json)에서 문서 안 doc['ed']보다 경로 앞쪽 날짜가 우선되어 지정 꼭지 검사가 엉뚱한 날짜로 돌 수 있고, 반대로 파일명이 2026-12-11.json 형태일 때는 끝 슬래시 때문에 매칭되지 않습니다.",
+    "suggest": "우선순위를 명시적 --date > doc.get('ed') > 경로 추론 순으로 바꾸고, 경로 추론은 re.findall(r'(?:^|/)(20\\d\\d-\\d\\d-\\d\\d)(?:/|\\.json$)', os.path.abspath(a.file))의 마지막 값을 사용합니다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/tenq/NVDA-FY2027Q3.ask.json (L26, L31) 및 core/brief/asks/2026-12-11.json (L286, L320)",
+    "issue": "엔비디아-10Q.md와 NVDA-FY2027Q3.card.json에서 직접 고객 집중도 판정을 '풀림'에서 '남음'으로 바꾸고 직전 분기(1곳, 16%) 대비 증가를 추가했는데, ask.json과 asks/2026-12-11.json의 hot.meaning 2문단은 여전히 '먼저 풀린 것이다.' 아래에 '직접 고객들의 매출 비중도 1년 전 61%에서 36%로 낮아졌다'만 적어 같은 파일 안의 concerns[6](tag: '남음')과 내용이 어긋납니다. 또한 pred.horizon이 '8w'인데 ed(2026-12-11)~check.by(2027-01-15)는 5주(35일)입니다.",
+    "suggest": "NVDA-FY2027Q3.ask.json의 hot.meaning 2문단에서 직접 고객 비중 문장을 '풀림' 단락에서 빼거나 직전 분기 대비 증가 사실을 반영해 concerns[6]과 맞추고, pred.horizon이 고정 구간 표기가 아니라면 '5w' 또는 by 날짜를 조정한 뒤 tenq_cards.py --ask를 다시 실행합니다.",
+    "severity": "low",
+    "confidence": 88
+   }
+  ]
+ }
+}
