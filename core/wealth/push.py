@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""자산관리사 알림 보내기 — 웹 푸시(/wealth/ 홈 화면 웹앱) + 텔레그램 직접 (2판 ②, 석스님 12/10 13:14).
+
+  python3 core/wealth/push.py send   --ledger <seoks-ledger> --data /srv/seoks/state/radar-data [--hub <허브>] [--dry]
+      장부 wealth/alerts.jsonl 중 아직 안 보낸 줄(send_at이 지났고 그림자 아님)을 → 구독한 기기 모두에 웹 푸시(본문에 종목 이름까지 —
+      비공개 길) + 텔레그램 한 통(종목·비중 없이 "자산관리사: 강한 알림 1건 — 앱에서"). 보낸 기록은 장부 wealth/turn/push_state.json.
+      404·410 구독은 바로 지우고, 다른 실패가 5번 이어진 구독도 지운다.
+  python3 core/wealth/push.py keygen --data <D>     # VAPID 키(없을 때만 만듦) — 공개 키만 찍음
+  python3 core/wealth/push.py ping   --data <D>     # 구독 기기 모두에 시험 알림 한 통
+
+VAPID 키: 서버 비밀값 WEALTH_VAPID_PRIVATE·WEALTH_VAPID_PUBLIC(base64url)이 있으면 그것, 없으면 서버가 스스로 만들어
+<D>/wealth/push/vapid.json(0640, 서비스 그룹만)에만 둔다 — 석스님 손 0. 공개 키는 <D>/wealth/push/vapid_public.txt
+(레이더 API가 GET /api/wealth/push/key로 내줌). 저장소에는 어떤 키도 쓰지 않는다.
+암호화는 RFC 8291(aes128gcm)·RFC 8292(VAPID) — pywebpush가 있으면 쓰지 않고도 같은 결과, 없어도 venv의 cryptography로 직접.
+iOS(16.4+) 홈 화면 웹앱은 같은 표준(web.push.apple.com) — sub는 https 주소, TTL·Urgency 머리 필수, 받은 푸시마다 알림을 꼭 띄워야 함(sw.js 몫).
+"""
+import argparse, base64, json, os, struct, sys, time, urllib.error, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import wbase as B  # noqa: E402
+
+SUB = 'https://seoks.app/wealth/'
+HOSTS = ('fcm.googleapis.com', 'web.push.apple.com', 'updates.push.services.mozilla.com', 'push.services.mozilla.com',
+         'notify.windows.com', 'push.apple.com')
+MAX_SUBS = 20
+LEVEL_KO = {'strong': '강한 알림', 'mid': '알림', 'info': '소식'}
+
+
+def b64u(b):
+    return base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+
+
+def ub64(s):
+    s = str(s)
+    return base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))
+
+
+# ───────────── 키 ─────────────
+def _ec():
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import serialization
+    return ec, serialization
+
+
+def gen_keys():
+    ec, ser = _ec()
+    k = ec.generate_private_key(ec.SECP256R1())
+    priv = k.private_numbers().private_value.to_bytes(32, 'big')
+    pub = k.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+    return b64u(priv), b64u(pub)
+
+
+def vapid(data, make=True):
+    """→ (priv, pub) base64url. 서버 비밀값이 먼저, 없으면 자료 폴더 파일, 그것도 없으면 만든다."""
+    pv, pb = (os.environ.get('WEALTH_VAPID_PRIVATE') or '').strip(), (os.environ.get('WEALTH_VAPID_PUBLIC') or '').strip()
+    d = os.path.join(data, 'wealth', 'push')
+    os.makedirs(d, exist_ok=True)
+    try:
+        os.chmod(d, 0o2770)   # 서비스(seoks-radar)와 실행기(seoks)가 그룹 seoks-rq로 같이 씀(구독 파일)
+    except OSError:
+        pass
+    if not (pv and pb):
+        j = B.load(os.path.join(d, 'vapid.json'), {}) or {}
+        pv, pb = j.get('private') or '', j.get('public') or ''
+    if not (pv and pb):
+        if not make:
+            return None, None
+        pv, pb = gen_keys()
+        B.write(os.path.join(d, 'vapid.json'), {'private': pv, 'public': pb, 'made': B.stamp(),
+                                                'note': '자산관리사 웹 푸시 VAPID — 서버 안에만. 저장소·편지에 쓰지 않음'}, mode=0o640)
+    pubp = os.path.join(d, 'vapid_public.txt')
+    if not os.path.exists(pubp) or open(pubp).read().strip() != pb:
+        os.makedirs(d, exist_ok=True)
+        with open(pubp + '.tmp', 'w') as f:
+            f.write(pb)
+        try:
+            os.chmod(pubp + '.tmp', 0o664)
+        except OSError:
+            pass
+        os.replace(pubp + '.tmp', pubp)
+    return pv, pb
+
+
+def public_key(data):
+    """레이더 API(GET /api/wealth/push/key)가 부름 — 공개 키만."""
+    try:
+        return open(os.path.join(data, 'wealth', 'push', 'vapid_public.txt')).read().strip() or None
+    except OSError:
+        return None
+
+
+# ───────────── 구독(레이더 API 안에서도 부름) ─────────────
+class Reject(Exception):
+    pass
+
+
+def subs_path(data):
+    d = os.path.join(data, 'wealth', 'push')
+    if not os.path.isdir(d):
+        os.makedirs(d, exist_ok=True)
+        try:
+            os.chmod(d, 0o2770)   # 누가 먼저 만들든 그룹 seoks-rq가 함께 씀
+        except OSError:
+            pass
+    return os.path.join(d, 'subs.json')
+
+
+def check_sub(raw):
+    """POST 본문 → {endpoint, keys:{p256dh,auth}, ua}. 표준 PushSubscription.toJSON() 그대로 받음."""
+    if len(raw) > 4096:
+        raise Reject('너무 큼')
+    try:
+        j = json.loads(raw.decode('utf-8'))
+    except Exception:
+        raise Reject('JSON이 아님')
+    if isinstance(j, dict) and isinstance(j.get('sub'), dict):
+        j = {**j['sub'], 'ua': j.get('ua')}
+    ep = str((j or {}).get('endpoint') or '')
+    u = urllib.parse.urlparse(ep)
+    if u.scheme != 'https' or not u.hostname or not any(u.hostname == h or u.hostname.endswith('.' + h) for h in HOSTS):
+        raise Reject('알림 서버 주소가 아님')
+    k = j.get('keys') or {}
+    try:
+        p, a = ub64(k.get('p256dh') or ''), ub64(k.get('auth') or '')
+    except Exception:
+        raise Reject('키 모양이 틀림')
+    if len(p) != 65 or p[0] != 4 or len(a) < 16:
+        raise Reject('키 모양이 틀림')
+    ua = str(j.get('ua') or '')[:120]
+    return {'endpoint': ep, 'keys': {'p256dh': k['p256dh'], 'auth': k['auth']}, 'ua': ua}
+
+
+def add_sub(data, sub):
+    p = subs_path(data)
+    S = [s for s in (B.load(p, []) or []) if s.get('endpoint') != sub['endpoint']]
+    S.append({**sub, 'at': B.stamp(), 'fails': 0})
+    S = S[-MAX_SUBS:]
+    B.write(p, S)
+    return len(S)
+
+
+def del_sub(data, endpoint):
+    p = subs_path(data)
+    S = B.load(p, []) or []
+    T = [s for s in S if s.get('endpoint') != endpoint]
+    if len(T) != len(S):
+        B.write(p, T)
+    return len(S) - len(T)
+
+
+# ───────────── 암호화·VAPID ─────────────
+def _hkdf(salt, ikm, info, n):
+    import hmac, hashlib
+    prk = hmac.new(salt, ikm, hashlib.sha256).digest()
+    return hmac.new(prk, info + b'\x01', hashlib.sha256).digest()[:n]
+
+
+def encrypt(payload, p256dh, auth, _eph=None, _salt=None):
+    """RFC 8291 aes128gcm — 레코드 하나."""
+    ec, ser = _ec()
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    ua_pub = ub64(p256dh)
+    secret = ub64(auth)
+    eph = _eph or ec.generate_private_key(ec.SECP256R1())
+    as_pub = eph.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+    shared = eph.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), ua_pub))
+    ikm = _hkdf(secret, shared, b'WebPush: info\x00' + ua_pub + as_pub, 32)
+    salt = _salt or os.urandom(16)
+    cek = _hkdf(salt, ikm, b'Content-Encoding: aes128gcm\x00', 16)
+    nonce = _hkdf(salt, ikm, b'Content-Encoding: nonce\x00', 12)
+    ct = AESGCM(cek).encrypt(nonce, payload + b'\x02', None)
+    return salt + struct.pack('!L', 4096) + bytes([len(as_pub)]) + as_pub + ct
+
+
+def decrypt(body, ua_priv, auth):
+    """시험용 — 받는 쪽(브라우저) 계산을 그대로."""
+    ec, ser = _ec()
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt, idlen = body[:16], body[20]
+    as_pub, ct = body[21:21 + idlen], body[21 + idlen:]
+    ua_pub = ua_priv.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+    shared = ua_priv.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), as_pub))
+    ikm = _hkdf(auth, shared, b'WebPush: info\x00' + ua_pub + as_pub, 32)
+    cek = _hkdf(salt, ikm, b'Content-Encoding: aes128gcm\x00', 16)
+    nonce = _hkdf(salt, ikm, b'Content-Encoding: nonce\x00', 12)
+    pt = AESGCM(cek).decrypt(nonce, ct, None)
+    return pt.rstrip(b'\x00')[:-1]
+
+
+def vapid_auth(endpoint, priv, pub, ttl=12 * 3600):
+    ec, ser = _ec()
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+    u = urllib.parse.urlparse(endpoint)
+    head = b64u(json.dumps({'typ': 'JWT', 'alg': 'ES256'}, separators=(',', ':')).encode())
+    claims = b64u(json.dumps({'aud': f'{u.scheme}://{u.netloc}', 'exp': int(time.time()) + ttl, 'sub': SUB},
+                             separators=(',', ':')).encode())
+    k = ec.derive_private_key(int.from_bytes(ub64(priv), 'big'), ec.SECP256R1())
+    r, s = decode_dss_signature(k.sign(f'{head}.{claims}'.encode(), ec.ECDSA(hashes.SHA256())))
+    sig = b64u(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))
+    return f'vapid t={head}.{claims}.{sig}, k={pub}'
+
+
+def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
+    """→ HTTP 상태(201·200 성공, 404·410 구독 사라짐) 또는 0(닿지 못함)."""
+    body = encrypt(json.dumps(payload, ensure_ascii=False).encode('utf-8'), sub['keys']['p256dh'], sub['keys']['auth'])
+    req = urllib.request.Request(sub['endpoint'], data=body, method='POST', headers={
+        'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': str(ttl), 'Urgency': urgency,
+        'Authorization': vapid_auth(sub['endpoint'], priv, pub)})
+    try:
+        with (opener or urllib.request.urlopen)(req, timeout=20) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+# ───────────── 텔레그램(종목·비중 없이) ─────────────
+def tg_text(batch):
+    n = {}
+    for a in batch:
+        n[a.get('level', 'mid')] = n.get(a.get('level', 'mid'), 0) + 1
+    parts = [f'{LEVEL_KO[k]} {n[k]}건' for k in ('strong', 'mid', 'info') if n.get(k)]
+    return f'자산관리사: {" · ".join(parts)} — 앱에서 확인 (seoks.app/wealth/)'
+
+
+def tg_send(text):
+    try:
+        sys.path.insert(0, os.path.join(B.HUB, 'core', 'notify'))
+        import send as N  # noqa
+        r = N.send_direct(text)
+        return r or '없음(비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID)'
+    except Exception as e:  # noqa: BLE001
+        return f'실패 {type(e).__name__}'
+
+
+# ───────────── 보내기 ─────────────
+def payload_of(a):
+    return {'title': a.get('title') or '자산관리사', 'body': a.get('push') or a.get('title') or '', 'tag': a.get('id'),
+            'url': a.get('url') or '/wealth/#alerts', 'level': a.get('level', 'mid')}
+
+
+def due(L, t=None):
+    t = t or B.now()
+    st = B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}
+    sent = st.get('sent') or {}
+    out = []
+    for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')):
+        if a.get('id') in sent or a.get('shadow') or a.get('quiet'):
+            continue
+        if str(a.get('send_at') or '') > t.isoformat(timespec='minutes'):
+            continue
+        if str(a.get('at') or '') < (t - __import__('datetime').timedelta(days=2)).isoformat(timespec='minutes'):
+            continue   # 이틀 넘게 묵은 것은 보내지 않음(밀린 알림 폭탄 막기)
+        out.append(a)
+    return out, st
+
+
+def send(L, data, dry=False, opener=None, tg=None, t=None):
+    batch, st = due(L, t)
+    if not batch:
+        print('자산관리사 알림: 보낼 것 없음')
+        return 0
+    subs = B.load(subs_path(data), []) or []
+    pv, pb = vapid(data) if subs else (None, None)
+    keep, gone, oks = [], 0, 0
+    for s in subs:
+        bad = False
+        for a in batch:
+            code = 201 if dry else send_one(s, payload_of(a), pv, pb, 'high' if a.get('level') == 'strong' else 'normal', opener=opener)
+            if code in (200, 201, 202):
+                oks += 1
+                s['fails'] = 0
+            elif code in (404, 410):
+                bad = True
+                break
+            else:
+                s['fails'] = int(s.get('fails') or 0) + 1
+        if bad or int(s.get('fails') or 0) >= 5:
+            gone += 1
+        else:
+            keep.append(s)
+    if not dry and (gone or subs):
+        B.write(subs_path(data), keep)
+    tgr = '건너뜀(시험)' if dry else (tg or tg_send)(tg_text(batch))
+    sent = st.setdefault('sent', {})
+    for a in batch:
+        sent[a['id']] = {'at': B.stamp(t), 'web': len(keep), 'tg': (tgr or '')[:40]}
+    if len(sent) > 400:   # 오래된 기록 정리
+        for k in sorted(sent, key=lambda k: sent[k]['at'])[:len(sent) - 400]:
+            sent.pop(k)
+    if not dry:
+        B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
+    print(f'자산관리사 알림: {len(batch)}건 · 웹 푸시 성공 {oks}(기기 {len(keep)}, 지운 구독 {gone}) · 텔레그램 {tgr}')
+    return len(batch)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['send', 'keygen', 'ping'])
+    ap.add_argument('--ledger', default='.')
+    ap.add_argument('--data', default='/srv/seoks/state/radar-data')
+    ap.add_argument('--hub', default=B.HUB)
+    ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+    if a.cmd == 'keygen':
+        _, pb = vapid(a.data)
+        print(f'공개 키: {pb}')
+        return
+    if a.cmd == 'ping':
+        pv, pb = vapid(a.data)
+        for s in B.load(subs_path(a.data), []) or []:
+            print(send_one(s, {'title': '자산관리사', 'body': '알림 시험 — 이 알림이 보이면 켜진 거예요', 'url': '/wealth/', 'tag': 'ping'}, pv, pb))
+        return
+    vapid(a.data)   # 키가 없으면 미리 만들어 둠(화면이 구독할 수 있게)
+    send(os.path.abspath(a.ledger), a.data, dry=a.dry)
+
+
+if __name__ == '__main__':
+    main()

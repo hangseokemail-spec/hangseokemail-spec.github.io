@@ -13,6 +13,7 @@
   GET/POST /radar/opt {"key"?, "model"?, "clear_key"?} (잠금 풀린 기기만) → 설정 금고: Claude API 키·풀이 모델을 서버에 하나만 둔다
        (12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게"). 값은 <state>/radar_opt.json(0600, 서비스만)
        에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
+  (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint}
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
   (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
@@ -48,6 +49,14 @@ try:
 except Exception as _e:  # 없으면 /api/wealth만 503, 레이더는 그대로
     print(f'[qa_api] 자산관리사 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     WEALTH = None
+# 자산관리사 웹 푸시 구독(12/10 2판 ② — core/wealth/push.py) · GET /wealth/push/key · POST /wealth/push/subscribe|unsubscribe
+try:
+    _sp2 = _ilu.spec_from_file_location('wealth_push', os.path.join(HUB, 'core', 'wealth', 'push.py'))
+    WPUSH = _ilu.module_from_spec(_sp2)
+    _sp2.loader.exec_module(WPUSH)
+except Exception as _e:
+    print(f'[qa_api] 자산관리사 푸시 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    WPUSH = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
@@ -548,6 +557,27 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             got = WEALTH.put_pending(store.L, rec)
             return self._send(202, {'ok': True, 'scopes': got})
 
+        def _push_post(self, off):
+            """POST /api/wealth/push/subscribe|unsubscribe — 브라우저 PushSubscription.toJSON() 그대로. 구독은 자료 폴더 wealth/push/subs.json."""
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            if WPUSH is None:
+                return self._send(503, {'ok': False, 'error': '알림 코드가 아직 없음'})
+            n = int(self.headers.get('Content-Length') or 0)
+            if n > 4096:
+                return self._send(413, {'ok': False, 'error': '너무 큼'})
+            raw = self.rfile.read(n)
+            try:
+                if off:
+                    ep = str((json.loads(raw.decode('utf-8') or '{}') or {}).get('endpoint') or '')
+                    return self._send(200, {'ok': True, 'removed': WPUSH.del_sub(store.L, ep)})
+                sub = WPUSH.check_sub(raw)
+            except WPUSH.Reject as e:
+                return self._send(400, {'ok': False, 'error': str(e)})
+            except Exception:
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            return self._send(200, {'ok': True, 'devices': WPUSH.add_sub(store.L, sub)})
+
         def _opt_post(self):
             if gate is None or not self._authed():
                 return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})
@@ -590,6 +620,10 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             u = urllib.parse.urlparse(self.path)
             if u.path.rstrip('/').endswith('/wealth/weights'):
                 return self._wealth_post()
+            if u.path.rstrip('/').endswith('/wealth/push/subscribe'):
+                return self._push_post(False)
+            if u.path.rstrip('/').endswith('/wealth/push/unsubscribe'):
+                return self._push_post(True)
             if u.path.rstrip('/').endswith('/radar/opt'):
                 return self._opt_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
@@ -623,6 +657,9 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})
                 return self._send(200, vault.view())
+            if path.endswith('/wealth/push/key'):   # 웹 푸시 공개 키(VAPID public — 비밀 아님, push.py가 서버에서 만듦)
+                k = WPUSH.public_key(store.L) if WPUSH else None
+                return self._send(200 if k else 503, {'ok': bool(k), 'key': k} if k else {'ok': False, 'error': '알림 키가 아직 없음'})
             if path.endswith('/wealth/feed'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})

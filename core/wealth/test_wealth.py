@@ -205,7 +205,9 @@ def main():
         t_load(tmp)
         t_run(tmp, hub)
         t_http(tmp)
-    print(f'통과 {N}')
+        import test_alerts   # 2판 ② 알림·방아쇠·성적표·웹 푸시(12/10)
+        add = test_alerts.run(tmp)
+    print(f'통과 {N + add}')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""자산관리사 2판 ② 시험 — 알림·방아쇠·성적표·웹 푸시 (가짜 종목 AAA·BBB·CCC만, 가짜 시세).
+
+  python3 core/wealth/test_alerts.py      # 혼자 돌리기 — '통과 N'
+test_wealth.py main()이 끝에 run(tmp)을 부른다.
+"""
+import datetime as dt, hashlib, hmac, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+import wbase as B  # noqa: E402
+import turn_alert as T  # noqa: E402
+import triggers as G  # noqa: E402
+import push as PU  # noqa: E402
+import scoreboard as SB  # noqa: E402
+import turn_backtest as BT  # noqa: E402
+
+N = 0
+KST = B.KST
+
+
+def ok(cond, what):
+    global N
+    if not cond:
+        raise SystemExit(f'실패: {what}')
+    N += 1
+
+
+def days(n, end=dt.date(2026, 12, 9)):
+    out, d = [], end
+    while len(out) < n:
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d -= dt.timedelta(days=1)
+    return out[::-1]
+
+
+def bars(closes, vols=None, end=dt.date(2026, 12, 9)):
+    ds = days(len(closes), end)
+    return [{'date': d, 'close': float(c), 'adjclose': float(c), 'volume': (vols[i] if vols else 1000)} for i, (d, c) in enumerate(zip(ds, closes))]
+
+
+def fake_hub(h):
+    for d in ('core/b/inbox/done', 'core/signal/hq/inbox', 'core/thesis', 'core/data', 'stock/data', 'chart/data'):
+        os.makedirs(os.path.join(h, d), exist_ok=True)
+    json.dump({'ai': {'watch': ['CCC']}, 'semi': {'watch': ['AAA']}, 'cyber': {'watch': []}}, open(os.path.join(h, 'core/thesis/axes.json'), 'w'))
+    json.dump({'axes': {'semi': {'expect': '멀음', 'touched': 0, 'made': '2026-12-10T06:52+09:00'}, 'ai': {'expect': '멀음', 'touched': 0}}},
+              open(os.path.join(h, 'core/thesis/status.json'), 'w'))
+    json.dump({'items': [{'k': 'BBB', 't': 'etf', 'g': '', 'n': '가짜 지수'}, {'k': 'AAA', 't': 'stock', 'g': '반도체', 'n': '가짜'}]},
+              open(os.path.join(h, 'stock/data/universe.json'), 'w'))
+    json.dump({'top': {'위험': {'n': 123, 'up20': 69.9, 'avg20': 1.74, 'dd5': 25.2}}, 'all': {'dd5': 16.8}}, open(os.path.join(h, 'chart/data/turn_stats.json'), 'w'))
+    json.dump({'data': {'AAA': {'eps_trend': {'0y': {'current': 9.0, '30daysAgo': 10.0}}}}}, open(os.path.join(h, 'core/data/yf_est.json'), 'w'))
+
+
+def fake_ledger(L):
+    os.makedirs(os.path.join(L, 'wealth', 'db'), exist_ok=True)
+    json.dump({'accounts': {'acc1': {'rows': [{'ticker': 'AAA', 'qty': 10}, {'ticker': 'BBB', 'qty': 5}, {'ticker': 'CASH_USD', 'qty': 1}]},
+                            'acc2': {'rows': [{'ticker': 'CCC', 'qty': 3}]}}}, open(os.path.join(L, 'wealth/db/holdings.json'), 'w'))
+    json.dump({'accounts': {'acc1': {'name': '가짜 계좌1'}, 'acc2': {'name': '가짜 계좌2'}}}, open(os.path.join(L, 'wealth/db/accounts.json'), 'w'))
+
+
+def no_ticker_in_public(hub, what):
+    for root, _, fs in os.walk(os.path.join(hub, 'core')):
+        for f in fs:
+            if f.endswith('.md'):
+                s = open(os.path.join(root, f), encoding='utf-8').read()
+                ok(not any(t in s for t in ('AAA', 'BBB', 'CCC')), f'{what}: 공개 일감에 티커 없음 ({f})')
+
+
+# ───────────── 신호 ─────────────
+def t_signals(hub):
+    th = T.thresholds('/nonexistent')
+    today = dt.date(2026, 12, 9)
+    st = {}
+    R, M = T.evaluate({'a50': 15, 'vix': 32}, {}, st, th, today, hub)
+    ok([r['level'] for r in R if r['kind'] == 'bottom'] == ['mid'], '바닥 공포 → 중(팔지 마세요)')
+    ok('팔지 마세요' in R[0]['title'] and '과거' in R[0]['push'] and '할 일' in R[0]['push'] and '안 하면' in R[0]['push'], '문구 틀(무엇·왜·과거·할 일·안 하면)')
+    R, _ = T.evaluate({'a50': 25, 'vix': 26}, {}, st, th, today + dt.timedelta(days=1), hub)
+    ok(not R and st['sig']['bottom_fear']['on'], '켜짐 뒤 중간 값 → 그대로 켜짐(꺼짐 문턱 다름)')
+    T.evaluate({'a50': 31, 'vix': 23}, {}, st, th, today + dt.timedelta(days=2), hub)
+    ok(not st['sig']['bottom_fear']['on'], '꺼짐 문턱 넘으면 꺼짐')
+    R, _ = T.evaluate({'a50': 19, 'vix': 20}, {}, st, th, today + dt.timedelta(days=3), hub)
+    ok(len(R) == 1 and R[0]['level'] == 'mid', '다시 켜지면 다시 울림')
+    # 바닥 강: 공포 최근 + FTD + 50일선 회복 + VIX 꺾임
+    c = [100 - i * 0.5 for i in range(60)] + [70, 69, 68.5, 69, 70.5, 73, 78, 84, 90]
+    v = [1000] * len(c)
+    v[-3] = 5000
+    st2 = {'sig': {'bottom_fear': {'on': True, 'since': '2026-12-01', 'last_fear': '2026-12-08'}}}
+    R, M = T.evaluate({'a50': 25, 'vix': 27, 'vix_hist': [40] + [30] * 19, 'spy_bars': bars(c, v)}, {}, st2, th, today, hub)
+    ok(M['turn_n'] == 3, f'돌아섬 조건 셋(FTD·50일선·VIX 꺾임) {M["turn_parts"]}')
+    ok(any(r['level'] == 'strong' and r['kind'] == 'bottom' and '사세요' in r['title'] for r in R), '바닥 돌아섬 → 강(사세요)')
+    # 꼭지 중 + 강(그림자)
+    held = {'AAA': {'axes': ['semi'], 'accts': ['acc1'], 'cls': 'stock', 'style': 'cyc', 'bars': []}}
+    R, _ = T.evaluate({'top_score': 65, 'top_band': '위험', 'gap200': {'semi': 45}}, held, {}, th, today, hub, {'acc1': '가짜 계좌1'})
+    top = [r for r in R if r['kind'] == 'top']
+    ok(any(r['level'] == 'mid' and '더 사지' in r['title'] for r in top), '꼭지 중 → 더 사지 마세요')
+    s = [r for r in top if r['level'] == 'strong']
+    ok(s and s[0]['shadow'] and '가짜 계좌1' in s[0]['push'] and '기준 비중을 넘은' in s[0]['push'], '꼭지 강 → 그림자 + 계좌·넘은 몫')
+    ok('69.9' in top[0]['push'] or '70%' in top[0]['push'], '꼭지 문구에 되짚기 숫자(turn_stats)')
+    R, _ = T.evaluate({'top_score': 65, 'gap200': {'semi': 45}}, held, {}, th, dt.date(2027, 1, 12), hub)
+    ok(any(r['level'] == 'strong' and not r['shadow'] for r in R if r['kind'] == 'top'), '한 달 뒤엔 그림자 풀림')
+    # 내 종목: 가격만 → 중, 가격+숫자 → 강+표결
+    up = [100 + i * 0.3 for i in range(300)]
+    drop = up + [up[-1] * (1 - 0.02 * k) for k in range(1, 26)]
+    h = {'AAA': {'axes': ['semi'], 'accts': ['acc1'], 'cls': 'stock', 'style': 'comp', 'bars': bars(drop), 'eps_chg': None}}
+    R, _ = T.evaluate({}, h, {}, th, today, hub)
+    ok(len(R) == 1 and R[0]['level'] == 'mid' and '부검' in R[0]['push'] and not R[0]['vote'], '내 종목 가격만 → 중(추가 매수 멈춤 + 부검 3문)')
+    h['AAA']['eps_chg'] = -6.0
+    R, _ = T.evaluate({}, h, {}, th, today, hub)
+    ok(len(R) == 1 and R[0]['level'] == 'strong' and R[0]['vote'], '가격 + EPS 하향(P+F2) → 강 + 표결')
+    h['AAA'].update(eps_chg=-4.0, style='cyc')
+    R, _ = T.evaluate({}, h, {}, th, today, hub)
+    ok(R and R[0]['level'] == 'mid', '경기형은 EPS 문턱이 더 깊음(−4%는 복리형만 강)')
+    h['AAA'].update(cls='etf')
+    R, _ = T.evaluate({}, h, {}, th, today, hub)
+    ok(not R, 'ETF는 내 종목 신호에서 뺌')
+
+
+def t_caps():
+    th = T.TH
+    d = dt.date(2026, 12, 9)
+    st = {'sent': [{'day': '2026-12-09', 'level': 'strong', 'kind': 'top', 'target': 'x'}]}
+    ok(not T.cap_check(st, 'bottom', 'y', 'strong', d, th)[0], '강 하루 1통')
+    ok(T.cap_check(st, 'bottom', 'y', 'mid', d, th)[0], '중은 하루 상한 밖')
+    st = {'sent': [{'day': f'2026-12-0{k}', 'level': 'strong', 'kind': 'top', 'target': f't{k}'} for k in (7, 8)] +
+          [{'day': '2026-12-08', 'level': 'strong', 'kind': 'top', 'target': 't9'}]}
+    ok(T.cap_check(st, 'bottom', 'y', 'strong', d, th)[1] == '강 주 3통', '강 주 3통')
+    st = {'sent': [{'day': '2026-11-30', 'level': 'mid', 'kind': 'bottom', 'target': 'market:fear'}]}
+    ok(T.cap_check(st, 'bottom', 'market:fear', 'mid', d, th)[1].startswith('같은 대상'), '같은 대상 10거래일 쉼')
+    ok(T.cap_check(st, 'bottom', 'market:fear', 'mid', dt.date(2026, 12, 15), th)[0], '10거래일 지나면 다시')
+    st = {'sent': [{'day': f'2026-12-0{k}', 'level': 'mid', 'kind': 'stock', 'target': f'stock:Z{k}'} for k in range(1, 5)]}
+    ok(T.cap_check(st, 'stock', 'stock:Q', 'mid', d, th)[1] == '종목 경보 월 4회', '종목 경보 월 4')
+    st = {'sent': [{'day': '2026-12-09', 'level': 'strong', 'kind': 'pledge', 'target': 'pledge:Q'}] * 5}
+    ok(T.cap_check(st, 'pledge', 'pledge:Q', 'strong', d, th)[0], '약정 알림은 상한 밖')
+
+
+def t_run(tmp, hub):
+    L = os.path.join(tmp, 'ledger')
+    fake_ledger(L)
+    up = [100 + i * 0.3 for i in range(300)]
+    drop = up + [up[-1] * (1 - 0.02 * k) for k in range(1, 26)]
+    keep = T.gather
+    T.gather = lambda L_, hub_, H, today: ({'a50': 15, 'vix': 31, 'top_score': 65, 'top_band': '위험', 'gap200': {'semi': 45}}, {'AAA': bars(drop)})
+    try:
+        t0 = dt.datetime(2026, 12, 9, 7, 55, tzinfo=KST)
+        T.run(L, hub, t=t0)
+        A = B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))
+        LOG = B.read_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'))
+        ok(all(a['send_at'] == '2026-12-09T08:00+09:00' for a in A), '07:55 계산 → 08:00 보내기')
+        ok(any(r['shadow'] and not r['sent'] for r in LOG), '그림자는 기록만(log.jsonl)')
+        ok(not any(a['level'] == 'strong' and a['kind'] == 'top' for a in A), '그림자는 알림 줄에 안 쌓임')
+        st = [a for a in A if a['kind'] == 'stock']
+        ok(st and st[0]['level'] == 'strong', '내 종목 P+F2 강이 알림 줄에')
+        ok(os.listdir(os.path.join(L, 'wealth', 'turn', 'vote_req')), '표결 요청이 비공개 장부에(티커)')
+        ok(any('표결' in f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox'))), '표결 일감이 B inbox에')
+        no_ticker_in_public(hub, '신호')
+        n = len(A)
+        T.run(L, hub, t=t0 + dt.timedelta(days=1))
+        ok(len(B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))) == n, '다음 날 같은 상태 → 다시 안 울림(켜짐 유지)')
+    finally:
+        T.gather = keep
+    return L
+
+
+# ───────────── 방아쇠 ─────────────
+def t_triggers(tmp, hub):
+    L = os.path.join(tmp, 'ledger_t')
+    fake_ledger(L)
+    cal = {'cols': ['date', 'symbol', 'hour'], 'rows': [['2026-12-10', 'AAA', 'amc'], ['2026-12-10', 'ZZZ', 'amc']]}
+    json.dump(cal, open(os.path.join(hub, 'core/data/earnings_cal.json'), 'w'))
+    keep = G.last_session
+    G.last_session = lambda hub_, t: dt.date(2026, 12, 8)
+    try:
+        G.run(L, hub, t=dt.datetime(2026, 12, 9, 10, 0, tzinfo=KST))
+        ib = os.listdir(os.path.join(hub, 'core/b/inbox'))
+        ok(any('실적미리적기' in f for f in ib), '실적 D-1 → 미리 적기 일감')
+        ok(not any('실적표결' in f for f in ib), 'D+1 종가 전엔 표결 없음')
+        G.run(L, hub, t=dt.datetime(2026, 12, 10, 9, 0, tzinfo=KST))
+        A = B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl'))
+        e = [a for a in A if a['kind'] == 'earn']
+        ok(len(e) == 1 and e[0]['send_at'] == '2026-12-10T21:00+09:00' and '새벽' in e[0]['title'], '발표 날 21:00 알림(한국 새벽 발표)')
+        G.last_session = lambda hub_, t: dt.date(2026, 12, 11)
+        G.run(L, hub, t=dt.datetime(2026, 12, 12, 7, 0, tzinfo=KST))
+        ib = os.listdir(os.path.join(hub, 'core/b/inbox'))
+        ok(sum('실적표결' in f for f in ib) == 1, 'D+1 미국 종가 뒤 → 표결 일감 한 번')
+        G.run(L, hub, t=dt.datetime(2026, 12, 12, 7, 30, tzinfo=KST))
+        ok(sum('실적표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))) == 1, '30분 뒤 다시 돌아도 한 번만')
+        # 약정
+        os.makedirs(os.path.join(L, 'wealth/why'))
+        sent = '메모리 값이 두 달 연속 내리면 판다'
+        json.dump({'ticker': 'AAA', 'status': '확정', 'confirmed': '2026-12-10', 'sentence': sent,
+                   'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 5}]}, open(os.path.join(L, 'wealth/why/AAA.json'), 'w'))
+        json.dump({'ticker': 'CCC', 'status': '초안', 'sentence': '초안 문장', 'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 0}]},
+                  open(os.path.join(L, 'wealth/why/CCC.json'), 'w'))
+        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 0, tzinfo=KST))
+        P = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']
+        ok(len(P) == 1 and f'“{sent}”' in P[0]['push'] and '12월 10일에 적으신 조건이 왔습니다' in P[0]['push'], '약정 조건 → 확정 문장 그대로 인용')
+        ok(any('약정표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))), '약정 → 표결 일감')
+        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 30, tzinfo=KST))
+        ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']) == 1, '약정 알림은 조건마다 한 번, 초안은 안 울림')
+        # 표결 2표 → 즉시, 풀림 40%
+        os.makedirs(os.path.join(L, 'wealth/votes'))
+        vp = os.path.join(L, 'wealth/votes/AAA.json')
+        json.dump({'ticker': 'AAA', 'at': '2026-12-12T09:00', 'alt': 'AAA를 빼고 지수 ETF', 'votes': [
+            {'who': 'f', 'hold': False, 'prob': 70}, {'who': 't', 'hold': False, 'prob': 60}, {'who': 'c', 'hold': True, 'prob': 30}]}, open(vp, 'w'))
+        t1 = dt.datetime(2026, 12, 12, 9, 10, tzinfo=KST)
+        G.run(L, hub, t=t1)
+        V = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'vote']
+        ok(len(V) == 1 and V[0]['level'] == 'strong' and V[0]['send_at'] == B.stamp(t1) and '대안' in V[0]['push'], '보유 안 함 2표 → 즉시 강 + 대안')
+        json.dump({'ticker': 'AAA', 'at': '2026-12-13T09:00', 'votes': [
+            {'hold': False, 'prob': 55}, {'hold': True, 'prob': 30}, {'hold': True, 'prob': 20}]}, open(vp, 'w'))
+        G.run(L, hub, t=t1 + dt.timedelta(days=1))
+        ok(not B.load(os.path.join(L, 'wealth/turn/trig_state.json'))['votes']['AAA']['on'], '평균 40% 아래 → 풀림')
+        json.dump({'ticker': 'AAA', 'at': '2026-12-14T09:00', 'votes': [
+            {'hold': False, 'prob': 80}, {'hold': False, 'prob': 75}, {'hold': False, 'prob': 60}]}, open(vp, 'w'))
+        G.run(L, hub, t=t1 + dt.timedelta(days=2))
+        ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'vote']) == 2, '풀린 뒤 다시 2표 → 다시 알림')
+        ok(any('판단90일' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))), '판단 없음/90일 → 조용히 판단 요청')
+        no_ticker_in_public(hub, '방아쇠')
+    finally:
+        G.last_session = keep
+    return L
+
+
+# ───────────── 웹 푸시 ─────────────
+def t_push(tmp, L):
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import serialization as ser, hashes
+    from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+    ua = ec.generate_private_key(ec.SECP256R1())
+    auth = os.urandom(16)
+    pub = ua.public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+    msg = '{"title":"가짜 AAA 알림"}'.encode()
+    body = PU.encrypt(msg, PU.b64u(pub), PU.b64u(auth))
+    ok(PU.decrypt(body, ua, auth) == msg, 'aes128gcm 암호화 → 받는 쪽 풀기 같음(RFC 8291)')
+    ok(body[16:20] == b'\x00\x00\x10\x00' and body[20] == 65, '머리(rs 4096·키 65바이트)')
+    D = os.path.join(tmp, 'data')
+    pv, pb = PU.vapid(D)
+    ok(PU.public_key(D) == pb and len(PU.ub64(pb)) == 65, 'VAPID 키 스스로 만듦·공개 키 파일')
+    ok(oct(os.stat(os.path.join(D, 'wealth/push/vapid.json')).st_mode)[-3:] == '640', '비밀 키 파일 0640')
+    ok(PU.vapid(D) == (pv, pb), '두 번째는 같은 키(다시 안 만듦)')
+    h = PU.vapid_auth('https://web.push.apple.com/abc', pv, pb)
+    jwt = h.split('t=')[1].split(',')[0]
+    hd, cl, sg = jwt.split('.')
+    claims = json.loads(PU.ub64(cl))
+    ok(claims['aud'] == 'https://web.push.apple.com' and claims['sub'].startswith('https://'), 'VAPID aud·sub(https — iOS 받음)')
+    raw = PU.ub64(sg)
+    k = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), PU.ub64(pb))
+    k.verify(encode_dss_signature(int.from_bytes(raw[:32], 'big'), int.from_bytes(raw[32:], 'big')), f'{hd}.{cl}'.encode(), ec.ECDSA(hashes.SHA256()))
+    ok(True, 'VAPID 서명 검증')
+    for bad in ({'endpoint': 'https://evil.example.com/x', 'keys': {'p256dh': PU.b64u(pub), 'auth': PU.b64u(auth)}},
+                {'endpoint': 'http://fcm.googleapis.com/x', 'keys': {'p256dh': PU.b64u(pub), 'auth': PU.b64u(auth)}},
+                {'endpoint': 'https://fcm.googleapis.com/x', 'keys': {'p256dh': 'AAAA', 'auth': PU.b64u(auth)}}):
+        try:
+            PU.check_sub(json.dumps(bad).encode())
+            ok(False, '나쁜 구독 거절')
+        except PU.Reject:
+            ok(True, '나쁜 구독 거절')
+    good = lambda ep: PU.check_sub(json.dumps({'endpoint': ep, 'keys': {'p256dh': PU.b64u(pub), 'auth': PU.b64u(auth)}}).encode())  # noqa: E731
+    PU.add_sub(D, good('https://web.push.apple.com/ok'))
+    PU.add_sub(D, good('https://fcm.googleapis.com/gone'))
+    PU.add_sub(D, good('https://updates.push.services.mozilla.com/flaky'))
+    S = B.load(PU.subs_path(D))
+    S[2]['fails'] = 4
+    B.write(PU.subs_path(D), S)
+
+    class R:
+        def __init__(s, c):
+            s.status = c
+
+        def __enter__(s):
+            return s
+
+        def __exit__(s, *a):
+            return False
+    got = []
+
+    def opener(req, timeout=0):
+        got.append(req)
+        if 'gone' in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 410, 'gone', {}, None)
+        if 'flaky' in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 500, 'x', {}, None)
+        return R(201)
+    tgs = []
+    T0 = dt.datetime(2026, 12, 10, 8, 5, tzinfo=KST)
+    before = len(PU.due(L, T0)[0])
+    ok(before >= 1, f'보낼 알림이 있음({before})')
+    n = PU.send(L, D, opener=opener, tg=lambda s: tgs.append(s) or 'ok (가짜)', t=T0)
+    ok(n == before, '안 보낸 알림 모두 보냄')
+    ok(got[0].headers.get('Content-encoding') == 'aes128gcm' and got[0].headers.get('Ttl') and got[0].headers.get('Urgency'), '머리 aes128gcm·TTL·Urgency(iOS 필수)')
+    left = [s['endpoint'] for s in B.load(PU.subs_path(D))]
+    ok(left == ['https://web.push.apple.com/ok'], f'410 구독·5번 실패 구독 자동 정리 ({len(left)})')
+    ok(len(tgs) == 1 and not any(t in tgs[0] for t in ('AAA', 'BBB', 'CCC')) and '자산관리사' in tgs[0], '텔레그램 한 통·종목 없음')
+    ok(PU.send(L, D, opener=opener, tg=lambda s: 'x', t=T0) == 0, '보낸 것은 다시 안 보냄')
+    sh = [a for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')) if a.get('shadow')]
+    ok(not sh, '그림자는 보내기 줄에 없음')
+    return D
+
+
+def t_http(tmp):
+    import test_wealth as TW
+    D, st = os.path.join(tmp, 'svc2'), os.path.join(tmp, 'svc2_state')
+    os.makedirs(D)
+    port = TW.free_port()
+    p = subprocess.Popen([sys.executable, os.path.join(HUB, 'core', 'radar', 'qa_api.py'), '--ledger', D, '--port', str(port), '--state', st, '--gate'],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env={**os.environ, 'ANTHROPIC_API_KEY': ''})
+    base = f'http://127.0.0.1:{port}/api'
+    try:
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(base + '/radar/health', timeout=1)
+                break
+            except Exception:
+                time.sleep(0.1)
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives import serialization as ser
+        pub = ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(ser.Encoding.X962, ser.PublicFormat.UncompressedPoint)
+        sub = json.dumps({'endpoint': 'https://web.push.apple.com/zz', 'keys': {'p256dh': PU.b64u(pub), 'auth': PU.b64u(os.urandom(16))}}).encode()
+        c, _, _ = TW.req(base + '/wealth/push/subscribe', sub)
+        ok(c == 401, f'쿠키 없이 구독 → 401 ({c})')
+        exp = str(int(time.time()) + 3600)
+        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
+        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        c, _, _ = TW.req(base + '/wealth/push/key', cookie=ck)
+        ok(c == 503, f'키 만들기 전 → 503 ({c})')
+        PU.vapid(D)
+        c, j, _ = TW.req(base + '/wealth/push/key', cookie=ck)
+        ok(c == 200 and j['key'] == PU.public_key(D), '공개 키 GET')
+        c, j, _ = TW.req(base + '/wealth/push/subscribe', sub, cookie=ck)
+        ok(c == 200 and j['devices'] == 1, f'구독 → 200 ({c})')
+        c, _, _ = TW.req(base + '/wealth/push/subscribe', b'{"endpoint":"https://evil.example/x"}', cookie=ck)
+        ok(c == 400, f'엉뚱한 주소 구독 → 400 ({c})')
+        c, j, _ = TW.req(base + '/wealth/push/unsubscribe', b'{"endpoint":"https://web.push.apple.com/zz"}', cookie=ck)
+        ok(c == 200 and j['removed'] == 1 and B.load(PU.subs_path(D)) == [], '구독 풀기')
+    finally:
+        p.terminate()
+        p.wait(5)
+
+
+# ───────────── 성적표·되짚기 ─────────────
+def t_score(tmp):
+    spy = bars([100 + i * 0.1 for i in range(120)], end=dt.date(2026, 12, 9))
+    aaa = bars([100 - i * 0.2 for i in range(120)], end=dt.date(2026, 12, 9))
+    bbb = bars([100 + i * 0.3 for i in range(120)], end=dt.date(2026, 12, 9))
+    d0 = spy[0]['date']
+    items = [{'group': 'market_bottom', 'day': d0}, {'group': 'market_top', 'day': d0},
+             {'group': 'stock_alert', 'day': d0, 'ticker': 'AAA', 'dir': 'sell'},
+             {'group': 'judgment', 'day': d0, 'ticker': 'BBB', 'dir': 'buy'},
+             {'group': 'alternative', 'day': d0, 'out': ['AAA'], 'in': ['BBB']},
+             {'group': 'stock_alert', 'day': spy[-5]['date'], 'ticker': 'AAA', 'dir': 'sell'}]
+    sc = SB.score(items, {'SPY': spy, 'AAA': aaa, 'BBB': bbb})
+    ok(sc[0]['h'][20] is True and sc[1]['h'][20] is False, '바닥 20일 적중·꼭지 흔들림 없음')
+    ok(sc[2]['h'][21] and sc[2]['edge'][21] > 0, '종목 알림: 따랐다면(SPY) > 그대로')
+    ok(sc[3]['h'][63] is True, '판단 더 산다 → SPY보다 나음')
+    ok(sc[4]['h'][63] is True and sc[4]['h'][252] is None, '대안 3개월 채점·12개월은 아직')
+    ok(sc[5]['h'][21] is None, '아직 안 지난 것은 채점 안 함')
+    S = SB.summarize(sc, dt.datetime(2026, 12, 10, tzinfo=KST))
+    ok(S['ref'] and '참고' in S['line'] and '맞음' in S['line'], '30건 전 → 참고 표시·한 줄')
+    L = os.path.join(tmp, 'ledger_s')
+    fake_ledger(L)
+    os.makedirs(os.path.join(L, 'wealth/judgments/acc1'))
+    json.dump({'stocks': [{'ticker': 'AAA', 'me': '뺀다'}], 'alternatives': [{'name': '바벨', 'out': ['AAA'], 'in': ['BBB']}]},
+              open(os.path.join(L, 'wealth/judgments/acc1/20261201-0900.json'), 'w'))
+    it = SB.items_from(L)
+    ok(any(x['group'] == 'judgment' for x in it) and any(x['group'] == 'alternative' for x in it), '장부 판단·대안을 항목으로')
+
+
+def t_backtest(tmp):
+    import random
+    random.seed(7)
+    n = 900
+    c, v, x = [], [], 100.0
+    for i in range(n):
+        if 400 <= i < 430:
+            x *= 0.985
+        elif 430 <= i < 470:
+            x *= 1.012
+        else:
+            x *= 1 + random.uniform(-0.008, 0.009)
+        c.append(x)
+        v.append(36 if 415 <= i < 432 else 16 + random.uniform(-2, 2))
+    vol = [1000 + (4000 if i in (436, 437) else 0) for i in range(n)]
+    B_ = {'SPY': bars(c, vol), 'QQQ': bars([y * 1.1 for y in c]), '^VIX': bars(v)}
+    L = os.path.join(tmp, 'ledger_b')
+    doc = BT.run(L, HUB, bars=B_)
+    ok(doc and doc['stats']['bottom_fear']['n'] >= 1, '되짚기: VIX 30 돌파 찾음')
+    ok(os.path.exists(os.path.join(L, 'wealth/turn/thresholds.json')), '문턱 파일 thresholds.json')
+    th = T.thresholds(L)
+    ok(th['_stats'].get('bottom_fear') and th['turn_need'] in (2, 3), 'turn_alert가 되짚기 파일을 읽음')
+
+
+def run(tmp):
+    hub = os.path.join(tmp, 'hub2')
+    fake_hub(hub)
+    t_signals(hub)
+    t_caps()
+    L = t_run(tmp, hub)
+    t_triggers(tmp, hub)
+    t_push(tmp, L)
+    t_http(tmp)
+    t_score(tmp)
+    t_backtest(tmp)
+    return N
+
+
+if __name__ == '__main__':
+    import urllib.error  # noqa: F401
+    with tempfile.TemporaryDirectory() as d:
+        print(f'통과 {run(d)}')

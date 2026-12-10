@@ -8297,6 +8297,187 @@
    "note": "O-hq-점선면(12/9 B 일감 '비중 서버로 간단히', 석스님 12/8 20:06 \"비중은 그냥 서버로 넘겨도 되\"): ① 자산관리사 화면이 POST /api/wealth/weights로 보낸 비중(레이더 API가 자료 폴더 wealth/in/pending.json에 둠) → 비공개 장부 wealth/weights/latest.json·<해-W주>.json(같은 비중이면 안 씀, 전략실이 더 늦게 고친 장부는 안 덮음) ② latest.json 채점(미국 계좌·가족 전체 따로 — 반도체 3분의 1 이상·상품 하나 25% 이하·개별주 하나 20% 이하) → wealth/score.json ③ 판단 재료 wealth/feed.json(채점 문장·보유 종목 경보·논리 카드 상태·방어 단계·일정 wealth/schedule.json) → 자료 폴더로 복사해 GET /api/wealth/feed. 토큰 0, 금액 없음, 출력에 종목·비중 안 찍음. 공개 허브에는 아무 숫자도 안 씀"
   },
   {
+   "name": "wealth-turn",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "55 7 * * 2-6"
+   ],
+   "late_ok_min": 20,
+   "cmd": [
+    "python3 core/wealth/turn_alert.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --send-at 08:00"
+   ],
+   "timeout_min": 6,
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "자산관리사 종목 표결 일감(서버 wealth-turn) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/alerts.jsonl",
+      "wealth/turn"
+     ],
+     "message": "자산관리사 꼭지·바닥·내 종목 신호 {kst_date} {kst_hm}(서버 wealth-turn)"
+    }
+   ],
+   "where_why": "공동 시세 풀(/srv/seoks/data/prices)·비공개 장부 보유를 읽음",
+   "mem_mb": 120,
+   "mem_src": "추정(보유 종목·축 ETF 일봉 2년)",
+   "note": "자산관리사 2판 ②(석스님 12/10 13:14 \"겁내지 말고 사세요.. 너무 취하지 말고 파세요\"): JUDGE.md 6절 — 바닥 공포(중 팔지 마세요)/돌아섬(강 사세요)·꼭지 중(더 사지 마세요)/강(넘은 몫만 지수 ETF로, 2027-01-10까지 그림자)·내 종목 가격만(추가 매수 멈춤+부검 3문)/P+F2(강+표결 일감). 상한 강 하루 1·주 3, 같은 대상 10거래일, 종목 월 4. 화~토 07:55 계산 → 장부 wealth/alerts.jsonl(send_at 08:00) → wealth-push가 보냄. 울림 기록 wealth/turn/log.jsonl. 공개 일감엔 보유 없이",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
+   "name": "wealth-push",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "after": [
+    "wealth-turn",
+    "wealth-triggers"
+   ],
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID",
+    "WEALTH_VAPID_PRIVATE",
+    "WEALTH_VAPID_PUBLIC"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/push.py\" send --ledger . --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "wealth/turn/push_state.json"
+    ],
+    "message": "자산관리사 알림 보냄 {kst_date} {kst_hm}(서버 wealth-push)"
+   },
+   "where_why": "웹 푸시 구독·VAPID 키가 레이더 API 자료 폴더(seoks-rq 그룹)에 있음, 텔레그램 봇 직접",
+   "mem_mb": 40,
+   "mem_src": "추정(cryptography)",
+   "note": "자산관리사 알림 보내기: 장부 wealth/alerts.jsonl 중 안 보낸 줄(send_at 지남·그림자 아님·이틀 안) → /wealth/ 홈 화면 웹앱 웹 푸시(본문 종목까지, RFC 8291·8292 — venv cryptography로 직접, pywebpush 안 씀) + 텔레그램 직접 한 통(종목·비중 없이). VAPID 키는 WEALTH_VAPID_*가 없으면 스스로 만들어 자료 폴더 wealth/push/vapid.json(0640)에만. 410·404·5번 실패 구독 자동 정리. 보낼 것 없으면 커밋 없음",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
+   "name": "wealth-triggers",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "5,35 * * * *"
+   ],
+   "cmd": [
+    "python3 core/wealth/triggers.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 4,
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "자산관리사 판단 일감(서버 wealth-triggers) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/alerts.jsonl",
+      "wealth/turn"
+     ],
+     "message": "자산관리사 방아쇠 {kst_date} {kst_hm}(서버 wealth-triggers)"
+    }
+   ],
+   "where_why": "비공개 장부 보유·약정·표결을 읽고 공개 inbox에 보유 없는 일감을 씀",
+   "mem_mb": 60,
+   "mem_src": "추정(JSON 몇 개)",
+   "note": "자산관리사 방아쇠(JUDGE.md 1·4·5절, 30분마다): ① 보유 종목 실적 D-1 미리 적기 일감·발표 날 21:00 알림·D+1 미국 종가 뒤 표결 일감 ② 약정(wealth/why/ 확정) 코드 조건 닿음 → 확정 문장 그대로 인용 알림(상한 밖)+표결 ③ 논리 카드 닿음 → 그 축 보유 종목 표결 ④ 판단 90일 → 조용히 판단 요청 ⑤ 표결(wealth/votes/) 보유 안 함 2표 → 즉시 알림+대안, 풀림 3표 보유·평균 40% 아래. 공개 일감 본문엔 보유 없이(장부 wealth/turn/*_req/ 참조)",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
+   "name": "wealth-scoreboard",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "40 7 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/scoreboard.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "wealth/scoreboard.json"
+    ],
+    "message": "자산관리사 성적표 {kst_date}(서버 wealth-scoreboard)"
+   },
+   "where_why": "공동 시세 풀·비공개 장부",
+   "mem_mb": 80,
+   "mem_src": "추정(채점 종목 일봉)",
+   "note": "자산관리사 성적표(JUDGE.md 7절): 판단·알림 1·3개월(대안 3·6·12개월) 뒤 따랐다면 vs 그대로(SPY), 바닥·꼭지 신호 20·60일 뒤 적중 → wealth/scoreboard.json(line 첫 화면 한 줄·month 월간 한 줄, 30건 전 참고)",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
+   "name": "wealth-turn-bt",
+   "lane": "slow",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cron": [
+    "20 6 1 * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/turn_backtest.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/turn_backtest.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 10,
+   "commit": {
+    "paths": [
+     "wealth/turn/thresholds.json"
+    ],
+    "message": "자산관리사 꼭지·바닥 되짚기 {kst_date}(서버 wealth-turn-bt)"
+   },
+   "where_why": "공동 시세 풀 2000~ SPY·QQQ·VIX",
+   "mem_mb": 90,
+   "mem_src": "추정(일봉 3종 6500줄)",
+   "note": "자산관리사 신호 되짚기(협의체 되짚기 스크립트 없어 새로): VIX 30 첫 돌파·공포 뒤 돌아섬(need 2·3 비교)·QQQ/SPY 200일선 이격 과열 뒤 20일 흔들림 → wealth/turn/thresholds.json(turn_alert가 읽음). 매달 1일 + 스크립트 바뀔 때",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
    "name": "radar-candidates",
    "lane": "slow",
    "priority": 7,

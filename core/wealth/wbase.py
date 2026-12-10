@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""자산관리사 2판 ② 공용 — 장부 읽기·알림 줄 쌓기·일감 쓰기 (turn_alert·triggers·push·scoreboard가 함께 씀).
+
+공개 저장소다 — 이 코드는 보유를 읽기만 하고, 보유·비중·금액은 비공개 장부(seoks-ledger wealth/)에만 쓴다.
+공개 허브에 쓰는 것은 일감 파일(B inbox·hq inbox)뿐이고, 그 본문에는 '보유 종목 N개'·계좌 id·장부 참조 경로만 넣는다.
+표준 라이브러리만.
+"""
+import datetime as dt, hashlib, json, os, re
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+
+TICK_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9.\-^=]{0,14}$')
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def stamp(t=None):
+    return (t or now()).isoformat(timespec='minutes')
+
+
+def load(p, default=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def write(p, obj, mode=0o660):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    try:
+        os.chmod(tmp, mode)
+    except OSError:
+        pass
+    os.replace(tmp, p)
+
+
+def append_jsonl(p, rec):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+
+
+def read_jsonl(p):
+    out = []
+    if not os.path.exists(p):
+        return out
+    with open(p, encoding='utf-8') as f:
+        for ln in f:
+            ln = ln.strip()
+            if not ln:
+                continue
+            try:
+                out.append(json.loads(ln))
+            except ValueError:
+                continue
+    return out
+
+
+# ───────────── 보유(비공개 장부) ─────────────
+def _rows_of(v):
+    if isinstance(v, dict):
+        for k in ('rows', 'holdings', 'positions', 'items'):
+            if isinstance(v.get(k), list):
+                return v[k]
+        # {티커: 수량} 모양
+        if v and all(isinstance(x, (int, float)) for x in v.values()):
+            return [{'ticker': k, 'qty': q} for k, q in v.items()]
+        return []
+    return v if isinstance(v, list) else []
+
+
+def holdings(L):
+    """장부 wealth/db/holdings.json → {계좌 id: {티커: {'qty', 'cur', 'name'}}}. 형식이 조금 달라도 받는다
+    ({accounts:{id:{rows:[…]}}} · {id:{rows|holdings:[…]}} · {holdings:[{account,ticker,qty}]}). 현금(CASH_*)은 뺀다."""
+    j = load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
+    out = {}
+
+    def put(aid, r):
+        if not isinstance(r, dict):
+            return
+        t = str(r.get('ticker') or r.get('sym') or r.get('key') or r.get('code') or '').strip()
+        if not t or t.upper().startswith('CASH') or not TICK_RE.match(t):
+            return
+        q = r.get('qty', r.get('quantity', r.get('shares', 1)))
+        try:
+            q = float(q)
+        except (TypeError, ValueError):
+            q = 0.0
+        if q <= 0:
+            return
+        out.setdefault(str(aid), {})[t] = {'qty': q, 'cur': r.get('cur') or '', 'name': r.get('name') or ''}
+
+    if isinstance(j, dict) and isinstance(j.get('holdings'), list):
+        for r in j['holdings']:
+            put(r.get('account') or r.get('acct') or 'all', r)
+        return out
+    src = j.get('accounts') if isinstance(j, dict) and isinstance(j.get('accounts'), dict) else j
+    for aid, v in (src.items() if isinstance(src, dict) else []):
+        if aid in ('v', 'updated', 'asof', 'note', 'made'):
+            continue
+        for r in _rows_of(v):
+            put(aid, r)
+    return out
+
+
+def held_tickers(H):
+    """{티커: [계좌 id…]}"""
+    m = {}
+    for aid, rows in H.items():
+        for t in rows:
+            m.setdefault(t, []).append(aid)
+    return m
+
+
+def account_names(L):
+    """장부 accounts.json의 이름 — 웹 푸시 본문(비공개 길)에만 쓴다."""
+    j = load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}
+    src = j.get('accounts') if isinstance(j, dict) and 'accounts' in j else j
+    out = {}
+    if isinstance(src, dict):
+        for k, v in src.items():
+            out[str(k)] = (v.get('name') if isinstance(v, dict) else str(v)) or str(k)
+    elif isinstance(src, list):
+        for v in src:
+            if isinstance(v, dict) and v.get('id'):
+                out[str(v['id'])] = v.get('name') or str(v['id'])
+    return out
+
+
+def fp(rows):
+    """보유 지문 — 종목·수량 정렬 해시(짝 일감과 같은 뜻)."""
+    s = '|'.join(f'{t}:{round(float(r["qty"]), 6)}' for t, r in sorted(rows.items()))
+    return hashlib.sha1(s.encode()).hexdigest()[:12]
+
+
+# ───────────── 알림 줄(장부 wealth/alerts.jsonl) ─────────────
+def alert_id(kind, target, day):
+    return hashlib.sha1(f'{kind}|{target}|{day}'.encode()).hexdigest()[:12]
+
+
+def queue_alert(L, rec):
+    """알림 한 줄을 장부 wealth/alerts.jsonl에 쌓는다(보내기는 push.py). 같은 id가 이미 있으면 안 쌓음 → False."""
+    p = os.path.join(L, 'wealth', 'alerts.jsonl')
+    rid = rec.get('id')
+    if rid and any(a.get('id') == rid for a in read_jsonl(p)):
+        return False
+    rec.setdefault('at', stamp())
+    append_jsonl(p, rec)
+    return True
+
+
+# ───────────── 일감 쓰기(공개 허브 — 보유 없이) ─────────────
+def task_file(hub, folder, title, body, t=None):
+    """folder: 'b' → core/b/inbox, 'hq' → core/signal/hq/inbox. 같은 제목 파일이 이미 있으면(처리 전·done 포함) 안 씀 → None."""
+    t = t or now()
+    d = os.path.join(hub, 'core', 'b', 'inbox') if folder == 'b' else os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    os.makedirs(d, exist_ok=True)
+    safe = re.sub(r'[^0-9A-Za-z가-힣·\-]+', '-', title).strip('-')[:60]
+    for sub in ('', 'done', 'hold'):
+        dd = os.path.join(d, sub)
+        if os.path.isdir(dd) and any(f.endswith(f'-{safe}.md') for f in os.listdir(dd)):
+            return None
+    p = os.path.join(d, f'{t:%Y%m%d-%H%M}-{safe}.md')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(body)
+    return p
+
+
+def trading_days_between(a, b):
+    """a(date) 다음 날부터 b(date)까지 평일 수(휴장일은 무시 — 어림)."""
+    if b <= a:
+        return 0
+    n, d = 0, a
+    while d < b:
+        d += dt.timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return n
