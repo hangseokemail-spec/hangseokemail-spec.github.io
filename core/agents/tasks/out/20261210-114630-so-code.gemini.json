@@ -1,0 +1,92 @@
+{
+ "id": "20261210-114630-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-114630-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-10T11:50:44+09:00",
+ "finished": "2026-12-10T12:00:58+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "단일 분기 원천(period.py)과 어닝콜 원문·번역 전환(qa_api.py, app.html)의 전체 뼈대는 깔끔하나, 회계연도 경계 계산 부호 오류·8-K 새 분기 판정/정정보고서 역전·신규 라벨('2026 4Q') 자체 파싱 누락 등 실제 운영에서 라벨이 뒤집히거나 깨질 경계 버그들이 있어 보완이 필요하다.",
+  "items": [
+   {
+    "where": "core/radar/period.py · 66-67줄 · fiscal_from_end()",
+    "issue": "`if q < 1:`(연말 기준점과 분기 말 간격이 약 320일 이상 벌어져 이미 63줄에서 `y = e.year + 1`로 넘어간 상태)에서 주석은 '앞 해의 4분기'인데 코드는 `y, q = y + 1, q + 4`로 되어 있다. 52/53주 결산이나 `next_end` 어림값이 `fy_end(e.year)`보다 8~44일 늦게 찍히면 회계연도가 실제보다 2년 뒤(예: 2026 4Q → 2028 4Q)로 뛴다.",
+    "suggest": "67줄을 `y, q = y - 1, q + 4`로 고친다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/period.py · 264-282줄 · fetch() 새 분기 판정 및 dei 라벨 승계",
+    "issue": "두 가지 경계 문제가 겹친다. ① 281줄 `pv.get('end') == rec['end']`는 8-K만 나온 새 분기일 때 `rec['end']`(새 분기 말)와 `pv['end']`(직전 정기보고서 분기 말)가 항상 달라 절대 참이 되지 않는다. 그 결과 1월 말~2월 초 결산을 앞 해 FY로 부르는 기업들은 8-K 시점에 `fiscal_from_end`로 FY가 +1년 튀었다가 10-K 제출 시 `dei`로 -1년 되돌아간다. ② 직전 분기 말(`last[0]`)로부터 46~89일 뒤(다음 분기 말 도래 전)에 예비실적·가이던스·보충 8-K(Item 2.02)가 나오면 `next_end(last[0], ann8[0][0])`가 `last[0]`을 그대로 반환하여, 이미 제출된 10-Q/10-K의 `filed`를 `None`으로 날리고 `end_est=True`로 덮어쓴다.",
+    "suggest": "① `end = next_end(last[0], ann8[0][0])` 계산 후 `end > last[0]`일 때만 새 분기(8-K 단독)로 인정한다. ② 새 분기일 때 `pv['end'] == rec['end']` 비교 대신 직전 정기보고서 `last`의 `dei_of(cik, last[3], cache)` 값 `(lfy, lfq)`에서 전진한 분기 수(`step = max(1, round((D(end) - D(last[0])).days / 91.3))`)만큼 더해 회사 고유 FY 연도 체계를 이어받게 한다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/radar/period.py · 257-268, 275줄 · fetch()의 10-Q/A·10-K/A 정렬 처리",
+    "issue": "`per`가 `(reportDate, form, filingDate, accn)` 내림차순으로 정렬되어 같은 `reportDate`에 원본과 정정보고서가 함께 있으면 `'10-Q/A' > '10-Q'`가 `last`로 선택된다. ① 새 분기 8-K 발표 직후에 이전 분기 `10-Q/A`가 제출되면 `last[2]`(정정 제출일)가 커져 `ann8[0][0] > last[2]`가 거짓이 되므로 이전 분기로 되감기고, 275줄 `a <= last[2]` 조건 때문에 새 분기 8-K 발표일이 이전 분기 `announced`에 잘못 꽂힌다. ② 숫자 XBRL이 없는 표지·인증서 정정 `/A`가 `last`가 되면 `companyfacts`에 그 `accn`이 영구히 없어 매 실행마다 수십 MB `companyfacts` JSON을 재다운로드하고 `fy_src`가 `'계산'`으로 강등된다.",
+    "suggest": "같은 `reportDate` 내에서는 원본(`10-Q`·`10-K`)의 최초 `filingDate`를 새 분기 8-K 비교 기준(`last[2]`)으로 우선 사용하고, `dei_of` 조회 역시 `/A`에 `accn`이 없으면 같은 `reportDate`의 원본 `accn`으로 폴백한다.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/radar/period.py · 41-47줄 · norm_fq()",
+    "issue": "이번 결정 ①로 통일하는 표준 꼬리표 모양인 `'2026 4Q'`(및 `'2026 Q4'`, `'FY26-Q4'`)를 정작 `norm_fq()`가 파싱하지 못해 `None`을 반환한다(첫 정규식은 `FY`와 `Q숫자` 순서가 필수이고, 둘째는 한글 `분기`가 필수). 레이더나 TOP100 `meta.fq`가 새 꼬리표 `'2026 4Q'`로 바뀌는 순간 `depth_of()`의 `'콜'` 깊이와 `seed()`가 조용히 깨진다.",
+    "suggest": "`re.search(r'(?:FY\\s*)?(\\d{2,4})\\s*[-·년회계연도\\s]*(?:Q\\s*([1-4])|([1-4])\\s*(?:Q|분기))', str(s or ''))`처럼 `'2026 4Q'`·`'2026 Q4'`·`'FY26-Q4'`를 모두 읽도록 확장한다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/radar/qa_api.py · 637줄 serve() 및 303-305, 344줄 qa_block()·qa_translate()",
+    "issue": "① `serve(..., vault=None)` 시그니처는 `vault=None`을 허용하는데 637줄에서 가드 없이 `vault.get()`을 호출하여 `vault` 미주입 실행 시 `/radar/qa/tr`가 `AttributeError`로 죽는다. ② 344줄 `ok` 검증 람다에서 모델 응답의 `turns` 원소가 dict가 아니거나 `ko`가 문자열이 아니면 `.get()`/`.strip()`에서 `AttributeError`가 발생해 348줄의 재시도 기회를 건너뛰고 즉시 502로 빠진다. ③ 303-305줄 `qa_block()`에서 `b['loc']`·`t['speaker']`·`t['text']`가 누락되면 `KeyError`가 나고, `b['turns']`가 빈 배열이면 일일 한도(`store.take()`)만 차감하고 빈 API 호출을 보낸다.",
+    "suggest": "① 637줄을 `saved = vault.get() if vault else {}`로 바꾼다. ② 344줄 `ok`는 `isinstance(o, dict) and isinstance(o.get('turns'), list) and all(isinstance(x, dict) and isinstance(x.get('ko'), str) and x['ko'].strip() for x in o['turns']) and [x.get('loc') for x in o['turns']] == locs`로 방어한다. ③ `qa_block()`에서 `b.get('turns')`가 비면 404를 돌려주고 `b.get('loc') or f'qa#{n}'`, `t.get('speaker') or ''`를 사용한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/period.py · 30, 106-114, 238-252줄 · load_radar()·fetch() 조용한 실패 및 FPI/티커 처리",
+    "issue": "① `load_radar()`가 `radar/index.html` 포맷 변경·읽기 실패로 `{}`를 조용히 반환하면 `--fetch`가 경고 없이 전 종목의 `depth`에서 `'콜'`을 지운 채 파일을 덮어쓴다. ② `PERIODIC`에 `20-F`·`40-F`가 없고 `ann8`은 `8-K`만 보므로 TOP100 내 외국계 ADR/캐나다 상장사(20-F/40-F·6-K 제출 기업)는 항상 `miss`로 빠져 초기 `--seed` 값에 영구 고정되거나 누락된다. ③ SEC `company_tickers.json`은 점 대신 하이픈(`BRK-B`)을 쓰는데 249줄은 `t.replace('-', '.')`만 시도해 `site` 티커가 `BRK.B` 형태면 CIK를 못 찾고, `if not cmap:` 조건 때문에 `cik.json` 최초 생성 후 신규 편입·티커 변경 종목이 갱신되지 않는다.",
+    "suggest": "① `load_radar()` 결과가 비면 `stderr` 경고를 찍고 `--fetch` 시 기존 파일의 `'콜'` 깊이를 보존(또는 중단)한다. ② `20-F`·`40-F`를 처리하거나 SEC 미매칭 FPI는 `seed` 소스로 폴백 갱신하고, `miss` 목록을 로그로 남긴다. ③ 249줄에 `cmap.get(t.replace('.', '-'))`를 추가하고 미발견 티커가 있을 때 `company_tickers.json`을 재조회해 `cik.json`을 갱신한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/period.py · 186-194줄 · seed()",
+    "issue": "① 52/53주 결산 회사에서 레이더 `rend`(예: `'2026-09-26'`)보다 월말로 정규화된 TOP100 `tend`(예: `'2026-09-30'`)가 며칠 크면 같은 분기(`tfq == rfq`)인데도 두 번째 `if`가 덮어써 레이더의 확정 `call_date`를 버린다. ② 192줄에서 `nd`에는 `nd > tend` 검사가 있으나 `cal.get(t)`에는 `> tend` 검사가 없어 `earnings_cal.json`의 이전 분기 발표일이 새 분기 `announced`로 들어갈 수 있다.",
+    "suggest": "두 번째 조건을 `(not rfq or tfq > rfq)`(회계연도·분기 튜플 비교)로 바꾸고, `cal_d = cal.get(t)`도 `cal_d and cal_d > tend`일 때만 채택한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/radar/period.py · 215-232줄 · dei_of() 캐시 I/O·메모리·네거티브 캐싱",
+    "issue": "① 루프 안에서 수만 개 `accn`이 누적되는 `dei.json`을 매 티커마다 디스크에서 다시 읽고, `open(cp, 'w')` 직접 덮어쓰기라 중단 시 캐시가 깨져 다음 실행이 `JSONDecodeError`로 멈춘다(`encoding='utf-8'`도 미지정). ② `('dei', 'us-gaap')`만 뒤져 `ifrs-full` 전용 제출물을 놓칠 수 있고, XBRL에 아직 반영되지 않았거나 숫자 태그가 없는 `accn`은 메모에 남지 않아 실행할 때마다 수십 MB `companyfacts`를 반복 호출한다.",
+    "suggest": "`dei.json`은 `fetch()` 시작 시 한 번만 메모리에 읽고(`try/except` 방어, `encoding='utf-8'`) 끝날 때 `.tmp` + `os.replace`로 원자 저장한다. `cf.get('facts', {}).values()` 전체 택소노미를 순회하되, 조회 후에도 `accn`이 없으면 실패 시각(또는 빈 값)을 캐시해 짧은 주기 내 대용량 재다운로드를 막는다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/radar/qa_api.py · 318-373줄 · qa_translate() 출력 토큰 상한·타임아웃·코드 중복",
+    "issue": "① `mt = min(16000, 1500 + ...)`는 허용 모델 중 최대 출력 토큰 상한이 8,192(또는 4,096)인 모델(예: Haiku 계열)이 선택됐을 때 긴 문답에서 Anthropic API가 `HTTP 400`으로 즉시 거부한다. ② 재시도까지 타면 최대 300초가 걸려 `/api` 앞단 리버스 프록시(Nginx 60초·Cloudflare 100초 등)가 먼저 끊기고 동시 대기 요청(`ev.wait(150)`)도 503으로 만료되며, 재시도 시 `doc['usage']`에 1차 호출 토큰이 누락된다. ③ `busy` 락·한도 차감/반환·원자 저장·`dirty` 등록 흐름이 위쪽 `explain()`과 거의 중복된다.",
+    "suggest": "선택된 모델별 최대 출력 토큰 한도에 맞춰 `mt` 상한을 캡핑하고, 재시도 시 `usage` 토큰을 합산하며, `explain()`과 공통인 캐시/락/한도 래퍼를 한 함수로 묶는 것을 권한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/v2/app.html · 368-379, 416-429, 601줄 · loadTr()·loadLocked()·callHTML()",
+    "issue": "① 379줄에서 번역 실패 시 `.trnote`를 실패 문구로 바꾼 뒤 재시도로 성공해도 원래 문구로 되돌리지 않아 번역문 아래에 실패 안내가 계속 남는다. ② 428줄 `if (j.has_tr) loadTr(d, tb);`는 이미 번역 캐시가 있을 때도 `/src` 직후 `/tr`을 한 번 더 호출해 2회 왕복·버튼 깜빡임·레이아웃 점프를 일으킨다. ③ 기존 `/radar/qa`의 `q_short`·`topic` 채우기를 빼면서, 미리 만든 `x.q_ko`가 없는 문답의 `<summary>`(601줄)는 열어서 번역까지 마쳐도 영구히 `'질문 N — 요지 준비 중'`으로 남고 417·429줄 오류 문구도 예전 `'해석'`/`'풀이'` 표현이 남아 있다.",
+    "suggest": "① `loadTr` 성공 시 `.trnote` 문구를 초기화한다. ② `qa_source()`에서 `.tr.json`이 이미 있으면 번역 `turns`를 `/src` 응답에 함께 실어 1회 호출로 바로 렌더링한다. ③ 601줄의 `x.q_ko` 부재 시 문구를 `'질문 ' + x.n`(또는 `/src` 로드 후 첫 질문 원문 앞부분)으로 바꾸고 417·429줄 안내 문구를 `'원문·번역'`으로 맞춘다.",
+    "severity": "mid",
+    "confidence": 92
+   }
+  ]
+ }
+}
