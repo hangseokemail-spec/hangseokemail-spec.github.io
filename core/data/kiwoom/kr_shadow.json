@@ -1,41 +1,59 @@
 {
- "made": "2026-12-10T16:46+09:00",
+ "made": "2026-12-10T17:23+09:00",
  "ok": true,
  "src": "ka10081(주식일봉, 수정주가) vs 공동 시세 풀(야후·네이버)",
  "asof": "2026-12-10",
  "summary": {
   "universe": 1361,
-  "got": 1361,
-  "compared": 1350,
-  "match": 1247,
-  "match_rate": 0.9237,
-  "adj_match_rate": 0.9237,
-  "diff_n": 103,
+  "got": 1357,
+  "compared": 1346,
+  "match": 1246,
+  "match_rate": 0.9257,
+  "adj_match_rate": 0.9257,
+  "diff_n": 100,
   "no_pool_day": 11,
-  "fail_n": 0,
-  "prev_day_compared": 1359,
-  "prev_day_match_rate": 0.9213,
-  "rate_14d": 0.9148,
+  "fail_n": 4,
+  "prev_day_compared": 1355,
+  "prev_day_match_rate": 0.9218,
+  "rate_14d": 0.9151,
   "days_14d": 6,
   "switch_candidate": false
  },
  "top_diffs": [
   {
-   "sym": "010170.KQ",
+   "sym": "298040.KS",
    "d": "2026-12-10",
-   "kiwoom": 16510.0,
-   "pool_close": 16880.0,
-   "pool_adj": 16880.0,
-   "pct": -2.19,
+   "kiwoom": 2183000.0,
+   "pool_close": 2219000.0,
+   "pool_adj": 2219000.0,
+   "pct": -1.62,
    "src": ""
   },
   {
-   "sym": "298040.KS",
+   "sym": "066570.KS",
    "d": "2026-12-10",
-   "kiwoom": 2185000.0,
-   "pool_close": 2219000.0,
-   "pool_adj": 2219000.0,
-   "pct": -1.53,
+   "kiwoom": 152600.0,
+   "pool_close": 155000.0,
+   "pool_adj": 155000.0,
+   "pct": -1.55,
+   "src": ""
+  },
+  {
+   "sym": "010170.KQ",
+   "d": "2026-12-10",
+   "kiwoom": 16630.0,
+   "pool_close": 16880.0,
+   "pool_adj": 16880.0,
+   "pct": -1.48,
+   "src": ""
+  },
+  {
+   "sym": "018260.KS",
+   "d": "2026-12-10",
+   "kiwoom": 298000.0,
+   "pool_close": 294000.0,
+   "pool_adj": 294000.0,
+   "pct": 1.36,
    "src": ""
   },
   {
@@ -48,93 +66,82 @@
    "src": ""
   },
   {
-   "sym": "267250.KS",
+   "sym": "042660.KS",
    "d": "2026-12-10",
-   "kiwoom": 159800.0,
-   "pool_close": 158000.0,
-   "pool_adj": 158000.0,
-   "pct": 1.14,
+   "kiwoom": 52000.0,
+   "pool_close": 52600.0,
+   "pool_adj": 52600.0,
+   "pct": -1.14,
    "src": ""
   },
   {
-   "sym": "029780.KS",
+   "sym": "031980.KQ",
    "d": "2026-12-10",
-   "kiwoom": 43150.0,
-   "pool_close": 42750.0,
-   "pool_adj": 42750.0,
-   "pct": 0.94,
+   "kiwoom": 130800.0,
+   "pool_close": 132300.0,
+   "pool_adj": 132300.0,
+   "pct": -1.13,
    "src": ""
   },
   {
-   "sym": "047040.KS",
+   "sym": "267260.KS",
    "d": "2026-12-10",
-   "kiwoom": 12210.0,
-   "pool_close": 12320.0,
-   "pool_adj": 12320.0,
-   "pct": -0.89,
+   "kiwoom": 527000.0,
+   "pool_close": 533000.0,
+   "pool_adj": 533000.0,
+   "pct": -1.13,
    "src": ""
   },
   {
-   "sym": "024110.KS",
+   "sym": "028050.KS",
    "d": "2026-12-10",
-   "kiwoom": 19510.0,
-   "pool_close": 19680.0,
-   "pool_adj": 19680.0,
-   "pct": -0.86,
-   "src": ""
-  },
-  {
-   "sym": "039490.KS",
-   "d": "2026-12-10",
-   "kiwoom": 240000.0,
-   "pool_close": 238000.0,
-   "pool_adj": 238000.0,
-   "pct": 0.84,
-   "src": ""
-  },
-  {
-   "sym": "178320.KQ",
-   "d": "2026-12-10",
-   "kiwoom": 30150.0,
-   "pool_close": 29900.0,
-   "pool_adj": 29900.0,
-   "pct": 0.84,
-   "src": ""
-  },
-  {
-   "sym": "437730.KQ",
-   "d": "2026-12-10",
-   "kiwoom": 82600.0,
-   "pool_close": 83300.0,
-   "pool_adj": 83300.0,
-   "pct": -0.84,
+   "kiwoom": 67000.0,
+   "pool_close": 66300.0,
+   "pool_adj": 66300.0,
+   "pct": 1.06,
    "src": ""
   },
   {
    "sym": "207940.KS",
    "d": "2026-12-10",
-   "kiwoom": 1449000.0,
+   "kiwoom": 1445000.0,
    "pool_close": 1460000.0,
    "pool_adj": 1460000.0,
-   "pct": -0.75,
+   "pct": -1.03,
    "src": ""
   },
   {
    "sym": "373220.KS",
    "d": "2026-12-10",
-   "kiwoom": 337500.0,
+   "kiwoom": 336500.0,
    "pool_close": 340000.0,
    "pool_adj": 340000.0,
-   "pct": -0.74,
+   "pct": -1.03,
+   "src": ""
+  },
+  {
+   "sym": "008930.KS",
+   "d": "2026-12-10",
+   "kiwoom": 58200.0,
+   "pool_close": 58800.0,
+   "pool_adj": 58800.0,
+   "pct": -1.02,
    "src": ""
   }
  ],
- "first_fail": null,
+ "first_fail": {
+  "sym": "491510.KS",
+  "http": 502,
+  "rc": null,
+  "msg": "",
+  "rows": 0,
+  "pages": 1
+ },
  "rule": "같은 날 종가: 키움 수정주가 vs 풀 close(분할 반영)가 0.2% 넘게 다르면 다름. adj_match는 풀 adjclose(배당까지 반영) 기준 참고",
- "calls": 1441,
+ "calls": 1428,
  "token": {
   "ok": true,
-  "cached": true,
-  "exp": "2026-12-10T17:25:26+09:00"
+  "cached": false,
+  "exp": "2026-12-11T17:23:47+09:00"
  }
 }
