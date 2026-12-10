@@ -1,0 +1,64 @@
+{
+ "id": "20261210-115620-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-115620-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T12:07:06+09:00",
+ "finished": "2026-12-10T12:08:23+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "브리프 그림·숫자 대조 방향과 desk 6개월 구간 수정은 타당하나, figure_check.py 내 0·None·빈 배열 방어 누락으로 한 종목/카드의 결측이 전체 섹션 검사를 중단시킬 수 있고, checks.py의 중복 실행·임포트 경로 및 desk.js serL/과거 판 날짜 혼합 문제가 있다.",
+  "items": [
+   {
+    "where": "core/brief/tools/figure_check.py — chg, f_tiles, f_pop(lc), f_brief(indices), f_chart",
+    "issue": "holes()로 0·None 결측을 따로 세고도 나눗셈·합계 앞에서는 막지 않아, 시계열에 0이나 None이 하나만 섞여도 ZeroDivisionError 또는 TypeError가 나면서 run()의 섹션 단위 try/except에 걸려 나머지 종목(524종목 등)·카드 검사가 통째로 빠진다(f_tiles의 lv / raw, f_brief의 sp[-1] / sp[-2], f_chart의 C[-1] / C[-2], sum(C[-200:]), m2[-1] / sma, C[0] / pre[-1][1] 등).",
+    "suggest": "chg()와 lc()에서 분모가 0이거나 두 값이 None이면 None을 반환하고, f_tiles·f_brief·f_chart의 비율 계산 전 0·None 여부를 확인하며, f_chart의 200일 평균은 C[-200:]에 None이 있으면 계산을 건너뛰고 holes로만 보고하게 바꾼다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/figure_check.py — f_aux",
+    "issue": "len(h) < 3 검사를 None·빈 문자열 제거 전에 수행해, 원소가 3개 이상이더라도 값이 모두 비어 있으면 필터링 뒤 h[-1]에서 IndexError가 난다. 또 lt에 YYYY-MM이나 분기 문자열 등이 들어오면 dt.date.fromisoformat(lt)가 ValueError를 내 f_aux의 나머지 카드 검사를 중단시킨다.",
+    "suggest": "h = [p for p in h if isinstance(p, (list, tuple)) and len(p) >= 2 and p[1] not in (None, '')]를 먼저 수행한 뒤 len(h) < 3을 검사하고, fromisoformat 호출은 파싱 실패 시 해당 카드만 건너뛰거나 경고로 남기는 헬퍼로 감싼다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/figure_check.py — f_odds, f_brief(turn_stats)",
+    "issue": "f_odds에서 last에 None 값이 섞이면 max(last, key=lambda x: last[x])가 TypeError를 내고, q.get('now')가 None일 때도 곱셈에서 실패한다. f_brief의 turn_stats 검사에서는 ts['top'][k] 값이 null(None)이면 .get(k, {}).get('dd5')가 AttributeError를 내며, dd5 값이 0일 때 falsy 판정으로 '확률표 없음' 오탐이 난다.",
+    "suggest": "f_odds에서 last의 숫자 값만 추려 max를 구하고 q.get('now') is not None을 먼저 확인한다. f_brief에서는 ((ts.get('top') or {}).get(k) or {}).get('dd5') is None 형태와 (ts.get('all') or {}).get('dd5') is not None으로 명시 비교한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/checks.py — figure_check, run / core/brief/tools/figure_check.py — f_chart",
+    "issue": "checks.run()이 chart_check()를 이미 실행한 뒤 figure_check()를 부르는데, figure_check() 안의 FC.run()이 f_chart()를 통해 checks.chart_check()를 한 번 더 실행하고 결과를 버린다. 또한 checks.py의 'import figure_check as FC'는 core/brief/tools가 sys.path에 없을 때(루트에서 패키지 임포트 시) ModuleNotFoundError로 그림 검사가 통째로 경고 처리된다.",
+    "suggest": "FC.run(ed, asof, with_chart_cards=True)처럼 인자를 두어 checks.figure_check()에서는 False로 넘겨 중복 실행을 없애고, checks.py에서는 'try: from . import figure_check as FC except ImportError: import figure_check as FC'로 임포트한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/desk.js — serL, lastOf / core/brief/tools/figure_check.py — f_desk, f_brief, asof_of",
+    "issue": "desk.js serL()과 figure_check.py f_desk는 f_pop과 달리 시계열 마지막 날(a[-1][0])이 잠긴 값의 기준일과 같은지 보지 않고 끝점을 덮어쓰므로, 과거 판(#front/...)을 열거나 시계열만 하루 먼저 갱신된 상태에서 1일 등락과 차트 끝이 어긋난다. 또 f_brief는 항상 seoks('latest')의 board를 읽으면서 locked(NN, k)는 ed 판 값을 쓰고 bd.get('date')가 None일 때 '<=' 비교로 TypeError가 나며, asof_of()는 a를 asof로 자른 뒤에도 latest.json의 asof를 그대로 돌려준다.",
+    "suggest": "desk.js serL(k)는 해당 B.N 항목의 asof와 a[a.length - 1][0]이 같을 때(또는 판 기준일로 시계열을 자른 뒤)만 끝점을 바꾸고, figure_check.py f_desk·f_tiles에도 동일 날짜 조건을 둔다. f_brief는 bd.get('date') 존재를 확인하고 bd['date'] == asof일 때만 locked(NN, k)와 대조하며, 과거 판 검사 시 asof_of()는 asof 이후 날짜를 쓰지 않게 한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/figure_check.py — run",
+    "issue": "잠금 전(editions/<ed>.json 생성 전)에 asof 없이 figure_check.run(ed='2026-12-10')만 호출하면 asof가 ''가 되어 f_tiles·f_desk의 모든 줄이 '기준일 없음'으로 실패한다.",
+    "suggest": "run()에서 editions/<ed>.json이 없고 asof도 비어 있으면 (seoks('latest') or {}).get('date')나 ed 등을 기본 기준일로 보완하거나, asof 부재 시 동작을 f_brief와 맞춘다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
