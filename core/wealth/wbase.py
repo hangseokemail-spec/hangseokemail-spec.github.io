@@ -136,9 +136,16 @@ def account_names(L):
 
 
 def fp(rows):
-    """보유 지문 — 종목·수량 정렬 해시(짝 일감과 같은 뜻)."""
-    s = '|'.join(f'{t}:{round(float(r["qty"]), 6)}' for t, r in sorted(rows.items()))
-    return hashlib.sha1(s.encode()).hexdigest()[:12]
+    """보유 지문 — book.fp_of(화면이 견주는 정본)와 같은 값. 따로 계산하지 않는다(12/10 두 식이 달라 같은 계좌 지문이 어긋났음)."""
+    from book import fp_of
+    return fp_of([{'ticker': t, 'qty': r['qty']} for t, r in rows.items()])
+
+
+def fp_map(L):
+    """{계좌 id: 장부 holdings.json에 적힌 지문} — 장부가 적어 둔 값이 있으면 그것이 정본."""
+    j = load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
+    src = j.get('accounts') if isinstance(j, dict) else None
+    return {str(k): v['fp'] for k, v in src.items() if isinstance(v, dict) and v.get('fp')} if isinstance(src, dict) else {}
 
 
 # ───────────── 알림 줄(장부 wealth/alerts.jsonl) ─────────────

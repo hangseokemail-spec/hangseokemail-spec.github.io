@@ -258,6 +258,10 @@ def t_triggers(tmp, hub):
         G.run(L, hub, t=t1 + dt.timedelta(days=2))
         ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'vote']) == 2, '풀린 뒤 다시 2표 → 다시 알림')
         ok(any('판단90일' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))), '판단 없음/90일 → 조용히 판단 요청')
+        import book as BK
+        want = BK.fp_of([{'ticker': 'AAA', 'qty': 10}, {'ticker': 'BBB', 'qty': 5}])
+        body = [open(os.path.join(hub, 'core/b/inbox', f), encoding='utf-8').read() for f in os.listdir(os.path.join(hub, 'core/b/inbox')) if '판단90일-acc1-' in f]
+        ok(body and all(f'(지문 {want})' in x for x in body), '90일 일감의 지문 = 화면이 견주는 지문(book.fp_of)')
         no_ticker_in_public(hub, '방아쇠')
     finally:
         G.last_session = keep

@@ -182,6 +182,7 @@ def run(L, hub, dry=False, t=None):
                 mk('자산관리사-논리깨짐표결', '논리 카드 기대 깨짐 — 종목 표결', 'vote', tk, {'key': f'thesis:{ax}:{today}', 'why': f'{ax} 축 논리 카드 닿음'}, VOTE_TODO)
 
     # ④ 판단 90일
+    fps = B.fp_map(L)
     for aid in H:
         fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', aid, '*.json')))
         last = os.path.basename(fs[-1])[:8] if fs else ''
@@ -194,7 +195,7 @@ def run(L, hub, dry=False, t=None):
 - 할 때: 바로
 - 실행: B만
 - 모델: judge
-- 할 일: 계좌 `{aid}`(지문 {B.fp(H[aid])})의 마지막 판단이 90일을 넘었다(또는 없다). core/wealth/JUDGE.md 3절대로 다시 판단해 장부 wealth/judgments/{aid}/<YYYYMMDD-HHMM>.json에 쓴다. 알림은 결론이 바뀔 때만.
+- 할 일: 계좌 `{aid}`(지문 {fps.get(aid) or B.fp(H[aid])})의 마지막 판단이 90일을 넘었다(또는 없다). core/wealth/JUDGE.md 3절대로 다시 판단해 장부 wealth/judgments/{aid}/<YYYYMMDD-HHMM>.json에 쓴다. 알림은 결론이 바뀔 때만.
 - 지킬 것: 이 일감·결과 편지에 보유·비중을 쓰지 않는다.
 """
             p = None if dry else B.task_file(hub, 'b', f'자산관리사-판단90일-{aid}-{today:%Y%m%d}', body, t)
