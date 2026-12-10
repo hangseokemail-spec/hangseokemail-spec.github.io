@@ -1,9 +1,9 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-11T06:26+09:00",
+ "updated": "2026-12-11T07:41+09:00",
  "daily": {
   "us": {
-   "at": "2026-12-11T06:26:32+09:00",
+   "at": "2026-12-11T07:41:55+09:00",
    "expected": "2026-12-10",
    "asof": "2026-12-10",
    "universe": 658,
@@ -32,7 +32,7 @@
   "all": 2021,
   "live": 131,
   "apps": {
-   "brief_dd": 28,
+   "brief_dd": 26,
    "picker": 544,
    "stock": 1617,
    "top100": 126,
@@ -67,7 +67,7 @@
   },
   "KRW=X": {
    "date": "2026-12-10",
-   "close": 1328.62
+   "close": 1330.46
   }
  },
  "kiwoom": {
