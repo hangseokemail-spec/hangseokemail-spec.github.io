@@ -21,14 +21,14 @@
   "M7": null,
   "M8": null,
   "M9": {
-   "hot_n": null,
-   "hot_ok": null,
+   "hot_n": 10,
+   "hot_ok": true,
    "len_dev": null,
    "len_base_n": 2,
    "cost_day": 0.0,
    "cost_month": 0.0,
    "success": 1.0,
-   "pass": null
+   "pass": true
   },
   "why": {
    "M1": "그림자 셋이 아직 없음(2026-12-11부터 imp.json shadow)",
@@ -90,12 +90,12 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-10T00:10+09:00",
- "applied": true,
+ "made": "2026-12-11T00:06+09:00",
+ "applied": false,
  "fallback": false,
  "guard": {
   "1": {
-   "state": "unknown",
+   "state": "정상",
    "armed": true
   },
   "2": {
@@ -107,11 +107,11 @@
    "armed": true
   },
   "3b": {
-   "state": "unknown",
+   "state": "정상",
    "armed": true
   },
   "3c": {
-   "state": "unknown",
+   "state": "걸림",
    "armed": false
   },
   "4a": {
@@ -123,11 +123,11 @@
    "armed": true
   },
   "5a": {
-   "state": "unknown",
+   "state": "정상",
    "armed": true
   },
   "5b": {
-   "state": "unknown",
+   "state": "정상",
    "armed": true
   }
  },
