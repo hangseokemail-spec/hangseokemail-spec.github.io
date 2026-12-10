@@ -1,11 +1,11 @@
 {
  "_설명": "연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py",
- "updated": "2026-12-10 07:02",
+ "updated": "2026-12-10 16:54",
  "asof": "2026-12-10",
  "counts": {
-  "켜짐": 1,
+  "켜짐": 2,
   "꺼짐": 5,
-  "자료 없음": 8,
+  "자료 없음": 7,
   "쉼": 0
  },
  "lines": {
@@ -42,18 +42,15 @@
    "why_none": "dram:ddr5_16gb_spot: 비교할 앞 값 없음"
   },
   "L-mem-4": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-10",
+   "state": "켜짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-mem-cycle",
    "toward": "기본",
-   "why_none": "customs10_semi_yoy_accel: 발표 0번(필요 2)",
-   "need": [
-    "customs10(B 일감 20261209-1550)"
-   ]
+   "dir": "내림"
   },
   "L-mem-5": {
    "since": "2026-12-09",
@@ -144,7 +141,7 @@
    },
    "frame": "F-kr-flow",
    "toward": "과열",
-   "why_none": "credit_deposit: 자료 없음; call_put: 관측 5개(126 미만)",
+   "why_none": "credit_deposit: 자료 없음; call_put: 관측 25개(126 미만)",
    "need": [
     "krx_deriv 옵션(응답 지연 확인)"
    ]
@@ -175,7 +172,7 @@
    "lean": "기본",
    "partial": null,
    "votes": {
-    "기본": 1
+    "기본": 2
    },
    "rules": {
     "기본": true,
@@ -183,11 +180,11 @@
     "깨짐": false
    },
    "on": [
-    "L-mem-1"
+    "L-mem-1",
+    "L-mem-4"
    ],
    "nodata": [
     "L-mem-3",
-    "L-mem-4",
     "L-mem-5"
    ]
   },
