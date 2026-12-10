@@ -1,0 +1,78 @@
+{
+ "id": "20261210-120257-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-120257-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-10T12:08:25+09:00",
+ "finished": "2026-12-10T12:13:54+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "낙폭 계산·화면·사전 검사의 전체 흐름은 잘 맞물려 있으나, 시세 조회 실패 시 기존 drawdown.json을 빈 값으로 덮어써 자동 커밋하는 문제와 jobs.json 메모리 한도(120MB) 대비 600종목 일괄 로드로 인한 OOM 위험은 첫 실행 전에 보완하는 것이 안전합니다.",
+  "items": [
+   {
+    "where": "core/data/drawdown.py:118-154 · core/runner/jobs.json:7647",
+    "issue": "주석에는 '막혔다고 비우지 않음'이라 적혀 있으나 --only가 없는 정기 실행에서는 old(기존 drawdown.json)를 보존하지 않습니다. 일부 종목 조회가 실패(miss)하면 어제까지 있던 종목 값이 파일에서 삭제되고, 풀 경로 이상이나 네트워크 장애로 전 종목이 실패(len(out) == 0)해도 종목 0개짜리 JSON을 저장한 뒤 종료 코드 0으로 끝나 jobs.json이 빈 파일을 자동 커밋합니다.",
+    "suggest": "전체 실행에서 len(out) == 0(또는 성공 종목 수가 전체의 절반 미만)이면 OUT을 덮어쓰지 말고 return 1로 실패 처리하세요. 개별 종목이 miss일 때도 old.get(t)가 있으면 기존 항목을 유지하고 stale.append(t)에 기록하면 화면은 비지 않으면서 dd_check(x['asof'] < da)가 묵음을 정상 감지합니다.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/runner/jobs.json:7647 · core/data/drawdown.py:117",
+    "issue": "jobs.json의 mem_src에는 '약 600종목을 한 종목씩'이라 적고 mem_mb를 120으로 잡았으나, 실제 코드는 prices.get_daily(T, ...)로 약 600종목 × 3년(약 50만 개 dict 행)을 한 번에 메모리에 올립니다. 64비트 CPython에서 dict·float·str 오버헤드를 합치면 피크 RSS가 200~300MB에 달해 러너의 메모리 제한에 걸려 죽을 수 있습니다.",
+    "suggest": "T를 50~100종목씩 배치로 나누어 prices.get_daily(chunk, ...)를 호출하고 요약 결과(out[t])만 남긴 뒤 원본 봉 데이터를 해제하거나, 일괄 호출을 유지하려면 jobs.json의 mem_mb를 실제 피크에 맞게 상향하세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/drawdown.py:58, 123-127",
+    "issue": "rows에서 날짜만 자른 뒤 가격은 calc() 안에서 [float(v) for v in px if v]로 걸러냅니다. 야후 일봉에서 마지막 날짜 행의 close/adjclose가 None으로 들어오면 계산은 전날 종가로 해놓고 asof에는 rows[-1]['date'](오늘)를 기록해 stale·dd_check를 조용히 통과합니다. 또한 행마다 adjclose or close를 섞어 쓰면 분할 종목에서 일부 행만 adjclose가 빠졌을 때 가짜 폭락이 계산되며, 과거 배당 조정 오류로 adjclose < 0인 값도 if v를 통과합니다.",
+    "suggest": "한 종목 안에서는 adjclose와 close를 행 단위로 섞지 말고(유효 adjclose가 온전하면 adjclose만, 아니면 close만 사용), 먼저 price is not None and float(price) > 0인 행만 남긴 뒤 날짜순 정렬을 확인하고 그 유효 행의 마지막 date를 asof로 쓰세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/chart.js:47-55 · brief/brief.css:1237",
+    "issue": "ddSvg()의 라벨 충돌 회피(near)가 '최대'와 '보통' 두 선 사이(< 14px)만 검사해 '보통'을 위로 9px 올립니다. '고점 0%' 라벨(Y(0))과의 거리는 확인하지 않아 과거 최대 낙폭이 깊고 평균 낙폭이 얕은 경우(또는 mdd3가 0% 근처인 경우) '고점 0%'와 라벨이 겹치며, 모바일(max-width:640px)에서는 글자 크기가 17px로 커져 9px 이동만으로는 '최대'와 '보통'도 여전히 겹칩니다.",
+    "suggest": "정규식 치환 대신 표시할 우측 라벨들(고점 0%, 보통, 최대)을 y좌표 오름차순으로 두고 최소 줄 간격(17~18px)을 확보하도록 위에서 아래로 y를 밀어준 뒤, 하단(H - 4)을 넘으면 역방향으로 끌어올려 배치하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "brief/chart.js:22-30, 156",
+    "issue": "① stock()의 156줄에서 el(#v-chart)은 상시 연결된 컨테이너라 .then() 안에서 el.querySelector('.ch-ddw')를 찾으면, loadDD() 대기 중 다른 종목으로 화면이 바뀐 뒤에도 새 .ch-ddw를 찾아 b.isConnected가 항상 true가 되므로 이전 종목 패널이 덮어써지는 경합이 생깁니다. ② 22~25줄에서 Promise.all 뒤 ins, 그 뒤 loadDD()(약 220KB)를 3단 직렬 await로 기다려 초기 진입이 느려지며, 30줄 catch(() => null)이 실패한 프로미스를 C.ddp에 고정해 재시도를 막습니다.",
+    "suggest": "156줄은 const b = el.querySelector('.ch-ddw')를 loadDD().then(...) 바깥에서 먼저 캡처해 b.isConnected를 검사하세요. 22~25줄은 ins와 loadDD()를 Promise.all에 함께 넣어 병렬로 받고, loadDD 실패 시에는 C.ddp = null로 초기화해 다음 진입 때 다시 요청할 수 있게 하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "brief/chart.js:33, 38, 60-63",
+    "issue": "3년 미만 상장 종목(x.short)일 때 패널 아랫줄만 '상장 ○년치'로 바꾸고, 패널 제목 줄의 ddWord()(38줄 '3년 최대 수준까지 빠져 있다')와 카드 title 툴팁(33줄 '3년 최대 낙폭')은 여전히 '3년'으로 표시합니다. 또한 상장 1년 미만(x.yrs < 1) 종목도 그래프 설명과 aria-label이 '최근 1년 물속 그래프'로 고정됩니다.",
+    "suggest": "ddCell()과 ddWord()에서도 x.short 여부를 반영해 '상장 ○년 최대'로 문구를 맞추고, x.yrs < 1일 때는 '최근 1년' 대신 '상장 후'로 표기하세요.",
+    "severity": "low",
+    "confidence": 95
+   },
+   {
+    "where": "core/data/drawdown.py:75-77 · core/brief/glossary.json:42",
+    "issue": "glossary.json의 '3년 평균 낙폭' 풀이는 '다시 고점을 찾기까지의 하락'이라 완결 구간만 세는 것처럼 적혀 있으나 코드는 진행 중 구간을 항상 넣습니다. 완결 구간이 이미 여러 번 있는 종목이 고점 직후 막 -5.1% 빠진 첫날에도 그 미완결 초입 값이 평균에 들어가 '보통' 선이 갑자기 얕아지는 왜곡이 생깁니다.",
+    "suggest": "완결된 하락 구간(deep)이 2개 미만일 때(또는 진행 중 낙폭이 기존 완결 구간 평균보다 깊을 때)만 진행 중 구간을 넣거나, 현행 수식을 유지할 경우 glossary.json 설명에도 진행 중 하락이 포함됨을 명시해 뜻과 계산을 맞추세요.",
+    "severity": "low",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/checks.py:563-592",
+    "issue": "core/data/prices/status.json을 읽지 못해 pa가 None이 되거나 drawdown.json의 _meta.asof(da) 또는 종목별 asof가 비어 있으면 기준일·묵음 검사가 조건문을 그냥 건너뛰어 묵은 파일이 조용히 통과합니다.",
+    "suggest": "chart_check()가 이미 구한 차트 판정일 asof를 dd_check()에 보조 기준일로 넘겨 pa = pa or chart_asof로 비교하고, not da 또는 not x.get('asof')일 때도 오류 항목을 추가하세요.",
+    "severity": "low",
+    "confidence": 86
+   }
+  ]
+ }
+}
