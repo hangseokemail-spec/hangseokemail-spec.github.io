@@ -153,8 +153,8 @@ async function showBrief(date, sub) {
     <div data-bp="pulse" hidden>${BB ? BB.pulse() + BB.leaders() : ''}</div>
     <div data-bp="radar" hidden>
     ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
-      <div class="sg"><p class="lab">신호</p>${sig.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div>
-      <div class="ns"><p class="lab">소음</p>${noi.map(x => `<p><b>${fillNums(x.what || '', N)}</b><span data-g>${fillNums(x.why || '', N)}</span></p>`).join('')}</div></div>` : ''}
+      <div class="sg"><p class="lab">신호 <small>눈여겨볼 것</small></p>${sig.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div>
+      <div class="ns"><p class="lab">소음 <small>흘려도 될 것</small></p>${noi.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div></div>` : ''}
     ${BB ? BB.ifthen(B.ifthen, N) : ''}
     <h2 class="sec">판단 장부 <small>지난 예측이 맞았나</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}

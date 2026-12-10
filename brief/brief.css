@@ -734,10 +734,14 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
 .bf-rv h3{font-family:var(--serif);font-weight:900;font-size:18px;margin:18px 0 6px;display:flex;gap:10px;align-items:baseline}
 .bf-rv h3 span{font-family:var(--play);color:var(--brass);font-size:20px}
 .bf-rv p{margin:0 0 8px;font-size:16px;line-height:1.8}
-.bf-sn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.bf-sn>div{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:10px 14px}
+.bf-sn{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.bf-sn>div{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 22px 14px}
 .bf-sn .lab{margin:0 0 6px;font-weight:900;font-size:14px;color:var(--brass)}.bf-sn .ns .lab{color:var(--mute)}
-.bf-sn p{margin:0 0 10px;font-size:15px;line-height:1.7}.bf-sn p b{display:block}.bf-sn p span{color:var(--ink2)}
+/* 12/10 석스님 '글을 읽을 수가 없어' — 항목마다 제목(h4)·문단·구분선, 숫자는 글 속에 그대로 */
+.bf-sn .lab small{font-weight:600;color:var(--mute);font-size:12.5px;margin-left:4px}
+.bf-sn .it{padding:14px 0}.bf-sn .it+.it{border-top:1px solid var(--hair)}.bf-sn .it:last-child{padding-bottom:4px}
+.bf-sn h4{margin:0 0 6px;font-size:16.5px;line-height:1.5;font-weight:800;color:var(--ink);text-align:left;word-break:keep-all}
+.bf-sn .it p{margin:0 0 6px;font-size:15.5px;line-height:1.85;color:var(--ink2)}.bf-sn .it p:last-child{margin-bottom:0}
 .bf-ift{display:grid;gap:10px}
 .bf-ift .row{background:var(--card);border:1px solid var(--hair);border-left:4px solid var(--brass2);border-radius:12px;padding:10px 14px}
 .bf-ift .row.fals{border-left-color:#b0673a}.bf-ift .row.on{background:#fff7e6}
@@ -766,6 +770,7 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
 .bf-tbl{width:100%;border-collapse:collapse;font-size:14px}
 .bf-tbl th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--rule);padding:6px 4px}
 .bf-tbl td{padding:6px 4px;border-bottom:1px solid var(--hair)}
+@media (max-width:1100px){.bf-sn{grid-template-columns:1fr}}
 @media (max-width:640px){.bf-ndls,.bf-sn{grid-template-columns:1fr}.bf-rv{padding:4px 14px 10px}}
 
 /* 12/8 Desk 세부 탭·차트 창 */
@@ -1212,3 +1217,7 @@ main{overflow-wrap:break-word}
 .ln-dsub{font-size:14.5px;margin:12px 0 0}.ln-dsub>b,.ln-dsub>summary{font-weight:700}
 .ln-dsub p{margin:4px 0;line-height:1.65}.ln-dsub ul{margin:4px 0;padding-left:20px}.ln-dsub li{margin:4px 0;line-height:1.6}
 .ln-dsub summary{cursor:pointer}
+
+/* ---------- 12/10 문단 다듬기(석스님): 글 속 숫자는 늘 글줄 안(어느 상자 규칙이 b를 블록으로 만들어도) · 끊기면 안 되는 덩어리 ---------- */
+.view b.n.num,#pop .mv-g b.n.num{display:inline;white-space:nowrap}
+.nw{white-space:nowrap}

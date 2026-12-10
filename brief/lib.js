@@ -251,3 +251,53 @@ function mvBind(root, N) {
     const go = ev => { ev.stopPropagation(); pop.classList.remove('mv'); numPop(el, n, el.dataset.lab).then(ok => { if (!ok) el.classList.remove('mvk'); }); };
     el.onclick = go; el.onkeydown = ev => { if (ev.key === 'Enter') go(ev); }; });
 }
+
+/* ---------- 문단 다듬기 (12/10 석스님 '양쪽 정렬 + 자간 미세 조정') — 모든 탭·모든 판 공통 ----------
+   ① 끊기면 안 되는 덩어리(S&P 500·나스닥 100·숫자+단위·날짜 12/9)를 <span class="nw">로 감쌈(글 속 숫자 <b class="n">는 CSS로 nowrap)
+   ② 양쪽 정렬 문단마다 자간을 −0.03em~+0.01em 다섯 단계로 놓아 보고, '줄 끝 빈 폭이 가장 큰 줄'과 '마지막 줄이 짧음'이 가장 작은 값을 고른다(창 폭이 바뀌면 다시).
+   화면이 새로 그려지면(MutationObserver) 보이는 탭만 다시 한다. */
+const NW_RE = /S&P\s?500|S&P\s?동일가중|나스닥\s?(?:100|종합)|러셀\s?2000|다우\s?존스|[−\-+]?\$?\d[\d,]*(?:\.\d+)?\s?(?:%p|%|bp|pt|배|달러|원|GW|MW|TB|GB|nm|만\s?명|억\s?달러|조\s?원)|\d{1,2}\/\d{1,2}(?:\(\S\))?|\d{4}년\s\d{1,2}월|\d{1,2}월\s\d{1,2}일/g;
+function nowrapText(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => !/\S/.test(n.nodeValue) || n.parentElement.closest('.nw,script,style,svg,button,select,option,textarea,input,.num,b.n') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach(node => {
+    const t = node.nodeValue; NW_RE.lastIndex = 0; if (!NW_RE.test(t)) return; NW_RE.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m, hit = 0;
+    while ((m = NW_RE.exec(t))) { if (!/\s|\//.test(m[0])) continue;  // 띄어쓰기·빗금이 없는 덩어리는 원래 안 끊긴다
+      frag.appendChild(document.createTextNode(t.slice(last, m.index))); const s = document.createElement('span'); s.className = 'nw'; s.textContent = m[0]; frag.appendChild(s); last = m.index + m[0].length; hit++; }
+    if (!hit) return; frag.appendChild(document.createTextNode(t.slice(last))); node.parentNode.replaceChild(frag, node);
+  });
+}
+const LS = [-0.03, -0.02, -0.01, 0, 0.01];
+function lineScore(el) {
+  const cs = getComputedStyle(el), r0 = el.getBoundingClientRect(), L = r0.left + parseFloat(cs.paddingLeft), R = r0.right - parseFloat(cs.paddingRight), W = R - L;
+  if (W < 120) return null;
+  const rg = document.createRange(); rg.selectNodeContents(el);
+  const rows = []; for (const r of rg.getClientRects()) { if (r.width < 1) continue; const y = Math.round(r.top + r.height / 2); let row = rows.find(x => Math.abs(x.y - y) < r.height / 2); if (!row) rows.push(row = {y, l: r.left, r: r.right}); else { row.l = Math.min(row.l, r.left); row.r = Math.max(row.r, r.right); } }
+  if (rows.length < 2) return null;
+  rows.sort((a, b) => a.y - b.y);
+  const slack = rows.slice(0, -1).map(x => Math.max(0, R - x.r)), lastFrac = (rows[rows.length - 1].r - L) / W;
+  return Math.max(...slack) + slack.reduce((a, b) => a + b, 0) / slack.length * .5 + (lastFrac < .18 ? W * .08 : 0) + rows.length * .5;
+}
+function tunePara(el) {
+  const cs = getComputedStyle(el); if (cs.textAlign !== 'justify' || el.offsetParent === null) return;
+  if ((el.textContent || '').length < 50) return;
+  el.style.letterSpacing = ''; const base = parseFloat(getComputedStyle(el).letterSpacing) / parseFloat(cs.fontSize) || 0;
+  el.style.textAlign = 'left';
+  let best = null;
+  for (const ls of LS) { el.style.letterSpacing = ls + 'em'; const s = lineScore(el); if (s == null) { best = null; break; } const sc = s + Math.abs(ls - base) * 40; if (!best || sc < best.sc) best = {ls, sc}; }
+  el.style.textAlign = '';
+  el.style.letterSpacing = best ? best.ls + 'em' : '';
+}
+let tuneT = null, tuneBusy = false;
+function tuneView() {
+  const v = document.querySelector('.view.on'); if (!v || tuneBusy) return;
+  tuneBusy = true;
+  try { nowrapText(v); v.querySelectorAll('p,li,dd,.j').forEach(el => { if (!el.closest('#pop,.bf-tile,.bf-numrow,svg')) tunePara(el); }); } catch (e) { console.warn('문단 다듬기', e); }
+  setTimeout(() => { tuneBusy = false; }, 0);
+}
+const tuneSoon = (ms = 250) => { clearTimeout(tuneT); tuneT = setTimeout(() => (window.requestIdleCallback || setTimeout)(tuneView), ms); };
+new MutationObserver(ms => { if (tuneBusy) return; if (ms.some(m => m.type === 'childList' || (m.type === 'attributes' && m.attributeName !== 'style'))) tuneSoon(); })
+  .observe(document.querySelector('main') || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open']});
+let tuneW = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - tuneW) < 8) return; tuneW = innerWidth; tuneSoon(300); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => tuneSoon(50));
