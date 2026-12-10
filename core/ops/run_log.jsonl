@@ -324,3 +324,5 @@
 {"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "축-cyber", "model": "claude-opus-5-5", "tokens": 151689, "tools": 17, "ms": 139703, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "반론", "model": "claude-opus-5-5", "tokens": 164515, "tools": 20, "ms": 142923, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "06:04", "edition": null, "late_min": null, "missing": null, "note": null}
+{"kind": "agent", "date": "2026-12-11", "at": "06:47:53", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 194044, "tools": 8, "ms": 132803, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-11", "at": "06:47:53", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:47", "edition": "정식", "late_min": 13.0, "missing": 0, "note": null}
