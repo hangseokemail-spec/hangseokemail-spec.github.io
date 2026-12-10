@@ -1,0 +1,78 @@
+{
+ "id": "20261210-134248-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-134248-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T13:47:04+09:00",
+ "finished": "2026-12-10T13:48:31+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적인 신호 구조와 문구 생성은 깔끔하지만, 상한·그림자 필터 전 상태 선반영으로 인한 알림 영구 누락, ftd() 인덱스 어긋남과 경계값 오류, 데이터 결측 시 히스테리시스 초기화 버그가 있어 실운영 전 수정이 필요합니다.",
+  "items": [
+   {
+    "where": "core/wealth/turn_alert.py · evaluate() 내 flip() 호출부 및 run()의 for r in rings 루프",
+    "issue": "evaluate()가 cap_check()와 shadow 여부를 검사하기 전에 st['sig'][key]['on']을 True로 바꿔 state.json에 저장합니다. 이 때문에 (1) 하루/주/월 상한이나 10거래일 쉼에 막힌 알림이 다음 날 조건이 유지돼도 was=True로 인해 영구 누락되고, (2) 2027-01-10 이전 그림자 기간에 top_strong:<ax>가 켜지면 기간 종료 후 과열이 지속돼도 첫 실전 알림이 울리지 않으며, (3) 같은 종목에서 중(가격만) 알림 뒤 10거래일 안에 강(P+F2)이 켜지면 target('stock:<t>')이 겹쳐 쉼 규칙에 막히고 stock:<t>:pf2도 on=True로 잠겨 표결 일감(vote_task)까지 영구 누락됩니다.",
+    "suggest": "evaluate()에서는 상태 전환을 확정하지 말고 후보 알림과 전환 키만 반환한 뒤, run()에서 ok=True로 실제 큐에 적재한 경우에만 st['sig'][key]['on']=True를 반영하세요(그림자 기록은 별도 키로 분리). 또한 종목 강(P+F2)은 직전 알림이 mid였던 경우 10거래일 쉼을 우회하도록 cap_check()에 등급 상향 예외를 두세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · ftd(bars, th)",
+    "issue": "두 가지 버그가 있습니다. 첫째, c = closes(bars)가 close가 None인 봉을 제외하므로 len(c)와 len(bars)가 달라질 수 있는데, c 기준 인덱스 i로 bars[i].get('volume')을 조회해 다른 날의 거래량과 비교하게 됩니다. 둘째, range(n - 1, max(lo + th['ftd_min_day'] - 1, n - 11), -1)은 stop 값을 제외하므로 바로 아래 조건문(i - lo >= th['ftd_min_day'] - 1)이 허용하는 저점 뒤 4번째 거래일(i == lo + 3)을 실제로는 건너뜁니다. 추가로 (not v or not pv or v > pv)는 거래량이 0이거나 결측일 때도 거래량 증가 조건을 통과시킵니다.",
+    "suggest": "함수 시작에서 bars = [b for b in bars if b.get('close') is not None]로 먼저 걸러 c와 길이를 맞추고, 루프 하한을 max(lo + th['ftd_min_day'] - 2, n - 11)로 고치거나 range(n - 1, max(n - 11, -1), -1) 안에서 i - lo >= th['ftd_min_day'] - 1을 검사하세요. c[i - 1] > 0 가드와 거래량 결측(None/0) 시 FTD 인정 여부도 엄격히(v and pv and v > pv) 맞추는 편이 안전합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · market_state()의 fear_off 및 evaluate()의 top_mid·top_strong·내 종목 flip() off 조건",
+    "issue": "fear_off가 (a50 is None or ...) and (vix is None or ...), top_mid off 조건이 ts is None or ..., top_strong off 조건이 ... or g is None ..., 종목 off 조건이 not p_on(bars 부족 시 빈 리스트)으로 되어 있습니다. 시세 풀 예외나 JSON 일시 누락으로 값이 None·빈 배열이 들어오면 켜져 있던 신호의 on 상태가 조용히 False로 초기화되어, 다음 날 데이터가 복구되자마자 같은 알림이 중복 발송됩니다.",
+    "suggest": "데이터가 없는(None 또는 최소 봉 수 미달) 날에는 off 조건을 False로 두어 직전 on 상태를 유지하세요. 예: fear_off는 (a50 is not None or vix is not None)일 때만 판정하고, top_mid/top_strong은 ts is not None / g is not None일 때만 off를 허용하며, 종목은 len(bars) >= 60일 때만 off로 전환합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · held_info()의 eps_chg 계산식",
+    "issue": "if e.get('current') and e.get('30daysAgo'): chg = round((e['current'] / e['30daysAgo'] - 1) * 100, 2)에서 (1) 적자 종목(30daysAgo < 0)은 적자가 커질 때(-1.0→-1.5) +50%로 계산돼 하향 경보를 놓치고, 적자가 줄어 개선될 때(-1.0→-0.5) -50%로 계산돼 거짓 경보를 냅니다. (2) current가 0(0.0)으로 깎이면 falsy 평가로 -100% 하향이 None으로 조용히 무시됩니다.",
+    "suggest": "if e.get('current') is not None and e.get('30daysAgo'):로 바꾸고 분모에 abs(e['30daysAgo'])를 써서 (e['current'] - e['30daysAgo']) / abs(e['30daysAgo']) * 100으로 계산하세요(또는 30daysAgo <= 0일 때의 별도 규칙 명시).",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · stock_state() 50일선 이탈 블록 및 evaluate() # 내 종목",
+    "issue": "out['price']의 '50일선 아래로 내려옴' 조건이 최근 5거래일 중 50일선 이상이었던 날이 있을 때만 참이 됩니다. 주가가 50일선 아래에 계속 머물러도 6거래일째부터 out['price']가 비어 p_on=False가 되므로, 50일선을 회복하지 않았는데도 stock:<t>와 stock:<t>:pf2 상태가 꺼집니다. 이후 7거래일째에 EPS 하향 등 펀더멘털 조건이 붙어도 p_on=False 때문에 강(P+F2) 경보가 울리지 않습니다.",
+    "suggest": "켜짐(on) 조건과 꺼짐(off) 조건을 분리해, 현재 가격이 50일선 아래에 있는 동안(c[-1] < m50[-1])에는 다른 가격 조건이 비어도 off가 되지 않고 c[-1] >= m50[-1]로 회복했을 때만 off가 되도록 수정하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/turn_alert.py · gather(), run(), evaluate()의 TH['axis_etf'] 및 AXIS_KO[ax]",
+    "issue": "run()에서 thresholds(L)로 장부 thresholds.json의 오버라이드 설정 th를 읽지만 gather()는 th를 전달받지 않고 전역 상수 TH['axis_etf']를 그대로 씁니다. 따라서 thresholds.json에서 axis_etf를 바꿔도 시세 수집과 gap200 계산에 반영되지 않으며, 새 축 키를 추가할 경우 evaluate()의 AXIS_KO[ax]에서 KeyError가 발생합니다.",
+    "suggest": "gather(L, hub, H, today, th)로 th를 받아 th['axis_etf']를 사용하고, evaluate()에서는 AXIS_KO.get(ax, ax)로 안전하게 조회하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · run()의 if not dry 블록 내 st['sent'] 갱신",
+    "issue": "--dry 실행 시 st['sent'].append(...)도 if not dry 안쪽에 묶여 있어, 같은 회차에 강 신호 2개 이상 또는 종목 신호 5개 이상이 발생해도 루프 안의 cap_check()가 앞선 건을 보지 못하고 전부 발송 가능(n_sent)으로 계산합니다.",
+    "suggest": "로그/알림 파일 기록과 state.json 저장만 if not dry로 막고, 메모리 상 st['sent'].append(...)는 ok일 때 항상 수행해 --dry 출력이 실제 상한 결과와 일치하게 하세요.",
+    "severity": "low",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py · vote_task()의 rid 생성 및 B.task_file() 호출",
+    "issue": "공개 허브 일감 파일명(자산관리사-표결-{rid})과 본문(vote_req/{rid}.json)에 rid가 그대로 들어가는데, wbase.py를 볼 수 없어 B.alert_id('vote', ticker, ...)가 티커를 해시하는지 평문 포함하는지 확인할 수 없습니다. 만약 평문 포함 방식이라면 공개 저장소에 보유 티커가 노출됩니다.",
+    "suggest": "B.alert_id()가 티커를 원문 그대로 포함한다면 vote_task()의 rid에는 티커를 알아볼 수 없는 해시(예: sha256 앞 12자리)나 무작위 ID만 사용하도록 확인·보완하세요.",
+    "severity": "mid",
+    "confidence": 55
+   }
+  ]
+ }
+}
