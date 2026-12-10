@@ -142,7 +142,7 @@
     const all = (L.theses || []).slice().sort((a, b) => (b.strength || 0) - (a.strength || 0));
     const picked = Array.isArray(L.show) ? L.show.map(id => all.find(t => t.id === id)).filter(Boolean) : null;
     // show가 []면 오늘은 겹치지 않는 논리가 없음(일부러 0개) · id가 하나도 안 맞을 때만 강도 상위 3개로
-    const sorted = picked && (picked.length || !L.show.length) ? picked : all.slice(0, 3);
+    const sorted = picked && (picked.length || !L.show.length) ? picked : all.slice(0, 2);
     const th = sorted.map(thesis).join('');
     const cf = (L.conflicts || []).map(conflict).join('');
     const sd = (L.seeds || []).map(x => `<li>${tx(x.claim)}${cite([{card: x.card, src: x.src, date: x.date, url: x.url}])}</li>`).join('');

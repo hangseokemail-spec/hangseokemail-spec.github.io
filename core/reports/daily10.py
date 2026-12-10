@@ -49,7 +49,12 @@ SCREEN_MAX = int(os.environ.get('PICK_SCREEN_MAX', '12'))   # 한 회 판정 상
 DEPTH_MIN = int(os.environ.get('PICK_DEPTH_MIN', '3'))      # 판정 깊이 1~5 중 이 값 미만은 고르지 않음(그래서 1~4편)
 US_MIN = int(os.environ.get('PICK_US_MIN', '16'))   # 앞 3쪽에 미국 말·티커 16번 이상(12/8 시험: 미국 비중 큰 리포트가 16~45)
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
-POOL_DAYS = 21            # 대기열은 21일까지(그보다 오래된 리포트는 고르지 않음)
+# 7판(12/10 석스님 11:38 "산업 리포트는 1달, 깊이 있는 건 2달 지나서 읽어도 의미 … 리포트 풀에 너무 많이 두지 마"):
+# 유효 기간을 깊이 따라 — 20쪽↑ 산업·심층 60일, 그 밖 30일. 대기열(리포트함 바로 아래)은 최대 POOL_MAX편, 넘으면 점수 낮은 것부터 '탈락'.
+POOL_DAYS = 60            # 받아 올 때의 넓은 문(가장 긴 유효 기간) — 실제 기한은 keep_days()
+POOL_DAYS_SHORT = 30
+POOL_MAX = int(os.environ.get('PICK_POOL_MAX', '15'))
+DEEP_KIND = re.compile(r'산업|심층|인뎁스|In-?depth|연간|전망|Outlook|테마|구조|장기', re.I)
 SEEN_DAYS = 60
 BROKER_CAP, AXIS_CAP = 3, 3
 AXIS_N = 7                # 관심 축 7할 · 그 밖 3할(4편이면 3·1)
@@ -412,6 +417,18 @@ def recent_brokers(D, days=7):
     return cnt
 
 
+def keep_days(c):
+    """7판 유효 기간: 20쪽↑이고 산업·경제·고정 원천이거나 판정이 산업·심층(깊이 4↑)이면 60일, 그 밖 30일."""
+    sc = c.get('screen') or {}
+    deep = (sc.get('depth') or 0) >= 4 or DEEP_KIND.search(f"{sc.get('kind') or ''} {c.get('title') or ''}") \
+        or str(c.get('cat') or '') in ('산업분석', '경제분석', '고정 원천', '대학 리서치')
+    return POOL_DAYS if (c.get('pages') or 0) >= MIN_PAGES and deep else POOL_DAYS_SHORT
+
+
+def expired(c):
+    return str(c.get('date', '')) < (NOW - dt.timedelta(days=keep_days(c))).strftime('%Y-%m-%d')
+
+
 def rank(c, recent=None):
     rec = 1.0 if str(c.get('date', '')) >= (NOW - dt.timedelta(days=3)).strftime('%Y-%m-%d') else 0.0
     # 증권사 다양성(12/8 석스님 20:45 "비슷한 조건이면 다양성을 찾으라는 말"): 질이 먼저, 비슷할 때만 갈리게 작은 가산
@@ -521,7 +538,10 @@ def main():
 
     # ④ 대기열(지난 회차가 조건을 넘긴 것) — 원문이 서버에 남아 있을 때만
     for k, c in list(st['pool'].items()):
-        if str(c.get('date', '')) < (NOW - dt.timedelta(days=POOL_DAYS)).strftime('%Y-%m-%d') or not os.path.exists(c.get('path') or ''):
+        if expired(c) or not os.path.exists(c.get('path') or ''):   # 7판: 깊이 따라 60·30일
+            if expired(c) and c.get('path') and os.path.exists(c['path']):
+                rejected.append({**c, 'why': f'기한 지남({keep_days(c)}일)'})
+                st['seen'][k] = {'at': TODAY, 'why': 'expired'}
             st['pool'].pop(k, None); continue
         add(Cand(c), True)
     # 보관분·텔레그램 원문(이미 받아 둠 — 새로 안 받음, 미국 점수만 다시)
@@ -612,6 +632,14 @@ def main():
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
             st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen', 'global', 'min_pages')}
+    # 7판: 대기열 최대 POOL_MAX편 — 넘으면 점수 낮은 것부터 '탈락'(드라이브 탈락 폴더로, 석스님이 가끔 볼 수 있게)
+    if len(st['pool']) > POOL_MAX:
+        order = sorted(st['pool'].values(), key=lambda c: rank({**c, 'us': c.get('us') or 0, 'pages': c.get('pages') or 0}, recent), reverse=True)
+        for c in order[POOL_MAX:]:
+            st['pool'].pop(c['key'], None)
+            rejected.append({**c, 'why': f'대기열 {POOL_MAX}편 넘침(점수 낮음)'})
+            st['seen'][c['key']] = {'at': TODAY, 'why': 'pool-cap'}   # 다음 회차에 보관분에서 다시 들어오지 않게
+        print(f'대기열 {POOL_MAX}편으로 줄임 — {len(order) - POOL_MAX}편 탈락')
     def save(final):
         cut = (NOW - dt.timedelta(days=SEEN_DAYS)).strftime('%Y-%m-%d')
         st['seen'] = {k: v for k, v in st['seen'].items() if v.get('at', '') >= cut}

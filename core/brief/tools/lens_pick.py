@@ -24,7 +24,7 @@ import rules  # noqa: E402
 
 BRIEF = rules.BRIEF
 LENS = os.path.join(BRIEF, 'lens')
-N_SHOW = 3
+N_SHOW = 2   # 7판(12/10 석스님 11:35 "매일 너무 많이 쓰지 마 … 1~2개만 깊이") — 3 → 2
 CARRY_DAYS = 2
 GENERIC = set('AI 인공지능 투자 수요 시장 미국 주가 증시 가격 전망 논리 이익 실적 기업 회사 업종 지수 리스크 위험 신호 경고 우려 기대 반등 하락 상승 강세 약세'.split())
 JOSA = re.compile(r'(으로|에서|에게|까지|부터|처럼|보다|이라|라는|이다|였다|했다|된다|한다|은|는|이|가|을|를|의|에|와|과|도|로|만)$')
@@ -177,12 +177,12 @@ def selftest():
         {'id': 't6', 'name': '셧다운 예산 공방', 'claim': '셧다운 예산 공방이 길어진다', 'strength': 80, 'status': 'new'}]}
     ed = {'edition': '2026-12-09', 'front': {'hot': [{'title': '엔비디아 서류 — 반도체 급락'}, {'title': '셧다운 시한 — 예산 공방'}], 'meaning': {'line': 'x'}}}
     show, rec = pick(lens, ed, None, '2026-12-09')
-    assert show == ['t2', 't5', 't4'], (show, rec)
-    assert {x['id'] for x in rec['skipped_overlap']} == {'t1', 't6'} and [c['id'] for c in rec['carry']] == ['t3'], rec
+    assert show == ['t2', 't5'], (show, rec)
+    assert {x['id'] for x in rec['skipped_overlap']} == {'t1', 't6'} and [c['id'] for c in rec['carry']] == ['t4', 't3'], rec
     assert lens['theses'][1]['about'] == '하나증권·대신증권 리포트 2편의 숫자 2개를 이어 세운 논리', lens['theses'][1]['about']
-    # 넘겨 온 t3: 하루 뒤 가산으로 앞당겨짐, 사흘 뒤면 버림
+    # 넘겨 온 t4: 하루 뒤 가산으로 앞당겨짐, 사흘 뒤면 버림
     show2, rec2 = pick(json.loads(json.dumps(lens)), ed, rec, '2026-12-10')
-    assert 't3' in show2, show2
+    assert 't4' in show2, show2
     show3, rec3 = pick(json.loads(json.dumps(lens)), ed, {'carry': [{'id': 't3', 'since': '2026-12-07'}]}, '2026-12-10')
     assert 't3' not in show3 and rec3['dropped'] == ['t3'], rec3
     print('lens_pick selftest 통과 —', show, '넘김', [c['id'] for c in rec['carry']])

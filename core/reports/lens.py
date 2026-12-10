@@ -8,6 +8,7 @@
 
   python3 core/reports/lens.py --ledger <seoks-ledger> [--hub <허브>] [--days 14] [--force]
   python3 core/reports/lens.py --ledger <seoks-ledger> --check     # 새 카드가 없으면 0(skip_if)
+  7판(12/10): 맨 앞에 '묶음' 1~2편(write_bundle → core/brief/lens/bundle.json) — 브리프 Lens 탭 맨 위. 아래 장부는 접힘.
 
 흐름(매일 저녁, 카드 뒤)
   1) 입력 = 논리 장부(reports/lens/ledger.json) + 지난 실행 뒤 새 카드 전부 + 최근 14일 카드 요지(논지·태그). 원문은 읽지 않는다.
@@ -68,6 +69,117 @@ SYS_GEM = """아래는 증권사 리포트 카드들(이미 원문을 읽고 숫
 (3) 어제 장부에서 약해졌거나 틀렸다고 보는 것, (4) 장부가 놓친 반대 논리를 JSON 하나로 답하라:
 {"theses":[{"claim":"…","cards":["…"],"nums":["카드id:n1"]}],"conflicts":[{"phenomenon":"…","a":"…","b":"…","cards_a":[],"cards_b":[]}],"weaker":["…"],"missed":["…"]}
 숫자는 카드에 있는 것만. 한국어, 매수·매도 권유 금지."""
+
+
+# 7판(12/10 석스님 11:35·11:38 "적게, 깊게" — 일감 20261210-1139): 하루 1~2 '묶음'. 한 묶음 = 같은 주제 리포트 2~4편 또는 반대 결론 둘.
+BUNDLE_DAYS = 60      # 대기열·카드 2달 안에서 묶음을 고른다(깊은 리포트는 두 달 지나도 의미)
+BUNDLE_MAX = 2
+SYS_BUNDLE = """너는 '석스 Lens'의 편집장이다. 아래 리포트 카드(원문을 읽고 숫자를 대조한 요약, 최근 2달)에서 오늘 실을 '묶음'을 0~2개 고르고 깊게 쓴다.
+독자는 미국 주식 투자자 한 사람이다. 많이 쓰지 않는다. 한 묶음을 읽으면 리포트 몇 편을 읽은 만큼 얻어야 한다.
+
+고르기
+- 묶음 = 같은 주제를 다룬 리포트 2~4편(kind "같은 방향") 또는 같은 현상에 반대 결론을 낸 리포트 둘 이상(kind "반대"). 반대 묶음을 먼저 찾는다.
+- 앞을 보는 힘이 있는 것(아직 가격에 덜 들어간 논리, 2달 안에 숫자로 판가름 나는 것)을 고른다.
+- used_cards(최근 묶음에 이미 쓴 카드)만으로 된 묶음은 다시 고르지 않는다. 새 카드가 최소 한 편 들어가야 한다.
+- 둘째 묶음은 첫째와 주제가 다를 때만. 고를 만한 묶음이 없으면 items를 빈 배열로 — 억지로 채우지 않는다.
+
+쓰기(한 묶음)
+- issue: 무엇을 두고 갈리나(또는 무엇을 함께 말하나)와 왜 지금 중요한가, 한 문단(4~6문장).
+- sides: 반대면 쪽마다, 같은 방향이면 '논리'와 '반론'(카드의 counter·risks에서) 두 쪽. 쪽마다 label("A — 짧은 이름"), who(증권사들),
+  premise(깔고 있는 전제 2~3문장), steps 3~5개(각 step = 근거 숫자 하나 {card, n} + so: '그래서 무슨 뜻'을 2~3문장 — 숫자를 해석하고 다음 고리로 잇는다),
+  conclusion(결론 1~2문장).
+- cross: 두 쪽이 같은 숫자·같은 사실을 다르게 읽는 지점 1~3개 {on, a, b, note}. note는 우리 해설 — 어느 읽기에 틈이 있는지 숫자로.
+- verdict: {lean: 앞쪽 label의 짧은 이름 또는 "unclear", confidence 0~100, text: 어느 쪽 근거가 더 단단한가와 까닭, 확신을 그 숫자에서 멈춘 까닭 3~5문장}.
+- decides: 판가름 날 숫자와 날짜 2~4개 {what, when(YYYY-MM-DD 또는 YYYY-MM, 2달 안 우선), a: 이러면 앞쪽, b: 이러면 뒤쪽}.
+- 숫자는 카드 nums에 있는 것만, 반드시 {card, n}으로 단다(값·쪽·출처는 코드가 카드에서 넣는다). so·note·text 본문에 다른 숫자를 쓸 때도 카드에 있는 숫자만.
+- 용어는 처음 나올 때 한 구절로 풀어 쓴다(예: ISM은 50이 넘으면 확장). 기준에는 숫자를 준다.
+- 쉬운 한국어, 한다체. 매수·매도 권유 금지. 원문 문장을 옮기지 않는다. 보유 종목·비중 이야기 금지.
+- 화면·방법·장부에 대한 말, 꼬리표를 본문에 쓰지 않는다.
+
+출력: JSON 하나만
+{"items":[{"kind":"반대|같은 방향","title":"질문형 또는 주장형 제목","issue":"…",
+  "sides":[{"label":"A — …","who":"…","premise":"…","steps":[{"num":{"card":"…","n":"n3"},"so":"…"}],"conclusion":"…"}],
+  "cross":[{"on":"…","a":"…","b":"…","note":"…"}],
+  "verdict":{"lean":"…","confidence":60,"text":"…"},
+  "decides":[{"what":"…","when":"…","a":"…","b":"…"}],
+  "cards":["이 묶음에 쓴 카드 id…"]}]}"""
+
+
+def bundle_cards(card):
+    """묶음 고르기에 줄 카드 — 원문 없이 논지·흐름·확인된 숫자(쪽 포함)·반대."""
+    return {'id': card['id'], 'src': f"{card.get('broker')} · {card.get('title')} · {card.get('date')} · {card.get('pages')}쪽",
+            'thesis': card.get('thesis'), 'why_now': card.get('why_now'), 'stance': card.get('stance'), 'tags': card.get('tags'),
+            'flow': [{'head': f.get('head'), 'body': f.get('body')} for f in (card.get('flow') or [])][:7],
+            'chain': [x.get('step') for x in (card.get('chain') or [])][:6],
+            'nums': [{k: n.get(k) for k in ('id', 'what', 'value', 'unit', 'period', 'p')} for n in card.get('nums', [])][:20],
+            'vs_consensus': card.get('vs_consensus'), 'counter': card.get('counter'), 'risks': card.get('risks'), 'assumptions': card.get('assumptions')}
+
+
+def fill_bundle(items, cards):
+    """모델 답의 {card, n} → 카드의 확인된 숫자(값·단위·기간·쪽·출처·주소)로. 카드·숫자가 없는 step은 버림 — 지어낸 숫자가 화면에 못 나가게."""
+    out = []
+    for b in (items or [])[:BUNDLE_MAX]:
+        used = set()
+        for sd in b.get('sides') or []:
+            steps = []
+            for st in sd.get('steps') or []:
+                ref = st.get('num') or {}
+                c = cards.get(str(ref.get('card')))
+                n = next((x for x in (c or {}).get('nums', []) if x.get('id') == ref.get('n')), None) if c else None
+                if not n:
+                    continue
+                used.add(c['id'])
+                steps.append({'num': {'what': n.get('what'), 'value': n.get('value'), 'unit': n.get('unit'), 'period': n.get('period'), 'p': n.get('p'),
+                                      'src': f"{c.get('broker') or '증권사 미상'} 「{c.get('title')}」", 'date': c.get('date'), 'url': c.get('url')},
+                              'so': unmeta(st.get('so'))})
+            sd['steps'] = steps
+        b['sides'] = [sd for sd in b.get('sides') or [] if sd.get('steps')]
+        if len(b['sides']) < 2 or len(used) < 2:   # 두 쪽·리포트 2편 이상이 아니면 묶음이 아님
+            continue
+        used |= {x for x in b.get('cards') or [] if x in cards}
+        b['cards'] = sorted(used)
+        b['reports'] = [{'broker': cards[x].get('broker') or '증권사 미상', 'title': cards[x].get('title'), 'date': cards[x].get('date'),
+                         'pages': f"{cards[x].get('pages')}쪽" if cards[x].get('pages') else '', 'url': cards[x].get('url'),
+                         'file': cards[x].get('drive') or ''} for x in b['cards']]
+        b['id'] = f'b{len(out) + 1}'
+        out.append(b)
+    return out
+
+
+def write_bundle(ledger, hub, force=False):
+    """7판 묶음 — 2달 안 카드에서 하루 0~2묶음. 새 묶음이 없으면 bundle.json을 그대로 둔다(화면이 '오늘은 새 묶음 없음 — M/D 묶음 다시 보기')."""
+    bp = os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json')
+    prev = jload(bp, {}) or {}
+    if prev.get('date') == TODAY and not force:
+        print('묶음: 오늘 것 있음'); return
+    L = os.path.join(ledger, 'reports', 'lens')
+    hist = jload(os.path.join(L, 'bundles.json'), {'about': 'Lens 7판 묶음 이력 — 쓴 카드(다시 같은 묶음 안 씀)', 'days': {}})
+    used = sorted({c for d, v in hist['days'].items() if d >= (NOW - dt.timedelta(days=21)).strftime('%Y-%m-%d') for c in v})
+    cards = load_cards(ledger, BUNDLE_DAYS)
+    if not cards or not (set(cards) - set(used)):
+        print('묶음: 새 카드 없음 — 어제 묶음 그대로'); return
+    sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+    import claude_api as CA
+    if not C.budget_ok(1.5):
+        print('묶음: 리포트 API 몫 상한 — 쉼'); return
+    t0 = time.time()
+    m = CA.Meter('report-lens-bundle', TODAY)
+    payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
+    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE],
+                  [json.dumps(payload, ensure_ascii=False), '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
+    C.save_cost(m, 'lens-bundle-' + TODAY.replace('-', ''), time.time() - t0)
+    try:
+        res = CA.parse_json(raw)
+    except ValueError as e:
+        print('묶음 답 읽기 실패', e); return
+    items = fill_bundle((res or {}).get('items'), cards)
+    if not items:
+        print('묶음: 고를 만한 묶음 없음 — 어제 묶음 그대로'); return
+    jsave(bp, {'_설명': 'Lens 7판 묶음 — core/reports/lens.py write_bundle(숫자는 카드에서 코드가 넣음)', 'date': TODAY,
+               'updated': NOW.isoformat(timespec='minutes'), 'items': items, 'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트', 'cost_usd': m.usd})
+    hist['days'][TODAY] = sorted({c for b in items for c in b['cards']})
+    jsave(os.path.join(L, 'bundles.json'), hist)
+    print(f"묶음 {len(items)}편 · " + ' / '.join(b.get('title', '')[:40] for b in items) + f" · ${m.usd:.2f}")
 
 
 def jload(p, d):
@@ -259,6 +371,10 @@ def main():
         print(f"오늘의 인뎁스 {len(dp['items'])}편({dp.get('date')})")
     except Exception as e:  # noqa: BLE001
         print('인뎁스 쓰기 실패', type(e).__name__)
+    try:   # 7판 묶음(하루 1~2편) — 장부와 따로. 새 카드가 없으면 그대로(화면이 '어제 묶음 다시 보기')
+        write_bundle(a.ledger, a.hub, a.force)
+    except Exception as e:  # noqa: BLE001
+        print('묶음 쓰기 실패', type(e).__name__, e)
     if not new and not a.force:
         if pub_latest.get('date') and pub_latest.get('date') != TODAY:
             carry_day(a.hub, pub_latest)
