@@ -42,7 +42,9 @@ def thresholds(L):
     t = json.loads(json.dumps(TH))
     j = B.load(os.path.join(L, 'wealth', 'turn', 'thresholds.json'), {}) or {}
     for k, v in (j.get('th') or {}).items():
-        if k in t:
+        if k in t and isinstance(t[k], dict) and isinstance(v, dict):
+            t[k].update(v)   # 축별 병합(일부 축만 덮어도 나머지 기본값 유지)
+        elif k in t:
             t[k] = v
     t['_stats'] = j.get('stats') or {}
     return t
@@ -53,21 +55,29 @@ def sma(xs, n):
     return sum(xs[-n:]) / n if len(xs) >= n else None
 
 
+def valid(bars):
+    """종가 있는 봉만, 날짜 순 — 종가·거래량을 같은 목록에서 읽게(검토 12/10)."""
+    return sorted((b for b in bars or [] if b.get('close') is not None), key=lambda b: b.get('date') or '')
+
+
 def closes(bars):
-    return [float(b['close']) for b in bars if b.get('close') is not None]
+    return [float(b['close']) for b in valid(bars)]
 
 
 def ftd(bars, th):
     """FTD 근사 — 최근 저점 뒤 4번째 거래일 이후 +1.25% 넘게 오르고 거래량이 전날보다 많은 날. → 그날 인덱스(최근 10일 안) 또는 None."""
+    bars = valid(bars)
     c = closes(bars)
     if len(c) < 30:
         return None
     n = len(c)
     lo = min(range(n - 25, n), key=lambda i: c[i])
-    for i in range(n - 1, max(lo + th['ftd_min_day'] - 1, n - 11), -1):
+    for i in range(n - 1, max(n - 11, 0), -1):
+        if i - lo < th['ftd_min_day'] - 1 or c[i - 1] <= 0:
+            continue
         g = (c[i] / c[i - 1] - 1) * 100
         v, pv = bars[i].get('volume'), bars[i - 1].get('volume')
-        if g >= th['ftd_gain'] and (not v or not pv or v > pv) and i - lo >= th['ftd_min_day'] - 1:
+        if g >= th['ftd_gain'] and v and pv and v > pv:
             return i
     return None
 
@@ -76,20 +86,21 @@ def market_state(inp, th):
     """inp: {a50, vix, vix_hist[20], spy_bars, top_score, top_band, fg, pc} → 바닥·꼭지 원재료."""
     a50, vix = inp.get('a50'), inp.get('vix')
     fear_on = (a50 is not None and a50 <= th['fear_a50_on']) or (vix is not None and vix >= th['fear_vix_on'])
-    fear_off = (a50 is None or a50 >= th['fear_a50_off']) and (vix is None or vix <= th['fear_vix_off'])
-    bars = inp.get('spy_bars') or []
+    # 꺼짐은 값이 있을 때만(결측 날에 켜진 신호가 풀렸다 다시 울리지 않게 — 검토 12/10)
+    fear_off = (a50 is not None or vix is not None) and (a50 is None or a50 >= th['fear_a50_off']) and (vix is None or vix <= th['fear_vix_off'])
+    bars = valid(inp.get('spy_bars'))
     c = closes(bars)
     f = ftd(bars, th)
     rec50 = False
     if f is not None:
-        for i in range(f, min(f + th['rec50_days'] + 1, len(c))):
-            m = sma(c[:i + 1], 50)
-            if m and c[i] > m:
+        for i in range(max(f, 1), min(f + th['rec50_days'] + 1, len(c))):
+            m, pm = sma(c[:i + 1], 50), sma(c[:i], 50)
+            if m and pm and c[i] > m and c[i - 1] <= pm:   # 아래에서 위로 실제 돌파
                 rec50 = True
     vh = [x for x in (inp.get('vix_hist') or []) if x]
     vix_off = bool(vh and vix and vix <= max(vh) * (1 - th['vix_off_peak']))
     turn_parts = {'FTD 근사': f is not None, 'SPY 50일선 회복': rec50, 'VIX 정점에서 25% 꺾임': vix_off}
-    return {'a50': a50, 'vix': vix, 'fear_on': fear_on, 'fear_off': fear_off, 'turn_parts': turn_parts,
+    return {'a50': a50, 'vix': vix, 'fear_on': fear_on, 'fear_off': fear_off, 'turn_parts': turn_parts, 'has_spy': len(c) >= 60,
             'turn_n': sum(turn_parts.values()), 'top_score': inp.get('top_score'), 'top_band': inp.get('top_band'),
             'fg': inp.get('fg'), 'pc': inp.get('pc')}
 
@@ -97,9 +108,10 @@ def market_state(inp, th):
 def stock_state(bars, style, eps_chg, axis_broken, th):
     """보유 종목 하나 → {'price': [까닭…], 'fund': [까닭…]}."""
     c = closes(bars)
-    out = {'price': [], 'fund': []}
+    out = {'price': [], 'fund': [], 'known': len(c) >= 60, 'below50': False}
     if len(c) >= 60:
         m50 = [sma(c[:i + 1], 50) for i in range(len(c) - 6, len(c))]
+        out['below50'] = bool(m50[-1] and c[-1] < m50[-1])
         if m50[-1] and c[-1] < m50[-1] and any(m and c[-6 + k] >= m for k, m in enumerate(m50[:-1])):
             out['price'].append('50일선 아래로 내려옴')
         w = c[-252:]
@@ -112,7 +124,7 @@ def stock_state(bars, style, eps_chg, axis_broken, th):
         k = th['dd_k'].get(style, 2.0)
         if avg < -1 and dd_now <= avg * k:
             out['price'].append(f'1년 고점보다 {abs(dd_now):.0f}% 아래 — 자기 평균 낙폭({abs(avg):.0f}%)의 {k:g}배를 넘음')
-        if len(w) >= 200 and c[-1] <= min(w[:-1]):
+        if len(w) >= 252 and c[-1] < min(w[:-1]):
             out['price'].append('52주 신저가')
     if eps_chg is not None and eps_chg <= th['eps_cut'].get(style, -3.0):
         out['fund'].append(f'EPS 추정치가 30일 새 {eps_chg:.1f}% 내려감')
@@ -175,18 +187,22 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
     d = today.isoformat()
 
     def flip(key, on, off):
+        """켜짐(조건)과 보냄(fired)을 나눔 — 켜졌는데 아직 못 보낸 신호는 다음 회차에 다시 심사(상한·그림자에 막혀도 안 잃음).
+        여기서는 fired를 미리 True로 두고, run()이 못 보낸 것을 되돌린다(검토 12/10 gpt·gemini)."""
         s = sig.setdefault(key, {'on': False})
-        was = s['on']
-        if not was and on:
-            s.update(on=True, since=d)
-        elif was and off:
-            s.update(on=False, off_at=d)
+        if not s['on'] and on:
+            s.update(on=True, since=d, fired=False, logged=False)
+        elif s['on'] and off:
+            s.update(on=False, off_at=d, fired=False, logged=False)
         s['seen'] = d
-        return s['on'] and not was, s['on']
+        fire = s['on'] and not s.get('fired')
+        if fire:
+            s['fired'] = True
+        return fire, s['on']
 
     # 바닥
     new_fear, fear = flip('bottom_fear', M['fear_on'], M['fear_off'])
-    if fear:
+    if M['fear_on']:   # 진입 문턱을 실제로 넘은 날만(꺼짐 문턱 사이에 머문 날은 아님)
         sig['bottom_fear']['last_fear'] = d
     lf = sig.get('bottom_fear', {}).get('last_fear')
     recent = bool(lf and B.trading_days_between(dt.date.fromisoformat(lf), today) <= th['turn_window'])
@@ -195,14 +211,14 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
                                   (f'VIX {M["vix"]:.1f}' if M['vix'] is not None else ''),
                                   (f'공포탐욕 {M["fg"]:.0f}' if M.get('fg') is not None else '')) if x)
     if new_turn:
-        rings.append({'kind': 'bottom', 'target': 'market:bottom', 'level': 'strong', 'title': '겁내지 말고 사세요 — 바닥 돌아섬',
+        rings.append({'sig': 'bottom_turn', 'kind': 'bottom', 'target': 'market:bottom', 'level': 'strong', 'title': '겁내지 말고 사세요 — 바닥 돌아섬',
                       'score': {'turn': M['turn_parts'], 'a50': M['a50'], 'vix': M['vix']},
                       'push': text('바닥 신호가 공포에서 돌아섬으로 바뀌었다', ', '.join(k for k, v in M['turn_parts'].items() if v) + f' ({why_f})',
                                    past_line(th, 'bottom_turn', '공포 뒤 돌아섬 확인 때 60일 뒤 오른 때가 많았다(되짚기 표 참고)'),
                                    '현금 몫이 있는 계좌에서 기준 비중보다 모자란 축부터, 지수 ETF로 나눠 산다(한 번에 다 말고 2~3번)',
                                    '바닥에서 사지 못하면 반등 첫 구간을 놓친다 — 역사적으로 가장 큰 수익이 나는 구간')})
     elif new_fear:
-        rings.append({'kind': 'bottom', 'target': 'market:fear', 'level': 'mid', 'title': '팔지 마세요 — 시장이 공포 구간',
+        rings.append({'sig': 'bottom_fear', 'kind': 'bottom', 'target': 'market:fear', 'level': 'mid', 'title': '팔지 마세요 — 시장이 공포 구간',
                       'score': {'a50': M['a50'], 'vix': M['vix'], 'fg': M.get('fg')},
                       'push': text('시장 폭이 씻겼다(공포)', why_f,
                                    past_line(th, 'bottom_fear', '깊이만 보고 산 때 60일 평균 −1.3% — 그래서 아직 사라고 하지 않는다'),
@@ -210,9 +226,9 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
                                    '공포에서 판 몫은 대개 반등에서 다시 비싸게 산다')})
     # 꼭지
     ts = M.get('top_score')
-    new_top, top = flip('top_mid', ts is not None and ts >= th['top_on'], ts is None or ts < th['top_off'])
+    new_top, top = flip('top_mid', ts is not None and ts >= th['top_on'], ts is not None and ts < th['top_off'])
     if new_top:
-        rings.append({'kind': 'top', 'target': 'market:top', 'level': 'mid', 'title': '더 사지 마세요 — 시장 꼭지 점수 높음',
+        rings.append({'sig': 'top_mid', 'kind': 'top', 'target': 'market:top', 'level': 'mid', 'title': '더 사지 마세요 — 시장 꼭지 점수 높음',
                       'score': {'top_score': ts, 'band': M.get('top_band')},
                       'push': text(f'Picker 꼭지 점수 {ts}({M.get("top_band") or ""})', '분산일·주도주 약화가 쌓임',
                                    turn_stats_line(hub, M.get('top_band') or '위험'),
@@ -227,10 +243,10 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
         lim = th['gap200'].get(ax)
         key = f'top_strong:{ax}'
         new, _ = flip(key, top and ax in held_axes and g is not None and lim is not None and g >= lim,
-                      (not top) or g is None or (lim is not None and g < lim - th['gap200_off']))
+                      (ts is not None and not top) or (g is not None and lim is not None and g < lim - th['gap200_off']))
         if new:
             accts = sorted({a for t in held_axes[ax] for a in held[t].get('accts') or []})
-            rings.append({'kind': 'top', 'target': key, 'level': 'strong', 'shadow': d < th['shadow_top_until'],
+            rings.append({'sig': key, 'kind': 'top', 'target': key, 'level': 'strong', 'shadow': d < th['shadow_top_until'],
                           'title': f'너무 취하지 말고 파세요 — {AXIS_KO[ax]} 과열',
                           'score': {'top_score': ts, 'gap200': g, 'etf': etf},
                           'push': text(f'꼭지 점수 {ts} + {AXIS_KO[ax]} ETF({etf}) 200일선보다 {g:+.0f}%', '시장 꼭지와 축 과열이 겹침',
@@ -244,12 +260,14 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
         S = stock_state(h.get('bars') or [], h.get('style', 'comp'), h.get('eps_chg'), h.get('axis_broken'), th)
         key = f'stock:{t}'
         p_on = bool(S['price'])
-        new_p, _ = flip(key, p_on, not p_on)
-        new_s, _ = flip(key + ':pf2', p_on and bool(S['fund']), not p_on)
+        p_off = S['known'] and not S['price'] and not S['below50']   # 50일선 위로 돌아와야 꺼짐, 시세 없으면 그대로
+        new_p, _ = flip(key, p_on, p_off)
+        new_s, _ = flip(key + ':pf2', p_on and bool(S['fund']), p_off)
         if new_s or new_p:
             strong = bool(new_s)
             style = '경기형' if h.get('style') == 'cyc' else '복리형'
-            rings.append({'kind': 'stock', 'target': key, 'level': 'strong' if strong else 'mid', 'ticker': t, 'vote': strong,
+            rings.append({'sig': key + ':pf2' if strong else key, 'also': key if strong and new_p else None,
+                          'kind': 'stock', 'target': key + ':pf2' if strong else key, 'level': 'strong' if strong else 'mid', 'ticker': t, 'vote': strong,
                           'title': f'{t} — ' + ('산 이유를 다시 따져 볼 때(가격+숫자)' if strong else '추가 매수 멈춤'),
                           'score': {'price': S['price'], 'fund': S['fund'], 'style': style},
                           'push': text(f'{t}({style}): ' + ', '.join(S['price'] + S['fund']),
@@ -262,7 +280,7 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
 
 
 # ───────────── 입력 모으기(서버) ─────────────
-def gather(L, hub, H, today):
+def gather(L, hub, H, today, th=TH):
     sys.path.insert(0, os.path.join(hub, 'core', 'data'))
     inp = {}
     br = B.load(os.path.join(hub, 'core', 'series', 'us_breadth.json'), {}) or {}
@@ -280,7 +298,7 @@ def gather(L, hub, H, today):
     bars = {}
     try:
         import prices as P
-        syms = ['SPY', '^VIX'] + list(TH['axis_etf'].values()) + [t for t in held_syms(H)]
+        syms = ['SPY', '^VIX'] + list(th['axis_etf'].values()) + [t for t in held_syms(H)]
         r = P.get_daily(syms, since=(today - dt.timedelta(days=760)).isoformat(), app='wealth', allow_fetch=False)
         bars = {t: list(r[t]) for t in r} if hasattr(r, 'keys') else {}
     except Exception as e:  # noqa: BLE001
@@ -290,7 +308,7 @@ def gather(L, hub, H, today):
     if v:
         inp['vix'], inp['vix_hist'] = v[-1], v[-20:]
     inp['gap200'] = {}
-    for ax, etf in TH['axis_etf'].items():
+    for ax, etf in th['axis_etf'].items():
         c = closes(bars.get(etf) or [])
         m = sma(c, 200)
         if m:
@@ -314,8 +332,8 @@ def held_info(L, hub, H, bars):
         ax = C.axis(t)
         e = ((est.get(t) or {}).get('eps_trend') or {}).get('0y') or {}
         chg = None
-        if e.get('current') and e.get('30daysAgo'):
-            chg = round((e['current'] / e['30daysAgo'] - 1) * 100, 2)
+        if e.get('current') is not None and e.get('30daysAgo'):
+            chg = round((e['current'] - e['30daysAgo']) / abs(e['30daysAgo']) * 100, 2)   # 적자 종목도 방향 그대로
         a = axes_st.get(ax) or {}
         out[t] = {'axes': [ax] if ax in ('ai', 'semi', 'cyber') else [], 'accts': accts, 'cls': C.cls(t),
                   'style': style.get(t) or ('cyc' if ax == 'semi' else 'comp'), 'bars': bars.get(t) or [],
@@ -325,7 +343,7 @@ def held_info(L, hub, H, bars):
 
 def vote_task(hub, L, ticker, why, t):
     """종목 표결 요청 — 티커는 장부에만, 공개 일감엔 '보유 종목 1개'와 장부 경로만."""
-    rid = B.alert_id('vote', ticker, t.date().isoformat())
+    rid = B.opaque_id()   # 티커·날짜에서 유도하지 않음(공개 일감에서 거꾸로 못 찾게 — 검토 12/10)
     B.write(os.path.join(L, 'wealth', 'turn', 'vote_req', f'{rid}.json'),
             {'id': rid, 'ticker': ticker, 'why': why, 'at': B.stamp(t), 'by': 'turn_alert'}, mode=0o644)
     body = f"""# 자산관리사 종목 표결 요청 (자동 — 서버 {why['by']})
@@ -349,7 +367,7 @@ def run(L, hub, send_at='08:00', dry=False, t=None):
     today = t.date()
     th = thresholds(L)
     H = B.holdings(L)
-    inp, bars = gather(L, hub, H, today)
+    inp, bars = gather(L, hub, H, today, th)
     held = held_info(L, hub, H, bars)
     stp = os.path.join(L, 'wealth', 'turn', 'state.json')
     st = B.load(stp, {}) or {}
@@ -361,11 +379,17 @@ def run(L, hub, send_at='08:00', dry=False, t=None):
         if r.get('shadow'):
             ok, why = False, '그림자(첫 한 달 기록만)'
         rid = B.alert_id(r['kind'], r['target'], today.isoformat())
+        sg = st['sig'].get(r['sig']) or {}
         log = {'at': B.stamp(t), 'id': rid, 'kind': r['kind'], 'target': r['target'], 'level': r['level'],
                'score': r.get('score'), 'shadow': bool(r.get('shadow')), 'sent': ok, 'why_not': why}
-        if not dry:
-            B.append_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'), log)
         if not ok:
+            # 못 보낸 신호는 켜진 채 다음 회차에 다시 심사(그림자 끝·상한 풀림 뒤 보냄). 기록은 한 번만.
+            sg['fired'] = False
+            if r.get('also'):
+                (st['sig'].get(r['also']) or {})['fired'] = False
+            if not dry and not sg.get('logged'):
+                B.append_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'), log)
+            sg['logged'] = True
             continue
         if not dry:
             B.queue_alert(L, {'id': rid, 'at': B.stamp(t), 'send_at': sa, 'src': 'turn', 'kind': r['kind'], 'target': r['target'],
@@ -373,6 +397,7 @@ def run(L, hub, send_at='08:00', dry=False, t=None):
             st.setdefault('sent', []).append({'day': today.isoformat(), 'level': r['level'], 'kind': r['kind'], 'target': r['target']})
             if r.get('vote'):
                 vote_task(hub, L, r['ticker'], {'by': 'turn_alert', 'text': '내 종목 가격과 숫자가 같이 꺾임(P+F2)'}, t)
+            B.append_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'), log)   # 줄에 넣은 뒤 기록
         n_sent += 1
     st['sent'] = [s for s in st.get('sent', []) if s['day'] >= (today - dt.timedelta(days=60)).isoformat()]
     st['last'] = {'at': B.stamp(t), 'a50': M['a50'], 'vix': M['vix'], 'top': M['top_score'], 'turn_n': M['turn_n']}

@@ -115,6 +115,36 @@ def t_signals(hub):
     h['AAA'].update(cls='etf')
     R, _ = T.evaluate({}, h, {}, th, today, hub)
     ok(not R, 'ETF는 내 종목 신호에서 뺌')
+    # 검토(12/10) 고친 것들
+    st = {}
+    R, _ = T.evaluate({'top_score': 70}, {}, st, th, today, hub)
+    ok(len(R) == 1, '꼭지 중 켜짐')
+    R, _ = T.evaluate({'top_score': None}, {}, st, th, today + dt.timedelta(days=1), hub)
+    ok(not R and st['sig']['top_mid']['on'], '꼭지 점수 결측 날엔 꺼지지 않음(복구 뒤 중복 알림 없음)')
+    st = {}
+    T.evaluate({'a50': 15}, {}, st, th, today, hub)
+    T.evaluate({}, {}, st, th, today + dt.timedelta(days=1), hub)
+    ok(st['sig']['bottom_fear']['on'], '시장 폭·VIX 둘 다 결측이면 공포 그대로')
+    hs = {'AAA': {'axes': ['semi'], 'accts': ['acc1'], 'cls': 'stock', 'style': 'comp', 'bars': bars(drop), 'eps_chg': None}}
+    st = {}
+    T.evaluate({}, hs, st, th, today, hub)
+    hs['AAA']['bars'] = []
+    T.evaluate({}, hs, st, th, today + dt.timedelta(days=1), hub)
+    ok(st['sig']['stock:AAA']['on'], '종목 시세 결측 날엔 꺼지지 않음')
+    flat = drop + [drop[-1]] * 8
+    hs['AAA']['bars'] = bars(flat)
+    T.evaluate({}, hs, st, th, today + dt.timedelta(days=12), hub)
+    ok(st['sig']['stock:AAA']['on'], '50일선 아래 머무는 동안은 꺼지지 않음')
+    # 그림자·상한에 막힌 신호는 켜진 채 다시 심사 → 풀리면 보냄(run 경로는 t_run에서)
+    st = {}
+    R, _ = T.evaluate({'top_score': 65, 'gap200': {'semi': 45}}, held, st, th, today, hub)
+    st['sig']['top_strong:semi']['fired'] = False   # run()이 그림자를 되돌린 셈
+    R, _ = T.evaluate({'top_score': 65, 'gap200': {'semi': 45}}, held, st, th, dt.date(2027, 1, 12), hub)
+    ok(any(r['sig'] == 'top_strong:semi' and not r['shadow'] for r in R), '그림자 때 켜진 과열이 이어지면 기간 뒤 실제로 울림')
+    ok(not any(r['sig'] == 'top_mid' for r in R), '이미 보낸 꼭지 중은 다시 안 울림')
+    # FTD: 거래량 결측이면 인정 안 함
+    c2 = [100 - i * 0.5 for i in range(60)] + [70, 69, 68.5, 69, 70.5, 73, 78, 84, 90]
+    ok(T.ftd(bars(c2, [None] * len(c2)), th) is None, 'FTD는 거래량 둘 다 있고 늘 때만')
 
 
 def t_caps():
@@ -133,6 +163,8 @@ def t_caps():
     ok(T.cap_check(st, 'stock', 'stock:Q', 'mid', d, th)[1] == '종목 경보 월 4회', '종목 경보 월 4')
     st = {'sent': [{'day': '2026-12-09', 'level': 'strong', 'kind': 'pledge', 'target': 'pledge:Q'}] * 5}
     ok(T.cap_check(st, 'pledge', 'pledge:Q', 'strong', d, th)[0], '약정 알림은 상한 밖')
+    st = {'sent': [{'day': '2026-12-08', 'level': 'mid', 'kind': 'stock', 'target': 'stock:Q'}]}
+    ok(T.cap_check(st, 'stock', 'stock:Q:pf2', 'strong', d, th)[0], '중 뒤 강(P+F2)은 쉼에 안 막힘(대상이 다름)')
 
 
 def t_run(tmp, hub):
@@ -141,7 +173,7 @@ def t_run(tmp, hub):
     up = [100 + i * 0.3 for i in range(300)]
     drop = up + [up[-1] * (1 - 0.02 * k) for k in range(1, 26)]
     keep = T.gather
-    T.gather = lambda L_, hub_, H, today: ({'a50': 15, 'vix': 31, 'top_score': 65, 'top_band': '위험', 'gap200': {'semi': 45}}, {'AAA': bars(drop)})
+    T.gather = lambda L_, hub_, H, today, th=None: ({'a50': 15, 'vix': 31, 'top_score': 65, 'top_band': '위험', 'gap200': {'semi': 45}}, {'AAA': bars(drop)})
     try:
         t0 = dt.datetime(2026, 12, 9, 7, 55, tzinfo=KST)
         T.run(L, hub, t=t0)
@@ -158,6 +190,15 @@ def t_run(tmp, hub):
         n = len(A)
         T.run(L, hub, t=t0 + dt.timedelta(days=1))
         ok(len(B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))) == n, '다음 날 같은 상태 → 다시 안 울림(켜짐 유지)')
+        LOG2 = B.read_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'))
+        ok(sum(1 for r in LOG2 if r['shadow']) == 1, '그림자 기록은 한 번만(매일 쌓이지 않음)')
+        S_ = B.load(os.path.join(L, 'wealth', 'turn', 'state.json'))
+        ok(S_['sig']['top_strong:semi']['on'] and not S_['sig']['top_strong:semi']['fired'], '그림자 신호는 켜진 채 안 보낸 것으로 남음')
+        T.run(L, hub, t=dt.datetime(2027, 1, 12, 7, 55, tzinfo=KST))
+        ok(any(a['kind'] == 'top' and a['level'] == 'strong' for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))), '그림자 끝난 뒤 과열이 이어지면 실제 알림')
+        ib = [f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox')) if '표결' in f]
+        rid = ib[0].rsplit('-', 1)[-1][:-3]
+        ok(rid != B.alert_id('vote', 'AAA', '2026-12-09') and os.path.exists(os.path.join(L, 'wealth', 'turn', 'vote_req', rid + '.json')), '공개 요청 id는 티커에서 유도 안 함')
     finally:
         T.gather = keep
     return L
@@ -391,6 +432,17 @@ def t_backtest(tmp):
     ok(th['_stats'].get('bottom_fear') and th['turn_need'] in (2, 3), 'turn_alert가 되짚기 파일을 읽음')
 
 
+def t_eps(tmp, hub):
+    L = os.path.join(tmp, 'ledger_e')
+    fake_ledger(L)
+    yp = os.path.join(hub, 'core/data/yf_est.json')
+    keep = open(yp).read()
+    for cur, ago, want in ((-1.2, -1.0, -20.0), (-0.8, -1.0, 20.0), (0.0, 2.0, -100.0)):
+        json.dump({'data': {'AAA': {'eps_trend': {'0y': {'current': cur, '30daysAgo': ago}}}}}, open(yp, 'w'))
+        ok(T.held_info(L, hub, B.holdings(L), {})['AAA']['eps_chg'] == want, f'EPS 변화 방향({ago}→{cur} = {want}%) — 적자·0도 바르게')
+    open(yp, 'w').write(keep)
+
+
 def run(tmp):
     hub = os.path.join(tmp, 'hub2')
     fake_hub(hub)
@@ -402,6 +454,7 @@ def run(tmp):
     t_http(tmp)
     t_score(tmp)
     t_backtest(tmp)
+    t_eps(tmp, hub)
     return N
 
 

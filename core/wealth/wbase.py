@@ -146,6 +146,11 @@ def alert_id(kind, target, day):
     return hashlib.sha1(f'{kind}|{target}|{day}'.encode()).hexdigest()[:12]
 
 
+def opaque_id():
+    """공개 일감에 쓰는 요청 id — 티커·날짜에서 유도하지 않는 무작위(비공개 장부의 요청 파일 이름과 같음)."""
+    return os.urandom(6).hex()
+
+
 def queue_alert(L, rec):
     """알림 한 줄을 장부 wealth/alerts.jsonl에 쌓는다(보내기는 push.py). 같은 id가 이미 있으면 안 쌓음 → False."""
     p = os.path.join(L, 'wealth', 'alerts.jsonl')

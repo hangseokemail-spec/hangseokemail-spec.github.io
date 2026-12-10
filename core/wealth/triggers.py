@@ -47,10 +47,8 @@ def last_session(hub, t):
 
 
 def req(L, kind, ticker, extra, t):
-    rid = B.alert_id(kind, ticker, extra.get('key') or t.date().isoformat())
-    p = os.path.join(L, 'wealth', 'turn', f'{kind}_req', f'{rid}.json')
-    if not os.path.exists(p):
-        B.write(p, {'id': rid, 'ticker': ticker, 'at': B.stamp(t), **extra}, mode=0o644)
+    rid = B.opaque_id()   # 공개 일감 제목·본문에 들어가므로 티커에서 유도하지 않음(중복은 once 키가 막음)
+    B.write(os.path.join(L, 'wealth', 'turn', f'{kind}_req', f'{rid}.json'), {'id': rid, 'ticker': ticker, 'at': B.stamp(t), **extra}, mode=0o644)
     return rid
 
 
@@ -98,7 +96,7 @@ def run(L, hub, dry=False, t=None):
             out['alerts'].append(rec['id'])
 
     def mk(title, what, kind, ticker, extra, todo, when='바로', urgent=True):
-        rid = req(L, kind, ticker, extra, t) if not dry else B.alert_id(kind, ticker, extra.get('key', ''))
+        rid = req(L, kind, ticker, extra, t) if not dry else B.opaque_id()
         p = None if dry else task(hub, title + '-' + rid, what, f'wealth/turn/{kind}_req/{rid}.json', todo, t, when, urgent)
         out['tasks'].append(p or title)
 
