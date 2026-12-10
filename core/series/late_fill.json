@@ -232,9 +232,18 @@
      "host": "calc",
      "why": "코드 계산 fred:DGS10 − fred:DGS3MO"
     }
-   }
+   },
+   "req": "20261211-gem-late-fill",
+   "asked": [
+    "fred:DFF",
+    "fred:BAMLH0A0HYM2"
+   ],
+   "asked_at": "2026-12-11T07:25+09:00",
+   "ledger": true,
+   "collected": null,
+   "tries": 0
   }
  },
- "updated": "2026-12-11T06:08+09:00",
+ "updated": "2026-12-11T07:25+09:00",
  "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·받은 값의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
 }
