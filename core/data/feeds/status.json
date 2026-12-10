@@ -13,33 +13,34 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-09T16:54:19+09:00",
-  "calls": 361,
+  "at": "2026-12-10T14:37:01+09:00",
+  "calls": 397,
   "deriv": {
-   "days": 0,
+   "days": 1,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
-   "opt_days": 0,
+   "opt_bf_done": false,
+   "opt_bf_end": "2026-11-05",
+   "opt_bf_rows": 20,
+   "opt_bf_stopped": false,
+   "opt_days": 1,
    "opt_ok": true,
-   "rows_added": 0
+   "rows_added": 22
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "codes": 1950,
+   "api_total": 71648,
+   "codes": 2509,
    "day_key": "dvdnBasDt",
-   "new_rows": 0,
-   "raw_total": 60000,
-   "rows_added": 0,
-   "span_fail": 6
+   "fetched": true,
+   "incomplete": 0,
+   "new_rows": 71649,
+   "raw_total": 71648,
+   "rows_added": 3091
   },
-  "error_sample": [
-   "div: div: 60000/71650줄만 받음(쪽 60)",
-   "div: div: 60000/71650줄만 받음(쪽 60)",
-   "div: div: 54000/71650줄만 받음(쪽 55)",
-   "div: div: 60000/71650줄만 받음(쪽 60)"
-  ],
-  "errors": 6,
+  "error_sample": [],
+  "errors": 0,
   "fail_streak": 0,
   "index": {
    "backfilled": {
@@ -50,7 +51,7 @@
     "vkospi": true
    },
    "bond_name": null,
-   "rows_added": 0,
+   "rows_added": 5,
    "series": [
     "k200",
     "kosdaq",
@@ -60,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-09T16:54:19+09:00",
+  "last_ok": "2026-12-10T14:37:01+09:00",
   "ok": true
  },
  "etf-krx-daily": {

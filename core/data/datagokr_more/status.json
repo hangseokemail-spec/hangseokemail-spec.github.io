@@ -1,10 +1,10 @@
 {
- "at": "2026-12-09T16:49+09:00",
+ "at": "2026-12-10T14:33+09:00",
  "ok": true,
- "calls": 361,
+ "calls": 397,
  "parts": {
   "index": {
-   "rows_added": 0,
+   "rows_added": 5,
    "series": [
     "k200",
     "kosdaq",
@@ -23,32 +23,31 @@
    }
   },
   "deriv": {
-   "days": 0,
-   "opt_days": 0,
+   "days": 1,
+   "opt_days": 1,
    "fut_ok": true,
    "opt_ok": true,
    "oi_key": "opnint",
    "incomplete_days": 0,
-   "rows_added": 0
+   "opt_bf_end": "2026-11-05",
+   "opt_bf_rows": 20,
+   "opt_bf_done": false,
+   "opt_bf_stopped": false,
+   "rows_added": 22
   },
   "div": {
-   "new_rows": 0,
-   "codes": 1950,
+   "new_rows": 71649,
+   "codes": 2509,
    "amt_key": "stckGenrDvdnAmt",
    "day_key": "dvdnBasDt",
-   "raw_total": 60000,
-   "span_fail": 6,
-   "rows_added": 0
+   "raw_total": 71648,
+   "api_total": 71648,
+   "fetched": true,
+   "incomplete": 0,
+   "rows_added": 3091
   }
  },
- "errors": [
-  "div: div: 60000/71650줄만 받음(쪽 60)",
-  "div: div: 60000/71650줄만 받음(쪽 60)",
-  "div: div: 54000/71650줄만 받음(쪽 55)",
-  "div: div: 60000/71650줄만 받음(쪽 60)",
-  "div: div: 60000/71650줄만 받음(쪽 60)",
-  "div: div: 60000/71650줄만 받음(쪽 60)"
- ],
+ "errors": [],
  "ops": {
   "idx_deriv": "1160100/GetMarketIndexInfoService_V2/getDerivationProductMarketIndex_V2",
   "idx_bond": "1160100/GetMarketIndexInfoService_V2/getBondMarketIndex_V2",
