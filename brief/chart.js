@@ -22,6 +22,45 @@
     const [t10, idx, why, sec, live] = await Promise.all(['top10.json', 'index.json', 'why.json', 'sectors.json', 'live.json'].map(f => get(DIR + f).catch(() => null)));
     const ins = await get('../core/data/insider_signal.json').catch(() => null);
     Object.assign(C, {t10, idx, why, sec, live, ins});
+    await loadDD();
+  }
+  // 12/10 10:59 석스님 "기업들의 mdd·52주 신고가 대비 하락률… 3년 최대 하락과 평균 하락 값에 선을 연하게" — 숫자는 서버 코드
+  // (core/data/drawdown.py, 풀 조정가)가 계산한 core/data/drawdown.json을 읽기만. dd52 = 52주 고점 대비, mdd3 = 3년 최대 낙폭,
+  // avgdd3 = 3년 평균 낙폭(−5%보다 깊은 하락 구간 바닥 평균), n_ep = 구간 수, dd_w = 1년 주간 물속 그래프(끝 = dd52).
+  const loadDD = () => C.ddp = C.ddp || get('../core/data/drawdown.json').then(d => C.dd = d).catch(() => null);
+  const ddOf = t => { const x = C.dd && C.dd[t]; return x && x.dd52 != null ? x : null; };
+  const ddCell = t => { const x = ddOf(t); if (!x) return '';
+    return `<i class="ddv${x.dd52 >= -3 ? ' nh' : ''}" title="52주 고점 대비${x.mdd3 != null ? ` · 3년 최대 낙폭 ${pct(x.mdd3, 0)}` : ''}${x.avgdd3 != null && x.n_ep >= 2 ? ` · 보통 ${pct(x.avgdd3, 0)}` : ''}">${x.dd52 >= -3 ? '신고가 근처' : `고점 ${pct(x.dd52, 0)}`}</i>`; };
+  // 지금 값을 뜻으로 — 백분위 같은 말은 쓰지 않음(12/10 석스님 '3년 중 87%가 무슨 말?')
+  function ddWord(x) {
+    const avg = x.n_ep >= 2 ? x.avgdd3 : null;
+    if (x.dd52 >= -3) return '52주 고점 근처 — 거의 빠지지 않았다';
+    if (x.mdd3 != null && x.mdd3 < -3 && x.dd52 <= x.mdd3 * 0.9) return '3년 최대 수준까지 빠져 있다';
+    if (avg != null && x.dd52 < avg) return '보통보다 깊게 빠져 있다';
+    if (avg != null) return '보통 빠지는 폭 안에 있다';
+    return '';
+  }
+  // 물속 그래프 — 0선이 위, 아래로 갈수록 깊이. 연한 가로 점선 두 줄(3년 최대·평균 낙폭)은 Brief 맥박·Flow 보조판(.bf-msp b3)과 같은 색·굵기
+  function ddSvg(x) {
+    const w = (x.dd_w || []).filter(v => v != null); if (w.length < 2) return '';
+    const avg = x.n_ep >= 2 ? x.avgdd3 : null, W = 600, H = 150, L = 6, R = 92, T = 10, B = 12;
+    const lo = Math.min(-5, ...w, x.mdd3 != null ? x.mdd3 : 0) * 1.08;
+    const X = i => (L + i / (w.length - 1) * (W - L - R)).toFixed(1), Y = v => (T + (v / lo) * (H - T - B)).toFixed(1);
+    const pts = w.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
+    const ln = (v, k, cl) => v == null ? '' : `<line x1="${L}" x2="${W - R + 4}" y1="${Y(v)}" y2="${Y(v)}" class="b3"/><text x="${W - R + 8}" y="${(+Y(v) + 4).toFixed(1)}" class="${cl}">${k} ${pct(v, 0)}</text>`;
+    const near = x.mdd3 != null && avg != null && Math.abs(+Y(x.mdd3) - +Y(avg)) < 14;   // 두 글이 겹치면 '보통'을 위로 조금
+    return `<svg class="bf-msp ch-ddg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 1년 52주 고점 대비 하락률">
+      <line x1="${L}" x2="${W - R + 4}" y1="${Y(0)}" y2="${Y(0)}" class="z0"/><text x="${W - R + 8}" y="${(+Y(0) + 4).toFixed(1)}" class="t0">고점 0%</text>
+      ${ln(x.mdd3, '최대', 'tm')}${near ? ln(avg, '보통', 'ta').replace(/y="([\d.]+)" class="ta"/, (m, y) => `y="${(+y - 9).toFixed(1)}" class="ta"`) : ln(avg, '보통', 'ta')}
+      <polygon points="${X(0)},${Y(0)} ${pts} ${X(w.length - 1)},${Y(0)}" class="ar"/><polyline points="${pts}"/>
+      <circle cx="${X(w.length - 1)}" cy="${Y(w[w.length - 1])}" r="4"/></svg>`;
+  }
+  function ddPanel(t) {
+    const x = ddOf(t); if (!x) return C.dd ? `<p class="note ch-dd-none">${esc(t)} 낙폭 자료가 아직 없습니다(다음 아침 계산에 들어감).</p>` : '';
+    const word = ddWord(x), avg = x.n_ep >= 2 ? x.avgdd3 : null, yrs = x.short ? `상장 ${fmt(x.yrs, 1)}년치` : '3년';
+    return `<section class="ch-dd"><p class="h" data-g><b>${esc(t)}</b> 지금 52주 고점 대비 <b class="${x.dd52 < 0 ? 'down' : ''}">${pct(x.dd52, 1)}</b>${word ? ` — ${esc(word)}` : ''}</p>
+      ${ddSvg(x)}
+      <p class="bf-msp-l" data-g>최근 1년 물속 그래프(위가 고점) · 연한 선 = ${esc(yrs)} 최대 낙폭 ${x.mdd3 != null ? pct(x.mdd3, 0) : '–'}${avg != null ? ` · ${esc(yrs)} 평균 낙폭 ${pct(avg, 0)}(하락 ${x.n_ep}번)` : ' · 평균 낙폭은 표본 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
   }
   // 내부자 점수(30일, 매수 4배 가중) 3 이상·시총 3억$ 이상만 꼬리표 — 숫자는 서버 코드가 계산, 화면은 읽기만
   const insOf = t => { const s = C.ins && C.ins.data && C.ins.data[t]; return s && s.score >= 3 && !s.small ? s : null; };
@@ -71,7 +110,7 @@
   const d1Of = t => { const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? x.c : null; };
   const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
     return `<a class="ch-card ${kind}" href="#chart/${encodeURIComponent(t)}" data-h="${esc(t)}" title="${esc(title)}">
-      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${insBadge(t)}${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}</p><div class="gx" data-kind="${kind}"></div></a>`; };
+      <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${insBadge(t)}${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}${ddCell(t)}</p><div class="gx" data-kind="${kind}"></div></a>`; };
   function buyList() {
     const T = C.t10; if (!T || !(T.pool || []).length) return [];
     const by = Object.fromEntries(T.pool.map(z => [z.t, z]));
@@ -112,7 +151,9 @@
   function stock(el, t) {
     t = String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '');
     el.innerHTML = `<p class="dateline ch-back"><a href="#chart">‹ Chart</a> · <b>${esc(t)}</b> 종목 화면 <a class="ch-new" href="../chart/view.html#${encodeURIComponent(t)}" target="_blank" rel="noopener">새 창으로</a></p>
+      <div class="ch-ddw"></div>
       <iframe class="ch-frame" title="${esc(t)} 종목 화면" src="../chart/view.html#${encodeURIComponent(t)}" loading="eager"></iframe>`;
+    loadDD().then(() => { const b = el.querySelector('.ch-ddw'); if (b && b.isConnected) { b.innerHTML = ddPanel(t); gloss(b); } });
     const f = el.querySelector('iframe');
     f.addEventListener('load', () => {  // 같은 출처라 Picker 머리를 숨긴다(S1 2-4)
       try { const d = f.contentDocument, s = d.createElement('style'); s.textContent = 'header.top{display:none!important}'; d.head.appendChild(s); } catch (e) {}

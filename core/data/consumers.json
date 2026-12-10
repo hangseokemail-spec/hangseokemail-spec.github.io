@@ -290,6 +290,7 @@
     "_plan": "원천별 강점·풀 묶음·앱별 가져가기·전환 기준은 core/data/SOURCES.md(O-hq-새원천배분 12/3)"
   },
   "consumers": {
+    "brief_dd": {"name": "석스 브리프 Chart 칸 종목 낙폭", "jobs": ["drawdown(core/data/drawdown.py)"], "universe": [{"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/data/dd/universe.json", "pick": "list[]"}, {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "chart/data/top10.json", "pick": "pool[].t"}], "daily_from": "2022-06-01", "needs": "조정가(adjclose) 일봉 3년 — 52주 고점 대비·3년 최대·평균 낙폭", "live_min": 0, "max_age": {"daily": "마지막 미국 거래일(마감 20분 뒤)"}, "mode": "pool", "adapter": "core/data/drawdown.py → get_daily(app='brief-dd')", "_설명": "2026-12-10 일감 20261210-1102-차트-낙폭 — Picker·TOP100 밖 종목(매수 TOP10 후보·처음 한 번 야후 직접 받은 것)을 풀이 받음"},
     "brief_t40": {"name": "석스 브리프 산업 풍향계 신고가 TOP40 수익률", "jobs": ["brief-precheck(core/data/t40_ret.py)"], "universe": [{"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/data/t40/universe.json", "pick": "list[]"}], "daily_from": "2022-06-01", "needs": "조정가(adjclose) 일봉 3년 — 1주·1달·3달·YTD·1년·3년 수익률", "live_min": 0, "max_age": {"daily": "마지막 미국 거래일(마감 20분 뒤)"}, "mode": "pool", "adapter": "core/data/t40_ret.py → get_daily(app='brief-t40')", "_설명": "2026-12-10 일감 20261210-1006 2번 — TOP40에 든 종목을 120일 동안 풀이 받음(처음 한 번은 t40_ret.py가 야후 직접)"},
     "picker": {
       "name": "Seok's Picker",

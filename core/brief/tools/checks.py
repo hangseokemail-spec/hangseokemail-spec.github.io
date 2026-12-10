@@ -560,6 +560,35 @@ def chart_check(root=None, tol=0.3):
             out.append((where, f'{t} 주봉 끝 {lt}가 판정일 {asof}보다 {gap}일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)'))
         if lc and abs(prev / lc - 1) > 0.30:
             out.append((where, f'{t} 어제 종가 {prev:.2f}가 주봉 끝 {lc:.2f}와 {abs(prev / lc - 1) * 100:.0f}% 어긋남 — 다른 종목 값·분할 의심'))
+    out += dd_check(root, [t for _, t, _ in cards])
+    return out
+
+
+def dd_check(root, cards):
+    """12/10 석스님 낙폭 표시(일감 20261210-1102) — core/data/drawdown.json ① asof = 풀 일봉 날짜(core/data/prices/status.json)
+    ② 카드 종목마다 값 있음 ③ 카드 '고점 −x%'(dd52) = 물속 그래프 마지막 값(dd_w 끝) → [(where, what)]."""
+    try:
+        D = json.load(open(os.path.join(root, 'core', 'data', 'drawdown.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return [('chart.dd', '낙폭 자료(core/data/drawdown.json) 없음 — 서버 잡 drawdown(core/data/drawdown.py) 로그 점검, 급하면 kick/drawdown.txt')]
+    out = []
+    da = (D.get('_meta') or {}).get('asof')
+    try:
+        pa = ((json.load(open(os.path.join(root, 'core', 'data', 'prices', 'status.json'), encoding='utf-8')).get('daily') or {}).get('us') or {}).get('asof')
+    except (OSError, ValueError):
+        pa = None
+    if pa and da != pa:
+        out.append(('chart.dd', f'낙폭 기준일 {da} ≠ 풀 일봉 {pa} — drawdown 잡을 다시(kick/drawdown.txt)'))
+    for t in cards:
+        x = D.get(t)
+        if not x:
+            out.append((f'chart.dd.{t}', f'{t} 낙폭 값 없음 — 카드에 고점 대비 칸이 비고 물속 그래프가 안 그려짐'))
+            continue
+        w = x.get('dd_w') or []
+        if not w or x.get('dd52') is None or abs(w[-1] - x['dd52']) > 0.05:
+            out.append((f'chart.dd.{t}', f"{t} 카드 고점 대비 {x.get('dd52')}% ≠ 그림 마지막 {w[-1] if w else '없음'}%"))
+        if da and x.get('asof') and x['asof'] < da:
+            out.append((f'chart.dd.{t}', f"{t} 낙폭 일봉 끝 {x['asof']} < 기준일 {da}(묵음)"))
     return out
 
 

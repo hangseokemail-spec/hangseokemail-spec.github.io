@@ -7644,6 +7644,7 @@
    "mem_src": "추정(표준 라이브러리, 글 5개)",
    "note": "브리프 모델 폐지 일감 덧붙임 2(12/8 B 실행기): 아침 소화(04:50)가 고른 변방 5건(digest/day/<판>/triage/fringe.json)의 원문을 받아 digest/day/<판>/fringe-src/<n>.txt·index.json — 분석가 C(06:57)가 원글을 직접 읽음. brief-clean은 변방을 고르기 전이라 거기 넣지 않고 소화 뒤 05:35·예비 06:15·06:45(done 있으면 건너뜀). 손 실행 core/runner/kick/brief-fringe-src.txt"
   },
+  {"name": "drawdown", "lane": "signal", "repo": "hangseokemail-spec.github.io", "where": "server", "where_why": "공동 시세 풀(서버 bars/)을 읽음", "priority": 7, "cron": ["40 6 * * 2-6", "52 7 * * 2-6"], "late_ok_min": 60, "once": "2026-12-10T12:20", "once_until": "2026-12-10T20:00", "cmd": ["python3 core/data/drawdown.py"], "timeout_min": 8, "nice": 10, "mem_mb": 120, "mem_src": "추정(표준 라이브러리, 일봉 3년 × 약 600종목을 한 종목씩)", "commit": {"paths": ["core/data/drawdown.json", "core/data/dd"], "message": "종목 낙폭(52주 고점 대비·3년 최대·평균) {kst_date} {kst_hm}(서버)", "theirs": true}, "note": "일감 20261210-1102-차트-낙폭(석스님 12/10 10:59 '기업들의 mdd·52주 신고가 대비 하락률·3년 최대·평균 하락 선'): Chart 탭 종목(TOP10 후보·Picker 명부·TOP100)의 dd52·mdd3·avgdd3·n_ep·1년 주간 물속 그래프를 풀 조정가로 계산 → core/data/drawdown.json(brief/chart.js가 읽음). 06:40 = 풀 06:12·06:26과 Picker 06:35 뒤, 07:52 = Picker 07:45 재판 뒤. 풀에 없으면 야후 직접 → core/data/dd/universe.json → consumers.json brief_dd로 다음부터 풀. 잠금 전 검사 checks.chart_check가 asof·카드 값을 봄. once = 첫 판(12/10)"},
   {
    "name": "brief-precheck",
    "lane": "signal",
