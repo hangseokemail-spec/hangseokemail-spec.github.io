@@ -1,0 +1,57 @@
+{
+ "id": "20261210-brain-review2-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-brain-review2-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T22:05:01+09:00",
+ "finished": "2026-12-10T22:07:25+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "핵심 경계 조건(am_sha 검증, got_at 기준 시점 분리, 12/11 적용일 정합성)은 대체로 잘 맞춰졌으나, 05:55 대기 한도와 RUN-front.md의 10분 제한 시간이 충돌해 실전 slate가 타임아웃으로 끊길 위험이 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/RUN-front.md 44줄 · core/brief/tools/brief_select.py IMP_WAIT_HM·wait_imp",
+    "issue": "IMP_WAIT_HM이 (5, 55)인데 RUN-front.md 실행 시간 제한이 10분으로 적혀 있습니다. 05:45 앞에 돌리면 05:55까지 대기가 10분을 넘기고, 05:45 정각에 시작해도 while True가 left() <= 0 확인 전에 git pull(timeout=max(15, min(60, left())))을 한 번 더 실행해 최대 15초 이상 넘긴 뒤 attach_imp·slate를 돌리므로 10분 제한에 걸려 slate.json을 쓰기 전에 죽을 수 있습니다.",
+    "suggest": "IMP_WAIT_HM을 (5, 53)으로 줄이거나 RUN-front.md의 실행 시간 제한을 15분으로 늘리고, wait_imp 루프에서는 첫 1회 pull 뒤 left() <= 0이면 추가 git pull 없이 바로 False를 반환하도록 순서를 바꾸세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/brief_select.py imp_fresh·wait_imp",
+    "issue": "imp_fresh에서 imp.json에 cards가 있고 로컬에 am.json이 없으면(not os.path.exists(am)) True를 돌려줍니다. wait_imp가 git pull 루프 전에 imp_fresh를 먼저 보므로, 로컬 클론에 아직 am.json이 당겨지지 않은 상태에서 imp.json(예: pm·사전 기록)만 있으면 원격을 당기지 않고 바로 빠져나와 main()이 없는 am.json을 읽게 됩니다.",
+    "suggest": "imp_fresh에서 not os.path.exists(am)일 때 False를 반환하거나, wait_imp의 초기 탈출 조건에 os.path.exists(am) 확인(또는 최소 1회 git pull)을 추가하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/importance.py merge_day·cmd_compute · core/thesis/brain_metrics.py c1_leak",
+    "issue": "cmd_compute가 server_ctx(date)와 compute_sel을 먼저 실행한 뒤 끝날 때 merge_day 안에서 at = now()를 찍습니다. 계산 도중 장부에 새 보도가 got_at으로 들어가면 at보다 앞선 시각이므로, 밤 c1_leak이 got=x['at']으로 재계산할 때 아침 계산에는 없던 보도가 포함될 수 있습니다.",
+    "suggest": "cmd_compute에서 server_ctx(date) 호출 직전에 계산 기준 시각 at을 먼저 잡아 두고 compute_sel 결과 카드의 'at'에 미리 넣거나 merge_day에 인자로 넘기세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/thesis/brain_metrics.py c1check (late 계산)",
+    "issue": "c1check에서 old_way_off 비교용 late를 계산할 때 imp와 달리 M.fill_known(..., day, 'am', ...)을 호출하지 않아, got_at 차단 효과와 known_at 채우기 효과가 섞여 old_way_off 숫자가 부정확합니다(hit·종료 코드에는 영향 없음).",
+    "suggest": "late 계산 시 [c for c in am or [] ...]를 M.fill_known(..., day, 'am', late_ctx.cut)으로 감싸서 넘기세요.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/brief_select.py attach_imp (recent의 where 채우기)",
+    "issue": "for i in range(0, 4)로 오늘(0)부터 사흘 전(3) 순서로 돌면서 where[card_key(c)] = (day, k)를 덮어쓰기 때문에, 같은 카드가 여러 날에 들어 있으면 더 오래된 날의 날짜·묶음이 최신 날을 덮어씁니다.",
+    "suggest": "range(3, -1, -1) 역순으로 순회해 같은 날 안에서는 am이 pm을, 날짜 간에는 최신 날짜가 우선하도록 맞추세요.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
