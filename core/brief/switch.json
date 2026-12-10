@@ -1,8 +1,8 @@
 {
- "ed": "2026-12-10",
- "at": "2026-12-10T08:34:24+09:00",
+ "ed": "2026-12-11",
+ "at": "2026-12-11T08:25:50+09:00",
  "merged": true,
- "commit": "cbb428badf434e7e6b75b372e529e2a97e70cb36",
+ "commit": "24823d27d342543d72089ea23b36e458a1938580",
  "reason": "잠근 판 확인 뒤 합침",
  "branch": "wip/brief-switch",
  "revert": null
