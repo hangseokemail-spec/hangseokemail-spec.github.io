@@ -1,8 +1,9 @@
 {
- "at": "2026-12-09T23:14+09:00",
+ "at": "2026-12-10T14:02+09:00",
  "dates": [
   "2026-12-08",
-  "2026-12-09"
+  "2026-12-09",
+  "2026-12-10"
  ],
  "verdict": {
   "2": true,
@@ -21,7 +22,7 @@
      "new_n": 12,
      "old_n": 12,
      "same": 7,
-     "stored_imp": 0,
+     "stored_imp": 93,
      "stored_diff": 0,
      "triage": {
       "ran": true,
@@ -78,7 +79,7 @@
      "new_n": 12,
      "old_n": 12,
      "same": 8,
-     "stored_imp": 0,
+     "stored_imp": 46,
      "stored_diff": 0,
      "triage": {
       "ran": true,
@@ -124,6 +125,63 @@
      "why": "실제 자료 두 번 같은 순위"
     }
    }
+  },
+  {
+   "date": "2026-12-10",
+   "steps": {
+    "1": {
+     "ok": true,
+     "cards": 63,
+     "scored": 63,
+     "new_n": 12,
+     "old_n": 12,
+     "same": 9,
+     "stored_imp": 11,
+     "stored_diff": 0,
+     "triage": {
+      "ran": true,
+      "new": {
+       "tscore": "new",
+       "topics": 582,
+       "quiet_in_judge": 39,
+       "judge_chars": 49633,
+       "recall_lines": 0
+      },
+      "old": {
+       "tscore": "old",
+       "topics": 582,
+       "quiet_in_judge": 0,
+       "judge_chars": 50410
+      },
+      "same_topics": 101,
+      "only_new": 19,
+      "only_old": 19,
+      "count_same": true
+     }
+    },
+    "2": {
+     "ok": true,
+     "fails": [],
+     "notes": [
+      "합칠 후보(제목 주인공 겹침) 새 2 · 옛 2",
+      "1~3위 조용한 선행 있음"
+     ]
+    },
+    "3": {
+     "ok": true,
+     "checked": 63,
+     "after_cut": 0,
+     "after_cut_ids": [],
+     "cut": "2026-12-10T06:00+09:00",
+     "last_close": "2026-12-09",
+     "bugs": [],
+     "bug_n": 0
+    },
+    "4real": {
+     "ok": true,
+     "why": "실제 자료 두 번 같은 순위"
+    }
+   }
   }
  ],
  "boundary": [
@@ -135,12 +193,12 @@
   {
    "test": "카드 0장",
    "ok": true,
-   "why": "카드 0장 → 7건·축 밖 7"
+   "why": "카드 0장 → 7건·축 밖 6"
   },
   {
    "test": "카드 1장",
    "ok": true,
-   "why": "카드 1장 → 7건·축 밖 7"
+   "why": "카드 1장 → 7건·축 밖 6"
   },
   {
    "test": "카드 200장",
@@ -155,7 +213,7 @@
   {
    "test": "한 사건 몰림",
    "ok": true,
-   "why": "한 사건 몰림 → 12/12자리, 합칠 후보 묶음 1(편집이 합침)"
+   "why": "한 사건 몰림 → 11/12자리, 합칠 후보 묶음 1(편집이 합침)"
   },
   {
    "test": "KST/ET 경계",
@@ -172,17 +230,40 @@
  },
  "seokonomy": {
   "week": [
-   "2026-11-29",
-   "2026-12-05"
+   "2026-12-04",
+   "2026-12-10"
   ],
-  "cards": 0,
-  "scored": 0,
+  "cards": 172,
+  "scored": 172,
   "weights": {
    "impact": 0.3,
    "preempt": 0.7
   },
-  "new_top": [],
-  "old_top": [],
-  "same": 0
+  "new_top": [
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-09:memory-tp-cuts",
+   "cl:2026-12-08:nvda-doj-no-evidence",
+   "cl:2026-12-09:nvda-china-secret-2020",
+   "cl:2026-12-10:neocloud-capex-cut",
+   "cl:2026-12-09:oracle-loan-sale",
+   "cl:2026-12-10:semianalysis-2028-cut",
+   "cl:2026-12-08:ddr5-spot-fall",
+   "cl:2026-12-08:samsung-dram-q4",
+   "cl:2026-12-08:nsa-crypto-rules"
+  ],
+  "old_top": [
+   "cl:2026-12-09:us-tech-selloff-1207",
+   "cl:2026-12-10:nvda-10q-deadline",
+   "cl:2026-12-09:nvda-10q-wed",
+   "cl:2026-12-08:nsa-crypto-rules",
+   "cl:2026-12-10:memory-crack",
+   "cl:2026-12-10:ai-stocks-burden-wsj",
+   "cl:2026-12-10:fomc-hike-priced",
+   "cl:2026-12-08:fomc-dec-hike",
+   "cl:2026-12-08:neocloud-capex-cut",
+   "cl:2026-12-08:nvda-doj-no-evidence"
+  ],
+  "same": 3,
+  "fallback": "2026-12-05 주 카드 0장 → 2026-12-10까지 7일로 대신"
  }
 }
