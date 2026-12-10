@@ -105,7 +105,8 @@
     const v = b.verdict || {};
     const lab = k => String(((b.sides || [])[k] || {}).label || (k ? '둘째' : '첫째')).split(' — ')[0];
     const cross = (b.cross || []).length ? `<h4 class="bd-h">같은 숫자, 다른 읽기</h4>${b.cross.map(c => `<div class="bd-cross"><p class="bd-on">${tx(c.on)}</p>
-      <div class="bd-two"><p><b>${esc(lab(0))}</b>${tx(c.a)}</p><p><b>${esc(lab(1))}</b>${tx(c.b)}</p></div>${c.note ? `<p class="bd-note">${tx(c.note)}</p>` : ''}</div>`).join('')}` : '';
+      <div class="bd-two"><div class="bd-rd bd-a"><span class="bd-tag">A</span><b>${esc(lab(0))}</b><p>${tx(c.a)}</p></div><div class="bd-rd bd-b"><span class="bd-tag">B</span><b>${esc(lab(1))}</b><p>${tx(c.b)}</p></div></div>${c.note ? `<div class="bd-note"><b>우리가 보기엔</b><p>${tx(c.note)}</p></div>` : ''}</div>`).join('')}` : '';
+    const deeper = (b.deeper || []).length ? `<h4 class="bd-h">더 깊이 보기</h4>${b.deeper.map(d => `<div class="bd-deep"><p class="bd-q">${tx(d.q)}</p><p>${tx(d.body)}</p></div>`).join('')}` : '';
     const dec = (b.decides || []).length ? `<h4 class="bd-h">판가름 날 숫자와 날짜</h4><ul class="bd-dec">${b.decides.map(d => `<li><span class="bd-when">${esc(d.when || '')}</span><b>${tx(d.what)}</b>
       <span class="bd-ab">${d.a ? `<i>${tx(d.a)}</i>` : ''}${d.b ? `<i>${tx(d.b)}</i>` : ''}</span></li>`).join('')}</ul>` : '';
     const rep = (b.reports || []).length ? `<details class="bd-rep"><summary>원문 열기 · 리포트 ${b.reports.length}편</summary><ol>${b.reports.map(r =>
@@ -115,7 +116,7 @@
       <h3 class="bd-title">${tx(b.title)}</h3>
       <p class="bd-issue">${tx(b.issue)}</p>
       <div class="bd-sides">${(b.sides || []).map(bside).join('')}</div>
-      ${cross}
+      ${cross}${deeper}
       ${v.text ? `<div class="bd-verdict"><b>우리 판단</b>${v.confidence != null ? `<span class="bd-conf">확신 <b class="num">${esc(v.confidence)}</b>/100<span class="ln-bar"><i style="width:${Math.max(4, Math.min(100, +v.confidence || 0))}%"></i></span></span>` : ''}<p>${tx(v.text)}</p></div>` : ''}
       ${dec}${rep}
     </article>`;

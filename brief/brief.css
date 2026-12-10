@@ -1258,11 +1258,17 @@ main{overflow-wrap:break-word}
 .bd-num .num{font-size:17px;color:var(--ink)}.bd-what small{color:var(--mute)}
 .bd-src{flex-basis:100%;font-size:12px;color:var(--mute)}.bd-src a{color:var(--mute)}
 .bd-h{font-size:15px;font-weight:900;margin:18px 0 8px;color:var(--ink)}
-.bd-cross{border-left:3px solid var(--brass);padding:6px 12px;margin:8px 0}
+.bd-cross{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--panel)}
 .bd-on{font-weight:800;margin:0 0 4px}
-.bd-two{display:grid;grid-template-columns:1fr;gap:6px}@media (min-width:1000px){.bd-two{grid-template-columns:1fr 1fr}}
-.bd-two p,.bd-note{font-size:14px;line-height:1.7;margin:2px 0;color:var(--ink2)}.bd-two b{font-size:12px;margin-right:6px;color:var(--mute)}
-.bd-note{color:var(--ink)}
+.bd-two{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}@media (min-width:1000px){.bd-two{grid-template-columns:1fr 1fr}}
+.bd-rd{position:relative;border-radius:10px;padding:10px 12px 10px 44px;border:1.5px solid}
+.bd-a{background:#eef4fb;border-color:#9cbbe0}.bd-b{background:#fbf0ec;border-color:#e2ad9b}
+.bd-tag{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:6px;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.bd-a .bd-tag{background:#2f6db3}.bd-b .bd-tag{background:#b8553a}
+.bd-rd>b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.bd-rd p,.bd-note p,.bd-deep p{font-size:14.5px;line-height:1.75;margin:2px 0;color:var(--ink2)}
+.bd-note{margin-top:4px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #ecd9a8}.bd-note>b{font-size:12.5px;font-weight:900}
+.bd-deep{border-left:3px solid var(--ink);padding:4px 0 4px 12px;margin:10px 0}.bd-q{font-weight:800;color:var(--ink)!important}
 .bd-verdict{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:1px solid #ecd9a8}
 .bd-verdict>b{font-size:13px;font-weight:900;margin-right:10px}
 .bd-conf{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}.bd-conf .ln-bar{margin-left:4px}
