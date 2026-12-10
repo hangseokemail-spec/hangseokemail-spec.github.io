@@ -1,25 +1,34 @@
 {
- "made": "2026-12-09T10:48+09:00",
+ "made": "2026-12-10T11:25+09:00",
  "ok": true,
  "src": "알파카 /v2/stocks/bars 1Day raw(SIP, 무료는 15분 지난 값) vs 공동 시세 풀 close(야후, 분할 반영 체결가)",
  "feed": "sip",
- "asof": "2026-12-08",
+ "asof": "2026-12-09",
  "summary": {
   "universe": 631,
   "got": 625,
   "compared": 625,
-  "match": 625,
-  "알파카 일치율": 1.0,
-  "near_rate": 0.9968,
-  "diff_n": 0,
+  "match": 624,
+  "알파카 일치율": 0.9984,
+  "near_rate": 0.9936,
+  "diff_n": 1,
   "backup_n": 0,
   "no_alpaca_n": 6,
-  "vol_ratio_median": 1.013,
-  "rate_14d": 1.0,
-  "days_14d": 5,
+  "vol_ratio_median": 1.011,
+  "rate_14d": 0.9997,
+  "days_14d": 6,
   "backup_candidate": false
  },
- "top_diffs": [],
+ "top_diffs": [
+  {
+   "sym": "SOXL",
+   "d": "2026-12-09",
+   "alpaca": 36.05,
+   "pool": 36.21,
+   "pct": -0.442,
+   "src": ""
+  }
+ ],
  "no_alpaca_sample": [
   "VBMFX",
   "VFINX",
