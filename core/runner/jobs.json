@@ -11731,6 +11731,27 @@
     "message": "차트 신호 월간 판정표 {kst_date}(서버) — D-hq-2026-12-10-1"
    },
    "note": "뇌 로직 월간 판정과 같은 날(1/13·2/12·3/12) 판정표 core/factors/chart_signals_review/<월>.md — 채택·버림은 전략실이 이 표로(한 회차 최대 3개)"
+  },
+  {
+   "name": "wealth-book-diag",
+   "once": "2026-12-10T17:20",
+   "once_until": "2026-12-10T19:00",
+   "lane": "quick",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "bash -c 'mkdir -p wealth/diag; { date; id; ls -la /srv/seoks/state/radar-data /srv/seoks/state/radar-data/wealth 2>&1; python3 \"$RUNNER_HUB/core/wealth/book.py\" sync --ledger . --data /srv/seoks/state/radar-data 2>&1 | tail -20; ls -la /srv/seoks/state/radar-data/wealth 2>&1; } > wealth/diag/book-sync.txt 2>&1; true'"
+   ],
+   "timeout_min": 3,
+   "mem_mb": 40,
+   "where": "server",
+   "where_why": "12/10 레이더 서버 설치 뒤 거울 book.json이 안 생기는 까닭 확인(전략실, 한 번)",
+   "commit": {
+    "paths": [
+     "wealth/diag"
+    ],
+    "message": "자산관리사 거울 진단 {kst_date} {kst_hm}(서버, 한 번)"
+   }
   }
  ],
  "server": {
