@@ -1,7 +1,7 @@
 {
- "made": "2026-12-09T17:26+09:00",
+ "made": "2026-12-10T16:31+09:00",
  "ok": true,
- "asof": "2026-12-09",
+ "asof": "2026-12-10",
  "tr": "ka40004",
  "result": {
   "http": 200,
@@ -12,7 +12,7 @@
  },
  "summary": {
   "n": 1199,
-  "n_nav": 1197,
+  "n_nav": 1196,
   "active_in_list": 53,
   "active_n": 53,
   "nav_check": {
@@ -24,54 +24,54 @@
    {
     "code": "423920",
     "name": "TIGER 미국필라델피아반도체레버리지(합성)",
-    "disp": -3.83
+    "disp": -3.7
+   },
+   {
+    "code": "0172V0",
+    "name": "1Q 은액티브",
+    "disp": -2.87
+   },
+   {
+    "code": "0238F0",
+    "name": "KODEX 미국AI메모리TOP2플러스",
+    "disp": -2.7
    },
    {
     "code": "0181B0",
     "name": "HANARO 미국AI메모리반도체TOP4+",
-    "disp": -2.62
-   },
-   {
-    "code": "498270",
-    "name": "KIWOOM 미국양자컴퓨팅",
-    "disp": -2.38
-   },
-   {
-    "code": "0225V0",
-    "name": "KODEX 미국CPU반도체TOP10",
-    "disp": -2.31
+    "disp": -2.4
    },
    {
     "code": "0142D0",
     "name": "TIGER 미국AI데이터센터TOP4Plus",
-    "disp": -2.27
+    "disp": -2.35
    }
   ],
   "premium_top5": [
    {
+    "code": "0189B0",
+    "name": "TIGER 은액티브",
+    "disp": 1.47
+   },
+   {
+    "code": "414780",
+    "name": "TIGER 차이나과창판STAR50(합성)",
+    "disp": 1.26
+   },
+   {
+    "code": "0183V0",
+    "name": "KIWOOM 삼성전자&SK하이닉스채권혼합50",
+    "disp": 1.24
+   },
+   {
     "code": "409810",
     "name": "KODEX 미국나스닥100선물인버스(H)",
-    "disp": 1.22
+    "disp": 1.23
    },
    {
-    "code": "252420",
-    "name": "RISE 200선물인버스2X",
-    "disp": 1.13
-   },
-   {
-    "code": "415920",
-    "name": "PLUS 글로벌희토류&전략자원생산기업",
-    "disp": 0.66
-   },
-   {
-    "code": "0053L0",
-    "name": "TIGER 차이나휴머노이드로봇",
-    "disp": 0.65
-   },
-   {
-    "code": "253230",
-    "name": "KIWOOM 200선물인버스2X",
-    "disp": 0.55
+    "code": "396520",
+    "name": "TIGER 차이나반도체FACTSET",
+    "disp": 1.12
    }
   ],
   "note": "거래량 5만 주 이상에서 장 가격이 NAV보다 가장 싸게/비싸게 끝난 ETF — 사실 기록, 투자 권유 아님"
