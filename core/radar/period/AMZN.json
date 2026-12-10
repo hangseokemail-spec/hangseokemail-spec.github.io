@@ -1,0 +1,18 @@
+{
+ "t": "AMZN",
+ "fy": 2026,
+ "fq": 3,
+ "label": "2026 3Q",
+ "end": "2026-09-30",
+ "end_est": false,
+ "announced": "2026-10-29",
+ "depth": [
+  "1차",
+  "콜"
+ ],
+ "filed": null,
+ "fy_src": "레이더",
+ "ann_src": "레이더",
+ "built": "2026-12-10T11:38+09:00",
+ "seed": true
+}

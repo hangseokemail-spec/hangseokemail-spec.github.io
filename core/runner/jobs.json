@@ -1671,7 +1671,8 @@
     "paths": [
      "data/top100.json",
      "data/fund_auto.json",
-     "data/radar_link.json"
+     "data/radar_link.json",
+     "data/period.json"
     ],
     "message": "실적 칸·레이더 잇기 {kst_date}(서버 top100-fund — Finviz 스냅샷·공동 풀·레이더 공개판, 토큰 0)"
    },
@@ -6085,13 +6086,15 @@
     }
    ],
    "cmd": [
-    "python3 core/runner/earn_watch.py --site \"$RUNNER_TMP/t100\" --data \"$RUNNER_TMP/t100d\" --cache \"$RUNNER_ROOT/cache/earn_watch\" --out core/signal/top100/earn_status.json --kick-b core/b/inbox"
+    "python3 core/runner/earn_watch.py --site \"$RUNNER_TMP/t100\" --data \"$RUNNER_TMP/t100d\" --cache \"$RUNNER_ROOT/cache/earn_watch\" --out core/signal/top100/earn_status.json --kick-b core/b/inbox",
+    "python3 core/radar/period.py --fetch --site \"$RUNNER_TMP/t100\" --cache \"$RUNNER_ROOT/cache/radar_period\" || echo 'period: SEC 못 읽음 — 앞 판 그대로'"
    ],
-   "timeout_min": 6,
+   "timeout_min": 12,
    "commit": {
     "paths": [
      "core/signal/top100/earn_status.json",
      "core/signal/top100/earn_kicked.json",
+     "core/radar/period",
      "core/b/inbox"
     ],
     "message": "TOP100 실적 감지 {kst_hm}(서버)"
@@ -6099,7 +6102,7 @@
    "note": "O-top100-2 1번(12/1 O-hq-12월1일판단 ⑥): 토큰 0 — SEC 공시 목록만 읽어 새 실적·예정일 지남을 earn_status.json에(바뀔 때만 씀, SEC를 절반 넘게 못 읽으면 파일 그대로 실패). 「TOP100 실적 갱신」 예약은 이 파일을 먼저 읽고 new가 비면 모델을 부르지 않고 끝(top100-work doc/실적갱신_절차.md 0)) · 12/10 석스님 \"어닝콜 자료 올라오면 바로 수정\"(B 일감 20261210-0650 4번): 실적 레이더 새 분기 카드(top100 data/radar_link.json end > 보고서 fq_end)도 새 실적으로 세고, 상위 50 새 실적은 core/b/inbox에 일감 한 장(earn_kicked.json으로 한 번만) → signal-watch가 B 실행기(즉시)를 깨움. radar_link.json이 바뀌면 바로 돌고, 07:50·12:50 더함",
    "where": "server",
    "where_why": "키 없음 — SEC",
-   "mem_mb": 40,
+   "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리만, 70곳×0.15초 ≈ 20초)",
    "watch": [
     {

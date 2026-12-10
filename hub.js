@@ -202,7 +202,7 @@
       return {
         key: period, period, date: dayKey(pub), publishedAt: pub,
         label: `${y}년 ${qn}분기`,
-        dateText: px ? `주가 ${px[1]}/${px[2]} 기준` : '',
+        dateText: `공시 기준일 ${y}.${mo}.${+(period.split('-')[2] || 0) || ''}.`,   // 12/10 석스님 결정 ④ — 13F 분기 말(보유 기준일)
         title: buys[0] && sells[0] ? `가장 많이 산 ${nm(buys[0])}, 가장 많이 판 ${nm(sells[0])}` : '',
         summary: info.summary || '', // 13F 앱이 stats.json info 줄에 직접 쓴 요약
         guru: { buys, sells, n: info.gurus_n || 0, qlabel: `${y}년 ${qn}분기` },

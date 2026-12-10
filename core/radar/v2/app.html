@@ -126,6 +126,7 @@ details.en{margin-top:4px}details.en summary{cursor:pointer;font-size:12.5px;col
 .qa .blk{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:15.5px;line-height:1.75;white-space:pre-wrap}
 .qa .blk .lb{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px;white-space:normal}
 .qa .blk.a{background:#fff;border:1px solid var(--line)}
+.qa .blk .tr{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);white-space:pre-wrap}
 /* 시작 화면 */
 .hero{padding:56px 0 36px}
 .hero .eyebrow{font-size:14px;font-weight:700;color:var(--blue)}
@@ -359,6 +360,24 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 <script>
 const R = /*__DATA__*/{};
 const QA_API = /*__QA_API__*/'';   // 잠긴 어닝콜 해석 API 주소(render.py --qa-api, 공개판은 '/api'). 비면 해석 칸이 안 열림
+// 12/10 석스님 결정 1 「어닝콜 질의응답 보기」 — 질문을 누르면(비밀번호 쿠키) 원문 발언, '번역 보기'를 누를 때만 서버 키 금고 길로 한국어 번역. 자유 질문 창은 두지 않음
+function qaSrcBody(j) {
+  return (j.turns || []).map(t => `<div class="blk${t.kind === 'a' ? ' a' : ''}" data-loc="${esc(t.loc)}" lang="en"><span class="lb">${t.kind === 'a' ? '답' : '질문'} · ${esc(t.speaker || '')}${t.role ? ' ' + esc(t.role) : ''}</span>${esc(t.text)}<div class="tr" lang="ko" hidden></div></div>`).join('')
+    + `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="more trbtn">번역 보기</button><span class="mu trnote" style="font-size:13px">원문 그대로 · 번역은 누를 때 한 번 만들고 저장해 둔다</span></div>`;
+}
+function loadTr(d, btn) {
+  if (!btn || btn.dataset.busy) return;
+  const shown = d.querySelector('.tr:not([hidden])');
+  if (d.dataset.trDone) { d.querySelectorAll('.tr').forEach(x => x.hidden = !x.hidden); btn.textContent = shown ? '번역 보기' : '번역 숨기기'; return; }
+  btn.dataset.busy = '1'; btn.textContent = '번역하는 중…';
+  apiGet('/radar/qa/tr?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN)).then(({status, j}) => {
+    delete btn.dataset.busy;
+    if (status === 401) { btn.textContent = '번역 보기'; return pwBox(d.querySelector('.body'), () => loadLocked(d)); }
+    if (!j.ok) throw new Error(j.error || '실패');
+    (j.turns || []).forEach(x => { const b = d.querySelector(`.blk[data-loc="${CSS.escape(x.loc)}"] .tr`); if (b) { b.textContent = x.ko; b.hidden = false; } });
+    d.dataset.trDone = '1'; btn.textContent = '번역 숨기기';
+  }).catch(err => { delete btn.dataset.busy; btn.textContent = '번역 보기'; const n = d.querySelector('.trnote'); if (n) n.textContent = '번역을 못 불러왔어요 — ' + err.message; });
+}
 function qaBody(x) {
   return `<div class="blk"><span class="lb">질문${x.asker ? ' · ' + esc(x.asker) : ''}</span>${esc(x.q_ko)}</div>${x.a_ko ? `<div class="blk a"><span class="lb">답${x.a_by ? ' · ' + esc(x.a_by) + (x.a_role ? ' ' + esc(x.a_role) : '') : ''}</span>${esc(x.a_ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>` : ''}`;
 }
@@ -378,7 +397,7 @@ function moveLocalKey() {
   }).catch(() => {});
 }
 function pwBox(body, retry) {
-  body.innerHTML = `<form class="blk pw"><span class="lb">어닝콜 풀이는 비밀번호로 열려요 — 어느 기기든 비밀번호만 넣으면 되고, 한 번 넣은 기기는 1년 동안 그대로</span><div style="display:flex;gap:8px;margin-top:6px"><input type="password" autocomplete="current-password" placeholder="비밀번호" style="flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button style="font-size:15px;padding:10px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600">열기</button></div><span class="e" style="display:block;color:#d70015;font-size:13px;margin-top:6px"></span></form>`;
+  body.innerHTML = `<form class="blk pw"><span class="lb">어닝콜 질의응답 원문·번역은 비밀번호로 열려요 — 어느 기기든 비밀번호만 넣으면 되고, 한 번 넣은 기기는 1년 동안 그대로</span><div style="display:flex;gap:8px;margin-top:6px"><input type="password" autocomplete="current-password" placeholder="비밀번호" style="flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button style="font-size:15px;padding:10px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600">열기</button></div><span class="e" style="display:block;color:#d70015;font-size:13px;margin-top:6px"></span></form>`;
   const f = body.querySelector('form');
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -394,7 +413,7 @@ function loadLocked(d) {
   const body = d.querySelector('.body');
   const isPrep = !!d.dataset.prepCall;
   const path = isPrep ? '/radar/prepared?call=' + encodeURIComponent(d.dataset.prepCall)
-                      : '/radar/qa?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN);
+                      : '/radar/qa/src?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN);
   if (!QA_API) { body.innerHTML = '<div class="blk qa-wait">어닝콜 해석은 공개 주소에서만 열려요</div>'; return; }
   apiGet(path).then(({status, j}) => {
     if (status === 401) { try { localStorage.removeItem(LOCK_KEY); } catch (_) {} return pwBox(body, () => loadLocked(d)); }
@@ -404,9 +423,9 @@ function loadLocked(d) {
       body.innerHTML = (j.items || []).map(x => `<div class="blk a"><span class="lb">${esc(x.topic || '')}${x.by ? ' · ' + esc(x.by) : ''}</span>${esc(x.ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>`).join('') || '<div class="blk">요지가 아직 없어요</div>';
       return;
     }
-    const it = j.item; const tp = d.querySelector('.tp'); if (tp && it.topic) tp.textContent = it.topic;
-    const qs = d.querySelector('.qs'); if (qs && it.q_short) qs.firstChild.textContent = it.q_short;
-    body.innerHTML = qaBody(it);
+    body.innerHTML = qaSrcBody(j);
+    const tb = body.querySelector('.trbtn'); if (tb) tb.onclick = () => loadTr(d, tb);
+    if (j.has_tr) loadTr(d, tb);   // 이미 번역해 둔 문답은 바로 같이 보여 줌(다시 안 부름)
   }).catch(err => { body.innerHTML = '<div class="blk qa-wait">풀이를 못 불러왔어요 — ' + esc(err.message) + '</div>'; });
 }
 document.addEventListener('toggle', (e) => {
@@ -577,7 +596,7 @@ function callHTML(c) {
     const tc = {}; qs.forEach(x => { const t = x.topic || '기타'; tc[t] = (tc[t] || 0) + 1; });
     const tps = Object.entries(tc).sort((a, b) => b[1] - a[1]);
     const n3 = qs.filter(x => QW(x) >= 3).length;
-    H.push(`<section class="qasec"><div class="wrap"><h2>질의응답 <span class="mu" style="font-weight:500">애널리스트 질문 ${qs.length}개${n3 ? ' · 굵은 글씨 ' + n3 + '개는 숫자·전망·수급·가격·경쟁 질문' : ''} · 답 풀이는 누르면 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2>`
+    H.push(`<section class="qasec"><div class="wrap"><h2>어닝콜 질의응답 보기 <span class="mu" style="font-weight:500">애널리스트 질문 ${qs.length}개${n3 ? ' · 굵은 글씨 ' + n3 + '개는 숫자·전망·수급·가격·경쟁 질문' : ''} · 누르면 원문, 번역은 🔒${c.qa_note ? ' · ' + esc(c.qa_note) : ''}</span></h2>`
       + `<div class="qbar"><div class="chips sm qtp"><a href="#" data-tp="" class="on">전체 ${qs.length}</a>${tps.map(([t, k]) => `<a href="#" data-tp="${esc(t)}">${esc(t)} ${k}</a>`).join('')}</div><button class="more qord" data-ord="w">콜 순서로 보기</button></div>`
       + `<div class="qa qlist">${qs.map((x, i) => `<details data-qa-call="${esc(c.qa_call || '')}" data-qa-n="${x.n}" data-tp="${esc(x.topic || '기타')}" data-w="${QW(x)}" data-o="${i}" class="${QW(x) >= 3 ? 'w3' : ''}"><summary><span class="tp">${esc(x.topic || '질문')}</span><span class="qs">${x.q_ko ? esc(x.q_ko) : '질문 ' + x.n + ' — 요지 준비 중'}<span class="who">${esc([x.asker, x.firm].filter(Boolean).join(' · '))}${x.a_by ? ' → 답 ' + esc(x.a_by) : ''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></summary><div class="body"><div class="blk qa-wait">불러오는 중…</div></div></details>`).join('')}</div></div></section>`);
   }

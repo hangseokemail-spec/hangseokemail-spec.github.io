@@ -59,6 +59,8 @@ MOVED = {
     'news/seokonomy': {'need': ['seokonomy/index.html'], 'to': '/seokonomy/'},
     'seoks': {'need': ['brief/index.html'], 'to': '/brief/', 'default': 'wind'},
     'chart': {'need': ['brief/index.html', 'chart/view.html'], 'to': '/brief/', 'default': 'chart', 'prefix': 'chart'},
+    # 12/10 석스님 결정 ④(실적 레이더 합치기) — 자료실 카드 내림, 옛 /shelf/는 실적 레이더로(TOP100·13F는 각자 주소 그대로)
+    'shelf': {'need': ['radar/index.html'], 'to': '/radar/'},
 }
 
 

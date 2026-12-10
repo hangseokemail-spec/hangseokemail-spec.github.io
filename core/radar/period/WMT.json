@@ -1,0 +1,18 @@
+{
+ "t": "WMT",
+ "fy": 2027,
+ "fq": 3,
+ "label": "2027 3Q",
+ "end": "2026-10-31",
+ "end_est": false,
+ "announced": "2026-11-19",
+ "depth": [
+  "1차",
+  "콜"
+ ],
+ "filed": null,
+ "fy_src": "레이더",
+ "ann_src": "레이더",
+ "built": "2026-12-10T11:38+09:00",
+ "seed": true
+}

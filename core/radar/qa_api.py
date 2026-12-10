@@ -5,6 +5,8 @@
 해 두고 나머지는 클릭하면 API로." — 미리 만든 풀이(시총 20위+8개사)는 화면에 내장, 나머지는 이 API.
 
   GET /radar/qa?call=<티커>-FY<연도>Q<분기>&n=<문답 번호>   → {ok, cached, model, item:{n,topic,asker,firm,q_short,q_ko,a_by,a_role,a_ko,quote,loc}}
+  GET /radar/qa/src?call=<id>&n=<번호>  → (잠금) 문답 원문 {turns:[{loc,kind,speaker,role,text}], has_tr} — 12/10 「질의응답 보기」
+  GET /radar/qa/tr?call=<id>&n=<번호>   → (잠금) '번역 보기' 한국어 번역 {turns:[{loc,ko}]} — 서버 키 금고 길, qa_cache/<id>/<n>.tr.json에 저장
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
   POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
@@ -183,19 +185,20 @@ def api_key():
     return os.environ.get('ANTHROPIC_API_KEY', '').strip()
 
 
-def claude(block, model, timeout=90, ukey=None):
+def claude(block, model, timeout=90, ukey=None, system=None, max_tokens=4500):
+    system = system or SYSTEM
     user = '[문답 덩어리 JSON]\n' + json.dumps(block, ensure_ascii=False)
     if not ukey and not KEY_FILE:   # 서버 키 — 공용 통로(O-hq-API이관 12/8: 키 나눔·장부·경보)
         if CA is None or not CA._keys():
             raise RuntimeError('ANTHROPIC_API_KEY 없음')
         m = CA.Meter('radar', 'qa', bucket='ask')
-        txt = CA.call(m, 'qa', model, [SYSTEM], [user], max_tokens=4500, tries=1, timeout=timeout)  # 실시간 — 예전처럼 한 번(모양이 틀리면 explain이 한 번 더)
+        txt = CA.call(m, 'qa', model, [system], [user], max_tokens=max_tokens, tries=1, timeout=timeout)  # 실시간 — 예전처럼 한 번(모양이 틀리면 explain이 한 번 더)
         c = m.calls[-1]
         return jfrom(txt), {'input_tokens': c['in'] + c['cache_write'] + c['cache_read'], 'output_tokens': c['out']}
     key = ukey or api_key()   # 보는 사람 자기 키(또는 시험용 키 파일) — 서버 몫·장부와 무관, 예전 그대로
     if not key:
         raise RuntimeError('ANTHROPIC_API_KEY 없음')
-    body = {'model': model, 'max_tokens': 4500, 'system': SYSTEM,
+    body = {'model': model, 'max_tokens': max_tokens, 'system': system,
             'messages': [{'role': 'user', 'content': user}]}
     req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
                                  headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
@@ -273,6 +276,100 @@ def explain(store, key, n, model=None, ukey=None):
     finally:
         with store.lock:
             store.busy.pop((key, n), None)
+        ev.set()
+
+
+# ───────────── 질의응답 보기(석스님 12/10 11:30 결정 1 — 자유 질문 없음) ─────────────
+# 화면 「어닝콜 질의응답 보기」: 질문을 누르면(잠금 풀린 기기만) 그 문답의 원문(질문·답 발언)을 보여 주고,
+# '번역 보기'를 누를 때만 이 서버 키 금고 길로 한국어 번역 — 한 번 만든 번역은 qa_cache/<id>/<n>.tr.json에 두고 다시 안 부름.
+TR_SYSTEM = """너는 미국 상장사 실적 발표 콜의 질의응답 한 덩어리를 한국어로 옮기는 번역가다. 입력은 JSON(turns: loc·kind(q 질문/a 답)·speaker·role·text)이다.
+지킬 것:
+- 발언마다 빠짐없이 옮긴다. 요약·생략·덧붙임을 하지 않는다. 숫자·단위·기간·조건·단서는 원문 그대로($390 billion → 3,900억 달러, 200 basis points → 200bp).
+- 자연스러운 한국어 문어체(합니다체가 아닌 '~다'체). 회사·제품·사람 이름은 처음 한 번 원어를 괄호로.
+- 원문에 없는 해석·평가·매수·매도 권유를 쓰지 않는다.
+답은 JSON 하나만(설명·코드 울타리 없이): {"turns":[{"loc":"qa#3.0","ko":"번역"}, …]}  — 입력 turns와 같은 수·같은 순서."""
+
+
+def qa_block(store, key, n):
+    """(문답 덩어리, 콜) 또는 (None, 오류)."""
+    if not KEY_RE.match(key or '') or not (1 <= n <= 80):
+        return None, (400, {'ok': False, 'error': '콜 id나 문답 번호가 틀림'})
+    c = store.call(key)
+    if not c:
+        return None, (404, {'ok': False, 'error': '그 콜 없음'})
+    b = next((x for x in c.get('qa', []) if x.get('n') == n), None)
+    if not b:
+        return None, (404, {'ok': False, 'error': '그 문답 없음'})
+    return {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'n': n, 'asker': b.get('asker'), 'firm': b.get('firm'),
+            'turns': [{'loc': f"{b['loc']}.{i}", 'kind': t['kind'], 'speaker': t['speaker'], 'role': t.get('role') or '', 'text': t['text']}
+                      for i, t in enumerate(b['turns'])]}, None
+
+
+def qa_source(store, key, n):
+    """원문(잠금 풀린 기기만 — 공개 저장소·공개판에는 두지 않음)."""
+    block, err = qa_block(store, key, n)
+    if err:
+        return err
+    tp = store.cache_path(key, n)[:-5] + '.tr.json'
+    return 200, {'ok': True, 'call': key, 'n': n, 'asker': block['asker'], 'firm': block['firm'], 'turns': block['turns'],
+                 'has_tr': os.path.exists(tp)}
+
+
+def qa_translate(store, key, n, model=None, ukey=None):
+    block, err = qa_block(store, key, n)
+    if err:
+        return err
+    tp = store.cache_path(key, n)[:-5] + '.tr.json'
+    if os.path.exists(tp):
+        d = json.load(open(tp, encoding='utf-8'))
+        return 200, {'ok': True, 'cached': True, 'model': d.get('model'), 'turns': d['turns']}
+    bk = ('tr', key, n)
+    with store.lock:
+        ev = store.busy.get(bk)
+        mine = ev is None
+        if mine:
+            ev = store.busy[bk] = threading.Event()
+    if not mine:
+        ev.wait(150)
+        if os.path.exists(tp):
+            d = json.load(open(tp, encoding='utf-8'))
+            return 200, {'ok': True, 'cached': True, 'model': d.get('model'), 'turns': d['turns']}
+        return 503, {'ok': False, 'error': '다른 요청이 번역하는 중 — 잠시 뒤 다시'}
+    try:
+        if not ukey and not store.take():
+            return 429, {'ok': False, 'error': f'오늘 한도 {store.cap}회를 다 씀'}
+        model = model or model_name()
+        t0 = time.time()
+        locs = [t['loc'] for t in block['turns']]
+        ok = lambda o: isinstance(o, dict) and [x.get('loc') for x in o.get('turns') or []] == locs and all((x.get('ko') or '').strip() for x in o['turns'])
+        try:
+            mt = min(16000, 1500 + sum(len(t['text']) for t in block['turns']))   # 영어 글자 수 ≈ 번역 토큰 상한
+            out, usage = claude(block, model, timeout=150, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
+            if not ok(out):
+                out, usage = claude(block, model, timeout=150, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
+        except urllib.error.HTTPError as e:
+            if not ukey: store.give_back()
+            return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
+        except Exception as e:
+            if not ukey: store.give_back()
+            return 502, {'ok': False, 'error': f'모델 호출 실패 {type(e).__name__}'}
+        if not ok(out):
+            return 502, {'ok': False, 'error': '번역 모양이 틀림(발언 수가 다름)'}
+        src = ' '.join(t['text'] for t in block['turns'])
+        extra, cover = num_check(' '.join(x['ko'] for x in out['turns']), src)
+        turns = [{'loc': x['loc'], 'ko': x['ko']} for x in out['turns']]
+        doc = {'key': key, 'n': n, 'kind': 'translate', 'model': model, 'made_at': now().isoformat(timespec='seconds'), 'sec': round(time.time() - t0, 1),
+               'usage': {k: usage.get(k) for k in ('input_tokens', 'output_tokens')}, 'check': {'num_extra': extra, 'num_cover': list(cover)}, 'turns': turns}
+        os.makedirs(os.path.dirname(tp), exist_ok=True)
+        json.dump(doc, open(tp + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        os.replace(tp + '.tmp', tp)
+        if store.push:
+            with store.lock:
+                store.dirty.append(os.path.relpath(tp, store.L))
+        return 200, {'ok': True, 'cached': False, 'model': model, 'sec': doc['sec'], 'turns': turns}
+    finally:
+        with store.lock:
+            store.busy.pop(bk, None)
         ev.set()
 
 
@@ -525,6 +622,22 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(400, {'ok': False, 'error': '콜 id가 틀림'})
                 pre = store.pre(call)
                 return self._send(200 if pre else 404, {'ok': bool(pre), 'items': (pre or {}).get('prepared') or []})
+            if path.endswith('/radar/qa/src') or path.endswith('/radar/qa/tr'):   # 12/10 질의응답 보기 — 원문·번역(잠금 풀린 기기만)
+                if not self._authed():
+                    return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})
+                call = (q.get('call') or [''])[0]
+                try:
+                    n = int((q.get('n') or ['0'])[0])
+                except ValueError:
+                    n = 0
+                if path.endswith('/src'):
+                    code, obj = qa_source(store, call, n)
+                    return self._send(code, obj)
+                saved = vault.get()
+                want = saved.get('model') or ''
+                ukey = saved['key'] if UKEY_RE.match(saved.get('key') or '') else None
+                code, obj = qa_translate(store, call, n, model=want if want in allowed_models() else None, ukey=ukey)
+                return self._send(code, obj)
             if path.endswith('/radar/qa'):
                 if not self._authed():
                     return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})

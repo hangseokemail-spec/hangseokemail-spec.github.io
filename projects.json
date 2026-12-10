@@ -8,12 +8,12 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 기업과 큰돈을 꺼내 보는 자료실, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
       "order": [
         "brief",
         "seokonomy",
         "radar",
-        "shelf",
+        "guru13f",
         "lab",
         "wealth",
         "retire"
@@ -182,24 +182,32 @@
       "summaryTone": "한다체"
     },
     {
-      "id": "shelf",
-      "name": "자료실",
-      "kind": "투자 자료실",
-      "desc": "TOP100 기업 분석 · 구루들의 13F",
-      "group": "always",
+      "id": "guru13f",
+      "name": "구루들의 생각",
+      "kind": "13F 트래커",
+      "desc": "수익률로 고른 구루 30곳이 분기마다 공시하는 13F로 보는 매매",
+      "group": "quarterly",
       "tab": "market",
-      "url": "/shelf/",
-      "accent": "#19c3a6",
+      "url": "/guru13f/",
+      "accent": "#e34948",
+      "added": "2026-12-10",
+      "schedule": {
+        "every": "quarter",
+        "lagDays": 45
+      },
       "source": {
-        "type": "static",
-        "label": "자료실",
-        "title": "TOP100 · 13F",
-        "cover": "/icons/shelf-cover.svg",
-        "summary": "기업은 TOP100에서 깊게 보고, 큰돈의 움직임은 분기마다 성과로 고른 구루들의 13F로 확인한다."
+        "type": "guru13f",
+        "stats": "/guru13f/data/stats.json",
+        "names": "/guru13f/data/names_ko.json",
+        "lagDays": 45
       },
       "cover": {
-        "style": "overlay"
-      }
+        "style": "guru",
+        "mast": "구루들의 생각",
+        "kicker": "13F TRACKER"
+      },
+      "read": "12/10 석스님 결정(실적 레이더 합치기 협의체 — 13F 앱 이름 「구루들의 생각」, 자료실 카드 대신 되살림). 카드 요약은 13F 앱이 stats.json info 줄 summary에 직접 씀(가판대는 받은 대로). 공시 기준일 = 13F 분기 말(info.latest)",
+      "summaryTone": "한다체"
     },
     {
       "id": "lab",

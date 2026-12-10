@@ -22,7 +22,7 @@ https://hangseokemail-spec.github.io/ — 석스가 만든 것들을 한 화면�
 - 안 본 새 호가 있는 탭에는 파란 점이 붙습니다. 위쪽 '안 본 것' 알약을 누르면 '새로 나온 것' 탭으로 갑니다.
 - 처음 열면: 안 본 새 호가 있으면 '새로 나온 것', 없으면 지난번에 본 탭. 주소 끝에 `#market`처럼 탭 id를 붙이면 그 탭으로 바로 열립니다.
 - 탭을 눌렀는데 카드가 화면 아래로 넘치면 탭 막대가 맨 위에 붙도록 올라가서, 한 탭의 카드가 한 화면에 들어옵니다.
-- 탭 안에서는 자주 나오는 순서(매일 → 매주 → 분기 → 비정기 → 언제든)로 놓입니다. 탭에 `order`(프로그램 id 목록)를 주면 그 탭에서만 그 순서로 놓입니다 — 금융은 `["brief","seokonomy","shelf"]`(2026-12-08 석스 브리프 창간 — 예전 시장·투자 5장·투자 도구 2장을 3장으로). '전체' 탭은 그대로 자주 나오는 순서입니다.
+- 탭 안에서는 자주 나오는 순서(매일 → 매주 → 분기 → 비정기 → 언제든)로 놓입니다. 탭에 `order`(프로그램 id 목록)를 주면 그 탭에서만 그 순서로 놓입니다 — 금융은 `["brief","seokonomy","radar","guru13f","lab","wealth","retire"]`(2026-12-08 석스 브리프 창간으로 3장 → 12/10 자료실 대신 구루들의 생각). '전체' 탭은 그대로 자주 나오는 순서입니다.
 
 ## 화면 배치
 
@@ -113,7 +113,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | id | 읽는 곳 | 표지 |
 |---|---|---|
 | brief | `core/brief/hub.json`(`hub` 어댑터 — 판의 `summary`·`label` 제N호·`title` 오늘의 의미 한 줄, release.py가 씀) | 그림 표지 `icons/brief-cover.svg`(hub.json `cover`, `cover.style: plain`) |
-| shelf | 읽지 않음(static) | 그림 표지 `icons/shelf-cover.svg`(`cover.style: overlay` — 위에 이름, 아래에 제목) |
+| guru13f | `/guru13f/data/stats.json`(info 줄 latest·summary·gurus_n, quarter 줄 buy10·sell10)·`names_ko.json` | 표지 `guru` 그림(많이 산·판 종목 막대), 날짜 칸 '공시 기준일'(12/10 — 자료실 shelf 카드 대신) |
 | seokonomy(12/8~) | 12/12까지 static, 그 뒤 `core/seokonomy/issues/index.json` | 종이 지면 SVG(그대로) |
 | ~~bridge~~ (2026-12-08 내림 — 석스 브리프로) | static(읽는 자료 없음, 카드 문구는 projects.json) | `bridgeSVG` 그림(계기판 두 개·탭 네 개) |
 | ~~news~~ (2026-12-08 내림) | `news/data/index.json`, 카드 제목은 호별 JSON의 `column.title` | `data/covers/{날짜}.jpg` |
