@@ -836,27 +836,6 @@
   },
   {
    "kind": "predict",
-   "id": "P-brief-2026-12-11-12",
-   "ed": "2026-12-11",
-   "area": "brief-front",
-   "seat": "축-ai",
-   "claim": "엔비디아는 신용·지배구조 할인이 남아 1/15까지 반도체 ETF(SMH)보다 약하다",
-   "axis": "ai",
-   "thread": "ai-capex",
-   "horizon": "4w",
-   "confidence": 0.56,
-   "check": {
-    "series": "px:NVDA",
-    "op": "<",
-    "value": 0,
-    "by": "2027-01-15",
-    "measure": "rel",
-    "ref": "2026-12-10",
-    "vs": "px:SMH"
-   }
-  },
-  {
-   "kind": "predict",
    "id": "P-brief-2026-12-11-1",
    "ed": "2026-12-11",
    "area": "brief-front",
