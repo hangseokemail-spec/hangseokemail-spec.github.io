@@ -75,7 +75,7 @@ def V_term(c):
     return v / 3 if v is not None else None
 AXIS_ETF = {'ai': ['QQQ'], 'semi': ['SMH'], 'cyber': ['CIBR', 'HACK']}
 BENCH = 'SPY'
-NEWS_KINDS = ('news', 'x', 'telegram', 'hankyung')
+NEWS_KINDS = ('alpaca_news', 'news', 'x', 'telegram', 'hankyung')   # 사건 장부의 실제 보도 종류는 alpaca_news — 빠져 있어 P_crowd가 늘 0건→1.0이던 것(12/10 검수 8)
 
 
 def _load(p, d=None):
@@ -431,13 +431,18 @@ def P_crowd(ctx, c, day):
     if ev is None:
         return None
     cut = c.get('known_at') or c.get('made_at')
+    own = {x for s in c.get('src') or [] if isinstance(s, dict) for x in (s.get('url'), s.get('src_key')) if x}
     cnt = {}
     for e in ev:
         if cut and _after(e.get('known_at') or e.get('day'), cut):
             continue   # 카드보다 뒤에 나온 기사는 세지 않음(그때 시점)
+        if own and (e.get('url') in own or e.get('src_key') in own):
+            continue   # 카드 자기 뿌리(원문)는 '퍼짐'으로 세지 않음(검수 8)
         k = str(e.get('known_at') or e.get('day') or '')[:10]
         if k:
             cnt[k] = cnt.get(k, 0) + 1
+    if not cnt:
+        return None   # 33일 보도 0건 = 잴 자료 없음 → 결측(조용함 1.0으로 세지 않음 — 검수 8)
     c72 = sum(v for k, v in cnt.items() if k > (d - dt.timedelta(days=3)).isoformat())
     days30 = [cnt.get((d - dt.timedelta(days=i)).isoformat(), 0) for i in range(3, 33)]
     m30 = max(statistics.median(days30), 1 / 3)
@@ -717,14 +722,27 @@ def sel_ctx(date, hm=None, base=None, cut_day=None):
     return x
 
 
+KNOWN_DFLT = {'am': '05:50', 'pm': '18:20'}   # 소화 묶음 끝 시각(core/data/digest.py WINDOWS) — 카드에 known_at이 없을 때
+
+
+def fill_known(cards, date, kind):
+    """day/<날짜>/am·pm.json 카드에는 known_at·made_at이 없어 known이 판 날짜로 잡혔다(검수 8 — X·P의 기준일이 하루 밀림).
+    없는 카드만 그 묶음 끝 시각(그때까지 알려진 것)으로 채운 얕은 사본을 돌려준다. 원본·장부는 그대로."""
+    hm = KNOWN_DFLT.get(kind)
+    if not hm:
+        return list(cards or [])
+    at = f'{str(date)[:10]}T{hm}:00+09:00'
+    return [dict(c, known_at=at) if isinstance(c, dict) and not (c.get('known_at') or c.get('made_at')) else c for c in cards or []]
+
+
 def compute_sel(date, am, pm):
     """am·pm 카드 모두 그 판 날짜(date) 06:00에서 자른 맥락으로 — 늦게·소급으로 돌려도 같은 값(12/9 GPT 검토).
     pm을 다음 날 06:00에서 자르면 하루 미래가 열려 같은 날 am과 잣대가 달랐다(12/10 검수 10). 비상 감시(brain_metrics c1)도 이 잣대."""
     base = server_ctx(date)
     ctx = sel_ctx(date, base=base)
-    imp = compute(ctx, am) if am else {}
+    imp = compute(ctx, fill_known(am, date, 'am')) if am else {}
     if pm:
-        imp.update(compute(ctx, pm))
+        imp.update(compute(ctx, fill_known(pm, date, 'pm')))
     return imp
 
 
@@ -769,6 +787,19 @@ def _tidx(days, d):
     return None
 
 
+def _ev_root(e):
+    """보도 한 건의 뿌리 — alpaca_news는 src가 모두 'alpaca'라 실제 매체(metrics.source·주소 도메인)로(검수 8)."""
+    m = e.get('metrics') if isinstance(e.get('metrics'), dict) else {}
+    if e.get('src_key'):
+        return str(e['src_key'])
+    if m.get('source'):
+        return f"{e.get('src') or ''}:{m['source']}"
+    u = re.match(r'https?://([^/]+)', str(e.get('url') or ''))
+    if u:
+        return u.group(1).lower()
+    return str(e.get('src') or e.get('ch') or e.get('id'))
+
+
 def t_crowd(ctx, c, start, until):
     syms = [x for x in c.get('syms') or [] if isinstance(x, str)]
     if not syms:
@@ -787,7 +818,7 @@ def t_crowd(ctx, c, start, until):
         base = [len(by.get((d - dt.timedelta(days=i)).isoformat(), [])) for i in range(1, 31)]
         m30 = statistics.median(base)
         today = by.get(d.isoformat(), [])
-        roots = {str(e.get('src_key') or e.get('src') or e.get('ch') or e.get('id')) for e in today}
+        roots = {_ev_root(e) for e in today}
         if len(today) >= max(CROWD_MIN, CROWD_X * m30) and len(roots) >= CROWD_ROOTS:
             return d.isoformat(), None
         d += dt.timedelta(days=1)
@@ -1498,7 +1529,8 @@ def selftest():
     series = {'SPY': list(zip(days, spy)), 'QQQ': list(zip(days, spy)), 'SMH': list(zip(days, spy)),
               'QUIET': list(zip(days, [q * (1 + rnd.gauss(0, 0.002)) for q in quiet])), 'HOT': list(zip(days, [x * (1 + rnd.gauss(0, 0.002)) for x in hot]))}
     day = days[-1]
-    news = {'QUIET': [], 'HOT': [{'known_at': day} for _ in range(30)]}
+    # 조용한 글: 3주 전 보도 몇 건뿐(최근 72시간 0) → P_crowd 1.0. 33일 보도 0건이면 결측(검수 8)
+    news = {'QUIET': [{'known_at': (_ld(day) - dt.timedelta(days=20)).isoformat()} for _ in range(3)], 'HOT': [{'known_at': day} for _ in range(30)]}
     ctx = Ctx(day, closes=lambda s: series.get(s, []), news=lambda syms, a, b: sum((news.get(s, []) for s in syms), []),
               eps=lambda s: [], history=lambda d, n: [{'id': 'old', 'claim': '메모리 현물 가격이 4주 연속 내렸다', 'syms': ['HOT']}],
               hot_thr={'ai-capex'})
@@ -1510,6 +1542,11 @@ def selftest():
     a, b = compute_one(ctx, q), compute_one(ctx, h)
     assert a['I'] > b['I'], (a, b)                      # 조용한 선행 글 > 이미 퍼지고 오른 글
     assert a['P_crowd'] == 1.0 and b['P_crowd'] == 0.0, (a['P_crowd'], b['P_crowd'])
+    assert P_crowd(Ctx(day, news=lambda syms, x, y: []), q, day) is None            # 33일 0건 → 결측
+    own = dict(h, src=[{'url': 'u:me', 'src_key': 'news:me'}])
+    assert P_crowd(Ctx(day, news=lambda syms, x, y: [{'known_at': day, 'url': 'u:me'}] * 9 + [{'known_at': (_ld(day) - dt.timedelta(days=9)).isoformat()}]), own, day) == 1.0   # 자기 원문은 퍼짐으로 안 셈
+    assert fill_known([{'id': 'k'}], '2026-12-10', 'am')[0]['known_at'] == '2026-12-10T05:50:00+09:00' and fill_known([{'id': 'k', 'known_at': 'x'}], '2026-12-10', 'am')[0]['known_at'] == 'x'
+    assert _ev_root({'src': 'alpaca', 'metrics': {'source': 'fiscal.ai'}}) == 'alpaca:fiscal.ai' and _ev_root({'url': 'https://www.Reuters.com/a'}) == 'www.reuters.com'
     assert a['P_price'] is not None and b['P_price'] is not None and a['P_price'] > b['P_price'], (a['P_price'], b['P_price'])
     assert a['L_type'] == '어닝콜 수주·재고·가이던스' and b['L_type'] == '시황·주가 해설'
     assert 'P_cons' in a['miss'] and 'L_link' in a['miss']

@@ -5,38 +5,40 @@
 | 순위 | 새 판 | 까닭 | I | 옛점수+파급력 | 옛 판 | 실제 판 |
 |---|---|---|---|---|---|---|
 | 1 | cl:2026-12-09:nvda-china-secret-2020 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | score | 80.0 | 103 | cl:2026-12-09:us-tech-selloff-1207 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊 |
-| 2 | cl:2026-12-09:memory-tp-cuts 번스타인이 D램 가격이 1년 안에 정점을 찍는다며 삼성… | score | 97.5 | 77 | cl:2026-12-09:nvda-10q-wed 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | 오픈AI 매출 논쟁 — '지금 속도'와 '석 달 합계'는 다른 기 |
-| 3 | cl:2026-12-09:oracle-loan-sale 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 | score | 70.1 | 96 | cl:2026-12-09:nvda-china-secret-2020 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 |
-| 4 | cl:2026-12-09:tsla-spacex-fallout 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 | score | 57.2 | 100 | cl:2026-12-09:tsla-spacex-fallout 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 | 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 |
-| 5 | cl:2026-12-09:openai-rev-stall 오픈AI 매출 논쟁 — '지금 속도'와 '석 달 합계'는 다른 기준 | score | 58.1 | 91 | cl:2026-12-09:oracle-loan-sale 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 | 미 국무부 해외 결제망 해킹에 2주째 정지 — 연방 돈줄 연속 침 |
+| 2 | cl:2026-12-09:memory-tp-cuts 번스타인이 D램 가격이 1년 안에 정점을 찍는다며 삼성… | score | 81.1 | 77 | cl:2026-12-09:nvda-10q-wed 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | 오픈AI 매출 논쟁 — '지금 속도'와 '석 달 합계'는 다른 기 |
+| 3 | gmail:1a243001cf112e41 (제목 생략 — id만) | 선점 구제(L·P) · 1~3위 조용한 선행 | 65.2 | 40 | cl:2026-12-09:nvda-china-secret-2020 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 |
+| 4 | cl:2026-12-09:oracle-loan-sale 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 | score | 54.9 | 96 | cl:2026-12-09:tsla-spacex-fallout 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 | 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 |
+| 5 | cl:2026-12-09:tsla-spacex-fallout 테슬라·스페이스X 합병 결렬 — 웃돈 기대 빠지자 테슬라 급락 | score | 43.9 | 100 | cl:2026-12-09:oracle-loan-sale 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 | 미 국무부 해외 결제망 해킹에 2주째 정지 — 연방 돈줄 연속 침 |
 | 6 | cl:2026-12-09:bofa-ai-early-peak BofA "토큰 값 반토막에 AI 매출 정체, 투자 정점 앞당겨질 수도" | score | 66.9 | 77 | cl:2026-12-09:state-dept-hack 미 국무부 해외 결제망 해킹에 2주째 정지 — 연방 돈줄 연속 침해 | 셧다운 시한 12일 0시 — 이란전 예산에 막히고 병력 철수 카드 |
-| 7 | cl:2026-12-09:coreweave-old-gpu-price 코어위브 '구형 GPU 값 올랐다' 재확인 — 수요 꺾였다는 말과 반대 | score | 55.0 | 88 | cl:2026-12-09:shutdown-troops-threat 셧다운 시한 12일 0시 — 이란전 예산에 막히고 병력 철수 카드까지 | 카타르 LNG선까지 피격 — 호르무즈 위험이 이란 밖 선박으로 번 |
-| 8 | cl:2026-12-09:lilly-innovation-day 릴리는 레타트루타이드가 자사 터제파타이드를 맞대결 3상… | score | 55.5 | 85 | cl:2026-12-09:openai-rev-stall 오픈AI 매출 논쟁 — '지금 속도'와 '석 달 합계'는 다른 기준 | 코어위브 '구형 GPU 값 올랐다' 재확인 — 수요 꺾였다는 말과 |
-| 9 | cl:2026-12-09:nvda-10q-wed 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | score | 38.5 | 110 | cl:2026-12-09:us-productivity-q3 3분기 비농업 생산성이 4.9%로 예상을 크게 넘고 단… | 젠슨 황 복귀시킨 엔비디아 이사회, 소송에 — 논란이 지배구조로  |
-| 10 | cl:2026-12-09:us-tech-selloff-1207 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | score | 37.8 | 118 | cl:2026-12-09:nvda-board-lawsuit 젠슨 황 복귀시킨 엔비디아 이사회, 소송에 — 논란이 지배구조로 번져 | BofA "토큰 값 반토막에 AI 매출 정체, 투자 정점 앞당겨질 |
-| 11 | cl:2026-12-09:vance-huang-not-investigated 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | score | 58.5 | 78 | cl:2026-12-09:coreweave-old-gpu-price 코어위브 '구형 GPU 값 올랐다' 재확인 — 수요 꺾였다는 말과 반대 |  |
-| 12 | cl:2026-12-09:shutdown-troops-threat 셧다운 시한 12일 0시 — 이란전 예산에 막히고 병력 철수 카드까지 | score | 44.1 | 92 | cl:2026-12-09:nvda-gc-testimony 공개된 하원 증언록에서 엔비디아 법무 책임자는 메가스피… |  |
+| 7 | cl:2026-12-09:shutdown-troops-threat 셧다운 시한 12일 0시 — 이란전 예산에 막히고 병력 철수 카드까지 | score | 44.1 | 92 | cl:2026-12-09:shutdown-troops-threat 셧다운 시한 12일 0시 — 이란전 예산에 막히고 병력 철수 카드까지 | 카타르 LNG선까지 피격 — 호르무즈 위험이 이란 밖 선박으로 번 |
+| 8 | cl:2026-12-09:anthropic-index-delay 미국 5개 주 재무장관·감사관이 나스닥과 FTSE 러셀… | score | 57.7 | 78 | cl:2026-12-09:openai-rev-stall 오픈AI 매출 논쟁 — '지금 속도'와 '석 달 합계'는 다른 기준 | 코어위브 '구형 GPU 값 올랐다' 재확인 — 수요 꺾였다는 말과 |
+| 9 | cl:2026-12-09:state-dept-hack 미 국무부 해외 결제망 해킹에 2주째 정지 — 연방 돈줄 연속 침해 | score | 43.6 | 92 | cl:2026-12-09:us-productivity-q3 3분기 비농업 생산성이 4.9%로 예상을 크게 넘고 단… | 젠슨 황 복귀시킨 엔비디아 이사회, 소송에 — 논란이 지배구조로  |
+| 10 | cl:2026-12-09:us-productivity-q3 3분기 비농업 생산성이 4.9%로 예상을 크게 넘고 단… | score | 45.4 | 90 | cl:2026-12-09:nvda-board-lawsuit 젠슨 황 복귀시킨 엔비디아 이사회, 소송에 — 논란이 지배구조로 번져 | BofA "토큰 값 반토막에 AI 매출 정체, 투자 정점 앞당겨질 |
+| 11 | cl:2026-12-09:ai-dc-hy-return 은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등 | score | 51.3 | 82 | cl:2026-12-09:coreweave-old-gpu-price 코어위브 '구형 GPU 값 올랐다' 재확인 — 수요 꺾였다는 말과 반대 |  |
+| 12 | cl:2026-12-09:nvda-10q-wed 엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌 | score | 27.9 | 110 | cl:2026-12-09:nvda-gc-testimony 공개된 하원 증언록에서 엔비디아 법무 책임자는 메가스피… |  |
 
-- 같은 것 8: cl:2026-12-09:nvda-china-secret-2020, cl:2026-12-09:oracle-loan-sale, cl:2026-12-09:tsla-spacex-fallout, cl:2026-12-09:openai-rev-stall, cl:2026-12-09:coreweave-old-gpu-price, cl:2026-12-09:nvda-10q-wed, cl:2026-12-09:us-tech-selloff-1207, cl:2026-12-09:shutdown-troops-threat
-- 빠진 것(옛 판에만) 4: cl:2026-12-09:state-dept-hack, cl:2026-12-09:us-productivity-q3, cl:2026-12-09:nvda-board-lawsuit, cl:2026-12-09:nvda-gc-testimony
-- 새로 들어온 것 4: cl:2026-12-09:memory-tp-cuts, cl:2026-12-09:bofa-ai-early-peak, cl:2026-12-09:lilly-innovation-day, cl:2026-12-09:vance-huang-not-investigated
-- 실제 판 카드와 겹침: 새 판 10/12 · 옛 판 10/12
+- 같은 것 7: cl:2026-12-09:nvda-china-secret-2020, cl:2026-12-09:oracle-loan-sale, cl:2026-12-09:tsla-spacex-fallout, cl:2026-12-09:shutdown-troops-threat, cl:2026-12-09:state-dept-hack, cl:2026-12-09:us-productivity-q3, cl:2026-12-09:nvda-10q-wed
+- 빠진 것(옛 판에만) 5: cl:2026-12-09:us-tech-selloff-1207, cl:2026-12-09:openai-rev-stall, cl:2026-12-09:nvda-board-lawsuit, cl:2026-12-09:coreweave-old-gpu-price, cl:2026-12-09:nvda-gc-testimony
+- 새로 들어온 것 5: cl:2026-12-09:memory-tp-cuts, gmail:1a243001cf112e41, cl:2026-12-09:bofa-ai-early-peak, cl:2026-12-09:anthropic-index-delay, cl:2026-12-09:ai-dc-hy-return
+- 실제 판 카드와 겹침: 새 판 8/12 · 옛 판 10/12
 
 ## 바뀐 자리 까닭(점수 칸별)
 
 | 카드 | 쪽 | 옛점수 | 파급력 | I | L | P | K_eff | 새 rank | 까닭 |
 |---|---|---|---|---|---|---|---|---|---|
-| cl:2026-12-09:memory-tp-cuts | 들어옴 | 72 | 5 | 97.5 | 0.786 | 1.0 | 0.35 | 87.25 | score |
+| cl:2026-12-09:memory-tp-cuts | 들어옴 | 72 | 5 | 81.1 | 0.786 | 0.5 | 0.35 | 79.05 | score |
+| gmail:1a243001cf112e41 | 들어옴 | 30 | 10 | 65.2 | 0.786 | 0.849 | 0.163 | 52.6 | 선점 구제(L·P) · 1~3위 조용한 선행 |
 | cl:2026-12-09:bofa-ai-early-peak | 들어옴 | 74 | 3 | 66.9 | 0.443 | None | 0.525 | 71.95 | score |
-| cl:2026-12-09:lilly-innovation-day | 들어옴 | 70 | 15 | 55.5 | 0.443 | 0.901 | 0.3 | 70.25 | score |
-| cl:2026-12-09:vance-huang-not-investigated | 들어옴 | 55 | 23 | 58.5 | 0.443 | 1.0 | 0.35 | 68.25 | score |
-| cl:2026-12-09:state-dept-hack | 빠짐 | 78 | 14 | 43.6 | 0.443 | None | 0.525 | 67.8 | score |
-| cl:2026-12-09:us-productivity-q3 | 빠짐 | 70 | 20 | 45.4 | 0.443 | 0.763 | 0.433 | 67.7 | score |
-| cl:2026-12-09:nvda-board-lawsuit | 빠짐 | 75 | 15 | 38.3 | 0.443 | 0.5 | 0.7 | 64.15 | score |
-| cl:2026-12-09:nvda-gc-testimony | 빠짐 | 72 | 15 | 38.5 | 0.443 | 0.5 | 0.7 | 62.75 | score |
+| cl:2026-12-09:anthropic-index-delay | 들어옴 | 62 | 16 | 57.7 | 0.443 | 0.887 | 0.139 | 67.85 | score |
+| cl:2026-12-09:ai-dc-hy-return | 들어옴 | 62 | 20 | 51.3 | 0.443 | 0.912 | 0.412 | 66.65 | score |
+| cl:2026-12-09:us-tech-selloff-1207 | 빠짐 | 88 | 30 | 26.0 | 0.271 | 0.0 | 0.5 | 63.0 | score |
+| cl:2026-12-09:openai-rev-stall | 빠짐 | 86 | 5 | 33.1 | 0.443 | 0.0 | 0.375 | 62.05 | score |
+| cl:2026-12-09:nvda-board-lawsuit | 빠짐 | 75 | 15 | 27.8 | 0.443 | 0.0 | 0.7 | 58.9 | score |
+| cl:2026-12-09:coreweave-old-gpu-price | 빠짐 | 76 | 12 | 31.8 | 0.443 | 0.0 | 0.525 | 59.9 | score |
+| cl:2026-12-09:nvda-gc-testimony | 빠짐 | 72 | 15 | 27.9 | 0.443 | 0.0 | 0.7 | 57.45 | score |
 
 ## 보정·구제 기록
 
 ```
-[]
+[{"out": "cl:2026-12-09:lilly-innovation-day", "in": "gmail:1a243001cf112e41", "why": "선점 구제(L·P) — 1~3위 최소 1건"}, {"move": "gmail:1a243001cf112e41", "to": 3, "why": "1~3위 조용한 선행 최소 1건"}]
 ```

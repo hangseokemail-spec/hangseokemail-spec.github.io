@@ -394,7 +394,8 @@ def rank_shadow(ledger, ds, top=10):
     b = [c['event_id'] for c in sorted(cards, key=lambda c: (-old(c), c['event_id']))]
     w = imp_weights.load('seokonomy')
     return {'ok': True, 'cards': len(cards), 'scored': sum(1 for c in cards if imp_weights.imp_of(c) is not None),
-            'weights': {'impact': w.get('impact'), 'preempt': w.get('preempt')}, 'applied': imp_weights.applies('seokonomy', ds[-1].isoformat()),
+            'weights': {'impact': w.get('impact'), 'preempt': w.get('preempt')}, 'applied': False,   # 석코노미 글감 순위는 세션이 고르고 코드 순위 자리가 없어 30:70은 그림자뿐(12/10 검수 11 — 사전등록에 명시)
+            'apply_from_passed': imp_weights.applies('seokonomy', ds[-1].isoformat()),
             'new_top': a[:top * 2], 'old_top': b[:top * 2], 'same_top10': len(set(a[:top]) & set(b[:top])),
             'moved_in': [x for x in a[:top] if x not in b[:top]]}
 

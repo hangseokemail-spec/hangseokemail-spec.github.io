@@ -124,23 +124,6 @@
   },
   {
    "rank": 8,
-   "card": "blog:ssh_fedinsight:224510444665",
-   "title": "(제목 생략 — id만)",
-   "why": "score",
-   "off_axis": true,
-   "sector": "금융",
-   "score": 75,
-   "impact": 19,
-   "rank_score": 73.2,
-   "I": 52.4,
-   "L": 0.443,
-   "P": 1.0,
-   "K_eff": 0.525,
-   "quiet": false,
-   "quiet_loose": false
-  },
-  {
-   "rank": 9,
    "card": "cl:2026-12-10:tsla-spacex-merger-off",
    "title": "테슬라·스페이스X 주식 교환 합병이 테슬라 가치평가 이…",
    "why": "score",
@@ -157,7 +140,7 @@
    "quiet_loose": false
   },
   {
-   "rank": 10,
+   "rank": 9,
    "card": "cl:2026-12-10:avgo-earnings-due",
    "title": "브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반박",
    "why": "score",
@@ -174,7 +157,7 @@
    "quiet_loose": false
   },
   {
-   "rank": 11,
+   "rank": 10,
    "card": "cl:2026-12-10:cyber-budget-up",
    "title": "보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론",
    "why": "score",
@@ -185,6 +168,23 @@
    "rank_score": 72.2,
    "I": 61.4,
    "L": 0.443,
+   "P": 1.0,
+   "K_eff": 0.35,
+   "quiet": false,
+   "quiet_loose": false
+  },
+  {
+   "rank": 11,
+   "card": "blog:ranto28:224510082754",
+   "title": "(제목 생략 — id만)",
+   "why": "score",
+   "off_axis": true,
+   "sector": "금융",
+   "score": 55,
+   "impact": 29,
+   "rank_score": 69.65,
+   "I": 55.3,
+   "L": 0.386,
    "P": 1.0,
    "K_eff": 0.35,
    "quiet": false,
@@ -417,11 +417,11 @@
  "fixes": [
   {
    "out": "cl:2026-12-10:hyperscaler-capex-stifel",
-   "in": "blog:ranto28:224510082754",
+   "in": "blog:ssh_fedinsight:224510444665",
    "why": "축 밖 2<3"
   },
   {
-   "out": "blog:ranto28:224510082754",
+   "out": "blog:ssh_fedinsight:224510444665",
    "in": "blog:ranto28:224507926110",
    "why": "축 밖 섹터 2<3 — 소비 더함"
   },
@@ -440,10 +440,10 @@
    "cl:2026-12-10:ai-easy-money-ending",
    "cl:2026-12-10:samsung-modexus",
    "cl:2026-12-10:burry-cyber-short",
-   "blog:ssh_fedinsight:224510444665",
    "cl:2026-12-10:tsla-spacex-merger-off",
    "cl:2026-12-10:avgo-earnings-due",
    "cl:2026-12-10:cyber-budget-up",
+   "blog:ranto28:224510082754",
    "blog:ranto28:224507926110"
   ],
   "old": [
@@ -477,16 +477,16 @@
   "random": [
    "cl:2026-12-10:oppenheimer-anthropic",
    "cl:2026-12-10:jpm-kospi-cut",
-   "cl:2026-12-10:hyperscaler-capex-stifel",
-   "cl:2026-12-10:memory-bull-counter",
-   "cl:2026-12-10:gs-hike-path",
+   "blog:ranto28:224510082754",
+   "cl:2026-12-10:trump-fed-pressure",
+   "cl:2026-12-10:anthropic-crypto-ban",
    "cl:2026-12-10:japan-ai-dc-20gw",
    "cl:2026-12-10:ndaa-humanoid",
-   "cl:2026-12-10:nvda-credit-jpm",
-   "cl:2026-12-10:synopsys-q4",
-   "cl:2026-12-10:coreweave-gpu-pricing",
-   "blog:doctordk:224509558892",
-   "cl:2026-12-10:vietnam-us-trade"
+   "cl:2026-12-10:hyperscaler-capex-stifel",
+   "cl:2026-12-10:fomc-hike-priced",
+   "cl:2026-12-10:cyber-rally-valuation",
+   "blog:ssh_fedinsight:224508989537",
+   "cl:2026-12-10:google-quantum-relief"
   ],
   "applied": true,
   "scored": 58

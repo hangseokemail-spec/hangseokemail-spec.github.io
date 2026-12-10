@@ -456,7 +456,7 @@ def attach_imp(root, date, cards, recent=()):
         miss = [c for c in cards if isinstance(c, dict) and importance.card_key(c)
                 and importance.card_key(c) not in imp and c.get('event_id') not in imp]
         if miss and ready:
-            new = importance.compute(sel(), miss)
+            new = importance.compute(sel(), importance.fill_known(miss, date, 'am'))
             imp.update(new)
             importance.merge_day(date, root, new)
         elif miss:

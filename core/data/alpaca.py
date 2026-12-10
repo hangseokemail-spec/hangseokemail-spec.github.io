@@ -321,6 +321,9 @@ def live_summary():
 
 
 # ───────────── ③ 뉴스 그림자(news) ─────────────
+NEWS_PAGES = 60
+
+
 def news(hub):
     sys.path.insert(0, HERE)
     import feed as F
@@ -332,7 +335,9 @@ def news(hub):
     st = jload(stp, {}) or {}
     since = st.get('last') or (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)).strftime('%Y-%m-%dT%H:%M:%SZ')
     tok, items = None, []
-    for _ in range(10):
+    # 한 회차 50×NEWS_PAGES건 — 10쪽(500건)·하루 2번이면 하루 보도 1,500건 안팎을 못 따라가 12/7에서 멈춰 있었다
+    # (P_crowd가 늘 0건→1.0, 12/10 뇌 로직 검수 8). 60쪽(3,000건)이면 밀린 몫을 하루 안에 따라잡고 그 뒤엔 일찍 끝남.
+    for _ in range(NEWS_PAGES):
         p = {'start': since, 'limit': 50, 'sort': 'asc', 'include_content': 'false'}
         if tok:
             p['page_token'] = tok

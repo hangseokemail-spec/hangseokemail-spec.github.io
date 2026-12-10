@@ -3,11 +3,11 @@
  "cut": "2026-12-09T06:00+09:00",
  "cards": {
   "cl:2026-12-09:us-tech-selloff-1207": {
-   "I": 37.8,
+   "I": 26.0,
    "L": 0.271,
    "L_type": "시황·주가 해설",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -28,11 +28,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:tsla-spacex-fallout": {
-   "I": 57.2,
+   "I": 43.9,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.5,
+   "P_crowd": 0.0,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -53,11 +53,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:nvda-10q-wed": {
-   "I": 38.5,
+   "I": 27.9,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -78,11 +78,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:nvda-board-lawsuit": {
-   "I": 38.3,
+   "I": 27.8,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -106,8 +106,8 @@
    "I": 80.0,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -130,11 +130,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:nvda-gc-testimony": {
-   "I": 38.5,
+   "I": 27.9,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -155,11 +155,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:vance-huang-not-investigated": {
-   "I": 58.5,
+   "I": 45.9,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.5,
+   "P_crowd": 0.0,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -180,11 +180,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:senators-anthropic-donations": {
-   "I": 59.5,
+   "I": 32.2,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -316,11 +316,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:oracle-loan-sale": {
-   "I": 70.1,
+   "I": 54.9,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.76,
-   "P_crowd": 1.0,
+   "P": 0.26,
+   "P_crowd": 0.0,
    "P_price": 0.52,
    "P_cons": null,
    "X": null,
@@ -343,11 +343,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:openai-rev-stall": {
-   "I": 58.1,
+   "I": 33.1,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -399,11 +399,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:coreweave-old-gpu-price": {
-   "I": 55.0,
+   "I": 31.8,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -532,11 +532,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:nvda-msft-openai-agents": {
-   "I": 42.5,
+   "I": 30.8,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -779,11 +779,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:lilly-innovation-day": {
-   "I": 55.5,
+   "I": 42.6,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.901,
-   "P_crowd": 1.0,
+   "P": 0.401,
+   "P_crowd": 0.0,
    "P_price": 0.801,
    "P_cons": null,
    "X": null,
@@ -864,7 +864,7 @@
    "L": 0.443,
    "L_type": "기본",
    "P": 1.0,
-   "P_crowd": 1.0,
+   "P_crowd": null,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -877,6 +877,7 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X",
     "V"
@@ -885,11 +886,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:memory-tp-cuts": {
-   "I": 97.5,
+   "I": 81.1,
    "L": 0.786,
    "L_type": "원자료 숫자",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.5,
+   "P_crowd": 0.0,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -938,11 +939,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:nvda-forward-pe": {
-   "I": 32.7,
+   "I": 22.1,
    "L": 0.271,
    "L_type": "시황·주가 해설",
-   "P": 0.5,
-   "P_crowd": 1.0,
+   "P": 0.0,
+   "P_crowd": 0.0,
    "P_price": 0.0,
    "P_cons": null,
    "X": null,
@@ -991,11 +992,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-09:fringe-eu-dma-cloud": {
-   "I": 61.0,
+   "I": 47.4,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": 0.5,
+   "P_crowd": 0.0,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,

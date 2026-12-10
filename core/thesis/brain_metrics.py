@@ -205,6 +205,8 @@ def collect(P, date):
     while d <= end:
         doc = _load(P.day(d.isoformat(), 'imp.json'), {}) if P.ledger else {}
         sh = (doc or {}).get('shadow')
+        if not sh:   # 클라우드 slate가 그림자를 장부 사본에만 써 못 올린 날 — 허브 초안 slate.json의 shadow로(12/10 검수 6)
+            sh = (_load(os.path.join(P.hub, 'core', 'brief', 'draft', d.isoformat(), 'slate.json'), {}) or {}).get('shadow')
         if sh:
             days.append((d.isoformat(), sh, (doc or {}).get('cards') or {}))
         d += dt.timedelta(days=1)

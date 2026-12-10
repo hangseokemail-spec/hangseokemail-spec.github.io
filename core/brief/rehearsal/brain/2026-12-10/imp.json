@@ -731,11 +731,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-10:lulu-q3": {
-   "I": 52.8,
+   "I": 50.8,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.917,
-   "P_crowd": 1.0,
+   "P": 0.834,
+   "P_crowd": null,
    "P_price": 0.834,
    "P_cons": null,
    "X": null,
@@ -748,6 +748,7 @@
    "roots": 2,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X"
    ],
@@ -1019,7 +1020,7 @@
    "L": 0.443,
    "L_type": "기본",
    "P": 1.0,
-   "P_crowd": 1.0,
+   "P_crowd": null,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -1032,6 +1033,7 @@
    "roots": 3,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X"
    ],
@@ -1043,7 +1045,7 @@
    "L": 0.443,
    "L_type": "기본",
    "P": 1.0,
-   "P_crowd": 1.0,
+   "P_crowd": null,
    "P_price": 1.0,
    "P_cons": null,
    "X": null,
@@ -1056,6 +1058,7 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X"
    ],
@@ -1187,11 +1190,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-10:google-quantum-relief": {
-   "I": 35.5,
+   "I": 28.8,
    "L": 0.271,
    "L_type": "시황·주가 해설",
-   "P": 0.665,
-   "P_crowd": 1.0,
+   "P": 0.329,
+   "P_crowd": null,
    "P_price": 0.329,
    "P_cons": null,
    "X": null,
@@ -1204,6 +1207,7 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X"
    ],
@@ -1313,11 +1317,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "cl:2026-12-10:fringe-robot-supply-race": {
-   "I": 51.8,
+   "I": 50.8,
    "L": 0.443,
    "L_type": "기본",
-   "P": 0.953,
-   "P_crowd": 1.0,
+   "P": 0.905,
+   "P_crowd": null,
    "P_price": 0.905,
    "P_cons": null,
    "X": null,
@@ -1330,6 +1334,7 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_cons",
     "X"
    ],
@@ -1337,11 +1342,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "blog:ranto28:224507167574": {
-   "I": 54.0,
+   "I": 45.3,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": null,
+   "P_crowd": null,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -1354,8 +1359,10 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_price",
     "P_cons",
+    "P",
     "X"
    ],
    "flags": [],
@@ -1440,11 +1447,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "blog:ssh_fedinsight:224509134990": {
-   "I": 52.4,
+   "I": 43.1,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": null,
+   "P_crowd": null,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -1457,8 +1464,10 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_price",
     "P_cons",
+    "P",
     "X"
    ],
    "flags": [],
@@ -1541,11 +1550,11 @@
    "ver": "imp-2026-12-09.2"
   },
   "blog:ssh_fedinsight:224510444665": {
-   "I": 52.4,
+   "I": 43.0,
    "L": 0.443,
    "L_type": "기본",
-   "P": 1.0,
-   "P_crowd": 1.0,
+   "P": null,
+   "P_crowd": null,
    "P_price": null,
    "P_cons": null,
    "X": null,
@@ -1558,8 +1567,10 @@
    "roots": 1,
    "miss": [
     "L_link",
+    "P_crowd",
     "P_price",
     "P_cons",
+    "P",
     "X"
    ],
    "flags": [],
