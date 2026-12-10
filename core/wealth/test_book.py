@@ -178,8 +178,32 @@ def t_http(tmp):
         p.wait(5)
 
 
+def t_import(tmp):
+    D = os.path.join(tmp, 'imp')
+    os.makedirs(D)
+    for nm in ('가짜 해외 (1)', '가짜 연금 A', '가짜 연금 B'):
+        post(D, {'op': 'account', 'name': nm})
+    rows = [{'ticker': 'AAA', 'qty': 2, 'avg': 1, 'cur': 'USD'}]
+    r = post(D, {'op': 'import', 'name': '가짜해외', 'rows': rows})
+    ok(r['how'] == 'replace' and r['account'] == 'a1', f'공백·괄호·번호 무시 같은 이름 → 교체 ({r["how"]})')
+    r = post(D, {'op': 'import', 'name': '가짜 ISA', 'rows': rows})
+    ok(r['how'] == 'new' and r['account'] == 'a4', '없으면 새 계좌')
+    r = post(D, {'op': 'import', 'name': '가짜 연금', 'rows': rows})
+    ok(r['how'] == 'review' and r['change'].get('needs_review'), '후보 둘 → 새 계좌 + 검토')
+    hub = os.path.join(tmp, 'hub_imp')
+    made = B.letters(D, hub, wait_min=-1)
+    rv = [m for m in made if '계좌검토' in m]
+    ok(len(rv) == 1 and '가짜' not in open(os.path.join(hub, rv[0]), encoding='utf-8').read(), '검토 편지 한 장(이름 없음)')
+    L = os.path.join(tmp, 'ledger_imp')
+    os.makedirs(os.path.join(L, 'wealth', 'db'))
+    n, _ = B.sync(L, D)
+    accs = json.load(open(os.path.join(L, 'wealth', 'db', 'accounts.json')))['accounts']
+    ok(n == 6 and len(accs) == 5, f'장부도 같은 합치기 ({n}, {len(accs)})')
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
+        t_import(tmp)
         D = t_rules(tmp)
         L = t_sync(tmp, D)
         t_daily(tmp, L)

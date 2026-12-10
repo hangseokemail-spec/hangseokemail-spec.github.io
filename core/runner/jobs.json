@@ -8355,7 +8355,8 @@
    "nice": 10,
    "commit": {
     "paths": [
-     "core/b/inbox"
+     "core/b/inbox",
+     "core/signal/hq/inbox"
     ],
     "message": "자산관리사 판단 요청 일감 {kst_date} {kst_hm}(서버 wealth-judge-req — 보유 바뀜)"
    },

@@ -35,7 +35,7 @@ const today = () => fmtAt(new Date()).slice(0, 10);
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
 
 // ------------------------------------------------------------------ 저장(금고 ss.wealth.v2)
-function loadD() { const v = (store(WKEY) || {}).v2 || {}; return { accounts: v.accounts || [], judgments: v.judgments || {}, outbox: v.outbox || [], localOld: v.localOld || null }; }
+function loadD() { const v = (store(WKEY) || {}).v2 || {}; return { accounts: v.accounts || [], judgments: v.judgments || {}, outbox: v.outbox || [], localOld: v.localOld || null, migratedAt: v.migratedAt || null }; }
 function saveD() { const w = store(WKEY) || {}; w.v2 = { ...D, at: new Date().toISOString() }; store(WKEY, w); }
 let scope = (() => { try { return localStorage.getItem('wealth.scope2') || 'all'; } catch { return 'all'; } })();
 const setScope = (id) => { scope = id; try { localStorage.setItem('wealth.scope2', id); } catch { /* 없음 */ } };
@@ -489,16 +489,51 @@ function applyTrades() {
 
 // ------------------------------------------------------------------ 장부와 맞추기 — 2판
 async function syncBook() {
-  const b = await getBook(); if (!b) return false;
+  const b = await getBook(); markBook(); if (!b) return false;
   D = loadD();
+  /* 12/10 13:48 석스님 "내가 계좌 정보 이미 넣었는데 … 다시 올리지 않게" — 1판 금고 계좌를 장부로 한 번(장부 거울이 선 뒤에만) */
+  if (!D.migratedAt && b.synced_at && !migrating) {
+    const old = [...D.accounts.filter((x) => !x.server && hasAny(x)), ...(D.localOld || []).filter((x) => hasAny(x) && !D.accounts.some((y) => y.id === x.id))];
+    if (old.length) { migrating = true; try { const r = await migrateVault(old); D = loadD(); D.migratedAt = new Date().toISOString(); D.migrated = r; saveD(); toast(`이 기기 계좌 ${old.length}개를 장부로 옮겼어요(교체 ${r.replace} · 새로 ${r.new} · 검토 ${r.review})`); return syncBook(); } catch (e) { toast(`계좌를 장부로 못 옮겼어요 — 다음에 다시(${e.message})`); } finally { migrating = false; } }
+    else { D.migratedAt = new Date().toISOString(); saveD(); }
+  }
   const accs = accountsFromBook(b) || [];
   const local = D.accounts.filter((x) => !x.server && hasAny(x));
   if (local.length && !D.localOld) D.localOld = local;
   const curOf = Object.fromEntries(D.accounts.filter((x) => x.server).map((x) => [x.id, x.cur]));
   for (const x of accs) if (curOf[x.id]) x.cur = curOf[x.id]; /* 원화·달러 보기는 이 기기 선택 */
-  if (accs.length || !local.length) D.accounts = accs;
+  D.accounts = D.migratedAt ? accs : [...accs, ...local]; /* 옮기기 전(실패 포함)에는 이 기기 계좌도 그대로 보임 */
   saveD(); fixScope();
   return true;
+}
+let migrating = false;
+async function migrateVault(old) {
+  const r = { replace: 0, new: 0, review: 0 };
+  for (const x of old) {
+    const rows = (x.holdings || []).filter((h) => !String(h.key).startsWith('X_')).map((h) => ({ ticker: h.key, name: h.name, qty: h.qty, avg: h.avg, cur: h.cur }));
+    const j = await postBook({ op: 'import', name: x.name, cur: x.cur, rows, cash: x.cash || {}, note: '12/10 단순화판에서 넣은 계좌' });
+    r[j.how] = (r[j.how] || 0) + 1;
+  }
+  return r;
+}
+/* 상단 '장부 연결됨/안 됨' + 잠금이면 비밀번호 한 번(레이더와 같은 길·기기 기억 1년) */
+function markBook() {
+  let el = $('#bookDot'); if (!el) { el = document.createElement('button'); el.id = 'bookDot'; el.type = 'button'; el.className = 'ghost'; $('.tools')?.prepend(el); el.onclick = () => { if (!BOOK.on) unlockBox(); }; }
+  el.textContent = BOOK.on ? '● 장부 연결됨' : '○ 장부 안 됨'; el.dataset.on = BOOK.on ? '1' : '0';
+  el.title = BOOK.on ? '서버 장부와 맞춰져 있어요' : `서버 장부에 닿지 않았어요(${BOOK.err || ''}) — 눌러서 연결`;
+  if (!BOOK.on && BOOK.err === '잠금' && tab === 'account' && !$('#unlockF')) unlockBox();
+}
+const UNLOCK_HTML = '<b>서버 장부 연결 — 비밀번호 한 번</b><p class="cap" style="margin:4px 0 8px">실적 레이더 해석과 같은 비밀번호예요. 이 기기는 1년 동안 기억해요. 연결되면 이 기기에만 있던 입력을 바로 장부로 보내요.</p><div class="row"><input type="password" name="pw" autocomplete="current-password" aria-label="장부 비밀번호" style="flex:1"><button class="btn gold" type="submit">연결</button></div><p class="cap" id="unErr"></p>';
+function unlockBox() {
+  if ($('#unlockF')) return;
+  const f = document.createElement('form'); f.id = 'unlockF'; f.className = 'card note'; f.innerHTML = UNLOCK_HTML;
+  main.prepend(f); bindUnlock(f);
+}
+function bindUnlock(f) {
+  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
+    try { const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: f.pw.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) { $('#unErr').textContent = j.error || `안 됐어요(${r.status})`; b.disabled = false; return; } }
+    catch { $('#unErr').textContent = '서버에 닿지 못했어요'; b.disabled = false; return; }
+    f.remove(); await flushOutbox(D, saveD).catch(() => 0); await syncBook(); show(tab); toast('장부에 연결했어요'); };
 }
 async function sendBook(body) {
   try {
@@ -515,24 +550,12 @@ async function sendBook(body) {
 }
 /* 장부에 못 보낸 것·이 기기에만 있던 계좌 — 계좌 탭 맨 위 한 줄 */
 function pendingNote() {
-  const n = (D.outbox || []).length, old = (D.localOld || []).filter(hasAny);
-  return `${n ? `<p class="note warn">장부에 못 보낸 것 ${n}건 <button type="button" class="btn small" id="resend">다시 보내기</button></p>` : ''}${BOOK.on && old.length ? `<p class="note">이 기기에만 있던 계좌 ${old.length}개(1판) <button type="button" class="btn small" id="upOld">장부로 올리기</button> <button type="button" class="btn small" id="dropOld">안 올림</button></p>` : ''}`;
+  const n = (D.outbox || []).length, old = D.accounts.filter((x) => !x.server && hasAny(x));
+  return `${!BOOK.on && BOOK.err === '잠금' ? `<form id="unlockF" class="card note">${UNLOCK_HTML}</form>` : ''}${n ? `<p class="note warn">장부에 못 보낸 것 ${n}건 <button type="button" class="btn small" id="resend">다시 보내기</button></p>` : ''}${!D.migratedAt && old.length && !BOOK.on ? `<p class="note">이 기기 계좌 ${old.length}개는 장부에 연결되면 저절로 옮겨요(한 번만).</p>` : ''}`;
 }
 function bindPending() {
+  if ($('#unlockF')) bindUnlock($('#unlockF'));
   if ($('#resend')) $('#resend').onclick = async () => { const k = await flushOutbox(D, saveD); toast(k ? `${k}건 보냈어요` : '아직 장부에 닿지 않아요'); await syncBook(); renderAccount(); };
-  if ($('#dropOld')) $('#dropOld').onclick = () => { D.localOld = []; saveD(); renderAccount(); };
-  if ($('#upOld')) $('#upOld').onclick = async (e) => {
-    e.currentTarget.disabled = true; let ok = 0;
-    for (const x of (D.localOld || []).filter(hasAny)) {
-      try {
-        const r = await postBook({ op: 'account', name: x.name, cur: x.cur });
-        const rows = (x.holdings || []).filter((h) => !String(h.key).startsWith('X_')).map((h) => ({ ticker: h.key, name: h.name, qty: h.qty, avg: h.avg, cur: h.cur }));
-        await postBook({ account: r.account.id, kind: 'replace', source: 'capture', note: '1판 이 기기 계좌를 장부로', rows, cash: x.cash || {} });
-        ok++;
-      } catch (err) { toast(`${x.name}: ${err.message}`); }
-    }
-    D = loadD(); D.localOld = []; saveD(); await syncBook(); renderAccount(); toast(`계좌 ${ok}개를 장부로 올렸어요`);
-  };
 }
 
 // ------------------------------------------------------------------ 백테스트(2판 — 앱 안에서 Stock 엔진을 직접, iframe 없음)

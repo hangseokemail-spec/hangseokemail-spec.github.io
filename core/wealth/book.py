@@ -38,7 +38,7 @@ MAX_BODY = 64_000
 MAX_ROWS = 60
 MAX_PER_ACCOUNT = 8          # 석스님 원칙 — 9종목째부터 경고
 DEBOUNCE_MIN = 10            # 10분 안 여러 번 바뀌면 판단 요청 한 번
-SOURCES = ('capture', 'trades', 'message', 'chat')
+SOURCES = ('capture', 'trades', 'message', 'chat', 'app-vault')
 TICKER_RE = re.compile(r'^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:\-]{0,23}$')
 ACC_RE = re.compile(r'^a\d{1,4}$')
 CUR = ('KRW', 'USD')
@@ -177,6 +177,13 @@ def check_post(raw):
         if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,64}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': 'trigger' if body.get('what') == 'trigger' else 'alert'}
+    if body.get('op') == 'import':   # 12/10 13:48 석스님 — 앱 금고(1판)에 넣은 계좌를 장부로 한 번
+        nm = _name(body.get('name')).strip()
+        if not nm:
+            raise Reject('계좌 이름이 비었음')
+        inner = check_post(json.dumps({'account': 'a1', 'kind': 'replace', 'rows': body.get('rows') or [], 'cash': body.get('cash'), 'source': 'app-vault', 'note': body.get('note')}))
+        return {'op': 'import', 'name': nm, 'cur': _cur(body.get('cur')), 'rows': inner['rows'], **({'cash': inner['cash']} if 'cash' in inner else {}),
+                'note': inner['note'] or '12/10 단순화판에서 넣은 계좌', 'source': 'app-vault'}
     if body.get('op') == 'account':
         nm = _name(body.get('name')).strip()
         if not nm:
@@ -301,6 +308,42 @@ def apply_op(holdings, op, when=None):
     return change, warn, fp0, a['fp']
 
 
+def norm_name(n):
+    """공백·괄호·번호를 빼고 비교(13:48 일감 2번)."""
+    return re.sub(r'[\s()\[\]{}<>·\-_.,#0-9]', '', str(n or '')).lower()
+
+
+def match_account(accounts_doc, name):
+    """같거나 거의 같은 이름의 계좌 후보들."""
+    k = norm_name(name)
+    if not k:
+        return []
+    same = [a for a in accounts_doc.get('accounts') or [] if norm_name(a.get('name')) == k]
+    if same:
+        return same
+    return [a for a in accounts_doc.get('accounts') or [] if norm_name(a.get('name')) and (k in norm_name(a.get('name')) or norm_name(a.get('name')) in k)]
+
+
+def import_op(doc, op, when):
+    """금고 계좌 하나 → 합치기(후보 하나면 교체, 없으면 새로, 둘 이상이면 새로 + 검토). 반환 (계좌 id, 'replace'|'new'|'review', change)."""
+    cand = match_account(doc['accounts'], op['name'])
+    if len(cand) == 1:
+        acc, how = cand[0]['id'], 'replace'
+    else:
+        nm = op['name'] if not cand else f"{op['name']} (검토)"
+        a, _ = add_account(doc['accounts'], {'name': nm, 'cur': op.get('cur')})
+        acc, how = a['id'], 'new' if not cand else 'review'
+    ap = {'op': 'apply', 'account': acc, 'kind': 'replace', 'source': 'app-vault', 'note': op.get('note') or '', 'rows': op['rows']}
+    if 'cash' in op:
+        ap['cash'] = op['cash']
+    ch, _, _, _ = apply_op(doc['holdings'], ap, when)
+    ch['import'] = how
+    if how == 'review':
+        ch['needs_review'] = True
+        ch['candidates'] = [c['id'] for c in cand]
+    return acc, how, ch
+
+
 def add_account(accounts_doc, op):
     """accounts.json에 계좌 하나 — 다음 a<번호>. 같은 이름이 있으면 그 계좌를 돌려줌."""
     lst = accounts_doc.setdefault('accounts', [])
@@ -357,6 +400,18 @@ def apply_post(data, op):
             b.setdefault('acks', {})[op['id']] = t
             _write(P['mirror'], b)
             return {'ok': True, 'ack': op['id']}
+        if op['op'] == 'import':
+            fp0 = ''
+            acc, how, ch = import_op(b, op, t)
+            fp0 = ch['fp_before']
+            b['changes'] = ([ch] + list(b.get('changes') or []))[:60]
+            _append(P['ops'], {**op, 'at': t})
+            _write(P['mirror'], b)
+            if fp0 != ch['fp_after']:
+                _judge_req(data, acc, fp0, ch['fp_after'], f'{t[5:16]} 앱 금고 계좌 옮김({how})')
+            if how == 'review':
+                _write(os.path.join(P['req'], '..', 'review', f'{acc}.json'), {'account': acc, 'candidates': ch['candidates'], 'at': t})
+            return {'ok': True, 'account': acc, 'how': how, 'changed': fp0 != ch['fp_after'], 'fp': ch['fp_after'], 'warnings': [], 'holdings': b['holdings']['accounts'][acc], 'change': ch}
         if op['op'] == 'account':
             a, new = add_account(b['accounts'], op)
             if new:
@@ -437,6 +492,9 @@ def _replay(doc, ops):
                 doc['changes'] = ([ch] + doc['changes'])[:60]
             elif op.get('op') == 'ack':
                 doc.setdefault('acks', {})[op['id']] = op.get('at')
+            elif op.get('op') == 'import':
+                _, _, ch = import_op(doc, op, op.get('at'))
+                doc['changes'] = ([ch] + doc['changes'])[:60]
         except Exception:
             pass
 
@@ -462,6 +520,13 @@ def sync(L, data):
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'acks.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({'id': op['id'], 'what': op.get('what'), 'at': op.get('at')}, ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') == 'import':
+                    tmp = {'accounts': accs, 'holdings': hold}
+                    _, how, ch = import_op(tmp, op, op.get('at'))
+                    os.makedirs(db, exist_ok=True)
+                    with open(ch_p, 'a', encoding='utf-8') as f:
+                        f.write(json.dumps(ch, ensure_ascii=False) + '\n')
                     n += 1
                 elif op.get('op') == 'account':
                     a, new = add_account(accs, op)
@@ -538,6 +603,23 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
             f.write(_letter(r['account'], r, t.isoformat(timespec='minutes')))
         os.remove(p)
         made.append(os.path.relpath(out, hub))
+    for p in sorted(glob.glob(os.path.join(rq, '..', 'review', '*.json'))):
+        r = _load(p) or {}
+        acc = str(r.get('account') or '')
+        if ACC_RE.match(acc):
+            out = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f'{t:%Y%m%d-%H%M}-wealth-계좌검토-{acc}.md')
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with open(out, 'w', encoding='utf-8') as f:
+                f.write(f"""# 자산관리사 — 앱 금고 계좌 합치기 검토 (계좌 {acc})
+- 보낸 곳: 서버 wealth-judge-req(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 검토
+- 앱 금고(12/10 단순화판)에서 옮긴 계좌가 장부의 이름 비슷한 계좌 둘 이상({', '.join(r.get('candidates') or [])})과 겹쳐 새 계좌 {acc}로 두었음(이름 끝 '(검토)').
+- 할 일: 장부 `wealth/db/accounts.json`·`changes.jsonl`(needs_review 줄)을 보고 어느 계좌인지 정해 합치기(채팅으로 석스님께 한 번 확인).
+
+## 막힌 것
+없음
+""")
+            made.append(os.path.relpath(out, hub))
+        os.remove(p)
     return made
 
 
