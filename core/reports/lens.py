@@ -140,7 +140,7 @@ def fill_bundle(items, cards):
         b['cards'] = sorted(used)
         b['reports'] = [{'broker': cards[x].get('broker') or '증권사 미상', 'title': cards[x].get('title'), 'date': cards[x].get('date'),
                          'pages': f"{cards[x].get('pages')}쪽" if cards[x].get('pages') else '', 'url': cards[x].get('url'),
-                         'file': cards[x].get('drive') or ''} for x in b['cards']]
+                         'file': cards[x].get('drive_file') or C.pick_file(cards[x].get('drive'))} for x in b['cards']]
         b['id'] = f'b{len(out) + 1}'
         out.append(b)
     return out
@@ -150,7 +150,7 @@ def write_bundle(ledger, hub, force=False):
     """7판 묶음 — 2달 안 카드에서 하루 0~2묶음. 새 묶음이 없으면 bundle.json을 그대로 둔다(화면이 '오늘은 새 묶음 없음 — M/D 묶음 다시 보기')."""
     bp = os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json')
     prev = jload(bp, {}) or {}
-    if prev.get('date') == TODAY and not force:
+    if prev.get('date') == TODAY and not prev.get('trial') and not force:   # 손으로 쓴 시험판(trial)은 코드 첫 회차를 막지 않음(12/10 판정 1213-2)
         print('묶음: 오늘 것 있음'); return
     L = os.path.join(ledger, 'reports', 'lens')
     hist = jload(os.path.join(L, 'bundles.json'), {'about': 'Lens 7판 묶음 이력 — 쓴 카드(다시 같은 묶음 안 씀)', 'days': {}})

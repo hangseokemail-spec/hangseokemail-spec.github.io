@@ -355,10 +355,20 @@ def remember_analysts(card):
     jsave(ANALYSTS, d)
 
 
+def pick_file(d):
+    """카드 drive 값 → '브리프 선정 리포트' 폴더 안 파일 이름(렌즈 묶음 원문 줄에 그대로 보임). 모르면 ''.
+    12/10 수신기 판정 1213-1: card.py가 카드에 선정 폴더 파일 이름을 적고 lens.js는 그대로 보여 준다."""
+    d = str(d or '')
+    if not d or d == 'None' or d.startswith('dup:'):
+        return ''
+    return d.split('/')[-1]
+
+
 def finish(ledger, meta, card, who, txt):
     card = verify(card, txt)
     card.update({'id': meta['id'], 'title': meta.get('title'), 'broker': meta.get('broker'), 'date': meta.get('date'), 'pages': meta.get('pages'),
                  'axis': meta.get('axis'), 'us': meta.get('us'), 'speakers': meta.get('speakers', []), 'drive': meta.get('drive'),
+                 'drive_file': pick_file(meta.get('drive')),
                  'url': meta.get('url'), 'reader': who, 'made_at': NOW.isoformat(timespec='minutes')})
     # 12/9 19:34 석스님 "좋은 리포트로 표시된거는 누가 썼는지 그 이름을 기억해두고.. 다음에 그 사람이 쓴 리포트는 가중치를 둬"
     sc = meta.get('screen') or {}
