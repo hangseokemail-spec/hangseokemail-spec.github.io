@@ -365,6 +365,11 @@ function qaSrcBody(j) {
   return (j.turns || []).map(t => `<div class="blk${t.kind === 'a' ? ' a' : ''}" data-loc="${esc(t.loc)}" lang="en"><span class="lb">${t.kind === 'a' ? '답' : '질문'} · ${esc(t.speaker || '')}${t.role ? ' ' + esc(t.role) : ''}</span>${esc(t.text)}<div class="tr" lang="ko" hidden></div></div>`).join('')
     + `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="more trbtn">번역 보기</button><span class="mu trnote" style="font-size:13px">원문 그대로 · 번역은 누를 때 한 번 만들고 저장해 둔다</span></div>`;
 }
+function putTr(d, btn, turns) {
+  (turns || []).forEach(x => { const b = d.querySelector(`.blk[data-loc="${CSS.escape(x.loc)}"] .tr`); if (b) { b.textContent = x.ko; b.hidden = false; } });
+  d.dataset.trDone = '1'; if (btn) btn.textContent = '번역 숨기기';
+  const n = d.querySelector('.trnote'); if (n) n.textContent = '원문 그대로 · 번역은 누를 때 한 번 만들고 저장해 둔다';
+}
 function loadTr(d, btn) {
   if (!btn || btn.dataset.busy) return;
   const shown = d.querySelector('.tr:not([hidden])');
@@ -374,8 +379,7 @@ function loadTr(d, btn) {
     delete btn.dataset.busy;
     if (status === 401) { btn.textContent = '번역 보기'; return pwBox(d.querySelector('.body'), () => loadLocked(d)); }
     if (!j.ok) throw new Error(j.error || '실패');
-    (j.turns || []).forEach(x => { const b = d.querySelector(`.blk[data-loc="${CSS.escape(x.loc)}"] .tr`); if (b) { b.textContent = x.ko; b.hidden = false; } });
-    d.dataset.trDone = '1'; btn.textContent = '번역 숨기기';
+    putTr(d, btn, j.turns);
   }).catch(err => { delete btn.dataset.busy; btn.textContent = '번역 보기'; const n = d.querySelector('.trnote'); if (n) n.textContent = '번역을 못 불러왔어요 — ' + err.message; });
 }
 function qaBody(x) {
@@ -414,7 +418,7 @@ function loadLocked(d) {
   const isPrep = !!d.dataset.prepCall;
   const path = isPrep ? '/radar/prepared?call=' + encodeURIComponent(d.dataset.prepCall)
                       : '/radar/qa/src?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN);
-  if (!QA_API) { body.innerHTML = '<div class="blk qa-wait">어닝콜 해석은 공개 주소에서만 열려요</div>'; return; }
+  if (!QA_API) { body.innerHTML = '<div class="blk qa-wait">어닝콜 원문·번역은 공개 주소에서만 열려요</div>'; return; }
   apiGet(path).then(({status, j}) => {
     if (status === 401) { try { localStorage.removeItem(LOCK_KEY); } catch (_) {} return pwBox(body, () => loadLocked(d)); }
     if (!j.ok) throw new Error(j.error || '실패');
@@ -425,8 +429,10 @@ function loadLocked(d) {
     }
     body.innerHTML = qaSrcBody(j);
     const tb = body.querySelector('.trbtn'); if (tb) tb.onclick = () => loadTr(d, tb);
-    if (j.has_tr) loadTr(d, tb);   // 이미 번역해 둔 문답은 바로 같이 보여 줌(다시 안 부름)
-  }).catch(err => { body.innerHTML = '<div class="blk qa-wait">풀이를 못 불러왔어요 — ' + esc(err.message) + '</div>'; });
+    if (j.tr) putTr(d, tb, j.tr);   // 이미 번역해 둔 문답은 /src 응답에 같이 옴 — 바로 보여 줌(왕복 한 번)
+    const qs = d.querySelector('.qs'); const q0 = (j.turns || []).find(t => t.kind === 'q');
+    if (qs && q0 && /요지 준비 중$/.test(qs.firstChild.textContent || '')) qs.firstChild.textContent = q0.text.slice(0, 90) + (q0.text.length > 90 ? '…' : '');
+  }).catch(err => { body.innerHTML = '<div class="blk qa-wait">' + (isPrep ? '요지' : '원문') + '를 못 불러왔어요 — ' + esc(err.message) + '</div>'; });
 }
 document.addEventListener('toggle', (e) => {
   const d = e.target;

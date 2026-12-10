@@ -40,11 +40,12 @@ def label(fy, fq):
 
 def norm_fq(s):
     """'FY2026Q4'·'FY26 4분기(…)'·'2026년 3분기' → (2026, 4)"""
-    m = re.search(r'FY\s*(\d{2,4})\s*Q(\d)', str(s or '')) or re.search(r'(?:FY\s*)?(\d{2,4})\s*(?:년|회계연도)?\s*(\d)\s*분기', str(s or ''))
+    s = str(s or '')
+    m = re.search(r'(?:FY\s*)?(\d{2,4})\s*[-·\s]*(?:년|회계연도)?\s*(?:Q\s*([1-4])|([1-4])\s*(?:Q|분기))', s)   # FY2026Q4·FY26 4분기·2026 4Q·2026 Q4·FY26-Q4
     if not m:
         return None
     y = int(m.group(1))
-    return (2000 + y if y < 100 else y, int(m.group(2)))
+    return (2000 + y if y < 100 else y, int(m.group(2) or m.group(3)))
 
 
 def fiscal_from_end(end, fye):
@@ -63,8 +64,8 @@ def fiscal_from_end(end, fye):
     y = e.year if (e - fy_end(e.year)).days <= 7 else e.year + 1
     gap = (fy_end(y) - e).days
     q = 4 - int(round(max(gap, 0) / 91.3))
-    if q < 1:                         # 계산이 해를 넘으면 앞 해의 4분기
-        y, q = y + 1, q + 4
+    if q < 1:                         # 계산이 해를 넘으면(52/53주로 회계연도 끝보다 며칠 늦은 분기 말) 앞 해의 4분기
+        y, q = y - 1, q + 4
     return y, max(1, min(4, q))
 
 
@@ -192,11 +193,11 @@ def seed(site):
         if rfq and rend and c.get('status') == 'reported':
             (fy, fq), end, ann = rfq, rend, c.get('call_date')
             fy_src, ann_src = '레이더', '레이더'
-        if tfq and tend and (not end or tend > end):
+        if tfq and tend and (not end or tfq > (fy, fq)):   # 같은 분기면 레이더(확정 발표일) 그대로 — 52/53주 날짜 차이로 덮지 않음
             (fy, fq), end = tfq, tend
             fy_src = 'TOP100'
-            nd = c.get('next_date')
-            ann = cal.get(t) or (nd if nd and nd <= today and nd > tend else None)
+            nd, cd = c.get('next_date'), cal.get(t)
+            ann = (cd if cd and cd > tend else None) or (nd if nd and nd <= today and nd > tend else None)
             ann_src = '일정' if ann else ''
         if not (fy and fq):
             continue
@@ -217,45 +218,74 @@ def get(url):
     return None
 
 
-def dei_of(cik, accn, cache):
-    """정기보고서 접수번호 → (fy, fp). companyfacts dei 칸(회사당 한 번, 새 접수번호일 때만)."""
+MEMO = {}
+
+
+def memo_load(cache):
+    try:
+        MEMO.update(json.load(open(os.path.join(cache, 'dei.json'), encoding='utf-8')))
+    except Exception:
+        pass
+
+
+def memo_save(cache):
     cp = os.path.join(cache, 'dei.json')
-    memo = json.load(open(cp)) if os.path.exists(cp) else {}
-    if accn in memo:
-        return memo[accn]
+    json.dump(MEMO, open(cp + '.tmp', 'w', encoding='utf-8'))
+    os.replace(cp + '.tmp', cp)
+
+
+def dei_of(cik, accn, cache):
+    """정기보고서 접수번호 → (fy, fp). companyfacts(모든 택소노미)의 fy·fp — 새 접수번호일 때만 받고, 못 찾으면 하루 동안 다시 안 받음."""
+    v = MEMO.get(accn)
+    if isinstance(v, list):
+        return v
+    if isinstance(v, dict) and time.time() - v.get('miss', 0) < 86400:
+        return None
     cf = get(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json')
     if not cf:
         return None
-    for tax in ('dei', 'us-gaap'):
-        for fact in (cf.get('facts', {}).get(tax) or {}).values():
+    for tax in (cf.get('facts') or {}).values():
+        for fact in (tax or {}).values():
             for unit in (fact.get('units') or {}).values():
                 for x in unit:
-                    if x.get('accn') and x.get('fy') and x.get('fp'):
-                        memo.setdefault(x['accn'], [x['fy'], x['fp']])
-        if accn in memo:
-            break
-    json.dump(memo, open(cp, 'w'))
-    return memo.get(accn)
+                    if x.get('accn') and x.get('fy') and x.get('fp') and not isinstance(MEMO.get(x['accn']), list):
+                        MEMO[x['accn']] = [x['fy'], x['fp']]
+    if not isinstance(MEMO.get(accn), list):
+        MEMO[accn] = {'miss': time.time()}
+        return None
+    return MEMO[accn]
+
+
+def step_fq(fy, fq, k):
+    """(회계연도, 분기)에서 k분기 앞으로."""
+    n = fy * 4 + (fq - 1) + k
+    return n // 4, n % 4 + 1
 
 
 def fetch(site, cache):
     os.makedirs(cache, exist_ok=True)
+    memo_load(cache)
     R = load_radar()
+    if not R:
+        print('period: 레이더 공개판(radar/index.html)을 못 읽음 — 깊이 \'콜\'은 앞 판 것을 이어받음', file=sys.stderr)
     cp = os.path.join(cache, 'cik.json')
-    cmap = json.load(open(cp)) if os.path.exists(cp) else {}
-    if not cmap:
+    cmap = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
+    ticks = tickers_of(site)
+    look = lambda t: cmap.get(t) or cmap.get(t.replace('-', '.')) or cmap.get(t.replace('.', '-'))
+    if not cmap or (any(not look(t) for t in ticks) and time.time() - os.path.getmtime(cp) > 86400):
         raw = get('https://www.sec.gov/files/company_tickers.json') or {}
         for v in raw.values():
-            cmap.setdefault(v['ticker'].upper(), v['cik_str'])
-        json.dump(cmap, open(cp, 'w'))
+            cmap[v['ticker'].upper()] = v['cik_str']
+        if raw:
+            json.dump(cmap, open(cp, 'w', encoding='utf-8'))
     recs, miss = {}, []
     prev = {}
     try:
         prev = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8')).get('companies') or {}
     except Exception:
         pass
-    for t in tickers_of(site):
-        cik = cmap.get(t) or cmap.get(t.replace('-', '.'))
+    for t in ticks:
+        cik = look(t)
         s = get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') if cik else None
         if not s:
             miss.append(t)
@@ -264,45 +294,50 @@ def fetch(site, cache):
         r = s['filings']['recent']
         n = len(r['form'])
         col = lambda k: r.get(k) or [''] * n
-        per = [(col('reportDate')[i], r['form'][i], col('filingDate')[i], col('accessionNumber')[i]) for i in range(n)
-               if r['form'][i] in PERIODIC and col('reportDate')[i]]
-        ann8 = [(acc_et_date(col('acceptanceDateTime')[i], col('filingDate')[i]), col('reportDate')[i]) for i in range(n)
-                if r['form'][i] == '8-K' and '2.02' in (col('items')[i] or '')]
-        per.sort(reverse=True)
-        ann8.sort(reverse=True)
-        last = per[0] if per else None
-        rec = None
-        if ann8 and last and ann8[0][0] > last[2] and (D(ann8[0][0]) - D(last[0])).days > 45:
-            # 보도자료만 나온 새 분기 — 분기 말은 어림, 회계연도·분기는 fiscalYearEnd로 계산
-            end = next_end(last[0], ann8[0][0])
-            fy, fq = fiscal_from_end(end, fye)
-            rec = {'end': end, 'end_est': True, 'fy': fy, 'fq': fq, 'announced': ann8[0][0], 'filed': None, 'fy_src': '계산', 'ann_src': '8-K'}
-        elif last:
-            dv = dei_of(cik, last[3], cache)
-            fy, fq = (None, None)
-            if dv and re.match(r'Q[1-4]|FY', str(dv[1])):
-                fy, fq = int(dv[0]), (4 if dv[1] == 'FY' else int(dv[1][1]))
-                src = 'dei'
-            else:
-                fy, fq = fiscal_from_end(last[0], fye)
-                src = '계산'
-            ann = next((a for a, _ in ann8 if a > last[0] and a <= last[2]), None) or next((a for a, _ in ann8 if a > last[0]), None)
-            rec = {'end': last[0], 'end_est': False, 'fy': fy, 'fq': fq, 'announced': ann or None, 'filed': f'{last[1]} {last[2]}',
-                   'fy_src': src, 'ann_src': '8-K' if ann else ''}
-        if not rec:
+        allp = [(col('reportDate')[i], r['form'][i], col('filingDate')[i], col('accessionNumber')[i]) for i in range(n)
+                if r['form'][i] in PERIODIC and col('reportDate')[i]]
+        # 정정(/A)은 빼고 원본만 — 같은 분기 원본의 첫 제출일이 기준(정정 제출일로 새 분기를 되감지 않게). 원본이 없을 때만 정정
+        per = [x for x in allp if not x[1].endswith('/A')] or allp
+        first = {}
+        for x in sorted(per, key=lambda x: x[2]):
+            first.setdefault(x[0], x)
+        ann8 = sorted([acc_et_date(col('acceptanceDateTime')[i], col('filingDate')[i]) for i in range(n)
+                       if r['form'][i] == '8-K' and '2.02' in (col('items')[i] or '')], reverse=True)
+        last = first[max(first)] if first else None
+        if not last:
             miss.append(t)
             continue
-        # 앞 판(dei)에서 같은 분기 말이면 회계연도 라벨을 이어받음(8-K만 나온 때 계산보다 회사 라벨 우선)
+        dv = dei_of(cik, last[3], cache)
+        if dv and re.match(r'Q[1-4]$|FY$', str(dv[1])):
+            lfy, lfq, src = int(dv[0]), (4 if dv[1] == 'FY' else int(dv[1][1])), 'dei'
+        else:
+            (lfy, lfq), src = fiscal_from_end(last[0], fye), '계산'
+        rec = None
+        if ann8 and ann8[0] > last[2] and (D(ann8[0]) - D(last[0])).days > 45:
+            end = next_end(last[0], ann8[0])
+            if end > last[0]:
+                # 보도자료만 나온 새 분기 — 분기 말은 어림, 회계연도·분기는 직전 정기보고서(dei)에서 몇 분기 앞인지로(회사 라벨 체계 유지)
+                k = max(1, int(round((D(end) - D(last[0])).days / 91.3)))
+                fy, fq = step_fq(lfy, lfq, k)
+                rec = {'end': end, 'end_est': True, 'fy': fy, 'fq': fq, 'announced': ann8[0], 'filed': None,
+                       'fy_src': src + '+' + str(k), 'ann_src': '8-K'}
+        if not rec:
+            ann = next((a for a in sorted(ann8) if a > last[0]), None)
+            rec = {'end': last[0], 'end_est': False, 'fy': lfy, 'fq': lfq, 'announced': ann, 'filed': f'{last[1]} {last[2]}',
+                   'fy_src': src, 'ann_src': '8-K' if ann else ''}
+        dep = depth_of(t, rec['fy'], rec['fq'], R)
         pv = prev.get(t) or {}
-        if rec['fy_src'] == '계산' and pv.get('fy_src') == 'dei' and pv.get('end') == rec['end']:
-            rec['fy'], rec['fq'], rec['fy_src'] = pv['fy'], pv['fq'], 'dei'
-        rec.update({'t': t, 'label': label(rec['fy'], rec['fq']), 'depth': depth_of(t, rec['fy'], rec['fq'], R),
+        if not R and '콜' in (pv.get('depth') or []) and (pv.get('fy'), pv.get('fq')) == (rec['fy'], rec['fq']):
+            dep.insert(1, '콜')
+        rec.update({'t': t, 'label': label(rec['fy'], rec['fq']), 'depth': dep,
                     'built': dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M+09:00')})
         recs[t] = rec
+    memo_save(cache)
+    if miss:
+        print(f'period: SEC로 못 맞춘 곳 {len(miss)} — 앞 판(씨앗) 그대로: {", ".join(miss[:30])}')
     if len(miss) > len(recs):
         raise SystemExit(f'period: SEC를 거의 못 읽음(못 읽음 {len(miss)}) — 파일 그대로')
-    # 못 읽은 회사는 앞 판 그대로
-    for t in miss:
+    for t in miss:   # 못 읽은 회사(외국 상장 20-F·40-F 포함)는 앞 판 그대로
         p = os.path.join(OUT, f'{t}.json')
         if os.path.isfile(p):
             recs[t] = json.load(open(p, encoding='utf-8'))

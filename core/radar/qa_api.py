@@ -298,11 +298,13 @@ def qa_block(store, key, n):
     if not c:
         return None, (404, {'ok': False, 'error': '그 콜 없음'})
     b = next((x for x in c.get('qa', []) if x.get('n') == n), None)
-    if not b:
+    turns = [t for t in (b or {}).get('turns') or [] if isinstance(t, dict) and (t.get('text') or '').strip()]
+    if not b or not turns:
         return None, (404, {'ok': False, 'error': '그 문답 없음'})
+    loc = b.get('loc') or f'qa#{n}'
     return {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'), 'n': n, 'asker': b.get('asker'), 'firm': b.get('firm'),
-            'turns': [{'loc': f"{b['loc']}.{i}", 'kind': t['kind'], 'speaker': t['speaker'], 'role': t.get('role') or '', 'text': t['text']}
-                      for i, t in enumerate(b['turns'])]}, None
+            'turns': [{'loc': f"{loc}.{i}", 'kind': t.get('kind') or 'a', 'speaker': t.get('speaker') or '', 'role': t.get('role') or '', 'text': t['text']}
+                      for i, t in enumerate(turns)]}, None
 
 
 def qa_source(store, key, n):
@@ -311,8 +313,14 @@ def qa_source(store, key, n):
     if err:
         return err
     tp = store.cache_path(key, n)[:-5] + '.tr.json'
+    tr = None
+    if os.path.exists(tp):
+        try:
+            tr = json.load(open(tp, encoding='utf-8')).get('turns')
+        except Exception:
+            tr = None
     return 200, {'ok': True, 'call': key, 'n': n, 'asker': block['asker'], 'firm': block['firm'], 'turns': block['turns'],
-                 'has_tr': os.path.exists(tp)}
+                 'has_tr': bool(tr), 'tr': tr}
 
 
 def qa_translate(store, key, n, model=None, ukey=None):
@@ -341,12 +349,16 @@ def qa_translate(store, key, n, model=None, ukey=None):
         model = model or model_name()
         t0 = time.time()
         locs = [t['loc'] for t in block['turns']]
-        ok = lambda o: isinstance(o, dict) and [x.get('loc') for x in o.get('turns') or []] == locs and all((x.get('ko') or '').strip() for x in o['turns'])
+        ok = lambda o: (isinstance(o, dict) and isinstance(o.get('turns'), list)
+                        and all(isinstance(x, dict) and isinstance(x.get('ko'), str) and x['ko'].strip() for x in o['turns'])
+                        and [x.get('loc') for x in o['turns']] == locs)
         try:
-            mt = min(16000, 1500 + sum(len(t['text']) for t in block['turns']))   # 영어 글자 수 ≈ 번역 토큰 상한
-            out, usage = claude(block, model, timeout=150, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
-            if not ok(out):
-                out, usage = claude(block, model, timeout=150, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
+            mt = min(8000, 1500 + sum(len(t['text']) for t in block['turns']))   # 영어 글자 수 ≈ 번역 토큰 상한(모델 출력 상한 8천 안)
+            out, usage = claude(block, model, timeout=85, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)   # Pages 함수 앞단 100초 안
+            if not ok(out) and time.time() - t0 < 40:   # 모양이 틀리면 시간이 남을 때만 한 번 더
+                u0 = usage
+                out, usage = claude(block, model, timeout=55, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
+                usage = {k: (u0.get(k) or 0) + (usage.get(k) or 0) for k in ('input_tokens', 'output_tokens')}
         except urllib.error.HTTPError as e:
             if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
@@ -633,7 +645,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 if path.endswith('/src'):
                     code, obj = qa_source(store, call, n)
                     return self._send(code, obj)
-                saved = vault.get()
+                saved = vault.get() if vault else {}
                 want = saved.get('model') or ''
                 ukey = saved['key'] if UKEY_RE.match(saved.get('key') or '') else None
                 code, obj = qa_translate(store, call, n, model=want if want in allowed_models() else None, ukey=ukey)
