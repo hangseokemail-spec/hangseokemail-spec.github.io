@@ -490,7 +490,7 @@ def selftest():
     os.makedirs(c5); os.makedirs(o5)
     open(os.path.join(c5, 'chunk-1.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows5) + '\n')
     open(os.path.join(o5, 'cls-1.tsv'), 'w', encoding='utf-8').write('v1\tmacro\t중\t금리동결\t0\nv2\tmacro\t하\t금리동결\t1\nv3\tmacro\t하\t그림전략\t3\nv4\tetc\t하\t긴글\n')
-    st5 = merge('2026-12-10', clean=c5, out=o5)
+    st5 = merge('2026-12-11', clean=c5, out=o5)
     m5 = json.load(open(os.path.join(o5, 'merged.json'), encoding='utf-8'))
     tp = {t['topic']: t for t in m5['topics']}
     assert set(tp) == {'금리동결', '그림전략', '긴글'}, tp.keys()          # 하라도 지정 방·논 2↑·예비 표지 2는 중으로

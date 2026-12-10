@@ -11,7 +11,7 @@
 지표 칸(발행물별 'brief'·'seokonomy', 틀은 imp_weights.metrics_doc): M값은 {'new','old',…,'pass'} 또는 None, 못 잰 까닭은 'why'{M: 까닭}.
 - 공개 허브에는 숫자만 쓴다(카드 id·종목·원문 없음). 재료는 비공개 장부(L/digest/day/<날짜>/imp.json의 shadow, L/digest/preempt.jsonl).
 - 비상 전환(core/thesis/brain_fallback.json on)은 imp_weights.applies()를 거짓으로 만들어 brief_select·triage·week·lines가 옛 방식으로 돈다.
-  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/10 — imp_weights.json apply_from) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
+  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/11 — imp_weights.json apply_from, 12/10은 시험 운전) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
 - 어느 조건을 전환에 쓰는지는 core/thesis/brain_guard.json armed(전략실이 고침). 기본: 1차 원천 비중(3c)만 감시(정의가 설계에 없어 리허설 기준값 확인 뒤 켬).
 """
 import argparse
@@ -32,7 +32,7 @@ import imp_weights  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 VER = 'brain-metrics-2026-12-09.1'
-FREEZE_FROM = '2026-12-10'          # 지표 누적 시작(브리프 새 순서 첫날 — imp_weights.json apply_from brief 12/10, 검수 13)
+FREEZE_FROM = '2026-12-11'          # 지표 누적 시작 = 실전 첫날(imp_weights.json apply_from brief와 같게 — selftest가 봄. 12/10 판은 클라우드가 잘못 잰 I가 섞여 시험 운전, 검수 2차 7)
 HOT_MIN, HOT_MAX = 7, 12
 LEN_TOL = 0.10                      # 분량 ±10%
 LEN_BASE_N = 10                     # 분량 기준선 최소 판 수(동결 전 4주가 목표, 모자라면 '못 잼')
@@ -41,6 +41,8 @@ MONTH_CAP = 10.0                    # 새 정기 비용 월 10달러(M9)
 FEED_HOURS = 48                     # 핵심 피드 평일 시간 48시간
 CORE_FEEDS = ('feed-reports', 'feed-sec', 'feed-macro')
 BRAIN_JOBS = ('brain-recall', 'brain-preempt', 'brain-metrics', 'memory-replay')
+TIME_TERMS = ('P_crowd', 'P_price', 'P_cons', 'X')   # 시세·보도·추정치를 읽는 칸 — 선정 뒤 자료가 샐 수 있는 곳(c1)
+TERM_TOL = 0.05                     # 그 칸(0~1)이 이만큼 넘게 다르면 샌 것으로 봄
 LEAK_TOL = 0.5                      # 다시 계산한 I가 저장값과 이만큼 넘게 다르면 '뒤 정보 섞임' 의심
 # 화면에 나오면 안 되는 설계 개념어(final.md 4절 '화면 글에 설계 개념어를 쓰지 않는 규칙')
 CONCEPT_RE = re.compile(r'뇌 로직|선점 점수|선점 구제|선행·선점|이미 알려짐|조용한 선행|활성도|그림자 판|사전등록|K_eff|P_crowd|P_cons|P_price|imp\.json|preempt|recall\[|t_sel|t_crowd|t_cons|t_px|L_src|lead_prior')
@@ -390,20 +392,23 @@ def _ind_kws(name):
 
 def c1_leak(P, date, ed):
     """1) 선정 뒤 값이 점수에 들어감·시간대 선후 뒤집힘 — ① 지면 카드 known_at이 잠금 시각보다 뒤(시간대 오류)
-    ② 1~3위 카드 I를 그날 시점으로 다시 계산해 저장값과 다르면(뒤 정보 섞임)."""
+    ② 1~3위 카드의 시세·보도 칸(TIME_TERMS — 뒤 정보가 샐 수 있는 칸)을 그날 시점으로 다시 재 저장값과 다르면(뒤 정보 섞임).
+    오탐 막기(검수 2차 1): 저장 경로와 같은 fill_known·같은 자르기(sel_ctx)로 재고, 그 카드를 잴 때(at) 장부에 없던 보도는 빼며,
+    낮에 갱신되는 표(출처 성적·논리 줄·카드 이력)를 읽는 칸 때문에 I만 달라진 것은 적기만 한다."""
     if not ed:
         return None, '그날 판 없음'
     lock = _dtm(ed.get('locked_at') or ed.get('published_at'))
     ids = [c for h in hot_of(ed)[:3] for c in (h.get('cards') or [])]
     if not P.ledger:
         return None, '비공개 장부 없음 — 서버에서만'
-    cards = {}
-    for k in ('am', 'pm'):
+    cards, kind = {}, {}
+    for k in ('pm', 'am'):   # 같은 카드가 둘 다에 있으면 아침 묶음이 먼저(그 판이 쓴 쪽)
         x = _load(P.day(date, f'{k}.json'))
         for c in (x.get('cards') if isinstance(x, dict) else x) or []:
             if isinstance(c, dict):
-                cards[c.get('event_id') or c.get('id')] = c
-    bad = []
+                cid = c.get('event_id') or c.get('id')
+                cards[cid], kind[cid] = c, k
+    bad, note = [], []
     for cid in ids:
         c = cards.get(cid)
         if not c:
@@ -412,22 +417,31 @@ def c1_leak(P, date, ed):
         if lock and ka and ka > lock:
             bad.append(f'시간대: 카드 알려진 시각이 판 잠금보다 뒤({ka.isoformat(timespec="minutes")} > {lock.isoformat(timespec="minutes")})')
     imp = ((_load(P.day(date, 'imp.json'), {}) or {}).get('cards')) or {}
+    n = 0
     try:
         import importance
-        # 저장 I(서버 brain-imp·cmd_compute — 판 날짜 06:00에서 자른 sel_ctx)와 같은 잣대로 다시 계산한다. 23:55 server_ctx로
-        # 다시 재면 선정 뒤 마감·보도가 들어가 늘 어긋나 오탐 → 옛 순서로 넘어가던 것(12/10 검수 5)
-        ctx = importance.sel_ctx(date)
+        base, ctxs = None, {}
         for cid in ids:
-            c, x = cards.get(cid), imp.get(cid)
+            c = cards.get(cid)
+            x = imp.get(cid) or (imp.get(importance.card_key(c)) if c else None)
             if not c or not x or x.get('I') is None or x.get('backfill'):
                 continue
-            again = importance.compute_one(ctx, c).get('I')
-            if again is not None and abs(again - x['I']) > LEAK_TOL:
-                bad.append(f'다시 계산한 I {again} ≠ 저장 {x["I"]} (1~3위 카드 하나)')
+            got = x.get('at') or f'{date}T05:59:00+09:00'
+            if got not in ctxs:
+                base = base or importance.server_ctx(date)
+                ctxs[got] = importance.sel_ctx(date, base=base, got=got)
+            ctx = ctxs[got]
+            again = importance.compute_one(ctx, importance.fill_known([c], date, kind[cid], ctx.cut)[0])
+            n += 1
+            off = [t for t in TIME_TERMS if x.get(t) is not None and (again.get(t) is None or abs(again[t] - x[t]) > TERM_TOL)]
+            if off:
+                bad.append('다시 잰 칸이 저장값과 다름: ' + ', '.join(f'{t} {again.get(t)} ≠ {x[t]}' for t in off) + ' (1~3위 카드 하나)')
+            elif again.get('I') is not None and abs(again['I'] - x['I']) > LEAK_TOL:
+                note.append(f'I {x["I"]}→{again["I"]}')
     except Exception as e:  # noqa: BLE001
         if not bad:
             return None, f'다시 계산 못 함: {str(e)[:120]}'
-    return (bool(bad), '; '.join(bad) if bad else '이상 없음')
+    return (bool(bad), '; '.join(bad) if bad else f'이상 없음({n}장 다시 잼)' + (f' · 참고: 시세·보도 칸은 같고 낮에 바뀐 표로 I만 다름 {len(note)}장({", ".join(note[:3])})' if note else ''))
 
 
 def c2_pinned(P, date, ed, state):
@@ -718,13 +732,15 @@ def simulate(verbose=True):
 
 
 def selftest():
+    assert FREEZE_FROM == imp_weights._doc()['apply_from']['brief'], '실전 첫날이 두 곳에서 다름'
+    _c1_selftest()
     ok, rep = simulate(verbose=False)
     assert ok, json.dumps(rep, ensure_ascii=False, indent=1)
     # 적용일 전(시험 운전): 걸려도 전환·편지 없음
     root = tempfile.mkdtemp(prefix='brainst-')
     try:
         eds, now, ed = _mk_hub(root)
-        _save(os.path.join(eds, '2026-12-09.json'), ed('2026-12-09', text='조용한 선행'))   # 적용 12/10로 당김(12/9 18:41) — 적용일 전 = 12/9
+        _save(os.path.join(eds, '2026-12-09.json'), ed('2026-12-09', text='조용한 선행'))   # 적용일 전
         P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=2))
         g = guard(P, '2026-12-09')
         assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
@@ -752,6 +768,71 @@ def selftest():
     print('brain_metrics selftest 통과 — 비상 모의 9칸(평소 포함) 전부 잡고 옛 순서로 전환')
 
 
+def _c1_selftest():
+    """c1 — 저장 경로(compute_sel)와 감시가 같은 값을 내는지(known_at 없는 카드·아침 뒤 들어온 밤 기사), 진짜 새는 값은 잡는지."""
+    import importance as M
+    root = tempfile.mkdtemp(prefix='brainc1-')
+    day, old = '2026-12-11', M.server_ctx
+    try:
+        eds, now, ed = _mk_hub(root)
+        L = os.path.join(root, 'ledger')
+        cs = [{'event_id': f'cl:{day}:{i}', 'type': 'event', 'claim': f'서버 수주가 다시 늘었다 {i}', 'syms': ['QQ'], 'stance': 'bull'} for i in range(3)]   # known_at·made_at 없음
+        _save(os.path.join(L, 'digest', 'day', day, 'am.json'), {'cards': cs})
+        ev = [{'known_at': f'2026-12-0{d}T12:00+09:00', 'got_at': f'2026-12-0{d}T20:10+09:00'} for d in range(1, 10)]
+        M.server_ctx = lambda d: M.Ctx(d, closes=lambda s: [], news=lambda s, a, b: ev, eps=lambda s: [], history=lambda d, n: [], hot_thr=set())
+        M.merge_day(day, L, {k: dict(v, at=f'{day}T05:42:30+09:00') for k, v in M.compute_sel(day, cs, []).items()}, cut=M.cut_mark(day))
+        ev += [{'known_at': f'{day}T0{h}:00+09:00', 'got_at': f'{day}T08:10+09:00'} for h in range(1, 6)] * 3   # 밤에 나온 기사가 08:10에 들어옴
+        _save(os.path.join(L, 'digest', 'day', day, 'pm.json'), {'cards': [dict(cs[0])]})
+        P = Paths(hub=root, ledger=L, now=now)
+        e = edition(P, day)
+        hit, why = c1_leak(P, day, e)
+        assert hit is False and '3장' in why, (hit, why)
+        doc = _load(M.day_path(day, L))
+        doc['cards'][f'cl:{day}:1']['P_crowd'] = round((doc['cards'][f'cl:{day}:1'].get('P_crowd') or 0) - 0.4, 3)   # 뒤 보도까지 센 값이 저장됐다면
+        _save(M.day_path(day, L), doc)
+        hit, why = c1_leak(P, day, e)
+        assert hit is True and 'P_crowd' in why, (hit, why)
+    finally:
+        M.server_ctx = old
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c1check(ledger, dates, out):
+    """감시 ①이 정상 점수를 새는 것으로 잘못 잡지 않는지 실제 자료로 미리 보기(서버 한 번, 지면·장부 안 건드림, 숫자만).
+    날마다: 아침 05:42에 장부에 있던 자료로 잰 I(저장 경로 그대로)를 임시 장부에 두고 c1_leak을 돌린다 → 걸리면 오탐. 옛 방식(전체 I를 지금 자료로)의 어긋남 수도 적는다."""
+    import importance as M
+    res = {}
+    for day in dates:
+        tmp = tempfile.mkdtemp(prefix='c1chk-')
+        try:
+            src = Paths(ledger=ledger)
+            for k in ('am', 'pm'):
+                if os.path.exists(src.day(day, f'{k}.json')):
+                    _save(os.path.join(tmp, 'digest', 'day', day, f'{k}.json'), _load(src.day(day, f'{k}.json')))
+            am = _load(os.path.join(tmp, 'digest', 'day', day, 'am.json'), {}) or {}
+            am = am.get('cards') if isinstance(am, dict) else am
+            at = f'{day}T05:42:30+09:00'
+            base = M.server_ctx(day)
+            ctx = M.sel_ctx(day, base=base, got=at)
+            imp = M.compute(ctx, M.fill_known(am or [], day, 'am', ctx.cut))
+            M.merge_day(day, tmp, {k: dict(v, at=at) for k, v in imp.items()}, cut=M.cut_mark(day))
+            P = Paths(ledger=tmp)
+            ed = edition(P, day)
+            hit, note = c1_leak(P, day, ed)
+            ids = [c for h in hot_of(ed)[:3] for c in (h.get('cards') or [])] if ed else []
+            late = M.compute(M.sel_ctx(day, base=base), [c for c in am or [] if (c.get('event_id') or c.get('id')) in ids])
+            old = sum(1 for k, v in late.items() if v.get('I') is not None and (imp.get(k) or {}).get('I') is not None and abs(v['I'] - imp[k]['I']) > LEAK_TOL)
+            res[day] = {'hit': hit, 'note': note, 'cards': len(imp), 'top3_cards': len(late), 'old_way_off': old,
+                        'P_crowd_n': sum(1 for v in imp.values() if v.get('P_crowd') is not None)}
+        except Exception as e:  # noqa: BLE001
+            res[day] = {'err': str(e)[:200]}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    _save(out, {'made': dt.datetime.now(KST).isoformat(timespec='minutes'), '_설명': '비상 감시 ① 오탐 미리 보기 — hit false가 정상, old_way_off는 고치기 전 방식이면 어긋났을 1~3위 카드 수', 'days': res})
+    print(json.dumps(res, ensure_ascii=False))
+    return res
+
+
 def default_date(now=None):
     """--date가 없을 때 볼 판 날짜 — 낮 12시 전이면 전날. jobs 23:55 잡이 늦게 돌아 자정을 넘기면 다음 날을 봐서
     그 판이 비상 감시를 한 번도 안 거치던 것(12/10 검수 4)."""
@@ -766,11 +847,18 @@ def main():
         p = sub.add_parser(n)
         p.add_argument('--date')
         p.add_argument('--ledger', default=os.environ.get('LEDGER_DIR'))
+    q = sub.add_parser('c1check')
+    q.add_argument('--ledger', default=os.environ.get('LEDGER_DIR'))
+    q.add_argument('--dates', required=True)
+    q.add_argument('--out', default=os.path.join(HUB, 'core', 'brief', 'rehearsal', 'brain', 'c1check.json'))
     sub.add_parser('simulate')
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         return selftest()
+    if a.cmd == 'c1check':
+        r = c1check(a.ledger, a.dates.split(','), a.out)
+        sys.exit(1 if any(v.get('hit') or v.get('err') for v in r.values()) else 0)
     if a.cmd == 'simulate':
         ok, _ = simulate()
         sys.exit(0 if ok else 1)

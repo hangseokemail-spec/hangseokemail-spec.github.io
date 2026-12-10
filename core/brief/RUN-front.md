@@ -41,7 +41,7 @@ python3 core/brief/tools/today.py --slot front 의 끝 코드가 3이면(발행�
 
 ## 2. 선정 (코드) — 바꿔도 검사는 통과
 ```
-python3 core/brief/tools/brief_select.py slate  --date <date> --out D/slate.json      # 핫이슈 7~12(score 60↑, 최소 7)·축 밖 ≥ min_off·기자 배정(desk)·재조사 대상(research)
+python3 core/brief/tools/brief_select.py slate  --date <date> --out D/slate.json      # 핫이슈 7~12(score 60↑, 최소 7)·축 밖 ≥ min_off·기자 배정(desk)·재조사 대상(research) · 서버 I(imp.json)를 05:55까지 기다릴 수 있으니 실행 시간 제한을 10분으로(05:45 앞이면 뒤에서 돌림)
 python3 core/brief/tools/brief_select.py street --date <date> --out D/street-cand.json  # 72시간 리포트 카드·반대 후보 — 반론 기자 재료(공개 칸 street는 12/8 폐지)
 python3 core/brief/tools/brief_select.py check  D/slate.json                            # 바꿨으면 다시 — 끝 코드 0이어야 함
 ```

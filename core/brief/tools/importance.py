@@ -668,14 +668,17 @@ def merge_day(date, root, cards=None, **top):
     """imp.json에 cards를 덧붙이고 최상위 칸(shadow 등)은 그대로 둔다."""
     p = day_path(date, root)
     doc = _load(p, {}) or {}
-    if cards:
-        doc.setdefault('cards', {}).update(cards)
+    at = dt.datetime.now(KST).isoformat(timespec='seconds')
+    if cards:   # 카드마다 계산한 시각 — 비상 감시(brain_metrics c1)가 그때 장부에 들어와 있던 보도로만 다시 잰다(검수 2차 1)
+        doc.setdefault('cards', {}).update({k: dict(v, at=v.get('at') or at) if isinstance(v, dict) else v for k, v in cards.items()})
+        doc['cards_at'] = at
     doc.update(top)
-    doc.update(date=date, ver=VER, at=dt.datetime.now(KST).isoformat(timespec='seconds'))
+    doc.update(date=date, ver=VER, at=at)
     save_json(p, doc)
     return doc
 
 
+CUT_VER = 'v2'     # 잣대가 바뀌면 올린다 — 소급(backfill) 점수를 새 잣대로 다시 계산(검수 2차 6: v2 = pm도 그 판 날짜 06:00 + known 채우기)
 SEL_HM = '06:00'   # 판 날짜 선정 시각(KST) — 그날 점수는 이 시각에 알 수 있던 자료로만(리허설 3 '새는 정보', 12/9 B)
 
 
@@ -691,10 +694,16 @@ def _last_close(cut):
     return (ny.date() if after else ny.date() - dt.timedelta(days=1)).isoformat()
 
 
-def sel_ctx(date, hm=None, base=None, cut_day=None):
+def cut_mark(date):
+    """imp.json의 cut 표식 — 어느 날짜·시각·잣대로 잘랐나."""
+    return f'{str(date)[:10]} {SEL_HM} {CUT_VER}'
+
+
+def sel_ctx(date, hm=None, base=None, cut_day=None, got=None):
     """그날 점수용 맥락 = server_ctx를 선정 시각에서 자른 것. 시세는 끝난 미국 마감까지, 보도·지난 카드는 시각까지,
     추정치·계열은 전날까지(yf-est가 07:20에 그날 줄을 씀). 12/9 리허설 1차: 소급 계산(preempt 백필)에서 X(첫 거래일 반응)가
-    선정 뒤 마감으로 채워져 I가 바뀌던 것을 막는다. 결과 채점(preempt의 server_ctx(until))은 미래를 봐야 하므로 그대로."""
+    선정 뒤 마감으로 채워져 I가 바뀌던 것을 막는다. 결과 채점(preempt의 server_ctx(until))은 미래를 봐야 하므로 그대로.
+    got: 이 시각 뒤에 장부에 들어온(got_at) 보도도 뺀다 — 밤새 나온 기사가 아침 계산 뒤(알파카 08:10·20:10)에 들어와도 그때 값을 되살릴 수 있게."""
     base = base or server_ctx(date)
     h, m = (int(x) for x in (hm or SEL_HM).split(':'))
     cut = dt.datetime.combine(_ld(cut_day or date), dt.time(h, m), KST)   # cut_day: pm 카드는 다음 날 판에서 고르므로 그날 06:00
@@ -705,7 +714,8 @@ def sel_ctx(date, hm=None, base=None, cut_day=None):
 
     def news(syms, since, until):
         ev = base._news(syms, since, until) if base._news else None
-        return None if ev is None else [e for e in ev if not _after(e.get('known_at') or e.get('day'), iso)]
+        return None if ev is None else [e for e in ev if not _after(e.get('known_at') or e.get('day'), iso)
+                                        and not (got and e.get('got_at') and _after(e['got_at'], got))]
 
     def eps(sym):
         return [(d, v) for d, v in (base._eps(sym) if base._eps else []) if str(d)[:10] < cd]
@@ -725,13 +735,17 @@ def sel_ctx(date, hm=None, base=None, cut_day=None):
 KNOWN_DFLT = {'am': '05:50', 'pm': '18:20'}   # 소화 묶음 끝 시각(core/data/digest.py WINDOWS) — 카드에 known_at이 없을 때
 
 
-def fill_known(cards, date, kind):
+def fill_known(cards, date, kind, cut=None):
     """day/<날짜>/am·pm.json 카드에는 known_at·made_at이 없어 known이 판 날짜로 잡혔다(검수 8 — X·P의 기준일이 하루 밀림).
-    없는 카드만 그 묶음 끝 시각(그때까지 알려진 것)으로 채운 얕은 사본을 돌려준다. 원본·장부는 그대로."""
+    없는 카드만 그 묶음 끝 시각(그때까지 알려진 것)으로 채운 얕은 사본을 돌려준다. 원본·장부는 그대로.
+    cut(판의 선정 시각)이 그보다 앞이면 cut으로 — 알려진 시각이 자르는 시각보다 미래인 모순을 없앤다(검수 2차 5: 그날 판 06:00으로 재는 pm 18:20).
+    지난 카드(전날 pm)는 제 날짜로 부르면 전날 18:20 그대로 남는다."""
     hm = KNOWN_DFLT.get(kind)
     if not hm:
         return list(cards or [])
     at = f'{str(date)[:10]}T{hm}:00+09:00'
+    if cut and _after(at, cut):
+        at = cut
     return [dict(c, known_at=at) if isinstance(c, dict) and not (c.get('known_at') or c.get('made_at')) else c for c in cards or []]
 
 
@@ -740,10 +754,20 @@ def compute_sel(date, am, pm):
     pm을 다음 날 06:00에서 자르면 하루 미래가 열려 같은 날 am과 잣대가 달랐다(12/10 검수 10). 비상 감시(brain_metrics c1)도 이 잣대."""
     base = server_ctx(date)
     ctx = sel_ctx(date, base=base)
-    imp = compute(ctx, fill_known(am, date, 'am')) if am else {}
+    imp = compute(ctx, fill_known(am, date, 'am', ctx.cut)) if am else {}
     if pm:
-        imp.update(compute(ctx, fill_known(pm, date, 'pm')))
+        imp.update(compute(ctx, fill_known(pm, date, 'pm', ctx.cut)))
     return imp
+
+
+def file_sha(p):
+    """소화 카드 파일의 지문 — slate가 '지금 카드로 잰 I인가'를 시각 대신 이걸로 먼저 본다(검수 2차 2)."""
+    import hashlib
+    try:
+        with open(p, 'rb') as f:
+            return hashlib.sha1(f.read()).hexdigest()[:16]
+    except OSError:
+        return None
 
 
 def load_day(date, root=None):
@@ -756,12 +780,18 @@ def cmd_compute(date, kinds=('am', 'pm'), root=None):
         print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
         return 2
     by = {}
+    sha = file_sha(os.path.join(root, 'digest', 'day', date, 'am.json'))
+    old = _load(day_path(date, root), {}) or {}
+    if 'am' in kinds and 'pm' not in kinds and sha and old.get('am_sha') == sha and old.get('cut') == cut_mark(date) \
+            and all(isinstance(v, dict) and v.get('I') is not None for v in (old.get('cards') or {'': None}).values()):
+        print(json.dumps({'date': date, 'same': True, 'cards': len(old['cards'])}, ensure_ascii=False))   # 05:42에 같은 카드로 이미 다 잼
+        return 0
     for k in kinds:
         d = _load(os.path.join(root, 'digest', 'day', date, f'{k}.json'))
         by[k] = (d.get('cards') if isinstance(d, dict) else d) or []
     imp = compute_sel(date, by.get('am') or [], by.get('pm') or [])   # 선정 시각에서 자른 자료로(늦게 다시 돌려도 같은 값)
     p = day_path(date, root)
-    merge_day(date, root, imp, cut=SEL_HM)
+    merge_day(date, root, imp, cut=cut_mark(date), **({'am_sha': sha} if 'am' in kinds and sha else {}))
     n = sum(1 for v in imp.values() if v.get('I') is not None)
     print(json.dumps({'date': date, 'cards': len(imp), 'scored': n, 'out': p}, ensure_ascii=False))
     return 0
@@ -790,13 +820,13 @@ def _tidx(days, d):
 def _ev_root(e):
     """보도 한 건의 뿌리 — alpaca_news는 src가 모두 'alpaca'라 실제 매체(metrics.source·주소 도메인)로(검수 8)."""
     m = e.get('metrics') if isinstance(e.get('metrics'), dict) else {}
-    if e.get('src_key'):
-        return str(e['src_key'])
     if m.get('source'):
         return f"{e.get('src') or ''}:{m['source']}"
     u = re.match(r'https?://([^/]+)', str(e.get('url') or ''))
     if u:
         return u.group(1).lower()
+    if e.get('src_key'):   # 원문 한 건의 이름일 수 있어 매체·주소가 없을 때만(검수 2차 4 — 같은 매체 여러 기사가 다른 뿌리로 세어지던 것)
+        return str(e['src_key'])
     return str(e.get('src') or e.get('ch') or e.get('id'))
 
 
@@ -1023,9 +1053,9 @@ def cmd_preempt(since, until, root=None):
             cards_by_day[day] = cs
             doc = _load(day_path(day, root), {}) or {}
             imp = doc.get('cards') or {}
-            if not imp or (doc.get('backfill') and doc.get('cut') != SEL_HM):   # 소급(옛 백필은 자르지 않은 맥락이었으니 다시)
+            if not imp or (doc.get('backfill') and doc.get('cut') != cut_mark(day)):   # 소급(옛 백필은 자르지 않은 맥락이었으니 다시)
                 imp = compute_sel(day, kk['am'], kk['pm'])   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
-                merge_day(day, root, imp, backfill=True, cut=SEL_HM)
+                merge_day(day, root, imp, backfill=True, cut=cut_mark(day))
             else:   # 일부만 있으면 빠진 카드만 같은 잣대로 메움 — 나머지가 영영 I 없이 남던 것(12/10 검수 7)
                 has = lambda c: (imp.get(card_key(c)) or imp.get(c.get('event_id')) or {}).get('I') is not None
                 ma = [c for c in kk['am'] if isinstance(c, dict) and card_key(c) and not has(c)]
@@ -1547,6 +1577,13 @@ def selftest():
     assert P_crowd(Ctx(day, news=lambda syms, x, y: [{'known_at': day, 'url': 'u:me'}] * 9 + [{'known_at': (_ld(day) - dt.timedelta(days=9)).isoformat()}]), own, day) == 1.0   # 자기 원문은 퍼짐으로 안 셈
     assert fill_known([{'id': 'k'}], '2026-12-10', 'am')[0]['known_at'] == '2026-12-10T05:50:00+09:00' and fill_known([{'id': 'k', 'known_at': 'x'}], '2026-12-10', 'am')[0]['known_at'] == 'x'
     assert _ev_root({'src': 'alpaca', 'metrics': {'source': 'fiscal.ai'}}) == 'alpaca:fiscal.ai' and _ev_root({'url': 'https://www.Reuters.com/a'}) == 'www.reuters.com'
+    assert len({_ev_root({'src': 'alpaca', 'src_key': f'n{i}', 'metrics': {'source': 'benzinga'}}) for i in range(5)}) == 1   # 같은 매체 5건 = 뿌리 1
+    _c = '2026-12-10T06:00+09:00'
+    assert fill_known([{'id': 'k'}], '2026-12-10', 'pm', _c)[0]['known_at'] == _c and fill_known([{'id': 'k'}], '2026-12-09', 'pm', _c)[0]['known_at'] == '2026-12-09T18:20:00+09:00'
+    assert fill_known([{'id': 'k'}], '2026-12-10', 'am', _c)[0]['known_at'] == '2026-12-10T05:50:00+09:00'
+    _b = Ctx('2026-12-10', news=lambda syms, x, y: [{'id': 1, 'known_at': '2026-12-10T01:00+09:00', 'got_at': '2026-12-10T08:10+09:00'}, {'id': 2, 'known_at': '2026-12-09T20:00+09:00', 'got_at': '2026-12-09T20:10+09:00'}])
+    assert len(sel_ctx('2026-12-10', base=_b)._news(['A'], '2026-11-07', '2026-12-10')) == 2
+    assert [e['id'] for e in sel_ctx('2026-12-10', base=_b, got='2026-12-10T05:42+09:00')._news(['A'], '2026-11-07', '2026-12-10')] == [2]   # 아침 계산 뒤 들어온 밤 기사는 뺌
     assert a['P_price'] is not None and b['P_price'] is not None and a['P_price'] > b['P_price'], (a['P_price'], b['P_price'])
     assert a['L_type'] == '어닝콜 수주·재고·가이던스' and b['L_type'] == '시황·주가 해설'
     assert 'P_cons' in a['miss'] and 'L_link' in a['miss']

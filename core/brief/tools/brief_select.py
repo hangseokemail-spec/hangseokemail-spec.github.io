@@ -438,6 +438,10 @@ def shadows(cards, uniq, pick, date, need_off, recent, ledger_threads):
             'applied': imp_weights.applies('brief', date), 'scored': sum(1 for c in uniq if imp_weights.imp_of(c) is not None)}
 
 
+def has_i(x):
+    return isinstance(x, dict) and isinstance(x.get('I'), (int, float))
+
+
 def attach_imp(root, date, cards, recent=()):
     """오늘 카드: imp.json(서버 brain-imp 05:42가 서버 자료·sel_ctx로 씀)을 붙인다. 빠진 카드는 서버(시세 풀·사건 장부가 있는 곳)에서만
     판 날짜 06:00에서 자른 맥락(sel_ctx)으로 계산해 오늘 imp.json에 덧붙이고(다른 칸 보존), 클라우드 세션에서는 계산하지 않고
@@ -454,9 +458,9 @@ def attach_imp(root, date, cards, recent=()):
             return ctx[0]
         imp = importance.load_day(date, root)
         miss = [c for c in cards if isinstance(c, dict) and importance.card_key(c)
-                and importance.card_key(c) not in imp and c.get('event_id') not in imp]
+                and not has_i(imp.get(importance.card_key(c))) and not has_i(imp.get(c.get('event_id')))]   # 키가 있어도 I가 비었으면 빠진 것(검수 2차 3)
         if miss and ready:
-            new = importance.compute(sel(), importance.fill_known(miss, date, 'am'))
+            new = {k: v for k, v in importance.compute(sel(), importance.fill_known(miss, date, 'am', sel().cut)).items() if has_i(v) or k not in imp}
             imp.update(new)
             importance.merge_day(date, root, new)
         elif miss:
@@ -469,39 +473,81 @@ def attach_imp(root, date, cards, recent=()):
                 past.update(importance.load_day((d0 - dt.timedelta(days=i)).isoformat(), root))
             importance.attach(list(recent), past)
             rmiss = [c for c in recent if isinstance(c, dict) and importance.card_key(c) and imp_weights.imp_of(c) is None]
-            if rmiss and ready:
-                importance.attach(rmiss, importance.compute(sel(), rmiss))
+            if rmiss and ready:   # 카드마다 제 묶음 날짜로 알려진 시각을 채움(전날 pm이면 전날 18:20 — 검수 2차 5)
+                where = {}
+                for i in range(0, 4):
+                    day = (d0 - dt.timedelta(days=i)).isoformat()
+                    for k in ('pm', 'am'):
+                        for c in day_cards(root, day, (k,)):
+                            where[importance.card_key(c)] = (day, k)
+                filled = [importance.fill_known([c], *(where.get(importance.card_key(c)) or (date, 'am')), sel().cut)[0] for c in rmiss]
+                importance.attach(rmiss, importance.compute(sel(), filled))
     except Exception as e:  # noqa: BLE001
         print(f'imp 붙이기 실패(옛 순서로): {e}', file=sys.stderr)
     return cards
 
 
-IMP_WAIT_HM = (5, 49)   # 서버 brain-imp 05:42·05:47 뒤 — slate는 이 시각까지 imp.json을 기다린다(12/10 검수 2)
+IMP_WAIT_HM = (5, 55)   # 서버 brain-imp 05:42·05:47(늦으면 05:51~05:55 끝) 뒤 — slate는 이 시각까지 새 imp.json을 기다린다(12/10 검수 2차 2)
+
+
+def imp_fresh(root, date):
+    """day/<날짜>/imp.json이 '지금 am.json'으로 잰 것인가. ① imp.json에 적힌 am.json 지문(am_sha)이 지금 파일과 같으면 참
+    ② 지문이 없는 옛 파일이면 계산 시각(cards_at·at)이 am.json 마지막 커밋(없으면 파일 수정) 시각보다 뒤일 때만 참."""
+    import subprocess
+    doc = _load(importance.day_path(date, root), None)
+    if not isinstance(doc, dict) or not doc.get('cards'):
+        return False
+    rel = os.path.join('digest', 'day', date, 'am.json')
+    am = os.path.join(root, rel)
+    if not os.path.exists(am):
+        return True
+    if doc.get('am_sha'):
+        return doc['am_sha'] == importance.file_sha(am)
+    made = importance._dtm(doc.get('cards_at') or doc.get('at'))
+    t = None
+    try:
+        dirty = subprocess.run(['git', '-C', root, 'status', '--porcelain', '--', rel], timeout=20, capture_output=True, text=True)
+        if dirty.returncode == 0 and not dirty.stdout.strip():
+            r = subprocess.run(['git', '-C', root, 'log', '-1', '--format=%cI', '--', rel], timeout=20, capture_output=True, text=True)
+            t = importance._dtm(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
+    except Exception:  # noqa: BLE001
+        pass
+    t = t or dt.datetime.fromtimestamp(os.path.getmtime(am), importance.KST)
+    return bool(made and made >= t)
 
 
 def wait_imp(root, date, now=None, sleep=30):
-    """실전(판 날짜 = 오늘 KST)인데 day/<날짜>/imp.json이 아직 없으면 장부를 당기며 05:49까지 기다린다. 그 뒤면 한 번만 당김.
-    끝내 없으면 그대로 간다 — attach_imp가 서버면 계산, 클라우드면 비우고 그날 중앙값으로 섞음. → 찾았나(bool)"""
+    """실전(판 날짜 = 오늘 KST)인데 지금 am.json으로 잰 day/<날짜>/imp.json이 아직 없으면 장부를 당기며 05:55까지 기다린다. 그 뒤면 한 번만 당김.
+    끝내 없으면 그대로 간다 — attach_imp가 서버면 빠진 카드만 계산, 클라우드면 비우고 그날 중앙값으로 섞음. → 찾았나(bool)
+    당기기가 실패하면 까닭(stderr)을 남긴다. 카드·장부를 읽기 전에 부른다(당기면서 바뀐 am.json을 읽게)."""
     import subprocess
     import time
-    p = importance.day_path(date, root)
-    if not root or os.path.exists(p):
-        return bool(root) and os.path.exists(p)
+    if not root:
+        return False
+    if imp_fresh(root, date):
+        return True
     n = now or dt.datetime.now(importance.KST)
     if n.date().isoformat() != date or not os.path.isdir(os.path.join(root, '.git')):
-        return False
+        return os.path.exists(importance.day_path(date, root))
     end = n.replace(hour=IMP_WAIT_HM[0], minute=IMP_WAIT_HM[1], second=0, microsecond=0)
+    t0, last = time.monotonic(), None
+    left = lambda: (end - n).total_seconds() - (time.monotonic() - t0)
     while True:
         try:
-            subprocess.run(['git', '-C', root, 'pull', '-q', '--ff-only'], timeout=60, capture_output=True)
-        except Exception:  # noqa: BLE001
-            pass
-        if os.path.exists(p):
+            r = subprocess.run(['git', '-C', root, 'pull', '-q', '--ff-only'], timeout=max(15, min(60, left())), capture_output=True, text=True)
+            err = (r.stderr or '').strip()[-300:] if r.returncode else None
+        except Exception as e:  # noqa: BLE001
+            err = str(e)[:300]
+        if err and err != last:
+            print(f'장부 당기기 실패(imp 기다림): {err}', file=sys.stderr)
+            last = err
+        if imp_fresh(root, date):
             return True
-        if dt.datetime.now(importance.KST) >= end:
-            print(f'imp.json 없음({date}) — 서버 brain-imp 결과를 못 받음, 그날 중앙값으로 섞음', file=sys.stderr)
+        if left() <= 0:
+            old = os.path.exists(importance.day_path(date, root))
+            print(f'{"옛 카드로 잰 imp.json뿐" if old else "imp.json 없음"}({date}) — 서버 brain-imp 새 결과를 못 받음, 빠진 카드는 그날 중앙값으로 섞음', file=sys.stderr)
             return False
-        time.sleep(sleep)
+        time.sleep(max(1, min(sleep, left())))
 
 
 def attach_recall(root, date, items, recs=None):
@@ -664,7 +710,47 @@ def assemble(draft, out_path):
 
 
 # ── 시험 ──
+def _imp_selftest():
+    """imp 기다림·붙임(12/10 검수 2차 2·3·5): 옛 카드로 잰 imp.json은 안 받고, I가 빈 카드는 다시 재고, 지난 저녁 카드는 전날 18:20으로 잰다."""
+    import tempfile
+    root, day = tempfile.mkdtemp(prefix='impst-'), '2026-12-11'
+    old = importance.server_ctx, importance.server_ready
+    seen = []
+
+    def put(d, k, cards):
+        p = os.path.join(root, 'digest', 'day', d, f'{k}.json')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump({'cards': cards}, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+        return p
+    try:
+        am = [{'event_id': 'cl:a', 'type': 'event', 'claim': '수주가 늘었다'}, {'event_id': 'cl:b', 'type': 'event', 'claim': '재고가 줄었다'}]
+        p = put(day, 'am', am)
+        pm = [{'event_id': 'cl:p', 'type': 'event', 'claim': '저녁 소식'}]
+        put('2026-12-10', 'pm', pm)
+        assert imp_fresh(root, day) is False and wait_imp(root, day, now=dt.datetime(2026, 12, 12, 5, 50, tzinfo=importance.KST)) is False   # 지난 날짜는 안 기다림
+        importance.merge_day(day, root, {'cl:a': {'I': 40.0}, 'cl:b': {'I': None, 'err': 'x'}}, am_sha=importance.file_sha(p))
+        assert imp_fresh(root, day) is True
+        put(day, 'am', am + [{'event_id': 'cl:c', 'type': 'event', 'claim': '새 카드'}])
+        assert imp_fresh(root, day) is False   # 카드가 바뀜 → 옛 카드로 잰 것
+        importance.server_ready = lambda: True
+        importance.server_ctx = lambda d: importance.Ctx(d, closes=lambda s: [], news=lambda s, a, b: [], eps=lambda s: [], history=lambda d, n: [], hot_thr=set())
+        real = importance.compute
+        importance.compute = lambda ctx, cs: (seen.extend((c['event_id'], c.get('known_at')) for c in cs), real(ctx, cs))[1]
+        cards, recent = _cards(_load(p)), day_cards(root, '2026-12-10', ('pm',))
+        attach_imp(root, day, cards, recent)
+        importance.compute = real
+        assert dict(seen).keys() == {'cl:b', 'cl:c', 'cl:p'}, seen   # 값이 있는 a는 그대로, I가 빈 b는 다시
+        assert dict(seen)['cl:p'] == '2026-12-10T18:20:00+09:00' and dict(seen)['cl:b'] == '2026-12-11T05:50:00+09:00', seen
+        assert all(imp_weights.imp_of(c) is not None for c in cards + recent) and cards[0]['imp']['I'] == 40.0
+        assert 'cl:p' not in importance.load_day('2026-12-10', root)   # 지난 날 파일엔 안 씀
+    finally:
+        importance.server_ctx, importance.server_ready = old
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def selftest():
+    _imp_selftest()
     global ASKS
     import tempfile
     keep_asks, ASKS = ASKS, tempfile.mkdtemp()   # 실제 지정 꼭지 파일이 시험에 섞이지 않게
@@ -697,9 +783,9 @@ def selftest():
         return dict(c, imp={'I': I, 'L': L, 'P': P})
     base = [imp(card(i, 95 - i, ['ai']), 20) for i in range(8)] + [imp(card(30 + i, 70, [], w), 20) for i, w in enumerate(['macro', 'energy', 'bio'])]
     quiet = imp(card(50, 62, ['semi']), 78, 0.8, 0.9)
-    old10 = slate(base + [quiet], '2026-12-09', need_off=3)
+    old10 = slate(base + [quiet], '2026-12-10', need_off=3)
     assert 'cl:50' not in [x['card'] for x in old10['items'][:3]] and not old10['shadow']['applied']
-    new11 = slate(base + [quiet], '2026-12-10', need_off=3)   # 적용 첫날(12/10) 경계 — 제미나이 검토 12/9 채택
+    new11 = slate(base + [quiet], '2026-12-11', need_off=3)   # 적용 첫날(12/11) 경계 — 제미나이 검토 12/9 채택
     assert 'cl:50' in [x['card'] for x in new11['items'][:3]], [(x['card'], x['rank_score']) for x in new11['items']]
     assert len(new11['items']) == len(old10['items']) and new11['off_n'] >= 3 and check(new11, 3)[0]
     assert set(new11['shadow']) >= {'new', 'old', 'spread', 'random'}
@@ -840,12 +926,13 @@ def main():
         except Exception:  # noqa: BLE001
             _on = False
         _rh = _on and os.path.exists(_reh)
+        if not _rh:
+            wait_imp(root, a.date)   # 카드·장부를 읽기 전에 — 기다리며 당긴 새 am.json을 읽는다(검수 2차 2)
         for pth in a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
             cards += _cards(_load(pth))
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
         if not _rh:
-            wait_imp(root, a.date)
             attach_imp(root, a.date, cards, recent)
         out = slate(cards, a.date, a.min_off, recent, led)
         if not _rh and (imp_weights.applies('brief', a.date) or os.environ.get('BRAIN_FORCE')):   # 12/11 전엔 붙이지 않음(지면 재료 그대로)
