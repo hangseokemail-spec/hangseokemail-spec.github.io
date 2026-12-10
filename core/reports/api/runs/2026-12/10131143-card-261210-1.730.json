@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-10T13:11:43+09:00",
+ "app": "reports",
+ "service": "claude_api",
+ "job": "report-card",
+ "target": "lens-bundle-20261210",
+ "usd": 1.7304,
+ "sec": 214,
+ "tokens_in": 59909,
+ "tokens_out": 22550,
+ "tokens": {
+  "in": 58400,
+  "out": 22550,
+  "cache_write": 1509,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-fable-5-2"
+ ]
+}
