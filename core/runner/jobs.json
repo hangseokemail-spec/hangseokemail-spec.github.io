@@ -11752,6 +11752,29 @@
     ],
     "message": "자산관리사 거울 진단 {kst_date} {kst_hm}(서버, 한 번)"
    }
+  },
+  {
+   "name": "brain-safety-1211",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 9,
+   "once": "2026-12-11T04:05",
+   "once_until": "2026-12-11T05:30",
+   "skip_if": "test -f core/brief/brain_ready/2026-12-11.json",
+   "cmd": [
+    "printf '%s\\n' '{\"on\": true, \"why\": \"12/11 04:05 뇌 로직 검수 1차 고침(1·2·3·4·5·9)이 끝났다는 brain_ready 파일 없음 — 12/11 판은 옛 순서(전략실 안전장치)\", \"at\": \"2026-12-11T04:05+09:00\", \"by\": \"brain-safety-1211\"}' > core/thesis/brain_fallback.json"
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/thesis/brain_fallback.json"
+    ],
+    "message": "안전장치: 12/11 판 옛 순서(뇌 로직 검수 고침 미완)"
+   },
+   "note": "12/10 19:45 전략실 — 클로드 새 눈 검수 높음 2건(I 없는 카드 잣대·클라우드 I 계산). B가 brain_ready/2026-12-11.json을 쓰면 건너뜀. 켜지면 전략실이 손으로 끔.",
+   "where": "server",
+   "mem_mb": 20,
+   "mem_src": "셸 한 줄"
   }
  ],
  "server": {
