@@ -1,0 +1,78 @@
+{
+ "id": "20261210-115620-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261210-115620-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-10T12:07:06+09:00",
+ "finished": "2026-12-10T12:07:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 제공된 diff에서 잠긴 값을 다른 거래일의 점에 덮어쓰는 경로와 실제 화면 오류를 검사에서 놓치는 경로를 확인했습니다. 시작 지침 파일 확인은 실행 환경 오류로 막혔으며, 검토는 제공된 diff 앞부분을 기준으로 했습니다.",
+  "items": [
+   {
+    "where": "brief/desk.js · serL, B.tape, B.tiles, B.desk",
+    "issue": "잠긴 값의 기준일과 시계열 끝 날짜를 확인하지 않고 마지막 점의 값만 바꿉니다. 지난 판에서 최신 시계열을 불러오거나 원천 갱신이 늦으면 다른 거래일의 종가가 마지막 점에 들어가고, 하루 변화도 서로 다른 날짜의 값으로 계산됩니다.",
+    "suggest": "판 기준일을 렌더 함수에 전달해 시계열을 먼저 자르고, 잠긴 토큰의 기준일과 마지막 점 날짜가 같을 때만 값을 덮어쓰세요. 표시 날짜, 종가, 변화율, 그림을 같은 계열에서 계산하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · f_tiles, f_desk, SCREEN_FIGS",
+    "issue": "검사가 JS 렌더러와 별도로 값과 기간을 다시 계산합니다. 예를 들어 desk.js의 샘플링 간격이 다시 5로 바뀌어도 Python은 계속 6으로 계산하므로 실제 화면의 6개월 구간 오류에 일치를 보고할 수 있습니다.",
+    "suggest": "고정 데이터로 실제 Desk 렌더 함수를 실행하고, 생성한 숫자와 SVG의 시작값·끝값·기준일을 대조하는 회귀 검사를 추가하세요. Python 검사는 원천 간 비교와 자료 최신성 확인에 사용하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/checks.py · figure_check / core/brief/tools/figure_check.py · run",
+    "issue": "잠금 전 호출에서 공개 판 파일이 없으면 nums가 빈 딕셔너리가 됩니다. 이때 잠긴 값과 시계열의 대조가 실행되지 않고 숫자 팝업 검사도 0건이지만, 누락된 검사 범위가 결과에 드러나지 않습니다.",
+    "suggest": "잠금 단계에서 numfill이 만든 판 객체나 nums를 검사에 직접 넘기세요. 잠금 전에는 숫자 확정이 필요한 검사 항목을 미실행으로 표시하고 검사 건수를 남기세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · f_chart의 Picker 반복문, f_pop의 lc",
+    "issue": "Picker에서 종가가 있고 날짜 배열이 비면 T[-1]에서 예외가 납니다. 직전 종가가 0이거나 200일 구간에 null이 있어도 등락률 또는 평균 계산에서 예외가 납니다. 팝업도 빈 점을 기록한 뒤 해당 점을 다시 산술에 사용합니다. 예외가 검사 함수 전체로 전파되면 앞서 수집한 결과가 버려지고 뒤 항목도 검사하지 못합니다.",
+    "suggest": "종목과 팝업마다 계산 전에 날짜·값 배열 길이, 유한한 숫자 여부, 분모 0을 확인하세요. 잘못된 입력을 해당 종목이나 토큰의 실패 행으로 남기고 다음 항목을 검사하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · J, f_odds, f_aux, f_brief",
+    "issue": "파일 누락과 잘못된 JSON을 J가 모두 None으로 반환합니다. 사건 확률 이력이 없으면 행을 건너뛰고, Flow 시계열이 3점 미만이면 정상으로 기록하며, 미국 증시 보드도 읽지 못하면 검사 행이 생기지 않습니다. 입력 장애가 발생해도 점검표에 실패가 없을 수 있습니다.",
+    "suggest": "필수 자료의 읽기·파싱 실패와 빈 시계열을 별도 실패 행으로 기록하세요. 원래 그림이 없는 카드만 명시적으로 예외 처리하고, 유효값을 걸러낸 뒤 최소 점 개수를 확인하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · f_tiles, f_desk",
+    "issue": "Front는 유효점이 1~2개, Desk는 샘플링 후 유효점이 1~2개여도 기준일과 값이 정상이라면 일치로 기록할 수 있습니다. 화면의 두 렌더 함수는 같은 입력에서 SVG를 반환하지 않습니다.",
+    "suggest": "렌더러와 동일하게 샘플링한 뒤 점이 3개 미만이면 그림이 생성되지 않는다고 기록하세요. 3개월·6개월 변화율을 계산할 수 없는 경우도 결과에서 구분하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · f_chart, f_misc / core/brief/tools/checks.py · run",
+    "issue": "기존 Chart 검사 결과를 반환 직전에 걸러도 f_chart 안에서 chart_check()는 이미 한 번 더 실행됩니다. Lens 날짜도 전용 lens_check와 f_misc에서 중복 검사합니다.",
+    "suggest": "정기 검사에서는 Chart TOP10과 Lens의 기존 검사 결과를 재사용하세요. 그림 검사에서 새로 필요한 Picker 검사만 실행하고, 단독 보고서에서는 기존 검사 결과를 표에 합치세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/figure_check.py · seoks",
+    "issue": "로컬 자료가 없으면 잠금 전 검사 중 series, latest, wind, board를 순차적으로 원격 요청할 수 있습니다. 느린 원천 응답이 겹치면 요청별 15초 대기가 누적되며, 응답 전체를 크기 제한 없이 메모리로 읽습니다.",
+    "suggest": "정기 검사에서는 로컬 자료를 사용하고 누락을 검사 결과에 기록하세요. 원격 조회가 필요한 단독 실행에는 전체 시간 예산과 응답 크기 상한을 적용하세요.",
+    "severity": "mid",
+    "confidence": 95
+   }
+  ]
+ }
+}
