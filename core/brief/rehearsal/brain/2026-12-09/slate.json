@@ -175,23 +175,6 @@
   },
   {
    "rank": 11,
-   "card": "cl:2026-12-09:ai-dc-hy-return",
-   "title": "은행들이 오라클 데이터센터 대출을 판다 — AI 빚에 켜진 경고등",
-   "why": "score",
-   "off_axis": false,
-   "sector": "금융",
-   "score": 62,
-   "impact": 20,
-   "rank_score": 66.65,
-   "I": 51.3,
-   "L": 0.443,
-   "P": 0.912,
-   "K_eff": 0.412,
-   "quiet": false,
-   "quiet_loose": false
-  },
-  {
-   "rank": 12,
    "card": "cl:2026-12-09:nvda-10q-wed",
    "title": "엔비디아 서류·중국 의혹에 메모리 정점론까지 — 반도체만 유독 깊게 빠졌",
    "why": "score",
@@ -204,6 +187,23 @@
    "L": 0.443,
    "P": 0.0,
    "K_eff": 0.7,
+   "quiet": false,
+   "quiet_loose": false
+  },
+  {
+   "rank": 12,
+   "card": "cl:2026-12-09:hbm-asic-share",
+   "title": "HSBC는 HBM 수요에서 ASIC 비중이 내년 47%…",
+   "why": "score",
+   "off_axis": false,
+   "sector": "금융",
+   "score": 60,
+   "impact": 12,
+   "rank_score": 63.7,
+   "I": 55.4,
+   "L": 0.443,
+   "P": 1.0,
+   "K_eff": 0.35,
    "quiet": false,
    "quiet_loose": false
   }
@@ -438,8 +438,8 @@
    "cl:2026-12-09:anthropic-index-delay",
    "cl:2026-12-09:state-dept-hack",
    "cl:2026-12-09:us-productivity-q3",
-   "cl:2026-12-09:ai-dc-hy-return",
-   "cl:2026-12-09:nvda-10q-wed"
+   "cl:2026-12-09:nvda-10q-wed",
+   "cl:2026-12-09:hbm-asic-share"
   ],
   "old": [
    "cl:2026-12-09:us-tech-selloff-1207",
@@ -474,11 +474,11 @@
    "cl:2026-12-09:hf-sell-hyperscalers",
    "cl:2026-12-09:state-dept-hack",
    "cl:2026-12-09:tsla-spacex-fallout",
-   "cl:2026-12-09:waymo-highway-halt",
-   "cl:2026-12-09:nvda-10q-wed",
+   "cl:2026-12-09:ai-dc-hy-return",
+   "cl:2026-12-09:lilly-innovation-day",
    "cl:2026-12-09:memory-tp-cuts",
    "cl:2026-12-09:japan-gdp-q3-rev",
-   "cl:2026-12-09:us-tech-selloff-1207",
+   "cl:2026-12-09:openai-rev-stall",
    "cl:2026-12-09:nvda-board-lawsuit",
    "cl:2026-12-09:nvda-forward-pe",
    "cl:2026-12-09:nvda-msft-openai-agents"

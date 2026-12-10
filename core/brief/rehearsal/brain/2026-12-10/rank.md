@@ -4,39 +4,39 @@
 
 | 순위 | 새 판 | 까닭 | I | 옛점수+파급력 | 옛 판 | 실제 판 |
 |---|---|---|---|---|---|---|
-| 1 | cl:2026-12-10:memory-crack 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | score | 92.3 | 107 | cl:2026-12-10:nvda-10q-deadline 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감사로 | 연준 올해 두 번째 금리 인상 — 내년 '두 번 더', 시장 예상 |
-| 2 | cl:2026-12-10:neocloud-capex-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | score | 76.4 | 101 | cl:2026-12-10:memory-crack 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감 |
-| 3 | cl:2026-12-09:memory-tp-cuts 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | 선점 구제 | 97.5 | 77 | cl:2026-12-10:fomc-hike-priced 연준 올해 두 번째 금리 인상 — 내년 '두 번 더', 시장 예상 넘어 | AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인 |
-| 4 | cl:2026-12-10:semianalysis-2028-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | score | 70.4 | 97 | cl:2026-12-10:ai-stocks-burden-wsj S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형주 밖으 | 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 |
-| 5 | cl:2026-12-10:ai-easy-money-ending S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형주 밖으 | score | 61.5 | 95 | cl:2026-12-10:neocloud-capex-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반 |
-| 6 | cl:2026-12-10:samsung-modexus 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인수 사상 | score | 56.3 | 100 | cl:2026-12-10:samsung-modexus 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인수 사상 | S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형 |
-| 7 | cl:2026-12-10:burry-cyber-short 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 | score | 53.6 | 97 | cl:2026-12-10:nvda-credit-jpm 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감사로 | 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인 |
-| 8 | cl:2026-12-10:tsla-spacex-merger-off 테슬라·스페이스X 주식 교환 합병이 테슬라 가치평가 이… | score | 53.1 | 92 | cl:2026-12-10:burry-cyber-short 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 | 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 |
-| 9 | cl:2026-12-10:avgo-earnings-due 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반박 | score | 47.6 | 97 | cl:2026-12-10:semianalysis-2028-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | 미 EIA, 올해·내년 브렌트유 전망 낮춰 — 재고 늘고 중동 생 |
-| 10 | cl:2026-12-10:cyber-budget-up 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 | score | 61.4 | 83 | cl:2026-12-10:avgo-earnings-due 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반박 | 미 국방수권법 '중국산 휴머노이드 조달 금지' — 로봇도 공급망  |
-| 11 | blog:ranto28:224510082754 (제목 생략 — id만) | score | 55.3 | 84 | cl:2026-12-10:tsla-spacex-merger-off 테슬라·스페이스X 주식 교환 합병이 테슬라 가치평가 이… |  |
-| 12 | blog:ranto28:224507926110 (제목 생략 — id만) | 섹터 보정 | 48.8 | 83 | blog:ranto28:224507926110 (제목 생략 — id만) |  |
+| 1 | cl:2026-12-10:memory-crack 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | score | 77.8 | 107 | cl:2026-12-10:nvda-10q-deadline 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감사로 | 연준 올해 두 번째 금리 인상 — 내년 '두 번 더', 시장 예상 |
+| 2 | cl:2026-12-09:memory-tp-cuts 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | 선점 구제 | 97.5 | 77 | cl:2026-12-10:memory-crack 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 | 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감 |
+| 3 | cl:2026-12-10:neocloud-capex-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | score | 61.9 | 101 | cl:2026-12-10:fomc-hike-priced 연준 올해 두 번째 금리 인상 — 내년 '두 번 더', 시장 예상 넘어 | AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인 |
+| 4 | cl:2026-12-10:ai-easy-money-ending S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형주 밖으 | score | 50.3 | 95 | cl:2026-12-10:ai-stocks-burden-wsj S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형주 밖으 | 메모리 값에 첫 균열 — 스마트폰용 계약가 약 2년 만에 내려 |
+| 5 | cl:2026-12-10:samsung-modexus 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인수 사상 | score | 45.2 | 100 | cl:2026-12-10:neocloud-capex-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반 |
+| 6 | cl:2026-12-10:semianalysis-2028-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | score | 43.7 | 97 | cl:2026-12-10:samsung-modexus 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인수 사상 | S&P 500을 받친 건 AI가 아니라 나머지 — 돈이 AI 대형 |
+| 7 | cl:2026-12-10:burry-cyber-short 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 | score | 42.5 | 97 | cl:2026-12-10:nvda-credit-jpm 엔비디아, 기한 안에 10-Q 냈다 — 시장의 눈은 이제 신용·감사로 | 삼성전자, 미 냉각업체 모덱서스 현금 인수 — 한국 기업 해외 인 |
+| 8 | blog:ssh_fedinsight:224510444665 (제목 생략 — id만) | score | 43.0 | 94 | cl:2026-12-10:burry-cyber-short 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 | 보안주 과열 논쟁 — 버리 공매도 대 '보안 예산 커진다' 수요론 |
+| 9 | cl:2026-12-10:avgo-earnings-due 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반박 | score | 37.7 | 97 | cl:2026-12-10:semianalysis-2028-cut AI 투자 전망 줄줄이 하향 — 빚에 기댄 신생 클라우드부터 꺾인다 | 미 EIA, 올해·내년 브렌트유 전망 낮춰 — 재고 늘고 중동 생 |
+| 10 | cl:2026-12-10:fomc-hike-priced 연준 올해 두 번째 금리 인상 — 내년 '두 번 더', 시장 예상 넘어 | score | 34.2 | 106 | cl:2026-12-10:avgo-earnings-due 브로드컴 AI 매출 전망 넘고 다음 분기도 높여 — 정점론 첫 반박 | 미 국방수권법 '중국산 휴머노이드 조달 금지' — 로봇도 공급망  |
+| 11 | cl:2026-12-10:tsla-spacex-merger-off 테슬라·스페이스X 주식 교환 합병이 테슬라 가치평가 이… | score | 41.9 | 92 | cl:2026-12-10:tsla-spacex-merger-off 테슬라·스페이스X 주식 교환 합병이 테슬라 가치평가 이… |  |
+| 12 | cl:2026-12-10:eia-oil-cut 미 EIA, 올해·내년 브렌트유 전망 낮춰 — 재고 늘고 중동 생산 회복 | 섹터 보정 | 58.2 | 73 | blog:ranto28:224507926110 (제목 생략 — id만) |  |
 
-- 같은 것 8: cl:2026-12-10:memory-crack, cl:2026-12-10:neocloud-capex-cut, cl:2026-12-10:semianalysis-2028-cut, cl:2026-12-10:samsung-modexus, cl:2026-12-10:burry-cyber-short, cl:2026-12-10:tsla-spacex-merger-off, cl:2026-12-10:avgo-earnings-due, blog:ranto28:224507926110
-- 빠진 것(옛 판에만) 4: cl:2026-12-10:nvda-10q-deadline, cl:2026-12-10:fomc-hike-priced, cl:2026-12-10:ai-stocks-burden-wsj, cl:2026-12-10:nvda-credit-jpm
-- 새로 들어온 것 4: cl:2026-12-09:memory-tp-cuts, cl:2026-12-10:ai-easy-money-ending, cl:2026-12-10:cyber-budget-up, blog:ranto28:224510082754
-- 실제 판 카드와 겹침: 새 판 9/12 · 옛 판 10/12
+- 같은 것 8: cl:2026-12-10:memory-crack, cl:2026-12-10:neocloud-capex-cut, cl:2026-12-10:samsung-modexus, cl:2026-12-10:semianalysis-2028-cut, cl:2026-12-10:burry-cyber-short, cl:2026-12-10:avgo-earnings-due, cl:2026-12-10:fomc-hike-priced, cl:2026-12-10:tsla-spacex-merger-off
+- 빠진 것(옛 판에만) 4: cl:2026-12-10:nvda-10q-deadline, cl:2026-12-10:ai-stocks-burden-wsj, cl:2026-12-10:nvda-credit-jpm, blog:ranto28:224507926110
+- 새로 들어온 것 4: cl:2026-12-09:memory-tp-cuts, cl:2026-12-10:ai-easy-money-ending, blog:ssh_fedinsight:224510444665, cl:2026-12-10:eia-oil-cut
+- 실제 판 카드와 겹침: 새 판 10/12 · 옛 판 10/12
 
 ## 바뀐 자리 까닭(점수 칸별)
 
 | 카드 | 쪽 | 옛점수 | 파급력 | I | L | P | K_eff | 새 rank | 까닭 |
 |---|---|---|---|---|---|---|---|---|---|
 | cl:2026-12-09:memory-tp-cuts | 들어옴 | 72 | 5 | 97.5 | 0.786 | 1.0 | 0.35 | 87.25 | 선점 구제 |
-| cl:2026-12-10:ai-easy-money-ending | 들어옴 | 80 | 15 | 61.5 | 0.49 | 1.0 | 0.35 | 78.25 | score |
-| cl:2026-12-10:cyber-budget-up | 들어옴 | 72 | 11 | 61.4 | 0.443 | 1.0 | 0.35 | 72.2 | score |
-| blog:ranto28:224510082754 | 들어옴 | 55 | 29 | 55.3 | 0.386 | 1.0 | 0.35 | 69.65 | score |
-| cl:2026-12-10:nvda-10q-deadline | 빠짐 | 95 | 18 | 33.8 | 0.271 | 0.5 | 0.7 | 66.9 | score |
-| cl:2026-12-10:fomc-hike-priced | 빠짐 | 92 | 14 | 34.2 | 0.271 | None | 0.525 | 67.1 | score |
-| cl:2026-12-10:ai-stocks-burden-wsj | 빠짐 | 80 | 26 | 34.2 | 0.443 | 0.5 | 0.7 | 67.1 | score |
-| cl:2026-12-10:nvda-credit-jpm | 빠짐 | 82 | 18 | 42.2 | 0.443 | 0.619 | 0.617 | 71.1 | score |
+| cl:2026-12-10:ai-easy-money-ending | 들어옴 | 80 | 15 | 50.3 | 0.49 | 0.5 | 0.35 | 72.65 | score |
+| blog:ssh_fedinsight:224510444665 | 들어옴 | 75 | 19 | 43.0 | 0.443 | None | 0.525 | 68.5 | score |
+| cl:2026-12-10:eia-oil-cut | 들어옴 | 62 | 11 | 58.2 | 0.786 | None | 0.297 | 65.6 | 섹터 보정 |
+| cl:2026-12-10:nvda-10q-deadline | 빠짐 | 95 | 18 | 24.5 | 0.271 | 0.0 | 0.7 | 62.25 | score |
+| cl:2026-12-10:ai-stocks-burden-wsj | 빠짐 | 80 | 26 | 24.8 | 0.443 | 0.0 | 0.7 | 62.4 | score |
+| cl:2026-12-10:nvda-credit-jpm | 빠짐 | 82 | 18 | 32.4 | 0.443 | 0.119 | 0.617 | 66.2 | score |
+| blog:ranto28:224507926110 | 빠짐 | 60 | 23 | 37.6 | 0.271 | 0.5 | 0.35 | 60.3 | 섹터 보정 |
 
 ## 보정·구제 기록
 
 ```
-[{"out": "cl:2026-12-10:hyperscaler-capex-stifel", "in": "blog:ssh_fedinsight:224510444665", "why": "축 밖 2<3"}, {"out": "blog:ssh_fedinsight:224510444665", "in": "blog:ranto28:224507926110", "why": "축 밖 섹터 2<3 — 소비 더함"}, {"out": "cl:2026-12-10:nvda-credit-jpm", "in": "cl:2026-12-09:memory-tp-cuts", "why": "선점 구제"}]
+[{"out": "cl:2026-12-10:trump-fed-pressure", "in": "cl:2026-12-10:eia-oil-cut", "why": "축 밖 섹터 2<3 — 에너지 더함"}, {"out": "cl:2026-12-10:cyber-budget-up", "in": "cl:2026-12-09:memory-tp-cuts", "why": "선점 구제"}]
 ```

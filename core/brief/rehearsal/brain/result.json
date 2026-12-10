@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T20:19+09:00",
+ "at": "2026-12-10T22:25+09:00",
  "dates": [
   "2026-12-08",
   "2026-12-09",
@@ -163,7 +163,7 @@
      "ok": true,
      "fails": [],
      "notes": [
-      "합칠 후보(제목 주인공 겹침) 새 2 · 옛 2",
+      "합칠 후보(제목 주인공 겹침) 새 1 · 옛 2",
       "1~3위 조용한 선행 있음"
      ]
     },
@@ -240,16 +240,16 @@
    "preempt": 0.7
   },
   "new_top": [
-   "cl:2026-12-10:memory-crack",
    "cl:2026-12-09:memory-tp-cuts",
    "cl:2026-12-08:nvda-doj-no-evidence",
    "cl:2026-12-09:nvda-china-secret-2020",
-   "cl:2026-12-10:neocloud-capex-cut",
+   "cl:2026-12-10:memory-crack",
    "cl:2026-12-09:oracle-loan-sale",
-   "cl:2026-12-10:semianalysis-2028-cut",
    "cl:2026-12-08:ddr5-spot-fall",
+   "cl:2026-12-10:neocloud-capex-cut",
    "cl:2026-12-08:samsung-dram-q4",
-   "cl:2026-12-08:nsa-crypto-rules"
+   "cl:2026-12-08:nsa-crypto-rules",
+   "cl:2026-12-08:neocloud-capex-cut"
   ],
   "old_top": [
    "cl:2026-12-09:us-tech-selloff-1207",
@@ -263,7 +263,7 @@
    "cl:2026-12-08:neocloud-capex-cut",
    "cl:2026-12-08:nvda-doj-no-evidence"
   ],
-  "same": 3,
+  "same": 4,
   "fallback": "2026-12-05 주 카드 0장 → 2026-12-10까지 7일로 대신"
  }
 }
