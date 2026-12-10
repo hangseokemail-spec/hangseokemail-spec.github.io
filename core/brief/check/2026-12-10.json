@@ -1,7 +1,33 @@
 {
- "ok": true,
- "errors": [],
+ "ok": false,
+ "errors": [
+  "[B] front.hot[0].fact[2]: 금지 말 \"역진적\" → 소득이 적은 사람에게 더 무거운(⑨ 한자 전문어 — 석스님 '역진적이라는 말이 뭐야??')",
+  "[B] front.hot[0].meaning: 금지 말 \"두 번을 적었다\" → '두 번 더 올릴 것으로 내다봤다'처럼 풀어 쓴다(⑨ 점도표를 '적었다'로 쓰면 부자연스러움(12/10))",
+  "[B] front.hot[0].meaning: 물음 머리 \"이게 왜 중요한가.\" — 물음이면 물음표(?)로 끝낼 것(⑨ 12/10)",
+  "[B] front.hot[0].link: 금지 말 \"세 축\" → 실제 흐름 이름(예: 'AI 투자·메모리·한국 수급')으로(⑨ 내부 말 — 남이 보면 무슨 뜻인지 모름(12/10 '세축실'))",
+  "[B] front.hot[0].wrong_if: \"회의 전 수준\" 뒤에 실제 값이 없음 — \"회의 전 수준(3.52%)\"처럼 숫자 토큰을 바로 붙일 것(⑨ 12/10)",
+  "[B] front.cal_look.COST: 금지 말 \"세 축\" → 실제 흐름 이름(예: 'AI 투자·메모리·한국 수급')으로(⑨ 내부 말 — 남이 보면 무슨 뜻인지 모름(12/10 '세축실'))",
+  "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
+  "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-08 · 8일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
+  "[B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-08 · 8일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
+  "[B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 wisereport · 기준 2026-12-08 · 8일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
+  "[B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 wisereport · 기준 2026-12-08 · 8일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검"
+ ],
  "warns": [
+  "[B] front.preds[0]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
+  "[B] front.preds[2]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
+  "[B] front.hot[0].fact[1]: \"점도표\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[0].fact[1]: \"PCE\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[0].fact[3]: \"매파\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[1].fact[0]: \"10-Q\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[1].fact[0]: \"SEC\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[2].fact[0]: \"네오클라우드\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[3].fact[2]: \"BofA\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[3].meaning: \"현물가\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[5].fact[0]: \"WSJ\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[7].fact[0]: \"PER\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[8].fact[0]: \"EIA\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[8].fact[2]: \"LNG\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "글 기준(긴 문장): '32곳' @ front.summary → 70자 넘는 문장 32개 — 가장 긴 곳 front.summary(118자)"
  ],
  "stats": {
@@ -9,7 +35,7 @@
   "off_axis": 3,
   "street": 0,
   "preds": 3,
-  "tokens": 0,
+  "tokens": 115,
   "checks_b": true,
   "numfill_b": true
  },
@@ -36,12 +62,17 @@
   "conf_missing": 0,
   "stale": 0,
   "horizon": 0,
-  "gloss": 0,
+  "gloss": 12,
+  "style": 6,
   "comment": 0,
+  "etf_late": 4,
+  "lens_date": "ok",
+  "chart_bad": 0,
   "write_lint": 0
  },
- "at": "2026-12-10T08:30+09:00",
+ "src": "core/brief/hold/2026-12-10",
+ "at": "2026-12-10T10:35+09:00",
  "edition": "2026-12-10",
- "mode": "lock",
+ "mode": "pre",
  "rehearsal": false
 }
