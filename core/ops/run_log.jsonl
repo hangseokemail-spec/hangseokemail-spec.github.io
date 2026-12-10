@@ -313,3 +313,4 @@
 {"kind": "agent", "date": "2026-12-10", "at": "07:44:53", "app": "brief", "task": "의미쓰기", "role": "fetch-NVDA", "model": "web-fetch", "tokens": 17841, "tools": 2, "ms": 307532, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-10", "at": "08:06:52", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "08:08", "edition": null, "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-10", "at": "18:54:50", "app": "brief", "task": "소화-pm", "start": "18:51", "end": "18:54", "edition": null, "late_min": null, "missing": null, "note": "12/11판 카드 6(리포트 A1·블로그 3·지메일 2), 폐기 2, 일꾼 없음"}
+{"kind": "run", "date": "2026-12-10", "at": "21:09:45", "app": "seokonomy", "task": "중간종합", "start": "21:03", "end": "21:09", "edition": null, "late_min": null, "missing": 2, "note": "12/12호 증권가 중간 초안(카드 47), 웹 검색 3·쪽 열기 7, 일꾼 없음, 빈 재료 이야기 상위·지난주 비교"}
