@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10T09:38:43+09:00",
+ "checked_at": "2026-12-10T19:24:28+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -52,8 +52,7 @@
    "status": "ok"
   },
   "NAVER": {
-   "status": "skip",
-   "why": "하루 1번(저녁 회차)만 확인"
+   "status": "ok"
   },
   "ONESIGNAL_KEY": {
    "status": "skip",
