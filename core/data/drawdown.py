@@ -105,6 +105,16 @@ def tickers(us=None):
     return [t for t in dict.fromkeys(t for t in T if isinstance(t, str) and t and not t.startswith('^'))]
 
 
+CHUNK = 60
+
+
+def _ok(v):
+    try:
+        return v is not None and float(v) > 0
+    except (TypeError, ValueError):
+        return False
+
+
 def main(argv):
     sys.path.insert(0, HERE)
     import prices
@@ -114,26 +124,38 @@ def main(argv):
     if not T:
         print('종목 목록을 못 읽음(chart/data/top10.json·index.json) — drawdown.json 그대로'); return 1
     since = (dt.date.fromisoformat(us) - dt.timedelta(days=int(N3Y * 1.47) + 20)).isoformat()
-    res = prices.get_daily(T, since=since, app='brief-dd', allow_fetch='--no-fetch' not in argv)
-    out, miss, stale = {}, {}, []
-    for t in T:
-        b = res.get(t)
-        if not b:
-            miss[t] = '시세 없음(풀·야후 모두 못 받음)'; continue
-        rows = [r for r in b if r.get('date', '') <= us]
-        r = calc([x.get('adjclose') or x.get('close') for x in rows])
-        if not r:
-            miss[t] = '일봉 모자람'; continue
-        r = {'asof': rows[-1]['date'], **r}
-        if r['asof'] < us:
-            stale.append(t)
-        out[t] = r
+    out, miss, stale, direct = {}, {}, [], set()
+    for i in range(0, len(T), CHUNK):   # 한 번에 CHUNK 종목씩 — 일봉 3년치를 다 올려 메모리 한도(jobs mem_mb)를 넘지 않게
+        part = T[i:i + CHUNK]
+        res = prices.get_daily(part, since=since, app='brief-dd', allow_fetch='--no-fetch' not in argv)
+        direct |= set(res.meta.get('direct') or [])
+        for t in part:
+            b = res.get(t)
+            if not b:
+                miss[t] = '시세 없음(풀·야후 모두 못 받음)'; continue
+            rows = sorted((r for r in b if r.get('date', '') <= us), key=lambda r: r.get('date', ''))
+            # 한 종목 안에서 adjclose·close를 섞지 않음(분할 종목 가짜 폭락 막기), 값 없는·0 이하 행은 빼고 그 마지막 날을 asof로
+            col = 'adjclose' if rows and all(_ok(x.get('adjclose')) for x in rows) else 'close'
+            rows = [x for x in rows if _ok(x.get(col))]
+            r = calc([float(x[col]) for x in rows])
+            if not r:
+                miss[t] = '일봉 모자람'; continue
+            r = {'asof': rows[-1]['date'], **r}
+            if r['asof'] < us:
+                stale.append(t)
+            out[t] = r
+        del res
     old = jload(OUT, {}) or {}
+    if '--only' not in a and len(out) < max(1, len(T) // 2):
+        print(f'낙폭 {len(out)}/{len(T)} — 절반도 못 받음(풀·야후 이상), drawdown.json 그대로 두고 실패'); return 1
+    for t in miss:   # 이번에 못 받은 종목은 어제 값을 남기고 묵음으로 셈(화면이 비지 않게, dd_check가 asof로 잡음)
+        if isinstance(old.get(t), dict):
+            out[t] = old[t]; stale.append(t)
     if '--only' in a:   # 몇 종목만 다시 — 나머지는 그대로 둠
         keep = {k: v for k, v in old.items() if not k.startswith('_') and k not in out}
         out = {**keep, **out}
     meta = {'asof': us, 'made': prices.now_kst().isoformat(timespec='minutes'), 'n': len(out),
-            'src': {'direct': sorted(res.meta.get('direct') or [])}, 'stale': stale, 'miss': miss,
+            'src': {'direct': sorted(direct)}, 'stale': stale, 'miss': miss,
             'def': {'dd52': '오늘 종가 ÷ 최근 252거래일 최고 종가 − 1(조정가, %)',
                     'mdd3': '최근 756거래일 안 앞선 최고점 대비 가장 깊은 하락(%)',
                     'avgdd3': '같은 3년 안 하락 구간(고점→회복 전) 바닥 가운데 −5%보다 깊은 것들의 평균(%) — 진행 중 구간 포함',
@@ -143,13 +165,13 @@ def main(argv):
     jsave(OUT, {'_meta': meta, **{k: out[k] for k in sorted(out)}}, compact=True)
     up = jload(UNI, {}) or {}
     seen = dict(up.get('seen') or {})
-    for t in res.meta.get('direct') or []:   # 풀 밖에서 받은 종목 → 다음부터 풀이 받게
+    for t in direct:   # 풀 밖에서 받은 종목 → 다음부터 풀이 받게
         seen[t] = us
     cut = (dt.date.fromisoformat(us) - dt.timedelta(days=KEEP_DAYS)).isoformat()
     seen = {t: d for t, d in seen.items() if d >= cut}
     jsave(UNI, {'updated': us, 'list': sorted(seen), 'seen': seen,
                 '_설명': f'낙폭 계산 때 풀에 없어 야후에서 바로 받은 종목(마지막 뒤 {KEEP_DAYS}일) — 공동 시세 풀이 받는 목록(consumers.json brief_dd)'})
-    print(f"낙폭 {len(out)}/{len(T)} · 야후 직접 {len(res.meta.get('direct') or [])} · 묵음 {len(stale)} · 빈 곳 {len(miss)}"
+    print(f"낙폭 {len(out)}/{len(T)} · 야후 직접 {len(direct)} · 묵음 {len(stale)} · 빈 곳 {len(miss)}"
           + (f" ({', '.join(list(miss)[:8])})" if miss else ''))
     return 0
 
