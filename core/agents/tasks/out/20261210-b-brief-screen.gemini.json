@@ -1,0 +1,71 @@
+{
+ "id": "20261210-b-brief-screen",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-b-brief-screen",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T10:23:44+09:00",
+ "finished": "2026-12-10T10:25:16+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적인 방향은 맞지만 차트 기본 기간 매칭, 본문 nowrap 정규식 경계, 시세 결측 방어에서 실제 오류나 표시 깨짐이 날 수 있는 지점이 있습니다. (diff가 잘린 numfill.py 등은 제외하고 제공된 앞부분만 검토했습니다.)",
+  "items": [
+   {
+    "where": "brief/desk.js:308 (B.chartOpen) · brief/wind.js:206~208 (histOpen)",
+    "issue": "desk.js의 B.chartOpen이 PERS.find(x => x[1] === per)[0]에 폴백 없이 접근한다. wind.js의 histOpen은 per0: 63을 넘기는데(주석상 '약 60거래일'), diff 밖의 PERS 배열에 63이 정확히 없으면 차트를 열 때마다 TypeError로 깨진다. 또한 histOpen에서 WJ.dates[i]가 없거나 길이가 짧으면 p[0]이 undefined가 되어 a[i][0].slice(2)에서 실패한다.",
+    "suggest": "desk.js 308줄을 `${((PERS.find(x => x[1] === per) || [''])[0])}`로 폴백을 두고, wind.js의 per0이 desk.js의 PERS에 있는 3개월 값과 일치하는지 확인한다. histOpen의 filter는 `p => p[0] && p[1] != null`로 바꾼다.",
+    "severity": "high",
+    "confidence": 70
+   },
+   {
+    "where": "brief/lib.js:258~268 (NW_RE, nowrapText)",
+    "issue": "NW_RE의 날짜 패턴 `\\d{1,2}\\/\\d{1,2}(?:\\(\\S\\))?` 앞뒤에 숫자 경계가 없어 `2026/12/10`이나 `100/200` 같은 텍스트에서 `26/12`나 `00/20`만 `<span class=\"nw\">`로 감싸진다. 이 경우 `20`과 `26/12` 사이에서 줄바꿈이 일어나 연도나 숫자가 두 줄로 쪼개질 수 있다.",
+    "suggest": "날짜 패턴 앞뒤에 경계를 두어 `(?<![\\d.])\\d{1,2}\\/\\d{1,2}(?![\\d/])(?:\\(\\S\\))?`처럼 수정한다(구형 브라우저 호환이 필요하면 앞문자 캡처 후 그대로 복원).",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/lib.js:218~234 (mvRows, mvOf)",
+    "issue": "mvRows(f)는 f.d0가 비었거나 유효하지 않을 때 `d.toISOString()`에서 RangeError를 던진다. 또한 mvOf(n)는 `BB.ser(alias)` 경로에 `null`/비숫자 필터가 없어 중간 결측치가 있으면 `last - b`에서 null이 0으로 변환되거나 `last / b`에서 Infinity·NaN이 계산된다.",
+    "suggest": "mvRows 초반에 `if (!f || !f.d0 || !Array.isArray(f.c) || !f.c.length || !Array.isArray(f.dd)) return null;`과 `if (isNaN(d.getTime())) return null;`를 넣는다. mvOf에서는 `a = a.filter(p => p && p[0] && p[1] != null && Number.isFinite(+p[1]))` 후 `a.length < 22`와 `b === 0`을 검사한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "brief/lib.js:289~311 (fitBoxes, tuneView, MutationObserver)",
+    "issue": "fitBoxes의 `el.parentElement === box` 조건은 `box`가 `display: grid`/`flex`(예: `.bf-hot-g`, `.bf-sn`, `.bf-lead2 .cols`)일 때도 발동해, 한 열의 폭만 차지하는 자식 요소를 카드 전체 폭(`inner`)과 비교해 `maxWidth = 'none'`을 강제한다. 또 `tuneView`가 `setTimeout(..., 0)` 동안 `tuneBusy = true`를 유지해 그 짧은 틈에 비동기 렌더가 끝나도 MutationObserver가 무시할 수 있다.",
+    "suggest": "fitBoxes에서 부모의 `display`가 `grid`, `inline-grid`, `flex`, `inline-flex`면 건너뛰도록 조건을 좁힌다. `tuneView`에서는 `try ... finally` 끝에 `observer.takeRecords()`로 자체 DOM 변경분만 비운 뒤 즉시 `tuneBusy = false`로 되돌린다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/brief/tools/checks.py:455~485 (etf_check)",
+    "issue": "board.json에서 `etfs`가 비어 `n == 0, ok == 0`이면 `ok >= n`이 참이 되어 빈 데이터를 정상으로 통과시킨다. `ok is None`이거나 `ok == n`인데 `cmp` 실패로 `bad`가 남으면 요약 문구가 `None/53 — 53곳이...` 또는 `53/53 — 0곳이...`로 잘못 출력된다. 또 `hist` 루프에서 `open()`을 `with` 없이 쓰고, 파일 하나만 파싱 실패해도 `except`로 빠져 앞서 세던 이력 집계가 불완전한 채 중단된다.",
+    "suggest": "`if not n:`일 때 오류 항목을 반환하고, `ok is None`인 경우와 `cmp` 이상만 있는 경우를 분기해 요약 문구를 만든다. `hist` 파일은 파일마다 `with open(...)`과 개별 `try/except (OSError, ValueError)`를 적용해 깨진 파일 하나가 전체 집계를 막지 않게 한다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "brief/lib.js:239~254 (numPop, mvBind)",
+    "issue": "mvBind의 클릭 핸들러가 `pop.classList.remove('mv')`만 호출하고 `'on'`을 닫지 않은 채 `await mvOf(n)`을 기다려, 다른 팝업이 열린 상태에서 `mvOf`가 실패하거나 연속 클릭 시 이전 팝업이 남거나 응답 순서가 어긋날 수 있다. 또한 `!String(n.tok || '').includes('|')` 조건 때문에 파이프(`|`) 없이 적힌 시세 토큰(`{{spx}}` 등)에는 팝업이 붙지 않는다.",
+    "suggest": "클릭 시 `pop.classList.remove('on', 'mv')`로 먼저 닫고 마지막 클릭 대상을 기록해 오래된 비동기 응답은 무시한다. 파이프 유무 조건을 빼고 `mvOf(n)` 가능 여부로 버튼 활성 상태를 결정한다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "brief/app.js:189 (windFact) · brief/desk.js:159 (B.needles)",
+    "issue": "`w.pct3y`가 비어 있거나 마지막 값이 `null`/`NaN`이면 `POS3Y(...)`가 빈 문자열을 반환해 `(72.3점, )`, `지금은 (최근 3년 최고·최저 사이 위치).`처럼 어색한 빈 괄호·쉼표가 노출된다.",
+    "suggest": "`POS3Y(...)` 결과를 변수로 받아 빈 값이 아닐 때만 구분자(`, `)나 문구(`지금은 ...`)를 붙인다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
