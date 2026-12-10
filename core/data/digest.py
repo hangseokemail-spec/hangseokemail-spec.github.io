@@ -896,7 +896,7 @@ def selftest():
     json.dump([{'event_id': 'news:n1', 'cls': '매크로', 'claim': '고용 둔화가 숫자로 확인됐다'}], open(os.path.join(ib, 'c1.json'), 'w'))
     json.dump([{'event_id': 'news:n1', 'cls': '엉뚱', 'claim': 'x'}], open(os.path.join(ib, 'c2.json'), 'w'))
     open(os.path.join(ib, 'p.used.jsonl'), 'w').write(json.dumps({'card': 'card:blog:b:1', 'app': 'paper', 'where': 't'}) + '\n')
-    r = sync(repo)
+    r = sync(repo, asks="")
     assert r['cards_added'] == 1 and r['used_added'] == 1 and r['bad'] == ['c2.json'] and r['queue'] == 0, r
     assert os.path.exists(os.path.join(repo, 'digest', 'queue', 'latest.json'))
     assert r['digests_copied'] >= 3 and not glob.glob(os.path.join(ib, '*.json'))
@@ -1006,7 +1006,7 @@ def _selftest_brief(ev):
 #   → 서버가 put_cards·mark_used로 장부에 넣고 inbox/done/<날짜>/로 옮김(오류 난 파일은 inbox/bad/ + .err)
 #   digest/queue/latest.json   → 아직 카드가 없는 글(읽기 줄, 등급 순 — 카드 쓰기 세션이 읽음)
 #   digest/out/<날짜>-<때>.json → 최근 묶음 사본(클라우드 앱이 읽음, 14일 지난 것은 지움)
-def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
+def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14, asks=os.path.join(_HUB, 'core', 'brief', 'asks')):
     base = os.path.join(repo, 'digest')
     inbox, out, qdir = (os.path.join(base, x) for x in ('inbox', 'out', 'queue'))
     for p in (inbox, out, qdir):
@@ -1045,6 +1045,14 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14):
             os.replace(f, os.path.join(bad, name))
             open(os.path.join(bad, name + '.err'), 'w', encoding='utf-8').write(f'{type(ex).__name__}: {ex}\n')
             errs.append(name)
+    # 석스님 지정 꼭지 카드(허브 core/brief/asks/<판>.json — B는 이 장부에 못 써서 허브를 거침, 12/10). 같은 event_id는 put_cards가 거름
+    for f in sorted(glob.glob(os.path.join(asks, '20*.json'))):
+        if os.path.basename(f)[:10] < (now() - dt.timedelta(days=3)).date().isoformat():
+            continue
+        try:
+            added += put_cards([dict(c) for c in json.load(open(f, encoding='utf-8')).get('cards') or []], evs)
+        except Exception as ex:
+            errs.append(f'asks/{os.path.basename(f)}: {type(ex).__name__}')
     rows = queue(limit, hours)
     q = {'made_at': now().isoformat(timespec='seconds'), 'made_today': made_today(), 'cap': DAILY_CAP, 'n': len(rows),
          'items': [{'event_id': e['id'], 'kind': e['kind'], 'src_key': src_key(e), 'grade': e.get('grade'),

@@ -28,7 +28,7 @@ SPEC = {'NVDA': {
 }}
 # 숫자가 아닌 근거 문장이 있는 쪽(글자로 찾음 — 문장은 저장하지 않고 쪽 번호만)
 CITES = {'NVDA': {
-    'ctl_bad': r'disclosure controls and procedures.{0,80}were not effective', 'no_misstate': r'did not result in a misstatement of our previously issued', 'more_weak': r'we may identify additional control deficiencies',
+    'ctl_bad': r'disclosure controls and procedures.{0,80}were not effective', 'withdraw': r'should no longer be relied upon', 'no_misstate': r'did not result in a misstatement of our previously issued', 'more_weak': r'we may identify additional control deficiencies',
     'ext_terms': r'extended payment terms on large multi-quarter agreements', 'terms': r'longer payment terms ranging from', 'multi_year': r'extended payment terms or other arrangements under large, multi-year',
     'supply': r'increasing supply commitments to', 'cancel': r'these agreements may be cancelable', 'neo_delay': r'neoclouds in particular have experienced', 'neo_cond': r'Our commitments take effect only if the neoclouds',
     'guar_start': r'first of which is originally scheduled for fiscal year 2029', 'guar_paid': r'we have not made any payments related to our guarantees', 'guar_sub': r'these rights may be subordinated',
@@ -151,20 +151,20 @@ def build(tk, cache):
     OFF = {k: offset(v) for k, v in P.items()}
     N = {}
 
-    def put(i, d, v, tag, page):
+    def put(i, d, v, tag, page, f=None):
         page += OFF.get('now' if d == 'yago' and i in GEO_NOW else d, 0)
         N.setdefault(i, {'src': {}})[d] = v
-        N[i]['src'][d] = {'tag': tag, 'page': page}
+        N[i]['src'][d] = {'tag': tag, 'page': page, **({'period': f"{f['start'] or ''}~{f['end']}".lstrip('~'), **({'dims': f['dims']} if f['dims'] else {})} if f else {})}
 
     for i, (tag, kind, dims) in TAGS.items():
         for d in ('now', 'prev', 'yago', 'q1'):
             f = pick(F[d], tag, kind, dims, S['docs'][d][0], S['q0'][d], S['y0'][d])
             if f:
-                put(i, d, f['v'], f['tag'], f['page'])
+                put(i, d, f['v'], f['tag'], f['page'], f)
         if dims:   # 지역은 이번 10-Q의 1년 전 칸(기준이 바뀌면 다시 셈한 값)
             f = pick(F['now'], tag, kind, dims, S['docs']['yago'][0], S['q0']['yago'], S['y0']['yago'])
             if f:
-                put(i, 'yago', f['v'], f['tag'], f['page'])
+                put(i, 'yago', f['v'], f['tag'], f['page'], f)
     # 시장 갈래 매출(차원 이름이 회사 것) — 표 글자로
     for i, name in (('dc', 'Data Center'), ('hyper', 'Hyperscale'), ('acie', 'AI Clouds, Industrial, & Enterprise')):
         for d in ('now', 'prev'):
@@ -204,7 +204,7 @@ def build(tk, cache):
         ('impair_q', 'now', r'including impairment of \$([\d.]+) billion\. Gains from equity securities, net, for the first nine', B),
         ('hopper_cn', 'now', r'Hopper products revenue to China during the quarter was \$([\d.]+) billion', B), ('h200_charge', 'now', r'incurred a \$([\d.]+) billion charge associated with H200', B),
         ('prepaid_sup', 'now', r'had \$([\d.]+) billion of prepaid assets with certain suppliers', B), ('gain_nov', 'now', r'estimated unrealized gain of \$([\d.]+) billion', B),
-        ('settle', 'now', r'We recognized an expense of \$([\d.]+) million for the estimated settlement', 1e6), ('px_low', 'now', r'to a low of \$([\d.]+) per share', 1), ('px_high', 'now', r'high of \$([\d.]+) to a low', 1),
+        ('ocf_yago', 'pr', r'Cash flow from operating activities was \$[\d.]+ billion, up from \$([\d.]+) billion a year ago', B), ('settle', 'now', r'We recognized an expense of \$([\d.]+) million for the estimated settlement', 1e6), ('px_low', 'now', r'to a low of \$([\d.]+) per share', 1), ('px_high', 'now', r'high of \$([\d.]+) to a low', 1),
         ('gw', 'now', r'leases for approximately ([\d.]+) gigawatts of IT load', 1), ('gm_net', 'now', r'unfavorable impact of ([\d.]+)% and [\d.]+% in the third quarter and first nine months of fiscal year 2027', 1),
         ('terms_lo', 'now', r'longer payment terms ranging from (\d+) days up to one year', 1), ('rel_prov', 'now', r'provision release of \$(\d+) million and \$\d+ million for the third quarter and first nine months of fiscal year 2027', 1e6),
         ('guide_rev', 'pr', r'Revenue is expected to be \$([\d.]+) billion', B), ('guide_gm_lo', 'pr', r'gross margins are expected to be between ([\d.]+)%', 1), ('guide_gm_hi', 'pr', r'gross margins are expected to be between [\d.]+% and ([\d.]+)%', 1),
@@ -261,6 +261,8 @@ def calc(N):
     for d in ('now', 'yago'):
         if g('tax_r', d):
             c('tax', d, g('tax_r', d) * 100, '실효 세율')
+    if g('ocf_yago', 'now'):
+        N.setdefault('ocf', {'calc': '9개월 누적 − 6개월 누적(1년 전은 CFO 해설 11/17)', 'src': {}})['yago'] = N.pop('ocf_yago')['now']
     for i in ('ocf', 'capex'):
         if g(i + '_y', 'now') and g(i + '_y', 'prev'):
             c(i, 'now', g(i + '_y', 'now') - g(i + '_y', 'prev'), '9개월 누적 − 6개월 누적')

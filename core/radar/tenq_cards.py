@@ -14,7 +14,7 @@ HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 DIR = os.path.join(HERE, 'tenq')
 TOK = re.compile(r'\{([a-z0-9_]+)\.(now|prev|yago|q1):([a-z0-9]+)\}')
 TAGS = ('풀림', '남음', '커짐')
-OK_DATE = re.compile(r'\d{4}년 \d{1,2}월|\d{1,2}~\d{1,2}월|\d{4} 회계연도|FY\d\d|\d분기|\d{1,2}/\d{1,2}|\d{1,2}월|10-[QK]|H200|1년|10%(?=를? 넘|↑)|20\d\d')
+OK_DATE = re.compile(r'\d{4}년 \d{1,2}월|\d{1,2}~\d{1,2}월|\d{4} 회계연도|FY\d\d|\d분기|\d{1,2}/\d{1,2}|\d{1,2}월|10-[QK]|H200|1년|10%(?=를? 넘| 이상)|14주|98일|20\d\d')
 
 
 def parts(v, f):
@@ -73,6 +73,48 @@ def build(key):
                   'next': [{'what': x['what'], 'look': fill(x['look'], N)} for x in c['next']], 'next_when': c['next_when']}
 
 
+def ask(path):
+    """브리프 지정 꼭지(core/brief/asks/<판>.json) 만들기 — 글의 자리표를 카드 숫자 토큰 ⟦card:<id>#n⟧으로. 값·태그·쪽은 num.json에서."""
+    a = json.load(open(path, encoding='utf-8'))
+    key = os.path.basename(path)[:-len('.ask.json')]
+    c, n, card = build(key)
+    N, eid = n['num'], a['card']['event_id']
+    nums, seen = [], {}
+    def r(m):
+        k = m[0]
+        if k not in seen:
+            x = N[m[1]]
+            v, u = parts(x[m[2]], m[3])
+            sr = (x.get('src') or {}).get(m[2]) or {}
+            dk = m[2] if m[2] in n['docs'] else 'now'
+            nums.append({'v': v, 'u': u, 'what': m[1] + '.' + m[2], 'date': n['docs'][dk]['end'], 'src': sr.get('tag') or x.get('calc'), 'page': sr.get('page')})
+            seen[k] = len(nums)
+        return f'⟦card:{eid}#{seen[k]}⟧'
+    def walk(o):
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        if isinstance(o, str):
+            return n['docs'][o[1:]]['url'] if o.startswith('@') and o[1:] in n['docs'] else TOK.sub(r, o)
+        return o
+    hot = walk(a['hot'])
+    hot['cards'] = [eid]
+    cd = dict(a['card'], nums=nums, src=[{'name': '엔비디아 10-Q(SEC)', 'url': n['docs']['now']['url'], 'grade': 'A', 'src_key': 'sec:10-Q'}])
+    out = {'ed': a['ed'], 'cards': [cd], 'asks': [{'id': a['rid'], 'who': a['who'], 'ask': a['ask'], 'order': a['order'], 'card': eid, 'axis': hot['axis'], 'titles': a['titles'], 'hot': hot,
+           'concerns': [{'q': x['q'], 'tag': x['tag'], 'a': x['a'], 'p': x['p'], 'next': x['next']} for x in card['concerns']], 'count': card['count'], 'editor': a['editor'],
+           'radar': '/radar/#' + n['ticker']}],
+           '_설명': '석스님 지정 꼭지 — brief_select.py slate가 그날 핫이슈 한 자리로 꼭 넣고(총 건수는 그대로), 기자는 hot(초안)·concerns(우려별 판정 재료 — 숫자는 글에 직접 옮기지 말고 cards[].nums 토큰으로)·editor를 주 재료로 쓴다. 만드는 코드: core/radar/tenq_cards.py --ask'}
+    p = os.path.join(HUB, 'core', 'brief', 'asks', a['ed'] + '.json')
+    old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+    if old:  # 같은 날 다른 지정 꼭지는 지킨다
+        out['cards'] += [x for x in old.get('cards') or [] if x.get('event_id') != eid]
+        out['asks'] += [x for x in old.get('asks') or [] if x.get('id') != a['rid']]
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(p, '숫자', len(nums))
+
+
 def lint(c):
     """손으로 친 숫자 찾기 — 자리표와 날짜·회계연도·양식 이름을 뺀 나머지 숫자."""
     bad = []
@@ -126,6 +168,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--patch-public')
+    ap.add_argument('--ask', help='브리프 지정 꼭지 글 틀(tenq/<키>.ask.json)')
     ap.add_argument('--hub', default=HUB)
     a = ap.parse_args()
     if a.check:
@@ -139,6 +182,8 @@ def main():
             for x in card['concerns']:
                 print(f"  [{x['tag']}] {x['q']} (쪽 {x['p']})\n     {x['a']}\n     → {x['next']}")
         sys.exit(1 if bad else 0)
+    if a.ask:
+        ask(a.ask)
     if a.patch_public:
         sys.path.insert(0, HERE)
         import code_cards

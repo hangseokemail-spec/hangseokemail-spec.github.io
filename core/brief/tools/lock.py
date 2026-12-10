@@ -141,6 +141,7 @@ def load_cards():
         if REH or 'rehearsal' in str(src or ''):  # 시험 모드 소화물은 digest/rehearsal/<판>/ (RUN-front 0절 — 없으면 day/). --date를 주면 REH가 꺼지므로 --src로도 판정
             paths += [os.path.join(led, 'digest', 'rehearsal', ED, f'{x}.json') for x in ('am', 'pm')]
         paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
+    paths.append(os.path.join(ROOT, 'core', 'brief', 'asks', f'{ED}.json'))   # 석스님 지정 꼭지 카드(숫자 전부 — 소화 장부는 3개까지만 남김)라 맨 뒤(같은 id면 이긴다)
     out = []
     for p_ in paths:
         d = jload(p_ if os.path.isabs(p_) else P(p_))

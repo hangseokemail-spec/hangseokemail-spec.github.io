@@ -32,19 +32,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 115844000000.0,
@@ -56,19 +60,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:CostOfRevenue",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:CostOfRevenue",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:CostOfRevenue",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:CostOfRevenue",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 29168000000.0,
@@ -80,19 +88,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:GrossProfit",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:GrossProfit",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:GrossProfit",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:GrossProfit",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 86676000000.0,
@@ -104,19 +116,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 65287000000.0,
@@ -128,19 +144,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:OperatingIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:OperatingIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:OperatingIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:OperatingIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 77520000000.0,
@@ -152,19 +172,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:NonoperatingIncomeExpense",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:NonoperatingIncomeExpense",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:NonoperatingIncomeExpense",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:NonoperatingIncomeExpense",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 1497000000.0,
@@ -176,19 +200,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-     "page": 3
+     "page": 3,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-     "page": 3
+     "page": 3,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-     "page": 3
+     "page": 3,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 79017000000.0,
@@ -200,19 +228,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:AccountsReceivableNetCurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:AccountsReceivableNetCurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:AccountsReceivableNetCurrent",
-     "page": 5
+     "page": 5,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:AccountsReceivableNetCurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-04-26"
     }
    },
    "now": 81033000000.0,
@@ -224,19 +256,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:InventoryNet",
-     "page": 5
+     "page": 5,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:InventoryNet",
-     "page": 5
+     "page": 5,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:InventoryNet",
-     "page": 5
+     "page": 5,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:InventoryNet",
-     "page": 5
+     "page": 5,
+     "period": "2026-04-26"
     }
    },
    "now": 39724000000.0,
@@ -248,19 +284,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:InventoryRawMaterialsNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:InventoryRawMaterialsNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:InventoryRawMaterialsNetOfReserves",
-     "page": 15
+     "page": 15,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:InventoryRawMaterialsNetOfReserves",
-     "page": 13
+     "page": 13,
+     "period": "2026-04-26"
     }
    },
    "now": 15802000000.0,
@@ -272,19 +312,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:InventoryWorkInProcessNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:InventoryWorkInProcessNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:InventoryWorkInProcessNetOfReserves",
-     "page": 15
+     "page": 15,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:InventoryWorkInProcessNetOfReserves",
-     "page": 13
+     "page": 13,
+     "period": "2026-04-26"
     }
    },
    "now": 17767000000.0,
@@ -296,19 +340,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:InventoryFinishedGoodsNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:InventoryFinishedGoodsNetOfReserves",
-     "page": 14
+     "page": 14,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:InventoryFinishedGoodsNetOfReserves",
-     "page": 15
+     "page": 15,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:InventoryFinishedGoodsNetOfReserves",
-     "page": 13
+     "page": 13,
+     "period": "2026-04-26"
     }
    },
    "now": 6155000000.0,
@@ -320,19 +368,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
-     "page": 8
+     "page": 8,
+     "period": "2025-01-27~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
-     "page": 7
+     "page": 7,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 122675000000.0,
@@ -344,19 +396,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
-     "page": 8
+     "page": 8,
+     "period": "2025-01-27~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:PaymentsToAcquireProductiveAssets",
-     "page": 7
+     "page": 7,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 8856000000.0,
@@ -368,19 +424,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2025-01-27~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:NetIncomeLoss",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 183297000000.0,
@@ -392,19 +452,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2025-01-27~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:Revenues",
-     "page": 3
+     "page": 3,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 293681000000.0,
@@ -416,19 +480,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:IncreaseDecreaseInAccountsReceivable",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:IncreaseDecreaseInAccountsReceivable",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:IncreaseDecreaseInAccountsReceivable",
-     "page": 8
+     "page": 8,
+     "period": "2025-01-27~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:IncreaseDecreaseInAccountsReceivable",
-     "page": 7
+     "page": 7,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 42642000000.0,
@@ -440,11 +508,13 @@
    "src": {
     "now": {
      "tag": "nvda:PaymentsToAcquireEquitySecurities",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-10-25"
     },
     "prev": {
      "tag": "nvda:PaymentsToAcquireEquitySecurities",
-     "page": 8
+     "page": 8,
+     "period": "2026-01-26~2026-07-26"
     }
    },
    "now": 58100000000.0,
@@ -454,19 +524,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
-     "page": 6
+     "page": 6,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
-     "page": 6
+     "page": 6,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
-     "page": 6
+     "page": 6,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
-     "page": 6
+     "page": 6,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 22212000000.0,
@@ -478,19 +552,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
-     "page": 23
+     "page": 23,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
-     "page": 21
+     "page": 21,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
-     "page": 11
+     "page": 11,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:EffectiveIncomeTaxRateContinuingOperations",
-     "page": 18
+     "page": 18,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 0.174,
@@ -502,15 +580,18 @@
    "src": {
     "now": {
      "tag": "nvda:NonMarketableSecurities",
-     "page": 5
+     "page": 5,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "nvda:NonMarketableSecurities",
-     "page": 5
+     "page": 5,
+     "period": "2026-07-26"
     },
     "q1": {
      "tag": "nvda:NonMarketableSecurities",
-     "page": 5
+     "page": 5,
+     "period": "2026-04-26"
     }
    },
    "now": 65528000000.0,
@@ -521,19 +602,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
-     "page": 14
+     "page": 14,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
-     "page": 13
+     "page": 13,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
-     "page": 14
+     "page": 14,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
-     "page": 13
+     "page": 13,
+     "period": "2026-04-26"
     }
    },
    "now": 61650000000.0,
@@ -545,19 +630,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:LongTermDebtNoncurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:LongTermDebtNoncurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:LongTermDebtNoncurrent",
-     "page": 5
+     "page": 5,
+     "period": "2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:LongTermDebtNoncurrent",
-     "page": 5
+     "page": 5,
+     "period": "2026-04-26"
     }
    },
    "now": 32371000000.0,
@@ -569,19 +658,23 @@
    "src": {
     "now": {
      "tag": "us-gaap:InventoryWriteDown",
-     "page": 14
+     "page": 14,
+     "period": "2026-07-27~2026-10-25"
     },
     "prev": {
      "tag": "us-gaap:InventoryWriteDown",
-     "page": 14
+     "page": 14,
+     "period": "2026-04-27~2026-07-26"
     },
     "yago": {
      "tag": "us-gaap:InventoryWriteDown",
-     "page": 15
+     "page": 15,
+     "period": "2025-07-28~2025-10-26"
     },
     "q1": {
      "tag": "us-gaap:InventoryWriteDown",
-     "page": 13
+     "page": 13,
+     "period": "2026-01-26~2026-04-26"
     }
    },
    "now": 680000000.0,
@@ -593,19 +686,35 @@
    "src": {
     "now": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2026-07-27~2026-10-25",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:US"
+     ]
     },
     "prev": {
      "tag": "us-gaap:Revenues",
-     "page": 23
+     "page": 23,
+     "period": "2026-04-27~2026-07-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:US"
+     ]
     },
     "yago": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2025-07-28~2025-10-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:US"
+     ]
     },
     "q1": {
      "tag": "us-gaap:Revenues",
-     "page": 20
+     "page": 20,
+     "period": "2026-01-26~2026-04-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:US"
+     ]
     }
    },
    "now": 72899000000.0,
@@ -617,19 +726,35 @@
    "src": {
     "now": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2026-07-27~2026-10-25",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:TW"
+     ]
     },
     "prev": {
      "tag": "us-gaap:Revenues",
-     "page": 23
+     "page": 23,
+     "period": "2026-04-27~2026-07-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:TW"
+     ]
     },
     "yago": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2025-07-28~2025-10-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:TW"
+     ]
     },
     "q1": {
      "tag": "us-gaap:Revenues",
-     "page": 20
+     "page": 20,
+     "period": "2026-01-26~2026-04-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=country:TW"
+     ]
     }
    },
    "now": 30295000000.0,
@@ -641,19 +766,35 @@
    "src": {
     "now": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2026-07-27~2026-10-25",
+     "dims": [
+      "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember"
+     ]
     },
     "prev": {
      "tag": "us-gaap:Revenues",
-     "page": 23
+     "page": 23,
+     "period": "2026-04-27~2026-07-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember"
+     ]
     },
     "yago": {
      "tag": "us-gaap:Revenues",
-     "page": 25
+     "page": 25,
+     "period": "2025-07-28~2025-10-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember"
+     ]
     },
     "q1": {
      "tag": "us-gaap:Revenues",
-     "page": 20
+     "page": 20,
+     "period": "2026-01-26~2026-04-26",
+     "dims": [
+      "srt:StatementGeographicalAxis=nvda:ChinaIncludingHongKongMember"
+     ]
     }
    },
    "now": 11050000000.0,
@@ -1324,8 +1465,9 @@
    "yago": 15.9
   },
   "ocf": {
-   "calc": "9개월 누적 − 6개월 누적",
+   "calc": "9개월 누적 − 6개월 누적(1년 전은 CFO 해설 11/17)",
    "src": {},
+   "yago": 23800000000.0,
    "now": 48254000000.0,
    "prev": 24077000000.0
   },
@@ -1530,6 +1672,10 @@
  "cites": {
   "ctl_bad": [
    38,
+   41
+  ],
+  "withdraw": [
+   39,
    41
   ],
   "no_misstate": [

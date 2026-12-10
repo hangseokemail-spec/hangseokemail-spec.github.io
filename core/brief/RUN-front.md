@@ -44,6 +44,7 @@ python3 core/brief/tools/brief_select.py slate  --date <date> --out D/slate.json
 python3 core/brief/tools/brief_select.py street --date <date> --out D/street-cand.json  # 72시간 리포트 카드·반대 후보 — 반론 기자 재료(공개 칸 street는 12/8 폐지)
 python3 core/brief/tools/brief_select.py check  D/slate.json                            # 바꿨으면 다시 — 끝 코드 0이어야 함
 ```
+- **석스님 지정 꼭지(12/10 07:25 — `core/brief/asks/<date>.json`이 있는 날만)**: 편집 진행은 그 꼭지를 핫이슈 한 자리(파일의 `axis` 축)로 **반드시** 넣고, 기자는 그 파일을 주 재료로 쓴다 — `asks[].hot`(토큰까지 넣은 초안)·`concerns`(우려별 판정)·`editor`(아침에 새로 채울 것). slate가 그 자리를 이미 넣고(`why:"석스님 지정"`, 총 건수 그대로) check가 빠짐을 실패로 본다. 같은 주인공 카드는 이 꼭지에 합친다. 축 밖 최소치·같은 카드 두 자리 금지·숫자 토큰 규칙은 그대로이고, 꼭지 숫자는 `⟦card:<card>#n⟧`(카드 `nums`는 파일 안 `cards[]`)만 쓴다. 자리가 1·2위가 아니면 초안의 `pred`는 뺀다.
 - 편집 진행은 순서·배정을 바꿀 수 있으나 **축 밖 최소치(보통 3)·같은 카드 두 자리 금지**는 지킨다. `why:"창문 메모"` 자리는 창문 기자가 그 창문 실(`win-…`)의 최근 사건·실 장부 next_check로 쓴다(억지 기사 대신).
 - 놓침 한 자리(놓침 장부)는 12/9부터 — 그 전엔 없다.
 

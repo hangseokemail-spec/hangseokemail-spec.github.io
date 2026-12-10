@@ -16,6 +16,7 @@ CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 
   같은 주인공 티커·같은 카드·같은 실은 merge(합칠 후보)로 표시. check는 판·대기판의 제목 주인공 겹침을 실패로.
 - slate: score 순 7~12건(12/8 석스님 — score 60 이상이 12건 넘으면 12건, 모자라도 최소 7건). 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
   그래도 모자라면 ① 지난 72시간 카드 중 창문 실(thr win-* 또는 window 칸) ② 이번 주 창문 짝(ISO 주로 4주 한 바퀴)의 '창문 메모' 자리.
+- 석스님 지정 꼭지(12/10): core/brief/asks/<판>.json이 있으면 그 카드가 핫이슈 한 자리(총 건수 그대로). 빠지면 check 실패.
 - fringe: 변방 5 — 하·중으로 매겨진 축 밖 글에서, 상위 3 출처 밖, 창문(축 이름)·출처가 겹치지 않게.
 - street: 72시간 리포트 카드 중 우리 stance와 반대이거나 컨센서스와 다른 것 = 반대 후보. 0이면 '반대 시각 없음(후보 0)'.
 """
@@ -24,6 +25,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +51,7 @@ OFF_SCORE = 40
 FRINGE_N = 5
 BALANCE = os.path.join(HUB, 'core', 'brief', 'balance.json')
 CONTRA_NONE = '반대 시각 없음(후보 0)'
+ASKS = os.path.join(HUB, 'core', 'brief', 'asks')   # 석스님 지정 꼭지(12/10 07:25) — <판>.json {cards[], asks[{id, card, hot, …}]}
 OPP = {'bull': 'bear', 'bear': 'bull'}
 
 
@@ -168,6 +171,51 @@ def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
     return pick
 
 
+def load_asks(date):
+    """그 판의 석스님 지정 꼭지 → (카드 목록, 꼭지 목록). 파일이 없으면 빈 목록(평소)."""
+    d = _load(os.path.join(ASKS, f'{date}.json'), {}) if date else {}
+    d = d if isinstance(d, dict) else {}
+    asks = [a for a in d.get('asks') or [] if isinstance(a, dict) and a.get('card')]
+    want = {a['card'] for a in asks}
+    return [c for c in d.get('cards') or [] if isinstance(c, dict) and c.get('event_id') in want], asks
+
+
+def put_asks(pick, ask_cards, asks, fixes, need_off=MIN_OFF):
+    """지정 꼭지를 핫이슈 한 자리로 — 총 건수는 그대로, 같은 종류(축 안/밖) 최하위 자리와 바꾼다.
+    선점 구제 자리(quiet)·창문 메모 자리는 건드리지 않고, 1~3위의 조용한 선행 글도 밀어내지 않는다. 순서는 rank_score 자리."""
+    by = {a['card']: a for a in asks}
+    for c in ask_cards:
+        eid = c['event_id']
+        had_quiet = any(s.get('quiet') or s.get('quiet_loose') for s in pick[:3])
+        cur = next((s for s in pick if s.get('card') == eid), None)
+        if cur is None:
+            off = _off(c)
+            slots = [i for i, s in enumerate(pick) if bool(s['off_axis']) == off and s.get('card') and s.get('card') not in by and not s.get('quiet') and '조용한 선행' not in (s.get('why') or '')]
+            # 같은 주인공 자리가 있으면 그 자리부터(어차피 한 기사로 합침)
+            lead = rules.lead_of(c)
+            same = [i for i in slots if lead and pick[i].get('lead') == lead]
+            j = (same or slots or [None])[-1]
+            if j is None and sum(1 for s in pick if s['off_axis']) > need_off:   # 카드가 거의 없는 날 — 남는 창문 메모 자리
+                j = next((i for i in range(len(pick) - 1, -1, -1) if not pick[i].get('card')), None)
+            if j is None:
+                if len(pick) >= N_MAX:
+                    fixes.append({'ask': eid, 'why': '지정 꼭지를 넣을 자리 없음 — 편집 진행이 손으로'})
+                    continue
+                fixes.append({'add': eid, 'why': '석스님 지정'})
+            else:
+                fixes.append({'out': pick[j]['card'], 'in': eid, 'why': '석스님 지정'})
+                pick.pop(j)
+            cur = _slot(c, '석스님 지정')
+            k = next((i for i, s in enumerate(pick) if (s.get('rank_score') or 0) < (cur.get('rank_score') or 0)), len(pick))
+            pick.insert(k, cur)
+            if had_quiet and not any(s.get('quiet') or s.get('quiet_loose') for s in pick[:3]):
+                q = next(i for i, s in enumerate(pick) if s.get('quiet') or s.get('quiet_loose'))
+                pick.insert(2, pick.pop(q))
+        cur['ask'] = by[eid].get('id') or True
+        cur['ask_file'] = 'core/brief/asks/'
+    return pick
+
+
 def _new_on(date):
     return _MODE[0] == 'new' or (_MODE[0] == 'auto' and imp_weights.applies('brief', date))
 
@@ -264,6 +312,9 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
                                             (dt.date.fromisoformat(date) - dt.timedelta(days=1)).isoformat()))
         rc = [c for c in (recent or []) if c.get('event_id') and c.get('type', 'event') in ('event', 'report', 'blog') and c['event_id'] not in used]
         rescue(pick, uniq + rc, fixes)
+    ask_cards, asks = ([], []) if _inner else load_asks(date)   # 그림자(old·new) 비교에는 넣지 않음 — 측정이 섞이지 않게
+    if asks:
+        put_asks(pick, ask_cards, asks, fixes, need_off)
     for i, s in enumerate(pick, 1):
         s['rank'] = i
     # ① 겹침 — 같은 주인공 티커·같은 카드·같은 실을 한 묶음 '합칠 후보'로 표시(편집 진행이 한 기사로 합침)
@@ -273,7 +324,7 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
             pick[r - 1]['merge_with'] = [x for x in g['ranks'] if x != r]
             pick[r - 1]['merge_strong'] = bool(g.get('strong_pairs', {}).get(r))
     offs = [s for s in pick if s['off_axis']]
-    return {'ed': date, 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads),
+    return {'ed': date, 'asks': [a['card'] for a in asks], 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads),
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
             '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
@@ -390,7 +441,7 @@ def attach_recall(root, date, items, recs=None):
     return items
 
 
-def check(doc, need_off=None):
+def check(doc, need_off=None, ed=None):
     """slate·front·판 어느 쪽이든 → (ok, msgs)"""
     need_off = min_off() if need_off is None else need_off
     if isinstance(doc, dict) and 'front' in doc:
@@ -405,6 +456,10 @@ def check(doc, need_off=None):
     cards = [s.get('card') for s in items if s.get('card')]
     if len(cards) != len(set(cards)):
         msgs.append('같은 카드가 두 자리에')
+    ed = ed or (doc or {}).get('ed')   # 석스님 지정 꼭지(asks/<판>.json)가 있으면 빠지면 안 됨
+    for a in load_asks(ed)[1]:
+        if not any(a['card'] == s.get('card') or a['card'] in (s.get('cards') or []) for s in items):
+            msgs.append(f"석스님 지정 꼭지 빠짐 — {a.get('id')}({a['card']})")
     if 'hot' in (doc or {}):   # 판·대기판: 제목 주인공 겹침 = 실패(slate는 합칠 후보 표시만)
         msgs += [m for _, m in rules.overlap_check(items)[0]]
     ok_sec, secs = rules.sector_check(items)
@@ -524,6 +579,9 @@ def assemble(draft, out_path):
 
 # ── 시험 ──
 def selftest():
+    global ASKS
+    import tempfile
+    keep_asks, ASKS = ASKS, tempfile.mkdtemp()   # 실제 지정 꼭지 파일이 시험에 섞이지 않게
     def card(i, score, axis, window=None, thr=None, conf=85):
         return {'event_id': f'cl:{i}', 'type': 'event', 'claim': f'사건 {i}', 'score': score, 'axis': axis, 'window': window, 'thr': thr or [], 'conf': conf}
     # 축 밖 2건짜리 가짜 입력 → 3건으로 고쳐짐
@@ -622,6 +680,21 @@ def selftest():
     hit = [x for x in sr['items'] if 'NVDA' in (x.get('syms') or []) or x.get('lead') == 'NVDA']
     assert hit and all([r['card'] for r in x['recall']] == ['old:1', 'old:2'] for x in hit), [x.get('recall') for x in hit]
     assert all(x.get('recall') == [] for x in sr['items'] if x not in hit and x.get('card'))
+    # 석스님 지정 꼭지: 총 건수·축 밖·조용한 선행 그대로, 그림자에는 없음, 빠지면 check 실패
+    ac = dict(card(90, 88, ['ai']), event_id='cl:ask', syms=['NVDA'], claim='엔비디아 10-Q 속 우려 점검')
+    json.dump({'cards': [ac], 'asks': [{'id': 'nvda-10q', 'card': 'cl:ask'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
+    for pool_ in (base + qs, base + [out_lp], cards[:4], []):
+        b0 = (slate(pool_, '2026-12-11', need_off=3, _inner=True), slate(pool_, '2026-12-11', need_off=3))
+        assert len(b0[0]['items']) == len(b0[1]['items']) and b0[1]['off_n'] >= 3, b0[1]['fixes']
+        assert [m for m in check(b0[0], 3)[1] if '지정 꼭지' not in m] == check(b0[1], 3)[1], (b0[1]['fixes'], check(b0[1], 3))   # 꼭지가 새 실패를 만들지 않음
+        assert [x for x in b0[1]['items'] if x.get('ask')] and [x['rank'] for x in b0[1]['items']] == list(range(1, len(b0[1]['items']) + 1))
+        assert 'cl:ask' not in b0[1]['shadow']['old'] + b0[1]['shadow']['new']
+        if any(x.get('quiet') or x.get('quiet_loose') for x in b0[0]['items'][:3]):
+            assert any(x.get('quiet') or x.get('quiet_loose') for x in b0[1]['items'][:3])
+    no = slate(base, '2026-12-11', need_off=3)
+    no['items'] = [x for x in no['items'] if not x.get('ask')]
+    assert any('지정 꼭지 빠짐' in m for m in check(no, 3)[1])
+    ASKS = keep_asks
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 
 
@@ -629,7 +702,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('slate'); p.add_argument('--date', required=True); p.add_argument('--root'); p.add_argument('--cards', nargs='*'); p.add_argument('--out'); p.add_argument('--min-off', type=int)
-    c = sub.add_parser('check'); c.add_argument('file'); c.add_argument('--min-off', type=int)
+    c = sub.add_parser('check'); c.add_argument('file'); c.add_argument('--min-off', type=int); c.add_argument('--date', help='판 날짜(지정 꼭지 검사 — 없으면 경로에서)')
     f = sub.add_parser('fringe'); f.add_argument('--date', required=True); f.add_argument('--root'); f.add_argument('--merged'); f.add_argument('--out')
     s = sub.add_parser('street'); s.add_argument('--date', required=True); s.add_argument('--root'); s.add_argument('--cards', nargs='*'); s.add_argument('--stance'); s.add_argument('--out')
     m = sub.add_parser('assemble'); m.add_argument('--draft', required=True); m.add_argument('--out', required=True)
@@ -641,7 +714,8 @@ def main():
         print(json.dumps(assemble(a.draft, a.out), ensure_ascii=False))
         return
     if a.cmd == 'check':
-        ok, msgs = check(_load(a.file, {}), a.min_off)
+        m = re.search(r'/(20\d\d-\d\d-\d\d)/', os.path.abspath(a.file))   # draft/<판>/·hold/<판>/
+        ok, msgs = check(_load(a.file, {}), a.min_off, a.date or (m and m[1]))
         print('통과' if ok else '실패: ' + ' / '.join(msgs))
         sys.exit(0 if ok else 1)
     root = triage.ledger_root(getattr(a, 'root', None))

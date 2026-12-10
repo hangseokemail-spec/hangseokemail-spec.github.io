@@ -117,6 +117,7 @@
 | `lead` | 선택(12/9) | 제목 주인공 티커 — 없으면 코드가 제목의 첫 회사 이름으로 정함(`rules.lead_of`). 한 판에 같은 주인공 둘 = 실패 |
 | `sector` | 선택(12/9) | 축 밖 섹터 `에너지·소비·헬스케어·금융·산업·정책·기타` — 없으면 코드가 글·회사 표·창문으로 정함 |
 | `follow` | 선택(12/9) | 지난 판 사건의 후속이면 true(또는 제목에 '후속') — 새 카드(새 사실)가 있을 때만 |
+| `ask` | 선택(12/10) | 석스님 지정 꼭지면 true(재료 `core/brief/asks/<판>.json` — `{ed,cards[],asks[{id,who,card,axis,titles,hot,concerns,editor}]}`, 만드는 코드 `core/radar/tenq_cards.py --ask`). 파일이 있는데 그 카드가 핫이슈에 없으면 `brief_select.py check` 실패 |
 | `by` | 선택 | 쓴 자리(`축-ai`·`창문-1`…) |
 | `research` | 선택 | 재조사 횟수(항목당 3회 상한) |
 
