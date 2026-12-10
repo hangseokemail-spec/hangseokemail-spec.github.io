@@ -18,7 +18,7 @@
   python3 core/reports/drive.py sheet-mark --ledger . <이름>...       # 시트에 적었다고 표시
   python3 core/reports/drive.py check                                # 연결·리포트함 목록 수만
 """
-import argparse, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
+import argparse, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 BOX_ID = os.environ.get('REPORT_BOX_ID', '1YnI5F9x7b4pO-HobYVKVgFnH6bPdyvWr')       # AI/경제 리포트함
@@ -289,7 +289,7 @@ def move_in_box(ledger, name, to, frm=''):
     return to + '/' + name
 
 
-def tidy_root(ledger, keep, picked=()):
+def tidy_root(ledger, keep, picked=(), deadline=None):
     """12/9 19:30 석스님: 리포트함 바로 아래에는 '앞으로 읽을 것(선별 통과·아직 안 고른 것)'만 남긴다.
     서버 작업이 올린 파일(장부에 있는 이름) 중 keep(대기열)에 없는 것 → 탈락 폴더로. 석스님이 직접 넣은 파일·해설 문서는 손대지 않는다."""
     ours = {r['name'] for r in read_rows(ledger) if r.get('name') and r.get('md5') and r.get('folder') in (None, '리포트함')}
@@ -301,6 +301,8 @@ def tidy_root(ledger, keep, picked=()):
     for name in root:
         if name in keep or name not in ours or '(해설)' in name:
             continue
+        if deadline and time.time() > deadline:   # 12/10: 정리는 다음 회차로(report-pick 시간 초과 막기)
+            print('리포트함 정리: 시간 상한 — 남은 것은 다음 회차'); break
         if move_in_box(ledger, name, PICK_DIR if name in picked else DROP_DIR):
             moved += 1
     return moved

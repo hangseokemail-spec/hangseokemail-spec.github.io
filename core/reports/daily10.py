@@ -41,6 +41,10 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NOW = dt.datetime.now(KST)
 TODAY = NOW.strftime('%Y-%m-%d')
 MIN_PAGES = int(os.environ.get('PICK_MIN_PAGES', '20'))
+T_START = time.time()
+# 12/10 렌즈 늦음(일감 20261210-1136): 12/9 21:40 회차가 드라이브 정리(옮기기 193건)에 45분을 다 써 시간 초과 → 고른 것·state를 못 적어
+# 그날 카드 0장 → 00:10 렌즈가 어제 논리를 넘김. 이제 고른 것은 드라이브 정리 전에 먼저 저장하고, 정리는 시작부터 TIDY_MIN분이 넘으면 다음 회차로 미룬다.
+TIDY_MIN = float(os.environ.get('PICK_TIDY_MIN', '30'))
 SCREEN_MAX = int(os.environ.get('PICK_SCREEN_MAX', '12'))   # 한 회 판정 상한(넘는 후보는 대기열에서 다음 회차)
 DEPTH_MIN = int(os.environ.get('PICK_DEPTH_MIN', '3'))      # 판정 깊이 1~5 중 이 값 미만은 고르지 않음(그래서 1~4편)
 US_MIN = int(os.environ.get('PICK_US_MIN', '16'))   # 앞 3쪽에 미국 말·티커 16번 이상(12/8 시험: 미국 비중 큰 리포트가 16~45)
@@ -606,9 +610,31 @@ def main():
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
             st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen', 'global', 'min_pages')}
+    def save(final):
+        cut = (NOW - dt.timedelta(days=SEEN_DAYS)).strftime('%Y-%m-%d')
+        st['seen'] = {k: v for k, v in st['seen'].items() if v.get('at', '') >= cut}
+        st['updated'] = dt.datetime.now(KST).isoformat(timespec='minutes')
+        jsave(os.path.join(D, 'state.json'), st)
+        rec = jload(day_p, {'date': TODAY, 'about': '그날 고른 리포트(20쪽↑·미국·글로벌, 최대 4편) — card.py가 카드를 만들고 lens.py가 논리 장부에 넣는다', 'picks': []})
+        rec['picks'] = done_today + out
+        rec['pool_left'] = len(st['pool'])
+        rec['done'] = True   # 4판: 문턱 때문에 4편이 안 돼도 그날은 끝(같은 날 다시 돌지 않음)
+        rec['tidy'] = 'done' if final else 'pending'
+        rec['updated'] = dt.datetime.now(KST).isoformat(timespec='minutes')
+        jsave(day_p, rec)
+        return rec
+
+    rec = save(False)   # 12/10: 드라이브 정리가 길어져 시간 초과가 나도 오늘 고른 것은 남게(카드·렌즈가 바로 따라 돎)
+    print(f"저장: 오늘 {len(rec['picks'])}편 — 드라이브 정리 전")
+
+    def late():
+        return (time.time() - T_START) / 60 > TIDY_MIN
+
     # 5판 드라이브 정리 — 리포트함 바로 아래 = 앞으로 읽을 것(대기열)만
     if box is not None:
         for k, c in st['pool'].items():   # 대기열은 리포트함 바로 아래에(석스님이 보고 직접 고를 수도)
+            if late():
+                print('드라이브: 시간 상한 — 대기열 올리기는 다음 회차'); break
             dn = str(c.get('drive') or '')
             if not dn or dn.startswith('dup:') or dn == 'None':
                 try:
@@ -618,6 +644,8 @@ def main():
                     print('대기열 올리기 실패', k, type(e).__name__)
         n_drop = 0
         for c in rejected:   # 떨어진 것은 '탈락' 폴더로(리포트함에 있던 것은 옮기고, 아니면 올림)
+            if late():
+                print('드라이브: 시간 상한 — 탈락 옮기기는 다음 회차'); break
             dn = str(c.get('drive') or '')
             try:
                 if dn and not dn.startswith('dup:') and dn != 'None' and '/' not in dn:
@@ -635,21 +663,12 @@ def main():
         for dp in glob.glob(os.path.join(D, '20*.json')):
             picked_names |= {str(r.get('drive')) for r in jload(dp, {}).get('picks', []) if r.get('drive') and '/' not in str(r.get('drive'))}
         picked_names |= {str(r.get('drive')) for r in out if r.get('drive')}
-        n_tidy = drive.tidy_root(a.ledger, keep, picked_names)
+        n_tidy = 0 if late() else drive.tidy_root(a.ledger, keep, picked_names, deadline=T_START + TIDY_MIN * 60)
         print(f'드라이브: 탈락 {n_drop}편 · 지난 것 정리(탈락으로) {n_tidy}편 · 리포트함에 남은 대기열 {len(keep)}편')
     for c in rejected:   # 서버 임시 원문 정리(드라이브에는 남김)
         if not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
             os.remove(c['path'])
-    cut = (NOW - dt.timedelta(days=SEEN_DAYS)).strftime('%Y-%m-%d')
-    st['seen'] = {k: v for k, v in st['seen'].items() if v.get('at', '') >= cut}
-    st['updated'] = NOW.isoformat(timespec='minutes')
-    jsave(os.path.join(D, 'state.json'), st)
-    rec = jload(day_p, {'date': TODAY, 'about': '그날 고른 리포트(20쪽↑·미국·글로벌, 최대 4편) — card.py가 카드를 만들고 lens.py가 논리 장부에 넣는다', 'picks': []})
-    rec['picks'] = done_today + out
-    rec['pool_left'] = len(st['pool'])
-    rec['done'] = True   # 4판: 문턱 때문에 4편이 안 돼도 그날은 끝(같은 날 다시 돌지 않음)
-    rec['updated'] = NOW.isoformat(timespec='minutes')
-    jsave(day_p, rec)
+    rec = save(True)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"오늘 {len(rec['picks'])}편 · 대기열 {len(st['pool'])}편" + (f" · 리포트함 {box.n}" if box is not None else ' · 드라이브 연결 없음'))
     if len(rec['picks']) < a.n:   # 4판: 문턱을 낮추지 않는다 — 좋은 것만 1~3편

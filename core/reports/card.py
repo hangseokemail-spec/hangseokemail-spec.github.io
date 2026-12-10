@@ -634,8 +634,9 @@ def main():
     ap.add_argument('--max', type=int, default=150)
     ap.add_argument('--b-n', type=int, default=25, help='밀린 리포트 중 계정 B가 맡을 앞쪽 편수')
     a = ap.parse_args()
-    if a.check:
-        sys.exit(0 if not todo_daily(a.ledger) else 1)
+    if a.check:   # 12/10: 최근 3일 고른 리포트 중 카드도 없고 계정 B로 넘기지도 않은 것이 있으면 1(돈다) — 날짜가 아니라 카드 유무로 본다
+        to_b = {x['id'] for x in jload(os.path.join(a.ledger, 'reports', 'cards', 'backlog.json'), {}).get('items', []) if x.get('handoff')}
+        sys.exit(0 if not [r for r in todo_daily(a.ledger) if r['id'] not in to_b] else 1)
     if a.daily:
         cmd_daily(a)
     elif a.export_backlog:

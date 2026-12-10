@@ -246,6 +246,21 @@ ROOT_REPO = 'hangseokemail-spec.github.io'
 BRIEF_START = '2026-12-08'
 
 
+def report_card_item():
+    """12/10 렌즈 늦음(일감 20261210-1136): 어제 고른 리포트(비공개 원장 reports/daily10/<어제>.json) 중 카드가 안 된 수.
+    0이 아니거나 어제 선정 기록이 없으면(report-pick 실패) bad — 렌즈가 어제 논리를 넘기기 전에 알아챈다. 제목은 쓰지 않고 수만."""
+    y = (dt.date.fromisoformat(D) - dt.timedelta(days=1)).isoformat()
+    day = raw('seoks-ledger', f'reports/daily10/{y}.json')
+    if day is None:
+        item('report_card', '리포트 카드(어제 고른 것)', '07:15', 'bad', f'reports/daily10/{y}.json 없음 — report-pick 실패·시간 초과?', None, None, sev='low', used_by='brief')
+        return
+    ids = [r.get('id') for r in day.get('picks', []) if r.get('id')]
+    cards = (raw('seoks-ledger', 'reports/cards/index.json') or {}).get('cards', {})
+    miss = [i for i in ids if i not in cards]
+    item('report_card', '리포트 카드(어제 고른 것)', '07:15', 'bad' if miss else 'ok',
+         f'{y} 고름 {len(ids)}편 · 카드 안 된 것 {len(miss)}편' + (' · 드라이브 정리 미룸' if day.get('tidy') == 'pending' else ''), None, None, sev='low', used_by='brief')
+
+
 def brief_items():
     # 석스 브리프 공개(화~토 08:30, 창간호 12/8만 마감 12:00 — core/brief/CONTRACT.md 5절)
     due = '12:00' if D == BRIEF_START else '08:30'
@@ -254,6 +269,7 @@ def brief_items():
     ln = raw(ROOT_REPO, 'core/brief/lens/latest.json') or {}
     item('brief_lens', '석스 브리프 Lens', '07:15', 'ok' if ln.get('date') == D else 'bad',
          f'lens/latest.json {ln.get("date")}' + (f' (넘김 {ln.get("carried_from")})' if ln.get('carried_from') else ''), None, None, sev='low', used_by='brief')
+    report_card_item()
     ok = hub.get('date') == D
     if not ok and NOW < at(due) + dt.timedelta(minutes=5):
         return   # 마감+5분 전에는 아직 안 나왔어도 문제로 치지 않음
