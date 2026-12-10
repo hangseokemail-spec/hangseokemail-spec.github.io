@@ -1,0 +1,70 @@
+{
+ "about": "리포트 작성자 명부(자동) — card.py가 카드마다 적고 daily10.py가 고를 때 가산(좋은 리포트 1편당 +0.4, 최대 +1.6). 12/9 19:34 석스님 \"결국 리포트의 품질은 누가 작성했는가야.. 그 이름들을 기억해두자\"",
+ "analysts": {
+  "조던잭슨|JP모건 자산운용": {
+   "name": "조던잭슨",
+   "org": "JP모건 자산운용",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-10",
+   "titles": [
+    {
+     "id": "20261209-e61ece",
+     "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+     "date": "2026-12-09",
+     "good": true
+    }
+   ],
+   "last": "2026-12-10"
+  },
+  "존맨리|JP모건 자산운용": {
+   "name": "존맨리",
+   "org": "JP모건 자산운용",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-10",
+   "titles": [
+    {
+     "id": "20261209-e61ece",
+     "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+     "date": "2026-12-09",
+     "good": true
+    }
+   ],
+   "last": "2026-12-10"
+  },
+  "미라판딧|JP모건 자산운용": {
+   "name": "미라판딧",
+   "org": "JP모건 자산운용",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-10",
+   "titles": [
+    {
+     "id": "20261209-e61ece",
+     "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+     "date": "2026-12-09",
+     "good": true
+    }
+   ],
+   "last": "2026-12-10"
+  },
+  "노블쿠퍼|JP모건 자산운용": {
+   "name": "노블쿠퍼",
+   "org": "JP모건 자산운용",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-10",
+   "titles": [
+    {
+     "id": "20261209-e61ece",
+     "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+     "date": "2026-12-09",
+     "good": true
+    }
+   ],
+   "last": "2026-12-10"
+  }
+ },
+ "updated": "2026-12-10T12:37+09:00"
+}

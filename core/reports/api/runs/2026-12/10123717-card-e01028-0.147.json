@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-10T12:37:17+09:00",
+ "app": "reports",
+ "service": "claude_api",
+ "job": "report-card",
+ "target": "20261113-e01028",
+ "usd": 0.1467,
+ "sec": 50,
+ "tokens_in": 37876,
+ "tokens_out": 7465,
+ "tokens": {
+  "in": 35945,
+  "out": 7465,
+  "cache_write": 0,
+  "cache_read": 1931
+ },
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}
