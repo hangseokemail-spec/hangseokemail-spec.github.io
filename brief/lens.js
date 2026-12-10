@@ -86,12 +86,50 @@
       ${nums}
     </article>`;
   }
+
+  // 7판(12/10 석스님 11:35 "적게, 깊게") — 묶음: 관련 리포트 2~4편 또는 상반된 둘을 한 편으로. ../core/brief/lens/bundle.json
+  // ① 무엇을 두고 갈리나 ② 쪽마다 전제 → 근거 숫자(그래서 무슨 뜻) → 결론 ③ 같은 숫자를 다르게 읽는 곳 ④ 우리 판단(확신) ⑤ 판가름 날 숫자·날짜 ⑥ 원문
+  function bnum(n) {
+    const v = `${esc(n.value)}${n.unit ? ' ' + esc(n.unit) : ''}`;
+    const src = `${esc(n.src || '')}${n.date ? ', ' + esc(n.date) : ''}${n.p ? ', p.' + esc(n.p) : ''}`;
+    return `<div class="bd-num"><span class="bd-what">${tx(n.what)}${n.period ? ` <small>(${esc(n.period)})</small>` : ''}</span><b class="num">${v}</b>
+      <span class="bd-src">${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${src}</a>` : src}</span></div>`;
+  }
+  function bside(s) {
+    return `<section class="bd-side"><h4>${tx(s.label)}<small>${esc(s.who || '')}</small></h4>
+      ${s.premise ? `<p class="bd-premise"><b>전제</b>${tx(s.premise)}</p>` : ''}
+      <ol class="bd-steps">${(s.steps || []).map(x => `<li>${x.num ? bnum(x.num) : ''}<p class="bd-so"><b>그래서</b>${tx(x.so)}</p></li>`).join('')}</ol>
+      ${s.conclusion ? `<p class="bd-concl"><b>결론</b>${tx(s.conclusion)}</p>` : ''}</section>`;
+  }
+  function bundleOne(b, i) {
+    const v = b.verdict || {};
+    const lab = k => String(((b.sides || [])[k] || {}).label || (k ? '둘째' : '첫째')).split(' — ')[0];
+    const cross = (b.cross || []).length ? `<h4 class="bd-h">같은 숫자, 다른 읽기</h4>${b.cross.map(c => `<div class="bd-cross"><p class="bd-on">${tx(c.on)}</p>
+      <div class="bd-two"><p><b>${esc(lab(0))}</b>${tx(c.a)}</p><p><b>${esc(lab(1))}</b>${tx(c.b)}</p></div>${c.note ? `<p class="bd-note">${tx(c.note)}</p>` : ''}</div>`).join('')}` : '';
+    const dec = (b.decides || []).length ? `<h4 class="bd-h">판가름 날 숫자와 날짜</h4><ul class="bd-dec">${b.decides.map(d => `<li><span class="bd-when">${esc(d.when || '')}</span><b>${tx(d.what)}</b>
+      <span class="bd-ab">${d.a ? `<i>${tx(d.a)}</i>` : ''}${d.b ? `<i>${tx(d.b)}</i>` : ''}</span></li>`).join('')}</ul>` : '';
+    const rep = (b.reports || []).length ? `<details class="bd-rep"><summary>원문 열기 · 리포트 ${b.reports.length}편</summary><ol>${b.reports.map(r =>
+      `<li>${esc(r.broker)}, ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">「${esc(r.title)}」</a>` : `「${esc(r.title)}」`}, ${esc(r.date)}${r.pages ? ' · ' + esc(r.pages) : ''}${r.file ? `<br><small>선정 리포트 폴더: ${esc(r.file)}</small>` : ''}</li>`).join('')}</ol></details>` : '';
+    return `<article data-g class="bd">
+      <header><span class="ln-no">${i + 1}</span><span class="bd-kind">${esc(b.kind || '')}</span></header>
+      <h3 class="bd-title">${tx(b.title)}</h3>
+      <p class="bd-issue">${tx(b.issue)}</p>
+      <div class="bd-sides">${(b.sides || []).map(bside).join('')}</div>
+      ${cross}
+      ${v.text ? `<div class="bd-verdict"><b>우리 판단</b>${v.confidence != null ? `<span class="bd-conf">확신 <b class="num">${esc(v.confidence)}</b>/100<span class="ln-bar"><i style="width:${Math.max(4, Math.min(100, +v.confidence || 0))}%"></i></span></span>` : ''}<p>${tx(v.text)}</p></div>` : ''}
+      ${dec}${rep}
+    </article>`;
+  }
   async function show(el) {
     let L = null, DP = null;
     try { const r = await fetch('../core/brief/lens/latest.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) L = await r.json(); } catch (e) {}
     try { const r = await fetch('../core/brief/lens/deep.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) DP = await r.json(); } catch (e) {}
+    let BD = null;
+    try { const r = await fetch('../core/brief/lens/bundle.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) BD = await r.json(); } catch (e) {}
+    const hasBd = BD && (BD.items || []).length;
+    if (hasBd) DP = null;   // 7판: 묶음이 있으면 옛 '오늘의 인뎁스'는 묶음으로 갈음
     const hasDeep = DP && (DP.items || []).length;
-    if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep) {
+    if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep && !hasBd) {
       el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
       return;
     }
@@ -119,13 +157,20 @@
     const stale = L.date && L.date < today, carried = L.carried_from && L.carried_from !== L.date;
     const ntc = stale ? `<p class="note" style="margin:4px 0 10px">아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.</p>`
       : carried ? `<p class="note" style="margin:4px 0 10px">새 리포트가 없어 논리는 ${md(L.carried_from)} 장부 그대로 — 오늘 판과 겹치지 않는 것만 골랐습니다.</p>` : '';
-    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>${ntc}
-      ${dp}
+    const bdOld = hasBd && BD.date && BD.date < today;
+    const bd = hasBd ? `<h2 class="sec">오늘의 묶음${BD.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small>` : ''}</h2>
+      <p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">${bdOld ? `오늘은 새 묶음 없음 — ${md(BD.date)} 묶음 다시 보기.` : '하루 한두 묶음만 — 같은 주제를 다룬 리포트, 또는 반대 결론을 낸 리포트를 나란히 놓고 논리와 근거를 끝까지 따라갑니다.'} 숫자는 리포트 원문에서 확인한 값만.</p>
+      ${BD.items.map(bundleOne).join('')}${BD.folder ? `<p class="note" style="font-size:12.5px">전문은 ${esc(BD.folder)}에.</p>` : ''}` : '';
+    const showOld = !hasBd;   // 7판: 묶음이 있으면 아래 논리·갈리는 해석은 접어 둔다(많은 게 좋은 게 아님)
+    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>${hasBd ? '' : ntc}
+      ${bd}${dp}
+      ${showOld ? '' : `<details class="bd-more"><summary>쌓아 온 논리 장부 보기(${(sorted || []).length + (L.conflicts || []).length}개)</summary>`}
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
       ${th ? `<h2 class="sec">논리</h2>${th}` : ''}
       ${cf ? `<h2 class="sec">갈리는 해석</h2>${cf}` : ''}
       ${timeline(sorted)}
       ${sd ? `<h2 class="sec">한 편만 말하는 것</h2><ul data-g class="ln-seeds">${sd}</ul>` : ''}
+      ${showOld ? '' : '</details>'}
       ${refList()}`;
     if (typeof gloss === 'function') gloss(el);
     // [n]을 누르면 접힌 참고문헌을 펼치고 그 줄로 — 주소(#lens)는 그대로 둔다(탭 이동 방지)

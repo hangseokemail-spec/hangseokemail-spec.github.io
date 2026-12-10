@@ -1237,3 +1237,38 @@ main{overflow-wrap:break-word}
 @media (max-width:640px){.ch-ddg text{font-size:17px}}
 @media (max-width:640px){.ch-two .ch-cards{grid-auto-rows:98px}.ch-two .ch-card{height:98px}.ch-two .ch-card .hd{flex-wrap:wrap;row-gap:0}
   .ch-two .ch-card .hd .ddv{flex-basis:100%;text-align:right;margin:-3px 0 -2px;font-size:11px;line-height:1.2}}
+/* Lens 7판 묶음(12/10 석스님 "적게, 깊게") — 긴 글 읽기, 아이패드 가로·PC는 두 쪽 나란히 */
+.bd{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:18px 20px;margin:14px 0 22px}
+.bd header{display:flex;align-items:center;gap:8px}
+.bd-kind{font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px;background:#e8eef0;color:var(--ink2)}
+.bd-title{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.45;letter-spacing:-.02em;margin:10px 0 8px;color:var(--ink)}
+.bd-issue{font-size:15.5px;line-height:1.8;color:var(--ink2);margin:0 0 14px}
+.bd-sides{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:1000px){.bd-sides{grid-template-columns:1fr 1fr}}
+.bd-side{border:1px solid var(--hair);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.bd-side h4{margin:0 0 8px;font-size:16px;font-weight:900;color:var(--ink)}.bd-side h4 small{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px}
+.bd-premise,.bd-concl,.bd-so{font-size:14.5px;line-height:1.75;margin:6px 0;color:var(--ink2)}
+.bd-premise b,.bd-concl b,.bd-so b{display:inline-block;font-size:12px;font-weight:800;margin-right:6px;color:var(--brass)}
+.bd-concl{border-top:1px dashed var(--hair);padding-top:8px;font-weight:600;color:var(--ink)}
+.bd-steps{list-style:none;counter-reset:st;margin:8px 0;padding:0}
+.bd-steps>li{counter-increment:st;position:relative;padding:0 0 10px 30px;margin:0 0 6px;border-left:2px solid var(--hair);margin-left:10px}
+.bd-steps>li:before{content:counter(st);position:absolute;left:-12px;top:0;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bd-steps>li:last-child{border-left-color:transparent}
+.bd-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:14px}
+.bd-num .num{font-size:17px;color:var(--ink)}.bd-what small{color:var(--mute)}
+.bd-src{flex-basis:100%;font-size:12px;color:var(--mute)}.bd-src a{color:var(--mute)}
+.bd-h{font-size:15px;font-weight:900;margin:18px 0 8px;color:var(--ink)}
+.bd-cross{border-left:3px solid var(--brass);padding:6px 12px;margin:8px 0}
+.bd-on{font-weight:800;margin:0 0 4px}
+.bd-two{display:grid;grid-template-columns:1fr;gap:6px}@media (min-width:1000px){.bd-two{grid-template-columns:1fr 1fr}}
+.bd-two p,.bd-note{font-size:14px;line-height:1.7;margin:2px 0;color:var(--ink2)}.bd-two b{font-size:12px;margin-right:6px;color:var(--mute)}
+.bd-note{color:var(--ink)}
+.bd-verdict{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:1px solid #ecd9a8}
+.bd-verdict>b{font-size:13px;font-weight:900;margin-right:10px}
+.bd-conf{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}.bd-conf .ln-bar{margin-left:4px}
+.bd-verdict p{margin:6px 0 0;font-size:15px;line-height:1.75}
+.bd-dec{list-style:none;padding:0;margin:0}.bd-dec li{padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.bd-when{display:inline-block;font-size:12px;font-weight:800;color:#245a87;margin-right:8px}
+.bd-ab{display:block;margin-top:3px}.bd-ab i{display:block;font-style:normal;color:var(--ink2);font-size:13.5px}
+.bd-rep{margin-top:14px;font-size:13px;color:var(--mute)}.bd-rep summary{cursor:pointer;font-weight:700}.bd-rep ol{padding-left:22px}.bd-rep a{color:var(--ink2)}
+.bd-more{margin:20px 0}.bd-more>summary{cursor:pointer;font-weight:800;color:var(--mute);font-size:14px}
