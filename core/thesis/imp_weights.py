@@ -6,7 +6,9 @@
 - 조용한 선행 글 1~3위 매일 최소 1건 규칙(quiet_top3_min)은 브리프 칸에만 있다.
 - 지표 M1~M9는 발행물별로 따로: core/thesis/brain_metrics/<날짜>.json = {"brief": {...}, "seokonomy": {...}} (metrics_doc).
 
-카드에 imp.I(importance.py compute가 씀)가 없으면 옛 순서(score+impact) 그대로 — 화면·지면 변화 0.
+적용일(apply_from — 브리프 12/10·석코노미 12/12) 전에는 옛 순서(score+impact) 그대로 — I는 그림자로만.
+적용일 뒤 I가 없는 카드는 그날 계산된 I 중앙값(없으면 50)으로 섞는다(fill — 12/10 검수 1: 옛 점수 최대 130 그대로면
+I 있는 카드(최대 100)를 밀어냄).
 설계 원본 core/council/2026-12-09-brain/final.md 3-1·9절 2번.
 """
 import json
@@ -85,9 +87,26 @@ def imp_of(card):
     return float(v) if isinstance(v, (int, float)) else None
 
 
-def blend(pub, old, I, date=None):
-    """old = score+파급력, I = 선점 중요도. I가 None이거나 apply_from 전이면 old 그대로(옛 순서 — I는 그림자로만)."""
-    if I is None or not applies(pub, date):
+I_FILL = 50.0   # 그날 계산된 I가 하나도 없을 때 채우는 값(검수 1)
+
+
+def fill_of(cards):
+    """그날 계산된 I 중앙값 — I 없는 카드를 섞을 때 쓴다(검수 1). 하나도 없으면 I_FILL."""
+    vs = sorted(v for v in (imp_of(c) for c in cards or []) if v is not None)
+    if not vs:
+        return I_FILL
+    n = len(vs)
+    return round(vs[n // 2] if n % 2 else (vs[n // 2 - 1] + vs[n // 2]) / 2, 3)
+
+
+def blend(pub, old, I, date=None, fill=None):
+    """old = score+파급력, I = 선점 중요도. apply_from 전이면 old 그대로(옛 순서 — I는 그림자로만).
+    적용 뒤 I가 None이면 fill(그날 I 중앙값 — fill_of)로 섞는다. fill도 None이면 old 그대로(옛 호출 호환)."""
+    if not applies(pub, date):
+        return old
+    if I is None:
+        I = fill
+    if I is None:
         return old
     w = load(pub)
     return round(w['impact'] * min(100.0, old) + w['preempt'] * I, 3)
@@ -122,8 +141,11 @@ def selftest():
     hi_impact, hi_pre = (90, 40), (50, 80)
     assert blend('brief', *hi_impact) == blend('brief', *hi_pre) == 65.0  # 일간지 5:5 — 둘이 같음
     assert blend('seokonomy', *hi_pre) > blend('seokonomy', *hi_impact)
-    assert blend('brief', 120, 80, date='2026-12-10') == 120    # 적용 전날 — 옛 순서
-    assert blend('brief', 120, 80, date='2026-12-11') == 90.0
+    assert blend('brief', 120, 80, date='2026-12-09') == 120    # 적용 전날(브리프 적용 12/10) — 옛 순서
+    assert blend('brief', 120, 80, date='2026-12-10') == 90.0
+    assert blend('brief', 120, None, date='2026-12-10', fill=40) == 70.0   # I 없음 → 그날 중앙값으로 섞음(검수 1)
+    assert blend('brief', 120, None, date='2026-12-09', fill=40) == 120   # 적용 전엔 채우지 않음
+    assert fill_of([{'imp': {'I': 30}}, {'imp': {'I': 70}}, {}]) == 50.0 and fill_of([{}]) == I_FILL and fill_of([{'imp': {'I': 10}}]) == 10
     assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
     global FALLBACK
     _fb = FALLBACK

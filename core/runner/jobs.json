@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-10 11:55 KST",
+ "updated": "2026-12-10 20:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -11221,6 +11221,40 @@
    ]
   },
   {
+   "name": "brain-imp",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "priority": 7,
+   "cron": [
+    "42 5 * * 2-6",
+    "47 5 * * 2-6"
+   ],
+   "late_ok_min": 5,
+   "nice": 5,
+   "mem_mb": 150,
+   "mem_src": "추정(그날 am 카드 수십~백여 장 × 시세 풀 축 ETF·사건 장부 33일·카드 이력 14일 — brain-preempt와 같은 읽기)",
+   "timeout_min": 4,
+   "skip_if": "test ! -s \"digest/day/$(TZ=Asia/Seoul date +%F)/am.json\"",
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$PWD\" python3 \"$RUNNER_TMP/hub/core/brief/tools/importance.py\" compute --date $(TZ=Asia/Seoul date +%F) --kinds am"
+   ],
+   "commit": {
+    "paths": [
+     "digest/day"
+    ],
+    "message": "선행·선점 중요도 I {kst_date} {kst_hm}(서버 brain-imp)"
+   },
+   "where_why": "I는 시세 풀·사건 장부·카드 이력이 있어야 맞게 나옴 — 클라우드 의미 쓰기 세션의 server_ctx는 그 셋이 없어 P_crowd=N=1, P_price·X 빠짐(12/10 같은 카드 클라우드 52.2 vs 서버 37.7). 코드만(토큰 0)",
+   "note": "12/10 뇌 로직 검수 1차 2번(일감 20261210-1945, API 실행기): 의미 쓰기 세션이 05:38까지 올린 day/<날짜>/am.json을 받아 importance.py compute(판 날짜 06:00에서 자른 sel_ctx)로 day/<날짜>/imp.json을 씀 → 05:4x slate(brief_select attach_imp)가 붙임. 05:47은 am.json이 늦을 때 한 번 더(같은 값). slate는 imp.json이 없으면 05:49까지 장부를 당겨 기다리고, 그래도 없거나 클라우드면 계산하지 않고 그날 I 중앙값으로 섞음."
+  },
+  {
    "name": "brain-recall",
    "lane": "main",
    "repo": "seoks-ledger",
@@ -11323,8 +11357,8 @@
     }
    ],
    "cmd": [
-    "python3 core/thesis/brain_metrics.py daily --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/thesis/brain_metrics.py guard --ledger \"$RUNNER_TMP/ledger\""
+    "D=$(TZ=Asia/Seoul date -d '-12 hour' +%F); python3 core/thesis/brain_metrics.py daily --ledger \"$RUNNER_TMP/ledger\" --date $D",
+    "D=$(TZ=Asia/Seoul date -d '-12 hour' +%F); python3 core/thesis/brain_metrics.py guard --ledger \"$RUNNER_TMP/ledger\" --date $D"
    ],
    "commit": {
     "paths": [

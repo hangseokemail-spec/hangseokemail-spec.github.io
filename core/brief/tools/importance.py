@@ -17,6 +17,7 @@
 """
 import argparse
 import datetime as dt
+import glob
 import json
 import math
 import os
@@ -260,6 +261,19 @@ def server_ctx(date):
     return Ctx(date, closes=closes, news=news, eps=eps, history=history, series=series)
 
 
+def server_ready():
+    """시세 풀·사건 장부가 있는 곳(서버)인가. 없으면(클라우드 세션) P_crowd·N이 1로, P_price·X가 빠져 I가 틀린다
+    (12/10 같은 카드 클라우드 52.2 vs 서버 37.7 — 검수 2). 거짓이면 I를 계산하지 않고 비운다(그날 중앙값으로 섞임)."""
+    if DATA not in sys.path:
+        sys.path.insert(0, DATA)
+    try:
+        import prices
+        import ledger
+        return bool(prices.pool_dir()) and bool(glob.glob(os.path.join(ledger.root(), 'events', '*.jsonl')))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 # ── 항목별 ──
 def _sign(c):
     st = c.get('stance')
@@ -491,9 +505,14 @@ def Q_term(c, roots):
 
 
 def R_term(c, lines):
+    """'깨짐 지표 직접'만 1.0 — hits 중 dir '-'(깨짐 쪽)이거나 논리 줄(lines.json lines[].from·to) 지표에 바로 닿은 hit.
+    그 밖의 hits는 0.7(12/10 검수 12 — 어느 지표든 hits만 있으면 1.0이던 것)."""
     hits = [h for h in c.get('hits') or [] if isinstance(h, dict)]
-    if hits:
+    line_ind = {x for ln in (lines.get('lines') or []) if isinstance(ln, dict) for x in (ln.get('from'), ln.get('to')) if isinstance(x, str)}
+    if any(h.get('dir') == '-' or h.get('to') in line_ind for h in hits):
         return 1.0
+    if hits:
+        return 0.7
     line_thr = set()
     for fid, fr in (lines.get('frames') or {}).items():
         line_thr.update(x for x in (fr.get('thr') or []) if isinstance(x, str))
@@ -656,13 +675,15 @@ SEL_HM = '06:00'   # 판 날짜 선정 시각(KST) — 그날 점수는 이 시�
 
 
 def _last_close(cut):
-    """선정 시각에 이미 끝난 마지막 미국 마감 날짜 — 뉴욕 16:00 전이면 전날."""
+    """선정 시각보다 엄격히 앞서 끝난 마지막 미국 마감 날짜 — 뉴욕 16:00 정각까지는 전날(12/10 검수 5: 겨울 06:00 KST =
+    16:00 EST 정각이라 막 끝난 마감이 풀에 아직 없는데 들어가던 것)."""
     try:
         from zoneinfo import ZoneInfo
         ny = cut.astimezone(ZoneInfo('America/New_York'))
     except Exception:  # noqa: BLE001
         ny = cut.astimezone(dt.timezone(dt.timedelta(hours=-5)))
-    return (ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)).isoformat()
+    after = (ny.hour, ny.minute, ny.second, ny.microsecond) > (16, 0, 0, 0)
+    return (ny.date() if after else ny.date() - dt.timedelta(days=1)).isoformat()
 
 
 def sel_ctx(date, hm=None, base=None, cut_day=None):
@@ -697,11 +718,13 @@ def sel_ctx(date, hm=None, base=None, cut_day=None):
 
 
 def compute_sel(date, am, pm):
-    """am 카드는 그날 06:00, pm 카드는 다음 날 06:00(다음 판 선정)에서 자른 맥락으로 — 늦게·소급으로 돌려도 같은 값(12/9 GPT 검토)."""
+    """am·pm 카드 모두 그 판 날짜(date) 06:00에서 자른 맥락으로 — 늦게·소급으로 돌려도 같은 값(12/9 GPT 검토).
+    pm을 다음 날 06:00에서 자르면 하루 미래가 열려 같은 날 am과 잣대가 달랐다(12/10 검수 10). 비상 감시(brain_metrics c1)도 이 잣대."""
     base = server_ctx(date)
-    imp = compute(sel_ctx(date, base=base), am) if am else {}
+    ctx = sel_ctx(date, base=base)
+    imp = compute(ctx, am) if am else {}
     if pm:
-        imp.update(compute(sel_ctx(date, base=base, cut_day=(_ld(date) + dt.timedelta(days=1)).isoformat()), pm))
+        imp.update(compute(ctx, pm))
     return imp
 
 
@@ -972,6 +995,15 @@ def cmd_preempt(since, until, root=None):
             if not imp or (doc.get('backfill') and doc.get('cut') != SEL_HM):   # 소급(옛 백필은 자르지 않은 맥락이었으니 다시)
                 imp = compute_sel(day, kk['am'], kk['pm'])   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
                 merge_day(day, root, imp, backfill=True, cut=SEL_HM)
+            else:   # 일부만 있으면 빠진 카드만 같은 잣대로 메움 — 나머지가 영영 I 없이 남던 것(12/10 검수 7)
+                has = lambda c: (imp.get(card_key(c)) or imp.get(c.get('event_id')) or {}).get('I') is not None
+                ma = [c for c in kk['am'] if isinstance(c, dict) and card_key(c) and not has(c)]
+                mp = [c for c in kk['pm'] if isinstance(c, dict) and card_key(c) and not has(c)]
+                if ma or mp:
+                    add = {k: v for k, v in compute_sel(day, ma, mp).items() if v.get('I') is not None}
+                    if add:
+                        imp = dict(imp, **add)
+                        merge_day(day, root, add)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)
     recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until)

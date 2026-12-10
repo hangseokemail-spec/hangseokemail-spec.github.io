@@ -38,6 +38,7 @@ import imp_weights  # noqa: E402 — 12/9 16:52 뇌 로직 순서 섞기(브리�
 import importance  # noqa: E402 — 뇌 로직 선행·선점 중요도 I(final.md 3-1)
 _ED = [None]   # slate가 도는 판 날짜 — imp_weights.apply_from(12/11) 전엔 옛 순서
 _MODE = ['auto']   # 그림자 계산용: old(옛 순서·구제 없음) · new(새 순서·구제) · auto(날짜대로)
+_FILL = [None]     # 그날 계산된 I 중앙값 — I 없는 카드도 이 값으로 섞음(12/10 검수 1, imp_weights.fill_of)
 
 AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
@@ -141,12 +142,13 @@ def _quiet(c, strict=True):
 
 def _rank(c):
     """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'.
-    카드에 imp.I(importance.py compute)가 있으면 브리프 무게로 섞음: 0.5·min(100, score+파급력) + 0.5·I
-    (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님). 없으면 옛 순서 그대로."""
+    적용일 뒤에는 브리프 무게로 섞음: 0.5·min(100, score+파급력) + 0.5·I (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님).
+    I가 없는 카드는 그날 계산된 I 중앙값(_FILL, 없으면 50)으로 섞는다 — 옛 점수(최대 130) 그대로 두면 I 있는 카드(최대 100)를
+    밀어내던 것(12/10 검수 1). 적용일 전·old 모드는 옛 순서 그대로."""
     old = (c.get('score') or 0) + rules.impact(c)
     if _MODE[0] == 'old':
         return old
-    return imp_weights.blend('brief', old, imp_weights.imp_of(c), date=None if _MODE[0] == 'new' else _ED[0])
+    return imp_weights.blend('brief', old, imp_weights.imp_of(c), date=None if _MODE[0] == 'new' else _ED[0], fill=_FILL[0])
 
 
 def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
@@ -251,6 +253,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='au
 
 def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     _ED[0] = date
+    _FILL[0] = imp_weights.fill_of(cards)   # 그날(오늘 소화 카드) 계산된 I 중앙값 — 검수 1
     need_off = min_off() if need_off is None else need_off
     ask_cards, asks = load_asks(date)
     if asks:   # 소화 장부로도 들어온 지정 카드는 일반 후보에서 뺀다 — 그림자(옛·새 순서)에 섞이지 않고, 늘 asks 파일의 최신 카드로 한 번만
@@ -355,7 +358,12 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
 
 def rescue(pick, cands, fixes):
     """선점 구제(final.md 3-1·9절 1) — L≥0.6·P≥0.6·I≥70 카드를 하루 3건까지 최하위 자리와 바꾸고, 1~3위에 조용한 선행 글이 최소 1건.
-    축 밖 자리는 축 밖 카드로만 바꿔 축 밖 건수·섹터 규칙을 건드리지 않는다. 건수는 그대로."""
+    축 밖 자리는 축 밖 카드로만 바꿔 축 밖 건수·섹터 규칙을 건드리지 않는다. 건수는 그대로.
+    바꾸기 전 rules.sector_check가 참이었으면 바꾼 뒤에도 참일 때만 바꾼다('기타' 섹터로 서로 다른 섹터 3개가 깨지던 것 — 12/10 검수 3).
+    1~3위 최소 건수는 imp_weights.json brief.quiet_top3_min(0이면 끌어올리지 않음 — 검수 13)."""
+    def keeps_sector(j, new):
+        was = rules.sector_check(pick)[0]
+        return not was or rules.sector_check([new if k == j else x for k, x in enumerate(pick)])[0]
     have = {s['card'] for s in pick if s.get('card')}
     pool = sorted([c for c in cands if c.get('event_id') not in have and _quiet(c)], key=lambda c: -c['imp']['I'])
     done, seen = 0, set()
@@ -373,15 +381,19 @@ def rescue(pick, cands, fixes):
             others = {x.get('sector') for k, x in enumerate(pick) if x['off_axis'] and k != j}
             if new['sector'] != pick[j].get('sector') and new['sector'] in others:
                 continue
+        if not keeps_sector(j, new):
+            continue
         fixes.append({'out': pick[j]['card'], 'in': c['event_id'], 'why': '선점 구제'})
         pick[j] = new
         done += 1
     pick.sort(key=lambda s: (s['why'] in ('창문 메모', '카드 모자람 — 창문 메모'), -(s.get('rank_score') or s['score'] or 0)))
-    if any(s.get('quiet') for s in pick[:3]):
+    if int(imp_weights.load('brief').get('quiet_top3_min') or 0) < 1:
         return pick
-    qi = [i for i, s in enumerate(pick) if s.get('quiet')]
+    if any(s.get('quiet') or s.get('quiet_loose') for s in pick[:3]):   # L·P만 맞는 글이 이미 1~3위면 그대로(1위가 3위로 내려가던 것 — 검수 9)
+        return pick
+    qi = [i for i, s in enumerate(pick) if i >= 3 and s.get('quiet')]
     if not qi:   # 엄격 문턱(I≥70)을 넘는 글이 없으면 L·P만 맞는 가장 높은 I 한 건 — 매일 최소 1건
-        qi = [i for i, s in enumerate(pick) if s.get('card') and s.get('quiet_loose')]
+        qi = [i for i, s in enumerate(pick) if i >= 3 and s.get('card') and s.get('quiet_loose')]
     if not qi:   # 판 안에도 없으면 후보에서 L·P 맞는 가장 높은 I 한 건을 최하위 같은 종류 자리와 바꿔 넣음
         have = {s['card'] for s in pick if s.get('card')}
         lp = sorted([c for c in cands if c.get('event_id') not in have and _quiet(c, False)], key=lambda c: -c['imp']['I'])
@@ -395,6 +407,8 @@ def rescue(pick, cands, fixes):
                 others = {x.get('sector') for k, x in enumerate(pick) if x['off_axis'] and k != j}
                 if new['sector'] != pick[j].get('sector') and new['sector'] in others:
                     continue
+            if not keeps_sector(j, new):
+                continue
             fixes.append({'out': pick[j]['card'], 'in': c['event_id'], 'why': '선점 구제(L·P) — 1~3위 최소 1건'})
             pick[j] = new
             qi = [j]
@@ -425,16 +439,28 @@ def shadows(cards, uniq, pick, date, need_off, recent, ledger_threads):
 
 
 def attach_imp(root, date, cards, recent=()):
-    """오늘 카드: imp.json(importance compute)을 붙이고 빠진 카드만 오늘 맥락으로 계산해 오늘 imp.json에 덧붙임(다른 칸은 보존).
-    지난 카드(recent): 그 날짜들의 imp.json에서 읽어 붙이기만(오늘 맥락으로 다시 계산하지 않음 — 뒤 정보 섞임 방지). 실패하면 옛 순서."""
+    """오늘 카드: imp.json(서버 brain-imp 05:42가 서버 자료·sel_ctx로 씀)을 붙인다. 빠진 카드는 서버(시세 풀·사건 장부가 있는 곳)에서만
+    판 날짜 06:00에서 자른 맥락(sel_ctx)으로 계산해 오늘 imp.json에 덧붙이고(다른 칸 보존), 클라우드 세션에서는 계산하지 않고
+    비운다 — 그날 I 중앙값으로 섞인다(12/10 검수 1·2: 클라우드 server_ctx는 풀·장부가 없어 I가 틀림).
+    지난 카드(recent): 그 날짜들의 imp.json에서 읽어 붙이고, 거기도 없으면 서버에서만 이 판 날짜로 자른 맥락으로 계산해
+    메모리에만 붙인다(지난 날 imp.json엔 쓰지 않음 — 검수 1). 실패하면 옛 붙임 그대로."""
     try:
+        ready = bool(root) and importance.server_ready()
+        ctx = [None]
+
+        def sel():
+            if ctx[0] is None:
+                ctx[0] = importance.sel_ctx(date)
+            return ctx[0]
         imp = importance.load_day(date, root)
         miss = [c for c in cards if isinstance(c, dict) and importance.card_key(c)
                 and importance.card_key(c) not in imp and c.get('event_id') not in imp]
-        if miss and root:
-            new = importance.compute(importance.server_ctx(date), miss)
+        if miss and ready:
+            new = importance.compute(sel(), miss)
             imp.update(new)
             importance.merge_day(date, root, new)
+        elif miss:
+            print(f'imp 빠진 카드 {len(miss)}장 — 시세 풀·사건 장부가 없는 곳이라 계산하지 않음(그날 I 중앙값으로 섞임)', file=sys.stderr)
         importance.attach(cards, imp)
         if recent:
             past = {}
@@ -442,9 +468,40 @@ def attach_imp(root, date, cards, recent=()):
             for i in range(1, 4):
                 past.update(importance.load_day((d0 - dt.timedelta(days=i)).isoformat(), root))
             importance.attach(list(recent), past)
+            rmiss = [c for c in recent if isinstance(c, dict) and importance.card_key(c) and imp_weights.imp_of(c) is None]
+            if rmiss and ready:
+                importance.attach(rmiss, importance.compute(sel(), rmiss))
     except Exception as e:  # noqa: BLE001
         print(f'imp 붙이기 실패(옛 순서로): {e}', file=sys.stderr)
     return cards
+
+
+IMP_WAIT_HM = (5, 49)   # 서버 brain-imp 05:42·05:47 뒤 — slate는 이 시각까지 imp.json을 기다린다(12/10 검수 2)
+
+
+def wait_imp(root, date, now=None, sleep=30):
+    """실전(판 날짜 = 오늘 KST)인데 day/<날짜>/imp.json이 아직 없으면 장부를 당기며 05:49까지 기다린다. 그 뒤면 한 번만 당김.
+    끝내 없으면 그대로 간다 — attach_imp가 서버면 계산, 클라우드면 비우고 그날 중앙값으로 섞음. → 찾았나(bool)"""
+    import subprocess
+    import time
+    p = importance.day_path(date, root)
+    if not root or os.path.exists(p):
+        return bool(root) and os.path.exists(p)
+    n = now or dt.datetime.now(importance.KST)
+    if n.date().isoformat() != date or not os.path.isdir(os.path.join(root, '.git')):
+        return False
+    end = n.replace(hour=IMP_WAIT_HM[0], minute=IMP_WAIT_HM[1], second=0, microsecond=0)
+    while True:
+        try:
+            subprocess.run(['git', '-C', root, 'pull', '-q', '--ff-only'], timeout=60, capture_output=True)
+        except Exception:  # noqa: BLE001
+            pass
+        if os.path.exists(p):
+            return True
+        if dt.datetime.now(importance.KST) >= end:
+            print(f'imp.json 없음({date}) — 서버 brain-imp 결과를 못 받음, 그날 중앙값으로 섞음', file=sys.stderr)
+            return False
+        time.sleep(sleep)
 
 
 def attach_recall(root, date, items, recs=None):
@@ -659,6 +716,23 @@ def selftest():
     assert s8['items'][2]['card'] == 'cl:70', [(x['card'], x['why']) for x in s8['items']]
     sh = s7['shadow']
     assert 'cl:63' not in sh['old'] and 'cl:63' in sh['new'] and len(sh['old']) == len(sh['new'])
+    # 12/10 검수 1: I 없는 카드는 그날 I 중앙값으로 섞음 — 옛 점수(최대 130) 그대로 1위를 차지하지 않음
+    noI = card(80, 99, ['semi'])
+    s9 = slate([imp(card(i, 60, ['ai']), 90) for i in range(8)] + [noI] + base[8:], '2026-12-11', need_off=3)
+    x9 = next(x for x in s9['items'] if x['card'] == 'cl:80')
+    assert x9['rank_score'] == imp_weights.blend('brief', 99 + rules.impact(noI), None, date='2026-12-11', fill=90) <= 100, x9['rank_score']
+    assert s9['items'][0]['card'] != 'cl:80' or x9['rank_score'] >= max(x['rank_score'] for x in s9['items'] if x['card'] != 'cl:80')
+    old9 = slate([imp(card(i, 60, ['ai']), 90) for i in range(8)] + [noI] + base[8:], '2026-12-09', need_off=3)   # 적용 전 — 옛 점수 그대로
+    assert next(x for x in old9['items'] if x['card'] == 'cl:80')['rank_score'] == 99 + rules.impact(noI)
+    # 검수 3: 선점 구제가 '기타' 섹터 카드를 넣어 축 밖 서로 다른 섹터 3개를 깨지 않음
+    q_etc = imp(card(81, 5, [], 'china'), 85, 0.8, 0.8)
+    s10 = slate(base + [q_etc], '2026-12-11', need_off=3)
+    assert rules.sector_check(s10['items'])[0] and 'cl:81' not in [x['card'] for x in s10['items']], [(x['card'], x.get('sector')) for x in s10['items']]
+    # 검수 9: L·P만 맞는 글이 이미 1위면 3위로 끌어내리지 않음
+    top_loose = imp(card(82, 99, ['semi']), 55, 0.7, 0.7)
+    s11 = slate([top_loose] + base, '2026-12-11', need_off=3)
+    assert s11['items'][0]['card'] == 'cl:82', [(x['card'], x['why']) for x in s11['items'][:4]]
+    assert not any(f.get('move') for f in s11['fixes']), s11['fixes']
     # 변방 5: 축 밖·출처·창문 다양하게, 상위 3 출처 밖
     low = [{'id': f'x{i}', 'axis': ax, 'rank': '하', 'src': 'tg', 'ch': ch, 'dup': 1, 'views': 100 - i, 'title': f't{i}'}
            for i, (ax, ch) in enumerate([('bio', '큰방'), ('bio', '큰방'), ('china', '큰방'), ('geo', '둘방'), ('geo', '둘방'), ('energy', '셋방'),
@@ -771,6 +845,7 @@ def main():
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
         if not _rh:
+            wait_imp(root, a.date)
             attach_imp(root, a.date, cards, recent)
         out = slate(cards, a.date, a.min_off, recent, led)
         if not _rh and (imp_weights.applies('brief', a.date) or os.environ.get('BRAIN_FORCE')):   # 12/11 전엔 붙이지 않음(지면 재료 그대로)

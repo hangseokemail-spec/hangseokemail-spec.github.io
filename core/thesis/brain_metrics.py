@@ -11,7 +11,7 @@
 지표 칸(발행물별 'brief'·'seokonomy', 틀은 imp_weights.metrics_doc): M값은 {'new','old',…,'pass'} 또는 None, 못 잰 까닭은 'why'{M: 까닭}.
 - 공개 허브에는 숫자만 쓴다(카드 id·종목·원문 없음). 재료는 비공개 장부(L/digest/day/<날짜>/imp.json의 shadow, L/digest/preempt.jsonl).
 - 비상 전환(core/thesis/brain_fallback.json on)은 imp_weights.applies()를 거짓으로 만들어 brief_select·triage·week·lines가 옛 방식으로 돈다.
-  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/11) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
+  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/10 — imp_weights.json apply_from) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
 - 어느 조건을 전환에 쓰는지는 core/thesis/brain_guard.json armed(전략실이 고침). 기본: 1차 원천 비중(3c)만 감시(정의가 설계에 없어 리허설 기준값 확인 뒤 켬).
 """
 import argparse
@@ -32,7 +32,7 @@ import imp_weights  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 VER = 'brain-metrics-2026-12-09.1'
-FREEZE_FROM = '2026-12-11'          # 지표 누적 시작(브리프 새 순서 첫날)
+FREEZE_FROM = '2026-12-10'          # 지표 누적 시작(브리프 새 순서 첫날 — imp_weights.json apply_from brief 12/10, 검수 13)
 HOT_MIN, HOT_MAX = 7, 12
 LEN_TOL = 0.10                      # 분량 ±10%
 LEN_BASE_N = 10                     # 분량 기준선 최소 판 수(동결 전 4주가 목표, 모자라면 '못 잼')
@@ -412,7 +412,9 @@ def c1_leak(P, date, ed):
     imp = ((_load(P.day(date, 'imp.json'), {}) or {}).get('cards')) or {}
     try:
         import importance
-        ctx = importance.server_ctx(date)
+        # 저장 I(서버 brain-imp·cmd_compute — 판 날짜 06:00에서 자른 sel_ctx)와 같은 잣대로 다시 계산한다. 23:55 server_ctx로
+        # 다시 재면 선정 뒤 마감·보도가 들어가 늘 어긋나 오탐 → 옛 순서로 넘어가던 것(12/10 검수 5)
+        ctx = importance.sel_ctx(date)
         for cid in ids:
             c, x = cards.get(cid), imp.get(cid)
             if not c or not x or x.get('I') is None or x.get('backfill'):
@@ -724,7 +726,7 @@ def selftest():
         P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=2))
         g = guard(P, '2026-12-09')
         assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
-        assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown'
+        assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown', {k: g['conds'][k] for k in ('1', '4b')}
         # 하루 지표 — 장부 없으면 M1 등은 null+까닭, M5는 m5.json, M9 건수
         _save(os.path.join(root, 'core', 'thesis', 'memory', 'm5.json'), {'adopted_p_shadow_0.09': {'mean': 0.09}, 'old_gate_NW_1sigma': {'pass': 0.625}, 'at': '2026-12-09'})
         doc = daily(Paths(hub=root, now=now), '2026-12-11')
@@ -742,8 +744,17 @@ def selftest():
         assert 'a' not in json.dumps(doc['brief']['M1']).replace('"', ' ').split(), '공개 지표에 카드 id 금지'
     finally:
         shutil.rmtree(root, ignore_errors=True)
+    assert default_date(dt.datetime(2026, 12, 10, 23, 55, tzinfo=KST)) == '2026-12-10'
+    assert default_date(dt.datetime(2026, 12, 11, 0, 40, tzinfo=KST)) == '2026-12-10'   # 자정 넘겨 돌아도 그 판(검수 4)
     assert _weekday_hours(dt.datetime(2026, 12, 11, 20, tzinfo=KST), dt.datetime(2026, 12, 14, 20, tzinfo=KST)) == 24.0   # 금 20시~월 20시 = 평일 24시간
     print('brain_metrics selftest 통과 — 비상 모의 9칸(평소 포함) 전부 잡고 옛 순서로 전환')
+
+
+def default_date(now=None):
+    """--date가 없을 때 볼 판 날짜 — 낮 12시 전이면 전날. jobs 23:55 잡이 늦게 돌아 자정을 넘기면 다음 날을 봐서
+    그 판이 비상 감시를 한 번도 안 거치던 것(12/10 검수 4)."""
+    n = now or dt.datetime.now(KST)
+    return (n.date() - dt.timedelta(days=1) if n.hour < 12 else n.date()).isoformat()
 
 
 def main():
@@ -761,7 +772,7 @@ def main():
     if a.cmd == 'simulate':
         ok, _ = simulate()
         sys.exit(0 if ok else 1)
-    date = a.date or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    date = a.date or default_date()
     P = Paths(ledger=a.ledger)
     if a.cmd == 'daily':
         doc = daily(P, date)

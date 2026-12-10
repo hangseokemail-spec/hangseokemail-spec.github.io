@@ -386,8 +386,10 @@ def rank_shadow(ledger, ds, top=10):
         except Exception:  # noqa: BLE001
             return float(c.get('score') or 0)
 
+    fill = imp_weights.fill_of(cards)   # 그 주 계산된 I 중앙값 — I 없는 카드가 옛 점수 그대로 앞서지 않게(12/10 검수 1)
+
     def new(c):
-        return imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None)   # date=None — 적용일과 상관없이 그림자 셈
+        return imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None, fill=fill)   # date=None — 적용일과 상관없이 그림자 셈
     a = [c['event_id'] for c in sorted(cards, key=lambda c: (-new(c), c['event_id']))]
     b = [c['event_id'] for c in sorted(cards, key=lambda c: (-old(c), c['event_id']))]
     w = imp_weights.load('seokonomy')
@@ -531,7 +533,11 @@ def selftest():
     assert set(tables['rank_shadow']) == {'cards', 'scored', 'same_top10', 'applied'} and 'card:' not in json.dumps(tables['rank_shadow'])
     jsave(os.path.join(d, 'imp.json'), {'cards': {'news:x': {'I': 99.0}}})
     rs2 = rank_shadow(L, [dt.date(2026, 12, 10)])
-    assert rs2['scored'] == 1 and rs2['new_top'][0] == 'news:x', rs2           # I 높은 카드가 30:70 순위에서 앞으로
+    # 검수 1: I 없는 두 장은 그 주 중앙값(=99)으로 섞임 — 옛 점수 그대로 앞서지 않고 같은 I에서 옛 점수 순
+    assert rs2['scored'] == 1 and rs2['new_top'] == rs2['old_top'], rs2
+    jsave(os.path.join(d, 'imp.json'), {'cards': {'news:x': {'I': 99.0}, 'card:report:a': {'I': 10.0}, 'card:report:b': {'I': 10.0}}})
+    rs2 = rank_shadow(L, [dt.date(2026, 12, 10)])
+    assert rs2['scored'] == 3 and rs2['new_top'][0] == 'news:x', rs2           # I 높은 카드가 30:70 순위에서 앞으로
     print('week selftest 통과 —', L)
 
 
