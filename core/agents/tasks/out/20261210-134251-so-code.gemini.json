@@ -1,0 +1,85 @@
+{
+ "id": "20261210-134251-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-134251-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-10T13:48:33+09:00",
+ "finished": "2026-12-10T13:55:18+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "5가지 방아쇠 흐름과 비공개 장부 분리 구조는 간결하나, 표결 상태 토글(ping-pong)·음수 EPS 부호 반전·초안 파일의 확정 약정 덮어쓰기·파일명 파싱 예외 등 실제 운영에서 오작동하거나 알림이 누락·중복될 경계 조건이 여럿 있어 보완이 필요합니다.",
+  "items": [
+   {
+    "where": "core/wealth/triggers.py 198-216줄 (run — ⑤ 표결 결과)",
+    "issue": "1) 진입 조건(n_not >= 2)과 해제 조건(mean < 40)이 상호 배타적이지 않아, 3인 확률이 [55, 52, 10](n_not=2, mean=39)이거나 LLM이 prob을 0~1 소수로 기록해 mean < 40이 되면 30분마다 on=True(알림 호출)와 on=False(해제)를 무한 왕복합니다(at이 비어 today가 쓰이면 매일 새 ID로 강한 푸시가 재발송됨). 2) ①~③과 달리 tk not in held 검사가 없어 이미 매도한 종목의 옛 votes 파일로 비보유 알림이 나가거나 재매수 시 이전 on=True 상태가 남습니다. 3) LLM이 작성하는 JSON 특성상 prob이 문자열 숫자면 무시되고 bool이면 isinstance(True, int)로 1.0이 됩니다.",
+    "suggest": "1) 루프 첫머리에 `if tk not in held: vst.pop(tk, None); continue`를 추가합니다. 2) 해제 조건에 `n_not < 2`를 명시해 `elif s['on'] and n_not < 2 and ((n_not == 0 and len(vs) >= 3) or (mean is not None and mean < 40)):`로 바꿉니다. 3) prob 파싱 시 `not isinstance(x, bool)` 조건과 문자열 float 변환을 허용하고, `max(probs) <= 1.0 and n_not > 0`이면 0~1 스케일로 보고 100을 곱해 보정합니다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/wealth/triggers.py 243-246줄 (pledge_hits — eps_cut)",
+    "issue": "1) `e['30daysAgo'] < 0`(적자 추정)일 때 `current / 30daysAgo - 1`의 부호가 뒤집혀, 적자가 줄어 개선(-1.0 → -0.5, 계산값 -50%)되면 약정 위반 경보가 오발동하고 적자가 2배 커져 악화(-0.5 → -1.0, 계산값 +100%)되면 놓칩니다. 2) `if e.get('current') and e.get('30daysAgo'):`는 `current == 0.0`(-100% 삭감)일 때 False로 평가되어 검사를 건너뜁니다.",
+    "suggest": "`cur, ago = e.get('current'), e.get('30daysAgo')`를 꺼내 `isinstance(cur, (int, float)) and not isinstance(cur, bool)` 및 `isinstance(ago, (int, float)) and not isinstance(ago, bool) and ago != 0`을 확인한 뒤, 분모에 절댓값을 써서 `((cur - ago) / abs(ago)) * 100 <= -abs(v)`로 계산합니다.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/wealth/triggers.py 131-135줄, 149-154줄, 163-166줄 (run — ② 약정 로더 및 조건 키)",
+    "issue": "1) 165줄 일감 지시문이 재검토 초안을 같은 폴더(`wealth/why/`)에 두라고 안내하는데, 132줄은 `sorted(glob.glob(... 'wealth/why/*.json'))`을 순서대로 읽어 `pledges[j['ticker']] = j`로 덮어씁니다. `<티커>.json`(확정) 옆에 `<티커>_draft.json`(초안, ASCII `'_' > '.'`)이 생기면 뒤에 읽힌 초안이 확정 약정을 덮어쓰고 149줄 `status != '확정'`에 걸려 확정 약정 감시가 통째로 꺼집니다. 2) 153줄 `c.get('id')`가 약정 조건에 생략되어 있으면 모두 `None`이 되어, 한 조건만 발동해도 같은 종목의 다른 조건까지 `once`에 막혀 무시됩니다.",
+    "suggest": "1) 초안 저장 경로를 `wealth/why_draft/`(또는 기존 파일 내 `draft` 필드)로 분리하도록 지시문을 바꾸고, 로더에서도 `if tk in pledges and str(j.get('status') or '') != '확정': continue`로 미확정 파일이 확정 본을 덮어쓰지 못하게 합니다. 2) `cid = c.get('id') or f\"{c.get('kind')}:{c.get('value')}:{c.get('axis', '')}\"`를 `once`와 `alert_id` 키에 사용합니다.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/wealth/triggers.py 179-184줄 (run — ④ 판단 90일)",
+    "issue": "1) `wealth/judgments/<계좌>/*.json`에 `latest.json`·`summary.json`처럼 숫자로 시작하지 않는 파일이 하나라도 있으면 정렬상 숫자(`'2...'`)보다 뒤에 놓여 `fs[-1]`이 되고, `int(last[:4])`에서 `ValueError`가 발생해 ⑤단계와 상태 저장까지 전체 실행이 중단됩니다. 2) `once(f'judge90:{aid}:{today.isocalendar()[1]}')`에 연도가 빠져 주차(1~53)만 저장되므로, 한 번 실행된 주차는 다음 해 같은 주차에 다시 발동하지 않습니다.",
+    "suggest": "파일명 앞 8자리가 숫자인 것만 추려 날짜 파싱을 `try/except ValueError`로 감싸고, `iso = today.isocalendar()`의 연도까지 포함해 `once(f'judge90:{aid}:{iso[0]}-W{iso[1]:02d}')`로 기록합니다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/wealth/triggers.py 40-46줄, 102-123줄 (last_session 및 ① 실적 earn_vote)",
+    "issue": "1) 독스트링대로 `core/data/earnings_cal.json`이 Finnhub `오늘~+14일` 범위로 덮어써진다면, 장 마감 후(`amc`) 발표는 다음 미국 거래일 종가 뒤(금요일 발표면 한국 시각 화요일 아침, D+4)에야 `sess >= R`이 되는데 그 시점에는 `earnings_cal.json`에서 과거 날짜 `D` 행이 이미 빠져 `earn_vote` 표결 일감이 누락됩니다. 2) `last_session` 예외 폴백 `(t - timedelta(hours=14, minutes=30)).date() - timedelta(days=1)`은 38.5시간을 빼버려 KST·UTC 모두 실제 미국 종가보다 하루 늦게 반응하며 주말도 건너뛰지 않습니다.",
+    "suggest": "1) `earn_pre`·`earn_eve` 감지 시 `st.setdefault('earn_pending', {})[k] = {'sym': sym, 'date': str(D), 'hour': hour}`에 보관하고, `earnings_cal.json`에서 빠진 뒤에도 `earn_pending`을 순회해 `sess >= R`일 때 `earn_vote`를 생성한 뒤 완료·만료(`(today - R).days > 5`) 항목을 지웁니다. 2) `last_session` 폴백은 `zoneinfo.ZoneInfo('America/New_York')` 기준 16:30 이전이면 전일·이후면 당일을 택한 뒤 `weekday() >= 5`를 직전 금요일로 보정하고 예외를 `sys.stderr`에 남깁니다.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/triggers.py 49-54줄, 97-100줄 (req, mk — 공개 허브 일감 ID)",
+    "issue": "`mk()`가 공개 허브(`hub`)에 쓰는 일감 파일명(`title + '-' + rid`)과 본문 참조 경로에 `rid = B.alert_id(kind, ticker, ...)`를 노출합니다. `B.alert_id`가 티커 문자열을 포함하면 보유 티커가 공개 저장소에 바로 커밋되고, 솔트 없는 결정적 해시라 해도 코드(`wbase.py`)·날짜·`earnings_cal.json`이 모두 같은 공개 허브에 있으므로 상장 티커 전수 대입으로 보유 종목을 즉시 역추적할 수 있습니다.",
+    "suggest": "중복 방지는 이미 비공개 장부의 `trig_state.json`(`once`)이 맡고 있으므로, `req()`의 `rid`는 티커에서 파생하지 않고 `secrets.token_hex(6)` 난수(또는 비공개 장부 전용 솔트를 넣은 HMAC)로 발급합니다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/triggers.py 85-95줄, 217-219줄 (once 및 done 2000개 정리)",
+    "issue": "1) `len(done) > 2000`일 때 가장 오래된 키부터 삭제하는데, 날짜 창이 있는 `earn_*`와 달리 `pledge:*`·`pledge_review:*`·`thesis:*`는 조건이 유지되는 한 매 30분마다 계속 매칭됩니다. `done`이 2000개를 넘으면 과거에 발송했던 약정·논리 깨짐 키가 먼저 삭제되어 동일한 강한 웹 푸시와 표결 일감이 재발송됩니다. 2) `once()`가 `B.queue_alert()` 성공 여부와 무관하게 `done`을 먼저 찍어, 큐 상한·잠금 등으로 `queue_alert`가 `False`를 반환해도 재시도되지 않습니다.",
+    "suggest": "1) 유효 기간이 끝난 단기 키(`earn_*`, `judge90:*`)만 만료 정리하거나, 지속 조건(`pledge*`, `thesis*`)은 `votes`처럼 별도 상태 딕셔너리로 분리해 2000개 슬라이딩 삭제에서 제외합니다. 2) 알림·일감 쓰기가 성공한 뒤 `done[key]`를 기록합니다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/triggers.py 172-177줄 (run — ③ 논리 카드 깨짐 once 키)",
+    "issue": "`once(f'thesis:{ax}:{a.get(\"made\", \"\")[:10]}:{tk}')`에서 `core/thesis/status.json`의 `a['made']`가 카드 최초 작성일이 아니라 상태 파일이 갱신될 때마다 찍히는 평가 시각이라면, 날짜가 바뀔 때마다 키가 새로 만들어져 깨진 축의 보유 종목마다 매일 표결 일감이 중복 생성됩니다.",
+    "suggest": "`status.json`에서 깨짐이 처음 감지된 날짜(`touched_at` 등)를 쓰거나, ⑤ 표결처럼 `st.setdefault('thesis', {})[f'{ax}:{tk}']`에 `on=True/False` 상태 전이로 관리해 축이 정상으로 풀리기 전에는 재발동하지 않게 합니다.",
+    "severity": "mid",
+    "confidence": 68
+   },
+   {
+    "where": "core/wealth/triggers.py 138-145줄, 155-156줄, 169-174줄 (예외 무시·날짜 파싱·불필요한 초기화)",
+    "issue": "1) 144줄 `P.get_daily` 예외를 `pass`로 삼켜 가격 조회 오류가 나도 손절·고점 대비 하락 약정 감시가 조용히 멈춥니다. 2) 156줄 `int(cd[5:7])`, `int(cd[8:10])`은 `confirmed`가 `'2026-1-5 (확정)'` 같은 비표준 문자열일 때 `ValueError`로 중단됩니다. 3) 171줄 `W.Classifier(hub)`는 깨진 논리 축이 하나도 없을 때도 30분마다 초기화되며 `sys.path.insert`가 매 호출마다 중복 적재됩니다.",
+    "suggest": "1) `P.get_daily` 실패 시 `sys.stderr`에 경고를 출력합니다. 2) `confirmed[:10]`은 `dt.date.fromisoformat`을 `try/except ValueError`로 감싸 파싱합니다. 3) 깨진 축이 하나 이상 있고 `held`가 있을 때만 `W.Classifier(hub)`를 생성하고 `sys.path`는 없을 때만 추가합니다.",
+    "severity": "low",
+    "confidence": 88
+   }
+  ]
+ }
+}
