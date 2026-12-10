@@ -1,1 +1,1 @@
-{"asof": "2026-12-10", "n": 76, "selected": 42, "verdict": {"대기": 76}, "hit_rate_selected": null, "median_lead_y1": null, "ver": "imp-2026-12-09.2", "_설명": "뇌 로직 선점 채점 요약(importance.py preempt) — 화면 미사용. 줄별 기록은 비공개 L/digest/preempt.jsonl."}
+{"asof": "2026-12-11", "n": 115, "selected": 73, "verdict": {"대기": 115}, "hit_rate_selected": null, "median_lead_y1": null, "ver": "imp-2026-12-09.2", "_설명": "뇌 로직 선점 채점 요약(importance.py preempt) — 화면 미사용. 줄별 기록은 비공개 L/digest/preempt.jsonl."}

@@ -1,13 +1,26 @@
 {
- "asof": "2026-12-10",
+ "asof": "2026-12-11",
  "rooms": [
   {
    "room": "루팡",
    "pick": true,
+   "cards": 12,
+   "view_n": 8,
+   "logic": 1,
+   "logic_ratio": 0.125,
+   "view3_lead": 0,
+   "scored": 0,
+   "hit_rate": null,
+   "preempt": 0,
+   "lead_src_post": 0.667
+  },
+  {
+   "room": "소수의견",
+   "pick": true,
    "cards": 4,
-   "view_n": 0,
-   "logic": 0,
-   "logic_ratio": null,
+   "view_n": 4,
+   "logic": 1,
+   "logic_ratio": 0.25,
    "view3_lead": 0,
    "scored": 0,
    "hit_rate": null,
@@ -17,16 +30,16 @@
   {
    "room": "private:나머지",
    "pick": false,
-   "cards": 78,
-   "view_n": 0,
-   "logic": 0,
-   "logic_ratio": null,
-   "view3_lead": 0,
+   "cards": 124,
+   "view_n": 46,
+   "logic": 7,
+   "logic_ratio": 0.152,
+   "view3_lead": 2,
    "scored": 0,
    "hit_rate": null,
    "preempt": 0,
    "lead_src_post": null,
-   "rooms_n": 42,
+   "rooms_n": 54,
    "hit_avg": null
   }
  ],
