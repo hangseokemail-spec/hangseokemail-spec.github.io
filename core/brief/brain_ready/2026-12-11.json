@@ -1,1 +1,1 @@
-{"ok": true, "at": "2026-12-10T20:15+09:00", "done": [1, 2, 3, 4, 5, 7, 9, 10, 12, 13], "by": "API 실행기", "rehearsal": "core/brief/rehearsal/brain/요약.md — 12/8·12/9·12/10 2·3·4·5 통과", "commit": "b81a46e75", "left": [6, 8, 11]}
+{"ok": true, "at": "2026-12-10T20:15+09:00", "done": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "by": "API 실행기", "rehearsal": "core/brief/rehearsal/brain/요약.md — 12/8·12/9·12/10 2·3·4·5 통과", "commit": "b81a46e75·f3fae7c08", "left": [], "note": "8은 P_crowd·known 고침 + 알파카 뉴스 밀림(12/12쯤 제값), X·N 정의는 전략실 판단 2건 · 11은 그림자뿐"}
