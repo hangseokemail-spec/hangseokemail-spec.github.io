@@ -40,23 +40,33 @@
     const q = liveQ(t), lv = q && Math.abs(q[0] - close) > 1e-6;
     return `<span class="px num"><b>${money(lv ? q[0] : close)}</b><small class="${cls(lv ? q[1] : d1)}">${(lv ? q[1] : d1) == null ? '' : pct(lv ? q[1] : d1, 1)}${lv ? ' 장중' : ''}</small></span>`;
   }
-  // 카드 그래프 — Picker 종목 파일(chart/data/h/<티커>.json)의 주봉 26개 + 오늘 종가. 매수 카드는 매수 구간·손절·목표를 띠로, 매도 카드는 10주·40주선(≈50일·200일선)
+  // 카드 그래프 — Picker 종목 파일(chart/data/h/<티커>.json)의 주봉 26개 + 어제 종가 + 오늘 값. 매수 카드는 손절선, 매도 카드는 40주선(≈200일선)
+  // 12/10 09:56 석스님 "OKTA −6.7%인데 그림은 횡보": 예전엔 주봉 끝(지난 금요일)에 오늘 종가만 이어 붙여 이번 주 하루 움직임이 안 보였다.
+  // 이제 마지막 구간 = 어제 종가(오늘 값 ÷ (1+카드 변화율)) → 오늘 값 — 그림 마지막 구간의 변화율이 카드 숫자와 같다(잠금 전 checks.chart_check가 같은 식으로 확인).
+  // 이번 주(오늘 이후 날짜) 주봉은 빼서 겹치지 않게. 마지막 구간은 오르면 빨강·내리면 파랑 굵게.
   const H = {};
   const getH = t => H[t] = H[t] || get(`${DIR}h/${encodeURIComponent(t)}.json`).catch(() => null);
-  function cardSvg(h, now, z) {
-    const w = h && h.w; if (!w || !(w.c || []).length) return '';
-    const cAll = w.c.slice(), c = cAll.slice(-26).concat(now != null ? [now] : []);
-    const ma = n => { const out = []; for (let i = cAll.length - 26; i < cAll.length; i++) { const sl = cAll.slice(Math.max(0, i - n + 1), i + 1); out.push(sl.length >= n ? sl.reduce((x, y) => x + y, 0) / n : null); } return out; };
+  function series(h, now, d1, asof) {
+    const w = h && h.w; if (!w || !(w.c || []).length) return null;
+    const T = w.t || [], keep = w.c.map((v, i) => (!asof || !T[i] || T[i] < asof) ? v : null).filter(v => v != null);
+    const prev = now != null && d1 != null && d1 > -100 ? now / (1 + d1 / 100) : null;
+    return {all: keep, c: keep.slice(-26).concat(prev != null ? [prev] : [], now != null ? [now] : []), prev};
+  }
+  function cardSvg(h, now, z, d1, asof) {
+    const S = series(h, now, d1, asof); if (!S || S.c.length < 2) return '';
+    const cAll = S.all, c = S.c, n = c.length, base = cAll.length - Math.min(26, cAll.length);
+    const ma = k => c.map((_, i) => { const j = base + i; if (j >= cAll.length) return null; const sl = cAll.slice(Math.max(0, j - k + 1), j + 1); return sl.length >= k ? sl.reduce((x, y) => x + y, 0) / k : null; });
     const W = 200, Hh = 46, P = 3;
     let vals = c.slice(); const m40 = z ? null : ma(40);
     if (z) vals = vals.concat([z.stop].filter(v => v != null)); else vals = vals.concat((m40 || []).filter(v => v != null));
     let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) hi = lo + 1; const pad = (hi - lo) * .06; lo -= pad; hi += pad;
-    const X = i => (i / (c.length - 1) * (W - 2 * P) + P).toFixed(1), Y = v => (P + (1 - (v - lo) / (hi - lo)) * (Hh - 2 * P)).toFixed(1);
+    const X = i => (i / (n - 1) * (W - 2 * P) + P).toFixed(1), Y = v => (P + (1 - (v - lo) / (hi - lo)) * (Hh - 2 * P)).toFixed(1);
     const line = c.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
     let g = '';
     if (z) { if (z.stop != null) g += `<line x1="0" x2="${W}" y1="${Y(z.stop)}" y2="${Y(z.stop)}" class="sl"/>`; }
     else { const ml = a => a.map((v, i) => v == null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(' '); g += `<polyline points="${ml(m40)}" class="m40"/>`; }
-    return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="cs">${g}<polyline points="${line}" class="ln"/><circle cx="${X(c.length - 1)}" cy="${Y(c[c.length - 1])}" r="3" class="dt"/></svg>`;
+    const last = S.prev != null && now != null ? `<line x1="${X(n - 2)}" y1="${Y(c[n - 2])}" x2="${X(n - 1)}" y2="${Y(c[n - 1])}" style="stroke:var(${now >= S.prev ? '--up' : '--down'});stroke-width:2.6;vector-effect:non-scaling-stroke"/>` : '';
+    return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="cs">${g}<polyline points="${line}" class="ln"/>${last}<circle cx="${X(n - 1)}" cy="${Y(c[n - 1])}" r="3" class="dt"/></svg>`;
   }
   const d1Of = t => { const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? x.c : null; };
   const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
@@ -83,8 +93,9 @@
   function drawCards(el) {
     const T = C.t10, by = T ? Object.fromEntries((T.pool || []).map(z => [z.t, z])) : {}, ix = Object.fromEntries((((C.idx || {}).list) || []).map(x => [x.t, x]));
     el.querySelectorAll('.ch-card[data-h]').forEach(async a => { const t = a.dataset.h, g = a.querySelector('.gx'); if (!g || g.dataset.done) return; g.dataset.done = 1;
-      const h = await getH(t), buy = g.dataset.kind === 'buy', z = buy ? by[t] : null, q = liveQ(t), now = q ? q[0] : buy ? (z || {}).close : (ix[t] || {}).pr;
-      g.innerHTML = cardSvg(h, now, z) || '<span class="nog">그래프 자료 없음</span>'; });
+      const h = await getH(t), buy = g.dataset.kind === 'buy', z = buy ? by[t] : null, q = liveQ(t), close = buy ? (z || {}).close : (ix[t] || {}).pr,
+        lv = q && close != null && Math.abs(q[0] - close) > 1e-6, now = lv ? q[0] : close, d1 = lv ? q[1] : (ix[t] || {}).c;  // 카드 숫자(tiny)와 같은 값
+      g.innerHTML = cardSvg(h, now, z, d1, (T || {}).asof || (C.idx || {}).asof) || '<span class="nog">그래프 자료 없음</span>'; });
   }
   // 신고가·신저가 가운데 원인이 기사·회사 발표로 확인된 것만(‘뚜렷한 개별 뉴스 없음’·‘추정’은 뺌) — 12/8 21:19 석스님
   function moves() {

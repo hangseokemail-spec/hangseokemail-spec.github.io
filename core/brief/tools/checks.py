@@ -485,6 +485,62 @@ def etf_check(root=None):
     return out
 
 
+def chart_check(root=None, tol=0.3):
+    """12/10 석스님 'OKTA −6.7%인데 그림은 횡보' — Chart 탭 카드(매수 TOP10·매도 TOP10)마다 화면(brief/chart.js series·cardSvg)과
+    같은 식으로 그림 줄을 만들어 ① 마지막 구간 변화율 = 카드 숫자(±tol %p) ② 종목 그림 파일(chart/data/h) 있음 ③ 주봉 끝이 판정일
+    10일 안 ④ 어제 종가가 주봉 끝과 30% 넘게 어긋나지 않음(다른 종목·분할 의심)을 본다 → [(where, what)]. 판은 막지 않는다."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    d = os.path.join(root, 'chart', 'data')
+    try:
+        t10 = json.load(open(os.path.join(d, 'top10.json'), encoding='utf-8'))
+        ix = json.load(open(os.path.join(d, 'index.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return [('chart', 'Chart 자료(chart/data/top10.json·index.json)를 못 읽음')]
+    import datetime as _dt
+    asof = t10.get('asof') or ix.get('asof') or ''
+    by = {z.get('t'): z for z in t10.get('pool') or []}
+    il = {x.get('t'): x for x in ix.get('list') or []}
+    buy = [by[t] for t in t10.get('picks_close') or [] if t in by]
+    if len(buy) < 10:
+        rest = sorted((z for z in by.values() if z not in buy), key=lambda z: ((z.get('tier') == 'cand'), -(z.get('pct') or 0)))
+        buy += rest
+    sell_v = ('손절', '매도', '분할매도')   # brief/chart.js SELL과 같게
+    sells = [x for x in il.values() if x.get('v') in sell_v and x.get('pr') is not None]
+    cards = [('buy', z.get('t'), z.get('close')) for z in buy[:10]] + [('sell', x.get('t'), x.get('pr')) for x in sells[:10]]
+    out = []
+    for kind, t, now in cards:
+        d1 = (il.get(t) or {}).get('c')
+        where = f'chart.{kind}.{t}'
+        try:
+            h = json.load(open(os.path.join(d, 'h', f'{t}.json'), encoding='utf-8'))
+        except (OSError, ValueError):
+            out.append((where, f'{t} 그림 파일(chart/data/h/{t}.json) 없음 — 카드에 그래프가 안 그려짐'))
+            continue
+        w = h.get('w') or {}
+        T, C = w.get('t') or [], w.get('c') or []
+        keep = [(T[i] if i < len(T) else '', v) for i, v in enumerate(C) if v is not None and (not asof or i >= len(T) or T[i] < asof)]
+        if not keep:
+            out.append((where, f'{t} 주봉이 비었음'))
+            continue
+        if now is None or d1 is None:
+            out.append((where, f'{t} 카드 숫자(종가·하루 변화율) 빠짐 — 그림 마지막 구간을 못 맞춤'))
+            continue
+        prev = now / (1 + d1 / 100)
+        seg = (now / prev - 1) * 100
+        if abs(seg - d1) > tol:
+            out.append((where, f'{t} 그림 마지막 구간 {seg:+.1f}% ≠ 카드 {d1:+.1f}%'))
+        lt, lc = keep[-1]
+        try:
+            gap = (_dt.date.fromisoformat(asof) - _dt.date.fromisoformat(lt)).days
+        except ValueError:
+            gap = 0
+        if gap > 10:
+            out.append((where, f'{t} 주봉 끝 {lt}가 판정일 {asof}보다 {gap}일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)'))
+        if lc and abs(prev / lc - 1) > 0.30:
+            out.append((where, f'{t} 어제 종가 {prev:.2f}가 주봉 끝 {lc:.2f}와 {abs(prev / lc - 1) * 100:.0f}% 어긋남 — 다른 종목 값·분할 의심'))
+    return out
+
+
 def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None):
     locked = mode == 'lock'
     fail, warn, fix = [], [], []
@@ -584,6 +640,12 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         ch['etf_late'] = max(0, len(ef) - 1)
     except Exception as e:  # noqa: BLE001
         warn.append(_f('etf', f'Active ETF 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
+    try:   # 12/10 석스님 — Chart 카드 그림 = 카드 숫자(마지막 구간), 그림 파일·신선도
+        cf = chart_check()
+        (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in cf)
+        ch['chart_bad'] = len(cf)
+    except Exception as e:  # noqa: BLE001
+        warn.append(_f('chart', f'Chart 카드 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 
