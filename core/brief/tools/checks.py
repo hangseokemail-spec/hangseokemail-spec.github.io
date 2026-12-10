@@ -452,6 +452,39 @@ def preds_load(front, brief, asof=None):
 
 
 # ── 한 번에 ──
+def etf_check(root=None):
+    """12/10 석스님 6번 'Active ETF 49/53 — 비면 잠금 전 검사가 고칠 것으로'. core/etf/board.json에서 그날 보유를 못 받은 ETF
+    (late·비교 없음)를 집·원천·기준일과 함께, 며칠째인지(core/etf/hist) 세어 → [(where, what)]. 판을 막지는 않는다(잠금에선 경고)."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    try:
+        b = json.load(open(os.path.join(root, 'core', 'etf', 'board.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return [('etf', 'Active ETF 판(core/etf/board.json)을 못 읽음')]
+    n, ok = b.get('n_etfs') or len(b.get('etfs') or []), b.get('n_same_day')
+    bad = [e for e in b.get('etfs') or [] if e.get('late') or e.get('cmp') not in (None, 'ok') and not e.get('new')]
+    if not bad and (ok is None or ok >= n):
+        return []
+    days = {}
+    try:   # 며칠째 같은 ETF가 늦나 — 지난 판(hist)을 거꾸로
+        hd = os.path.join(root, 'core', 'etf', 'hist')
+        for f in sorted(x for x in os.listdir(hd) if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', x))[::-1][:15]:
+            late = {e.get('code') for e in (json.load(open(os.path.join(hd, f), encoding='utf-8')).get('etfs') or []) if e.get('late')}
+            for e in bad:
+                c = e.get('code')
+                if days.get(c, 0) >= 0 and c in late:
+                    days[c] = days.get(c, 0) + 1
+                elif c not in late:
+                    days[c] = -abs(days.get(c, 0)) or -0.5
+    except (OSError, ValueError):
+        pass
+    out = [('etf', f"Active ETF 그날 보유 {ok}/{n} — {n - (ok or 0)}곳이 하루 늦은 원천")]
+    for e in bad:
+        d = abs(int(days.get(e.get('code'), 0)))
+        out.append(('etf.' + str(e.get('code')), f"{e.get('name')}({e.get('house')}) 원천 {e.get('src')} · 기준 {e.get('asof')}"
+                    + (f' · {d}일째' if d >= 2 else '') + ' — 운용사 홈페이지 원천(etf-tracker sources.py) 점검'))
+    return out
+
+
 def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None):
     locked = mode == 'lock'
     fail, warn, fix = [], [], []
@@ -545,6 +578,12 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
             ch.update(rr['checks'])
         except Exception as e:  # noqa: BLE001 — 새 규칙이 깨져도 기존 검사는 돈다
             warn.append(_f('rules', f'글 규칙 검사 실패: {type(e).__name__}: {e}'[:200]))
+    try:
+        ef = etf_check()
+        (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in ef)
+        ch['etf_late'] = max(0, len(ef) - 1)
+    except Exception as e:  # noqa: BLE001
+        warn.append(_f('etf', f'Active ETF 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
     return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
 
 
