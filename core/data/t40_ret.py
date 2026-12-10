@@ -78,7 +78,8 @@ def main(argv):
         board, bsrc = why_targets.load_board(us)
     T = tickers_of(board or {})
     if not T:
-        print(f'TOP40 종목을 못 읽음({bsrc}) — ret.json 그대로'); return 1
+        print(f'TOP40 종목을 못 읽음({bsrc}) — ret.json 그대로')
+        last_run(us, False, f'TOP40 종목을 못 읽음({bsrc})'); return 1
     since = (dt.date.fromisoformat(us) - dt.timedelta(days=int(756 * 1.47) + 20)).isoformat()   # 3년 + 여유
     res = prices.get_daily(T, since=since, app='brief-t40', allow_fetch='--no-fetch' not in argv)
     lst, miss = {}, {}
@@ -111,7 +112,18 @@ def main(argv):
                                               '_설명': f'신고가 TOP40에 든 종목(마지막으로 든 뒤 {KEEP_DAYS}일) — 공동 시세 풀이 받는 목록(consumers.json brief)'})
     print(f"TOP40 수익률 {len(lst)}/{len(T)} · 풀 {len(T) - len(res.meta.get('direct') or []) - len(miss)} · 야후 직접 {len(res.meta.get('direct') or [])} · 빈 곳 {len(miss)}"
           + (f" ({', '.join(list(miss)[:8])})" if miss else ''))
+    last_run(us, True, f'{len(lst)}/{len(T)} · 빈 곳 {len(miss)}')
     return 0
+
+
+def last_run(us, ok, why):
+    """돌린 결과 한 줄(성공·실패 모두) — jobs.json의 '|| echo'가 실패를 삼켜도 까닭이 저장소에 남게(12/10 B: 10:35 검사 뒤 ret.json이 안 생겼는데 까닭을 알 수 없었음)."""
+    try:
+        import prices
+        at = prices.now_kst().isoformat(timespec='minutes')
+    except Exception:  # noqa
+        at = dt.datetime.now().isoformat(timespec='minutes')
+    jsave(os.path.join(OUT, 'last_run.json'), {'at': at, 'us': us, 'ok': ok, 'why': str(why)[:300]})
 
 
 def selftest():
@@ -135,4 +147,10 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['selftest']:
         selftest()
     else:
-        sys.exit(main(sys.argv[1:]))
+        try:
+            sys.exit(main(sys.argv[1:]))
+        except SystemExit:
+            raise
+        except Exception as e:  # noqa — 까닭을 남기고 실패로 끝냄
+            last_run(None, False, f'{type(e).__name__}: {e}')
+            raise
