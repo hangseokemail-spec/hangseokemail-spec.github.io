@@ -1,0 +1,77 @@
+{
+ "id": "20261210-170811-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-170811-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T17:11:54+09:00",
+ "finished": "2026-12-10T17:14:05+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 미래값 직접 누출은 잘 막았으나, Newey-West 분산 계산식·표본 부족 조합의 가족 p 혼입·창 내부 탈락 종목 누락과 engine.py의 None 검사 순서 오류가 수정 대상입니다.",
+  "items": [
+   {
+    "where": "core/factors/chart_signals.py :: evaluate()의 p_nw 계산",
+    "issue": "(xc[l:] * xc[:-l]).mean()이 자기공분산을 Td가 아닌 Td - l로 나누어 Bartlett 커널의 양반정치(PSD)가 깨지며(월간 초기처럼 Td가 작을 때 lrv <= 0으로 p_nw가 1.0이 되거나 분산이 왜곡됨), halves가 신호 발생일만 담아 비연속인데도 시차 l을 거래일 간격이 아닌 배열 인덱스 차이로 계산해 드문 신호의 겹침 보정이 어긋납니다.",
+    "suggest": "각 발생일의 거래일 인덱스 t를 함께 저장하거나 전체 거래일 축(미발생 날 0)에 올려두고, 0 < t_b - t_a <= h인 쌍만 거리 d_t = t_b - t_a에 따라 (1 - d_t / (h + 1)) 가중합한 뒤 Td로 나누어(sum / Td) lrv를 계산하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/factors/chart_signals.py :: evaluate()의 null_z·obs_z 가족 집계",
+    "issue": "1/13 첫 월간 판정처럼 기록 기간이 짧아 h=20 등이 min_samples 미달(표본 부족)인 조합도 obs_z와 null_z에 그대로 포함됩니다. 1~2일짜리 극소 표본은 이산 초기하 분포에서 큰 z 스파이크를 만들어 p_family의 최댓값 분포와 p_nw_fam의 본페로니 배수(len(obs_z))를 왜곡합니다.",
+    "suggest": "evaluate()에서 min_samples(events·dates)를 충족한 (k, h) 조합만 obs_z·null_z 가족 집합과 len(obs_z) 계산에 포함시키세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/factors/chart_signals.py :: evaluate() · cmd_review()",
+    "issue": "evaluate()가 univ = ~np.isnan(f)로 t+h 종가가 없는 종목을 건너뛰어 창 안에서 상장폐지·거래정지된 종목의 손실이 평가에서 조용히 빠집니다. 또한 cmd_review()가 현재 universe()만 load_panel에 넘겨 과거에 신호가 났다가 명부에서 제외된 종목도 col.get(tk) is None으로 누락됩니다.",
+    "suggest": "cmd_review()에서 universe()와 fires에 등장한 모든 종목의 합집합을 load_panel에 넘기고, 기간 말(t + h >= len(dates))이 아닌데 t+1 시가는 있고 t+h 종가가 NaN인 경우는 마지막 유효 종가로 청산 처리하거나 창 내부 탈락 건수를 판정표에 별도 표시하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/factors/chart_signals.py :: cmd_daily() · cmd_backfill()",
+    "issue": "SPY만 최신 날짜고 다수 종목이 풀 갱신에 실패해도 P['dates'][t] < expect를 통과해 universe_n이 급감한 <날짜>.json이 생성·잠금되며 이후 자동 복구되지 않습니다. 또한 --date로 t < NEED(300)인 날을 지정하면 day_record()가 None을 반환해 rec.update(...)에서 AttributeError가 발생합니다(cmd_backfill도 fires가 비면 StopIteration).",
+    "suggest": "rec is None이면 즉시 안내 후 종료하고, --force가 아닐 때 rec['universe_n']이 len(P['names'])의 일정 비율(예: 80%) 미만이면 파일을 저장하지 않고 경고 종료하도록 막으세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "chart/tools/engine.py :: _finish()의 dropped_stale 판정 앞부분",
+    "issue": "df = F.load_px(px_dir, tk) 직후 df = df[df.index <= last_day]를 먼저 실행하고 다음 줄에서 if df is None or not len(df)...를 검사해, load_px가 None을 반환하면 슬라이싱에서 먼저 예외가 발생합니다.",
+    "suggest": "if df is None: 검사를 df = df[df.index <= last_day] 앞으로 옮기고, 슬라이싱 뒤에는 not len(df)만 확인하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "chart/tools/engine.py :: _finish()의 partial=True 병합 블록",
+    "issue": "partial=True로 일부 종목만 갱신할 때 ix['dropped_stale']에 이번 배치의 dropped만 들어가므로, 이전 전체 실행에서 빠졌던 묵은 종목 목록이 덮어써져 사라집니다.",
+    "suggest": "partial=True일 때는 old_ix.get('dropped_stale', [])에서 이번 배치로 복구된 종목(new_t)만 뺀 뒤 이번 dropped와 합쳐 ix['dropped_stale']에 남기세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/macro_more.py :: cboe()의 VIX_History.csv 파싱",
+    "issue": "VIX_History.csv 종가 열에 'NaN'이나 'inf'가 오면 float(a[4])가 ValueError를 내지 않아 us_cboe.json에 유효하지 않은 JSON 토큰(NaN)이 쓰일 위험이 있습니다.",
+    "suggest": "v = float(a[4]) 변환 뒤 math.isfinite(v) and v > 0일 때만 rows에 저장하세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "brief/app.js :: showFront() · showBrief() · showDesk() · route()",
+    "issue": "showFront·showBrief·showDesk가 await loadEd/boards 뒤에 BB.cut을 설정하므로, 지난 판(#front/날짜)을 연 직후 오늘 판(#desk)으로 빠르게 전환하면 앞선 비동기 호출이 뒤늦게 끝나며 BB.cut을 지난 날짜로 덮어쓸 수 있습니다. showDesk(date)에서 loadEd(date)가 실패(e = null)해도 BB.cut이 ''가 되어 오늘 차트가 그려집니다.",
+    "suggest": "await 뒤 BB.cut을 대입하기 전에 현재 location.hash의 view/date가 호출 시점과 같은지 확인하고, showDesk(date)에서 date가 있으나 e가 null이면 BB.cut = date로 자르거나 오류를 표시하세요.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
