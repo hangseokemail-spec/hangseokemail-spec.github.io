@@ -42,10 +42,11 @@ async function post(body, tries = 3) {
   }
 }
 export async function callClaude({ model, system, content, maxTokens = 8000 }) {
-  const ask = async (mt) => post({ model, max_tokens: mt, system: [{ type: 'text', text: `${system}\n\n답은 반드시 answer 도구 하나로, 위 스키마 칸 그대로 넣는다.`, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }],
-    tools: [{ name: 'answer', description: '결과(위 스키마의 JSON 객체)', input_schema: { type: 'object', additionalProperties: true } }], tool_choice: { type: 'tool', name: 'answer' } });
-  let j = await ask(maxTokens);
-  if (j.stop_reason === 'max_tokens') j = await ask(Math.min(16000, Math.round(maxTokens * 1.8)));
+  const ask = async (mt) => post({ model, max_tokens: mt, system: [{ type: 'text', text: `${system}\n\n답은 다른 말 없이 반드시 answer 도구를 한 번 불러, 위 스키마 칸 그대로 넣는다.`, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }],
+    tools: [{ name: 'answer', description: '결과(위 스키마의 JSON 객체)', input_schema: { type: 'object', additionalProperties: true } }], tool_choice: { type: 'auto' } }); /* 12/10 오퍼스 5.5·Fable 5.x는 도구 강제(type tool·any)를 400으로 막음 — auto로 두고 answer를 부르라고 글로 시킴, 안 부르면 글 답을 고쳐 읽기 */
+  const mt0 = Math.max(maxTokens, 12000); /* 생각(adaptive thinking)도 이 한도 안에서 쓰므로 넉넉히 */
+  let j = await ask(mt0);
+  if (j.stop_reason === 'max_tokens') j = await ask(32000);
   const tu = (j.content || []).find((c) => c.type === 'tool_use');
   if (tu && tu.input && typeof tu.input === 'object' && Object.keys(tu.input).length) return { out: tu.input, model };
   const txt = (j.content || []).map((c) => c.text || '').join('');
