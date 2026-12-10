@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""실적 자료 창고 — SEC 공시 원문을 서버가 받아 seoks-ledger `filings/`에 넣는다(코드, AI 0).
+
+석스님 12/10 10:46 "실적 자료는 너든 b든 다운 받아서 바로 저장소에 넣어.. 그럼 그거 보고 바로바로 하면 되잖아..
+뭐 b가 안되니 a가 안되니 하지 말고" → 어느 계정·세션도 SEC에 직접 닿지 않아도 되게, 서버가 새 공시를 받아 둔다.
+
+대상: 실적 레이더 명부(core/radar/universe.json entries, 시총 100위 + 실 핵심 — 137곳 안팎) 중 SEC에 공시하는 회사.
+받는 것(새 접수번호만, 이미 있으면 건너뜀):
+  - 8-K 중 Item 2.02(실적 발표) — 본문 + EX-99.x(보도자료·CFO 설명 자료) 전부
+  - 10-Q · 10-K · 20-F · 6-K · NT 10-Q/10-K — 본문(primary document)
+둘 곳: <out>/<티커>/<접수일>-<양식>-<접수번호>/<파일>.txt (HTML을 글로 바꿈) + <out>/index.json + <out>/LATEST.md
+읽는 법(누구나): seoks-ledger를 받아 filings/LATEST.md(새로 들어온 것) → filings/<티커>/… 원문 텍스트.
+
+  python3 core/tools/filings_pull.py --out <ledger>/filings [--since 2026-09-01] [--only NVDA,AVGO] [--max 300]
+  python3 core/tools/filings_pull.py selftest
+환경: SEC_UA(있으면 — SEC 요청 머리말 '이름 연락처'), 없으면 기본값.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+UNIVERSE = os.path.join(HUB, 'core', 'radar', 'universe.json')
+UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@users.noreply.github.com'
+KST = dt.timezone(dt.timedelta(hours=9))
+FORMS = ('10-Q', '10-K', '20-F', '6-K', 'NT 10-Q', 'NT 10-K', '10-Q/A', '10-K/A')
+SLEEP = 0.15   # SEC 초당 10회 한도 안
+
+
+def get(url, raw=False):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        b = r.read()
+    time.sleep(SLEEP)
+    return b if raw else json.loads(b)
+
+
+def to_text(b):
+    s = b.decode('utf-8', 'ignore')
+    s = re.sub(r'(?is)<(script|style|ix:header).*?</\1>', ' ', s)
+    s = re.sub(r'(?i)<br\s*/?>|</p>|</div>|</tr>|</h\d>|</li>', '\n', s)
+    s = re.sub(r'(?i)</t[dh]>', ' | ', s)
+    s = re.sub(r'<[^>]+>', ' ', s)
+    s = html.unescape(s)
+    s = re.sub(r'[ \t\xa0]+', ' ', s)
+    return re.sub(r'\n\s*\n+', '\n', s).strip()
+
+
+def tickers():
+    try:
+        d = json.load(open(UNIVERSE, encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for e in d.get('entries') or []:
+        t = (e or {}).get('ticker')
+        if t and re.fullmatch(r'[A-Z][A-Z0-9.\-]{0,6}', t) and t not in out:
+            out.append(t)
+    return out
+
+
+def cik_map(cache):
+    """SEC company_tickers.json → {티커: CIK(10자리)} — 하루 한 번만 받음(cache 파일)."""
+    try:
+        st = os.stat(cache)
+        if time.time() - st.st_mtime < 86400:
+            return json.load(open(cache))
+    except OSError:
+        pass
+    d = get('https://www.sec.gov/files/company_tickers.json')
+    m = {v['ticker'].upper(): str(v['cik_str']).zfill(10) for v in d.values()}
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    json.dump(m, open(cache, 'w'))
+    return m
+
+
+def sec_sym(t):
+    return t.replace('.', '-').upper()   # BRK.B → BRK-B
+
+
+def wanted(form, items):
+    return (form == '8-K' and '2.02' in (items or '')) or form in FORMS
+
+
+def pull_one(tk, cik, out, since, have, cap):
+    """한 회사 새 공시 받기 → [새 항목]"""
+    sub = get(f'https://data.sec.gov/submissions/CIK{cik}.json')
+    r = sub.get('filings', {}).get('recent', {})
+    rows = zip(r.get('form', []), r.get('filingDate', []), r.get('accessionNumber', []),
+               r.get('items', [''] * len(r.get('form', []))), r.get('primaryDocument', []))
+    new = []
+    for form, filed, accn, items, prim in rows:
+        if filed < since:
+            break
+        if not wanted(form, items) or accn in have:
+            continue
+        if len(new) >= cap:
+            break
+        nocik = str(int(cik))
+        base = f'https://www.sec.gov/Archives/edgar/data/{nocik}/{accn.replace("-", "")}'
+        folder = os.path.join(out, tk, f'{filed}-{form.replace("/", "_").replace(" ", "_")}-{accn}')
+        os.makedirs(folder, exist_ok=True)
+        files = []
+        names = [prim]
+        if form == '8-K':
+            try:
+                idx = get(f'{base}/index.json')
+                names += [x['name'] for x in idx.get('directory', {}).get('item', [])
+                          if re.search(r'(?i)ex-?99|ex99|dex99', x.get('name', '')) and re.search(r'(?i)\.(htm|html|txt)$', x.get('name', ''))]
+            except Exception as e:  # noqa: BLE001
+                print(f'  {tk} {accn} 목록 실패 {type(e).__name__}')
+        for nm in dict.fromkeys(names):
+            if not nm:
+                continue
+            try:
+                b = get(f'{base}/{nm}', raw=True)
+            except Exception as e:  # noqa: BLE001
+                print(f'  {tk} {nm} 실패 {type(e).__name__}')
+                continue
+            t = to_text(b) if re.search(r'(?i)\.(htm|html)$', nm) else b.decode('utf-8', 'ignore')
+            fn = re.sub(r'(?i)\.(htm|html)$', '', nm) + '.txt'
+            open(os.path.join(folder, fn), 'w', encoding='utf-8').write(t)
+            files.append({'file': os.path.relpath(os.path.join(folder, fn), out), 'url': f'{base}/{nm}',
+                          'chars': len(t), 'sha256': hashlib.sha256(b).hexdigest()[:16]})
+        if files:
+            new.append({'form': form, 'items': items or '', 'filed': filed, 'accn': accn, 'files': files,
+                        'got': dt.datetime.now(KST).isoformat(timespec='minutes')})
+    return new
+
+
+def latest_md(index, n=60):
+    rows = []
+    for tk, lst in index.items():
+        for x in lst:
+            rows.append((x.get('got', ''), x['filed'], tk, x))
+    rows.sort(reverse=True)
+    out = ['# 실적 자료 창고 — 새로 들어온 공시(서버 filings-pull)', '',
+           '원문 텍스트는 이 폴더 `<티커>/<접수일>-<양식>-<접수번호>/`. 8-K 2.02 = 실적 발표(EX-99 = 보도자료). 숫자는 원문에서 코드로.', '',
+           '| 받은 때 | 접수일 | 티커 | 양식 | 파일 |', '|---|---|---|---|---|']
+    for got, filed, tk, x in rows[:n]:
+        f = ' · '.join(y['file'] for y in x['files'][:4])
+        out.append(f'| {got[5:16]} | {filed} | {tk} | {x["form"]}{" " + x["items"] if x["form"] == "8-K" else ""} | {f} |')
+    return '\n'.join(out) + '\n'
+
+
+def run(out, since, only=None, cap_total=300, cap_one=6):
+    os.makedirs(out, exist_ok=True)
+    ipath = os.path.join(out, 'index.json')
+    try:
+        index = json.load(open(ipath, encoding='utf-8'))
+    except (OSError, ValueError):
+        index = {}
+    cmap = cik_map(os.path.join(out, '.cache', 'cik.json'))
+    tks = only or tickers()
+    got, miss, total = [], [], 0
+    for tk in tks:
+        cik = cmap.get(sec_sym(tk))
+        if not cik:
+            miss.append(tk)
+            continue
+        have = {x['accn'] for x in index.get(tk, [])}
+        try:
+            new = pull_one(tk, cik, out, since, have, min(cap_one, cap_total - total))
+        except Exception as e:  # noqa: BLE001 — 한 회사가 막혀도 나머지는 받는다
+            print(f'{tk} 실패 {type(e).__name__}: {e}'[:160])
+            continue
+        if new:
+            index[tk] = sorted(index.get(tk, []) + new, key=lambda x: x['filed'], reverse=True)
+            got += [(tk, x['form'], x['filed']) for x in new]
+            total += len(new)
+        if total >= cap_total:
+            print(f'이번 회차 상한 {cap_total}건 — 나머지는 다음 회차')
+            break
+    json.dump(index, open(ipath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    open(os.path.join(out, 'LATEST.md'), 'w', encoding='utf-8').write(latest_md(index))
+    print(f'새 공시 {len(got)}건: ' + ', '.join(f'{t} {f} {d}' for t, f, d in got[:30]))
+    if miss:
+        print(f'SEC 공시 안 하는 곳(건너뜀) {len(miss)}: {" ".join(miss[:20])}')
+    return got
+
+
+def selftest():
+    assert wanted('8-K', '2.02,9.01') and not wanted('8-K', '5.02') and wanted('10-Q', '')
+    assert sec_sym('BRK.B') == 'BRK-B'
+    t = to_text(b'<p>Revenue <b>$35.4</b> billion</p><table><tr><td>A</td><td>1</td></tr></table>')
+    assert 'Revenue $35.4 billion' in t and 'A | 1 |' in t, t
+    md = latest_md({'AVGO': [{'got': '2026-12-10T11:00+09:00', 'filed': '2026-12-09', 'form': '8-K', 'items': '2.02,9.01',
+                               'accn': 'x', 'files': [{'file': 'AVGO/a/ex99.txt'}]}]})
+    assert 'AVGO' in md and '2.02' in md
+    assert len(tickers()) >= 50, len(tickers())
+    print('filings_pull selftest 통과 —', len(tickers()), '곳')
+
+
+def main():
+    if sys.argv[1:2] == ['selftest']:
+        return selftest()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--since', default=(dt.date.today() - dt.timedelta(days=100)).isoformat())
+    ap.add_argument('--only', default='')
+    ap.add_argument('--max', type=int, default=300)
+    a = ap.parse_args()
+    only = [x.strip().upper() for x in a.only.split(',') if x.strip()] or None
+    run(a.out, a.since, only, a.max)
+
+
+if __name__ == '__main__':
+    main()

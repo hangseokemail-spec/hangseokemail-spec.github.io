@@ -11174,6 +11174,63 @@
    "mem_src": "brief-lock과 같음",
    "once": "2026-12-10T10:08",
    "once_until": "2026-12-10T12:30"
+  },
+  {
+   "name": "filings-pull",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "priority": 7,
+   "cron": [
+    "*/20 5-9 * * 2-6",
+    "*/20 20-23 * * 1-5",
+    "15 10-19 * * 1-5",
+    "15 0-4 * * 2-6",
+    "40 12 * * 0,6"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --max 250"
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "filings"
+    ],
+    "message": "실적 자료 창고 {kst_date} {kst_hm} — SEC 새 공시(서버 filings-pull)"
+   },
+   "note": "석스님 12/10 10:46 '실적 자료는 다운 받아서 바로 저장소에 넣어 — b가 안되니 a가 안되니 하지 말고'. 레이더 명부 SEC 공시(8-K 2.02+EX-99·10-Q·10-K·20-F·6-K) 원문 텍스트를 seoks-ledger filings/에. 새 접수번호만. 미국 실적 발표 몰리는 KST 05~09시·20~24시는 20분마다",
+   "where": "server",
+   "where_why": "sec.gov는 서버에서만 열림(B·클라우드 세션은 막힘)",
+   "mem_mb": 60,
+   "mem_src": "추정"
+  },
+  {
+   "name": "filings-pull-first",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "priority": 7,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --since 2026-08-01 --max 600"
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "timeout_min": 40,
+   "commit": {
+    "paths": [
+     "filings"
+    ],
+    "message": "실적 자료 창고 {kst_date} {kst_hm} — SEC 새 공시(서버 filings-pull)"
+   },
+   "note": "첫 채움 — 8월 이후 공시(직전 분기 10-Q·실적 8-K) 한 번에",
+   "where": "server",
+   "where_why": "sec.gov는 서버에서만 열림(B·클라우드 세션은 막힘)",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "once": "2026-12-10T11:00",
+   "once_until": "2026-12-10T13:00"
   }
  ],
  "server": {
