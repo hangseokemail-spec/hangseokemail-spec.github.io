@@ -1,0 +1,64 @@
+{
+ "id": "20261210-brain-review2-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261210-brain-review2-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-10T22:05:01+09:00",
+ "finished": "2026-12-10T22:05:40+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "05:4x slate가 새 아침 카드에 이전 점수를 붙일 수 있고, 23:55 감시는 미래 자료로 처음 채워진 점수 항목을 놓칩니다. 제공된 diff로 검토했으며 서버 파일 조회와 실전 실행은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brief_select.py:926~938, wait_imp()·attach_imp()",
+    "issue": "wait_imp()가 오래된 am_sha를 감지해 False를 반환해도 slate는 같은 imp.json을 읽습니다. 아침 카드의 내용이 바뀌고 ID가 유지되면 attach_imp()는 기존 숫자 I를 그대로 붙입니다. 05:55까지 기다린 뒤에도 잘못된 점수로 순위가 정해질 수 있습니다.",
+    "suggest": "현재 아침 카드와 계산 입력이 일치하는지 attach_imp()에서도 확인하세요. 파일 지문이 다르면 카드별 입력 지문이 일치하는 점수만 재사용하고, 나머지는 서버에서 재계산하거나 클라우드에서 중앙값으로 처리하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:428~437, c1_leak()",
+    "issue": "저장값이 숫자이고 재계산값이 None인 경우만 차이로 잡습니다. 선정 시점에는 없던 마감값으로 P_price나 X가 처음 채워졌다면 이 비교는 잡지만, 저장값이 None이고 재계산값만 숫자인 경우에는 입력 재현에 실패했는데도 '이상 없음'으로 끝날 수 있습니다.",
+    "suggest": "두 값의 결측 여부가 다르면 별도로 기록하고, 저장값만 숫자인 경우와 재계산값만 숫자인 경우를 구분하세요. 후자는 그 항목의 재현 실패로 표시하고, 비교 가능한 항목이 하나도 없으면 미검증으로 반환하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/importance.py:668~680, 754~802, compute_sel()·cmd_compute()·merge_day() / core/thesis/brain_metrics.py:424~429",
+    "issue": "운영 계산은 got_at 상한을 주지 않고, 감시는 저장이 끝난 시각을 상한으로 사용합니다. 계산이 이미 읽은 보도 목록에 계산 도중 새 보도가 들어오면, 그 보도는 원래 점수에는 없지만 저녁 재계산에는 포함됩니다. 정상 점수의 P_crowd 차이로 비상 조건이 걸릴 수 있습니다.",
+    "suggest": "운영 계산에서 보도를 읽기 전에 수집 시각 상한을 한 번 고정하고 sel_ctx(got=...)에 전달하세요. 같은 상한을 점수마다 저장해 감시에서 사용하고, 계산 도중 보도가 추가되는 경우를 검사하세요.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:797~833, 859~862 / core/runner/jobs.json:11374~11399",
+    "issue": "사전 점검은 같은 got 상한과 현재 서버 자료로 점수를 만들어 다시 비교하므로, 실제 저장 경로와 감시 경로 사이의 차이를 재현하지 못합니다. 판이 없거나 재계산에 실패해 hit가 null이어도 CLI는 성공으로 끝나고, 잡의 || true는 실제 오류 종료까지 숨깁니다.",
+    "suggest": "실제 imp.json이 있는 판은 저장된 점수를 그대로 검증하세요. 판 없음·비교 카드 0장·재계산 실패를 미검증으로 집계하고, 보고서를 남기면서도 실행기에서 미검증과 오류를 확인할 수 있게 종료 상태를 전달하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/importance.py:781~802, cmd_compute()",
+    "issue": "am.json 지문과 카드 목록을 따로 읽습니다. 그 사이 파일이 교체되면 새 카드 점수에 옛 지문을 기록해 slate가 정상 결과를 거절할 수 있습니다. 건너뛰기 분기에서도 파일이 교체되면 05:47 재계산을 놓칠 수 있습니다.",
+    "suggest": "am.json을 한 번 읽은 바이트에서 지문을 만들고 같은 바이트를 파싱하세요. 건너뛰거나 저장하기 직전에 현재 지문을 다시 확인하고, 바뀌었으면 새 입력으로 재시도하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:486~553 / core/brief/RUN-front.md:44",
+    "issue": "05:45에 시작한 10분 제한은 대기 종료 시각인 05:55와 같습니다. 결과가 늦으면 slate 작성 시간이 남지 않습니다. 마감 직전에 시작한 git pull도 최소 15초까지 기다리고, 지문 없는 파일 확인에는 git 명령당 최대 20초가 추가됩니다.",
+    "suggest": "05:55까지 대기하려면 RUN-front 실행 제한에 이후 카드 읽기·선정·출력 시간을 더하세요. 각 git 호출에는 대기 마감까지 남은 시간을 상한으로 주고, 마감이 지나면 추가 호출 없이 선정으로 넘어가세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
