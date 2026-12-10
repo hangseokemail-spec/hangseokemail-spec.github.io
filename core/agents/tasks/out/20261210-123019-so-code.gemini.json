@@ -1,0 +1,36 @@
+{
+ "id": "20261210-123019-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-123019-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-10T13:09:21+09:00",
+ "finished": "2026-12-10T13:10:51+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "실행기 선점(claim) 파일 하나만 만료 시각 전에 단독 삭제하는 변경으로, 비밀값 노출은 없으나 작업 마감과의 원자성 및 런타임 잠금 커밋의 검토 제외 필터를 점검할 필요가 있다.",
+  "items": [
+   {
+    "where": "core/claims/b-20261210-1217-수신기판정-20261210-1158.json (1~6줄 삭제)",
+    "issue": "만료 시각(2026-12-10T13:27+09:00) 이전에 결과물 저장이나 원본 일감 상태 변경 없이 선점 파일만 단독 삭제되고 있다. 앞선 처리 단계가 실패한 뒤 정리 블록에서 잠금만 해제되어 실패가 조용히 묻혔거나, 원본 일감이 열린 채로 남아 다른 실행기가 중복 실행할 위험, 또는 기존 'B 실행기(즉시)' 프로세스가 아직 실행 중일 때 경합할 위험이 있다.",
+    "suggest": "정상 완료 시에는 결과 반영·원본 일감 마감과 claim 삭제를 단일 커밋으로 묶고(직전 커밋에서 이미 마감되었다면 무방), 장애 복구용 강제 해제라면 해당 실행기 프로세스 종료 여부를 확인한 뒤 삭제하도록 한다.",
+    "severity": "mid",
+    "confidence": 60
+   },
+   {
+    "where": "core/claims/b-20261210-1217-수신기판정-20261210-1158.json (파일 경로·검토 호출 조건)",
+    "issue": "일시적 런타임 잠금 파일(core/claims/*.json) 단독 삭제 커밋에 코드 검토 에이전트가 호출되어 서버 실행 시간과 연산 자원을 불필요하게 소모하고 있다. 파일명에 한글이 포함되어 git 기본 출력(core.quotepath=true)에서 경로 앞뒤에 큰따옴표가 붙고 8진수 이스케이프로 변환되므로, 제외 규칙이 단순 접두사(core/claims/) 매칭이라면 필터가 우회되었을 가능성이 있다.",
+    "suggest": "검토 대상 추출 시 git -c core.quotepath=false diff --name-only를 사용해 따옴표·8진수 이스케이프 없는 원본 경로로 비교하고, core/claims/*.json만 변경된 커밋은 에이전트 검토 호출에서 제외한다.",
+    "severity": "low",
+    "confidence": 65
+   }
+  ]
+ }
+}
