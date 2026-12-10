@@ -1,0 +1,63 @@
+{
+ "id": "20261210-so-asks2",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261210-so-asks2",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-10T09:27:20+09:00",
+ "finished": "2026-12-10T09:27:53+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지정 꼭지 삽입이 자리 수를 늘릴 수 있고, 발행 전 검사는 지정 카드가 아무 핫이슈에 붙어 있어도 통과시킵니다. 석스님이 제공한 diff 앞부분을 정적으로 검토했으며, 실행 환경 오류로 저장소 확인과 테스트 실행은 하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brief_select.py:put_asks — 교체 자리가 없을 때",
+    "issue": "같은 축 안팎의 교체 후보가 없고 축 밖 자리에도 여유가 없으면, 현재 건수가 N_MAX 미만일 때 지정 꼭지를 추가합니다. 예를 들어 축 밖이 최소치에 딱 맞고 축 안 후보가 모두 보호 대상인 7건 판은 8건이 됩니다. N_MAX에서는 지정 꼭지가 빠진 slate를 반환해 뒤의 check에서야 막힙니다.",
+    "suggest": "삽입 전 자리 수를 기준으로 고정하고, 같은 주인공 자리와 창문 메모를 포함해 교체 후 축 밖 최소치와 조용한 선행 조건을 확인하세요. 가능한 교체가 없으면 slate 생성 단계에서 어떤 조건 때문에 자리를 낼 수 없는지 표시하고 실패시키세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:check — 지정 꼭지 존재 검사",
+    "issue": "다른 기사에 지정 카드 ID를 보조 카드로 붙여도 통과합니다. 지정 축을 확인하지 않고, 지정 요청이 여러 개면 한 기사에 카드들을 몰아넣어도 모두 충족한 것으로 봅니다.",
+    "suggest": "slate에서는 지정 카드가 해당 자리의 주 카드인지 확인하세요. front·판에서는 ask 표시와 카드 ID가 맞는 핫이슈를 찾아 지정 축을 검증하고, 지정 요청마다 서로 다른 자리를 요구하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:load_asks — 지정 파일 검증",
+    "issue": "파일이 있어도 `asks`가 비었거나 항목의 `card` 키가 빠지면 지정 요청이 없는 날처럼 처리됩니다. 반대로 요청에 카드 ID는 있고 `cards[]`에 대응 카드가 빠지면 slate는 자리를 넣지 못한 채 반환하고 check에서야 막힙니다.",
+    "suggest": "파일 부재만 평소 경로로 처리하세요. 파일이 있으면 `ed`와 대상 판 날짜의 일치, `asks`의 필수 필드, 요청마다 정확히 하나의 대응 카드를 확인하고, 오류를 파일명과 항목 번호로 보고하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:put_asks — 같은 주인공 자리 선택",
+    "issue": "같은 주인공 검색이 먼저 걸러낸 `slots` 안에서만 이뤄집니다. 기존 NVDA 자리가 다른 축 안팎으로 분류됐거나 조용한 선행 자리라면, 다른 카드를 빼고 NVDA 자리를 하나 더 만들 수 있습니다. slate는 합칠 후보로 표시하지만 발행용 판의 중복 검사에서는 막힙니다.",
+    "suggest": "전체 자리에서 같은 주인공을 먼저 찾으세요. 해당 자리에 지정 카드를 합친 뒤 축 밖 최소치와 조용한 선행 조건을 검증하고, 보정이 필요한 경우 slate 단계에서 충돌을 표시하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:put_asks — 조용한 선행 보호",
+    "issue": "상위 3위 보호 판정은 `quiet_loose`를 포함하지만 교체 후보 필터는 `quiet`와 `why` 문구만 확인합니다. `quiet_loose`만 설정된 유일한 선행 자리가 교체되면, 뒤에서 그 자리를 찾는 `next(...)`가 `StopIteration`을 낼 수 있습니다.",
+    "suggest": "교체 후보 필터와 상위 3위 확인에 같은 `quiet`·`quiet_loose` 조건을 쓰세요. 상위 3위에 있던 유일한 선행 자리에 `quiet_loose`만 설정된 경우를 시험에 추가하세요.",
+    "severity": "mid",
+    "confidence": 86
+   },
+   {
+    "where": "core/data/digest.py:sync — asks 가져오기와 selftest",
+    "issue": "`sync(repo, asks=\"\")`는 가져오기를 끄지 않습니다. `os.path.join('', '20*.json')`이 현재 작업 디렉터리의 날짜형 JSON을 검색해, 실행 위치에 따라 테스트 카드 수나 오류 목록이 달라질 수 있습니다.",
+    "suggest": "`asks`가 빈 문자열이면 가져오기 루프를 건너뛰거나, selftest에 빈 임시 디렉터리를 전달하세요.",
+    "severity": "low",
+    "confidence": 100
+   }
+  ]
+ }
+}
