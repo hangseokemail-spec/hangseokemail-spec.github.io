@@ -11402,6 +11402,36 @@
    "note": "12/10 뇌 로직 검수 2차 1번(일감 20261210-2120, B 실행기): 고친 c1이 정상 점수를 새는 것으로 잡지 않는지 12/8~12/10 판으로 한 번. 결과 core/brief/rehearsal/brain/c1check.json."
   },
   {
+   "name": "brain-rehearsal-3",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 6,
+   "once": "2026-12-10T22:20",
+   "once_until": "2026-12-10T23:40",
+   "nice": 10,
+   "mem_mb": 120,
+   "mem_src": "brain-metrics와 같은 읽기 × 판 셋",
+   "timeout_min": 20,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/brain_rehearsal.py run --ledger \"$RUNNER_TMP/ledger\" --dates 2026-12-08,2026-12-09,2026-12-10 --out core/brief/rehearsal/brain --no-letter"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/rehearsal/brain"
+    ],
+    "message": "뇌 로직 리허설 다시(검수 2차 고친 뒤) 12/8~12/10(서버 brain-rehearsal-3 — 지면 안 나감)"
+   },
+   "where_why": "비공개 장부·시세 풀·사건 장부로 실제 값을 다시 재야 함 — 코드만(토큰 0)",
+   "note": "12/10 뇌 로직 검수 2차(일감 20261210-2120, B 실행기): 고친 코드로 실제 후보 풀 그림자 판·새는 정보·비상 모의 한 번 더."
+  },
+  {
    "name": "brain-rehearsal-1",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
