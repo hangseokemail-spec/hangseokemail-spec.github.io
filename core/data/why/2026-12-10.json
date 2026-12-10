@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-10",
+ "made": "2026-12-11 06:12",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "CIEN",
+   "chg": -11.63,
+   "why": "회계 4분기 매출은 18억 달러(+33%)였지만 이익이 시장 예상에 못 미쳤고, 재고 충당금으로 매출총이익률이 약 3.4%p 나빠졌다고 보도됐다.",
+   "src": [
+    "Reuters(GV Wire)|https://gvwire.com/2026/12/10/wall-street-tumbles-almost-3-as-ai-fears-jolt-tech-more-rate-hikes-seen/",
+    "StockTitan|https://www.stocktitan.net/articles/stock-market-today-live-december-10-2026"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "NVDA",
+   "chg": -5.46,
+   "why": "규제 제출 서류에서 데이터센터 파트너들이 자금·토지·전력 확보에 어려움을 겪는다고 밝힌 데다, 같은 날 Nscale이 자금 확보를 이유로 웨스트버지니아 AI 데이터센터 공사를 멈춰 AI 투자 자금 우려가 커졌다고 보도됐다.",
+   "src": [
+    "Reuters(GV Wire)|https://gvwire.com/2026/12/10/wall-street-tumbles-almost-3-as-ai-fears-jolt-tech-more-rate-hikes-seen/",
+    "Fox Business|https://www.foxbusiness.com/markets/stocks-12-10-2026",
+    "Bloomberg(Swissinfo)|https://swissinfo.ch/eng/stocks-fall-as-ai-jitters,-fed-bets-rattle-trading:-markets-wrap/92516573"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "SKYD",
+   "chg": 7.67,
+   "why": "이사 Gerald Cardinale가 이번 주 두 차례에 걸쳐 약 7.8만 주(약 50만 달러)를 장내 매수한 것이 공개됐고, 같은 날 제임스 캐머런의 라이트스톰과 독점 제휴를 맺었다는 보도도 나왔다.",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9251014/skydance-skyd-jumps-69-as-director-gerald-cardinale-buys-shares",
+    "CNBC(제목)|https://www.cnbc.com/2026/12/10/skydance-james-cameron-lightstorm-deal.html"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 12/10 봉 없음). URI·AMAT·CPRT·AZO·GOOGL·MSFT·AAPL은 그날 종목 원인 기사를 확인하지 못해 뺌 — 시장 전체로는 AI 자금 우려·연준 추가 인상 전망으로 기술주(반도체 지수 약 -4%)가 크게 빠짐(Reuters)."
+}
