@@ -1,0 +1,101 @@
+{
+ "id": "20261210-so-nvda10q",
+ "to": "gpt",
+ "title": "두 번째 시각(plan) 20261210-so-nvda10q",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "plan",
+ "job": "plan_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-10T09:19:38+09:00",
+ "finished": "2026-12-10T09:21:31+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "직전 10-Q와 11월 실적 공시를 대조한 결과, 내부통제의 신뢰 철회가 빠졌고 영업현금흐름 반등에는 세금 납부 시점 효과가 있었다. 12월 9일 10-Q 본문은 열리지 않아 해당 공시의 쪽수는 제공 자료를 따랐으며, 본문에만 있는 수치는 독립 확인을 보류했다.",
+  "items": [
+   {
+    "where": "엔비디아-10Q.md · 내부통제·감사 행과 레이더 판정 · 10-Q p38–40",
+    "issue": "‘남음’은 직전 분기 공시를 기준으로 보면 약하다. 회사는 FY26 10-K의 경영진 내부통제 결론과 PwC의 내부통제 의견, FY27 1·2분기 경영진의 공시통제 결론을 더 이상 신뢰하지 말라고 밝혔다. 경영진의 이해상충 관련 보고와 내부 제보 전달이 작동하지 않았다는 구체적 약점도 빠졌다.",
+    "suggest": "직전 10-Q 대비 ‘커짐’, 12월 4일 지연 공시 대비 ‘남음’으로 기준일을 표시한다. 철회된 통제 결론의 범위와 회사의 과거 재무제표 오류 판단을 각각 한 문장으로 적는다. [NVIDIA NT 10-Q, 2026-12-04, Part III](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm)",
+    "severity": "high",
+    "confidence": 99,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 레이더 판정과 영업현금흐름 행 · NVDA-FY2027Q3.num.json `num.ocf`",
+    "issue": "483억 달러라는 반올림 표기는 맞지만, 직전 분기 대비 두 배라는 설명에 연방세 납부 시점 효과가 빠졌다. JSON의 이번 분기 누적 차감값 482억 5,400만 달러와 11월 직접 공시값 482억 5,300만 달러도 100만 달러 차이 난다.",
+    "suggest": "누적 차감값과 직접 공시값에 각각 출처를 달고 차이를 표시한다. 핵심 숫자에 전년 동기 직접 공시값 237억 5,000만 달러도 채운다. 총평에는 세금 납부 시점 효과를 적고, 9개월 영업현금흐름/순이익이 전년 86%에서 67%로 하락한 점과 매출채권·재고의 현금 소요를 함께 제시한다. [NVIDIA FY27 Q3 보충 재무자료, 2026-11-17, p3](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm), [CFO 해설, 2026-11-17](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm), [FY27 Q2 10-Q, p8](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm)",
+    "severity": "mid",
+    "confidence": 99,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 공급 약정 행 · 10-Q p18 및 JSON `cogs_28e`, `supply_28_pct`",
+    "issue": "99.6%라는 비율에서 ‘재료비만 잡아도 여유가 거의 없다’는 결론은 나오지 않는다. 계약상 지급 시기와 매출원가 인식 시기가 다를 수 있고, 약정에는 생산능력 확보분과 조정 가능분도 있다. FY28 성장률 75%와 총이익률 72.5%는 JSON에 콜 원문 위치가 없다.",
+    "suggest": "2,030억 달러는 FY28 지급 일정으로 표시한다. 2,039억 달러는 [추정]으로 두고, 두 가정의 콜 발언 위치를 붙인다. 공급 약정이 전분기 대비 늘었다는 판정은 유지하되, 수요 둔화 시 취소 불가분이 현금과 재고에 미치는 영향을 적는다. [NVIDIA FY27 Q3 CFO 해설, 2026-11-17, Outlook](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm)",
+    "severity": "high",
+    "confidence": 97,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 우려별 판정의 약정·보증 행 · 10-Q p18–20·49 및 JSON `c_total`, `c_lease`, `g_total`",
+    "issue": "공급 약정에 집중하면서 자체 리스 약정이 250억에서 740억 달러로 뛴 점이 빠졌다. 보증은 1분기 대비 증가를 보여 주지만 직전 분기에도 한도가 1,085억 달러였고, 한도만으로 지급 가능 시기나 회수 후 부담을 읽기 어렵다.",
+    "suggest": "IFRS 7 B11C(c)의 만기표 배열을 빌려 자체 리스와 공급 등 약정은 연도별로, 보증은 청구 가능 최초 시점·발동 조건·한도·회수 순위로 표시한다. 약정 총액 3,660억→5,180억 달러와 보증 한도 1,085억→1,180억 달러를 나란히 제시하고 계약의 중복 여부를 주석에서 확인한다. [IFRS Foundation, IFRS 7, 2021년판, B11C](https://www.ifrs.org/content/dam/ifrs/publications/pdf-standards/english/2021/issued/part-a/ifrs-7-financial-instruments-disclosures.pdf#page=48)",
+    "severity": "high",
+    "confidence": 93,
+    "type": "차용 아이디어"
+   },
+   {
+    "where": "엔비디아-10Q.md · 직접 고객 집중도 행과 핵심 숫자 · 10-Q p14·25·34 및 JSON `ar_top`, `rev_top`",
+    "issue": "‘풀림’은 전년 대비 매출과 전분기 대비 매출채권을 골라 보면 성립하지만, 전분기 대비 매출은 10% 기준에 든 직접 고객이 1곳 16%에서 3곳 36%로 늘었다. 매출채권 전분기 합계 70%에는 정확히 10%인 고객이 들어 있어 ‘10% 넘는’이라는 표기도 합계와 맞지 않는다.",
+    "suggest": "‘남음’으로 두고 직접 고객 매출은 전년 대비 완화·전분기 대비 확대, 매출채권은 전분기 대비 완화, 최종 사용자 집중도는 미확인으로 적는다. 매출채권은 원문 기준을 확인해 10% 이상이면 70%, 초과이면 60%로 통일한다.",
+    "severity": "mid",
+    "confidence": 99,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 재고 행과 다음 확인 · 10-Q p14·34",
+    "issue": "완제품 장부잔액 감소만으로 판매 부진 우려가 ‘풀림’이라고 보기 어렵다. 총재고 일수는 119일에서 124일로 늘었고, 장부잔액 감소만으로 판매와 평가손실의 영향을 가를 수 없다.",
+    "suggest": "‘완제품 잔액 감소, 전체 재고 위험 남음’으로 좁힌다. 다음 분기에는 완제품 잔액 외에 원재료·재공품 일수와 평가손실 총액도 확인한다. [NVIDIA FY27 Q3 CFO 해설, 2026-11-17, Balance Sheet and Cash Flow](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm)",
+    "severity": "mid",
+    "confidence": 95,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 중국·수출 통제 행 · 10-Q p22·25·30",
+    "issue": "과거 호퍼 매출 24억 달러가 ‘다음 분기부터 빠진다’는 문장은 4분기 가이던스에서 추가로 빠질 금액처럼 읽힌다. 회사는 이미 4분기 전망에 중국 데이터센터 컴퓨팅 매출을 가정하지 않았다.",
+    "suggest": "24억 달러는 3분기 노출 규모로 표시하고, 4분기 가이던스에 중국 데이터센터 컴퓨팅 매출이 포함되지 않았음을 바로 이어 적는다. 중국 본사 기준 매출에는 홍콩 포함 여부도 명시한다. [NVIDIA FY27 Q3 CFO 해설, 2026-11-17, Outlook](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm)",
+    "severity": "mid",
+    "confidence": 98,
+    "type": "위험"
+   },
+   {
+    "where": "엔비디아-10Q.md · 대금 회수 일수와 다음 확인 · JSON `dso`, `dio`",
+    "issue": "기말 잔액으로 구한 64일은 실제 청구서의 평균 회수 기간으로 읽히기 쉽다. FY27 4분기는 14주여서 91일을 그대로 쓰면 회수와 재고 회전이 개선된 것처럼 보일 수 있다.",
+    "suggest": "기말 잔액 기반 추정치라고 표시하고 고정 91일을 실제 분기 일수로 바꾼다. 3분기는 91일, 4분기는 98일로 계산한다. 64일 기준과 함께 연장 조건, 연체 정보, 매출채권 증가에 따른 현금 소요를 확인한다. [NVIDIA FY27 Q2 10-Q, Fiscal Year](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm), [FY27 Q3 CFO 해설, 2026-11-17](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm)",
+    "severity": "mid",
+    "confidence": 99,
+    "type": "더 나은 길"
+   },
+   {
+    "where": "엔비디아-10Q.md · 순환 거래 행과 첫 한 줄 · 10-Q p8·18·29·35·47",
+    "issue": "지분 잔액·매입액·손상은 투자 노출 증가의 근거다. 투자받은 고객에게서 매출이 얼마나 나왔는지 빠져 있어 ‘그 매출을 떠받치는 투자’나 순환 거래 자체가 커졌다는 판정을 뒷받침하기 어렵다.",
+    "suggest": "한 행에서 ‘AI 지분투자 노출 커짐’과 ‘투자와 고객 매출의 연결은 미확인’을 각각 적는다. 피투자사 매출, 공급 계약, 보증이 같은 상대방에 겹친다고 공시된 경우 그 범위를 명시한다.",
+    "severity": "mid",
+    "confidence": 96,
+    "type": "위험"
+   },
+   {
+    "where": "NVDA-FY2027Q3.num.json · `src`, `docs`, `num.us`·`num.china`·`num.rev`",
+    "issue": "같은 `us-gaap:Revenues` 태그로 전사 매출과 지역별 매출을 뽑고, 분기와 누적에도 같은 태그를 쓰는데 출처에 태그와 쪽만 남는다. 페이지를 열어도 어떤 값과 기간을 코드가 골랐는지 확인하기 어렵다.",
+    "suggest": "SEC EDGAR의 XBRL 문맥 방식을 빌려 기존 추출 결과에 공시번호, `contextRef`, 시작·종료일 또는 기준일, 지역 차원, 단위를 저장한다. 전사 표준 태그는 EDGAR Company Facts에서 공시번호와 기간으로 교차 확인하고, 지역별 값은 인라인 XBRL의 차원과 대조한다. [SEC EDGAR XBRL Guide, 2026-10-23](https://www.sec.gov/files/edgar/filer-information/specifications/xbrl-guide-2026-10-23.pdf), [SEC EDGAR API, 2024-06-06](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)",
+    "severity": "mid",
+    "confidence": 97,
+    "type": "차용 아이디어"
+   }
+  ]
+ }
+}
