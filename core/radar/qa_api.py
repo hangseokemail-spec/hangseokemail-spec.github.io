@@ -405,6 +405,7 @@ def qa_translate(store, key, n, model=None, ukey=None):
 
 # ───────────── 문지기(석스님 12/8 08:40~46: 비밀번호로 입장 — 해시만 둠, 평문 없음) ─────────────
 PW_SHA256 = '4f9f10b304cfe9b2b11fcb1387f694e18f08ea358c7e9f567434d3ad6cbd7fc4'
+GATE_DIR = None   # main()이 --ledger로 채움
 COOKIE = 'radar_auth'
 COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1년
 FAIL_MAX, FAIL_WIN, BLOCK_S, FAIL_ALL = 5, 600, 600, 30   # 10분 안 한 사람 5번(전체 30번) 틀리면 10분 막음
@@ -424,6 +425,16 @@ class Gate:
         self.lock = threading.Lock()
 
     def check_pw(self, pw):
+        # 12/10 석스님 비밀번호 바꿈 — 비공개 장부 radar/gate.json(소금+PBKDF2 해시, 평문 없음)이 있으면 그것, 없으면 옛 해시.
+        # 서버 radar-sync가 장부 → 자료 폴더(<ledger>)로 복사. 매번 읽으니 파일만 바뀌면 다시 켤 필요 없음.
+        g = None
+        try:
+            g = json.load(open(os.path.join(GATE_DIR or '', 'radar', 'gate.json'), encoding='utf-8')) if GATE_DIR else None
+        except Exception:
+            g = None
+        if g and g.get('algo') == 'pbkdf2_sha256' and g.get('salt') and g.get('hash'):
+            d = self.h.pbkdf2_hmac('sha256', (pw or '').encode('utf-8'), bytes.fromhex(g['salt']), int(g.get('iter') or 200000)).hex()
+            return self.hmac.compare_digest(d, g['hash'])
         return self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
 
     def make(self):
@@ -827,6 +838,23 @@ def main():
         print(code, json.dumps(obj, ensure_ascii=False, indent=1))
         store.flush()
         return
+    global GATE_DIR
+    GATE_DIR = a.ledger
+    # 코드가 바뀌면 스스로 끝내 systemd(Restart=always)가 새 코드로 다시 켜게 — 12/10(전에는 6시간 기다림)
+    me = os.path.abspath(__file__)
+    try:
+        m0 = os.path.getmtime(me)
+        def watch():
+            while True:
+                time.sleep(60)
+                try:
+                    if os.path.getmtime(me) != m0:
+                        print('코드 바뀜 — 다시 켬', flush=True); os._exit(0)
+                except OSError:
+                    pass
+        threading.Thread(target=watch, daemon=True).start()
+    except OSError:
+        pass
     serve(store, a.port, a.allow_origin, Gate(a.state) if a.gate else None)
 
 

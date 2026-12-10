@@ -38,6 +38,7 @@ def main():
         return
     n1 = copy_new(os.path.join(L, 'radar', 'calls_in', '*.json'), L, Dd)
     n2 = copy_new(os.path.join(L, 'radar', 'calls_ko', '*.json'), L, Dd)
+    copy_new(os.path.join(L, 'radar', 'gate.json'), L, Dd, 0o640)  # 12/10 비밀번호 해시(평문 없음) — qa_api가 매번 읽음
     n3 = copy_new(os.path.join(Dd, 'radar', 'qa_cache', '**', '*.json'), Dd, L, 0o644)
     print(f'장부→서비스: 문답 덩어리 {n1} · 미리 만든 요지 {n2} / 서비스→장부: 누른 풀이 {n3}')
 
