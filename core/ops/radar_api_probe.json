@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-10T09:08+09:00",
+ "local_health": "URLError: <urlopen error [Errno 111] Connection refused>",
+ "tls_radar": {
+  "ok": false,
+  "err": "SSLError: [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1001)"
+ },
+ "tls_picker": {
+  "ok": true,
+  "notAfter": "Feb 27 02:01:18 2027 GMT",
+  "issuer": "((('countryName', 'US'),), (('organizationName', \"Let's Encrypt\"),), (('commonName', 'YE1'),))"
+ },
+ "caddyfile": {
+  "readable": true,
+  "radar_block": false,
+  "hosts": 11
+ },
+ "units": {
+  "caddy": "active",
+  "seoks-radar-api": "inactive",
+  "seoks-radar-key.path": "inactive"
+ },
+ "caddyfile_mtime": "2026-12-04 21:13:52.708979892 +0000",
+ "backups": "Caddyfile\nCaddyfile.bak.1205-0613\nCaddyfile.bak-before-gyeol-ai\nCaddyfile.bak.1204-0648\nCaddyfile.bak.1203-1906\nCaddyfile.bak.1203-1835\nCaddyfile.bak.1203-1753\nCaddyfile.bak.1129-2123"
+}
