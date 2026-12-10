@@ -25,3 +25,4 @@
 {"at": "2026-12-10T09:04+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0944, "turns": 6, "ok": true, "min": 0.4}
 {"at": "2026-12-10T09:40+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.081, "turns": 3, "ok": true, "min": 0.2}
 {"at": "2026-12-10T10:43+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1101, "turns": 3, "ok": true, "min": 0.3}
+{"at": "2026-12-10T10:54+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1149, "turns": 5, "ok": true, "min": 0.4}
