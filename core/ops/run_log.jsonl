@@ -317,3 +317,10 @@
 {"kind": "agent", "date": "2026-12-11", "at": "05:00:26", "app": "brief", "task": "소화-am", "role": "fast-1", "model": "claude-haiku-5-5", "tokens": 219080, "tools": 7, "ms": 182013, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-11", "at": "05:00:26", "app": "brief", "task": "소화-am", "role": "fast-2", "model": "claude-haiku-5-5", "tokens": 207830, "tools": 7, "ms": 164829, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-11", "at": "05:00:26", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:00", "edition": null, "late_min": null, "missing": null, "note": "X·한경 12/10 저녁 수집 없음 — 텔레그램 1423건만으로 소화"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "축-ai", "model": "claude-opus-5-5", "tokens": 215901, "tools": 35, "ms": 291208, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "축-semi", "model": "claude-opus-5-5", "tokens": 196121, "tools": 23, "ms": 233716, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "창문-1", "model": "claude-opus-5-5", "tokens": 158015, "tools": 15, "ms": 173706, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "창문-2", "model": "claude-opus-5-5", "tokens": 181342, "tools": 28, "ms": 208534, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "축-cyber", "model": "claude-opus-5-5", "tokens": 151689, "tools": 17, "ms": 139703, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "role": "반론", "model": "claude-opus-5-5", "tokens": 164515, "tools": 20, "ms": 142923, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-11", "at": "06:04:03", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "06:04", "edition": null, "late_min": null, "missing": null, "note": null}
