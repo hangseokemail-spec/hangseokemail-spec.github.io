@@ -1,0 +1,71 @@
+{
+ "id": "20261210-b-brief-data",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261210-b-brief-data",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-10T10:36:59+09:00",
+ "finished": "2026-12-10T10:37:33+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "TOP40은 유효한 대체 수익률을 덮어쓰거나 공급 실패를 빈칸으로 숨길 수 있습니다. Chart 검사는 실제 표시 경로를 검증해야 하며, 서버 코드와 비밀값 관련 파일은 diff가 잘려 확인 범위에서 제외했습니다.",
+  "items": [
+   {
+    "where": "brief/wind.js: retGet의 hilo 병합",
+    "issue": "Object.assign으로 hilo의 모든 필드를 덮어써서, hilo의 w1·m1 등이 null이나 빈 문자열이면 ret.json에서 구한 유효한 값도 사라집니다.",
+    "suggest": "필드마다 null·빈 문자열·비유한 값을 제외하고 hilo 값을 덮어쓰세요. hilo가 null이고 ret.json이 0 또는 유효한 수익률인 경우를 확인하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "brief/wind.js: retGet, why, retFill",
+    "issue": "ret.json이 404이거나 JSON 파싱에 실패하면 오류를 null로 버립니다. 이때 hilo에 없는 종목은 MISS에도 없어 아무 설명 없이 빈칸으로 남습니다.",
+    "suggest": "ret.json 로드 실패 상태를 보존하고, 다른 출처에서도 값을 얻지 못한 칸에 '수익률 자료를 불러오지 못함'을 표시하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "brief/chart.js: drawCards · core/brief/tools/checks.py: chart_check(결과 문서에 설명된 검사)",
+    "issue": "카드 변화율로 전일가를 역산한 뒤 같은 두 점의 변화율을 비교하면 원래 값이 되돌아옵니다. 이 검사만으로는 매수 종가와 index.json 변화율의 기준일이 다르거나 브라우저가 다른 값을 그리는 오류를 잡을 수 없습니다.",
+    "suggest": "가격·변화율의 기준일 일치를 검사하고, 전일가가 있는 고정 자료로 카드 숫자와 실제 SVG 끝 두 점을 함께 검증하세요. 카드 숫자와 그림은 동일한 가격·등락 선택 함수에서 값을 받게 하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "brief/wind.js: BRIEF_T40R의 title 속성",
+    "issue": "ret.json의 miss 문자열을 HTML 속성에 그대로 삽입합니다. 사유에 큰따옴표가 들어가면 속성이 깨지고, 외부 문자열이 사유에 포함될 수 있다면 HTML 주입 경로가 됩니다.",
+    "suggest": "title에 넣기 전에 기존 HTML 이스케이프 함수를 적용하거나, 마크업 생성 뒤 retFill처럼 td.title에 대입하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "brief/desk.js: B.leaders의 D1과 '반등 중'",
+    "issue": "시장 체력의 50일선 판정과 하루 등락은 별도 파일에서 오는데 날짜를 대조하지 않습니다. 한 파일만 먼저 갱신되면 다른 거래일의 등락을 '그날'로 표시하고 '반등 중'까지 붙일 수 있습니다.",
+    "suggest": "두 자료의 거래일이 일치할 때만 하루 등락과 반등 표시, 설명의 예시를 붙이세요. 한쪽에 거래일이 없다면 생성 단계에서 추가하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/lib.js: mvOf와 mvBind",
+    "issue": "Desk 시계열을 기준일로 자르기 전에 대체 시세 사용 여부를 정합니다. 최신 데이터는 충분하지만 지난 판 기준으로는 짧은 경우 더 긴 Stock 시세를 시도하지 않습니다. 일시적인 조회 실패도 클릭을 비활성화해 화면을 다시 열기 전에는 재시도할 수 없습니다.",
+    "suggest": "두 출처에 같은 유효성·기준일 필터를 적용한 뒤 기간을 더 충실히 채우는 시계열을 고르세요. 일시적인 로드 오류는 자료가 없는 경우와 구분하고 다시 누를 수 있게 두세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "brief/lens.js: today와 stale 비교",
+    "issue": "Intl.DateTimeFormat의 en-CA 출력이 항상 YYYY-MM-DD라는 보장이 없습니다. 브라우저의 로케일 데이터가 다른 형식을 반환하면 문자열 비교로 오늘 판도 오래됐다고 표시할 수 있습니다.",
+    "suggest": "Asia/Seoul의 연·월·일을 formatToParts로 꺼내 YYYY-MM-DD로 조합한 뒤 비교하세요.",
+    "severity": "low",
+    "confidence": 95
+   }
+  ]
+ }
+}
