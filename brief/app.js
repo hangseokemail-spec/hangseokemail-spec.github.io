@@ -218,7 +218,7 @@ async function showChart(t) {
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens() {
-  await need('lens.js?v=5');
+  await need('lens.js?v=6');
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens')); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {

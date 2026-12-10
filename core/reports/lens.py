@@ -202,6 +202,32 @@ def gemini_view(payload):
     return (res.get('data'), 'gemini-api') if res.get('data') else (None, str(res.get('error'))[:120])
 
 
+def repick(hub):
+    """오늘 판이 이미 공개됐으면(release 뒤에 Lens가 새로 써진 경우) 오늘 판과 겹치지 않는 3개(show)를 바로 다시 고른다 — 12/10."""
+    if not os.path.exists(os.path.join(hub, 'core', 'brief', 'editions', f'{TODAY}.json')):
+        return
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'brief', 'tools'))
+        import lens_pick
+        print('Lens 다시 고름', lens_pick.run(TODAY))
+    except Exception as e:  # noqa: BLE001
+        print('Lens 다시 고르기 실패', type(e).__name__, e)
+
+
+def carry_day(hub, prev):
+    """새 카드가 없는 날 — 어제 공개 Lens의 논리를 오늘 날짜 파일로 넘긴다(모델 안 부름). 어제 '오늘 바뀐 것'·머리글은 시점이 지난
+    말이라 빼고(예: '내일 FOMC'), 화면이 '새 리포트 없음 — M/D 장부 그대로'를 띄우게 carried_from을 적는다. show·pick은 release 뒤 lens_pick이 오늘 판으로 다시."""
+    pub = {k: v for k, v in prev.items() if k not in ('show', 'pick', 'headline', 'changes')}
+    pub.update({'date': TODAY, 'updated': NOW.isoformat(timespec='minutes'), 'headline': None, 'changes': [],
+                'carried_from': prev.get('carried_from') or prev.get('date'),
+                'note': f"새 리포트 카드가 없어 논리는 {(prev.get('carried_from') or prev.get('date'))} 장부 그대로입니다."})
+    st = dict(pub.get('stats') or {}); st['new_today'] = 0; pub['stats'] = st
+    for p in (os.path.join(hub, 'core', 'brief', 'lens', 'latest.json'), os.path.join(hub, 'core', 'brief', 'lens', f'{TODAY}.json')):
+        jsave(p, pub)
+    print(f"새 카드 없음 — {pub['carried_from']} 장부를 {TODAY} 날짜로 넘김(API 0원)")
+    repick(hub)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', default='.')
@@ -213,9 +239,13 @@ def main():
     L = os.path.join(a.ledger, 'reports', 'lens')
     led = jload(os.path.join(L, 'ledger.json'), {'about': 'Lens 논리 장부 — lens.py가 매일 고침', 'theses': [], 'conflicts': [], 'seeds': [], 'last_card_at': ''})
     cards = load_cards(a.ledger, a.days)
-    new = {k: v for k, v in cards.items() if str(v.get('made_at', '')) > led.get('last_card_at', '')}
-    if a.check:
-        sys.exit(0 if not new else 1)
+    # 12/10 석스님 '렌즈가 어제 판 그대로': 새 카드를 made_at으로만 가르면 늦게 들여온 카드(B·import — made_at이 앞선 것)를 놓친다
+    # → 본 카드 id(seen)도 함께 본다(seen 없던 옛 장부는 made_at만).
+    seen = set(led.get('seen') or [])
+    new = {k: v for k, v in cards.items() if str(v.get('made_at', '')) > led.get('last_card_at', '') or (seen and k not in seen)}
+    pub_latest = jload(os.path.join(a.hub, 'core', 'brief', 'lens', 'latest.json'), {}) or {}
+    if a.check:   # 새 카드가 없어도 공개 Lens 날짜가 오늘이 아니면 돈다(카드 없이 '오늘 날짜 장부'를 씀 — API 0원)
+        sys.exit(0 if not new and pub_latest.get('date') == TODAY else 1)
     try:   # 5판: 오늘의 인뎁스(1~2편) — 장부 판단과 따로, 모델 없이 먼저 써 둔다
         dp = deep_today(a.ledger, cards)
         jsave(os.path.join(a.hub, 'core', 'brief', 'lens', 'deep.json'), dp)
@@ -230,7 +260,11 @@ def main():
     except Exception as e:  # noqa: BLE001
         print('인뎁스 쓰기 실패', type(e).__name__)
     if not new and not a.force:
-        print('새 카드 없음 — 장부 그대로'); return
+        if pub_latest.get('date') and pub_latest.get('date') != TODAY:
+            carry_day(a.hub, pub_latest)
+        else:
+            print('새 카드 없음 — 장부 그대로')
+        return
     old = {k: v for k, v in cards.items() if k not in new}
     payload = {'today': TODAY, 'ledger': {k: led.get(k) for k in ('theses', 'conflicts', 'seeds')},
                'new_cards': [compact(c) for c in sorted(new.values(), key=lambda c: c['id'])],
@@ -268,6 +302,7 @@ def main():
     res, used = clean(res, cards)
     for t in res['theses']:
         t.setdefault('since', TODAY)
+    led['seen'] = sorted(set(led.get('seen') or []) | set(cards))[-3000:]
     led.update({'theses': res['theses'],
                 'conflicts': res['conflicts'], 'seeds': res.get('seeds', [])[:12], 'headline': res.get('headline'),
                 'last_card_at': max(str(c.get('made_at', '')) for c in cards.values()) if cards else led.get('last_card_at', ''),
@@ -307,6 +342,7 @@ def main():
         jsave(p, pub)
     print(f"Lens: 논리 {len(led['theses'])} · 충돌 {len(led['conflicts'])} · 새 카드 {len(new)} · 쓰인 카드(7일) {usage['used']}/{usage['week_cards']} · ${m.usd:.2f}")
     print('  ' + str(res.get('headline'))[:120])
+    repick(a.hub)
 
 
 if __name__ == '__main__':

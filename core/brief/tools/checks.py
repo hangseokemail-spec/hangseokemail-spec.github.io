@@ -561,6 +561,20 @@ def chart_check(root=None, tol=0.3):
     return out
 
 
+def lens_check(ed=None, root=None):
+    """12/10 석스님 '렌즈가 어제 판 그대로' — 공개 Lens(core/brief/lens/latest.json) 날짜가 판 날짜가 아니면 → [(where, what)]."""
+    root = root or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    if not ed:
+        return []
+    try:
+        L = json.load(open(os.path.join(root, 'core', 'brief', 'lens', 'latest.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return [('lens', 'Lens(core/brief/lens/latest.json)를 못 읽음')]
+    if L.get('date') != ed:
+        return [('lens', f"Lens 날짜 {L.get('date')} ≠ 오늘 판 {ed} — 서버 report-lens(lens.py) 로그 점검, 급하면 kick/report-lens.txt")]
+    return []
+
+
 def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None):
     locked = mode == 'lock'
     fail, warn, fix = [], [], []
@@ -660,6 +674,12 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         ch['etf_late'] = max(0, len(ef) - 1)
     except Exception as e:  # noqa: BLE001
         warn.append(_f('etf', f'Active ETF 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
+    try:   # 12/10 석스님 — Lens 날짜 = 판 날짜
+        lf = lens_check(ed)
+        (warn if locked else fail).extend(_f(w, t, 'desk') for w, t in lf)
+        ch['lens_date'] = 'ok' if not lf else 'bad'
+    except Exception as e:  # noqa: BLE001
+        warn.append(_f('lens', f'Lens 검사 실패: {type(e).__name__}: {e}'[:200], 'desk'))
     try:   # 12/10 석스님 — Chart 카드 그림 = 카드 숫자(마지막 구간), 그림 파일·신선도
         cf = chart_check()
         (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in cf)

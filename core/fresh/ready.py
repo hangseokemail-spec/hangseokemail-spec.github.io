@@ -250,6 +250,10 @@ def brief_items():
     # 석스 브리프 공개(화~토 08:30, 창간호 12/8만 마감 12:00 — core/brief/CONTRACT.md 5절)
     due = '12:00' if D == BRIEF_START else '08:30'
     hub = raw(ROOT_REPO, 'core/brief/hub.json') or {}
+    # 12/10 석스님 '렌즈가 어제 판 그대로' — Lens 날짜가 오늘이 아니면 bad(서버 report-lens 00:10·03:50)
+    ln = raw(ROOT_REPO, 'core/brief/lens/latest.json') or {}
+    item('brief_lens', '석스 브리프 Lens', '07:15', 'ok' if ln.get('date') == D else 'bad',
+         f'lens/latest.json {ln.get("date")}' + (f' (넘김 {ln.get("carried_from")})' if ln.get('carried_from') else ''), None, None, sev='low', used_by='brief')
     ok = hub.get('date') == D
     if not ok and NOW < at(due) + dt.timedelta(minutes=5):
         return   # 마감+5분 전에는 아직 안 나왔어도 문제로 치지 않음

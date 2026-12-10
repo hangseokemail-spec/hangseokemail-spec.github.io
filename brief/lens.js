@@ -113,7 +113,13 @@
     const kp = ut && !isNaN(ut) ? Object.fromEntries(new Intl.DateTimeFormat('ko-KR', {timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(ut).map(x => [x.type, x.value])) : null;
     const upd = kp ? `${kp.month}월 ${kp.day}일(${kp.weekday}) ${kp.hour}:${kp.minute} 갱신(한국 시각)` : `${esc(L.date || '')} 갱신`;
     const dp = hasDeep ? `<h2 class="sec">오늘의 인뎁스${DP.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${esc(String(DP.date).slice(5).replace('-', '/'))} 고른 리포트</small>` : ''}</h2><p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">하루 한두 편만 골라 끝까지 읽고, 리포트의 논리를 처음부터 따라갑니다. 숫자는 원문과 대조한 값만.</p>${DP.items.map(deepOne).join('')}` : '';
-    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>
+    // 12/10 석스님 '렌즈가 어제 판 그대로' — 새 리포트가 없던 날은 서버가 어제 논리를 오늘 날짜로 넘기며 carried_from을 적는다. 날짜가 묵었으면 그대로 알린다.
+    const md = x => String(x || '').slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
+    const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date());
+    const stale = L.date && L.date < today, carried = L.carried_from && L.carried_from !== L.date;
+    const ntc = stale ? `<p class="note" style="margin:4px 0 10px">아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.</p>`
+      : carried ? `<p class="note" style="margin:4px 0 10px">새 리포트가 없어 논리는 ${md(L.carried_from)} 장부 그대로 — 오늘 판과 겹치지 않는 것만 골랐습니다.</p>` : '';
+    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>${ntc}
       ${dp}
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}
       ${th ? `<h2 class="sec">논리</h2>${th}` : ''}
