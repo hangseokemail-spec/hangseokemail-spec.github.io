@@ -1,0 +1,84 @@
+{
+ "id": "20261210-170811-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261210-170811-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-10T17:11:54+09:00",
+ "finished": "2026-12-10T17:12:47+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "그림자 평가의 대조군이 신호 당일 적격 명부와 다르고, 무작위 대조에 실거래와 같은 겹침 제한이 적용되지 않습니다. 월간 판정에 쓰기 전에 날짜 기준과 p값 계산을 함께 고쳐야 합니다.",
+  "items": [
+   {
+    "where": "core/factors/chart_signals.py · day_record(), cmd_review(), evaluate()의 univ",
+    "issue": "일일 파일은 적격 종목 수만 저장합니다. 월간 평가는 현재 Picker 명부를 다시 읽고 미래 수익률이 있는 종목 전부를 대조군으로 삼습니다. 신호 당일 이력이 부족했거나 그날 거래되지 않은 종목도 대조군에 들어갈 수 있고, 이후 명부에서 빠진 종목은 과거 신호와 대조군 양쪽에서 사라집니다.",
+    "suggest": "일일 기록에 당일 적격 티커 목록을 저장하고, 검토 때는 저장된 명부의 합집합에서 시세를 읽되 날짜별로 해당 명부만 대조군에 사용하세요. 상장폐지·거래정지 등으로 청산값이 없는 경우는 별도 규칙과 제외 건수로 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/factors/chart_signals.py · evaluate()의 last_open, rng.hypergeometric(), null_z",
+    "issue": "관측 신호에만 종목별 보유 창을 적용합니다. 대조군은 매일 독립적으로 뽑으므로 같은 종목을 창 안에서 반복 보유할 수 있습니다. 또한 24개 조합을 각각 따로 추첨한 뒤 회차 번호만 맞춰 최댓값을 구하므로 같은 종목·날짜·기간을 공유하는 조합의 의존성이 무작위 분포에 반영되지 않습니다.",
+    "suggest": "각 무작위 회차에서 날짜별 공통 티커 순열을 생성하고, 신호별 일일 선택 수와 기간별 보유 창 규칙을 재현한 뒤 그 회차의 24개 통계로 최댓값을 계산하세요. 동일 신호를 두 조합에 복제했을 때 가족 보정이 달라지지 않는지 확인하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/factors/chart_signals.py · evaluate()의 x, lrv",
+    "issue": "신호가 남은 날만 이어 붙여 Newey–West 시차를 계산합니다. 특히 드문 돌파 신호는 여러 거래일 떨어진 관측치가 시차 1로 처리됩니다. 시차별 곱을 Td-l로 나누는 계산은 표준 Bartlett HAC와도 달라 짧은 표본에서 장기분산이 음수가 될 수 있고, 이 경우 p=1로 조용히 바뀝니다.",
+    "suggest": "평가 가능한 SPY 거래일 축에 일별 초과 적중 기여분을 놓고, 신호가 없었던 거래일은 0으로 두세요. 기록 자체가 누락된 날은 따로 표시하세요. 각 시차의 교차곱 합은 동일한 거래일 수 T로 나눠 표준 Bartlett HAC로 계산하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/factors/chart_signals.py · cmd_review(), chart_signals.json · evaluation.review_dates",
+    "issue": "지난 월을 다시 검토해도 가격 패널에는 실행일까지의 거래일이 들어갑니다. 예를 들어 1월 판정표를 3월에 재생성하면 1월 판정일에는 만기가 오지 않았던 수익률과 그 이후에 남긴 1월 신호까지 포함되어 같은 이름의 판정표가 달라집니다.",
+    "suggest": "등록된 판정일에서 마지막 확정 미국장 날짜를 구해 명시적인 평가 기준일로 저장하고, 일일 기록과 가격 패널을 모두 그 날짜까지 자르세요. 청산일이 기준일을 넘는 신호는 미성숙 건수로 집계하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/factors/chart_signals.py · evaluate()의 p_raw, p_family, p_nw_fam 및 verdict()",
+    "issue": "초과 추첨이 0번이면 몬테카를로 p값을 0으로 보고합니다. NW 보정은 등록된 24개 대신 표본이 생긴 조합 수를 곱하고, 판정 전에 p값과 초과 적중률을 반올림해 문턱 바로 아래나 위의 결과가 뒤집힐 수 있습니다.",
+    "suggest": "관측값 이상인 추첨 수를 b라 하면 몬테카를로 p값을 (b+1)/(B+1)로 계산하세요. NW 보정은 사전 등록된 가족 크기인 24를 사용하고, 판정에는 원래 정밀도를 유지한 뒤 표시할 때만 반올림하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/factors/chart_signals.py · cmd_daily(), cmd_review()의 spec_version",
+    "issue": "일일 기록에 사양 버전을 저장하지만 월간 검토는 읽고도 확인하지 않습니다. 정정 후 버전이 올라가면 이름이 같은 신호의 서로 다른 정의를 한 표본으로 합쳐 현재 버전의 결과로 표시합니다.",
+    "suggest": "검토에서 spec_version을 확인하고, 버전이 다른 기록은 버전별로 평가하거나 제외 건수와 기간을 명시하세요. 판정표에는 실제 평가에 사용한 버전을 기록하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "chart/tools/engine.py · _finish() 503~509행, 562~574행",
+    "issue": "시세를 자른 뒤 None을 검사하므로 load_px()가 None을 반환하면 검사 전에 예외가 납니다. 부분 실행에서 묵은 종목을 병합 목록에서 제거해도 새 index가 20건 이하면 저장하지 않아 제거가 반영되지 않습니다.",
+    "suggest": "시세를 자르기 전에 None을 검사하고, 자른 뒤 빈 프레임을 처리하세요. 부분 실행이 정상적으로 확인한 묵은 종목 제거는 새 분석 건수 조건과 분리해 기존 index에 반영하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/numfill.py · wind_value(), wind_align(), resolve()",
+    "issue": "CBOE 값이 없어 us_vol 값으로 대체해도 출처를 CBOE 공식 종가로 기록합니다. 반대로 CBOE 값이 있어도 풀과의 차이가 0.3% 이하면 풀 값을 유지하므로 공식 종가와 정확히 일치한다는 요구를 충족하지 못합니다.",
+    "suggest": "wind_value()가 값과 실제 출처를 함께 반환하게 하세요. 공식 종가가 있으면 그 값을 사용하고, 0.3% 기준은 차이 경고에만 적용하세요. 대체값에도 실제 출처를 붙이세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/factors/chart_signals.py · cmd_daily()의 json.dump()",
+    "issue": "최종 파일에 직접 쓰므로 쓰기 도중 프로세스가 종료되면 불완전한 JSON이 남습니다. 다음 예비 회차는 파일이 있다는 이유로 건너뛰고, 월간 검토는 그 파일을 읽다가 중단됩니다.",
+    "suggest": "같은 디렉터리의 임시 파일에 완성본을 기록한 뒤 원자적으로 게시하세요. 기존 파일은 JSON과 필수 필드가 유효할 때만 건너뛰고, 동시 실행에서는 먼저 게시된 정상 기록을 보존하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
