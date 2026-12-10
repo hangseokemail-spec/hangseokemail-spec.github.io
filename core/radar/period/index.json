@@ -1,7 +1,7 @@
 {
- "built": "2026-12-10T11:38+09:00",
- "src": "seed(레이더 공개판·TOP100 meta·실적 일정) — 서버 SEC 판이 덮어씀",
- "n": 92,
+ "built": "2026-12-10T14:17+09:00",
+ "src": "SEC(submissions·companyfacts dei)",
+ "n": 94,
  "about": "core/radar/period.py — 회사별 지금 분기 단일 원천(석스님 12/10 결정 ①). 꼬리표 = label + (announced), 깊이 = depth",
  "companies": {
   "AAPL": {
@@ -14,21 +14,21 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-11-03",
+   "fy_src": "dei"
   },
   "ABBV": {
    "label": "2026 3Q",
    "fy": 2026,
    "fq": 3,
    "end": "2026-09-30",
-   "announced": "2026-10-30",
+   "announced": "2026-10-05",
    "depth": [
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "ABT": {
    "label": "2026 3Q",
@@ -39,8 +39,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "ADI": {
    "label": "2026 4Q",
@@ -51,21 +51,21 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-11-24",
+   "fy_src": "dei"
   },
   "AMAT": {
    "label": "2026 4Q",
    "fy": 2026,
    "fq": 4,
    "end": "2026-10-25",
-   "announced": null,
+   "announced": "2026-11-12",
    "depth": [
     "1차",
     "콜"
    ],
    "filed": null,
-   "fy_src": "TOP100"
+   "fy_src": "dei+1"
   },
   "AMD": {
    "label": "2026 3Q",
@@ -77,8 +77,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "AMGN": {
    "label": "2026 3Q",
@@ -89,8 +89,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "AMZN": {
    "label": "2026 3Q",
@@ -102,8 +102,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "ANET": {
    "label": "2026 3Q",
@@ -114,8 +114,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "ANT": {
    "label": "2026 3Q",
@@ -138,8 +138,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "ASML": {
    "label": "2026 3Q",
@@ -164,7 +164,7 @@
     "1차"
    ],
    "filed": null,
-   "fy_src": "TOP100"
+   "fy_src": "dei+1"
   },
   "AXP": {
    "label": "2026 3Q",
@@ -175,8 +175,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-23",
+   "fy_src": "dei"
   },
   "AZN": {
    "label": "2026 3Q",
@@ -213,8 +213,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "BLK": {
    "label": "2026 3Q",
@@ -225,8 +225,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "BRK-A": {
    "label": "2026 3Q",
@@ -237,8 +237,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-09",
+   "fy_src": "dei"
   },
   "BX": {
    "label": "2026 3Q",
@@ -249,8 +249,20 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-06",
+   "fy_src": "dei"
+  },
+  "C": {
+   "label": "2026 3Q",
+   "fy": 2026,
+   "fq": 3,
+   "end": "2026-09-30",
+   "announced": "2026-10-13",
+   "depth": [
+    "1차"
+   ],
+   "filed": "10-Q 2026-11-05",
+   "fy_src": "계산"
   },
   "CAT": {
    "label": "2026 3Q",
@@ -261,8 +273,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "CB": {
    "label": "2026 3Q",
@@ -273,8 +285,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "COP": {
    "label": "2026 3Q",
@@ -285,8 +297,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-05",
+   "fy_src": "dei"
   },
   "COST": {
    "label": "2026 4Q",
@@ -298,8 +310,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-10-07",
+   "fy_src": "dei"
   },
   "CRM": {
    "label": "2027 3Q",
@@ -311,8 +323,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-12-03",
+   "fy_src": "dei"
   },
   "CRWD": {
    "label": "2027 3Q",
@@ -323,8 +335,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-23",
+   "fy_src": "dei"
   },
   "CSCO": {
    "label": "2027 1Q",
@@ -336,8 +348,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-17",
+   "fy_src": "dei"
   },
   "CVX": {
    "label": "2026 3Q",
@@ -349,20 +361,20 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-05",
+   "fy_src": "dei"
   },
   "DE": {
-   "label": "2026 3Q",
+   "label": "2026 4Q",
    "fy": 2026,
-   "fq": 3,
-   "end": "2026-08-02",
-   "announced": "2026-08-27",
+   "fq": 4,
+   "end": "2026-11-01",
+   "announced": "2026-11-25",
    "depth": [
     "1차"
    ],
    "filed": null,
-   "fy_src": "레이더"
+   "fy_src": "dei+1"
   },
   "DELL": {
    "label": "2027 3Q",
@@ -373,20 +385,20 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-12-08",
+   "fy_src": "dei"
   },
   "DHR": {
    "label": "2026 3Q",
    "fy": 2026,
    "fq": 3,
    "end": "2026-09-25",
-   "announced": "2026-10-21",
+   "announced": "2026-10-20",
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "dei"
   },
   "DIS": {
    "label": "2026 4Q",
@@ -397,8 +409,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-11-17",
+   "fy_src": "dei"
   },
   "GE": {
    "label": "2026 3Q",
@@ -410,8 +422,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-20",
+   "fy_src": "dei"
   },
   "GEV": {
    "label": "2026 3Q",
@@ -422,8 +434,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "GILD": {
    "label": "2026 3Q",
@@ -434,8 +446,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "GOOGL": {
    "label": "2026 3Q",
@@ -447,8 +459,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "GS": {
    "label": "2026 3Q",
@@ -459,21 +471,20 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-02",
+   "fy_src": "dei"
   },
   "HD": {
-   "label": "2027 3Q",
-   "fy": 2027,
+   "label": "2026 3Q",
+   "fy": 2026,
    "fq": 3,
    "end": "2026-11-01",
    "announced": "2026-11-17",
    "depth": [
-    "1차",
-    "콜"
+    "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-20",
+   "fy_src": "dei"
   },
   "HSBC": {
    "label": "2026 3Q",
@@ -497,8 +508,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "INTC": {
    "label": "2026 3Q",
@@ -510,8 +521,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "ISRG": {
    "label": "2026 3Q",
@@ -522,8 +533,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "dei"
   },
   "JNJ": {
    "label": "2026 3Q",
@@ -535,8 +546,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "dei"
   },
   "JPM": {
    "label": "2026 3Q",
@@ -548,8 +559,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "KLAC": {
    "label": "2027 1Q",
@@ -560,8 +571,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "KO": {
    "label": "2026 3Q",
@@ -573,8 +584,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "LIN": {
    "label": "2026 3Q",
@@ -585,8 +596,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "LLY": {
    "label": "2026 3Q",
@@ -598,8 +609,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "LRCX": {
    "label": "2027 1Q",
@@ -611,8 +622,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "MA": {
    "label": "2026 3Q",
@@ -624,8 +635,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "MCD": {
    "label": "2026 3Q",
@@ -636,8 +647,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-06",
+   "fy_src": "dei"
   },
   "META": {
    "label": "2026 3Q",
@@ -649,8 +660,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "MRK": {
    "label": "2026 3Q",
@@ -662,8 +673,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-04",
+   "fy_src": "dei"
   },
   "MS": {
    "label": "2026 3Q",
@@ -675,8 +686,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-05",
+   "fy_src": "dei"
   },
   "MSFT": {
    "label": "2027 1Q",
@@ -688,8 +699,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "MU": {
    "label": "2026 4Q",
@@ -701,8 +712,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-10-09",
+   "fy_src": "dei"
   },
   "MUFG": {
    "label": "2026 2Q",
@@ -716,6 +727,18 @@
    "filed": null,
    "fy_src": "TOP100"
   },
+  "NEE": {
+   "label": "2026 3Q",
+   "fy": 2026,
+   "fq": 3,
+   "end": "2026-09-30",
+   "announced": "2026-10-21",
+   "depth": [
+    "1차"
+   ],
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "계산"
+  },
   "NFLX": {
    "label": "2026 3Q",
    "fy": 2026,
@@ -725,8 +748,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "dei"
   },
   "NVDA": {
    "label": "2027 3Q",
@@ -739,8 +762,8 @@
     "콜",
     "2차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-12-09",
+   "fy_src": "dei"
   },
   "NVS": {
    "label": "2026 3Q",
@@ -756,17 +779,16 @@
    "fy_src": "TOP100"
   },
   "ORCL": {
-   "label": "2027 1Q",
-   "fy": 2027,
+   "label": "2026 1Q",
+   "fy": 2026,
    "fq": 1,
    "end": "2026-08-31",
    "announced": "2026-09-10",
    "depth": [
-    "1차",
-    "콜"
+    "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-09-11",
+   "fy_src": "dei"
   },
   "PANW": {
    "label": "2027 1Q",
@@ -778,20 +800,20 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-19",
+   "fy_src": "dei"
   },
   "PEP": {
    "label": "2026 3Q",
    "fy": 2026,
    "fq": 3,
    "end": "2026-09-05",
-   "announced": "2026-10-08",
+   "announced": "2026-10-07",
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-08",
+   "fy_src": "dei"
   },
   "PFE": {
    "label": "2026 3Q",
@@ -802,8 +824,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "PG": {
    "label": "2027 1Q",
@@ -815,8 +837,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "PLTR": {
    "label": "2026 3Q",
@@ -828,8 +850,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "PM": {
    "label": "2026 3Q",
@@ -841,8 +863,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-23",
+   "fy_src": "dei"
   },
   "QCOM": {
    "label": "2026 4Q",
@@ -853,8 +875,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-11-04",
+   "fy_src": "dei"
   },
   "RTX": {
    "label": "2026 3Q",
@@ -866,8 +888,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-20",
+   "fy_src": "dei"
   },
   "RY": {
    "label": "2026 4Q",
@@ -903,8 +925,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-06",
+   "fy_src": "dei"
   },
   "SHEL": {
    "label": "2026 3Q",
@@ -928,8 +950,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "SKHY": {
    "label": "2026 3Q",
@@ -954,8 +976,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "T": {
    "label": "2026 3Q",
@@ -966,8 +988,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-21",
+   "fy_src": "dei"
   },
   "TJX": {
    "label": "2027 3Q",
@@ -978,8 +1000,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-12-01",
+   "fy_src": "dei"
   },
   "TM": {
    "label": "2027 2Q",
@@ -1003,8 +1025,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-30",
+   "fy_src": "dei"
   },
   "TMUS": {
    "label": "2026 3Q",
@@ -1015,21 +1037,21 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "TSLA": {
    "label": "2026 3Q",
    "fy": 2026,
    "fq": 3,
    "end": "2026-09-30",
-   "announced": "2026-10-21",
+   "announced": "2026-10-02",
    "depth": [
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "TSM": {
    "label": "2026 3Q",
@@ -1054,8 +1076,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-23",
+   "fy_src": "dei"
   },
   "UNH": {
    "label": "2026 3Q",
@@ -1067,8 +1089,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-03",
+   "fy_src": "dei"
   },
   "UNP": {
    "label": "2026 3Q",
@@ -1079,8 +1101,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-22",
+   "fy_src": "dei"
   },
   "V": {
    "label": "2026 4Q",
@@ -1092,8 +1114,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-K 2026-11-05",
+   "fy_src": "dei"
   },
   "VZ": {
    "label": "2026 3Q",
@@ -1104,8 +1126,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-29",
+   "fy_src": "dei"
   },
   "WELL": {
    "label": "2026 3Q",
@@ -1116,8 +1138,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-27",
+   "fy_src": "dei"
   },
   "WFC": {
    "label": "2026 3Q",
@@ -1128,8 +1150,8 @@
    "depth": [
     "1차"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-10-28",
+   "fy_src": "dei"
   },
   "WMT": {
    "label": "2027 3Q",
@@ -1141,8 +1163,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-30",
+   "fy_src": "dei"
   },
   "XOM": {
    "label": "2026 3Q",
@@ -1154,8 +1176,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "레이더"
+   "filed": "10-Q 2026-11-02",
+   "fy_src": "dei"
   }
  }
 }

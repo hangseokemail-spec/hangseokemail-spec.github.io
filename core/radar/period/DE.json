@@ -1,17 +1,16 @@
 {
- "t": "DE",
+ "end": "2026-11-01",
+ "end_est": true,
  "fy": 2026,
- "fq": 3,
- "label": "2026 3Q",
- "end": "2026-08-02",
- "end_est": false,
- "announced": "2026-08-27",
+ "fq": 4,
+ "announced": "2026-11-25",
+ "filed": null,
+ "fy_src": "dei+1",
+ "ann_src": "8-K",
+ "t": "DE",
+ "label": "2026 4Q",
  "depth": [
   "1차"
  ],
- "filed": null,
- "fy_src": "레이더",
- "ann_src": "레이더",
- "built": "2026-12-10T11:38+09:00",
- "seed": true
+ "built": "2026-12-10T14:17+09:00"
 }

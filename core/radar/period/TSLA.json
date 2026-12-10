@@ -1,18 +1,17 @@
 {
- "t": "TSLA",
- "fy": 2026,
- "fq": 3,
- "label": "2026 3Q",
  "end": "2026-09-30",
  "end_est": false,
- "announced": "2026-10-21",
+ "fy": 2026,
+ "fq": 3,
+ "announced": "2026-10-02",
+ "filed": "10-Q 2026-10-22",
+ "fy_src": "dei",
+ "ann_src": "8-K",
+ "t": "TSLA",
+ "label": "2026 3Q",
  "depth": [
   "1차",
   "콜"
  ],
- "filed": null,
- "fy_src": "레이더",
- "ann_src": "레이더",
- "built": "2026-12-10T11:38+09:00",
- "seed": true
+ "built": "2026-12-10T14:16+09:00"
 }

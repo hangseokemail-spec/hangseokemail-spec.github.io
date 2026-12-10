@@ -1,19 +1,18 @@
 {
- "t": "NVDA",
- "fy": 2027,
- "fq": 3,
- "label": "2027 3Q",
  "end": "2026-10-25",
  "end_est": false,
+ "fy": 2027,
+ "fq": 3,
  "announced": "2026-11-17",
+ "filed": "10-Q 2026-12-09",
+ "fy_src": "dei",
+ "ann_src": "8-K",
+ "t": "NVDA",
+ "label": "2027 3Q",
  "depth": [
   "1차",
   "콜",
   "2차"
  ],
- "filed": null,
- "fy_src": "레이더",
- "ann_src": "레이더",
- "built": "2026-12-10T11:38+09:00",
- "seed": true
+ "built": "2026-12-10T14:16+09:00"
 }

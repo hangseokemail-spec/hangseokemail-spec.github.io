@@ -1,18 +1,17 @@
 {
- "t": "V",
- "fy": 2026,
- "fq": 4,
- "label": "2026 4Q",
  "end": "2026-09-30",
  "end_est": false,
+ "fy": 2026,
+ "fq": 4,
  "announced": "2026-10-27",
+ "filed": "10-K 2026-11-05",
+ "fy_src": "dei",
+ "ann_src": "8-K",
+ "t": "V",
+ "label": "2026 4Q",
  "depth": [
   "1차",
   "콜"
  ],
- "filed": null,
- "fy_src": "레이더",
- "ann_src": "레이더",
- "built": "2026-12-10T11:38+09:00",
- "seed": true
+ "built": "2026-12-10T14:16+09:00"
 }
