@@ -156,7 +156,7 @@ B.needles = (opt = {}) => {   // opt.noDir: 방향 바늘은 위의 풍향계 �
     const mv = wk == null ? '' : sc - wk > 0.05 ? `<span class="mv up">1주 전 ${fmt(wk, 1)} → 지금 ${fmt(sc, 1)} ▲</span>` : sc - wk < -0.05 ? `<span class="mv down">1주 전 ${fmt(wk, 1)} → 지금 ${fmt(sc, 1)} ▼</span>` : `<span class="mv">1주 전과 같음</span>`;
     dir = `<article class="bf-ndl"><p class="q">방향 바늘 <small>시장에 부는 바람</small></p><div class="dial">${dial(segs, Math.max(0, Math.min(1, sc / 100)), true)}</div>
       <p class="t"><b>${esc(zn)}</b> <span class="num">${fmt(sc, 1)}점</span></p><p class="r">${esc(ZONE_READ[zn] || '')}</p>${mv}
-      <p class="h"><b>무엇을 재나</b> 돈의 흐름(유동성)과 투자자 심리를 합친 풍향계 점수(0~100). 오른쪽일수록 주식에 순풍, 왼쪽일수록 역풍. 지금은 ${POS3Y(last(w.pct3y))}(최근 3년 최고·최저 사이 위치).</p></article>`; }
+      <p class="h"><b>무엇을 재나</b> 돈의 흐름(유동성)과 투자자 심리를 합친 풍향계 점수(0~100). 오른쪽일수록 주식에 순풍, 왼쪽일수록 역풍. ${POS3Y(last(w.pct3y)) ? `지금은 ${POS3Y(last(w.pct3y))}(최근 3년 날들과 견준 순위).` : ''}</p></article>`; }
   let risk = '', rb = '';
   if (t) { rb = t.top_band || ''; const TI = t.top_items || {}, top3 = Object.entries(TI).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
     risk = `<article class="bf-ndl"><p class="q">위험 바늘 <small>꺾일 신호가 얼마나 쌓였나</small></p><div class="dial">${dial(RISK_SEGS, Math.max(0, Math.min(1, (t.top_score || 0) / 100)), true)}</div>
@@ -305,7 +305,7 @@ B.chartOpen = (title, pts, def, th, note) => {
     const first = a[0][1], last = a[a.length - 1][1], ch = def.kind === 'bp' ? `${last - first > 0 ? '+' : last - first < 0 ? '−' : ''}${fmt(Math.abs(last - first) * 100, 0)}bp` : def.kind === 'prob' ? `${last - first > 0 ? '+' : ''}${fmt((last - first) * 100, 1)}%p` : def.kind === 'pt' ? `${last - first > 0 ? '+' : ''}${fmt(last - first, 2)}` : pct((last / first - 1) * 100, 1);
     const mx = Math.max(...a.map(p => p[1])), mn = Math.min(...a.map(p => p[1]));
     o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button>
-      <p class="h"><b>${esc(title)}</b> <span class="num">${fv(last)}</span> <small class="num ${cls(last - first)}">${PERS.find(x => x[1] === per)[0]} ${ch}</small></p>
+      <p class="h"><b>${esc(title)}</b> <span class="num">${fv(last)}</span> <small class="num ${cls(last - first)}">${(PERS.find(x => x[1] === per) || [''])[0]} ${ch}</small></p>
       ${def.kind !== 'prob' && pts.length > 21 ? `<p class="mvr num">${[[1, '1일'], [5, '1주'], [20, '1개월']].map(([k, t]) => { const c = chgOf(pts, def, k); return `<span><i>${t}</i> <b class="${cls(c)}">${chgTxt(c, def) || '–'}</b></span>`; }).join('')}</p>` : ''}
       <div class="pr">${PERS.map(([n, k]) => `<button data-p="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}</div>
       <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="ch" role="img" aria-label="${esc(title)} 추이">

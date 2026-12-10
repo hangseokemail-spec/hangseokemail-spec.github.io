@@ -452,35 +452,55 @@ def preds_load(front, brief, asof=None):
 
 
 # ── 한 번에 ──
+def _etf_bad(e):
+    """그날 보유를 못 받은 ETF — 하루 늦은 원천(late) 또는 비교 자료 없음(cmp가 ok가 아님, 새로 상장한 첫날은 뺌)"""
+    return 'late' if e.get('late') else ('nocmp' if e.get('cmp') not in (None, 'ok') and not e.get('new') else '')
+
+
 def etf_check(root=None):
-    """12/10 석스님 6번 'Active ETF 49/53 — 비면 잠금 전 검사가 고칠 것으로'. core/etf/board.json에서 그날 보유를 못 받은 ETF
-    (late·비교 없음)를 집·원천·기준일과 함께, 며칠째인지(core/etf/hist) 세어 → [(where, what)]. 판을 막지는 않는다(잠금에선 경고)."""
+    """12/10 석스님 6번 'Active ETF 49/53 — 비면 잠금 전 검사가 고칠 것으로'. core/etf/board.json에서 그날 보유를 못 받은 ETF를
+    집·원천·기준일·며칠째(core/etf/hist를 거꾸로, 오늘 판 포함)와 함께 → [(where, what)]. 판을 막지는 않는다(잠금에선 경고)."""
     root = root or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
     try:
-        b = json.load(open(os.path.join(root, 'core', 'etf', 'board.json'), encoding='utf-8'))
+        with open(os.path.join(root, 'core', 'etf', 'board.json'), encoding='utf-8') as fh:
+            b = json.load(fh)
     except (OSError, ValueError):
         return [('etf', 'Active ETF 판(core/etf/board.json)을 못 읽음')]
-    n, ok = b.get('n_etfs') or len(b.get('etfs') or []), b.get('n_same_day')
-    bad = [e for e in b.get('etfs') or [] if e.get('late') or e.get('cmp') not in (None, 'ok') and not e.get('new')]
-    if not bad and (ok is None or ok >= n):
-        return []
-    days = {}
-    try:   # 며칠째 같은 ETF가 늦나 — 지난 판(hist)을 거꾸로
-        hd = os.path.join(root, 'core', 'etf', 'hist')
-        for f in sorted(x for x in os.listdir(hd) if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', x))[::-1][:15]:
-            late = {e.get('code') for e in (json.load(open(os.path.join(hd, f), encoding='utf-8')).get('etfs') or []) if e.get('late')}
-            for e in bad:
-                c = e.get('code')
-                if days.get(c, 0) >= 0 and c in late:
-                    days[c] = days.get(c, 0) + 1
-                elif c not in late:
-                    days[c] = -abs(days.get(c, 0)) or -0.5
-    except (OSError, ValueError):
-        pass
-    out = [('etf', f"Active ETF 그날 보유 {ok}/{n} — {n - (ok or 0)}곳이 하루 늦은 원천")]
-    for e in bad:
-        d = abs(int(days.get(e.get('code'), 0)))
-        out.append(('etf.' + str(e.get('code')), f"{e.get('name')}({e.get('house')}) 원천 {e.get('src')} · 기준 {e.get('asof')}"
+    etfs = b.get('etfs') or []
+    n, ok = b.get('n_etfs') or len(etfs), b.get('n_same_day')
+    if not n:
+        return [('etf', 'Active ETF 판에 ETF가 하나도 없음')]
+    bad = [(e, _etf_bad(e)) for e in etfs if _etf_bad(e)]
+    out = []
+    if ok is None:
+        out.append(('etf', f'Active ETF 그날 보유 수(n_same_day)가 판에 없음 — 집계 미확인({n}개)'))
+    elif ok < n or bad:
+        nl, nc = sum(1 for _, k in bad if k == 'late'), sum(1 for _, k in bad if k == 'nocmp')
+        out.append(('etf', f'Active ETF 그날 보유 {ok}/{n}' + (f' — 하루 늦은 원천 {nl}곳' if nl else '') + (f' · 비교 자료 없음 {nc}곳' if nc else '')))
+    if not bad:
+        return out
+    hist = []   # (날짜, {코드: 판정}) — 오늘 판보다 앞선 것만, 최신부터
+    hd = os.path.join(root, 'core', 'etf', 'hist')
+    try:
+        names = sorted((x for x in os.listdir(hd) if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', x)), reverse=True)
+    except OSError:
+        names = []
+    today = str(b.get('updated') or '')[:10]
+    for f in names[:20]:
+        if today and f[:10] >= today:
+            continue
+        try:
+            with open(os.path.join(hd, f), encoding='utf-8') as fh:
+                hist.append({e.get('code'): _etf_bad(e) for e in (json.load(fh).get('etfs') or [])})
+        except (OSError, ValueError):
+            hist.append(None)   # 못 읽은 판에서 연속 집계를 끝낸다
+    for e, k in bad:
+        c, d = e.get('code'), 1
+        for h in hist:
+            if not h or h.get(c) != k:
+                break
+            d += 1
+        out.append(('etf.' + str(c), f"{e.get('name')}({e.get('house')}) " + ('원천 ' + str(e.get('src')) + ' · 기준 ' + str(e.get('asof')) if k == 'late' else '비교 자료 없음')
                     + (f' · {d}일째' if d >= 2 else '') + ' — 운용사 홈페이지 원천(etf-tracker sources.py) 점검'))
     return out
 

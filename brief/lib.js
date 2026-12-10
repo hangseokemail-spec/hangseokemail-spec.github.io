@@ -100,8 +100,8 @@ function gloss(root) {
 const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
-  if (!t) { if (!ev.target.closest('#pop')) pop.classList.remove('on', 'mv'); return; }
-  ev.preventDefault(); pop.classList.remove('mv');
+  if (!t) { if (!ev.target.closest('#pop')) { pop.classList.remove('on', 'mv'); popSeq++; } return; }
+  ev.preventDefault(); pop.classList.remove('mv'); popSeq++;
   pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');
   const r = t.getBoundingClientRect(), w = pop.offsetWidth;
@@ -146,7 +146,7 @@ const STANCE_DO = {
 const WIND_SEGS = Object.assign([{to: .2, color: '#dde4e7'}, {to: .5, color: '#c7d6d4'}, {to: .8, color: '#8fb5b0'}, {to: 1, color: '#1f6f6a'}], {ends: ['약함', '순풍']});
 const RISK_SEGS = Object.assign([{to: .2, color: '#dde4e7', label: '정상'}, {to: .4, color: '#e6d6b3', label: '주의'}, {to: .6, color: '#d9b26a', label: '경계'}, {to: .8, color: '#c98a46', label: '위험', ink: '#fff'}, {to: 1, color: '#c2561c', label: '심각', ink: '#fff'}], {ends: ['안전', '위험']});
 const STANCE_SEGS = Object.assign(STANCE.map((n, i) => ({to: (i + 1) / 5, color: ['#9c7a2b', '#c9a85a', '#cbd5d9', '#7a8992', '#3d4f5c'][i], label: n, ink: i === 0 || i >= 3 ? '#fff' : '#14232e'})), {ends: ['공격', '방어']});
-// 12/10 석스님 5번: '3년 중 87%' 같은 숫자 대신 뜻으로 — 최근 3년 최고·최저 사이 어디쯤인가
+// 12/10 석스님 5번: '3년 중 87%' 같은 숫자 대신 뜻으로 — 값은 백분위(최근 3년 날들 가운데 순위)라 '높은 편·위쪽 끝 근처'처럼 순위 말로
 const POS3Y = (p, pre) => p == null || isNaN(p) ? '' : `${pre ? pre + ' ' : '최근 3년 '}${p >= 90 ? '위쪽 끝 근처' : p >= 70 ? '높은 편' : p > 30 ? '중간쯤' : p > 10 ? '낮은 편' : '아래쪽 끝 근처'}`;
 window.POS3Y = POS3Y;
 const windLine = p => p >= 80 ? `${POS3Y(p)}의 날씨다. 과거엔 이 구간 뒤 석 달 성적이 가장 좋았다.` : p >= 50 ? '평범한 날씨다. 석 달 뒤를 특별히 좋게도 나쁘게도 보지 않는다.' : '바람이 약한 쪽이다. 다만 과거엔 이 구간도 석 달 뒤 평균은 플러스였다.';
@@ -216,21 +216,23 @@ function mvFile(alias) {
   return /[=\-^]/.test(t) ? null : `../stock/data/px/${t}.json`;
 }
 function mvRows(f) {  // Stock 가격 파일(d0·dd·c) → [[날짜, 종가]…]
-  if (!f || !f.c || !f.dd) return null;
-  let d = new Date(String(f.d0).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') + 'T12:00:00Z'); const out = [[d.toISOString().slice(0, 10), f.c[0]]];
+  if (!f || !f.d0 || !Array.isArray(f.c) || !f.c.length || !Array.isArray(f.dd)) return null;
+  let d = new Date(String(f.d0).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') + 'T12:00:00Z'); if (isNaN(d.getTime())) return null; const out = [[d.toISOString().slice(0, 10), f.c[0]]];
   for (let i = 0; i < f.dd.length; i++) { d = new Date(d.getTime() + f.dd[i] * 864e5); out.push([d.toISOString().slice(0, 10), f.c[i + 1]]); }
   return out.filter(p => p[1] != null);
 }
-async function mvOf(n) {
+async function mvOf(n, edAsof) {
   if (n.mv) return n.mv;
   const alias = String(n.tok || '').split('|')[0].trim(); if (!alias || /^(card|model):/.test(alias)) return null;
   let a = null; const BB = window.BRIEF_BOARDS;
   if (BB && BB.ser) { try { a = BB.ser(alias); } catch (e) {} }
-  if (!a || a.length < 22) { const u = mvFile(alias); a = u ? mvRows(await get(u).catch(() => null)) : null; }
-  if (!a || a.length < 22) return null;
-  const asof = n.asof || n.date; if (asof) a = a.filter(p => p[0] <= asof); if (a.length < 22) return null;
-  const bp = MV_BP.has(alias), last = a[a.length - 1][1], ch = k => { const b = a[a.length - 1 - k][1]; return bp ? (last - b) * 100 : (last / b - 1) * 100; };
-  return {d1: ch(1), d5: ch(5), d20: ch(20), u: bp ? 'bp' : '%', line: a.slice(-21).map(p => p[1]), from: a[a.length - 21][0]};
+  const ok = x => (x || []).filter(p => p && p[0] && p[1] != null && Number.isFinite(+p[1]));
+  a = ok(a); if (a.length < 3) { const u = mvFile(alias); a = ok(u ? mvRows(await get(u).catch(() => null)) : null); }
+  const asof = n.asof || n.date || edAsof; if (!asof) return null;   // 기준일을 모르면 최신 종가가 지난 판에 섞이니 그리지 않는다
+  a = a.filter(p => p[0] <= asof); if (a.length < 2) return null;
+  const bp = MV_BP.has(alias), last = +a[a.length - 1][1], ch = k => { if (a.length <= k) return null; const b = +a[a.length - 1 - k][1]; const r = bp ? (last - b) * 100 : b ? (last / b - 1) * 100 : NaN; return Number.isFinite(r) ? r : null; };
+  const L = a.slice(-21);
+  return {d1: ch(1), d5: ch(5), d20: ch(20), u: bp ? 'bp' : '%', line: L.map(p => +p[1]), from: L[0][0]};
 }
 function mvSpark(v) {
   if (!v || v.length < 3) return ''; const W = 220, H = 54, lo = Math.min(...v), hi = Math.max(...v);
@@ -238,8 +240,11 @@ function mvSpark(v) {
   return `<svg viewBox="0 0 ${W} ${H}" class="mv-sp ${v[v.length - 1] >= v[0] ? 'u' : 'd'}" aria-label="1개월 흐름"><polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3"/></svg>`;
 }
 const mvTxt = (x, u) => x == null || isNaN(x) ? '–' : (x = Math.abs(x) < (u === 'bp' ? .5 : u === '' ? .005 : .05) ? 0 : x, 0) ? '' : u === 'bp' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 0)}bp` : u === '' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 2)}` : pct(x, 1);
-async function numPop(el, n, label) {
-  const mv = await mvOf(n).catch(() => null); if (!mv) return false;
+let popSeq = 0;
+async function numPop(el, n, label, edAsof) {
+  const my = ++popSeq; pop.classList.remove('on', 'mv');
+  const mv = await mvOf(n, edAsof).catch(() => null); if (!mv) return false;
+  if (my !== popSeq || !el.isConnected || el.offsetParent === null) return true;   // 그사이 다른 것을 눌렀거나 화면이 바뀜
   pop.innerHTML = `<b>${esc(label || n.label || '')}</b><div class="mv-g">${[['d1', '1일'], ['d5', '1주'], ['d20', '1개월']].map(([k, t]) => `<p><i>${t}</i><span class="num ${cls(mv[k])}">${mvTxt(mv[k], mv.u)}</span></p>`).join('')}</div>${mvSpark(mv.line)}<small>최근 1개월 종가${mv.from ? ` · ${sdate(mv.from)}부터` : ''}${n.asof ? ` · 기준 ${sdate(n.asof)}` : ''}</small>`;
   pop.classList.add('on', 'mv');
   const r = el.getBoundingClientRect(), w = pop.offsetWidth;
@@ -248,10 +253,10 @@ async function numPop(el, n, label) {
   return true;
 }
 // 숫자줄 칸(data-nk="nN")을 누를 수 있게 — 시세 계열이 아닌 칸(카드 숫자)은 그대로 둔다
-function mvBind(root, N) {
-  root.querySelectorAll('[data-nk]').forEach(el => { const n = (N || {})[el.dataset.nk]; if (!n || /^(card|model):/.test(String(n.tok || '')) || !String(n.tok || '').includes('|')) return;
+function mvBind(root, N, edAsof) {
+  root.querySelectorAll('[data-nk]').forEach(el => { const n = (N || {})[el.dataset.nk]; if (!n || /^(card|model):/.test(String(n.tok || '')) || !(n.mv || String(n.tok || '').includes('|'))) return;
     el.classList.add('mvk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = '누르면 1일·1주·1개월';
-    const go = ev => { ev.stopPropagation(); pop.classList.remove('mv'); numPop(el, n, el.dataset.lab).then(ok => { if (!ok) el.classList.remove('mvk'); }); };
+    const go = ev => { ev.stopPropagation(); numPop(el, n, el.dataset.lab, edAsof).then(ok => { if (!ok) { el.classList.remove('mvk'); el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('title'); el.onclick = el.onkeydown = null; } }); };
     el.onclick = go; el.onkeydown = ev => { if (ev.key === 'Enter') go(ev); }; });
 }
 
@@ -267,6 +272,7 @@ function nowrapText(root) {
     const t = node.nodeValue; NW_RE.lastIndex = 0; if (!NW_RE.test(t)) return; NW_RE.lastIndex = 0;
     const frag = document.createDocumentFragment(); let last = 0, m, hit = 0;
     while ((m = NW_RE.exec(t))) { if (!/\s|\//.test(m[0])) continue;  // 띄어쓰기·빗금이 없는 덩어리는 원래 안 끊긴다
+      if (/^\d{1,2}\/\d/.test(m[0]) && (/[\d./]/.test(t[m.index - 1] || '') || /[\d/]/.test(t[m.index + m[0].length] || ''))) continue;  // 2026/12/10·100/200의 일부는 날짜가 아님
       frag.appendChild(document.createTextNode(t.slice(last, m.index))); const s = document.createElement('span'); s.className = 'nw'; s.textContent = m[0]; frag.appendChild(s); last = m.index + m[0].length; hit++; }
     if (!hit) return; frag.appendChild(document.createTextNode(t.slice(last))); node.parentNode.replaceChild(frag, node);
   });
@@ -300,7 +306,9 @@ function fitBoxes(v) {
     const mw = getComputedStyle(el).maxWidth; if (mw === 'none' || /%$/.test(mw)) return;
     const box = boxOf(el, v); if (!box) return;
     const bc = getComputedStyle(box), inner = box.clientWidth - parseFloat(bc.paddingLeft) - parseFloat(bc.paddingRight);
-    if (el.parentElement === box || getComputedStyle(el.parentElement).display === 'block') { if (inner - el.getBoundingClientRect().width > 20) el.style.maxWidth = 'none'; }
+    const pd = getComputedStyle(el.parentElement).display, bd = getComputedStyle(box).display;
+    if (/grid|flex/.test(pd) || /grid|flex/.test(bd) && el.parentElement === box) return;   // 격자·가로 줄의 한 칸은 상자 전체 폭과 견주지 않는다
+    if (el.parentElement === box || pd === 'block') { if (inner - el.getBoundingClientRect().width > 20) el.style.maxWidth = 'none'; }
   });
 }
 let tuneT = null, tuneBusy = false;
@@ -308,10 +316,10 @@ function tuneView() {
   const v = document.querySelector('.view.on'); if (!v || tuneBusy) return;
   tuneBusy = true;
   try { nowrapText(v); fitBoxes(v); v.querySelectorAll('p,li,dd,.j').forEach(el => { if (!el.closest('#pop,.bf-tile,.bf-numrow,svg')) tunePara(el); }); } catch (e) { console.warn('문단 다듬기', e); }
-  setTimeout(() => { tuneBusy = false; }, 0);
+  tuneMO.takeRecords(); tuneBusy = false;   // 내가 바꾼 것만 비우고 바로 풂 — 그사이 온 렌더는 다음 관찰에서 잡힘
 }
 const tuneSoon = (ms = 250) => { clearTimeout(tuneT); tuneT = setTimeout(() => (window.requestIdleCallback || setTimeout)(tuneView), ms); };
-new MutationObserver(ms => { if (tuneBusy) return; if (ms.some(m => m.type === 'childList' || (m.type === 'attributes' && m.attributeName !== 'style'))) tuneSoon(); })
-  .observe(document.querySelector('main') || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open']});
+const tuneMO = new MutationObserver(ms => { if (tuneBusy) return; if (ms.some(m => m.type === 'childList' || (m.type === 'attributes' && m.attributeName !== 'style'))) tuneSoon(); })
+tuneMO.observe(document.querySelector('main') || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'open']});
 let tuneW = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - tuneW) < 8) return; tuneW = innerWidth; tuneSoon(300); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => tuneSoon(50));

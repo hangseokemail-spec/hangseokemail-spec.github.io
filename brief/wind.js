@@ -177,8 +177,9 @@
       const end = new Date(String(h[h.length - 1][0]).slice(0, 10) + 'T00:00:00Z').getTime() - 87 * 864e5;
       const p = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= end && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1]));
       const y3 = new Date(String(h[h.length - 1][0]).slice(0, 10) + 'T00:00:00Z').getTime() - 3 * 365.25 * 864e5;
-      const v3 = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= y3 && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1])).map(x => +x[1]);
-      return {name: c.name, p: p.length >= 3 ? p : null, hi: v3.length > 20 ? Math.max(...v3) : null, lo: v3.length > 20 ? Math.min(...v3) : null, yrs: v3.length > 20 ? Math.min(3, (new Date(String(h[h.length - 1][0]).slice(0, 10)) - new Date(String(h.find(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= y3)[0]).slice(0, 10))) / 3.156e10) : 0};
+      const r3 = h.filter(x => new Date(String(x[0]).slice(0, 10) + 'T00:00:00Z').getTime() >= y3 && x[1] !== null && x[1] !== '' && Number.isFinite(+x[1])), v3 = r3.map(x => +x[1]);
+      const span = r3.length > 20 ? (new Date(String(r3[r3.length - 1][0]).slice(0, 10)) - new Date(String(r3[0][0]).slice(0, 10))) / 3.156e10 : 0;   // 실제로 값이 있는 기간(년)
+      return {name: c.name, p: p.length >= 3 ? p : null, hi: span >= .5 ? Math.max(...v3) : null, lo: span >= .5 ? Math.min(...v3) : null, yrs: span, from: r3.length ? String(r3[0][0]).slice(0, 7) : ''};
     });
   })().catch(e => { AUX = null; console.warn('[브리프] 보조판 시계열 못 읽음', e); return []; });
   function sparkSvg(p, r) {
@@ -186,7 +187,7 @@
     const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 6)]);
     const pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '), up = v[v.length - 1] >= v[0];
     const ln = band ? `<line x1="0" x2="${W}" y1="3" y2="3" class="b3"/><line x1="0" x2="${W}" y1="${H - 3}" y2="${H - 3}" class="b3"/>` : '';
-    return `<svg class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ln}<polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')}${band ? ` · 연한 선 = 최근 ${r.yrs >= 2.9 ? 3 : Math.max(1, Math.round(r.yrs))}년 최고·최저` : ''}</span>`;
+    return `<svg class="bf-msp ${up ? 'u' : 'd'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ln}<polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="2.4"/></svg><span class="bf-msp-l">${String(p[0][0]).slice(5, 10).replace('-', '/')}~${String(p[p.length - 1][0]).slice(5, 10).replace('-', '/')}${band ? ` · 연한 선 = ${r.yrs >= 2.9 ? '최근 3년' : `${String(r.from).replace('-', '.')}부터`} 최고·최저` : ''}</span>`;
   }
   async function auxSpark(view) {
     const box = view.querySelector('#macroaux'); if (!box) return;
@@ -203,7 +204,7 @@
     const BB = window.BRIEF_BOARDS; if (!BB || !BB.chartOpen) return;
     WJ = WJ || await fetch(BASE + 'data/wind.json', {cache: 'no-cache'}).then(x => x.ok ? x.json() : null).catch(() => null);
     if (!WJ) return;
-    const [title, col] = HK[k], a = (WJ[col] || []).map((v, i) => [WJ.dates[i], v]).filter(p => p[1] != null);
+    const [title, col] = HK[k], a = (WJ[col] || []).map((v, i) => [(WJ.dates || [])[i], v]).filter(p => p[0] && p[1] != null && Number.isFinite(+p[1]));
     const zones = k === 'w' ? (WJ.zones || []).map(z => ({from: z.from, name: zoneWord(z.name)})) : [{from: 0, name: '약함'}, {from: 50, name: '셈'}];
     BB.chartOpen(title, a, {label: title, dp: 1, kind: 'pt', per0: 63, range: [0, 100], zones}, null,
       k === 'w' ? '점선 = 구간 경계(30·45·55·70). 풍향계 자료 그대로.' : k === 'sent' ? '심리 바람 = 트렌드캐치를 거꾸로(공포일수록 높음). 점선 = 가운데(50).' : '유동성 바람 = 돈이 넉넉할수록 높음. 점선 = 가운데(50).');
