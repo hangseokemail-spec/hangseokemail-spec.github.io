@@ -41,6 +41,8 @@ if (want.includes('fixture')) {   // 동작 시험: 글이 안 바뀌나·숨은
   t.push(['글이 그대로', await pg.evaluate(() => document.querySelector('main').textContent) === raw]);
   for (const id of ['a', 'f', 'b', 'r', 'm', 'k']) t.push([`다듬음 #${id}`, await n(id) > 0]);
   for (const id of ['c', 'e', 'hp']) t.push([`안 건드림 #${id}`, await n(id) === 0]);
+  const split = () => pg.evaluate(() => { const el = document.getElementById('j'), w = document.createTreeWalker(el, 4), r = document.createRange(); let prev = null; const bad = []; while (w.nextNode()) { const t = w.currentNode; for (let i = 0; i < t.length; i++) { if (/\s/.test(t.data[i])) { prev = null; continue; } r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(); if (prev && b.left < prev.left && t.data[i] !== '(') bad.push(t.data.slice(Math.max(0, i - 4), i) + '｜' + t.data.slice(i, i + 4)); prev = b; } } return bad; });
+  let cut = []; for (let w = 11; w < 24; w += .5) { await pg.evaluate(x => { document.getElementById('j').style.width = x + 'em'; }, w); await pg.waitForTimeout(230); cut.push(...await split()); } t.push([`숫자·부호 뒤 조사가 안 갈라짐(${cut.join(' ')})`, !cut.length]);
   t.push(['br 앞 줄은 그대로', await pg.evaluate(() => document.getElementById('b').firstChild.nodeType === 3)]);
   t.push(['되돌림 없음', await pg.evaluate(() => TextFit.stats.back) === 0]);
   await pg.evaluate(() => { document.getElementById('h').hidden = false; }); await pg.waitForTimeout(500); t.push(['숨은 탭 열면 다듬음', await n('hp') > 0]);
@@ -62,7 +64,7 @@ for (const name of want) for (const s of sizes) {
     if (shots) { fs.mkdirSync(shots, {recursive: true}); await pg.screenshot({path: `${shots}/${name}_${s}_${when}.png`}); }
     await pg.close();
   }
-  const a = out.전, b = out.후, ok = b.문단 === 0 || ((b.표준편차 <= Math.max(a.표준편차, .03) || a.오른쪽들쭉 > 8 && b.오른쪽들쭉 < 8 && b.표준편차 < .2) && b.넘침 <= Math.max(0, a.넘침) && !b.errs.length && b.tf); if (!ok) bad++;
+  const a = out.전, b = out.후, ok = b.문단 === 0 || ((b.표준편차 <= Math.max(a.표준편차, .03) || a.오른쪽들쭉 > 8 && b.오른쪽들쭉 < a.오른쪽들쭉 && b.표준편차 < .2) && b.넘침 <= Math.max(0, a.넘침) && !b.errs.length && b.tf); if (!ok) bad++;
   console.log(`${ok ? '좋음' : '문제'} ${name} ${s}: 문단 ${b.문단}·줄 ${b.줄} | 줄 간 표준편차 ${a.표준편차} → ${b.표준편차} | 가장 넓은 간격 ${a.최대간격} → ${b.최대간격} | 오른쪽 ${a.오른쪽들쭉} → ${b.오른쪽들쭉}px | 넘침 ${a.넘침} → ${b.넘침}` + (b.tf ? ` | ${b.tf.paras}문단 ${b.tf.ms.toFixed(0)}ms(${b.tf.runs}번, 되돌림 ${b.tf.back})` : '') + (b.errs.length ? ' | ' + b.errs.join(' / ') : '') + (a.errs.length ? ' | (전에도) ' + a.errs.join(' / ') : ''));
 }
 await br.close(); srv.close(); process.exit(bad ? 1 : 0);

@@ -8,16 +8,17 @@
 ## 붙이기 — 한 줄
 ```
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=1" defer></script>
+<script src="/core/ui/textfit.js?v=2" defer></script>
 ```
-- seoks.app 아래 앱은 위 주소 그대로, 다른 주소(게임 서버 등)는 `https://seoks.app/core/ui/textfit.js?v=1`.
+- seoks.app 아래 앱은 위 주소 그대로, 다른 주소(게임 서버 등)는 `https://seoks.app/core/ui/textfit.js?v=2`.
 - 기본 자리: `p li dd blockquote .j [data-textfit]`. flex·grid로 짠 `li`는 안쪽 글 상자를 찾아 다듬는다. 본문이 `div`면 `data-sel=".note,.why"`.
 - 빼기: 화면 전체에서 `data-skip="#pop,.tile"`, 한 자리만 그 요소에 `data-textfit="off"`.
 - `data-chars=".sm"`: 아주 좁은 카드(가판대 카드 요약)처럼 낱말이 아니라 글자에서 줄을 바꾸는 자리. 줄 수를 늘리지 않는다.
 - `data-nowrap="all"`: 끊기면 안 되는 덩어리 묶기를 제목·표까지 화면 전체에(브리프만).
-- 안 건드리는 것: 50자 안 글(CSS가 양쪽 정렬이면 왼쪽으로), 마지막 줄, `<br>` 앞 줄, 가운데·오른쪽 정렬, 영어 글, 15자 폭보다 좁은 칸.
+- 안 건드리는 것: 50자 안 글(CSS가 양쪽 정렬이면 왼쪽으로), 마지막 줄, `<br>` 앞 줄, 가운데·오른쪽 정렬, 영어 글, 15자 폭보다 좁은 칸, 앱이 왼쪽 정렬로 둔 좁은 칸 가운데 양쪽 정렬하면 낱말 사이가 크게 벌어질 문단.
+- 숫자·부호 뒤 조사(`−3.1%`+`다`, `값)은`)가 줄 끝에서 갈라지지 않게 글로 안 잡히는 이음표(`<tf-j>`)를 넣는다.
 - **앱이 따로 자간·양쪽 정렬을 흉내 내지 않는다.** 글을 다시 그려도, 탭을 열어도, 창 폭이 바뀌어도 스스로 다시 한다. 높이를 재는 코드는 재기 전에 `TextFit.reset(el)`, 잰 뒤 `TextFit.run(root)`(가판대 hub.js `equalize`가 본보기).
 - 전후 보기: 주소에 `?textfit=0`.
 
 ## 고친 뒤
-`node core/ui/test_textfit.mjs`(동작 16가지 + 숫자), `--pages brief,lens,radarco,hub`, 아직 안 붙인 앱 미리 보기 `--inject --pages top100`, 화면 저장 `--shots <폴더>`. 고치면 붙인 화면마다 `?v=` 꼬리표를 올린다(seoks.app은 js를 4시간 캐시).
+`node core/ui/test_textfit.mjs`(동작 17가지 + 숫자), `--pages brief,lens,radarco,hub`, 아직 안 붙인 앱 미리 보기 `--inject --pages top100`, 화면 저장 `--shots <폴더>`. 고치면 붙인 화면마다 `?v=` 꼬리표를 올린다(seoks.app은 js를 4시간 캐시).

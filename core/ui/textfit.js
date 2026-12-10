@@ -21,7 +21,7 @@
   const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP = 0.06, USE = 0.95, MINCH = 50;
 
   const css = document.createElement('style');
-  css.textContent = 'tf-n{white-space:nowrap}@media print{tf-l{letter-spacing:inherit!important}}';
+  css.textContent = 'tf-n{white-space:nowrap}tf-j::before{content:"\\2060"}@media print{tf-l{letter-spacing:inherit!important}}';
   (document.head || document.documentElement).appendChild(css);
 
   /* ---------- 끊기면 안 되는 덩어리 ---------- */
@@ -41,11 +41,25 @@
       for (const [s, e] of hit.reverse()) put('tf-n', node, s, e);
     }
   }
+  // 부호 뒤 조사 — '값)은'·"'두 번 더'를"이 줄 끝에서 갈라지지 않게. 글과 꾸밈 요소의 경계(<b>−3.1%</b>다)에는 글자로 안 잡히는 이음표 <tf-j>를 둔다
+  const JOSA = /[^\s]*[%)\]」』'"’”][가-힣][^\s]*/g, LET = /[가-힣A-Za-z0-9]/, tail = t => (t.match(/[^\s]*$/) || [''])[0], head = t => (t.match(/^[^\s]*/) || [''])[0];
+  function josa(el, most = 18) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), N = []; while (w.nextNode()) N.push(w.currentNode);
+    for (const node of N) { if (node.parentElement.closest(NWSKIP)) continue; const hit = []; let m; JOSA.lastIndex = 0; while ((m = JOSA.exec(node.data))) if (m[0].length <= most) hit.push([m.index, m.index + m[0].length]); for (const [s, e] of hit.reverse()) put('tf-n', node, s, e); }
+    for (const k of el.querySelectorAll('*')) {
+      if (/^(BR|WBR|TF-J|TF-L|IMG|SVG)$/i.test(k.tagName) || k.closest('svg')) continue; const t = k.textContent; if (!t) continue;
+      for (const side of ['nextSibling', 'previousSibling']) { const n = k[side]; if (!n || n.nodeType !== 3 && (n.nodeType !== 1 || !/^TF-[NL]$/.test(n.tagName) && side === 'previousSibling')) continue;
+        const a = tail(side === 'nextSibling' ? t : n.textContent), b = head(side === 'nextSibling' ? n.textContent : t); if (!a || !b || a.length + b.length > most + 6 || LET.test(a[a.length - 1]) && LET.test(b[0])) continue;
+        k.parentNode.insertBefore(document.createElement('tf-j'), side === 'nextSibling' ? k.nextSibling : k); }
+    }
+  }
   function put(tag, node, s, e) {
     if (e < node.length) node.splitText(e);
     const mid = s > 0 ? node.splitText(s) : node, box = document.createElement(tag);
     mid.parentNode.insertBefore(box, mid); box.appendChild(mid); return box;
   }
+
+  const room = s => Math.min(USE * s, s - 1.2);   // 자간에 줄 몫 — 감싸면서 생기는 소수점 어긋남 1px은 남긴다
 
   /* ---------- 재기 ---------- */
   const num = x => parseFloat(x) || 0, isInline = d => d === 'inline' || d === 'contents' || d === 'ruby';
@@ -84,7 +98,7 @@
           while ((m = re.exec(t))) {
             const len = m[0].length; if (m.index > at) sp = true; const adj = p.chars && !ctx.nw && !sp && out.length > 0 && out[out.length - 1].run === run;
             let ch = len; for (let i = 0; i < len; i++) { const k = m[0].charCodeAt(i); if (k >= 0xD800 && k < 0xDC00) ch--; }
-            out.push({node: n, s: m.index, e: m.index + len, ch, fs: ctx.fs, ls: ctx.ls, run, adj, glue: !sp && !adj || ctx.nw && m.index > 0 && at > 0, pad: ctx.pr && !n.nextSibling && m.index + len === t.length ? ctx.pr : 0});
+            out.push({node: n, s: m.index, e: m.index + len, ch, fs: ctx.fs, ls: ctx.ls, same: ctx.same, run, adj, glue: !sp && !adj || ctx.nw && m.index > 0 && at > 0, pad: ctx.pr && !n.nextSibling && m.index + len === t.length ? ctx.pr : 0});
             nc += ch; sp = false; at = m.index + len;
           }
           if (t.length > at) sp = true;
@@ -92,13 +106,13 @@
           if (n.tagName === 'BR') { run++; sp = true; continue; }
           if (n.tagName === 'WBR') { sp = true; continue; }
           const c = getComputedStyle(n); if (c.display === 'none' || outFlow(c) || c.float !== 'none') continue;
-          if (isInline(c.display) && n.tagName !== 'IMG' && n.tagName !== 'svg') { const fs = num(c.fontSize); walk(n, {fs, ls: num(c.letterSpacing) / fs, nw: c.whiteSpace === 'nowrap', pr: num(c.paddingRight) + num(c.borderRightWidth) + num(c.marginRight)}); }
+          if (isInline(c.display) && n.tagName !== 'IMG' && n.tagName !== 'svg') { const fs = num(c.fontSize); walk(n, {fs, ls: num(c.letterSpacing) / fs, same: ctx.same && Math.abs(num(c.letterSpacing) - p.ls0 * p.fs) < .02, nw: c.whiteSpace === 'nowrap', pr: num(c.paddingRight) + num(c.borderRightWidth) + num(c.marginRight)}); }
           else if (isInline(c.display) || isAtom(c.display)) { out.push({atom: n, ch: 0, fs: p.fs, run, glue: !sp, pad: num(c.marginRight)}); sp = true; }
           else { run++; sp = true; }
         }
       }
     };
-    walk(p.el, {fs: p.fs, ls: p.ls0, nw: false, pr: 0}); p.words = out; p.len = nc;
+    walk(p.el, {fs: p.fs, ls: p.ls0, same: true, nw: false, pr: 0}); p.words = out; p.len = nc;
   }
   function measure(p) {
     const b = p.el.getBoundingClientRect(), f = p.el.getClientRects(); p.h = b.height; p.cols = [];
@@ -164,9 +178,9 @@
       let cost = Math.abs(d) * 12 + n * .02 + (lastW < p.W * .18 && n > 1 ? .5 : 0);
       if (T.length) { const mt = T.reduce((a, b) => a + b, 0) / T.length, mg = G.reduce((a, b) => a + b, 0) / G.length;
         cost += Math.sqrt(T.reduce((a, b) => a + (b - mt) ** 2, 0) / T.length) * 25 + Math.abs(mt) * 10 + Math.sqrt(G.reduce((a, b) => a + (b - mg) ** 2, 0) / G.length) * 6 + mg * 4 + Math.max(...G) * 1.5; }
-      if (!best || cost < best.cost - 1e-6) best = {d, cost};
+      if (!best || cost < best.cost - 1e-6) best = {d, cost, gap: G.length ? Math.max(...G) : 0};
     }
-    return best ? best.d : 0;
+    p.gap = best ? best.gap : 0; return best ? best.d : 0;
   }
 
   /* ---------- 다듬기 ---------- */
@@ -188,30 +202,32 @@
     for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], ls: el.style.letterSpacing}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: [], ls: ''}); }
     for (const el of short) set(el, 'text-align', 'left');   // 50자 안 글은 늘리지 않는다
     if (!D.nowrap) for (const p of P) if (!p.chars) nowrap(p.el);
+    for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
     for (const p of P) { p.st = {sig: '', wraps: [], ls: p.el.style.letterSpacing, kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); if (getComputedStyle(p.el).overflowWrap === 'normal') p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
     for (const p of P) { words(p); if (p.len >= (p.chars ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
     const F = P.filter(p => !p.no && floated(p)); if (F.length) edges(F);
     for (const p of P) if (!p.no) p.d = p.kids ? 0 : pick(p);
+    for (const p of P) if (!p.no && !p.was && p.gap > .55) { p.no = p.plain = 1; p.d = 0; }   // 앱이 왼쪽 정렬로 둔 좁은 칸에서 낱말 사이가 한 글자 가까이 벌어질 바에는 왼쪽 그대로
     for (const p of P) if (p.d) set(p.el, 'letter-spacing', (p.ls0 + p.d).toFixed(4) + 'em');
-    for (const p of P) if (p.d) { for (const w of p.words) if (w.ls === p.ls0) w.ls += p.d; measure(p); }
+    for (const p of P) if (p.d) { for (const w of p.words) if (w.same) w.ls = (p.ls0 + p.d) * p.fs / w.fs; measure(p); }   // 물려받은 자간은 px로 온다
     const X = P.filter(p => p.d && p.chars && p.h > p.h0 + 1);   // 셈과 달리 줄이 늘었으면 기준 자간을 되돌림(카드 높이 그대로)
     for (const p of X) p.el.style.removeProperty('letter-spacing');
-    for (const p of X) { for (const w of p.words) w.ls = p.ls0; p.d = 0; measure(p); }
+    for (const p of X) { for (const w of p.words) if (w.same) w.ls = p.ls0 * p.fs / w.fs; p.d = 0; measure(p); }
     const G = F.filter(p => p.d); if (G.length) edges(G);
     let lines = 0;
     for (const p of P) { if (p.no) continue; p.cut = [];
       for (const row of p.rows || rows(p)) { if (row.last || row.cut || !row.ws.length) continue; lines++;
         const seg = []; let cur = null, wt = 0;
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
-        const e = wt ? Math.min(CAP, USE * (edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
+        const e = wt ? Math.min(CAP, room(edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) { if (p.no) continue;
       for (let i = p.cut.length - 1; i >= 0; i--) { const c = p.cut[i], b = put('tf-l', c.node, c.s, c.e); b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; p.st.wraps.push(b); }
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; } if (p.plain) { p.el.style.removeProperty('text-align'); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }
@@ -246,9 +262,10 @@
   let ft = 0;
   function start() {
     scan(document.body); mo.observe(document.body, {childList: true, subtree: true, characterData: true});
-    const F = document.fonts; if (F && F.addEventListener) F.addEventListener('loadingdone', () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth) q.add(el); }); soon(); }, 200); });
+    const F = document.fonts, again = () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth) q.add(el); }); soon(); }, 200); };
+    if (F && F.addEventListener) F.addEventListener('loadingdone', again); else if (F && F.ready) F.ready.then(again);
   }
-  const TextFit = window.TextFit = {v: 1, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
+  const TextFit = window.TextFit = {v: 2, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
     run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)]; if (root.matches(SEL)) a.unshift(root); tune(a); mo.takeRecords(); }, reset};
   if (!OFF) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 })();
