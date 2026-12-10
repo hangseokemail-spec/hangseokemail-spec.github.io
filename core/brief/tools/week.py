@@ -165,6 +165,24 @@ def _dir(v):
     return VIEWDIR.get(str(v or '').lower())
 
 
+import re as _re
+IND_ALIAS = {'semi': '반도체', 'semiconductor': '반도체', 'semiconductors': '반도체', 'software': '소프트웨어', 'bio': '바이오', 'biotech': '바이오'}
+
+
+def _broker_name(b):
+    # 같은 회사의 짧은 이름·긴 이름을 하나로(끝의 증권·투자증권 떼기). 미상은 세지 않는다.
+    b = _re.sub(r'\s+', '', str(b or ''))
+    if not b or '미상' in b:
+        return None
+    b = _re.sub(r'(투자증권|증권)$', '', b)
+    return b or None
+
+
+def _ind_name(i):
+    k = str(i or '기타').strip()
+    return IND_ALIAS.get(k.lower(), k)
+
+
 def tally(cards):
     """리포트 카드 → 편수·분류·증권사 수·산업별 상향/유지/하향·목표가 올린 곳−내린 곳."""
     n = len(cards)
@@ -173,6 +191,7 @@ def tally(cards):
     for c in cards:
         r = c.get('report') or {}
         b = r.get('broker') or ((c.get('src') or [{}])[0] or {}).get('name')
+        b = _broker_name(b)
         if b:
             brokers[b] = brokers.get(b, 0) + 1
         cls[c.get('cls') or '기타'] = cls.get(c.get('cls') or '기타', 0) + 1
@@ -180,7 +199,8 @@ def tally(cards):
         grade[g] = grade.get(g, 0) + 1
         v = r.get('view') if isinstance(r.get('view'), dict) else {'rating': r.get('view')}
         dr = _dir(v.get('rating'))
-        for i in (c.get('inds') or ['기타'])[:2]:
+        # 카드 한 장은 첫 산업에만 센다(두 산업에 상향이 겹치지 않게)
+        for i in [_ind_name((c.get('inds') or ['기타'])[0])]:
             row = ind.setdefault(i, {'n': 0, 'up': 0, 'keep': 0, 'down': 0})
             row['n'] += 1
             if dr in ('up', 'keep', 'down'):
@@ -200,6 +220,8 @@ def tally(cards):
 
 def tally_delta(now, prev):
     pv = {s['sector']: s for s in prev.get('sectors') or []}
+    if not prev.get('n'):  # 지난주 묶음이 없으면 비교 칸을 숨긴다(1호만)
+        return {'n_prev': None, 'target_net_prev': None, 'sectors': [{'sector': s['sector'], 'n': s['n'], 'n_prev': None, 'net': s['up'] - s['down'], 'net_prev': None} for s in now.get('sectors') or []]}
     out = []
     for s in now.get('sectors') or []:
         p = pv.get(s['sector']) or {'n': 0, 'up': 0, 'down': 0}
@@ -262,6 +284,18 @@ def odds_move(asof):
         if not rows:
             continue
         now = rows[-1]
+        # 회의가 바뀌어 값이 확 뛴 자리(전체 변화 0.5 초과) 앞은 다른 회의라 비교에서 뺀다
+        def _p0(r):
+            v = [x for x in r[1:] if isinstance(x, dict)]
+            return v[0] if v else {}
+        cut = 0
+        for j in range(len(rows) - 1, 0, -1):
+            a0, b0 = _p0(rows[j - 1]), _p0(rows[j])
+            if sum(abs(a0.get(q, 0) - b0.get(q, 0)) for q in set(a0) | set(b0)) > 0.4:
+                cut = j
+                break
+        switched = cut > 0
+        rows = rows[cut:]
         then = next((r for r in reversed(rows) if r[0] <= wk), rows[0])
         def p(r):
             vals = [x for x in r[1:] if isinstance(x, dict)]
@@ -272,7 +306,7 @@ def odds_move(asof):
         a, b = p(then), p(now)
         top = max(b, key=b.get) if b else None
         out.append({'key': k, 'title': (ev.get(k) or {}).get('title'), 'from_date': then[0], 'to_date': now[0],
-                    'top': top, 'from': a.get(top) if top else None, 'to': b.get(top) if top else None, 'p_from': a, 'p_to': b})
+                    'top': top, 'switched': switched, 'from': a.get(top) if top and not switched else None, 'to': b.get(top) if top else None, 'p_from': a, 'p_to': b})
     return out
 
 
