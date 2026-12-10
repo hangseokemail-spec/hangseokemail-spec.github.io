@@ -7655,12 +7655,14 @@
    ],
    "late_ok_min": 5,
    "cmd": [
+    "python3 core/data/t40_ret.py || echo \"TOP40 수익률 못 만듦 — 화면은 hilo만(core/data/t40_ret.py)\"",
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
    ],
    "timeout_min": 5,
    "commit": {
     "paths": [
-     "core/brief/check"
+     "core/brief/check",
+     "core/data/t40"
     ],
     "message": "brief-precheck: 잠금 전 검사 {kst_date} {kst_hm}(서버)",
     "theirs": true

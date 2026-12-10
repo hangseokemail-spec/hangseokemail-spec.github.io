@@ -219,17 +219,27 @@
   }
   // 16번: 신고가 TOP40 표에 1일·1주·1달·3달·YTD·1년·3년 수익률 열(정렬 가능) — chart/data/hilo.json(r: d1·w1·m1·m3·ytd·y1) + 3년은 종목 파일(chart/data/h/<티커>.json 월봉)
   const RET = {}, Y3 = {}, RCOL = [['w1', '1주'], ['m1', '1달'], ['m3', '3달'], ['ytd', 'YTD'], ['y1', '1년'], ['y3', '3년']];
-  const retGet = () => fetch('../chart/data/hilo.json', {cache: 'no-cache'}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
-    .then(j => { Object.entries(j.list || {}).forEach(([t, v]) => RET[t] = v.r || {}); y3Fill(document); })
-    .catch(e => console.warn('[브리프] 수익률(hilo.json) 못 읽음 — 열은 빈칸', e));
+  // 12/10 석스님 2번 '빈칸 0': Picker 밖 신고가 종목은 서버 core/data/t40_ret.py가 공동 시세 풀(없으면 야후)로 계산한 ret.json에서 — 3년도 같이 옴.
+  // 그래도 비면 칸 제목(title)에 까닭(MISS). hilo가 있으면 hilo 먼저(같은 엔진 값).
+  const MISS = {}, HILO = new Set();
+  const jget = u => fetch(u, {cache: 'no-cache'}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
+  const retGet = () => Promise.all([jget('../chart/data/hilo.json').catch(e => (console.warn('[브리프] 수익률(hilo.json) 못 읽음', e), null)), jget('../core/data/t40/ret.json').catch(() => null)])
+    .then(([h, t4]) => {
+      Object.entries((t4 || {}).list || {}).forEach(([t, v]) => { RET[t] = v; if (v.y3 != null) Y3[t] = v.y3; });
+      Object.entries((t4 || {}).miss || {}).forEach(([t, w]) => { MISS[t] = w; });
+      Object.entries((h || {}).list || {}).forEach(([t, v]) => { HILO.add(t); RET[t] = Object.assign({}, RET[t] || {}, v.r || {}); });
+      y3Fill(document);
+    });
   retGet();   // 풍향계 화면은 기다리지 않는다 — 오면 표 칸만 채움
   const rv = (r, k) => { const v = k === 'y3' ? Y3[r.t] : k.startsWith('r_') ? (RET[r.t] || {})[k.slice(2)] : r[k]; return v === '' ? null : v; };
   const pc = v => v == null || v === '' || !Number.isFinite(+v) ? '' : (v = +v, `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(1)}%</span>`);
   window.BRIEF_RV = rv;
   window.BRIEF_T40H = th => RCOL.map(([k, n]) => th(k === 'y3' ? 'y3' : 'r_' + k, n, 'r hr')).join('');
   const val = (t, k) => k === 'y3' ? Y3[t] : (RET[t] || {})[k];
-  window.BRIEF_T40R = r => { const t = String(r.t).replace(/[^A-Za-z0-9.\-]/g, ''); return RCOL.map(([k]) => `<td class="r num hr" data-rt="${t}" data-rk="${k}">${pc(val(t, k))}</td>`).join(''); };
-  function retFill(root) { root.querySelectorAll('#t40 td[data-rk]').forEach(td => { if (!td.textContent) td.innerHTML = pc(val(td.dataset.rt, td.dataset.rk)); }); }
+  const why = (t, k) => MISS[t] ? MISS[t] : RET[t] && RET[t].short && val(t, k) == null ? '상장 기간이 짧아 이 기간 값 없음' : '';
+  window.BRIEF_T40R = r => { const t = String(r.t).replace(/[^A-Za-z0-9.\-]/g, ''); return RCOL.map(([k]) => { const v = val(t, k), w = v == null ? why(t, k) : ''; return `<td class="r num hr" data-rt="${t}" data-rk="${k}"${w ? ` title="${w}"` : ''}>${v == null && w ? '<span style="color:var(--mute)">·</span>' : pc(v)}</td>`; }).join(''); };
+  function retFill(root) { root.querySelectorAll('#t40 td[data-rk]').forEach(td => { if (td.textContent && td.textContent !== '·') return; const v = val(td.dataset.rt, td.dataset.rk), w = v == null ? why(td.dataset.rt, td.dataset.rk) : '';
+    if (v != null) { td.innerHTML = pc(v); td.removeAttribute('title'); } else if (w) { td.title = w; td.innerHTML = '<span style="color:var(--mute)">·</span>'; } }); }
   // 3년 = 종목 파일 월봉 36개월 — 한 종목 한 번, 동시에 6개까지, 실패하면 다음에 다시
   let y3Busy = 0; const y3Q = [];
   function y3Next() {
@@ -241,7 +251,7 @@
       }).catch(() => { delete Y3[t]; }).finally(() => { y3Busy--; y3Next(); }); }
   }
   function y3Fill(view) {
-    view.querySelectorAll('#t40 td[data-rk="y3"]').forEach(td => { const t = td.dataset.rt; if (!(t in Y3) && t in RET) { Y3[t] = null; y3Q.push(t); } });   // 종목 파일은 hilo 목록(Picker 524종목)에 있는 것만 — 없는 건 404 대신 빈칸
+    view.querySelectorAll('#t40 td[data-rk="y3"]').forEach(td => { const t = td.dataset.rt; if (!(t in Y3) && HILO.has(t)) { Y3[t] = null; y3Q.push(t); } });   // 종목 파일은 hilo 목록(Picker 524종목)에 있는 것만 — 없는 건 404 대신 빈칸
     retFill(view); y3Next();
   }
   function tidy(view) {
