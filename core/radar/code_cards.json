@@ -1,6 +1,6 @@
 {
-"asof": "2026-12-09",
-"built_at": "2026-12-09T22:50+09:00",
+"asof": "2026-12-10",
+"built_at": "2026-12-10T13:28+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -241,12 +241,12 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T13:49:21+00:00"
+"fetched_at": "2026-12-10T04:27:34+00:00"
 },
 "ADBE": {
 "cik": 796343,
 "name": "ADOBE INC.",
-"release": "2026-09-10",
+"release": "2026-12-09",
 "release_form": "8-K",
 "foreign": false,
 "quarters": [
@@ -480,7 +480,7 @@
 "gross_margin_qoq_bp": -50
 }
 ],
-"fetched_at": "2026-12-09T13:49:58+00:00"
+"fetched_at": "2026-12-10T04:28:12+00:00"
 },
 "ADI": {
 "cik": 6281,
@@ -717,7 +717,7 @@
 "gross_margin_qoq_bp": 200
 }
 ],
-"fetched_at": "2026-12-09T13:49:19+00:00"
+"fetched_at": "2026-12-10T04:27:32+00:00"
 },
 "AMGN": {
 "cik": 318154,
@@ -957,7 +957,7 @@
 "gross_margin_qoq_bp": 110
 }
 ],
-"fetched_at": "2026-12-09T13:48:49+00:00"
+"fetched_at": "2026-12-10T04:27:04+00:00"
 },
 "AMKR": {
 "cik": 1047127,
@@ -1196,7 +1196,7 @@
 "gross_margin_qoq_bp": 150
 }
 ],
-"fetched_at": "2026-12-09T13:49:45+00:00"
+"fetched_at": "2026-12-10T04:27:59+00:00"
 },
 "ANET": {
 "cik": 1596532,
@@ -1428,7 +1428,7 @@
 "gross_margin_qoq_bp": 70
 }
 ],
-"fetched_at": "2026-12-09T13:48:57+00:00"
+"fetched_at": "2026-12-10T04:27:10+00:00"
 },
 "APH": {
 "cik": 820313,
@@ -1668,7 +1668,7 @@
 "gross_margin_qoq_bp": -120
 }
 ],
-"fetched_at": "2026-12-09T13:49:11+00:00"
+"fetched_at": "2026-12-10T04:27:24+00:00"
 },
 "ARM": {
 "cik": 1973239,
@@ -1677,7 +1677,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:16+00:00"
+"fetched_at": "2026-12-10T04:27:29+00:00"
 },
 "AXP": {
 "cik": 4962,
@@ -1827,7 +1827,7 @@
 "capex_qoq_pct": 5.5
 }
 ],
-"fetched_at": "2026-12-09T13:49:05+00:00"
+"fetched_at": "2026-12-10T04:27:18+00:00"
 },
 "BABA": {
 "cik": 1577552,
@@ -1836,7 +1836,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:00+00:00"
+"fetched_at": "2026-12-10T04:27:14+00:00"
 },
 "BHP": {
 "cik": 811809,
@@ -1845,7 +1845,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:20+00:00"
+"fetched_at": "2026-12-10T04:27:33+00:00"
 },
 "BKNG": {
 "cik": 1075531,
@@ -2014,7 +2014,7 @@
 "op_income_yoy_pct": -1.9
 }
 ],
-"fetched_at": "2026-12-09T13:49:59+00:00"
+"fetched_at": "2026-12-10T04:28:13+00:00"
 },
 "BLK": {
 "cik": 2012383,
@@ -2190,7 +2190,7 @@
 "op_income_yoy_pct": 19.1
 }
 ],
-"fetched_at": "2026-12-09T13:49:18+00:00"
+"fetched_at": "2026-12-10T04:27:31+00:00"
 },
 "BRK-A": {
 "cik": 1067983,
@@ -2350,7 +2350,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-09T13:48:46+00:00"
+"fetched_at": "2026-12-10T04:27:01+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -2564,7 +2564,7 @@
 "gross_margin_qoq_bp": -400
 }
 ],
-"fetched_at": "2026-12-09T13:50:09+00:00"
+"fetched_at": "2026-12-10T04:28:20+00:00"
 },
 "BX": {
 "cik": 1393818,
@@ -2713,7 +2713,7 @@
 "capex_qoq_pct": 43.8
 }
 ],
-"fetched_at": "2026-12-09T13:49:39+00:00"
+"fetched_at": "2026-12-10T04:27:52+00:00"
 },
 "C": {
 "cik": 831001,
@@ -2861,7 +2861,7 @@
 "capex_qoq_pct": 0.9
 }
 ],
-"fetched_at": "2026-12-09T13:49:15+00:00"
+"fetched_at": "2026-12-10T04:27:28+00:00"
 },
 "CAT": {
 "cik": 18230,
@@ -3112,7 +3112,7 @@
 "gross_margin_qoq_bp": -230
 }
 ],
-"fetched_at": "2026-12-09T13:48:47+00:00"
+"fetched_at": "2026-12-10T04:27:02+00:00"
 },
 "CB": {
 "cik": 896159,
@@ -3235,7 +3235,7 @@
 "revenue_qoq_pct": 2.4
 }
 ],
-"fetched_at": "2026-12-09T13:49:40+00:00"
+"fetched_at": "2026-12-10T04:27:53+00:00"
 },
 "CEG": {
 "cik": 1868275,
@@ -3453,7 +3453,7 @@
 "rpo_yoy_pct": 1286.5
 }
 ],
-"fetched_at": "2026-12-09T13:49:55+00:00"
+"fetched_at": "2026-12-10T04:28:09+00:00"
 },
 "CI": {
 "cik": 1739940,
@@ -3647,7 +3647,7 @@
 "gross_margin_qoq_bp": -40
 }
 ],
-"fetched_at": "2026-12-09T13:50:05+00:00"
+"fetched_at": "2026-12-10T04:28:18+00:00"
 },
 "COHR": {
 "cik": 820318,
@@ -3860,7 +3860,7 @@
 "gross_margin_qoq_bp": 60
 }
 ],
-"fetched_at": "2026-12-09T13:49:47+00:00"
+"fetched_at": "2026-12-10T04:28:01+00:00"
 },
 "COP": {
 "cik": 1163165,
@@ -4028,7 +4028,7 @@
 "gross_margin_qoq_bp": -320
 }
 ],
-"fetched_at": "2026-12-09T13:49:34+00:00"
+"fetched_at": "2026-12-10T04:27:48+00:00"
 },
 "CRWD": {
 "cik": 1535527,
@@ -4268,7 +4268,7 @@
 "gross_margin_qoq_bp": 130
 }
 ],
-"fetched_at": "2026-12-09T13:49:02+00:00"
+"fetched_at": "2026-12-10T04:27:15+00:00"
 },
 "CRWV": {
 "cik": 1769628,
@@ -4488,7 +4488,7 @@
 "gross_margin_qoq_bp": 180
 }
 ],
-"fetched_at": "2026-12-09T13:49:42+00:00"
+"fetched_at": "2026-12-10T04:27:56+00:00"
 },
 "CVS": {
 "cik": 64803,
@@ -4727,7 +4727,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T13:50:04+00:00"
+"fetched_at": "2026-12-10T04:28:17+00:00"
 },
 "DE": {
 "cik": 315189,
@@ -4913,7 +4913,7 @@
 "rpo_yoy_pct": 2.6
 }
 ],
-"fetched_at": "2026-12-09T13:49:28+00:00"
+"fetched_at": "2026-12-10T04:27:41+00:00"
 },
 "DELL": {
 "cik": 1571996,
@@ -5172,7 +5172,7 @@
 "gross_margin_qoq_bp": 10
 }
 ],
-"fetched_at": "2026-12-09T13:49:03+00:00"
+"fetched_at": "2026-12-10T04:27:16+00:00"
 },
 "DHR": {
 "cik": 313616,
@@ -5225,7 +5225,7 @@
 "rpo": 4300000000.0,
 "gross_margin_pct": 59.5,
 "op_margin_pct": 21.8,
-"revenue_yoy_pct": 2.1,
+"revenue_yoy_pct": 142.8,
 "revenue_qoq_pct": 12.8,
 "capex_yoy_pct": 28.4,
 "capex_qoq_pct": 73.2,
@@ -5430,7 +5430,7 @@
 "gross_margin_qoq_bp": 90
 }
 ],
-"fetched_at": "2026-12-09T13:49:32+00:00"
+"fetched_at": "2026-12-10T04:27:46+00:00"
 },
 "DIS": {
 "cik": 1744489,
@@ -5640,7 +5640,7 @@
 "rpo_yoy_pct": 12.5
 }
 ],
-"fetched_at": "2026-12-09T13:49:06+00:00"
+"fetched_at": "2026-12-10T04:27:19+00:00"
 },
 "ELV": {
 "cik": 1156039,
@@ -5843,7 +5843,7 @@
 "gross_margin_qoq_bp": -10
 }
 ],
-"fetched_at": "2026-12-09T13:50:06+00:00"
+"fetched_at": "2026-12-10T04:28:19+00:00"
 },
 "ETN": {
 "cik": 1551182,
@@ -6038,7 +6038,7 @@
 "gross_margin_qoq_bp": 120
 }
 ],
-"fetched_at": "2026-12-09T13:49:54+00:00"
+"fetched_at": "2026-12-10T04:28:08+00:00"
 },
 "FN": {
 "cik": 1408710,
@@ -6278,7 +6278,7 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T13:49:48+00:00"
+"fetched_at": "2026-12-10T04:28:02+00:00"
 },
 "GEV": {
 "cik": 1996810,
@@ -6515,7 +6515,7 @@
 "gross_margin_qoq_bp": 330
 }
 ],
-"fetched_at": "2026-12-09T13:49:06+00:00"
+"fetched_at": "2026-12-10T04:27:20+00:00"
 },
 "GILD": {
 "cik": 882095,
@@ -6755,7 +6755,7 @@
 "gross_margin_qoq_bp": 130
 }
 ],
-"fetched_at": "2026-12-09T13:49:04+00:00"
+"fetched_at": "2026-12-10T04:27:17+00:00"
 },
 "GS": {
 "cik": 886982,
@@ -6905,7 +6905,7 @@
 "capex_qoq_pct": 4.6
 }
 ],
-"fetched_at": "2026-12-09T13:48:54+00:00"
+"fetched_at": "2026-12-10T04:27:07+00:00"
 },
 "IBM": {
 "cik": 51143,
@@ -7136,7 +7136,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-09T13:48:58+00:00"
+"fetched_at": "2026-12-10T04:27:12+00:00"
 },
 "INTU": {
 "cik": 896878,
@@ -7317,7 +7317,7 @@
 "op_income_yoy_pct": 62.5
 }
 ],
-"fetched_at": "2026-12-09T13:49:57+00:00"
+"fetched_at": "2026-12-10T04:28:11+00:00"
 },
 "ISRG": {
 "cik": 1035267,
@@ -7556,7 +7556,7 @@
 "gross_margin_qoq_bp": 60
 }
 ],
-"fetched_at": "2026-12-09T13:49:38+00:00"
+"fetched_at": "2026-12-10T04:27:51+00:00"
 },
 "KKR": {
 "cik": 1404912,
@@ -7672,7 +7672,7 @@
 "revenue_qoq_pct": -20.3
 }
 ],
-"fetched_at": "2026-12-09T13:50:01+00:00"
+"fetched_at": "2026-12-10T04:28:15+00:00"
 },
 "KLAC": {
 "cik": 319201,
@@ -7893,7 +7893,7 @@
 "gross_margin_qoq_bp": 50
 }
 ],
-"fetched_at": "2026-12-09T13:49:13+00:00"
+"fetched_at": "2026-12-10T04:27:27+00:00"
 },
 "LIN": {
 "cik": 1707925,
@@ -8124,7 +8124,7 @@
 "rpo_yoy_pct": 6.5
 }
 ],
-"fetched_at": "2026-12-09T13:48:55+00:00"
+"fetched_at": "2026-12-10T04:27:08+00:00"
 },
 "LITE": {
 "cik": 1633978,
@@ -8348,7 +8348,7 @@
 "gross_margin_qoq_bp": 360
 }
 ],
-"fetched_at": "2026-12-09T13:49:46+00:00"
+"fetched_at": "2026-12-10T04:28:00+00:00"
 },
 "MCD": {
 "cik": 63908,
@@ -8562,7 +8562,7 @@
 "gross_margin_qoq_bp": 0
 }
 ],
-"fetched_at": "2026-12-09T13:49:09+00:00"
+"fetched_at": "2026-12-10T04:27:22+00:00"
 },
 "MDT": {
 "cik": 1613103,
@@ -8819,7 +8819,7 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T13:50:11+00:00"
+"fetched_at": "2026-12-10T04:28:23+00:00"
 },
 "MUFG": {
 "cik": 67088,
@@ -8828,7 +8828,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:48:59+00:00"
+"fetched_at": "2026-12-10T04:27:13+00:00"
 },
 "NBIS": {
 "cik": 1513845,
@@ -8837,7 +8837,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:43+00:00"
+"fetched_at": "2026-12-10T04:27:57+00:00"
 },
 "NEE": {
 "cik": 753308,
@@ -9023,7 +9023,7 @@
 "receivables_yoy_pct": 31.0
 }
 ],
-"fetched_at": "2026-12-09T13:49:25+00:00"
+"fetched_at": "2026-12-10T04:27:38+00:00"
 },
 "NFLX": {
 "cik": 1065280,
@@ -9227,7 +9227,7 @@
 "gross_margin_qoq_bp": 90
 }
 ],
-"fetched_at": "2026-12-09T13:48:53+00:00"
+"fetched_at": "2026-12-10T04:27:06+00:00"
 },
 "NOW": {
 "cik": 1373715,
@@ -9467,7 +9467,7 @@
 "gross_margin_qoq_bp": -20
 }
 ],
-"fetched_at": "2026-12-09T13:49:41+00:00"
+"fetched_at": "2026-12-10T04:27:55+00:00"
 },
 "NVO": {
 "cik": 353278,
@@ -9476,7 +9476,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:50:07+00:00"
+"fetched_at": "2026-12-10T04:28:20+00:00"
 },
 "PEP": {
 "cik": 77476,
@@ -9515,11 +9515,11 @@
 "filed": "2025-02-04",
 "fy": 2024,
 "fp": 4,
-"revenue": 27784000000,
+"revenue": 27784000000.0,
 "gross_profit": 14603000000,
 "op_income": 2250000000,
-"capex": 2468000000,
-"op_cash": 6287000000,
+"capex": 2468000000.0,
+"op_cash": 6287000000.0,
 "inventory": 5306000000.0,
 "gross_margin_pct": 52.6,
 "op_margin_pct": 8.1,
@@ -9609,11 +9609,11 @@
 "filed": "2026-02-03",
 "fy": 2025,
 "fp": 4,
-"revenue": 29343000000,
+"revenue": 29343000000.0,
 "gross_profit": 15620000000,
 "op_income": 3557000000,
-"capex": 1916000000,
-"op_cash": 6619000000,
+"capex": 1916000000.0,
+"op_cash": 6619000000.0,
 "inventory": 5845000000.0,
 "gross_margin_pct": 53.2,
 "op_margin_pct": 12.1,
@@ -9698,7 +9698,7 @@
 "gross_margin_qoq_bp": 20
 }
 ],
-"fetched_at": "2026-12-09T13:49:12+00:00"
+"fetched_at": "2026-12-10T04:27:26+00:00"
 },
 "PFE": {
 "cik": 78003,
@@ -9911,7 +9911,7 @@
 "gross_margin_qoq_bp": 290
 }
 ],
-"fetched_at": "2026-12-09T13:49:33+00:00"
+"fetched_at": "2026-12-10T04:27:47+00:00"
 },
 "PGR": {
 "cik": 80661,
@@ -10060,7 +10060,7 @@
 "capex_qoq_pct": -15.9
 }
 ],
-"fetched_at": "2026-12-09T13:50:02+00:00"
+"fetched_at": "2026-12-10T04:28:16+00:00"
 },
 "PSTG": {
 "cik": 1474432,
@@ -10069,33 +10069,6 @@
 "release_form": "8-K",
 "foreign": false,
 "quarters": [
-{
-"end": "2024-08-04",
-"form": "10-Q",
-"filed": "2024-09-11",
-"fy": 2025,
-"fp": 2,
-"revenue": 763771000,
-"gross_profit": 540080000,
-"op_income": 24878000,
-"net_income": 35674000,
-"eps_diluted": 0.1,
-"capex": 60035000,
-"op_cash": 226597000,
-"inventory": 43548000,
-"receivables": 416501000,
-"rpo": 2300000000,
-"gross_margin_pct": 70.7,
-"op_margin_pct": 3.3,
-"revenue_yoy_pct": 10.9,
-"revenue_qoq_pct": 10.1,
-"capex_qoq_pct": 23.0,
-"op_income_yoy_pct": -499.5,
-"inventory_yoy_pct": -8.3,
-"receivables_yoy_pct": -20.7,
-"rpo_yoy_pct": 21.1,
-"gross_margin_qoq_bp": -80
-},
 {
 "end": "2024-11-03",
 "form": "10-Q",
@@ -10116,7 +10089,6 @@
 "op_margin_pct": 7.2,
 "revenue_yoy_pct": 8.9,
 "revenue_qoq_pct": 8.8,
-"capex_yoy_pct": 37.1,
 "capex_qoq_pct": 2.9,
 "op_income_yoy_pct": -19.6,
 "inventory_yoy_pct": -10.0,
@@ -10315,9 +10287,37 @@
 "receivables_yoy_pct": 93.7,
 "rpo_yoy_pct": 46.4,
 "gross_margin_qoq_bp": -30
+},
+{
+"end": "2026-11-01",
+"form": "10-Q",
+"filed": "2026-12-09",
+"fy": 2027,
+"fp": 3,
+"revenue": 1459791000,
+"gross_profit": 992600000,
+"op_income": 150057000,
+"net_income": 100395000,
+"eps_diluted": 0.29,
+"capex": 177883000,
+"op_cash": 442731000,
+"inventory": 379460000,
+"receivables": 1012284000,
+"rpo": 4200000000,
+"gross_margin_pct": 68.0,
+"op_margin_pct": 10.3,
+"revenue_yoy_pct": 51.4,
+"revenue_qoq_pct": 23.1,
+"capex_yoy_pct": 180.5,
+"capex_qoq_pct": 75.7,
+"op_income_yoy_pct": 178.3,
+"inventory_yoy_pct": 360.4,
+"receivables_yoy_pct": 63.0,
+"rpo_yoy_pct": 44.8,
+"gross_margin_qoq_bp": -40
 }
 ],
-"fetched_at": "2026-12-09T13:49:49+00:00"
+"fetched_at": "2026-12-10T04:28:03+00:00"
 },
 "QCOM": {
 "cik": 804328,
@@ -10542,7 +10542,7 @@
 "gross_margin_qoq_bp": -240
 }
 ],
-"fetched_at": "2026-12-09T13:49:22+00:00"
+"fetched_at": "2026-12-10T04:27:35+00:00"
 },
 "SAN": {
 "cik": 891478,
@@ -10551,7 +10551,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:29+00:00"
+"fetched_at": "2026-12-10T04:27:43+00:00"
 },
 "SAP": {
 "cik": 1000184,
@@ -10560,7 +10560,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:48:56+00:00"
+"fetched_at": "2026-12-10T04:27:09+00:00"
 },
 "SCHW": {
 "cik": 316709,
@@ -10710,7 +10710,7 @@
 "capex_qoq_pct": 69.7
 }
 ],
-"fetched_at": "2026-12-09T13:49:31+00:00"
+"fetched_at": "2026-12-10T04:27:45+00:00"
 },
 "SHOP": {
 "cik": 1594805,
@@ -10912,7 +10912,7 @@
 "gross_margin_qoq_bp": -10
 }
 ],
-"fetched_at": "2026-12-09T13:49:26+00:00"
+"fetched_at": "2026-12-10T04:27:39+00:00"
 },
 "SMCI": {
 "cik": 1375365,
@@ -11170,7 +11170,7 @@
 "gross_margin_qoq_bp": -480
 }
 ],
-"fetched_at": "2026-12-09T13:49:44+00:00"
+"fetched_at": "2026-12-10T04:27:58+00:00"
 },
 "SONY": {
 "cik": 313838,
@@ -11179,7 +11179,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:30+00:00"
+"fetched_at": "2026-12-10T04:27:44+00:00"
 },
 "STX": {
 "cik": 1137789,
@@ -11419,7 +11419,7 @@
 "gross_margin_qoq_bp": 500
 }
 ],
-"fetched_at": "2026-12-09T13:49:52+00:00"
+"fetched_at": "2026-12-10T04:28:06+00:00"
 },
 "SYK": {
 "cik": 310764,
@@ -11662,7 +11662,7 @@
 "gross_margin_qoq_bp": -310
 }
 ],
-"fetched_at": "2026-12-09T13:50:10+00:00"
+"fetched_at": "2026-12-10T04:28:22+00:00"
 },
 "T": {
 "cik": 732717,
@@ -11890,7 +11890,7 @@
 "rpo_yoy_pct": 2.2
 }
 ],
-"fetched_at": "2026-12-09T13:49:37+00:00"
+"fetched_at": "2026-12-10T04:27:50+00:00"
 },
 "TD": {
 "cik": 947263,
@@ -11899,7 +11899,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:08+00:00"
+"fetched_at": "2026-12-10T04:27:21+00:00"
 },
 "TJX": {
 "cik": 109198,
@@ -12111,7 +12111,7 @@
 "gross_margin_qoq_bp": -50
 }
 ],
-"fetched_at": "2026-12-09T13:49:35+00:00"
+"fetched_at": "2026-12-10T04:27:49+00:00"
 },
 "TM": {
 "cik": 1094517,
@@ -12120,7 +12120,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:48:48+00:00"
+"fetched_at": "2026-12-10T04:27:03+00:00"
 },
 "TMUS": {
 "cik": 1283699,
@@ -12333,7 +12333,7 @@
 "receivables_yoy_pct": -1.4
 }
 ],
-"fetched_at": "2026-12-09T13:49:24+00:00"
+"fetched_at": "2026-12-10T04:27:37+00:00"
 },
 "TTE": {
 "cik": 879764,
@@ -12342,7 +12342,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-09T13:49:17+00:00"
+"fetched_at": "2026-12-10T04:27:30+00:00"
 },
 "UBER": {
 "cik": 1543151,
@@ -12538,7 +12538,7 @@
 "receivables_yoy_pct": 17.3
 }
 ],
-"fetched_at": "2026-12-09T13:50:00+00:00"
+"fetched_at": "2026-12-10T04:28:13+00:00"
 },
 "UNP": {
 "cik": 100885,
@@ -12737,7 +12737,7 @@
 "receivables_yoy_pct": 11.4
 }
 ],
-"fetched_at": "2026-12-09T13:49:27+00:00"
+"fetched_at": "2026-12-10T04:27:40+00:00"
 },
 "VRT": {
 "cik": 1674101,
@@ -12977,7 +12977,7 @@
 "gross_margin_qoq_bp": 40
 }
 ],
-"fetched_at": "2026-12-09T13:49:53+00:00"
+"fetched_at": "2026-12-10T04:28:07+00:00"
 },
 "VST": {
 "cik": 1692819,
@@ -13198,7 +13198,7 @@
 "rpo_yoy_pct": 116.1
 }
 ],
-"fetched_at": "2026-12-09T13:49:56+00:00"
+"fetched_at": "2026-12-10T04:28:10+00:00"
 },
 "VZ": {
 "cik": 732712,
@@ -13366,7 +13366,7 @@
 "inventory_yoy_pct": 2.8
 }
 ],
-"fetched_at": "2026-12-09T13:49:10+00:00"
+"fetched_at": "2026-12-10T04:27:23+00:00"
 },
 "WDC": {
 "cik": 106040,
@@ -13608,7 +13608,7 @@
 "gross_margin_qoq_bp": 370
 }
 ],
-"fetched_at": "2026-12-09T13:49:51+00:00"
+"fetched_at": "2026-12-10T04:28:05+00:00"
 },
 "WELL": {
 "cik": 766704,
@@ -13751,7 +13751,7 @@
 "gross_margin_qoq_bp": 30
 }
 ],
-"fetched_at": "2026-12-09T13:49:23+00:00"
+"fetched_at": "2026-12-10T04:27:36+00:00"
 },
 "WFC": {
 "cik": 72971,
@@ -13874,7 +13874,7 @@
 "revenue_qoq_pct": -3.3
 }
 ],
-"fetched_at": "2026-12-09T13:48:52+00:00"
+"fetched_at": "2026-12-10T04:27:05+00:00"
 }
 }
 }
