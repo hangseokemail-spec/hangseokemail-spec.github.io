@@ -526,8 +526,10 @@ def chart_check(root=None, tol=0.3):
         buy += rest
     sell_v = ('손절', '매도', '분할매도')   # brief/chart.js SELL과 같게
     sells = [x for x in il.values() if x.get('v') in sell_v and x.get('pr') is not None]
-    cards = [('buy', z.get('t'), z.get('close')) for z in buy[:10]] + [('sell', x.get('t'), x.get('pr')) for x in sells[:10]]
     out = []
+    if t10.get('asof') and ix.get('asof') and str(t10['asof'])[:10] != str(ix['asof'])[:10]:   # 매수 종가(top10)와 하루 변화율(index) 기준일이 다르면 그림·숫자가 다른 날
+        out.append(('chart', f"Chart 기준일 어긋남 — top10 {t10['asof']} · index {ix['asof']}(매수 카드 종가와 하루 변화율이 다른 날)"))
+    cards = [('buy', z.get('t'), z.get('close')) for z in buy[:10]] + [('sell', x.get('t'), x.get('pr')) for x in sells[:10]]
     for kind, t, now in cards:
         d1 = (il.get(t) or {}).get('c')
         where = f'chart.{kind}.{t}'

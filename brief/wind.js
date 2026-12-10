@@ -221,13 +221,14 @@
   const RET = {}, Y3 = {}, RCOL = [['w1', '1주'], ['m1', '1달'], ['m3', '3달'], ['ytd', 'YTD'], ['y1', '1년'], ['y3', '3년']];
   // 12/10 석스님 2번 '빈칸 0': Picker 밖 신고가 종목은 서버 core/data/t40_ret.py가 공동 시세 풀(없으면 야후)로 계산한 ret.json에서 — 3년도 같이 옴.
   // 그래도 비면 칸 제목(title)에 까닭(MISS). hilo가 있으면 hilo 먼저(같은 엔진 값).
-  const MISS = {}, HILO = new Set();
+  const MISS = {}, HILO = new Set(); let LOADFAIL = false;
   const jget = u => fetch(u, {cache: 'no-cache'}).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
   const retGet = () => Promise.all([jget('../chart/data/hilo.json').catch(e => (console.warn('[브리프] 수익률(hilo.json) 못 읽음', e), null)), jget('../core/data/t40/ret.json').catch(() => null)])
     .then(([h, t4]) => {
       Object.entries((t4 || {}).list || {}).forEach(([t, v]) => { RET[t] = v; if (v.y3 != null) Y3[t] = v.y3; });
       Object.entries((t4 || {}).miss || {}).forEach(([t, w]) => { MISS[t] = w; });
-      Object.entries((h || {}).list || {}).forEach(([t, v]) => { HILO.add(t); RET[t] = Object.assign({}, RET[t] || {}, v.r || {}); });
+      if (!t4) LOADFAIL = true;
+      Object.entries((h || {}).list || {}).forEach(([t, v]) => { HILO.add(t); const d = Object.assign({}, RET[t] || {}); Object.entries(v.r || {}).forEach(([k, x]) => { if (x != null && x !== '' && Number.isFinite(+x)) d[k] = x; }); RET[t] = d; });
       y3Fill(document);
     });
   retGet();   // 풍향계 화면은 기다리지 않는다 — 오면 표 칸만 채움
@@ -236,8 +237,9 @@
   window.BRIEF_RV = rv;
   window.BRIEF_T40H = th => RCOL.map(([k, n]) => th(k === 'y3' ? 'y3' : 'r_' + k, n, 'r hr')).join('');
   const val = (t, k) => k === 'y3' ? Y3[t] : (RET[t] || {})[k];
-  const why = (t, k) => MISS[t] ? MISS[t] : RET[t] && RET[t].short && val(t, k) == null ? '상장 기간이 짧아 이 기간 값 없음' : '';
-  window.BRIEF_T40R = r => { const t = String(r.t).replace(/[^A-Za-z0-9.\-]/g, ''); return RCOL.map(([k]) => { const v = val(t, k), w = v == null ? why(t, k) : ''; return `<td class="r num hr" data-rt="${t}" data-rk="${k}"${w ? ` title="${w}"` : ''}>${v == null && w ? '<span style="color:var(--mute)">·</span>' : pc(v)}</td>`; }).join(''); };
+  const why = (t, k) => MISS[t] ? MISS[t] : RET[t] && RET[t].short && val(t, k) == null ? '상장 기간이 짧아 이 기간 값 없음' : !RET[t] && LOADFAIL ? '수익률 자료(ret.json)를 불러오지 못함' : '';
+  const qa = x => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  window.BRIEF_T40R = r => { const t = String(r.t).replace(/[^A-Za-z0-9.\-]/g, ''); return RCOL.map(([k]) => { const v = val(t, k), w = v == null ? why(t, k) : ''; return `<td class="r num hr" data-rt="${t}" data-rk="${k}"${w ? ` title="${qa(w)}"` : ''}>${v == null && w ? '<span style="color:var(--mute)">·</span>' : pc(v)}</td>`; }).join(''); };
   function retFill(root) { root.querySelectorAll('#t40 td[data-rk]').forEach(td => { if (td.textContent && td.textContent !== '·') return; const v = val(td.dataset.rt, td.dataset.rk), w = v == null ? why(td.dataset.rt, td.dataset.rk) : '';
     if (v != null) { td.innerHTML = pc(v); td.removeAttribute('title'); } else if (w) { td.title = w; td.innerHTML = '<span style="color:var(--mute)">·</span>'; } }); }
   // 3년 = 종목 파일 월봉 36개월 — 한 종목 한 번, 동시에 6개까지, 실패하면 다음에 다시

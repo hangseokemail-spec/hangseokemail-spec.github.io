@@ -179,7 +179,8 @@ B.leaders = () => {
   const word = k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
   // 12/10 석스님 "마이크론 11% 올랐는데 꺾임" — 판정은 하루 등락이 아니라 50일 평균과의 거리(엔진 d50 = 종가 ÷ 50일 평균 − 1, 그날 종가 포함).
   // 버그는 아니지만 읽는 사람이 헷갈리지 않게: 칩에 그날 등락을 붙이고, 평균 아래인데 그날 +3% 넘게 오른 종목은 '반등 중'으로 표시.
-  const D1 = Object.fromEntries((((B.d || {}).cix || {}).list || []).map(r => [r.t, r.c]));
+  const cix = (B.d || {}).cix || {}, sameDay = String(cix.asof || '').slice(0, 10) === String(((B.d || {}).mt || {}).asof || '').slice(0, 10);   // 두 자료 날짜가 같을 때만 그날 등락을 붙임
+  const D1 = sameDay ? Object.fromEntries((cix.list || []).filter(r => r.c != null && r.c !== '' && Number.isFinite(+r.c)).map(r => [r.t, +r.c])) : {};
   const chip = x => { const a = axOf(x.t), d1 = D1[x.t], reb = x.below50 && d1 >= 3;
     return `<a href="#chart/${encodeURIComponent(x.t)}" title="${x.below50 ? '50일 평균 아래' : '50일 평균 위'}${d1 == null ? '' : ` · 그날 ${pct(d1, 1)}`}"><b>${esc(x.t)}</b>${NAME[x.t] ? `<small>${esc(NAME[x.t])}</small>` : ''}${a ? `<i class="ax-${a}">${AXK[a]}</i>` : ''}${d1 == null ? '' : ` <small class="num ${cls(d1)}">${pct(d1, 1)}</small>`}${reb ? ' <small class="up">반등 중</small>' : ''}</a>`; };
   const ex = lost.find(x => D1[x.t] >= 3);

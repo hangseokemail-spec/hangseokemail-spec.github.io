@@ -94,8 +94,9 @@
     const T = C.t10, by = T ? Object.fromEntries((T.pool || []).map(z => [z.t, z])) : {}, ix = Object.fromEntries((((C.idx || {}).list) || []).map(x => [x.t, x]));
     el.querySelectorAll('.ch-card[data-h]').forEach(async a => { const t = a.dataset.h, g = a.querySelector('.gx'); if (!g || g.dataset.done) return; g.dataset.done = 1;
       const h = await getH(t), buy = g.dataset.kind === 'buy', z = buy ? by[t] : null, q = liveQ(t), close = buy ? (z || {}).close : (ix[t] || {}).pr,
-        lv = q && close != null && Math.abs(q[0] - close) > 1e-6, now = lv ? q[0] : close, d1 = lv ? q[1] : (ix[t] || {}).c;  // 카드 숫자(tiny)와 같은 값
-      g.innerHTML = cardSvg(h, now, z, d1, (T || {}).asof || (C.idx || {}).asof) || '<span class="nog">그래프 자료 없음</span>'; });
+        lv = q && close != null && Math.abs(q[0] - close) > 1e-6, now = lv ? q[0] : close, d1 = lv ? q[1] : (ix[t] || {}).c,  // 카드 숫자(tiny)와 같은 값
+        asof = String((buy ? (T || {}).asof || (C.idx || {}).asof : (C.idx || {}).asof || (T || {}).asof) || '').slice(0, 10);
+      g.innerHTML = cardSvg(h, now, z, d1, asof) || '<span class="nog">그래프 자료 없음</span>'; });
   }
   // 신고가·신저가 가운데 원인이 기사·회사 발표로 확인된 것만(‘뚜렷한 개별 뉴스 없음’·‘추정’은 뺌) — 12/8 21:19 석스님
   function moves() {
