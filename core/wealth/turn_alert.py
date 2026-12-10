@@ -351,7 +351,7 @@ def vote_task(hub, L, ticker, why, t):
 - 받는 곳: b
 - 급함: 즉시
 - 할 때: {why.get('when') or '바로'}
-- 실행: B만
+- 실행: API
 - 모델: judge
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 5% 안
 - 결과 둘 곳: 비공개 장부 wealth/votes/<티커>.json (core/wealth/triggers.py가 읽음) — 공개 허브에는 '처리' 줄만

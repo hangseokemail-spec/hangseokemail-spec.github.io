@@ -58,7 +58,7 @@ def task(hub, title, what, rid_path, todo, t, when='바로', urgent=True):
 - 받는 곳: b
 - 급함: {'즉시' if urgent else '다음 정기'}
 - 할 때: {when}
-- 실행: B만
+- 실행: API
 - 모델: judge
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 5% 안
 - 참조(비공개 장부): `{rid_path}`
@@ -193,7 +193,7 @@ def run(L, hub, dry=False, t=None):
 - 받는 곳: b
 - 급함: 다음 정기
 - 할 때: 바로
-- 실행: B만
+- 실행: API
 - 모델: judge
 - 할 일: 계좌 `{aid}`(지문 {fps.get(aid) or B.fp(H[aid])})의 마지막 판단이 90일을 넘었다(또는 없다). core/wealth/JUDGE.md 3절대로 다시 판단해 장부 wealth/judgments/{aid}/<YYYYMMDD-HHMM>.json에 쓴다. 알림은 결론이 바뀔 때만.
 - 지킬 것: 이 일감·결과 편지에 보유·비중을 쓰지 않는다.

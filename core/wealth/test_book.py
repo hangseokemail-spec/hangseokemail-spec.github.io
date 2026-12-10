@@ -186,19 +186,26 @@ def t_import(tmp):
     rows = [{'ticker': 'AAA', 'qty': 2, 'avg': 1, 'cur': 'USD'}]
     r = post(D, {'op': 'import', 'name': '가짜해외', 'rows': rows})
     ok(r['how'] == 'replace' and r['account'] == 'a1', f'공백·괄호·번호 무시 같은 이름 → 교체 ({r["how"]})')
-    r = post(D, {'op': 'import', 'name': '가짜 ISA', 'rows': rows})
+    r = post(D, {'op': 'import', 'name': '가짜 ISA', 'rows': [{'ticker': 'DDD', 'qty': 5, 'avg': 1, 'cur': 'KRW'}]})
     ok(r['how'] == 'new' and r['account'] == 'a4', '없으면 새 계좌')
     r = post(D, {'op': 'import', 'name': '가짜 연금', 'rows': rows})
     ok(r['how'] == 'review' and r['change'].get('needs_review'), '후보 둘 → 새 계좌 + 검토')
+    rows2 = [{'ticker': 'BBB', 'qty': 7, 'avg': 2, 'cur': 'USD'}, {'ticker': 'CCC', 'qty': 1, 'avg': 3, 'cur': 'USD'}]
+    r = post(D, {'op': 'import', 'name': '가짜해외', 'rows': rows2})
+    ok(r['how'] == 'replace' and r['account'] == 'a1', '같은 이름은 지문 상관없이 교체')
+    r = post(D, {'op': 'import', 'name': '전혀 다른 이름', 'rows': [dict(x, avg=9) for x in rows2]})
+    ok(r['how'] == 'review' and r['change'].get('candidates') == ['a1'] and r['change'].get('review_why') == 'fp',
+       f'이름 다르고 지문 같음 → 검토 ({r["how"]})')
     hub = os.path.join(tmp, 'hub_imp')
     made = B.letters(D, hub, wait_min=-1)
     rv = [m for m in made if '계좌검토' in m]
-    ok(len(rv) == 1 and '가짜' not in open(os.path.join(hub, rv[0]), encoding='utf-8').read(), '검토 편지 한 장(이름 없음)')
+    txt = ''.join(open(os.path.join(hub, m), encoding='utf-8').read() for m in rv)
+    ok(len(rv) == 2 and '가짜' not in txt and '전혀' not in txt and '지문' in txt, f'검토 편지 두 장(이름 없음, 지문 까닭) {len(rv)}')
     L = os.path.join(tmp, 'ledger_imp')
     os.makedirs(os.path.join(L, 'wealth', 'db'))
     n, _ = B.sync(L, D)
     accs = json.load(open(os.path.join(L, 'wealth', 'db', 'accounts.json')))['accounts']
-    ok(n == 6 and len(accs) == 5, f'장부도 같은 합치기 ({n}, {len(accs)})')
+    ok(n == 8 and len(accs) == 6, f'장부도 같은 합치기 ({n}, {len(accs)})')
 
 
 def t_qa(tmp):

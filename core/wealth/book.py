@@ -353,10 +353,29 @@ def match_account(accounts_doc, name):
     return [a for a in accounts_doc.get('accounts') or [] if norm_name(a.get('name')) and (k in norm_name(a.get('name')) or norm_name(a.get('name')) in k)]
 
 
+def same_fp_accounts(doc, rows):
+    """보유 지문(종목·수량)이 rows와 같은 기존 계좌들 — 빈 계좌는 견주지 않음."""
+    f = fp_of(rows)
+    if not f:
+        return []
+    H = (doc.get('holdings') or {}).get('accounts') or {}
+    out = []
+    for a in doc['accounts'].get('accounts') or []:
+        h = H.get(a.get('id'))
+        if isinstance(h, dict) and (h.get('fp') or fp_of(h.get('holdings'))) == f:
+            out.append(a)
+    return out
+
+
 def import_op(doc, op, when):
-    """금고 계좌 하나 → 합치기(후보 하나면 교체, 없으면 새로, 둘 이상이면 새로 + 검토). 반환 (계좌 id, 'replace'|'new'|'review', change)."""
+    """금고 계좌 하나 → 합치기(후보 하나면 교체, 없으면 새로, 둘 이상이면 새로 + 검토). 반환 (계좌 id, 'replace'|'new'|'review', change).
+    이름 후보가 없어도 지문이 기존 계좌와 같으면 '새 계좌'가 아니라 '검토'(12/10 B 제 안 A — a10~a13 겹침 재발 막기)."""
     cand = match_account(doc['accounts'], op['name'])
-    if len(cand) == 1:
+    why = 'name'
+    if not cand:
+        cand = same_fp_accounts(doc, op.get('rows'))
+        why = 'fp' if cand else why
+    if len(cand) == 1 and why == 'name':
         acc, how = cand[0]['id'], 'replace'
     else:
         nm = op['name'] if not cand else f"{op['name']} (검토)"
@@ -370,6 +389,7 @@ def import_op(doc, op, when):
     if how == 'review':
         ch['needs_review'] = True
         ch['candidates'] = [c['id'] for c in cand]
+        ch['review_why'] = why
     return acc, how, ch
 
 
@@ -447,7 +467,7 @@ def apply_post(data, op):
             if fp0 != ch['fp_after']:
                 _judge_req(data, acc, fp0, ch['fp_after'], f'{t[5:16]} 앱 금고 계좌 옮김({how})')
             if how == 'review':
-                _write(os.path.join(P['req'], '..', 'review', f'{acc}.json'), {'account': acc, 'candidates': ch['candidates'], 'at': t})
+                _write(os.path.join(P['req'], '..', 'review', f'{acc}.json'), {'account': acc, 'candidates': ch['candidates'], 'why': ch.get('review_why', 'name'), 'at': t})
             return {'ok': True, 'account': acc, 'how': how, 'changed': fp0 != ch['fp_after'], 'fp': ch['fp_after'], 'warnings': [], 'holdings': b['holdings']['accounts'][acc], 'change': ch}
         if op['op'] == 'account':
             a, new = add_account(b['accounts'], op)
@@ -669,7 +689,7 @@ def _letter(acc, req, t):
 - 급함: 즉시
 - 할 때: 바로
 - 모델: judge
-- 실행: B만
+- 실행: API
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
 - 계좌: {acc} · 지문 {req.get('fp_before') or '(처음)'} → {req.get('fp_after') or '(빈 계좌)'} · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
@@ -733,7 +753,7 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
             with open(out, 'w', encoding='utf-8') as f:
                 f.write(f"""# 자산관리사 — 앱 금고 계좌 합치기 검토 (계좌 {acc})
 - 보낸 곳: 서버 wealth-judge-req(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 검토
-- 앱 금고(12/10 단순화판)에서 옮긴 계좌가 장부의 이름 비슷한 계좌 둘 이상({', '.join(r.get('candidates') or [])})과 겹쳐 새 계좌 {acc}로 두었음(이름 끝 '(검토)').
+- 앱 금고(12/10 단순화판)에서 옮긴 계좌가 장부의 {'이름은 다르지만 보유 지문(종목·수량)이 같은 계좌' if r.get('why') == 'fp' else '이름 비슷한 계좌 둘 이상'}({', '.join(r.get('candidates') or [])})과 겹쳐 새 계좌 {acc}로 두었음(이름 끝 '(검토)'). 합치기 전까지 모아보기 합계에 두 번 들어갈 수 있음.
 - 할 일: 장부 `wealth/db/accounts.json`·`changes.jsonl`(needs_review 줄)을 보고 어느 계좌인지 정해 합치기(채팅으로 석스님께 한 번 확인).
 
 ## 막힌 것
