@@ -189,3 +189,35 @@ def trading_days_between(a, b):
         if d.weekday() < 5:
             n += 1
     return n
+
+
+# ───────────── 세 곳 알림의 ③ — 여기(Claude 앱): 전략실 수신기를 깨움 ─────────────
+def hq_action_letter(hub, ids, why, t=None):
+    """공개 hq inbox에 `*-wealth-행동알림.md`(급함 즉시 → 서버 signal-watch가 수신기 루틴을 깨움).
+    본문엔 알림 id만 — 보유·종목·비중 없음. 수신기는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification."""
+    t = t or now()
+    if not ids:
+        return None
+    d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, f'{t:%Y%m%d-%H%M}-wealth-행동알림-{ids[0][:6]}.md')
+    if os.path.exists(p):
+        return None
+    body = f"""# 자산관리사 행동 알림 (자동 — 서버 {why})
+- 보낸 곳: wealth(서버 코드)
+- 받는 곳: hq
+- 급함: 즉시
+- 종류: 행동알림
+- 알림 id: {', '.join(ids)}
+- 할 일: 비공개 장부 seoks-ledger `wealth/alerts.jsonl`에서 위 id 줄을 읽어 제목·할 일을 **PushNotification**으로 석스님 휴대폰에 한 줄(종목 이름까지 — 알림 본문은 비공개 길), 처리 기록은 replylog 한 줄. 이 편지·회신에는 종목·비중을 쓰지 않는다.
+- 막힌 것: 없음
+"""
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(body)
+    return p
+
+
+def acks(data):
+    """앱에서 '봤음'을 누른 알림·트리거 id 집합(레이더 API가 자료 폴더 wealth/push/ack.json에 씀)."""
+    j = load(os.path.join(data, 'wealth', 'push', 'ack.json'), []) if data else []
+    return {str(a.get('id')) for a in (j or []) if isinstance(a, dict)}

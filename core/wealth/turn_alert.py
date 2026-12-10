@@ -373,7 +373,7 @@ def run(L, hub, send_at='08:00', dry=False, t=None):
     st = B.load(stp, {}) or {}
     rings, M = evaluate(inp, held, st, th, today, hub, B.account_names(L))
     sa = f'{today.isoformat()}T{send_at}+09:00'
-    n_sent = 0
+    n_sent, loud = 0, []
     for r in rings:
         ok, why = cap_check(st, r['kind'], r['target'], r['level'], today, th)
         if r.get('shadow'):
@@ -393,12 +393,17 @@ def run(L, hub, send_at='08:00', dry=False, t=None):
             continue
         if not dry:
             B.queue_alert(L, {'id': rid, 'at': B.stamp(t), 'send_at': sa, 'src': 'turn', 'kind': r['kind'], 'target': r['target'],
-                              'level': r['level'], 'title': r['title'], 'push': r['push'], 'url': '/wealth/#alerts'})
+                              'level': r['level'], 'title': r['title'], 'push': r['push'], 'url': '/wealth/#alerts',
+                              'loud': r['kind'] in ('bottom', 'top') and r['level'] == 'strong'})
+            if r['kind'] in ('bottom', 'top') and r['level'] == 'strong':
+                loud.append(rid)
             st.setdefault('sent', []).append({'day': today.isoformat(), 'level': r['level'], 'kind': r['kind'], 'target': r['target']})
             if r.get('vote'):
                 vote_task(hub, L, r['ticker'], {'by': 'turn_alert', 'text': '내 종목 가격과 숫자가 같이 꺾임(P+F2)'}, t)
             B.append_jsonl(os.path.join(L, 'wealth', 'turn', 'log.jsonl'), log)   # 줄에 넣은 뒤 기록
         n_sent += 1
+    if loud and not dry:   # 세 곳 알림 ③ — 여기(Claude 앱): 수신기를 깨워 PushNotification(JUDGE 9절)
+        B.hq_action_letter(hub, loud, 'wealth-turn', t)
     st['sent'] = [s for s in st.get('sent', []) if s['day'] >= (today - dt.timedelta(days=60)).isoformat()]
     st['last'] = {'at': B.stamp(t), 'a50': M['a50'], 'vix': M['vix'], 'top': M['top_score'], 'turn_n': M['turn_n']}
     if not dry:

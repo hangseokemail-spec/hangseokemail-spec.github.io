@@ -219,6 +219,8 @@ def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
 
 # ───────────── 텔레그램(종목·비중 없이) ─────────────
 def tg_text(batch):
+    if any(a.get('loud') or a.get('kind') == 'trigger' for a in batch):
+        return '자산관리사: 행동 알림 — 앱에서 확인 (seoks.app/wealth/)'
     n = {}
     for a in batch:
         n[a.get('level', 'mid')] = n.get(a.get('level', 'mid'), 0) + 1
@@ -260,8 +262,15 @@ def due(L, t=None):
 
 def send(L, data, dry=False, opener=None, tg=None, t=None):
     batch, st = due(L, t)
+    tnow = t or B.now()
+    again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
+    if again and not dry:   # 강한 행동 알림은 텔레그램을 한 번 더(5분 뒤 — 이 작업은 10분마다라 다음 회차, JUDGE 9절)
+        (tg or tg_send)('자산관리사: 행동 알림(다시) — 앱에서 확인 (seoks.app/wealth/)')
+        st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
+        if not batch:
+            B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
     if not batch:
-        print('자산관리사 알림: 보낼 것 없음')
+        print('자산관리사 알림: 보낼 것 없음' + (' · 텔레그램 다시 1통' if again else ''))
         return 0
     subs = B.load(subs_path(data), []) or []
     pv, pb = vapid(data) if subs else (None, None)
@@ -285,6 +294,8 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
     if not dry and (gone or subs):
         B.write(subs_path(data), keep)
     tgr = '건너뜀(시험)' if dry else (tg or tg_send)(tg_text(batch))
+    if any(a.get('loud') for a in batch):
+        st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
     sent = st.setdefault('sent', {})
     for a in batch:
         sent[a['id']] = {'at': B.stamp(t), 'web': len(keep), 'tg': (tgr or '')[:40]}

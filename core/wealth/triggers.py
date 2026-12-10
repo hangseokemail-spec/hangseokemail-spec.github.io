@@ -91,7 +91,7 @@ def run(L, hub, dry=False, t=None):
 
     def alert(rec):
         if not dry and B.queue_alert(L, rec):
-            out['alerts'].append(rec['id'])
+            out['alerts'].append(('L:' if rec.get('loud') else '') + rec['id'])
         elif dry:
             out['alerts'].append(rec['id'])
 
@@ -214,12 +214,16 @@ def run(L, hub, dry=False, t=None):
         if not s['on'] and n_not >= 2:
             s.update(on=True, since=B.stamp(t), at=j.get('at'))
             alert({'id': B.alert_id('vote', tk, str(j.get('at') or today)), 'send_at': B.stamp(t), 'src': 'trigger', 'kind': 'vote',
-                   'target': f'vote:{tk}', 'level': 'strong', 'title': f'{tk} — 나라면 갖고 있지 않겠다({n_not}/{len(vs)}표)',
+                   'target': f'vote:{tk}', 'level': 'strong', 'loud': True, 'title': f'{tk} — 나라면 갖고 있지 않겠다({n_not}/{len(vs)}표)',
                    'push': f'{tk} 종목 표결에서 \'보유 안 함\' {n_not}/{len(vs)}표' + (f'(평균 {mean:.0f}%)' if mean is not None else '') +
                            f' · 대안: {j.get("alt") or "판단 카드의 대안 탭"} · 할 일: 앱에서 위원별 의견을 보고 정한다',
                    'url': '/wealth/#alerts'})
         elif s['on'] and (n_not == 0 and len(vs) >= 3 or (mean is not None and mean < 40)):
             s.update(on=False, off=B.stamp(t))
+    loud = [a for a in out['alerts'] if a.startswith('L:')]
+    out['alerts'] = [a[2:] if a.startswith('L:') else a for a in out['alerts']]
+    if loud and not dry:   # 표결 2표 → 세 곳 알림 ③(수신기 깨움)
+        B.hq_action_letter(hub, [a[2:] for a in loud], 'wealth-triggers', t)
     if len(done) > 2000:
         for k in sorted(done, key=done.get)[:len(done) - 2000]:
             done.pop(k)

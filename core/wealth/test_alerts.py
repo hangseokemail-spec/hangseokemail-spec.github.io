@@ -443,6 +443,107 @@ def t_eps(tmp, hub):
     open(yp, 'w').write(keep)
 
 
+# ───────────── 걸어 둔 트리거·베타(12/10 13:41 일감) ─────────────
+import trigger_watch as TW_  # noqa: E402
+import beta as BE  # noqa: E402
+
+
+def t_trigwatch(tmp, hub):
+    L = os.path.join(tmp, 'ledger_w')
+    D = os.path.join(tmp, 'data_w')
+    fake_ledger(L)
+    trs = {'triggers': [
+        {'id': 't1', 'target': 'AAA', 'cond': {'type': 'price_below', 'value': 90}, 'action': '가짜 계좌1에서 AAA 10%→5%, BBB 넣기',
+         'until': '2027-03-01', 'basis': '가짜 근거', 'level': 'strong', 'state': '대기'},
+        {'id': 't2', 'target': 'CCC', 'cond': {'type': 'price_above', 'value': 200}, 'release': {'type': 'price_below', 'value': 50},
+         'action': 'x', 'until': '2027-03-01', 'state': '대기'},
+        {'id': 't3', 'target': 'vix', 'cond': {'type': 'indicator', 'op': '>=', 'value': 30}, 'action': 'y', 'until': '2026-12-01', 'state': '대기'},
+        {'id': 't4', 'target': 'BBB', 'cond': {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 30}, 'action': 'z', 'until': '2027-03-01', 'state': '대기'}]}
+    os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
+    json.dump(trs, open(os.path.join(L, 'wealth/triggers.json'), 'w'))
+    q = {'px': {'AAA': 88.0, 'CCC': 45.0, 'BBB': 100.0}, 'bars': {'BBB': bars([80 + i * 0.1 for i in range(80)])}, 'ind': {'vix': 35}, 'eps': {}}
+    t0 = dt.datetime(2026, 12, 10, 23, 45, tzinfo=KST)
+    r = TW_.run(L, hub, D, t=t0, q=q)
+    J = {x['id']: x for x in B.load(os.path.join(L, 'wealth/triggers.json'))['triggers']}
+    ok(J['t1']['state'] == '발동' and r['fired'], '가격대 닿음 → 발동')
+    ok(J['t2']['state'] == '해제', 'release 닿음 → 해제')
+    ok(J['t3']['state'] == '만료', '기한 지남 → 만료')
+    ok(J['t4']['state'] == '대기' and J['t4'].get('checked'), '안 닿음 → 대기(확인 시각)')
+    A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger']
+    ok(len(A) == 1 and A[0]['loud'] and '10%→5%' in A[0]['push'], '발동 알림: 강·웹 푸시 본문에 행동')
+    hq = [f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox')) if '행동알림' in f]
+    ok(hq, '세 곳 ③: hq inbox 행동알림 편지(수신기 깨움)')
+    body = open(os.path.join(hub, 'core/signal/hq/inbox', hq[0]), encoding='utf-8').read()
+    ok('급함: 즉시' in body and 'PushNotification' in body and not any(x in body for x in ('AAA', 'BBB', 'CCC', '가짜 계좌')), '편지엔 id만(종목 0)')
+    # 세 곳 ①②: 웹 푸시 + 텔레그램 '행동 알림' + 5분 뒤 한 번 더
+    tgs = []
+    PU.send(L, D, dry=False, opener=lambda *a, **k: None, tg=lambda s: tgs.append(s) or 'ok', t=t0)
+    ok(tgs and '행동 알림' in tgs[0] and 'AAA' not in tgs[0], '텔레그램 행동 알림(종목 0)')
+    PU.send(L, D, tg=lambda s: tgs.append(s) or 'ok', t=t0 + dt.timedelta(minutes=10))
+    ok(len(tgs) == 2 and '다시' in tgs[1], '강하면 텔레그램 한 번 더')
+    # 다시 알림: 다음 날 하루 한 번, 봤음이면 멈춤
+    TW_.run(L, hub, D, t=t0 + dt.timedelta(days=1, hours=-10), q=q)
+    TW_.run(L, hub, D, t=t0 + dt.timedelta(days=1, hours=-9), q=q)
+    rep = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if '다시 알림' in a.get('title', '')]
+    ok(len(rep) == 1, '봤음 전 하루 한 번 다시')
+    os.makedirs(os.path.join(D, 'wealth/push'), exist_ok=True)
+    json.dump([{'id': 't1'}], open(os.path.join(D, 'wealth/push/ack.json'), 'w'))
+    TW_.run(L, hub, D, t=t0 + dt.timedelta(days=2, hours=-10), q=q)
+    rep = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if '다시 알림' in a.get('title', '')]
+    ok(len(rep) == 1, '봤음 누르면 다시 알림 멈춤')
+    os.remove(os.path.join(D, 'wealth/push/ack.json'))
+    for k in (3, 4):
+        TW_.run(L, hub, D, t=t0 + dt.timedelta(days=k, hours=-10), q=q)
+    rep = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if '다시 알림' in a.get('title', '')]
+    ok(len(rep) == 2, f'다시 알림은 발동 뒤 3일까지만(4일째 없음) ({len(rep)})')
+
+
+def t_beta():
+    import random
+    random.seed(3)
+    m, a, lo = [100.0], [50.0], [30.0]
+    for i in range(300):
+        r = random.gauss(0, 0.01)
+        m.append(m[-1] * (1 + r))
+        a.append(a[-1] * (1 + 1.5 * r + random.gauss(0, 0.002)))
+        lo.append(lo[-1] * (1 + 0.4 * r + random.gauss(0, 0.002)))
+    fx = [1300 + i * 0.5 for i in range(301)]
+    bt = BE.compute({'QQQ': bars(m), 'SPY': bars(m), 'AAA': bars(a), 'BBB': bars(lo), 'KRW=X': bars(fx), 'CCC.KS': bars([x * f / 1000 for x, f in zip(m, fx)])},
+                    ['AAA', 'BBB', 'CCC.KS'])
+    ok(1.35 <= bt['AAA']['qqq'] <= 1.65, f'고베타 값 범위 ({bt["AAA"]["qqq"]})')
+    ok(0.3 <= bt['BBB']['qqq'] <= 0.5 and bt['BBB']['qqq_6m'] is not None, f'저베타·6개월 보조 ({bt["BBB"]["qqq"]})')
+    ok(bt['CCC.KS']['basis'] == '원화' and 0.95 <= bt['CCC.KS']['qqq'] <= 1.05, f'국내 상장 원화 기준 ({bt["CCC.KS"]["qqq"]})')
+
+
+def t_ack_http(tmp):
+    import test_wealth as TW
+    D, st = os.path.join(tmp, 'svc3'), os.path.join(tmp, 'svc3_state')
+    os.makedirs(D)
+    port = TW.free_port()
+    p = subprocess.Popen([sys.executable, os.path.join(HUB, 'core', 'radar', 'qa_api.py'), '--ledger', D, '--port', str(port), '--state', st, '--gate'],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env={**os.environ, 'ANTHROPIC_API_KEY': ''})
+    base = f'http://127.0.0.1:{port}/api'
+    try:
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(base + '/radar/health', timeout=1)
+                break
+            except Exception:
+                time.sleep(0.1)
+        c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"t1"}')
+        ok(c == 401, '쿠키 없이 봤음 → 401')
+        exp = str(int(time.time()) + 3600)
+        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
+        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"t1"}', cookie=ck)
+        ok(c == 200 and 't1' in B.acks(D), '봤음 → 자료 폴더 ack.json')
+        c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"../x y"}', cookie=ck)
+        ok(c == 400, '이상한 id 거절')
+    finally:
+        p.terminate()
+        p.wait(5)
+
+
 def run(tmp):
     hub = os.path.join(tmp, 'hub2')
     fake_hub(hub)
@@ -455,6 +556,9 @@ def run(tmp):
     t_score(tmp)
     t_backtest(tmp)
     t_eps(tmp, hub)
+    t_trigwatch(tmp, hub)
+    t_beta()
+    t_ack_http(tmp)
     return N
 
 

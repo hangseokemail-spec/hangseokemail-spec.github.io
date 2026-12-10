@@ -8415,7 +8415,8 @@
    "commit": [
     {
      "paths": [
-      "core/b/inbox"
+      "core/b/inbox",
+      "core/signal/hq/inbox"
      ],
      "message": "자산관리사 종목 표결 일감(서버 wealth-turn) {kst_date} {kst_hm}"
     },
@@ -8493,7 +8494,8 @@
    "commit": [
     {
      "paths": [
-      "core/b/inbox"
+      "core/b/inbox",
+      "core/signal/hq/inbox"
      ],
      "message": "자산관리사 판단 일감(서버 wealth-triggers) {kst_date} {kst_hm}"
     },
@@ -8603,6 +8605,76 @@
    "need_1201": "아니오",
    "nice": 10,
    "note": "자산관리사 협의체 제미나이 한 자리(석스님 12/10 13:38 \"gemini 참석 시켜.. 다른 걸 볼 수 있으니\", JUDGE.md 0·5절): 비공개 장부 wealth/council-req/<id>.json → agy(1순위) → wealth/council-out/<id>.gemini.json|md. agy 한도·로그인이거나 두 번 실패면 제미나이 채팅을 비공개로(드라이브 일감 문서 c-<id>만, gemchat pull은 c-를 건너뜀) → 30시간 답 없으면 .gemini.err.json. Gemini API 안 부름. 공개 허브엔 흔적 없음(출력은 id·성공만). 1분마다, 할 일 없으면 skip_if로 건너뜀"
+  },
+  {
+   "name": "wealth-trigger-watch",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "*/15 23 * * 1-5",
+    "*/15 0-5 * * 2-6",
+    "10 8,18 * * *"
+   ],
+   "cmd": [
+    "python3 core/wealth/trigger_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 4,
+   "commit": [
+    {
+     "paths": [
+      "core/signal/hq/inbox"
+     ],
+     "message": "자산관리사 행동 알림(서버 wealth-trigger-watch) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/triggers.json",
+      "wealth/alerts.jsonl"
+     ],
+     "message": "자산관리사 걸어 둔 트리거 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "where_why": "공동 시세 풀(장중 값)·비공개 장부 트리거·자료 폴더 봤음 기록",
+   "mem_mb": 80,
+   "mem_src": "추정(트리거 대상 일봉 1년)",
+   "note": "자산관리사 걸어 둔 트리거 감시(JUDGE.md 9절, 석스님 12/10 13:41 \"도저히 모를 수가 없게\"): 장부 wealth/triggers.json(대기) 조건(가격대·이격·52주 고점 대비·VIX·시장 폭·공포탐욕·꼭지 점수·EPS 하향)을 미국 장중 15분·장외 08:10·18:10에 확인 → 발동이면 강 알림 줄(웹 푸시 본문에 행동, 텔레그램 '행동 알림' 5분 뒤 한 번 더, hq inbox *-wealth-행동알림.md로 수신기 PushNotification). '봤음'(POST /api/wealth/ack) 전까지 하루 한 번 다시(최대 3일). release 닿으면 해제, until 지나면 만료",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
+  },
+  {
+   "name": "wealth-beta",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "35 7 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/beta.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "wealth/beta.json"
+    ],
+    "message": "자산관리사 베타 {kst_date}(서버 wealth-beta)"
+   },
+   "where_why": "공동 시세 풀·비공개 장부 보유",
+   "mem_mb": 100,
+   "mem_src": "추정(종목 수십 개 일봉 1년)",
+   "note": "자산관리사 베타(JUDGE.md 10절 — 공격은 고베타, 수비는 저베타): 보유 + 후보(축 감시 목록·주요 ETF) 1년·6개월 일간 베타, QQQ·SPY 대비, 국내 상장은 원화 기준(지수×KRW=X) → wealth/beta.json",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 10
   },
   {
    "name": "radar-candidates",
