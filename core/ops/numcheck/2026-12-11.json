@@ -1,0 +1,583 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-11",
+ "runs": {
+  "brief:2026-12-11.json": {
+   "app": "brief",
+   "asof": "2026-12-10",
+   "at": "2026-12-11T08:28+09:00",
+   "total": 89,
+   "count": {
+    "맞음": 34,
+    "카드 확인 못 함": 55
+   },
+   "bad": 0,
+   "bare": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n3",
+     "tok": "card:cl:2026-12-11:cpi-nov-inline#2",
+     "label": "근원 CPI 전월비(전년비 2.9%)",
+     "shown": "0.2",
+     "asof_shown": "2026-12-10",
+     "src": "급등일보 미국주식🇺🇸 속보·매크로·리서치",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n5",
+     "tok": "card:cl:2026-12-11:nscale-pause#2",
+     "label": "첫 460MW 시설에 필요한 총투자(건물·전력 100~105억 + GPU 등 210~220억)",
+     "shown": "310~325",
+     "asof_shown": "2026-12-10",
+     "src": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n13",
+     "tok": "card:cl:2026-12-11:tsmc-nov-sales#1",
+     "label": "11월 매출(전년비 +63.5%, 전월비 -4.3%)",
+     "shown": "5,619.1",
+     "asof_shown": "2026-12-10",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n22",
+     "tok": "card:cl:2026-12-11:nscale-pause#1",
+     "label": "앤트로픽의 1단계 6년 연산 계약 규모(삼성 정리는 최대 446억)",
+     "shown": "450",
+     "asof_shown": "2026-12-10",
+     "src": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n23",
+     "tok": "card:cl:2026-12-11:neocloud-credit#1",
+     "label": "엔비디아가 지급보증한 네오클라우드 약정(채널 주장, 미확인)",
+     "shown": "320",
+     "asof_shown": "2026-12-10",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-11:nvda-10q-filed#1",
+     "label": "젠슨 황 몰수 미확정 주식보상",
+     "shown": "1.89",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#1",
+     "label": "ar_qoq.now",
+     "shown": "29",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n28",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#2",
+     "label": "ar.now",
+     "shown": "810",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#3",
+     "label": "rev_qoq.now",
+     "shown": "20",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#4",
+     "label": "terms_lo.now",
+     "shown": "90",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#5",
+     "label": "c_supply.prev",
+     "shown": "2,790",
+     "asof_shown": "2026-07-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#6",
+     "label": "c_supply.now",
+     "shown": "3,900",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n33",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#7",
+     "label": "g_total.q1",
+     "shown": "35",
+     "asof_shown": "2026-04-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n34",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#8",
+     "label": "g_total.prev",
+     "shown": "1,085",
+     "asof_shown": "2026-07-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#9",
+     "label": "g_total.now",
+     "shown": "1,180",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#10",
+     "label": "g_sb.now",
+     "shown": "1,050",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#11",
+     "label": "inv_fin.prev",
+     "shown": "69",
+     "asof_shown": "2026-07-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n38",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#12",
+     "label": "inv_fin.now",
+     "shown": "62",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n39",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#13",
+     "label": "ar_top_sum.prev",
+     "shown": "70",
+     "asof_shown": "2026-07-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n40",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#14",
+     "label": "ar_top_sum.now",
+     "shown": "35",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n41",
+     "tok": "card:cl:2026-12-11:nvda-10q-filed#2",
+     "label": "10-Q 제출 뒤 시간외 상승폭",
+     "shown": "3.1",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n43",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#15",
+     "label": "ar_qoq.now",
+     "shown": "+29",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#16",
+     "label": "rev_qoq.now",
+     "shown": "+20",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#17",
+     "label": "inv.now",
+     "shown": "397",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#18",
+     "label": "rev_top_yago_sum.now",
+     "shown": "61",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n47",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#19",
+     "label": "rev_top_sum.now",
+     "shown": "36",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n48",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#20",
+     "label": "eq_total.now",
+     "shown": "1,140",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n49",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#21",
+     "label": "supply_28.now",
+     "shown": "2,030",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n50",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#22",
+     "label": "cogs_28e.now",
+     "shown": "2,039",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n51",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#23",
+     "label": "ocf.now",
+     "shown": "483",
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n52",
+     "tok": "card:cl:2026-12-11:nvda-10q-read#24",
+     "label": "ocf.prev",
+     "shown": "241",
+     "asof_shown": "2026-07-26",
+     "src": "엔비디아 10-Q(SEC)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n53",
+     "tok": "card:cl:2026-12-11:avgo-fy26q4#3",
+     "label": "FY27 AI 매출 전망(기존 1,150억에서 상향)",
+     "shown": "1,250",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n54",
+     "tok": "card:cl:2026-12-11:avgo-fy26q4#2",
+     "label": "4분기 AI 반도체 매출(전년비 +245%)",
+     "shown": "223",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n55",
+     "tok": "card:cl:2026-12-11:avgo-supply-prepay#1",
+     "label": "매출총이익률 FY26 4분기→FY27 1분기 전망",
+     "shown": "73→71",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n56",
+     "tok": "card:cl:2026-12-11:avgo-supply-prepay#2",
+     "label": "추적 중인 2028년 데이터센터 프로젝트(약 60% 가동 가정)",
+     "shown": "40",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n57",
+     "tok": "card:cl:2026-12-11:cpi-nov-inline#1",
+     "label": "헤드라인 CPI 전월비(전년비 3.7%)",
+     "shown": "-0.1",
+     "asof_shown": "2026-12-10",
+     "src": "급등일보 미국주식🇺🇸 속보·매크로·리서치",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n58",
+     "tok": "card:cl:2026-12-11:cpi-nov-inline#3",
+     "label": "휘발유 전월비",
+     "shown": "-8.6",
+     "asof_shown": "2026-12-10",
+     "src": "급등일보 미국주식🇺🇸 속보·매크로·리서치",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n59",
+     "tok": "card:cl:2026-12-11:fed-path-split#1",
+     "label": "씨티 기본 시나리오: 2027년 말 정책금리가 지금보다 낮은 폭",
+     "shown": "50",
+     "asof_shown": "2026-12-10",
+     "src": "선진짱 주식공부방",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n60",
+     "tok": "card:cl:2026-12-11:fed-path-split#2",
+     "label": "선물시장 1월 인상 확률(직전 70.5%)",
+     "shown": "74.6",
+     "asof_shown": "2026-12-10",
+     "src": "선진짱 주식공부방",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n63",
+     "tok": "card:cl:2026-12-11:fringe-cpi-sticky-services#2",
+     "label": "근원서비스 3개월 연율(약)",
+     "shown": "4.1",
+     "asof_shown": "2026-12-10",
+     "src": "[DAOL퀀트 김경훈] 탑다운 전략",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n65",
+     "tok": "card:cl:2026-12-11:tsmc-nov-sales#2",
+     "label": "1~11월 누적 매출(전년비 +45.3%)",
+     "shown": "5조 475억",
+     "asof_shown": "2026-12-10",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n66",
+     "tok": "card:cl:2026-12-11:tsmc-nov-sales#3",
+     "label": "시장 예상 2026년 4분기 평균 매출 증가율",
+     "shown": "63",
+     "asof_shown": "2026-12-10",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n67",
+     "tok": "card:cl:2026-12-11:spacex-arizona-campus#1",
+     "label": "애리조나 캠퍼스 투자 규모",
+     "shown": "500",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n68",
+     "tok": "card:cl:2026-12-11:spacex-arizona-campus#3",
+     "label": "건설 반대 청원 서명 주민",
+     "shown": "2,400",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n69",
+     "tok": "card:cl:2026-12-11:spacex-arizona-campus#2",
+     "label": "텍사스·애리조나 두 캠퍼스 합계 투자 계획(이상)",
+     "shown": "740",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n70",
+     "tok": "card:cl:2026-12-11:pqc-acceleration#1",
+     "label": "시스코 추정 PQC 대응 노후 하드웨어 교체 규모(이상)",
+     "shown": "1,000",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n71",
+     "tok": "card:cl:2026-12-11:pqc-acceleration#2",
+     "label": "하드웨어 교체 주기 단축 가능성",
+     "shown": "7→5",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n72",
+     "tok": "card:cl:2026-12-11:cloudflare-share#1",
+     "label": "인터넷 시장점유율(직전 실적 때 25%)",
+     "shown": "30",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n73",
+     "tok": "card:cl:2026-12-11:cloudflare-share#3",
+     "label": "PQC가 적용된 전체 트래픽 비중(이상)",
+     "shown": "70",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n74",
+     "tok": "card:cl:2026-12-11:nand-contract-first-drop#1",
+     "label": "삼성·SK하이닉스·마이크론 시총 10월 이후 감소폭(근접)",
+     "shown": "1",
+     "asof_shown": "2026-12-10",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n75",
+     "tok": "card:cl:2026-12-11:nand-contract-first-drop#2",
+     "label": "한기평 비관 시나리오 SK하이닉스 2029년 영업이익",
+     "shown": "23",
+     "asof_shown": "2026-12-10",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n78",
+     "tok": "card:cl:2026-12-11:ndaa-blackwell-ban#1",
+     "label": "블랙웰 대중국 수출 금지 기간(법안)",
+     "shown": "18",
+     "asof_shown": "2026-12-10",
+     "src": "[DAOL퀀트 김경훈] 탑다운 전략",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n81",
+     "tok": "card:cl:2026-12-11:shutdown-deadline#1",
+     "label": "하원 임시예산안 표결(3월 19일까지 연장)",
+     "shown": "344-74",
+     "asof_shown": "2026-12-10",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n82",
+     "tok": "card:cl:2026-12-11:shutdown-deadline#2",
+     "label": "칼시 셧다운 가능성(미래에셋 인용)",
+     "shown": "13",
+     "asof_shown": "2026-12-10",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n87",
+     "tok": "card:cl:2026-12-11:anthropic-coverage-time#2",
+     "label": "앤트로픽 2026년 1~9월 누적 매출(2025년 연간 46억)",
+     "shown": "332",
+     "asof_shown": "2026-12-10",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [],
+   "file": "core/brief/locked/2026-12-11.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-11.json": {
+   "total": 89,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-11T08:28+09:00"
+  }
+ }
+}
