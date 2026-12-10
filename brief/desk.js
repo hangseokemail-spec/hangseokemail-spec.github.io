@@ -305,6 +305,7 @@ B.chartOpen = (title, pts, def, th, note) => {
     const mx = Math.max(...a.map(p => p[1])), mn = Math.min(...a.map(p => p[1]));
     o.innerHTML = `<div class="bx"><button class="x" aria-label="닫기">×</button>
       <p class="h"><b>${esc(title)}</b> <span class="num">${fv(last)}</span> <small class="num ${cls(last - first)}">${PERS.find(x => x[1] === per)[0]} ${ch}</small></p>
+      ${def.kind !== 'prob' && pts.length > 21 ? `<p class="mvr num">${[[1, '1일'], [5, '1주'], [20, '1개월']].map(([k, t]) => { const c = chgOf(pts, def, k); return `<span><i>${t}</i> <b class="${cls(c)}">${chgTxt(c, def) || '–'}</b></span>`; }).join('')}</p>` : ''}
       <div class="pr">${PERS.map(([n, k]) => `<button data-p="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}</div>
       <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="ch" role="img" aria-label="${esc(title)} 추이">
         ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="g"/><text x="${L - 6}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${fv(t)}</text>`).join('')}

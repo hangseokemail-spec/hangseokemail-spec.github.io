@@ -100,8 +100,8 @@ function gloss(root) {
 const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
-  if (!t) { if (!ev.target.closest('#pop')) pop.classList.remove('on'); return; }
-  ev.preventDefault();
+  if (!t) { if (!ev.target.closest('#pop')) pop.classList.remove('on', 'mv'); return; }
+  ev.preventDefault(); pop.classList.remove('mv');
   pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');
   const r = t.getBoundingClientRect(), w = pop.offsetWidth;
@@ -201,3 +201,53 @@ const tokKey = t => { const m = /\{\{\s*([^}\s]+)\s*\}\}/.exec(String(t || ''));
 // 스크립트를 처음 누를 때만 넣는다(늦은 탭 — 첫 화면은 lib·app·판 JSON 하나만 받는다)
 const NEED = {};
 function need(src) { return NEED[src] = NEED[src] || new Promise(ok => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => { console.warn('스크립트 못 읽음', src); ok(); }; document.head.appendChild(sc); }); }
+
+/* ---------- 숫자 누르면 1일·1주·1개월 (12/10 석스님) ----------
+   잠글 때 numfill이 시세 계열 숫자마다 nums.nN.mv={d1,d5,d20,u,line,from}을 넣는다 — 화면은 그것만 그린다.
+   mv가 없는 지난 판은 같은 사이트의 시세 파일(풍향계 계열·stock/data/px)에서 판 기준일까지 잘라 계산한다(외부 호출 없음). */
+const MV_BP = new Set(['us10y', 'us5y', 'us30y', 'us13w', 'us2y', 'us10y_fred', 't10y2y', 't10y3m', 'hy_oas', 'hy', 'fedfunds', 'ktb3y', 'ktb10y']);
+function mvFile(alias) {
+  const S = {spx: '^GSPC', ixic: '^IXIC', ndx: '^NDX', dji: '^DJI', sox: '^SOX', kospi: '^KS11', kosdaq: '^KQ11', vix: '^VIX', spy: 'SPY', qqq: 'QQQ', smh: 'SMH', iwm: 'IWM', rsp: 'RSP', hyg: 'HYG', ief: 'IEF'};
+  let t = S[alias] || (/^px:(.+)$/.exec(alias) || [])[1]; if (!t) return null;
+  if (t[0] === '^') t = 'IDX_' + t.slice(1); t = t.replace(/\.(KS|KQ)$/, '');
+  return /[=\-^]/.test(t) ? null : `../stock/data/px/${t}.json`;
+}
+function mvRows(f) {  // Stock 가격 파일(d0·dd·c) → [[날짜, 종가]…]
+  if (!f || !f.c || !f.dd) return null;
+  let d = new Date(String(f.d0).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') + 'T12:00:00Z'); const out = [[d.toISOString().slice(0, 10), f.c[0]]];
+  for (let i = 0; i < f.dd.length; i++) { d = new Date(d.getTime() + f.dd[i] * 864e5); out.push([d.toISOString().slice(0, 10), f.c[i + 1]]); }
+  return out.filter(p => p[1] != null);
+}
+async function mvOf(n) {
+  if (n.mv) return n.mv;
+  const alias = String(n.tok || '').split('|')[0].trim(); if (!alias || /^(card|model):/.test(alias)) return null;
+  let a = null; const BB = window.BRIEF_BOARDS;
+  if (BB && BB.ser) { try { a = BB.ser(alias); } catch (e) {} }
+  if (!a || a.length < 22) { const u = mvFile(alias); a = u ? mvRows(await get(u).catch(() => null)) : null; }
+  if (!a || a.length < 22) return null;
+  const asof = n.asof || n.date; if (asof) a = a.filter(p => p[0] <= asof); if (a.length < 22) return null;
+  const bp = MV_BP.has(alias), last = a[a.length - 1][1], ch = k => { const b = a[a.length - 1 - k][1]; return bp ? (last - b) * 100 : (last / b - 1) * 100; };
+  return {d1: ch(1), d5: ch(5), d20: ch(20), u: bp ? 'bp' : '%', line: a.slice(-21).map(p => p[1]), from: a[a.length - 21][0]};
+}
+function mvSpark(v) {
+  if (!v || v.length < 3) return ''; const W = 220, H = 54, lo = Math.min(...v), hi = Math.max(...v);
+  const xy = v.map((y, i) => [i / (v.length - 1) * W, H - 4 - (hi === lo ? .5 : (y - lo) / (hi - lo)) * (H - 8)]), pts = xy.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="mv-sp ${v[v.length - 1] >= v[0] ? 'u' : 'd'}" aria-label="1개월 흐름"><polyline points="${pts}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3"/></svg>`;
+}
+const mvTxt = (x, u) => x == null || isNaN(x) ? '–' : (x = Math.abs(x) < (u === 'bp' ? .5 : u === '' ? .005 : .05) ? 0 : x, 0) ? '' : u === 'bp' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 0)}bp` : u === '' ? `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmt(Math.abs(x), 2)}` : pct(x, 1);
+async function numPop(el, n, label) {
+  const mv = await mvOf(n).catch(() => null); if (!mv) return false;
+  pop.innerHTML = `<b>${esc(label || n.label || '')}</b><div class="mv-g">${[['d1', '1일'], ['d5', '1주'], ['d20', '1개월']].map(([k, t]) => `<p><i>${t}</i><span class="num ${cls(mv[k])}">${mvTxt(mv[k], mv.u)}</span></p>`).join('')}</div>${mvSpark(mv.line)}<small>최근 1개월 종가${mv.from ? ` · ${sdate(mv.from)}부터` : ''}${n.asof ? ` · 기준 ${sdate(n.asof)}` : ''}</small>`;
+  pop.classList.add('on', 'mv');
+  const r = el.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + scrollX - 10)) + 'px';
+  pop.style.top = (r.bottom + scrollY + 8) + 'px';
+  return true;
+}
+// 숫자줄 칸(data-nk="nN")을 누를 수 있게 — 시세 계열이 아닌 칸(카드 숫자)은 그대로 둔다
+function mvBind(root, N) {
+  root.querySelectorAll('[data-nk]').forEach(el => { const n = (N || {})[el.dataset.nk]; if (!n || /^(card|model):/.test(String(n.tok || '')) || !String(n.tok || '').includes('|')) return;
+    el.classList.add('mvk'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.title = '누르면 1일·1주·1개월';
+    const go = ev => { ev.stopPropagation(); pop.classList.remove('mv'); numPop(el, n, el.dataset.lab).then(ok => { if (!ok) el.classList.remove('mvk'); }); };
+    el.onclick = go; el.onkeydown = ev => { if (ev.key === 'Enter') go(ev); }; });
+}

@@ -475,6 +475,36 @@ def tokens(doc):
     return out
 
 
+def attach_moves(nums, asof):
+    """12/10 석스님 '지수 누르면 1일·1주·1개월' — 시세 계열 숫자마다 mv={d1,d5,d20,u,line,from}을 판에 미리 넣는다.
+    화면(brief lib.js numPop)은 이 값만 그린다(외부 호출 없음). 카드·모델·비공개·이력 없는 칸은 넣지 않는다."""
+    for n in nums.values():
+        if not isinstance(n, dict) or n.get('mv'):
+            continue
+        parts = [p.strip() for p in str(n.get('tok') or '').split('|')]
+        if len(parts) < 2 or parts[0].startswith(('card:', 'model:')) or parts[1] not in MEASURES or parts[1] in ('date', 'pctile1y'):
+            continue
+        try:
+            spec = spec_of(parts[0])
+            if not spec or spec.get('private'):
+                continue
+            rows, extra, _ = load_rows(spec['series'], asof)
+            if not rows or extra.get('scalar') or len(rows) < 3:
+                continue
+            mv = {}
+            for m in ('d1', 'd5', 'd20'):
+                v, _, err = compute(spec, m, asof)
+                if not err and v is not None:
+                    mv[m] = round(v * (100 if spec.get('chg') == 'diff' and spec.get('unit') == '%' else 1), 2)
+            sc = spec.get('scale', 1)
+            mv['u'] = 'bp' if spec.get('chg') == 'diff' and spec.get('unit') == '%' else ('' if spec.get('chg') == 'diff' else '%')
+            mv['line'] = [round(v * sc, 4) for _, v in rows[-21:]]
+            mv['from'] = rows[-21:][0][0]
+            n['mv'] = mv
+        except Exception:  # noqa: BLE001 — 덤 칸이라 실패해도 판은 그대로
+            continue
+
+
 def fill(doc, asof_us, cards=None, inline=INLINE):
     """doc 안 모든 ⟦⟧ 토큰 → {{nN}}(등장 순서, 같은 토큰은 같은 nN). → (새 doc, nums{nN:{v,unit,asof,src,d,fmt,tok,stale}}, errors[{tok,path,why}])
     inline 경로(지금 없음 — 옛 brief.exposure) 아래에서 칸 값 전체가 토큰 하나면 숫자를 그대로 넣는다."""
@@ -521,6 +551,7 @@ def fill(doc, asof_us, cards=None, inline=INLINE):
     out = {}
     for k, v in doc.items():
         out[k] = v if k in SKIP_KEYS or k.startswith('_') else _walk(v, k, fn)
+    attach_moves(nums, asof_us)
     out['nums'] = nums
     ch = dict(out.get('checks') or {})
     ch['numfill'] = {'asof_us': asof_us, 'filled': len(nums), 'inlined': len(inlined), 'missing': len(errors),
@@ -667,6 +698,8 @@ def selftest():
     assert nums['n4']['d'] == '+1bp' and nums['n4']['unit'] == 'bp', nums['n4']
     assert nums['n5']['d'] == '4.05%' and nums['n5']['asof'] == '2026-12-04' and not nums['n5']['stale']
     assert nums['n6']['d'] == '23.5%' and nums['n6']['src'] == '갑증권'
+    assert nums['n1']['mv']['u'] == '%' and len(nums['n1']['mv']['line']) == 21 and 'd20' in nums['n1']['mv'], nums['n1'].get('mv')   # 12/10 지수 클릭 판
+    assert nums['n4']['mv']['u'] == 'bp' and nums['n4']['mv']['d1'] == 1.0 and 'mv' not in nums['n6'], nums['n4'].get('mv')
     _, n7, e7 = fill({'x': '⟦card:report:x|n1|pct1⟧ ⟦dram:128gb_tlc|d20|pct1⟧'}, '2026-12-04', cards)
     assert n7['n1']['d'] == '+23.5%' and len(e7) == 1 and '공개 금지' in e7[0]['why'], (n7, e7)
     assert MISSING in out['hot'][0]['meaning'] and out['checks']['numfill']['missing'] == 2

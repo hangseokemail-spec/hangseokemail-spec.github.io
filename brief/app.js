@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'desk', 'lens', 'flow', 'chart'];  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=12').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=13').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -68,7 +68,7 @@ function hotItem(h, i, N, wide) {
     <summary><span class="rk">${esc(h.rank || i + 1)}</span><h3>${esc(h.title || '')}</h3><span class="chips">${chips}</span></summary>
     <div class="bf-hot-g">
       <div class="fact"><p class="lab">사실</p><ul data-g>${lines(h.fact).map(l => `<li>${fillNums(l, N)}</li>`).join('')}</ul>
-        ${nr.length ? `<table class="bf-numrow num"><tr>${nr.map(c => `<th>${esc(c.label || '')}</th>`).join('')}</tr><tr>${nr.map(c => `<td>${fillNums(c.tok || c.value || '', N)}</td>`).join('')}</tr></table>` : ''}
+        ${nr.length ? `<table class="bf-numrow num"><tr>${nr.map(c => `<th>${esc(c.label || '')}</th>`).join('')}</tr><tr>${nr.map(c => `<td${tokKey(c.tok) !== c.tok ? ` data-nk="${esc(tokKey(c.tok))}" data-lab="${esc(c.label || '')}"` : ''}>${fillNums(c.tok || c.value || '', N)}</td>`).join('')}</tr></table>` : ''}
 </div>
       <div class="mean"><p class="lab">이면의 의미</p>${lines(h.meaning).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}
         ${h.link || thr.length ? `<p class="link"><b>함께 볼 흐름</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
@@ -118,7 +118,7 @@ async function showFront(date) {
     ${DB && DB.q ? `<h2 class="sec">오늘의 논쟁 <small>시장이 싸운 쟁점 · 입장과 근거</small></h2><div class="bf-deb"><h3>${esc(DB.q)}</h3>${(DB.sides || []).map(x => `<div class="sd"><b>${esc(x.who || '')}</b><p data-g>${fillNums(x.claim || '', N)}</p></div>`).join('')}${DB.known ? `<p class="kn"><b>아는 것</b>${fillNums(DB.known, N)}</p>` : ''}${DB.unknown ? `<p class="kn"><b>모르는 것</b>${fillNums(DB.unknown, N)}</p>` : ''}${DB.verdict ? `<p class="vd"><b>판정</b>${fillNums(DB.verdict, N)}</p>` : ''}</div>` : ''}
     ${rec.length || (F.earn || []).length ? `<h2 class="sec">실적·어닝콜</h2>${BB ? BB.earnTable(rec) : ''}${(F.earn || []).map(x => `<p class="bf-read" data-g><b>${esc(x.sym || '')}</b> ${fillNums(x.line || '', N)}</p>`).join('')}` : ''}
     <p class="note bf-foot">숫자에 마우스를 올리면 기준일·출처, 숫자 칸을 누르면 큰 차트. <b>Front</b>는 오늘 무슨 일이 있었고 무슨 뜻인가, <a href="#brief">Brief</a>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지, <a href="#desk">Desk</a>는 숫자판.</p>`;
-  gloss(el); if (BB) BB.bind(el);
+  gloss(el); if (BB) BB.bind(el); mvBind(el, N);
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
 }
 
