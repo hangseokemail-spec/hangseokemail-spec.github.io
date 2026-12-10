@@ -289,11 +289,22 @@ function tunePara(el) {
   el.style.textAlign = '';
   el.style.letterSpacing = best ? best.ls + 'em' : '';
 }
+// 상자 폭 맞춤(12/10 석스님 3번) — 배경·테두리가 있는 상자 안 글이 max-width에 걸려 오른쪽에 빈 띠가 생기면 그 글은 상자 폭을 다 쓴다. 모든 상자 공통.
+function boxOf(el, stop) { for (let b = el.parentElement; b && b !== stop; b = b.parentElement) { const c = getComputedStyle(b); if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderLeftWidth) > 2) return b; } return null; }
+function fitBoxes(v) {
+  v.querySelectorAll('p,li,dd,h1,h3,h4,.j').forEach(el => {
+    if (el.offsetParent === null || el.closest('#pop,.bf-tile,svg')) return;
+    const mw = getComputedStyle(el).maxWidth; if (mw === 'none' || /%$/.test(mw)) return;
+    const box = boxOf(el, v); if (!box) return;
+    const bc = getComputedStyle(box), inner = box.clientWidth - parseFloat(bc.paddingLeft) - parseFloat(bc.paddingRight);
+    if (el.parentElement === box || getComputedStyle(el.parentElement).display === 'block') { if (inner - el.getBoundingClientRect().width > 20) el.style.maxWidth = 'none'; }
+  });
+}
 let tuneT = null, tuneBusy = false;
 function tuneView() {
   const v = document.querySelector('.view.on'); if (!v || tuneBusy) return;
   tuneBusy = true;
-  try { nowrapText(v); v.querySelectorAll('p,li,dd,.j').forEach(el => { if (!el.closest('#pop,.bf-tile,.bf-numrow,svg')) tunePara(el); }); } catch (e) { console.warn('문단 다듬기', e); }
+  try { nowrapText(v); fitBoxes(v); v.querySelectorAll('p,li,dd,.j').forEach(el => { if (!el.closest('#pop,.bf-tile,.bf-numrow,svg')) tunePara(el); }); } catch (e) { console.warn('문단 다듬기', e); }
   setTimeout(() => { tuneBusy = false; }, 0);
 }
 const tuneSoon = (ms = 250) => { clearTimeout(tuneT); tuneT = setTimeout(() => (window.requestIdleCallback || setTimeout)(tuneView), ms); };
