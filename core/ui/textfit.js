@@ -17,7 +17,7 @@
   const D = (document.currentScript || {dataset: {}}).dataset;
   const OFF = /[?&]textfit=0\b/.test(location.search) || typeof ResizeObserver !== 'function';
   const SEL = 'p,li,dd,blockquote,.j,[data-textfit]' + (D.sel ? ',' + D.sel : '') + (D.chars ? ',' + D.chars : '');
-  const SKIP = 'svg,pre,code,button,select,option,textarea,input,nav,script,style,[contenteditable],[data-textfit="off"]' + (D.skip ? ',' + D.skip : '');
+  const SKIP = 'svg,pre,code,button,select,option,textarea,input,nav,script,style,math,.katex,mjx-container,[contenteditable],[data-textfit="off"]' + (D.skip ? ',' + D.skip : '');
   const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP = 0.06, USE = 0.95, MINCH = 50;
 
   const css = document.createElement('style');
@@ -25,8 +25,8 @@
   (document.head || document.documentElement).appendChild(css);
 
   /* ---------- 끊기면 안 되는 덩어리 ---------- */
-  const NW = /S&P\s?500|S&P\s?동일가중|나스닥\s?(?:100|종합)|러셀\s?2000|다우\s?존스|[−\-+]?\$?\d[\d,]*(?:\.\d+)?\s?(?:%p|%|bp|pt|배|달러|원|GW|MW|TB|GB|nm|만\s?명|억\s?달러|조\s?원)|\d{1,2}\/\d{1,2}(?:\(\S\))?|\d{4}년\s\d{1,2}월|\d{1,2}월\s\d{1,2}일/g;
-  const NWSKIP = 'tf-n,tf-l,.nw,.num,b.n,' + SKIP;
+  const NW = /S&P\s?500|S&P\s?동일가중|나스닥\s?(?:100|종합)|러셀\s?2000|다우\s?존스|[−\-+]?\$?\d[\d,]*(?:\.\d+)?\s?(?:%p|%|bp|pt|배|달러|원|GW|MW|TB|GB|nm|만\s?명|억\s?달러|조\s?원)|\d{1,2}\/\d{1,2}(?:\(\S\))?|\d{4}년\s\d{1,2}월(?:\s\d{1,2}일)?|\d{1,2}월\s\d{1,2}일/g;
+  const NWSKIP = 'tf-n,tf-l,.nw,.num,b.n,' + SKIP + (D.chars ? ',' + D.chars : '');
   function nowrap(root) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
     while (w.nextNode()) { NW.lastIndex = 0; if (NW.test(w.currentNode.data)) nodes.push(w.currentNode); }
@@ -36,7 +36,7 @@
       while ((m = NW.exec(t))) {
         if (!/\s|\//.test(m[0])) continue;   // 띄어쓰기·빗금이 없는 덩어리는 원래 안 끊긴다
         if (/^\d{1,2}\/\d/.test(m[0]) && (/[\d./]/.test(t[m.index - 1] || '') || /[\d/]/.test(t[m.index + m[0].length] || ''))) continue;   // 2026/12/10·100/200의 일부는 날짜가 아님
-        hit.push([m.index, m.index + m[0].length]);
+        let e = m.index + m[0].length; const tl = (t.slice(e).match(/^[가-힣.,!?:;%)\]’”'"]{1,6}(?=[\s]|$)/) || [''])[0]; hit.push([m.index, e + tl.length]);   // 바로 붙은 조사·부호까지
       }
       for (const [s, e] of hit.reverse()) put('tf-n', node, s, e);
     }
@@ -76,15 +76,15 @@
   // 다듬을 문단 하나의 성질 — 아니면 null
   function probe(el) {
     if (!el.isConnected || !el.offsetWidth || !shown(el) || el.closest(SKIP)) return null;
-    const c = getComputedStyle(el), chars = !!D.chars && el.matches(D.chars); if (/flex|grid|box/.test(c.display) || c.display === 'none') return null;
+    const c = getComputedStyle(el), chars = !!D.chars && el.matches(D.chars); if (/flex|grid|box/.test(c.display) || c.display === 'none' || isInline(c.display) || isAtom(c.display) || /^table(?!-cell|-caption)/.test(c.display)) return null;
     if (!/^(start|left|justify)$/.test(c.textAlign) || c.direction === 'rtl' || !/^(normal|break-spaces)$/.test(c.whiteSpace) && /nowrap|pre/.test(c.whiteSpace)) return null;
     const fs = num(c.fontSize), pad = num(c.paddingLeft) + num(c.paddingRight), fr = el.getClientRects(), bw = num(c.borderLeftWidth) + num(c.borderRightWidth);
     const full = (fr.length > 1 ? fr[0].width - bw : el.clientWidth) - pad; let W = full, cn = 1, cg = 0;   // clientWidth는 테두리를 뺀 폭
     if (c.columnCount !== 'auto' || c.columnWidth !== 'auto') { cg = c.columnGap === 'normal' ? fs : num(c.columnGap); const most = c.columnWidth === 'auto' ? 99 : Math.max(1, Math.floor((W + cg) / (num(c.columnWidth) + cg))); cn = Math.min(most, c.columnCount === 'auto' ? 99 : +c.columnCount); W = (W - cg * (cn - 1)) / cn; }
     const was = c.textAlign === 'justify'; if (W < fs * (was ? 8 : 15)) return null;
     let kids = false; for (const k of el.children) { const d = getComputedStyle(k); if (d.display !== 'none' && !isInline(d.display) && !isAtom(d.display) && !outFlow(d) && d.float === 'none') { kids = true; break; } }
-    if (!was) { const t = el.textContent, h = (t.match(/[가-힣]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
-    return {el, chars, was, fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
+    if (!was) { const t = el.textContent, h = (t.match(/[가-힣\u1100-\u11FF]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
+    return {el, chars, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
   }
 
   // 글을 낱말로 훑는다. run = <br>·안쪽 블록으로 끊긴 한 덩이(마지막 줄은 손대지 않음)
@@ -123,7 +123,7 @@
       if (w.atom) r = w.atom.getBoundingClientRect();
       else { range.setStart(w.node, w.s); range.setEnd(w.node, w.e); r = range.getBoundingClientRect(); }
       w.l = r.left; w.r = r.right; w.t = r.top;
-      if (!w.atom && r.height > w.fs * 1.9) { const q = range.getClientRects(); if (q.length > 1 && q[q.length - 1].top > q[0].top + w.fs * .5) { w.multi = true; w.l = q[0].left; w.l2 = q[q.length - 1].left; w.r1 = q[0].right; w.r = q[q.length - 1].right; } }
+      if (!w.atom && r.height > w.fs * 1.9) { const q = range.getClientRects(); if (q.length > 1 && q[q.length - 1].top > q[0].top + w.fs * .5) { w.multi = true; w.l = q[0].left; w.l2 = q[q.length - 1].left; w.t2 = q[q.length - 1].top; w.r1 = q[0].right; w.r = q[q.length - 1].right; } }
     }
   }
   const edge = (p, row) => { if (row.edge) return row.edge; const x = row.ws[0].l + 1; if (p.cols.length < 2) return p.cols[0][1]; for (const c of p.cols) if (x >= c[0] - p.fs && x <= c[1]) return c[1]; return -1e9; };   // 그 줄이 든 단의 오른쪽 끝
@@ -146,10 +146,10 @@
   function rows(p) {
     const out = []; let row = null, prev = null;
     for (const w of p.words) {
-      if (!row || w.run !== prev.run || w.l < prev.r - p.fs * .5 || w.t < prev.t - p.lh * .9) { if (row && w.run === prev.run) row.last = false; out.push(row = {ws: [], right: 0, last: true}); }
+      if (!row || w.run !== prev.run || w.l < prev.r - p.fs * .5 || w.t < prev.t - p.lh * .9 || w.fs === prev.fs && !w.atom && !prev.atom && w.t > prev.t + p.lh * .7) { if (row && w.run === prev.run) row.last = false; out.push(row = {ws: [], right: 0, last: true}); }
       row.ws.push(w); row.right = Math.max(row.right, (w.multi ? w.r1 : w.r) + w.pad);
-      if (w.multi) { row.last = false; out.push(row = {ws: [], right: w.r + w.pad, last: true, cut: 1}); w.l = w.l2; }
-      prev = w;
+      if (w.multi) { row.last = false; out.push(row = {ws: [], right: w.r + w.pad, last: true, cut: 1}); }
+      prev = w.multi ? {...w, l: w.l2, t: w.t2} : w;
     }
     return out;
   }
@@ -161,7 +161,7 @@
     gs.sort((a, b) => a - b); const sp = gs.length ? gs[gs.length >> 1] : p.fs * .25; p.sp = sp;
     let best = null, n0 = 0;
     for (const d of STEP) {
-      if (p.ls0 + d < LO) continue;
+      if (d && p.ls0 + d < LO) continue;
       const T = [], G = []; let x = 0, ch = 0, gaps = 0, run = -1, lastW = 0, n = 0;
       const Wk = () => p.lw ? p.lw[Math.min(n, p.lw.length - 1)] : p.W;
       const close = () => { const s = Math.max(0, Wk() - x), e = Math.min(CAP, USE * s / Math.max(1, ch * p.fs)); T.push(d + e); G.push((s - e * ch * p.fs) / Math.max(1, gaps) / p.fs); n++; };
@@ -169,7 +169,7 @@
         let j = i, w = 0, c = 0;   // 안 끊기는 덩어리 하나
         do { const q = ws[j]; w += (q.multi ? q.r - q.l2 + q.r1 - q.l : q.r - q.l) + q.pad + q.ch * d * q.fs + (j > i && !q.glue ? 0 : j > i && q.g ? q.g : 0); c += q.ch; j++; } while (j < ws.length && ws[j].glue && ws[j].run === ws[i].run);
         const adj = ws[i].adj, g = adj ? 0 : (ws[i].g == null ? sp : ws[i].g) + d * p.fs;
-        if (ws[i].run !== run) { if (run >= 0) { lastW = x; n++; } run = ws[i].run; x = w; ch = c; gaps = 0; }
+        if (ws[i].run !== run) { if (run >= 0) { lastW = x; n++; } run = ws[i].run; x = w + (i ? 0 : p.ind); ch = c; gaps = 0; }
         else if (x + g + w > Wk() + .5) { close(); x = w; ch = c; gaps = 0; }
         else { x += g + w; ch += c + (adj ? 0 : 1); if (!adj) gaps++; }
         i = j;
@@ -191,19 +191,25 @@
     for (const b of st.wraps) if (b.parentNode) { while (b.firstChild) b.parentNode.insertBefore(b.firstChild, b); b.remove(); }
     if (st.wraps.length) el.normalize(); st.wraps = [];
   }
-  function reset(el) { const st = done.get(el); if (!st) return; undo(el, st); for (const [k] of st.kids || []) if (!done.has(k)) k.style.textAlign = ''; for (const k of ['text-align', 'text-align-last', 'text-wrap', 'word-break', 'letter-spacing']) el.style.removeProperty(k); if (st.ls) el.style.letterSpacing = st.ls; done.delete(el); }
+  const PROPS = ['text-align', 'text-align-last', 'text-wrap', 'word-break', 'letter-spacing', 'overflow-wrap'];
+  const keep = el => PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]);   // 앱이 요소에 직접 적어 둔 꾸밈
+  function reset(el) {
+    const st = done.get(el); if (!st) return; undo(el, st); for (const [k] of st.kids || []) if (!done.has(k)) k.style.textAlign = '';
+    for (const [k, v, i] of st.own || []) { el.style.removeProperty(k); if (v) el.style.setProperty(k, v, i); } done.delete(el);
+  }
 
   function tune(list) {
     const t0 = performance.now(), P = [];
     const wide = new Set(list); for (const el of list) if (el.isConnected && el.offsetWidth && el.children.length) inner(el, wide);
-    const todo = [...wide].filter(el => { if (!el.isConnected || !el.offsetWidth) return false; const st = done.get(el); return !(st && st.sig === sigOf(el) && (!st.wraps.length || el.contains(st.wraps[0]))); });
+    for (const el of wide) watch(el, true);
+    const todo = [...wide].filter(el => { if (!el.isConnected || !el.offsetWidth) return false; const st = done.get(el); return !(st && st.sig === sigOf(el) && (!st.wraps.length || el.contains(st.wraps[0]) && el.contains(st.wraps[st.wraps.length - 1]))); });
     for (const el of todo) reset(el);
     const short = [], few = el => D.chars && el.matches(D.chars) ? 20 : MINCH;
-    for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], ls: el.style.letterSpacing}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: [], ls: ''}); }
+    for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], own: keep(el)}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: []}); }
     for (const el of short) set(el, 'text-align', 'left');   // 50자 안 글은 늘리지 않는다
     if (!D.nowrap) for (const p of P) if (!p.chars) nowrap(p.el);
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
-    for (const p of P) { p.st = {sig: '', wraps: [], ls: p.el.style.letterSpacing, kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); if (getComputedStyle(p.el).overflowWrap === 'normal') p.el.style.overflowWrap = 'break-word'; }
+    for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
     for (const p of P) { words(p); if (p.len >= (p.chars ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
     const F = P.filter(p => !p.no && floated(p)); if (F.length) edges(F);
@@ -222,12 +228,13 @@
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
         const e = wt ? Math.min(CAP, room(edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
+    for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이
     for (const p of P) { if (p.no) continue;
       for (let i = p.cut.length - 1; i >= 0; i--) { const c = p.cut[i], b = put('tf-l', c.node, c.s, c.e); b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; p.st.wraps.push(b); }
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; } if (p.plain) { p.el.style.removeProperty('text-align'); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }
@@ -239,33 +246,37 @@
     timer = 0; if (!q.size) return;
     const H = innerHeight, all = [...q].filter(el => el.isConnected); q.clear();
     let now = all;
-    if (all.length > 150) { const pos = all.map(el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > -H && r.top < 2 * H ? 0 : 1; }); now = all.filter((_, i) => !pos[i]).slice(0, 150); if (!now.length) now = all.slice(0, 150); const s = new Set(now); all.forEach(el => { if (!s.has(el)) q.add(el); }); }   // 긴 화면은 보이는 곳부터
-    try { tune(now); } catch (e) { console.warn('글자 맞춤', e); }
-    mo.takeRecords(); lastRun = performance.now(); if (q.size) soon();
+    if (all.length > 80) { const pos = all.map(el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > -H && r.top < 2 * H ? 0 : 1; }); now = all.filter((_, i) => !pos[i]).slice(0, 80); if (!now.length) now = all.slice(0, 80); const s = new Set(now); all.forEach(el => { if (!s.has(el)) q.add(el); }); }   // 긴 화면은 보이는 곳부터
+    mine(() => { try { tune(now); } catch (e) { console.warn('글자 맞춤', e); } });
+    lastRun = performance.now(); if (q.size) soon();
   }
-  const ro = OFF ? null : new ResizeObserver(es => { for (const e of es) if (e.contentRect.width) q.add(e.target); if (q.size) soon(); });
-  const watch = el => { if (!seen.has(el)) { seen.add(el); ro.observe(el); } else q.add(el); };
+  let hot = new WeakMap(); const wid = new WeakMap();   // 마지막 폭 · 짧은 사이 다시 잰 횟수(옆 칸과 폭을 주고받으며 끝없이 도는 것을 끊는다)
+  const calm = el => { const t = performance.now(), h = hot.get(el); if (!h || t - h.t > 3000) { hot.set(el, {t, n: 1}); return true; } return ++h.n <= 6; };
+  let vw = innerWidth; addEventListener('resize', () => { if (innerWidth !== vw) { vw = innerWidth; hot = new WeakMap(); } });
+  const ro = OFF ? null : new ResizeObserver(es => { for (const e of es) { const w = e.contentRect.width, was = wid.get(e.target); wid.set(e.target, w); if (w && (was == null || Math.abs(was - w) >= 1) && calm(e.target)) q.add(e.target); } if (q.size) soon(); });
+  const watch = (el, quiet) => { if (!seen.has(el)) { if (el.closest(SKIP)) return; seen.add(el); if (quiet) wid.set(el, el.clientWidth - num(getComputedStyle(el).paddingLeft) - num(getComputedStyle(el).paddingRight)); ro.observe(el); } else if (!quiet) q.add(el); };
   function scan(root) {
     if (root.nodeType !== 1) return; if (D.nowrap === 'all') nowrap(root);
     if (root.matches(SEL)) watch(root); root.querySelectorAll(SEL).forEach(watch);
   }
-  const mo = new MutationObserver(ms => {
+  const onMut = ms => {
     const add = new Set();
     for (const m of ms) {
       const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!t || !t.isConnected) continue;
-      const host = t.closest(SEL); if (host) { watch(host); q.add(host); if (m.type !== 'childList') continue; }
+      const host = t.closest(SEL); if (host) { if (host.closest(SKIP)) continue; watch(host); q.add(host); if (m.type !== 'childList') continue; }
       for (const n of m.addedNodes) if (n.nodeType === 1) add.add(n); else if (D.nowrap === 'all' && n.nodeType === 3) add.add(t);
     }
     add.forEach(n => { if (n.isConnected && !(n.parentElement && add.has(n.parentElement))) scan(n); });
     mo.takeRecords(); if (q.size) soon();
-  });
+  };
+  const mo = new MutationObserver(onMut), mine = f => { const pre = mo.takeRecords(); if (pre.length) onMut(pre); f(); mo.takeRecords(); };   // 내가 바꾼 기록만 비우고 앱이 바꾼 것은 먼저 챙긴다
   let ft = 0;
   function start() {
     scan(document.body); mo.observe(document.body, {childList: true, subtree: true, characterData: true});
     const F = document.fonts, again = () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth) q.add(el); }); soon(); }, 200); };
     if (F && F.addEventListener) F.addEventListener('loadingdone', again); else if (F && F.ready) F.ready.then(again);
   }
-  const TextFit = window.TextFit = {v: 2, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
-    run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)]; if (root.matches(SEL)) a.unshift(root); tune(a); mo.takeRecords(); }, reset};
+  const TextFit = window.TextFit = {v: 3, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
+    run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)]; if (root.matches(SEL)) a.unshift(root); mine(() => tune(a)); }, reset};
   if (!OFF) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 })();
