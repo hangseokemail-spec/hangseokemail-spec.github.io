@@ -17,6 +17,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 ## 1. 꼭 지킬 것
 - 새 기능·새 앱을 만들 때는 먼저 `core/data/CATALOG.md`(자료 지도)를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청(허브 `core/signal/hq/inbox/`) (2026-12-03 O-hq-자료지도 — 가판대 표지·카드에 숫자를 쓸 때도 같다).
 - 그림·음악·목소리·영상(표지 그림 포함)은 `core/assets/README.md` — 공용 자료실(드라이브 AI/공용 자료실, 목록 시트 「공용 자료실 목록」). 새로 만들기 전에 목록에서 먼저 찾는다(2026-11-29).
+- 본문 문단은 공용 `core/ui/textfit.js` 한 줄로 짠다(양쪽 정렬 + 줄마다 글자 사이 고르게, 2026-12-10 석스님 "앞으로 모든글 적용") — 화면 맨 아래 스크립트 줄을 지우지 말 것, 자간·양쪽 정렬을 따로 흉내 내지 않음. 쓰는 법 `core/ui/README.md`. 가판대는 카드 요약(`.sm`)만 글자에서 줄을 바꾸는 `data-chars`로 쓴다. 자산관리사·석코노미·브리프·실적 레이더 화면도 같은 줄.
 - **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지, 하위 에이전트 지시까지.
 - **올리기 전에 반드시 `git pull --rebase`.** 이 저장소는 stock 시세 갱신(하루 몇 번 자동 커밋), stock·question 작업, 주간지(SEOKONOMY) 채팅이 함께 고친다.
 - 커밋 신원: `git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit …`

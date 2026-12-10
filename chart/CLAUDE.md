@@ -3,6 +3,8 @@
 
 > **2026-12-02 13:03 선생님 결정: 사요? 마요?(AI 판정) 기능 폐지** — 자동 판정 끔(`db/api/config.json` `auto_sayo: false`), 예약·작업은 판정하지 말 것. 기술적 분석(전 종목)·TOP10·`/calc` 즉시 계산은 그대로. 주간 판정자 A·B·C·D(AI)도 12/2 14:40 새 판 0단계로 멈춤(`chart-api-weekly` 끔 — 화면 판정은 다각도 모델). 정리 주문 `core/orders/picker.md` O-picker-사요폐지. 12/2 18시 정리(A 실행기): 받는 곳 `POST /sayo` → 410, 화면 탭·설정 창 판정 비밀번호 칸 뺌, Bridge 묶음·발행·렌즈에서 사요 뺌, 주간은 코드만(`chart-weekly`), 지난 판정 179건 채점(`sayo.py grade`)만 chart-daily 끝에서 2027-01-02까지 — 그 뒤 빼고 결과를 `core/fusion/outcomes.jsonl`로. 기록(`data/sayo/`·`db/sayo/`)은 지우지 않는다. 아래 사요 설명·표의 사요 줄은 옛 기록이다.
 
+> 본문 문단은 공용 `core/ui/textfit.js` 한 줄로 짠다(양쪽 정렬 + 줄마다 글자 사이 고르게, 2026-12-10 석스님 "앞으로 모든글 적용") — 화면 맨 아래 스크립트 줄을 지우지 말 것, 자간·양쪽 정렬을 따로 흉내 내지 않음. 쓰는 법 `core/ui/README.md`.
+
 # Seok's Picker(예전 이름 Seok's Chart) — 이 폴더를 고치는 Claude에게
 
 이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.

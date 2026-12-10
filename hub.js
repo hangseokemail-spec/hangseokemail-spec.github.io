@@ -1272,6 +1272,11 @@
   // 가로 카드(표지 왼쪽)를 3열(6장까지)·4열로 놓는다(.many). 다른 탭은 원래 세로 카드.
   const HCARD = window.matchMedia ? matchMedia('(max-width:1024px) and (orientation:portrait), (max-width:1024px) and (max-height:540px), (orientation:landscape) and (max-height:540px)') : { matches: false };
   function equalize() {
+    // 글자 맞춤(core/ui/textfit.js)이 앞 폭에 맞춰 둔 자간을 걷고 잰 뒤 다시 다듬는다 — 카드 요약은 줄을 늘리지 않으니 높이가 그대로
+    const TF = window.TextFit; if (TF && TF.on) document.querySelectorAll('.card .sm').forEach(TF.reset);
+    try { equalizeCards(); } finally { if (TF && TF.on && $('#main')) TF.run($('#main')); }
+  }
+  function equalizeCards() {
     const board = $('#main');
     const cards = [...document.querySelectorAll('.card')].filter((c) => !c.hidden);
     if (board) {
