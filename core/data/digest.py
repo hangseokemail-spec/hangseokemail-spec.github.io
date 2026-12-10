@@ -1052,7 +1052,7 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14, asks=os.path.join(_HUB, 
         try:
             added += put_cards([dict(c) for c in json.load(open(f, encoding='utf-8')).get('cards') or []], evs)
         except Exception as ex:
-            errs.append(f'asks/{os.path.basename(f)}: {type(ex).__name__}')
+            errs.append(f'asks/{os.path.basename(f)}: {type(ex).__name__}: {str(ex)[:120]}')
     rows = queue(limit, hours)
     q = {'made_at': now().isoformat(timespec='seconds'), 'made_today': made_today(), 'cap': DAILY_CAP, 'n': len(rows),
          'items': [{'event_id': e['id'], 'kind': e['kind'], 'src_key': src_key(e), 'grade': e.get('grade'),
