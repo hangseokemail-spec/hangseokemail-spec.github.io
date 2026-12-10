@@ -20,6 +20,22 @@
    "date_us": "2026-12-09",
    "text_fixed": 0,
    "numbind_fields": 3
+  },
+  {
+   "at": "18:54",
+   "kind": "brief",
+   "app": "석스 브리프",
+   "changes": [
+    {
+     "key": "n4",
+     "tok": "vix|last|num1",
+     "label": "VIX",
+     "from": "20.6",
+     "to": "20.7",
+     "asof_from": "2026-12-09",
+     "asof_to": "2026-12-09"
+    }
+   ]
   }
  ]
 }
