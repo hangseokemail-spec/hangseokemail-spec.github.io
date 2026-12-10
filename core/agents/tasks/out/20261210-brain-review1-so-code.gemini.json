@@ -1,0 +1,77 @@
+{
+ "id": "20261210-brain-review1-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-brain-review1-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-10T20:47:23+09:00",
+ "finished": "2026-12-10T20:51:49+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 검수 13건의 핵심 원인을 정확히 짚어 고쳤으나, pm/recent 카드의 known_at 시점 불일치, _ev_root의 src_key 우선순위, wait_imp·brain-imp 타이밍과 FREEZE_FROM 날짜 경계에서 실제 오작동이 날 부분이 남아 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py · _ev_root (790~800줄)",
+    "issue": "P_crowd(439줄)에서는 src_key를 url과 함께 원문 1건 식별 키로 쓰는데, _ev_root가 맨 앞에서 `if e.get('src_key'):`를 바로 반환해 아래의 `metrics.source`와 `url` 도메인 분기가 가려집니다. 기사마다 고유한 src_key가 있으면 같은 매체 보도 여러 건도 서로 다른 뿌리로 세어져 t_crowd의 `len(roots) >= CROWD_ROOTS` 조건이 무력화됩니다(selftest 1549줄은 src_key가 없는 dict만 테스트해 통과).",
+    "suggest": "`metrics.source`와 `url` 도메인 추출을 `src_key`보다 앞에 두고, `src_key`가 기사 고유 ID가 아니라 채널/출처 키일 때만 최후 대안으로 쓰거나 빼세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/tools/importance.py · fill_known·compute_sel (725~747줄)",
+    "issue": "compute_sel(date, am, pm)은 pm 카드도 `date 06:00 KST`에서 자른 `ctx = sel_ctx(date, base=base)`로 계산하는데, `fill_known(pm, date, 'pm')`은 `known_at`을 같은 날 `18:20 KST`로 채웁니다. 카드의 `known_at`이 `ctx` 절단 시각(06:00)보다 12시간 20분 미래가 되어 기준 시점이 서로 어긋납니다.",
+    "suggest": "day/<date>/pm.json이 다음 날(date+1) 06:00 판용 저녁 묶음이라면 `pm`의 맥락·감시 기준을 date+1 06:00으로 맞추고, 당일 06:00 절단이 의도라면 `known_at > ctx`일 때 `X_term`·`P_price` 등 known_at 참조 항이 왜곡되지 않는지 확인·통일하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · attach_imp (455~475줄) 및 core/runner/jobs.json · brain-imp (11223~11256줄)",
+    "issue": "attach_imp에서 오늘 카드 `miss`는 `fill_known(miss, date, 'am')`을 타지만, 지난 1~3일 `recent` 카드 중 빠진 `rmiss`는 `fill_known` 없이 오늘 날짜 기준 `sel()`(`date 06:00`)로 계산됩니다. 또한 `brain-imp`가 `--kinds am`만 실행하므로 전날 pm.json 카드가 `d-1/imp.json`에 없으면 아침마다 `rmiss`가 오늘 맥락·빈 known_at으로 계산됩니다.",
+    "suggest": "`rmiss`도 각 카드의 원래 날짜·묶음(`am`/`pm`)에 맞춰 `fill_known`과 해당 날짜 `sel_ctx`로 계산하거나, `brain-imp`(또는 pm 이후 작업)에서 pm 카드까지 미리 `imp.json`에 채우세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · wait_imp·main (480~505·845~850줄)",
+    "issue": "wait_imp의 `git pull -q --ff-only`가 returncode와 stderr를 버려 작업트리가 더럽거나 분기가 갈라져 pull이 실패해도 원인 로그 없이 05:49까지 30초마다 헛돕니다. 또한 `main()`이 `cards`·`recent`·`led`를 읽은 뒤에 pull을 실행해 다른 파일 갱신이 반영되지 않을 수 있고, `now` 인자와 실제 시각(`dt.datetime.now(KST)`)을 섞어 비교하며 `sleep=30`이 05:49를 넘겨 추가 pull을 돌릴 수 있습니다.",
+    "suggest": "`returncode != 0`이면 stderr를 남기고 충돌·더러운 작업트리 같은 영구 오류는 즉시 중단하며, `main()`에서 데이터 로드 전에 `wait_imp`를 부르고, `time.sleep` 상한을 `(end - now_kst).total_seconds()`로 제한하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/jobs.json · brain-imp (11229~11238줄) 및 core/brief/tools/brief_select.py · IMP_WAIT_HM (479줄)",
+    "issue": "brain-imp는 `05:42`·`05:47` 크론에 `late_ok_min: 5`, `timeout_min: 4`라 `05:47` 회차가 `05:51~05:56`(커밋·푸시 포함)에 끝날 수 있는데, `IMP_WAIT_HM`은 `05:49`에 대기를 종료해 정상 실행 중에도 `imp.json`을 못 받을 수 있습니다. 또 `skip_if`가 `am.json`만 확인해 `05:42` 성공 뒤에도 `05:47`이 같은 계산을 중복 실행합니다.",
+    "suggest": "`IMP_WAIT_HM`을 `05:52` 전후로 늦추거나 보조 크론을 `05:45`로 당기고, `skip_if`에 `imp.json` 존재/충족 여부를 넣어 중복 실행을 막으세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/thesis/brain_metrics.py · FREEZE_FROM·c1_leak (35·415~420줄)",
+    "issue": "1) 이번 패치 적용 첫 판이 `12/11 05:4x`인데 `FREEZE_FROM`을 `'2026-12-10'`으로 앞당겨, 수정 전(클라우드 `I` 오차 등이 있던) `12/10` 판이 시험운전이 아닌 실전 지표·감시 대상으로 섞입니다. 2) `c1_leak`이 `sel_ctx(date)`로 재계산할 때 `cards.get(cid)`에 `fill_known`을 적용하지 않아 `brain-imp`/`compute_sel`과 `known_at` 입력이 달라져 오탐이 날 수 있습니다.",
+    "suggest": "`FREEZE_FROM`(및 `imp_weights.json` `apply_from.brief`)을 패치 적용 첫 판 날짜와 맞추고, `c1_leak`에서 `compute_one` 호출 전 `fill_known`을 동일하게 씌우세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/alpaca.py · news (324·340줄)",
+    "issue": "`NEWS_PAGES`를 10에서 60으로 늘려 한 번에 최대 60회 순차 API 요청을 보냅니다. diff 밖 후속 처리에서 `st['last']`를 루프 끝에만 저장한다면, `12/7` 이후 밀린 물량을 따라잡다 429 레이트 리밋이나 작업 타임아웃으로 중간 실패 시 이미 받은 수천 건과 진행 지점이 날아가 `12/7`에 계속 멈출 수 있습니다.",
+    "suggest": "10~20쪽 단위로 `st['last']`와 수집분을 중간 저장하거나 429 재시도/백오프 및 `jobs.json`의 `timeout_min`을 함께 확인하세요.",
+    "severity": "mid",
+    "confidence": 70
+   },
+   {
+    "where": "core/runner/jobs.json · brain-metrics (11360~11361줄) 및 core/thesis/brain_metrics.py · default_date (755~759줄)",
+    "issue": "`brain_metrics.py`에 자정 넘김 보정용 `default_date()`를 추가해 두고도 `jobs.json`이 `D=$(TZ=Asia/Seoul date -d '-12 hour' +%F)`로 `--date $D`를 넘겨 날짜 계산이 두 곳에 겹치고 `default_date()`가 실전에서 쓰이지 않습니다.",
+    "suggest": "`jobs.json`의 `--date $D`를 제거해 `brain_metrics.py`의 `default_date()` 한 곳에서만 날짜를 정하도록 단순화하세요.",
+    "severity": "low",
+    "confidence": 95
+   }
+  ]
+ }
+}
