@@ -1,0 +1,621 @@
+#!/usr/bin/env python3
+"""자산관리사 장부 길 — 2판(2026-12-10 B 일감 '자산관리사 2판 ① 장부·입력·화면', 석스님 12/10 13:14~13:25).
+
+정본은 비공개 장부 seoks-ledger `wealth/db/`(README 형식: accounts.json · holdings.json · changes.jsonl · daily/).
+이 파일은 공개 허브라 보유·수량·금액·계좌 이름을 담지 않는다 — 코드만.
+
+흐름(서비스는 장부에 직접 쓰지 않는다 — wealth-score와 같은 방식):
+  화면 POST /api/wealth/book → 레이더 API(qa_api.py)가 apply_post()
+      → 자료 폴더 <data>/wealth/book.json(거울)을 바로 고쳐 응답(화면이 곧바로 새 보유를 봄)
+      → <data>/wealth/in/book_ops.jsonl 에 한 줄(작업) · 지문이 바뀌면 <data>/wealth/in/judge_req/<계좌>.json
+  서버 작업 wealth-book(장부, 10분마다) → sync(): 작업 줄을 장부 db에 같은 규칙으로 다시 적용·changes.jsonl·커밋
+      → 장부(판단·알림·성적표 포함)로 거울을 다시 만듦(그사이 들어온 작업은 거울에 다시 얹음)
+  서버 작업 wealth-judge-req(허브, 10분마다) → letters(): 마지막 변화 뒤 10분 지난 계좌만 core/b/inbox/ 판단 요청 일감(보유 없이)
+  서버 작업 wealth-daily(장부, 화~토 07:30) → daily(): daily/<날짜>.json(보유 + 종가 + 평가액(원래 통화) + 배당)
+
+입력 규칙(장부 README 그대로): 캡처 = 그 계좌 통째 교체(replace) · 거래 내역·체결 메시지 = 더하고 빼기(delta,
+평균단가는 사는 쪽만 이동평균, 파는 쪽은 그대로, 0주면 지움). 계좌당 9종목째부터 받기는 하되 경고(석스님 원칙 8종목).
+
+  python3 core/wealth/book.py sync    --ledger <L> --data <D>
+  python3 core/wealth/book.py letters --data <D> --hub <허브>
+  python3 core/wealth/book.py daily   --ledger <L> --hub <허브> [--date YYYY-MM-DD]
+출력에는 종목·수량·금액을 찍지 않는다(건수만).
+"""
+import argparse
+import datetime as dt
+import glob
+import hashlib
+import json
+import os
+import re
+import threading
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+
+MAX_BODY = 64_000
+MAX_ROWS = 60
+MAX_PER_ACCOUNT = 8          # 석스님 원칙 — 9종목째부터 경고
+DEBOUNCE_MIN = 10            # 10분 안 여러 번 바뀌면 판단 요청 한 번
+SOURCES = ('capture', 'trades', 'message', 'chat')
+TICKER_RE = re.compile(r'^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:\-]{0,23}$')
+ACC_RE = re.compile(r'^a\d{1,4}$')
+CUR = ('KRW', 'USD')
+LOCK = threading.Lock()
+
+
+class Reject(Exception):
+    pass
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def stamp():
+    return now().isoformat(timespec='seconds')
+
+
+# ───────────── 파일 ─────────────
+def _load(p, default=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def _mkdir(p):
+    """서비스(seoks-radar)와 실행기(seoks)가 같은 그룹으로 함께 쓰는 폴더 — 2770(score.py와 같음)."""
+    os.makedirs(p, exist_ok=True)
+    try:
+        os.chmod(p, 0o2770)
+    except OSError:
+        pass
+
+
+def _write(p, obj, mode=0o660):
+    _mkdir(os.path.dirname(p))
+    tmp = f'{p}.{os.getpid()}.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    try:
+        os.chmod(tmp, mode)
+    except OSError:
+        pass
+    os.replace(tmp, p)
+
+
+def _append(p, obj, mode=0o660):
+    _mkdir(os.path.dirname(p))
+    new = not os.path.exists(p)
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+    if new:
+        try:
+            os.chmod(p, mode)
+        except OSError:
+            pass
+
+
+def _jsonl(p, tail=None):
+    out = []
+    try:
+        with open(p, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        out.append(json.loads(line))
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    return out[-tail:] if tail else out
+
+
+# ───────────── 지문·적용(순수 함수 — 시험은 가짜 종목으로) ─────────────
+def fp_of(rows):
+    """계좌 지문 — 종목·수량만(가격·평균단가·현금 빼고). 정렬한 'TICKER:수량'의 sha1 앞 12자."""
+    m = {}
+    for r in rows or []:
+        t = str(r.get('ticker') or '').upper()
+        if t:
+            m[t] = round(m.get(t, 0) + float(r.get('qty') or 0), 6)
+    s = '|'.join(f'{k}:{m[k]:g}' for k in sorted(m) if m[k])
+    return hashlib.sha1(s.encode()).hexdigest()[:12] if s else ''
+
+
+def _num(v, where, allow_none=False, neg=False):
+    if v is None or v == '':
+        if allow_none:
+            return None
+        raise Reject(f'{where}: 숫자가 비었음')
+    if isinstance(v, bool):
+        raise Reject(f'{where}: 숫자가 아님')
+    try:
+        x = float(v)
+    except Exception:
+        raise Reject(f'{where}: 숫자가 아님')
+    if x != x or abs(x) > 1e13 or (x < 0 and not neg):
+        raise Reject(f'{where}: 숫자 범위 밖')
+    return x
+
+
+def _ticker(v, where):
+    t = str(v or '').strip()
+    if not TICKER_RE.match(t):
+        raise Reject(f'{where}: 종목 코드 모양이 아님')
+    return t.upper() if re.match(r'^[A-Za-z.\-]+$', t) else t
+
+
+def _cur(v):
+    c = str(v or 'KRW').upper()
+    return c if c in CUR else 'KRW'
+
+
+def _name(v):
+    return re.sub(r'[\x00-\x1f]', '', str(v or ''))[:60]
+
+
+def _date(v):
+    s = str(v or '')[:10]
+    return s if re.match(r'^\d{4}-\d{2}-\d{2}$', s) else None
+
+
+def check_post(raw):
+    """POST /api/wealth/book 본문 검사 → 정리한 작업(op). 틀리면 Reject."""
+    try:
+        body = json.loads(raw.decode('utf-8') if isinstance(raw, (bytes, bytearray)) else raw)
+    except Exception:
+        raise Reject('보낸 모양이 JSON이 아님')
+    if not isinstance(body, dict):
+        raise Reject('보낸 모양이 틀림')
+    if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
+        rid = str(body.get('id') or '')
+        if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,64}$', rid):
+            raise Reject('봤음 id 모양이 틀림')
+        return {'op': 'ack', 'id': rid, 'what': 'trigger' if body.get('what') == 'trigger' else 'alert'}
+    if body.get('op') == 'account':
+        nm = _name(body.get('name')).strip()
+        if not nm:
+            raise Reject('계좌 이름이 비었음')
+        return {'op': 'account', 'name': nm, 'owner': _name(body.get('owner') or '석스님')[:20],
+                'kind': _name(body.get('kind') or 'other')[:20], 'cur': _cur(body.get('cur'))}
+    acc = str(body.get('account') or '')
+    if not ACC_RE.match(acc):
+        raise Reject('계좌 id가 틀림(a1, a2 …)')
+    kind = body.get('kind')
+    if kind not in ('replace', 'delta'):
+        raise Reject('kind는 replace 또는 delta')
+    src = body.get('source') if body.get('source') in SOURCES else ('capture' if kind == 'replace' else 'trades')
+    op = {'op': 'apply', 'account': acc, 'kind': kind, 'source': src, 'note': _name(body.get('note'))[:200]}
+    if kind == 'replace':
+        rows = body.get('rows')
+        if not isinstance(rows, list) or len(rows) > MAX_ROWS:
+            raise Reject(f'rows는 {MAX_ROWS}줄 안의 목록')
+        out = []
+        for i, r in enumerate(rows):
+            if not isinstance(r, dict):
+                raise Reject(f'{i + 1}번째 줄 모양이 틀림')
+            q = _num(r.get('qty'), f'{i + 1}번째 줄 수량')
+            if q <= 0:
+                continue
+            out.append({'ticker': _ticker(r.get('ticker'), f'{i + 1}번째 줄'), 'name': _name(r.get('name')),
+                        'qty': q, 'avg': _num(r.get('avg'), f'{i + 1}번째 줄 평균단가', allow_none=True), 'cur': _cur(r.get('cur'))})
+        op['rows'] = out
+    else:
+        tr = body.get('trades')
+        if not isinstance(tr, list) or not tr or len(tr) > MAX_ROWS:
+            raise Reject(f'trades는 1~{MAX_ROWS}줄 목록')
+        out = []
+        for i, t in enumerate(tr):
+            if not isinstance(t, dict):
+                raise Reject(f'{i + 1}번째 거래 모양이 틀림')
+            side = str(t.get('side') or '').lower()
+            side = {'매수': 'buy', '매도': 'sell', 'b': 'buy', 's': 'sell'}.get(side, side)
+            if side not in ('buy', 'sell'):
+                raise Reject(f'{i + 1}번째 거래: side는 buy·sell')
+            out.append({'side': side, 'ticker': _ticker(t.get('ticker'), f'{i + 1}번째 거래'), 'name': _name(t.get('name')),
+                        'qty': _num(t.get('qty'), f'{i + 1}번째 거래 수량'), 'price': _num(t.get('price'), f'{i + 1}번째 거래 가격', allow_none=True),
+                        'cur': _cur(t.get('cur')), 'date': _date(t.get('date'))})
+        op['trades'] = out
+    if body.get('cash') is not None:
+        c = body['cash']
+        if not isinstance(c, dict):
+            raise Reject('cash는 {KRW: 숫자, USD: 숫자}')
+        op['cash'] = {k: _num(v, f'현금 {k}', neg=False) for k, v in c.items() if k in CUR and v not in (None, '')}
+    return op
+
+
+def _qty_map(rows):
+    return {r['ticker']: r['qty'] for r in rows or []}
+
+
+def apply_op(holdings, op, when=None):
+    """holdings.json 문서(제자리 고침)에 작업 하나 → (change 한 줄, 경고 목록, 지문 전, 지문 후)."""
+    when = when or stamp()
+    accs = holdings.setdefault('accounts', {})
+    a = accs.setdefault(op['account'], {'holdings': [], 'cash': {}, 'fp': '', 'updated': None, 'source': None})
+    before = [dict(r) for r in a.get('holdings') or []]
+    fp0 = fp_of(before)
+    warn = []
+    if op['kind'] == 'replace':
+        merged = {}
+        for r in op['rows']:
+            t = r['ticker']
+            if t in merged:   # 여러 장 캡처에 같은 종목 — 수량 더하고 평균단가 가중
+                m = merged[t]
+                q = m['qty'] + r['qty']
+                m['avg'] = (m['avg'] * m['qty'] + r['avg'] * r['qty']) / q if m.get('avg') and r.get('avg') else (m.get('avg') or r.get('avg'))
+                m['qty'] = q
+            else:
+                merged[t] = dict(r)
+        rows = list(merged.values())
+        if 'cash' in op:
+            a['cash'] = dict(op['cash'])
+    else:
+        rows = [dict(r) for r in before]
+        idx = {r['ticker']: r for r in rows}
+        for t in op['trades']:
+            r = idx.get(t['ticker'])
+            if t['side'] == 'buy':
+                if r is None:
+                    r = {'ticker': t['ticker'], 'name': t['name'], 'qty': 0.0, 'avg': None, 'cur': t['cur']}
+                    rows.append(r)
+                    idx[t['ticker']] = r
+                q0, q1 = float(r.get('qty') or 0), float(t['qty'])
+                if t.get('price') is not None:
+                    r['avg'] = (float(r['avg']) * q0 + t['price'] * q1) / (q0 + q1) if r.get('avg') is not None and q0 > 0 else t['price']
+                r['qty'] = q0 + q1
+                if not r.get('name') and t.get('name'):
+                    r['name'] = t['name']
+            else:
+                if r is None:
+                    warn.append(f'{t["ticker"]}: 갖고 있지 않은 종목을 판 기록 — 건너뜀')
+                    continue
+                q = float(r.get('qty') or 0) - float(t['qty'])
+                if q < -1e-9:
+                    warn.append(f'{t["ticker"]}: 가진 것보다 많이 판 기록 — 0주로')
+                r['qty'] = max(q, 0.0)
+        rows = [r for r in rows if float(r.get('qty') or 0) > 1e-9]
+        if 'cash' in op:   # 메시지에 예수금이 함께 왔으면 그 값으로
+            a['cash'] = {**(a.get('cash') or {}), **op['cash']}
+    for r in rows:
+        r['qty'] = int(r['qty']) if float(r['qty']).is_integer() else round(float(r['qty']), 6)
+        if r.get('avg') is not None:
+            r['avg'] = round(float(r['avg']), 4)
+    a['holdings'] = rows
+    a['fp'] = fp_of(rows)
+    a['updated'] = when
+    a['source'] = op['source']
+    holdings['asof'] = when[:10]
+    holdings.setdefault('fx_rule', '환율은 저장하지 않음 — 보는 날 환율로 계산')
+    if len(rows) > MAX_PER_ACCOUNT:
+        warn.append(f'{len(rows)}종목 — 계좌당 {MAX_PER_ACCOUNT}종목 넘음(판단이 빼기를 제안)')
+    q0, q1 = _qty_map(before), _qty_map(rows)
+    diff = [{'ticker': t, 'before': q0.get(t, 0), 'after': q1.get(t, 0)} for t in sorted(set(q0) | set(q1)) if q0.get(t, 0) != q1.get(t, 0)]
+    change = {'ts': when, 'account': op['account'], 'source': op['source'], 'kind': op['kind'], 'note': op.get('note') or '',
+              'diff': diff, 'fp_before': fp0, 'fp_after': a['fp']}
+    return change, warn, fp0, a['fp']
+
+
+def add_account(accounts_doc, op):
+    """accounts.json에 계좌 하나 — 다음 a<번호>. 같은 이름이 있으면 그 계좌를 돌려줌."""
+    lst = accounts_doc.setdefault('accounts', [])
+    accounts_doc.setdefault('v', 1)
+    for a in lst:
+        if a.get('name') == op['name']:
+            return a, False
+    n = max([int(a['id'][1:]) for a in lst if ACC_RE.match(str(a.get('id') or ''))] or [0]) + 1
+    a = {'id': f'a{n}', 'name': op['name'], 'owner': op.get('owner') or '석스님', 'kind': op.get('kind') or 'other',
+         'rule': False, 'horizon': '', 'cur': op.get('cur') or 'KRW'}
+    lst.append(a)
+    return a, True
+
+
+# ───────────── 거울(자료 폴더) — 서비스 쪽 ─────────────
+def _paths(data):
+    w = os.path.join(data, 'wealth')
+    return {'mirror': os.path.join(w, 'book.json'), 'ops': os.path.join(w, 'in', 'book_ops.jsonl'),
+            'req': os.path.join(w, 'in', 'judge_req')}
+
+
+def _empty_book():
+    return {'v': 1, 'accounts': {'v': 1, 'accounts': []}, 'holdings': {'asof': None, 'fx_rule': '환율은 저장하지 않음 — 보는 날 환율로 계산', 'accounts': {}},
+            'changes': [], 'judgments': {}, 'alerts': [], 'scoreboard': None, 'synced_at': None}
+
+
+def read_book(data):
+    """GET /api/wealth/book — 거울을 그대로(없으면 빈 장부)."""
+    b = _load(_paths(data)['mirror'])
+    if not isinstance(b, dict):
+        b = _empty_book()
+    b['pending_ops'] = len(_jsonl(_paths(data)['ops']))
+    return b
+
+
+def _judge_req(data, acc, fp0, fp1, why):
+    p = os.path.join(_paths(data)['req'], f'{acc}.json')
+    cur = _load(p, {}) or {}
+    t = stamp()
+    _write(p, {'account': acc, 'first': cur.get('first') or t, 'last': t, 'fp_before': cur.get('fp_before', fp0), 'fp_after': fp1,
+               'why': (cur.get('why') or [])[-4:] + [why]})
+
+
+def apply_post(data, op):
+    """서비스가 부른다(잠금 안). 거울 고침 + 작업 줄 + 판단 요청 → 응답 dict."""
+    P = _paths(data)
+    with LOCK:
+        b = _load(P['mirror'])
+        if not isinstance(b, dict):
+            b = _empty_book()
+        t = stamp()
+        if op['op'] == 'ack':
+            _append(P['ops'], {**op, 'at': t})
+            b.setdefault('acks', {})[op['id']] = t
+            _write(P['mirror'], b)
+            return {'ok': True, 'ack': op['id']}
+        if op['op'] == 'account':
+            a, new = add_account(b['accounts'], op)
+            if new:
+                _append(P['ops'], {**op, 'id': a['id'], 'at': t})
+                _write(P['mirror'], b)
+            return {'ok': True, 'account': a, 'new': new}
+        if not any(x.get('id') == op['account'] for x in b['accounts'].get('accounts') or []):
+            raise Reject('장부에 없는 계좌 — 계좌를 먼저 더해 주세요')
+        change, warn, fp0, fp1 = apply_op(b['holdings'], op, t)
+        b['changes'] = ([change] + list(b.get('changes') or []))[:60]
+        _append(P['ops'], {**op, 'at': t})
+        _write(P['mirror'], b)
+        if fp0 != fp1:
+            _judge_req(data, op['account'], fp0, fp1, f'{t[5:16]} {op["source"]} {op["kind"]} {len(change["diff"])}종목 바뀜')
+        return {'ok': True, 'account': op['account'], 'changed': fp0 != fp1, 'fp': fp1, 'warnings': warn,
+                'holdings': b['holdings']['accounts'][op['account']], 'change': change}
+
+
+# ───────────── 장부 쪽 — 서버 작업 ─────────────
+def _db(L):
+    return os.path.join(L, 'wealth', 'db')
+
+
+def _judgments(L):
+    """wealth/judgments/<계좌|all>/<YYYYMMDD-HHMM>.json → {id: {latest: 전체, history: [머리 20]}}"""
+    out = {}
+    for d in sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', '*'))):
+        if not os.path.isdir(d):
+            continue
+        files = sorted(glob.glob(os.path.join(d, '*.json')), reverse=True)
+        if not files:
+            continue
+        latest = _load(files[0])
+        hist = []
+        for f in files[1:21]:
+            j = _load(f) or {}
+            hist.append({'file': os.path.basename(f), 'at': j.get('at') or j.get('made'), 'headline': j.get('headline'), 'verdict': j.get('verdict'),
+                         'confidence': j.get('confidence'), 'fp': j.get('fp'), 'by': j.get('by'), 'model': j.get('model')})
+        out[os.path.basename(d)] = {'latest': latest, 'history': hist}
+    return out
+
+
+def _scoreboard(L):
+    s = _load(os.path.join(L, 'wealth', 'scoreboard.json'))
+    if not isinstance(s, dict):
+        return None
+    keep = {k: s[k] for k in ('line', 'n', 'hit', 'asof', 'summary', 'next_decision') if k in s}
+    return keep or {'line': None}
+
+
+def build_mirror(L):
+    db = _db(L)
+    return {'v': 1, 'accounts': _load(os.path.join(db, 'accounts.json'), {'v': 1, 'accounts': []}),
+            'holdings': _load(os.path.join(db, 'holdings.json'), _empty_book()['holdings']),
+            'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
+            'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
+            'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'synced_at': stamp()}
+
+
+def _triggers(L):
+    """JUDGE 9절 걸어 둔 트리거(장부 wealth/triggers.json — 판단 쪽·서버 감시가 씀). 목록이든 {triggers:[…]}든 받음."""
+    t = _load(os.path.join(L, 'wealth', 'triggers.json'))
+    t = t.get('triggers') if isinstance(t, dict) else t
+    return [x for x in (t or []) if isinstance(x, dict) and x.get('state', x.get('status')) not in ('해제', '만료')][:40]
+
+
+def _acks(L):
+    return {a.get('id'): a.get('at') for a in _jsonl(os.path.join(L, 'wealth', 'acks.jsonl'), tail=200) if a.get('id')}
+
+
+def _replay(doc, ops):
+    for op in ops:
+        try:
+            if op.get('op') == 'account':
+                add_account(doc['accounts'], op)
+            elif op.get('op') == 'apply':
+                ch, _, _, _ = apply_op(doc['holdings'], op, op.get('at'))
+                doc['changes'] = ([ch] + doc['changes'])[:60]
+            elif op.get('op') == 'ack':
+                doc.setdefault('acks', {})[op['id']] = op.get('at')
+        except Exception:
+            pass
+
+
+def sync(L, data):
+    """작업 줄 → 장부 db(같은 규칙) → 거울 다시. 반환: (적용 건수, 메시지)."""
+    L = os.path.realpath(L)
+    P = _paths(data)
+    db = _db(L)
+    work = P['ops'] + f'.work-{os.getpid()}'
+    ops = []
+    if os.path.exists(P['ops']):
+        os.replace(P['ops'], work)          # 그사이 서비스가 쓰는 줄은 새 파일로
+        ops = _jsonl(work)
+    n = 0
+    if ops:
+        acc_p, hold_p, ch_p = (os.path.join(db, x) for x in ('accounts.json', 'holdings.json', 'changes.jsonl'))
+        accs = _load(acc_p, {'v': 1, 'accounts': []})
+        hold = _load(hold_p, _empty_book()['holdings'])
+        for op in ops:
+            try:
+                if op.get('op') == 'ack':
+                    os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
+                    with open(os.path.join(L, 'wealth', 'acks.jsonl'), 'a', encoding='utf-8') as f:
+                        f.write(json.dumps({'id': op['id'], 'what': op.get('what'), 'at': op.get('at')}, ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') == 'account':
+                    a, new = add_account(accs, op)
+                    if new and a['id'] != op.get('id'):
+                        print(f'계좌 id가 거울과 다름(장부 {a["id"]}) — 거울을 장부로 다시 맞춤')
+                    n += 1
+                elif op.get('op') == 'apply':
+                    if not any(x.get('id') == op['account'] for x in accs.get('accounts') or []):
+                        print('장부에 없는 계좌 작업 1건 버림')
+                        continue
+                    ch, _, _, _ = apply_op(hold, op, op.get('at'))
+                    os.makedirs(db, exist_ok=True)
+                    with open(ch_p, 'a', encoding='utf-8') as f:
+                        f.write(json.dumps(ch, ensure_ascii=False) + '\n')
+                    n += 1
+            except Exception as e:
+                print(f'작업 1건 실패 {type(e).__name__}')
+        os.makedirs(db, exist_ok=True)
+        for p, obj in ((acc_p, accs), (hold_p, hold)):
+            with open(p, 'w', encoding='utf-8') as f:
+                json.dump(obj, f, ensure_ascii=False, indent=1)
+        os.remove(work)
+    if data and os.path.isdir(data):
+        with LOCK:
+            m = build_mirror(L)
+            _replay(m, _jsonl(P['ops']))      # 이 사이 들어온 작업
+            _write(P['mirror'], m)
+    return n, f'장부에 작업 {n}건 넣음'
+
+
+def _letter(acc, req, t):
+    why = '\n'.join(f'  - {w}' for w in req.get('why') or [])
+    return f"""# 자산관리사 판단 요청 — 계좌 {acc} (보유 바뀜)
+- 보낸 곳: 서버 wealth-judge-req(자동)
+- 받는 곳: b
+- 급함: 즉시
+- 할 때: 바로
+- 모델: judge
+- 실행: B만
+- 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
+- 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
+- 계좌: {acc} · 지문 {req.get('fp_before') or '(처음)'} → {req.get('fp_after') or '(빈 계좌)'} · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
+- 까닭:
+{why}
+- 할 일: core/wealth/JUDGE.md 3절대로 이 계좌 판단(보유는 장부 `wealth/db/holdings.json`의 이 계좌, 판단 틀 그대로 — 새 종목이면 4절 약정 초안도) → 같은 구성(지문 같은) 계좌는 묶어 같은 판단을 씀 → 모아보기 판단 요청 편지를 `core/signal/hq/inbox/<시각>-wealth-모아보기-판단요청.md`에(같은 틀, 보유 없이 계좌 id·지문만).
+- 지킬 것: 이 일감·결과 편지·커밋 메시지에 종목·수량·금액·계좌 이름을 쓰지 않는다. 판단 파일에 `fp`를 꼭 넣는다(화면이 '보유가 바뀐 뒤 판단 대기 중'을 이걸로 가린다).
+- 만든 때: {t}
+"""
+
+
+def letters(data, hub, wait_min=DEBOUNCE_MIN):
+    """마지막 변화 뒤 wait_min 분 지난 판단 요청만 일감으로. 반환: 만든 파일 목록."""
+    rq = _paths(data)['req']
+    made = []
+    t = now()
+    for p in sorted(glob.glob(os.path.join(rq, '*.json'))):
+        r = _load(p)
+        if not isinstance(r, dict) or not ACC_RE.match(str(r.get('account') or '')):
+            os.remove(p)
+            continue
+        try:
+            last = dt.datetime.fromisoformat(str(r.get('last')))
+        except Exception:
+            last = t
+        if (t - last).total_seconds() < wait_min * 60:
+            continue
+        if r.get('fp_before') == r.get('fp_after'):     # 바뀌었다 되돌아옴 — 판단 필요 없음
+            os.remove(p)
+            continue
+        name = f'{t:%Y%m%d-%H%M}-판단요청-{r["account"]}.md'
+        out = os.path.join(hub, 'core', 'b', 'inbox', name)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, 'w', encoding='utf-8') as f:
+            f.write(_letter(r['account'], r, t.isoformat(timespec='minutes')))
+        os.remove(p)
+        made.append(os.path.relpath(out, hub))
+    return made
+
+
+# ───────────── 하루 한 장 ─────────────
+def _px(hub, ticker):
+    """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None."""
+    o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
+    if not isinstance(o, dict) or not o.get('c'):
+        return None
+    d = dt.date.fromisoformat(str(o['d0'])[:10])
+    days = [d]
+    for x in o.get('dd') or []:
+        d = d + dt.timedelta(days=int(x))
+        days.append(d)
+    last = days[min(len(days), len(o['c'])) - 1]
+    yr = last - dt.timedelta(days=365)
+    div = sum(float(a) for dd, a in (o.get('dv') or []) if str(dd)[:10] >= yr.isoformat())
+    return last.isoformat(), float(o['c'][-1]), round(div, 6)
+
+
+def daily(L, hub, date=None):
+    L = os.path.realpath(L)
+    hold = _load(os.path.join(_db(L), 'holdings.json'))
+    if not isinstance(hold, dict) or not hold.get('accounts'):
+        return None, '보유 장부가 아직 없음'
+    date = date or f'{now():%Y-%m-%d}'
+    out = {'date': date, 'made': stamp(), 'fx_rule': '평가액은 원래 통화 — 원화 합은 보는 날 환율로', 'accounts': {}}
+    miss = 0
+    for acc, a in (hold.get('accounts') or {}).items():
+        rows, val = [], {}
+        for h in a.get('holdings') or []:
+            p = _px(hub, h.get('ticker'))
+            r = {'ticker': h.get('ticker'), 'qty': h.get('qty'), 'avg': h.get('avg'), 'cur': h.get('cur')}
+            if p:
+                r.update({'px_date': p[0], 'close': p[1], 'value': round(p[1] * float(h.get('qty') or 0), 2),
+                          'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2),
+                          'yield_pct': round(p[2] / p[1] * 100, 2) if p[1] else None})
+                val[h.get('cur') or 'KRW'] = round(val.get(h.get('cur') or 'KRW', 0) + r['value'], 2)
+            else:
+                miss += 1
+            rows.append(r)
+        out['accounts'][acc] = {'fp': a.get('fp'), 'holdings': rows, 'cash': a.get('cash') or {}, 'value_by_cur': val}
+    p = os.path.join(_db(L), 'daily', f'{date}.json')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    return p, f'하루 한 장 {date} — 계좌 {len(out["accounts"])}개, 시세 없는 종목 {miss}개'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('sync')
+    s.add_argument('--ledger', required=True)
+    s.add_argument('--data', required=True)
+    l = sub.add_parser('letters')
+    l.add_argument('--data', required=True)
+    l.add_argument('--hub', default=HUB)
+    l.add_argument('--wait', type=int, default=DEBOUNCE_MIN)
+    d = sub.add_parser('daily')
+    d.add_argument('--ledger', required=True)
+    d.add_argument('--hub', default=HUB)
+    d.add_argument('--date', default=None)
+    a = ap.parse_args()
+    if a.cmd == 'sync':
+        if not os.path.isdir(a.data):
+            print('자료 폴더 없음(설치 전) — 끝')
+            return
+        print(sync(a.ledger, a.data)[1])
+    elif a.cmd == 'letters':
+        if not os.path.isdir(a.data):
+            print('자료 폴더 없음(설치 전) — 끝')
+            return
+        made = letters(a.data, a.hub, a.wait)
+        print(f'판단 요청 일감 {len(made)}건')
+    else:
+        print(daily(a.ledger, a.hub, a.date)[1])
+
+
+if __name__ == '__main__':
+    main()

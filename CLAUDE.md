@@ -48,7 +48,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 금융 | guru13f | 구루들의 생각 | /guru13f/ | 분기(`quarter`, lagDays 45 — 13F 2·5·8·11월 중순 갱신) — `guru13f` 어댑터(stats.json·names_ko.json), 표지 `guru` 그림, 카드 날짜 칸 '공시 기준일'(13F 분기 말) | 13F 앱(hangseokemail-spec/guru13f). **12/10 석스님 결정(실적 레이더 합치기 협의체)**으로 자료실(shelf) 카드를 내리고 되살림 — 옛 /shelf/는 배포 `MOVED`가 /radar/로 넘김(shelf 파일·`icons/shelf-cover.svg`는 그대로). TOP100은 /top100/ 그대로(레이더와 합치기는 2주 차) |
 | 금융 | lab | 전략 실험실 | /stock/?only=lab#backtest | 언제든 — `static`, 표지 `icons/lab-cover.svg`(overlay) | Seok's Stock(`stock/`)의 백테스트·전략 찾기 두 탭만 여는 모드(`?only=lab` — stock `js/app.js` LAB, 개인 탭·로그인 창 숨김). 12/8 등록 |
 | 금융 | retire | 노후 설계 | /stock/?only=retire#plan | 언제든 — `static`, 표지 `icons/retire-cover.svg`(해와 우상향 곡선 — 12/8 17:19 자물쇠 뺌) | Seok's Stock(`stock/`)의 목표·노후·리포트 세 탭만 여는 모드(`?only=retire` — 내 자산은 자산관리사 몫이라 숨김, 백테스트·전략 찾기 숨김). 누구나 가입해 들어오고, 입력은 Stock 계정 저장소(구글 Apps Script, 비밀번호로 암호화)에 남아 다음에도 그대로. 12/8 17:06 등록, 17:19 석스님 "자물쇠 없애주고 내 자산도 없애줘 … 아이디 비번 치고 오면 데이터베이스에 기록해 놨다가 다음에도"
-| 금융 | wealth | 자산관리사 | /wealth/ | 언제든 — `static`, `noAI`, 표지 `icons/wealth-cover.svg`(자물쇠·'비공개') | Seoks 통합 지휘 본부(`wealth/`) — Seok's Stock 계정 비밀번호로 잠김(로그인 안 하면 탭·도구 숨김, 둘러보기 없음). 카드·표지에 보유·숫자 쓰지 않음. 12/8 15:23 등록 · 12/10 단순화(탭 셋 — 계좌·올리기·백테스트, 캡처 올린 계좌만 판단) |
+| 금융 | wealth | 자산관리사 | /wealth/ | 언제든 — `static`, `noAI`, 표지 `icons/wealth-cover.svg`(자물쇠·'비공개') | Seoks 통합 지휘 본부(`wealth/`) — Seok's Stock 계정 비밀번호로 잠김(로그인 안 하면 탭·도구 숨김, 둘러보기 없음). 카드·표지에 보유·숫자 쓰지 않음. 12/8 15:23 등록 · 12/10 단순화 → 같은 날 2판(장부·세 입력·서버 판단·앱 안 백테스트·알림 — 탭 넷: 계좌·올리기·기록·백테스트, 정본 비공개 장부 `wealth/db`, `/api/wealth/book`) |
 | 금융 | radar | 실적 레이더 | /radar/ | 언제든(실적 시즌마다 카드 갱신 — 시총 50위 + AI 체인 8개사, 검색 105곳) — 화면은 누구나, **어닝콜 해석(준비 발언 요지·질의응답 풀이)만 비밀번호**(석스님 12/8 08:49 "기기 기억하게" — 서명 쿠키 1년, 해시만 둠) · 12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 … 비번만 맞추면" — Claude API 키·풀이 모델은 설정(⚙)에서 한 번 넣으면 서버 금고(서비스 state 폴더 `radar_opt.json`, 0600)에 하나만 두고 모든 기기가 같이 씀, 화면엔 끝 네 글자만). 해석은 `seoks.app/api/radar/*` → Pages 함수(`core/radar/cf_functions`) → 서버 `seoks-radar-api`(127.0.0.1:8830, `core/radar/server/install.sh`) | Seoks 통합 지휘 본부(`core/radar/` — 공개판 `radar/index.html`은 `core/radar/v2_build.py`·`v2/render.py --qa-api /api`로 만듦, 비공개 원본 seoks-ledger `radar/`). 12/8 등록 |
 | (내림 12/8) | bridge·news·seokonomy(옛)·guru13f·stock·chart | 옛 금융 카드 6장 | /desk/ /news/ /seoks/ /chart/ → /brief/(배포 때 `core/tools/deploy_cf.py` `MOVED`가 index.html만 넘김 쪽으로 — 받는 쪽 파일이 묶음에 있을 때만, 저장소 파일·data는 그대로) | — | 2026-12-08 석스 브리프 전환(RUNBOOK 판정 11, 갈래 wip/brief-switch를 08:22 brief-switch가 합침). summaries.json 줄은 기록으로 둠. 옛 화면 파일 정리는 12/21 |
 | (내림 12/2) | seoks | 증시 풍향계 → Bridge Wind 탭 | /desk/#wind (원본 /seoks/ 운용 유지) | 화~토 06:30(11/28 선생님 결정, 예전 06:20), `usMarket` | seoks 저장소 |
@@ -81,7 +81,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - (폐간) 질문 탭 — 2026-11-29 Seok's Question 폐간으로 없앰. `stack` 카드(최근 여러 호) 규칙은 README에 남아 있다.
 - **읽음 표시**: 새 호를 안 눌렀으면 파란 점 + "새로 나왔어요/아직 안 봤어요", 누르면 "봤어요". '새로 나온 것' 탭과 '안 본 것' 알약.
 - 다음 호 안내와 늦어짐 표시는 실제 발행 일정과 맞아야 한다. 일정이 바뀐 프로그램은 `schedule`을 바로 고친다.
-- 휴대폰 홈 화면에 추가하면 앱처럼 열린다(manifest, icons). 서비스 워커는 두지 않는다(같은 주소의 다른 앱에 끼어들어서).
+- 휴대폰 홈 화면에 추가하면 앱처럼 열린다(manifest, icons). 서비스 워커는 두지 않는다(같은 주소의 다른 앱에 끼어들어서) — 자산관리사 /wealth/ 범위 push 전용(`wealth/sw.js`, 캐시 안 함)은 예외(12/10 석스님 요청).
 
 ## 5. 할 일이 생겼을 때
 - **새 프로그램 넣기**(선생님이 주소만 주면 끝까지 알아서):

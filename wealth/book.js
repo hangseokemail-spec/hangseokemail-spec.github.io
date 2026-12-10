@@ -1,0 +1,262 @@
+/* 석스 자산관리사 2판(2026-12-10) — 서버 장부·판단 카드·바뀐 기록·앱 안 백테스트·알림 단추.
+   석스님 12/10 13:14~13:25: "계좌 구성은 데이터베이스에 담아두고 매일매일 기록해 … 뭘 언제 어떻게 바꾸는지" · "판단은 여기서(구독 Claude)"
+   · "백테스트도 아예 여기 붙여.. 읽어오는데 시간 걸리게 하지 말고" · "검은색이었다가 흰색으로 바뀌는거 너무 어색해".
+   정본은 비공개 장부(seoks-ledger wealth/db) — 이 파일은 공개 저장소라 보유·숫자를 담지 않는다(화면에서만 받아 그린다). */
+import { esc, fmtPct } from '../stock/js/ui/format.js';
+import { runBacktest } from '../stock/js/core/engine.js';
+import { computeMetrics, drawdown } from '../stock/js/core/metrics.js';
+import { assetInfo } from '../stock/js/core/data.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+const pct = (x, d = 1) => fmtPct(x, d);
+export const fmtWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return String(iso || '').slice(0, 16).replace('T', ' '); const p = (x) => String(x).padStart(2, '0'); return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+/* ------------------------------------------------------------------ 장부 주고받기 */
+export const BOOK = { on: false, data: null, at: 0, err: null };
+export async function getBook() {
+  try {
+    const r = await fetch('/api/wealth/book', { cache: 'no-store' });
+    if (!r.ok) { BOOK.on = false; BOOK.err = r.status === 401 ? '잠금' : `서버 ${r.status}`; return null; }
+    const j = await r.json();
+    BOOK.on = true; BOOK.data = j.book || null; BOOK.at = Date.now(); BOOK.err = null;
+    return BOOK.data;
+  } catch (e) { BOOK.on = false; BOOK.err = '서버에 닿지 못함'; return null; }
+}
+export async function postBook(body) {
+  const r = await fetch('/api/wealth/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch { /* 빈 응답 */ }
+  if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || `서버 ${r.status}`), { status: r.status });
+  return j;
+}
+/* 못 보낸 것은 금고(ss.wealth.v2.outbox)에 — 다음에 열 때·돌아올 때 다시 */
+export async function flushOutbox(D, save) {
+  const box = D.outbox || []; if (!box.length) return 0;
+  let sent = 0;
+  while (box.length) {
+    try { await postBook(box[0].body); box.shift(); sent++; }
+    catch (e) { if (e.status === 400) { box.shift(); continue; } break; }
+  }
+  D.outbox = box; save();
+  return sent;
+}
+
+/* 서버 장부 → 화면 계좌 모양({id,name,cur,cash,holdings[{key,name,qty,avg,cur}],shotAt}) */
+export function accountsFromBook(b) {
+  if (!b) return null;
+  const hold = b.holdings?.accounts || {};
+  return (b.accounts?.accounts || []).map((a) => {
+    const h = hold[a.id] || {}, rows = (h.holdings || []).map((x) => ({ key: String(x.ticker), name: x.name || x.ticker, qty: +x.qty || 0, avg: x.avg ?? null, cur: x.cur === 'USD' ? 'USD' : 'KRW' }));
+    const usd = rows.filter((x) => x.cur === 'USD').length;
+    return { id: a.id, name: a.name || a.id, owner: a.owner, kind: a.kind, cur: a.cur || (usd > rows.length / 2 ? 'USD' : 'KRW'), cash: h.cash || {}, holdings: rows, shotAt: h.updated || null, fp: h.fp || '', src: h.source || null, server: true };
+  });
+}
+
+/* ------------------------------------------------------------------ 첫 화면 세 줄(JUDGE 7절) */
+export function topLines(b, sc) {
+  const J = b?.judgments || {}, j = (J[sc === 'all' ? 'all' : sc] || J.all)?.latest;
+  const doNow = arr(j?.do_now)[0];
+  const doTxt = typeof doNow === 'string' ? doNow : doNow?.what || doNow?.text || '';
+  const dates = [];
+  for (const k of Object.keys(J)) for (const w of arr(J[k]?.latest?.watch)) { const d = typeof w === 'string' ? (w.match(/\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}/) || [])[0] : w?.date; if (d) dates.push({ d, what: typeof w === 'string' ? w : w.what || '' }); }
+  const iso = (d) => (/\//.test(d) ? `${new Date().getFullYear()}-${d.split('/').map((x) => x.padStart(2, '0')).join('-')}` : d);
+  const t = new Date().toISOString().slice(0, 10);
+  const next = b?.scoreboard?.next_decision || dates.map((x) => ({ ...x, iso: iso(x.d) })).filter((x) => x.iso >= t).sort((a, c) => a.iso.localeCompare(c.iso))[0];
+  const sb = b?.scoreboard;
+  return `<section class="three" aria-label="오늘 요약">
+    <div><span class="k">지금 할 일</span><b>${esc(doTxt || (j ? '할 일 없음' : '판단 대기 중'))}</b>${!doTxt && j?.headline ? `<span class="sub"> — ${esc(j.headline)}</span>` : ''}</div>
+    <div><span class="k">다음 결정일</span><b>${next ? esc(typeof next === 'string' ? next : `${next.d || next.date || ''} ${next.what || ''}`) : '정해진 날 없음'}</b></div>
+    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '채점 전 — 판단이 쌓이면 1·3개월 뒤 코드가 채점'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
+  </section>`;
+}
+
+/* ------------------------------------------------------------------ 판단 카드(장부 판단 — JUDGE 3절 틀) */
+const vCls = (v) => (/손볼|뺀다|줄인|보유 안 함|매우 높음/.test(v || '') ? 'warn' : /괜찮음|유지|더 산다/.test(v || '') ? 'ok' : '');
+const txt = (x) => (x == null ? '' : typeof x === 'string' || typeof x === 'number' ? String(x) : x.text || x.what || x.why || x.line || JSON.stringify(x));
+function li(list, cls = 'list') { const a = arr(list); return a.length ? `<ul class="${cls}">${a.map((x) => `<li>${typeof x === 'object' && x?.date ? `<b class="num">${esc(x.date)}</b> ` : ''}${esc(typeof x === 'object' && x?.date ? x.what || '' : txt(x))}</li>`).join('')}</ul>` : ''; }
+function stockHtml(s, nm) {
+  const mine = s.mine || s.i_would || s.call || {}, call = typeof mine === 'string' ? mine : mine.call || mine.action || '', why = typeof mine === 'string' ? s.why || '' : mine.why || '';
+  const parts = [['펀더멘털', s.fundamental], ['센티멘털', s.sentiment], ['매크로', s.macro], ['강점', s.strength], ['약점', s.weakness]].filter(([, v]) => v);
+  const vote = s.hold_vote;
+  return `<details class="stk"><summary><b>${esc(nm(s.key || s.ticker))}</b> <span class="pill ${vCls(call)}">${esc(call || '–')}</span> <span class="sub">${esc(why)}</span></summary>
+    <dl class="kv">${parts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(txt(v))}</dd>`).join('')}${vote ? `<dt>표결</dt><dd>${esc(arr(vote.votes || vote).map((v) => (typeof v === 'object' ? `${v.lens || ''} ${v.vote || ''}${v.prob != null ? ` ${v.prob}%` : ''}` : v)).join(' · '))}${vote.prob != null ? ` — 보유 안 함 확률 ${esc(vote.prob)}%` : ''}</dd>` : ''}${s.pledge ? `<dt>약정</dt><dd>${esc(txt(s.pledge))}</dd>` : ''}</dl></details>`;
+}
+function altHtml(alts, i) {
+  const a = alts[i]; if (!a) return '';
+  const w = a.weights || a.w || null, bt = a.backtest || {};
+  const q = w ? Object.entries(w).map(([k, v]) => `${k}:${v}`).join(',') : '';
+  const row = (lbl, m, c) => (m != null || c != null ? `<tr><td>${lbl}</td><td class="r num">${m == null ? '–' : esc(m)}</td><td class="r num">${c == null ? '–' : esc(c)}</td></tr>` : '');
+  return `<div class="alt">${a.why ? `<p>${esc(a.why)}</p>` : ''}
+    <div class="grid half"><div><h3>뺀다</h3>${li(a.out || a.remove) || '<p class="sub">없음</p>'}</div><div><h3>넣는다</h3>${li(a.in || a.add) || '<p class="sub">없음</p>'}</div></div>
+    ${bt && (bt.mdd != null || bt.alt_mdd != null) ? `<table class="mini"><thead><tr><th></th><th class="r">MDD</th><th class="r">CAGR</th></tr></thead><tbody>${row('지금', bt.mdd, bt.cagr)}${row('대안', bt.alt_mdd, bt.alt_cagr)}${row('위기 구간', bt.crisis, bt.alt_crisis)}</tbody></table>` : ''}
+    <div class="row">${q ? `<button type="button" class="btn small gold" data-btw="${esc(q)}" data-btn="${esc(a.direction || a.name || '대안')}">백테스트로 보기 ›</button>` : ''}${arr(a.in || a.add).slice(0, 2).map((t) => { const k = typeof t === 'string' ? t.split(/[\s(]/)[0] : t.key || t.ticker; return k ? `<a class="btn small" href="/chart/?t=${encodeURIComponent(k)}" target="_blank" rel="noopener">${esc(k)} 차트</a>` : ''; }).join('')}</div></div>`;
+}
+function councilHtml(c) {
+  const a = arr(c); if (!a.length) return '';
+  return `<details class="council"><summary>위원별 의견 ${a.length}명</summary>${a.map((m) => `<div class="member"><div class="spread"><b>${esc(m.lens || m.member || m.name || '위원')}</b><span class="pill ${vCls(m.conclusion || m.verdict)}">${esc(m.conclusion || m.verdict || '')}${m.prob != null ? ` · ${esc(m.prob)}%` : ''}</span></div>
+    ${m.evidence || m.why ? `<p><span class="k">근거</span> ${esc(txt(m.evidence || m.why))}</p>` : ''}${m.worry ? `<p><span class="k">걱정</span> ${esc(txt(m.worry))}</p>` : ''}${m.alt || m.alternative ? `<p><span class="k">대안</span> ${esc(txt(m.alt || m.alternative))}</p>` : ''}${arr(m.sources).length ? `<p class="cap">${esc(arr(m.sources).join(' · '))}</p>` : ''}</div>`).join('')}</details>`;
+}
+/* JUDGE 9절 — 걸어 둔 트리거: 발동은 맨 위 빨간 띠(봤음 누를 때까지), 대기는 '이 구간에 오면 이렇게' */
+const fired = (t) => /발동|fired/.test(t.state || t.status || '');
+function trigHtml(trigs, acks) {
+  const T = arr(trigs); if (!T.length) return '';
+  const hot = T.filter((t) => fired(t) && !acks?.[t.id]), wait = T.filter((t) => !fired(t));
+  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(txt(t.cond || t.condition))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
+  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
+    ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why ? `<br><span class="sub">${esc(txt(t.why))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
+}
+export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판단', triggers = [], acks = {} } = {}) {
+  const j = entry?.latest;
+  const tg = trigHtml(triggers, acks);
+  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>`;
+  const waiting = fpNow && j.fp && j.fp !== fpNow;
+  const alts = arr(j.alternatives);
+  const stocks = arr(j.stocks);
+  return `<section class="card judge" data-judge>
+    <div class="spread"><h2>${esc(title)}</h2><span class="cap">${esc(fmtWhen(j.at || j.made))} · ${esc(j.by || '전략실')}${j.model ? ` · ${esc(j.model)}` : ''}${j.criteria_v ? ` · 기준 v${esc(j.criteria_v)}` : ''}</span></div>
+    ${tg}
+    ${waiting ? '<p class="note warn">보유가 바뀐 뒤 판단 대기 중 — 아래는 바뀌기 전 보유로 낸 판단이에요.</p>' : ''}
+    <div class="row" style="margin-top:6px"><span class="pill big ${vCls(j.verdict)}">${esc(j.verdict || '–')}</span>${j.confidence != null ? `<b>확신 ${esc(j.confidence)}</b>` : ''}</div>
+    <p class="head">${esc(j.headline || '')}</p>
+    ${arr(j.triggers).length ? `<p class="cap">왜 지금: ${esc(arr(j.triggers).map(txt).join(' · '))}</p>` : ''}
+    <div class="grid three-col">
+      <div><h3>지금 할 일</h3>${li(j.do_now) || '<p class="sub">오늘 할 일 없음</p>'}</div>
+      <div><h3>볼 일정</h3>${li(j.watch) || '<p class="sub">–</p>'}</div>
+      <div><h3>하지 말 것</h3>${li(j.dont) || '<p class="sub">–</p>'}</div>
+    </div>
+    ${j.risk || j.macro ? `<div class="grid half">${j.risk ? `<div><h3>위험</h3><p class="sub">${esc(txt(j.risk))}</p></div>` : ''}${j.macro ? `<div><h3>매크로</h3><p class="sub">${esc(txt(j.macro))}</p></div>` : ''}</div>` : ''}
+    ${stocks.length ? `<h3>종목마다</h3><div class="stks">${stocks.map((s) => stockHtml(s, nameOf)).join('')}</div>` : ''}
+    ${alts.length ? `<h3>대안 방향</h3><div class="alttabs" role="tablist">${alts.map((a, i) => `<button type="button" role="tab" class="chip" data-alt="${i}" aria-selected="${i === 0}">${esc(a.direction || a.name || `대안 ${i + 1}`)}</button>`).join('')}</div><div class="altbox">${altHtml(alts, 0)}</div>` : ''}
+    ${councilHtml(j.council)}
+    ${arr(entry.history).length ? `<details class="hist"><summary>지난 판단 ${entry.history.length}개</summary><ul class="list">${entry.history.map((h) => `<li><b class="num">${esc(fmtWhen(h.at))}</b> <span class="pill ${vCls(h.verdict)}">${esc(h.verdict || '')}</span> ${esc(h.headline || '')}</li>`).join('')}</ul></details>` : ''}
+    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p></section>`;
+}
+export function bindJudgeCard(box, entry, onBacktest, onAck = null) {
+  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }); b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
+  const alts = arr(entry?.latest?.alternatives);
+  $$('[data-alt]', box).forEach((b) => b.onclick = () => { $$('[data-alt]', box).forEach((x) => x.setAttribute('aria-selected', x === b)); $('.altbox', box).innerHTML = altHtml(alts, +b.dataset.alt); bindBt(); });
+  const bindBt = () => $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
+  bindBt();
+}
+
+/* ------------------------------------------------------------------ 바뀐 기록 탭 */
+const SRC = { capture: '캡처', trades: '거래 내역', message: '메시지', chat: '채팅' };
+export function historyHtml(changes, accName) {
+  const c = arr(changes);
+  if (!c.length) return '<section class="card"><p class="sub">아직 바뀐 기록이 없어요. 캡처·거래 내역·메시지를 반영하면 여기에 쌓여요.</p></section>';
+  return `<section class="card"><ol class="changes">${c.map((x) => `<li><div class="spread"><b>${esc(fmtWhen(x.ts))} · ${esc(accName(x.account))}</b><span class="pill">${esc(SRC[x.source] || x.source || '')}${x.kind === 'delta' ? ' · 더하고 빼기' : x.kind === 'replace' ? ' · 통째로' : ''}</span></div>
+    ${arr(x.diff).length ? `<ul class="diff">${x.diff.map((d) => `<li><span>${esc(d.name || d.ticker)}</span> <span class="num money">${esc(+d.before || 0)} → ${esc(+d.after || 0)}주</span>${!d.before ? ' <span class="pill ok">새로</span>' : !d.after ? ' <span class="pill warn">뺌</span>' : ''}</li>`).join('')}</ul>` : '<p class="cap">수량 변화 없음(현금·평균단가만)</p>'}
+    ${x.note ? `<p class="sub">“${esc(x.note)}”</p>` : ''}</li>`).join('')}</ol></section>`;
+}
+
+/* ------------------------------------------------------------------ 백테스트(앱 안 — iframe 없음) */
+const BT = { runs: [], period: 'max', busy: false };
+const PERIODS = [['3y', '3년'], ['5y', '5년'], ['10y', '10년'], ['max', '가능한 최대']];
+const ymBack = (y) => { const d = new Date(); d.setMonth(d.getMonth() - y * 12); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
+function lineSvg(series, key, { h = 220, pctAxis = false } = {}) {
+  const W = 640, P = 34, all = series.flatMap((s) => s[key]);
+  if (!all.length) return '';
+  let lo = Math.min(...all), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
+  const n = Math.max(...series.map((s) => s[key].length));
+  const x = (i) => P + (i / Math.max(1, n - 1)) * (W - P - 8), y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (h - 28);
+  const ticks = [lo, (lo + hi) / 2, hi];
+  return `<svg viewBox="0 0 ${W} ${h}" class="bt-svg" role="img" aria-label="${pctAxis ? '낙폭' : '누적 수익'}">
+    ${ticks.map((t) => `<line x1="${P}" x2="${W - 8}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)"/><text x="2" y="${(y(t) + 4).toFixed(1)}" class="ax">${pctAxis ? pct(t, 0) : `${(t).toFixed(1)}배`}</text>`).join('')}
+    ${series.map((s, k) => `<polyline fill="none" stroke="${COL[k % COL.length]}" stroke-width="${k ? 1.6 : 2.4}" points="${s[key].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`).join('')}
+    <text x="${P}" y="${h - 4}" class="ax">${esc(series[0].labels[0] || '')}</text><text x="${W - 8}" y="${h - 4}" class="ax" text-anchor="end">${esc(series[0].labels.at(-1) || '')}</text></svg>`;
+}
+async function runOne(name, assets, period, from = null) {
+  const t0 = performance.now();
+  const s = { name, kind: 'static', assets: assets.map((a) => ({ key: a.key, w: a.w })), rebalance: 'band', band: { abs: 3, rel: 0 }, currency: 'KRW', initial: 10000000, reinvest: true, feeBp: 10, start: from || (period === 'max' ? null : ymBack(+period.replace('y', ''))), end: null };
+  const res = await runBacktest(s);
+  const m = computeMetrics(res);
+  const lv = res.monthly.map((x) => x.t), base = lv[0] || 1;
+  const ym = (v) => `${Math.floor(v / 100)}.${String(v % 100).padStart(2, '0')}`;
+  return { name, assets, m, level: lv.map((v) => v / base), dd: Array.from(drawdown(lv).dd), labels: res.monthly.map((x) => ym(x.ym)), ms: Math.round(performance.now() - t0), notes: res.notes || [] };
+}
+const nameK = (k) => assetInfo(k)?.n || k;
+function btResult() {
+  if (!BT.runs.length) return '<p class="sub">위에서 고르고 ‘돌리기’를 누르면 이 창 안에서 바로 계산해요.</p>';
+  const R = BT.runs, f = (x) => (x == null || !isFinite(x) ? '–' : pct(x));
+  const aligned = (() => { const n = Math.min(...R.map((r) => r.level.length)); return R.map((r) => ({ ...r, level: r.level.slice(-n).map((v, i, a) => v / a[0]), dd: r.dd.slice(-n), labels: r.labels.slice(-n) })); })();
+  const years = [...new Set(R.flatMap((r) => r.m.years.map((y) => y.year)))].sort((a, b) => b - a).slice(0, 12);
+  return `<div class="legend-row">${R.map((r, k) => `<span><i style="background:${COL[k % COL.length]}"></i>${esc(r.name)}</span>`).join('')}</div>
+    <div class="scroll"><table class="mini bt-tbl"><thead><tr><th></th>${R.map((r) => `<th class="r">${esc(r.name)}</th>`).join('')}</tr></thead><tbody>
+      <tr><td><b>MDD(월말)</b></td>${R.map((r) => `<td class="r num down">${f(r.m.mdd)}</td>`).join('')}</tr>
+      <tr><td>MDD(일별)</td>${R.map((r) => `<td class="r num">${f(r.m.mddDaily)}</td>`).join('')}</tr>
+      <tr><td><b>CAGR</b></td>${R.map((r) => `<td class="r num">${f(r.m.cagr)}</td>`).join('')}</tr>
+      <tr><td>변동성</td>${R.map((r) => `<td class="r num">${f(r.m.vol)}</td>`).join('')}</tr>
+      <tr><td>기간</td>${R.map((r) => `<td class="r num">${esc(r.labels[0])}~${esc(r.labels.at(-1))}</td>`).join('')}</tr>
+      ${years.map((y) => `<tr><td class="num">${y}</td>${R.map((r) => { const v = r.m.years.find((x) => x.year === y); return `<td class="r num ${v && v.r < 0 ? 'down' : v && v.r > 0 ? 'up' : ''}">${v ? f(v.r) : '–'}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <h3>누적(처음 = 1배)</h3>${lineSvg(aligned, 'level')}
+    <h3>낙폭</h3>${lineSvg(aligned, 'dd', { h: 160, pctAxis: true })}
+    <p class="cap">계산 ${R.map((r) => `${esc(r.name)} ${(r.ms / 1000).toFixed(1)}초`).join(' · ')} · 월말 기준·원화·3%p 밴드 리밸런싱·수수료 0.1% · 같은 창에서 받은 시세는 다시 받지 않아요.</p>
+    ${R.flatMap((r) => r.notes).length ? `<details><summary>계산 메모</summary><ul class="list">${[...new Set(R.flatMap((r) => r.notes))].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
+}
+/* mine = [{key,w}] 지금 포트, extra = {name, weights{키:%}} 판단 카드 대안에서 넘어온 것 */
+export function renderBacktestIn(main, { scopes, current, mineOf, extra, toast }) {
+  if (extra) BT.pendingAlt = extra;
+  main.innerHTML = `<div><h1>백테스트</h1><p class="sub">지금 비중(또는 판단 카드의 대안)을 과거 시세로 돌려 가장 깊은 낙폭(MDD)과 수익을 봐요. 이 창 안에서 계산해요.</p></div>
+    <section class="card" style="margin-top:12px">
+      <div class="row" role="group" aria-label="어느 포트">${scopes.map((s) => `<button type="button" class="chip" data-bs="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.name)}</button>`).join('')}</div>
+      <div class="row" role="group" aria-label="기간" style="margin-top:8px">${PERIODS.map(([k, t]) => `<button type="button" class="chip" data-bp="${k}" aria-pressed="${BT.period === k}">${t}</button>`).join('')}</div>
+      <label class="f" style="margin-top:10px">비교 대안 — 최대 4개, 한 줄에 하나(이름: 종목 %, 종목 %)<textarea id="btAlt" rows="3" placeholder="방어 보강: QQQ 50, SOXX 25, BIL 25">${esc(BT.altText || '')}</textarea></label>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="btRun">돌리기</button><span class="cap" id="btStep" role="status"></span></div>
+    </section><section class="card" id="btOut" style="margin-top:14px">${btResult()}</section>`;
+  let cur = current;
+  if (BT.pendingAlt) { const a = BT.pendingAlt; BT.pendingAlt = null; const line = `${a.name}: ${Object.entries(a.weights).map(([k, v]) => `${k} ${v}`).join(', ')}`; BT.altText = [line, ...(BT.altText || '').split('\n').filter((x) => x.trim() && !x.startsWith(`${a.name}:`))].slice(0, 4).join('\n'); $('#btAlt').value = BT.altText; }
+  $$('[data-bs]').forEach((b) => b.onclick = () => { cur = b.dataset.bs; $$('[data-bs]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  $$('[data-bp]').forEach((b) => b.onclick = () => { BT.period = b.dataset.bp; $$('[data-bp]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+  const parseAlts = (t) => t.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 4).map((l, i) => { const [nm, rest] = l.includes(':') ? [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1)] : [`대안 ${i + 1}`, l]; const assets = rest.split(/[,，]/).map((x) => x.trim().match(/^(\S+)\s+([\d.]+)%?$/)).filter(Boolean).map((m) => ({ key: m[1].toUpperCase() === m[1] || /^\d/.test(m[1]) ? m[1] : m[1].toUpperCase(), w: +m[2] })); return { name: nm.trim() || `대안 ${i + 1}`, assets }; }).filter((a) => a.assets.length);
+  const run = async () => {
+    if (BT.busy) return; BT.busy = true;
+    const step = $('#btStep'), t0 = performance.now(); BT.altText = $('#btAlt').value;
+    const tick = setInterval(() => { if (step.isConnected) step.textContent = `계산 중… ${((performance.now() - t0) / 1000).toFixed(1)}초`; }, 200);
+    try {
+      const mine = mineOf(cur); if (mine.err) { toast(mine.err); return; }
+      if (mine.skipped?.length) toast(`시세가 없어 뺀 종목 ${mine.skipped.length}개`);
+      const jobs = [runOne(`지금 — ${scopes.find((s) => s.id === cur)?.name || ''}`, mine.assets, BT.period), ...parseAlts(BT.altText).map((a) => runOne(a.name, a.assets, BT.period))];
+      const out = await Promise.allSettled(jobs);
+      BT.runs = out.filter((x) => x.status === 'fulfilled').map((x) => x.value);
+      /* 비교는 같은 기간으로 — 시작이 다르면 가장 늦은 시작에 맞춰 다시(시세는 이미 받아 둠) */
+      const st = BT.runs.map((r) => r.labels[0]).sort().at(-1);
+      if (BT.runs.length > 1 && BT.runs.some((r) => r.labels[0] !== st)) { const from = st.replace('.', '-'); BT.runs = (await Promise.allSettled(BT.runs.map((r) => runOne(r.name, r.assets, BT.period, from)))).filter((x) => x.status === 'fulfilled').map((x) => x.value); }
+      const bad = out.filter((x) => x.status === 'rejected');
+      if (bad.length) toast(`계산 못 한 대안 ${bad.length}개 — ${bad[0].reason?.message || ''}`);
+      if ($('#btOut')) $('#btOut').innerHTML = btResult();
+    } catch (e) { toast(`백테스트를 못 했어요 — ${e.message}`); }
+    finally { clearInterval(tick); BT.busy = false; if (step.isConnected) step.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`; }
+  };
+  $('#btRun').onclick = run;
+  if (extra || !BT.runs.length) run();
+}
+export { nameK };
+
+/* ------------------------------------------------------------------ 알림 단추(웹 푸시는 짝 일감의 서버 길) */
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const b64u = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map((c) => c.charCodeAt(0))); };
+export async function pushState() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return 'none';
+  try { const r = await navigator.serviceWorker.getRegistration('/wealth/'); const s = r && await r.pushManager.getSubscription(); return s ? 'on' : 'off'; } catch { return 'off'; }
+}
+export async function enablePush() {
+  if (!standalone()) return { ok: false, msg: '홈 화면에 추가하면 알림을 받을 수 있어요 — 아이폰·아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’, 그다음 거기서 연 앱에서 켜 주세요.' };
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, msg: '이 브라우저는 웹 알림을 못 받아요.' };
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return { ok: false, msg: '알림 허용이 꺼져 있어요 — 기기 설정에서 켜 주세요.' };
+  const reg = await navigator.serviceWorker.register('/wealth/sw.js', { scope: '/wealth/' });
+  await navigator.serviceWorker.ready;
+  let key = null;
+  try { const r = await fetch('/api/wealth/push/key', { cache: 'no-store' }); if (r.ok) key = (await r.json()).key; } catch { /* 없음 */ }
+  if (!key) return { ok: false, msg: '알림 서버가 아직 준비 중이에요(짝 작업) — 준비되면 이 단추가 바로 켜요.' };
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+  const r = await fetch('/api/wealth/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) });
+  return r.ok ? { ok: true, msg: '알림을 켰어요' } : { ok: false, msg: `알림 등록을 못 했어요(서버 ${r.status})` };
+}
+export function alertsHtml(alerts) {
+  const a = arr(alerts);
+  return a.length ? `<ul class="list alerts">${a.map((x) => `<li><b class="num">${esc(fmtWhen(x.ts || x.at))}</b> ${x.level ? `<span class="pill ${x.level === '강' ? 'warn' : ''}">${esc(x.level)}</span> ` : ''}${esc(x.title || x.text || '')}${x.body ? `<br><span class="sub">${esc(x.body)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="sub">받은 알림이 아직 없어요.</p>';
+}

@@ -1,5 +1,6 @@
 // 석스 자산관리사 (seoks.app/wealth/) — 2026-12-10 03:33 석스님 "단순하게 … 캡처 올리면 거기에 대해서만 분석"
-// 화면 셋: 계좌(모아보기 + 계좌마다 표·도넛·판단) · 올리기(캡처 → Claude가 읽음 → 그 계좌를 캡처대로) · 백테스트
+// 화면 넷(12/10 2판): 계좌(모아보기 세 줄 + 계좌마다 판단 카드·표·도넛·바뀐 기록) · 올리기(캡처·거래 내역·메시지 → 장부) · 기록 · 백테스트(앱 안)
+// - 2판: 정본은 서버 장부(GET·POST /api/wealth/book — 비공개 seoks-ledger wealth/db). 금고 v2는 이 기기 사본과 못 보낸 것(outbox). 판단 기본은 장부 판단(구독 Claude), 앱 API 판단은 '지금 바로(API)' 단추만.
 // - 자료: Seok's Stock 계정 금고의 'ss.wealth' 안 v2 칸만 읽고 쓴다({accounts, judgments}). Stock '내 자산'(ss.holdings)과 옛 ss.wealth 칸(tx·family 등)은 건드리지 않고 그대로 둔다.
 // - 가격·수익률·합계는 늘 코드(Stock 시세 DB + 장중 값). Claude는 캡처 읽기와 판단에만 — 판단은 보유(종목·수량)가 바뀔 때만, 금액·계좌 이름은 보내지 않고 비중만.
 // - Claude 키: Stock 설정의 키(금고 안 ss.priv)로 브라우저에서 직접.
@@ -10,12 +11,14 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210e';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261210f';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen } from './book.js?v=20261210f';
+import { dividendForecast } from '../stock/js/core/holdings.js';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
-const TABS = ['account', 'upload', 'backtest'];
+const TABS = ['account', 'upload', 'history', 'backtest'];
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,7 +26,7 @@ const main = $('#main');
 /* 휴대폰에서 표를 카드처럼 쌓을 때 칸 이름 붙이기 */
 new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(main, { childList: true, subtree: true });
 
-let D = { accounts: [], judgments: {} }, AXES = null, draft = null, tab = 'account', btFill = null, pricedAt = null;
+let D = { accounts: [], judgments: {}, outbox: [] }, AXES = null, draft = null, tab = 'account', btFill = null, btAlt = null, pricedAt = null;
 const pct = (x, d = 1) => fmtPct(x, d);
 const chg = (x, d = 1) => fmtPct(x, d, true); /* 오르내림은 부호까지(색만으로 구분하지 않게) */
 const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
@@ -32,7 +35,7 @@ const today = () => fmtAt(new Date()).slice(0, 10);
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
 
 // ------------------------------------------------------------------ 저장(금고 ss.wealth.v2)
-function loadD() { const v = (store(WKEY) || {}).v2 || {}; return { accounts: v.accounts || [], judgments: v.judgments || {} }; }
+function loadD() { const v = (store(WKEY) || {}).v2 || {}; return { accounts: v.accounts || [], judgments: v.judgments || {}, outbox: v.outbox || [], localOld: v.localOld || null }; }
 function saveD() { const w = store(WKEY) || {}; w.v2 = { ...D, at: new Date().toISOString() }; store(WKEY, w); }
 let scope = (() => { try { return localStorage.getItem('wealth.scope2') || 'all'; } catch { return 'all'; } })();
 const setScope = (id) => { scope = id; try { localStorage.setItem('wealth.scope2', id); } catch { /* 없음 */ } };
@@ -135,6 +138,11 @@ function refreshPrices() {
   })().finally(() => { pricing = null; });
   return pricing;
 }
+function marketOpen() {
+  const at = (tz) => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value])); return { wd: o.weekday, m: (+o.hour % 24) * 60 + +o.minute }; };
+  const us = at('America/New_York'), kr = at('Asia/Seoul'), wk = (x) => !['Sat', 'Sun'].includes(x.wd);
+  return (wk(us) && us.m >= 570 && us.m <= 960) || (wk(kr) && kr.m >= 540 && kr.m <= 930);
+}
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
   await refreshPrices();
@@ -181,9 +189,14 @@ const ADD_FORM = (id) => `<form class="card addform" id="${id}"><label class="f"
 function bindAdd(box, done) {
   box.innerHTML = ADD_FORM('addF'); const f = $('#addF', box); f.n.focus();
   $('[data-x]', f).onclick = () => { box.innerHTML = ''; $('#addAcc')?.setAttribute('aria-expanded', 'false'); };
-  f.onsubmit = (e) => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; if (D.accounts.some((a) => a.name === n)) { toast('같은 이름 계좌가 있어요'); return; } done(newAccount(n, f.c.value)); };
+  f.onsubmit = async (e) => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; if (D.accounts.some((a) => a.name === n)) { toast('같은 이름 계좌가 있어요'); return; } done(await addAccount(n, f.c.value)); };
 }
 function newAccount(name, cur) { const a = { id: uid(), name, cur: cur === 'USD' ? 'USD' : 'KRW', cash: {}, holdings: [], shotAt: null, at: new Date().toISOString() }; D.accounts.push(a); saveD(); return a; }
+/* 2판 — 장부가 닿으면 계좌도 장부에(id a1~), 안 닿으면 이 기기에만 */
+async function addAccount(name, cur) {
+  if (BOOK.on) { try { const r = await postBook({ op: 'account', name, cur }); await syncBook(); return accOf(r.account.id) || newAccount(name, cur); } catch (e) { toast(`장부에 계좌를 못 만들었어요 — 이 기기에만 둬요(${e.message})`); } }
+  return newAccount(name, cur);
+}
 function bindScopeBar() {
   $$('[data-scope]').forEach((b) => b.onclick = () => { setScope(b.dataset.scope); renderAccount(); });
   $('#addAcc').onclick = (e) => { const b = e.currentTarget; if (b.getAttribute('aria-expanded') === 'true') { $('#addBox').innerHTML = ''; b.setAttribute('aria-expanded', 'false'); return; } b.setAttribute('aria-expanded', 'true'); bindAdd($('#addBox'), (a) => { setScope(a.id); renderAccount(); toast('계좌를 만들었어요 — 캡처를 올려 주세요'); }); };
@@ -195,15 +208,41 @@ function renderAccount() {
     bindScopeBar(); $('#addAcc').click(); return;
   }
   const a = accOf(scope);
-  main.innerHTML = `${scopeBar()}<div id="live"></div><div id="judge"></div>`;
-  bindScopeBar();
+  main.innerHTML = a ? `${bellBar()}${pendingNote()}${scopeBar()}<div id="judge"></div><div id="live"></div><div id="acHist"></div>`
+    : `${bellBar()}${pendingNote()}${scopeBar()}<div id="three">${topLines(BOOK.data, 'all')}</div><div id="live"></div><div id="judge"></div><div id="acHist"></div>`;
+  bindScopeBar(); bindBell(); bindPending();
   drawLive(); if (a ? hasAny(a) : D.accounts.some(hasAny)) drawJudge(scope);
+  drawAccHist();
+}
+/* 계좌(또는 모아보기)의 바뀐 기록 최근 5개 — 전부는 '기록' 탭 */
+function drawAccHist() {
+  const box = $('#acHist'); if (!box || !BOOK.data) return;
+  const c = (BOOK.data.changes || []).filter((x) => scope === 'all' || x.account === scope).slice(0, 5);
+  if (!c.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="spread" style="margin-top:18px"><h2>바뀐 기록</h2><button type="button" class="btn small" id="toHist">전부 보기 ›</button></div>${historyHtml(c, accName)}`;
+  $('#toHist').onclick = () => go('history');
+}
+const accName = (id) => accOf(id)?.name || id;
+/* 알림 단추(🔔) — 홈 화면 앱이면 켜기, 아니면 안내 한 줄 · 받은 알림 */
+function bellBar() { return `<div class="bellrow"><details class="bell" id="bell"><summary aria-label="알림">🔔${(BOOK.data?.alerts || []).length ? `<span class="dotn">${Math.min(99, BOOK.data.alerts.length)}</span>` : ''}</summary><div class="bellbox"><div class="row"><button type="button" class="btn small gold" id="pushBtn">알림 켜기</button><span class="cap" id="pushMsg"></span></div><h3 style="margin-top:10px">받은 알림</h3>${alertsHtml(BOOK.data?.alerts)}</div></details></div>`; }
+function bindBell() {
+  const b = $('#pushBtn'); if (!b) return;
+  pushState().then((st) => { if (st === 'on' && b.isConnected) { b.textContent = '알림 켜짐'; b.disabled = true; } });
+  b.onclick = async () => { b.disabled = true; try { const r = await enablePush(); $('#pushMsg').textContent = r.msg; if (r.ok) b.textContent = '알림 켜짐'; else b.disabled = false; } catch (e) { $('#pushMsg').textContent = `못 켰어요 — ${e.message}`; b.disabled = false; } };
+}
+/* 배당 — Stock 시세 DB의 분배금 기록(최근 1년)으로 어림. 보유가 같으면 다시 계산하지 않음 */
+const DIV = {};
+function divOf(sc) {
+  const fp = fpOf(sc); if (!fp) return Promise.resolve(null);
+  const k = `${sc}|${fp}`; if (DIV[k]) return DIV[k];
+  DIV[k] = (async () => { const { v } = view(sc); const f = await dividendForecast(v.rows); const by = {}; for (const e of f.events) by[e.key] = (by[e.key] || 0) + e.amt; return { annual: f.annual, by, next: f.events.find((e) => e.date > new Date()) || null }; })().catch(() => null);
+  return DIV[k];
 }
 function drawLive() {
   const box = $('#live'); if (!box) return;
   const a = accOf(scope), isAll = scope === 'all', T = totals(scope), { v, rows, cur, fx } = T;
   const opened = $('#accMenu')?.open;
-  const menu = a ? `<details class="menu" id="accMenu" ${opened ? 'open' : ''}><summary aria-label="계좌 메뉴">⋯</summary><div><button type="button" class="btn small" id="renAcc">이름 바꾸기</button><button type="button" class="btn small" id="curAcc">${a.cur === 'USD' ? '원화로 보기' : '달러로 보기'}</button><button type="button" class="btn small" id="delAcc">계좌 지우기</button></div></details>` : '';
+  const menu = a ? `<details class="menu" id="accMenu" ${opened ? 'open' : ''}><summary aria-label="계좌 메뉴">⋯</summary><div>${a.server ? '' : '<button type="button" class="btn small" id="renAcc">이름 바꾸기</button>'}<button type="button" class="btn small" id="curAcc">${a.cur === 'USD' ? '원화로 보기' : '달러로 보기'}</button>${a.server ? '<span class="cap">이름·지우기는 장부(전략실 채팅)에서</span>' : '<button type="button" class="btn small" id="delAcc">계좌 지우기</button>'}</div></details>` : '';
   if (a && !hasAny(a)) { box.innerHTML = `<section class="hero one"><div><div class="spread"><div class="sub">${esc(a.name)}</div>${menu}</div><div class="big">잔고 화면 캡처를 올려 주세요</div><p class="sub">여러 장이어도 괜찮아요. 올리면 이 계좌가 캡처대로 채워지고 판단이 바로 시작돼요.</p></div><div class="row"><button class="btn gold" type="button" id="toUp">이 계좌 캡처 올리기</button></div></section>`; bindAccTools(a); return; }
   const pd = priceDates(v.rows), md = (s) => (s ? s.slice(5).replace(/^0/, '').replace('.0', '.').replace('.', '/') : null);
   const asof = [pd.us && `미국 ${md(pd.us)}`, pd.kr && `국내 ${md(pd.kr)}`].filter(Boolean).join(' · ');
@@ -215,13 +254,14 @@ function drawLive() {
     <div class="stats">
       <div><span class="sub">오늘</span><b class="num ${dcls(T.day)}">${T.dayPct == null ? '–' : chg(T.dayPct, 2)}</b><span class="sub">${money(T.day, cur, fx, true)}</span></div>
       <div><span class="sub">평가 손익</span><b class="num ${dcls(T.pl)}">${T.plPct == null ? '–' : chg(T.plPct)}</b><span class="sub">${T.plPct == null ? '평균단가 없음' : money(T.pl, cur, fx, true)}</span></div>
-      <div><span class="sub">${isAll ? '종목' : '캡처'}</span><b class="num">${isAll ? `${rows.filter((r) => !r.isCash).length}개` : esc(a.shotAt ? fmtAt(a.shotAt, 5).slice(0, 5).replace('-', '/') : '–')}</b><span class="sub">${isAll ? '겹친 것 합침' : esc(a.shotAt ? fmtAt(a.shotAt, 11) : '')}</span></div>
+      <div><span class="sub">배당(연, 어림)</span><b class="num" id="divStat">…</b><span class="sub" id="divNext"></span></div>
+      <div><span class="sub">${isAll ? '종목' : '장부'}</span><b class="num">${isAll ? `${rows.filter((r) => !r.isCash).length}개` : esc(a.shotAt ? fmtAt(a.shotAt, 5).slice(0, 5).replace('-', '/') : '–')}</b><span class="sub">${isAll ? '겹친 것 합침' : `${esc(a.shotAt ? fmtAt(a.shotAt, 11) : '')}${a.server ? ' 장부' : ' 이 기기만'}`}</span></div>
     </div></section>
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
   <div class="grid two">
-    <section class="card"><div class="spread"><h2>종목</h2>${a ? '<button class="btn small" type="button" id="toUp">이 계좌 새 캡처 올리기</button>' : ''}</div><div class="scroll"><table class="stack pos"><thead><tr><th>종목</th><th class="r">수량</th><th class="r">평균단가</th><th class="r">현재가</th><th class="r">오늘</th><th class="r">평가액</th><th class="r">손익</th><th class="r">비중</th></tr></thead><tbody>
-      ${rows.map((r) => (r.isCash ? `<tr><td>${esc(r.name)}</td><td></td><td></td><td></td><td></td><td class="r">${money(r.value, cur, fx)}</td><td></td><td class="r num">${pct(r.weight)}</td></tr>`
-    : `<tr><td>${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ` <span class="cap">${esc(r.key)}</span>`}</td><td class="r num money">${r.qty ? esc(qtyTxt(r.qty)) : ''}</td><td class="r">${px(r.avg, r.cur)}</td><td class="r">${px(r.price, r.cur)}</td><td class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td><td class="r">${money(r.value, cur, fx)}</td><td class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td class="r num">${pct(r.weight)}</td></tr>`)).join('')}
+    <section class="card"><div class="spread"><h2>종목</h2>${a ? '<button class="btn small" type="button" id="toUp">이 계좌 새 캡처 올리기</button>' : ''}</div><div class="scroll"><table class="stack pos"><thead><tr><th>종목</th><th class="r">수량</th><th class="r">평균단가</th><th class="r">현재가</th><th class="r">오늘</th><th class="r">평가액</th><th class="r">손익</th><th class="r">비중</th><th class="r">배당</th></tr></thead><tbody>
+      ${rows.map((r) => (r.isCash ? `<tr><td>${esc(r.name)}</td><td></td><td></td><td></td><td></td><td class="r">${money(r.value, cur, fx)}</td><td></td><td class="r num">${pct(r.weight)}</td><td></td></tr>`
+    : `<tr><td>${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ` <span class="cap">${esc(r.key)}</span>`}</td><td class="r num money">${r.qty ? esc(qtyTxt(r.qty)) : ''}</td><td class="r">${px(r.avg, r.cur)}</td><td class="r">${px(r.price, r.cur)}</td><td class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td><td class="r">${money(r.value, cur, fx)}</td><td class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td class="r num">${pct(r.weight)}</td><td class="r num cap" data-dv="${esc(r.key)}"></td></tr>`)).join('')}
     </tbody></table></div></section>
     <section class="card"><h2>비중</h2>${donut(rows)}<button class="btn small" type="button" id="toBt" style="margin-top:14px">이 비중으로 과거 MDD·수익 보기 ›</button></section>
   </div>
@@ -229,23 +269,33 @@ function drawLive() {
   $$('tr.go', box).forEach((tr) => tr.onclick = () => { setScope(tr.dataset.acc); renderAccount(); window.scrollTo({ top: 0 }); });
   $('#toBt').onclick = () => { btFill = scope; go('backtest'); };
   bindAccTools(a);
+  divOf(scope).then((d) => {
+    const st = $('#divStat'); if (!st) return;
+    if (!d) { st.textContent = '자료 없음'; return; }
+    st.innerHTML = money(d.annual, cur, fx); if (d.next && $('#divNext')) $('#divNext').textContent = `다음 ${d.next.date.getMonth() + 1}/${d.next.date.getDate()}경 ${d.next.name || d.next.key}`;
+    $$('[data-dv]').forEach((c) => { const r = rows.find((x) => x.key === c.dataset.dv), a2 = d.by[c.dataset.dv]; c.textContent = a2 && r?.value ? `${(a2 / r.value * 100).toFixed(1)}%` : r && !r.inDb ? '' : '–'; });
+  });
 }
 function bindAccTools(a) {
   if (!a) return;
   $$('#toUp').forEach((b) => b.onclick = () => { upTo = a.id; go('upload'); });
+  if ($('#curAcc')) $('#curAcc').onclick = () => { D = loadD(); const x = accOf(a.id); if (!x) return; x.cur = x.cur === 'USD' ? 'KRW' : 'USD'; saveD(); renderAccount(); };
   if (!$('#renAcc')) return;
   $('#renAcc').onclick = () => { const d = $('#accMenu > div'); d.innerHTML = `<form id="renF" class="row"><input name="n" value="${esc(a.name)}" maxlength="24" aria-label="새 이름"><button class="btn small gold" type="submit">저장</button></form>`; const f = $('#renF'); f.n.focus(); f.onsubmit = (e) => { e.preventDefault(); const n = f.n.value.trim(); if (!n) return; D = loadD(); const x = accOf(a.id); if (!x) return; if (D.accounts.some((y) => y.id !== x.id && y.name === n)) { toast('같은 이름 계좌가 있어요'); return; } x.name = n; saveD(); renderAccount(); }; };
-  $('#curAcc').onclick = () => { D = loadD(); const x = accOf(a.id); if (!x) return; x.cur = x.cur === 'USD' ? 'KRW' : 'USD'; saveD(); renderAccount(); };
   $('#delAcc').onclick = (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요(판단 기록까지)'; return; } D = loadD(); D.accounts = D.accounts.filter((x) => x.id !== a.id); delete D.judgments[a.id]; saveD(); setScope('all'); renderAccount(); toast('계좌를 지웠어요'); };
 }
 
 // ------------------------------------------------------------------ 올리기
-const READ_SYS = `너는 한국 증권사 앱의 잔고·보유 화면 캡처를 읽어 계좌 보유를 JSON으로 바꾼다.
-스키마: {"kind":"holdings"|"none","currency":"KRW"|"USD"|null,"asof":"YYYY-MM-DD"|null,"total":총자산 숫자|null,
+const READ_SYS = `너는 한국 증권사 앱의 잔고 화면 캡처, 거래 내역 화면, 체결 알림 문자·카톡 글을 읽어 JSON으로 바꾼다. 먼저 무슨 자료인지 가른다:
+- "holdings": 지금 들고 있는 종목 전체가 보이는 잔고·보유 화면 → 그 계좌를 통째로 바꿀 자료
+- "trades": 거래 내역·체결 문자처럼 사고판 기록 → 지금 보유에 더하고 뺄 자료
+- "none": 둘 다 아님
+스키마: {"kind":"holdings"|"trades"|"none","currency":"KRW"|"USD"|null,"asof":"YYYY-MM-DD"|null,"total":총자산 숫자|null,
 "holdings":[{"name":"종목명","ticker":"미국은 티커, 국내는 6자리 코드, 모르면 null","quantity":숫자|null,"avgPrice":숫자|null,"price":숫자|null,"value":평가금액|null,"weightPct":비중%|null,"currency":"KRW"|"USD"|null}],
+"trades":[{"side":"buy"|"sell","name":"종목명","ticker":"티커·코드|null","qty":체결 수량,"price":체결 단가|null,"currency":"KRW"|"USD"|null,"date":"YYYY-MM-DD"|null}],
 "cash":[{"currency":"KRW"|"USD","amount":숫자|null,"weightPct":숫자|null}],
 "notes":"확실하지 않았던 것 한 줄"|null,"confidence":0~1}
-규칙: 숫자는 쉼표·통화 기호 없이. 지금 들고 있는 종목만 holdings에(주문·체결 내역, 관심 종목, 합계 줄은 뺀다). currency는 그 줄의 평균단가·현재가·평가금액이 화면에 적힌 통화다(미국 주식이라도 화면이 원화로 보여 주면 KRW). 비중만 보이면 weightPct만. 예수금·현금·KRW·USD 줄은 cash. 계좌번호·주민번호·이름 같은 개인정보는 절대 출력하지 않는다. 여러 장에 같은 종목이 겹치면 한 번만. 확실하지 않은 값은 null로 두고 confidence를 낮춘다.`;
+규칙: 숫자는 쉼표·통화 기호 없이. holdings에는 지금 들고 있는 종목만(주문 대기·관심 종목·합계 줄은 뺀다), trades에는 체결된 것만(미체결·취소·정정 주문은 뺀다, 같은 종목 여러 번 체결은 줄마다). currency는 그 줄 숫자가 적힌 통화(미국 주식이라도 원화로 보여 주면 KRW). 비중만 보이면 weightPct만. 예수금·현금 줄은 cash(거래 글에 예수금 잔액이 있으면 그것도). 계좌번호·주민번호·이름·전화번호 같은 개인정보는 절대 출력하지 않는다. 확실하지 않은 값은 null로 두고 confidence를 낮춘다. 결과는 answer 도구로 낸다.`;
 const num = (s) => { if (s == null) return null; if (typeof s === 'number') return s; let t = String(s).trim(); const neg = /^\(.*\)$/.test(t) || /^[-−]/.test(t); t = t.replace(/[^\d.]/g, ''); if (!t) return null; const v = parseFloat(t); return isFinite(v) ? (neg ? -v : v) : null; };
 function imgB64(f) {
   return new Promise((res, rej) => {
@@ -254,13 +304,13 @@ function imgB64(f) {
     img.onerror = () => { URL.revokeObjectURL(img.src); rej(new Error(`${f.name}: 그림을 열지 못했어요`)); }; img.src = URL.createObjectURL(f);
   });
 }
-let upTo = null, files = [], readNo = 0;
-async function readShots(fs, onStep) {
-  if (!settings().apiKey) throw Object.assign(new Error('캡처는 Claude가 읽어요. API 키를 먼저 넣어 주세요(Seok\'s Stock 설정과 같은 키).'), { needKey: true });
+let upTo = null, files = [], readNo = 0, msgText = '';
+async function readShots(fs, onStep, text = '') {
+  if (!settings().apiKey) throw Object.assign(new Error('캡처·글은 Claude가 읽어요. API 키를 먼저 넣어 주세요(Seok\'s Stock 설정과 같은 키).'), { needKey: true });
   const R = await roles(), imgs = [];
   for (const f of fs) imgs.push(await imgB64(f)); /* 한 장씩 — 휴대폰 메모리 */
-  onStep(`${R.judge}가 캡처 ${imgs.length}장을 읽는 중…`);
-  const content = [...imgs.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } })), { type: 'text', text: `오늘은 ${today()}. 이 캡처 ${imgs.length}장은 한 계좌의 잔고다. 보유를 읽어 줘.` }];
+  onStep(`${R.judge}가 ${imgs.length ? `캡처 ${imgs.length}장` : ''}${imgs.length && text ? '과 ' : ''}${text ? '붙여 넣은 글' : ''}을 읽는 중…`);
+  const content = [...imgs.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.type, data: im.data } })), { type: 'text', text: `오늘은 ${today()}. 아래는 한 계좌의 자료다(캡처 ${imgs.length}장${text ? ' + 붙여 넣은 글' : ''}). 잔고 화면이면 holdings, 거래 내역·체결 메시지면 trades로 읽어 줘.${text ? `\n--- 붙여 넣은 글 ---\n${text.slice(0, 12000)}` : ''}` }];
   const { out, model } = await callClaude({ model: R.judge, system: READ_SYS, content, maxTokens: 8000 });
   return { ...out, model };
 }
@@ -287,12 +337,13 @@ function renderUpload() {
   if (upTo == null && scope !== 'all') upTo = scope;
   if (upTo && upTo !== '__new' && !accOf(upTo)) upTo = null;
   if (!upTo) upTo = D.accounts[0]?.id || '__new';
-  main.innerHTML = `<h1>캡처 올리기</h1><p class="sub">잔고 화면을 올리면 그 계좌 보유를 캡처대로 통째로 바꿔요. 읽은 것을 먼저 보여 주니 고친 뒤 ‘반영’을 누르면 돼요.</p>
+  main.innerHTML = `<h1>올리기</h1><p class="sub">세 가지 다 돼요 — <b>잔고 캡처</b>는 그 계좌를 캡처대로 통째로, <b>거래 내역·체결 문자</b>는 지금 보유에 더하고 빼요. 읽은 것을 먼저 보여 주니 고친 뒤 ‘반영’을 누르면 장부에 들어가요.</p>
   <section class="card" style="margin-top:14px">
     <div class="row" id="accPick" role="group" aria-label="어느 계좌">${D.accounts.map((a) => `<button type="button" class="chip" data-up="${esc(a.id)}" aria-pressed="${upTo === a.id}">${esc(a.name)}</button>`).join('')}<button type="button" class="chip add" data-up="__new" aria-pressed="${upTo === '__new'}">＋ 새 계좌</button></div>
     <div id="newBox"></div>
     <label class="drop" id="drop" tabindex="0" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0l-4 4m4-4l4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>눌러서 고르기 · 끌어다 놓기 · 붙여 넣기</b><span class="sub">같은 계좌 화면이면 여러 장 한 번에</span><input type="file" id="file" multiple accept="image/*" hidden></label>
     <div id="picked" class="row" style="margin-top:10px"></div>
+    <label class="f" style="margin-top:10px">또는 글 붙여넣기 — 체결 문자·카톡·거래 내역<textarea id="msg" rows="4" placeholder="[체결] 매수 AAA 10주 @123.45 …">${esc(msgText)}</textarea></label>
     <div class="row" style="margin-top:12px"><button class="btn gold" id="readBtn" type="button">읽기</button><span class="cap" id="step" role="status"></span></div>
     ${settings().apiKey ? '' : keyBox()}
     <p class="cap">캡처 원본은 저장하지 않아요. 읽은 종목·수량만 계정 금고(암호화)에 남고, 계좌번호·이름은 읽지 않아요.</p></section><div id="preview"></div>`;
@@ -310,18 +361,21 @@ function renderUpload() {
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('on'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('on'); }));
   drop.addEventListener('drop', (e) => pick(e.dataTransfer.files));
-  document.onpaste = (e) => { if (tab !== 'upload') return; const im = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/')); if (im.length) { pick(im.map((f, i) => new File([f], `붙여 넣은 그림 ${files.length + i + 1}.png`, { type: f.type }))); toast('붙여 넣은 그림을 담았어요'); } };
+  document.onpaste = (e) => { if (tab !== 'upload' || e.target?.id === 'msg') return; const im = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/')); if (im.length) { pick(im.map((f, i) => new File([f], `붙여 넣은 그림 ${files.length + i + 1}.png`, { type: f.type }))); toast('붙여 넣은 그림을 담았어요'); } };
   bindKeyBox();
   $('#readBtn').onclick = async () => {
     if (upTo === '__new') { toast('계좌를 먼저 만들어 주세요'); return; }
-    if (!files.length) { toast('캡처를 먼저 골라 주세요'); return; }
-    const btn = $('#readBtn'), step = $('#step'), t0 = Date.now(), target = upTo, shots = files.slice(); reset(); const no = readNo, live = () => no === readNo && step.isConnected; btn.disabled = true; let base = '그림을 준비하는 중…';
+    msgText = $('#msg').value.trim();
+    if (!files.length && !msgText) { toast('캡처를 고르거나 글을 붙여 넣어 주세요'); return; }
+    const btn = $('#readBtn'), step = $('#step'), t0 = Date.now(), target = upTo, shots = files.slice(), said = msgText; reset(); const no = readNo, live = () => no === readNo && step.isConnected; btn.disabled = true; let base = '그림을 준비하는 중…';
     const tick = setInterval(() => { step.textContent = `${base} ${Math.round((Date.now() - t0) / 1000)}초`; }, 500);
     try {
       await ensureKrAll();
-      const p = await readShots(shots, (s) => { base = s; });
+      const p = await readShots(shots, (s) => { base = s; }, said);
       if (!live()) { toast('읽는 사이 계좌나 그림이 바뀌어 읽은 것을 버렸어요 — 다시 읽기를 눌러 주세요'); return; }
-      draft = { ...buildDraft(p, accOf(target)), acc: target };
+      if (p.kind === 'none') { $('#preview').innerHTML = `<p class="note warn" style="margin-top:12px">잔고도 거래 기록도 아닌 것 같아요${p.notes ? ` — ${esc(p.notes)}` : ''}. 다른 화면이나 글로 다시 해 주세요.</p>`; return; }
+      if (p.kind === 'trades' || (!(p.holdings || []).length && (p.trades || []).length)) { draft = { ...buildTrades(p, accOf(target)), acc: target, src: shots.length ? 'trades' : 'message', said }; renderTrades(); return; }
+      draft = { ...buildDraft(p, accOf(target)), acc: target, said };
       if (!draft.rows.length && draft.cash.KRW == null && draft.cash.USD == null) { draft = null; $('#preview').innerHTML = '<div class="note warn" style="margin-top:12px">보유 종목을 찾지 못했어요. 종목과 수량이 보이는 잔고 화면으로 다시 해 주세요.<br><button class="btn small" type="button" id="emptyBtn" style="margin-top:8px">다 팔아서 정말 빈 계좌예요 — 비우기</button></div>'; $('#emptyBtn').onclick = () => { D = loadD(); const a = accOf(target); if (!a) return; a.holdings = []; a.cash = {}; a.shotAt = new Date().toISOString(); saveD(); files = []; upTo = null; setScope(a.id); go('account'); toast('계좌를 비웠어요'); }; return; }
       renderPreview();
     } catch (e) { if (live() && $('#preview')) { $('#preview').innerHTML = `<p class="note warn" style="margin-top:12px">${esc(e.message)}</p>${e.needKey && !$('#keyBox') ? keyBox() : ''}`; bindKeyBox(); } }
@@ -373,33 +427,130 @@ function applyDraft() {
   }
   const cash = {}; if (d.cash.KRW) cash.KRW = Math.round(d.cash.KRW); if (d.cash.USD) cash.USD = +d.cash.USD.toFixed(2);
   if (!m.size && !cash.KRW && !cash.USD) { toast('수량이 들어간 종목이 없어요'); return; }
+  if (a.server && [...m.keys()].some((k) => k.startsWith('X_'))) { toast('장부에는 종목을 찾은 줄만 들어가요 — 빨간 줄에서 종목을 골라 주세요'); $('tr.bad')?.scrollIntoView({ block: 'center' }); return; }
   a.holdings = [...m.values()]; a.cash = cash; a.shotAt = new Date().toISOString();
-  saveD(); draft = null; files = []; upTo = null; setScope(a.id);
+  saveD(); const said = d.said || ''; draft = null; files = []; upTo = null; msgText = ''; setScope(a.id);
   const j = D.judgments[a.id]?.[0], same = j && j.fp === fpOf(a.id);
   go('account');
+  if (a.server) { sendBook({ account: a.id, kind: 'replace', source: 'capture', note: said.slice(0, 200), rows: a.holdings.map((h) => ({ ticker: h.key, name: h.name, qty: h.qty, avg: h.avg, cur: h.cur })), cash }); toast('반영했어요 — 장부에 보내는 중'); return; }
   (async () => { if (pricing) await pricing; await refreshPrices(); })().catch(() => {}).then(() => { if (tab === 'account' && scope === a.id) drawLive(); return Promise.race([serverLink().catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]); }).then(() => { if (!same && settings().apiKey && a.holdings.length) startJudge(a.id); });
   toast(!a.holdings.length || !settings().apiKey ? '반영했어요' : same ? '반영했어요 — 보유가 그대로라 지난 판단을 그대로 보여 드려요' : '반영했어요 — 판단을 시작해요');
 }
 
-// ------------------------------------------------------------------ 백테스트(Stock 전략 실험실 그대로)
-function btState(sc) {
+// ------------------------------------------------------------------ 거래 내역·체결 메시지(더하고 빼기) — 2판
+function buildTrades(p, a) {
+  const n = (x) => (typeof x === 'number' ? x : num(x));
+  const rows = (p.trades || []).map((t) => { const key = resolveKey(t.name, t.ticker), it = key ? infoOf(key) : null; return { side: /sell|매도/i.test(t.side) ? 'sell' : 'buy', name: t.name || t.ticker || '', key, qty: n(t.qty) || 0, price: n(t.price), cur: it?.cur || t.currency || p.currency || a?.cur || 'KRW', date: t.date || null }; });
+  const cash = {}; for (const c of p.cash || []) { const x = n(c.amount); if (x != null) cash[c.currency === 'USD' ? 'USD' : 'KRW'] = x; }
+  return { kind: 'delta', trades: rows, cash, notes: p.notes || null, conf: p.confidence ?? 1, model: p.model };
+}
+function renderTrades() {
+  const d = draft, a = accOf(d.acc);
+  $('#preview').innerHTML = `<section class="card" style="margin-top:16px"><div class="spread"><h2>읽은 거래 — ${esc(a?.name || '')}</h2><span class="cap">${esc(d.model || '')}${d.conf < 0.8 ? ` · 확신 ${(d.conf * 100).toFixed(0)}%` : ''}</span></div>
+    ${d.notes ? `<p class="note">${esc(d.notes)}</p>` : ''}
+    <div class="scroll"><table class="stack edit"><thead><tr><th>구분</th><th>종목</th><th class="r">수량</th><th class="r">단가</th><th>날짜</th><th></th></tr></thead><tbody>
+    ${d.trades.map((t, i) => `<tr data-row="${i}" class="${t.key ? '' : 'bad'}"><td><select data-ts="${i}" aria-label="사기·팔기"><option value="buy" ${t.side === 'buy' ? 'selected' : ''}>삼</option><option value="sell" ${t.side === 'sell' ? 'selected' : ''}>팖</option></select></td><td><input data-tk="${i}" value="${esc(t.key || '')}" placeholder="${esc(t.name)}" size="10" aria-label="${esc(t.name)} 종목"><br><span class="cap">${esc(t.key ? infoOf(t.key)?.n || t.name : `${t.name} — 못 찾음`)}</span></td><td class="r"><input data-tq="${i}" value="${t.qty || ''}" inputmode="decimal" size="7" aria-label="수량"></td><td class="r"><input data-tp="${i}" value="${t.price ?? ''}" inputmode="decimal" size="8" aria-label="단가"> <span class="cap">${t.cur === 'USD' ? '$' : '원'}</span></td><td class="num cap">${esc(t.date || '')}</td><td><button class="btn small" type="button" data-tx="${i}">빼기</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="cap">반영하면 지금 보유에 더하고 빼요 — 산 것은 평균단가를 이동평균으로 다시 계산하고, 다 판 종목은 지워요.</p>
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="applyBtn" type="button">반영</button><button class="btn" id="cancelBtn" type="button">버리기</button></div></section>`;
+  const T = d.trades;
+  $$('[data-ts]').forEach((x) => x.onchange = () => { T[+x.dataset.ts].side = x.value; });
+  $$('[data-tk]').forEach((x) => x.onchange = () => { const q = x.value.trim(), u = q.toUpperCase(), k = infoOf(u) ? u : infoOf(q) ? q : resolveKey(q, null); const t = T[+x.dataset.tk]; t.key = k; if (k) { t.cur = infoOf(k)?.cur || t.cur; x.value = k; } renderTrades(); });
+  $$('[data-tq]').forEach((x) => x.oninput = () => { T[+x.dataset.tq].qty = num(x.value) || 0; });
+  $$('[data-tp]').forEach((x) => x.oninput = () => { T[+x.dataset.tp].price = num(x.value); });
+  $$('[data-tx]').forEach((b) => b.onclick = () => { T.splice(+b.dataset.tx, 1); renderTrades(); });
+  $('#cancelBtn').onclick = () => { draft = null; $('#preview').innerHTML = ''; };
+  $('#applyBtn').onclick = applyTrades;
+}
+/* 서버 book.py apply_op(delta)와 같은 규칙 — 화면이 곧바로 새 보유를 보게 */
+function tradesLocal(a, trades) {
+  const rows = (a.holdings || []).map((h) => ({ ...h })), idx = new Map(rows.map((h) => [h.key, h]));
+  for (const t of trades) {
+    let r = idx.get(t.key);
+    if (t.side === 'buy') {
+      if (!r) { r = { key: t.key, name: infoOf(t.key)?.n || t.name, qty: 0, avg: null, cur: t.cur }; rows.push(r); idx.set(t.key, r); }
+      const q0 = +r.qty || 0; if (t.price != null) r.avg = r.avg != null && q0 > 0 ? (r.avg * q0 + t.price * t.qty) / (q0 + t.qty) : t.price; r.qty = q0 + t.qty;
+    } else if (r) r.qty = Math.max(0, (+r.qty || 0) - t.qty);
+  }
+  return rows.filter((h) => h.qty > 1e-9);
+}
+function applyTrades() {
+  const d = draft; if (!d) return;
+  const T = d.trades.filter((t) => t.qty > 0);
+  if (!T.length) { toast('수량이 들어간 거래가 없어요'); return; }
+  if (T.some((t) => !t.key)) { toast('종목을 못 찾은 줄이 있어요 — 종목을 넣거나 빼 주세요'); return; }
+  D = loadD(); const a = accOf(d.acc); if (!a) { toast('계좌를 찾지 못했어요'); return; }
+  a.holdings = tradesLocal(a, T); if (Object.keys(d.cash || {}).length) a.cash = { ...(a.cash || {}), ...d.cash }; a.shotAt = new Date().toISOString();
+  if (a.holdings.length > 8) toast(`${a.holdings.length}종목 — 계좌당 8종목을 넘었어요(판단이 빼기를 제안해요)`);
+  saveD(); const said = d.said || ''; draft = null; files = []; upTo = null; msgText = ''; setScope(a.id); go('account');
+  if (a.server) { sendBook({ account: a.id, kind: 'delta', source: d.src || 'trades', note: said.slice(0, 200), trades: T.map((t) => ({ side: t.side, ticker: t.key, name: t.name, qty: t.qty, price: t.price, cur: t.cur, date: t.date })), ...(Object.keys(d.cash || {}).length ? { cash: d.cash } : {}) }); toast('반영했어요 — 장부에 보내는 중'); }
+  else toast('반영했어요(이 기기만 — 장부 계좌가 아니에요)');
+}
+
+// ------------------------------------------------------------------ 장부와 맞추기 — 2판
+async function syncBook() {
+  const b = await getBook(); if (!b) return false;
+  D = loadD();
+  const accs = accountsFromBook(b) || [];
+  const local = D.accounts.filter((x) => !x.server && hasAny(x));
+  if (local.length && !D.localOld) D.localOld = local;
+  const curOf = Object.fromEntries(D.accounts.filter((x) => x.server).map((x) => [x.id, x.cur]));
+  for (const x of accs) if (curOf[x.id]) x.cur = curOf[x.id]; /* 원화·달러 보기는 이 기기 선택 */
+  if (accs.length || !local.length) D.accounts = accs;
+  saveD(); fixScope();
+  return true;
+}
+async function sendBook(body) {
+  try {
+    const r = await postBook(body);
+    if ((r.warnings || []).length) toast(r.warnings.join(' · '));
+    else toast(r.changed ? '장부에 넣었어요 — 보유가 바뀌어 판단 요청이 올라가요(10분 뒤)' : '장부에 넣었어요 — 보유(종목·수량)는 그대로예요');
+  } catch (e) {
+    if (e.status === 400) { toast(`장부가 받지 않았어요 — ${e.message}`); return; }
+    D = loadD(); D.outbox = [...(D.outbox || []), { at: new Date().toISOString(), body }]; saveD();
+    toast('장부에 못 보냄 — 이 기기에 두고 다음에 다시 보내요');
+  }
+  await syncBook().catch(() => {});
+  if (tab === 'account') renderAccount();
+}
+/* 장부에 못 보낸 것·이 기기에만 있던 계좌 — 계좌 탭 맨 위 한 줄 */
+function pendingNote() {
+  const n = (D.outbox || []).length, old = (D.localOld || []).filter(hasAny);
+  return `${n ? `<p class="note warn">장부에 못 보낸 것 ${n}건 <button type="button" class="btn small" id="resend">다시 보내기</button></p>` : ''}${BOOK.on && old.length ? `<p class="note">이 기기에만 있던 계좌 ${old.length}개(1판) <button type="button" class="btn small" id="upOld">장부로 올리기</button> <button type="button" class="btn small" id="dropOld">안 올림</button></p>` : ''}`;
+}
+function bindPending() {
+  if ($('#resend')) $('#resend').onclick = async () => { const k = await flushOutbox(D, saveD); toast(k ? `${k}건 보냈어요` : '아직 장부에 닿지 않아요'); await syncBook(); renderAccount(); };
+  if ($('#dropOld')) $('#dropOld').onclick = () => { D.localOld = []; saveD(); renderAccount(); };
+  if ($('#upOld')) $('#upOld').onclick = async (e) => {
+    e.currentTarget.disabled = true; let ok = 0;
+    for (const x of (D.localOld || []).filter(hasAny)) {
+      try {
+        const r = await postBook({ op: 'account', name: x.name, cur: x.cur });
+        const rows = (x.holdings || []).filter((h) => !String(h.key).startsWith('X_')).map((h) => ({ ticker: h.key, name: h.name, qty: h.qty, avg: h.avg, cur: h.cur }));
+        await postBook({ account: r.account.id, kind: 'replace', source: 'capture', note: '1판 이 기기 계좌를 장부로', rows, cash: x.cash || {} });
+        ok++;
+      } catch (err) { toast(`${x.name}: ${err.message}`); }
+    }
+    D = loadD(); D.localOld = []; saveD(); await syncBook(); renderAccount(); toast(`계좌 ${ok}개를 장부로 올렸어요`);
+  };
+}
+
+// ------------------------------------------------------------------ 백테스트(2판 — 앱 안에서 Stock 엔진을 직접, iframe 없음)
+function btMine(sc) {
   const { v } = view(sc), cur = toBacktestAssets(mergeByKey(v.rows));
   if (!cur.assets.length) return { err: '시세가 있는 보유가 없어요' };
-  return { skipped: cur.skipped, state: { period: { preset: 'max', start: null, end: null }, currency: 'KRW', initial: 10000000, flow: { type: 'none', amount: 0, freq: 'M', pct: 4, growth: 0 }, reinvest: true, feeBp: settings().feeBp ?? 10, benchmark: 'QQQ',
-    portfolios: [{ name: '지금 포트', kind: 'static', assets: cur.assets.slice(0, 20), rank: null, rebalance: 'band', band: { abs: 3, rel: 0, cap: 0 } }] } };
+  return { assets: cur.assets.slice(0, 20), skipped: cur.skipped };
 }
 function renderBacktest() {
   fixScope();
-  if (scope !== 'all' && !hasAny(accOf(scope) || {})) scope = D.accounts.filter(hasAny).length === 1 ? D.accounts.find(hasAny).id : 'all';
-  const some = D.accounts.some(hasAny), fill = btFill; btFill = null;
-  const label = () => (scope === 'all' ? '모아보기' : accOf(scope)?.name || '');
-  const put = (sc) => { const b = btState(sc); if (b.err) { toast(b.err); return false; } if (b.skipped.length) toast(`시세가 없어 뺀 종목 ${b.skipped.length}개`); sessionStorage.setItem('ss.pendingBt', JSON.stringify(b.state)); return true; };
-  if (fill && some) put(fill);
-  main.innerHTML = `<div class="spread"><div><h1>백테스트</h1><p class="sub">지금 비중을 과거 시세로 돌려 수익과 가장 깊은 낙폭(MDD)을 봐요.</p></div></div>
-    ${some ? `<div class="row" style="margin:8px 0 12px">${D.accounts.length > 1 ? `<button type="button" class="chip" data-bs="all" aria-pressed="${scope === 'all'}">모아보기</button>` : ''}${D.accounts.filter(hasAny).map((a) => `<button type="button" class="chip" data-bs="${esc(a.id)}" aria-pressed="${scope === a.id}">${esc(a.name)}</button>`).join('')}<button class="btn gold" id="btMine" type="button">내 포트로 시험(${esc(label())})</button></div>` : ''}
-    <iframe class="lab" id="lab" src="/stock/?only=bt#backtest" title="백테스트"></iframe>`;
-  $$('[data-bs]').forEach((b) => b.onclick = () => { setScope(b.dataset.bs); $$('[data-bs]').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('#btMine').textContent = `내 포트로 시험(${label()})`; });
-  if ($('#btMine')) $('#btMine').onclick = () => { if (!put(scope)) return; const f = $('#lab'); try { f.contentWindow.location.hash = '#backtest'; f.contentWindow.dispatchEvent(new Event('bt:pending')); } catch { f.src = '/stock/?only=bt#backtest'; } toast('실험실에 넣었어요 — 결과가 아래에 나와요'); };
+  const some = D.accounts.filter(hasAny);
+  if (!some.length) { main.innerHTML = '<h1>백테스트</h1><p class="sub">계좌에 보유가 들어오면 그 비중으로 돌려 볼 수 있어요.</p>'; return; }
+  let cur = btFill || scope; btFill = null;
+  if (cur !== 'all' && !hasAny(accOf(cur) || {})) cur = some.length === 1 ? some[0].id : 'all';
+  const scopes = [...(some.length > 1 ? [{ id: 'all', name: '모아보기' }] : []), ...some.map((a) => ({ id: a.id, name: a.name }))];
+  if (cur === 'all' && some.length === 1) cur = some[0].id;
+  const extra = btAlt; btAlt = null;
+  renderBacktestIn(main, { scopes, current: cur, mineOf: btMine, extra, toast });
 }
 
 // ------------------------------------------------------------------ 판단(보유가 바뀔 때만 API)
@@ -470,13 +621,21 @@ function redrawJudge(sc, err = null) { if (tab === 'account' && scope === sc && 
 function drawJudge(sc, err = null) {
   const box = $('#judge'); if (!box) return;
   const list = D.judgments[sc] || [], j = list[0], fp = fpOf(sc), changed = j && j.fp !== fp, J = JOBS[sc];
-  box.innerHTML = `<section class="card judge" style="margin-top:16px"><div class="spread"><h2>${sc === 'all' ? '모든 계좌를 합친 판단' : '이 계좌 판단'}</h2><div class="row">${J ? '' : `<button class="btn ${!j || changed ? 'gold' : 'small'}" type="button" id="jBtn">${j ? '다시 판단 받기' : '판단 받기'}</button>`}</div></div>
+  /* 2판: 기본은 장부 판단(전략실·B 구독 Claude — 보유가 바뀌면 서버가 판단 요청을 올림). 앱 API 판단은 '지금 바로(API)' 하나만 */
+  const a = accOf(sc), entry = BOOK.data?.judgments?.[sc === 'all' ? 'all' : sc] || null;
+  const nameOf = (k) => D.accounts.flatMap((x) => x.holdings || []).find((h) => h.key === k)?.name || infoOf(k)?.n || k;
+  const trig = (BOOK.data?.triggers || []).filter((t) => sc === 'all' || !t.account || t.account === sc);
+  const server = BOOK.data ? judgeCard(entry, { fpNow: a?.server ? a.fp : '', nameOf, title: sc === 'all' ? '자산관리사 종합 판단' : '이 계좌 판단', triggers: trig, acks: BOOK.data.acks || {} }) : '';
+  const api = `<section class="card judge" style="margin-top:12px"><div class="spread"><h2 style="font-size:17px">${BOOK.data ? '지금 바로(API) 판단' : sc === 'all' ? '모든 계좌를 합친 판단' : '이 계좌 판단'}</h2><div class="row">${J ? '' : `<button class="btn ${BOOK.data ? 'small' : !j || changed ? 'gold' : 'small'}" type="button" id="jBtn">${BOOK.data ? '지금 바로(API)' : j ? '다시 판단 받기' : '판단 받기'}</button>`}</div></div>
+    ${BOOK.data ? '<p class="cap" style="margin:0">급할 때만 — 이 기기의 Claude API 키로 바로 판단해요. 기본 판단은 위 장부 판단이에요.</p>' : ''}
     ${J ? `<p class="note" role="status"><span id="jStep" data-sc="${esc(sc)}">${esc(J.base)}</span><br><span class="cap">보통 1~4분 걸려요. 이 화면을 켜 둔 채로 기다려 주세요(다른 탭은 봐도 돼요).</span></p>` : ''}
     ${err ? `<p class="note warn">${esc(err)}</p>` : ''}
-    ${changed && !J ? '<p class="note warn">보유가 바뀌었어요 — 아래는 바뀌기 전 판단이에요. 다시 판단 받기를 눌러 주세요.</p>' : ''}
+    ${changed && !J ? '<p class="note warn">보유가 바뀌었어요 — 아래는 바뀌기 전 판단이에요.</p>' : ''}
     ${settings().apiKey ? '' : keyBox()}
-    ${j ? judgeHtml(j) : J ? '' : `<p class="sub">아직 판단이 없어요. 비중만 보내고 금액은 보내지 않아요.</p>`}
-    ${list.length > 1 ? `<details style="margin-top:12px"><summary>지난 판단 ${list.length - 1}개</summary>${list.slice(1).map((x) => `<details class="old"><summary><b class="num">${esc(fmtAt(x.at, 2).slice(0, 14))}</b> <span class="pill ${vCls(x.out?.verdict)}">${esc(x.out?.verdict || '')}</span> ${esc(x.out?.headline || '')}</summary>${judgeHtml(x)}</details>`).join('')}</details>` : ''}</section>`;
+    ${j ? (BOOK.data ? `<details><summary>마지막 API 판단 ${esc(fmtAt(j.at, 5))}</summary>${judgeHtml(j)}</details>` : judgeHtml(j)) : J ? '' : `<p class="sub">아직 API 판단이 없어요. 비중만 보내고 금액은 보내지 않아요.</p>`}
+    ${list.length > 1 ? `<details style="margin-top:12px"><summary>지난 API 판단 ${list.length - 1}개</summary>${list.slice(1).map((x) => `<details class="old"><summary><b class="num">${esc(fmtAt(x.at, 2).slice(0, 14))}</b> <span class="pill ${vCls(x.out?.verdict)}">${esc(x.out?.verdict || '')}</span> ${esc(x.out?.headline || '')}</summary>${judgeHtml(x)}</details>`).join('')}</details>` : ''}</section>`;
+  box.innerHTML = server + api;
+  if (BOOK.data) bindJudgeCard(box, entry, (weights, name) => { btAlt = { name, weights }; btFill = sc; go('backtest'); }, () => { BOOK.data.acks = { ...(BOOK.data.acks || {}) }; toast('봤음 — 다시 알리지 않아요'); });
   if ($('#jBtn')) $('#jBtn').onclick = () => startJudge(sc);
   bindKeyBox();
 }
@@ -499,7 +658,7 @@ const LOGIN_HTML = `<section class="card login"><h1>석스 자산관리사</h1><
     <p class="note warn" id="lerr" hidden></p><div class="row" style="margin-top:12px"><button class="btn gold" type="submit">들어가기</button></div><p class="cap">이 기기에서 한 번 들어가면 로그아웃하기 전까지 기억해요.</p></form></section>`;
 function renderLogin() {
   document.body.classList.add('locked');
-  if (!$('#lf')) main.innerHTML = LOGIN_HTML; // index.html이 먼저 그려 둔 칸이면 친 글자를 지우지 않는다
+  if (!$('#lf')) main.innerHTML = LOGIN_HTML; /* index.html이 먼저 그려 둔 칸이면 친 글자를 지우지 않는다 */
   const f = $('#lf');
   const submit = async () => {
     const b = f.querySelector('button'); b.disabled = true; b.textContent = '여는 중…';
@@ -508,7 +667,7 @@ function renderLogin() {
     start();
   };
   f.onsubmit = (e) => { e.preventDefault(); submit(); };
-  if (window.__wealthPending) { window.__wealthPending = false; submit(); } // 모듈이 오기 전에 누른 '들어가기'
+  if (window.__wealthPending) { window.__wealthPending = false; submit(); } /* 모듈이 오기 전에 누른 '들어가기' */
 }
 function go(t) { if (location.hash === `#${t}`) show(t); else location.hash = `#${t}`; }
 async function show(t) {
@@ -516,9 +675,12 @@ async function show(t) {
   tab = TABS.includes(t) ? t : 'account';
   $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
   D = loadD();
-  try { ({ account: renderAccount, upload: renderUpload, backtest: renderBacktest })[tab](); }
+  try { ({ account: renderAccount, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 그리다 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
+}
+function renderHistory() {
+  main.innerHTML = `<h1>바뀐 기록</h1><p class="sub">언제·어느 계좌에서·무엇이 몇 주에서 몇 주로·어디서(캡처·거래 내역·메시지·채팅) 바뀌었는지 — 장부에 쌓인 그대로예요.</p>${BOOK.data ? historyHtml(BOOK.data.changes, accName) : `<p class="note warn">장부에 닿지 않았어요(${esc(BOOK.err || '')}) — 실적 레이더에서 비밀번호로 이 기기 잠금을 한 번 풀면 보여요.</p>`}`;
 }
 function applyMask() { const on = !!settings().hideAmounts; document.body.classList.toggle('mask', on); $('#hideBtn').setAttribute('aria-pressed', on); }
 // --- 서버와 주고받기(12/9 — 석스님 12/8 20:06 "비중은 그냥 서버로 넘겨도 되"): 모아보기 한 묶음의 비중(종목→%)만. 금액·수량·계좌 이름은 보내지 않고 서버도 거절한다.
@@ -557,9 +719,14 @@ async function boot() {
   $$('.tabs button').forEach((b) => b.onclick = () => go(b.dataset.tab));
   window.onhashchange = () => show(location.hash.slice(1));
   await show(location.hash.slice(1) || 'account');
+  /* 2판: 장부 먼저(못 보낸 것 보내고 → 받아서 다시 그림), 그다음 시세 */
+  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) show(tab); })();
   refreshPrices().catch(() => {}).then(() => serverLink()).catch(() => {});
-  setInterval(() => tickPrices().catch(() => {}), 3e5);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tickPrices().catch(() => {}); });
+  /* 시세: 장중(미국·국내)이면 1분마다, 장 밖이면 5분마다 — 보는 순간 가장 최근 값 */
+  let lastTick = Date.now();
+  setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 6e4);
+  setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && tab === 'account' && !$('#renF') && !$('#addF')) { const y = scrollY; renderAccount(); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
 const PRE = {
@@ -578,7 +745,7 @@ async function start() {
 }
 (async () => {
   const hasSess = (() => { try { return !!(sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess')); } catch { return false; } })();
-  if (!hasSess) { renderLogin(); return; } // 저장된 로그인이 없으면 바로 로그인 칸
+  if (!hasSess) { renderLogin(); return; } /* 저장된 로그인이 없으면 바로 로그인 칸 */
   main.innerHTML = '<p class="loading">금고를 여는 중… (계정 저장소와 맞추는 데 몇 초 걸릴 수 있어요)</p>';
   const u = await restoreSession().catch(() => null);
   if (!u) { renderLogin(); return; }

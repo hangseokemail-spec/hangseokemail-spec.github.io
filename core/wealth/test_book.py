@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""자산관리사 2판 장부 길 시험 — 가짜 종목(AAA·BBB…)만, 임시 폴더에서.
+
+  python3 core/wealth/test_book.py      # 모두 통과하면 '통과 N'
+① 캡처(replace) → 거울·작업 줄 → 지문 바뀜 → 판단 요청(10분 미룸) → 일감 파일 ② 체결 문자(delta) 평균단가 이동평균·전량 매도 지움
+③ 9종목째 경고 ④ 장부 옮기기(sync)·바뀐 기록·판단 읽기 ⑤ 하루 한 장(종가·배당) ⑥ 레이더 API를 띄워 쿠키 없이 401·쿠키로 GET/POST
+"""
+import datetime as dt, hashlib, hmac, json, os, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+import book as B  # noqa: E402
+
+N = 0
+
+
+def ok(cond, what):
+    global N
+    if not cond:
+        raise SystemExit(f'실패: {what}')
+    N += 1
+
+
+def post(D, body):
+    return B.apply_post(D, B.check_post(json.dumps(body).encode()))
+
+
+def t_rules(tmp):
+    D = os.path.join(tmp, 'data')
+    os.makedirs(D)
+    try:
+        post(D, {'account': 'a1', 'kind': 'replace', 'rows': []})
+        ok(False, '없는 계좌 거절')
+    except B.Reject:
+        ok(True, '없는 계좌 거절')
+    r = post(D, {'op': 'account', 'name': '가짜 계좌', 'cur': 'USD'})
+    ok(r['account']['id'] == 'a1' and r['new'], '계좌 더하기 a1')
+    ok(post(D, {'op': 'account', 'name': '가짜 계좌'})['new'] is False, '같은 이름이면 그 계좌')
+    r = post(D, {'account': 'a1', 'kind': 'replace', 'source': 'capture', 'rows': [
+        {'ticker': 'aaa', 'name': '가짜A', 'qty': 10, 'avg': 100, 'cur': 'USD'},
+        {'ticker': 'BBB', 'name': '가짜B', 'qty': 5, 'avg': 50, 'cur': 'USD'},
+        {'ticker': 'AAA', 'name': '가짜A', 'qty': 10, 'avg': 200, 'cur': 'USD'}], 'cash': {'USD': 12.5}})
+    h = {x['ticker']: x for x in r['holdings']['holdings']}
+    ok(r['changed'] and h['AAA']['qty'] == 20 and abs(h['AAA']['avg'] - 150) < 1e-9, '여러 장 같은 종목 합침·평균 가중')
+    ok(r['holdings']['cash'] == {'USD': 12.5}, '현금 받음')
+    req = os.path.join(D, 'wealth', 'in', 'judge_req', 'a1.json')
+    ok(os.path.exists(req), '지문 바뀌면 판단 요청')
+    hub = os.path.join(tmp, 'hub')
+    ok(B.letters(D, hub) == [], '10분 안이면 일감 안 만듦')
+    r2 = post(D, {'account': 'a1', 'kind': 'delta', 'source': 'message', 'note': '체결 문자', 'trades': [
+        {'side': '매수', 'ticker': 'AAA', 'qty': 20, 'price': 250, 'cur': 'USD', 'date': '2026-12-10'},
+        {'side': 'sell', 'ticker': 'BBB', 'qty': 5, 'price': 60, 'cur': 'USD'},
+        {'side': 'sell', 'ticker': 'ZZZ', 'qty': 1, 'price': 1, 'cur': 'USD'}]})
+    h = {x['ticker']: x for x in r2['holdings']['holdings']}
+    ok(h['AAA']['qty'] == 40 and abs(h['AAA']['avg'] - 200) < 1e-9, f'이동평균 (150×20+250×20)/40=200 ({h["AAA"]})')
+    ok('BBB' not in h, '전량 매도 → 지움')
+    ok(any('ZZZ' in w for w in r2['warnings']), '안 가진 종목 매도 경고')
+    ok(len(r2['change']['diff']) == 2, '바뀐 기록 전후 수량 2줄')
+    j = json.load(open(req))
+    ok(len(j['why']) == 2 and j['fp_before'] == '', '10분 안 두 번 → 요청 하나(까닭 둘)')
+    rows = [{'ticker': f'T{i}', 'qty': 1, 'avg': 1, 'cur': 'KRW'} for i in range(9)]
+    r3 = post(D, {'account': 'a1', 'kind': 'replace', 'rows': rows})
+    ok(any('8종목' in w for w in r3['warnings']), '9종목째 경고(받기는 함)')
+    ok(len(r3['holdings']['holdings']) == 9, '9종목 그대로 받음')
+    for bad in ({'account': 'a1', 'kind': 'replace', 'rows': [{'ticker': 'A A', 'qty': 1}]},
+                {'account': 'a1', 'kind': 'delta', 'trades': [{'side': 'hold', 'ticker': 'AAA', 'qty': 1}]},
+                {'account': 'x1', 'kind': 'replace', 'rows': []},
+                {'account': 'a1', 'kind': 'replace', 'rows': [{'ticker': 'AAA', 'qty': -3}]}):
+        try:
+            B.check_post(json.dumps(bad).encode())
+            ok(False, f'거절 {bad}')
+        except B.Reject:
+            ok(True, '모양 틀린 입력 거절')
+    # 10분 지난 것처럼
+    j = json.load(open(req))
+    j['last'] = (B.now() - dt.timedelta(minutes=11)).isoformat(timespec='seconds')
+    json.dump(j, open(req, 'w'))
+    made = B.letters(D, hub)
+    ok(len(made) == 1 and made[0].startswith('core/b/inbox/') and not os.path.exists(req), '10분 지나면 일감 하나')
+    txt = open(os.path.join(hub, made[0]), encoding='utf-8').read()
+    ok('AAA' not in txt and 'T0' not in txt and '가짜 계좌' not in txt and 'JUDGE.md' in txt, '일감에 종목·계좌 이름 없음')
+    return D
+
+
+def t_sync(tmp, D):
+    L = os.path.join(tmp, 'ledger')
+    db = os.path.join(L, 'wealth', 'db')
+    os.makedirs(os.path.join(L, 'wealth', 'judgments', 'a1'))
+    os.makedirs(db)
+    json.dump({'v': 1, 'accounts': []}, open(os.path.join(db, 'accounts.json'), 'w'))
+    json.dump({'at': '2026-12-10T14:00+09:00', 'headline': '가짜 판단', 'verdict': '괜찮음', 'fp': 'x'},
+              open(os.path.join(L, 'wealth', 'judgments', 'a1', '20261210-1400.json'), 'w'))
+    json.dump({'at': '2026-12-09T14:00+09:00', 'headline': '옛 판단', 'verdict': '조심'},
+              open(os.path.join(L, 'wealth', 'judgments', 'a1', '20261209-1400.json'), 'w'))
+    json.dump({'triggers': [{'id': 't1', 'state': '발동', 'target': '가짜'}, {'id': 't2', 'state': '만료'}]}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w'))
+    ok(post(D, {'op': 'ack', 'id': 't1', 'what': 'trigger'})['ack'] == 't1', '봤음 받음')
+    n, _ = B.sync(L, D)
+    ok(n == 5 and B.read_book(D)['acks'].get('t1'), '봤음이 장부 acks.jsonl로')
+    ok([t['id'] for t in B.read_book(D)['triggers']] == ['t1'], '만료 트리거는 거울에서 뺌')
+    ok(n == 5, f'작업 5건(계좌 1 + 적용 3 + 봤음 1) 장부로 ({n})')
+    hold = json.load(open(os.path.join(db, 'holdings.json')))
+    ok(len(hold['accounts']['a1']['holdings']) == 9, '장부 보유 = 거울 보유')
+    ok(len(B._jsonl(os.path.join(db, 'changes.jsonl'))) == 3, '바뀐 기록 3줄')
+    ok(not os.path.exists(os.path.join(D, 'wealth', 'in', 'book_ops.jsonl')), '작업 줄 비움')
+    b = B.read_book(D)
+    ok(b['judgments']['a1']['latest']['headline'] == '가짜 판단' and len(b['judgments']['a1']['history']) == 1, '판단 최신 + 지난 머리')
+    ok(b['pending_ops'] == 0 and b['synced_at'], '거울 다시 만듦')
+    ok(B.sync(L, D)[0] == 0, '두 번째는 할 일 없음')
+    return L
+
+
+def t_daily(tmp, L):
+    hub = os.path.join(tmp, 'hub')
+    os.makedirs(os.path.join(hub, 'stock', 'data', 'px'), exist_ok=True)
+    json.dump({'k': 'T0', 'd0': '2025-12-01', 'dd': [1, 1, 300], 'c': [10, 11, 12, 20], 'dv': [['2026-06-01', 0.5], ['2024-01-01', 9]]},
+              open(os.path.join(hub, 'stock', 'data', 'px', 'T0.json'), 'w'))
+    p, msg = B.daily(L, hub, '2026-12-10')
+    d = json.load(open(p))
+    r = d['accounts']['a1']['holdings'][0]
+    ok(r['close'] == 20 and r['div_ttm_ps'] == 0.5 and r['yield_pct'] == 2.5, f'종가·1년 배당·수익률 ({r})')
+    ok('시세 없는 종목 8개' in msg, '없는 시세는 세기만')
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def req(url, data=None, cookie=None):
+    h = {'content-type': 'application/json'}
+    if cookie:
+        h['Cookie'] = cookie
+    r = urllib.request.Request(url, data=data, headers=h, method='POST' if data is not None else 'GET')
+    try:
+        with urllib.request.urlopen(r, timeout=10) as x:
+            return x.status, json.loads(x.read().decode())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode() or '{}')
+
+
+def t_http(tmp):
+    D, st = os.path.join(tmp, 'svc'), os.path.join(tmp, 'svc_state')
+    os.makedirs(D)
+    port = free_port()
+    p = subprocess.Popen([sys.executable, os.path.join(HUB, 'core', 'radar', 'qa_api.py'), '--ledger', D, '--port', str(port), '--state', st, '--gate'],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env={**os.environ, 'ANTHROPIC_API_KEY': ''})
+    base = f'http://127.0.0.1:{port}/api'
+    try:
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(base + '/radar/health', timeout=1)
+                break
+            except Exception:
+                time.sleep(0.1)
+        c, _ = req(base + '/wealth/book')
+        ok(c == 401, f'쿠키 없이 GET book → 401 ({c})')
+        c, _ = req(base + '/wealth/book', b'{}')
+        ok(c == 401, f'쿠키 없이 POST book → 401 ({c})')
+        exp = str(int(time.time()) + 3600)
+        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
+        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        c, j = req(base + '/wealth/book', cookie=ck)
+        ok(c == 200 and j['book']['holdings']['accounts'] == {}, '빈 장부 GET')
+        c, j = req(base + '/wealth/book', json.dumps({'op': 'account', 'name': '가짜'}).encode(), cookie=ck)
+        ok(c == 200 and j['account']['id'] == 'a1', '계좌 POST')
+        c, j = req(base + '/wealth/book', json.dumps({'account': 'a1', 'kind': 'replace', 'rows': [{'ticker': 'AAA', 'qty': 3, 'avg': 1, 'cur': 'USD'}]}).encode(), cookie=ck)
+        ok(c == 200 and j['changed'], '캡처 POST → 바뀜')
+        c, j = req(base + '/wealth/book', json.dumps({'account': 'a1', 'kind': 'bogus'}).encode(), cookie=ck)
+        ok(c == 400, '틀린 kind 400')
+        c, j = req(base + '/wealth/book', cookie=ck)
+        ok(c == 200 and j['book']['pending_ops'] == 2 and j['book']['changes'][0]['account'] == 'a1', '거울에 바로 보임')
+    finally:
+        p.terminate()
+        p.wait(5)
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        D = t_rules(tmp)
+        L = t_sync(tmp, D)
+        t_daily(tmp, L)
+        t_http(tmp)
+    print(f'통과 {N}')
+
+
+if __name__ == '__main__':
+    main()

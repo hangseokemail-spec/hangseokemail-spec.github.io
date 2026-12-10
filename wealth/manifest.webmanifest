@@ -1,0 +1,14 @@
+{
+ "name": "석스 자산관리사",
+ "short_name": "자산관리사",
+ "description": "석스님 혼자 쓰는 비공개 자산관리 화면",
+ "start_url": "/wealth/",
+ "scope": "/wealth/",
+ "display": "standalone",
+ "background_color": "#0e3b2e",
+ "theme_color": "#0e3b2e",
+ "lang": "ko",
+ "icons": [
+  {"src": "/icons/wealth-cover.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+ ]
+}

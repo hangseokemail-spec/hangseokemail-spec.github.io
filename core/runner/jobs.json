@@ -8297,6 +8297,102 @@
    "note": "O-hq-점선면(12/9 B 일감 '비중 서버로 간단히', 석스님 12/8 20:06 \"비중은 그냥 서버로 넘겨도 되\"): ① 자산관리사 화면이 POST /api/wealth/weights로 보낸 비중(레이더 API가 자료 폴더 wealth/in/pending.json에 둠) → 비공개 장부 wealth/weights/latest.json·<해-W주>.json(같은 비중이면 안 씀, 전략실이 더 늦게 고친 장부는 안 덮음) ② latest.json 채점(미국 계좌·가족 전체 따로 — 반도체 3분의 1 이상·상품 하나 25% 이하·개별주 하나 20% 이하) → wealth/score.json ③ 판단 재료 wealth/feed.json(채점 문장·보유 종목 경보·논리 카드 상태·방어 단계·일정 wealth/schedule.json) → 자료 폴더로 복사해 GET /api/wealth/feed. 토큰 0, 금액 없음, 출력에 종목·비중 안 찍음. 공개 허브에는 아무 숫자도 안 씀"
   },
   {
+   "name": "wealth-book",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/book.py\" sync --ledger . --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/db"
+    ],
+    "message": "자산관리사 장부 {kst_date} {kst_hm}(서버 wealth-book — 화면 입력 옮김)"
+   },
+   "where": "server",
+   "where_why": "화면이 POST /api/wealth/book으로 낸 작업(레이더 API가 자료 폴더 wealth/in/book_ops.jsonl에 둠)을 비공개 장부로 옮기고 거울 wealth/book.json을 다시 만듦",
+   "mem_mb": 40,
+   "mem_src": "추정(JSON 몇 개)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/holdings.json",
+      "wealth/db/accounts.json",
+      "wealth/judgments/**",
+      "wealth/alerts.jsonl",
+      "wealth/scoreboard.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/book.py"
+     ]
+    }
+   ],
+   "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)"
+  },
+  {
+   "name": "wealth-judge-req",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "cmd": [
+    "python3 core/wealth/book.py letters --data /srv/seoks/state/radar-data --hub ."
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/b/inbox"
+    ],
+    "message": "자산관리사 판단 요청 일감 {kst_date} {kst_hm}(서버 wealth-judge-req — 보유 바뀜)"
+   },
+   "where": "server",
+   "where_why": "자료 폴더 wealth/in/judge_req/<계좌>.json(레이더 API가 지문이 바뀔 때 둠)을 읽어 공개 허브 core/b/inbox에 일감(보유 없이 계좌 id·지문만)",
+   "mem_mb": 20,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "12/10 B 일감 '자산관리사 2판 ①' + JUDGE.md 1절 방아쇠 1: 보유 지문이 바뀌고 마지막 변화 뒤 10분 지난 계좌마다 판단 요청 일감 한 장(10분 안 여러 번 바뀌면 한 번). 일감은 B가 JUDGE.md 3절대로 계좌 판단 → 모아보기 요청 편지를 hq로. 종목·수량·계좌 이름은 일감에 쓰지 않음. 바뀌었다 되돌아오면 일감 안 만듦"
+  },
+  {
+   "name": "wealth-daily",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "30 7 * * 2-6"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/book.py\" daily --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/db/daily"
+    ],
+    "message": "자산관리사 하루 한 장 {kst_date}(서버 wealth-daily)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 보유 + 허브 stock/data/px 종가·분배금",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "need_1201": "아니오",
+   "note": "12/10 B 일감 '자산관리사 2판 ①': 화~토 07:30 KST(미국 종가 뒤) daily/<날짜>.json — 그날 보유 + 종가 + 평가액(원래 통화, 환율 저장 안 함) + 최근 1년 주당 배당·수익률. 국내 개별주처럼 px 파일이 없는 종목은 종가 빈칸(세기만)"
+  },
+  {
    "name": "wealth-turn",
    "lane": "quick",
    "priority": 5,
