@@ -12,3 +12,9 @@
 - HANARO 두 곳은 오늘 20:10부터 '하루 늦음(홈페이지)'으로 채워져 49→51/53 예상. 첫 판에서는 앞 날이 WiseReport라 '원천 바뀜'으로 한 번 비교 빠짐, 다음 날부터 정상.
 - **RISE 두 곳은 그대로 빔**: 서버 kbam.co.kr 시간 초과 + 집 컴퓨터 보충이 12/5부터 멈춤. 대안 ① API 실행기(서버, 국내 사이트 닿음)가 riseetf.co.kr 상품 쪽을 열어 보유 API 주소를 찾고 `sources.rise_pdf`에 두 번째 주소로 넣기 ② 집 컴퓨터 예약 확인은 석스님 몫(전략실이 이미 넘김).
 - 하나로 사이트가 20:10에 이틀 묵는 날(휴일 다음 등)은 여전히 WiseReport.
+
+## 덧붙임 10:57 — 3번 RISE 두 번째 호스트(같은 일감을 함께 잡은 다른 B 세션)
+- etf-tracker main `2db3f1a`: `sources.rise_pdf`가 `RISE_HOSTS`(기본 `https://kbam.co.kr,https://www.riseetf.co.kr`) 차례로 같은 API(`/api/products/etfs/<펀드>/holdings?base_dt=`)를 20초씩 시도. 응답이 보유 JSON(`items`)이 아니면 다음 호스트, 다 안 되면 예전처럼 예외 → 집 컴퓨터 파일 → WiseReport(지금보다 나빠지지 않음). 429는 넘기지 않고 기다림. `pipeline/probe_urls.json`에 두 주소 시험 항목.
+- 시험 `pipeline/test_rise_hosts.py` 5/5(네트워크 없이). **실제 호스트 응답은 못 봄**(프록시 차단, 서버 etf-probe-sites는 꺼짐 — 켜고 끄기 안 건드림).
+- 오늘 20:10 판 판정: site_probe 0176E0·495940 줄이 'RISE N행'이면 해결, '보유 형식 아님(www.riseetf.co.kr)'이면 경로가 다른 것 → 서버에서 `probe_web.py`로 `rise_br` 페이지가 부르는 pdf·excel 주소를 찾아 새 함수로, 둘 다 시간 초과면 서버 IP가 KB에 막힌 것 → 집 컴퓨터(석스님 몫, 이미 넘김).
+- 소모: 10:54~10:59, 웹 검색 0, 도구 호출 약 22, Claude API 0달러.
