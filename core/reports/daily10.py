@@ -487,7 +487,9 @@ def main():
     day_p = os.path.join(D, f'{TODAY}.json')
     if a.check:
         d = jload(day_p, {})
-        sys.exit(0 if d.get('done') or len(d.get('picks', [])) >= a.n else 1)
+        # 12/10 두 번째 시각: 낮에 깨우기로 보충한 회차(done)가 그날 밤 21:40 정규 회차를 막지 않게 — done은 21시 뒤 회차만 인정
+        night = str(d.get('updated', ''))[11:16] >= '21:00'
+        sys.exit(0 if (d.get('done') and night) or len(d.get('picks', [])) >= a.n else 1)
     st = jload(os.path.join(D, 'state.json'), {'about': 'core/reports/daily10.py — picked(고른 것, 다시 안 고름)·pool(조건 넘은 대기열)·seen(본 것)',
                                              'picked': {}, 'pool': {}, 'seen': {}})
     for k in ('picked', 'pool', 'seen'):
@@ -627,8 +629,13 @@ def main():
     rec = save(False)   # 12/10: 드라이브 정리가 길어져 시간 초과가 나도 오늘 고른 것은 남게(카드·렌즈가 바로 따라 돎)
     print(f"저장: 오늘 {len(rec['picks'])}편 — 드라이브 정리 전")
 
+    cut = []   # 정리를 상한으로 끊었으면 표시 → tidy 'pending'으로 남김(두 번째 시각 12/10)
+
     def late():
-        return (time.time() - T_START) / 60 > TIDY_MIN
+        if (time.time() - T_START) / 60 > TIDY_MIN:
+            cut.append(1)
+            return True
+        return False
 
     # 5판 드라이브 정리 — 리포트함 바로 아래 = 앞으로 읽을 것(대기열)만
     if box is not None:
@@ -664,11 +671,12 @@ def main():
             picked_names |= {str(r.get('drive')) for r in jload(dp, {}).get('picks', []) if r.get('drive') and '/' not in str(r.get('drive'))}
         picked_names |= {str(r.get('drive')) for r in out if r.get('drive')}
         n_tidy = 0 if late() else drive.tidy_root(a.ledger, keep, picked_names, deadline=T_START + TIDY_MIN * 60)
+        late()   # tidy_root가 상한으로 멈췄으면 cut 표시
         print(f'드라이브: 탈락 {n_drop}편 · 지난 것 정리(탈락으로) {n_tidy}편 · 리포트함에 남은 대기열 {len(keep)}편')
-    for c in rejected:   # 서버 임시 원문 정리(드라이브에는 남김)
-        if not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
+    for c in rejected:   # 서버 임시 원문 정리(드라이브에는 남김) — 정리를 상한으로 끊은 회차는 못 올린 탈락본이 사라지지 않게 지우지 않음
+        if not cut and not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
             os.remove(c['path'])
-    rec = save(True)
+    rec = save(not cut)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"오늘 {len(rec['picks'])}편 · 대기열 {len(st['pool'])}편" + (f" · 리포트함 {box.n}" if box is not None else ' · 드라이브 연결 없음'))
     if len(rec['picks']) < a.n:   # 4판: 문턱을 낮추지 않는다 — 좋은 것만 1~3편

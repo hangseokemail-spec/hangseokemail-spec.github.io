@@ -256,9 +256,11 @@ def report_card_item():
         return
     ids = [r.get('id') for r in day.get('picks', []) if r.get('id')]
     cards = (raw('seoks-ledger', 'reports/cards/index.json') or {}).get('cards', {})
-    miss = [i for i in ids if i not in cards]
-    item('report_card', '리포트 카드(어제 고른 것)', '07:15', 'bad' if miss else 'ok',
-         f'{y} 고름 {len(ids)}편 · 카드 안 된 것 {len(miss)}편' + (' · 드라이브 정리 미룸' if day.get('tidy') == 'pending' else ''), None, None, sev='low', used_by='brief')
+    to_b = {x.get('id') for x in (raw('seoks-ledger', 'reports/cards/backlog.json') or {}).get('items', []) if x.get('handoff')}
+    miss = [i for i in ids if i not in cards and i not in to_b]   # card.py --check와 같은 기준(계정 B 넘김 제외)
+    nb = len([i for i in ids if i not in cards and i in to_b])
+    item('report_card', '리포트 카드(어제 고른 것)', '07:15', 'bad' if miss or len(ids) < len(day.get('picks', [])) else 'ok',
+         f'{y} 고름 {len(ids)}편 · 카드 안 된 것 {len(miss)}편' + (f' · 계정 B 대기 {nb}편' if nb else '') + (' · 드라이브 정리 미룸' if day.get('tidy') == 'pending' else ''), None, None, sev='low', used_by='brief')
 
 
 def brief_items():
