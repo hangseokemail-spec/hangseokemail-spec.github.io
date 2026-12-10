@@ -43,8 +43,8 @@ B.load = () => P = P || Promise.all([
   get('../chart/data/sectors.json').catch(() => null), get('../chart/data/market_turn.json').catch(() => null),
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
-  get('../chart/data/turn_stats.json').catch(() => null),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts}));
+  get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix}));
 // Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
 function pxSeries(f, keep = 800) {
   if (!f || !f.c || !f.dd) return null;
@@ -177,14 +177,21 @@ B.leaders = () => {
   const t = ((B.d || {}).mt || {}).turn; if (!t || !(t.leaders || []).length) return '';
   const L = t.leaders, held = L.filter(x => !x.below50), lost = L.filter(x => x.below50), n = L.length, k = held.length;
   const word = k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
-  const chip = x => { const a = axOf(x.t); return `<a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b>${NAME[x.t] ? `<small>${esc(NAME[x.t])}</small>` : ''}${a ? `<i class="ax-${a}">${AXK[a]}</i>` : ''}</a>`; };
+  // 12/10 석스님 "마이크론 11% 올랐는데 꺾임" — 판정은 하루 등락이 아니라 50일 평균과의 거리(엔진 d50 = 종가 ÷ 50일 평균 − 1, 그날 종가 포함).
+  // 버그는 아니지만 읽는 사람이 헷갈리지 않게: 칩에 그날 등락을 붙이고, 평균 아래인데 그날 +3% 넘게 오른 종목은 '반등 중'으로 표시.
+  const D1 = Object.fromEntries((((B.d || {}).cix || {}).list || []).map(r => [r.t, r.c]));
+  const chip = x => { const a = axOf(x.t), d1 = D1[x.t], reb = x.below50 && d1 >= 3;
+    return `<a href="#chart/${encodeURIComponent(x.t)}" title="${x.below50 ? '50일 평균 아래' : '50일 평균 위'}${d1 == null ? '' : ` · 그날 ${pct(d1, 1)}`}"><b>${esc(x.t)}</b>${NAME[x.t] ? `<small>${esc(NAME[x.t])}</small>` : ''}${a ? `<i class="ax-${a}">${AXK[a]}</i>` : ''}${d1 == null ? '' : ` <small class="num ${cls(d1)}">${pct(d1, 1)}</small>`}${reb ? ' <small class="up">반등 중</small>' : ''}</a>`; };
+  const ex = lost.find(x => D1[x.t] >= 3);
+  const how = `<details class="bf-how" style="margin-top:10px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 재나</summary><p style="margin:6px 0 0">대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 등급 90 이상인 종목을 강한 순으로 최대 15개(5개가 안 되면 시총 상위 10개). 판정 = 그날 종가가 최근 50거래일 평균 종가보다 위면 '버팀', 아래면 '꺾임'. 하루 등락이 아니라 50일 평균과의 거리라서, 하루 크게 올라도 그동안 빠진 폭이 커 아직 평균 아래면 '꺾임'에 남는다${ex ? `(예: ${esc(ex.t)} 그날 ${pct(D1[ex.t], 1)}이지만 아직 50일 평균 아래 — '반등 중' 표시)` : ''}. 자료는 매일 미국장 마감 뒤 차트 엔진이 다시 계산한다.</p></details>`;
   return `<h2 class="sec">시장 체력 <small>요즘 가장 강했던 ${n}종목(대장주)이 버티고 있나</small></h2>
     <section class="bf-lead2">
       <p class="big"><b class="num">${k}</b><span>/ ${n}</span> <em>${word}</em></p>
       <div class="bar" aria-hidden="true">${held.concat(lost).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</div>
       <p class="h">최근 상승을 이끈 종목(상대 강도 상위 ${n})이 50일 평균 주가 위에 있으면 '버팀', 아래로 내려가면 '꺾임'. 대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 낙폭 경고등의 '주도주 약화' 점수에도 들어간다. 종목을 누르면 차트.</p>
       <div class="cols"><div><p class="lab up">버팀 ${k}</p><div class="chips">${held.map(chip).join('') || '<span class="none">없음</span>'}</div></div>
-        <div><p class="lab dn">꺾임 ${lost.length}</p><div class="chips">${lost.map(chip).join('') || '<span class="none">없음</span>'}</div></div></div>
+        <div><p class="lab dn">꺾임 ${lost.length} <small>50일 평균 아래</small></p><div class="chips">${lost.map(chip).join('') || '<span class="none">없음</span>'}</div></div></div>
+      ${how}
     </section>`;
 };
 
