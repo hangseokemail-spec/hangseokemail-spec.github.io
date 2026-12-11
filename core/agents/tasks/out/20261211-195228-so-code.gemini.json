@@ -1,0 +1,64 @@
+{
+ "id": "20261211-195228-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261211-195228-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-11T20:04:27+09:00",
+ "finished": "2026-12-11T20:05:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "Finnhub·야후 두 집계 대조 아이디어와 AVGO·COST 사례 포착은 좋으나, ±3% '예상 수준' 구간 내 부호 엇갈림 처리, KST 저녁 재실행 시 발표 전 스냅샷 덮어쓰기, JSON 손상·집계 실패의 조용한 통과를 보완할 필요가 있다.",
+  "items": [
+   {
+    "where": "brief/desk.js surpCell(175줄) · core/brief/tools/figure_check.py f_surp(621·631줄)",
+    "issue": "두 집계가 모두 ±3%(SURP_MIN=3, '예상 수준') 안쪽인데 부호만 다르면(실제 earnings_cal.json의 COST 매출 -0.28% vs +1.00%) surp_agree가 false가 되어 '집계 엇갈림'으로 표시된다. 반대로 ADBE EPS(-1.16% vs -5.75%)처럼 4.6%p 벌어져도 부호가 같으면 '예상 수준'이 나오며, 서프라이즈가 정확히 0일 때도 sg(0)==0 때문에 불일치로 판정된다.",
+    "suggest": "surpCell에서 ag === false이더라도 v != null && v2 != null && Math.abs(v) < SURP_MIN && Math.abs(v2) < SURP_MIN이면 두 집계가 모두 '예상 수준'에 합의한 것으로 보고 SURP_MIN 규칙대로 출력하거나, surp2·f_surp 단계에서 ±3% 이내 및 0% 경계의 일치 기준을 통일한다(SURP_NOTE 문구도 함께 조정).",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/surp2.py snap(53~65줄) 및 주석(8~10줄)",
+    "issue": "스냅샷을 KST 날짜(day) 하나로만 키잉해 같은 날 재실행하면 기존 줄을 덮어쓴다(x[0] != day). yf_est.py가 정규 08:45 KST 외에 한국 저녁(19:00 KST 이후, 미국 당일 bmo 개시 뒤)에 수동·재시도 실행되면 아침의 발표 전 스냅샷이 장 전 발표 후 값으로 덮어써지고 'KST 날짜 ≤ 미국 발표일' 조건도 통과해 섞인다.",
+    "suggest": "day is None으로 자동 실행할 때 (1) q[t]에 이미 해당 day 스냅샷이 있으면 덮어쓰지 않고 더 이른 스냅샷을 유지하며, (2) 현재 KST 시각이 19시 이후이면 유효 날짜를 다음 날(now_kst.date() + 1일)로 기록해 당일 미국 bmo와 섞이지 않게 한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/data/surp2.py _load·_num·snap(34~38줄, 49~68줄)",
+    "issue": "yf_est_q0.json이 손상돼 ValueError가 나면 _load가 {}를 조용히 반환하고 snap이 그대로 _save를 호출해 45일치 누적 스냅샷을 당일 분량만으로 덮어써 유실한다. 또 _num이 v == v만 확인해 inf/-inf를 거르지 못하므로 비표준 JSON(Infinity)이 기록될 수 있다.",
+    "suggest": "_load에서 파일 없음(OSError)과 파싱 실패(ValueError)를 구분해 파싱 실패 시에는 덮어쓰지 말고 예외를 올려 중단하며, _num에서는 math.isfinite(v)로 NaN과 Infinity를 함께 차단한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/finnhub.py do_earnings(121~126줄) · core/brief/tools/figure_check.py f_surp(617~618줄)",
+    "issue": "surp2.merge에서 예외가 나도 finnhub.py는 로그 한 줄만 찍고 열 없이 저장한 뒤 정상 반환하며, figure_check.py의 f_surp도 'surp_agree'가 없으면 bad=[]로 통과시킨다. 두 번째 집계가 통째로 비활성화되어도 감시에서 조용히 넘어간다.",
+    "suggest": "finnhub.py에서 실패 시 earnings_cal.json에 오류 표시(예: surp2_err)를 남기거나, yf_est_q0.json이 존재하는데 surp_agree 열이 빠진 경우 f_surp의 bad에 오류를 추가해 실패가 드러나게 한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/tools/figure_check.py f_surp(621~633줄)",
+    "issue": "eps_surp2·rev_surp2는 소수 둘째 자리로 반올림 저장되므로 원시 값이 +0.004%처럼 0에 가까워 반올림 후 0.0이 된 경우 f_surp의 sg(0.0)==0과 surp_agree가 엇갈려 오탐이 날 수 있다. 또한 ag가 [None, None]인 경우에도 if not ag:를 통과해 맞춰 본 줄 수(n)가 부풀려진다.",
+    "suggest": "if any(x is not None for x in ag):로 실제 대조된 줄만 n에 세고, v2 == 0.0인 경우는 반올림 오차 경계로 예외 처리하거나 반올림 전 부호와 맞추는 조건을 확인한다.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "brief/desk.js B.earnTable(179줄)",
+    "issue": "이전에는 <td class=\"...\">로 셀 자체에 색상 클래스를 적용했으나 surpCell 도입으로 클래스가 내부 <i> 태그로 이동했다. diff에 CSS가 포함돼 있지 않아 확인은 못 했으나, .bf-tbl 스타일이 td.pos/td.neg 기준이거나 <i> 기본 기울임꼴 해제가 없으면 표 표시가 달라질 수 있다.",
+    "suggest": "CSS에서 .bf-tbl td i의 font-style: normal과 .pos/.neg 적용 대상을 확인해 <i>에도 동일하게 먹히도록 맞추거나 B.earnTable에서는 기존처럼 <td>에 클래스를 유지한다.",
+    "severity": "low",
+    "confidence": 60
+   }
+  ]
+ }
+}
